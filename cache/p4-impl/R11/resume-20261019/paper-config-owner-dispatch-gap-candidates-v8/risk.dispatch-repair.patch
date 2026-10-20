@@ -1,0 +1,489 @@
+--- a/src/trader/risk/paper_config.py
++++ b/src/trader/risk/paper_config.py
+@@ -58,6 +58,7 @@
+ 
+ if TYPE_CHECKING:
+     from collections.abc import Callable, Mapping
++    from typing import Concatenate
+ 
+     from trader.risk.memory_store import MemoryRiskRepository, _Book, _OwnedClock, _Root
+     from trader.risk.virtual_account import VirtualGenesisReceipt, _OwnedVirtual
+@@ -264,12 +265,35 @@
+ 
+ 
+ @dataclass(frozen=True, slots=True)
++class _OwnerDispatch:
++    prepare: Callable[
++        [PaperConfigurationOwner, _Root, _Book, _OwnedVirtual, _NativePaperConfigLoad, object],
++        _Prepared,
++    ]
++    publish: Callable[[PaperConfigurationOwner, _Prepared], PaperConfigInitialResult]
++    historical: Callable[
++        [
++            PaperConfigurationOwner,
++            _Root,
++            PaperConfigInitialStatus,
++            PaperConfigActivation | None,
++            PaperConfigUnavailableReason | None,
++        ],
++        PaperConfigInitialResult,
++    ]
++    retire: Callable[[PaperConfigurationOwner, object], None]
++    registered: Callable[[PaperConfigurationOwner, _Root], bool]
++    core: Callable[[_CoreGuards], bool]
++
++
++@dataclass(frozen=True, slots=True)
+ class _Shells:
+     root: type[_Root]
+     book: type[_Book]
+     virtual: Callable[[VirtualGenesisReceipt, _ConfigState], _OwnedVirtual]
+     virtual_class: type[_OwnedVirtual]
+     copy_receipt: Callable[[VirtualGenesisReceipt], VirtualGenesisReceipt]
++    dispatch: _OwnerDispatch
+ 
+ 
+ @dataclass(frozen=True, slots=True)
+@@ -298,6 +322,7 @@
+         _ConfigActive,
+         _ConfigClosed,
+         _Shells,
++        _OwnerDispatch,
+         PaperConfigurationOwner,
+         RiskBook,
+     )
+@@ -343,6 +368,7 @@
+                 "_repository",
+                 "_book",
+                 "_shells",
++                "_dispatch",
+                 "_load",
+                 "_binding",
+                 "_selection",
+@@ -353,10 +379,19 @@
+                 "_core_guards",
+                 "_control_guards",
+                 "_core_check",
+-                "_registered_in",
+             )
+             if positive:
+-                names += ("_prepare", "_publish_initial", "_retire", "capture", "close")
++                names += (
++                    "_registered_in",
++                    "_register_native",
++                    "_activate_initial_native",
++                    "_prepare",
++                    "_publish_initial",
++                    "_historical_result",
++                    "_retire",
++                    "capture",
++                    "close",
++                )
+         guards.extend((namespace, name, namespace.get(name, _NATIVE_ABSENT)) for name in names)
+     module_namespace = globals()
+     helper_names: tuple[str, ...] = (
+@@ -376,9 +411,11 @@
+         "_ConfigUnavailable",
+         "_ConfigActive",
+         "_ConfigClosed",
++        "_OwnerDispatch",
+     )
+     if positive:
+         helper_names += (
++            "_OWNER_DISPATCH_NATIVE",
+             "_NativeCompositionSeal",
+             "_native_composition_descriptor",
+             "_checked_composition",
+@@ -386,6 +423,7 @@
+             "_binding_current",
+             "_NativeBinding",
+             "_native_validate",
++            "_check_owner_dispatch",
+             "_READ_BRACKET",
+             "_CHECK_PLAN",
+             "_COMPILE_PLAN",
+@@ -410,6 +448,24 @@
+ def _core_current(guards: _CoreGuards) -> bool:
+     """Native tuple/dictionary reads only, before touching guarded record fields."""
+     return all(storage.get(name, _NATIVE_ABSENT) is expected for storage, name, expected in guards)
++
++
++def _check_owner_dispatch(
++    owner: PaperConfigurationOwner,
++    dispatch: _OwnerDispatch,
++    binding: _NativeBinding | None,
++    core_check: Callable[[_CoreGuards], bool],
++    guards: _CoreGuards,
++) -> None:
++    """Reject changed positive dispatch before touching a collaborator method."""
++    if (
++        not core_check(guards)
++        or owner._dispatch is not dispatch  # noqa: SLF001 - native immutable call references
++        or binding is None
++        or owner._binding is not binding  # noqa: SLF001 - independently retained cutset
++        or not _binding_current(binding)
++    ):
++        raise PaperConfigurationUnavailable("native configuration dispatch changed")
+ 
+ 
+ def _record[T](original: T, kind: type[T]) -> dict[str, object]:
+@@ -793,6 +849,54 @@
+     return None
+ 
+ 
++def _owner_storage_preflight(owner: PaperConfigurationOwner) -> bool:
++    """Reject native class field descriptors before reading any owned instance field."""
++    kind = type(owner)
++    if kind is not PaperConfigurationOwner:
++        return False
++    namespace = kind.__dict__
++    return all(
++        name not in namespace
++        for name in (
++            "_repository",
++            "_book",
++            "_shells",
++            "_core_guards",
++            "_control_guards",
++            "_core_check",
++            "_dispatch",
++            "_load",
++            "_binding",
++            "_selection",
++            "_binding_started",
++            "_attempted",
++            "_attempt_token",
++            "_prepared",
++            "__getattribute__",
++            "__getattr__",
++            "__setattr__",
++            "__delattr__",
++        )
++    )
++
++
++def _hold_owner_core[Result, **P](
++    method: Callable[
++        Concatenate[PaperConfigurationOwner, Callable[[_CoreGuards], bool], P], Result
++    ],
++) -> Callable[Concatenate[PaperConfigurationOwner, P], Result]:
++    """Capture the original checker when the native class is defined, before callbacks."""
++    original_core = _core_current
++    original_preflight = _owner_storage_preflight
++
++    def invoke(owner: PaperConfigurationOwner, /, *args: P.args, **kwargs: P.kwargs) -> Result:
++        if not original_preflight(owner):
++            raise PaperConfigurationUnavailable("owned configuration native storage changed")
++        return method(owner, original_core, *args, **kwargs)
++
++    return invoke
++
++
+ class PaperConfigurationOwner:
+     """One fixed initial model owner; obtain it only from native repository lookup."""
+ 
+@@ -818,7 +922,10 @@
+         constructor = cast(
+             "Callable[[VirtualGenesisReceipt, _ConfigState], _OwnedVirtual]", _OwnedVirtual
+         )
+-        self._shells = _Shells(_Root, _Book, constructor, _OwnedVirtual, _copy_receipt)
++        self._dispatch = _OWNER_DISPATCH_NATIVE
++        self._shells = _Shells(
++            _Root, _Book, constructor, _OwnedVirtual, _copy_receipt, self._dispatch
++        )
+         self._load: _NativePaperConfigLoad | None = None
+         self._binding: _NativeBinding | None = None
+         self._selection: PaperFeeSelection | None = None
+@@ -826,7 +933,7 @@
+         self._attempted = False
+         self._attempt_token: object | None = None
+         self._prepared: _Prepared | None = None
+-        self._core_check = _core_current
++        self._core_check = self._dispatch.core
+         self._core_guards = _capture_core_guards(self._shells, positive=True)
+         self._control_guards = _capture_core_guards(self._shells, positive=False)
+ 
+@@ -838,9 +945,12 @@
+             return False
+         return _state(book.virtual).registration is self._load
+ 
+-    def _register_native(self, load: _NativePaperConfigLoad) -> None:
++    @_hold_owner_core
++    def _register_native(
++        self, core_check: Callable[[_CoreGuards], bool], load: _NativePaperConfigLoad
++    ) -> None:
+         repository = self._repository
+-        core_check, guards = self._core_check, self._core_guards
++        guards = self._core_guards
+         with repository._publication:  # noqa: SLF001 - same-root native registration
+             if not core_check(guards):
+                 raise PaperConfigurationUnavailable("owned configuration constructors changed")
+@@ -879,7 +989,7 @@
+         )
+         _native_validate(binding)
+         _checked_load(load)
+-        if not self._core_check(self._core_guards):
++        if not core_check(self._core_guards):
+             raise PaperConfigurationUnavailable("owned configuration constructors changed")
+         with repository._publication:  # noqa: SLF001
+             if not core_check(guards):
+@@ -889,9 +999,13 @@
+             self._load, self._binding, self._selection = load, binding, selection
+             repository._root = candidate  # noqa: SLF001 - one registration publication
+ 
+-    def capture(self) -> PaperConfigView:
++    @_hold_owner_core
++    def capture(self, core_check: Callable[[_CoreGuards], bool]) -> PaperConfigView:
+         root = self._repository._capture_root()  # noqa: SLF001 - same-lock pointer only
+-        if not self._registered_in(root):
++        if not core_check(self._control_guards):
++            raise PaperConfigurationUnavailable("owned configuration constructors changed")
++        dispatch = self._shells.dispatch
++        if not dispatch.registered(self, root):
+             raise PaperConfigurationUnavailable(
+                 "paper configuration has no native registered source"
+             )
+@@ -916,16 +1030,20 @@
+             )
+         )
+ 
+-    def close(self, reason: PaperConfigCloseReason) -> PaperConfigView:
++    @_hold_owner_core
++    def close(
++        self, core_check: Callable[[_CoreGuards], bool], reason: PaperConfigCloseReason
++    ) -> PaperConfigView:
+         if type(reason) is not PaperConfigCloseReason:
+             raise TypeError("paper configuration close requires its fixed native reason")
+         repository = self._repository
+-        core_check, guards = self._core_check, self._control_guards
++        guards = self._control_guards
+         with repository._publication:  # noqa: SLF001 - latest-root control, never stale-drop
+             if not core_check(guards):
+                 raise PaperConfigurationUnavailable("owned configuration constructors changed")
++            dispatch = self._shells.dispatch
+             latest = repository._root  # noqa: SLF001
+-            if not self._registered_in(latest):
++            if not dispatch.registered(self, latest):
+                 raise PaperConfigurationUnavailable(
+                     "paper configuration close requires native registration"
+                 )
+@@ -949,8 +1067,10 @@
+         """Unsupported before inspecting arguments or running any collaborator."""
+         return PaperConfigReloadStatus.UNSUPPORTED
+ 
++    @_hold_owner_core
+     def _prepare(
+         self,
++        core_check: Callable[[_CoreGuards], bool],
+         base: _Root,
+         current: _Book,
+         virtual: _OwnedVirtual,
+@@ -1037,7 +1157,7 @@
+         )
+         _native_validate(binding)
+         _checked_load(load)
+-        if not self._core_check(self._core_guards):
++        if not core_check(self._core_guards):
+             raise PaperConfigurationUnavailable("owned configuration constructors changed")
+         self._prepared = prepared
+         return prepared
+@@ -1056,21 +1176,23 @@
+             reason,
+         )
+ 
+-    def _retire(self, token: object) -> None:
++    @_hold_owner_core
++    def _retire(self, core_check: Callable[[_CoreGuards], bool], token: object) -> None:
+         repository = self._repository
+-        core_check, guards = self._core_check, self._control_guards
++        guards = self._control_guards
+         with repository._publication:  # noqa: SLF001 - retire only this actual attempt
+             if not core_check(guards):
+                 # A changed native constructor cannot safely publish a new
+                 # negative shell. Preserve the old unavailable root and the
+                 # one-shot fence, rather than invoke that changed constructor.
+                 return
++            dispatch = self._shells.dispatch
+             if self._attempt_token is not token:
+                 return
+             self._attempt_token = None
+             self._prepared = None
+             latest = repository._root  # noqa: SLF001
+-            if self._registered_in(latest):
++            if dispatch.registered(self, latest):
+                 virtual = cast("_OwnedVirtual", latest.books[self._book].virtual)
+                 state = _state(virtual)
+                 if type(state) is _ConfigUnavailable:
+@@ -1084,15 +1206,22 @@
+                         _slots(latest),
+                     )
+ 
+-    def _activate_initial_native(self) -> PaperConfigInitialResult:
++    @_hold_owner_core
++    def _activate_initial_native(
++        self, core_check: Callable[[_CoreGuards], bool]
++    ) -> PaperConfigInitialResult:
+         repository = self._repository
+-        core_check, control_guards = self._core_check, self._control_guards
++        control_guards = self._control_guards
++        core_guards, dispatch_check = self._core_guards, _check_owner_dispatch
++        prepare_activation = _prepare_config_activation
+         token: object | None = None
++        binding: _NativeBinding | None = None
+         with repository._publication:  # noqa: SLF001 - reserve exactly one initial attempt
+             if not core_check(control_guards):
+                 raise PaperConfigurationUnavailable("owned configuration constructors changed")
++            dispatch = self._shells.dispatch
+             base = repository._root  # noqa: SLF001
+-            if not self._registered_in(base):
++            if not dispatch.registered(self, base):
+                 raise PaperConfigurationUnavailable("native configuration has not registered")
+             current = base.books[self._book]
+             virtual = cast("_OwnedVirtual", current.virtual)
+@@ -1124,42 +1253,50 @@
+                 )
+             else:
+                 token = object()
++                binding = self._binding
+                 self._attempted, self._attempt_token = True, token
+                 status, old, reason = PaperConfigInitialStatus.UNAVAILABLE, None, None
+         if token is None:
+-            return self._historical_result(base, status, old, reason)
++            return dispatch.historical(self, base, status, old, reason)
+         try:
+-            prepared = _prepare_config_activation(self)
+-            return self._publish_initial(prepared)
++            dispatch_check(self, dispatch, binding, core_check, core_guards)
++            prepared = prepare_activation(self)
++            dispatch_check(self, dispatch, binding, core_check, core_guards)
++            return dispatch.publish(self, prepared)
+         except (TypeError, ValueError, RuntimeError, AttributeError):
+-            self._retire(token)
++            dispatch.retire(self, token)
+             root = repository._capture_root()  # noqa: SLF001
+             latest_virtual = cast("_OwnedVirtual", root.books[self._book].virtual)
+             latest_state = _state(latest_virtual)
+             prior = _active(latest_state)
+             if prior is not None:
+-                return self._historical_result(
+-                    root, PaperConfigInitialStatus.ORIGINAL_DUPLICATE, prior.activation, None
++                return dispatch.historical(
++                    self, root, PaperConfigInitialStatus.ORIGINAL_DUPLICATE, prior.activation, None
+                 )
+             if type(latest_state) is _ConfigClosed:
+-                return self._historical_result(root, PaperConfigInitialStatus.CLOSED, None, None)
+-            return self._historical_result(
++                return dispatch.historical(self, root, PaperConfigInitialStatus.CLOSED, None, None)
++            return dispatch.historical(
++                self,
+                 root,
+                 PaperConfigInitialStatus.UNAVAILABLE,
+                 None,
+                 cast("_ConfigUnavailable", latest_state).reason,
+             )
+         finally:
+-            self._retire(token)
+-
+-    def _publish_initial(self, prepared: _Prepared) -> PaperConfigInitialResult:
++            dispatch.retire(self, token)
++
++    @_hold_owner_core
++    def _publish_initial(
++        self, core_check: Callable[[_CoreGuards], bool], prepared: _Prepared
++    ) -> PaperConfigInitialResult:
+         repository = self._repository
+-        core_check, guards = self._core_check, self._core_guards
++        guards = self._core_guards
+         association = prepared.association
+         load = association.registration
+         with repository._publication:  # noqa: SLF001 - pinned scalar observation and one swap
+             if not core_check(guards):
+                 raise PaperConfigurationUnavailable("owned configuration constructors changed")
++            dispatch = self._shells.dispatch
+             latest = repository._root  # noqa: SLF001
+             latest_virtual = cast("_OwnedVirtual", latest.books[self._book].virtual)
+             state = _state(latest_virtual)
+@@ -1234,7 +1371,8 @@
+                     )
+                     repository._root = candidate  # noqa: SLF001 - sole positive linearization
+                     return returned
+-        return self._historical_result(
++        return dispatch.historical(
++            self,
+             latest,
+             status,
+             historical,
+@@ -1244,21 +1382,55 @@
+         )
+ 
+ 
+-def _prepare_config_activation(owner: PaperConfigurationOwner) -> _Prepared:
+-    """Capture the actual predecessor inside the canonical preparation seam."""
+-    token = owner._attempt_token  # noqa: SLF001 - fixed owned initial invocation
+-    load = owner._load  # noqa: SLF001
+-    if token is None or load is None:
+-        raise PaperConfigurationUnavailable("configuration has no reserved initial attempt")
+-    root = owner._repository._capture_root()  # noqa: SLF001 - capture is INSIDE this seam
+-    if not owner._registered_in(root):  # noqa: SLF001
+-        raise PaperConfigurationUnavailable("configuration native registration changed")
+-    current = root.books[owner._book]  # noqa: SLF001
+-    virtual = cast("_OwnedVirtual", current.virtual)
+-    state = _state(virtual)
+-    if (
+-        type(state) is not _ConfigUnavailable
+-        or state.reason is not PaperConfigUnavailableReason.NOT_ACTIVATED
+-    ):
+-        raise PaperConfigurationUnavailable("configuration initial source is no longer open")
+-    return owner._prepare(root, current, virtual, load, token)  # noqa: SLF001 - genuine preparation
++_OWNER_DISPATCH_NATIVE = _OwnerDispatch(
++    PaperConfigurationOwner.__dict__["_prepare"],
++    PaperConfigurationOwner.__dict__["_publish_initial"],
++    PaperConfigurationOwner.__dict__["_historical_result"],
++    PaperConfigurationOwner.__dict__["_retire"],
++    PaperConfigurationOwner.__dict__["_registered_in"],
++    _core_current,
++)
++
++
++def _make_prepare_config_activation(
++    dispatch: _OwnerDispatch,
++    core_check: Callable[[_CoreGuards], bool],
++    binding_check: Callable[[_NativeBinding], bool],
++    storage_check: Callable[[PaperConfigurationOwner], bool],
++) -> Callable[[PaperConfigurationOwner], _Prepared]:
++    """Close the canonical seam over original immutable guards, never current globals."""
++
++    def prepare_config_activation(owner: PaperConfigurationOwner) -> _Prepared:
++        """Capture the actual predecessor inside the canonical preparation seam."""
++        if not storage_check(owner):
++            raise PaperConfigurationUnavailable("owned configuration native storage changed")
++        if not core_check(owner._core_guards):  # noqa: SLF001 - before helper dispatch
++            raise PaperConfigurationUnavailable("owned configuration constructors changed")
++        binding = owner._binding  # noqa: SLF001 - independently retained original cutset
++        if binding is None or not binding_check(binding):
++            raise PaperConfigurationUnavailable("native configuration dispatch changed")
++        if owner._dispatch is not dispatch or owner._shells.dispatch is not dispatch:  # noqa: SLF001
++            raise PaperConfigurationUnavailable("native configuration dispatch changed")
++        token = owner._attempt_token  # noqa: SLF001 - fixed owned initial invocation
++        load = owner._load  # noqa: SLF001
++        if token is None or load is None:
++            raise PaperConfigurationUnavailable("configuration has no reserved initial attempt")
++        root = owner._repository._capture_root()  # noqa: SLF001 - capture is INSIDE this seam
++        if not dispatch.registered(owner, root):
++            raise PaperConfigurationUnavailable("configuration native registration changed")
++        current = root.books[owner._book]  # noqa: SLF001
++        virtual = cast("_OwnedVirtual", current.virtual)
++        state = _state(virtual)
++        if (
++            type(state) is not _ConfigUnavailable
++            or state.reason is not PaperConfigUnavailableReason.NOT_ACTIVATED
++        ):
++            raise PaperConfigurationUnavailable("configuration initial source is no longer open")
++        return dispatch.prepare(owner, root, current, virtual, load, token)
++
++    return prepare_config_activation
++
++
++_prepare_config_activation = _make_prepare_config_activation(
++    _OWNER_DISPATCH_NATIVE, _core_current, _binding_current, _owner_storage_preflight
++)

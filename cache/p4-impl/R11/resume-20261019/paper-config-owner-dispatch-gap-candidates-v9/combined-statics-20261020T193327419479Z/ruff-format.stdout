@@ -1,0 +1,94 @@
+unformatted: File would be reformatted
+    --> .cache\p4-impl\R11\resume-20261019\paper-config-owner-dispatch-gap-candidates-v9\combined-statics-20261020T193327419479Z\package\tests\unit\ctl\test_paper_config_wiring.py:780:1
+     |
+779  |     with monkeypatch.context() as mutation:
+780  +
+781  |         async def send(request: HttpRequest, deadlines: Deadlines) -> HttpResponse:
+--------------------------------------------------------------------------------
+832  |     with monkeypatch.context() as mutation:
+833  +
+834  |         async def send(request: HttpRequest, deadlines: Deadlines) -> HttpResponse:
+--------------------------------------------------------------------------------
+876  |     with monkeypatch.context() as mutation:
+877  +
+878  |         def prepare(owner: Any) -> Any:
+--------------------------------------------------------------------------------
+940  |
+     -
+941  | def test_actual_transport_graph_validate_shadow_never_executes_or_restores_itself(
+--------------------------------------------------------------------------------
+962  |     with monkeypatch.context() as mutation:
+963  +
+964  |         async def send(request: HttpRequest, deadlines: Deadlines) -> HttpResponse:
+--------------------------------------------------------------------------------
+990  |     assert repository.paper_configuration(RiskBook.PAPER) is None
+     -
+991  |
+--------------------------------------------------------------------------------
+1009 |     with monkeypatch.context() as mutation:
+1010 +
+1011 |         def observe(frame: Any, event: ProfileEvent, argument: Any) -> None:
+--------------------------------------------------------------------------------
+1037 |     assert repository.paper_configuration(RiskBook.PAPER) is None
+     -
+1038 |
+--------------------------------------------------------------------------------
+1050 |     with monkeypatch.context() as mutation:
+1051 +
+1052 |         def donated(*_args: Any, **_kwargs: Any) -> bool:
+--------------------------------------------------------------------------------
+1079 |
+     -
+1080 | def test_postprepare_owner_core_checker_donor_cannot_execute_during_retirement(
+--------------------------------------------------------------------------------
+1089 |     with monkeypatch.context() as mutation:
+1090 +
+1091 |         def prepare(owner: Any) -> Any:
+--------------------------------------------------------------------------------
+1139 |             elif operation == "close":
+     -                 assert owner.close(PaperConfigCloseReason.SOURCE_LOST).availability is PaperConfigAvailability.CLOSED
+1140 +                 assert (
+1141 +                     owner.close(PaperConfigCloseReason.SOURCE_LOST).availability
+1142 +                     is PaperConfigAvailability.CLOSED
+1143 +                 )
+1144 |             else:
+     -                 assert original_activate(owner).status is PaperConfigInitialStatus.ORIGINAL_DUPLICATE
+1145 +                 assert (
+1146 +                     original_activate(owner).status is PaperConfigInitialStatus.ORIGINAL_DUPLICATE
+1147 +                 )
+1148 |     assert invoked == []
+     -
+1149 |
+--------------------------------------------------------------------------------
+1162 |     with monkeypatch.context() as mutation:
+1163 +
+1164 |         def donated(*_args: Any, **_kwargs: Any) -> Any:
+--------------------------------------------------------------------------------
+1186 |     assert view.activation is None
+     -
+1187 |
+--------------------------------------------------------------------------------
+1201 |     with monkeypatch.context() as mutation:
+1202 +
+1203 |         def prepare(owner: Any) -> Any:
+     |
+
+unformatted: File would be reformatted
+   --> .cache\p4-impl\R11\resume-20261019\paper-config-owner-dispatch-gap-candidates-v9\combined-statics-20261020T193327419479Z\package\trader\admin\ctl\virtual_account.py:297:10
+    |
+296 |         _OwnerDispatch,
+    -         ("__init__", "__slots__", "prepare", "publish", "historical", "retire", "registered", "core"),
+297 +         (
+298 +             "__init__",
+299 +             "__slots__",
+300 +             "prepare",
+301 +             "publish",
+302 +             "historical",
+303 +             "retire",
+304 +             "registered",
+305 +             "core",
+306 +         ),
+307 |     ),
+    |
+
+2 files would be reformatted, 1 file already formatted

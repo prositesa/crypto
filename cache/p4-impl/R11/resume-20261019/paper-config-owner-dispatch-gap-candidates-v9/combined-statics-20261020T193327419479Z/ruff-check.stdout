@@ -1,0 +1,3357 @@
+assert: Use of `assert` detected
+  --> .cache\p4-impl\R11\resume-20261019\paper-config-owner-dispatch-gap-candidates-v9\combined-statics-20261020T193327419479Z\package\tests\unit\ctl\test_paper_config_wiring.py:76:9
+   |
+75 |     async def send(self, request: HttpRequest, deadlines: Deadlines) -> HttpResponse:
+76 |         assert request.path == TIME_PATH
+   |         ^^^^^^
+77 |         assert not any(name.lower() == "x-mbx-apikey" for name, _ in request.headers)
+78 |         self.requests.append(request)
+   |
+
+assert: Use of `assert` detected
+  --> .cache\p4-impl\R11\resume-20261019\paper-config-owner-dispatch-gap-candidates-v9\combined-statics-20261020T193327419479Z\package\tests\unit\ctl\test_paper_config_wiring.py:77:9
+   |
+75 |     async def send(self, request: HttpRequest, deadlines: Deadlines) -> HttpResponse:
+76 |         assert request.path == TIME_PATH
+77 |         assert not any(name.lower() == "x-mbx-apikey" for name, _ in request.headers)
+   |         ^^^^^^
+78 |         self.requests.append(request)
+79 |         self.deadlines.append(deadlines)
+   |
+
+any-type: Dynamically typed expressions (typing.Any) are disallowed in `frame`
+   --> .cache\p4-impl\R11\resume-20261019\paper-config-owner-dispatch-gap-candidates-v9\combined-statics-20261020T193327419479Z\package\tests\unit\ctl\test_paper_config_wiring.py:122:24
+    |
+120 |     previous = sys.getprofile()
+121 |
+122 |     def profile(frame: Any, event: ProfileEvent, argument: Any) -> None:
+    |                        ^^^
+123 |         if event == "return" and frame.f_code is original_code:
+124 |             bundle = frame.f_locals["self"]
+    |
+
+any-type: Dynamically typed expressions (typing.Any) are disallowed in `argument`
+   --> .cache\p4-impl\R11\resume-20261019\paper-config-owner-dispatch-gap-candidates-v9\combined-statics-20261020T193327419479Z\package\tests\unit\ctl\test_paper_config_wiring.py:122:60
+    |
+120 |     previous = sys.getprofile()
+121 |
+122 |     def profile(frame: Any, event: ProfileEvent, argument: Any) -> None:
+    |                                                            ^^^
+123 |         if event == "return" and frame.f_code is original_code:
+124 |             bundle = frame.f_locals["self"]
+    |
+
+assert: Use of `assert` detected
+   --> .cache\p4-impl\R11\resume-20261019\paper-config-owner-dispatch-gap-candidates-v9\combined-statics-20261020T193327419479Z\package\tests\unit\ctl\test_paper_config_wiring.py:125:13
+    |
+123 |         if event == "return" and frame.f_code is original_code:
+124 |             bundle = frame.f_locals["self"]
+125 |             assert type(bundle) is original_kind
+    |             ^^^^^^
+126 |             # This is the real original constructor's successful return; the
+127 |             # observer cannot donate readiness or alter any producer function.
+    |
+
+assert: Use of `assert` detected
+   --> .cache\p4-impl\R11\resume-20261019\paper-config-owner-dispatch-gap-candidates-v9\combined-statics-20261020T193327419479Z\package\tests\unit\ctl\test_paper_config_wiring.py:142:5
+    |
+140 | def _configuration(runtime: native.VirtualAccountRuntime) -> PaperConfigurationOwner:
+141 |     owner = runtime.configuration
+142 |     assert owner is not None
+    |     ^^^^^^
+143 |     return owner
+    |
+
+any-type: Dynamically typed expressions (typing.Any) are disallowed in `repository`
+   --> .cache\p4-impl\R11\resume-20261019\paper-config-owner-dispatch-gap-candidates-v9\combined-statics-20261020T193327419479Z\package\tests\unit\ctl\test_paper_config_wiring.py:146:23
+    |
+146 | def _root(repository: Any) -> Any:
+    |                       ^^^
+147 |     return repository._capture_root()
+    |
+
+any-type: Dynamically typed expressions (typing.Any) are disallowed in `_root`
+   --> .cache\p4-impl\R11\resume-20261019\paper-config-owner-dispatch-gap-candidates-v9\combined-statics-20261020T193327419479Z\package\tests\unit\ctl\test_paper_config_wiring.py:146:31
+    |
+146 | def _root(repository: Any) -> Any:
+    |                               ^^^
+147 |     return repository._capture_root()
+    |
+
+private-member-access: Private member accessed: `_capture_root`
+   --> .cache\p4-impl\R11\resume-20261019\paper-config-owner-dispatch-gap-candidates-v9\combined-statics-20261020T193327419479Z\package\tests\unit\ctl\test_paper_config_wiring.py:147:12
+    |
+146 | def _root(repository: Any) -> Any:
+147 |     return repository._capture_root()
+    |            ^^^^^^^^^^^^^^^^^^^^^^^^
+
+any-type: Dynamically typed expressions (typing.Any) are disallowed in `repository`
+   --> .cache\p4-impl\R11\resume-20261019\paper-config-owner-dispatch-gap-candidates-v9\combined-statics-20261020T193327419479Z\package\tests\unit\ctl\test_paper_config_wiring.py:150:48
+    |
+150 | def _publish_actual_reducing_audit(repository: Any) -> Committed:
+    |                                                ^^^
+151 |     """Use existing real commit path; donate no account/state/clock to config custody."""
+152 |     case = _close_case(book=RiskBook.PAPER)
+    |
+
+assert: Use of `assert` detected
+   --> .cache\p4-impl\R11\resume-20261019\paper-config-owner-dispatch-gap-candidates-v9\combined-statics-20261020T193327419479Z\package\tests\unit\ctl\test_paper_config_wiring.py:154:5
+    |
+152 |     case = _close_case(book=RiskBook.PAPER)
+153 |     snapshot = repository.read(RiskBook.PAPER)
+154 |     assert snapshot is not None
+    |     ^^^^^^
+155 |     assert case[0].book is RiskBook.PAPER
+156 |     assert case[3].scope in tuple(state.scope for state in snapshot.states)
+    |
+
+assert: Use of `assert` detected
+   --> .cache\p4-impl\R11\resume-20261019\paper-config-owner-dispatch-gap-candidates-v9\combined-statics-20261020T193327419479Z\package\tests\unit\ctl\test_paper_config_wiring.py:155:5
+    |
+153 |     snapshot = repository.read(RiskBook.PAPER)
+154 |     assert snapshot is not None
+155 |     assert case[0].book is RiskBook.PAPER
+    |     ^^^^^^
+156 |     assert case[3].scope in tuple(state.scope for state in snapshot.states)
+157 |     unit = _close(repository, case)
+    |
+
+assert: Use of `assert` detected
+   --> .cache\p4-impl\R11\resume-20261019\paper-config-owner-dispatch-gap-candidates-v9\combined-statics-20261020T193327419479Z\package\tests\unit\ctl\test_paper_config_wiring.py:156:5
+    |
+154 |     assert snapshot is not None
+155 |     assert case[0].book is RiskBook.PAPER
+156 |     assert case[3].scope in tuple(state.scope for state in snapshot.states)
+    |     ^^^^^^
+157 |     unit = _close(repository, case)
+158 |     assert unit.state_updates == ()
+    |
+
+assert: Use of `assert` detected
+   --> .cache\p4-impl\R11\resume-20261019\paper-config-owner-dispatch-gap-candidates-v9\combined-statics-20261020T193327419479Z\package\tests\unit\ctl\test_paper_config_wiring.py:158:5
+    |
+156 |     assert case[3].scope in tuple(state.scope for state in snapshot.states)
+157 |     unit = _close(repository, case)
+158 |     assert unit.state_updates == ()
+    |     ^^^^^^
+159 |     assert unit.reservation_spec is None
+160 |     result = repository.commit(unit)
+    |
+
+assert: Use of `assert` detected
+   --> .cache\p4-impl\R11\resume-20261019\paper-config-owner-dispatch-gap-candidates-v9\combined-statics-20261020T193327419479Z\package\tests\unit\ctl\test_paper_config_wiring.py:159:5
+    |
+157 |     unit = _close(repository, case)
+158 |     assert unit.state_updates == ()
+159 |     assert unit.reservation_spec is None
+    |     ^^^^^^
+160 |     result = repository.commit(unit)
+161 |     assert isinstance(result, Committed)
+    |
+
+assert: Use of `assert` detected
+   --> .cache\p4-impl\R11\resume-20261019\paper-config-owner-dispatch-gap-candidates-v9\combined-statics-20261020T193327419479Z\package\tests\unit\ctl\test_paper_config_wiring.py:161:5
+    |
+159 |     assert unit.reservation_spec is None
+160 |     result = repository.commit(unit)
+161 |     assert isinstance(result, Committed)
+    |     ^^^^^^
+162 |     assert not result.duplicate
+163 |     return result
+    |
+
+assert: Use of `assert` detected
+   --> .cache\p4-impl\R11\resume-20261019\paper-config-owner-dispatch-gap-candidates-v9\combined-statics-20261020T193327419479Z\package\tests\unit\ctl\test_paper_config_wiring.py:162:5
+    |
+160 |     result = repository.commit(unit)
+161 |     assert isinstance(result, Committed)
+162 |     assert not result.duplicate
+    |     ^^^^^^
+163 |     return result
+    |
+
+any-type: Dynamically typed expressions (typing.Any) are disallowed in `frame`
+   --> .cache\p4-impl\R11\resume-20261019\paper-config-owner-dispatch-gap-candidates-v9\combined-statics-20261020T193327419479Z\package\tests\unit\ctl\test_paper_config_wiring.py:178:24
+    |
+176 |     previous = sys.getprofile()
+177 |
+178 |     def profile(frame: Any, event: ProfileEvent, argument: Any) -> None:
+    |                        ^^^
+179 |         if event == "call" and frame.f_code in codes:
+180 |             observed.append(frame.f_code.co_name)
+    |
+
+any-type: Dynamically typed expressions (typing.Any) are disallowed in `argument`
+   --> .cache\p4-impl\R11\resume-20261019\paper-config-owner-dispatch-gap-candidates-v9\combined-statics-20261020T193327419479Z\package\tests\unit\ctl\test_paper_config_wiring.py:178:60
+    |
+176 |     previous = sys.getprofile()
+177 |
+178 |     def profile(frame: Any, event: ProfileEvent, argument: Any) -> None:
+    |                                                            ^^^
+179 |         if event == "call" and frame.f_code in codes:
+180 |             observed.append(frame.f_code.co_name)
+    |
+
+assert: Use of `assert` detected
+   --> .cache\p4-impl\R11\resume-20261019\paper-config-owner-dispatch-gap-candidates-v9\combined-statics-20261020T193327419479Z\package\tests\unit\ctl\test_paper_config_wiring.py:195:9
+    |
+193 |     finally:
+194 |         sys.setprofile(previous)
+195 |         assert observed == []
+    |         ^^^^^^
+
+assert: Use of `assert` detected
+   --> .cache\p4-impl\R11\resume-20261019\paper-config-owner-dispatch-gap-candidates-v9\combined-statics-20261020T193327419479Z\package\tests\unit\ctl\test_paper_config_wiring.py:203:5
+    |
+201 |     runtime = asyncio.run(native.build_virtual_account_runtime(**args))
+202 |     repository = runtime.clock_bundle.repository
+203 |     assert runtime.configuration is repository.paper_configuration(book)
+    |     ^^^^^^
+204 |     view = _configuration(runtime).capture()
+205 |     assert view.availability is PaperConfigAvailability.ACTIVE
+    |
+
+assert: Use of `assert` detected
+   --> .cache\p4-impl\R11\resume-20261019\paper-config-owner-dispatch-gap-candidates-v9\combined-statics-20261020T193327419479Z\package\tests\unit\ctl\test_paper_config_wiring.py:205:5
+    |
+203 |     assert runtime.configuration is repository.paper_configuration(book)
+204 |     view = _configuration(runtime).capture()
+205 |     assert view.availability is PaperConfigAvailability.ACTIVE
+    |     ^^^^^^
+206 |     assert runtime.configuration_view == view
+207 |     activation = view.activation
+    |
+
+assert: Use of `assert` detected
+   --> .cache\p4-impl\R11\resume-20261019\paper-config-owner-dispatch-gap-candidates-v9\combined-statics-20261020T193327419479Z\package\tests\unit\ctl\test_paper_config_wiring.py:206:5
+    |
+204 |     view = _configuration(runtime).capture()
+205 |     assert view.availability is PaperConfigAvailability.ACTIVE
+206 |     assert runtime.configuration_view == view
+    |     ^^^^^^
+207 |     activation = view.activation
+208 |     assert activation is not None
+    |
+
+assert: Use of `assert` detected
+   --> .cache\p4-impl\R11\resume-20261019\paper-config-owner-dispatch-gap-candidates-v9\combined-statics-20261020T193327419479Z\package\tests\unit\ctl\test_paper_config_wiring.py:208:5
+    |
+206 |     assert runtime.configuration_view == view
+207 |     activation = view.activation
+208 |     assert activation is not None
+    |     ^^^^^^
+209 |     selection = activation.payload.selection
+210 |     assert selection.book is book
+    |
+
+assert: Use of `assert` detected
+   --> .cache\p4-impl\R11\resume-20261019\paper-config-owner-dispatch-gap-candidates-v9\combined-statics-20261020T193327419479Z\package\tests\unit\ctl\test_paper_config_wiring.py:210:5
+    |
+208 |     assert activation is not None
+209 |     selection = activation.payload.selection
+210 |     assert selection.book is book
+    |     ^^^^^^
+211 |     assert selection.source_kind == "PAPER_CONFIGURED_MODEL"
+212 |     assert selection.maker_rate.as_tuple() == D("0.0002").as_tuple()
+    |
+
+assert: Use of `assert` detected
+   --> .cache\p4-impl\R11\resume-20261019\paper-config-owner-dispatch-gap-candidates-v9\combined-statics-20261020T193327419479Z\package\tests\unit\ctl\test_paper_config_wiring.py:211:5
+    |
+209 |     selection = activation.payload.selection
+210 |     assert selection.book is book
+211 |     assert selection.source_kind == "PAPER_CONFIGURED_MODEL"
+    |     ^^^^^^
+212 |     assert selection.maker_rate.as_tuple() == D("0.0002").as_tuple()
+213 |     assert selection.taker_rate.as_tuple() == D("0.0005").as_tuple()
+    |
+
+assert: Use of `assert` detected
+   --> .cache\p4-impl\R11\resume-20261019\paper-config-owner-dispatch-gap-candidates-v9\combined-statics-20261020T193327419479Z\package\tests\unit\ctl\test_paper_config_wiring.py:212:5
+    |
+210 |     assert selection.book is book
+211 |     assert selection.source_kind == "PAPER_CONFIGURED_MODEL"
+212 |     assert selection.maker_rate.as_tuple() == D("0.0002").as_tuple()
+    |     ^^^^^^
+213 |     assert selection.taker_rate.as_tuple() == D("0.0005").as_tuple()
+214 |     for origin in (selection.maker_origin, selection.taker_origin):
+    |
+
+assert: Use of `assert` detected
+   --> .cache\p4-impl\R11\resume-20261019\paper-config-owner-dispatch-gap-candidates-v9\combined-statics-20261020T193327419479Z\package\tests\unit\ctl\test_paper_config_wiring.py:213:5
+    |
+211 |     assert selection.source_kind == "PAPER_CONFIGURED_MODEL"
+212 |     assert selection.maker_rate.as_tuple() == D("0.0002").as_tuple()
+213 |     assert selection.taker_rate.as_tuple() == D("0.0005").as_tuple()
+    |     ^^^^^^
+214 |     for origin in (selection.maker_origin, selection.taker_origin):
+215 |         assert origin.source == "REGISTRY_DEFAULT"
+    |
+
+assert: Use of `assert` detected
+   --> .cache\p4-impl\R11\resume-20261019\paper-config-owner-dispatch-gap-candidates-v9\combined-statics-20261020T193327419479Z\package\tests\unit\ctl\test_paper_config_wiring.py:215:9
+    |
+213 |     assert selection.taker_rate.as_tuple() == D("0.0005").as_tuple()
+214 |     for origin in (selection.maker_origin, selection.taker_origin):
+215 |         assert origin.source == "REGISTRY_DEFAULT"
+    |         ^^^^^^
+216 |         assert origin.selected_version == 0
+217 |         assert origin.history == ()
+    |
+
+assert: Use of `assert` detected
+   --> .cache\p4-impl\R11\resume-20261019\paper-config-owner-dispatch-gap-candidates-v9\combined-statics-20261020T193327419479Z\package\tests\unit\ctl\test_paper_config_wiring.py:216:9
+    |
+214 |     for origin in (selection.maker_origin, selection.taker_origin):
+215 |         assert origin.source == "REGISTRY_DEFAULT"
+216 |         assert origin.selected_version == 0
+    |         ^^^^^^
+217 |         assert origin.history == ()
+218 |         assert origin.selected_history_index is None
+    |
+
+assert: Use of `assert` detected
+   --> .cache\p4-impl\R11\resume-20261019\paper-config-owner-dispatch-gap-candidates-v9\combined-statics-20261020T193327419479Z\package\tests\unit\ctl\test_paper_config_wiring.py:217:9
+    |
+215 |         assert origin.source == "REGISTRY_DEFAULT"
+216 |         assert origin.selected_version == 0
+217 |         assert origin.history == ()
+    |         ^^^^^^
+218 |         assert origin.selected_history_index is None
+219 |     final = activation.final_time
+    |
+
+assert: Use of `assert` detected
+   --> .cache\p4-impl\R11\resume-20261019\paper-config-owner-dispatch-gap-candidates-v9\combined-statics-20261020T193327419479Z\package\tests\unit\ctl\test_paper_config_wiring.py:218:9
+    |
+216 |         assert origin.selected_version == 0
+217 |         assert origin.history == ()
+218 |         assert origin.selected_history_index is None
+    |         ^^^^^^
+219 |     final = activation.final_time
+220 |     assert final.monotonic_before_ns <= final.monotonic_after_ns
+    |
+
+assert: Use of `assert` detected
+   --> .cache\p4-impl\R11\resume-20261019\paper-config-owner-dispatch-gap-candidates-v9\combined-statics-20261020T193327419479Z\package\tests\unit\ctl\test_paper_config_wiring.py:220:5
+    |
+218 |         assert origin.selected_history_index is None
+219 |     final = activation.final_time
+220 |     assert final.monotonic_before_ns <= final.monotonic_after_ns
+    |     ^^^^^^
+221 |     assert final.activation_utc_ns == final.host_utc_ns + activation.payload.selected_offset_ns
+222 |     assert activation.payload.activation_time_basis == "LOCAL_CONFIG_EFFECT"
+    |
+
+assert: Use of `assert` detected
+   --> .cache\p4-impl\R11\resume-20261019\paper-config-owner-dispatch-gap-candidates-v9\combined-statics-20261020T193327419479Z\package\tests\unit\ctl\test_paper_config_wiring.py:221:5
+    |
+219 |     final = activation.final_time
+220 |     assert final.monotonic_before_ns <= final.monotonic_after_ns
+221 |     assert final.activation_utc_ns == final.host_utc_ns + activation.payload.selected_offset_ns
+    |     ^^^^^^
+222 |     assert activation.payload.activation_time_basis == "LOCAL_CONFIG_EFFECT"
+223 |     assert activation.payload.exchange_rate_observed_at_utc_ns is None
+    |
+
+assert: Use of `assert` detected
+   --> .cache\p4-impl\R11\resume-20261019\paper-config-owner-dispatch-gap-candidates-v9\combined-statics-20261020T193327419479Z\package\tests\unit\ctl\test_paper_config_wiring.py:222:5
+    |
+220 |     assert final.monotonic_before_ns <= final.monotonic_after_ns
+221 |     assert final.activation_utc_ns == final.host_utc_ns + activation.payload.selected_offset_ns
+222 |     assert activation.payload.activation_time_basis == "LOCAL_CONFIG_EFFECT"
+    |     ^^^^^^
+223 |     assert activation.payload.exchange_rate_observed_at_utc_ns is None
+224 |     assert runtime.genesis == runtime.account.capture()
+    |
+
+assert: Use of `assert` detected
+   --> .cache\p4-impl\R11\resume-20261019\paper-config-owner-dispatch-gap-candidates-v9\combined-statics-20261020T193327419479Z\package\tests\unit\ctl\test_paper_config_wiring.py:223:5
+    |
+221 |     assert final.activation_utc_ns == final.host_utc_ns + activation.payload.selected_offset_ns
+222 |     assert activation.payload.activation_time_basis == "LOCAL_CONFIG_EFFECT"
+223 |     assert activation.payload.exchange_rate_observed_at_utc_ns is None
+    |     ^^^^^^
+224 |     assert runtime.genesis == runtime.account.capture()
+225 |     assert [request.path for request in transport.requests] == [TIME_PATH]
+    |
+
+assert: Use of `assert` detected
+   --> .cache\p4-impl\R11\resume-20261019\paper-config-owner-dispatch-gap-candidates-v9\combined-statics-20261020T193327419479Z\package\tests\unit\ctl\test_paper_config_wiring.py:224:5
+    |
+222 |     assert activation.payload.activation_time_basis == "LOCAL_CONFIG_EFFECT"
+223 |     assert activation.payload.exchange_rate_observed_at_utc_ns is None
+224 |     assert runtime.genesis == runtime.account.capture()
+    |     ^^^^^^
+225 |     assert [request.path for request in transport.requests] == [TIME_PATH]
+226 |     assert not transport.closed
+    |
+
+assert: Use of `assert` detected
+   --> .cache\p4-impl\R11\resume-20261019\paper-config-owner-dispatch-gap-candidates-v9\combined-statics-20261020T193327419479Z\package\tests\unit\ctl\test_paper_config_wiring.py:225:5
+    |
+223 |     assert activation.payload.exchange_rate_observed_at_utc_ns is None
+224 |     assert runtime.genesis == runtime.account.capture()
+225 |     assert [request.path for request in transport.requests] == [TIME_PATH]
+    |     ^^^^^^
+226 |     assert not transport.closed
+    |
+
+assert: Use of `assert` detected
+   --> .cache\p4-impl\R11\resume-20261019\paper-config-owner-dispatch-gap-candidates-v9\combined-statics-20261020T193327419479Z\package\tests\unit\ctl\test_paper_config_wiring.py:226:5
+    |
+224 |     assert runtime.genesis == runtime.account.capture()
+225 |     assert [request.path for request in transport.requests] == [TIME_PATH]
+226 |     assert not transport.closed
+    |     ^^^^^^
+
+assert: Use of `assert` detected
+   --> .cache\p4-impl\R11\resume-20261019\paper-config-owner-dispatch-gap-candidates-v9\combined-statics-20261020T193327419479Z\package\tests\unit\ctl\test_paper_config_wiring.py:242:5
+    |
+240 |     runtime = asyncio.run(native.build_virtual_account_runtime(**args))
+241 |     activation = _configuration(runtime).capture().activation
+242 |     assert activation is not None
+    |     ^^^^^^
+243 |     selection = activation.payload.selection
+244 |     assert selection.maker_rate.as_tuple() == D("0.0012500").as_tuple()
+    |
+
+assert: Use of `assert` detected
+   --> .cache\p4-impl\R11\resume-20261019\paper-config-owner-dispatch-gap-candidates-v9\combined-statics-20261020T193327419479Z\package\tests\unit\ctl\test_paper_config_wiring.py:244:5
+    |
+242 |     assert activation is not None
+243 |     selection = activation.payload.selection
+244 |     assert selection.maker_rate.as_tuple() == D("0.0012500").as_tuple()
+    |     ^^^^^^
+245 |     assert selection.taker_rate.as_tuple() == D("0.0005").as_tuple()
+246 |     origin = selection.maker_origin
+    |
+
+assert: Use of `assert` detected
+   --> .cache\p4-impl\R11\resume-20261019\paper-config-owner-dispatch-gap-candidates-v9\combined-statics-20261020T193327419479Z\package\tests\unit\ctl\test_paper_config_wiring.py:245:5
+    |
+243 |     selection = activation.payload.selection
+244 |     assert selection.maker_rate.as_tuple() == D("0.0012500").as_tuple()
+245 |     assert selection.taker_rate.as_tuple() == D("0.0005").as_tuple()
+    |     ^^^^^^
+246 |     origin = selection.maker_origin
+247 |     assert origin.source == "CONFIG_ROW"
+    |
+
+assert: Use of `assert` detected
+   --> .cache\p4-impl\R11\resume-20261019\paper-config-owner-dispatch-gap-candidates-v9\combined-statics-20261020T193327419479Z\package\tests\unit\ctl\test_paper_config_wiring.py:247:5
+    |
+245 |     assert selection.taker_rate.as_tuple() == D("0.0005").as_tuple()
+246 |     origin = selection.maker_origin
+247 |     assert origin.source == "CONFIG_ROW"
+    |     ^^^^^^
+248 |     assert origin.selected_version == latest.version
+249 |     assert origin.selected_history_index == 0
+    |
+
+assert: Use of `assert` detected
+   --> .cache\p4-impl\R11\resume-20261019\paper-config-owner-dispatch-gap-candidates-v9\combined-statics-20261020T193327419479Z\package\tests\unit\ctl\test_paper_config_wiring.py:248:5
+    |
+246 |     origin = selection.maker_origin
+247 |     assert origin.source == "CONFIG_ROW"
+248 |     assert origin.selected_version == latest.version
+    |     ^^^^^^
+249 |     assert origin.selected_history_index == 0
+250 |     assert tuple(record.value_json for record in origin.history) == (
+    |
+
+assert: Use of `assert` detected
+   --> .cache\p4-impl\R11\resume-20261019\paper-config-owner-dispatch-gap-candidates-v9\combined-statics-20261020T193327419479Z\package\tests\unit\ctl\test_paper_config_wiring.py:249:5
+    |
+247 |     assert origin.source == "CONFIG_ROW"
+248 |     assert origin.selected_version == latest.version
+249 |     assert origin.selected_history_index == 0
+    |     ^^^^^^
+250 |     assert tuple(record.value_json for record in origin.history) == (
+251 |         latest.value_json,
+    |
+
+assert: Use of `assert` detected
+   --> .cache\p4-impl\R11\resume-20261019\paper-config-owner-dispatch-gap-candidates-v9\combined-statics-20261020T193327419479Z\package\tests\unit\ctl\test_paper_config_wiring.py:250:5
+    |
+248 |     assert origin.selected_version == latest.version
+249 |     assert origin.selected_history_index == 0
+250 |     assert tuple(record.value_json for record in origin.history) == (
+    |     ^^^^^^
+251 |         latest.value_json,
+252 |         older.value_json,
+    |
+
+assert: Use of `assert` detected
+   --> .cache\p4-impl\R11\resume-20261019\paper-config-owner-dispatch-gap-candidates-v9\combined-statics-20261020T193327419479Z\package\tests\unit\ctl\test_paper_config_wiring.py:254:5
+    |
+252 |         older.value_json,
+253 |     )
+254 |     assert origin.history[0].actor_kind == "SYSTEM"
+    |     ^^^^^^
+255 |     assert origin.history[0].rationale == latest.rationale
+256 |     assert origin.history[0].evidence_refs == latest.evidence_refs
+    |
+
+assert: Use of `assert` detected
+   --> .cache\p4-impl\R11\resume-20261019\paper-config-owner-dispatch-gap-candidates-v9\combined-statics-20261020T193327419479Z\package\tests\unit\ctl\test_paper_config_wiring.py:255:5
+    |
+253 |     )
+254 |     assert origin.history[0].actor_kind == "SYSTEM"
+255 |     assert origin.history[0].rationale == latest.rationale
+    |     ^^^^^^
+256 |     assert origin.history[0].evidence_refs == latest.evidence_refs
+257 |     assert selection.taker_origin.source == "REGISTRY_DEFAULT"
+    |
+
+assert: Use of `assert` detected
+   --> .cache\p4-impl\R11\resume-20261019\paper-config-owner-dispatch-gap-candidates-v9\combined-statics-20261020T193327419479Z\package\tests\unit\ctl\test_paper_config_wiring.py:256:5
+    |
+254 |     assert origin.history[0].actor_kind == "SYSTEM"
+255 |     assert origin.history[0].rationale == latest.rationale
+256 |     assert origin.history[0].evidence_refs == latest.evidence_refs
+    |     ^^^^^^
+257 |     assert selection.taker_origin.source == "REGISTRY_DEFAULT"
+    |
+
+assert: Use of `assert` detected
+   --> .cache\p4-impl\R11\resume-20261019\paper-config-owner-dispatch-gap-candidates-v9\combined-statics-20261020T193327419479Z\package\tests\unit\ctl\test_paper_config_wiring.py:257:5
+    |
+255 |     assert origin.history[0].rationale == latest.rationale
+256 |     assert origin.history[0].evidence_refs == latest.evidence_refs
+257 |     assert selection.taker_origin.source == "REGISTRY_DEFAULT"
+    |     ^^^^^^
+
+assert: Use of `assert` detected
+   --> .cache\p4-impl\R11\resume-20261019\paper-config-owner-dispatch-gap-candidates-v9\combined-statics-20261020T193327419479Z\package\tests\unit\ctl\test_paper_config_wiring.py:280:5
+    |
+278 |     with pytest.raises(ConfigError):
+279 |         asyncio.run(native.build_virtual_account_runtime(**args))
+280 |     assert transport.requests == []
+    |     ^^^^^^
+281 |     assert not transport.closed
+    |
+
+assert: Use of `assert` detected
+   --> .cache\p4-impl\R11\resume-20261019\paper-config-owner-dispatch-gap-candidates-v9\combined-statics-20261020T193327419479Z\package\tests\unit\ctl\test_paper_config_wiring.py:281:5
+    |
+279 |         asyncio.run(native.build_virtual_account_runtime(**args))
+280 |     assert transport.requests == []
+281 |     assert not transport.closed
+    |     ^^^^^^
+
+assert: Use of `assert` detected
+   --> .cache\p4-impl\R11\resume-20261019\paper-config-owner-dispatch-gap-candidates-v9\combined-statics-20261020T193327419479Z\package\tests\unit\ctl\test_paper_config_wiring.py:300:5
+    |
+298 |         )
+299 |     )
+300 |     assert runtime.account.capture() == runtime.genesis
+    |     ^^^^^^
+301 |     owner = runtime.clock_bundle.repository.paper_configuration(RiskBook.PAPER)
+302 |     assert owner is not None
+    |
+
+assert: Use of `assert` detected
+   --> .cache\p4-impl\R11\resume-20261019\paper-config-owner-dispatch-gap-candidates-v9\combined-statics-20261020T193327419479Z\package\tests\unit\ctl\test_paper_config_wiring.py:302:5
+    |
+300 |     assert runtime.account.capture() == runtime.genesis
+301 |     owner = runtime.clock_bundle.repository.paper_configuration(RiskBook.PAPER)
+302 |     assert owner is not None
+    |     ^^^^^^
+303 |     assert owner is runtime.configuration
+304 |     view = owner.capture()
+    |
+
+assert: Use of `assert` detected
+   --> .cache\p4-impl\R11\resume-20261019\paper-config-owner-dispatch-gap-candidates-v9\combined-statics-20261020T193327419479Z\package\tests\unit\ctl\test_paper_config_wiring.py:303:5
+    |
+301 |     owner = runtime.clock_bundle.repository.paper_configuration(RiskBook.PAPER)
+302 |     assert owner is not None
+303 |     assert owner is runtime.configuration
+    |     ^^^^^^
+304 |     view = owner.capture()
+305 |     assert view.availability is PaperConfigAvailability.UNAVAILABLE
+    |
+
+assert: Use of `assert` detected
+   --> .cache\p4-impl\R11\resume-20261019\paper-config-owner-dispatch-gap-candidates-v9\combined-statics-20261020T193327419479Z\package\tests\unit\ctl\test_paper_config_wiring.py:305:5
+    |
+303 |     assert owner is runtime.configuration
+304 |     view = owner.capture()
+305 |     assert view.availability is PaperConfigAvailability.UNAVAILABLE
+    |     ^^^^^^
+306 |     assert view.unavailable_reason is PaperConfigUnavailableReason.UNSUPPORTED_CLOCK
+307 |     assert view.activation is None
+    |
+
+assert: Use of `assert` detected
+   --> .cache\p4-impl\R11\resume-20261019\paper-config-owner-dispatch-gap-candidates-v9\combined-statics-20261020T193327419479Z\package\tests\unit\ctl\test_paper_config_wiring.py:306:5
+    |
+304 |     view = owner.capture()
+305 |     assert view.availability is PaperConfigAvailability.UNAVAILABLE
+306 |     assert view.unavailable_reason is PaperConfigUnavailableReason.UNSUPPORTED_CLOCK
+    |     ^^^^^^
+307 |     assert view.activation is None
+    |
+
+assert: Use of `assert` detected
+   --> .cache\p4-impl\R11\resume-20261019\paper-config-owner-dispatch-gap-candidates-v9\combined-statics-20261020T193327419479Z\package\tests\unit\ctl\test_paper_config_wiring.py:307:5
+    |
+305 |     assert view.availability is PaperConfigAvailability.UNAVAILABLE
+306 |     assert view.unavailable_reason is PaperConfigUnavailableReason.UNSUPPORTED_CLOCK
+307 |     assert view.activation is None
+    |     ^^^^^^
+
+private-member-access: Private member accessed: `_prepare_config_activation`
+   --> .cache\p4-impl\R11\resume-20261019\paper-config-owner-dispatch-gap-candidates-v9\combined-statics-20261020T193327419479Z\package\tests\unit\ctl\test_paper_config_wiring.py:318:16
+    |
+316 |     args, transport = _args()
+317 |     created = observed_bundles
+318 |     original = custody._prepare_config_activation
+    |                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+319 |     winners = []
+    |
+
+any-type: Dynamically typed expressions (typing.Any) are disallowed in `owner`
+   --> .cache\p4-impl\R11\resume-20261019\paper-config-owner-dispatch-gap-candidates-v9\combined-statics-20261020T193327419479Z\package\tests\unit\ctl\test_paper_config_wiring.py:321:24
+    |
+319 |     winners = []
+320 |
+321 |     def prepare(owner: Any) -> Any:
+    |                        ^^^
+322 |         prepared = original(owner)
+323 |         repository = created[0].repository
+    |
+
+any-type: Dynamically typed expressions (typing.Any) are disallowed in `prepare`
+   --> .cache\p4-impl\R11\resume-20261019\paper-config-owner-dispatch-gap-candidates-v9\combined-statics-20261020T193327419479Z\package\tests\unit\ctl\test_paper_config_wiring.py:321:32
+    |
+319 |     winners = []
+320 |
+321 |     def prepare(owner: Any) -> Any:
+    |                                ^^^
+322 |         prepared = original(owner)
+323 |         repository = created[0].repository
+    |
+
+assert: Use of `assert` detected
+   --> .cache\p4-impl\R11\resume-20261019\paper-config-owner-dispatch-gap-candidates-v9\combined-statics-20261020T193327419479Z\package\tests\unit\ctl\test_paper_config_wiring.py:327:13
+    |
+325 |             repository.clock_source().invalidate()
+326 |         elif race == "financial":
+327 |             assert isinstance(_publish_actual_reducing_audit(repository), Committed)
+    |             ^^^^^^
+328 |         else:
+329 |             owner.close(PaperConfigCloseReason.SOURCE_CHANGED)
+    |
+
+assert: Use of `assert` detected
+   --> .cache\p4-impl\R11\resume-20261019\paper-config-owner-dispatch-gap-candidates-v9\combined-statics-20261020T193327419479Z\package\tests\unit\ctl\test_paper_config_wiring.py:339:9
+    |
+337 |     current_root, winner = _root(repository), winners[0]
+338 |     for name in ("head", "receipts", "contexts", "records", "clock", "market"):
+339 |         assert getattr(current_root, name) is getattr(winner, name)
+    |         ^^^^^^
+340 |     current_book, winner_book = current_root.books[RiskBook.PAPER], winner.books[RiskBook.PAPER]
+341 |     assert current_book.revision == winner_book.revision
+    |
+
+assert: Use of `assert` detected
+   --> .cache\p4-impl\R11\resume-20261019\paper-config-owner-dispatch-gap-candidates-v9\combined-statics-20261020T193327419479Z\package\tests\unit\ctl\test_paper_config_wiring.py:341:5
+    |
+339 |         assert getattr(current_root, name) is getattr(winner, name)
+340 |     current_book, winner_book = current_root.books[RiskBook.PAPER], winner.books[RiskBook.PAPER]
+341 |     assert current_book.revision == winner_book.revision
+    |     ^^^^^^
+342 |     for name in ("states", "ledger", "cash_holds"):
+343 |         assert getattr(current_book, name) is getattr(winner_book, name)
+    |
+
+assert: Use of `assert` detected
+   --> .cache\p4-impl\R11\resume-20261019\paper-config-owner-dispatch-gap-candidates-v9\combined-statics-20261020T193327419479Z\package\tests\unit\ctl\test_paper_config_wiring.py:343:9
+    |
+341 |     assert current_book.revision == winner_book.revision
+342 |     for name in ("states", "ledger", "cash_holds"):
+343 |         assert getattr(current_book, name) is getattr(winner_book, name)
+    |         ^^^^^^
+344 |     assert current_book.virtual.receipt is winner_book.virtual.receipt
+345 |     view = repository.paper_configuration(RiskBook.PAPER).capture()
+    |
+
+assert: Use of `assert` detected
+   --> .cache\p4-impl\R11\resume-20261019\paper-config-owner-dispatch-gap-candidates-v9\combined-statics-20261020T193327419479Z\package\tests\unit\ctl\test_paper_config_wiring.py:344:5
+    |
+342 |     for name in ("states", "ledger", "cash_holds"):
+343 |         assert getattr(current_book, name) is getattr(winner_book, name)
+344 |     assert current_book.virtual.receipt is winner_book.virtual.receipt
+    |     ^^^^^^
+345 |     view = repository.paper_configuration(RiskBook.PAPER).capture()
+346 |     assert view.activation is None
+    |
+
+assert: Use of `assert` detected
+   --> .cache\p4-impl\R11\resume-20261019\paper-config-owner-dispatch-gap-candidates-v9\combined-statics-20261020T193327419479Z\package\tests\unit\ctl\test_paper_config_wiring.py:346:5
+    |
+344 |     assert current_book.virtual.receipt is winner_book.virtual.receipt
+345 |     view = repository.paper_configuration(RiskBook.PAPER).capture()
+346 |     assert view.activation is None
+    |     ^^^^^^
+347 |     if race == "close":
+348 |         assert current_root is winner
+    |
+
+assert: Use of `assert` detected
+   --> .cache\p4-impl\R11\resume-20261019\paper-config-owner-dispatch-gap-candidates-v9\combined-statics-20261020T193327419479Z\package\tests\unit\ctl\test_paper_config_wiring.py:348:9
+    |
+346 |     assert view.activation is None
+347 |     if race == "close":
+348 |         assert current_root is winner
+    |         ^^^^^^
+349 |         assert view.availability is PaperConfigAvailability.CLOSED
+350 |     else:
+    |
+
+assert: Use of `assert` detected
+   --> .cache\p4-impl\R11\resume-20261019\paper-config-owner-dispatch-gap-candidates-v9\combined-statics-20261020T193327419479Z\package\tests\unit\ctl\test_paper_config_wiring.py:349:9
+    |
+347 |     if race == "close":
+348 |         assert current_root is winner
+349 |         assert view.availability is PaperConfigAvailability.CLOSED
+    |         ^^^^^^
+350 |     else:
+351 |         assert view.availability is PaperConfigAvailability.UNAVAILABLE
+    |
+
+assert: Use of `assert` detected
+   --> .cache\p4-impl\R11\resume-20261019\paper-config-owner-dispatch-gap-candidates-v9\combined-statics-20261020T193327419479Z\package\tests\unit\ctl\test_paper_config_wiring.py:351:9
+    |
+349 |         assert view.availability is PaperConfigAvailability.CLOSED
+350 |     else:
+351 |         assert view.availability is PaperConfigAvailability.UNAVAILABLE
+    |         ^^^^^^
+352 |         assert view.unavailable_reason is PaperConfigUnavailableReason.ATTEMPT_FAILED
+353 |     assert repository.virtual_account(RiskBook.PAPER).capture() is not None
+    |
+
+assert: Use of `assert` detected
+   --> .cache\p4-impl\R11\resume-20261019\paper-config-owner-dispatch-gap-candidates-v9\combined-statics-20261020T193327419479Z\package\tests\unit\ctl\test_paper_config_wiring.py:352:9
+    |
+350 |     else:
+351 |         assert view.availability is PaperConfigAvailability.UNAVAILABLE
+352 |         assert view.unavailable_reason is PaperConfigUnavailableReason.ATTEMPT_FAILED
+    |         ^^^^^^
+353 |     assert repository.virtual_account(RiskBook.PAPER).capture() is not None
+354 |     assert not transport.closed
+    |
+
+assert: Use of `assert` detected
+   --> .cache\p4-impl\R11\resume-20261019\paper-config-owner-dispatch-gap-candidates-v9\combined-statics-20261020T193327419479Z\package\tests\unit\ctl\test_paper_config_wiring.py:353:5
+    |
+351 |         assert view.availability is PaperConfigAvailability.UNAVAILABLE
+352 |         assert view.unavailable_reason is PaperConfigUnavailableReason.ATTEMPT_FAILED
+353 |     assert repository.virtual_account(RiskBook.PAPER).capture() is not None
+    |     ^^^^^^
+354 |     assert not transport.closed
+    |
+
+assert: Use of `assert` detected
+   --> .cache\p4-impl\R11\resume-20261019\paper-config-owner-dispatch-gap-candidates-v9\combined-statics-20261020T193327419479Z\package\tests\unit\ctl\test_paper_config_wiring.py:354:5
+    |
+352 |         assert view.unavailable_reason is PaperConfigUnavailableReason.ATTEMPT_FAILED
+353 |     assert repository.virtual_account(RiskBook.PAPER).capture() is not None
+354 |     assert not transport.closed
+    |     ^^^^^^
+
+private-member-access: Private member accessed: `_prepare_config_activation`
+   --> .cache\p4-impl\R11\resume-20261019\paper-config-owner-dispatch-gap-candidates-v9\combined-statics-20261020T193327419479Z\package\tests\unit\ctl\test_paper_config_wiring.py:361:16
+    |
+359 | ) -> None:
+360 |     args, _transport = _args()
+361 |     original = custody._prepare_config_activation
+    |                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+362 |     called = []
+    |
+
+any-type: Dynamically typed expressions (typing.Any) are disallowed in `substituted`
+   --> .cache\p4-impl\R11\resume-20261019\paper-config-owner-dispatch-gap-candidates-v9\combined-statics-20261020T193327419479Z\package\tests\unit\ctl\test_paper_config_wiring.py:364:45
+    |
+362 |     called = []
+363 |
+364 |     def substituted(_clock: SystemClock) -> Any:
+    |                                             ^^^
+365 |         called.append(True)
+366 |         raise AssertionError("substituted primitive must not execute")
+    |
+
+any-type: Dynamically typed expressions (typing.Any) are disallowed in `owner`
+   --> .cache\p4-impl\R11\resume-20261019\paper-config-owner-dispatch-gap-candidates-v9\combined-statics-20261020T193327419479Z\package\tests\unit\ctl\test_paper_config_wiring.py:368:24
+    |
+366 |         raise AssertionError("substituted primitive must not execute")
+367 |
+368 |     def prepare(owner: Any) -> Any:
+    |                        ^^^
+369 |         prepared = original(owner)
+370 |         monkeypatch.setattr(SystemClock, "read_bracket", substituted)
+    |
+
+any-type: Dynamically typed expressions (typing.Any) are disallowed in `prepare`
+   --> .cache\p4-impl\R11\resume-20261019\paper-config-owner-dispatch-gap-candidates-v9\combined-statics-20261020T193327419479Z\package\tests\unit\ctl\test_paper_config_wiring.py:368:32
+    |
+366 |         raise AssertionError("substituted primitive must not execute")
+367 |
+368 |     def prepare(owner: Any) -> Any:
+    |                                ^^^
+369 |         prepared = original(owner)
+370 |         monkeypatch.setattr(SystemClock, "read_bracket", substituted)
+    |
+
+assert: Use of `assert` detected
+   --> .cache\p4-impl\R11\resume-20261019\paper-config-owner-dispatch-gap-candidates-v9\combined-statics-20261020T193327419479Z\package\tests\unit\ctl\test_paper_config_wiring.py:376:5
+    |
+374 |     with pytest.raises(PaperConfigurationUnavailable):
+375 |         asyncio.run(native.build_virtual_account_runtime(**args))
+376 |     assert called == []
+    |     ^^^^^^
+
+any-type: Dynamically typed expressions (typing.Any) are disallowed in `__getattribute__`
+   --> .cache\p4-impl\R11\resume-20261019\paper-config-owner-dispatch-gap-candidates-v9\combined-statics-20261020T193327419479Z\package\tests\unit\ctl\test_paper_config_wiring.py:387:51
+    |
+386 |     class NoInspection:
+387 |         def __getattribute__(self, _name: str) -> Any:
+    |                                                   ^^^
+388 |             raise AssertionError("unsupported reload inspected supplied object")
+    |
+
+private-member-access: Private member accessed: `_activate_initial_native`
+   --> .cache\p4-impl\R11\resume-20261019\paper-config-owner-dispatch-gap-candidates-v9\combined-statics-20261020T193327419479Z\package\tests\unit\ctl\test_paper_config_wiring.py:391:21
+    |
+390 |     with _no_new_loader_or_clock_reads():
+391 |         duplicate = owner._activate_initial_native()
+    |                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+392 |         assert duplicate.status is PaperConfigInitialStatus.ORIGINAL_DUPLICATE
+393 |         assert duplicate.activation == original
+    |
+
+assert: Use of `assert` detected
+   --> .cache\p4-impl\R11\resume-20261019\paper-config-owner-dispatch-gap-candidates-v9\combined-statics-20261020T193327419479Z\package\tests\unit\ctl\test_paper_config_wiring.py:392:9
+    |
+390 |     with _no_new_loader_or_clock_reads():
+391 |         duplicate = owner._activate_initial_native()
+392 |         assert duplicate.status is PaperConfigInitialStatus.ORIGINAL_DUPLICATE
+    |         ^^^^^^
+393 |         assert duplicate.activation == original
+394 |         closed = owner.close(PaperConfigCloseReason.SOURCE_CHANGED)
+    |
+
+assert: Use of `assert` detected
+   --> .cache\p4-impl\R11\resume-20261019\paper-config-owner-dispatch-gap-candidates-v9\combined-statics-20261020T193327419479Z\package\tests\unit\ctl\test_paper_config_wiring.py:393:9
+    |
+391 |         duplicate = owner._activate_initial_native()
+392 |         assert duplicate.status is PaperConfigInitialStatus.ORIGINAL_DUPLICATE
+393 |         assert duplicate.activation == original
+    |         ^^^^^^
+394 |         closed = owner.close(PaperConfigCloseReason.SOURCE_CHANGED)
+395 |         again = owner.close(PaperConfigCloseReason.SOURCE_LOST)
+    |
+
+assert: Use of `assert` detected
+   --> .cache\p4-impl\R11\resume-20261019\paper-config-owner-dispatch-gap-candidates-v9\combined-statics-20261020T193327419479Z\package\tests\unit\ctl\test_paper_config_wiring.py:396:9
+    |
+394 |         closed = owner.close(PaperConfigCloseReason.SOURCE_CHANGED)
+395 |         again = owner.close(PaperConfigCloseReason.SOURCE_LOST)
+396 |         assert again.closure == closed.closure
+    |         ^^^^^^
+397 |         assert (
+398 |             owner.reload(NoInspection(), payload=NoInspection())
+    |
+
+assert: Use of `assert` detected
+   --> .cache\p4-impl\R11\resume-20261019\paper-config-owner-dispatch-gap-candidates-v9\combined-statics-20261020T193327419479Z\package\tests\unit\ctl\test_paper_config_wiring.py:397:9
+    |
+395 |         again = owner.close(PaperConfigCloseReason.SOURCE_LOST)
+396 |         assert again.closure == closed.closure
+397 |         assert (
+    |         ^^^^^^
+398 |             owner.reload(NoInspection(), payload=NoInspection())
+399 |             is PaperConfigReloadStatus.UNSUPPORTED
+    |
+
+private-member-access: Private member accessed: `_activate_initial_native`
+   --> .cache\p4-impl\R11\resume-20261019\paper-config-owner-dispatch-gap-candidates-v9\combined-statics-20261020T193327419479Z\package\tests\unit\ctl\test_paper_config_wiring.py:401:23
+    |
+399 |             is PaperConfigReloadStatus.UNSUPPORTED
+400 |         )
+401 |         after_close = owner._activate_initial_native()
+    |                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+402 |         assert after_close.status is PaperConfigInitialStatus.ORIGINAL_DUPLICATE
+403 |         assert after_close.activation == original
+    |
+
+assert: Use of `assert` detected
+   --> .cache\p4-impl\R11\resume-20261019\paper-config-owner-dispatch-gap-candidates-v9\combined-statics-20261020T193327419479Z\package\tests\unit\ctl\test_paper_config_wiring.py:402:9
+    |
+400 |         )
+401 |         after_close = owner._activate_initial_native()
+402 |         assert after_close.status is PaperConfigInitialStatus.ORIGINAL_DUPLICATE
+    |         ^^^^^^
+403 |         assert after_close.activation == original
+404 |         assert owner.capture().availability is PaperConfigAvailability.CLOSED
+    |
+
+assert: Use of `assert` detected
+   --> .cache\p4-impl\R11\resume-20261019\paper-config-owner-dispatch-gap-candidates-v9\combined-statics-20261020T193327419479Z\package\tests\unit\ctl\test_paper_config_wiring.py:403:9
+    |
+401 |         after_close = owner._activate_initial_native()
+402 |         assert after_close.status is PaperConfigInitialStatus.ORIGINAL_DUPLICATE
+403 |         assert after_close.activation == original
+    |         ^^^^^^
+404 |         assert owner.capture().availability is PaperConfigAvailability.CLOSED
+405 |     assert owner.capture().activation == original
+    |
+
+assert: Use of `assert` detected
+   --> .cache\p4-impl\R11\resume-20261019\paper-config-owner-dispatch-gap-candidates-v9\combined-statics-20261020T193327419479Z\package\tests\unit\ctl\test_paper_config_wiring.py:404:9
+    |
+402 |         assert after_close.status is PaperConfigInitialStatus.ORIGINAL_DUPLICATE
+403 |         assert after_close.activation == original
+404 |         assert owner.capture().availability is PaperConfigAvailability.CLOSED
+    |         ^^^^^^
+405 |     assert owner.capture().activation == original
+406 |     assert tuple(transport.requests) == requests
+    |
+
+assert: Use of `assert` detected
+   --> .cache\p4-impl\R11\resume-20261019\paper-config-owner-dispatch-gap-candidates-v9\combined-statics-20261020T193327419479Z\package\tests\unit\ctl\test_paper_config_wiring.py:405:5
+    |
+403 |         assert after_close.activation == original
+404 |         assert owner.capture().availability is PaperConfigAvailability.CLOSED
+405 |     assert owner.capture().activation == original
+    |     ^^^^^^
+406 |     assert tuple(transport.requests) == requests
+    |
+
+assert: Use of `assert` detected
+   --> .cache\p4-impl\R11\resume-20261019\paper-config-owner-dispatch-gap-candidates-v9\combined-statics-20261020T193327419479Z\package\tests\unit\ctl\test_paper_config_wiring.py:406:5
+    |
+404 |         assert owner.capture().availability is PaperConfigAvailability.CLOSED
+405 |     assert owner.capture().activation == original
+406 |     assert tuple(transport.requests) == requests
+    |     ^^^^^^
+
+assert: Use of `assert` detected
+   --> .cache\p4-impl\R11\resume-20261019\paper-config-owner-dispatch-gap-candidates-v9\combined-statics-20261020T193327419479Z\package\tests\unit\ctl\test_paper_config_wiring.py:414:9
+    |
+412 |         runtime = await native.build_virtual_account_runtime(**args)
+413 |         owner, repository = _configuration(runtime), runtime.clock_bundle.repository
+414 |         assert owner is not None
+    |         ^^^^^^
+415 |         original = owner.capture().activation
+416 |         original_coordinate = owner.capture().current_coordinate
+    |
+
+assert: Use of `assert` detected
+   --> .cache\p4-impl\R11\resume-20261019\paper-config-owner-dispatch-gap-candidates-v9\combined-statics-20261020T193327419479Z\package\tests\unit\ctl\test_paper_config_wiring.py:418:9
+    |
+416 |         original_coordinate = owner.capture().current_coordinate
+417 |         repository.clock_source().invalidate()
+418 |         assert owner.capture().availability is PaperConfigAvailability.ACTIVE
+    |         ^^^^^^
+419 |         await runtime.clock_bundle.service.refresh_once()
+420 |         assert isinstance(_publish_actual_reducing_audit(repository), Committed)
+    |
+
+assert: Use of `assert` detected
+   --> .cache\p4-impl\R11\resume-20261019\paper-config-owner-dispatch-gap-candidates-v9\combined-statics-20261020T193327419479Z\package\tests\unit\ctl\test_paper_config_wiring.py:420:9
+    |
+418 |         assert owner.capture().availability is PaperConfigAvailability.ACTIVE
+419 |         await runtime.clock_bundle.service.refresh_once()
+420 |         assert isinstance(_publish_actual_reducing_audit(repository), Committed)
+    |         ^^^^^^
+421 |         with _no_new_loader_or_clock_reads():
+422 |             current = owner.capture()
+    |
+
+assert: Use of `assert` detected
+   --> .cache\p4-impl\R11\resume-20261019\paper-config-owner-dispatch-gap-candidates-v9\combined-statics-20261020T193327419479Z\package\tests\unit\ctl\test_paper_config_wiring.py:423:9
+    |
+421 |         with _no_new_loader_or_clock_reads():
+422 |             current = owner.capture()
+423 |         assert current.availability is PaperConfigAvailability.ACTIVE
+    |         ^^^^^^
+424 |         assert current.activation == original
+425 |         assert current.current_coordinate.revision > original_coordinate.revision
+    |
+
+assert: Use of `assert` detected
+   --> .cache\p4-impl\R11\resume-20261019\paper-config-owner-dispatch-gap-candidates-v9\combined-statics-20261020T193327419479Z\package\tests\unit\ctl\test_paper_config_wiring.py:424:9
+    |
+422 |             current = owner.capture()
+423 |         assert current.availability is PaperConfigAvailability.ACTIVE
+424 |         assert current.activation == original
+    |         ^^^^^^
+425 |         assert current.current_coordinate.revision > original_coordinate.revision
+426 |         assert len(transport.requests) > 1
+    |
+
+assert: Use of `assert` detected
+   --> .cache\p4-impl\R11\resume-20261019\paper-config-owner-dispatch-gap-candidates-v9\combined-statics-20261020T193327419479Z\package\tests\unit\ctl\test_paper_config_wiring.py:425:9
+    |
+423 |         assert current.availability is PaperConfigAvailability.ACTIVE
+424 |         assert current.activation == original
+425 |         assert current.current_coordinate.revision > original_coordinate.revision
+    |         ^^^^^^
+426 |         assert len(transport.requests) > 1
+    |
+
+assert: Use of `assert` detected
+   --> .cache\p4-impl\R11\resume-20261019\paper-config-owner-dispatch-gap-candidates-v9\combined-statics-20261020T193327419479Z\package\tests\unit\ctl\test_paper_config_wiring.py:426:9
+    |
+424 |         assert current.activation == original
+425 |         assert current.current_coordinate.revision > original_coordinate.revision
+426 |         assert len(transport.requests) > 1
+    |         ^^^^^^
+427 |
+428 |     asyncio.run(scenario())
+    |
+
+assert: Use of `assert` detected
+   --> .cache\p4-impl\R11\resume-20261019\paper-config-owner-dispatch-gap-candidates-v9\combined-statics-20261020T193327419479Z\package\tests\unit\ctl\test_paper_config_wiring.py:436:5
+    |
+434 |     original = _configuration(runtime).capture().activation
+435 |     outward = _configuration(runtime).capture().activation
+436 |     assert original is not None
+    |     ^^^^^^
+437 |     assert outward is not None
+438 |     object.__setattr__(outward.payload.selection, "maker_rate", D("1"))
+    |
+
+assert: Use of `assert` detected
+   --> .cache\p4-impl\R11\resume-20261019\paper-config-owner-dispatch-gap-candidates-v9\combined-statics-20261020T193327419479Z\package\tests\unit\ctl\test_paper_config_wiring.py:437:5
+    |
+435 |     outward = _configuration(runtime).capture().activation
+436 |     assert original is not None
+437 |     assert outward is not None
+    |     ^^^^^^
+438 |     object.__setattr__(outward.payload.selection, "maker_rate", D("1"))
+439 |     object.__setattr__(outward.final_time, "activation_utc_ns", 0)
+    |
+
+assert: Use of `assert` detected
+   --> .cache\p4-impl\R11\resume-20261019\paper-config-owner-dispatch-gap-candidates-v9\combined-statics-20261020T193327419479Z\package\tests\unit\ctl\test_paper_config_wiring.py:440:5
+    |
+438 |     object.__setattr__(outward.payload.selection, "maker_rate", D("1"))
+439 |     object.__setattr__(outward.final_time, "activation_utc_ns", 0)
+440 |     assert _configuration(runtime).capture().activation == original
+    |     ^^^^^^
+
+assert: Use of `assert` detected
+   --> .cache\p4-impl\R11\resume-20261019\paper-config-owner-dispatch-gap-candidates-v9\combined-statics-20261020T193327419479Z\package\tests\unit\ctl\test_paper_config_wiring.py:447:5
+    |
+445 |     runtime = asyncio.run(native.build_virtual_account_runtime(**args))
+446 |     activation = _configuration(runtime).capture().activation
+447 |     assert activation is not None
+    |     ^^^^^^
+448 |     assert activation.payload.reference_state is ClockOffsetState.NO_TRADE
+449 |     assert OffsetReason.OFFSET_ALARM in activation.payload.reference_reasons
+    |
+
+assert: Use of `assert` detected
+   --> .cache\p4-impl\R11\resume-20261019\paper-config-owner-dispatch-gap-candidates-v9\combined-statics-20261020T193327419479Z\package\tests\unit\ctl\test_paper_config_wiring.py:448:5
+    |
+446 |     activation = _configuration(runtime).capture().activation
+447 |     assert activation is not None
+448 |     assert activation.payload.reference_state is ClockOffsetState.NO_TRADE
+    |     ^^^^^^
+449 |     assert OffsetReason.OFFSET_ALARM in activation.payload.reference_reasons
+450 |     assert activation.final_time.uncertainty_after_ns < (
+    |
+
+assert: Use of `assert` detected
+   --> .cache\p4-impl\R11\resume-20261019\paper-config-owner-dispatch-gap-candidates-v9\combined-statics-20261020T193327419479Z\package\tests\unit\ctl\test_paper_config_wiring.py:449:5
+    |
+447 |     assert activation is not None
+448 |     assert activation.payload.reference_state is ClockOffsetState.NO_TRADE
+449 |     assert OffsetReason.OFFSET_ALARM in activation.payload.reference_reasons
+    |     ^^^^^^
+450 |     assert activation.final_time.uncertainty_after_ns < (
+451 |         activation.payload.clock_snapshot.policy.max_uncertainty_ms * NS_PER_MS
+    |
+
+assert: Use of `assert` detected
+   --> .cache\p4-impl\R11\resume-20261019\paper-config-owner-dispatch-gap-candidates-v9\combined-statics-20261020T193327419479Z\package\tests\unit\ctl\test_paper_config_wiring.py:450:5
+    |
+448 |     assert activation.payload.reference_state is ClockOffsetState.NO_TRADE
+449 |     assert OffsetReason.OFFSET_ALARM in activation.payload.reference_reasons
+450 |     assert activation.final_time.uncertainty_after_ns < (
+    |     ^^^^^^
+451 |         activation.payload.clock_snapshot.policy.max_uncertainty_ms * NS_PER_MS
+452 |     )
+    |
+
+private-member-access: Private member accessed: `_activate_initial_native`
+   --> .cache\p4-impl\R11\resume-20261019\paper-config-owner-dispatch-gap-candidates-v9\combined-statics-20261020T193327419479Z\package\tests\unit\ctl\test_paper_config_wiring.py:476:21
+    |
+474 |     requests = tuple(transport.requests)
+475 |     with _no_new_loader_or_clock_reads():
+476 |         recovered = owner._activate_initial_native()
+    |                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+477 |     assert recovered.status is PaperConfigInitialStatus.ORIGINAL_DUPLICATE
+478 |     assert recovered.activation == original
+    |
+
+assert: Use of `assert` detected
+   --> .cache\p4-impl\R11\resume-20261019\paper-config-owner-dispatch-gap-candidates-v9\combined-statics-20261020T193327419479Z\package\tests\unit\ctl\test_paper_config_wiring.py:477:5
+    |
+475 |     with _no_new_loader_or_clock_reads():
+476 |         recovered = owner._activate_initial_native()
+477 |     assert recovered.status is PaperConfigInitialStatus.ORIGINAL_DUPLICATE
+    |     ^^^^^^
+478 |     assert recovered.activation == original
+479 |     assert tuple(transport.requests) == requests
+    |
+
+assert: Use of `assert` detected
+   --> .cache\p4-impl\R11\resume-20261019\paper-config-owner-dispatch-gap-candidates-v9\combined-statics-20261020T193327419479Z\package\tests\unit\ctl\test_paper_config_wiring.py:478:5
+    |
+476 |         recovered = owner._activate_initial_native()
+477 |     assert recovered.status is PaperConfigInitialStatus.ORIGINAL_DUPLICATE
+478 |     assert recovered.activation == original
+    |     ^^^^^^
+479 |     assert tuple(transport.requests) == requests
+    |
+
+assert: Use of `assert` detected
+   --> .cache\p4-impl\R11\resume-20261019\paper-config-owner-dispatch-gap-candidates-v9\combined-statics-20261020T193327419479Z\package\tests\unit\ctl\test_paper_config_wiring.py:479:5
+    |
+477 |     assert recovered.status is PaperConfigInitialStatus.ORIGINAL_DUPLICATE
+478 |     assert recovered.activation == original
+479 |     assert tuple(transport.requests) == requests
+    |     ^^^^^^
+
+assert: Use of `assert` detected
+   --> .cache\p4-impl\R11\resume-20261019\paper-config-owner-dispatch-gap-candidates-v9\combined-statics-20261020T193327419479Z\package\tests\unit\ctl\test_paper_config_wiring.py:490:5
+    |
+488 |         genesis=committed.receipt,
+489 |     )
+490 |     assert runtime.configuration is None
+    |     ^^^^^^
+491 |     assert runtime.configuration_view is None
+    |
+
+assert: Use of `assert` detected
+   --> .cache\p4-impl\R11\resume-20261019\paper-config-owner-dispatch-gap-candidates-v9\combined-statics-20261020T193327419479Z\package\tests\unit\ctl\test_paper_config_wiring.py:491:5
+    |
+489 |     )
+490 |     assert runtime.configuration is None
+491 |     assert runtime.configuration_view is None
+    |     ^^^^^^
+
+private-member-access: Private member accessed: `_prepare_config_activation`
+   --> .cache\p4-impl\R11\resume-20261019\paper-config-owner-dispatch-gap-candidates-v9\combined-statics-20261020T193327419479Z\package\tests\unit\ctl\test_paper_config_wiring.py:498:16
+    |
+496 | ) -> None:
+497 |     args, _transport = _args()
+498 |     original = custody._prepare_config_activation
+    |                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+499 |     entered: list[PaperConfigurationOwner] = []
+    |
+
+any-type: Dynamically typed expressions (typing.Any) are disallowed in `owner`
+   --> .cache\p4-impl\R11\resume-20261019\paper-config-owner-dispatch-gap-candidates-v9\combined-statics-20261020T193327419479Z\package\tests\unit\ctl\test_paper_config_wiring.py:501:24
+    |
+499 |     entered: list[PaperConfigurationOwner] = []
+500 |
+501 |     def prepare(owner: Any) -> Any:
+    |                        ^^^
+502 |         assert entered == [], "concurrent loser entered expensive/source preparation"
+503 |         entered.append(owner)
+    |
+
+any-type: Dynamically typed expressions (typing.Any) are disallowed in `prepare`
+   --> .cache\p4-impl\R11\resume-20261019\paper-config-owner-dispatch-gap-candidates-v9\combined-statics-20261020T193327419479Z\package\tests\unit\ctl\test_paper_config_wiring.py:501:32
+    |
+499 |     entered: list[PaperConfigurationOwner] = []
+500 |
+501 |     def prepare(owner: Any) -> Any:
+    |                                ^^^
+502 |         assert entered == [], "concurrent loser entered expensive/source preparation"
+503 |         entered.append(owner)
+    |
+
+assert: Use of `assert` detected
+   --> .cache\p4-impl\R11\resume-20261019\paper-config-owner-dispatch-gap-candidates-v9\combined-statics-20261020T193327419479Z\package\tests\unit\ctl\test_paper_config_wiring.py:502:9
+    |
+501 |     def prepare(owner: Any) -> Any:
+502 |         assert entered == [], "concurrent loser entered expensive/source preparation"
+    |         ^^^^^^
+503 |         entered.append(owner)
+504 |         with _no_new_loader_or_clock_reads():
+    |
+
+private-member-access: Private member accessed: `_activate_initial_native`
+   --> .cache\p4-impl\R11\resume-20261019\paper-config-owner-dispatch-gap-candidates-v9\combined-statics-20261020T193327419479Z\package\tests\unit\ctl\test_paper_config_wiring.py:505:21
+    |
+503 |         entered.append(owner)
+504 |         with _no_new_loader_or_clock_reads():
+505 |             loser = owner._activate_initial_native()
+    |                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+506 |         assert loser.status is PaperConfigInitialStatus.UNAVAILABLE
+507 |         assert loser.unavailable_reason is PaperConfigUnavailableReason.NOT_ACTIVATED
+    |
+
+assert: Use of `assert` detected
+   --> .cache\p4-impl\R11\resume-20261019\paper-config-owner-dispatch-gap-candidates-v9\combined-statics-20261020T193327419479Z\package\tests\unit\ctl\test_paper_config_wiring.py:506:9
+    |
+504 |         with _no_new_loader_or_clock_reads():
+505 |             loser = owner._activate_initial_native()
+506 |         assert loser.status is PaperConfigInitialStatus.UNAVAILABLE
+    |         ^^^^^^
+507 |         assert loser.unavailable_reason is PaperConfigUnavailableReason.NOT_ACTIVATED
+508 |         return original(owner)
+    |
+
+assert: Use of `assert` detected
+   --> .cache\p4-impl\R11\resume-20261019\paper-config-owner-dispatch-gap-candidates-v9\combined-statics-20261020T193327419479Z\package\tests\unit\ctl\test_paper_config_wiring.py:507:9
+    |
+505 |             loser = owner._activate_initial_native()
+506 |         assert loser.status is PaperConfigInitialStatus.UNAVAILABLE
+507 |         assert loser.unavailable_reason is PaperConfigUnavailableReason.NOT_ACTIVATED
+    |         ^^^^^^
+508 |         return original(owner)
+    |
+
+assert: Use of `assert` detected
+   --> .cache\p4-impl\R11\resume-20261019\paper-config-owner-dispatch-gap-candidates-v9\combined-statics-20261020T193327419479Z\package\tests\unit\ctl\test_paper_config_wiring.py:512:5
+    |
+510 |     monkeypatch.setattr(custody, "_prepare_config_activation", prepare)
+511 |     runtime = asyncio.run(native.build_virtual_account_runtime(**args))
+512 |     assert _configuration(runtime).capture().availability is PaperConfigAvailability.ACTIVE
+    |     ^^^^^^
+513 |     assert entered == [runtime.configuration]
+    |
+
+assert: Use of `assert` detected
+   --> .cache\p4-impl\R11\resume-20261019\paper-config-owner-dispatch-gap-candidates-v9\combined-statics-20261020T193327419479Z\package\tests\unit\ctl\test_paper_config_wiring.py:513:5
+    |
+511 |     runtime = asyncio.run(native.build_virtual_account_runtime(**args))
+512 |     assert _configuration(runtime).capture().availability is PaperConfigAvailability.ACTIVE
+513 |     assert entered == [runtime.configuration]
+    |     ^^^^^^
+
+any-type: Dynamically typed expressions (typing.Any) are disallowed in `_original`
+   --> .cache\p4-impl\R11\resume-20261019\paper-config-owner-dispatch-gap-candidates-v9\combined-statics-20261020T193327419479Z\package\tests\unit\ctl\test_paper_config_wiring.py:526:30
+    |
+524 |         pass
+525 |
+526 |     def fail_copy(_original: Any) -> Any:
+    |                              ^^^
+527 |         raise CopyFailureError
+    |
+
+any-type: Dynamically typed expressions (typing.Any) are disallowed in `fail_copy`
+   --> .cache\p4-impl\R11\resume-20261019\paper-config-owner-dispatch-gap-candidates-v9\combined-statics-20261020T193327419479Z\package\tests\unit\ctl\test_paper_config_wiring.py:526:38
+    |
+524 |         pass
+525 |
+526 |     def fail_copy(_original: Any) -> Any:
+    |                                      ^^^
+527 |         raise CopyFailureError
+    |
+
+assert: Use of `assert` detected
+   --> .cache\p4-impl\R11\resume-20261019\paper-config-owner-dispatch-gap-candidates-v9\combined-statics-20261020T193327419479Z\package\tests\unit\ctl\test_paper_config_wiring.py:533:5
+    |
+531 |         asyncio.run(native.build_virtual_account_runtime(**args))
+532 |     repository = created[0].repository
+533 |     assert repository.virtual_account(RiskBook.PAPER).capture() is not None
+    |     ^^^^^^
+534 |     assert repository.clock_source().capture().snapshot.samples
+535 |     owner = repository.paper_configuration(RiskBook.PAPER)
+    |
+
+assert: Use of `assert` detected
+   --> .cache\p4-impl\R11\resume-20261019\paper-config-owner-dispatch-gap-candidates-v9\combined-statics-20261020T193327419479Z\package\tests\unit\ctl\test_paper_config_wiring.py:534:5
+    |
+532 |     repository = created[0].repository
+533 |     assert repository.virtual_account(RiskBook.PAPER).capture() is not None
+534 |     assert repository.clock_source().capture().snapshot.samples
+    |     ^^^^^^
+535 |     owner = repository.paper_configuration(RiskBook.PAPER)
+536 |     view = owner.capture()
+    |
+
+assert: Use of `assert` detected
+   --> .cache\p4-impl\R11\resume-20261019\paper-config-owner-dispatch-gap-candidates-v9\combined-statics-20261020T193327419479Z\package\tests\unit\ctl\test_paper_config_wiring.py:537:5
+    |
+535 |     owner = repository.paper_configuration(RiskBook.PAPER)
+536 |     view = owner.capture()
+537 |     assert view.activation is None
+    |     ^^^^^^
+538 |     assert view.unavailable_reason is PaperConfigUnavailableReason.ATTEMPT_FAILED
+539 |     assert not transport.closed
+    |
+
+assert: Use of `assert` detected
+   --> .cache\p4-impl\R11\resume-20261019\paper-config-owner-dispatch-gap-candidates-v9\combined-statics-20261020T193327419479Z\package\tests\unit\ctl\test_paper_config_wiring.py:538:5
+    |
+536 |     view = owner.capture()
+537 |     assert view.activation is None
+538 |     assert view.unavailable_reason is PaperConfigUnavailableReason.ATTEMPT_FAILED
+    |     ^^^^^^
+539 |     assert not transport.closed
+    |
+
+assert: Use of `assert` detected
+   --> .cache\p4-impl\R11\resume-20261019\paper-config-owner-dispatch-gap-candidates-v9\combined-statics-20261020T193327419479Z\package\tests\unit\ctl\test_paper_config_wiring.py:539:5
+    |
+537 |     assert view.activation is None
+538 |     assert view.unavailable_reason is PaperConfigUnavailableReason.ATTEMPT_FAILED
+539 |     assert not transport.closed
+    |     ^^^^^^
+
+any-type: Dynamically typed expressions (typing.Any) are disallowed in `_original`
+   --> .cache\p4-impl\R11\resume-20261019\paper-config-owner-dispatch-gap-candidates-v9\combined-statics-20261020T193327419479Z\package\tests\unit\ctl\test_paper_config_wiring.py:553:30
+    |
+551 |         pass
+552 |
+553 |     def fail_copy(_original: Any) -> Any:
+    |                              ^^^
+554 |         raise CloseCopyFailureError
+    |
+
+any-type: Dynamically typed expressions (typing.Any) are disallowed in `fail_copy`
+   --> .cache\p4-impl\R11\resume-20261019\paper-config-owner-dispatch-gap-candidates-v9\combined-statics-20261020T193327419479Z\package\tests\unit\ctl\test_paper_config_wiring.py:553:38
+    |
+551 |         pass
+552 |
+553 |     def fail_copy(_original: Any) -> Any:
+    |                                      ^^^
+554 |         raise CloseCopyFailureError
+    |
+
+assert: Use of `assert` detected
+   --> .cache\p4-impl\R11\resume-20261019\paper-config-owner-dispatch-gap-candidates-v9\combined-statics-20261020T193327419479Z\package\tests\unit\ctl\test_paper_config_wiring.py:561:5
+    |
+559 |             owner.close(PaperConfigCloseReason.SOURCE_CHANGED)
+560 |     closed = owner.capture()
+561 |     assert closed.availability is PaperConfigAvailability.CLOSED
+    |     ^^^^^^
+562 |     assert closed.activation == original
+563 |     assert closed.closure is not None
+    |
+
+assert: Use of `assert` detected
+   --> .cache\p4-impl\R11\resume-20261019\paper-config-owner-dispatch-gap-candidates-v9\combined-statics-20261020T193327419479Z\package\tests\unit\ctl\test_paper_config_wiring.py:562:5
+    |
+560 |     closed = owner.capture()
+561 |     assert closed.availability is PaperConfigAvailability.CLOSED
+562 |     assert closed.activation == original
+    |     ^^^^^^
+563 |     assert closed.closure is not None
+564 |     assert closed.closure.reason is PaperConfigCloseReason.SOURCE_CHANGED
+    |
+
+assert: Use of `assert` detected
+   --> .cache\p4-impl\R11\resume-20261019\paper-config-owner-dispatch-gap-candidates-v9\combined-statics-20261020T193327419479Z\package\tests\unit\ctl\test_paper_config_wiring.py:563:5
+    |
+561 |     assert closed.availability is PaperConfigAvailability.CLOSED
+562 |     assert closed.activation == original
+563 |     assert closed.closure is not None
+    |     ^^^^^^
+564 |     assert closed.closure.reason is PaperConfigCloseReason.SOURCE_CHANGED
+    |
+
+assert: Use of `assert` detected
+   --> .cache\p4-impl\R11\resume-20261019\paper-config-owner-dispatch-gap-candidates-v9\combined-statics-20261020T193327419479Z\package\tests\unit\ctl\test_paper_config_wiring.py:564:5
+    |
+562 |     assert closed.activation == original
+563 |     assert closed.closure is not None
+564 |     assert closed.closure.reason is PaperConfigCloseReason.SOURCE_CHANGED
+    |     ^^^^^^
+
+assert: Use of `assert` detected
+   --> .cache\p4-impl\R11\resume-20261019\paper-config-owner-dispatch-gap-candidates-v9\combined-statics-20261020T193327419479Z\package\tests\unit\ctl\test_paper_config_wiring.py:586:5
+    |
+584 |         monotonic_after_ns=reading.monotonic_after_ns,
+585 |     )
+586 |     assert not observed.before.estimate.usable_for_signing
+    |     ^^^^^^
+587 |     assert not observed.after.estimate.usable_for_signing
+588 |     plan = compile_clock_plan(
+    |
+
+assert: Use of `assert` detected
+   --> .cache\p4-impl\R11\resume-20261019\paper-config-owner-dispatch-gap-candidates-v9\combined-statics-20261020T193327419479Z\package\tests\unit\ctl\test_paper_config_wiring.py:587:5
+    |
+585 |     )
+586 |     assert not observed.before.estimate.usable_for_signing
+587 |     assert not observed.after.estimate.usable_for_signing
+    |     ^^^^^^
+588 |     plan = compile_clock_plan(
+589 |         snapshot, reference=reading, dependency=ClockDependency.SELECTED_BRANCH
+    |
+
+assert: Use of `assert` detected
+   --> .cache\p4-impl\R11\resume-20261019\paper-config-owner-dispatch-gap-candidates-v9\combined-statics-20261020T193327419479Z\package\tests\unit\ctl\test_paper_config_wiring.py:592:5
+    |
+590 |     )
+591 |     match = check_clock_plan(plan, reading=reading)
+592 |     assert isinstance(match, tuple)
+    |     ^^^^^^
+593 |     assert match[2] >= snapshot.policy.max_uncertainty_ms * NS_PER_MS
+594 |     assert repository.virtual_account(RiskBook.PAPER).capture() is None
+    |
+
+assert: Use of `assert` detected
+   --> .cache\p4-impl\R11\resume-20261019\paper-config-owner-dispatch-gap-candidates-v9\combined-statics-20261020T193327419479Z\package\tests\unit\ctl\test_paper_config_wiring.py:593:5
+    |
+591 |     match = check_clock_plan(plan, reading=reading)
+592 |     assert isinstance(match, tuple)
+593 |     assert match[2] >= snapshot.policy.max_uncertainty_ms * NS_PER_MS
+    |     ^^^^^^
+594 |     assert repository.virtual_account(RiskBook.PAPER).capture() is None
+595 |     assert repository.paper_configuration(RiskBook.PAPER) is None
+    |
+
+assert: Use of `assert` detected
+   --> .cache\p4-impl\R11\resume-20261019\paper-config-owner-dispatch-gap-candidates-v9\combined-statics-20261020T193327419479Z\package\tests\unit\ctl\test_paper_config_wiring.py:594:5
+    |
+592 |     assert isinstance(match, tuple)
+593 |     assert match[2] >= snapshot.policy.max_uncertainty_ms * NS_PER_MS
+594 |     assert repository.virtual_account(RiskBook.PAPER).capture() is None
+    |     ^^^^^^
+595 |     assert repository.paper_configuration(RiskBook.PAPER) is None
+596 |     assert not transport.closed
+    |
+
+assert: Use of `assert` detected
+   --> .cache\p4-impl\R11\resume-20261019\paper-config-owner-dispatch-gap-candidates-v9\combined-statics-20261020T193327419479Z\package\tests\unit\ctl\test_paper_config_wiring.py:595:5
+    |
+593 |     assert match[2] >= snapshot.policy.max_uncertainty_ms * NS_PER_MS
+594 |     assert repository.virtual_account(RiskBook.PAPER).capture() is None
+595 |     assert repository.paper_configuration(RiskBook.PAPER) is None
+    |     ^^^^^^
+596 |     assert not transport.closed
+    |
+
+assert: Use of `assert` detected
+   --> .cache\p4-impl\R11\resume-20261019\paper-config-owner-dispatch-gap-candidates-v9\combined-statics-20261020T193327419479Z\package\tests\unit\ctl\test_paper_config_wiring.py:596:5
+    |
+594 |     assert repository.virtual_account(RiskBook.PAPER).capture() is None
+595 |     assert repository.paper_configuration(RiskBook.PAPER) is None
+596 |     assert not transport.closed
+    |     ^^^^^^
+
+private-member-access: Private member accessed: `_prepare_config_activation`
+   --> .cache\p4-impl\R11\resume-20261019\paper-config-owner-dispatch-gap-candidates-v9\combined-statics-20261020T193327419479Z\package\tests\unit\ctl\test_paper_config_wiring.py:604:16
+    |
+602 | ) -> None:
+603 |     args, _transport = _args()
+604 |     original = custody._prepare_config_activation
+    |                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+605 |     invoked = []
+    |
+
+any-type: Dynamically typed expressions (typing.Any) are disallowed in `_instance`
+   --> .cache\p4-impl\R11\resume-20261019\paper-config-owner-dispatch-gap-candidates-v9\combined-statics-20261020T193327419479Z\package\tests\unit\ctl\test_paper_config_wiring.py:607:32
+    |
+605 |     invoked = []
+606 |
+607 |     def substituted(_instance: Any) -> Any:
+    |                                ^^^
+608 |         invoked.append(True)
+609 |         raise AssertionError("a substituted native field descriptor must not execute")
+    |
+
+any-type: Dynamically typed expressions (typing.Any) are disallowed in `substituted`
+   --> .cache\p4-impl\R11\resume-20261019\paper-config-owner-dispatch-gap-candidates-v9\combined-statics-20261020T193327419479Z\package\tests\unit\ctl\test_paper_config_wiring.py:607:40
+    |
+605 |     invoked = []
+606 |
+607 |     def substituted(_instance: Any) -> Any:
+    |                                        ^^^
+608 |         invoked.append(True)
+609 |         raise AssertionError("a substituted native field descriptor must not execute")
+    |
+
+any-type: Dynamically typed expressions (typing.Any) are disallowed in `owner`
+   --> .cache\p4-impl\R11\resume-20261019\paper-config-owner-dispatch-gap-candidates-v9\combined-statics-20261020T193327419479Z\package\tests\unit\ctl\test_paper_config_wiring.py:611:24
+    |
+609 |         raise AssertionError("a substituted native field descriptor must not execute")
+610 |
+611 |     def prepare(owner: Any) -> Any:
+    |                        ^^^
+612 |         prepared = original(owner)
+613 |         kind = type(observed_bundles[0].repository.clock_source())
+    |
+
+any-type: Dynamically typed expressions (typing.Any) are disallowed in `prepare`
+   --> .cache\p4-impl\R11\resume-20261019\paper-config-owner-dispatch-gap-candidates-v9\combined-statics-20261020T193327419479Z\package\tests\unit\ctl\test_paper_config_wiring.py:611:32
+    |
+609 |         raise AssertionError("a substituted native field descriptor must not execute")
+610 |
+611 |     def prepare(owner: Any) -> Any:
+    |                                ^^^
+612 |         prepared = original(owner)
+613 |         kind = type(observed_bundles[0].repository.clock_source())
+    |
+
+assert: Use of `assert` detected
+   --> .cache\p4-impl\R11\resume-20261019\paper-config-owner-dispatch-gap-candidates-v9\combined-statics-20261020T193327419479Z\package\tests\unit\ctl\test_paper_config_wiring.py:620:5
+    |
+618 |     with pytest.raises(PaperConfigurationUnavailable):
+619 |         asyncio.run(native.build_virtual_account_runtime(**args))
+620 |     assert invoked == []
+    |     ^^^^^^
+
+private-member-access: Private member accessed: `_NativePaperConfigLoad`
+   --> .cache\p4-impl\R11\resume-20261019\paper-config-owner-dispatch-gap-candidates-v9\combined-statics-20261020T193327419479Z\package\tests\unit\ctl\test_paper_config_wiring.py:630:26
+    |
+628 |     """Corrupt only a genuine completed load record; never fabricate positive custody."""
+629 |     args, _transport = _args()
+630 |     original_load_kind = custody._NativePaperConfigLoad
+    |                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+631 |     original_code = original_load_kind.__init__.__code__
+632 |     previous = sys.getprofile()
+    |
+
+any-type: Dynamically typed expressions (typing.Any) are disallowed in `frame`
+   --> .cache\p4-impl\R11\resume-20261019\paper-config-owner-dispatch-gap-candidates-v9\combined-statics-20261020T193327419479Z\package\tests\unit\ctl\test_paper_config_wiring.py:636:24
+    |
+634 |     callback_calls = []
+635 |
+636 |     def observe(frame: Any, event: ProfileEvent, argument: Any) -> None:
+    |                        ^^^
+637 |         if event == "return" and frame.f_code is original_code:
+638 |             load = frame.f_locals["self"]
+    |
+
+any-type: Dynamically typed expressions (typing.Any) are disallowed in `argument`
+   --> .cache\p4-impl\R11\resume-20261019\paper-config-owner-dispatch-gap-candidates-v9\combined-statics-20261020T193327419479Z\package\tests\unit\ctl\test_paper_config_wiring.py:636:60
+    |
+634 |     callback_calls = []
+635 |
+636 |     def observe(frame: Any, event: ProfileEvent, argument: Any) -> None:
+    |                                                            ^^^
+637 |         if event == "return" and frame.f_code is original_code:
+638 |             load = frame.f_locals["self"]
+    |
+
+assert: Use of `assert` detected
+   --> .cache\p4-impl\R11\resume-20261019\paper-config-owner-dispatch-gap-candidates-v9\combined-statics-20261020T193327419479Z\package\tests\unit\ctl\test_paper_config_wiring.py:639:13
+    |
+637 |         if event == "return" and frame.f_code is original_code:
+638 |             load = frame.f_locals["self"]
+639 |             assert type(load) is original_load_kind
+    |             ^^^^^^
+640 |             if donation == "fake-producer":
+641 |                 object.__setattr__(load, "producer", object())
+    |
+
+assert: Use of `assert` detected
+   --> .cache\p4-impl\R11\resume-20261019\paper-config-owner-dispatch-gap-candidates-v9\combined-statics-20261020T193327419479Z\package\tests\unit\ctl\test_paper_config_wiring.py:649:17
+    |
+647 |                 # Equal immutable fields do not grant canonical composition identity.
+648 |                 cloned = replace(load.composition)
+649 |                 assert cloned == load.composition
+    |                 ^^^^^^
+650 |                 assert cloned is not load.composition
+651 |                 object.__setattr__(load, "composition", cloned)
+    |
+
+assert: Use of `assert` detected
+   --> .cache\p4-impl\R11\resume-20261019\paper-config-owner-dispatch-gap-candidates-v9\combined-statics-20261020T193327419479Z\package\tests\unit\ctl\test_paper_config_wiring.py:650:17
+    |
+648 |                 cloned = replace(load.composition)
+649 |                 assert cloned == load.composition
+650 |                 assert cloned is not load.composition
+    |                 ^^^^^^
+651 |                 object.__setattr__(load, "composition", cloned)
+652 |             changed.append(load)
+    |
+
+assert: Use of `assert` detected
+   --> .cache\p4-impl\R11\resume-20261019\paper-config-owner-dispatch-gap-candidates-v9\combined-statics-20261020T193327419479Z\package\tests\unit\ctl\test_paper_config_wiring.py:662:5
+    |
+660 |     finally:
+661 |         sys.setprofile(previous)
+662 |     assert changed
+    |     ^^^^^^
+663 |     assert callback_calls == []
+664 |     repository = observed_bundles[0].repository
+    |
+
+assert: Use of `assert` detected
+   --> .cache\p4-impl\R11\resume-20261019\paper-config-owner-dispatch-gap-candidates-v9\combined-statics-20261020T193327419479Z\package\tests\unit\ctl\test_paper_config_wiring.py:663:5
+    |
+661 |         sys.setprofile(previous)
+662 |     assert changed
+663 |     assert callback_calls == []
+    |     ^^^^^^
+664 |     repository = observed_bundles[0].repository
+665 |     assert repository.virtual_account(RiskBook.PAPER).capture() is not None
+    |
+
+assert: Use of `assert` detected
+   --> .cache\p4-impl\R11\resume-20261019\paper-config-owner-dispatch-gap-candidates-v9\combined-statics-20261020T193327419479Z\package\tests\unit\ctl\test_paper_config_wiring.py:665:5
+    |
+663 |     assert callback_calls == []
+664 |     repository = observed_bundles[0].repository
+665 |     assert repository.virtual_account(RiskBook.PAPER).capture() is not None
+    |     ^^^^^^
+666 |     assert repository.paper_configuration(RiskBook.PAPER) is None
+    |
+
+assert: Use of `assert` detected
+   --> .cache\p4-impl\R11\resume-20261019\paper-config-owner-dispatch-gap-candidates-v9\combined-statics-20261020T193327419479Z\package\tests\unit\ctl\test_paper_config_wiring.py:666:5
+    |
+664 |     repository = observed_bundles[0].repository
+665 |     assert repository.virtual_account(RiskBook.PAPER).capture() is not None
+666 |     assert repository.paper_configuration(RiskBook.PAPER) is None
+    |     ^^^^^^
+
+private-member-access: Private member accessed: `_prepare_config_activation`
+   --> .cache\p4-impl\R11\resume-20261019\paper-config-owner-dispatch-gap-candidates-v9\combined-statics-20261020T193327419479Z\package\tests\unit\ctl\test_paper_config_wiring.py:676:24
+    |
+674 | ) -> None:
+675 |     args, transport = _args()
+676 |     original_prepare = custody._prepare_config_activation
+    |                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+677 |
+678 |     def prepare(owner: Any) -> Any:
+    |
+
+any-type: Dynamically typed expressions (typing.Any) are disallowed in `owner`
+   --> .cache\p4-impl\R11\resume-20261019\paper-config-owner-dispatch-gap-candidates-v9\combined-statics-20261020T193327419479Z\package\tests\unit\ctl\test_paper_config_wiring.py:678:24
+    |
+676 |     original_prepare = custody._prepare_config_activation
+677 |
+678 |     def prepare(owner: Any) -> Any:
+    |                        ^^^
+679 |         prepared = original_prepare(owner)
+680 |         canonical = native._NATIVE_COMPOSITION
+    |
+
+any-type: Dynamically typed expressions (typing.Any) are disallowed in `prepare`
+   --> .cache\p4-impl\R11\resume-20261019\paper-config-owner-dispatch-gap-candidates-v9\combined-statics-20261020T193327419479Z\package\tests\unit\ctl\test_paper_config_wiring.py:678:32
+    |
+676 |     original_prepare = custody._prepare_config_activation
+677 |
+678 |     def prepare(owner: Any) -> Any:
+    |                                ^^^
+679 |         prepared = original_prepare(owner)
+680 |         canonical = native._NATIVE_COMPOSITION
+    |
+
+private-member-access: Private member accessed: `_NATIVE_COMPOSITION`
+   --> .cache\p4-impl\R11\resume-20261019\paper-config-owner-dispatch-gap-candidates-v9\combined-statics-20261020T193327419479Z\package\tests\unit\ctl\test_paper_config_wiring.py:680:21
+    |
+678 |     def prepare(owner: Any) -> Any:
+679 |         prepared = original_prepare(owner)
+680 |         canonical = native._NATIVE_COMPOSITION
+    |                     ^^^^^^^^^^^^^^^^^^^^^^^^^^
+681 |         cloned = replace(canonical)
+682 |         assert cloned == canonical
+    |
+
+assert: Use of `assert` detected
+   --> .cache\p4-impl\R11\resume-20261019\paper-config-owner-dispatch-gap-candidates-v9\combined-statics-20261020T193327419479Z\package\tests\unit\ctl\test_paper_config_wiring.py:682:9
+    |
+680 |         canonical = native._NATIVE_COMPOSITION
+681 |         cloned = replace(canonical)
+682 |         assert cloned == canonical
+    |         ^^^^^^
+683 |         assert cloned is not canonical
+684 |         if target == "module-constant":
+    |
+
+assert: Use of `assert` detected
+   --> .cache\p4-impl\R11\resume-20261019\paper-config-owner-dispatch-gap-candidates-v9\combined-statics-20261020T193327419479Z\package\tests\unit\ctl\test_paper_config_wiring.py:683:9
+    |
+681 |         cloned = replace(canonical)
+682 |         assert cloned == canonical
+683 |         assert cloned is not canonical
+    |         ^^^^^^
+684 |         if target == "module-constant":
+685 |             monkeypatch.setattr(native, "_NATIVE_COMPOSITION", cloned)
+    |
+
+private-member-access: Private member accessed: `_load`
+   --> .cache\p4-impl\R11\resume-20261019\paper-config-owner-dispatch-gap-candidates-v9\combined-statics-20261020T193327419479Z\package\tests\unit\ctl\test_paper_config_wiring.py:687:20
+    |
+685 |             monkeypatch.setattr(native, "_NATIVE_COMPOSITION", cloned)
+686 |         else:
+687 |             load = owner._load
+    |                    ^^^^^^^^^^^
+688 |             assert load is not None
+689 |             assert load.composition is canonical
+    |
+
+assert: Use of `assert` detected
+   --> .cache\p4-impl\R11\resume-20261019\paper-config-owner-dispatch-gap-candidates-v9\combined-statics-20261020T193327419479Z\package\tests\unit\ctl\test_paper_config_wiring.py:688:13
+    |
+686 |         else:
+687 |             load = owner._load
+688 |             assert load is not None
+    |             ^^^^^^
+689 |             assert load.composition is canonical
+690 |             object.__setattr__(load, "composition", cloned)
+    |
+
+assert: Use of `assert` detected
+   --> .cache\p4-impl\R11\resume-20261019\paper-config-owner-dispatch-gap-candidates-v9\combined-statics-20261020T193327419479Z\package\tests\unit\ctl\test_paper_config_wiring.py:689:13
+    |
+687 |             load = owner._load
+688 |             assert load is not None
+689 |             assert load.composition is canonical
+    |             ^^^^^^
+690 |             object.__setattr__(load, "composition", cloned)
+691 |         return prepared
+    |
+
+assert: Use of `assert` detected
+   --> .cache\p4-impl\R11\resume-20261019\paper-config-owner-dispatch-gap-candidates-v9\combined-statics-20261020T193327419479Z\package\tests\unit\ctl\test_paper_config_wiring.py:697:5
+    |
+695 |         asyncio.run(native.build_virtual_account_runtime(**args))
+696 |     repository = observed_bundles[0].repository
+697 |     assert repository.virtual_account(RiskBook.PAPER).capture() is not None
+    |     ^^^^^^
+698 |     owner = repository.paper_configuration(RiskBook.PAPER)
+699 |     assert owner is not None
+    |
+
+assert: Use of `assert` detected
+   --> .cache\p4-impl\R11\resume-20261019\paper-config-owner-dispatch-gap-candidates-v9\combined-statics-20261020T193327419479Z\package\tests\unit\ctl\test_paper_config_wiring.py:699:5
+    |
+697 |     assert repository.virtual_account(RiskBook.PAPER).capture() is not None
+698 |     owner = repository.paper_configuration(RiskBook.PAPER)
+699 |     assert owner is not None
+    |     ^^^^^^
+700 |     view = owner.capture()
+701 |     assert view.availability is PaperConfigAvailability.UNAVAILABLE
+    |
+
+assert: Use of `assert` detected
+   --> .cache\p4-impl\R11\resume-20261019\paper-config-owner-dispatch-gap-candidates-v9\combined-statics-20261020T193327419479Z\package\tests\unit\ctl\test_paper_config_wiring.py:701:5
+    |
+699 |     assert owner is not None
+700 |     view = owner.capture()
+701 |     assert view.availability is PaperConfigAvailability.UNAVAILABLE
+    |     ^^^^^^
+702 |     assert view.activation is None
+703 |     assert view.unavailable_reason is PaperConfigUnavailableReason.ATTEMPT_FAILED
+    |
+
+assert: Use of `assert` detected
+   --> .cache\p4-impl\R11\resume-20261019\paper-config-owner-dispatch-gap-candidates-v9\combined-statics-20261020T193327419479Z\package\tests\unit\ctl\test_paper_config_wiring.py:702:5
+    |
+700 |     view = owner.capture()
+701 |     assert view.availability is PaperConfigAvailability.UNAVAILABLE
+702 |     assert view.activation is None
+    |     ^^^^^^
+703 |     assert view.unavailable_reason is PaperConfigUnavailableReason.ATTEMPT_FAILED
+704 |     assert not transport.closed
+    |
+
+assert: Use of `assert` detected
+   --> .cache\p4-impl\R11\resume-20261019\paper-config-owner-dispatch-gap-candidates-v9\combined-statics-20261020T193327419479Z\package\tests\unit\ctl\test_paper_config_wiring.py:703:5
+    |
+701 |     assert view.availability is PaperConfigAvailability.UNAVAILABLE
+702 |     assert view.activation is None
+703 |     assert view.unavailable_reason is PaperConfigUnavailableReason.ATTEMPT_FAILED
+    |     ^^^^^^
+704 |     assert not transport.closed
+    |
+
+assert: Use of `assert` detected
+   --> .cache\p4-impl\R11\resume-20261019\paper-config-owner-dispatch-gap-candidates-v9\combined-statics-20261020T193327419479Z\package\tests\unit\ctl\test_paper_config_wiring.py:704:5
+    |
+702 |     assert view.activation is None
+703 |     assert view.unavailable_reason is PaperConfigUnavailableReason.ATTEMPT_FAILED
+704 |     assert not transport.closed
+    |     ^^^^^^
+
+private-member-access: Private member accessed: `_prepare_config_activation`
+   --> .cache\p4-impl\R11\resume-20261019\paper-config-owner-dispatch-gap-candidates-v9\combined-statics-20261020T193327419479Z\package\tests\unit\ctl\test_paper_config_wiring.py:714:24
+    |
+712 | ) -> None:
+713 |     args, _transport = _args()
+714 |     original_prepare = custody._prepare_config_activation
+    |                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+715 |     invoked = []
+    |
+
+any-type: Dynamically typed expressions (typing.Any) are disallowed in `_instance`
+   --> .cache\p4-impl\R11\resume-20261019\paper-config-owner-dispatch-gap-candidates-v9\combined-statics-20261020T193327419479Z\package\tests\unit\ctl\test_paper_config_wiring.py:717:32
+    |
+715 |     invoked = []
+716 |
+717 |     def substituted(_instance: Any) -> Any:
+    |                                ^^^
+718 |         invoked.append(True)
+719 |         raise AssertionError("substituted controller field must not execute")
+    |
+
+any-type: Dynamically typed expressions (typing.Any) are disallowed in `substituted`
+   --> .cache\p4-impl\R11\resume-20261019\paper-config-owner-dispatch-gap-candidates-v9\combined-statics-20261020T193327419479Z\package\tests\unit\ctl\test_paper_config_wiring.py:717:40
+    |
+715 |     invoked = []
+716 |
+717 |     def substituted(_instance: Any) -> Any:
+    |                                        ^^^
+718 |         invoked.append(True)
+719 |         raise AssertionError("substituted controller field must not execute")
+    |
+
+any-type: Dynamically typed expressions (typing.Any) are disallowed in `owner`
+   --> .cache\p4-impl\R11\resume-20261019\paper-config-owner-dispatch-gap-candidates-v9\combined-statics-20261020T193327419479Z\package\tests\unit\ctl\test_paper_config_wiring.py:721:24
+    |
+719 |         raise AssertionError("substituted controller field must not execute")
+720 |
+721 |     def prepare(owner: Any) -> Any:
+    |                        ^^^
+722 |         prepared = original_prepare(owner)
+723 |         load = owner._load
+    |
+
+any-type: Dynamically typed expressions (typing.Any) are disallowed in `prepare`
+   --> .cache\p4-impl\R11\resume-20261019\paper-config-owner-dispatch-gap-candidates-v9\combined-statics-20261020T193327419479Z\package\tests\unit\ctl\test_paper_config_wiring.py:721:32
+    |
+719 |         raise AssertionError("substituted controller field must not execute")
+720 |
+721 |     def prepare(owner: Any) -> Any:
+    |                                ^^^
+722 |         prepared = original_prepare(owner)
+723 |         load = owner._load
+    |
+
+private-member-access: Private member accessed: `_load`
+   --> .cache\p4-impl\R11\resume-20261019\paper-config-owner-dispatch-gap-candidates-v9\combined-statics-20261020T193327419479Z\package\tests\unit\ctl\test_paper_config_wiring.py:723:16
+    |
+721 |     def prepare(owner: Any) -> Any:
+722 |         prepared = original_prepare(owner)
+723 |         load = owner._load
+    |                ^^^^^^^^^^^
+724 |         assert load is not None
+725 |         kind = type(observed_bundles[0].repository.clock_source())
+    |
+
+assert: Use of `assert` detected
+   --> .cache\p4-impl\R11\resume-20261019\paper-config-owner-dispatch-gap-candidates-v9\combined-statics-20261020T193327419479Z\package\tests\unit\ctl\test_paper_config_wiring.py:724:9
+    |
+722 |         prepared = original_prepare(owner)
+723 |         load = owner._load
+724 |         assert load is not None
+    |         ^^^^^^
+725 |         kind = type(observed_bundles[0].repository.clock_source())
+726 |         monkeypatch.setattr(kind, "_clock", property(substituted), raising=False)
+    |
+
+assert: Use of `assert` detected
+   --> .cache\p4-impl\R11\resume-20261019\paper-config-owner-dispatch-gap-candidates-v9\combined-statics-20261020T193327419479Z\package\tests\unit\ctl\test_paper_config_wiring.py:734:13
+    |
+732 |                 row for row in load.identity_storages if row.owner is load.producer
+733 |             )
+734 |             assert len(producer_guards) == 1
+    |             ^^^^^^
+735 |             object.__setattr__(load, "identity_storages", producer_guards)
+736 |             object.__setattr__(
+    |
+
+private-member-access: Private member accessed: `_NativeIdentityLink`
+   --> .cache\p4-impl\R11\resume-20261019\paper-config-owner-dispatch-gap-candidates-v9\combined-statics-20261020T193327419479Z\package\tests\unit\ctl\test_paper_config_wiring.py:740:21
+    |
+738 |                 "identity_links",
+739 |                 (
+740 |                     custody._NativeIdentityLink(
+    |                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+741 |                         storage=vars(load.producer), name="invocation", expected=load.invocation
+742 |                     ),
+    |
+
+assert: Use of `assert` detected
+   --> .cache\p4-impl\R11\resume-20261019\paper-config-owner-dispatch-gap-candidates-v9\combined-statics-20261020T193327419479Z\package\tests\unit\ctl\test_paper_config_wiring.py:750:5
+    |
+748 |     with pytest.raises(PaperConfigurationUnavailable):
+749 |         asyncio.run(native.build_virtual_account_runtime(**args))
+750 |     assert invoked == []
+    |     ^^^^^^
+751 |     repository = observed_bundles[0].repository
+752 |     assert repository.virtual_account(RiskBook.PAPER).capture() is not None
+    |
+
+assert: Use of `assert` detected
+   --> .cache\p4-impl\R11\resume-20261019\paper-config-owner-dispatch-gap-candidates-v9\combined-statics-20261020T193327419479Z\package\tests\unit\ctl\test_paper_config_wiring.py:752:5
+    |
+750 |     assert invoked == []
+751 |     repository = observed_bundles[0].repository
+752 |     assert repository.virtual_account(RiskBook.PAPER).capture() is not None
+    |     ^^^^^^
+753 |     owner = repository.paper_configuration(RiskBook.PAPER)
+754 |     assert owner is not None
+    |
+
+assert: Use of `assert` detected
+   --> .cache\p4-impl\R11\resume-20261019\paper-config-owner-dispatch-gap-candidates-v9\combined-statics-20261020T193327419479Z\package\tests\unit\ctl\test_paper_config_wiring.py:754:5
+    |
+752 |     assert repository.virtual_account(RiskBook.PAPER).capture() is not None
+753 |     owner = repository.paper_configuration(RiskBook.PAPER)
+754 |     assert owner is not None
+    |     ^^^^^^
+755 |     view = owner.capture()
+756 |     assert view.availability is PaperConfigAvailability.UNAVAILABLE
+    |
+
+assert: Use of `assert` detected
+   --> .cache\p4-impl\R11\resume-20261019\paper-config-owner-dispatch-gap-candidates-v9\combined-statics-20261020T193327419479Z\package\tests\unit\ctl\test_paper_config_wiring.py:756:5
+    |
+754 |     assert owner is not None
+755 |     view = owner.capture()
+756 |     assert view.availability is PaperConfigAvailability.UNAVAILABLE
+    |     ^^^^^^
+757 |     assert view.activation is None
+758 |     assert view.unavailable_reason is PaperConfigUnavailableReason.ATTEMPT_FAILED
+    |
+
+assert: Use of `assert` detected
+   --> .cache\p4-impl\R11\resume-20261019\paper-config-owner-dispatch-gap-candidates-v9\combined-statics-20261020T193327419479Z\package\tests\unit\ctl\test_paper_config_wiring.py:757:5
+    |
+755 |     view = owner.capture()
+756 |     assert view.availability is PaperConfigAvailability.UNAVAILABLE
+757 |     assert view.activation is None
+    |     ^^^^^^
+758 |     assert view.unavailable_reason is PaperConfigUnavailableReason.ATTEMPT_FAILED
+    |
+
+assert: Use of `assert` detected
+   --> .cache\p4-impl\R11\resume-20261019\paper-config-owner-dispatch-gap-candidates-v9\combined-statics-20261020T193327419479Z\package\tests\unit\ctl\test_paper_config_wiring.py:758:5
+    |
+756 |     assert view.availability is PaperConfigAvailability.UNAVAILABLE
+757 |     assert view.activation is None
+758 |     assert view.unavailable_reason is PaperConfigUnavailableReason.ATTEMPT_FAILED
+    |     ^^^^^^
+
+any-type: Dynamically typed expressions (typing.Any) are disallowed in `*_args`
+   --> .cache\p4-impl\R11\resume-20261019\paper-config-owner-dispatch-gap-candidates-v9\combined-statics-20261020T193327419479Z\package\tests\unit\ctl\test_paper_config_wiring.py:775:25
+    |
+773 |     changed = []
+774 |
+775 |     def donated(*_args: Any, **_kwargs: Any) -> Any:
+    |                         ^^^
+776 |         invoked.append(True)
+777 |         return SimpleNamespace(status=PaperConfigInitialStatus.INSTALLED)
+    |
+
+any-type: Dynamically typed expressions (typing.Any) are disallowed in `**_kwargs`
+   --> .cache\p4-impl\R11\resume-20261019\paper-config-owner-dispatch-gap-candidates-v9\combined-statics-20261020T193327419479Z\package\tests\unit\ctl\test_paper_config_wiring.py:775:41
+    |
+773 |     changed = []
+774 |
+775 |     def donated(*_args: Any, **_kwargs: Any) -> Any:
+    |                                         ^^^
+776 |         invoked.append(True)
+777 |         return SimpleNamespace(status=PaperConfigInitialStatus.INSTALLED)
+    |
+
+any-type: Dynamically typed expressions (typing.Any) are disallowed in `donated`
+   --> .cache\p4-impl\R11\resume-20261019\paper-config-owner-dispatch-gap-candidates-v9\combined-statics-20261020T193327419479Z\package\tests\unit\ctl\test_paper_config_wiring.py:775:49
+    |
+773 |     changed = []
+774 |
+775 |     def donated(*_args: Any, **_kwargs: Any) -> Any:
+    |                                                 ^^^
+776 |         invoked.append(True)
+777 |         return SimpleNamespace(status=PaperConfigInitialStatus.INSTALLED)
+    |
+
+private-member-access: Private member accessed: `_paper_configurations`
+   --> .cache\p4-impl\R11\resume-20261019\paper-config-owner-dispatch-gap-candidates-v9\combined-statics-20261020T193327419479Z\package\tests\unit\ctl\test_paper_config_wiring.py:782:21
+    |
+780 |         async def send(request: HttpRequest, deadlines: Deadlines) -> HttpResponse:
+781 |             repository = observed_bundles[0].repository
+782 |             owner = repository._paper_configurations[RiskBook.PAPER]
+    |                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+783 |             assert type(owner) is PaperConfigurationOwner
+784 |             method = (
+    |
+
+assert: Use of `assert` detected
+   --> .cache\p4-impl\R11\resume-20261019\paper-config-owner-dispatch-gap-candidates-v9\combined-statics-20261020T193327419479Z\package\tests\unit\ctl\test_paper_config_wiring.py:783:13
+    |
+781 |             repository = observed_bundles[0].repository
+782 |             owner = repository._paper_configurations[RiskBook.PAPER]
+783 |             assert type(owner) is PaperConfigurationOwner
+    |             ^^^^^^
+784 |             method = (
+785 |                 "_register_native" if dispatch.endswith("register") else "_activate_initial_native"
+    |
+
+assert: Use of `assert` detected
+   --> .cache\p4-impl\R11\resume-20261019\paper-config-owner-dispatch-gap-candidates-v9\combined-statics-20261020T193327419479Z\package\tests\unit\ctl\test_paper_config_wiring.py:795:5
+    |
+793 |         with pytest.raises(PaperConfigurationUnavailable):
+794 |             asyncio.run(native.build_virtual_account_runtime(**args))
+795 |     assert changed
+    |     ^^^^^^
+796 |     assert invoked == []
+797 |     assert len(transport.requests) == 1
+    |
+
+assert: Use of `assert` detected
+   --> .cache\p4-impl\R11\resume-20261019\paper-config-owner-dispatch-gap-candidates-v9\combined-statics-20261020T193327419479Z\package\tests\unit\ctl\test_paper_config_wiring.py:796:5
+    |
+794 |             asyncio.run(native.build_virtual_account_runtime(**args))
+795 |     assert changed
+796 |     assert invoked == []
+    |     ^^^^^^
+797 |     assert len(transport.requests) == 1
+798 |     assert not transport.closed
+    |
+
+assert: Use of `assert` detected
+   --> .cache\p4-impl\R11\resume-20261019\paper-config-owner-dispatch-gap-candidates-v9\combined-statics-20261020T193327419479Z\package\tests\unit\ctl\test_paper_config_wiring.py:797:5
+    |
+795 |     assert changed
+796 |     assert invoked == []
+797 |     assert len(transport.requests) == 1
+    |     ^^^^^^
+798 |     assert not transport.closed
+799 |     repository = observed_bundles[0].repository
+    |
+
+assert: Use of `assert` detected
+   --> .cache\p4-impl\R11\resume-20261019\paper-config-owner-dispatch-gap-candidates-v9\combined-statics-20261020T193327419479Z\package\tests\unit\ctl\test_paper_config_wiring.py:798:5
+    |
+796 |     assert invoked == []
+797 |     assert len(transport.requests) == 1
+798 |     assert not transport.closed
+    |     ^^^^^^
+799 |     repository = observed_bundles[0].repository
+800 |     assert repository.virtual_account(RiskBook.PAPER).capture() is None
+    |
+
+assert: Use of `assert` detected
+   --> .cache\p4-impl\R11\resume-20261019\paper-config-owner-dispatch-gap-candidates-v9\combined-statics-20261020T193327419479Z\package\tests\unit\ctl\test_paper_config_wiring.py:800:5
+    |
+798 |     assert not transport.closed
+799 |     repository = observed_bundles[0].repository
+800 |     assert repository.virtual_account(RiskBook.PAPER).capture() is None
+    |     ^^^^^^
+801 |     assert repository.paper_configuration(RiskBook.PAPER) is None
+    |
+
+assert: Use of `assert` detected
+   --> .cache\p4-impl\R11\resume-20261019\paper-config-owner-dispatch-gap-candidates-v9\combined-statics-20261020T193327419479Z\package\tests\unit\ctl\test_paper_config_wiring.py:801:5
+    |
+799 |     repository = observed_bundles[0].repository
+800 |     assert repository.virtual_account(RiskBook.PAPER).capture() is None
+801 |     assert repository.paper_configuration(RiskBook.PAPER) is None
+    |     ^^^^^^
+
+any-type: Dynamically typed expressions (typing.Any) are disallowed in `*_args`
+   --> .cache\p4-impl\R11\resume-20261019\paper-config-owner-dispatch-gap-candidates-v9\combined-statics-20261020T193327419479Z\package\tests\unit\ctl\test_paper_config_wiring.py:827:25
+    |
+825 |     invoked = []
+826 |
+827 |     def donated(*_args: Any, **_kwargs: Any) -> bool:
+    |                         ^^^
+828 |         invoked.append(True)
+829 |         return True
+    |
+
+any-type: Dynamically typed expressions (typing.Any) are disallowed in `**_kwargs`
+   --> .cache\p4-impl\R11\resume-20261019\paper-config-owner-dispatch-gap-candidates-v9\combined-statics-20261020T193327419479Z\package\tests\unit\ctl\test_paper_config_wiring.py:827:41
+    |
+825 |     invoked = []
+826 |
+827 |     def donated(*_args: Any, **_kwargs: Any) -> bool:
+    |                                         ^^^
+828 |         invoked.append(True)
+829 |         return True
+    |
+
+private-member-access: Private member accessed: `_paper_configurations`
+   --> .cache\p4-impl\R11\resume-20261019\paper-config-owner-dispatch-gap-candidates-v9\combined-statics-20261020T193327419479Z\package\tests\unit\ctl\test_paper_config_wiring.py:833:21
+    |
+831 |     with monkeypatch.context() as mutation:
+832 |         async def send(request: HttpRequest, deadlines: Deadlines) -> HttpResponse:
+833 |             owner = observed_bundles[0].repository._paper_configurations[RiskBook.PAPER]
+    |                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+834 |             if field_name == "__dict__":
+835 |                 replacement: Any = dict(vars(owner))
+    |
+
+assert: Use of `assert` detected
+   --> .cache\p4-impl\R11\resume-20261019\paper-config-owner-dispatch-gap-candidates-v9\combined-statics-20261020T193327419479Z\package\tests\unit\ctl\test_paper_config_wiring.py:836:17
+    |
+834 |             if field_name == "__dict__":
+835 |                 replacement: Any = dict(vars(owner))
+836 |                 assert replacement is not vars(owner)
+    |                 ^^^^^^
+837 |             elif field_name in ("_core_guards", "_control_guards"):
+838 |                 replacement = ()
+    |
+
+assert: Use of `assert` detected
+   --> .cache\p4-impl\R11\resume-20261019\paper-config-owner-dispatch-gap-candidates-v9\combined-statics-20261020T193327419479Z\package\tests\unit\ctl\test_paper_config_wiring.py:850:5
+    |
+848 |         with pytest.raises(PaperConfigurationUnavailable):
+849 |             asyncio.run(native.build_virtual_account_runtime(**args))
+850 |     assert changed
+    |     ^^^^^^
+851 |     assert invoked == []
+852 |     assert len(transport.requests) == 1
+    |
+
+assert: Use of `assert` detected
+   --> .cache\p4-impl\R11\resume-20261019\paper-config-owner-dispatch-gap-candidates-v9\combined-statics-20261020T193327419479Z\package\tests\unit\ctl\test_paper_config_wiring.py:851:5
+    |
+849 |             asyncio.run(native.build_virtual_account_runtime(**args))
+850 |     assert changed
+851 |     assert invoked == []
+    |     ^^^^^^
+852 |     assert len(transport.requests) == 1
+853 |     assert not transport.closed
+    |
+
+assert: Use of `assert` detected
+   --> .cache\p4-impl\R11\resume-20261019\paper-config-owner-dispatch-gap-candidates-v9\combined-statics-20261020T193327419479Z\package\tests\unit\ctl\test_paper_config_wiring.py:852:5
+    |
+850 |     assert changed
+851 |     assert invoked == []
+852 |     assert len(transport.requests) == 1
+    |     ^^^^^^
+853 |     assert not transport.closed
+854 |     repository = observed_bundles[0].repository
+    |
+
+assert: Use of `assert` detected
+   --> .cache\p4-impl\R11\resume-20261019\paper-config-owner-dispatch-gap-candidates-v9\combined-statics-20261020T193327419479Z\package\tests\unit\ctl\test_paper_config_wiring.py:853:5
+    |
+851 |     assert invoked == []
+852 |     assert len(transport.requests) == 1
+853 |     assert not transport.closed
+    |     ^^^^^^
+854 |     repository = observed_bundles[0].repository
+855 |     assert repository.virtual_account(RiskBook.PAPER).capture() is None
+    |
+
+assert: Use of `assert` detected
+   --> .cache\p4-impl\R11\resume-20261019\paper-config-owner-dispatch-gap-candidates-v9\combined-statics-20261020T193327419479Z\package\tests\unit\ctl\test_paper_config_wiring.py:855:5
+    |
+853 |     assert not transport.closed
+854 |     repository = observed_bundles[0].repository
+855 |     assert repository.virtual_account(RiskBook.PAPER).capture() is None
+    |     ^^^^^^
+856 |     assert repository.paper_configuration(RiskBook.PAPER) is None
+    |
+
+assert: Use of `assert` detected
+   --> .cache\p4-impl\R11\resume-20261019\paper-config-owner-dispatch-gap-candidates-v9\combined-statics-20261020T193327419479Z\package\tests\unit\ctl\test_paper_config_wiring.py:856:5
+    |
+854 |     repository = observed_bundles[0].repository
+855 |     assert repository.virtual_account(RiskBook.PAPER).capture() is None
+856 |     assert repository.paper_configuration(RiskBook.PAPER) is None
+    |     ^^^^^^
+
+private-member-access: Private member accessed: `_prepare_config_activation`
+   --> .cache\p4-impl\R11\resume-20261019\paper-config-owner-dispatch-gap-candidates-v9\combined-statics-20261020T193327419479Z\package\tests\unit\ctl\test_paper_config_wiring.py:870:24
+    |
+868 | ) -> None:
+869 |     args, transport = _args()
+870 |     original_prepare = custody._prepare_config_activation
+    |                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+871 |     invoked = []
+872 |     changed = []
+    |
+
+any-type: Dynamically typed expressions (typing.Any) are disallowed in `owner`
+   --> .cache\p4-impl\R11\resume-20261019\paper-config-owner-dispatch-gap-candidates-v9\combined-statics-20261020T193327419479Z\package\tests\unit\ctl\test_paper_config_wiring.py:875:28
+    |
+874 |     with monkeypatch.context() as mutation:
+875 |         def prepare(owner: Any) -> Any:
+    |                            ^^^
+876 |             before_canonical = helper in ("_prepare", "_registered_in")
+877 |             prepared = None if before_canonical else original_prepare(owner)
+    |
+
+any-type: Dynamically typed expressions (typing.Any) are disallowed in `prepare`
+   --> .cache\p4-impl\R11\resume-20261019\paper-config-owner-dispatch-gap-candidates-v9\combined-statics-20261020T193327419479Z\package\tests\unit\ctl\test_paper_config_wiring.py:875:36
+    |
+874 |     with monkeypatch.context() as mutation:
+875 |         def prepare(owner: Any) -> Any:
+    |                                    ^^^
+876 |             before_canonical = helper in ("_prepare", "_registered_in")
+877 |             prepared = None if before_canonical else original_prepare(owner)
+    |
+
+any-type: Dynamically typed expressions (typing.Any) are disallowed in `*_args`
+   --> .cache\p4-impl\R11\resume-20261019\paper-config-owner-dispatch-gap-candidates-v9\combined-statics-20261020T193327419479Z\package\tests\unit\ctl\test_paper_config_wiring.py:881:33
+    |
+879 |             original = getattr(target, helper)
+880 |
+881 |             def donated(*_args: Any, **_kwargs: Any) -> Any:
+    |                                 ^^^
+882 |                 invoked.append(True)
+883 |                 # A final identity check alone must not be the only fence: a
+    |
+
+any-type: Dynamically typed expressions (typing.Any) are disallowed in `**_kwargs`
+   --> .cache\p4-impl\R11\resume-20261019\paper-config-owner-dispatch-gap-candidates-v9\combined-statics-20261020T193327419479Z\package\tests\unit\ctl\test_paper_config_wiring.py:881:49
+    |
+879 |             original = getattr(target, helper)
+880 |
+881 |             def donated(*_args: Any, **_kwargs: Any) -> Any:
+    |                                                 ^^^
+882 |                 invoked.append(True)
+883 |                 # A final identity check alone must not be the only fence: a
+    |
+
+any-type: Dynamically typed expressions (typing.Any) are disallowed in `donated`
+   --> .cache\p4-impl\R11\resume-20261019\paper-config-owner-dispatch-gap-candidates-v9\combined-statics-20261020T193327419479Z\package\tests\unit\ctl\test_paper_config_wiring.py:881:57
+    |
+879 |             original = getattr(target, helper)
+880 |
+881 |             def donated(*_args: Any, **_kwargs: Any) -> Any:
+    |                                                         ^^^
+882 |                 invoked.append(True)
+883 |                 # A final identity check alone must not be the only fence: a
+    |
+
+assert: Use of `assert` detected
+   --> .cache\p4-impl\R11\resume-20261019\paper-config-owner-dispatch-gap-candidates-v9\combined-statics-20261020T193327419479Z\package\tests\unit\ctl\test_paper_config_wiring.py:898:5
+    |
+896 |         with pytest.raises(PaperConfigurationUnavailable):
+897 |             asyncio.run(native.build_virtual_account_runtime(**args))
+898 |     assert changed
+    |     ^^^^^^
+899 |     assert invoked == []
+900 |     assert not transport.closed
+    |
+
+assert: Use of `assert` detected
+   --> .cache\p4-impl\R11\resume-20261019\paper-config-owner-dispatch-gap-candidates-v9\combined-statics-20261020T193327419479Z\package\tests\unit\ctl\test_paper_config_wiring.py:899:5
+    |
+897 |             asyncio.run(native.build_virtual_account_runtime(**args))
+898 |     assert changed
+899 |     assert invoked == []
+    |     ^^^^^^
+900 |     assert not transport.closed
+901 |     repository = observed_bundles[0].repository
+    |
+
+assert: Use of `assert` detected
+   --> .cache\p4-impl\R11\resume-20261019\paper-config-owner-dispatch-gap-candidates-v9\combined-statics-20261020T193327419479Z\package\tests\unit\ctl\test_paper_config_wiring.py:900:5
+    |
+898 |     assert changed
+899 |     assert invoked == []
+900 |     assert not transport.closed
+    |     ^^^^^^
+901 |     repository = observed_bundles[0].repository
+902 |     assert repository.virtual_account(RiskBook.PAPER).capture() is not None
+    |
+
+assert: Use of `assert` detected
+   --> .cache\p4-impl\R11\resume-20261019\paper-config-owner-dispatch-gap-candidates-v9\combined-statics-20261020T193327419479Z\package\tests\unit\ctl\test_paper_config_wiring.py:902:5
+    |
+900 |     assert not transport.closed
+901 |     repository = observed_bundles[0].repository
+902 |     assert repository.virtual_account(RiskBook.PAPER).capture() is not None
+    |     ^^^^^^
+903 |     owner = repository.paper_configuration(RiskBook.PAPER)
+904 |     assert owner is not None
+    |
+
+assert: Use of `assert` detected
+   --> .cache\p4-impl\R11\resume-20261019\paper-config-owner-dispatch-gap-candidates-v9\combined-statics-20261020T193327419479Z\package\tests\unit\ctl\test_paper_config_wiring.py:904:5
+    |
+902 |     assert repository.virtual_account(RiskBook.PAPER).capture() is not None
+903 |     owner = repository.paper_configuration(RiskBook.PAPER)
+904 |     assert owner is not None
+    |     ^^^^^^
+905 |     view = owner.capture()
+906 |     assert view.availability is PaperConfigAvailability.UNAVAILABLE
+    |
+
+assert: Use of `assert` detected
+   --> .cache\p4-impl\R11\resume-20261019\paper-config-owner-dispatch-gap-candidates-v9\combined-statics-20261020T193327419479Z\package\tests\unit\ctl\test_paper_config_wiring.py:906:5
+    |
+904 |     assert owner is not None
+905 |     view = owner.capture()
+906 |     assert view.availability is PaperConfigAvailability.UNAVAILABLE
+    |     ^^^^^^
+907 |     assert view.activation is None
+    |
+
+assert: Use of `assert` detected
+   --> .cache\p4-impl\R11\resume-20261019\paper-config-owner-dispatch-gap-candidates-v9\combined-statics-20261020T193327419479Z\package\tests\unit\ctl\test_paper_config_wiring.py:907:5
+    |
+905 |     view = owner.capture()
+906 |     assert view.availability is PaperConfigAvailability.UNAVAILABLE
+907 |     assert view.activation is None
+    |     ^^^^^^
+
+assert: Use of `assert` detected
+   --> .cache\p4-impl\R11\resume-20261019\paper-config-owner-dispatch-gap-candidates-v9\combined-statics-20261020T193327419479Z\package\tests\unit\ctl\test_paper_config_wiring.py:921:5
+    |
+919 |     owner = _configuration(runtime)
+920 |     activation = owner.capture().activation
+921 |     assert activation is not None
+    |     ^^^^^^
+922 |     original_activate = PaperConfigurationOwner._activate_initial_native
+923 |     invoked = []
+    |
+
+private-member-access: Private member accessed: `_activate_initial_native`
+   --> .cache\p4-impl\R11\resume-20261019\paper-config-owner-dispatch-gap-candidates-v9\combined-statics-20261020T193327419479Z\package\tests\unit\ctl\test_paper_config_wiring.py:922:25
+    |
+920 |     activation = owner.capture().activation
+921 |     assert activation is not None
+922 |     original_activate = PaperConfigurationOwner._activate_initial_native
+    |                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+923 |     invoked = []
+    |
+
+any-type: Dynamically typed expressions (typing.Any) are disallowed in `*_args`
+   --> .cache\p4-impl\R11\resume-20261019\paper-config-owner-dispatch-gap-candidates-v9\combined-statics-20261020T193327419479Z\package\tests\unit\ctl\test_paper_config_wiring.py:925:25
+    |
+923 |     invoked = []
+924 |
+925 |     def donated(*_args: Any, **_kwargs: Any) -> Any:
+    |                         ^^^
+926 |         invoked.append(True)
+927 |         raise AssertionError("historical duplicate must use original held helpers")
+    |
+
+any-type: Dynamically typed expressions (typing.Any) are disallowed in `**_kwargs`
+   --> .cache\p4-impl\R11\resume-20261019\paper-config-owner-dispatch-gap-candidates-v9\combined-statics-20261020T193327419479Z\package\tests\unit\ctl\test_paper_config_wiring.py:925:41
+    |
+923 |     invoked = []
+924 |
+925 |     def donated(*_args: Any, **_kwargs: Any) -> Any:
+    |                                         ^^^
+926 |         invoked.append(True)
+927 |         raise AssertionError("historical duplicate must use original held helpers")
+    |
+
+any-type: Dynamically typed expressions (typing.Any) are disallowed in `donated`
+   --> .cache\p4-impl\R11\resume-20261019\paper-config-owner-dispatch-gap-candidates-v9\combined-statics-20261020T193327419479Z\package\tests\unit\ctl\test_paper_config_wiring.py:925:49
+    |
+923 |     invoked = []
+924 |
+925 |     def donated(*_args: Any, **_kwargs: Any) -> Any:
+    |                                                 ^^^
+926 |         invoked.append(True)
+927 |         raise AssertionError("historical duplicate must use original held helpers")
+    |
+
+assert: Use of `assert` detected
+   --> .cache\p4-impl\R11\resume-20261019\paper-config-owner-dispatch-gap-candidates-v9\combined-statics-20261020T193327419479Z\package\tests\unit\ctl\test_paper_config_wiring.py:933:5
+    |
+931 |         with _no_new_loader_or_clock_reads():
+932 |             duplicate = original_activate(owner)
+933 |     assert invoked == []
+    |     ^^^^^^
+934 |     assert duplicate.status is PaperConfigInitialStatus.ORIGINAL_DUPLICATE
+935 |     assert duplicate.activation == activation
+    |
+
+assert: Use of `assert` detected
+   --> .cache\p4-impl\R11\resume-20261019\paper-config-owner-dispatch-gap-candidates-v9\combined-statics-20261020T193327419479Z\package\tests\unit\ctl\test_paper_config_wiring.py:934:5
+    |
+932 |             duplicate = original_activate(owner)
+933 |     assert invoked == []
+934 |     assert duplicate.status is PaperConfigInitialStatus.ORIGINAL_DUPLICATE
+    |     ^^^^^^
+935 |     assert duplicate.activation == activation
+    |
+
+assert: Use of `assert` detected
+   --> .cache\p4-impl\R11\resume-20261019\paper-config-owner-dispatch-gap-candidates-v9\combined-statics-20261020T193327419479Z\package\tests\unit\ctl\test_paper_config_wiring.py:935:5
+    |
+933 |     assert invoked == []
+934 |     assert duplicate.status is PaperConfigInitialStatus.ORIGINAL_DUPLICATE
+935 |     assert duplicate.activation == activation
+    |     ^^^^^^
+
+private-member-access: Private member accessed: `_NativeClockGraph`
+   --> .cache\p4-impl\R11\resume-20261019\paper-config-owner-dispatch-gap-candidates-v9\combined-statics-20261020T193327419479Z\package\tests\unit\ctl\test_paper_config_wiring.py:945:27
+    |
+943 |     args, transport = _args()
+944 |     original_send = transport.send
+945 |     original_graph_kind = native._NativeClockGraph
+    |                           ^^^^^^^^^^^^^^^^^^^^^^^^
+946 |     original_code = original_graph_kind.__init__.__code__
+947 |     previous = sys.getprofile()
+    |
+
+any-type: Dynamically typed expressions (typing.Any) are disallowed in `frame`
+   --> .cache\p4-impl\R11\resume-20261019\paper-config-owner-dispatch-gap-candidates-v9\combined-statics-20261020T193327419479Z\package\tests\unit\ctl\test_paper_config_wiring.py:952:24
+    |
+950 |     changed = []
+951 |
+952 |     def observe(frame: Any, event: ProfileEvent, argument: Any) -> None:
+    |                        ^^^
+953 |         if event == "return" and frame.f_code is original_code:
+954 |             graph = frame.f_locals["self"]
+    |
+
+any-type: Dynamically typed expressions (typing.Any) are disallowed in `argument`
+   --> .cache\p4-impl\R11\resume-20261019\paper-config-owner-dispatch-gap-candidates-v9\combined-statics-20261020T193327419479Z\package\tests\unit\ctl\test_paper_config_wiring.py:952:60
+    |
+950 |     changed = []
+951 |
+952 |     def observe(frame: Any, event: ProfileEvent, argument: Any) -> None:
+    |                                                            ^^^
+953 |         if event == "return" and frame.f_code is original_code:
+954 |             graph = frame.f_locals["self"]
+    |
+
+assert: Use of `assert` detected
+   --> .cache\p4-impl\R11\resume-20261019\paper-config-owner-dispatch-gap-candidates-v9\combined-statics-20261020T193327419479Z\package\tests\unit\ctl\test_paper_config_wiring.py:955:13
+    |
+953 |         if event == "return" and frame.f_code is original_code:
+954 |             graph = frame.f_locals["self"]
+955 |             assert type(graph) is original_graph_kind
+    |             ^^^^^^
+956 |             graphs.append(graph)
+957 |         if previous is not None:
+    |
+
+assert: Use of `assert` detected
+   --> .cache\p4-impl\R11\resume-20261019\paper-config-owner-dispatch-gap-candidates-v9\combined-statics-20261020T193327419479Z\package\tests\unit\ctl\test_paper_config_wiring.py:962:13
+    |
+960 |     with monkeypatch.context() as mutation:
+961 |         async def send(request: HttpRequest, deadlines: Deadlines) -> HttpResponse:
+962 |             assert len(graphs) == 1
+    |             ^^^^^^
+963 |             graph = graphs[0]
+    |
+
+assert: Use of `assert` detected
+   --> .cache\p4-impl\R11\resume-20261019\paper-config-owner-dispatch-gap-candidates-v9\combined-statics-20261020T193327419479Z\package\tests\unit\ctl\test_paper_config_wiring.py:981:5
+    |
+979 |         finally:
+980 |             sys.setprofile(previous)
+981 |     assert changed
+    |     ^^^^^^
+982 |     assert invoked == []
+983 |     assert len(transport.requests) == 1
+    |
+
+assert: Use of `assert` detected
+   --> .cache\p4-impl\R11\resume-20261019\paper-config-owner-dispatch-gap-candidates-v9\combined-statics-20261020T193327419479Z\package\tests\unit\ctl\test_paper_config_wiring.py:982:5
+    |
+980 |             sys.setprofile(previous)
+981 |     assert changed
+982 |     assert invoked == []
+    |     ^^^^^^
+983 |     assert len(transport.requests) == 1
+984 |     assert not transport.closed
+    |
+
+assert: Use of `assert` detected
+   --> .cache\p4-impl\R11\resume-20261019\paper-config-owner-dispatch-gap-candidates-v9\combined-statics-20261020T193327419479Z\package\tests\unit\ctl\test_paper_config_wiring.py:983:5
+    |
+981 |     assert changed
+982 |     assert invoked == []
+983 |     assert len(transport.requests) == 1
+    |     ^^^^^^
+984 |     assert not transport.closed
+985 |     repository = observed_bundles[0].repository
+    |
+
+assert: Use of `assert` detected
+   --> .cache\p4-impl\R11\resume-20261019\paper-config-owner-dispatch-gap-candidates-v9\combined-statics-20261020T193327419479Z\package\tests\unit\ctl\test_paper_config_wiring.py:984:5
+    |
+982 |     assert invoked == []
+983 |     assert len(transport.requests) == 1
+984 |     assert not transport.closed
+    |     ^^^^^^
+985 |     repository = observed_bundles[0].repository
+986 |     assert repository.virtual_account(RiskBook.PAPER).capture() is None
+    |
+
+assert: Use of `assert` detected
+   --> .cache\p4-impl\R11\resume-20261019\paper-config-owner-dispatch-gap-candidates-v9\combined-statics-20261020T193327419479Z\package\tests\unit\ctl\test_paper_config_wiring.py:986:5
+    |
+984 |     assert not transport.closed
+985 |     repository = observed_bundles[0].repository
+986 |     assert repository.virtual_account(RiskBook.PAPER).capture() is None
+    |     ^^^^^^
+987 |     assert repository.paper_configuration(RiskBook.PAPER) is None
+    |
+
+assert: Use of `assert` detected
+   --> .cache\p4-impl\R11\resume-20261019\paper-config-owner-dispatch-gap-candidates-v9\combined-statics-20261020T193327419479Z\package\tests\unit\ctl\test_paper_config_wiring.py:987:5
+    |
+985 |     repository = observed_bundles[0].repository
+986 |     assert repository.virtual_account(RiskBook.PAPER).capture() is None
+987 |     assert repository.paper_configuration(RiskBook.PAPER) is None
+    |     ^^^^^^
+
+private-member-access: Private member accessed: `_BUILD_SETTINGS_NATIVE`
+    --> .cache\p4-impl\R11\resume-20261019\paper-config-owner-dispatch-gap-candidates-v9\combined-statics-20261020T193327419479Z\package\tests\unit\ctl\test_paper_config_wiring.py:998:26
+     |
+ 996 | ) -> None:
+ 997 |     args, transport = _args()
+ 998 |     original_load_code = native._BUILD_SETTINGS_NATIVE.__code__
+     |                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ 999 |     previous = sys.getprofile()
+1000 |     changed = []
+     |
+
+any-type: Dynamically typed expressions (typing.Any) are disallowed in `*_args`
+    --> .cache\p4-impl\R11\resume-20261019\paper-config-owner-dispatch-gap-candidates-v9\combined-statics-20261020T193327419479Z\package\tests\unit\ctl\test_paper_config_wiring.py:1003:25
+     |
+1001 |     invoked = []
+1002 |
+1003 |     def donated(*_args: Any, **_kwargs: Any) -> Any:
+     |                         ^^^
+1004 |         invoked.append(True)
+1005 |         return SimpleNamespace(status=PaperConfigInitialStatus.INSTALLED)
+     |
+
+any-type: Dynamically typed expressions (typing.Any) are disallowed in `**_kwargs`
+    --> .cache\p4-impl\R11\resume-20261019\paper-config-owner-dispatch-gap-candidates-v9\combined-statics-20261020T193327419479Z\package\tests\unit\ctl\test_paper_config_wiring.py:1003:41
+     |
+1001 |     invoked = []
+1002 |
+1003 |     def donated(*_args: Any, **_kwargs: Any) -> Any:
+     |                                         ^^^
+1004 |         invoked.append(True)
+1005 |         return SimpleNamespace(status=PaperConfigInitialStatus.INSTALLED)
+     |
+
+any-type: Dynamically typed expressions (typing.Any) are disallowed in `donated`
+    --> .cache\p4-impl\R11\resume-20261019\paper-config-owner-dispatch-gap-candidates-v9\combined-statics-20261020T193327419479Z\package\tests\unit\ctl\test_paper_config_wiring.py:1003:49
+     |
+1001 |     invoked = []
+1002 |
+1003 |     def donated(*_args: Any, **_kwargs: Any) -> Any:
+     |                                                 ^^^
+1004 |         invoked.append(True)
+1005 |         return SimpleNamespace(status=PaperConfigInitialStatus.INSTALLED)
+     |
+
+any-type: Dynamically typed expressions (typing.Any) are disallowed in `frame`
+    --> .cache\p4-impl\R11\resume-20261019\paper-config-owner-dispatch-gap-candidates-v9\combined-statics-20261020T193327419479Z\package\tests\unit\ctl\test_paper_config_wiring.py:1008:28
+     |
+1007 |     with monkeypatch.context() as mutation:
+1008 |         def observe(frame: Any, event: ProfileEvent, argument: Any) -> None:
+     |                            ^^^
+1009 |             if event == "return" and frame.f_code is original_load_code:
+1010 |                 original = custody._OWNER_DISPATCH_NATIVE
+     |
+
+any-type: Dynamically typed expressions (typing.Any) are disallowed in `argument`
+    --> .cache\p4-impl\R11\resume-20261019\paper-config-owner-dispatch-gap-candidates-v9\combined-statics-20261020T193327419479Z\package\tests\unit\ctl\test_paper_config_wiring.py:1008:64
+     |
+1007 |     with monkeypatch.context() as mutation:
+1008 |         def observe(frame: Any, event: ProfileEvent, argument: Any) -> None:
+     |                                                                ^^^
+1009 |             if event == "return" and frame.f_code is original_load_code:
+1010 |                 original = custody._OWNER_DISPATCH_NATIVE
+     |
+
+private-member-access: Private member accessed: `_OWNER_DISPATCH_NATIVE`
+    --> .cache\p4-impl\R11\resume-20261019\paper-config-owner-dispatch-gap-candidates-v9\combined-statics-20261020T193327419479Z\package\tests\unit\ctl\test_paper_config_wiring.py:1010:28
+     |
+1008 |         def observe(frame: Any, event: ProfileEvent, argument: Any) -> None:
+1009 |             if event == "return" and frame.f_code is original_load_code:
+1010 |                 original = custody._OWNER_DISPATCH_NATIVE
+     |                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+1011 |                 replacement = (
+1012 |                     replace(original)
+     |
+
+assert: Use of `assert` detected
+    --> .cache\p4-impl\R11\resume-20261019\paper-config-owner-dispatch-gap-candidates-v9\combined-statics-20261020T193327419479Z\package\tests\unit\ctl\test_paper_config_wiring.py:1016:17
+     |
+1014 |                     else replace(original, publish=donated)
+1015 |                 )
+1016 |                 assert replacement is not original
+     |                 ^^^^^^
+1017 |                 mutation.setattr(custody, "_OWNER_DISPATCH_NATIVE", replacement)
+1018 |                 changed.append(replacement)
+     |
+
+assert: Use of `assert` detected
+    --> .cache\p4-impl\R11\resume-20261019\paper-config-owner-dispatch-gap-candidates-v9\combined-statics-20261020T193327419479Z\package\tests\unit\ctl\test_paper_config_wiring.py:1028:5
+     |
+1026 |         finally:
+1027 |             sys.setprofile(previous)
+1028 |     assert changed
+     |     ^^^^^^
+1029 |     assert invoked == []
+1030 |     assert transport.requests == []
+     |
+
+assert: Use of `assert` detected
+    --> .cache\p4-impl\R11\resume-20261019\paper-config-owner-dispatch-gap-candidates-v9\combined-statics-20261020T193327419479Z\package\tests\unit\ctl\test_paper_config_wiring.py:1029:5
+     |
+1027 |             sys.setprofile(previous)
+1028 |     assert changed
+1029 |     assert invoked == []
+     |     ^^^^^^
+1030 |     assert transport.requests == []
+1031 |     assert not transport.closed
+     |
+
+assert: Use of `assert` detected
+    --> .cache\p4-impl\R11\resume-20261019\paper-config-owner-dispatch-gap-candidates-v9\combined-statics-20261020T193327419479Z\package\tests\unit\ctl\test_paper_config_wiring.py:1030:5
+     |
+1028 |     assert changed
+1029 |     assert invoked == []
+1030 |     assert transport.requests == []
+     |     ^^^^^^
+1031 |     assert not transport.closed
+1032 |     repository = observed_bundles[0].repository
+     |
+
+assert: Use of `assert` detected
+    --> .cache\p4-impl\R11\resume-20261019\paper-config-owner-dispatch-gap-candidates-v9\combined-statics-20261020T193327419479Z\package\tests\unit\ctl\test_paper_config_wiring.py:1031:5
+     |
+1029 |     assert invoked == []
+1030 |     assert transport.requests == []
+1031 |     assert not transport.closed
+     |     ^^^^^^
+1032 |     repository = observed_bundles[0].repository
+1033 |     assert repository.virtual_account(RiskBook.PAPER).capture() is None
+     |
+
+assert: Use of `assert` detected
+    --> .cache\p4-impl\R11\resume-20261019\paper-config-owner-dispatch-gap-candidates-v9\combined-statics-20261020T193327419479Z\package\tests\unit\ctl\test_paper_config_wiring.py:1033:5
+     |
+1031 |     assert not transport.closed
+1032 |     repository = observed_bundles[0].repository
+1033 |     assert repository.virtual_account(RiskBook.PAPER).capture() is None
+     |     ^^^^^^
+1034 |     assert repository.paper_configuration(RiskBook.PAPER) is None
+     |
+
+assert: Use of `assert` detected
+    --> .cache\p4-impl\R11\resume-20261019\paper-config-owner-dispatch-gap-candidates-v9\combined-statics-20261020T193327419479Z\package\tests\unit\ctl\test_paper_config_wiring.py:1034:5
+     |
+1032 |     repository = observed_bundles[0].repository
+1033 |     assert repository.virtual_account(RiskBook.PAPER).capture() is None
+1034 |     assert repository.paper_configuration(RiskBook.PAPER) is None
+     |     ^^^^^^
+
+private-member-access: Private member accessed: `_prepare_config_activation`
+    --> .cache\p4-impl\R11\resume-20261019\paper-config-owner-dispatch-gap-candidates-v9\combined-statics-20261020T193327419479Z\package\tests\unit\ctl\test_paper_config_wiring.py:1043:24
+     |
+1041 | ) -> None:
+1042 |     args, transport = _args()
+1043 |     original_prepare = custody._prepare_config_activation
+     |                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+1044 |     original_dispatch = custody._OWNER_DISPATCH_NATIVE
+1045 |     invoked = []
+     |
+
+private-member-access: Private member accessed: `_OWNER_DISPATCH_NATIVE`
+    --> .cache\p4-impl\R11\resume-20261019\paper-config-owner-dispatch-gap-candidates-v9\combined-statics-20261020T193327419479Z\package\tests\unit\ctl\test_paper_config_wiring.py:1044:25
+     |
+1042 |     args, transport = _args()
+1043 |     original_prepare = custody._prepare_config_activation
+1044 |     original_dispatch = custody._OWNER_DISPATCH_NATIVE
+     |                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+1045 |     invoked = []
+1046 |     changed = []
+     |
+
+any-type: Dynamically typed expressions (typing.Any) are disallowed in `*_args`
+    --> .cache\p4-impl\R11\resume-20261019\paper-config-owner-dispatch-gap-candidates-v9\combined-statics-20261020T193327419479Z\package\tests\unit\ctl\test_paper_config_wiring.py:1049:29
+     |
+1048 |     with monkeypatch.context() as mutation:
+1049 |         def donated(*_args: Any, **_kwargs: Any) -> bool:
+     |                             ^^^
+1050 |             invoked.append(True)
+1051 |             # Current-global identity checks after this callback would miss it.
+     |
+
+any-type: Dynamically typed expressions (typing.Any) are disallowed in `**_kwargs`
+    --> .cache\p4-impl\R11\resume-20261019\paper-config-owner-dispatch-gap-candidates-v9\combined-statics-20261020T193327419479Z\package\tests\unit\ctl\test_paper_config_wiring.py:1049:45
+     |
+1048 |     with monkeypatch.context() as mutation:
+1049 |         def donated(*_args: Any, **_kwargs: Any) -> bool:
+     |                                             ^^^
+1050 |             invoked.append(True)
+1051 |             # Current-global identity checks after this callback would miss it.
+     |
+
+any-type: Dynamically typed expressions (typing.Any) are disallowed in `owner`
+    --> .cache\p4-impl\R11\resume-20261019\paper-config-owner-dispatch-gap-candidates-v9\combined-statics-20261020T193327419479Z\package\tests\unit\ctl\test_paper_config_wiring.py:1055:28
+     |
+1053 |             return True
+1054 |
+1055 |         def prepare(owner: Any) -> Any:
+     |                            ^^^
+1056 |             replacement = replace(original_dispatch, core=donated)
+1057 |             assert replacement is not original_dispatch
+     |
+
+any-type: Dynamically typed expressions (typing.Any) are disallowed in `prepare`
+    --> .cache\p4-impl\R11\resume-20261019\paper-config-owner-dispatch-gap-candidates-v9\combined-statics-20261020T193327419479Z\package\tests\unit\ctl\test_paper_config_wiring.py:1055:36
+     |
+1053 |             return True
+1054 |
+1055 |         def prepare(owner: Any) -> Any:
+     |                                    ^^^
+1056 |             replacement = replace(original_dispatch, core=donated)
+1057 |             assert replacement is not original_dispatch
+     |
+
+assert: Use of `assert` detected
+    --> .cache\p4-impl\R11\resume-20261019\paper-config-owner-dispatch-gap-candidates-v9\combined-statics-20261020T193327419479Z\package\tests\unit\ctl\test_paper_config_wiring.py:1057:13
+     |
+1055 |         def prepare(owner: Any) -> Any:
+1056 |             replacement = replace(original_dispatch, core=donated)
+1057 |             assert replacement is not original_dispatch
+     |             ^^^^^^
+1058 |             mutation.setattr(custody, "_OWNER_DISPATCH_NATIVE", replacement)
+1059 |             changed.append(replacement)
+     |
+
+assert: Use of `assert` detected
+    --> .cache\p4-impl\R11\resume-20261019\paper-config-owner-dispatch-gap-candidates-v9\combined-statics-20261020T193327419479Z\package\tests\unit\ctl\test_paper_config_wiring.py:1065:5
+     |
+1063 |         with pytest.raises(PaperConfigurationUnavailable):
+1064 |             asyncio.run(native.build_virtual_account_runtime(**args))
+1065 |     assert changed
+     |     ^^^^^^
+1066 |     assert invoked == []
+1067 |     assert not transport.closed
+     |
+
+assert: Use of `assert` detected
+    --> .cache\p4-impl\R11\resume-20261019\paper-config-owner-dispatch-gap-candidates-v9\combined-statics-20261020T193327419479Z\package\tests\unit\ctl\test_paper_config_wiring.py:1066:5
+     |
+1064 |             asyncio.run(native.build_virtual_account_runtime(**args))
+1065 |     assert changed
+1066 |     assert invoked == []
+     |     ^^^^^^
+1067 |     assert not transport.closed
+1068 |     repository = observed_bundles[0].repository
+     |
+
+assert: Use of `assert` detected
+    --> .cache\p4-impl\R11\resume-20261019\paper-config-owner-dispatch-gap-candidates-v9\combined-statics-20261020T193327419479Z\package\tests\unit\ctl\test_paper_config_wiring.py:1067:5
+     |
+1065 |     assert changed
+1066 |     assert invoked == []
+1067 |     assert not transport.closed
+     |     ^^^^^^
+1068 |     repository = observed_bundles[0].repository
+1069 |     assert repository.virtual_account(RiskBook.PAPER).capture() is not None
+     |
+
+assert: Use of `assert` detected
+    --> .cache\p4-impl\R11\resume-20261019\paper-config-owner-dispatch-gap-candidates-v9\combined-statics-20261020T193327419479Z\package\tests\unit\ctl\test_paper_config_wiring.py:1069:5
+     |
+1067 |     assert not transport.closed
+1068 |     repository = observed_bundles[0].repository
+1069 |     assert repository.virtual_account(RiskBook.PAPER).capture() is not None
+     |     ^^^^^^
+1070 |     owner = repository.paper_configuration(RiskBook.PAPER)
+1071 |     assert owner is not None
+     |
+
+assert: Use of `assert` detected
+    --> .cache\p4-impl\R11\resume-20261019\paper-config-owner-dispatch-gap-candidates-v9\combined-statics-20261020T193327419479Z\package\tests\unit\ctl\test_paper_config_wiring.py:1071:5
+     |
+1069 |     assert repository.virtual_account(RiskBook.PAPER).capture() is not None
+1070 |     owner = repository.paper_configuration(RiskBook.PAPER)
+1071 |     assert owner is not None
+     |     ^^^^^^
+1072 |     view = owner.capture()
+1073 |     assert view.availability is PaperConfigAvailability.UNAVAILABLE
+     |
+
+assert: Use of `assert` detected
+    --> .cache\p4-impl\R11\resume-20261019\paper-config-owner-dispatch-gap-candidates-v9\combined-statics-20261020T193327419479Z\package\tests\unit\ctl\test_paper_config_wiring.py:1073:5
+     |
+1071 |     assert owner is not None
+1072 |     view = owner.capture()
+1073 |     assert view.availability is PaperConfigAvailability.UNAVAILABLE
+     |     ^^^^^^
+1074 |     assert view.activation is None
+     |
+
+assert: Use of `assert` detected
+    --> .cache\p4-impl\R11\resume-20261019\paper-config-owner-dispatch-gap-candidates-v9\combined-statics-20261020T193327419479Z\package\tests\unit\ctl\test_paper_config_wiring.py:1074:5
+     |
+1072 |     view = owner.capture()
+1073 |     assert view.availability is PaperConfigAvailability.UNAVAILABLE
+1074 |     assert view.activation is None
+     |     ^^^^^^
+
+private-member-access: Private member accessed: `_prepare_config_activation`
+    --> .cache\p4-impl\R11\resume-20261019\paper-config-owner-dispatch-gap-candidates-v9\combined-statics-20261020T193327419479Z\package\tests\unit\ctl\test_paper_config_wiring.py:1083:24
+     |
+1081 | ) -> None:
+1082 |     args, transport = _args()
+1083 |     original_prepare = custody._prepare_config_activation
+     |                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+1084 |     invoked = []
+1085 |     changed = []
+     |
+
+any-type: Dynamically typed expressions (typing.Any) are disallowed in `owner`
+    --> .cache\p4-impl\R11\resume-20261019\paper-config-owner-dispatch-gap-candidates-v9\combined-statics-20261020T193327419479Z\package\tests\unit\ctl\test_paper_config_wiring.py:1088:28
+     |
+1087 |     with monkeypatch.context() as mutation:
+1088 |         def prepare(owner: Any) -> Any:
+     |                            ^^^
+1089 |             prepared = original_prepare(owner)
+1090 |             original_core = owner._core_check
+     |
+
+any-type: Dynamically typed expressions (typing.Any) are disallowed in `prepare`
+    --> .cache\p4-impl\R11\resume-20261019\paper-config-owner-dispatch-gap-candidates-v9\combined-statics-20261020T193327419479Z\package\tests\unit\ctl\test_paper_config_wiring.py:1088:36
+     |
+1087 |     with monkeypatch.context() as mutation:
+1088 |         def prepare(owner: Any) -> Any:
+     |                                    ^^^
+1089 |             prepared = original_prepare(owner)
+1090 |             original_core = owner._core_check
+     |
+
+private-member-access: Private member accessed: `_core_check`
+    --> .cache\p4-impl\R11\resume-20261019\paper-config-owner-dispatch-gap-candidates-v9\combined-statics-20261020T193327419479Z\package\tests\unit\ctl\test_paper_config_wiring.py:1090:29
+     |
+1088 |         def prepare(owner: Any) -> Any:
+1089 |             prepared = original_prepare(owner)
+1090 |             original_core = owner._core_check
+     |                             ^^^^^^^^^^^^^^^^^
+1091 |
+1092 |             def donated(*_args: Any, **_kwargs: Any) -> bool:
+     |
+
+any-type: Dynamically typed expressions (typing.Any) are disallowed in `*_args`
+    --> .cache\p4-impl\R11\resume-20261019\paper-config-owner-dispatch-gap-candidates-v9\combined-statics-20261020T193327419479Z\package\tests\unit\ctl\test_paper_config_wiring.py:1092:33
+     |
+1090 |             original_core = owner._core_check
+1091 |
+1092 |             def donated(*_args: Any, **_kwargs: Any) -> bool:
+     |                                 ^^^
+1093 |                 invoked.append(True)
+1094 |                 mutation.setattr(owner, "_core_check", original_core)
+     |
+
+any-type: Dynamically typed expressions (typing.Any) are disallowed in `**_kwargs`
+    --> .cache\p4-impl\R11\resume-20261019\paper-config-owner-dispatch-gap-candidates-v9\combined-statics-20261020T193327419479Z\package\tests\unit\ctl\test_paper_config_wiring.py:1092:49
+     |
+1090 |             original_core = owner._core_check
+1091 |
+1092 |             def donated(*_args: Any, **_kwargs: Any) -> bool:
+     |                                                 ^^^
+1093 |                 invoked.append(True)
+1094 |                 mutation.setattr(owner, "_core_check", original_core)
+     |
+
+assert: Use of `assert` detected
+    --> .cache\p4-impl\R11\resume-20261019\paper-config-owner-dispatch-gap-candidates-v9\combined-statics-20261020T193327419479Z\package\tests\unit\ctl\test_paper_config_wiring.py:1104:5
+     |
+1102 |         with pytest.raises(PaperConfigurationUnavailable):
+1103 |             asyncio.run(native.build_virtual_account_runtime(**args))
+1104 |     assert changed
+     |     ^^^^^^
+1105 |     assert invoked == []
+1106 |     assert not transport.closed
+     |
+
+assert: Use of `assert` detected
+    --> .cache\p4-impl\R11\resume-20261019\paper-config-owner-dispatch-gap-candidates-v9\combined-statics-20261020T193327419479Z\package\tests\unit\ctl\test_paper_config_wiring.py:1105:5
+     |
+1103 |             asyncio.run(native.build_virtual_account_runtime(**args))
+1104 |     assert changed
+1105 |     assert invoked == []
+     |     ^^^^^^
+1106 |     assert not transport.closed
+1107 |     repository = observed_bundles[0].repository
+     |
+
+assert: Use of `assert` detected
+    --> .cache\p4-impl\R11\resume-20261019\paper-config-owner-dispatch-gap-candidates-v9\combined-statics-20261020T193327419479Z\package\tests\unit\ctl\test_paper_config_wiring.py:1106:5
+     |
+1104 |     assert changed
+1105 |     assert invoked == []
+1106 |     assert not transport.closed
+     |     ^^^^^^
+1107 |     repository = observed_bundles[0].repository
+1108 |     assert repository.virtual_account(RiskBook.PAPER).capture() is not None
+     |
+
+assert: Use of `assert` detected
+    --> .cache\p4-impl\R11\resume-20261019\paper-config-owner-dispatch-gap-candidates-v9\combined-statics-20261020T193327419479Z\package\tests\unit\ctl\test_paper_config_wiring.py:1108:5
+     |
+1106 |     assert not transport.closed
+1107 |     repository = observed_bundles[0].repository
+1108 |     assert repository.virtual_account(RiskBook.PAPER).capture() is not None
+     |     ^^^^^^
+1109 |     owner = repository.paper_configuration(RiskBook.PAPER)
+1110 |     assert owner is not None
+     |
+
+assert: Use of `assert` detected
+    --> .cache\p4-impl\R11\resume-20261019\paper-config-owner-dispatch-gap-candidates-v9\combined-statics-20261020T193327419479Z\package\tests\unit\ctl\test_paper_config_wiring.py:1110:5
+     |
+1108 |     assert repository.virtual_account(RiskBook.PAPER).capture() is not None
+1109 |     owner = repository.paper_configuration(RiskBook.PAPER)
+1110 |     assert owner is not None
+     |     ^^^^^^
+1111 |     view = owner.capture()
+1112 |     assert view.availability is PaperConfigAvailability.UNAVAILABLE
+     |
+
+assert: Use of `assert` detected
+    --> .cache\p4-impl\R11\resume-20261019\paper-config-owner-dispatch-gap-candidates-v9\combined-statics-20261020T193327419479Z\package\tests\unit\ctl\test_paper_config_wiring.py:1112:5
+     |
+1110 |     assert owner is not None
+1111 |     view = owner.capture()
+1112 |     assert view.availability is PaperConfigAvailability.UNAVAILABLE
+     |     ^^^^^^
+1113 |     assert view.activation is None
+     |
+
+assert: Use of `assert` detected
+    --> .cache\p4-impl\R11\resume-20261019\paper-config-owner-dispatch-gap-candidates-v9\combined-statics-20261020T193327419479Z\package\tests\unit\ctl\test_paper_config_wiring.py:1113:5
+     |
+1111 |     view = owner.capture()
+1112 |     assert view.availability is PaperConfigAvailability.UNAVAILABLE
+1113 |     assert view.activation is None
+     |     ^^^^^^
+
+private-member-access: Private member accessed: `_activate_initial_native`
+    --> .cache\p4-impl\R11\resume-20261019\paper-config-owner-dispatch-gap-candidates-v9\combined-statics-20261020T193327419479Z\package\tests\unit\ctl\test_paper_config_wiring.py:1124:25
+     |
+1122 |     runtime = asyncio.run(native.build_virtual_account_runtime(**args))
+1123 |     owner = _configuration(runtime)
+1124 |     original_activate = PaperConfigurationOwner._activate_initial_native
+     |                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+1125 |     invoked = []
+     |
+
+any-type: Dynamically typed expressions (typing.Any) are disallowed in `*_args`
+    --> .cache\p4-impl\R11\resume-20261019\paper-config-owner-dispatch-gap-candidates-v9\combined-statics-20261020T193327419479Z\package\tests\unit\ctl\test_paper_config_wiring.py:1127:25
+     |
+1125 |     invoked = []
+1126 |
+1127 |     def donated(*_args: Any, **_kwargs: Any) -> bool:
+     |                         ^^^
+1128 |         invoked.append(True)
+1129 |         raise AssertionError("historical control must use original core checker")
+     |
+
+any-type: Dynamically typed expressions (typing.Any) are disallowed in `**_kwargs`
+    --> .cache\p4-impl\R11\resume-20261019\paper-config-owner-dispatch-gap-candidates-v9\combined-statics-20261020T193327419479Z\package\tests\unit\ctl\test_paper_config_wiring.py:1127:41
+     |
+1125 |     invoked = []
+1126 |
+1127 |     def donated(*_args: Any, **_kwargs: Any) -> bool:
+     |                                         ^^^
+1128 |         invoked.append(True)
+1129 |         raise AssertionError("historical control must use original core checker")
+     |
+
+assert: Use of `assert` detected
+    --> .cache\p4-impl\R11\resume-20261019\paper-config-owner-dispatch-gap-candidates-v9\combined-statics-20261020T193327419479Z\package\tests\unit\ctl\test_paper_config_wiring.py:1135:17
+     |
+1133 |         with _no_new_loader_or_clock_reads():
+1134 |             if operation == "capture":
+1135 |                 assert owner.capture().availability is PaperConfigAvailability.ACTIVE
+     |                 ^^^^^^
+1136 |             elif operation == "close":
+1137 |                 assert owner.close(PaperConfigCloseReason.SOURCE_LOST).availability is PaperConfigAvailability.CLOSED
+     |
+
+assert: Use of `assert` detected
+    --> .cache\p4-impl\R11\resume-20261019\paper-config-owner-dispatch-gap-candidates-v9\combined-statics-20261020T193327419479Z\package\tests\unit\ctl\test_paper_config_wiring.py:1137:17
+     |
+1135 |                 assert owner.capture().availability is PaperConfigAvailability.ACTIVE
+1136 |             elif operation == "close":
+1137 |                 assert owner.close(PaperConfigCloseReason.SOURCE_LOST).availability is PaperConfigAvailability.CLOSED
+     |                 ^^^^^^
+1138 |             else:
+1139 |                 assert original_activate(owner).status is PaperConfigInitialStatus.ORIGINAL_DUPLICATE
+     |
+
+line-too-long: Line too long (117 > 100)
+    --> .cache\p4-impl\R11\resume-20261019\paper-config-owner-dispatch-gap-candidates-v9\combined-statics-20261020T193327419479Z\package\tests\unit\ctl\test_paper_config_wiring.py:1137:101
+     |
+1135 |                 assert owner.capture().availability is PaperConfigAvailability.ACTIVE
+1136 |             elif operation == "close":
+1137 |                 assert owner.close(PaperConfigCloseReason.SOURCE_LOST).availability is PaperConfigAvailability.CLOSED
+     |                                                                                                     ^^^^^^^^^^^^^^^^^
+1138 |             else:
+1139 |                 assert original_activate(owner).status is PaperConfigInitialStatus.ORIGINAL_DUPLICATE
+     |
+
+assert: Use of `assert` detected
+    --> .cache\p4-impl\R11\resume-20261019\paper-config-owner-dispatch-gap-candidates-v9\combined-statics-20261020T193327419479Z\package\tests\unit\ctl\test_paper_config_wiring.py:1139:17
+     |
+1137 |                 assert owner.close(PaperConfigCloseReason.SOURCE_LOST).availability is PaperConfigAvailability.CLOSED
+1138 |             else:
+1139 |                 assert original_activate(owner).status is PaperConfigInitialStatus.ORIGINAL_DUPLICATE
+     |                 ^^^^^^
+1140 |     assert invoked == []
+     |
+
+line-too-long: Line too long (101 > 100)
+    --> .cache\p4-impl\R11\resume-20261019\paper-config-owner-dispatch-gap-candidates-v9\combined-statics-20261020T193327419479Z\package\tests\unit\ctl\test_paper_config_wiring.py:1139:101
+     |
+1137 |                 assert owner.close(PaperConfigCloseReason.SOURCE_LOST).availability is PaperConfigAvailability.CLOSED
+1138 |             else:
+1139 |                 assert original_activate(owner).status is PaperConfigInitialStatus.ORIGINAL_DUPLICATE
+     |                                                                                                     ^
+1140 |     assert invoked == []
+     |
+
+assert: Use of `assert` detected
+    --> .cache\p4-impl\R11\resume-20261019\paper-config-owner-dispatch-gap-candidates-v9\combined-statics-20261020T193327419479Z\package\tests\unit\ctl\test_paper_config_wiring.py:1140:5
+     |
+1138 |             else:
+1139 |                 assert original_activate(owner).status is PaperConfigInitialStatus.ORIGINAL_DUPLICATE
+1140 |     assert invoked == []
+     |     ^^^^^^
+
+private-member-access: Private member accessed: `_prepare_config_activation`
+    --> .cache\p4-impl\R11\resume-20261019\paper-config-owner-dispatch-gap-candidates-v9\combined-statics-20261020T193327419479Z\package\tests\unit\ctl\test_paper_config_wiring.py:1151:24
+     |
+1149 | ) -> None:
+1150 |     args, transport = _args()
+1151 |     original_prepare = custody._prepare_config_activation
+     |                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+1152 |     invoked = []
+1153 |     changed = []
+     |
+
+any-type: Dynamically typed expressions (typing.Any) are disallowed in `*_args`
+    --> .cache\p4-impl\R11\resume-20261019\paper-config-owner-dispatch-gap-candidates-v9\combined-statics-20261020T193327419479Z\package\tests\unit\ctl\test_paper_config_wiring.py:1156:29
+     |
+1155 |     with monkeypatch.context() as mutation:
+1156 |         def donated(*_args: Any, **_kwargs: Any) -> Any:
+     |                             ^^^
+1157 |             invoked.append(True)
+1158 |             raise AssertionError("owner native class field getter must not execute")
+     |
+
+any-type: Dynamically typed expressions (typing.Any) are disallowed in `**_kwargs`
+    --> .cache\p4-impl\R11\resume-20261019\paper-config-owner-dispatch-gap-candidates-v9\combined-statics-20261020T193327419479Z\package\tests\unit\ctl\test_paper_config_wiring.py:1156:45
+     |
+1155 |     with monkeypatch.context() as mutation:
+1156 |         def donated(*_args: Any, **_kwargs: Any) -> Any:
+     |                                             ^^^
+1157 |             invoked.append(True)
+1158 |             raise AssertionError("owner native class field getter must not execute")
+     |
+
+any-type: Dynamically typed expressions (typing.Any) are disallowed in `donated`
+    --> .cache\p4-impl\R11\resume-20261019\paper-config-owner-dispatch-gap-candidates-v9\combined-statics-20261020T193327419479Z\package\tests\unit\ctl\test_paper_config_wiring.py:1156:53
+     |
+1155 |     with monkeypatch.context() as mutation:
+1156 |         def donated(*_args: Any, **_kwargs: Any) -> Any:
+     |                                                     ^^^
+1157 |             invoked.append(True)
+1158 |             raise AssertionError("owner native class field getter must not execute")
+     |
+
+any-type: Dynamically typed expressions (typing.Any) are disallowed in `owner`
+    --> .cache\p4-impl\R11\resume-20261019\paper-config-owner-dispatch-gap-candidates-v9\combined-statics-20261020T193327419479Z\package\tests\unit\ctl\test_paper_config_wiring.py:1160:28
+     |
+1158 |             raise AssertionError("owner native class field getter must not execute")
+1159 |
+1160 |         def prepare(owner: Any) -> Any:
+     |                            ^^^
+1161 |             replacement = donated if field_name == "__getattribute__" else property(donated)
+1162 |             mutation.setattr(PaperConfigurationOwner, field_name, replacement, raising=False)
+     |
+
+any-type: Dynamically typed expressions (typing.Any) are disallowed in `prepare`
+    --> .cache\p4-impl\R11\resume-20261019\paper-config-owner-dispatch-gap-candidates-v9\combined-statics-20261020T193327419479Z\package\tests\unit\ctl\test_paper_config_wiring.py:1160:36
+     |
+1158 |             raise AssertionError("owner native class field getter must not execute")
+1159 |
+1160 |         def prepare(owner: Any) -> Any:
+     |                                    ^^^
+1161 |             replacement = donated if field_name == "__getattribute__" else property(donated)
+1162 |             mutation.setattr(PaperConfigurationOwner, field_name, replacement, raising=False)
+     |
+
+assert: Use of `assert` detected
+    --> .cache\p4-impl\R11\resume-20261019\paper-config-owner-dispatch-gap-candidates-v9\combined-statics-20261020T193327419479Z\package\tests\unit\ctl\test_paper_config_wiring.py:1169:5
+     |
+1167 |         with pytest.raises(PaperConfigurationUnavailable):
+1168 |             asyncio.run(native.build_virtual_account_runtime(**args))
+1169 |     assert changed
+     |     ^^^^^^
+1170 |     assert invoked == []
+1171 |     assert not transport.closed
+     |
+
+assert: Use of `assert` detected
+    --> .cache\p4-impl\R11\resume-20261019\paper-config-owner-dispatch-gap-candidates-v9\combined-statics-20261020T193327419479Z\package\tests\unit\ctl\test_paper_config_wiring.py:1170:5
+     |
+1168 |             asyncio.run(native.build_virtual_account_runtime(**args))
+1169 |     assert changed
+1170 |     assert invoked == []
+     |     ^^^^^^
+1171 |     assert not transport.closed
+1172 |     repository = observed_bundles[0].repository
+     |
+
+assert: Use of `assert` detected
+    --> .cache\p4-impl\R11\resume-20261019\paper-config-owner-dispatch-gap-candidates-v9\combined-statics-20261020T193327419479Z\package\tests\unit\ctl\test_paper_config_wiring.py:1171:5
+     |
+1169 |     assert changed
+1170 |     assert invoked == []
+1171 |     assert not transport.closed
+     |     ^^^^^^
+1172 |     repository = observed_bundles[0].repository
+1173 |     assert repository.virtual_account(RiskBook.PAPER).capture() is not None
+     |
+
+assert: Use of `assert` detected
+    --> .cache\p4-impl\R11\resume-20261019\paper-config-owner-dispatch-gap-candidates-v9\combined-statics-20261020T193327419479Z\package\tests\unit\ctl\test_paper_config_wiring.py:1173:5
+     |
+1171 |     assert not transport.closed
+1172 |     repository = observed_bundles[0].repository
+1173 |     assert repository.virtual_account(RiskBook.PAPER).capture() is not None
+     |     ^^^^^^
+1174 |     owner = repository.paper_configuration(RiskBook.PAPER)
+1175 |     assert owner is not None
+     |
+
+assert: Use of `assert` detected
+    --> .cache\p4-impl\R11\resume-20261019\paper-config-owner-dispatch-gap-candidates-v9\combined-statics-20261020T193327419479Z\package\tests\unit\ctl\test_paper_config_wiring.py:1175:5
+     |
+1173 |     assert repository.virtual_account(RiskBook.PAPER).capture() is not None
+1174 |     owner = repository.paper_configuration(RiskBook.PAPER)
+1175 |     assert owner is not None
+     |     ^^^^^^
+1176 |     view = owner.capture()
+1177 |     assert view.availability is PaperConfigAvailability.UNAVAILABLE
+     |
+
+assert: Use of `assert` detected
+    --> .cache\p4-impl\R11\resume-20261019\paper-config-owner-dispatch-gap-candidates-v9\combined-statics-20261020T193327419479Z\package\tests\unit\ctl\test_paper_config_wiring.py:1177:5
+     |
+1175 |     assert owner is not None
+1176 |     view = owner.capture()
+1177 |     assert view.availability is PaperConfigAvailability.UNAVAILABLE
+     |     ^^^^^^
+1178 |     assert view.activation is None
+     |
+
+assert: Use of `assert` detected
+    --> .cache\p4-impl\R11\resume-20261019\paper-config-owner-dispatch-gap-candidates-v9\combined-statics-20261020T193327419479Z\package\tests\unit\ctl\test_paper_config_wiring.py:1178:5
+     |
+1176 |     view = owner.capture()
+1177 |     assert view.availability is PaperConfigAvailability.UNAVAILABLE
+1178 |     assert view.activation is None
+     |     ^^^^^^
+
+private-member-access: Private member accessed: `_prepare_config_activation`
+    --> .cache\p4-impl\R11\resume-20261019\paper-config-owner-dispatch-gap-candidates-v9\combined-statics-20261020T193327419479Z\package\tests\unit\ctl\test_paper_config_wiring.py:1187:24
+     |
+1185 | ) -> None:
+1186 |     args, transport = _args()
+1187 |     original_prepare = custody._prepare_config_activation
+     |                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+1188 |     invoked = []
+1189 |     changed = []
+     |
+
+any-type: Dynamically typed expressions (typing.Any) are disallowed in `_source`
+    --> .cache\p4-impl\R11\resume-20261019\paper-config-owner-dispatch-gap-candidates-v9\combined-statics-20261020T193327419479Z\package\tests\unit\ctl\test_paper_config_wiring.py:1191:26
+     |
+1189 |     changed = []
+1190 |
+1191 |     def donated(_source: Any) -> None:
+     |                          ^^^
+1192 |         invoked.append(True)
+     |
+
+any-type: Dynamically typed expressions (typing.Any) are disallowed in `owner`
+    --> .cache\p4-impl\R11\resume-20261019\paper-config-owner-dispatch-gap-candidates-v9\combined-statics-20261020T193327419479Z\package\tests\unit\ctl\test_paper_config_wiring.py:1195:28
+     |
+1194 |     with monkeypatch.context() as mutation:
+1195 |         def prepare(owner: Any) -> Any:
+     |                            ^^^
+1196 |             prepared = original_prepare(owner)
+1197 |             mutation.setattr(native._NativePaperConfiguration, "finish", donated)
+     |
+
+any-type: Dynamically typed expressions (typing.Any) are disallowed in `prepare`
+    --> .cache\p4-impl\R11\resume-20261019\paper-config-owner-dispatch-gap-candidates-v9\combined-statics-20261020T193327419479Z\package\tests\unit\ctl\test_paper_config_wiring.py:1195:36
+     |
+1194 |     with monkeypatch.context() as mutation:
+1195 |         def prepare(owner: Any) -> Any:
+     |                                    ^^^
+1196 |             prepared = original_prepare(owner)
+1197 |             mutation.setattr(native._NativePaperConfiguration, "finish", donated)
+     |
+
+private-member-access: Private member accessed: `_NativePaperConfiguration`
+    --> .cache\p4-impl\R11\resume-20261019\paper-config-owner-dispatch-gap-candidates-v9\combined-statics-20261020T193327419479Z\package\tests\unit\ctl\test_paper_config_wiring.py:1197:30
+     |
+1195 |         def prepare(owner: Any) -> Any:
+1196 |             prepared = original_prepare(owner)
+1197 |             mutation.setattr(native._NativePaperConfiguration, "finish", donated)
+     |                              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+1198 |             changed.append(owner)
+1199 |             return prepared
+     |
+
+assert: Use of `assert` detected
+    --> .cache\p4-impl\R11\resume-20261019\paper-config-owner-dispatch-gap-candidates-v9\combined-statics-20261020T193327419479Z\package\tests\unit\ctl\test_paper_config_wiring.py:1204:5
+     |
+1202 |         with pytest.raises(PaperConfigurationUnavailable):
+1203 |             asyncio.run(native.build_virtual_account_runtime(**args))
+1204 |     assert changed
+     |     ^^^^^^
+1205 |     assert invoked == []
+1206 |     assert not transport.closed
+     |
+
+assert: Use of `assert` detected
+    --> .cache\p4-impl\R11\resume-20261019\paper-config-owner-dispatch-gap-candidates-v9\combined-statics-20261020T193327419479Z\package\tests\unit\ctl\test_paper_config_wiring.py:1205:5
+     |
+1203 |             asyncio.run(native.build_virtual_account_runtime(**args))
+1204 |     assert changed
+1205 |     assert invoked == []
+     |     ^^^^^^
+1206 |     assert not transport.closed
+1207 |     repository = observed_bundles[0].repository
+     |
+
+assert: Use of `assert` detected
+    --> .cache\p4-impl\R11\resume-20261019\paper-config-owner-dispatch-gap-candidates-v9\combined-statics-20261020T193327419479Z\package\tests\unit\ctl\test_paper_config_wiring.py:1206:5
+     |
+1204 |     assert changed
+1205 |     assert invoked == []
+1206 |     assert not transport.closed
+     |     ^^^^^^
+1207 |     repository = observed_bundles[0].repository
+1208 |     assert repository.virtual_account(RiskBook.PAPER).capture() is not None
+     |
+
+assert: Use of `assert` detected
+    --> .cache\p4-impl\R11\resume-20261019\paper-config-owner-dispatch-gap-candidates-v9\combined-statics-20261020T193327419479Z\package\tests\unit\ctl\test_paper_config_wiring.py:1208:5
+     |
+1206 |     assert not transport.closed
+1207 |     repository = observed_bundles[0].repository
+1208 |     assert repository.virtual_account(RiskBook.PAPER).capture() is not None
+     |     ^^^^^^
+1209 |     owner = repository.paper_configuration(RiskBook.PAPER)
+1210 |     assert owner is not None
+     |
+
+assert: Use of `assert` detected
+    --> .cache\p4-impl\R11\resume-20261019\paper-config-owner-dispatch-gap-candidates-v9\combined-statics-20261020T193327419479Z\package\tests\unit\ctl\test_paper_config_wiring.py:1210:5
+     |
+1208 |     assert repository.virtual_account(RiskBook.PAPER).capture() is not None
+1209 |     owner = repository.paper_configuration(RiskBook.PAPER)
+1210 |     assert owner is not None
+     |     ^^^^^^
+1211 |     load = owner._load
+1212 |     assert load is not None
+     |
+
+private-member-access: Private member accessed: `_load`
+    --> .cache\p4-impl\R11\resume-20261019\paper-config-owner-dispatch-gap-candidates-v9\combined-statics-20261020T193327419479Z\package\tests\unit\ctl\test_paper_config_wiring.py:1211:12
+     |
+1209 |     owner = repository.paper_configuration(RiskBook.PAPER)
+1210 |     assert owner is not None
+1211 |     load = owner._load
+     |            ^^^^^^^^^^^
+1212 |     assert load is not None
+1213 |     producer = load.producer
+     |
+
+assert: Use of `assert` detected
+    --> .cache\p4-impl\R11\resume-20261019\paper-config-owner-dispatch-gap-candidates-v9\combined-statics-20261020T193327419479Z\package\tests\unit\ctl\test_paper_config_wiring.py:1212:5
+     |
+1210 |     assert owner is not None
+1211 |     load = owner._load
+1212 |     assert load is not None
+     |     ^^^^^^
+1213 |     producer = load.producer
+1214 |     assert type(producer) is native._NativePaperConfiguration
+     |
+
+assert: Use of `assert` detected
+    --> .cache\p4-impl\R11\resume-20261019\paper-config-owner-dispatch-gap-candidates-v9\combined-statics-20261020T193327419479Z\package\tests\unit\ctl\test_paper_config_wiring.py:1214:5
+     |
+1212 |     assert load is not None
+1213 |     producer = load.producer
+1214 |     assert type(producer) is native._NativePaperConfiguration
+     |     ^^^^^^
+1215 |     assert producer.alive is False
+1216 |     assert producer.stage == "ENDED"
+     |
+
+private-member-access: Private member accessed: `_NativePaperConfiguration`
+    --> .cache\p4-impl\R11\resume-20261019\paper-config-owner-dispatch-gap-candidates-v9\combined-statics-20261020T193327419479Z\package\tests\unit\ctl\test_paper_config_wiring.py:1214:30
+     |
+1212 |     assert load is not None
+1213 |     producer = load.producer
+1214 |     assert type(producer) is native._NativePaperConfiguration
+     |                              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+1215 |     assert producer.alive is False
+1216 |     assert producer.stage == "ENDED"
+     |
+
+assert: Use of `assert` detected
+    --> .cache\p4-impl\R11\resume-20261019\paper-config-owner-dispatch-gap-candidates-v9\combined-statics-20261020T193327419479Z\package\tests\unit\ctl\test_paper_config_wiring.py:1215:5
+     |
+1213 |     producer = load.producer
+1214 |     assert type(producer) is native._NativePaperConfiguration
+1215 |     assert producer.alive is False
+     |     ^^^^^^
+1216 |     assert producer.stage == "ENDED"
+1217 |     assert owner.capture().activation is None
+     |
+
+assert: Use of `assert` detected
+    --> .cache\p4-impl\R11\resume-20261019\paper-config-owner-dispatch-gap-candidates-v9\combined-statics-20261020T193327419479Z\package\tests\unit\ctl\test_paper_config_wiring.py:1216:5
+     |
+1214 |     assert type(producer) is native._NativePaperConfiguration
+1215 |     assert producer.alive is False
+1216 |     assert producer.stage == "ENDED"
+     |     ^^^^^^
+1217 |     assert owner.capture().activation is None
+     |
+
+assert: Use of `assert` detected
+    --> .cache\p4-impl\R11\resume-20261019\paper-config-owner-dispatch-gap-candidates-v9\combined-statics-20261020T193327419479Z\package\tests\unit\ctl\test_paper_config_wiring.py:1217:5
+     |
+1215 |     assert producer.alive is False
+1216 |     assert producer.stage == "ENDED"
+1217 |     assert owner.capture().activation is None
+     |     ^^^^^^
+
+line-too-long: Line too long (102 > 100)
+   --> .cache\p4-impl\R11\resume-20261019\paper-config-owner-dispatch-gap-candidates-v9\combined-statics-20261020T193327419479Z\package\trader\admin\ctl\virtual_account.py:297:101
+    |
+295 |     (
+296 |         _OwnerDispatch,
+297 |         ("__init__", "__slots__", "prepare", "publish", "historical", "retire", "registered", "core"),
+    |                                                                                                     ^^
+298 |     ),
+299 |     (OwnedClockController, ("__init__", "probe_once", "invalidate")),
+    |
+
+complex-structure: `__init__` is too complex (13 > 12)
+   --> .cache\p4-impl\R11\resume-20261019\paper-config-owner-dispatch-gap-candidates-v9\combined-statics-20261020T193327419479Z\package\trader\admin\ctl\virtual_account.py:507:9
+    |
+505 |     """Finite held identities; no public DTO creates this native call-chain."""
+506 |
+507 |     def __init__(self, bundle: BinanceClockBundle, clock: Clock, book: RiskBook) -> None:
+    |         ^^^^^^^^
+508 |         if type(self) is not _NativeClockGraph or hasattr(self, "_started"):
+509 |             raise RuntimeError("native clock graph cannot be reinitialized")
+    |
+
+Found 320 errors.

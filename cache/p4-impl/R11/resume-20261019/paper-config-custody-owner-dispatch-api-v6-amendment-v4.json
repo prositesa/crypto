@@ -1,0 +1,150 @@
+{
+  "schema": 4,
+  "status": "UNADOPTED_CACHE_ONLY_API_V6_AMENDMENT_CANDIDATES_READY_PENDING_COMBINED_STATICS_AND_ROOT",
+  "created_utc": "2026-10-20T19:33:09.318Z",
+  "same_task": "Existing R11 custody scope; three previously claimed existing paths only",
+  "prior_api": {
+    "path": "paper-config-custody-implementation-api-v5.md",
+    "sha256": "ca5ec05b1a3211e063b3307e7fbca6f98d44f4977888f3c8fe442ed706020e86"
+  },
+  "reason": {
+    "source_review": "Current native table omits PaperConfigurationOwner. Graph pins owner registry map pointer but omits actual config-owner storage/stable fields/method shadows; factory dynamically dispatches original registration/activation and trusts .status.",
+    "parent_reported_actual_red": "R11-PAPER-CONFIG-OWNER-DISPATCH-DIAG/run-0001: real healthy control ACTIVE; real HTTP transport callback changed class activate to donor; donor ran once; factory returned Runtime while registered root remained UNAVAILABLE. Root preserved source945 before/after exact/native969bde3.",
+    "evidence_status": "Actual diagnostic run owned by root; this subagent source-reviewed the exact path independently and executed no product or diagnostic code. Prior finite-clear statement is superseded by this concrete gap."
+  },
+  "scope": {
+    "paths": [
+      "src/trader/risk/paper_config.py",
+      "src/trader/admin/ctl/virtual_account.py",
+      "tests/unit/ctl/test_paper_config_wiring.py"
+    ],
+    "new_paths": 0,
+    "unclaimed_product_edits": 0,
+    "source945_frozen_now": true
+  },
+  "native_contract": {
+    "class_cutset": "Pin original PaperConfigurationOwner class constructor, builtin __dict__ descriptor, full actual helper methods used by initial activation/control inspection and dispatch __getattribute__/__getattr__/__setattr__/__delattr__/__new__. Include method-shadow absence in the actual owner raw dict.",
+    "fixed_owner": "Private _NativeClockGraph now receives actual producer RiskBook. Before first probe/transport callback, retain exact repository._paper_configurations[book] of exact PaperConfigurationOwner and verify original owner._repository IS repository plus _book IS book. Do not enumerate arbitrary registry values.",
+    "stable_fields": [
+      "_repository",
+      "_book",
+      "_shells",
+      "_core_guards",
+      "_control_guards",
+      "_core_check",
+      "_dispatch"
+    ],
+    "mutable_values_not_frozen": [
+      "_load",
+      "_binding",
+      "_selection",
+      "_binding_started",
+      "_attempted",
+      "_attempt_token",
+      "_prepared"
+    ],
+    "raw_storage": "Include actual fixed owner _NativeStorage and six fixed literal fields/class-descriptor absence in existing graph. Include actual Graph native storage with only configuration_owner pointer and original Graph class absence/builtin __dict__ descriptor; graph.links/storages remain allowed to finalize at native terminal.",
+    "factory": "Capture held original unbound register_native and activate_initial_native function locals before constructing source/copying supplied data/transport callbacks. Use Graph-retained actual owner; require current registry lookup IS same owner. Invoke held originals, not owner dynamic attribute dispatch. Capture original composition validator before callbacks and call held original after register and activation; a returned status alone is never sufficient evidence to ignore substitution.",
+    "positive_publication": "All new native identities become original link/storage rows retained independently in existing _NativeBinding, rechecked offlock and under publication lock before final U. No caller DTO, class/callback donation or private copy record substitutes for actual invocation.",
+    "graph_helper_dispatch": "Actual Graph is part of native raw-storage cutset. Its instance method-shadow loop must include both fixed _NATIVE_METHODS and _LOCAL_METHODS, so a Graph.validate instance donor is not omitted. Retain original _VALIDATE_GRAPH_NATIVE function alias and pin it in local globals; invoke held original validation in Graph constructor/producer validation and retain before actual transport in _materialize. Require exact Graph type; never use graph.validate dynamic dispatch after user callbacks.",
+    "immutable_dispatch_metadata": "Native class/global tables pin exact _OwnerDispatch ctor/slots including six function fields, imported original constant pointer and canonical risk-module constant/class bindings. Actual owner._dispatch must be that original before probe. Later live constant replacement cannot redirect canonical/held control functions."
+  },
+  "risk_contract_pending": {
+    "status": "Riskv8 independent source review cleared this finite helper dispatch scope; actual tests/architecture/fullgate remain unrun on repaired bytes.",
+    "frozen_candidate": {
+      "path": "paper-config-owner-dispatch-gap-candidates-v8/risk.candidate.py",
+      "bytes": 59339,
+      "sha256": "b4ddcf40816a7d5b5c500f7917056df6ee4658c66286b9d6e65a8be3664e928f"
+    },
+    "statics": {
+      "path": "paper-config-owner-dispatch-gap-candidates-v1/risk-statics-20261020T193048012913Z/receipt.json",
+      "sha256": "241393bd03fa8057e67b46cbe62b9bbb07415b4a34cc93d387a9e8d9945c7fc4",
+      "source": "Peer reported exact isolated Ruff/format/mypy PASS0, independently read source bytes but receipt path resolution/pin should be checked before reuse."
+    },
+    "record": "_OwnerDispatch frozen slots with original prepare,publish,historical,retire,registered,core; module-definition _OWNER_DISPATCH_NATIVE uses raw original class.__dict__ functions, not runtime method capture. Owner._dispatch and private Shells.dispatch retain same canonical record.",
+    "core": "_hold_owner_core class-body decorator closes original method over original _core_current and original native storage preflight at definition time. Callable external method signature excludes injected core, and caller cannot donate it via optional/default argument. Applied register,capture,close,prepare,retire,activate,publish. No post-class method rewrites.",
+    "preflight": "Held pure _owner_storage_preflight checks exact current original owner class and literal existing class field/dispatch absence BEFORE ANY owner getter. Class hierarchy/metaclass rewriting stays outside finite model; no generic attribute registry.",
+    "canonical_prepare": "_make_prepare_config_activation returns exact(owner) closure over original dispatch/core/binding/preflight, with no live _OWNER_DISPATCH_NATIVE read or donor defaults. It checks field preflight, original core and independent original binding before dispatching original registered/prepare.",
+    "novel_publish": "Initial original activation retains original core guards, checker, dispatch, binding and preparation seam before callbacks; checks original positive fence before and after actual preparation then invokes held publish. Publish fallback uses held history. Donated helpers can neither execute nor self-restore into fake status.",
+    "historical_controls": "Control guards cover original private record/constructor/slots and stable owner field descriptors. Original duplicate and sticky close/capture/retirement use held original core and Shells dispatch, with no current native binding/source/clock checks. Positive guards alone require original source helpers/canonical module constant.",
+    "kernel": "Same exact original SystemClock primitive and match[2]<cap_ns; all new preflight/cutset guards occur before final U. Final bounded shells/root swap unchanged."
+  },
+  "candidate_v1": {
+    "preserved": true,
+    "directory": "paper-config-owner-dispatch-gap-candidates-v1"
+  },
+  "controls": {
+    "existing_body_preservation": "Existing original native test body retained byte-for-byte except needed import insertion; original source preimages saved in v1; all candidate versions retained.",
+    "candidate_case_counts": "V8 has 38 newly proposed parametrized controls; V9 adds one original finalizer case for 39. Counts are source proposals only, never accepted PASS totals.",
+    "runtime_status": "None executed by this subagent. Current actual frozen fullgate is historical/unaccepted due genuine parent diagnostic RED. Repaired bytes require fresh actual focused regression/architecture/fullgate after root adoption."
+  },
+  "acceptance": "Root must finish/preserve historical source945 gate, review/adopt exact three-source/test bytes after claim+sync as applicable, run actual diagnostic regression/focused controls then new authoritative full gate. Historical GREEN cannot override the preserved genuine diagnostic RED. Do not declare finite-clear before all concrete substitutions are resolved.",
+  "unchanged": [
+    "No FeeSource/fee age/current exchange timestamp/ENTRY grant",
+    "Same Root7/Book5 and one native initial terminal/attempt",
+    "Exact SystemClock original primitive, independent exact signing ns guard, offlock heavy copies and bounded final shells",
+    "Manual/structural old genesis support, explicit config UNAVAILABLE, sticky close/no reload",
+    "Same native actual loader/bundle/genesis ownership and immutable composition/binding lineage"
+  ],
+  "activity": {
+    "actual_source_test_docs_memory_edits": 0,
+    "functional_runs": 0,
+    "network_router_actions": 0
+  },
+  "predecessor": {
+    "path": "paper-config-custody-owner-dispatch-api-v6-amendment-v3.json",
+    "sha256": "13d1f277ba5b3046324254dc42736dbeae99508b31e9705eecf13f2ddd4a878c",
+    "preserved": true
+  },
+  "candidate_v2": {
+    "preserved": true,
+    "directory": "paper-config-owner-dispatch-gap-candidates-v2"
+  },
+  "candidate_v3": {
+    "directory": "paper-config-owner-dispatch-gap-candidates-v3",
+    "native": {
+      "name": "native.candidate.py",
+      "bytes": 46380,
+      "sha256": "961ea8d1202e8238fdc3bc6b43370e796b57bc3bde2ef47dda410a7a2563db9e"
+    },
+    "test": {
+      "name": "native-test.candidate.py",
+      "bytes": 39551,
+      "sha256": "8aa04fa6c16fb9db1c00d9e4886a0c8b3289bff3ec92008603e0ec2c9a54502f"
+    },
+    "risk": "Peer cache-only candidate pending freeze"
+  },
+  "candidate_v8": {
+    "risk": {
+      "bytes": 59339,
+      "sha256": "b4ddcf40816a7d5b5c500f7917056df6ee4658c66286b9d6e65a8be3664e928f"
+    },
+    "native": {
+      "bytes": 46927,
+      "sha256": "0c0ae50c6d0f52a29a5804f89f424cfe213d6802ae2a05da456b43033da57f03"
+    },
+    "test": {
+      "bytes": 47154,
+      "sha256": "fb0a34f6d62a646b7c83b772ff722ee977d28242def6896e03b00c6704616127"
+    },
+    "folder": "paper-config-owner-dispatch-gap-candidates-v8",
+    "new_proposed_cases": 38,
+    "execution": "Not executed; risk isolated statics only."
+  },
+  "optional_candidate_v9": {
+    "scope": "Reviewable optional same-native-file/test finalizer fix; root adoption/disposition required, not silently adopted.",
+    "folder": "paper-config-owner-dispatch-gap-candidates-v9",
+    "native": {
+      "bytes": 47084,
+      "sha256": "68dfdb84d2aa242b934567c2b6d0fa4c68ef84a688fec0df5cf9e3f8cb22144d"
+    },
+    "test": {
+      "bytes": 48545,
+      "sha256": "d8dd9e3ab97d50b174bed15835246a5f92ed1e126eea69846789370d5d95f44c"
+    },
+    "delta": "Hold original _NativePaperConfiguration.finish in factory local before callbacks, pin original module alias, invoke original in finally. Add actual genuine postprepare source.finish class donor negative with original source retirement assertions.",
+    "remaining_if_not_adopted": "Current v8/actual factory finally calls source.finish dynamically. A prepare wrapper can replace class finish; validation rejects source change but finally executes the replaced function. This does not itself establish fake ready root, but original cleanup/callback requirement is unresolved unless root narrows finite scope explicitly.",
+    "new_proposed_cases": 39,
+    "execution": "Not executed."
+  }
+}

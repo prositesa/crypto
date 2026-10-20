@@ -1,0 +1,138 @@
+unformatted: File would be reformatted
+   --> tests\unit\ctl\market_source_support.py:104:24
+    |
+103 |         for group in ("EQUITY", "COMMODITY", "KR_EQUITY", "HK_EQUITY", "CN_EQUITY", "FX"):
+    -             wanted.add(next(row["symbol"] for row in document["symbols"]
+    -                             if row.get("underlyingType") == group and row["status"] == "TRADING"))
+104 +             wanted.add(
+105 +                 next(
+106 +                     row["symbol"]
+107 +                     for row in document["symbols"]
+108 +                     if row.get("underlyingType") == group and row["status"] == "TRADING"
+109 +                 )
+110 +             )
+111 |     document["symbols"] = [row for row in document["symbols"] if row["symbol"] in wanted]
+--------------------------------------------------------------------------------
+128 |     for label, prefix in (("fapi", "/fapi"), ("dapi", "/dapi")):
+    -         http.on(f"{prefix}/v1/exchangeInfo", response(listing_body(label, include_session_groups=include_session_groups)))
+129 +         http.on(
+130 +             f"{prefix}/v1/exchangeInfo",
+131 +             response(listing_body(label, include_session_groups=include_session_groups)),
+132 +         )
+133 |         http.on(f"{prefix}/v1/ticker/bookTicker", response(raw_body(f"book_tickers_{label}.json")))
+    |
+
+unformatted: File would be reformatted
+   --> tests\unit\marketdata\test_owned_source_values.py:267:53
+    |
+266 |     world.hub._store.apply_book_top(
+    -         BookTopEvent(stream="!bookTicker", top=top), receipt_at(world.clock),
+    -         source_class=SourceClass.THROTTLED, connection=None,
+267 +         BookTopEvent(stream="!bookTicker", top=top),
+268 +         receipt_at(world.clock),
+269 +         source_class=SourceClass.THROTTLED,
+270 +         connection=None,
+271 |     )
+--------------------------------------------------------------------------------
+292 |     world.hub._store.apply_book_top(
+    -         BookTopEvent(stream="!bookTicker", top=top), receipt_at(world.clock),
+    -         source_class=SourceClass.THROTTLED, connection=None,
+293 +         BookTopEvent(stream="!bookTicker", top=top),
+294 +         receipt_at(world.clock),
+295 +         source_class=SourceClass.THROTTLED,
+296 +         connection=None,
+297 |     )
+--------------------------------------------------------------------------------
+318 |
+    - def test_real_current_connection_publishes_but_listed_standby_cannot_repair_old_current_facts() -> None:
+319 + def test_real_current_connection_publishes_but_listed_standby_cannot_repair_old_current_facts() -> (
+320 +     None
+321 + ):
+322 |     world = native_world()
+--------------------------------------------------------------------------------
+360 |             assert "bookTicker" in active.source.canary
+    -             peer = next(session.inner._peer for session in world.streams.logged
+    -                         if session is active.session)
+    -             peer.push_text(json.dumps({"stream": active.source.canary,
+    -                                        "data": top_data(record, 999, world.clock.now_utc_ns() // 1_000_000)}))
+361 +             peer = next(
+362 +                 session.inner._peer for session in world.streams.logged if session is active.session
+363 +             )
+364 +             peer.push_text(
+365 +                 json.dumps(
+366 +                     {
+367 +                         "stream": active.source.canary,
+368 +                         "data": top_data(record, 999, world.clock.now_utc_ns() // 1_000_000),
+369 +                     }
+370 +                 )
+371 +             )
+372 |             await driver.settle()
+373 |             market = world.bundle.repository._capture_root().market
+374 |             assert market is not None
+375 |             assert not _market_blocked(market, _SourceFamily.CONNECTION, (runner.name,))
+    -             restored = next(item for item in world.capture().connections if item.name == runner.name)
+376 +             restored = next(
+377 +                 item for item in world.capture().connections if item.name == runner.name
+378 +             )
+379 |             assert restored.generation == active.generation
+--------------------------------------------------------------------------------
+400 |             stream = next(name for name in active.desired if name.startswith("btcusdt@depth"))
+    -             data = {"e": "depthUpdate", "E": world.clock.now_utc_ns() // 1_000_000,
+    -                     "T": world.clock.now_utc_ns() // 1_000_000, "s": BTC,
+    -                     "U": snapshot.last_update_id, "u": snapshot.last_update_id + 1,
+    -                     "pu": snapshot.last_update_id - 1, "b": [], "a": []}
+    -             peer = next(session.inner._peer for session in world.streams.logged if session is active.session)
+401 +             data = {
+402 +                 "e": "depthUpdate",
+403 +                 "E": world.clock.now_utc_ns() // 1_000_000,
+404 +                 "T": world.clock.now_utc_ns() // 1_000_000,
+405 +                 "s": BTC,
+406 +                 "U": snapshot.last_update_id,
+407 +                 "u": snapshot.last_update_id + 1,
+408 +                 "pu": snapshot.last_update_id - 1,
+409 +                 "b": [],
+410 +                 "a": [],
+411 +             }
+412 +             peer = next(
+413 +                 session.inner._peer for session in world.streams.logged if session is active.session
+414 +             )
+415 |             peer.push_text(json.dumps({"stream": stream, "data": data}))
+416 |             await driver.settle()
+417 |             sync = world.hub._sync
+    -             request = next(item for item in sync.poll(world.clock.monotonic_ns())
+    -                            if item.symbol == BTC and item.generation == active.generation)
+    -             sync.snapshot_arrived(request, SnapshotOutcome(snapshot=snapshot, fault=None, elapsed_ns=0))
+418 +             request = next(
+419 +                 item
+420 +                 for item in sync.poll(world.clock.monotonic_ns())
+421 +                 if item.symbol == BTC and item.generation == active.generation
+422 +             )
+423 +             sync.snapshot_arrived(
+424 +                 request, SnapshotOutcome(snapshot=snapshot, fault=None, elapsed_ns=0)
+425 +             )
+426 |             original = world.hub._store.book_view(BTC, None)
+--------------------------------------------------------------------------------
+454 |             assert runner._current is active
+    -             peer = next(session.inner._peer for session in world.streams.logged if session is standby.session)
+455 +             peer = next(
+456 +                 session.inner._peer
+457 +                 for session in world.streams.logged
+458 +                 if session is standby.session
+459 +             )
+460 |             peer.push_text(json.dumps({"stream": stream, "data": data}))
+461 |             await driver.settle()
+    -             request = next(item for item in sync.poll(world.clock.monotonic_ns())
+    -                            if item.symbol == BTC and item.generation == standby.generation)
+    -             sync.snapshot_arrived(request, SnapshotOutcome(snapshot=snapshot, fault=None, elapsed_ns=0))
+462 +             request = next(
+463 +                 item
+464 +                 for item in sync.poll(world.clock.monotonic_ns())
+465 +                 if item.symbol == BTC and item.generation == standby.generation
+466 +             )
+467 +             sync.snapshot_arrived(
+468 +                 request, SnapshotOutcome(snapshot=snapshot, fault=None, elapsed_ns=0)
+469 +             )
+470 |             assert world.hub._store.book_view(BTC, None) == original
+    |
+
+2 files would be reformatted, 14 files already formatted

@@ -1,0 +1,187 @@
+unsorted-imports: [*] Import block is un-sorted or un-formatted
+  --> tests\unit\ctl\market_source_support.py:9:1
+   |
+ 7 |   """
+ 8 |
+ 9 | / import json
+10 | | from collections.abc import AsyncIterator
+11 | | from contextlib import asynccontextmanager
+12 | | from dataclasses import dataclass
+13 | | from typing import Any, cast
+14 | |
+15 | | from tests.unit.binance_market.rest_support import raw_body
+16 | | from tests.unit.binance_read.scripted import ScriptedTransport, response
+17 | | from tests.unit.domain.market_support import FETCHED_UTC_NS
+18 | | from tests.unit.marketdata.hubkit import (
+19 | |     ORIGINS,
+20 | |     FixedJitter,
+21 | |     Driver,
+22 | |     LoggingTransport,
+23 | |     RecordingSink,
+24 | |     VirtualWaiter,
+25 | |     target_of,
+26 | | )
+27 | | from tests.unit.marketdata.support import NOW, make_policy, make_settings, run_async
+28 | | from tests.unit.risk.family_support import FamilyCase
+29 | | from tests.unit.risk.test_memory_store import _case, _unit
+30 | | from trader.adapters.binance import BinanceReadSettings
+31 | | from trader.adapters.binance.adapter import default_budgets
+32 | | from trader.adapters.binance.parse_stream import BinanceStreamDecoder
+33 | | from trader.adapters.binance.stream_names import BinanceStreamCatalog
+34 | | from trader.admin.ctl.clock_service import BinanceClockBundle
+35 | | from trader.admin.ctl.market_source import BinanceMarketSource, build_binance_market_source
+36 | | from trader.marketdata.history import HistorySettings
+37 | | from trader.marketdata.publisher import CandleFactsSource
+38 | | from trader.marketdata.session import HubConfig, HubParts, MarketHub
+39 | | from trader.risk.memory_store import Committed
+40 | | from trader_domain.clock import ClockOffsetPolicy, ManualClock
+41 | | from trader_domain.contract_family import ContractVenue
+42 | | from trader_domain.market_source import MarketSourceFrame
+43 | | from trader_domain.risk_reservations import empty_ledger
+   | |________________________________________________________^
+44 |
+45 |   USD = ContractVenue.USD_M
+   |
+help: Organize imports
+   |
+19 |     ORIGINS,
+20 +     Driver,
+21 |     FixedJitter,
+   -     Driver,
+22 |     LoggingTransport,
+   |
+
+line-too-long: Line too long (122 > 100)
+   --> tests\unit\ctl\market_source_support.py:124:101
+    |
+122 |     http.on("/fapi/v1/tradingSchedule", response(raw_body("trading_schedule.json")))
+123 |     for label, prefix in (("fapi", "/fapi"), ("dapi", "/dapi")):
+124 |         http.on(f"{prefix}/v1/exchangeInfo", response(listing_body(label, include_session_groups=include_session_groups)))
+    |                                                                                                     ^^^^^^^^^^^^^^^^^^^^^^
+125 |         http.on(f"{prefix}/v1/ticker/bookTicker", response(raw_body(f"book_tickers_{label}.json")))
+126 |     settings = BinanceReadSettings(
+    |
+
+runtime-cast-value: [*] Add quotes to type expression in `typing.cast()`
+   --> tests\unit\ctl\market_source_support.py:178:39
+    |
+176 |     for key in world.hub._supervisor._runners:
+177 |         world.streams.endpoint(target_of(key))
+178 |     driver = Driver(world.clock, cast(VirtualWaiter, world.parts.waiter))
+    |                                       ^^^^^^^^^^^^^
+179 |     await world.hub._supervisor.start()
+180 |     try:
+    |
+help: Add quotes
+    |
+177 |         world.streams.endpoint(target_of(key))
+    -     driver = Driver(world.clock, cast(VirtualWaiter, world.parts.waiter))
+178 +     driver = Driver(world.clock, cast("VirtualWaiter", world.parts.waiter))
+179 |     await world.hub._supervisor.start()
+    |
+
+line-too-long: Line too long (104 > 100)
+   --> tests\unit\marketdata\test_owned_source_values.py:315:101
+    |
+315 | def test_real_current_connection_publishes_but_listed_standby_cannot_repair_old_current_facts() -> None:
+    |                                                                                                     ^^^^
+316 |     world = native_world()
+317 |     world.load()
+    |
+
+line-too-long: Line too long (110 > 100)
+   --> tests\unit\marketdata\test_owned_source_values.py:358:101
+    |
+356 |                         if session is active.session)
+357 |             peer.push_text(json.dumps({"stream": active.source.canary,
+358 |                                        "data": top_data(record, 999, world.clock.now_utc_ns() // 1_000_000)}))
+    |                                                                                                     ^^^^^^^^^^
+359 |             await driver.settle()
+360 |             market = world.bundle.repository._capture_root().market
+    |
+
+line-too-long: Line too long (101 > 100)
+   --> tests\unit\marketdata\test_owned_source_values.py:363:101
+    |
+361 |             assert market is not None
+362 |             assert not _market_blocked(market, _SourceFamily.CONNECTION, (runner.name,))
+363 |             restored = next(item for item in world.capture().connections if item.name == runner.name)
+    |                                                                                                     ^
+364 |             assert restored.generation == active.generation
+365 |             assert restored.facts.last_frame_mono_ns is not None
+    |
+
+too-many-statements: Too many statements (54 > 50)
+   --> tests\unit\marketdata\test_owned_source_values.py:371:5
+    |
+371 | def test_real_standby_book_build_cannot_repair_the_closed_current_book_from_its_old_getter(
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+372 |     monkeypatch: pytest.MonkeyPatch,
+373 | ) -> None:
+    |
+
+line-too-long: Line too long (109 > 100)
+   --> tests\unit\marketdata\test_owned_source_values.py:390:101
+    |
+388 |                     "U": snapshot.last_update_id, "u": snapshot.last_update_id + 1,
+389 |                     "pu": snapshot.last_update_id - 1, "b": [], "a": []}
+390 |             peer = next(session.inner._peer for session in world.streams.logged if session is active.session)
+    |                                                                                                     ^^^^^^^^^
+391 |             peer.push_text(json.dumps({"stream": stream, "data": data}))
+392 |             await driver.settle()
+    |
+
+line-too-long: Line too long (104 > 100)
+   --> tests\unit\marketdata\test_owned_source_values.py:396:101
+    |
+394 |             request = next(item for item in sync.poll(world.clock.monotonic_ns())
+395 |                            if item.symbol == BTC and item.generation == active.generation)
+396 |             sync.snapshot_arrived(request, SnapshotOutcome(snapshot=snapshot, fault=None, elapsed_ns=0))
+    |                                                                                                     ^^^^
+397 |             original = world.hub._store.book_view(BTC, None)
+398 |             assert original is not None and original.state.is_usable
+    |
+
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+   --> tests\unit\marketdata\test_owned_source_values.py:398:13
+    |
+396 |             sync.snapshot_arrived(request, SnapshotOutcome(snapshot=snapshot, fault=None, elapsed_ns=0))
+397 |             original = world.hub._store.book_view(BTC, None)
+398 |             assert original is not None and original.state.is_usable
+    |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+399 |             market = world.bundle.repository._capture_root().market
+400 |             assert market is not None
+    |
+help: Break down assertion into multiple parts
+    |
+397 |             original = world.hub._store.book_view(BTC, None)
+    -             assert original is not None and original.state.is_usable
+398 +             assert original is not None
+399 +             assert original.state.is_usable
+400 |             market = world.bundle.repository._capture_root().market
+    |
+
+line-too-long: Line too long (110 > 100)
+   --> tests\unit\marketdata\test_owned_source_values.py:426:101
+    |
+424 |             assert standby.listed.is_set()
+425 |             assert runner._current is active
+426 |             peer = next(session.inner._peer for session in world.streams.logged if session is standby.session)
+    |                                                                                                     ^^^^^^^^^^
+427 |             peer.push_text(json.dumps({"stream": stream, "data": data}))
+428 |             await driver.settle()
+    |
+
+line-too-long: Line too long (104 > 100)
+   --> tests\unit\marketdata\test_owned_source_values.py:431:101
+    |
+429 |             request = next(item for item in sync.poll(world.clock.monotonic_ns())
+430 |                            if item.symbol == BTC and item.generation == standby.generation)
+431 |             sync.snapshot_arrived(request, SnapshotOutcome(snapshot=snapshot, fault=None, elapsed_ns=0))
+    |                                                                                                     ^^^^
+432 |             assert world.hub._store.book_view(BTC, None) == original
+433 |             market = world.bundle.repository._capture_root().market
+    |
+
+Found 12 errors.
+[*] 3 fixable with the `--fix` option.

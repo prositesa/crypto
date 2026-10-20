@@ -8,7 +8,7 @@ from __future__ import annotations
 
 import sys
 from collections.abc import Callable, Mapping
-from dataclasses import dataclass, fields
+from dataclasses import dataclass, fields, is_dataclass
 from decimal import Decimal
 from enum import Enum, StrEnum
 from math import isfinite
@@ -225,7 +225,7 @@ class _NativePaperGuardLoad:
 
 
 def _native_composition_descriptor(
-    producer_type: type[object], validate: FunctionType
+    producer_type: type[object], validate: object
 ) -> GetSetDescriptorType:
     module_name = "trader.admin.ctl.virtual_account"
     module = sys.modules.get(module_name)
@@ -263,9 +263,10 @@ def _checked_composition(load: _NativePaperGuardLoad) -> _NativeGuardComposition
         raise TypeError("guard composition requires its exact original immutable seal")
     descriptor = _native_composition_descriptor(seal.producer_type, seal.validate)
     module = sys.modules.get("trader.admin.ctl.virtual_account")
+    canonical: object = None if type(module) is not ModuleType else vars(module).get("_NATIVE_GUARD_COMPOSITION")
     if (
         type(module) is not ModuleType
-        or vars(module).get("_NATIVE_GUARD_COMPOSITION") is not seal
+        or canonical is not seal
         or seal.dict_descriptor is not descriptor
     ):
         raise TypeError("guard composition is not the canonical immutable native constant")
@@ -286,6 +287,7 @@ def _make_profile_builder() -> Callable[
         B3Steps,
     )
     decimal, proxy, clock_kind = Decimal, MappingProxyType, SystemClock
+    copy_decimal = _COPY_DECIMAL
     domain, basis = _PROFILE_DOMAIN, _EVENT_BASIS
     families = (
         ContractFamily.CRYPTO_PERPETUAL,
@@ -366,7 +368,7 @@ def _make_profile_builder() -> Callable[
         caps = proxy(dict(zip(cap_keys, values, strict=True)))
         spreads = proxy(
             {
-                entry.family: decimal(entry.max_spread_bps.as_tuple())
+                entry.family: copy_decimal(entry.max_spread_bps)
                 for entry in configured.families
             }
         )
@@ -381,7 +383,7 @@ def _make_profile_builder() -> Callable[
         )
         allowed = tuple(configured.allowed_families)
         liquidity = liquidity_kind(
-            min_quote_volume_24h=decimal(configured.min_quote_volume_24h.as_tuple()),
+            min_quote_volume_24h=copy_decimal(configured.min_quote_volume_24h),
             max_notional_share_of_volume_24h=decimal(
                 configured.max_notional_share_of_volume_24h.as_tuple()
             ),
@@ -460,107 +462,112 @@ def _make_profile_builder() -> Callable[
     return build
 
 
+def _make_decimal_copier() -> Callable[[Decimal], Decimal]:
+    decimal = Decimal
+
+    def copy(value: Decimal) -> Decimal:
+        if type(value) is not decimal or not value.is_finite():
+            raise TypeError("guard numbers require original native finite Decimals")
+        parts = value.as_tuple()
+        if type(parts.exponent) is not int:
+            raise ValueError("guard Decimal exponent must be finite")
+        return decimal((parts.sign, parts.digits, parts.exponent))
+
+    return copy
+
+
+_COPY_DECIMAL = _make_decimal_copier()
+
+
+def _make_leaf_copier() -> Callable[[object], object]:
+    decimal, copy_decimal, enum, finite = Decimal, _COPY_DECIMAL, Enum, isfinite
+    typed, float_from_hex = cast, float.fromhex
+
+    def copy(value: object) -> object:
+        kind = type(value)
+        if value is None or kind in (str, int, bool, bytes) or isinstance(value, enum):
+            result = value
+        elif kind is decimal:
+            result = copy_decimal(typed("Decimal", value))
+        elif kind is float:
+            number = typed("float", value)
+            if not finite(number):
+                raise ValueError("retained guard floats must be finite")
+            result = float_from_hex(number.hex())
+        else:
+            raise TypeError("unsupported leaf in retained initial guard evidence")
+        return result
+
+    return copy
+
+
+_LEAF_COPY = _make_leaf_copier()
+
+
+def _record_descriptors(kind: type[object]) -> tuple[tuple[str, MemberDescriptorType], ...]:
+    if not is_dataclass(kind):
+        raise TypeError("retained guard records must be original dataclasses")
+    return tuple((field.name, cast("MemberDescriptorType", vars(kind)[field.name]))
+                 for field in fields(kind))
+
+
 def _make_retained_copier() -> Callable[[object], object]:
     """Detach only already validated private graphs through held native storage.
 
-    The finite class list is fixed here, before callbacks. No current constructors,
-    model factories, registry, hash, GR1 or clock functions participate in copies.
+    Fixed record/model schemas are captured before source callbacks. Historical
+    copies invoke no current constructor, model factory, registry, GR1 or clock.
     """
     record_kinds: tuple[type[object], ...] = (
-        PaperGuardCoordinate,
-        PaperGuardEvent,
-        PaperGuardProfile,
-        PaperGuardActivationPayload,
-        PaperGuardActivation,
-        PaperGuardClosure,
-        PaperGuardView,
-        PaperGuardInitialResult,
-        AdmissionStamp,
-        RiskScope,
-        VirtualGenesisReceipt,
-        _virtual_module.VirtualGenesis,
-        _virtual_module.VirtualSeedOrigin,
-        PaperAccount,
-        PaperSteps,
-        _ceilings_module.PaperVenueAccount,
-        _ceilings_module.PaperPool,
-        *_RETAINED_CLOCK_RECORDS,
-        *_RETAINED_CONFIG_RECORDS,
+        PaperGuardCoordinate, PaperGuardEvent, PaperGuardProfile,
+        PaperGuardActivationPayload, PaperGuardActivation, PaperGuardClosure,
+        PaperGuardView, PaperGuardInitialResult, AdmissionStamp, RiskScope,
+        VirtualGenesisReceipt, _virtual_module.VirtualGenesis,
+        _virtual_module.VirtualSeedOrigin, PaperAccount, PaperSteps,
+        _ceilings_module.PaperVenueAccount, _ceilings_module.PaperPool,
+        *_RETAINED_CLOCK_RECORDS, *_RETAINED_CONFIG_RECORDS,
         *_RETAINED_WIRE_RECORDS,
     )
-    models: tuple[type[BaseModel], ...] = (
-        *_virtual_module._FLAT_MODELS,
-        RiskLimitSet,
-        RiskMethod,
-        FamilyLimits,
-        ClockOffsetPolicy,
-        GuardOrigin,
-    )
+    models = (*cast("tuple[type[BaseModel], ...]", vars(_virtual_module)["_FLAT_MODELS"]),
+              RiskLimitSet, RiskMethod, FamilyLimits, ClockOffsetPolicy, GuardOrigin)
     allocate, descriptor = object.__new__, BaseModel.__dict__["__dict__"]
-    metadata = tuple(
-        BaseModel.__dict__[name]
-        for name in (
-            "__pydantic_fields_set__",
-            "__pydantic_extra__",
-            "__pydantic_private__",
-        )
-    )
-    slots = {
-        kind: tuple(
-            (field.name, cast("MemberDescriptorType", vars(kind)[field.name]))
-            for field in fields(kind)
-        )
-        for kind in record_kinds
-    }
+    metadata = tuple(BaseModel.__dict__[name] for name in (
+        "__pydantic_fields_set__", "__pydantic_extra__", "__pydantic_private__"))
+    slots = {kind: _record_descriptors(kind) for kind in record_kinds}
     model_fields = {kind: tuple(kind.model_fields) for kind in models}
-    decimal, enum, proxy, finite = Decimal, Enum, MappingProxyType, isfinite
+    proxy, leaf_copy, typed = MappingProxyType, _LEAF_COPY, cast
+
+    def copy_record(value: object, kind: type[object]) -> object:
+        result = allocate(kind)
+        for _, slot in slots[kind]:
+            slot.__set__(result, clone(slot.__get__(value, kind)))
+        return result
+
+    def copy_model(value: object, kind: type[object]) -> object:
+        source: object = descriptor.__get__(value, kind)
+        names = model_fields[typed("type[BaseModel]", kind)]
+        if type(source) is not dict or set(source) != set(names) or any(type(name) is not str for name in source):
+            raise ValueError("retained guard model fields must be complete and exact")
+        result = allocate(kind)
+        descriptor.__set__(result, {name: clone(source[name]) for name in names})
+        for slot in metadata:
+            slot.__set__(result, clone(slot.__get__(value, kind)))
+        return result
 
     def clone(value: object) -> object:
         kind = type(value)
-        if value is None or kind in (str, int, bool, bytes):
-            return value
-        if kind is decimal:
-            number = cast("Decimal", value)
-            if not number.is_finite():
-                raise ValueError("retained guard numbers must be finite")
-            return decimal(number.as_tuple())
-        if kind is float:
-            if not finite(cast("float", value)):
-                raise ValueError("retained guard floats must be finite")
-            return float.fromhex(cast("float", value).hex())
-        if isinstance(value, enum):
-            return value
-        if kind is tuple:
-            return tuple(clone(item) for item in cast("tuple[object, ...]", value))
-        if kind in (dict, proxy):
-            return proxy(
-                {
-                    clone(key): clone(item)
-                    for key, item in cast("Mapping[object, object]", value).items()
-                }
-            )
-        if kind in (set, frozenset):
-            return kind(clone(item) for item in cast("set[object]", value))
         if kind in slots:
-            result = allocate(kind)
-            for _, slot in slots[kind]:
-                slot.__set__(result, clone(slot.__get__(value, kind)))
-            return result
-        if kind in model_fields:
-            source: object = descriptor.__get__(value, kind)
-            if (
-                type(source) is not dict
-                or set(source) != set(model_fields[kind])
-                or any(type(name) is not str for name in source)
-            ):
-                raise ValueError("retained guard model fields must be complete and exact")
-            result = allocate(kind)
-            raw = {name: clone(source[name]) for name in model_fields[kind]}
-            descriptor.__set__(result, raw)
-            for slot in metadata:
-                slot.__set__(result, clone(slot.__get__(value, kind)))
-            return result
-        raise TypeError("unsupported native value in retained initial guard evidence")
+            result = copy_record(value, kind)
+        elif kind in model_fields:
+            result = copy_model(value, kind)
+        elif kind is tuple:
+            result = tuple(clone(item) for item in typed("tuple[object, ...]", value))
+        elif kind in (dict, proxy):
+            result = proxy({clone(key): clone(item) for key, item in typed("Mapping[object, object]", value).items()})
+        elif kind in (set, frozenset):
+            result = kind(clone(item) for item in typed("set[object]", value))
+        else:
+            result = leaf_copy(value)
+        return result
 
     return clone
 
@@ -759,7 +766,7 @@ _LOAD_DESCRIPTORS = tuple(
 
 
 def _record[T](original: T, kind: type[T]) -> dict[str, object]:
-    if type(original) is not kind:
+    if type(original) is not kind or not is_dataclass(original) or isinstance(original, type):
         raise TypeError("guard evidence requires exact native record types")
     names = tuple(field.name for field in fields(kind))
     if vars(kind).get("__slots__") != names:
@@ -887,12 +894,12 @@ def _binding_current(binding: _NativeBinding) -> bool:
             or descriptor.__get__(owner, kind) is not storage
         ):
             return False
-    for row, storage, name, expected in binding.links:
+    for link, link_storage, name, expected in binding.links:
         if (
-            row.storage is not storage
-            or row.name is not name
-            or row.expected is not expected
-            or storage.get(name, _NATIVE_ABSENT) is not expected
+            link.storage is not link_storage
+            or link.name is not name
+            or link.expected is not expected
+            or link_storage.get(name, _NATIVE_ABSENT) is not expected
         ):
             return False
     return _PROFILE_SLOTS_CURRENT(binding.profile_slots)
@@ -1243,7 +1250,7 @@ class PaperGuardOwner:
                 repository._root = root
         return self._shells.copies.view(_view(root, self._book))
 
-    def reload(self, *args: object, **kwargs: object) -> PaperGuardReloadStatus:
+    def reload(self, *_args: object, **_kwargs: object) -> PaperGuardReloadStatus:
         return PaperGuardReloadStatus.UNSUPPORTED
 
     @_hold_owner_core
@@ -1348,6 +1355,7 @@ class PaperGuardOwner:
         self, core: Callable[[_CoreGuards], bool]
     ) -> PaperGuardInitialResult:
         repository = self._repository
+        token: object | None = None
         with repository._publication:
             if not core(self._control_guards):
                 raise PaperGuardUnavailable("initial guard control constructors changed")
@@ -1365,7 +1373,7 @@ class PaperGuardOwner:
                 )
             elif type(state) is _GuardClosed:
                 status, activation, reason = PaperGuardInitialStatus.CLOSED, None, None
-            elif state.reason is PaperGuardUnavailableReason.UNSUPPORTED_CLOCK or self._attempted:
+            elif type(state) is _GuardUnavailable and (state.reason is PaperGuardUnavailableReason.UNSUPPORTED_CLOCK or self._attempted):
                 status, activation, reason = PaperGuardInitialStatus.UNAVAILABLE, None, state.reason
             else:
                 status, activation, reason = None, None, None
@@ -1374,6 +1382,8 @@ class PaperGuardOwner:
                 self._attempt_token = token
         if status is not None:
             return dispatch.historical(self, root, status, activation, reason)
+        if token is None:
+            raise PaperGuardUnavailable("initial guard has no reserved original attempt")
         binding, guards = self._binding, self._core_guards
         try:
             if (

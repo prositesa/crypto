@@ -1,0 +1,135 @@
+{
+  "schema": "same-r11-next-risk-fresh-diagnostic-independent-read-v1",
+  "status": "CLEAR_ACTUAL_FRESH_DIAGNOSTIC_AND_METADATA_ONLY_AMENDMENT",
+  "rootEvidence_sha256": "f2d9859e671f643448251021007f53672a554203bec7b7b7bc17db8c5ec6ddf2",
+  "driver_sha256": "570f450a10dcd7badce29cad09dd3be9d69e3ae6e029c31c1296b1dc21eb907e",
+  "executed_plan_sha256": "f1a0257169f5c44ec4a5e0b7c0397257c3a554781ce45ce9cf6ffceb298e795d",
+  "outer_exit": 0,
+  "outer_stderr_empty": true,
+  "summary_green_setup_install_run_zero": true,
+  "raw_marker_equal_root_receipt_and_outer_stdout": true,
+  "control": "ACTIVE",
+  "attack": "REJECTED",
+  "fake_activation_calls": 0,
+  "actual_http_requests": {
+    "control": 1,
+    "attack": 1
+  },
+  "borrowed_transport_open": true,
+  "native_origin": "/work/src/trader/admin/ctl/virtual_account.py",
+  "native_sha256": "dedb81f784341fc14e2f5edc7fe157b07f37d7e587d320fc313cf30d4faa2282",
+  "original_diagnostic_freeze_sha256": "f954aa4632947f9d3f186cfb5cde11a117742573dd0a04cd3bd13293b44ee71d",
+  "finite_v2_freeze_sha256": "b78369e8008c1285491f5f78f3426669f487da2a595db41455eac261c3607b21",
+  "metadata_amendment_sha256": "191b9e4a497d53cf7d078fb9e413b0d494dc4b1d9359c5be7b100c03d630c775",
+  "all945_original_and_v2_maps_exact": true,
+  "old_full_metadata_to_new_flat_name_sha_canonical_exact": true,
+  "current945_source_exact_at_independent_read": true,
+  "raw_inputs_unchanged_after_read": true,
+  "proof_scope": "Reviewed driver checks current945 before+after actual invocation; reviewed isolated child helper checks /src+/work945 before+after healthy control and named attack. This review does not recreate ephemeral runtime or repeat execution.",
+  "v2_alternative_command_plan_executed_by_this_review": false,
+  "product_imports_or_tests_or_driver_execution_by_this_review": false,
+  "tracked_edits": false,
+  "evidence": [
+    {
+      "path": ".cache/linux-gate/R11-NEXT-RISK-PROJECTION-OWNER-DISPATCH/run-0001/run.log",
+      "bytes": 1383,
+      "sha256": "2b238cba9438415fbe734c9e4f3a64a78136aba70b9c7f52e8e47292e90f7ce2"
+    },
+    {
+      "path": ".cache/linux-gate/R11-NEXT-RISK-PROJECTION-OWNER-DISPATCH/run-0001/summary.json",
+      "bytes": 621,
+      "sha256": "4acd0504bde48e41acbd874e8a5169d3a92e75bb4dd26335e7c69f226c3a3e36"
+    },
+    {
+      "path": ".cache/p4-impl/R11/resume-20261019/next-risk-projection-actual-freeze-v2.json",
+      "bytes": 151764,
+      "sha256": "b78369e8008c1285491f5f78f3426669f487da2a595db41455eac261c3607b21"
+    },
+    {
+      "path": ".cache/p4-impl/R11/resume-20261019/next-risk-projection-actual-freeze.json",
+      "bytes": 151591,
+      "sha256": "f954aa4632947f9d3f186cfb5cde11a117742573dd0a04cd3bd13293b44ee71d"
+    },
+    {
+      "path": ".cache/p4-impl/R11/resume-20261019/next-risk-projection-application-receipt-v2.json",
+      "bytes": 2864,
+      "sha256": "011230ea816fa5797627e3c39d326917bd5de62aa29a1ed54137b331a5379111"
+    },
+    {
+      "path": ".cache/p4-impl/R11/resume-20261019/next-risk-projection-application-receipt.json",
+      "bytes": 2418,
+      "sha256": "27b0af841aca6b069c35b2331d9565fcf94d1df87706d46c3978fb5442e74628"
+    },
+    {
+      "path": ".cache/p4-impl/R11/resume-20261019/next-risk-projection-canonical-metadata-amendment.json",
+      "bytes": 888,
+      "sha256": "191b9e4a497d53cf7d078fb9e413b0d494dc4b1d9359c5be7b100c03d630c775"
+    },
+    {
+      "path": ".cache/p4-impl/R11/resume-20261019/next-risk-projection-canonical945-v2.json",
+      "bytes": 105897,
+      "sha256": "c1aa2b4f19f01da50eecdf57a00e3bb2a0993898eff14cb3cb1034d478bf6c70"
+    },
+    {
+      "path": ".cache/p4-impl/R11/resume-20261019/next-risk-projection-canonical945.json",
+      "bytes": 143073,
+      "sha256": "8b47eb5f5c8ab7194cb65bda9562683db740c5ee7247faa0e17cf17572dc5e3c"
+    },
+    {
+      "path": ".cache/p4-impl/R11/resume-20261019/next-risk-projection-fresh-diagnostic-root-evidence.json",
+      "bytes": 2687,
+      "sha256": "f2d9859e671f643448251021007f53672a554203bec7b7b7bc17db8c5ec6ddf2"
+    },
+    {
+      "path": ".cache/p4-impl/R11/resume-20261019/next-risk-projection-owner-dispatch-diagnostic-v1/diagnose_owner_dispatch.py",
+      "bytes": 4257,
+      "sha256": "8cf2baf3c88f7ec31be07448d8e5c5b8c0e23eb32013d04a0e82fc32909d3cce"
+    },
+    {
+      "path": ".cache/p4-impl/R11/resume-20261019/next-risk-projection-owner-dispatch-diagnostic-v1/diagnostic.execution-receipt.json",
+      "bytes": 465,
+      "sha256": "dbd369cd558c4adaca3722ad404a05ff2fdafc4ddb522dadc724dde75f1a6604"
+    },
+    {
+      "path": ".cache/p4-impl/R11/resume-20261019/next-risk-projection-owner-dispatch-diagnostic-v1/diagnostic.outer.stderr",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": ".cache/p4-impl/R11/resume-20261019/next-risk-projection-owner-dispatch-diagnostic-v1/diagnostic.outer.stdout",
+      "bytes": 1435,
+      "sha256": "55d425014ca8eb0e55ee1457815b73a38e13f39362b167aa48187f08878efc1e"
+    },
+    {
+      "path": ".cache/p4-impl/R11/resume-20261019/next-risk-projection-owner-dispatch-diagnostic-v1/exclusive-command-plan.json",
+      "bytes": 3544,
+      "sha256": "f1a0257169f5c44ec4a5e0b7c0397257c3a554781ce45ce9cf6ffceb298e795d"
+    },
+    {
+      "path": ".cache/p4-impl/R11/resume-20261019/next-risk-projection-owner-dispatch-diagnostic-v1/publication-source-review.json",
+      "bytes": 2038,
+      "sha256": "6f8f006a920ef7d260792be07d90b9c237634546e968996f2e166c08b05b827d"
+    },
+    {
+      "path": ".cache/p4-impl/R11/resume-20261019/next-risk-projection-owner-dispatch-diagnostic-v1/source-review-and-pins.json",
+      "bytes": 2298,
+      "sha256": "153fdd0e0712cc6198717091d9ed1dd00ce05ecb97c32683c9791d38a51624fb"
+    },
+    {
+      "path": ".cache/p4-impl/R11/resume-20261019/next-risk-projection-root-adoption.json",
+      "bytes": 14591,
+      "sha256": "4cc47153ab6984a6f7bd5fb4bb4e4d8eae208c343e0f8f147d13806da0fae150"
+    },
+    {
+      "path": ".cache/p4-impl/R11/resume-20261019/run_next_risk_dispatch_diagnostic.py",
+      "bytes": 1715,
+      "sha256": "570f450a10dcd7badce29cad09dd3be9d69e3ae6e029c31c1296b1dc21eb907e"
+    }
+  ],
+  "remaining": [
+    "Fresh W/L finite runtime currently independent/pending; no projection featureacceptance by diagnostic",
+    "No genuine independent same-loop POST-GENESIS signing-negative credit",
+    "No legitimate positive A->B->A credit",
+    "No FeeSource/current ENTRY or wholeR11 acceptance"
+  ]
+}

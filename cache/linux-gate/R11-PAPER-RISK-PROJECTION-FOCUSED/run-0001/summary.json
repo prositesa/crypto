@@ -1,0 +1,52 @@
+{
+ "label": "R11-PAPER-RISK-PROJECTION-FOCUSED",
+ "head": "8c80da5fa15ba322b9a4a87b59682dd424935c98",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-A failed with exit 1",
+  "failed: tests/unit/ctl/test_paper_config_wiring.py::test_historical_risk_capture_close_duplicate_do_not_call_current_source_factories[model-validate]"
+ ],
+ "started_utc": "2026-10-20T21:00:09.446220+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 144536,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 5.6,
+   "tail": "{\"files\": 946, \"directories\": 113, \"skipped\": 0}",
+   "files": 946,
+   "directories": 113,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.1,
+   "tail": ""
+  },
+  "pytest-A": {
+   "exit": 1,
+   "seconds": 171.2,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 1,
+     "passed": 540
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/ctl/test_paper_config_wiring.py::test_historical_risk_capture_close_duplicate_do_not_call_current_source_factories[model-validate]",
+      "kind": "failed",
+      "fingerprint": "2382aa330f6ece7009078ca7a3df81610f21b824d6cc296f8ab9a554495fa705",
+      "lines": [
+       "E       AssertionError: historical private copy must not call current source factory"
+      ]
+     }
+    ],
+    "skips": {}
+   }
+  }
+ }
+}

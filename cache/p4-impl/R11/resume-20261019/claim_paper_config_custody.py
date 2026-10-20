@@ -3,7 +3,7 @@ from datetime import datetime,timezone
 import hashlib,json,subprocess
 root=Path(__file__).resolve().parents[4];here=Path(__file__).resolve().parent
 sha=lambda raw:hashlib.sha256(raw).hexdigest()
-for label,count in [('sync-boundary-risk-originals-publication',63),('sync-boundary-maintenance-publication',54)]:
+for label,count in [('sync-boundary-risk-originals-publication',63),('sync-boundary-maintenance-publication-safe',58)]:
  proof=json.loads((here/(label+'.json')).read_bytes());assert proof['allExact'] and len(proof['objects'])==count
 api_raw=(here/'paper-config-custody-implementation-api-v1.md').read_bytes();assert sha(api_raw)=='7aaecb738832cc1c589efe3529252ec447b67b9954108f8d0ffb3304d71d7645'
 pins=json.loads((here/'paper-config-custody-implementation-api-v1-pins.json').read_bytes())
@@ -17,10 +17,14 @@ stamp=datetime.now(timezone.utc).isoformat();marker='ACTIVE SAME R11 paper-confi
 note=f'''- {marker} {stamp}; win-naji/main/Codex01a15a21.
   Continuity prerequisite COMPLETE: source checkpoint {head[:8]}; authoritative
   SYNC-OPENAI-BOUNDARY/run-0002 GREEN23265PASS/leg, only exact existing ledger.
-  NormalSYNC0 completed; exact originalrisk63/63 and maintenance54/54 selected
+  NormalSYNC0 completed; exact originalrisk63/63 and maintenance58/58 selected
   files proven at immutable origin refs, INCLUDING6previouslyblockedcacheblobs
   and SAME2 Claude memory. Proofs sync-boundary-risk-originals-publication.json
-  and sync-boundary-maintenance-publication.json. PriorRED/INFRA remain retained.
+  and sync-boundary-maintenance-publication-safe.json. Original Windows XML stays
+  local/unchanged:7positive fixture names trigger actualscanner. Safe derivative
+  changes ONLY those7name attribute spans; alloutcomes/anonymousinterruption stay
+  exact. First failed53of54 proof+rawhash retained; no allowlist/filter relaxation.
+  PriorRED/INFRA remain retained.
   Continue SAME existing R11 task; claim FIVE source paths BEFORE product edits:
   NEW src/trader_domain/paper_config.py +src/trader/risk/paper_config.py;
   existing src/trader/risk/memory_store.py +virtual_account.py and
@@ -61,7 +65,7 @@ assert sum(line.startswith(b'| P4 chunk B ') for line in lines)==1
 for i,line in enumerate(lines):
  if line.startswith(b'| three-way sync, handoff docs, merge check |'):
   assert b'exact63+54 selected publication proof NEXT.' in line
-  lines[i]=line.replace(b'exact63+54 selected publication proof NEXT.',b'exact63/63+54/54 selected publication COMPLETE incl6cache+SAME2; same-task continuity maintenance DONE.',1)
+  lines[i]=line.replace(b'exact63+54 selected publication proof NEXT.',b'exact63/63 originalrisk +58/58 maintenanceSAFE selected publication COMPLETE incl6cache+SAME2; rawWindowsXML localblocked positivefixture names, exactoutcome derivativepublished; same-task continuity maintenance DONE.',1)
  if line.startswith(b'| P4 chunk B '):
   phrase=b'continuity repair GREEN; exact publication NEXT then same R11 config custody;';assert line.count(phrase)==1
   lines[i]=line.replace(phrase,b'continuity repair+selected publication COMPLETE; ACTIVE SAME R11 five-source/two-new-test native paper-config custody claim, API7aaecb73; claim/sync/rootadopt before edits;',1)

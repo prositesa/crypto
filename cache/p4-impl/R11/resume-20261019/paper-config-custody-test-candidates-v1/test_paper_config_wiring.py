@@ -27,8 +27,21 @@ from trader.config.keys import PAPER_FEE_MAKER_RATE, PAPER_FEE_TAKER_RATE
 from trader.config.settings import build_settings
 from trader.risk import paper_config as custody
 from trader.risk.memory_store import Committed
-from trader.risk.paper_config import PaperConfigInitialStatus, PaperConfigurationUnavailable
-from trader_domain.clock import NS_PER_MS, NS_PER_S, ClockOffsetState, OffsetReason, SystemClock
+from trader.risk.paper_config import (
+    PaperConfigInitialStatus,
+    PaperConfigurationOwner,
+    PaperConfigurationUnavailable,
+)
+from trader.risk.virtual_account import VirtualGenesisUnavailable
+from trader_domain.clock import (
+    NS_PER_MS,
+    NS_PER_S,
+    ClockOffsetPolicy,
+    ClockOffsetState,
+    OffsetReason,
+    SystemClock,
+)
+from trader_domain.clock_plan import ClockDependency, check_clock_plan, compile_clock_plan
 from trader_domain.paper_config import (
     PaperConfigAvailability,
     PaperConfigCloseReason,
@@ -113,6 +126,12 @@ def observed_bundles() -> Iterator[list[Any]]:
         sys.setprofile(previous)
 
 
+def _configuration(runtime: native.VirtualAccountRuntime) -> PaperConfigurationOwner:
+    owner = runtime.configuration
+    assert owner is not None
+    return owner
+
+
 def _root(repository: Any) -> Any:
     return repository._capture_root()
 
@@ -169,7 +188,7 @@ def test_default_activation_retains_actual_clock_and_model_origins(book: RiskBoo
     runtime = asyncio.run(native.build_virtual_account_runtime(**args))
     repository = runtime.clock_bundle.repository
     assert runtime.configuration is repository.paper_configuration(book)
-    view = runtime.configuration.capture()
+    view = _configuration(runtime).capture()
     assert view.availability is PaperConfigAvailability.ACTIVE
     assert runtime.configuration_view == view
     activation = view.activation
@@ -206,7 +225,7 @@ def test_real_loader_preserves_old_json_history_and_selects_latest_rate_independ
     )
     args, _transport = _args(rows=(latest, older))
     runtime = asyncio.run(native.build_virtual_account_runtime(**args))
-    activation = runtime.configuration.capture().activation
+    activation = _configuration(runtime).capture().activation
     assert activation is not None
     selection = activation.payload.selection
     assert selection.maker_rate.as_tuple() == D("0.0012500").as_tuple()
@@ -343,7 +362,7 @@ def test_class_primitive_substitution_after_preparation_is_rejected_before_call(
 def test_capture_duplicate_close_reload_never_renew_time_or_inspect_values() -> None:
     args, transport = _args()
     runtime = asyncio.run(native.build_virtual_account_runtime(**args))
-    owner = runtime.configuration
+    owner = _configuration(runtime)
     original = owner.capture().activation
     requests = tuple(transport.requests)
 
@@ -374,7 +393,7 @@ def test_postinstall_real_clock_and_financial_publications_keep_historical_activ
     async def scenario() -> None:
         args, transport = _args()
         runtime = await native.build_virtual_account_runtime(**args)
-        owner, repository = runtime.configuration, runtime.clock_bundle.repository
+        owner, repository = _configuration(runtime), runtime.clock_bundle.repository
         assert owner is not None
         original = owner.capture().activation
         original_coordinate = owner.capture().current_coordinate
@@ -395,27 +414,25 @@ def test_postinstall_real_clock_and_financial_publications_keep_historical_activ
 def test_outward_activation_mutation_cannot_change_owned_selection_or_final_evidence() -> None:
     args, _transport = _args()
     runtime = asyncio.run(native.build_virtual_account_runtime(**args))
-    original = runtime.configuration.capture().activation
-    outward = runtime.configuration.capture().activation
+    original = _configuration(runtime).capture().activation
+    outward = _configuration(runtime).capture().activation
     assert original is not None
     assert outward is not None
     object.__setattr__(outward.payload.selection, "maker_rate", D("1"))
     object.__setattr__(outward.final_time, "activation_utc_ns", 0)
-    assert runtime.configuration.capture().activation == original
+    assert _configuration(runtime).capture().activation == original
 
 
 def test_genuine_no_trade_alarm_can_date_local_custody_without_entry_health() -> None:
     args, _transport = _args(offset_ms=2_000)
     runtime = asyncio.run(native.build_virtual_account_runtime(**args))
-    activation = runtime.configuration.capture().activation
+    activation = _configuration(runtime).capture().activation
     assert activation is not None
     assert activation.payload.reference_state is ClockOffsetState.NO_TRADE
     assert OffsetReason.OFFSET_ALARM in activation.payload.reference_reasons
     assert activation.final_time.uncertainty_after_ns < (
         activation.payload.clock_snapshot.policy.max_uncertainty_ms * NS_PER_MS
     )
-
-
 
 
 def test_lost_caller_response_recovers_only_original_installed_activation(
@@ -475,7 +492,7 @@ def test_concurrent_initial_loser_reads_nothing_and_cannot_retire_original_winne
 
     monkeypatch.setattr(custody, "_prepare_config_activation", prepare)
     runtime = asyncio.run(native.build_virtual_account_runtime(**args))
-    assert runtime.configuration.capture().availability is PaperConfigAvailability.ACTIVE
+    assert _configuration(runtime).capture().availability is PaperConfigAvailability.ACTIVE
     assert entered == [runtime.configuration]
 
 
@@ -510,7 +527,7 @@ def test_close_return_copy_failure_cannot_reopen_actual_published_closure(
 ) -> None:
     args, _transport = _args()
     runtime = asyncio.run(native.build_virtual_account_runtime(**args))
-    owner = runtime.configuration
+    owner = _configuration(runtime)
     original = owner.capture().activation
 
     class CloseCopyFailureError(Exception):
@@ -526,4 +543,61 @@ def test_close_return_copy_failure_cannot_reopen_actual_published_closure(
     closed = owner.capture()
     assert closed.availability is PaperConfigAvailability.CLOSED
     assert closed.activation == original
+    assert closed.closure is not None
     assert closed.closure.reason is PaperConfigCloseReason.SOURCE_CHANGED
+
+
+def test_actual_non_signing_initial_probe_can_match_math_but_has_no_config_authority(
+    observed_bundles: list[Any],
+) -> None:
+    """Weaker initial/genesis control; not independent post-genesis signer-guard coverage."""
+    args, transport = _args()
+    transport.minimum_rtt_ns = (
+        2 * ClockOffsetPolicy().max_uncertainty_ms * NS_PER_MS + 100 * NS_PER_MS
+    )
+    with pytest.raises(VirtualGenesisUnavailable):
+        asyncio.run(native.build_virtual_account_runtime(**args))
+    bundle = observed_bundles[0]
+    repository = bundle.repository
+    snapshot = repository.clock_source().capture().snapshot
+    reading = SystemClock.read_bracket(args["clock"])
+    observed = snapshot.project_bracket(
+        host_utc_ns=reading.host_utc_ns,
+        monotonic_before_ns=reading.monotonic_before_ns,
+        monotonic_after_ns=reading.monotonic_after_ns,
+    )
+    assert not observed.before.estimate.usable_for_signing
+    assert not observed.after.estimate.usable_for_signing
+    plan = compile_clock_plan(
+        snapshot, reference=reading, dependency=ClockDependency.SELECTED_BRANCH
+    )
+    match = check_clock_plan(plan, reading=reading)
+    assert isinstance(match, tuple)
+    assert match[2] >= snapshot.policy.max_uncertainty_ms * NS_PER_MS
+    assert repository.virtual_account(RiskBook.PAPER).capture() is None
+    assert repository.paper_configuration(RiskBook.PAPER) is None
+    assert not transport.closed
+
+
+def test_class_field_descriptor_injection_after_preparation_is_rejected_without_getter(
+    monkeypatch: pytest.MonkeyPatch,
+    observed_bundles: list[Any],
+) -> None:
+    args, _transport = _args()
+    original = custody._prepare_config_activation
+    invoked = []
+
+    def substituted(_instance: Any) -> Any:
+        invoked.append(True)
+        raise AssertionError("a substituted native field descriptor must not execute")
+
+    def prepare(owner: Any) -> Any:
+        prepared = original(owner)
+        kind = type(observed_bundles[0].repository.clock_source())
+        monkeypatch.setattr(kind, "_clock", property(substituted), raising=False)
+        return prepared
+
+    monkeypatch.setattr(custody, "_prepare_config_activation", prepare)
+    with pytest.raises(PaperConfigurationUnavailable):
+        asyncio.run(native.build_virtual_account_runtime(**args))
+    assert invoked == []

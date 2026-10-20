@@ -1,0 +1,134 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="3" skipped="1" tests="103" time="158.362" timestamp="2026-10-20T19:37:51.649208+03:00" hostname="NAJI"><testcase classname="tests.unit.scaffold.test_sync_state" name="test_the_three_way_decision_table[local0-remote0-base0-False-same]" time="0.001" /><testcase classname="tests.unit.scaffold.test_sync_state" name="test_the_three_way_decision_table[local1-remote1-base1-False-down]" time="0.001" /><testcase classname="tests.unit.scaffold.test_sync_state" name="test_the_three_way_decision_table[None-remote2-None-False-down]" time="0.000" /><testcase classname="tests.unit.scaffold.test_sync_state" name="test_the_three_way_decision_table[local3-None-base3-False-trash]" time="0.000" /><testcase classname="tests.unit.scaffold.test_sync_state" name="test_the_three_way_decision_table[local4-remote4-base4-False-up]" time="0.000" /><testcase classname="tests.unit.scaffold.test_sync_state" name="test_the_three_way_decision_table[local5-None-None-False-up]" time="0.000" /><testcase classname="tests.unit.scaffold.test_sync_state" name="test_the_three_way_decision_table[None-remote6-base6-False-drop]" time="0.000" /><testcase classname="tests.unit.scaffold.test_sync_state" name="test_the_three_way_decision_table[None-remote7-base7-True-keep]" time="0.000" /><testcase classname="tests.unit.scaffold.test_sync_state" name="test_the_three_way_decision_table[None-remote8-None-True-keep]" time="0.000" /><testcase classname="tests.unit.scaffold.test_sync_state" name="test_the_three_way_decision_table[local9-remote9-base9-False-conflict]" time="0.000" /><testcase classname="tests.unit.scaffold.test_sync_state" name="test_the_three_way_decision_table[local10-remote10-None-False-conflict]" time="0.000" /><testcase classname="tests.unit.scaffold.test_sync_state" name="test_the_three_way_decision_table[local11-None-base11-False-resurrect]" time="0.000" /><testcase classname="tests.unit.scaffold.test_sync_state" name="test_the_three_way_decision_table[None-remote12-base12-False-down]" time="0.000" /><testcase classname="tests.unit.scaffold.test_sync_state" name="test_the_three_way_decision_table[None-None-base13-False-same]" time="0.000" /><testcase classname="tests.unit.scaffold.test_sync_state" name="test_a_filtered_local_file_is_never_overwritten_nor_deleted" time="0.000" /><testcase classname="tests.unit.scaffold.test_sync_state" name="test_conflict_copy_names" time="0.000" /><testcase classname="tests.unit.scaffold.test_sync_state" name="test_secret_names_are_refused[.env]" time="0.000" /><testcase classname="tests.unit.scaffold.test_sync_state" name="test_secret_names_are_refused[.env.local]" time="0.000" /><testcase classname="tests.unit.scaffold.test_sync_state" name="test_secret_names_are_refused[prod.env]" time="0.000" /><testcase classname="tests.unit.scaffold.test_sync_state" name="test_secret_names_are_refused[server.pem]" time="0.000" /><testcase classname="tests.unit.scaffold.test_sync_state" name="test_secret_names_are_refused[X.KEY]" time="0.000" /><testcase classname="tests.unit.scaffold.test_sync_state" name="test_secret_names_are_refused[id_rsa]" time="0.001" /><testcase classname="tests.unit.scaffold.test_sync_state" name="test_secret_names_are_refused[id_ed25519.pub]" time="0.000" /><testcase classname="tests.unit.scaffold.test_sync_state" name="test_secret_names_are_refused[credentials.json]" time="0.000" /><testcase classname="tests.unit.scaffold.test_sync_state" name="test_secret_names_are_refused[auth.json]" time="0.000" /><testcase classname="tests.unit.scaffold.test_sync_state" name="test_secret_names_are_refused[token_x.json]" time="0.000" /><testcase classname="tests.unit.scaffold.test_sync_state" name="test_secret_names_are_refused[a.token]" time="0.000" /><testcase classname="tests.unit.scaffold.test_sync_state" name="test_secret_names_are_refused[b.secret]" time="0.000" /><testcase classname="tests.unit.scaffold.test_sync_state" name="test_secret_names_are_refused[w.keystore]" time="0.000" /><testcase classname="tests.unit.scaffold.test_sync_state" name="test_secret_names_are_refused[my_secret.txt]" time="0.000" /><testcase classname="tests.unit.scaffold.test_sync_state" name="test_secret_names_are_refused[binance_api_key.yaml]" time="0.000" /><testcase classname="tests.unit.scaffold.test_sync_state" name="test_secret_names_are_refused[api-key.ini]" time="0.000" /><testcase classname="tests.unit.scaffold.test_sync_state" name="test_secret_names_are_refused[apikey.cfg]" time="0.001" /><testcase classname="tests.unit.scaffold.test_sync_state" name="test_secret_names_are_refused[password.csv]" time="0.000" /><testcase classname="tests.unit.scaffold.test_sync_state" name="test_secret_names_are_refused[passwd.conf]" time="0.000" /><testcase classname="tests.unit.scaffold.test_sync_state" name="test_secret_names_are_refused[credential.yml]" time="0.000" /><testcase classname="tests.unit.scaffold.test_sync_state" name="test_secret_names_are_refused[token.toml]" time="0.000" /><testcase classname="tests.unit.scaffold.test_sync_state" name="test_secret_names_are_refused[tokens.txt]" time="0.000" /><testcase classname="tests.unit.scaffold.test_sync_state" name="test_secret_names_are_refused[bootstrap.toml]" time="0.000" /><testcase classname="tests.unit.scaffold.test_sync_state" name="test_secret_names_are_refused[k.p12]" time="0.000" /><testcase classname="tests.unit.scaffold.test_sync_state" name="test_source_names_that_look_sensitive_are_taken[secret_scan.py]" time="0.000" /><testcase classname="tests.unit.scaffold.test_sync_state" name="test_source_names_that_look_sensitive_are_taken[SECRET_HANDLING.md]" time="0.000" /><testcase classname="tests.unit.scaffold.test_sync_state" name="test_source_names_that_look_sensitive_are_taken[notes.txt]" time="0.000" /><testcase classname="tests.unit.scaffold.test_sync_state" name="test_source_names_that_look_sensitive_are_taken[tape.jsonl]" time="0.000" /><testcase classname="tests.unit.scaffold.test_sync_state" name="test_source_names_that_look_sensitive_are_taken[keys.md]" time="0.000" /><testcase classname="tests.unit.scaffold.test_sync_state" name="test_excluded_suffixes_ignore_case[a.zip]" time="0.001" /><testcase classname="tests.unit.scaffold.test_sync_state" name="test_excluded_suffixes_ignore_case[B.WHL]" time="0.000" /><testcase classname="tests.unit.scaffold.test_sync_state" name="test_excluded_suffixes_ignore_case[c.db-wal]" time="0.000" /><testcase classname="tests.unit.scaffold.test_sync_state" name="test_excluded_suffixes_ignore_case[d.pyc]" time="0.000" /><testcase classname="tests.unit.scaffold.test_sync_state" name="test_excluded_suffixes_ignore_case[e.tar]" time="0.000" /><testcase classname="tests.unit.scaffold.test_sync_state" name="test_excluded_suffixes_ignore_case[f.SQLITE3]" time="0.000" /><testcase classname="tests.unit.scaffold.test_sync_state" name="test_transcripts_are_refused_only_in_the_memory_folder" time="0.000" /><testcase classname="tests.unit.scaffold.test_sync_state" name="test_every_content_pattern_is_found[filtered-positive-fixture-0b1771c7089cf24b]" time="0.000" /><testcase classname="tests.unit.scaffold.test_sync_state" name="test_every_content_pattern_is_found[filtered-positive-fixture-cf69fed7358912fb]" time="0.000" /><testcase classname="tests.unit.scaffold.test_sync_state" name="test_every_content_pattern_is_found[filtered-positive-fixture-b59c6911cb4dd813]" time="0.000" /><testcase classname="tests.unit.scaffold.test_sync_state" name="test_every_content_pattern_is_found[filtered-positive-fixture-f9bd3cf5cde1405b]" time="0.000" /><testcase classname="tests.unit.scaffold.test_sync_state" name="test_every_content_pattern_is_found[filtered-positive-fixture-0f4d0e66f08bc7da]" time="0.000" /><testcase classname="tests.unit.scaffold.test_sync_state" name="test_every_content_pattern_is_found[filtered-positive-fixture-b2f45a1be8fd4d2e]" time="0.000" /><testcase classname="tests.unit.scaffold.test_sync_state" name="test_every_content_pattern_is_found[filtered-positive-fixture-38bded1c360087e0]" time="0.000" /><testcase classname="tests.unit.scaffold.test_sync_state" name="test_every_content_pattern_is_found[wireguard key-[Interface]\nPrivateKey = AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=\n]" time="0.000" /><testcase classname="tests.unit.scaffold.test_sync_state" name="test_content_patterns_spare_ordinary_text_and_binary" time="0.001" /><testcase classname="tests.unit.scaffold.test_sync_state" name="test_openai_pattern_spares_risk_instrument_identifiers[risk-instrument-windows-a4e4e1b2931b4585b6f956d0dac62570]" time="0.000" /><testcase classname="tests.unit.scaffold.test_sync_state" name="test_openai_pattern_spares_risk_instrument_identifiers[.cache/p4-impl/R11/resume-20261019/risk-instrument-windows-a4e4e1b2931b4585b6f956d0dac62570/result.json]" time="0.000" /><testcase classname="tests.unit.scaffold.test_sync_state" name="test_openai_pattern_spares_risk_instrument_identifiers[risk-instrument-source-test-readiness-v1]" time="0.000" /><testcase classname="tests.unit.scaffold.test_sync_state" name="test_openai_pattern_spares_risk_instrument_identifiers[risk-instrument-source-implementation-review-v1]" time="0.000" /><testcase classname="tests.unit.scaffold.test_sync_state" name="test_openai_key_requires_an_ascii_token_left_boundary[]" time="0.000" /><testcase classname="tests.unit.scaffold.test_sync_state" name="test_openai_key_requires_an_ascii_token_left_boundary[proj-]" time="0.000" /><testcase classname="tests.unit.scaffold.test_sync_state" name="test_openai_legacy_key_length_threshold_is_retained" time="0.000" /><testcase classname="tests.unit.scaffold.test_sync_state" name="test_openai_boundary_and_assignments_are_checked_in_utf16[utf-16]" time="0.000" /><testcase classname="tests.unit.scaffold.test_sync_state" name="test_openai_boundary_and_assignments_are_checked_in_utf16[utf-16-le]" time="0.000" /><testcase classname="tests.unit.scaffold.test_sync_state" name="test_openai_boundary_and_assignments_are_checked_in_utf16[utf-16-be]" time="0.000" /><testcase classname="tests.unit.scaffold.test_sync_state" name="test_scrub_keeps_risk_identifiers_and_removes_standalone_openai_keys" time="0.000" /><testcase classname="tests.unit.scaffold.test_sync_state" name="test_secret_assignments_remain_blocked_beside_risk_identifiers[]" time="0.000" /><testcase classname="tests.unit.scaffold.test_sync_state" name="test_secret_assignments_remain_blocked_beside_risk_identifiers[&quot;]" time="0.000" /><testcase classname="tests.unit.scaffold.test_sync_state" name="test_secret_assignments_remain_blocked_beside_risk_identifiers[']" time="0.000" /><testcase classname="tests.unit.scaffold.test_sync_state" name="test_a_secret_after_binary_bytes_or_in_utf16_text_is_found" time="0.000" /><testcase classname="tests.unit.scaffold.test_sync_state" name="test_scrub_removes_credentials_from_messages" time="0.000" /><testcase classname="tests.unit.scaffold.test_sync_state" name="test_windows_names_and_case_collisions_are_blocked" time="0.003" /><testcase classname="tests.unit.scaffold.test_sync_state" name="test_sha256sum_output_is_parsed_with_escapes" time="0.000" /><testcase classname="tests.unit.scaffold.test_sync_state" name="test_the_inventory_command_quotes_its_roots" time="0.000" /><testcase classname="tests.unit.scaffold.test_sync_state" name="test_remote_argv_is_quoted_element_by_element" time="0.000" /><testcase classname="tests.unit.scaffold.test_sync_state" name="test_byte_exact_round_trip_through_the_state" time="4.734"><failure message="AssertionError: assert (33206 &amp; 64)&#10; +  where 33206 = os.stat_result(st_mode=33206, st_ino=5910974511616686, st_dev=6829146060074517327, st_nlink=1, st_uid=0, st_gid=0, st_size=18, st_atime=1792514276, st_mtime=1792514276, st_ctime=1792514276).st_mode&#10; +    where os.stat_result(st_mode=33206, st_ino=5910974511616686, st_dev=6829146060074517327, st_nlink=1, st_uid=0, st_gid=0, st_size=18, st_atime=1792514276, st_mtime=1792514276, st_ctime=1792514276) = stat()&#10; +      where stat = WindowsPath('C:/Users/NSDAA/CRYPTO/.cache/sync-boundary-windows-01a15a21-tmp/test_byte_exact_round_trip_thr0/cloud/_wf/run.sh').stat&#10; +  and   64 = stat.S_IXUSR">world = World(root=WindowsPath('C:/Users/NSDAA/CRYPTO/.cache/sync-boundary-windows-01a15a21-tmp/test_byte_exact_round_trip_thr...dowsPath('C:/Users/NSDAA/CRYPTO/.cache/sync-boundary-windows-01a15a21-tmp/test_byte_exact_round_trip_thr0/origin.git'))
+
+    def test_byte_exact_round_trip_through_the_state(world: World) -&gt; None:
+        config = Path(world.env["GIT_CONFIG_GLOBAL"])
+        config.write_text(
+            config.read_text(encoding="utf-8") + "[core]\n\tautocrlf = true\n", encoding="utf-8"
+        )
+        laptop, cloud = world.clone("laptop"), world.clone("cloud")
+        for relative, data in ROUND_TRIP.items():
+            laptop.write(f".cache/{_local(relative)}", data)
+        script = laptop.write("_wf/run.sh", b"#!/bin/sh\necho hi\n")
+        script.chmod(0o755)
+        laptop.sync()
+        cloud.sync()
+        state = world.state_files()
+        for relative, data in ROUND_TRIP.items():
+            assert state[f"cache/{relative}"] == data
+            assert cloud.cache(_local(relative)).read_bytes() == data
+        received = cloud.path / "_wf" / "run.sh"
+        assert received.read_bytes() == b"#!/bin/sh\necho hi\n"
+&gt;       assert received.stat().st_mode &amp; stat.S_IXUSR
+E       AssertionError: assert (33206 &amp; 64)
+E        +  where 33206 = os.stat_result(st_mode=33206, st_ino=5910974511616686, st_dev=6829146060074517327, st_nlink=1, st_uid=0, st_gid=0, st_size=18, st_atime=1792514276, st_mtime=1792514276, st_ctime=1792514276).st_mode
+E        +    where os.stat_result(st_mode=33206, st_ino=5910974511616686, st_dev=6829146060074517327, st_nlink=1, st_uid=0, st_gid=0, st_size=18, st_atime=1792514276, st_mtime=1792514276, st_ctime=1792514276) = stat()
+E        +      where stat = WindowsPath('C:/Users/NSDAA/CRYPTO/.cache/sync-boundary-windows-01a15a21-tmp/test_byte_exact_round_trip_thr0/cloud/_wf/run.sh').stat
+E        +  and   64 = stat.S_IXUSR
+
+tests\unit\scaffold\test_sync_state.py:564: AssertionError</failure></testcase><testcase classname="tests.unit.scaffold.test_sync_state" name="test_a_second_sync_without_changes_commits_nothing" time="3.505" /><testcase classname="tests.unit.scaffold.test_sync_state" name="test_every_filter_rule_and_every_skip_is_reported" time="2.671" /><testcase classname="tests.unit.scaffold.test_sync_state" name="test_claude_memory_is_mirrored_without_transcripts" time="4.377" /><testcase classname="tests.unit.scaffold.test_sync_state" name="test_risk_evidence_and_same_memory_round_trip_without_publishing_secrets" time="0.707"><failure message="FileNotFoundError: [Errno 2] No such file or directory: 'C:\\Users\\NSDAA\\CRYPTO\\.cache\\sync-boundary-windows-01a15a21-tmp\\test_risk_evidence_and_same_me0\\home-laptop\\.claude\\projects\\C--Users-NSDAA-CRYPTO--cache-sync-boundary-windows-01a15a21-tmp-test-risk-evidence-and-same-me0-laptop\\memory\\project_ai-trader-desktop.md'">world = World(root=WindowsPath('C:/Users/NSDAA/CRYPTO/.cache/sync-boundary-windows-01a15a21-tmp/test_risk_evidence_and_same_me...dowsPath('C:/Users/NSDAA/CRYPTO/.cache/sync-boundary-windows-01a15a21-tmp/test_risk_evidence_and_same_me0/origin.git'))
+
+    def test_risk_evidence_and_same_memory_round_trip_without_publishing_secrets(world: World) -&gt; None:
+        laptop, cloud = world.clone("laptop"), world.clone("cloud")
+        relative = f"p4-impl/R11/resume-20261019/{RISK_INSTRUMENT_PACKET}/result.json"
+        evidence = (
+            json.dumps({"schema": RISK_INSTRUMENT_SCHEMA, "packet": RISK_INSTRUMENT_PACKET}).encode()
+            + b"\r\n"
+        )
+        laptop.write(f".cache/{relative}", evidence)
+        laptop_key = sync.MEMORY_KEY_RE.sub("-", str(laptop.path.resolve()))
+        laptop_memory = laptop.home / ".claude" / "projects" / laptop_key / "memory"
+        laptop_memory.mkdir(parents=True)
+        notes = {
+            "MEMORY.md": b"# Shared project memory\r\n[Desktop](project_ai-trader-desktop.md)\r\n",
+            "project_ai-trader-desktop.md": (
+                f"{RISK_INSTRUMENT_PACKET}\n{RISK_INSTRUMENT_SCHEMA}\n".encode()
+            ),
+        }
+        for name, data in notes.items():
+&gt;           (laptop_memory / name).write_bytes(data)
+
+tests\unit\scaffold\test_sync_state.py:682: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+C:\Python314\Lib\pathlib\__init__.py:796: in write_bytes
+    with self.open(mode='wb') as f:
+         ^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = WindowsPath('C:/Users/NSDAA/CRYPTO/.cache/sync-boundary-windows-01a15a21-tmp/test_risk_evidence_and_same_me0/home-lapt...--cache-sync-boundary-windows-01a15a21-tmp-test-risk-evidence-and-same-me0-laptop/memory/project_ai-trader-desktop.md')
+mode = 'wb', buffering = -1, encoding = None, errors = None, newline = None
+
+    def open(self, mode='r', buffering=-1, encoding=None,
+             errors=None, newline=None):
+        """
+        Open the file pointed to by this path and return a file object, as
+        the built-in open() function does.
+        """
+        if "b" not in mode:
+            encoding = io.text_encoding(encoding)
+&gt;       return io.open(self, mode, buffering, encoding, errors, newline)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       FileNotFoundError: [Errno 2] No such file or directory: 'C:\\Users\\NSDAA\\CRYPTO\\.cache\\sync-boundary-windows-01a15a21-tmp\\test_risk_evidence_and_same_me0\\home-laptop\\.claude\\projects\\C--Users-NSDAA-CRYPTO--cache-sync-boundary-windows-01a15a21-tmp-test-risk-evidence-and-same-me0-laptop\\memory\\project_ai-trader-desktop.md'
+
+C:\Python314\Lib\pathlib\__init__.py:771: FileNotFoundError</failure></testcase><testcase classname="tests.unit.scaffold.test_sync_state" name="test_conflict_keeps_both_versions_on_both_machines" time="10.146" /><testcase classname="tests.unit.scaffold.test_sync_state" name="test_a_remote_deletion_moves_the_local_file_to_the_trash" time="8.985" /><testcase classname="tests.unit.scaffold.test_sync_state" name="test_a_local_deletion_propagates" time="9.506" /><testcase classname="tests.unit.scaffold.test_sync_state" name="test_a_filtered_but_present_file_is_not_deleted_remotely" time="9.648" /><testcase classname="tests.unit.scaffold.test_sync_state" name="test_a_missing_folder_is_restored_not_deleted" time="7.261" /><testcase classname="tests.unit.scaffold.test_sync_state" name="test_mass_local_deletion_is_refused_until_allowed" time="10.194" /><testcase classname="tests.unit.scaffold.test_sync_state" name="test_concurrent_pushes_are_retried_and_merge_both" time="12.032" /><testcase classname="tests.unit.scaffold.test_sync_state" name="test_a_crash_after_the_downloads_converges_without_a_false_conflict" time="13.946" /><testcase classname="tests.unit.scaffold.test_sync_state" name="test_code_fast_forward_and_merge_commit" time="11.707" /><testcase classname="tests.unit.scaffold.test_sync_state" name="test_code_conflict_aborts_the_merge_and_leaves_the_tree_as_it_was" time="6.732" /><testcase classname="tests.unit.scaffold.test_sync_state" name="test_another_machines_published_commit_is_integrated" time="6.868" /><testcase classname="tests.unit.scaffold.test_sync_state" name="test_a_busy_tree_skips_integration_but_still_pushes_wip" time="6.020" /><testcase classname="tests.unit.scaffold.test_sync_state" name="test_wip_snapshot_leaves_index_and_tree_untouched_and_is_fast_forward" time="9.066" /><testcase classname="tests.unit.scaffold.test_sync_state" name="test_a_local_only_branch_is_backed_up" time="3.457" /><testcase classname="tests.unit.scaffold.test_sync_state" name="test_status_changes_nothing" time="8.433" /><testcase classname="tests.unit.scaffold.test_sync_state" name="test_hook_always_exits_zero" time="2.703"><failure message="PermissionError: [WinError 5] Access is denied: 'C:\\Users\\NSDAA\\CRYPTO\\.cache\\sync-boundary-windows-01a15a21-tmp\\test_hook_always_exits_zero0\\origin.git\\objects\\00\\37d55b45c903916c56b6273b9c7e4630c37413'">world = World(root=WindowsPath('C:/Users/NSDAA/CRYPTO/.cache/sync-boundary-windows-01a15a21-tmp/test_hook_always_exits_zero0')...WindowsPath('C:/Users/NSDAA/CRYPTO/.cache/sync-boundary-windows-01a15a21-tmp/test_hook_always_exits_zero0/origin.git'))
+tmp_path = WindowsPath('C:/Users/NSDAA/CRYPTO/.cache/sync-boundary-windows-01a15a21-tmp/test_hook_always_exits_zero0')
+monkeypatch = &lt;_pytest.monkeypatch.MonkeyPatch object at 0x000002164B769480&gt;
+live_pid = 45360
+
+    def test_hook_always_exits_zero(
+        world: World, tmp_path: Path, monkeypatch: pytest.MonkeyPatch, live_pid: int
+    ) -&gt; None:
+        laptop = world.clone("laptop")
+        code, text = laptop.run("hook", "start")
+        lines = text.splitlines()
+        assert code == EXIT_OK
+        assert lines[-1] == HOOK_REMINDER
+        assert len(lines) &lt;= HOOK_MAX_LINES
+&gt;       shutil.rmtree(world.origin)
+
+tests\unit\scaffold\test_sync_state.py:970: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+C:\Python314\Lib\shutil.py:852: in rmtree
+    _rmtree_impl(path, dir_fd, onexc)
+C:\Python314\Lib\shutil.py:705: in _rmtree_unsafe
+    onexc(os.unlink, fullname, err)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+path = WindowsPath('C:/Users/NSDAA/CRYPTO/.cache/sync-boundary-windows-01a15a21-tmp/test_hook_always_exits_zero0/origin.git')
+dir_fd = None, onexc = &lt;function rmtree.&lt;locals&gt;.onexc at 0x000002164A6C62A0&gt;
+
+    def _rmtree_unsafe(path, dir_fd, onexc):
+        if dir_fd is not None:
+            raise NotImplementedError("dir_fd unavailable on this platform")
+        try:
+            st = os.lstat(path)
+        except OSError as err:
+            onexc(os.lstat, path, err)
+            return
+        try:
+            if _rmtree_islink(st):
+                # symlinks to directories are forbidden, see bug #1669
+                raise OSError("Cannot call rmtree on a symbolic link")
+        except OSError as err:
+            onexc(os.path.islink, path, err)
+            # can't continue even if onexc hook returns
+            return
+        def onerror(err):
+            if not isinstance(err, FileNotFoundError):
+                onexc(os.scandir, err.filename, err)
+        results = os.walk(path, topdown=False, onerror=onerror, followlinks=os._walk_symlinks_as_files)
+        for dirpath, dirnames, filenames in results:
+            for name in dirnames:
+                fullname = os.path.join(dirpath, name)
+                try:
+                    os.rmdir(fullname)
+                except FileNotFoundError:
+                    continue
+                except OSError as err:
+                    onexc(os.rmdir, fullname, err)
+            for name in filenames:
+                fullname = os.path.join(dirpath, name)
+                try:
+&gt;                   os.unlink(fullname)
+E                   PermissionError: [WinError 5] Access is denied: 'C:\\Users\\NSDAA\\CRYPTO\\.cache\\sync-boundary-windows-01a15a21-tmp\\test_hook_always_exits_zero0\\origin.git\\objects\\00\\37d55b45c903916c56b6273b9c7e4630c37413'
+
+C:\Python314\Lib\shutil.py:701: PermissionError</failure></testcase><testcase classname="tests.unit.scaffold.test_sync_state" name="test_the_shell_hook_exits_zero_and_stays_short" time="0.628"><skipped type="pytest.skip" message="no POSIX shell">C:\Users\NSDAA\CRYPTO\tests\unit\scaffold\test_sync_state.py:989: no POSIX shell</skipped></testcase><testcase time="0.607" /></testsuite></testsuites>

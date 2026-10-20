@@ -316,6 +316,7 @@ def _copy_activation_payload(
     )
     if (
         observed.selected_sample_index != index
+        or not observed.selection_stable
         or not observed.state_reasons_stable
         or not observed.before.estimate.usable_for_signing
         or not observed.after.estimate.usable_for_signing
@@ -403,6 +404,8 @@ def _copy_view(original: PaperConfigView) -> PaperConfigView:
             reason=closure.reason,
             coordinate=copy_paper_config_coordinate(closure.coordinate),
         )
+        if closure.coordinate.book is not coordinate.book:
+            raise ValueError("paper configuration closure coordinate belongs to another book")
     if activation is not None and activation.payload.selection.book is not coordinate.book:
         raise ValueError("paper configuration activation belongs to another book")
     if original.availability is PaperConfigAvailability.ACTIVE:
@@ -651,6 +654,7 @@ class PaperConfigurationOwner:
         index = observed.selected_sample_index
         if (
             index is None
+            or not observed.selection_stable
             or not observed.state_reasons_stable
             or not observed.before.estimate.usable_for_signing
             or not observed.after.estimate.usable_for_signing
@@ -783,12 +787,22 @@ class PaperConfigurationOwner:
             prepared = self._prepare(base, current, virtual, load, token)
             return self._publish_initial(prepared)
         except (TypeError, ValueError, RuntimeError, AttributeError):
+            self._retire(token)
             root = repository._capture_root()  # noqa: SLF001
+            latest_virtual = cast("_OwnedVirtual", root.books[self._book].virtual)
+            latest_state = _state(latest_virtual)
+            prior = _active(latest_state)
+            if prior is not None:
+                return self._historical_result(
+                    root, PaperConfigInitialStatus.ORIGINAL_DUPLICATE, prior.activation, None
+                )
+            if type(latest_state) is _ConfigClosed:
+                return self._historical_result(root, PaperConfigInitialStatus.CLOSED, None, None)
             return self._historical_result(
                 root,
                 PaperConfigInitialStatus.UNAVAILABLE,
                 None,
-                PaperConfigUnavailableReason.ATTEMPT_FAILED,
+                cast("_ConfigUnavailable", latest_state).reason,
             )
         finally:
             self._retire(token)

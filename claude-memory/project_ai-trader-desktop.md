@@ -11,6 +11,48 @@ metadata:
 LATEST 2026-10-19 ROUTER-FIRST RESUME, Codex win-naji/main successor session
 01a15413-2b0a-7552-9ff4-1858db01f3cc, SAME claim/shared files. HOME/CONNECTED,
 user says start router then complete everything; no gate waiver, no new lane/checkout.
+CURRENT 2026-10-20T00:12:48.363910+00:00 supersedes olderstatus. SAME R11/claim/Claude memory.
+  Internal clock component2a7744a2 committed+normalSYNC; selective63/63 EXACT
+  main2a7744a2/sync-statefba08be1 includes SAME2Claude notes and actual175Linux/
+  171Windows/rawroot7883/finalpeer0bd47e5b. All921 equality belongs to recorded
+  pre-HF timestamps. Publication-list helper first wrong test-plan basename
+  failed before listwrite; first dependent verifier explicitly0/false retained.
+  Exact path corrected/firsthelper preserved, actual63readback then passed;
+  owned-clock-publication-list-repair.json records this metadata-only repair.
+  No product test rerun or router deployment; latest sync reachable5drift.
+
+  NEXT EXACT OWNERSHIP AFTER THIS CLAIM COMMIT+SYNC and root/peer finiteAPI
+  adoption: router_tests ONLY NEW src/trader_domain/clock_service.py and NEW
+  src/trader/admin/ctl/clock_service.py; recorder_review ONLY NEW
+  tests/unit/ctl/test_clock_service.py. ALL current sources/tests FROZEN;
+  venues independent read/cache, rootHF/SAME memory/checks/Git/sync.
+  Finitev2b3ffb7a1/aa6cae26 FULLroot read/all21pins exact; initial380d/649d and
+  firstv2 bytes retained. No code before adoption. Native factory required
+  settings/borrowed transport/Clock/shared budgets/actual states+ledgers;
+  creates fixed BINANCE provider/repository/controller, native unsigned client/
+  market/ONE MeteredRest+window privately, exposes only after once-bound ready.
+  Explicit credentials create a DISTINCT signed client, SAME resource/callback;
+  no raw signer mutation, external source/controller/metered donation or lookup.
+  L0 enum/report/protocol imports no core; concrete composition in admin avoids
+  reverse imports, reuses actual _TimeProbe/RestTimeSource unchanged. Strict
+  ORIGINAL complete settings/policy before defaultrepair; detached copies.
+  No time/I/O/session/close in construction; caller owns supplied transport.
+  Service owns later calibration session/finally cleanup only. One service
+  lease, invalidate independent/ownerfirst; same-task reentry/inherited-child
+  measurement refuses BEFORE lease/I/O. Parsed physical time adds RTT even if
+  rejected/stale; adapter warmup/calibration no qualityRTT. Honest installed/
+  stale/failed/rejected partition, old failure/reject streak, no accepted alias,
+  no rollback/roundwide lineage/scheduling invention. Exact original read order,
+  extraUTC/signing and distinct market/Hub floors preserved.
+
+  ADDITIVE prerequisite ONLY; existing ClockSync/Hub/adapter/admin entrypoints
+  unchanged until separately claimed complete migration. No source authentication,
+  currentENTRY/finaltrustedclock/correctedqualityUTC/full69INCLUDING18P/common
+  virtualledger/preludes/collector/compiler/engine/recheck/durability/fullR11gate
+  or mutations. Countversion debt unchanged. Same checkout/main/Claude memory;
+  useruntilactualcap ACTIVE, no new lane/branch/pause/routine approval.
+
+
 CURRENT 2026-10-20T00:06:06.684093+00:00 supersedes olderstatus. SAME R11/claim/Claude memory.
   Internal owned-clock component implemented AFTER claim0b601993+normalSYNC,
   finiteAPIdaacf6c6/0ed320d5 and rootadoption02be1d17/all23pins. Required explicit

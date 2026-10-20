@@ -6,7 +6,17 @@
     "sha256": "380d0199ce6246a4ee5d1dd6f038f56528454f7f41ef9fb3b2a883a90dff52ba",
     "md": "runtime-clock-bootstrap-api.md",
     "md_sha256": "649d4ad91bcf356cd0371534fc4214f6479b1e543e0cedda9e5ae75607d21d74",
-    "rule": "First pair remains untouched. This version resolves exact API/layers/ready barrier/ownership; not an adoption."
+    "rule": "First pair remains untouched. This version resolves exact API/layers/ready barrier/ownership; not an adoption.",
+    "v2_first": {
+      "runtime-clock-bootstrap-api-v2.json": {
+        "path": ".cache/p4-impl/R11/resume-20261019/runtime-clock-bootstrap-history/v2-first/runtime-clock-bootstrap-api-v2.json",
+        "sha256": "8dd6dd1ced2ca87a1d2b69d0cc5889ee3549e7bfcc1e24cf32a900e402b5ce6f"
+      },
+      "runtime-clock-bootstrap-api-v2.md": {
+        "path": ".cache/p4-impl/R11/resume-20261019/runtime-clock-bootstrap-history/v2-first/runtime-clock-bootstrap-api-v2.md",
+        "sha256": "74c5578a9ad4187327d50a0231ef426652b65b93ab811d77eb9e63733de0da7a"
+      }
+    }
   },
   "first_claim": {
     "sources": [
@@ -81,7 +91,9 @@
     "sync": "refresh_once/refresh_round use existing fixed sync path/no warm-up/no new kept session; successful tiny reads feed exact shared RTT window once, failures record none; preserve MarketRestError->TimeSourceError/abort semantics.",
     "adapter": "calibrate_adapter opens optional existing SessionTransport session/fallback behavior, constructs actual _TimeProbe over fixed raw client+session. Warm-up only when session exists; never attempted candidate. Actual helper retains rate-limit original error and nonrate last_error behavior.",
     "timing": "Each candidate calls actual controller.probe_once: noninstall helper times entire fixed provider request/build/budget/parse. No pre-read raw timestamp is submitted/imported.",
-    "cleanup": "Reset context and close exactly actually opened session in finally on every outcome. Cleanup failure propagates unchanged; already installed roots and actual competing invalidations remain, never rollback. Do not fabricate returned report when finally raises."
+    "cleanup": "Reset context and close exactly actually opened session in finally on every outcome. Cleanup failure propagates unchanged; already installed roots and actual competing invalidations remain, never rollback. Do not fabricate returned report when finally raises.",
+    "rtt_precision": "MeteredRest records successfully parsed physical time even when owner CAS later returns STALE or estimator rejects wall step. Only raw MarketRest errors record no RTT. Adapter warm-up/calibration never enters this quality window.",
+    "entry_reentrancy": "Every service measurement method checks private active context BEFORE waiting measurement lease. Any nested measurement (same-task reentry or inherited child) raises RuntimeError before lease/network, avoiding parent-child/self deadlock. Provider.server_time_ms independently checks actual task identity; same owning task may perform its intended probe; different inherited task refuses pre-I/O. Invalidation/read methods remain independent."
   },
   "round_and_error_policy": {
     "loop": "At most owned original policy.sample_count; TimeSourceError failed/consecutive + abort_round; existing MAX_CONSECUTIVE_FAILURES stops FAILURE_LIMIT; SampleRejectedError rejected exactly as old loop; install resets consecutive; actual stale increments stale_candidates and stops OWNER_CHANGED. Physical errors are not counted as rejected by default.",
@@ -90,7 +102,8 @@
     "adapter_public": "calibrate_adapter raises actual round last ExchangeReadError ONLY if candidates==0. Warm-up rate-limited raises immediately. Valid stale candidate does not resurrect an earlier unrelated warm-up error. Returns OffsetEstimate otherwise (possibly NO_TRADE).",
     "cleanup": "Future counters must separate actual past install from teardown error; no returned success report on close failure. First slice has report/exception tests; no ClockSync scheduler counters modified.",
     "round_limit": "Per-probe CAS only. No guarantee of detecting root changes between completed probes. No public view/hash/seq is a round predecessor token.",
-    "scheduling": "No first-slice ClockSync scheduling/backoff or added retry policy; deferred to real hook migration."
+    "scheduling": "No first-slice ClockSync scheduling/backoff or added retry policy; deferred to real hook migration.",
+    "rejected_precision": "Rejected probes neither increment nor RESET the consecutive physical failure streak. Failure/rejected/failure/rejected/failure stops after exactly 5 attempts with 3failed/2rejected; an installed sample resets it."
   },
   "read_semantics": {
     "estimate": "Controller capture then actual mono->UTC read order unchanged; private read facade uses it.",
@@ -117,7 +130,10 @@
     "Warm-up rate refusal/nonrate then good/stale/allfailed, existing failure limit/rejection behavior, cleanup failure after actual install no rollback.",
     "Actual task-owned session; inherited child pre-I/O RuntimeError; cancellation while waiting/inside round closes only owned session.",
     "Real measured offset -1ns literal: U=10500001ns, serverTime=10ms, unchanged mono -> unc500000ns, corrected10500000, market10ms vs splitfloorHub9ms, signer10ms. No raw sample import.",
-    "Existing69 clock/helpers/functions remain byte-exact and import graph has no core edge into L0 or marketdata reverse edge."
+    "Existing69 clock/helpers/functions remain byte-exact and import graph has no core edge into L0 or marketdata reverse edge.",
+    "Literal physical failure/rejected/failure/rejected/failure ->5attempts/3failed/2rejected, and install resets only the physical failure streak.",
+    "Parsed successful time followed by estimator rejection or owner STALE still adds ONE RTT; raw MarketRest failure adds zero.",
+    "Child or same-task nested service entry refuses BEFORE waiting parent measurement lock; provider direct inherited task also refuses before HTTP."
   ],
   "remaining_decisions": "Root adoption/exact new claim only. This version chooses borrowed-transport sync constructor, deterministic child refusal, native-only metered construction, L0 enum/report and explicit credentials-only signed client factory. Actual full-hook scheduling and shutdown remain later work, not hidden defaults.",
   "source_pins": {
@@ -207,4 +223,3 @@
     }
   }
 }
-

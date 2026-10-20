@@ -1,0 +1,134 @@
+{
+  "schema": "r11-paper-config-custody-independent-review-v1",
+  "status": "CACHE_ONLY_UNADOPTED_DESIGN_REVIEW_NO_PRODUCT_EDITS_OR_TESTS",
+  "createdUtc": "2026-10-20T17:34:24.176Z",
+  "reviewedDocuments": [
+    {
+      "path": "C:/Users/NSDAA/CRYPTO/.cache/p4-impl/R11/resume-20261019/paper-config-fee-ownership-proposal-v2.md",
+      "bytes": 19371,
+      "sha256": "8393fe4dddd7cbd1c0d561f7398bd7fcd6f05e93a70ca8d56b3ed386e8875e60"
+    },
+    {
+      "path": "C:/Users/NSDAA/CRYPTO/.cache/p4-impl/R11/resume-20261019/paper-config-memory-domain-api-v1.md",
+      "bytes": 17134,
+      "sha256": "c6cf4d79208d00e591e1520fd54c0c9a459756a682be5e3e3e58fc8ab66de056"
+    }
+  ],
+  "codePins": [
+    {
+      "path": "tests/unit/ctl/test_virtual_account_wiring.py",
+      "bytes": 12607,
+      "sha256": "4883a6eb2ea5f0a7fc478370bde2e66a0ba071206467abb022e2bb663948a061"
+    },
+    {
+      "path": "tests/unit/ctl/virtual_account_support.py",
+      "bytes": 7936,
+      "sha256": "3fe9b72d63fba5d4ee445f211b08a445be7ae029ef8820115cc1992f937b6516"
+    },
+    {
+      "path": "tests/unit/binance_read/scripted.py",
+      "bytes": 5330,
+      "sha256": "63a327a8a829a013cd7941a71c50c6f836492547c629d64e177873c9537bf2b8"
+    },
+    {
+      "path": "src/trader/admin/ctl/virtual_account.py",
+      "bytes": 9563,
+      "sha256": "311569f78a2075d755008d7ad95c182045ef28d6a813e3640f8fd545c19bfc04"
+    },
+    {
+      "path": "src/trader/admin/ctl/clock_service.py",
+      "bytes": 21597,
+      "sha256": "9de4f1dc0425213e5337e34b8726f0349df5a52897195484d701964b1939af55"
+    },
+    {
+      "path": "src/trader/risk/virtual_account.py",
+      "bytes": 12347,
+      "sha256": "ce8137b6fcabacb208ef7050ca2135695a80a7fe76803b54e775cf3e97575fcc"
+    },
+    {
+      "path": "src/trader/risk/memory_store.py",
+      "bytes": 48816,
+      "sha256": "074c15a116a225cfdb9eb36eb428c73e433540c0f1ee8f47c236410249a21ff6"
+    },
+    {
+      "path": "src/trader_domain/clock.py",
+      "bytes": 47659,
+      "sha256": "4991e63c6277ee19d5a5f71933912b364fe5d3057e9bfcdad61e5fda6ea5d7a0"
+    },
+    {
+      "path": "src/trader_domain/clock_plan.py",
+      "bytes": 12752,
+      "sha256": "684ceb15f48f52726df701d2b6c8418c7a32ddbcc9e95ea59a786eb7a347659e"
+    },
+    {
+      "path": "src/trader/config/settings.py",
+      "bytes": 10961,
+      "sha256": "6f2a6c288f0733f7297d9e04dd767bfde328feaca631ad290567d45f850d6dd0"
+    },
+    {
+      "path": "src/trader/config/rows.py",
+      "bytes": 2848,
+      "sha256": "23ba7b637dd7aae16dce47a1b44ac3ac4e32a3c132227dad2aa75419e764b25b"
+    },
+    {
+      "path": "src/trader/config/keys.py",
+      "bytes": 82409,
+      "sha256": "e8475a46c6357efe7667e2d2a9d8b413eea55f994de52ca919c2fb9e8a076cbd"
+    },
+    {
+      "path": "tests/unit/config/support.py",
+      "bytes": 4039,
+      "sha256": "759d1fda5bf1ed61a71f659e8d46888a9b82e7c1cadb882ab1b90212cc45b5bd"
+    }
+  ],
+  "conclusion": "Finite custody design is implementable with historical-only postinstall meaning, generic lookupNone, original loader lineage, exact root CAS and separately checked signing. No executable implementation has been accepted; explicit API/claim/test adoption remains required.",
+  "findings": [
+    {
+      "id": "PCR1",
+      "priority": "P2",
+      "kind": "Consolidation inconsistency",
+      "description": "Canonical v2 still says generic construction port UNAVAILABLE and common tests sticky close; exact memory refinement/root disposition instead says lookupNone until actual owned genesis plus genuine native loader registration. Canonical failure paragraph also lacks exact-SystemClock raises versus structural runtime-success distinction.",
+      "requiredResolution": "Canonical consolidated API must state memory refinement/root decisions prevail: genericNone; only actual native registered owner can be UNAVAILABLE/CLOSED; structural/ManualClock native genesis remains success configUNAVAILABLE; exactSystemClock nonpositive activation raises config-specific error without rollback."
+    },
+    {
+      "id": "PCR2",
+      "priority": "P2",
+      "kind": "Loader input compatibility",
+      "description": "Canonical minimal-test phrase missing counterpart can be read as rejecting one missing supplied fee row. Actual build_settings _apply_defaults accepts independent registry defaults; mixed explicit-maker/default-taker and converse are valid.",
+      "requiredResolution": "Treat missing required counterpart in a detached PaperFeeSelection origin as invalid schema; never reject a missing optional supplied row. Add genuine mixed-origin loader control. Historical malformed older value_json metadata-valid/latest-valid is preserved, not reparsed."
+    },
+    {
+      "id": "PCR3",
+      "priority": "P1 before implementation acceptance",
+      "kind": "Native identity cutset remains underspecified",
+      "description": "Exact SystemClock, VenueId and actual root snapshot alone do not authenticate native offset production. Bundle owns mutable service/provider/controller/client associations. The design explicitly treats class/instance replacement during callbacks as in scope but delegates exact registration/load terminal implementation and actual clock/probe binding to companion prose.",
+      "requiredResolution": "Before adoption publish exact private producer/terminal lifecycle plus finite retained native bundle/repository/clock controller/_clock/_time_source/provider/prober/function association table. Preserve original captured function identities, validate after all callback-capable copies/allocations and recheck fixed field identities before final read. No arbitrary callback validation under lock. Native tests substitute one held link/function at a time after real completion and assert no install."
+    },
+    {
+      "id": "PCR4",
+      "priority": "P2",
+      "kind": "Exact units at signing boundary",
+      "description": "Current check_clock_plan returns maximum uncertainty in ns and separately ceil(maximum/ms). Comparing rounded upper_uncertainty_ms with cap_ms would reject cap-1ns despite unchanged native signing rule.",
+      "requiredResolution": "Use actual match[2]/uncertainty_after_ns <actual policy.max_uncertainty_ms*NS_PER_MS; exact cap equality rejects. Retain rounded ms as separate evidence only. Pure scalar/copy tests may inspect boundary without minting positive native authority."
+    },
+    {
+      "id": "PCR5",
+      "priority": "P2 before concurrent acceptance",
+      "kind": "Attempt retirement protocol needed",
+      "description": "One native terminal/attempt plus retirement on failed/stale/cancelled preparation is stated, but exact coordination of concurrent _activate_initial_native calls, pre-swap exception and after-swap lost response is not specified. A mutable private flag alone must not reopen or let a retired terminal install.",
+      "requiredResolution": "Specify exact invocation identity/held terminal and attempt lifecycle, including duplicate-first original receipt, loser STALE/CLOSED, retirement in failure paths, final held-membership check, and no retry/rebase. Tests use genuine factory/terminal and observation seams; public DTO/private object token is never substituted as positive."
+    }
+  ],
+  "nonfindings": [
+    "Root remains seven fields and Book five fields; source-only operations preserve financial revision/head. Current old financial _candidate forwards virtual child; old clock/market forwards books; exact preservation must be verified after any implementation.",
+    "Required explicit config child belongs only to _OwnedVirtual; _PendingVirtual unchanged; generic capital/genesis does not mint registration.",
+    "Two independent payload copies and distinct final leaves protect outward mutation if pure copiers validate complete originals off-lock.",
+    "Historical ACTIVE survives later clock/market/financial roots until explicit ownerclose; current-coordinate capture is taken from one captured root. This is compatible with no ongoing FeeSource/ENTRY authority.",
+    "Actual loader validates all row metadata but parses selected latest JSON only. Actor label metadata is not authenticated human/store history."
+  ],
+  "proofLimits": [
+    "No product import or functional test executed. Findings refer to unimplemented design contracts and actual source inspection, not demonstrated runtime vulnerabilities.",
+    "Exact-positive genuine ABA cannot be claimed from the old invalidated-A clockfixture or fabricated Root. If final finite API supplies no valid-A reversal, retain explicit targeted coverage debt."
+  ],
+  "coordination": "PCR1/2/3/4 sent to publication_review; root requested concrete two-module cache candidates after exact API names settle."
+}

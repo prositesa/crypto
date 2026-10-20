@@ -1,0 +1,70 @@
+{
+  "schema": "r11-market-source-root3-preliminary-independent-review-v1",
+  "observed_utc": "2026-10-20T02:32:48.896231+00:00",
+  "status": "ROOT3_CURRENT_SOURCE_READ_CLOSED_BRIDGE_AND_TESTS_PENDING",
+  "source_pins": {
+    "src/trader_domain/market_source.py": "94e2b96ea321f628060d15f4c33c0e4c2eea955dc9bee1aec04c4e2fa6119a35",
+    "src/trader/risk/market_source.py": "c2af701ed5cb2953fd014a5f3365582778b6c775d4f1367a5ef7e81ad88d5dc6",
+    "src/trader/risk/memory_store.py": "28d04be6f36e84c85c4f18a85ca3f874a0bcff1a7dcce2bd06e25aa3430d296b"
+  },
+  "actual_statics": {
+    "receipt": "market-source-root-statics-271955956f944ebeafe7ea19a5dd9d46/result.json",
+    "sha256": "f13b6206ebe09d55b29c6aa299397d22ebbc88ba13e8475b0b8c6a91118d698e",
+    "passes": 3,
+    "normal_strict_mypy": true,
+    "runtime_tests": false
+  },
+  "independent_memory_preservation": {
+    "current_sha256": "28d04be6f36e84c85c4f18a85ca3f874a0bcff1a7dcce2bd06e25aa3430d296b",
+    "baseline_sha256": "7638f0efda5cbda54b1d89770fa7930c8fefab165028b5354f218c8113cc7028",
+    "entire_old_module_ast_exact_after_removing_only": {
+      "market_import": 1,
+      "Root_market_field": 1,
+      "controller_construction": 1,
+      "market_getter": 1,
+      "Root_carries": 4
+    },
+    "financial_commit_unchanged": true
+  },
+  "source_read_findings": [
+    {
+      "id": "R-M01",
+      "status": "FIXED_READ_ONLY_NO_EXECUTED_RED",
+      "problem": "Broadfalse could mask another explicit closed row in first-match lineage.",
+      "current": "Private index preserves explicit causes across broad repair, clears only broad exceptions on new broad event; exact repair only ownkey. Query wildcard is broad scope only, never all-row-healthy proof."
+    },
+    {
+      "id": "R-M02",
+      "status": "CONTROLLER_SECOND_COPY_FIXED_BRIDGE_FIRST_COPY_STILL_REQUIRED",
+      "problem": "Initial frame copy callback can mutate pre-bind actual producer while ownerNone closure leaves Root unchanged.",
+      "current": "Actual Ops global begin revision and active count bracket native work; controller snapshots before second _initial copy and final sameRootLock checks unchanged/noactive. Bridge must separately capture/check before first getter/framecopy; no caller supplied revision."
+    },
+    {
+      "id": "R-M03",
+      "status": "FIXED_NO_PER_TICK_HISTORY_GROWTH",
+      "problem": "Ordinary unblocked ticks and successive successful quality passes appended history indefinitely.",
+      "current": "Offlock chronological compaction into immutable per-family broadcause/explicitcauses/repairedexceptions. Already indexed unblocked tick reuses index identity and adds no resolution node; actual matching repair updates only family. Latestclose appends bounded head or coalesces only identical headfamily/key/kindTRUE; always new governing/Root.",
+      "remaining": "Arbitrary indefinitely failed/interleaved controls can retain pending backlog and real unresolved key cardinality; no universal O(1)/memory bound or TTL-release claim."
+    }
+  ],
+  "copy_and_operations": [
+    "Original model declared-field/native-type checks precede validation/default repair; _same_native compares copied same-original declared graph, including original Decimal tuple, not cross-context economics. Cached Listing._index remains non-declared memo.",
+    "Actual invocation expectedRoot is retained before callback-capable source copying. Private _stage/_claim/_valid owns one pending claimed completion; abort/end cannot fabricate repair. Current ended-abort guard prevents old ended calls disturbing newer work.",
+    "All source traversal/deepcopy/row-map/index compaction outside publicationLock. UnderLock only fixed actual scalar/identity guards, bounded native shell/fence construction and Root swap. Exact final bridge callsites/patch scope remain review pending.",
+    "Public capture is detached historical Frame; SAME private Root/fences determine availability for future actual source consumer. No rawDTO/source-ready/publicrevision authority."
+  ],
+  "required_negative_controls": [
+    "Broadfalse+explicitBTCtrue remainsblocked; later exactBTCfalse overrides onlyolderbroad; newerbroadTRUE blocksolderexactrepair; otherfamilyrepair neverchangesBOOK.",
+    "Actual real producer change during bridge firstcopy and controller secondcopy separately prevents staleinitialbind; winnerfinance/clock preserved.",
+    "Trueactual terminal repair, all-family close/reentry/abort/afterabort selectors, nested/newer/oldended conflicts and copy-time financial winner use original invocationRoot.",
+    "Repeated successful quality rounds/ordinary unblocked ticks retain finite compact state rather than chain perpass; exact unresolved causes remain across unrelated repair."
+  ],
+  "unresolved_root3_blockers_at_observed_pins": [],
+  "limits": [
+    "Preliminary root3 source read only; router12 bridge/hooks, all new tests, final freeze and runtime proof pending.",
+    "Source-read concerns are not executedRED. Root recovered earlier reviewed bytes through honestly labeled verified reverse-delta history; no fabricated pre-edit snapshot.",
+    "No fullsource/temporal/ENTRY/fullR11/gate/dispatch/durable/performance acceptance.",
+    "Reviewer source/cache/hash/AST reads and ignored cache artifacts only; no source edits/product imports/calls/tests/runtime/Docker/Git/sync/HF/shared memory."
+  ],
+  "cache_note": "Earlier preliminary artifact attempt stopped at current-pin assertion while root was actively editing; it wrote no review or source file. This is the first completed root3 preliminary pair."
+}

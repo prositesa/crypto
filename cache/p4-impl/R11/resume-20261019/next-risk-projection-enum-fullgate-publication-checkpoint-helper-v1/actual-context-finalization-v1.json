@@ -1,0 +1,53 @@
+{
+  "schema": "same-r11-enum-repaired-acceptance-publication-actual-context-finalization-v1",
+  "status": "FROZEN_SOURCE_ONLY_UNEXECUTED_AWAIT_ACTUAL_SUCCESSFUL_GATE_READER_AND_BULK_SUMMARY",
+  "finalHelper": {
+    "path": ".cache/p4-impl/R11/resume-20261019/next-risk-projection-enum-fullgate-publication-checkpoint-helper-v1/record_acceptance_publication_checkpoint_final.py",
+    "bytes": 21985,
+    "sha256": "99fe4473b631cc24767e76c9482bc4d3b9d7cdf4ec809ea3df4a375506fb39ad"
+  },
+  "preservedPending": {
+    "path": ".cache/p4-impl/R11/resume-20261019/next-risk-projection-enum-fullgate-publication-checkpoint-helper-v1/record_acceptance_publication_checkpoint.pending-context.py",
+    "bytes": 21941,
+    "sha256": "75941f26b21a0924c244df0521be97b4c31d0907474c8ba71c402a2ba339759d"
+  },
+  "priorReviewPlan": {
+    "path": ".cache/p4-impl/R11/resume-20261019/next-risk-projection-enum-fullgate-publication-checkpoint-helper-v1/review-plan-and-pins-v1.json",
+    "bytes": 5120,
+    "sha256": "2287769d1d9d52dab1f07bf222749c0b877cac95e83fd1ab4cd2e204e3676c9e"
+  },
+  "expectedHead": "15cd63c483aa5b4d8d368351f56619fc9e5c1838",
+  "actualFullFreeze": {
+    "path": ".cache/p4-impl/R11/resume-20261019/next-risk-projection-full-gate-freeze-v2.json",
+    "bytes": 151516,
+    "sha256": "afa8b8e80d6a5d2d0cd33c653eba3d41c030581781df0a151a94c8b265d8d3a3"
+  },
+  "actualFiniteCheckpoint": {
+    "path": ".cache/p4-impl/R11/resume-20261019/next-risk-projection-enum-finite-checkpoint-v1.json",
+    "bytes": 11610,
+    "sha256": "4cde9e81eed3a7a1b59f110da55c6f24eef1fc78bc9ac9ae12eb9aa4be6f0d05"
+  },
+  "reader": {
+    "path": ".cache/p4-impl/R11/resume-20261019/next-risk-projection-full-gate-reader-v3/read_full_gate.py",
+    "bytes": 47302,
+    "sha256": "74e8209d480c88be37b138e33981b967ff1fd8d3b5df56bf31920036149e18b4"
+  },
+  "static": {
+    "finalization": {
+      "onlyThreeContextAssignmentLiteralsChanged": true,
+      "allFunctionSourcesExact": true,
+      "allNonContextModuleAstExact": true
+    },
+    "format": 0,
+    "undefinedNames": 0
+  },
+  "requiredBeforeExecution": [
+    "Actual authoritative repaired run0002 gate success",
+    "Actual reviewed reader74e acceptance schemaV3 configuredRiskModelProjectionAcceptedtrue and fullR11/ENTRYfalse",
+    "Actual selectedbulk allExact summary at exact15cd priorHF3a42/SAME2finite9d83/f957 and actualproofrefs/counts; no draftsummary",
+    "Root reviews exactfinalsource/pins and rereads existing sharedfiles actualfinite after-hashes"
+  ],
+  "helperExecuted": false,
+  "sharedFilesWritten": false,
+  "countsPredicted": false
+}

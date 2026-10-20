@@ -141,6 +141,7 @@ CLOCK_RETRY_NS: Final = NS_PER_S
 """Engineering bound, no document id: the wait suggested when the exchange clock cannot be told.
 The estimator needs a measuring round (``/fapi/v1/time``); one second is a lower bound."""
 
+_RISK_TERMINAL_ARITY: Final = 2  # Native terminal: invocation and parsed listing.
 _RULE_PARTS_WITH_REASON: Final = 3
 _TRANSPORT_PREFIX: Final = "transport:"
 _RULE_BAN: Final = f"{RULE_BUDGET_PREFIX}{RefusalReason.BAN_ACTIVE.value}"
@@ -486,7 +487,7 @@ class BinanceMarketClient:
 
     def _live_risk_terminal(self, terminal: object) -> bool:
         """Keep only another actual live same-client invocation during unwind."""
-        if type(terminal) is not tuple or len(terminal) != 2:  # noqa: PLR2004 - native pair
+        if type(terminal) is not tuple or len(terminal) != _RISK_TERMINAL_ARITY:
             return False
         invocation = terminal[0]
         return (

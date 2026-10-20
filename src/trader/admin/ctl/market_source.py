@@ -7,7 +7,7 @@ unmapped. No public frame/provider/sequence can be donated for installation.
 
 from dataclasses import dataclass
 from types import MappingProxyType, MethodType
-from typing import TYPE_CHECKING, Protocol, cast
+from typing import TYPE_CHECKING, Final, Protocol, cast
 
 from trader.adapters.binance.client import ReadClient
 from trader.adapters.binance.market_client import BinanceMarketClient
@@ -71,6 +71,9 @@ if TYPE_CHECKING:
 
     from trader.risk.market_source import OwnedMarketController
     from trader.risk.memory_store import _Root
+
+
+_RISK_TERMINAL_ARITY: Final = 2  # Native terminal: invocation and parsed listing.
 
 
 class _Producer(Protocol):
@@ -325,7 +328,7 @@ class BinanceMarketSource:
             or invocation.operations is not self._risk_operations
             or not self._risk_operations._current(invocation)  # noqa: SLF001 - fixed native producer/controller private protocol
             or type(terminal) is not tuple
-            or len(terminal) != 2  # noqa: PLR2004 - exact private pair arity
+            or len(terminal) != _RISK_TERMINAL_ARITY
             or terminal[0] is not invocation
             or type(terminal[1]) is not InstrumentRiskListing
             or type(vars(terminal[1]).get("venue")) is not ContractVenue

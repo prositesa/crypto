@@ -1,0 +1,32 @@
+{
+  "status": "READ_ONLY_PUBLICATION_SHAPE_AND_LOCAL_PATH_REVIEW_CLEAR_NOT_PUBLICATION_VERIFICATION",
+  "partA": {
+    "path": ".cache\\p4-impl\\R11\\resume-20261019\\paper-config-final-publication-part-A-input-v1.json",
+    "sha256": "f03ccbe99aa0d6da94b3adfe2b1f6201aca5e2e4a22316640046129c9990ae32",
+    "rows": 64,
+    "original_core56_exact_prefix": true
+  },
+  "partB_template": {
+    "path": ".cache\\p4-impl\\R11\\resume-20261019\\paper-config-final-publication-part-B-template-v1.json",
+    "sha256": "e16d5989c540a0b52783378e49a0629f82ddc3b0d827386c17946356a21fa64c",
+    "not_executable": true,
+    "existing": 21,
+    "pending_slots": 42,
+    "maximum_final_rows_if_all_filled": 63
+  },
+  "preparation_sha256": "66bfccc69ccfdbe625761674f73289e18b85178e4dd0086dc4b379612489ec84",
+  "existing85_unique_regular_canonical_local_paths_and_origin_mappings": true,
+  "pending_slots_are_null_and_not_in_executable_list": true,
+  "limits": [
+    "Does not execute verifier/Git/sync/tests or resolve any remote origin refs",
+    "Does not bind old preparation row hashes as final source hashes: same9main+2memory existing paths evolve under parent current claim before final sync",
+    "Final new PartB must be actual <=64 row list after real postrepair evidence exists and root source/evidence review",
+    "Publication requires normal finalsync then exact immutable origin main/sync-state blob equality using already reviewed verifier; no local success is remote acceptance",
+    "Historical320 featurefalse and knownRED preserved; fullR11/currentENTRY/FeeSource not accepted"
+  ],
+  "actions_not_taken": [
+    "No writes to source/docs/memory/tests",
+    "No helper/verifier/product execution",
+    "No Git/network/sync"
+  ]
+}

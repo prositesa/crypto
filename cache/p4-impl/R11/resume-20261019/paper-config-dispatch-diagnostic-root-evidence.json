@@ -1,0 +1,35 @@
+{
+  "schema": "same-r11-dispatch-diagnostic-root-evidence-v1",
+  "at": "2026-10-20T20:05:58.102Z",
+  "outerExit": 0,
+  "knownRedSha256": "91cdbce1d3ec3aec93ddf8e2f4dad34dddaecf266f5f228c6f9667d68f067bdb",
+  "freeze_sha256": "98126ecd4f45d39fa0b8942f2f4308e433667e6a52e26ae7c70fa1303746a930",
+  "helper_sha256": "22ea5a0bdefdfd29520c23b1500e576b2d0f5d50996b9e9a3482ad95ac1601f1",
+  "gate": {
+    "directory": "C:/Users/NSDAA/CRYPTO/.cache/linux-gate/R11-PAPER-CONFIG-OWNER-DISPATCH-REGRESSION/run-0001/",
+    "summary_sha256": "6739343ffe512cfbef30421fcb97c4a28af69d1830977a1dad9f62047ac4f9c6",
+    "runLog_sha256": "bbeb4d785187bef8723e511168de95410a9b963580bfde5635d849ec45d4e9a3",
+    "verdict": "GREEN",
+    "head": "1a8ae57229c5145354f02402f30d34432a328f3b"
+  },
+  "actualDiagnostic": {
+    "schema": "same-r11-owner-dispatch-repaired-explicit-freeze-v2",
+    "python": "3.14.8 (main, Oct  6 2026, 01:59:23) [GCC 14.2.0]",
+    "freeze": "/src/.cache/p4-impl/R11/resume-20261019/paper-config-dispatch-actual-freeze.json",
+    "freeze_sha256": "98126ecd4f45d39fa0b8942f2f4308e433667e6a52e26ae7c70fa1303746a930",
+    "native_origin": "/work/src/trader/admin/ctl/virtual_account.py",
+    "native_sha256": "15ef99ac5af1c76bff16d6c0fb7cead60d4c18ad5c5b1d51514a5a008d035be5",
+    "all945SourceAndRuntimeBeforeAfterExact": true,
+    "control_availability": "ACTIVE",
+    "attack_outcome": "REJECTED",
+    "configuration_availability": null,
+    "root_registration": false,
+    "fake_activation_calls": 0,
+    "actual_control_http_requests": 1,
+    "actual_attack_http_requests": 1,
+    "transport_closed": false,
+    "no_source_or_test_edits": true
+  },
+  "featureAccepted": false,
+  "focusedAndFullGate": "PENDING"
+}

@@ -1,0 +1,61 @@
+{
+ "label": "R11-PAPER-CONFIG-DISPATCH-FOCUSED",
+ "head": "1a8ae57229c5145354f02402f30d34432a328f3b",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-A failed with exit 1",
+  "failed: tests/unit/ctl/test_paper_config_wiring.py::test_original_dispatch_metadata_cannot_be_replaced_during_actual_loader_completion[cloned-dispatch]",
+  "failed: tests/unit/ctl/test_paper_config_wiring.py::test_original_dispatch_metadata_cannot_be_replaced_during_actual_loader_completion[donor-publish]"
+ ],
+ "started_utc": "2026-10-20T20:04:38.413962+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 142088,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 3.3,
+   "tail": "{\"files\": 946, \"directories\": 113, \"skipped\": 0}",
+   "files": 946,
+   "directories": 113,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.6,
+   "tail": ""
+  },
+  "pytest-A": {
+   "exit": 1,
+   "seconds": 152.2,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 2,
+     "passed": 470
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/ctl/test_paper_config_wiring.py::test_original_dispatch_metadata_cannot_be_replaced_during_actual_loader_completion[cloned-dispatch]",
+      "kind": "failed",
+      "fingerprint": "2bcbefb6736520e8a26469770d45ee08689074476d2520add89991d61995ed2c",
+      "lines": [
+       "E       IndexError: list index out of range"
+      ]
+     },
+     {
+      "id": "tests/unit/ctl/test_paper_config_wiring.py::test_original_dispatch_metadata_cannot_be_replaced_during_actual_loader_completion[donor-publish]",
+      "kind": "failed",
+      "fingerprint": "2bcbefb6736520e8a26469770d45ee08689074476d2520add89991d61995ed2c",
+      "lines": [
+       "E       IndexError: list index out of range"
+      ]
+     }
+    ],
+    "skips": {}
+   }
+  }
+ }
+}

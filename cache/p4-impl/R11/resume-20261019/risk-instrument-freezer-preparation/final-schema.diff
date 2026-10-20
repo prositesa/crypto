@@ -1,0 +1,95 @@
+--- 
++++ 
+@@ -81,6 +81,13 @@
+ def file_map(obj: dict, wanted: set[str], current: dict[str, str], label: str) -> None:
+     """Use explicit existing receipt maps; missing/inconsistent association fails closed."""
+     found: set[str] = set()
++    if "file" in obj:
++        name = obj["file"]
++        if type(name) is not str or {name} != wanted:
++            raise ValueError(label + " single-file receipt scope differs")
++        if obj.get("sha256_before") != current[name] or obj.get("sha256_after") != current[name]:
++            raise ValueError(label + " single-file before/after SHA differs")
++        found.add(name)
+     for key in ("paths", "files", "source_pins", "before", "after", "source_before", "source_after", "source_dependencies"):
+         rows = obj.get(key)
+         if type(rows) is not dict:
+@@ -113,7 +120,11 @@
+ 
+ 
+ def statics(obj: dict, wanted: set[str], current: dict[str, str], label: str) -> None:
++    if "all_passed" in obj and obj["all_passed"] is not True:
++        raise ValueError(label + " actual all_passed is not true")
+     checks = obj.get("checks")
++    if type(checks) is not list:
++        checks = obj.get("results")
+     if type(checks) is not list:
+         commands = obj.get("commands")
+         if type(commands) is not dict:
+@@ -129,6 +140,8 @@
+         command = check.get("command", check.get("argv"))
+         if type(code) is not int or code != 0 or type(command) is not list or not all(type(x) is str for x in command):
+             raise ValueError(label + " nonzero/missing actual command")
++        if "-I" not in command:
++            raise ValueError(label + " final actual isolated command required")
+         normalized = {x.replace("\\", "/").removeprefix(ROOT.as_posix() + "/") for x in command}
+         if not wanted <= normalized:
+             raise ValueError(label + " command did not check every owned file")
+@@ -145,6 +158,49 @@
+     if kinds != {"ruff", "format", "mypy"}:
+         raise ValueError(label + " missing distinct required checks")
+     file_map(obj, wanted, current, label)
++
++
++def internal_reference(row: dict) -> tuple[dict[str, str], dict]:
++    if type(row) is not dict or type(row.get("path")) is not str or type(row.get("sha256")) is not str:
++        raise ValueError("explicit readiness path/sha256 association required")
++    name = row["path"]
++    path = Path(name)
++    if not path.is_absolute():
++        path = ROOT / path if name.replace("\\", "/").startswith(".cache/") else HERE / path
++    return pinned(str(path) + "=" + row["sha256"])
++
++
++def readiness_links(artifacts: dict, adoption: dict, source: set[str], author_source: set[str], current: dict[str, str]) -> None:
++    test = artifacts["test_readiness"]["object"]
++    linked_test, _ = internal_reference(test["statics_receipt"])
++    if linked_test != artifacts["test_static"]["reference"] or set(test["source_dependencies"]) != source:
++        raise ValueError("actual test static/source dependency association differs")
++    if any(test["source_dependencies"][name] != current[name] for name in source):
++        raise ValueError("test readiness was made against different final source4")
++    author = artifacts["author_readiness"]["object"]
++    if author.get("adoption_sha256") != ADOPTION_SHA:
++        raise ValueError("native readiness adoption association differs")
++    evidence = author["evidence"]
++    for row in evidence.values():
++        internal_reference(row)
++    linked_author, _ = internal_reference(evidence["isolated_static_GREEN_final"])
++    if linked_author != artifacts["author_static"]["reference"]:
++        raise ValueError("native readiness does not associate actual isolated final static")
++    _, proof = internal_reference(evidence["preservation"])
++    rows = proof["files"]
++    if set(rows) != author_source:
++        raise ValueError("native preservation exact2files required")
++    count = 0
++    for name in author_source:
++        row = rows[name]
++        if row.get("baseline_sha256") != adoption["before_hashes"][name] or row.get("current_sha256") != current[name] or row.get("whole_old_module_AST_exact_after_declared_reversal") is not True:
++            raise ValueError("native oldAST baseline/current association differs")
++        functions = row["other_old_function_bytes_exact"]
++        if type(functions) is not dict or not functions or any(value is not True for value in functions.values()):
++            raise ValueError("native oldfunction byte proof incomplete")
++        count += len(functions)
++    if count != 66 or any(value is not True for value in proof["genesis_nine_exact"].values()) or set(proof["genesis_nine_exact"]) != set(adoption["genesis_nine_exact"]):
++        raise ValueError("native66oldfunctions/genesis9 preservation proof differs")
+ 
+ 
+ def constants(path: Path) -> dict:
+@@ -208,6 +264,7 @@
+     file_map(artifacts["author_readiness"]["object"], author_source, before, "author readiness")
+     file_map(artifacts["test_readiness"]["object"], expected_test, before, "test readiness")
+     statics(artifacts["test_static"]["object"], expected_test, before, "test static")
++    readiness_links(artifacts, adoption, expected_source, author_source, before)
+     reviews = [pinned(value)[0] for value in args.review]
+     if len(reviews) < 2 or len({r["path"] for r in reviews}) != len(reviews):
+         raise ValueError("at least two distinct explicit pinned source/helper reviews required")

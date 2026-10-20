@@ -1,0 +1,78 @@
+{
+  "schema": "same-r11-source-property-actual-known-red-v1",
+  "at": "2026-10-20T21:16:21.914Z",
+  "head": "8c80da5fa15ba322b9a4a87b59682dd424935c98",
+  "freeze_sha256": "b78369e8008c1285491f5f78f3426669f487da2a595db41455eac261c3607b21",
+  "actualDiagnostic": {
+    "schema": "same-r11-actual-source-property-dispatch-diagnostic-v1",
+    "python": "3.14.8 (main, Oct  6 2026, 01:59:23) [GCC 14.2.0]",
+    "freeze": "/src/.cache/p4-impl/R11/resume-20261019/next-risk-projection-actual-freeze-v2.json",
+    "freeze_sha256": "b78369e8008c1285491f5f78f3426669f487da2a595db41455eac261c3607b21",
+    "native_origin": "/work/src/trader/admin/ctl/virtual_account.py",
+    "native_sha256": "dedb81f784341fc14e2f5edc7fe157b07f37d7e587d320fc313cf30d4faa2282",
+    "production_and_test_pins": {
+      "src/trader/risk/paper_config.py": "3e032f5b80d9d8744fb8f78d31b2b2a60270a2df8117160b7c274907e29684dd",
+      "src/trader/admin/ctl/virtual_account.py": "dedb81f784341fc14e2f5edc7fe157b07f37d7e587d320fc313cf30d4faa2282",
+      "tests/unit/ctl/test_paper_config_wiring.py": "5f8611a2e7e472bd6138444efbf39d2b448e1b7138686afe505573bc6d1aec3c"
+    },
+    "all945SourceAndRuntimeBeforeAfterExact": true,
+    "healthy_control": {
+      "outcome": "RETURNED_RUNTIME",
+      "configuration_availability": "ACTIVE",
+      "root_registration": true,
+      "actual_http_requests": 1,
+      "transport_closed": false
+    },
+    "attacks": [
+      {
+        "target": "ContractFamily.value",
+        "outcome": "RETURNED_RUNTIME",
+        "configuration_availability": "ACTIVE",
+        "root_registration": true,
+        "failure_type": null,
+        "donor_calls": [
+          "ContractFamily.value"
+        ],
+        "donor_call_count": 1,
+        "actual_transport_injections": [
+          "ContractFamily.value"
+        ],
+        "actual_http_requests": 1,
+        "transport_closed": false,
+        "original_class_namespace_restored": true
+      },
+      {
+        "target": "LimitOrdering.smaller",
+        "outcome": "RETURNED_RUNTIME",
+        "configuration_availability": "ACTIVE",
+        "root_registration": true,
+        "failure_type": null,
+        "donor_calls": [
+          "LimitOrdering.smaller"
+        ],
+        "donor_call_count": 1,
+        "actual_transport_injections": [
+          "LimitOrdering.smaller"
+        ],
+        "actual_http_requests": 1,
+        "transport_closed": false,
+        "original_class_namespace_restored": true
+      }
+    ],
+    "any_donor_executed": true,
+    "source_or_test_edits": false
+  },
+  "gate": {
+    "label": "R11-PAPER-RISK-PROJECTION-SOURCE-PROPERTY-DIAG",
+    "run": "run-0001",
+    "verdict": "RED",
+    "outerExit": 1,
+    "summarySha256": "d97c9e2fe1cb7156d44002e255edd6ffcb92385028ca98ca5153caaa7f3f47c2",
+    "runLogSha256": "e3371717e7d44f6239d3d614f687bee67240256098c399cacb066a3166081ac3",
+    "outerReceiptSha256": "a999052a931ac1e7a0b1209b97f5a35417af8a657dcfa9198278e9d7acf74b3a"
+  },
+  "featureAccepted": false,
+  "wholeR11Accepted": false,
+  "entryAccepted": false,
+  "repairRequired": "Bounded original ContractFamily own value absence plus LimitOrdering class/Cslots/fixed-record-field guards; historical risk-only test scope correction separately"
+}

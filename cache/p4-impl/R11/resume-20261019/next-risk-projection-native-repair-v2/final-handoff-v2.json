@@ -1,0 +1,77 @@
+{
+  "schema": "same-r11-risk-projection-native-repair-final-handoff-v2",
+  "status": "CACHE_ONLY_FROZEN_STATICS_PASS_ROOT_REVIEW_ADOPTION_RUNTIME_PENDING",
+  "candidate_pins": [
+    {
+      "path": "native.candidate.py",
+      "bytes": 72199,
+      "sha256": "e73c9158c32f878df85d04a89b5310a1dfc673600f2eca2ddef0bf70e82e79a5"
+    },
+    {
+      "path": "native-test.candidate.py",
+      "bytes": 71278,
+      "sha256": "954ca7d47947bfd6b0127d53aba4e494f8358964b0f14f07c08980bb7d4633ea"
+    }
+  ],
+  "api": {
+    "path": "api-and-scope-final-v2.json",
+    "sha256": "2e8d44ad5bc0a79d254647e3b9c18eabc77f9d0e038a54747a271ea0ef3c4bd7"
+  },
+  "statics": {
+    "independent_five_mypy": {
+      "path": "independent-statics-20261020T211330438276Z/receipt.json",
+      "sha256": "78f06ea72d7e455003acaf88e31b8c5bdad7d502ba75156293ae17d0e6c1efe1",
+      "result": "PASS0/5 canonical target files, follow-imports=silent; no global typing claim"
+    },
+    "owned_ruff_format": {
+      "path": "final-owned-ruff-format.json",
+      "sha256": "e5a4b5b695f671a3a9b8c9c3c2a1395a8dd0c344b7cde20c543320a458dfffb8",
+      "result": "PASS4 canonical Ruff check/format exits0, exact frozen2"
+    },
+    "peer_scope": "Original historical imported-only vault diagnostics remain preserved by prior review; not changed or suppressed."
+  },
+  "evidence_pins": [
+    {
+      "path": "native.patch",
+      "bytes": 3459,
+      "sha256": "6bc79176d6e09269e52fc824e1ff15486ccec1dbd11fea0cc0a6e26c83d8595a"
+    },
+    {
+      "path": "native-test.patch",
+      "bytes": 4394,
+      "sha256": "03efd7db26a1019e4f30e78da7c20ff51eeb90a656914458ea3e3aee974c54ad"
+    },
+    {
+      "path": "native-preservation.json",
+      "bytes": 199,
+      "sha256": "63f73a1cf20b41d470c41783f9094bb6eb559cdf0e3277cc0656e419a74ba8aa"
+    },
+    {
+      "path": "native-test-preservation.json",
+      "bytes": 556,
+      "sha256": "3dbb32102c9d0d9656449fac3d223e3ed390650efa7e477c1016a8e172f948ab"
+    },
+    {
+      "path": "old-v13-39-test-definitions-exact.json",
+      "bytes": 1116,
+      "sha256": "d8ac9edfc9518d3a1262d11e4121c1cba1b409b1f2b7b081b214e0dad59c01de"
+    },
+    {
+      "path": "native-old-functions-classes-ast-review.json",
+      "bytes": 490,
+      "sha256": "36f120ecc70c33193807ca887d61f782c2d72518776ab58ace0fab64655849b5"
+    }
+  ],
+  "root_scope": "Same claimed original five paths, only native source/native test repairbytes differ from adopted v1; unchanged domainb607/owner3e032/common1748",
+  "known_constraints": [
+    "Private enum member _value_, member maps, internal stdlib/third-party state rewriting (root disposition); no confirmation claimed for unexecuted speculative route.",
+    "Arbitrary function-code/hierarchy/metaclass/private-guard/process-memory rewriting.",
+    "No new current18P RiskConfiguration/GuardFacts/CeilingSource/FeeSource/exchange fee asof/human-authentication/ENTRY/full R11 acceptance."
+  ],
+  "actual_writes_by_this_agent": false,
+  "functional_runs_by_this_agent": false,
+  "pending": [
+    "Current Windows40392 completion before any actual source/test modification.",
+    "Root exact repair adoption/new source945 epoch, actual focused controls and fresh authoritative fullgate/reader evidence."
+  ]
+}

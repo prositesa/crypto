@@ -1,0 +1,171 @@
+{
+  "schema": "root-reviewed-final-five-function-preservation-v2",
+  "scope": "Read-only AST/source of originalclaimedpreimages to finalfivecandidatebytes; source stillbefore exact2repair",
+  "rows": [
+    {
+      "target": "src/trader_domain/paper_config.py",
+      "changed_ast": [],
+      "changed_source": [],
+      "removed": [],
+      "added": [
+        "_make_retained_enum_copier",
+        "_make_retained_enum_copier.enum_leaf",
+        "_make_retained_family_copier",
+        "_make_retained_family_copier.copy_families",
+        "_make_retained_leaf_copier",
+        "_make_retained_leaf_copier.copy_leaf",
+        "_make_retained_model_cloner",
+        "_make_retained_model_cloner.clone_model",
+        "_make_retained_paper_risk_copier",
+        "_make_retained_paper_risk_copier.copy_retained",
+        "_risk_control_values",
+        "_risk_controls_from_values",
+        "_risk_decimal",
+        "_risk_default_matches",
+        "_risk_enum_tuple",
+        "_risk_field_kind",
+        "_risk_key_shape",
+        "_risk_limit_values",
+        "_risk_method_values",
+        "_risk_model_storage",
+        "_risk_value",
+        "_same_risk_native",
+        "_same_risk_objects",
+        "_same_risk_scalar",
+        "copy_paper_risk_controls",
+        "copy_paper_risk_key_origin",
+        "copy_paper_risk_row",
+        "copy_paper_risk_selection",
+        "same_paper_risk_selection"
+      ],
+      "old_function_count": 18,
+      "old_unchanged_ast_count": 18,
+      "old_unchanged_source_count": 18
+    },
+    {
+      "target": "src/trader/risk/paper_config.py",
+      "changed_ast": [
+        "PaperConfigurationOwner._prepare",
+        "_binding_current",
+        "_capture_core_guards",
+        "_checked_load"
+      ],
+      "changed_source": [
+        "PaperConfigurationOwner._prepare",
+        "_binding_current",
+        "_capture_core_guards",
+        "_checked_load"
+      ],
+      "removed": [
+        "_copy_activation",
+        "_copy_activation_payload"
+      ],
+      "added": [
+        "_capture_risk_slots",
+        "_copy_payload",
+        "_make_activation_copier",
+        "_make_activation_copier.copy_activation",
+        "_make_payload_copier",
+        "_make_payload_copier.copy_activation_payload",
+        "_risk_slot_rows",
+        "_risk_slots_current"
+      ],
+      "old_function_count": 41,
+      "old_unchanged_ast_count": 35,
+      "old_unchanged_source_count": 35
+    },
+    {
+      "target": "src/trader/admin/ctl/virtual_account.py",
+      "changed_ast": [
+        "_NativeClockGraph.__init__",
+        "_NativePaperConfiguration.__init__",
+        "_NativePaperConfiguration._bind_terminal",
+        "_NativePaperConfiguration._binding_record",
+        "_NativePaperConfiguration._build_bundle",
+        "_NativePaperConfiguration.validate",
+        "_original_native_functions"
+      ],
+      "changed_source": [
+        "_NativeClockGraph.__init__",
+        "_NativePaperConfiguration.__init__",
+        "_NativePaperConfiguration._bind_terminal",
+        "_NativePaperConfiguration._binding_record",
+        "_NativePaperConfiguration._build_bundle",
+        "_NativePaperConfiguration.validate",
+        "_original_native_functions"
+      ],
+      "removed": [],
+      "added": [
+        "_original_ordering_fields",
+        "_risk_controls",
+        "_risk_integer",
+        "_risk_keys_native",
+        "_risk_model_guards",
+        "_risk_model_storage",
+        "_risk_origin",
+        "_risk_row_origin",
+        "_risk_selection"
+      ],
+      "old_function_count": 24,
+      "old_unchanged_ast_count": 17,
+      "old_unchanged_source_count": 17
+    },
+    {
+      "target": "tests/unit/risk/test_paper_config_source.py",
+      "changed_ast": [
+        "test_direct_risk_registration_rejects_fake_bound_native_producer_before_callback"
+      ],
+      "changed_source": [
+        "test_direct_risk_registration_rejects_fake_bound_native_producer_before_callback"
+      ],
+      "removed": [],
+      "added": [
+        "_risk_row",
+        "_risk_selection",
+        "test_every_new_original_risk_record_field_is_checked_before_reconstruction",
+        "test_risk_comparator_distinguishes_equal_decimal_values_with_different_exponents",
+        "test_risk_control_rows_do_not_change_configured_limit_status_or_authenticate_actor",
+        "test_risk_controls_preserve_native_units_ranges_and_existing_consistency",
+        "test_risk_copy_detaches_models_families_controls_and_keeps_exact_native_leaves",
+        "test_risk_copy_rejects_raw_model_coercion_or_incomplete_native_storage",
+        "test_risk_origins_require_finite_classes_history_and_truthful_actor_labels",
+        "test_risk_record_and_payload_fields_are_required_without_fee_only_fallback",
+        "test_risk_selected_equal_default_row_keeps_user_status_and_original_history_text"
+      ],
+      "old_function_count": 16,
+      "old_unchanged_ast_count": 15,
+      "old_unchanged_source_count": 15
+    },
+    {
+      "target": "tests/unit/ctl/test_paper_config_wiring.py",
+      "changed_ast": [],
+      "changed_source": [],
+      "removed": [],
+      "added": [
+        "_donate_direct_validator_field",
+        "_donate_risk_factory_or_helper",
+        "_equal_decimal_with_extra_zero",
+        "_mutate_actual_prepared_risk",
+        "test_actual_loader_rejects_unsupported_risk_history_before_bundle_or_projection",
+        "test_actual_loader_return_cannot_donate_risk_factory_or_internal_helper",
+        "test_actual_loader_return_cannot_donate_risk_factory_or_internal_helper.donated",
+        "test_actual_loader_return_cannot_donate_risk_factory_or_internal_helper.observe",
+        "test_actual_loader_return_ordering_record_mutation_rejects_before_factories",
+        "test_actual_loader_return_ordering_record_mutation_rejects_before_factories.observe",
+        "test_actual_native_eight_control_overrides_keep_units_and_zero_authority_margin",
+        "test_actual_native_projection_binds_original_risk_models_and_eight_control_units",
+        "test_actual_native_risk_history_keeps_original_order_and_only_parses_latest_json",
+        "test_actual_native_risk_status_distinguishes_limit_rows_from_other_control_metadata",
+        "test_actual_postprepare_risk_field_change_rejects_before_another_clock_read",
+        "test_actual_postprepare_risk_field_change_rejects_before_another_clock_read.observe",
+        "test_actual_postprepare_risk_field_change_rejects_before_another_clock_read.prepare",
+        "test_actual_risk_payload_public_models_and_family_leaves_do_not_alias_owned_data",
+        "test_historical_risk_capture_close_duplicate_do_not_call_current_source_factories",
+        "test_historical_risk_capture_close_duplicate_do_not_call_current_source_factories.donated"
+      ],
+      "old_function_count": 80,
+      "old_unchanged_ast_count": 80,
+      "old_unchanged_source_count": 80
+    }
+  ]
+}

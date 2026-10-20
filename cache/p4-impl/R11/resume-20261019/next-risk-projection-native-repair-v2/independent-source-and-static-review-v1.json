@@ -1,0 +1,92 @@
+{
+  "schema": "same-r11-native-risk-factory-ordinary-dispatch-repair-v2-independent-review-v1",
+  "status": "SOURCE_AND_CANONICAL_CACHE5_MYPY_CLEAR_WITH_EXPLICIT_BOUNDED_SCOPE",
+  "pins": [
+    {
+      "path": "next-risk-projection-native-repair-v2/native.candidate.py",
+      "bytes": 72199,
+      "sha256": "e73c9158c32f878df85d04a89b5310a1dfc673600f2eca2ddef0bf70e82e79a5"
+    },
+    {
+      "path": "next-risk-projection-native-repair-v2/native-test.candidate.py",
+      "bytes": 71278,
+      "sha256": "954ca7d47947bfd6b0127d53aba4e494f8358964b0f14f07c08980bb7d4633ea"
+    },
+    {
+      "path": "next-risk-projection-native-repair-v2/native-old-functions-classes-ast-review.json",
+      "bytes": 490,
+      "sha256": "36f120ecc70c33193807ca887d61f782c2d72518776ab58ace0fab64655849b5"
+    },
+    {
+      "path": "next-risk-projection-native-repair-v2/independent-statics-20261020T211330438276Z/receipt.json",
+      "bytes": 4208,
+      "sha256": "78f06ea72d7e455003acaf88e31b8c5bdad7d502ba75156293ae17d0e6c1efe1"
+    },
+    {
+      "path": "next-risk-projection-native-repair-v2/review_cache_five_statics-first-outer.json",
+      "bytes": 904,
+      "sha256": "85f5c3f7ecd04051bb1cb9e9bba6d8e7bc8079d3bc4bb915d781ab950f2546c9"
+    },
+    {
+      "path": "next-risk-projection-native-repair-v2/review_cache_five_statics-first.stderr",
+      "bytes": 296,
+      "sha256": "3bbbe24298558e0e5fec891884f3bc4f8cecfa4c3044eb0eabf7e34f0d200da6"
+    },
+    {
+      "path": "next-risk-projection-native-repair-v2/native-first-ruff.json",
+      "bytes": 67,
+      "sha256": "c7421798d280e44acf0389f137b4cc5e198998dae8580a12afd51de06b8cbb8b"
+    },
+    {
+      "path": "next-risk-projection-native-repair-v2/native-test-first-ruff.json",
+      "bytes": 67,
+      "sha256": "c7421798d280e44acf0389f137b4cc5e198998dae8580a12afd51de06b8cbb8b"
+    }
+  ],
+  "sourceFindings": [
+    "ContractFamily own value entry is pinned as originally absent in the ordinary class dispatch table; added class property is rejected before the original family_key can read it.",
+    "Canonical LimitOrdering module/local class identity, original constructor/slots and three builtin rule/smaller/larger descriptors join existing class/global/ordinary-dispatch guards.",
+    "Fixed definition-time actual HARD_LIMIT_ORDERINGS objects and original descriptor/value pairs are retained independently; preflight compares held builtin slot reads by identity, not a donated current property or freshly rebuilt definition.",
+    "New _original_ordering_fields runs only after all existing original global/local method/function identities have been checked, so a replaced helper/constant/member-descriptor alias is not invoked first.",
+    "AST proves all old top-level native classes and every old native function except the guard dispatcher are unchanged; the guard dispatcher adds only the new preflight call. No risk model, loader/genesis or economic algorithm was changed."
+  ],
+  "testFindings": [
+    "Every old assertion AST is exact, and all old top-level functions remain. The donation test full body is exact; its decorator only adds four explicit project property targets.",
+    "New actual loader-return record test mutates one real frozen ordering field through object.__setattr__, restores it and previous profile in finally, and checks refusal before bundle/HTTP while borrowed transport stays open.",
+    "The rule property/data controls prove shape/metadata integrity refusal; they do not claim nominal valid-path execution of ordering.rule.",
+    "Historical model-validate parameter ID and all historical assertions remain unchanged. Only that branch now targets risk_limits._Limits.model_validate with raising=False, preserving the RISK-factory no-donor contract without globally replacing unrelated ClockOffsetPolicy validation.",
+    "Existing positive before-bundle BaseModel substitution control remains unchanged. No fabricated native/model authority, clock fixture or fallback was introduced."
+  ],
+  "canonicalStatics": {
+    "receipt": "next-risk-projection-native-repair-v2/independent-statics-20261020T211330438276Z/receipt.json",
+    "receiptSha256": "78f06ea72d7e455003acaf88e31b8c5bdad7d502ba75156293ae17d0e6c1efe1",
+    "strictTargetMypyFiveExit": 0,
+    "actual945BeforeAfterExact": true,
+    "candidateFiveBeforeAfterExact": true,
+    "otherThreeCandidateShaPrefixes": [
+      "b6073b87",
+      "3e032f5b",
+      "1748011b"
+    ],
+    "peerRuffRawExitBoth": 0,
+    "peerReportsCanonicalFormatPassBoth": true,
+    "reviewerDidNotRepeatCompletedRuff": true
+  },
+  "preservedFirstReviewerHarnessFailure": {
+    "stage": "Before mypy",
+    "cause": "Newly extracted helper was mistakenly listed as changed-old in the AST checker; first assertion stopped. V2 checker removes only that incorrect expected-old name.",
+    "rawStderr": "next-risk-projection-native-repair-v2/review_cache_five_statics-first.stderr",
+    "candidateFailure": false,
+    "productRuntimeFailure": false
+  },
+  "scopeLimitations": [
+    "Root explicitly excludes raw private Enum _value_/member-map rewriting and internal stdlib/third-party state/function-code/process-memory rewriting. Reviewer raised a source-derived raw-enum possibility without execution or confirmation; no such coverage is claimed or added.",
+    "No new generic final slot framework or postpreparation ordering-record mutation integration coverage is claimed. This bounded review verifies the original pre-factory source preflight and loader-return controls.",
+    "Candidate tests and repaired actual source still require root adoption and authorized actual runtime/gate evidence; static/source clear is not feature acceptance.",
+    "Original publication templates remain pending and must be versioned to include first runtime RED and these repair artifacts later."
+  ],
+  "actualProductOrTestEdits": false,
+  "productImports": false,
+  "functionalTestsExecuted": false,
+  "featureAccepted": false
+}

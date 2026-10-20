@@ -7,6 +7,74 @@ MEMORY = Path("C:/Users/NSDAA/.claude/projects/C--Users-NSDAA-CRYPTO/memory")
 NOTE = """LATEST 2026-10-19 ROUTER-FIRST RESUME, Codex win-naji/main successor session
 01a15413-2b0a-7552-9ff4-1858db01f3cc, SAME claim/shared files. HOME/CONNECTED,
 user says start router then complete everything; no gate waiver, no new lane/checkout.
+CURRENT 2026-10-20T01:51:52.606469+00:00 supersedes olderstatus. SAME R11/claim/Claude memory.
+  Actual clock hooks implemented AFTER claim0529dcd3+normalSYNC/rootadoption95910354.
+  Exact API127d1c7d/testpland86334c3; source11c1fec305/test16v2e45ddc34 frozen.
+  Required one owned L0 clock service/read facade/native refusal handler across
+  adapter/ClockSync/Hub/admin, explicit nullable credentials factory, exact native
+  signer/time/settings/transport associations, one prebuilt meter/window. Public
+  market runtime retains actual market facade; Hub borrows its exact meter.
+  Both complete ORIGINAL settings/policies validated before overrides/resources;
+  valid market configpolicy retains historical authority. Stable cached native
+  invalidation cell is shared by signed/raw clients and service. No core reverse
+  imports in L0/market/adapters, raw samples or caller flags minting authority.
+  ClockSync reports actual installed/stale/failed/rejected partition. Genuine
+  STALE schedules real probe/round at completion+5/10/20/40/60 even with usable
+  retained clock/previous successful stamp; mixed stale round never records new
+  successful-round timestamp. Existing physical-error anchors/math kept. Owner
+  invalidation follows successful store control BEFORE epoch/restart/mono/mirrors;
+  mirror exceptions cannot undo it; empty reason publishes neither control.
+
+  Rootsource7af1c77f and protected functions proofs retained: original69 clock/
+  entire memory_store/clock_source unchanged, old signing/client/meter bodies
+  exact; market arithmetic only local reader rename. Actual initial source
+  Ruff5/format1 RED15cf8c5f then final3PASSf1a7e0ad; ordinary strict mypy11.
+  Testfirst Ruff53/format13/mypy2 own findings retained; final16 Ruff/format/
+  strictmypy--noincremental PASS6eb83651. Root found virtual drive always advances
+  full duration; only clocktest changed BEFORE runtime, original6fe files and
+  first84ad receipt retained. Genuine ENTRY/CLOSE book CAS races, exact deadline
+  minus1ns and deadline call times, 5..60 cap/recovery, actual facade/binding/
+  original erasure/ownerfirst controls. Native min500000ns measured separately
+  from explicitly untrusted readonly1ns arithmetic reader, never installed.
+
+  FIRST attempts failed BEFORE testcase execution: Windowsf451 pre-pytest old
+  writer_lock fcntl; Linux11710 collection old entry->windows.py pywintypes plus
+  secondary proof-module assertion. Zero PASS credit, raw attempts unchanged.
+  Cache-only finite OSscope repair fce64a14/peer05e5af4b; wrappers3b06/8824,
+  decoded children unchanged; no product/test/platform stub or blanket skip.
+  Supported Windows34ff originalRED:2862 actual cases2779PASS83FAIL,0error/skip;
+  exact83 failures unchangedLinux-default TLS CA path cannotload onWindows,
+  diagnosis4a5a906f, zeroWindowsPASScredit forfailedrows. No TLSweakening/etcfiles/
+  Windowsrerun. OriginalLinuxb810 RED:3460cases3459PASS1FAIL,0error/skip; oneold
+  no-ctl fresh -I subprocess lackedprojectinstallation, diagnosisd31e2e34.
+  All83Windowsfailed IDs actuallyPASS in originalLinux. SAMEunchangedfailed
+  Linuxnode actuallyPASS Windows, separately notLinuxcredit. ONE targetedLinux
+  recheck passes originalno-ctl assertion afterliteral /repo/src newline readonly
+  .pth mount in fixedvenvsite-packages; exact20pins/17prod+2aux+1test, no source/
+  test/dependency/image changes. Original3459 notrerun. Linux unique3460 IDs
+  haveactualsuccessfulrows across ORIGINAL3459PASS+TARGETED1PASS; originals
+  remainRED, no fake fulllegGREEN. Full originalLinux67modules+5architecture/
+  17prod+5aux/91pins; Windows48modules/15prod+5aux/68pins retained.
+  Linux exact1 WindowsVault node DESELECTED. Whole test_market_entry module and
+  that Vault node remain UNVERIFIED portability debt, not wholegate acceptance.
+  Actual final Linux IDs equal original3460 collected set; Windows equals Linux
+  restricted48modules; Linux19 extra modules+5architecture. Raw uniqueXML/origins,
+  gate500/3.14.6+3.14.8/privatefreshcache, b04UID1000/networknone/ROrepo, exact
+  owned originalexit1/targetedexit0/noOOM/rm0 checked. Root90a191e95acce7e2 all926 freeze==
+  before==after==CURRENT at 2026-10-20T01:43:54.330793+00:00; peerCURRENT 2026-10-20T01:46:50.073670+00:00,
+  BOTH BEFORE THIS HF edit. Peerc2c71d45a24aa3a9 source/rawproof closed.
+
+  All27 product/test paths FROZEN. SAME R11 remains ACTIVE; NEXT exact native
+  MarketSourceFrame field/producer ownership cut (cacheproposal e951758b), with
+  actual values and known controls in SAME financial root. Quality leaf alone
+  insufficient; full listing/schedule/depth/link/proof/bar originals and true
+  timestampbasis required. Legacy quality correctedUTC unavailable, not restamped.
+  Full69including18P/account/commonvirtualledger/preludes/compiler/currentENTRY/
+  recheck/durability/fullR11gate+mutations and countversioncompat debt remain.
+  No router deploy/newhealth; prior reachability5drift. SAME checkout/main/shared
+  Claude files; useruntilactualcap continuous, no pause/new branch/lane/memory.
+
+
 CURRENT 2026-10-20T00:48:55.536107+00:00 supersedes olderstatus. SAME R11/claim/Claude memory.
   Additive clock bundled31b7902 committed+normalSYNC, selective64/64 EXACT
   main d31b7902 / sync-state8a6d93fb includes SAME2Claude notes and actual93Win/

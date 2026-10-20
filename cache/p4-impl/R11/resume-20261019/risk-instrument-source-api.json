@@ -1,6 +1,6 @@
 {
   "status": "FINITE_CACHE_PROPOSAL_NOT_ADOPTED_NO_CODE_AUTHORIZATION",
-  "utc": "2026-10-20T04:40:05.504279+00:00",
+  "utc": "2026-10-20T04:47:49.572012+00:00",
   "purpose": "Own the distinct existing actual Binance risk-filter read on the existing market child, without a generic collector, new HTTP operation, fake typed completion or current ENTRY grant.",
   "source_paths": [
     "src/trader_domain/market_source.py",
@@ -58,8 +58,9 @@
   "native_binding": [
     "Extend BinanceMarketSource._registry with EXACT self._bundle.market and its actual _source_operations once; operations._owner IS that client and sink binds once to this source. Initial _bind receives the complete actual operations tuple; client operation active during bind refuses. An earlier unbound read is not imported retrospectively: risk_listings starts empty.",
     "Validate the actual factory graph: exact BinanceMarketClient object IS bundle.market, client._client IS bundle._raw_client, client._clock IS bundle._clock, and every budget object is identical to the bundle/raw client budget for its native HostKind. Reuse existing raw ReadClient.require_clock_binding with the actual bundle settings/borrowed transport/stable handler/read-only exchange source; require actual unsigned raw client. Never create or donate another client/meter/window.",
-    "At native begin and terminal-before/after strict copy, recheck fixed producer registration/collaborator identities and the actual transient invocation/venue. Expected methods are the existing concrete bound fetch_instrument_risk/_get/_rows producer path; a replaced instance callback or foreign provider cannot create a terminal by returning an equal DTO. The scope is trusted in-process ownership, not protection against arbitrary code execution.",
-    "Add exactly one registered terminal callsite BinanceMarketClient.fetch_instrument_risk with family RISK_LISTING and segment key. _risk_listing_updates pulls ONLY this exact registered client transient slot, checks slot invocation IS actual invocation and operations._current, and stages the full detached leaf. It never calls fetch again or consults a getter that reconstructs favorable current data."
+    "At bind validate concrete method identities without invoking them. At each actual risk read BEGIN: recognize exact registered actual client/operations/callsite/native segment first; perform the latest-root risk-scope close next; ONLY THEN validate fixed collaborators/methods before _get or any physical request. Repeat identity checks at terminal before and after strict copy. The exact method set includes BinanceMarketClient.fetch_instrument_risk, _get, _rows AND _whole, plus the actual bound ReadClient.get. _get dispatches raw get and _rows dispatches _whole, so omitting either permits callback substitution. Check exact bound self/function, not callable/equality alone. Retain captured actual exchange_now callback identity; do not invoke it for this validation. No generic validator/framework or old raw require_clock_binding behavior change.",
+    "Add exactly one registered terminal callsite BinanceMarketClient.fetch_instrument_risk with family RISK_LISTING and segment key. _risk_listing_updates pulls ONLY this exact registered client transient slot, checks slot invocation IS actual invocation and operations._current, and stages the full detached leaf. It never calls fetch again or consults a getter that reconstructs favorable current data.",
+    "Do not move callback-capable binding validation ahead of the recognized actual risk-scope close. Existing _SourceOperations._begin catches a sink exception by marking/ending invocation but does NOT call sink._source_abort; a validation error must therefore encounter an already-published close. Unknown/foreign invocation or invalid segment is rejected before any trusted source event, not accepted as a way to close arbitrary scopes."
   ],
   "ordered_producer_path": [
     {
@@ -70,7 +71,7 @@
     {
       "step": 2,
       "event": "Actual invocation begin BEFORE _get",
-      "rule": "Actual client calls own ops._begin(RISK_LISTING,(venue.value,),fixedcallsite,control=RISK_LISTING_REFRESH). Bound bridge performs latest-root bounded _close under SAME publication lock, carrying all other fields and clearing current quality as current _close already does. Returned post-close Root is the invocation predecessor, captured BEFORE HTTP/parser/getter/copy callbacks. Unbound client has no sink/Root publication and preserves old standalone semantics."
+      "rule": "Actual client calls own ops._begin(RISK_LISTING,(venue.value,),fixedcallsite,control=RISK_LISTING_REFRESH). Bridge first recognizes exact registered client/ops/callsite/native segment, then performs latest-root bounded _close under the SAME publication lock, carrying other fields and clearing current quality as existing _close does. This returned post-close Root is the predecessor BEFORE HTTP/parser/getter/copy callbacks. Only AFTER that recognized close, validate fixed collaborators and exact bound fetch/_get/_rows/_whole/raw ReadClient.get identities before _get. Validation failure leaves the actual risk scope closed even though general Ops._begin only marks/ends on sink failure. Unbound original client has no sink/Root publication and keeps old standalone semantics."
     },
     {
       "step": 3,
@@ -80,7 +81,7 @@
     {
       "step": 4,
       "event": "Actual successful terminal",
-      "rule": "Expose actual invocation+actual parsed listing only in the private transient slot; call ops._complete(inv). Bridge pulls/stages only that slot; strict validation/copy and candidate map/Root allocation are outside lock. Check the slot/producer identity again after callback-capable validation."
+      "rule": "Expose actual invocation+actual parsed listing only in the private transient slot; call ops._complete(inv). Bridge pulls/stages only that slot; strict validation/copy and candidate map/Root allocation are outside lock. Check the slot/producer identity again after callback-capable validation. Exact terminal method/collaborator checks include _whole and raw ReadClient.get, and actual current operations must remain the registered client operations; a method/graph substitution cannot turn a returned equal DTO into a producer terminal."
     },
     {
       "step": 5,
@@ -98,11 +99,12 @@
     "success": "A full parsed listing replaces exactly that segment leaf and repairs ONLY its exact risk-listing fence using existing matching repair rules. Native Listing/watch/book/proof/quality and other segment closures remain distinct.",
     "HTTP_parse_budget_failure": "Use existing client error and diagnostic mapping. Abort/end actual attempt; keep old risk leaf as historical inspection but association closed. No synthetic empty list, default filters, rollback to a pre-call Root, retry or favorable completion.",
     "cancel": "Actual CancelledError propagates; abort and clear/end actual invocation, no positive install. Borrowed transport/session ownership unchanged by this slice.",
-    "strict_copy_or_binding_failure": "Fail closed with the real structural/binding exception; no positive install; preserve actual latest financial/clock/virtual fields while a control shell keeps this scope closed. Do not mask an original producer exception with invented success or a fallback leaf.",
+    "strict_copy_or_binding_failure": "For a recognized bound actual invocation, its risk scope is closed BEFORE collaborator/method validation. Thus pre-I/O or pre/post-copy validation failure leaves a real conservative close and no positive install. Preserve current winner financial/clock/virtual fields and actual failure; general Ops._begin is not changed or relied on to call abort after sink begin failure.",
     "STALE": "Parsed read may still return its ordinary typed listing. Positive attempt is discarded, abort keeps risk scope closed over latest Root. This can publish a NEW conservative control shell: do not falsely require current Root object IS the concurrent winner after cleanup. Its actual financial/book/clock/other governed leaves are preserved exactly; there is no rebase/second read.",
     "nested_or_overlapping_same_key": "Existing _SourceOperations revision+active rule applies: neither an unresolved nested same-key invocation nor an older outer candidate can mint completion. Cleanup stays sticky and later selectors cannot resurrect either; only a NEW actual read can repair.",
     "ordinary_other_producer": "Every other native publication must carry risk_listings unchanged. A native Listing/watch/wildcard completion, a quality pass, or caller DTO equality cannot clear a closed RISK_LISTING key.",
-    "unbound_read": "Existing standalone/client tests and calls retain original behavior/return/error/clock order. They cannot populate later native binding from an old result."
+    "unbound_read": "Existing standalone/client tests and calls retain original behavior/return/error/clock order. They cannot populate later native binding from an old result.",
+    "bound_constructor_reentry": "Actual bound client __init__ fails fast BEFORE any validation/callback/budget iteration/field/ops assignment, leaving exact Root, old ops/sink/client/budget/clock/settings/handler and diagnostics unchanged. Its original association remains valid because no change occurred. Unbound/prebind reinitialization preserves old behavior. This is distinct from a recognized read whose collaborator mismatch requires the prior close."
   },
   "replacement_pruning": [
     "Own risk-listing success is a FULL segment replacement, not an incremental union: removed specs and named skipped specs disappear from the NEW leaf lookup, preserving actual tuple order/skipped names/as_of. Other segment leaf remains identical.",
@@ -129,7 +131,9 @@
     "Actual nested same-segment read cannot install inner/outer unresolved candidates; next fresh actual read repairs. Foreign/transient forged DTO and unrelated operations/completion cannot publish.",
     "Full own segment replacement prunes actual removed/skipped specs, preserves other segment and original order; native Listing/history is unchanged.",
     "Caller original return/captured leaf alias attacks cannot mutate owner; paired missing original defaults/bool/native/extras refused before reconstruction; capture performs no clock/network/read/restamp.",
-    "Old unbound standalone/parser behavior and captured goldens preserved; actual prebind read is not imported at native bind. No false ENTRY/quality/fees/guard acceptance."
+    "Old unbound standalone/parser behavior and captured goldens preserved; actual prebind read is not imported at native bind. No false ENTRY/quality/fees/guard acceptance.",
+    "Genuine bound-client __init__ reentry after a real published risk listing: assert RuntimeError before any argument/budget callback and before any original client/ops/counter assignment; exact Root and registered ops/sink/raw client/clock/budget/settings/handler/diagnostics and historical leaf remain unchanged. A TypeError alone is not this proof. Unbound/prebind reentry compatibility remains explicitly covered.",
+    "After genuine published risk data, substitute each listed concrete method (including actual raw ReadClient.get and client._whole). Invoke the retained real producer path: recognized scope must be closed before failure, no new physical request or callback success, no positive completion. Pre-/post-copy collaborator substitution likewise leaves closed state and preserves actual later winner leaves."
   ],
   "actual_source_references": {
     "existing_client": "src/trader/adapters/binance/market_client.py:428",
@@ -138,7 +142,12 @@
     "existing_controller_publish": "src/trader/risk/market_source.py:413",
     "native_registry": "src/trader/admin/ctl/market_source.py:307",
     "native_terminal_dispatch": "src/trader/admin/ctl/market_source.py:777",
-    "raw_binding": "src/trader/adapters/binance/client.py:197"
+    "raw_binding": "src/trader/adapters/binance/client.py:197",
+    "market_client_constructor": "src/trader/adapters/binance/market_client.py:316",
+    "raw_get_dispatch": "src/trader/adapters/binance/client.py:221",
+    "rows_whole_dispatch": "src/trader/adapters/binance/market_client.py:579",
+    "whole_method": "src/trader/adapters/binance/market_client.py:566",
+    "begin_exception_end_without_abort": "src/trader_domain/market_source.py:561"
   },
   "source_pins": {
     "src/trader_domain/market_source.py": {
@@ -226,6 +235,20 @@
   "parent_review_choices_required_before_claim": [
     "Adopt exactly 4 source paths/client internal hook rather than pretending returned public DTO is a terminal.",
     "Adopt explicit close-on-every-bound-risk-refresh semantics/new RISK_LISTING enum+RISK_LISTING_REFRESH cause.",
-    "Adopt separate historical capture with unchanged MarketSourceFrame shape; no current InstrumentSource claim."
-  ]
+    "Adopt separate historical capture with unchanged MarketSourceFrame shape; no current InstrumentSource claim.",
+    "Adopt narrow bound-only constructor guard and complete method-set validation AFTER recognized risk close; no old unbound behavior or general SourceOperations semantics change."
+  ],
+  "revision": 2,
+  "previous_proposal": {
+    "json_sha256": "b0ca720898c680e1f20ea61cb7f7befd65d74785f50a5b4f1d60e73da7c20975",
+    "md_sha256": "1bc1a2c6c425da88654f41cd1ee7d6e0e2d3d575d3885432d2922e70c5e28bb8",
+    "history": ".cache\\p4-impl\\R11\\resume-20261019\\risk-instrument-source-api-history\\pre-bound-reentry-b0ca7208",
+    "method": "EXACT_BYTES_COPIED_AND_HASH_CHECKED_BEFORE_IN_PLACE_AMENDMENT"
+  },
+  "amendment": {
+    "scope": "Bound-only constructor failfast, complete concrete method identity set, and recognized-close-before-validation ordering. No source/test edits/runtime.",
+    "authorizations": "Parent explicitly authorized this cache-only amendment after root and native peer source read.",
+    "bound_constructor_guard": "FIRST operation in BinanceMarketClient.__init__, before budget iteration, original validation or field/counter assignment: inspect existing _source_operations without reconstruction; if type(existing) IS _SourceOperations AND existing._sink is not None, raise RuntimeError before ANY constructor work. Preserve the actual old client/root/ops/sink/collaborators/diagnostics. All old unbound/prebind __init__ behavior is deliberately unchanged; no generic once-ever constructor ban.",
+    "not_general_reflection_defense": "This closes the actual public constructor reentry path in the trusted bound composition, not arbitrary external writes to private fields or arbitrary code execution. Foreign fabricated invocation is never authority."
+  }
 }

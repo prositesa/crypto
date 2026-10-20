@@ -28,7 +28,13 @@ from tests.unit.marketdata.hubrig import (
     make_rest_world,
     snapshot_of,
 )
-from tests.unit.marketdata.support import estimate, make_policy, make_settings, run_async
+from tests.unit.marketdata.support import (
+    RecordingMarketSourceWriter,
+    estimate,
+    make_policy,
+    make_settings,
+    run_async,
+)
 from trader.marketdata.book_sync import SyncReason
 from trader.marketdata.loopmon import LagMonitor
 from trader.marketdata.reconcile import (
@@ -177,7 +183,7 @@ def make_rig(*, max_recoveries: int = 6) -> Rig:
     policy = make_policy()
     lag = LagMonitor(policy)
     lag.set_estimate(estimate())
-    store = MarketStateStore(world.clock, policy, lag)
+    store = MarketStateStore(world.clock, policy, lag, source_writer=RecordingMarketSourceWriter())
     tracker = UniverseTracker(make_settings(), max_watched=25)
     for venue in (USD, COIN):
         listing = world.rest.listings[venue]

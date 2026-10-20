@@ -1,0 +1,372 @@
+async-busy-wait: Use `asyncio.Event` instead of awaiting `asyncio.sleep` in a `while` loop
+  --> tests\unit\ctl\test_paper_config_wiring.py:64:9
+   |
+62 |           self.deadlines.append(deadlines)
+63 |           start = SystemClock.monotonic_ns(self.clock)
+64 | /         while SystemClock.monotonic_ns(self.clock) - start < self.minimum_rtt_ns:
+65 | |             await asyncio.sleep(0.005)
+   | |______________________________________^
+66 |           server_ms = SystemClock.now_utc_ns(self.clock) // NS_PER_MS + self.offset_ms
+67 |           return response({"serverTime": server_ms})
+   |
+
+unused-noqa: [*] Unused `noqa` directive (non-enabled: `SLF001`)
+   --> tests\unit\ctl\test_paper_config_wiring.py:109:40
+    |
+108 | def _root(repository: Any) -> Any:
+109 |     return repository._capture_root()  # noqa: SLF001 - inspect actual same-root native publication
+    |                                        ^^^^^^^^^^^^^^
+help: Remove unused `noqa` directive
+    |
+108 | def _root(repository: Any) -> Any:
+    -     return repository._capture_root()  # noqa: SLF001 - inspect actual same-root native publication
+109 +     return repository._capture_root()
+110 |
+    |
+
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+   --> tests\unit\ctl\test_paper_config_wiring.py:123:5
+    |
+121 |     assert unit.reservation_spec is None
+122 |     result = repository.commit(unit)
+123 |     assert isinstance(result, Committed) and not result.duplicate
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+124 |     return result
+    |
+help: Break down assertion into multiple parts
+    |
+122 |     result = repository.commit(unit)
+    -     assert isinstance(result, Committed) and not result.duplicate
+123 +     assert isinstance(result, Committed)
+124 +     assert not result.duplicate
+125 |     return result
+    |
+
+banned-api: `time.time_ns` is banned: Read the host clock only in trader_domain.clock; take a Clock instead.
+   --> tests\unit\ctl\test_paper_config_wiring.py:133:19
+    |
+131 |     codes = {build_settings.__code__, SystemClock.read_bracket.__code__,
+132 |              SystemClock.now_utc_ns.__code__, SystemClock.monotonic_ns.__code__}
+133 |     primitives = (time.time_ns, time.monotonic_ns)
+    |                   ^^^^^^^^^^^^
+134 |     previous = sys.getprofile()
+    |
+
+banned-api: `time.monotonic_ns` is banned: Use Clock.monotonic_ns() from trader_domain.clock.
+   --> tests\unit\ctl\test_paper_config_wiring.py:133:33
+    |
+131 |     codes = {build_settings.__code__, SystemClock.read_bracket.__code__,
+132 |              SystemClock.now_utc_ns.__code__, SystemClock.monotonic_ns.__code__}
+133 |     primitives = (time.time_ns, time.monotonic_ns)
+    |                                 ^^^^^^^^^^^^^^^^^
+134 |     previous = sys.getprofile()
+    |
+
+line-too-long: Line too long (105 > 100)
+   --> tests\unit\ctl\test_paper_config_wiring.py:151:101
+    |
+150 | @pytest.mark.parametrize("book", [RiskBook.PAPER, RiskBook.SIMULATION])
+151 | def test_genuine_default_activation_retains_actual_clock_and_local_model_origins(book: RiskBook) -> None:
+    |                                                                                                     ^^^^^
+152 |     args, transport = _args(book=book)
+153 |     runtime = asyncio.run(native.build_virtual_account_runtime(**args))
+    |
+
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+   --> tests\unit\ctl\test_paper_config_wiring.py:167:9
+    |
+165 |     assert selection.taker_rate.as_tuple() == D("0.0005").as_tuple()
+166 |     for origin in (selection.maker_origin, selection.taker_origin):
+167 |         assert origin.source == "REGISTRY_DEFAULT" and origin.selected_version == 0
+    |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+168 |         assert origin.history == () and origin.selected_history_index is None
+169 |     final = activation.final_time
+    |
+help: Break down assertion into multiple parts
+    |
+166 |     for origin in (selection.maker_origin, selection.taker_origin):
+    -         assert origin.source == "REGISTRY_DEFAULT" and origin.selected_version == 0
+167 +         assert origin.source == "REGISTRY_DEFAULT"
+168 +         assert origin.selected_version == 0
+169 |         assert origin.history == () and origin.selected_history_index is None
+    |
+
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+   --> tests\unit\ctl\test_paper_config_wiring.py:168:9
+    |
+166 |     for origin in (selection.maker_origin, selection.taker_origin):
+167 |         assert origin.source == "REGISTRY_DEFAULT" and origin.selected_version == 0
+168 |         assert origin.history == () and origin.selected_history_index is None
+    |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+169 |     final = activation.final_time
+170 |     assert final.monotonic_before_ns <= final.monotonic_after_ns
+    |
+help: Break down assertion into multiple parts
+    |
+167 |         assert origin.source == "REGISTRY_DEFAULT" and origin.selected_version == 0
+    -         assert origin.history == () and origin.selected_history_index is None
+168 +         assert origin.history == ()
+169 +         assert origin.selected_history_index is None
+170 |     final = activation.final_time
+    |
+
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+   --> tests\unit\ctl\test_paper_config_wiring.py:191:5
+    |
+189 |     assert selection.taker_rate.as_tuple() == D("0.0005").as_tuple()
+190 |     origin = selection.maker_origin
+191 |     assert origin.source == "CONFIG_ROW" and origin.selected_version == latest.version
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+192 |     assert origin.selected_history_index == 0
+193 |     assert tuple(record.value_json for record in origin.history) == (latest.value_json, older.value_json)
+    |
+help: Break down assertion into multiple parts
+    |
+190 |     origin = selection.maker_origin
+    -     assert origin.source == "CONFIG_ROW" and origin.selected_version == latest.version
+191 +     assert origin.source == "CONFIG_ROW"
+192 +     assert origin.selected_version == latest.version
+193 |     assert origin.selected_history_index == 0
+    |
+
+line-too-long: Line too long (105 > 100)
+   --> tests\unit\ctl\test_paper_config_wiring.py:193:101
+    |
+191 |     assert origin.source == "CONFIG_ROW" and origin.selected_version == latest.version
+192 |     assert origin.selected_history_index == 0
+193 |     assert tuple(record.value_json for record in origin.history) == (latest.value_json, older.value_json)
+    |                                                                                                     ^^^^^
+194 |     assert origin.history[0].actor_kind == "SYSTEM"
+195 |     assert origin.history[0].rationale == latest.rationale
+    |
+
+line-too-long: Line too long (105 > 100)
+   --> tests\unit\ctl\test_paper_config_wiring.py:219:101
+    |
+219 | def test_legacy_manual_native_genesis_still_succeeds_with_registered_unavailable_configuration() -> None:
+    |                                                                                                     ^^^^^
+220 |     clock = GenesisClock()
+221 |     transport = ScriptedTransport(clock)
+    |
+
+unused-noqa: [*] Unused `noqa` directive (non-enabled: `SLF001`)
+   --> tests\unit\ctl\test_paper_config_wiring.py:242:52
+    |
+240 |     args, transport = _args()
+241 |     created = observed_bundles
+242 |     original = custody._prepare_config_activation  # noqa: SLF001 - bounded preparation observation seam
+    |                                                    ^^^^^^^^^^^^^^
+243 |     winners = []
+    |
+help: Remove unused `noqa` directive
+    |
+241 |     created = observed_bundles
+    -     original = custody._prepare_config_activation  # noqa: SLF001 - bounded preparation observation seam
+242 +     original = custody._prepare_config_activation
+243 |     winners = []
+    |
+
+unused-noqa: [*] Unused `noqa` directive (non-enabled: `SLF001`)
+   --> tests\unit\ctl\test_paper_config_wiring.py:285:52
+    |
+283 | ) -> None:
+284 |     args, _transport = _args()
+285 |     original = custody._prepare_config_activation  # noqa: SLF001 - bounded negative seam
+    |                                                    ^^^^^^^^^^^^^^
+286 |     called = []
+    |
+help: Remove unused `noqa` directive
+    |
+284 |     args, _transport = _args()
+    -     original = custody._prepare_config_activation  # noqa: SLF001 - bounded negative seam
+285 +     original = custody._prepare_config_activation
+286 |     called = []
+    |
+
+line-too-long: Line too long (105 > 100)
+   --> tests\unit\ctl\test_paper_config_wiring.py:303:101
+    |
+303 | def test_capture_duplicate_close_and_reload_never_renew_original_time_or_inspect_reload_values() -> None:
+    |                                                                                                     ^^^^^
+304 |     args, transport = _args()
+305 |     runtime = asyncio.run(native.build_virtual_account_runtime(**args))
+    |
+
+unused-noqa: [*] Unused `noqa` directive (non-enabled: `SLF001`)
+   --> tests\unit\ctl\test_paper_config_wiring.py:315:55
+    |
+314 |     with _no_new_loader_or_clock_reads():
+315 |         duplicate = owner._activate_initial_native()  # noqa: SLF001 - exact original historical retry
+    |                                                       ^^^^^^^^^^^^^^
+316 |         assert duplicate.status is PaperConfigInitialStatus.ORIGINAL_DUPLICATE
+317 |         assert duplicate.activation == original
+    |
+help: Remove unused `noqa` directive
+    |
+314 |     with _no_new_loader_or_clock_reads():
+    -         duplicate = owner._activate_initial_native()  # noqa: SLF001 - exact original historical retry
+315 +         duplicate = owner._activate_initial_native()
+316 |         assert duplicate.status is PaperConfigInitialStatus.ORIGINAL_DUPLICATE
+    |
+
+line-too-long: Line too long (106 > 100)
+   --> tests\unit\ctl\test_paper_config_wiring.py:321:101
+    |
+319 |         again = owner.close(PaperConfigCloseReason.SOURCE_LOST)
+320 |         assert again.closure == closed.closure
+321 |         assert owner.reload(NoInspection(), payload=NoInspection()) is PaperConfigReloadStatus.UNSUPPORTED
+    |                                                                                                     ^^^^^^
+322 |         after_close = owner._activate_initial_native()  # noqa: SLF001 - original duplicate cannot reopen
+323 |         assert after_close.status is PaperConfigInitialStatus.ORIGINAL_DUPLICATE
+    |
+
+unused-noqa: [*] Unused `noqa` directive (non-enabled: `SLF001`)
+   --> tests\unit\ctl\test_paper_config_wiring.py:322:57
+    |
+320 |         assert again.closure == closed.closure
+321 |         assert owner.reload(NoInspection(), payload=NoInspection()) is PaperConfigReloadStatus.UNSUPPORTED
+322 |         after_close = owner._activate_initial_native()  # noqa: SLF001 - original duplicate cannot reopen
+    |                                                         ^^^^^^^^^^^^^^
+323 |         assert after_close.status is PaperConfigInitialStatus.ORIGINAL_DUPLICATE
+324 |         assert after_close.activation == original
+    |
+help: Remove unused `noqa` directive
+    |
+321 |         assert owner.reload(NoInspection(), payload=NoInspection()) is PaperConfigReloadStatus.UNSUPPORTED
+    -         after_close = owner._activate_initial_native()  # noqa: SLF001 - original duplicate cannot reopen
+322 +         after_close = owner._activate_initial_native()
+323 |         assert after_close.status is PaperConfigInitialStatus.ORIGINAL_DUPLICATE
+    |
+
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+   --> tests\unit\ctl\test_paper_config_wiring.py:353:5
+    |
+351 |     original = runtime.configuration.capture().activation
+352 |     outward = runtime.configuration.capture().activation
+353 |     assert original is not None and outward is not None
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+354 |     object.__setattr__(outward.payload.selection, "maker_rate", D("1"))
+355 |     object.__setattr__(outward.final_time, "activation_utc_ns", 0)
+    |
+help: Break down assertion into multiple parts
+    |
+352 |     outward = runtime.configuration.capture().activation
+    -     assert original is not None and outward is not None
+353 +     assert original is not None
+354 +     assert outward is not None
+355 |     object.__setattr__(outward.payload.selection, "maker_rate", D("1"))
+    |
+
+unused-noqa: [*] Unused `noqa` directive (non-enabled: `SLF001`)
+   --> tests\unit\ctl\test_paper_config_wiring.py:376:52
+    |
+374 |     args, transport = _args()
+375 |     created = observed_bundles
+376 |     original = custody._prepare_config_activation  # noqa: SLF001 - before-capture negative observation seam
+    |                                                    ^^^^^^^^^^^^^^
+377 |     checked = []
+    |
+help: Remove unused `noqa` directive
+    |
+375 |     created = observed_bundles
+    -     original = custody._prepare_config_activation  # noqa: SLF001 - before-capture negative observation seam
+376 +     original = custody._prepare_config_activation
+377 |     checked = []
+    |
+
+line-too-long: Line too long (106 > 100)
+   --> tests\unit\ctl\test_paper_config_wiring.py:398:101
+    |
+396 |         assert not observation.before.estimate.usable_for_signing
+397 |         assert not observation.after.estimate.usable_for_signing
+398 |         plan = compile_clock_plan(snapshot, reference=reading, dependency=ClockDependency.SELECTED_BRANCH)
+    |                                                                                                     ^^^^^^
+399 |         match = check_clock_plan(plan, reading=reading)
+400 |         assert isinstance(match, tuple)
+    |
+
+error-suffix-on-exception-name: Exception name `LostCallerResponse` should be named with an Error suffix
+   --> tests\unit\ctl\test_paper_config_wiring.py:420:11
+    |
+418 |     created = observed_bundles
+419 |
+420 |     class LostCallerResponse(Exception):
+    |           ^^^^^^^^^^^^^^^^^^
+421 |         pass
+    |
+
+unused-noqa: [*] Unused `noqa` directive (non-enabled: `SLF001`)
+   --> tests\unit\ctl\test_paper_config_wiring.py:435:55
+    |
+433 |     requests = tuple(transport.requests)
+434 |     with _no_new_loader_or_clock_reads():
+435 |         recovered = owner._activate_initial_native()  # noqa: SLF001 - exact original recovery
+    |                                                       ^^^^^^^^^^^^^^
+436 |     assert recovered.status is PaperConfigInitialStatus.ORIGINAL_DUPLICATE
+437 |     assert recovered.activation == original
+    |
+help: Remove unused `noqa` directive
+    |
+434 |     with _no_new_loader_or_clock_reads():
+    -         recovered = owner._activate_initial_native()  # noqa: SLF001 - exact original recovery
+435 +         recovered = owner._activate_initial_native()
+436 |     assert recovered.status is PaperConfigInitialStatus.ORIGINAL_DUPLICATE
+    |
+
+unused-noqa: [*] Unused `noqa` directive (non-enabled: `SLF001`)
+   --> tests\unit\ctl\test_paper_config_wiring.py:455:52
+    |
+453 | ) -> None:
+454 |     args, _transport = _args()
+455 |     original = custody._prepare_config_activation  # noqa: SLF001 - real reserved-attempt observation
+    |                                                    ^^^^^^^^^^^^^^
+456 |     entered = []
+    |
+help: Remove unused `noqa` directive
+    |
+454 |     args, _transport = _args()
+    -     original = custody._prepare_config_activation  # noqa: SLF001 - real reserved-attempt observation
+455 +     original = custody._prepare_config_activation
+456 |     entered = []
+    |
+
+unused-noqa: [*] Unused `noqa` directive (non-enabled: `SLF001`)
+   --> tests\unit\ctl\test_paper_config_wiring.py:462:55
+    |
+460 |         entered.append(owner)
+461 |         with _no_new_loader_or_clock_reads():
+462 |             loser = owner._activate_initial_native()  # noqa: SLF001 - same original invocation race
+    |                                                       ^^^^^^^^^^^^^^
+463 |         assert loser.status is PaperConfigInitialStatus.UNAVAILABLE
+464 |         assert loser.unavailable_reason is PaperConfigUnavailableReason.NOT_ACTIVATED
+    |
+help: Remove unused `noqa` directive
+    |
+461 |         with _no_new_loader_or_clock_reads():
+    -             loser = owner._activate_initial_native()  # noqa: SLF001 - same original invocation race
+462 +             loser = owner._activate_initial_native()
+463 |         assert loser.status is PaperConfigInitialStatus.UNAVAILABLE
+    |
+
+error-suffix-on-exception-name: Exception name `CopyFailure` should be named with an Error suffix
+   --> tests\unit\ctl\test_paper_config_wiring.py:479:11
+    |
+477 |     created = observed_bundles
+478 |
+479 |     class CopyFailure(Exception):
+    |           ^^^^^^^^^^^
+480 |         pass
+    |
+
+error-suffix-on-exception-name: Exception name `CloseCopyFailure` should be named with an Error suffix
+   --> tests\unit\ctl\test_paper_config_wiring.py:506:11
+    |
+504 |     original = owner.capture().activation
+505 |
+506 |     class CloseCopyFailure(Exception):
+    |           ^^^^^^^^^^^^^^^^
+507 |         pass
+    |
+
+Found 26 errors.
+[*] 14 fixable with the `--fix` option.

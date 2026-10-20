@@ -6,50 +6,24 @@ Borrowed transport and clock lifetime remain with the caller on every failure.
 """
 
 import json
+from collections.abc import Mapping
+from dataclasses import dataclass
+from decimal import Decimal
+from types import GetSetDescriptorType, MappingProxyType
+from typing import Literal, cast
+
+from pydantic import BaseModel
+
 import trader.admin.ctl.clock_service as _clock_service_module
 import trader.config.keys as _keys_module
 import trader.config.settings as _settings_module
 import trader_domain.clock as _clock_module
 import trader_domain.clock_plan as _clock_plan_module
-from types import GetSetDescriptorType, MappingProxyType
-from typing import Literal, cast
-
-from trader.adapters.binance.client import ReadClient
-from trader.adapters.binance.market_client import BinanceMarketClient
-from trader.config.keys import PAPER_FEE_MAKER_RATE, PAPER_FEE_TAKER_RATE
-from trader.config.registry import DefaultKind, Key
-from trader.marketdata.clock_sync import RestTimeSource
-from trader.marketdata.restmeter import MeteredRest
-from trader.risk.memory_store import MemoryRiskRepository, OwnedClockController
-from trader.risk.paper_config import (
-    PaperConfigInitialStatus,
-    PaperConfigurationOwner,
-    PaperConfigurationUnavailable,
-    _NATIVE_ABSENT,
-    _NativeIdentityLink,
-    _NativePaperConfigLoad,
-    _NativeStorage,
-)
-from trader.risk.virtual_account import _OwnedVirtual
-from trader_domain.clock import ClockOffsetEstimator, SystemClock
-from trader_domain.paper_config import (
-    PaperConfigKeyOrigin,
-    PaperConfigRowOrigin,
-    PaperConfigView,
-    PaperFeeSelection,
-    copy_paper_fee_selection,
-)
-from trader_domain.venues import VenueId
-
-from collections.abc import Mapping
-from dataclasses import dataclass
-from decimal import Decimal
-
-from pydantic import BaseModel
-
 from trader.adapters.base.transport import HttpTransport
 from trader.adapters.binance.budget import WeightBudget
+from trader.adapters.binance.client import ReadClient
 from trader.adapters.binance.endpoints import HostKind
+from trader.adapters.binance.market_client import BinanceMarketClient
 from trader.admin.ctl.clock_service import BinanceClockBundle
 from trader.admin.ctl.market_real_wiring import production_read_settings
 from trader.config.bootstrap import (
@@ -60,20 +34,42 @@ from trader.config.bootstrap import (
     ReleaseSection,
     parse_bootstrap,
 )
-from trader.config.keys import PAPER_STARTING_EQUITY_USD
+from trader.config.keys import PAPER_FEE_MAKER_RATE, PAPER_FEE_TAKER_RATE, PAPER_STARTING_EQUITY_USD
+from trader.config.registry import DefaultKind, Key
 from trader.config.rows import ActorRef, ConfigRow
 from trader.config.settings import Settings, build_settings
 from trader.config.vocab import ActorKind, IpcKind, KeyClass
+from trader.marketdata.clock_sync import RestTimeSource
+from trader.marketdata.restmeter import MeteredRest
+from trader.risk.memory_store import MemoryRiskRepository, OwnedClockController
+from trader.risk.paper_config import (
+    _NATIVE_ABSENT,
+    PaperConfigInitialStatus,
+    PaperConfigurationOwner,
+    PaperConfigurationUnavailable,
+    _NativeIdentityLink,
+    _NativePaperConfigLoad,
+    _NativeStorage,
+)
 from trader.risk.virtual_account import (
     VirtualAccount,
     VirtualGenesisCommitted,
     VirtualGenesisReceipt,
     VirtualGenesisUnavailable,
+    _OwnedVirtual,
 )
-from trader_domain.clock import Clock
+from trader_domain.clock import Clock, ClockOffsetEstimator, SystemClock
 from trader_domain.clock_service import ClockRefreshResult
+from trader_domain.paper_config import (
+    PaperConfigKeyOrigin,
+    PaperConfigRowOrigin,
+    PaperConfigView,
+    PaperFeeSelection,
+    copy_paper_fee_selection,
+)
 from trader_domain.risk_intent import RiskBook
 from trader_domain.risk_reservations import ReservationLedger
+from trader_domain.venues import VenueId
 from trader_domain.virtual_account import (
     VirtualAccountConfig,
     VirtualSeedOrigin,
@@ -534,6 +530,13 @@ _LOCAL_METHODS = tuple(
     for name in names
 )
 _LOCAL_FUNCTIONS = (
+    ("PAPER_FEE_MAKER_RATE", PAPER_FEE_MAKER_RATE),
+    ("PAPER_FEE_TAKER_RATE", PAPER_FEE_TAKER_RATE),
+    ("BinanceClockBundle", BinanceClockBundle),
+    ("SystemClock", SystemClock), ("Settings", Settings),
+    ("ActorRef", ActorRef), ("ConfigRow", ConfigRow),
+    ("KeyClass", KeyClass), ("ActorKind", ActorKind),
+    ("parse_bootstrap", parse_bootstrap),
     ("_NativeClockGraph", _NativeClockGraph),
     ("_NativePaperConfiguration", _NativePaperConfiguration),
     ("_storage", _storage), ("_copy_bootstrap", _copy_bootstrap),

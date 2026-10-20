@@ -1,0 +1,76 @@
+line-too-long: Line too long (116 > 100)
+  --> tests\unit\risk\test_paper_config_source.py:35:101
+   |
+35 | def _origin(key: Literal["paper.fee.maker_rate", "paper.fee.taker_rate"], default: Decimal) -> PaperConfigKeyOrigin:
+   |                                                                                                     ^^^^^^^^^^^^^^^^
+36 |     return PaperConfigKeyOrigin(
+37 |         key=key,
+   |
+
+line-too-long: Line too long (112 > 100)
+   --> tests\unit\risk\test_paper_config_source.py:127:101
+    |
+127 | @pytest.mark.parametrize("attack", ["wrong-key", "default-history", "gap", "duplicate", "wrong-selected-index"])
+    |                                                                                                     ^^^^^^^^^^^^
+128 | def test_origin_copy_refuses_inconsistent_selection_history(attack: str) -> None:
+129 |     original = _origin(MAKER, D("0.0002"))
+    |
+
+line-too-long: Line too long (110 > 100)
+   --> tests\unit\risk\test_paper_config_source.py:158:101
+    |
+156 |         with pytest.raises(BAD_GRAPH):
+157 |             copy_paper_fee_selection(original)
+158 |     assert all(value.default is Parameter.empty for value in signature(PaperFeeSelection).parameters.values())
+    |                                                                                                     ^^^^^^^^^^
+
+line-too-long: Line too long (116 > 100)
+   --> tests\unit\risk\test_paper_config_source.py:165:101
+    |
+163 |     assert copy_paper_config_row(original).actor_kind == "HUMAN"
+164 |     with pytest.raises(BAD_GRAPH):
+165 |         copy_paper_config_row(replace(original, actor_kind="AI", actor_role="RISK_GOVERNOR", actor_episode_id="ep"))
+    |                                                                                                     ^^^^^^^^^^^^^^^^
+166 |     with pytest.raises(BAD_GRAPH):
+167 |         copy_paper_config_row(replace(original, evidence_refs=["not-a-native-tuple"]))
+    |
+
+line-too-long: Line too long (103 > 100)
+   --> tests\unit\risk\test_paper_config_source.py:178:101
+    |
+178 | def test_final_leaf_copy_preserves_inspection_scalar_units_and_refuses_erased_original_field() -> None:
+    |                                                                                                     ^^^
+179 |     original = PaperConfigFinalTime(
+180 |         monotonic_before_ns=10,
+    |
+
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+   --> tests\unit\risk\test_paper_config_source.py:191:5
+    |
+189 |     )
+190 |     copied = copy_paper_config_final_time(original)
+191 |     assert copied == original and copied is not original
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+192 |     object.__delattr__(original, "host_utc_ns")
+193 |     with pytest.raises(BAD_GRAPH):
+    |
+help: Break down assertion into multiple parts
+    |
+190 |     copied = copy_paper_config_final_time(original)
+    -     assert copied == original and copied is not original
+191 +     assert copied == original
+192 +     assert copied is not original
+193 |     object.__delattr__(original, "host_utc_ns")
+    |
+
+line-too-long: Line too long (102 > 100)
+   --> tests\unit\risk\test_paper_config_source.py:197:101
+    |
+197 | def test_generic_pending_and_genuine_generic_genesis_have_no_registered_configuration_owner() -> None:
+    |                                                                                                     ^^
+198 |     world = pending_world()
+199 |     assert world.repo.paper_configuration(RiskBook.PAPER) is None
+    |
+
+Found 7 errors.
+[*] 1 fixable with the `--fix` option.

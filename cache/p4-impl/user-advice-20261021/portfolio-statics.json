@@ -1,0 +1,50 @@
+{
+  "schema": "same-project-portfolio-actual-statics-v1",
+  "at": "2026-10-20T23:40:55.049Z",
+  "source": {
+    "path": "src/trader_domain/brain_ensemble.py",
+    "bytes": 55976,
+    "sha256": "9585dc10f8bae94ede799378556a6fb9f312d1b2a086252701cd00071b1279f5"
+  },
+  "test": {
+    "path": "tests/unit/brain/test_ensemble.py",
+    "bytes": 44963,
+    "sha256": "35ee23f58b9ed965f03768e609d5b7221fc4653cade683c04be6f17597f91aab"
+  },
+  "steps": [
+    {
+      "args": [
+        "ruff",
+        "check",
+        "src/trader_domain/brain_ensemble.py",
+        "tests/unit/brain/test_ensemble.py"
+      ],
+      "exitCode": 0,
+      "stdout": "All checks passed!\n",
+      "stderr": ""
+    },
+    {
+      "args": [
+        "ruff",
+        "format",
+        "--check",
+        "src/trader_domain/brain_ensemble.py",
+        "tests/unit/brain/test_ensemble.py"
+      ],
+      "exitCode": 0,
+      "stdout": "2 files already formatted\n",
+      "stderr": ""
+    },
+    {
+      "args": [
+        "mypy",
+        "--strict",
+        "src/trader_domain/brain_ensemble.py",
+        "tests/unit/brain/test_ensemble.py"
+      ],
+      "exitCode": 0,
+      "stdout": "Success: no issues found in 2 source files\r\n",
+      "stderr": ""
+    }
+  ]
+}

@@ -32,6 +32,7 @@ from trader_domain.virtual_account import (
 if TYPE_CHECKING:
     from trader.risk.memory_store import AdmissionStamp, MemoryRiskRepository, _Book, _Root
     from trader.risk.paper_config import _ConfigState
+    from trader.risk.paper_guard import _GuardState
     from trader_domain.risk_inputs import AccountState
 
 
@@ -77,6 +78,7 @@ class _PendingVirtual:
 class _OwnedVirtual:
     receipt: VirtualGenesisReceipt
     config: _ConfigState
+    guard: _GuardState
 
 
 def _copy_read(original: ClockBracketRead) -> ClockBracketRead:
@@ -247,7 +249,9 @@ class VirtualAccount:
             clock_read=reading,
             clock_projection=observed,
         )
-        owned = _OwnedVirtual(receipt, _unregistered_config())
+        from trader.risk.paper_guard import _unregistered_guard  # noqa: PLC0415 - circular owner types
+
+        owned = _OwnedVirtual(receipt, _unregistered_config(), _unregistered_guard())
         book = _Book(after.revision, genesis.states, current.ledger, current.cash_holds, owned)
         books = dict(base.books)
         books[self._book] = book

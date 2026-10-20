@@ -24,6 +24,9 @@ from trader_domain import clock as _clock_module
 from trader_domain import guard_wire as _wire_module
 from trader_domain import paper_config as _config_module
 from trader_domain import risk_ceilings as _ceilings_module
+from trader_domain import risk_inputs as _inputs_module
+from trader_domain import risk_limits as _limits_module
+from trader_domain import risk_records as _records_module
 from trader_domain import virtual_account as _virtual_module
 from trader_domain.clock import ClockBracketRead, ClockOffsetPolicy, SystemClock
 from trader_domain.contract_family import ContractFamily
@@ -209,6 +212,7 @@ def _make_profile_builder() -> Callable[[PaperRiskSelection, RiskBook, SystemClo
     venue_steps, global_steps, pending_steps, b3_steps = VenueSteps, GlobalSteps, StepsPending, B3Steps
     decimal, proxy, clock_kind = Decimal, MappingProxyType, SystemClock
     domain, basis = _PROFILE_DOMAIN, _EVENT_BASIS
+    original_check, source_guards = _core_current, _PROFILE_SOURCE_GUARDS
     families = (ContractFamily.CRYPTO_PERPETUAL, ContractFamily.QUARTERLY_DELIVERY, ContractFamily.TRADIFI_PERPETUAL, ContractFamily.COIN_M_PERPETUAL, ContractFamily.COIN_M_DELIVERY)
     family_tokens = ("CRYPTO_PERPETUAL", "QUARTERLY_DELIVERY", "TRADIFI_PERPETUAL", "COIN_M_PERPETUAL", "COIN_M_DELIVERY")
     cap_keys = (CeilingKey.RISK_PER_TRADE, CeilingKey.DAILY_LOSS, CeilingKey.DRAWDOWN_FLATTEN, CeilingKey.DRAWDOWN_REST_S, CeilingKey.TOTAL_LOSS, CeilingKey.LEVERAGE, CeilingKey.LIQ_BUFFER_MULT, CeilingKey.FAST_DAILY_LOSS, CeilingKey.OPEN_POSITIONS, CeilingKey.MARGIN_MODE)
@@ -216,12 +220,16 @@ def _make_profile_builder() -> Callable[[PaperRiskSelection, RiskBook, SystemClo
     paper, simulation, venue, isolated, unavailable = RiskBook.PAPER, RiskBook.SIMULATION, VenueId.BINANCE, MarginMode.ISOLATED, CanarySource.UNAVAILABLE
 
     def build(selection: PaperRiskSelection, book: RiskBook, clock: SystemClock) -> PaperGuardProfile:
+        if not original_check(source_guards):
+            raise PaperGuardUnavailable("initial profile original call chain changed")
         if type(clock) is not clock_kind or book not in (paper, simulation):
             raise PaperGuardUnavailable("initial local profile needs its original supported clock/book")
         selected = copy_selection(selection)
         if selected.book is not book:
             raise ValueError("initial profile selected another book")
         configured = selected.configured_limits
+        if not original_check(source_guards):
+            raise PaperGuardUnavailable("initial profile original copy dependencies changed")
         reading = read(clock)
         event = event_kind(monotonic_before_ns=reading.monotonic_before_ns, host_utc_ns=reading.host_utc_ns, monotonic_after_ns=reading.monotonic_after_ns, basis=basis)
         values: tuple[Decimal | MarginMode, ...] = (decimal(".10"), decimal(".20"), decimal(".25"), decimal(86400), decimal(".40"), decimal(50), decimal(3), decimal(".10"), decimal(10), isolated)
@@ -239,7 +247,6 @@ def _make_profile_builder() -> Callable[[PaperRiskSelection, RiskBook, SystemClo
     return build
 
 
-_build_initial_profile = _make_profile_builder()
 
 
 
@@ -919,3 +926,69 @@ def _make_prepare_guard_activation() -> Callable[[PaperGuardOwner], _Prepared]:
 
 _GUARD_DISPATCH_NATIVE = _GuardDispatch(prepare=vars(PaperGuardOwner)["_prepare"], publish=vars(PaperGuardOwner)["_publish_initial"], historical=vars(PaperGuardOwner)["_historical_result"], retire=vars(PaperGuardOwner)["_retire"], registered=vars(PaperGuardOwner)["_registered_in"], core=_core_current)
 _prepare_guard_activation = _make_prepare_guard_activation()
+
+
+_MODEL_SOURCE_NAMES = ("_storage", "_text", "_integer", "_tuple", "_book", "_actor_kind", "_none", "_origin_source", "_default_kind", "_risk_decimal", "_risk_enum_tuple", "_risk_field_kind", "_risk_key_shape", "_risk_value", "_risk_model_storage", "_risk_limit_values", "_risk_method_values", "_same_risk_scalar", "_same_risk_objects", "_same_risk_native", "_risk_control_values", "_risk_controls_from_values", "_risk_default_matches", "copy_paper_risk_row", "copy_paper_risk_key_origin", "copy_paper_risk_controls", "copy_paper_risk_selection", "same_paper_risk_selection", "_clone_retained_risk_model", "_copy_retained_paper_risk_selection", "_make_retained_enum_copier", "_make_retained_family_copier", "_make_retained_leaf_copier", "_make_retained_model_cloner", "_make_retained_paper_risk_copier", "_BASE_MODEL_DICT_DESCRIPTOR", "_LIMIT_FROM_VALUES", "_METHOD_FROM_VALUES", "_LIMIT_MODEL_FIELDS", "_METHOD_MODEL_FIELDS", "_FAMILY_MODEL_FIELDS", "_LIMIT_INTEGER_FIELDS", "_METHOD_INTEGER_FIELDS", "_RISK_DURATION_FIELDS", "_MAX_JSON_INTEGER", "PAPER_RISK_CONTROL_KEYS", "PAPER_RISK_KEYS", "LIMIT_KEYS", "METHOD_KEYS", "SCALAR_LIMIT_FIELDS", "LIMIT_PREFIX", "FAMILY_LIMIT_NAMES", "LIMIT_FAMILIES", "NS_PER_MS", "NS_PER_S", "Decimal", "isfinite", "cast", "fields", "is_dataclass", "family_key", "GetSetDescriptorType", "BaseModel", "Timeframe", "ContractFamily", "MarginType", "DrawdownAction", "FamilyLimits", "LimitSetStatus", "RiskLimitSet", "RiskMethod", "RiskBook", "PaperRiskSelection", "PaperRiskControls", "PaperRiskKeyOrigin", "PaperRiskRowOrigin", "MemberDescriptorType", "_MODEL_ALLOCATOR", "_BASE_MODEL_FIELDS_SET_DESCRIPTOR", "_BASE_MODEL_EXTRA_DESCRIPTOR", "_BASE_MODEL_PRIVATE_DESCRIPTOR",)
+_GR1_SOURCE_NAMES = ("B3Steps", "CanaryFacts", "CanaryOtherVenues", "CanarySource", "CeilingKey", "CeilingView", "Decimal", "FenceLeg", "Fraction", "GlobalSteps", "GuardFacts", "GuardOrigin", "GuardSource", "Mapping", "MappingProxyType", "PaperAccount", "PaperPendingEntry", "PaperPool", "PaperPosition", "PaperSteps", "PaperVenueAccount", "PermissionState", "PositionDirection", "PositionFact", "RegisteredAuthority", "RiskBook", "StepsPending", "StrEnum", "VenueGuardFacts", "VenueId", "VenueSteps", "VenueSwitch", "VenueSwitchState", "_EXACT", "_MONEY_QUANTUM", "_NS_PER_SECOND", "_PaperAmounts", "_TWO", "_boolean", "_ceiling_fraction", "_coin_pool_k", "_decimal", "_integer", "_label", "_money", "_next_funding", "_nonnegative", "_paper_amounts", "_paper_collateral_stop", "_paper_projection", "_paper_venue_facts", "_pending_n", "_pending_w", "_positive", "_records", "_require_type", "_share", "_side", "content_hash", "dataclass", "field", "fields", "is_dataclass", "math", "paper_guard_facts", "replace", "paper_guard_snapshot",)
+
+
+def _capture_source_guards() -> _CoreGuards:
+    guards: list[tuple[dict[str, object] | MappingProxyType[str, object], str, object]] = []
+    for module, names in ((_config_module, _MODEL_SOURCE_NAMES), (_ceilings_module, _GR1_SOURCE_NAMES)):
+        namespace = vars(module)
+        guards.extend((namespace, name, namespace[name]) for name in names)
+    for kind in (*_RETAINED_WIRE_RECORDS, PaperSteps, PaperAccount,
+                 _ceilings_module.PaperPool, _ceilings_module.PaperVenueAccount,
+                 cast("type[object]", vars(_ceilings_module)["_PaperAmounts"])):
+        guards.extend(_class_guards(kind))
+    for kind in (RiskLimitSet, FamilyLimits, RiskMethod, GuardOrigin,
+                 cast("type[BaseModel]", vars(_limits_module)["_Limits"]),
+                 cast("type[BaseModel]", vars(_inputs_module)["_Input"]), BaseModel):
+        guards.extend(_class_guards(kind, ("model_validate", "model_construct", "model_config", "__pydantic_validator__", *kind.model_fields)))
+    for kind in (RiskBook, VenueId, CeilingKey, ContractFamily, MarginMode, CanarySource):
+        guards.extend(_class_guards(kind, ("value",)))
+    for namespace, names in ((vars(_records_module), ("content_hash", "plain", "_plain_object", "decimal_text", "canonical_sha256")),
+                             (vars(_clock_module), ("SystemClock", "ClockBracketRead", "time")),
+                             (vars(_clock_module.time), ("monotonic_ns", "time_ns"))):
+        guards.extend((namespace, name, namespace[name]) for name in names)
+    guards.extend(_class_guards(SystemClock, ("read_bracket",)))
+    guards.extend(_class_guards(ClockBracketRead))
+    return tuple(guards)
+
+
+_PROFILE_SOURCE_GUARDS = _capture_source_guards()
+_build_initial_profile = _make_profile_builder()
+_HISTORICAL_COPIES_NATIVE = _HistoricalCopies(_RAW_COPY, _copy_guard_view, _copy_guard_activation)
+
+
+def _capture_import_guards(*, positive: bool) -> _CoreGuards:
+    kinds: tuple[type[object], ...] = (
+        PaperGuardCoordinate, PaperGuardClosure, PaperGuardView, PaperGuardInitialResult,
+        _GuardUnavailable, _GuardActive, _GuardClosed, _FinancialAnchor,
+        _PreparedAssociation, _GuardDispatch, _Shells, _HistoricalCopies,
+        PaperGuardOwner, RiskBook, VenueId, ContractFamily, CeilingKey, MarginMode,
+    )
+    if positive:
+        kinds += (PaperGuardEvent, PaperGuardProfile, PaperGuardActivationPayload,
+                  PaperGuardActivation, _NativeGuardCompositionSeal, _NativePaperGuardLoad,
+                  _NativeBinding, _NativeIdentityLink, _NativeStorage, _GuardSlot,
+                  _GuardMap, _Prepared)
+    rows: list[tuple[dict[str, object] | MappingProxyType[str, object], str, object]] = []
+    for kind in kinds:
+        extra: tuple[str, ...] = ()
+        if kind is PaperGuardOwner:
+            extra = _GUARD_OWNER_FIELDS
+            if positive:
+                extra += ("_registered_in", "_register_native", "_activate_initial_native", "_prepare", "_publish_initial", "_historical_result", "_retire", "capture", "close", "ceilings", "facts")
+        rows.extend(_class_guards(kind, extra))
+    common = ("_NATIVE_ABSENT", "cast", "MappingProxyType", "_BOOKS", "_state", "_active", "_coordinate", "_slots", "_install_state", "_current_reason", "_view", "_FinancialAnchor", "PaperGuardCoordinate", "PaperGuardClosure", "PaperGuardView", "PaperGuardInitialResult", "PaperGuardAvailability", "PaperGuardUnavailableReason", "PaperGuardInitialStatus", "PaperGuardCloseReason", "_GuardUnavailable", "_GuardActive", "_GuardClosed", "_GuardDispatch", "_HistoricalCopies", "_Shells", "PaperGuardOwner")
+    extra_names = ("_GUARD_DISPATCH_NATIVE", "_NativeGuardCompositionSeal", "_NativePaperGuardLoad", "_NativeBinding", "_NativeIdentityLink", "_NativeStorage", "_GuardSlot", "_GuardMap", "_Prepared", "_PreparedAssociation", "_checked_composition", "_native_composition_descriptor", "_checked_load", "_binding_current", "_native_validate", "_record", "_capture_profile", "_financial_anchor", "_prepare_guard_activation", "_copy_guard_activation_payload", "_LOAD_FIELDS", "_LOAD_DESCRIPTORS", "_PAPER_GUARD_SNAPSHOT", "_PROFILE_SOURCE_GUARDS") if positive else ()
+    namespace = globals()
+    rows.extend((namespace, name, namespace[name]) for name in (*common, *extra_names))
+    if positive:
+        rows.extend(_PROFILE_SOURCE_GUARDS)
+    return tuple(rows)
+
+
+_CONTROL_IMPORT_GUARDS = _capture_import_guards(positive=False)
+_POSITIVE_IMPORT_GUARDS = _capture_import_guards(positive=True)

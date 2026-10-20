@@ -1,0 +1,38 @@
+{
+  "utc": "2026-10-20T00:48:55.536107+00:00",
+  "source_paths": [
+    "src/trader_domain/clock_service.py",
+    "src/trader/admin/ctl/clock_service.py",
+    "src/trader/adapters/binance/client.py",
+    "src/trader/adapters/base/transport/signing.py",
+    "src/trader/adapters/binance/adapter.py",
+    "src/trader/adapters/binance/market_client.py",
+    "src/trader/marketdata/restmeter.py",
+    "src/trader/marketdata/clock_sync.py",
+    "src/trader/marketdata/session.py",
+    "src/trader/admin/ctl/market_real_wiring.py",
+    "src/trader/admin/ctl/real_wiring.py"
+  ],
+  "test_paths": [
+    "tests/unit/binance_read/rig.py",
+    "tests/unit/binance_read/test_warm_clock_probes.py",
+    "tests/unit/binance_read/test_loopback_faults.py",
+    "tests/contract/transport/test_session_clock.py",
+    "tests/unit/binance_market/rest_support.py",
+    "tests/unit/binance_market/test_shared_budgets.py",
+    "tests/unit/binance_market/test_exchange_now.py",
+    "tests/unit/marketdata/hubrig.py",
+    "tests/unit/marketdata/test_clock_sync.py",
+    "tests/unit/marketdata/test_hub_candles.py",
+    "tests/unit/marketdata/test_hub_api.py",
+    "tests/integration/marketdata/replay.py",
+    "tests/unit/ctl/test_real_wiring.py",
+    "tests/unit/ctl/test_market_real_wiring.py",
+    "tests/unit/marketdata/owned_clock_support.py",
+    "tests/unit/ctl/test_clock_hooks.py"
+  ],
+  "api_sha256": "127d1c7d42b780023325e51b552af6035f95e4b3c4c3c9eecf1b8e1a4e48343e",
+  "md_sha256": "9cd4ca0b3617a5d5e981f3694a216aa26fa8dbd8e73152167e6fb88ebbba6d36",
+  "plan_sha256": "d86334c3c58dca38b4efaf3e3c1992ebd8cd2397922bad65322c5f138a6ca22f",
+  "peer_sha256": "9f46bff398760953b7b89c68aaa2cf62d4ede54274d299f1294c7afeca3c1485"
+}

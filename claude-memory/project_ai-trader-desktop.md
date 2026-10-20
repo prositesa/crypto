@@ -11,6 +11,72 @@ metadata:
 LATEST 2026-10-19 ROUTER-FIRST RESUME, Codex win-naji/main successor session
 01a15413-2b0a-7552-9ff4-1858db01f3cc, SAME claim/shared files. HOME/CONNECTED,
 user says start router then complete everything; no gate waiver, no new lane/checkout.
+CURRENT 2026-10-20T00:48:55.536107+00:00 supersedes olderstatus. SAME R11/claim/Claude memory.
+  Additive clock bundled31b7902 committed+normalSYNC, selective64/64 EXACT
+  main d31b7902 / sync-state8a6d93fb includes SAME2Claude notes and actual93Win/
+  98Linux evidence. No test repetition or router deployment since that checkpoint.
+  NEXT one actual clock-hook migration, API127d1c7d/MD9cd4ca0b,
+  testpland86334c3, independentreview9f46bff3 FULLroot read.
+  Source pins30 exact. Original364c/7452/5309 pairs preserved before amendments.
+
+  EXACT OWNERSHIP only AFTER THIS CLAIM COMMIT+normalSYNC and rootadoption:
+  router_tests owns these11 existing sources, all other source paths FROZEN:
+    src/trader_domain/clock_service.py
+    src/trader/admin/ctl/clock_service.py
+    src/trader/adapters/binance/client.py
+    src/trader/adapters/base/transport/signing.py
+    src/trader/adapters/binance/adapter.py
+    src/trader/adapters/binance/market_client.py
+    src/trader/marketdata/restmeter.py
+    src/trader/marketdata/clock_sync.py
+    src/trader/marketdata/session.py
+    src/trader/admin/ctl/market_real_wiring.py
+    src/trader/admin/ctl/real_wiring.py
+  recorder_review owns these16 test paths only (last2 NEW):
+    tests/unit/binance_read/rig.py
+    tests/unit/binance_read/test_warm_clock_probes.py
+    tests/unit/binance_read/test_loopback_faults.py
+    tests/contract/transport/test_session_clock.py
+    tests/unit/binance_market/rest_support.py
+    tests/unit/binance_market/test_shared_budgets.py
+    tests/unit/binance_market/test_exchange_now.py
+    tests/unit/marketdata/hubrig.py
+    tests/unit/marketdata/test_clock_sync.py
+    tests/unit/marketdata/test_hub_candles.py
+    tests/unit/marketdata/test_hub_api.py
+    tests/integration/marketdata/replay.py
+    tests/unit/ctl/test_real_wiring.py
+    tests/unit/ctl/test_market_real_wiring.py
+    tests/unit/marketdata/owned_clock_support.py
+    tests/unit/ctl/test_clock_hooks.py
+  venues_review independent source/test/cache read; rootHF/SAME memory/Git/sync/
+  focused checks. Existing test_clock_service.py unchanged; affected regression
+  may execute it. No raw sample/provider donation or fake owned round for races.
+  One native service/read facade/client handler and prebuilt meter/window across
+  actual adapter/ClockSync/Hub/admin. Native stored identity guards, explicit
+  nullable credentials factory; L0 only in consumers/no reverse admin import.
+  Preserve config.clock_policy old runtime authority: validate BOTH ORIGINAL
+  full read settings/nestedpolicy and configpolicy before effective replacement,
+  before either transport factory; valid different policies use config.
+  Native quantization minimum500000ns measured honestly; historical1ns only
+  explicitly untrusted readonly arithmetic-unit reader, never runtime authority.
+  STALE separate counter, actual installs only, existing5..60s backoff; new single
+  stale completion anchor, mixed installed+stale no successful-round timestamp.
+  Owner clock invalidation after successful store control but BEFORE epoch/
+  restart/mono/mirrors; changed-epoch control likewise. _after mirrors only,
+  no token/flag, no rollback and no combined atomic all-source claim. Preserve
+  physical-error anchors, native floors/signing/read order and standalone close.
+
+  No implementation/check executed for this claim. Root must first snapshot
+  all924 tracked files and exact source/test originals after claim sync. Focused
+  changed-source/affected-runtime/architecture checks after source+test freeze;
+  unchanged69clock/StageA/purecash catalogues not repeated routinely. Full source
+  governing root/quality correctedUTC/full69incl18P/preludes/commonvirtualledger/
+  compiler/engine/currentENTRY/recheck/durability/fullR11gate+mutations and count
+  version compatibility debt remain. Same task/checkout/main/Claude memory;
+  useruntilactualcap ACTIVE, no lane/branch/pause/routine permission.
+
+
 CURRENT 2026-10-20T00:37:02.862261+00:00 supersedes olderstatus. SAME R11/claim/Claude memory.
   Native additive Binance clock bundle implemented AFTER claim2b2d69ce+normalSYNC,
   finitev2b3ffb7a1/aa6cae26 FULLroot+peer5ce6 read/all21pins and rootadoptione520a67b.

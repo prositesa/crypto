@@ -1,13 +1,13 @@
 {
   "schema": "r11-runtime-clock-hooks-independent-design-review-v1",
-  "observed_utc": "2026-10-20T00:41:46.396009+00:00",
-  "status": "FINITE_AMENDED_DESIGN_READ_CLOSED_NO_UNRESOLVED_BLOCKER_WITH_EXPLICIT_POLICY_COMPATIBILITY_WATCH",
+  "observed_utc": "2026-10-20T00:48:40.768110+00:00",
+  "status": "CLOSED_NO_FINITE_DESIGN_OR_MIGRATION_PLAN_BLOCKER_ROOT_CLAIM_ADOPTION_STILL_REQUIRED",
   "reviewer": "/root/venues_review",
   "contract": {
     "json": "runtime-clock-hooks-api.json",
-    "sha256": "7452026f50fec1695247a278093c5d5d92661e38e4c8a7ad621ddddd606945b5",
+    "sha256": "127d1c7d42b780023325e51b552af6035f95e4b3c4c3c9eecf1b8e1a4e48343e",
     "markdown": "runtime-clock-hooks-api.md",
-    "md_sha256": "b22b6173eefed14ce333e1d28abcab25c8e763b823bed441d91efab65a22c87c"
+    "md_sha256": "9cd4ca0b3617a5d5e981f3694a216aa26fa8dbd8e73152167e6fb88ebbba6d36"
   },
   "scope": "Full initial proposal and MD, exact owner-first amended delta, actual source seams and all30 pinned originals; no product code/test/helper execution or code authorization.",
   "all30_pins_independently_rehashed": true,
@@ -154,7 +154,7 @@
   },
   "compatibility_watch": {
     "id": "HOOK02",
-    "status": "ROOT_ADOPTION_OR_IMPLEMENTATION_CHOICE_MUST_REMAIN_EXPLICIT_NO_NEW_AUTHORITY_API",
+    "status": "RESOLVED_IN_FINAL_CONTRACT_PRESERVE_ORIGINAL_CONFIG_POLICY",
     "refs": [
       "src/trader/admin/ctl/market_real_wiring.py:122",
       "src/trader/admin/ctl/market_real_wiring.py:247",
@@ -162,11 +162,9 @@
       "src/trader/admin/ctl/clock_service.py:392"
     ],
     "finding": "Current runtime measures using config.clock_policy; native bundle consumes settings.clock_policy. Normal production constructs them equal, but public BinanceMarketWiring(config, read) can be supplied differing originals. Silently passing self._read into bundle would switch the historical authoritative runtime policy.",
-    "bounded_choices": [
-      "Preserve the exact original configured runtime policy when constructing the new diagnostic native settings/owner.",
-      "Or explicitly reject mismatched original policies before creating transports, with honest compatibility change and direct control."
-    ],
-    "no_threshold_or_default_change": true
+    "bounded_choices": "Historical alternatives superseded by final root resolution.",
+    "no_threshold_or_default_change": true,
+    "root_resolution": "Preserve actual original MarketConfig.clock_policy even when read/config validly differ. Pure admin effective settings helper strictly validates COMPLETE ORIGINAL read settings including nested policy and COMPLETE ORIGINAL config policy separately before replacement/default repair, then constructs detached settings before BOTH transport factories; no equality rejection/fallback."
   },
   "assessment": [
     {
@@ -231,5 +229,60 @@
     "This review is not a claim/adoption or code authorization. Source authors still require root exact ownership and sync.",
     "No existing-hook migration has been implemented or executed by this proposal.",
     "No combined atomic all-source publication, full temporal69/prelude certificate, quality correctedUTC/source authentication/current ENTRY or full R11 phase acceptance."
-  ]
+  ],
+  "final_migration_plan_review": {
+    "json": "runtime-clock-hooks-test-migration-plan.json",
+    "sha256": "d86334c3c58dca38b4efaf3e3c1992ebd8cd2397922bad65322c5f138a6ca22f",
+    "markdown": "runtime-clock-hooks-test-migration-plan.md",
+    "md_sha256": "9d79c5d7c19e6c03acd61ee2247530d479ab5f3a8e5df8b1e01735c11b51c36d",
+    "full_first_plan_and_final_delta_read": true,
+    "read_pins_independently_rehashed": 33,
+    "tracked_owned_test_paths": [
+      "tests/unit/binance_read/rig.py",
+      "tests/unit/binance_read/test_warm_clock_probes.py",
+      "tests/unit/binance_read/test_loopback_faults.py",
+      "tests/contract/transport/test_session_clock.py",
+      "tests/unit/binance_market/rest_support.py",
+      "tests/unit/binance_market/test_shared_budgets.py",
+      "tests/unit/binance_market/test_exchange_now.py",
+      "tests/unit/marketdata/hubrig.py",
+      "tests/unit/marketdata/test_clock_sync.py",
+      "tests/unit/marketdata/test_hub_candles.py",
+      "tests/unit/marketdata/test_hub_api.py",
+      "tests/integration/marketdata/replay.py",
+      "tests/unit/ctl/test_real_wiring.py",
+      "tests/unit/ctl/test_market_real_wiring.py",
+      "tests/unit/marketdata/owned_clock_support.py",
+      "tests/unit/ctl/test_clock_hooks.py"
+    ],
+    "new_paths": [
+      "tests/unit/marketdata/owned_clock_support.py",
+      "tests/unit/ctl/test_clock_hooks.py"
+    ],
+    "existing14_pins_exact_and_new2_absent": true,
+    "checks": [
+      "Native actual measurement/CAS sample inspection; no raw sample donation or fake reports.",
+      "Old negatives retain original rate/pool/candle/history/parser/signing/interval target with complete valid new collaborators.",
+      "Actual controlled production provider/service/controller fixture uses one meter/window over original fake ports, without pretending native bootstrap authority.",
+      "HC06 covers valid-store owner-first control, restart/mirror failures, once-only normal flow and invalid-empty reason no publication.",
+      "HC11 preserves original configured policy and every nonpolicy value; corrupt/missing original read or configured policy fails BEFORE BOTH factories.",
+      "Literal1ns only untrusted readonly L0 arithmetic; actual owned Q-1/Q/Q+1/147Q-1 and minimum500000ns use genuine quantized probes.",
+      "Accepted service test module remains unedited; rerun justified only as affected changed-source regression."
+    ],
+    "consumer_companion": {
+      "path": "runtime-clock-hooks-test-consumers.json",
+      "sha256": "e39be2c95bf54aed0823d1ade0630991b0fd52aea03a3c7c1c57da4bca2f97e2",
+      "helper_test_modules": 62,
+      "source_test_modules": 120,
+      "scope": "Hash/metadata and finite planning scope read; no independent re-enumeration of all graph edges, no dynamic completeness or collected-count claim."
+    },
+    "runtime": "UNRUN by reviewer; exact source claim/adoption still required."
+  },
+  "preserved_previous_design_review": {
+    "path": ".cache/p4-impl/R11/resume-20261019/runtime-clock-hooks-review-history/design-c69de711",
+    "json_sha256": "c69de7114989257db2ed2ac236e5b92e7c2120ee670ab168b43bf6df18089852",
+    "md_sha256": "0202576cdfbc3e926c1a51ce111899a8775f7692337329a590d11ea084c7fbf7",
+    "method": "Byte-exact active pair copied and verified before final amendment."
+  },
+  "cache_write_note": "Initial mkdir of a missing nested review-history parent failed before any active-pair write; corrected with parents=True. No product/test execution or evidence loss."
 }

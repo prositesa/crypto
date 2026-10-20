@@ -1,0 +1,193 @@
+{
+  "schema": "same-r11-enum-repaired-full-gate-independent-actual-review-v3",
+  "at": "2026-10-20T23:03:43.297366+00:00",
+  "status": "ACTUAL_READBACK_CLEAR_FINITE_CONFIGURED_RISK_PROJECTION_ONLY",
+  "acceptance": {
+    "path": ".cache/p4-impl/R11/resume-20261019/next-risk-projection-enum-full-gate-acceptance-v3.json",
+    "bytes": 63571,
+    "sha256": "c1ed7acc0257af3bdd758951315c335aca5f3140e76fee05348d91560e2a3047"
+  },
+  "readerExecution": {
+    "path": ".cache/p4-impl/R11/resume-20261019/next-risk-projection-full-gate-reader-v3/reader-actual-run2-execution.json",
+    "bytes": 1367,
+    "sha256": "67be6ff795e99941c4d674a68726eff0c27bdbc88f0e49196b9b66f2b57038a9",
+    "exit": 0
+  },
+  "evidence": {
+    "path": ".cache/p4-impl/R11/resume-20261019/next-risk-projection-full-gate-reader-v3/evidence-actual-run2.json",
+    "sha256": "9ef90fefd51bf1da02fbb25bce2edcd3ecff563985b9a9be0643ce90b4eec9bc"
+  },
+  "head": "15cd63c483aa5b4d8d368351f56619fc9e5c1838",
+  "fullFreeze": {
+    "path": ".cache/p4-impl/R11/resume-20261019/next-risk-projection-full-gate-freeze-v2.json",
+    "bytes": 151516,
+    "sha256": "afa8b8e80d6a5d2d0cd33c653eba3d41c030581781df0a151a94c8b265d8d3a3"
+  },
+  "gate": {
+    "directory": ".cache/linux-gate/R11-PAPER-RISK-PROJECTION/run-0002",
+    "outerExit": 0,
+    "verdict": "GREEN",
+    "counts": {
+      "pytest-A": {
+        "collect": 3,
+        "failed": 5,
+        "passed": 23438,
+        "skipped": 115
+      },
+      "pytest-B": {
+        "collect": 3,
+        "failed": 5,
+        "passed": 23438,
+        "skipped": 115
+      }
+    },
+    "raw6": {
+      "summary.json": {
+        "bytes": 1853,
+        "sha256": "691db93b8ab2baebeb30add91fede0f62abc7cf8af345191379ebeb739330d31"
+      },
+      "observed-ledger.json": {
+        "bytes": 7678,
+        "sha256": "02ce70ff9ca8fcb15a2b96df535656e9e3656c2629cf643e7e3dd621d69487fb"
+      },
+      "failures.json": {
+        "bytes": 9308,
+        "sha256": "a97610cec0a135be1152a1391f560ea3d8a3af95c3dc0602f71afc4e66a3fc4a"
+      },
+      "tools.log": {
+        "bytes": 8285,
+        "sha256": "834d1014bab3a73d2a863ed3c45ee9821ebd0207c5fc0cab5c8df2b89489743f"
+      },
+      "pytest-A.log": {
+        "bytes": 52355,
+        "sha256": "93e3b37b84c80237b232a3fcc589ee0b54b451dec7025c5843003b654331f630"
+      },
+      "pytest-B.log": {
+        "bytes": 52355,
+        "sha256": "70f04e7978adee0c0fcb67571140ac230168e6d8215d1512adead87bc645d735"
+      }
+    },
+    "ledgerSha256": "0e2b85488931d7e807baaccea0b5aee5a41385072fa241c0f6e15efbd2ef59aa",
+    "sameKnownFailureFingerprintsAndSkipsAsAccepted23358": true,
+    "knownMypyErrorsExactlySix": true,
+    "otherToolStepsExitZero": true,
+    "imageLocksBaselineUnchanged": true
+  },
+  "finite": {
+    "reusedIndependentRawAudit": {
+      "path": ".cache/p4-impl/R11/resume-20261019/next-risk-projection-enum-finite-v3-independent-raw-audit-v1.json",
+      "bytes": 19400,
+      "sha256": "d2f488c681d87bf537bbeac0a8df124533b5878a594ea9844d7dc64180629166"
+    },
+    "actualWindowsCases": 396,
+    "actualLinuxCases": 552,
+    "allSetupCallTeardownPassed": true,
+    "xmlCollectionIdsExact": true,
+    "original945SourceAndRuntimeMapsExact": true,
+    "onlyCurrentEpochDifference": "docs/HANDOFF.md",
+    "oldAcceptedCounts": [
+      363,
+      472
+    ],
+    "allOldAcceptedIdsPreserved": true,
+    "actualNewCommonIds": 33,
+    "actualNewNativeIds": 47,
+    "actualAdditionalPassesEachLeg": 80,
+    "commonCasesEachOS": 54,
+    "nativeCasesLinux": 119,
+    "historicalUnacceptedV2WindowsIdsIdentical": true,
+    "historicalUnacceptedV2Linux548RetainedPlusExactlyFourEnumIds": true
+  },
+  "diagnostics": {
+    "owner": {
+      "outerExit": 0,
+      "rawSummary": "GREEN",
+      "rawMarkersEqualReaderMeasured": true,
+      "healthyControl": "ACTIVE",
+      "eachActualHttpRequests": 1,
+      "attacksRejected": true,
+      "donorCalls": 0,
+      "borrowedTransportOpen": true,
+      "original945RunExact": true
+    },
+    "property": {
+      "outerExit": 0,
+      "rawSummary": "GREEN",
+      "rawMarkersEqualReaderMeasured": true,
+      "healthyControl": "ACTIVE",
+      "eachActualHttpRequests": 1,
+      "attacksRejected": true,
+      "donorCalls": 0,
+      "borrowedTransportOpen": true,
+      "original945RunExact": true
+    },
+    "enum": {
+      "outerExit": 0,
+      "rawSummary": "GREEN",
+      "rawMarkersEqualReaderMeasured": true,
+      "healthyControl": "ACTIVE",
+      "eachActualHttpRequests": 1,
+      "attacksRejected": true,
+      "donorCalls": 0,
+      "borrowedTransportOpen": true,
+      "original945RunExact": true
+    }
+  },
+  "history": {
+    "oldEnumOriginRed": {
+      "path": ".cache/p4-impl/R11/resume-20261019/next-risk-projection-enum-origin-known-red-v1.json",
+      "bytes": 6171,
+      "sha256": "1ff4bbc0da2556f7e215b7c7ac233a262de98a11c53d27e8945ecd05e2e0f844"
+    },
+    "actualOldDonorsOneAndRuntimeActivePreserved": true,
+    "old23434GateRemainsHistoricalFeatureFalse": true,
+    "propertyRedLinuxTestFailureStoppedWindowsRetained": true
+  },
+  "current945PinnedPathsExactBeforeAfter": true,
+  "actualOwnedFive": {
+    "src/trader_domain/paper_config.py": {
+      "bytes": 47289,
+      "sha256": "b6073b876d3545d6753a7982540554e6860f28e0410250ee41cd81f1e6708664"
+    },
+    "src/trader/risk/paper_config.py": {
+      "bytes": 65784,
+      "sha256": "3e032f5b80d9d8744fb8f78d31b2b2a60270a2df8117160b7c274907e29684dd"
+    },
+    "src/trader/admin/ctl/virtual_account.py": {
+      "bytes": 72329,
+      "sha256": "cc8f40951fb079cf381cf786ee890ce532e9e924a90f7c59457900f2429d0574"
+    },
+    "tests/unit/risk/test_paper_config_source.py": {
+      "bytes": 24779,
+      "sha256": "1748011bc6f45cb72601fa631dcf69a772e42b53a0a079150fc010e61ecd0b1c"
+    },
+    "tests/unit/ctl/test_paper_config_wiring.py": {
+      "bytes": 73273,
+      "sha256": "7dc626a37e4ac80411c97736c9ac08ef82b6c375e7bd4c5e83fea74c84acb9d4"
+    }
+  },
+  "readerValidatedInputFilesRehashed": 137,
+  "allReadInputBytesUnchanged": true,
+  "reviewerReadbackCorrection": {
+    "kind": "AUDIT_ONLY_JSON_FIELD_NAME",
+    "detail": "Initial independent readback completed raw6/signature/finite/XML/phase/ID checks then stopped at diagnostic outer exit key. Actual diagnostic schema uses exit_code; final raw diagnostic comparison uses that exact field. No product/test/helper failure or execution occurred."
+  },
+  "wholeR11Accepted": false,
+  "entryAccepted": false,
+  "feeSourceAccepted": false,
+  "current18PRiskConfigurationAccepted": false,
+  "bulkPublicationVerifiedByThisReview": false,
+  "remainingDebts": [
+    "Independent same-loop signing-negative after genuine healthy genesis.",
+    "Genuine exact positive ABA.",
+    "Effective RiskConfiguration/GuardFacts/CeilingSource/FeeSource/fee freshness/18P/ENTRY and fullR11."
+  ],
+  "actions": {
+    "functionalTestsOrProductChecksRun": false,
+    "readerOrHelpersExecuted": false,
+    "productImported": false,
+    "gitSyncProcessActions": false,
+    "sharedOrTrackedWrites": false
+  },
+  "scope": "Bounded independent stdlib read/hash/raw JSON marker/XML/phase/ID audit of completed actual runs and prior accepted known ledger. No claim known failures disappeared, full sys.modules was inspected or pending bulk publication exists."
+}

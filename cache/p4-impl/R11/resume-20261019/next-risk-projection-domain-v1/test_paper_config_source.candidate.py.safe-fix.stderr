@@ -1,0 +1,217 @@
+line-too-long: Line too long (104 > 100)
+   --> tests\unit\risk\test_paper_config_source.py:336:101
+    |
+334 |             authority_margin_ns=cast("int", values["risk.guard.authority_margin_ms"]) * NS_PER_MS,
+335 |             fence_margin=cast("Decimal", values["risk.guard.fence_margin"]),
+336 |             depth_snapshot_max_age_ns=cast("int", values["data.max_age_ms.depth_snapshot"]) * NS_PER_MS,
+    |                                                                                                     ^^^^
+337 |             instrument_max_age_ns=cast("int", values["data.max_age_ms.instrument_spec"]) * NS_PER_MS,
+338 |             account_max_age_ns=cast("int", values["recon.account_max_age_ms"]) * NS_PER_MS,
+    |
+
+line-too-long: Line too long (101 > 100)
+   --> tests\unit\risk\test_paper_config_source.py:337:101
+    |
+335 |             fence_margin=cast("Decimal", values["risk.guard.fence_margin"]),
+336 |             depth_snapshot_max_age_ns=cast("int", values["data.max_age_ms.depth_snapshot"]) * NS_PER_MS,
+337 |             instrument_max_age_ns=cast("int", values["data.max_age_ms.instrument_spec"]) * NS_PER_MS,
+    |                                                                                                     ^
+338 |             account_max_age_ns=cast("int", values["recon.account_max_age_ms"]) * NS_PER_MS,
+339 |             execution_verdict_max_age_ns=cast("int", values["exec.risk.max_verdict_age_ms"]) * NS_PER_MS,
+    |
+
+line-too-long: Line too long (105 > 100)
+   --> tests\unit\risk\test_paper_config_source.py:339:101
+    |
+337 |             instrument_max_age_ns=cast("int", values["data.max_age_ms.instrument_spec"]) * NS_PER_MS,
+338 |             account_max_age_ns=cast("int", values["recon.account_max_age_ms"]) * NS_PER_MS,
+339 |             execution_verdict_max_age_ns=cast("int", values["exec.risk.max_verdict_age_ms"]) * NS_PER_MS,
+    |                                                                                                     ^^^^^
+340 |             intent_ttl_ns=cast("int", values["exec.intent.ttl_s"]) * NS_PER_S,
+341 |         ),
+    |
+
+line-too-long: Line too long (119 > 100)
+   --> tests\unit\risk\test_paper_config_source.py:354:101
+    |
+354 | def _risk_row(key: str, *, version: int, text: str, actor: Literal["HUMAN", "SYSTEM"] = "HUMAN") -> PaperRiskRowOrigin:
+    |                                                                                                     ^^^^^^^^^^^^^^^^^^^
+355 |     kind = next(origin.type_name for origin in _risk_selection().origins if origin.key == key)
+356 |     return PaperRiskRowOrigin(
+    |
+
+line-too-long: Line too long (126 > 100)
+   --> tests\unit\risk\test_paper_config_source.py:364:101
+    |
+363 | def test_risk_record_and_payload_fields_are_required_without_fee_only_fallback() -> None:
+364 |     for kind in (PaperRiskRowOrigin, PaperRiskKeyOrigin, PaperRiskControls, PaperRiskSelection, PaperConfigActivationPayload):
+    |                                                                                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^
+365 |         assert all(value.default is Parameter.empty for value in signature(kind).parameters.values())
+366 |     assert "risk_selection" in signature(PaperConfigActivationPayload).parameters
+    |
+
+line-too-long: Line too long (101 > 100)
+   --> tests\unit\risk\test_paper_config_source.py:365:101
+    |
+363 | def test_risk_record_and_payload_fields_are_required_without_fee_only_fallback() -> None:
+364 |     for kind in (PaperRiskRowOrigin, PaperRiskKeyOrigin, PaperRiskControls, PaperRiskSelection, PaperConfigActivationPayload):
+365 |         assert all(value.default is Parameter.empty for value in signature(kind).parameters.values())
+    |                                                                                                     ^
+366 |     assert "risk_selection" in signature(PaperConfigActivationPayload).parameters
+367 |     assert tuple(origin.key for origin in _risk_selection().origins) == (*LIMIT_KEYS, *METHOD_KEYS, *PAPER_RISK_CONTROL_KEYS)
+    |
+
+line-too-long: Line too long (125 > 100)
+   --> tests\unit\risk\test_paper_config_source.py:367:101
+    |
+365 |         assert all(value.default is Parameter.empty for value in signature(kind).parameters.values())
+366 |     assert "risk_selection" in signature(PaperConfigActivationPayload).parameters
+367 |     assert tuple(origin.key for origin in _risk_selection().origins) == (*LIMIT_KEYS, *METHOD_KEYS, *PAPER_RISK_CONTROL_KEYS)
+    |                                                                                                     ^^^^^^^^^^^^^^^^^^^^^^^^^
+
+line-too-long: Line too long (113 > 100)
+   --> tests\unit\risk\test_paper_config_source.py:379:101
+    |
+377 |     assert copied.method is not original.method
+378 |     assert copied.controls is not original.controls
+379 |     for mine, theirs in zip(copied.configured_limits.families, original.configured_limits.families, strict=True):
+    |                                                                                                     ^^^^^^^^^^^^^
+380 |         assert mine is not theirs
+381 |         assert vars(mine) is not vars(theirs)
+    |
+
+line-too-long: Line too long (131 > 100)
+   --> tests\unit\risk\test_paper_config_source.py:384:101
+    |
+382 |         assert mine.max_risk_fraction.as_tuple() == theirs.max_risk_fraction.as_tuple()
+383 |     assert copied.method.ewma_lambda.hex() == original.method.ewma_lambda.hex()
+384 |     assert copied.controls.execution_verdict_max_age_ns == cast("int", REGISTRY_VALUES["exec.risk.max_verdict_age_ms"]) * NS_PER_MS
+    |                                                                                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+385 |     assert copied.method.verdict_max_age_ms == REGISTRY_VALUES["risk.inv.verdict_max_age_ms"]
+386 |     before = original.configured_limits.max_risk_per_trade_fraction.as_tuple()
+    |
+
+line-too-long: Line too long (126 > 100)
+   --> tests\unit\risk\test_paper_config_source.py:390:101
+    |
+388 |     object.__setattr__(copied.controls, "fence_margin", D("0"))
+389 |     assert original.configured_limits.max_risk_per_trade_fraction.as_tuple() == before
+390 |     assert original.controls.fence_margin.as_tuple() == cast("Decimal", REGISTRY_VALUES["risk.guard.fence_margin"]).as_tuple()
+    |                                                                                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+line-too-long: Line too long (199 > 100)
+   --> tests\unit\risk\test_paper_config_source.py:393:101
+    |
+393 | …list-families", "text-enum", "family-dict", "int-ewma", "nan-ewma", "live-status", "missing-field", "extra-field"])
+    |                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+394 | …tr) -> None:
+395 | …
+    |
+
+line-too-long: Line too long (117 > 100)
+   --> tests\unit\risk\test_paper_config_source.py:409:101
+    |
+407 |         limits["drawdown_breach_action"] = original.configured_limits.drawdown_breach_action.value
+408 |     elif attack == "family-dict":
+409 |         limits["families"] = (vars(original.configured_limits.families[0]), *original.configured_limits.families[1:])
+    |                                                                                                     ^^^^^^^^^^^^^^^^^
+410 |     elif attack == "int-ewma":
+411 |         method["ewma_lambda"] = 1
+    |
+
+line-too-long: Line too long (152 > 100)
+   --> tests\unit\risk\test_paper_config_source.py:433:101
+    |
+431 | …r_trade_fraction", represented)
+432 | …
+433 | …n, default_value=represented) if origin.key == key else origin for origin in right.origins))
+    |                                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+434 | …  # BaseModel equality erases this distinction.
+435 | …
+    |
+
+line-too-long: Line too long (107 > 100)
+   --> tests\unit\risk\test_paper_config_source.py:434:101
+    |
+432 |     key = "risk.limits.max_risk_per_trade_fraction"
+433 |     object.__setattr__(right, "origins", tuple(replace(origin, default_value=represented) if origin.key == key else origin for origin…
+434 |     assert right.configured_limits == left.configured_limits  # BaseModel equality erases this distinction.
+    |                                                                                                     ^^^^^^^
+435 |     assert not same_paper_risk_selection(left, right)
+436 |     assert represented.as_tuple() != value.as_tuple()
+    |
+
+line-too-long: Line too long (110 > 100)
+   --> tests\unit\risk\test_paper_config_source.py:444:101
+    |
+442 |     older = _risk_row(key, version=1, text=" old malformed JSON stays literal ")
+443 |     latest = _risk_row(key, version=2, text='"' + str(REGISTRY_VALUES[key]) + '"')
+444 |     original = replace(original, configured_limits=make_limits(status=LimitSetStatus.USER_SET), origins=tuple(
+    |                                                                                                     ^^^^^^^^^^
+445 |         replace(origin, source="CONFIG_ROW", selected_version=2, history=(latest, older), selected_history_index=0)
+446 |         if origin.key == key else origin for origin in original.origins
+    |
+
+line-too-long: Line too long (115 > 100)
+   --> tests\unit\risk\test_paper_config_source.py:445:101
+    |
+443 |     latest = _risk_row(key, version=2, text='"' + str(REGISTRY_VALUES[key]) + '"')
+444 |     original = replace(original, configured_limits=make_limits(status=LimitSetStatus.USER_SET), origins=tuple(
+445 |         replace(origin, source="CONFIG_ROW", selected_version=2, history=(latest, older), selected_history_index=0)
+    |                                                                                                     ^^^^^^^^^^^^^^^
+446 |         if origin.key == key else origin for origin in original.origins
+447 |     ))
+    |
+
+line-too-long: Line too long (174 > 100)
+   --> tests\unit\risk\test_paper_config_source.py:457:101
+    |
+457 | …thod-row", "unknown-key", "missing-key", "duplicate-key", "default-kind", "type-label", "class-label"])
+    |                               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+458 | …_labels(attack: str) -> None:
+459 | …
+    |
+
+line-too-long: Line too long (144 > 100)
+   --> tests\unit\risk\test_paper_config_source.py:462:101
+    |
+460 | …
+461 | …d-row"):
+462 | …else PAPER_RISK_CONTROL_KEYS[0] if attack == "guard-system" else next(iter(METHOD_KEYS))
+    |                                              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+463 | …s) if origin.key == key)
+464 | …ttack == "method-row" else "SYSTEM"
+    |
+
+line-too-long: Line too long (131 > 100)
+   --> tests\unit\risk\test_paper_config_source.py:466:101
+    |
+464 |         actor: Literal["HUMAN", "SYSTEM"] = "HUMAN" if attack == "method-row" else "SYSTEM"
+465 |         row = _risk_row(key, version=1, text="inspection only", actor=actor)
+466 |         origins[index] = replace(origins[index], source="CONFIG_ROW", selected_version=1, history=(row,), selected_history_index=0)
+    |                                                                                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+467 |     elif attack == "unknown-key":
+468 |         origins[0] = replace(origins[0], key="risk.limits.unregistered")
+    |
+
+line-too-long: Line too long (114 > 100)
+   --> tests\unit\risk\test_paper_config_source.py:483:101
+    |
+483 | @pytest.mark.parametrize("attack", ["bool", "fractional-unit", "negative-margin", "unit-margin", "contradiction"])
+    |                                                                                                     ^^^^^^^^^^^^^^
+484 | def test_risk_controls_preserve_native_units_ranges_and_existing_consistency(attack: str) -> None:
+485 |     controls = _risk_selection().controls
+    |
+
+line-too-long: Line too long (113 > 100)
+   --> tests\unit\risk\test_paper_config_source.py:495:101
+    |
+493 |         controls = replace(controls, fence_margin=D("1"))
+494 |     else:
+495 |         controls = replace(controls, depth_snapshot_max_age_ns=controls.execution_verdict_max_age_ns + NS_PER_MS)
+    |                                                                                                     ^^^^^^^^^^^^^
+496 |     with pytest.raises(BAD_GRAPH):
+497 |         copy_paper_risk_controls(controls)
+    |
+
+Found 22 errors (1 fixed, 21 remaining).

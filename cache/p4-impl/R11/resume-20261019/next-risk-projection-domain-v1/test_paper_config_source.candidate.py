@@ -17,6 +17,7 @@ from trader.config.keys import PHASE_4_KEYS
 from trader.risk import paper_config as custody
 from trader.risk.paper_config import PaperConfigurationUnavailable
 from trader.risk.virtual_account import _OwnedVirtual
+from trader_domain.clock import NS_PER_MS, NS_PER_S
 from trader_domain.paper_config import (
     PAPER_RISK_CONTROL_KEYS,
     PAPER_RISK_KEYS,
@@ -42,7 +43,6 @@ from trader_domain.paper_config import (
     copy_paper_risk_selection,
     same_paper_risk_selection,
 )
-from trader_domain.clock import NS_PER_MS, NS_PER_S
 from trader_domain.risk_intent import RiskBook
 from trader_domain.risk_limits import LIMIT_KEYS, METHOD_KEYS, LimitSetStatus
 
@@ -327,44 +327,77 @@ def _risk_selection() -> PaperRiskSelection:
     keys = {key.name: key for key in PHASE_4_KEYS}
     values = REGISTRY_VALUES
     return PaperRiskSelection(
-        book=RiskBook.PAPER, source_kind="PAPER_CONFIGURED_MODEL",
-        configured_limits=make_limits(), method=make_method(),
+        book=RiskBook.PAPER,
+        source_kind="PAPER_CONFIGURED_MODEL",
+        configured_limits=make_limits(),
+        method=make_method(),
         controls=PaperRiskControls(
             facts_max_age_ns=cast("int", values["risk.guard.facts_max_age_ms"]) * NS_PER_MS,
             authority_margin_ns=cast("int", values["risk.guard.authority_margin_ms"]) * NS_PER_MS,
             fence_margin=cast("Decimal", values["risk.guard.fence_margin"]),
-            depth_snapshot_max_age_ns=cast("int", values["data.max_age_ms.depth_snapshot"]) * NS_PER_MS,
-            instrument_max_age_ns=cast("int", values["data.max_age_ms.instrument_spec"]) * NS_PER_MS,
+            depth_snapshot_max_age_ns=cast("int", values["data.max_age_ms.depth_snapshot"])
+            * NS_PER_MS,
+            instrument_max_age_ns=cast("int", values["data.max_age_ms.instrument_spec"])
+            * NS_PER_MS,
             account_max_age_ns=cast("int", values["recon.account_max_age_ms"]) * NS_PER_MS,
-            execution_verdict_max_age_ns=cast("int", values["exec.risk.max_verdict_age_ms"]) * NS_PER_MS,
+            execution_verdict_max_age_ns=cast("int", values["exec.risk.max_verdict_age_ms"])
+            * NS_PER_MS,
             intent_ttl_ns=cast("int", values["exec.intent.ttl_s"]) * NS_PER_S,
         ),
         origins=tuple(
             PaperRiskKeyOrigin(
-                key=name, key_class=cast('Literal["H", "C"]', keys[name].cls.value),
-                type_name=keys[name].type_name, default_kind="VALUE",
+                key=name,
+                key_class=cast('Literal["H", "C"]', keys[name].cls.value),
+                type_name=keys[name].type_name,
+                default_kind="VALUE",
                 default_value=cast("PaperRiskValue", keys[name].default.value),
-                registry_source=keys[name].source, selected_version=0,
-                source="REGISTRY_DEFAULT", history=(), selected_history_index=None,
-            ) for name in PAPER_RISK_KEYS
+                registry_source=keys[name].source,
+                selected_version=0,
+                source="REGISTRY_DEFAULT",
+                history=(),
+                selected_history_index=None,
+            )
+            for name in PAPER_RISK_KEYS
         ),
     )
 
 
-def _risk_row(key: str, *, version: int, text: str, actor: Literal["HUMAN", "SYSTEM"] = "HUMAN") -> PaperRiskRowOrigin:
+def _risk_row(
+    key: str, *, version: int, text: str, actor: Literal["HUMAN", "SYSTEM"] = "HUMAN"
+) -> PaperRiskRowOrigin:
     kind = next(origin.type_name for origin in _risk_selection().origins if origin.key == key)
     return PaperRiskRowOrigin(
-        key=key, key_class="H", type_name=kind, value_json=text, version=version,
-        ts_utc_ns=version, actor_kind=actor, actor_role=None, actor_episode_id=None,
-        rationale="original declared metadata only", evidence_refs=("fixture:original",),
+        key=key,
+        key_class="H",
+        type_name=kind,
+        value_json=text,
+        version=version,
+        ts_utc_ns=version,
+        actor_kind=actor,
+        actor_role=None,
+        actor_episode_id=None,
+        rationale="original declared metadata only",
+        evidence_refs=("fixture:original",),
     )
 
 
 def test_risk_record_and_payload_fields_are_required_without_fee_only_fallback() -> None:
-    for kind in (PaperRiskRowOrigin, PaperRiskKeyOrigin, PaperRiskControls, PaperRiskSelection, PaperConfigActivationPayload):
-        assert all(value.default is Parameter.empty for value in signature(kind).parameters.values())
+    for kind in (
+        PaperRiskRowOrigin,
+        PaperRiskKeyOrigin,
+        PaperRiskControls,
+        PaperRiskSelection,
+        PaperConfigActivationPayload,
+    ):
+        assert all(
+            value.default is Parameter.empty for value in signature(kind).parameters.values()
+        )
     assert "risk_selection" in signature(PaperConfigActivationPayload).parameters
-    assert tuple(origin.key for origin in _risk_selection().origins) == (*LIMIT_KEYS, *METHOD_KEYS, *PAPER_RISK_CONTROL_KEYS)
+    assert tuple(origin.key for origin in _risk_selection().origins) == (
+        *LIMIT_KEYS,
+        *METHOD_KEYS,
+        *PAPER_RISK_CONTROL_KEYS,
+    )
 
 
 def test_risk_copy_detaches_models_families_controls_and_keeps_exact_native_leaves() -> None:
@@ -376,21 +409,44 @@ def test_risk_copy_detaches_models_families_controls_and_keeps_exact_native_leav
     assert vars(copied.configured_limits) is not vars(original.configured_limits)
     assert copied.method is not original.method
     assert copied.controls is not original.controls
-    for mine, theirs in zip(copied.configured_limits.families, original.configured_limits.families, strict=True):
+    for mine, theirs in zip(
+        copied.configured_limits.families, original.configured_limits.families, strict=True
+    ):
         assert mine is not theirs
         assert vars(mine) is not vars(theirs)
         assert mine.max_risk_fraction.as_tuple() == theirs.max_risk_fraction.as_tuple()
     assert copied.method.ewma_lambda.hex() == original.method.ewma_lambda.hex()
-    assert copied.controls.execution_verdict_max_age_ns == cast("int", REGISTRY_VALUES["exec.risk.max_verdict_age_ms"]) * NS_PER_MS
+    assert (
+        copied.controls.execution_verdict_max_age_ns
+        == cast("int", REGISTRY_VALUES["exec.risk.max_verdict_age_ms"]) * NS_PER_MS
+    )
     assert copied.method.verdict_max_age_ms == REGISTRY_VALUES["risk.inv.verdict_max_age_ms"]
     before = original.configured_limits.max_risk_per_trade_fraction.as_tuple()
     object.__setattr__(copied.configured_limits, "max_risk_per_trade_fraction", D("1"))
     object.__setattr__(copied.controls, "fence_margin", D("0"))
     assert original.configured_limits.max_risk_per_trade_fraction.as_tuple() == before
-    assert original.controls.fence_margin.as_tuple() == cast("Decimal", REGISTRY_VALUES["risk.guard.fence_margin"]).as_tuple()
+    assert (
+        original.controls.fence_margin.as_tuple()
+        == cast("Decimal", REGISTRY_VALUES["risk.guard.fence_margin"]).as_tuple()
+    )
 
 
-@pytest.mark.parametrize("attack", ["bool-count", "float-decimal", "text-decimal", "list-families", "text-enum", "family-dict", "int-ewma", "nan-ewma", "live-status", "missing-field", "extra-field"])
+@pytest.mark.parametrize(
+    "attack",
+    [
+        "bool-count",
+        "float-decimal",
+        "text-decimal",
+        "list-families",
+        "text-enum",
+        "family-dict",
+        "int-ewma",
+        "nan-ewma",
+        "live-status",
+        "missing-field",
+        "extra-field",
+    ],
+)
 def test_risk_copy_rejects_raw_model_coercion_or_incomplete_native_storage(attack: str) -> None:
     original = _risk_selection()
     limits = vars(original.configured_limits)
@@ -406,7 +462,10 @@ def test_risk_copy_rejects_raw_model_coercion_or_incomplete_native_storage(attac
     elif attack == "text-enum":
         limits["drawdown_breach_action"] = original.configured_limits.drawdown_breach_action.value
     elif attack == "family-dict":
-        limits["families"] = (vars(original.configured_limits.families[0]), *original.configured_limits.families[1:])
+        limits["families"] = (
+            vars(original.configured_limits.families[0]),
+            *original.configured_limits.families[1:],
+        )
     elif attack == "int-ewma":
         method["ewma_lambda"] = 1
     elif attack == "nan-ewma":
@@ -430,8 +489,17 @@ def test_risk_comparator_distinguishes_equal_decimal_values_with_different_expon
     represented = D((parts.sign, (*parts.digits, 0), parts.exponent - 1))
     object.__setattr__(right.configured_limits, "max_risk_per_trade_fraction", represented)
     key = "risk.limits.max_risk_per_trade_fraction"
-    object.__setattr__(right, "origins", tuple(replace(origin, default_value=represented) if origin.key == key else origin for origin in right.origins))
-    assert right.configured_limits == left.configured_limits  # BaseModel equality erases this distinction.
+    object.__setattr__(
+        right,
+        "origins",
+        tuple(
+            replace(origin, default_value=represented) if origin.key == key else origin
+            for origin in right.origins
+        ),
+    )
+    assert (
+        right.configured_limits == left.configured_limits
+    )  # BaseModel equality erases this distinction.
     assert not same_paper_risk_selection(left, right)
     assert represented.as_tuple() != value.as_tuple()
 
@@ -441,10 +509,22 @@ def test_risk_selected_equal_default_row_keeps_user_status_and_original_history_
     key = "risk.limits.max_risk_per_trade_fraction"
     older = _risk_row(key, version=1, text=" old malformed JSON stays literal ")
     latest = _risk_row(key, version=2, text='"' + str(REGISTRY_VALUES[key]) + '"')
-    original = replace(original, configured_limits=make_limits(status=LimitSetStatus.USER_SET), origins=tuple(
-        replace(origin, source="CONFIG_ROW", selected_version=2, history=(latest, older), selected_history_index=0)
-        if origin.key == key else origin for origin in original.origins
-    ))
+    original = replace(
+        original,
+        configured_limits=make_limits(status=LimitSetStatus.USER_SET),
+        origins=tuple(
+            replace(
+                origin,
+                source="CONFIG_ROW",
+                selected_version=2,
+                history=(latest, older),
+                selected_history_index=0,
+            )
+            if origin.key == key
+            else origin
+            for origin in original.origins
+        ),
+    )
     copied = copy_paper_risk_selection(original)
     selected = next(origin for origin in copied.origins if origin.key == key)
     assert copied.configured_limits.status is LimitSetStatus.USER_SET
@@ -454,16 +534,41 @@ def test_risk_selected_equal_default_row_keeps_user_status_and_original_history_
     assert selected.history[0] is not latest
 
 
-@pytest.mark.parametrize("attack", ["limit-system", "guard-system", "method-row", "unknown-key", "missing-key", "duplicate-key", "default-kind", "type-label", "class-label"])
+@pytest.mark.parametrize(
+    "attack",
+    [
+        "limit-system",
+        "guard-system",
+        "method-row",
+        "unknown-key",
+        "missing-key",
+        "duplicate-key",
+        "default-kind",
+        "type-label",
+        "class-label",
+    ],
+)
 def test_risk_origins_require_finite_classes_history_and_truthful_actor_labels(attack: str) -> None:
     original = _risk_selection()
     origins = list(original.origins)
     if attack in ("limit-system", "guard-system", "method-row"):
-        key = LIMIT_KEYS[0] if attack == "limit-system" else PAPER_RISK_CONTROL_KEYS[0] if attack == "guard-system" else next(iter(METHOD_KEYS))
+        key = (
+            LIMIT_KEYS[0]
+            if attack == "limit-system"
+            else PAPER_RISK_CONTROL_KEYS[0]
+            if attack == "guard-system"
+            else next(iter(METHOD_KEYS))
+        )
         index = next(i for i, origin in enumerate(origins) if origin.key == key)
         actor: Literal["HUMAN", "SYSTEM"] = "HUMAN" if attack == "method-row" else "SYSTEM"
         row = _risk_row(key, version=1, text="inspection only", actor=actor)
-        origins[index] = replace(origins[index], source="CONFIG_ROW", selected_version=1, history=(row,), selected_history_index=0)
+        origins[index] = replace(
+            origins[index],
+            source="CONFIG_ROW",
+            selected_version=1,
+            history=(row,),
+            selected_history_index=0,
+        )
     elif attack == "unknown-key":
         origins[0] = replace(origins[0], key="risk.limits.unregistered")
     elif attack == "missing-key":
@@ -480,7 +585,9 @@ def test_risk_origins_require_finite_classes_history_and_truthful_actor_labels(a
         copy_paper_risk_selection(replace(original, origins=tuple(origins)))
 
 
-@pytest.mark.parametrize("attack", ["bool", "fractional-unit", "negative-margin", "unit-margin", "contradiction"])
+@pytest.mark.parametrize(
+    "attack", ["bool", "fractional-unit", "negative-margin", "unit-margin", "contradiction"]
+)
 def test_risk_controls_preserve_native_units_ranges_and_existing_consistency(attack: str) -> None:
     controls = _risk_selection().controls
     if attack == "bool":
@@ -492,7 +599,9 @@ def test_risk_controls_preserve_native_units_ranges_and_existing_consistency(att
     elif attack == "unit-margin":
         controls = replace(controls, fence_margin=D("1"))
     else:
-        controls = replace(controls, depth_snapshot_max_age_ns=controls.execution_verdict_max_age_ns + NS_PER_MS)
+        controls = replace(
+            controls, depth_snapshot_max_age_ns=controls.execution_verdict_max_age_ns + NS_PER_MS
+        )
     with pytest.raises(BAD_GRAPH):
         copy_paper_risk_controls(controls)
 

@@ -9,16 +9,24 @@ Final-time, activation and view constructors perform no graph work or I/O.
 from dataclasses import dataclass, fields, is_dataclass
 from decimal import Decimal
 from enum import StrEnum
-from typing import Final, Literal, cast
-
 from math import isfinite
 from types import GetSetDescriptorType
+from typing import Final, Literal, cast
 
 from pydantic import BaseModel
 
 from trader_domain.candles import Timeframe
+from trader_domain.clock import (
+    NS_PER_MS,
+    NS_PER_S,
+    ClockBracketRead,
+    ClockOffsetSnapshot,
+    ClockOffsetState,
+    OffsetReason,
+)
 from trader_domain.contract_family import ContractFamily
 from trader_domain.exchange_models import MarginType
+from trader_domain.risk_intent import RiskBook
 from trader_domain.risk_limits import (
     FAMILY_LIMIT_NAMES,
     LIMIT_FAMILIES,
@@ -33,16 +41,6 @@ from trader_domain.risk_limits import (
     RiskMethod,
     family_key,
 )
-
-from trader_domain.clock import (
-    NS_PER_MS,
-    NS_PER_S,
-    ClockBracketRead,
-    ClockOffsetSnapshot,
-    ClockOffsetState,
-    OffsetReason,
-)
-from trader_domain.risk_intent import RiskBook
 from trader_domain.venues import VenueId
 from trader_domain.virtual_account import VirtualGenesis, VirtualSeedOrigin
 
@@ -130,8 +128,13 @@ class PaperFeeSelection:
 
 
 type PaperRiskValue = (
-    bool | int | Decimal | str | DrawdownAction
-    | tuple[ContractFamily, ...] | tuple[MarginType, ...]
+    bool
+    | int
+    | Decimal
+    | str
+    | DrawdownAction
+    | tuple[ContractFamily, ...]
+    | tuple[MarginType, ...]
 )
 
 PAPER_RISK_CONTROL_KEYS: Final = (
@@ -148,27 +151,47 @@ PAPER_RISK_KEYS: Final = (*LIMIT_KEYS, *METHOD_KEYS, *PAPER_RISK_CONTROL_KEYS)
 
 # I-JSON's exact integer range is a representation bound, never a configured default.
 _MAX_JSON_INTEGER: Final = (1 << 53) - 1
-_BASE_MODEL_DICT_DESCRIPTOR: Final = cast(
-    "GetSetDescriptorType", BaseModel.__dict__["__dict__"]
-)
+_BASE_MODEL_DICT_DESCRIPTOR: Final = cast("GetSetDescriptorType", BaseModel.__dict__["__dict__"])
 _LIMIT_FROM_VALUES: Final = RiskLimitSet.from_values
 _METHOD_FROM_VALUES: Final = RiskMethod.from_values
 _LIMIT_MODEL_FIELDS: Final = ("status", *SCALAR_LIMIT_FIELDS, "families")
 _METHOD_MODEL_FIELDS: Final = (*METHOD_KEYS.values(), "ewma_lambda")
 _FAMILY_MODEL_FIELDS: Final = ("family", *FAMILY_LIMIT_NAMES)
 _LIMIT_INTEGER_FIELDS: Final = (
-    "max_open_positions", "max_leverage", "loss_velocity_window_s",
-    "max_consecutive_losses", "data_outage_trip_s", "data_outage_trip_episodes",
-    "ai_invalid_trip_count", "ai_malformed_trip_count", "engine_fault_trip_count",
-    "min_time_to_delivery_s", "tradfi_pre_close_cutoff_s", "new_listing_cooldown_hours",
+    "max_open_positions",
+    "max_leverage",
+    "loss_velocity_window_s",
+    "max_consecutive_losses",
+    "data_outage_trip_s",
+    "data_outage_trip_episodes",
+    "ai_invalid_trip_count",
+    "ai_malformed_trip_count",
+    "engine_fault_trip_count",
+    "min_time_to_delivery_s",
+    "tradfi_pre_close_cutoff_s",
+    "new_listing_cooldown_hours",
 )
 _METHOD_INTEGER_FIELDS: Final = (
-    "vol_half_life_bars", "vol_reference_days", "min_1h_bars", "corr_1h_bars",
-    "corr_1h_min_bars", "corr_1d_bars", "corr_1d_min_bars", "cvar_max_days",
-    "cvar_min_days", "funding_intervals", "kelly_n_min", "kelly_step_up_period_s",
-    "kelly_recent_trades", "martingale_window_s", "verdict_max_age_ms",
-    "brake_streak_losses", "brake_resume_trades", "brake_session_window_s",
-    "trip_ai_window_s", "trip_engine_window_s",
+    "vol_half_life_bars",
+    "vol_reference_days",
+    "min_1h_bars",
+    "corr_1h_bars",
+    "corr_1h_min_bars",
+    "corr_1d_bars",
+    "corr_1d_min_bars",
+    "cvar_max_days",
+    "cvar_min_days",
+    "funding_intervals",
+    "kelly_n_min",
+    "kelly_step_up_period_s",
+    "kelly_recent_trades",
+    "martingale_window_s",
+    "verdict_max_age_ms",
+    "brake_streak_losses",
+    "brake_resume_trades",
+    "brake_session_window_s",
+    "trip_ai_window_s",
+    "trip_engine_window_s",
 )
 _RISK_DURATION_FIELDS: Final = (
     ("facts_max_age_ns", NS_PER_MS, 1),
@@ -552,7 +575,9 @@ def _risk_decimal(value: object) -> Decimal:
     return Decimal((parts.sign, parts.digits, parts.exponent))
 
 
-def _risk_enum_tuple[E: StrEnum](value: object, kind: type[E], allowed: tuple[E, ...]) -> tuple[E, ...]:
+def _risk_enum_tuple[E: StrEnum](
+    value: object, kind: type[E], allowed: tuple[E, ...]
+) -> tuple[E, ...]:
     items = _tuple(value)
     if not items or any(type(item) is not kind for item in items):
         raise TypeError("paper risk lists require a native tuple of exact enum members")
@@ -563,21 +588,20 @@ def _risk_enum_tuple[E: StrEnum](value: object, kind: type[E], allowed: tuple[E,
 
 def _risk_field_kind(name: str, *, method: bool = False) -> str:
     if method:
-        if name == "stats_timeframe":
-            return "str"
-        return "int" if name in _METHOD_INTEGER_FIELDS else "decimal"
+        return "str" if name == "stats_timeframe" else "int" if name in _METHOD_INTEGER_FIELDS else "decimal"
     if name in _LIMIT_INTEGER_FIELDS or name == "max_leverage":
-        return "int"
-    if name == "allowed_families":
-        return "list[enum:ContractFamily]"
-    if name == "allowed_margin_types":
-        return "list[enum:MarginType]"
-    if name == "drawdown_breach_action":
-        return "enum:DrawdownAction"
-    if name == "tradfi_closed_session_entries":
-        return "bool"
-    return "decimal"
-
+        kind = "int"
+    elif name == "allowed_families":
+        kind = "list[enum:ContractFamily]"
+    elif name == "allowed_margin_types":
+        kind = "list[enum:MarginType]"
+    elif name == "drawdown_breach_action":
+        kind = "enum:DrawdownAction"
+    elif name == "tradfi_closed_session_entries":
+        kind = "bool"
+    else:
+        kind = "decimal"
+    return kind
 
 def _risk_key_shape(key: object) -> tuple[str, str]:
     name = _text(key)
@@ -592,26 +616,28 @@ def _risk_key_shape(key: object) -> tuple[str, str]:
 
 def _risk_value(key: str, value: object) -> PaperRiskValue:
     _, kind = _risk_key_shape(key)
+    result: PaperRiskValue
     if kind == "decimal":
-        return _risk_decimal(value)
-    if kind == "int":
-        return _integer(value, minimum=0)
-    if kind == "bool":
+        result = _risk_decimal(value)
+    elif kind == "int":
+        result = _integer(value, minimum=0)
+    elif kind == "bool":
         if type(value) is not bool:
             raise TypeError("paper risk flags require exact native bool")
-        return value
-    if kind == "str":
+        result = value
+    elif kind == "str":
         if type(value) is not str or value != "1h":
             raise TypeError("paper risk method retains its original native 1h text")
-        return value
-    if kind == "enum:DrawdownAction":
+        result = value
+    elif kind == "enum:DrawdownAction":
         if type(value) is not DrawdownAction:
             raise TypeError("paper risk action requires its exact native enum")
-        return value
-    if kind == "list[enum:ContractFamily]":
-        return _risk_enum_tuple(value, ContractFamily, LIMIT_FAMILIES)
-    return _risk_enum_tuple(value, MarginType, (MarginType.ISOLATED, MarginType.CROSSED))
-
+        result = value
+    elif kind == "list[enum:ContractFamily]":
+        result = _risk_enum_tuple(value, ContractFamily, LIMIT_FAMILIES)
+    else:
+        result = _risk_enum_tuple(value, MarginType, (MarginType.ISOLATED, MarginType.CROSSED))
+    return result
 
 def _risk_model_storage(
     original: object, kind: type[BaseModel], names: tuple[str, ...]
@@ -628,10 +654,11 @@ def _risk_limit_values(original: RiskLimitSet) -> tuple[dict[str, object], Limit
     raw = _risk_model_storage(original, RiskLimitSet, _LIMIT_MODEL_FIELDS)
     status = raw["status"]
     if type(status) is not LimitSetStatus or status not in (
-        LimitSetStatus.REGISTRY_DEFAULT, LimitSetStatus.USER_SET
+        LimitSetStatus.REGISTRY_DEFAULT,
+        LimitSetStatus.USER_SET,
     ):
         raise ValueError("paper configured hard limits cannot mint LIVE confirmation")
-    values = {
+    values: dict[str, object] = {
         LIMIT_PREFIX + name: _risk_value(LIMIT_PREFIX + name, raw[name])
         for name in SCALAR_LIMIT_FIELDS
     }
@@ -661,31 +688,25 @@ def _risk_method_values(original: RiskMethod) -> dict[str, object]:
     }
 
 
-def _same_risk_native(left: object, right: object) -> bool:
-    if type(left) is not type(right):
-        return False
-    if left is None:
-        return True
-    if type(left) in (bool, int, str):
+def _same_risk_scalar(left: object, right: object) -> bool:
+    if left is None or type(left) in (bool, int, str):
         return bool(left == right)
     if type(left) is Decimal and type(right) is Decimal:
         return left.is_finite() and right.is_finite() and left.as_tuple() == right.as_tuple()
     if type(left) is float and type(right) is float:
         return isfinite(left) and isfinite(right) and left.hex() == right.hex()
-    if type(left) in (RiskBook, DrawdownAction, ContractFamily, MarginType, LimitSetStatus, Timeframe):
-        return left is right
-    if type(left) is tuple and type(right) is tuple:
-        return len(left) == len(right) and all(
-            _same_risk_native(a, b) for a, b in zip(left, right, strict=True)
-        )
-    model_names = (
+    return left is right
+
+
+def _same_risk_objects(left: object, right: object) -> bool:
+    for kind, names in (
         (RiskLimitSet, _LIMIT_MODEL_FIELDS),
         (RiskMethod, _METHOD_MODEL_FIELDS),
         (FamilyLimits, _FAMILY_MODEL_FIELDS),
-    )
-    for kind, names in model_names:
+    ):
         if type(left) is kind:
-            mine, theirs = _risk_model_storage(left, kind, names), _risk_model_storage(right, kind, names)
+            mine = _risk_model_storage(left, kind, names)
+            theirs = _risk_model_storage(right, kind, names)
             return all(_same_risk_native(mine[name], theirs[name]) for name in names)
     for record in (PaperRiskSelection, PaperRiskControls, PaperRiskKeyOrigin, PaperRiskRowOrigin):
         if type(left) is record:
@@ -693,6 +714,20 @@ def _same_risk_native(left: object, right: object) -> bool:
             return all(_same_risk_native(value, theirs[name]) for name, value in mine.items())
     raise TypeError("paper risk equality supports only its finite native field shapes")
 
+
+def _same_risk_native(left: object, right: object) -> bool:
+    if type(left) is not type(right):
+        return False
+    if left is None or type(left) in (
+        bool, int, str, Decimal, float, RiskBook, DrawdownAction,
+        ContractFamily, MarginType, LimitSetStatus, Timeframe,
+    ):
+        return _same_risk_scalar(left, right)
+    if type(left) is tuple and type(right) is tuple:
+        return len(left) == len(right) and all(
+            _same_risk_native(a, b) for a, b in zip(left, right, strict=True)
+        )
+    return _same_risk_objects(left, right)
 
 def copy_paper_risk_row(original: PaperRiskRowOrigin) -> PaperRiskRowOrigin:
     """Copy finite class-H row labels without parsing historical value JSON."""
@@ -708,10 +743,15 @@ def copy_paper_risk_row(original: PaperRiskRowOrigin) -> PaperRiskRowOrigin:
     _none(raw["actor_episode_id"])
     rationale = raw["rationale"]
     return PaperRiskRowOrigin(
-        key=key, key_class="H", type_name=kind, value_json=_text(raw["value_json"]),
+        key=key,
+        key_class="H",
+        type_name=kind,
+        value_json=_text(raw["value_json"]),
         version=_integer(raw["version"], minimum=1),
-        ts_utc_ns=_integer(raw["ts_utc_ns"], minimum=0), actor_kind=actor,
-        actor_role=None, actor_episode_id=None,
+        ts_utc_ns=_integer(raw["ts_utc_ns"], minimum=0),
+        actor_kind=actor,
+        actor_role=None,
+        actor_episode_id=None,
         rationale=None if rationale is None else _text(rationale),
         evidence_refs=tuple(_text(item, nonempty=True) for item in _tuple(raw["evidence_refs"])),
     )
@@ -738,17 +778,25 @@ def copy_paper_risk_key_origin(original: PaperRiskKeyOrigin) -> PaperRiskKeyOrig
     else:
         index = _integer(selected, minimum=0)
         if (
-            cls == "C" or not history
+            cls == "C"
+            or not history
             or sorted(row.version for row in history) != list(range(1, len(history) + 1))
-            or version != len(history) or index >= len(history)
+            or version != len(history)
+            or index >= len(history)
             or history[index].version != version
         ):
             raise ValueError("paper risk selected row must retain its complete actual history")
     return PaperRiskKeyOrigin(
-        key=key, key_class=cast('Literal["H", "C"]', cls), type_name=kind,
-        default_kind=_default_kind(raw["default_kind"]), default_value=_risk_value(key, raw["default_value"]),
-        registry_source=_text(raw["registry_source"]), selected_version=version, source=source,
-        history=history, selected_history_index=index,
+        key=key,
+        key_class=cast('Literal["H", "C"]', cls),
+        type_name=kind,
+        default_kind=_default_kind(raw["default_kind"]),
+        default_value=_risk_value(key, raw["default_value"]),
+        registry_source=_text(raw["registry_source"]),
+        selected_version=version,
+        source=source,
+        history=history,
+        selected_history_index=index,
     )
 
 
@@ -762,11 +810,14 @@ def copy_paper_risk_controls(original: PaperRiskControls) -> PaperRiskControls:
     margin = _risk_decimal(raw["fence_margin"])
     if not Decimal(0) <= margin < Decimal(1):
         raise ValueError("paper risk fence margin is a fraction in [0,1)")
-    if cast("int", raw["depth_snapshot_max_age_ns"]) > cast("int", raw["execution_verdict_max_age_ns"]):
+    if cast("int", raw["depth_snapshot_max_age_ns"]) > cast(
+        "int", raw["execution_verdict_max_age_ns"]
+    ):
         raise ValueError("depth snapshot age cannot exceed execution verdict age")
     return PaperRiskControls(
         facts_max_age_ns=cast("int", raw["facts_max_age_ns"]),
-        authority_margin_ns=cast("int", raw["authority_margin_ns"]), fence_margin=margin,
+        authority_margin_ns=cast("int", raw["authority_margin_ns"]),
+        fence_margin=margin,
         depth_snapshot_max_age_ns=cast("int", raw["depth_snapshot_max_age_ns"]),
         instrument_max_age_ns=cast("int", raw["instrument_max_age_ns"]),
         account_max_age_ns=cast("int", raw["account_max_age_ns"]),
@@ -776,15 +827,22 @@ def copy_paper_risk_controls(original: PaperRiskControls) -> PaperRiskControls:
 
 
 def _risk_control_values(controls: PaperRiskControls) -> dict[str, object]:
-    return dict(zip(PAPER_RISK_CONTROL_KEYS, (
-        controls.facts_max_age_ns // NS_PER_MS,
-        controls.authority_margin_ns // NS_PER_MS, controls.fence_margin,
-        controls.depth_snapshot_max_age_ns // NS_PER_MS,
-        controls.instrument_max_age_ns // NS_PER_MS,
-        controls.account_max_age_ns // NS_PER_MS,
-        controls.execution_verdict_max_age_ns // NS_PER_MS,
-        controls.intent_ttl_ns // NS_PER_S,
-    ), strict=True))
+    return dict(
+        zip(
+            PAPER_RISK_CONTROL_KEYS,
+            (
+                controls.facts_max_age_ns // NS_PER_MS,
+                controls.authority_margin_ns // NS_PER_MS,
+                controls.fence_margin,
+                controls.depth_snapshot_max_age_ns // NS_PER_MS,
+                controls.instrument_max_age_ns // NS_PER_MS,
+                controls.account_max_age_ns // NS_PER_MS,
+                controls.execution_verdict_max_age_ns // NS_PER_MS,
+                controls.intent_ttl_ns // NS_PER_S,
+            ),
+            strict=True,
+        )
+    )
 
 
 def _risk_default_matches(selected: object, default: PaperRiskValue) -> bool:
@@ -805,19 +863,28 @@ def copy_paper_risk_selection(original: PaperRiskSelection) -> PaperRiskSelectio
     method_values = _risk_method_values(method)
     detached_limits = _LIMIT_FROM_VALUES(limit_values, status=status)
     detached_method = _METHOD_FROM_VALUES(method_values)
-    if not _same_risk_native(limits, detached_limits) or not _same_risk_native(method, detached_method):
-        raise ValueError("paper risk typed reconstruction must preserve every represented native leaf")
+    if not _same_risk_native(limits, detached_limits) or not _same_risk_native(
+        method, detached_method
+    ):
+        raise ValueError(
+            "paper risk typed reconstruction must preserve every represented native leaf"
+        )
     controls = copy_paper_risk_controls(cast("PaperRiskControls", raw["controls"]))
     origins = tuple(
-        copy_paper_risk_key_origin(cast("PaperRiskKeyOrigin", item)) for item in _tuple(raw["origins"])
+        copy_paper_risk_key_origin(cast("PaperRiskKeyOrigin", item))
+        for item in _tuple(raw["origins"])
     )
     if tuple(origin.key for origin in origins) != PAPER_RISK_KEYS:
         raise ValueError("paper risk origins require the complete exact declared key order")
     values = {**limit_values, **method_values, **_risk_control_values(controls)}
     for origin in origins:
-        if origin.source == "REGISTRY_DEFAULT" and not _risk_default_matches(values[origin.key], origin.default_value):
+        if origin.source == "REGISTRY_DEFAULT" and not _risk_default_matches(
+            values[origin.key], origin.default_value
+        ):
             raise ValueError("paper risk default selection must match its declared origin value")
-    row_limits = any(origin.source == "CONFIG_ROW" for origin in origins if origin.key in LIMIT_KEYS)
+    row_limits = any(
+        origin.source == "CONFIG_ROW" for origin in origins if origin.key in LIMIT_KEYS
+    )
     expected_status = LimitSetStatus.USER_SET if row_limits else LimitSetStatus.REGISTRY_DEFAULT
     if status is not expected_status:
         raise ValueError("configured limit status must retain its declared local row provenance")
@@ -825,8 +892,12 @@ def copy_paper_risk_selection(original: PaperRiskSelection) -> PaperRiskSelectio
     _LIMIT_FROM_VALUES(default_values, status=LimitSetStatus.REGISTRY_DEFAULT)
     _METHOD_FROM_VALUES(default_values)
     return PaperRiskSelection(
-        book=book, source_kind="PAPER_CONFIGURED_MODEL", configured_limits=detached_limits,
-        method=detached_method, controls=controls, origins=origins,
+        book=book,
+        source_kind="PAPER_CONFIGURED_MODEL",
+        configured_limits=detached_limits,
+        method=detached_method,
+        controls=controls,
+        origins=origins,
     )
 
 

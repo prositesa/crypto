@@ -26,7 +26,8 @@
         "legacy_verdicts": "tuple[tuple[str,SymbolVerdict],...]",
         "legacy_global": "GlobalVerdict | None",
         "last_invalidation": "OwnedInvalidation | None",
-        "store_epoch": "int"
+        "store_epoch": "int",
+        "series_source": "MarketSeriesSource:ABSENT|NATIVE|DIAGNOSTIC_ONLY (required)"
       },
       "rule": "Frozen/slotted inspection DTO, ALL fields required with no repaired defaults. Private actual root representation uses immutable maps/per-row structural sharing. DTO creation or public generation/hash has no producer/ENTRY authority."
     },
@@ -130,16 +131,15 @@
   },
   "ports_and_native_binding": {
     "public_l0_read": "MarketSourceRead.capture() -> MarketSourceFrame | None; detached historical inspection, no implicit time read or freshness renewal. Future consumer privately captures SAME _Root together with exact book/clock values, then traverses/copies outside Lock.",
-    "required_l0_writer": "MarketSourceWriter is REQUIRED by HubParts/MarketStateStore; no default backend/fallback. Positive operations select actual fixed-producer values, not caller DTOs: publish_listing(venue), publish_schedule(), publish_instrument(symbol), publish_book(symbol), publish_connections(), publish_series(symbol,timeframe), publish_quality(). Each returns MarketSourcePublishStatus.PUBLISHED|STALE. No publish_frame(user_frame) API.",
+    "required_l0_writer": "REQUIRED source_writer:MarketSourceWriter keyword on MarketStateStore and required HubParts.source_writer field. Positive selector methods publish_listing(venue), publish_schedule(), publish_instrument(symbol), publish_book(symbol), publish_connections(), publish_series(symbol,timeframe), publish_candle_binding() return PUBLISHED|STALE. Quality uses begin_quality_pass()->MarketQualityPass then argument-free MarketQualityPass.publish(), not a post-local-publication callback. No publish_frame(user_frame), donated getters, supplied generation/hash or raw QualityPass DTO can establish native lineage.",
     "closure": "close_control(kind:MarketControlKind,*,symbols:tuple[str,...]) -> None; conservative known event only, publishes actual missing/closed provenance with original actor/value reference. No boolean source_ready flag or favorable raw closure reversal. Exact event kinds fixed by writer inventory, not arbitrary positive permission strings.",
-    "concrete_bound_producer": "One PRIVATE admin native producer bridge stores exact actual MarketHub/Store/Tracker/ScheduleKeeper/Supervisor/BookSynchroniser/Reconciler/CandleStore instances. Native construction checks actual required classes, bound identities and shared repo/service/Clock before exposure. Production positive methods pull only from these fixed native producers off-lock. Callers cannot donate a provider or use raw copied DTO/hashes to establish lineage.",
+    "concrete_bound_producer": "One private bridge in NEW trader.admin.ctl.market_source binds exact actual MarketHub/Store/Tracker/ScheduleKeeper/Supervisor/BookSynchroniser/Reconciler plus REQUIRED nullable internally-created CandleStore/Keeper. Fixed native producer reads only; no user provider donation. Initial None is explicit missing source, not an empty complete candle history.",
     "same_existing_repository": "Extend the EXISTING native BinanceClockBundle repository, not create another repository for source publication. A native required binding method uses self._repository and exact actual HubParts backend/service identities; reject mismatched world. Existing diagnostic constructor states=()/ledgers=() stays honestly no financial authority. Future financial composition must use that SAME configured existing repo, never an independently created empty parallel root. Preexisting foreign/fake-source repositories cannot be rebound via an optional override.",
     "construction_order": [
-      "Existing native bundle owns its configured actual repo/service/rawclient/meteredwindow.",
-      "Create its single native market backend with no source graph published until real producer binding is complete.",
-      "Construct Hub/Store with REQUIRED backend; setup is no-I/O and must not publish a positive source before binding.",
-      "Bind actual private producer bridge ONCE after all concrete components exist and before exposing/starting Hub. Incomplete, reinitialized or foreign callback/identity paths fail before source I/O.",
-      "Expose read-only source capture. Existing source controller does not expose a public raw-frame install or optional raw-ENTRY path."
+      "build_binance_market_source(bundle) validates exact ready native BinanceClockBundle and uses bundle.repository; no new repo, no I/O/time reads/source graph, no donated provider.",
+      "Pass native.writer via REQUIRED HubParts.source_writer. MarketHub creates MarketStateStore(...,source_writer=parts.source_writer), actual producers and optional _assemble_candles in existing order; no positive publication while unbound.",
+      "native.bind(hub) runs once before exposure/start, checks exact native classes, Hub._clock_service is bundle.service, Hub._rest is bundle.metered_rest, actual Clock is the same bundle Clock, Store source_writer identity and producer cross-links. All checks/copies precede ready state. Constructor-created CandleStore/Keeper is required nullable; external parts.candles is diagnostic only.",
+      "Expose native.reader.capture(). Bind failure leaves native source unavailable; borrowed transports remain owned by existing runtime. No optional fallback backend or parallel repository."
     ],
     "layering": "NEW trader_domain.market_source holds native L0 values/ports/enums only. risk memory/controller imports only L0 and own package. Concrete bridge/wiring resides admin. Marketdata sees only L0 port; no adapters/risk/admin edge or TYPE_CHECKING workaround.",
     "closure_kinds": [
@@ -215,13 +215,14 @@
     "src/trader/marketdata/reconcile.py",
     "src/trader/marketdata/candle_store.py",
     "src/trader/marketdata/candle_keeper.py",
-    "src/trader/admin/ctl/clock_service.py",
+    "NEW src/trader/admin/ctl/market_source.py",
     "src/trader/admin/ctl/market_real_wiring.py"
   ],
   "exact_test_scope_proposal": {
     "new": [
       "NEW tests/unit/risk/test_market_source.py (actual sameRoot/alias/CAS/latestclosure/clockcarry)",
-      "NEW tests/unit/marketdata/test_owned_source_values.py (real producer/link/book/schedule/series/partial legacy original graphs)"
+      "NEW tests/unit/marketdata/test_owned_source_values.py (real producer/link/book/schedule/series/partial legacy original graphs)",
+      "NEW tests/unit/ctl/test_market_source_wiring.py plus NEW tests/unit/ctl/market_source_support.py native fixture (recorder inventory proposal)"
     ],
     "existing": "Exact11 current MarketStateStore ctor sites from previous cutset plus required HubParts/native admin/shared fixtures; preserve unchanged old numerical parser/signing/candle/warmup/RTT tests. Full current constructor AST inventory must be claimed before editing, not stealth new helper in an unowned file.",
     "direct_proofs": [
@@ -231,8 +232,13 @@
       "All raw-frame/user-provider/publicDTO positive authority attempts unavailable/rejected; current legal partial publish still returns legacyvalues but full source quality association unavailable.",
       "Actual listing/session/link empty-affected/book/proof/series known close wins before falling local repair, including failure/cancel and latestRoot financial publications.",
       "Legacy quality and REST host stamps stay unmapped; consumer cannot fabricate corrected SourceQuality or pass missing-source ENTRY.",
-      "Exact duplicate returns old receipt before fresh sources; real valid reducing path does not wait entry/source collection."
-    ]
+      "Exact duplicate returns old receipt before fresh sources; real valid reducing path does not wait entry/source collection.",
+      "An earlier favorable native batch followed by actual begin then malformed copy/cancel/financial-root STALE remains quality None BEFORE any local result; no favorable fallback. Legal EXCLUDED/LISTING_UNKNOWN/mature since times still accepted unchanged.",
+      "Native Root capture precedes delegated getter/copy callback; listing Store/Tracker midpoint or nested quality operation cannot create a mixed associated frame. Reentrant actual latest close survives serializer failure.",
+      "HistoryNone and arbitrary CandleFactsSource remain honest ABSENT/DIAGNOSTIC_ONLY; actual history store captures full closed bars. Handler/source setters close before throwing mirror. Same-class external CandleStore donation cannot mint native lineage; exact original native source+stable handler may restore only by native selector.",
+      "Native factory/bind uses existing bundle.repository, exact service/metered/Clock and no resource creation/close; second/foreign/unready binding rejects. Existing MarketView still has exactly five public methods."
+    ],
+    "inventory": "market-source-constructor-consumers.json@86ea94a0c5fdd0c52b560455ccab35b84aad2b611fb84edb51a1c875c7fe8c2c: actual Store11, HubParts4, minimum12 existing fixture/test paths; reverse closure82 modules+14helpers is an impact inventory, not automatic test rerun."
   },
   "explicit_remaining_not_part_of_market_claim": [
     "Actual corrected quality-time/history transaction and REST corrected-time producer association.",
@@ -422,6 +428,18 @@
     ".cache/p4-impl/R11/resume-20261019/temporal-compiler-concrete-api.json": {
       "sha256": "cca8d01c44ffb88c5ea3ee26c6671e281e3d1d322aaaa93319568ab422dfa7bf",
       "bytes": 29892
+    },
+    "src/trader/admin/ctl/market_history.py": {
+      "sha256": "a2b53da07efd72fb1466696353cce579454d5f3c76e23ec685776ff8a2e38891",
+      "bytes": 23074
+    },
+    "tests/unit/marketdata/test_hub_candles.py": {
+      "sha256": "eac9bc680571944db07e8ae5847a1a77910d7711aefa3c75c4cd447c1013243c",
+      "bytes": 16242
+    },
+    "tests/unit/marketdata/test_hub_api.py": {
+      "sha256": "80d31f6cfed6689a4e02d953f975e880ea53a80309cc5ad43ef8962436371985",
+      "bytes": 26030
     }
   },
   "verification": {
@@ -434,6 +452,181 @@
     "Listing: actual response read yields full Listing and existing accepted mono. Store descriptor change closes first; update Store and Tracker actual locals in original order; only UniverseRefresher completion after BOTH updates attempts publish_listing. Direct standalone set_listing remains legal but cannot claim complete Tracker/listing producer association. Do not pull old Tracker immediately halfway through set_listing and call that full native source.",
     "Schedule: retain full actual TradingSchedule, close if governed segments change before _take/mirrors; after real selected-session processing publish full schedule plus actual held/selected groups. Stream session path publishes its actual selected group separately, retaining full raw schedule; mismatches remain mismatches.",
     "Book/link/proof/bar: once native transition identifies real stop/loss/unknown, publish close BEFORE fallible repair/reset/callbacks; actual mutable machines may then repair. Publish positive immutable outputs only after source transition completes. Normal tick/per-row update does not rebuild all symbols or create a governing permission epoch.",
-    "Quality: existing run_pass side effects/order remain truthful legacy; Root positive publication pulls complete actual original pass only after local producer output exists, with private predecessor captured before callbacks. Root STALE cannot resurrect old source provenance; local diagnostic output/history may still have advanced as existing semantics. No rollback/prospective history transaction or correctedUTC is claimed."
-  ]
+    "Quality: actual native begin clears previous Root association and captures that closed Root BEFORE any clock/provider/copy callback. Existing actual run_pass/history/proof order stays; strict prepared candidate is privately staged, pulled by fixed native bridge and wholeRoot CAS BEFORE legacy pointer swap. All callbacks finish before local swap. STALE/failure remains unavailable; no all-GREEN threshold or correctedUTC claim.",
+    "Candles: actual _assemble_candles nullable native source is bound after constructor completion. Direct diagnostic setters close first, preserve old behavior, and can restore native series only by exact already-owned instance/handler checks through fixed selector; command-local bootstrap store is not Hub source."
+  ],
+  "amended_utc": "2026-10-20T01:41:23.491257+00:00",
+  "revision": "NATIVE_VALUES_REVISION_2_UNADOPTED_QUALITY_BEGIN_CLOSURE_NULLABLE_CANDLES",
+  "history": {
+    "previous_json_sha256": "73fa72daff684b17179710659365f971a52b7dd69110741f95aeb636a65aadf3",
+    "previous_md_sha256": "c3cda5f3b0235a7214d710185be384d132e516fcb2e427d472efec08880509da",
+    "preserved_directory": ".cache/p4-impl/R11/resume-20261019/market-source-native-history"
+  },
+  "exact_native_composition_api": {
+    "new_module": "src/trader/admin/ctl/market_source.py (separate from frozen clock_service; allowed admin->marketdata/risk/L0 imports, no reverse edge)",
+    "factory": "def build_binance_market_source(bundle:BinanceClockBundle)->BinanceMarketSource",
+    "fields": "BinanceMarketSource.writer:MarketSourceWriter; .reader:MarketSourceRead; implementation owns private bridge/controller, does not expose provider setters or raw frame installation.",
+    "bind": "BinanceMarketSource.bind(hub:MarketHub)->None; exact native ready world, once only, no arguments for source values/alternate repository/candles.",
+    "store_constructor": "MarketStateStore(clock:Clock,policy:QualityPolicy,lag:LagMonitor,*,source_writer:MarketSourceWriter)",
+    "hub_parts": "HubParts.source_writer:MarketSourceWriter is required with no default. Controlled non-native test ports remain legal but never produce native Root lineage.",
+    "quality_handle": "L0 MarketQualityPass.publish()->MarketSourcePublishStatus. The actual native handle privately owns the closed-root predecessor and fixed Store/actual producer identity; outward direct DTOs/sequence/hash never replace that identity.",
+    "initial_state": "Native source root is unavailable before complete binding. No raw actual app ENTRY method is introduced; existing MemoryRiskRepository remains captured-budget component pending mandatory future source/certificate composition."
+  },
+  "quality_begin_close_transaction": {
+    "root_choice": "Root direction adopted for this PROPOSAL only: begin actual native pass closes latest Root BEFORE ANY provider, clock, copy, aggregate, hysteresis, proof or user callback. This changes source publication only; legacy evaluation order/read count/math remain.",
+    "begin": "MarketStateStore._begin_quality_pass calls required writer.begin_quality_pass first. Native begin prebuilds absence/handle off-lock, takes SAME repository publication Lock, creates only latest-root shell preserving latest finance/audit/cash/clock/other-source refs, clears quality association, swaps once and retains that exact closed Root privately as positive predecessor. No old favorable native quality survives a later failed pass.",
+    "root_shell": "One bounded immutable latest-shell construction is permitted before pointer swap; no graph copy/project/codec/provider callback under Lock. If shell allocation itself fails there was no begin success: propagate failure and do not claim closure occurred.",
+    "prepare": "Existing run_pass then computes in existing order and _QualityPassWriter.publish strictly copies full actual batch and prebuilds both legacy shells/return graphs. Original common as_of_mono only, not InputVerdict.since_mono or receipt times. EXCLUDED/LISTING_UNKNOWN and negative gates are legal actual results.",
+    "private_candidate": "The actual Store writer stages one private already-owned prepared publication + exact local writer identity during its publish call. Native MarketQualityPass.publish takes NO DTO argument and pulls only this actual fixed Store candidate. A missing/foreign/out-of-scope candidate refuses; public copy construction cannot populate this private native producer path.",
+    "positive": "Capture was the actual closed Root before evaluation callbacks. Native bridge validates all original producer graph associations off-lock and checks actual local writer/control association before final wholeRoot CAS. It associates complete structurally valid actual results, including legitimately negative verdicts; no invented all-symbols-GREEN or new economic threshold.",
+    "local_install": "All native bridge/copy/validation operations run BEFORE local legacy quality pointer swap. After native publish status, only actual local predecessor identity selection + prebuilt shell assignment/cleanup remain; no provider callback or second native post-commit notification. Existing PassResult references the actual stored legacy graph, preserving old identity tests.",
+    "failure": "Copy/validation/aggregate exception, cancellation, local invalidation, foreign candidate or wholeRoot STALE after successful begin leaves native association absent. Legacy local history/proof effects remain actual and are not rolled back; no previous favorable native batch is restored. Source reader must never fall back to legacy favorable verdicts when quality association is None.",
+    "reentrancy": "Nested or direct legacy replacement invalidates current native quality before its local replacement. Candidate staging is scope-bound and cleared in finally; nested writer cannot overwrite a different active writer and reopen an older predecessor. Actual ABA has a different private root/control identity.",
+    "no_grade_rule": "QUALITY_CLOSED denotes closure of previous producer association, not a newly invented all-symbol risk gate. Native source can retain the actual full closed/unknown result only when structurally associated; the downstream actual verdict keeps its existing negative meaning."
+  },
+  "composite_native_capture": {
+    "root_first": "Every positive native operation captures actual SAME repository Root under _publication BEFORE any bridge getter, clock, serializer or producer callback. All getters/copies/validation occur after release. Final compare is exact captured Root identity; callback-induced completed source/financial/clock writes stale it.",
+    "actual_completed_rows": "Bridge captures real completed producer point values, not partly rebuilt mutable machines. Native local control/producer identities and original row objects are read before copying; they are rechecked after callback-capable copying outside Lock, then wholeRootCAS protects final publication. Actual governing writes close Root BEFORE local changes, so check-to-swap cannot miss a known source closure.",
+    "composites": "Listing completes only at UniverseRefresher after BOTH Store and Tracker updates; schedule completes after actual groups selected/held; source binding completes only after Hub components assembled. A private native composite-in-progress state makes capture unavailable/STale, never combines half old/half new Store/Tracker values. It is actual internal operation state, never caller coverage flag.",
+    "ordinary": "Ordinary observations retain original times and replace immutable rows off-lock with structural sharing. No simultaneous exchange snapshot is claimed; a later completed observation may conservatively stale wholeRoot without incrementing governing epoch. Do not pretend mutable all-source pull without predecessor checks is atomic.",
+    "closure": "All actual known control paths use latest-root closure before local/mirror callbacks. Direct legacy partial operations remain legal diagnostic producers but cannot reverse a native absence using raw DTOs."
+  },
+  "candle_binding_contract": {
+    "actual_initial_source": "MarketHub._assemble_candles session.py736–770 creates CandleStore+Keeper only when config.history is not None; history plus parts.candles rejects as before. It occurs after Publisher creation but before Hub exposure, so native.bind executes AFTER assembly.",
+    "nullable": "Native bridge REQUIRED nullable candle producer is exactly hub._candle_store and corresponding internally-created _candle_keeper, or None. None is explicit missing. Arbitrary parts.candles may remain legal legacy CandleFactsSource but is DIAGNOSTIC_ONLY and supplies no owned closed-bar originals.",
+    "frame_field": "Add required MarketSourceFrame.series_source:MarketSeriesSource enum ABSENT|NATIVE|DIAGNOSTIC_ONLY. Empty series tuple does not imply owned complete history. Native state preserves actual missing/empty separately.",
+    "stable_handler": "During actual internal _assemble_candles capture ONE store.on_kline bound handler and retain it; native bind checks actual Store._kline_handler is that object, actual keeper store/Clock/exchange source and exact hub._candles is hub._candle_store. No per-access bound-method is identity comparison.",
+    "legacy_setters": "Hub.set_candle_source and Store.set_kline_handler close SOURCE_REPLACED/SERIES_UNAVAILABLE against latest Root BEFORE assigning legacy fields. Hub.set_kline_handler delegates once, avoiding duplicated favorable publication. None and arbitrary legal diagnostic replacements stay legal; they cannot mint native bars.",
+    "positive_rebind": "After a setter, argument-free publish_candle_binding pulls actual Hub/Store originals. It can restore NATIVE only for the already internally-created bound CandleStore/Keeper plus exact retained handler and actual identity checks. A donated external CandleStore, even of exact class, never becomes native merely via public set_candle_source.",
+    "later_native_new_store": "There is currently NO source API that constructs and installs a new internal CandleStore after Hub construction. This slice does not invent one. Any future actual replacement factory must validate native originals and publish latest closure BEFORE mirror, then join same binding path; generic diagnostic setters are not that factory.",
+    "bootstrap_separate": "admin/ctl/market_history.py529–559 creates a command-local history bootstrap store; it is never attached to Hub and must not be silently imported into native decision lineage.",
+    "writer_hooks": "All actual track/untrack/on_kline/add_history/complete/fail/abandon/recheck operations publish changed closed-row/coverage originals or known closure. Forming bars never become decision originals. Frozen actual CandleStore returned by existing diagnostic property is not by itself a lineage certificate.",
+    "exact_current_refs": [
+      "src/trader/marketdata/session.py:553,651–653,736–770,875–894",
+      "src/trader/marketdata/state.py:598–600",
+      "src/trader/admin/ctl/market_history.py:529–559",
+      "tests/unit/marketdata/test_hub_api.py:581–612",
+      "tests/unit/marketdata/test_hub_candles.py:117–135"
+    ]
+  },
+  "open_root_choices": [
+    "This revision is not adopted. Root must read exact private staged-quality handle and native composite capture/failure semantics before claim.",
+    "No actual new post-construction internal CandleStore factory exists; generic legacy sources remain diagnostic. Any broader replacement feature requires explicit new scope.",
+    "Current source values slice remains unable to produce original exchange-corrected qualityUTC and REST mapping. It therefore cannot complete market temporal authorization or full ENTRY, even when structurally native."
+  ],
+  "hook27_pin_observation": {
+    "previous_design_pins_preserved": true,
+    "changed_paths": [],
+    "current_read_pins": {
+      "src/trader_domain/clock_service.py": {
+        "sha256": "0fdfc54c104e5c7560636420c52ec8f4302a1f831e37a7939a4188dfa411f81f",
+        "bytes": 5383
+      },
+      "src/trader/admin/ctl/clock_service.py": {
+        "sha256": "69614e785a467acafca53b86e3abb7a258f0e23ed4d6edfbc9abfd2be4b3a99a",
+        "bytes": 21324
+      },
+      "src/trader/adapters/binance/client.py": {
+        "sha256": "d5e79d2e5d721b6f52ff30d4e7ee592859a44dbf4f1e882b95d6d63eeff43625",
+        "bytes": 18784
+      },
+      "src/trader/adapters/base/transport/signing.py": {
+        "sha256": "8a2ebc9e0eb5a45440796a7f3d89fefa13d1c2197caf0ba80859d4582e605f8e",
+        "bytes": 13461
+      },
+      "src/trader/adapters/binance/adapter.py": {
+        "sha256": "4d2031b1ef692fecbb7191b620542b57cb36e2a7d06eb82d366d37e6ece5acb7",
+        "bytes": 32843
+      },
+      "src/trader/adapters/binance/market_client.py": {
+        "sha256": "dd737b6d61fc4a35c01127b372cd4a7b96f8692f85eae0090d08a667ab562dca",
+        "bytes": 27434
+      },
+      "src/trader/marketdata/restmeter.py": {
+        "sha256": "10832d09867e36d1453b477284fc972bd6e5767832a80721af28373fd43810d6",
+        "bytes": 6276
+      },
+      "src/trader/marketdata/clock_sync.py": {
+        "sha256": "2cee7bd169a37a67f71cf76ae228aadbfc8a89205430909d5a8c85e31d5d996c",
+        "bytes": 10384
+      },
+      "src/trader/marketdata/session.py": {
+        "sha256": "cb57365b5b5ebaac75ababe977ae0bc96bf3c4b673371890b74da0ed132f887b",
+        "bytes": 54332
+      },
+      "src/trader/admin/ctl/market_real_wiring.py": {
+        "sha256": "2d2336f17669b62264ea51ede9157acb67e1568b3f61bb1b86af98b7886cf208",
+        "bytes": 15136
+      },
+      "src/trader/admin/ctl/real_wiring.py": {
+        "sha256": "e41bbbb0ea722c9a3be0f57b760f6e5029487988e538adaa25166de6c550814b",
+        "bytes": 14883
+      },
+      "tests/unit/binance_read/rig.py": {
+        "sha256": "7fa581d6eb3458685b7edcc6525f8ce33a8fbcbaa0e5c8ff344d2ebc94bf0530",
+        "bytes": 9977
+      },
+      "tests/unit/binance_read/test_warm_clock_probes.py": {
+        "sha256": "5d176fc04830fe6f55b774a37741dca738277e7742b8180cf7a073e2163998ca",
+        "bytes": 16210
+      },
+      "tests/unit/binance_read/test_loopback_faults.py": {
+        "sha256": "43301704af2972f760efa1cece0d726493d72711ec81011b85d0b6410b594b5d",
+        "bytes": 12525
+      },
+      "tests/contract/transport/test_session_clock.py": {
+        "sha256": "c64d7948f35965d88c2a76c5a7a0593a634ad179a1f331b737bc5175a4c1ff13",
+        "bytes": 5635
+      },
+      "tests/unit/binance_market/rest_support.py": {
+        "sha256": "ccb6199d5c46ae6bb31f91dd8706ac9eabd5bcf21996c6db7191bac3f6cd19c7",
+        "bytes": 7529
+      },
+      "tests/unit/binance_market/test_shared_budgets.py": {
+        "sha256": "4038cf2f9f3a997af815a09d7e81d88539e817858f1e225e04736b26c3905fc7",
+        "bytes": 13301
+      },
+      "tests/unit/binance_market/test_exchange_now.py": {
+        "sha256": "21e3d5e6a1864b92f8ac87ccfca1d2f27877a8ab3b3e31a973f4d612b846132f",
+        "bytes": 6524
+      },
+      "tests/unit/marketdata/hubrig.py": {
+        "sha256": "bf9d650de2b9105a6bc12381edddcdfd0068a320cb7dee51b0297ef582ed1be8",
+        "bytes": 25359
+      },
+      "tests/unit/marketdata/test_clock_sync.py": {
+        "sha256": "7386ab20b7a081f58fa35edfe2837e1abc2637d6ffd1471d641c9dd4b1f629c5",
+        "bytes": 22650
+      },
+      "tests/unit/marketdata/test_hub_candles.py": {
+        "sha256": "eac9bc680571944db07e8ae5847a1a77910d7711aefa3c75c4cd447c1013243c",
+        "bytes": 16242
+      },
+      "tests/unit/marketdata/test_hub_api.py": {
+        "sha256": "80d31f6cfed6689a4e02d953f975e880ea53a80309cc5ad43ef8962436371985",
+        "bytes": 26030
+      },
+      "tests/integration/marketdata/replay.py": {
+        "sha256": "81fdaa990b4c03147d627549a86702c72e6d11d256035d756a0382a4be4d9215",
+        "bytes": 14525
+      },
+      "tests/unit/ctl/test_real_wiring.py": {
+        "sha256": "d94384d67f51b144c529ab448aa812a6ae09cb4fa82843e0faf30dfb899e2816",
+        "bytes": 17609
+      },
+      "tests/unit/ctl/test_market_real_wiring.py": {
+        "sha256": "d1d0bbee2a10b6331d0a2102cf1e46d9ce27e1472d4a6051d6b76a49bffc85ff",
+        "bytes": 28313
+      },
+      "tests/unit/marketdata/owned_clock_support.py": {
+        "sha256": "5021c61d730bb883c0967f435a875fe3fd604f62eadc1cf767a25fc83c5dabd2",
+        "bytes": 3085
+      },
+      "tests/unit/ctl/test_clock_hooks.py": {
+        "sha256": "5ba84ff6d5c58876825bebfb6ecf12f817c75376f800cb3d20123dc4c2f14b36",
+        "bytes": 8055
+      }
+    },
+    "note": "Read-only metadata observation; no runtime/test or claim that author WIP was executed."
+  }
 }

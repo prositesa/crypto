@@ -1,0 +1,197 @@
+{
+  "status": "CACHE_ONLY_FINITE_TEST_SEAMS_PENDING_EXACT_API_AND_ROOT_ADOPTION",
+  "utc": "2026-10-20T03:45:52.798822+00:00",
+  "prior_seed_review_sha256": "9317e45e2d8e4b1078d68c9d7b87bc5ad9a336dec435c96b11d2668878dea0bf",
+  "canonical_changes": 0,
+  "product_imports_or_runtime_calls": 0,
+  "tests_executed": 0,
+  "cases": [
+    {
+      "id": "VG01",
+      "boundary": "Genuine original native configuration",
+      "control": "Use actual build_settings with valid existing bootstrap and registry defaults; separate genuine HUMAN/SYSTEM seed override25000 through ConfigRow/build_settings. Assert selected exact native Decimal +actual key version consumed by creation, not copied sample amount. Existing config row tests are accepted evidence; new check tests only propagation into owned ledger.",
+      "oracle": "Seed is one selected scalarS, no independent seed default in account layer.",
+      "refs": [
+        "src/trader/config/keys.py:2003",
+        "src/trader/config/settings.py:224",
+        "tests/unit/config/test_risk_keys.py:340"
+      ]
+    },
+    {
+      "id": "VG02",
+      "boundary": "Strict selected original Settings shape before repair",
+      "control": "Starting from fresh genuine Settings per attack, mutate actual selected values/versions graph (frozen reflection only for negative): missing capital; raw string/float/bool/nonfinite/negative/zero; missing version/pair erasure, bool version, negative version, malformed mapping/extra unsupported objects. Assertions enclose target creation, not a fixture constructor. Do not let version_of absent->0 or registry defaults repair original corruption.",
+      "oracle": "Malformed original raises before ownedRoot/genesis publication; complete previous root/books/cash/receipt indexes unchanged. Exact supported original mapping shape must be adopted in API.",
+      "refs": [
+        "src/trader/config/settings.py:43",
+        "src/trader/config/settings.py:81",
+        "src/trader/config/settings.py:199"
+      ]
+    },
+    {
+      "id": "VG03",
+      "boundary": "Origin association, no arbitrary account DTO import",
+      "control": "Actual native creation must build/own its configured origin and derive both projections; public AccountState/PaperAccount/GuardOrigin/hash/readfacade cannot donate seed or reset balances. Spy actual producer call/reconstruction seam rather than fabricate an authority token. A structurally valid public Settings containing plausible value/version alone does NOT prove actual build_settings origin; preserve that limitation unless native factory closes the path.",
+      "oracle": "Adopted native composition identity/origin retained. No fake authentication claim from class/property/hash equality.",
+      "refs": [
+        "src/trader/config/settings.py:43",
+        "src/trader/config/settings.py:259",
+        "src/trader_domain/risk_ceilings.py:1018"
+      ]
+    },
+    {
+      "id": "VG04",
+      "boundary": "Flat common-ledger arithmetic",
+      "control": "One genuine configured new EPHEMERAL book produces AccountState/PaperAccount from exactS. Independently Fraction sum wallet/minwalletmargin per nativepool and guard equity; positions, native working entries and dispatched guard pending are empty. Check all native amounts and E_mark/E_v/NAV/day/reference originals, not only their hashes.",
+      "oracle": "For single stableUSDT pool: wallet=margin=available=S; E_mark=E_size=E_v=S; existing RiskState start units=S,NAV=HWM=1,reference=S. Guard ledgers independently track E_v even though equal while flat. No claim this equates their future position semantics.",
+      "refs": [
+        "src/trader_domain/risk_inputs.py:856",
+        "src/trader_domain/risk_state.py:167",
+        "src/trader_domain/risk_state.py:396",
+        "src/trader_domain/risk_ceilings.py:640",
+        "src/trader_domain/risk_ceilings.py:1066"
+      ]
+    },
+    {
+      "id": "VG05",
+      "boundary": "Scalar capital is not per-venue/pool",
+      "control": "Native initial supported pool set is exact; no automatic10000 for every venue, segment,asset or scope, and aggregate capital sums actual native pools once. Foreign venue query/unfunded pool remains absent/explicitunsupported. Separate configured books are separate validation experiments, not capital transferred between accounts.",
+      "oracle": "Sum funded native stable pools equalsS for the adopted initial account. No unsigned coin price/defaultI1; initial routing requires root-adopted API.",
+      "refs": [
+        "docs/spec/readme-answers.md:133",
+        "src/trader_domain/risk_ports.py:126",
+        "src/trader_domain/risk_inputs.py:1058"
+      ]
+    },
+    {
+      "id": "VG06",
+      "boundary": "Repeated creation/config reload cannot mint money or reset history",
+      "control": "Create once, then attempt exact repeated creation and changed setting/version. Adopted API may return unchanged original or refuse; neither may reset positive H1/cash, balances/history/day/reference/rootrevision. Snapshot changed config must not retroactively rewrite already-captured original seed. No invented funding event.",
+      "oracle": "Actual original seed identity +nativeamounts/history survive; genuine config update affects only allowed futurecreation, not deposit/reset. Exact repeat error/idempotency semantics pending API adoption.",
+      "refs": [
+        "src/trader/config/settings.py:165",
+        "src/trader/risk/memory_store.py:900",
+        "src/trader_domain/risk_state.py:209"
+      ]
+    },
+    {
+      "id": "VG07",
+      "boundary": "Reserve-only H1 cash charged once",
+      "control": "After genuine entry commit with actual V2/context/producer and full nonzero-fee graph, capture new owner account. Raw available remains original ledger A before undispatched H; no PaperPendingEntry/working order invented. Actual next commit must use existing fullH once; reuse existing1000.5 two-entry equality and750shortfall oracles as integration witnesses instead of repeating frozen pure formula catalogue.",
+      "oracle": "Existing modeled two q5 requirementsH500.25 each atA1000.5 fit equality once; if new account capture already subtracts firstH it would double-debit and incorrectly refuse. No fees/margin policy adjustment.",
+      "refs": [
+        "tests/unit/risk/test_cash_memory.py:92",
+        "tests/unit/risk/test_cash_memory.py:124",
+        "src/trader_domain/risk_ceilings.py:610",
+        "src/trader/risk/memory_store.py:806"
+      ]
+    },
+    {
+      "id": "VG08",
+      "boundary": "Captured historical/detached graphs",
+      "control": "Capture twice from actual sameownedroot; mutate caller selected Settings mapping/version or nested supplied model after initialization; mutate each returned AccountState/PaperAccount/GuardOrigin including nested pools/map; secondcapture/privateowner remains unchanged. A capture whose heavy copy overlaps later real publication must still describe one original historicalRoot, not mix fields/renewasof.",
+      "oracle": "Exact old captured values/sourceversion and own revision preserved; no new clock/source reads just to copy.",
+      "refs": [
+        "tests/unit/risk/test_memory_publication_capture.py:169",
+        "tests/unit/risk/test_memory_publication_capture.py:321",
+        "src/trader/risk/memory_store.py:965"
+      ]
+    },
+    {
+      "id": "VG09",
+      "boundary": "Same publication lock and immutableRoot interleavings",
+      "control": "Actual sameLock wrapper gates beforecapture; genuine competing financial/clock/market publication wins while heavy selected original copy is suspended. Genesis candidate must obey adopted originalRoot CAS/no-rebase or actual latest shell contract; no lost sibling/book/head/receipt/context/cash. Compare actual finalRoot identity and all configured books. Fail before publication and fail return-copy after publication separately.",
+      "oracle": "One atomic wholeRoot effect or truthful stale/failure; never partial installation. No fabricatedRoot/flag. Exact creation vs latest-shell policy must be adopted before coding.",
+      "refs": [
+        "tests/unit/risk/test_memory_publication_capture.py:104",
+        "tests/unit/risk/test_memory_publication_capture.py:261",
+        "src/trader/risk/memory_store.py:960"
+      ]
+    },
+    {
+      "id": "VG10",
+      "boundary": "Unsupported account/events and durable safety",
+      "control": "LIVE/durable/foreign donated static-book/position/protection inputs cannot enter EPHEMERAL flatgenesis. Existing genuine minimal reduction/exact duplicate returns without requiring new genesis/entry-input producer; unsupported lifecycle transition never frees unknown liabilities or sets coverage.",
+      "oracle": "FRESH only for actual new process-owned EPHEMERAL; durable remainsUNRESTORED. No partial ENTRY certificate and no claim reserve=dispatch/fill/protection.",
+      "refs": [
+        ".cache/p4-design/PLAN.md:65",
+        "src/trader/risk/memory_store.py:314",
+        "src/trader_domain/risk_state.py:397",
+        "src/trader_domain/risk_reservations.py:673"
+      ]
+    },
+    {
+      "id": "VG11",
+      "boundary": "Guard projection is not a state transition",
+      "control": "If firstslice only captures flat originals, do not pretend paper_guard_snapshot updates persisted E_v HWM/latch/rest. If API adopts mark/time transitions, add boundary controls day rollover/restexpiry with exact native eventowner and monotone persistedstate, no unknown repeats of evaluate_trips. No fake phase booleans.",
+      "oracle": "Actual pure guard output must come from one ownedoriginal; any persisted nextstate requires explicit actual transition contract. Capture-only slice leaves it debt.",
+      "refs": [
+        "src/trader_domain/risk_ceilings.py:918",
+        "src/trader_domain/risk_ceilings.py:1010",
+        "src/trader_domain/risk_state.py:829"
+      ]
+    }
+  ],
+  "minimal_runtime_selection_proposal": "Future new owner/genesis tests plus exact affected existing memory/publication/cash controls chosen only after API/source freeze. No old R10/clock/catalogue repeats; no new functional suite authorized now.",
+  "fixture_source": "Existing real Settings build_settings/ConfigRow helper +actual existing financial V2/memory fixtures; no manually paired approval/guard/account authority. New tests would use fresh graphs per reflected attack.",
+  "unsettled_before_exact_test_code": [
+    "Native creation API and caller-origin binding (Settings typealone notauthority).",
+    "Which book/pool is initial supported and exactrepeat/configreload/errorpolicy.",
+    "CreationRootCAS versus latest-shell semantics and supported event surface.",
+    "Timestamp/facts_seq producer and initial E_v ledgers vs future persistent transitions."
+  ],
+  "pins": {
+    "src/trader/config/settings.py": {
+      "sha256": "6f2a6c288f0733f7297d9e04dd767bfde328feaca631ad290567d45f850d6dd0",
+      "bytes": 10961
+    },
+    "src/trader/config/rows.py": {
+      "sha256": "23ba7b637dd7aae16dce47a1b44ac3ac4e32a3c132227dad2aa75419e764b25b",
+      "bytes": 2848
+    },
+    "src/trader/config/registry.py": {
+      "sha256": "45b8bcda5e545bacdbe85d550022a1e1f26d4aa9f81da76ec649e788b77f9238",
+      "bytes": 22449
+    },
+    "src/trader/config/keys.py": {
+      "sha256": "e8475a46c6357efe7667e2d2a9d8b413eea55f994de52ca919c2fb9e8a076cbd",
+      "bytes": 82409
+    },
+    "src/trader_domain/risk_inputs.py": {
+      "sha256": "0b5e2830522bff71186a935764773d39ad2736218f3c3e885d69a40066284bcb",
+      "bytes": 81481
+    },
+    "src/trader_domain/risk_ceilings.py": {
+      "sha256": "ccbf797a1f0fe0dfd28faf793eb31542624344f0039234fa53989fc83c413253",
+      "bytes": 44345
+    },
+    "src/trader_domain/risk_state.py": {
+      "sha256": "0cf6068243b7165c3857b3f41bbbfc19cb02f89ae44f7140fa35c196c0b56ed5",
+      "bytes": 50124
+    },
+    "src/trader/risk/memory_store.py": {
+      "sha256": "28d04be6f36e84c85c4f18a85ca3f874a0bcff1a7dcce2bd06e25aa3430d296b",
+      "bytes": 47019
+    },
+    "src/trader/admin/ctl/clock_service.py": {
+      "sha256": "69614e785a467acafca53b86e3abb7a258f0e23ed4d6edfbc9abfd2be4b3a99a",
+      "bytes": 21324
+    },
+    "src/trader/admin/ctl/market_real_wiring.py": {
+      "sha256": "8b5b1cc98577020ec052f7515def829e4c0546a1f7c6b36b2b675b9965eec3f8",
+      "bytes": 15330
+    },
+    "tests/unit/config/test_risk_keys.py": {
+      "sha256": "dde9ee0d8eff19b779ea027550290c66d1f5606c76803f919f265154e8322503",
+      "bytes": 34733
+    },
+    "tests/unit/risk/test_cash_memory.py": {
+      "sha256": "bc4bbb19ea69d9515b8defb6651a4a02c5beb71293cea5ec05df0585023ac147",
+      "bytes": 24163
+    },
+    "tests/unit/risk/test_memory_publication_capture.py": {
+      "sha256": "38951adebde899102ca2747343f391494440a5be1f00fe4fea6d23c921a2fd90",
+      "bytes": 12923
+    }
+  }
+}

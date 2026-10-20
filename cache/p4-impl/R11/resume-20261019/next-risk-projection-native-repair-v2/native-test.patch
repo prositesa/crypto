@@ -1,0 +1,117 @@
+--- a/tests/unit/ctl/test_paper_config_wiring.py
++++ b/tests/unit/ctl/test_paper_config_wiring.py
+@@ -60,7 +60,13 @@
+     copy_paper_risk_selection,
+ )
+ from trader_domain.risk_intent import RiskBook
+-from trader_domain.risk_limits import LIMIT_KEYS, LimitSetStatus, RiskLimitSet, RiskMethod
++from trader_domain.risk_limits import (
++    LIMIT_KEYS,
++    LimitOrdering,
++    LimitSetStatus,
++    RiskLimitSet,
++    RiskMethod,
++)
+ 
+ if TYPE_CHECKING:
+     from trader.config.rows import ConfigRow
+@@ -1394,6 +1400,20 @@
+     assert not transport.closed
+ 
+ 
++def _donate_direct_validator_field(
++    mutation: pytest.MonkeyPatch, target: str, donated: Callable[..., Any]
++) -> None:
++    owners = {
++        "family-known-property": (ContractFamily, "is_known"),
++        "family-value-property": (ContractFamily, "value"),
++        "ordering-rule-property": (LimitOrdering, "rule"),
++        "ordering-smaller-property": (LimitOrdering, "smaller"),
++        "ordering-larger-property": (LimitOrdering, "larger"),
++    }
++    owner, field = owners[target]
++    mutation.setattr(owner, field, property(donated), raising=False)
++
++
+ def _donate_risk_factory_or_helper(
+     mutation: pytest.MonkeyPatch, target: str, donated: Callable[..., Any]
+ ) -> None:
+@@ -1419,8 +1439,14 @@
+         )
+     elif target == "fraction-constructor":
+         mutation.setattr(risk_limits_module, "Fraction", donated)
+-    elif target == "family-known-property":
+-        mutation.setattr(ContractFamily, "is_known", property(donated))
++    elif target in (
++        "family-known-property",
++        "family-value-property",
++        "ordering-rule-property",
++        "ordering-smaller-property",
++        "ordering-larger-property",
++    ):
++        _donate_direct_validator_field(mutation, target, donated)
+     elif target == "ewma-helper":
+         mutation.setattr(risk_limits_module, "ewma_lambda_for", donated)
+     else:
+@@ -1439,6 +1465,10 @@
+         "intermediate-field-shadow",
+         "fraction-constructor",
+         "family-known-property",
++        "family-value-property",
++        "ordering-rule-property",
++        "ordering-smaller-property",
++        "ordering-larger-property",
+     ],
+ )
+ def test_actual_loader_return_cannot_donate_risk_factory_or_internal_helper(
+@@ -1637,7 +1667,12 @@
+         elif target == "method-factory":
+             mutation.setattr(RiskMethod, "from_values", classmethod(donated))
+         elif target == "model-validate":
+-            mutation.setattr(BaseModel, "model_validate", classmethod(donated))
++            mutation.setattr(
++                risk_limits_module._Limits,
++                "model_validate",
++                classmethod(donated),
++                raising=False,
++            )
+         elif target == "projector":
+             mutation.setattr(native, "_RISK_SELECTION_NATIVE", donated)
+         else:
+@@ -1715,3 +1750,36 @@
+     assert controls.intent_ttl_ns == 61 * NS_PER_S
+     assert risk.method.verdict_max_age_ms == 3000
+     assert risk.configured_limits.status is LimitSetStatus.REGISTRY_DEFAULT
++
++
++@pytest.mark.parametrize("field", ["rule", "smaller", "larger"])
++def test_actual_loader_return_ordering_record_mutation_rejects_before_factories(
++    field: str, observed_bundles: list[Any]
++) -> None:
++    args, transport = _args()
++    ordering = risk_limits_module.HARD_LIMIT_ORDERINGS[0]
++    original = object.__getattribute__(ordering, field)
++    replacement = original + 100 if type(original) is int else original + ".changed"
++    previous = sys.getprofile()
++    code = native._BUILD_SETTINGS_NATIVE.__code__
++    changed = []
++
++    def observe(frame: Any, event: ProfileEvent, argument: Any) -> None:
++        if event == "return" and frame.f_code is code:
++            object.__setattr__(ordering, field, replacement)
++            changed.append(field)
++        if previous is not None:
++            previous(frame, event, argument)
++
++    sys.setprofile(observe)
++    try:
++        with pytest.raises(PaperConfigurationUnavailable):
++            asyncio.run(native.build_virtual_account_runtime(**args))
++    finally:
++        sys.setprofile(previous)
++        object.__setattr__(ordering, field, original)
++    assert changed == [field]
++    assert object.__getattribute__(ordering, field) is original
++    assert observed_bundles == []
++    assert transport.requests == []
++    assert not transport.closed

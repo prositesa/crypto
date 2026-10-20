@@ -1,0 +1,73 @@
+{
+  "schema": "native-repair-v2-final-canonical-ruff-format",
+  "scope": "CACHE_ONLY_STATIC_TARGETS_NO_PRODUCT_IMPORTS_NO_FUNCTIONAL_TESTS",
+  "checks": [
+    {
+      "candidate": "native.candidate.py",
+      "sha256": "e73c9158c32f878df85d04a89b5310a1dfc673600f2eca2ddef0bf70e82e79a5",
+      "command": [
+        "-I",
+        "-m",
+        "ruff",
+        "check",
+        "--stdin-filename",
+        "src/trader/admin/ctl/virtual_account.py",
+        "-"
+      ],
+      "exit": 0,
+      "stdout": "All checks passed!\n",
+      "stderr": ""
+    },
+    {
+      "candidate": "native.candidate.py",
+      "sha256": "e73c9158c32f878df85d04a89b5310a1dfc673600f2eca2ddef0bf70e82e79a5",
+      "command": [
+        "-I",
+        "-m",
+        "ruff",
+        "format",
+        "--check",
+        "--stdin-filename",
+        "src/trader/admin/ctl/virtual_account.py",
+        "-"
+      ],
+      "exit": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "candidate": "native-test.candidate.py",
+      "sha256": "954ca7d47947bfd6b0127d53aba4e494f8358964b0f14f07c08980bb7d4633ea",
+      "command": [
+        "-I",
+        "-m",
+        "ruff",
+        "check",
+        "--stdin-filename",
+        "tests/unit/ctl/test_paper_config_wiring.py",
+        "-"
+      ],
+      "exit": 0,
+      "stdout": "All checks passed!\n",
+      "stderr": ""
+    },
+    {
+      "candidate": "native-test.candidate.py",
+      "sha256": "954ca7d47947bfd6b0127d53aba4e494f8358964b0f14f07c08980bb7d4633ea",
+      "command": [
+        "-I",
+        "-m",
+        "ruff",
+        "format",
+        "--check",
+        "--stdin-filename",
+        "tests/unit/ctl/test_paper_config_wiring.py",
+        "-"
+      ],
+      "exit": 0,
+      "stdout": "",
+      "stderr": ""
+    }
+  ],
+  "pass": true
+}

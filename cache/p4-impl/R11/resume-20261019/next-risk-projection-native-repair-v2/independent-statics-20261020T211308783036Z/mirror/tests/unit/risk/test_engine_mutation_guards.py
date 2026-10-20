@@ -1,0 +1,415 @@
+"""Isolated guard budgets and registered-authority boundary counterexamples.
+
+All expected monetary bounds use Fraction on explicit raw cash facts. The
+private live implementation is never monkeypatched or used to supply an oracle.
+M02-027 is equivalent on the public domain: created<=now<deadline already
+implies created<deadline. M02-063 is equivalent because at buffered=1 both
+branches return zero (floor(0/(1+m_eff))=0 and m_eff>0).
+"""
+
+from dataclasses import replace
+from decimal import Decimal
+from fractions import Fraction
+
+import pytest
+
+from tests.unit.risk.family_support import LONG, FamilyCase, family_case, family_spec
+from tests.unit.risk.input_support import make_position
+from tests.unit.risk.support import TRADE_ID, make_intent
+from trader_domain.canonical_json import canonical_sha256
+from trader_domain.contract_family import ContractFamily
+from trader_domain.guard_wire import AuthorityKind, AuthoritySide, RegisteredAuthority
+from trader_domain.risk_ceilings import (
+    FenceGapCase,
+    FenceHeadroomCase,
+    FenceLeg,
+    FenceLeverageCase,
+    FenceRiskCase,
+    fence_gap,
+    fence_headroom,
+    fence_leverage,
+    fence_risk,
+)
+from trader_domain.risk_codes import RiskCode
+from trader_domain.risk_evaluate import evaluate
+from trader_domain.risk_inputs import BracketTier
+from trader_domain.risk_intent import TradeIntent
+from trader_domain.risk_ports import GateAnswer
+from trader_domain.risk_verdict import VerdictDecision
+from trader_domain.risk_verify import verify_approval
+from trader_domain.venues import VenueId
+
+D = Decimal
+ZERO = D(0)
+FACTOR = Fraction(98, 100)
+STEP = Fraction(1, 1000)
+UNIT_W = Fraction(1) + Fraction(6, 10000) * 199 + Fraction(2, 1000) * 99
+BOUND_Q = Fraction(98, 100)
+CAPS = ("daily", "drawdown", "total", "fast-venue", "fast-total")
+
+
+def _decimal(value: Fraction) -> Decimal:
+    result = D(value.numerator) / D(value.denominator)
+    assert Fraction(result) == value
+    return result
+
+
+def _case(cap: str, request: Decimal) -> FamilyCase:
+    spec = family_spec("BTC", ContractFamily.CRYPTO_PERPETUAL)
+    intent, inputs, limits, state, derived, policy = family_case(
+        spec, price=D(100), notional=request
+    )
+    assert policy.guard is not None
+    facts = replace(
+        policy.guard.venues[VenueId.BINANCE],
+        headroom_daily_usd=D("1.3174") if cap == "daily" else D(100),
+        headroom_drawdown_usd=D("1.3174") if cap == "drawdown" else D(100),
+        headroom_fast_usd=D("1.3174") if cap == "fast-venue" else D(100),
+    )
+    snapshot = replace(
+        policy.guard,
+        venues={VenueId.BINANCE: facts},
+        headroom_total_usd=D("1.3174") if cap == "total" else D(100),
+        headroom_fast_total_usd=D("1.3174") if cap == "fast-total" else D(100),
+        headroom_gap_usd=D(10000),
+    )
+    return (
+        intent,
+        inputs,
+        limits,
+        state,
+        derived,
+        replace(policy, guard=snapshot, fast=cap.startswith("fast")),
+    )
+
+
+def _resealed_quantity(case: FamilyCase, answer: GateAnswer, quantity: Fraction) -> GateAnswer:
+    assert answer.approval is not None
+    value = _decimal(quantity)
+    verdict = answer.verdict.model_copy(
+        update={
+            "approved_quantity": value,
+            "approved_notional_usd": value * 100,
+            "approved_notional_fraction": value / 100,
+        }
+    )
+    approval = answer.approval.model_copy(
+        update={
+            "quantity": value,
+            "verdict_hash": verdict.verdict_hash,
+        }
+    ).sealed()
+    result = GateAnswer(verdict=verdict, approval=approval)
+    assert not verify_approval(*case, result)
+    return result
+
+
+@pytest.mark.parametrize("cap", CAPS)
+@pytest.mark.parametrize("request_notional", [D(98), D("98.1")])
+def test_each_guard_headroom_isolated_at_its_exact_cash_boundary(
+    cap: str, request_notional: Decimal
+) -> None:
+    case = _case(cap, request_notional)
+    # The selected raw headroom is UNIT_W dollars. Discounting it by .98
+    # permits exactly .980 units; the other four headrooms are 100 dollars.
+    assert Fraction("1.3174") * FACTOR == BOUND_Q * UNIT_W
+    assert Fraction("1.3174") * FACTOR < (BOUND_Q + STEP) * UNIT_W
+    assert Fraction(2) * UNIT_W < Fraction(100) * FACTOR
+    answer = evaluate(*case)
+    assert answer.approval is not None, answer.verdict.reason_codes
+    assert answer.approval.quantity == D(".980")
+    assert answer.approval.target_leverage == 1
+    assert answer.verdict.decision is (
+        VerdictDecision.APPROVED if request_notional == 98 else VerdictDecision.APPROVED_CLIPPED
+    )
+    assert answer.verdict.binding_constraint is (
+        None if request_notional == 98 else RiskCode.CEILING_HEADROOM
+    )
+    assert verify_approval(*case, answer)
+    if request_notional > 98:
+        _resealed_quantity(case, answer, BOUND_Q + STEP)
+
+
+def _headroom_case(cap: str) -> FenceHeadroomCase:
+    return FenceHeadroomCase(
+        loss_usd=_decimal(BOUND_Q * UNIT_W),
+        next_funding_usd=ZERO,
+        daily_usd=D("1.3174") if cap == "daily" else D(100),
+        drawdown_usd=D("1.3174") if cap == "drawdown" else D(100),
+        total_usd=D("1.3174") if cap == "total" else D(100),
+        fast_venue_usd=D("1.3174") if cap == "fast-venue" else D(100),
+        fast_total_usd=D("1.3174") if cap == "fast-total" else D(100),
+        fence_margin=D(".02"),
+        reserved_risk_usd=ZERO,
+        reserved_fast_usd=ZERO,
+        is_fast=cap.startswith("fast"),
+        open_count=0,
+        open_count_max=10,
+        reserved_new_positions=0,
+        candidate_new_position=True,
+        canary_active=False,
+        canary_open_count=0,
+        canary_max_positions=10,
+        canary_reserved_new_positions=0,
+    )
+
+
+@pytest.mark.parametrize("cap", CAPS)
+def test_guard_kernel_keeps_each_distinct_monetary_limit_at_equality(cap: str) -> None:
+    case = _headroom_case(cap)
+    assert fence_headroom(case).allowed
+    next_step = replace(case, loss_usd=_decimal((BOUND_Q + STEP) * UNIT_W))
+    assert not fence_headroom(next_step).allowed
+
+
+@pytest.mark.parametrize("canary", [False, True])
+def test_guard_position_and_canary_counts_allow_the_last_slot_only(*, canary: bool) -> None:
+    case = replace(
+        _headroom_case("none"),
+        open_count=0 if canary else 9,
+        canary_active=canary,
+        canary_open_count=0,
+        canary_max_positions=1,
+    )
+    assert fence_headroom(case).allowed
+    full = replace(case, canary_open_count=1) if canary else replace(case, open_count=10)
+    assert not fence_headroom(full).allowed
+
+
+@pytest.mark.parametrize(
+    ("part", "age", "allowed"),
+    [
+        ("guard", -1, False),
+        ("guard", 0, True),
+        ("guard", 3000000000, True),
+        ("guard", 3000000001, False),
+        ("bound", -1, False),
+        ("bound", 0, True),
+        ("bound", 3000000000, True),
+        ("bound", 3000000001, False),
+    ],
+)
+def test_guard_and_leverage_read_age_include_zero_and_maximum(
+    part: str, age: int, *, allowed: bool
+) -> None:
+    intent, inputs, limits, state, derived, policy = _case("none", D(100))
+    assert policy.guard is not None
+    assert policy.guard_leverage is not None
+    bound = policy.guard_leverage
+    at = inputs.now_utc_ns - age
+    if part == "guard":
+        policy = replace(policy, guard=replace(policy.guard, as_of_ns=at))
+    else:
+        policy = replace(policy, guard_leverage=bound.model_copy(update={"as_of_utc_ns": at}))
+    answer = evaluate(intent, inputs, limits, state, derived, policy)
+    if allowed:
+        assert answer.approval is not None, answer.verdict.reason_codes
+        assert answer.approval.quantity == D(1)
+    else:
+        assert answer.approval is None
+        assert answer.verdict.reason_codes == (RiskCode.CALC_FAILURE,)
+
+
+@pytest.mark.parametrize(("delta", "allowed"), [(1, True), (0, False), (-1, False)])
+def test_registered_authority_now_must_precede_deadline_by_one_nanosecond(
+    delta: int, *, allowed: bool
+) -> None:
+    _, inputs, limits, state, derived, policy = _case("none", D(100))
+    assert policy.guard is not None
+    expiry = inputs.now_utc_ns + policy.authority_margin_ns + delta
+    intent = make_intent(
+        entry_price="100",
+        invalidation_price=None,
+        sizing={"basis": "NOTIONAL_FRACTION", "value": "0.01"},
+        authority_valid_until_utc_ns=expiry,
+        protection={
+            "stop": {"trigger_price": "99", "working_type": "MARK_PRICE"},
+            "take_profits": [],
+            "trailing": None,
+        },
+    )
+    assert intent.authority_ref is not None
+    authority = RegisteredAuthority(
+        kind=AuthorityKind.PLAN,
+        symbols=(intent.symbol,),
+        families=(),
+        excluded_symbols=(),
+        exclude_venues=(),
+        sides=(AuthoritySide.LONG,),
+        size_factor=D(1),
+        valid_until_utc_ns=expiry,
+    )
+    policy = replace(
+        policy,
+        guard=replace(policy.guard, registered_authorities={intent.authority_ref: authority}),
+    )
+    answer = evaluate(intent, inputs, limits, state, derived, policy)
+    if allowed:
+        assert answer.approval is not None, answer.verdict.reason_codes
+        assert answer.approval.quantity == D(1)
+    else:
+        assert answer.approval is None
+        assert answer.verdict.reason_codes == (RiskCode.NO_BRAIN_AUTHORITY,)
+
+
+@pytest.mark.parametrize(("maintenance", "quantity"), [(".006", ".980"), (".005", ".979")])
+def test_guard_bound_uses_inclusive_new_tier_floor_and_exclusive_old_cap(
+    maintenance: str, quantity: str
+) -> None:
+    intent, inputs, limits, state, derived, policy = _case("none", D(98))
+    intent = intent.model_copy(update={"leverage_request": 1})
+    assert policy.guard_leverage is not None
+    tiers = (
+        BracketTier(floor=ZERO, cap=D(196), maint_margin_ratio=D(".005"), cum=ZERO, max_leverage=1),
+        BracketTier(
+            floor=D(196), cap=D("1e12"), maint_margin_ratio=D(".006"), cum=ZERO, max_leverage=1
+        ),
+    )
+    table = inputs.brackets[0].model_copy(update={"tiers": tiers})
+    inputs = inputs.model_copy(update={"brackets": (table,)})
+    policy = replace(
+        policy,
+        guard_leverage=policy.guard_leverage.model_copy(
+            update={
+                "m_eff": D(maintenance),
+                "max_leverage": 1,
+                "bracket_sha256": canonical_sha256(table.model_dump()),
+            }
+        ),
+    )
+    # At q=.980, L=1: N*(1+1/L)=196, exactly the second tier's floor.
+    assert Fraction(".980") * 100 * (1 + Fraction(1, 1)) == 196
+    answer = evaluate(intent, inputs, limits, state, derived, policy)
+    assert answer.approval is not None, answer.verdict.reason_codes
+    assert answer.approval.quantity == D(quantity)
+    assert answer.approval.target_leverage == 1
+    assert answer.verdict.decision is (
+        VerdictDecision.APPROVED if maintenance == ".006" else VerdictDecision.APPROVED_CLIPPED
+    )
+    assert verify_approval(intent, inputs, limits, state, derived, policy, answer)
+
+
+def test_guard_trade_and_funding_budget_includes_exact_equality() -> None:
+    case = FenceRiskCase(
+        legs=(FenceLeg(side=LONG, entry_price=D(100), quantity=D(".980"), contract_size=None),),
+        declared_stop=D(99),
+        fee_rate=D(".0006"),
+        slippage_allowance=D(".002"),
+        equity_guard_usd=D("263.48"),
+        ceiling_fraction=D(".1"),
+        guard_step_fraction=D(".005"),
+        canary_cap_fraction=None,
+        fence_margin=D(".02"),
+        reserved_risk_usd=ZERO,
+        next_funding_usd=ZERO,
+    )
+    expected = Fraction("263.48") * Fraction(".005") * FACTOR
+    assert expected == BOUND_Q * UNIT_W
+    result = fence_risk(case)
+    assert Fraction(result.loss_usd) == expected == Fraction(result.budget_usd)
+    assert result.allowed
+    assert not fence_risk(replace(case, next_funding_usd=D(".00000001"))).allowed
+
+
+def test_guard_unified_leverage_allows_its_exact_integer_bound() -> None:
+    case = FenceLeverageCase(
+        entry_price=D(100),
+        declared_stop=D(99),
+        buffer_beyond_stop=D(3),
+        m_eff=D(".005"),
+        guard_l_max=50,
+        ceiling_l_max=50,
+        target_leverage=21,
+    )
+    exact = (1 - 4 * Fraction(1, 100)) / (4 * Fraction(1, 100) + Fraction(".005"))
+    assert 21 <= exact < 22
+    assert fence_leverage(case).allowed
+    assert not fence_leverage(replace(case, target_leverage=22)).allowed
+
+
+def test_guard_gap_budget_includes_exact_margin_plus_fee_boundary() -> None:
+    case = FenceGapCase(
+        notional_usd=D(98),
+        target_leverage=1,
+        fee_rate=D(".0006"),
+        headroom_gap_usd=D("100.12"),
+        fence_margin=D(".02"),
+        reserved_gap_usd=ZERO,
+        gap_budget_on=True,
+    )
+    exposure = Fraction(98) * (1 + 2 * Fraction(".0006"))
+    assert exposure == Fraction("100.12") * FACTOR
+    result = fence_gap(case)
+    assert Fraction(result.exposure_usd) == exposure == Fraction(result.budget_usd)
+    assert result.allowed
+    assert not fence_gap(replace(case, notional_usd=D("98.1"))).allowed
+
+
+@pytest.mark.parametrize(("old_funding", "quantity"), [("0", None), (".9", ".635")])
+def test_g9_loss_credit_and_next_funding_are_clamped_separately(
+    old_funding: str, quantity: str | None
+) -> None:
+    spec = family_spec("BTC", ContractFamily.CRYPTO_PERPETUAL).model_copy(
+        update={"max_qty": D(1), "market_max_qty": D(1)}
+    )
+    held = make_position(
+        quantity=D(1),
+        entry_price=D(100),
+        stop_price=D(99),
+        leverage=1,
+        isolated_wallet=D(100),
+        liquidation_price=D(".5"),
+    )
+    intent, inputs, limits, state, derived, policy = family_case(
+        spec, price=D(100), notional=D(1000), positions=(held,), predicted_rate=D(".01")
+    )
+    intent = TradeIntent.model_validate(
+        {
+            **intent.model_dump(mode="json"),
+            "action": "ADD",
+            "trade_ref": TRADE_ID,
+            "leg": 1,
+        }
+    )
+    assert policy.guard is not None
+    facts = policy.guard.venues[VenueId.BINANCE]
+    old = replace(
+        facts.positions[0], whole_cover=False, x_pos_usd=D(-100), f_next_usd=D(old_funding)
+    )
+    facts = replace(
+        facts,
+        positions=(old,),
+        headroom_daily_usd=D(100),
+        headroom_drawdown_usd=D(".75"),
+        headroom_fast_usd=D(100),
+    )
+    policy = replace(
+        policy,
+        guard=replace(
+            policy.guard,
+            venues={VenueId.BINANCE: facts},
+            headroom_total_usd=D(100),
+            headroom_fast_total_usd=D(100),
+            headroom_gap_usd=D(10000),
+        ),
+    )
+    # W_new is below the old uncovered 100 USD loss: its loss increment is zero.
+    # Even if pool U offsets both old and new stop losses, funding still consumes
+    # max(0, F_new-F_old), independently of that improvement.
+    assert (1 + Fraction(1)) * UNIT_W < 100
+    answer = evaluate(intent, inputs, limits, state, derived, policy)
+    if quantity is None:
+        assert Fraction(1) > Fraction(".75") * FACTOR
+        assert answer.approval is None
+        assert answer.verdict.reason_codes == (RiskCode.CEILING_HEADROOM,)
+    else:
+        q = Fraction(quantity)
+        assert max(Fraction(0), (1 + q) * UNIT_W - 100) == 0
+        assert 1 + q - Fraction(old_funding) == Fraction(".75") * FACTOR
+        assert 1 + q + STEP - Fraction(old_funding) > Fraction(".75") * FACTOR
+        assert answer.approval is not None, answer.verdict.reason_codes
+        assert answer.approval.quantity == D(quantity)
+        assert answer.verdict.decision is VerdictDecision.APPROVED_CLIPPED
+        assert answer.verdict.binding_constraint is RiskCode.CEILING_HEADROOM
+        assert verify_approval(intent, inputs, limits, state, derived, policy, answer)
+        _resealed_quantity((intent, inputs, limits, state, derived, policy), answer, q + STEP)

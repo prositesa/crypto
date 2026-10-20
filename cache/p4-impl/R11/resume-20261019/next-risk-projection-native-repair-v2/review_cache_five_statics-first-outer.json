@@ -1,0 +1,15 @@
+{
+  "schema": "same-r11-static-harness-first-assertion-failure-v1",
+  "candidateHashes": [
+    "e73c9158c32f878df85d04a89b5310a1dfc673600f2eca2ddef0bf70e82e79a5",
+    "954ca7d47947bfd6b0127d53aba4e494f8358964b0f14f07c08980bb7d4633ea"
+  ],
+  "runnerSha256": "4364affdffd6cf7936ce5c708956fc6c32f17eeda92df3450d85b5fb0006486a",
+  "exit": 1,
+  "stage": "Before mypy, AST helper classification assertion",
+  "stderr": "Traceback (most recent call last):\n  File \"review_cache_five_statics.py\", line 49, in <module>\n    assert set(changed) == allowed_changes\nAssertionError\n",
+  "cause": "Reviewer classified newly extracted _donate_direct_validator_field helper as a changed old helper; it is new, so expected changed-old set was too broad. Preserve this failed harness evidence; no candidate failure or runtime implied.",
+  "mypyExecuted": false,
+  "functionalTests": false,
+  "productImports": false
+}

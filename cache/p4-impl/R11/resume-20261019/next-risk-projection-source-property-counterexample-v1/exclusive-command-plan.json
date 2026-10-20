@@ -1,0 +1,51 @@
+{
+  "schema": "same-r11-source-property-counterexample-exclusive-command-plan-v1",
+  "status": "REVIEW_REQUIRED_UNEXECUTED_CURRENT_BUG_EXPECTED_RED",
+  "helper": {
+    "path": ".cache/p4-impl/R11/resume-20261019/next-risk-projection-source-property-counterexample-v1/diagnose_source_property_dispatch.py",
+    "bytes": 7745,
+    "sha256": "32d9069628cef315255a2e01f361f75374cc012843626eda465f94db7a98b273"
+  },
+  "freeze": {
+    "path": ".cache/p4-impl/R11/resume-20261019/next-risk-projection-actual-freeze-v2.json",
+    "sha256": "b78369e8008c1285491f5f78f3426669f487da2a595db41455eac261c3607b21",
+    "head": "8c80da5fa15ba322b9a4a87b59682dd424935c98",
+    "count": 945
+  },
+  "source_review": {
+    "path": ".cache/p4-impl/R11/resume-20261019/next-risk-projection-source-property-counterexample-v1/source-review-and-pins.json",
+    "sha256": "285db039acc61d0b79dea7b81be140a15884a0da1e5b99611982a7a070ba0720"
+  },
+  "command": [
+    "C:/Python314/python.exe",
+    "-I",
+    "scripts/linux_gate.py",
+    "run",
+    "--label",
+    "R11-PAPER-RISK-PROJECTION-SOURCE-PROPERTY-DIAG",
+    "--",
+    "/opt/venv/bin/python",
+    "-I",
+    "/src/.cache/p4-impl/R11/resume-20261019/next-risk-projection-source-property-counterexample-v1/diagnose_source_property_dispatch.py",
+    "--freeze",
+    "/src/.cache/p4-impl/R11/resume-20261019/next-risk-projection-actual-freeze-v2.json",
+    "--freeze-sha256",
+    "b78369e8008c1285491f5f78f3426669f487da2a595db41455eac261c3607b21"
+  ],
+  "cwd": "C:/Users/NSDAA/CRYPTO",
+  "exclusive_label": "R11-PAPER-RISK-PROJECTION-SOURCE-PROPERTY-DIAG",
+  "gate_label_absent_at_preparation": true,
+  "expected_first_gate_directory": ".cache/linux-gate/R11-PAPER-RISK-PROJECTION-SOURCE-PROPERTY-DIAG/run-0001",
+  "outer_stdout_new_file": ".cache/p4-impl/R11/resume-20261019/next-risk-projection-source-property-counterexample-v1/counterexample.outer.stdout",
+  "outer_stderr_new_file": ".cache/p4-impl/R11/resume-20261019/next-risk-projection-source-property-counterexample-v1/counterexample.outer.stderr",
+  "execution_receipt_new_file": ".cache/p4-impl/R11/resume-20261019/next-risk-projection-source-property-counterexample-v1/counterexample.execution-receipt.json",
+  "no_automatic_retry": true,
+  "must_preserve": [
+    "rawouterexit/stdout/stderr",
+    "rawsummary/run.log/marker proof evenactualRED",
+    "old945/3expectedpins/sourcefrozenevidence",
+    "bothactualdonorcounts,Runtimeavailability andHTTP/open metrics"
+  ],
+  "acceptance_rule": "Currentbug counterexample must be preserved asRED whenever any donatedpropertyexecutes; laterrepair needsnew explicitlypinnedsource/helper epoch andfreshdiagnostic. No inferencefromrunning W/L only.",
+  "executed": false
+}

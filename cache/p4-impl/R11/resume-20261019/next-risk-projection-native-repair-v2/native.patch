@@ -1,0 +1,101 @@
+--- a/src/trader/admin/ctl/virtual_account.py
++++ b/src/trader/admin/ctl/virtual_account.py
+@@ -9,7 +9,14 @@
+ from collections.abc import Callable, Mapping
+ from dataclasses import dataclass
+ from decimal import Decimal
+-from types import FunctionType, GetSetDescriptorType, MappingProxyType, MethodType, ModuleType
++from types import (
++    FunctionType,
++    GetSetDescriptorType,
++    MappingProxyType,
++    MemberDescriptorType,
++    MethodType,
++    ModuleType,
++)
+ from typing import Literal, cast
+ 
+ from pydantic import BaseModel
+@@ -100,6 +107,7 @@
+ from trader_domain.risk_intent import RiskBook
+ from trader_domain.risk_limits import (
+     FamilyLimits,
++    LimitOrdering,
+     LimitSetStatus,
+     RiskLimitSet,
+     RiskMethod,
+@@ -320,7 +328,18 @@
+     )
+     for key in (PAPER_FEE_MAKER_RATE, PAPER_FEE_TAKER_RATE, *_RISK_KEYS_NATIVE)
+ )
++_NATIVE_ORDERING_FIELDS = tuple(
++    (
++        ordering,
++        tuple(
++            (LimitOrdering.__dict__[name], object.__getattribute__(ordering, name))
++            for name in ("rule", "smaller", "larger")
++        ),
++    )
++    for ordering in _risk_limits_module.HARD_LIMIT_ORDERINGS
++)
+ _NATIVE_METHOD_NAMES = (
++    (LimitOrdering, ("__init__", "__slots__", "rule", "smaller", "larger")),
+     (ContractFamily, ("is_known",)),
+     (_Limits, ("model_config",)),
+     (
+@@ -547,7 +566,7 @@
+             *tuple(name for names in _RISK_MODEL_FIELDS_NATIVE.values() for name in names),
+         )
+     )
+-)
++) + ((ContractFamily, "value", ContractFamily.__dict__.get("value", _NATIVE_ABSENT)),)
+ _NATIVE_GLOBAL_NAMES = (
+     (
+         _risk_limits_module.__dict__,
+@@ -557,6 +576,7 @@
+             "FamilyLimits",
+             "_Limits",
+             "LimitSetStatus",
++            "LimitOrdering",
+             "LIMIT_KEYS",
+             "METHOD_KEYS",
+             "LIMIT_FAMILIES",
+@@ -765,6 +785,19 @@
+ )
+ 
+ 
++def _original_ordering_fields() -> None:
++    """Only original finite ordering records and held builtin slot reads."""
++    for ordering, fields in _NATIVE_ORDERING_FIELDS:
++        if type(ordering) is not LimitOrdering:
++            raise PaperConfigurationUnavailable("native ordering record class changed")
++        for descriptor, expected in fields:
++            if (
++                type(descriptor) is not MemberDescriptorType
++                or descriptor.__get__(ordering, LimitOrdering) is not expected
++            ):
++                raise PaperConfigurationUnavailable("native ordering record field changed")
++
++
+ def _original_native_functions() -> None:
+     for kind, name, expected in (*_NATIVE_METHODS, *_NATIVE_DISPATCH):
+         if kind.__dict__.get(name, _NATIVE_ABSENT) is not expected:
+@@ -786,6 +819,7 @@
+     for name, expected in _LOCAL_FUNCTIONS:
+         if globals().get(name, _NATIVE_ABSENT) is not expected:
+             raise PaperConfigurationUnavailable("native configuration invocation changed")
++    _original_ordering_fields()
+ 
+ 
+ def _risk_row_origin(row: ConfigRow, key: Key[object]) -> PaperRiskRowOrigin:
+@@ -1625,6 +1659,10 @@
+     )
+ )
+ _LOCAL_FUNCTIONS = (
++    ("_original_ordering_fields", _original_ordering_fields),
++    ("_NATIVE_ORDERING_FIELDS", _NATIVE_ORDERING_FIELDS),
++    ("LimitOrdering", LimitOrdering),
++    ("MemberDescriptorType", MemberDescriptorType),
+     ("_risk_keys_native", _risk_keys_native),
+     ("_RISK_CONTROL_KEYS_NATIVE", _RISK_CONTROL_KEYS_NATIVE),
+     ("_RISK_KEYS_NATIVE", _RISK_KEYS_NATIVE),

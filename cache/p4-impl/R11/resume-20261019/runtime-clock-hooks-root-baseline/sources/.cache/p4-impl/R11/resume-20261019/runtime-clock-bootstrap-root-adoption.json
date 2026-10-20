@@ -1,0 +1,19 @@
+{
+  "utc": "2026-10-20T00:17:05.436093+00:00",
+  "claim_commit": "2b2d69cea9a27899283bc7dd7bbf92623a30690a",
+  "api_sha256": "b3ffb7a18c1e54f143594a7d442ee69937f5b4cd54872bac6b026d5eecf9dfa0",
+  "markdown_sha256": "aa6cae266ec90e1d2687c149dd5942c31e1eddd689bea3b37769e3bc14f0b2d0",
+  "peer_sha256": "5ce6dbe7a2dc6fe0fa4250529d694b8e503ed9c5b42a2d4f4236811b8af3b903",
+  "all21_pins_exact": true,
+  "tracked_baseline_count": 921,
+  "baseline_sha256": "fe6e81b0cf5f3a39b3ca6daa2e1916939cad8aebd27cf2aaa5346a237be7929e",
+  "new_source_paths": [
+    "src/trader_domain/clock_service.py",
+    "src/trader/admin/ctl/clock_service.py"
+  ],
+  "new_test_path": "tests/unit/ctl/test_clock_service.py",
+  "all_existing_source_test_paths_frozen": true,
+  "implementation_watch": "Mark actual operation/task immediately after lease acquisition before fallible or callback-capable setup, including refresh_once; incomplete adapter context refuses provider use.",
+  "stop_precedence": "Actual stale=>OWNER_CHANGED including last attempt; actual TimeSourceError abort_round=>SOURCE_ABORT before coincident failure limit/count exhaustion; otherwise MAX_CONSECUTIVE_FAILURES=>FAILURE_LIMIT; COMPLETE only ordinary count exhaustion. No added attempts or old counter changes.",
+  "limits": "Additive prerequisite only; current runtime hooks unchanged, no current ENTRY or full R11 acceptance"
+}

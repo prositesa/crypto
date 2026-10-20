@@ -86,6 +86,7 @@ from trader_domain.market_quality import (
     evaluate_rest_rtt,
     evaluate_resume,
 )
+from trader_domain.market_source import MarketControlKind, _SourceFamily, _SourceOperations
 from trader_domain.order_book import BookState
 from trader_domain.quality_publication import (
     LegacyQualityTime,
@@ -284,6 +285,7 @@ class VerdictPublisher:
 
     def __init__(self, parts: PublisherParts) -> None:
         """Create a publisher; nothing is published before ``run_pass``."""
+        self._source_operations = _SourceOperations(self)
         self._clock = parts.clock
         self._policy = parts.policy
         self._book_policy = parts.book_policy
@@ -323,18 +325,42 @@ class VerdictPublisher:
         verdict that could flap. (``invalidate_all`` does NOT reset it: after a resume the shown
         states are held on purpose until the feed has been good for ``data.clear_hold_s``.)
         """
-        self._hysteresis = VerdictHysteresis(self._policy)
-        self._shown.clear()
-        self._seen.clear()
-        self._last_global = None
+        source_operation = self._source_operations._begin(  # noqa: SLF001 - fixed native producer/controller private protocol
+            _SourceFamily.QUALITY,
+            ("PASS",),
+            "VerdictPublisher.reset",
+            control=MarketControlKind.QUALITY_CLOSED,
+        )
+        try:
+            self._hysteresis = VerdictHysteresis(self._policy)
+            self._shown.clear()
+            self._seen.clear()
+            self._last_global = None
+        except BaseException:
+            self._source_operations._abort(source_operation)  # noqa: SLF001 - fixed native producer/controller private protocol
+            raise
+        finally:
+            self._source_operations._end(source_operation)  # noqa: SLF001 - fixed native producer/controller private protocol
 
     def forget(self, symbols: Iterable[str]) -> None:
         """Drop what is remembered about symbols that left the universe."""
-        gone = frozenset(symbols)
-        for symbol in gone:
-            self._hysteresis.forget(symbol)
-            self._shown.pop(symbol, None)
-        self._seen = {key for key in self._seen if key[0] not in gone}
+        source_operation = self._source_operations._begin(  # noqa: SLF001 - fixed native producer/controller private protocol
+            _SourceFamily.QUALITY,
+            ("PASS",),
+            "VerdictPublisher.forget",
+            control=MarketControlKind.QUALITY_CLOSED,
+        )
+        try:
+            gone = frozenset(symbols)
+            for symbol in gone:
+                self._hysteresis.forget(symbol)
+                self._shown.pop(symbol, None)
+            self._seen = {key for key in self._seen if key[0] not in gone}
+        except BaseException:
+            self._source_operations._abort(source_operation)  # noqa: SLF001 - fixed native producer/controller private protocol
+            raise
+        finally:
+            self._source_operations._end(source_operation)  # noqa: SLF001 - fixed native producer/controller private protocol
 
     def _show(self, subject: str, raw: InputVerdict, now: int) -> InputVerdict:
         """The verdict to show for ``raw``: through the hysteresis, once the input was ever PASS.
@@ -365,68 +391,74 @@ class VerdictPublisher:
         """Evaluate every symbol and the feed, store the verdicts, return what changed."""
         # Internal reentrancy guard only, never a caller-supplied authority token.
         writer = self._store._begin_quality_pass()  # noqa: SLF001 - concrete producer seam
-        now = self._clock.monotonic_ns()
-        context = self._context(now)
-        watched = frozenset(self._watched())
-        candles = self._candles()
-        work: list[_Work] = []
-        provisional: dict[str, SymbolVerdict] = {}
-        for snapshot in self._store.snapshots():
-            item = self._work_for(snapshot, context, watched, candles)
-            work.append(item)
-            provisional[snapshot.record.symbol] = aggregate_symbol(
-                snapshot.record, item.admission, item.inputs, item.requirements, None, now
-            )
-        verdict = self._global(tuple(provisional.values()), context)
-        stored: dict[str, SymbolVerdict] = {}
-        rows: list[QualityPassRow] = []
-        excluded = unknown = 0
-        for item in work:
-            record = item.snapshot.record
-            final = aggregate_symbol(
-                record, item.admission, item.inputs, item.requirements, verdict, now
-            )
-            rows.append(
-                QualityPassRow(
-                    snapshot=item.snapshot,
-                    admission=item.admission,
-                    requirements=item.requirements,
-                    inputs=item.inputs,
-                    provisional=provisional[record.symbol],
-                    final=final,
+        try:
+            now = self._clock.monotonic_ns()
+            context = self._context(now)
+            watched = frozenset(self._watched())
+            candles = self._candles()
+            work: list[_Work] = []
+            provisional: dict[str, SymbolVerdict] = {}
+            for snapshot in self._store.snapshots():
+                item = self._work_for(snapshot, context, watched, candles)
+                work.append(item)
+                provisional[snapshot.record.symbol] = aggregate_symbol(
+                    snapshot.record, item.admission, item.inputs, item.requirements, None, now
+                )
+            verdict = self._global(tuple(provisional.values()), context)
+            stored: dict[str, SymbolVerdict] = {}
+            rows: list[QualityPassRow] = []
+            excluded = unknown = 0
+            for item in work:
+                record = item.snapshot.record
+                final = aggregate_symbol(
+                    record, item.admission, item.inputs, item.requirements, verdict, now
+                )
+                rows.append(
+                    QualityPassRow(
+                        snapshot=item.snapshot,
+                        admission=item.admission,
+                        requirements=item.requirements,
+                        inputs=item.inputs,
+                        provisional=provisional[record.symbol],
+                        final=final,
+                    )
+                )
+                if final.excluded:
+                    excluded += 1
+                else:
+                    stored[record.symbol] = final
+                    if item.admission is Admission.LISTING_UNKNOWN:
+                        unknown += 1
+            writer.publish(
+                QualityPassPublication(
+                    time=LegacyQualityTime(
+                        evaluation_mono_ns=now,
+                        later_host_utc_ns=context.host_utc_ns,
+                        estimate=context.estimate,
+                        exchange_now_ms=context.exchange_now_ms,
+                        present_ms=context.present_ms,
+                    ),
+                    rows=tuple(rows),
+                    global_verdict=verdict,
                 )
             )
-            if final.excluded:
-                excluded += 1
-            else:
-                stored[record.symbol] = final
-                if item.admission is Admission.LISTING_UNKNOWN:
-                    unknown += 1
-        writer.publish(
-            QualityPassPublication(
-                time=LegacyQualityTime(
-                    evaluation_mono_ns=now,
-                    later_host_utc_ns=context.host_utc_ns,
-                    estimate=context.estimate,
-                    exchange_now_ms=context.exchange_now_ms,
-                    present_ms=context.present_ms,
-                ),
-                rows=tuple(rows),
-                global_verdict=verdict,
+            published, published_global = self._store._published_quality_values()  # noqa: SLF001 - result
+            self._passes += 1
+            return PassResult(
+                as_of_mono_ns=now,
+                verdicts=published,
+                global_verdict=published_global,
+                changed=self._changes(published),
+                global_changed=self._global_changed(published_global),
+                scored=len(stored) - unknown,
+                excluded=excluded,
+                listing_unknown=unknown,
             )
-        )
-        published, published_global = self._store._published_quality_values()  # noqa: SLF001 - result
-        self._passes += 1
-        return PassResult(
-            as_of_mono_ns=now,
-            verdicts=published,
-            global_verdict=published_global,
-            changed=self._changes(published),
-            global_changed=self._global_changed(published_global),
-            scored=len(stored) - unknown,
-            excluded=excluded,
-            listing_unknown=unknown,
-        )
+        except BaseException:
+            self._store._abort_quality_pass(writer)  # noqa: SLF001 - actual producer cleanup
+            raise
+        finally:
+            self._store._end_quality_pass(writer)  # noqa: SLF001 - idempotent cleanup
 
     def _context(self, now: int) -> _Context:
         estimate = self._estimate()

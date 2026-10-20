@@ -1,0 +1,38 @@
+{
+ "label": "SYNC-OPENAI-BOUNDARY",
+ "run": "run-0001",
+ "head": "1a9b1f76a7f2c2e5fdb725c66f52e8f8443f854d",
+ "image": {
+  "tag": "trader-linux-test:c4c2f8cdce5c",
+  "id": ""
+ },
+ "locks": {
+  "requirements.lock": "ec4bc709a410eb7d62fd3779f85a9c3cbaae0246374cb531a15d6f5f1bc7fbb9",
+  "requirements-dev.lock": "33182bebdb2df06c289e6d806a95e1340d0b76b96901b54ff1b6f7ae449cfa46"
+ },
+ "ledger_sha256": "0e2b85488931d7e807baaccea0b5aee5a41385072fa241c0f6e15efbd2ef59aa",
+ "baseline_sha256": "41f3dfa99dda77dc2ccaedaa4a867903b062c316bddc6c01f3314d6caf733cdb",
+ "containers": {
+  "tools": {
+   "started_utc": "2026-10-20T16:39:02.724690+00:00",
+   "machine": "x86_64",
+   "python": "3.14.8",
+   "max_rss_kib": 294344,
+   "durations": {
+    "snapshot": 4.0,
+    "install": 3.0,
+    "ruff-check": 0.1,
+    "ruff-format": 0.0,
+    "mypy": 10.6,
+    "lint-imports": 0.6,
+    "lock-verify": 0.3
+   }
+  }
+ },
+ "counts": {},
+ "verdict": "INFRA",
+ "findings": [
+  "pytest-A: no result line (exit 125; C:\\Users\\NSDAA\\CRYPTO\\.cache\\linux-gate\\SYNC-OPENAI-BOUNDARY\\run-0001\\pytest-A.log)",
+  "pytest-B: no result line (exit 125; C:\\Users\\NSDAA\\CRYPTO\\.cache\\linux-gate\\SYNC-OPENAI-BOUNDARY\\run-0001\\pytest-B.log)"
+ ]
+}

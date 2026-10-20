@@ -12,7 +12,7 @@ import trader.config.settings as _settings_module
 import trader_domain.clock as _clock_module
 import trader_domain.clock_plan as _clock_plan_module
 from types import GetSetDescriptorType, MappingProxyType
-from typing import cast
+from typing import Literal, cast
 
 from trader.adapters.binance.client import ReadClient
 from trader.adapters.binance.market_client import BinanceMarketClient
@@ -226,3 +226,382 @@ def _seed_config(
     )
 
 
+
+# Fixed native implementation identities are retained before any supplied callback.
+# These are local-custody associations, never human/store-history authentication.
+_NATIVE_METHOD_NAMES = (
+    (BinanceClockBundle, ("__init__", "_require_ready", "repository", "service")),
+    (_clock_service_module._BinanceClockService, ("__init__", "refresh_once")),
+    (_clock_service_module._Provider,
+     ("__init__", "bind", "reject_reentry", "begin", "activate", "end", "server_time_ms")),
+    (_clock_service_module._OwnedExchangeTime, ("__init__", "estimate")),
+    (_clock_service_module._InvalidationCell, ("__init__", "bind", "invalidate")),
+    (MemoryRiskRepository, ("__init__", "_capture_root", "clock_source", "virtual_account")),
+    (OwnedClockController, ("__init__", "probe_once", "invalidate")),
+    (ClockOffsetEstimator,
+     ("__init__", "probe_once_async", "_probe_start", "_probe_finish", "_allowance_ns")),
+    (RestTimeSource, ("__init__", "server_time_ms")),
+    (MeteredRest, ("__init__", "fetch_server_time", "_note")),
+    (BinanceMarketClient, ("__init__", "fetch_server_time", "_get", "_local", "_whole")),
+    (ReadClient, ("__init__", "get", "require_clock_binding", "_request", "_send", "_interpret")),
+    (VirtualAccount, ("__init__", "initialize")),
+    (SystemClock, ("read_bracket", "now_utc_ns", "monotonic_ns")),
+    (_clock_module.ClockBracketRead, ("__init__", "__post_init__")),
+)
+_NATIVE_METHODS = tuple(
+    (kind, name, kind.__dict__[name])
+    for kind, names in _NATIVE_METHOD_NAMES for name in names
+)
+_NATIVE_GLOBAL_NAMES = (
+    (_settings_module.__dict__,
+     ("build_settings", "default_registry", "_current_value", "_check_row",
+      "_check_class_a_row", "_apply_defaults", "check_consistency", "directories_within")),
+    (_keys_module.__dict__, ("PAPER_FEE_MAKER_RATE", "PAPER_FEE_TAKER_RATE")),
+    (_clock_module.__dict__,
+     ("SystemClock", "ClockBracketRead", "time", "_offset_allowance_ns", "OffsetSample")),
+    (_clock_module.time.__dict__, ("time_ns", "monotonic_ns")),
+    (_clock_plan_module.__dict__,
+     ("compile_clock_plan", "check_clock_plan", "_reading", "_ceil_div",
+      "_keep_uncertainty", "_health_component", "_covers", "_disjoint",
+      "_usable_interval", "_membership", "ClockMismatch", "NS_PER_MS")),
+)
+_NATIVE_GLOBALS = tuple(
+    (storage, name, storage[name])
+    for storage, names in _NATIVE_GLOBAL_NAMES for name in names
+)
+
+
+def _original_native_functions() -> None:
+    for kind, name, expected in _NATIVE_METHODS:
+        if kind.__dict__.get(name, _NATIVE_ABSENT) is not expected:
+            raise PaperConfigurationUnavailable("native configuration implementation changed")
+    for storage, name, expected in _NATIVE_GLOBALS:
+        if storage.get(name, _NATIVE_ABSENT) is not expected:
+            raise PaperConfigurationUnavailable("native configuration implementation changed")
+    for kind, name, expected in _LOCAL_METHODS:
+        if kind.__dict__.get(name, _NATIVE_ABSENT) is not expected:
+            raise PaperConfigurationUnavailable("native source implementation changed")
+    for name, expected in _LOCAL_FUNCTIONS:
+        if globals().get(name, _NATIVE_ABSENT) is not expected:
+            raise PaperConfigurationUnavailable("native configuration invocation changed")
+
+
+def _fee_origin(
+    key: Key[Decimal], settings: Settings, rows: tuple[ConfigRow, ...]
+) -> PaperConfigKeyOrigin:
+    if key is not PAPER_FEE_MAKER_RATE and key is not PAPER_FEE_TAKER_RATE:
+        raise PaperConfigurationUnavailable("fee origin has no original native key")
+    if (
+        type(key) is not Key or key.cls is not KeyClass.H or key.type_name != "decimal"
+        or key.default.kind is not DefaultKind.VALUE
+        or type(key.default.value) is not Decimal or type(key.source) is not str
+        or key.check is not None or key.restrictable or key.secret_reference
+    ):
+        raise PaperConfigurationUnavailable("native fee key metadata changed")
+    version = settings.versions[key.name]
+    history = tuple(
+        PaperConfigRowOrigin(
+            key=row.key, key_class="H", type_name=row.type_name, value_json=row.value_json,
+            version=row.version, ts_utc_ns=row.ts_utc_ns,
+            actor_kind=cast("Literal['HUMAN', 'SYSTEM']", row.actor.kind.value),
+            actor_role=None, actor_episode_id=None, rationale=row.rationale,
+            evidence_refs=tuple(item for item in row.evidence_refs),
+        )
+        for row in rows if row.key == key.name
+    )
+    # The actual whole-loader call checked every row's class/type/actor/history.
+    # Historical value_json remains the original raw text; only latest was parsed.
+    for row in rows:
+        if row.key == key.name and (
+            row.key_class is not KeyClass.H or row.type_name != "decimal"
+            or row.actor.kind not in (ActorKind.HUMAN, ActorKind.SYSTEM)
+            or row.actor.role is not None or row.actor.episode_id is not None
+        ):
+            raise PaperConfigurationUnavailable("native fee row metadata changed")
+    selected = None
+    if version != 0:
+        indexes = tuple(i for i, row in enumerate(history) if row.version == version)
+        if len(indexes) != 1:
+            raise PaperConfigurationUnavailable("selected fee version lost its original row")
+        selected = indexes[0]
+    return PaperConfigKeyOrigin(
+        key=cast("Literal['paper.fee.maker_rate', 'paper.fee.taker_rate']", key.name),
+        key_class="H", type_name="decimal", default_kind="VALUE",
+        default_value=key.default.value, registry_source=key.source,
+        selected_version=version, source="REGISTRY_DEFAULT" if version == 0 else "CONFIG_ROW",
+        history=history, selected_history_index=selected,
+    )
+
+
+def _fee_selection(
+    settings: Settings, rows: tuple[ConfigRow, ...], book: RiskBook
+) -> PaperFeeSelection:
+    if type(settings) is not Settings or type(settings.values) is not MappingProxyType:
+        raise PaperConfigurationUnavailable("actual native loader result was replaced")
+    if type(settings.versions) is not MappingProxyType:
+        raise PaperConfigurationUnavailable("actual native loader versions were replaced")
+    maker, taker = settings.values[PAPER_FEE_MAKER_RATE.name], settings.values[PAPER_FEE_TAKER_RATE.name]
+    if type(maker) is not Decimal or type(taker) is not Decimal:
+        raise PaperConfigurationUnavailable("native configured fee values lost their Decimal types")
+    return copy_paper_fee_selection(PaperFeeSelection(
+        book=book, source_kind="PAPER_CONFIGURED_MODEL", maker_rate=maker, taker_rate=taker,
+        maker_origin=_fee_origin(PAPER_FEE_MAKER_RATE, settings, rows),
+        taker_origin=_fee_origin(PAPER_FEE_TAKER_RATE, settings, rows),
+    ))
+
+
+class _NativeClockGraph:
+    """Finite held identities; no public DTO creates this native call-chain."""
+
+    def __init__(self, bundle: BinanceClockBundle, clock: Clock) -> None:
+        _original_native_functions()
+        if type(bundle) is not BinanceClockBundle:
+            raise PaperConfigurationUnavailable("native clock bundle was replaced")
+        owner = bundle.repository.clock_source()
+        service = bundle._service  # noqa: SLF001 - fixed native graph
+        provider = service._provider  # noqa: SLF001
+        sync = provider._sync  # noqa: SLF001
+        if (
+            type(owner) is not OwnedClockController
+            or type(service) is not _clock_service_module._BinanceClockService  # noqa: SLF001
+            or type(provider) is not _clock_service_module._Provider  # noqa: SLF001
+            or type(sync) is not RestTimeSource
+            or type(bundle._metered) is not MeteredRest  # noqa: SLF001
+            or type(bundle._market) is not BinanceMarketClient  # noqa: SLF001
+            or type(bundle._raw_client) is not ReadClient  # noqa: SLF001
+            or type(owner._prober) is not ClockOffsetEstimator  # noqa: SLF001
+            or type(bundle._reader) is not _clock_service_module._OwnedExchangeTime  # noqa: SLF001
+            or type(bundle._cell) is not _clock_service_module._InvalidationCell  # noqa: SLF001
+        ):
+            raise PaperConfigurationUnavailable("native clock producer graph was replaced")
+        # Validate actual cross-object associations before retaining literal links.
+        required = (
+            (bundle, "_clock", clock), (owner, "_clock", clock),
+            (owner, "_repository", bundle.repository), (owner, "_source", VenueId.BINANCE),
+            (owner, "_time_source", provider), (owner._prober, "_clock", clock),  # noqa: SLF001
+            (service, "_owner", owner), (service, "_reader", bundle._reader),  # noqa: SLF001
+            (service, "_settings", bundle._settings),  # noqa: SLF001
+            (service, "_transport", bundle._transport),  # noqa: SLF001
+            (service, "_client", bundle._raw_client),  # noqa: SLF001
+            (service, "_clock_refused", bundle._handler),  # noqa: SLF001
+            (provider, "_owner", owner), (sync, "_rest", bundle._metered),  # noqa: SLF001
+            (bundle._metered, "_inner", bundle._market),  # noqa: SLF001
+            (bundle._metered, "_clock", clock), (bundle._metered, "_window", bundle._window),  # noqa: SLF001
+            (bundle._market, "_client", bundle._raw_client),  # noqa: SLF001
+            (bundle._market, "_clock", clock), (bundle._reader, "_owner", owner),  # noqa: SLF001
+            (bundle._reader, "_clock", clock), (bundle._cell, "_owner", owner),  # noqa: SLF001
+            (bundle._raw_client, "_settings", bundle._settings),  # noqa: SLF001
+            (bundle._raw_client, "_transport", bundle._transport),  # noqa: SLF001
+            (bundle._raw_client, "_on_clock_refused", bundle._handler),  # noqa: SLF001
+            (bundle._raw_client, "_budgets", bundle._budgets),  # noqa: SLF001
+            (bundle._raw_client, "_signer", None), (bundle, "_ready", True),  # noqa: SLF001
+        )
+        if any(getattr(obj, name, _NATIVE_ABSENT) is not expected for obj, name, expected in required):
+            raise PaperConfigurationUnavailable("native clock graph association changed")
+        if owner._prober._policy != owner._policy:  # noqa: SLF001 - copied native policies
+            raise PaperConfigurationUnavailable("native probe policy differs from owner policy")
+        handler = bundle._handler  # noqa: SLF001
+        if (
+            handler.__self__ is not bundle._cell  # noqa: SLF001
+            or handler.__func__ is not _clock_service_module._InvalidationCell.invalidate  # noqa: SLF001
+        ):
+            raise PaperConfigurationUnavailable("native invalidation function changed")
+        storages: list[_NativeStorage] = []
+        links = [_NativeIdentityLink(storage=storage, name=name, expected=expected)
+                 for storage, name, expected in _NATIVE_GLOBALS]
+        links.extend(_NativeIdentityLink(storage=kind.__dict__, name=name, expected=expected)
+                     for kind, name, expected in (*_NATIVE_METHODS, *_LOCAL_METHODS))
+        links.extend(_NativeIdentityLink(storage=globals(), name=name, expected=expected)
+                     for name, expected in _LOCAL_FUNCTIONS)
+        objects = (
+            bundle, bundle.repository, owner, owner._prober, service, provider, sync,  # noqa: SLF001
+            bundle._metered, bundle._market, bundle._raw_client, bundle._reader, bundle._cell,  # noqa: SLF001
+        )
+        if type(clock) is SystemClock:
+            objects = (*objects, clock)
+        for obj in objects:
+            kind = type(obj)
+            descriptor = kind.__dict__.get("__dict__")
+            if type(descriptor) is not GetSetDescriptorType:
+                raise PaperConfigurationUnavailable("native instance storage descriptor changed")
+            storage = descriptor.__get__(obj, kind)
+            if type(storage) is not dict:
+                raise PaperConfigurationUnavailable("native instance storage is not exact")
+            storages.append(_NativeStorage(owner=obj, kind=kind, descriptor=descriptor, storage=storage))
+            # Select fields explicitly; mutable counters and provider ContextVars' contents
+            # are not source authority and must not be frozen across the actual probe.
+            names = _GRAPH_FIELDS[kind]
+            links.extend(_NativeIdentityLink(storage=storage, name=name, expected=storage[name])
+                         for name in names)
+            for method_kind, method_name, _ in _NATIVE_METHODS:
+                if kind is method_kind:
+                    if method_name in storage:
+                        raise PaperConfigurationUnavailable("native instance method shadowed")
+                    links.append(_NativeIdentityLink(storage=storage, name=method_name,
+                                                     expected=_NATIVE_ABSENT))
+        self.owner = owner
+        self.links = tuple(links)
+        self.storages = tuple(storages)
+        self.validate()
+
+    def validate(self) -> None:
+        _original_native_functions()
+        for item in self.storages:
+            if type(item.owner) is not item.kind or item.descriptor.__get__(item.owner, item.kind) is not item.storage:
+                raise PaperConfigurationUnavailable("native instance storage changed")
+        for item in self.links:
+            if item.storage.get(item.name, _NATIVE_ABSENT) is not item.expected:
+                raise PaperConfigurationUnavailable("native clock implementation binding changed")
+
+
+_GRAPH_FIELDS: dict[type, tuple[str, ...]] = {
+    BinanceClockBundle: ("_ready", "_repository", "_service", "_reader", "_metered", "_market",
+                         "_raw_client", "_cell", "_handler", "_settings", "_transport", "_budgets", "_clock", "_window"),
+    MemoryRiskRepository: ("_publication", "_clock_controller", "_virtual_accounts"),
+    OwnedClockController: ("_repository", "_source", "_clock", "_time_source", "_policy", "_prober"),
+    ClockOffsetEstimator: ("_clock", "_policy"),
+    _clock_service_module._BinanceClockService: ("_owner", "_provider", "_reader", "_settings", "_transport", "_client", "_clock_refused", "_measurement"),  # noqa: SLF001
+    _clock_service_module._Provider: ("_owner", "_sync", "_operation", "_reading"),  # noqa: SLF001
+    RestTimeSource: ("_rest",),
+    MeteredRest: ("_inner", "_clock", "_window"),
+    BinanceMarketClient: ("_client", "_budgets", "_clock", "_exchange_now"),
+    ReadClient: ("_settings", "_transport", "_budgets", "_signer", "_on_clock_refused", "_deadlines"),
+    _clock_service_module._OwnedExchangeTime: ("_owner", "_clock"),  # noqa: SLF001
+    _clock_service_module._InvalidationCell: ("_owner",),  # noqa: SLF001
+    SystemClock: (),
+}
+
+
+class _NativePaperConfiguration:
+    """One actual native load invocation, alive only through initial activation."""
+
+    def __init__(self, settings: Settings, rows: tuple[ConfigRow, ...], book: RiskBook) -> None:
+        _original_native_functions()
+        self.invocation = object()
+        self.terminal = object()
+        self.settings = settings
+        self.rows = rows
+        self.book = book
+        self.selection = _fee_selection(settings, rows, book)
+        self.graph: _NativeClockGraph | None = None
+        self.alive = True
+
+    def attach(self, bundle: BinanceClockBundle, clock: Clock) -> None:
+        if self.graph is not None or not self.alive:
+            raise PaperConfigurationUnavailable("native configuration invocation already bound")
+        self.graph = _NativeClockGraph(bundle, clock)
+        kind = type(self)
+        descriptor = kind.__dict__["__dict__"]
+        if type(descriptor) is not GetSetDescriptorType:
+            raise PaperConfigurationUnavailable("native source storage descriptor changed")
+        storage = descriptor.__get__(self, kind)
+        if type(storage) is not dict:
+            raise PaperConfigurationUnavailable("native source storage changed")
+        source_guard = _NativeStorage(owner=self, kind=kind, descriptor=descriptor, storage=storage)
+        source_links = tuple(
+            _NativeIdentityLink(storage=storage, name=name, expected=storage[name])
+            for name in ("invocation", "terminal", "settings", "rows", "book", "selection", "graph", "alive")
+        )
+        shadows = tuple(
+            _NativeIdentityLink(storage=storage, name=name, expected=_NATIVE_ABSENT)
+            for name in ("attach", "validate", "finish")
+        )
+        if any(name in storage for name in ("attach", "validate", "finish")):
+            raise PaperConfigurationUnavailable("native source method shadowed")
+        self.graph.storages = (*self.graph.storages, source_guard)
+        self.graph.links = (*self.graph.links, *source_links, *shadows)
+        self.validate()
+
+    def validate(self) -> None:
+        _original_native_functions()
+        if not self.alive or self.graph is None:
+            raise PaperConfigurationUnavailable("native configuration invocation ended")
+        self.graph.validate()
+        selected = _fee_selection(self.settings, self.rows, self.book)
+        if selected != self.selection:
+            raise PaperConfigurationUnavailable("native selected configured model changed")
+
+    def finish(self) -> None:
+        self.alive = False
+
+
+_LOCAL_METHODS = tuple(
+    (kind, name, kind.__dict__[name])
+    for kind, names in (
+        (_NativeClockGraph, ("__init__", "validate")),
+        (_NativePaperConfiguration, ("__init__", "attach", "validate", "finish")),
+    )
+    for name in names
+)
+_LOCAL_FUNCTIONS = (
+    ("_NativeClockGraph", _NativeClockGraph),
+    ("_NativePaperConfiguration", _NativePaperConfiguration),
+    ("_storage", _storage), ("_copy_bootstrap", _copy_bootstrap),
+    ("_copy_row", _copy_row), ("_seed_config", _seed_config),
+    ("build_settings", build_settings), ("production_read_settings", production_read_settings),
+    ("_fee_origin", _fee_origin), ("_fee_selection", _fee_selection),
+    ("_original_native_functions", _original_native_functions),
+)
+
+
+async def build_virtual_account_runtime(
+    *, bootstrap: BootstrapConfig, rows: tuple[ConfigRow, ...], transport: HttpTransport,
+    clock: Clock, budgets: Mapping[HostKind, WeightBudget], book: RiskBook,
+) -> VirtualAccountRuntime:
+    """Load full native settings, seed one book and retain configured-model custody.
+
+    This makes no current fee-tier, full RiskConfiguration, guard or ENTRY claim.
+    The borrowed transport/clock/budgets remain caller-owned on every failure.
+    """
+    if type(book) is not RiskBook or book not in (RiskBook.PAPER, RiskBook.SIMULATION):
+        raise ValueError("native flat genesis supports PAPER and SIMULATION only")
+    if type(rows) is not tuple:
+        raise TypeError("original configuration rows must be a native tuple")
+    _original_native_functions()
+    copied_bootstrap = _copy_bootstrap(bootstrap)
+    copied_rows = tuple(_copy_row(row) for row in rows)
+    settings = build_settings(copied_bootstrap, copied_rows)
+    source = _NativePaperConfiguration(settings, copied_rows, book)
+    try:
+        config = _seed_config(settings, copied_rows, book)
+        bundle = BinanceClockBundle(
+            settings=production_read_settings(settings), transport=transport, clock=clock,
+            budgets=budgets, states=(), ledgers=(ReservationLedger(book=book),),
+            pending_virtual=(config,),
+        )
+        source.attach(bundle, clock)
+        refreshed = await bundle.service.refresh_once()
+        if refreshed is not ClockRefreshResult.INSTALLED:
+            raise VirtualGenesisUnavailable("the actual initial clock probe did not install")
+        source.validate()
+        account = bundle.repository.virtual_account(book)
+        if account is None:
+            raise VirtualGenesisUnavailable("native composition has no fixed pending account owner")
+        result = account.initialize()
+        if type(result) is not VirtualGenesisCommitted:
+            raise VirtualGenesisUnavailable("the actual genesis lost its predecessor root")
+        source.validate()
+        # The genuine genesis returns a detached receipt. Registration binds the
+        # actual owned private receipt instead of accepting the outward DTO.
+        base = bundle.repository._capture_root()  # noqa: SLF001 - native owner binding
+        owned = base.books[book].virtual
+        if type(owned) is not _OwnedVirtual:
+            raise PaperConfigurationUnavailable("native genesis has no actual owned root")
+        owner = bundle.repository._paper_configurations[book]  # noqa: SLF001
+        graph = source.graph
+        if graph is None:
+            raise PaperConfigurationUnavailable("native configuration graph is incomplete")
+        owner._register_native(_NativePaperConfigLoad(  # noqa: SLF001
+            producer=source, invocation=source.invocation, terminal=source.terminal,
+            loader_result=settings, genesis=owned.receipt, selection=source.selection,
+            clock=clock, validate=source.validate,
+            identity_links=graph.links, identity_storages=graph.storages,
+        ))
+        activated = owner._activate_initial_native()  # noqa: SLF001
+        if type(clock) is SystemClock and activated.status not in (
+            PaperConfigInitialStatus.INSTALLED, PaperConfigInitialStatus.ORIGINAL_DUPLICATE,
+        ):
+            raise PaperConfigurationUnavailable("native configured model activation unavailable")
+        return VirtualAccountRuntime(clock_bundle=bundle, account=account, genesis=result.receipt)
+    finally:
+        source.finish()

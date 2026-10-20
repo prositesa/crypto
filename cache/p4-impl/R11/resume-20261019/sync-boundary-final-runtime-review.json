@@ -1,0 +1,88 @@
+{
+  "schema": "sync-boundary-final-runtime-review-v1",
+  "at": "2026-10-20T17:47:15.049874+00:00",
+  "claim": "d3f4a21f81f26a0b2a5471c7737dda9fba5f8a4e",
+  "helper_sha256": "33edb60636f54aba90155510029c6466f96a9e9c0a4be8c2c5f6b426e7b4dd34",
+  "freeze_sha256": "a86faf41c1633bb885980f25dbeb48cd9ddb383b39be6c405a8f682e044adc2b",
+  "all941TrackedExactBeforeAfter": true,
+  "changed": [],
+  "owned": {
+    "tests/unit/risk/test_r11_context_v2.py": {
+      "bytes": 24441,
+      "sha256": "0e46924d07ad4571fe93b19812214a2d4075e4840e7231141a09e2a3336e04a1"
+    },
+    "tests/unit/risk/test_reservation_factory.py": {
+      "bytes": 21904,
+      "sha256": "57bef714b6ed34f8584639b0d9e9cf02bc32f63c4d79ca75cd160d36d7eb18c7"
+    },
+    "src/trader/adapters/binance/market_client.py": {
+      "bytes": 30342,
+      "sha256": "7fe59b8f0c3e62c8dc3d407566134aa6a0657c1d0700cf8a0c4b882fe6b1d296"
+    },
+    "src/trader/admin/ctl/market_source.py": {
+      "bytes": 53830,
+      "sha256": "dc5cfc68c0619911b035b50dc39cc890a506600e5c219b92c7644b653ddd2837"
+    },
+    "src/trader_domain/market_source.py": {
+      "bytes": 23409,
+      "sha256": "877df310602574f7644753b92c93a0ecd8d59974e72ae169107d46c9a9d06f9a"
+    }
+  },
+  "actualGate": {
+    "label": "SYNC-OPENAI-BOUNDARY",
+    "verdict": "GREEN",
+    "counts": {
+      "pytest-A": {
+        "collect": 3,
+        "failed": 5,
+        "passed": 23265,
+        "skipped": 115
+      },
+      "pytest-B": {
+        "collect": 3,
+        "failed": 5,
+        "passed": 23265,
+        "skipped": 115
+      }
+    },
+    "findings": [],
+    "ledger_sha256": "0e2b85488931d7e807baaccea0b5aee5a41385072fa241c0f6e15efbd2ef59aa"
+  },
+  "windowsAffected": {
+    "passed": 139,
+    "failed": 0,
+    "skipped": 0,
+    "distinctNamedCases": 139
+  },
+  "rawReports": {
+    ".cache/linux-gate/SYNC-OPENAI-BOUNDARY/run-0002/summary.json": {
+      "bytes": 1843,
+      "sha256": "4cb9f63a959134eaa7afbaeeeb18f817e43099e1bc9b09e4f7200e2f70cdd0ee"
+    },
+    ".cache/linux-gate/SYNC-OPENAI-BOUNDARY/run-0002/observed-ledger.json": {
+      "bytes": 7673,
+      "sha256": "2ce78336b820215210228a1e891c6dca8a544884404665be9e09576c5a7fc9b5"
+    },
+    ".cache/linux-gate/SYNC-OPENAI-BOUNDARY/run-0002/tools.log": {
+      "bytes": 8285,
+      "sha256": "cf0dc4893b7a4e265e663d447b6f91c58d5eed5c1e54609d71055d45934ebc70"
+    },
+    ".cache/linux-gate/SYNC-OPENAI-BOUNDARY/run-0002/pytest-A.log": {
+      "bytes": 52115,
+      "sha256": "402c72cb59f25432a2566269e99658697540703b4f63048d9b727087ec3c0c28"
+    },
+    ".cache/linux-gate/SYNC-OPENAI-BOUNDARY/run-0002/pytest-B.log": {
+      "bytes": 52115,
+      "sha256": "4d197ac25dcd31153a4a635c0b9f0d2726ae25005feb0908c62f0e0f56be5815"
+    },
+    ".cache/p4-impl/R11/resume-20261019/gate-hygiene-windows.log": {
+      "bytes": 874,
+      "sha256": "769b5220442d20c4b2357366e8549ddc6d28bee83d714c82e8156517d269933a"
+    },
+    ".cache/p4-impl/R11/resume-20261019/gate-hygiene-windows.xml": {
+      "bytes": 23414,
+      "sha256": "a3eda1e0236ee4605570da1b65f436715c919fe7ff768488a7f9297d5d29fad7"
+    }
+  },
+  "scope": "Current claimed five-path minimal repairs plus existing sync-boundary source; full authoritative gate acceptance is ledger-exact, not full R11 acceptance. Original Windows/INFRA/static RED reports remain preserved. Readback precedes late HANDOFF/shared-memory bookkeeping."
+}

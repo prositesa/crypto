@@ -5,6 +5,36 @@
 LATEST 2026-10-19 ROUTER-FIRST RESUME, Codex win-naji/main successor session
 01a15413-2b0a-7552-9ff4-1858db01f3cc, SAME claim/shared files. HOME/CONNECTED,
 user says start router then complete everything; no gate waiver, no new lane/checkout.
+CURRENT 2026-10-20T17:47:25.832516+00:00 SAME continuity/gate hygiene GREEN; selected publication NEXT.
+- SYNC BOUNDARY AND R11 GATE HYGIENE ACCEPTED 2026-10-20T17:47:25.832516+00:00; win-naji/main/Codex01a15a21; SAME active R11.
+  Authoritative SYNC-OPENAI-BOUNDARY/run-0002 GREEN, exact existing ledger:
+  pytest-A {'collect': 3, 'failed': 5, 'passed': 23265, 'skipped': 115}; pytest-B {'collect': 3, 'failed': 5, 'passed': 23265, 'skipped': 115}. Ruff/format/imports20/locks PASS;
+  mypy now only6known ledger errors,9R11typing errors repaired without ledger edits.
+  Minimal5path repair applied AFTER d3f4a21f claim+normalSYNC0+rootadoption:
+  structural arity2 privateFinal constants in3sources; Optional narrowing and
+  quoted bytes cast in2tests preserve actual invalid bytearray and all assertions.
+  Whole3source normalizedAST equivalent; all old sync202source/132test bodies exact.
+  Focused Linux sync174PASS; all16new Windows unique synccases PASS; affected
+  risk/context/factory/native Windows139PASS. Original full Windows attempt
+  remains99PASS3FAIL1SKIP/interrupted71incomplete, plus2PASSshort-path correction.
+  First fullgate run-0001 remains INFRA unexpectedEOF; genuine static REDs kept.
+  Root final-reader sync-boundary-final-runtime-review.json proves all941tracked
+  bytes exact before/after run2 BEFORE this late HF/shared-memory bookkeeping.
+  FILTER3 normalSYNC completed: up58/down0/conflicts0 then up0/down0/conflicts0;
+  all85263old stat-cache entries revalidated. One old transient changed-reading
+  skip cleared on nextsync. Existing CRYPTO sync restarted2oldwatchers->1filter3;
+  same task definition, no new service. First scanner false hits6cacheblobs now
+  reasonNone; exact selective publication still PENDING after this commit/SYNC.
+  NEXT normalSYNC then explicit63path old-risk +54path maintenance publication
+  proofs (sync-boundary-*-publication-input.json), including SAME2 Claude notes.
+  Only then claim/adopt next finite PAPER/SIM configured-model custody5sources+
+  2newtests. Proposals/candidates stay cache-only until claim commit/SYNC/adoption.
+  Native risk-source custody remains HISTORICAL HOST_UTC_UNMAPPED. Configured
+  rates will mean localmodelcustody only, not authenticated human/store/exchange
+  fees/currentENTRY. FeeSource bridge/qualityUTC/guard/lifecycle/full69incl18P/
+  compiler/mandatoryENTRY/recheck/durability/fullR11gate+mutations unfinished.
+  No router deployment/newLIVE authority; same canonical checkout/branch/memory.
+
 CURRENT 2026-10-20T17:12:02.495852+00:00 ACTIVE SAME5path gate-hygiene claim, before edits.
 - ACTIVE SAME R11 gate hygiene claim 2026-10-20T17:12:02.495852+00:00; win-naji/main/Codex01a15a21.
   WIDEN existing maintenance scope BEFORE product edits: two already-claimed R11

@@ -109,6 +109,21 @@ def _root(repository: Any) -> Any:
     return repository._capture_root()  # noqa: SLF001 - inspect actual same-root native publication
 
 
+def _publish_actual_reducing_audit(repository: Any) -> Committed:
+    """Use existing real commit path; donate no account/state/clock to config custody."""
+    case = _close_case(book=RiskBook.PAPER)
+    snapshot = repository.read(RiskBook.PAPER)
+    assert snapshot is not None
+    assert case[0].book is RiskBook.PAPER
+    assert case[3].scope in tuple(state.scope for state in snapshot.states)
+    unit = _close(repository, case)
+    assert unit.state_updates == ()
+    assert unit.reservation_spec is None
+    result = repository.commit(unit)
+    assert isinstance(result, Committed) and not result.duplicate
+    return result
+
+
 @contextmanager
 def _no_new_loader_or_clock_reads() -> Iterator[None]:
     """Observe original functions; no clock/provider replacement creates authority."""
@@ -233,7 +248,7 @@ def test_genuine_publication_after_preparation_keeps_winner_and_never_rebases(
         if race == "clock":
             repository.clock_source().invalidate()
         elif race == "financial":
-            assert isinstance(repository.commit(_close(repository, _close_case())), Committed)
+            assert isinstance(_publish_actual_reducing_audit(repository), Committed)
         else:
             owner.close(PaperConfigCloseReason.SOURCE_CHANGED)
         winners.append(_root(repository))
@@ -321,7 +336,7 @@ def test_postinstall_real_clock_and_financial_publications_keep_historical_activ
     repository.clock_source().invalidate()
     assert owner.capture().availability is PaperConfigAvailability.ACTIVE
     asyncio.run(runtime.clock_bundle.service.refresh_once())
-    assert isinstance(repository.commit(_close(repository, _close_case())), Committed)
+    assert isinstance(_publish_actual_reducing_audit(repository), Committed)
     with _no_new_loader_or_clock_reads():
         current = owner.capture()
     assert current.availability is PaperConfigAvailability.ACTIVE

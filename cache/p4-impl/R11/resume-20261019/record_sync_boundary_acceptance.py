@@ -39,8 +39,9 @@ note=f'''- {marker} {stamp}; win-naji/main/Codex01a15a21; SAME active R11.
 '''
 backup=here/('sync-boundary-accepted-before-'+stamp.replace(':','').replace('.',''));backup.mkdir()
 records=[]
-def write(p,raw):
- old=p.read_bytes();label=('memory-' if p.parent.name=='memory' else '')+p.name
+def write(p,raw,expected_before):
+ old=p.read_bytes();assert old==expected_before,"concurrent shared update before write"
+ label=('memory-' if p.parent.name=='memory' else '')+p.name
  (backup/label).write_bytes(old)
  assert p.read_bytes()==old,'concurrent shared update'
  p.write_bytes(raw)
@@ -48,16 +49,19 @@ def write(p,raw):
 p=root/'docs/HANDOFF.md';old=p.read_bytes();assert marker.encode() not in old
 pos=old.index(b'- ACTIVE SAME R11 gate hygiene claim ');raw=old[:pos]+note.encode()+old[pos:]
 lines=raw.splitlines(keepends=True)
+assert sum(line.startswith(b'| three-way sync, handoff docs, merge check |') for line in lines)==1
+assert sum(line.startswith(b'| P4 chunk B ') for line in lines)==1
 for i,line in enumerate(lines):
  if line.startswith(b'| three-way sync, handoff docs, merge check |'):
   lines[i]=b'| three-way sync, handoff docs, merge check | laptop win-naji, Codex successor 01a15a21-a1e7-7a20-af71-fa75846e9445 | SAME-task bounded scanner continuity repair +5path R11 gate hygiene GREEN SYNC-OPENAI-BOUNDARY/run-0002;174Linux sync/16new Windows sync/139affected Windows PASS; filter3 full rescan and normalSYNC0 done; exact63+54 selected publication proof NEXT. Original RED/INFRA preserved; no ledger edits. Earlier three-way work DONE. |\n'
  if line.startswith(b'| P4 chunk B '):
+  assert line.count(b'continuity repair first;')==1
   lines[i]=line.replace(b'continuity repair first;',b'continuity repair GREEN; exact publication NEXT then same R11 config custody;',1)
-write(p,b''.join(lines))
+write(p,b''.join(lines),old)
 m=Path('C:/Users/NSDAA/.claude/projects/C--Users-NSDAA-CRYPTO/memory')
 for n in ('MEMORY.md','project_ai-trader-desktop.md'):
  p=m/n;old=p.read_bytes();assert marker.encode() not in old
  pos=old.index(b'CURRENT 2026-10-20T17:12:02.495852+00:00')
- write(p,old[:pos]+f'CURRENT {stamp} SAME continuity/gate hygiene GREEN; selected publication NEXT.\n'.encode()+note.encode()+old[pos:])
+ write(p,old[:pos]+f'CURRENT {stamp} SAME continuity/gate hygiene GREEN; selected publication NEXT.\n'.encode()+note.encode()+old[pos:],old)
 (here/'sync-boundary-accepted-handoff.json').write_text(json.dumps({'at':stamp,'files':records,'gateCounts':counts},indent=2)+'\n',encoding='utf8')
 print(json.dumps({'updated':True,'files':len(records),'gateCounts':counts}))

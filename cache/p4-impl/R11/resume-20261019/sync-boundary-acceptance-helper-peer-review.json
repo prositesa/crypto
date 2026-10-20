@@ -1,0 +1,37 @@
+{
+  "schema": "sync-boundary-acceptance-helper-peer-review-v1",
+  "reviewUtc": "2026-10-20T17:47:03.350Z",
+  "helper": {
+    "path": "C:/Users/NSDAA/CRYPTO/.cache/p4-impl/R11/resume-20261019/record_sync_boundary_acceptance.py",
+    "bytes": 5110,
+    "sha256": "552912aae49a34f0d37b0b5e62d1913f25a663e8e8ec7d25d304df5bef1f6a3f"
+  },
+  "preservedPrevious": {
+    "path": "C:/Users/NSDAA/CRYPTO/.cache/p4-impl/R11/resume-20261019/record_sync_boundary_acceptance-before-concurrency-review.py",
+    "bytes": 4799,
+    "sha256": "86a34e605140c02d9f70fd1f813549bdb45da28456b264e675d7e7d132975379"
+  },
+  "method": "Read-only source review; helper was not executed or edited by reviewer.",
+  "findings": [
+    {
+      "id": "ACCEPT1",
+      "description": "Outer original bytes were not bound to write() reread, allowing intervening shared edit to be silently overwritten by stale raw.",
+      "status": "CLOSED_AT_REVIEWED_HASH",
+      "evidence": "write now requires expected_before; fresh bytes must equal outer original before backup and are rechecked immediately before write. All HANDOFF/SAME2 call sites pass their actual outer old bytes."
+    },
+    {
+      "id": "ACCEPT2",
+      "description": "Workboard substring replacement could silently no-op.",
+      "status": "CLOSED_AT_REVIEWED_HASH",
+      "evidence": "Both expected rows count exactly1; required P4 phrase counts exactly1 before replacement."
+    }
+  ],
+  "scopeChecks": {
+    "gateProofAssertionsPrecedeWrites": true,
+    "onlyExistingHandoffAndSameTwoMemoryFilesTargeted": true,
+    "backupsBeforeEachWrite": true,
+    "noProductRouterUserDecisionWrites": true,
+    "rootExecutesOnlyAfterFinalReaderGreen": true
+  },
+  "limitations": "Source review only; final gate/proof content and counts are root-owned runtime evidence. Byte equality guards do not provide a filesystem-wide transaction with concurrent assistants; stop on any guard mismatch."
+}

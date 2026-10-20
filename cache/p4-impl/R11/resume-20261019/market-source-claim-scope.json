@@ -1,0 +1,72 @@
+{
+  "utc": "2026-10-20T02:12:04.784533+00:00",
+  "api_sha256": "4d7ea915300aac6e06b80ed268971ea4b04ecb9a2cbc4c8e76bc6a7fb9446337",
+  "md_sha256": "765a1c0f32b232262d004ed29b3070b3124ca38a8fd125bce0a2f297a58f0a7d",
+  "plan_sha256": "2211cb8d09b673bfa16ec9b79fb53b6fcdd90f580b2bb975865c55036000cfc8",
+  "peer_sha256": "e6e829d55f6c6ec03b905bb8a264729dc716e85ba641a875c5b559f125a18c2f",
+  "source_paths": [
+    "src/trader_domain/market_source.py",
+    "src/trader/risk/market_source.py",
+    "src/trader/risk/memory_store.py",
+    "src/trader/marketdata/state.py",
+    "src/trader/marketdata/publisher.py",
+    "src/trader/marketdata/session.py",
+    "src/trader/marketdata/universe.py",
+    "src/trader/marketdata/refresh.py",
+    "src/trader/marketdata/supervisor.py",
+    "src/trader/marketdata/book_sync.py",
+    "src/trader/marketdata/reconcile.py",
+    "src/trader/marketdata/candle_store.py",
+    "src/trader/marketdata/candle_keeper.py",
+    "src/trader/admin/ctl/market_source.py",
+    "src/trader/admin/ctl/market_real_wiring.py"
+  ],
+  "test_paths": [
+    "tests/integration/marketdata/replay.py",
+    "tests/unit/marketdata/hubkit.py",
+    "tests/unit/marketdata/hubrig.py",
+    "tests/unit/marketdata/support.py",
+    "tests/unit/marketdata/test_hub_candles.py",
+    "tests/unit/marketdata/test_publisher.py",
+    "tests/unit/marketdata/test_reconcile.py",
+    "tests/unit/marketdata/test_refresh.py",
+    "tests/unit/marketdata/test_state_listing.py",
+    "tests/unit/marketdata/test_state_marks.py",
+    "tests/unit/marketdata/test_state_tops.py",
+    "tests/unit/marketdata/test_view.py",
+    "tests/unit/ctl/market_source_support.py",
+    "tests/unit/risk/test_market_source.py",
+    "tests/unit/marketdata/test_owned_source_values.py",
+    "tests/unit/ctl/test_market_source_wiring.py"
+  ],
+  "new_paths": [
+    "src/trader/admin/ctl/market_source.py",
+    "src/trader/risk/market_source.py",
+    "src/trader_domain/market_source.py",
+    "tests/unit/ctl/market_source_support.py",
+    "tests/unit/ctl/test_market_source_wiring.py",
+    "tests/unit/marketdata/test_owned_source_values.py",
+    "tests/unit/risk/test_market_source.py"
+  ],
+  "source_owners": {
+    "root": [
+      "src/trader_domain/market_source.py",
+      "src/trader/risk/market_source.py",
+      "src/trader/risk/memory_store.py"
+    ],
+    "router_tests": [
+      "src/trader/marketdata/state.py",
+      "src/trader/marketdata/publisher.py",
+      "src/trader/marketdata/session.py",
+      "src/trader/marketdata/universe.py",
+      "src/trader/marketdata/refresh.py",
+      "src/trader/marketdata/supervisor.py",
+      "src/trader/marketdata/book_sync.py",
+      "src/trader/marketdata/reconcile.py",
+      "src/trader/marketdata/candle_store.py",
+      "src/trader/marketdata/candle_keeper.py",
+      "src/trader/admin/ctl/market_source.py",
+      "src/trader/admin/ctl/market_real_wiring.py"
+    ]
+  }
+}

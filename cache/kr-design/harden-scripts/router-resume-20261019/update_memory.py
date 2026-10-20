@@ -7,6 +7,76 @@ MEMORY = Path("C:/Users/NSDAA/.claude/projects/C--Users-NSDAA-CRYPTO/memory")
 NOTE = """LATEST 2026-10-19 ROUTER-FIRST RESUME, Codex win-naji/main successor session
 01a15413-2b0a-7552-9ff4-1858db01f3cc, SAME claim/shared files. HOME/CONNECTED,
 user says start router then complete everything; no gate waiver, no new lane/checkout.
+CURRENT 2026-10-20T02:12:04.784533+00:00 supersedes olderstatus. SAME R11/claim/Claude memory.
+  Clockhook checkpointb8f56e19+normalSYNC COMPLETE; selective122/122 EXACT in
+  bounded64+58 batches at mainb8f56e19/sync-state6aca7ede. ActualLinux original
+  3459PASS1packagingFAIL+targeted1PASS/unique3460 covered; originalWindows
+  2779PASS83CAFAIL remainRED; exact83 LinuxPASS, no successfulcases repeated.
+  Source11/test16 frozen and shared SAME2Claude notes already published.
+  NEXT coherent native market-values/control slice API4d7ea915/
+  MD765a1c0f, testplan2211cb8d, independentdesign
+  e6e829d5 FULLroot read; NO code authorized until thisclaimcommit+
+  normalSYNC and actual rootadoption/baseline. SAME task, no lane/branch/worktree.
+
+  EXACT source ownership: root owns these3:
+    src/trader_domain/market_source.py
+    src/trader/risk/market_source.py
+    src/trader/risk/memory_store.py
+  router_tests owns these12:
+    src/trader/marketdata/state.py
+    src/trader/marketdata/publisher.py
+    src/trader/marketdata/session.py
+    src/trader/marketdata/universe.py
+    src/trader/marketdata/refresh.py
+    src/trader/marketdata/supervisor.py
+    src/trader/marketdata/book_sync.py
+    src/trader/marketdata/reconcile.py
+    src/trader/marketdata/candle_store.py
+    src/trader/marketdata/candle_keeper.py
+    src/trader/admin/ctl/market_source.py
+    src/trader/admin/ctl/market_real_wiring.py
+  recorder_review owns these16 test paths:
+    tests/integration/marketdata/replay.py
+    tests/unit/marketdata/hubkit.py
+    tests/unit/marketdata/hubrig.py
+    tests/unit/marketdata/support.py
+    tests/unit/marketdata/test_hub_candles.py
+    tests/unit/marketdata/test_publisher.py
+    tests/unit/marketdata/test_reconcile.py
+    tests/unit/marketdata/test_refresh.py
+    tests/unit/marketdata/test_state_listing.py
+    tests/unit/marketdata/test_state_marks.py
+    tests/unit/marketdata/test_state_tops.py
+    tests/unit/marketdata/test_view.py
+    tests/unit/ctl/market_source_support.py
+    tests/unit/risk/test_market_source.py
+    tests/unit/marketdata/test_owned_source_values.py
+    tests/unit/ctl/test_market_source_wiring.py
+  venues_review independent source/test/cache read; root HF/SAME memory/Git/
+  sync/actual focused verification. All other product/test paths FROZEN.
+
+  One required native writer + read capture on EXISTING bundle.repository;
+  actual full listing/schedule/instrument/link/book/proof/closed-series/quality
+  originals with strict copies/structural sharing outside SAME publication Lock.
+  Positive wholeRootCAS, no hidden rebase. Known closures latestRoot BEFORE
+  fallible local work; actual native operation/completion guards prevent
+  reentrant selectors laundering still-old favorable closed-family values.
+  Failure/cancel never converts cleanup into completion. No caller token/flag/
+  provider/DTO/sequence/hash can substitute for fixed native producer lineage.
+  Quality begin closes BEFORE callbacks; private actual candidate/nativeCAS
+  precedes local swap. Legacy localASSOCIATED and nativeSTALE remain distinct.
+  Constructor-owned nullable candles: ABSENT/DIAGNOSTIC_ONLY bind honestly;
+  exact native Store/Keeper/retained handler checks only on NATIVE path.
+  Generic donors stay diagnostics; public source/handler replacements close
+  before mirrors and may restore only actual original completed native source.
+  Original quality correctedUTC remainsNone, REST HOST_UTC_UNMAPPED; no restamp
+  or new financial ENTRY profile. Existing duplicate-first, genuine reductions,
+  H1/cash/economics and historical audit bytes stay unchanged. Full69+P/account/
+  commonvirtualledger/preludes/compiler/actualENTRY/recheck/durability/fullR11
+  gate+mutations/countversioncompat and entry/Vault/WindowsCA debt remain.
+  No new router deploy/health; syncreachable5drift. Useruntilactualcap ACTIVE.
+
+
 CURRENT 2026-10-20T01:51:52.606469+00:00 supersedes olderstatus. SAME R11/claim/Claude memory.
   Actual clock hooks implemented AFTER claim0529dcd3+normalSYNC/rootadoption95910354.
   Exact API127d1c7d/testpland86334c3; source11c1fec305/test16v2e45ddc34 frozen.

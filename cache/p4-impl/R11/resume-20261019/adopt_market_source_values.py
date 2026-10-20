@@ -31,6 +31,12 @@ pins = {
 }
 for path, digest in pins.items():
     assert sha((HERE / path).read_bytes()) == digest, path
+peer = json.loads((HERE / "market-source-native-independent-review.json").read_bytes())
+assert peer["api"]["json_sha256"] == scope["api_sha256"]
+assert peer["api"]["md_sha256"] == scope["md_sha256"]
+plan = json.loads((HERE / "market-source-test-migration-plan.json").read_bytes())
+assert plan["read_pins"]["market-source-native-api.json"]["sha256"] == scope["api_sha256"]
+assert plan["read_pins"]["market-source-native-api.md"]["sha256"] == scope["md_sha256"]
 api = json.loads((HERE / "market-source-native-api.json").read_bytes())
 for group in (api["hook27_pins"], api["source_pins"]):
     for path, row in group.items():

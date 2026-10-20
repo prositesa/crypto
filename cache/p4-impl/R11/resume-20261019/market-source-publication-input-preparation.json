@@ -44,5 +44,27 @@
     "Original firstRED stdout/XML and counts remain unchanged; fullcoverage is joined evidence, not a fresh fullrun.",
     "Inputs are only preparation; root must commit +normal sync and execute existing publicationverifier batches to prove remote bytes.",
     "Knownfuture seed/ledger proposals and unrelated cache inputs intentionally excluded. Critical preservedbytes may require4batches rather than approximate3;64 item bound unchanged."
-  ]
+  ],
+  "historical_scope": "The original preparation fields/false execution flags describe only recorder_review author actions at the original preparation timestamp. They do not deny later root execution.",
+  "original_author_preparation_preserved": {
+    "directory": ".cache\\p4-impl\\R11\\resume-20261019\\market-source-publication-preparation-history\\author-pre-execution",
+    "json_sha256": "1f6e2bbb7cbc72485192ad85bed6b792c44af2cc2310a0c190a1054258c3780e",
+    "md_sha256": "237a0b2fa4f115e84bc9a9a32c55ac9428730d1a6db9024e8d5dfbe75d7a16b2"
+  },
+  "later_root_execution": {
+    "executor": "root, confirmed by root message and actual aggregate readback; not executed by this author",
+    "utc": "2026-10-20T03:54:36.439353+00:00",
+    "aggregate_path": ".cache\\p4-impl\\R11\\resume-20261019\\market-source-publication-input.json",
+    "aggregate_sha256": "97a9794fbb51b87d328cc443cd41ef7377120c7290bf7baf00478302af305324",
+    "explicit_paths": 223,
+    "batch_sizes": [
+      64,
+      64,
+      64,
+      31
+    ],
+    "publication_verified": false,
+    "note": "Root normal sync/publication verification is separate and still not inferred from input preparation."
+  },
+  "clarified_utc": "2026-10-20T03:56:43.155987+00:00"
 }

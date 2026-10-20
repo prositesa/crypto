@@ -1,0 +1,378 @@
+{
+  "status": "FINITE_PROPOSAL_NOT_ADOPTED_NO_IMPLEMENTATION_AUTHORITY",
+  "utc": "2026-10-20T03:57:09.237881+00:00",
+  "product_edits": 0,
+  "product_imports": 0,
+  "product_calls_or_tests": 0,
+  "source_pins": {
+    "src/trader/risk/memory_store.py": {
+      "sha256": "28d04be6f36e84c85c4f18a85ca3f874a0bcff1a7dcce2bd06e25aa3430d296b",
+      "bytes": 47019
+    },
+    "src/trader/risk/clock_source.py": {
+      "sha256": "6227d5f69469058a603e7a517325f9fd2da8841f668466848c775382d41b3ec4",
+      "bytes": 6315
+    },
+    "src/trader/admin/ctl/clock_service.py": {
+      "sha256": "69614e785a467acafca53b86e3abb7a258f0e23ed4d6edfbc9abfd2be4b3a99a",
+      "bytes": 21324
+    },
+    "src/trader/admin/ctl/real_wiring.py": {
+      "sha256": "e41bbbb0ea722c9a3be0f57b760f6e5029487988e538adaa25166de6c550814b",
+      "bytes": 14883
+    },
+    "src/trader/admin/ctl/market_real_wiring.py": {
+      "sha256": "8b5b1cc98577020ec052f7515def829e4c0546a1f7c6b36b2b675b9965eec3f8",
+      "bytes": 15330
+    },
+    "src/trader/config/settings.py": {
+      "sha256": "6f2a6c288f0733f7297d9e04dd767bfde328feaca631ad290567d45f850d6dd0",
+      "bytes": 10961
+    },
+    "src/trader/config/rows.py": {
+      "sha256": "23ba7b637dd7aae16dce47a1b44ac3ac4e32a3c132227dad2aa75419e764b25b",
+      "bytes": 2848
+    },
+    "src/trader/config/keys.py": {
+      "sha256": "e8475a46c6357efe7667e2d2a9d8b413eea55f994de52ca919c2fb9e8a076cbd",
+      "bytes": 82409
+    },
+    "src/trader/config/registry.py": {
+      "sha256": "45b8bcda5e545bacdbe85d550022a1e1f26d4aa9f81da76ec649e788b77f9238",
+      "bytes": 22449
+    },
+    "src/trader/config/bootstrap.py": {
+      "sha256": "93a888c9f2585a8b5afb1e1725c4c28c19b4e3742cd56a605db7e02206d75eea",
+      "bytes": 23089
+    },
+    "src/trader_domain/risk_inputs.py": {
+      "sha256": "0b5e2830522bff71186a935764773d39ad2736218f3c3e885d69a40066284bcb",
+      "bytes": 81481
+    },
+    "src/trader_domain/risk_ceilings.py": {
+      "sha256": "ccbf797a1f0fe0dfd28faf793eb31542624344f0039234fa53989fc83c413253",
+      "bytes": 44345
+    },
+    "src/trader_domain/risk_state.py": {
+      "sha256": "0cf6068243b7165c3857b3f41bbbfc19cb02f89ae44f7140fa35c196c0b56ed5",
+      "bytes": 50124
+    },
+    "src/trader_domain/risk_book.py": {
+      "sha256": "b4491f117b53b0ea19cc1331c521201262464348a99305adb7540208ed5aaa2c",
+      "bytes": 61871
+    },
+    "src/trader_domain/risk_money.py": {
+      "sha256": "566c2a0559d8a98b383cf0ae3e8da2726c2af0e366ed9aa19afefe799109a832",
+      "bytes": 48542
+    },
+    "src/trader_domain/risk_reservations.py": {
+      "sha256": "5b07b3329da386d06b1b67a28ef7899b40067561cb725de66c5acd24241bcc6f",
+      "bytes": 31052
+    },
+    "src/trader_domain/risk_ports.py": {
+      "sha256": "fd4fa64428a7ead5bf363df196937dab7edad4b7b0704a9b357537de9bca1b95",
+      "bytes": 16271
+    },
+    "src/trader_domain/risk_records.py": {
+      "sha256": "2eb44a6481e89579986d522ef53898974d3841ca1150d71939e1077771e84af3",
+      "bytes": 20760
+    },
+    "src/trader_domain/clock.py": {
+      "sha256": "4991e63c6277ee19d5a5f71933912b364fe5d3057e9bfcdad61e5fda6ea5d7a0",
+      "bytes": 47659
+    },
+    "src/trader_domain/clock_plan.py": {
+      "sha256": "684ceb15f48f52726df701d2b6c8418c7a32ddbcc9e95ea59a786eb7a347659e",
+      "bytes": 12752
+    },
+    "src/trader/adapters/paper/__init__.py": {
+      "sha256": "54e24820574a24d278d916d726ab22b2b763d41cf9cdb5cb443a293654b62fe9",
+      "bytes": 222
+    },
+    "docs/spec/readme-answers.md": {
+      "sha256": "48c478f3971e3f037a6868c13ed4d1383044cec049aba7807b614437be8e3380",
+      "bytes": 141837
+    },
+    "tests/architecture/rules/contracts.py": {
+      "sha256": "c618a4a5bf1f58827c77fe4c6d176f613dbd67e85f9e6dcd96a6f82dbabd3d96",
+      "bytes": 23232
+    }
+  },
+  "prior_evidence_pins": {
+    ".cache/p4-design/PLAN.md": {
+      "sha256": "d1f45747bcae2d9b73211983f8b0f1190d3dbaba6fc38404c6ffb63f2cb22ff6",
+      "bytes": 133671
+    },
+    ".cache/p4-impl/R11/resume-20261019/virtual-account-seed-owner-review.json": {
+      "sha256": "9317e45e2d8e4b1078d68c9d7b87bc5ad9a336dec435c96b11d2668878dea0bf",
+      "bytes": 11226
+    },
+    ".cache/p4-impl/R11/resume-20261019/post-market-next-component-audit.json": {
+      "sha256": "1888f9bccabd8ccfaf57952ee2c958a28fcbb832493ad36818abfe82b553f102",
+      "bytes": 17311
+    },
+    ".cache/p4-impl/R11/resume-20261019/post-market-next-component-independent-review.json": {
+      "sha256": "5e6b3ebe9a0b2d6bfe235798ab87ec7804a689d6376a7e6bddad5ce590158ab3",
+      "bytes": 12358
+    },
+    ".cache/p4-impl/R11/resume-20261019/source-read-contract.json": {
+      "sha256": "7c00b4365592620e66950c37307c26528d8c3ffb7f23a06931d5970c010a4a31",
+      "bytes": 45101
+    },
+    ".cache/p4-impl/R11/resume-20261019/virtual-account-genesis-test-seams.json": {
+      "sha256": "4c19e5d08a98a58a016e4125916e7bfa1ee5fa12041064c8a2a17b6d0f3abd8a",
+      "bytes": 12771
+    }
+  },
+  "markdown": {
+    "sha256": "0cd4bac15148b920d1793205bc4f37c3efff95cdc0e3f1dbab3e9a3df00d579f",
+    "bytes": 13411
+  },
+  "component": "One actual configuration-created flat ephemeral Binance USD-M USDT genesis, both projections and matching R8 scopes, on the SAME private financial book/root.",
+  "current_not_proposed_facts": [
+    {
+      "fact": "Current constructor rejects an explicit ledger without scope state; allowing a declared pending genesis is NEW narrow behavior, not an existing capability.",
+      "refs": [
+        "src/trader/risk/memory_store.py:900",
+        "src/trader/risk/memory_store.py:921"
+      ]
+    },
+    {
+      "fact": "_Book has four fields and only constructor/financial replacements; _Root has seven fields. Put virtual child on _Book and preserve existing Root arity.",
+      "refs": [
+        "src/trader/risk/memory_store.py:232",
+        "src/trader/risk/memory_store.py:246",
+        "src/trader/risk/memory_store.py:922",
+        "src/trader/risk/memory_store.py:1091"
+      ]
+    },
+    {
+      "fact": "Settings.get casts and version_of defaults; public Settings class alone is not validated config-origin authority. build_settings validates actual selected rows/defaults and returns original selected value/version.",
+      "refs": [
+        "src/trader/config/settings.py:43",
+        "src/trader/config/settings.py:50",
+        "src/trader/config/settings.py:80",
+        "src/trader/config/settings.py:224"
+      ]
+    },
+    {
+      "fact": "Registered starting_equity default is10000, classH/AI NEVER; native SYSTEM/HUMAN rows can be legal. No amount is duplicated across pools; USDC/coin remain unfunded.",
+      "refs": [
+        "src/trader/config/keys.py:2003",
+        "src/trader/config/settings.py:86",
+        "docs/spec/readme-answers.md:133"
+      ]
+    },
+    {
+      "fact": "Current native market/read bundle is a diagnostic empty-financial repository, not a capital-key consumer or existing virtual-account startup path.",
+      "refs": [
+        "src/trader/admin/ctl/clock_service.py:389",
+        "src/trader/admin/ctl/market_real_wiring.py:313",
+        ".cache/p4-design/PLAN.md:1141",
+        ".cache/p4-design/PLAN.md:1163"
+      ]
+    },
+    {
+      "fact": "AccountState/PoolBalance have available_balance/native segment identity; PaperAccount does not. Projections must come from one common original, not reverse-map paired public DTOs.",
+      "refs": [
+        "src/trader_domain/risk_inputs.py:856",
+        "src/trader_domain/risk_inputs.py:1002",
+        "src/trader_domain/risk_ceilings.py:536",
+        "src/trader_domain/risk_ceilings.py:702"
+      ]
+    },
+    {
+      "fact": "E_size/E_v uses min(wallet,margin); E_mark uses margin. R8 NAV and GR1 E_v history are independent even when flat genesis values coincide.",
+      "refs": [
+        "src/trader_domain/risk_book.py:442",
+        "src/trader_domain/risk_book.py:466",
+        "src/trader_domain/risk_ceilings.py:643",
+        "src/trader_domain/risk_state.py:154"
+      ]
+    },
+    {
+      "fact": "paper_guard_snapshot is pure and does not persist rest/HWM/latches in PaperVenueAccount. Actual control producers are absent; no guard facts/origin should be minted by this genesis owner.",
+      "refs": [
+        "src/trader_domain/risk_ceilings.py:922",
+        "src/trader_domain/risk_ceilings.py:1010",
+        "src/trader_domain/risk_ports.py:110"
+      ]
+    }
+  ],
+  "proposed_source_ownership": [
+    {
+      "path": "src/trader_domain/virtual_account.py",
+      "new": true,
+      "role": "Pure flat builder/inspection records, no config/Clock/I/O/source authority."
+    },
+    {
+      "path": "src/trader/risk/virtual_account.py",
+      "new": true,
+      "role": "Actual fixed pending genesis owner, immutable copies and sameRoot publication preparation."
+    },
+    {
+      "path": "src/trader/risk/memory_store.py",
+      "new": false,
+      "role": "Pending declaration, _Book.virtual, precreated owner/admission, pending-increase refusal, oneCAS and financial carry."
+    },
+    {
+      "path": "src/trader/admin/ctl/clock_service.py",
+      "new": false,
+      "role": "Forward explicit pending declaration into its ONE existing native repository."
+    },
+    {
+      "path": "src/trader/admin/ctl/virtual_account.py",
+      "new": true,
+      "role": "Own actual build_settings/selection, one native bundle, ONE real refresh and ready barrier."
+    }
+  ],
+  "api": {
+    "VirtualGenesis": {
+      "fields": {
+        "book": "RiskBook",
+        "starting_equity_usd": "Decimal",
+        "as_of_utc_ns": "int",
+        "account": "AccountState",
+        "paper_account": "PaperAccount",
+        "states": "tuple[RiskState, ...]"
+      },
+      "signature": "build_flat_virtual_genesis(*, book: RiskBook, starting_equity_usd: Decimal, as_of_utc_ns: int) -> VirtualGenesis",
+      "semantics": "All non-live arithmetic may be supported; native first factory PAPER/SIMULATION only; actual RiskState.start on aggregate and BINANCE venue. Direct DTO untrusted."
+    },
+    "VirtualSeedOrigin": {
+      "key": "str",
+      "version": "int",
+      "source": "REGISTRY_DEFAULT|CONFIG_ROW",
+      "row_timestamp_utc_ns": "int|None",
+      "actor_kind": "str|None"
+    },
+    "VirtualAccount": {
+      "methods": [
+        "initialize() -> VirtualGenesisCommitted | VirtualGenesisStale",
+        "capture() -> VirtualGenesisReceipt | None",
+        "account(book: RiskBook, venue: VenueId) -> AccountState | None"
+      ],
+      "construction": "Only actual repository constructs/fixes its one owner per declared book from private captured native config; no initialize data arguments or donor AccountState/PaperAccount/guard/clock/sample/plan."
+    },
+    "VirtualAccountConfig": {
+      "book": "RiskBook",
+      "starting_equity_usd": "Decimal",
+      "origin": "VirtualSeedOrigin"
+    },
+    "MemoryRiskRepository": {
+      "accessor": "virtual_account(book: RiskBook) -> VirtualAccount | None",
+      "pending_parameter": "pending_virtual: tuple[VirtualAccountConfig, ...] = (); only explicitly declared non-live book may have zero states plus exact revision0 empty H1 and no holds.",
+      "pending_increase_check": "SAME commit after exact duplicate-first and before candidate preparation; no alternate commit/initialized flag",
+      "no_dynamic_admission_registry": true,
+      "root_arity": 7
+    },
+    "VirtualGenesisReceipt": {
+      "book": "RiskBook",
+      "seed_origin": "VirtualSeedOrigin",
+      "before": "AdmissionStamp",
+      "after": "AdmissionStamp",
+      "genesis": "VirtualGenesis",
+      "clock_snapshot": "ClockOffsetSnapshot",
+      "clock_read": "ClockBracketRead",
+      "clock_projection": "OffsetBracketObservation"
+    },
+    "VirtualGenesisCommitted": {
+      "receipt": "VirtualGenesisReceipt",
+      "duplicate": "bool"
+    },
+    "VirtualGenesisStale": {
+      "current": "AdmissionStamp"
+    },
+    "errors": {
+      "VirtualGenesisConflict": "RiskStoreError subclass for conflicting/reseed config",
+      "VirtualGenesisUnavailable": "RiskStoreError subclass; native factory stale/unavailable creation without retry",
+      "malformed_originals": "existing TypeError/ValueError/store validation family"
+    },
+    "VirtualAccountRuntime": {
+      "clock_bundle": "BinanceClockBundle",
+      "account": "VirtualAccount",
+      "genesis": "VirtualGenesisReceipt"
+    },
+    "native_factory": "async build_virtual_account_runtime(*, bootstrap: BootstrapConfig, rows: tuple[ConfigRow, ...], transport: HttpTransport, clock: Clock, budgets: Mapping[HostKind, WeightBudget], book: RiskBook) -> VirtualAccountRuntime"
+  },
+  "creation_dataflow": [
+    "Strict-check complete original Bootstrap/ConfigRow/actor graphs before normalization; actual build_settings chooses registered scalar/default and actual version. Missing/corrupt selected graph fails, never falls back through get/version_of. No raw Settings authority claim.",
+    "Capture only seed's nonsecret origin. Use actual production_settings(settings), unchanged native budgets/read primitives. Create ONE native bundle with the explicit pending book/empty H1 and no scope state. Precreate one real admission/virtual owner; generic undeclared ledger-without-states still refuses.",
+    "Await ONE real service.refresh_once, no fake installed result or hidden retries. Any stale/rejected/error/missing correction prevents ready return. Borrowed transport not closed, installed clocks not rolled back.",
+    "Fixed owner resolves existing owned receipt BEFORE new readings. Otherwise capture actual whole Root BEFORE M0/U/M1/copy callbacks. Read ONLY its actual bound Clock; snapshot is from that exact Root.clock, source BINANCE. No request-supplied reading or plan DTO.",
+    "Strict copy owned snapshot, actual public project_bracket offlock, retain chosen original and bracket observation. Actual bound native read_bracket if available or fixed own M0/U/M1 reads; no supplied DTO. Require stable selected/ordered-reason branch and existing corrected-time availability. T=actualU+originaloffset. Existing point-T day constructors remain; uncertainty can span a day and no new cross-day threshold is invented. This is historical creation observation, not final ENTRY clock certificate or chronology proof.",
+    "Pure L0 builder creates account/paper/scoped state graph once; all private copies, receipt, returned copies and candidate maps/shells prepared outside lock.",
+    "Same actual publication lock compares original whole Root and actual pending child/pristine book; one pointer swap installs both scopes+owned common account and revision+1. Keep exact H1/holds/audit/index/otherbook/market/clock references. No callback/codec/projector/time/model work under lock.",
+    "Actual intervening writer => STALE without rebase. Failed preparation preserves any legitimate concurrent winner. Exact repeat returns original detached receipt before clock/CAS; conflicting config/new capital cannot reset/mint/re-date."
+  ],
+  "flat_projection": {
+    "allocation": "Exactly one BINANCE_USDM/USDT pool with the scalar once; no alternate per-venue allocation or fabricated zero-funded coin/USDC pool.",
+    "account": "durableFalse, internally reconciled flat book, explicit virtual one-way/single-asset/unlocked modes; wallet=margin=available=capital, positions()/working_entries().",
+    "paper": "Same original balances/observation, no positions/dispatched pending, day/reference=capital, own E_v HWM1/nav_units=capital, fastPnL0, initial latches false, authorities empty, actual genesis ordinal facts_seq0.",
+    "states": "RiskState.start twice at the SAME T, durableFalse, scopes AGGREGATE/VENUE(BINANCE); own marked NAV/day; no reused GR1 ledger. Existing start working defaults are initial constructor semantics, not current effective control producer.",
+    "guard": "UNAVAILABLE, no CeilingView/PaperSteps/canary/GuardOrigin donor input. Pure diagnostic paper_guard_snapshot can be tested but cannot become owner facts. Guard persistence trap remains explicit.",
+    "capture": "Same-lock pointer capture then deep-copy outside; no time read, guard reprojection, rest reset, day transition, event, TTL renewal or as_of refresh.",
+    "cash": "Raw A remains full original available, no local H subtraction. Existing captured cash commit charges retained fullH once and carries virtual child unchanged. No dispatched pending/fill/settlement synthesized from H1."
+  },
+  "private_state_transition_surface": {
+    "supported": [
+      "absent configuration -> explicitly declared pending at actual construction",
+      "pending -> one owned flat genesis using actual clock and wholeRootCAS",
+      "owned -> detached historical duplicate/capture only"
+    ],
+    "unsupported": [
+      "arbitrary static book or public account import",
+      "mark/price event",
+      "deposit/withdrawal/flow",
+      "fill/dispatch/fees/funding/settlement/outcome",
+      "day/rest/HWM/resume transition",
+      "reseed/reset/config reload mutation",
+      "guard or LIVE/durable restoration"
+    ]
+  },
+  "alternatives": [
+    {
+      "name": "Disconnected source-only child",
+      "decision": "Rejected as adequate next common-account component: no actual configured financial scope/book."
+    },
+    {
+      "name": "Constructor-first complete materialization",
+      "decision": "Requires pre-owned corrected observation before constructing the same fixed native clock/provider; importing external samples/time or creating a parallel repo is excluded. Pending slot breaks cycle without fabricated FRESH state."
+    },
+    {
+      "name": "Pending _Book.virtual then sameRoot oneCAS",
+      "decision": "Preferred proposal; explicit config-only pending path, precreated admission, no Root8/optional source grant."
+    }
+  ],
+  "proof_cases": [
+    "Pure builder exact/tiny positive/hostile Decimal plus native-type/zero/nonfinite/LIVE refusal; both projections/scopes numeric/basis identities.",
+    "Actual build_settings default vs selected HUMAN/SYSTEM rows/AI refusal; complete original field/native type corruption before normalization; missing selected source cannot get a fresh10000 fallback.",
+    "Declared pending only: old generic ledger-without-state still refuses; genuine increase refuses while pending and after failed genesis; no dynamic admissions.",
+    "Real fixed-provider measurement and original bound M0/U/M1; no request sample/ClockPlan import, unavailable clocks close, retained snapshot/read/projection detached.",
+    "Genuine clock/market/book Root winner during actual reads/copy => STALE and all winner fields exact; no partial venue/aggregate state/account.",
+    "Config duplicate before all clock callbacks/no as_of or revision refresh; conflicting seed/config refuses/no reset.",
+    "Return/private/source alias forgery and copy failure before publication; legitimate reentrant winner never rolled back.",
+    "Actual admission object+Root arity7 retained, exact unrelated financial/audit/H1/cash/clock/market preserved.",
+    "Genuine reserve after initialized book carries original account/PaperAccount rawA; full H counted once, not inserted as dispatched paper pending.",
+    "Read/capture never advances UTC/day/HWM/rest; no guard facts authority or complete temporal/prelude/ENTRY claim."
+  ],
+  "root_settled_design_choices": [
+    "pending_virtual: tuple[VirtualAccountConfig,...] = (); generic undeclared ledger without states still refuses.",
+    "Initial configuration materialization keeps audit head/records unchanged, like constructor baseline, and book revision advances once; retain origin/creation receipt, no DB policy-write/audited-decision claim.",
+    "SAME pending-risk-increase refusal after exact duplicate and before candidate prep; reductions remain independent.",
+    "Five sources: root L0/memory, router_tests app owner/admin factory/clock edit; recorder three new test modules plus support if needed. Exact claim/adoption still pending."
+  ],
+  "root_choices_before_claim": [
+    "Final whole API read/peer clearance and exact five-source/three-test-plus-support claim/adoption before implementation."
+  ],
+  "remaining_debt": [
+    "Actual CLI/control invocation and production bootstrap integration",
+    "Actual current account/control/guard/ceiling producers and complete mandatory collector",
+    "GR1 exact E_v temporal state transitions and R8 state-prelude orchestration",
+    "Lifecycle/settlement/outcome identity and exact native money",
+    "Durable recovery/UNRESTORED for real accounts",
+    "Original quality correctedUTC association",
+    "Complete69 temporal categories/P01-P18 +mandatory source-aware final commit",
+    "No ENTRY/live/fullR11 acceptance"
+  ]
+}

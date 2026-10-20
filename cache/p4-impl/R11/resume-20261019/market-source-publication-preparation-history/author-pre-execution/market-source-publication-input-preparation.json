@@ -1,0 +1,48 @@
+{
+  "status": "PREPARED_SOURCE_ONLY_NOT_EXECUTED",
+  "utc": "2026-10-20T03:54:57.738843+00:00",
+  "generator": {
+    "path": ".cache\\p4-impl\\R11\\resume-20261019\\prepare_market_source_publication.py",
+    "sha256": "650f46f5feed8021df609d02ce0fc4daad875288dcdea415c91707949866ff71",
+    "bytes": 14191
+  },
+  "verifier": {
+    "path": ".cache\\p4-impl\\R11\\resume-20261019\\verify_checkpoint_publication.py",
+    "sha256": "233724d49adc79d48ac02adb59d8b8a8c03fabc1a80668fa26e7ed26c92144e4",
+    "entry_keys": [
+      "localPath",
+      "referenceKind",
+      "gitPath"
+    ],
+    "max_items_per_invocation": 64
+  },
+  "pattern": {
+    "path": ".cache\\p4-impl\\R11\\resume-20261019\\prepare_runtime_clock_hooks_publication.py",
+    "sha256": "da624076d7306b39c56bb540c5c61f950b653d0f2d5ebf07094be9ada311e51e"
+  },
+  "checks": {
+    "ast_parse": "PASS",
+    "compile_source_without_execution": "PASS",
+    "literal_fixed_paths_present": 100,
+    "first_producer_preserved_files_present": 12,
+    "missing_fixed": [],
+    "missing_first_source": []
+  },
+  "generator_execution": false,
+  "publication_verifier_execution": false,
+  "publication_input_files_created": false,
+  "git_or_sync_calls": 0,
+  "tests_or_product_imports": 0,
+  "planned_outputs": [
+    "market-source-publication-input.json",
+    "market-source-publication-input-01.json",
+    "market-source-publication-input-NN.json for each further<=64 item batch"
+  ],
+  "scope": "Finaladopted15source/17test +HF; exactlySAME existing2memory files; explicit finite checkpointproofs and historical raw failed/corrected versions. Current living review selected at later root execution. No wholecache/home/privatecredential scan.",
+  "notes": [
+    "Generator current source/test checks compare exact final148-runtime freeze pins before preparing main file entries.",
+    "Original firstRED stdout/XML and counts remain unchanged; fullcoverage is joined evidence, not a fresh fullrun.",
+    "Inputs are only preparation; root must commit +normal sync and execute existing publicationverifier batches to prove remote bytes.",
+    "Knownfuture seed/ledger proposals and unrelated cache inputs intentionally excluded. Critical preservedbytes may require4batches rather than approximate3;64 item bound unchanged."
+  ]
+}

@@ -18,7 +18,7 @@ from tests.unit.risk.family_support import FamilyCase, family_case, family_spec
 from trader_domain import risk_replay
 from trader_domain.canonical_json import CanonicalJsonError, canonical_bytes
 from trader_domain.contract_family import ContractFamily
-from trader_domain.guard_wire import encode
+from trader_domain.guard_wire import CeilingView, GuardFacts, encode
 from trader_domain.risk_evaluate import evaluate
 from trader_domain.risk_ports import GateAnswer
 from trader_domain.risk_records import (
@@ -195,7 +195,8 @@ def test_actual_refusals_keep_original_supplier_claims_and_independent_nullable_
     ceiling, guard = case[5].ceiling, case[5].guard
     assert ceiling is not None
     assert guard is not None
-    original_ceiling, original_guard = ceiling, guard
+    original_ceiling: CeilingView | None = ceiling
+    original_guard: GuardFacts | None = guard
     policy = case[5]
     if source == "missing-ceiling":
         original_ceiling = None

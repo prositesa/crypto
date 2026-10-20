@@ -13,6 +13,7 @@ from types import UnionType
 from typing import (
     TYPE_CHECKING,
     Annotated,
+    Final,
     Literal,
     Protocol,
     TypeAliasType,
@@ -58,6 +59,9 @@ from trader_domain.venues import InstrumentKey, VenueId, require_binance_segment
 
 if TYPE_CHECKING:
     from collections.abc import Callable
+
+
+_VARIADIC_TUPLE_ANNOTATION_ARITY: Final = 2  # tuple[T, ...]: type and Ellipsis.
 
 
 class OriginalTimeBasis(StrEnum):
@@ -119,7 +123,7 @@ def _typed(value: object, annotation: object) -> object:  # noqa: C901, PLR0911
     if origin is tuple:
         if type(value) is not tuple:
             raise TypeError("an exact original tuple is required")
-        if len(args) == 2 and args[1] is Ellipsis:  # noqa: PLR2004
+        if len(args) == _VARIADIC_TUPLE_ANNOTATION_ARITY and args[1] is Ellipsis:
             return tuple(_typed(item, args[0]) for item in value)
         if len(value) != len(args):
             raise ValueError("an original tuple has the wrong arity")

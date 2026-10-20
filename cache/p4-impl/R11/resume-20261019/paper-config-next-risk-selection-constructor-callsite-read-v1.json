@@ -1,0 +1,16 @@
+{
+  "schema": 1,
+  "status": "READ_ONLY_STATIC_SEARCH_NO_PRODUCT_IMPORT",
+  "program": "rg",
+  "arguments": [
+    "-n",
+    "-g",
+    "*.py",
+    "PaperConfigActivationPayload\\(|_NativePaperConfigLoad\\(",
+    "src",
+    "tests"
+  ],
+  "stdout": "src\\trader\\admin\\ctl\\virtual_account.py:911:        binding = _NativePaperConfigLoad(\nsrc\\trader\\risk\\paper_config.py:694:    return PaperConfigActivationPayload(\nsrc\\trader\\risk\\paper_config.py:1122:        original = PaperConfigActivationPayload(\ntests\\unit\\risk\\test_paper_config_source.py:266:    load = custody._NativePaperConfigLoad(\n",
+  "stderr": "",
+  "source_base_freeze_sha256": "26c6f19fcdda7ab97678172faa26e5d02a6c443fee3d9e6ab18acba6daf41ace"
+}

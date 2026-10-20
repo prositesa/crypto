@@ -1,0 +1,101 @@
+{
+  "schema": 1,
+  "status": "UNADOPTED_CACHE_ONLY_NEXT_ORIGINAL_RISK_PROJECTION_API_REFRESH_COMPLETE",
+  "created_utc": "2026-10-20T20:15:20.113Z",
+  "proposal": {
+    "path": "paper-config-next-r11-integration-proposal-v4.json",
+    "bytes": 50616,
+    "sha256": "dcc47144978106171632b0a3f0df01b7e3f569fae4958cf70f165735a945fba6"
+  },
+  "pins": {
+    "path": "paper-config-next-r11-integration-proposal-v4-pins.json",
+    "count": 39,
+    "sha256": "9cd344bad8e8cdd217c1b8c1c985f7d8fae073fb8b7a14e4ff18deb9a2d3b0c1"
+  },
+  "actual_base_freeze": {
+    "path": "paper-config-dispatch-test-repair-final-freeze.json",
+    "sha256": "26c6f19fcdda7ab97678172faa26e5d02a6c443fee3d9e6ab18acba6daf41ace",
+    "head": "1a8ae57229c5145354f02402f30d34432a328f3b",
+    "adoption_receipt_sha256": "5777dc52a5f9c4e7ee5bb4c20542efa502c7f18238c2df12a1e1abebecf3a9b8",
+    "test_only_adoption_sha256": "6717a19fc1a92818eff19ea582475c17e171ed040e2d20af7f9a3f33fc9b8e85"
+  },
+  "actual5": [
+    {
+      "path": "src/trader_domain/paper_config.py",
+      "bytes": 15340,
+      "sha256": "c3c3bb924c227752df4fb7be8b2173cca44a2c984bcee2dde981e1dfd4879435",
+      "matched_root_test_repair_freeze": true
+    },
+    {
+      "path": "src/trader/risk/paper_config.py",
+      "bytes": 59339,
+      "sha256": "b4ddcf40816a7d5b5c500f7917056df6ee4658c66286b9d6e65a8be3664e928f",
+      "matched_root_test_repair_freeze": true
+    },
+    {
+      "path": "src/trader/admin/ctl/virtual_account.py",
+      "bytes": 48707,
+      "sha256": "15ef99ac5af1c76bff16d6c0fb7cead60d4c18ad5c5b1d51514a5a008d035be5",
+      "matched_root_test_repair_freeze": true
+    },
+    {
+      "path": "tests/unit/risk/test_paper_config_source.py",
+      "bytes": 11185,
+      "sha256": "bd005968b1146f03f0979f3bb94ce43b8756cd12ab128c865c2f23559853c93e",
+      "matched_root_test_repair_freeze": true
+    },
+    {
+      "path": "tests/unit/ctl/test_paper_config_wiring.py",
+      "bytes": 50587,
+      "sha256": "d4b20f9db017fecc3972737bbd05cb2d3411bc04a8940f81c26a7467e17855af",
+      "matched_root_test_repair_freeze": true
+    }
+  ],
+  "independent_compatibility_review": {
+    "path": "paper-config-next-risk-selection-compatibility-read-review-v1.json",
+    "sha256": "1e579a11136b4d0523b2b562587940d3ac1fabf3cc82edac10461c6645583566"
+  },
+  "exact_constructor_inventory": {
+    "path": "paper-config-next-risk-selection-constructor-callsite-read-v1.json",
+    "sha256": "a35c1bb8d4a82b360fd350b8edabc70c6e8728fabe54eda579a5a87691976e49",
+    "sites": [
+      "src/trader/admin/ctl/virtual_account.py:911 _NativePaperConfigLoad",
+      "src/trader/risk/paper_config.py:694 copied PaperConfigActivationPayload",
+      "src/trader/risk/paper_config.py:1122 original PaperConfigActivationPayload",
+      "tests/unit/risk/test_paper_config_source.py:266 fake-provenance _NativePaperConfigLoad"
+    ],
+    "erratum": "Proposalv4 native constructor text909 is a historical line reference two lines earlier; exact current call is911. Function/field contract unchanged; preserved proposal not overwritten."
+  },
+  "root_review_dependencies": [
+    "Adopt next scope only after current root runtime/gate/publication is resolved; current artifact asserts no gate outcome.",
+    "Review exact private finite _RiskSlotSnapshot or equivalent bounded inner representation before code; pointer12 alone is insufficient for in-place model mutation.",
+    "Hold new projector/copier/factory references at module definition and before supplied callbacks; original model/from_values/model_validate/helper/field schemas must be guarded before dispatch, not merely checked after callbacks.",
+    "Keep new source guards positive-only; capture/close/historical duplicate preserve existing v13 no-read original controls and rawdict finalizer."
+  ],
+  "required_minimal_changes": [
+    "Required risk_selection in neutral payload and every copy/constructor; no None/default fee-only fallback.",
+    "Required native load field12 and independent Binding snapshot/constructor/identity check, actual producer terminal/validator association.",
+    "Strict offlock native Pydantic leaf copying/reconstruction/exact comparator, preserving Decimal representation and raw registry vs typed/derived method distinction.",
+    "Exact original finite model/FamilyLimits dict+field refs and supported new selection/control/key-origin slot refs; no unbounded history validation or callback under final lock.",
+    "Common fake-producer test supplies valid neutral required value and continues reaching provenance rejection; extend existing actual native mutation/donation/no-read seams, retain all v13 regressions."
+  ],
+  "preserved_meanings": [
+    "USER_SET local declared HUMAN-row metadata only under canonical loader; never actor authentication/LIVE_CONFIRMED or status-key invention.",
+    "Eight exact existing controls and separate method3000ms versus execution5000ms; no threshold/policy inventions.",
+    "Same actual one-shot loader capital+fees+risk projection, sameRoot7/Book5/one final bracket; no new owner lifecycle field required.",
+    "FeeSource CLOSED, exchange observed fee asofNone, no effectiveRiskConfiguration/guard/ENTRY/canary/working-limit/evolving-ledger/durability acceptance."
+  ],
+  "activity": {
+    "actual_source_test_docs_memory_edits": 0,
+    "product_imports": 0,
+    "functional_tests": 0,
+    "pytest_collection": 0,
+    "network_router_actions": 0,
+    "static_source_search_and_cache_json_only": true
+  },
+  "preservation": {
+    "proposal_versions_unchanged": true,
+    "root_old981_75f_freeze_preserved": true,
+    "detected_test_drift_not_silently_relabelled": true
+  }
+}

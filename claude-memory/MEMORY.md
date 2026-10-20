@@ -5,6 +5,46 @@
 LATEST 2026-10-19 ROUTER-FIRST RESUME, Codex win-naji/main successor session
 01a15413-2b0a-7552-9ff4-1858db01f3cc, SAME claim/shared files. HOME/CONNECTED,
 user says start router then complete everything; no gate waiver, no new lane/checkout.
+CURRENT 2026-10-20T20:16:01.588705+00:00 SAME repaired-dispatch finitecheckpoint; freshfullgateNEXT.
+- ACTIVE SAME R11 repaired-dispatch finite checkpoint 2026-10-20T20:16:01.588705+00:00; win-naji/main/Codex01a15a21.
+  ACTUAL same3claimedpaths repair after1a8ae572 claim+normalSYNC0; rootadoption5777dc52.
+  Productionriskb4ddcf40/native15ef99ac; final nativeTestd4b20f9d.
+  Final API amendmentv6 de19bdf0 +pins6d1bfa7f; no new tasklane/productrule.
+  Original320fullgate GREEN23316/leg is historicalONLY due knownRED91cdbce1:
+  actualtransport donor previously ran and returned unactivated Runtime.
+  Repaired actualdiagnostic run0001 GREEN: healthy ACTIVE, attackREJECTED,
+  fakeactivationcalls0, actualHTTP1+1, borrowedtransportopen, both945exact.
+  Diagnosticreceipt942b31f7; originalRED/raw320/firstreader artifacts preserved.
+  Windows363PASS/1exactknownProactorDESELECT reused; Linuxfocused run0002
+  472PASS/noFAIL/ERROR/SKIP/DESELECT, including72newnativefile cases (30prior+42new),
+  31oldnativefile+363shared+1Windowsdebt+5architecture. Common new21 unchanged.
+  First newfocusedLinux run0001 RED470PASS/2FAIL retained: new metadata-loader
+  tests dereferenced bundle after genuine earlyguard rejected beforeconstruction.
+  ONLYsame newfunction2params corrected to anchored exactexception/oneactualmutation/
+  no bundle; zero donor/HTTP and open borrowedtransport assertions retained.
+  First Ruffrawregex RED retained; one rawliteralprefix repair ASTidentical,
+  strictmypy1PASS reused, finalRuff/formatPASS. Source2never changed for testrepair.
+  Allother testfunctionbytes/globals/signatures/decorators including_args exact.
+  Windowsrawproof pins original75f test bytes; explicitamendad815d315 and
+  staticreferenceaudit a4343eff justify no repeated363tests. Module absent
+  recordedmaps/selectors/collected; originalplugin is NOT full sys.modules inventory.
+  Linuxnew945freeze26c6f19f/current EXACT; Windowsold945freeze98126ecd had ONLY
+  amended unselected nativeTest drift. Do not relabel oldWindows945 ascurrent.
+  Rootfinite evidence 0f702d3e913f; all945at eachrealrun beforeafter exact.
+  Actual3canonicalRuff/format/mypyPASS +whole-sourceHYG1PASS after productapply;
+  test-only strictmypy+ASTequivalence/finalRuff evidence separate. No ledger edits.
+  Held original owner dispatch/core/preflight, stable storage/fields/graph shadows,
+  original register/activate/validator and prebound rawstorage finalizer now used.
+  Finalizer never calls changed finish/getter/setter; alive/stage preflight beforegetters.
+  SameRoot7/Book5, finalsigningmatch[2]<cap_ns, offlockheavycopies, wholeRootCAS,
+  originalgenesis/economics, duplicate-first/stickyclose and no reload unchanged.
+  NEXT committhis source3+HF checkpoint+normalSYNC0, freeze current945 atnewHEAD,
+  authoritative full gate --label R11-PAPER-CONFIG-CUSTODY (fresh run0002).
+  Freshfullgate+finitev4readback+exactselectedpublication STILL PENDING.
+  FullR11/ENTRY/effective18P/FeeSource/feeage/guard/recheck/durability INCOMPLETE;
+  independent signing-negative afterhealthygenesis SAMEloop and genuine positiveABA
+  remain coverageDEBT; nextprojection proposalv3 is unadopted until thisgateaccepted.
+
 CURRENT 2026-10-20T19:54:27.157868+00:00 SAME owner-dispatch repair; historical GREEN and genuine diagnostic RED preserved.
 - ACTIVE SAME R11 owner-dispatch repair claim 2026-10-20T19:54:27.157868+00:00; win-naji/main/Codex01a15a21; SAME prior claim, no new lane.
   Original320b60cd full R11-PAPER-CONFIG-CUSTODY/run-0001 gate GREEN:

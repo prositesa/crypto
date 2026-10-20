@@ -5,6 +5,62 @@
 LATEST 2026-10-19 ROUTER-FIRST RESUME, Codex win-naji/main successor session
 01a15413-2b0a-7552-9ff4-1858db01f3cc, SAME claim/shared files. HOME/CONNECTED,
 user says start router then complete everything; no gate waiver, no new lane/checkout.
+CURRENT 2026-10-20T00:06:06.684093+00:00 supersedes olderstatus. SAME R11/claim/Claude memory.
+  Internal owned-clock component implemented AFTER claim0b601993+normalSYNC,
+  finiteAPIdaacf6c6/0ed320d5 and rootadoption02be1d17/all23pins. Required explicit
+  OwnedClockConfig and fixed private prober/source; constructor does no clock/I/O.
+  Original complete native7fieldpolicy checked BEFORE any repair/default filling.
+  Private clock child on SAME financial/audit root and publication lock. Historical
+  capture/estimate offlock; actual probe captures WHOLE predecessor, awaits fixed
+  source, builds strict graphs and BOTH results offlock; any root change => typed
+  Stale/no install/rebase/retry. Invalidate never stale-drops: one fixed6field native
+  shell from LATEST financial refs under lock; all other work offlock. Repeated
+  equal invalidation changes identity; failure surfaces without rollback. Financial
+  prepare carries clock; original final financialCAS byteexact. No raw snapshot/
+  sample import, external estimator alias, source rebind or second controller.
+
+  memory7638f0ef/newclock6227d5f6, sourcefreezef694c0f0/root9b227c34 prove all old
+  memory funcs except constructor/prepare and ENTIREfinancialcommit BYTE/AST exact;
+  oldclock4991e63c/all69 funcs unchanged. Newtestd79a829a76cases plus EXACT8explicit
+  constructor/config-helper migrations only in old memory/cash/capture tests.
+  Rootfixture21c7656e proves all preexisting economic fixtures/expectations AST
+  unchanged after removing only new config keyword. Genuine complete decisions,
+  V2/cash/H1 financial races, stale/duplicate/minimalCLOSE, invalidation ABA/latest
+  book, both-return preparation failure and native-root allocation failure covered.
+
+  FIRSTONLY Windows171PASS86.03s=76new+54memory+23cash+18capture; wrapper0,
+  zero fail/error/skip, EXACT known Proactor node actually DESELECTED/notPASS.
+  FIRSTONLY Linux175PASS124.60s adds that exact debt case+3architecture, all55old
+  memory cases. Windows13562b74 receipt9dc64f7f/XML5aecb987/identity737d19a7;
+  Linuxe3a55f1d receiptc32ed6f5/imports75dcc00d/XMLc69ed6bc. Root7883ba42:
+  all921 preWindowsfreeze==Linuxbefore==after==CURRENT at 2026-10-20T00:03:06.691441+00:00; independent
+  CURRENT 2026-10-20T00:03:25.237646+00:00, BOTH BEFORE THIS HF edit. Actual6Win/7Linux
+  import origins,3.14.6/3.14.8,gate500/-I-B/freshprivatecache; owned80463423f43b
+  b04UID1000networknoneROrepo exit0/noOOM/exactIDrm0/rawinspect. Peer
+  0bd47e5b83c4cd39 raw/source/test/helper review, earlier design/preruntime
+  bytes preserved. No product runtimeRED/rerun; priorfocusedchecks not repeated.
+
+  Statics debt honest: initial sourceRuff9/format1RED, strictsrcmypy FIRSTPASS;
+  final3PASS after local same-owner SLF001 annotations/format. Initial testRuff22/
+  format2/ownmypy5RED preserved; six TRANSITIVE unchanged factory typing errors
+  remain debt. Final changed-test-only strict --follow-imports=silent/noincremental
+  PASS with Ruff/format; not whole test graph clean. All real drafts/rawRED retained.
+  Direct success-probe provider.guard assertion is deferred redundant test hardening:
+  current tests prove actual suspended-source vs SAMElock real book publication,
+  AST proves no callback under final lock; no credit for an unexecuted guard.
+
+  ALL6source/test paths FROZEN. This adds an INTERNAL owner; actual ClockSync/Hub/
+  adapter/admin writer aliases remain unchanged. NEXT read/adopt finite fixed
+  Binance provider/service bootstrap API, closed factory and actual warmup/session/
+  MeteredRest RTT/error ownership before later all-hook migration. Draft380d0199/
+  649d4ad9 and peer07b4dde9 are UNADOPTED. Per-probe CAS is not round-wide lineage.
+  No source authentication/current ENTRY/finalnativeclock/full69(INCLUDES18P)/
+  corrected qualityUTC/commonvirtualledger/preludes/collector/compiler/engine/
+  recheck/lifecycle/durability/fullR11gate+mutations; countversion debt unchanged.
+  Router last0bnormalSYNC reachable5drift/no new health/deploy. Same task/main/
+  original checkout/Claude memory; useruntilactualcap ACTIVE, no pause/new lane.
+
+
 CURRENT 2026-10-19T23:41:34.634960+00:00 supersedes olderstatus. SAME R11/claim/Claude memory.
 bb2ff87e noninstallprobes+lockedcaptures committed+normalSYNC/selective64EXACT
 mainbb2ff87e/synce091a54b inclSAME2memory/finalpeered0fc28e+eb8a/root5ddb/raw

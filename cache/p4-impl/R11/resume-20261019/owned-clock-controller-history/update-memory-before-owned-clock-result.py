@@ -1,0 +1,774 @@
+"""Update the SAME existing shared Claude memory in place, with reread conflict protection."""
+from __future__ import annotations
+from pathlib import Path
+import os
+
+MEMORY = Path("C:/Users/NSDAA/.claude/projects/C--Users-NSDAA-CRYPTO/memory")
+NOTE = """LATEST 2026-10-19 ROUTER-FIRST RESUME, Codex win-naji/main successor session
+01a15413-2b0a-7552-9ff4-1858db01f3cc, SAME claim/shared files. HOME/CONNECTED,
+user says start router then complete everything; no gate waiver, no new lane/checkout.
+CURRENT 2026-10-19T23:41:34.634960+00:00 supersedes olderstatus. SAME R11/claim/Claude memory.
+bb2ff87e noninstallprobes+lockedcaptures committed+normalSYNC/selective64EXACT
+mainbb2ff87e/synce091a54b inclSAME2memory/finalpeered0fc28e+eb8a/root5ddb/raw
+FIRST98Windows(exact1knownProactorDESELECTED)/ONLY102Linux(incldebt+3arch).
+919exactobservations timestampedBEFOREresultHFedit. No priorfocusedrerun.
+NEWCLAIM internalownedclock PREREQUISITEONLY AFTERclaimcommitSYNC+APIrootpeeradopt:
+routerONLYmemory_store.py+NEWclock_source.py; recorderONLYNEWtest_owned_clock_source
+plus8exactctor/confighelpermigrations inoldmemory/cashmemory/capturetest(including
+negativeunsupported-durableconfigpresent); venuespeer/rootHF/SAME memory/checks.
+API daacf6c6/0ed320d5 rootFULL/all23pins, source/testeditsWAITsync+adoption.
+RequiredexplicitOwnedClockConfig/sourcepolicyClock/Asyncsource, privateprober/no
+externalestimator/sample/historyimport/nooptionalowner/profile. Emptyprivateclock
+SAMEfinancial/auditRoot/SAMElock. Capture/estimateofflock; actualfixedprobeawait+
+allgraphs/returns/candidateofflock; STRICTWHOLErootCAS anypublication=>Stale,
+noautorebase/retry. OnlyinvalidateONEconstantnativeRootshellfromLATESTfinancial
+refsunderSAMElock/nondroppable/repeatfreshidentity; existingpreparecarriesclock.
+Originalduplicate/minimalreduceunchanged. OriginalFULLpolicy7nativefieldsBEFORE
+anydump/snapshot/validate/defaultrepair, nofields_set/storeddefaultsvalid.
+Allothercode/tests/69currentclockfuncs/replay/economicsFROZEN. No actualHub/ClockSync/
+adapter/adminhookclosure/finalnativeclock/ENTRY/authentication; futurehonestinstalled
+vsstale rounds/backoffNOTadopted. Commonvirtualledger/correctedqualityUTC/full69
+INCLUDES18P/preludes/collector/compiler/engine/recheck/lifecycle/durability/fullR11
+gate+mutations+countversiondebtunfinished. Routerlatestnormalsync reachable5drift,
+no freshhealth/deploy. UntilactualcapACTIVE/sameunfinishedtask/no newlane/memory.
+
+CURRENT 2026-10-19T23:38:47.029852+00:00 supersedes olderstatus. SAME R11/claim/Claude memory.
+Sourceprerequisites after58cclaim+SYNC/APIa97e/0fe8/root54d7(all13pins):
+clock4991e63c ADD2noninstallprobes only, SAME native start/source/finish/no
+record/invalidate/estimate/rollback; memorye08e883a ADD_capture_root SAMEexisting
+publicationLock/readlookupcontextinitialcommit4captures. All67oldclockfuncBYTE+
+AST/WHOLEoldASTexact, memory4callsreverse+capturestripwholeASTexact/otherfuncs+
+finalCASENTIREtailBYTEexact(rootd9ae/sourceb00f). No config/DTO/economicTTLchange.
+Newtestse189c2e2/fe694336: actualintegeroracle/readorder+legacyparity, actualawait
+suspend/cancel/nativeerror/externalmutation; SAMErealLock/Eventgates/offlockreal
+hooks+nestedreads/historicalroot, genuineCASstaleduplicate/crossbooksafety +full
+winnerroot/allbooks unchanged. Exactoriginalduplicate/minimalreductions real.
+FIRSTONLYWin98PASS41.45s=26+18new+54oldmemory, wrapper0/noerrorfailskip/exact1
+existingProactorDESELECTEDactualnode/notPASS. FIRSTONLYLinux102PASS69.05s=
+same98+exactolddebtcase+3arch; all55oldmemory/no deselect. Winb610eea2/e5befd8b/
+XML4e15929f/identity1cd53dd0; Linux9da22d2f/4109179b/importse45f074a/XML6cb03e00.
+Root5ddb248c all919 preWinfreeze=LinuxbeforeafterCURRENT at 2026-10-19T23:35:39.727549+00:00+
+peer2026-10-19T23:36:14.485795UTC BEFOREHFedit, actual6Linux/5Winorigins/gate500/-I-B/
+freshprivatecache/3.14.6/3.14.8. Ownedc92e71137494 exit0/noOOM/exactrm0,b04UID1000
+networknoneROrepo/rawinspect. Peered0fc28eeb5cfdcbfullrawreadclosed.
+Source3staticsFIRSTPASS/no repair/strictmypy--no-incremental. TestinitialRuff6+
+format1+mypy1RED andgenuinefirstdrafts retained, final3PASSnormalmypycache;
+styletypes+preruntimeMC04/3asyncfinishproofstrengtheningexplicit. No runtimeRED/
+rerun; priorclockplan/quality/StageA/cash NOTrepeated. ALLcurrent4pathsFROZEN.
+No sourceowner/ENTRY/currentness/durable/fullR11acceptance, repo capturedbudget
+ONLY/externallegacyestimatorwriters still possible. NEXT internalownedclockRoot/
+controller explicitconfig/no alias/rawsample, actualprobeCAS/nondroppedinvalidate,
+8fixtureconstructorsinclnegativeexplicit. ALLactualHub/adapter/ctlhooks/appjoin
+later. Compilercca8/2aa5ROOTFULLread/disposition863da7: SINGLEupperBarClock
+Z=T//MS-ceil(u_after/MS)fromstart/bothactualbounds, no counterfactual lower-u
+restriction; NOTcompletecompileradoption. All69INCLUDES18P, realproducer/prelude/
+originalqualityUTC/commonvirtualledger/collector/compiler/engine/recheck/lifecycle/
+durability/fullR11gate+mutations andcountversiondebtunfinished. Routerlast58c
+normalsync reachable5drift/no freshhealth/deploy. UntilactualcapACTIVE/sameclaim.
+
+CURRENT 2026-10-19T23:21:34.918335+00:00 supersedes olderstatus. SAME R11/claim/Claude memory.
+Quality0338364c committed+SYNC; selective64/64EXACT main0338364c/sync62d0f523 incl
+SAME2memory/finalpeera746+ef61/root5463 actualFIRST271Windows/ONLY274Linux,917
+timestampedcurrentbeforeHFedit. Allquality4pathsFROZEN; no routine completedreruns.
+NEWCLAIM2concreteprerequisites AFTERclaimcommit+sync+APIrootpeeradopt: routerONLY
+clock.py ADDprobe_once/probe_once_async(noinstall) all67oldfuncsBYTE+ASTexact,
+memory_store.py ADD_capture_root SAMEexisting_publication for4public/initial
+rootcaptures; heavyvalidation/find/modelcopy/prepareOUTSIDE/finalCASunchanged.
+RecorderONLYNEWtest_probe_candidates.py+NEWtest_memory_publication_capture.py;
+venuespeer; rootHF/SAME memory/Git/sync/checks. APIa97e0dd4/0fe8 rootFULLREAD,
+13pinsexact. SourceeditsWAITclaimsync+adoption. Allotherpaths/oldtestsFROZEN.
+No clockroot/owner/appENTRY/newflags/alternatecommit; existingrepo captured-budget
+componentONLY. Probe errors/cancel propagate/noinstall; externalwritersstillcan
+mutatelegacyestimator. Actual sameRootclockinstall/allHub+adapter+ctlhooks/common
+virtualledger/correctedqualityUTC/full69INCLUDES18P/compiler/engine/recheck/lifecycle/
+durability/fullR11gate+mutationsremainunfinished; countversiondebtunchanged.
+Latest033normalsync routerreachable5drift/no newhealth/deploy. UntilactualcapACTIVE.
+
+CURRENT 2026-10-19T23:16:27.352740+00:00 supersedes olderstatus. SAME R11/claim/Claude memory.
+Qualitybatch source1626e31e/eb5575f1/adb14e67+newtest9de54b91 implemented AFTER4ac
+claim+sync, API21388cc3/bd2+rootb675/all14pins+compat70bcfe47. STOREonlycapture,
+WHOLEoldMarketViewAST exact5reads;31publisher+40state oldfuncbytes/ASTexact/root462c.
+ActualfullrowsinclEXCLUDED/LISTING_UNKNOWN/originalsnapshotrecord/admission/
+requirements/SHOWNinputs/provisional/final/global andM0/laterU/estimate. UTCjudgment
+ALWAYSNone, oldsplitfloor+clockcalls retained; oldsince/nullabletimes unchanged.
+Strictcomplete20nativeContractRecordfields BEFOREmodel_validate/repair,noJSON,
+Decimalencodingpreserved; separateprivate/legacy/outwardgraphs. Actualstored IS
+PassResultidentitykept. PrivatewriterbeforeM0/allcopies+2shells THEN controlcompare/
+oneswap; anydisconnectinclEMPTY/unrelated, invalidation/listingABA/direct/nested
+pass can'tresurrectprovenance. Reentrantchanged=>legacyresult+provenanceNone;
+directpartial/unknownlegacyneverupgrades; equalrefresh/ordinaryticksdon'tretime.
+FIRSTONLYWindows271PASS2.79s=76new+195old8modules, wrapper0/noerror/fail/skip/deselect.
+FIRSTONLYLinux274PASS35.28s=same271+3exactarch. Root5463fb8e ALL917beforeafterCURRENT
+exact23:14:48.984794UTC+peer23:15:15.075134UTC BEFOREHFedit;11Win/12Linuxpins/origins,
+actual3.14.6/3.14.8/gate500/-B/privatefreshpaths/b04UID1000networknoneRO. Win0e8de92
+receipt7357fa24/XML751348b1/identityed15c700; Linux038ee620 LR1d9a4f70/importsd2b1/
+XML7bff5d1f, exactowned717e423e92d3 exit0/noOOM/rawinspect+rm0. Source/test3statics
+PASS(source--no-incremental,testnormalcache); firstsource3style/2typing+formatRED,
+test16style/4typing+formatRED/intermediate1regexstyleRED andgenuinedraftsretained.
+ReadfixesONLY: misplaceddisconnectblock, originalnativechecks, oldfive-view/identity,
+ListingPydanticfixture/actualstaleSETTLINGunknown/modelvalidatehooks/Decimalencoding.
+No runtimeRED/rerun/norepeatclock/StageA/cash. No limit/economic/replaychange.
+All3sources+newtestFROZEN. No rawfact/hysteresis/proofrollback/thread/sourcecurrentness
+or ENTRYauthority. Copiedfailedwriterdoesn'tundoactualreentrantcontrol; afterstore
+memo failuremayfollowrealpublication. Actual SAMErootlock/publiccaptures/private
+clockprobe+install+ALLwriterhooksNEXT; estimatepure, asyncmeasure recordsbeforereturn;
+externaladapter/ctlaliasesnotauthority. Commonvirtualledger/correctedqualityUTC/
+full69INCLUDES18P/initialUPPERBarClockStageA/engine/recheck/lifecycle/durability/full
+R11gate+mutationsunfinished. Stateproducermap6b09/0736 correctsloopmonref(old8820/
+ebdpreserved); countversiondebtunchanged. Clockplaneab64pubexactretained. Last4ac
+normalsync routerreachable5drift,no newhealth/deploy. UntilactualcapACTIVE,sameclaim.
+
+CURRENT 2026-10-19T22:55:57.841030+00:00 supersedes olderstatus. SAME R11/claim/Claude memory.
+Clockplan eab63569 publication64/64EXACT main eab/sync-stateed2ac323 incl SAME2notes,
+source/tests/genuinefirstdrafts/rootb38 FIRST94Win/98Linux/finalpeer05dc+9e73.
+Latestnormalsync routerREACHABLE5drift (prior5acSSHtimeoutresolved), nohealth/deploy.
+NEWqualitypublication CLAIM in existingHF; sourceWAITclaimcommit+sync+finiteAPIadoption.
+RouterONLY NEWquality_publication.py+publisher.py+state.py; recorderONLY
+NEWtest_quality_publication.py; venuespeer; rootHF/SAME memory/Git/sync/checks.
+Oldtests/clockplan/StageA/cashFROZEN; no repeated completedtests. Actuallegacy
+wholepass+global+originalcontractrecords/timeobservations, immediate invalidation
+of completecapture ondisconnect/invalidation/listingchanges. Preserve legacy
+M0 andlaterU/estimate asdistinctobservations; correctedjudgmentUTCUNAVAILABLE.
+No new U/M1 convention: RiskInputs requires EXCHANGE-CORRECTED UTC, rawUisnotit.
+Preserve actualoldclockcallorder/splitfloor/model/hysteresis/gates; directlegacy
+publish/syntheticfreshUNKNOWN cannotrenew actualproducer evidence. No ENTRY
+authority/wholeR11acceptance. ActualSAMErootowner/hooks/ownedclockinstall/common
+virtualledger/collector/69categoriesINCLUDING18P/initialUPPERBarClock+StageA/
+engine/recheck/lifecycle/durability/fullgate unfinished; countversiondebtunchanged.
+UseruntilactualcapACTIVE, samecheckout/claim/memory/no newlane.
+
+CURRENT 2026-10-19T22:48:38.821164+00:00 supersedes olderstatus. SAME R11/claim/Claude memory.
+Clockplan source40f7e345/684ceb15/test6c929d03 implemented AFTER5acclaim+sync and
+rootAPIadopt7453ed2c (6579/762 fullrootpeerread/all24pins). ALL65oldclockfunctions
+BYTEexact+entireoldd08ASTexact removingONLYClockBracketRead/SystemClock.read_bracket;
+rootindependent0c5a5249 proves finalflatcallgraph+23otherpins. DirectnativeM0/U/M1,
+exactbadtypes/reverse/nativeexceptions no successfulpartial. Compilerstrictcomplete
+originalsnapshot/read/dependency; fullorderedhealthreasoncomponent, exactrank/interior
+better rows/p0/Q/>Q; requiredSAMEREFmask ifconsumed. FinalONLYflatcopiedints/read,
+no oracle/model/codec/provider/hostcalls. ActualU+offset/ceilUPPERuncertainty outputs;
+lazyACTUALfloatbranches preservehugeunconsumed success/actualconsumed overflow.
+DirectDTOuntrusted, mathstableNO_TRADEnotENTRY/no chronology/newBarClockrange grant.
+FIRSTONLYWindows94PASS0.20s=85new+9oldcore, command0/noerror/fail/skip/deselect;
+FIRSTONLYLinux98PASS23.35s=same94+4exactarch. Rootactualb38cd806 ALL915beforeafter/
+CURRENTexact22:46:42.321588UTC andpeer22:47:34.924647UTC BEFORErootHFedit.5pins/
+4Win+5Linuxorigins,Win3.14.6/Linux3.14.8/gate500/-B/privatefreshpaths,b04UID1000/
+networknone/ROrepo. Winb24c63a8 receipt5673b7b1/XML05a11132; Linux19f6a3de receipt
+d4dca3ad/imports5ff25559/XML6ad6ab73; exactowned15841a77 exited0/noOOM/inspect+
+exactIDrm0. Source/testRuff/format/strictmypyPASS; initial5source/16teststyle findings
+andfirstcandidates preserved/repairedbeforefirst runtime. Prerunpolicyfixture after
+viewconstructor, actualdefaultdrift100 vs explicit0, realinput/outwardalias and
+maxAgeequality/+1/negative controls corrected; NO product/default/moneylimit change.
+No repeatold319clock/60StageA/81cash. No runtimeRED/rerun/fullR11gate/deployment.
+StageAe2bde7df selective58/58EXACT main e2bde7df/sync-stateb51e22a7 includesactual
+SAME2notes/finalpeer2c54/eb35 and57Win/60Linux rootde97. Full69prerequisitemap6f27/
+d8d rootFULLread/independentread, oldb03/7777 preserved;69INCLUDES18P (categories,
+notconstantclauses), P03DAY_NS/K06lazy precision corrected. T14 alwaysBNcostlast,
+P13kelly_cap; no actual completecertificate. CurrentALLsource/testfiles FROZEN.
+NEXTsameclaim actualjoinedowner/collector/producerhooks and originalPhase3quality
+time provenance: run_passM0 then laterhostU405 are distinct; cannot stamp laterU as
+exactM0UTC or restampoldverdictduringcollection. Preserve legacy splitfloorpresent_ms.
+ActualinitialUPPERBarClock beforederive+StageA and pervenueclock_usable producer still
+needed; signing/LagMonitor usabilitynotentry. Governingpubliccaptures/writers SAME
+repositorylock/root, full69actualclauses/invocations, engine/recheck/lifecycle/
+durability/fullR11gate+mutations unfinished. CountmetadataUNFIXED/versioneddebt.
+Latestnormal5acsync routerSSHtimedout afterpreviousknown5drift, no newhealth/deploy;
+nextsynccheckslink. ContinuousuntilactualcapACTIVE, checkpointnotpause/newlane.
+
+CURRENT 2026-10-19T22:32:22.573492+00:00 supersedes olderstatus. SAME R11/claim/Claude memory.
+Clockplan exactownershipCLAIM5acaa30f committed+normalSYNC COMPLETE beforecode.
+RouterONLY clock.py(addClockBracketRead+SystemClock.read_bracket,allolddefsunchanged)
+andNEWclock_plan.py; recorderONLYNEWtest_clock_plan.py; venuespeer; rootHF/memory/
+Git/sync/checks. SourceeditingstillWAITINGfiniteAPIroot+peeradoption; draftwritten
+clock-plan-api.json/.md. Actualscalarprecompileronly, directplanDTOuntrusted; no
+ENTRY/actualsourcehealth/fulltemporalpermission. Preserve fullselectedorderedreason
+component; requireddependencySELECTED_BRANCH orSELECTED_BRANCH_AND_USABLE_SET;
+setmodepreservesREFERENCEexactmask too, notjustfinalstability. Finalcheckeronly
+flatintegerrows; actualU+offset/upperceiluncertainty; lazyactualfloatbranches preserve
+unconsumedhugeintsuccess; no newrange/drift/bigint/latencycap orreferencechronology.
+ProposedfocusedWindowsnewtest+9oldcoreclockfunctions/Linuxsame+4tripwire;915inputs,
+no repeat319clock/60StageA/81cash absentconcretereason. Source/testnotexecutedyet.
+StageAe2bde7df selective58/58EXACT atmain e2bde7df/sync-stateb51e22a7 includesactual
+SAME2notes+finalpeer2c54fdc0/eb354586 andactual57Win/60Linux rootde97b404 proofs.
+No wholecachemirrorclaim; stateexclusions3949unchanged. Latestnormal5acsyncup5,
+conflicts0; routerSSH172.31.0.2:22 TIMEDOUT afterpriorreachable/known5drift. No new
+routerdeployment orfreshhealthclaim; codeworkcontinues andnextsyncwillchecklink.
+Actualgoverningroot/hooks/publiclockedcaptures/entryclockmapping/complete69rows
+INCLUDING18Ppreludes/StageAupperclockjoin/engine/recheck/lifecycle/durability/
+fullR11gate+mutations stillunfinished. Countversion/routerpriorREDdebtsunchanged.
+UsercontinuousuntilactualcapACTIVE; samecanonicalcheckout/main/no newmemory/lane.
+
+CURRENT22:23UTC supersedes olderstatus. SAME R11/claim/checkout/Claude memory.
+StageA originals source74292709/testfc75d2c9 implemented AFTER9223claim+sync.
+Strict complete ORIGINAL types before defaults/nativeEWMA preserved; deepdetachall
+series/Candles/coverage/keys/clock/method/fullmapping, preserve missing/empty/unused/
+order/None/negativequality. Actual3externalV2anchors, eachmappedbar symbol/TF and
+sameevaluation TF/contextUTCfloor; actualpublicderiveONCE +FULLtyped storedDerived
+and policy method comparison incl hash-omitted metadata. NumericDecimal equality.
+Genuine currentdefaultmethod2160H1/400D1 publicderive->evaluate->verify->V2 positive;
+actualstress/clusters pairedwithBookTerms, no method/economiclimits relaxed.
+FIRSTWindows57PASS12.91s/command0/noinfra/deselect/fail/error/skip; FIRSTONLYLinux
+60PASS32.99s=same57+exact3arch. Win328ab43d receiptf72f6066/XML10fafd89; Linux886d521a
+receipt2ab4cff2/importsa4431957/XML65f16dc4. Win3.14.6/Linux3.14.8,gate500/-B/private
+freshpaths,10/12actualorigins/externalpins/all913beforeafterCURRENTexact at root
+readbackBEFOREHFedit. b04/UID1000/networknone/ROrepo; exactowneda75d9db5 inspected
+exit0/noOOM/cleanup0. Rootde97b404 verifies fullXML/collection/evidence identities.
+Source/testRuff/format/strictmypyPASS; firststaticfailures/intermediates preserved.
+Three source-read fixture corrections happenedBEFOREruntime; no runtimeRED/reruns.
+StandaloneStageA arithmeticONLY, directDTOuntrusted, no actualsourceclockauth.
+StageA/clock/9cashfilesFROZEN. Completedclock183/319 andcash77/81 proofsnorepeats.
+NEXTsameclaim actualgoverningowner/sourcehooks/complete69temporal+18preludes with
+v4JSON7c00b436/MDdf0bd9f0 design; trustedfinalM0/U/M1 currentU+offset and conservative
+upperceiluncertaintyBarClock FROMSTART. Design/readcachepreparationonly currently;
+actualENTRYclockrule/compiler/engine/recheck/lifecycle/durability/fullR11gate+
+mutations unfinished. CountmetadataUNFIXED/versionedcompatdebt; router unchanged.
+UsercontinuousuntilactualcapACTIVE. Checkpointisnotpause; no new lane/memory.
+
+CURRENT22:10UTC supersedes olderstatus. SAME claim/checkout/Claude memory.
+EXACT CLAIM9223d1ac committed+SYNC COMPLETE beforeanynewsource: router_tests ONLY
+NEWsrc/trader/risk/stage_a.py; recorder_review ONLYNEWtests/unit/risk/test_stage_a.py;
+venuesread/cachepeer; rootintegration/HF/SAME2memory/Git/sync/checkhelpers. FINAL
+StageAAPI95bbdd66/peerccf7ca23/rootadopt48b17e1f fullyread,10sourcepinsEXACT. Required
+actualoriginalbars/completeness/decisionmapping/TF/BarClock/method +3externalanchors;
+strictoriginalcompletefields/nativeEWMAtypes beforedefaults; detachallgraphs;
+realpublicderiveONCE +FULLtypedstoredDerived/policymethod comparison,numericDecimal.
+BinddecisionTF/contextnow andeachmappedbar.symbol/TFinclunused; preserve missing/
+empty/unusedrows/order/negativequality. No fabricatedDerived/lowermethodlimits.
+DirectDTOuntrusted. Firstcapture arithmeticONLY, no actualsource/bracket/clockauth.
+FutureownerMUSTconsumeconservativeupperuncertaintyceilFROMSTART, no retrorewrite.
+SAMEsourcecontract updatedINPLACEdesignv4JSON7c00b436/MDdf0bd9f0, rootadoption
+source-owner-clock-root-adoption.json;393amendment/4312designreviewread. Exactv3
+9625/b378archived. Finaltrustedmono/UTC/mono,currentU+offset,fulljointtemporal+
+18conditionalops, smallactualpostreadimmutableevidencebeforeONEswap/SAMElock;
+actualowner/hooks/completecompiler/entryclockrule/engine/recheck/lifecycle/
+durability/fullR11gate+mutations remainUNIMPLEMENTED, no partialprofilepermission.
+Clock036 checkpoint54/54EXACT main036/sync-state75fe3e53 (includesactualSAME2notes).
+Finalpeer1643151d/09eff602 readsupdatedb4f64sourcefreeze; prior234/71c pairpreserved.
+Clockd08f/test4f3c FIRST183Win0.70s/ONLY319Linux33.48s acceptedbounded; alloldclock+
+9cashsource/testpathsFROZEN. No repeatedcompletedchecks. CountmetadataUNFIXED/
+versionedcompatdebt preserved. NewStageAownstatics allowed, no runtimeuntilfreeze+
+root/peerreview. Exactnextstep inspectnewsource/testauthorpins, actualgenuine
+fixture thenfocusedWindows/Linuxchecks withimmutablepaths, same taskuntilcap.
+
+CURRENT21:59UTC supersedes older status below. SAME claim/canonicalcheckout/memory.
+Checkpoint036dffac adds pure ClockOffsetSnapshot.project_bracket, sourced08f4f54,
+newtest4f3ce968. Existing57qualifiedfunctionbytes andENTIREoldmoduleAST unchanged
+afterremovingexact8newdefs+one method. Old U+offset/thresholds/point/signing/readorder
+intact. New exactcompletepolicy/types BEFOREdefaultrebuild; detachedsnapshot/before/
+after graphs. Exact p0/<Q/=Q/>Q signedintervals, stableoriginalslotrank+ALLbetter
+intervaldisjointness acrossclosedbracket; separate membership/state+orderedreasons/
+inclusiveuncertaintybounds. No hostreads/sourceauth/ENTRYauthority.
+FIRST actual Windows183PASS0.70s=164new+19snapshot, command0/noinfra/deselection/
+fail/error/skip. Actual3.14.6/gate500/-B/UUIDprivatefreshpaths/3actualorigins and
+beforeafterCURRENTpins EXACT. clock-bracket-windows-071a6d252bd24ee48b63d7d89da990d3
+receiptcb63b1f2/XMLa9cb8ebc. ONLYactualLinux319PASS33.48s=164new+19snapshot+
+100estimator+32alarm+4arch, includesbotholdasynccontrols. All911canonicalbefore/
+after/CURRENTexact,6externalpins/actualorigins; pinnedb04/3.14.8/UID1000/networknone/
+ROrepo/privatecache/gate500, exactowned1795d78a exited0/noOOM/cleanup0/rawinspect.
+clock-bracket-linux-c207b8726fbf47f6a30fbac4a19baadd receiptf52131f4/imports66d7b604/
+XMLb57daa6c; rootactualread6070dc6a provesexactXML/collection/Windows subset/allpins.
+Independentfullsource/tests/statics/helpers/rawreviewCLOSED JSON23412814/MD71c92c4e.
+HFupdatedAFTERall911currentreadbacks. Source/newtestRuff/format/strictmypyPASS;
+initialsourceformat/linelength andtestcomplexity/branchcount errorskept andfixed
+BEFOREruntime. No repeats, runtimeRED/fullR11gate/mutations/performance/deployclaim.
+Cashf7f03ab4 selectiveproof57/57 EXACT atmainf7/sync-state95659baf includesSAME2
+actualClaude notes+final81/77proofsandreviews. No wholecachemirrorclaim/exclusions
+unchanged. Cash/sourcefiles FROZEN; allacceptedcash/clock focusedchecks retained.
+NEXT EXACT sameR11: rootreview finite StageA-originals producerproposal oncewritten,
+bindactualorderedbars/completeness/decisionbars/timeframe/actualBarClock/method to
+FULLstoredDerived including fieldsomittedbyderived_hash; claim exactsourcepaths,
+commit+sync BEFOREimplementation. Actualowner/sourcehooks/completejointtemporal
+certificate/18conditionalpreludes/engine/recheck/lifecycle/durability/fullR11 unfinished.
+Cache-only source-owner-clock-amendment393af978 rootfullyread, independentdesign
+reviewpending; oldv3originals preserved unchanged. Trustedfinalmono/UTC/mono,current
+U+offset, preparedscalarchecks+actualimmutableobservationassociation underSAMElock
+beforeONEswap, NO projector/estimator/codec/arbitrarycallback inside. No partial
+StageBprofile accepted or actual clockusable/sourceauth inferred. Countmetadata
+UNFIXED/versionedgolden/replay/priorcompatdebt remains; no historicalbyte rewrite.
+User continuousuntilusagecap ACTIVE; no new lane/checkout/provider memory/approval.
+
+CURRENT21:40UTC supersedes older status below. SAME canonicalproject/claim/actualmemory.
+Checkpointf7f03ab4 implements mandatory captured-cash budget in SAME memorycommit,
+source500414a2/test4fab804f/newtesta4d5e84a. EVERYnovelENTRY/ADD internally derives
+fullactualv2+3anchor requirement after fullcontextvalidation; PreparedDecision
+unchanged/no optionalcallerDTO/flag/legacycommitescape. Privatefullproof/H1/cash/
+audit/context/request indexesinstallONEroot. ALLpositivebookholds proveactual
+ownerreceipt/context/record/afterstamp andexactfullfinancialepoch beforepoolfilter;
+fullHonce+newH<=rawnativeA,equalityallowed,nativeIMunchanged,noaccountoverlay.
+Unknownseed/changedepochcloses. NonexecCashBudgetRejectedpassesSAMEfinalduplicate/
+root/book/headCAS; publishesNOTHING,no fakev2rejection/cachedrefusal/auditpartial.
+Futureactualenginehonestrefusal/NIFaudit stillmissing. Safeexit/nondurableclaims
+unchanged. Actual750/oldbothfeetinyrefuse,1000.5equalitypass,nativeBTC/CV/mixedpool/
+realconcurrentduplicaterace/aliasesproven. Codecfixturesgenuinemonetaryzero/tiny/
+negativezero withSAME BTCfee0/ETH.0005 graphs no longerendorsebadcountmetadata.
+ONE actual Linux81PASS80.23s=55memory+23cash+3architecture,0fail/error/skip,
+all910canonicalbeforeafterCURRENTexact,12pins+8prod4testactualorigins,3.14.8/b04/
+UID1000/networknone/ROrepo/freshcache/gate500/ownedcleanup0+rawinspect. Folder
+cash-memory-linux-7b62f31f89b34a4c8606670e6c7cdead/receiptdc9ec6d0. Root-evidence
+8a5fbe50 proves81exactcollection/XML=77WinIDs+1knownasync+3arch;peeractualreadclosed.
+Windowsactual77PASS62.47s/exact1asyncdeselect,collection9origins/gate500/-B and9
+beforeafterCURRENTpins. WrapperEXIT1POSTTESTINFRA: clonedembeddedescapedpaths sent
+successXML/collectionto3 thenexclusiveold3identitycollided. NO final4identity or
+freshactualbasetemp3/commandGREENclaim. Completed77NOTrepeated. Attempts1warning/
+2knownProactor240shang/3precasecacheproof allNO pernodePASScredit. Original3XML
+overwrittenbutGENUINELYrecoveredfromprior sync-state40b75cb3,4040B SHAa088eb69;
+recoveryb5a207ca,no reconstruction. Immutable12filerun4manifestf5d113ec retained.
+Linuxincludesactualasyncsafetycase. SourceRuff/format/strictmypyPASS,earlier2static
+issuesretained+fixed; testlocalstrictfollowimportssilent/importedfactory6annotation
+debt explicit. No fullR11gate/mutations/realruntime/deployacceptance.
+RootFULLREAD countauditcb17/a0d07; rootsequencingb1ddf1c4 DEFERSunversionedfix,
+countdefectUNFIXED. Actualq5/fractionalreportwrongthoughgatecountskeysright. Frozen
+R10literal34ed528f containswrong.001count; correctionchangesseals/v1input-only
+replay/v2oldexpected/priorreuse. Keepalloldbytes/fullreadback/hashassertions;honest
+versionedcalculation+retainedoriginalrelease/externalassociationneeded. No renderer
+lie/repin/callerlegacytoggle/fakehistoricalreplay. Cashproofdoesnotdependonfix.
+NEXT CLAIMf7f03ab4 includespure clockbracket API88e3cc75/790a181a/rootadoption2aacedea:
+router_tests ONLYclock.py; recorder_review ONLYNEWtest_offset_bracket.py AFTERsync.
+All9cash/memorypathsFROZEN. Rootdocs/SAME2memory/verificationcompose/sync;venuespeer.
+RequiredsuppliedU/M0/M1, exactsampleintervals p0/Q/>Q/signedceil,fixedslotrank and
+ALLbetterintervaldisjointnessoverclosedbracket. Separatemembership/state+ordered
+reasonsproof/uncertaintybounds. Strictcompleteoriginalpolicy/typesbeforereconstruct,
+no defaultsrepair,freshmutuallydetachedgraphs. PreservecurrentU+offset/pointsemantics/
+oldestimate/signing/readorder/defaults/thresholds. No clockreads/anchoredsubstitute/
+authoritytoken. Newmethodonly,alloldclockbehavioursunchanged. Windowsnew+synchronous
+snapshot; ONELinuxafterfinalfreeze. USEprovenuniqueUUIDevidencefolder/structuredpaths,
+NOclonedembeddedescapedWindowsliteralpaths;allINFRAhonest,neverrepeatcompletedcases.
+PartialStageBprofile308dc isNOTadopted/cannotgrantENTRY. V2lacksoriginalStageAbars/
+actualBarClock/fullDerivationassociation; retaintheseoutsideunchangedV2inactualfuture
+owner. Actualsourceproducerhooks/sharedgoverningroot/clockhealth/trustedfinalread/
+fulltemporalcertificate/engine/recheck/lifecycle/dispatch/durability/fullR11NOTDONE.
+Usercontinuousuntilcapactive;sameClaude2memoryINPLACE,no newlane/providerstore.
+No newR11routerdeploy;recorderlastknownnormal,known5drift,no refreshedhealthclaim.
+CURRENT21:10UTC supersedes older status below. SAME original project/claim/memory.
+Checkpoint75bc26c1 pure cash requirements added, NOT actual cash admission fence.
+E b4491f11/7f98cbf9 exposes original per-unit leverage1 cost byexact2name rename.
+V b0fd73f5/d611754b extracts independent original full-q budget, never callsE.
+Producer e328b38c/79da98d3 actualstrictv2+3external anchors/fullfactory retains
+spec/pool/E/V/actualI/nativeH=ceilExistingQuantum(max(E,V)/I)/originalbytes.
+NativeIM/G9g unchanged, no rebatecredit or coin1 fallback. Full6financialarrays+
+BookTerms+release INCLUDINGtimestamps exact; direct-constructor aliasfinding fixed
+before runtime by freshactualgraph retention. Independent bounded reviews closed.
+ONE actual Linux130PASS23.13s/0fail/error/skip,909canonical before/after/current
+exact,12pins+6prod/6testactualorigins,3.14.8/b04/UID1000/networknone/ROrepo/
+freshcache/gate500/ownedcleanup0/rawinspect. cash-requirement-linux-003d00d9
+receipt22347e52;root-evidence441a288a proves exact130collected/XML and126unique
+Windowslatestcases+4oldcontrols. WindowsE71latestunion (69prior+2repair,original
+4DTOFAIL/2impossiblecasesremoved),V23PASS,producer32latestunion(27prior+5repair,
+original5fixtureFAIL). No false freshfinalWindowsmodulepass;allrawREDkept.
+Ruff/format/strictsourcePASS;producerlocalstrict test usesfollow-imports=silent,
+unchanged importedfactorytest6annotations debt explicit, not fulltestgraphGREEN.
+Previous memoryDecimalcopy checkpointd51f8906 b477/f352 actual3RED->11WindowsPASS/
+16LinuxPASS9.43s retained, no fullmodule/diagnostic repeat. Finalindependentmemory
+reviewaa806609/14c05a49 includes actualLinux;earlierrootefaf3eae reviewedprior71bf
+version before livingreviewupdate, preserve historical references honestly.
+NEW SEPARATE countutilization displaybug: prior1+newq5 reports6/zero though actual
+book/Vcount2. Gatecorrect; do not enshrine bad displayedzero. Futurefixture retarget
+real monetaryzeroA1000.25 withBTCfee0/ETHfee.0005 inBOTHsamecompletefinancialepochs.
+Actualdiagnostic2fe853f2 staysglobalFALSE,750arm genuinelybothcommitted modeled
+750.1749>750by.1749;1000.5secondcommitoldcodecodecRED,nowregressionfixed notrewritten.
+NEXT concrete mandatorycashpublicationAPIreview, thenexactclaim/sync beforecode.
+DeriveINSIDEexistingcommit,PreparedDecisionunchanged,nooptionalcallerflag/DTO or
+legacycommitescape. PrivatefullHinside sameH1/rootCAS,chargeonceperpositivehold;
+unknownownerhistory/changedexactepochcloses. CashshortfallnonexecINSUFFICIENT_MARGIN,
+SOURCE_CHANGEDunsupportedepochnotfakev2rejection,no partialaudit/H1publication.
+BudgetcapturedoriginalfactsONLY;oldT0replay/exactbytesdonotproveallpriorsources
+freshatnewpublication. Actualgoverningsourceowner/clock/temporalcompiler/final
+linearization/engine/recheck/lifecycle/durability/fullR11gate+mutationsNOTDONE.
+All6purecashpaths andmemorypairfrozenpendingnextclaim;rootdocs/SAME2memory/sync,
+recorder/routercache-onlyAPI+fixtureprep,venuesindependentreview. No R11deploy.
+Usercontinuousuntilcap active;sameClaude2memoryfiles updatedINPLACE,no newlane.
+CURRENT20:38UTC supersedes older status below. SAME project/claim/actualmemory.
+Checkpoint63aead0f clock prerequisite source46565821/testab4808e6 implemented:
+required detached ClockOffsetSnapshot ownsvalidatedpolicy+sampleoriginals, pure
+project(suppliedhostUTC,mono) returns exact selected sample/estimate/readings.
+ONE shared unchanged estimation math; original mono->UTC then sample selection,
+age/skew/alarm/uncertainty edges and corrected/signing extraUTC preserved.
+No anchored-mono replacement/source auth/producer hooks/finalclock admissionclaim.
+Windows149PASS, explicit2existingasync exclusions; ONE Linux155PASS27.25s=
+151clock+4architecture,0fail/error/skip,all905canonicalinputs unchanged/5pins+
+actualimports/Python3.14.8/b04/UID1000/networknone/freshpycache/gate500/ownedrm0.
+Rawcleanupinspect retained. Root exact151IDs=149Windows+declared2async.
+clock-snapshot-linux-394aff3847c1444b843109fc3f0a0e9c receiptbcb617ee; root
+finalevidence9892d2b7; source/teststrictmypy+Ruff+format2PASS. Originalstatic16Ruff/
+1mypy were fixedbeforeactualruntime. Independentreviewd5789003/b6b2b991 CLOSED
+no bounded blocker; nofullR11gate/mutations/runtime/deploymentacceptance.
+Selective51criticalobjects earlierpublishedEXACT main e0fe819a/sync-statec45c631a,
+publicationproofCD1F2604 includesSAME2actualmemory; no universalcacheclaim.
+Actual boundedcashdiagnostic full2fe853f2 exposes MODELED PAPER Binance LIMIT
+LONG750available: firstq5/L1 IM500 vs cost500.25; secondq2.498/L1 cost249.9249,
+fullretainedfirstincluded, BOTHactualindependentverify/v2/factory/atomiccommit.
+Sum750.1749>750 by0.1749, legacyfirstIM+nextcost749.9249<=750. No actualexchange/
+LIVEclaim. Equality1000.5actualE+verify+factory positive but secondatomiccommit
+FAILS validtypedDecimal0E-8 headroom JSONrevalidation. WholepacketFALSE; run1
+JSON_ABSENTbytes-serializationINFRA and correctedrun2rawproofkeptseparately.
+NEXT CLAIM63aead0f synced: recorder_review ONLYmemory_store.py+test_memory_store.py
+narrowcopyrepair, genuineequalityRED thenexistingpubliccanonicalDecimalJSON from
+validatedmodel_dump(warnings=error), strict rawshapechecks unchanged. Neverexpand
+ExactDecimalgrammar/changefinanciallimits/legacyseals orforgestringacceptance.
+Rootclockpairfrozen, venues_review independentrepair/cashcontract, router_tests
+exactcache-onlytemporalpredicateinventory. Adoptednextcashdirection: mandatory
+applicationpublicationfence+ownerboundsidecar, nativecashH coversactualE/V once,
+marginstaysIM and v1/v2historicaleconomicsunchanged. Concretecashcertificate,
+priorsource-repricing/initialunknownholds/coverageauthority remainunimplemented;
+no optionaldefaultRiskInputsfield/callerlegacytoggle/fakeavailablebalance.
+Usercontinuousworkuntilcap stillactive; no routinepermission/newlane/checkout/
+provider-memory. ExactHANDOFF/commit/sync beforeanyactualpause. Routerlastsync
+reachableknown5drift, no newR11deploy orhealthclock. All180/advice179rows retained.
+PRIOR20:14UTC supersedes older status below: SAME canonical project and memory.
+User requests continuous work until usage cap; no new checkout/branch/provider memory.
+Code checkpoint e0fe819a5d4cb18793de86dd52d516dda8827677; spread repair b0b55864.
+R11 IN PROGRESS, no full gate/mutations or runtime acceptance. Added reserve-only
+nondurable MemoryRiskRepository source5e4913a8/test93039af1 and pure verified entry
+factoryf5e121d4/testd08e97f6. Atomic root holds records/context/scoped states/complete
+H1 ledger/request receipts; exact retry before CAS returns original result without
+renewal. Full installed spec including native initial margin equals producer from
+canonical v2+3external anchors; original raw stop/worst price/native quantity/TTL.
+Local prestate/base reservations and pending/conflict obligations enforced. Strict
+public wire copies+raw shape/key types, exact Fraction preservation, existing legacy
+verdict.to_record projection. Minimal safety reduction bypasses entry lease/full
+context/projection, actual Linux case passes. No durable RESTORED/source/dispatch
+or complete financial-cap authority inferred from memory CAS.
+ONE actual Linux74PASS18.53s(49memory22factory3selectedspread),0fail/error/skip;
+all904canonical inputs unchanged/8exact external pins+actual imports, Python3.14.8/
+b04/x86_64/UID1000/gate500/private fresh pycache/ownedcleanup0. R11resume receipt
+memory-store-linux-3b96964f348d42d4a4b5910d97238b60/receipt.json4cfdd543.
+Exact74staticAST/collection/JUnit sets verified by root+peer, reconciliation33072168.
+Windows ordered11XML universe73latestPASS+1explicit async startupINFRA, NOT74PASS
+or a final whole-suite rerun. Actual faulthandler in socketpair/Proactor init before
+coroutine; same unchanged safety test passes Linux. Original42FAIL/1PASS, later
+39PASS/8FAIL, targeted9PASS2.37s, fixture/staticRED and incomplete180s partial-pipe
+gap retained at original paths. Root owned-UUID queries found no active child.
+Source5e/f5 architecture3PASS; Ruff/format and strictmypy actual final files PASS.
+Real inherited hostile Decimal spread defect not waived: risk_inputs0b5e2830 uses
+existing explicit context for TWO*BPS in BOTH methods, inputstest53fdfdda. New2RED
+before repair retained; selected4PASS1.04s includes actual publicfactory hostile.
+No algebra/limit/boundary/codec change. Captured OKX raw live remains refused;
+positive contract-unit fixture explicitly MODELED TRADING, no adapter/runtime claim.
+Final independent memoryreview ab7d3310/ab75a6a6 and factory9677d095/f668d1f0 closed
+no bounded blocker. Root final-evidence d5617677/1573a396 includes exact raw links.
+NEXT same R11: router_tests source-read-contract cache; recorder_review opening-
+cash-hold-contract cache; venues_review independent integration review. Root must
+read/adopt concrete contracts before new code. Real source publication/transition
+authority, actual collector/engine/admission, full cash+fee joint-cap, recheck
+replacement/lifecycle/settlement/guard coverage and durable P5 remain unfinished.
+Router lastsync reachable/known5drift; no R11 deployment/health acceptance. SAME2
+actual Claude memory files only, prefix/suffix bytes preserved by existing updater.
+Previous v2/H1/citation/R10 evidence stays reusable; no completed checks repeated
+without source change or demonstrated concern. User180/advice annex remains179rows
+(skip36), original113partial/57planned/9specificmissing snapshot, no whole-group
+promotion claimed. No unverified profit/RL/library/newvenue/LIVE permission adopted.
+PRIOR18:46UTC checkpoint is historical where superseded above.
+PureContextV2 added existingrisk_replayfb496bfb/testb18d94cb, v1all20ASTd8c6d89a/
+oldliteral4015B34ed528f unchanged. Exactouter2/nested1, originalnullablecanonical
+supplierwires separatefrompolicy, completeexpectedanswer/hash/sealedpayloadkind+
+hash andexplicitopaquereleaseSHA. Capture/cited_record pureactualstored-evaluation/
+completeanswercompare/binding+independentverify; replayrequires3externalanchors
+H2/release/fullcanonicalrecordbytes. WrongH/releasebeforeeval, fullrecordbytecompare,
+noresultrecordincontext/noselfanchor/defaultrelease/measuredartifact/dispatchclaim.
+Windowsfirst103cases101PASS/1messageregexFAIL/1tmp_pathsetupERROR, preserved; only
+affected3canonical+initiallyunrunchild4PASS3.93s underprojectcachetemp, fbsourceunchanged.
+Uniqueunion103PASS, NOTsecondfullsuite/firstGREEN. Ruffformat2PASS/strictmypy1PASS.
+Finalreview63873510/6a4e5a49CLOSED source+Windows+Linux limited; prior47814/a7ac
+actualpublishedblobs recoveredSHAexactfromsync-state095b27e1 intoexistingcache
+context-v2-history/windows-review-47814, noreconstruction. ONEactualLinux3.14.8/b04/x86_64 sixmodules
+181PASS23.43s(58v2+42v1+3golden+55cites+5gates+18vol),0failerror skip/all900inputs
+unchanged/9exactpins+origins/gate500/privatefreshpycache/ownedcleanup0. Receipt
+context-v2-linux-2a0dcdfe60da4815b95ad4a3468b7428/receipt.json7d91e672. Rootreadback
+complete, noR11fullgate/mutations/app/sourceauth/durable/deploymentacceptance.
+Useragainasks180+adviceintegrated: docs2308d58b truthfulall179normalized+179status
+rowsunchanged/skip36/original113partial57planned9missing snapshotnotnewacceptance.
+Advice13foundation21data26claims mappedbyphase, nounverifiedprofit/RLsupremacy/
+newvenue/library/threshold/liveexperimentadoption. AllworkSAMEcanonicalrepo/memory.
+NEXTreviewedatomicmemorycontracte3e7d8d/f97a8f6d+concreteAPIdraft; FIRSTreserve(spec)
+orunchangedledgeronly, recomputekerneltransitionagainstCAS notrawledgeroverwrite.
+Exactoriginalrequestretryreturnsoriginalreceipt; changedcontentconflicts. Nofake
+recheckreplacement/deletion/symbol-wideexclusion/RESTOREDdurablebaseline. Shared
+bookrevision/scopedstates/oneledger/sharedaudithead/atomiccontext-record-state-
+reserve-IDpublicationpendingimplementation. Realengine/sourcevaluetokens/coverage/
+lifecycle/recheck/safetyreductions/P5durability remainexplicit. Sameactual2Claude
+files only; .codexappglobaltools unchanged. Lastsyncrouterreachable/known5drift,
+nofreshhealth/deployacceptance. OldR10/H1/citationchecksreused. Sourcecheckpoint
+c0d57709pushedclean; selective33objectsALL EXACT atmainc0d57709/state85f53a9c,
+context-v2-checkpoint-c0d57709-publication.json400bb951. IncludesactualSAME2memory,
+source2/HF/readme/179annex+boundedtest/review/historyproofs. APIcacheproposal
+atomic-memory-api.json/.md read; originalrequest(book,intentID)+canonicalfullintent
+content/originalreceipt-beforeCAS adopted. FactoryfromApprovedOrderIntent totruthful
+ReservationSpec absent, remainsassignednextbeforeengineintegration; nofinancial
+authorizationfrommemoryatomicity. No firstmemorysourceimplementationyet. ExactNEXT
+settletypes/errors andsourceownership, thenreserve-onlynondurablesinkfocusedproofs;
+minimalvalidsafetyreductionsbypassfullcontextcollection. Originalhistoricalmemorybytesuntouched.
+PRIOR18:14UTC checkpoint below is historical where superseded above.
+R11 remainsINPROGRESS: optionalcheck-record refs nowimplementedONLYenvelope/helper,
+risk_records2eb44a64/risk_verdict16f377f4/test_check_citationsc9280248. Independent
+optional ceiling_set_sha256/guard_facts_sha256/facts_seq/decision_context_sha256;
+Noneomitted/real0retained/strictlowerhex64+nonnegativeint, nopair/fullcontext or
+inference/authorityclaim. Futureapp/v2mustbindactualrawsupplier/provenance.
+Windows3.14.6 ONE152PASS1.12s+strictmypy2PASS/Ruffformat3PASS; firstlintREDpreserved,
+comment-onlyfinalhelper ASTequals executed7d48, exactoldbytes saved. Linux3.14.8/
+b04/x86_64 ONE217PASS15.70s/6modules/0failerror skip,899beforeafterexact/8import
+pins/gate500/freshprivatepycache/exactownedcleanup0. ReceiptR11resume/citations-
+linux-7c78ee299abc43018bee88cd67ba09d6/receipt.json557431a7. First464aprepytest
+DockeraccessINFRA retained; genericerrornotmissingimageproof. Defaultprobeactual
+namedpipepermissiondenied; approvedaccessfoundexactimage thenunchanged78a6helper
+passed, nopull/install. V1replayfc13032f/literal4015B34ed528f/H1+ports unchanged.
+NoR11fullgate/mutations/app/durable/producer/deployclaim. NEXTstrictContextv2
+contract33871314citationmatrix+context-v2-contract; preservev1, originalnullable
+supplierwires separatefrompolicy, fullactualexpectedanswer+externalrecordbytes,
+acyclicH2->recordH/mandatoryexternalreleaseSHA. OpaquereleaseSHAexplicitnodefault,
+actualmeasuredproducer/artifactretention remainscomposition/P5 debt. Atomicrepo,
+bookwideCAS/uncertaineffects/valueboundreadtokens/uncoveredholds/safeexitsfollow.
+UsermemoryquestionverifiedAGAIN: sameactual2Claude files,no.codexprojectmemory;
+secondary6proofALL EXACTmaincd8abee6/state6b0d5400, dc817d4b, including2memory+
+archive/cause/26proof/HFthen. LatestcompletedsyncrouterSSHtimedout,nofreshhealth.
+Memoryupdateruseswrite_bytes so untouchedoriginalnewlinesarenotexpandedonWindows;
+nohistoricalformatnormalization/newmemorypath. Readmeff3renewalauthorityunchanged.
+PRIOR17:42UTC checkpoint below is historical where superseded above.
+R10 ACCEPTED at665bbc6e, gate3GREEN21955/leg+56acceptedmutationrows(55behavioral/
+audit+1publicnormalform),2eqZERO;53inherited+3freshprimary, knownledgerunchanged.
+Finalevidence0c8476c1/830bb953 explicitlyseparatesgate1finishingHEAD908fromactual
+667sourceprovenance. R11 INPROGRESS, NOTaccepted: ONLYnewpureH-1kernel
+risk_reservations.py5b07b332/test_reservations.py811adddc +read-onlyA8portsfd4fa644.
+Immutablebookledger, exactnativeunits, originalfullmargin, inclusiveUNDISPATCHED
+expiry; sent/UNKNOWNneverTTL-free; confirmedterminalreleasesONLYunfilled, keeps
+filledpendingrealreconciliation. ConflictsfullNhold/perorderbinding/nofakeguardACK.
+blocks_new_increases isREQUIREDfutureappintegration, not alreadyenforced bykernel.
+FinalWindows3.14.6:53PASS.50s/statics3PASS; actualLinux3.14.8/b04:53PASS2.42s,
+0fail/error/skip,898before/afterexact/import+gateprofileproof/ownedcleanup0.
+R11resume h1-linux-a45212e821a2441f8ac1c5a47a987f95/receipt.json and
+h1-windows-focused-repaired.json. Prior50GREENsource9fb7/testa9a4 kept. Peerfound
+pairedfloor/prefix-erasureknown5->4 whilefullNsafe; actual2RED/1positive kept.
+Repairedeveryeventconflictmandatoryprefixinc0+exactfloorproofincludingNone,
+specconflictsno witness. Oldbytesreverse-reconstructed/SHAverifiedh1-history with
+honestrecoveryreceipt. Rootfullreadcomplete; independentpeerCLOSED e09960afJSON/
+16b84d42MD onexactfinal3hashes, noblockerforlimitedslice.
+NoR11fullgate/mutations/app/deploy/durability/fullH1claim. NEXT: settlepartial/
+missingguardcitations/value-boundreadtokens; legacycompatibleoptionalrecordcites,
+strictacyclicContextv2withoutv1change, atomiccontext/audit/state/reserve/IDrepo,
+book-wideCAS+sharedaudithead, idempotent/indeterminatecommitconservatism; wire
+uncovereddispatchblockandunblockedreductions. RealguardACK/filltransfer/virtual
+settlement/durableproducer/recovery/MV14/Krakenstilldebt. Nochosennumericnewpolicy.
+ONELOCALobserverAB2x120PASS receipt047afc59/reviewce322a46: each360000/13symbols,
+exactsemantics749400ad, CPU.176665/.171249,p991.562786/1.559535ms. ActualCPython
+3.14.8Linuxx86_64/ws17.2, all3containersabsent, canonical13/vendor52unchanged.
+Notstatisticalimprovement/nativeARM/NVMe/TLS/live20msacceptance; canonical11f/
+autoTRUEunchanged, observer187SHADOW, heavyLIVE REDstillopen. Nativevalidation/
+syncmanagedstagingnext; ownlock+autohold BEFOREanycanonicalrouterchange.
+Useragainreaffirmed SAMEClaude index+linkednote, ff3dceaedecisionpushed,20exactat
+8b6df39apriorproof; fresh26objects ALLEXACTmaina382ff7a/state12625015, receipt
+d3c905cc includescurrentcode/HF/readme+SAME2Claudefiles+R10/H1/advice/observer.
+Two rawLinuxrequests excludedONLYtokenassignmentpattern on provenpublicDocker
+ownernonces, NOTauthsecrets; originalsunmodified. Exact3877bytes eachrecovered/
+SHAverifiedfromR11resume/h1-history/public-docker-requests-archive.json c92a3f1b,
+transparentHEXbecauseZIPsuffixexcluded; cause7e79395c. No secretruleweakening.
+Next publish/verifyonlynewarchive+thischangedHF/memorysubset; don'trerun26or53.
+Singleold179
+auditpublicationmismatchCLOSEDc3d90ba7 followup, oldevidencepreserved. No.codex
+projectmemory/secondcheckout/renamedfiles; app-globaltoolconfigurationunchanged.
+LATEST17:10UTC: R10 ACCEPTED at665bbc6e. AuthoritativeP4-R10/run0003 GREEN actual
+Python3.14.8Linux/imageb04f0459:21955PASS/5knownFAIL/115SKIP/3knowncollect perleg,
+zero new findings/unchangedledger/locks. Finalv8catalog894ce726/reuseproof167fb661:
+56accepted runnable=55behavioral/audit+1publicnumbernormalform(BRAKE-TIE),2math
+equivalentsZEROcredit.53unchanged actualoldexecutions inherited, NOTnewruns at665;
+3freshONLY M33V/M35GLOBAL/M93 actual6/2/10GREENbaselines/directprimarykills,
+bundle34240ac1b/independentreviewe46d2249. No retrocredit foroldM93CALCprerequisite.
+Canonical896frozen throughoutgate3/mutants, nowfreezeLIFTED. HistoricalRED/INFRA/
+survivor receipts kept. Final .cache/p4-impl/R10/resume-20261019/r10-final-evidence.
+R11 NEXT andNOTaccepted/productNOTstarted: settleH-1purelifecycle, missingguard/
+ceilingports, atomiccontext-audit-state-reserve andperorderdispatchedcoverage.
+User AGAINreaffirmed SAMEClaude memory when.codex toolpathsvisible. Actualmemory
+isTHIS existingMEMORY.md+project_ai-trader-desktop.md atC:/Users/NSDAA/.claude/
+projects/C--Users-NSDAA-CRYPTO/memory/, originalprojectC:/Users/NSDAA/CRYPTO.
+NoCodex/Gemini projectmemory/secondcheckout/renamedhandoff. Toolconfigurationunder
+.codexisappglobal, donotrelocate/delete. Verified20exactpayload/memoryobjects
+atsync-statef7b79d7b beforethisupdate. Reaffirmationreadme-answerssamecheckpoint.
+Observer187SHADOWonly/canonical11f/autoTRUEunchanged; localpaced supervisorNOW
+e2bc5863 withliteral-dotlocalnamedpipe andactualsameimageCPython/vendorpreflight,
+4purecontrolsPASSzeroPopen; independentreview4cc905c2CLOSED. OneLOCAL2x120run
+authorizedaftergate3finished, resultpending. No native/staging/deploy/live20msaccept.
+DETAILED PRIOR CHECKPOINT PROVENANCE BELOW is historical where superseded above.
+NEW user asks integrate supplied1–180 improvements if absent, deduplicate and check
+conflicts.179numbered groups (originalskips36; first1–9 multicomponent;10priority).
+Normalized .cache/p4-impl/user-improvements-20261019/requested.tsv66391530 mirrored
+into tracked docs/spec/decision-quality-requirements-2026-10-19.md; readme-answers
+records authorization.908bb728 preserves request+boundaries+formatfix, not a claim
+that179features are coded. SAMEclaim read-onlyauditowners router_tests001–060,
+recorder_review061–120, venues_review121–180; eachowns auditrange.json/.md there.
+Audit COMPLETE all179:113PARTIAL/57planned/9specificmissing/0wholegroupaccepted.
+Root integrated allnumbered requirements+missingacceptance/sharedmechanisms/phase
+ownership in SAMEannex4ea86e33. Canonicalintegration-audit.json a895267b applies
+explicit9121e2c1 errata excluding28irrelevantKellyrefs/14rows, oldcd3bytes retained
+inhistoryandall3sourceaudits unchanged. Independentmergedreview CLOSED; exactADD
+geometry/equalitywording finalreadback.066openlossbudgetvsoldA7,086clusterCOUNT,
+095/147skill-DDattribution remain explicit newcontracts/nochosenthreshold. New
+quorum/Portfolio/semanticcritique/alternative gaps confirmed, notimplemented.
+Checkpoint9d281ed9 commitsmap+reviewed3fixture repairs; root4contractfixes4d18c809.
+Do not claim requirementdocs/audit implement179features; continueactualphasework.
+HardRiskveto/limits/sourcecriticalfailclosed/explicitLIVE andphasegates remain.
+Do not invent production constants from examples, fakecalibratedconfidence or a
+newexecutionbook forshadow/research postures; no real-moneyexperiment authorization.
+User REAFFIRMED Linux/router-only runtime: services/state/web portal on CCR2116,
+laptop canonical source/tests/sync are development/preservation only. Phase20 Linux
+service deployment/updates/ten-step web wizard; NO Windows installer/runtime/tray.
+Existing2026-10-15 amendments already binding; corrected misleading active doc labels.
+R8/R9 accepted receipts reused; entire product unfinished, never claim all deployed.
+Healthy RC-KR2 archive unchanged/running; bulk incomplete. Public recorder on router;
+private Kraken NOT_CONNECTED. Original behavior153venues+199recorder Linux PASS.
+Split99d986e0 deployed13:31UTC: six processes, own EX locks + two SH legacy holders,
+separate files/summaries, oneFX, scoped gaps/max-tail, majors-only legacy maintenance,
+shutdownexecutorjoin. Starter9/restart11/migration4 Linux PASS; pre-split bytes retained.
+Current source11fcb86e DEPLOYED14:42UTC via sync deploy: exactly one report-counter
+in-place reset line from87ed3190 (Binance-only yield16, other paths64 unchanged).
+Start10c11650/restart22ac2325 unchanged. Baseline500c869f/splita4550e2b pin-only tools;
+all12 installed hashes match, final dry-run empty. Auto_deploy=TRUE and
+normal restart metadata RESTORED. Canonical payloads FROZEN; shadow future work,
+root must hold auto before staging. Unrelated backup age>1800 proved predeploy.
+Source11f canonical220run=200PASS/20knownbehavior-skips;10+13 pin controls PASS;
+source17 nativechecks passed. Split first identical10s toolcheck FAILED, rolled
+backtoolalone; fullfailuremetricsunavailable, summaryREDretained. Captured retry
+PASS60k/10s, CPU.268/.252,p99fullwindow~1.8/1.7ms, tail1sample16.9/2.06ms and
+cold60/74msmax retained. NO invented transientcause/thresholdwaiver. Source87 native
+BN120s PASS360k/.242665core/p991.352ms retained, not rerun/relabelled. Source99 previous
+BN/BY/OK native360k/120 and simultaneousKR720k/120 PASS, CPU~.25,p99<1.8ms;
+do not relabel old receipts as source11f measurements. One-line report does not run
+in those10/120sbenchmarks; no latency or feed behavior repair claimed.
+Original OKX ACK-audit RED and split.12s cold RED retained; narrow harness repairs
+reviewed without threshold/data/cold-cost waivers. First-strptime39ms cost retained.
+LIVE87 STILL RED: fullPIDledger14:30 retains9 Binance unflagged20.4–24.111ms, heavy85–88k
+frames/10s CPU7.6–7.8s; others0. No first24h/RC-KR4 acceptance/60day clock.
+Readonly30s/20ms exact-PID proc1500samples complete,.03283core observer. Two raw-FD
+blocking fsync calls caught, but all3covered lower-load lag windows passed; duration/
+RED causal attribution UNPROVED. No ptrace/kernel/source changes. Full ledger scan
+retains every lag/index; later book validation bounded to required coverage.
+Separate telemetry bug: report replaces COUNTS list while receiver retains oldalias.
+One-line11f in-place reset reviewed/deployed, same-connection second-report control
+fails old87, candidate2PASS incl no-receiver. Actual1607s same-PID health interval
+and TWO600s nonzero frames/kB/tops reports perworker PASS15:11UTC. Current11f fullPID
+ledger14:58 STILL RED:4BN22.609–24.292ms, up132288frames/10s and9.95CPU seconds;
+bounded snapshot17.516ms cannot erase earlier windows. Others0, no live acceptance.
+R10 fixturecheckpoint4a33f8 reused. Verifier0bfd20fb/test974e434e global positiveP5
+veto+continuous known-open exact TradFi horizon:79focused PASS, independent39825
+interval-oracle cases0mismatch. Evaluator session closure and canonical unnamed
+multiplier multiset preserve duplicates/Decimal encodings;34familyPASS. Genuine .576
+oracle corrected minnotional fixture failure without changing limits. Retimed synthetic
+own guard/origin atomic; actualPhase3 UTC/quality age preserved:5integrationPASS,
+helper7711231a/test4edf7fd6 +statics PASS. Reviewedcheckpoint631d8689, D6d5e60420
+literal4015Bgolden34ed528f/testf1929990:3PASS+statics. D7a01acdae sourcefc13032f/
+test5cd1fec1:42PASS exactLinux+Windows/statics, independentreviewCLOSED; contextv1
+all6originals+prestate/fullstats/policy+originalwire/auditcoords/externalSHA, isolated
+childstored-only completeanswer+recordbyteequal. Legacysealsunchanged, R11durable
+context-auditlink/releaseretention remain. Final reviewed R10 component Linux run
+141PASS24.51s, nofail/error/skip;667canonical source/test/riskfixture hashes unchanged.
+D2contracts918a358e53cases includes authentic OWN2account/2segment held positions,
+two real prior ADD approvals/reserves and2membercluster. First51PASS/2RED revealed
+innercluster order comparison; evaluatorbac6b2f1 now compares frozenset membership,
+independently reviewed. Earlier52PASS/1D3 importbootstrap INFRA retained; final141
+properPYTHONPATH proves no-I seedchildren without weakening tests. Bybit rawTrading
+normalization/missingOKX aggregateaccount remain MV2 debt, no fake thirdaccount.
+D4numeric084c3018 first4genuineRED found ambient TPshare/approvedTPquantity sums and
+inverse abs(Decimal) traps. Fixed exactFraction sums in intente68b736e/verdict9d94d1dd
+and delta.copy_abs in evaluatorbac6; ceilingsccbf797a importorderonly. Six fulltyped
+construction/approval/overclose tests reviewed;197numeric+schemas+protectionPASS,
+rootstaticsPASS. P7display-only78e6b06012PASS; actualeconomics stay fixed+hashed.
+Directcontrols659142e725LinuxPASS. All included final141. Checkpoint423c88f0
+published,20payload/memoryobjects exact atsync-state1418e2e;908bb728request+helper
+format pushed,20exact ate5567c99. FullP4-R10/run0001 RED24newfindings:2Ruff plus
+11newpytestcases/leg;21937PASS16FAIL115SKIP3knowncollect/leg. Sixvaultmypy and5old
+pytestfails/3collect remain unchangedledgerdebt. PreserveRED. Actual667hashes read
+insideBOTHlivegatecontainers exactlymatched original141snapshot, oldhelpera4dee0,
+noannex; gate-run0001-actual-snapshot-provenance.json. Summaryhead908atfinish is
+NOTcopiedtreeidentity. Format7ec helperASTequal; root4d18c809 makes2RiskInputs
+projectionsREQUIRED andfixtureexplicitunknowns, renamespurepermission_states and
+addsD3UTF8; independentASTreviewCLOSED,256LinuxPASS36.58s/667stable/statics4PASS.
+Separate3oldfixture repairs reviewed+committed9d281ed9: depthmin(book10s,raw5s),
+independent syntheticSBOXwireLIVEfacts+freshACTIVE (neverretagPAPER), missingdepth
+exactBOTHraw/publiccodes.128LinuxPASS7.61s/667stable/statics3PASS, all7oldfailedIDs
+covered. No gates/limits/numericaloracles weakened. Fullgate2 nowGREEN asbelow.
+V6catalog489a5e2958rows/279pins nowhistorical: primaryrubric found2realcontrolgaps
+BEFOREanyrun. FinalTESTonly verify_gates43d65738/contracts8009951d addunmasked
+resealedfuturequalitynow+1 andapproved.576 opposite.8/.80ties/min50/57.6USD.
+Bothfullmodules120LinuxPASS20.80s/667stable, statics2PASS; independentfinalreview
+CLOSED71e33ab9. Tie-only difference publicretainedencodingnormalform, notfinancial
+outputchange. Finalv7catalog99fec7bb SAME58rows/56runnable+2eq/279pins; only2test
+pins/selectorschanged, no prod/localmutationedits. Authoritativefullgate2run0002
+GREEN at12337caf:21950PASS/5knownFAIL/115SKIP/3knowncollect perleg; actualb04image,
+no newledger/limitwaiver. R10NOTaccepted: v7actualrun0002 bundle0002d18e4b73 has46
+greenbaselines/54automatickills/2survivors/2equivalents0credit,896canonicalunchanged/
+privatefullinventoryrestored. Rootfirst29e3b7dd8 accepts24; last29peer36fb2a11 accepts
+28behavioral+1publicnormalform only. M93golden stopsatCALCprerequisite,notliteralgolden:
+zero primarycredit independent79b2c74a. Thus53accepted/3unresolved/2eq. Original
+run0001INFRA EACCES /work/.claude beforeanybaseline/mutant kept; actualprobece959
+originalwork/scratchroot0755 vs explicit1777 allwriteUID1000. Reviewedaf9hostONLY
+3tmpfsmodeoptions keepssourceRO/networknone/UID1000; bundle0001unchanged.
+RootfourTESTcontrols e80d37e8/3a20812e/eb3274bb/6566c541: genuine raw5/economic10
+same-depthjudgedpositive isolatesM33V; separatelyproducedhealthySymbol/currentglobal
+NTC isolatesM35GLOBAL (oldglobalcodepropagatedtosymbol); longDecimalexactliteral+
+fulltypedgoldenrecordrebuild forM93. Fourfullmodules233LinuxPASS15.88s/667stable,
+Ruff/format/strictmypy4PASS, independentfinalreviewCLOSED6a240a41. No productionchange.
+Nextcheckpoint/sync,v8finalpins/selectors+ASTreuseproof for53unchangedexecutions,
+newimmutablebaseline/run ONLY3unresolved, finalcurrenttreewholegate beforeR10accept.
+R11productNOTstarted; cache-onlydesign61132b5a/d2d450a9 showsactualmissingguard/H-1/
+atomiccontext-audit-reserve/dispatchedguardcoverage dependencies, notimplementations.
+NoANYtracked/HANDOFF editsduringmutationrun. Fourfileignored runner nowhostaf9,
+commonce66/innere0be/pytestcb6b; processgroupcleanup/strictwalk/privatepyc proofs retained.
+Useradditionalthirdpartybotadvice/Polymarket193k/final2min5m/CPI asksreadscrutinyand
+currentcode comparison; previous179implementationcontinues. Existingcacheuser-advice-
+20261019 holds13foundationaudit1bdf89ad/21dataauditb2d5fac1/26primaryfactcheck664a5efe/
+independent971b2dd6. Puretestedrisk/datafoundations !=liveexecution/Lab/Intel/learning;
+LinuxsealedvaultNOTdone, legacyWindowsbackendleftforLX/P5, noWindowsinstallerneeded.
+Rawrecorderscollectactualtops/tape/OI/funding/liquidations !=completeintegratedfeatures.
+NoPolymarketbinaryadapter/ledger;193knoidentifiedwallet/fill/flow/costproof. Example
+100sharesbothask.49: published.07fee=>gross2-fees3.49860=-1.49860, notbacktest;
+q.98loss.98 erases49grosswins. Current5mexampleChainlink60sTWAPnotBinancecandle.
+CPI14Oct08:30Eastern12:30UTCcalendarverified; 'tomorrow' stale19Oct, exactotherprices/
+IV/OIessayunverified. One48heventcannotproveCPIirrelevant.20%fee/expectedprofit,
+70%APIutilization,10MUSD24hvolume areunadoptedproposals; correctedinitialshorthand
+audit inSAMEfiles, originalbyteshistory, nevernewuserthresholds. NoRL/lib/data
+subscription/Polymarketexecution/DeFi/transfer/training/livepermissionfromreview.
+Native readonly real17.2 callbackmodel aarch64 PASS13781messages x3 each4/16/64/256KiB,
+p99 .356/1.291/5.085/19.979ms,256KiB due-task20.073ms/queue1270. Only model, not real
+livechunks orcausalproof; actualstdlibTLSreadloop may aggregate beyond256KiB.
+Firstnative pinrefusal kept;52modules canonicalLF proved, only2 exact observed raw
+variants accepted, onebytealtered refuses. BN-only bounded callback/flush/13receivedtop
+observer candidate1879524f SHADOW ONLY:10real17.2 tests+18selftestsPASS; localpaired
+AB/BA parser model exactmessages, measured ratios1.0355/1.0196/1.0101/.9922 are noisy
+scopeonly, excludeTOP/flush/fullJSON. Independentsource/testreview CLOSED noblocker.
+AuthorizedreadonlyARM model16runs220496exactmessages allvalid;15:25:48.481–54.998UTC,
+CPUmeanoverhead .94/1.25/1.06/.21percent (two pairs, notguarantee).256KiB callback
+baseline/observedp99~20.1–20.4ms; integrityONLY/no20msacceptance/livecause. Receipt
+ea0c3a8a. Fullpath SHADOWharness260b73e9/tests67862f9c/helpera44b321e FROZEN;
+10LinuxfunctionalPASS2.698s receipt022ace25 afteroriginal9PASS/1unsuitablebytecode
+proofFAIL retained; fixedASTcomparisononly. Reusesexactacceptedreplay500c logic,
+observedSink+terminalconservation; outerCPUincludesreadback/tempcleanup, original
+innerCPUretained, original .7/20/120/120.05 intact. Rootfullreadno localpipelineblocker;
+newLOCALpaced2armsupervisor c87bc46c/readiness SOURCEONLY notprepared/executed;
+rootmustreadall488linesbefore120s. No10s/120s/native/staging/deploy. AutoTRUE/canonical11f frozen; holdsharedlock+auto
+beforestage. R11cache-onlydesign resumed, R11productNOTSTARTEDuntilR10acceptance.
+EVIDENCE .cache/kr-design/harden-scripts/router-resume-20261019/, R10/resume-20261019/
+and docs/HANDOFF.md. /data ext4 NVMe755GB available; on-disk reserve count unverified.
+Same existing memory/sync-state mapping only; preserve all earlier RED/INFRA/history.
+
+"""
+
+def update(path: Path, marker: str) -> None:
+    original = path.read_bytes()
+    text=original.decode("utf-8")
+    assert marker in text
+    header=NOTE.splitlines()[0]
+    if header in text:
+        start=text.index(header)
+        end=text.index(marker,start)
+        text=text[:start]+NOTE+text[end:]
+    else:
+        text=text.replace(marker,NOTE+marker,1)
+    tmp=path.with_name(path.name+".router-update.tmp")
+    # Preserve all untouched original bytes, including existing newline sequences.
+    tmp.write_bytes(text.encode("utf-8"))
+    if path.read_bytes()!=original:
+        tmp.unlink()
+        raise RuntimeError(f"concurrent memory edit: {path.name}")
+    os.replace(tmp,path)
+    print(f"updated existing {path.name}")
+
+def main() -> None:
+    update(MEMORY/"MEMORY.md","LATEST 2026-10-19 (USER-REQUESTED PAUSE during R10):")
+    update(MEMORY/"project_ai-trader-desktop.md","## Current R10 paused checkpoint")
+if __name__=="__main__": main()

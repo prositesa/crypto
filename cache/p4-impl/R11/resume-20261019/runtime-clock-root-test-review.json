@@ -1,0 +1,34 @@
+{
+  "utc": "2026-10-20T00:32:18.748992+00:00",
+  "scope": "Root full two new sources/new tests review; no runtime yet",
+  "expected": {
+    "src/trader_domain/clock_service.py": "437eb69f2f967fc25f86946ce1ae9093c97f89e34d72085558f9381fdf7d9c6c",
+    "src/trader/admin/ctl/clock_service.py": "e5edeaee7a0ea5b002581e70d978eda787bf7936a37dddf7574af6ac6d0c32af",
+    "src/trader/risk/memory_store.py": "7638f0efda5cbda54b1d89770fa7930c8fefab165028b5354f218c8113cc7028",
+    "src/trader/risk/clock_source.py": "6227d5f69469058a603e7a517325f9fd2da8841f668466848c775382d41b3ec4",
+    "src/trader_domain/clock.py": "4991e63c6277ee19d5a5f71933912b364fe5d3057e9bfcdad61e5fda6ea5d7a0",
+    "src/trader/adapters/binance/adapter.py": "03bcb79b31c270ae6a1cd9762cc9c2d11daf3f9f2cea7c6bfb7bff3aec859dc8",
+    "src/trader/adapters/binance/client.py": "f3e049ddb944f5b465f7e2c1b72627c5253e7d4bead35bc391754b505554556c",
+    "src/trader/adapters/binance/market_client.py": "fa0b21af2865f5a4a82aeb245ad2143e90a82fc3b1e37b99ef568972e24a5450",
+    "src/trader/adapters/binance/endpoints.py": "c3084b341489e79a79b0a96df594b538bda533dff3c41e4ce2f0f21d460a70b1",
+    "src/trader/adapters/base/transport/signing.py": "a0c983ed8ee469d6334d382d6deaa29dd0df426006645a0bd19f73517516dbbf",
+    "src/trader/marketdata/clock_sync.py": "a3c2825f61c5b4d882f22c794e7da2dc580da55c744afaf0ae474751c5d322de",
+    "src/trader/marketdata/restmeter.py": "64410ff9775fb8123aea1c64e85dc37fcd300c4ad10f7e10de3957e6e9816982",
+    "src/trader/marketdata/session.py": "397bd543d24296f721b9c9b6378f6b475b37eab4c9ef14c3f90f59b963960fba",
+    "src/trader_domain/market_ports.py": "9e9c233a9936a3b08f0c6c44c512353f96c3b9defe6fd06309dfb4be18dcf1a0",
+    "src/trader/adapters/binance/settings.py": "e7ab7645d70fa5609f813780704f5a8ae2baa537c88d4956ccc7048bda9b5432",
+    "tests/unit/ctl/test_clock_service.py": "af664b5b3a4f15abd57198cefac506addda8bf848a99a1cfdb14c9192a687d4a",
+    "tests/architecture/test_tripwires.py": "17e2686dcf439649e7b489f9fb51f018e0b2ab47b73a52c1f8c043177ea2caa9",
+    "tests/architecture/test_import_contracts.py": "cf0434ec9dc9a4f4bc06a6890029c54319ef48331a9ee12f05522e7bed107e5f"
+  },
+  "canonical": 924,
+  "all921_old_inputs_unchanged": true,
+  "new_paths": [
+    "src/trader/admin/ctl/clock_service.py",
+    "src/trader_domain/clock_service.py",
+    "tests/unit/ctl/test_clock_service.py"
+  ],
+  "canonical_freeze_before_first_windows": "9495c852e5da8760b00638e6c9ab64465b7bf6c8fa16c9de0acf288ebcd9268b",
+  "phase_acceptance": false,
+  "limits": "Additive native producer only; old runtime hooks unchanged/no ENTRY/full R11"
+}

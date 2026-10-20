@@ -1,0 +1,113 @@
+{
+  "status": "FROZEN_OWNED_TEST_SOURCE_REVIEW_READY_RUNTIME_UNRUN",
+  "tracked_ownership": [
+    "tests/unit/ctl/test_clock_service.py"
+  ],
+  "adoption": "runtime-clock-bootstrap-root-adoption.json:e520a67bfe0aab842a00d17c3dc3869ecce2aeefb83eb9c9b205c7262b612b4e",
+  "inputs": {
+    "tests/unit/ctl/test_clock_service.py": {
+      "sha256": "af664b5b3a4f15abd57198cefac506addda8bf848a99a1cfdb14c9192a687d4a",
+      "bytes": 40372
+    },
+    "src/trader_domain/clock_service.py": {
+      "sha256": "437eb69f2f967fc25f86946ce1ae9093c97f89e34d72085558f9381fdf7d9c6c",
+      "bytes": 5188
+    },
+    "src/trader/admin/ctl/clock_service.py": {
+      "sha256": "e5edeaee7a0ea5b002581e70d978eda787bf7936a37dddf7574af6ac6d0c32af",
+      "bytes": 19603
+    }
+  },
+  "first_syntax_valid": {
+    "path": ".cache\\p4-impl\\R11\\resume-20261019\\clock-service-test-statics-syntax-20261020T002809362744Z.candidate.py",
+    "sha256": "ac3cd5b75064ddb2d78a9e5a10effc43ca3db947ebf96accedff7e38572d749f",
+    "bytes": 38773
+  },
+  "first_to_final": {
+    "path": ".cache\\p4-impl\\R11\\resume-20261019\\clock-service-test-first-to-final.diff",
+    "sha256": "2f26bccef3e6357cbbe7dc03d0ceedb70df2ed6034655a1f800a57ec14daa583",
+    "bytes": 16509
+  },
+  "statics": [
+    {
+      "path": ".cache\\p4-impl\\R11\\resume-20261019\\clock-service-test-statics-first-20261020T002844020329Z.json",
+      "sha256": "0807b4479dfdd00c4cbf49d63c8a95c64d033fb7632f55f711f1a1cc27187473",
+      "bytes": 38226
+    },
+    {
+      "path": ".cache\\p4-impl\\R11\\resume-20261019\\clock-service-test-statics-repair-20261020T002911179768Z.json",
+      "sha256": "ddf2f1a153d1f7b37e0ba704afea719eb11b1055283ed178d8e2339471627e70",
+      "bytes": 15478
+    },
+    {
+      "path": ".cache\\p4-impl\\R11\\resume-20261019\\clock-service-test-statics-closed-20261020T002937437050Z.json",
+      "sha256": "e93cba3c7978c821142a8cad3a74ffa1eba83bff04be2c5e2cc2eb2877961903",
+      "bytes": 5925
+    },
+    {
+      "path": ".cache\\p4-impl\\R11\\resume-20261019\\clock-service-test-statics-closed2-20261020T003032752217Z.json",
+      "sha256": "fcb8350057c1a5758c86ece40ba3e896dddc5f73700a1ade400931fd4cf442eb",
+      "bytes": 5565
+    }
+  ],
+  "actual_static_history": [
+    "First: Ruff34/format1/mypy5 own errors, raw command outputs retained; no pytest/runtime RED.",
+    "Repair: Ruff10 fixed with21 remaining long lines before formatter; formatter exit0.",
+    "Closed: remaining Ruff1 long signature, format0/mypy0; retained, no hidden rerun.",
+    "Root-requested measured-phase cancellation control added; final all3 exit0, full strict no-incremental new-module scope."
+  ],
+  "module_level_tests": [
+    "test_complete_native_construction_reads_nothing_and_creates_no_resources",
+    "test_every_factory_dependency_is_required",
+    "test_no_external_owner_history_or_meter_can_be_donated",
+    "test_original_settings_and_nested_policy_refuse_repair_or_coercion",
+    "test_native_associations_and_caller_mutation_do_not_replace_owned_settings_or_pool",
+    "test_actual_fixed_sync_provider_installs_once_without_session_or_bootstrap_recursion",
+    "test_physical_success_is_metered_once_even_when_candidate_does_not_install",
+    "test_direct_controller_still_uses_fixed_bound_standalone_sync_path",
+    "test_calibration_preserves_optional_warmup_and_never_adds_quality_rtt",
+    "test_literal_round_partition_failure_streak_and_overlapping_stop_precedence",
+    "test_actual_warmup_last_error_distinguishes_no_candidate_from_valid_stale",
+    "test_read_facade_uses_actual_negative_nanosecond_sample_and_native_rounding",
+    "test_distinct_signed_client_uses_actual_owner_without_mutating_unsigned_raw_client",
+    "test_bootstrap_and_once_only_bindings_refuse_early_use_without_transport",
+    "test_native_budget_graph_cannot_silently_create_or_split_the_futures_pool",
+    "test_genuine_financial_publication_during_http_makes_actual_sample_stale",
+    "test_invalidation_does_not_wait_for_measurement_and_sample_cannot_resurrect_history",
+    "test_inherited_real_child_cannot_borrow_parent_adapter_context",
+    "test_facade_estimate_is_detached_and_corrected_time_consumes_later_extra_utc",
+    "test_actual_setup_marker_precedes_callback_capable_setup_and_prevents_self_deadlock",
+    "test_session_close_failure_resets_context_and_releases_lease_for_next_actual_sync_probe",
+    "test_open_session_exception_closes_no_nonexistent_session_and_next_sync_probe_succeeds",
+    "test_cancelled_measurement_waiter_never_owns_or_closes_the_active_session",
+    "test_actual_parse_failure_preserves_native_error_mapping_and_cleanup",
+    "test_cancellation_at_warmup_or_fixed_provider_await_closes_session_then_recovers",
+    "test_neutral_report_has_no_implicit_fields",
+    "test_neutral_report_counts_do_not_coerce_and_partition_is_exact",
+    "test_neutral_report_revalidates_original_complete_estimate_before_copy",
+    "test_neutral_report_and_replace_own_separate_original_estimate_graphs"
+  ],
+  "controls": [
+    "Required native no-I/O/bootstrap graph, owned settings/policy and exact shared native pools.",
+    "Actual raw HTTP/parse/probe/whole-root CAS and parsed success RTT exactly once; native adapter warm-up distinct.",
+    "Physical failure/rejection streak, exact partition and literal overlapping stop precedence.",
+    "Actual first/second request inherited tasks and same-task incomplete setup reentry before lease waits.",
+    "Genuine financial commit and actual invalidation while provider suspended, winner financial graph/root retained.",
+    "Actual session close exception/cancel, setup failure, waiting-task cancel and warmup/measured-task cancel; next actual sync recovers.",
+    "Literal -1ns sample, sum-floor vs split-floor, later extra UTC, actual RequestSigner and clock-refusal invalidation.",
+    "Strict L0 report completeness/native types/partition and detached original/replace graphs."
+  ],
+  "runtime": {
+    "executed": false,
+    "product_imports_executed": false,
+    "test_collection_executed": false,
+    "real_task_tests": "Use actual asyncio.run/create_task/wait_for, not current_task replacement or fake loop; Windows loop infra remains a measured obligation.",
+    "parent_scope": "ONE new module Windows/Linux; Linux plus5 selected unchanged architecture controls only after final root/peer review."
+  },
+  "limitations": [
+    "No network/source authentication/live runtime migration/ENTRY closure/durability/dispatch/shutdown proof.",
+    "Empty financial tuples are explicit clock-only diagnostics; separate race uses genuine full risk originals/approval/V2/cash/H1 commit.",
+    "Static module-level test names are not a pytest collected-count claim; root retains real runtime evidence.",
+    "Measurement lease covers own service operations; direct controller remains supported standalone, not round-wide global continuity."
+  ]
+}

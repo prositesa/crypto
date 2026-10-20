@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
-  "status": "SOURCE_READ_CLOSED_NO_BLOCKER_TEST_AND_RUNTIME_REVIEW_PENDING",
-  "utc": "2026-10-20T00:25:57.394057+00:00",
+  "status": "PRERUNTIME_SOURCE_TEST_HELPER_READ_CLOSED_NO_BLOCKER",
+  "utc": "2026-10-20T00:32:37.204477+00:00",
   "reviewer": "/root/venues_review",
   "contract": {
     "json": "runtime-clock-bootstrap-api-v2.json",
@@ -225,7 +225,8 @@
     "Full source/test implementation review and actual focused execution remain future root-owned steps after synchronized claim/adoption.",
     "No current ClockSync/Hub/adapter/admin migration, scheduler/backoff or aggregate shutdown change is accepted.",
     "No current ENTRY/profile/source authentication, complete temporal69/P/StageA association/quality UTC/final publication observation/durability/full R11 claim.",
-    "All public native settings/ports are composition inputs; types/hashes do not authenticate their external producers."
+    "All public native settings/ports are composition inputs; types/hashes do not authenticate their external producers.",
+    "Final source/test/helper pre-runtime reading is complete. No runtime pass or actual collected count is claimed until root runs the fixed helpers."
   ],
   "activity": {
     "read_only_stdlib": true,
@@ -304,7 +305,7 @@
       }
     ],
     "limits": [
-      "This is source inspection, not executed lifecycle or test evidence. New test module not yet frozen/read.",
+      "This is source inspection; actual lifecycle and runtime evidence remain pending. The final new test module is now fully read separately below.",
       "Original runtime consumers/ClockSync/Hub/admin entrypoints and full source-owner/ENTRY/phase authority remain unchanged and incomplete."
     ]
   },
@@ -313,5 +314,87 @@
     "sha256": "20f9db7ec6003b44bef1455e9e6b74c440c330f589d397b8cc359ef1568297a8",
     "markdown": "runtime-clock-bootstrap-runner-review.md",
     "md_sha256": "27a80e84a51d88f89ca2533620d0d08000f585255c571191b09124b555364a44"
+  },
+  "test_review": {
+    "observed_utc": "2026-10-20T00:32:37.204477+00:00",
+    "status": "CLOSED_NO_PRERUNTIME_BLOCKER",
+    "path": "tests/unit/ctl/test_clock_service.py",
+    "sha256": "af664b5b3a4f15abd57198cefac506addda8bf848a99a1cfdb14c9192a687d4a",
+    "bytes": 40372,
+    "lines": 1028,
+    "module_test_definitions": 29,
+    "full_current_source_and_first_to_final_diff_read": true,
+    "first_candidate": {
+      "path": ".cache/p4-impl/R11/resume-20261019/clock-service-test-statics-syntax-20261020T002809362744Z.candidate.py",
+      "sha256": "ac3cd5b75064ddb2d78a9e5a10effc43ca3db947ebf96accedff7e38572d749f"
+    },
+    "actual_author_statics": {
+      "path": "clock-service-test-statics-closed2-20261020T003032752217Z.json",
+      "sha256": "fcb8350057c1a5758c86ece40ba3e896dddc5f73700a1ade400931fd4cf442eb",
+      "ruff_format_normal_strict_mypy_no_incremental_all_three_pass": true,
+      "first_static_red_retained": true,
+      "not_test_execution": true
+    },
+    "checks": [
+      {
+        "refs": [
+          "tests/unit/ctl/test_clock_service.py:176",
+          "tests/unit/ctl/test_clock_service.py:226",
+          "tests/unit/ctl/test_clock_service.py:265"
+        ],
+        "finding": "Actual native constructor and thin factory exercise no time/request/session/signing operation, required args/no donations/ready barrier, complete original/default-paired policy erasure, typed shared-budget identity and caller/outward mutation. No gate limit or required source field is relaxed."
+      },
+      {
+        "refs": [
+          "tests/unit/ctl/test_clock_service.py:293",
+          "tests/unit/ctl/test_clock_service.py:342",
+          "tests/unit/ctl/test_clock_service.py:374"
+        ],
+        "finding": "Real scripted request/parse/probe/whole-root CAS path used, with independent native RTT/uncertainty/floor literals, exact physical attempt inventory and EVIDENCED root enum precedence; warmup/session quality metering and stale/error distinctions separately asserted."
+      },
+      {
+        "refs": [
+          "tests/unit/ctl/test_clock_service.py:585",
+          "tests/unit/ctl/test_clock_service.py:618"
+        ],
+        "finding": "Actual genuine prepared financial commit during suspended HTTP wins whole root, and losing sample cannot alter winner root/books/receipts/contexts/records. Actual invalidation similarly cannot be undone by late candidate."
+      },
+      {
+        "refs": [
+          "tests/unit/ctl/test_clock_service.py:644",
+          "tests/unit/ctl/test_clock_service.py:711",
+          "tests/unit/ctl/test_clock_service.py:829"
+        ],
+        "finding": "Actual child tasks and current-task coroutine entry prove refusal before borrowing session/waiting own lease; actual activate/open setup seams prove active marker order. Independent waiting-task cancellation cannot own/close active session."
+      },
+      {
+        "refs": [
+          "tests/unit/ctl/test_clock_service.py:755",
+          "tests/unit/ctl/test_clock_service.py:800",
+          "tests/unit/ctl/test_clock_service.py:906",
+          "tests/unit/binance_read/scripted_session.py:57"
+        ],
+        "finding": "Close failure and close cancellation propagate while token/lease unwind; setup failure owns no nonexistent session. Warmup/measured cancellation explicitly gates actual first/second transport.send delegated by ScriptedSession.send, closes owned session, installs no cancelled sample, then performs genuine next sync successfully. No claim that the first ac3 cancellation already covered both phases."
+      },
+      {
+        "refs": [
+          "tests/unit/ctl/test_clock_service.py:454",
+          "tests/unit/ctl/test_clock_service.py:478",
+          "tests/unit/ctl/test_clock_service.py:958"
+        ],
+        "finding": "Real negative-nanosecond measured sample pins combined market floor vs legacy split floor and signing uncertainty; distinct signed-client actual refusal invalidates same owner. Report native/missing/coercion/alias controls revalidate complete original estimates and replacement detachment."
+      }
+    ],
+    "limits": [
+      "No product/test import or execution by reviewer; actual collection count and lifecycle results remain pending.",
+      "No hidden Windows deselection/loop replacement added; actual Windows loop INFRA, if encountered, must remain distinct from runtime passes.",
+      "These meaningful finite component controls do not establish complete old runtime hook closure, actual final source/ENTRY health or full R11 acceptance."
+    ]
+  },
+  "preserved_source_only_review": {
+    "path": ".cache/p4-impl/R11/resume-20261019/runtime-clock-bootstrap-review-history/source-fa3974f2",
+    "json_sha256": "fa3974f2d5aaaed630eab25832f9259fed3748e9a8bb8002952c5cd00e31fd51",
+    "md_sha256": "3dac78195370ec542d0fc135d7b2b3fff8ec5935b099759f40bb8ae9d0cc3a22",
+    "method": "Exact active bytes verified and copied before this update."
   }
 }

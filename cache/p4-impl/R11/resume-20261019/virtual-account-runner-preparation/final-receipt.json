@@ -87,7 +87,7 @@
   "canonical_total": 940,
   "proposal_sha256": "a3b99edbc01d28245ced1f86471299767e2167b4c7c81d0c6b7e353293949f69",
   "generator_sha256": "1ee44491c8923a146ace002e72474a2fc0ab1004b88b1034bdc2ebc16cdbd1fc",
-  "refinement_sha256": "52b24fd5a739158bf5f22188543ae3ee9a92a68c79b377e2476901462adb71a2",
+  "refinement_sha256": "380ced9c6b9c7c6c77ba7acb0377149d208b67d3d1db1d8b236f6d3bcb0e7f26",
   "proof": [
     "Both parent and decoded child AST parsed/compiled without importing product or executing wrappers.",
     "Literal module/origin/path unions and exact deselection checked.",
@@ -103,5 +103,10 @@
     "Root owns freeze and execution after independent review.",
     "Windows omits Linux-only native factory; exact one historical minimal-exit deselection retained.",
     "No guard/full69/ENTRY/durable/fullR11 acceptance."
-  ]
+  ],
+  "refinement_script": {
+    "path": ".cache\\p4-impl\\R11\\resume-20261019\\refine_virtual_account_runners.py",
+    "sha256": "52b24fd5a739158bf5f22188543ae3ee9a92a68c79b377e2476901462adb71a2"
+  },
+  "refinement_path": ".cache\\p4-impl\\R11\\resume-20261019\\virtual-account-runner-preparation\\refinement.json"
 }

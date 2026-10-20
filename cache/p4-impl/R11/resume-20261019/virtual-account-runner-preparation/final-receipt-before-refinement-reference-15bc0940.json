@@ -1,0 +1,107 @@
+{
+  "schema": "virtual-account-runner-preparation-final-v1",
+  "status": "FROZEN_CACHE_HELPERS_AST_ONLY_NOT_EXECUTED",
+  "wrappers": {
+    "windows": {
+      "path": ".cache\\p4-impl\\R11\\resume-20261019\\check_virtual_account_windows.py",
+      "sha256": "68124f0acbf29cb2015f07ea5d047213a86013f92e911841817c20f325da8c76",
+      "production": 35,
+      "auxiliary": 6,
+      "test_module_count": 8,
+      "external_path_count": 49,
+      "selectors": [
+        "tests/unit/risk/test_virtual_account.py",
+        "tests/unit/risk/test_owned_account_source.py",
+        "tests/unit/risk/test_memory_store.py",
+        "tests/unit/risk/test_cash_memory.py",
+        "tests/unit/risk/test_memory_publication_capture.py",
+        "tests/unit/risk/test_owned_clock_source.py",
+        "tests/unit/ctl/test_clock_service.py",
+        "tests/unit/risk/test_market_source.py::test_actual_financial_clock_and_market_publications_preserve_all_sibling_children",
+        "tests/unit/risk/test_market_source.py::test_a_real_financial_winner_during_terminal_original_copy_stales_source_without_rebase",
+        "tests/unit/risk/test_market_source.py::test_source_publication_stales_actual_inflight_financial_root_preparation",
+        "tests/unit/risk/test_market_source.py::test_latest_empty_scope_closure_preserves_actual_financial_and_clock_winners",
+        "tests/unit/risk/test_market_source.py::test_exact_financial_duplicate_and_minimal_reduction_need_no_new_source_pull"
+      ],
+      "modules": [
+        "tests/unit/risk/test_virtual_account.py",
+        "tests/unit/risk/test_owned_account_source.py",
+        "tests/unit/risk/test_memory_store.py",
+        "tests/unit/risk/test_cash_memory.py",
+        "tests/unit/risk/test_memory_publication_capture.py",
+        "tests/unit/risk/test_owned_clock_source.py",
+        "tests/unit/ctl/test_clock_service.py",
+        "tests/unit/risk/test_market_source.py"
+      ],
+      "expected_deselection": [
+        "tests/unit/risk/test_memory_store.py::test_actual_minimal_exit_bypasses_entry_lease_and_nonterminating_hold_projection"
+      ],
+      "decoded_child_sha256": "b5ed1e62887b3151096b7a85fa9826a4e877093ab77dfdaa608dadfd15464f84"
+    },
+    "linux": {
+      "path": ".cache\\p4-impl\\R11\\resume-20261019\\check_virtual_account_linux.py",
+      "sha256": "5e0cf52bdd053c2297f82d66fe32e15bfdeacaa0858acc32a3837ffbe931a642",
+      "production": 43,
+      "auxiliary": 6,
+      "test_module_count": 11,
+      "external_path_count": 60,
+      "selectors": [
+        "tests/unit/risk/test_virtual_account.py",
+        "tests/unit/risk/test_owned_account_source.py",
+        "tests/unit/ctl/test_virtual_account_wiring.py",
+        "tests/unit/risk/test_memory_store.py",
+        "tests/unit/risk/test_cash_memory.py",
+        "tests/unit/risk/test_memory_publication_capture.py",
+        "tests/unit/risk/test_owned_clock_source.py",
+        "tests/unit/ctl/test_clock_service.py",
+        "tests/unit/risk/test_market_source.py::test_actual_financial_clock_and_market_publications_preserve_all_sibling_children",
+        "tests/unit/risk/test_market_source.py::test_a_real_financial_winner_during_terminal_original_copy_stales_source_without_rebase",
+        "tests/unit/risk/test_market_source.py::test_source_publication_stales_actual_inflight_financial_root_preparation",
+        "tests/unit/risk/test_market_source.py::test_latest_empty_scope_closure_preserves_actual_financial_and_clock_winners",
+        "tests/unit/risk/test_market_source.py::test_exact_financial_duplicate_and_minimal_reduction_need_no_new_source_pull",
+        "tests/architecture/test_tripwires.py::test_no_host_clock_read_outside_the_clock_module",
+        "tests/architecture/test_tripwires.py::test_step_1b_scope_law_holds_in_src",
+        "tests/architecture/test_tripwires.py::test_no_import_time_side_effect_and_no_mutable_global_in_src",
+        "tests/architecture/test_import_contracts.py::test_the_real_tree_keeps_every_contract",
+        "tests/architecture/test_import_contracts.py::test_the_linter_analysed_the_whole_source_tree"
+      ],
+      "modules": [
+        "tests/unit/risk/test_virtual_account.py",
+        "tests/unit/risk/test_owned_account_source.py",
+        "tests/unit/ctl/test_virtual_account_wiring.py",
+        "tests/unit/risk/test_memory_store.py",
+        "tests/unit/risk/test_cash_memory.py",
+        "tests/unit/risk/test_memory_publication_capture.py",
+        "tests/unit/risk/test_owned_clock_source.py",
+        "tests/unit/ctl/test_clock_service.py",
+        "tests/unit/risk/test_market_source.py",
+        "tests/architecture/test_tripwires.py",
+        "tests/architecture/test_import_contracts.py"
+      ],
+      "expected_deselection": [],
+      "decoded_child_sha256": "b5ed1e62887b3151096b7a85fa9826a4e877093ab77dfdaa608dadfd15464f84"
+    }
+  },
+  "canonical_base": 933,
+  "new_files": 7,
+  "canonical_total": 940,
+  "proposal_sha256": "a3b99edbc01d28245ced1f86471299767e2167b4c7c81d0c6b7e353293949f69",
+  "generator_sha256": "1ee44491c8923a146ace002e72474a2fc0ab1004b88b1034bdc2ebc16cdbd1fc",
+  "refinement_sha256": "52b24fd5a739158bf5f22188543ae3ee9a92a68c79b377e2476901462adb71a2",
+  "proof": [
+    "Both parent and decoded child AST parsed/compiled without importing product or executing wrappers.",
+    "Literal module/origin/path unions and exact deselection checked.",
+    "Native Python versions/private cache/gate500/source origins/XML identity checks inherited and reviewed.",
+    "No long child code/JSON arguments; exclusive inputs.json + child.py.",
+    "Full940 canonical freeze before/after both OS.",
+    "Completed-container actual mount/Cmd/network/User/State/exit proof is separate from always-owned timeout cleanup.",
+    "Exact rm ID and raw inspect/rm retained.",
+    "After-run inventory/read failures retain a failed receipt."
+  ],
+  "limits": [
+    "No pytest/Docker/product imports or runtime counts claimed.",
+    "Root owns freeze and execution after independent review.",
+    "Windows omits Linux-only native factory; exact one historical minimal-exit deselection retained.",
+    "No guard/full69/ENTRY/durable/fullR11 acceptance."
+  ]
+}

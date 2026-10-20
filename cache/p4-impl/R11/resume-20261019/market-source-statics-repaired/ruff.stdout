@@ -1,0 +1,60 @@
+private-member-access: Private member accessed: `_active`
+   --> src\trader\admin\ctl\market_source.py:375:13
+    |
+373 | …     frame = self._frame()
+374 | …     if revisions != tuple(operation._revision for operation in operations) or any(  # noqa: SLF001 - fixed native producer/controll…
+375 | …         operation._active
+    |           ^^^^^^^^^^^^^^^^^
+376 | …         for operation in operations  # noqa: SLF001 - fixed native producer/controller private protocol
+377 | …     ):
+    |
+
+unused-noqa: [*] Unused `noqa` directive (unused: `SLF001`)
+   --> src\trader\admin\ctl\market_source.py:376:42
+    |
+374 | …     if revisions != tuple(operation._revision for operation in operations) or any(  # noqa: SLF001 - fixed native producer/controll…
+375 | …         operation._active
+376 | …         for operation in operations  # noqa: SLF001 - fixed native producer/controller private protocol
+    |                                        ^^^^^^^^^^^^^^
+377 | …     ):
+378 | …         raise RuntimeError("native source changed during original graph capture")
+    |
+help: Remove unused `noqa` directive
+    |
+375 |             operation._active
+    -             for operation in operations  # noqa: SLF001 - fixed native producer/controller private protocol
+376 +             for operation in operations
+377 |         ):
+    |
+
+private-member-access: Private member accessed: `_records`
+   --> src\trader\admin\ctl\market_source.py:512:32
+    |
+510 |         actual = {
+511 |             symbol: row
+512 |             for symbol, row in self._store()._records.items()
+    |                                ^^^^^^^^^^^^^^^^^^^^^^
+513 |             if row.venue is venue  # noqa: SLF001 - fixed native producer/controller private protocol
+514 |         }
+    |
+
+unused-noqa: [*] Unused `noqa` directive (unused: `SLF001`)
+   --> src\trader\admin\ctl\market_source.py:513:36
+    |
+511 |             symbol: row
+512 |             for symbol, row in self._store()._records.items()
+513 |             if row.venue is venue  # noqa: SLF001 - fixed native producer/controller private protocol
+    |                                    ^^^^^^^^^^^^^^
+514 |         }
+515 |         if records != actual:
+    |
+help: Remove unused `noqa` directive
+    |
+512 |             for symbol, row in self._store()._records.items()
+    -             if row.venue is venue  # noqa: SLF001 - fixed native producer/controller private protocol
+513 +             if row.venue is venue
+514 |         }
+    |
+
+Found 4 errors.
+[*] 2 fixable with the `--fix` option.

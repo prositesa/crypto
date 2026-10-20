@@ -1,0 +1,81 @@
+{
+  "utc": "2026-10-20T05:10:58.697140+00:00",
+  "status": "WHOLE_OLD_ROOT_AST_EXACT_AFTER_ONLY_DECLARED_RISK_LEAF_EXTENSIONS",
+  "paths": {
+    "src/trader_domain/market_source.py": {
+      "baseline_sha256": "94e2b96ea321f628060d15f4c33c0e4c2eea955dc9bee1aec04c4e2fa6119a35",
+      "current_sha256": "ff22f47d46753db63329cb1070c9d7e93d1cf6db423a0dc6ed473fb80f574d3b",
+      "entire_old_module_AST_exact_after_declared_reversal": true,
+      "unchanged_old_function_bytes": [
+        "MarketQualityPass.publish",
+        "MarketSourceRead.capture",
+        "MarketSourceWriter._source_abort",
+        "MarketSourceWriter._source_begin",
+        "MarketSourceWriter._source_complete",
+        "MarketSourceWriter.begin_quality_pass",
+        "MarketSourceWriter.close_control",
+        "MarketSourceWriter.publish_book",
+        "MarketSourceWriter.publish_candle_binding",
+        "MarketSourceWriter.publish_connections",
+        "MarketSourceWriter.publish_instrument",
+        "MarketSourceWriter.publish_listing",
+        "MarketSourceWriter.publish_schedule",
+        "MarketSourceWriter.publish_series",
+        "_CheckedValue.__post_init__",
+        "_OperationSink._source_abort",
+        "_OperationSink._source_begin",
+        "_OperationSink._source_complete",
+        "_SourceOperations.__init__",
+        "_SourceOperations._abort",
+        "_SourceOperations._begin",
+        "_SourceOperations._bind",
+        "_SourceOperations._claim",
+        "_SourceOperations._complete",
+        "_SourceOperations._current",
+        "_SourceOperations._discard",
+        "_SourceOperations._end",
+        "_SourceOperations._stage",
+        "_SourceOperations._valid",
+        "_checked_fields",
+        "_copy_market_value",
+        "_model_fields",
+        "_same_native",
+        "_typed"
+      ],
+      "unchanged_old_function_count": 34,
+      "declared_changed_old_functions": [
+        "_clone"
+      ]
+    },
+    "src/trader/risk/market_source.py": {
+      "baseline_sha256": "ea7fe628c08403d5cb4c61b73d9828206feb3f58676f6bababa3eb6326b5bb75",
+      "current_sha256": "ed9fce7754720fb0992b5014c7bb9a4eba16e72ec4392202d3b99e1a8090fe3a",
+      "entire_old_module_AST_exact_after_declared_reversal": true,
+      "unchanged_old_function_bytes": [
+        "OwnedMarketController.__init__",
+        "OwnedMarketController._bind",
+        "OwnedMarketController._capture",
+        "OwnedMarketController.capture",
+        "_compact_fences",
+        "_covers",
+        "_fence_sequence",
+        "_fence_step",
+        "_index_blocked",
+        "_key",
+        "_market_blocked",
+        "_public",
+        "_row_change",
+        "_unique"
+      ],
+      "unchanged_old_function_count": 14,
+      "declared_changed_old_functions": [
+        "OwnedMarketController._close",
+        "OwnedMarketController._publish",
+        "_changed",
+        "_initial"
+      ]
+    }
+  },
+  "runtime_tests": false,
+  "phase_acceptance": false
+}

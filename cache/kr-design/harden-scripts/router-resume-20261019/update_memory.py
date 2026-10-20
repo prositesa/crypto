@@ -7,6 +7,70 @@ MEMORY = Path("C:/Users/NSDAA/.claude/projects/C--Users-NSDAA-CRYPTO/memory")
 NOTE = """LATEST 2026-10-19 ROUTER-FIRST RESUME, Codex win-naji/main successor session
 01a15413-2b0a-7552-9ff4-1858db01f3cc, SAME claim/shared files. HOME/CONNECTED,
 user says start router then complete everything; no gate waiver, no new lane/checkout.
+CURRENT 2026-10-20T00:37:02.862261+00:00 supersedes olderstatus. SAME R11/claim/Claude memory.
+  Native additive Binance clock bundle implemented AFTER claim2b2d69ce+normalSYNC,
+  finitev2b3ffb7a1/aa6cae26 FULLroot+peer5ce6 read/all21pins and rootadoptione520a67b.
+  NEW domainclockservice437eb69f/adminclockservicee5edeaee/testaf664b5b only.
+  Native required factory owns literal-BINANCE repository/fixed provider/controller,
+  strict ORIGINAL full settings+7policyfields before repair, exact shared budgets,
+  unsigned raw client, ONE actual MeteredRest/window, private once-ready barrier.
+  Borrowed transport/Clock/budgets never opened/closed/read by constructor. Explicit
+  opaque credentials create DISTINCT signed ReadClient with SAME resources/owner;
+  no raw signer mutation or hidden lookup. L0 has pure enums/report/read/service
+  ports; no core import/token/sample donation. Admin reuses old actual helpers.
+
+  Actual service refresh/round/calibration use same configured provider. Immediate
+  operation marker after lease before setup/warmup; inherited child/same-task reentry
+  refuses before own-lease wait/network. Read/invalidate bypass measurement lease.
+  Optional kept-session warmup excluded from measured candidates and quality RTT;
+  sync parsed time notes exactly once even if later rejected/stale, raw failure none.
+  Finally unwinds context/lease and closes actual owned session, including source/
+  warmup cancellation, setup/close errors; no rollback of actual installs/controls.
+  Counts partition installed/stale/failed/rejected; root precedence stale=>OWNER_CHANGED,
+  abort=>SOURCE_ABORT before coincidentMAX/count, then FAILURE_LIMIT/normalCOMPLETE.
+  Rejection retains failure streak, actual install resets. Per-probe CAS only/no
+  round-wide lineage or new scheduler. Actual native signing/corrected/market math
+  preserved, including extraUTC and combined market versus old split Hub floor.
+
+  Rootsource2fa8e7d5: ALL921 predecessor canonical files unchanged, all21old pins,
+  all69domainclock funcs/wholeoldfile exact; complete executable AST of corrected/
+  signing/session-open bodies exact, market only local estimator->reader renamed.
+  Sourcefirst3019/domain437e preserved BEFOREstatics. Actual initial sourceRuff6/
+  format1/mypy5RED cc033, narrow imports/type/format/equivalent branch fixes only;
+  final3PASS66f366b5 strictmypy--noincremental. Newtest firstac3 preserved; actual
+  Ruff34/format1/mypy5 ownRED and intermediate findings retained. Final3PASSfcb83500
+  normal strictmypy--noincremental new-module scope. Root caught first cancellation
+  only warmup: BEFORE FIRST run added actual measured-phase cancellation, actual
+  first/second session->transport send gating, no old case falsely credited.
+
+  FIRSTONLY Windows93PASS1.56s, FIRSTONLY Linux98PASS27.09s (=same93+5architecture,
+  includes shared actual real-tree import-linter subprocess); zero fail/error/skip/
+  deselection on BOTH legs, wrapper0. Windowsbcfcb467/Linuxb61d4e8b raw receipts,
+  unique XML/actual selected IDs, actual15 production origins +1Win/3Linux test
+  modules, external18pins. Root8f727efb checks all924 preWindowsfreeze==Linuxbefore
+  ==after==CURRENT at 2026-10-20T00:33:22.256080+00:00; peerCURRENT 2026-10-20T00:33:38.558832+00:00, BOTH BEFORE
+  THIS HF edit. Actual gate500/3.14.6/3.14.8/-I-B/privatefreshcache, b04UID1000/
+  networknone/ROrepo and exact owned-ID exit0/noOOM/rm0. Nested import-linter has
+  its actual no-bytecode env; no inherited outer-X-prefix claim. Peer
+  5c63fc5f0484911c raw/source/test/helper read closed. No product runtimeRED/
+  rerun; old171/175 and earlier component checks NOT repeated. Runner generator
+  first origin-count assertion BEFORE any write preserved; unused old admin imports
+  removed then15origins generated, AST-only metadata correction/no runtime retry.
+
+  ALL3new code/test paths FROZEN. ADDITIVE producer prerequisite ONLY; existing
+  ClockSync/Hub/adapter/admin runtime hooks STILL unchanged. NEXT FULLREAD/adopt
+  coherent actual-hook migration API (required L0 service, prebuilt shared meter/
+  window, stable actual refusal handler/client/signer association, explicit native
+  adapter factory, preserve sole-owner shutdown). Future STALE separate counter/
+  completion-mono existing5..60s backoff/no install-credit/no successful-roundstamp
+  is root direction, NOT current implemented scheduling. No further prerequisite
+  expansion without need. Same R11 full69INCLUDING18P/source authentication/
+  correctedqualityUTC/StageA association/commonvirtualledger/preludes/collector/
+  compiler/engine/recheck/durability/fullgate+mutations and countversion debt remain.
+  Router no newhealth/deployment, latest normal2b sync reachable5drift. Same task/
+  checkout/main/Claude memory, useruntilactualcap ACTIVE/no pause/new lane.
+
+
 CURRENT 2026-10-20T00:12:48.363910+00:00 supersedes olderstatus. SAME R11/claim/Claude memory.
   Internal clock component2a7744a2 committed+normalSYNC; selective63/63 EXACT
   main2a7744a2/sync-statefba08be1 includes SAME2Claude notes and actual175Linux/

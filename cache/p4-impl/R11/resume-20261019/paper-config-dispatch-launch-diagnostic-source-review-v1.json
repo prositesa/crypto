@@ -1,0 +1,55 @@
+{
+  "schema": "same-r11-dispatch-launch-diagnostic-source-review-v1",
+  "at": "2026-10-20T20:02:07.206Z",
+  "scope": "CACHE_ONLY_SOURCE_REVIEW_NO_EXECUTION",
+  "launcher": {
+    "old": {
+      "path": "C:/Users/NSDAA/CRYPTO/.cache/p4-impl/R11/resume-20261019/run_paper_config_finite.py",
+      "bytes": 2783,
+      "sha256": "2a288986b4949a718ca2103e87dd80a0ceb2e3ca1c613d666ed58743dbc6252d"
+    },
+    "new": {
+      "path": "C:/Users/NSDAA/CRYPTO/.cache/p4-impl/R11/resume-20261019/run_paper_config_dispatch_finite.py",
+      "bytes": 2791,
+      "sha256": "403138c2e39e2e19a79a139a3411eefa8198b19f224258d0aa3582198b6e21b1"
+    },
+    "normalizedExactDelta": [
+      "Read canonical945 filename from already-reviewed config canonical_file instead of fixed old filename",
+      "Change output receipt schema to dispatch repair"
+    ],
+    "onlyThoseDeltas": true,
+    "oldInventoryHelperAndChildProcessBehaviorPreserved": true
+  },
+  "genericDiagnosticV2": {
+    "path": "C:/Users/NSDAA/CRYPTO/.cache/p4-impl/R11/resume-20261019/diagnose_paper_config_owner_dispatch_v2.py",
+    "bytes": 3055,
+    "sha256": "2be4f71b610a54e6e5b25816d04d34f98627c58f6a08e1a60f86eda13c477652",
+    "originalAttackCoreUnchanged": true,
+    "onlyNewBehavior": "Explicit SHA-pinned freeze path/count and proof freeze metadata",
+    "executed": false,
+    "selectedForFreshRegression": false
+  },
+  "strongV12Diagnostic": {
+    "path": "C:/Users/NSDAA/CRYPTO/.cache/p4-impl/R11/resume-20261019/paper-config-owner-dispatch-gap-candidates-v12/diagnose_owner_dispatch.py",
+    "bytes": 4257,
+    "sha256": "e98a96b3ab2cc703a6a26bf5630cea841e68763ac29c25a8d59d948ac43448ce",
+    "reviewedProperties": [
+      "Exact repaired3 pins required before product import",
+      "Both /src and /work full945 hashes before import and after finally restoration",
+      "Genuine factory control ACTIVE",
+      "Actual transport callback class activation substitution must reject with donor callback count zero",
+      "Genuine control and attack each exactly1 HTTP request and borrowed transport remains open"
+    ],
+    "executed": false,
+    "status": "SUPERSEDED_FOR_NEXT_RUN_BY_ROOT_REQUESTED_V13_REPIN"
+  },
+  "v12StaticRedPreserved": {
+    "path": "C:/Users/NSDAA/CRYPTO/.cache/p4-impl/R11/resume-20261019/paper-config-owner-dispatch-gap-candidates-v12/combined-statics-20261020T195956672356Z/receipt.json",
+    "sha256": "09dd895ea63091c9b5253cb2ab4bb7ef6554db778a4d66d5389992ec7b932c0e",
+    "actualAllTargetChecksPass": false,
+    "error": "native985 redundant-expr",
+    "futureNativeHashRequiresRegeneratedDiagnosticPins": true
+  },
+  "noSourceTestDocsMemoryWrites": true,
+  "noTestsOrProductImportsOrSyncOrGitWrites": true
+}

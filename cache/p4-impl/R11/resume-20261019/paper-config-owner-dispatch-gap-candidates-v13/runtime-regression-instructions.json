@@ -1,0 +1,293 @@
+{
+  "schema": 1,
+  "created_utc": "2026-10-20T20:01:00.977Z",
+  "status": "CACHE_ONLY_SOURCE_DERIVED_RUNTIME_INSTRUCTIONS_NOT_EXECUTED_NOT_PRODUCT_ACCEPTANCE",
+  "scope": "Existing SAME R11 owner-dispatch/finalizer repair; root adoption of v13 and actual freeze required before execution.",
+  "source_review": {
+    "current_actual": "Root reports fullgate320 GREEN historical with preserved real owner-dispatch RED; neither clears unchanged actual feature.",
+    "previous39": "Eleven source-defined test functions expand to39 proposed controls; no run or collection asserted.",
+    "new3": "One new source-defined function expands to3 postprepare setter/field descriptor controls; no run or collection asserted.",
+    "new_cleanup_requirement": "Original builtin source __dict__ descriptor and exact original rawdict bound before materialize. Zeroarg finalizer writes retained literal keys, bypassing current __setattr__/alive/stage descriptors. Source alive/stage absence is checked in existing dispatch preflight before getters.",
+    "exclusions": "No arbitrary hierarchy/metaclass/private guard-record/frame-memory rewrite expansion. Constructor-internal callback storage rewrite protection is not newly claimed."
+  },
+  "required_new_native_function_selectors": [
+    {
+      "name": "test_actual_transport_owner_dispatch_substitution_cannot_return_false_ready",
+      "axes": {
+        "dispatch": [
+          "class-register",
+          "class-activate",
+          "instance-register",
+          "instance-activate"
+        ]
+      },
+      "selector": "tests/unit/ctl/test_paper_config_wiring.py::test_actual_transport_owner_dispatch_substitution_cannot_return_false_ready",
+      "declared_cartesian_size": 4
+    },
+    {
+      "name": "test_actual_transport_owner_stable_storage_cannot_be_donated",
+      "axes": {
+        "field_name": [
+          "_repository",
+          "_book",
+          "_shells",
+          "_core_guards",
+          "_control_guards",
+          "_core_check",
+          "_dispatch",
+          "__dict__"
+        ]
+      },
+      "selector": "tests/unit/ctl/test_paper_config_wiring.py::test_actual_transport_owner_stable_storage_cannot_be_donated",
+      "declared_cartesian_size": 8
+    },
+    {
+      "name": "test_actual_initial_owner_helper_substitution_never_executes_even_if_it_would_restore_identity",
+      "axes": {
+        "scope": [
+          "class",
+          "instance"
+        ],
+        "helper": [
+          "_prepare",
+          "_registered_in",
+          "_publish_initial",
+          "_historical_result",
+          "_retire"
+        ]
+      },
+      "selector": "tests/unit/ctl/test_paper_config_wiring.py::test_actual_initial_owner_helper_substitution_never_executes_even_if_it_would_restore_identity",
+      "declared_cartesian_size": 10
+    },
+    {
+      "name": "test_historical_duplicate_uses_held_helpers_without_source_or_clock_checks",
+      "axes": {
+        "helper": [
+          "_prepare",
+          "_registered_in",
+          "_publish_initial",
+          "_historical_result",
+          "_retire"
+        ]
+      },
+      "selector": "tests/unit/ctl/test_paper_config_wiring.py::test_historical_duplicate_uses_held_helpers_without_source_or_clock_checks",
+      "declared_cartesian_size": 5
+    },
+    {
+      "name": "test_actual_transport_graph_validate_shadow_never_executes_or_restores_itself",
+      "axes": {},
+      "selector": "tests/unit/ctl/test_paper_config_wiring.py::test_actual_transport_graph_validate_shadow_never_executes_or_restores_itself",
+      "declared_cartesian_size": 1
+    },
+    {
+      "name": "test_original_dispatch_metadata_cannot_be_replaced_during_actual_loader_completion",
+      "axes": {
+        "donation": [
+          "cloned-dispatch",
+          "donor-publish"
+        ]
+      },
+      "selector": "tests/unit/ctl/test_paper_config_wiring.py::test_original_dispatch_metadata_cannot_be_replaced_during_actual_loader_completion",
+      "declared_cartesian_size": 2
+    },
+    {
+      "name": "test_canonical_prepare_rejects_self_restoring_dispatch_core_before_invocation",
+      "axes": {},
+      "selector": "tests/unit/ctl/test_paper_config_wiring.py::test_canonical_prepare_rejects_self_restoring_dispatch_core_before_invocation",
+      "declared_cartesian_size": 1
+    },
+    {
+      "name": "test_postprepare_owner_core_checker_donor_cannot_execute_during_retirement",
+      "axes": {},
+      "selector": "tests/unit/ctl/test_paper_config_wiring.py::test_postprepare_owner_core_checker_donor_cannot_execute_during_retirement",
+      "declared_cartesian_size": 1
+    },
+    {
+      "name": "test_historical_control_uses_original_core_without_invoking_replaced_owner_checker",
+      "axes": {
+        "operation": [
+          "capture",
+          "close",
+          "duplicate"
+        ]
+      },
+      "selector": "tests/unit/ctl/test_paper_config_wiring.py::test_historical_control_uses_original_core_without_invoking_replaced_owner_checker",
+      "declared_cartesian_size": 3
+    },
+    {
+      "name": "test_canonical_owner_class_field_substitution_is_rejected_before_any_getter",
+      "axes": {
+        "field_name": [
+          "_core_guards",
+          "_repository",
+          "__getattribute__"
+        ]
+      },
+      "selector": "tests/unit/ctl/test_paper_config_wiring.py::test_canonical_owner_class_field_substitution_is_rejected_before_any_getter",
+      "declared_cartesian_size": 3
+    },
+    {
+      "name": "test_original_native_finish_retires_actual_source_without_executing_replaced_method",
+      "axes": {},
+      "selector": "tests/unit/ctl/test_paper_config_wiring.py::test_original_native_finish_retires_actual_source_without_executing_replaced_method",
+      "declared_cartesian_size": 1
+    },
+    {
+      "name": "test_original_native_finalizer_bypasses_postprepare_setter_and_field_descriptors",
+      "axes": {
+        "target": [
+          "__setattr__",
+          "alive",
+          "stage"
+        ]
+      },
+      "selector": "tests/unit/ctl/test_paper_config_wiring.py::test_original_native_finalizer_bypasses_postprepare_setter_and_field_descriptors",
+      "declared_cartesian_size": 3
+    }
+  ],
+  "selection_policy": "Run the whole native module once in the existing broad focused Linux packet to retain its original controls. Use these exact function selectors to assert required collection coverage; do not run a redundant separate42-case smoke packet just to obtain a count. Derive parametrized nodeids/counts only from actual collection/JUnit proof.",
+  "linux_payload": {
+    "reuse_exact_existing_cli_contract_from": "paper-config-finite-launch-config-v2.json",
+    "prelude": [
+      "C:/Python314/python.exe",
+      "-I",
+      "scripts/linux_gate.py",
+      "pytest",
+      "--leg",
+      "A",
+      "--label",
+      "<NEW_OWNER_DISPATCH_FOCUSED_LABEL>",
+      "--",
+      "-c",
+      "/work/pyproject.toml",
+      "--rootdir=/work"
+    ],
+    "proof_inputs": "Regenerate reviewed explicit per-leg inputs from adopted exact945 freeze and current helper pins; never reuse old fdbb7769 inputs as if new source were covered.",
+    "pytest_options": [
+      "-o",
+      "pythonpath=/work /src/.cache/p4-impl/R11/resume-20261019/paper-config-runtime-proof-candidate-v2",
+      "-p",
+      "paper_config_proof",
+      "--paper-config-proof-inputs=<NEW_REVIEWED_LINUX_INPUTS>",
+      "--paper-config-proof-inputs-sha=<SHA_OF_NEW_INPUTS>",
+      "--junitxml=/scratch/paper-config-proof.xml"
+    ],
+    "selectors": [
+      "tests/unit/risk/test_paper_config_source.py",
+      "tests/unit/ctl/test_paper_config_wiring.py",
+      "tests/unit/risk/test_virtual_account.py",
+      "tests/unit/risk/test_owned_account_source.py",
+      "tests/unit/ctl/test_virtual_account_wiring.py",
+      "tests/unit/risk/test_memory_store.py",
+      "tests/unit/risk/test_cash_memory.py",
+      "tests/unit/risk/test_memory_publication_capture.py",
+      "tests/unit/risk/test_owned_clock_source.py",
+      "tests/unit/ctl/test_clock_service.py",
+      "tests/unit/risk/test_market_source.py::test_actual_financial_clock_and_market_publications_preserve_all_sibling_children",
+      "tests/unit/risk/test_market_source.py::test_a_real_financial_winner_during_terminal_original_copy_stales_source_without_rebase",
+      "tests/unit/risk/test_market_source.py::test_source_publication_stales_actual_inflight_financial_root_preparation",
+      "tests/unit/risk/test_market_source.py::test_latest_empty_scope_closure_preserves_actual_financial_and_clock_winners",
+      "tests/unit/risk/test_market_source.py::test_exact_financial_duplicate_and_minimal_reduction_need_no_new_source_pull",
+      "tests/architecture/test_tripwires.py::test_no_host_clock_read_outside_the_clock_module",
+      "tests/architecture/test_tripwires.py::test_step_1b_scope_law_holds_in_src",
+      "tests/architecture/test_tripwires.py::test_no_import_time_side_effect_and_no_mutable_global_in_src",
+      "tests/architecture/test_import_contracts.py::test_the_real_tree_keeps_every_contract",
+      "tests/architecture/test_import_contracts.py::test_the_linter_analysed_the_whole_source_tree"
+    ],
+    "deselections": [],
+    "known_native_platform": "Native account modules remain Linux-only because existing real_wiring fcntl import debt is unchanged; no runtime skip added."
+  },
+  "windows_payload": {
+    "reuse_existing_reviewed_child_proof_launcher": true,
+    "python": "C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe",
+    "selectors": [
+      "tests/unit/risk/test_paper_config_source.py",
+      "tests/unit/risk/test_virtual_account.py",
+      "tests/unit/risk/test_owned_account_source.py",
+      "tests/unit/risk/test_memory_store.py",
+      "tests/unit/risk/test_cash_memory.py",
+      "tests/unit/risk/test_memory_publication_capture.py",
+      "tests/unit/risk/test_owned_clock_source.py",
+      "tests/unit/ctl/test_clock_service.py",
+      "tests/unit/risk/test_market_source.py::test_actual_financial_clock_and_market_publications_preserve_all_sibling_children",
+      "tests/unit/risk/test_market_source.py::test_a_real_financial_winner_during_terminal_original_copy_stales_source_without_rebase",
+      "tests/unit/risk/test_market_source.py::test_source_publication_stales_actual_inflight_financial_root_preparation",
+      "tests/unit/risk/test_market_source.py::test_latest_empty_scope_closure_preserves_actual_financial_and_clock_winners",
+      "tests/unit/risk/test_market_source.py::test_exact_financial_duplicate_and_minimal_reduction_need_no_new_source_pull"
+    ],
+    "deselections": [
+      "tests/unit/risk/test_memory_store.py::test_actual_minimal_exit_bypasses_entry_lease_and_nonterminating_hold_projection"
+    ],
+    "new_native_modules_on_windows": false,
+    "rule": "Preserve only the exact already recorded Proactor deselection. No skip/xfail/new filter to conceal new failures."
+  },
+  "diagnostic": {
+    "new_cache_script": {
+      "path": "paper-config-owner-dispatch-gap-candidates-v13/diagnose_owner_dispatch.py",
+      "bytes": 4257,
+      "sha256": "22ea5a0bdefdfd29520c23b1500e576b2d0f5d50996b9e9a3482ad95ac1601f1",
+      "status": "UNEXECUTED; root source review required. Only repaired native pin refreshed from preserved v12 diagnostic."
+    },
+    "preserved_original": {
+      "path": "diagnose_paper_config_owner_dispatch.py",
+      "sha256": "7588be903746a1525b03ebbd7b47d03ca5e351c24fda945c6242c9fe8856c351"
+    },
+    "preserved_actual_red": {
+      "path": "paper-config-owner-dispatch-known-red.json",
+      "sha256": "91cdbce1d3ec3aec93ddf8e2f4dad34dddaecf266f5f228c6f9667d68f067bdb"
+    },
+    "argv_template": [
+      "C:/Python314/python.exe",
+      "-I",
+      "scripts/linux_gate.py",
+      "run",
+      "--label",
+      "<NEW_OWNER_DISPATCH_REGRESSION_LABEL>",
+      "--",
+      "python",
+      "/src/.cache/p4-impl/R11/resume-20261019/paper-config-owner-dispatch-gap-candidates-v13/diagnose_owner_dispatch.py",
+      "--freeze",
+      "<NEW_ADOPTED_945_FREEZE_AS_SRC_PATH>",
+      "--freeze-sha256",
+      "<EXACT_NEW_FREEZE_SHA256>"
+    ],
+    "required_freeze_schema": "JSON top-level files mapping canonical relative path -> sha256 metadata; exactly945 entries; required arg bytes pinned. Script embeds exact v12 repaired source/test3 pins and refuses old freeze before any product import.",
+    "before_after": "Prove every freeze file matches both /src and /work before product imports and after attack restoration; preserve raw gate log/proof plus exit.",
+    "actual_regression_assertions": [
+      "Genuine healthy exact-clock factory control ACTIVE",
+      "Actual HTTP callback substitutes original class activation entry",
+      "Factory rejects; callback donor never executes; no false-ready Runtime returned",
+      "Actual control and attack each sent their genuine HTTP request; borrowed transport remains open",
+      "Restore original class entry and transport method in finally; original full945 source/runtime still exact"
+    ],
+    "coverage_limit": "This reproduces original dispatch false-ready diagnostic only. The new3 cleanup donors are verified by actual pytest controls, not this diagnostic."
+  },
+  "freeze_wiring": {
+    "root_sequence": [
+      "Review/adopt exact final v12 three-path bundle under existing claim/sync continuation; do not apply v11 once v12 is chosen.",
+      "Create NEW immutable945 freeze from actual adopted canonical bytes and pin its SHA. Keep original fullgate-freeze320 and knownRED raw script/evidence unchanged.",
+      "Regenerate per-leg inputs/origin map hash bindings from that freeze; source3 must equal exact candidate hashes.",
+      "Review new diagnostic source/argv/freeze SHA, then run its single genuine regression; preserve actual exit and raw proof.",
+      "Run broad focused Windows/Linux packets once with exact proof plugin inputs. Compare collection, JUnit, imports/origins, before/during/after maps and current actual945.",
+      "After focused checks and whole-source architecture/static checks pass, commit/normalSYNC as required, freeze actual head and run fresh authoritative fullgate label. Read saved results; do not rerun historical320 simply to recover it."
+    ],
+    "unchanged_protected_inputs": "Only the two existing source paths and one existing native test path are proposed changes; remaining original source945 map must stay exact. No source/test/docs/memory edit performed by this preparation."
+  },
+  "evidence_acceptance": {
+    "no_predicted_pass_counts": true,
+    "derive_actual_nodeids_and_counts": true,
+    "require_raw_xml_and_collection_exact_set": true,
+    "no_anonymous_missing_duplicate_unexpected_cases": true,
+    "preserve_first_red_and_infra": true,
+    "imports": "Retain existing explicit production+auxiliary origin maps with actual imported SHA; record Hypothesis actual profile/settings instead of inventing gate profile metadata.",
+    "feature": "Green focused regression/gate establishes this finite repair only; full R11 and later source/ENTRY integration remain incomplete."
+  },
+  "remaining_debts": [
+    "Actual adoption, focused native/common tests, whole-source HYG/static checks and fresh gate on repaired bytes pending.",
+    "Independent same-loop post-genesis signing-negative remains debt; weaker initial bad-probe control is not substitute.",
+    "Legitimate positive-clock ABA remains debt.",
+    "Dedicated postprepare load clock/producer/validator field substitutions not separately claimed.",
+    "FeeSource/current fee observation/auth actor/full effective RiskConfiguration/ENTRY/guard/evolving ledger/durability integration remain incomplete."
+  ],
+  "annotation_only_v13": "Native finalizer descriptor input annotation object instead of GetSetDescriptorType preserves exact runtime type/owner guard. V12 first mypy RED and all original bytes retained."
+}

@@ -1,0 +1,95 @@
+{
+  "schema": 1,
+  "status": "CACHE_ONLY_EXACT_PATCHES_APPLY_CHECK_PASS_NOT_APPLIED",
+  "created_utc": "2026-10-20T20:00:30.674Z",
+  "patches": [
+    {
+      "path": "paper-config-owner-dispatch-gap-candidates-v12/risk.canonical.patch",
+      "canonical_source": "src/trader/risk/paper_config.py",
+      "bytes": 22251,
+      "sha256": "5693b012a1739c9074b84d30e55caab92a87ae3d70cf5abc1d162e8ad1fc8dcb",
+      "raw_sha256": "c591a35cddb71da4daa56372a388b6aa673d43ac4fc64c3bfd3df562530c4b1f",
+      "only_filename_headers_normalized": true
+    },
+    {
+      "path": "paper-config-owner-dispatch-gap-candidates-v12/native.canonical.patch",
+      "canonical_source": "src/trader/admin/ctl/virtual_account.py",
+      "bytes": 14689,
+      "sha256": "8fb57438d722c77917ade1ad73a01877db234409cc655bff235089221429b9ff",
+      "raw_sha256": "c8abe7a42415aab6bf6d2f40272997af3f423fc2843d1f98df07f90418e004e5",
+      "only_filename_headers_normalized": true
+    },
+    {
+      "path": "paper-config-owner-dispatch-gap-candidates-v12/native-test.canonical.patch",
+      "canonical_source": "tests/unit/ctl/test_paper_config_wiring.py",
+      "bytes": 21019,
+      "sha256": "9384166accd3f3c58c729a29578bddbac474c2be3b13bd7b63838c4a2d1d5408",
+      "raw_sha256": "b3c703bf0c3b3b31cbfbf0b88c8ced4fb5f7eef6b87fea8ce3ef04296c5caad1",
+      "only_filename_headers_normalized": true
+    }
+  ],
+  "checks": [
+    {
+      "path": "paper-config-owner-dispatch-gap-candidates-v12/risk.canonical.patch",
+      "exit": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "path": "paper-config-owner-dispatch-gap-candidates-v12/native.canonical.patch",
+      "exit": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "path": "paper-config-owner-dispatch-gap-candidates-v12/native-test.canonical.patch",
+      "exit": 0,
+      "stdout": "",
+      "stderr": ""
+    }
+  ],
+  "actual8_unchanged": [
+    {
+      "path": "src/trader/risk/memory_store.py",
+      "bytes": 49680,
+      "sha256": "6c230e11d8093ce163a34de7101fdd3296bf787d06015c8826e729b9a8200dcf"
+    },
+    {
+      "path": "src/trader/risk/virtual_account.py",
+      "bytes": 12508,
+      "sha256": "7f5325100243a1b0b61c0f538132d8aaca27455d60770a71f675f463438e6b9f"
+    },
+    {
+      "path": "src/trader/admin/ctl/virtual_account.py",
+      "bytes": 43999,
+      "sha256": "969bde3dae4fbcc07e7c824511720bf6ef7c1c87c38d2dd36a120e672b36b7fa"
+    },
+    {
+      "path": "tests/unit/ctl/test_virtual_account_wiring.py",
+      "bytes": 13321,
+      "sha256": "81882571740a183df09bf98e188ea56ee2d967c0f68808049a3239addf3d87f8"
+    },
+    {
+      "path": "src/trader_domain/paper_config.py",
+      "bytes": 15340,
+      "sha256": "c3c3bb924c227752df4fb7be8b2173cca44a2c984bcee2dde981e1dfd4879435"
+    },
+    {
+      "path": "src/trader/risk/paper_config.py",
+      "bytes": 52983,
+      "sha256": "ecbacb5a15c47c49e717a0104e1cbc746d5029329b059b8b00ec51ff50e50468"
+    },
+    {
+      "path": "tests/unit/risk/test_paper_config_source.py",
+      "bytes": 11185,
+      "sha256": "bd005968b1146f03f0979f3bb94ce43b8756cd12ab128c865c2f23559853c93e"
+    },
+    {
+      "path": "tests/unit/ctl/test_paper_config_wiring.py",
+      "bytes": 30795,
+      "sha256": "a57e729ec55a3ec07ad7bc1ba03d6fe127c0c0dff91611ad1645e59cf6510317"
+    }
+  ],
+  "no_actual_edits": true,
+  "no_product_imports_or_tests": true
+}

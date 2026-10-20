@@ -1,0 +1,182 @@
+{
+  "scope": "CACHE_ONLY_FINAL_V12_THREE_TARGET_STATICS_NO_PRODUCT_IMPORT_TEST_OR_GATE",
+  "inputs": [
+    {
+      "candidate": ".cache\\p4-impl\\R11\\resume-20261019\\paper-config-owner-dispatch-gap-candidates-v12\\risk.candidate.py",
+      "canonical": "src/trader/risk/paper_config.py",
+      "sha256": "b4ddcf40816a7d5b5c500f7917056df6ee4658c66286b9d6e65a8be3664e928f",
+      "bytes": 59339
+    },
+    {
+      "candidate": ".cache\\p4-impl\\R11\\resume-20261019\\paper-config-owner-dispatch-gap-candidates-v12\\native.candidate.py",
+      "canonical": "src/trader/admin/ctl/virtual_account.py",
+      "sha256": "a9e0b3d9b51a44fdea1dc7c3fdf7f1b148f860590528be38992a27be7630a5c5",
+      "bytes": 48721
+    },
+    {
+      "candidate": ".cache\\p4-impl\\R11\\resume-20261019\\paper-config-owner-dispatch-gap-candidates-v12\\native-test.candidate.py",
+      "canonical": "tests/unit/ctl/test_paper_config_wiring.py",
+      "sha256": "75f67720b963493a31f69abe177fb353fc7b53294a5171c7b95c8277358fef1a",
+      "bytes": 50542
+    }
+  ],
+  "checks": [
+    {
+      "name": "0-ruff-check",
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+        "-I",
+        "-m",
+        "ruff",
+        "check",
+        "--config",
+        "C:\\Users\\NSDAA\\CRYPTO\\pyproject.toml",
+        "--stdin-filename",
+        "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\risk\\paper_config.py",
+        "--output-format",
+        "json",
+        "-"
+      ],
+      "exit": 0,
+      "candidate_sha256": "b4ddcf40816a7d5b5c500f7917056df6ee4658c66286b9d6e65a8be3664e928f",
+      "stdout_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "diagnostics": []
+    },
+    {
+      "name": "0-ruff-format",
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+        "-I",
+        "-m",
+        "ruff",
+        "format",
+        "--config",
+        "C:\\Users\\NSDAA\\CRYPTO\\pyproject.toml",
+        "--stdin-filename",
+        "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\risk\\paper_config.py",
+        "--check",
+        "-"
+      ],
+      "exit": 0,
+      "candidate_sha256": "b4ddcf40816a7d5b5c500f7917056df6ee4658c66286b9d6e65a8be3664e928f",
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "1-ruff-check",
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+        "-I",
+        "-m",
+        "ruff",
+        "check",
+        "--config",
+        "C:\\Users\\NSDAA\\CRYPTO\\pyproject.toml",
+        "--stdin-filename",
+        "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\virtual_account.py",
+        "--output-format",
+        "json",
+        "-"
+      ],
+      "exit": 0,
+      "candidate_sha256": "a9e0b3d9b51a44fdea1dc7c3fdf7f1b148f860590528be38992a27be7630a5c5",
+      "stdout_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "diagnostics": []
+    },
+    {
+      "name": "1-ruff-format",
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+        "-I",
+        "-m",
+        "ruff",
+        "format",
+        "--config",
+        "C:\\Users\\NSDAA\\CRYPTO\\pyproject.toml",
+        "--stdin-filename",
+        "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\virtual_account.py",
+        "--check",
+        "-"
+      ],
+      "exit": 0,
+      "candidate_sha256": "a9e0b3d9b51a44fdea1dc7c3fdf7f1b148f860590528be38992a27be7630a5c5",
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "2-ruff-check",
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+        "-I",
+        "-m",
+        "ruff",
+        "check",
+        "--config",
+        "C:\\Users\\NSDAA\\CRYPTO\\pyproject.toml",
+        "--stdin-filename",
+        "C:\\Users\\NSDAA\\CRYPTO\\tests\\unit\\ctl\\test_paper_config_wiring.py",
+        "--output-format",
+        "json",
+        "-"
+      ],
+      "exit": 0,
+      "candidate_sha256": "75f67720b963493a31f69abe177fb353fc7b53294a5171c7b95c8277358fef1a",
+      "stdout_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "diagnostics": []
+    },
+    {
+      "name": "2-ruff-format",
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+        "-I",
+        "-m",
+        "ruff",
+        "format",
+        "--config",
+        "C:\\Users\\NSDAA\\CRYPTO\\pyproject.toml",
+        "--stdin-filename",
+        "C:\\Users\\NSDAA\\CRYPTO\\tests\\unit\\ctl\\test_paper_config_wiring.py",
+        "--check",
+        "-"
+      ],
+      "exit": 0,
+      "candidate_sha256": "75f67720b963493a31f69abe177fb353fc7b53294a5171c7b95c8277358fef1a",
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "strict-combined-mypy",
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+        "-I",
+        "-m",
+        "mypy",
+        "--strict",
+        "--follow-imports=silent",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R11\\resume-20261019\\paper-config-owner-dispatch-gap-candidates-v12\\combined-statics-20261020T195956672356Z\\package\\trader\\risk\\paper_config.py",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R11\\resume-20261019\\paper-config-owner-dispatch-gap-candidates-v12\\combined-statics-20261020T195956672356Z\\package\\trader\\admin\\ctl\\virtual_account.py",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R11\\resume-20261019\\paper-config-owner-dispatch-gap-candidates-v12\\combined-statics-20261020T195956672356Z\\package\\tests\\unit\\ctl\\test_paper_config_wiring.py"
+      ],
+      "exit": 1,
+      "stdout": ".cache\\p4-impl\\R11\\resume-20261019\\paper-config-owner-dispatch-gap-candidates-v12\\combined-statics-20261020T195956672356Z\\package\\trader\\admin\\ctl\\virtual_account.py:985: error: Left operand of \"or\" is always false  [redundant-expr]\r\nFound 1 error in 1 file (checked 3 source files)\r\n",
+      "stderr": ""
+    }
+  ],
+  "all_target_checks_pass": false,
+  "actual_source_before": {
+    "src/trader/risk/paper_config.py": "ecbacb5a15c47c49e717a0104e1cbc746d5029329b059b8b00ec51ff50e50468",
+    "src/trader/admin/ctl/virtual_account.py": "969bde3dae4fbcc07e7c824511720bf6ef7c1c87c38d2dd36a120e672b36b7fa",
+    "tests/unit/ctl/test_paper_config_wiring.py": "a57e729ec55a3ec07ad7bc1ba03d6fe127c0c0dff91611ad1645e59cf6510317"
+  },
+  "actual_source_after": {
+    "src/trader/risk/paper_config.py": "ecbacb5a15c47c49e717a0104e1cbc746d5029329b059b8b00ec51ff50e50468",
+    "src/trader/admin/ctl/virtual_account.py": "969bde3dae4fbcc07e7c824511720bf6ef7c1c87c38d2dd36a120e672b36b7fa",
+    "tests/unit/ctl/test_paper_config_wiring.py": "a57e729ec55a3ec07ad7bc1ba03d6fe127c0c0dff91611ad1645e59cf6510317"
+  },
+  "actual_source_unchanged_during_checks": true,
+  "parent_adoption_runtime_and_gate_pending": true,
+  "existing_pyproject_unchanged": true
+}

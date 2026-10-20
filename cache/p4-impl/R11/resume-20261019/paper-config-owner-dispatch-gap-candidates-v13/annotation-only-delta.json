@@ -1,0 +1,17 @@
+{
+  "status": "CACHE_ONLY_ANNOTATION_ONLY_NO_RUNTIME_GUARD_REMOVAL",
+  "from": {
+    "path": "paper-config-owner-dispatch-gap-candidates-v12/native.candidate.py",
+    "sha256": "a9e0b3d9b51a44fdea1dc7c3fdf7f1b148f860590528be38992a27be7630a5c5"
+  },
+  "to": {
+    "path": "paper-config-owner-dispatch-gap-candidates-v13/native.candidate.py",
+    "sha256": "15ef99ac5af1c76bff16d6c0fb7cead60d4c18ad5c5b1d51514a5a008d035be5"
+  },
+  "only_change": "_make_native_finalizer descriptor input annotation GetSetDescriptorType -> object; exact runtime type and original owner guard unchanged.",
+  "test_and_risk_byte_identical_to_v12": true,
+  "preserved_first_mypy_red": {
+    "path": "paper-config-owner-dispatch-gap-candidates-v12/combined-statics-20261020T195956672356Z/receipt.json",
+    "sha256": "09dd895ea63091c9b5253cb2ab4bb7ef6554db778a4d66d5389992ec7b932c0e"
+  }
+}

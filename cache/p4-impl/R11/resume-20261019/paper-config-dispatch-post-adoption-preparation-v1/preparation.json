@@ -1,0 +1,86 @@
+{
+  "schema": "same-r11-post-adoption-launch-preparation-v1",
+  "status": "NO_COMMAND_EXECUTION_NO_PRODUCT_IMPORT_TEST_OR_SOURCE_EDIT",
+  "runtime_plan": {
+    "path": ".cache\\p4-impl\\R11\\resume-20261019\\paper-config-dispatch-post-adoption-preparation-v1\\runtime-plan.json",
+    "sha256": "64635fb76ee1eac7ce817083ef167fe70c2753afb6e03bfbd67ea750e0796c0e"
+  },
+  "existing_helpers": {
+    "make_inputs.py": {
+      "path": ".cache\\p4-impl\\R11\\resume-20261019\\paper-config-runtime-proof-candidate-v2\\make_inputs.py",
+      "sha256": "1289afef8968f20571fdcefe92fbe70bdf3a5eba8ab8db9dd2af8a381517e668"
+    },
+    "paper_config_proof.py": {
+      "path": ".cache\\p4-impl\\R11\\resume-20261019\\paper-config-runtime-proof-candidate-v2\\paper_config_proof.py",
+      "sha256": "f72ccb9c67a21f9f23facc70f7057a296ca414d3a606145afa93c97cfddecc0f"
+    },
+    "read_proof.py": {
+      "path": ".cache\\p4-impl\\R11\\resume-20261019\\paper-config-runtime-proof-candidate-v2\\read_proof.py",
+      "sha256": "8605c28f0c4a9e52a477202ffcae55c9bf49acafb6a8bc9aee9f91483f6212e0"
+    }
+  },
+  "actual_target_static_commands": [
+    [
+      "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+      "-I",
+      "-m",
+      "ruff",
+      "check",
+      "--config",
+      "pyproject.toml",
+      "src/trader/risk/paper_config.py",
+      "src/trader/admin/ctl/virtual_account.py",
+      "tests/unit/ctl/test_paper_config_wiring.py"
+    ],
+    [
+      "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+      "-I",
+      "-m",
+      "ruff",
+      "format",
+      "--check",
+      "--config",
+      "pyproject.toml",
+      "src/trader/risk/paper_config.py",
+      "src/trader/admin/ctl/virtual_account.py",
+      "tests/unit/ctl/test_paper_config_wiring.py"
+    ],
+    [
+      "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+      "-I",
+      "-m",
+      "mypy",
+      "--strict",
+      "--follow-imports=silent",
+      "src/trader/risk/paper_config.py",
+      "src/trader/admin/ctl/virtual_account.py",
+      "tests/unit/ctl/test_paper_config_wiring.py"
+    ]
+  ],
+  "fresh_inputs_command_template": [
+    "C:/Python314/python.exe",
+    "-I",
+    ".cache\\p4-impl\\R11\\resume-20261019\\paper-config-runtime-proof-candidate-v2\\make_inputs.py",
+    "--canonical",
+    "NEW_ACTUAL_FROZEN_FLAT_CANONICAL945_JSON",
+    "--canonical-sha",
+    "NEW_ACTUAL_CANONICAL945_SHA",
+    "--plan",
+    ".cache\\p4-impl\\R11\\resume-20261019\\paper-config-dispatch-post-adoption-preparation-v1\\runtime-plan.json",
+    "--plan-sha",
+    "64635fb76ee1eac7ce817083ef167fe70c2753afb6e03bfbd67ea750e0796c0e",
+    "--out",
+    ".cache\\p4-impl\\R11\\resume-20261019\\paper-config-dispatch-runtime-inputs-v1"
+  ],
+  "hygiene": "Reuse five actual Linux architecture/import selectors already present in runtime-plan; no additional redundant HYG test leg proposed. Execute only after parent actual adoption/freeze.",
+  "launch_template_base": {
+    "path": ".cache\\p4-impl\\R11\\resume-20261019\\paper-config-runtime-proof-candidate-v2\\commands-v3.json",
+    "sha256": "7afa8b89ebbb36c7913f7f325b79e0b01ad24cf4418fa52714b3b845200e1fbc",
+    "replace": [
+      "new actual inputs JSON paths+SHAs",
+      "new label R11-PAPER-CONFIG-DISPATCH-FOCUSED",
+      "fresh Windows basetemp, pycacheprefix and XML path to preserve original packet"
+    ]
+  },
+  "post_freeze_inputs_pending": true
+}

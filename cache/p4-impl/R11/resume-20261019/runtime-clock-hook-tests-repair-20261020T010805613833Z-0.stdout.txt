@@ -1,0 +1,23 @@
+line-too-long: Line too long (102 > 100)
+   --> tests\unit\marketdata\test_clock_sync.py:505:101
+    |
+503 |         await drive(keeper.world.driver, keeper.sync.step(keeper.world.clock.monotonic_ns()), 0)
+504 |         assert calls == 5
+505 |         assert [call.at_mono_ns for call in keeper.world.rest.calls_of("time")[-3:]] == [deadline] * 3
+    |                                                                                                     ^^
+506 |         assert keeper.sync.counters.rounds == before.rounds + 2
+507 |         assert keeper.owned.repository.read(case[0].book) == winner
+    |
+
+line-too-long: Line too long (107 > 100)
+   --> tests\unit\marketdata\test_clock_sync.py:549:101
+    |
+547 |         assert keeper.sync.counters.samples_accepted == 1
+548 |         assert keeper.sync.counters.probe_failures == 0
+549 |         assert [later - earlier for earlier, later in pairwise(actual_starts)] == [5*S,10*S,20*S,40*S,60*S]
+    |                                                                                                     ^^^^^^^
+550 |         monkeypatch.setattr(keeper.world.rest, "fetch_server_time", original)
+551 |         recovery_start = keeper.world.clock.monotonic_ns()
+    |
+
+Found 2 errors.

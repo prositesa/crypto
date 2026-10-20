@@ -49,6 +49,7 @@ from typing import Final
 
 from trader.adapters.base.transport import (
     Deadlines,
+    ExchangeTimeSource,
     HttpRequest,
     HttpResponse,
     HttpSession,
@@ -192,6 +193,30 @@ class ReadClient:
     def budgets(self) -> Mapping[HostKind, WeightBudget]:
         """The budgets this client charges: one per host, the objects of the shared pool."""
         return self._budgets
+
+    def require_clock_binding(
+        self,
+        *,
+        settings: BinanceReadSettings,
+        transport: HttpTransport,
+        on_clock_refused: Callable[[], None],
+        time_source: ExchangeTimeSource,
+    ) -> None:
+        """Check actual native bindings without a request, signing or key export."""
+        if type(self) is not ReadClient:
+            raise TypeError("an exact ReadClient is required")
+        if type(settings) is not BinanceReadSettings:
+            raise TypeError("exact native Binance settings are required")
+        if (
+            self._settings is not settings
+            or self._transport is not transport
+            or self._on_clock_refused is not on_clock_refused
+        ):
+            raise ValueError("read client does not share the required native clock bindings")
+        if self._signer is not None:
+            if type(self._signer) is not RequestSigner:
+                raise TypeError("an exact native RequestSigner is required")
+            self._signer.require_time_source(time_source)
 
     async def get(
         self,

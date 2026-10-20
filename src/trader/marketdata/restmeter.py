@@ -72,6 +72,11 @@ class MeteredRest:
         """How many round trips were recorded."""
         return self._samples
 
+    @property
+    def window(self) -> RestRttWindow:
+        """The actual window fed by this wrapper; consumers must not wrap it again."""
+        return self._window
+
     def _note(self, host: str, began_mono_ns: int) -> None:
         """Record the elapsed time since ``began_mono_ns`` as a round trip of ``host``."""
         now = self._clock.monotonic_ns()

@@ -165,6 +165,7 @@ def _mirror_type(sample: object) -> type:
     name = type(sample).__name__
     return next(record for record in guard_wire.RECORD_TYPES if record.__name__ == name)
 
+
 def test_symbolic_ceiling_view_has_symmetric_closed_rule_bytes() -> None:
     original = samples.ceiling_view()
     symbolic = replace(original, band_tol_bps=samples.band_tolerance_rule())
@@ -177,5 +178,3 @@ def test_symbolic_ceiling_view_has_symmetric_closed_rule_bytes() -> None:
     assert wire.decode(wire.CeilingView, data) == symbolic
     assert tuple(typing.get_type_hints(wire.BandToleranceRule)) == ("min_bps", "min_ticks")
     assert _schema(wire)["BandToleranceRule"] == _schema(guard_wire)["BandToleranceRule"]
-
-

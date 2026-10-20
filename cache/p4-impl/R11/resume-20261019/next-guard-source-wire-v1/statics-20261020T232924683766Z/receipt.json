@@ -1,0 +1,579 @@
+{
+  "schema": "cache-only-wire-five-static-and-structural-proof-v1",
+  "scope": "Ruff/format/AST only; candidate modules not imported and no tests run",
+  "at": "2026-10-20T23:29:25.700028+00:00",
+  "directory": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R11\\resume-20261019\\next-guard-source-wire-v1\\statics-20261020T232924683766Z",
+  "input_sha256": "2ed8d92e512c033e7b15a97eeddbcf7ab958cf43fa0bf00eb2729728c08ea18f",
+  "actualFiveBeforeAfterExact": true,
+  "candidateFiveFinalExact": true,
+  "candidatePins": {
+    "src/trader_domain/guard_wire.py": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R11\\resume-20261019\\next-guard-source-wire-v1\\candidate\\src\\trader_domain\\guard_wire.py",
+      "bytes": 31946,
+      "sha256": "91253faea36bb8fb932f2544567621fd92f2e418573cc6ef7fe828e276a9220e"
+    },
+    "src/trader_safebox/wire.py": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R11\\resume-20261019\\next-guard-source-wire-v1\\candidate\\src\\trader_safebox\\wire.py",
+      "bytes": 30067,
+      "sha256": "0ffb8a930a71d82fce793e6163e87519751351c7f36aa28ed38ff06066647261"
+    },
+    "tests/safebox/samples.py": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R11\\resume-20261019\\next-guard-source-wire-v1\\candidate\\tests\\safebox\\samples.py",
+      "bytes": 11755,
+      "sha256": "26fa3c330539e24feb301b71768090fe177e5068387819aaf3e345d99009af21"
+    },
+    "tests/safebox/test_wire_codec.py": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R11\\resume-20261019\\next-guard-source-wire-v1\\candidate\\tests\\safebox\\test_wire_codec.py",
+      "bytes": 20354,
+      "sha256": "43caa264b893f3a7ed8e05da6c5d4567d83483378e7bcb0739019fc9bcaa05d3"
+    },
+    "tests/safebox/test_wire_parity.py": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R11\\resume-20261019\\next-guard-source-wire-v1\\candidate\\tests\\safebox\\test_wire_parity.py",
+      "bytes": 7512,
+      "sha256": "9aeeb00e6eeec1e3757c36ae0d88c10b03f4852a7a464f56c9426d0b503ddee4"
+    }
+  },
+  "ruff": [
+    {
+      "file": "src/trader_domain/guard_wire.py",
+      "stage": "first-check",
+      "exit": 0,
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "check",
+        "--config",
+        "C:\\Users\\NSDAA\\CRYPTO\\pyproject.toml",
+        "--stdin-filename",
+        "src/trader_domain/guard_wire.py",
+        "-"
+      ]
+    },
+    {
+      "file": "src/trader_domain/guard_wire.py",
+      "stage": "first-format",
+      "exit": 0,
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "format",
+        "--check",
+        "--config",
+        "C:\\Users\\NSDAA\\CRYPTO\\pyproject.toml",
+        "--stdin-filename",
+        "src/trader_domain/guard_wire.py",
+        "-"
+      ]
+    },
+    {
+      "file": "src/trader_domain/guard_wire.py",
+      "stage": "final-check",
+      "exit": 0,
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "check",
+        "--config",
+        "C:\\Users\\NSDAA\\CRYPTO\\pyproject.toml",
+        "--stdin-filename",
+        "src/trader_domain/guard_wire.py",
+        "-"
+      ]
+    },
+    {
+      "file": "src/trader_domain/guard_wire.py",
+      "stage": "final-format",
+      "exit": 0,
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "format",
+        "--check",
+        "--config",
+        "C:\\Users\\NSDAA\\CRYPTO\\pyproject.toml",
+        "--stdin-filename",
+        "src/trader_domain/guard_wire.py",
+        "-"
+      ]
+    },
+    {
+      "file": "src/trader_safebox/wire.py",
+      "stage": "first-check",
+      "exit": 0,
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "check",
+        "--config",
+        "C:\\Users\\NSDAA\\CRYPTO\\pyproject.toml",
+        "--stdin-filename",
+        "src/trader_safebox/wire.py",
+        "-"
+      ]
+    },
+    {
+      "file": "src/trader_safebox/wire.py",
+      "stage": "first-format",
+      "exit": 0,
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "format",
+        "--check",
+        "--config",
+        "C:\\Users\\NSDAA\\CRYPTO\\pyproject.toml",
+        "--stdin-filename",
+        "src/trader_safebox/wire.py",
+        "-"
+      ]
+    },
+    {
+      "file": "src/trader_safebox/wire.py",
+      "stage": "final-check",
+      "exit": 0,
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "check",
+        "--config",
+        "C:\\Users\\NSDAA\\CRYPTO\\pyproject.toml",
+        "--stdin-filename",
+        "src/trader_safebox/wire.py",
+        "-"
+      ]
+    },
+    {
+      "file": "src/trader_safebox/wire.py",
+      "stage": "final-format",
+      "exit": 0,
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "format",
+        "--check",
+        "--config",
+        "C:\\Users\\NSDAA\\CRYPTO\\pyproject.toml",
+        "--stdin-filename",
+        "src/trader_safebox/wire.py",
+        "-"
+      ]
+    },
+    {
+      "file": "tests/safebox/samples.py",
+      "stage": "first-check",
+      "exit": 0,
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "check",
+        "--config",
+        "C:\\Users\\NSDAA\\CRYPTO\\pyproject.toml",
+        "--stdin-filename",
+        "tests/safebox/samples.py",
+        "-"
+      ]
+    },
+    {
+      "file": "tests/safebox/samples.py",
+      "stage": "first-format",
+      "exit": 0,
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "format",
+        "--check",
+        "--config",
+        "C:\\Users\\NSDAA\\CRYPTO\\pyproject.toml",
+        "--stdin-filename",
+        "tests/safebox/samples.py",
+        "-"
+      ]
+    },
+    {
+      "file": "tests/safebox/samples.py",
+      "stage": "final-check",
+      "exit": 0,
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "check",
+        "--config",
+        "C:\\Users\\NSDAA\\CRYPTO\\pyproject.toml",
+        "--stdin-filename",
+        "tests/safebox/samples.py",
+        "-"
+      ]
+    },
+    {
+      "file": "tests/safebox/samples.py",
+      "stage": "final-format",
+      "exit": 0,
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "format",
+        "--check",
+        "--config",
+        "C:\\Users\\NSDAA\\CRYPTO\\pyproject.toml",
+        "--stdin-filename",
+        "tests/safebox/samples.py",
+        "-"
+      ]
+    },
+    {
+      "file": "tests/safebox/test_wire_codec.py",
+      "stage": "first-check",
+      "exit": 0,
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "check",
+        "--config",
+        "C:\\Users\\NSDAA\\CRYPTO\\pyproject.toml",
+        "--stdin-filename",
+        "tests/safebox/test_wire_codec.py",
+        "-"
+      ]
+    },
+    {
+      "file": "tests/safebox/test_wire_codec.py",
+      "stage": "first-format",
+      "exit": 1,
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "format",
+        "--check",
+        "--config",
+        "C:\\Users\\NSDAA\\CRYPTO\\pyproject.toml",
+        "--stdin-filename",
+        "tests/safebox/test_wire_codec.py",
+        "-"
+      ]
+    },
+    {
+      "file": "tests/safebox/test_wire_codec.py",
+      "stage": "final-check",
+      "exit": 0,
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "check",
+        "--config",
+        "C:\\Users\\NSDAA\\CRYPTO\\pyproject.toml",
+        "--stdin-filename",
+        "tests/safebox/test_wire_codec.py",
+        "-"
+      ]
+    },
+    {
+      "file": "tests/safebox/test_wire_codec.py",
+      "stage": "final-format",
+      "exit": 0,
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "format",
+        "--check",
+        "--config",
+        "C:\\Users\\NSDAA\\CRYPTO\\pyproject.toml",
+        "--stdin-filename",
+        "tests/safebox/test_wire_codec.py",
+        "-"
+      ]
+    },
+    {
+      "file": "tests/safebox/test_wire_parity.py",
+      "stage": "first-check",
+      "exit": 0,
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "check",
+        "--config",
+        "C:\\Users\\NSDAA\\CRYPTO\\pyproject.toml",
+        "--stdin-filename",
+        "tests/safebox/test_wire_parity.py",
+        "-"
+      ]
+    },
+    {
+      "file": "tests/safebox/test_wire_parity.py",
+      "stage": "first-format",
+      "exit": 1,
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "format",
+        "--check",
+        "--config",
+        "C:\\Users\\NSDAA\\CRYPTO\\pyproject.toml",
+        "--stdin-filename",
+        "tests/safebox/test_wire_parity.py",
+        "-"
+      ]
+    },
+    {
+      "file": "tests/safebox/test_wire_parity.py",
+      "stage": "final-check",
+      "exit": 0,
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "check",
+        "--config",
+        "C:\\Users\\NSDAA\\CRYPTO\\pyproject.toml",
+        "--stdin-filename",
+        "tests/safebox/test_wire_parity.py",
+        "-"
+      ]
+    },
+    {
+      "file": "tests/safebox/test_wire_parity.py",
+      "stage": "final-format",
+      "exit": 0,
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "format",
+        "--check",
+        "--config",
+        "C:\\Users\\NSDAA\\CRYPTO\\pyproject.toml",
+        "--stdin-filename",
+        "tests/safebox/test_wire_parity.py",
+        "-"
+      ]
+    }
+  ],
+  "preservation": {
+    "src/trader_domain/guard_wire.py": {
+      "allOldNamesPreserved": true,
+      "oldDefinitions": 61,
+      "exactOldDefinitionSourceAndAST": [
+        "WireError",
+        "RefusalKind",
+        "GuardCode",
+        "kind_of",
+        "CeilingKey",
+        "MarginMode",
+        "Ladder",
+        "LadderScope",
+        "AuthorityKind",
+        "AuthoritySide",
+        "PermissionState",
+        "VenueSwitchState",
+        "HumanResumeKind",
+        "CallKind",
+        "GateOrigin",
+        "GateEffect",
+        "GateOutcomeKind",
+        "FaultPhase",
+        "NotReadyReason",
+        "LadderStep",
+        "LiquidityLimits",
+        "VenueSwitch",
+        "VenueSteps",
+        "StepsPending",
+        "B3Steps",
+        "PositionFact",
+        "CanaryFacts",
+        "VenueGuardFacts",
+        "GlobalSteps",
+        "HumanResume",
+        "RegisteredAuthority",
+        "ReleaseSuspect",
+        "GuardFacts",
+        "GateEnvelope",
+        "WriteRequest",
+        "GateRefusal",
+        "SentAnswer",
+        "GateOutcome",
+        "AuthorityStatementV1",
+        "AttestFrame",
+        "_text",
+        "_hints",
+        "_union_arms",
+        "_is_record_type",
+        "_fits",
+        "_key_text",
+        "_plain_scalar",
+        "_plain",
+        "encode",
+        "_loads_strict",
+        "_decimal_from",
+        "_int_from",
+        "_bool_from",
+        "_str_from",
+        "_none_from",
+        "_scalar_from",
+        "_record_from",
+        "_union_from",
+        "_build",
+        "decode"
+      ],
+      "newDefinitions": [
+        "BandToleranceRule"
+      ],
+      "authorizedOldChanges": [
+        "CeilingView"
+      ],
+      "allOldAssertionsExact": true
+    },
+    "src/trader_safebox/wire.py": {
+      "allOldNamesPreserved": true,
+      "oldDefinitions": 65,
+      "exactOldDefinitionSourceAndAST": [
+        "WireError",
+        "Venue",
+        "Family",
+        "CeilingKey",
+        "MarginMode",
+        "Ladder",
+        "LadderScope",
+        "AuthorityKind",
+        "AuthoritySide",
+        "PermissionState",
+        "VenueSwitchState",
+        "HumanResumeKind",
+        "CallKind",
+        "GateOrigin",
+        "GateEffect",
+        "GateOutcomeKind",
+        "FaultPhase",
+        "NotReadyReason",
+        "LadderStep",
+        "LiquidityLimits",
+        "VenueSwitch",
+        "VenueSteps",
+        "StepsPending",
+        "B3Steps",
+        "PositionFact",
+        "CanaryFacts",
+        "VenueGuardFacts",
+        "GlobalSteps",
+        "HumanResume",
+        "RegisteredAuthority",
+        "ReleaseSuspect",
+        "GuardFacts",
+        "GateEnvelope",
+        "WriteRequest",
+        "GateRefusal",
+        "SentAnswer",
+        "GateOutcome",
+        "AuthorityStatementV1",
+        "AttestFrame",
+        "_text",
+        "_decimal_text",
+        "_hints",
+        "_union_arms",
+        "_is_record_type",
+        "_fits",
+        "_key_text",
+        "_plain_scalar",
+        "_plain",
+        "encode",
+        "_nesting_depth",
+        "_refuse_float",
+        "_refuse_constant",
+        "_unique_keys",
+        "_loads_strict",
+        "_decimal_from",
+        "_int_from",
+        "_bool_from",
+        "_str_from",
+        "_none_from",
+        "_scalar_from",
+        "_record_from",
+        "_union_from",
+        "_build",
+        "decode"
+      ],
+      "newDefinitions": [
+        "BandToleranceRule"
+      ],
+      "authorizedOldChanges": [
+        "CeilingView"
+      ],
+      "allOldAssertionsExact": true
+    },
+    "tests/safebox/samples.py": {
+      "allOldNamesPreserved": true,
+      "oldDefinitions": 10,
+      "exactOldDefinitionSourceAndAST": [
+        "ceiling_view",
+        "venue_guard_facts",
+        "guard_facts",
+        "write_request",
+        "reducing_request",
+        "outcomes",
+        "authority_statement",
+        "attest_frame",
+        "ladder_steps"
+      ],
+      "newDefinitions": [
+        "band_tolerance_rule"
+      ],
+      "authorizedOldChanges": [
+        "every_sample"
+      ],
+      "allOldAssertionsExact": true
+    },
+    "tests/safebox/test_wire_codec.py": {
+      "allOldNamesPreserved": true,
+      "oldDefinitions": 26,
+      "exactOldDefinitionSourceAndAST": [
+        "_type",
+        "module",
+        "test_the_refusal_sample_has_the_expected_canonical_bytes",
+        "test_every_sample_round_trips_to_the_same_bytes",
+        "test_text_outside_ascii_is_escaped",
+        "test_a_duplicate_key_is_refused",
+        "test_a_duplicate_key_in_a_nested_object_is_refused",
+        "test_nan_infinity_and_non_integer_numbers_are_refused",
+        "test_a_nan_or_infinite_decimal_has_no_wire_form",
+        "test_a_nan_decimal_text_is_refused",
+        "test_an_unknown_top_level_type_is_not_encoded",
+        "test_the_record_of_the_other_module_is_an_unknown_top_level_type",
+        "test_an_unknown_top_level_type_is_not_decoded",
+        "test_a_top_level_value_that_is_not_an_object_is_refused",
+        "test_bytes_that_are_not_one_canonical_record_are_refused",
+        "test_nesting_deeper_than_the_bound_is_refused_before_parsing",
+        "test_a_lone_surrogate_has_no_wire_form",
+        "test_a_value_of_the_wrong_type_is_not_encoded",
+        "test_a_decimal_outside_the_exchange_bounds_has_no_wire_form",
+        "test_a_refusal_carries_the_kind_of_its_code",
+        "test_an_outcome_carries_exactly_the_part_of_its_kind",
+        "test_the_ceiling_view_holds_every_ceiling_key_once",
+        "test_the_fast_ladder_is_global_and_the_others_are_per_venue",
+        "test_an_attested_answer_is_at_most_64_kib",
+        "_fields",
+        "_venue"
+      ],
+      "newDefinitions": [
+        "_DecimalSubclass",
+        "_IntSubclass",
+        "test_band_tolerance_rule_is_a_closed_frozen_keyword_only_record",
+        "test_band_tolerance_rule_refuses_non_native_nonfinite_or_wrong_values",
+        "test_band_tolerance_rule_wire_refuses_bad_values_or_shape",
+        "test_legacy_decimal_band_keeps_its_constructor_and_codec_contract",
+        "test_pre_upgrade_samples_keep_their_original_canonical_bytes",
+        "test_symbolic_ceiling_view_roundtrips_separately_from_the_legacy_sample"
+      ],
+      "authorizedOldChanges": [],
+      "allOldAssertionsExact": true
+    },
+    "tests/safebox/test_wire_parity.py": {
+      "allOldNamesPreserved": true,
+      "oldDefinitions": 15,
+      "exactOldDefinitionSourceAndAST": [
+        "_describe",
+        "_schema",
+        "_enums",
+        "test_the_records_are_the_same_records_in_the_same_order",
+        "test_every_wire_field_is_in_the_mirror_with_the_same_type",
+        "test_every_mirror_field_is_in_the_wire_with_the_same_type",
+        "test_every_wire_enum_has_its_mirror_with_the_same_values",
+        "test_every_mirror_enum_is_in_the_wire_with_the_same_values",
+        "test_the_venues_of_the_wire_are_exactly_those_of_venue_id",
+        "test_every_guard_code_has_the_same_value_and_kind_on_both_sides",
+        "test_the_bounds_are_the_same",
+        "test_the_mirror_reads_and_writes_the_same_bytes_as_the_wire",
+        "test_the_samples_cover_every_record_type",
+        "test_the_risk_engine_names_are_the_mirror_types",
+        "_mirror_type"
+      ],
+      "newDefinitions": [
+        "test_symbolic_ceiling_view_has_symmetric_closed_rule_bytes"
+      ],
+      "authorizedOldChanges": [],
+      "allOldAssertionsExact": true
+    }
+  },
+  "genericCodecFunctionsASTAndSourceUnchanged": true,
+  "ruleSymmetricClosedTwoFieldsNoDefaults": true,
+  "oldRelativeRecordOrderPreserved": true,
+  "legacyGoldenConstantsPinnedToActualPreupgrade": true,
+  "oldIDDisposition": "Actual200 old IDs separately captured; all old test decorators/functions exact and unique new sample appended. Actual post-adoption collection/runtime remains required.",
+  "actualPreupgradeReceipt_sha256": "80174925a870ddaaeae0a1fdb4059910ed9e8318491382edcb5d0c21bb6b6839",
+  "candidateProductImportsOrTests": false
+}

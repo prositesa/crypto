@@ -295,6 +295,7 @@ def _venue(module: types.ModuleType) -> object:
         b'{"ladder":"DAILY_LOSS","scope":"BINANCE","step":"0.1"}',
     ).scope
 
+
 # Pinned from actual pre-upgrade modules, not two upgraded mirrors agreeing.
 LEGACY_SAMPLE_SHA256: tuple[tuple[str, str], ...] = (
     ("CeilingView", "405cc4a812527b328b1a7c4271438e193072e0853f0eb1b20f81a3343eccc968"),
@@ -406,9 +407,23 @@ class _IntSubclass(int):
         (Decimal(5), _IntSubclass(2)),
     ],
     ids=[
-        "nan", "snan", "positive-infinity", "negative-infinity", "floor-four", "floor-six",
-        "integer-floor", "float-floor", "bool-floor", "text-floor", "decimal-subclass",
-        "bool-ticks", "float-ticks", "decimal-ticks", "text-ticks", "one-tick", "three-ticks",
+        "nan",
+        "snan",
+        "positive-infinity",
+        "negative-infinity",
+        "floor-four",
+        "floor-six",
+        "integer-floor",
+        "float-floor",
+        "bool-floor",
+        "text-floor",
+        "decimal-subclass",
+        "bool-ticks",
+        "float-ticks",
+        "decimal-ticks",
+        "text-ticks",
+        "one-tick",
+        "three-ticks",
         "integer-subclass",
     ],
 )
@@ -437,9 +452,19 @@ def test_band_tolerance_rule_refuses_non_native_nonfinite_or_wrong_values(
         b'{"min_bps":"5"}',
     ],
     ids=[
-        "nan", "infinity", "integer-floor", "float-floor", "floor-four", "floor-six",
-        "noncanonical-floor", "bool-ticks", "float-ticks", "one-tick", "three-ticks",
-        "extra-field", "missing-ticks",
+        "nan",
+        "infinity",
+        "integer-floor",
+        "float-floor",
+        "floor-four",
+        "floor-six",
+        "noncanonical-floor",
+        "bool-ticks",
+        "float-ticks",
+        "one-tick",
+        "three-ticks",
+        "extra-field",
+        "missing-ticks",
     ],
 )
 def test_band_tolerance_rule_wire_refuses_bad_values_or_shape(
@@ -467,4 +492,3 @@ def test_symbolic_ceiling_view_roundtrips_separately_from_the_legacy_sample(
     assert broken != data
     with pytest.raises(module.WireError):
         module.decode(module.CeilingView, broken)
-

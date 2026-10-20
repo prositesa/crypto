@@ -1,0 +1,21 @@
+{
+  "schema": "same-r11-historical320-current945-prebookkeeping-mismatch-v1",
+  "at": "2026-10-20T19:55:13.912Z",
+  "mode": "READ_ONLY_PRECHECK_NO_HELPER_EXECUTION",
+  "freezeSha256": "cacdfa7fd49af7c823293ca6ca27990ba9408098cf1a5321f5d663b21185d453",
+  "count": 945,
+  "differentPaths": [
+    "docs/HANDOFF.md"
+  ],
+  "expectedHandoff": {
+    "sha256": "a5754aa840b1ddb7af55872f349e067440c63642b8e311f139628fe0643516d9",
+    "bytes": 253469
+  },
+  "currentHandoff": {
+    "bytes": 255477,
+    "sha256": "15af78d4553782113046ff9d356f046ce71fe3d0b87bbae86ea696cd81d7f8be"
+  },
+  "readerV2Executed": false,
+  "featureAccepted": false,
+  "reason": "Root completed historical945 proof before deliberate claimed HANDOFF bookkeeping; current bytes are not frozen945."
+}

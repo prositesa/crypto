@@ -98,6 +98,7 @@ from trader.adapters.binance.parse_market_rest import (
 )
 from trader.adapters.binance.parsing import ParseFailure
 from trader_domain.candles import drop_forming_bar, parse_timeframe
+from trader_domain.market_source import MarketControlKind, _ProducerInvocation, _SourceFamily, _SourceOperations
 from trader_domain.clock import (
     NS_PER_MS,
     NS_PER_S,
@@ -328,6 +329,9 @@ class BinanceMarketClient:
                 F5): with different objects a 429 would be seen by one and not by the other, and a
                 ban that follows a local refusal would be reported as a throttle.
         """
+        previous_operations = vars(self).get("_source_operations")
+        if type(previous_operations) is _SourceOperations and previous_operations._sink is not None:
+            raise RuntimeError("a bound native market client cannot be reinitialized")
         if set(budgets) != set(read_client.budgets) or any(
             budgets[host] is not read_client.budgets[host] for host in budgets
         ):
@@ -340,6 +344,8 @@ class BinanceMarketClient:
         self._rejected_rows = 0
         self._faults: dict[MarketRestFault, int] = {}
         self._samples: list[str] = []
+        self._source_operations = _SourceOperations(self)
+        self._risk_source_terminal: tuple[_ProducerInvocation, InstrumentRiskListing] | None = None
 
     # -- the port ----------------------------------------------------------------------------
 
@@ -434,9 +440,37 @@ class BinanceMarketClient:
         counted in the diagnostics.
         """
         endpoint = self._local("exchange_info", lambda: exchange_info_endpoint(_venue(venue)))
-        payload = await self._get(endpoint)
-        fetched_utc_ns = self._clock.now_utc_ns()
-        return self._rows(endpoint, lambda: parse_instrument_risk(venue, payload, fetched_utc_ns))
+        operations = self._source_operations
+        invocation = operations._begin(
+            _SourceFamily.RISK_LISTING,
+            (venue.value,),
+            "BinanceMarketClient.fetch_instrument_risk",
+            MarketControlKind.RISK_LISTING_REFRESH,
+        )
+        previous_terminal = self._risk_source_terminal
+        terminal = None
+        try:
+            payload = await self._get(endpoint)
+            fetched_utc_ns = self._clock.now_utc_ns()
+            listing = self._rows(
+                endpoint, lambda: parse_instrument_risk(venue, payload, fetched_utc_ns)
+            )
+            terminal = (invocation, listing)
+            self._risk_source_terminal = terminal
+            operations._complete(invocation)
+            return listing
+        except BaseException:
+            operations._abort(invocation)
+            raise
+        finally:
+            if self._risk_source_terminal is terminal:
+                self._risk_source_terminal = (
+                    previous_terminal
+                    if previous_terminal is not None
+                    and previous_terminal[0].operations._current(previous_terminal[0])
+                    else None
+                )
+            operations._end(invocation)
 
     # -- what the reads noticed ----------------------------------------------------------------
 

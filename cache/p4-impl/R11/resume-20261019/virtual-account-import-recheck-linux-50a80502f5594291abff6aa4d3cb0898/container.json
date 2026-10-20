@@ -1,0 +1,38 @@
+{
+  "container_id": "ab662029a741fd96fea30ba0ac708845f8ef0ae4c7421f4dbe621139e3d48df1",
+  "exit": 3,
+  "cleanup": {
+    "command": [
+      "docker",
+      "rm",
+      "-f",
+      "ab662029a741fd96fea30ba0ac708845f8ef0ae4c7421f4dbe621139e3d48df1"
+    ],
+    "exit": 0,
+    "stdout": "ab662029a741fd96fea30ba0ac708845f8ef0ae4c7421f4dbe621139e3d48df1\n",
+    "stderr": "",
+    "execution_proof": {
+      "state": {
+        "Status": "exited",
+        "Running": false,
+        "Paused": false,
+        "Restarting": false,
+        "OOMKilled": false,
+        "Dead": false,
+        "Pid": 0,
+        "ExitCode": 3,
+        "Error": "",
+        "StartedAt": "2026-10-20T04:46:05.589701788Z",
+        "FinishedAt": "2026-10-20T04:46:27.594071438Z"
+      },
+      "command_matches": true,
+      "mounts_match": true,
+      "network_none": true,
+      "user_matches_image": true,
+      "working_directory": true,
+      "tmpfs_matches": true,
+      "stopped": true,
+      "cleanup_exact_id": true
+    }
+  }
+}

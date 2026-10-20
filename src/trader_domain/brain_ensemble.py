@@ -1319,7 +1319,10 @@ def discussion_outcome(
             pack_ref, symbol, OutcomeKind.NO_DECISION, None, None, quorum.reason, None, (), None
         )
     veto = risk_veto(quorum)
-    votes = tuple(_vote(item) for item in sorted((*quorum.sides, *quorum.risks), key=_answer_key))
+    advisors = (
+        item for item in answers if item.role in _ADVISOR_ROLES and _counts(item, pack_ref, symbol)
+    )
+    votes = tuple(_vote(item) for item in sorted(advisors, key=_answer_key))
     if veto.vetoed:
         action, source = DecisionAction.NO_TRADE, DecisionSource.SYSTEM
     else:

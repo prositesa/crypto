@@ -1,13 +1,19 @@
-# Runtime clock hooks independent review
+# R11 clock-hook independent review
 
-Final pre-runtime source, test and helper reading is CLOSED with no blocker at source11 freeze `c1fec305` and test16 freeze-v2 `e45ddc34`. Full first source/test changes, both new test modules, all final static deltas and timing-only correction were read. All27 current reviewed source/test hashes matched. This is not a runtime verdict.
+Bounded source/test/raw-evidence read closed. Original full legs retain RED results; fullR11 and ENTRY/source authority remain incomplete.
 
-The owner-first invalidation, original configured-policy authority and one cached native client/signer binding are preserved. Root's facade correction uses the real market facade while Hub receives its exact meter. The stale scheduler now forces the pending operation after its completion-anchored backoff while retaining old physical-error semantics. Old math and unchanged protected function proofs remain in the JSON source review.
+| Packet | Actual result |
+| --- | --- |
+| Original Linux | 3460 cases:3459 PASS,1 FAIL;0 errors/skips; exit1/completeFalse |
+| Targeted Linux packaging recheck | Exact unchanged failed import node:1 PASS; exit0/completeTrue |
+| Original Windows | 2862 cases:2779 PASS,83 FAIL;0 errors/skips; exit1/passedFalse |
 
-Tests use genuine ENTRY book commits to defeat clock CAS while retaining usable history; capped stale controls use fresh valid CLOSE commits. The root-found virtual-driver overrun was repaired before execution: actual zero-RTT operations settle without advancing time, long probe completion is exact7s, no request occurs at deadline-minus1ns, and actual request starts equal the deadline. Mixed retry makes3 actual round calls. No source-only finding is credited as an executed RED.
+The disjoint Linux3459+1 successful rows cover3460 unique IDs without repeating3459 cases. All83 Windows failures match the pinned system-CA message/traceback signatures and pass as the same IDs in originalLinux; this grants no WindowsPASS credit. The Linux failure was a fresh isolated child missing the installed project path, before its no-ctl assertion. Its recheck adds only an actual read-only site-packages `.pth` containing `/repo/src` plus newline; original test/source/image/dependencies are unchanged. Neither original RED packet is relabeled.
 
-All16 Ruff/format/ordinary strict mypy checks passed in actual timing-final receipt `6eb83651`; earlier static failures and exact old6fe candidates remain retained. The actual native invalidation cell supplies the void callback. Old negative tests keep valid new collaborators and original targets; literal1ns is only untrusted readonly arithmetic, separate from genuine reachable measurements.
+Independent raw XML/collection reconciliation verifies originalLinux3460 equals the first actual collection and Windows2862 equals the restricted48-module set. Actual origins/pins are17prod+5aux/91,15prod+5aux/68, and17prod+2aux/20 targeted. Linux uses CPython3.14.8/UID1000, Windows3.14.6, Hypothesis500. Both Linux raw owned inspect/cleanup packets prove actual image, owner, command, networknone, repoRO, expected tmpfs, stopped/noOOM/PID0 and exactID cleanup0; originalExit1 and targetExit0 stay separate. Target has only the expected repo/evidence/site mounts and unchanged exact site bytes.
 
-Wrapper/freezer/reader review `b50d600d` closes source proof gaps before execution: exact reviewed artifact/file association before pinning and actual mount/request/owned-cleanup association. No tests, helpers, Docker or product imports/calls were executed by this reviewer. First runtime, full R11, final ENTRY/source authority, complete temporal compiler and durable/dispatch integration remain unaccepted.
+All11 source/16 test files still match frozen candidates. All926 canonical CURRENT files matched freeze74aace at **2026-10-20T01:46:50.073670+00:00**, before rootHF release; observation520ea510. This is not an ongoing identity claim after root documentation edits. Source/test27 were separately rehashed at final review write. Root evidence90a191 and every referenced raw proof hash were independently read.
 
-Exact prior source-only JSON00e2ee7f/MDbabb6587 is preserved under `runtime-clock-hooks-review-history/source-only-00e2ee7f/`; older design reviews retain their original paths and bytes. Runtime evidence can update this living pair after preserving it.
+Wholeold `test_market_entry.py` and the WindowsVault node remain explicit unverified platform debt. Initial failed precollection/collection attempts receive zero PASS credit. TLS verification and store/platform code were not patched or stubbed. Complete source publication/ENTRY authority,69+P compiler, durable/dispatch and aggregate lifetimes are outside acceptance.
+
+Exact prior review is retained at `runtime-clock-hooks-review-history/preruntime-91d56ef2/` JSON91d56ef2/MDdcf4eba9. Root executed reviewed reader a917 once; reviewer executed no product/test/Docker/proof reader. Earlier design/source/test findings and raw static history remain in the living JSON.

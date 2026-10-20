@@ -1,0 +1,972 @@
+unsorted-imports: [*] Import block is un-sorted or un-formatted
+  --> tests\integration\marketdata\replay.py:19:1
+   |
+17 |   """
+18 |
+19 | / from collections.abc import Callable, Mapping, Sequence
+20 | | from dataclasses import dataclass, field
+21 | | from typing import Any, Final
+22 | |
+23 | | from tests.integration.marketdata.recording import (
+24 | |     DSTREAM_MARKET,
+25 | |     DSTREAM_PUBLIC,
+26 | |     FSTREAM_MARKET,
+27 | |     FSTREAM_PUBLIC,
+28 | |     Frame,
+29 | |     Recording,
+30 | | )
+31 | | from tests.integration.marketdata.replay_rest import ReplayRest
+32 | | from tests.unit.marketdata.hubkit import (
+33 | |     ALL_KEYS,
+34 | |     ORIGINS,
+35 | |     FixedJitter,
+36 | |     LoggingTransport,
+37 | |     RecordingSink,
+38 | |     VirtualWaiter,
+39 | |     target_of,
+40 | | )
+41 | | from tests.unit.marketdata.hubkit import (
+42 | |     DSTREAM_MARKET as KEY_DSTREAM_MARKET,
+43 | | )
+44 | | from tests.unit.marketdata.hubkit import (
+45 | |     DSTREAM_PUBLIC as KEY_DSTREAM_PUBLIC,
+46 | | )
+47 | | from tests.unit.marketdata.hubkit import (
+48 | |     FSTREAM_MARKET as KEY_FSTREAM_MARKET,
+49 | | )
+50 | | from tests.unit.marketdata.hubkit import (
+51 | |     FSTREAM_PUBLIC as KEY_FSTREAM_PUBLIC,
+52 | | )
+53 | | from tests.unit.marketdata.hubrig import HubRig, QuickDriver
+54 | | from tests.unit.marketdata.owned_clock_support import owned_test_clock
+55 | | from tests.unit.marketdata.support import RecordingMarketSourceWriter, NOW, make_policy, make_settings, run_async
+56 | | from trader.adapters.binance.parse_stream import BinanceStreamDecoder
+57 | | from trader.adapters.binance.stream_names import BinanceStreamCatalog
+58 | | from trader.marketdata.session import HubConfig, HubDiagnostics, HubParts, MarketHub
+59 | | from trader.marketdata.subscriptions import ConnectionKey
+60 | | from trader_domain.clock import (
+61 | |     NS_PER_MS,
+62 | |     ClockOffsetPolicy,
+63 | |     ManualClock,
+64 | | )
+65 | | from trader_domain.market_quality import GlobalVerdict, SymbolVerdict
+66 | | from trader_domain.order_book import BookState, BookView
+   | |________________________________________________________^
+67 |
+68 |   PRE_ROLL_MS: Final = 4_000
+   |
+help: Organize imports
+   |
+54 | from tests.unit.marketdata.owned_clock_support import owned_test_clock
+   - from tests.unit.marketdata.support import RecordingMarketSourceWriter, NOW, make_policy, make_settings, run_async
+55 + from tests.unit.marketdata.support import (
+56 +     NOW,
+57 +     RecordingMarketSourceWriter,
+58 +     make_policy,
+59 +     make_settings,
+60 +     run_async,
+61 + )
+62 | from trader.adapters.binance.parse_stream import BinanceStreamDecoder
+   |
+
+line-too-long: Line too long (113 > 100)
+  --> tests\integration\marketdata\replay.py:55:101
+   |
+53 | from tests.unit.marketdata.hubrig import HubRig, QuickDriver
+54 | from tests.unit.marketdata.owned_clock_support import owned_test_clock
+55 | from tests.unit.marketdata.support import RecordingMarketSourceWriter, NOW, make_policy, make_settings, run_async
+   |                                                                                                     ^^^^^^^^^^^^^
+56 | from trader.adapters.binance.parse_stream import BinanceStreamDecoder
+57 | from trader.adapters.binance.stream_names import BinanceStreamCatalog
+   |
+
+unsorted-imports: [*] Import block is un-sorted or un-formatted
+  --> tests\unit\ctl\market_source_support.py:9:1
+   |
+ 7 |   """
+ 8 |
+ 9 | / import json
+10 | | from dataclasses import dataclass
+11 | | from typing import Any
+12 | |
+13 | | from tests.unit.binance_market.rest_support import raw_body
+14 | | from tests.unit.binance_read.scripted import ScriptedTransport, response
+15 | | from tests.unit.domain.market_support import FETCHED_UTC_NS
+16 | | from tests.unit.marketdata.hubkit import (
+17 | |     ORIGINS,
+18 | |     FixedJitter,
+19 | |     LoggingTransport,
+20 | |     RecordingSink,
+21 | |     VirtualWaiter,
+22 | | )
+23 | | from tests.unit.marketdata.support import NOW, make_policy, make_settings, run_async
+24 | | from tests.unit.risk.family_support import FamilyCase
+25 | | from tests.unit.risk.test_memory_store import _case, _unit
+26 | | from trader.adapters.binance import BinanceReadSettings
+27 | | from trader.adapters.binance.adapter import default_budgets
+28 | | from trader.adapters.binance.parse_stream import BinanceStreamDecoder
+29 | | from trader.adapters.binance.stream_names import BinanceStreamCatalog
+30 | | from trader.admin.ctl.clock_service import BinanceClockBundle
+31 | | from trader.admin.ctl.market_source import BinanceMarketSource, build_binance_market_source
+32 | | from trader.marketdata.history import HistorySettings
+33 | | from trader.marketdata.session import HubConfig, HubParts, MarketHub
+34 | | from trader.risk.memory_store import Committed
+35 | | from trader_domain.clock import ClockOffsetPolicy, ManualClock
+36 | | from trader_domain.contract_family import ContractVenue
+37 | | from trader.marketdata.publisher import CandleFactsSource
+38 | | from trader_domain.market_source import MarketSourceFrame
+39 | | from trader_domain.risk_reservations import empty_ledger
+   | |________________________________________________________^
+40 |
+41 |   USD = ContractVenue.USD_M
+   |
+help: Organize imports
+   |
+32 | from trader.marketdata.history import HistorySettings
+33 + from trader.marketdata.publisher import CandleFactsSource
+34 | from trader.marketdata.session import HubConfig, HubParts, MarketHub
+35 | from trader.risk.memory_store import Committed
+36 | from trader_domain.clock import ClockOffsetPolicy, ManualClock
+37 | from trader_domain.contract_family import ContractVenue
+   - from trader.marketdata.publisher import CandleFactsSource
+38 | from trader_domain.market_source import MarketSourceFrame
+   |
+
+line-too-long: Line too long (102 > 100)
+  --> tests\unit\ctl\test_market_source_wiring.py:59:101
+   |
+58 | @pytest.mark.parametrize("changed", ["clock", "service", "rest", "writer", "foreign-hub"])
+59 | def test_bind_refuses_equal_or_foreign_native_graph_before_positive_publication(changed: str) -> None:
+   |                                                                                                     ^^
+60 |     world, foreign = native_world(bind=False), native_world()
+61 |     if changed == "foreign-hub":
+   |
+
+line-too-long: Line too long (106 > 100)
+  --> tests\unit\ctl\test_market_source_wiring.py:65:101
+   |
+63 |     else:
+64 |         substitutions: dict[str, object] = {
+65 |             "clock": ManualClock(world.clock.now_utc_ns(), start_monotonic_ns=world.clock.monotonic_ns()),
+   |                                                                                                     ^^^^^^
+66 |             "service": foreign.bundle.service,
+67 |             "rest": foreign.bundle.metered_rest,
+   |
+
+line-too-long: Line too long (114 > 100)
+  --> tests\unit\ctl\test_market_source_wiring.py:70:101
+   |
+68 |             "writer": foreign.source.writer,
+69 |         }
+70 |         field = {"clock": "clock", "service": "clock_service", "rest": "rest", "writer": "source_writer"}[changed]
+   |                                                                                                     ^^^^^^^^^^^^^^
+71 |         parts = replace(world.parts, **{field: substitutions[changed]})
+72 |         hub = MarketHub(parts, world.config)
+   |
+
+unsorted-imports: [*] Import block is un-sorted or un-formatted
+  --> tests\unit\marketdata\hubkit.py:13:1
+   |
+11 |   """
+12 |
+13 | / import asyncio
+14 | | import heapq
+15 | | import json
+16 | | from collections.abc import Callable, Sequence
+17 | | from dataclasses import dataclass, field
+18 | | from typing import Any, Final
+19 | |
+20 | | from tests.contract.stream.fakes import (
+21 | |     FakeEndpoint,
+22 | |     FakePeer,
+23 | |     FakeStreamSession,
+24 | |     FakeStreamTransport,
+25 | | )
+26 | | from tests.unit.domain.market_support import FETCHED_UTC_NS, captured_listing
+27 | | from tests.unit.marketdata.support import RecordingMarketSourceWriter, NOW, estimate, make_policy, make_settings
+28 | | from trader.adapters.binance.parse_stream import BinanceStreamDecoder
+29 | | from trader.adapters.binance.stream_names import BinanceStreamCatalog
+30 | | from trader.marketdata.link import LinkFailure
+31 | | from trader.marketdata.loopmon import LagMonitor
+32 | | from trader.marketdata.settings import MarketSettings
+33 | | from trader.marketdata.state import MarketStateStore, MarketViewImpl
+34 | | from trader.marketdata.subscriptions import (
+35 | |     ConnectionKey,
+36 | |     PlanSet,
+37 | |     SubscriptionManager,
+38 | | )
+39 | | from trader.marketdata.supervisor import (
+40 | |     ConnectionSupervisor,
+41 | |     SupervisorConfig,
+42 | |     SupervisorParts,
+43 | | )
+44 | | from trader.marketdata.universe import ReferenceSymbols, UniverseTracker
+45 | | from trader_domain.clock import NS_PER_MS, NS_PER_S, Clock, ManualClock
+46 | | from trader_domain.market_models import StreamHost
+47 | | from trader_domain.market_ports import StreamDecoder
+48 | | from trader_domain.market_quality import ConnectionFacts, QualityPolicy
+49 | | from trader_domain.stream_seam import (
+50 | |     CloseInfo,
+51 | |     StreamControl,
+52 | |     StreamDeadlines,
+53 | |     StreamFrame,
+54 | |     StreamRoute,
+55 | |     StreamTarget,
+56 | | )
+   | |_^
+57 |
+58 |   MAX_WATCHED: Final = 25
+   |
+help: Organize imports
+   |
+26 | from tests.unit.domain.market_support import FETCHED_UTC_NS, captured_listing
+   - from tests.unit.marketdata.support import RecordingMarketSourceWriter, NOW, estimate, make_policy, make_settings
+27 + from tests.unit.marketdata.support import (
+28 +     NOW,
+29 +     RecordingMarketSourceWriter,
+30 +     estimate,
+31 +     make_policy,
+32 +     make_settings,
+33 + )
+34 | from trader.adapters.binance.parse_stream import BinanceStreamDecoder
+   |
+
+line-too-long: Line too long (112 > 100)
+  --> tests\unit\marketdata\hubkit.py:27:101
+   |
+25 | )
+26 | from tests.unit.domain.market_support import FETCHED_UTC_NS, captured_listing
+27 | from tests.unit.marketdata.support import RecordingMarketSourceWriter, NOW, estimate, make_policy, make_settings
+   |                                                                                                     ^^^^^^^^^^^^
+28 | from trader.adapters.binance.parse_stream import BinanceStreamDecoder
+29 | from trader.adapters.binance.stream_names import BinanceStreamCatalog
+   |
+
+unsorted-imports: [*] Import block is un-sorted or un-formatted
+  --> tests\unit\marketdata\hubrig.py:13:1
+   |
+11 |   """
+12 |
+13 | / import asyncio
+14 | | import json
+15 | | from collections.abc import Awaitable, Callable, Collection, Coroutine, Iterable
+16 | | from dataclasses import dataclass
+17 | | from decimal import Decimal
+18 | | from typing import TYPE_CHECKING, Any, Final
+19 | |
+20 | | from tests.contract.stream.fakes import FakeEndpoint, FakePeer
+21 | | from tests.unit.domain.market_support import FETCHED_UTC_NS, captured_listing
+22 | | from tests.unit.marketdata.hubkit import (
+23 | |     ALL_KEYS,
+24 | |     DSTREAM_MARKET,
+25 | |     DSTREAM_PUBLIC,
+26 | |     FSTREAM_MARKET,
+27 | |     FSTREAM_PUBLIC,
+28 | |     ORIGINS,
+29 | |     Driver,
+30 | |     FixedJitter,
+31 | |     LoggingTransport,
+32 | |     RecordingSink,
+33 | |     VirtualWaiter,
+34 | |     target_of,
+35 | | )
+36 | | from tests.unit.marketdata.owned_clock_support import OwnedTestClock, owned_test_clock
+37 | | from tests.unit.marketdata.support import RecordingMarketSourceWriter, NOW, make_policy, make_settings, run_async
+38 | | from trader.adapters.binance.parse_stream import BinanceStreamDecoder
+39 | | from trader.adapters.binance.stream_names import BinanceStreamCatalog
+40 | | from trader.marketdata.history import HistorySettings
+41 | | from trader.marketdata.session import HubConfig, HubParts, MarketHub
+42 | | from trader.marketdata.settings import MarketSettings
+43 | | from trader.marketdata.subscriptions import ConnectionKey
+44 | | from trader_domain.clock import (
+45 | |     NS_PER_MS,
+46 | |     NS_PER_S,
+47 | |     ClockOffsetPolicy,
+48 | |     ManualClock,
+49 | | )
+50 | | from trader_domain.contract_family import ContractRecord, ContractVenue, SessionGroup
+51 | | from trader_domain.market_models import (
+52 | |     BookTop,
+53 | |     BookTopBatch,
+54 | |     DataSource,
+55 | |     KlinePage,
+56 | |     Listing,
+57 | |     MarkPriceBatch,
+58 | |     MarkPriceTick,
+59 | |     SessionState,
+60 | |     SessionType,
+61 | |     TradingSchedule,
+62 | | )
+63 | | from trader_domain.market_quality import QualityPolicy
+64 | | from trader_domain.order_book import DepthSnapshot, Level
+   | |_________________________________________________________^
+65 |
+66 |   if TYPE_CHECKING:
+   |
+help: Organize imports
+   |
+36 | from tests.unit.marketdata.owned_clock_support import OwnedTestClock, owned_test_clock
+   - from tests.unit.marketdata.support import RecordingMarketSourceWriter, NOW, make_policy, make_settings, run_async
+37 + from tests.unit.marketdata.support import (
+38 +     NOW,
+39 +     RecordingMarketSourceWriter,
+40 +     make_policy,
+41 +     make_settings,
+42 +     run_async,
+43 + )
+44 | from trader.adapters.binance.parse_stream import BinanceStreamDecoder
+   |
+
+line-too-long: Line too long (113 > 100)
+  --> tests\unit\marketdata\hubrig.py:37:101
+   |
+35 | )
+36 | from tests.unit.marketdata.owned_clock_support import OwnedTestClock, owned_test_clock
+37 | from tests.unit.marketdata.support import RecordingMarketSourceWriter, NOW, make_policy, make_settings, run_async
+   |                                                                                                     ^^^^^^^^^^^^^
+38 | from trader.adapters.binance.parse_stream import BinanceStreamDecoder
+39 | from trader.adapters.binance.stream_names import BinanceStreamCatalog
+   |
+
+unsorted-imports: [*] Import block is un-sorted or un-formatted
+  --> tests\unit\marketdata\support.py:11:1
+   |
+ 9 |   """
+10 |
+11 | / import asyncio
+12 | | import gc
+13 | | from collections.abc import Callable, Coroutine
+14 | | from dataclasses import dataclass, field
+15 | | from decimal import Decimal
+16 | | from functools import cache
+17 | | from typing import Any, Final
+18 | |
+19 | | from tests.unit.domain.market_support import (
+20 | |     FETCHED_UTC_NS,
+21 | |     book_top,
+22 | |     load_capture,
+23 | |     make_coin_m_record,
+24 | |     make_record,
+25 | |     mark_tick,
+26 | | )
+27 | | from trader.config.keys import PHASE_3_HUB_KEYS, PHASE_3_KEYS
+28 | | from trader.marketdata.loopmon import LagMonitor
+29 | | from trader.marketdata.settings import MarketSettings
+30 | | from trader.marketdata.state import MarketStateStore, MarketViewImpl, Receipt
+31 | | from trader_domain.clock import (
+32 | |     NS_PER_MS,
+33 | |     NS_PER_S,
+34 | |     ClockOffsetState,
+35 | |     ManualClock,
+36 | |     OffsetEstimate,
+37 | |     OffsetReason,
+38 | | )
+39 | | from trader_domain.contract_family import ContractRecord, ContractVenue
+40 | | from trader_domain.market_models import BookTop, Listing, MarkPriceTick
+41 | | from trader_domain.market_ports import BookTopEvent, MarkPriceEvents
+42 | | from trader_domain.market_quality import QualityPolicy
+43 | | from trader_domain.market_source import (
+44 | |     MarketControlKind,
+45 | |     MarketSourcePublishStatus,
+46 | | )
+47 | | from trader_domain.candles import Timeframe
+   | |___________________________________________^
+help: Organize imports
+   |
+30 | from trader.marketdata.state import MarketStateStore, MarketViewImpl, Receipt
+31 + from trader_domain.candles import Timeframe
+32 | from trader_domain.clock import (
+--------------------------------------------------------------------------------
+47 | )
+   - from trader_domain.candles import Timeframe
+48 |
+   |
+
+unsorted-imports: [*] Import block is un-sorted or un-formatted
+  --> tests\unit\marketdata\test_owned_source_values.py:3:1
+   |
+ 1 |   """Real native originals and operation completion, including failed composites."""
+ 2 |
+ 3 | / import json
+ 4 | | from collections.abc import Callable
+ 5 | | from dataclasses import replace
+ 6 | | from typing import Any
+ 7 | |
+ 8 | | import pytest
+ 9 | |
+10 | | from tests.unit.ctl.market_source_support import BTC, COIN, ETH, USD, NativeWorld, native_world, listing_body
+11 | | from tests.unit.binance_read.scripted import response
+12 | | from tests.unit.marketdata.candlekit import make_history_settings, minute_bar
+13 | | from tests.unit.marketdata.support import receipt_at, run_async, tick, top_event, mark_event
+14 | | from trader.marketdata.state import SourceClass
+15 | | from trader_domain.candles import Timeframe
+16 | | from trader_domain.contract_family import SessionGroup
+17 | | from trader_domain.market_models import SessionState, SessionType
+18 | | from trader_domain.market_ports import KlineEvent, SessionEvent
+19 | | from trader_domain.market_source import (
+20 | |     MarketControlKind,
+21 | |     MarketSeriesSource,
+22 | |     MarketSourcePublishStatus,
+23 | |     OriginalTimeBasis,
+24 | | )
+25 | | from trader_domain.quality_publication import QualityPublicationStatus
+   | |______________________________________________________________________^
+help: Organize imports
+   |
+9  |
+   - from tests.unit.ctl.market_source_support import BTC, COIN, ETH, USD, NativeWorld, native_world, listing_body
+10 | from tests.unit.binance_read.scripted import response
+11 + from tests.unit.ctl.market_source_support import (
+12 +     BTC,
+13 +     COIN,
+14 +     ETH,
+15 +     USD,
+16 +     NativeWorld,
+17 +     listing_body,
+18 +     native_world,
+19 + )
+20 | from tests.unit.marketdata.candlekit import make_history_settings, minute_bar
+   - from tests.unit.marketdata.support import receipt_at, run_async, tick, top_event, mark_event
+21 + from tests.unit.marketdata.support import mark_event, receipt_at, run_async, tick, top_event
+22 | from trader.marketdata.state import SourceClass
+   |
+
+unused-import: [*] `dataclasses.replace` imported but unused
+ --> tests\unit\marketdata\test_owned_source_values.py:5:25
+  |
+3 | import json
+4 | from collections.abc import Callable
+5 | from dataclasses import replace
+  |                         ^^^^^^^
+6 | from typing import Any
+  |
+help: Remove unused import: `dataclasses.replace`
+  |
+4 | from collections.abc import Callable
+  - from dataclasses import replace
+5 | from typing import Any
+  |
+
+unused-import: [*] `tests.unit.ctl.market_source_support.ETH` imported but unused
+  --> tests\unit\marketdata\test_owned_source_values.py:10:61
+   |
+ 8 | import pytest
+ 9 |
+10 | from tests.unit.ctl.market_source_support import BTC, COIN, ETH, USD, NativeWorld, native_world, listing_body
+   |                                                             ^^^
+11 | from tests.unit.binance_read.scripted import response
+12 | from tests.unit.marketdata.candlekit import make_history_settings, minute_bar
+   |
+help: Remove unused import: `tests.unit.ctl.market_source_support.ETH`
+   |
+9  |
+   - from tests.unit.ctl.market_source_support import BTC, COIN, ETH, USD, NativeWorld, native_world, listing_body
+10 + from tests.unit.ctl.market_source_support import BTC, COIN, USD, NativeWorld, native_world, listing_body
+11 | from tests.unit.binance_read.scripted import response
+   |
+
+line-too-long: Line too long (109 > 100)
+  --> tests\unit\marketdata\test_owned_source_values.py:10:101
+   |
+ 8 | import pytest
+ 9 |
+10 | from tests.unit.ctl.market_source_support import BTC, COIN, ETH, USD, NativeWorld, native_world, listing_body
+   |                                                                                                     ^^^^^^^^^
+11 | from tests.unit.binance_read.scripted import response
+12 | from tests.unit.marketdata.candlekit import make_history_settings, minute_bar
+   |
+
+unused-import: [*] `tests.unit.marketdata.candlekit.minute_bar` imported but unused
+  --> tests\unit\marketdata\test_owned_source_values.py:12:68
+   |
+10 | from tests.unit.ctl.market_source_support import BTC, COIN, ETH, USD, NativeWorld, native_world, listing_body
+11 | from tests.unit.binance_read.scripted import response
+12 | from tests.unit.marketdata.candlekit import make_history_settings, minute_bar
+   |                                                                    ^^^^^^^^^^
+13 | from tests.unit.marketdata.support import receipt_at, run_async, tick, top_event, mark_event
+14 | from trader.marketdata.state import SourceClass
+   |
+help: Remove unused import: `tests.unit.marketdata.candlekit.minute_bar`
+   |
+11 | from tests.unit.binance_read.scripted import response
+   - from tests.unit.marketdata.candlekit import make_history_settings, minute_bar
+12 + from tests.unit.marketdata.candlekit import make_history_settings
+13 | from tests.unit.marketdata.support import receipt_at, run_async, tick, top_event, mark_event
+   |
+
+unused-import: [*] `trader_domain.market_ports.KlineEvent` imported but unused
+  --> tests\unit\marketdata\test_owned_source_values.py:18:40
+   |
+16 | from trader_domain.contract_family import SessionGroup
+17 | from trader_domain.market_models import SessionState, SessionType
+18 | from trader_domain.market_ports import KlineEvent, SessionEvent
+   |                                        ^^^^^^^^^^
+19 | from trader_domain.market_source import (
+20 |     MarketControlKind,
+   |
+help: Remove unused import: `trader_domain.market_ports.KlineEvent`
+   |
+17 | from trader_domain.market_models import SessionState, SessionType
+   - from trader_domain.market_ports import KlineEvent, SessionEvent
+18 + from trader_domain.market_ports import SessionEvent
+19 | from trader_domain.market_source import (
+   |
+
+unused-import: [*] `trader_domain.quality_publication.QualityPublicationStatus` imported but unused
+  --> tests\unit\marketdata\test_owned_source_values.py:25:47
+   |
+23 |     OriginalTimeBasis,
+24 | )
+25 | from trader_domain.quality_publication import QualityPublicationStatus
+   |                                               ^^^^^^^^^^^^^^^^^^^^^^^^
+help: Remove unused import: `trader_domain.quality_publication.QualityPublicationStatus`
+   |
+24 | )
+   - from trader_domain.quality_publication import QualityPublicationStatus
+25 |
+   |
+
+line-too-long: Line too long (103 > 100)
+   --> tests\unit\marketdata\test_owned_source_values.py:139:101
+    |
+137 |     assert native.quality is not None
+138 |     assert native.quality == actual
+139 |     assert {row.snapshot.record.symbol for row in native.quality.rows} == set(world.hub.view.symbols())
+    |                                                                                                     ^^^
+140 |     assert native.quality.time.judgment_utc_ns is None
+141 |     assert native.quality.time.evaluation_mono_ns == result.as_of_mono_ns
+    |
+
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+   --> tests\unit\marketdata\test_owned_source_values.py:230:5
+    |
+228 |     assert world.capture().series_source is MarketSeriesSource.NATIVE
+229 |     donor = native_world(history=make_history_settings()).hub._candle_store
+230 |     assert donor is not None and type(donor) is type(store)
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+231 |     world.hub.set_candle_source(donor)
+232 |     assert world.capture().series_source is MarketSeriesSource.DIAGNOSTIC_ONLY
+    |
+help: Break down assertion into multiple parts
+    |
+229 |     donor = native_world(history=make_history_settings()).hub._candle_store
+    -     assert donor is not None and type(donor) is type(store)
+230 +     assert donor is not None
+231 +     assert type(donor) is type(store)
+232 |     world.hub.set_candle_source(donor)
+    |
+
+too-many-return-statements: Too many return statements (8 > 6)
+   --> tests\unit\marketdata\test_owned_source_values.py:237:5
+    |
+237 | def _selection(world: NativeWorld, family: str) -> MarketSourcePublishStatus:
+    |     ^^^^^^^^^^
+238 |     writer = world.source.writer
+239 |     if family == "LISTING":
+    |
+
+line-too-long: Line too long (123 > 100)
+   --> tests\unit\marketdata\test_owned_source_values.py:262:101
+    |
+260 |         "LISTING": lambda: run_async(world.hub._universe.read_once(USD)),
+261 |         "SCHEDULE": lambda: run_async(world.hub._schedule.read_once()),
+262 |         "SESSION": lambda: world.hub._store.apply_session(SessionEvent("!tradingSession", state), receipt_at(world.clock)),
+    |                                                                                                     ^^^^^^^^^^^^^^^^^^^^^^^
+263 |         "CONNECTION": lambda: world.hub._store.mark_connection_down("fstream/public"),
+264 |         "INSTRUMENT": lambda: world.hub._store.invalidate_all("actual-producer-failure"),
+    |
+
+line-too-long: Line too long (154 > 100)
+   --> tests\unit\marketdata\test_owned_source_values.py:273:101
+    |
+273 | â€¦ESSION", "CONNECTION", "INSTRUMENT", "BOOK", "PROOF", "SERIES", "CANDLE_BINDING", "QUALITY"])
+    |                                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+274 | â€¦e_and_after_failed_mirror(
+275 | â€¦
+    |
+
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+   --> tests\unit\marketdata\test_owned_source_values.py:338:5
+    |
+336 |     _top(world, 102)
+337 |     row = next(item for item in world.capture().instruments if item.snapshot.record.symbol == BTC)
+338 |     assert row.snapshot.top is not None and row.snapshot.top.update_id == 102
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+help: Break down assertion into multiple parts
+    |
+337 |     row = next(item for item in world.capture().instruments if item.snapshot.record.symbol == BTC)
+    -     assert row.snapshot.top is not None and row.snapshot.top.update_id == 102
+338 +     assert row.snapshot.top is not None
+339 +     assert row.snapshot.top.update_id == 102
+    |
+
+unsorted-imports: [*] Import block is un-sorted or un-formatted
+  --> tests\unit\marketdata\test_publisher.py:12:1
+   |
+10 |   """
+11 |
+12 | / from collections.abc import Callable, Mapping, Sequence
+13 | | from dataclasses import dataclass, field, replace
+14 | |
+15 | | import pytest
+16 | |
+17 | | from tests.unit.domain.market_support import captured_listing
+18 | | from tests.unit.marketdata.hubrig import ASK_QTY, BID_QTY, ask_of, bid_of, mark_of
+19 | | from tests.unit.marketdata.support import RecordingMarketSourceWriter, estimate, make_clock, make_policy, make_settings
+20 | | from trader.marketdata.loopmon import LagMonitor, LoopLagMonitor
+21 | | from trader.marketdata.publisher import (
+22 | |     PUBLISH_PERIOD_NS,
+23 | |     UNIVERSE_MARK_LINK,
+24 | |     UNIVERSE_TOP_LINK,
+25 | |     CandleFactsSource,
+26 | |     PassResult,
+27 | |     PublisherParts,
+28 | |     ResumeTracker,
+29 | |     VerdictPublisher,
+30 | |     local_update_id,
+31 | |     mark_is_from_rest,
+32 | |     worst_input,
+33 | | )
+34 | | from trader.marketdata.state import MarketStateStore, Receipt, SourceClass
+35 | | from trader.marketdata.universe import UniverseTracker
+36 | | from trader_domain.candles import Timeframe, last_closed_open_ms
+37 | | from trader_domain.clock import NS_PER_MS, NS_PER_S, ManualClock, OffsetEstimate
+38 | | from trader_domain.contract_family import ContractRecord, ContractVenue
+39 | | from trader_domain.market_models import (
+40 | |     BookTop,
+41 | |     DataSource,
+42 | |     Listing,
+43 | |     MarkPriceTick,
+44 | |     SessionState,
+45 | |     SessionType,
+46 | |     SymbolSnapshot,
+47 | | )
+48 | | from trader_domain.market_ports import BookTopEvent, MarkPriceEvents, SessionEvent
+49 | | from trader_domain.market_quality import (
+50 | |     REST_RTT_SAMPLES,
+51 | |     BarLookup,
+52 | |     BookFacts,
+53 | |     ConnectionFacts,
+54 | |     DataState,
+55 | |     GlobalState,
+56 | |     InputKind,
+57 | |     InputVerdict,
+58 | |     LinkPhase,
+59 | |     NoTradeCode,
+60 | |     Reason,
+61 | |     RestProof,
+62 | |     RestRttWindow,
+63 | |     SeriesFacts,
+64 | |     SymbolVerdict,
+65 | |     status_of,
+66 | | )
+67 | | from trader_domain.order_book import BookState
+   | |______________________________________________^
+68 |
+69 |   S = NS_PER_S
+   |
+help: Organize imports
+   |
+18 | from tests.unit.marketdata.hubrig import ASK_QTY, BID_QTY, ask_of, bid_of, mark_of
+   - from tests.unit.marketdata.support import RecordingMarketSourceWriter, estimate, make_clock, make_policy, make_settings
+19 + from tests.unit.marketdata.support import (
+20 +     RecordingMarketSourceWriter,
+21 +     estimate,
+22 +     make_clock,
+23 +     make_policy,
+24 +     make_settings,
+25 + )
+26 | from trader.marketdata.loopmon import LagMonitor, LoopLagMonitor
+   |
+
+line-too-long: Line too long (119 > 100)
+  --> tests\unit\marketdata\test_publisher.py:19:101
+   |
+17 | from tests.unit.domain.market_support import captured_listing
+18 | from tests.unit.marketdata.hubrig import ASK_QTY, BID_QTY, ask_of, bid_of, mark_of
+19 | from tests.unit.marketdata.support import RecordingMarketSourceWriter, estimate, make_clock, make_policy, make_settings
+   |                                                                                                     ^^^^^^^^^^^^^^^^^^^
+20 | from trader.marketdata.loopmon import LagMonitor, LoopLagMonitor
+21 | from trader.marketdata.publisher import (
+   |
+
+unsorted-imports: [*] Import block is un-sorted or un-formatted
+  --> tests\unit\marketdata\test_reconcile.py:11:1
+   |
+ 9 |   """
+10 |
+11 | / import asyncio
+12 | | from dataclasses import dataclass, field, replace
+13 | | from decimal import Decimal
+14 | | from typing import Any
+15 | |
+16 | | import pytest
+17 | |
+18 | | import trader.marketdata.reconcile as reconcile_module
+19 | | from tests.unit.marketdata.hubrig import (
+20 | |     ASK_QTY,
+21 | |     BID_QTY,
+22 | |     FIRST_ID,
+23 | |     RestWorld,
+24 | |     S,
+25 | |     ask_of,
+26 | |     bid_of,
+27 | |     drive,
+28 | |     make_rest_world,
+29 | |     snapshot_of,
+30 | | )
+31 | | from tests.unit.marketdata.support import RecordingMarketSourceWriter, estimate, make_policy, make_settings, run_async
+32 | | from trader.marketdata.book_sync import SyncReason
+33 | | from trader.marketdata.loopmon import LagMonitor
+34 | | from trader.marketdata.reconcile import (
+35 | |     BAN_DEFAULT_WAIT_NS,
+36 | |     EARLY_PROOF_SPACING_NS,
+37 | |     EARLY_PROOF_WAIT_NS,
+38 | |     FAILURE_RETRY_NS,
+39 | |     FOLLOW_UP_SLACK_NS,
+40 | |     RECOVERY_WINDOW_NS,
+41 | |     ROWS_PER_SYMBOL,
+42 | |     THROTTLE_DEFAULT_WAIT_NS,
+43 | |     ProofLedger,
+44 | |     Reconciler,
+45 | |     ReconcileSettings,
+46 | |     RestRow,
+47 | |     Standing,
+48 | |     rows_for,
+49 | |     same_top,
+50 | |     standing_of,
+51 | | )
+52 | | from trader.marketdata.state import MarketStateStore, Receipt, SourceClass
+53 | | from trader.marketdata.universe import UniverseTracker
+54 | | from trader_domain.clock import NS_PER_MS
+55 | | from trader_domain.contract_family import ContractVenue
+56 | | from trader_domain.market_models import BookTop, DataSource
+57 | | from trader_domain.market_ports import BookTopEvent, MarketRestError, MarketRestFault
+58 | | from trader_domain.order_book import BookState, LocalOrderBook
+   | |______________________________________________________________^
+59 |
+60 |   USD = ContractVenue.USD_M
+   |
+help: Organize imports
+   |
+30 | )
+   - from tests.unit.marketdata.support import RecordingMarketSourceWriter, estimate, make_policy, make_settings, run_async
+31 + from tests.unit.marketdata.support import (
+32 +     RecordingMarketSourceWriter,
+33 +     estimate,
+34 +     make_policy,
+35 +     make_settings,
+36 +     run_async,
+37 + )
+38 | from trader.marketdata.book_sync import SyncReason
+   |
+
+line-too-long: Line too long (118 > 100)
+  --> tests\unit\marketdata\test_reconcile.py:31:101
+   |
+29 |     snapshot_of,
+30 | )
+31 | from tests.unit.marketdata.support import RecordingMarketSourceWriter, estimate, make_policy, make_settings, run_async
+   |                                                                                                     ^^^^^^^^^^^^^^^^^^
+32 | from trader.marketdata.book_sync import SyncReason
+33 | from trader.marketdata.loopmon import LagMonitor
+   |
+
+unsorted-imports: [*] Import block is un-sorted or un-formatted
+  --> tests\unit\marketdata\test_refresh.py:7:1
+   |
+ 5 |   """
+ 6 |
+ 7 | / import asyncio
+ 8 | | from collections.abc import Callable, Coroutine
+ 9 | | from dataclasses import dataclass, field
+10 | | from typing import Any
+11 | |
+12 | | import pytest
+13 | |
+14 | | from tests.unit.marketdata.hubrig import RestWorld, S, drive, make_rest_world
+15 | | from tests.unit.marketdata.support import RecordingMarketSourceWriter, estimate, make_policy, make_settings, run_async
+16 | | from trader.marketdata.loopmon import LagMonitor
+17 | | from trader.marketdata.refresh import (
+18 | |     BAN_DEFAULT_WAIT_NS,
+19 | |     FALLBACK_PERIOD_NS,
+20 | |     SCHEDULE_REFRESH_NS,
+21 | |     SESSION_FRESH_NS,
+22 | |     THROTTLE_DEFAULT_WAIT_NS,
+23 | |     MarkFallback,
+24 | |     ScheduleKeeper,
+25 | |     UniverseRefresher,
+26 | |     retry_wait_ns,
+27 | | )
+28 | | from trader.marketdata.state import ListingApplied, MarketStateStore, Receipt
+29 | | from trader.marketdata.universe import UniverseTracker, UniverseUpdate
+30 | | from trader_domain.contract_family import ContractVenue, SessionGroup
+31 | | from trader_domain.market_models import (
+32 | |     DataSource,
+33 | |     Listing,
+34 | |     SessionState,
+35 | |     SessionType,
+36 | |     TradingSchedule,
+37 | | )
+38 | | from trader_domain.market_ports import MarketRestError, MarketRestFault, SessionEvent
+   | |_____________________________________________________________________________________^
+39 |
+40 |   USD = ContractVenue.USD_M
+   |
+help: Organize imports
+   |
+14 | from tests.unit.marketdata.hubrig import RestWorld, S, drive, make_rest_world
+   - from tests.unit.marketdata.support import RecordingMarketSourceWriter, estimate, make_policy, make_settings, run_async
+15 + from tests.unit.marketdata.support import (
+16 +     RecordingMarketSourceWriter,
+17 +     estimate,
+18 +     make_policy,
+19 +     make_settings,
+20 +     run_async,
+21 + )
+22 | from trader.marketdata.loopmon import LagMonitor
+   |
+
+line-too-long: Line too long (118 > 100)
+  --> tests\unit\marketdata\test_refresh.py:15:101
+   |
+14 | from tests.unit.marketdata.hubrig import RestWorld, S, drive, make_rest_world
+15 | from tests.unit.marketdata.support import RecordingMarketSourceWriter, estimate, make_policy, make_settings, run_async
+   |                                                                                                     ^^^^^^^^^^^^^^^^^^
+16 | from trader.marketdata.loopmon import LagMonitor
+17 | from trader.marketdata.refresh import (
+   |
+
+line-too-long: Line too long (107 > 100)
+  --> tests\unit\marketdata\test_state_listing.py:41:101
+   |
+39 |     clock = make_clock()
+40 |     policy = make_policy()
+41 |     return MarketStateStore(clock, policy, LagMonitor(policy), source_writer=RecordingMarketSourceWriter())
+   |                                                                                                     ^^^^^^^
+
+unsorted-imports: [*] Import block is un-sorted or un-formatted
+  --> tests\unit\marketdata\test_state_marks.py:8:1
+   |
+ 6 |   """
+ 7 |
+ 8 | / from tests.unit.binance_market.support import family, load_mark_arrays
+ 9 | | from tests.unit.domain.market_support import kline_bar, make_record
+10 | | from tests.unit.marketdata.support import (
+11 | |     RecordingMarketSourceWriter,
+12 | |     EVENT_MS,
+13 | |     MS,
+14 | |     World,
+15 | |     full_universe,
+16 | |     listing_of,
+17 | |     make_clock,
+18 | |     make_policy,
+19 | |     make_world,
+20 | |     mark_event,
+21 | |     receipt_at,
+22 | |     tick,
+23 | | )
+24 | | from trader.adapters.binance.parse_stream import BinanceStreamDecoder
+25 | | from trader.marketdata.loopmon import LagMonitor
+26 | | from trader.marketdata.state import ApplyResult, MarkApply, MarketStateStore, Receipt
+27 | | from trader_domain.contract_family import ContractFamily, SessionGroup
+28 | | from trader_domain.market_models import DataSource, SessionType
+29 | | from trader_domain.market_ports import KlineEvent, MarkPriceEvents, SessionEvent
+30 | | from trader_domain.stream_seam import StreamFrame
+   | |_________________________________________________^
+31 |
+32 |   CONNECTION = "fstream/market"
+   |
+help: Organize imports
+   |
+10 | from tests.unit.marketdata.support import (
+   -     RecordingMarketSourceWriter,
+11 |     EVENT_MS,
+12 |     MS,
+13 +     RecordingMarketSourceWriter,
+14 |     World,
+   |
+
+unsorted-imports: [*] Import block is un-sorted or un-formatted
+  --> tests\unit\marketdata\test_state_tops.py:8:1
+   |
+ 6 |   """
+ 7 |
+ 8 | / from decimal import Decimal
+ 9 | | from typing import Any
+10 | |
+11 | | import pytest
+12 | |
+13 | | from tests.unit.binance_market.support import load_runs
+14 | | from tests.unit.marketdata.support import (
+15 | |     RecordingMarketSourceWriter,
+16 | |     EVENT_MS,
+17 | |     MS,
+18 | |     S,
+19 | |     World,
+20 | |     full_universe,
+21 | |     make_clock,
+22 | |     make_policy,
+23 | |     make_world,
+24 | |     receipt_at,
+25 | |     small_universe,
+26 | |     top_event,
+27 | | )
+28 | | from trader.adapters.binance.parse_stream import BinanceStreamDecoder
+29 | | from trader.marketdata.loopmon import LagMonitor
+30 | | from trader.marketdata.state import (
+31 | |     COIN_M_VENUE_TAG,
+32 | |     USD_M_VENUE_TAG,
+33 | |     ApplyResult,
+34 | |     MarketStateStore,
+35 | |     Receipt,
+36 | |     SourceClass,
+37 | | )
+38 | | from trader_domain.market_models import DataSource
+39 | | from trader_domain.market_ports import BookTopEvent
+   | |___________________________________________________^
+40 |
+41 |   CONNECTION = "fstream/public"
+   |
+help: Organize imports
+   |
+14 | from tests.unit.marketdata.support import (
+   -     RecordingMarketSourceWriter,
+15 |     EVENT_MS,
+16 |     MS,
+17 +     RecordingMarketSourceWriter,
+18 |     S,
+   |
+
+line-too-long: Line too long (108 > 100)
+   --> tests\unit\marketdata\test_view.py:247:101
+    |
+245 |     clock = make_clock()
+246 |     policy = make_policy()
+247 |     store = MarketStateStore(clock, policy, LagMonitor(policy), source_writer=RecordingMarketSourceWriter())
+    |                                                                                                     ^^^^^^^^
+248 |     for listing in full_universe():
+249 |         store.set_listing(listing)
+    |
+
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+   --> tests\unit\risk\test_market_source.py:117:5
+    |
+115 |     monkeypatch.setattr(ContractRecord, "model_validate", classmethod(validate))
+116 |     _top(world)
+117 |     assert winner and winner[0] == world.finance()
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+118 |     assert world.source.writer.publish_instrument(BTC) is MarketSourcePublishStatus.STALE
+119 |     frame = world.capture()
+    |
+help: Break down assertion into multiple parts
+    |
+116 |     _top(world)
+    -     assert winner and winner[0] == world.finance()
+117 +     assert winner
+118 +     assert winner[0] == world.finance()
+119 |     assert world.source.writer.publish_instrument(BTC) is MarketSourcePublishStatus.STALE
+    |
+
+Found 35 errors.
+[*] 19 fixable with the `--fix` option.

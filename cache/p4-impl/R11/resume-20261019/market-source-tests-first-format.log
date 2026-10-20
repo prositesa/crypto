@@ -1,0 +1,305 @@
+unformatted: File would be reformatted
+   --> tests\integration\marketdata\replay.py:55:43
+    |
+54  | from tests.unit.marketdata.owned_clock_support import owned_test_clock
+    - from tests.unit.marketdata.support import RecordingMarketSourceWriter, NOW, make_policy, make_settings, run_async
+55  + from tests.unit.marketdata.support import (
+56  +     RecordingMarketSourceWriter,
+57  +     NOW,
+58  +     make_policy,
+59  +     make_settings,
+60  +     run_async,
+61  + )
+62  | from trader.adapters.binance.parse_stream import BinanceStreamDecoder
+--------------------------------------------------------------------------------
+225 |             source_writer=RecordingMarketSourceWriter(),
+    -                 )
+226 +         )
+227 |         config = HubConfig(settings=settings, policy=policy, origins=ORIGINS, history=None)
+    |
+
+unformatted: File would be reformatted
+   --> tests\unit\ctl\market_source_support.py:69:1
+    |
+68  |         """Execute actual HTTP parsing and the real listing composite."""
+69  +
+70  |         async def read() -> None:
+--------------------------------------------------------------------------------
+103 | def native_world(
+    -     *, history: HistorySettings | None = None,
+104 +     *,
+105 +     history: HistorySettings | None = None,
+106 |     candles: CandleFactsSource | None = None,
+--------------------------------------------------------------------------------
+124 |     bundle = BinanceClockBundle(
+    -         settings=settings, transport=http, clock=clock,
+    -         budgets=default_budgets(settings, clock), states=(case[3],),
+125 +         settings=settings,
+126 +         transport=http,
+127 +         clock=clock,
+128 +         budgets=default_budgets(settings, clock),
+129 +         states=(case[3],),
+130 |         ledgers=(empty_ledger(case[0].book),),
+--------------------------------------------------------------------------------
+134 |     parts = HubParts(
+    -         transport=streams, catalog=BinanceStreamCatalog(), decoder=BinanceStreamDecoder(),
+    -         rest=bundle.metered_rest, clock_service=bundle.service, clock=clock,
+    -         waiter=VirtualWaiter(clock), jitter=FixedJitter(1.0), rate_sink=RecordingSink(),
+    -         candles=candles, source_writer=source.writer,
+135 +         transport=streams,
+136 +         catalog=BinanceStreamCatalog(),
+137 +         decoder=BinanceStreamDecoder(),
+138 +         rest=bundle.metered_rest,
+139 +         clock_service=bundle.service,
+140 +         clock=clock,
+141 +         waiter=VirtualWaiter(clock),
+142 +         jitter=FixedJitter(1.0),
+143 +         rate_sink=RecordingSink(),
+144 +         candles=candles,
+145 +         source_writer=source.writer,
+146 |     )
+147 |     config = HubConfig(
+    -         settings=make_settings(), policy=make_policy(), origins=ORIGINS, history=history,
+148 +         settings=make_settings(),
+149 +         policy=make_policy(),
+150 +         origins=ORIGINS,
+151 +         history=history,
+152 |     )
+    |
+
+unformatted: File would be reformatted
+   --> tests\unit\ctl\test_market_source_wiring.py:59:81
+    |
+58  | @pytest.mark.parametrize("changed", ["clock", "service", "rest", "writer", "foreign-hub"])
+    - def test_bind_refuses_equal_or_foreign_native_graph_before_positive_publication(changed: str) -> None:
+59  + def test_bind_refuses_equal_or_foreign_native_graph_before_positive_publication(
+60  +     changed: str,
+61  + ) -> None:
+62  |     world, foreign = native_world(bind=False), native_world()
+--------------------------------------------------------------------------------
+66  |         substitutions: dict[str, object] = {
+    -             "clock": ManualClock(world.clock.now_utc_ns(), start_monotonic_ns=world.clock.monotonic_ns()),
+67  +             "clock": ManualClock(
+68  +                 world.clock.now_utc_ns(), start_monotonic_ns=world.clock.monotonic_ns()
+69  +             ),
+70  |             "service": foreign.bundle.service,
+71  |             "rest": foreign.bundle.metered_rest,
+72  |             "writer": foreign.source.writer,
+73  |         }
+    -         field = {"clock": "clock", "service": "clock_service", "rest": "rest", "writer": "source_writer"}[changed]
+74  +         field = {
+75  +             "clock": "clock",
+76  +             "service": "clock_service",
+77  +             "rest": "rest",
+78  +             "writer": "source_writer",
+79  +         }[changed]
+80  |         parts = replace(world.parts, **{field: substitutions[changed]})
+--------------------------------------------------------------------------------
+116 |     assert {name for name in dir(MarketViewImpl) if not name.startswith("_")} == {
+    -         "book", "global_verdict", "symbol", "symbols", "verdict",
+117 +         "book",
+118 +         "global_verdict",
+119 +         "symbol",
+120 +         "symbols",
+121 +         "verdict",
+122 |     }
+    |
+
+unformatted: File would be reformatted
+  --> tests\unit\marketdata\hubkit.py:27:43
+   |
+26 | from tests.unit.domain.market_support import FETCHED_UTC_NS, captured_listing
+   - from tests.unit.marketdata.support import RecordingMarketSourceWriter, NOW, estimate, make_policy, make_settings
+27 + from tests.unit.marketdata.support import (
+28 +     RecordingMarketSourceWriter,
+29 +     NOW,
+30 +     estimate,
+31 +     make_policy,
+32 +     make_settings,
+33 + )
+34 | from trader.adapters.binance.parse_stream import BinanceStreamDecoder
+   |
+
+unformatted: File would be reformatted
+   --> tests\unit\marketdata\hubrig.py:37:43
+    |
+36  | from tests.unit.marketdata.owned_clock_support import OwnedTestClock, owned_test_clock
+    - from tests.unit.marketdata.support import RecordingMarketSourceWriter, NOW, make_policy, make_settings, run_async
+37  + from tests.unit.marketdata.support import (
+38  +     RecordingMarketSourceWriter,
+39  +     NOW,
+40  +     make_policy,
+41  +     make_settings,
+42  +     run_async,
+43  + )
+44  | from trader.adapters.binance.parse_stream import BinanceStreamDecoder
+--------------------------------------------------------------------------------
+634 |         source_writer=RecordingMarketSourceWriter(),
+    -             )
+635 +     )
+636 |     config = HubConfig(settings=settings, policy=policy, origins=ORIGINS, history=history)
+    |
+
+unformatted: File would be reformatted
+   --> tests\unit\marketdata\support.py:121:1
+    |
+120 |
+121 +
+122 | S: Final = NS_PER_S
+    |
+
+unformatted: File would be reformatted
+   --> tests\unit\marketdata\test_hub_candles.py:136:5
+    |
+135 |         source_writer=rig.parts.source_writer,
+    -             )
+136 +     )
+137 |     config = HubConfig(
+    |
+
+unformatted: File would be reformatted
+   --> tests\unit\marketdata\test_owned_source_values.py:10:50
+    |
+9   |
+    - from tests.unit.ctl.market_source_support import BTC, COIN, ETH, USD, NativeWorld, native_world, listing_body
+10  + from tests.unit.ctl.market_source_support import (
+11  +     BTC,
+12  +     COIN,
+13  +     ETH,
+14  +     USD,
+15  +     NativeWorld,
+16  +     native_world,
+17  +     listing_body,
+18  + )
+19  | from tests.unit.binance_read.scripted import response
+--------------------------------------------------------------------------------
+38  |         top_event(update_id=update_id, event_ms=world.clock.now_utc_ns() // 1_000_000),
+    -         receipt_at(world.clock), source_class=SourceClass.REALTIME, connection="fstream/public",
+39  +         receipt_at(world.clock),
+40  +         source_class=SourceClass.REALTIME,
+41  +         connection="fstream/public",
+42  |     )
+--------------------------------------------------------------------------------
+120 |         mark_event(tick(event_ms=world.clock.now_utc_ns() // 1_000_000)),
+    -         receipt, connection="fstream/market",
+121 +         receipt,
+122 +         connection="fstream/market",
+123 |     )
+--------------------------------------------------------------------------------
+149 |     assert native.quality == actual
+    -     assert {row.snapshot.record.symbol for row in native.quality.rows} == set(world.hub.view.symbols())
+150 +     assert {row.snapshot.record.symbol for row in native.quality.rows} == set(
+151 +         world.hub.view.symbols()
+152 +     )
+153 |     assert native.quality.time.judgment_utc_ns is None
+--------------------------------------------------------------------------------
+274 |         "SCHEDULE": lambda: run_async(world.hub._schedule.read_once()),
+    -         "SESSION": lambda: world.hub._store.apply_session(SessionEvent("!tradingSession", state), receipt_at(world.clock)),
+275 +         "SESSION": lambda: world.hub._store.apply_session(
+276 +             SessionEvent("!tradingSession", state), receipt_at(world.clock)
+277 +         ),
+278 |         "CONNECTION": lambda: world.hub._store.mark_connection_down("fstream/public"),
+--------------------------------------------------------------------------------
+287 |
+    - @pytest.mark.parametrize("family", ["LISTING", "SCHEDULE", "SESSION", "CONNECTION", "INSTRUMENT", "BOOK", "PROOF", "SERIES", "CANDLE_BINDING", "QUALITY"])
+288 + @pytest.mark.parametrize(
+289 +     "family",
+290 +     [
+291 +         "LISTING",
+292 +         "SCHEDULE",
+293 +         "SESSION",
+294 +         "CONNECTION",
+295 +         "INSTRUMENT",
+296 +         "BOOK",
+297 +         "PROOF",
+298 +         "SERIES",
+299 +         "CANDLE_BINDING",
+300 +         "QUALITY",
+301 +     ],
+302 + )
+303 | def test_every_actual_family_refuses_old_selector_during_close_and_after_failed_mirror(
+    -     monkeypatch: pytest.MonkeyPatch, family: str,
+304 +     monkeypatch: pytest.MonkeyPatch,
+305 +     family: str,
+306 | ) -> None:
+    |
+
+unformatted: File would be reformatted
+  --> tests\unit\marketdata\test_publisher.py:19:43
+   |
+18 | from tests.unit.marketdata.hubrig import ASK_QTY, BID_QTY, ask_of, bid_of, mark_of
+   - from tests.unit.marketdata.support import RecordingMarketSourceWriter, estimate, make_clock, make_policy, make_settings
+19 + from tests.unit.marketdata.support import (
+20 +     RecordingMarketSourceWriter,
+21 +     estimate,
+22 +     make_clock,
+23 +     make_policy,
+24 +     make_settings,
+25 + )
+26 | from trader.marketdata.loopmon import LagMonitor, LoopLagMonitor
+   |
+
+unformatted: File would be reformatted
+  --> tests\unit\marketdata\test_reconcile.py:31:43
+   |
+30 | )
+   - from tests.unit.marketdata.support import RecordingMarketSourceWriter, estimate, make_policy, make_settings, run_async
+31 + from tests.unit.marketdata.support import (
+32 +     RecordingMarketSourceWriter,
+33 +     estimate,
+34 +     make_policy,
+35 +     make_settings,
+36 +     run_async,
+37 + )
+38 | from trader.marketdata.book_sync import SyncReason
+   |
+
+unformatted: File would be reformatted
+  --> tests\unit\marketdata\test_refresh.py:15:43
+   |
+14 | from tests.unit.marketdata.hubrig import RestWorld, S, drive, make_rest_world
+   - from tests.unit.marketdata.support import RecordingMarketSourceWriter, estimate, make_policy, make_settings, run_async
+15 + from tests.unit.marketdata.support import (
+16 +     RecordingMarketSourceWriter,
+17 +     estimate,
+18 +     make_policy,
+19 +     make_settings,
+20 +     run_async,
+21 + )
+22 | from trader.marketdata.loopmon import LagMonitor
+   |
+
+unformatted: File would be reformatted
+  --> tests\unit\marketdata\test_state_listing.py:41:29
+   |
+40 |     policy = make_policy()
+   -     return MarketStateStore(clock, policy, LagMonitor(policy), source_writer=RecordingMarketSourceWriter())
+41 +     return MarketStateStore(
+42 +         clock, policy, LagMonitor(policy), source_writer=RecordingMarketSourceWriter()
+43 +     )
+44 |
+   |
+
+unformatted: File would be reformatted
+   --> tests\unit\marketdata\test_view.py:247:30
+    |
+246 |     policy = make_policy()
+    -     store = MarketStateStore(clock, policy, LagMonitor(policy), source_writer=RecordingMarketSourceWriter())
+247 +     store = MarketStateStore(
+248 +         clock, policy, LagMonitor(policy), source_writer=RecordingMarketSourceWriter()
+249 +     )
+250 |     for listing in full_universe():
+    |
+
+unformatted: File would be reformatted
+  --> tests\unit\risk\test_market_source.py:31:33
+   |
+30 |         top_event(update_id=update_id, event_ms=world.clock.now_utc_ns() // 1_000_000),
+   -         receipt_at(world.clock), source_class=SourceClass.REALTIME, connection="fstream/public",
+31 +         receipt_at(world.clock),
+32 +         source_class=SourceClass.REALTIME,
+33 +         connection="fstream/public",
+34 |     )
+   |
+
+14 files would be reformatted, 2 files already formatted

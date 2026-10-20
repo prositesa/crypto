@@ -1,0 +1,41 @@
+{
+  "schema": "same-r11-dispatch-full-gate-tools-interim-v1",
+  "at": "2026-10-20T20:22:31.896Z",
+  "head": "8d36ea75b2ca950b2347ff0ed47fef746d491abc",
+  "tools_sha256": "db7444d6bed7cd16074ae2b8794fee7352a56564e40754535eefc15f061f98e3",
+  "baseline_tools_sha256": "cf0dc4893b7a4e265e663d447b6f91c58d5eed5c1e54609d71055d45934ebc70",
+  "mypy6ExactlyPriorKnown": true,
+  "otherStepsAllExit0": true,
+  "steps": {
+    "snapshot": {
+      "exit": 0,
+      "seconds": 7
+    },
+    "install": {
+      "exit": 0,
+      "seconds": 2.2
+    },
+    "ruff-check": {
+      "exit": 0,
+      "seconds": 0.1
+    },
+    "ruff-format": {
+      "exit": 0,
+      "seconds": 0
+    },
+    "mypy": {
+      "exit": 1,
+      "seconds": 1.7
+    },
+    "lint-imports": {
+      "exit": 0,
+      "seconds": 0.4
+    },
+    "lock-verify": {
+      "exit": 0,
+      "seconds": 0.3
+    }
+  },
+  "pytestLegs": "RUNNING_FULL_GATE_NOT_ACCEPTED",
+  "featureAccepted": false
+}

@@ -1,6 +1,6 @@
 {
   "status": "FINITE_CACHE_PROPOSAL_NOT_ADOPTED_NO_CODE_AUTHORIZATION",
-  "utc": "2026-10-20T04:47:49.572012+00:00",
+  "utc": "2026-10-20T04:53:20.358111+00:00",
   "purpose": "Own the distinct existing actual Binance risk-filter read on the existing market child, without a generic collector, new HTTP operation, fake typed completion or current ENTRY grant.",
   "source_paths": [
     "src/trader_domain/market_source.py",
@@ -57,10 +57,11 @@
   },
   "native_binding": [
     "Extend BinanceMarketSource._registry with EXACT self._bundle.market and its actual _source_operations once; operations._owner IS that client and sink binds once to this source. Initial _bind receives the complete actual operations tuple; client operation active during bind refuses. An earlier unbound read is not imported retrospectively: risk_listings starts empty.",
-    "Validate the actual factory graph: exact BinanceMarketClient object IS bundle.market, client._client IS bundle._raw_client, client._clock IS bundle._clock, and every budget object is identical to the bundle/raw client budget for its native HostKind. Reuse existing raw ReadClient.require_clock_binding with the actual bundle settings/borrowed transport/stable handler/read-only exchange source; require actual unsigned raw client. Never create or donate another client/meter/window.",
+    "Validate the actual factory graph: exact BinanceMarketClient object IS bundle.market, client._client IS bundle._raw_client, client._clock IS bundle._clock, and every budget object is identical to the bundle/raw client budget for its native HostKind. Reuse existing raw ReadClient.require_clock_binding with the actual bundle settings/borrowed transport/stable handler/read-only exchange source; require actual unsigned raw client. Never create or donate another client/meter/window. Require raw._signer is None explicitly: require_clock_binding permits a matching signer but the actual fixed raw producer is unsigned. Compare exact budget key sets and each budget object identity; mapping-object identity or equality/copies are not proof.",
     "At bind validate concrete method identities without invoking them. At each actual risk read BEGIN: recognize exact registered actual client/operations/callsite/native segment first; perform the latest-root risk-scope close next; ONLY THEN validate fixed collaborators/methods before _get or any physical request. Repeat identity checks at terminal before and after strict copy. The exact method set includes BinanceMarketClient.fetch_instrument_risk, _get, _rows AND _whole, plus the actual bound ReadClient.get. _get dispatches raw get and _rows dispatches _whole, so omitting either permits callback substitution. Check exact bound self/function, not callable/equality alone. Retain captured actual exchange_now callback identity; do not invoke it for this validation. No generic validator/framework or old raw require_clock_binding behavior change.",
     "Add exactly one registered terminal callsite BinanceMarketClient.fetch_instrument_risk with family RISK_LISTING and segment key. _risk_listing_updates pulls ONLY this exact registered client transient slot, checks slot invocation IS actual invocation and operations._current, and stages the full detached leaf. It never calls fetch again or consults a getter that reconstructs favorable current data.",
-    "Do not move callback-capable binding validation ahead of the recognized actual risk-scope close. Existing _SourceOperations._begin catches a sink exception by marking/ending invocation but does NOT call sink._source_abort; a validation error must therefore encounter an already-published close. Unknown/foreign invocation or invalid segment is rejected before any trusted source event, not accepted as a way to close arbitrary scopes."
+    "Do not move callback-capable binding validation ahead of the recognized actual risk-scope close. Existing _SourceOperations._begin catches a sink exception by marking/ending invocation but does NOT call sink._source_abort; a validation error must therefore encounter an already-published close. Unknown/foreign invocation or invalid segment is rejected before any trusted source event, not accepted as a way to close arbitrary scopes.",
+    "Keep the actual terminal slot reference in _risk_validation_slots[invocation] BEFORE any leaf copy and release it in try/finally across updates/staging/consume. The final _source_validate must compare client current slot IS held original slot, not merely reread an equal current tuple. Existing generic operation/writer protocols remain unchanged; use the narrow private validation protocol only for RISK_LISTING."
   ],
   "ordered_producer_path": [
     {
@@ -81,12 +82,12 @@
     {
       "step": 4,
       "event": "Actual successful terminal",
-      "rule": "Expose actual invocation+actual parsed listing only in the private transient slot; call ops._complete(inv). Bridge pulls/stages only that slot; strict validation/copy and candidate map/Root allocation are outside lock. Check the slot/producer identity again after callback-capable validation. Exact terminal method/collaborator checks include _whole and raw ReadClient.get, and actual current operations must remain the registered client operations; a method/graph substitution cannot turn a returned equal DTO into a producer terminal."
+      "rule": "Expose actual invocation+actual parsed listing only in the private transient slot; call ops._complete(inv). Bridge pulls/stages only that slot; strict validation/copy and candidate map/Root allocation are outside lock. Check the slot/producer identity again after callback-capable validation. Exact terminal method/collaborator checks include _whole and raw ReadClient.get, and actual current operations must remain the registered client operations; a method/graph substitution cannot turn a returned equal DTO into a producer terminal. Hold this actual transient slot reference in bridge _risk_validation_slots keyed by invocation BEFORE the first leaf copy, and finally pop across stage/consume/success/stale/raise. Final native validation after controller preparation compares current slot IS this held reference."
     },
     {
       "step": 5,
       "event": "Single existing publish CAS",
-      "rule": "Use existing _claim/_valid/_MarketDelta/_publish. Under lock require exact original predecessor Root, registered actual operations/completion validity, and unchanged owner. Install one prebuilt Root or return STALE. Never recapture/rebase/retry or manufacture a newer predecessor. Consume/discard attempt on either outcome."
+      "rule": "Use existing _claim/_valid/_MarketDelta/_publish. Controller performs its last strict copy, update/map/fence/candidate allocations OFFLOCK. For ONLY RISK_LISTING, call fixed operations._validate_risk_listing(invocation) immediately AFTER all that work and immediately BEFORE actual Lock; it delegates only to established native sink._source_validate with held actual terminal identity and fixed methods/collaborators. No callback parameters/flags/new reads or healing. Then under Lock retain old exact originalRoot/owner/registered completion identities and one CAS. Never recapture/rebase/retry. Consume/discard attempt on either result; legacy families retain their original path."
     },
     {
       "step": 6,
@@ -133,7 +134,11 @@
     "Caller original return/captured leaf alias attacks cannot mutate owner; paired missing original defaults/bool/native/extras refused before reconstruction; capture performs no clock/network/read/restamp.",
     "Old unbound standalone/parser behavior and captured goldens preserved; actual prebind read is not imported at native bind. No false ENTRY/quality/fees/guard acceptance.",
     "Genuine bound-client __init__ reentry after a real published risk listing: assert RuntimeError before any argument/budget callback and before any original client/ops/counter assignment; exact Root and registered ops/sink/raw client/clock/budget/settings/handler/diagnostics and historical leaf remain unchanged. A TypeError alone is not this proof. Unbound/prebind reentry compatibility remains explicitly covered.",
-    "After genuine published risk data, substitute each listed concrete method (including actual raw ReadClient.get and client._whole). Invoke the retained real producer path: recognized scope must be closed before failure, no new physical request or callback success, no positive completion. Pre-/post-copy collaborator substitution likewise leaves closed state and preserves actual later winner leaves."
+    "After genuine published risk data, substitute each listed concrete method (including actual raw ReadClient.get and client._whole). Invoke the retained real producer path: recognized scope must be closed before failure, no new physical request or callback success, no positive completion. Pre-/post-copy collaborator substitution likewise leaves closed state and preserves actual later winner leaves.",
+    "Real parsed risk read plus a delegated original final controller strict-copy hook that substitutes raw.get or client._whole AFTER bridge copy checks: fixed final offlock validator must reject before CAS, leave scope closed and no positive install, and clear ephemeral held entry. Do not use a donated Root/completion/typed result.",
+    "A delegated real last candidate/map allocation callback that changes held transient identity or a concrete collaborator is likewise detected by the final check, not only early bridge validation. Assert exact held-slot IS checks, no healing/fresh recapture, and all actual winner leaves preserved.",
+    "Observe the SAME actual publication lock: final native validation executes after all candidate/copy work and outside lock; under lock remains identity-only CAS. Legacy families do not invoke the new validator. Narrow private protocol does not require changed old controlled Writer fixtures.",
+    "Success, STALE, cancellation, structural failure and nested actual attempts leave _risk_validation_slots empty for ended invocations; an inner entry cannot erase or replace the held outer entry or revive a consumed attempt."
   ],
   "actual_source_references": {
     "existing_client": "src/trader/adapters/binance/market_client.py:428",
@@ -236,19 +241,31 @@
     "Adopt exactly 4 source paths/client internal hook rather than pretending returned public DTO is a terminal.",
     "Adopt explicit close-on-every-bound-risk-refresh semantics/new RISK_LISTING enum+RISK_LISTING_REFRESH cause.",
     "Adopt separate historical capture with unchanged MarketSourceFrame shape; no current InstrumentSource claim.",
-    "Adopt narrow bound-only constructor guard and complete method-set validation AFTER recognized risk close; no old unbound behavior or general SourceOperations semantics change."
+    "Adopt narrow bound-only constructor guard and complete method-set validation AFTER recognized risk close; no old unbound behavior or general SourceOperations semantics change.",
+    "Adopt exact fixed final OFFLOCK validation after all controller copies/allocations and before Lock, with narrow _RiskListingValidationSink/_validate_risk_listing and ephemeral original held-slot identities. No generic writer protocol expansion or optional callback authority."
   ],
-  "revision": 2,
+  "revision": 3,
   "previous_proposal": {
-    "json_sha256": "b0ca720898c680e1f20ea61cb7f7befd65d74785f50a5b4f1d60e73da7c20975",
-    "md_sha256": "1bc1a2c6c425da88654f41cd1ee7d6e0e2d3d575d3885432d2922e70c5e28bb8",
-    "history": ".cache\\p4-impl\\R11\\resume-20261019\\risk-instrument-source-api-history\\pre-bound-reentry-b0ca7208",
-    "method": "EXACT_BYTES_COPIED_AND_HASH_CHECKED_BEFORE_IN_PLACE_AMENDMENT"
+    "json_sha256": "534e637c7af4ba55adda7d05cfd19f0e559a4dd2708993bab2dec0923f388e35",
+    "md_sha256": "7cc8b6b33090108609283926d5c13d3d5c4cb463853f01adeb45de9573db4cc9",
+    "history": ".cache\\p4-impl\\R11\\resume-20261019\\risk-instrument-source-api-history\\pre-final-validation-534e637c",
+    "method": "EXACT_BYTES_COPIED_AND_CHECKED_BEFORE_IN_PLACE_V3"
   },
   "amendment": {
     "scope": "Bound-only constructor failfast, complete concrete method identity set, and recognized-close-before-validation ordering. No source/test edits/runtime.",
     "authorizations": "Parent explicitly authorized this cache-only amendment after root and native peer source read.",
     "bound_constructor_guard": "FIRST operation in BinanceMarketClient.__init__, before budget iteration, original validation or field/counter assignment: inspect existing _source_operations without reconstruction; if type(existing) IS _SourceOperations AND existing._sink is not None, raise RuntimeError before ANY constructor work. Preserve the actual old client/root/ops/sink/collaborators/diagnostics. All old unbound/prebind __init__ behavior is deliberately unchanged; no generic once-ever constructor ban.",
     "not_general_reflection_defense": "This closes the actual public constructor reentry path in the trusted bound composition, not arbitrary external writes to private fields or arbitrary code execution. Foreign fabricated invocation is never authority."
+  },
+  "final_offlock_validation": {
+    "adopted_direction": "Parent selected RI04 fixed final validation; this proposal amendment is cache-only, not source implementation/claim.",
+    "problem": "Native bridge pre/post-copy checks occur BEFORE controller._publish performs its final strict copy and candidate/map allocations. A callback there can replace a concrete method/collaborator without a Root publication. Original final CAS identities alone do not detect that substitution.",
+    "L0_private_protocol": "Add private _RiskListingValidationSink Protocol with _source_validate(invocation: _ProducerInvocation) -> None. KEEP existing general MarketSourceWriter and _OperationSink requirements unchanged so old controlled Writer implementations need no fifth source/test path.",
+    "Ops_method": "Add _SourceOperations._validate_risk_listing(self, invocation: _ProducerInvocation) -> None. Require the exact current invocation of ONLY the new RISK_LISTING family, own operations and established non-None sink; delegate via narrow private _RiskListingValidationSink cast to that already fixed registered sink. No optional callback argument, bool flag, generic provider/plugin, donated DTO or new read.",
+    "controller_call": "ONLY when invocation.family is RISK_LISTING, call operations._validate_risk_listing(invocation) AFTER controller._publish has completed every strict _copy_market_value, _changed/map allocation, fence/candidate construction and any other fallible candidate preparation, immediately BEFORE entering the actual existing publication lock. No further callback-capable copy/validation/allocation is allowed between this check and Lock. Other legacy families take their original path.",
+    "under_lock": "The current old identity/completion validity/owner/originalRoot CAS checks ONLY. Do not move native validation, method lookup, clocks, copies or provider calls under Lock. A genuine governing publication while waiting still makes CAS STALE.",
+    "native_held_identity": "BinanceMarketSource owns ephemeral _risk_validation_slots: dict[_ProducerInvocation, object]. At actual RISK_LISTING _source_complete entry, capture the actual registered client transient slot reference and store it keyed by THAT actual invocation BEFORE the first leaf copy or update preparation. Enclose updates/staging/consume in try/finally and pop this exact entry on success/STALE/raise. Nested invocations use distinct identity keys; no retained history/leak or mutation of an outer entry.",
+    "native_validator": "BinanceMarketSource._source_validate(invocation) -> None is a fixed pure validation method. Require the expected held entry exists, actual client current transient slot IS that held slot, slot invocation IS invocation, own current registered operations/producer identity, and the complete fixed native collaborator + concrete method set (fetch_instrument_risk/_get/_rows/_whole/raw ReadClient.get). Check actual unsigned raw._signer is None and EXACT budget key sets/object identities, not mapping identity/equality. No HTTP/time/source read, parser, graph clone, new projection, healing/rebase or fresh transient lookup accepted as authority.",
+    "failure": "Validation error propagates out of native consume, finally removes held entry, Ops._complete abort closes only its actual risk scope over latest Root. No positive install; already existing historical leaf is preserved as inspection. No retry or substitute current slot/Root. General Ops behavior is unchanged."
   }
 }

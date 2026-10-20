@@ -25,7 +25,7 @@ assert (e["windows"]["tests"], e["linux"]["tests"]) == (2862, 3460)
 assert (e["windows"]["actual_passed"], e["windows"]["actual_failed"]) == (2779, 83)
 assert (e["linux"]["actual_passed"], e["linux"]["actual_failed"]) == (3459, 1)
 assert e["linux_recheck"]["tests"] == 1 and e["unique_linux_successful_nodes"] == 3460
-assert e["phase_acceptance"] is False and e["original_failed_attempts_pass_credit"] == 0
+assert e["phase_acceptance"] is False and e["original_collection_failed_attempts_pass_credit"] == 0
 peer = HERE / "runtime-clock-hooks-independent-review.json"
 assert sha(peer.read_bytes()) == args.peer_hash
 canonical = json.loads((HERE / "runtime-clock-hooks-canonical-freeze.json").read_bytes())

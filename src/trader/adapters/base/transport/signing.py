@@ -263,6 +263,11 @@ class RequestSigner:
         self._time_source = time_source
         self._recv_window_ms = recv_window_ms
 
+    def require_time_source(self, expected: ExchangeTimeSource) -> None:
+        """Require the actual stored source, without reading it or accessing keys."""
+        if self._time_source is not expected:
+            raise ValueError("signer does not use the required owned time source")
+
     def sign(self, request: HttpRequest) -> HttpRequest:
         """A copy of ``request`` with ``recvWindow``, ``timestamp`` and ``signature`` appended to
         the query (in that order, signature last) and the key header added.

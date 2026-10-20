@@ -19,10 +19,11 @@ from tests.contract.transport.fake_server import (
     keep_alive,
     read_then_close,
 )
-from trader.adapters.binance import BinanceAdapter, BinanceReadSettings
+from trader.adapters.binance import BinanceReadSettings
+from trader.adapters.binance.adapter import default_budgets
+from trader.admin.ctl.clock_service import BinanceClockBundle
 from trader_domain.clock import (
     NS_PER_MS,
-    ClockOffsetEstimator,
     ClockOffsetPolicy,
     OffsetEstimate,
     OffsetSample,
@@ -50,7 +51,6 @@ def round_on(
     """One clock round of a real adapter over the transport of the implementation under test."""
     clock = SystemClock()
     policy = ClockOffsetPolicy(sample_count=SAMPLES)
-    estimator = ClockOffsetEstimator(clock, policy)
     settings = BinanceReadSettings(
         futures_origin=server.origin,
         connect_ms=2_000,
@@ -61,15 +61,24 @@ def round_on(
         sync_clock_on_connect=False,
     )
 
-    async def go() -> OffsetEstimate:
+    async def go() -> tuple[OffsetEstimate, tuple[OffsetSample, ...]]:
         transport = harness.transport(settings.transport_settings(allow_plaintext_loopback=True))
-        adapter = BinanceAdapter(settings, transport, clock, estimator=estimator)
+        bundle = BinanceClockBundle(
+            settings=settings,
+            transport=transport,
+            clock=clock,
+            budgets=default_budgets(settings, clock),
+            states=(),
+            ledgers=(),
+        )
+        adapter = bundle.new_adapter(credentials=None)
         try:
-            return await adapter.server_time_offset()
+            estimate = await adapter.server_time_offset()
+            return estimate, bundle.repository.clock_source().capture().snapshot.samples
         finally:
             await adapter.close()
 
-    return asyncio.run(go()), estimator.samples
+    return asyncio.run(go())
 
 
 def assert_every_interval_holds_the_true_offset(

@@ -1,0 +1,39 @@
+{
+ "label": "R11-PAPER-RISK-PROJECTION-FOCUSED",
+ "head": "8c80da5fa15ba322b9a4a87b59682dd424935c98",
+ "verdict": "GREEN",
+ "findings": [],
+ "started_utc": "2026-10-20T21:28:16.771150+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 142992,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 9.2,
+   "tail": "{\"files\": 946, \"directories\": 113, \"skipped\": 0}",
+   "files": 946,
+   "directories": 113,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.2,
+   "tail": ""
+  },
+  "pytest-A": {
+   "exit": 0,
+   "seconds": 188.1,
+   "tail": "",
+   "report": {
+    "exit_status": 0,
+    "outcomes": {
+     "passed": 548
+    },
+    "deselected": 0,
+    "failures": [],
+    "skips": {}
+   }
+  }
+ }
+}

@@ -1,0 +1,2 @@
+$ErrorActionPreference = 'Stop'
+Get-CimInstance -ClassName Win32_Process -Filter "Name = 'python.exe'" | Where-Object { $_.CommandLine -like '*scripts/sync_state.py*' -or $_.CommandLine -like '*scripts\sync_state.py*' -or $_.CommandLine -like '*next-risk-projection-finite-config-v2.json*' -or $_.CommandLine -like '*next-risk-projection-runtime-inputs-v2*' } | Select-Object ProcessId, ParentProcessId, CreationDate, KernelModeTime, UserModeTime, CommandLine | ConvertTo-Json -Compress

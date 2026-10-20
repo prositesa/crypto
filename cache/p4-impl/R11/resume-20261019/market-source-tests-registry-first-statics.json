@@ -1,0 +1,43 @@
+{
+  "file_sha256": "5fdd58f3c48010f1ab91b7bfce10f4d5d62d47185cf922d53f3b7cef98bc2299",
+  "checks": {
+    "ruff-registry-first": {
+      "argv": [
+        ".venv/Scripts/python.exe",
+        "-m",
+        "ruff",
+        "check",
+        "tests\\unit\\marketdata\\test_owned_source_values.py"
+      ],
+      "exit": 1,
+      "raw": ".cache\\p4-impl\\R11\\resume-20261019\\market-source-tests-ruff-registry-first.log",
+      "sha256": "5936f8374f1b2b97c197a8cae7e5296eb590c20a2af03647a1b4f46b21e59740"
+    },
+    "format-registry-first": {
+      "argv": [
+        ".venv/Scripts/python.exe",
+        "-m",
+        "ruff",
+        "format",
+        "--check",
+        "tests\\unit\\marketdata\\test_owned_source_values.py"
+      ],
+      "exit": 1,
+      "raw": ".cache\\p4-impl\\R11\\resume-20261019\\market-source-tests-format-registry-first.log",
+      "sha256": "197e491a135c36e150d8785ceed3d7976d20343e0a98a236e8b727d2bdbdfb86"
+    },
+    "mypy-registry-first": {
+      "argv": [
+        ".venv/Scripts/python.exe",
+        "-m",
+        "mypy",
+        "--strict",
+        "--no-incremental",
+        "tests\\unit\\marketdata\\test_owned_source_values.py"
+      ],
+      "exit": 0,
+      "raw": ".cache\\p4-impl\\R11\\resume-20261019\\market-source-tests-mypy-registry-first.log",
+      "sha256": "ba6bb1aa663234b725d988697ba73f80a021df0702585bc51c0f7007133fe940"
+    }
+  }
+}

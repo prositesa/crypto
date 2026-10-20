@@ -1,0 +1,12 @@
+too-many-statements: Too many statements (51 > 50)
+   --> tests\unit\marketdata\test_owned_source_values.py:422:5
+    |
+422 | def test_actual_removed_runner_cannot_complete_after_its_real_getter_copy(
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+423 |     monkeypatch: pytest.MonkeyPatch,
+424 | ) -> None:
+    |
+
+Found 1 error.
+
+--- STDERR ---

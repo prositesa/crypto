@@ -5,6 +5,39 @@
 LATEST 2026-10-19 ROUTER-FIRST RESUME, Codex win-naji/main successor session
 01a15413-2b0a-7552-9ff4-1858db01f3cc, SAME claim/shared files. HOME/CONNECTED,
 user says start router then complete everything; no gate waiver, no new lane/checkout.
+CURRENT 2026-10-20T22:06:38.672726+00:00 SAME enum-origin repair; oldgateGREEN/newactualRED featureblocked.
+- ACTIVE SAME R11 enum-origin dispatch repair claim 2026-10-20T22:06:38.672726+00:00; win-naji/main/Codex01a15a21, SAME unfinished5path claim.
+  Source586659c2/945aca98; authoritative R11-PAPER-RISK-PROJECTION/run0001
+  GREEN23434PASS/leg, exact3collect/5fail/115skip and known6mypy. Historical
+  healthy suite result is NOT finite feature acceptance: new actual enum-origin
+  diagnostic run0001 RED1ff4bbc0 has KeyClass.value +ActorKind.value donor1 each
+  and returned ACTIVE. Healthy actual CONFIG_ROW/version1/HUMAN control ACTIVE,
+  real HTTP1 each/open transport/all945 source+runtime exact; no false actor-label
+  or authentication finding claimed. Original rawGREEN/RED preserved unchanged.
+  Existing Windows396PASS/Linux548PASS/oldIDs+33common+43native remain historical
+  exact a700 before lateHFe819. Both prior owner/property regressions also genuine
+  GREEN on e73, but do not discharge new enum donor. Oldreader102669 and pub283
+  inputs/helpers remain UNEXECUTED/UNACCEPTED drafts for the superseded e73 epoch.
+  CLAIM SAME repair2 existingownedpaths ONLY: src/trader/admin/ctl/virtual_account.py
+  and tests/unit/ctl/test_paper_config_wiring.py; other3originalprojectionpaths unchanged.
+  Cache nativecc8f4095/test7dc626a3 UNAPPLIED; API4b08a4f4/handoffa1a1479b/
+  statics55ff0b51/peer ae787bb0. Source only2 existing guard-table declarations:
+  named ActorKind/KeyClass ownvalueabsence plus six original ordinary dispatch slots.
+  No new ownerstate/API/defaults/limits/history/fee policy or broad enum internals.
+  All23native/53existingtestdefinitions and322assertions exact; appended4real-loader
+  cases are UNRUN. Actual preimages e73/954 and initial staticformat/infra failures kept.
+  NEXT committhis existingclaim+normalSYNC0 BEFORE applying exact2candidatebytes;
+  rootadopt/preserveactual2, new945freeze/flat, actualchanged2statics/HYG;
+  meaningful fresh bothOS finite proofs +owner/property/enum actual diagnostics;
+  sourcecheckpoint+SYNC/new945/fullauthoritative gate run2 and reviewed readerV3,
+  then bounded selected publication. Preserve rawFAILED/healthy historical epochs.
+  SameRoot7/Book5/tinyU/financialCAS/match[2]<cap_ns/duplicate-first/stickyclose stay.
+  FullR11/ENTRY/effective18P/FeeSource/feeage/guard/recheck/durability INCOMPLETE;
+  independent same-loop posthealthygenesis signing-negative/positiveexactABA DEBT.
+  Nextguard proposal76af/fieldmap4d69 DESIGNONLY/UNCLAIMED until thisprojection accepted
+  and published; no invented offline origins, defaults, scalar band policy or feeasof.
+  Routerdrift5 existing; no deployment/LIVE. Same checkout/main/shared Claude memory.
+
 CURRENT 2026-10-20T21:35:14.463912+00:00 SAME repaired riskprojection finitecheckpoint; freshfullgateNEXT.
 - ACTIVE SAME R11 configured-risk projection finite checkpoint 2026-10-20T21:35:14.463912+00:00; win-naji/main/Codex01a15a21.
   SAME 8c80da5f claim after normalSYNC0; actual full5 applied plus bounded repair2.

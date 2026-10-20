@@ -14,6 +14,7 @@ from tests.unit.binance_market.support import load_runs
 from tests.unit.marketdata.support import (
     EVENT_MS,
     MS,
+    RecordingMarketSourceWriter,
     S,
     World,
     full_universe,
@@ -261,7 +262,7 @@ def test_without_a_usable_clock_the_age_cannot_be_checked_and_the_element_is_cou
     clock = make_clock()
     policy = make_policy()
     lag = LagMonitor(policy)  # no estimate yet
-    store = MarketStateStore(clock, policy, lag)
+    store = MarketStateStore(clock, policy, lag, source_writer=RecordingMarketSourceWriter())
     for listing in small_universe():
         store.set_listing(listing)
     receipt = receipt_at(clock, late_ms=60_000)
@@ -325,7 +326,7 @@ def test_the_captured_all_book_ticker_window_is_stored_as_throttled_tops() -> No
     clock = make_clock()
     policy = make_policy()
     lag = LagMonitor(policy)
-    store = MarketStateStore(clock, policy, lag)
+    store = MarketStateStore(clock, policy, lag, source_writer=RecordingMarketSourceWriter())
     for listing in full_universe():
         store.set_listing(listing)
     decoder = BinanceStreamDecoder()

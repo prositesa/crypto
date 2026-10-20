@@ -1,4 +1,4 @@
-"""Focused R11 actual clock-hook migration only; no phase acceptance.
+"""Focused R11 native market value/control component only; no phase acceptance.
 Run only after root review and final actual-source/affected-test external hash freeze.
 """
 from __future__ import annotations
@@ -160,7 +160,7 @@ def main() -> int:
         error = {'type': type(exc).__name__, 'message': str(exc)}
     site_unchanged = sha(SITE_FILE.read_bytes()) == SITE_SHA256
     complete = bool(result.get('complete')) and error is None and (before == after) and pins_unchanged and site_unchanged
-    receipt = {'schema': 'clock-hooks-import-packaging-recheck-v1', 'scope': 'ONE unchanged Linux fresh-process import node after observed packaging failure; no original RED relabel or phase acceptance', 'started_utc': started, 'finished_utc': datetime.now(timezone.utc).isoformat(), 'helper_sha256': sha(Path(__file__).read_bytes()), 'expected': expected, 'tests': TESTS, 'site_path_file': str(SITE_FILE), 'site_path_sha256': SITE_SHA256, 'site_file_unchanged': site_unchanged, 'expected_deselection': [], 'pins_file_sha256': sha(pin_bytes), 'pins_file_unchanged': pins_unchanged, 'hashes_before': before, 'hashes_after': after, 'watched_count': len(before), 'files_unchanged': before == after, 'error': error, 'result': result, 'focused_acceptance': complete, 'phase_acceptance': False}
+    receipt = {'schema': 'market-source-values-linux-focused-v1', 'scope': 'Native market value/control focused component, actual producer races and affected consumers; no fullR11 or ENTRY acceptance', 'started_utc': started, 'finished_utc': datetime.now(timezone.utc).isoformat(), 'helper_sha256': sha(Path(__file__).read_bytes()), 'expected': expected, 'tests': TESTS, 'site_path_file': str(SITE_FILE), 'site_path_sha256': SITE_SHA256, 'site_file_unchanged': site_unchanged, 'expected_deselection': [], 'pins_file_sha256': sha(pin_bytes), 'pins_file_unchanged': pins_unchanged, 'hashes_before': before, 'hashes_after': after, 'watched_count': len(before), 'files_unchanged': before == after, 'error': error, 'result': result, 'focused_acceptance': complete, 'phase_acceptance': False}
     write_new(folder / 'receipt.json', receipt)
     print(json.dumps({'receipt': str(folder / 'receipt.json'), 'complete': complete, 'error': error}))
     return 0 if complete else 1

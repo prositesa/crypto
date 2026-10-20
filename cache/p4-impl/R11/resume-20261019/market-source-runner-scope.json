@@ -139,7 +139,7 @@
   "wrappers": {
     "linux": {
       "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R11\\resume-20261019\\check_market_source_linux.py",
-      "sha256": "51d0f398b0bcf7025a932c4afdde60d038dd895eb234bc38cd5f399f178d0701",
+      "sha256": "a5c345f01dac59e6b9b920c2a82472f3e081e74a0a89fb4b4ab3d2bf4cd2ce66",
       "production": {
         "trader_domain.market_source": "src/trader_domain/market_source.py",
         "trader.risk.market_source": "src/trader/risk/market_source.py",
@@ -499,7 +499,7 @@
     },
     "windows": {
       "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R11\\resume-20261019\\check_market_source_windows.py",
-      "sha256": "04aca5f445a4315c07f7bd1868d096fafb4499184f499ec7f69070ccc21a5431",
+      "sha256": "3945651cd7a9150b5a51b4b215bc410f31ad08d377ee87f7c3eb0d1888a902f8",
       "production": {
         "trader_domain.market_source": "src/trader_domain/market_source.py",
         "trader.risk.market_source": "src/trader/risk/market_source.py",
@@ -632,7 +632,15 @@
         "tests/unit/marketdata/test_candle_store_captured.py",
         "tests/unit/marketdata/test_supervisor_core.py",
         "tests/unit/marketdata/test_supervisor_lifecycle.py"
+      ],
+      "expected_deselection": [
+        "tests/unit/risk/test_memory_store.py::test_actual_minimal_exit_bypasses_entry_lease_and_nonterminating_hold_projection"
       ]
     }
-  }
+  },
+  "known_windows_debt": {
+    "node": "tests/unit/risk/test_memory_store.py::test_actual_minimal_exit_bypasses_entry_lease_and_nonterminating_hold_projection",
+    "reason": "Existing observed Proactor nontermination, separately Linux covered earlier; new Linux leg includes it, no Windows success credit or product/test/platform workaround."
+  },
+  "actions": "Cache generation, AST parsing and metadata only; no imports/tests/runtime. Scope remains pending root/peer review and final source/test freeze."
 }

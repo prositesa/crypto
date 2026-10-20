@@ -1,0 +1,80 @@
+line-too-long: Line too long (141 > 100)
+   --> tests\unit\marketdata\test_owned_source_values.py:106:101
+    |
+104 | â€¦
+105 | â€¦
+106 | â€¦sion_type=SessionType.NO_TRADING, start_ms=now - 1, end_ms=now + 60_000, event_ms=now)
+    |                                               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+107 | â€¦
+108 | â€¦"!tradingSession", state=state), receipt)
+    |
+
+line-too-long: Line too long (136 > 100)
+   --> tests\unit\marketdata\test_owned_source_values.py:198:101
+    |
+196 | â€¦)):
+197 | â€¦
+198 | â€¦, symbol=BTC, interval="1m", bar=bar, closed=closed, event_ms=bar.close_time_ms + 1)
+    |                                                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+199 | â€¦at(world.clock))
+200 | â€¦
+    |
+
+line-too-long: Line too long (136 > 100)
+   --> tests\unit\marketdata\test_owned_source_values.py:351:101
+    |
+349 | â€¦allable[[], object]:
+350 | â€¦
+351 | â€¦session_type=SessionType.NO_TRADING, start_ms=now - 1, end_ms=now + 1, event_ms=now)
+    |                                                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+352 | â€¦
+353 | â€¦
+    |
+
+typing-only-standard-library-import: Move standard library import `collections.abc.Callable` into a type-checking block
+ --> tests\unit\risk\test_market_source.py:7:29
+  |
+5 | """
+6 |
+7 | from collections.abc import Callable
+  |                             ^^^^^^^^
+8 | from dataclasses import fields, replace
+9 | from fractions import Fraction
+  |
+help: Move into type-checking block
+
+unused-function-argument: Unused function argument: `cls`
+   --> tests\unit\risk\test_market_source.py:123:18
+    |
+121 |     winner: list[tuple[object, ...]] = []
+122 |
+123 |     def validate(cls: type[ContractRecord], /, value: Any, **kwargs: Any) -> ContractRecord:
+    |                  ^^^
+124 |         if not winner:
+125 |             # Mark before genuine financial work, so recursive validation cannot
+    |
+
+line-too-long: Line too long (102 > 100)
+   --> tests\unit\risk\test_market_source.py:309:101
+    |
+307 |     first.quality_policy.__dict__["max_age_top_ms"] = 1
+308 |     first.listings[0].listing.records[0].__dict__["symbol"] = "FORGED"
+309 |     snapshot = next(item.snapshot for item in first.instruments if item.snapshot.record.symbol == BTC)
+    |                                                                                                     ^^
+310 |     assert snapshot.top is not None
+311 |     object.__setattr__(snapshot, "top", None)
+    |
+
+line-too-long: Line too long (101 > 100)
+   --> tests\unit\risk\test_market_source.py:335:101
+    |
+333 |      ("series_source", "ABSENT"), ("quality_policy", {})],
+334 | )
+335 | def test_public_frame_never_coerces_raw_enum_bool_tuple_or_model_fields(name: str, bad: Any) -> None:
+    |                                                                                                     ^
+336 |     frame = native_world().capture()
+337 |     with pytest.raises((TypeError, ValueError)):
+    |
+
+Found 8 errors (1 fixed, 7 remaining).
+No fixes available (1 hidden fix can be enabled with the `--unsafe-fixes` option).

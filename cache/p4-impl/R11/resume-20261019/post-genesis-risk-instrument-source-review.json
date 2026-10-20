@@ -1,0 +1,283 @@
+{
+  "utc": "2026-10-20T04:32:59.890437+00:00",
+  "status": "READ_ONLY_CACHE_RESEARCH_COMPLETE_NO_CODE_AUTHORIZATION",
+  "source_pins": {
+    ".cache/p4-design/PLAN.md": {
+      "sha256": "d1f45747bcae2d9b73211983f8b0f1190d3dbaba6fc38404c6ffb63f2cb22ff6",
+      "bytes": 133671
+    },
+    ".cache/p4-impl/R11/resume-20261019/source-read-contract.json": {
+      "sha256": "7c00b4365592620e66950c37307c26528d8c3ffb7f23a06931d5970c010a4a31",
+      "bytes": 45101
+    },
+    ".cache/p4-impl/R11/resume-20261019/temporal-compiler-concrete-root-disposition.json": {
+      "sha256": "863da7fc62e48962182e2bb59a52094043d43dd387363b9b3c4875d8b17a62a9",
+      "bytes": 6906
+    },
+    "src/trader_domain/risk_ports.py": {
+      "sha256": "fd4fa64428a7ead5bf363df196937dab7edad4b7b0704a9b357537de9bca1b95",
+      "bytes": 16271
+    },
+    "src/trader_domain/risk_inputs.py": {
+      "sha256": "0b5e2830522bff71186a935764773d39ad2736218f3c3e885d69a40066284bcb",
+      "bytes": 81481
+    },
+    "src/trader_domain/contract_family.py": {
+      "sha256": "6f920a9a4d0e296a0e27cf690de972c36b547a6500a85abaf0f3703795866e8c",
+      "bytes": 28780
+    },
+    "src/trader_domain/market_models.py": {
+      "sha256": "a08f00620c879fe92c41ba501c749cf39a276318e7d70cd34e514380525d9fe8",
+      "bytes": 32489
+    },
+    "src/trader_domain/market_source.py": {
+      "sha256": "94e2b96ea321f628060d15f4c33c0e4c2eea955dc9bee1aec04c4e2fa6119a35",
+      "bytes": 21301
+    },
+    "src/trader_domain/quality_publication.py": {
+      "sha256": "1626e31e71c9b94e3b6a816c6db2a580d1ab48b9b90a92f06d649f1819beca66",
+      "bytes": 15438
+    },
+    "src/trader_domain/risk_evaluate.py": {
+      "sha256": "147c1a539c2f4165104c25d96ac6e6bcce0f6e4b5f3a18daf89b2054ec827152",
+      "bytes": 122095
+    },
+    "src/trader_domain/risk_verify.py": {
+      "sha256": "b0fd73f59f8276ef363254f255d3391409f16153abc1b33a64f480a44c5c7102",
+      "bytes": 96784
+    },
+    "src/trader_domain/risk_ceilings.py": {
+      "sha256": "ccbf797a1f0fe0dfd28faf793eb31542624344f0039234fa53989fc83c413253",
+      "bytes": 44345
+    },
+    "src/trader/config/keys.py": {
+      "sha256": "e8475a46c6357efe7667e2d2a9d8b413eea55f994de52ca919c2fb9e8a076cbd",
+      "bytes": 82409
+    },
+    "src/trader/config/settings.py": {
+      "sha256": "6f2a6c288f0733f7297d9e04dd767bfde328feaca631ad290567d45f850d6dd0",
+      "bytes": 10961
+    },
+    "src/trader/adapters/binance/market_client.py": {
+      "sha256": "dd737b6d61fc4a35c01127b372cd4a7b96f8692f85eae0090d08a667ab562dca",
+      "bytes": 27434
+    },
+    "src/trader/adapters/binance/parse_instrument_risk.py": {
+      "sha256": "995fddbbb5f807e17bfb461b71de30c9c7969e3eb6280e2dd70dfd9429cb68c6",
+      "bytes": 13946
+    },
+    "src/trader/adapters/binance/adapter.py": {
+      "sha256": "4d2031b1ef692fecbb7191b620542b57cb36e2a7d06eb82d366d37e6ece5acb7",
+      "bytes": 32843
+    },
+    "src/trader/admin/ctl/clock_service.py": {
+      "sha256": "9de4f1dc0425213e5337e34b8726f0349df5a52897195484d701964b1939af55",
+      "bytes": 21597
+    },
+    "src/trader/admin/ctl/market_source.py": {
+      "sha256": "4e1c2b114e51013da0ce1bfb35431bb17ba78384fb591ff58ef7d03a72b424bd",
+      "bytes": 45329
+    },
+    "src/trader/admin/ctl/virtual_account.py": {
+      "sha256": "311569f78a2075d755008d7ad95c182045ef28d6a813e3640f8fd545c19bfc04",
+      "bytes": 9563
+    },
+    "src/trader/risk/market_source.py": {
+      "sha256": "ea7fe628c08403d5cb4c61b73d9828206feb3f58676f6bababa3eb6326b5bb75",
+      "bytes": 18730
+    },
+    "src/trader/risk/memory_store.py": {
+      "sha256": "074c15a116a225cfdb9eb36eb428c73e433540c0f1ee8f47c236410249a21ff6",
+      "bytes": 48816
+    },
+    "src/trader/marketdata/refresh.py": {
+      "sha256": "49871f1016911ceed1d87ed95259dbc59b9849f8f90de115ff60383c1e186433",
+      "bytes": 20420
+    },
+    "src/trader/marketdata/restmeter.py": {
+      "sha256": "10832d09867e36d1453b477284fc972bd6e5767832a80721af28373fd43810d6",
+      "bytes": 6276
+    },
+    "src/trader/marketdata/publisher.py": {
+      "sha256": "11d86b896372e44f36ad6d19702cb5afad2252b9d4347a890797e40894733ec1",
+      "bytes": 30046
+    },
+    "tests/unit/adapters/binance/test_parse_instrument_risk.py": {
+      "sha256": "adcb1cdc5ee8f31f265a6f0037af094772c141de6fbbbb6bbe78ebba49d10271",
+      "bytes": 26598
+    },
+    "tests/unit/binance_market/test_market_client.py": {
+      "sha256": "2eac6478fa7fddbf5f33f8df514692642fbb5621b8419a51f44eba3477856de1",
+      "bytes": 22732
+    },
+    "tests/unit/risk/fakes.py": {
+      "sha256": "847cea8df6a551575cab92f79b93e4e94f3da00b98b022cfee5bad596aae9945",
+      "bytes": 8682
+    }
+  },
+  "findings": [
+    {
+      "id": "RI01",
+      "finding": "Existing real public producer is uncomposed in the application. Native listing is not the complete risk-filter schema.",
+      "refs": [
+        "src/trader/adapters/binance/market_client.py:428",
+        "src/trader/admin/ctl/market_source.py:506",
+        "src/trader_domain/contract_family.py:481",
+        "src/trader_domain/risk_inputs.py:620"
+      ],
+      "detail": "fetch_instrument_risk reads quantity min/max and MARKET_LOT min/max/step plus control/trigger/liquidation fields absent from ContractRecord. Literal source search finds the real method definition/docs but no application call; current native bridge only owns Listing/ContractRecord. Never infer missing filters or copy those values from a different read."
+    },
+    {
+      "id": "RI02",
+      "finding": "One existing producer call means one exchangeInfo request, normal shared weight/budget/error pipeline, no second client/meter.",
+      "refs": [
+        "src/trader/adapters/binance/market_client.py:428",
+        "src/trader/adapters/binance/market_client.py:508",
+        "src/trader/admin/ctl/clock_service.py:452",
+        "src/trader/marketdata/restmeter.py:1",
+        "tests/unit/adapters/binance/test_parse_instrument_risk.py:575"
+      ],
+      "detail": "Call the actual fixed bundle.market.fetch_instrument_risk(segment). It uses exchange_info_endpoint, _get -> same ReadClient.get, weight1 and _rows diagnostics. It is beside MarketRest, not on MeteredRest; do not add a second MeteredRest or count the large listing as a small RTT sample. Preserve actual exception mapping/no hidden retry. Existing parser/client tests already cover both hosts, weight1, named skipped rows and failure translation; this report reruns none."
+    },
+    {
+      "id": "RI03",
+      "finding": "Raw parsed as_of is host UTC and remains unmapped; parser model prose is not time authority.",
+      "refs": [
+        "src/trader/adapters/binance/market_client.py:439",
+        "src/trader/adapters/binance/parse_instrument_risk.py:249",
+        "src/trader/admin/ctl/market_source.py:519",
+        "src/trader_domain/risk_inputs.py:24"
+      ],
+      "detail": "fetch_instrument_risk stamps self._clock.now_utc_ns() after _get. parse_instrument_risk documents caller clock time and ignores frozen serverTime. An owned leaf must retain the exact supplied InstrumentRiskListing/as_of plus explicit HOST_UTC_UNMAPPED, not replace as_of with capture now or current offset. Such a leaf is historical ownership evidence, not yet a safe InstrumentSource for corrected-UTC RiskInputs."
+    },
+    {
+      "id": "RI04",
+      "finding": "Phase4 paper fee and bracket economics already have selected sources; no new live signed bracket implementation is needed.",
+      "refs": [
+        ".cache/p4-design/PLAN.md:147",
+        ".cache/p4-design/PLAN.md:1334",
+        "src/trader/config/keys.py:2012",
+        "src/trader_domain/risk_inputs.py:778",
+        "src/trader_domain/risk_ports.py:142"
+      ],
+      "detail": "Use actual config paper.fee.taker_rate/maker_rate and existing synthetic_paper_table(key,family) when a future original-config owner is adopted. Synthetic tables are labeled SYNTHETIC_PAPER, as_of None, and inadmissible on LIVE; do not assign a fake freshness time or read ignored maintMarginPercent/requiredMarginPercent. Live signed/push brackets are Phase5. Existing BinanceAdapter.commission_rate is signed USD-M extra with documented response-key uncertainty, not the adopted Phase4 paper source."
+    },
+    {
+      "id": "RI05",
+      "finding": "Fee/config composition and guard/prelude remain independent missing producers.",
+      "refs": [
+        "src/trader_domain/risk_ports.py:156",
+        "src/trader_domain/risk_evaluate.py:861",
+        "src/trader_domain/risk_verify.py:304",
+        ".cache/p4-design/PLAN.md:1773",
+        "src/trader/admin/ctl/virtual_account.py:172"
+      ],
+      "detail": "FeeSource/BracketReader/InstrumentSource are protocols; current fakes are not runtime owners. Native virtual genesis retains selected capital origin, not a complete effective risk config/fee/method/ceilings/steps snapshot. FeeRates requires an actual original as_of and both kernels check freshness. Do not derive fresh fee timestamps on capture or install guessed values just because registry defaults exist. Flat PaperAccount is not paper_guard_snapshot publication; steps/ceiling/canary/authority and persistence of guard transitions remain missing."
+    },
+    {
+      "id": "RI06",
+      "finding": "Quality original UTC remains a separate hard blocker, not a reason to invent a full collector or delay useful filter ownership.",
+      "refs": [
+        "src/trader/marketdata/publisher.py:392",
+        "src/trader/marketdata/publisher.py:463",
+        "src/trader_domain/quality_publication.py:271",
+        "src/trader_domain/quality_publication.py:294"
+      ],
+      "detail": "Actual legacy pass reads M0 then later U through _context; LegacyQualityTime.judgment_utc_ns is None. No later U/current offset/native custody can date that old judgment. Root v4 and concrete disposition retain full69 INCLUDING18P; no partial ENTRY profile/compiler/coverage flags are proposed here."
+    },
+    {
+      "id": "RI07",
+      "finding": "Distinct exchangeInfo reads versus consolidation is an explicit next-API choice.",
+      "refs": [
+        "src/trader/marketdata/refresh.py:177",
+        "src/trader/adapters/binance/market_client.py:348",
+        "src/trader/adapters/binance/market_client.py:428",
+        ".cache/p4-design/PLAN.md:156"
+      ],
+      "detail": "Smallest route keeps the existing risk read distinct from the existing native universe read: two actual requests if both are requested, each with its own exact payload/timestamp/skips/weight. No cross-read equality or simultaneity assertion. Consolidating raw exchangeInfo into one dual parse is a larger producer/parser/port change; only adopt it explicitly with unchanged parser/data/control semantics, one physical charge and original per-read timestamps. Do not silently replace an existing producer or claim two calls cost one."
+    }
+  ],
+  "next_proposal": {
+    "status": "UNADOPTED_FINITE_NEXT_SOURCE_PROPOSAL_NOT_IMPLEMENTED",
+    "preferred_scope": "Own the ACTUAL existing fetch_instrument_risk result in the existing market child of the SAME repository Root, after native binding. No new root/mutex/account or generic collector.",
+    "candidate_public_api": [
+      "BinanceMarketSource.refresh_instrument_risk(venue: ContractVenue) -> MarketSourcePublishStatus (name pending root adoption; no DTO/source callback argument).",
+      "OwnedMarketController.capture_instrument_risk(venue: ContractVenue) -> OwnedRiskInstrumentListing | None (historical detached inspection only)."
+    ],
+    "candidate_leaf": {
+      "name": "OwnedRiskInstrumentListing",
+      "required_fields": [
+        "listing: InstrumentRiskListing",
+        "read_time_basis: OriginalTimeBasis = explicitly supplied HOST_UTC_UNMAPPED (not a default)"
+      ],
+      "scope": "Full original venue/spec order/skipped_symbols/as_of retained; exact classes/native scalar graphs validated before any repair. No reconstruction from ContractRecord and no corrected-time authority."
+    },
+    "root_carry": "Add one immutable mapping by ContractVenue to existing _MarketRows under _OwnedMarket, plus exact scoped availability/completion lineage. Preserve _Root arity7, existing financial/clock/book/market children and ordinary transitions. Existing MarketSourceFrame may remain unchanged if the new historical reader is separate; settle this before claim rather than broadly migrating old constructor shapes.",
+    "actual_producer_contract": [
+      "Use only fixed actual bundle.market identity after native source bind; no donated MarketRest/ReadClient/listing/cache/caller completion token.",
+      "Exactly one await of existing fetch_instrument_risk per explicit refresh; no hidden fetch_listing, time refresh, retry or bracket/signed/account read. Existing large exchangeInfo is not a small RTT sample.",
+      "Capture the invocation predecessor before invoking the actual producer/getter/copy callbacks; fully validate/copy/stage outside the existing publication lock. Under lock compare actual original Root/attempt and install one prebuilt bounded shell; every intervening legitimate Root yields STALE, no recapture/rebase/retry.",
+      "A full successful venue listing replaces that venue risk-filter set, including removals and named skipped rows, without overwriting another segment or native Listing originals. Failures/cancellation publish no positive completion, cannot resurrect previous favorable data through a selector, and preserve any actual reentrant later Root.",
+      "Exact known-change/close timing, family key and failed-refresh retention policy must be specified in the next API. Use a distinct per-segment risk-filter key; never let native Listing/watch completion or unrelated wildcard repair clear it. No public bool/sequence/provider flag proves completion."
+    ],
+    "suggested_source_ownership": [
+      "src/trader_domain/market_source.py (leaf/closed private update/copy registry only)",
+      "src/trader/risk/market_source.py (owned mapping/strict sameRoot publication/read only)",
+      "src/trader/admin/ctl/market_source.py (fixed real producer binding/invocation only)"
+    ],
+    "suggested_test_ownership": [
+      "NEW tests/unit/ctl/test_risk_instrument_source.py; reuse the real configured bundle+bound native Hub fixture. Existing parser/client/money tests remain unchanged unless an adopted interface extension really requires one."
+    ],
+    "focused_controls": [
+      "Captured USD-M/COIN-M actual response -> exact full parsed filter rows/skips/as_of; same bare-symbol key safety if relevant; no invented defaults.",
+      "Exactly one actual HTTP request/weight charge, no extra small RTT sample/client/meter/session/time probe; both native and risk reads remain honest separate originals.",
+      "Strict invalid segment refuses before request, parse skip/removal does not retain stale favorable specs; third-venue input never treated as COIN-M.",
+      "WholeRoot clock/financial/market races and strict-copy reentrancy yield STALE and retain winner; copied/stale/donated DTO cannot install.",
+      "Caller/outward graph mutation cannot affect owner, historical captures cannot read clocks/restamp; nonzero actual measured offset still does not rewrite original host as_of.",
+      "Existing local native Listing/quality/control/financial behavior preserved; no ENTRY/InstrumentSource currentness claim while time_basis is unmapped."
+    ],
+    "before_code_root_choices": [
+      "Choose distinct existing risk-read first (recommended) versus explicitly larger single-raw-batch consolidation.",
+      "Adopt exact private source family/key, known-close/failure semantics, predecessor lifetime and public historical capture shape.",
+      "Keep full corrected-time bridge, effective config/fees, guard/prelude and compiler out of this narrow custody slice; do not call them implemented."
+    ]
+  },
+  "tests_executed": 0,
+  "product_imports_or_calls": 0,
+  "tracked_edits": 0,
+  "frozen_test_pins": {
+    "tests/unit/risk/test_virtual_account.py": {
+      "sha256": "c37657c67b153ce64177e3f630c014a8983d98ca7a2bcfd8d8ed6d18d2ef6a5d",
+      "bytes": 9654,
+      "frozen_bytes": ".cache\\p4-impl\\R11\\resume-20261019\\virtual-account-test-statics-isolated-f044fd442f7845a1841a3008eb1ae9fe\\frozen\\tests\\unit\\risk\\test_virtual_account.py",
+      "first_bytes": ".cache\\p4-impl\\R11\\resume-20261019\\virtual-account-test-history\\first-syntax-valid\\tests\\unit\\risk\\test_virtual_account.py",
+      "first_sha256": "9e267b8f1be66c7379c6471b1e416c8058cb8c7e53227602fd5ce1fc18a8293b",
+      "module_level_test_functions": 10
+    },
+    "tests/unit/risk/test_owned_account_source.py": {
+      "sha256": "4b45fd002b54271eeb6ad297682040ae005d55c3606a9ff0e7518756dccc4a19",
+      "bytes": 18635,
+      "frozen_bytes": ".cache\\p4-impl\\R11\\resume-20261019\\virtual-account-test-statics-isolated-f044fd442f7845a1841a3008eb1ae9fe\\frozen\\tests\\unit\\risk\\test_owned_account_source.py",
+      "first_bytes": ".cache\\p4-impl\\R11\\resume-20261019\\virtual-account-test-history\\first-syntax-valid\\tests\\unit\\risk\\test_owned_account_source.py",
+      "first_sha256": "028fb84372f4c82b0183659430c168a56a6052f2c8bff6ba40a2fd42de3c1981",
+      "module_level_test_functions": 16
+    },
+    "tests/unit/ctl/test_virtual_account_wiring.py": {
+      "sha256": "4883a6eb2ea5f0a7fc478370bde2e66a0ba071206467abb022e2bb663948a061",
+      "bytes": 12607,
+      "frozen_bytes": ".cache\\p4-impl\\R11\\resume-20261019\\virtual-account-test-statics-isolated-f044fd442f7845a1841a3008eb1ae9fe\\frozen\\tests\\unit\\ctl\\test_virtual_account_wiring.py",
+      "first_bytes": ".cache\\p4-impl\\R11\\resume-20261019\\virtual-account-test-history\\first-syntax-valid\\tests\\unit\\ctl\\test_virtual_account_wiring.py",
+      "first_sha256": "8e6c1937597139640b28d4d8cfc676740e88ef946e48658b56bc9e56ad20f502",
+      "module_level_test_functions": 10
+    },
+    "tests/unit/ctl/virtual_account_support.py": {
+      "sha256": "3fe9b72d63fba5d4ee445f211b08a445be7ae029ef8820115cc1992f937b6516",
+      "bytes": 7936,
+      "frozen_bytes": ".cache\\p4-impl\\R11\\resume-20261019\\virtual-account-test-statics-isolated-f044fd442f7845a1841a3008eb1ae9fe\\frozen\\tests\\unit\\ctl\\virtual_account_support.py",
+      "first_bytes": ".cache\\p4-impl\\R11\\resume-20261019\\virtual-account-test-history\\first-syntax-valid\\tests\\unit\\ctl\\virtual_account_support.py",
+      "first_sha256": "d434e2212f903d6377f9dc08d7afaaaf1d04316cac296fa09f86663689cddc8f",
+      "module_level_test_functions": 0
+    }
+  },
+  "limits": "Read evidence/finite proposal only. Upcoming genesis runtime is parent-owned and may supersede priority; no runtime results are inferred."
+}

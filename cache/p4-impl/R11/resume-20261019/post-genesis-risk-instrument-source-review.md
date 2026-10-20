@@ -1,0 +1,13 @@
+# Next actual risk instrument source after flat genesis
+
+Read-only finite proposal; no code/ENTRY adoption or functional execution. Exact source pins and line references are in the JSON.
+
+The smallest useful next source is custody of the actual existing `bundle.market.fetch_instrument_risk(segment)` result in the SAME repository market child. It already performs one normal exchangeInfo request, weight 1, through the shared native ReadClient budget/error path. The current native Listing stores ContractRecord, which lacks quantity maxima and MARKET_LOT filters; it cannot truthfully be converted to InstrumentRiskSpec. Keep the original complete parsed listing, skipped names, venue and host-UTC as_of, explicitly HOST_UTC_UNMAPPED. No replacement timestamp/current offset makes that old host observation exchange-corrected.
+
+Prefer a distinct call of the existing producer first, a private per-segment leaf/mapping under `_MarketRows`, and a detached historical capture. Keep Root arity 7 and use its actual existing lock/CAS; capture the invocation predecessor before producer/copy callbacks, stage off-lock, and return STALE after a genuine intervening Root. Public DTOs or generic selectors cannot create completion. Exact per-key close/failure semantics must be adopted before source work. Three existing source paths and one new focused native test module are suggested in the JSON; this does not authorize their edits.
+
+If both native listing and risk filters are requested, the simplest current design makes two real exchangeInfo requests with distinct originals/timestamps and two charges. A single raw batch parsed twice is a larger explicit producer change, not an implied optimization or permission to reconstruct missing values. Preserve original parsers, controls and error semantics whichever route is adopted. The large risk listing must not be counted as a small RTT observation or wrapped in a second meter.
+
+Paper fee keys and labeled synthetic brackets already supply the selected Phase4 economics. Their runtime original-config association remains absent. LIVE signed brackets are Phase5; do not implement them, assign synthetic read timestamps, reuse commission_rate as the paper source, or read ignored margin-percent fields. The native capital receipt does not provide a complete fee/method/ceiling/steps config source, and the current flat account does not publish a guard snapshot/transition.
+
+Legacy quality judgment UTC is independently unavailable: M0 and later U remain distinct, and `judgment_utc_ns` is None. This source slice must neither invent quality time nor claim a full collector/partial ENTRY profile. The complete69 categories already include18P; no re-audit or code for those is proposed here.

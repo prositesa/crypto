@@ -1,0 +1,38 @@
+{
+  "schema": "sync-boundary-safe-junit-independent-review-v1",
+  "reviewUtc": "2026-10-20T17:56:14.323Z",
+  "method": "Read-only byte reconstruction and grammar/pin audit in Node. Did not execute derivative helper, product scanner or tests.",
+  "files": {
+    "original": {
+      "sha256": "1521afc64edceddb694d5ad1251bf8be5e00ef45c974afcd5121e7824cf0539c",
+      "bytes": 23973
+    },
+    "derivative": {
+      "sha256": "b13ab1b0ef7674e4baf77ca80dedf7fddeedd5de4cc8fc23add8e0364d857292",
+      "bytes": 23957
+    },
+    "helper": {
+      "sha256": "e1ba49f712fa9f342db541178d4247093a6c1e5625d4e1d95b072e9aead4059d",
+      "bytes": 3377
+    },
+    "receipt": {
+      "sha256": "522554b37a7dd337228eefa55759564c51e51284b268e1b7a236181acb2cdb35",
+      "bytes": 3963
+    }
+  },
+  "onlyExactSevenSelectedTestcaseNameAttributeSpansChanged": true,
+  "allOtherBytesAndStructuralOutcomesExact": true,
+  "selectedOriginalNamesHashMatchReceipt": true,
+  "derivativeNameGrammarSafe": true,
+  "outcomes": {
+    "caseElements": 104,
+    "namedCaseElements": 103,
+    "anonymousInterruptedElements": 1,
+    "failures": 3,
+    "skips": 1,
+    "errors": 0
+  },
+  "rawRetainedLocalUnchanged": true,
+  "scannerPolicyOrAllowlistChanges": false,
+  "scopeLimit": "Derived diagnostic only. Original remains intentionally blocked locally; this is not exact raw XML publication and anonymous interrupted element is not a PASS. Root helper independently ran actual unchanged scanner with reasonNone."
+}

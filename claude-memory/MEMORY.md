@@ -5,6 +5,27 @@
 LATEST 2026-10-19 ROUTER-FIRST RESUME, Codex win-naji/main successor session
 01a15413-2b0a-7552-9ff4-1858db01f3cc, SAME claim/shared files. HOME/CONNECTED,
 user says start router then complete everything; no gate waiver, no new lane/checkout.
+CURRENT 2026-10-20T23:28:57.220054+00:00 SAME initialguard exact7source5test claim amendment; preserve guard through configconstructor; beforecodecommit+SYNC.
+- ACTIVE SAME R11 initialguard scope7source5test constructor-preservation amendment 2026-10-20T23:28:57.220054+00:00; win-naji/main/Codex01a15a21, SAME claim.
+  Before any productwrite, peer/root source audit found existing paper_config._install_state
+  rewraps _OwnedVirtual via retained TWO-argument _Shells.virtual and constructor cast.
+  Required guard child would otherwise be lost on configuration publication/close.
+  EXACT scope now7source/5test: priorclaim3a45074a11paths PLUS ONLY existing
+  src/trader/risk/paper_config.py, SHA3e032f5b80d9d8744fb8f78d31b2b2a60270a2df8117160b7c274907e29684dd.
+  Its original65784B is preserved with the other8 originals; new3 remainabsent.
+  Extend both constructor Callable annotations by required guard-state type and pass
+  virtual.guard unchanged in _install_state. No default/reset/sidecar workaround.
+  Root7/Book5, configLoad12/sevenownerfields, oldformula/policy remain unchanged.
+  Guard currentavailability still requires active originalconfig and exactfinancial
+  predecessor; configclose preserves historicalchild without restamp/reopen/authority.
+  Originaldesign2ecc/1246 and claim3a45/freezeF70/preservation8fa3 remain immutable;
+  this explicit narrow ABI amendment supersedes their6source scope only.
+  G0 gate/acceptance/publication remain accepted only at their recorded historicalepoch.
+  NEXT commit this scope amendment+normalSYNC0 BEFORE any of12 productpaths;
+  then rootfreeze reviewed APIs/cachecandidates and run meaningful checks+fullgate.
+  No productwrites/tests executed by this helper; guard/R11/ENTRY/LIVE UNACCEPTED.
+
+
 CURRENT 2026-10-20T23:17:08.413470+00:00 SAME initialguard exact6source5test CLAIM; G0published; no productwrite beforeclaimcommit+SYNC.
 - ACTIVE SAME R11 initial owned guard-source exact6source5test claim 2026-10-20T23:17:08.413470+00:00; win-naji/main/Codex01a15a21, SAME sequential unfinishedR11.
   Prior finite configured-model G0 ACCEPTED: actual gate15cd/run0002 23438PASS/A

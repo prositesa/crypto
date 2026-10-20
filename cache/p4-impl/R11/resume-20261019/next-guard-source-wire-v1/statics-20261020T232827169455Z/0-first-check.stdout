@@ -1,0 +1,75 @@
+unsorted-dunder-all: [*] `__all__` is not sorted
+   --> src\trader_domain\guard_wire.py:47:11
+    |
+ 45 |   from trader_domain.venues import VenueId
+ 46 |
+ 47 |   __all__ = [
+    |  ___________^
+ 48 | |     "GUARD_CODE_KINDS",
+ 49 | |     "MAX_ANSWER_BYTES",
+ 50 | |     "MAX_NESTING",
+ 51 | |     "RECORD_TYPES",
+ 52 | |     "AttestFrame",
+ 53 | |     "AuthorityKind",
+ 54 | |     "AuthoritySide",
+ 55 | |     "AuthorityStatementV1",
+ 56 | |     "B3Steps",
+ 57 | |     "CallKind",
+ 58 | |     "CanaryFacts",
+ 59 | |     "CeilingKey",
+ 60 | |     "BandToleranceRule",
+ 61 | |     "CeilingView",
+ 62 | |     "ContractFamily",
+ 63 | |     "FaultPhase",
+ 64 | |     "GateEffect",
+ 65 | |     "GateEnvelope",
+ 66 | |     "GateOrigin",
+ 67 | |     "GateOutcome",
+ 68 | |     "GateOutcomeKind",
+ 69 | |     "GateRefusal",
+ 70 | |     "GlobalSteps",
+ 71 | |     "GuardCode",
+ 72 | |     "GuardFacts",
+ 73 | |     "HumanResume",
+ 74 | |     "HumanResumeKind",
+ 75 | |     "Ladder",
+ 76 | |     "LadderScope",
+ 77 | |     "LadderStep",
+ 78 | |     "LiquidityLimits",
+ 79 | |     "MarginMode",
+ 80 | |     "NotReadyReason",
+ 81 | |     "PermissionState",
+ 82 | |     "PositionFact",
+ 83 | |     "RefusalKind",
+ 84 | |     "RegisteredAuthority",
+ 85 | |     "ReleaseSuspect",
+ 86 | |     "SentAnswer",
+ 87 | |     "StepsPending",
+ 88 | |     "VenueGuardFacts",
+ 89 | |     "VenueId",
+ 90 | |     "VenueSteps",
+ 91 | |     "VenueSwitch",
+ 92 | |     "VenueSwitchState",
+ 93 | |     "WireError",
+ 94 | |     "WriteRequest",
+ 95 | |     "decode",
+ 96 | |     "encode",
+ 97 | |     "kind_of",
+ 98 | | ]
+    | |_^
+ 99 |
+100 |   MAX_ANSWER_BYTES: Final = 64 * 1024
+    |
+help: Apply an isort-style sorting to `__all__`
+   |
+56 |     "B3Steps",
+57 +     "BandToleranceRule",
+58 |     "CallKind",
+59 |     "CanaryFacts",
+60 |     "CeilingKey",
+   -     "BandToleranceRule",
+61 |     "CeilingView",
+   |
+
+Found 1 error.
+[*] 1 fixable with the `--fix` option.

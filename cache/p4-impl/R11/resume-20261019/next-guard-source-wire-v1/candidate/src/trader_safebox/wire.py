@@ -252,6 +252,10 @@ class LiquidityLimits:
     max_spread_bps: Mapping[Family, Decimal]
 
 
+_BAND_MIN_BPS: Final = 5
+_BAND_MIN_TICKS: Final = 2
+
+
 @dataclass(frozen=True, slots=True, kw_only=True)
 class BandToleranceRule:
     """The symbolic G12 floor of five basis points and two instrument ticks.
@@ -267,9 +271,9 @@ class BandToleranceRule:
         if (
             type(self.min_bps) is not Decimal
             or not self.min_bps.is_finite()
-            or self.min_bps != 5
+            or self.min_bps != _BAND_MIN_BPS
             or type(self.min_ticks) is not int
-            or self.min_ticks != 2
+            or self.min_ticks != _BAND_MIN_TICKS
         ):
             raise WireError("BandToleranceRule requires native finite Decimal5 and native int2")
 

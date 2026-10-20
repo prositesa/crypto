@@ -1,0 +1,9 @@
+line-too-long: Line too long (109 > 100)
+   --> tests\safebox\test_wire_codec.py:373:101
+    |
+371 |         module.BandToleranceRule(min_bps=Decimal(5), min_ticks=2, extra=0)
+372 |     assert module.encode(rule) == b'{"min_bps":"5","min_ticks":2}'
+373 |     assert module.encode(module.decode(module.BandToleranceRule, module.encode(rule))) == module.encode(rule)
+    |                                                                                                     ^^^^^^^^^
+
+Found 1 error.

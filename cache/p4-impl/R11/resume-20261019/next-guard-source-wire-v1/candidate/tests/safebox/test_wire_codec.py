@@ -370,7 +370,9 @@ def test_band_tolerance_rule_is_a_closed_frozen_keyword_only_record(
     with pytest.raises(TypeError):
         module.BandToleranceRule(min_bps=Decimal(5), min_ticks=2, extra=0)
     assert module.encode(rule) == b'{"min_bps":"5","min_ticks":2}'
-    assert module.encode(module.decode(module.BandToleranceRule, module.encode(rule))) == module.encode(rule)
+    assert module.encode(
+        module.decode(module.BandToleranceRule, module.encode(rule))
+    ) == module.encode(rule)
 
 
 class _DecimalSubclass(Decimal):

@@ -1,0 +1,285 @@
+{
+  "schema": "same-r11-initial-paper-guard-core-api-v1",
+  "at": "2026-10-20T23:29:06.088Z",
+  "state": "ROOT_APPROVED_API_CACHE_ONLY_AWAIT_ROOT_FREEZE_REFERENCE_AND_SCOPE_AMENDMENT_SYNC_BEFORE_CANDIDATE_IMPLEMENTATION",
+  "sameTask": true,
+  "authority": "Only exact native producer completed owned configuration+private genesis, original seal and retained binding grant initial registration; public DTO/equality/hash/direct builder calls grant none.",
+  "inputs": [
+    {
+      "path": ".cache/p4-impl/R11/resume-20261019/next-guard-source-root-adoption-v1.json",
+      "bytes": 8552,
+      "sha256": "2ecc60e5dd7a5e479acd754c6384f8d755424d6948da6f65563fc0a153d8dd3f"
+    },
+    {
+      "path": ".cache/p4-impl/R11/resume-20261019/post-risk-projection-guard-source-design-amendment-v2.json",
+      "bytes": 12977,
+      "sha256": "1246e12398d844d6a8d798f7cbe94801695bc87176db74774d6d31badfedcb12"
+    },
+    {
+      "path": ".cache/p4-impl/R11/resume-20261019/post-risk-projection-guard-source-design-amendment-v1.json",
+      "bytes": 22073,
+      "sha256": "77cec86fc002ae4647a32d732140b71306a4bf5310e25c14b5206a515ce9a6e5"
+    },
+    {
+      "path": ".cache/p4-impl/R11/resume-20261019/post-risk-projection-guard-source-design-independent-review-v1.json",
+      "bytes": 7686,
+      "sha256": "b64753200a3d67b2137220fa0d3bc89540c70ae65e981c0334a5e400c4fd9ff6"
+    },
+    {
+      "path": "src/trader/risk/paper_config.py",
+      "bytes": 65784,
+      "sha256": "3e032f5b80d9d8744fb8f78d31b2b2a60270a2df8117160b7c274907e29684dd"
+    },
+    {
+      "path": "src/trader/risk/virtual_account.py",
+      "bytes": 12508,
+      "sha256": "7f5325100243a1b0b61c0f538132d8aaca27455d60770a71f675f463438e6b9f"
+    },
+    {
+      "path": "src/trader/risk/memory_store.py",
+      "bytes": 49680,
+      "sha256": "6c230e11d8093ce163a34de7101fdd3296bf787d06015c8826e729b9a8200dcf"
+    },
+    {
+      "path": "src/trader/admin/ctl/virtual_account.py",
+      "bytes": 72329,
+      "sha256": "cc8f40951fb079cf381cf786ee890ce532e9e924a90f7c59457900f2429d0574"
+    },
+    {
+      "path": "src/trader_domain/risk_ceilings.py",
+      "bytes": 44345,
+      "sha256": "ccbf797a1f0fe0dfd28faf793eb31542624344f0039234fa53989fc83c413253"
+    },
+    {
+      "path": "src/trader_domain/guard_wire.py",
+      "bytes": 31086,
+      "sha256": "5fc3c896501c21ce3db2319ff019d51d9cc9436b2233a73d5a2f91e7079bdd44"
+    },
+    {
+      "path": "src/trader_domain/virtual_account.py",
+      "bytes": 13694,
+      "sha256": "2ad836de38c05b2a5317bfc332f82624db0dd881cde5e4f437d7e39d5e0e6a47"
+    },
+    {
+      "path": "src/trader_domain/paper_config.py",
+      "bytes": 47289,
+      "sha256": "b6073b876d3545d6753a7982540554e6860f28e0410250ee41cd81f1e6708664"
+    },
+    {
+      "path": "src/trader_domain/clock.py",
+      "bytes": 47659,
+      "sha256": "4991e63c6277ee19d5a5f71933912b364fe5d3057e9bfcdad61e5fda6ea5d7a0"
+    },
+    {
+      "path": "src/trader_domain/risk_ports.py",
+      "bytes": 16271,
+      "sha256": "fd4fa64428a7ead5bf363df196937dab7edad4b7b0704a9b357537de9bca1b95"
+    }
+  ],
+  "scope": {
+    "sourceCount": 7,
+    "testCount": 5,
+    "additionalRequiredExistingPath": "src/trader/risk/paper_config.py",
+    "boundedConfigChanges": [
+      "TYPE_CHECKING _GuardState import",
+      "_Shells.virtual exact required three-argument Callable annotation",
+      "PaperConfigurationOwner ctor exact three-argument Callable cast",
+      "_install_state forwards virtual.guard unchanged"
+    ],
+    "noDefaults": true,
+    "noCoreHelperBodyExtraction": true,
+    "noOtherConcretePathNeedFound": true
+  },
+  "exports": {
+    "errors": {
+      "PaperGuardUnavailable": "extends trader_domain.risk_ports.GuardUnavailable; exact SystemClock failed initial guard raises, genuine prior genesis/config sideeffects preserved; no automatic transport close ownership change"
+    },
+    "enums": {
+      "PaperGuardAvailability": [
+        "ACTIVE",
+        "UNAVAILABLE",
+        "CLOSED"
+      ],
+      "PaperGuardUnavailableReason": [
+        "NOT_ACTIVATED",
+        "UNSUPPORTED_CLOCK",
+        "ATTEMPT_FAILED",
+        "CONFIG_UNAVAILABLE",
+        "CONFIG_CLOSED",
+        "FINANCIAL_PREDECESSOR_CHANGED",
+        "SOURCE_CHANGED"
+      ],
+      "PaperGuardInitialStatus": [
+        "INSTALLED",
+        "ORIGINAL_DUPLICATE",
+        "UNAVAILABLE",
+        "CLOSED",
+        "STALE"
+      ],
+      "PaperGuardCloseReason": [
+        "CALLER_CLOSED"
+      ],
+      "PaperGuardReloadStatus": [
+        "UNSUPPORTED"
+      ]
+    },
+    "records": {
+      "PaperGuardCoordinate": {
+        "book": "RiskBook",
+        "revision": "int",
+        "audit_head": "str"
+      },
+      "PaperGuardEvent": {
+        "monotonic_before_ns": "int",
+        "host_utc_ns": "int",
+        "monotonic_after_ns": "int",
+        "basis": "Literal['HOST_UTC_LOCAL_PROFILE_CREATION']"
+      },
+      "PaperGuardProfile": {
+        "ceilings": "CeilingView",
+        "steps": "PaperSteps",
+        "canary": "CanaryFacts|None",
+        "canary_source": "CanarySource",
+        "canary_other_venues": "CanaryOtherVenues|None",
+        "event": "PaperGuardEvent",
+        "hash_domain": "Literal['trader.paper.offline-ceiling-profile/v1']"
+      },
+      "PaperGuardActivationPayload": {
+        "genesis": "VirtualGenesisReceipt",
+        "configuration": "PaperConfigActivation",
+        "profile": "PaperGuardProfile",
+        "facts": "GuardFacts",
+        "origin": "GuardOrigin"
+      },
+      "PaperGuardActivation": {
+        "payload": "PaperGuardActivationPayload",
+        "coordinate": "PaperGuardCoordinate"
+      },
+      "PaperGuardClosure": {
+        "reason": "PaperGuardCloseReason",
+        "coordinate": "PaperGuardCoordinate"
+      },
+      "PaperGuardView": {
+        "availability": "PaperGuardAvailability",
+        "reason": "PaperGuardUnavailableReason|None",
+        "coordinate": "PaperGuardCoordinate",
+        "activation": "PaperGuardActivation|None",
+        "closure": "PaperGuardClosure|None"
+      },
+      "PaperGuardInitialResult": {
+        "status": "PaperGuardInitialStatus",
+        "activation": "PaperGuardActivation|None",
+        "coordinate": "PaperGuardCoordinate",
+        "reason": "PaperGuardUnavailableReason|None"
+      }
+    },
+    "recordRules": "All records frozen slots. Public records keyword-only except small internal result may use positional consistent actual tests; no deep __post_init__ on final publication shells. New-only structural/copier validation explicit OFFLOCK. Record construction alone never native authority.",
+    "owner": {
+      "constructor": "PaperGuardOwner(repository:MemoryRiskRepository,book:RiskBook)->None (repository-only fixed map before callbacks)",
+      "methods": {
+        "capture": "capture()->PaperGuardView",
+        "ceilings": "ceilings()->CeilingView; current availability required else PaperGuardUnavailable",
+        "facts": "facts()->GuardFacts; current availability required else PaperGuardUnavailable",
+        "close": "close(reason:PaperGuardCloseReason)->PaperGuardView",
+        "reload": "reload(*args:object,**kwargs:object)->PaperGuardReloadStatus.UNSUPPORTED; no args inspection",
+        "_registered_in": "_registered_in(root:_Root)->bool; genuine registered owned genesis only",
+        "_register_native": "_register_native(load:_NativePaperGuardLoad)->None; one actual binding only",
+        "_activate_initial_native": "_activate_initial_native()->PaperGuardInitialResult; one attempt reservation, historical duplicate first"
+      }
+    },
+    "composition": {
+      "_NativeGuardCompositionSeal": {
+        "producer_type": "type[object]",
+        "validate": "FunctionType",
+        "dict_descriptor": "GetSetDescriptorType"
+      },
+      "_make_native_guard_composition": "(producer_type:type[object],validate:FunctionType)->_NativeGuardCompositionSeal; pure immutable canonical admin module/class/original validate_guard+globals+builtin dict descriptor verification; no mutable seal/global registration",
+      "_build_initial_profile": "(selection:PaperRiskSelection,book:RiskBook,clock:SystemClock)->PaperGuardProfile; held module-definition-original helper; genuine native mono/hostUTC/mono internally; equal DTO returned by direct call grants no authority",
+      "_NativePaperGuardLoad": {
+        "composition": "_NativeGuardCompositionSeal",
+        "producer": "object",
+        "invocation": "object",
+        "terminal": "object",
+        "configuration_load": "_NativePaperConfigLoad",
+        "configuration_activation": "PaperConfigActivation",
+        "genesis": "VirtualGenesisReceipt",
+        "risk_selection": "PaperRiskSelection",
+        "profile": "PaperGuardProfile|None",
+        "clock": "Clock",
+        "validate": "Callable[[],None]",
+        "identity_links": "tuple[_NativeIdentityLink,...]",
+        "identity_storages": "tuple[_NativeStorage,...]"
+      },
+      "_GuardState": "required private union _GuardUnavailable|_GuardActive|_GuardClosed",
+      "_unregistered_guard": "()->_GuardState; no registration and no positive profile"
+    },
+    "native": {
+      "configurationLoad12Unchanged": true,
+      "configurationOwner7StableFieldsUnchanged": true,
+      "original14SourceFieldsUnchanged": true,
+      "newSourceFields": [
+        "_guard_binding",
+        "_guard_profile"
+      ],
+      "newSourceMethods": {
+        "_guard_binding_record": "(self)->_NativePaperGuardLoad; original method only after genuine private ACTIVE config association; one-shot source fields; no donated config activation args",
+        "validate_guard": "(self,binding:_NativePaperGuardLoad|None=None)->None; load IS actual producer._guard_binding; profile IS actual producer._guard_profile, private genesis/config activation/selection and original invocation/terminal exactly match. OFFLOCK only."
+      },
+      "moduleConstant": "_NATIVE_GUARD_COMPOSITION = _make_native_guard_composition(_NativePaperConfiguration, original classdict validate_guard)",
+      "factoryOrder": [
+        "hold original guard register/activate/validator/profile helper/entries before callbacks",
+        "existing source strict loader/bundle/probe/private genesis",
+        "existing held config register/activate+original validate unchanged",
+        "actual guard binding/profile construction after private config ACTIVE; profile None only unsupported clock",
+        "held guard register, held original guard validate, held activate, held original validate",
+        "exact SystemClock requires actual installed/original duplicate and actual registered root active guard; never trust donated status alone",
+        "return old three-required-field Runtime; original rawdict finalizer finally"
+      ],
+      "tables": "DO NOT append/reassign original graph.links or graph.storages after config load binding. Separate guard cutset retains original old tuples, adds fixed guard owner/source/profile/model/record links, independently snapshots all guard load+inner row fields. Source stage COMPLETE remains unchanged; original finish rawdict closure unchanged."
+    },
+    "integration": {
+      "ownedVirtual": "_OwnedVirtual(receipt,config,guard) REQUIRED three fields no defaults. PendingVirtual unchanged. Genesis installs _unregistered_config(),_unregistered_guard(). Guard publications preserve receipt+config pointers; config publications preserve receipt+guard pointers. Financial publications preserve original wrapper but invalidate initial guard currentness through financial anchor.",
+      "repository": "_paper_guards fixed MappingProxyType map built alongside config owners before callbacks for pending PAPER/SIMULATION; paper_guard(book) exact enum and actual registered owner only; generic/no-native/pregenesis returnsNone. Root7/Book5 counts unchanged.",
+      "runtime": "Add guard:PaperGuardOwner|None and guard_view:PaperGuardView|None properties only, preserving existing three required fields/signature/healthy old constructor. Direct Runtime DTO grants none."
+    }
+  },
+  "semantics": {
+    "profile": "Exact adopted24-field complete offline BINANCE initial profile; original owned configured liquidity/family subset from same actual risk selection, all fixed adopted A8/P5/initial step values explicitly source-labelled by canonical design. New BandToleranceRule min_bps native finite Decimal5/min_ticks native int2. No invented registry/default rows.",
+    "hash": "Complete logical adopted profile values +book/venue scope, domain trader.paper.offline-ceiling-profile/v1, literal held-original enum token mapping, canonical Decimal scalar representation. Excludes sha/event/time/working/steps/canary/consent. Local version1 only. Full field/source map pinned77cec with v2 BandRule naming.",
+    "event": "ONE actual held original SystemClock.read_bracket OFFLOCK during local profile creation BEFORE final profile/GR1/copies. Retain original bracket+hostUTC and basis HOST_UTC_LOCAL_PROFILE_CREATION; NOT exact CAS instant. Profile.as_of_ns=event.host_utc_ns. GuardFacts.as_of_ns/facts_seq remain original private PaperAccount values. No offset/exchange/fee/source observation relabel.",
+    "initial": "Native registration after private genuine config ACTIVE, no generic genesis authority. Snapshot exact base root/book/virtual/config association/financial anchor/binding. All GR1/hash/validation/deep snapshots/private+public detach/candidate map work OFFLOCK. Reserve single attempt under SAME lock before any callbacks; concurrent loser reads no clock/source. Compare same original whole Root+native cutset+owned predecessor/config/binding/token before final callback-free small state/book/root shells and root pointer swap. Changed predecessor/root fails STALE; no positive rebase.",
+    "current": "capture ONE latest Root. Historical ACTIVE child remains preserved. Current ACTIVE requires original root.head, book.revision, states/ledger/cash_holds identities AND exact original config ACTIVE association/activation identity. Config close =>UNAVAILABLE/CONFIG_CLOSED retaining old activation. Financial mutation=>UNAVAILABLE/FINANCIAL_PREDECESSOR_CHANGED. Later clock/market/root control siblings that retain these facts do not restamp/invalidate solely for changed root pointer. No current loader/clock/factory reads.",
+    "duplicate": "Duplicate FIRST after controls returns exact original detached receipt ONLY, even after later explicit close/current invalidation; never reopens or claims current availability. Include current coordinate/reason truthfully. No current source/clock/factory checks.",
+    "close": "Sticky own closure under SAME lock preserving latest config and financial siblings; historical activation retained; no timestamp/clock read. Repeated close returns original closure. Capture availability CLOSED for actual own closure. Config closure alone does not forge guard own closure or erase history.",
+    "failure": "Novel stale/failed/cancelled reserved attempt retires latest registered UNAVAILABLE child to ATTEMPT_FAILED under SAME lock, preserving ACTIVE/CLOSED and latest sibling/financial children. No retries/reload/partial reopen. ExactSystemClock failed native activation raises PaperGuardUnavailable preserving real earlier sideeffects. Manual/structural actual native registration profileNone=>UNSUPPORTED_CLOCK, zero synthetic event, old Runtime healthy.",
+    "historicalCopies": "Module-definition closures retain original native allocators/dataclass slot descriptors/field schemas/primitive leaf copies and alreadyvalidated private payload. Structural detach only; no current risk model factories/model_validate/registry/hash/GR1/clock/native source checks. In-place private original retained field mutations remain rejected on NEW activation through independent cutset, not historical authority grants.",
+    "guards": "Original imports/functions/class constructors/slots/ordinary dispatch/explicit enum property absences/native storage descriptors captured at module definition, pinned before initial callbacks. Preflight before owner getters. Positive controls separate from historical/close; original held dispatch functions prevent donor execution during failure/cleanup. Original config owner seven fields/load12 unchanged. Native BandRule globals _BAND_MIN_BPS/_BAND_MIN_TICKS and ctor/postinit/slots pinned."
+  },
+  "acceptanceControls": [
+    "generic/pending/genericgenesis/public DTO/hash never register",
+    "actual exactSystemClock native healthy install correct24fields/hash/rule/initialsteps/unavailablecanary/GR1flat arithmetic",
+    "Manual/structural old Runtime healthy guard unsupported no event",
+    "deep outward profile/maps/facts/config/history mutation cannot alter retained owner",
+    "postcallback class/helper/field/cutset/load donation rejects before donor invocation; actual original binding identity independent",
+    "prepublish clock/market/financial/config close/root race fails without rebase; novelattempt retires honestfailure state",
+    "current after clock/market retains receipt/time; actual financial/config close makes current source failclosed, history same",
+    "config.close and config failure publication preserve guard child; guard.close preserves config exact child",
+    "historical duplicate/capture/close bypass replaced current factories/GR1/profile builder/clock, sticky closure, original event/facts timestamps",
+    "wire old actual goldens/IDs unchanged; symbolic newonly5/2 strict refusals, original GR1 legacy-vs-symbolic equivalent arithmetic"
+  ],
+  "limits": {
+    "wholeR11Accepted": false,
+    "entryAccepted": false,
+    "full18P": false,
+    "feeSource": false,
+    "feeAge": false,
+    "LIVE": false,
+    "newSettings": false,
+    "newDefaults": false,
+    "reload": false,
+    "router": false,
+    "positiveABAAndIndependentPostGenesisSigningNegativeStillDebt": true,
+    "excluded": "Private Enum _value_/membermaps/base-Enum or third-party internal rewrites, hierarchy/metaclass/functioncode/processmemory rewriting, arbitrary guard-record corruption remain outside bounded named ordinary project dispatch/cutset model."
+  },
+  "implementationAuthorizedOnlyAfter": "Root freezes exact API hash and scope amendment commit+normalSYNC0, then CACHE candidates only until root actual adoption."
+}

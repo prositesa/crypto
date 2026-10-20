@@ -1,0 +1,11 @@
+{
+  "schema": "cache-wire-first-static-red-v1",
+  "scope": "Cache-onlyRuff, no candidate imports/tests",
+  "reason": "New test assertion line109 columns; safe fix does not rewrite E501, runner stopped before formatter/AST.",
+  "directories": [
+    "statics-20261020T232827169455Z"
+  ],
+  "rawEvidence": "3-safe-fix.stderr and first-input.py in firststatics directory",
+  "candidateFix": "Wrap only the new rule roundtrip assertion; old source/test definitions untouched.",
+  "actualSourceWrites": false
+}

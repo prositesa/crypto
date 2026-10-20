@@ -1,0 +1,50 @@
+{
+  "source2Unchanged": true,
+  "results": [
+    {
+      "name": "ruff-check",
+      "argv": [
+        "-I",
+        "-B",
+        "-m",
+        "ruff",
+        "check",
+        "--no-cache",
+        "tests/unit/ctl/test_paper_config_wiring.py"
+      ],
+      "exit": 1,
+      "stdout": "pytest-raises-ambiguous-pattern: Pattern passed to `match=` contains metacharacters but is neither escaped nor raw\n    --> tests\\unit\\ctl\\test_paper_config_wiring.py:1029:23\n     |\n1027 |             with pytest.raises(\n1028 |                 PaperConfigurationUnavailable,\n1029 |                 match=\"^native configuration implementation changed$\",\n     |                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n1030 |             ):\n1031 |                 asyncio.run(native.build_virtual_account_runtime(**args))\n     |\nhelp: Use a raw string or `re.escape()` to make the intention explicit\n\nFound 1 error.\n",
+      "stderr": ""
+    },
+    {
+      "name": "ruff-format",
+      "argv": [
+        "-I",
+        "-B",
+        "-m",
+        "ruff",
+        "format",
+        "--check",
+        "tests/unit/ctl/test_paper_config_wiring.py"
+      ],
+      "exit": 0,
+      "stdout": "1 file already formatted\n",
+      "stderr": ""
+    },
+    {
+      "name": "mypy",
+      "argv": [
+        "-I",
+        "-B",
+        "-m",
+        "mypy",
+        "--follow-imports=silent",
+        "--cache-dir=C:/Users/NSDAA/CRYPTO/.cache/p4-impl/R11/resume-20261019/paper-config-dispatch-test-only-statics/mypy-cache",
+        "tests/unit/ctl/test_paper_config_wiring.py"
+      ],
+      "exit": 0,
+      "stdout": "Success: no issues found in 1 source file\r\n",
+      "stderr": ""
+    }
+  ]
+}

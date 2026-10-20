@@ -1,0 +1,33 @@
+--- a/tests/unit/ctl/test_paper_config_wiring.py
++++ b/tests/unit/ctl/test_paper_config_wiring.py
+@@ -1024,17 +1024,19 @@
+ 
+         sys.setprofile(observe)
+         try:
+-            with pytest.raises(PaperConfigurationUnavailable):
+-                asyncio.run(native.build_virtual_account_runtime(**args))
+-        finally:
+-            sys.setprofile(previous)
+-    assert changed
+-    assert invoked == []
+-    assert transport.requests == []
+-    assert not transport.closed
+-    repository = observed_bundles[0].repository
+-    assert repository.virtual_account(RiskBook.PAPER).capture() is None
+-    assert repository.paper_configuration(RiskBook.PAPER) is None
++            with pytest.raises(
++                PaperConfigurationUnavailable,
++                match="^native configuration implementation changed$",
++            ):
++                asyncio.run(native.build_virtual_account_runtime(**args))
++        finally:
++            sys.setprofile(previous)
++    assert len(changed) == 1
++    assert invoked == []
++    assert transport.requests == []
++    assert not transport.closed
++    # The original guard rejects the changed dispatch before constructing a bundle.
++    assert observed_bundles == []
+ 
+ 
+ def test_canonical_prepare_rejects_self_restoring_dispatch_core_before_invocation(

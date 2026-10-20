@@ -1,0 +1,36 @@
+{
+  "schema": "same-r11-regex-notation-statics-final-v1",
+  "results": [
+    {
+      "name": "ruff-check",
+      "args": [
+        "-I",
+        "-B",
+        "-m",
+        "ruff",
+        "check",
+        "--no-cache",
+        "tests/unit/ctl/test_paper_config_wiring.py"
+      ],
+      "exit": 0,
+      "stdout": "All checks passed!\n",
+      "stderr": ""
+    },
+    {
+      "name": "ruff-format",
+      "args": [
+        "-I",
+        "-B",
+        "-m",
+        "ruff",
+        "format",
+        "--check",
+        "tests/unit/ctl/test_paper_config_wiring.py"
+      ],
+      "exit": 0,
+      "stdout": "1 file already formatted\n",
+      "stderr": ""
+    }
+  ],
+  "reusedMypy": "paper-config-dispatch-test-only-statics/result.json mypyPASS1; only raw literal prefix since then"
+}

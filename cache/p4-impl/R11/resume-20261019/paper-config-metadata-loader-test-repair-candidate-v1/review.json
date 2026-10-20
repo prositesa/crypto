@@ -1,0 +1,54 @@
+{
+  "schema": "same-r11-metadata-loader-test-early-refusal-repair-v1",
+  "at": "2026-10-20T20:09:00.303Z",
+  "status": "CACHE_ONLY_UNADOPTED_NO_TEST_EXECUTION",
+  "target": "tests/unit/ctl/test_paper_config_wiring.py",
+  "before": {
+    "bytes": 50542,
+    "sha256": "75f67720b963493a31f69abe177fb353fc7b53294a5171c7b95c8277358fef1a"
+  },
+  "candidate": {
+    "bytes": 50586,
+    "sha256": "117472e4128b1a606075046727e22f2adf780e57fea3f376191f5c4446fe1089"
+  },
+  "source": {
+    "path": "src/trader/admin/ctl/virtual_account.py",
+    "bytes": 48707,
+    "sha256": "15ef99ac5af1c76bff16d6c0fb7cead60d4c18ad5c5b1d51514a5a008d035be5"
+  },
+  "existingTestFunction": "test_original_dispatch_metadata_cannot_be_replaced_during_actual_loader_completion",
+  "exactParameterValues": [
+    "cloned-dispatch",
+    "donor-publish"
+  ],
+  "rootReportedFirstRuntime": "Linux470PASS/2FAIL: both cases IndexError on observed_bundles[0]; raw RED preserved by root",
+  "sourceEvidence": [
+    "native339 pins actual risk-module _OWNER_DISPATCH_NATIVE identity in _NATIVE_GLOBALS",
+    "native400-402 checks that identity and raises exact native configuration implementation changed",
+    "native805 performs that guard before BinanceClockBundle construction810",
+    "native789 genuine held build_settings return is the current profile mutation point"
+  ],
+  "changes": [
+    "Require anchored exact canonical implementation-changed error",
+    "Require exactly one actual loader-return substitution",
+    "Replace impossible post-bundle repository inspection with explicit observed_bundles == []"
+  ],
+  "preserved": [
+    "Both existing parametrized node IDs",
+    "Original genuine loader/profile attack and cloned/donor dispatch mutation",
+    "Previous profiler chained and restored in finally",
+    "Donor callback must never execute",
+    "Actual transport request list remains empty",
+    "Borrowed transport remains open",
+    "All other old test assertions/fixtures/economic values/production files"
+  ],
+  "noClaimOfRegressionPass": true,
+  "executed": {
+    "tests": false,
+    "productImports": false,
+    "helper": false,
+    "sourceTestDocsMemoryWrites": false,
+    "sync": false,
+    "gitWrites": false
+  }
+}

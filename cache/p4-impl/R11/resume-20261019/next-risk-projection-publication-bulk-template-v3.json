@@ -1,0 +1,313 @@
+{
+  "schema": "same-r11-risk-projection-publication-bulk-template-v3",
+  "status": "CACHE_ONLY_CURRENT_INPUTS_PLUS_FUTURE_PLACEHOLDERS_NOT_AUTHORIZATION_TO_EXECUTE",
+  "gateSourceHead": "15cd63c483aa5b4d8d368351f56619fc9e5c1838",
+  "gateFreeze": {
+    "path": ".cache/p4-impl/R11/resume-20261019/next-risk-projection-full-gate-freeze-v2.json",
+    "bytes": 151516,
+    "sha256": "afa8b8e80d6a5d2d0cd33c653eba3d41c030581781df0a151a94c8b265d8d3a3"
+  },
+  "actualFiniteCheckpoint": {
+    "path": ".cache/p4-impl/R11/resume-20261019/next-risk-projection-enum-finite-checkpoint-v1.json",
+    "bytes": 11610,
+    "sha256": "4cde9e81eed3a7a1b59f110da55c6f24eef1fc78bc9ac9ae12eb9aa4be6f0d05"
+  },
+  "existingCurrentRows": 367,
+  "existingPartInputs": [
+    {
+      "part": "A",
+      "rows": 64,
+      "input": {
+        "path": ".cache/p4-impl/R11/resume-20261019/next-risk-projection-publication-bulk-part-A-input-v3.json",
+        "bytes": 17535,
+        "sha256": "b1fb8b31785c8b59b504bf4f1bf2d29e08cd8a565f594d8b8aff5610829dcca3"
+      },
+      "futureCapacity": 0
+    },
+    {
+      "part": "B",
+      "rows": 64,
+      "input": {
+        "path": ".cache/p4-impl/R11/resume-20261019/next-risk-projection-publication-bulk-part-B-input-v3.json",
+        "bytes": 19757,
+        "sha256": "f8ba7b75f7a34df310a96759367a34e14e3580c07014146d4f5b9dfec71cb14f"
+      },
+      "futureCapacity": 0
+    },
+    {
+      "part": "C",
+      "rows": 64,
+      "input": {
+        "path": ".cache/p4-impl/R11/resume-20261019/next-risk-projection-publication-bulk-part-C-input-v3.json",
+        "bytes": 19009,
+        "sha256": "b67af751077bc4a3bdef6b3ffbaa13199dce77ff2520d30cf53701ff277311f3"
+      },
+      "futureCapacity": 0
+    },
+    {
+      "part": "D",
+      "rows": 64,
+      "input": {
+        "path": ".cache/p4-impl/R11/resume-20261019/next-risk-projection-publication-bulk-part-D-input-v3.json",
+        "bytes": 18353,
+        "sha256": "8003ecc284ef0463d1a7f2ba62e97adbe723bbc11e26d2113534c816c9cf39b9"
+      },
+      "futureCapacity": 0
+    },
+    {
+      "part": "E",
+      "rows": 64,
+      "input": {
+        "path": ".cache/p4-impl/R11/resume-20261019/next-risk-projection-publication-bulk-part-E-input-v3.json",
+        "bytes": 19317,
+        "sha256": "1cb777494c09fc21c2dc90c7d0fb9717c44b4a0e00a68a2b43464d4c04011ade"
+      },
+      "futureCapacity": 0
+    },
+    {
+      "part": "F",
+      "rows": 47,
+      "input": {
+        "path": ".cache/p4-impl/R11/resume-20261019/next-risk-projection-publication-bulk-part-F-input-v3.json",
+        "bytes": 13323,
+        "sha256": "d387897315f2ae38915f8c276e7b6cc4581610e63f6f0b7cc336f97488293b40"
+      },
+      "futureCapacity": 17
+    }
+  ],
+  "pendingSlots": [
+    {
+      "role": "completed-run2-summary.json",
+      "status": "FUTURE_NOT_VERIFIER_INPUT",
+      "proposedEntry": {
+        "localPath": "C:/Users/NSDAA/CRYPTO/.cache/linux-gate/R11-PAPER-RISK-PROJECTION/run-0002/summary.json",
+        "referenceKind": "sync-state",
+        "gitPath": "cache/linux-gate/R11-PAPER-RISK-PROJECTION/run-0002/summary.json"
+      },
+      "sha256": null,
+      "bytes": null,
+      "rootMustConfirmOutputName": false,
+      "contentFrozenOrExistenceClaim": false,
+      "releaseOnlyAfter": "Actual run2 completeGREEN/outer0 plus reviewed successful reader74e acceptance and independent actualreadback; read/hash immutable bytes then save NEW release input; never include running partial output."
+    },
+    {
+      "role": "completed-run2-observed-ledger.json",
+      "status": "FUTURE_NOT_VERIFIER_INPUT",
+      "proposedEntry": {
+        "localPath": "C:/Users/NSDAA/CRYPTO/.cache/linux-gate/R11-PAPER-RISK-PROJECTION/run-0002/observed-ledger.json",
+        "referenceKind": "sync-state",
+        "gitPath": "cache/linux-gate/R11-PAPER-RISK-PROJECTION/run-0002/observed-ledger.json"
+      },
+      "sha256": null,
+      "bytes": null,
+      "rootMustConfirmOutputName": false,
+      "contentFrozenOrExistenceClaim": false,
+      "releaseOnlyAfter": "Actual run2 completeGREEN/outer0 plus reviewed successful reader74e acceptance and independent actualreadback; read/hash immutable bytes then save NEW release input; never include running partial output."
+    },
+    {
+      "role": "completed-run2-failures.json",
+      "status": "FUTURE_NOT_VERIFIER_INPUT",
+      "proposedEntry": {
+        "localPath": "C:/Users/NSDAA/CRYPTO/.cache/linux-gate/R11-PAPER-RISK-PROJECTION/run-0002/failures.json",
+        "referenceKind": "sync-state",
+        "gitPath": "cache/linux-gate/R11-PAPER-RISK-PROJECTION/run-0002/failures.json"
+      },
+      "sha256": null,
+      "bytes": null,
+      "rootMustConfirmOutputName": false,
+      "contentFrozenOrExistenceClaim": false,
+      "releaseOnlyAfter": "Actual run2 completeGREEN/outer0 plus reviewed successful reader74e acceptance and independent actualreadback; read/hash immutable bytes then save NEW release input; never include running partial output."
+    },
+    {
+      "role": "completed-run2-tools.log",
+      "status": "FUTURE_NOT_VERIFIER_INPUT",
+      "proposedEntry": {
+        "localPath": "C:/Users/NSDAA/CRYPTO/.cache/linux-gate/R11-PAPER-RISK-PROJECTION/run-0002/tools.log",
+        "referenceKind": "sync-state",
+        "gitPath": "cache/linux-gate/R11-PAPER-RISK-PROJECTION/run-0002/tools.log"
+      },
+      "sha256": null,
+      "bytes": null,
+      "rootMustConfirmOutputName": false,
+      "contentFrozenOrExistenceClaim": false,
+      "releaseOnlyAfter": "Actual run2 completeGREEN/outer0 plus reviewed successful reader74e acceptance and independent actualreadback; read/hash immutable bytes then save NEW release input; never include running partial output."
+    },
+    {
+      "role": "completed-run2-pytest-A.log",
+      "status": "FUTURE_NOT_VERIFIER_INPUT",
+      "proposedEntry": {
+        "localPath": "C:/Users/NSDAA/CRYPTO/.cache/linux-gate/R11-PAPER-RISK-PROJECTION/run-0002/pytest-A.log",
+        "referenceKind": "sync-state",
+        "gitPath": "cache/linux-gate/R11-PAPER-RISK-PROJECTION/run-0002/pytest-A.log"
+      },
+      "sha256": null,
+      "bytes": null,
+      "rootMustConfirmOutputName": false,
+      "contentFrozenOrExistenceClaim": false,
+      "releaseOnlyAfter": "Actual run2 completeGREEN/outer0 plus reviewed successful reader74e acceptance and independent actualreadback; read/hash immutable bytes then save NEW release input; never include running partial output."
+    },
+    {
+      "role": "completed-run2-pytest-B.log",
+      "status": "FUTURE_NOT_VERIFIER_INPUT",
+      "proposedEntry": {
+        "localPath": "C:/Users/NSDAA/CRYPTO/.cache/linux-gate/R11-PAPER-RISK-PROJECTION/run-0002/pytest-B.log",
+        "referenceKind": "sync-state",
+        "gitPath": "cache/linux-gate/R11-PAPER-RISK-PROJECTION/run-0002/pytest-B.log"
+      },
+      "sha256": null,
+      "bytes": null,
+      "rootMustConfirmOutputName": false,
+      "contentFrozenOrExistenceClaim": false,
+      "releaseOnlyAfter": "Actual run2 completeGREEN/outer0 plus reviewed successful reader74e acceptance and independent actualreadback; read/hash immutable bytes then save NEW release input; never include running partial output."
+    },
+    {
+      "role": "fullgate-run2-outer-result",
+      "status": "FUTURE_NOT_VERIFIER_INPUT",
+      "proposedEntry": {
+        "localPath": "C:/Users/NSDAA/CRYPTO/.cache/p4-impl/R11/resume-20261019/next-risk-projection-fullgate-run2-outer-result.json",
+        "referenceKind": "sync-state",
+        "gitPath": "cache/p4-impl/R11/resume-20261019/next-risk-projection-fullgate-run2-outer-result.json"
+      },
+      "sha256": null,
+      "bytes": null,
+      "rootMustConfirmOutputName": false,
+      "contentFrozenOrExistenceClaim": false,
+      "releaseOnlyAfter": "Actual run2 completeGREEN/outer0 plus reviewed successful reader74e acceptance and independent actualreadback; read/hash immutable bytes then save NEW release input; never include running partial output."
+    },
+    {
+      "role": "fullgate-run2-stdout",
+      "status": "FUTURE_NOT_VERIFIER_INPUT",
+      "proposedEntry": {
+        "localPath": "C:/Users/NSDAA/CRYPTO/.cache/p4-impl/R11/resume-20261019/next-risk-projection-fullgate-run2.stdout",
+        "referenceKind": "sync-state",
+        "gitPath": "cache/p4-impl/R11/resume-20261019/next-risk-projection-fullgate-run2.stdout"
+      },
+      "sha256": null,
+      "bytes": null,
+      "rootMustConfirmOutputName": false,
+      "contentFrozenOrExistenceClaim": false,
+      "releaseOnlyAfter": "Actual run2 completeGREEN/outer0 plus reviewed successful reader74e acceptance and independent actualreadback; read/hash immutable bytes then save NEW release input; never include running partial output."
+    },
+    {
+      "role": "fullgate-run2-stderr",
+      "status": "FUTURE_NOT_VERIFIER_INPUT",
+      "proposedEntry": {
+        "localPath": "C:/Users/NSDAA/CRYPTO/.cache/p4-impl/R11/resume-20261019/next-risk-projection-fullgate-run2.stderr",
+        "referenceKind": "sync-state",
+        "gitPath": "cache/p4-impl/R11/resume-20261019/next-risk-projection-fullgate-run2.stderr"
+      },
+      "sha256": null,
+      "bytes": null,
+      "rootMustConfirmOutputName": false,
+      "contentFrozenOrExistenceClaim": false,
+      "releaseOnlyAfter": "Actual run2 completeGREEN/outer0 plus reviewed successful reader74e acceptance and independent actualreadback; read/hash immutable bytes then save NEW release input; never include running partial output."
+    },
+    {
+      "role": "reader-actual-evidence-input",
+      "status": "FUTURE_NOT_VERIFIER_INPUT",
+      "proposedEntry": {
+        "localPath": "C:/Users/NSDAA/CRYPTO/.cache/p4-impl/R11/resume-20261019/next-risk-projection-full-gate-reader-v3/evidence-actual-run2.json",
+        "referenceKind": "sync-state",
+        "gitPath": "cache/p4-impl/R11/resume-20261019/next-risk-projection-full-gate-reader-v3/evidence-actual-run2.json"
+      },
+      "sha256": null,
+      "bytes": null,
+      "rootMustConfirmOutputName": false,
+      "contentFrozenOrExistenceClaim": false,
+      "releaseOnlyAfter": "Actual run2 completeGREEN/outer0 plus reviewed successful reader74e acceptance and independent actualreadback; read/hash immutable bytes then save NEW release input; never include running partial output."
+    },
+    {
+      "role": "reader-execution-result",
+      "status": "FUTURE_NOT_VERIFIER_INPUT",
+      "proposedEntry": {
+        "localPath": "C:/Users/NSDAA/CRYPTO/.cache/p4-impl/R11/resume-20261019/next-risk-projection-full-gate-reader-v3/reader-actual-run2-execution.json",
+        "referenceKind": "sync-state",
+        "gitPath": "cache/p4-impl/R11/resume-20261019/next-risk-projection-full-gate-reader-v3/reader-actual-run2-execution.json"
+      },
+      "sha256": null,
+      "bytes": null,
+      "rootMustConfirmOutputName": false,
+      "contentFrozenOrExistenceClaim": false,
+      "releaseOnlyAfter": "Actual run2 completeGREEN/outer0 plus reviewed successful reader74e acceptance and independent actualreadback; read/hash immutable bytes then save NEW release input; never include running partial output."
+    },
+    {
+      "role": "reader-stdout",
+      "status": "FUTURE_NOT_VERIFIER_INPUT",
+      "proposedEntry": {
+        "localPath": "C:/Users/NSDAA/CRYPTO/.cache/p4-impl/R11/resume-20261019/next-risk-projection-full-gate-reader-v3/reader-actual-run2-stdout",
+        "referenceKind": "sync-state",
+        "gitPath": "cache/p4-impl/R11/resume-20261019/next-risk-projection-full-gate-reader-v3/reader-actual-run2-stdout"
+      },
+      "sha256": null,
+      "bytes": null,
+      "rootMustConfirmOutputName": false,
+      "contentFrozenOrExistenceClaim": false,
+      "releaseOnlyAfter": "Actual run2 completeGREEN/outer0 plus reviewed successful reader74e acceptance and independent actualreadback; read/hash immutable bytes then save NEW release input; never include running partial output."
+    },
+    {
+      "role": "reader-stderr",
+      "status": "FUTURE_NOT_VERIFIER_INPUT",
+      "proposedEntry": {
+        "localPath": "C:/Users/NSDAA/CRYPTO/.cache/p4-impl/R11/resume-20261019/next-risk-projection-full-gate-reader-v3/reader-actual-run2-stderr",
+        "referenceKind": "sync-state",
+        "gitPath": "cache/p4-impl/R11/resume-20261019/next-risk-projection-full-gate-reader-v3/reader-actual-run2-stderr"
+      },
+      "sha256": null,
+      "bytes": null,
+      "rootMustConfirmOutputName": false,
+      "contentFrozenOrExistenceClaim": false,
+      "releaseOnlyAfter": "Actual run2 completeGREEN/outer0 plus reviewed successful reader74e acceptance and independent actualreadback; read/hash immutable bytes then save NEW release input; never include running partial output."
+    },
+    {
+      "role": "reader-successful-acceptance",
+      "status": "FUTURE_NOT_VERIFIER_INPUT",
+      "proposedEntry": {
+        "localPath": "C:/Users/NSDAA/CRYPTO/.cache/p4-impl/R11/resume-20261019/next-risk-projection-enum-full-gate-acceptance-v3.json",
+        "referenceKind": "sync-state",
+        "gitPath": "cache/p4-impl/R11/resume-20261019/next-risk-projection-enum-full-gate-acceptance-v3.json"
+      },
+      "sha256": null,
+      "bytes": null,
+      "rootMustConfirmOutputName": false,
+      "contentFrozenOrExistenceClaim": false,
+      "releaseOnlyAfter": "Actual run2 completeGREEN/outer0 plus reviewed successful reader74e acceptance and independent actualreadback; read/hash immutable bytes then save NEW release input; never include running partial output."
+    },
+    {
+      "role": "independent-completed-gate-readback",
+      "status": "FUTURE_NOT_VERIFIER_INPUT",
+      "proposedEntry": {
+        "localPath": "C:/Users/NSDAA/CRYPTO/.cache/p4-impl/R11/resume-20261019/next-risk-projection-enum-full-gate-independent-actual-review-v3.json",
+        "referenceKind": "sync-state",
+        "gitPath": "cache/p4-impl/R11/resume-20261019/next-risk-projection-enum-full-gate-independent-actual-review-v3.json"
+      },
+      "sha256": null,
+      "bytes": null,
+      "rootMustConfirmOutputName": false,
+      "contentFrozenOrExistenceClaim": false,
+      "releaseOnlyAfter": "Actual run2 completeGREEN/outer0 plus reviewed successful reader74e acceptance and independent actualreadback; read/hash immutable bytes then save NEW release input; never include running partial output."
+    }
+  ],
+  "reservedIncludingFuture": 382,
+  "futurePacking": {
+    "part": "F",
+    "currentRows": 47,
+    "pendingRows": 15,
+    "materializedRows": 62,
+    "spareAcrossSixParts": 2,
+    "releaseInputPath": ".cache/p4-impl/R11/resume-20261019/next-risk-projection-publication-bulk-part-F-input-v4.json",
+    "note": "Preserve currentFv3; root saves only NEWFv4 with15 actualcompletedfuture rows. A-Ev3 remain same64each. No need to create a seventh part or status-copy loop."
+  },
+  "context": {
+    "source5": "Current committed15cd actualcc8/7dc plus3unchanged.",
+    "HANDOFF": "Current finite checkpoint3a42 at gate15cd; future99fe lateHF belongsfinalsmall only.",
+    "SAME2": "Current original memoryfiniteafter9d83/f957 at priorcheckpoint; future99fe updatedmemory belongsfinalsmall only.",
+    "history": "All283oldV2 row objects retained exactly; originaloldobservationhashes remain historical, currentV3 observations are new. Oldaca23434 featurefalse andenum1ff4RED explicitlyselected."
+  },
+  "executed": {
+    "verifier": false,
+    "sync": false,
+    "tests": false,
+    "productImports": false,
+    "trackedOrSharedWrites": false
+  }
+}

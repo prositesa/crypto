@@ -1,0 +1,261 @@
+{
+  "schema": "same-r11-initial-paper-guard-source-claim-contract-v1",
+  "status": "PENDING_CLAIM_HELPER_EXECUTION_AFTER_ACTUAL_G0_FINAL_PROOF",
+  "design": {
+    "path": ".cache/p4-impl/R11/resume-20261019/post-risk-projection-guard-source-design-amendment-v2.json",
+    "bytes": 12977,
+    "sha256": "1246e12398d844d6a8d798f7cbe94801695bc87176db74774d6d31badfedcb12"
+  },
+  "detailed24FieldMapping": {
+    "path": ".cache/p4-impl/R11/resume-20261019/post-risk-projection-guard-source-design-amendment-v1.json",
+    "bytes": 22073,
+    "sha256": "77cec86fc002ae4647a32d732140b71306a4bf5310e25c14b5206a515ce9a6e5"
+  },
+  "independentDesignReview": {
+    "path": ".cache/p4-impl/R11/resume-20261019/post-risk-projection-guard-source-design-independent-review-v1.json",
+    "bytes": 7686,
+    "sha256": "b64753200a3d67b2137220fa0d3bc89540c70ae65e981c0334a5e400c4fd9ff6"
+  },
+  "sourcePaths": [
+    "src/trader/risk/paper_guard.py",
+    "src/trader/admin/ctl/virtual_account.py",
+    "src/trader/risk/virtual_account.py",
+    "src/trader/risk/memory_store.py",
+    "src/trader_domain/guard_wire.py",
+    "src/trader_safebox/wire.py"
+  ],
+  "testPaths": [
+    "tests/unit/risk/test_paper_guard_source.py",
+    "tests/unit/ctl/test_paper_guard_wiring.py",
+    "tests/safebox/test_wire_parity.py",
+    "tests/safebox/test_wire_codec.py",
+    "tests/safebox/samples.py"
+  ],
+  "newPaths": [
+    "src/trader/risk/paper_guard.py",
+    "tests/unit/risk/test_paper_guard_source.py",
+    "tests/unit/ctl/test_paper_guard_wiring.py"
+  ],
+  "readOnlyGR1": "src/trader_domain/risk_ceilings.py",
+  "fieldOrigins24": [
+    [
+      "values.RISK_PER_TRADE",
+      "ADOPTED_A8_OFFLINE",
+      "Decimal(\"0.10\")",
+      "Fraction of venue equity; retain configured .005 operand separately."
+    ],
+    [
+      "values.DAILY_LOSS",
+      "ADOPTED_A8_OFFLINE",
+      "Decimal(\"0.20\")",
+      "Fraction per venue, not configured .02 or initial step .10."
+    ],
+    [
+      "values.DRAWDOWN_FLATTEN",
+      "ADOPTED_A8_OFFLINE",
+      "Decimal(\"0.25\")",
+      "Fraction; separate configured .10 and initial step .15."
+    ],
+    [
+      "values.DRAWDOWN_REST_S",
+      "ADOPTED_A8_OFFLINE",
+      "Decimal(86400)",
+      "Whole seconds; no invented missing native settings key or hour conversion."
+    ],
+    [
+      "values.TOTAL_LOSS",
+      "ADOPTED_A8_OFFLINE",
+      "Decimal(\"0.40\")",
+      "Fraction of original summed reference capital; not RiskPolicy default provenance."
+    ],
+    [
+      "values.LEVERAGE",
+      "ADOPTED_A8_OFFLINE",
+      "Decimal(50)",
+      "Whole leverage count; configured5 remains separate."
+    ],
+    [
+      "values.LIQ_BUFFER_MULT",
+      "ADOPTED_A8_OFFLINE",
+      "Decimal(3)",
+      "Three stop distances BEYOND stop; total entry distance is4, do not store4 here."
+    ],
+    [
+      "values.FAST_DAILY_LOSS",
+      "ADOPTED_A8_OFFLINE",
+      "Decimal(\"0.10\")",
+      "Ceiling, distinct from global initial fast step .02."
+    ],
+    [
+      "values.OPEN_POSITIONS",
+      "ADOPTED_A8_OFFLINE",
+      "Decimal(10)",
+      "Whole distinct venue-symbol count; configured default6 remains separate."
+    ],
+    [
+      "values.MARGIN_MODE",
+      "ADOPTED_A8_OFFLINE",
+      "MarginMode.ISOLATED",
+      "Independent ceiling; do not convert a potentially widened configured allowed_margin_types tuple. Future effective intersection may be empty."
+    ],
+    [
+      "liquidity.min_quote_volume_24h",
+      "OWNED_LOCAL_CONFIGURED_SELECTION",
+      "configured_limits.min_quote_volume_24h",
+      "Quote currency volume/24h; COIN-M conversion remains an actual later market input."
+    ],
+    [
+      "liquidity.max_notional_share_of_volume_24h",
+      "OWNED_LOCAL_CONFIGURED_SELECTION",
+      "configured_limits.max_notional_share_of_volume_24h",
+      "Fraction, no percent conversion."
+    ],
+    [
+      "liquidity.new_listing_cooldown_hours",
+      "OWNED_LOCAL_CONFIGURED_SELECTION",
+      "configured_limits.new_listing_cooldown_hours",
+      "Exact integer hours."
+    ],
+    [
+      "liquidity.max_spread_bps",
+      "OWNED_LOCAL_CONFIGURED_SELECTION",
+      "Each original FamilyLimits.max_spread_bps keyed by exact ContractFamily",
+      "Separate source from entry slippage despite equal default numbers."
+    ],
+    [
+      "max_slippage_bps",
+      "ADOPTED_P5_OFFLINE",
+      "CRYPTO_PERPETUAL15; QUARTERLY_DELIVERY25; TRADIFI_PERPETUAL30; COIN_M_PERPETUAL20; COIN_M_DELIVERY20",
+      "All bps; explicit five-family table, not copied spread keys or nonexistent exec.entry registrations."
+    ],
+    [
+      "allowed_families",
+      "OWNED_LOCAL_CONFIGURED_SELECTION",
+      "configured_limits.allowed_families",
+      "Detach exact native original tuple/subset/order; no UNKNOWN and no force-widening."
+    ],
+    [
+      "gap_budget_on",
+      "ADOPTED_SI_G9G_OFFLINE",
+      "True",
+      "Explicit adopted default ON; no nonexistent guard.gap_budget setting label."
+    ],
+    [
+      "f_v",
+      "ADOPTED_A8_OFFLINE_SCOPED_BINANCE",
+      "{VenueId.BINANCE: Decimal(\"0.0006\")}",
+      "Guard fee fraction, not FeeRates/paper maker/taker/observed fee. Current initial genesis is BINANCE only; current VenueId has no KRAKEN."
+    ],
+    [
+      "slippage_allowance",
+      "ADOPTED_A8_OFFLINE",
+      "Decimal(\"0.002\")",
+      "Adverse GR1 fraction; not bps and not entry cap."
+    ],
+    [
+      "m_min",
+      "ADOPTED_A8_OFFLINE",
+      "Decimal(\"0.005\")",
+      "Maintenance floor, not an actual tier bound or m_eff."
+    ],
+    [
+      "band_tol_bps",
+      "ADOPTED_SI_G12_SYMBOLIC_RULE",
+      "BandToleranceRule(min_bps=Decimal(5), min_ticks=2)",
+      "No scalar resolved before actual instrument tick and the particular G12 reference are known."
+    ],
+    [
+      "version",
+      "ORIGINAL_LOCAL_INITIAL_PROFILE_EVENT",
+      "1, local one-shot profile revision within fixed schema",
+      "Not a safe-box store revision, selected-key version or config activation coordinate; no reload/update support claimed."
+    ],
+    [
+      "sha256",
+      "DOMAIN_SEPARATED_COMPLETE_LOGICAL_OFFLINE_VALUES",
+      "SHA256(existing canonical_bytes of explicit profile value projection)",
+      "Includes symbolic band rule and every declared class-H/ceiling value; excludes own sha, event time, working limits, steps and canary. Not authentication."
+    ],
+    [
+      "as_of_ns",
+      "ORIGINAL_LOCAL_PROFILE_PUBLICATION_EVENT",
+      "Exact held SystemClock.read_bracket host_utc_ns sampled once for actual profile publication",
+      "Retain bracket and HOST_UTC_LOCAL_PUBLICATION basis; never copied genesis/row/capture time and never a fee/exchange observation."
+    ]
+  ],
+  "closedBandRule": {
+    "fields": [
+      "min_bps",
+      "min_ticks"
+    ],
+    "nativeNewRule": "Exactly native finite Decimal5 and native int2 excludingbool; frozen slots kw-only no defaults. No tick resolution without real laterinstrument/reference.",
+    "legacyDecimal": "Existing CeilingView.band_tol_bps Decimal semantics/bytes/IDs unchanged, including old scalar5 remaining only legacy declared scalar. Closed5/2 validation applies ONLY new symbolicrule.",
+    "mirror": "Add same-field Decimal|BandToleranceRule in both existing wiremirrors symmetrically; keep field/order/oldrecords/old scalar sample/typename IDs; new distinct rule sample and separatelynamed symbolicCeilingView test. Old Decimal-only peers reject newdict; no forwardLIVE/sbox rollout."
+  },
+  "logicalHash": {
+    "domain": "trader.paper.offline-ceiling-profile/v1",
+    "schemaVersion": 1,
+    "projection": "Existing strict canonical encoder over domain/schema plus supportedbook/venue scope and complete declared logicaloffline operands: ten caps, whole liquidity/five-familyspread, separate fiveslippagecaps, allowedfamilies,gap,f_v,a,m_min and symbolic min_bps/min_ticks. No native current enum property reads during capture; pin literal tokens offlock before callbacks.",
+    "literalEnumTokens": {
+      "RiskBook": [
+        "PAPER",
+        "SIMULATION"
+      ],
+      "VenueId": [
+        "BINANCE"
+      ],
+      "MarginMode": [
+        "ISOLATED"
+      ],
+      "CeilingKey": [
+        "RISK_PER_TRADE",
+        "DAILY_LOSS",
+        "DRAWDOWN_FLATTEN",
+        "DRAWDOWN_REST_S",
+        "TOTAL_LOSS",
+        "LEVERAGE",
+        "LIQ_BUFFER_MULT",
+        "FAST_DAILY_LOSS",
+        "OPEN_POSITIONS",
+        "MARGIN_MODE"
+      ],
+      "ContractFamily": [
+        "CRYPTO_PERPETUAL",
+        "QUARTERLY_DELIVERY",
+        "TRADIFI_PERPETUAL",
+        "COIN_M_PERPETUAL",
+        "COIN_M_DELIVERY"
+      ]
+    },
+    "exclude": [
+      "self sha",
+      "publication time/bracket",
+      "working limits",
+      "guard steps/reset/B3",
+      "canary",
+      "LIVE consent"
+    ],
+    "meaning": "Local complete offline-profile CONTENT hash/revision1; not safe-box class-H aggregate/store revision, actor authorization, currentfee observation or authentication. Keep actualconfigured operand origins distinct from adoptedoffline caps/steps."
+  },
+  "eventCompatibility": {
+    "event": "One genuine held original concrete SystemClock.read_bracket at actual one-shot local profile publication; retain original bracket/host_utc_ns/HOST_UTC_LOCAL_PUBLICATION. No clock.read now()/row/genesis/capture restamp or exactCAS-instant/feeasof claim.",
+    "unsupportedClock": "ManualClock/structural old Runtime/genesis/config success preserved; new guardsource UNAVAILABLE without invented event. ExactSystemClock remains required only for positive new localprofile authority, not universal oldfactory admission.",
+    "separateAccountTime": "GR1 facts retain exact original PaperAccount as_of_ns/facts_seq, never profile/capture time."
+  },
+  "ownership": {
+    "root": "Same Root7/Book5 and original ownedvirtual/config/privateflat genesis lineage; fixed registered owner. No public equal DTO/hash/profile donation.",
+    "financial": "Initialcurrent guard availability binds exact original financial predecessor; unsupportedlaterfinancial/ledger change makes it unavailable. Clock/market sibling roots retain history without renewing account/profile times.",
+    "locking": "All deep copies/codec/hash/GR1/modelvalidators/traversals OFFLOCK; finalsmall shells/CAS and held finite identitycutset only underlock, no donor/user callbacks.",
+    "historical": "Capture/duplicate/close detach retained owned originals without currentloader/registry/model factories/clock; close sticky; historicalduplicate never reopens."
+  },
+  "beforeImplementation": [
+    "Pin actual legacyCeilingView golden from unchanged old implementation BEFORE either mirror upgrade; two upgraded mirrors agreeing is insufficient.",
+    "Root commit newSAME claim+normalSYNC0 before any productwrite; reviewfinite APIs/candidates under exactclaimed11 paths only."
+  ],
+  "nonGoals": [
+    "No new settings keys/defaults/policy rewrite",
+    "No fullR11/ENTRY/effective18P/FeeSource/feeage/sourceages/live/auth/storehistory/routerdeploy",
+    "Independent real same-loop posthealthygenesis signingnegative and exactpositiveABA remain debts",
+    "No generic MRO/privateEnum/base-library/function-code/process-memory rewrite scope"
+  ]
+}

@@ -1,0 +1,72 @@
+{
+  "status": "FIRST_ACTUAL_OWN_STATICS_NO_RUNTIME",
+  "before": {
+    "src/trader_domain/clock_service.py": {
+      "sha256": "437eb69f2f967fc25f86946ce1ae9093c97f89e34d72085558f9381fdf7d9c6c",
+      "bytes": 5188
+    },
+    "src/trader/admin/ctl/clock_service.py": {
+      "sha256": "3019544b18b3e8c9174000df8a1ae827bc214d31a822ef0b6473f0d70e7341ac",
+      "bytes": 19509
+    }
+  },
+  "after": {
+    "src/trader_domain/clock_service.py": {
+      "sha256": "437eb69f2f967fc25f86946ce1ae9093c97f89e34d72085558f9381fdf7d9c6c",
+      "bytes": 5188
+    },
+    "src/trader/admin/ctl/clock_service.py": {
+      "sha256": "3019544b18b3e8c9174000df8a1ae827bc214d31a822ef0b6473f0d70e7341ac",
+      "bytes": 19509
+    }
+  },
+  "commands": [
+    {
+      "argv": [
+        ".venv/Scripts/python.exe",
+        "-I",
+        "-m",
+        "ruff",
+        "check",
+        "src/trader_domain/clock_service.py",
+        "src/trader/admin/ctl/clock_service.py"
+      ],
+      "exit_code": 1,
+      "stdout": "unused-import: [*] `types.MappingProxyType` imported but unused\n  --> src\\trader\\admin\\ctl\\clock_service.py:13:19\n   |\n11 | from contextvars import ContextVar, Token\n12 | from dataclasses import dataclass\n13 | from types import MappingProxyType\n   |                   ^^^^^^^^^^^^^^^^\n14 |\n15 | from trader.adapters.base.transport import (\n   |\nhelp: Remove unused import: `types.MappingProxyType`\n   |\n12 | from dataclasses import dataclass\n   - from types import MappingProxyType\n13 |\n   |\n\nline-too-long: Line too long (102 > 100)\n  --> src\\trader\\admin\\ctl\\clock_service.py:82:101\n   |\n80 |         if name == \"clock_policy\":\n81 |             continue\n82 |         if name in {\"spot_origin\", \"coin_m_origin\", \"spot_weight_limit_per_minute\"} and value is None:\n   |                                                                                                     ^^\n83 |             continue\n84 |         if name in {\"futures_origin\", \"spot_origin\", \"coin_m_origin\"}:\n   |\n\ncollapsible-if: Use a single `if` statement instead of nested `if` statements\n   --> src\\trader\\admin\\ctl\\clock_service.py:170:9\n    |\n168 |               raise RuntimeError(\"clock provider bootstrap is incomplete\")\n169 |           operation = self._operation.get()\n170 | /         if operation is not None:\n171 | |             if operation.task is not current_task() or not operation.complete:\n    | |______________________________________________________________________________^\n172 |                   raise RuntimeError(\"incomplete or inherited clock context is refused\")\n173 |           if self._reading.get():\n    |\nhelp: Combine `if` statements using `and`\n\nundefined-name: Undefined name `WeightBudget`\n   --> src\\trader\\admin\\ctl\\clock_service.py:364:36\n    |\n362 |         transport: HttpTransport,\n363 |         clock: Clock,\n364 |         budgets: Mapping[HostKind, WeightBudget],\n    |                                    ^^^^^^^^^^^^\n365 |         states: tuple[RiskState, ...],\n366 |         ledgers: tuple[ReservationLedger, ...],\n    |\n\nline-too-long: Line too long (103 > 100)\n   --> src\\trader\\admin\\ctl\\clock_service.py:410:101\n    |\n408 |             ):\n409 |                 raise ClockOffsetUnavailableError(\n410 |                     \"no usable clock offset: \" + \", \".join(reason.value for reason in estimate.reasons)\n    |                                                                                                     ^^^\n411 |                 )\n412 |             now_ns = clock.now_utc_ns() + estimate.offset_ns\n    |\n\nundefined-name: Undefined name `WeightBudget`\n   --> src\\trader\\admin\\ctl\\clock_service.py:507:32\n    |\n505 |     transport: HttpTransport,\n506 |     clock: Clock,\n507 |     budgets: Mapping[HostKind, WeightBudget],\n    |                                ^^^^^^^^^^^^\n508 |     states: tuple[RiskState, ...],\n509 |     ledgers: tuple[ReservationLedger, ...],\n    |\n\nFound 6 errors.\n[*] 1 fixable with the `--fix` option.\n",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        ".venv/Scripts/python.exe",
+        "-I",
+        "-m",
+        "ruff",
+        "format",
+        "--check",
+        "src/trader_domain/clock_service.py",
+        "src/trader/admin/ctl/clock_service.py"
+      ],
+      "exit_code": 1,
+      "stdout": "unformatted: File would be reformatted\n   --> src\\trader\\admin\\ctl\\clock_service.py:82:12\n    |\n81  |             continue\n    -         if name in {\"spot_origin\", \"coin_m_origin\", \"spot_weight_limit_per_minute\"} and value is None:\n82  +         if (\n83  +             name in {\"spot_origin\", \"coin_m_origin\", \"spot_weight_limit_per_minute\"}\n84  +             and value is None\n85  +         ):\n86  |             continue\n--------------------------------------------------------------------------------\n412 |                 raise ClockOffsetUnavailableError(\n    -                     \"no usable clock offset: \" + \", \".join(reason.value for reason in estimate.reasons)\n413 +                     \"no usable clock offset: \"\n414 +                     + \", \".join(reason.value for reason in estimate.reasons)\n415 |                 )\n--------------------------------------------------------------------------------\n493 |             raise TypeError(\"opaque signing key and Secret API key are required\")\n    -         signer = RequestSigner(\n    -             signing_key, api_key, self._reader, self._settings.recv_window_ms\n    -         )\n494 +         signer = RequestSigner(signing_key, api_key, self._reader, self._settings.recv_window_ms)\n495 |         return ReadClient(\n    |\n\n1 file would be reformatted, 1 file already formatted\n",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        ".venv/Scripts/python.exe",
+        "-I",
+        "-m",
+        "mypy",
+        "--strict",
+        "--no-incremental",
+        "--cache-dir",
+        ".cache/p4-impl/R11/resume-20261019/bootstrap-mypy",
+        "src/trader_domain/clock_service.py",
+        "src/trader/admin/ctl/clock_service.py"
+      ],
+      "exit_code": 1,
+      "stdout": "src\\trader\\admin\\ctl\\clock_service.py:87: error: Incompatible types in assignment (expression has type \"type[float]\", variable has type \"type[str]\")  [assignment]\nsrc\\trader\\admin\\ctl\\clock_service.py:89: error: Incompatible types in assignment (expression has type \"type[bool]\", variable has type \"type[str]\")  [assignment]\nsrc\\trader\\admin\\ctl\\clock_service.py:91: error: Incompatible types in assignment (expression has type \"type[int]\", variable has type \"type[str]\")  [assignment]\nsrc\\trader\\admin\\ctl\\clock_service.py:364: error: Name \"WeightBudget\" is not defined  [name-defined]\nsrc\\trader\\admin\\ctl\\clock_service.py:507: error: Name \"WeightBudget\" is not defined  [name-defined]\nFound 5 errors in 1 file (checked 2 source files)\n",
+      "stderr": ""
+    }
+  ],
+  "unchanged": true
+}

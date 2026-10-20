@@ -7,7 +7,7 @@ CACHE-ONLY, UNADOPTED, NO SOURCE/TEST EDITS OR RUNS. This combines the preserved
 The named set is FIVE source paths: two new plus three existing. A sixth source must be explicitly named before expanding this claim; earlier arithmetic saying two new plus four existing did not name that fourth existing file.
 
 * NEW `src/trader_domain/paper_config.py`: neutral records, enums, strict off-lock metadata/scalar copiers; sync_fix_audit candidate.
-* NEW `src/trader/risk/paper_config.py`: owner/private registration and root-state records, heavy off-lock copies/preparation/final install/close; root candidate.
+* NEW `src/trader/risk/paper_config.py`: owner/private registration and root-state records, heavy off-lock copies/preparation/final install/close; sync_fix_audit candidate (root integrates).
 * EXISTING `src/trader/risk/memory_store.py`: fixed owner registry/lookup; root candidate.
 * EXISTING `src/trader/risk/virtual_account.py`: required config child on `_OwnedVirtual`, explicit unregistered unavailable at genesis; root candidate.
 * EXISTING `src/trader/admin/ctl/virtual_account.py`: actual native load/terminal/selected origins and factory integration; publication_review candidate.
@@ -112,6 +112,25 @@ Internal source/preparation names:
 * `_register_native(load)` is owner-private. It checks actual source/terminal/genesis lineage off-lock, stages UNAVAILABLE with root-carried registration, and uses whole predecessor CAS. Owner lookup cannot rely on a mutable registration bool alone. Binding is one-shot; failed/stale binding is retired and cannot mint public source authority.
 * `_prepare_config_activation(owner:PaperConfigurationOwner) -> _PreparedConfigActivation` captures its base INSIDE this helper. Tests can wrap this non-authority preparation boundary after genuine genesis/registration, or copies after capture, to publish real competing roots. It is not a source/value/clock provider callback.
 
+The exact private bridge shape is:
+
+```python
+@dataclass(frozen=True, slots=True, kw_only=True)
+class _NativePaperConfigLoad:
+    producer: object
+    invocation: object
+    terminal: object
+    loader_result: object
+    genesis: object  # actual private _OwnedVirtual.receipt pointer
+    selection: PaperFeeSelection
+    clock: Clock
+    validate: Callable[[], None]  # OFFLOCK only
+    identity_links: tuple[_NativeIdentityLink, ...]
+    identity_storages: tuple[_NativeStorage, ...]
+```
+
+There are no public success getters or donated completion records. These private bridge records are constructed only by the fixed native factory after its actual private producer invocation completed; they are not a public API authorizing arbitrary DTOs. Native private invocation membership and held original functions establish the source association during `validate()`.
+
 Retain exact source/terminal/function identities once. After ALL validation, graph/return copies and candidate allocations, invoke actual native validation and compare held identities immediately before lock. Ended/substituted/consumed/new value-equal terminal cannot activate. Failure/stale/cancel consumes/retires the initial attempt; no implicit retry/rebase/recollection. Installed original recovery is resolved before novel terminal/function/clock checks, including after later close.
 
 ## Actual native factory order and compatibility
@@ -120,12 +139,16 @@ Retain exact source/terminal/function identities once. After ALL validation, gra
 
 After genuine probe and owned genesis, native factory binds that exact actual producer/load terminal to the actual repository/owned genesis identity and registers one config owner. No config authority or public lookup exists before this point. The fixed native `_validate` checks the original loader/copy/selection functions, completed invocation membership, exact retained Settings/rows/selected values/origins and actual bundle/provider chain below. No ConfigRow/Settings/activation DTO can donate a success terminal.
 
-Extend `VirtualAccountRuntime` AFTER its original three required fields with:
+Keep the original three required `VirtualAccountRuntime` fields and constructor behavior. Add only properties:
 
 ```
-configuration: PaperConfigurationOwner
-configuration_view: PaperConfigView
+@property
+def configuration(self) -> PaperConfigurationOwner | None: ...
+@property
+def configuration_view(self) -> PaperConfigView | None: ...
 ```
+
+`configuration` resolves `clock_bundle.repository.paper_configuration(genesis.book)`. `configuration_view` returns that owner.capture(), or None if no native registered owner exists. A caller-created old three-field Runtime never creates source authority. The actual native factory must ensure registration before returning.
 
 Existing normal structural Clock/ManualClock genesis remains successful; native registration returns a genuine owner whose config view is UNAVAILABLE/UNSUPPORTED_CLOCK, activation None. This source compatibility does not turn that structural clock into positive config authority.
 
@@ -142,6 +165,21 @@ These are finite existing graph/function associations captured before actual pro
 * Exact `_OwnedExchangeTime`: `_owner` same controller and `_clock` same clock. Exact invalidation cell `_owner` same controller; bundle `_handler` is its actual original bound invalidate function. Original unsigned ReadClient has original settings/transport/budgets/handler, no signer; use original require_clock_binding OFFLOCK if needed, never as replacement for the provider checks. The actual budget objects remain identical; no new meter/read is added.
 * Native SystemClock branch: SAME original exact SystemClock instance held by bundle/controller/prober/metered/reader; original SystemClock.read_bracket function is retained and directly invoked. Reject class/instance substitution; no structural fallback. Existing three-scalar ClockBracketRead hook is the fixed native bounded implementation, not a new deep DTO validator. Hold/recheck relevant original primitive/checker/class constructors before final lock, rather than dispatching request-controlled objects there.
 
+### Fixed final identity cutset
+
+OFFLOCK native validation alone is insufficient because a callback/copy could replace an instance dictionary or class function afterward. Native side therefore prepares a literal finite cutset using risk-private records:
+
+```python
+_NativeIdentityLink(storage: dict[str, object] | MappingProxyType[str, object],
+                    name: str, expected: object)
+_NativeStorage(owner: object, kind: type, descriptor: object,
+               storage: dict[str, object])
+```
+
+For each held dictionary-backed instance, native retains its original actual type, the original built-in `__dict__` getsetdescriptor, and the original storage dict. Under the lock, risk checks `type(owner) is kind` and calls only the retained built-in descriptor `__get__(owner, kind)` to require that the storage is still that original dictionary. It does not evaluate `owner.__dict__` or invoke a dynamic user descriptor. Each fixed field/method link is then a native dictionary/mappingproxy lookup requiring identity with the held expected object. Native class `__dict__` mappingproxies and original module-global dictionaries supply function/global links. A private risk sentinel represents required ABSENT instance method shadows; dictionary absence is checked with that same held sentinel. Risk validates exact row/table/storage/native-string types and the finite expected shape OFFLOCK. No arbitrary iterable, callback, model validator or user equality is invoked in the final cutset check.
+
+The literal table binds the whole graph listed above, including all original bound method `__self__`/`__func__` associations, native class implementations and absence of instance method shadows. It also binds the original SystemClock class/read_bracket function, its original module globals `time` and `ClockBracketRead`, native `time.time_ns` and `time.monotonic_ns`, and original bounded ClockBracketRead constructor/init/post_init. Existing clock-plan checker and its operative helper/global identities are held as well; the final checker is the original function, not dynamically dispatched. Perform this bounded check after all OFFLOCK validation/copies and again under the publication lock immediately before the final primitive. Only a fixed table of native storages is traversed there. No actual provider method, loader, projector or observer is called under lock.
+
 All provider checks inspect/call only fixed native validation OFFLOCK and perform no new HTTP/clock measurement. This is finite trusted in-process lineage, not arbitrary process-reflection defense or cryptographic exchange proof. Current post-install callbacks are not required forever: historical activation remains historical.
 
 ## Preparation, signing guard and final tiny-shell install
@@ -149,6 +187,8 @@ All provider checks inspect/call only fixed native validation OFFLOCK and perfor
 Off-lock helper captures actual root/book/owned virtual/genesis/registration/clock snapshot. Strictly detach snapshot; take one actual preparation M0/U/M1 through held native SystemClock primitive; call snapshot.project_bracket and require actual selected index, stable full reason branch, both reference before/after usable_for_signing. Compile existing clock plan with `ClockDependency.SELECTED_BRANCH`, because this consumer uses selected correction/health, not membership count. Keep membership result as evidence only. Compile/match alone can accept a stable non-signing component.
 
 Off-lock build two full payloads, selection/history/model copies, bounded slot references, status metadata and held native associations. Final native validator runs AFTER these copies/allocations. No unbounded work remains after final observation.
+
+The owner reserves exactly one private initial-attempt token under the same publication lock. Installed-original recovery is resolved first even after CLOSED, then CLOSED wins. An active token causes another call to return UNAVAILABLE/NOT_ACTIVATED with zero source/function/clock reads and without retiring the winner. `_attempted` is one-shot; the winning token alone performs OFFLOCK preparation. The final CAS requires the same active token in addition to all root/source identities. Finally retires only its own matching token. Failed/stale/cancelled novel attempts do not retry or rebase. Their retirement may publish a control-only ATTEMPT_FAILED child against the latest root if the same registration is still UNAVAILABLE; it preserves latest financial/clock/market siblings and never overwrites ACTIVE or CLOSED. Capture reason always comes solely from the captured root, never from a mutable flag. Native factory finally ends only its own exact invocation.
 
 Under SAME `_publication`: exact installed duplicate first; CLOSED wins without reopening; actual whole-root/book/owned genesis/registration/source snapshot identities next. Changed root is STALE; never merge/rebase a positive old candidate. Directly call held original SystemClock.read_bracket and held original `check_clock_plan`. No estimator/projector/model/provider/codec/copy callback under lock.
 

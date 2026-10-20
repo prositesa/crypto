@@ -18,7 +18,7 @@ import pytest
 
 from tests.unit.binance_read.scripted import ScriptedTransport, response
 from tests.unit.config.support import GOVERNOR, HUMAN, SYSTEM, row, valid_bootstrap
-from tests.unit.ctl.virtual_account_support import GenesisClock
+from tests.unit.ctl.virtual_account_support import GenesisClock, pending_world
 from tests.unit.risk.test_memory_store import _close, _close_case
 from trader.adapters.base.transport import Deadlines, HttpRequest, HttpResponse
 from trader.adapters.binance import BinanceReadSettings
@@ -81,17 +81,28 @@ def _args(*, rows: tuple[Any, ...] = (), book: RiskBook = RiskBook.PAPER,
     return args, transport
 
 
-def _observe_bundles(monkeypatch: pytest.MonkeyPatch) -> list[Any]:
-    actual = native.BinanceClockBundle
+@pytest.fixture
+def observed_bundles() -> Iterator[list[Any]]:
+    """Observe the original constructor return without replacing factory/class identity."""
+    original_kind = native.BinanceClockBundle
+    original_code = original_kind.__init__.__code__
     created = []
+    previous = sys.getprofile()
 
-    def construct(*args: Any, **kwargs: Any) -> Any:
-        bundle = actual(*args, **kwargs)
-        created.append(bundle)
-        return bundle
+    def profile(frame: Any, event: str, _argument: Any) -> None:
+        if event == "return" and frame.f_code is original_code:
+            bundle = frame.f_locals["self"]
+            assert type(bundle) is original_kind
+            # This is the real original constructor's successful return; the
+            # observer cannot donate readiness or alter any producer function.
+            if vars(bundle).get("_ready") is True:
+                created.append(bundle)
 
-    monkeypatch.setattr(native, "BinanceClockBundle", construct)
-    return created
+    sys.setprofile(profile)
+    try:
+        yield created
+    finally:
+        sys.setprofile(previous)
 
 
 def _root(repository: Any) -> Any:
@@ -118,7 +129,7 @@ def _no_new_loader_or_clock_reads() -> Iterator[None]:
         yield
     finally:
         sys.setprofile(previous)
-    assert observed == []
+        assert observed == []
 
 
 @pytest.mark.parametrize("book", [RiskBook.PAPER, RiskBook.SIMULATION])
@@ -209,10 +220,10 @@ def test_legacy_manual_native_genesis_still_succeeds_with_registered_unavailable
 
 @pytest.mark.parametrize("race", ["clock", "financial", "close"])
 def test_genuine_publication_after_preparation_keeps_winner_and_never_rebases(
-    race: str, monkeypatch: pytest.MonkeyPatch,
+    race: str, monkeypatch: pytest.MonkeyPatch, observed_bundles: list[Any],
 ) -> None:
     args, transport = _args()
-    created = _observe_bundles(monkeypatch)
+    created = observed_bundles
     original = custody._prepare_config_activation  # noqa: SLF001 - bounded preparation observation seam
     winners = []
 
@@ -232,13 +243,22 @@ def test_genuine_publication_after_preparation_keeps_winner_and_never_rebases(
     with pytest.raises(PaperConfigurationUnavailable):
         asyncio.run(native.build_virtual_account_runtime(**args))
     repository = created[0].repository
-    assert _root(repository) is winners[0]
+    current_root, winner = _root(repository), winners[0]
+    for name in ("head", "receipts", "contexts", "records", "clock", "market"):
+        assert getattr(current_root, name) is getattr(winner, name)
+    current_book, winner_book = current_root.books[RiskBook.PAPER], winner.books[RiskBook.PAPER]
+    assert current_book.revision == winner_book.revision
+    for name in ("states", "ledger", "cash_holds"):
+        assert getattr(current_book, name) is getattr(winner_book, name)
+    assert current_book.virtual.receipt is winner_book.virtual.receipt
     view = repository.paper_configuration(RiskBook.PAPER).capture()
     assert view.activation is None
     if race == "close":
+        assert current_root is winner
         assert view.availability is PaperConfigAvailability.CLOSED
     else:
         assert view.availability is PaperConfigAvailability.UNAVAILABLE
+        assert view.unavailable_reason is PaperConfigUnavailableReason.ATTEMPT_FAILED
     assert repository.virtual_account(RiskBook.PAPER).capture() is not None
     assert not transport.closed
 
@@ -334,10 +354,10 @@ def test_genuine_no_trade_alarm_can_date_local_custody_without_entry_health() ->
 
 
 def test_real_stable_clock_match_without_signing_cannot_activate(
-    monkeypatch: pytest.MonkeyPatch,
+    monkeypatch: pytest.MonkeyPatch, observed_bundles: list[Any],
 ) -> None:
     args, transport = _args()
-    created = _observe_bundles(monkeypatch)
+    created = observed_bundles
     original = custody._prepare_config_activation  # noqa: SLF001 - before-capture negative observation seam
     checked = []
 
@@ -377,10 +397,10 @@ def test_real_stable_clock_match_without_signing_cannot_activate(
 
 
 def test_lost_caller_response_recovers_only_original_installed_activation(
-    monkeypatch: pytest.MonkeyPatch,
+    observed_bundles: list[Any],
 ) -> None:
     args, transport = _args()
-    created = _observe_bundles(monkeypatch)
+    created = observed_bundles
 
     class LostCallerResponse(Exception):
         pass
@@ -401,3 +421,84 @@ def test_lost_caller_response_recovers_only_original_installed_activation(
     assert recovered.status is PaperConfigInitialStatus.ORIGINAL_DUPLICATE
     assert recovered.activation == original
     assert tuple(transport.requests) == requests
+
+
+def test_old_runtime_dto_constructor_does_not_create_loader_registration() -> None:
+    world = pending_world()
+    committed = world.initialize()
+    runtime = native.VirtualAccountRuntime(
+        clock_bundle=world.bundle, account=world.owner, genesis=committed.receipt,
+    )
+    assert runtime.configuration is None
+    assert runtime.configuration_view is None
+
+
+def test_concurrent_initial_loser_reads_nothing_and_cannot_retire_original_winner(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    args, _transport = _args()
+    original = custody._prepare_config_activation  # noqa: SLF001 - real reserved-attempt observation
+    entered = []
+
+    def prepare(owner: Any) -> Any:
+        assert entered == [], "concurrent loser entered expensive/source preparation"
+        entered.append(owner)
+        with _no_new_loader_or_clock_reads():
+            loser = owner._activate_initial_native()  # noqa: SLF001 - same original invocation race
+        assert loser.status is PaperConfigInitialStatus.UNAVAILABLE
+        assert loser.unavailable_reason is PaperConfigUnavailableReason.NOT_ACTIVATED
+        return original(owner)
+
+    monkeypatch.setattr(custody, "_prepare_config_activation", prepare)
+    runtime = asyncio.run(native.build_virtual_account_runtime(**args))
+    assert runtime.configuration.capture().availability is PaperConfigAvailability.ACTIVE
+    assert entered == [runtime.configuration]
+
+
+def test_actual_pre_swap_payload_copy_exception_retires_attempt_without_erasing_genesis(
+    monkeypatch: pytest.MonkeyPatch, observed_bundles: list[Any],
+) -> None:
+    args, transport = _args()
+    created = observed_bundles
+
+    class CopyFailure(Exception):
+        pass
+
+    def fail_copy(_original: Any) -> Any:
+        raise CopyFailure
+
+    monkeypatch.setattr(custody, "_copy_activation_payload", fail_copy)
+    with pytest.raises(CopyFailure):
+        asyncio.run(native.build_virtual_account_runtime(**args))
+    repository = created[0].repository
+    assert repository.virtual_account(RiskBook.PAPER).capture() is not None
+    assert repository.clock_source().capture().snapshot.samples
+    owner = repository.paper_configuration(RiskBook.PAPER)
+    view = owner.capture()
+    assert view.activation is None
+    assert view.unavailable_reason is PaperConfigUnavailableReason.ATTEMPT_FAILED
+    assert not transport.closed
+
+
+def test_close_return_copy_failure_cannot_reopen_actual_published_closure(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    args, _transport = _args()
+    runtime = asyncio.run(native.build_virtual_account_runtime(**args))
+    owner = runtime.configuration
+    original = owner.capture().activation
+
+    class CloseCopyFailure(Exception):
+        pass
+
+    def fail_copy(_original: Any) -> Any:
+        raise CloseCopyFailure
+
+    with monkeypatch.context() as patch:
+        patch.setattr(custody, "_copy_view", fail_copy)
+        with pytest.raises(CloseCopyFailure), _no_new_loader_or_clock_reads():
+            owner.close(PaperConfigCloseReason.SOURCE_CHANGED)
+    closed = owner.capture()
+    assert closed.availability is PaperConfigAvailability.CLOSED
+    assert closed.activation == original
+    assert closed.closure.reason is PaperConfigCloseReason.SOURCE_CHANGED

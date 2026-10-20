@@ -1,0 +1,88 @@
+{
+  "schema": "paper-config-root-api-review-v1",
+  "at": "2026-10-20T17:44:27.795Z",
+  "status": "CACHE_ONLY_DESIGN_REVIEW_IMPLEMENTATION_NOT_ADOPTED",
+  "api": {
+    "path": ".cache/p4-impl/R11/resume-20261019/paper-config-custody-implementation-api-v1.md",
+    "bytes": 26987,
+    "sha256": "7aaecb738832cc1c589efe3529252ec447b67b9954108f8d0ffb3304d71d7645"
+  },
+  "pinsSha256": "477ade5fa8a30d0d2720dddacdcb2a3eb48366c7b34a1af2288a58959ed1b743",
+  "actual12PinsExact": [
+    {
+      "path": "src/trader/admin/ctl/virtual_account.py",
+      "bytes": 9563,
+      "sha256": "311569f78a2075d755008d7ad95c182045ef28d6a813e3640f8fd545c19bfc04"
+    },
+    {
+      "path": "src/trader/risk/virtual_account.py",
+      "bytes": 12347,
+      "sha256": "ce8137b6fcabacb208ef7050ca2135695a80a7fe76803b54e775cf3e97575fcc"
+    },
+    {
+      "path": "src/trader/risk/memory_store.py",
+      "bytes": 48816,
+      "sha256": "074c15a116a225cfdb9eb36eb428c73e433540c0f1ee8f47c236410249a21ff6"
+    },
+    {
+      "path": "src/trader_domain/virtual_account.py",
+      "bytes": 13694,
+      "sha256": "2ad836de38c05b2a5317bfc332f82624db0dd881cde5e4f437d7e39d5e0e6a47"
+    },
+    {
+      "path": "src/trader/config/settings.py",
+      "bytes": 10961,
+      "sha256": "6f2a6c288f0733f7297d9e04dd767bfde328feaca631ad290567d45f850d6dd0"
+    },
+    {
+      "path": "src/trader/config/rows.py",
+      "bytes": 2848,
+      "sha256": "23ba7b637dd7aae16dce47a1b44ac3ac4e32a3c132227dad2aa75419e764b25b"
+    },
+    {
+      "path": "src/trader/config/keys.py",
+      "bytes": 82409,
+      "sha256": "e8475a46c6357efe7667e2d2a9d8b413eea55f994de52ca919c2fb9e8a076cbd"
+    },
+    {
+      "path": "src/trader_domain/risk_inputs.py",
+      "bytes": 81481,
+      "sha256": "0b5e2830522bff71186a935764773d39ad2736218f3c3e885d69a40066284bcb"
+    },
+    {
+      "path": "src/trader_domain/risk_evaluate.py",
+      "bytes": 122095,
+      "sha256": "147c1a539c2f4165104c25d96ac6e6bcce0f6e4b5f3a18daf89b2054ec827152"
+    },
+    {
+      "path": "src/trader_domain/risk_verify.py",
+      "bytes": 96784,
+      "sha256": "b0fd73f59f8276ef363254f255d3391409f16153abc1b33a64f480a44c5c7102"
+    },
+    {
+      "path": "src/trader_domain/clock.py",
+      "bytes": 47659,
+      "sha256": "4991e63c6277ee19d5a5f71933912b364fe5d3057e9bfcdad61e5fda6ea5d7a0"
+    },
+    {
+      "path": "src/trader_domain/clock_plan.py",
+      "bytes": 12752,
+      "sha256": "684ceb15f48f52726df701d2b6c8418c7a32ddbcc9e95ea59a786eb7a347659e"
+    }
+  ],
+  "decisions": [
+    "Exact five source and two new test paths; same existing R11 claim only after maintenance GREEN and publication",
+    "Root7/Book5, explicit required OwnedVirtual config; pregenesis/generic lookup None; old native ManualClock genesis preserved, exact SystemClock failedconfig raises",
+    "Actual loader-selected full distinct key histories with mixed defaults legal; historical JSON unparsed; labels are supplied metadata not author/store authentication",
+    "Pinned native producer/load/terminal, complete clock/provider cutset plus bounded direct identity checks before actual final read; no callbacks under lock",
+    "Two offlock independent payload copies; exact ns signing cap and true U+selectedoffset; selected-branch dependency; no current FeeSource or ENTRY",
+    "One attempt token, original duplicate first even closed, loser cannot retire winner, failed control publishes rootcarried reason preserving latest siblings",
+    "Historical ACTIVE survives subsequent financial/clock/market publication; capture same-root current coord no reads; sticky close and unsupported reload",
+    "Original financial code normalizedAST preservation staged at root-seams/preservation.json; no existing clock/market/parser/economic scope expansion"
+  ],
+  "remaining": [
+    "Code candidates not yet adopted or imported; implementation review/tests/strict statics and runtime freeze owed",
+    "Actual native table must match real field/function shapes; no generic object or public DTO can establish positive registration",
+    "Complete R11/18P/qualityUTC/guard/lifecycle/ENTRY/recheck/durability/fullgate+mutations remain unfinished"
+  ]
+}

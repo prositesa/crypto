@@ -20,6 +20,12 @@ Adapter delegates calibration/estimate/corrected/signing reads to required servi
 
 The ExchangeNow helper takes OwnedExchangeTime instead of mutable estimator with its existing sum-floor/ceil body unchanged. Hub retains legacy split-floor. Nine helper callsites use real owned measurements rather than importing raw samples.
 
+## Preserve the actual market policy before resources
+
+Old market runtime uses config.clock_policy, which may validly differ from read.clock_policy. Add the pure admin helper effective_binance_clock_settings(settings:BinanceReadSettings, *, clock_policy:ClockOffsetPolicy)->BinanceReadSettings. Existing _settings validates and detaches the COMPLETE ORIGINAL read settings, including its original nested read policy; _copy_clock_policy validates and detaches the COMPLETE ORIGINAL config policy. Each original must pass native full-field validation before its own normalizing reconstruction. Only after BOTH validations succeed, construct fresh effective settings from validated detached values with copied config policy. Do not overwrite the read policy before validating it, model_dump/model_copy malformed originals to repair them, reject valid policy differences, or change origin/budget/numeric settings.
+
+BinanceMarketWiring calls this helper in its constructor or before BOTH create_transport and create_stream_transport. Native bundle receives those effective settings, so config remains authoritative. Tests must prove valid-different policies use config, corruption or paired missing-default erasure in EITHER original policy fails before either factory, and all non-policy values remain identical. Normal complete stored defaults remain legitimate. Same eleven source paths; no new owner/profile/fallback or source authority.
+
 ## Counters, invalidation and lifetime
 
 Single installed increments installs only and resets schedule streak. Physical source/rejection errors retain their own counters and existing schedule anchors. STALE increments stale_candidates only and schedules from completion. Round counters add the exact report partition; rounds_without_sample means zero installs, not zero physical candidates. OWNER_CHANGED takes precedence over success even with prior installs.

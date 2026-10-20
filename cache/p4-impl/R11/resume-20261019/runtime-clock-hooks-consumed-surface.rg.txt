@@ -1,0 +1,50 @@
+tests/contract/transport/test_session_clock.py:25:    ClockOffsetEstimator,
+tests/contract/transport/test_session_clock.py:28:    OffsetSample,
+tests/contract/transport/test_session_clock.py:49:) -> tuple[OffsetEstimate, tuple[OffsetSample, ...]]:
+tests/contract/transport/test_session_clock.py:53:    estimator = ClockOffsetEstimator(clock, policy)
+tests/contract/transport/test_session_clock.py:72:    return asyncio.run(go()), estimator.samples
+tests/contract/transport/test_session_clock.py:76:    estimate: OffsetEstimate, samples: tuple[OffsetSample, ...]
+tests/integration/marketdata\replay.py:61:    ClockOffsetEstimator,
+tests/integration/marketdata\replay.py:206:        estimator = ClockOffsetEstimator(clock, ClockOffsetPolicy())
+tests/unit/binance_market\test_exchange_now.py:15:    ClockOffsetEstimator,
+tests/unit/binance_market\test_exchange_now.py:20:    OffsetSample,
+tests/unit/binance_market\test_exchange_now.py:29:def measured(offset_ns: int = OFFSET_NS) -> tuple[ManualClock, ClockOffsetEstimator]:
+tests/unit/binance_market\test_exchange_now.py:33:    estimator = ClockOffsetEstimator(clock)
+tests/unit/binance_market\test_exchange_now.py:40:    read = exchange_now_from_estimator(clock, ClockOffsetEstimator(clock))
+tests/unit/binance_market\test_exchange_now.py:80:    clock.advance_ns(estimator.policy.max_sample_age_s * NS_PER_S + NS_PER_S)
+tests/unit/binance_market\test_exchange_now.py:87:    estimator = ClockOffsetEstimator(clock)
+tests/unit/binance_market\test_exchange_now.py:88:    cap_ns = estimator.policy.max_uncertainty_ms * NS_PER_MS
+tests/unit/binance_market\test_exchange_now.py:90:        OffsetSample(
+tests/unit/binance_market\test_exchange_now.py:117:    estimator = ClockOffsetEstimator(clock)
+tests/unit/binance_market\test_exchange_now.py:119:        OffsetSample(
+tests/unit/marketdata\hubrig.py:46:    ClockOffsetEstimator,
+tests/unit/marketdata\hubrig.py:463:    estimator: ClockOffsetEstimator
+tests/unit/marketdata\hubrig.py:614:    estimator = ClockOffsetEstimator(clock, ClockOffsetPolicy())
+tests/unit/binance_read\test_warm_clock_probes.py:33:    ClockOffsetEstimator,
+tests/unit/binance_read\test_warm_clock_probes.py:52:) -> tuple[BinanceAdapter, ClockOffsetEstimator]:
+tests/unit/binance_read\test_warm_clock_probes.py:55:    estimator = ClockOffsetEstimator(clock, policy)
+tests/unit/binance_read\test_warm_clock_probes.py:89:) -> tuple[ClockOffsetEstimator, BinanceAdapter]:
+tests/unit/binance_read\test_warm_clock_probes.py:112:    assert len(estimator.samples) == SAMPLES  # ... and added no sample
+tests/unit/binance_read\test_warm_clock_probes.py:117:    for sample in estimator.samples:  # no sample was built from the absurd warm-up reading
+tests/unit/binance_read\test_warm_clock_probes.py:139:    assert {sample.rtt_ns for sample in estimator.samples} == {estimate.rtt_ns}
+tests/unit/binance_read\test_warm_clock_probes.py:220:    assert [sample.rtt_ns for sample in estimator.samples] == [
+tests/unit/binance_read\test_warm_clock_probes.py:236:    assert len(estimator.samples) == 2
+tests/unit/binance_read\test_warm_clock_probes.py:237:    cold = max(estimator.samples, key=lambda sample: sample.rtt_ns)
+tests/unit/binance_read\test_warm_clock_probes.py:238:    warm = min(estimator.samples, key=lambda sample: sample.rtt_ns)
+tests/unit/binance_read\test_warm_clock_probes.py:240:    for sample in estimator.samples:
+tests/unit/binance_read\test_warm_clock_probes.py:249:    assert [sample.rtt_ns for sample in estimator.samples] == [
+tests/unit/binance_read\test_warm_clock_probes.py:265:    assert estimator.samples == ()
+tests/unit/binance_read\test_warm_clock_probes.py:292:    assert len(estimator.samples) == SAMPLES
+tests/unit/binance_read\test_warm_clock_probes.py:328:    for sample in estimator.samples:
+tests/unit/binance_read\test_warm_clock_probes.py:348:    assert {sample.rtt_ns for sample in estimator.samples} == {(up_ms + down_ms) * NS_PER_MS}
+tests/unit/ctl\support.py:39:    ClockOffsetEstimator,
+tests/unit/ctl\support.py:114:        self._estimator = ClockOffsetEstimator(clock)
+tests/unit/ctl\support.py:175:        report = await self._estimator.measure_round_async(FakeAsyncTimeSource(self._time))
+tests/unit/marketdata\test_clock_sync.py:26:    ClockOffsetEstimator,
+tests/unit/marketdata\test_clock_sync.py:41:    estimator: ClockOffsetEstimator
+tests/unit/marketdata\test_clock_sync.py:69:    estimator = ClockOffsetEstimator(world.clock, policy or ClockOffsetPolicy())
+tests/unit/marketdata\test_clock_sync.py:361:        assert report.accepted == ClockOffsetPolicy().sample_count
+tests/unit/marketdata\test_clock_sync.py:369:    estimator = ClockOffsetEstimator(world.clock, ClockOffsetPolicy())
+tests/unit/marketdata\test_hub_candles.py:129:        estimator=rig.parts.estimator,
+tests/unit/ctl\test_preflight_checks.py:32:    ClockOffsetEstimator,
+tests/unit/ctl\test_preflight_checks.py:294:    estimator = ClockOffsetEstimator(clock, policy)

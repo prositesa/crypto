@@ -5,7 +5,8 @@
     "Actual STALE takes existing 5,10,20,40,60-second backoff, separate stale counter, no install/network-error credit or immediate automatic retry.",
     "NEW single-probe STALE branch anchors delay at COMPLETION mono, so a long source await cannot consume its whole delay. Existing single physical-error start anchor stays unchanged. Round already uses completion mono.",
     "Mixed round installed>0 then STALE preserves historical installs but always backoff and never advances last successful-round timestamp.",
-    "Native bundle.new_adapter requires explicit credentials=None|ReadCredentials, no default; actual native settings/client/service linkage; existing actual standalone lifetime contexts only, no invented combined financial runtime."
+    "Native bundle.new_adapter requires explicit credentials=None|ReadCredentials, no default; actual native settings/client/service linkage; existing actual standalone lifetime contexts only, no invented combined financial runtime.",
+    "Preserve actual MarketConfig.clock_policy as market-runtime authority, including valid differing read/config policies. Strictly validate BOTH original read settings (including its original policy) and original config policy before effective-policy replacement, before any transport creation. No equality rejection or fallback."
   ],
   "exact_future_apis": {
     "ClockSync": "ClockSync(clock_service:OwnedClockService, lag:LagMonitor, clock:Clock, waiter:Waiter, *, probe_interval_s:int); no estimator, rest or per-operation source parameter. measure_now()->OwnedClockRound.",
@@ -17,7 +18,8 @@
     "ReadClientGuard": "ReadClient.require_clock_binding(*, settings:BinanceReadSettings, transport:HttpTransport, on_clock_refused:Callable[[],None], time_source:ExchangeTimeSource) -> None. Exact ReadClient required; inspect actual STORED _settings IS settings, _transport IS transport, _on_clock_refused IS handler; actual signer when present must be exact RequestSigner and pass its native source guard. Raise TypeError/ValueError before any request; no secrets/callback invoked.",
     "RequestSignerGuard": "RequestSigner.require_time_source(expected:ExchangeTimeSource) -> None; compare actual private _time_source IS expected only, raise ValueError on mismatch. No key/source export and no signing. All existing sign/encoding/formula bodies unchanged.",
     "StableHandler": "L0 OwnedClockService adds required read-only clock_refused:Callable[[],None]. Native bundle captures ONE actual handler=cell.invalidate before raw client construction; reuses SAME object for raw+signed clients and service property. Do not compare freshly accessed bound-method objects by IS or accept a token/hash in place of the actual invoked handler.",
-    "ExchangeNowHelper": "Rename/factor existing exchange_now_from_estimator to exchange_now_from_owned(clock:Clock, reader:OwnedExchangeTime)->ExchangeNowSource. Existing proper sum-floor/ceil body unchanged except collaborator name. No concrete admin/core risk import into marketdata or L0."
+    "ExchangeNowHelper": "Rename/factor existing exchange_now_from_estimator to exchange_now_from_owned(clock:Clock, reader:OwnedExchangeTime)->ExchangeNowSource. Existing proper sum-floor/ceil body unchanged except collaborator name. No concrete admin/core risk import into marketdata or L0.",
+    "EffectiveMarketSettings": "effective_binance_clock_settings(settings:BinanceReadSettings, *, clock_policy:ClockOffsetPolicy)->BinanceReadSettings, pure admin clock_service helper. Apply existing _settings to COMPLETE ORIGINAL settings (including its original nested read policy) and _copy_clock_policy to COMPLETE ORIGINAL config policy, each native/full-field check BEFORE any normalization/default repair of that original. Only after BOTH succeed, construct a fresh effective BinanceReadSettings from the validated detached values with copied config clock_policy. Never replace the nested read policy first, never model_dump/model_copy a malformed original into a repaired graph. Preserve every origin/budget/numeric setting exactly. BinanceMarketWiring calls helper in constructor or before BOTH create_transport/create_stream_transport; native bundle receives effective settings. Valid different policies use config, not equality rejection."
   },
   "clock_sync_decision_table": [
     {
@@ -77,7 +79,7 @@
     },
     {
       "path": "src/trader/admin/ctl/clock_service.py",
-      "change": "Store single handler/private raw client/Clock; expose new_adapter explicit credentials; all actual clients share handler/settings/transport/budgets/read facade; preserve helper/producer bodies."
+      "change": "Store single handler/private raw client/Clock; expose new_adapter explicit credentials; all actual clients share handler/settings/transport/budgets/read facade; preserve helper/producer bodies. Add pure effective_binance_clock_settings helper with strict validation of both originals before config-policy replacement; no transport/source calls."
     },
     {
       "path": "src/trader/adapters/binance/client.py",
@@ -109,7 +111,7 @@
     },
     {
       "path": "src/trader/admin/ctl/market_real_wiring.py",
-      "change": "Create real shared budgets/transport -> native bundle(empty diagnostic books); pass bundle.metered_rest/service to Hub, yield actual market facade. No legacy estimator builder."
+      "change": "Create real shared budgets/transport -> native bundle(empty diagnostic books); pass bundle.metered_rest/service to Hub, yield actual market facade. No legacy estimator builder. Preserve config.clock_policy via effective_binance_clock_settings before any HTTP/stream transport creation; use effective settings unchanged for native bundle and same budget/origin values."
     },
     {
       "path": "src/trader/admin/ctl/real_wiring.py",
@@ -476,7 +478,8 @@
     "Legacy Hub FakeRest market facts may stay as fixture inputs behind ONE actual MeteredRest/window with an actual configured owned producer sharing that pair; production private provider/service bodies are used, not a synthetic report implementation. Such test construction is not native runtime bootstrap authority; native admin wiring tests separately prove closed factory identities. Exact helper graph must be read before test claim/freeze.",
     "Keep mixed failure/rejected streak, physical-success RTT on candidate rejection/stale, adapter warm-up no-RTT, and inherited/reentry cleanup controls from component rather than replacing their semantics.",
     "Add direct native client wrong settings/transport/handler/signer-source failures; stable same handler object raw/signed/service; unsigned public and signed native request semantics intact.",
-    "Assert owner invalidation survives later restart_books, proof/lag/schedule mirror failures. Add direct valid manual invalidation with restart_books throwing, _maintain changed-epoch mirror failure, and invalid-empty-reason no-owner-publication controls. Preserve old financial root/duplicate/reduction behavior; do not claim combined all-source atomicity."
+    "Assert owner invalidation survives later restart_books, proof/lag/schedule mirror failures. Add direct valid manual invalidation with restart_books throwing, _maintain changed-epoch mirror failure, and invalid-empty-reason no-owner-publication controls. Preserve old financial root/duplicate/reduction behavior; do not claim combined all-source atomicity.",
+    "Policy precedence controls: valid different read/config policies produce owner policy equal to detached config policy, with identical original origins/budgets. Paired missing-default/native corruption in original read policy still fails even if valid config would overwrite it; paired corruption in config policy fails despite valid read settings. All failures occur before either transport factory. Valid normal complete defaults remain accepted; no fields_set-as-completeness test."
   ],
   "verification_scope": "Future claim must assign all11source paths plus explicit old30fixture files and any ONE needed shared test helper before coding. Root controls focused source/static/architecture/import + affected runtime modules after freeze. No repeat of unchanged69-clock/StageA/purecash/domain catalogues without dependency change.",
   "limits": [

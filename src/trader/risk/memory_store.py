@@ -38,6 +38,7 @@ from trader.risk.clock_source import (
     _copy_clock_sample,
     _new_clock_snapshot,
 )
+from trader.risk.market_source import OwnedMarketController, _OwnedMarket
 from trader.risk.reservations import reservation_spec_from_context
 from trader_domain.canonical_json import canonical_bytes
 from trader_domain.clock import ClockOffsetEstimator, ClockOffsetSnapshot, OffsetEstimate
@@ -254,6 +255,7 @@ class _Root:
     contexts: Mapping[str, AnchoredDecision]
     records: tuple[bytes, ...]
     clock: _OwnedClock
+    market: _OwnedMarket | None
 
 
 def _same_shape(left: object, right: object) -> bool:
@@ -930,14 +932,20 @@ class MemoryRiskRepository:
                 configured.source,
                 _new_clock_snapshot(policy=configured.policy, samples=(), invalidated=False),
             ),
+            None,
         )
         self._publication = Lock()
         self._admissions = {book: AdmissionLock() for book in books}
         self._clock_controller = OwnedClockController(self, configured)
+        self._market_controller = OwnedMarketController(self)
 
     def clock_source(self) -> "OwnedClockController":
         """Return this repository's one fixed internal clock controller."""
         return self._clock_controller
+
+    def market_source(self) -> OwnedMarketController:
+        """Return the same repository's one fixed native market controller."""
+        return self._market_controller
 
     def is_durable(self) -> Literal[False]:
         """Memory never survives process loss or establishes durable restoration."""
@@ -1098,6 +1106,7 @@ class MemoryRiskRepository:
             MappingProxyType(contexts),
             (*base.records, *(record.to_json().encode("ascii") for record in records)),
             base.clock,
+            base.market,
         )
         return candidate, returned
 
@@ -1142,7 +1151,9 @@ class OwnedClockController:
             self._source,
             _new_clock_snapshot(policy=self._policy, samples=retained, invalidated=False),
         )
-        candidate = _Root(base.head, base.books, base.receipts, base.contexts, base.records, owned)
+        candidate = _Root(
+            base.head, base.books, base.receipts, base.contexts, base.records, owned, base.market
+        )
         installed = ClockProbeInstalled(sample, ClockSourceView(owned.source, owned.snapshot))
         stale = ClockInstallStale(sample)
         with repository._publication:  # noqa: SLF001 - same-root controller
@@ -1166,6 +1177,12 @@ class OwnedClockController:
             # The only new work here is a fixed-field native root shell. All
             # graph validation, copying and return construction happened above.
             repository._root = _Root(  # noqa: SLF001 - same-root controller
-                latest.head, latest.books, latest.receipts, latest.contexts, latest.records, owned
+                latest.head,
+                latest.books,
+                latest.receipts,
+                latest.contexts,
+                latest.records,
+                owned,
+                latest.market,
             )
         return returned

@@ -74,6 +74,7 @@ from trader.marketdata.book_sync import SyncReason
 from trader.marketdata.health import SampleTally
 from trader.marketdata.publisher import local_update_id
 from trader.marketdata.state import MarketStateStore, Receipt, SourceClass
+from trader_domain.market_source import MarketControlKind, _SourceFamily, _SourceOperations
 from trader_domain.clock import NS_PER_MS, NS_PER_S, Clock
 from trader_domain.contract_family import ContractVenue
 from trader_domain.market_models import BookTop, BookTopBatch, SymbolSnapshot
@@ -386,6 +387,7 @@ class Reconciler:
         settings: ReconcileSettings,
     ) -> None:
         """Create a reconciler; nothing is read before ``run`` or ``reconcile_once``."""
+        self._source_operations = _SourceOperations(self)
         self._rest = rest
         self._clock = clock
         self._waiter = waiter
@@ -473,19 +475,39 @@ class Reconciler:
 
     def forget(self, symbols: Iterable[str]) -> None:
         """Drop everything kept for symbols that left the universe."""
-        gone = tuple(symbols)
-        self._ledger.forget(gone)
-        for symbol in gone:
-            self._recoveries.pop(symbol, None)
+        source_operation = self._source_operations._begin(
+            _SourceFamily.PROOF, ("*",), "Reconciler.forget",
+            control=MarketControlKind.PROOF_UNAVAILABLE,
+        )
+        try:
+            gone = tuple(symbols)
+            self._ledger.forget(gone)
+            for symbol in gone:
+                self._recoveries.pop(symbol, None)
+        except BaseException:
+            self._source_operations._abort(source_operation)
+            raise
+        finally:
+            self._source_operations._end(source_operation)
 
     def reset(self) -> None:
         """Distrust every row (a resume, a clock step, an invalidation): read again at once."""
-        self._ledger.clear()
-        self._pending.clear()
-        self._last_success.clear()
-        self._next_at.clear()
-        self._asked_at.clear()
-        self._failed_last.clear()
+        source_operation = self._source_operations._begin(
+            _SourceFamily.PROOF, ("*",), "Reconciler.reset",
+            control=MarketControlKind.PROOF_UNAVAILABLE,
+        )
+        try:
+            self._ledger.clear()
+            self._pending.clear()
+            self._last_success.clear()
+            self._next_at.clear()
+            self._asked_at.clear()
+            self._failed_last.clear()
+        except BaseException:
+            self._source_operations._abort(source_operation)
+            raise
+        finally:
+            self._source_operations._end(source_operation)
 
     def ask_proof(self, venue: ContractVenue, now_mono_ns: int) -> bool:
         """An early proof of ``venue`` is wanted (a real-time top is silent with no proof).
@@ -513,10 +535,20 @@ class Reconciler:
         if due - now_mono_ns > EARLY_PROOF_SPACING_NS:
             self._counters.early_proofs_refused += 1
             return False
-        self._asked_at[venue] = now_mono_ns
-        self._next_at[venue] = min(self._next_at.get(venue, due), due)
-        self._counters.early_proofs_asked += 1
-        return True
+        source_operation = self._source_operations._begin(
+            _SourceFamily.PROOF, (venue.value, "*"), "Reconciler.ask_proof",
+            control=MarketControlKind.PROOF_UNAVAILABLE,
+        )
+        try:
+            self._asked_at[venue] = now_mono_ns
+            self._next_at[venue] = min(self._next_at.get(venue, due), due)
+            self._counters.early_proofs_asked += 1
+            return True
+        except BaseException:
+            self._source_operations._abort(source_operation)
+            raise
+        finally:
+            self._source_operations._end(source_operation)
 
     # -- reading REST -------------------------------------------------------------------------
 
@@ -617,21 +649,35 @@ class Reconciler:
                 self._take_row(top, now)
 
     def _take_row(self, top: BookTop, now: int) -> None:
-        symbol = top.symbol
-        self._ledger.add(symbol, RestRow(top=top, verified_at_mono_ns=now))
-        snapshot = self._store.snapshot(symbol)
-        if snapshot is None:
+        source_record = self._store.record(top.symbol)
+        if source_record is None:
             return
-        if snapshot.top is None:
-            self._reseed(top, now)
-            self._counters.seeded += 1
-            return
-        standing = standing_of(snapshot, self._store.book_view(symbol, 1), top)
-        if standing.current:
-            self._counters.current += 1
-            self._confirm(symbol, snapshot, top, now)
-        else:
-            self._schedule(symbol, snapshot, now)
+        source_operation = self._source_operations._begin(
+            _SourceFamily.PROOF, (source_record.venue.value, top.symbol), "Reconciler._take_row",
+        )
+        try:
+            symbol = top.symbol
+            self._ledger.add(symbol, RestRow(top=top, verified_at_mono_ns=now))
+            snapshot = self._store.snapshot(symbol)
+            if snapshot is None:
+                return
+            if snapshot.top is None:
+                self._reseed(top, now)
+                self._counters.seeded += 1
+                return
+            standing = standing_of(snapshot, self._store.book_view(symbol, 1), top)
+            if standing.current:
+                self._counters.current += 1
+                self._confirm(symbol, snapshot, top, now)
+                self._source_operations._complete(source_operation)
+            else:
+                self._source_operations._abort(source_operation)
+                self._schedule(symbol, snapshot, now)
+        except BaseException:
+            self._source_operations._abort(source_operation)
+            raise
+        finally:
+            self._source_operations._end(source_operation)
 
     def _confirm(self, symbol: str, snapshot: SymbolSnapshot, row: BookTop, now: int) -> None:
         """The row agrees with the local state: a book that is not behind it is verified."""

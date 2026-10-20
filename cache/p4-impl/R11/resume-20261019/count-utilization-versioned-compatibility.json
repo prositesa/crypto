@@ -1,0 +1,279 @@
+{
+  "schema": "r11-count-utilization-versioned-compatibility-proposal-v1",
+  "observed_utc": "2026-10-20T01:28:29.114114+00:00",
+  "status": "READ_ONLY_PROPOSAL_NOT_ADOPTED_COUNT_DEFECT_UNFIXED",
+  "existing_audit": {
+    "json": "count-utilization-contract.json",
+    "sha256": "cb17f64f00bb6b8e25f5bf114cc20ea53e4415c411047a00942caea45d7c695a",
+    "markdown_sha256": "a0d0733d2c4d48d0f09bec850a95f701d7dac7ee842de653d40a6f621c6e6433",
+    "sequencing_sha256": "b1ddf1c41c8d22d44d6225a673865beb9d20df92619a0bc760c9ce0fb8a0deef",
+    "all11_previous_pins_still_current": true,
+    "no_rewrite_of_existing_audit": true
+  },
+  "pins": {
+    "src/trader_domain/risk_evaluate.py": "147c1a539c2f4165104c25d96ac6e6bcce0f6e4b5f3a18daf89b2054ec827152",
+    "src/trader_domain/risk_book.py": "b4491f117b53b0ea19cc1331c521201262464348a99305adb7540208ed5aaa2c",
+    "src/trader_domain/risk_verify.py": "b0fd73f59f8276ef363254f255d3391409f16153abc1b33a64f480a44c5c7102",
+    "src/trader_domain/risk_verdict.py": "16f377f469ac26d4c3f89034fc95f91c2ae51401b47714bdf434726bad67c2c1",
+    "src/trader_domain/risk_replay.py": "fb496bfbc313c974688423b8afdc549e0cecf544774e5ac11f0674c1989fad04",
+    "tests/unit/risk/test_r10_record_golden.py": "6566c5416df4723a2a3d5ca3faac05505afd1f92800466a10aa2edb2043b0d57",
+    "tests/fixtures/risk/r10-approved-check-v1.json": "34ed528f803e08d1fd8a6e9f12e24bdcb2d567d35dcfda3dd8c65a80b0aa89cc",
+    "tests/unit/risk/test_r10_replay_context.py": "5cd1fec1b22447a9cb0c2c771d5b7cc60a6b4a85922442b6dcc3f241ea6b84bf",
+    "tests/unit/risk/test_r11_context_v2.py": "b18d94cbe658b1de30ade6d626100b4b61f4f59ff9fb79d2c51bf8437e8e4ebf",
+    "tests/unit/risk/test_engine_execution_caps.py": "dc0f05004ce87735a2ac17e2fe7a527d932cec261417156ef3eece3cafdc889f",
+    "tests/unit/risk/test_book.py": "9646502507c7e30b96c0157ffdd648dfc44e7fa3bb0e91fbb196ef4cd7d2f05a",
+    "src/trader/risk/memory_store.py": "7638f0efda5cbda54b1d89770fa7930c8fefab165028b5354f218c8113cc7028",
+    "src/trader/risk/reservations.py": "f5e121d46441c366fc2c3e0e623f6af8e1270588a670e1a3ef931e6452e67f9a",
+    "src/trader/risk/cash.py": "e328b38c35b8f06e55fb3353dcbf07e11b874ff75d1c7e680442c441ae47d568",
+    ".cache/p4-design/PLAN.md": "d1f45747bcae2d9b73211983f8b0f1190d3dbaba6fc38404c6ffb63f2cb22ff6",
+    ".cache/p4-impl/R10/determinism-design.md": "290ecfb25d0529bacf57b0623ede54e0a9908894622bba6bbeeac211f26f268b",
+    "docs/spec/master-prompt.md": "6b4109f8ebd9d0e4cf66d5af4a0144da4968d1328bb91760cb26c0e36e94e5b1",
+    "docs/spec/RULES-PRECEDENCE.md": "9b150a55ed052bd388c58d0c32a962cb9f0c6acb138463a1ae0d02ca742cee23",
+    "scripts/linux_gate.py": "314d7a54d0ac41793e4ded2a8e54b7527b389dfec9262c6a77f9f51da75fc4b8"
+  },
+  "confirmed_scope": {
+    "gate": "Distinct InstrumentKey after-count is already count +0/1 in risk_book1462-1471 and independently checked. The defect is entry utilization metadata at risk_evaluate2639-2644.",
+    "examples": [
+      {
+        "before_count": 0,
+        "native_q": "1/1000",
+        "discrete_delta": 1,
+        "old_reported_used": "1/1000",
+        "proposed_used": "1",
+        "old_headroom_at_existing_limit6": "5999/1000",
+        "proposed_headroom_at_existing_limit6": "5"
+      },
+      {
+        "before_count": 1,
+        "native_q": "5",
+        "discrete_delta": 1,
+        "old_reported_used": "6",
+        "proposed_used": "2",
+        "old_headroom_at_existing_limit6": "0",
+        "proposed_headroom_at_existing_limit6": "4"
+      },
+      {
+        "before_count": 1,
+        "native_q": "1/2",
+        "discrete_delta": 1,
+        "old_reported_used": "3/2",
+        "proposed_used": "2",
+        "old_headroom_at_existing_limit6": "9/2",
+        "proposed_headroom_at_existing_limit6": "4"
+      },
+      {
+        "before_count": 1,
+        "native_q": "5",
+        "discrete_delta": 0,
+        "old_reported_used": "1",
+        "proposed_used": "1",
+        "old_headroom_at_existing_limit6": "5",
+        "proposed_headroom_at_existing_limit6": "5"
+      }
+    ],
+    "actual_previous_evidence": {
+      "path": ".cache/p4-impl/R11/resume-20261019/cash-joint-diagnostic.json",
+      "sha256": "2fe853f2266df85c3b0b31b76736f209c2544508708fa65f308411643d067bda",
+      "evaluator_sha256": "147c1a539c2f4165104c25d96ac6e6bcce0f6e4b5f3a18daf89b2054ec827152",
+      "sources_unchanged": true,
+      "whole_receipt_complete": false,
+      "limit": "Whole diagnostic remains incomplete due the historical monetary typed-Decimal serialization failure. Only actual evaluator/verification rows are cited; no new execution or whole-GREEN claim.",
+      "rows": [
+        {
+          "arm": 0,
+          "path": "first",
+          "native_quantity": "5.000",
+          "independently_verified": true,
+          "included_prior_reservations": 0,
+          "reported_count_row": {
+            "code": "RISK.LIMIT_OPEN_POSITIONS",
+            "used": "5.00000000",
+            "limit": "6",
+            "headroom_after": "1.00000000",
+            "binding_scope": "VENUE"
+          },
+          "actual_distinct_keys_in_this_flat_synthetic_case": 1
+        },
+        {
+          "arm": 0,
+          "path": "second_recollected",
+          "native_quantity": "2.498",
+          "independently_verified": true,
+          "included_prior_reservations": 1,
+          "reported_count_row": {
+            "code": "RISK.LIMIT_OPEN_POSITIONS",
+            "used": "3.49800000",
+            "limit": "6",
+            "headroom_after": "2.50200000",
+            "binding_scope": "VENUE"
+          },
+          "actual_distinct_keys_in_this_flat_synthetic_case": 2
+        },
+        {
+          "arm": 1,
+          "path": "first",
+          "native_quantity": "5.000",
+          "independently_verified": true,
+          "included_prior_reservations": 0,
+          "reported_count_row": {
+            "code": "RISK.LIMIT_OPEN_POSITIONS",
+            "used": "5.00000000",
+            "limit": "6",
+            "headroom_after": "1.00000000",
+            "binding_scope": "VENUE"
+          },
+          "actual_distinct_keys_in_this_flat_synthetic_case": 1
+        },
+        {
+          "arm": 1,
+          "path": "second_recollected",
+          "native_quantity": "5.000",
+          "independently_verified": true,
+          "included_prior_reservations": 1,
+          "reported_count_row": {
+            "code": "RISK.LIMIT_OPEN_POSITIONS",
+            "used": "6.00000000",
+            "limit": "6",
+            "headroom_after": "0E-8",
+            "binding_scope": "VENUE"
+          },
+          "actual_distinct_keys_in_this_flat_synthetic_case": 2
+        }
+      ]
+    },
+    "old_literal": {
+      "path": "tests/fixtures/risk/r10-approved-check-v1.json",
+      "file_sha256": "34ed528f803e08d1fd8a6e9f12e24bdcb2d567d35dcfda3dd8c65a80b0aa89cc",
+      "record_body_sha256": "ef77487eaaf090086a6c84c8b73aa83dbd24f47130cbd475152637b07f1ba011",
+      "native_quantity": "0.001",
+      "old_count": {
+        "used": "0.001",
+        "headroom_after": "5.999",
+        "limit": "6"
+      },
+      "correct_first_count": {
+        "used": "1",
+        "headroom_after": "5",
+        "limit": "6"
+      },
+      "assertion": "test_r10_record_golden.py:48-58 currently regenerates with present engine and demands every original literal byte/hash. A real count correction necessarily conflicts with that assertion; silently repinning old bytes or reducing its assertion would hide the issue.",
+      "standalone": "Existing file/body pins and full typed readback→check_record raw byte comparison at33-45 and61-81 can remain exact without rerunning financial evaluation. No old parser or renderer correction."
+    },
+    "meaningful_effect": "LimitUse count and AiRiskView headroom are wrong; verdict/approval/full-answer/context/cited-record seals change when corrected. Do not call this renderer-only. No existing admission count limit should change."
+  },
+  "recommended_version_boundary": {
+    "choice": "RELEASE_LEVEL_CALCULATOR_EDITION, not caller-selected algorithm modes",
+    "why_smallest": "Keep one calculation implementation per immutable executable release. Retain the original complete executable/source/dependency bundle for original records; a separately identified new executable ALWAYS uses the corrected discrete count delta. Avoid duplicate evaluator modules, a caller legacy flag, parser normalization, or engine_version-driven imports.",
+    "new_calculation": "Inside _EntryRun.answer only: increment = cap.unit_use for LIMIT_OPEN_POSITIONS; otherwise original cap.unit_use * sized.quantity. Both used/headroom share the exact Fraction increment and existing _up/_down. Preserve every monetary row, row ordering/scope, clipping decision, sizing, max_quantity count gate, TTL, approvals and safety reductions except hashes derived from changed metadata.",
+    "identity": "Reuse required opaque release_sha256 in existing strictv2 as externally supplied content-addressed identity. No new live BuildIdentity framework, source lookup, dynamic import or fake/default hash. policy.engine_version remains exact recorded metadata and participates in policy_hash, but does not select executable code or authorize historical semantics.",
+    "measured_execution_requirement": "Before invoking replay, an external owned verification/composition runner must match independently anchored releaseH to the actual retained source bundle and pinned dependency/runtime artifact it will execute. Hash equality between payload and caller argument alone does not measure/authenticate the current process.",
+    "artifact_selection": "Trusted root/harness explicitly chooses an allowlisted retained release artifact and fixed entry point; untrusted context bytes/engine_version/path may never choose or import code. Unknown/unavailable release produces unsupported replay evidence and no fresh executable approval, never fallback to latest code or a new invented RiskCode.",
+    "retention_minimum": "Retain exact full required source/config/lock bytes and pinned runtime/dependencies plus full inventory digest and expected entry-point origins. Existing Docker b04 is a test/dependency image whose /repo code is bind-mounted; image ID alone is NOT retention of the application executable. Existing opaque synthetic test release hashes are NOT measured artifacts.",
+    "before_any_math_edit": "Root first materializes and verifies the original release bundle and byte-exact legacy reproduction evidence under that bundle; only then a separately claimed corrected release can be reviewed. A retained read-only evidence artifact in the same canonical project cache is not a second active checkout/branch/task lane."
+  },
+  "strict_compatibility_matrix": [
+    {
+      "case": "Historical standalone R10 record",
+      "required": "Keep old literal34ed528f/bodyef77487e and all typed readback/hash/check_record raw-byte comparisons exact. No renderer correction, normalization or reseal.",
+      "selector": "None: parse original bytes as original record."
+    },
+    {
+      "case": "Historical regeneration of that record",
+      "required": "Run the UNCHANGED existing golden reproduction test48-58 using the exact retained old executable/original dependencies. Its full input/derived/policy hashes and every original byte remain mandatory.",
+      "selector": "External anchored old release, never policy.engine_version branch."
+    },
+    {
+      "case": "New fresh decisions",
+      "required": "Corrected release always uses discrete count; new separate complete literal edition must be independently pinned. Do not replace or repin old v1 literal. New expected hash is currently UNKNOWN because no corrected calculation has been executed.",
+      "selector": "New installed measured release fixed by composition."
+    },
+    {
+      "case": "Historical v1 context",
+      "required": "Existing version1 payload/CONTEXT_VERSION/API stay unchanged. For exact historical replay external association must retain original contextH + record bytes + original release artifact. v1 has no release in its bytes; without external association exact historical replay is unsupported, not silently latest semantics.",
+      "selector": "Externally retained old release association; absent association cannot be guessed from engine_version."
+    },
+    {
+      "case": "New v1 fresh capture",
+      "required": "Wireversion1 may still describe complete six dependencies, but no cross-release byte identity is implied. If latest release replay is used, label its calculation release externally. Do not relabel new output as historical reproduction.",
+      "selector": "Explicit external current executable; no auto-upgrade of old bytes."
+    },
+    {
+      "case": "Historical strictv2 context",
+      "required": "Use three original external anchors plus actual corresponding retained executable. New current evaluator should fail complete-answer comparison on an old count-bearing answer; that fail-closed result is not successful historical replay. Never replace expected_answer or reseal the context.",
+      "selector": "Original independently anchored releaseH AND actual matching artifact."
+    },
+    {
+      "case": "New strictv2 context",
+      "required": "Capture/cited_record/replay compare complete actual corrected answer and payload; unchanged strict schema2 and nested exactschema1 are sufficient for this calculation release boundary. New releaseH/contextH/recordH are naturally distinct.",
+      "selector": "Required measured new releaseH, original6deps and actual record/context anchors."
+    },
+    {
+      "case": "Prior optimization",
+      "required": "In new release compute the one fresh full answer from supplied6deps before returning any prior. Return prior identity only if original current-gate/hash/TTL/verifier conditions hold AND complete canonical typed answer equals fresh answer; otherwise return fresh. Avoid a second StageA pass, caller version toggle or hash-only count check.",
+      "selector": "Current executable arithmetic fixed; prior engine label is no authority."
+    },
+    {
+      "case": "Already committed duplicate receipt",
+      "required": "Preserve original duplicate-before-CAS/no-TTL-renew behavior and exact original receipt/audit/context bytes. A historical receipt is not a new calculation; never repair count by overwriting it. Future dispatch/recheck release policy is a separate owner obligation.",
+      "selector": "Original private request index, not a fresh corrected record replacing history."
+    },
+    {
+      "case": "Prior H1/cash context after release change",
+      "required": "Existing _check_context/factory/cash re-evaluate retained v2 originals. On new-math mismatch keep full original holds and refuse new increases; never treat mismatch as terminal zero/reconciliation or delete holds. Memory repo currently has no durable RESTORED support, so do not invent upgrade restoration. A future retained-release/migration association must be separately designed.",
+      "selector": "Actual retained private context/record/receipt links; unsupported cross-release proof closes new increases."
+    }
+  ],
+  "golden_and_phase_gate_decision": {
+    "material_conflict": "Current test_r10_record_golden.py48-58 imports current evaluator via approved_case and asserts old literal. The corrected latest executable cannot truthfully pass that exact test using latest imports. This is not solved by a new metadata label.",
+    "proposed_resolution": "If root adopts the release boundary, make the acceptance matrix explicitly versioned: execute that exact original historical reproduction node verbatim against the retained OLD artifact, keep current typed old-wire/hash/readback nodes, and run a separate new-edition full-record node against corrected NEW artifact. Every obligation remains mandatory; no xfail/skip/looser assertion or repinned old data.",
+    "not_automatically_authorized": "The current authoritative full gate is not already a dual-release runner. Moving a historical node into a retained-release leg requires an explicit root/governing acceptance-contract decision, documented exact routing and actual executed old/new proofs. Until that exists the unversioned correction stays deferred; do not call a RED latest-only full gate GREEN.",
+    "governing_refs": [
+      ".cache/p4-design/PLAN.md:1068 D1 equal verdicts/byte-equal records",
+      ".cache/p4-design/PLAN.md:1074 D6 full pinned golden",
+      ".cache/p4-design/PLAN.md:1075 D7 stored-derived replay",
+      ".cache/p4-impl/R10/determinism-design.md:173 original R2 wire/hash preservation and literal golden",
+      ".cache/p4-impl/R10/determinism-design.md:203 exact original state/context association",
+      ".cache/p4-design/PLAN.md:245 pure L0/no I/O",
+      ".cache/p4-design/PLAN.md:246 same evaluator for Lab and PaperBroker",
+      "docs/spec/master-prompt.md:196 audit immutability",
+      "docs/spec/master-prompt.md:256 phase tests before progression",
+      "docs/spec/master-prompt.md:259 no placeholders or false completion"
+    ],
+    "traceability_precision": "PLAN251 cites M47 for replay, but current master-prompt M47:144-145 is learning-from-trades rather than an explicit replay clause. The concrete replay/golden requirement here is PLAN R10D1/D6/D7 and accepted stored-context design, not a newly invented M47 quotation.",
+    "user_product_decision_needed": "No new capital/position/fee/TTL threshold or trading permission is needed for this metadata correction. Root must choose and adopt the compatibility/gate execution contract or continue DEFER; this proposal does not invent a user-approved decision or routine permission request."
+  },
+  "proposed_claim_ownership_NOT_ASSIGNED": {
+    "root_source": [
+      "src/trader_domain/risk_evaluate.py"
+    ],
+    "one_test_author": [
+      "NEW tests/unit/risk/test_count_utilization.py",
+      "NEW tests/fixtures/risk/r10-approved-check-v2.json"
+    ],
+    "root_compatibility_harness": "A same-project cache-only retained-release proof harness and minimal manifest/anchors first; if required for authoritative gates, separately claim exact scripts/linux_gate.py test-routing changes after design review. No new live loader/framework or alternative approval entry point is implied.",
+    "preserve_exact_paths": [
+      "tests/fixtures/risk/r10-approved-check-v1.json",
+      "tests/unit/risk/test_r10_record_golden.py",
+      "src/trader_domain/risk_replay.py"
+    ],
+    "avoid_broadening": [
+      "No risk_book count-cap change",
+      "No verifier broad utilization rewrite/parser restriction",
+      "No oldrecord/context normalization",
+      "No legacy-golden assertion edit",
+      "No app-private financial formula",
+      "No separate active checkout/provider memory"
+    ]
+  },
+  "minimum_meaningful_future_controls": [
+    "Genuine q5 first count1 and prior distinctBTC1+ETHq5 count2/headroom4 at unchanged limit6; fractionalq.5 and firstq.001; q1 masking baseline.",
+    "Same-key genuine ADD delta0 and second-key cap refusal at any representable q remain economically identical.",
+    "All monetary rows and quantities/leverage/TTL/gate decisions unchanged under independent Fraction oracles; hostile Decimal context exact integers.",
+    "Old artifact reproduces exact34ed/ef774 record; new artifact reproduces separate independently pinned corrected full record. Run BOTH under actual source origins and pinned dependencies.",
+    "New release receiving genuine old artifact-produced full prior must return fresh corrected answer, while correct same-release prior still returns original identity; current-state trips/fresh gates still veto.",
+    "v1 old release association missing fails unsupported at outer runner; explicit old replay matches complete original record, current release cannot be mislabeled old.",
+    "v2 all3 external anchors and measured artifact mismatch, old answer under new code, altered expected answer/resealed context and wrong oldrelease labels fail without normalization.",
+    "Committed duplicates preserve exact historical receipt/no renewal; unproven old cash/H1 contexts retain full holds and close new admission, reductions keep existing bypass."
+  ],
+  "execution": "Source/cache/hash/AST/stdlib JSON reading and this cache proposal only. No product import/evaluation, tests, Docker, Git, source/docs/shared-memory edits. Count remains UNFIXED."
+}

@@ -141,7 +141,21 @@
       "Bind actual private producer bridge ONCE after all concrete components exist and before exposing/starting Hub. Incomplete, reinitialized or foreign callback/identity paths fail before source I/O.",
       "Expose read-only source capture. Existing source controller does not expose a public raw-frame install or optional raw-ENTRY path."
     ],
-    "layering": "NEW trader_domain.market_source holds native L0 values/ports/enums only. risk memory/controller imports only L0 and own package. Concrete bridge/wiring resides admin. Marketdata sees only L0 port; no adapters/risk/admin edge or TYPE_CHECKING workaround."
+    "layering": "NEW trader_domain.market_source holds native L0 values/ports/enums only. risk memory/controller imports only L0 and own package. Concrete bridge/wiring resides admin. Marketdata sees only L0 port; no adapters/risk/admin edge or TYPE_CHECKING workaround.",
+    "closure_kinds": [
+      "LISTING_CHANGED",
+      "SESSION_CHANGED",
+      "LINK_LOST",
+      "LINK_STOPPED",
+      "STORE_INVALIDATED",
+      "BOOK_UNAVAILABLE",
+      "PROOF_UNAVAILABLE",
+      "SERIES_UNAVAILABLE",
+      "SOURCE_REPLACED",
+      "LEGACY_QUALITY_REPLACED",
+      "QUALITY_CLOSED"
+    ],
+    "method_failure_contract": "MarketSourcePublishStatus.PUBLISHED means actual private root swap, STALE means NO positive install/no hidden retry. Incomplete/unbound/foreign-world or malformed original graph raises TypeError/ValueError/RuntimeError BEFORE positive install. Directly constructed inspection DTO is never a publish argument. Actual known closures may conservatively repeat, always preserving latest financial/clock refs. Return status/evidence graphs prebuilt outside lock."
   },
   "actual_hooks": [
     {
@@ -415,5 +429,11 @@
     "product_imports": 0,
     "tests_checks": 0,
     "git_sync_router": 0
-  }
+  },
+  "composite_event_order": [
+    "Listing: actual response read yields full Listing and existing accepted mono. Store descriptor change closes first; update Store and Tracker actual locals in original order; only UniverseRefresher completion after BOTH updates attempts publish_listing. Direct standalone set_listing remains legal but cannot claim complete Tracker/listing producer association. Do not pull old Tracker immediately halfway through set_listing and call that full native source.",
+    "Schedule: retain full actual TradingSchedule, close if governed segments change before _take/mirrors; after real selected-session processing publish full schedule plus actual held/selected groups. Stream session path publishes its actual selected group separately, retaining full raw schedule; mismatches remain mismatches.",
+    "Book/link/proof/bar: once native transition identifies real stop/loss/unknown, publish close BEFORE fallible repair/reset/callbacks; actual mutable machines may then repair. Publish positive immutable outputs only after source transition completes. Normal tick/per-row update does not rebuild all symbols or create a governing permission epoch.",
+    "Quality: existing run_pass side effects/order remain truthful legacy; Root positive publication pulls complete actual original pass only after local producer output exists, with private predecessor captured before callbacks. Root STALE cannot resurrect old source provenance; local diagnostic output/history may still have advanced as existing semantics. No rollback/prospective history transaction or correctedUTC is claimed."
+  ]
 }

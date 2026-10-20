@@ -1,0 +1,58 @@
+{
+  "schema": "same-r11-acceptance-bulk-checkpoint-independent-source-review-v2",
+  "at": "2026-10-20T21:48:10.235114+00:00",
+  "status": "CLEAR_AFTER_REAL_GATE_READER_AND_BULK_PROOFS_ONLY",
+  "reviewMode": "Source/diff/AST and existing proof-schema inspection only; never execute/import helper or verifier, no shared files changed.",
+  "helper": {
+    "path": ".cache/p4-impl/R11/resume-20261019/next-risk-projection-fullgate-publication-checkpoint-helper-v2/record_acceptance_publication_checkpoint_final.py",
+    "bytes": 20964,
+    "sha256": "0e6f5a6ecaedce2e50c204661efb7db8c2e36106a1852c785a320476cfea0351"
+  },
+  "preservedPriorHelper": {
+    "path": ".cache/p4-impl/R11/resume-20261019/next-risk-projection-fullgate-checkpoint-helper-v1/record_acceptance_checkpoint_final.py",
+    "bytes": 14153,
+    "sha256": "18445ba2ff34ff0431b20962b2950faa9ae46e799f7664a347b33a1cdfd8490a"
+  },
+  "plan": {
+    "path": ".cache/p4-impl/R11/resume-20261019/next-risk-projection-fullgate-publication-checkpoint-helper-v2/review-plan-and-pins.json",
+    "bytes": 5327,
+    "sha256": "0775d706e578458dc847d7535e00775fbdf2add77ecb26a2a0317bf432d08e73"
+  },
+  "summarySchemaTemplate": {
+    "path": ".cache/p4-impl/R11/resume-20261019/next-risk-projection-fullgate-publication-checkpoint-helper-v2/bulk-summary-schema-template.json",
+    "bytes": 1037,
+    "sha256": "a4a7df01c516b0a50d45fa55e3c6693b5bfddbe53d4683c55d1c71357428f4d7"
+  },
+  "historicalVerifierSchemaExample": {
+    "path": ".cache/p4-impl/R11/resume-20261019/paper-config-final-publication-part-a-proof-v1.json",
+    "bytes": 59387,
+    "sha256": "a6c937cf1e1e0f2780986c46f24073416d29013ff235599ea8481581867022b6"
+  },
+  "findings": [],
+  "checks": {
+    "fixedOriginalHandoffAndSameTwoMemoryTargets": true,
+    "unchangedASTWriteExclusiveAtomicCurrentFreezeProjectInputRegular": true,
+    "threeBackupsManifestAndFullRereadsBeforeSharedWrites": true,
+    "perStepAllThreeAndImmediateTargetRechecks": true,
+    "exclusiveProgressFailureAndNoBlindRollback": true,
+    "actualAcceptedReaderAndCurrentClean5866Aca945Required": true,
+    "publicationSummaryAndProofInputsPinnedAndRereadBeforeAfterWrites": true,
+    "actual233724ProofSchemaAndRowShapesCompatible": true,
+    "allExactErrorNoneAndMain5866Required": true,
+    "eachProofRowLocalBeforeAfterRemoteAndPinnedGitObjectBound": true,
+    "rowAndUniqueCountsDerivedFromActualObjects": true,
+    "immutableSyncStateHeadsMayVaryAcrossRealBatches": true,
+    "sourceFivePriorHandoffSAME2AndAcceptedReceiptCoverageRequired": true,
+    "bulkProofDoesNotClaimThisLateSharedCheckpoint": true,
+    "finalSmallProofFixedPathPendingAtWriteAndRequiredBeforeNextWork": true,
+    "next76afDesignNotAdoptedAndNoClaimBeforeFinalProof": true,
+    "wholeR11EntryRemainFalse": true,
+    "helperExecutedByReviewer": false
+  },
+  "limitations": [
+    "Summary schema template and helper review are not actual publication/acceptance results. Root must supply real successful reviewed acceptance and actual immutable233724 proof references before executing.",
+    "Three sequential shared replacements are not one transaction; byte backups/progress/failure support manual recovery. Same claimed session must coordinate final compare/replace windows.",
+    "The final small CURRENT proof is a later actual result, never inferred from bulk5866 or this source review; no further status-copy loop is authorized."
+  ],
+  "actualGateOrFeatureOrPublicationAcceptedByThisReview": false
+}

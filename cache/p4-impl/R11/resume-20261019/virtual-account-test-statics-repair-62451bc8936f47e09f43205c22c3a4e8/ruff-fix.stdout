@@ -1,0 +1,36 @@
+line-too-long: Line too long (113 > 100)
+  --> tests\unit\ctl\test_virtual_account_wiring.py:45:101
+   |
+43 |         "transport": transport,
+44 |         "clock": clock,
+45 |         "budgets": default_budgets(BinanceReadSettings(futures_origin="https://genesis.example.invalid"), clock),
+   |                                                                                                     ^^^^^^^^^^^^^
+46 |         "book": book,
+47 |     }
+   |
+
+typing-only-first-party-import: Move application import `trader_domain.risk_state.RiskState` into a type-checking block
+  --> tests\unit\risk\test_owned_account_source.py:41:38
+   |
+39 | from trader_domain.risk_intent import RiskBook
+40 | from trader_domain.risk_reservations import ReservationLedger, empty_ledger
+41 | from trader_domain.risk_state import RiskState
+   |                                      ^^^^^^^^^
+42 | from trader_domain.venues import VenueId
+43 | from trader_domain.virtual_account import VirtualAccountConfig, copy_virtual_genesis
+   |
+help: Move into type-checking block
+
+line-too-long: Line too long (117 > 100)
+   --> tests\unit\risk\test_owned_account_source.py:440:101
+    |
+438 |     world.clock.forbid = True
+439 |     with pytest.raises(InvalidCommit):
+440 |         MemoryRiskRepository.__init__(world.repo, states=(), ledgers=(), clock_config=config_arg, pending_virtual=())
+    |                                                                                                     ^^^^^^^^^^^^^^^^^
+441 |     assert world.repo._capture_root() is root
+442 |     assert world.repo._publication is publication
+    |
+
+Found 3 errors.
+No fixes available (1 hidden fix can be enabled with the `--unsafe-fixes` option).

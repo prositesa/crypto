@@ -1,0 +1,14 @@
+typing-only-first-party-import: Move application import `trader_domain.risk_state.RiskState` into a type-checking block
+  --> tests\unit\risk\test_owned_account_source.py:41:38
+   |
+39 | from trader_domain.risk_intent import RiskBook
+40 | from trader_domain.risk_reservations import ReservationLedger, empty_ledger
+41 | from trader_domain.risk_state import RiskState
+   |                                      ^^^^^^^^^
+42 | from trader_domain.venues import VenueId
+43 | from trader_domain.virtual_account import VirtualAccountConfig, copy_virtual_genesis
+   |
+help: Move into type-checking block
+
+Found 1 error.
+No fixes available (1 hidden fix can be enabled with the `--unsafe-fixes` option).

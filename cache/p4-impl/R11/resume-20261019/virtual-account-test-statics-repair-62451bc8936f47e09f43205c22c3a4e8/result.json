@@ -1,0 +1,88 @@
+{
+  "utc": "2026-10-20T04:23:53.106908+00:00",
+  "status": "ACTUAL_STATICS_AFTER_OWN_FINDING_REPAIRS_NO_RUNTIME",
+  "commands": {
+    "ruff-fix": {
+      "argv": [
+        ".venv/Scripts/python.exe",
+        "-m",
+        "ruff",
+        "check",
+        "--fix",
+        "tests/unit/risk/test_virtual_account.py",
+        "tests/unit/risk/test_owned_account_source.py",
+        "tests/unit/ctl/test_virtual_account_wiring.py",
+        "tests/unit/ctl/virtual_account_support.py"
+      ],
+      "exit_code": 1
+    },
+    "format-repair": {
+      "argv": [
+        ".venv/Scripts/python.exe",
+        "-m",
+        "ruff",
+        "format",
+        "tests/unit/risk/test_virtual_account.py",
+        "tests/unit/risk/test_owned_account_source.py",
+        "tests/unit/ctl/test_virtual_account_wiring.py",
+        "tests/unit/ctl/virtual_account_support.py"
+      ],
+      "exit_code": 0
+    },
+    "ruff": {
+      "argv": [
+        ".venv/Scripts/python.exe",
+        "-m",
+        "ruff",
+        "check",
+        "tests/unit/risk/test_virtual_account.py",
+        "tests/unit/risk/test_owned_account_source.py",
+        "tests/unit/ctl/test_virtual_account_wiring.py",
+        "tests/unit/ctl/virtual_account_support.py"
+      ],
+      "exit_code": 1
+    },
+    "format": {
+      "argv": [
+        ".venv/Scripts/python.exe",
+        "-m",
+        "ruff",
+        "format",
+        "--check",
+        "tests/unit/risk/test_virtual_account.py",
+        "tests/unit/risk/test_owned_account_source.py",
+        "tests/unit/ctl/test_virtual_account_wiring.py",
+        "tests/unit/ctl/virtual_account_support.py"
+      ],
+      "exit_code": 0
+    },
+    "mypy": {
+      "argv": [
+        ".venv/Scripts/python.exe",
+        "-m",
+        "mypy",
+        "--strict",
+        "--no-incremental",
+        "tests/unit/risk/test_virtual_account.py",
+        "tests/unit/risk/test_owned_account_source.py",
+        "tests/unit/ctl/test_virtual_account_wiring.py",
+        "tests/unit/ctl/virtual_account_support.py"
+      ],
+      "exit_code": 0
+    }
+  },
+  "files": {
+    "tests/unit/risk/test_virtual_account.py": {
+      "sha256": "c37657c67b153ce64177e3f630c014a8983d98ca7a2bcfd8d8ed6d18d2ef6a5d"
+    },
+    "tests/unit/risk/test_owned_account_source.py": {
+      "sha256": "58b18c046082d0b24b45e92516b24e8d7b14047b69d7bcb57b23bd9ac9ed122c"
+    },
+    "tests/unit/ctl/test_virtual_account_wiring.py": {
+      "sha256": "4883a6eb2ea5f0a7fc478370bde2e66a0ba071206467abb022e2bb663948a061"
+    },
+    "tests/unit/ctl/virtual_account_support.py": {
+      "sha256": "3fe9b72d63fba5d4ee445f211b08a445be7ae029ef8820115cc1992f937b6516"
+    }
+  }
+}

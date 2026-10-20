@@ -1,0 +1,95 @@
+{
+  "schema": "same-r11-finite-risk-projection-final-acceptance-checkpoint-plan-v1",
+  "at": "2026-10-20T21:41:12.820Z",
+  "status": "CACHE_ONLY_UNEXECUTED_PENDING_ACTUAL_GATE_READER_SUCCESS_AND_ROOT_REVIEW",
+  "helper": {
+    "path": ".cache/p4-impl/R11/resume-20261019/next-risk-projection-fullgate-checkpoint-helper-v1/record_acceptance_checkpoint_final.py",
+    "bytes": 14153,
+    "sha256": "18445ba2ff34ff0431b20962b2950faa9ae46e799f7664a347b33a1cdfd8490a"
+  },
+  "readerEvidenceTemplate": {
+    "path": ".cache/p4-impl/R11/resume-20261019/next-risk-projection-fullgate-checkpoint-helper-v1/actual-reader-evidence-template.json",
+    "bytes": 7562,
+    "sha256": "6190159a2dcdab6739639b7049a43dd498aa8d2589b73ca47eb61267a10011bb"
+  },
+  "trustedReader": {
+    "path": ".cache/p4-impl/R11/resume-20261019/next-risk-projection-full-gate-reader-v2/read_full_gate.py",
+    "bytes": 35272,
+    "sha256": "102669c1995d1e40b9ac34d8b74900b89af0f1554fb0756d7daa78a004658827"
+  },
+  "trustedReaderReview": {
+    "path": ".cache/p4-impl/R11/resume-20261019/next-risk-projection-full-gate-reader-v2/independent-source-review-v1.json",
+    "bytes": 11245,
+    "sha256": "b3f10f859d416dafb709fa8a86df61a350f6ceb2d45e102a68ca7364daa02ec6"
+  },
+  "gateFreeze": {
+    "path": ".cache/p4-impl/R11/resume-20261019/next-risk-projection-full-gate-freeze-v1.json",
+    "bytes": 151644,
+    "sha256": "aca98a07c0644537e629a905437679d9d685c0b08c3a51a8d629a10daca75adf"
+  },
+  "gateCanonical": {
+    "path": ".cache/p4-impl/R11/resume-20261019/next-risk-projection-full-gate-canonical945-v1.json",
+    "bytes": 105897,
+    "sha256": "75ee898f54bd58e9137947e29a551f36121f203478eaeb337699c3df1588a321"
+  },
+  "bookkeeping": {
+    "path": ".cache/p4-impl/R11/resume-20261019/next-risk-projection-finite-to-full-bookkeeping-v1.json",
+    "bytes": 975,
+    "sha256": "e76e88677f8bf2c788f78d40057c75e3091ae527d88856a1653f1c58dc3f5963"
+  },
+  "finiteCheckpoint": {
+    "path": ".cache/p4-impl/R11/resume-20261019/next-risk-projection-finite-checkpoint.json",
+    "bytes": 9058,
+    "sha256": "3994c2d102a24a49efa4ac875221b5e0f4e6fd928a19a542bb1eed22eb45dfca"
+  },
+  "fixedGateHead": "586659c266d63133ecf1373b62e784654d696980",
+  "sharedPreconditions": [
+    {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\docs\\HANDOFF.md",
+      "expectedBeforeFinalCheckpoint": "e8198f0549db41ea77be90a7c4bbdc3b88ee9e142de8ed478d8fabb2f1dcb51e"
+    },
+    {
+      "path": "C:\\Users\\NSDAA\\.claude\\projects\\C--Users-NSDAA-CRYPTO\\memory\\MEMORY.md",
+      "expectedBeforeFinalCheckpoint": "5b9547cc508ec7baba426ad156152fdf9056ccf700fa8dcf40453c33453b546f"
+    },
+    {
+      "path": "C:\\Users\\NSDAA\\.claude\\projects\\C--Users-NSDAA-CRYPTO\\memory\\project_ai-trader-desktop.md",
+      "expectedBeforeFinalCheckpoint": "7fc56b5bac37593389a72ba7996a508696a377006f64c86c80aee8074b0fa1bb"
+    }
+  ],
+  "requiredFutureArguments": {
+    "--acceptance": "<actual successful reviewed reader output path only after gate>",
+    "--acceptance-sha": "<actual SHA256 only after reader success>",
+    "--self-sha": "18445ba2ff34ff0431b20962b2950faa9ae46e799f7664a347b33a1cdfd8490a"
+  },
+  "requiredAcceptanceFlags": {
+    "gateLedgerAccepted": true,
+    "configuredRiskModelProjectionAccepted": true,
+    "current945BeforeAfterExact": true,
+    "oldCollectedIdsPreserved": true,
+    "mypy6ExactlyKnown": true,
+    "wholeR11Accepted": false,
+    "entryAccepted": false,
+    "feeSourceAccepted": false,
+    "current18PRiskConfigurationAccepted": false
+  },
+  "writeBoundaries": [
+    "Exactly existing HANDOFF Now and bounded active board clause, existing SAME2 first CURRENT insertions; original bytes outside insertion/clause retained.",
+    "Exactly finitecheckpoint3994 recorded after-hashes must match all3 current files; complete945 source at HEAD/origin5866/aca clean before backup and before first write.",
+    "All3 preimages +before-manifest fully written/verified under cache before shared writes; immediate all/per-target rereads; exact prior proven atomic_shared/write_exclusive unchanged.",
+    "Per-file progress/failure records and manual recovery on failure; no rollback over concurrent writer; fixed new cache final checkpoint receipt only after success.",
+    "No source product edits/tests/imports/gates/commit/SYNC/router; acceptedGateHead5866/aca remain ORIGINAL, this checkpoint is explicit later HF-only plusSAME2."
+  ],
+  "notes": "Counts derived future successful acceptance and saved finite3994, no predicted current fullgate counts. Scope finite configured-model custody only; old e534/L5401/stoppedW proofs preserved; selected publication remains PENDING; fullR11/ENTRY/current18P/Fee/Guard/Ceiling/signingnegative/ABA/durability debts explicit.",
+  "formatAstStaticOnly": {
+    "formatExit": 0,
+    "astParseExit": 0,
+    "undefinedNamesExit": 0
+  },
+  "atomicMethodsSourceReusedExactly": true,
+  "helperExecuted": false,
+  "sharedFilesWritten": false,
+  "productImported": false,
+  "testsRun": false,
+  "gateResultFinalized": false
+}

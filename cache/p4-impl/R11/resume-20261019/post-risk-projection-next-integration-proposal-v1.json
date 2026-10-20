@@ -1,0 +1,267 @@
+{
+  "schema": "same-r11-post-configured-risk-projection-next-integration-proposal-v1",
+  "at": "2026-10-20T21:42:35.290176+00:00",
+  "status": "CACHE_ONLY_PROPOSAL_ROOT_DECISION_AFTER_CURRENT_GATE_ACCEPTANCE_AND_PUBLICATION",
+  "sameTask": true,
+  "recommendation": {
+    "nextGenuineSlice": "Owned initial non-LIVE guard producer: original offline CeilingView + separately owned initial PaperSteps + explicit canary source, consumed by the unchanged paper_guard_snapshot on the SAME private flat VirtualGenesis.paper_account.",
+    "why": "The newly owned configured RiskLimitSet/Method/8controls are real inputs, but effective limits and P15 still lack actual original ceilings/steps/canary. This supplies an actual native producer-and-consumer callsite instead of relabelling a configured DTO as full EvaluationPolicy.",
+    "initialBoundary": "PAPER/SIMULATION, actual registered native composition and owned flat genesis only. Keep original account/as-of/facts_seq and separate E_mark/E_v histories. No settlement, fill, flow or current nonflat ledger is invented. An unsupported financial root/ledger change makes the initial projection unavailable; historical capture is not current admission.",
+    "fallback": "PlanA8 explicitly permits own offline ceilings/steps when mirror unavailable and CanarySource.UNAVAILABLE with None/inactive canary. The absence of a native sbox client must be explicit; do not copy LIVE facts, latches, count, consent, withdrawal permission or headroom.",
+    "notPartOfSlice": [
+      "FeeSource bridge or a new fee-age rule",
+      "Complete effective RiskConfiguration/EvaluationPolicy",
+      "Complete18P/69-clause collector or mandatory ENTRY",
+      "LIVE/safe-box code or source authority",
+      "Learning/step advancement, H1 lifecycle, recheck, settlement or durability"
+    ]
+  },
+  "proposedFiniteClaim": {
+    "state": "PROPOSAL_ONLY_NOT_CLAIMED",
+    "sourcePaths": [
+      {
+        "path": "src/trader/risk/paper_guard.py",
+        "kind": "NEW",
+        "purpose": "Fixed native initial guard owner, retained original operands, pure GR1 invocation and same-root publication/capture."
+      },
+      {
+        "path": "src/trader/admin/ctl/virtual_account.py",
+        "kind": "EXISTING",
+        "purpose": "Actual native loader/composition creates immutable owned offline guard operands and invokes original owner; preserve loader/dispatch/finalizer trust cutset."
+      },
+      {
+        "path": "src/trader/risk/virtual_account.py",
+        "kind": "EXISTING",
+        "purpose": "Required explicit unavailable/owned initial guard child in the existing _OwnedVirtual lineage; keep pending/genesis/financial behavior."
+      },
+      {
+        "path": "src/trader/risk/memory_store.py",
+        "kind": "EXISTING",
+        "purpose": "Fixed owner registry/lookup and exact current root integration; preserve Root7/Book5 and every existing financial writer/CAS."
+      }
+    ],
+    "testPaths": [
+      "tests/unit/risk/test_paper_guard_source.py (NEW neutral ownership/copy/unavailable/root tests)",
+      "tests/unit/ctl/test_paper_guard_wiring.py (NEW genuine Linux native controls)"
+    ],
+    "scopeRule": "Use existing L0 CeilingView/PaperSteps/GuardFacts/GuardOrigin types and unchanged GR1 arithmetic. If a new L0 receipt type or registry key/default is actually required, root must expand/review the exact claim BEFORE edits; no hidden schema, scope or test-support expansion."
+  },
+  "preCodePrerequisites": [
+    {
+      "id": "G0",
+      "requirement": "Current configured-risk projection authoritative gate, exact accepted reader and selected publication succeed first; all current RED/infra epochs remain preserved."
+    },
+    {
+      "id": "G1",
+      "requirement": "Adopt a finite original field-to-source mapping for every CeilingView field. Current PaperRiskSelection is incomplete for it: keys.py has no guard.gap_budget or exec.entry.max_slippage_bps.* registration and no guard f_v/slippage/m_min/band metadata source. Do not claim all values came from the held build_settings result."
+    },
+    {
+      "id": "G2",
+      "requirement": "For an offline profile, reuse only the already adopted plan values and units with explicit local/offline origin. P4A8 supplies ceilings/f_v/a/m_min/gap policy; P5 defines entry slippage defaults; SI G12 defines band tolerance max(5bps,2ticks), so a single scalar representation/mapping must be reviewed rather than silently choosing a number. Exact family mapping and any missing setting support remain root engineering work, not a user policy question or permission to invent defaults."
+    },
+    {
+      "id": "G3",
+      "requirement": "PaperSteps is a separate actual offline initial-step source. Current RiskState.WorkingLimits starts agree with planA7, but equality is not provenance. Bind explicit initial venue/global steps and reset-floor/B3 origin to the genuine initial state; never derive a current guard step from an arbitrary caller DTO or advance a ladder."
+    },
+    {
+      "id": "G4",
+      "requirement": "Actual owned flat genesis, original configured selection, offline ceiling/step profile, canary-source choice, current financial predecessor and original GR1 result must be privately retained and checked as one same-root association. Public DTO/sha/version or outward capture is not native authority."
+    },
+    {
+      "id": "G5",
+      "requirement": "Define narrow initial-only invalidation and original timestamp semantics before code: GR1 facts.as_of comes from actual PaperAccount; a capture/guard read does not renew it. Later clock/market publications are not new account observations. Do not stamp current UTC on genesis or label offline local effect an exchange/safe-box observation."
+    }
+  ],
+  "dependencyMap": {
+    "configuredSelection": "Current owned values/status/origins; USER_SET is local declared-row metadata, never authentication or LIVE_CONFIRMED.",
+    "effectiveConfiguration": "A8 composes actual ceilings + other class-H values + current working limits + actual guard steps. An effective policy also needs real BookTerms/funding/venue/guard-leverage/source-age policy; existing required fields cannot be filled from unrelated defaults.",
+    "18P": "Eighteen actual invocation/noninvocation obligations within69=38T+4A+18P+9K, not eighteen config fields. P15 is own virtual GR1 projection; P01-P12 need actual original observations/state commands; P13 actual Kelly history; P14 actual H1 expiry; P16/P17 actual conditional funding horizon; P18 pending working resets. A guard projection alone does not certify them.",
+    "FeeSource": "FeeRates.as_of_utc_ns and GatePolicy.fee_max_age_ns are separate actual observation/policy obligations. Current LOCAL_CONFIG_EFFECT activation explicitly has exchange_rate_observed_at_utc_ns=None. No new fee timestamp/age, no fee freshness PASS.",
+    "GuardFactsSource": "Read protocol is present; actual producer must derive matching GuardOrigin from own PaperAccount, retain original values/time and fail closed outside supported initial ledger.",
+    "CeilingSource": "LIVE only actual safe-box source/hash/consent association. Native offline copy is permitted for virtual books and labelled accordingly; no safe-box module import or authenticated LIVE claim.",
+    "StageA": "capture_stage_a_from_context is pure original/stored-context arithmetic association. It does not authenticate producer/clock or consume the new owner by itself; later coordinator must retain actual bars/BarClock/method from the start and complete original derive_inputs outputs."
+  },
+  "requiredTestSeams": [
+    "Healthy original native SystemClock/load/public HTTP/probe/genesis/config plus actual owned GR1 call; inspect original book/account/ceilings/steps/canary bindings and independent flat GR1 expectations. No fake loader/checker/bare DTO positive.",
+    "Reject public paired AccountState/PaperAccount, unowned/generic genesis, wrong book/LIVE, mismatched original config/ceiling/step/canary, forged same hash/sequence and post-preparation operand or named-dispatch replacement before donor execution.",
+    "Real root race controls preserve siblings/financial/audit bytes and reject stale positive publication; capture of historical originals reads no loader/time/current model factories.",
+    "Original PaperAccount.as_of_ns/facts_seq and GuardOrigin stay unchanged across repeated capture and clock-only updates; no freshness renewal. A financial ledger change outside flat scope closes current availability.",
+    "No borrowing LIVE balances/latches/headroom/permissions. Canary None is accepted only with explicit unavailable source and the adopted virtual-book fallback semantics.",
+    "Preserve original owner dispatch/core/preflight/raw finalizer, final signing cap comparison, duplicate-first historical recovery and sticky closure controls. Initial guard success is not ENTRY success."
+  ],
+  "existingClockDebts": {
+    "independentSigningNegativeAfterHealthyGenesis": "Still DEBT. Bad initial probe that prevents genesis is not coverage. A separately approved test-only staged ORIGINAL native pipeline could genuinely load/probe/genesis/register, then same-loop await an actual delayed high-uncertainty refresh and call original activation with matched healthy control; owner integration only, not public-factory end-to-end. No production async no-op seam solely for the test.",
+    "positiveExactABA": "Still DEBT/unsupported by present producer. Controller appends fresh anchored probes or clears invalidated; it has no supported healthy history restore. Operational A->B->A-prime recovery is useful but not exact equal-positive-snapshot ABA. Do not restore raw Root/samples or relabel invalidated A as positive.",
+    "disposition": "Keep both explicit through the proposed guard slice. They can be separate finite tests only if genuine supported transitions are demonstrated; do not claim the existing raw diagnostics discharged them."
+  },
+  "unknowns": [
+    "Complete native offline CeilingView source mapping/representation and setting support are not implemented or adopted by this proposal.",
+    "No current evolving common ledger/settlement, safe-box client or current guard/ceiling source exists; the first slice is deliberately flat-initial only.",
+    "Exact API/receipt fields and path count remain root-reviewed pre-code decisions; this document does not grant a new active claim."
+  ],
+  "activity": {
+    "actualSourceEdits": 0,
+    "memoryOrDocsEdits": 0,
+    "productImports": 0,
+    "helperOrTestsExecuted": 0,
+    "networkCalls": 0,
+    "claimsOrGitOrSyncActions": 0
+  },
+  "sourcePins": [
+    {
+      "path": "docs/spec/RULES-PRECEDENCE.md",
+      "bytes": 11425,
+      "sha256": "9b150a55ed052bd388c58d0c32a962cb9f0c6acb138463a1ae0d02ca742cee23"
+    },
+    {
+      "path": "docs/spec/master-prompt.md",
+      "bytes": 30020,
+      "sha256": "6b4109f8ebd9d0e4cf66d5af4a0144da4968d1328bb91760cb26c0e36e94e5b1"
+    },
+    {
+      "path": "docs/spec/readme-answers.md",
+      "bytes": 143124,
+      "sha256": "fdc1bbbeb942ff2182168f9764b249f170fd90c106e70d91c756a7ec3a3ba7d3"
+    },
+    {
+      "path": "docs/HANDOFF.md",
+      "bytes": 266240,
+      "sha256": "e8198f0549db41ea77be90a7c4bbdc3b88ee9e142de8ed478d8fabb2f1dcb51e"
+    },
+    {
+      "path": ".cache/p4-design/PLAN.md",
+      "bytes": 133671,
+      "sha256": "d1f45747bcae2d9b73211983f8b0f1190d3dbaba6fc38404c6ffb63f2cb22ff6"
+    },
+    {
+      "path": ".cache/p5-design/PLAN.md",
+      "bytes": 182096,
+      "sha256": "0b135c1dc18b52086056d05e7c548d5c024f4e99c3f0c0436b65aa73d5d6b778"
+    },
+    {
+      "path": ".cache/si-design/PLAN.md",
+      "bytes": 543290,
+      "sha256": "dac4bb442b5ac9d98c37393ccf5857a6c7c8825a6f8dd0c1fcbf7b2405c88c2d"
+    },
+    {
+      "path": ".cache/kr-design/PLAN.md",
+      "bytes": 411876,
+      "sha256": "ca86046416f8085f4cd62b1915a684861c1cada492d2c8a7152e19cf51607506"
+    },
+    {
+      "path": "src/trader_domain/paper_config.py",
+      "bytes": 47289,
+      "sha256": "b6073b876d3545d6753a7982540554e6860f28e0410250ee41cd81f1e6708664"
+    },
+    {
+      "path": "src/trader/risk/paper_config.py",
+      "bytes": 65784,
+      "sha256": "3e032f5b80d9d8744fb8f78d31b2b2a60270a2df8117160b7c274907e29684dd"
+    },
+    {
+      "path": "src/trader/admin/ctl/virtual_account.py",
+      "bytes": 72199,
+      "sha256": "e73c9158c32f878df85d04a89b5310a1dfc673600f2eca2ddef0bf70e82e79a5"
+    },
+    {
+      "path": "src/trader/risk/virtual_account.py",
+      "bytes": 12508,
+      "sha256": "7f5325100243a1b0b61c0f538132d8aaca27455d60770a71f675f463438e6b9f"
+    },
+    {
+      "path": "src/trader/risk/memory_store.py",
+      "bytes": 49680,
+      "sha256": "6c230e11d8093ce163a34de7101fdd3296bf787d06015c8826e729b9a8200dcf"
+    },
+    {
+      "path": "src/trader_domain/virtual_account.py",
+      "bytes": 13694,
+      "sha256": "2ad836de38c05b2a5317bfc332f82624db0dd881cde5e4f437d7e39d5e0e6a47"
+    },
+    {
+      "path": "src/trader_domain/risk_ports.py",
+      "bytes": 16271,
+      "sha256": "fd4fa64428a7ead5bf363df196937dab7edad4b7b0704a9b357537de9bca1b95"
+    },
+    {
+      "path": "src/trader/risk/stage_a.py",
+      "bytes": 12115,
+      "sha256": "74292709ff7c65cd382823d1b490ff611da029895a77bd2e1b4738df8db342ae"
+    },
+    {
+      "path": "src/trader_domain/risk_evaluate.py",
+      "bytes": 122095,
+      "sha256": "147c1a539c2f4165104c25d96ac6e6bcce0f6e4b5f3a18daf89b2054ec827152"
+    },
+    {
+      "path": "src/trader_domain/risk_inputs.py",
+      "bytes": 81481,
+      "sha256": "0b5e2830522bff71186a935764773d39ad2736218f3c3e885d69a40066284bcb"
+    },
+    {
+      "path": "src/trader_domain/risk_state.py",
+      "bytes": 50124,
+      "sha256": "0cf6068243b7165c3857b3f41bbbfc19cb02f89ae44f7140fa35c196c0b56ed5"
+    },
+    {
+      "path": "src/trader_domain/risk_ceilings.py",
+      "bytes": 44345,
+      "sha256": "ccbf797a1f0fe0dfd28faf793eb31542624344f0039234fa53989fc83c413253"
+    },
+    {
+      "path": "src/trader_domain/guard_wire.py",
+      "bytes": 31086,
+      "sha256": "5fc3c896501c21ce3db2319ff019d51d9cc9436b2233a73d5a2f91e7079bdd44"
+    },
+    {
+      "path": "src/trader/config/keys.py",
+      "bytes": 82409,
+      "sha256": "e8475a46c6357efe7667e2d2a9d8b413eea55f994de52ca919c2fb9e8a076cbd"
+    },
+    {
+      "path": "src/trader/config/registry.py",
+      "bytes": 22449,
+      "sha256": "45b8bcda5e545bacdbe85d550022a1e1f26d4aa9f81da76ec649e788b77f9238"
+    },
+    {
+      "path": "tests/unit/risk/test_owned_clock_source.py",
+      "bytes": 37866,
+      "sha256": "a7a3ad83b2efc7f9d9d767febeaa419cfe9fb0a0e6318a5c84c1c137178d34ee"
+    },
+    {
+      "path": "tests/unit/ctl/test_paper_config_wiring.py",
+      "bytes": 71278,
+      "sha256": "954ca7d47947bfd6b0127d53aba4e494f8358964b0f14f07c08980bb7d4633ea"
+    },
+    {
+      "path": ".cache/p4-impl/R11/resume-20261019/source-read-contract.json",
+      "bytes": 45101,
+      "sha256": "7c00b4365592620e66950c37307c26528d8c3ffb7f23a06931d5970c010a4a31"
+    },
+    {
+      "path": ".cache/p4-impl/R11/resume-20261019/actual-source-owner-collector-api.json",
+      "bytes": 21154,
+      "sha256": "b1a9b01b80badaacccbb02201a4897eb7e8d882efcbb875a8a9488e56b74ecb3"
+    },
+    {
+      "path": ".cache/p4-impl/R11/resume-20261019/state-producer-seams-review.json",
+      "bytes": 23180,
+      "sha256": "6b09c0beedaee16baec3833cd0ebdb9ebd6b5147172658bc2ef5a7cf7aa2a3d5"
+    },
+    {
+      "path": ".cache/p4-impl/R11/resume-20261019/temporal-compiler-concrete-api.md",
+      "bytes": 2515,
+      "sha256": "2aa531454d569728e2aa508c0065c1b79c83b4dd19b2b3a0840ffeda40edc45a"
+    },
+    {
+      "path": ".cache/p4-impl/R11/resume-20261019/paper-config-next-r11-integration-proposal-v4.json",
+      "bytes": 50616,
+      "sha256": "dcc47144978106171632b0a3f0df01b7e3f569fae4958cf70f165735a945fba6"
+    },
+    {
+      "path": ".cache/p4-impl/R11/resume-20261019/next-risk-projection-debt-read-findings-v1.json",
+      "bytes": 2145,
+      "sha256": "6467061cc59fd99c5b89febeeb3498b0d295a065da0431384c1dd602b519635c"
+    }
+  ]
+}

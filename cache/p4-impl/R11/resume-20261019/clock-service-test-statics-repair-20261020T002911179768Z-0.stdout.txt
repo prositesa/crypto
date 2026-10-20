@@ -1,0 +1,215 @@
+line-too-long: Line too long (102 > 100)
+   --> tests\unit\ctl\test_clock_service.py:141:101
+    |
+141 | def _script(parts: Parts, outcomes: list[str], bundle: BinanceClockBundle | None = None) -> list[str]:
+    |                                                                                                     ^^
+142 |     seen: list[str] = []
+    |
+
+line-too-long: Line too long (103 > 100)
+   --> tests\unit\ctl\test_clock_service.py:175:101
+    |
+174 | @pytest.mark.parametrize("factory", [False, True])
+175 | def test_complete_native_construction_reads_nothing_and_creates_no_resources(*, factory: bool) -> None:
+    |                                                                                                     ^^^
+176 |     parts = _parts(sessions=True)
+177 |     parts.clock.trace.clear()
+    |
+
+line-too-long: Line too long (103 > 100)
+   --> tests\unit\ctl\test_clock_service.py:199:101
+    |
+199 | @pytest.mark.parametrize("missing", ["settings", "transport", "clock", "budgets", "states", "ledgers"])
+    |                                                                                                     ^^^
+200 | def test_every_factory_dependency_is_required(missing: str) -> None:
+201 |     parts = _parts()
+    |
+
+line-too-long: Line too long (105 > 100)
+   --> tests\unit\ctl\test_clock_service.py:209:101
+    |
+209 | @pytest.mark.parametrize("donation", ["repository", "controller", "estimator", "metered_rest", "source"])
+    |                                                                                                     ^^^^^
+210 | def test_no_external_owner_history_or_meter_can_be_donated(donation: str) -> None:
+211 |     parts = _parts()
+    |
+
+line-too-long: Line too long (101 > 100)
+   --> tests\unit\ctl\test_clock_service.py:295:101
+    |
+294 | @pytest.mark.parametrize("outcome", ["stale", "reject", "failure"])
+295 | def test_physical_success_is_metered_once_even_when_candidate_does_not_install(outcome: str) -> None:
+    |                                                                                                     ^
+296 |     parts = _parts(count=1)
+297 |     bundle = _bundle(parts)
+    |
+
+line-too-long: Line too long (101 > 100)
+   --> tests\unit\ctl\test_clock_service.py:324:101
+    |
+323 | @pytest.mark.parametrize("sessions", [False, True])
+324 | def test_calibration_preserves_optional_warmup_and_never_adds_quality_rtt(*, sessions: bool) -> None:
+    |                                                                                                     ^
+325 |     parts = _parts(sessions=sessions)
+326 |     bundle = _bundle(parts)
+    |
+
+line-too-long: Line too long (114 > 100)
+   --> tests\unit\ctl\test_clock_service.py:356:101
+    |
+354 |     ("outcomes", "count", "expected", "stop"),
+355 |     [
+356 |         (["failure", "reject", "failure", "reject", "failure"], 8, (5, 0, 0, 3, 2), OwnedRoundStop.FAILURE_LIMIT),
+    |                                                                                                     ^^^^^^^^^^^^^^
+357 |         (["failure", "good", "failure", "failure"], 4, (4, 1, 0, 3, 0), OwnedRoundStop.COMPLETE),
+358 |         (["abort"], 1, (1, 0, 0, 1, 0), OwnedRoundStop.SOURCE_ABORT),
+    |
+
+line-too-long: Line too long (116 > 100)
+   --> tests\unit\ctl\test_clock_service.py:372:101
+    |
+370 |     seen = _script(parts, outcomes, bundle)
+371 |     report = _run(bundle.service.refresh_round())
+372 |     assert (report.attempted, report.installed, report.stale_candidates, report.failed, report.rejected) == expected
+    |                                                                                                     ^^^^^^^^^^^^^^^^
+373 |     assert report.stop is stop
+374 |     assert seen == outcomes
+    |
+
+line-too-long: Line too long (107 > 100)
+   --> tests\unit\ctl\test_clock_service.py:376:101
+    |
+374 |     assert seen == outcomes
+375 |     assert not hasattr(report, "accepted")
+376 |     assert report.attempted == report.installed + report.stale_candidates + report.failed + report.rejected
+    |                                                                                                     ^^^^^^^
+377 |     assert report.estimate == bundle.service.estimate()
+    |
+
+line-too-long: Line too long (128 > 100)
+   --> tests\unit\ctl\test_clock_service.py:390:101
+    |
+388 |         calls += 1
+389 |         if calls == 1:
+390 |             return response(fixtures.error_body(-1003), status=429) if mode == "rate" else response(b"warmup-error", status=503)
+    |                                                                                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+391 |         if mode == "all-failed":
+392 |             return response(b"candidate-error", status=502)
+    |
+
+line-too-long: Line too long (104 > 100)
+   --> tests\unit\ctl\test_clock_service.py:460:101
+    |
+458 |     assert estimate.offset_ns is not None
+459 |     assert estimate.uncertainty_ns is not None
+460 |     expected_timestamp = (parts.clock.now_utc_ns() + estimate.offset_ns - estimate.uncertainty_ns) // MS
+    |                                                                                                     ^^^^
+461 |     _run(signed.get(ACCOUNT_CONFIG))
+462 |     assert key.calls
+    |
+
+line-too-long: Line too long (104 > 100)
+   --> tests\unit\ctl\test_clock_service.py:508:101
+    |
+506 |     partial = object.__new__(BinanceClockBundle)
+507 |     partial._ready = False
+508 |     for attribute in ("repository", "service", "exchange_time", "market", "metered_rest", "rtt_window"):
+    |                                                                                                     ^^^^
+509 |         with pytest.raises(RuntimeError):
+510 |             getattr(partial, attribute)
+    |
+
+line-too-long: Line too long (121 > 100)
+   --> tests\unit\ctl\test_clock_service.py:715:101
+    |
+713 |     assert isinstance(parts.transport, ScriptedSessionTransport)
+714 |     original_open = parts.transport.open_session
+715 |     error = asyncio.CancelledError("synthetic close cancellation") if cancel else RuntimeError("synthetic close failure")
+    |                                                                                                     ^^^^^^^^^^^^^^^^^^^^^
+716 |
+717 |     def open_session(origin: str) -> HttpSession:
+    |
+
+line-too-long: Line too long (107 > 100)
+   --> tests\unit\ctl\test_clock_service.py:735:101
+    |
+733 |         assert caught.value is error
+734 |         assert bundle.repository.clock_source().capture().snapshot.samples
+735 |         assert await asyncio.wait_for(bundle.service.refresh_once(), BOUND) is ClockRefreshResult.INSTALLED
+    |                                                                                                     ^^^^^^^
+736 |
+737 |     _run(scenario())
+    |
+
+line-too-long: Line too long (107 > 100)
+   --> tests\unit\ctl\test_clock_service.py:764:101
+    |
+762 |         assert isinstance(parts.transport, ScriptedSessionTransport)
+763 |         assert not parts.transport.sessions
+764 |         assert await asyncio.wait_for(bundle.service.refresh_once(), BOUND) is ClockRefreshResult.INSTALLED
+    |                                                                                                     ^^^^^^^
+765 |
+766 |     _run(scenario())
+    |
+
+line-too-long: Line too long (111 > 100)
+   --> tests\unit\ctl\test_clock_service.py:803:101
+    |
+801 |             parts.transport.hold.set()
+802 |             assert (await asyncio.wait_for(parent, BOUND)).usable_for_signing
+803 |             assert await asyncio.wait_for(bundle.service.refresh_once(), BOUND) is ClockRefreshResult.INSTALLED
+    |                                                                                                     ^^^^^^^^^^^
+804 |         finally:
+805 |             for task in (parent, waiter):
+    |
+
+line-too-long: Line too long (114 > 100)
+   --> tests\unit\ctl\test_clock_service.py:808:101
+    |
+806 |                 if task is not None and not task.done():
+807 |                     task.cancel()
+808 |             await asyncio.gather(*(task for task in (parent, waiter) if task is not None), return_exceptions=True)
+    |                                                                                                     ^^^^^^^^^^^^^^
+809 |
+810 |     _run(scenario())
+    |
+
+line-too-long: Line too long (106 > 100)
+   --> tests\unit\ctl\test_clock_service.py:843:101
+    |
+843 | def test_cancellation_during_actual_provider_await_closes_session_without_install_then_recovers() -> None:
+    |                                                                                                     ^^^^^^
+844 |     parts = _parts(sessions=True, count=1)
+845 |     bundle = _bundle(parts)
+    |
+
+line-too-long: Line too long (111 > 100)
+   --> tests\unit\ctl\test_clock_service.py:860:101
+    |
+858 |             assert bundle.repository.clock_source().capture().snapshot.samples == ()
+859 |             parts.transport.hold = None
+860 |             assert await asyncio.wait_for(bundle.service.refresh_once(), BOUND) is ClockRefreshResult.INSTALLED
+    |                                                                                                     ^^^^^^^^^^^
+861 |         finally:
+862 |             if not pending.done():
+    |
+
+line-too-long: Line too long (125 > 100)
+   --> tests\unit\ctl\test_clock_service.py:875:101
+    |
+875 | @pytest.mark.parametrize("missing", ["attempted", "installed", "stale_candidates", "failed", "rejected", "stop", "estimate"])
+    |                                                                                                     ^^^^^^^^^^^^^^^^^^^^^^^^^
+876 | def test_neutral_report_has_no_implicit_fields(missing: str) -> None:
+877 |     values: dict[str, Any] = {
+    |
+
+line-too-long: Line too long (149 > 100)
+   --> tests\unit\ctl\test_clock_service.py:896:101
+    |
+896 | …easons-list", "reason-string", "offset-bool", "width-negative", "age-float", "held-bool"])
+    |                                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+897 | …ate_before_copy(forgery: str) -> None:
+898 | …
+    |
+
+Found 31 errors (10 fixed, 21 remaining).

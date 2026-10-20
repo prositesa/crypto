@@ -1,0 +1,128 @@
+{
+  "status": "STATIC_ONLY_NO_TEST_OR_PRODUCT_IMPORT",
+  "phase": "closed2",
+  "before": {
+    "tests/unit/ctl/test_clock_service.py": {
+      "sha256": "af664b5b3a4f15abd57198cefac506addda8bf848a99a1cfdb14c9192a687d4a",
+      "bytes": 40372
+    },
+    "src/trader_domain/clock_service.py": {
+      "sha256": "437eb69f2f967fc25f86946ce1ae9093c97f89e34d72085558f9381fdf7d9c6c",
+      "bytes": 5188
+    },
+    "src/trader/admin/ctl/clock_service.py": {
+      "sha256": "e5edeaee7a0ea5b002581e70d978eda787bf7936a37dddf7574af6ac6d0c32af",
+      "bytes": 19603
+    }
+  },
+  "history": ".cache\\p4-impl\\R11\\resume-20261019\\clock-service-test-statics-closed2-20261020T003032752217Z.candidate.py",
+  "module_functions": [
+    "_parts",
+    "_args",
+    "_bundle",
+    "_run",
+    "_credentials",
+    "_script",
+    "_financial_projection",
+    "test_complete_native_construction_reads_nothing_and_creates_no_resources",
+    "test_every_factory_dependency_is_required",
+    "test_no_external_owner_history_or_meter_can_be_donated",
+    "test_original_settings_and_nested_policy_refuse_repair_or_coercion",
+    "test_native_associations_and_caller_mutation_do_not_replace_owned_settings_or_pool",
+    "test_actual_fixed_sync_provider_installs_once_without_session_or_bootstrap_recursion",
+    "test_physical_success_is_metered_once_even_when_candidate_does_not_install",
+    "test_direct_controller_still_uses_fixed_bound_standalone_sync_path",
+    "test_calibration_preserves_optional_warmup_and_never_adds_quality_rtt",
+    "test_literal_round_partition_failure_streak_and_overlapping_stop_precedence",
+    "test_actual_warmup_last_error_distinguishes_no_candidate_from_valid_stale",
+    "test_read_facade_uses_actual_negative_nanosecond_sample_and_native_rounding",
+    "test_distinct_signed_client_uses_actual_owner_without_mutating_unsigned_raw_client",
+    "_operation",
+    "_immediate_refusal",
+    "test_bootstrap_and_once_only_bindings_refuse_early_use_without_transport",
+    "test_native_budget_graph_cannot_silently_create_or_split_the_futures_pool",
+    "test_genuine_financial_publication_during_http_makes_actual_sample_stale",
+    "test_invalidation_does_not_wait_for_measurement_and_sample_cannot_resurrect_history",
+    "test_inherited_real_child_cannot_borrow_parent_adapter_context",
+    "test_facade_estimate_is_detached_and_corrected_time_consumes_later_extra_utc",
+    "test_actual_setup_marker_precedes_callback_capable_setup_and_prevents_self_deadlock",
+    "test_session_close_failure_resets_context_and_releases_lease_for_next_actual_sync_probe",
+    "test_open_session_exception_closes_no_nonexistent_session_and_next_sync_probe_succeeds",
+    "test_cancelled_measurement_waiter_never_owns_or_closes_the_active_session",
+    "test_actual_parse_failure_preserves_native_error_mapping_and_cleanup",
+    "test_cancellation_at_warmup_or_fixed_provider_await_closes_session_then_recovers",
+    "_estimate",
+    "test_neutral_report_has_no_implicit_fields",
+    "test_neutral_report_counts_do_not_coerce_and_partition_is_exact",
+    "test_neutral_report_revalidates_original_complete_estimate_before_copy",
+    "test_neutral_report_and_replace_own_separate_original_estimate_graphs"
+  ],
+  "runs": [
+    {
+      "argv": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+        "-I",
+        "-m",
+        "ruff",
+        "check",
+        "tests/unit/ctl/test_clock_service.py"
+      ],
+      "exit": 0,
+      "infra": null,
+      "stdout_path": ".cache\\p4-impl\\R11\\resume-20261019\\clock-service-test-statics-closed2-20261020T003032752217Z-0.stdout.txt",
+      "stderr_path": ".cache\\p4-impl\\R11\\resume-20261019\\clock-service-test-statics-closed2-20261020T003032752217Z-0.stderr.txt",
+      "stdout": "All checks passed!\n",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+        "-I",
+        "-m",
+        "ruff",
+        "format",
+        "--check",
+        "tests/unit/ctl/test_clock_service.py"
+      ],
+      "exit": 0,
+      "infra": null,
+      "stdout_path": ".cache\\p4-impl\\R11\\resume-20261019\\clock-service-test-statics-closed2-20261020T003032752217Z-1.stdout.txt",
+      "stderr_path": ".cache\\p4-impl\\R11\\resume-20261019\\clock-service-test-statics-closed2-20261020T003032752217Z-1.stderr.txt",
+      "stdout": "1 file already formatted\n",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+        "-I",
+        "-m",
+        "mypy",
+        "--strict",
+        "--no-incremental",
+        "tests/unit/ctl/test_clock_service.py"
+      ],
+      "exit": 0,
+      "infra": null,
+      "stdout_path": ".cache\\p4-impl\\R11\\resume-20261019\\clock-service-test-statics-closed2-20261020T003032752217Z-2.stdout.txt",
+      "stderr_path": ".cache\\p4-impl\\R11\\resume-20261019\\clock-service-test-statics-closed2-20261020T003032752217Z-2.stderr.txt",
+      "stdout": "Success: no issues found in 1 source file\r\n",
+      "stderr": ""
+    }
+  ],
+  "after": {
+    "tests/unit/ctl/test_clock_service.py": {
+      "sha256": "af664b5b3a4f15abd57198cefac506addda8bf848a99a1cfdb14c9192a687d4a",
+      "bytes": 40372
+    },
+    "src/trader_domain/clock_service.py": {
+      "sha256": "437eb69f2f967fc25f86946ce1ae9093c97f89e34d72085558f9381fdf7d9c6c",
+      "bytes": 5188
+    },
+    "src/trader/admin/ctl/clock_service.py": {
+      "sha256": "e5edeaee7a0ea5b002581e70d978eda787bf7936a37dddf7574af6ac6d0c32af",
+      "bytes": 19603
+    }
+  },
+  "unchanged": true,
+  "all_static_pass": true
+}

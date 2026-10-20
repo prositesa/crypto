@@ -33,7 +33,10 @@ receipt = {"status": "STATIC_ONLY_NO_TEST_OR_PRODUCT_IMPORT", "phase": phase,
            "runs": []}
 record = prefix.with_suffix(".json")
 if phase != "syntax":
-    if phase == "format":
+    if phase == "repair":
+        commands = [[str(PYTHON), "-I", "-m", "ruff", "check", "--fix", TEST],
+                    [str(PYTHON), "-I", "-m", "ruff", "format", TEST]]
+    elif phase == "format":
         commands = [[str(PYTHON), "-I", "-m", "ruff", "format", TEST]]
     else:
         commands = [

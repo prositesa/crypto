@@ -155,7 +155,7 @@
       "LEGACY_QUALITY_REPLACED",
       "QUALITY_CLOSED"
     ],
-    "method_failure_contract": "MarketSourcePublishStatus.PUBLISHED means actual private root swap, STALE means NO positive install/no hidden retry. Incomplete/unbound/foreign-world or malformed original graph raises TypeError/ValueError/RuntimeError BEFORE positive install. Directly constructed inspection DTO is never a publish argument. Actual known closures may conservatively repeat, always preserving latest financial/clock refs. Return status/evidence graphs prebuilt outside lock."
+    "method_failure_contract": "PUBLISHED means an actual private Root swap; STALE means no positive install/retry. Unbound/foreign/malformed originals refuse before positive install. After successful native quality begin, even malformed/cancelled candidate work leaves old quality association absent. A failure of the begin shell itself is not a successful closure. Prebuild result graphs off-lock; only bounded latest shell/predecessor/one swap under Lock."
   },
   "actual_hooks": [
     {
@@ -181,12 +181,12 @@
     {
       "producer": "CandleStore/CandleKeeper",
       "writes": "track/untrack/on_kline/add_history/complete/fail/abandon/request_recheck, actual source replacement.",
-      "order": "Capture exact changed immutable closed-series row and existing coverage/facts; never forming/guessed bars. Gap/mismatch/unavailable/source replacement closes before repair; ordinary new bar is observation unless actual governed capability changes."
+      "order": "Native bridge binds REQUIRED nullable constructor-created Hub store/keeper only after _assemble_candles. Capture exact changed closed row/coverage/facts; generic sources remain diagnostic. Source/handler replacement and known gaps/unavailability close before mirrors/repair; ordinary new bar does not manufacture governing permission epoch."
     },
     {
       "producer": "VerdictPublisher",
       "writes": "run_pass/reset/forget/current shown and hysteresis/proof effects",
-      "order": "Keep exact legacy computation/order and true M0/laterU. Whole original quality values publish through fixed bridge and Root; invalidated during pass cannot recover complete provenance. Actual legacy judgmentUTC=None remains mandatory, so the source consumer cannot manufacture SymbolQuality/GlobalQuality timestamps. No prospective history rollback or correctedUTC claim in this slice."
+      "order": "First native begin latest-root closure precedes all callback/copy work and retains that closed predecessor. Keep exact legacy evaluation/read/history/proof order. Private strict actual candidate is staged and consumed by argument-free native pass.publish BEFORE local legacy swap; all callbacks finish first. Failure/STALE leaves native quality absent. Negative/EXCLUDED/LISTING_UNKNOWN values are legal; no all-GREEN requirement, rollback or correctedUTC."
     }
   ],
   "quality_and_rest_time_decision": {
@@ -628,5 +628,10 @@
       }
     },
     "note": "Read-only metadata observation; no runtime/test or claim that author WIP was executed."
+  },
+  "prose_consistency": {
+    "previous_appended_md_preserved": ".cache/p4-impl/R11/resume-20261019/market-source-native-history/api-e35a53d6-before-prose.md",
+    "final_md_rewritten": true,
+    "display_reader_note": "An earlier source-only Markdown display hit Windows cp1256 UnicodeEncodeError after line53; it did not mutate files or execute product code. This writer uses explicit UTF-8 output."
   }
 }

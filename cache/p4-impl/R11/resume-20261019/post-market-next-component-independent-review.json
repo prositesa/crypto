@@ -1,0 +1,131 @@
+{
+  "status": "READ_ONLY_NEXT_COMPONENT_INDEPENDENT_AUDIT_NOT_API_ADOPTION_OR_CODE_AUTHORIZATION",
+  "observed_utc": "2026-10-20T03:27:36.259946+00:00",
+  "proposal_sha256": "1888f9bccabd8ccfaf57952ee2c958a28fcbb832493ad36818abfe82b553f102",
+  "source_pins": {
+    ".cache/p4-design/PLAN.md": "d1f45747bcae2d9b73211983f8b0f1190d3dbaba6fc38404c6ffb63f2cb22ff6",
+    "src/trader/config/keys.py": "e8475a46c6357efe7667e2d2a9d8b413eea55f994de52ca919c2fb9e8a076cbd",
+    "src/trader/config/deferred.py": "0f5ee50bd35e8d05fc1d65f6f68a21f88185c574d7ca7d56fdf379ae3fc6b540",
+    "src/trader/config/settings.py": "6f2a6c288f0733f7297d9e04dd767bfde328feaca631ad290567d45f850d6dd0",
+    "src/trader/admin/ctl/market_real_wiring.py": "8b5b1cc98577020ec052f7515def829e4c0546a1f7c6b36b2b675b9965eec3f8",
+    "src/trader/admin/ctl/real_wiring.py": "e41bbbb0ea722c9a3be0f57b760f6e5029487988e538adaa25166de6c550814b",
+    "src/trader/admin/ctl/clock_service.py": "69614e785a467acafca53b86e3abb7a258f0e23ed4d6edfbc9abfd2be4b3a99a",
+    "src/trader_domain/risk_ports.py": "fd4fa64428a7ead5bf363df196937dab7edad4b7b0704a9b357537de9bca1b95",
+    "src/trader_domain/risk_inputs.py": "0b5e2830522bff71186a935764773d39ad2736218f3c3e885d69a40066284bcb",
+    "src/trader_domain/risk_ceilings.py": "ccbf797a1f0fe0dfd28faf793eb31542624344f0039234fa53989fc83c413253",
+    "src/trader_domain/risk_state.py": "0cf6068243b7165c3857b3f41bbbfc19cb02f89ae44f7140fa35c196c0b56ed5",
+    "src/trader_domain/risk_book.py": "b4491f117b53b0ea19cc1331c521201262464348a99305adb7540208ed5aaa2c",
+    "src/trader/risk/memory_store.py": "28d04be6f36e84c85c4f18a85ca3f874a0bcff1a7dcce2bd06e25aa3430d296b",
+    "src/trader/adapters/paper/__init__.py": "54e24820574a24d278d916d726ab22b2b763d41cf9cdb5cb443a293654b62fe9"
+  },
+  "overall": "A common non-live financial owner is a useful next missing producer, provided its actual genesis/composition is built and its limitations are explicit. A strict copied DTO alone establishes no retained history or source authority.",
+  "verified_present": [
+    {
+      "fact": "The existing human-owned positive paper.starting_equity_usd default is10000; it is registered in the Phase4 key group. paper.seed is a separate deferred Phase13 random/calibration setting, not opening capital.",
+      "refs": [
+        "src/trader/config/keys.py:2003",
+        "src/trader/config/keys.py:2094",
+        "src/trader/config/deferred.py:198"
+      ]
+    },
+    {
+      "fact": "AccountReader, AccountState, PaperAccount and pure paper_guard_snapshot exist; PaperBroker is only a Phase13 stub.",
+      "refs": [
+        "src/trader_domain/risk_ports.py:122",
+        "src/trader_domain/risk_inputs.py:1002",
+        "src/trader_domain/risk_ceilings.py:702",
+        "src/trader_domain/risk_ceilings.py:1010",
+        "src/trader/adapters/paper/__init__.py:1"
+      ]
+    },
+    {
+      "fact": "The planned ctl risk check has --equity/--book and explicitly builds a virtual account, but no actual risk CLI or producer consumer of PAPER_STARTING_EQUITY_USD exists in src. Existing market/clock wiring creates repositories with empty states, not financial account ownership.",
+      "refs": [
+        ".cache/p4-design/PLAN.md:1176",
+        "src/trader/admin/ctl/market_real_wiring.py:319",
+        "src/trader/admin/ctl/real_wiring.py:274",
+        "src/trader/admin/ctl/real_wiring.py:307"
+      ]
+    }
+  ],
+  "minimal_truthful_boundary": {
+    "owner": "One private non-live account/ledger child on the SAME existing repository Root, fixed by actual composition; keyed by actual RiskBook and venue/pool identity. Never a parallel repository or generic caller-provider donation.",
+    "genesis": "Actual new ephemeral run construction consumes the original validated Settings paper.starting_equity_usd or explicit documented CLI scenario input, retains its origin/version/run/book/pool allocation, creates both account and independent risk/guard ledgers itself, and only then publishes. Caller RiskState/PaperAccount may be scenario input but cannot prove prior history, reset existing state, or restore a durable book.",
+    "first_operations": "The smallest honest first component may own new nondurable genesis and detached read projections without inventing fills/dispatch/settlement; call it that. To claim an actual application source, connect a real supported CLI/composition producer. A constructor accepting arbitrary complete donor accounts remains a pure fixture/scenario seam.",
+    "publication": "Prepare/revalidate all native inputs and derived graphs outside _publication, retain original predecessor, then one same-Root CAS/swap for common account state plus paired projections and associated provenance. Every current financial/clock/market root constructor carries the child; capture sameRoot then copy outside lock. No caller sequence/hash authority or source-aware alternate commit.",
+    "state_authority": "Existing MemoryRiskRepository states constructor and PreparedDecision state_updates do not authenticate state history. A new owner cannot import an arbitrary risk state or independently reset an already-active book. Missing provenance stays unavailable/closed for increases; preserve genuine safety reductions.",
+    "event_lineage": "When event support is added, exact book/venue/pool/event identity and ordered original inputs, before/result state, flow/outcome idempotence and private lineage must be owned by actual producer operations. Public DTO fields such as facts_seq/reconciled/clock_usable/whole_cover are outputs or supplied facts requiring provenance, never capability flags.",
+    "scope_limit": "No partial ENTRY profile or completeness token. Account producer alone does not supply missing risk filters/fees/brackets/ceilings/steps/authority/canary/quality corrected UTC/temporal69/P-prelude integration."
+  },
+  "accounting_traps": [
+    {
+      "id": "NLA01",
+      "finding": "E_v and E_mark require distinct retained histories. Guard E_v uses per-pool min(wallet,margin), while E_mark uses margin balance; R8 marked-equity HWM/day/closed-equity/reference state cannot substitute for virtual guard NAV/HWM/day.",
+      "refs": [
+        "src/trader_domain/risk_book.py:440",
+        "src/trader_domain/risk_book.py:466",
+        "src/trader_domain/risk_ceilings.py:643",
+        ".cache/p4-design/PLAN.md:1649"
+      ]
+    },
+    {
+      "id": "NLA02",
+      "finding": "paper_guard_snapshot is pure and returns facts+origin, not an updated PaperAccount. _paper_venue_facts raises effective HWM/latches/rest in projected facts; retaining the old input forever can forget a prior high or recompute a cooldown. The owner must retain its actual guard-basis ledger/control transitions, not feed rounded GuardFacts back as ledger originals.",
+      "refs": [
+        "src/trader_domain/risk_ceilings.py:922",
+        "src/trader_domain/risk_ceilings.py:937",
+        "src/trader_domain/risk_ceilings.py:1010"
+      ]
+    },
+    {
+      "id": "NLA03",
+      "finding": "H1/cash holds are commitments, not posted virtual account settlement. Leave raw available balances raw, retain existing H once, keep undispatched own reservations out of PaperPendingEntry (documented dispatched-only). Do not deduct the same H in account projection and again in existing cash fence or count the same pending order twice.",
+      "refs": [
+        "src/trader_domain/risk_inputs.py:856",
+        "src/trader_domain/risk_ceilings.py:608",
+        "src/trader/risk/memory_store.py:1058"
+      ]
+    },
+    {
+      "id": "NLA04",
+      "finding": "No fresh timestamp on reads. A ledger view must preserve actual last event/valuation observation; capture-now does not refresh it. Existing cash full-financial-epoch fence includes timestamps, so an actual financial projection change can legitimately close further admission until supported repricing; do not bypass it.",
+      "refs": [
+        "src/trader/risk/memory_store.py:785",
+        "src/trader/risk/cash.py:1"
+      ]
+    },
+    {
+      "id": "NLA05",
+      "finding": "A zero-capital RiskState.start is not an available fresh account: NavLedger requires positive units/HWM. No capital/unknown mapping should remain uninitialized/unavailable, never fake1 or a zero-placeholder successful state.",
+      "refs": [
+        "src/trader_domain/risk_state.py:158",
+        "src/trader_domain/risk_state.py:184",
+        "src/trader_domain/risk_state.py:400"
+      ]
+    },
+    {
+      "id": "NLA06",
+      "finding": "Future flow support has an exact representation seam: R8 units/NAV are Rational, whereas PaperVenueAccount hwm_nav/nav_units are Decimal. Nonterminating unitization cannot be silently rounded or aliased into guard originals. A flow-capable scope needs an explicit existing-rule-preserving projection/unsupported choice before coding that operation. This is not a blocker to an explicitly limited original genesis.",
+      "refs": [
+        "src/trader_domain/risk_state.py:148",
+        "src/trader_domain/risk_state.py:164",
+        "src/trader_domain/risk_state.py:222",
+        "src/trader_domain/risk_ceilings.py:655"
+      ]
+    }
+  ],
+  "root_choices_before_claim": [
+    "Choose the actual composition/CLI genesis boundary and whether the first source is only an ephemeral run. Existing R12 CLI design is governing; do not claim its commands already exist.",
+    "Choose explicit book/venue/pool allocation and --equity/--book/config precedence from actual supported inputs. The10000 book setting does not justify inventing10000 independently at every venue or coin pool.",
+    "Choose finite supported events and their original producers. Do not add dispatch/fill/settlement, transfer/withdrawal or Phase13 durable PaperBroker behavior merely to populate a source DTO.",
+    "For any open-position seed, determine actual fill/fee/funding/margin/stop whole-cover X_pos and E_v history provenance; a complete-looking --book/PaperAccount file does not establish a reconciled/live history. A hypothetical non-live scenario must be labelled as such.",
+    "Retain separate real corrected observation/clock dependency and actual ceiling/steps/canary sources or explicit unavailable state. No fakezero timestamp/default clock_usable/reconciled success and no retrospective restamping."
+  ],
+  "limitations": [
+    "This read-only audit does not amend adopted source-read revision4, economic formulas, v1/v2 replay/wire bytes, risk thresholds or phase gates.",
+    "Existing count-utilization metadata compatibility debt stays separate and UNFIXED; no silent display or golden change.",
+    "All current market functional legs remain root-owned and frozen. This audit creates no runtime source/ENTRY/P5/durability or fullR11 acceptance.",
+    "Reviewer initially conflated deferred paper.seed with capital; corrected after verifying the actual registered starting-equity key. No product decision/default was changed."
+  ],
+  "runtime_imports_tests_or_product_edits_by_reviewer": false
+}

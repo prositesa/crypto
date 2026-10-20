@@ -1,0 +1,202 @@
+{
+  "status": "READ_ONLY_DESIGN_FINDINGS_NOT_ADOPTED_IMPLEMENTATION",
+  "utc": "2026-10-20T03:27:08.438060+00:00",
+  "product_edits": 0,
+  "product_imports_or_runtime_calls": 0,
+  "tests_executed": 0,
+  "finding": "The initial non-live capital amount has already been adopted and registered; the genuine application seed/event owner is absent.",
+  "authoritative_choices": [
+    {
+      "id": "VA01",
+      "claim": "Default starting virtual equity is10000USD; existing non-live configurable value, not the daily10000 display benchmark. Read validated PAPER_STARTING_EQUITY_USD, never add another literal/default.",
+      "refs": [
+        "docs/spec/readme-answers.md:133",
+        "src/trader/config/keys.py:2003",
+        ".cache/p4-design/PLAN.md:1333"
+      ]
+    },
+    {
+      "id": "VA02",
+      "claim": "Key is strict positive plain Decimal text, classH/AI NEVER. paper namespace is not human_rows_only; current settings accepts SYSTEM as well as HUMAN rows, and rejects AI. Do not claim HUMAN-only actor semantics or introduce provider flags.",
+      "refs": [
+        "src/trader/config/keys.py:180",
+        "src/trader/config/keys.py:1277",
+        "src/trader/config/registry.py:260",
+        "src/trader/config/settings.py:118",
+        "tests/unit/config/test_risk_keys.py:340"
+      ]
+    },
+    {
+      "id": "VA03",
+      "claim": "Phase4 virtual account is EPHEMERAL and process-created; durable exchange or Phase13paper ledger starts UNRESTORED. No new durable source-authority/restoration claim.",
+      "refs": [
+        ".cache/p4-design/PLAN.md:65",
+        ".cache/p4-design/PLAN.md:1141",
+        "src/trader_domain/risk_state.py:396",
+        "src/trader/risk/memory_store.py:314"
+      ]
+    },
+    {
+      "id": "VA04",
+      "claim": "PAPER USDC/COIN-M remains unfunded. Later explicit readme152 describes Q16 virtual wallets in BACKTEST only; old p12Q16/BT10 also mentions SIMULATION, which must not silently widen that later answer. No selected native allocations/coin quantities were found.",
+      "refs": [
+        "docs/spec/readme-answers.md:133",
+        "docs/spec/readme-answers.md:152",
+        ".cache/p12-design/PLAN.md:1476",
+        ".cache/p12-design/PLAN.md:1096"
+      ]
+    },
+    {
+      "id": "VA05",
+      "claim": "Virtual balances remain internal validation; portal account balance is actual Binance account, not this seed.",
+      "refs": [
+        "docs/spec/readme-answers.md:135",
+        "docs/spec/master-prompt.md:231"
+      ]
+    }
+  ],
+  "actual_caller_status": [
+    {
+      "claim": "The planned startup/control caller is ctl risk check --intent ... [--equity USD] [--mode PAPER|SIMULATION], which builds VirtualAccount atstep5 then dry_run. It is a plan, not an existing CLI. No risk command/risk_wiring implementation currently exists.",
+      "refs": [
+        ".cache/p4-design/PLAN.md:1163",
+        "src/trader/admin/ctl/app.py:22",
+        "src/trader/admin/ctl/app.py:68",
+        "src/trader/admin/ctl/entry.py:52"
+      ]
+    },
+    {
+      "claim": "Current actual native BinanceClockBundle receives explicit states+ledgers. Market/read compositions pass empty tuples; they do not consume the capital key or create a virtual account. Do not reinterpret empty financial books as a funded seed.",
+      "refs": [
+        "src/trader/admin/ctl/clock_service.py:389",
+        "src/trader/admin/ctl/market_real_wiring.py:313",
+        "src/trader/admin/ctl/real_wiring.py:274",
+        "src/trader/risk/memory_store.py:900"
+      ]
+    },
+    {
+      "claim": "Only key declaration/PHASE_4_KEYS membership consume the starting-equity constant in src; AccountReader remains a protocol and paper adapter contains only Phase13stub docstring. Test fixture10000USDT pool is a labeled model, not startup authority.",
+      "refs": [
+        "src/trader/config/keys.py:2094",
+        "src/trader_domain/risk_ports.py:122",
+        "src/trader/adapters/paper/__init__.py:1",
+        "tests/unit/risk/input_support.py:232"
+      ]
+    }
+  ],
+  "smallest_next_step_proposal": {
+    "scope": "Root should adopt a concrete same-repository nondurable non-live financial owner and one configured startup creation path before coding. Existing registered starting-equity setting supplies the number; no new user numeric choice is needed for its10000 default.",
+    "initial_case": "Smallest already-supported seed interpretation is a single actual configured Binance USD-M USDT pool for a new EPHEMERAL non-live book, no positions/working/dispatched commitments and no invented venue wallets. This pool routing is supported by readme133 + existing labeled fixture, but the production initialization API and caller still require root adoption; the scalar is not10000 per pool/per venue automatically.",
+    "private_origin": "Initialize one private ledger/root state from validated configuration and its explicit book/scope/time; derive AccountState and PaperAccount from that SAME owned original, then call actual paper_guard_snapshot. Never accept an independently paired public AccountState/PaperAccount/hash as owned producer evidence.",
+    "state_semantics": "Initial flat equity E gives existing R8 NavLedger.start(E): unitsE, NAV/HWM1, referenceE; PaperVenueAccount needs its OWN E_v NAV/day/reference ledger. Both coincide only while flat; preserve separate ledgers once liabilities exist. Do not use RiskState E_mark HWM as E_v history.",
+    "funding_and_holds": "Keep raw PoolBalance.available_balance before local undispatched H1 cash; commit already subtracts full native H once. PaperPendingEntry is dispatched only. Do not turn reserve/fill facts into native cash/position/protection settlement or free liabilities without authoritative events.",
+    "projection": "Retain full original private seed/config associations, revision/asof/facts_seq and detached output graphs; a historical capture is not current ENTRY or authentication. No copied LIVE guard counts/headroom/latches; only explicitly supported canary data crosses existing virtual guard boundary.",
+    "boundary": "Flat initialization/capture can be a coherent prerequisite. It does not implement position/fill/funding/protection settlement, optional static-book seed authority, full R11/69/P prelude, actual application ENTRY or LIVE."
+  },
+  "finite_before_code_choices": [
+    "Choose exact creation API/owner placement and native composition caller; current repo/bundle construction precedes any financial producer and cannot silently replace its financial books.",
+    "Choose whether first implementation supports flat-only initialization or actual typed event transitions; unsupported open positions must refuse rather than be populated from arbitrary DTOs. Keep unavailable transition coverage explicit, not a partial ENTRY certificate.",
+    "If more than Binance USD-M USDT is required, specify actual native per-pool seed allocation/source from existing decisions;10000USD scalar does not determine coin quantities or additional venue capital.",
+    "Choose no-reset behavior/config version binding after creation; current docs specify new-account equity, not restamping/resetting existing balances on each config reload."
+  ],
+  "future_controls_not_run": [
+    "Actual settings override reaches owned seed unchanged; noAI row acceptance and no scalar coercion/default repair.",
+    "AccountState/PaperAccount projections have same private seed/root origin and exact native asset amount; unfunded pools stay absent.",
+    "Same-root cash/reservation/clock/market children preserved by creation/capture; both outward graphs are detached.",
+    "No implicit position/pending/protection events or fresh-history claim; durable account cannot startFRESH."
+  ],
+  "pins": {
+    "docs/spec/master-prompt.md": {
+      "sha256": "6b4109f8ebd9d0e4cf66d5af4a0144da4968d1328bb91760cb26c0e36e94e5b1",
+      "bytes": 30020
+    },
+    "docs/spec/RULES-PRECEDENCE.md": {
+      "sha256": "9b150a55ed052bd388c58d0c32a962cb9f0c6acb138463a1ae0d02ca742cee23",
+      "bytes": 11425
+    },
+    "docs/spec/readme-answers.md": {
+      "sha256": "48c478f3971e3f037a6868c13ed4d1383044cec049aba7807b614437be8e3380",
+      "bytes": 141837
+    },
+    ".cache/p4-design/PLAN.md": {
+      "sha256": "d1f45747bcae2d9b73211983f8b0f1190d3dbaba6fc38404c6ffb63f2cb22ff6",
+      "bytes": 133671
+    },
+    ".cache/p12-design/PLAN.md": {
+      "sha256": "ca91a70de26d71b6991e096ea6648a63818ead35d311af28eb75f5dffdd122a1",
+      "bytes": 123119
+    },
+    ".cache/mv-design/PLAN.md": {
+      "sha256": "99521d2a029fb9fa862dc1e9b0a813a5361094e8256125aa0d8d8f318a182089",
+      "bytes": 148834
+    },
+    "src/trader/config/keys.py": {
+      "sha256": "e8475a46c6357efe7667e2d2a9d8b413eea55f994de52ca919c2fb9e8a076cbd",
+      "bytes": 82409
+    },
+    "src/trader/config/registry.py": {
+      "sha256": "45b8bcda5e545bacdbe85d550022a1e1f26d4aa9f81da76ec649e788b77f9238",
+      "bytes": 22449
+    },
+    "src/trader/config/settings.py": {
+      "sha256": "6f2a6c288f0733f7297d9e04dd767bfde328feaca631ad290567d45f850d6dd0",
+      "bytes": 10961
+    },
+    "src/trader/config/deferred.py": {
+      "sha256": "0f5ee50bd35e8d05fc1d65f6f68a21f88185c574d7ca7d56fdf379ae3fc6b540",
+      "bytes": 11850
+    },
+    "src/trader/admin/ctl/app.py": {
+      "sha256": "bc9019c2f0a9860eae9cd9feb3ca96ec1a1ed6e46f5a5f4c3dde81bcb6e7933e",
+      "bytes": 3775
+    },
+    "src/trader/admin/ctl/entry.py": {
+      "sha256": "32993c1b6f3887ae3860022c6456c484526eee906b3dff173ff935b7ecd3f54a",
+      "bytes": 3380
+    },
+    "src/trader/admin/ctl/market_real_wiring.py": {
+      "sha256": "8b5b1cc98577020ec052f7515def829e4c0546a1f7c6b36b2b675b9965eec3f8",
+      "bytes": 15330
+    },
+    "src/trader/admin/ctl/real_wiring.py": {
+      "sha256": "e41bbbb0ea722c9a3be0f57b760f6e5029487988e538adaa25166de6c550814b",
+      "bytes": 14883
+    },
+    "src/trader/admin/ctl/clock_service.py": {
+      "sha256": "69614e785a467acafca53b86e3abb7a258f0e23ed4d6edfbc9abfd2be4b3a99a",
+      "bytes": 21324
+    },
+    "src/trader_domain/risk_ports.py": {
+      "sha256": "fd4fa64428a7ead5bf363df196937dab7edad4b7b0704a9b357537de9bca1b95",
+      "bytes": 16271
+    },
+    "src/trader_domain/risk_inputs.py": {
+      "sha256": "0b5e2830522bff71186a935764773d39ad2736218f3c3e885d69a40066284bcb",
+      "bytes": 81481
+    },
+    "src/trader_domain/risk_ceilings.py": {
+      "sha256": "ccbf797a1f0fe0dfd28faf793eb31542624344f0039234fa53989fc83c413253",
+      "bytes": 44345
+    },
+    "src/trader_domain/risk_state.py": {
+      "sha256": "0cf6068243b7165c3857b3f41bbbfc19cb02f89ae44f7140fa35c196c0b56ed5",
+      "bytes": 50124
+    },
+    "src/trader/risk/memory_store.py": {
+      "sha256": "28d04be6f36e84c85c4f18a85ca3f874a0bcff1a7dcce2bd06e25aa3430d296b",
+      "bytes": 47019
+    },
+    "src/trader/adapters/paper/__init__.py": {
+      "sha256": "54e24820574a24d278d916d726ab22b2b763d41cf9cdb5cb443a293654b62fe9",
+      "bytes": 222
+    },
+    "tests/unit/config/test_risk_keys.py": {
+      "sha256": "dde9ee0d8eff19b779ea027550290c66d1f5606c76803f919f265154e8322503",
+      "bytes": 34733
+    },
+    "tests/unit/risk/input_support.py": {
+      "sha256": "75a9f859ae62d2bc36c042dc88927995a718c2730fa61eb9dcf21a9f46842aea",
+      "bytes": 19471
+    }
+  }
+}

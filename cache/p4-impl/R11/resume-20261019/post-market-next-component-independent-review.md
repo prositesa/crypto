@@ -1,0 +1,7 @@
+A common non-live account owner is a useful next missing producer, with an actual composition boundary. Existing `paper.starting_equity_usd` is a registered human-owned10000 default; `paper.seed` is unrelated deferred RNG calibration. The planned risk CLI is absent, and current market/clock wiring creates no financial states.
+
+Keep one private ledger on the same Root and create both AccountState and PaperAccount from its actual original run/config/event data. Caller RiskState/PaperAccount seeds are scenario data, not retained-history or restored-account authority. No implicit active-book reset, invented venue allocation, zero-capital successful RiskState or fake timestamp. A genesis-only component must say so and gain actual CLI/composition consumption before claiming application source ownership.
+
+Retain independent E_v and E_mark histories. The pure guard projector does not persist its new HWM/latches/rest; the owner must retain those transitions. Raw account cash must not also deduct undispatched H already held once by the existing fence. Future rational flow units versus Decimal paper fields need an explicit exact projection/unsupported decision.
+
+Choose concrete genesis/CLI precedence, pool allocation, finite event scope and genuine original-time/control producers before claiming code. No thresholds, wire/replay changes, settlement, partial ENTRY or fullR11 acceptance are proposed. Current runtime evidence work retains priority.

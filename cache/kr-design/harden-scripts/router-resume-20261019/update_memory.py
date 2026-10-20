@@ -7,6 +7,38 @@ MEMORY = Path("C:/Users/NSDAA/.claude/projects/C--Users-NSDAA-CRYPTO/memory")
 NOTE = """LATEST 2026-10-19 ROUTER-FIRST RESUME, Codex win-naji/main successor session
 01a15413-2b0a-7552-9ff4-1858db01f3cc, SAME claim/shared files. HOME/CONNECTED,
 user says start router then complete everything; no gate waiver, no new lane/checkout.
+CURRENT 2026-10-20T03:01:49.089645+00:00 ACTIVE native-market review; supersedes older status.
+  No functional run yet for this component; no deploy, no ENTRY/fullR11 acceptance.
+  Root3 strict original/fence code unchanged: 94e2b96e/ea7fe628/28d04be6,
+  actual Ruff/format/mypy PASS6b037a2d; financial oldAST preservation remains exact.
+  Independent prefix review21ecb00a closes actual generic prefix delta, retaining
+  unresolved-scope/backlog limits. Producer12 first static REDs preserved; repaired
+  statics PASS and root/peer source reads resolved exact collaborators/callsites,
+  removed-listing rows, actual current BOOK/CONNECTION, PROOF standing/host scopes,
+  original book timestamps and actual changed candle aggregates. Latest callback
+  repair b49e7f90 begins CONNECTION before ingest and removes forgotten source points.
+  One final source cutset is being repaired: actual handover CONNECTION close before
+  synchronous generation commit, plus BOOK control-only close before active generation
+  switches. Prior5cacd2ed review is pinned history; final finite delta review pending.
+  Test16 first/a56b candidates and initial static REDs preserved. Added actual parsed
+  PROOF and real current/standby CONNECTION/BOOK terminals plus real changed/unchanged
+  schedule controls; final statics/freeze pending. Old12 test/support source read:
+  447 definitions and1004 assertions AST-exact after only writer-constructor keywords.
+  Public frame remains historical inspection: invalidation metadata/epoch can lag
+  until actual quality terminal. Changed schedule SESSION child can stale the parent;
+  only a later actual unchanged read with the native held-session fast path repairs.
+  Real intervening family/financial changes remain STALE, with no recapture/retry.
+  Prepared runner review8520891a: Linux4b55edde98selectors/95modules/124pins;
+  Windows3945651c23modules/50pins with one explicit known Proactor deselection.
+  Both require exact collected/JUnit case identities; Linux watches all933 inputs.
+  Freezer helper reviewed c886a073, NOT executed. NEXT final15source/16test freeze,
+  current933 guard, first meaningful Linux/Windows focused tests; preserve any RED,
+  repair concrete failures, then accept only this component if evidence supports it.
+  Prior clock-hook WindowsCA/entry/Vault debts remain unchanged. Common account,
+  complete69/preludes/compiler/temporal/mandatory ENTRY/recheck/durability/mutations,
+  count-compatibility and wholeR11 remain unfinished. User says continue to actual cap.
+
+
 CURRENT 2026-10-20T02:40:47.414905+00:00 ACTIVE implementation; supersedes older status.
   Claim1b57636c+normalSYNC COMPLETE0conflicts, actual rootadoption926tracked,
  24old snapshots/7new paths; API4d7ea915/765a1c0f, plan2211cb8d,

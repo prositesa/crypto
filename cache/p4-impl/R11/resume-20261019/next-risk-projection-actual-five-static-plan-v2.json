@@ -1,0 +1,215 @@
+{
+  "schema": "same-r11-next-risk-projection-actual-five-static-plan-v1",
+  "ready_for_root_execution": true,
+  "adoption": {
+    "path": ".cache/p4-impl/R11/resume-20261019/next-risk-projection-root-adoption-v2.json",
+    "sha256": "179b00df433bd6c668e6cb69111b43899585daef9d3f50b49c420fc65c30138f"
+  },
+  "claim": {
+    "path": ".cache/p4-impl/R11/resume-20261019/paper-config-next-risk-projection-claim.json",
+    "sha256": "0659e59eee2f1bf22b7a50627d6d0a40ed551ec4e574cd165f713a744d13a207"
+  },
+  "epoch": {
+    "path": ".cache/p4-impl/R11/resume-20261019/next-risk-projection-actual-freeze-v3.json",
+    "sha256": "a70007a472e1a2f04e12e1062c01573c4929992be1d50f3ca6e9a30509c2c8ca"
+  },
+  "claim_head": "8c80da5fa15ba322b9a4a87b59682dd424935c98",
+  "expected_head": "8c80da5fa15ba322b9a4a87b59682dd424935c98",
+  "targets": [
+    {
+      "path": "src/trader_domain/paper_config.py",
+      "sha256": "b6073b876d3545d6753a7982540554e6860f28e0410250ee41cd81f1e6708664",
+      "bytes": 47289,
+      "before_file": ".cache/p4-impl/R11/resume-20261019/next-risk-projection-root-preimages/src/trader_domain/paper_config.py",
+      "before_sha256": "c3c3bb924c227752df4fb7be8b2173cca44a2c984bcee2dde981e1dfd4879435",
+      "preservation": {
+        "changed_ast": [],
+        "changed_source": [],
+        "removed": [],
+        "added": [
+          "_make_retained_enum_copier",
+          "_make_retained_enum_copier.enum_leaf",
+          "_make_retained_family_copier",
+          "_make_retained_family_copier.copy_families",
+          "_make_retained_leaf_copier",
+          "_make_retained_leaf_copier.copy_leaf",
+          "_make_retained_model_cloner",
+          "_make_retained_model_cloner.clone_model",
+          "_make_retained_paper_risk_copier",
+          "_make_retained_paper_risk_copier.copy_retained",
+          "_risk_control_values",
+          "_risk_controls_from_values",
+          "_risk_decimal",
+          "_risk_default_matches",
+          "_risk_enum_tuple",
+          "_risk_field_kind",
+          "_risk_key_shape",
+          "_risk_limit_values",
+          "_risk_method_values",
+          "_risk_model_storage",
+          "_risk_value",
+          "_same_risk_native",
+          "_same_risk_objects",
+          "_same_risk_scalar",
+          "copy_paper_risk_controls",
+          "copy_paper_risk_key_origin",
+          "copy_paper_risk_row",
+          "copy_paper_risk_selection",
+          "same_paper_risk_selection"
+        ],
+        "old_function_count": 18,
+        "old_unchanged_ast_count": 18,
+        "old_unchanged_source_count": 18
+      }
+    },
+    {
+      "path": "src/trader/risk/paper_config.py",
+      "sha256": "3e032f5b80d9d8744fb8f78d31b2b2a60270a2df8117160b7c274907e29684dd",
+      "bytes": 65784,
+      "before_file": ".cache/p4-impl/R11/resume-20261019/next-risk-projection-root-preimages/src/trader/risk/paper_config.py",
+      "before_sha256": "b4ddcf40816a7d5b5c500f7917056df6ee4658c66286b9d6e65a8be3664e928f",
+      "preservation": {
+        "changed_ast": [
+          "PaperConfigurationOwner._prepare",
+          "_binding_current",
+          "_capture_core_guards",
+          "_checked_load"
+        ],
+        "changed_source": [
+          "PaperConfigurationOwner._prepare",
+          "_binding_current",
+          "_capture_core_guards",
+          "_checked_load"
+        ],
+        "removed": [
+          "_copy_activation",
+          "_copy_activation_payload"
+        ],
+        "added": [
+          "_capture_risk_slots",
+          "_copy_payload",
+          "_make_activation_copier",
+          "_make_activation_copier.copy_activation",
+          "_make_payload_copier",
+          "_make_payload_copier.copy_activation_payload",
+          "_risk_slot_rows",
+          "_risk_slots_current"
+        ],
+        "old_function_count": 41,
+        "old_unchanged_ast_count": 35,
+        "old_unchanged_source_count": 35
+      }
+    },
+    {
+      "path": "src/trader/admin/ctl/virtual_account.py",
+      "sha256": "e73c9158c32f878df85d04a89b5310a1dfc673600f2eca2ddef0bf70e82e79a5",
+      "bytes": 72199,
+      "before_file": ".cache/p4-impl/R11/resume-20261019/next-risk-projection-root-preimages/src/trader/admin/ctl/virtual_account.py",
+      "before_sha256": "15ef99ac5af1c76bff16d6c0fb7cead60d4c18ad5c5b1d51514a5a008d035be5",
+      "preservation": {
+        "changed_ast": [
+          "_NativeClockGraph.__init__",
+          "_NativePaperConfiguration.__init__",
+          "_NativePaperConfiguration._bind_terminal",
+          "_NativePaperConfiguration._binding_record",
+          "_NativePaperConfiguration._build_bundle",
+          "_NativePaperConfiguration.validate",
+          "_original_native_functions"
+        ],
+        "changed_source": [
+          "_NativeClockGraph.__init__",
+          "_NativePaperConfiguration.__init__",
+          "_NativePaperConfiguration._bind_terminal",
+          "_NativePaperConfiguration._binding_record",
+          "_NativePaperConfiguration._build_bundle",
+          "_NativePaperConfiguration.validate",
+          "_original_native_functions"
+        ],
+        "removed": [],
+        "added": [
+          "_original_ordering_fields",
+          "_risk_controls",
+          "_risk_integer",
+          "_risk_keys_native",
+          "_risk_model_guards",
+          "_risk_model_storage",
+          "_risk_origin",
+          "_risk_row_origin",
+          "_risk_selection"
+        ],
+        "old_function_count": 24,
+        "old_unchanged_ast_count": 17,
+        "old_unchanged_source_count": 17
+      }
+    },
+    {
+      "path": "tests/unit/risk/test_paper_config_source.py",
+      "sha256": "1748011bc6f45cb72601fa631dcf69a772e42b53a0a079150fc010e61ecd0b1c",
+      "bytes": 24779,
+      "before_file": ".cache/p4-impl/R11/resume-20261019/next-risk-projection-root-preimages/tests/unit/risk/test_paper_config_source.py",
+      "before_sha256": "bd005968b1146f03f0979f3bb94ce43b8756cd12ab128c865c2f23559853c93e",
+      "preservation": {
+        "changed_ast": [
+          "test_direct_risk_registration_rejects_fake_bound_native_producer_before_callback"
+        ],
+        "changed_source": [
+          "test_direct_risk_registration_rejects_fake_bound_native_producer_before_callback"
+        ],
+        "removed": [],
+        "added": [
+          "_risk_row",
+          "_risk_selection",
+          "test_every_new_original_risk_record_field_is_checked_before_reconstruction",
+          "test_risk_comparator_distinguishes_equal_decimal_values_with_different_exponents",
+          "test_risk_control_rows_do_not_change_configured_limit_status_or_authenticate_actor",
+          "test_risk_controls_preserve_native_units_ranges_and_existing_consistency",
+          "test_risk_copy_detaches_models_families_controls_and_keeps_exact_native_leaves",
+          "test_risk_copy_rejects_raw_model_coercion_or_incomplete_native_storage",
+          "test_risk_origins_require_finite_classes_history_and_truthful_actor_labels",
+          "test_risk_record_and_payload_fields_are_required_without_fee_only_fallback",
+          "test_risk_selected_equal_default_row_keeps_user_status_and_original_history_text"
+        ],
+        "old_function_count": 16,
+        "old_unchanged_ast_count": 15,
+        "old_unchanged_source_count": 15
+      }
+    },
+    {
+      "path": "tests/unit/ctl/test_paper_config_wiring.py",
+      "sha256": "954ca7d47947bfd6b0127d53aba4e494f8358964b0f14f07c08980bb7d4633ea",
+      "bytes": 71278,
+      "before_file": ".cache/p4-impl/R11/resume-20261019/next-risk-projection-root-preimages/tests/unit/ctl/test_paper_config_wiring.py",
+      "before_sha256": "d4b20f9db017fecc3972737bbd05cb2d3411bc04a8940f81c26a7467e17855af",
+      "preservation": {
+        "changed_ast": [],
+        "changed_source": [],
+        "removed": [],
+        "added": [
+          "_donate_direct_validator_field",
+          "_donate_risk_factory_or_helper",
+          "_equal_decimal_with_extra_zero",
+          "_mutate_actual_prepared_risk",
+          "test_actual_loader_rejects_unsupported_risk_history_before_bundle_or_projection",
+          "test_actual_loader_return_cannot_donate_risk_factory_or_internal_helper",
+          "test_actual_loader_return_cannot_donate_risk_factory_or_internal_helper.donated",
+          "test_actual_loader_return_cannot_donate_risk_factory_or_internal_helper.observe",
+          "test_actual_loader_return_ordering_record_mutation_rejects_before_factories",
+          "test_actual_loader_return_ordering_record_mutation_rejects_before_factories.observe",
+          "test_actual_native_eight_control_overrides_keep_units_and_zero_authority_margin",
+          "test_actual_native_projection_binds_original_risk_models_and_eight_control_units",
+          "test_actual_native_risk_history_keeps_original_order_and_only_parses_latest_json",
+          "test_actual_native_risk_status_distinguishes_limit_rows_from_other_control_metadata",
+          "test_actual_postprepare_risk_field_change_rejects_before_another_clock_read",
+          "test_actual_postprepare_risk_field_change_rejects_before_another_clock_read.observe",
+          "test_actual_postprepare_risk_field_change_rejects_before_another_clock_read.prepare",
+          "test_actual_risk_payload_public_models_and_family_leaves_do_not_alias_owned_data",
+          "test_historical_risk_capture_close_duplicate_do_not_call_current_source_factories",
+          "test_historical_risk_capture_close_duplicate_do_not_call_current_source_factories.donated"
+        ],
+        "old_function_count": 80,
+        "old_unchanged_ast_count": 80,
+        "old_unchanged_source_count": 80
+      }
+    }
+  ]
+}

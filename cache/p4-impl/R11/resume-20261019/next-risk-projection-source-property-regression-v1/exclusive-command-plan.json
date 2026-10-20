@@ -1,0 +1,56 @@
+{
+  "schema": "same-r11-versioned-repaired-diagnostic-exclusive-command-plan-v1",
+  "status": "ROOT_REVIEW_AND_EXECUTION_ONLY_UNEXECUTED",
+  "kind": "property",
+  "helper": {
+    "path": ".cache/p4-impl/R11/resume-20261019/next-risk-projection-source-property-regression-v1/diagnose_source_property_dispatch.py",
+    "bytes": 7745,
+    "sha256": "a33efe324d9346929e3be85135ac8488a8602f0097c97433f58f95d3b9aa4b65"
+  },
+  "freeze": {
+    "path": ".cache/p4-impl/R11/resume-20261019/next-risk-projection-actual-freeze-v3.json",
+    "sha256": "a70007a472e1a2f04e12e1062c01573c4929992be1d50f3ca6e9a30509c2c8ca",
+    "head": "8c80da5fa15ba322b9a4a87b59682dd424935c98",
+    "count": 945
+  },
+  "source_review": {
+    "path": ".cache/p4-impl/R11/resume-20261019/next-risk-projection-source-property-regression-v1/final-source-review-and-pins.json",
+    "sha256": "aac6e75b1ba35d516d2e2050842ff14d33aa90ec47deee6c926c8d02ab2dd1da"
+  },
+  "required_root_adoption_sha256": "179b00df433bd6c668e6cb69111b43899585daef9d3f50b49c420fc65c30138f",
+  "required_application_sha256": "6998c2596d43e0f7a15122ec1043c9e2bbcbbd686c1da5c0cd11158ee64cb07f",
+  "known_source_property_red_sha256": "e534fd120a6cebea14ebca2d0a1aa943b01859d24ddb59d586c6afc24be84422",
+  "command": [
+    "C:/Python314/python.exe",
+    "-I",
+    "scripts/linux_gate.py",
+    "run",
+    "--label",
+    "R11-PAPER-RISK-PROJECTION-SOURCE-PROPERTY-REGRESSION",
+    "--",
+    "/opt/venv/bin/python",
+    "-I",
+    "/src/.cache/p4-impl/R11/resume-20261019/next-risk-projection-source-property-regression-v1/diagnose_source_property_dispatch.py",
+    "--freeze",
+    "/src/.cache/p4-impl/R11/resume-20261019/next-risk-projection-actual-freeze-v3.json",
+    "--freeze-sha256",
+    "a70007a472e1a2f04e12e1062c01573c4929992be1d50f3ca6e9a30509c2c8ca"
+  ],
+  "exclusive_label": "R11-PAPER-RISK-PROJECTION-SOURCE-PROPERTY-REGRESSION",
+  "gate_label_absent_at_preparation": true,
+  "expected_first_gate_directory": ".cache/linux-gate/R11-PAPER-RISK-PROJECTION-SOURCE-PROPERTY-REGRESSION/run-0001",
+  "outer_stdout_new_file": ".cache/p4-impl/R11/resume-20261019/next-risk-projection-source-property-regression-v1/regression.outer.stdout",
+  "outer_stderr_new_file": ".cache/p4-impl/R11/resume-20261019/next-risk-projection-source-property-regression-v1/regression.outer.stderr",
+  "execution_receipt_new_file": ".cache/p4-impl/R11/resume-20261019/next-risk-projection-source-property-regression-v1/regression.execution-receipt.json",
+  "no_automatic_retry": true,
+  "required_fresh_readback": [
+    "outer0 +summaryGREEN +snapshot/install/run0",
+    "actualhealthycontrolACTIVE/HTTP1/open",
+    "allattacksREJECTED +donor0 +actualHTTP1each/open",
+    "native /work origin +e73c pin +explicit v3a700freeze",
+    "all945sourceandruntimebeforeafterexact",
+    "rawsummary/runlog/outerstdout/stderr and exactmarker equality"
+  ],
+  "executed": false,
+  "coverage_limit": "Named source-property/owner-dispatch regression only; no postgenesis independent signing-negative/positiveABA/FeeSource/currentENTRY/wholeR11 credit"
+}

@@ -1,0 +1,143 @@
+{
+  "schema": "same-r11-next-risk-projection-finite-preparer-v4-literal-delta-v1",
+  "status": "SOURCE_ONLY_NOT_EXECUTED",
+  "base": {
+    "path": "prepare_next_risk_projection_finite_v3.py",
+    "sha256": "8c0bbcf6abf2ce6f2ae6c8f1e569fb23cf5398d3ca2448c50e4a548165a903d8"
+  },
+  "replacement": {
+    "path": "prepare_next_risk_projection_finite_v4.py",
+    "sha256": "93e8ac302a57bcaf3317a788aafc8bf155a46996147acf2b825b90dcbfb8a1ec",
+    "bytes": 15090
+  },
+  "substitutions": [
+    {
+      "before": "COMMANDS_NAME = \"next-risk-projection-runtime-commands-v1.json\"",
+      "after": "COMMANDS_NAME = \"next-risk-projection-runtime-commands-v2.json\"",
+      "replacements": 1
+    },
+    {
+      "before": "FINAL_PINS_NAME = \"next-risk-projection-runtime-final-cache-pins-v1.json\"",
+      "after": "FINAL_PINS_NAME = \"next-risk-projection-runtime-final-cache-pins-v2.json\"",
+      "replacements": 1
+    },
+    {
+      "before": "STATIC_SELECTORS_NAME = \"next-risk-projection-runtime-static-selectors-v2.json\"",
+      "after": "STATIC_SELECTORS_NAME = \"next-risk-projection-runtime-static-selectors-v3.json\"",
+      "replacements": 1
+    },
+    {
+      "before": "FREEZE_NAME = \"next-risk-projection-actual-freeze-v2.json\"",
+      "after": "FREEZE_NAME = \"next-risk-projection-actual-freeze-v3.json\"",
+      "replacements": 1
+    },
+    {
+      "before": "CANONICAL_NAME = \"next-risk-projection-canonical945-v2.json\"",
+      "after": "CANONICAL_NAME = \"next-risk-projection-canonical945-v3.json\"",
+      "replacements": 1
+    },
+    {
+      "before": "ADOPTION_NAME = \"next-risk-projection-root-adoption.json\"",
+      "after": "ADOPTION_NAME = \"next-risk-projection-root-adoption-v2.json\"",
+      "replacements": 1
+    },
+    {
+      "before": "APPLICATION_NAME = \"next-risk-projection-application-receipt-v2.json\"",
+      "after": "APPLICATION_NAME = \"next-risk-projection-application-receipt-v3.json\"",
+      "replacements": 1
+    },
+    {
+      "before": "next-risk-projection-runtime-inputs-v1",
+      "after": "next-risk-projection-runtime-inputs-v2",
+      "replacements": 3
+    },
+    {
+      "before": "next-risk-projection-finite-config-v1.json",
+      "after": "next-risk-projection-finite-config-v2.json",
+      "replacements": 1
+    },
+    {
+      "before": "next-risk-projection-finite-commands-v1.json",
+      "after": "next-risk-projection-finite-commands-v2.json",
+      "replacements": 1
+    },
+    {
+      "before": "next-risk-projection-finite-preparation-v1.json",
+      "after": "next-risk-projection-finite-preparation-v2.json",
+      "replacements": 1
+    },
+    {
+      "before": "next-risk-projection-input-generation-v1.",
+      "after": "next-risk-projection-input-generation-v2.",
+      "replacements": 2
+    },
+    {
+      "before": "\"-v1\" + suffix",
+      "after": "\"-v2\" + suffix",
+      "replacements": 1
+    },
+    {
+      "before": "\"-readback-v1\"",
+      "after": "\"-readback-v2\"",
+      "replacements": 1
+    },
+    {
+      "before": "next-risk-projection-windows-v1.xml",
+      "after": "next-risk-projection-windows-v2.xml",
+      "replacements": 1
+    },
+    {
+      "before": ".cache/pcrpw1",
+      "after": ".cache/pcrpw2",
+      "replacements": 2
+    },
+    {
+      "before": "c6a25420e5553da0f86c4d75b460ed34fd1b87b6136ed3a518f9b4a8e281cbf1",
+      "after": "7afd2eee4be53898e46899e91657f15f335f4748446d872f498351bd8e358dd1",
+      "replacements": 1
+    },
+    {
+      "before": "ed2e3025d7f56a4411b449c79dab4a9d9da08c9339cb15483ccac027b5b92262",
+      "after": "d6a3c791ccff8a16b1d45fa6236992f0fb6dd76536055105b6b7345bf7b21bc6",
+      "replacements": 1
+    },
+    {
+      "before": "1b2ab08d54138611ff518e20c76eaec27fe4b90269288ecd3f626d4f9d429b76",
+      "after": "3c625cbcaf53127ff1db1c8bb6cf3dbc78d3eae024dd00e370b2faa6bfdaa31e",
+      "replacements": 1
+    },
+    {
+      "before": "same-r11-next-risk-projection-finite-config-v1",
+      "after": "same-r11-next-risk-projection-finite-config-v2",
+      "replacements": 1
+    },
+    {
+      "before": "same-r11-next-risk-projection-generated-commands-v1",
+      "after": "same-r11-next-risk-projection-generated-commands-v2",
+      "replacements": 1
+    },
+    {
+      "before": "same-r11-next-risk-projection-finite-preparation-v1",
+      "after": "same-r11-next-risk-projection-finite-preparation-v2",
+      "replacements": 1
+    }
+  ],
+  "semanticGuardChanges": false,
+  "unchanged": [
+    "existing plugin/maker/reader/launcher",
+    "HEAD8c80",
+    "945/actual5/adoption/application guard logic",
+    "origin maps/selectors/deselect",
+    "input proof schema v1",
+    "exclusive stdout/stderr xb behavior"
+  ],
+  "newEpoch": "e73c native/954c native test; old source epochs/raw failures/stopped Windows preserved",
+  "executed": {
+    "generator": false,
+    "maker": false,
+    "launcher": false,
+    "compile": false,
+    "productImports": false,
+    "tests": false
+  }
+}

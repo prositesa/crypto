@@ -1,0 +1,51 @@
+{
+  "schema": "next-risk-repair-actual-five-statics-hygiene-v2",
+  "at": "2026-10-20T21:20:56.996Z",
+  "freeze_sha256": "a70007a472e1a2f04e12e1062c01573c4929992be1d50f3ca6e9a30509c2c8ca",
+  "staticPlan_sha256": "3fef40f99e7a966f05cff43e5a61daea5c671edeb16bf63212b01bd3209c6b7b",
+  "all945BeforeAfterExact": true,
+  "checks": [
+    {
+      "status": "fulfilled",
+      "value": {
+        "name": "statics",
+        "command": [
+          "C:/Python314/python.exe",
+          "-I",
+          "C:/Users/NSDAA/CRYPTO/.cache/p4-impl/R11/resume-20261019/next-risk-projection-owner-v1/run_actual_five_statics.py",
+          "--plan",
+          ".cache/p4-impl/R11/resume-20261019/next-risk-projection-actual-five-static-plan-v2.json",
+          "--plan-sha256",
+          "3fef40f99e7a966f05cff43e5a61daea5c671edeb16bf63212b01bd3209c6b7b",
+          "--output",
+          ".cache/p4-impl/R11/resume-20261019/next-risk-projection-actual-five-statics-v2"
+        ],
+        "exit_code": 0,
+        "stdout": "{\"pass\": true, \"receipt\": \"C:\\\\Users\\\\NSDAA\\\\CRYPTO\\\\.cache\\\\p4-impl\\\\R11\\\\resume-20261019\\\\next-risk-projection-actual-five-statics-v2\\\\receipt.json\"}\r\n",
+        "stderr": ""
+      }
+    },
+    {
+      "status": "fulfilled",
+      "value": {
+        "name": "hygiene",
+        "command": [
+          "C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe",
+          "-I",
+          "-B",
+          "-m",
+          "pytest",
+          "-q",
+          "-p",
+          "no:cacheprovider",
+          "--basetemp=.cache/.pytest_cache/next-risk-hygiene-v2",
+          "--junitxml=C:/Users/NSDAA/CRYPTO/.cache/p4-impl/R11/resume-20261019/next-risk-projection-hygiene-v2/tests.xml",
+          "tests/architecture/test_tripwires.py::test_no_import_time_side_effect_and_no_mutable_global_in_src"
+        ],
+        "exit_code": 0,
+        "stdout": ".                                                                        [100%]\r\n1 passed in 2.14s\r\n",
+        "stderr": ""
+      }
+    }
+  ]
+}

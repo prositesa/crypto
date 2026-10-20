@@ -1,0 +1,46 @@
+{
+  "schema": "same-r11-repaired-projection-diagnostic-publication-source-review-v1",
+  "at": "2026-10-20T21:21:57.062Z",
+  "scope": "Read-only source and exact pin-only delta review; no diagnostic, launcher, product import, collection or test execution.",
+  "verdict": "CLEAR_FOR_ROOT_EXECUTION_AFTER_STATICS_HYG",
+  "freeze": {
+    "path": ".cache/p4-impl/R11/resume-20261019/next-risk-projection-actual-freeze-v3.json",
+    "sha256": "a70007a472e1a2f04e12e1062c01573c4929992be1d50f3ca6e9a30509c2c8ca"
+  },
+  "owner": {
+    "helper": {
+      "path": ".cache/p4-impl/R11/resume-20261019/next-risk-projection-owner-dispatch-regression-v2/diagnose_owner_dispatch.py",
+      "bytes": 4257,
+      "sha256": "9c1361a19ff8d9d3b43698ace6ca4a477eb54d0753ef819d2a2c338bbdbabdaf"
+    },
+    "onlyNativeTestPinLiteralsChanged": true,
+    "planSha256": "b86900b0096f4f458da47a025a0cd0f4e824476bd1f4517c6bbe99ed46dbf684"
+  },
+  "property": {
+    "helper": {
+      "path": ".cache/p4-impl/R11/resume-20261019/next-risk-projection-source-property-regression-v1/diagnose_source_property_dispatch.py",
+      "bytes": 7745,
+      "sha256": "a33efe324d9346929e3be85135ac8488a8602f0097c97433f58f95d3b9aa4b65"
+    },
+    "onlyNativeTestAndFreezePinLiteralsChanged": true,
+    "planSha256": "936da1473e85753054ec25d30c883323a144555fa225344fecad34ca42ed02a5"
+  },
+  "originals": {
+    "owner": "8cf2baf3c88f7ec31be07448d8e5c5b8c0e23eb32013d04a0e82fc32909d3cce",
+    "property": "32d9069628cef315255a2e01f361f75374cc012843626eda465f94db7a98b273",
+    "knownPropertyRed": "e534fd120a6cebea14ebca2d0a1aa943b01859d24ddb59d586c6afc24be84422",
+    "preserved": true
+  },
+  "findings": [
+    "Exact source text equals original plus authorized literal pin replacements only; all actual control/attack/assertion/restore paths unchanged.",
+    "Both new command plans explicitly bind a700 freeze-v3 and new e73c/954ca actual bytes; new labels/output names preserve original RED/old owner diagnostic.",
+    "Property prints actual healthy control and both attack facts before refusing any donor or returnedRuntime; self-restores only actual project class property dispatch, no Enum private internals.",
+    "Owner rawmarker requires genuine initialACTIVE plus actualHTTP1 each, fakeactivation0/rejected.",
+    "Marker/native source and complete945 /src+/work before/after checks remain."
+  ],
+  "execution": {
+    "owner": false,
+    "property": false
+  },
+  "runtimeResult": "PENDING_NO_ACCEPTANCE"
+}

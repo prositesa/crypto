@@ -1,0 +1,226 @@
+{
+  "schema": "same-r11-next-risk-projection-finite-preparer-v4-publication-review-v1",
+  "at": "2026-10-20T21:20:38.862Z",
+  "scope": "Source read and bounded actual input compatibility only; preparer/maker/launcher/tests not executed.",
+  "helper": {
+    "path": ".cache/p4-impl/R11/resume-20261019/prepare_next_risk_projection_finite_v4.py",
+    "bytes": 15090,
+    "sha256": "93e8ac302a57bcaf3317a788aafc8bf155a46996147acf2b825b90dcbfb8a1ec"
+  },
+  "prior": {
+    "sha256": "8c0bbcf6abf2ce6f2ae6c8f1e569fb23cf5398d3ca2448c50e4a548165a903d8",
+    "preserved": true
+  },
+  "verdict": "CLEAR_FOR_ROOT_INVOCATION_AFTER_ROOT_STATICS_AND_HYG",
+  "literalDelta": {
+    "schema": "same-r11-next-risk-projection-finite-preparer-v4-literal-delta-v1",
+    "status": "SOURCE_ONLY_NOT_EXECUTED",
+    "base": {
+      "path": "prepare_next_risk_projection_finite_v3.py",
+      "sha256": "8c0bbcf6abf2ce6f2ae6c8f1e569fb23cf5398d3ca2448c50e4a548165a903d8"
+    },
+    "replacement": {
+      "path": "prepare_next_risk_projection_finite_v4.py",
+      "sha256": "93e8ac302a57bcaf3317a788aafc8bf155a46996147acf2b825b90dcbfb8a1ec",
+      "bytes": 15090
+    },
+    "substitutions": [
+      {
+        "before": "COMMANDS_NAME = \"next-risk-projection-runtime-commands-v1.json\"",
+        "after": "COMMANDS_NAME = \"next-risk-projection-runtime-commands-v2.json\"",
+        "replacements": 1
+      },
+      {
+        "before": "FINAL_PINS_NAME = \"next-risk-projection-runtime-final-cache-pins-v1.json\"",
+        "after": "FINAL_PINS_NAME = \"next-risk-projection-runtime-final-cache-pins-v2.json\"",
+        "replacements": 1
+      },
+      {
+        "before": "STATIC_SELECTORS_NAME = \"next-risk-projection-runtime-static-selectors-v2.json\"",
+        "after": "STATIC_SELECTORS_NAME = \"next-risk-projection-runtime-static-selectors-v3.json\"",
+        "replacements": 1
+      },
+      {
+        "before": "FREEZE_NAME = \"next-risk-projection-actual-freeze-v2.json\"",
+        "after": "FREEZE_NAME = \"next-risk-projection-actual-freeze-v3.json\"",
+        "replacements": 1
+      },
+      {
+        "before": "CANONICAL_NAME = \"next-risk-projection-canonical945-v2.json\"",
+        "after": "CANONICAL_NAME = \"next-risk-projection-canonical945-v3.json\"",
+        "replacements": 1
+      },
+      {
+        "before": "ADOPTION_NAME = \"next-risk-projection-root-adoption.json\"",
+        "after": "ADOPTION_NAME = \"next-risk-projection-root-adoption-v2.json\"",
+        "replacements": 1
+      },
+      {
+        "before": "APPLICATION_NAME = \"next-risk-projection-application-receipt-v2.json\"",
+        "after": "APPLICATION_NAME = \"next-risk-projection-application-receipt-v3.json\"",
+        "replacements": 1
+      },
+      {
+        "before": "next-risk-projection-runtime-inputs-v1",
+        "after": "next-risk-projection-runtime-inputs-v2",
+        "replacements": 3
+      },
+      {
+        "before": "next-risk-projection-finite-config-v1.json",
+        "after": "next-risk-projection-finite-config-v2.json",
+        "replacements": 1
+      },
+      {
+        "before": "next-risk-projection-finite-commands-v1.json",
+        "after": "next-risk-projection-finite-commands-v2.json",
+        "replacements": 1
+      },
+      {
+        "before": "next-risk-projection-finite-preparation-v1.json",
+        "after": "next-risk-projection-finite-preparation-v2.json",
+        "replacements": 1
+      },
+      {
+        "before": "next-risk-projection-input-generation-v1.",
+        "after": "next-risk-projection-input-generation-v2.",
+        "replacements": 2
+      },
+      {
+        "before": "\"-v1\" + suffix",
+        "after": "\"-v2\" + suffix",
+        "replacements": 1
+      },
+      {
+        "before": "\"-readback-v1\"",
+        "after": "\"-readback-v2\"",
+        "replacements": 1
+      },
+      {
+        "before": "next-risk-projection-windows-v1.xml",
+        "after": "next-risk-projection-windows-v2.xml",
+        "replacements": 1
+      },
+      {
+        "before": ".cache/pcrpw1",
+        "after": ".cache/pcrpw2",
+        "replacements": 2
+      },
+      {
+        "before": "c6a25420e5553da0f86c4d75b460ed34fd1b87b6136ed3a518f9b4a8e281cbf1",
+        "after": "7afd2eee4be53898e46899e91657f15f335f4748446d872f498351bd8e358dd1",
+        "replacements": 1
+      },
+      {
+        "before": "ed2e3025d7f56a4411b449c79dab4a9d9da08c9339cb15483ccac027b5b92262",
+        "after": "d6a3c791ccff8a16b1d45fa6236992f0fb6dd76536055105b6b7345bf7b21bc6",
+        "replacements": 1
+      },
+      {
+        "before": "1b2ab08d54138611ff518e20c76eaec27fe4b90269288ecd3f626d4f9d429b76",
+        "after": "3c625cbcaf53127ff1db1c8bb6cf3dbc78d3eae024dd00e370b2faa6bfdaa31e",
+        "replacements": 1
+      },
+      {
+        "before": "same-r11-next-risk-projection-finite-config-v1",
+        "after": "same-r11-next-risk-projection-finite-config-v2",
+        "replacements": 1
+      },
+      {
+        "before": "same-r11-next-risk-projection-generated-commands-v1",
+        "after": "same-r11-next-risk-projection-generated-commands-v2",
+        "replacements": 1
+      },
+      {
+        "before": "same-r11-next-risk-projection-finite-preparation-v1",
+        "after": "same-r11-next-risk-projection-finite-preparation-v2",
+        "replacements": 1
+      }
+    ],
+    "semanticGuardChanges": false,
+    "unchanged": [
+      "existing plugin/maker/reader/launcher",
+      "HEAD8c80",
+      "945/actual5/adoption/application guard logic",
+      "origin maps/selectors/deselect",
+      "input proof schema v1",
+      "exclusive stdout/stderr xb behavior"
+    ],
+    "newEpoch": "e73c native/954c native test; old source epochs/raw failures/stopped Windows preserved",
+    "executed": {
+      "generator": false,
+      "maker": false,
+      "launcher": false,
+      "compile": false,
+      "productImports": false,
+      "tests": false
+    }
+  },
+  "inputEpoch": {
+    "freeze": "a70007a472e1a2f04e12e1062c01573c4929992be1d50f3ca6e9a30509c2c8ca",
+    "canonical": "2af823aac0014f3c4f13ca3d44ce1de7c83a2e10135f80eaa163aa33a1868645",
+    "adoption": "179b00df433bd6c668e6cb69111b43899585daef9d3f50b49c420fc65c30138f",
+    "application": "6998c2596d43e0f7a15122ec1043c9e2bbcbbd686c1da5c0cd11158ee64cb07f"
+  },
+  "compatibility": {
+    "flatCanonical945": true,
+    "adoptionFullFive": true,
+    "repairApplyTwo": true,
+    "mapDeltaFromPrior": [
+      "src/trader/admin/ctl/virtual_account.py",
+      "tests/unit/ctl/test_paper_config_wiring.py"
+    ],
+    "other943MapValuesExact": true,
+    "allActualFiveExact": true,
+    "actualChecks": [
+      {
+        "path": "src/trader/risk/paper_config.py",
+        "bytes": 65784,
+        "sha256": "3e032f5b80d9d8744fb8f78d31b2b2a60270a2df8117160b7c274907e29684dd",
+        "exact": true
+      },
+      {
+        "path": "src/trader_domain/paper_config.py",
+        "bytes": 47289,
+        "sha256": "b6073b876d3545d6753a7982540554e6860f28e0410250ee41cd81f1e6708664",
+        "exact": true
+      },
+      {
+        "path": "src/trader/admin/ctl/virtual_account.py",
+        "bytes": 72199,
+        "sha256": "e73c9158c32f878df85d04a89b5310a1dfc673600f2eca2ddef0bf70e82e79a5",
+        "exact": true
+      },
+      {
+        "path": "tests/unit/risk/test_paper_config_source.py",
+        "bytes": 24779,
+        "sha256": "1748011bc6f45cb72601fa631dcf69a772e42b53a0a079150fc010e61ecd0b1c",
+        "exact": true
+      },
+      {
+        "path": "tests/unit/ctl/test_paper_config_wiring.py",
+        "bytes": 71278,
+        "sha256": "954ca7d47947bfd6b0127d53aba4e494f8358964b0f14f07c08980bb7d4633ea",
+        "exact": true
+      }
+    ],
+    "oldB783Accepted": false,
+    "newRuntimeAccepted": false
+  },
+  "sourceFindings": [
+    "Only literal metadata/pin/output version names change relative reviewed v3; same maker/plugin/reader/launcher and selectors/deselection/origin maps.",
+    "Input canonical v3 is flat native hash mapping expected by unchanged maker, and matches freeze-v3 files exactly.",
+    "Full apply5 matches final candidate pins; repairApply2 and lastRepairChangedPaths represent actual oldb783-to-newa700 delta.",
+    "Exclusive xb outputs retained. Stopped Windows and Linux failed run paths are preserved; new paths use v2 output namespace."
+  ],
+  "execution": {
+    "helper": false,
+    "maker": false,
+    "launcher": false,
+    "productImported": false,
+    "tests": false
+  },
+  "limitations": [
+    "No replacement for actual root static/HYG checks or eventual runtime readback.",
+    "Reader acceptance waits fresh repaired W/L proofs and both diagnostic lineages; no predicted pass counts."
+  ]
+}

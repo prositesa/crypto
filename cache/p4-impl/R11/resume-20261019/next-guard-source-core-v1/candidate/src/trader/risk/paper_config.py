@@ -1104,7 +1104,8 @@ class PaperConfigurationOwner:
         self._book = book
         # This explicit callable ABI is the sole planned required _OwnedVirtual extension.
         constructor = cast(
-            "Callable[[VirtualGenesisReceipt, _ConfigState, _GuardState], _OwnedVirtual]", _OwnedVirtual
+            "Callable[[VirtualGenesisReceipt, _ConfigState, _GuardState], _OwnedVirtual]",
+            _OwnedVirtual,
         )
         self._dispatch = _OWNER_DISPATCH_NATIVE
         self._shells = _Shells(

@@ -1,0 +1,70 @@
+{
+  "checks": [
+    {
+      "tool": "format-write",
+      "command": [
+        ".venv/Scripts/python.exe",
+        "-I",
+        "-m",
+        "ruff",
+        "format",
+        "src/trader/marketdata/supervisor.py",
+        "src/trader/marketdata/book_sync.py",
+        "src/trader/admin/ctl/market_source.py"
+      ],
+      "exit": 0
+    },
+    {
+      "tool": "ruff",
+      "command": [
+        ".venv/Scripts/python.exe",
+        "-I",
+        "-m",
+        "ruff",
+        "check",
+        "--output-format",
+        "json",
+        "src/trader/marketdata/supervisor.py",
+        "src/trader/marketdata/book_sync.py",
+        "src/trader/admin/ctl/market_source.py"
+      ],
+      "exit": 1
+    },
+    {
+      "tool": "format",
+      "command": [
+        ".venv/Scripts/python.exe",
+        "-I",
+        "-m",
+        "ruff",
+        "format",
+        "--check",
+        "src/trader/marketdata/supervisor.py",
+        "src/trader/marketdata/book_sync.py",
+        "src/trader/admin/ctl/market_source.py"
+      ],
+      "exit": 0
+    },
+    {
+      "tool": "mypy",
+      "command": [
+        ".venv/Scripts/python.exe",
+        "-I",
+        "-m",
+        "mypy",
+        "--strict",
+        "--no-incremental",
+        "src/trader/marketdata/supervisor.py",
+        "src/trader/marketdata/book_sync.py",
+        "src/trader/admin/ctl/market_source.py"
+      ],
+      "exit": 0
+    }
+  ],
+  "source_pins": {
+    "src/trader/marketdata/supervisor.py": "0219a9b9b5f1616121c58bab7b78aff29d68a1e1844c4b0ad829847411e32df1",
+    "src/trader/marketdata/book_sync.py": "a31d079a44c674ee23b9c0ffb723ca02db2c45c147bf627bdce768acdd968b9f",
+    "src/trader/admin/ctl/market_source.py": "c72a1bbb47f04e6679e01145dbfd2501c06f428f7538c3eb870ece3f18b1d61c"
+  },
+  "runtime": false
+}

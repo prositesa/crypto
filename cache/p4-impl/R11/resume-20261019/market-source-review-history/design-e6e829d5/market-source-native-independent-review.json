@@ -1,0 +1,179 @@
+{
+  "schema": "r11-native-market-source-independent-design-review-v1",
+  "observed_utc": "2026-10-20T02:10:10.956942+00:00",
+  "status": "FINITE_FINAL_API_READ_CLOSED_NO_UNRESOLVED_DESIGN_BLOCKER_NOT_IMPLEMENTED",
+  "reviewer": "venues_review in SAME root claim; cache-only",
+  "api": {
+    "json": "market-source-native-api.json",
+    "json_sha256": "4d7ea915300aac6e06b80ed268971ea4b04ecb9a2cbc4c8e76bc6a7fb9446337",
+    "md": "market-source-native-api.md",
+    "md_sha256": "765a1c0f32b232262d004ed29b3070b3124ca38a8fd125bce0a2f297a58f0a7d"
+  },
+  "review_scope": "Full47dc baseline and revision3 completion/fence/native-status/conditional-candle amendment read, followed by exact final4a23->4d7e invocationRoot+Tracker scope delta. Existing relevant producer bodies and constructor/factory seams read; no product execution.",
+  "source_pin_verification": {
+    "hook_entries": 27,
+    "source_entries": 21,
+    "unique_paths": 46,
+    "all_exact": true,
+    "observed_utc": "2026-10-20T02:10:10.956942+00:00",
+    "sha256": {
+      "src/trader_domain/clock_service.py": "0fdfc54c104e5c7560636420c52ec8f4302a1f831e37a7939a4188dfa411f81f",
+      "src/trader/admin/ctl/clock_service.py": "69614e785a467acafca53b86e3abb7a258f0e23ed4d6edfbc9abfd2be4b3a99a",
+      "src/trader/adapters/binance/client.py": "d5e79d2e5d721b6f52ff30d4e7ee592859a44dbf4f1e882b95d6d63eeff43625",
+      "src/trader/adapters/base/transport/signing.py": "8a2ebc9e0eb5a45440796a7f3d89fefa13d1c2197caf0ba80859d4582e605f8e",
+      "src/trader/adapters/binance/adapter.py": "4d2031b1ef692fecbb7191b620542b57cb36e2a7d06eb82d366d37e6ece5acb7",
+      "src/trader/adapters/binance/market_client.py": "dd737b6d61fc4a35c01127b372cd4a7b96f8692f85eae0090d08a667ab562dca",
+      "src/trader/marketdata/restmeter.py": "10832d09867e36d1453b477284fc972bd6e5767832a80721af28373fd43810d6",
+      "src/trader/marketdata/clock_sync.py": "2cee7bd169a37a67f71cf76ae228aadbfc8a89205430909d5a8c85e31d5d996c",
+      "src/trader/marketdata/session.py": "cb57365b5b5ebaac75ababe977ae0bc96bf3c4b673371890b74da0ed132f887b",
+      "src/trader/admin/ctl/market_real_wiring.py": "2d2336f17669b62264ea51ede9157acb67e1568b3f61bb1b86af98b7886cf208",
+      "src/trader/admin/ctl/real_wiring.py": "e41bbbb0ea722c9a3be0f57b760f6e5029487988e538adaa25166de6c550814b",
+      "tests/unit/binance_read/rig.py": "7fa581d6eb3458685b7edcc6525f8ce33a8fbcbaa0e5c8ff344d2ebc94bf0530",
+      "tests/unit/binance_read/test_warm_clock_probes.py": "5d176fc04830fe6f55b774a37741dca738277e7742b8180cf7a073e2163998ca",
+      "tests/unit/binance_read/test_loopback_faults.py": "43301704af2972f760efa1cece0d726493d72711ec81011b85d0b6410b594b5d",
+      "tests/contract/transport/test_session_clock.py": "c64d7948f35965d88c2a76c5a7a0593a634ad179a1f331b737bc5175a4c1ff13",
+      "tests/unit/binance_market/rest_support.py": "ccb6199d5c46ae6bb31f91dd8706ac9eabd5bcf21996c6db7191bac3f6cd19c7",
+      "tests/unit/binance_market/test_shared_budgets.py": "4038cf2f9f3a997af815a09d7e81d88539e817858f1e225e04736b26c3905fc7",
+      "tests/unit/binance_market/test_exchange_now.py": "21e3d5e6a1864b92f8ac87ccfca1d2f27877a8ab3b3e31a973f4d612b846132f",
+      "tests/unit/marketdata/hubrig.py": "bf9d650de2b9105a6bc12381edddcdfd0068a320cb7dee51b0297ef582ed1be8",
+      "tests/unit/marketdata/test_clock_sync.py": "7386ab20b7a081f58fa35edfe2837e1abc2637d6ffd1471d641c9dd4b1f629c5",
+      "tests/unit/marketdata/test_hub_candles.py": "eac9bc680571944db07e8ae5847a1a77910d7711aefa3c75c4cd447c1013243c",
+      "tests/unit/marketdata/test_hub_api.py": "80d31f6cfed6689a4e02d953f975e880ea53a80309cc5ad43ef8962436371985",
+      "tests/integration/marketdata/replay.py": "81fdaa990b4c03147d627549a86702c72e6d11d256035d756a0382a4be4d9215",
+      "tests/unit/ctl/test_real_wiring.py": "d94384d67f51b144c529ab448aa812a6ae09cb4fa82843e0faf30dfb899e2816",
+      "tests/unit/ctl/test_market_real_wiring.py": "d1d0bbee2a10b6331d0a2102cf1e46d9ce27e1472d4a6051d6b76a49bffc85ff",
+      "tests/unit/marketdata/owned_clock_support.py": "5021c61d730bb883c0967f435a875fe3fd604f62eadc1cf767a25fc83c5dabd2",
+      "tests/unit/ctl/test_clock_hooks.py": "5ba84ff6d5c58876825bebfb6ecf12f817c75376f800cb3d20123dc4c2f14b36",
+      "src/trader_domain/quality_publication.py": "1626e31e71c9b94e3b6a816c6db2a580d1ab48b9b90a92f06d649f1819beca66",
+      "src/trader_domain/market_models.py": "a08f00620c879fe92c41ba501c749cf39a276318e7d70cd34e514380525d9fe8",
+      "src/trader_domain/market_quality.py": "ab36920b7093777ae0d90afe72519cd109f2ede3edcc6712af0f8b9a2b291d97",
+      "src/trader_domain/order_book.py": "bf0eb6e1287f69fb50f77bde6d65cad7e478c8972916f0b55dca0d58234941db",
+      "src/trader/marketdata/state.py": "adb14e67894757f4fac5c829625966ab1a8e7722d33a1a8ff89d86254b643eea",
+      "src/trader/marketdata/publisher.py": "eb5575f1b5e1ab19cbe1d01de63c97b9e884cee7da3f6651d6f10f51d1abfcc7",
+      "src/trader/marketdata/universe.py": "6113a4b08077cd6b4afa4912b7708ced8a53faa814a13298168b2aa9ae682b2f",
+      "src/trader/marketdata/refresh.py": "60d6edbae7cfa31d4771a23c5cd6ed4b824b2360ac48c424a17bb2eb4c9319c7",
+      "src/trader/marketdata/supervisor.py": "1513510df467a6c81da7a5a89fd5b48b8c6a459e0a0c574adf16ec8bccdedd5e",
+      "src/trader/marketdata/book_sync.py": "6c7f1e53f4eb96c843186b3b411d4be55aad5a7853aed59094fe5096c73251f8",
+      "src/trader/marketdata/reconcile.py": "b2535aada5415911df4da6cb285a18387cdf7a7292c4014e024fdff53f3c85a2",
+      "src/trader/marketdata/candle_store.py": "19704c8ed24e97e4d00a75cac93e87614e262039c24908e2b6119ce07836ea0b",
+      "src/trader/marketdata/candle_keeper.py": "f38cb23a6cee2862d6589211d6f666f4cdfce4147331b807ef7c9336ec91091c",
+      "src/trader/risk/memory_store.py": "7638f0efda5cbda54b1d89770fa7930c8fefab165028b5354f218c8113cc7028",
+      "src/trader/risk/clock_source.py": "6227d5f69469058a603e7a517325f9fd2da8841f668466848c775382d41b3ec4",
+      ".cache/p4-impl/R11/resume-20261019/source-read-contract.json": "7c00b4365592620e66950c37307c26528d8c3ffb7f23a06931d5970c010a4a31",
+      ".cache/p4-impl/R11/resume-20261019/state-producer-seams-review.json": "6b09c0beedaee16baec3833cd0ebdb9ebd6b5147172658bc2ef5a7cf7aa2a3d5",
+      ".cache/p4-impl/R11/resume-20261019/temporal-compiler-concrete-api.json": "cca8d01c44ffb88c5ea3ee26c6671e281e3d1d322aaaa93319568ab422dfa7bf",
+      "src/trader/admin/ctl/market_history.py": "a2b53da07efd72fb1466696353cce579454d5f3c76e23ec685776ff8a2e38891"
+    }
+  },
+  "confirmed_findings": [
+    {
+      "id": "MS-D01",
+      "status": "RESOLVED_IN_FINAL_API",
+      "trigger": "Known close, before local mirror mutation, reentrant positive selector captures latest closed Root and reads unchanged favorable local data; outer mutation then fails.",
+      "resolution": "Actual fixed producer per-family/key invocation begins before callbacks, clears older completion and installs sticky latest-root closure. Selector can only consume matching real terminal output once; finally clears active bookkeeping only. A selector after abort still cannot reopen.",
+      "refs": [
+        "market-source-native-api.json:native_operation_contract",
+        "src/trader/marketdata/state.py:662",
+        "src/trader/marketdata/state.py:697",
+        "src/trader/marketdata/session.py:884"
+      ]
+    },
+    {
+      "id": "MS-D02",
+      "status": "RESOLVED_IN_FINAL_API",
+      "trigger": "Terminal output-copy callback publishes a real financial/source/clock winner before selector entry; recapturing selector-time Root would hide that race.",
+      "resolution": "Authoritative expected Root is owned by actual invocation BEFORE callback-capable getters/copies; governed/quality begin uses exactly its closed Root. Selector never recaptures/rebases, so wholeRoot CAS returns STALE and discards this completion.",
+      "refs": [
+        "market-source-native-api.json:native_operation_contract.authoritative_root",
+        "market-source-native-api.json:composite_native_capture.root_first"
+      ]
+    },
+    {
+      "id": "MS-D03",
+      "status": "RESOLVED_IN_FINAL_API",
+      "trigger": "Hub/Tracker watch/unwatch changes actual watched/admission without a new UniverseRefresher listing read.",
+      "resolution": "Fixed LISTING family has distinct LISTING_READ and TRACKER_WATCH_ADMISSION scopes. Genuine tracker/Hub terminal updates actual watched/admission only, retaining full Listing/read time and all other fences. Later replan/subscription failure does not falsely complete link/book/candle work.",
+      "refs": [
+        "src/trader/marketdata/session.py:821",
+        "src/trader/marketdata/session.py:833",
+        "src/trader/marketdata/session.py:846",
+        "src/trader/marketdata/universe.py:437",
+        "src/trader/marketdata/universe.py:466",
+        "market-source-native-api.json:actual_completion_hooks[LISTING]"
+      ]
+    },
+    {
+      "id": "MS-D04",
+      "status": "RESOLVED_IN_FINAL_API",
+      "trigger": "Unconditional native candle identity checks would reject legal initial historyNone/sourceNone or external diagnostic source.",
+      "resolution": "Exact internal Store/Keeper/source/retained handler identities apply only to NATIVE; ABSENT and DIAGNOSTIC_ONLY bind honestly with no native bars. Constructor handler setup before bind remains legal absence-only. Only a genuine successful setter completion with original pair may restore NATIVE.",
+      "refs": [
+        "src/trader/marketdata/session.py:736",
+        "src/trader/marketdata/state.py:598",
+        "market-source-native-api.json:candle_binding_contract"
+      ]
+    },
+    {
+      "id": "MS-D05",
+      "status": "RESOLVED_IN_FINAL_API",
+      "trigger": "Using native STALE as legacy local quality INVALIDATED would alter existing local association and stored-object identity even when local predecessor did not change.",
+      "resolution": "Native publication status and existing QualityPublicationStatus remain independent. NativeRoot provenance stays absent after STALE while local ASSOCIATED may remain truthful; actual local predecessor race alone invalidates the legacy association.",
+      "refs": [
+        "market-source-native-api.json:quality_begin_close_transaction.separate_status_domains",
+        "src/trader/marketdata/publisher.py:364"
+      ]
+    }
+  ],
+  "contract_checks": [
+    "One SAME configured native bundle.repository/Root/Lock; no parallel empty repository, donated provider, public generation/hash/DTO or raw-frame installation authority. Every existing finance/clock Root constructor carries market child/fences unchanged.",
+    "All10 families have registered actual producer identity, native invocation/revision/current terminal and strict detached completed point outputs. No fresh getter, queue success, active=False, enum label or new object identity is completion.",
+    "Nested same-key work cannot reopen while outer active, outer abort cannot adopt nested completion, newer/older lineage conflict remains closed until a genuinely later non-overlapping native repair. One-shot publishing status prevents recursive reuse; error/STALE does not retry against newer Root.",
+    "Persistent private family/key/broad-control fences survive unrelated row, full-frame, listing and quality publications. A full quality pass cannot launder an old book/proof/series/link/binding value. Negative, unknown, EXCLUDED and LISTING_UNKNOWN originals remain legal; no all-GREEN threshold.",
+    "Public Frame is detached historical inspection only. Retaining actual historical original rows while SAME private Root/fences mark association unavailable is coherent; a future actual financial/source consumer must consult that SAME Root/fences. No new public availability/ENTRY flag or closure wire schema is inferred.",
+    "Strict complete original native field/type validation precedes default repair/reconstruction; preserve missing/empty/order/skipped/full raw schedules/negative quality and numeric Decimal equivalence. Deep private graphs must not alias caller or independently returned frames.",
+    "All traversal/getters/validation/codecs/full-map/output copies outside publication Lock; bounded prebuilt latest closure node plus immutable shell/one swap inside. Closure is nondroppable against latest Root; allocation failure is not successful closure. No constant latency/memory/performance claim.",
+    "Existing quality M0/laterU and split-floor/history/ask-proof order is preserved; corrected judgmentUTC stays None. Raw REST fetched host times remain HOST_UTC_UNMAPPED, exchange event time stays separate. No collector restamp/current offset conversion/partial temporal certificate.",
+    "Layering stays L0 values/ports/private producer bookkeeping, risk own storage/L0, admin concrete binding; no marketdata-to-risk/admin import. Controlled legacy test Writer stays L0-only and cannot mint native lineage.",
+    "All15 proposed source paths are finite, including3new; existing clock_service.py is unchanged. Constructor inventory/tests are explicit16 proposed test paths; exact aligned final test-plan source review and implementation/runtime proof remain future work.",
+    "Native binding checks actual ready bundle, Clock/service/meter/backend/producer cross-links, once-only before Hub exposure/start. Factory/bind adds no resource creation/I/O/clock reads; existing runtime owns borrowed transports. No aggregate lifetime extension.",
+    "Financial duplicate-before-source/TTL behavior, fullH1/captured-cash/audit bytes and genuine minimal reduction bypass remain unchanged. Existing raw commit is not claimed to implement mandatory source admission."
+  ],
+  "required_meaningful_implementation_controls": [
+    "For each registered family/key: begin close -> reentrant selector -> outer exception/cancellation; then raw selector after abort. Assert sticky closure and no old completion reuse; genuine non-overlapping later terminal must repair only its matching fence.",
+    "Same-key nested/newer completion, older outer completion after nested failure, cross-family/full-quality laundering, consumed/publishing completion reentrancy, and unrelated successful rows preserving unresolved fences.",
+    "Genuine financial/clock/source publication during terminal strict-output copy, before selector called: exact invocation-root CAS must return STALE, no recapture/rebase/partial audit/H1/cash.",
+    "Actual watch/unwatch terminal updates watched/admission with unchanged full Listing/read stamp; copy/replan failure preserves affected connection/book/candle fences and cannot fabricate listing-read completion.",
+    "Real Store+Tracker listing composite midpoints, schedule selected/held mismatch/group paths, current-generation book alignment/proof acceptance and accepted closed/history series; requests/old cached favorable getters are negative controls.",
+    "NATIVE/ABSENT/DIAGNOSTIC_ONLY binding, original internal handler identity versus same-class donor, constructor-before-bind legality, setters before throwing mirrors and failure afterclose.",
+    "Controlled nativeWriter alwaysSTALE preserves genuine local complete ASSOCIATED quality and stored legacy identity; real local invalidation still produces old INVALIDATED status. Include legitimate negative full passes.",
+    "Strict original/default-erasure/bool/enum/extra/nested model forgery, caller/outward alias graphs, oneRow structural sharing, latest closure with real financial winner and honest unknown source times.",
+    "Actual one-root configured native composition, no extra meter/resource allocation, no product/provider callback under Lock, no new public MarketView methods; existing duplicate/minimal reduction controls unchanged."
+  ],
+  "source_ownership_proposal": [
+    "NEW src/trader_domain/market_source.py",
+    "NEW src/trader/risk/market_source.py",
+    "src/trader/risk/memory_store.py",
+    "src/trader/marketdata/state.py",
+    "src/trader/marketdata/publisher.py",
+    "src/trader/marketdata/session.py",
+    "src/trader/marketdata/universe.py",
+    "src/trader/marketdata/refresh.py",
+    "src/trader/marketdata/supervisor.py",
+    "src/trader/marketdata/book_sync.py",
+    "src/trader/marketdata/reconcile.py",
+    "src/trader/marketdata/candle_store.py",
+    "src/trader/marketdata/candle_keeper.py",
+    "NEW src/trader/admin/ctl/market_source.py",
+    "src/trader/admin/ctl/market_real_wiring.py"
+  ],
+  "test_ownership_status": "Recorder owns aligned16-path migration plan; earlier a40 source-read plan is historical and final refreshed test plan is not represented here as read or implemented. Root must settle exact claim/adoption before code.",
+  "unresolved_design_blockers": [],
+  "limits": [
+    "Review clears this finite actual market values/control design only; no implemented source/test/producer hook/runtime acceptance is claimed.",
+    "Historical public Frame alone never authorizes availability, temporal completeness or ENTRY. Required future actual consumer must use SAME private Root/fences.",
+    "Corrected qualityUTC and REST clock mapping, common account/virtual ledger/guard/ceiling/outcome/prelude producers, complete69+P/StageA compiler and mandatory application source/certificate fence remain absent.",
+    "No fullR11/gate/dispatch/durability/P5/performance/aggregate lifetime acceptance. Existing clock-hook OS/dependency debt remains explicit; no new workaround or routine rerun requested.",
+    "All reads and writes were source/cache/JSON/hash/AST only. No source/test/HF/shared-memory/Git/sync/router/network/product imports/calls/checks/tests/runtime."
+  ],
+  "history_note": "No previous independent review pair existed at this exact path before this write. Author preserves original73fa/intermediate47dc and4a23 pairs byte-exact; this review does not overwrite or reconstruct those proposals."
+}

@@ -1,0 +1,111 @@
+line-too-long: Line too long (122 > 100)
+   --> tests\unit\ctl\market_source_support.py:124:101
+    |
+122 |     http.on("/fapi/v1/tradingSchedule", response(raw_body("trading_schedule.json")))
+123 |     for label, prefix in (("fapi", "/fapi"), ("dapi", "/dapi")):
+124 |         http.on(f"{prefix}/v1/exchangeInfo", response(listing_body(label, include_session_groups=include_session_groups)))
+    |                                                                                                     ^^^^^^^^^^^^^^^^^^^^^^
+125 |         http.on(f"{prefix}/v1/ticker/bookTicker", response(raw_body(f"book_tickers_{label}.json")))
+126 |     settings = BinanceReadSettings(
+    |
+
+too-many-statements: Too many statements (64 > 50)
+   --> tests\unit\marketdata\test_owned_source_values.py:322:15
+    |
+320 |     world.load()
+321 |
+322 |     async def scenario() -> None:
+    |               ^^^^^^^^
+323 |         async with native_connections(world) as driver:
+324 |             supervisor = world.hub._supervisor
+    |
+
+line-too-long: Line too long (103 > 100)
+   --> tests\unit\marketdata\test_owned_source_values.py:342:101
+    |
+340 |                         if session is active.session)
+341 |             packet = json.dumps({"stream": active.source.canary,
+342 |                                  "data": top_data(record, 999, world.clock.now_utc_ns() // 1_000_000)})
+    |                                                                                                     ^^^
+343 |             peer.push_text(packet)
+344 |             await driver.settle()
+    |
+
+line-too-long: Line too long (110 > 100)
+   --> tests\unit\marketdata\test_owned_source_values.py:388:101
+    |
+386 |                         if session is active.session)
+387 |             peer.push_text(json.dumps({"stream": active.source.canary,
+388 |                                        "data": top_data(record, 999, world.clock.now_utc_ns() // 1_000_000)}))
+    |                                                                                                     ^^^^^^^^^^
+389 |             await driver.settle()
+390 |             market = world.bundle.repository._capture_root().market
+    |
+
+line-too-long: Line too long (101 > 100)
+   --> tests\unit\marketdata\test_owned_source_values.py:393:101
+    |
+391 |             assert market is not None
+392 |             assert not _market_blocked(market, _SourceFamily.CONNECTION, (runner.name,))
+393 |             restored = next(item for item in world.capture().connections if item.name == runner.name)
+    |                                                                                                     ^
+394 |             assert restored.generation == active.generation
+395 |             assert restored.facts.last_frame_mono_ns is not None
+    |
+
+too-many-statements: Too many statements (61 > 50)
+   --> tests\unit\marketdata\test_owned_source_values.py:408:15
+    |
+406 |     world.http.on("/fapi/v1/depth", response(raw_body("depth_btcusdt_l100.json")))
+407 |
+408 |     async def scenario() -> None:
+    |               ^^^^^^^^
+409 |         async with native_connections(world) as driver:
+410 |             runner = world.hub._supervisor._runners[FSTREAM_PUBLIC]
+    |
+
+line-too-long: Line too long (109 > 100)
+   --> tests\unit\marketdata\test_owned_source_values.py:420:101
+    |
+418 |                     "U": snapshot.last_update_id, "u": snapshot.last_update_id + 1,
+419 |                     "pu": snapshot.last_update_id - 1, "b": [], "a": []}
+420 |             peer = next(session.inner._peer for session in world.streams.logged if session is active.session)
+    |                                                                                                     ^^^^^^^^^
+421 |             peer.push_text(json.dumps({"stream": stream, "data": data}))
+422 |             await driver.settle()
+    |
+
+line-too-long: Line too long (104 > 100)
+   --> tests\unit\marketdata\test_owned_source_values.py:426:101
+    |
+424 |             request = next(item for item in sync.poll(world.clock.monotonic_ns())
+425 |                            if item.symbol == BTC and item.generation == active.generation)
+426 |             sync.snapshot_arrived(request, SnapshotOutcome(snapshot=snapshot, fault=None, elapsed_ns=0))
+    |                                                                                                     ^^^^
+427 |             original = world.hub._store.book_view(BTC, None)
+428 |             assert original is not None
+    |
+
+line-too-long: Line too long (110 > 100)
+   --> tests\unit\marketdata\test_owned_source_values.py:457:101
+    |
+455 |             assert standby.listed.is_set()
+456 |             assert runner._current is active
+457 |             peer = next(session.inner._peer for session in world.streams.logged if session is standby.session)
+    |                                                                                                     ^^^^^^^^^^
+458 |             peer.push_text(json.dumps({"stream": stream, "data": data}))
+459 |             await driver.settle()
+    |
+
+line-too-long: Line too long (104 > 100)
+   --> tests\unit\marketdata\test_owned_source_values.py:462:101
+    |
+460 |             request = next(item for item in sync.poll(world.clock.monotonic_ns())
+461 |                            if item.symbol == BTC and item.generation == standby.generation)
+462 |             sync.snapshot_arrived(request, SnapshotOutcome(snapshot=snapshot, fault=None, elapsed_ns=0))
+    |                                                                                                     ^^^^
+463 |             assert world.hub._store.book_view(BTC, None) == original
+464 |             market = world.bundle.repository._capture_root().market
+    |
+
+Found 13 errors (3 fixed, 10 remaining).

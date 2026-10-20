@@ -1,0 +1,23 @@
+too-many-statements: Too many statements (64 > 50)
+   --> tests\unit\marketdata\test_owned_source_values.py:326:15
+    |
+324 |     world.load()
+325 |
+326 |     async def scenario() -> None:
+    |               ^^^^^^^^
+327 |         async with native_connections(world) as driver:
+328 |             supervisor = world.hub._supervisor
+    |
+
+too-many-statements: Too many statements (61 > 50)
+   --> tests\unit\marketdata\test_owned_source_values.py:426:15
+    |
+424 |     world.http.on("/fapi/v1/depth", response(raw_body("depth_btcusdt_l100.json")))
+425 |
+426 |     async def scenario() -> None:
+    |               ^^^^^^^^
+427 |         async with native_connections(world) as driver:
+428 |             runner = world.hub._supervisor._runners[FSTREAM_PUBLIC]
+    |
+
+Found 2 errors.

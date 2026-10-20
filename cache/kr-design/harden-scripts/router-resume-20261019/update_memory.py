@@ -7,6 +7,34 @@ MEMORY = Path("C:/Users/NSDAA/.claude/projects/C--Users-NSDAA-CRYPTO/memory")
 NOTE = """LATEST 2026-10-19 ROUTER-FIRST RESUME, Codex win-naji/main successor session
 01a15413-2b0a-7552-9ff4-1858db01f3cc, SAME claim/shared files. HOME/CONNECTED,
 user says start router then complete everything; no gate waiver, no new lane/checkout.
+CURRENT 2026-10-20T03:48:30.808070+00:00 ACTIVE native-market component evidence; supersedes prior pending status.
+- ACTIVE R11 native-market component checkpoint 2026-10-20T03:48:30.808070+00:00; SAME win-naji/main/Codex01a15413.
+  Implemented15source/17test, final source15 equal first-runtime originals, native
+  exact producers and source closures on SAME repository; no alternate ledger/backend.
+  Actual first Windows822=818PASS4FAIL/1knownOSdeselected and Linux2895=2891PASS4FAIL
+  remain RED and preserved. Actual three-file test repairs after claim/e30382be/SYNC
+  and rootadoptione2b175a0: duplicateflag+exactreceipt, realcanary-beforepoll, oldRoot
+  arity7 with exact latestmarketidentity (173oldassertions retained,174current).
+  Changedtest staticsPASS; independent repaired32 review82b029c7 and freezer95aae6d9.
+  SECOND freezee7f85c95:933canonical/900protected unchanged,32reviewed,30Win/31Linuxpins.
+  Actual ONLY three complete affected modules rechecked: Windows148PASS20.87s;
+  Linux148PASS27.70s,0FAIL/ERROR/SKIP/deselection on both. Same148caseIDs, same4old
+  failures nowPASS. Linux fixed3.14.8 image/read-only source+PTH, ownedcleanup0;
+  all933before/after/current exact. Root actual rawread evidenceee8fae5e.
+  Joined finite uniquecoverage Windows822/Linux2895; this is NOT a fresh full run
+  and original broad reports stay RED. Old12 migratedsupport/tests347definitions/
+  904assertions AST-exact after only writerkeywords; old typo447/1004 is superseded.
+  SOURCE LIMITS unchanged: originalqualityUTC/RESThostUTC remain unmapped, schedule
+  SESSION child and genuine interleavings may keep scopes closed until later actual
+  native transition; no recapture/retry, getters cannot renew historical evidence.
+  Ready to commit/publish this prerequisite; R11 stays ACTIVE. NEXT continue smallest
+  common nonlive VirtualAccount/financial-source owner on sameRoot, with native
+  config/genesis/time ownership, independent E_mark/E_v histories and fullH1 once.
+  Plans/audits only for that next step; no code yet. Current applicationENTRY,
+  complete69 incl18P/preludes/compiler/temporal/recheck/outcomes/durability/fullgate
+  and mutations remain incomplete. Prior clock-hook CA/entry/Vault and countcompat
+  debts retained. No routerdeploy/newLIVE authority. Continue until actual user cap.
+
 CURRENT 2026-10-20T03:36:41.413773+00:00 ACTIVE actual first-runtime repairs.
 - ACTIVE first-runtime repair claim 2026-10-20T03:36:41.413773+00:00; SAME win-naji/main/Codex01a15413.
   Windows822=818PASS/4FAIL/0ERROR/0SKIP with1 exact prior OS deselection;

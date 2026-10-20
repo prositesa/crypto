@@ -7,7 +7,6 @@ No fcntl stub/implicit Windows skip and no fake successful source/clock authorit
 import asyncio
 import sys
 from collections.abc import Iterator
-from concurrent.futures import ThreadPoolExecutor
 from contextlib import contextmanager
 from dataclasses import dataclass, field
 from decimal import Decimal
@@ -30,7 +29,6 @@ from trader.risk import paper_config as custody
 from trader.risk.memory_store import Committed
 from trader.risk.paper_config import PaperConfigInitialStatus, PaperConfigurationUnavailable
 from trader_domain.clock import NS_PER_MS, NS_PER_S, ClockOffsetState, OffsetReason, SystemClock
-from trader_domain.clock_plan import ClockDependency, check_clock_plan, compile_clock_plan
 from trader_domain.paper_config import (
     PaperConfigAvailability,
     PaperConfigCloseReason,
@@ -373,21 +371,25 @@ def test_capture_duplicate_close_reload_never_renew_time_or_inspect_values() -> 
 
 
 def test_postinstall_real_clock_and_financial_publications_keep_historical_active_custody() -> None:
-    args, transport = _args()
-    runtime = asyncio.run(native.build_virtual_account_runtime(**args))
-    owner, repository = runtime.configuration, runtime.clock_bundle.repository
-    original = owner.capture().activation
-    original_coordinate = owner.capture().current_coordinate
-    repository.clock_source().invalidate()
-    assert owner.capture().availability is PaperConfigAvailability.ACTIVE
-    asyncio.run(runtime.clock_bundle.service.refresh_once())
-    assert isinstance(_publish_actual_reducing_audit(repository), Committed)
-    with _no_new_loader_or_clock_reads():
-        current = owner.capture()
-    assert current.availability is PaperConfigAvailability.ACTIVE
-    assert current.activation == original
-    assert current.current_coordinate.revision > original_coordinate.revision
-    assert len(transport.requests) > 1
+    async def scenario() -> None:
+        args, transport = _args()
+        runtime = await native.build_virtual_account_runtime(**args)
+        owner, repository = runtime.configuration, runtime.clock_bundle.repository
+        assert owner is not None
+        original = owner.capture().activation
+        original_coordinate = owner.capture().current_coordinate
+        repository.clock_source().invalidate()
+        assert owner.capture().availability is PaperConfigAvailability.ACTIVE
+        await runtime.clock_bundle.service.refresh_once()
+        assert isinstance(_publish_actual_reducing_audit(repository), Committed)
+        with _no_new_loader_or_clock_reads():
+            current = owner.capture()
+        assert current.availability is PaperConfigAvailability.ACTIVE
+        assert current.activation == original
+        assert current.current_coordinate.revision > original_coordinate.revision
+        assert len(transport.requests) > 1
+
+    asyncio.run(scenario())
 
 
 def test_outward_activation_mutation_cannot_change_owned_selection_or_final_evidence() -> None:
@@ -414,50 +416,6 @@ def test_genuine_no_trade_alarm_can_date_local_custody_without_entry_health() ->
     )
 
 
-def test_real_stable_clock_match_without_signing_cannot_activate(
-    monkeypatch: pytest.MonkeyPatch,
-    observed_bundles: list[Any],
-) -> None:
-    args, transport = _args()
-    created = observed_bundles
-    original = custody._prepare_config_activation
-    checked = []
-
-    def prepare(owner: Any) -> Any:
-        bundle = created[0]
-        controller = bundle.repository.clock_source()
-        controller.invalidate()
-        cap = bundle.service.policy.max_uncertainty_ms * NS_PER_MS
-        transport.minimum_rtt_ns = cap * 2 + 100 * NS_PER_MS
-        # The previous actual probe is complete. This is a genuine later measurement,
-        # not a donated sample or a structural/fake clock source.
-        with ThreadPoolExecutor(max_workers=1) as workers:
-            workers.submit(lambda: asyncio.run(bundle.service.refresh_once())).result(timeout=15)
-        snapshot = controller.capture().snapshot
-        reading = SystemClock.read_bracket(args["clock"])
-        observation = snapshot.project_bracket(
-            host_utc_ns=reading.host_utc_ns,
-            monotonic_before_ns=reading.monotonic_before_ns,
-            monotonic_after_ns=reading.monotonic_after_ns,
-        )
-        assert not observation.before.estimate.usable_for_signing
-        assert not observation.after.estimate.usable_for_signing
-        plan = compile_clock_plan(
-            snapshot, reference=reading, dependency=ClockDependency.SELECTED_BRANCH
-        )
-        match = check_clock_plan(plan, reading=reading)
-        assert isinstance(match, tuple)
-        assert match[2] >= cap
-        checked.append(match)
-        return original(owner)
-
-    monkeypatch.setattr(custody, "_prepare_config_activation", prepare)
-    with pytest.raises(PaperConfigurationUnavailable):
-        asyncio.run(native.build_virtual_account_runtime(**args))
-    assert checked
-    repository = created[0].repository
-    assert repository.virtual_account(RiskBook.PAPER).capture() is not None
-    assert repository.paper_configuration(RiskBook.PAPER).capture().activation is None
 
 
 def test_lost_caller_response_recovers_only_original_installed_activation(

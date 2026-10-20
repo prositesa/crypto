@@ -1,0 +1,46 @@
+WITHDRAWN BEFORE EXECUTION. ReadClient one instance/one eventloop constraint makes this reprobe unsupported. Preserve as rejected recipe; it is not an active candidate test.
+
+def test_real_stable_clock_match_without_signing_cannot_activate(
+    monkeypatch: pytest.MonkeyPatch,
+    observed_bundles: list[Any],
+) -> None:
+    args, transport = _args()
+    created = observed_bundles
+    original = custody._prepare_config_activation
+    checked = []
+
+    def prepare(owner: Any) -> Any:
+        bundle = created[0]
+        controller = bundle.repository.clock_source()
+        controller.invalidate()
+        cap = bundle.service.policy.max_uncertainty_ms * NS_PER_MS
+        transport.minimum_rtt_ns = cap * 2 + 100 * NS_PER_MS
+        # The previous actual probe is complete. This is a genuine later measurement,
+        # not a donated sample or a structural/fake clock source.
+        with ThreadPoolExecutor(max_workers=1) as workers:
+            workers.submit(lambda: asyncio.run(bundle.service.refresh_once())).result(timeout=15)
+        snapshot = controller.capture().snapshot
+        reading = SystemClock.read_bracket(args["clock"])
+        observation = snapshot.project_bracket(
+            host_utc_ns=reading.host_utc_ns,
+            monotonic_before_ns=reading.monotonic_before_ns,
+            monotonic_after_ns=reading.monotonic_after_ns,
+        )
+        assert not observation.before.estimate.usable_for_signing
+        assert not observation.after.estimate.usable_for_signing
+        plan = compile_clock_plan(
+            snapshot, reference=reading, dependency=ClockDependency.SELECTED_BRANCH
+        )
+        match = check_clock_plan(plan, reading=reading)
+        assert isinstance(match, tuple)
+        assert match[2] >= cap
+        checked.append(match)
+        return original(owner)
+
+    monkeypatch.setattr(custody, "_prepare_config_activation", prepare)
+    with pytest.raises(PaperConfigurationUnavailable):
+        asyncio.run(native.build_virtual_account_runtime(**args))
+    assert checked
+    repository = created[0].repository
+    assert repository.virtual_account(RiskBook.PAPER).capture() is not None
+    assert repository.paper_configuration(RiskBook.PAPER).capture().activation is None

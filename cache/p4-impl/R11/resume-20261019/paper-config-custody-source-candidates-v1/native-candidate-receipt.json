@@ -1,0 +1,48 @@
+{
+  "status": "CACHE_ONLY_REVIEW_CANDIDATE_NOT_ADOPTED_NOT_RUNTIME_TESTED",
+  "candidate": {
+    "path": ".cache/p4-impl/R11/resume-20261019/paper-config-custody-source-candidates-v1/src/trader/admin/ctl/virtual_account.py",
+    "bytes": 34763,
+    "sha256": "d238e63f4c88493b8f9304b9f043c99a9cb4a64e7487026c4f4eb680c700de2b"
+  },
+  "target": "src/trader/admin/ctl/virtual_account.py",
+  "targetPin": {
+    "bytes": 9563,
+    "sha256": "311569f78a2075d755008d7ad95c182045ef28d6a813e3640f8fd545c19bfc04"
+  },
+  "api": {
+    "path": ".cache/p4-impl/R11/resume-20261019/paper-config-custody-implementation-api-v1.md",
+    "sha256": "7aaecb738832cc1c589efe3529252ec447b67b9954108f8d0ffb3304d71d7645"
+  },
+  "checks": [
+    {
+      "kind": "Python3.14 syntax only",
+      "command": "C:/Python314/python.exe -I -m py_compile <candidate>",
+      "exitCode": 0,
+      "productImports": false
+    },
+    {
+      "kind": "Ruff actual target context",
+      "command": ".venv/Scripts/ruff.exe check --no-cache --output-format json --stdin-filename src/trader/admin/ctl/virtual_account.py - < <candidate>",
+      "exitCode": 0,
+      "diagnostics": 0
+    },
+    {
+      "kind": "Ruff format",
+      "exitCode": 0,
+      "result": "unchanged after precise native binding annotations"
+    }
+  ],
+  "constraints": {
+    "trackedSourceEdits": 0,
+    "trackedTestEdits": 0,
+    "functionalTests": 0,
+    "productRuntimeImports": 0,
+    "adopted": false
+  },
+  "remaining": [
+    "Independent native source review and risk bridge alignment",
+    "Whole finite-source integration mypy and meaningful native tests after claim/adoption",
+    "Maintenance GREEN and continuity publication are owned by root"
+  ]
+}

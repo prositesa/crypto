@@ -1,0 +1,84 @@
+typing-only-standard-library-import: Move standard library import `collections.abc.Callable` into a type-checking block
+  --> .cache\p4-impl\R11\resume-20261019\paper-config-risk-candidate-v1\statics-20261020T175103266782Z\package\trader\risk\paper_config.py:10:29
+   |
+ 8 | from __future__ import annotations
+ 9 |
+10 | from collections.abc import Callable, Mapping
+   |                             ^^^^^^^^
+11 | from dataclasses import dataclass, fields, is_dataclass
+12 | from decimal import Decimal
+   |
+help: Move into type-checking block
+
+typing-only-standard-library-import: Move standard library import `collections.abc.Mapping` into a type-checking block
+  --> .cache\p4-impl\R11\resume-20261019\paper-config-risk-candidate-v1\statics-20261020T175103266782Z\package\trader\risk\paper_config.py:10:39
+   |
+ 8 | from __future__ import annotations
+ 9 |
+10 | from collections.abc import Callable, Mapping
+   |                                       ^^^^^^^
+11 | from dataclasses import dataclass, fields, is_dataclass
+12 | from decimal import Decimal
+   |
+help: Move into type-checking block
+
+unsorted-imports: [*] Import block is un-sorted or un-formatted
+   --> .cache\p4-impl\R11\resume-20261019\paper-config-risk-candidate-v1\statics-20261020T175103266782Z\package\trader\risk\paper_config.py:485:9
+    |
+484 |       def __init__(self, repository: MemoryRiskRepository, book: RiskBook) -> None:
+485 | /         from trader.risk.memory_store import MemoryRiskRepository, _Book, _Root  # noqa: PLC0415
+486 | |         from trader.risk.virtual_account import _OwnedVirtual, _copy_receipt  # noqa: PLC0415
+    | |____________________________________________________________________________^
+487 |
+488 |           if (
+    |
+help: Organize imports
+    |
+485 |         from trader.risk.memory_store import MemoryRiskRepository, _Book, _Root  # noqa: PLC0415
+    -         from trader.risk.virtual_account import _OwnedVirtual, _copy_receipt  # noqa: PLC0415
+486 +         from trader.risk.virtual_account import _copy_receipt, _OwnedVirtual  # noqa: PLC0415
+487 |
+    |
+
+private-member-access: Private member accessed: `_clock_controller`
+   --> .cache\p4-impl\R11\resume-20261019\paper-config-risk-candidate-v1\statics-20261020T175103266782Z\package\trader\risk\paper_config.py:542:34
+    |
+540 |         if (
+541 |             load.genesis is not virtual.receipt
+542 |             or load.clock is not repository._clock_controller._clock
+    |                                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+543 |         ):  # noqa: SLF001
+544 |             raise PaperConfigurationUnavailable(
+    |
+
+private-member-access: Private member accessed: `_clock`
+   --> .cache\p4-impl\R11\resume-20261019\paper-config-risk-candidate-v1\statics-20261020T175103266782Z\package\trader\risk\paper_config.py:542:34
+    |
+540 |         if (
+541 |             load.genesis is not virtual.receipt
+542 |             or load.clock is not repository._clock_controller._clock
+    |                                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+543 |         ):  # noqa: SLF001
+544 |             raise PaperConfigurationUnavailable(
+    |
+
+unused-noqa: [*] Unused `noqa` directive (unused: `SLF001`)
+   --> .cache\p4-impl\R11\resume-20261019\paper-config-risk-candidate-v1\statics-20261020T175103266782Z\package\trader\risk\paper_config.py:543:13
+    |
+541 |             load.genesis is not virtual.receipt
+542 |             or load.clock is not repository._clock_controller._clock
+543 |         ):  # noqa: SLF001
+    |             ^^^^^^^^^^^^^^
+544 |             raise PaperConfigurationUnavailable(
+545 |                 "native configuration originals belong to another owner"
+    |
+help: Remove unused `noqa` directive
+    |
+542 |             or load.clock is not repository._clock_controller._clock
+    -         ):  # noqa: SLF001
+543 +         ):
+544 |             raise PaperConfigurationUnavailable(
+    |
+
+Found 6 errors.
+[*] 2 fixable with the `--fix` option (2 hidden fixes can be enabled with the `--unsafe-fixes` option).

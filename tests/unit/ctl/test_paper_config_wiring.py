@@ -10,6 +10,7 @@ from collections.abc import Iterator
 from contextlib import contextmanager
 from dataclasses import dataclass, field, replace
 from decimal import Decimal
+from types import SimpleNamespace
 from typing import TYPE_CHECKING, Any, Literal
 
 import pytest
@@ -755,3 +756,515 @@ def test_postprepare_cutset_replacement_cannot_hide_actual_field_substitution(
     assert view.availability is PaperConfigAvailability.UNAVAILABLE
     assert view.activation is None
     assert view.unavailable_reason is PaperConfigUnavailableReason.ATTEMPT_FAILED
+
+
+@pytest.mark.parametrize(
+    "dispatch",
+    ["class-register", "class-activate", "instance-register", "instance-activate"],
+)
+def test_actual_transport_owner_dispatch_substitution_cannot_return_false_ready(
+    dispatch: str,
+    monkeypatch: pytest.MonkeyPatch,
+    observed_bundles: list[Any],
+) -> None:
+    args, transport = _args()
+    original_send = transport.send
+    invoked = []
+    changed = []
+
+    def donated(*_args: Any, **_kwargs: Any) -> Any:
+        invoked.append(True)
+        return SimpleNamespace(status=PaperConfigInitialStatus.INSTALLED)
+
+    with monkeypatch.context() as mutation:
+
+        async def send(request: HttpRequest, deadlines: Deadlines) -> HttpResponse:
+            repository = observed_bundles[0].repository
+            owner = repository._paper_configurations[RiskBook.PAPER]
+            assert type(owner) is PaperConfigurationOwner
+            method = (
+                "_register_native" if dispatch.endswith("register") else "_activate_initial_native"
+            )
+            target = PaperConfigurationOwner if dispatch.startswith("class") else owner
+            mutation.setattr(target, method, donated)
+            changed.append(owner)
+            return await original_send(request, deadlines)
+
+        mutation.setattr(transport, "send", send)
+        with pytest.raises(PaperConfigurationUnavailable):
+            asyncio.run(native.build_virtual_account_runtime(**args))
+    assert changed
+    assert invoked == []
+    assert len(transport.requests) == 1
+    assert not transport.closed
+    repository = observed_bundles[0].repository
+    assert repository.virtual_account(RiskBook.PAPER).capture() is None
+    assert repository.paper_configuration(RiskBook.PAPER) is None
+
+
+@pytest.mark.parametrize(
+    "field_name",
+    [
+        "_repository",
+        "_book",
+        "_shells",
+        "_core_guards",
+        "_control_guards",
+        "_core_check",
+        "_dispatch",
+        "__dict__",
+    ],
+)
+def test_actual_transport_owner_stable_storage_cannot_be_donated(
+    field_name: str,
+    monkeypatch: pytest.MonkeyPatch,
+    observed_bundles: list[Any],
+) -> None:
+    args, transport = _args()
+    original_send = transport.send
+    changed = []
+    invoked = []
+
+    def donated(*_args: Any, **_kwargs: Any) -> bool:
+        invoked.append(True)
+        return True
+
+    with monkeypatch.context() as mutation:
+
+        async def send(request: HttpRequest, deadlines: Deadlines) -> HttpResponse:
+            owner = observed_bundles[0].repository._paper_configurations[RiskBook.PAPER]
+            if field_name == "__dict__":
+                replacement: Any = dict(vars(owner))
+                assert replacement is not vars(owner)
+            elif field_name in ("_core_guards", "_control_guards"):
+                replacement = ()
+            elif field_name == "_core_check":
+                replacement = donated
+            else:
+                replacement = object()
+            mutation.setattr(owner, field_name, replacement)
+            changed.append(owner)
+            return await original_send(request, deadlines)
+
+        mutation.setattr(transport, "send", send)
+        with pytest.raises(PaperConfigurationUnavailable):
+            asyncio.run(native.build_virtual_account_runtime(**args))
+    assert changed
+    assert invoked == []
+    assert len(transport.requests) == 1
+    assert not transport.closed
+    repository = observed_bundles[0].repository
+    assert repository.virtual_account(RiskBook.PAPER).capture() is None
+    assert repository.paper_configuration(RiskBook.PAPER) is None
+
+
+@pytest.mark.parametrize("scope", ["class", "instance"])
+@pytest.mark.parametrize(
+    "helper", ["_prepare", "_registered_in", "_publish_initial", "_historical_result", "_retire"]
+)
+def test_actual_initial_owner_helper_substitution_never_executes_even_if_it_would_restore_identity(
+    scope: str,
+    helper: str,
+    monkeypatch: pytest.MonkeyPatch,
+    observed_bundles: list[Any],
+) -> None:
+    args, transport = _args()
+    original_prepare = custody._prepare_config_activation
+    invoked = []
+    changed = []
+
+    with monkeypatch.context() as mutation:
+
+        def prepare(owner: Any) -> Any:
+            before_canonical = helper in ("_prepare", "_registered_in")
+            prepared = None if before_canonical else original_prepare(owner)
+            target = PaperConfigurationOwner if scope == "class" else owner
+            original = getattr(target, helper)
+
+            def donated(*_args: Any, **_kwargs: Any) -> Any:
+                invoked.append(True)
+                # A final identity check alone must not be the only fence: a
+                # donated function can restore the original before returning.
+                if scope == "class":
+                    mutation.setattr(target, helper, original)
+                else:
+                    delattr(target, helper)
+                return SimpleNamespace(status=PaperConfigInitialStatus.INSTALLED)
+
+            mutation.setattr(target, helper, donated)
+            changed.append(owner)
+            return original_prepare(owner) if before_canonical else prepared
+
+        mutation.setattr(custody, "_prepare_config_activation", prepare)
+        with pytest.raises(PaperConfigurationUnavailable):
+            asyncio.run(native.build_virtual_account_runtime(**args))
+    assert changed
+    assert invoked == []
+    assert not transport.closed
+    repository = observed_bundles[0].repository
+    assert repository.virtual_account(RiskBook.PAPER).capture() is not None
+    owner = repository.paper_configuration(RiskBook.PAPER)
+    assert owner is not None
+    view = owner.capture()
+    assert view.availability is PaperConfigAvailability.UNAVAILABLE
+    assert view.activation is None
+
+
+@pytest.mark.parametrize(
+    "helper", ["_prepare", "_registered_in", "_publish_initial", "_historical_result", "_retire"]
+)
+def test_historical_duplicate_uses_held_helpers_without_source_or_clock_checks(
+    helper: str,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    args, _transport = _args()
+    runtime = asyncio.run(native.build_virtual_account_runtime(**args))
+    owner = _configuration(runtime)
+    activation = owner.capture().activation
+    assert activation is not None
+    original_activate = PaperConfigurationOwner._activate_initial_native
+    invoked = []
+
+    def donated(*_args: Any, **_kwargs: Any) -> Any:
+        invoked.append(True)
+        raise AssertionError("historical duplicate must use original held helpers")
+
+    with monkeypatch.context() as mutation:
+        mutation.setattr(owner, helper, donated)
+        with _no_new_loader_or_clock_reads():
+            duplicate = original_activate(owner)
+    assert invoked == []
+    assert duplicate.status is PaperConfigInitialStatus.ORIGINAL_DUPLICATE
+    assert duplicate.activation == activation
+
+
+def test_actual_transport_graph_validate_shadow_never_executes_or_restores_itself(
+    monkeypatch: pytest.MonkeyPatch,
+    observed_bundles: list[Any],
+) -> None:
+    args, transport = _args()
+    original_send = transport.send
+    original_graph_kind = native._NativeClockGraph
+    original_code = original_graph_kind.__init__.__code__
+    previous = sys.getprofile()
+    graphs = []
+    invoked = []
+    changed = []
+
+    def observe(frame: Any, event: ProfileEvent, argument: Any) -> None:
+        if event == "return" and frame.f_code is original_code:
+            graph = frame.f_locals["self"]
+            assert type(graph) is original_graph_kind
+            graphs.append(graph)
+        if previous is not None:
+            previous(frame, event, argument)
+
+    with monkeypatch.context() as mutation:
+
+        async def send(request: HttpRequest, deadlines: Deadlines) -> HttpResponse:
+            assert len(graphs) == 1
+            graph = graphs[0]
+
+            def donated() -> None:
+                invoked.append(True)
+                # A later identity check would miss this restoration.
+                delattr(graph, "validate")
+
+            mutation.setattr(graph, "validate", donated)
+            changed.append(graph)
+            return await original_send(request, deadlines)
+
+        mutation.setattr(transport, "send", send)
+        sys.setprofile(observe)
+        try:
+            with pytest.raises(PaperConfigurationUnavailable):
+                asyncio.run(native.build_virtual_account_runtime(**args))
+        finally:
+            sys.setprofile(previous)
+    assert changed
+    assert invoked == []
+    assert len(transport.requests) == 1
+    assert not transport.closed
+    repository = observed_bundles[0].repository
+    assert repository.virtual_account(RiskBook.PAPER).capture() is None
+    assert repository.paper_configuration(RiskBook.PAPER) is None
+
+
+@pytest.mark.parametrize("donation", ["cloned-dispatch", "donor-publish"])
+def test_original_dispatch_metadata_cannot_be_replaced_during_actual_loader_completion(
+    donation: str,
+    monkeypatch: pytest.MonkeyPatch,
+    observed_bundles: list[Any],
+) -> None:
+    args, transport = _args()
+    original_load_code = native._BUILD_SETTINGS_NATIVE.__code__
+    previous = sys.getprofile()
+    changed = []
+    invoked = []
+
+    def donated(*_args: Any, **_kwargs: Any) -> Any:
+        invoked.append(True)
+        return SimpleNamespace(status=PaperConfigInitialStatus.INSTALLED)
+
+    with monkeypatch.context() as mutation:
+
+        def observe(frame: Any, event: ProfileEvent, argument: Any) -> None:
+            if event == "return" and frame.f_code is original_load_code:
+                original = custody._OWNER_DISPATCH_NATIVE
+                replacement = (
+                    replace(original)
+                    if donation == "cloned-dispatch"
+                    else replace(original, publish=donated)
+                )
+                assert replacement is not original
+                mutation.setattr(custody, "_OWNER_DISPATCH_NATIVE", replacement)
+                changed.append(replacement)
+            if previous is not None:
+                previous(frame, event, argument)
+
+        sys.setprofile(observe)
+        try:
+            with pytest.raises(PaperConfigurationUnavailable):
+                asyncio.run(native.build_virtual_account_runtime(**args))
+        finally:
+            sys.setprofile(previous)
+    assert changed
+    assert invoked == []
+    assert transport.requests == []
+    assert not transport.closed
+    repository = observed_bundles[0].repository
+    assert repository.virtual_account(RiskBook.PAPER).capture() is None
+    assert repository.paper_configuration(RiskBook.PAPER) is None
+
+
+def test_canonical_prepare_rejects_self_restoring_dispatch_core_before_invocation(
+    monkeypatch: pytest.MonkeyPatch,
+    observed_bundles: list[Any],
+) -> None:
+    args, transport = _args()
+    original_prepare = custody._prepare_config_activation
+    original_dispatch = custody._OWNER_DISPATCH_NATIVE
+    invoked = []
+    changed = []
+
+    with monkeypatch.context() as mutation:
+
+        def donated(*_args: Any, **_kwargs: Any) -> bool:
+            invoked.append(True)
+            # Current-global identity checks after this callback would miss it.
+            mutation.setattr(custody, "_OWNER_DISPATCH_NATIVE", original_dispatch)
+            return True
+
+        def prepare(owner: Any) -> Any:
+            replacement = replace(original_dispatch, core=donated)
+            assert replacement is not original_dispatch
+            mutation.setattr(custody, "_OWNER_DISPATCH_NATIVE", replacement)
+            changed.append(replacement)
+            return original_prepare(owner)
+
+        mutation.setattr(custody, "_prepare_config_activation", prepare)
+        with pytest.raises(PaperConfigurationUnavailable):
+            asyncio.run(native.build_virtual_account_runtime(**args))
+    assert changed
+    assert invoked == []
+    assert not transport.closed
+    repository = observed_bundles[0].repository
+    assert repository.virtual_account(RiskBook.PAPER).capture() is not None
+    owner = repository.paper_configuration(RiskBook.PAPER)
+    assert owner is not None
+    view = owner.capture()
+    assert view.availability is PaperConfigAvailability.UNAVAILABLE
+    assert view.activation is None
+
+
+def test_postprepare_owner_core_checker_donor_cannot_execute_during_retirement(
+    monkeypatch: pytest.MonkeyPatch,
+    observed_bundles: list[Any],
+) -> None:
+    args, transport = _args()
+    original_prepare = custody._prepare_config_activation
+    invoked = []
+    changed = []
+
+    with monkeypatch.context() as mutation:
+
+        def prepare(owner: Any) -> Any:
+            prepared = original_prepare(owner)
+            original_core = owner._core_check
+
+            def donated(*_args: Any, **_kwargs: Any) -> bool:
+                invoked.append(True)
+                mutation.setattr(owner, "_core_check", original_core)
+                return True
+
+            mutation.setattr(owner, "_core_check", donated)
+            changed.append(owner)
+            return prepared
+
+        mutation.setattr(custody, "_prepare_config_activation", prepare)
+        with pytest.raises(PaperConfigurationUnavailable):
+            asyncio.run(native.build_virtual_account_runtime(**args))
+    assert changed
+    assert invoked == []
+    assert not transport.closed
+    repository = observed_bundles[0].repository
+    assert repository.virtual_account(RiskBook.PAPER).capture() is not None
+    owner = repository.paper_configuration(RiskBook.PAPER)
+    assert owner is not None
+    view = owner.capture()
+    assert view.availability is PaperConfigAvailability.UNAVAILABLE
+    assert view.activation is None
+
+
+@pytest.mark.parametrize("operation", ["capture", "close", "duplicate"])
+def test_historical_control_uses_original_core_without_invoking_replaced_owner_checker(
+    operation: str,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    args, _transport = _args()
+    runtime = asyncio.run(native.build_virtual_account_runtime(**args))
+    owner = _configuration(runtime)
+    original_activate = PaperConfigurationOwner._activate_initial_native
+    invoked = []
+
+    def donated(*_args: Any, **_kwargs: Any) -> bool:
+        invoked.append(True)
+        raise AssertionError("historical control must use original core checker")
+
+    with monkeypatch.context() as mutation:
+        mutation.setattr(owner, "_core_check", donated)
+        with _no_new_loader_or_clock_reads():
+            if operation == "capture":
+                assert owner.capture().availability is PaperConfigAvailability.ACTIVE
+            elif operation == "close":
+                assert (
+                    owner.close(PaperConfigCloseReason.SOURCE_LOST).availability
+                    is PaperConfigAvailability.CLOSED
+                )
+            else:
+                assert (
+                    original_activate(owner).status is PaperConfigInitialStatus.ORIGINAL_DUPLICATE
+                )
+    assert invoked == []
+
+
+@pytest.mark.parametrize("field_name", ["_core_guards", "_repository", "__getattribute__"])
+def test_canonical_owner_class_field_substitution_is_rejected_before_any_getter(
+    field_name: str,
+    monkeypatch: pytest.MonkeyPatch,
+    observed_bundles: list[Any],
+) -> None:
+    args, transport = _args()
+    original_prepare = custody._prepare_config_activation
+    invoked = []
+    changed = []
+
+    with monkeypatch.context() as mutation:
+
+        def donated(*_args: Any, **_kwargs: Any) -> Any:
+            invoked.append(True)
+            raise AssertionError("owner native class field getter must not execute")
+
+        def prepare(owner: Any) -> Any:
+            replacement = donated if field_name == "__getattribute__" else property(donated)
+            mutation.setattr(PaperConfigurationOwner, field_name, replacement, raising=False)
+            changed.append(field_name)
+            return original_prepare(owner)
+
+        mutation.setattr(custody, "_prepare_config_activation", prepare)
+        with pytest.raises(PaperConfigurationUnavailable):
+            asyncio.run(native.build_virtual_account_runtime(**args))
+    assert changed
+    assert invoked == []
+    assert not transport.closed
+    repository = observed_bundles[0].repository
+    assert repository.virtual_account(RiskBook.PAPER).capture() is not None
+    owner = repository.paper_configuration(RiskBook.PAPER)
+    assert owner is not None
+    view = owner.capture()
+    assert view.availability is PaperConfigAvailability.UNAVAILABLE
+    assert view.activation is None
+
+
+def test_original_native_finish_retires_actual_source_without_executing_replaced_method(
+    monkeypatch: pytest.MonkeyPatch,
+    observed_bundles: list[Any],
+) -> None:
+    args, transport = _args()
+    original_prepare = custody._prepare_config_activation
+    invoked = []
+    changed = []
+
+    def donated(_source: Any) -> None:
+        invoked.append(True)
+
+    with monkeypatch.context() as mutation:
+
+        def prepare(owner: Any) -> Any:
+            prepared = original_prepare(owner)
+            mutation.setattr(native._NativePaperConfiguration, "finish", donated)
+            changed.append(owner)
+            return prepared
+
+        mutation.setattr(custody, "_prepare_config_activation", prepare)
+        with pytest.raises(PaperConfigurationUnavailable):
+            asyncio.run(native.build_virtual_account_runtime(**args))
+    assert changed
+    assert invoked == []
+    assert not transport.closed
+    repository = observed_bundles[0].repository
+    assert repository.virtual_account(RiskBook.PAPER).capture() is not None
+    owner = repository.paper_configuration(RiskBook.PAPER)
+    assert owner is not None
+    load = owner._load
+    assert load is not None
+    producer = load.producer
+    assert type(producer) is native._NativePaperConfiguration
+    assert producer.alive is False
+    assert producer.stage == "ENDED"
+    assert owner.capture().activation is None
+
+
+@pytest.mark.parametrize("target", ["__setattr__", "alive", "stage"])
+def test_original_native_finalizer_bypasses_postprepare_setter_and_field_descriptors(
+    target: str,
+    monkeypatch: pytest.MonkeyPatch,
+    observed_bundles: list[Any],
+) -> None:
+    args, transport = _args()
+    original_prepare = custody._prepare_config_activation
+    original_kind = native._NativePaperConfiguration
+    original_descriptor = original_kind.__dict__["__dict__"]
+    invoked = []
+    storages = []
+
+    with monkeypatch.context() as mutation:
+
+        def donated(*_args: Any, **_kwargs: Any) -> Any:
+            invoked.append(True)
+            raise AssertionError("retirement must not dispatch replaced native storage access")
+
+        def prepare(owner: Any) -> Any:
+            prepared = original_prepare(owner)
+            producer = owner._load.producer
+            assert type(producer) is original_kind
+            storage = original_descriptor.__get__(producer, original_kind)
+            assert type(storage) is dict
+            storages.append(storage)
+            replacement = donated if target == "__setattr__" else property(donated, donated)
+            mutation.setattr(original_kind, target, replacement, raising=False)
+            return prepared
+
+        mutation.setattr(custody, "_prepare_config_activation", prepare)
+        with pytest.raises(PaperConfigurationUnavailable):
+            asyncio.run(native.build_virtual_account_runtime(**args))
+    assert invoked == []
+    assert len(storages) == 1
+    assert storages[0]["alive"] is False
+    assert storages[0]["stage"] == "ENDED"
+    assert not transport.closed
+    repository = observed_bundles[0].repository
+    assert repository.virtual_account(RiskBook.PAPER).capture() is not None
+    owner = repository.paper_configuration(RiskBook.PAPER)
+    assert owner is not None
+    assert owner.capture().activation is None

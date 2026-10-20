@@ -1,0 +1,108 @@
+{
+  "utc": "2026-10-20T00:54:01.965038+00:00",
+  "scope": "OWNED11_STATICS_ONLY_NO_RUNTIME",
+  "before": {
+    "src/trader_domain/clock_service.py": "0fdfc54c104e5c7560636420c52ec8f4302a1f831e37a7939a4188dfa411f81f",
+    "src/trader/admin/ctl/clock_service.py": "b8e54caa64b4eaf7a54a85cde42d5be8e1a2d865ece35d745a2a716ceb6df161",
+    "src/trader/adapters/binance/client.py": "d5e79d2e5d721b6f52ff30d4e7ee592859a44dbf4f1e882b95d6d63eeff43625",
+    "src/trader/adapters/base/transport/signing.py": "8a2ebc9e0eb5a45440796a7f3d89fefa13d1c2197caf0ba80859d4582e605f8e",
+    "src/trader/adapters/binance/adapter.py": "e29e4f759998d3d3e46b81eeb8c10b0a45452d186c2db0e5c44cb80f79c8faae",
+    "src/trader/adapters/binance/market_client.py": "a3963b3f5587c4411d1062eabce09752ec00fdad00f5b903cec0d70cbc5f5411",
+    "src/trader/marketdata/restmeter.py": "10832d09867e36d1453b477284fc972bd6e5767832a80721af28373fd43810d6",
+    "src/trader/marketdata/clock_sync.py": "6898301f1d48f18981770e3a3dc7f80be6311b73a7672ecdb7106f131c076c95",
+    "src/trader/marketdata/session.py": "453c63fad517d6413805632da2b73c6eafde70c57614f0a50d010b9f368308dc",
+    "src/trader/admin/ctl/market_real_wiring.py": "bac64e66fb1a842d14e6f3123755843028ba287c68e3b82624f644c9a271c28a",
+    "src/trader/admin/ctl/real_wiring.py": "a45c804a0f4621c8cb8d311271a5c480f74306fa0e90ba2aa879cd6a7ca70ea6"
+  },
+  "checks": {
+    "ruff": {
+      "argv": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+        "-I",
+        "-m",
+        "ruff",
+        "check",
+        "--no-cache",
+        "src/trader_domain/clock_service.py",
+        "src/trader/admin/ctl/clock_service.py",
+        "src/trader/adapters/binance/client.py",
+        "src/trader/adapters/base/transport/signing.py",
+        "src/trader/adapters/binance/adapter.py",
+        "src/trader/adapters/binance/market_client.py",
+        "src/trader/marketdata/restmeter.py",
+        "src/trader/marketdata/clock_sync.py",
+        "src/trader/marketdata/session.py",
+        "src/trader/admin/ctl/market_real_wiring.py",
+        "src/trader/admin/ctl/real_wiring.py"
+      ],
+      "exit_code": 1,
+      "stdout": "unsorted-imports: [*] Import block is un-sorted or un-formatted\n   --> src\\trader\\adapters\\binance\\adapter.py:43:1\n    |\n 41 |   \"\"\"\n 42 |\n 43 | / from collections.abc import Awaitable, Callable, Mapping\n 44 | | from dataclasses import dataclass\n 45 | | from types import MappingProxyType\n 46 | | from typing import Final\n 47 | |\n 48 | | from pydantic import TypeAdapter, ValidationError\n 49 | |\n 50 | | from trader.adapters.base.capabilities import AdapterCapabilities\n 51 | | from trader.adapters.base.interface import ReadDiagnostics, UnknownValue\n 52 | | from trader.adapters.base.transport import (\n 53 | |     HttpSession,\n 54 | |     HttpTransport,\n 55 | |     RequestRefusedError,\n 56 | |     Secret,\n 57 | |     SessionTransport,\n 58 | |     SigningKey,\n 59 | | )\n 60 | | from trader.adapters.binance.budget import BudgetSnapshot, WeightBudget\n 61 | | from trader.adapters.binance.client import ReadClient, local_outcome\n 62 | | from trader.adapters.binance.endpoints import (\n 63 | |     ACCOUNT,\n 64 | |     ACCOUNT_CONFIG,\n 65 | |     API_RESTRICTIONS,\n 66 | |     API_TRADING_STATUS,\n 67 | |     BALANCE,\n 68 | |     BOOK_TICKER,\n 69 | |     COIN_M_OPEN_ORDERS,\n 70 | |     COIN_M_POSITION_RISK,\n 71 | |     COMMISSION_RATE,\n 72 | |     EXCHANGE_INFO,\n 73 | |     MULTI_ASSETS_MODE,\n 74 | |     POSITION_MODE,\n 75 | |     POSITION_RISK,\n 76 | |     SERVER_TIME,\n 77 | |     SYMBOL_CONFIG,\n 78 | |     SYMBOL_PARAM,\n 79 | |     WORKING_ALGO_ORDERS,\n 80 | |     WORKING_ORDERS,\n 81 | |     HostKind,\n 82 | |     ReadEndpoint,\n 83 | | )\n 84 | | from trader.adapters.binance.models import (\n 85 | |     CommissionRate,\n 86 | |     ExchangeInfoReport,\n 87 | |     MultiAssetsMode,\n 88 | |     PositionMode,\n 89 | |     UnknownEnumValue,\n 90 | | )\n 91 | | from trader.adapters.binance.parse_account import (\n 92 | |     parse_account,\n 93 | |     parse_account_config,\n 94 | |     parse_api_restrictions,\n 95 | |     parse_api_trading_status,\n 96 | |     parse_balances,\n 97 | |     parse_commission_rate,\n 98 | |     parse_multi_assets_mode,\n 99 | |     parse_position_mode,\n100 | |     parse_positions,\n101 | |     parse_symbol_configs,\n102 | | )\n103 | | from trader.adapters.binance.parse_coin_m import parse_coin_m_holdings\n104 | | from trader.adapters.binance.parse_market import (\n105 | |     parse_book_tickers,\n106 | |     parse_exchange_info,\n107 | |     parse_server_time,\n108 | | )\n109 | | from trader.adapters.binance.parse_orders import (\n110 | |     combine_working_orders,\n111 | |     parse_algo_orders,\n112 | |     parse_orders,\n113 | | )\n114 | | from trader.adapters.binance.parsing import ParseContext, ParseFailure\n115 | | from trader.adapters.binance.settings import BinanceReadSettings\n116 | | from trader_domain.clock import (\n117 | |     NS_PER_MS,\n118 | |     Clock,\n119 | |     ClockOffsetUnavailableError,\n120 | |     OffsetEstimate,\n121 | |     TimeSourceError,\n122 | | )\n123 | | from trader_domain.clock_service import OwnedClockService\n124 | | from trader_domain.venues import VenueId\n125 | | from trader_domain.exchange_models import (\n126 | |     AccountConfig,\n127 | |     AccountSnapshot,\n128 | |     ApiRestrictions,\n129 | |     ApiTradingStatus,\n130 | |     Balance,\n131 | |     BookTickers,\n132 | |     CoinMHoldings,\n133 | |     ExchangeInfo,\n134 | |     Position,\n135 | |     RateLimitInterval,\n136 | |     RateLimitType,\n137 | |     Symbol,\n138 | |     SymbolConfig,\n139 | |     WorkingOrders,\n140 | | )\n141 | | from trader_domain.outcomes import (\n142 | |     ClassifiedOutcome,\n143 | |     ExchangeReadError,\n144 | |     OutcomeClass,\n145 | | )\n    | |_^\n146 |\n147 |   VENUE: Final = \"BINANCE_USDM\"\n    |\nhelp: Organize imports\n    |\n123 | from trader_domain.clock_service import OwnedClockService\n    - from trader_domain.venues import VenueId\n124 | from trader_domain.exchange_models import (\n--------------------------------------------------------------------------------\n144 | )\n145 + from trader_domain.venues import VenueId\n146 |\n    |\n\nunsorted-imports: [*] Import block is un-sorted or un-formatted\n   --> src\\trader\\adapters\\binance\\market_client.py:63:1\n    |\n 61 |   \"\"\"\n 62 |\n 63 | / from collections.abc import Callable, Mapping\n 64 | | from dataclasses import dataclass\n 65 | | from types import MappingProxyType\n 66 | | from typing import Final\n 67 | |\n 68 | | from pydantic import TypeAdapter, ValidationError\n 69 | |\n 70 | | from trader.adapters.base.transport import FaultReason, TransportClosedError\n 71 | | from trader.adapters.binance.adapter import SYMBOL_EXTRA_CHARS\n 72 | | from trader.adapters.binance.budget import BudgetRefusal, RefusalReason, WeightBudget\n 73 | | from trader.adapters.binance.client import RULE_BUDGET_PREFIX, ReadClient\n 74 | | from trader.adapters.binance.endpoints import SERVER_TIME, HostKind, ReadEndpoint\n 75 | | from trader.adapters.binance.market_endpoints import (\n 76 | |     END_TIME_PARAM,\n 77 | |     INTERVAL_PARAM,\n 78 | |     LIMIT_PARAM,\n 79 | |     MARKET_ENDPOINTS,\n 80 | |     SYMBOL_PARAM,\n 81 | |     TRADING_SCHEDULE,\n 82 | |     book_ticker_endpoint,\n 83 | |     depth_endpoint,\n 84 | |     exchange_info_endpoint,\n 85 | |     klines_endpoint,\n 86 | |     premium_index_endpoint,\n 87 | | )\n 88 | | from trader.adapters.binance.parse_instrument_risk import parse_instrument_risk\n 89 | | from trader.adapters.binance.parse_market import parse_server_time\n 90 | | from trader.adapters.binance.parse_market_rest import (\n 91 | |     Parsed,\n 92 | |     parse_book_tickers_all,\n 93 | |     parse_depth_snapshot,\n 94 | |     parse_klines,\n 95 | |     parse_listing,\n 96 | |     parse_mark_prices,\n 97 | |     parse_trading_schedule,\n 98 | | )\n 99 | | from trader.adapters.binance.parsing import ParseFailure\n100 | | from trader_domain.candles import drop_forming_bar, parse_timeframe\n101 | | from trader_domain.clock_service import OwnedExchangeTime\n102 | | from trader_domain.clock import (\n103 | |     NS_PER_MS,\n104 | |     NS_PER_S,\n105 | |     Clock,\n106 | |     ClockOffsetUnavailableError,\n107 | | )\n108 | | from trader_domain.contract_family import ContractVenue\n109 | | from trader_domain.exchange_models import Symbol\n110 | | from trader_domain.market_models import (\n111 | |     MAX_INT64,\n112 | |     MAX_SAMPLES,\n113 | |     BookTopBatch,\n114 | |     KlinePage,\n115 | |     Listing,\n116 | |     MarkPriceBatch,\n117 | |     TradingSchedule,\n118 | |     safe_sample,\n119 | | )\n120 | | from trader_domain.market_ports import MarketRestError, MarketRestFault\n121 | | from trader_domain.order_book import DepthSnapshot\n122 | | from trader_domain.outcomes import HTTP_TEAPOT_BAN, ExchangeReadError, OutcomeClass\n123 | | from trader_domain.risk_inputs import InstrumentRiskListing\n    | |___________________________________________________________^\n124 |\n125 |   HTTP_SERVER_ERROR_FIRST: Final = 500\n    |\nhelp: Organize imports\n    |\n100 | from trader_domain.candles import drop_forming_bar, parse_timeframe\n    - from trader_domain.clock_service import OwnedExchangeTime\n101 | from trader_domain.clock import (\n--------------------------------------------------------------------------------\n106 | )\n107 + from trader_domain.clock_service import OwnedExchangeTime\n108 | from trader_domain.contract_family import ContractVenue\n    |\n\nunsorted-imports: [*] Import block is un-sorted or un-formatted\n  --> src\\trader\\admin\\ctl\\clock_service.py:9:1\n   |\n 7 |   \"\"\"\n 8 |\n 9 | / from asyncio import Lock, current_task\n10 | | from collections.abc import Callable, Mapping\n11 | | from contextvars import ContextVar, Token\n12 | | from dataclasses import dataclass\n13 | |\n14 | | from trader.adapters.base.transport import (\n15 | |     HttpSession,\n16 | |     HttpTransport,\n17 | |     RequestRefusedError,\n18 | |     RequestSigner,\n19 | |     Secret,\n20 | |     SessionTransport,\n21 | | )\n22 | | from trader.adapters.binance.adapter import BinanceAdapter, ReadCredentials, _checked_budgets, _TimeProbe\n23 | | from trader.adapters.binance.budget import WeightBudget\n24 | | from trader.adapters.binance.client import ReadClient\n25 | | from trader.adapters.binance.endpoints import SERVER_TIME, HostKind\n26 | | from trader.adapters.binance.market_client import BinanceMarketClient, ExchangeNow\n27 | | from trader.adapters.binance.parse_market import parse_server_time\n28 | | from trader.adapters.binance.parsing import ParseFailure\n29 | | from trader.adapters.binance.settings import BinanceReadSettings\n30 | | from trader.marketdata.clock_sync import RestTimeSource\n31 | | from trader.marketdata.restmeter import MeteredRest\n32 | | from trader.risk.clock_source import (\n33 | |     ClockInstallStale,\n34 | |     ClockProbeInstalled,\n35 | |     OwnedClockConfig,\n36 | |     _copy_clock_policy,\n37 | | )\n38 | | from trader.risk.memory_store import MemoryRiskRepository, OwnedClockController\n39 | | from trader_domain.clock import (\n40 | |     MAX_CONSECUTIVE_FAILURES,\n41 | |     NS_PER_MS,\n42 | |     Clock,\n43 | |     ClockOffsetPolicy,\n44 | |     ClockOffsetUnavailableError,\n45 | |     OffsetEstimate,\n46 | |     SampleRejectedError,\n47 | |     TimeSourceError,\n48 | | )\n49 | | from trader_domain.clock_service import (\n50 | |     ClockRefreshResult,\n51 | |     OwnedClockRound,\n52 | |     OwnedClockService,\n53 | |     OwnedExchangeTime,\n54 | |     OwnedRoundStop,\n55 | | )\n56 | | from trader_domain.market_quality import RestRttWindow\n57 | | from trader_domain.outcomes import ClassifiedOutcome, ExchangeReadError, OutcomeClass\n58 | | from trader_domain.risk_reservations import ReservationLedger\n59 | | from trader_domain.risk_state import RiskState\n60 | | from trader_domain.venues import VenueId\n   | |________________________________________^\nhelp: Organize imports\n   |\n21 | )\n   - from trader.adapters.binance.adapter import BinanceAdapter, ReadCredentials, _checked_budgets, _TimeProbe\n22 + from trader.adapters.binance.adapter import (\n23 +     BinanceAdapter,\n24 +     ReadCredentials,\n25 +     _checked_budgets,\n26 +     _TimeProbe,\n27 + )\n28 | from trader.adapters.binance.budget import WeightBudget\n   |\n\nline-too-long: Line too long (105 > 100)\n  --> src\\trader\\admin\\ctl\\clock_service.py:22:101\n   |\n20 |     SessionTransport,\n21 | )\n22 | from trader.adapters.binance.adapter import BinanceAdapter, ReadCredentials, _checked_budgets, _TimeProbe\n   |                                                                                                     ^^^^^\n23 | from trader.adapters.binance.budget import WeightBudget\n24 | from trader.adapters.binance.client import ReadClient\n   |\n\nunused-import: [*] `trader_domain.market_ports.MarketRest` imported but unused\n   --> src\\trader\\marketdata\\session.py:123:5\n    |\n121 | from trader_domain.market_ports import (\n122 |     DEPTH_SNAPSHOT_WEIGHTS,\n123 |     MarketRest,\n    |     ^^^^^^^^^^\n124 |     MarketRestError,\n125 |     MarketRestFault,\n    |\nhelp: Remove unused import: `trader_domain.market_ports.MarketRest`\n    |\n122 |     DEPTH_SNAPSHOT_WEIGHTS,\n    -     MarketRest,\n123 |     MarketRestError,\n    |\n\nFound 5 errors.\n[*] 4 fixable with the `--fix` option.\n",
+      "stderr": ""
+    },
+    "format": {
+      "argv": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+        "-I",
+        "-m",
+        "ruff",
+        "format",
+        "--check",
+        "--no-cache",
+        "src/trader_domain/clock_service.py",
+        "src/trader/admin/ctl/clock_service.py",
+        "src/trader/adapters/binance/client.py",
+        "src/trader/adapters/base/transport/signing.py",
+        "src/trader/adapters/binance/adapter.py",
+        "src/trader/adapters/binance/market_client.py",
+        "src/trader/marketdata/restmeter.py",
+        "src/trader/marketdata/clock_sync.py",
+        "src/trader/marketdata/session.py",
+        "src/trader/admin/ctl/market_real_wiring.py",
+        "src/trader/admin/ctl/real_wiring.py"
+      ],
+      "exit_code": 1,
+      "stdout": "unformatted: File would be reformatted\n  --> src\\trader\\admin\\ctl\\clock_service.py:22:45\n   |\n21 | )\n   - from trader.adapters.binance.adapter import BinanceAdapter, ReadCredentials, _checked_budgets, _TimeProbe\n22 + from trader.adapters.binance.adapter import (\n23 +     BinanceAdapter,\n24 +     ReadCredentials,\n25 +     _checked_budgets,\n26 +     _TimeProbe,\n27 + )\n28 | from trader.adapters.binance.budget import WeightBudget\n   |\n\n1 file would be reformatted, 10 files already formatted\n",
+      "stderr": ""
+    },
+    "mypy": {
+      "argv": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+        "-I",
+        "-m",
+        "mypy",
+        "--strict",
+        "--no-incremental",
+        "--cache-dir",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R11\\resume-20261019\\runtime-clock-hooks-mypy-first",
+        "src/trader_domain/clock_service.py",
+        "src/trader/admin/ctl/clock_service.py",
+        "src/trader/adapters/binance/client.py",
+        "src/trader/adapters/base/transport/signing.py",
+        "src/trader/adapters/binance/adapter.py",
+        "src/trader/adapters/binance/market_client.py",
+        "src/trader/marketdata/restmeter.py",
+        "src/trader/marketdata/clock_sync.py",
+        "src/trader/marketdata/session.py",
+        "src/trader/admin/ctl/market_real_wiring.py",
+        "src/trader/admin/ctl/real_wiring.py"
+      ],
+      "exit_code": 0,
+      "stdout": "Success: no issues found in 11 source files\n",
+      "stderr": ""
+    }
+  },
+  "after": {
+    "src/trader_domain/clock_service.py": "0fdfc54c104e5c7560636420c52ec8f4302a1f831e37a7939a4188dfa411f81f",
+    "src/trader/admin/ctl/clock_service.py": "b8e54caa64b4eaf7a54a85cde42d5be8e1a2d865ece35d745a2a716ceb6df161",
+    "src/trader/adapters/binance/client.py": "d5e79d2e5d721b6f52ff30d4e7ee592859a44dbf4f1e882b95d6d63eeff43625",
+    "src/trader/adapters/base/transport/signing.py": "8a2ebc9e0eb5a45440796a7f3d89fefa13d1c2197caf0ba80859d4582e605f8e",
+    "src/trader/adapters/binance/adapter.py": "e29e4f759998d3d3e46b81eeb8c10b0a45452d186c2db0e5c44cb80f79c8faae",
+    "src/trader/adapters/binance/market_client.py": "a3963b3f5587c4411d1062eabce09752ec00fdad00f5b903cec0d70cbc5f5411",
+    "src/trader/marketdata/restmeter.py": "10832d09867e36d1453b477284fc972bd6e5767832a80721af28373fd43810d6",
+    "src/trader/marketdata/clock_sync.py": "6898301f1d48f18981770e3a3dc7f80be6311b73a7672ecdb7106f131c076c95",
+    "src/trader/marketdata/session.py": "453c63fad517d6413805632da2b73c6eafde70c57614f0a50d010b9f368308dc",
+    "src/trader/admin/ctl/market_real_wiring.py": "bac64e66fb1a842d14e6f3123755843028ba287c68e3b82624f644c9a271c28a",
+    "src/trader/admin/ctl/real_wiring.py": "a45c804a0f4621c8cb8d311271a5c480f74306fa0e90ba2aa879cd6a7ca70ea6"
+  },
+  "source_unchanged": true
+}

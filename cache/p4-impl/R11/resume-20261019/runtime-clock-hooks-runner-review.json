@@ -1,7 +1,7 @@
 {
   "schema": "r11-clock-hooks-runner-read-v1",
-  "observed_utc": "2026-10-20T00:52:44.145058+00:00",
-  "status": "FIRST_HELPERS_TWO_CONCRETE_PROOF_GAPS_AWAIT_ROOT_REPAIR",
+  "observed_utc": "2026-10-20T00:54:08.750075+00:00",
+  "status": "REPAIRED_FINITE_RUNNER_SOURCE_REVIEW_CLOSED_NO_BLOCKER",
   "helpers": {
     "check_runtime_clock_hooks_windows.py": "35541e497ea58b598ba6b73c6fa15d8beeb426dc4fa7bccabbc619736935d2ba",
     "check_runtime_clock_hooks_linux.py": "4c04fd49d8e280de262044f0ea3a3eb0966250ddd38d6e7d2b803d6c6d8f9211",
@@ -24,12 +24,14 @@
       ],
       "finding": "Selected existing WindowsVault node has actual nt-only skipif, but initial Linux helper rejects all skips/deselections. Zero-skip GREEN is impossible for this exact initial Linux scope.",
       "root_resolution": "Exactly that one literal Linux OS node must be deselected and measured; Windows executes it. All other runtime skips remain refused.",
-      "runtime_not_run": true
+      "runtime_not_run": true,
+      "status": "RESOLVED_IN_REPAIRED_HELPER_SOURCE_BEFORE_RUNTIME"
     },
     {
       "id": "RUNHOOK02",
       "finding": "Critical NEW owned_clock_support.py is neither external pinned nor actual origin-proven by initial children. Before/after canonical bytes alone do not establish which auxiliary helper module executed.",
-      "root_resolution": "Add five actual fixture auxiliary modules as explicit external pins and separate post-normal-collection sys.modules path/hash checks BOTH legs. Do not preimport tests/helpers before pytest. Existing collected module inventories stay distinct."
+      "root_resolution": "Add five actual fixture auxiliary modules as explicit external pins and separate post-normal-collection sys.modules path/hash checks BOTH legs. Do not preimport tests/helpers before pytest. Existing collected module inventories stay distinct.",
+      "status": "RESOLVED_IN_REPAIRED_HELPER_SOURCE_BEFORE_RUNTIME"
     }
   ],
   "root_repair_selected": "Preserve initial helper/scope/generator bytes; final expected92Linux/90Windows pins (17prod+5aux+68test+2Linuxarch), exact1Linux OS deselection, no other blanket allowance.",
@@ -44,5 +46,56 @@
     "No test collection, loopback socket, Docker/image/dependency/cleanup execution performed.",
     "Final repaired helper proof-reader/freezer and source/test freeze remain pending.",
     "No phase or ENTRY/source-authority claim."
+  ],
+  "current_helpers": {
+    "check_runtime_clock_hooks_windows.py": "35541e497ea58b598ba6b73c6fa15d8beeb426dc4fa7bccabbc619736935d2ba",
+    "check_runtime_clock_hooks_linux.py": "4c04fd49d8e280de262044f0ea3a3eb0966250ddd38d6e7d2b803d6c6d8f9211",
+    "amend_runtime_clock_hooks_runners.py": "35c7ed9da0cc6291afc2390857b8563bb92e78104e422108242ae9e203f21b3b",
+    "runtime-clock-hooks-runner-amendment.json": "e615ae7c04c5a88c9e63ef42c5cf19cf1a38c0c1d15dcd98273254b4c7ed84c5"
+  },
+  "decoded_child_sha256": {
+    "check_runtime_clock_hooks_windows.py": "172e70c3ee89ee9bdb217c17fd101f207f9eb4457e42af0172d0482ca115ec7d",
+    "check_runtime_clock_hooks_linux.py": "8311aab840b4957629e94ae746619a8de0f1be533a3d8b43f97ae22c522e1920"
+  },
+  "final_proof_scope": {
+    "production_origins": 17,
+    "separate_auxiliary_origins": {
+      "tests.unit.binance_read.rig": "tests/unit/binance_read/rig.py",
+      "tests.unit.binance_market.rest_support": "tests/unit/binance_market/rest_support.py",
+      "tests.unit.marketdata.hubrig": "tests/unit/marketdata/hubrig.py",
+      "tests.integration.marketdata.replay": "tests/integration/marketdata/replay.py",
+      "tests.unit.marketdata.owned_clock_support": "tests/unit/marketdata/owned_clock_support.py"
+    },
+    "windows_collected_module_targets": 68,
+    "linux_collected_module_targets": 70,
+    "windows_external_pins": 90,
+    "linux_external_pins": 92,
+    "canonical_inputs": 926,
+    "linux_expected_deselected": [
+      "tests/unit/ctl/test_real_wiring.py::test_the_key_check_never_reads_the_blob_of_the_private_key_on_the_windows_vault"
+    ],
+    "windows_expected_deselected": [],
+    "runtime_skips_allowed": 0,
+    "collection_and_auxiliary_separate": true,
+    "no_helper_preimport": true,
+    "source_test_freeze_and_actual_run_pending": true
+  },
+  "final_command_length_check": {
+    "windows_exact_modeled_utf16_units": 16152,
+    "linux_modeled_utf16_units_without_env_options": 20351,
+    "linux_full_request_env_allowance_units": 500,
+    "native_limit": 32767,
+    "no_subprocess_executed": true
+  },
+  "preserved_initial_review": {
+    "path": ".cache/p4-impl/R11/resume-20261019/runtime-clock-hooks-runner-review-history/initial-48614344",
+    "json_sha256": "486143443e030c19fac975f2fcb2962f400bc8f72cdaa89ca3f35e9ef2f7a268",
+    "md_sha256": "64143c74c42d16317c328e9dce00cfe1f8183f35985f59b336d7fbcad805304a"
+  },
+  "limits_remaining": [
+    "This closes runner source only. Source/test frozen pins and actual first execution remain required.",
+    "Future composed root proof-reader/freezer not included in this two-wrapper review.",
+    "Actual loopback/dependency/readonly/OS behavior is still runtime evidence, not inferred PASS.",
+    "No phase/current ENTRY/complete source authority."
   ]
 }

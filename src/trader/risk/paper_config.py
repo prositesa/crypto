@@ -11,7 +11,14 @@ import sys
 from dataclasses import dataclass, fields, is_dataclass
 from decimal import Decimal
 from enum import StrEnum
-from types import FunctionType, GetSetDescriptorType, MappingProxyType, MethodType, ModuleType
+from types import (
+    FunctionType,
+    GetSetDescriptorType,
+    MappingProxyType,
+    MemberDescriptorType,
+    MethodType,
+    ModuleType,
+)
 from typing import TYPE_CHECKING, cast
 
 from trader.risk.clock_source import _copy_clock_snapshot
@@ -32,6 +39,7 @@ from trader_domain.clock_plan import (
     compile_clock_plan,
 )
 from trader_domain.paper_config import (
+    PAPER_RISK_KEYS,
     PaperConfigActivation,
     PaperConfigActivationPayload,
     PaperConfigAvailability,
@@ -43,9 +51,16 @@ from trader_domain.paper_config import (
     PaperConfigUnavailableReason,
     PaperConfigView,
     PaperFeeSelection,
+    PaperRiskControls,
+    PaperRiskKeyOrigin,
+    PaperRiskRowOrigin,
+    PaperRiskSelection,
+    _copy_retained_paper_risk_selection,
     copy_paper_config_coordinate,
     copy_paper_config_final_time,
     copy_paper_fee_selection,
+    copy_paper_risk_selection,
+    same_paper_risk_selection,
 )
 from trader_domain.risk_intent import RiskBook
 from trader_domain.risk_ports import RiskStoreError
@@ -194,10 +209,52 @@ class _NativePaperConfigLoad:
     loader_result: object
     genesis: object
     selection: PaperFeeSelection
+    risk_selection: PaperRiskSelection
     clock: Clock
     validate: Callable[[], None]
     identity_links: tuple[_NativeIdentityLink, ...]
     identity_storages: tuple[_NativeStorage, ...]
+
+
+@dataclass(frozen=True, slots=True)
+class _RiskSlotSnapshot:
+    owner: object
+    kind: type[object]
+    name: str
+    descriptor: MemberDescriptorType
+    expected: object
+
+
+_RISK_SELECTION_FIELDS = (
+    "book",
+    "source_kind",
+    "configured_limits",
+    "method",
+    "controls",
+    "origins",
+)
+_RISK_CONTROL_FIELDS = (
+    "facts_max_age_ns",
+    "authority_margin_ns",
+    "fence_margin",
+    "depth_snapshot_max_age_ns",
+    "instrument_max_age_ns",
+    "account_max_age_ns",
+    "execution_verdict_max_age_ns",
+    "intent_ttl_ns",
+)
+_RISK_ORIGIN_FIELDS = (
+    "key",
+    "key_class",
+    "type_name",
+    "default_kind",
+    "default_value",
+    "registry_source",
+    "selected_version",
+    "source",
+    "history",
+    "selected_history_index",
+)
 
 
 @dataclass(frozen=True, slots=True)
@@ -210,6 +267,7 @@ class _NativeBinding:
     loader_result: object
     genesis: object
     selection: PaperFeeSelection
+    risk_selection: PaperRiskSelection
     clock: Clock
     validate: Callable[[], None]
     identity_links: tuple[_NativeIdentityLink, ...]
@@ -224,6 +282,7 @@ class _NativeBinding:
     storages: tuple[
         tuple[_NativeStorage, object, type[object], GetSetDescriptorType, dict[str, object]], ...
     ]
+    risk_slots: tuple[_RiskSlotSnapshot, ...]
 
 
 @dataclass(frozen=True, slots=True)
@@ -339,6 +398,11 @@ def _capture_core_guards(shells: _Shells, *, positive: bool) -> _CoreGuards:
             _NativePaperConfigLoad,
             _NativeCompositionSeal,
             _NativeBinding,
+            _RiskSlotSnapshot,
+            PaperRiskSelection,
+            PaperRiskControls,
+            PaperRiskKeyOrigin,
+            PaperRiskRowOrigin,
             ClockBracketRead,
             CompiledClockPlan,
             cast("type[object]", vars(_clock_plan_module)["_ClockPlanOperands"]),
@@ -422,6 +486,21 @@ def _capture_core_guards(shells: _Shells, *, positive: bool) -> _CoreGuards:
             "_native_record_current",
             "_binding_current",
             "_NativeBinding",
+            "_RiskSlotSnapshot",
+            "PaperRiskSelection",
+            "PaperRiskControls",
+            "PaperRiskKeyOrigin",
+            "PaperRiskRowOrigin",
+            "PAPER_RISK_KEYS",
+            "MemberDescriptorType",
+            "_RISK_SELECTION_FIELDS",
+            "_RISK_CONTROL_FIELDS",
+            "_RISK_ORIGIN_FIELDS",
+            "_risk_slot_rows",
+            "_capture_risk_slots",
+            "_risk_slots_current",
+            "copy_paper_risk_selection",
+            "same_paper_risk_selection",
             "_native_validate",
             "_check_owner_dispatch",
             "_READ_BRACKET",
@@ -429,6 +508,10 @@ def _capture_core_guards(shells: _Shells, *, positive: bool) -> _CoreGuards:
             "_COMPILE_PLAN",
             "_PROJECT_BRACKET",
             "_prepare_config_activation",
+            "_copy_payload",
+            "_make_payload_copier",
+            "_make_activation_copier",
+            "_copy_retained_paper_risk_selection",
             "_copy_activation_payload",
             "_copy_activation",
             "_copy_view",
@@ -516,6 +599,56 @@ def _same_selection(left: object, right: object) -> bool:
     return bool(left == right)
 
 
+def _risk_slot_rows(
+    owner: object, kind: type[object], names: tuple[str, ...]
+) -> tuple[_RiskSlotSnapshot, ...]:
+    """Capture a fixed native DTO's original C slots entirely off-lock."""
+    if type(owner) is not kind:
+        raise TypeError("native risk projection requires its exact neutral DTO types")
+    namespace = vars(kind)
+    rows: list[_RiskSlotSnapshot] = []
+    for name in names:
+        descriptor = namespace.get(name)
+        if (
+            type(descriptor) is not MemberDescriptorType
+            or descriptor.__objclass__ is not kind
+            or descriptor.__name__ != name
+        ):
+            raise TypeError("native risk projection requires original builtin slots")
+        rows.append(
+            _RiskSlotSnapshot(owner, kind, name, descriptor, descriptor.__get__(owner, kind))
+        )
+    return tuple(rows)
+
+
+def _capture_risk_slots(selection: PaperRiskSelection) -> tuple[_RiskSlotSnapshot, ...]:
+    """Retain fixed selection/control/origin slots, never a donated guard table."""
+    selected = _risk_slot_rows(selection, PaperRiskSelection, _RISK_SELECTION_FIELDS)
+    controls = selected[4].expected
+    origins = selected[5].expected
+    if type(origins) is not tuple or len(origins) != len(PAPER_RISK_KEYS):
+        raise TypeError("native risk projection requires the complete fixed origin tuple")
+    rows = [*selected, *_risk_slot_rows(controls, PaperRiskControls, _RISK_CONTROL_FIELDS)]
+    for key, origin in zip(PAPER_RISK_KEYS, origins, strict=True):
+        original = _risk_slot_rows(origin, PaperRiskKeyOrigin, _RISK_ORIGIN_FIELDS)
+        if type(original[0].expected) is not str or original[0].expected != key:
+            raise ValueError("native risk projection origins must retain fixed key order")
+        rows.extend(original)
+    return tuple(rows)
+
+
+def _risk_slots_current(rows: tuple[_RiskSlotSnapshot, ...]) -> bool:
+    """Only held native field identities; no deep copier or model dispatch."""
+    for row in rows:
+        if (
+            type(row.owner) is not row.kind
+            or vars(row.kind).get(row.name) is not row.descriptor
+            or row.descriptor.__get__(row.owner, row.kind) is not row.expected
+        ):
+            return False
+    return True
+
+
 def _checked_load(load: _NativePaperConfigLoad) -> _NativeBinding:
     raw = _record(load, _NativePaperConfigLoad)
     seal = _checked_composition(load)
@@ -558,6 +691,7 @@ def _checked_load(load: _NativePaperConfigLoad) -> _NativeBinding:
         load.loader_result,
         load.genesis,
         load.selection,
+        load.risk_selection,
         load.clock,
         load.validate,
         load.identity_links,
@@ -570,6 +704,7 @@ def _checked_load(load: _NativePaperConfigLoad) -> _NativeBinding:
             (row, row.owner, row.kind, cast("GetSetDescriptorType", row.descriptor), row.storage)
             for row in load.identity_storages
         ),
+        _capture_risk_slots(load.risk_selection),
     )
     if not _binding_current(binding):
         raise PaperConfigurationUnavailable("native configuration identity changed")
@@ -587,6 +722,7 @@ def _binding_current(binding: _NativeBinding) -> bool:
         or load.loader_result is not binding.loader_result
         or load.genesis is not binding.genesis
         or load.selection is not binding.selection
+        or load.risk_selection is not binding.risk_selection
         or load.clock is not binding.clock
         or load.validate is not binding.validate
         or load.identity_links is not binding.identity_links
@@ -607,6 +743,7 @@ def _binding_current(binding: _NativeBinding) -> bool:
     if (
         type(producer_storage) is not dict
         or producer_storage.get("_binding", _NATIVE_ABSENT) is not load
+        or not _risk_slots_current(binding.risk_slots)
     ):
         return False
     for row, owner, kind, descriptor, storage in binding.storages:
@@ -630,11 +767,13 @@ def _binding_current(binding: _NativeBinding) -> bool:
     return True
 
 
-def _copy_activation_payload(
+def _copy_payload(
     original: PaperConfigActivationPayload,
+    risk_copier: Callable[[PaperRiskSelection], PaperRiskSelection],
 ) -> PaperConfigActivationPayload:
     raw = _record(original, PaperConfigActivationPayload)
     selection = copy_paper_fee_selection(cast("PaperFeeSelection", raw["selection"]))
+    risk_selection = risk_copier(cast("PaperRiskSelection", raw["risk_selection"]))
     genesis = copy_virtual_genesis(original.genesis)
     seed = copy_virtual_account_config(
         VirtualAccountConfig(
@@ -647,8 +786,10 @@ def _copy_activation_payload(
         copy_paper_config_coordinate(cast("PaperConfigCoordinate", raw[name]))
         for name in ("genesis_before", "genesis_after", "before", "after")
     )
-    if genesis.book is not selection.book or any(
-        row.book is not selection.book for row in coordinates
+    if (
+        genesis.book is not selection.book
+        or risk_selection.book is not selection.book
+        or any(row.book is not selection.book for row in coordinates)
     ):
         raise ValueError("paper configuration originals must belong to one exact virtual book")
     if coordinates[2] != coordinates[3]:
@@ -693,6 +834,7 @@ def _copy_activation_payload(
         raise ValueError("paper configuration preparation must retain its actual signing component")
     return PaperConfigActivationPayload(
         selection=selection,
+        risk_selection=risk_selection,
         genesis=genesis,
         seed_origin=seed,
         genesis_before=coordinates[0],
@@ -712,39 +854,80 @@ def _copy_activation_payload(
     )
 
 
-def _copy_activation(original: PaperConfigActivation) -> PaperConfigActivation:
-    raw = _record(original, PaperConfigActivation)
-    payload = _copy_activation_payload(cast("PaperConfigActivationPayload", raw["payload"]))
-    final = copy_paper_config_final_time(cast("PaperConfigFinalTime", raw["final_time"]))
-    if final.activation_utc_ns != final.host_utc_ns + payload.selected_offset_ns:
-        raise ValueError("paper configuration activation retains actual UTC plus original offset")
-    plan = _COMPILE_PLAN(
-        payload.clock_snapshot,
-        reference=payload.preparation_read,
-        dependency=ClockDependency.SELECTED_BRANCH,
-    )
-    match = _CHECK_PLAN(
-        plan,
-        reading=ClockBracketRead(
-            monotonic_before_ns=final.monotonic_before_ns,
-            host_utc_ns=final.host_utc_ns,
-            monotonic_after_ns=final.monotonic_after_ns,
-        ),
-    )
-    if isinstance(match, ClockMismatch) or match != (
-        final.activation_utc_ns,
-        final.uncertainty_before_ns,
-        final.uncertainty_after_ns,
-        final.corrected_ms,
-        final.upper_uncertainty_ms,
-        final.usable_membership_stable,
-    ):
-        raise ValueError(
-            "paper configuration final evidence differs from its original scalar result"
+def _make_payload_copier(
+    copy_payload: Callable[
+        [PaperConfigActivationPayload, Callable[[PaperRiskSelection], PaperRiskSelection]],
+        PaperConfigActivationPayload,
+    ],
+    risk_copier: Callable[[PaperRiskSelection], PaperRiskSelection],
+) -> Callable[[PaperConfigActivationPayload], PaperConfigActivationPayload]:
+    """Choose held originals while preserving the initial one-argument copy seam."""
+
+    def copy_activation_payload(
+        original: PaperConfigActivationPayload,
+    ) -> PaperConfigActivationPayload:
+        return copy_payload(original, risk_copier)
+
+    return copy_activation_payload
+
+
+_copy_activation_payload = _make_payload_copier(_copy_payload, copy_paper_risk_selection)
+
+
+def _make_activation_copier(
+    copy_payload: Callable[
+        [PaperConfigActivationPayload, Callable[[PaperRiskSelection], PaperRiskSelection]],
+        PaperConfigActivationPayload,
+    ],
+    retained_risk_copier: Callable[[PaperRiskSelection], PaperRiskSelection],
+) -> Callable[[PaperConfigActivation], PaperConfigActivation]:
+    """Hold raw historical risk detachment separately from current model factories."""
+
+    def copy_activation(original: PaperConfigActivation) -> PaperConfigActivation:
+        raw = _record(original, PaperConfigActivation)
+        payload = copy_payload(
+            cast("PaperConfigActivationPayload", raw["payload"]), retained_risk_copier
         )
-    if final.uncertainty_after_ns >= payload.clock_snapshot.policy.max_uncertainty_ms * NS_PER_MS:
-        raise ValueError("paper configuration original final bracket was not signing usable")
-    return PaperConfigActivation(payload=payload, final_time=final)
+        final = copy_paper_config_final_time(cast("PaperConfigFinalTime", raw["final_time"]))
+        if final.activation_utc_ns != final.host_utc_ns + payload.selected_offset_ns:
+            raise ValueError(
+                "paper configuration activation retains actual UTC plus original offset"
+            )
+        plan = _COMPILE_PLAN(
+            payload.clock_snapshot,
+            reference=payload.preparation_read,
+            dependency=ClockDependency.SELECTED_BRANCH,
+        )
+        match = _CHECK_PLAN(
+            plan,
+            reading=ClockBracketRead(
+                monotonic_before_ns=final.monotonic_before_ns,
+                host_utc_ns=final.host_utc_ns,
+                monotonic_after_ns=final.monotonic_after_ns,
+            ),
+        )
+        if isinstance(match, ClockMismatch) or match != (
+            final.activation_utc_ns,
+            final.uncertainty_before_ns,
+            final.uncertainty_after_ns,
+            final.corrected_ms,
+            final.upper_uncertainty_ms,
+            final.usable_membership_stable,
+        ):
+            raise ValueError(
+                "paper configuration final evidence differs from its original scalar result"
+            )
+        if (
+            final.uncertainty_after_ns
+            >= payload.clock_snapshot.policy.max_uncertainty_ms * NS_PER_MS
+        ):
+            raise ValueError("paper configuration original final bracket was not signing usable")
+        return PaperConfigActivation(payload=payload, final_time=final)
+
+    return copy_activation
+
+
+_copy_activation = _make_activation_copier(_copy_payload, _copy_retained_paper_risk_selection)
 
 
 def _copy_view(original: PaperConfigView) -> PaperConfigView:
@@ -1083,8 +1266,11 @@ class PaperConfigurationOwner:
         _native_validate(binding)
         _checked_load(load)
         selection = copy_paper_fee_selection(binding.selection)
+        risk_selection = copy_paper_risk_selection(binding.risk_selection)
         if (
             not _same_selection(selection, self._selection)
+            or not same_paper_risk_selection(risk_selection, binding.risk_selection)
+            or risk_selection.book is not self._book
             or binding.genesis is not virtual.receipt
         ):
             raise PaperConfigurationUnavailable("native configuration original selection changed")
@@ -1121,6 +1307,7 @@ class PaperConfigurationOwner:
         coordinate = _coordinate(base, self._book)
         original = PaperConfigActivationPayload(
             selection=selection,
+            risk_selection=risk_selection,
             genesis=genesis.genesis,
             seed_origin=genesis.seed_origin,
             genesis_before=PaperConfigCoordinate(

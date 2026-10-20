@@ -1,0 +1,48 @@
+{
+  "status": "ROOT_ADOPTED_AFTER_CLAIM_COMMIT_AND_COMPLETED_SYNC_BEFORE_AUTHOR_EDITS",
+  "utc": "2026-10-19T23:45:34.658153+00:00",
+  "claim_commit": "0b6019932b1959649ab4fdb20a25f196b855b95f",
+  "api_sha256": "daacf6c64700208ad0019624b58750bf199bbec9767486c09a65f0834f4ea6db",
+  "independent_review": {
+    "path": "owned-clock-controller-independent-review.json",
+    "sha256": "ea7488205561bcef9c1f22b4a11eebedf3f963213cff627bce2bbc30c7629489"
+  },
+  "verified_pins": 23,
+  "saved_baselines": {
+    "src/trader/risk/memory_store.py": {
+      "sha256": "e08e883a20f46c59265c6a7e3a74f5297f6fd8f52d2b49a912e9f423f150b1e1",
+      "bytes": 41619,
+      "path": ".cache/p4-impl/R11/resume-20261019/owned-clock-controller-root-baseline/memory_store.py"
+    },
+    "src/trader_domain/clock.py": {
+      "sha256": "4991e63c6277ee19d5a5f71933912b364fe5d3057e9bfcdad61e5fda6ea5d7a0",
+      "bytes": 47659,
+      "path": ".cache/p4-impl/R11/resume-20261019/owned-clock-controller-root-baseline/clock.py"
+    },
+    "tests/unit/risk/test_memory_store.py": {
+      "sha256": "4fab804fc3bdb62b527de5609a019b09460d8bffc1e75d7ce3c72a0aed90c541",
+      "bytes": 36588,
+      "path": ".cache/p4-impl/R11/resume-20261019/owned-clock-controller-root-baseline/test_memory_store.py"
+    },
+    "tests/unit/risk/test_cash_memory.py": {
+      "sha256": "a4d5e84a904ad4d3712ff725a4a83673b391a4f39e9e8df7af3e366205a20e5c",
+      "bytes": 24106,
+      "path": ".cache/p4-impl/R11/resume-20261019/owned-clock-controller-root-baseline/test_cash_memory.py"
+    },
+    "tests/unit/risk/test_memory_publication_capture.py": {
+      "sha256": "fe6943363a4ef22ddcda0cb2c6584cf18fee93cf481a348a561987e823070cd5",
+      "bytes": 12833,
+      "path": ".cache/p4-impl/R11/resume-20261019/owned-clock-controller-root-baseline/test_memory_publication_capture.py"
+    }
+  },
+  "canonical_count": 919,
+  "clock_functions_frozen": 69,
+  "root_full_test_plan_read": "178aa777/352f8e04 allOC01-15; exactnewpath is claimed test_owned_clock_source.py, superseding only tentativeplan name",
+  "source_owner": "/root/router_tests: memory_store.py +NEW clock_source.py ONLY",
+  "test_owner": "/root/recorder_review: NEW test_owned_clock_source.py +explicit8constructor/config-helper migrations in oldmemory/cashmemory/capture ONLY",
+  "semantics": "STRICT WHOLErootcandidateCAS/no rebase/retry; onlyinvalidation boundedLATESTroot shell/nondroppable; allactualsource/copy/projection/returngraphworkofflock; requiredfixedconfig/originalfull7policyfields/nativechecks BEFOREreconstruction; no imported external estimator/sample/history.",
+  "focused_plan": "Newownedclockmodule +affected oldmemory55/cashmemory23/capture18 +3Linuxarchitecture; exactoldWindowsProactordebt excludedandrecorded, Linuxcovered. Existingprobe26/clockplan/quality/StageA/purecash catalogues not rerun without changed dependency.",
+  "limits": "Internal source producer prerequisite only; current financial path remains captured-budget component, no actualruntime allwriter closure/ENTRY/nativefinalclock/full69/preludes/virtualledger/qualityUTC/durability/fullR11 acceptance.",
+  "runtime_calls": 0,
+  "tests_run": 0
+}

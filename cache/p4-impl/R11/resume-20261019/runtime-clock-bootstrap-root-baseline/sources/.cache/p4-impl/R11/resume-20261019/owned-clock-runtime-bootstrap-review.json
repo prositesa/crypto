@@ -1,0 +1,139 @@
+{
+  "schema_version": 1,
+  "status": "FUTURE_BOOTSTRAP_CUTSET_SOURCE_READ_ONLY_UNADOPTED_NO_CURRENT_API_CHANGE",
+  "utc": "2026-10-19T23:59:49.628657+00:00",
+  "source_pins": {
+    "src/trader/adapters/binance/adapter.py": "03bcb79b31c270ae6a1cd9762cc9c2d11daf3f9f2cea7c6bfb7bff3aec859dc8",
+    "src/trader/adapters/binance/client.py": "f3e049ddb944f5b465f7e2c1b72627c5253e7d4bead35bc391754b505554556c",
+    "src/trader/adapters/binance/market_client.py": "fa0b21af2865f5a4a82aeb245ad2143e90a82fc3b1e37b99ef568972e24a5450",
+    "src/trader/adapters/base/transport/signing.py": "a0c983ed8ee469d6334d382d6deaa29dd0df426006645a0bd19f73517516dbbf",
+    "src/trader/admin/ctl/market_real_wiring.py": "0f2600ebea1f323bd2b765315797667d856e8b0e1aa1b4b6f4da2b771d3f8590",
+    "src/trader/admin/ctl/real_wiring.py": "773cc58b6043daba681c2cfb89b4c27685077167d8a3d5b48e6487e210d4039c",
+    "src/trader/marketdata/session.py": "397bd543d24296f721b9c9b6378f6b475b37eab4c9ef14c3f90f59b963960fba",
+    "src/trader/marketdata/clock_sync.py": "a3c2825f61c5b4d882f22c794e7da2dc580da55c744afaf0ae474751c5d322de",
+    "src/trader/risk/memory_store.py": "7638f0efda5cbda54b1d89770fa7930c8fefab165028b5354f218c8113cc7028",
+    "src/trader/risk/clock_source.py": "6227d5f69469058a603e7a517325f9fd2da8841f668466848c775382d41b3ec4",
+    "src/trader_domain/clock.py": "4991e63c6277ee19d5a5f71933912b364fe5d3057e9bfcdad61e5fda6ea5d7a0"
+  },
+  "read_scope": "Explicit targeted constructor/probe/session/client/signing/wiring source paths, source hashes and integer arithmetic only. No imports, experiments, network or execution. Current owned component review has priority.",
+  "concrete_cycles": [
+    {
+      "name": "rest/provider/controller",
+      "evidence": [
+        "market_real_wiring.py:314-335",
+        "market_client.py:316-338",
+        "market_client.py:421-424",
+        "client.py:173-188"
+      ],
+      "facts": "Current composition creates estimator, then required invalidation callback and exchange-now function for ReadClient/MarketClient, then passes estimator/rest to Hub. Fixed OwnedClockConfig needs a time source before its repository/controller exists. fetch_server_time itself performs only unsigned _get+parse and does not call _exchange_time. Constructors store dependencies and do not make requests.",
+      "cut": "Create one stable fixed unsigned time provider from explicit transport/settings/shared budgets. In one private nonawaiting composition construction phase, required callbacks may close over the SAME controller variable that is bound immediately after repository construction and before any component is exposed or started. Early use must fail rather than substitute None/host/legacy estimator. This is a concrete construction-order option, not a current implementation or authority token."
+    },
+    {
+      "name": "per-round session vs fixed source",
+      "evidence": [
+        "adapter.py:253-284",
+        "adapter.py:391-425",
+        "adapter.py:684-699",
+        "client.py:196-206"
+      ],
+      "facts": "Actual helper name is _TimeProbe. Adapter opens one optional kept session per round, creates a probe over its fixed raw reader/session, warmups without a sample, measures all probes, and always aclose in finally. Controller cannot accept a fresh probe/source parameter per attempt.",
+      "cut": "Keep the provider OBJECT fixed in OwnedClockConfig. The provider may manage a private round-scoped transport session/probe resource internally from fixed constructor dependencies; this is not source replacement. Its public server_time_ms remains zero-argument. Actual round/lifecycle ownership must serialize its session and last-error state and give warmup/cleanup an explicit owner; invalidation never waits on that async lifecycle lock."
+    }
+  ],
+  "minimal_future_composition_option": [
+    "Construct explicit transports/settings/shared budget objects and the stable time provider before the repository. Do not construct an empty fake repository then later replace its configured source.",
+    "Construct the actual financial repository with its real states/ledgers and the fixed provider. Bind one controller before exposing any callback/Hub/adapter/signer or awaiting startup.",
+    "Build consumers against that actual controller/read-only time facade; replace all actual external estimator mutation paths together under a reviewed future cutset. No optional estimator fallback in the governed composition.",
+    "Keep the provider object stable across normal connection lifecycles; only its private transport resource changes. Source/policy/provider replacement is still unsupported by the current component.",
+    "Validate construction/cleanup exception paths and prevent exposure of a half-built runtime. Existing runtime teardown stops Hub then stream transport then HTTP transport; provider round session has its own finally cleanup."
+  ],
+  "required_semantic_preservation": [
+    {
+      "topic": "warmup/error/session",
+      "evidence": [
+        "adapter.py:260-284",
+        "adapter.py:413-424"
+      ],
+      "requirements": [
+        "Warmup is never counted as a measured sample; rate-limit warmup abort retains actual ExchangeReadError; other warmup failures let a later actual wider sample speak.",
+        "TimeSourceError abort_round translation and original last ExchangeReadError association must remain scoped to the actual round; concurrent unrelated operations cannot overwrite it.",
+        "A physical successful candidate that loses whole-root CAS is STALE, not a network failure and not accepted. Future adapter no-candidate logic must not treat stale as ExchangeReadError.",
+        "Session cleanup failure after a real root installation must not roll back the installed root or fabricate zero installs. Outcome/counters/exception policy needs an explicit future decision."
+      ]
+    },
+    {
+      "topic": "existing ClockSync alias cut",
+      "evidence": [
+        "clock_sync.py:119-125",
+        "clock_sync.py:145-156",
+        "clock_sync.py:169-219",
+        "session.py:548",
+        "session.py:605-611",
+        "session.py:989",
+        "session.py:1156-1169"
+      ],
+      "requirements": [
+        "Replace actual direct estimator record/measure/invalidate use; changing HubParts type alone leaves mutating aliases. ClockSync must call owned measurements and mirror only actual installs.",
+        "Known invalidation publishes the authoritative root first. Later lag/counter/scheduling mirror failure cannot restore the old clock.",
+        "Scheduler/backoff/warmup aggregation must not introduce retries for stale candidates without a separately adopted bounded policy. Current controller has no automatic rebase/retry."
+      ]
+    },
+    {
+      "topic": "integer conversions and read order",
+      "evidence": [
+        "clock.py:974-1030",
+        "market_client.py:189-208",
+        "session.py:1159-1169",
+        "signing.py:304-313"
+      ],
+      "requirements": [
+        "Owned estimate retains mono then UTC; old corrected/signing consumers perform an extra later UTC read. Do not reuse a historical projection U or change this read order while renaming the source.",
+        "Market client uses floor((laterUTC+offset)/MS); Hub uses floor(laterUTC/MS)+floor(offset/MS). Preserve both existing consumer formulas; silently unifying them changes actual behavior.",
+        "Both ceil uncertainty for their millisecond ExchangeNow; signer instead floors (laterUTC+offset-uncertainty)/MS using native uncertainty. Do not construct signing time from already rounded ExchangeNow.",
+        "Signing usability is not entry health; an offset alarm can remain usable for signed reads. Preserve refusal behavior on missing/capped estimate."
+      ]
+    },
+    {
+      "topic": "adapter existing fallback and actual admin construction",
+      "evidence": [
+        "adapter.py:290-339",
+        "adapter.py:359-377",
+        "adapter.py:627-629",
+        "adapter.py:707-715",
+        "adapter.py:742-750",
+        "real_wiring.py:256-286"
+      ],
+      "requirements": [
+        "Actual adapter constructor silently creates an estimator if absent, and both actual admin builders currently take that path. They must be included in the future owned cutset; changing only market_real_wiring does not close them.",
+        "Current _as_of_ns explicitly falls back to host UTC when corrected time is unavailable; _info_lag_ms returns None. These legacy original facts cannot be relabeled corrected exchange time or used as evidence of current ENTRY freshness. Resolve collector provenance/refusal in the later actual owner integration.",
+        "Public diagnostic clock_samples override must not mutate the already configured policy of a financial owner. Diagnostic-only lifecycles need explicit separate scope, never a hidden fallback authority for the governed composition."
+      ]
+    }
+  ],
+  "integer_counterexample": {
+    "utc_ns": 1700000000000999999,
+    "offset_ns": 1,
+    "market_client_now_ms": 1700000000001,
+    "hub_now_ms": 1700000000000,
+    "meaning": "Pure integer example of the existing one-millisecond split-floor difference; no threshold/model/runtime claim."
+  },
+  "root_decisions_remaining": [
+    "Exact stable provider/public factory ownership and how existing MarketRest versus raw ExchangeReadError translation is retained.",
+    "One lifecycle/round orchestrator and scope for warmup/session/last_error when Hub and adapter share the same producer. No externally supplied per-operation source.",
+    "Cleanup failure after partial actual installs: preserve publication history and state separate from transport teardown failure.",
+    "Actual required read-only corrected/signing facade and complete migration of all admin/adapter/Hub/ClockSync aliases; no default estimator route in the governed runtime.",
+    "How current host-UTC fallback originals become explicit collector provenance/refusal without restamping them.",
+    "Complete governed source/clock/compiler/quality/virtual-account integration remains a later root-owned claim."
+  ],
+  "not_claimed": [
+    "No current API amendment/adoption, source implementation or runtime test.",
+    "No producer/source authentication, current ENTRY, all-hook closure or full R11 acceptance.",
+    "No provider placeholder or forward closure is trusted merely because it has a type or hash; the actual private composition and exposure barrier must be reviewed."
+  ],
+  "activity": {
+    "source_edits": false,
+    "product_imports_calls_tests": false,
+    "git_hf_memory_sync_router_network_docker": false,
+    "cache_notes_only": true
+  }
+}

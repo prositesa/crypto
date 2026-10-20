@@ -12,7 +12,7 @@ from typing import Any
 import pytest
 
 from tests.unit.marketdata.hubrig import RestWorld, S, drive, make_rest_world
-from tests.unit.marketdata.support import estimate, make_policy, make_settings, run_async
+from tests.unit.marketdata.support import RecordingMarketSourceWriter, estimate, make_policy, make_settings, run_async
 from trader.marketdata.loopmon import LagMonitor
 from trader.marketdata.refresh import (
     BAN_DEFAULT_WAIT_NS,
@@ -69,7 +69,7 @@ def make_setup() -> Setup:
     policy = make_policy()
     lag = LagMonitor(policy)
     lag.set_estimate(estimate())
-    store = MarketStateStore(world.clock, policy, lag)
+    store = MarketStateStore(world.clock, policy, lag, source_writer=RecordingMarketSourceWriter())
     tracker = UniverseTracker(make_settings(), max_watched=25)
     return Setup(world, store, tracker)
 

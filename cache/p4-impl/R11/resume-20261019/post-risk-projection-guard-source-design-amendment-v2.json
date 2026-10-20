@@ -1,0 +1,175 @@
+{
+  "schema": "same-r11-guard-G1-G2-codec-explicit-design-amendment-v2",
+  "at": "2026-10-20T22:45:13.832Z",
+  "status": "CACHE_ONLY_ENGINEERING_PROPOSAL_UNADOPTED_NO_CODE_OR_TESTS",
+  "basis": {
+    "detailedMapping": {
+      "path": "post-risk-projection-guard-source-design-amendment-v1.json",
+      "sha256": "77cec86fc002ae4647a32d732140b71306a4bf5310e25c14b5206a515ce9a6e5"
+    },
+    "originalFieldMap": {
+      "path": "post-risk-projection-guard-field-source-map-v1.json",
+      "sha256": "4d69f70a058216fd6e0d0561865b780de11cbe7acbec1a09bb87f9396c574810"
+    },
+    "originalProposal": {
+      "path": "post-risk-projection-next-integration-proposal-v1.json",
+      "sha256": "76af21e4ddee637c4c533520838fef7143819748e732214061580b37e71e1a55"
+    },
+    "currentHead": "15cd63c483aa5b4d8d368351f56619fc9e5c1838",
+    "currentFullGateFreeze": {
+      "path": ".cache/p4-impl/R11/resume-20261019/next-risk-projection-full-gate-freeze-v2.json",
+      "bytes": 151516,
+      "sha256": "afa8b8e80d6a5d2d0cd33c653eba3d41c030581781df0a151a94c8b265d8d3a3"
+    }
+  },
+  "recommendation": {
+    "option": 1,
+    "decision": "Use a same-field Decimal|BandToleranceRule union on BOTH existing wire mirrors. This preserves old scalar frames by actual codec branches and gives a truthful complete symbolic offline policy for the genuine initial GR1 producer.",
+    "reason": "It avoids private unused-scalar carrier semantics. Current GR1 does not read band_tol_bps, so its arithmetic is unchanged and no instrument price is invented. A later G12 consumer must bind the symbolic rule to actual instrument/reference observations.",
+    "notOptionalField": "Do not add an optional parallel field: _hints serializes every field, so that would alter every legacy CeilingView frame even when None."
+  },
+  "option1": {
+    "record": "BandToleranceRule(min_bps: Decimal, min_ticks: int)",
+    "closedContract": [
+      "Frozen,slots,kw-only exact two fields; no defaults and no additional fields.",
+      "Exact native finite Decimal min_bps equal5 and exact int min_ticks equal2, excluding bool. These are the existing adopted G12 constants, not newly configurable defaults.",
+      "Native profile owns an original rule made with explicit Decimal(5),2. Public equal DTOs or hashes do not confer ownership.",
+      "No conversion of ticks to bps and no resolver or assumed instrument/reference in this first slice."
+    ],
+    "existingField": "CeilingView.band_tol_bps: Decimal | BandToleranceRule; keep same field name/order and all other fields.",
+    "nativePolicySource": "Initial BINANCE PAPER/SIMULATION profile always uses the original symbolic record. A legacy Decimal(5) never stands for the complete new rule.",
+    "actualCodecSourceProof": {
+      "mirror": "src/trader_domain/guard_wire.py: _union_arms737, _fits751, _plain784, _record_from904, _union_from920, _build932",
+      "safeBox": "src/trader_safebox/wire.py: _union_arms630, _fits641, _plain675, _record_from839, _union_from849, _build865",
+      "legacyEncode": "For old band value Decimal d, _fits(d, Decimal) is true and _fits(d, exact BandToleranceRule) false. _plain(union) selects exactly the old Decimal arm, then invokes the unchanged old scalar encoder. Same field keys/order and same canonical encoder => identical legacy bytes.",
+      "legacyDecode": "For old canonical Decimal text, Decimal arm builds the same d; record arm refuses the non-dict. _union_from sees exactly one result; encode(value)==original-bytes remains the unchanged canonical read check.",
+      "newEncodeDecode": "An exact rule fits only the record arm and writes a nested object with exactly min_bps/min_ticks. On read, Decimal rejects the dict and the strict record arm accepts exactly its fields/native values. No ambiguous arm and no optional/missing field fallback.",
+      "oldReader": "An old Decimal-only reader rejects the new dict form. This is backward-read compatibility, not forward interoperability; do not claim mixed old/new peer support.",
+      "scope": "Source reasoning only, not executed wire tests. Both existing generic codecs already implement these branches; expected source changes are record/type/export/registration plus closed validation, not a codec rewrite."
+    },
+    "wireCompatibilityRules": [
+      "Change both mirror schemas together; keep old records in relative order and insert the new rule at the same definition/registration position.",
+      "Do not change legacy scalar constructor/source semantics, existing scalar sample bytes, current LIVE writer representation, protocol signing or router deployment.",
+      "Do not coerce a rule to5, stringify its object or silently ignore fields. Unknown/malformed forms remain refusals.",
+      "Core never imports trader_safebox. Safe-box file is changed only as the symmetric wire schema mirror, not its observation/guard engine."
+    ],
+    "legacyTests": [
+      "Preserve every existing sample and assertion/test ID.",
+      "Add a unique BandToleranceRule sample for RECORD_TYPES completeness/parity.",
+      "Do NOT append a second CeilingView to the existing typename-based every_sample parametrization, which would rename old CeilingView IDs. Use a separate explicitly named symbolic-CeilingView roundtrip case.",
+      "Both modules: unchanged old scalar goldens; new nested-rule roundtrip; exact structural parity; nonfinite/float/bool-ticks/wrong5-or2/extra-field/unknown-form refusal.",
+      "New common guard test can compare unchanged GR1 outputs for equivalent legacy-scalar and symbolic-only differing full views, without implying pure DTOs are positive source authority."
+    ]
+  },
+  "option2": {
+    "name": "Viable GR1-only initial producer with full CeilingSource unavailable",
+    "scope": "Original four source paths and two new tests only; leave BOTH wire files/codecs/samples unchanged.",
+    "genuineOutput": "Actual native profile + private flat original PaperAccount + independently owned initial steps/unavailable-canary feed original GR1; GuardFactsSource may be positive for this finite initial scope.",
+    "bandCustody": "Keep the adopted5bps/2ticks pair in the private original profile. If unchanged GR1 requires a nominal private CeilingView carrier, its unused scalar5 is only the declared floor, never the complete G12 rule or an exported full ceiling source.",
+    "fullCeilingState": "CeilingSource explicitly unavailable; do not expose/export/relabel the private carrier or award G1 full-CeilingSource/18P/ENTRY completion.",
+    "publicScope": "Detached output must state INITIAL_GR1_ONLY and preserve symbolic pair/origin; no full CeilingView in outward copies/receipts.",
+    "risk": "The nominal legacy carrier has a stronger name than its intentionally partial use. Keeping it private/GR1-only must be enforced and source-reviewed; never let any later G12/effective-policy consumer see it as complete.",
+    "whyFallback": "It is usable guard-facts work, unlike a permanently unavailable factory, but leaves the full ceiling representation debt. Option1 removes that debt more directly with a small explicit wire-scope expansion."
+  },
+  "exactOption1ClaimBeforeCode": {
+    "sourcePaths": [
+      "src/trader/risk/paper_guard.py (NEW)",
+      "src/trader/admin/ctl/virtual_account.py",
+      "src/trader/risk/virtual_account.py",
+      "src/trader/risk/memory_store.py",
+      "src/trader_domain/guard_wire.py",
+      "src/trader_safebox/wire.py"
+    ],
+    "testPaths": [
+      "tests/unit/risk/test_paper_guard_source.py (NEW)",
+      "tests/unit/ctl/test_paper_guard_wiring.py (NEW)",
+      "tests/safebox/test_wire_parity.py",
+      "tests/safebox/test_wire_codec.py",
+      "tests/safebox/samples.py"
+    ],
+    "sourceCount": 6,
+    "testCount": 5,
+    "noHiddenExtraPaths": true,
+    "unchangedGR1Source": "src/trader_domain/risk_ceilings.py is read-only; formulas/body/public signature stay unchanged. New common test module houses any pure scalar-vs-rule arithmetic control.",
+    "registrySettings": "No new key/default registration is claimed. Plan-only profile operands have explicit adopted-offline origins, not invented build_settings provenance."
+  },
+  "G1G2MappingDisposition": {
+    "all24Fields": "Use detailed24-field mapping in77cec with the following precise update.",
+    "bandField": "BandToleranceRule(min_bps=Decimal(5),min_ticks=2), not floor_bps/tick_count names from the earlier unadopted draft.",
+    "capSeparation": "Fixed A8 ceilings remain separate from actual configured selection and initial guard steps; no taking .005/.02/5/6 as ceilings .10/.20/50/10.",
+    "families": {
+      "CRYPTO_PERPETUAL": "15bps",
+      "QUARTERLY_DELIVERY": "25bps",
+      "TRADIFI_PERPETUAL": "30bps",
+      "COIN_M_PERPETUAL": "20bps",
+      "COIN_M_DELIVERY": "20bps"
+    },
+    "liquidityAndAllowed": "Detach actual original configured liquidity/family-spread/subset values, labelled OWNED_LOCAL_CONFIGURED_SELECTION; equality with P5 caps never supplies provenance.",
+    "venueScope": "BINANCE only, f_v .0006 fraction. Current VenueId has no KRAKEN; later .0010 Kraken profile/support is outside this slice.",
+    "margin": "A8 ISOLATED is an independent ceiling. Preserve any widened configured margin tuple separately; never silently coerce it.",
+    "hashAndEvent": "Carry forward the original local version/hash/time choices below; no current fee-asof or global scalar-band claim."
+  },
+  "profileMetadataChoices": {
+    "version": "Local one-shot initial profile revision1, separately schema/domainv1. Not a safe-box aggregate revision/key version/config activation coordinate; no reload history claimed.",
+    "hashDomain": "trader.paper.offline-ceiling-profile/v1",
+    "hashPayload": "Canonical explicit logical complete profile values and supported book/venue scope; band object uses min_bps/min_ticks. Include all ten caps, liquidity, distinct five slippage caps, allowed families, gap flag,f_v,a,m_min and symbolic rule.",
+    "hashExcludes": [
+      "self sha",
+      "publication time/bracket",
+      "working limits",
+      "guard steps/reset/B3",
+      "canary",
+      "LIVE consent"
+    ],
+    "time": "One original held SystemClock.read_bracket during real local profile publication, retaining host_utc_ns/bracket and HOST_UTC_LOCAL_PUBLICATION basis. Never row/genesis/capture time and never an exchange/fee observation.",
+    "factsTime": "GR1 facts.as_of_ns and facts_seq remain the original owned PaperAccount values. Clock/market/capture reads never renew either profile event or account observation."
+  },
+  "usableProducerStages": [
+    "G0 current projection must be accepted and selectively published first; then root explicitly adopts this option/expanded exact claim.",
+    "Add closed symbolic record/same-field union symmetrically; preserve legacy bytes/test IDs and reject malformed forms.",
+    "Actual native invocation creates and owns complete original offline profile, independent initial steps and explicit unavailable-canary from the genuine loaded configuration/flat genesis.",
+    "Fixed guard owner calls original paper_guard_snapshot on that SAME private PaperAccount, profile,steps/canary. Retain all original operand identities/dispatch/snapshots before copies; final whole-Root CAS has no user/donor callbacks.",
+    "Expose only finite initial guard-source success. Unsupported financial-root/ledger change removes current availability; historical detached capture does not query loader/registry/current factories/time.",
+    "Run meaningful genuine native/copy/closure/root races plus authoritative gate/readback/publication. None of this supplies full effective policy,18P,fee freshness orENTRY."
+  ],
+  "currentPins": {
+    "native": {
+      "path": "src/trader/admin/ctl/virtual_account.py",
+      "bytes": 72329,
+      "sha256": "cc8f40951fb079cf381cf786ee890ce532e9e924a90f7c59457900f2429d0574"
+    },
+    "domainWire": {
+      "path": "src/trader_domain/guard_wire.py",
+      "bytes": 31086,
+      "sha256": "5fc3c896501c21ce3db2319ff019d51d9cc9436b2233a73d5a2f91e7079bdd44"
+    },
+    "safeBoxWire": {
+      "path": "src/trader_safebox/wire.py",
+      "bytes": 29232,
+      "sha256": "6fb8cdae487399c0a980c96c2a8a6de2805c702ebdf482de5eb312bab4116195"
+    },
+    "codecTest": {
+      "path": "tests/safebox/test_wire_codec.py",
+      "bytes": 12038,
+      "sha256": "9545341df30dff01a0e63be33458f59e33e261a3dfd77a4eb77ed602b03d58ce"
+    },
+    "parityTest": {
+      "path": "tests/safebox/test_wire_parity.py",
+      "bytes": 6731,
+      "sha256": "59e50112cff658a7204d4f9c0310665873da6e9eb15f7996381513e2db804cb0"
+    },
+    "samples": {
+      "path": "tests/safebox/samples.py",
+      "bytes": 11602,
+      "sha256": "0083abc5339872d4d913238510f0b70353a2166bf9e7c8aca13ac42ecdeb2639"
+    }
+  },
+  "scopeFlags": {
+    "sourceImplementation": false,
+    "wireTestsOrProductImports": false,
+    "newClaim": false,
+    "sharedDocsMemoryWrites": false,
+    "gitSyncRouter": false,
+    "completeR11OrEntry": false
+  }
+}

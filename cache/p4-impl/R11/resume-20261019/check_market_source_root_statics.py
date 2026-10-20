@@ -12,6 +12,10 @@ paths = ["src/trader_domain/market_source.py", "src/trader/risk/market_source.py
 folder = HERE / ("market-source-root-statics-" + uuid.uuid4().hex)
 folder.mkdir()
 pins = {path: hashlib.sha256((ROOT / path).read_bytes()).hexdigest() for path in paths}
+for path in paths:
+    snapshot = folder / "source" / path
+    snapshot.parent.mkdir(parents=True, exist_ok=True)
+    snapshot.write_bytes((ROOT / path).read_bytes())
 commands = [[str(ROOT / ".venv/Scripts/python.exe"), "-I", "-m", "ruff", "check", *paths],
             [str(ROOT / ".venv/Scripts/python.exe"), "-I", "-m", "ruff", "format", "--check", *paths],
             [str(ROOT / ".venv/Scripts/python.exe"), "-I", "-m", "mypy", "--no-incremental", *paths]]

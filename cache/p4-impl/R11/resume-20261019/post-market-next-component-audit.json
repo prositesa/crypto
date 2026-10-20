@@ -1,0 +1,338 @@
+{
+  "status": "READ_ONLY_NEXT_COMPONENT_PROPOSAL_NOT_ADOPTED",
+  "utc": "2026-10-20T03:18:46.616214+00:00",
+  "scope": "Same R11 continuation. Product sources remain frozen. No imports/product calls/tests/Git/sync/deploy.",
+  "source_pins": {
+    "docs/HANDOFF.md": "94d51de891aca819c74e3fb9d92fe8e250c25c35032a3d0186e24f2d5f3f43b0",
+    "docs/spec/RULES-PRECEDENCE.md": "9b150a55ed052bd388c58d0c32a962cb9f0c6acb138463a1ae0d02ca742cee23",
+    "src/trader_domain/risk_ports.py": "fd4fa64428a7ead5bf363df196937dab7edad4b7b0704a9b357537de9bca1b95",
+    "src/trader_domain/risk_inputs.py": "0b5e2830522bff71186a935764773d39ad2736218f3c3e885d69a40066284bcb",
+    "src/trader_domain/risk_ceilings.py": "ccbf797a1f0fe0dfd28faf793eb31542624344f0039234fa53989fc83c413253",
+    "src/trader_domain/risk_state.py": "0cf6068243b7165c3857b3f41bbbfc19cb02f89ae44f7140fa35c196c0b56ed5",
+    "src/trader_domain/risk_book.py": "b4491f117b53b0ea19cc1331c521201262464348a99305adb7540208ed5aaa2c",
+    "src/trader_domain/risk_sizing.py": "2329d44410a19cdbd8be3cc294b91e2425d6668ecf6d086d37fe7fc501780c91",
+    "src/trader_domain/risk_evaluate.py": "147c1a539c2f4165104c25d96ac6e6bcce0f6e4b5f3a18daf89b2054ec827152",
+    "src/trader_domain/risk_replay.py": "fb496bfbc313c974688423b8afdc549e0cecf544774e5ac11f0674c1989fad04",
+    "src/trader_domain/clock_plan.py": "684ceb15f48f52726df701d2b6c8418c7a32ddbcc9e95ea59a786eb7a347659e",
+    "src/trader_domain/market_source.py": "94e2b96ea321f628060d15f4c33c0e4c2eea955dc9bee1aec04c4e2fa6119a35",
+    "src/trader/risk/memory_store.py": "28d04be6f36e84c85c4f18a85ca3f874a0bcff1a7dcce2bd06e25aa3430d296b",
+    "src/trader/risk/market_source.py": "ea7fe628c08403d5cb4c61b73d9828206feb3f58676f6bababa3eb6326b5bb75",
+    "src/trader/risk/stage_a.py": "74292709ff7c65cd382823d1b490ff611da029895a77bd2e1b4738df8db342ae",
+    "src/trader/adapters/paper/__init__.py": "54e24820574a24d278d916d726ab22b2b763d41cf9cdb5cb443a293654b62fe9",
+    "src/trader/adapters/binance/market_client.py": "dd737b6d61fc4a35c01127b372cd4a7b96f8692f85eae0090d08a667ab562dca",
+    "src/trader/adapters/binance/adapter.py": "4d2031b1ef692fecbb7191b620542b57cb36e2a7d06eb82d366d37e6ece5acb7",
+    "src/trader/config/settings.py": "6f2a6c288f0733f7297d9e04dd767bfde328feaca631ad290567d45f850d6dd0",
+    "src/trader/config/registry.py": "45b8bcda5e545bacdbe85d550022a1e1f26d4aa9f81da76ec649e788b77f9238"
+  },
+  "accepted_or_historical_design_pins": {
+    "source-read-contract.json": "7c00b4365592620e66950c37307c26528d8c3ffb7f23a06931d5970c010a4a31",
+    "source-read-contract.md": "df0bd9f0a42a79a6763f4e793509b59b44e52cdd3403329c417855fc413995d1",
+    "state-producer-seams-review.json": "6b09c0beedaee16baec3833cd0ebdb9ebd6b5147172658bc2ef5a7cf7aa2a3d5",
+    "temporal-compiler-concrete-api.json": "cca8d01c44ffb88c5ea3ee26c6671e281e3d1d322aaaa93319568ab422dfa7bf",
+    "temporal-compiler-prerequisites-review.json": "6f27c974a21b6ef63e388296d24405f291af02e1955e15c0aaaee7ef6e79c2c1",
+    "source-temporal-inventory.json": "86abbb555c965f6891226795bdb165f9c1ef45644fbe0affcdb75dcae102d61f",
+    "application-design.md": "61132b5a3cba190499490726609a7cdde1accb557384eb784b9aa3b438b3acc6",
+    "market-source-runner-identity-repair/receipt.json": "0ef7ee636e035bb639df718a505af16724688e7ecb5507f831e3073f90e26c1b"
+  },
+  "references": [
+    {
+      "symbol": "CeilingSource",
+      "path": "src/trader_domain/risk_ports.py",
+      "line": 96,
+      "end_line": 105
+    },
+    {
+      "symbol": "GuardFactsSource",
+      "path": "src/trader_domain/risk_ports.py",
+      "line": 109,
+      "end_line": 118
+    },
+    {
+      "symbol": "AccountReader",
+      "path": "src/trader_domain/risk_ports.py",
+      "line": 122,
+      "end_line": 129
+    },
+    {
+      "symbol": "InstrumentSource",
+      "path": "src/trader_domain/risk_ports.py",
+      "line": 133,
+      "end_line": 139
+    },
+    {
+      "symbol": "OutcomeReader",
+      "path": "src/trader_domain/risk_ports.py",
+      "line": 211,
+      "end_line": 216
+    },
+    {
+      "symbol": "RiskGate",
+      "path": "src/trader_domain/risk_ports.py",
+      "line": 368,
+      "end_line": 390
+    },
+    {
+      "symbol": "InstrumentRiskSpec",
+      "path": "src/trader_domain/risk_inputs.py",
+      "line": 452,
+      "end_line": 604
+    },
+    {
+      "symbol": "AccountState",
+      "path": "src/trader_domain/risk_inputs.py",
+      "line": 1002,
+      "end_line": 1076
+    },
+    {
+      "symbol": "VenueOperatingFacts",
+      "path": "src/trader_domain/risk_inputs.py",
+      "line": 1102,
+      "end_line": 1137
+    },
+    {
+      "symbol": "SymbolQuality",
+      "path": "src/trader_domain/risk_inputs.py",
+      "line": 1195,
+      "end_line": 1235
+    },
+    {
+      "symbol": "GlobalQuality",
+      "path": "src/trader_domain/risk_inputs.py",
+      "line": 1238,
+      "end_line": 1248
+    },
+    {
+      "symbol": "RiskInputs",
+      "path": "src/trader_domain/risk_inputs.py",
+      "line": 1748,
+      "end_line": 1920
+    },
+    {
+      "symbol": "PaperVenueAccount",
+      "path": "src/trader_domain/risk_ceilings.py",
+      "line": 643,
+      "end_line": 698
+    },
+    {
+      "symbol": "PaperAccount",
+      "path": "src/trader_domain/risk_ceilings.py",
+      "line": 702,
+      "end_line": 729
+    },
+    {
+      "symbol": "paper_guard_snapshot",
+      "path": "src/trader_domain/risk_ceilings.py",
+      "line": 1010,
+      "end_line": 1052
+    },
+    {
+      "symbol": "RiskObservation",
+      "path": "src/trader_domain/risk_state.py",
+      "line": 433,
+      "end_line": 451
+    },
+    {
+      "symbol": "evaluate_trips",
+      "path": "src/trader_domain/risk_state.py",
+      "line": 817,
+      "end_line": 878
+    },
+    {
+      "symbol": "resume",
+      "path": "src/trader_domain/risk_state.py",
+      "line": 1039,
+      "end_line": 1095
+    },
+    {
+      "symbol": "restore_state",
+      "path": "src/trader_domain/risk_state.py",
+      "line": 1142,
+      "end_line": 1154
+    },
+    {
+      "symbol": "mirror_guard",
+      "path": "src/trader_domain/risk_state.py",
+      "line": 1265,
+      "end_line": 1309
+    },
+    {
+      "symbol": "equity_marked",
+      "path": "src/trader_domain/risk_book.py",
+      "line": 466,
+      "end_line": 476
+    },
+    {
+      "symbol": "kelly_cap",
+      "path": "src/trader_domain/risk_sizing.py",
+      "line": 412,
+      "end_line": 454
+    },
+    {
+      "symbol": "_Root",
+      "path": "src/trader/risk/memory_store.py",
+      "line": 251,
+      "end_line": 258
+    },
+    {
+      "symbol": "_check_context",
+      "path": "src/trader/risk/memory_store.py",
+      "line": 685,
+      "end_line": 748
+    },
+    {
+      "symbol": "_prepare",
+      "path": "src/trader/risk/memory_store.py",
+      "line": 1058,
+      "end_line": 1111
+    },
+    {
+      "symbol": "StageACapture",
+      "path": "src/trader/risk/stage_a.py",
+      "line": 36,
+      "end_line": 47
+    },
+    {
+      "symbol": "capture_stage_a_from_context",
+      "path": "src/trader/risk/stage_a.py",
+      "line": 219,
+      "end_line": 290
+    },
+    {
+      "symbol": "compile_clock_plan",
+      "path": "src/trader_domain/clock_plan.py",
+      "line": 174,
+      "end_line": 255
+    },
+    {
+      "symbol": "check_clock_plan",
+      "path": "src/trader_domain/clock_plan.py",
+      "line": 289,
+      "end_line": 327
+    },
+    {
+      "symbol": "fetch_instrument_risk",
+      "path": "src/trader/adapters/binance/market_client.py",
+      "line": 428,
+      "end_line": 439
+    },
+    {
+      "symbol": "Settings",
+      "path": "src/trader/config/settings.py",
+      "line": 43,
+      "end_line": 82
+    },
+    {
+      "symbol": "build_settings",
+      "path": "src/trader/config/settings.py",
+      "line": 224,
+      "end_line": 259
+    }
+  ],
+  "source_families": [
+    {
+      "family": "native market/clock originals",
+      "actual": "Same existing repository owns clock plus historical native market rows and per-scope closure state; current source/test runtime is parent-owned and pending, not accepted by this audit.",
+      "missing": "No complete risk-input projection, corrected original quality judgment UTC, temporal/publication evidence or ENTRY consumer.",
+      "refs": [
+        "src/trader/risk/memory_store.py:_Root",
+        "src/trader_domain/market_source.py:MarketSourceFrame"
+      ]
+    },
+    {
+      "family": "common non-live account and guard producer",
+      "actual": "AccountState and PaperAccount are distinct validated models; paper_guard_snapshot computes facts+matching origin from PaperAccount. AccountReader is a protocol. Paper adapter is a stub. No src caller of PaperAccount/paper_guard_snapshot exists.",
+      "missing": "One real private ledger and event ownership producing BOTH projections, original flows/outcomes/closed equity and independent E_v versus E_mark histories. H1/cash holds are not that account ledger.",
+      "refs": [
+        "src/trader_domain/risk_inputs.py:AccountState",
+        "src/trader_domain/risk_ceilings.py:PaperVenueAccount",
+        "src/trader_domain/risk_ceilings.py:paper_guard_snapshot",
+        "src/trader/adapters/paper/__init__.py"
+      ]
+    },
+    {
+      "family": "state/prelude originals",
+      "actual": "evaluate_trips, mirror_guard, resume, restore_state and kelly_cap are pure available kernels. evaluate_trips already includes day release and SYSTEM automatic resume. Static source search finds definitions but no application calls for evaluate_trips/mirror_guard/kelly_cap.",
+      "missing": "Actual owned before/arguments/result transcript and event IDs from real account/outcome/fault/control producers; no caller P-coverage flags or duplicate day/resume calls.",
+      "refs": [
+        "src/trader_domain/risk_state.py:RiskObservation",
+        "src/trader_domain/risk_state.py:evaluate_trips",
+        "src/trader_domain/risk_sizing.py:kelly_cap"
+      ]
+    },
+    {
+      "family": "limits/settings/consent/activation/mapping/operating",
+      "actual": "Settings/build_settings validate concrete config rows; RiskInputs requires explicit activation/mapping and original operating/authorization models.",
+      "missing": "Actual runtime writers and same-Root value association for config/working policy, AI/db/audit health, consent, activation and mapping. Public DTO/update receipt alone is not producer authority. None stays unknown.",
+      "refs": [
+        "src/trader/config/settings.py:Settings",
+        "src/trader_domain/risk_inputs.py:RiskInputs"
+      ]
+    },
+    {
+      "family": "instrument risk filters/fees/brackets",
+      "actual": "BinanceMarketClient.fetch_instrument_risk actually parses a separate exchangeInfo risk view. Native MarketSourceFrame currently retains ContractRecord listings, not all InstrumentRiskSpec/fee/bracket values.",
+      "missing": "Actual owner-bound risk-view producer/capture and original-time association; do not synthesize full risk filters from ContractRecord or silently add duplicate HTTP/weight. Synthetic paper tables retain existing book-specific admissibility.",
+      "refs": [
+        "src/trader/adapters/binance/market_client.py:fetch_instrument_risk",
+        "src/trader_domain/risk_inputs.py:InstrumentRiskSpec"
+      ]
+    },
+    {
+      "family": "quality original corrected UTC",
+      "actual": "Legacy structural full pass retains original mono judgment and later raw UTC observations with corrected judgment UTC unavailable. SymbolQuality.of/GlobalQuality.of require supplied corrected UTC.",
+      "missing": "Actual prospective transaction must own raw facts/hysteresis/proof side effects and establish honest corrected-time association, or keep increase closed. Current capture time/clock offset cannot restamp old M0.",
+      "refs": [
+        "src/trader_domain/risk_inputs.py:SymbolQuality",
+        "src/trader_domain/risk_inputs.py:GlobalQuality"
+      ]
+    },
+    {
+      "family": "LIVE/P5 durable and guard sources",
+      "actual": "Read-only GuardFactsSource/CeilingSource exist; native Binance adapter has signed read methods, not reconciled account/source authority. Memory repository is nondurable.",
+      "missing": "Actual safe-box/consent/permission/reconciliation/working-order producers, durable recovery and per-order coverage. No LIVE baseline may become RESTORED because memory or a DTO validates.",
+      "refs": [
+        "src/trader_domain/risk_ports.py:GuardFactsSource",
+        "src/trader_domain/risk_ports.py:CeilingSource",
+        "src/trader_domain/risk_inputs.py:AccountState"
+      ]
+    }
+  ],
+  "smallest_next_component_proposal": {
+    "component": "Common Phase4 non-live ledger/projection owner, not a generic source-frame/token layer and not PaperBroker execution.",
+    "why": "It creates genuinely missing original financial values and paired virtual guard provenance consumed by the already-implemented evaluator, rather than another arithmetic permission surrogate. This is an implementation proposal, not adopted ownership or a full ENTRY slice.",
+    "bounded_first_shape": [
+      "Use the SAME existing repository root/book identity; own explicit nondurable opening ledger and original immutable event/history rows. Do not construct a parallel financial repository.",
+      "Produce AccountState, PaperAccount and matching paper_guard_snapshot facts/origin from that single owned ledger. Keep native pools, isolated margin, fees/funding and E_v histories distinct from RiskState E_mark NAV.",
+      "Preserve reserve-only H1 and full cash-through-positive commitment. Raw account available balances remain raw; undispatched H1 cash is retained once by the existing cash fence, never also silently subtracted from AccountState.",
+      "No fill, dispatch ACK, settlement, release/recheck replacement, live reconciliation or durability API is implied by the first source component. Existing genuine safety reductions remain independent of entry collection.",
+      "Before any application ENTRY use, mandatory SAME commit must bind actual captured account/control originals plus complete temporal/prelude evidence; an optional source-aware method or flag leaves the old bypass."
+    ],
+    "root_choices_before_claim": [
+      "Choose actual non-live seed/event owner and initial supported operations; raw public AccountState/PaperAccount cannot establish lineage. Empty seed may be a truthful initial state, but an empty-only component cannot claim open-position/event producers.",
+      "Fix original event identity/order and separate E_v/E_mark update semantics using existing kernels; do not invent balances, losses, funding, win history or human resume evidence.",
+      "Choose the exact composition-owned corrected observation for account events and quality; missing/unmapped timestamps remain unavailable."
+    ],
+    "likely_source_cut_not_claimed": [
+      "one new native virtual-ledger/projection module",
+      "existing memory_store.py for same-Root owned child/capture and preservation at every Root site",
+      "existing L0 read port/value seam only if required by actual callers; preserve old protocol signatures",
+      "focused new projection/source-race tests plus genuine fixture migration under a separately committed/synced claim"
+    ],
+    "not_ready_shortcuts": [
+      "Wrapping arbitrary AccountReader/GuardFactsSource results in hashes/generations is not the missing owner.",
+      "Seeding a complete PaperAccount independently from AccountState can hide incompatible HWM/flows or double-count commitments.",
+      "A partial temporal compiler or empty P transcript is not an alternative ENTRY implementation."
+    ]
+  },
+  "temporal_compiler_comparison": {
+    "available": "StageACapture rederives full stored StageA against actual original bars/method/clock; compiled clock plan proves its chosen arithmetic projection over supplied bracket; native owned clock history exists.",
+    "remaining": "The 69 inventory IDs already include P01-P18 and expand over real keys/rows. Actual producer/prelude transcript, corrected original quality/account times, full governing values, actual consumer clock-health rule and mandatory final same-Lock scalar checks/evidence association are missing.",
+    "math_work_possible": "Pure per-row interval intersection can be tested as arithmetic, but no public COMPLETE/ENTRY flag or source authority follows. Prefer actual missing financial producer work next if root wants application progress, not a StageB-only profile.",
+    "governing_design_unchanged": "source-read-contract revision4 remains controlling; this audit does not amend it or select new thresholds, budgets, money codecs or runtime permissions."
+  },
+  "limitations": [
+    "HANDOFF/read source locations pinned as observed; subsequent parent checkpoint/runtime updates are separate.",
+    "Historical application-design contains already-closed debts; current code and governing revision4 override those dated descriptions.",
+    "No code assignment, API adoption, acceptance or performance claim is created."
+  ]
+}

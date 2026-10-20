@@ -11,6 +11,7 @@ from types import MappingProxyType
 from typing import TYPE_CHECKING
 
 from trader.risk.clock_source import _copy_clock_snapshot
+from trader.risk.paper_config import _unregistered_config
 from trader_domain.clock import (
     ClockBracketRead,
     ClockOffsetSnapshot,
@@ -30,6 +31,7 @@ from trader_domain.virtual_account import (
 
 if TYPE_CHECKING:
     from trader.risk.memory_store import AdmissionStamp, MemoryRiskRepository, _Book, _Root
+    from trader.risk.paper_config import _ConfigState
     from trader_domain.risk_inputs import AccountState
 
 
@@ -74,6 +76,7 @@ class _PendingVirtual:
 @dataclass(frozen=True, slots=True)
 class _OwnedVirtual:
     receipt: VirtualGenesisReceipt
+    config: _ConfigState
 
 
 def _copy_read(original: ClockBracketRead) -> ClockBracketRead:
@@ -244,7 +247,7 @@ class VirtualAccount:
             clock_read=reading,
             clock_projection=observed,
         )
-        owned = _OwnedVirtual(receipt)
+        owned = _OwnedVirtual(receipt, _unregistered_config())
         book = _Book(after.revision, genesis.states, current.ledger, current.cash_holds, owned)
         books = dict(base.books)
         books[self._book] = book

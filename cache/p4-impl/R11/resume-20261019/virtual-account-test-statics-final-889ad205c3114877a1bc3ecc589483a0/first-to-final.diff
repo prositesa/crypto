@@ -1,0 +1,933 @@
+--- first/tests/unit/risk/test_virtual_account.py
++++ final/tests/unit/risk/test_virtual_account.py
+@@ -1,6 +1,6 @@
+ """Independent flat-genesis arithmetic and strict original graph boundaries."""
+ 
+-from dataclasses import fields, replace
++from dataclasses import fields
+ from decimal import Decimal, localcontext
+ from fractions import Fraction
+ from typing import Any
+@@ -37,8 +37,10 @@
+     account, paper = genesis.account, genesis.paper_account
+     assert account.venue_id is VenueId.BINANCE
+     assert account.as_of_utc_ns == paper.as_of_ns == DAY
+-    assert account.durable is False and account.reconciled is True
+-    assert account.positions == account.working_entries == ()
++    assert account.durable is False
++    assert account.reconciled is True
++    assert account.positions == ()
++    assert account.working_entries == ()
+     assert len(account.pools) == len(paper.venues) == 1
+     pool = account.pools[0]
+     assert (pool.venue, pool.asset) == (ContractVenue.USD_M, "USDT")
+@@ -46,18 +48,23 @@
+     assert Fraction(pool.available_balance) == Fraction(capital)
+     assert account.pool(ContractVenue.USD_M, "USDC") is None
+     assert account.pool(ContractVenue.COIN_M, "BTC") is None
+-    assert paper.book is book and paper.facts_seq == 0
++    assert paper.book is book
++    assert paper.facts_seq == 0
+     venue = paper.venues[0]
+     assert venue.venue is VenueId.BINANCE
+-    assert venue.positions == venue.pending_entries == ()
++    assert venue.positions == ()
++    assert venue.pending_entries == ()
+     assert len(venue.pools) == 1
+     assert venue.pools[0].pool_id == "USDT"
+     assert Fraction(venue.pools[0].wallet_balance) == Fraction(capital)
+     assert Fraction(venue.pools[0].margin_balance) == Fraction(capital)
+-    assert venue.pools[0].usd_price == 1 and venue.pools[0].coin_collateral is False
++    assert venue.pools[0].usd_price == 1
++    assert venue.pools[0].coin_collateral is False
+     assert venue.day_start_equity_usd == venue.reference_capital_usd == venue.nav_units == capital
+-    assert venue.hwm_nav == 1 and venue.fast_realized_pnl_usd == 0
+-    assert not venue.daily_latch and not venue.fast_latch
++    assert venue.hwm_nav == 1
++    assert venue.fast_realized_pnl_usd == 0
++    assert not venue.daily_latch
++    assert not venue.fast_latch
+     assert venue.drawdown_rest_until_ns is None
+     assert paper.registered_authorities == {}
+     assert {state.scope for state in genesis.states} == {
+@@ -65,13 +72,19 @@
+         RiskScope.of_venue(VenueId.BINANCE),
+     }
+     for state in genesis.states:
+-        assert state.book is book and state.durable is False
++        assert state.book is book
++        assert state.durable is False
+         assert state.status is StateStatus.FRESH
+         assert state.last_observed_ns == DAY
+-        assert Fraction(state.ledger.equity) == Fraction(state.ledger.reference_capital) == Fraction(capital)
++        assert (
++            Fraction(state.ledger.equity)
++            == Fraction(state.ledger.reference_capital)
++            == Fraction(capital)
++        )
+         assert state.ledger.units.fraction == Fraction(capital)
+         assert state.ledger.nav.fraction == state.ledger.hwm_nav.fraction == Fraction(1)
+-        assert state.day.day_key == 1 and state.day.start_nav.fraction == Fraction(1)
++        assert state.day.day_key == 1
++        assert state.day.start_nav.fraction == Fraction(1)
+     assert genesis.states[0].ledger is not genesis.states[1].ledger
+ 
+ 
+@@ -89,7 +102,7 @@
+         assert actual.paper_account.venues[0].nav_units == capital
+ 
+ 
+-@pytest.mark.parametrize("now, day", [(DAY - 1, 0), (DAY, 1), (DAY + 1, 1)])
++@pytest.mark.parametrize(("now", "day"), [(DAY - 1, 0), (DAY, 1), (DAY + 1, 1)])
+ def test_original_corrected_point_controls_day_without_an_uncertainty_day_rule(
+     now: int, day: int
+ ) -> None:
+@@ -115,20 +128,41 @@
+ @pytest.mark.parametrize("now", [True, -1, 0.0, "0", None])
+ def test_original_time_is_a_required_nonnegative_native_integer(now: Any) -> None:
+     with pytest.raises((TypeError, ValueError)):
+-        build_flat_virtual_genesis(book=RiskBook.PAPER, starting_equity_usd=D(10_000), as_of_utc_ns=now)
+-
+-
+-@pytest.mark.parametrize("name", ["book", "starting_equity_usd", "as_of_utc_ns", "account", "paper_account", "states"])
++        build_flat_virtual_genesis(
++            book=RiskBook.PAPER, starting_equity_usd=D(10_000), as_of_utc_ns=now
++        )
++
++
++@pytest.mark.parametrize(
++    "name", ["book", "starting_equity_usd", "as_of_utc_ns", "account", "paper_account", "states"]
++)
+ def test_every_genesis_field_is_required(name: str) -> None:
+-    actual = build_flat_virtual_genesis(book=RiskBook.PAPER, starting_equity_usd=D(10_000), as_of_utc_ns=0)
+-    supplied = {field.name: getattr(actual, field.name) for field in fields(actual) if field.name != name}
++    actual = build_flat_virtual_genesis(
++        book=RiskBook.PAPER, starting_equity_usd=D(10_000), as_of_utc_ns=0
++    )
++    supplied = {
++        field.name: getattr(actual, field.name) for field in fields(actual) if field.name != name
++    }
+     with pytest.raises(TypeError):
+         VirtualGenesis(**supplied)
+ 
+ 
+-@pytest.mark.parametrize("attack", ["pool-bool", "pool-string", "missing-mode", "states-list", "missing-state", "foreign-paper", "paper-seq-bool"])
++@pytest.mark.parametrize(
++    "attack",
++    [
++        "pool-bool",
++        "pool-string",
++        "missing-mode",
++        "states-list",
++        "missing-state",
++        "foreign-paper",
++        "paper-seq-bool",
++    ],
++)
+ def test_copy_revalidates_complete_original_nested_graph_before_reconstruction(attack: str) -> None:
+-    actual = build_flat_virtual_genesis(book=RiskBook.PAPER, starting_equity_usd=D(10_000), as_of_utc_ns=0)
++    actual = build_flat_virtual_genesis(
++        book=RiskBook.PAPER, starting_equity_usd=D(10_000), as_of_utc_ns=0
++    )
+     if attack == "pool-bool":
+         actual.account.pools[0].__dict__["wallet_balance"] = True
+     elif attack == "pool-string":
+@@ -149,7 +183,9 @@
+         copy_virtual_genesis(actual)
+ 
+ 
+-@pytest.mark.parametrize("attack", ["book", "capital", "version", "missing-origin", "default-row", "extra"])
++@pytest.mark.parametrize(
++    "attack", ["book", "capital", "version", "missing-origin", "default-row", "key-whitespace"]
++)
+ def test_original_pending_config_and_origin_cannot_be_silently_repaired(attack: str) -> None:
+     actual = config()
+     if attack == "book":
+@@ -163,26 +199,38 @@
+     elif attack == "default-row":
+         object.__setattr__(actual.origin, "version", 1)
+     else:
+-        actual = replace(actual, origin=replace(actual.origin, key="paper.seed"))
++        object.__setattr__(actual.origin, "key", " paper.seed")
+     with pytest.raises((TypeError, ValueError)):
+         copy_virtual_account_config(actual)
+ 
+ 
+ def test_copies_detach_both_bases_and_config_without_claiming_dto_authority() -> None:
+-    source = build_flat_virtual_genesis(book=RiskBook.PAPER, starting_equity_usd=D(10_000), as_of_utc_ns=0)
++    source = build_flat_virtual_genesis(
++        book=RiskBook.PAPER, starting_equity_usd=D(10_000), as_of_utc_ns=0
++    )
+     first, second = copy_virtual_genesis(source), copy_virtual_genesis(source)
+     first.account.pools[0].__dict__["wallet_balance"] = D(3)
+     object.__setattr__(first.paper_account.venues[0], "nav_units", D(4))
+     first.states[0].ledger.__dict__["reference_capital"] = D(5)
+-    assert source == second and first != second
++    assert source == second
++    assert first != second
+     assert second.account.pools[0].wallet_balance == 10_000
+     assert second.paper_account.venues[0].nav_units == 10_000
+     original = config()
+     copied = copy_virtual_account_config(original)
+     object.__setattr__(original.origin, "version", True)
+     assert copied.origin.version == 0
+-    assert copied is not original and copied.origin is not original.origin
+-    assert {field.name for field in fields(VirtualAccountConfig)} == {"book", "starting_equity_usd", "origin"}
++    assert copied is not original
++    assert copied.origin is not original.origin
++    assert {field.name for field in fields(VirtualAccountConfig)} == {
++        "book",
++        "starting_equity_usd",
++        "origin",
++    }
+     assert {field.name for field in fields(VirtualSeedOrigin)} == {
+-        "key", "version", "source", "row_timestamp_utc_ns", "actor_kind"
+-    }
++        "key",
++        "version",
++        "source",
++        "row_timestamp_utc_ns",
++        "actor_kind",
++    }
+--- first/tests/unit/risk/test_owned_account_source.py
++++ final/tests/unit/risk/test_owned_account_source.py
+@@ -9,11 +9,11 @@
+ from dataclasses import replace
+ from decimal import Decimal
+ from threading import Event, get_ident
+-from typing import Any
++from typing import TYPE_CHECKING, Any
+ 
+ import pytest
+ 
+-from tests.unit.ctl.virtual_account_support import MS, SECOND, config, pending_world
++from tests.unit.ctl.virtual_account_support import SECOND, attach_market, config, pending_world
+ from tests.unit.risk.family_support import FamilyCase
+ from tests.unit.risk.test_memory_publication_capture import ObservedPublication
+ from tests.unit.risk.test_memory_store import (
+@@ -22,6 +22,7 @@
+     _close,
+     _close_case,
+     _native_ledger,
++    _snapshot,
+     _unit,
+ )
+ from trader.risk import memory_store
+@@ -36,8 +37,12 @@
+ )
+ from trader_domain.risk_book import RiskScope
+ from trader_domain.risk_intent import RiskBook
+-from trader_domain.risk_reservations import empty_ledger
++from trader_domain.risk_reservations import ReservationLedger, empty_ledger
+ from trader_domain.venues import VenueId
++from trader_domain.virtual_account import VirtualAccountConfig, copy_virtual_genesis
++
++if TYPE_CHECKING:
++    from trader_domain.risk_state import RiskState
+ 
+ D = Decimal
+ WAIT = 10
+@@ -49,12 +54,20 @@
+     snapshot = world.repo.read(RiskBook.PAPER)
+     assert snapshot is not None
+     assert {state.scope for state in snapshot.states} == {
+-        RiskScope.aggregate(), RiskScope.of_venue(VenueId.BINANCE)
++        RiskScope.aggregate(),
++        RiskScope.of_venue(VenueId.BINANCE),
+     }
+     account = world.owner.account(RiskBook.PAPER, VenueId.BINANCE)
+     assert account is not None
+     state = next(row for row in snapshot.states if row.scope == case[3].scope)
+-    return case[0], case[1].model_copy(update={"accounts": (account,)}), case[2], state, case[4], case[5]
++    return (
++        case[0],
++        case[1].model_copy(update={"accounts": (account,)}),
++        case[2],
++        state,
++        case[4],
++        case[5],
++    )
+ 
+ 
+ def test_pending_has_precreated_admission_but_no_fabricated_scopes_or_account() -> None:
+@@ -63,21 +76,26 @@
+     admission = world.repo.admission(RiskBook.PAPER)
+     snapshot = world.repo.read(RiskBook.PAPER)
+     assert snapshot is not None
+-    assert snapshot.states == () and snapshot.ledger == empty_ledger(RiskBook.PAPER)
+-    assert snapshot.cash_holds == () and snapshot.stamp.revision == 0
++    assert snapshot.states == ()
++    assert snapshot.ledger == empty_ledger(RiskBook.PAPER)
++    assert snapshot.cash_holds == ()
++    assert snapshot.stamp.revision == 0
+     assert world.owner.capture() is None
+     assert world.owner.account(RiskBook.PAPER, VenueId.BINANCE) is None
+     assert world.repo.virtual_account(RiskBook.SIMULATION) is None
+     assert world.repo.admission(RiskBook.PAPER) is admission
+     assert world.repo._capture_root() is before
+-    assert world.clock.trace == [] and world.http.requests == []
+-
+-
+-@pytest.mark.parametrize("attack", ["undeclared", "duplicate", "nonempty", "revision", "states", "missing-ledger"])
++    assert world.clock.trace == []
++    assert world.http.requests == []
++
++
++@pytest.mark.parametrize(
++    "attack", ["undeclared", "duplicate", "nonempty", "revision", "states", "missing-ledger"]
++)
+ def test_pending_constructor_is_narrow_not_a_generic_empty_state_bypass(attack: str) -> None:
+-    declarations = (config(),)
+-    ledgers = (empty_ledger(RiskBook.PAPER),)
+-    states = ()
++    declarations: tuple[VirtualAccountConfig, ...] = (config(),)
++    ledgers: tuple[ReservationLedger, ...] = (empty_ledger(RiskBook.PAPER),)
++    states: tuple[RiskState, ...] = ()
+     if attack == "undeclared":
+         declarations = ()
+     elif attack == "duplicate":
+@@ -91,7 +109,12 @@
+     else:
+         ledgers = ()
+     with pytest.raises(InvalidCommit):
+-        MemoryRiskRepository(states=states, ledgers=ledgers, clock_config=_clock_config(), pending_virtual=declarations)
++        MemoryRiskRepository(
++            states=states,
++            ledgers=ledgers,
++            clock_config=_clock_config(),
++            pending_virtual=declarations,
++        )
+ 
+ 
+ def test_genuine_verified_entry_is_closed_while_pending_before_candidate_preparation(
+@@ -110,7 +133,8 @@
+     monkeypatch.setattr(MemoryRiskRepository, "_prepare", staticmethod(forbidden))
+     with pytest.raises(VirtualGenesisUnavailable):
+         world.repo.commit(unit)
+-    assert world.repo._capture_root() is root and world.projection() == projection
++    assert world.repo._capture_root() is root
++    assert world.projection() == projection
+     assert world.repo.lookup(unit.request) is None
+ 
+ 
+@@ -119,9 +143,10 @@
+     world.clock.forbid = True
+     result = world.repo.commit(_close(world.repo, _close_case()))
+     assert isinstance(result, Committed)
+-    assert result.receipt.cash is None and result.receipt.context is None
++    assert result.receipt.cash is None
++    assert result.receipt.context is None
+     assert world.owner.capture() is None
+-    assert world.repo.read(RiskBook.PAPER).states == ()
++    assert _snapshot(world.repo).states == ()
+     # A nonpristine audited pending book cannot later disguise itself as genesis.
+     with pytest.raises(VirtualGenesisConflict):
+         world.owner.initialize()
+@@ -135,24 +160,33 @@
+     admission = world.repo.admission(RiskBook.PAPER)
+     world.clock.trace.clear()
+     result = world.owner.initialize()
+-    assert isinstance(result, VirtualGenesisCommitted) and not result.duplicate
++    assert isinstance(result, VirtualGenesisCommitted)
++    assert not result.duplicate
+     receipt, after = result.receipt, world.repo._capture_root()
+     assert world.clock.trace == ["M", "U", "M"]
+     index = receipt.clock_projection.selected_sample_index
+     assert index is not None
+-    assert receipt.genesis.as_of_utc_ns == receipt.clock_read.host_utc_ns + receipt.clock_snapshot.samples[index].offset_ns
++    assert (
++        receipt.genesis.as_of_utc_ns
++        == receipt.clock_read.host_utc_ns + receipt.clock_snapshot.samples[index].offset_ns
++    )
+     assert receipt.clock_projection == receipt.clock_snapshot.project_bracket(
+         host_utc_ns=receipt.clock_read.host_utc_ns,
+         monotonic_before_ns=receipt.clock_read.monotonic_before_ns,
+         monotonic_after_ns=receipt.clock_read.monotonic_after_ns,
+     )
+-    assert receipt.before.revision == 0 and receipt.after.revision == 1
+-    assert after is not before and after.clock is before.clock and after.market is before.market
+-    assert after.head == before.head and after.records is before.records
+-    assert after.receipts is before.receipts and after.contexts is before.contexts
++    assert receipt.before.revision == 0
++    assert receipt.after.revision == 1
++    assert after is not before
++    assert after.clock is before.clock
++    assert after.market is before.market
++    assert after.head == before.head
++    assert after.records is before.records
++    assert after.receipts is before.receipts
++    assert after.contexts is before.contexts
+     assert after.books[RiskBook.PAPER].ledger is before.books[RiskBook.PAPER].ledger
+     assert after.books[RiskBook.PAPER].cash_holds is before.books[RiskBook.PAPER].cash_holds
+-    assert world.repo.read(RiskBook.PAPER).states == receipt.genesis.states
++    assert _snapshot(world.repo).states == receipt.genesis.states
+     assert world.repo.read(RiskBook.SIMULATION) == original_other
+     assert world.repo.admission(RiskBook.PAPER) is admission
+     assert len(world.http.requests) == 1
+@@ -167,31 +201,38 @@
+         world.repo.clock_source().invalidate()
+     elif failure == "expired":
+         policy = world.repo.clock_source().capture().snapshot.policy
+-        world.clock.advance_ns((policy.max_offset_age_ms + 1) * MS)
++        world.clock.advance_ns((policy.max_sample_age_s + 1) * SECOND)
+     elif failure == "negative-corrected":
+         world.clock.step_utc_ns(-2 * world.clock.now_utc_ns())
+     root, projection = world.repo._capture_root(), world.projection()
+     with pytest.raises((VirtualGenesisUnavailable, ValueError)):
+         world.owner.initialize()
+-    assert world.repo._capture_root() is root and world.projection() == projection
++    assert world.repo._capture_root() is root
++    assert world.projection() == projection
+     assert world.owner.capture() is None
+ 
+ 
+-@pytest.mark.parametrize("winner", ["clock", "other-book", "same-genesis"])
++@pytest.mark.parametrize("winner", ["clock", "market", "other-book", "same-genesis"])
+ def test_any_actual_intervening_root_wins_without_candidate_rebase(winner: str) -> None:
+     world = pending_world(other_book=True)
++    hub = attach_market(world) if winner == "market" else None
+     world.measure()
+     published: list[tuple[object, tuple[object, ...]]] = []
+ 
+     def compete() -> None:
+         if winner == "clock":
+             world.repo.clock_source().invalidate()
++        elif winner == "market":
++            assert hub is not None
++            hub._store.invalidate_all("actual native market winner during genesis")
+         elif winner == "other-book":
+             result = world.repo.commit(_close(world.repo, _close_case(RiskBook.SIMULATION)))
+-            assert isinstance(result, Committed) and not result.duplicate
++            assert isinstance(result, Committed)
++            assert not result.duplicate
+         else:
+-            result = world.owner.initialize()
+-            assert isinstance(result, VirtualGenesisCommitted) and not result.duplicate
++            genesis_result = world.owner.initialize()
++            assert isinstance(genesis_result, VirtualGenesisCommitted)
++            assert not genesis_result.duplicate
+         published.append((world.repo._capture_root(), world.projection()))
+ 
+     world.clock.callback = compete
+@@ -202,7 +243,8 @@
+     if winner == "same-genesis":
+         world.clock.forbid = True
+         duplicate = world.owner.initialize()
+-        assert isinstance(duplicate, VirtualGenesisCommitted) and duplicate.duplicate
++        assert isinstance(duplicate, VirtualGenesisCommitted)
++        assert duplicate.duplicate
+     else:
+         assert world.owner.capture() is None
+ 
+@@ -219,7 +261,8 @@
+         future = executor.submit(world.owner.capture)
+         try:
+             assert observed.attempted.wait(WAIT)
+-            assert not future.done() and not observed.entered.is_set()
++            assert not future.done()
++            assert not observed.entered.is_set()
+         finally:
+             actual.release()
+         assert future.result(timeout=WAIT) is None
+@@ -232,7 +275,7 @@
+     world.measure()
+     before = world.repo._capture_root()
+     actual = world.repo._publication
+-    original = owned.copy_virtual_genesis
++    original = copy_virtual_genesis
+     calls = 0
+ 
+     def copy(value: Any) -> Any:
+@@ -245,9 +288,15 @@
+         return original(value)
+ 
+     monkeypatch.setattr(owned, "copy_virtual_genesis", copy)
+-    world.clock.callback = lambda: (actual.acquire(blocking=False) and actual.release())
++
++    def clock_read() -> None:
++        assert actual.acquire(blocking=False), "native reading ran under publication lock"
++        actual.release()
++
++    world.clock.callback = clock_read
+     result = world.owner.initialize()
+-    assert isinstance(result, VirtualGenesisCommitted) and calls >= 2
++    assert isinstance(result, VirtualGenesisCommitted)
++    assert calls >= 2
+ 
+ 
+ def test_failed_return_copy_preserves_actual_reentrant_winner_not_precall_root(
+@@ -266,7 +315,7 @@
+     with pytest.raises(ValueError, match="controlled detached"):
+         world.owner.initialize()
+     assert world.repo._capture_root() is winner[0]
+-    assert world.repo.read(RiskBook.PAPER).states == ()
++    assert _snapshot(world.repo).states == ()
+ 
+ 
+ def test_historical_copies_can_finish_after_later_real_publication(
+@@ -276,7 +325,7 @@
+     original_receipt = world.initialize().receipt
+     main = get_ident()
+     copying, release = Event(), Event()
+-    original = owned.copy_virtual_genesis
++    original = copy_virtual_genesis
+ 
+     def copy(value: Any) -> Any:
+         if get_ident() != main:
+@@ -294,7 +343,8 @@
+         finally:
+             release.set()
+         historical = future.result(timeout=WAIT)
+-    assert historical == original_receipt and historical is not original_receipt
++    assert historical == original_receipt
++    assert historical is not original_receipt
+     assert world.repo._capture_root() is winner
+ 
+ 
+@@ -305,8 +355,10 @@
+     world.clock.advance_ns(3 * 86_400 * SECOND)
+     world.clock.forbid = True
+     duplicate = world.owner.initialize()
+-    assert isinstance(duplicate, VirtualGenesisCommitted) and duplicate.duplicate
+-    assert duplicate.receipt == original and duplicate.receipt is not original
++    assert isinstance(duplicate, VirtualGenesisCommitted)
++    assert duplicate.duplicate
++    assert duplicate.receipt == original
++    assert duplicate.receipt is not original
+     assert world.owner.capture() == original
+     assert world.owner.account(RiskBook.PAPER, VenueId.BINANCE) == original.genesis.account
+     assert world.owner.account(RiskBook.SIMULATION, VenueId.BINANCE) is None
+@@ -340,21 +392,29 @@
+     unit = _unit(world.repo, case)
+     assert unit.answer.approval is not None
+     result = world.repo.commit(unit)
+-    assert isinstance(result, Committed) and not result.duplicate
+-    assert result.receipt.cash is not None and len(result.receipt.cash.held_after) == 1
++    assert isinstance(result, Committed)
++    assert not result.duplicate
++    assert result.receipt.cash is not None
++    assert result.receipt.cash.prior_holds == ()
++    assert result.receipt.cash.held_native == 0
++    assert result.receipt.cash.total_native == result.receipt.cash.requirement.native_amount
+     snapshot = world.repo.read(RiskBook.PAPER)
+-    assert snapshot is not None and len(snapshot.ledger.items) == 1
+-    assert len(snapshot.states) == 2 and len(snapshot.cash_holds) == 1
++    assert snapshot is not None
++    assert len(snapshot.ledger.items) == 1
++    assert len(snapshot.states) == 2
++    assert len(snapshot.cash_holds) == 1
+     account = world.owner.account(RiskBook.PAPER, VenueId.BINANCE)
+-    assert account is not None and account.pools[0].available_balance == 10_000
++    assert account is not None
++    assert account.pools[0].available_balance == 10_000
+     assert world.owner.capture() == receipt
+-    assert world.owner.capture().genesis.paper_account.venues[0].pending_entries == ()
++    assert receipt.genesis.paper_account.venues[0].pending_entries == ()
+     assert world.repo._capture_root().books[RiskBook.PAPER].virtual is child
+     world.clock.forbid = True
+     duplicate = world.owner.initialize()
+-    assert isinstance(duplicate, VirtualGenesisCommitted) and duplicate.duplicate
++    assert isinstance(duplicate, VirtualGenesisCommitted)
++    assert duplicate.duplicate
+     assert duplicate.receipt == receipt
+-    assert world.repo.read(RiskBook.PAPER).ledger == snapshot.ledger
++    assert _snapshot(world.repo).ledger == snapshot.ledger
+ 
+ 
+ def test_repository_reinitialization_refuses_before_any_copy_and_preserves_all_owners(
+@@ -379,12 +439,26 @@
+     monkeypatch.setattr(memory_store, "_copy_clock_config", forbidden)
+     world.clock.forbid = True
+     with pytest.raises(InvalidCommit):
+-        world.repo.__init__(states=(), ledgers=(), clock_config=config_arg, pending_virtual=())
+-    assert world.repo._capture_root() is root and world.repo._publication is publication
++        MemoryRiskRepository.__init__(
++            world.repo, states=(), ledgers=(), clock_config=config_arg, pending_virtual=()
++        )
++    assert world.repo._capture_root() is root
++    assert world.repo._publication is publication
+     assert world.repo._admissions is admissions
+     assert all(world.repo.admission(book) is lock for book, lock in admission_rows.items())
+-    assert world.repo.clock_source() is clock_owner and world.repo.market_source() is market_owner
+-    assert world.repo._virtual_accounts is owners and world.repo.virtual_account(RiskBook.PAPER) is world.owner
+-    assert clock_owner.capture() == clock_before and clock_before.snapshot.invalidated
++    assert world.repo.clock_source() is clock_owner
++    assert world.repo.market_source() is market_owner
++    assert world.repo._virtual_accounts is owners
++    assert world.repo.virtual_account(RiskBook.PAPER) is world.owner
++    assert clock_owner.capture() == clock_before
++    assert clock_before.snapshot.invalidated
+     assert world.projection() == financial
+ 
++
++def test_public_owner_constructor_cannot_replace_the_repository_fixed_owner() -> None:
++    world = pending_world()
++    root, owner = world.repo._capture_root(), world.owner
++    with pytest.raises(TypeError):
++        VirtualAccount(world.repo, RiskBook.PAPER)
++    assert world.repo._capture_root() is root
++    assert world.repo.virtual_account(RiskBook.PAPER) is owner
+--- first/tests/unit/ctl/test_virtual_account_wiring.py
++++ final/tests/unit/ctl/test_virtual_account_wiring.py
+@@ -15,6 +15,7 @@
+ from tests.unit.binance_read.scripted import ScriptedTransport, response
+ from tests.unit.config.support import GOVERNOR, HUMAN, SYSTEM, row, valid_bootstrap
+ from tests.unit.ctl.virtual_account_support import MS, GenesisClock, run
++from tests.unit.risk.test_memory_store import _close, _close_case
+ from trader.adapters.binance import BinanceReadSettings
+ from trader.adapters.binance.adapter import default_budgets
+ from trader.admin.ctl import virtual_account as native
+@@ -22,7 +23,8 @@
+ from trader.config.errors import ConfigError
+ from trader.config.keys import PAPER_STARTING_EQUITY_USD
+ from trader.config.rows import ConfigRow
+-from trader.risk.virtual_account import VirtualGenesisUnavailable
++from trader.risk.memory_store import Committed
++from trader.risk.virtual_account import VirtualAccount, VirtualGenesisUnavailable
+ from trader_domain.clock import TimeSourceError
+ from trader_domain.risk_intent import RiskBook
+ from trader_domain.venues import VenueId
+@@ -36,14 +38,19 @@
+     transport = ScriptedTransport(clock, uplink_ns=10 * MS, downlink_ns=10 * MS)
+     transport.respond_time()
+     return {
+-        "bootstrap": valid_bootstrap(), "rows": rows,
+-        "transport": transport, "clock": clock,
+-        "budgets": default_budgets(BinanceReadSettings(), clock), "book": book,
++        "bootstrap": valid_bootstrap(),
++        "rows": rows,
++        "transport": transport,
++        "clock": clock,
++        "budgets": default_budgets(
++            BinanceReadSettings(futures_origin="https://genesis.example.invalid"), clock
++        ),
++        "book": book,
+     }
+ 
+ 
+ def _observe_bundles(monkeypatch: pytest.MonkeyPatch) -> list[BinanceClockBundle]:
+-    actual = native.BinanceClockBundle
++    actual = BinanceClockBundle
+     created: list[BinanceClockBundle] = []
+ 
+     def construct(*args: Any, **kwargs: Any) -> BinanceClockBundle:
+@@ -55,30 +62,44 @@
+     return created
+ 
+ 
++def _owner(bundle: BinanceClockBundle) -> VirtualAccount:
++    owner = bundle.repository.virtual_account(RiskBook.PAPER)
++    assert owner is not None
++    return owner
++
++
+ @pytest.mark.parametrize("book", [RiskBook.PAPER, RiskBook.SIMULATION])
+ def test_native_registered_default_is_one_scalar_one_bundle_and_actual_clock(
+-    book: RiskBook, monkeypatch: pytest.MonkeyPatch,
++    book: RiskBook,
++    monkeypatch: pytest.MonkeyPatch,
+ ) -> None:
+     args = _args(book=book)
+     created = _observe_bundles(monkeypatch)
+     result = run(native.build_virtual_account_runtime(**args))
+-    assert len(created) == 1 and result.clock_bundle is created[0]
++    assert len(created) == 1
++    assert result.clock_bundle is created[0]
+     bundle, receipt = result.clock_bundle, result.genesis
+     assert result.account is bundle.repository.virtual_account(book)
+     assert result.account.capture() == receipt
+     assert receipt.genesis.starting_equity_usd == 10_000
+     assert receipt.seed_origin.key == "paper.starting_equity_usd"
+-    assert receipt.seed_origin.source == "REGISTRY_DEFAULT" and receipt.seed_origin.version == 0
+-    assert receipt.seed_origin.row_timestamp_utc_ns is receipt.seed_origin.actor_kind is None
++    assert receipt.seed_origin.source == "REGISTRY_DEFAULT"
++    assert receipt.seed_origin.version == 0
++    assert receipt.seed_origin.row_timestamp_utc_ns is None
++    assert receipt.seed_origin.actor_kind is None
+     assert len(receipt.genesis.account.pools) == 1
+     assert receipt.genesis.account.pools[0].available_balance == 10_000
+     assert len(receipt.genesis.paper_account.venues) == 1
+     assert len(receipt.genesis.states) == 2
+-    assert bundle.repository.read(book).states == receipt.genesis.states
++    snapshot = bundle.repository.read(book)
++    assert snapshot is not None
++    assert snapshot.states == receipt.genesis.states
+     assert result.account.account(book, VenueId.BINANCE) == receipt.genesis.account
+-    assert args["transport"].paths() == [TIME] and not args["transport"].closed
++    assert args["transport"].paths() == [TIME]
++    assert not args["transport"].closed
+     assert len(receipt.clock_snapshot.samples) == 1
+-    assert receipt.after.revision == 1 and receipt.before.revision == 0
++    assert receipt.after.revision == 1
++    assert receipt.before.revision == 0
+     assert bundle.repository.is_durable() is False
+ 
+ 
+@@ -101,15 +122,29 @@
+     assert result.clock_bundle.repository._capture_root().records == ()
+ 
+ 
+-@pytest.mark.parametrize("attack", [
+-    "missing-bootstrap", "missing-nested-default", "extra-bootstrap", "port-bool",
+-    "paths-string", "row-version-bool", "row-time-bool", "missing-row-default",
+-    "row-extra", "actor-string", "missing-actor-default", "actor-extra", "rows-list",
+-])
+-def test_original_bootstrap_rows_and_actor_graphs_fail_before_bundle_or_probe(
+-    attack: str, monkeypatch: pytest.MonkeyPatch,
+-) -> None:
+-    original = row(PAPER_STARTING_EQUITY_USD, '"25000"')
++@pytest.mark.parametrize(
++    "attack",
++    [
++        "missing-bootstrap",
++        "missing-nested-default",
++        "extra-bootstrap",
++        "port-bool",
++        "paths-string",
++        "row-version-bool",
++        "row-time-bool",
++        "missing-row-default",
++        "row-extra",
++        "actor-string",
++        "missing-actor-default",
++        "actor-extra",
++        "rows-list",
++    ],
++)
++def test_original_bootstrap_rows_and_actor_graphs_fail_before_bundle_or_probe(  # noqa: C901, PLR0912 - one independent corruption per parameter
++    attack: str,
++    monkeypatch: pytest.MonkeyPatch,
++) -> None:
++    original = row(PAPER_STARTING_EQUITY_USD, '"25000"', actor=HUMAN.model_copy(deep=True))
+     args = _args(rows=(original,))
+     bootstrap = args["bootstrap"]
+     if attack == "missing-bootstrap":
+@@ -145,41 +180,57 @@
+     created = _observe_bundles(monkeypatch)
+     with pytest.raises((TypeError, ValueError, ConfigError)):
+         run(native.build_virtual_account_runtime(**args))
+-    assert created == [] and args["transport"].requests == []
+-    assert args["clock"].trace == [] and not args["transport"].closed
+-
+-
+-@pytest.mark.parametrize("value,actor,version", [
+-    ('"0"', HUMAN, 1), ('"-1"', HUMAN, 1), ('true', HUMAN, 1),
+-    ('"25000"', GOVERNOR, 1), ('"25000"', HUMAN, 2),
+-])
++    assert created == []
++    assert args["transport"].requests == []
++    assert args["clock"].trace == []
++    assert not args["transport"].closed
++
++
++@pytest.mark.parametrize(
++    ("value", "actor", "version"),
++    [
++        ('"0"', HUMAN, 1),
++        ('"-1"', HUMAN, 1),
++        ("true", HUMAN, 1),
++        ('"25000"', GOVERNOR, 1),
++        ('"25000"', HUMAN, 2),
++    ],
++)
+ def test_invalid_selected_capital_or_row_authority_does_not_fallback_to_default(
+-    value: str, actor: Any, version: int, monkeypatch: pytest.MonkeyPatch,
++    value: str,
++    actor: Any,
++    version: int,
++    monkeypatch: pytest.MonkeyPatch,
+ ) -> None:
+     args = _args(rows=(row(PAPER_STARTING_EQUITY_USD, value, actor=actor, version=version),))
+     created = _observe_bundles(monkeypatch)
+     with pytest.raises((TypeError, ValueError, ConfigError)):
+         run(native.build_virtual_account_runtime(**args))
+-    assert created == [] and args["transport"].requests == []
++    assert created == []
++    assert args["transport"].requests == []
+ 
+ 
+ @pytest.mark.parametrize("book", [RiskBook.LIVE, RiskBook.BACKTEST, "PAPER", None])
+ def test_native_scope_rejects_unsupported_book_before_configuration_or_io(
+-    book: Any, monkeypatch: pytest.MonkeyPatch,
++    book: Any,
++    monkeypatch: pytest.MonkeyPatch,
+ ) -> None:
+     args = _args()
+     args["book"] = book
+     created = _observe_bundles(monkeypatch)
+     with pytest.raises((TypeError, ValueError)):
+         run(native.build_virtual_account_runtime(**args))
+-    assert created == [] and args["clock"].trace == []
++    assert created == []
++    assert args["clock"].trace == []
+ 
+ 
+ def test_public_factory_has_only_original_inputs_not_donated_accounts_or_observations() -> None:
+     parameters = inspect.signature(native.build_virtual_account_runtime).parameters
+     assert set(parameters) == {"bootstrap", "rows", "transport", "clock", "budgets", "book"}
+     assert all(parameter.default is inspect.Parameter.empty for parameter in parameters.values())
+-    assert all(parameter.kind is inspect.Parameter.KEYWORD_ONLY for parameter in parameters.values())
++    assert all(
++        parameter.kind is inspect.Parameter.KEYWORD_ONLY for parameter in parameters.values()
++    )
+ 
+ 
+ def test_physical_probe_error_returns_no_ready_result_and_does_not_close_borrowed_transport(
+@@ -190,8 +241,9 @@
+     created = _observe_bundles(monkeypatch)
+     with pytest.raises(TimeSourceError):
+         run(native.build_virtual_account_runtime(**args))
+-    assert len(created) == 1 and args["transport"].paths() == [TIME]
+-    assert created[0].repository.virtual_account(RiskBook.PAPER).capture() is None
++    assert len(created) == 1
++    assert args["transport"].paths() == [TIME]
++    assert _owner(created[0]).capture() is None
+     assert created[0].repository.clock_source().capture().snapshot.samples == ()
+     assert not args["transport"].closed
+ 
+@@ -210,7 +262,7 @@
+         task.cancel()
+         with pytest.raises(asyncio.CancelledError):
+             await task
+-        assert created[0].repository.virtual_account(RiskBook.PAPER).capture() is None
++        assert _owner(created[0]).capture() is None
+         assert not args["transport"].closed
+ 
+     run(scenario())
+@@ -232,7 +284,7 @@
+     with pytest.raises(VirtualGenesisUnavailable):
+         run(native.build_virtual_account_runtime(**args))
+     assert args["transport"].paths() == [TIME]
+-    assert created[0].repository.virtual_account(RiskBook.PAPER).capture() is None
++    assert _owner(created[0]).capture() is None
+     assert created[0].repository.clock_source().capture().snapshot.invalidated
+     assert not args["transport"].closed
+ 
+@@ -242,21 +294,28 @@
+ ) -> None:
+     args = _args()
+     created = _observe_bundles(monkeypatch)
+-    # A real root publication during creation follows the actual successful probe.
+-    from trader.risk.virtual_account import VirtualAccount  # noqa: PLC0415
+-
++    # A genuine minimal reduction during creation preserves the installed clock.
+     actual = VirtualAccount.initialize
+ 
+     def initialize(account: VirtualAccount) -> Any:
+         assert created[0].repository.clock_source().capture().snapshot.samples
+-        args["clock"].callback = created[0].repository.clock_source().invalidate
++
++        def competing_reduction() -> None:
++            repository = created[0].repository
++            result = repository.commit(_close(repository, _close_case()))
++            assert isinstance(result, Committed)
++            assert not result.duplicate
++
++        args["clock"].callback = competing_reduction
+         return actual(account)
+ 
+     monkeypatch.setattr(VirtualAccount, "initialize", initialize)
+     with pytest.raises(VirtualGenesisUnavailable):
+         run(native.build_virtual_account_runtime(**args))
+     observed = created[0].repository.clock_source().capture().snapshot
+-    assert len(observed.samples) == 1 and observed.invalidated
+-    assert created[0].repository.virtual_account(RiskBook.PAPER).capture() is None
+-    assert args["transport"].paths() == [TIME] and not args["transport"].closed
+-
++    assert len(observed.samples) == 1
++    assert not observed.invalidated
++    assert len(created[0].repository._capture_root().records) == 1
++    assert _owner(created[0]).capture() is None
++    assert args["transport"].paths() == [TIME]
++    assert not args["transport"].closed
+--- first/tests/unit/ctl/virtual_account_support.py
++++ final/tests/unit/ctl/virtual_account_support.py
+@@ -14,6 +14,7 @@
+ 
+ from tests.unit.binance_read.scripted import ScriptedTransport
+ from tests.unit.risk.family_support import FamilyCase
++from tests.unit.risk.input_support import NOW_UTC_NS
+ from tests.unit.risk.test_memory_store import _case
+ from trader.adapters.binance import BinanceReadSettings
+ from trader.adapters.binance.adapter import default_budgets
+@@ -22,12 +23,14 @@
+ from trader.risk.virtual_account import VirtualAccount, VirtualGenesisCommitted
+ from trader_domain.clock import ClockOffsetPolicy, ManualClock
+ from trader_domain.risk_intent import RiskBook
+-from trader_domain.risk_reservations import empty_ledger
++from trader_domain.risk_reservations import ReservationLedger, empty_ledger
+ from trader_domain.virtual_account import VirtualAccountConfig, VirtualSeedOrigin
+ 
+ MS = 1_000_000
+ SECOND = 1_000_000_000
+-UTC = 1_700_000_000 * SECOND
++# The genuine financial fixture evaluates at NOW_UTC_NS. Real twenty-ms
++# measurement then leaves genesis just under one second old, never future-dated.
++UTC = NOW_UTC_NS - SECOND
+ 
+ 
+ class GenesisClock(ManualClock):
+@@ -136,7 +139,9 @@
+     http = ScriptedTransport(clock, uplink_ns=10 * MS, downlink_ns=10 * MS)
+     http.respond_time()
+     settings = BinanceReadSettings(
+-        clock_policy=ClockOffsetPolicy(sample_count=3), sync_clock_on_connect=False
++        futures_origin="https://genesis.example.invalid",
++        clock_policy=ClockOffsetPolicy(sample_count=3),
++        sync_clock_on_connect=False,
+     )
+     chosen = config()
+     other = _case() if other_book else None
+@@ -149,7 +154,7 @@
+             other[4],
+             replace(other[5], reservation_id="genesis-other-book"),
+         )
+-    ledgers = (empty_ledger(chosen.book),)
++    ledgers: tuple[ReservationLedger, ...] = (empty_ledger(chosen.book),)
+     if other is not None:
+         ledgers += (empty_ledger(other[0].book),)
+     bundle = BinanceClockBundle(
+@@ -162,3 +167,43 @@
+         pending_virtual=(chosen,),
+     )
+     return GenesisWorld(clock, http, bundle, chosen, other)
++
++
++def attach_market(world: GenesisWorld) -> Any:
++    """Bind real native producers to THIS pending bundle, never a donor source.
++
++    No hub is started and no positive completion is donated. Tests invoke the
++    actual Store invalidation terminal to produce a genuine competing Root.
++    """
++    from tests.unit.marketdata.hubkit import (  # noqa: PLC0415 - optional genuine graph
++        ORIGINS,
++        FixedJitter,
++        LoggingTransport,
++        RecordingSink,
++        VirtualWaiter,
++    )
++    from tests.unit.marketdata.support import make_policy, make_settings  # noqa: PLC0415
++    from trader.adapters.binance.parse_stream import BinanceStreamDecoder  # noqa: PLC0415
++    from trader.adapters.binance.stream_names import BinanceStreamCatalog  # noqa: PLC0415
++    from trader.admin.ctl.market_source import build_binance_market_source  # noqa: PLC0415
++    from trader.marketdata.session import HubConfig, HubParts, MarketHub  # noqa: PLC0415
++
++    source = build_binance_market_source(world.bundle)
++    parts = HubParts(
++        transport=LoggingTransport(world.clock, []),
++        catalog=BinanceStreamCatalog(),
++        decoder=BinanceStreamDecoder(),
++        rest=world.bundle.metered_rest,
++        clock_service=world.bundle.service,
++        clock=world.clock,
++        waiter=VirtualWaiter(world.clock),
++        jitter=FixedJitter(1.0),
++        rate_sink=RecordingSink(),
++        candles=None,
++        source_writer=source.writer,
++    )
++    hub = MarketHub(
++        parts, HubConfig(settings=make_settings(), policy=make_policy(), origins=ORIGINS)
++    )
++    source.bind(hub)
++    return hub

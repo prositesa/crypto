@@ -1,0 +1,70 @@
+{
+  "utc": "2026-10-20T04:25:59.957156+00:00",
+  "status": "FROZEN_FOR_PARENT_AND_PEER_REVIEW_NO_FUNCTIONAL_RUNTIME",
+  "files": {
+    "tests/unit/risk/test_virtual_account.py": {
+      "sha256": "c37657c67b153ce64177e3f630c014a8983d98ca7a2bcfd8d8ed6d18d2ef6a5d",
+      "bytes": 9654,
+      "frozen_bytes": ".cache\\p4-impl\\R11\\resume-20261019\\virtual-account-test-statics-isolated-f044fd442f7845a1841a3008eb1ae9fe\\frozen\\tests\\unit\\risk\\test_virtual_account.py",
+      "first_bytes": ".cache\\p4-impl\\R11\\resume-20261019\\virtual-account-test-history\\first-syntax-valid\\tests\\unit\\risk\\test_virtual_account.py",
+      "first_sha256": "9e267b8f1be66c7379c6471b1e416c8058cb8c7e53227602fd5ce1fc18a8293b",
+      "module_level_test_functions": 10
+    },
+    "tests/unit/risk/test_owned_account_source.py": {
+      "sha256": "4b45fd002b54271eeb6ad297682040ae005d55c3606a9ff0e7518756dccc4a19",
+      "bytes": 18635,
+      "frozen_bytes": ".cache\\p4-impl\\R11\\resume-20261019\\virtual-account-test-statics-isolated-f044fd442f7845a1841a3008eb1ae9fe\\frozen\\tests\\unit\\risk\\test_owned_account_source.py",
+      "first_bytes": ".cache\\p4-impl\\R11\\resume-20261019\\virtual-account-test-history\\first-syntax-valid\\tests\\unit\\risk\\test_owned_account_source.py",
+      "first_sha256": "028fb84372f4c82b0183659430c168a56a6052f2c8bff6ba40a2fd42de3c1981",
+      "module_level_test_functions": 16
+    },
+    "tests/unit/ctl/test_virtual_account_wiring.py": {
+      "sha256": "4883a6eb2ea5f0a7fc478370bde2e66a0ba071206467abb022e2bb663948a061",
+      "bytes": 12607,
+      "frozen_bytes": ".cache\\p4-impl\\R11\\resume-20261019\\virtual-account-test-statics-isolated-f044fd442f7845a1841a3008eb1ae9fe\\frozen\\tests\\unit\\ctl\\test_virtual_account_wiring.py",
+      "first_bytes": ".cache\\p4-impl\\R11\\resume-20261019\\virtual-account-test-history\\first-syntax-valid\\tests\\unit\\ctl\\test_virtual_account_wiring.py",
+      "first_sha256": "8e6c1937597139640b28d4d8cfc676740e88ef946e48658b56bc9e56ad20f502",
+      "module_level_test_functions": 10
+    },
+    "tests/unit/ctl/virtual_account_support.py": {
+      "sha256": "3fe9b72d63fba5d4ee445f211b08a445be7ae029ef8820115cc1992f937b6516",
+      "bytes": 7936,
+      "frozen_bytes": ".cache\\p4-impl\\R11\\resume-20261019\\virtual-account-test-statics-isolated-f044fd442f7845a1841a3008eb1ae9fe\\frozen\\tests\\unit\\ctl\\virtual_account_support.py",
+      "first_bytes": ".cache\\p4-impl\\R11\\resume-20261019\\virtual-account-test-history\\first-syntax-valid\\tests\\unit\\ctl\\virtual_account_support.py",
+      "first_sha256": "d434e2212f903d6377f9dc08d7afaaaf1d04316cac296fa09f86663689cddc8f",
+      "module_level_test_functions": 0
+    }
+  },
+  "source_dependencies": {
+    "src/trader_domain/virtual_account.py": "2ad836de38c05b2a5317bfc332f82624db0dd881cde5e4f437d7e39d5e0e6a47",
+    "src/trader/risk/memory_store.py": "074c15a116a225cfdb9eb36eb428c73e433540c0f1ee8f47c236410249a21ff6",
+    "src/trader/risk/virtual_account.py": "ce8137b6fcabacb208ef7050ca2135695a80a7fe76803b54e775cf3e97575fcc",
+    "src/trader/admin/ctl/virtual_account.py": "311569f78a2075d755008d7ad95c182045ef28d6a813e3640f8fd545c19bfc04",
+    "src/trader/admin/ctl/clock_service.py": "9de4f1dc0425213e5337e34b8726f0349df5a52897195484d701964b1939af55"
+  },
+  "statics_receipt": {
+    "path": ".cache\\p4-impl\\R11\\resume-20261019\\virtual-account-test-statics-isolated-f044fd442f7845a1841a3008eb1ae9fe\\result.json",
+    "sha256": "fcf995ff293b4d87f7d74643bb10cf96bf5440478c7888db2ca7f3db26599e1b"
+  },
+  "preserved_first_static_red": ".cache\\p4-impl\\R11\\resume-20261019\\virtual-account-test-statics-first-f3bff94845634e669964fcb31f1032f9\\result.json",
+  "prior_static_repairs": [
+    ".cache\\p4-impl\\R11\\resume-20261019\\virtual-account-test-statics-repair-62451bc8936f47e09f43205c22c3a4e8\\result.json",
+    ".cache\\p4-impl\\R11\\resume-20261019\\virtual-account-test-statics-final-889ad205c3114877a1bc3ecc589483a0\\result.json"
+  ],
+  "first_to_final_diff": ".cache\\p4-impl\\R11\\resume-20261019\\virtual-account-test-statics-final-889ad205c3114877a1bc3ecc589483a0\\first-to-final.diff",
+  "functional_tests_executed": 0,
+  "runtime_scope": "Parent only after full review. Windows pure/owned only; Linux includes actual native wiring. No platform stubs/skips.",
+  "limits": [
+    "Flat genesis/config prerequisite only; not full R11/current ENTRY/source authority.",
+    "No guard producer/lifecycle/positions/settlement/durable restoration.",
+    "Controlled standalone config DTO tests are not authentication."
+  ],
+  "semantic_controls": [
+    "Exact one native USDT pool and separate aggregate/venue NAV bases from one scalar; strict original full graph and hostile Decimal tests.",
+    "Actual probe/read/bracket corrected T; pending entry closes before prepare while minimal reductions remain independent.",
+    "Same actual lock and genuine clock/native market/other-book/concurrent-genesis Root winners; offlock copies/failure preserve latest winner.",
+    "Duplicate/historical no-new-clock/no-reset plus nested caller/outward alias attacks and genuine post-genesis evaluate/verify/V2 reserve.",
+    "Actual native Bootstrap/ConfigRow/actor/default selection; strict originals before composition; physical failure/cancel/STALE do not expose a ready runtime.",
+    "Actual reentered repository constructor fails before any config callback and preserves full Root/lock/admission/controller graph."
+  ]
+}

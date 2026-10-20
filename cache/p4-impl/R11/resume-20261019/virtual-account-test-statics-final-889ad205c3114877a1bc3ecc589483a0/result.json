@@ -1,0 +1,81 @@
+{
+  "utc": "2026-10-20T04:24:51.747953+00:00",
+  "status": "ACTUAL_CHANGED_ONLY_STATICS_PASS",
+  "commands": {
+    "ruff": {
+      "argv": [
+        ".venv/Scripts/python.exe",
+        "-m",
+        "ruff",
+        "check",
+        "tests/unit/risk/test_virtual_account.py",
+        "tests/unit/risk/test_owned_account_source.py",
+        "tests/unit/ctl/test_virtual_account_wiring.py",
+        "tests/unit/ctl/virtual_account_support.py"
+      ],
+      "exit_code": 0,
+      "stdout": ".cache\\p4-impl\\R11\\resume-20261019\\virtual-account-test-statics-final-889ad205c3114877a1bc3ecc589483a0\\ruff.stdout",
+      "stderr": ".cache\\p4-impl\\R11\\resume-20261019\\virtual-account-test-statics-final-889ad205c3114877a1bc3ecc589483a0\\ruff.stderr"
+    },
+    "format": {
+      "argv": [
+        ".venv/Scripts/python.exe",
+        "-m",
+        "ruff",
+        "format",
+        "--check",
+        "tests/unit/risk/test_virtual_account.py",
+        "tests/unit/risk/test_owned_account_source.py",
+        "tests/unit/ctl/test_virtual_account_wiring.py",
+        "tests/unit/ctl/virtual_account_support.py"
+      ],
+      "exit_code": 0,
+      "stdout": ".cache\\p4-impl\\R11\\resume-20261019\\virtual-account-test-statics-final-889ad205c3114877a1bc3ecc589483a0\\format.stdout",
+      "stderr": ".cache\\p4-impl\\R11\\resume-20261019\\virtual-account-test-statics-final-889ad205c3114877a1bc3ecc589483a0\\format.stderr"
+    },
+    "mypy": {
+      "argv": [
+        ".venv/Scripts/python.exe",
+        "-m",
+        "mypy",
+        "--strict",
+        "--no-incremental",
+        "tests/unit/risk/test_virtual_account.py",
+        "tests/unit/risk/test_owned_account_source.py",
+        "tests/unit/ctl/test_virtual_account_wiring.py",
+        "tests/unit/ctl/virtual_account_support.py"
+      ],
+      "exit_code": 0,
+      "stdout": ".cache\\p4-impl\\R11\\resume-20261019\\virtual-account-test-statics-final-889ad205c3114877a1bc3ecc589483a0\\mypy.stdout",
+      "stderr": ".cache\\p4-impl\\R11\\resume-20261019\\virtual-account-test-statics-final-889ad205c3114877a1bc3ecc589483a0\\mypy.stderr"
+    }
+  },
+  "files": {
+    "tests/unit/risk/test_virtual_account.py": {
+      "sha256": "c37657c67b153ce64177e3f630c014a8983d98ca7a2bcfd8d8ed6d18d2ef6a5d",
+      "bytes": 9654,
+      "first_bytes": ".cache\\p4-impl\\R11\\resume-20261019\\virtual-account-test-history\\first-syntax-valid\\tests\\unit\\risk\\test_virtual_account.py",
+      "first_sha256": "9e267b8f1be66c7379c6471b1e416c8058cb8c7e53227602fd5ce1fc18a8293b"
+    },
+    "tests/unit/risk/test_owned_account_source.py": {
+      "sha256": "4b45fd002b54271eeb6ad297682040ae005d55c3606a9ff0e7518756dccc4a19",
+      "bytes": 18635,
+      "first_bytes": ".cache\\p4-impl\\R11\\resume-20261019\\virtual-account-test-history\\first-syntax-valid\\tests\\unit\\risk\\test_owned_account_source.py",
+      "first_sha256": "028fb84372f4c82b0183659430c168a56a6052f2c8bff6ba40a2fd42de3c1981"
+    },
+    "tests/unit/ctl/test_virtual_account_wiring.py": {
+      "sha256": "4883a6eb2ea5f0a7fc478370bde2e66a0ba071206467abb022e2bb663948a061",
+      "bytes": 12607,
+      "first_bytes": ".cache\\p4-impl\\R11\\resume-20261019\\virtual-account-test-history\\first-syntax-valid\\tests\\unit\\ctl\\test_virtual_account_wiring.py",
+      "first_sha256": "8e6c1937597139640b28d4d8cfc676740e88ef946e48658b56bc9e56ad20f502"
+    },
+    "tests/unit/ctl/virtual_account_support.py": {
+      "sha256": "3fe9b72d63fba5d4ee445f211b08a445be7ae029ef8820115cc1992f937b6516",
+      "bytes": 7936,
+      "first_bytes": ".cache\\p4-impl\\R11\\resume-20261019\\virtual-account-test-history\\first-syntax-valid\\tests\\unit\\ctl\\virtual_account_support.py",
+      "first_sha256": "d434e2212f903d6377f9dc08d7afaaaf1d04316cac296fa09f86663689cddc8f"
+    }
+  },
+  "functional_tests_executed": 0,
+  "normal_strict_mypy": true
+}

@@ -1,0 +1,91 @@
+{
+  "utc": "2026-10-20T04:25:59.944450+00:00",
+  "status": "PASS",
+  "commands": {
+    "ruff": {
+      "argv": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+        "-I",
+        "-m",
+        "ruff",
+        "check",
+        "--no-cache",
+        "tests/unit/risk/test_virtual_account.py",
+        "tests/unit/risk/test_owned_account_source.py",
+        "tests/unit/ctl/test_virtual_account_wiring.py",
+        "tests/unit/ctl/virtual_account_support.py"
+      ],
+      "exit_code": 0,
+      "stdout": ".cache\\p4-impl\\R11\\resume-20261019\\virtual-account-test-statics-isolated-f044fd442f7845a1841a3008eb1ae9fe\\ruff.stdout",
+      "stderr": ".cache\\p4-impl\\R11\\resume-20261019\\virtual-account-test-statics-isolated-f044fd442f7845a1841a3008eb1ae9fe\\ruff.stderr",
+      "stdout_sha256": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "format": {
+      "argv": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+        "-I",
+        "-m",
+        "ruff",
+        "format",
+        "--check",
+        "--no-cache",
+        "tests/unit/risk/test_virtual_account.py",
+        "tests/unit/risk/test_owned_account_source.py",
+        "tests/unit/ctl/test_virtual_account_wiring.py",
+        "tests/unit/ctl/virtual_account_support.py"
+      ],
+      "exit_code": 0,
+      "stdout": ".cache\\p4-impl\\R11\\resume-20261019\\virtual-account-test-statics-isolated-f044fd442f7845a1841a3008eb1ae9fe\\format.stdout",
+      "stderr": ".cache\\p4-impl\\R11\\resume-20261019\\virtual-account-test-statics-isolated-f044fd442f7845a1841a3008eb1ae9fe\\format.stderr",
+      "stdout_sha256": "177f260a5645724013185e4b140c7045cc39e56c0c97b120f5cb23599f85f0de",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "mypy": {
+      "argv": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+        "-I",
+        "-m",
+        "mypy",
+        "--strict",
+        "--no-incremental",
+        "--cache-dir",
+        ".cache\\p4-impl\\R11\\resume-20261019\\virtual-account-test-statics-isolated-f044fd442f7845a1841a3008eb1ae9fe\\mypy-cache",
+        "tests/unit/risk/test_virtual_account.py",
+        "tests/unit/risk/test_owned_account_source.py",
+        "tests/unit/ctl/test_virtual_account_wiring.py",
+        "tests/unit/ctl/virtual_account_support.py"
+      ],
+      "exit_code": 0,
+      "stdout": ".cache\\p4-impl\\R11\\resume-20261019\\virtual-account-test-statics-isolated-f044fd442f7845a1841a3008eb1ae9fe\\mypy.stdout",
+      "stderr": ".cache\\p4-impl\\R11\\resume-20261019\\virtual-account-test-statics-isolated-f044fd442f7845a1841a3008eb1ae9fe\\mypy.stderr",
+      "stdout_sha256": "d9a5631f7d87a741fbecc3236286d1792d22d349ff13846d71cdc9217307bb76",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  },
+  "before": {
+    "tests/unit/risk/test_virtual_account.py": "c37657c67b153ce64177e3f630c014a8983d98ca7a2bcfd8d8ed6d18d2ef6a5d",
+    "tests/unit/risk/test_owned_account_source.py": "4b45fd002b54271eeb6ad297682040ae005d55c3606a9ff0e7518756dccc4a19",
+    "tests/unit/ctl/test_virtual_account_wiring.py": "4883a6eb2ea5f0a7fc478370bde2e66a0ba071206467abb022e2bb663948a061",
+    "tests/unit/ctl/virtual_account_support.py": "3fe9b72d63fba5d4ee445f211b08a445be7ae029ef8820115cc1992f937b6516",
+    "src/trader_domain/virtual_account.py": "2ad836de38c05b2a5317bfc332f82624db0dd881cde5e4f437d7e39d5e0e6a47",
+    "src/trader/risk/memory_store.py": "074c15a116a225cfdb9eb36eb428c73e433540c0f1ee8f47c236410249a21ff6",
+    "src/trader/risk/virtual_account.py": "ce8137b6fcabacb208ef7050ca2135695a80a7fe76803b54e775cf3e97575fcc",
+    "src/trader/admin/ctl/virtual_account.py": "311569f78a2075d755008d7ad95c182045ef28d6a813e3640f8fd545c19bfc04",
+    "src/trader/admin/ctl/clock_service.py": "9de4f1dc0425213e5337e34b8726f0349df5a52897195484d701964b1939af55"
+  },
+  "after": {
+    "tests/unit/risk/test_virtual_account.py": "c37657c67b153ce64177e3f630c014a8983d98ca7a2bcfd8d8ed6d18d2ef6a5d",
+    "tests/unit/risk/test_owned_account_source.py": "4b45fd002b54271eeb6ad297682040ae005d55c3606a9ff0e7518756dccc4a19",
+    "tests/unit/ctl/test_virtual_account_wiring.py": "4883a6eb2ea5f0a7fc478370bde2e66a0ba071206467abb022e2bb663948a061",
+    "tests/unit/ctl/virtual_account_support.py": "3fe9b72d63fba5d4ee445f211b08a445be7ae029ef8820115cc1992f937b6516",
+    "src/trader_domain/virtual_account.py": "2ad836de38c05b2a5317bfc332f82624db0dd881cde5e4f437d7e39d5e0e6a47",
+    "src/trader/risk/memory_store.py": "074c15a116a225cfdb9eb36eb428c73e433540c0f1ee8f47c236410249a21ff6",
+    "src/trader/risk/virtual_account.py": "ce8137b6fcabacb208ef7050ca2135695a80a7fe76803b54e775cf3e97575fcc",
+    "src/trader/admin/ctl/virtual_account.py": "311569f78a2075d755008d7ad95c182045ef28d6a813e3640f8fd545c19bfc04",
+    "src/trader/admin/ctl/clock_service.py": "9de4f1dc0425213e5337e34b8726f0349df5a52897195484d701964b1939af55"
+  },
+  "all_watched_unchanged": true,
+  "mypy_mode": "NORMAL_STRICT_NO_INCREMENTAL_IMPORTS_NOT_SILENCED",
+  "functional_tests_executed": 0
+}

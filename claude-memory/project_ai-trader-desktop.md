@@ -11,6 +11,51 @@ metadata:
 LATEST 2026-10-19 ROUTER-FIRST RESUME, Codex win-naji/main successor session
 01a15413-2b0a-7552-9ff4-1858db01f3cc, SAME claim/shared files. HOME/CONNECTED,
 user says start router then complete everything; no gate waiver, no new lane/checkout.
+CURRENT 2026-10-20T18:00:07.335839+00:00 SAME native paper-config custody claim BEFORE edits.
+- ACTIVE SAME R11 paper-config custody claim 2026-10-20T18:00:07.335839+00:00; win-naji/main/Codex01a15a21.
+  Continuity prerequisite COMPLETE: source checkpoint 29493529; authoritative
+  SYNC-OPENAI-BOUNDARY/run-0002 GREEN23265PASS/leg, only exact existing ledger.
+  NormalSYNC0 completed; exact originalrisk63/63 and maintenance58/58 selected
+  files proven at immutable origin refs, INCLUDING6previouslyblockedcacheblobs
+  and SAME2 Claude memory. Proofs sync-boundary-risk-originals-publication.json
+  and sync-boundary-maintenance-publication-safe.json. Original Windows XML stays
+  local/unchanged:7positive fixture names trigger actualscanner. Safe derivative
+  changes ONLY those7name attribute spans; alloutcomes/anonymousinterruption stay
+  exact. First failed53of54 proof+rawhash retained; no allowlist/filter relaxation.
+  PriorRED/INFRA remain retained.
+  Continue SAME existing R11 task; claim FIVE source paths BEFORE product edits:
+  NEW src/trader_domain/paper_config.py +src/trader/risk/paper_config.py;
+  existing src/trader/risk/memory_store.py +virtual_account.py and
+  src/trader/admin/ctl/virtual_account.py. NEW tests unit/risk/test_paper_config_source.py
+  and unit/ctl/test_paper_config_wiring.py. ALSO existing test_virtual_account_wiring.py
+  for constructor/initialize OBSERVATION instrumentation only (originalsysprofile
+  hooks replace class/methodmonkeypatch); preserve alloldassertions/testIDs.
+  Total5source/3testpaths,4newfiles. No other active source owner found.
+  API7aaecb73/pins477ade5f independently rootreview3dd80660;12actualsources exact.
+  Neutral/domain, native/admin, risk owner and tests have CACHE-ONLY candidates;
+  rootadopts/applies only reviewed bytes AFTER this claim commit+normalSYNC0.
+  SameRoot7/Book5, required configchild onlyonOwnedVirtual; generic/pre-genesis
+  lookupNone, actual native completed load+ownedgenesis registers localmodel.
+  Actual distinct maker/taker defaults/rowhistory; no historicalJSON reinterpretation
+  or authenticated actor/store/exchange proof. Old ManualClock genesis preserved;
+  exact SystemClock nonpositive configactivation raises honestly. Real native
+  source/function/primitive cutset, one terminal/attempt, offlock heavycopies,
+  Native producer MUST own actualcopy/load/bundle/genesis, with one-time sealed
+  exactclass/originalvalidate registration; no Settings/record/callback donation.
+  Tinyfinalconstructor/slot guards mandatory; hierarchy/metaclass rewriting outside
+  finite trustedcomposition scope. Actual same-loop postgenesis signing-negative
+  integration remains coverageDEBT; withdrawn cross-loop fixture is not accepted.
+  actual final M0/U/M1+compiled selectedbranch/signingns guard, bounded final
+  shells+wholeRootCAS, historical duplicate-first, stickyclose/reloadunsupported.
+  Historical ACTIVE survives later genuine clock/market/financial roots; capture
+  carries unchangedactivation +same-root currentfinancialcoordinate, no newtime.
+  NEXT normalSYNC this claim/rootadopt all941old +4new explicit paths; finish
+  source/test candidate review/statics/preservation then actual bothOS focused
+  finite checks with real native Linux factory/source controls and exact pins.
+  No current FeeSource bridge, fee-age policy, ENTRY, routerdeploy or LIVE grant.
+  FullR11 qualityUTC/effectiveconfig18P/guard/lifecycle/preludes/compiler/
+  mandatoryENTRY/recheck/durability/fullgate+mutations remain INCOMPLETE.
+
 CURRENT 2026-10-20T17:47:25.832516+00:00 SAME continuity/gate hygiene GREEN; selected publication NEXT.
 - SYNC BOUNDARY AND R11 GATE HYGIENE ACCEPTED 2026-10-20T17:47:25.832516+00:00; win-naji/main/Codex01a15a21; SAME active R11.
   Authoritative SYNC-OPENAI-BOUNDARY/run-0002 GREEN, exact existing ledger:

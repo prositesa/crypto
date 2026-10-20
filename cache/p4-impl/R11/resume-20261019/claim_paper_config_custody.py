@@ -8,6 +8,7 @@ for label,count in [('sync-boundary-risk-originals-publication',63),('sync-bound
 api_raw=(here/'paper-config-custody-implementation-api-v1.md').read_bytes();assert sha(api_raw)=='7aaecb738832cc1c589efe3529252ec447b67b9954108f8d0ffb3304d71d7645'
 pins=json.loads((here/'paper-config-custody-implementation-api-v1-pins.json').read_bytes())
 for name,meta in pins['sourcePins'].items():assert sha((root/name).read_bytes())==meta['sha256'],name
+assert sha((root/'tests/unit/ctl/test_virtual_account_wiring.py').read_bytes())=='4883a6eb2ea5f0a7fc478370bde2e66a0ba071206467abb022e2bb663948a061'
 newpaths=['src/trader_domain/paper_config.py','src/trader/risk/paper_config.py','tests/unit/risk/test_paper_config_source.py','tests/unit/ctl/test_paper_config_wiring.py']
 for name in newpaths:assert not (root/name).exists(),name
 run=lambda *args:subprocess.run(['git','-c','core.fsmonitor=false',*args],cwd=root,capture_output=True,check=True,timeout=30).stdout.decode().strip()
@@ -29,7 +30,10 @@ note=f'''- {marker} {stamp}; win-naji/main/Codex01a15a21.
   NEW src/trader_domain/paper_config.py +src/trader/risk/paper_config.py;
   existing src/trader/risk/memory_store.py +virtual_account.py and
   src/trader/admin/ctl/virtual_account.py. NEW tests unit/risk/test_paper_config_source.py
-  and unit/ctl/test_paper_config_wiring.py. No other active source owner found.
+  and unit/ctl/test_paper_config_wiring.py. ALSO existing test_virtual_account_wiring.py
+  for constructor/initialize OBSERVATION instrumentation only (originalsysprofile
+  hooks replace class/methodmonkeypatch); preserve alloldassertions/testIDs.
+  Total5source/3testpaths,4newfiles. No other active source owner found.
   API7aaecb73/pins477ade5f independently rootreview3dd80660;12actualsources exact.
   Neutral/domain, native/admin, risk owner and tests have CACHE-ONLY candidates;
   rootadopts/applies only reviewed bytes AFTER this claim commit+normalSYNC0.
@@ -39,6 +43,11 @@ note=f'''- {marker} {stamp}; win-naji/main/Codex01a15a21.
   or authenticated actor/store/exchange proof. Old ManualClock genesis preserved;
   exact SystemClock nonpositive configactivation raises honestly. Real native
   source/function/primitive cutset, one terminal/attempt, offlock heavycopies,
+  Native producer MUST own actualcopy/load/bundle/genesis, with one-time sealed
+  exactclass/originalvalidate registration; no Settings/record/callback donation.
+  Tinyfinalconstructor/slot guards mandatory; hierarchy/metaclass rewriting outside
+  finite trustedcomposition scope. Actual same-loop postgenesis signing-negative
+  integration remains coverageDEBT; withdrawn cross-loop fixture is not accepted.
   actual final M0/U/M1+compiled selectedbranch/signingns guard, bounded final
   shells+wholeRootCAS, historical duplicate-first, stickyclose/reloadunsupported.
   Historical ACTIVE survives later genuine clock/market/financial roots; capture
@@ -68,7 +77,7 @@ for i,line in enumerate(lines):
   lines[i]=line.replace(b'exact63+54 selected publication proof NEXT.',b'exact63/63 originalrisk +58/58 maintenanceSAFE selected publication COMPLETE incl6cache+SAME2; rawWindowsXML localblocked positivefixture names, exactoutcome derivativepublished; same-task continuity maintenance DONE.',1)
  if line.startswith(b'| P4 chunk B '):
   phrase=b'continuity repair GREEN; exact publication NEXT then same R11 config custody;';assert line.count(phrase)==1
-  lines[i]=line.replace(phrase,b'continuity repair+selected publication COMPLETE; ACTIVE SAME R11 five-source/two-new-test native paper-config custody claim, API7aaecb73; claim/sync/rootadopt before edits;',1)
+  lines[i]=line.replace(phrase,b'continuity repair+selected publication COMPLETE; ACTIVE SAME R11 five-source/two-new+one-existing-test native paper-config custody claim, API7aaecb73; claim/sync/rootadopt before edits;',1)
 write(p,b''.join(lines),old)
 m=Path('C:/Users/NSDAA/.claude/projects/C--Users-NSDAA-CRYPTO/memory')
 for name in ('MEMORY.md','project_ai-trader-desktop.md'):

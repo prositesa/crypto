@@ -50,6 +50,7 @@ from trader.risk.paper_config import (
     _NativeIdentityLink,
     _NativePaperConfigLoad,
     _NativeStorage,
+    _seal_native_composition,
 )
 from trader.risk.virtual_account import (
     VirtualAccount,
@@ -225,14 +226,42 @@ def _seed_config(
 # Fixed native implementation identities are retained before any supplied callback.
 # These are local-custody associations, never human/store-history authentication.
 _NATIVE_KEY_FIELDS = tuple(
-    (key, tuple((name, object.__getattribute__(key, name)) for name in (
-        "name", "cls", "annotation", "type_name", "default", "source", "check",
-        "restrictable", "secret_reference",
-    )), tuple((name, object.__getattribute__(key.default, name)) for name in ("kind", "value")))
+    (
+        key,
+        tuple(
+            (name, object.__getattribute__(key, name))
+            for name in (
+                "name",
+                "cls",
+                "annotation",
+                "type_name",
+                "default",
+                "source",
+                "check",
+                "restrictable",
+                "secret_reference",
+            )
+        ),
+        tuple((name, object.__getattribute__(key.default, name)) for name in ("kind", "value")),
+    )
     for key in (PAPER_FEE_MAKER_RATE, PAPER_FEE_TAKER_RATE)
 )
 _NATIVE_METHOD_NAMES = (
-    (Key, ("__init__", "name", "cls", "annotation", "type_name", "default", "source", "check", "restrictable", "secret_reference")),
+    (
+        Key,
+        (
+            "__init__",
+            "name",
+            "cls",
+            "annotation",
+            "type_name",
+            "default",
+            "source",
+            "check",
+            "restrictable",
+            "secret_reference",
+        ),
+    ),
     (DefaultSpec, ("__init__", "kind", "value")),
     (BinanceClockBundle, ("__init__", "_require_ready", "repository", "service")),
     (_clock_service_module._BinanceClockService, ("__init__", "refresh_once")),  # noqa: SLF001 - fixed native custody binding
@@ -254,9 +283,16 @@ _NATIVE_METHOD_NAMES = (
     (ReadClient, ("__init__", "get", "require_clock_binding", "_request", "_send", "_interpret")),
     (VirtualAccount, ("__init__", "initialize")),
     (SystemClock, ("read_bracket", "now_utc_ns", "monotonic_ns")),
-    (_clock_module.ClockBracketRead, (
-        "__init__", "__post_init__", "monotonic_before_ns", "host_utc_ns", "monotonic_after_ns",
-    )),
+    (
+        _clock_module.ClockBracketRead,
+        (
+            "__init__",
+            "__post_init__",
+            "monotonic_before_ns",
+            "host_utc_ns",
+            "monotonic_after_ns",
+        ),
+    ),
 )
 _NATIVE_METHODS = tuple(
     (kind, name, kind.__dict__[name]) for kind, names in _NATIVE_METHOD_NAMES for name in names
@@ -316,7 +352,10 @@ def _original_native_functions() -> None:
     for key, fields, defaults in _NATIVE_KEY_FIELDS:
         if any(object.__getattribute__(key, name) is not expected for name, expected in fields):
             raise PaperConfigurationUnavailable("native fee key definition changed")
-        if any(object.__getattribute__(key.default, name) is not expected for name, expected in defaults):
+        if any(
+            object.__getattribute__(key.default, name) is not expected
+            for name, expected in defaults
+        ):
             raise PaperConfigurationUnavailable("native fee key default changed")
     for storage, name, expected in _NATIVE_GLOBALS:
         if storage.get(name, _NATIVE_ABSENT) is not expected:
@@ -505,7 +544,12 @@ class _NativeClockGraph:
         ]
         links.extend(
             _NativeIdentityLink(storage=kind.__dict__, name=name, expected=expected)
-            for kind, name, expected in (*_NATIVE_METHODS, *_NATIVE_DISPATCH, *_LOCAL_METHODS, *_LOCAL_DISPATCH)
+            for kind, name, expected in (
+                *_NATIVE_METHODS,
+                *_NATIVE_DISPATCH,
+                *_LOCAL_METHODS,
+                *_LOCAL_DISPATCH,
+            )
         )
         links.extend(
             _NativeIdentityLink(storage=globals(), name=name, expected=expected)
@@ -540,8 +584,11 @@ class _NativeClockGraph:
             )
             # A class data descriptor must not shadow the retained raw field.
             links.extend(
-                _NativeIdentityLink(storage=kind.__dict__, name=name,
-                                    expected=kind.__dict__.get(name, _NATIVE_ABSENT))
+                _NativeIdentityLink(
+                    storage=kind.__dict__,
+                    name=name,
+                    expected=kind.__dict__.get(name, _NATIVE_ABSENT),
+                )
                 for name in names
             )
             for method_kind, method_name, _ in _NATIVE_METHODS:
@@ -626,6 +673,11 @@ _GRAPH_FIELDS: dict[type, tuple[str, ...]] = {
 }
 
 
+_COPY_BOOTSTRAP_NATIVE = _copy_bootstrap
+_COPY_ROW_NATIVE = _copy_row
+_BUILD_SETTINGS_NATIVE = build_settings
+
+
 class _NativePaperConfiguration:
     """One original load and its own native bundle/probe/genesis invocation."""
 
@@ -642,9 +694,14 @@ class _NativePaperConfiguration:
         self.invocation = object()
         self.alive = True
         self.stage = "LOADING"
-        copied_bootstrap = _copy_bootstrap(bootstrap)
-        copied_rows = tuple(_copy_row(row) for row in rows)
-        self.settings = build_settings(copied_bootstrap, copied_rows)
+        copy_bootstrap, copy_row, actual_load = (
+            _COPY_BOOTSTRAP_NATIVE,
+            _COPY_ROW_NATIVE,
+            _BUILD_SETTINGS_NATIVE,
+        )
+        copied_bootstrap = copy_bootstrap(bootstrap)
+        copied_rows = tuple(copy_row(row) for row in rows)
+        self.settings = actual_load(copied_bootstrap, copied_rows)
         self.rows = copied_rows
         self.book = book
         self.selection = _fee_selection(self.settings, copied_rows, book)
@@ -665,9 +722,13 @@ class _NativePaperConfiguration:
         self.stage = "BUILDING"
         config = _seed_config(self.settings, self.rows, self.book)
         bundle = BinanceClockBundle(
-            settings=production_read_settings(self.settings), transport=transport,
-            clock=clock, budgets=budgets, states=(),
-            ledgers=(ReservationLedger(book=self.book),), pending_virtual=(config,),
+            settings=production_read_settings(self.settings),
+            transport=transport,
+            clock=clock,
+            budgets=budgets,
+            states=(),
+            ledgers=(ReservationLedger(book=self.book),),
+            pending_virtual=(config,),
         )
         self.bundle = bundle
         self.graph = _NativeClockGraph(bundle, clock)
@@ -709,8 +770,21 @@ class _NativePaperConfiguration:
         if graph is None or self.stage != "COMPLETE" or self.terminal is None:
             raise PaperConfigurationUnavailable("native configuration terminal is incomplete")
         guard = _native_storage(self)
-        names = ("invocation", "terminal", "settings", "rows", "book", "selection", "graph",
-                 "bundle", "account", "result", "genesis", "alive", "stage")
+        names = (
+            "invocation",
+            "terminal",
+            "settings",
+            "rows",
+            "book",
+            "selection",
+            "graph",
+            "bundle",
+            "account",
+            "result",
+            "genesis",
+            "alive",
+            "stage",
+        )
         methods = ("_build_bundle", "_materialize", "_bind_terminal", "validate", "finish")
         if any(name in guard.storage for name in methods):
             raise PaperConfigurationUnavailable("native source method shadowed")
@@ -718,11 +792,16 @@ class _NativePaperConfiguration:
             _NativeIdentityLink(storage=guard.storage, name=name, expected=guard.storage[name])
             for name in names
         )
-        shadows = tuple(_NativeIdentityLink(storage=guard.storage, name=name,
-                                            expected=_NATIVE_ABSENT) for name in methods)
+        shadows = tuple(
+            _NativeIdentityLink(storage=guard.storage, name=name, expected=_NATIVE_ABSENT)
+            for name in methods
+        )
         class_fields = tuple(
-            _NativeIdentityLink(storage=guard.kind.__dict__, name=name,
-                                expected=guard.kind.__dict__.get(name, _NATIVE_ABSENT))
+            _NativeIdentityLink(
+                storage=guard.kind.__dict__,
+                name=name,
+                expected=guard.kind.__dict__.get(name, _NATIVE_ABSENT),
+            )
             for name in names
         )
         graph.storages = (*graph.storages, guard)
@@ -731,11 +810,18 @@ class _NativePaperConfiguration:
     def validate(self) -> None:
         _original_native_functions()
         if (
-            not self.alive or self.stage != "COMPLETE" or self.graph is None
-            or self.bundle is None or self.account is None or self.result is None
-            or self.genesis is None or self.terminal is None
+            not self.alive
+            or self.stage != "COMPLETE"
+            or self.graph is None
+            or self.bundle is None
+            or self.account is None
+            or self.result is None
+            or self.genesis is None
+            or self.terminal is None
         ):
-            raise PaperConfigurationUnavailable("native configuration invocation incomplete or ended")
+            raise PaperConfigurationUnavailable(
+                "native configuration invocation incomplete or ended"
+            )
         self.graph.validate()
         selected = _fee_selection(self.settings, self.rows, self.book)
         if selected != self.selection:
@@ -750,7 +836,10 @@ _LOCAL_METHODS = tuple(
     (kind, name, kind.__dict__[name])
     for kind, names in (
         (_NativeClockGraph, ("__init__", "validate")),
-        (_NativePaperConfiguration, ("__init__", "_build_bundle", "_materialize", "_bind_terminal", "validate", "finish")),
+        (
+            _NativePaperConfiguration,
+            ("__init__", "_build_bundle", "_materialize", "_bind_terminal", "validate", "finish"),
+        ),
     )
     for name in names
 )
@@ -760,6 +849,9 @@ _LOCAL_DISPATCH = tuple(
     for name in ("__getattribute__", "__getattr__", "__setattr__", "__delattr__", "__new__")
 )
 _LOCAL_FUNCTIONS = (
+    ("_COPY_BOOTSTRAP_NATIVE", _COPY_BOOTSTRAP_NATIVE),
+    ("_COPY_ROW_NATIVE", _COPY_ROW_NATIVE),
+    ("_BUILD_SETTINGS_NATIVE", _BUILD_SETTINGS_NATIVE),
     ("PAPER_FEE_MAKER_RATE", PAPER_FEE_MAKER_RATE),
     ("PAPER_FEE_TAKER_RATE", PAPER_FEE_TAKER_RATE),
     ("BinanceClockBundle", BinanceClockBundle),
@@ -807,20 +899,41 @@ async def build_virtual_account_runtime(
     try:
         await source._materialize(transport, clock, budgets)
         bundle, account, result, graph = source.bundle, source.account, source.result, source.graph
-        if bundle is None or account is None or result is None or graph is None or source.genesis is None:
-            raise PaperConfigurationUnavailable("actual native configuration composition is incomplete")
+        if (
+            bundle is None
+            or account is None
+            or result is None
+            or graph is None
+            or source.genesis is None
+        ):
+            raise PaperConfigurationUnavailable(
+                "actual native configuration composition is incomplete"
+            )
         owner = bundle.repository._paper_configurations[book]  # noqa: SLF001 - fixed owner registry
-        owner._register_native(_NativePaperConfigLoad(  # noqa: SLF001 - actual native source binding
-            producer=source, invocation=source.invocation, terminal=source.terminal,
-            loader_result=source.settings, genesis=source.genesis, selection=source.selection,
-            clock=clock, validate=source.validate,
-            identity_links=graph.links, identity_storages=graph.storages,
-        ))
+        owner._register_native(
+            _NativePaperConfigLoad(  # noqa: SLF001 - actual native source binding
+                producer=source,
+                invocation=source.invocation,
+                terminal=source.terminal,
+                loader_result=source.settings,
+                genesis=source.genesis,
+                selection=source.selection,
+                clock=clock,
+                validate=source.validate,
+                identity_links=graph.links,
+                identity_storages=graph.storages,
+            )
+        )
         activated = owner._activate_initial_native()  # noqa: SLF001 - original fixed owner
         if type(clock) is SystemClock and activated.status not in (
-            PaperConfigInitialStatus.INSTALLED, PaperConfigInitialStatus.ORIGINAL_DUPLICATE,
+            PaperConfigInitialStatus.INSTALLED,
+            PaperConfigInitialStatus.ORIGINAL_DUPLICATE,
         ):
             raise PaperConfigurationUnavailable("native configured model activation unavailable")
         return VirtualAccountRuntime(clock_bundle=bundle, account=account, genesis=result.receipt)
     finally:
         source.finish()
+
+
+# One trusted dependency-inverted composition seal; no public DTO registration.
+_seal_native_composition(_NativePaperConfiguration, _NativePaperConfiguration.__dict__["validate"])

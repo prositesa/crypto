@@ -53,7 +53,8 @@ from trader_domain.quality_publication import (
     copy_quality_pass,
     copy_symbol_verdict,
 )
-from trader_domain.venues import InstrumentKey, VenueId
+from trader_domain.risk_inputs import InstrumentRiskListing, InstrumentRiskSpec
+from trader_domain.venues import InstrumentKey, VenueId, require_binance_segment
 
 if TYPE_CHECKING:
     from collections.abc import Callable
@@ -94,6 +95,7 @@ class MarketControlKind(StrEnum):
     SOURCE_REPLACED = "SOURCE_REPLACED"
     LEGACY_QUALITY_REPLACED = "LEGACY_QUALITY_REPLACED"
     QUALITY_CLOSED = "QUALITY_CLOSED"
+    RISK_LISTING_REFRESH = "RISK_LISTING_REFRESH"
 
 
 def _typed(value: object, annotation: object) -> object:  # noqa: C901, PLR0911
@@ -186,7 +188,14 @@ def _clone(value: object) -> object:  # noqa: C901, PLR0911, PLR0912 - closed na
     if kind is GlobalVerdict:
         return copy_global_verdict(value)
     if isinstance(value, BaseModel):
-        if kind not in (Listing, ContractRecord, QualityPolicy, BookPolicy):
+        if kind not in (
+            Listing,
+            ContractRecord,
+            QualityPolicy,
+            BookPolicy,
+            InstrumentRiskListing,
+            InstrumentRiskSpec,
+        ):
             raise TypeError("unsupported original market model")
         copied = kind.model_validate(_model_fields(value), strict=True)
         if not _same_native(value, copied):
@@ -208,6 +217,7 @@ def _clone(value: object) -> object:  # noqa: C901, PLR0911, PLR0912 - closed na
             SeriesFacts,
             InstrumentKey,
             OwnedListing,
+            OwnedRiskListing,
             OwnedSchedule,
             OwnedSession,
             OwnedInstrument,
@@ -217,6 +227,7 @@ def _clone(value: object) -> object:  # noqa: C901, PLR0911, PLR0912 - closed na
             OwnedInvalidation,
             MarketSourceFrame,
             _ListingUpdate,
+            _RiskListingUpdate,
             _ScheduleUpdate,
             _InstrumentUpdate,
             _ConnectionUpdate,
@@ -268,6 +279,18 @@ class OwnedListing(_CheckedValue):
     listing: Listing
     accepted_mono_ns: int
     read_time_basis: OriginalTimeBasis
+
+
+@dataclass(frozen=True, slots=True)
+class OwnedRiskListing(_CheckedValue):
+    """Detached native filters in their original, still unmapped host time."""
+
+    listing: InstrumentRiskListing
+    read_time_basis: OriginalTimeBasis
+
+    def __post_init__(self) -> None:
+        _checked_fields(self)
+        require_binance_segment(self.listing.venue)
 
 
 @dataclass(frozen=True, slots=True)
@@ -364,6 +387,10 @@ class MarketSourceRead(Protocol):
         """Copy one captured historical root outside its lock, without time reads."""
         ...
 
+    def capture_risk_listing(self, venue: ContractVenue) -> OwnedRiskListing | None:
+        """Copy historical filters only; never grant current source authority."""
+        ...
+
 
 class MarketQualityPass(Protocol):
     def publish(self) -> MarketSourcePublishStatus:
@@ -401,6 +428,7 @@ class _SourceFamily(StrEnum):
     SERIES = "SERIES"
     CANDLE_BINDING = "CANDLE_BINDING"
     QUALITY = "QUALITY"
+    RISK_LISTING = "RISK_LISTING"
 
 
 @dataclass(slots=True, eq=False)
@@ -419,6 +447,11 @@ class _ProducerInvocation:
 @dataclass(frozen=True, slots=True)
 class _ListingUpdate:
     value: OwnedListing
+
+
+@dataclass(frozen=True, slots=True)
+class _RiskListingUpdate:
+    value: OwnedRiskListing
 
 
 @dataclass(frozen=True, slots=True)
@@ -476,6 +509,7 @@ class _InvalidationUpdate:
 
 type _MarketUpdate = (
     _ListingUpdate
+    | _RiskListingUpdate
     | _ScheduleUpdate
     | _InstrumentUpdate
     | _ConnectionUpdate
@@ -508,6 +542,12 @@ class _OperationSink(Protocol):
 
     def _source_complete(self, invocation: _ProducerInvocation) -> MarketSourcePublishStatus: ...
     def _source_abort(self, invocation: _ProducerInvocation) -> None: ...
+
+
+class _RiskListingValidationSink(Protocol):
+    """Fixed native terminal validation, separate from legacy writer ports."""
+
+    def _source_validate(self, invocation: _ProducerInvocation) -> None: ...
 
 
 @dataclass(slots=True)
@@ -617,6 +657,17 @@ class _SourceOperations:
         slot = self._slots.get((invocation.family, invocation.key))
         if slot is not None and slot.pending is completed:
             slot.pending = None
+
+    def _validate_risk_listing(self, invocation: _ProducerInvocation) -> None:
+        """Recheck the actual held native terminal after all final copies."""
+        if (
+            type(invocation) is not _ProducerInvocation
+            or invocation.family is not _SourceFamily.RISK_LISTING
+            or not self._current(invocation)
+            or self._sink is None
+        ):
+            raise RuntimeError("the current bound risk-listing invocation is required")
+        cast("_RiskListingValidationSink", self._sink)._source_validate(invocation)  # noqa: SLF001 - fixed registered native sink
 
     def _complete(self, invocation: _ProducerInvocation) -> MarketSourcePublishStatus:
         if self._sink is None:

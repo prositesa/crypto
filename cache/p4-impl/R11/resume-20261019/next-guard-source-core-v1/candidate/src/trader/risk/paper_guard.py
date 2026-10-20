@@ -304,7 +304,7 @@ def _make_retained_copier() -> Callable[[object], object]:
             return result
         if kind in model_fields:
             source: object = descriptor.__get__(value, kind)
-            if type(source) is not dict or tuple(source) != model_fields[kind]:
+            if type(source) is not dict or set(source) != set(model_fields[kind]) or any(type(name) is not str for name in source):
                 raise ValueError("retained guard model fields must be complete and exact")
             result = allocate(kind)
             raw = {name: clone(source[name]) for name in model_fields[kind]}
@@ -446,11 +446,19 @@ class _GuardDispatch:
 
 
 @dataclass(frozen=True, slots=True)
+class _HistoricalCopies:
+    raw: Callable[[object], object]
+    view: Callable[[PaperGuardView], PaperGuardView]
+    activation: Callable[[PaperGuardActivation], PaperGuardActivation]
+
+
+@dataclass(frozen=True, slots=True)
 class _Shells:
     root: type[_Root]
     book: type[_Book]
     virtual: type[_OwnedVirtual]
     dispatch: _GuardDispatch
+    copies: _HistoricalCopies
 
 
 @dataclass(frozen=True, slots=True)
@@ -568,3 +576,346 @@ def _native_validate(binding: _NativeBinding) -> None:
         raise PaperGuardUnavailable("initial guard source cutset changed")
     _checked_composition(binding.load)
     cast("Callable[[object, _NativePaperGuardLoad], None]", binding.validator)(binding.producer, binding.load)
+
+
+
+def _core_current(guards: _CoreGuards) -> bool:
+    return all(storage.get(name, _NATIVE_ABSENT) is expected for storage, name, expected in guards)
+
+
+def _class_guards(kind: type[object], names: tuple[str, ...] = ()) -> _CoreGuards:
+    namespace = vars(kind)
+    slots = namespace.get("__slots__", ())
+    if type(slots) is not tuple or any(type(name) is not str for name in slots):
+        raise TypeError("initial guard native slots must be fixed")
+    keys = ("__init__", "__new__", "__post_init__", "__getattribute__", "__getattr__", "__setattr__", "__delattr__", "__hash__", "__eq__", "__slots__", *slots, *names)
+    return tuple((namespace, name, namespace.get(name, _NATIVE_ABSENT)) for name in keys)
+
+
+def _capture_core_guards(shells: _Shells, *, positive: bool) -> _CoreGuards:
+    original = _POSITIVE_IMPORT_GUARDS if positive else _CONTROL_IMPORT_GUARDS
+    return (*original, *_class_guards(shells.root), *_class_guards(shells.book), *_class_guards(shells.virtual), (globals(), "_Root", shells.root), (globals(), "_Book", shells.book), (globals(), "_OwnedVirtual", shells.virtual))
+
+
+def _state(virtual: _OwnedVirtual) -> _GuardState:
+    value: object = object.__getattribute__(virtual, "guard")
+    if type(value) not in (_GuardUnavailable, _GuardActive, _GuardClosed):
+        raise PaperGuardUnavailable("owned virtual guard state is not native")
+    return cast("_GuardState", value)
+
+
+def _active(state: _GuardState) -> _GuardActive | None:
+    if type(state) is _GuardActive:
+        return state
+    return state.previous_active if type(state) is _GuardClosed else None
+
+
+def _coordinate(root: _Root, book: RiskBook) -> PaperGuardCoordinate:
+    return PaperGuardCoordinate(book=book, revision=root.books[book].revision, audit_head=root.head)
+
+
+def _slots(root: _Root) -> tuple[tuple[RiskBook, _Book], ...]:
+    return tuple((book, root.books[book]) for book in _BOOKS if book in root.books)
+
+
+def _install_state(shells: _Shells, root: _Root, book: RiskBook, state: _GuardState, slots: tuple[tuple[RiskBook, _Book], ...]) -> _Root:
+    previous = root.books[book]
+    virtual = cast("_OwnedVirtual", previous.virtual)
+    owned = shells.virtual(virtual.receipt, virtual.config, state)
+    changed = shells.book(previous.revision, previous.states, previous.ledger, previous.cash_holds, owned)
+    books = MappingProxyType({key: changed if key is book else value for key, value in slots})
+    return shells.root(root.head, books, root.receipts, root.contexts, root.records, root.clock, root.market)
+
+
+def _financial_anchor(root: _Root, book: _Book) -> _FinancialAnchor:
+    return _FinancialAnchor(root.head, book.revision, book.states, book.ledger, book.cash_holds)
+
+
+def _current_reason(root: _Root, book: RiskBook, active: _GuardActive) -> PaperGuardUnavailableReason | None:
+    current = root.books[book]
+    virtual = cast("_OwnedVirtual", current.virtual)
+    configuration = virtual.config
+    if type(configuration) is _ConfigClosed:
+        return PaperGuardUnavailableReason.CONFIG_CLOSED
+    association = active.prepared_association
+    if type(configuration) is not _ConfigActive or configuration is not association.configuration or configuration.activation is not association.registration.configuration_activation:
+        return PaperGuardUnavailableReason.CONFIG_UNAVAILABLE
+    anchor = association.anchor
+    if root.head != anchor.head or current.revision != anchor.revision or current.states is not anchor.states or current.ledger is not anchor.ledger or current.cash_holds is not anchor.cash_holds:
+        return PaperGuardUnavailableReason.FINANCIAL_PREDECESSOR_CHANGED
+    return None
+
+
+def _view(root: _Root, book: RiskBook) -> PaperGuardView:
+    state = _state(cast("_OwnedVirtual", root.books[book].virtual))
+    previous = _active(state)
+    reason = state.reason if type(state) is _GuardUnavailable else None if previous is None else _current_reason(root, book, previous)
+    availability = (PaperGuardAvailability.CLOSED if type(state) is _GuardClosed else PaperGuardAvailability.ACTIVE if type(state) is _GuardActive and reason is None else PaperGuardAvailability.UNAVAILABLE)
+    return PaperGuardView(availability=availability, reason=reason, coordinate=_coordinate(root, book), activation=None if previous is None else previous.activation, closure=state.closure if type(state) is _GuardClosed else None)
+
+
+def _owner_storage_preflight(owner: PaperGuardOwner) -> bool:
+    if type(owner) is not PaperGuardOwner:
+        return False
+    namespace = vars(PaperGuardOwner)
+    names = ("_repository", "_book", "_shells", "_core_guards", "_control_guards", "_core_check", "_dispatch", "_load", "_binding", "_binding_started", "_attempted", "_attempt_token", "_prepared", "__getattribute__", "__getattr__", "__setattr__", "__delattr__")
+    return all(name not in namespace for name in names)
+
+
+def _hold_owner_core[Result, **P](method: Callable[Concatenate[PaperGuardOwner, Callable[[_CoreGuards], bool], P], Result]) -> Callable[Concatenate[PaperGuardOwner, P], Result]:
+    original_core, original_preflight = _core_current, _owner_storage_preflight
+
+    def invoke(owner: PaperGuardOwner, /, *args: P.args, **kwargs: P.kwargs) -> Result:
+        if not original_preflight(owner):
+            raise PaperGuardUnavailable("initial guard owner native storage changed")
+        return method(owner, original_core, *args, **kwargs)
+
+    return invoke
+
+
+class PaperGuardOwner:
+    """Fixed one-shot local guard owner; obtain it from the original repository."""
+
+    def __init__(self, repository: MemoryRiskRepository, book: RiskBook) -> None:
+        if type(self) is not PaperGuardOwner or type(repository) is not MemoryRiskRepository or hasattr(repository, "_paper_guards") or hasattr(self, "_repository"):
+            raise TypeError("the repository constructs its fixed initial guard owners")
+        if type(book) is not RiskBook or book not in (RiskBook.PAPER, RiskBook.SIMULATION) or book not in repository._virtual_accounts:
+            raise TypeError("initial guard requires the actual configured virtual owner")
+        if not _core_current(_POSITIVE_IMPORT_GUARDS):
+            raise PaperGuardUnavailable("initial guard original composition changed")
+        self._repository = repository
+        self._book = book
+        self._dispatch = _GUARD_DISPATCH_NATIVE
+        self._shells = _Shells(_Root, _Book, _OwnedVirtual, self._dispatch, _HISTORICAL_COPIES_NATIVE)
+        self._core_guards = _capture_core_guards(self._shells, positive=True)
+        self._control_guards = _capture_core_guards(self._shells, positive=False)
+        self._core_check = self._dispatch.core
+        self._load: _NativePaperGuardLoad | None = None
+        self._binding: _NativeBinding | None = None
+        self._binding_started = False
+        self._attempted = False
+        self._attempt_token: object | None = None
+        self._prepared: _Prepared | None = None
+
+    def _registered_in(self, root: _Root) -> bool:
+        if type(root) is not self._shells.root or self._load is None:
+            return False
+        book = root.books.get(self._book)
+        return book is not None and type(book.virtual) is self._shells.virtual and _state(book.virtual).registration is self._load
+
+    @_hold_owner_core
+    def _register_native(self, core: Callable[[_CoreGuards], bool], load: _NativePaperGuardLoad) -> None:
+        repository, guards = self._repository, self._core_guards
+        with repository._publication:
+            if not core(guards) or self._binding_started or self._load is not None:
+                raise PaperGuardUnavailable("initial guard native registration is one-shot")
+            self._binding_started = True
+            base = repository._root
+            current = base.books[self._book]
+            virtual = current.virtual
+            if type(virtual) is not self._shells.virtual or _state(virtual).registration is not None:
+                raise PaperGuardUnavailable("initial guard requires unregistered owned genesis")
+        binding = _checked_load(load)
+        _native_validate(binding)
+        if load.genesis is not virtual.receipt or load.configuration_load is not virtual.config.registration or load.clock is not repository._clock_controller._clock or load.risk_selection.book is not self._book:
+            raise PaperGuardUnavailable("initial guard source belongs to another original owner")
+        if type(binding.clock) is SystemClock:
+            if type(virtual.config) is not _ConfigActive or load.configuration_activation is not virtual.config.activation or binding.profile is None:
+                raise PaperGuardUnavailable("supported initial guard requires actual private active configuration")
+            reason = PaperGuardUnavailableReason.NOT_ACTIVATED
+        else:
+            if type(virtual.config) is not _ConfigUnavailable or virtual.config.reason is not PaperConfigUnavailableReason.UNSUPPORTED_CLOCK or load.configuration_activation is not None or binding.profile is not None:
+                raise PaperGuardUnavailable("unsupported guard must retain genuine unavailable configuration")
+            reason = PaperGuardUnavailableReason.UNSUPPORTED_CLOCK
+        candidate = _install_state(self._shells, base, self._book, _GuardUnavailable(reason, load), _slots(base))
+        _native_validate(binding)
+        with repository._publication:
+            if not core(guards) or repository._root is not base or not _binding_current(binding):
+                raise PaperGuardUnavailable("initial guard registration is stale")
+            self._load, self._binding = load, binding
+            repository._root = candidate
+
+    @_hold_owner_core
+    def capture(self, core: Callable[[_CoreGuards], bool]) -> PaperGuardView:
+        if not core(self._control_guards):
+            raise PaperGuardUnavailable("initial guard control constructors changed")
+        root = self._repository._capture_root()
+        if not self._shells.dispatch.registered(self, root):
+            raise PaperGuardUnavailable("initial guard has no actual native registration")
+        return self._shells.copies.view(_view(root, self._book))
+
+    @_hold_owner_core
+    def ceilings(self, core: Callable[[_CoreGuards], bool]) -> CeilingView:
+        if not core(self._control_guards):
+            raise PaperGuardUnavailable("initial guard control constructors changed")
+        root = self._repository._capture_root()
+        if not self._shells.dispatch.registered(self, root):
+            raise PaperGuardUnavailable("initial guard has no native ceiling source")
+        view = _view(root, self._book)
+        if view.availability is not PaperGuardAvailability.ACTIVE or view.activation is None:
+            raise PaperGuardUnavailable("initial guard ceiling source is unavailable")
+        return cast("CeilingView", self._shells.copies.raw(view.activation.payload.profile.ceilings))
+
+    @_hold_owner_core
+    def facts(self, core: Callable[[_CoreGuards], bool]) -> GuardFacts:
+        if not core(self._control_guards):
+            raise PaperGuardUnavailable("initial guard control constructors changed")
+        root = self._repository._capture_root()
+        if not self._shells.dispatch.registered(self, root):
+            raise PaperGuardUnavailable("initial guard has no native facts source")
+        view = _view(root, self._book)
+        if view.availability is not PaperGuardAvailability.ACTIVE or view.activation is None:
+            raise PaperGuardUnavailable("initial guard facts source is unavailable")
+        return cast("GuardFacts", self._shells.copies.raw(view.activation.payload.facts))
+
+    @_hold_owner_core
+    def close(self, core: Callable[[_CoreGuards], bool], reason: PaperGuardCloseReason) -> PaperGuardView:
+        if type(reason) is not PaperGuardCloseReason:
+            raise TypeError("initial guard closure needs its original exact native reason")
+        repository, guards = self._repository, self._control_guards
+        with repository._publication:
+            if not core(guards):
+                raise PaperGuardUnavailable("initial guard control constructors changed")
+            root = repository._root
+            if not self._shells.dispatch.registered(self, root):
+                raise PaperGuardUnavailable("initial guard closure requires native registration")
+            state = _state(cast("_OwnedVirtual", root.books[self._book].virtual))
+            if type(state) is not _GuardClosed:
+                registration = cast("_NativePaperGuardLoad", state.registration)
+                closed = _GuardClosed(registration, _active(state), PaperGuardClosure(reason=reason, coordinate=_coordinate(root, self._book)))
+                root = _install_state(self._shells, root, self._book, closed, _slots(root))
+                repository._root = root
+        return self._shells.copies.view(_view(root, self._book))
+
+    def reload(self, *args: object, **kwargs: object) -> PaperGuardReloadStatus:
+        return PaperGuardReloadStatus.UNSUPPORTED
+
+    @_hold_owner_core
+    def _prepare(self, core: Callable[[_CoreGuards], bool], root: _Root, current: _Book, virtual: _OwnedVirtual, load: _NativePaperGuardLoad, token: object) -> _Prepared:
+        binding = self._binding
+        if binding is None or not core(self._core_guards):
+            raise PaperGuardUnavailable("initial guard native composition changed")
+        _native_validate(binding)
+        profile = binding.profile
+        configuration = virtual.config
+        if type(binding.clock) is not SystemClock or profile is None or type(configuration) is not _ConfigActive or load.configuration_activation is not configuration.activation or load.genesis is not virtual.receipt:
+            raise PaperGuardUnavailable("initial guard has no supported original positive source")
+        facts, origin = _PAPER_GUARD_SNAPSHOT(virtual.receipt.genesis.paper_account, profile.ceilings, profile.steps, profile.canary, canary_source=profile.canary_source, canary_other_venues=profile.canary_other_venues)
+        payload = PaperGuardActivationPayload(genesis=virtual.receipt, configuration=configuration.activation, profile=profile, facts=facts, origin=origin)
+        private = _copy_guard_activation_payload(payload)
+        public = _copy_guard_activation_payload(payload)
+        if not core(self._core_guards) or not _binding_current(binding):
+            raise PaperGuardUnavailable("initial guard original evidence changed during preparation")
+        return _Prepared(_PreparedAssociation(root, current, virtual, configuration, load, binding, _financial_anchor(root, current)), token, private, public, _coordinate(root, self._book), _slots(root))
+
+    def _historical_result(self, root: _Root, status: PaperGuardInitialStatus, activation: PaperGuardActivation | None, reason: PaperGuardUnavailableReason | None) -> PaperGuardInitialResult:
+        return PaperGuardInitialResult(status=status, activation=None if activation is None else self._shells.copies.activation(activation), coordinate=_coordinate(root, self._book), reason=reason)
+
+    @_hold_owner_core
+    def _retire(self, core: Callable[[_CoreGuards], bool], token: object) -> None:
+        repository = self._repository
+        with repository._publication:
+            if not core(self._control_guards) or self._attempt_token is not token:
+                return
+            root = repository._root
+            if not self._shells.dispatch.registered(self, root):
+                return
+            state = _state(cast("_OwnedVirtual", root.books[self._book].virtual))
+            if type(state) is _GuardUnavailable and state.reason is not PaperGuardUnavailableReason.UNSUPPORTED_CLOCK:
+                failed = _GuardUnavailable(PaperGuardUnavailableReason.ATTEMPT_FAILED, state.registration)
+                repository._root = _install_state(self._shells, root, self._book, failed, _slots(root))
+
+    @_hold_owner_core
+    def _activate_initial_native(self, core: Callable[[_CoreGuards], bool]) -> PaperGuardInitialResult:
+        repository = self._repository
+        with repository._publication:
+            if not core(self._control_guards):
+                raise PaperGuardUnavailable("initial guard control constructors changed")
+            dispatch = self._shells.dispatch
+            root = repository._root
+            if not dispatch.registered(self, root):
+                raise PaperGuardUnavailable("initial guard activation requires native registration")
+            state = _state(cast("_OwnedVirtual", root.books[self._book].virtual))
+            historical = _active(state)
+            if historical is not None:
+                status, activation, reason = PaperGuardInitialStatus.ORIGINAL_DUPLICATE, historical.activation, _current_reason(root, self._book, historical)
+            elif type(state) is _GuardClosed:
+                status, activation, reason = PaperGuardInitialStatus.CLOSED, None, None
+            elif state.reason is PaperGuardUnavailableReason.UNSUPPORTED_CLOCK or self._attempted:
+                status, activation, reason = PaperGuardInitialStatus.UNAVAILABLE, None, state.reason
+            else:
+                status, activation, reason = None, None, None
+                self._attempted = True
+                token = object()
+                self._attempt_token = token
+        if status is not None:
+            return dispatch.historical(self, root, status, activation, reason)
+        binding, guards = self._binding, self._core_guards
+        try:
+            if not core(guards) or self._dispatch is not dispatch or binding is None or not _binding_current(binding):
+                raise PaperGuardUnavailable("initial guard original dispatch changed")
+            prepared = _prepare_guard_activation(self)
+            if not core(guards) or self._dispatch is not dispatch or self._binding is not binding or not _binding_current(binding):
+                raise PaperGuardUnavailable("initial guard original dispatch changed during preparation")
+            return dispatch.publish(self, prepared)
+        finally:
+            dispatch.retire(self, token)
+
+    @_hold_owner_core
+    def _publish_initial(self, core: Callable[[_CoreGuards], bool], prepared: _Prepared) -> PaperGuardInitialResult:
+        repository = self._repository
+        association = prepared.association
+        dispatch = self._shells.dispatch
+        with repository._publication:
+            if not core(self._core_guards):
+                raise PaperGuardUnavailable("initial guard original constructors changed")
+            root = repository._root
+            virtual = cast("_OwnedVirtual", root.books[self._book].virtual)
+            state = _state(virtual)
+            historical = _active(state)
+            if historical is not None:
+                status, activation, reason = PaperGuardInitialStatus.ORIGINAL_DUPLICATE, historical.activation, _current_reason(root, self._book, historical)
+            elif type(state) is _GuardClosed:
+                status, activation, reason = PaperGuardInitialStatus.CLOSED, None, None
+            elif root is not association.base or root.books[self._book] is not association.book or virtual is not association.virtual or virtual.config is not association.configuration or state.registration is not association.registration or self._binding is not association.binding or self._attempt_token is not prepared.token or self._prepared is not prepared:
+                status, activation, reason = PaperGuardInitialStatus.STALE, None, PaperGuardUnavailableReason.ATTEMPT_FAILED
+            elif not _binding_current(association.binding):
+                status, activation, reason = PaperGuardInitialStatus.UNAVAILABLE, None, PaperGuardUnavailableReason.SOURCE_CHANGED
+            else:
+                private_coordinate = _coordinate(root, self._book)
+                public_coordinate = _coordinate(root, self._book)
+                private = PaperGuardActivation(payload=prepared.private_payload, coordinate=private_coordinate)
+                public = PaperGuardActivation(payload=prepared.public_payload, coordinate=public_coordinate)
+                returned = PaperGuardInitialResult(status=PaperGuardInitialStatus.INSTALLED, activation=public, coordinate=prepared.coordinate, reason=None)
+                active = _GuardActive(association.registration, private, association)
+                candidate = _install_state(self._shells, root, self._book, active, prepared.slots)
+                repository._root = candidate
+                return returned
+        return dispatch.historical(self, root, status, activation, reason)
+
+
+def _make_prepare_guard_activation() -> Callable[[PaperGuardOwner], _Prepared]:
+    dispatch, check, preflight, binding_current = _GUARD_DISPATCH_NATIVE, _core_current, _owner_storage_preflight, _binding_current
+
+    def prepare(owner: PaperGuardOwner) -> _Prepared:
+        if not preflight(owner) or not check(owner._core_guards):
+            raise PaperGuardUnavailable("initial guard preparation native storage changed")
+        binding = owner._binding
+        if owner._dispatch is not dispatch or binding is None or not binding_current(binding):
+            raise PaperGuardUnavailable("initial guard preparation native binding changed")
+        repository = owner._repository
+        root = repository._capture_root()
+        current = root.books[owner._book]
+        virtual = current.virtual
+        load, token = owner._load, owner._attempt_token
+        if type(virtual) is not _OwnedVirtual or load is None or token is None or not dispatch.registered(owner, root):
+            raise PaperGuardUnavailable("initial guard preparation has no owned registration")
+        prepared = dispatch.prepare(owner, root, current, virtual, load, token)
+        owner._prepared = prepared
+        return prepared
+
+    return prepare
+
+
+_GUARD_DISPATCH_NATIVE = _GuardDispatch(prepare=vars(PaperGuardOwner)["_prepare"], publish=vars(PaperGuardOwner)["_publish_initial"], historical=vars(PaperGuardOwner)["_historical_result"], retire=vars(PaperGuardOwner)["_retire"], registered=vars(PaperGuardOwner)["_registered_in"], core=_core_current)
+_prepare_guard_activation = _make_prepare_guard_activation()

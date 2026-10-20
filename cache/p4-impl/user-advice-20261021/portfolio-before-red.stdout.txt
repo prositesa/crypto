@@ -1,0 +1,36 @@
+FFFF                                                                     [100%]
+================================== FAILURES ===================================
+_ test_portfolio_dissent_is_retained_in_audit_and_hash_without_risk_veto_authority[NONE-MATERIAL] _
+tests\unit\brain\test_ensemble.py:982: in test_portfolio_dissent_is_retained_in_audit_and_hash_without_risk_veto_authority
+    assert [vote.role for vote in result.votes] == [Role.BULL, Role.BEAR, Role.RISK, Role.PORTFOLIO]
+E   AssertionError: assert [<Role.BULL: ...RISK: 'RISK'>] == [<Role.BULL: ... 'PORTFOLIO'>]
+E     
+E     Right contains one more item: <Role.PORTFOLIO: 'PORTFOLIO'>
+E     Use -v to get more diff
+_ test_portfolio_dissent_is_retained_in_audit_and_hash_without_risk_veto_authority[NONE-BLOCKING] _
+tests\unit\brain\test_ensemble.py:982: in test_portfolio_dissent_is_retained_in_audit_and_hash_without_risk_veto_authority
+    assert [vote.role for vote in result.votes] == [Role.BULL, Role.BEAR, Role.RISK, Role.PORTFOLIO]
+E   AssertionError: assert [<Role.BULL: ...RISK: 'RISK'>] == [<Role.BULL: ... 'PORTFOLIO'>]
+E     
+E     Right contains one more item: <Role.PORTFOLIO: 'PORTFOLIO'>
+E     Use -v to get more diff
+_ test_portfolio_dissent_is_retained_in_audit_and_hash_without_risk_veto_authority[BLOCKING-MATERIAL] _
+tests\unit\brain\test_ensemble.py:982: in test_portfolio_dissent_is_retained_in_audit_and_hash_without_risk_veto_authority
+    assert [vote.role for vote in result.votes] == [Role.BULL, Role.BEAR, Role.RISK, Role.PORTFOLIO]
+E   AssertionError: assert [<Role.BULL: ...RISK: 'RISK'>] == [<Role.BULL: ... 'PORTFOLIO'>]
+E     
+E     Right contains one more item: <Role.PORTFOLIO: 'PORTFOLIO'>
+E     Use -v to get more diff
+_ test_portfolio_dissent_is_retained_in_audit_and_hash_without_risk_veto_authority[BLOCKING-BLOCKING] _
+tests\unit\brain\test_ensemble.py:982: in test_portfolio_dissent_is_retained_in_audit_and_hash_without_risk_veto_authority
+    assert [vote.role for vote in result.votes] == [Role.BULL, Role.BEAR, Role.RISK, Role.PORTFOLIO]
+E   AssertionError: assert [<Role.BULL: ...RISK: 'RISK'>] == [<Role.BULL: ... 'PORTFOLIO'>]
+E     
+E     Right contains one more item: <Role.PORTFOLIO: 'PORTFOLIO'>
+E     Use -v to get more diff
+=========================== short test summary info ===========================
+FAILED tests/unit/brain/test_ensemble.py::test_portfolio_dissent_is_retained_in_audit_and_hash_without_risk_veto_authority[NONE-MATERIAL]
+FAILED tests/unit/brain/test_ensemble.py::test_portfolio_dissent_is_retained_in_audit_and_hash_without_risk_veto_authority[NONE-BLOCKING]
+FAILED tests/unit/brain/test_ensemble.py::test_portfolio_dissent_is_retained_in_audit_and_hash_without_risk_veto_authority[BLOCKING-MATERIAL]
+FAILED tests/unit/brain/test_ensemble.py::test_portfolio_dissent_is_retained_in_audit_and_hash_without_risk_veto_authority[BLOCKING-BLOCKING]
+4 failed in 0.68s

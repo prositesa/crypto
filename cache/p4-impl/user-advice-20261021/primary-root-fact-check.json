@@ -1,0 +1,85 @@
+{
+  "schema": "same-project-risk-remedy-primary-fact-check-v1",
+  "verifiedAt": "2026-10-20T23:38:47.120Z",
+  "context": "User 2026-10-21 asks verify risks/remedies and apply valid improvements to existing/future build; engineering judgments distinguished from source facts.",
+  "sources": [
+    {
+      "id": "CFTC",
+      "url": "https://www.cftc.gov/LearnAndProtect/AdvisoriesAndArticles/understand_risks_of_virtual_currency.html",
+      "supports": "Leveraged virtual-currency futures amplify losses; trading strategies have no guaranteed return. No empirical profitability of this project established."
+    },
+    {
+      "id": "FINRA",
+      "url": "https://www.finra.org/rules-guidance/notices/15-09",
+      "supports": "Algorithmic-system development/testing, controlled deployment, monitoring and quick disabling are useful engineering practices.",
+      "limit": "US securities/member-firm guidance; not a claim these regulations apply to this private crypto project."
+    },
+    {
+      "id": "NIST",
+      "url": "https://airc.nist.gov/airmf-resources/airmf/5-sec-core/",
+      "supports": "Deployment-context metrics, monitoring, third-party component risks and measured disengagement/deactivation for unsuitable AI are supported AI-risk practices.",
+      "limit": "A framework does not validate trading edge, provider independence or any fixed numerical threshold."
+    },
+    {
+      "id": "PBO",
+      "url": "https://www.davidhbailey.com/dhbpapers/backtest-prob.pdf",
+      "supports": "Choosing among many backtests introduces selection/overfitting risk; preserving trials and independent out-of-sample evaluation matters.",
+      "limit": "No proof a particular filter, strategy, review cadence or data window is profitable."
+    },
+    {
+      "id": "BINANCE_TRADE",
+      "url": "https://developers.binance.com/en/docs/catalog/core-trading-derivatives-trading-usd-s-m-futures/api/rest-api/trade",
+      "supports": "GTD goodTillDate is second-granular and must exceed now by600 seconds; the exchange warns actual auto-cancel may be delayed under extreme conditions. Regular/algo order APIs and cancellation scopes must be distinguished.",
+      "limit": "Do not equate local signalTTL with guaranteed exchange expiry or assert atomic attached-stop support uniformly across venues/modes. Cancellation/fill race and owned protective orders need reconciliation."
+    },
+    {
+      "id": "BINANCE_FUNDING",
+      "url": "https://developers.binance.com/en/docs/catalog/core-trading-derivatives-trading-usd-s-m-futures/api/rest-api/market-data",
+      "supports": "Funding-rate history exposes rate, event time and associated mark price.",
+      "limit": "Published/historical/predicted rates are not the account actual charged funding ledger; accounting must use actual booked cash flows when available."
+    }
+  ],
+  "rootCorrections": [
+    [
+      "HardLimits",
+      "AI cannot loosen user hard RiskLimitSet; learned posture is bounded by deterministic Risk Engine. Existing user GO LIVE one press and preauthorized bounded ladder remain. No new secondconfirmation inferred from quoted outside advice."
+    ],
+    [
+      "Runtime",
+      "Laptop/Git/sync/assistant coordination are development facilities, never a live execution dependency. Dead router cannot execute a local emergency response; existing exchange protection plus separately powered external alert/recovery is the relevant design."
+    ],
+    [
+      "Health",
+      "Daily report complements event-driven stale data/reconciliation/protection checks; cannot replace them. Critical unknowns block increasing risk while urgent reductions/protection retain safe paths."
+    ],
+    [
+      "Complexity",
+      "Use smallest end-to-end slice and existing contracts/phase gates. New layers need a concrete safety failure, necessary product contract or measured net/resilience benefit; never demand market edge proof for every safety unit test."
+    ],
+    [
+      "Rejection",
+      "No minimum trade quota; rejection-rate changes alone do not justify looser gates. Rejected profitable-in-hindsight paths are simulated counterfactuals with fill/queue/fees/funding assumptions and selection bias."
+    ],
+    [
+      "Costs",
+      "Actual fills already include execution spread/slippage; report implementation shortfall separately without subtracting it twice. Funding is signed paid/received. Separate trading net and fully loaded business net with explicit units, FX and allocation. Unknown cost is unknown, not zero."
+    ],
+    [
+      "Causality",
+      "Observed fee/funding/shortfall cash components can be measured; signal/model/data/regime root causes can be multiple and uncertain. Preserve evidence and unclassified cases; avoid forced single-cause labels."
+    ],
+    [
+      "Cadence",
+      "Weekly,2-4weeks and90days are review/report examples, not universal financially validated constants or new global product gates. Use configured cadence plus immediate event-driven deterioration/kill."
+    ],
+    [
+      "Adaptation",
+      "Fast disable/downsize does not require successful promotion; promotions retain original independent evidence/limits. No automatic threshold loosening after wins or changing test set until green."
+    ],
+    [
+      "MeasuringValue",
+      "Separate engineering correctness from economic edge. Compare against simple reproducible cash/no-trade and same-data/same-cost strategy baselines, with exposure/time/risk and uncertainty; inactivity can be correct."
+    ]
+  ],
+  "newNumericPolicyOrLivePermission": false
+}

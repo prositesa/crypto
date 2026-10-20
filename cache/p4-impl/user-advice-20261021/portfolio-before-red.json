@@ -1,0 +1,36 @@
+{
+  "schema": "same-project-portfolio-omission-actual-red-v1",
+  "start": "2026-10-20T23:39:33.318Z",
+  "end": "2026-10-20T23:39:35.273Z",
+  "executable": "C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe",
+  "args": [
+    "-m",
+    "pytest",
+    "-q",
+    "--tb=short",
+    "--color=no",
+    "tests/unit/brain/test_ensemble.py::test_portfolio_dissent_is_retained_in_audit_and_hash_without_risk_veto_authority"
+  ],
+  "head": "116c1065d73276dd11dec463425415ac9e8e0b18",
+  "source": {
+    "path": "src/trader_domain/brain_ensemble.py",
+    "bytes": 55875,
+    "sha256": "c6c231a8d7f988b32a1bfee4983485ed03a0cf7002b8e4a726050bde8ef41ec8"
+  },
+  "test": {
+    "path": "tests/unit/brain/test_ensemble.py",
+    "bytes": 44963,
+    "sha256": "35ee23f58b9ed965f03768e609d5b7221fc4653cade683c04be6f17597f91aab"
+  },
+  "exitCode": 1,
+  "stdout": {
+    "path": ".cache/p4-impl/user-advice-20261021/portfolio-before-red.stdout.txt",
+    "bytes": 2938,
+    "sha256": "d93e020cb468259d4895c5f81a58c6411affbde3f6f029c54b1d0a9e6b846a83"
+  },
+  "stderr": {
+    "path": ".cache/p4-impl/user-advice-20261021/portfolio-before-red.stderr.txt",
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  }
+}

@@ -1,0 +1,66 @@
+{
+  "schema": "same-task-minimal-counted-advisor-dissent-cache-handoff-v1",
+  "at": "2026-10-20T23:38:48.527Z",
+  "scope": "CACHE ONLY; root claim/SYNC/adoption and actual RED->GREEN execution remain required",
+  "targets": {
+    "src/trader_domain/brain_ensemble.py": {
+      "before_sha256": "c6c231a8d7f988b32a1bfee4983485ed03a0cf7002b8e4a726050bde8ef41ec8",
+      "candidate_sha256": "9585dc10f8bae94ede799378556a6fb9f312d1b2a086252701cd00071b1279f5",
+      "bytes": 55976
+    },
+    "tests/unit/brain/test_ensemble.py": {
+      "before_sha256": "261a9e54396edc9f84fdaaa2d246f98abf30b94b946890bd258a9d4853608ccf",
+      "candidate_sha256": "35ee23f58b9ed965f03768e609d5b7221fc4653cade683c04be6f17597f91aab",
+      "bytes": 44963
+    }
+  },
+  "sourceChange": "discussion_outcome only: retain _counts same-pack/symbol advisors in _ADVISOR_ROLES, sorted original _answer_key; FINAL stays final field",
+  "unchanged": [
+    "Quorum three fields",
+    "C22 requires FINAL+RISK+at least one BULL/BEAR",
+    "risk_veto, relief policy, moderator action",
+    "every other original source top-level definition source+AST",
+    "every original existing test source+AST",
+    "no-Portfolio serialized branch has same ordered votes and fields"
+  ],
+  "newTestFunctions": [
+    "test_portfolio_dissent_is_retained_in_audit_and_hash_without_risk_veto_authority",
+    "test_noncounting_portfolio_answers_change_no_legacy_outcome_byte",
+    "test_retained_portfolio_dissent_still_cannot_supply_a_missing_side_seat"
+  ],
+  "testDiscriminators": {
+    "positive": [
+      "MATERIAL and BLOCKING Portfolio retained structured hash/request/account/provider",
+      "with nonblocking Risk action unchanged; with blocking Risk veto unchanged",
+      "canonical bytes/hash invariant under reversed/rotated/input-order changes"
+    ],
+    "excluded": [
+      "request pack mismatch",
+      "echoed pack mismatch",
+      "symbol mismatch",
+      "TIMEOUT no parsed answer",
+      "UNGROUNDED_OUTPUT refused parsed answer absent",
+      "ABSTAIN",
+      "local provider not authorized discussion role"
+    ],
+    "missingSeat": "Portfolio cannot fill either BULL or BEAR requirement"
+  },
+  "statics": {
+    "path": ".cache/p4-impl/R11/resume-20261019/decision-dissent-preservation-v1/statics-20261020T233753242454Z/receipt.json",
+    "sha256": "68f1358a4b7ad03b4e00a035d5a9598fdadf04fbce70dd37204d5ce0f9213353",
+    "kind": "Ruff/format and stdlib AST/source checks only",
+    "productImportsOrTests": false
+  },
+  "firstRED": {
+    "status": "NOT EXECUTED; no failed runtime outcome invented",
+    "rootCommandPlan": "Adopt added test only under claimed existing testpath, run new positive test against untouched old source; retain real RED before applying source candidate. Root owns execution/freeze."
+  },
+  "testsDoNotClaim": [
+    "full four-role mandatory quorum",
+    "semantic self-critique",
+    "alternative decision retention",
+    "runtime scheduler/dispatch or live acceptance",
+    "deterministic Risk bypass"
+  ],
+  "actualTwoBeforeAfterExact": true
+}

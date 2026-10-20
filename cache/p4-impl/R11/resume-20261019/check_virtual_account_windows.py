@@ -1,4 +1,4 @@
-"""One isolated Windows run of native market component and affected regressions."""
+"""One isolated Windows run of flat virtual genesis and affected siblings."""
 from __future__ import annotations
 import argparse
 from datetime import UTC, datetime
@@ -97,16 +97,23 @@ def main() -> int:
             raw = raw.decode('utf-8', errors='backslashreplace')
         with (folder / name).open('x', encoding='utf-8', newline='\n') as stream:
             stream.write(raw)
-    canonical_after = inventory()
+    canonical_after = None
+    canonical_file_unchanged = False
+    try:
+        canonical_after = inventory()
+        canonical_file_unchanged = canonical_path.read_bytes() == canonical_bytes
+        receipt['after'] = pins()
+        receipt['unchanged'] = receipt['after'] == before and pin_path.read_bytes() == pin_bytes
+    except Exception as exc:
+        receipt['invariance_error'] = {'type': type(exc).__name__, 'message': str(exc)}
+        receipt['unchanged'] = False
     receipt['canonical_hashes_before'] = canonical_before
     receipt['canonical_hashes_after'] = canonical_after
     receipt['watched_count'] = len(canonical_before)
     receipt['canonical_freeze_sha256'] = sha(canonical_bytes)
-    receipt['canonical_unchanged'] = canonical_after == canonical_before == canonical and canonical_path.read_bytes() == canonical_bytes
+    receipt['canonical_unchanged'] = canonical_after == canonical_before == canonical and canonical_file_unchanged
     receipt['inputs_unchanged'] = (folder / 'inputs.json').read_bytes() == inputs_bytes
     receipt['command_utf16_units'] = command_units
-    receipt['after'] = pins()
-    receipt['unchanged'] = receipt['after'] == before and pin_path.read_bytes() == pin_bytes
     counts = None
     identities = False
     identity = {}

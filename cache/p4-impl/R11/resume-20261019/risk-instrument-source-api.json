@@ -1,0 +1,231 @@
+{
+  "status": "FINITE_CACHE_PROPOSAL_NOT_ADOPTED_NO_CODE_AUTHORIZATION",
+  "utc": "2026-10-20T04:40:05.504279+00:00",
+  "purpose": "Own the distinct existing actual Binance risk-filter read on the existing market child, without a generic collector, new HTTP operation, fake typed completion or current ENTRY grant.",
+  "source_paths": [
+    "src/trader_domain/market_source.py",
+    "src/trader/risk/market_source.py",
+    "src/trader/admin/ctl/market_source.py",
+    "src/trader/adapters/binance/market_client.py"
+  ],
+  "suggested_ownership": {
+    "root": [
+      "src/trader_domain/market_source.py",
+      "src/trader/risk/market_source.py"
+    ],
+    "router_tests": [
+      "src/trader/admin/ctl/market_source.py",
+      "src/trader/adapters/binance/market_client.py"
+    ],
+    "future_test_owner": "recorder_review ONLY after an explicit committed/synced claim and adoption"
+  },
+  "test_paths_proposed": [
+    "NEW tests/unit/ctl/test_risk_instrument_source.py"
+  ],
+  "existing_paths_unchanged": [
+    "src/trader/risk/memory_store.py",
+    "src/trader/admin/ctl/clock_service.py",
+    "src/trader/adapters/binance/parse_instrument_risk.py",
+    "src/trader_domain/risk_inputs.py",
+    "src/trader/marketdata/refresh.py",
+    "src/trader/marketdata/restmeter.py",
+    "existing MarketSourceFrame shape",
+    "all 9 genesis source/test paths"
+  ],
+  "why_four_files": "An admin wrapper that receives a public typed InstrumentRiskListing cannot prove that the fixed actual producer completed. A narrow hook INSIDE the existing real BinanceMarketClient.fetch_instrument_risk is the smallest explicit provenance boundary. It uses the already established _SourceOperations protocol; no copied read/parser or callback-fed DTO is admitted.",
+  "public_api": {
+    "existing_read_unchanged": "async BinanceMarketClient.fetch_instrument_risk(self, venue: ContractVenue) -> InstrumentRiskListing; same arguments, parser, raw HTTP path/charge/read order/as_of and return value. A returned listing remains an ordinary read result, NOT proof that its native Root publication won.",
+    "new_leaf": {
+      "name": "OwnedRiskListing",
+      "kind": "frozen slots dataclass with required fields; strict detached original graph, no defaults",
+      "fields": [
+        "listing: InstrumentRiskListing",
+        "read_time_basis: OriginalTimeBasis"
+      ],
+      "time_rule": "read_time_basis must be the explicit native OriginalTimeBasis.HOST_UTC_UNMAPPED. Listing/spec as_of values are preserved exactly; never use current offset/capture time, serverTime or a synthetic zero."
+    },
+    "new_historical_read": "OwnedMarketController.capture_risk_listing(self, venue: ContractVenue) -> OwnedRiskListing | None; add the same signature to MarketSourceRead. Native exact Binance segment required before capture. Capture actual Root under its existing lock, then strict copy outside lock. Return None if no successful actual read of that segment has ever published. Otherwise return historical original even if its private availability is now closed; this result is not a currentness certificate.",
+    "no_new_read_wrapper": "No second HTTP entry point and no donated client/reader/provider/model parameter. Existing actual bundle.market.fetch_instrument_risk is the sole producer operation. No public publish_risk_listing(DTO) method, source flag, handle, generation token or replayed completion."
+  },
+  "private_storage": {
+    "_MarketRows_add": "risk_listings: Mapping[ContractVenue, OwnedRiskListing], exactly the two supported Binance segment keys at most, initialized to an immutable empty mapping on native binding; no initial public Frame/donor risk values.",
+    "root": "Keep _Root arity7 and _OwnedMarket wrapper. Every existing _MarketRows construction/close/publication carries the new mapping; all financial/clock/books/audit/H1/cash/virtual child identities are preserved. Existing MarketSourceFrame fields/constructor stay byte-shape compatible; _public need not expose the new mapping because capture_risk_listing is separate.",
+    "closed_patch": "NEW private _RiskListingUpdate(value: OwnedRiskListing) in the fixed update union/copy registry. _changed replaces only value.listing.venue. Strict copy registry supports exact InstrumentRiskListing and InstrumentRiskSpec declared native graphs BEFORE reconstruction/default repair.",
+    "family": "Append _SourceFamily.RISK_LISTING; all old ten enum members retain names/semantics. Keys are exactly (venue.value,) for BINANCE USD-M or COIN-M; unsupported segment rejected by the ORIGINAL existing _local/_venue validation before a begin/control/request.",
+    "control": "Append MarketControlKind.RISK_LISTING_REFRESH. Its cause is the actual native refresh beginning, not a claim that the exchange changed filters. Each bound read deliberately closes its own metadata association during refresh; failed/cancelled refresh stays conservatively closed. This explicit conservative availability choice requires parent adoption before implementation.",
+    "transient": "Client creates ONE _SourceOperations(self) in __init__ and a private transient actual (invocation, parsed_listing) slot used only during its successful terminal. It is not a retained public cache. Nested transient restoration/clearing must not erase an outer live slot or create authority. Ended/aborted/stale results cannot be resubmitted."
+  },
+  "native_binding": [
+    "Extend BinanceMarketSource._registry with EXACT self._bundle.market and its actual _source_operations once; operations._owner IS that client and sink binds once to this source. Initial _bind receives the complete actual operations tuple; client operation active during bind refuses. An earlier unbound read is not imported retrospectively: risk_listings starts empty.",
+    "Validate the actual factory graph: exact BinanceMarketClient object IS bundle.market, client._client IS bundle._raw_client, client._clock IS bundle._clock, and every budget object is identical to the bundle/raw client budget for its native HostKind. Reuse existing raw ReadClient.require_clock_binding with the actual bundle settings/borrowed transport/stable handler/read-only exchange source; require actual unsigned raw client. Never create or donate another client/meter/window.",
+    "At native begin and terminal-before/after strict copy, recheck fixed producer registration/collaborator identities and the actual transient invocation/venue. Expected methods are the existing concrete bound fetch_instrument_risk/_get/_rows producer path; a replaced instance callback or foreign provider cannot create a terminal by returning an equal DTO. The scope is trusted in-process ownership, not protection against arbitrary code execution.",
+    "Add exactly one registered terminal callsite BinanceMarketClient.fetch_instrument_risk with family RISK_LISTING and segment key. _risk_listing_updates pulls ONLY this exact registered client transient slot, checks slot invocation IS actual invocation and operations._current, and stages the full detached leaf. It never calls fetch again or consults a getter that reconstructs favorable current data."
+  ],
+  "ordered_producer_path": [
+    {
+      "step": 1,
+      "event": "Existing input/endpoint validation",
+      "rule": "Keep existing _local(exchange_info,..._venue) behavior. Invalid/foreign segment produces the same normal REJECTED MarketRestError before source control, request or charge."
+    },
+    {
+      "step": 2,
+      "event": "Actual invocation begin BEFORE _get",
+      "rule": "Actual client calls own ops._begin(RISK_LISTING,(venue.value,),fixedcallsite,control=RISK_LISTING_REFRESH). Bound bridge performs latest-root bounded _close under SAME publication lock, carrying all other fields and clearing current quality as current _close already does. Returned post-close Root is the invocation predecessor, captured BEFORE HTTP/parser/getter/copy callbacks. Unbound client has no sink/Root publication and preserves old standalone semantics."
+    },
+    {
+      "step": 3,
+      "event": "Exactly ONE existing producer read",
+      "rule": "Await original _get(endpoint), read original self._clock.now_utc_ns() exactly where it was, and parse through original _rows(parse_instrument_risk(...)). No fetch_listing, clock refresh, signed/account/bracket read, retry, new endpoint, extra budget charge or small RTT sample."
+    },
+    {
+      "step": 4,
+      "event": "Actual successful terminal",
+      "rule": "Expose actual invocation+actual parsed listing only in the private transient slot; call ops._complete(inv). Bridge pulls/stages only that slot; strict validation/copy and candidate map/Root allocation are outside lock. Check the slot/producer identity again after callback-capable validation."
+    },
+    {
+      "step": 5,
+      "event": "Single existing publish CAS",
+      "rule": "Use existing _claim/_valid/_MarketDelta/_publish. Under lock require exact original predecessor Root, registered actual operations/completion validity, and unchanged owner. Install one prebuilt Root or return STALE. Never recapture/rebase/retry or manufacture a newer predecessor. Consume/discard attempt on either outcome."
+    },
+    {
+      "step": 6,
+      "event": "End/return",
+      "rule": "Always clear/restore transient scope and _end in finally. Preserve original public return listing on successful read even when native install was STALE; typed return is not publication authority. No currentness flag added to that DTO."
+    }
+  ],
+  "outcome_semantics": {
+    "begin": "Close only RISK_LISTING/(segment) with actual refresh cause BEFORE callback-capable _get. Existing _close also closes the quality association; legacy historical fields stay historical. No later success silently recreates quality.",
+    "success": "A full parsed listing replaces exactly that segment leaf and repairs ONLY its exact risk-listing fence using existing matching repair rules. Native Listing/watch/book/proof/quality and other segment closures remain distinct.",
+    "HTTP_parse_budget_failure": "Use existing client error and diagnostic mapping. Abort/end actual attempt; keep old risk leaf as historical inspection but association closed. No synthetic empty list, default filters, rollback to a pre-call Root, retry or favorable completion.",
+    "cancel": "Actual CancelledError propagates; abort and clear/end actual invocation, no positive install. Borrowed transport/session ownership unchanged by this slice.",
+    "strict_copy_or_binding_failure": "Fail closed with the real structural/binding exception; no positive install; preserve actual latest financial/clock/virtual fields while a control shell keeps this scope closed. Do not mask an original producer exception with invented success or a fallback leaf.",
+    "STALE": "Parsed read may still return its ordinary typed listing. Positive attempt is discarded, abort keeps risk scope closed over latest Root. This can publish a NEW conservative control shell: do not falsely require current Root object IS the concurrent winner after cleanup. Its actual financial/book/clock/other governed leaves are preserved exactly; there is no rebase/second read.",
+    "nested_or_overlapping_same_key": "Existing _SourceOperations revision+active rule applies: neither an unresolved nested same-key invocation nor an older outer candidate can mint completion. Cleanup stays sticky and later selectors cannot resurrect either; only a NEW actual read can repair.",
+    "ordinary_other_producer": "Every other native publication must carry risk_listings unchanged. A native Listing/watch/wildcard completion, a quality pass, or caller DTO equality cannot clear a closed RISK_LISTING key.",
+    "unbound_read": "Existing standalone/client tests and calls retain original behavior/return/error/clock order. They cannot populate later native binding from an old result."
+  },
+  "replacement_pruning": [
+    "Own risk-listing success is a FULL segment replacement, not an incremental union: removed specs and named skipped specs disappear from the NEW leaf lookup, preserving actual tuple order/skipped names/as_of. Other segment leaf remains identical.",
+    "Do not merge Native Listing and risk rows by bare symbol, fill missing quantity/filter values from ContractRecord, or assert two distinct payloads are one observation.",
+    "Native universe removal or watcher change does not rewrite/prune the historical risk response. Its own native listing/current association remains independently visible/closed; this historical leaf is NOT a current InstrumentSource. Later complete collector must bind all consumed originals. A NEW risk read prunes risk membership from that actual risk response alone.",
+    "Exactly two supported segment scopes bound map/slot cardinality. No per-request IDs/history list or unbounded retained completed candidates are introduced."
+  ],
+  "distinct_read_accounting": {
+    "chosen": "KEEP_DISTINCT_EXISTING_PRODUCER_FIRST",
+    "rule": "If native listing is also requested, there are TWO real exchangeInfo reads/charges with separate payloads/as_of/skips. This slice never calls native listing internally and makes no simultaneity/equality assertion. Consolidating one raw batch is explicitly OUT of scope."
+  },
+  "time_and_authority_limits": [
+    "HOST_UTC_UNMAPPED remains mandatory; no original as_of rewrite using current offset/capture now/frozen serverTime.",
+    "Do NOT implement InstrumentSource.instrument as a current corrected-UTC source in this slice; new capture is historical custody only.",
+    "No fee/bracket/config/guard producer is implied. Synthetic brackets and registry paper fees remain selected existing economics for a later actual original-config composition; no live signed read.",
+    "No collector, quality-time convention, complete69/18P compiler, mandatory ENTRY/recheck/lifecycle/durability or cryptographic source certificate is claimed."
+  ],
+  "focused_tests_before_acceptance": [
+    "Real configured bundle+bound actual Hub, captured USD-M/COIN-M parse and original host timestamps, exactly one request/weight1 per explicit risk call; no extra meter/window/RTT sample/time read.",
+    "Both actual native listing and risk calls cost two reads; each retains its distinct complete originals/timestamps/skips. Existing public method signature/return/error/counter and client surface unchanged.",
+    "Begin callback sees private risk scope CLOSED before physical _get; genuine native quality/listing completion during refresh cannot repair risk scope. Success repairs ONLY own segment.",
+    "HTTP/parse/budget/cancel/strict-copy failures preserve historical leaf/other children while actual scope remains closed. During/after failure selector cannot resurrect old positive data.",
+    "Genuine financial/clock/native-market Root races in actual HTTP handler or strict copy -> no positive risk install, consumed attempt/no automatic second request, latest winner fields retained despite cleanup control shell.",
+    "Actual nested same-segment read cannot install inner/outer unresolved candidates; next fresh actual read repairs. Foreign/transient forged DTO and unrelated operations/completion cannot publish.",
+    "Full own segment replacement prunes actual removed/skipped specs, preserves other segment and original order; native Listing/history is unchanged.",
+    "Caller original return/captured leaf alias attacks cannot mutate owner; paired missing original defaults/bool/native/extras refused before reconstruction; capture performs no clock/network/read/restamp.",
+    "Old unbound standalone/parser behavior and captured goldens preserved; actual prebind read is not imported at native bind. No false ENTRY/quality/fees/guard acceptance."
+  ],
+  "actual_source_references": {
+    "existing_client": "src/trader/adapters/binance/market_client.py:428",
+    "existing_private_ops": "src/trader_domain/market_source.py:521",
+    "existing_controller_close": "src/trader/risk/market_source.py:338",
+    "existing_controller_publish": "src/trader/risk/market_source.py:413",
+    "native_registry": "src/trader/admin/ctl/market_source.py:307",
+    "native_terminal_dispatch": "src/trader/admin/ctl/market_source.py:777",
+    "raw_binding": "src/trader/adapters/binance/client.py:197"
+  },
+  "source_pins": {
+    "src/trader_domain/market_source.py": {
+      "sha256": "94e2b96ea321f628060d15f4c33c0e4c2eea955dc9bee1aec04c4e2fa6119a35",
+      "bytes": 21301
+    },
+    "src/trader/risk/market_source.py": {
+      "sha256": "ea7fe628c08403d5cb4c61b73d9828206feb3f58676f6bababa3eb6326b5bb75",
+      "bytes": 18730
+    },
+    "src/trader/admin/ctl/market_source.py": {
+      "sha256": "4e1c2b114e51013da0ce1bfb35431bb17ba78384fb591ff58ef7d03a72b424bd",
+      "bytes": 45329
+    },
+    "src/trader/adapters/binance/market_client.py": {
+      "sha256": "dd737b6d61fc4a35c01127b372cd4a7b96f8692f85eae0090d08a667ab562dca",
+      "bytes": 27434
+    },
+    "src/trader/admin/ctl/clock_service.py": {
+      "sha256": "9de4f1dc0425213e5337e34b8726f0349df5a52897195484d701964b1939af55",
+      "bytes": 21597
+    },
+    "src/trader/adapters/binance/client.py": {
+      "sha256": "d5e79d2e5d721b6f52ff30d4e7ee592859a44dbf4f1e882b95d6d63eeff43625",
+      "bytes": 18784
+    },
+    "src/trader_domain/risk_inputs.py": {
+      "sha256": "0b5e2830522bff71186a935764773d39ad2736218f3c3e885d69a40066284bcb",
+      "bytes": 81481
+    },
+    "src/trader/marketdata/restmeter.py": {
+      "sha256": "10832d09867e36d1453b477284fc972bd6e5767832a80721af28373fd43810d6",
+      "bytes": 6276
+    },
+    "tests/unit/adapters/binance/test_parse_instrument_risk.py": {
+      "sha256": "adcb1cdc5ee8f31f265a6f0037af094772c141de6fbbbb6bbe78ebba49d10271",
+      "bytes": 26598
+    },
+    "tests/unit/binance_market/test_market_client.py": {
+      "sha256": "2eac6478fa7fddbf5f33f8df514692642fbb5621b8419a51f44eba3477856de1",
+      "bytes": 22732
+    },
+    ".cache/p4-design/PLAN.md": {
+      "sha256": "d1f45747bcae2d9b73211983f8b0f1190d3dbaba6fc38404c6ffb63f2cb22ff6",
+      "bytes": 133671
+    },
+    ".cache/p4-impl/R11/resume-20261019/source-read-contract.json": {
+      "sha256": "7c00b4365592620e66950c37307c26528d8c3ffb7f23a06931d5970c010a4a31",
+      "bytes": 45101
+    },
+    ".cache/p4-impl/R11/resume-20261019/market-source-interface-handshake.json": {
+      "sha256": "f5d38fcd43464054847945486629c0bdaafe7bb1489a5a75cfc477abfc9ac7de",
+      "bytes": 6877
+    },
+    ".cache/p4-impl/R11/resume-20261019/post-genesis-risk-instrument-source-review.json": {
+      "sha256": "5aa1f15feabee1c43926bd9dcaed807b5da26524d74d9bb661829c5ff4b2353b",
+      "bytes": 18914
+    }
+  },
+  "genesis_nine_frozen_before": {
+    "src/trader_domain/virtual_account.py": "2ad836de38c05b2a5317bfc332f82624db0dd881cde5e4f437d7e39d5e0e6a47",
+    "src/trader/risk/memory_store.py": "074c15a116a225cfdb9eb36eb428c73e433540c0f1ee8f47c236410249a21ff6",
+    "src/trader/risk/virtual_account.py": "ce8137b6fcabacb208ef7050ca2135695a80a7fe76803b54e775cf3e97575fcc",
+    "src/trader/admin/ctl/virtual_account.py": "311569f78a2075d755008d7ad95c182045ef28d6a813e3640f8fd545c19bfc04",
+    "src/trader/admin/ctl/clock_service.py": "9de4f1dc0425213e5337e34b8726f0349df5a52897195484d701964b1939af55",
+    "tests/unit/risk/test_virtual_account.py": "c37657c67b153ce64177e3f630c014a8983d98ca7a2bcfd8d8ed6d18d2ef6a5d",
+    "tests/unit/risk/test_owned_account_source.py": "4b45fd002b54271eeb6ad297682040ae005d55c3606a9ff0e7518756dccc4a19",
+    "tests/unit/ctl/test_virtual_account_wiring.py": "4883a6eb2ea5f0a7fc478370bde2e66a0ba071206467abb022e2bb663948a061",
+    "tests/unit/ctl/virtual_account_support.py": "3fe9b72d63fba5d4ee445f211b08a445be7ae029ef8820115cc1992f937b6516"
+  },
+  "genesis_nine_frozen_after": {
+    "src/trader_domain/virtual_account.py": "2ad836de38c05b2a5317bfc332f82624db0dd881cde5e4f437d7e39d5e0e6a47",
+    "src/trader/risk/memory_store.py": "074c15a116a225cfdb9eb36eb428c73e433540c0f1ee8f47c236410249a21ff6",
+    "src/trader/risk/virtual_account.py": "ce8137b6fcabacb208ef7050ca2135695a80a7fe76803b54e775cf3e97575fcc",
+    "src/trader/admin/ctl/virtual_account.py": "311569f78a2075d755008d7ad95c182045ef28d6a813e3640f8fd545c19bfc04",
+    "src/trader/admin/ctl/clock_service.py": "9de4f1dc0425213e5337e34b8726f0349df5a52897195484d701964b1939af55",
+    "tests/unit/risk/test_virtual_account.py": "c37657c67b153ce64177e3f630c014a8983d98ca7a2bcfd8d8ed6d18d2ef6a5d",
+    "tests/unit/risk/test_owned_account_source.py": "4b45fd002b54271eeb6ad297682040ae005d55c3606a9ff0e7518756dccc4a19",
+    "tests/unit/ctl/test_virtual_account_wiring.py": "4883a6eb2ea5f0a7fc478370bde2e66a0ba071206467abb022e2bb663948a061",
+    "tests/unit/ctl/virtual_account_support.py": "3fe9b72d63fba5d4ee445f211b08a445be7ae029ef8820115cc1992f937b6516"
+  },
+  "product_or_test_edits": 0,
+  "product_imports_or_calls": 0,
+  "functional_tests_executed": 0,
+  "parent_review_choices_required_before_claim": [
+    "Adopt exactly 4 source paths/client internal hook rather than pretending returned public DTO is a terminal.",
+    "Adopt explicit close-on-every-bound-risk-refresh semantics/new RISK_LISTING enum+RISK_LISTING_REFRESH cause.",
+    "Adopt separate historical capture with unchanged MarketSourceFrame shape; no current InstrumentSource claim."
+  ]
+}

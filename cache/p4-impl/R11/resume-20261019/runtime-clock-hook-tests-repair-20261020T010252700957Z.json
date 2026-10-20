@@ -1,0 +1,478 @@
+{
+  "status": "OWNED16_STATIC_ONLY_NO_IMPORTS_OR_TEST_RUNTIME",
+  "phase": "repair",
+  "before": {
+    "tests/unit/binance_read/rig.py": {
+      "sha256": "4482cf0b4b9bd5c201ccf0232f90184124cd089b0be5e0f5ffad79756b0089b1",
+      "bytes": 9881
+    },
+    "tests/unit/binance_read/test_warm_clock_probes.py": {
+      "sha256": "0a66a898dfe0eca1ac58b935d4ed53348eb2288c222485381e1e6a47d73d6401",
+      "bytes": 16155
+    },
+    "tests/unit/binance_read/test_loopback_faults.py": {
+      "sha256": "558739d98dcef0f491e582dd197f6ca74f4383199643c3229d532a7535633214",
+      "bytes": 12493
+    },
+    "tests/contract/transport/test_session_clock.py": {
+      "sha256": "09abf16c13d60484ce04b27e6d9e32ac240166a56820bec79de589a2e1c7308a",
+      "bytes": 5587
+    },
+    "tests/unit/binance_market/rest_support.py": {
+      "sha256": "6b161502970f03daf9089ced2309d8173976d5de0b1fcbb298a5885238c1b6ff",
+      "bytes": 7465
+    },
+    "tests/unit/binance_market/test_shared_budgets.py": {
+      "sha256": "2989352cb4089d005f992aa5de66f3aa51c7976db5397771d71836de87a5216a",
+      "bytes": 13125
+    },
+    "tests/unit/binance_market/test_exchange_now.py": {
+      "sha256": "52300c4ea61b448d9158227e012f27a85b18757a9d66cef8e73744db8bb4a80b",
+      "bytes": 6168
+    },
+    "tests/unit/marketdata/hubrig.py": {
+      "sha256": "b8e3a4818c160c7c5a54042599d0e43c5815987f4e4641023f6738c6c2514be4",
+      "bytes": 25359
+    },
+    "tests/unit/marketdata/test_clock_sync.py": {
+      "sha256": "7550d1a2343890a54389369814c9696a04300f26b5eec19f7dfb5b09488ed13f",
+      "bytes": 20825
+    },
+    "tests/unit/marketdata/test_hub_candles.py": {
+      "sha256": "eac9bc680571944db07e8ae5847a1a77910d7711aefa3c75c4cd447c1013243c",
+      "bytes": 16242
+    },
+    "tests/unit/marketdata/test_hub_api.py": {
+      "sha256": "ef746b66a153b068041e483c78d61364cbb1bdca72a55069e432f6e8c245efdf",
+      "bytes": 25918
+    },
+    "tests/integration/marketdata/replay.py": {
+      "sha256": "962b2233e4ed47cf2f40addb2ac50da5eb364ea164abeef7c7db6ca360e2f032",
+      "bytes": 14525
+    },
+    "tests/unit/ctl/test_real_wiring.py": {
+      "sha256": "7b255c63c8c6e6dfbb3c25d8cc1960ba8b7d567ba5062fbafa15b453a75cd3ee",
+      "bytes": 17516
+    },
+    "tests/unit/ctl/test_market_real_wiring.py": {
+      "sha256": "01761a6d213ccc92ec1cc3ceec8982e1089fb4d781fbb82c2e5625cfb829fb6a",
+      "bytes": 28098
+    },
+    "tests/unit/marketdata/owned_clock_support.py": {
+      "sha256": "4f4b1eacac922be1b3a7fe4df0e9b5b564a8c74c01f5a393b7f2bb6f7257f561",
+      "bytes": 2948
+    },
+    "tests/unit/ctl/test_clock_hooks.py": {
+      "sha256": "861feb6e151750f9fc832809fd08fca6fbc2df124d4c62a5651529db40391931",
+      "bytes": 7603
+    }
+  },
+  "history": ".cache\\p4-impl\\R11\\resume-20261019\\runtime-clock-hooks-test-history\\repair-20261020T010252700957Z",
+  "functions": {
+    "tests/unit/binance_read/rig.py": [
+      "new_private_key",
+      "credentials_for",
+      "small_policy",
+      "install_default_routes",
+      "loopback_rig",
+      "run_loopback",
+      "scripted_rig"
+    ],
+    "tests/unit/binance_read/test_warm_clock_probes.py": [
+      "build",
+      "warm_transport",
+      "run_round",
+      "test_the_warm_up_is_a_request_but_never_a_sample",
+      "test_the_warm_up_comes_first_and_costs_one_weight",
+      "test_the_samples_share_the_connection_the_warm_up_opened",
+      "test_one_session_is_opened_per_round_for_the_futures_host_and_closed_after_it",
+      "test_a_round_that_fails_still_closes_its_session",
+      "test_the_warm_bound_is_tighter_and_less_biased_than_one_connection_per_probe",
+      "test_the_estimate_on_a_warm_link_still_blocks_a_clock_that_is_really_off",
+      "test_a_connection_that_drops_in_the_round_costs_one_sample_and_the_next_is_cold",
+      "test_a_cold_sample_after_a_drop_is_wider_but_its_interval_still_holds_the_true_offset",
+      "test_a_failed_warm_up_does_not_end_the_round_and_the_first_sample_is_cold",
+      "test_a_rate_limited_warm_up_ends_the_round_with_its_real_cause",
+      "test_a_banned_warm_up_sends_nothing_more",
+      "test_a_transport_without_sessions_probes_as_before_with_no_warm_up",
+      "test_every_sample_interval_holds_the_true_offset_whatever_the_delays_and_drops",
+      "test_no_connection_set_up_is_inside_the_round_trip_of_any_sample"
+    ],
+    "tests/unit/binance_read/test_loopback_faults.py": [
+      "free_port",
+      "test_a_connection_that_dies_after_the_request_is_indeterminate",
+      "test_silence_until_the_deadline_is_indeterminate",
+      "test_a_refused_connection_is_a_connect_fault_and_costs_no_weight",
+      "test_an_answer_over_the_size_cap_is_refused_not_parsed",
+      "test_the_time_answer_has_its_own_tiny_cap",
+      "test_the_real_exchange_info_size_class_fits_the_default_cap",
+      "test_a_redirect_is_not_followed",
+      "test_http_error_answers_over_a_real_socket_have_the_documented_class",
+      "test_the_fake_clock_skew_is_refused_by_the_exchange_when_the_offset_is_ignored",
+      "test_a_wrong_clock_offset_is_refused_by_the_exchange_and_resets_the_samples",
+      "test_exchange_info_has_its_own_larger_cap_than_an_ordinary_read",
+      "adapter_over",
+      "test_a_418_with_a_hostile_body_and_header_still_bans_and_is_sent_once",
+      "test_a_hostile_rate_limit_header_on_an_accepted_answer_is_still_data"
+    ],
+    "tests/contract/transport/test_session_clock.py": [
+      "exchange_time",
+      "time_server",
+      "round_on",
+      "assert_every_interval_holds_the_true_offset",
+      "test_the_warm_up_and_every_sample_travel_on_one_connection",
+      "test_a_server_that_ends_the_connection_in_the_round_costs_nothing_but_a_new_connection",
+      "test_a_connection_that_dies_in_the_round_loses_one_sample_and_the_round_goes_on"
+    ],
+    "tests/unit/binance_market/rest_support.py": [
+      "raw_body",
+      "decoded",
+      "fixed_exchange_now",
+      "settings_for",
+      "scripted_market",
+      "loopback_market"
+    ],
+    "tests/unit/binance_market/test_shared_budgets.py": [
+      "run",
+      "tiny_pool",
+      "serve_time",
+      "test_default_budgets_hold_one_pool_for_futures_and_coin_m_and_one_for_spot",
+      "test_each_call_of_default_budgets_makes_new_budgets",
+      "test_the_rig_hands_the_same_objects_to_the_adapter_and_the_market_client",
+      "test_a_dapi_read_of_the_market_client_lowers_the_headroom_of_the_adapter",
+      "test_an_adapter_read_lowers_the_headroom_of_the_market_client",
+      "test_a_429_seen_by_the_market_client_throttles_the_adapter",
+      "test_a_429_seen_by_the_adapter_throttles_the_market_client",
+      "test_a_ban_seen_by_the_adapter_stops_the_market_client_too",
+      "test_the_data_lane_of_the_market_client_cannot_use_the_reserve_of_the_pool",
+      "test_the_used_weight_header_of_book_ticker_is_never_adopted",
+      "test_the_used_weight_header_of_a_reliable_read_is_adopted",
+      "test_a_missing_used_weight_header_is_counted",
+      "test_explicit_native_default_budgets_form_an_independent_complete_pool",
+      "test_adapter_native_collaborators_are_required_keyword_only_and_factory_credentials_explicit",
+      "test_the_public_surface_of_the_adapter_did_not_grow",
+      "test_budgets_that_lack_a_host_are_refused",
+      "test_budgets_in_which_coin_m_has_a_pool_of_its_own_are_refused",
+      "test_the_adapter_keeps_the_budgets_it_was_given_even_if_the_caller_changes_the_mapping"
+    ],
+    "tests/unit/binance_market/test_exchange_now.py": [
+      "unmeasured",
+      "measured",
+      "test_an_owner_that_was_never_measured_gives_no_reading",
+      "test_the_reading_is_host_utc_plus_the_offset_and_the_uncertainty_rounded_up",
+      "test_the_reading_follows_the_clock",
+      "test_an_invalidated_owner_gives_no_reading",
+      "test_samples_that_are_too_old_give_no_reading",
+      "test_an_actual_measurement_at_its_uncertainty_cap_gives_no_reading",
+      "test_a_large_offset_is_still_a_reading_because_the_correction_absorbs_it",
+      "test_actual_measurable_uncertainty_is_rounded_up_never_down",
+      "test_literal_one_nanosecond_ceiling_is_untrusted_l0_arithmetic_only"
+    ],
+    "tests/unit/marketdata/hubrig.py": [
+      "bid_of",
+      "ask_of",
+      "mark_of",
+      "venue_tag",
+      "book_levels",
+      "snapshot_of",
+      "trading_schedule",
+      "_only",
+      "dumps",
+      "top_data",
+      "mark_data",
+      "depth_data",
+      "make_hub",
+      "run_hub",
+      "make_rest_world",
+      "drive"
+    ],
+    "tests/unit/marketdata/test_clock_sync.py": [
+      "make_keeper",
+      "error",
+      "test_a_failed_read_becomes_a_time_source_error_and_a_throttle_ends_the_round",
+      "test_the_time_source_returns_the_exchange_milliseconds",
+      "test_the_first_turn_measures_a_round_and_the_lag_monitor_gets_the_offset",
+      "test_the_lag_of_an_element_follows_the_measured_offset",
+      "test_between_two_rounds_there_is_one_probe_a_minute_and_a_round_every_300_s",
+      "test_a_second_turn_in_the_same_second_measures_nothing",
+      "test_without_the_keeper_the_estimate_ages_out_and_the_lag_becomes_unknown",
+      "test_a_failing_round_stops_after_three_probes_and_waits_5_10_20_s",
+      "test_the_wait_after_failures_never_exceeds_a_minute",
+      "test_a_throttled_answer_ends_the_round_at_once",
+      "test_a_recovery_after_failures_resets_the_wait",
+      "test_an_estimate_that_is_too_uncertain_is_not_used_and_is_not_repeated_every_second",
+      "test_invalidate_makes_the_lag_unknown_at_once_and_measures_again_on_the_next_turn",
+      "test_invalidate_clears_a_failure_wait",
+      "test_measure_now_runs_a_round_whatever_the_schedule_says",
+      "test_the_probe_interval_is_a_positive_int",
+      "test_actual_single_stale_has_completion_backoff_and_only_stale_credit",
+      "test_real_round_install_then_stale_keeps_history_credit_without_success_timestamp",
+      "test_actual_repeated_stale_uses_capped_backoff_not_network_failure",
+      "test_clock_owner_invalidation_survives_failing_lag_mirror"
+    ],
+    "tests/unit/marketdata/test_hub_candles.py": [
+      "kline_frame",
+      "make_candle_hub",
+      "feed_minute",
+      "candle_input",
+      "run",
+      "test_a_hub_without_history_settings_keeps_no_candles_and_reads_no_klines",
+      "test_the_candle_source_of_the_owner_and_the_history_settings_exclude_each_other",
+      "test_the_history_of_the_watch_set_is_loaded_by_itself_and_the_symbol_waits_for_it",
+      "test_a_symbol_that_joins_the_watch_set_gets_its_history_and_one_that_leaves_loses_it",
+      "test_the_kline_frames_of_the_watch_set_reach_the_store_and_others_are_counted",
+      "test_a_minute_the_stream_misses_is_looked_up_in_rest_and_the_coarser_bars_follow",
+      "test_the_minutes_that_a_lost_link_missed_are_read_when_it_is_back",
+      "test_an_invalidation_makes_every_series_wait_for_a_new_read",
+      "test_an_hour_of_stream_builds_the_coarser_bars_and_the_closed_hour_is_compared_with_rest",
+      "test_the_hub_stops_and_starts_again_with_its_bars_kept_and_nothing_left_behind"
+    ],
+    "tests/unit/marketdata/test_hub_api.py": [
+      "run",
+      "drain",
+      "everything",
+      "test_a_subscriber_hears_verdicts_the_global_state_prices_marks_and_health",
+      "test_a_verdict_event_is_sent_when_the_state_or_the_gate_changes_and_not_otherwise",
+      "test_a_slow_subscriber_loses_events_by_its_own_policy_and_the_hub_goes_on",
+      "test_a_conflating_subscriber_holds_the_newest_event_of_each_symbol",
+      "test_end_subscriptions_closes_them_all",
+      "test_a_bad_subscription_is_refused",
+      "test_a_new_symbol_a_removed_one_and_a_rollover_reach_the_subscriber_and_the_streams",
+      "test_the_proofs_of_a_symbol_that_left_the_listing_are_dropped_at_once",
+      "test_a_depth_snapshot_is_read_through_the_shared_pacing_and_carries_its_age",
+      "test_depth_snapshots_never_run_more_than_two_at_a_time_and_start_250_ms_apart",
+      "test_a_refusal_of_the_budget_is_raised_with_its_wait_and_holds_the_other_reads_back",
+      "test_a_depth_snapshot_of_an_unknown_symbol_or_a_bad_limit_is_refused_before_any_read",
+      "test_the_health_shows_the_pipes_the_counters_and_the_lag",
+      "test_the_health_before_any_data_has_no_lag_and_no_pool",
+      "test_the_diagnostics_count_what_every_part_did",
+      "test_a_job_that_crashes_is_counted_flagged_and_restarted",
+      "test_invalidate_all_makes_every_symbol_unknown_and_the_feed_is_proven_again",
+      "test_invalidate_all_needs_a_reason",
+      "test_invalidate_all_before_the_start_does_no_harm",
+      "test_public_invalidation_publishes_clock_before_a_throwing_book_restart",
+      "test_changed_epoch_maintenance_publishes_clock_before_a_throwing_proof_mirror",
+      "test_a_candle_source_set_after_the_construction_makes_the_bars_of_its_symbols_critical",
+      "test_the_kline_handler_of_the_store_is_reachable_through_the_hub",
+      "test_the_streams_of_a_resubscribed_symbol_stay_off_for_five_seconds",
+      "test_a_resubscription_is_rationed_and_only_a_watched_symbol_can_have_one"
+    ],
+    "tests/integration/marketdata/replay.py": [
+      "run_replay"
+    ],
+    "tests/unit/ctl/test_real_wiring.py": [
+      "_wiring",
+      "_ready",
+      "test_a_complete_key_pair_gives_its_public_facts",
+      "test_a_missing_pair_names_the_command_that_makes_one",
+      "test_a_pair_without_an_api_key_id_names_the_command_that_stores_it",
+      "test_the_record_check_does_not_decide_whether_the_private_key_is_there",
+      "test_a_missing_private_key_is_refused_where_the_signer_is_loaded_and_the_fix_is_named",
+      "test_a_damaged_record_is_refused_and_says_so",
+      "test_a_vault_that_refuses_is_not_turned_into_a_missing_key",
+      "test_the_key_check_never_fetches_the_private_key",
+      "test_the_key_check_never_reads_the_blob_of_the_private_key_on_the_windows_vault",
+      "test_read_adapter_is_a_read_only_binance_adapter",
+      "test_read_adapter_refuses_a_private_key_that_does_not_match_the_record",
+      "test_read_adapter_needs_a_complete_key",
+      "test_the_public_adapter_has_no_credentials_and_sends_nothing_for_a_signed_read",
+      "test_the_public_adapter_cannot_name_the_coin_m_host_either",
+      "test_only_the_keyed_adapter_knows_the_spot_origin",
+      "test_the_grade_is_the_real_release_grade_and_opens_no_file",
+      "test_the_production_settings_name_the_documented_hosts_and_nothing_plain",
+      "test_the_wiring_never_allows_plaintext_unless_the_test_asks",
+      "test_the_transport_scrubber_knows_the_secrets_of_the_output_masker_and_the_given_ones",
+      "_config_with",
+      "test_the_production_settings_take_their_numbers_from_the_registry_defaults",
+      "test_a_configured_value_reaches_the_read_settings",
+      "test_a_configured_value_changes_what_the_adapter_signs_and_spends",
+      "test_original_settings_cannot_be_repaired_by_public_diagnostic_replacement_before_resource",
+      "test_registry_defaults_refuse_a_key_that_has_no_default_value",
+      "test_an_out_of_range_stored_value_is_refused_by_the_loader_not_by_the_adapter"
+    ],
+    "tests/unit/ctl/test_market_real_wiring.py": [
+      "test_original_config_clock_policy_wins_valid_read_difference_without_other_rewrites",
+      "test_both_original_policy_graphs_are_checked_before_either_transport_factory",
+      "fixed",
+      "serve_the_captured_bodies",
+      "test_the_production_hosts_are_the_two_futures_hosts_and_the_two_stream_hosts",
+      "test_the_read_settings_carry_the_time_keys_of_the_registry",
+      "test_every_number_of_the_hub_comes_from_the_registry_and_nowhere_else",
+      "test_a_key_without_a_value_stops_the_wiring_before_anything_is_built",
+      "test_a_value_out_of_range_for_the_hub_is_refused_never_defaulted",
+      "test_the_system_jitter_gives_numbers_from_zero_up_to_one",
+      "pool",
+      "test_the_rate_sink_applies_a_429_and_a_418_to_the_one_pool",
+      "test_a_ban_announced_by_another_host_bans_the_pool",
+      "test_the_pool_probe_shows_what_the_budget_shows",
+      "test_the_pool_probe_rounds_the_remaining_wait_up_and_forgets_it_when_it_is_over",
+      "test_the_waiter_returns_once_the_clock_has_reached_the_deadline",
+      "test_a_deadline_in_the_past_still_gives_the_other_tasks_a_turn",
+      "test_a_timer_that_wakes_early_is_waited_out_again",
+      "test_a_cancelled_wait_ends_with_the_cancellation",
+      "loopback_wiring",
+      "test_the_runtime_builds_the_hub_without_starting_it_or_sending_anything",
+      "test_one_pool_pays_for_every_read_and_the_hub_shows_it",
+      "test_a_hub_that_a_failing_block_left_running_is_stopped_by_the_wiring",
+      "test_the_rest_client_the_rate_sink_and_the_pool_probe_share_one_budget",
+      "test_both_transports_are_closed_when_the_block_ends_and_even_when_it_fails",
+      "test_the_stream_transport_may_name_the_two_stream_hosts_and_nothing_else",
+      "test_the_http_transport_may_name_the_two_futures_hosts_and_nothing_else",
+      "test_the_universe_runs_on_the_real_wiring_and_the_fake_hosts_see_plain_public_gets",
+      "test_the_wait_notice_carries_the_retry_after_of_the_exchange",
+      "test_the_captured_bodies_hold_the_expired_rows_the_universe_must_note",
+      "test_the_host_of_the_coin_m_streams_can_be_replaced_for_one_run_and_only_one",
+      "test_a_config_with_another_coin_m_host_changes_that_and_nothing_else",
+      "test_a_host_that_is_not_a_stream_host_is_refused_and_the_hub_never_defaults"
+    ],
+    "tests/unit/marketdata/owned_clock_support.py": [
+      "owned_test_clock"
+    ],
+    "tests/unit/ctl/test_clock_hooks.py": [
+      "native_rig",
+      "test_native_handler_object_and_raw_signed_adapter_bindings_are_actual_and_stable",
+      "test_native_adapter_refuses_one_actual_wrong_binding_before_io_or_signing",
+      "test_adapter_calibration_uses_actual_owner_and_keeps_warmup_out_of_shared_rtt",
+      "test_actual_clock_refusal_callback_invalidates_same_owner_without_mutating_raw_signer",
+      "test_hub_uses_given_actual_meter_and_its_single_window_for_scheduled_clock_reads",
+      "test_native_signer_guard_accepts_only_its_actual_readonly_owner_without_signing"
+    ]
+  },
+  "source_freeze": {
+    "sha256": "c1fec30555251b5ce5a6beaefb3b5fe2797d65e5566fe8d1355f86b1c2346f77",
+    "bytes": 6709
+  },
+  "runs": [
+    {
+      "argv": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+        "-I",
+        "-m",
+        "ruff",
+        "check",
+        "--fix",
+        "tests/unit/binance_read/rig.py",
+        "tests/unit/binance_read/test_warm_clock_probes.py",
+        "tests/unit/binance_read/test_loopback_faults.py",
+        "tests/contract/transport/test_session_clock.py",
+        "tests/unit/binance_market/rest_support.py",
+        "tests/unit/binance_market/test_shared_budgets.py",
+        "tests/unit/binance_market/test_exchange_now.py",
+        "tests/unit/marketdata/hubrig.py",
+        "tests/unit/marketdata/test_clock_sync.py",
+        "tests/unit/marketdata/test_hub_candles.py",
+        "tests/unit/marketdata/test_hub_api.py",
+        "tests/integration/marketdata/replay.py",
+        "tests/unit/ctl/test_real_wiring.py",
+        "tests/unit/ctl/test_market_real_wiring.py",
+        "tests/unit/marketdata/owned_clock_support.py",
+        "tests/unit/ctl/test_clock_hooks.py"
+      ],
+      "exit": 1,
+      "infra": null,
+      "stdout": "line-too-long: Line too long (112 > 100)\n  --> tests\\unit\\binance_market\\test_exchange_now.py:31:101\n   |\n31 | def unmeasured(*,policy:ClockOffsetPolicy|None=None) -> tuple[ManualClock,BinanceClockBundle,ScriptedTransport]:\n   |                                                                                                     ^^^^^^^^^^^^\n32 |     \"\"\"A complete native owner, with no installed/imported sample.\"\"\"\n33 |     clock = ManualClock(START_NS,start_monotonic_ns=START_MONO_NS)\n   |\n\nline-too-long: Line too long (122 > 100)\n  --> tests\\unit\\binance_market\\test_exchange_now.py:46:101\n   |\n46 | def measured(offset_ns:int=OFFSET_NS,*,uncertainty_ns:int=(RTT_NS+NS_PER_MS)//2) -> tuple[ManualClock,BinanceClockBundle]:\n   |                                                                                                     ^^^^^^^^^^^^^^^^^^^^^^\n47 |     \"\"\"Choose real RTT from independent u=(RTT+Q)/2; never import a sample.\"\"\"\n48 |     assert uncertainty_ns >= NS_PER_MS//2\n   |\n\nline-too-long: Line too long (117 > 100)\n  --> tests\\unit\\binance_market\\test_exchange_now.py:53:101\n   |\n51 |     transport.uplink_ns = rtt//2\n52 |     transport.downlink_ns = rtt-rtt//2\n53 |     transport.on(\"/fapi/v1/time\",lambda _req:response(fixtures.time_body((clock.now_utc_ns()+offset_ns)//NS_PER_MS)))\n   |                                                                                                     ^^^^^^^^^^^^^^^^^\n54 |     assert asyncio.run(bundle.service.refresh_once()) is ClockRefreshResult.INSTALLED\n55 |     sample = bundle.repository.clock_source().capture().snapshot.samples[0]\n   |\n\nmultiple-statements-on-one-line-colon: Multiple statements on one line (colon)\n  --> tests\\unit\\binance_market\\test_exchange_now.py:64:52\n   |\n62 |     clock,bundle,_transport = unmeasured()\n63 |     read = exchange_now_from_owned(clock,bundle.exchange_time)\n64 |     with pytest.raises(ClockOffsetUnavailableError): read()\n   |                                                    ^\n\nline-too-long: Line too long (109 > 100)\n  --> tests\\unit\\binance_market\\test_exchange_now.py:75:101\n   |\n73 |     reading = read()\n74 |     assert reading.now_ms == (clock.now_utc_ns()+estimate.offset_ns)//NS_PER_MS\n75 |     assert (reading.uncertainty_ms-1)*NS_PER_MS < estimate.uncertainty_ns <= reading.uncertainty_ms*NS_PER_MS\n   |                                                                                                     ^^^^^^^^^\n76 |     assert reading.uncertainty_ms >=147\n   |\n\nmultiple-statements-on-one-line-colon: Multiple statements on one line (colon)\n  --> tests\\unit\\binance_market\\test_exchange_now.py:94:52\n   |\n92 |     assert isinstance(read(),ExchangeNow)\n93 |     bundle.service.invalidate()\n94 |     with pytest.raises(ClockOffsetUnavailableError):read()\n   |                                                    ^\n\nmultiple-statements-on-one-line-colon: Multiple statements on one line (colon)\n   --> tests\\unit\\binance_market\\test_exchange_now.py:101:52\n    |\n 99 |     read = exchange_now_from_owned(clock,bundle.exchange_time)\n100 |     clock.advance_ns((bundle.service.policy.max_sample_age_s+1)*NS_PER_S)\n101 |     with pytest.raises(ClockOffsetUnavailableError):read()\n    |                                                    ^\n\nmultiple-statements-on-one-line-colon: Multiple statements on one line (colon)\n   --> tests\\unit\\binance_market\\test_exchange_now.py:107:52\n    |\n105 |     cap = ClockOffsetPolicy().max_uncertainty_ms*NS_PER_MS\n106 |     clock,bundle = measured(offset_ns=0,uncertainty_ns=cap)\n107 |     with pytest.raises(ClockOffsetUnavailableError):exchange_now_from_owned(clock,bundle.exchange_time)()\n    |                                                    ^\n\nline-too-long: Line too long (105 > 100)\n   --> tests\\unit\\binance_market\\test_exchange_now.py:107:101\n    |\n105 |     cap = ClockOffsetPolicy().max_uncertainty_ms*NS_PER_MS\n106 |     clock,bundle = measured(offset_ns=0,uncertainty_ns=cap)\n107 |     with pytest.raises(ClockOffsetUnavailableError):exchange_now_from_owned(clock,bundle.exchange_time)()\n    |                                                                                                     ^^^^^\n\nline-too-long: Line too long (108 > 100)\n   --> tests\\unit\\binance_market\\test_exchange_now.py:122:101\n    |\n120 |     (NS_PER_MS//2,1),(NS_PER_MS-1,1),(NS_PER_MS,1),(NS_PER_MS+1,2),(147*NS_PER_MS-1,147),\n121 | ])\n122 | def test_actual_measurable_uncertainty_is_rounded_up_never_down(uncertainty_ns:int,expected_ms:int) -> None:\n    |                                                                                                     ^^^^^^^^\n123 |     clock,bundle = measured(offset_ns=0,uncertainty_ns=uncertainty_ns)\n124 |     assert exchange_now_from_owned(clock,bundle.exchange_time)().uncertainty_ms ==expected_ms\n    |\n\nline-too-long: Line too long (107 > 100)\n   --> tests\\unit\\binance_market\\test_shared_budgets.py:237:101\n    |\n237 | def test_adapter_native_collaborators_are_required_keyword_only_and_factory_credentials_explicit() -> None:\n    |                                                                                                     ^^^^^^^\n238 |     signature = inspect.signature(BinanceAdapter.__init__)\n239 |     for name in (\"read_client\", \"clock_service\"):\n    |\n\nline-too-long: Line too long (110 > 100)\n   --> tests\\unit\\binance_read\\test_warm_clock_probes.py:122:101\n    |\n120 |     assert estimate.offset_ns is not None\n121 |     assert abs(estimate.offset_ns - 250 * NS_PER_MS) <= 1 * NS_PER_MS\n122 |     for sample in estimator.capture().snapshot.samples:  # no sample was built from the absurd warm-up reading\n    |                                                                                                     ^^^^^^^^^^\n123 |         assert abs(sample.offset_ns - 250 * NS_PER_MS) <= sample.uncertainty_ns\n    |\n\nline-too-long: Line too long (112 > 100)\n   --> tests\\unit\\binance_read\\test_warm_clock_probes.py:353:101\n    |\n351 |     )\n352 |     estimator, _ = run_round(transport, clock)\n353 |     assert {sample.rtt_ns for sample in estimator.capture().snapshot.samples} == {(up_ms + down_ms) * NS_PER_MS}\n    |                                                                                                     ^^^^^^^^^^^^\n\nmultiple-statements-on-one-line-colon: Multiple statements on one line (colon)\n  --> tests\\unit\\ctl\\test_clock_hooks.py:76:34\n   |\n74 |     assert rig.transport.requests==[]\n75 |     assert not rig.transport.closed\n76 |     with pytest.raises(TypeError):bundle.new_adapter() # type:ignore[call-arg]\n   |                                  ^\n\nmultiple-statements-on-one-line-colon: Multiple statements on one line (colon)\n  --> tests\\unit\\ctl\\test_clock_hooks.py:87:25\n   |\n85 |     handler=bundle.service.clock_refused\n86 |     signer:RequestSigner|None=None\n87 |     if wrong==\"settings\":settings=settings.model_copy()\n   |                         ^\n88 |     elif wrong==\"transport\":transport=ScriptedTransport(rig.clock)\n89 |     elif wrong==\"handler\":\n   |\n\nmultiple-statements-on-one-line-colon: Multiple statements on one line (colon)\n  --> tests\\unit\\ctl\\test_clock_hooks.py:88:28\n   |\n86 |     signer:RequestSigner|None=None\n87 |     if wrong==\"settings\":settings=settings.model_copy()\n88 |     elif wrong==\"transport\":transport=ScriptedTransport(rig.clock)\n   |                            ^\n89 |     elif wrong==\"handler\":\n90 |         handler=bundle._cell.invalidate\n   |\n\nmultiple-statements-on-one-line-colon: Multiple statements on one line (colon)\n  --> tests\\unit\\ctl\\test_clock_hooks.py:96:31\n   |\n94 |         other=native_rig()\n95 |         signer=RequestSigner(BombKey(),Secret(\"SYNTHETIC-HOOK-KEY\"),other.bundle.exchange_time,bundle._settings.recv_window_ms)\n96 |     elif wrong==\"signer-class\":signer=cast(\"RequestSigner\",object())\n   |                               ^\n97 |     client_type=ReadClient\n98 |     if wrong==\"client-class\":\n   |\n\nmultiple-statements-on-one-line-colon: Multiple statements on one line (colon)\n   --> tests\\unit\\ctl\\test_clock_hooks.py:134:42\n    |\n132 |     # the handler belongs to the fixed actual raw client, not a synthetic token.\n133 |     rig.transport.on(TIME,response(fixtures.error_body(-1021),status=400))\n134 |     with pytest.raises(ExchangeReadError):asyncio.run(bundle.new_adapter(credentials=None).server_time_ms())\n    |                                          ^\n135 |     assert bundle.repository.clock_source().capture().snapshot.invalidated\n136 |     assert bundle.service.estimate().reasons==(OffsetReason.INVALIDATED,)\n    |\n\nline-too-long: Line too long (108 > 100)\n   --> tests\\unit\\ctl\\test_clock_hooks.py:134:101\n    |\n132 |     # the handler belongs to the fixed actual raw client, not a synthetic token.\n133 |     rig.transport.on(TIME,response(fixtures.error_body(-1021),status=400))\n134 |     with pytest.raises(ExchangeReadError):asyncio.run(bundle.new_adapter(credentials=None).server_time_ms())\n    |                                                                                                     ^^^^^^^^\n135 |     assert bundle.repository.clock_source().capture().snapshot.invalidated\n136 |     assert bundle.service.estimate().reasons==(OffsetReason.INVALIDATED,)\n    |\n\nmultiple-statements-on-one-line-colon: Multiple statements on one line (colon)\n  --> tests\\unit\\ctl\\test_market_real_wiring.py:86:32\n   |\n84 |     assert wiring.market_settings().clock_policy ==selected\n85 |     for name in type(read).model_fields:\n86 |         if name!=\"clock_policy\":assert getattr(wiring._read,name)==getattr(read,name)\n   |                                ^\n87 |     assert read.clock_policy.sample_count ==ClockOffsetPolicy().sample_count\n   |\n\nline-too-long: Line too long (117 > 100)\n  --> tests\\unit\\ctl\\test_market_real_wiring.py:97:101\n   |\n95 |     read=production_read_settings(RegistryDefaults())\n96 |     config=production_market_config()\n97 |     original=read if origin==\"read-settings\" else read.clock_policy if origin==\"read-policy\" else config.clock_policy\n   |                                                                                                     ^^^^^^^^^^^^^^^^^\n98 |     field=\"spot_origin\" if origin==\"read-settings\" else \"sample_count\"\n99 |     if bad in {\"missing\",\"paired\"}:\n   |\n\nmultiple-statements-on-one-line-colon: Multiple statements on one line (colon)\n   --> tests\\unit\\ctl\\test_market_real_wiring.py:101:25\n    |\n 99 |     if bad in {\"missing\",\"paired\"}:\n100 |         original.__dict__.pop(field)\n101 |         if bad==\"paired\":original.__pydantic_fields_set__.discard(field)\n    |                         ^\n102 |     elif bad==\"extra\":original.__dict__[\"extra-original\"]=1\n103 |     elif bad==\"bool\":original.__dict__[\"recv_window_ms\" if origin==\"read-settings\" else \"sample_count\"]=True\n    |\n\nmultiple-statements-on-one-line-colon: Multiple statements on one line (colon)\n   --> tests\\unit\\ctl\\test_market_real_wiring.py:102:22\n    |\n100 |         original.__dict__.pop(field)\n101 |         if bad==\"paired\":original.__pydantic_fields_set__.discard(field)\n102 |     elif bad==\"extra\":original.__dict__[\"extra-original\"]=1\n    |                      ^\n103 |     elif bad==\"bool\":original.__dict__[\"recv_window_ms\" if origin==\"read-settings\" else \"sample_count\"]=True\n104 |     else:original.__dict__[\"ip_weight_fraction\" if origin==\"read-settings\" else \"degraded_fraction\"]=Fraction(1,2)\n    |\n\nmultiple-statements-on-one-line-colon: Multiple statements on one line (colon)\n   --> tests\\unit\\ctl\\test_market_real_wiring.py:103:21\n    |\n101 |         if bad==\"paired\":original.__pydantic_fields_set__.discard(field)\n102 |     elif bad==\"extra\":original.__dict__[\"extra-original\"]=1\n103 |     elif bad==\"bool\":original.__dict__[\"recv_window_ms\" if origin==\"read-settings\" else \"sample_count\"]=True\n    |                     ^\n104 |     else:original.__dict__[\"ip_weight_fraction\" if origin==\"read-settings\" else \"degraded_fraction\"]=Fraction(1,2)\n105 |     calls:list[str]=[]\n    |\n\nline-too-long: Line too long (108 > 100)\n   --> tests\\unit\\ctl\\test_market_real_wiring.py:103:101\n    |\n101 |         if bad==\"paired\":original.__pydantic_fields_set__.discard(field)\n102 |     elif bad==\"extra\":original.__dict__[\"extra-original\"]=1\n103 |     elif bad==\"bool\":original.__dict__[\"recv_window_ms\" if origin==\"read-settings\" else \"sample_count\"]=True\n    |                                                                                                     ^^^^^^^^\n104 |     else:original.__dict__[\"ip_weight_fraction\" if origin==\"read-settings\" else \"degraded_fraction\"]=Fraction(1,2)\n105 |     calls:list[str]=[]\n    |\n\nmultiple-statements-on-one-line-colon: Multiple statements on one line (colon)\n   --> tests\\unit\\ctl\\test_market_real_wiring.py:104:9\n    |\n102 |     elif bad==\"extra\":original.__dict__[\"extra-original\"]=1\n103 |     elif bad==\"bool\":original.__dict__[\"recv_window_ms\" if origin==\"read-settings\" else \"sample_count\"]=True\n104 |     else:original.__dict__[\"ip_weight_fraction\" if origin==\"read-settings\" else \"degraded_fraction\"]=Fraction(1,2)\n    |         ^\n105 |     calls:list[str]=[]\n106 |     def forbidden(*_args:Any,**_kwargs:Any) -> Any:\n    |\n\nline-too-long: Line too long (114 > 100)\n   --> tests\\unit\\ctl\\test_market_real_wiring.py:104:101\n    |\n102 |     elif bad==\"extra\":original.__dict__[\"extra-original\"]=1\n103 |     elif bad==\"bool\":original.__dict__[\"recv_window_ms\" if origin==\"read-settings\" else \"sample_count\"]=True\n104 |     else:original.__dict__[\"ip_weight_fraction\" if origin==\"read-settings\" else \"degraded_fraction\"]=Fraction(1,2)\n    |                                                                                                     ^^^^^^^^^^^^^^\n105 |     calls:list[str]=[]\n106 |     def forbidden(*_args:Any,**_kwargs:Any) -> Any:\n    |\n\nmultiple-statements-on-one-line-colon: Multiple statements on one line (colon)\n   --> tests\\unit\\ctl\\test_real_wiring.py:439:27\n    |\n437 |     monkeypatch.setattr(wiring,\"read_key\",forbidden)\n438 |     def invoke() -> object:\n439 |         if entry==\"public\":return wiring.public_adapter(clock_samples=1)\n    |                           ^\n440 |         return wiring.read_adapter(\"unused-valid-label\")\n441 |     with pytest.raises((TypeError,ValueError)):\n    |\n\nline-too-long: Line too long (114 > 100)\n   --> tests\\unit\\marketdata\\test_clock_sync.py:390:101\n    |\n390 | def test_actual_single_stale_has_completion_backoff_and_only_stale_credit(monkeypatch:pytest.MonkeyPatch) -> None:\n    |                                                                                                     ^^^^^^^^^^^^^^\n391 |     case = _case()\n392 |     keeper = make_keeper(financial_case=case)\n    |\n\nline-too-long: Line too long (126 > 100)\n   --> tests\\unit\\marketdata\\test_clock_sync.py:435:101\n    |\n435 | def test_real_round_install_then_stale_keeps_history_credit_without_success_timestamp(monkeypatch:pytest.MonkeyPatch) -> None:\n    |                                                                                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^\n436 |     case=_case()\n437 |     keeper =make_keeper(policy=ClockOffsetPolicy(sample_count=3),financial_case=case)\n    |\n\nline-too-long: Line too long (117 > 100)\n   --> tests\\unit\\marketdata\\test_clock_sync.py:457:101\n    |\n455 |         monkeypatch.setattr(keeper.world.rest,\"fetch_server_time\",second_stale)\n456 |         report=await drive(keeper.world.driver,keeper.sync.measure_now(),0.1)\n457 |         assert (report.attempted,report.installed,report.stale_candidates,report.failed,report.rejected)==(2,1,1,0,0)\n    |                                                                                                     ^^^^^^^^^^^^^^^^^\n458 |         assert report.stop is OwnedRoundStop.OWNER_CHANGED\n459 |         assert keeper.sync.last_round_mono_ns ==previous_round\n    |\n\nline-too-long: Line too long (111 > 100)\n   --> tests\\unit\\marketdata\\test_clock_sync.py:477:101\n    |\n477 | def test_actual_repeated_stale_uses_capped_backoff_not_network_failure(monkeypatch:pytest.MonkeyPatch) -> None:\n    |                                                                                                     ^^^^^^^^^^^\n478 |     case=_case()\n479 |     keeper=make_keeper(policy=ClockOffsetPolicy(sample_count=1),financial_case=case)\n    |\n\nmultiple-statements-on-one-line-colon: Multiple statements on one line (colon)\n   --> tests\\unit\\marketdata\\test_clock_sync.py:498:17\n    |\n496 |                 report=await drive(keeper.world.driver,keeper.sync.measure_now(),0.1)\n497 |                 assert report.stop is OwnedRoundStop.OWNER_CHANGED\n498 |             else:await drive(keeper.world.driver,keeper.sync.step(now),0.1)\n    |                 ^\n499 |             assert keeper.sync._next_attempt_ns==now+seconds*S\n500 |             assert keeper.owned.service.estimate().usable_for_signing\n    |\n\nline-too-long: Line too long (102 > 100)\n   --> tests\\unit\\marketdata\\test_clock_sync.py:512:101\n    |\n512 | def test_clock_owner_invalidation_survives_failing_lag_mirror(monkeypatch:pytest.MonkeyPatch) -> None:\n    |                                                                                                     ^^\n513 |     keeper=make_keeper()\n514 |     async def initial() -> None:\n    |\n\nmultiple-statements-on-one-line-colon: Multiple statements on one line (colon)\n   --> tests\\unit\\marketdata\\test_clock_sync.py:520:47\n    |\n518 |     def fail(_estimate:object) -> None:raise error\n519 |     monkeypatch.setattr(keeper.lag,\"set_estimate\",fail)\n520 |     with pytest.raises(RuntimeError) as caught:keeper.sync.invalidate()\n    |                                               ^\n521 |     assert caught.value is error\n522 |     assert keeper.owned.owner.capture().snapshot.invalidated\n    |\n\nline-too-long: Line too long (116 > 100)\n   --> tests\\unit\\marketdata\\test_hub_api.py:496:101\n    |\n496 | def test_public_invalidation_publishes_clock_before_a_throwing_book_restart(monkeypatch:pytest.MonkeyPatch) -> None:\n    |                                                                                                     ^^^^^^^^^^^^^^^^\n497 |     rig=make_hub()\n498 |     error=RuntimeError(\"synthetic book restart failure\")\n    |\n\nmultiple-statements-on-one-line-colon: Multiple statements on one line (colon)\n   --> tests\\unit\\marketdata\\test_hub_api.py:506:55\n    |\n504 |         with monkeypatch.context() as patch:\n505 |             patch.setattr(rig.hub._sync,\"restart_books\",fail)\n506 |             with pytest.raises(RuntimeError) as caught:rig.hub.invalidate_all(\"real valid reason\")\n    |                                                       ^\n507 |             assert caught.value is error\n508 |         after=rig.owned_clock.repository._capture_root()\n    |\n\nline-too-long: Line too long (122 > 100)\n   --> tests\\unit\\marketdata\\test_hub_api.py:518:101\n    |\n518 | def test_changed_epoch_maintenance_publishes_clock_before_a_throwing_proof_mirror(monkeypatch:pytest.MonkeyPatch) -> None:\n    |                                                                                                     ^^^^^^^^^^^^^^^^^^^^^^\n519 |     rig=make_hub()\n520 |     error=RuntimeError(\"synthetic proof reset failure\")\n    |\n\nmultiple-statements-on-one-line-colon: Multiple statements on one line (colon)\n   --> tests\\unit\\marketdata\\test_hub_api.py:529:55\n    |\n527 |         with monkeypatch.context() as patch:\n528 |             patch.setattr(rig.hub._reconciler,\"reset\",fail)\n529 |             with pytest.raises(RuntimeError) as caught:rig.hub._maintain(rig.clock.monotonic_ns())\n    |                                                       ^\n530 |             assert caught.value is error\n531 |         after=rig.owned_clock.repository._capture_root()\n    |\n\nFound 52 errors (13 fixed, 39 remaining).\n",
+      "stderr": "",
+      "stdout_path": ".cache\\p4-impl\\R11\\resume-20261019\\runtime-clock-hook-tests-repair-20261020T010252700957Z-0.stdout.txt",
+      "stderr_path": ".cache\\p4-impl\\R11\\resume-20261019\\runtime-clock-hook-tests-repair-20261020T010252700957Z-0.stderr.txt"
+    },
+    {
+      "argv": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+        "-I",
+        "-m",
+        "ruff",
+        "format",
+        "tests/unit/binance_read/rig.py",
+        "tests/unit/binance_read/test_warm_clock_probes.py",
+        "tests/unit/binance_read/test_loopback_faults.py",
+        "tests/contract/transport/test_session_clock.py",
+        "tests/unit/binance_market/rest_support.py",
+        "tests/unit/binance_market/test_shared_budgets.py",
+        "tests/unit/binance_market/test_exchange_now.py",
+        "tests/unit/marketdata/hubrig.py",
+        "tests/unit/marketdata/test_clock_sync.py",
+        "tests/unit/marketdata/test_hub_candles.py",
+        "tests/unit/marketdata/test_hub_api.py",
+        "tests/integration/marketdata/replay.py",
+        "tests/unit/ctl/test_real_wiring.py",
+        "tests/unit/ctl/test_market_real_wiring.py",
+        "tests/unit/marketdata/owned_clock_support.py",
+        "tests/unit/ctl/test_clock_hooks.py"
+      ],
+      "exit": 0,
+      "infra": null,
+      "stdout": "13 files reformatted, 3 files left unchanged\n",
+      "stderr": "",
+      "stdout_path": ".cache\\p4-impl\\R11\\resume-20261019\\runtime-clock-hook-tests-repair-20261020T010252700957Z-1.stdout.txt",
+      "stderr_path": ".cache\\p4-impl\\R11\\resume-20261019\\runtime-clock-hook-tests-repair-20261020T010252700957Z-1.stderr.txt"
+    }
+  ],
+  "after": {
+    "tests/unit/binance_read/rig.py": {
+      "sha256": "7fa581d6eb3458685b7edcc6525f8ce33a8fbcbaa0e5c8ff344d2ebc94bf0530",
+      "bytes": 9977
+    },
+    "tests/unit/binance_read/test_warm_clock_probes.py": {
+      "sha256": "95db5c09bdbd0521694030b58c8b7d9efd93ff1b88e27506e83f66a9fac20443",
+      "bytes": 16217
+    },
+    "tests/unit/binance_read/test_loopback_faults.py": {
+      "sha256": "43301704af2972f760efa1cece0d726493d72711ec81011b85d0b6410b594b5d",
+      "bytes": 12525
+    },
+    "tests/contract/transport/test_session_clock.py": {
+      "sha256": "c64d7948f35965d88c2a76c5a7a0593a634ad179a1f331b737bc5175a4c1ff13",
+      "bytes": 5635
+    },
+    "tests/unit/binance_market/rest_support.py": {
+      "sha256": "ccb6199d5c46ae6bb31f91dd8706ac9eabd5bcf21996c6db7191bac3f6cd19c7",
+      "bytes": 7529
+    },
+    "tests/unit/binance_market/test_shared_budgets.py": {
+      "sha256": "df41c1024dd7820ff119313ee38d7206b9e11f336588f447a78e3742c3c0afc8",
+      "bytes": 13323
+    },
+    "tests/unit/binance_market/test_exchange_now.py": {
+      "sha256": "21e3d5e6a1864b92f8ac87ccfca1d2f27877a8ab3b3e31a973f4d612b846132f",
+      "bytes": 6524
+    },
+    "tests/unit/marketdata/hubrig.py": {
+      "sha256": "bf9d650de2b9105a6bc12381edddcdfd0068a320cb7dee51b0297ef582ed1be8",
+      "bytes": 25359
+    },
+    "tests/unit/marketdata/test_clock_sync.py": {
+      "sha256": "a3a91c585c533ed532dd5a64075dce6fd6002e9e578f4457e79b1c4aadceae76",
+      "bytes": 21215
+    },
+    "tests/unit/marketdata/test_hub_candles.py": {
+      "sha256": "eac9bc680571944db07e8ae5847a1a77910d7711aefa3c75c4cd447c1013243c",
+      "bytes": 16242
+    },
+    "tests/unit/marketdata/test_hub_api.py": {
+      "sha256": "80d31f6cfed6689a4e02d953f975e880ea53a80309cc5ad43ef8962436371985",
+      "bytes": 26030
+    },
+    "tests/integration/marketdata/replay.py": {
+      "sha256": "81fdaa990b4c03147d627549a86702c72e6d11d256035d756a0382a4be4d9215",
+      "bytes": 14525
+    },
+    "tests/unit/ctl/test_real_wiring.py": {
+      "sha256": "d94384d67f51b144c529ab448aa812a6ae09cb4fa82843e0faf30dfb899e2816",
+      "bytes": 17609
+    },
+    "tests/unit/ctl/test_market_real_wiring.py": {
+      "sha256": "d1d0bbee2a10b6331d0a2102cf1e46d9ce27e1472d4a6051d6b76a49bffc85ff",
+      "bytes": 28313
+    },
+    "tests/unit/marketdata/owned_clock_support.py": {
+      "sha256": "5021c61d730bb883c0967f435a875fe3fd604f62eadc1cf767a25fc83c5dabd2",
+      "bytes": 3085
+    },
+    "tests/unit/ctl/test_clock_hooks.py": {
+      "sha256": "5ba84ff6d5c58876825bebfb6ecf12f817c75376f800cb3d20123dc4c2f14b36",
+      "bytes": 8055
+    }
+  },
+  "stable": false,
+  "all_pass": false
+}

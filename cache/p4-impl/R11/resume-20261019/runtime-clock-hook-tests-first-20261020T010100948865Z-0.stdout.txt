@@ -1,0 +1,1005 @@
+unsorted-imports: [*] Import block is un-sorted or un-formatted
+  --> tests\integration\marketdata\replay.py:19:1
+   |
+17 |   """
+18 |
+19 | / from collections.abc import Callable, Mapping, Sequence
+20 | | from dataclasses import dataclass, field
+21 | | from typing import Any, Final
+22 | |
+23 | | from tests.integration.marketdata.recording import (
+24 | |     DSTREAM_MARKET,
+25 | |     DSTREAM_PUBLIC,
+26 | |     FSTREAM_MARKET,
+27 | |     FSTREAM_PUBLIC,
+28 | |     Frame,
+29 | |     Recording,
+30 | | )
+31 | | from tests.integration.marketdata.replay_rest import ReplayRest
+32 | | from tests.unit.marketdata.hubkit import (
+33 | |     ALL_KEYS,
+34 | |     ORIGINS,
+35 | |     FixedJitter,
+36 | |     LoggingTransport,
+37 | |     RecordingSink,
+38 | |     VirtualWaiter,
+39 | |     target_of,
+40 | | )
+41 | | from tests.unit.marketdata.hubkit import (
+42 | |     DSTREAM_MARKET as KEY_DSTREAM_MARKET,
+43 | | )
+44 | | from tests.unit.marketdata.hubkit import (
+45 | |     DSTREAM_PUBLIC as KEY_DSTREAM_PUBLIC,
+46 | | )
+47 | | from tests.unit.marketdata.hubkit import (
+48 | |     FSTREAM_MARKET as KEY_FSTREAM_MARKET,
+49 | | )
+50 | | from tests.unit.marketdata.hubkit import (
+51 | |     FSTREAM_PUBLIC as KEY_FSTREAM_PUBLIC,
+52 | | )
+53 | | from tests.unit.marketdata.hubrig import HubRig, QuickDriver
+54 | | from tests.unit.marketdata.support import NOW, make_policy, make_settings, run_async
+55 | | from trader.adapters.binance.parse_stream import BinanceStreamDecoder
+56 | | from trader.adapters.binance.stream_names import BinanceStreamCatalog
+57 | | from trader.marketdata.session import HubConfig, HubDiagnostics, HubParts, MarketHub
+58 | | from trader.marketdata.subscriptions import ConnectionKey
+59 | | from tests.unit.marketdata.owned_clock_support import owned_test_clock
+60 | | from trader_domain.clock import (
+61 | |     NS_PER_MS,
+62 | |     ClockOffsetPolicy,
+63 | |     ManualClock,
+64 | | )
+65 | | from trader_domain.market_quality import GlobalVerdict, SymbolVerdict
+66 | | from trader_domain.order_book import BookState, BookView
+   | |________________________________________________________^
+67 |
+68 |   PRE_ROLL_MS: Final = 4_000
+   |
+help: Organize imports
+   |
+53 | from tests.unit.marketdata.hubrig import HubRig, QuickDriver
+54 + from tests.unit.marketdata.owned_clock_support import owned_test_clock
+55 | from tests.unit.marketdata.support import NOW, make_policy, make_settings, run_async
+--------------------------------------------------------------------------------
+59 | from trader.marketdata.subscriptions import ConnectionKey
+   - from tests.unit.marketdata.owned_clock_support import owned_test_clock
+60 | from trader_domain.clock import (
+   |
+
+unsorted-imports: [*] Import block is un-sorted or un-formatted
+  --> tests\unit\binance_market\rest_support.py:15:1
+   |
+13 |   """
+14 |
+15 | / from collections.abc import Mapping
+16 | | from dataclasses import dataclass
+17 | | from pathlib import Path
+18 | | from typing import Any, Final
+19 | |
+20 | | from tests.unit.binance_read.fake_exchange import FakeExchange
+21 | | from tests.unit.binance_read.rig import LoopbackRig
+22 | | from tests.unit.binance_read.scripted import ScriptedTransport, query_of
+23 | | from trader.adapters.base.transport import (
+24 | |     HttpTransport,
+25 | |     PatternScrubber,
+26 | |     TransportKind,
+27 | |     create_transport,
+28 | | )
+29 | | from trader.adapters.binance import BinanceAdapter, BinanceReadSettings
+30 | | from trader.adapters.binance.adapter import default_budgets
+31 | | from trader.adapters.binance.budget import WeightBudget
+32 | | from trader.admin.ctl.clock_service import BinanceClockBundle
+33 | | from trader.adapters.binance.endpoints import HostKind
+34 | | from trader.adapters.binance.market_client import (
+35 | |     BinanceMarketClient,
+36 | |     ExchangeNow,
+37 | |     ExchangeNowSource,
+38 | | )
+39 | | from trader.adapters.binance.parsing import decode_json
+40 | | from trader_domain.clock import NS_PER_MS, NS_PER_S, ManualClock
+   | |________________________________________________________________^
+41 |
+42 |   DATA_DIR: Final = Path(__file__).resolve().parent / "rest_data"
+   |
+help: Organize imports
+   |
+31 | from trader.adapters.binance.budget import WeightBudget
+   - from trader.admin.ctl.clock_service import BinanceClockBundle
+32 | from trader.adapters.binance.endpoints import HostKind
+--------------------------------------------------------------------------------
+38 | from trader.adapters.binance.parsing import decode_json
+39 + from trader.admin.ctl.clock_service import BinanceClockBundle
+40 | from trader_domain.clock import NS_PER_MS, NS_PER_S, ManualClock
+   |
+
+unsorted-imports: [*] Import block is un-sorted or un-formatted
+  --> tests\unit\binance_market\test_exchange_now.py:3:1
+   |
+ 1 |   """Actual owned ExchangeNow measurements plus one untrusted L0 arithmetic input."""
+ 2 |
+ 3 | / import asyncio
+ 4 | | from dataclasses import dataclass
+ 5 | |
+ 6 | | import pytest
+ 7 | |
+ 8 | | from tests.unit.binance_read import fixtures
+ 9 | | from tests.unit.binance_read.scripted import ScriptedTransport, response
+10 | | from trader.adapters.binance import BinanceReadSettings
+11 | | from trader.adapters.binance.adapter import default_budgets
+12 | | from trader.adapters.binance.market_client import ExchangeNow, exchange_now_from_owned
+13 | | from trader.admin.ctl.clock_service import BinanceClockBundle
+14 | | from trader_domain.clock import (
+15 | |     NS_PER_MS, NS_PER_S, ClockOffsetPolicy, ClockOffsetState,
+16 | |     ClockOffsetUnavailableError, ManualClock, OffsetEstimate,
+17 | | )
+18 | | from trader_domain.clock_service import ClockRefreshResult
+   | |__________________________________________________________^
+19 |
+20 |   START_NS = 1_791_619_231 * NS_PER_S
+   |
+help: Organize imports
+   |
+14 | from trader_domain.clock import (
+   -     NS_PER_MS, NS_PER_S, ClockOffsetPolicy, ClockOffsetState,
+   -     ClockOffsetUnavailableError, ManualClock, OffsetEstimate,
+15 +     NS_PER_MS,
+16 +     NS_PER_S,
+17 +     ClockOffsetPolicy,
+18 +     ClockOffsetState,
+19 +     ClockOffsetUnavailableError,
+20 +     ManualClock,
+21 +     OffsetEstimate,
+22 | )
+   |
+
+line-too-long: Line too long (112 > 100)
+  --> tests\unit\binance_market\test_exchange_now.py:26:101
+   |
+26 | def unmeasured(*,policy:ClockOffsetPolicy|None=None) -> tuple[ManualClock,BinanceClockBundle,ScriptedTransport]:
+   |                                                                                                     ^^^^^^^^^^^^
+27 |     """A complete native owner, with no installed/imported sample."""
+28 |     clock = ManualClock(START_NS,start_monotonic_ns=START_MONO_NS)
+   |
+
+line-too-long: Line too long (122 > 100)
+  --> tests\unit\binance_market\test_exchange_now.py:41:101
+   |
+41 | def measured(offset_ns:int=OFFSET_NS,*,uncertainty_ns:int=(RTT_NS+NS_PER_MS)//2) -> tuple[ManualClock,BinanceClockBundle]:
+   |                                                                                                     ^^^^^^^^^^^^^^^^^^^^^^
+42 |     """Choose real RTT from independent u=(RTT+Q)/2; never import a sample."""
+43 |     assert uncertainty_ns >= NS_PER_MS//2
+   |
+
+line-too-long: Line too long (117 > 100)
+  --> tests\unit\binance_market\test_exchange_now.py:48:101
+   |
+46 |     transport.uplink_ns = rtt//2
+47 |     transport.downlink_ns = rtt-rtt//2
+48 |     transport.on("/fapi/v1/time",lambda _req:response(fixtures.time_body((clock.now_utc_ns()+offset_ns)//NS_PER_MS)))
+   |                                                                                                     ^^^^^^^^^^^^^^^^^
+49 |     assert asyncio.run(bundle.service.refresh_once()) is ClockRefreshResult.INSTALLED
+50 |     sample = bundle.repository.clock_source().capture().snapshot.samples[0]
+   |
+
+multiple-statements-on-one-line-colon: Multiple statements on one line (colon)
+  --> tests\unit\binance_market\test_exchange_now.py:59:52
+   |
+57 |     clock,bundle,_transport = unmeasured()
+58 |     read = exchange_now_from_owned(clock,bundle.exchange_time)
+59 |     with pytest.raises(ClockOffsetUnavailableError): read()
+   |                                                    ^
+
+line-too-long: Line too long (109 > 100)
+  --> tests\unit\binance_market\test_exchange_now.py:70:101
+   |
+68 |     reading = read()
+69 |     assert reading.now_ms == (clock.now_utc_ns()+estimate.offset_ns)//NS_PER_MS
+70 |     assert (reading.uncertainty_ms-1)*NS_PER_MS < estimate.uncertainty_ns <= reading.uncertainty_ms*NS_PER_MS
+   |                                                                                                     ^^^^^^^^^
+71 |     assert reading.uncertainty_ms >=147
+   |
+
+multiple-statements-on-one-line-colon: Multiple statements on one line (colon)
+  --> tests\unit\binance_market\test_exchange_now.py:89:52
+   |
+87 |     assert isinstance(read(),ExchangeNow)
+88 |     bundle.service.invalidate()
+89 |     with pytest.raises(ClockOffsetUnavailableError):read()
+   |                                                    ^
+
+multiple-statements-on-one-line-colon: Multiple statements on one line (colon)
+  --> tests\unit\binance_market\test_exchange_now.py:96:52
+   |
+94 |     read = exchange_now_from_owned(clock,bundle.exchange_time)
+95 |     clock.advance_ns((bundle.service.policy.max_sample_age_s+1)*NS_PER_S)
+96 |     with pytest.raises(ClockOffsetUnavailableError):read()
+   |                                                    ^
+
+multiple-statements-on-one-line-colon: Multiple statements on one line (colon)
+   --> tests\unit\binance_market\test_exchange_now.py:102:52
+    |
+100 |     cap = ClockOffsetPolicy().max_uncertainty_ms*NS_PER_MS
+101 |     clock,bundle = measured(offset_ns=0,uncertainty_ns=cap)
+102 |     with pytest.raises(ClockOffsetUnavailableError):exchange_now_from_owned(clock,bundle.exchange_time)()
+    |                                                    ^
+
+line-too-long: Line too long (105 > 100)
+   --> tests\unit\binance_market\test_exchange_now.py:102:101
+    |
+100 |     cap = ClockOffsetPolicy().max_uncertainty_ms*NS_PER_MS
+101 |     clock,bundle = measured(offset_ns=0,uncertainty_ns=cap)
+102 |     with pytest.raises(ClockOffsetUnavailableError):exchange_now_from_owned(clock,bundle.exchange_time)()
+    |                                                                                                     ^^^^^
+
+line-too-long: Line too long (108 > 100)
+   --> tests\unit\binance_market\test_exchange_now.py:117:101
+    |
+115 |     (NS_PER_MS//2,1),(NS_PER_MS-1,1),(NS_PER_MS,1),(NS_PER_MS+1,2),(147*NS_PER_MS-1,147),
+116 | ])
+117 | def test_actual_measurable_uncertainty_is_rounded_up_never_down(uncertainty_ns:int,expected_ms:int) -> None:
+    |                                                                                                     ^^^^^^^^
+118 |     clock,bundle = measured(offset_ns=0,uncertainty_ns=uncertainty_ns)
+119 |     assert exchange_now_from_owned(clock,bundle.exchange_time)().uncertainty_ms ==expected_ms
+    |
+
+line-too-long: Line too long (107 > 100)
+   --> tests\unit\binance_market\test_shared_budgets.py:237:101
+    |
+237 | def test_adapter_native_collaborators_are_required_keyword_only_and_factory_credentials_explicit() -> None:
+    |                                                                                                     ^^^^^^^
+238 |     signature = inspect.signature(BinanceAdapter.__init__)
+239 |     for name in ("read_client", "clock_service"):
+    |
+
+unsorted-imports: [*] Import block is un-sorted or un-formatted
+  --> tests\unit\binance_read\test_loopback_faults.py:11:1
+   |
+ 9 |   """
+10 |
+11 | / import socket
+12 | |
+13 | | import pytest
+14 | |
+15 | | from tests.unit.binance_read import fixtures
+16 | | from tests.unit.binance_read.fake_exchange import Fault, Reply, error_reply, json_reply
+17 | | from tests.unit.binance_read.rig import API_KEY, LoopbackRig, run_loopback
+18 | | from trader.adapters.base.transport import PatternScrubber, TransportKind, create_transport
+19 | | from trader.adapters.binance import BinanceAdapter
+20 | | from trader.adapters.binance.adapter import default_budgets
+21 | | from trader.admin.ctl.clock_service import BinanceClockBundle
+22 | | from trader.adapters.binance.endpoints import HostKind
+23 | | from trader.adapters.binance.settings import (
+24 | |     DEFAULT_EXCHANGE_INFO_MAX_BYTES,
+25 | |     DEFAULT_MAX_RESPONSE_BYTES,
+26 | | )
+27 | | from trader_domain.outcomes import ExchangeReadError, OutcomeClass
+   | |__________________________________________________________________^
+28 |
+29 |   BALANCE = "/fapi/v3/balance"
+   |
+help: Organize imports
+   |
+20 | from trader.adapters.binance.adapter import default_budgets
+   - from trader.admin.ctl.clock_service import BinanceClockBundle
+21 | from trader.adapters.binance.endpoints import HostKind
+--------------------------------------------------------------------------------
+25 | )
+26 + from trader.admin.ctl.clock_service import BinanceClockBundle
+27 | from trader_domain.outcomes import ExchangeReadError, OutcomeClass
+   |
+
+line-too-long: Line too long (110 > 100)
+   --> tests\unit\binance_read\test_warm_clock_probes.py:122:101
+    |
+120 |     assert estimate.offset_ns is not None
+121 |     assert abs(estimate.offset_ns - 250 * NS_PER_MS) <= 1 * NS_PER_MS
+122 |     for sample in estimator.capture().snapshot.samples:  # no sample was built from the absurd warm-up reading
+    |                                                                                                     ^^^^^^^^^^
+123 |         assert abs(sample.offset_ns - 250 * NS_PER_MS) <= sample.uncertainty_ns
+    |
+
+line-too-long: Line too long (112 > 100)
+   --> tests\unit\binance_read\test_warm_clock_probes.py:353:101
+    |
+351 |     )
+352 |     estimator, _ = run_round(transport, clock)
+353 |     assert {sample.rtt_ns for sample in estimator.capture().snapshot.samples} == {(up_ms + down_ms) * NS_PER_MS}
+    |                                                                                                     ^^^^^^^^^^^^
+
+unsorted-imports: [*] Import block is un-sorted or un-formatted
+  --> tests\unit\ctl\test_clock_hooks.py:3:1
+   |
+ 1 |   """Native adapter bindings and one-meter Hub hooks, not ENTRY/source authority."""
+ 2 |
+ 3 | / import asyncio
+ 4 | | from dataclasses import dataclass
+ 5 | | from typing import Any,cast
+ 6 | |
+ 7 | | import pytest
+ 8 | |
+ 9 | | from tests.unit.binance_read import fixtures
+10 | | from tests.unit.binance_read.scripted import ScriptedTransport,response
+11 | | from tests.unit.binance_read.scripted_session import ScriptedSessionTransport
+12 | | from tests.unit.marketdata.hubrig import make_hub,drive
+13 | | from trader.adapters.base.transport import Secret
+14 | | from trader.adapters.base.transport.signing import RequestSigner
+15 | | from trader.adapters.binance import BinanceAdapter,BinanceReadSettings
+16 | | from trader.adapters.binance.adapter import ReadCredentials,default_budgets
+17 | | from trader.adapters.binance.client import ReadClient
+18 | | from trader.adapters.binance.endpoints import ACCOUNT_CONFIG
+19 | | from trader.admin.ctl.clock_service import BinanceClockBundle
+20 | | from trader_domain.clock import ClockOffsetPolicy,ManualClock,OffsetReason
+21 | | from trader_domain.outcomes import ExchangeReadError
+   | |____________________________________________________^
+22 |
+23 |   MS=1_000_000
+   |
+help: Organize imports
+   |
+4  | from dataclasses import dataclass
+   - from typing import Any,cast
+5  + from typing import Any, cast
+6  |
+7  | import pytest
+8  |
+9  | from tests.unit.binance_read import fixtures
+   - from tests.unit.binance_read.scripted import ScriptedTransport,response
+10 + from tests.unit.binance_read.scripted import ScriptedTransport, response
+11 | from tests.unit.binance_read.scripted_session import ScriptedSessionTransport
+   - from tests.unit.marketdata.hubrig import make_hub,drive
+12 + from tests.unit.marketdata.hubrig import drive, make_hub
+13 | from trader.adapters.base.transport import Secret
+14 | from trader.adapters.base.transport.signing import RequestSigner
+   - from trader.adapters.binance import BinanceAdapter,BinanceReadSettings
+   - from trader.adapters.binance.adapter import ReadCredentials,default_budgets
+15 + from trader.adapters.binance import BinanceAdapter, BinanceReadSettings
+16 + from trader.adapters.binance.adapter import ReadCredentials, default_budgets
+17 | from trader.adapters.binance.client import ReadClient
+18 | from trader.adapters.binance.endpoints import ACCOUNT_CONFIG
+19 | from trader.admin.ctl.clock_service import BinanceClockBundle
+   - from trader_domain.clock import ClockOffsetPolicy,ManualClock,OffsetReason
+20 + from trader_domain.clock import ClockOffsetPolicy, ManualClock, OffsetReason
+21 | from trader_domain.outcomes import ExchangeReadError
+   |
+
+unused-import: [*] `typing.Any` imported but unused
+ --> tests\unit\ctl\test_clock_hooks.py:5:20
+  |
+3 | import asyncio
+4 | from dataclasses import dataclass
+5 | from typing import Any,cast
+  |                    ^^^
+6 |
+7 | import pytest
+  |
+help: Remove unused import: `typing.Any`
+  |
+4 | from dataclasses import dataclass
+  - from typing import Any,cast
+5 + from typing import cast
+6 |
+  |
+
+unused-import: [*] `trader.adapters.binance.endpoints.ACCOUNT_CONFIG` imported but unused
+  --> tests\unit\ctl\test_clock_hooks.py:18:47
+   |
+16 | from trader.adapters.binance.adapter import ReadCredentials,default_budgets
+17 | from trader.adapters.binance.client import ReadClient
+18 | from trader.adapters.binance.endpoints import ACCOUNT_CONFIG
+   |                                               ^^^^^^^^^^^^^^
+19 | from trader.admin.ctl.clock_service import BinanceClockBundle
+20 | from trader_domain.clock import ClockOffsetPolicy,ManualClock,OffsetReason
+   |
+help: Remove unused import: `trader.adapters.binance.endpoints.ACCOUNT_CONFIG`
+   |
+17 | from trader.adapters.binance.client import ReadClient
+   - from trader.adapters.binance.endpoints import ACCOUNT_CONFIG
+18 | from trader.admin.ctl.clock_service import BinanceClockBundle
+   |
+
+multiple-statements-on-one-line-colon: Multiple statements on one line (colon)
+  --> tests\unit\ctl\test_clock_hooks.py:77:34
+   |
+75 |     assert rig.transport.requests==[]
+76 |     assert not rig.transport.closed
+77 |     with pytest.raises(TypeError):bundle.new_adapter() # type:ignore[call-arg]
+   |                                  ^
+
+multiple-statements-on-one-line-colon: Multiple statements on one line (colon)
+  --> tests\unit\ctl\test_clock_hooks.py:88:25
+   |
+86 |     handler=bundle.service.clock_refused
+87 |     signer:RequestSigner|None=None
+88 |     if wrong=="settings":settings=settings.model_copy()
+   |                         ^
+89 |     elif wrong=="transport":transport=ScriptedTransport(rig.clock)
+90 |     elif wrong=="handler":
+   |
+
+multiple-statements-on-one-line-colon: Multiple statements on one line (colon)
+  --> tests\unit\ctl\test_clock_hooks.py:89:28
+   |
+87 |     signer:RequestSigner|None=None
+88 |     if wrong=="settings":settings=settings.model_copy()
+89 |     elif wrong=="transport":transport=ScriptedTransport(rig.clock)
+   |                            ^
+90 |     elif wrong=="handler":
+91 |         handler=bundle._cell.invalidate
+   |
+
+multiple-statements-on-one-line-colon: Multiple statements on one line (colon)
+  --> tests\unit\ctl\test_clock_hooks.py:97:31
+   |
+95 |         other=native_rig()
+96 |         signer=RequestSigner(BombKey(),Secret("SYNTHETIC-HOOK-KEY"),other.bundle.exchange_time,bundle._settings.recv_window_ms)
+97 |     elif wrong=="signer-class":signer=cast(RequestSigner,object())
+   |                               ^
+98 |     client_type=ReadClient
+99 |     if wrong=="client-class":
+   |
+
+runtime-cast-value: [*] Add quotes to type expression in `typing.cast()`
+  --> tests\unit\ctl\test_clock_hooks.py:97:44
+   |
+95 |         other=native_rig()
+96 |         signer=RequestSigner(BombKey(),Secret("SYNTHETIC-HOOK-KEY"),other.bundle.exchange_time,bundle._settings.recv_window_ms)
+97 |     elif wrong=="signer-class":signer=cast(RequestSigner,object())
+   |                                            ^^^^^^^^^^^^^
+98 |     client_type=ReadClient
+99 |     if wrong=="client-class":
+   |
+help: Add quotes
+   |
+96 |         signer=RequestSigner(BombKey(),Secret("SYNTHETIC-HOOK-KEY"),other.bundle.exchange_time,bundle._settings.recv_window_ms)
+   -     elif wrong=="signer-class":signer=cast(RequestSigner,object())
+97 +     elif wrong=="signer-class":signer=cast("RequestSigner",object())
+98 |     client_type=ReadClient
+   |
+
+multiple-statements-on-one-line-colon: Multiple statements on one line (colon)
+   --> tests\unit\ctl\test_clock_hooks.py:135:42
+    |
+133 |     # the handler belongs to the fixed actual raw client, not a synthetic token.
+134 |     rig.transport.on(TIME,response(fixtures.error_body(-1021),status=400))
+135 |     with pytest.raises(ExchangeReadError):asyncio.run(bundle.new_adapter(credentials=None).server_time_ms())
+    |                                          ^
+136 |     assert bundle.repository.clock_source().capture().snapshot.invalidated
+137 |     assert bundle.service.estimate().reasons==(OffsetReason.INVALIDATED,)
+    |
+
+line-too-long: Line too long (108 > 100)
+   --> tests\unit\ctl\test_clock_hooks.py:135:101
+    |
+133 |     # the handler belongs to the fixed actual raw client, not a synthetic token.
+134 |     rig.transport.on(TIME,response(fixtures.error_body(-1021),status=400))
+135 |     with pytest.raises(ExchangeReadError):asyncio.run(bundle.new_adapter(credentials=None).server_time_ms())
+    |                                                                                                     ^^^^^^^^
+136 |     assert bundle.repository.clock_source().capture().snapshot.invalidated
+137 |     assert bundle.service.estimate().reasons==(OffsetReason.INVALIDATED,)
+    |
+
+unsorted-imports: [*] Import block is un-sorted or un-formatted
+  --> tests\unit\ctl\test_market_real_wiring.py:10:1
+   |
+ 8 |   """
+ 9 |
+10 | / import asyncio
+11 | | import gc
+12 | | import io
+13 | | import random
+14 | | import re
+15 | | from dataclasses import replace
+16 | | from fractions import Fraction
+17 | | from datetime import UTC, datetime
+18 | | from typing import Any, Final, cast
+19 | |
+20 | | import pytest
+21 | |
+22 | | from tests.unit.binance_market.rest_support import raw_body
+23 | | from tests.unit.binance_read.fake_exchange import Reply, Route, error_reply
+24 | | from tests.unit.binance_read.rig import LoopbackRig, loopback_rig
+25 | | from trader.adapters.base.transport import (
+26 | |     StreamSettings,
+27 | |     TransportKind,
+28 | |     create_stream_transport,
+29 | |     create_transport,
+30 | | )
+31 | | from trader.adapters.binance.budget import BAN_MINIMUM_S, THROTTLE_DEFAULT_S, Lane, WeightBudget
+32 | | from trader.adapters.binance.endpoints import HostKind
+33 | | from trader.adapters.binance.market_client import BinanceMarketClient
+34 | | from trader.admin.ctl import app
+35 | | from trader.admin.ctl import market_real_wiring as wiring_module
+36 | | from trader.admin.ctl.exit_codes import EXIT_UNVERIFIED
+37 | | from trader.admin.ctl.market_real_wiring import (
+38 | |     PRODUCTION_COIN_M_STREAM_ORIGIN,
+39 | |     PRODUCTION_FUTURES_STREAM_ORIGIN,
+40 | |     PRODUCTION_STREAM_ORIGINS,
+41 | |     AsyncioWaiter,
+42 | |     BinanceMarketWiring,
+43 | |     BudgetRateSink,
+44 | |     SystemJitter,
+45 | |     market_config,
+46 | |     market_values,
+47 | |     production_market_config,
+48 | |     production_read_settings,
+49 | |     rest_pool_probe,
+50 | | )
+51 | | from trader.admin.ctl.market_wiring import MarketContext, MarketRuntime
+52 | | from trader.admin.ctl.real_wiring import (
+53 | |     PRODUCTION_COIN_M_ORIGIN,
+54 | |     PRODUCTION_FUTURES_ORIGIN,
+55 | |     PRODUCTION_SPOT_ORIGIN,
+56 | |     RegistryDefaults,
+57 | | )
+58 | | from trader.config import ConfigError
+59 | | from trader.config import keys as k
+60 | | from trader.config.errors import IssueKind, single_issue
+61 | | from trader.config.registry import Key
+62 | | from trader.marketdata.history import HistorySettings
+63 | | from trader.marketdata.session import HubConfig, MarketHub
+64 | | from trader.marketdata.settings import MarketSettings
+65 | | from trader_domain.clock import NS_PER_MS, NS_PER_S, ClockOffsetPolicy, ManualClock, SystemClock
+66 | | from trader_domain.contract_family import ContractVenue
+67 | | from trader_domain.market_models import StreamHost
+68 | | from trader_domain.market_quality import QualityPolicy
+69 | | from trader_domain.stream_seam import StreamClosedError, StreamRoute, StreamTarget
+   | |__________________________________________________________________________________^
+70 |
+71 |   NEVER_CONNECTED: Final = {
+   |
+help: Organize imports
+   |
+15 | from dataclasses import replace
+16 + from datetime import UTC, datetime
+17 | from fractions import Fraction
+   - from datetime import UTC, datetime
+18 | from typing import Any, Final, cast
+   |
+
+multiple-statements-on-one-line-colon: Multiple statements on one line (colon)
+  --> tests\unit\ctl\test_market_real_wiring.py:86:32
+   |
+84 |     assert wiring.market_settings().clock_policy ==selected
+85 |     for name in type(read).model_fields:
+86 |         if name!="clock_policy":assert getattr(wiring._read,name)==getattr(read,name)
+   |                                ^
+87 |     assert read.clock_policy.sample_count ==ClockOffsetPolicy().sample_count
+   |
+
+line-too-long: Line too long (117 > 100)
+  --> tests\unit\ctl\test_market_real_wiring.py:97:101
+   |
+95 |     read=production_read_settings(RegistryDefaults())
+96 |     config=production_market_config()
+97 |     original=read if origin=="read-settings" else read.clock_policy if origin=="read-policy" else config.clock_policy
+   |                                                                                                     ^^^^^^^^^^^^^^^^^
+98 |     field="spot_origin" if origin=="read-settings" else "sample_count"
+99 |     if bad in {"missing","paired"}:
+   |
+
+multiple-statements-on-one-line-colon: Multiple statements on one line (colon)
+   --> tests\unit\ctl\test_market_real_wiring.py:101:25
+    |
+ 99 |     if bad in {"missing","paired"}:
+100 |         original.__dict__.pop(field)
+101 |         if bad=="paired":original.__pydantic_fields_set__.discard(field)
+    |                         ^
+102 |     elif bad=="extra":original.__dict__["extra-original"]=1
+103 |     elif bad=="bool":original.__dict__["recv_window_ms" if origin=="read-settings" else "sample_count"]=True
+    |
+
+multiple-statements-on-one-line-colon: Multiple statements on one line (colon)
+   --> tests\unit\ctl\test_market_real_wiring.py:102:22
+    |
+100 |         original.__dict__.pop(field)
+101 |         if bad=="paired":original.__pydantic_fields_set__.discard(field)
+102 |     elif bad=="extra":original.__dict__["extra-original"]=1
+    |                      ^
+103 |     elif bad=="bool":original.__dict__["recv_window_ms" if origin=="read-settings" else "sample_count"]=True
+104 |     else:original.__dict__["ip_weight_fraction" if origin=="read-settings" else "degraded_fraction"]=Fraction(1,2)
+    |
+
+multiple-statements-on-one-line-colon: Multiple statements on one line (colon)
+   --> tests\unit\ctl\test_market_real_wiring.py:103:21
+    |
+101 |         if bad=="paired":original.__pydantic_fields_set__.discard(field)
+102 |     elif bad=="extra":original.__dict__["extra-original"]=1
+103 |     elif bad=="bool":original.__dict__["recv_window_ms" if origin=="read-settings" else "sample_count"]=True
+    |                     ^
+104 |     else:original.__dict__["ip_weight_fraction" if origin=="read-settings" else "degraded_fraction"]=Fraction(1,2)
+105 |     calls:list[str]=[]
+    |
+
+line-too-long: Line too long (108 > 100)
+   --> tests\unit\ctl\test_market_real_wiring.py:103:101
+    |
+101 |         if bad=="paired":original.__pydantic_fields_set__.discard(field)
+102 |     elif bad=="extra":original.__dict__["extra-original"]=1
+103 |     elif bad=="bool":original.__dict__["recv_window_ms" if origin=="read-settings" else "sample_count"]=True
+    |                                                                                                     ^^^^^^^^
+104 |     else:original.__dict__["ip_weight_fraction" if origin=="read-settings" else "degraded_fraction"]=Fraction(1,2)
+105 |     calls:list[str]=[]
+    |
+
+multiple-statements-on-one-line-colon: Multiple statements on one line (colon)
+   --> tests\unit\ctl\test_market_real_wiring.py:104:9
+    |
+102 |     elif bad=="extra":original.__dict__["extra-original"]=1
+103 |     elif bad=="bool":original.__dict__["recv_window_ms" if origin=="read-settings" else "sample_count"]=True
+104 |     else:original.__dict__["ip_weight_fraction" if origin=="read-settings" else "degraded_fraction"]=Fraction(1,2)
+    |         ^
+105 |     calls:list[str]=[]
+106 |     def forbidden(*_args:Any,**_kwargs:Any) -> Any:
+    |
+
+line-too-long: Line too long (114 > 100)
+   --> tests\unit\ctl\test_market_real_wiring.py:104:101
+    |
+102 |     elif bad=="extra":original.__dict__["extra-original"]=1
+103 |     elif bad=="bool":original.__dict__["recv_window_ms" if origin=="read-settings" else "sample_count"]=True
+104 |     else:original.__dict__["ip_weight_fraction" if origin=="read-settings" else "degraded_fraction"]=Fraction(1,2)
+    |                                                                                                     ^^^^^^^^^^^^^^
+105 |     calls:list[str]=[]
+106 |     def forbidden(*_args:Any,**_kwargs:Any) -> Any:
+    |
+
+unsorted-imports: [*] Import block is un-sorted or un-formatted
+  --> tests\unit\ctl\test_real_wiring.py:9:1
+   |
+ 7 |   """
+ 8 |
+ 9 | / import asyncio
+10 | | import os
+11 | | import sqlite3
+12 | | from pathlib import Path
+13 | |
+14 | | import pytest
+15 | |
+16 | | from tests.unit.binance_read import fixtures
+17 | | from tests.unit.binance_read.rig import (
+18 | |     SCRIPTED_ORIGIN,
+19 | |     SCRIPTED_SPOT_ORIGIN,
+20 | |     credentials_for,
+21 | |     scripted_rig,
+22 | | )
+23 | | from tests.unit.binance_read.scripted import query_of, response
+24 | | from tests.unit.config.support import row as config_row
+25 | | from tests.unit.config.support import valid_bootstrap
+26 | | from tests.unit.ctl.support import LABEL, new_clock
+27 | | from tests.unit.ctl.world import world
+28 | | from tests.unit.vault.recording_backend import RecordingBackend
+29 | | from tests.unit.vault.support import FaultyVault, canary
+30 | | from trader.adapters.base import ExchangeAdapter, prove_read_only
+31 | | from trader.adapters.binance import BinanceAdapter, BinanceReadSettings
+32 | | from trader.adapters.binance.endpoints import HostKind
+33 | | from trader.adapters.binance.adapter import default_budgets
+34 | | from trader.admin.ctl.clock_service import BinanceClockBundle
+35 | | from trader.admin.ctl.real_wiring import (
+36 | |     PRODUCTION_COIN_M_ORIGIN,
+37 | |     PRODUCTION_FUTURES_ORIGIN,
+38 | |     PRODUCTION_SPOT_ORIGIN,
+39 | |     BinanceWiring,
+40 | |     RegistryDefaults,
+41 | |     production_settings,
+42 | | )
+43 | | from trader.admin.ctl.wiring import KeyNotReadyError
+44 | | from trader.admin.vault.errors import KeyMismatchError, VaultUnavailableError
+45 | | from trader.admin.vault.keypairs import KeyManager, private_entry, record_entry
+46 | | from trader.admin.vault.memory import InMemoryVault
+47 | | from trader.admin.vault.scrub import Masker
+48 | | from trader.admin.vault.secret import Secret
+49 | | from trader.admin.vault.vault import Vault
+50 | | from trader.config import ConfigError, IssueKind, Settings, build_settings
+51 | | from trader.config import keys as k
+52 | | from trader.store.grade import SqliteGrade
+53 | | from trader_domain.key_model import ExchangeKeyModel
+54 | | from trader_domain.outcomes import ExchangeReadError, OutcomeClass
+   | |__________________________________________________________________^
+55 |
+56 |   LOOPBACK_ORIGIN = "http://127.0.0.1:9"
+   |
+help: Organize imports
+   |
+31 | from trader.adapters.binance import BinanceAdapter, BinanceReadSettings
+32 + from trader.adapters.binance.adapter import default_budgets
+33 | from trader.adapters.binance.endpoints import HostKind
+   - from trader.adapters.binance.adapter import default_budgets
+34 | from trader.admin.ctl.clock_service import BinanceClockBundle
+   |
+
+pytest-raises-with-multiple-statements: `pytest.raises()` block should contain a single simple statement
+   --> tests\unit\ctl\test_real_wiring.py:438:5
+    |
+436 |       monkeypatch.setattr(wiring,"_transport",forbidden)
+437 |       monkeypatch.setattr(wiring,"read_key",forbidden)
+438 | /     with pytest.raises((TypeError,ValueError)):
+439 | |         if entry=="public":wiring.public_adapter(clock_samples=1)
+440 | |         else:wiring.read_adapter("unused-valid-label")
+    | |______________________________________________________^
+441 |       assert called==[]
+    |
+
+multiple-statements-on-one-line-colon: Multiple statements on one line (colon)
+   --> tests\unit\ctl\test_real_wiring.py:439:27
+    |
+437 |     monkeypatch.setattr(wiring,"read_key",forbidden)
+438 |     with pytest.raises((TypeError,ValueError)):
+439 |         if entry=="public":wiring.public_adapter(clock_samples=1)
+    |                           ^
+440 |         else:wiring.read_adapter("unused-valid-label")
+441 |     assert called==[]
+    |
+
+multiple-statements-on-one-line-colon: Multiple statements on one line (colon)
+   --> tests\unit\ctl\test_real_wiring.py:440:13
+    |
+438 |     with pytest.raises((TypeError,ValueError)):
+439 |         if entry=="public":wiring.public_adapter(clock_samples=1)
+440 |         else:wiring.read_adapter("unused-valid-label")
+    |             ^
+441 |     assert called==[]
+    |
+
+unsorted-imports: [*] Import block is un-sorted or un-formatted
+  --> tests\unit\marketdata\hubrig.py:13:1
+   |
+11 |   """
+12 |
+13 | / import asyncio
+14 | | import json
+15 | | from collections.abc import Awaitable, Callable, Collection, Coroutine, Iterable
+16 | | from dataclasses import dataclass
+17 | | from decimal import Decimal
+18 | | from typing import TYPE_CHECKING, Any, Final
+19 | |
+20 | | from tests.contract.stream.fakes import FakeEndpoint, FakePeer
+21 | | from tests.unit.domain.market_support import FETCHED_UTC_NS, captured_listing
+22 | | from tests.unit.marketdata.hubkit import (
+23 | |     ALL_KEYS,
+24 | |     DSTREAM_MARKET,
+25 | |     DSTREAM_PUBLIC,
+26 | |     FSTREAM_MARKET,
+27 | |     FSTREAM_PUBLIC,
+28 | |     ORIGINS,
+29 | |     Driver,
+30 | |     FixedJitter,
+31 | |     LoggingTransport,
+32 | |     RecordingSink,
+33 | |     VirtualWaiter,
+34 | |     target_of,
+35 | | )
+36 | | from tests.unit.marketdata.support import NOW, make_policy, make_settings, run_async
+37 | | from tests.unit.marketdata.owned_clock_support import OwnedTestClock, owned_test_clock
+38 | | from trader.adapters.binance.parse_stream import BinanceStreamDecoder
+39 | | from trader.adapters.binance.stream_names import BinanceStreamCatalog
+40 | | from trader.marketdata.history import HistorySettings
+41 | | from trader.marketdata.session import HubConfig, HubParts, MarketHub
+42 | | from trader.marketdata.settings import MarketSettings
+43 | | from trader.marketdata.subscriptions import ConnectionKey
+44 | | from trader_domain.clock import (
+45 | |     NS_PER_MS,
+46 | |     NS_PER_S,
+47 | |     ClockOffsetPolicy,
+48 | |     ManualClock,
+49 | | )
+50 | | from trader_domain.contract_family import ContractRecord, ContractVenue, SessionGroup
+51 | | from trader_domain.market_models import (
+52 | |     BookTop,
+53 | |     BookTopBatch,
+54 | |     DataSource,
+55 | |     KlinePage,
+56 | |     Listing,
+57 | |     MarkPriceBatch,
+58 | |     MarkPriceTick,
+59 | |     SessionState,
+60 | |     SessionType,
+61 | |     TradingSchedule,
+62 | | )
+63 | | from trader_domain.market_quality import QualityPolicy
+64 | | from trader_domain.order_book import DepthSnapshot, Level
+   | |_________________________________________________________^
+65 |
+66 |   if TYPE_CHECKING:
+   |
+help: Organize imports
+   |
+35 | )
+36 + from tests.unit.marketdata.owned_clock_support import OwnedTestClock, owned_test_clock
+37 | from tests.unit.marketdata.support import NOW, make_policy, make_settings, run_async
+   - from tests.unit.marketdata.owned_clock_support import OwnedTestClock, owned_test_clock
+38 | from trader.adapters.binance.parse_stream import BinanceStreamDecoder
+   |
+
+unsorted-imports: [*] Import block is un-sorted or un-formatted
+  --> tests\unit\marketdata\owned_clock_support.py:8:1
+   |
+ 6 |   """
+ 7 |
+ 8 | / from dataclasses import dataclass
+ 9 | |
+10 | | from tests.unit.binance_read.scripted import ScriptedTransport
+11 | | from trader.adapters.binance import BinanceReadSettings
+12 | | from trader.adapters.binance.adapter import default_budgets
+13 | | from trader.adapters.binance.client import ReadClient
+14 | | from trader.admin.ctl import clock_service as native
+15 | | from trader.marketdata.restmeter import MeteredRest
+16 | | from trader.risk.clock_source import OwnedClockConfig
+17 | | from trader.risk.memory_store import MemoryRiskRepository, OwnedClockController
+18 | | from trader_domain.clock import ClockOffsetPolicy, ManualClock
+19 | | from trader_domain.clock_service import OwnedClockService
+20 | | from trader_domain.market_ports import MarketRest
+21 | | from trader_domain.market_quality import RestRttWindow
+22 | | from trader_domain.risk_state import RiskState
+23 | | from trader_domain.risk_reservations import ReservationLedger
+24 | | from trader_domain.venues import VenueId
+   | |________________________________________^
+help: Organize imports
+   |
+21 | from trader_domain.market_quality import RestRttWindow
+22 + from trader_domain.risk_reservations import ReservationLedger
+23 | from trader_domain.risk_state import RiskState
+   - from trader_domain.risk_reservations import ReservationLedger
+24 | from trader_domain.venues import VenueId
+   |
+
+unsorted-imports: [*] Import block is un-sorted or un-formatted
+  --> tests\unit\marketdata\test_clock_sync.py:9:1
+   |
+ 7 |   """
+ 8 |
+ 9 | / from dataclasses import dataclass
+10 | | from itertools import pairwise
+11 | |
+12 | | import pytest
+13 | |
+14 | | from tests.unit.marketdata.hubrig import RestWorld, S, drive, make_rest_world
+15 | | from tests.unit.marketdata.support import make_policy, run_async
+16 | | from tests.unit.marketdata.owned_clock_support import OwnedTestClock, owned_test_clock
+17 | | from tests.unit.risk.family_support import FamilyCase
+18 | | from tests.unit.risk.test_memory_store import _case, _unit
+19 | | from trader.risk.memory_store import Committed
+20 | | from trader_domain.risk_reservations import empty_ledger
+21 | | from trader.marketdata.clock_sync import (
+22 | |     RETRY_INITIAL_NS,
+23 | |     RETRY_MAX_NS,
+24 | |     ClockSync,
+25 | |     RestTimeSource,
+26 | | )
+27 | | from trader.marketdata.loopmon import LagMonitor
+28 | | from trader_domain.clock import (
+29 | |     MAX_CONSECUTIVE_FAILURES,
+30 | |     NS_PER_MS,
+31 | |     ClockOffsetPolicy,
+32 | |     OffsetReason,
+33 | |     TimeSourceError,
+34 | | )
+35 | | from trader_domain.market_ports import MarketRestError, MarketRestFault
+36 | | from trader_domain.clock_service import OwnedRoundStop
+   | |______________________________________________________^
+37 |
+38 |   MS = NS_PER_MS
+   |
+help: Organize imports
+   |
+14 | from tests.unit.marketdata.hubrig import RestWorld, S, drive, make_rest_world
+15 + from tests.unit.marketdata.owned_clock_support import OwnedTestClock, owned_test_clock
+16 | from tests.unit.marketdata.support import make_policy, run_async
+   - from tests.unit.marketdata.owned_clock_support import OwnedTestClock, owned_test_clock
+17 | from tests.unit.risk.family_support import FamilyCase
+18 | from tests.unit.risk.test_memory_store import _case, _unit
+   - from trader.risk.memory_store import Committed
+   - from trader_domain.risk_reservations import empty_ledger
+19 | from trader.marketdata.clock_sync import (
+--------------------------------------------------------------------------------
+25 | from trader.marketdata.loopmon import LagMonitor
+26 + from trader.risk.memory_store import Committed
+27 | from trader_domain.clock import (
+--------------------------------------------------------------------------------
+33 | )
+34 + from trader_domain.clock_service import OwnedRoundStop
+35 | from trader_domain.market_ports import MarketRestError, MarketRestFault
+   - from trader_domain.clock_service import OwnedRoundStop
+36 + from trader_domain.risk_reservations import empty_ledger
+37 |
+   |
+
+line-too-long: Line too long (114 > 100)
+   --> tests\unit\marketdata\test_clock_sync.py:390:101
+    |
+390 | def test_actual_single_stale_has_completion_backoff_and_only_stale_credit(monkeypatch:pytest.MonkeyPatch) -> None:
+    |                                                                                                     ^^^^^^^^^^^^^^
+391 |     case = _case()
+392 |     keeper = make_keeper(financial_case=case)
+    |
+
+line-too-long: Line too long (126 > 100)
+   --> tests\unit\marketdata\test_clock_sync.py:435:101
+    |
+435 | def test_real_round_install_then_stale_keeps_history_credit_without_success_timestamp(monkeypatch:pytest.MonkeyPatch) -> None:
+    |                                                                                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^
+436 |     case=_case()
+437 |     keeper =make_keeper(policy=ClockOffsetPolicy(sample_count=3),financial_case=case)
+    |
+
+line-too-long: Line too long (117 > 100)
+   --> tests\unit\marketdata\test_clock_sync.py:457:101
+    |
+455 |         monkeypatch.setattr(keeper.world.rest,"fetch_server_time",second_stale)
+456 |         report=await drive(keeper.world.driver,keeper.sync.measure_now(),0.1)
+457 |         assert (report.attempted,report.installed,report.stale_candidates,report.failed,report.rejected)==(2,1,1,0,0)
+    |                                                                                                     ^^^^^^^^^^^^^^^^^
+458 |         assert report.stop is OwnedRoundStop.OWNER_CHANGED
+459 |         assert keeper.sync.last_round_mono_ns ==previous_round
+    |
+
+line-too-long: Line too long (111 > 100)
+   --> tests\unit\marketdata\test_clock_sync.py:477:101
+    |
+477 | def test_actual_repeated_stale_uses_capped_backoff_not_network_failure(monkeypatch:pytest.MonkeyPatch) -> None:
+    |                                                                                                     ^^^^^^^^^^^
+478 |     keeper=make_keeper(policy=ClockOffsetPolicy(sample_count=1))
+479 |     original=keeper.world.rest.fetch_server_time
+    |
+
+line-too-long: Line too long (102 > 100)
+   --> tests\unit\marketdata\test_clock_sync.py:501:101
+    |
+501 | def test_clock_owner_invalidation_survives_failing_lag_mirror(monkeypatch:pytest.MonkeyPatch) -> None:
+    |                                                                                                     ^^
+502 |     keeper=make_keeper()
+503 |     async def initial() -> None:
+    |
+
+multiple-statements-on-one-line-colon: Multiple statements on one line (colon)
+   --> tests\unit\marketdata\test_clock_sync.py:509:47
+    |
+507 |     def fail(_estimate:object) -> None:raise error
+508 |     monkeypatch.setattr(keeper.lag,"set_estimate",fail)
+509 |     with pytest.raises(RuntimeError) as caught:keeper.sync.invalidate()
+    |                                               ^
+510 |     assert caught.value is error
+511 |     assert keeper.owned.owner.capture().snapshot.invalidated
+    |
+
+line-too-long: Line too long (116 > 100)
+   --> tests\unit\marketdata\test_hub_api.py:496:101
+    |
+496 | def test_public_invalidation_publishes_clock_before_a_throwing_book_restart(monkeypatch:pytest.MonkeyPatch) -> None:
+    |                                                                                                     ^^^^^^^^^^^^^^^^
+497 |     rig=make_hub()
+498 |     error=RuntimeError("synthetic book restart failure")
+    |
+
+multiple-statements-on-one-line-colon: Multiple statements on one line (colon)
+   --> tests\unit\marketdata\test_hub_api.py:506:55
+    |
+504 |         with monkeypatch.context() as patch:
+505 |             patch.setattr(rig.hub._sync,"restart_books",fail)
+506 |             with pytest.raises(RuntimeError) as caught:rig.hub.invalidate_all("real valid reason")
+    |                                                       ^
+507 |             assert caught.value is error
+508 |         after=rig.owned_clock.repository._capture_root()
+    |
+
+line-too-long: Line too long (122 > 100)
+   --> tests\unit\marketdata\test_hub_api.py:518:101
+    |
+518 | def test_changed_epoch_maintenance_publishes_clock_before_a_throwing_proof_mirror(monkeypatch:pytest.MonkeyPatch) -> None:
+    |                                                                                                     ^^^^^^^^^^^^^^^^^^^^^^
+519 |     rig=make_hub()
+520 |     error=RuntimeError("synthetic proof reset failure")
+    |
+
+multiple-statements-on-one-line-colon: Multiple statements on one line (colon)
+   --> tests\unit\marketdata\test_hub_api.py:529:55
+    |
+527 |         with monkeypatch.context() as patch:
+528 |             patch.setattr(rig.hub._reconciler,"reset",fail)
+529 |             with pytest.raises(RuntimeError) as caught:rig.hub._maintain(rig.clock.monotonic_ns())
+    |                                                       ^
+530 |             assert caught.value is error
+531 |         after=rig.owned_clock.repository._capture_root()
+    |
+
+Found 53 errors.
+[*] 13 fixable with the `--fix` option.

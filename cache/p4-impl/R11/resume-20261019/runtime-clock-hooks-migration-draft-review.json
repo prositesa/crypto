@@ -1,0 +1,126 @@
+{
+  "utc": "2026-10-20T01:02:27.954921+00:00",
+  "status": "DRAFT_NONFINAL_SOURCE_READ_REVIEW_AUTHOR_STILL_WRITING_NO_RUNTIME",
+  "source_freeze_sha256": "c1fec30555251b5ce5a6beaefb3b5fe2797d65e5566fe8d1355f86b1c2346f77",
+  "scope": "Only14 existing migrated test/fixture paths compared against exact rootbaseline. New owned_clock_support.py and test_clock_hooks.py NOT reviewed as unfinished control/helper files in this pass.",
+  "observed_files": {
+    "tests/unit/binance_read/rig.py": {
+      "observed_diff_sha256": "4482cf0b4b9bd5c201ccf0232f90184124cd089b0be5e0f5ffad79756b0089b1",
+      "baseline_sha256": "071f774d1b6299a50ced15f178e161b8c6c1efb6d40a3e2e42efaa2b5420e854",
+      "receipt_time_sha256": "4482cf0b4b9bd5c201ccf0232f90184124cd089b0be5e0f5ffad79756b0089b1",
+      "still_same": true
+    },
+    "tests/unit/binance_read/test_warm_clock_probes.py": {
+      "observed_diff_sha256": "0a66a898dfe0eca1ac58b935d4ed53348eb2288c222485381e1e6a47d73d6401",
+      "baseline_sha256": "293ff2f966c58b1ffb82cb55945968a0fd63e3af9aa92dd8cb45e92f2b08cc45",
+      "receipt_time_sha256": "0a66a898dfe0eca1ac58b935d4ed53348eb2288c222485381e1e6a47d73d6401",
+      "still_same": true
+    },
+    "tests/unit/binance_read/test_loopback_faults.py": {
+      "observed_diff_sha256": "558739d98dcef0f491e582dd197f6ca74f4383199643c3229d532a7535633214",
+      "baseline_sha256": "753e284206ce28cc2ffc22b6fa2a8521d6945cde32946cd0aa83f3e2b30d1998",
+      "receipt_time_sha256": "558739d98dcef0f491e582dd197f6ca74f4383199643c3229d532a7535633214",
+      "still_same": true
+    },
+    "tests/contract/transport/test_session_clock.py": {
+      "observed_diff_sha256": "09abf16c13d60484ce04b27e6d9e32ac240166a56820bec79de589a2e1c7308a",
+      "baseline_sha256": "5c737f35b2fbda26b82cb41f2d3fbe965bc290b23f6ca5cafea3abeceac375a4",
+      "receipt_time_sha256": "09abf16c13d60484ce04b27e6d9e32ac240166a56820bec79de589a2e1c7308a",
+      "still_same": true
+    },
+    "tests/unit/binance_market/rest_support.py": {
+      "observed_diff_sha256": "6b161502970f03daf9089ced2309d8173976d5de0b1fcbb298a5885238c1b6ff",
+      "baseline_sha256": "576cc53eff2157c82211bc23f61aa07e6f722a317193ecd59cb6bc7b0397a23a",
+      "receipt_time_sha256": "6b161502970f03daf9089ced2309d8173976d5de0b1fcbb298a5885238c1b6ff",
+      "still_same": true
+    },
+    "tests/unit/binance_market/test_shared_budgets.py": {
+      "observed_diff_sha256": "2989352cb4089d005f992aa5de66f3aa51c7976db5397771d71836de87a5216a",
+      "baseline_sha256": "bf45bbc85928d60c1996563b00d933c6cac1321df2b973c9d95090930c498777",
+      "receipt_time_sha256": "2989352cb4089d005f992aa5de66f3aa51c7976db5397771d71836de87a5216a",
+      "still_same": true
+    },
+    "tests/unit/binance_market/test_exchange_now.py": {
+      "observed_diff_sha256": "52300c4ea61b448d9158227e012f27a85b18757a9d66cef8e73744db8bb4a80b",
+      "baseline_sha256": "36e85d7093c0478bf1016ad61d65a3081ebcf9cd0bc117ffbb6dab3032ba97a2",
+      "receipt_time_sha256": "52300c4ea61b448d9158227e012f27a85b18757a9d66cef8e73744db8bb4a80b",
+      "still_same": true
+    },
+    "tests/unit/marketdata/hubrig.py": {
+      "observed_diff_sha256": "b8e3a4818c160c7c5a54042599d0e43c5815987f4e4641023f6738c6c2514be4",
+      "baseline_sha256": "a6d3e17fc01c03b9a8c8e213ac77af4189b61104124b7aa0b0db38870b3064d8",
+      "receipt_time_sha256": "b8e3a4818c160c7c5a54042599d0e43c5815987f4e4641023f6738c6c2514be4",
+      "still_same": true
+    },
+    "tests/unit/marketdata/test_clock_sync.py": {
+      "observed_diff_sha256": "725d76e3b6e0dab2ba0b940076f760d964e3b81baa189de99b8e13152d88f771",
+      "baseline_sha256": "e1a19828aeb66d728c76858358c3f9b5f7c5ef37e849f12c54e764dab8a8f762",
+      "receipt_time_sha256": "7550d1a2343890a54389369814c9696a04300f26b5eec19f7dfb5b09488ed13f",
+      "still_same": false
+    },
+    "tests/unit/marketdata/test_hub_candles.py": {
+      "observed_diff_sha256": "eac9bc680571944db07e8ae5847a1a77910d7711aefa3c75c4cd447c1013243c",
+      "baseline_sha256": "d57751595531ba6d351c57e9c412fed7c385f805386a017168a865617994531f",
+      "receipt_time_sha256": "eac9bc680571944db07e8ae5847a1a77910d7711aefa3c75c4cd447c1013243c",
+      "still_same": true
+    },
+    "tests/unit/marketdata/test_hub_api.py": {
+      "observed_diff_sha256": "ef746b66a153b068041e483c78d61364cbb1bdca72a55069e432f6e8c245efdf",
+      "baseline_sha256": "13b176a8069c92464d31b87075370f7ef597de32143189e99316417296e4a3f9",
+      "receipt_time_sha256": "ef746b66a153b068041e483c78d61364cbb1bdca72a55069e432f6e8c245efdf",
+      "still_same": true
+    },
+    "tests/integration/marketdata/replay.py": {
+      "observed_diff_sha256": "962b2233e4ed47cf2f40addb2ac50da5eb364ea164abeef7c7db6ca360e2f032",
+      "baseline_sha256": "d0c9b2601a7047d3441a443e4f49dbda29a2dc7d7e0745399aa216367773dbac",
+      "receipt_time_sha256": "962b2233e4ed47cf2f40addb2ac50da5eb364ea164abeef7c7db6ca360e2f032",
+      "still_same": true
+    },
+    "tests/unit/ctl/test_real_wiring.py": {
+      "observed_diff_sha256": "46435bb46c39e973b678bf15045929f3d760c2ece93e4fd2c614af1e722eb995",
+      "baseline_sha256": "d4b839aa2cf4dba97a039c0f07239fc93769eb839d5f9fc591e469ce0648c91c",
+      "receipt_time_sha256": "46435bb46c39e973b678bf15045929f3d760c2ece93e4fd2c614af1e722eb995",
+      "still_same": true
+    },
+    "tests/unit/ctl/test_market_real_wiring.py": {
+      "observed_diff_sha256": "01761a6d213ccc92ec1cc3ceec8982e1089fb4d781fbb82c2e5625cfb829fb6a",
+      "baseline_sha256": "6dd4c63d1f40ea69f2d3f87e77ecae1da85eacd352fa535fe961b525de810f2c",
+      "receipt_time_sha256": "01761a6d213ccc92ec1cc3ceec8982e1089fb4d781fbb82c2e5625cfb829fb6a",
+      "still_same": true
+    }
+  },
+  "read_findings": [
+    {
+      "id": "D01",
+      "status": "NO_MISSING_ARGUMENT_FALSEPASS_OBSERVED",
+      "evidence": "Budget negatives call complete native bundle with all required settings/transport/Clock/budgets/states/ledgers, retain exact ValueError regex every host kind/one weight pool and assert zero requests. Positive complete/default/retained pool oracles preserved. Old optional-adapter-constructor assertion is intentionally replaced by mandatory collaborator/factory signature contract."
+    },
+    {
+      "id": "D02",
+      "status": "OLD_NUMERIC_ORACLES_RETAINED",
+      "evidence": "Warm-up request counts, connection cold flags, setup-excluded RTT, sample distributions, true-offset containment and session-close expectations unchanged except readonly actual owner capture access. Signing configured recvWindow/rate cap/parser assertions unchanged. Candle/history assertions unchanged."
+    },
+    {
+      "id": "D03",
+      "status": "EXPLICIT_ADOPTED_ARITHMETIC_BOUNDARY",
+      "evidence": "ExchangeNow retains hostUTC+offset sum-floor, upperceil and large-offset reading behavior. Actual generated Q-1/Q/Q+1/147Q-1 plus minimum500000ns cases replace raw sample imports; literal1ns is separately marked untrusted readonly arithmetic only. No new native sourceauthority asserted."
+    },
+    {
+      "id": "D04",
+      "status": "PENDING_COVERAGE_PRECISION_SENT_ROOT_AUTHOR",
+      "path": "tests/unit/marketdata/test_clock_sync.py",
+      "node": "test_actual_repeated_stale_uses_capped_backoff_not_network_failure",
+      "evidence": "Current repeated5/10/20/40/60/60 cap control invalidates owner eachprobe, so unusablehistory forces rounds independently of pending-retry state. Other new single+5 and mixed-round controls use actual financial book commits retaining usablehistory. Root requested actualBOOK/usablehistory coverage, so author/root must decide additional capped pending-retry oracle before finalfreeze. No runtimefailure claimed."
+    },
+    {
+      "id": "D05",
+      "status": "NO_HIDDEN_EXTRA_HTTP_RTT_FROM_REVIEWED_MIGRATIONS",
+      "evidence": "Existing read/session fixtures use actual bundle constructor with no probes; actual adapter calibration remains existing warm-up lifecycle. Hub/Replay pass owned_clock.metered directly to HubParts. Full shared-helper body/window identity remains pending because helper is still authored; no combined fixture/source authority clearance."
+    }
+  ],
+  "limits": [
+    "Read-only AST/assertion/diff inspection, no imports/product calls/tests.",
+    "Current file hashes may advance during author work; observed hash and receipt-time hash are distinguished.",
+    "No clearance for new unfinished helper/control files, runtime counts or full R11."
+  ]
+}

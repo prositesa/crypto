@@ -1,0 +1,1188 @@
+unformatted: File would be reformatted
+  --> tests\contract\transport\test_session_clock.py:67:31
+   |
+66 |         bundle = BinanceClockBundle(
+   -             settings=settings, transport=transport, clock=clock,
+   -             budgets=default_budgets(settings, clock), states=(), ledgers=(),
+67 +             settings=settings,
+68 +             transport=transport,
+69 +             clock=clock,
+70 +             budgets=default_budgets(settings, clock),
+71 +             states=(),
+72 +             ledgers=(),
+73 |         )
+   |
+
+unformatted: File would be reformatted
+   --> tests\unit\binance_market\rest_support.py:140:27
+    |
+139 |     bundle = BinanceClockBundle(
+    -         settings=settings, transport=scripted, clock=clock,
+    -         budgets=budgets, states=(), ledgers=(),
+140 +         settings=settings,
+141 +         transport=scripted,
+142 +         clock=clock,
+143 +         budgets=budgets,
+144 +         states=(),
+145 +         ledgers=(),
+146 |     )
+--------------------------------------------------------------------------------
+193 |     bundle = BinanceClockBundle(
+    -         settings=settings, transport=transport, clock=rig.clock,
+    -         budgets=budgets, states=(), ledgers=(),
+194 +         settings=settings,
+195 +         transport=transport,
+196 +         clock=rig.clock,
+197 +         budgets=budgets,
+198 +         states=(),
+199 +         ledgers=(),
+200 |     )
+    |
+
+unformatted: File would be reformatted
+   --> tests\unit\binance_market\test_exchange_now.py:15:15
+    |
+14  | from trader_domain.clock import (
+    -     NS_PER_MS, NS_PER_S, ClockOffsetPolicy, ClockOffsetState,
+    -     ClockOffsetUnavailableError, ManualClock, OffsetEstimate,
+15  +     NS_PER_MS,
+16  +     NS_PER_S,
+17  +     ClockOffsetPolicy,
+18  +     ClockOffsetState,
+19  +     ClockOffsetUnavailableError,
+20  +     ManualClock,
+21  +     OffsetEstimate,
+22  | )
+--------------------------------------------------------------------------------
+30  |
+    - def unmeasured(*,policy:ClockOffsetPolicy|None=None) -> tuple[ManualClock,BinanceClockBundle,ScriptedTransport]:
+31  + def unmeasured(
+32  +     *, policy: ClockOffsetPolicy | None = None
+33  + ) -> tuple[ManualClock, BinanceClockBundle, ScriptedTransport]:
+34  |     """A complete native owner, with no installed/imported sample."""
+    -     clock = ManualClock(START_NS,start_monotonic_ns=START_MONO_NS)
+35  +     clock = ManualClock(START_NS, start_monotonic_ns=START_MONO_NS)
+36  |     transport = ScriptedTransport(clock)
+37  |     settings = BinanceReadSettings(
+38  |         futures_origin="https://owned-time.example.invalid",
+    -         clock_policy=policy or ClockOffsetPolicy(),sync_clock_on_connect=False,
+39  +         clock_policy=policy or ClockOffsetPolicy(),
+40  +         sync_clock_on_connect=False,
+41  |     )
+42  |     bundle = BinanceClockBundle(
+    -         settings=settings,transport=transport,clock=clock,
+    -         budgets=default_budgets(settings,clock),states=(),ledgers=(),
+43  +         settings=settings,
+44  +         transport=transport,
+45  +         clock=clock,
+46  +         budgets=default_budgets(settings, clock),
+47  +         states=(),
+48  +         ledgers=(),
+49  |     )
+    -     return clock,bundle,transport
+50  +     return clock, bundle, transport
+51  |
+52  |
+    - def measured(offset_ns:int=OFFSET_NS,*,uncertainty_ns:int=(RTT_NS+NS_PER_MS)//2) -> tuple[ManualClock,BinanceClockBundle]:
+53  + def measured(
+54  +     offset_ns: int = OFFSET_NS, *, uncertainty_ns: int = (RTT_NS + NS_PER_MS) // 2
+55  + ) -> tuple[ManualClock, BinanceClockBundle]:
+56  |     """Choose real RTT from independent u=(RTT+Q)/2; never import a sample."""
+    -     assert uncertainty_ns >= NS_PER_MS//2
+    -     clock,bundle,transport = unmeasured()
+    -     rtt = 2*uncertainty_ns-NS_PER_MS
+    -     transport.uplink_ns = rtt//2
+    -     transport.downlink_ns = rtt-rtt//2
+    -     transport.on("/fapi/v1/time",lambda _req:response(fixtures.time_body((clock.now_utc_ns()+offset_ns)//NS_PER_MS)))
+57  +     assert uncertainty_ns >= NS_PER_MS // 2
+58  +     clock, bundle, transport = unmeasured()
+59  +     rtt = 2 * uncertainty_ns - NS_PER_MS
+60  +     transport.uplink_ns = rtt // 2
+61  +     transport.downlink_ns = rtt - rtt // 2
+62  +     transport.on(
+63  +         "/fapi/v1/time",
+64  +         lambda _req: response(fixtures.time_body((clock.now_utc_ns() + offset_ns) // NS_PER_MS)),
+65  +     )
+66  |     assert asyncio.run(bundle.service.refresh_once()) is ClockRefreshResult.INSTALLED
+67  |     sample = bundle.repository.clock_source().capture().snapshot.samples[0]
+68  |     assert sample.rtt_ns == rtt
+69  |     assert sample.uncertainty_ns == uncertainty_ns
+    -     return clock,bundle
+70  +     return clock, bundle
+71  |
+72  |
+73  | def test_an_owner_that_was_never_measured_gives_no_reading() -> None:
+    -     clock,bundle,_transport = unmeasured()
+    -     read = exchange_now_from_owned(clock,bundle.exchange_time)
+    -     with pytest.raises(ClockOffsetUnavailableError): read()
+74  +     clock, bundle, _transport = unmeasured()
+75  +     read = exchange_now_from_owned(clock, bundle.exchange_time)
+76  +     with pytest.raises(ClockOffsetUnavailableError):
+77  +         read()
+78  |
+79  |
+80  | def test_the_reading_is_host_utc_plus_the_offset_and_the_uncertainty_rounded_up() -> None:
+    -     clock,bundle = measured()
+    -     read = exchange_now_from_owned(clock,bundle.exchange_time)
+81  +     clock, bundle = measured()
+82  +     read = exchange_now_from_owned(clock, bundle.exchange_time)
+83  |     estimate = bundle.service.estimate()
+84  |     assert estimate.offset_ns is not None
+85  |     assert estimate.uncertainty_ns is not None
+86  |     reading = read()
+    -     assert reading.now_ms == (clock.now_utc_ns()+estimate.offset_ns)//NS_PER_MS
+    -     assert (reading.uncertainty_ms-1)*NS_PER_MS < estimate.uncertainty_ns <= reading.uncertainty_ms*NS_PER_MS
+    -     assert reading.uncertainty_ms >=147
+87  +     assert reading.now_ms == (clock.now_utc_ns() + estimate.offset_ns) // NS_PER_MS
+88  +     assert (
+89  +         (reading.uncertainty_ms - 1) * NS_PER_MS
+90  +         < estimate.uncertainty_ns
+91  +         <= reading.uncertainty_ms * NS_PER_MS
+92  +     )
+93  +     assert reading.uncertainty_ms >= 147
+94  |
+95  |
+96  | def test_the_reading_follows_the_clock() -> None:
+    -     clock,bundle = measured()
+    -     read = exchange_now_from_owned(clock,bundle.exchange_time)
+97  +     clock, bundle = measured()
+98  +     read = exchange_now_from_owned(clock, bundle.exchange_time)
+99  |     first = read()
+    -     clock.advance_ns(2*NS_PER_S)
+100 +     clock.advance_ns(2 * NS_PER_S)
+101 |     second = read()
+    -     assert second.now_ms-first.now_ms == 2000
+    -     assert second.uncertainty_ms >=first.uncertainty_ms
+102 +     assert second.now_ms - first.now_ms == 2000
+103 +     assert second.uncertainty_ms >= first.uncertainty_ms
+104 |
+105 |
+106 | def test_an_invalidated_owner_gives_no_reading() -> None:
+    -     clock,bundle = measured()
+    -     read = exchange_now_from_owned(clock,bundle.exchange_time)
+    -     assert isinstance(read(),ExchangeNow)
+107 +     clock, bundle = measured()
+108 +     read = exchange_now_from_owned(clock, bundle.exchange_time)
+109 +     assert isinstance(read(), ExchangeNow)
+110 |     bundle.service.invalidate()
+    -     with pytest.raises(ClockOffsetUnavailableError):read()
+111 +     with pytest.raises(ClockOffsetUnavailableError):
+112 +         read()
+113 |
+114 |
+115 | def test_samples_that_are_too_old_give_no_reading() -> None:
+    -     clock,bundle = measured()
+    -     read = exchange_now_from_owned(clock,bundle.exchange_time)
+    -     clock.advance_ns((bundle.service.policy.max_sample_age_s+1)*NS_PER_S)
+    -     with pytest.raises(ClockOffsetUnavailableError):read()
+116 +     clock, bundle = measured()
+117 +     read = exchange_now_from_owned(clock, bundle.exchange_time)
+118 +     clock.advance_ns((bundle.service.policy.max_sample_age_s + 1) * NS_PER_S)
+119 +     with pytest.raises(ClockOffsetUnavailableError):
+120 +         read()
+121 |
+122 |
+123 | def test_an_actual_measurement_at_its_uncertainty_cap_gives_no_reading() -> None:
+    -     cap = ClockOffsetPolicy().max_uncertainty_ms*NS_PER_MS
+    -     clock,bundle = measured(offset_ns=0,uncertainty_ns=cap)
+    -     with pytest.raises(ClockOffsetUnavailableError):exchange_now_from_owned(clock,bundle.exchange_time)()
+124 +     cap = ClockOffsetPolicy().max_uncertainty_ms * NS_PER_MS
+125 +     clock, bundle = measured(offset_ns=0, uncertainty_ns=cap)
+126 +     with pytest.raises(ClockOffsetUnavailableError):
+127 +         exchange_now_from_owned(clock, bundle.exchange_time)()
+128 |
+129 |
+130 | def test_a_large_offset_is_still_a_reading_because_the_correction_absorbs_it() -> None:
+    -     clock,bundle = measured(offset_ns=2*NS_PER_S)
+131 +     clock, bundle = measured(offset_ns=2 * NS_PER_S)
+132 |     estimate = bundle.service.estimate()
+133 |     assert estimate.state is ClockOffsetState.NO_TRADE
+134 |     assert estimate.usable_for_signing
+    -     reading = exchange_now_from_owned(clock,bundle.exchange_time)()
+    -     assert reading.now_ms == clock.now_utc_ns()//NS_PER_MS+2000
+135 +     reading = exchange_now_from_owned(clock, bundle.exchange_time)()
+136 +     assert reading.now_ms == clock.now_utc_ns() // NS_PER_MS + 2000
+137 |
+138 |
+    - @pytest.mark.parametrize(("uncertainty_ns","expected_ms"),[
+    -     (NS_PER_MS//2,1),(NS_PER_MS-1,1),(NS_PER_MS,1),(NS_PER_MS+1,2),(147*NS_PER_MS-1,147),
+    - ])
+    - def test_actual_measurable_uncertainty_is_rounded_up_never_down(uncertainty_ns:int,expected_ms:int) -> None:
+    -     clock,bundle = measured(offset_ns=0,uncertainty_ns=uncertainty_ns)
+    -     assert exchange_now_from_owned(clock,bundle.exchange_time)().uncertainty_ms ==expected_ms
+139 + @pytest.mark.parametrize(
+140 +     ("uncertainty_ns", "expected_ms"),
+141 +     [
+142 +         (NS_PER_MS // 2, 1),
+143 +         (NS_PER_MS - 1, 1),
+144 +         (NS_PER_MS, 1),
+145 +         (NS_PER_MS + 1, 2),
+146 +         (147 * NS_PER_MS - 1, 147),
+147 +     ],
+148 + )
+149 + def test_actual_measurable_uncertainty_is_rounded_up_never_down(
+150 +     uncertainty_ns: int, expected_ms: int
+151 + ) -> None:
+152 +     clock, bundle = measured(offset_ns=0, uncertainty_ns=uncertainty_ns)
+153 +     assert exchange_now_from_owned(clock, bundle.exchange_time)().uncertainty_ms == expected_ms
+154 |
+--------------------------------------------------------------------------------
+161 |         """1ns is deliberately below the actual probe's500000ns resolution floor."""
+    -         return OffsetEstimate(ClockOffsetState.OK,(),0,1,0,0,1,1)
+162 +         return OffsetEstimate(ClockOffsetState.OK, (), 0, 1, 0, 0, 1, 1)
+163 |
+--------------------------------------------------------------------------------
+173 | def test_literal_one_nanosecond_ceiling_is_untrusted_l0_arithmetic_only() -> None:
+    -     clock = ManualClock(START_NS,start_monotonic_ns=START_MONO_NS)
+    -     reading = exchange_now_from_owned(clock,UntrustedArithmeticReader())()
+    -     assert reading.uncertainty_ms ==1
+    -     assert reading.now_ms ==START_NS//NS_PER_MS
+174 +     clock = ManualClock(START_NS, start_monotonic_ns=START_MONO_NS)
+175 +     reading = exchange_now_from_owned(clock, UntrustedArithmeticReader())()
+176 +     assert reading.uncertainty_ms == 1
+177 +     assert reading.now_ms == START_NS // NS_PER_MS
+    |
+
+unformatted: File would be reformatted
+   --> tests\unit\binance_market\test_shared_budgets.py:224:31
+    |
+223 |     bundle = BinanceClockBundle(
+    -         settings=rig.settings, transport=rig.scripted, clock=rig.clock,
+    -         budgets=default_budgets(rig.settings,rig.clock), states=(),ledgers=(),
+224 +         settings=rig.settings,
+225 +         transport=rig.scripted,
+226 +         clock=rig.clock,
+227 +         budgets=default_budgets(rig.settings, rig.clock),
+228 +         states=(),
+229 +         ledgers=(),
+230 |     )
+--------------------------------------------------------------------------------
+240 |
+    - def test_adapter_native_collaborators_are_required_keyword_only_and_factory_credentials_explicit() -> None:
+241 + def test_adapter_native_collaborators_are_required_keyword_only_and_factory_credentials_explicit() -> (
+242 +     None
+243 + ):
+244 |     signature = inspect.signature(BinanceAdapter.__init__)
+--------------------------------------------------------------------------------
+266 |             BinanceClockBundle(
+    -                 settings=rig.settings,transport=rig.scripted,clock=rig.clock,
+    -                 budgets=partial,states=(),ledgers=(),
+267 +                 settings=rig.settings,
+268 +                 transport=rig.scripted,
+269 +                 clock=rig.clock,
+270 +                 budgets=partial,
+271 +                 states=(),
+272 +                 ledgers=(),
+273 |             )
+--------------------------------------------------------------------------------
+283 |         BinanceClockBundle(
+    -             settings=rig.settings,transport=rig.scripted,clock=rig.clock,
+    -             budgets=full,states=(),ledgers=(),
+284 +             settings=rig.settings,
+285 +             transport=rig.scripted,
+286 +             clock=rig.clock,
+287 +             budgets=full,
+288 +             states=(),
+289 +             ledgers=(),
+290 |         )
+--------------------------------------------------------------------------------
+299 |     bundle = BinanceClockBundle(
+    -         settings=rig.settings,transport=rig.scripted,clock=rig.clock,
+    -         budgets=given,states=(),ledgers=(),
+300 +         settings=rig.settings,
+301 +         transport=rig.scripted,
+302 +         clock=rig.clock,
+303 +         budgets=given,
+304 +         states=(),
+305 +         ledgers=(),
+306 |     )
+    |
+
+unformatted: File would be reformatted
+   --> tests\unit\binance_read\rig.py:158:31
+    |
+157 |         bundle = BinanceClockBundle(
+    -             settings=settings, transport=transport, clock=self.clock,
+    -             budgets=default_budgets(settings, self.clock), states=(), ledgers=(),
+158 +             settings=settings,
+159 +             transport=transport,
+160 +             clock=self.clock,
+161 +             budgets=default_budgets(settings, self.clock),
+162 +             states=(),
+163 +             ledgers=(),
+164 |         )
+--------------------------------------------------------------------------------
+240 |         bundle = BinanceClockBundle(
+    -             settings=settings, transport=self.transport, clock=self.clock,
+    -             budgets=default_budgets(settings, self.clock), states=(), ledgers=(),
+241 +             settings=settings,
+242 +             transport=self.transport,
+243 +             clock=self.clock,
+244 +             budgets=default_budgets(settings, self.clock),
+245 +             states=(),
+246 +             ledgers=(),
+247 |         )
+    |
+
+unformatted: File would be reformatted
+   --> tests\unit\binance_read\test_loopback_faults.py:237:27
+    |
+236 |     bundle = BinanceClockBundle(
+    -         settings=settings, transport=transport, clock=rig.clock,
+    -         budgets=default_budgets(settings, rig.clock), states=(), ledgers=(),
+237 +         settings=settings,
+238 +         transport=transport,
+239 +         clock=rig.clock,
+240 +         budgets=default_budgets(settings, rig.clock),
+241 +         states=(),
+242 +         ledgers=(),
+243 |     )
+    |
+
+unformatted: File would be reformatted
+   --> tests\unit\binance_read\test_warm_clock_probes.py:64:27
+    |
+63  |     bundle = BinanceClockBundle(
+    -         settings=settings, transport=transport, clock=clock,
+    -         budgets=default_budgets(settings, clock), states=(), ledgers=(),
+64  +         settings=settings,
+65  +         transport=transport,
+66  +         clock=clock,
+67  +         budgets=default_budgets(settings, clock),
+68  +         states=(),
+69  +         ledgers=(),
+70  |     )
+--------------------------------------------------------------------------------
+125 |     assert abs(estimate.offset_ns - 250 * NS_PER_MS) <= 1 * NS_PER_MS
+    -     for sample in estimator.capture().snapshot.samples:  # no sample was built from the absurd warm-up reading
+126 +     for sample in (
+127 +         estimator.capture().snapshot.samples
+128 +     ):  # no sample was built from the absurd warm-up reading
+129 |         assert abs(sample.offset_ns - 250 * NS_PER_MS) <= sample.uncertainty_ns
+--------------------------------------------------------------------------------
+358 |     estimator, _ = run_round(transport, clock)
+    -     assert {sample.rtt_ns for sample in estimator.capture().snapshot.samples} == {(up_ms + down_ms) * NS_PER_MS}
+359 +     assert {sample.rtt_ns for sample in estimator.capture().snapshot.samples} == {
+360 +         (up_ms + down_ms) * NS_PER_MS
+361 +     }
+    |
+
+unformatted: File would be reformatted
+   --> tests\unit\ctl\test_clock_hooks.py:5:24
+    |
+4   | from dataclasses import dataclass
+    - from typing import Any,cast
+5   + from typing import Any, cast
+6   |
+7   | import pytest
+8   |
+9   | from tests.unit.binance_read import fixtures
+    - from tests.unit.binance_read.scripted import ScriptedTransport,response
+10  + from tests.unit.binance_read.scripted import ScriptedTransport, response
+11  | from tests.unit.binance_read.scripted_session import ScriptedSessionTransport
+    - from tests.unit.marketdata.hubrig import make_hub,drive
+12  + from tests.unit.marketdata.hubrig import make_hub, drive
+13  | from trader.adapters.base.transport import Secret
+14  | from trader.adapters.base.transport.signing import RequestSigner
+    - from trader.adapters.binance import BinanceAdapter,BinanceReadSettings
+    - from trader.adapters.binance.adapter import ReadCredentials,default_budgets
+15  + from trader.adapters.binance import BinanceAdapter, BinanceReadSettings
+16  + from trader.adapters.binance.adapter import ReadCredentials, default_budgets
+17  | from trader.adapters.binance.client import ReadClient
+18  | from trader.adapters.binance.endpoints import ACCOUNT_CONFIG
+19  | from trader.admin.ctl.clock_service import BinanceClockBundle
+    - from trader_domain.clock import ClockOffsetPolicy,ManualClock,OffsetReason
+20  + from trader_domain.clock import ClockOffsetPolicy, ManualClock, OffsetReason
+21  | from trader_domain.outcomes import ExchangeReadError
+22  |
+    - MS=1_000_000
+    - TIME="/fapi/v1/time"
+23  + MS = 1_000_000
+24  + TIME = "/fapi/v1/time"
+25  |
+26  |
+27  | class BombKey:
+28  |     """A synthetic signing port which binding validation must NEVER invoke."""
+    -     def sign(self,_payload:bytes) -> str:
+29  +
+30  +     def sign(self, _payload: bytes) -> str:
+31  |         """No real credential or authentication proof is provided."""
+--------------------------------------------------------------------------------
+37  |     """Complete actual bundle, actual raw HTTP transport and shared Clock."""
+    -     clock:ManualClock
+    -     transport:ScriptedTransport
+    -     bundle:BinanceClockBundle
+38  |
+39  +     clock: ManualClock
+40  +     transport: ScriptedTransport
+41  +     bundle: BinanceClockBundle
+42  |
+    - def native_rig(*,session:bool=False) -> NativeRig:
+43  +
+44  + def native_rig(*, session: bool = False) -> NativeRig:
+45  |     """Create no request and no implicit time sample."""
+    -     clock=ManualClock(1_791_619_231_000*MS,1000*MS)
+    -     transport=(ScriptedSessionTransport(clock,uplink_ns=10*MS,downlink_ns=10*MS,setup_ns=47*MS)
+    -         if session else ScriptedTransport(clock,uplink_ns=10*MS,downlink_ns=10*MS))
+46  +     clock = ManualClock(1_791_619_231_000 * MS, 1000 * MS)
+47  +     transport = (
+48  +         ScriptedSessionTransport(clock, uplink_ns=10 * MS, downlink_ns=10 * MS, setup_ns=47 * MS)
+49  +         if session
+50  +         else ScriptedTransport(clock, uplink_ns=10 * MS, downlink_ns=10 * MS)
+51  +     )
+52  |     transport.respond_time()
+    -     settings=BinanceReadSettings(futures_origin="https://clock-hook.example.invalid",
+    -         clock_policy=ClockOffsetPolicy(sample_count=3),sync_clock_on_connect=False)
+    -     bundle=BinanceClockBundle(settings=settings,transport=transport,clock=clock,
+    -         budgets=default_budgets(settings,clock),states=(),ledgers=())
+    -     return NativeRig(clock,transport,bundle)
+53  +     settings = BinanceReadSettings(
+54  +         futures_origin="https://clock-hook.example.invalid",
+55  +         clock_policy=ClockOffsetPolicy(sample_count=3),
+56  +         sync_clock_on_connect=False,
+57  +     )
+58  +     bundle = BinanceClockBundle(
+59  +         settings=settings,
+60  +         transport=transport,
+61  +         clock=clock,
+62  +         budgets=default_budgets(settings, clock),
+63  +         states=(),
+64  +         ledgers=(),
+65  +     )
+66  +     return NativeRig(clock, transport, bundle)
+67  |
+68  |
+69  | def test_native_handler_object_and_raw_signed_adapter_bindings_are_actual_and_stable() -> None:
+    -     rig=native_rig()
+    -     bundle=rig.bundle
+    -     handler=bundle.service.clock_refused
+70  +     rig = native_rig()
+71  +     bundle = rig.bundle
+72  +     handler = bundle.service.clock_refused
+73  |     assert handler is bundle.service.clock_refused
+74  |     assert handler is bundle._raw_client._on_clock_refused
+75  |     assert handler is bundle._handler
+    -     public=bundle.new_adapter(credentials=None)
+    -     credentials=ReadCredentials(signing_key=BombKey(),api_key=Secret("SYNTHETIC-HOOK-KEY"))
+    -     signed=bundle.new_adapter(credentials=credentials)
+76  +     public = bundle.new_adapter(credentials=None)
+77  +     credentials = ReadCredentials(signing_key=BombKey(), api_key=Secret("SYNTHETIC-HOOK-KEY"))
+78  +     signed = bundle.new_adapter(credentials=credentials)
+79  |     assert public._client is bundle._raw_client
+80  |     assert signed._client is not public._client
+    -     for adapter in (public,signed):
+81  +     for adapter in (public, signed):
+82  |         assert adapter._settings is bundle._settings
+--------------------------------------------------------------------------------
+88  |     assert bundle._raw_client._signer is None
+    -     assert rig.transport.requests==[]
+89  +     assert rig.transport.requests == []
+90  |     assert not rig.transport.closed
+    -     with pytest.raises(TypeError):bundle.new_adapter() # type:ignore[call-arg]
+91  +     with pytest.raises(TypeError):
+92  +         bundle.new_adapter()  # type:ignore[call-arg]
+93  |
+94  |
+    - @pytest.mark.parametrize("wrong",["settings","transport","handler","signer-source","signer-class","client-class"])
+    - def test_native_adapter_refuses_one_actual_wrong_binding_before_io_or_signing(wrong:str) -> None:
+    -     rig=native_rig()
+    -     bundle=rig.bundle
+    -     settings=bundle._settings
+    -     transport=rig.transport
+    -     handler=bundle.service.clock_refused
+    -     signer:RequestSigner|None=None
+    -     if wrong=="settings":settings=settings.model_copy()
+    -     elif wrong=="transport":transport=ScriptedTransport(rig.clock)
+    -     elif wrong=="handler":
+    -         handler=bundle._cell.invalidate
+95  + @pytest.mark.parametrize(
+96  +     "wrong", ["settings", "transport", "handler", "signer-source", "signer-class", "client-class"]
+97  + )
+98  + def test_native_adapter_refuses_one_actual_wrong_binding_before_io_or_signing(wrong: str) -> None:
+99  +     rig = native_rig()
+100 +     bundle = rig.bundle
+101 +     settings = bundle._settings
+102 +     transport = rig.transport
+103 +     handler = bundle.service.clock_refused
+104 +     signer: RequestSigner | None = None
+105 +     if wrong == "settings":
+106 +         settings = settings.model_copy()
+107 +     elif wrong == "transport":
+108 +         transport = ScriptedTransport(rig.clock)
+109 +     elif wrong == "handler":
+110 +         handler = bundle._cell.invalidate
+111 |         assert handler is not bundle.service.clock_refused
+112 |         assert handler == bundle.service.clock_refused
+    -     elif wrong=="signer-source":
+    -         other=native_rig()
+    -         signer=RequestSigner(BombKey(),Secret("SYNTHETIC-HOOK-KEY"),other.bundle.exchange_time,bundle._settings.recv_window_ms)
+    -     elif wrong=="signer-class":signer=cast(RequestSigner,object())
+    -     client_type=ReadClient
+    -     if wrong=="client-class":
+113 +     elif wrong == "signer-source":
+114 +         other = native_rig()
+115 +         signer = RequestSigner(
+116 +             BombKey(),
+117 +             Secret("SYNTHETIC-HOOK-KEY"),
+118 +             other.bundle.exchange_time,
+119 +             bundle._settings.recv_window_ms,
+120 +         )
+121 +     elif wrong == "signer-class":
+122 +         signer = cast(RequestSigner, object())
+123 +     client_type = ReadClient
+124 +     if wrong == "client-class":
+125 +
+126 |         class DerivedClient(ReadClient):
+127 |             """A subclass does not receive native exact-class trust."""
+    -         client_type=DerivedClient
+    -     client=client_type(settings=settings,transport=transport,budgets=bundle._budgets,
+    -         signer=signer,on_clock_refused=handler)
+    -     with pytest.raises((TypeError,ValueError)):
+    -         BinanceAdapter(bundle._settings,rig.transport,rig.clock,read_client=client,clock_service=bundle.service)
+    -     assert rig.transport.requests==[]
+    -     assert transport.requests==[]
+128 +
+129 +         client_type = DerivedClient
+130 +     client = client_type(
+131 +         settings=settings,
+132 +         transport=transport,
+133 +         budgets=bundle._budgets,
+134 +         signer=signer,
+135 +         on_clock_refused=handler,
+136 +     )
+137 +     with pytest.raises((TypeError, ValueError)):
+138 +         BinanceAdapter(
+139 +             bundle._settings,
+140 +             rig.transport,
+141 +             rig.clock,
+142 +             read_client=client,
+143 +             clock_service=bundle.service,
+144 +         )
+145 +     assert rig.transport.requests == []
+146 +     assert transport.requests == []
+147 |     assert not rig.transport.closed
+148 |
+149 |
+150 | def test_adapter_calibration_uses_actual_owner_and_keeps_warmup_out_of_shared_rtt() -> None:
+    -     rig=native_rig(session=True)
+    -     adapter=rig.bundle.new_adapter(credentials=None)
+    -     estimate=asyncio.run(adapter.server_time_offset())
+    -     held=rig.bundle.repository.clock_source().capture().snapshot.samples
+    -     assert estimate==rig.bundle.service.estimate()
+    -     assert len(held)==3
+    -     assert {sample.rtt_ns for sample in held}=={20*MS}
+    -     assert len(rig.transport.requests)==4
+    -     assert rig.bundle.metered_rest.samples==0
+    -     assert isinstance(rig.transport,ScriptedSessionTransport)
+    -     assert [session.closed for session in rig.transport.sessions]==[True]
+151 +     rig = native_rig(session=True)
+152 +     adapter = rig.bundle.new_adapter(credentials=None)
+153 +     estimate = asyncio.run(adapter.server_time_offset())
+154 +     held = rig.bundle.repository.clock_source().capture().snapshot.samples
+155 +     assert estimate == rig.bundle.service.estimate()
+156 +     assert len(held) == 3
+157 +     assert {sample.rtt_ns for sample in held} == {20 * MS}
+158 +     assert len(rig.transport.requests) == 4
+159 +     assert rig.bundle.metered_rest.samples == 0
+160 +     assert isinstance(rig.transport, ScriptedSessionTransport)
+161 +     assert [session.closed for session in rig.transport.sessions] == [True]
+162 |     assert not rig.transport.closed
+163 |
+164 |
+165 | def test_actual_clock_refusal_callback_invalidates_same_owner_without_mutating_raw_signer() -> None:
+    -     rig=native_rig()
+    -     bundle=rig.bundle
+166 +     rig = native_rig()
+167 +     bundle = rig.bundle
+168 |     asyncio.run(bundle.service.refresh_once())
+169 |     assert bundle.service.estimate().usable_for_signing
+170 |     # Force a real unsigned request to receive the actual clock-refusal code:
+171 |     # the handler belongs to the fixed actual raw client, not a synthetic token.
+    -     rig.transport.on(TIME,response(fixtures.error_body(-1021),status=400))
+    -     with pytest.raises(ExchangeReadError):asyncio.run(bundle.new_adapter(credentials=None).server_time_ms())
+172 +     rig.transport.on(TIME, response(fixtures.error_body(-1021), status=400))
+173 +     with pytest.raises(ExchangeReadError):
+174 +         asyncio.run(bundle.new_adapter(credentials=None).server_time_ms())
+175 |     assert bundle.repository.clock_source().capture().snapshot.invalidated
+    -     assert bundle.service.estimate().reasons==(OffsetReason.INVALIDATED,)
+176 +     assert bundle.service.estimate().reasons == (OffsetReason.INVALIDATED,)
+177 |     assert bundle._raw_client._signer is None
+178 |
+179 |
+180 | def test_hub_uses_given_actual_meter_and_its_single_window_for_scheduled_clock_reads() -> None:
+    -     rig=make_hub(round_trip_s=0.02)
+181 +     rig = make_hub(round_trip_s=0.02)
+182 |     assert rig.parts.rest is rig.owned_clock.metered
+183 |     assert rig.hub._rest is rig.parts.rest
+184 |     assert rig.hub._rtt is rig.owned_clock.metered.window
+185 |     assert rig.hub._rtt is rig.owned_clock.window
+186 +
+187 |     async def main() -> None:
+    -         report=await drive(rig.driver,rig.hub._clock_sync.measure_now(),1)
+    -         assert report.installed==rig.owned_clock.service.policy.sample_count
+    -         assert rig.owned_clock.metered.samples==report.installed
+    -         assert len(rig.rest.calls_of("time"))==report.attempted
+188 +         report = await drive(rig.driver, rig.hub._clock_sync.measure_now(), 1)
+189 +         assert report.installed == rig.owned_clock.service.policy.sample_count
+190 +         assert rig.owned_clock.metered.samples == report.installed
+191 +         assert len(rig.rest.calls_of("time")) == report.attempted
+192 +
+193 |     asyncio.run(main())
+194 |
+195 |
+196 | def test_native_signer_guard_accepts_only_its_actual_readonly_owner_without_signing() -> None:
+    -     rig=native_rig()
+    -     signer=RequestSigner(BombKey(),Secret("SYNTHETIC-HOOK-KEY"),rig.bundle.exchange_time,5000)
+197 +     rig = native_rig()
+198 +     signer = RequestSigner(BombKey(), Secret("SYNTHETIC-HOOK-KEY"), rig.bundle.exchange_time, 5000)
+199 |     signer.require_time_source(rig.bundle.exchange_time)
+    -     other=native_rig()
+    -     with pytest.raises(ValueError,match="source"):
+200 +     other = native_rig()
+201 +     with pytest.raises(ValueError, match="source"):
+202 |         signer.require_time_source(other.bundle.exchange_time)
+    -     assert rig.transport.requests==other.transport.requests==[]
+203 +     assert rig.transport.requests == other.transport.requests == []
+    |
+
+unformatted: File would be reformatted
+   --> tests\unit\ctl\test_market_real_wiring.py:78:9
+    |
+77  | def test_original_config_clock_policy_wins_valid_read_difference_without_other_rewrites() -> None:
+    -     read=production_read_settings(RegistryDefaults())
+    -     selected=ClockOffsetPolicy(sample_count=3,offset_alarm_ms=200,resync_interval_s=120)
+    -     config=replace(production_market_config(),clock_policy=selected)
+78  +     read = production_read_settings(RegistryDefaults())
+79  +     selected = ClockOffsetPolicy(sample_count=3, offset_alarm_ms=200, resync_interval_s=120)
+80  +     config = replace(production_market_config(), clock_policy=selected)
+81  |     assert read.clock_policy != selected
+    -     wiring=BinanceMarketWiring(config,read)
+    -     assert wiring._read.clock_policy ==selected
+    -     assert wiring.market_settings().clock_policy ==selected
+82  +     wiring = BinanceMarketWiring(config, read)
+83  +     assert wiring._read.clock_policy == selected
+84  +     assert wiring.market_settings().clock_policy == selected
+85  |     for name in type(read).model_fields:
+    -         if name!="clock_policy":assert getattr(wiring._read,name)==getattr(read,name)
+    -     assert read.clock_policy.sample_count ==ClockOffsetPolicy().sample_count
+86  +         if name != "clock_policy":
+87  +             assert getattr(wiring._read, name) == getattr(read, name)
+88  +     assert read.clock_policy.sample_count == ClockOffsetPolicy().sample_count
+89  |
+90  |
+    - @pytest.mark.parametrize("origin",["read-settings","read-policy","config-policy"])
+    - @pytest.mark.parametrize("bad",["missing","paired","bool","fraction","extra"])
+91  + @pytest.mark.parametrize("origin", ["read-settings", "read-policy", "config-policy"])
+92  + @pytest.mark.parametrize("bad", ["missing", "paired", "bool", "fraction", "extra"])
+93  | def test_both_original_policy_graphs_are_checked_before_either_transport_factory(
+    -     monkeypatch:pytest.MonkeyPatch,origin:str,bad:str,
+94  +     monkeypatch: pytest.MonkeyPatch,
+95  +     origin: str,
+96  +     bad: str,
+97  | ) -> None:
+    -     read=production_read_settings(RegistryDefaults())
+    -     config=production_market_config()
+    -     original=read if origin=="read-settings" else read.clock_policy if origin=="read-policy" else config.clock_policy
+    -     field="spot_origin" if origin=="read-settings" else "sample_count"
+    -     if bad in {"missing","paired"}:
+98  +     read = production_read_settings(RegistryDefaults())
+99  +     config = production_market_config()
+100 +     original = (
+101 +         read
+102 +         if origin == "read-settings"
+103 +         else read.clock_policy
+104 +         if origin == "read-policy"
+105 +         else config.clock_policy
+106 +     )
+107 +     field = "spot_origin" if origin == "read-settings" else "sample_count"
+108 +     if bad in {"missing", "paired"}:
+109 |         original.__dict__.pop(field)
+    -         if bad=="paired":original.__pydantic_fields_set__.discard(field)
+    -     elif bad=="extra":original.__dict__["extra-original"]=1
+    -     elif bad=="bool":original.__dict__["recv_window_ms" if origin=="read-settings" else "sample_count"]=True
+    -     else:original.__dict__["ip_weight_fraction" if origin=="read-settings" else "degraded_fraction"]=Fraction(1,2)
+    -     calls:list[str]=[]
+    -     def forbidden(*_args:Any,**_kwargs:Any) -> Any:
+110 +         if bad == "paired":
+111 +             original.__pydantic_fields_set__.discard(field)
+112 +     elif bad == "extra":
+113 +         original.__dict__["extra-original"] = 1
+114 +     elif bad == "bool":
+115 +         original.__dict__["recv_window_ms" if origin == "read-settings" else "sample_count"] = True
+116 +     else:
+117 +         original.__dict__[
+118 +             "ip_weight_fraction" if origin == "read-settings" else "degraded_fraction"
+119 +         ] = Fraction(1, 2)
+120 +     calls: list[str] = []
+121 +
+122 +     def forbidden(*_args: Any, **_kwargs: Any) -> Any:
+123 |         calls.append("transport")
+124 |         raise AssertionError("original validation must precede both transport factories")
+    -     monkeypatch.setattr(wiring_module,"create_transport",forbidden)
+    -     monkeypatch.setattr(wiring_module,"create_stream_transport",forbidden)
+    -     with pytest.raises((TypeError,ValueError)):
+    -         BinanceMarketWiring(config,read)
+    -     assert calls==[]
+125 +
+126 +     monkeypatch.setattr(wiring_module, "create_transport", forbidden)
+127 +     monkeypatch.setattr(wiring_module, "create_stream_transport", forbidden)
+128 +     with pytest.raises((TypeError, ValueError)):
+129 +         BinanceMarketWiring(config, read)
+130 +     assert calls == []
+131 +
+132 +
+133 | """Stream origins of the tests: plaintext loopback, which nothing listens on and nothing uses."""
+    |
+
+unformatted: File would be reformatted
+   --> tests\unit\ctl\test_real_wiring.py:406:27
+    |
+405 |     bundle = BinanceClockBundle(
+    -         settings=settings, transport=rig.transport, clock=rig.clock,
+    -         budgets=default_budgets(settings, rig.clock), states=(), ledgers=(),
+406 +         settings=settings,
+407 +         transport=rig.transport,
+408 +         clock=rig.clock,
+409 +         budgets=default_budgets(settings, rig.clock),
+410 +         states=(),
+411 +         ledgers=(),
+412 |     )
+--------------------------------------------------------------------------------
+424 |
+    - @pytest.mark.parametrize("entry",["public","read"])
+    - @pytest.mark.parametrize("erased",["spot_origin","sample_count"])
+425 + @pytest.mark.parametrize("entry", ["public", "read"])
+426 + @pytest.mark.parametrize("erased", ["spot_origin", "sample_count"])
+427 | def test_original_settings_cannot_be_repaired_by_public_diagnostic_replacement_before_resource(
+    -     monkeypatch:pytest.MonkeyPatch,entry:str,erased:str,
+428 +     monkeypatch: pytest.MonkeyPatch,
+429 +     entry: str,
+430 +     erased: str,
+431 | ) -> None:
+    -     vault=InMemoryVault()
+    -     keys=KeyManager(vault,new_clock())
+    -     wiring=_wiring(vault,keys)
+    -     original=wiring._settings if erased=="spot_origin" else wiring._settings.clock_policy
+432 +     vault = InMemoryVault()
+433 +     keys = KeyManager(vault, new_clock())
+434 +     wiring = _wiring(vault, keys)
+435 +     original = wiring._settings if erased == "spot_origin" else wiring._settings.clock_policy
+436 |     original.__dict__.pop(erased)
+437 |     original.__pydantic_fields_set__.discard(erased)
+    -     called:list[str]=[]
+    -     def forbidden(*_args:object,**_kwargs:object) -> object:
+438 +     called: list[str] = []
+439 +
+440 +     def forbidden(*_args: object, **_kwargs: object) -> object:
+441 |         called.append("resource")
+442 |         raise AssertionError("invalid original must precede resource/key lookup")
+    -     monkeypatch.setattr(wiring,"_transport",forbidden)
+    -     monkeypatch.setattr(wiring,"read_key",forbidden)
+    -     with pytest.raises((TypeError,ValueError)):
+    -         if entry=="public":wiring.public_adapter(clock_samples=1)
+    -         else:wiring.read_adapter("unused-valid-label")
+    -     assert called==[]
+443 |
+444 +     monkeypatch.setattr(wiring, "_transport", forbidden)
+445 +     monkeypatch.setattr(wiring, "read_key", forbidden)
+446 +     with pytest.raises((TypeError, ValueError)):
+447 +         if entry == "public":
+448 +             wiring.public_adapter(clock_samples=1)
+449 +         else:
+450 +             wiring.read_adapter("unused-valid-label")
+451 +     assert called == []
+452 +
+453 |
+    |
+
+unformatted: File would be reformatted
+  --> tests\unit\marketdata\owned_clock_support.py:39:22
+   |
+38 | def owned_test_clock(
+   -     rest: MarketRest, clock: ManualClock, policy: ClockOffsetPolicy,
+   -     *,states:tuple[RiskState,...]=(),ledgers:tuple[ReservationLedger,...]=(),
+39 +     rest: MarketRest,
+40 +     clock: ManualClock,
+41 +     policy: ClockOffsetPolicy,
+42 +     *,
+43 +     states: tuple[RiskState, ...] = (),
+44 +     ledgers: tuple[ReservationLedger, ...] = (),
+45 | ) -> OwnedTestClock:
+--------------------------------------------------------------------------------
+53 |     repository = MemoryRiskRepository(
+   -         states=states, ledgers=ledgers,
+54 +         states=states,
+55 +         ledgers=ledgers,
+56 |         clock_config=OwnedClockConfig(
+   -             source=VenueId.BINANCE, policy=policy, clock=clock, time_source=provider,
+57 +             source=VenueId.BINANCE,
+58 +             policy=policy,
+59 +             clock=clock,
+60 +             time_source=provider,
+61 |         ),
+--------------------------------------------------------------------------------
+70 |     raw = ReadClient(
+   -         settings=settings, transport=transport, budgets=default_budgets(settings,clock),
+   -         signer=None, on_clock_refused=callback,
+71 +         settings=settings,
+72 +         transport=transport,
+73 +         budgets=default_budgets(settings, clock),
+74 +         signer=None,
+75 +         on_clock_refused=callback,
+76 |     )
+77 |     service = native._BinanceClockService(
+   -         owner=owner, provider=provider, reader=reader, settings=settings,
+   -         transport=transport, client=raw, clock_refused=callback,
+78 +         owner=owner,
+79 +         provider=provider,
+80 +         reader=reader,
+81 +         settings=settings,
+82 +         transport=transport,
+83 +         client=raw,
+84 +         clock_refused=callback,
+85 |     )
+   |
+
+unformatted: File would be reformatted
+   --> tests\unit\marketdata\test_clock_sync.py:71:20
+    |
+70  |     policy: ClockOffsetPolicy | None = None,
+    -     financial_case:FamilyCase|None=None,
+71  +     financial_case: FamilyCase | None = None,
+72  | ) -> Keeper:
+73  |     world = make_rest_world(round_trip_s=round_trip_s)
+74  |     world.rest.offset_ns = offset_ms * MS
+75  |     owned = owned_test_clock(
+    -         world.rest, world.clock, policy or ClockOffsetPolicy(),
+76  +         world.rest,
+77  +         world.clock,
+78  +         policy or ClockOffsetPolicy(),
+79  |         states=() if financial_case is None else (financial_case[3],),
+--------------------------------------------------------------------------------
+391 |
+    - def test_actual_single_stale_has_completion_backoff_and_only_stale_credit(monkeypatch:pytest.MonkeyPatch) -> None:
+392 + def test_actual_single_stale_has_completion_backoff_and_only_stale_credit(
+393 +     monkeypatch: pytest.MonkeyPatch,
+394 + ) -> None:
+395 |     case = _case()
+396 |     keeper = make_keeper(financial_case=case)
+    -     response_times:list[int] = []
+397 +     response_times: list[int] = []
+398 |     original = keeper.world.rest.fetch_server_time
+399 |
+400 |     async def main() -> None:
+401 |         start = keeper.world.clock.monotonic_ns()
+    -         await keeper.step_at(0,start)
+    -         prepared = _unit(keeper.owned.repository,case)
+402 +         await keeper.step_at(0, start)
+403 +         prepared = _unit(keeper.owned.repository, case)
+404 +
+405 |         async def stale_time() -> int:
+    -             value=await original()
+406 +             value = await original()
+407 |             response_times.append(keeper.world.clock.monotonic_ns())
+    -             result=keeper.owned.repository.commit(prepared)
+    -             assert isinstance(result,Committed)
+408 +             result = keeper.owned.repository.commit(prepared)
+409 +             assert isinstance(result, Committed)
+410 |             return value
+411 +
+412 |         first_round = keeper.sync.last_round_mono_ns
+413 |         before = keeper.sync.counters
+414 |         await keeper.world.driver.seconds(PROBE_INTERVAL_S)
+    -         keeper.world.rest.round_trip_ns =7*S
+    -         monkeypatch.setattr(keeper.world.rest,"fetch_server_time",stale_time)
+    -         await drive(keeper.world.driver,keeper.sync.step(keeper.world.clock.monotonic_ns()),8)
+415 +         keeper.world.rest.round_trip_ns = 7 * S
+416 +         monkeypatch.setattr(keeper.world.rest, "fetch_server_time", stale_time)
+417 +         await drive(keeper.world.driver, keeper.sync.step(keeper.world.clock.monotonic_ns()), 8)
+418 |         completion = response_times[-1]
+    -         after =keeper.sync.counters
+    -         assert after.probes ==before.probes+1
+    -         assert after.stale_candidates ==1
+    -         assert after.samples_accepted ==before.samples_accepted
+    -         assert after.probe_failures ==before.probe_failures
+    -         assert after.probes_rejected ==before.probes_rejected
+    -         assert keeper.sync.last_round_mono_ns ==first_round
+419 +         after = keeper.sync.counters
+420 +         assert after.probes == before.probes + 1
+421 +         assert after.stale_candidates == 1
+422 +         assert after.samples_accepted == before.samples_accepted
+423 +         assert after.probe_failures == before.probe_failures
+424 +         assert after.probes_rejected == before.probes_rejected
+425 +         assert keeper.sync.last_round_mono_ns == first_round
+426 |         assert keeper.owned.service.estimate().usable_for_signing
+    -         winner=keeper.owned.repository.read(case[0].book)
+    -         assert keeper.sync._next_attempt_ns ==completion+5*S
+    -         calls=keeper.calls
+    -         keeper.world.rest.round_trip_ns =0
+    -         await keeper.world.driver.advance(completion+5*S-1-keeper.world.clock.monotonic_ns())
+    -         await drive(keeper.world.driver,keeper.sync.step(keeper.world.clock.monotonic_ns()),0.1)
+    -         assert keeper.calls ==calls
+427 +         winner = keeper.owned.repository.read(case[0].book)
+428 +         assert keeper.sync._next_attempt_ns == completion + 5 * S
+429 +         calls = keeper.calls
+430 +         keeper.world.rest.round_trip_ns = 0
+431 +         await keeper.world.driver.advance(
+432 +             completion + 5 * S - 1 - keeper.world.clock.monotonic_ns()
+433 +         )
+434 +         await drive(keeper.world.driver, keeper.sync.step(keeper.world.clock.monotonic_ns()), 0.1)
+435 +         assert keeper.calls == calls
+436 |         await keeper.world.driver.advance(1)
+    -         await drive(keeper.world.driver,keeper.sync.step(keeper.world.clock.monotonic_ns()),0.1)
+    -         assert keeper.calls ==calls+1
+    -         assert keeper.owned.repository.read(case[0].book)==winner
+437 +         await drive(keeper.world.driver, keeper.sync.step(keeper.world.clock.monotonic_ns()), 0.1)
+438 +         assert keeper.calls == calls + 1
+439 +         assert keeper.owned.repository.read(case[0].book) == winner
+440 +
+441 |     run_async(main())
+442 |
+443 |
+    - def test_real_round_install_then_stale_keeps_history_credit_without_success_timestamp(monkeypatch:pytest.MonkeyPatch) -> None:
+    -     case=_case()
+    -     keeper =make_keeper(policy=ClockOffsetPolicy(sample_count=3),financial_case=case)
+    -     original=keeper.world.rest.fetch_server_time
+    -     calls=0
+444 + def test_real_round_install_then_stale_keeps_history_credit_without_success_timestamp(
+445 +     monkeypatch: pytest.MonkeyPatch,
+446 + ) -> None:
+447 +     case = _case()
+448 +     keeper = make_keeper(policy=ClockOffsetPolicy(sample_count=3), financial_case=case)
+449 +     original = keeper.world.rest.fetch_server_time
+450 +     calls = 0
+451 |
+452 |     async def main() -> None:
+453 |         nonlocal calls
+    -         await keeper.step_at(0,keeper.world.clock.monotonic_ns())
+    -         previous_round=keeper.sync.last_round_mono_ns
+    -         before=keeper.sync.counters
+    -         prepared=_unit(keeper.owned.repository,case)
+454 +         await keeper.step_at(0, keeper.world.clock.monotonic_ns())
+455 +         previous_round = keeper.sync.last_round_mono_ns
+456 +         before = keeper.sync.counters
+457 +         prepared = _unit(keeper.owned.repository, case)
+458 +
+459 |         async def second_stale() -> int:
+460 |             nonlocal calls
+    -             value=await original()
+    -             calls+=1
+    -             if calls==2:
+    -                 result=keeper.owned.repository.commit(prepared)
+    -                 assert isinstance(result,Committed)
+461 +             value = await original()
+462 +             calls += 1
+463 +             if calls == 2:
+464 +                 result = keeper.owned.repository.commit(prepared)
+465 +                 assert isinstance(result, Committed)
+466 |             return value
+    -         monkeypatch.setattr(keeper.world.rest,"fetch_server_time",second_stale)
+    -         report=await drive(keeper.world.driver,keeper.sync.measure_now(),0.1)
+    -         assert (report.attempted,report.installed,report.stale_candidates,report.failed,report.rejected)==(2,1,1,0,0)
+467 +
+468 +         monkeypatch.setattr(keeper.world.rest, "fetch_server_time", second_stale)
+469 +         report = await drive(keeper.world.driver, keeper.sync.measure_now(), 0.1)
+470 +         assert (
+471 +             report.attempted,
+472 +             report.installed,
+473 +             report.stale_candidates,
+474 +             report.failed,
+475 +             report.rejected,
+476 +         ) == (2, 1, 1, 0, 0)
+477 |         assert report.stop is OwnedRoundStop.OWNER_CHANGED
+    -         assert keeper.sync.last_round_mono_ns ==previous_round
+    -         assert keeper.sync.counters.samples_accepted ==before.samples_accepted+1
+    -         assert keeper.sync.counters.stale_candidates ==1
+    -         assert keeper.sync.counters.rounds_without_sample ==0
+    -         assert keeper.sync._next_attempt_ns ==keeper.world.clock.monotonic_ns()+5*S
+478 +         assert keeper.sync.last_round_mono_ns == previous_round
+479 +         assert keeper.sync.counters.samples_accepted == before.samples_accepted + 1
+480 +         assert keeper.sync.counters.stale_candidates == 1
+481 +         assert keeper.sync.counters.rounds_without_sample == 0
+482 +         assert keeper.sync._next_attempt_ns == keeper.world.clock.monotonic_ns() + 5 * S
+483 |         assert keeper.owned.service.estimate().usable_for_signing
+    -         winner=keeper.owned.repository.read(case[0].book)
+    -         await keeper.world.driver.advance(5*S-1)
+    -         await drive(keeper.world.driver,keeper.sync.step(keeper.world.clock.monotonic_ns()),0.1)
+    -         assert calls==2
+484 +         winner = keeper.owned.repository.read(case[0].book)
+485 +         await keeper.world.driver.advance(5 * S - 1)
+486 +         await drive(keeper.world.driver, keeper.sync.step(keeper.world.clock.monotonic_ns()), 0.1)
+487 +         assert calls == 2
+488 |         await keeper.world.driver.advance(1)
+    -         await drive(keeper.world.driver,keeper.sync.step(keeper.world.clock.monotonic_ns()),0.1)
+    -         assert calls==5
+    -         assert keeper.sync.counters.rounds==before.rounds+2
+    -         assert keeper.owned.repository.read(case[0].book)==winner
+489 +         await drive(keeper.world.driver, keeper.sync.step(keeper.world.clock.monotonic_ns()), 0.1)
+490 +         assert calls == 5
+491 +         assert keeper.sync.counters.rounds == before.rounds + 2
+492 +         assert keeper.owned.repository.read(case[0].book) == winner
+493 +
+494 |     run_async(main())
+495 |
+496 |
+    - def test_actual_repeated_stale_uses_capped_backoff_not_network_failure(monkeypatch:pytest.MonkeyPatch) -> None:
+    -     keeper=make_keeper(policy=ClockOffsetPolicy(sample_count=1))
+    -     original=keeper.world.rest.fetch_server_time
+497 + def test_actual_repeated_stale_uses_capped_backoff_not_network_failure(
+498 +     monkeypatch: pytest.MonkeyPatch,
+499 + ) -> None:
+500 +     keeper = make_keeper(policy=ClockOffsetPolicy(sample_count=1))
+501 +     original = keeper.world.rest.fetch_server_time
+502 +
+503 |     async def stale() -> int:
+    -         value=await original()
+504 +         value = await original()
+505 |         keeper.owned.service.invalidate()
+506 |         return value
+    -     monkeypatch.setattr(keeper.world.rest,"fetch_server_time",stale)
+507 +
+508 +     monkeypatch.setattr(keeper.world.rest, "fetch_server_time", stale)
+509 +
+510 |     async def main() -> None:
+    -         for seconds in (5,10,20,40,60,60):
+    -             now=keeper.world.clock.monotonic_ns()
+    -             await drive(keeper.world.driver,keeper.sync.step(now),0.1)
+    -             assert keeper.sync._next_attempt_ns==now+seconds*S
+    -             await keeper.world.driver.advance(seconds*S)
+    -         assert keeper.sync.counters.stale_candidates==6
+    -         assert keeper.sync.counters.samples_accepted==0
+    -         assert keeper.sync.counters.probe_failures==0
+    -         monkeypatch.setattr(keeper.world.rest,"fetch_server_time",original)
+    -         await drive(keeper.world.driver,keeper.sync.step(keeper.world.clock.monotonic_ns()),0.1)
+    -         assert keeper.sync.counters.samples_accepted==1
+    -         assert keeper.sync._failures==0
+511 +         for seconds in (5, 10, 20, 40, 60, 60):
+512 +             now = keeper.world.clock.monotonic_ns()
+513 +             await drive(keeper.world.driver, keeper.sync.step(now), 0.1)
+514 +             assert keeper.sync._next_attempt_ns == now + seconds * S
+515 +             await keeper.world.driver.advance(seconds * S)
+516 +         assert keeper.sync.counters.stale_candidates == 6
+517 +         assert keeper.sync.counters.samples_accepted == 0
+518 +         assert keeper.sync.counters.probe_failures == 0
+519 +         monkeypatch.setattr(keeper.world.rest, "fetch_server_time", original)
+520 +         await drive(keeper.world.driver, keeper.sync.step(keeper.world.clock.monotonic_ns()), 0.1)
+521 +         assert keeper.sync.counters.samples_accepted == 1
+522 +         assert keeper.sync._failures == 0
+523 +
+524 |     run_async(main())
+525 |
+526 |
+    - def test_clock_owner_invalidation_survives_failing_lag_mirror(monkeypatch:pytest.MonkeyPatch) -> None:
+    -     keeper=make_keeper()
+527 + def test_clock_owner_invalidation_survives_failing_lag_mirror(
+528 +     monkeypatch: pytest.MonkeyPatch,
+529 + ) -> None:
+530 +     keeper = make_keeper()
+531 +
+532 |     async def initial() -> None:
+    -         await keeper.step_at(0,keeper.world.clock.monotonic_ns())
+533 +         await keeper.step_at(0, keeper.world.clock.monotonic_ns())
+534 +
+535 |     run_async(initial())
+    -     error=RuntimeError("synthetic lag mirror failure")
+    -     def fail(_estimate:object) -> None:raise error
+    -     monkeypatch.setattr(keeper.lag,"set_estimate",fail)
+    -     with pytest.raises(RuntimeError) as caught:keeper.sync.invalidate()
+536 +     error = RuntimeError("synthetic lag mirror failure")
+537 +
+538 +     def fail(_estimate: object) -> None:
+539 +         raise error
+540 +
+541 +     monkeypatch.setattr(keeper.lag, "set_estimate", fail)
+542 +     with pytest.raises(RuntimeError) as caught:
+543 +         keeper.sync.invalidate()
+544 |     assert caught.value is error
+545 |     assert keeper.owned.owner.capture().snapshot.invalidated
+    -     assert keeper.owned.owner.capture().snapshot.samples==()
+546 +     assert keeper.owned.owner.capture().snapshot.samples == ()
+    |
+
+unformatted: File would be reformatted
+   --> tests\unit\marketdata\test_hub_api.py:496:77
+    |
+495 |
+    - def test_public_invalidation_publishes_clock_before_a_throwing_book_restart(monkeypatch:pytest.MonkeyPatch) -> None:
+    -     rig=make_hub()
+    -     error=RuntimeError("synthetic book restart failure")
+496 + def test_public_invalidation_publishes_clock_before_a_throwing_book_restart(
+497 +     monkeypatch: pytest.MonkeyPatch,
+498 + ) -> None:
+499 +     rig = make_hub()
+500 +     error = RuntimeError("synthetic book restart failure")
+501 +
+502 |     async def main() -> None:
+503 |         await rig.hold(15)
+504 |         assert rig.owned_clock.service.estimate().usable_for_signing
+    -         before=rig.owned_clock.repository._capture_root()
+    -         def fail() -> None:raise error
+505 +         before = rig.owned_clock.repository._capture_root()
+506 +
+507 +         def fail() -> None:
+508 +             raise error
+509 +
+510 |         with monkeypatch.context() as patch:
+    -             patch.setattr(rig.hub._sync,"restart_books",fail)
+    -             with pytest.raises(RuntimeError) as caught:rig.hub.invalidate_all("real valid reason")
+511 +             patch.setattr(rig.hub._sync, "restart_books", fail)
+512 +             with pytest.raises(RuntimeError) as caught:
+513 +                 rig.hub.invalidate_all("real valid reason")
+514 |             assert caught.value is error
+    -         after=rig.owned_clock.repository._capture_root()
+515 +         after = rig.owned_clock.repository._capture_root()
+516 |         assert after is not before
+517 |         assert after.books is before.books
+518 |         assert after.receipts is before.receipts
+519 |         assert rig.owned_clock.owner.capture().snapshot.invalidated
+    -         assert rig.owned_clock.owner.capture().snapshot.samples==()
+    -         assert rig.hub.diagnostics().clock.invalidations==1
+    -     run(rig,main)
+520 +         assert rig.owned_clock.owner.capture().snapshot.samples == ()
+521 +         assert rig.hub.diagnostics().clock.invalidations == 1
+522 +
+523 +     run(rig, main)
+524 +
+525 |
+526 + def test_changed_epoch_maintenance_publishes_clock_before_a_throwing_proof_mirror(
+527 +     monkeypatch: pytest.MonkeyPatch,
+528 + ) -> None:
+529 +     rig = make_hub()
+530 +     error = RuntimeError("synthetic proof reset failure")
+531 |
+    - def test_changed_epoch_maintenance_publishes_clock_before_a_throwing_proof_mirror(monkeypatch:pytest.MonkeyPatch) -> None:
+    -     rig=make_hub()
+    -     error=RuntimeError("synthetic proof reset failure")
+532 |     async def main() -> None:
+533 |         await rig.hold(15)
+534 |         assert rig.owned_clock.service.estimate().usable_for_signing
+    -         before=rig.owned_clock.repository._capture_root()
+535 +         before = rig.owned_clock.repository._capture_root()
+536 |         rig.hub._store.invalidate_all("actual changed epoch")
+    -         def fail() -> None:raise error
+537 +
+538 +         def fail() -> None:
+539 +             raise error
+540 +
+541 |         with monkeypatch.context() as patch:
+    -             patch.setattr(rig.hub._reconciler,"reset",fail)
+    -             with pytest.raises(RuntimeError) as caught:rig.hub._maintain(rig.clock.monotonic_ns())
+542 +             patch.setattr(rig.hub._reconciler, "reset", fail)
+543 +             with pytest.raises(RuntimeError) as caught:
+544 +                 rig.hub._maintain(rig.clock.monotonic_ns())
+545 |             assert caught.value is error
+    -         after=rig.owned_clock.repository._capture_root()
+546 +         after = rig.owned_clock.repository._capture_root()
+547 |         assert after is not before
+548 |         assert after.books is before.books
+549 |         assert after.records is before.records
+550 |         assert rig.owned_clock.owner.capture().snapshot.invalidated
+    -         assert rig.hub.diagnostics().clock.invalidations==1
+    -     run(rig,main)
+551 +         assert rig.hub.diagnostics().clock.invalidations == 1
+552 +
+553 +     run(rig, main)
+554 |
+    |
+
+13 files would be reformatted, 3 files already formatted

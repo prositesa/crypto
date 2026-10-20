@@ -54,4 +54,4 @@ result["stable"]=result["before"]==result["after"]
 result["all_pass"]=bool(commands) and all(r["exit"]==0 for r in result["runs"])
 path=prefix.with_suffix(".json")
 with path.open("xb") as handle:handle.write((json.dumps(result,indent=2)+"\n").encode())
-print(json.dumps({"receipt":str(path.relative_to(ROOT)),"history":str(history.relative_to(ROOT)),"before":before,"after":result["after"],"all_pass":result["all_pass"],"runs":[{"exit":r["exit"],"stdout":r["stdout"],"stderr":r["stderr"]} for r in result["runs"]]}))
+print(json.dumps({"receipt":str(path.relative_to(ROOT)),"history":str(history.relative_to(ROOT)),"all_pass":result["all_pass"],"runs":[{"exit":r["exit"],"stdout_tail":r["stdout"][-6000:],"stderr":r["stderr"]} for r in result["runs"]]}))

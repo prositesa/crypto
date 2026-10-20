@@ -1,0 +1,388 @@
+line-too-long: Line too long (112 > 100)
+  --> tests\unit\binance_market\test_exchange_now.py:31:101
+   |
+31 | def unmeasured(*,policy:ClockOffsetPolicy|None=None) -> tuple[ManualClock,BinanceClockBundle,ScriptedTransport]:
+   |                                                                                                     ^^^^^^^^^^^^
+32 |     """A complete native owner, with no installed/imported sample."""
+33 |     clock = ManualClock(START_NS,start_monotonic_ns=START_MONO_NS)
+   |
+
+line-too-long: Line too long (122 > 100)
+  --> tests\unit\binance_market\test_exchange_now.py:46:101
+   |
+46 | def measured(offset_ns:int=OFFSET_NS,*,uncertainty_ns:int=(RTT_NS+NS_PER_MS)//2) -> tuple[ManualClock,BinanceClockBundle]:
+   |                                                                                                     ^^^^^^^^^^^^^^^^^^^^^^
+47 |     """Choose real RTT from independent u=(RTT+Q)/2; never import a sample."""
+48 |     assert uncertainty_ns >= NS_PER_MS//2
+   |
+
+line-too-long: Line too long (117 > 100)
+  --> tests\unit\binance_market\test_exchange_now.py:53:101
+   |
+51 |     transport.uplink_ns = rtt//2
+52 |     transport.downlink_ns = rtt-rtt//2
+53 |     transport.on("/fapi/v1/time",lambda _req:response(fixtures.time_body((clock.now_utc_ns()+offset_ns)//NS_PER_MS)))
+   |                                                                                                     ^^^^^^^^^^^^^^^^^
+54 |     assert asyncio.run(bundle.service.refresh_once()) is ClockRefreshResult.INSTALLED
+55 |     sample = bundle.repository.clock_source().capture().snapshot.samples[0]
+   |
+
+multiple-statements-on-one-line-colon: Multiple statements on one line (colon)
+  --> tests\unit\binance_market\test_exchange_now.py:64:52
+   |
+62 |     clock,bundle,_transport = unmeasured()
+63 |     read = exchange_now_from_owned(clock,bundle.exchange_time)
+64 |     with pytest.raises(ClockOffsetUnavailableError): read()
+   |                                                    ^
+
+line-too-long: Line too long (109 > 100)
+  --> tests\unit\binance_market\test_exchange_now.py:75:101
+   |
+73 |     reading = read()
+74 |     assert reading.now_ms == (clock.now_utc_ns()+estimate.offset_ns)//NS_PER_MS
+75 |     assert (reading.uncertainty_ms-1)*NS_PER_MS < estimate.uncertainty_ns <= reading.uncertainty_ms*NS_PER_MS
+   |                                                                                                     ^^^^^^^^^
+76 |     assert reading.uncertainty_ms >=147
+   |
+
+multiple-statements-on-one-line-colon: Multiple statements on one line (colon)
+  --> tests\unit\binance_market\test_exchange_now.py:94:52
+   |
+92 |     assert isinstance(read(),ExchangeNow)
+93 |     bundle.service.invalidate()
+94 |     with pytest.raises(ClockOffsetUnavailableError):read()
+   |                                                    ^
+
+multiple-statements-on-one-line-colon: Multiple statements on one line (colon)
+   --> tests\unit\binance_market\test_exchange_now.py:101:52
+    |
+ 99 |     read = exchange_now_from_owned(clock,bundle.exchange_time)
+100 |     clock.advance_ns((bundle.service.policy.max_sample_age_s+1)*NS_PER_S)
+101 |     with pytest.raises(ClockOffsetUnavailableError):read()
+    |                                                    ^
+
+multiple-statements-on-one-line-colon: Multiple statements on one line (colon)
+   --> tests\unit\binance_market\test_exchange_now.py:107:52
+    |
+105 |     cap = ClockOffsetPolicy().max_uncertainty_ms*NS_PER_MS
+106 |     clock,bundle = measured(offset_ns=0,uncertainty_ns=cap)
+107 |     with pytest.raises(ClockOffsetUnavailableError):exchange_now_from_owned(clock,bundle.exchange_time)()
+    |                                                    ^
+
+line-too-long: Line too long (105 > 100)
+   --> tests\unit\binance_market\test_exchange_now.py:107:101
+    |
+105 |     cap = ClockOffsetPolicy().max_uncertainty_ms*NS_PER_MS
+106 |     clock,bundle = measured(offset_ns=0,uncertainty_ns=cap)
+107 |     with pytest.raises(ClockOffsetUnavailableError):exchange_now_from_owned(clock,bundle.exchange_time)()
+    |                                                                                                     ^^^^^
+
+line-too-long: Line too long (108 > 100)
+   --> tests\unit\binance_market\test_exchange_now.py:122:101
+    |
+120 |     (NS_PER_MS//2,1),(NS_PER_MS-1,1),(NS_PER_MS,1),(NS_PER_MS+1,2),(147*NS_PER_MS-1,147),
+121 | ])
+122 | def test_actual_measurable_uncertainty_is_rounded_up_never_down(uncertainty_ns:int,expected_ms:int) -> None:
+    |                                                                                                     ^^^^^^^^
+123 |     clock,bundle = measured(offset_ns=0,uncertainty_ns=uncertainty_ns)
+124 |     assert exchange_now_from_owned(clock,bundle.exchange_time)().uncertainty_ms ==expected_ms
+    |
+
+line-too-long: Line too long (107 > 100)
+   --> tests\unit\binance_market\test_shared_budgets.py:237:101
+    |
+237 | def test_adapter_native_collaborators_are_required_keyword_only_and_factory_credentials_explicit() -> None:
+    |                                                                                                     ^^^^^^^
+238 |     signature = inspect.signature(BinanceAdapter.__init__)
+239 |     for name in ("read_client", "clock_service"):
+    |
+
+line-too-long: Line too long (110 > 100)
+   --> tests\unit\binance_read\test_warm_clock_probes.py:122:101
+    |
+120 |     assert estimate.offset_ns is not None
+121 |     assert abs(estimate.offset_ns - 250 * NS_PER_MS) <= 1 * NS_PER_MS
+122 |     for sample in estimator.capture().snapshot.samples:  # no sample was built from the absurd warm-up reading
+    |                                                                                                     ^^^^^^^^^^
+123 |         assert abs(sample.offset_ns - 250 * NS_PER_MS) <= sample.uncertainty_ns
+    |
+
+line-too-long: Line too long (112 > 100)
+   --> tests\unit\binance_read\test_warm_clock_probes.py:353:101
+    |
+351 |     )
+352 |     estimator, _ = run_round(transport, clock)
+353 |     assert {sample.rtt_ns for sample in estimator.capture().snapshot.samples} == {(up_ms + down_ms) * NS_PER_MS}
+    |                                                                                                     ^^^^^^^^^^^^
+
+multiple-statements-on-one-line-colon: Multiple statements on one line (colon)
+  --> tests\unit\ctl\test_clock_hooks.py:76:34
+   |
+74 |     assert rig.transport.requests==[]
+75 |     assert not rig.transport.closed
+76 |     with pytest.raises(TypeError):bundle.new_adapter() # type:ignore[call-arg]
+   |                                  ^
+
+multiple-statements-on-one-line-colon: Multiple statements on one line (colon)
+  --> tests\unit\ctl\test_clock_hooks.py:87:25
+   |
+85 |     handler=bundle.service.clock_refused
+86 |     signer:RequestSigner|None=None
+87 |     if wrong=="settings":settings=settings.model_copy()
+   |                         ^
+88 |     elif wrong=="transport":transport=ScriptedTransport(rig.clock)
+89 |     elif wrong=="handler":
+   |
+
+multiple-statements-on-one-line-colon: Multiple statements on one line (colon)
+  --> tests\unit\ctl\test_clock_hooks.py:88:28
+   |
+86 |     signer:RequestSigner|None=None
+87 |     if wrong=="settings":settings=settings.model_copy()
+88 |     elif wrong=="transport":transport=ScriptedTransport(rig.clock)
+   |                            ^
+89 |     elif wrong=="handler":
+90 |         handler=bundle._cell.invalidate
+   |
+
+multiple-statements-on-one-line-colon: Multiple statements on one line (colon)
+  --> tests\unit\ctl\test_clock_hooks.py:96:31
+   |
+94 |         other=native_rig()
+95 |         signer=RequestSigner(BombKey(),Secret("SYNTHETIC-HOOK-KEY"),other.bundle.exchange_time,bundle._settings.recv_window_ms)
+96 |     elif wrong=="signer-class":signer=cast("RequestSigner",object())
+   |                               ^
+97 |     client_type=ReadClient
+98 |     if wrong=="client-class":
+   |
+
+multiple-statements-on-one-line-colon: Multiple statements on one line (colon)
+   --> tests\unit\ctl\test_clock_hooks.py:134:42
+    |
+132 |     # the handler belongs to the fixed actual raw client, not a synthetic token.
+133 |     rig.transport.on(TIME,response(fixtures.error_body(-1021),status=400))
+134 |     with pytest.raises(ExchangeReadError):asyncio.run(bundle.new_adapter(credentials=None).server_time_ms())
+    |                                          ^
+135 |     assert bundle.repository.clock_source().capture().snapshot.invalidated
+136 |     assert bundle.service.estimate().reasons==(OffsetReason.INVALIDATED,)
+    |
+
+line-too-long: Line too long (108 > 100)
+   --> tests\unit\ctl\test_clock_hooks.py:134:101
+    |
+132 |     # the handler belongs to the fixed actual raw client, not a synthetic token.
+133 |     rig.transport.on(TIME,response(fixtures.error_body(-1021),status=400))
+134 |     with pytest.raises(ExchangeReadError):asyncio.run(bundle.new_adapter(credentials=None).server_time_ms())
+    |                                                                                                     ^^^^^^^^
+135 |     assert bundle.repository.clock_source().capture().snapshot.invalidated
+136 |     assert bundle.service.estimate().reasons==(OffsetReason.INVALIDATED,)
+    |
+
+multiple-statements-on-one-line-colon: Multiple statements on one line (colon)
+  --> tests\unit\ctl\test_market_real_wiring.py:86:32
+   |
+84 |     assert wiring.market_settings().clock_policy ==selected
+85 |     for name in type(read).model_fields:
+86 |         if name!="clock_policy":assert getattr(wiring._read,name)==getattr(read,name)
+   |                                ^
+87 |     assert read.clock_policy.sample_count ==ClockOffsetPolicy().sample_count
+   |
+
+line-too-long: Line too long (117 > 100)
+  --> tests\unit\ctl\test_market_real_wiring.py:97:101
+   |
+95 |     read=production_read_settings(RegistryDefaults())
+96 |     config=production_market_config()
+97 |     original=read if origin=="read-settings" else read.clock_policy if origin=="read-policy" else config.clock_policy
+   |                                                                                                     ^^^^^^^^^^^^^^^^^
+98 |     field="spot_origin" if origin=="read-settings" else "sample_count"
+99 |     if bad in {"missing","paired"}:
+   |
+
+multiple-statements-on-one-line-colon: Multiple statements on one line (colon)
+   --> tests\unit\ctl\test_market_real_wiring.py:101:25
+    |
+ 99 |     if bad in {"missing","paired"}:
+100 |         original.__dict__.pop(field)
+101 |         if bad=="paired":original.__pydantic_fields_set__.discard(field)
+    |                         ^
+102 |     elif bad=="extra":original.__dict__["extra-original"]=1
+103 |     elif bad=="bool":original.__dict__["recv_window_ms" if origin=="read-settings" else "sample_count"]=True
+    |
+
+multiple-statements-on-one-line-colon: Multiple statements on one line (colon)
+   --> tests\unit\ctl\test_market_real_wiring.py:102:22
+    |
+100 |         original.__dict__.pop(field)
+101 |         if bad=="paired":original.__pydantic_fields_set__.discard(field)
+102 |     elif bad=="extra":original.__dict__["extra-original"]=1
+    |                      ^
+103 |     elif bad=="bool":original.__dict__["recv_window_ms" if origin=="read-settings" else "sample_count"]=True
+104 |     else:original.__dict__["ip_weight_fraction" if origin=="read-settings" else "degraded_fraction"]=Fraction(1,2)
+    |
+
+multiple-statements-on-one-line-colon: Multiple statements on one line (colon)
+   --> tests\unit\ctl\test_market_real_wiring.py:103:21
+    |
+101 |         if bad=="paired":original.__pydantic_fields_set__.discard(field)
+102 |     elif bad=="extra":original.__dict__["extra-original"]=1
+103 |     elif bad=="bool":original.__dict__["recv_window_ms" if origin=="read-settings" else "sample_count"]=True
+    |                     ^
+104 |     else:original.__dict__["ip_weight_fraction" if origin=="read-settings" else "degraded_fraction"]=Fraction(1,2)
+105 |     calls:list[str]=[]
+    |
+
+line-too-long: Line too long (108 > 100)
+   --> tests\unit\ctl\test_market_real_wiring.py:103:101
+    |
+101 |         if bad=="paired":original.__pydantic_fields_set__.discard(field)
+102 |     elif bad=="extra":original.__dict__["extra-original"]=1
+103 |     elif bad=="bool":original.__dict__["recv_window_ms" if origin=="read-settings" else "sample_count"]=True
+    |                                                                                                     ^^^^^^^^
+104 |     else:original.__dict__["ip_weight_fraction" if origin=="read-settings" else "degraded_fraction"]=Fraction(1,2)
+105 |     calls:list[str]=[]
+    |
+
+multiple-statements-on-one-line-colon: Multiple statements on one line (colon)
+   --> tests\unit\ctl\test_market_real_wiring.py:104:9
+    |
+102 |     elif bad=="extra":original.__dict__["extra-original"]=1
+103 |     elif bad=="bool":original.__dict__["recv_window_ms" if origin=="read-settings" else "sample_count"]=True
+104 |     else:original.__dict__["ip_weight_fraction" if origin=="read-settings" else "degraded_fraction"]=Fraction(1,2)
+    |         ^
+105 |     calls:list[str]=[]
+106 |     def forbidden(*_args:Any,**_kwargs:Any) -> Any:
+    |
+
+line-too-long: Line too long (114 > 100)
+   --> tests\unit\ctl\test_market_real_wiring.py:104:101
+    |
+102 |     elif bad=="extra":original.__dict__["extra-original"]=1
+103 |     elif bad=="bool":original.__dict__["recv_window_ms" if origin=="read-settings" else "sample_count"]=True
+104 |     else:original.__dict__["ip_weight_fraction" if origin=="read-settings" else "degraded_fraction"]=Fraction(1,2)
+    |                                                                                                     ^^^^^^^^^^^^^^
+105 |     calls:list[str]=[]
+106 |     def forbidden(*_args:Any,**_kwargs:Any) -> Any:
+    |
+
+multiple-statements-on-one-line-colon: Multiple statements on one line (colon)
+   --> tests\unit\ctl\test_real_wiring.py:439:27
+    |
+437 |     monkeypatch.setattr(wiring,"read_key",forbidden)
+438 |     def invoke() -> object:
+439 |         if entry=="public":return wiring.public_adapter(clock_samples=1)
+    |                           ^
+440 |         return wiring.read_adapter("unused-valid-label")
+441 |     with pytest.raises((TypeError,ValueError)):
+    |
+
+line-too-long: Line too long (114 > 100)
+   --> tests\unit\marketdata\test_clock_sync.py:390:101
+    |
+390 | def test_actual_single_stale_has_completion_backoff_and_only_stale_credit(monkeypatch:pytest.MonkeyPatch) -> None:
+    |                                                                                                     ^^^^^^^^^^^^^^
+391 |     case = _case()
+392 |     keeper = make_keeper(financial_case=case)
+    |
+
+line-too-long: Line too long (126 > 100)
+   --> tests\unit\marketdata\test_clock_sync.py:435:101
+    |
+435 | def test_real_round_install_then_stale_keeps_history_credit_without_success_timestamp(monkeypatch:pytest.MonkeyPatch) -> None:
+    |                                                                                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^
+436 |     case=_case()
+437 |     keeper =make_keeper(policy=ClockOffsetPolicy(sample_count=3),financial_case=case)
+    |
+
+line-too-long: Line too long (117 > 100)
+   --> tests\unit\marketdata\test_clock_sync.py:457:101
+    |
+455 |         monkeypatch.setattr(keeper.world.rest,"fetch_server_time",second_stale)
+456 |         report=await drive(keeper.world.driver,keeper.sync.measure_now(),0.1)
+457 |         assert (report.attempted,report.installed,report.stale_candidates,report.failed,report.rejected)==(2,1,1,0,0)
+    |                                                                                                     ^^^^^^^^^^^^^^^^^
+458 |         assert report.stop is OwnedRoundStop.OWNER_CHANGED
+459 |         assert keeper.sync.last_round_mono_ns ==previous_round
+    |
+
+line-too-long: Line too long (111 > 100)
+   --> tests\unit\marketdata\test_clock_sync.py:477:101
+    |
+477 | def test_actual_repeated_stale_uses_capped_backoff_not_network_failure(monkeypatch:pytest.MonkeyPatch) -> None:
+    |                                                                                                     ^^^^^^^^^^^
+478 |     case=_case()
+479 |     keeper=make_keeper(policy=ClockOffsetPolicy(sample_count=1),financial_case=case)
+    |
+
+multiple-statements-on-one-line-colon: Multiple statements on one line (colon)
+   --> tests\unit\marketdata\test_clock_sync.py:498:17
+    |
+496 |                 report=await drive(keeper.world.driver,keeper.sync.measure_now(),0.1)
+497 |                 assert report.stop is OwnedRoundStop.OWNER_CHANGED
+498 |             else:await drive(keeper.world.driver,keeper.sync.step(now),0.1)
+    |                 ^
+499 |             assert keeper.sync._next_attempt_ns==now+seconds*S
+500 |             assert keeper.owned.service.estimate().usable_for_signing
+    |
+
+line-too-long: Line too long (102 > 100)
+   --> tests\unit\marketdata\test_clock_sync.py:512:101
+    |
+512 | def test_clock_owner_invalidation_survives_failing_lag_mirror(monkeypatch:pytest.MonkeyPatch) -> None:
+    |                                                                                                     ^^
+513 |     keeper=make_keeper()
+514 |     async def initial() -> None:
+    |
+
+multiple-statements-on-one-line-colon: Multiple statements on one line (colon)
+   --> tests\unit\marketdata\test_clock_sync.py:520:47
+    |
+518 |     def fail(_estimate:object) -> None:raise error
+519 |     monkeypatch.setattr(keeper.lag,"set_estimate",fail)
+520 |     with pytest.raises(RuntimeError) as caught:keeper.sync.invalidate()
+    |                                               ^
+521 |     assert caught.value is error
+522 |     assert keeper.owned.owner.capture().snapshot.invalidated
+    |
+
+line-too-long: Line too long (116 > 100)
+   --> tests\unit\marketdata\test_hub_api.py:496:101
+    |
+496 | def test_public_invalidation_publishes_clock_before_a_throwing_book_restart(monkeypatch:pytest.MonkeyPatch) -> None:
+    |                                                                                                     ^^^^^^^^^^^^^^^^
+497 |     rig=make_hub()
+498 |     error=RuntimeError("synthetic book restart failure")
+    |
+
+multiple-statements-on-one-line-colon: Multiple statements on one line (colon)
+   --> tests\unit\marketdata\test_hub_api.py:506:55
+    |
+504 |         with monkeypatch.context() as patch:
+505 |             patch.setattr(rig.hub._sync,"restart_books",fail)
+506 |             with pytest.raises(RuntimeError) as caught:rig.hub.invalidate_all("real valid reason")
+    |                                                       ^
+507 |             assert caught.value is error
+508 |         after=rig.owned_clock.repository._capture_root()
+    |
+
+line-too-long: Line too long (122 > 100)
+   --> tests\unit\marketdata\test_hub_api.py:518:101
+    |
+518 | def test_changed_epoch_maintenance_publishes_clock_before_a_throwing_proof_mirror(monkeypatch:pytest.MonkeyPatch) -> None:
+    |                                                                                                     ^^^^^^^^^^^^^^^^^^^^^^
+519 |     rig=make_hub()
+520 |     error=RuntimeError("synthetic proof reset failure")
+    |
+
+multiple-statements-on-one-line-colon: Multiple statements on one line (colon)
+   --> tests\unit\marketdata\test_hub_api.py:529:55
+    |
+527 |         with monkeypatch.context() as patch:
+528 |             patch.setattr(rig.hub._reconciler,"reset",fail)
+529 |             with pytest.raises(RuntimeError) as caught:rig.hub._maintain(rig.clock.monotonic_ns())
+    |                                                       ^
+530 |             assert caught.value is error
+531 |         after=rig.owned_clock.repository._capture_root()
+    |
+
+Found 52 errors (13 fixed, 39 remaining).

@@ -1,0 +1,12 @@
+--- a/tests/unit/risk/test_owned_clock_source.py
++++ b/tests/unit/risk/test_owned_clock_source.py
+@@ -931,7 +931,8 @@
+ 
+     def shell(*args: Any, **kwargs: Any) -> Any:
+         assert actual.locked(), "invalidation must use latest references inside same lock"
+-        assert len(args) == 6
++        assert len(args) == 7
++        assert args[6] is latest.market
+         assert not kwargs
+         for index, field in enumerate(("head", "books", "receipts", "contexts", "records")):
+             assert args[index] is getattr(latest, field)

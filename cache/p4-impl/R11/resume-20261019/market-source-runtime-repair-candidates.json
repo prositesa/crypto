@@ -1,0 +1,47 @@
+{
+  "status": "CACHE_ONLY_CANDIDATES_NOT_APPLIED_OR_RUN",
+  "utc": "2026-10-20T03:30:04.051858+00:00",
+  "files": {
+    "tests/unit/risk/test_market_source.py": {
+      "before_sha256": "7f105d1edebbf698fd5be021e29bd78ea0514186e1607beef95d50ee24fd4a18",
+      "candidate_sha256": "785109e9f69033d7399c57e76b1678e1cf7d048c06714e9de2dcda8c52404be9",
+      "bytes": 14515,
+      "candidate": ".cache\\p4-impl\\R11\\resume-20261019\\market-source-runtime-repair-candidates\\tests\\unit\\risk\\test_market_source.py"
+    },
+    "tests/unit/marketdata/test_owned_source_values.py": {
+      "before_sha256": "7da32865bdf16802f2b15136a1df35f2e46a8cbc82de28ac49f1db4782c2a834",
+      "candidate_sha256": "76b7cb53c005fc02d495ea421183ba3077dd12be04f66b4b306d99aae10c697e",
+      "bytes": 37767,
+      "candidate": ".cache\\p4-impl\\R11\\resume-20261019\\market-source-runtime-repair-candidates\\tests\\unit\\marketdata\\test_owned_source_values.py"
+    }
+  },
+  "actual_windows_stdout": {
+    "path": ".cache\\p4-impl\\R11\\resume-20261019\\market-source-values-windows-a990d15eed5d4e2ab3eb58b144294217\\stdout.txt",
+    "sha256": "3d765d32e9ec6a42a609b3bb6d40a188cd729ae74f4df68d158837b7e3556604"
+  },
+  "preserved_actual_test_bytes": ".cache\\p4-impl\\R11\\resume-20261019\\market-source-test-history\\first-runtime-red-two-tests\\manifest.json",
+  "patch": {
+    "path": ".cache\\p4-impl\\R11\\resume-20261019\\market-source-runtime-repair-candidates.diff",
+    "sha256": "48ef7527e150a0cfea8089b662983784560d9e6823ce7716ab2a5d6775a9a786"
+  },
+  "static_parse": "both cache candidates syntax-valid; no product imports or functional calls",
+  "runtime_tests": 0,
+  "canonical_changes": 0,
+  "repairs": [
+    "Duplicate wrapper intentionally marks duplicate=True; compare true flag and exact original receipt, retaining no-source-pull/finance/minimal-reduction checks.",
+    "Move existing matching standby canary before real poll, after real depth buffering; settle actual supervisor prepare/begin_generation before requesting the real snapshot. Keep standby closure checks synchronous after snapshot_arrived, then advance existing1s for actual handover."
+  ],
+  "source_refs": [
+    "src/trader/marketdata/supervisor.py:858",
+    "src/trader/marketdata/supervisor.py:928",
+    "src/trader/marketdata/supervisor.py:945",
+    "src/trader/marketdata/snapshots.py:336",
+    "src/trader/marketdata/book_sync.py:734",
+    "src/trader/marketdata/book_sync.py:1176"
+  ],
+  "notes": [
+    "No fake request/direct begin_generation/new source operations, policy or implementation change.",
+    "Original first Windows818PASS4FAIL1deselected remains RED; no repair-runtime credit. Linux freeze remains active.",
+    "Two old clock Root-shape failures are outside this two-file cache patch and await root claim."
+  ]
+}

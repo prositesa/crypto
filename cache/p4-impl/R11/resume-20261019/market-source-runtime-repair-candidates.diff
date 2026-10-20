@@ -1,0 +1,72 @@
+--- a/tests/unit/risk/test_market_source.py
++++ b/tests/unit/risk/test_market_source.py
+@@ -376,7 +376,10 @@
+         raise AssertionError("a duplicate/reduction must not pull a new market source")
+ 
+     monkeypatch.setattr(type(world.source.reader), "capture", forbidden)
+-    assert repo.commit(prepared) == first
++    duplicate = repo.commit(prepared)
++    assert isinstance(duplicate, Committed)
++    assert duplicate.duplicate is True
++    assert duplicate.receipt == first.receipt
+     assert world.finance() == before
+     close_case = _close_case()
+     close = repo.commit(_close(repo, close_case))
+--- a/tests/unit/marketdata/test_owned_source_values.py
++++ b/tests/unit/marketdata/test_owned_source_values.py
+@@ -574,27 +574,12 @@
+             )
+             peer.push_text(json.dumps({"stream": stream, "data": data}))
+             await driver.settle()
+-            request = next(
+-                item
+-                for item in sync.poll(world.clock.monotonic_ns())
+-                if item.symbol == BTC and item.generation == standby.generation
+-            )
+-            sync.snapshot_arrived(
+-                request, SnapshotOutcome(snapshot=snapshot, fault=None, elapsed_ns=0)
+-            )
+-            assert world.hub._store.book_view(BTC, None) == original
+-            market = world.bundle.repository._capture_root().market
+-            assert market is not None
+-            assert _market_blocked(market, _SourceFamily.BOOK, (BTC,))
+-            assert world.source.writer.publish_book(BTC) is MarketSourcePublishStatus.STALE
+-            assert world.finance() == finance
+             record = world.hub._store.record(BTC)
+             assert record is not None
+             assert "bookTicker" in standby.source.canary
+-            # A matching native canary releases the actual rotation task. The
+-            # real generations.commit switches books and is itself a known
+-            # broad BOOK control; its child Root write must stale the original
+-            # pre-commit CONNECTION handover candidate rather than rebase it.
++            # The actual rotation waits for a matching canary before prepare
++            # marks this buffered standby generation live. Let that genuine
++            # path run before asking the real synchroniser for its request.
+             peer.push_text(
+                 json.dumps(
+                     {
+@@ -611,6 +596,24 @@
+                     }
+                 )
+             )
++            await driver.settle()
++            request = next(
++                item
++                for item in sync.poll(world.clock.monotonic_ns())
++                if item.symbol == BTC and item.generation == standby.generation
++            )
++            sync.snapshot_arrived(
++                request, SnapshotOutcome(snapshot=snapshot, fault=None, elapsed_ns=0)
++            )
++            assert world.hub._store.book_view(BTC, None) == original
++            market = world.bundle.repository._capture_root().market
++            assert market is not None
++            assert _market_blocked(market, _SourceFamily.BOOK, (BTC,))
++            assert world.source.writer.publish_book(BTC) is MarketSourcePublishStatus.STALE
++            assert world.finance() == finance
++            # The checks above are synchronous after snapshot_arrived, before
++            # the actual prepare poll can commit the ready generation. The
++            # native handover's BOOK child must then stale its CONNECTION.
+             await driver.seconds(1)
+             assert runner._current is standby
+             market = world.bundle.repository._capture_root().market

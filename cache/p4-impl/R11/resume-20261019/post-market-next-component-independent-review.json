@@ -1,6 +1,6 @@
 {
   "status": "READ_ONLY_NEXT_COMPONENT_INDEPENDENT_AUDIT_NOT_API_ADOPTION_OR_CODE_AUTHORIZATION",
-  "observed_utc": "2026-10-20T03:27:36.259946+00:00",
+  "observed_utc": "2026-10-20T03:29:56.068897+00:00",
   "proposal_sha256": "1888f9bccabd8ccfaf57952ee2c958a28fcbb832493ad36818abfe82b553f102",
   "source_pins": {
     ".cache/p4-design/PLAN.md": "d1f45747bcae2d9b73211983f8b0f1190d3dbaba6fc38404c6ffb63f2cb22ff6",
@@ -46,6 +46,12 @@
         "src/trader/admin/ctl/real_wiring.py:274",
         "src/trader/admin/ctl/real_wiring.py:307"
       ]
+    },
+    {
+      "fact": "R11 already explicitly plans an EPHEMERAL VirtualAccount AccountReader from paper.starting_equity_usd and optional static book. This supports an honest limited fresh-run component without inventing a settlement engine. Actual CLI wiring may remain separately unimplemented; the new owner still must construct and retain its own genesis within fixed native composition.",
+      "refs": [
+        ".cache/p4-design/PLAN.md:1141"
+      ]
     }
   ],
   "minimal_truthful_boundary": {
@@ -55,14 +61,15 @@
     "publication": "Prepare/revalidate all native inputs and derived graphs outside _publication, retain original predecessor, then one same-Root CAS/swap for common account state plus paired projections and associated provenance. Every current financial/clock/market root constructor carries the child; capture sameRoot then copy outside lock. No caller sequence/hash authority or source-aware alternate commit.",
     "state_authority": "Existing MemoryRiskRepository states constructor and PreparedDecision state_updates do not authenticate state history. A new owner cannot import an arbitrary risk state or independently reset an already-active book. Missing provenance stays unavailable/closed for increases; preserve genuine safety reductions.",
     "event_lineage": "When event support is added, exact book/venue/pool/event identity and ordered original inputs, before/result state, flow/outcome idempotence and private lineage must be owned by actual producer operations. Public DTO fields such as facts_seq/reconciled/clock_usable/whole_cover are outputs or supplied facts requiring provenance, never capability flags.",
-    "scope_limit": "No partial ENTRY profile or completeness token. Account producer alone does not supply missing risk filters/fees/brackets/ceilings/steps/authority/canary/quality corrected UTC/temporal69/P-prelude integration."
+    "scope_limit": "No partial ENTRY profile or completeness token. Account producer alone does not supply missing risk filters/fees/brackets/ceilings/steps/authority/canary/quality corrected UTC/temporal69/P-prelude integration.",
+    "config_originals": "Settings is a public dataclass and its type alone does not attest loader/actor validation. Actual composition must retain the existing build_settings/validated ConfigRow/default-registry path or explicit CLI scenario provenance; a donated Settings or HUMAN-labelled DTO is not a source capability. The first pure owned-genesis component need not implement all R12 commands, but must be labelled unwired where no actual application path consumes it."
   },
   "accounting_traps": [
     {
       "id": "NLA01",
       "finding": "E_v and E_mark require distinct retained histories. Guard E_v uses per-pool min(wallet,margin), while E_mark uses margin balance; R8 marked-equity HWM/day/closed-equity/reference state cannot substitute for virtual guard NAV/HWM/day.",
       "refs": [
-        "src/trader_domain/risk_book.py:440",
+        "src/trader_domain/risk_book.py:442",
         "src/trader_domain/risk_book.py:466",
         "src/trader_domain/risk_ceilings.py:643",
         ".cache/p4-design/PLAN.md:1649"
@@ -82,7 +89,7 @@
       "finding": "H1/cash holds are commitments, not posted virtual account settlement. Leave raw available balances raw, retain existing H once, keep undispatched own reservations out of PaperPendingEntry (documented dispatched-only). Do not deduct the same H in account projection and again in existing cash fence or count the same pending order twice.",
       "refs": [
         "src/trader_domain/risk_inputs.py:856",
-        "src/trader_domain/risk_ceilings.py:608",
+        "src/trader_domain/risk_ceilings.py:609",
         "src/trader/risk/memory_store.py:1058"
       ]
     },
@@ -90,7 +97,7 @@
       "id": "NLA04",
       "finding": "No fresh timestamp on reads. A ledger view must preserve actual last event/valuation observation; capture-now does not refresh it. Existing cash full-financial-epoch fence includes timestamps, so an actual financial projection change can legitimately close further admission until supported repricing; do not bypass it.",
       "refs": [
-        "src/trader/risk/memory_store.py:785",
+        "src/trader/risk/memory_store.py:806",
         "src/trader/risk/cash.py:1"
       ]
     },
@@ -98,19 +105,18 @@
       "id": "NLA05",
       "finding": "A zero-capital RiskState.start is not an available fresh account: NavLedger requires positive units/HWM. No capital/unknown mapping should remain uninitialized/unavailable, never fake1 or a zero-placeholder successful state.",
       "refs": [
-        "src/trader_domain/risk_state.py:158",
-        "src/trader_domain/risk_state.py:184",
-        "src/trader_domain/risk_state.py:400"
+        "src/trader_domain/risk_state.py:167",
+        "src/trader_domain/risk_state.py:178",
+        "src/trader_domain/risk_state.py:396"
       ]
     },
     {
       "id": "NLA06",
       "finding": "Future flow support has an exact representation seam: R8 units/NAV are Rational, whereas PaperVenueAccount hwm_nav/nav_units are Decimal. Nonterminating unitization cannot be silently rounded or aliased into guard originals. A flow-capable scope needs an explicit existing-rule-preserving projection/unsupported choice before coding that operation. This is not a blocker to an explicitly limited original genesis.",
       "refs": [
-        "src/trader_domain/risk_state.py:148",
-        "src/trader_domain/risk_state.py:164",
-        "src/trader_domain/risk_state.py:222",
-        "src/trader_domain/risk_ceilings.py:655"
+        "src/trader_domain/risk_state.py:154",
+        "src/trader_domain/risk_state.py:209",
+        "src/trader_domain/risk_ceilings.py:643"
       ]
     }
   ],
@@ -127,5 +133,11 @@
     "All current market functional legs remain root-owned and frozen. This audit creates no runtime source/ENTRY/P5/durability or fullR11 acceptance.",
     "Reviewer initially conflated deferred paper.seed with capital; corrected after verifying the actual registered starting-equity key. No product decision/default was changed."
   ],
-  "runtime_imports_tests_or_product_edits_by_reviewer": false
+  "runtime_imports_tests_or_product_edits_by_reviewer": false,
+  "precision_history": {
+    "prior_json_sha256": "57ce3e41c01c26e65fd2f0a8cee79e140b93daee608c199d880ec14e16825698",
+    "prior_md_sha256": "3e440fc773fe5ef978585375ccfc4e9ab3579bca91f6d6381631f19b3ebc7a72",
+    "history": ".cache\\p4-impl\\R11\\resume-20261019\\post-market-next-review-history\\initial-57ce3e41",
+    "delta": "Verified exact symbol starts, added actualR11 VirtualAccount clause and explicit publicSettings-vs-loader provenance boundary; no new product requirement or code."
+  }
 }

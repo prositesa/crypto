@@ -1,0 +1,65 @@
+{
+  "status": "PREPARED_AST_ONLY_NOT_EXECUTED",
+  "tests": [
+    "tests/unit/risk/test_market_source.py",
+    "tests/unit/marketdata/test_owned_source_values.py",
+    "tests/unit/risk/test_owned_clock_source.py"
+  ],
+  "expected_deselection": [],
+  "no_product_imports_or_tests": true,
+  "no_second_external_freeze": true,
+  "helpers": {
+    "windows": {
+      "path": ".cache\\p4-impl\\R11\\resume-20261019\\check_market_source_repair_windows.py",
+      "sha256": "f63a73aa6eecf9213f95e191e651bddd0fea51e96508218f0eee5b3d50405c22",
+      "original_path": ".cache\\p4-impl\\R11\\resume-20261019\\check_market_source_windows.py",
+      "original_sha256": "3945651cd7a9150b5a51b4b215bc410f31ad08d377ee87f7c3eb0d1888a902f8",
+      "original_unchanged": true,
+      "production_count": 23,
+      "auxiliary_count": 4,
+      "module_count": 3,
+      "external_pin_count": 30,
+      "selected_modules": [
+        "tests/unit/risk/test_market_source.py",
+        "tests/unit/marketdata/test_owned_source_values.py",
+        "tests/unit/risk/test_owned_clock_source.py"
+      ],
+      "expected_deselection": [],
+      "unchanged_functions_AST": [
+        "sha",
+        "write_new",
+        "pins"
+      ],
+      "identity_mapping_independent_of_pytest_success": true,
+      "fresh_unique_output_namespace": true,
+      "runtime_executed": false
+    },
+    "linux": {
+      "path": ".cache\\p4-impl\\R11\\resume-20261019\\check_market_source_repair_linux.py",
+      "sha256": "3c79e6239909eced0dd80a92ad2341f77741476aa20b488239398120f2d1f3b7",
+      "original_path": ".cache\\p4-impl\\R11\\resume-20261019\\check_market_source_linux.py",
+      "original_sha256": "4b55edde8d5ffa6b77b133928c58595ba6ae3ba7e54791a5575e840ea3f08de0",
+      "original_unchanged": true,
+      "production_count": 24,
+      "auxiliary_count": 4,
+      "module_count": 3,
+      "external_pin_count": 31,
+      "selected_modules": [
+        "tests/unit/risk/test_market_source.py",
+        "tests/unit/marketdata/test_owned_source_values.py",
+        "tests/unit/risk/test_owned_clock_source.py"
+      ],
+      "expected_deselection": [],
+      "unchanged_functions_AST": [
+        "sha",
+        "write_new",
+        "inventory",
+        "captured",
+        "owned_remove"
+      ],
+      "identity_mapping_independent_of_pytest_success": true,
+      "fresh_unique_output_namespace": true,
+      "runtime_executed": false
+    }
+  }
+}

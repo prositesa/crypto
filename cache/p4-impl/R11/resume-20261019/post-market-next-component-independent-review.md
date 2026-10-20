@@ -5,3 +5,5 @@ Keep one private ledger on the same Root and create both AccountState and PaperA
 Retain independent E_v and E_mark histories. The pure guard projector does not persist its new HWM/latches/rest; the owner must retain those transitions. Raw account cash must not also deduct undispatched H already held once by the existing fence. Future rational flow units versus Decimal paper fields need an explicit exact projection/unsupported decision.
 
 Choose concrete genesis/CLI precedence, pool allocation, finite event scope and genuine original-time/control producers before claiming code. No thresholds, wire/replay changes, settlement, partial ENTRY or fullR11 acceptance are proposed. Current runtime evidence work retains priority.
+
+R11 already plans an ephemeral VirtualAccount from that starting-equity key and optional static book (PLAN1141). A bounded fresh-genesis owner can precede full R12 CLI wiring, with unwired status explicit. Public Settings/Account/RiskState types do not themselves attest loader, actor or retained-history provenance; actual composition must own their construction.

@@ -1,0 +1,206 @@
+{
+  "status": "CLEAR_CACHE_READY_FOR_ACTUAL7_REVIEW",
+  "candidate_epoch": "v18 LF-only",
+  "raw_source_and_unique211_checked": true,
+  "reviewer": "worker_failure_review / 01a16039",
+  "final_bundle_sha256": "4542605c6c5399f638c8f5d4dc8f15a47f9344a6dd24f45c8da039cee2299328",
+  "final7_raw_pins": {
+    "src/trader/risk/paper_guard.py": "fd117486a23379e6d7edf72644a6a5fc9c44fb411cf1f44c788dc4d7a2c868e5",
+    "src/trader/risk/memory_store.py": "2af36487c4dfd88b51927f394e3f93f4e57d082faea7c3c723729563130fe9bf",
+    "src/trader/admin/ctl/virtual_account.py": "5dd894c99f2746ac1f1106ac4b74c97e4cb5348c39a4cbaf531698422025e40b",
+    "tests/unit/ctl/test_native_risk_policy_binding.py": "27ed5b60e81d5beca6f182c1b39260fa6c51d915a6bd103f32be7f0d5b1d62cf",
+    "tests/unit/ctl/test_paper_fee_wiring.py": "36cee57a2cf6aca61232894e6ef35702fe0f438d14150bf5ffa47fa85a444bcf",
+    "tests/unit/ctl/test_stage_a_wiring.py": "7adc200aa73d274aa39cec2f55ede16605441453384e8c24b3d62865ffee3d89",
+    "tests/unit/ctl/test_native_guard_policy_binding.py": "4cf5ed086951f1c294240cb2fa7488903ba50bf1f08a58acb7e4614d717513bd"
+  },
+  "independently_verified17_to18": {
+    "src/trader/risk/paper_guard.py": {
+      "v17_raw_sha256": "fd117486a23379e6d7edf72644a6a5fc9c44fb411cf1f44c788dc4d7a2c868e5",
+      "v18_raw_sha256": "fd117486a23379e6d7edf72644a6a5fc9c44fb411cf1f44c788dc4d7a2c868e5",
+      "CRLF_to_LF_only": true,
+      "whole_AST_including_locations_equal": true,
+      "same_host_compile_marshal_bytes_equal_without_execution": true,
+      "compiled_sha256": "9900817e7af1792bd05fca97f30249eab5d76c495db8c5fabbf634011038c2a3"
+    },
+    "src/trader/risk/memory_store.py": {
+      "v17_raw_sha256": "3a4e5bbe18f9bef84b0d004f9e55c28763159559a06d60177570d223b8806b8e",
+      "v18_raw_sha256": "2af36487c4dfd88b51927f394e3f93f4e57d082faea7c3c723729563130fe9bf",
+      "CRLF_to_LF_only": true,
+      "whole_AST_including_locations_equal": true,
+      "same_host_compile_marshal_bytes_equal_without_execution": true,
+      "compiled_sha256": "3d1558fc0da1f15f0a69af818219720a23097bdc31c8b93e1dcc0faa9e78eb43"
+    },
+    "src/trader/admin/ctl/virtual_account.py": {
+      "v17_raw_sha256": "ab4c56d70ac6a2f387a851374c2019ba5afa7769c2d421b70d076ab4845122e7",
+      "v18_raw_sha256": "5dd894c99f2746ac1f1106ac4b74c97e4cb5348c39a4cbaf531698422025e40b",
+      "CRLF_to_LF_only": true,
+      "whole_AST_including_locations_equal": true,
+      "same_host_compile_marshal_bytes_equal_without_execution": true,
+      "compiled_sha256": "249ef468923950b2dbd5a9bcbeadd136c2079bb6be8c824f87d9da282720a1a7"
+    },
+    "tests/unit/ctl/test_native_risk_policy_binding.py": {
+      "v17_raw_sha256": "ad5cb6ec0df4afa9d0a98ecf59cbe23a717bcf1a06795185901fca67930bd275",
+      "v18_raw_sha256": "27ed5b60e81d5beca6f182c1b39260fa6c51d915a6bd103f32be7f0d5b1d62cf",
+      "CRLF_to_LF_only": true,
+      "whole_AST_including_locations_equal": true,
+      "same_host_compile_marshal_bytes_equal_without_execution": true,
+      "compiled_sha256": "c7f15f599b3208a1d40476356e6da9159c9d984669a39c8c1b1b24287752fca8"
+    },
+    "tests/unit/ctl/test_paper_fee_wiring.py": {
+      "v17_raw_sha256": "9e3b0a8841d0c87adf9a7b88065ef98f14887c82e9cf0235daabf3a74ca7ab7b",
+      "v18_raw_sha256": "36cee57a2cf6aca61232894e6ef35702fe0f438d14150bf5ffa47fa85a444bcf",
+      "CRLF_to_LF_only": true,
+      "whole_AST_including_locations_equal": true,
+      "same_host_compile_marshal_bytes_equal_without_execution": true,
+      "compiled_sha256": "ead3992fc1ea45f82ff41dc62ba2076194ea6df89446b19a30302b9b7a25f59b"
+    },
+    "tests/unit/ctl/test_stage_a_wiring.py": {
+      "v17_raw_sha256": "dd2dde0b89c631c083b4a262597bdaddb0774204f060dd8ee1b2039a381f5c1b",
+      "v18_raw_sha256": "7adc200aa73d274aa39cec2f55ede16605441453384e8c24b3d62865ffee3d89",
+      "CRLF_to_LF_only": true,
+      "whole_AST_including_locations_equal": true,
+      "same_host_compile_marshal_bytes_equal_without_execution": true,
+      "compiled_sha256": "cd3b053cbe05883c05a8bb40705cb3f37626474921858522bb3306979a0f8d10"
+    },
+    "tests/unit/ctl/test_native_guard_policy_binding.py": {
+      "v17_raw_sha256": "4cf5ed086951f1c294240cb2fa7488903ba50bf1f08a58acb7e4614d717513bd",
+      "v18_raw_sha256": "4cf5ed086951f1c294240cb2fa7488903ba50bf1f08a58acb7e4614d717513bd",
+      "CRLF_to_LF_only": true,
+      "whole_AST_including_locations_equal": true,
+      "same_host_compile_marshal_bytes_equal_without_execution": true,
+      "compiled_sha256": "223a791989030476e627e14ad38b57c06690ecfbcf6ed7a7cfd98d653062b833"
+    }
+  },
+  "linked_previous_receipts_and_provenance": {
+    "guard-v2-peer-review-01a16039.json": "479eff67c3ffd7f61c261c10d201dba5d4f08dde53def6df491062ff261c665c",
+    "guard-v4-peer-delta-review-01a16039.json": "db37f815ca089acd33ca4aeef994951b3ee4a11d77160b5d24da02cee645bcbb",
+    "guard-v13-source-peer-review-01a16039.json": "e20eb0eb6667372d9f563c7fabdce756ce85ddb9c5809b3fad9b81c4bae1b950",
+    "guard-v14-independent-full-ast-peer-01a16039.json": "0409b1c5b90fbd92be31008e0be9d0f3ad63de6e02bd628688beb42c797551c9",
+    "guard-v14-source-test-peer-review-01a16039.json": "c64a39e442b2108cfefaea714931a62501e11513c4b8560317a5118224cf9548",
+    "guard-v14-terminal-red-peer-01a16039.json": "b1cc41581cd5a11d666c1e191af96ee580ebb5805ff14b34dc3cd38295d3de71",
+    "guard-v15-read-review-correction-01a16039.json": "4f188d3b3fe8d6f6954fcabe08476399e024837235e6a5a6911900ebd571b31b",
+    "guard-v17-fixture-delta-peer-01a16039.json": "766880728b3af76d4ec3a3e7e4fd310da0700de2a917ede8d5950adadc85f2ea",
+    "guard-v17-union211-runtime-peer-01a16039.json": "0650cc177a5c5944a37c60fb304eb516b8229857cd50828483ea607ad7c3b138",
+    "candidate-bundle-v17-pinned.json": "f59573c704d0dac867328f6831a02fc950fdb45276519e1c7d1f7b2e0d6205b8",
+    "candidate-bundle-v18-pinned.json": "4542605c6c5399f638c8f5d4dc8f15a47f9344a6dd24f45c8da039cee2299328",
+    "candidate-v18-LF-only-full-AST-bytecode-proof-v1.json": "4dc5c5a07299cce6ee0d2c6335e2f248e325b1b916b939d6b60d1331313db870",
+    "final-five-ruff-v17/receipt.json": "59844c48070262f598ede8e941bd3b1303ac3c4af2151bc4a91459b475e3adb3",
+    "guard-v17-final-five-ruff-provenance-addendum-v1.json": "1472a7c08b733969e24eaddcfddc240ec6dd6910d1c59248e77fada3f395f77e",
+    "statics-v18-final-five/receipt.json": "71faa72b96365f3ddf182cfabf4258fb781f93400e6a14d526ba595dd2e5cf6a",
+    "cache-v17-oldsource-causal1-audit-v1.json": "6bcb3b4e7ef3b90c0688d86be185bbdcfcae6a4dbfd81580ad1ca10ba84c0d62"
+  },
+  "verified_static_and_causal_raw_pins": {
+    "statics-v18-final-five\\0-check.stdout": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+    "statics-v18-final-five\\0-check.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "statics-v18-final-five\\0-format-check.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "statics-v18-final-five\\0-format-check.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "statics-v18-final-five\\1-check.stdout": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+    "statics-v18-final-five\\1-check.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "statics-v18-final-five\\1-format-check.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "statics-v18-final-five\\1-format-check.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "statics-v18-final-five\\2-check.stdout": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+    "statics-v18-final-five\\2-check.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "statics-v18-final-five\\2-format-check.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "statics-v18-final-five\\2-format-check.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "statics-v18-final-five\\3-check.stdout": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+    "statics-v18-final-five\\3-check.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "statics-v18-final-five\\3-format-check.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "statics-v18-final-five\\3-format-check.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "statics-v18-final-five\\4-check.stdout": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+    "statics-v18-final-five\\4-check.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "statics-v18-final-five\\4-format-check.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "statics-v18-final-five\\4-format-check.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "statics-v14\\paper_guard.py-imports.stdout": "90d73fcef331d69b8272dad09b7fe4525a4ca7cf82f4b3fc4784c733a3404bd2",
+    "statics-v14\\paper_guard.py-imports.stderr": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18",
+    "statics-v14\\paper_guard.py-format.stdout": "fd117486a23379e6d7edf72644a6a5fc9c44fb411cf1f44c788dc4d7a2c868e5",
+    "statics-v14\\paper_guard.py-format.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "statics-v14\\paper_guard.py-check.stdout": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+    "statics-v14\\paper_guard.py-check.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "statics-v14\\paper_guard.py-format-check.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "statics-v14\\paper_guard.py-format-check.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "statics-v17\\format.stdout": "4cf5ed086951f1c294240cb2fa7488903ba50bf1f08a58acb7e4614d717513bd",
+    "statics-v17\\format.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "statics-v17\\check.stdout": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+    "statics-v17\\check.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "statics-v17\\format-check.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "statics-v17\\format-check.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "statics-v17\\mypy.stdout": "8e63ae22e8213e327a5e9cbd584067681681bd8ef7f25c869877887ccdcfc4ff",
+    "statics-v17\\mypy.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "mypy-v14\\mypy.stdout": "e2702f9afc4c0f80ff1e8624f77af7a7d2689ca184512114aae5967a76229ba8",
+    "mypy-v14\\mypy.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "statics-v14/receipt.json": "8e378ba1a76628e2940cf52c9da5eca7859f0beb1af43dc6fcfdcf5f69ce9362",
+    "statics-v17/receipt.json": "5aa4fb60eb59c09631f73f461b152053ef45b78e95a912773888d2126014464e",
+    "mypy-v14/receipt.json": "a565c5fca6683d6768e985c9b80a136cf77194e9c1916996959ccd2c5ebdd75b",
+    ".cache\\linux-gate\\R11-GUARD-BINDING-ORIGINALSOURCE-CAUSAL1\\run-0001\\run.log": "b0f14b7e39454279652eb1885f2794ffd26f7f86a62eb9d1e8a724d6f9b4adfb",
+    ".cache\\linux-gate\\R11-GUARD-BINDING-ORIGINALSOURCE-CAUSAL1\\run-0001\\summary.json": "80c2afb384d8ce39337c8a39a6d0d6ba8abbcff40c2bdbbad583a2656a736bae",
+    ".cache\\p4-impl\\R11\\resume-20261019\\native-guard-policy-binding-v1\\causal1-host-start-v1.json": "cda2a88a78845fa4fce1324c871b73f71ae763fea1be1471b72535da80c91d26",
+    ".cache\\p4-impl\\R11\\resume-20261019\\native-guard-policy-binding-v1\\causal1-host-result-v1.json": "5df54f0ebfc766584df5b67f5c8a23e5b297bc7de7dc394f458d1e1afdad1ab2",
+    ".cache\\p4-impl\\R11\\resume-20261019\\native-guard-policy-binding-v1\\run_causal1_linux_v17.py": "f3428f5d228b3ac8514be0f73fbbf765ca7760a46dba45ea17339d525f56658b",
+    ".cache\\p4-impl\\R11\\resume-20261019\\native-guard-policy-binding-v1\\run_causal1_host_v17.py": "479fa2811e0382f9d0f7a8f962870996da7efb544d254f51ba41e9c7c9bceda1"
+  },
+  "source_and_old_mechanisms": "Read-reviewed source repairs and whole original source3/fixture3 AST with closed count-checked declared exceptions; original29 validator/read/control/finalizer/current_reason/financial-anchor functions exact except one cell init insertion. Initial _prepare capture/bind and private association field only; Prepared and original financial/context/cash/audit/reservation/Memory prepare semantics retained. Whole7 AST including locations and same-host compile code bytes independently equal17 to18 without code execution.",
+  "runtime_scope": {
+    "observed_v17_repaired159": 159,
+    "observed_v14_52_with_precise_reuse_proof": 52,
+    "unique_disjoint_ids": 211,
+    "counts_by_module": {
+      "tests/unit/ctl/test_native_risk_config_source.py": 35,
+      "tests/unit/ctl/test_stage_a_wiring.py": 47,
+      "tests/unit/ctl/test_native_guard_policy_binding.py": 56,
+      "tests/unit/ctl/test_paper_fee_wiring.py": 28,
+      "tests/unit/ctl/test_native_risk_policy_binding.py": 38,
+      "tests/unit/ctl/test_paper_guard_wiring.py": 7
+    },
+    "runtime211_executed_on_v18": false,
+    "causal1_executed_on_v18": false,
+    "rule": "All actual runtime and causal evidence stays attached to original v14/v17 byte pins. Root explicitly allows LF-only semantic reuse solely for proposing actual18 adoption. No cached18 pytest run or acceptance is inferred."
+  },
+  "causal1": {
+    "case": "tests/unit/ctl/test_native_guard_policy_binding.py::test_valid_math_cannot_donate_a_different_guard_operand[headroom-PAPER]",
+    "actual_original_source_report": {
+      "exit_status": 1,
+      "outcomes": {
+        "failed": 1
+      },
+      "deselected": 0,
+      "failures": [
+        {
+          "id": "tests/unit/ctl/test_native_guard_policy_binding.py::test_valid_math_cannot_donate_a_different_guard_operand[headroom-PAPER]",
+          "kind": "failed",
+          "fingerprint": "e9822b69a8acf0884d25a6c13e0a7a0e62f6d61cec6436b1cd844d524fd6eb8e",
+          "lines": [
+            "E   Failed: DID NOT RAISE InvalidCommit"
+          ]
+        }
+      ],
+      "skips": {}
+    },
+    "inner_canonical_sha256": "2bac9650784e3b216b5070677f4f8494c8c0a9e9dca4af1edb9992039b4ca563",
+    "same_case_passes_candidate_runtime17": true,
+    "meaning": "Genuine normal derive/evaluate/independent-verify approval reached failed InvalidCommit-refusal expectation on original source3 with final tests4 only. It is a functional old-source RED, not import/setup/collection error. Demonstrates sensitivity of this one selected binding mismatch, not every code path."
+  },
+  "format_provenance_correction": "The old reused_other5_exact_v12 label was false bytewise (LF versus CRLF). Literal final17 raw format checks were RED5 and remain RED.18 changes only those five line endings. Fresh10 exact-byte Ruff check/format-check PASS18 resolves it; guard and matrix bytes are unchanged and their raw static evidence is reused exactly. No LF-check is relabelled execution on CRLF.",
+  "statics_scope": "Fresh10 final18 five-file Ruff/format checks, exact-byte guard/matrix raw static reuse, and recorded strict shadow checks (seven targets14 plus final affected test17) linked; strict semantic reuse follows whole-AST/compile equivalence only. No full-project lint/typecheck acceptance.",
+  "preservation": {
+    "independent_actual968_named_extra_inventory969_exact_now": true,
+    "independent_same_existing_memory2_exact_now": true,
+    "old_v2_v4_nonclear_v14_red_v15_correction_v17_format_red_preserved": true,
+    "old_candidate17_kept": true,
+    "container_work_before_after_is_pinned_driver_attestation_not_direct_post_teardown_read": {
+      "work_overlay969_exact_after": true,
+      "readonly_source968_exact_after": true,
+      "hash_only_ignored_extra_stable": true,
+      "candidate7_exact_after": true
+    }
+  },
+  "next_required_by_root": "Root-owned actual7 adoption review using18 pins, then actual18 statics7 and complete actual211. Authoritative whole gate and phase completion remain separate. Root17 adoption helpers were prepared and superseded, never run; this peer performs no adoption.",
+  "limits": [
+    "Cache-only independent local raw/source/AST/compile audit; no candidate code execution/import, tests, statics reruns, vendor/SSH, actual source, docs, memory, git or manifest writes.",
+    "No arbitrary FunctionType/closure-cell/full private graph rewrite isolation, caller-created source authority, or native live temporal/ENTRY authority claimed.",
+    "raw_source_and_unique211_checked means final18 raw pins plus historical observed unique211 provenance were checked; it does not mean211 tests ran on18."
+  ],
+  "actual_adoption_performed": false,
+  "actual_v18_tests_accepted": false,
+  "authoritative_gate_accepted": false,
+  "helper_sha256": "c44a82d2afa4f60f36b1480ff2f910e3e50c7cc7325100b3d3c02939c8503154"
+}

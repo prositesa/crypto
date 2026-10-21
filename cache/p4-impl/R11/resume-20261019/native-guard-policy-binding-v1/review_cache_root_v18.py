@@ -102,7 +102,7 @@ proof_pins.update({
 assert all(sha(here/name) == digest for name,digest in proof_pins.items())
 
 lf_path = here/'candidate-v18-LF-only-full-AST-bytecode-proof-v1.json'
-ruff_path = here/'final-five-ruff-v18/receipt.json'
+ruff_path = here/'statics-v18-final-five/receipt.json'
 assert sha(lf_path) == '4dc5c5a07299cce6ee0d2c6335e2f248e325b1b916b939d6b60d1331313db870'
 assert sha(ruff_path) == '71faa72b96365f3ddf182cfabf4258fb781f93400e6a14d526ba595dd2e5cf6a'
 lf,ruff = json.loads(lf_path.read_text()),json.loads(ruff_path.read_text())
@@ -121,7 +121,7 @@ for index,row in enumerate(ruff['checks']):
     group = index//2
     for stream in ['stdout','stderr']:
         assert sha(ruff_path.parent/(str(group)+'-'+row['step']+'.'+stream)) == row[stream+'_sha256']
-proof_pins.update({lf_path.name:sha(lf_path),'final-five-ruff-v18/receipt.json':sha(ruff_path)})
+proof_pins.update({lf_path.name:sha(lf_path),'statics-v18-final-five/receipt.json':sha(ruff_path)})
 
 out = here/'cache-v18-root-completed-review-01a16039.json'
 assert not out.exists()

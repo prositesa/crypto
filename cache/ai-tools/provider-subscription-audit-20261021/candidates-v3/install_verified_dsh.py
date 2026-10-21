@@ -146,7 +146,9 @@ class Deadline:
     def phase(self, identifier):
         self.remaining()
         self.phase_id = identifier
-        self.phases.append({"phase": identifier, "elapsed_seconds": round(self.clock() - self.started, 3)})
+        self.phases.append(
+            {"phase": identifier, "elapsed_seconds": round(self.clock() - self.started, 3)}
+        )
 
     def remaining(self, cap=None):
         result = self.end - self.clock()
@@ -227,9 +229,11 @@ def copy_staged(home, spec, target, deadline):
     parent = home / "ai-setup"
     require_directory(parent, create=False)
     source = parent / WHEEL_NAME
-    if source.is_symlink():
-        raise InstallError("staged wheel symlink refused")
-    descriptor = os.open(source, os.O_RDONLY | getattr(os, "O_NOFOLLOW", 0))
+    if not stat.S_ISREG(source.lstat().st_mode):
+        raise InstallError("staged wheel must be a regular non-symlink file")
+    descriptor = os.open(
+        source, os.O_RDONLY | getattr(os, "O_NOFOLLOW", 0) | getattr(os, "O_NONBLOCK", 0)
+    )
     with os.fdopen(descriptor, "rb") as stream:
         before = os.fstat(stream.fileno())
         if not stat.S_ISREG(before.st_mode) or before.st_size != spec.size:
@@ -245,8 +249,12 @@ def copy_staged(home, spec, target, deadline):
                 value.update(block)
                 output.write(block)
         after = os.fstat(stream.fileno())
-        if (count != spec.size or value.hexdigest() != spec.sha256
-                or not os.path.samestat(before, after) or after.st_size != spec.size):
+        if (
+            count != spec.size
+            or value.hexdigest() != spec.sha256
+            or not os.path.samestat(before, after)
+            or after.st_size != spec.size
+        ):
             raise InstallError("staged wheel changed or hash mismatched")
 
 
@@ -642,6 +650,7 @@ def main():
             else:
                 home = Path.home()
                 if arguments.install_staged:
+
                     def staged(spec, target, budget):
                         copy_staged(home, spec, target, budget)
 
@@ -650,6 +659,7 @@ def main():
                     operation = install if arguments.install else check_installed
                     result = operation(home, spec=spec, deadline=deadline)
             result["phases"] = deadline.phases
+            result["elapsed_seconds"] = round(deadline.clock() - deadline.started, 3)
             print(json.dumps(result, sort_keys=True))
     except (
         InstallError,
@@ -659,9 +669,19 @@ def main():
         subprocess.SubprocessError,
     ) as error:
         # Error class only: never echo environment, credentials, or subprocess text.
-        print(json.dumps({"status": "failed", "error": type(error).__name__,
-                          "phase": deadline.phase_id if deadline is not None else "start",
-                          "phases": deadline.phases if deadline is not None else []}))
+        print(
+            json.dumps(
+                {
+                    "status": "failed",
+                    "error": type(error).__name__,
+                    "phase": deadline.phase_id if deadline is not None else "start",
+                    "phases": deadline.phases if deadline is not None else [],
+                    "elapsed_seconds": round(deadline.clock() - deadline.started, 3)
+                    if deadline is not None
+                    else 0,
+                }
+            )
+        )
         return 1
     return 0
 

@@ -11,6 +11,7 @@ import contextlib
 import ctypes
 import hashlib
 import json
+import math
 import os
 import platform
 import selectors
@@ -634,8 +635,7 @@ def install(
 def small_json(path):
     """Read one bounded regular metadata file without following a final symlink."""
     info = path.lstat()
-    if (not stat.S_ISREG(info.st_mode) or info.st_size > JOB_LIMIT
-            or info.st_uid != os.getuid()):
+    if not stat.S_ISREG(info.st_mode) or info.st_size > JOB_LIMIT or info.st_uid != os.getuid():
         raise InstallError("foreign job metadata")
     descriptor = os.open(path, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK)
     with os.fdopen(descriptor, "rb") as stream:
@@ -669,9 +669,14 @@ def process_identity(pid):
     if len(raw) > 8192:
         raise InstallError("unexpected process metadata")
     fields = raw.rsplit(")", 1)[1].split()
-    return {"pid": pid, "uid": base.stat().st_uid, "start_ticks": int(fields[19]),
-            "pgid": int(fields[2]), "sid": int(fields[3]),
-            "boot_id": Path("/proc/sys/kernel/random/boot_id").read_text(encoding="ascii").strip()}
+    return {
+        "pid": pid,
+        "uid": base.stat().st_uid,
+        "start_ticks": int(fields[19]),
+        "pgid": int(fields[2]),
+        "sid": int(fields[3]),
+        "boot_id": Path("/proc/sys/kernel/random/boot_id").read_text(encoding="ascii").strip(),
+    }
 
 
 @contextlib.contextmanager
@@ -706,37 +711,66 @@ def owned_job(home):
     directory = home / "ai-setup" / JOB_NAME
     require_directory(directory.parent, create=False)
     info = directory.lstat()
-    if (not stat.S_ISDIR(info.st_mode) or info.st_uid != os.getuid()
-            or stat.S_IMODE(info.st_mode) != 0o700):
+    if (
+        not stat.S_ISDIR(info.st_mode)
+        or info.st_uid != os.getuid()
+        or stat.S_IMODE(info.st_mode) != 0o700
+    ):
         raise InstallError("foreign job directory")
-    allowed = {"job.json", "worker.json", "lock", "result.json",
-               "job.json.pending", "worker.json.pending", "result.json.pending"}
+    allowed = {
+        "job.json",
+        "worker.json",
+        "lock",
+        "result.json",
+        "job.json.pending",
+        "worker.json.pending",
+        "result.json.pending",
+    }
     if any(path.name not in allowed or path.is_symlink() for path in directory.iterdir()):
         raise InstallError("foreign job directory contents")
     record = small_json(directory / "job.json")
-    expected = {"owner": JOB_OWNER, "version": VERSION, "source_sha256": source_identity(home),
-                "source_name": WORKER_NAME, "wheel_sha256": WHEEL_SHA, "wheel_size": WHEEL_SIZE}
-    if (not isinstance(record, dict) or any(record.get(k) != v for k, v in expected.items())
-            or set(record) != set(expected) | {"job_id", "started_monotonic"}
-            or type(record["job_id"]) is not str or len(record["job_id"]) != 32
-            or type(record["started_monotonic"]) not in (int, float)):
+    expected = {
+        "owner": JOB_OWNER,
+        "version": VERSION,
+        "source_sha256": source_identity(home),
+        "source_name": WORKER_NAME,
+        "wheel_sha256": WHEEL_SHA,
+        "wheel_size": WHEEL_SIZE,
+    }
+    if (
+        not isinstance(record, dict)
+        or any(record.get(k) != v for k, v in expected.items())
+        or set(record) != set(expected) | {"job_id", "started_monotonic"}
+        or type(record["job_id"]) is not str
+        or len(record["job_id"]) != 32
+        or any(c not in "0123456789abcdef" for c in record["job_id"])
+        or type(record["started_monotonic"]) not in (int, float)
+        or not math.isfinite(record["started_monotonic"])
+    ):
         raise InstallError("foreign job owner record")
     return directory, record
 
 
 def terminal_valid(result, owner):
-    if (not isinstance(result, dict) or result.get("owner") != JOB_OWNER
-            or result.get("job_id") != owner["job_id"]
-            or result.get("source_sha256") != owner["source_sha256"]
-            or result.get("wheel_sha256") != WHEEL_SHA
-            or result.get("status") not in ("JOB_SUCCEEDED", "JOB_FAILED", "JOB_START_FAILED")):
+    if (
+        not isinstance(result, dict)
+        or result.get("owner") != JOB_OWNER
+        or result.get("job_id") != owner["job_id"]
+        or result.get("source_sha256") != owner["source_sha256"]
+        or result.get("wheel_sha256") != WHEEL_SHA
+        or result.get("status") not in ("JOB_SUCCEEDED", "JOB_FAILED", "JOB_START_FAILED")
+    ):
         return False
     if result["status"] == "JOB_SUCCEEDED":
         first, last = result.get("install"), result.get("verification")
-        return (isinstance(first, dict) and first.get("status") in ("installed", "verified")
-                and isinstance(last, dict) and last.get("status") == "verified"
-                and first.get("binary_sha256") == FILES[BINARY][1]
-                and last.get("binary_sha256") == FILES[BINARY][1])
+        return (
+            isinstance(first, dict)
+            and first.get("status") in ("installed", "verified")
+            and isinstance(last, dict)
+            and last.get("status") == "verified"
+            and first.get("binary_sha256") == FILES[BINARY][1]
+            and last.get("binary_sha256") == FILES[BINARY][1]
+        )
     return True
 
 
@@ -751,29 +785,48 @@ def staged_job_status(home, *, identity_reader=process_identity):
                 raise InstallError("invalid terminal job receipt")
             return result
         worker = small_json(directory / "worker.json")
-        if (not isinstance(worker, dict) or set(worker) != {"job_id", "identity"}
-                or worker["job_id"] != owner["job_id"] or not isinstance(worker["identity"], dict)):
+        if (
+            not isinstance(worker, dict)
+            or set(worker) != {"job_id", "identity"}
+            or worker["job_id"] != owner["job_id"]
+            or not isinstance(worker["identity"], dict)
+        ):
             raise InstallError("invalid worker identity")
         expected = worker["identity"]
-        if (type(expected.get("pid")) is not int or expected.get("uid") != os.getuid()
-                or expected.get("pgid") != expected["pid"] or expected.get("sid") != expected["pid"]
-                or identity_reader(expected["pid"]) != expected):
+        if (
+            type(expected.get("pid")) is not int
+            or expected.get("uid") != os.getuid()
+            or expected.get("pgid") != expected["pid"]
+            or expected.get("sid") != expected["pid"]
+            or identity_reader(expected["pid"]) != expected
+        ):
             raise InstallError("worker identity is not live")
         try:
             with job_lock(directory / "lock"):
                 pass
         except BlockingIOError:
-            return {"status": "JOB_RUNNING", "job_id": owner["job_id"],
-                    "phase": "owned-worker-live", "source_sha256": owner["source_sha256"]}
+            return {
+                "status": "JOB_RUNNING",
+                "job_id": owner["job_id"],
+                "phase": "owned-worker-live",
+                "source_sha256": owner["source_sha256"],
+            }
         raise InstallError("no worker owns the job lock")
     except (OSError, ValueError, InstallError, KeyError, IndexError):
         return {"status": "JOB_UNKNOWN", "phase": "unconfirmed-metadata-or-worker"}
 
 
 def start_worker(argv, *, cwd, env):
-    process = subprocess.Popen(argv, cwd=cwd, env=env, stdin=subprocess.DEVNULL,
-                               stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
-                               start_new_session=True, close_fds=True)
+    process = subprocess.Popen(
+        argv,
+        cwd=cwd,
+        env=env,
+        stdin=subprocess.DEVNULL,
+        stdout=subprocess.DEVNULL,
+        stderr=subprocess.DEVNULL,
+        start_new_session=True,
+        close_fds=True,
+    )
     return process.pid
 
 
@@ -785,38 +838,82 @@ def start_staged_job(home, *, launcher=start_worker, identity_reader=process_ide
         directory.mkdir(mode=0o700)
     except FileExistsError:
         return staged_job_status(home, identity_reader=identity_reader)
-    owner = {"owner": JOB_OWNER, "version": VERSION, "source_sha256": source_sha,
-             "source_name": WORKER_NAME, "wheel_sha256": WHEEL_SHA, "wheel_size": WHEEL_SIZE,
-             "job_id": uuid.uuid4().hex, "started_monotonic": time.monotonic()}
+    owner = {
+        "owner": JOB_OWNER,
+        "version": VERSION,
+        "source_sha256": source_sha,
+        "source_name": WORKER_NAME,
+        "wheel_sha256": WHEEL_SHA,
+        "wheel_size": WHEEL_SIZE,
+        "job_id": uuid.uuid4().hex,
+        "started_monotonic": time.monotonic(),
+    }
     publish_json(directory / "job.json", owner)
-    descriptor = os.open(directory / "lock", os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW, 0o600)
+    descriptor = os.open(
+        directory / "lock", os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW, 0o600
+    )
     os.close(descriptor)
     env = {"PATH": "/usr/local/bin:/usr/bin:/bin"}
     if "HOME" in os.environ:
         env["HOME"] = os.environ["HOME"]
     try:
-        pid = launcher([sys.executable, "-I", "-S", "-B", str(home / "ai-setup" / WORKER_NAME),
-                        "--run-staged-install-job"], cwd=home / "ai-setup", env=env)
+        pid = launcher(
+            [
+                sys.executable,
+                "-I",
+                "-S",
+                "-B",
+                str(home / "ai-setup" / WORKER_NAME),
+                "--run-staged-install-job",
+            ],
+            cwd=home / "ai-setup",
+            env=env,
+        )
         identity = identity_reader(pid)
-        if (identity.get("pid") != pid or identity.get("uid") != os.getuid()
-                or identity.get("pgid") != pid or identity.get("sid") != pid):
+        if (
+            identity.get("pid") != pid
+            or identity.get("uid") != os.getuid()
+            or identity.get("pgid") != pid
+            or identity.get("sid") != pid
+        ):
             raise InstallError("new worker identity unavailable")
         publish_json(directory / "worker.json", {"job_id": owner["job_id"], "identity": identity})
-        return {"status": "JOB_STARTED", "job_id": owner["job_id"],
-                "source_sha256": source_sha, "install_budget_seconds": 900,
-                "verification_budget_seconds": 90, "installed": False}
+        return {
+            "status": "JOB_STARTED",
+            "job_id": owner["job_id"],
+            "source_sha256": source_sha,
+            "install_budget_seconds": 900,
+            "verification_budget_seconds": 90,
+            "installed": False,
+        }
     except (OSError, ValueError, InstallError) as error:
-        result = {"status": "JOB_START_FAILED", "owner": JOB_OWNER, "job_id": owner["job_id"],
-                  "source_sha256": source_sha, "wheel_sha256": WHEEL_SHA,
-                  "phase": "worker-launch-or-identity", "error": type(error).__name__,
-                  "install": None, "verification": None}
+        result = {
+            "status": "JOB_START_FAILED",
+            "owner": JOB_OWNER,
+            "job_id": owner["job_id"],
+            "source_sha256": source_sha,
+            "wheel_sha256": WHEEL_SHA,
+            "phase": "worker-launch-or-identity",
+            "error": type(error).__name__,
+            "install": None,
+            "verification": None,
+        }
         publish_json(directory / "result.json", result)
         return result
 
 
-def run_staged_job(home, *, install_action=install, check_action=check_installed,
-                   identity_reader=process_identity, install_budget=900, check_budget=90):
+def run_staged_job(
+    home,
+    *,
+    install_action=install,
+    check_action=check_installed,
+    identity_reader=process_identity,
+    install_budget=900,
+    check_budget=90,
+):
     """Private worker: one exclusive job, install900 then independent check90."""
+    if not (0 < install_budget <= 900 and 0 < check_budget <= 90):
+        raise InstallError("worker budget outside fixed maximum")
     directory, owner = owned_job(home)
     until = time.monotonic() + 5
     while not (directory / "worker.json").exists() and time.monotonic() < until:
@@ -833,9 +930,12 @@ def run_staged_job(home, *, install_action=install, check_action=check_installed
         try:
             spec = Spec(URL, WHEEL_SIZE, WHEEL_SHA, FILES)
             with hard_deadline(install_budget) as deadline:
-                first = install_action(home, spec=spec, deadline=deadline,
-                                       downloader=lambda spec, target, budget:
-                                       copy_staged(home, spec, target, budget))
+                first = install_action(
+                    home,
+                    spec=spec,
+                    deadline=deadline,
+                    downloader=lambda spec, target, budget: copy_staged(home, spec, target, budget),
+                )
             first["phases"] = deadline.phases
             first["elapsed_seconds"] = round(deadline.clock() - deadline.started, 3)
             phase = "verification"
@@ -845,13 +945,23 @@ def run_staged_job(home, *, install_action=install, check_action=check_installed
             last["elapsed_seconds"] = round(deadline.clock() - deadline.started, 3)
             result = {"status": "JOB_SUCCEEDED", "install": first, "verification": last}
         except BaseException as error:
-            result = {"status": "JOB_FAILED", "install": first, "verification": last,
-                      "error": type(error).__name__, "operation": phase,
-                      "phase": deadline.phase_id if deadline is not None else phase,
-                      "phases": deadline.phases if deadline is not None else []}
-        result.update(owner=JOB_OWNER, job_id=owner["job_id"], source_sha256=owner["source_sha256"],
-                      wheel_sha256=WHEEL_SHA, install_budget_seconds=install_budget,
-                      verification_budget_seconds=check_budget)
+            result = {
+                "status": "JOB_FAILED",
+                "install": first,
+                "verification": last,
+                "error": type(error).__name__,
+                "operation": phase,
+                "phase": deadline.phase_id if deadline is not None else phase,
+                "phases": deadline.phases if deadline is not None else [],
+            }
+        result.update(
+            owner=JOB_OWNER,
+            job_id=owner["job_id"],
+            source_sha256=owner["source_sha256"],
+            wheel_sha256=WHEEL_SHA,
+            install_budget_seconds=install_budget,
+            verification_budget_seconds=check_budget,
+        )
         if not terminal_valid(result, owner):
             result.update(status="JOB_FAILED", error="InvalidReceipt", phase="terminal-validation")
         publish_json(directory / "result.json", result)

@@ -14,6 +14,7 @@ import tempfile
 import time
 import unittest
 import zipfile
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from unittest.mock import patch
 
@@ -675,6 +676,214 @@ class InstallerTests(unittest.TestCase):
         self.assertEqual(deadline.phase_id, "wheel-acquire")
         self.assertEqual(self.calls, [])
         self.assert_unpublished()
+
+
+@unittest.skipUnless(os.name == "posix", "async job metadata and flock are Linux/POSIX-only")
+class AsyncJobTests(unittest.TestCase):
+    """Synthetic job lifecycle only; no successful vendor, account or model proof."""
+
+    def setUp(self):
+        self.temporary = tempfile.TemporaryDirectory()
+        self.addCleanup(self.temporary.cleanup)
+        self.home = Path(self.temporary.name)
+        self.setup = self.home / "ai-setup"
+        self.setup.mkdir()
+        self.script = self.setup / installer.WORKER_NAME
+        self.script.write_bytes(MODULE_PATH.read_bytes())
+        self.job = self.setup / installer.JOB_NAME
+        self.launches = []
+
+    def identity(self, pid):
+        return {
+            "pid": pid,
+            "uid": os.getuid(),
+            "start_ticks": 42,
+            "pgid": pid,
+            "sid": pid,
+            "boot_id": "synthetic-unit-test-boot",
+        }
+
+    def launcher(self, argv, *, cwd, env):
+        self.launches.append((argv, cwd, dict(env)))
+        self.assertEqual(cwd, self.setup)
+        self.assertEqual(
+            argv, [sys.executable, "-I", "-S", "-B", str(self.script), "--run-staged-install-job"]
+        )
+        self.assertEqual(set(env), {"PATH", "HOME"} if "HOME" in os.environ else {"PATH"})
+        if "HOME" in os.environ:
+            self.assertEqual(env["HOME"], os.environ["HOME"])
+        return os.getpid()
+
+    def prepare(self):
+        return installer.start_staged_job(
+            self.home, launcher=self.launcher, identity_reader=self.identity
+        )
+
+    def installed(self, _home, **kwargs):
+        self.assertGreater(kwargs["deadline"].remaining(), 800)
+        return {
+            "status": "installed",
+            "version": installer.VERSION,
+            "binary_sha256": installer.FILES[installer.BINARY][1],
+        }
+
+    def verified(self, _home, **kwargs):
+        self.assertLessEqual(kwargs["deadline"].remaining(), 90)
+        return {
+            "status": "verified",
+            "version": installer.VERSION,
+            "binary_sha256": installer.FILES[installer.BINARY][1],
+        }
+
+    def run_job(self, **overrides):
+        options = {
+            "install_action": self.installed,
+            "check_action": self.verified,
+            "identity_reader": self.identity,
+        }
+        options.update(overrides)
+        return installer.run_staged_job(self.home, **options)
+
+    def test_started_is_not_success_and_duplicate_start_never_relaunches(self):
+        result = self.prepare()
+        self.assertEqual(result["status"], "JOB_STARTED")
+        self.assertIs(result["installed"], False)
+        self.assertFalse((self.job / "result.json").exists())
+        self.assertEqual(self.prepare()["status"], "JOB_UNKNOWN")
+        self.assertEqual(len(self.launches), 1)
+        with installer.job_lock(self.job / "lock"):
+            self.assertEqual(
+                installer.staged_job_status(self.home, identity_reader=self.identity)["status"],
+                "JOB_RUNNING",
+            )
+            self.assertEqual(self.prepare()["status"], "JOB_RUNNING")
+        self.assertEqual(len(self.launches), 1)
+
+    def test_concurrent_starters_launch_exactly_one_worker(self):
+        with ThreadPoolExecutor(max_workers=2) as pool:
+            results = list(pool.map(lambda _value: self.prepare(), (1, 2)))
+        self.assertEqual(sum(r["status"] == "JOB_STARTED" for r in results), 1)
+        self.assertEqual(len(self.launches), 1)
+
+    def test_spawn_failure_is_terminal_without_relaunch_or_directory_removal(self):
+        def failed(*_args, **_kwargs):
+            raise OSError("synthetic spawn failure")
+
+        result = installer.start_staged_job(
+            self.home, launcher=failed, identity_reader=self.identity
+        )
+        self.assertEqual(result["status"], "JOB_START_FAILED")
+        self.assertTrue(self.job.is_dir())
+        self.assertEqual(self.prepare()["status"], "JOB_START_FAILED")
+        self.assertEqual(self.launches, [])
+
+    def test_foreign_symlink_or_unrecognized_job_objects_are_never_taken_over(self):
+        self.job.symlink_to(self.setup, target_is_directory=True)
+        self.assertEqual(self.prepare()["status"], "JOB_UNKNOWN")
+        self.assertTrue(self.job.is_symlink())
+        self.job.unlink()
+        self.job.mkdir(mode=0o700)
+        foreign = self.job / "foreign"
+        foreign.write_bytes(b"preserve foreign bytes")
+        self.assertEqual(self.prepare()["status"], "JOB_UNKNOWN")
+        self.assertEqual(foreign.read_bytes(), b"preserve foreign bytes")
+        self.assertEqual(self.launches, [])
+
+    def test_worker_source_change_refuses_without_installing(self):
+        self.prepare()
+        self.script.write_bytes(b"foreign replacement source")
+        with self.assertRaises(installer.InstallError):
+            self.run_job()
+        self.assertEqual(installer.staged_job_status(self.home)["status"], "JOB_UNKNOWN")
+        self.assertFalse((self.job / "result.json").exists())
+
+    def test_worker_install_failure_persists_failure_and_releases_lock(self):
+        self.prepare()
+
+        def failed(_home, **kwargs):
+            kwargs["deadline"].phase("wheel-extract")
+            raise installer.InstallError("synthetic failure")
+
+        result = self.run_job(install_action=failed)
+        self.assertEqual(result["status"], "JOB_FAILED")
+        self.assertEqual(result["phase"], "wheel-extract")
+        self.assertIsNone(result["install"])
+        with installer.job_lock(self.job / "lock"):
+            pass
+        self.assertEqual(self.prepare()["status"], "JOB_FAILED")
+        self.assertEqual(len(self.launches), 1)
+
+    def test_check_failure_keeps_partial_install_receipt_and_published_files(self):
+        self.prepare()
+        published = self.setup / "synthetic-published-state"
+
+        def installed(home, **kwargs):
+            published.write_bytes(b"preserve successful first operation")
+            return self.installed(home, **kwargs)
+
+        def failed(_home, **kwargs):
+            kwargs["deadline"].phase("final-readback")
+            raise installer.InstallError("synthetic check failure")
+
+        result = self.run_job(install_action=installed, check_action=failed)
+        self.assertEqual(result["status"], "JOB_FAILED")
+        self.assertEqual(result["operation"], "verification")
+        self.assertEqual(result["install"]["status"], "installed")
+        self.assertIsNone(result["verification"])
+        self.assertTrue(published.is_file())
+
+    def test_success_requires_both_operations_and_terminal_readback_is_metadata_only(self):
+        self.prepare()
+        result = self.run_job()
+        self.assertEqual(result["status"], "JOB_SUCCEEDED")
+        self.assertEqual(result["install"]["status"], "installed")
+        self.assertEqual(result["verification"]["status"], "verified")
+        self.assertEqual(list(self.job.glob("*.pending")), [])
+        with patch.object(
+            installer, "child_run", side_effect=AssertionError("no vendor in status")
+        ):
+            self.assertEqual(self.prepare()["status"], "JOB_SUCCEEDED")
+        self.assertEqual(len(self.launches), 1)
+
+    def test_missing_truncated_or_false_success_receipts_are_unknown_not_retried(self):
+        self.prepare()
+        status = installer.staged_job_status(
+            self.home, identity_reader=lambda _pid: self.identity(os.getpid() + 1)
+        )
+        self.assertEqual(status["status"], "JOB_UNKNOWN")
+        result = self.job / "result.json"
+        result.write_bytes(b"{truncated")
+        self.assertEqual(self.prepare()["status"], "JOB_UNKNOWN")
+        result.unlink()
+        owner = installer.small_json(self.job / "job.json")
+        installer.publish_json(
+            result,
+            {
+                "status": "JOB_SUCCEEDED",
+                "owner": installer.JOB_OWNER,
+                "job_id": owner["job_id"],
+                "source_sha256": owner["source_sha256"],
+                "wheel_sha256": installer.WHEEL_SHA,
+                "install": {"status": "installed"},
+            },
+        )
+        self.assertEqual(self.prepare()["status"], "JOB_UNKNOWN")
+        self.assertEqual(len(self.launches), 1)
+
+    def test_worker_alarm_timeout_is_terminal_and_limits_cannot_increase(self):
+        self.prepare()
+
+        def slow(_home, **kwargs):
+            kwargs["deadline"].phase("synthetic-install")
+            time.sleep(1)
+
+        result = self.run_job(install_action=slow, install_budget=0.05)
+        self.assertEqual(result["status"], "JOB_FAILED")
+        self.assertEqual(result["error"], "DeadlineExpired")
+        self.assertEqual(result["operation"], "install")
+        with self.assertRaises(installer.InstallError):
+            self.run_job(install_budget=901)
+        self.assertEqual(self.prepare()["status"], "JOB_FAILED")
 
 
 if __name__ == "__main__":

@@ -1,0 +1,64 @@
+{
+  "schema": "same-r11-after-configured-risk-getter-next-scope-source-review-v1",
+  "status": "CACHE ONLY source/spec review; no tests, product imports or tracked edits",
+  "reuse": [
+    "The earlier next-engine-scope-review-01a15df5.json (8468db41) and next-native-configured-operands-seam-01a15df5.json (a6d42604) remain historical bounded reviews. The active configured risk getter is now implemented; do not repeat its completed source/test scope.",
+    "Current RiskEngine implements historical read-only dry_run only; it explicitly does not satisfy the complete RiskGate protocol. Existing StageA, owned clock/root, original quality batch, fee selection/effect and configured risk getter are reusable completed components.",
+    "Focused/full Linux evidence is owned by root; this memo neither reads a running report nor repeats any check."
+  ],
+  "binding_spec": [
+    "docs/spec/RULES-PRECEDENCE.md:3 master-prompt is the sole product specification, with the explicitly listed later amendments. Architecture/plan details implement that specification; they cannot add a risk override or invent observations.",
+    "docs/spec/master-prompt.md:31-32 M10 gives deterministic Risk Engine veto; :76-77 M25 requires configurable hard limits and dynamic actual equity/volatility/stops/exposure; M20/M21 require reconciliation and idempotency; M55 critical missing/corrupt inputs refuse; M73 factual market data must come from actual tools; M84 requires bounded tested increments.",
+    "docs/spec/decision-quality-requirements-2026-10-19.md:12-33 retains authoritative hard limits, no risk increase on missing required data, safety reductions, actual after-cost/funding evaluation and no invented funding/OI/exchange facts.",
+    "docs/spec/readme-answers.md:355-380 says audit against actual code/tests, keep partial subrequirements and owning phase, and never equate a plan with implementation. Current continuation grants no new risk limit, LIVE authority or replacement lane."
+  ],
+  "smallest_next_actual_scope": {
+    "name": "Wire native StageA configured-method acquisition through the actual fixed configuration owner",
+    "paths": [
+      "src/trader/admin/ctl/market_source.py",
+      "tests/unit/ctl/test_stage_a_wiring.py"
+    ],
+    "observed_gap": [
+      "market_source.py:1075-1088 _configuration(root,book) reads active.activation.payload.risk_selection directly, compares active.registration.risk_selection with normal dataclass/Pydantic equality, and reconstructs only the method through _method. It never invokes the newly guarded actual owner reader.",
+      "market_source.py:1038-1069 _native_graph checks actual market/clock/transport/budget/source links, but contains no original configured model scalar/owner check. clock_service.py:479 _require_ready only checks _ready.",
+      "Source-inferred counterexample, not runtime-reproduced: mutate BOTH actual registration and active copied RiskMethod.kelly_recent_trades dictionaries to the same valid larger integer. Equality remains true and _method typed validation can succeed, although the native loader-selected originals changed without publication. Equal-valued Decimal representation changes are another equality weakness. The new owner getter already refuses such original native changes.",
+      "The existing final root comparison at market_source.py:1340 catches real publications but cannot detect a same-pointer private scalar change that publishes no root. Rechecking the actual original owner after derivation closes this bounded consumer window."
+    ],
+    "minimum_contract": [
+      "Keep the original PAPER/SIM, actual _OwnedVirtual/_ConfigActive, original Settings and same captured root checks. The repository's actual fixed owner must have this repository/book and this active.registration; a valid getter from another genuine factory is not this source.",
+      "Capture the original PaperConfigurationOwner class operation in a private closure, call it explicitly with the actual owner, and check its original class identity before dispatch. Do not call an instance-supplied risk_selection, _read_risk_selection or _fee_current. Use original raw owner storage to inspect repo/book/load without invoking donated descriptors.",
+      "Use its already detached existing configured RiskMethod; do not call the ended producer/loader or rebuild method values from the current registry. No new DTO/token, WorkingLimits alias or complete EvaluationPolicy.",
+      "Read the guarded selection before StageA derivation and recheck that same actual owner/root after heavy derivation. A real root winner or private original scalar mutation refuses without retry/rebase; retain the winner.",
+      "NativeStageA stays historical original math evidence. Missing whole RiskInputs, 18P/69, native account lifecycle, policy and final admission are still missing; no executable ENTRY or complete RiskGate claim."
+    ],
+    "meaningful_controls": [
+      "Keep all original StageA tests and their financial assertions AST-exact. Existing genuine native HTTP/SystemClock/candle fixture proves positive original method, own decision bars, exact mappings and H1 reservation-key coverage.",
+      "Actual original+active same-pointer method integer and Decimal-shape changes before collection refuse, with all original values restored finally and root unchanged.",
+      "Late actual private active/original method mutation after the initial configuration read or original derive return refuses even with identical root pointer. A baseline source succeeds again after exact restoration.",
+      "Foreign actual owner index and held original class-operation substitutions refuse before a donor callback. An equal copied public selection cannot become native source authority.",
+      "The actual original getter is called for the correct repository owner both before and after heavy derivation. No ended producer validate/finish, loader, new network request, stream connection or source publication is performed by configuration reads.",
+      "Real config close, clock invalidation, market closure and source-free financial root publication during acquisition preserve existing original unavailable/root-winner assertions. Do not change current filters, method constants, financial thresholds or source timestamps."
+    ]
+  },
+  "working_limits_boundary": [
+    "risk_state.py:267 WorkingLimits belongs to persisted/retained RiskState and can be tightened/reset by state algorithms; it is not PaperRiskSelection.configured_limits.",
+    "risk_evaluate.py:1414/1417 already takes the minimum of configured loss/drawdown limits and actual state.working; :2073 caps per-trade risk with state.working.risk_per_trade. Replacing state.working with configured hard limits or getter defaults would loosen actual learned/loss state.",
+    "The engine obtains its own detached state/H1 from MemoryRiskRepository after collection. Keep that independence; the provider never donates state or effective WorkingLimits."
+  ],
+  "engine_methods_after_this_source_link": {
+    "evaluate": "risk_ports.py:375 requires audit BEFORE answer plus entry reservation. It needs the complete actual native required-input/prelude/temporal packet and one mandatory atomic audit/state/context/H1/cash transaction under the existing shared admission(book), duplicate first. PreviewPacket and selected config alone cannot supply those facts.",
+    "recheck": "risk_ports.py:383 requires expiry/limit/kill/position triggers; adopted plan adds ceilings/steps. memory_store.py:1-5 explicitly remains reserve-only, and :1185/1226 return exact duplicate first. Calling ordinary evaluate/commit again would return stale original or double-count its reservation. An explicit recheck reservation revision/replacement plus real dispatch/UNKNOWN/terminal lifecycle is required; no exposure is released from a fresh rejection alone.",
+    "feasibility": "risk_ports.py:388 and risk_verdict.py:651 require the actual MINIMUM size. FeasibilityAnswer.of merely projects a supplied verdict and does not compute that minimum. Current TradeIntent SizingBasis at195 and SizingSpec at418 allow only risk/notional shares, no exact quantity/minimum query. Current _EntryCase.search maximizes a requested capped quantity, then checks minimum at2750. Thus of(dry_run(fullintent)) and a guessed tiny fraction are invalid implementations.",
+    "smallest_honest_future_feasibility_design": "Add an explicit separate pure L0 minimum query, reuse the existing complete _EntryCase economic context/fences/liquidation/caps, and independently verify fixed minimum quantity. Define ENTER-only applicability and what happens to the caller's sizing share. Keep ordinary evaluate/verify/replay/V1/absent-policy bytes unchanged. Then the existing coherent historical PreviewSource packet/private state can support a READONLY feasibility facet, explicitly without native current-source authority. No standalone competing calculator in engine.py.",
+    "minimum_math_to_prove": "Use exact joint LOT/MARKET_LOT step (_joint_step in risk_evaluate.py:1636), max applicable min quantities, min-notional at MARKET mark versus LIMIT own entry price, native inverse contract_size or linear contract_value. Round UP to grid and verify full economics at exactly that size. Existing independent verifier at risk_verify.py:1530-1555 checks filters but its budget at1106 and quantity request limits still enforce original sizing; a new query needs explicit independent semantics, not patched verdict or forged sizing fraction."
+  },
+  "remaining_native_producer_gaps": [
+    "quality_publication.py:294 LegacyQualityTime.judgment_utc_ns remains None; current coherent original quality publication does not invent UTC at prior monotonic judgment. New original time convention is a separate justified producer task.",
+    "market_source.py native listings/risk filters retain HOST_UTC_UNMAPPED. Do not retrospectively apply current offsets or stamp now.",
+    "risk_inputs.py:676 BracketTable, :1087 OperatingFacts, :1102 VenueOperatingFacts, :1159 FundingSample and :1528 LiquidityFacts need actual fixed producers. Existing mark funding_rate alone cannot truthfully fill both predicted+last funding; mark is not last trade; candles are not observed24h ticker liquidity; no zero/SAFE/default tables.",
+    "PaperGuardOwner only original ceilings/facts/capture are delivered; current guard_leverage/source predicates and complete dynamic policy remain separate. Guard financial predecessor changes must remain unavailable, not retimed.",
+    "Actual virtual account is flat genesis plus separate H1/cash publications. Genuine changing nonflat account, fills/funding/settlement and common guard/account ledger custody are not supplied by synthetic negative management fixtures.",
+    "The configured getter/link supplies none of the full69=38T+4A+18P+9K conditional invocation/currentness guarantees. No final clock-only or public source token bypass."
+  ],
+  "acceptance": "Bounded source/spec recommendation for the SAME R11. No complete engine/native ENTRY/full R11 acceptance, no changed fee timing, risk limit, financial oracle, runtime or test execution."
+}

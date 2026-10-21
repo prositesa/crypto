@@ -1,6 +1,7 @@
 """Root stdlib raw/source audit, after the combined whole fee/risk-reader gate completes only."""
 from pathlib import Path
 from collections import Counter
+from datetime import datetime
 import hashlib
 import json
 import re
@@ -22,6 +23,10 @@ assert len(pins)==966 and before['head']==before['origin']==git('rev-parse','HEA
 assert not git('status','--porcelain')
 assert set(filter(None,git('ls-files','-z').split('\0')))==set(pins)
 assert all(sha(root/p)==s for p,s in pins.items())
+focused=json.loads((here/'focused-before.json').read_text())
+assert set(focused['pins'])==set(pins)
+assert {p for p in pins if focused['pins'][p]!=pins[p]}=={'docs/HANDOFF.md'}
+freeze_written_ns=freeze.stat().st_mtime_ns
 summary=json.loads((run/'summary.json').read_text())
 assert summary['head']==before['head'] and summary['verdict']=='GREEN' and not summary['findings']
 previous=json.loads((root/'.cache/linux-gate/R11-DRY-RUN/run-0002/summary.json').read_text())
@@ -37,6 +42,7 @@ for name in ['tools','pytest-A','pytest-B']:
     assert len(markers)==1,name
     report=json.loads(markers[0]); reports[name]=report; raw_text[name]=text
     assert report['python']=='3.14.8' and report['machine']=='x86_64'
+    assert int(datetime.fromisoformat(report['started_utc']).timestamp()*1_000_000_000)>freeze_written_ns
     assert report['steps']['snapshot']['exit']==0 and report['steps']['snapshot']['files']==967
     assert report['steps']['snapshot']['skipped']==0
     assert report['steps']['install']['exit']==0
@@ -97,6 +103,12 @@ receipt={'schema':'same-r11-root-configured-fee-risk-reader-r10-full-gate-audit-
     'all_other_tools_exit0':True,'extra_ignored_snapshot_bytes_not_claimed':True,
     'ledger_raw_local_sha256':pins['scripts/linux_ledger.json'],
     'ledger_remote_newline_proof_separate':True,
+    'orchestration_exception':{'host_launch_waited_for_freeze_completion':False,
+        'freeze_exec_started_before_host_launch_but_returned_running':True,
+        'freeze_completed_mtime_ns':freeze_written_ns,
+        'all_three_actual_inner_snapshot_starts_after_completed_freeze':True,
+        'all966_bytes_and_only_HF_delta_from_earlier_focused_freeze_proven':True,
+        'claim_limit':'This is before each actual inner snapshot, not before host orchestration launch.'},
     'raw_fingerprint_scope':'Root checks full raw E-line hash multiset; independent auditor ties each full traceback to its exact node.',
     'component_only':'Configured PAPER/SIM fee model plus risk-selection reader and R10 V1 field-partition repair; not fullR11/69/P01-P18/ENTRY/durability/economic acceptance'}
 out.write_text(json.dumps(receipt,indent=2)+'\n')

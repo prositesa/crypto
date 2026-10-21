@@ -1,0 +1,22 @@
+{
+  "schema": "same-project-actual-native-import-repair-v1",
+  "at": "2026-10-21T00:44:57.794Z",
+  "beforeSha256": "357edb4bf38f8a7724239931eeb68671b41be289555cabdf878d61d11d63c61c",
+  "after": {
+    "path": "src/trader/admin/ctl/virtual_account.py",
+    "bytes": 100070,
+    "sha256": "32582251198f94b4deea112cde590ab21fac3c45312bd3ad4504152cdf35f591"
+  },
+  "sourceProposal": {
+    "path": ".cache/p4-impl/R11/resume-20261019/next-guard-source-native-import-repair-v1/proposal-and-pins-v1.json",
+    "bytes": 3666,
+    "sha256": "6a512f8e8587d93b75caf5931af44680c9556f4d4b6e352241e64f34bea078bf"
+  },
+  "oldRed": {
+    "path": ".cache/p4-impl/R11/resume-20261019/next-guard-actual-focused-v1/linux-first-red.json",
+    "bytes": 1042,
+    "sha256": "5bfff5e68173825c0a2de165f5b4d9d603972332fd61af64270ab724e350101a"
+  },
+  "meaning": "Remove nonexistent own GuardOrigin initializer tuple entry only; original BaseModel constructor fence and both subclass own-shadow absence retained. No broad lookup or safety relaxation.",
+  "functionalRecheckPending": true
+}

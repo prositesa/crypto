@@ -1,0 +1,34 @@
+{
+ "label": "R11-INITIAL-GUARD",
+ "head": "74ca5306b9d2d710dc1a954090de87a0fdf5f071",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit -9",
+  "step pytest-B wrote no pytest report (exit -9): its tests were not judged"
+ ],
+ "started_utc": "2026-10-21T00:45:08.157500+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 4171008,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 5.2,
+   "tail": "{\"files\": 949, \"directories\": 113, \"skipped\": 0}",
+   "files": 949,
+   "directories": 113,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.4,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": -9,
+   "seconds": 80.6,
+   "tail": "no report was written",
+   "report": null
+  }
+ }
+}

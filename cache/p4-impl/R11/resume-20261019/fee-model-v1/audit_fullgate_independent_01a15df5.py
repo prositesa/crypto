@@ -97,6 +97,9 @@ def main():
     parser.add_argument("--freeze-sha256", required=True)
     parser.add_argument("--expected-passed", required=True, type=int)
     parser.add_argument("--expected-native-cases", required=True, type=int)
+    parser.add_argument("--expected-verdict", choices=("GREEN", "RED"), default="GREEN")
+    parser.add_argument("--expected-failed", type=int, default=5)
+    parser.add_argument("--expected-new-failure", action="append", default=[])
     parser.add_argument("--out", required=True)
     args = parser.parse_args()
     if not re.fullmatch(r"run-\d{4}", args.run) or args.expected_passed < 1 or args.expected_native_cases < 20:
@@ -130,6 +133,9 @@ def main():
     summary_bytes = (run / "summary.json").read_bytes()
     summary = json.loads(summary_bytes)
     need(summary["head"] == freeze["head"] and summary["label"] == LABEL and summary["run"] == args.run, "full run identity")
+    need(summary["verdict"] == args.expected_verdict, "explicit inspected full verdict")
+    expected_findings = [f"new pytest failed in leg {leg}: {node}" for leg in ("A", "B") for node in args.expected_new_failure]
+    need(sorted(summary["findings"]) == sorted(expected_findings), "complete explicit full findings retained", summary["findings"])
     need(set(summary["containers"]) == {"tools", "pytest-A", "pytest-B"}, "three ordinary full containers")
     need(summary["locks"] == {p: pins[p] for p in summary["locks"]}, "locked package files exact launch pins")
     ledger_bytes = (ROOT / "scripts/linux_ledger.json").read_bytes()
@@ -180,7 +186,7 @@ def main():
     actual_text_mypy = Counter((m[1], int(m[2]), m[4], m[3]) for line in raw_text["tools"].splitlines() if (m := pattern.fullmatch(line)))
     need(actual_text_mypy == Counter((e["file"], e["line"], e["code"], e["message"]) for e in tools["mypy"]["errors"]), "raw text mypy diagnostics exact report")
 
-    all_failures, per_leg = [], {}
+    all_failures, per_leg, new_failures = [], {}, []
     expected_skips = {e["reason"]: e["ceiling"] for e in ledger["skips"]}
     need(sum(expected_skips.values()) == 115, "unchanged known115 skip ceiling total")
     for leg in ("A", "B"):
@@ -188,7 +194,7 @@ def main():
         need(set(reports[name]["steps"]) == {"snapshot", "install", name}, "ordinary full pytest steps:" + name)
         step = reports[name]["steps"][name]
         report = step["report"]
-        expected_counts = {"collect": 3, "failed": 5, "passed": args.expected_passed, "skipped": 115}
+        expected_counts = {"collect": 3, "failed": args.expected_failed, "passed": args.expected_passed, "skipped": 115}
         need(step["exit"] == report["exit_status"] == 1, "known-ledger full process/report exit:" + name)
         need(report["outcomes"] == summary["counts"][name] == expected_counts, "exact independently expected full counts:" + name, report["outcomes"])
         need(report["deselected"] == 0 and report["skips"] == expected_skips, "zero deselections/exact skip reasons+counts:" + name)
@@ -197,8 +203,12 @@ def main():
         need(commands == [command], "exact ordinary full command/no selectors or ignore flags:" + name, commands)
         expected_failures = {(e["id"], e["kind"]): e["fingerprint"] for e in ledger["pytest"] if e["leg"] == leg}
         failures = report["failures"]
-        need(len(failures) == 8 and len({(f["id"], f["kind"]) for f in failures}) == 8
-             and {(f["id"], f["kind"]): f["fingerprint"] for f in failures} == expected_failures, "exact unchanged eight known failure identities+fingerprints:" + name)
+        actual_failures = {(f["id"], f["kind"]): f["fingerprint"] for f in failures}
+        novel_keys = set(actual_failures) - set(expected_failures)
+        expected_novel = {(node, "failed") for node in args.expected_new_failure}
+        need(len(failures) == len(actual_failures) == 8 + len(expected_novel)
+             and all(actual_failures.get(key) == fingerprint for key, fingerprint in expected_failures.items())
+             and novel_keys == expected_novel, "exact unchanged known eight failures plus explicitly retained novel nodes:" + name)
         reconstructed = []
         for failure in failures:
             full = raw_failure_lines(raw_text[name], failure)
@@ -207,6 +217,8 @@ def main():
             need([line[:400] for line in full[:80]] == failure["lines"], "raw/report abbreviated prefix:" + name + "/" + failure["id"])
             reconstructed.append({"id": failure["id"], "kind": failure["kind"], "sha256": fingerprint, "full_E_lines": full})
             all_failures.append({**failure, "leg": leg})
+            if (failure["id"], failure["kind"]) in novel_keys:
+                new_failures.append({**failure, "leg": leg, "independent_full_E_lines": full, "independent_sha256": fingerprint})
         need(f"{args.expected_passed} passed" in raw_text[name] and "115 skipped" in raw_text[name] and "3 errors" in raw_text[name], "raw terminal count totals:" + name)
         need(not any(f["id"].split("::")[0] in NEW_TESTS for f in failures), "new fee cases not hidden by failed collection:" + name)
         per_leg[leg] = {"outcomes": report["outcomes"], "deselected": report["deselected"], "skips": report["skips"], "command": command, "raw_reconstructed_failures": reconstructed}
@@ -217,9 +229,19 @@ def main():
     raws.update({"observed-ledger.json": sha(observed_bytes), "failures.json": sha(failures_bytes)})
     for doc in (observed, failures_doc):
         need(doc["head"] == freeze["head"] and doc["label"] == LABEL and doc["run"] == args.run, "ledger/failures document identity")
-    for collection, fields in (("pytest", ("id", "kind", "leg")), ("mypy", ("file", "code", "message")), ("skips", ("reason",))):
+    for collection, fields in (("mypy", ("file", "code", "message")), ("skips", ("reason",))):
         need(len(observed[collection]) == len(ledger[collection]) and exact_rows(observed[collection], fields) == exact_rows(ledger[collection], fields), "observed exact original ledger collection:" + collection)
-    need(len(failures_doc["failures"]) == len(all_failures) == 16
+    observed_pytest = exact_rows(observed["pytest"], ("id", "kind", "leg"))
+    known_pytest = exact_rows(ledger["pytest"], ("id", "kind", "leg"))
+    expected_new_keys = {(node, "failed", leg) for node in args.expected_new_failure for leg in ("A", "B")}
+    need(len(observed_pytest) == len(observed["pytest"]) == len(known_pytest) + len(expected_new_keys)
+         and all(observed_pytest.get(key) == value for key, value in known_pytest.items())
+         and set(observed_pytest) - set(known_pytest) == expected_new_keys,
+         "observed ledger retains all original rows and only exact novel failed nodes")
+    for failure in new_failures:
+        entry = observed_pytest.get((failure["id"], failure["kind"], failure["leg"]), {})
+        need(entry.get("owner") == "UNOWNED" and entry.get("fingerprint") == failure["fingerprint"], "new failure unowned/not waived:" + failure["leg"])
+    need(len(failures_doc["failures"]) == len(all_failures) == 16 + len(expected_new_keys)
          and exact_rows(failures_doc["failures"], ("id", "kind", "leg")) == exact_rows(all_failures, ("id", "kind", "leg")), "failures.json exact raw reports all16")
 
     prior_receipts = {}
@@ -270,6 +292,9 @@ def main():
         "source_freeze": {"path": str(freeze_path), "sha256": sha(freeze_bytes), "files": len(pins)},
         "all965_source_paths_and_bytes_exact_before_after": before == after == pins and paths == set(pins),
         "snapshot_extra_ignored_bytes_not_claimed": True, "gate_verdict": summary["verdict"], "gate_findings": summary["findings"],
+        "explicit_inspection_expectations": {"verdict": args.expected_verdict, "passed_per_leg": args.expected_passed,
+            "failed_per_leg": args.expected_failed, "new_failed_nodes_each_leg": args.expected_new_failure},
+        "novel_failures_preserved_not_waived": new_failures,
         "raw_sha256": raws, "new_case_actual_source_AST": cases, "independently_expected_new_cases": expected_cases,
         "independently_expected_passed_each_leg": args.expected_passed,
         "pytest": per_leg, "tools": tools, "ledger_raw_sha256": sha(ledger_bytes),

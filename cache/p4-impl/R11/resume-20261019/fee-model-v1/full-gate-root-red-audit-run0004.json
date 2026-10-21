@@ -1,0 +1,99 @@
+{
+  "schema": "same-r11-root-configured-fee-full-red-audit-v1",
+  "head": "8c769c1a9873efdec542684e63b389aea24aa6f9",
+  "run": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\linux-gate\\R11-MODEL-FEES\\run-0004",
+  "verdict": "RED",
+  "source_freeze_sha256": "5828c8919dbcf0f028e4a2c9b2a22e15c6d7c186c3731cec6594d105dbd5ecd9",
+  "source_files": 965,
+  "all965_bytes_and_pathset_unchanged": true,
+  "raw_sha256": {
+    "failures.json": "78a994c6f124555cfa16fc1830c1ff1b1767dfb470fc53ffb281a979bd97d72c",
+    "observed-ledger.json": "bec7d6f2b02449e15981fa83fde4868eeeed28ffce06ae09a9f5fb0c511a2b40",
+    "pytest-A.log": "5af217d5c17dc45a3010f97452c89fc166006a38d38f7e2c133b35e818ebddc9",
+    "pytest-B.log": "fd577f2c26a2bcd7d463d8287057b18d0e36f369edeb1d16c0cc46f20d1ea3cb",
+    "summary.json": "cb2a9b52c14bca37196d6598cf553c7109a12e8e439c9c5a2fb92dc6e56227f2",
+    "tools.log": "e9dcd0537ffcfc2803570472727e208730f5300c0760cad42690c82e0959da72"
+  },
+  "leg_audits": {
+    "pytest-A": {
+      "outcomes": {
+        "collect": 3,
+        "failed": 6,
+        "passed": 23956,
+        "skipped": 115
+      },
+      "command": "===== pytest-A: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-A.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q",
+      "all8_original_node_fingerprints_exact": true,
+      "new_unaccepted_failure": {
+        "node": [
+          "tests/unit/risk/test_r10_replay_context.py::test_all_policy_and_quantized_derived_fields_survive_typed_reconstruction",
+          "failed"
+        ],
+        "fingerprint": "13ee772b55d34f1c8719b44f3e398a9d23b58b22118262ce9aec50679c863253"
+      },
+      "full_raw_traceback_fingerprint_multiset_exact": true,
+      "skips_exact": true,
+      "deselected": 0
+    },
+    "pytest-B": {
+      "outcomes": {
+        "collect": 3,
+        "failed": 6,
+        "passed": 23956,
+        "skipped": 115
+      },
+      "command": "===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q",
+      "all8_original_node_fingerprints_exact": true,
+      "new_unaccepted_failure": {
+        "node": [
+          "tests/unit/risk/test_r10_replay_context.py::test_all_policy_and_quantized_derived_fields_survive_typed_reconstruction",
+          "failed"
+        ],
+        "fingerprint": "2b51af2f9920f7bc8d5d452a91a1d21e5cf6bcf0727f05f736f494f626cf0dce"
+      },
+      "full_raw_traceback_fingerprint_multiset_exact": true,
+      "skips_exact": true,
+      "deselected": 0
+    }
+  },
+  "raw_mypy_errors": [
+    [
+      "src/trader/admin/vault/console.py",
+      "unreachable",
+      "Statement is unreachable"
+    ],
+    [
+      "src/trader/admin/vault/console.py",
+      "name-defined",
+      "Name \"msvcrt\" is not defined"
+    ],
+    [
+      "tests/unit/vault/test_windows_real.py",
+      "unreachable",
+      "Statement is unreachable"
+    ],
+    [
+      "tests/unit/vault/test_windows_real.py",
+      "unused-ignore",
+      "Unused \"type: ignore\" comment"
+    ],
+    [
+      "tests/unit/vault/test_windows_real.py",
+      "unused-ignore",
+      "Unused \"type: ignore\" comment"
+    ],
+    [
+      "tests/unit/vault/test_windows_real.py",
+      "unused-ignore",
+      "Unused \"type: ignore\" comment"
+    ]
+  ],
+  "original_mypy_count": 6,
+  "all_other_tools_exit0": true,
+  "extra_ignored_snapshot_bytes_not_claimed": true,
+  "ledger_raw_local_sha256": "0e2b85488931d7e807baaccea0b5aee5a41385072fa241c0f6e15efbd2ef59aa",
+  "ledger_remote_newline_proof_separate": true,
+  "raw_fingerprint_scope": "Root checks full raw E-line hash multiset; independent auditor ties each full traceback to its exact node.",
+  "acceptance_eligible": false,
+  "component_only": "Configured PAPER/SIM fee model, not fullR11/69/P01-P18/ENTRY/durability/economic acceptance"
+}

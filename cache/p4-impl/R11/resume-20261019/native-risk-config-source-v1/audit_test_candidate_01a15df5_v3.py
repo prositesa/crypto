@@ -78,7 +78,10 @@ def main():
     types = run_static("mypy", [PYTHON, "-I", "-m", "mypy", "--cache-dir", BASE / "mypy-cache", SOURCE])
     error_lines = [line for line in types["text"].splitlines() if ": error:" in line]
     pending_only = bool(error_lines) and all(
-        '"PaperConfigurationOwner" has no attribute "risk_selection"' in line
+        (
+            '"PaperConfigurationOwner" has no attribute "risk_selection"' in line
+            or '"type[PaperConfigurationOwner]" has no attribute "risk_selection"' in line
+        )
         and line.endswith("[attr-defined]")
         for line in error_lines
     )

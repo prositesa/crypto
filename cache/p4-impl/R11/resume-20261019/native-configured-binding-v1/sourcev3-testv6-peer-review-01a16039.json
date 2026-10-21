@@ -1,0 +1,114 @@
+{
+  "status": "CLEAR_CACHE_SOURCEV3_TESTV6_EXACT_CONTEXT_VALUE_COMPARISON_RUNTIME_SEPARATE",
+  "bundle_sha256": "03a1f41bf99a745ea03faa4d526f05e2c20907eba0aa990fce78e0131732c87e",
+  "candidate_pins": {
+    "src/trader/risk/paper_config.py": "15b94bea74b9f4ec0d05a5d90031eefe72e0f70490e8d782e978c7ed27646461",
+    "src/trader/risk/memory_store.py": "4f6645af447193b840e2bee7949c7d248f8814cca1cdb749b1351a7e423d8339",
+    "src/trader/admin/ctl/virtual_account.py": "d6898116fc7f7dd31d27a8d573d1eae333e86d4467ac1c7525ca5323bca5ec48",
+    "tests/unit/ctl/test_paper_fee_wiring.py": "8bdf54ecfddcdc0ef88ef2ac1ef6e7858ab5b6176398d104d487f17adb2635d9",
+    "tests/unit/ctl/test_native_risk_policy_binding.py": "f3fdbc6d8bafbb4eb3e55e424410643a99d3049342bb147cedd1cec3c8c5b26d"
+  },
+  "no_candidate_import_test_execution_source_docs_memory_git_manifest_router_writes": true,
+  "source_assessment": [
+    "Prior measured RED is Decimal representation after canonical context replay: original active/native sources match the owned getter; only context scale differs while finite values are exactly equal. Historical diagnostic raw/summary pins checked; these remain RED/probe evidence, not new runtime GREEN.",
+    "Only three context operand calls change. Both selected/native-original comparisons retain strict _same_risk_native. Source selection/provenance/storage identity, held guards, _risk_current and final CAS remain exact v2 AST; memory_store stays byte exact.",
+    "The new helper requires exact same types, then exact Decimal operands must both be finite and compare with native ==. It uses no arithmetic tolerance, rounding, quantize, normalize or float conversion. Known model dictionaries use the existing original descriptor/fixed fields; tuple comparison checks length. Context equality does not donate selection authority.",
+    "One helper identity name is added to each existing owner/native module guard inventory. No other guard-table change is present."
+  ],
+  "AST_preservation": {
+    "all3_whole_source_modules_exact_after_only_helper_inventory_and3call_normalization": true,
+    "strict_selection_calls_retained": [
+      "_same_risk_native(selected, owned)",
+      "_same_risk_native(binding.risk_selection, owned)"
+    ],
+    "memory_v3_byte_exact_v2": true,
+    "whole_new_test_module_exact_after_only_decimal_branch_param_and8control_normalization": true,
+    "prior27_binding_cases_retained": true,
+    "prior_current_binding_asserts": [
+      78,
+      79
+    ],
+    "fee_v6_byte_exact_v4": true,
+    "actual_fee_only_changed_definitions": [
+      "_configured_case"
+    ],
+    "actual_fee_old_current_asserts": [
+      187,
+      191
+    ]
+  },
+  "test_assessment": [
+    "New decimal-limits changes max_net_exposure_fraction by .001, retains status and rebuilds RiskLimitSet. _unit calls approved_case, which runs gates/evaluate, requires approval non-null and independently verifies before binding refusal. This is a different financially valid operand, not malformed metadata or a rejected risk answer.",
+    "Altered method still derives fresh H1/D1 synthetic raw bars under that method; SIM positive/mismatch retains its own native factory account/state/config/fees/guard origin. Prior financial/mutation/close/substitution assertions remain.",
+    "Eight direct controls cover scale equality, zero-sign numeric equality, tiny exact inequality, NaN, Infinity and Decimal/int or bool/int confusion. No previous expected refusal, economics or hard limit is weakened."
+  ],
+  "case_counts": {
+    "prior": "27+28+35+47=137",
+    "current": "36+28+35+47=146",
+    "delta": "1 real Decimal financial mismatch +8 finite/type/precision controls",
+    "runtime": "First-case/full146 runtime is separate and was not repeated or audited while mutable in this source review."
+  },
+  "statics": {
+    "source_receipt_sha256": "34f5b5e0cc3d582c50847749970fc2bcba8df70f12f9d904a9339594b4cdd91e",
+    "test_receipt_sha256": "198768bd69e1180ca92698bd4b2f66816e28678faa7c173fab87962b45b7e124",
+    "all_checks_exit0": true,
+    "strict_shadow_source3_test2_mypy": true,
+    "raw_files_reviewed_sha256": {
+      "static-v3/0-imports.stdout": "15b94bea74b9f4ec0d05a5d90031eefe72e0f70490e8d782e978c7ed27646461",
+      "static-v3/0-imports.stderr": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18",
+      "static-v3/0-format.stdout": "15b94bea74b9f4ec0d05a5d90031eefe72e0f70490e8d782e978c7ed27646461",
+      "static-v3/0-format.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "static-v3/0-check.stdout": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "static-v3/0-check.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "static-v3/0-format-check.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "static-v3/0-format-check.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "static-v3/1-imports.stdout": "4f6645af447193b840e2bee7949c7d248f8814cca1cdb749b1351a7e423d8339",
+      "static-v3/1-imports.stderr": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18",
+      "static-v3/1-format.stdout": "4f6645af447193b840e2bee7949c7d248f8814cca1cdb749b1351a7e423d8339",
+      "static-v3/1-format.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "static-v3/1-check.stdout": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "static-v3/1-check.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "static-v3/1-format-check.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "static-v3/1-format-check.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "static-v3/2-imports.stdout": "d6898116fc7f7dd31d27a8d573d1eae333e86d4467ac1c7525ca5323bca5ec48",
+      "static-v3/2-imports.stderr": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18",
+      "static-v3/2-format.stdout": "d6898116fc7f7dd31d27a8d573d1eae333e86d4467ac1c7525ca5323bca5ec48",
+      "static-v3/2-format.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "static-v3/2-check.stdout": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "static-v3/2-check.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "static-v3/2-format-check.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "static-v3/2-format-check.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "test-statics-v6/0-imports.stdout": "8bdf54ecfddcdc0ef88ef2ac1ef6e7858ab5b6176398d104d487f17adb2635d9",
+      "test-statics-v6/0-imports.stderr": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18",
+      "test-statics-v6/0-assert-format.stdout": "8bdf54ecfddcdc0ef88ef2ac1ef6e7858ab5b6176398d104d487f17adb2635d9",
+      "test-statics-v6/0-assert-format.stderr": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18",
+      "test-statics-v6/0-format.stdout": "8bdf54ecfddcdc0ef88ef2ac1ef6e7858ab5b6176398d104d487f17adb2635d9",
+      "test-statics-v6/0-format.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "test-statics-v6/0-check.stdout": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "test-statics-v6/0-check.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "test-statics-v6/0-format-check.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "test-statics-v6/0-format-check.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "test-statics-v6/1-imports.stdout": "58115fc8b7e24eb99045115292f3da66b789c36f5c6011eeb2618ebc819563da",
+      "test-statics-v6/1-imports.stderr": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18",
+      "test-statics-v6/1-assert-format.stdout": "58115fc8b7e24eb99045115292f3da66b789c36f5c6011eeb2618ebc819563da",
+      "test-statics-v6/1-assert-format.stderr": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18",
+      "test-statics-v6/1-format.stdout": "f3fdbc6d8bafbb4eb3e55e424410643a99d3049342bb147cedd1cec3c8c5b26d",
+      "test-statics-v6/1-format.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "test-statics-v6/1-check.stdout": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "test-statics-v6/1-check.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "test-statics-v6/1-format-check.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "test-statics-v6/1-format-check.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "static-v3/mypy.stdout": "281a094c39385b4d7b53e5db635f52158036861433c2a4975b9039e77a627a24",
+      "static-v3/mypy.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "test-statics-v6/mypy.stdout": "0c37c4158c91ef55c724ba017bf6465f26018199badb08e3ff13f98acdf056c2",
+      "test-statics-v6/mypy.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  },
+  "preserved_RED_diagnosis_sha256": "c14a483e69b70d6bc6ca98d29a6561d11ca8aaf1aa6afeadf61b0dd47ab082da",
+  "audit_correction": "Read-only audit first compared read_text-normalized mypy raw with literal CRLF decoded output; next compared ast.unparse text with a string missing optional comparison parentheses. Both failed before writing a review. Reviewer only now uses literal read_bytes().decode('utf-8') and structural AST comparison. No candidate/test/source or old evidence changed; no runtime rerun.",
+  "scope_limits": [
+    "Independent cache source/test/static/raw-pin CLEAR only. Actual five-path adoption and authoritative runtime/full gates belong to root.",
+    "No whole native policy,69/18P,ENTRY,nonflat ledger,evaluate/recheck route,durability or wider R11 completion is established.",
+    "Old -9/OOM and canonical-scale positive-case RED remain preserved. Source/test proofs do not relabel them GREEN."
+  ]
+}

@@ -1,0 +1,69 @@
+{
+  "status": "CLEAR_ADDITIVE16_CACHE_PROPOSAL_AND_LOCAL_VALIDATOR_ONLY_ROOT_ACTIVATION_SEPARATE",
+  "reviewer": "linux_mail_review / 01a16039",
+  "reviewed_utc": "2026-10-21T22:52:02.589301+00:00",
+  "findings": [],
+  "scope": "Independent read/AST/hash review only; no validator execution, tests rerun, manifest activation, deployment, router, account, git, tracked/doc/memory writes.",
+  "pins": {
+    "router-v6-startup-proposed-manifest-01a16039.json": "34a623507a1b0ce13de0604f2c80d1f40b83d6093a19b95d1b66347c95b6b4d2",
+    "validate_v6_startup_deploy_inputs_01a16039.py": "d9f9094fd78329d9635fcf0b5721f91c4e4790e0ccd0a7c1154da0931e8da4d8",
+    "v6-v2-deploy-evidence-pins-01a16039.json": "67f8316f7f06c9cd1236be9e3d68e31b7abdfea1d9b3d1a9b6a292be272ee38c",
+    "v6-v2-precopy-1792622979258075700.json": "c04f800a398d59bdf6a0f66533eadb025061d3cd9932c447929ff7d47756e773",
+    "router-v6-startup-baseline15-01a16039.json": "4aecec18300089d89596e4a5dd37c8a2de621fb187d3d46471dadd87fd24a6a3"
+  },
+  "all73_reviewed_evidence_pins_exact": true,
+  "entry16": {
+    "name": "dsh_runtime_verified_rc2_startup_diagnostic_v6",
+    "src": "cache/ai-tools/provider-subscription-audit-20261021/candidates-v6-startup-v2/install_verified_dsh.py",
+    "dst": "/home/trader/ai-setup/install_verified_dsh_v6_startup_diagnostic.py",
+    "mode": "0644",
+    "test": {
+      "cwd": "cache/ai-tools/provider-subscription-audit-20261021",
+      "argv": [
+        "{python}",
+        "-I",
+        "-S",
+        "-B",
+        "validate_v6_startup_deploy_inputs_01a16039.py"
+      ]
+    },
+    "after": [
+      "/usr/local/bin/python3",
+      "-I",
+      "-S",
+      "-B",
+      "/home/trader/ai-setup/install_verified_dsh_v6_startup_diagnostic.py",
+      "--start-staged-install"
+    ],
+    "restart": null
+  },
+  "preserved": {
+    "entries1_to15": "parsed objects exact and identical order",
+    "other_manifest_settings": "parsed object exact; no host/key/port/auto_deploy/inventory/restart changes",
+    "active_manifest_at_review": "raw4aecec18300089d89596e4a5dd37c8a2de621fb187d3d46471dadd87fd24a6a3 with15 entries; no activation by reviewer"
+  },
+  "helper_review": [
+    "Pins exact public source/tests/old76 suite/new46 suite/root+peer/AST/static/actual raw and harness evidence before and after pre-copy tests; fixed73-pin metadata itself hash checked.",
+    "Requires reviewed baseline15/proposal16 only, exact prefix15/settings, reviewed v6 source/after command, exact old v1/v5 source and frozen76 suite; source paths remain within logical cache and regular files.",
+    "Local public wheel regular/size/hash checked in chunks; no download or router/account command.",
+    "Only executed test command is isolated Python -I -S -B new run_unit_suite on Windows, timeout120. It is3PASS/43POSIXskip and does not relabel prior Linux46/actualCLI evidence as a new run.",
+    "Writes exclusive pre-copy receipts/raws to the same cache and checks active manifest unchanged; helper does not modify active manifest.",
+    "Entry16 after legacy-named start flag dispatches reviewed6c diagnostic-only source; guards remain exact failed predecessors/free locks/publication absent/one namespace/history no relaunch. No help/install/check-installed/publication/model action authorized by the new helper."
+  ],
+  "precopy": {
+    "path": "v6-v2-precopy-1792622979258075700.json",
+    "sha256": "c04f800a398d59bdf6a0f66533eadb025061d3cd9932c447929ff7d47756e773",
+    "result": "LOCAL_PRECOPY_PASS",
+    "Windows": "3PASS/43POSIXskip",
+    "raws": {
+      "v6-v2-precopy-1792622979258075700.stderr": "ebd028ee42c34af8794b95c1c6063b16fcb0491a6a2af9f59d25252467e0ff32",
+      "v6-v2-precopy-1792622979258075700.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  },
+  "limitations": [
+    "Root owns activation and normal deploy after this cache review; no router run or result claimed.",
+    "Source/job is startup/version diagnostic only; JOB_SUCCEEDED is not installation or readiness.",
+    "Local samples and prior failures do not establish cause or authorize retry/tuning.",
+    "Validator file and proposal are reviewed at their exact hashes; no same-UID isolation or immutability guarantee beyond pinned artifacts is claimed."
+  ]
+}

@@ -144,7 +144,10 @@ def main():
     command = commands[0] if len(commands) == 1 else ""
     need(command.endswith(" ".join(SELECTORS)), "all nine exact full-module selectors", command)
     need("/opt/venv/bin/python -m pytest -p scripts.linux_gate " in command, "actual-package pytest command")
-    need(not re.search(r"(?:^| )(-k|-m|--deselect|--ignore|--ignore-glob)(?:[ =]|$)", command), "no selection/ignore shortcuts")
+    pytest_arguments = command.partition(" -m pytest ")[2]
+    need(bool(pytest_arguments) and not re.search(
+        r"(?:^| )(-k|-m|--deselect|--ignore|--ignore-glob)(?:[ =]|$)", pytest_arguments
+    ), "no pytest selection/ignore shortcuts")
     need(" -c " not in command, "no module preload command")
     need("pip install --isolated --no-index --no-deps --no-build-isolation" in text and " -e /work" in text, "ordinary editable actual /work install")
     failures = []

@@ -1,0 +1,552 @@
+{
+  "schema": "same-r11-independent-model-fee-focused-audit-v1",
+  "reviewer": "/root/r11_next_review",
+  "scope": "Read/hash/JSON/AST and git metadata only; no product import, test/fixture execution, rerun, baseline generation or tracked edit.",
+  "run": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\linux-gate\\R11-MODEL-FEES\\run-0001",
+  "source_freeze_sha256": "11f6c03ce70d73cd1e98134d5f755632463367a298673ca884227b70ac736f55",
+  "source_files": 965,
+  "head": "bcebac9d1dbd8756f92f0dba6415c750d2198fe3",
+  "all_source_paths_and_bytes_exact_before_after": true,
+  "raw_sha256": {
+    "summary.json": "3f422fc919c23e65149e3cf9a609b2229b9f8d9e7d5ae3f782a04e591dcd14e8",
+    "pytest-B.log": "5ce9dcee44142aff682aa9348851376b217ced12eb516d2b36440f772ffcb463"
+  },
+  "gate_verdict": "RED",
+  "gate_findings": [
+    "step pytest-B failed with exit 1",
+    "collect: tests/unit/ctl/test_paper_fee_wiring.py",
+    "collect: tests/unit/ctl/test_stage_a_wiring.py",
+    "collect: tests/unit/ctl/test_paper_config_wiring.py"
+  ],
+  "runtime": {
+    "python": "3.14.8",
+    "machine": "x86_64"
+  },
+  "snapshot_files": 966,
+  "extra_ignored_snapshot_raw_bytes_not_claimed": true,
+  "command": "===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/risk/test_paper_fee_model.py tests/unit/ctl/test_paper_fee_wiring.py tests/unit/risk/test_owned_account_source.py tests/unit/ctl/test_stage_a_wiring.py tests/unit/risk/test_memory_store.py tests/unit/risk/test_r11_context_v2.py tests/unit/risk/test_paper_config_source.py tests/unit/ctl/test_paper_config_wiring.py tests/unit/risk/test_engine_app.py",
+  "selectors": [
+    "tests/unit/risk/test_paper_fee_model.py",
+    "tests/unit/ctl/test_paper_fee_wiring.py",
+    "tests/unit/risk/test_owned_account_source.py",
+    "tests/unit/ctl/test_stage_a_wiring.py",
+    "tests/unit/risk/test_memory_store.py",
+    "tests/unit/risk/test_r11_context_v2.py",
+    "tests/unit/risk/test_paper_config_source.py",
+    "tests/unit/ctl/test_paper_config_wiring.py",
+    "tests/unit/risk/test_engine_app.py"
+  ],
+  "outcomes": {
+    "collect": 3,
+    "passed": 257
+  },
+  "exit_status": 1,
+  "deselected": 0,
+  "skips": {},
+  "failures": [
+    {
+      "id": "tests/unit/ctl/test_paper_fee_wiring.py",
+      "kind": "collect",
+      "fingerprint": "ab798de8cc9db30710d6ca7a797e7e4436e72e56e424c88db1c988e060571f8a",
+      "lines": [
+        "E   KeyError: 'fee_rates'"
+      ],
+      "independent_full_E_lines": [
+        "E   KeyError: 'fee_rates'"
+      ],
+      "independent_sha256": "ab798de8cc9db30710d6ca7a797e7e4436e72e56e424c88db1c988e060571f8a"
+    },
+    {
+      "id": "tests/unit/ctl/test_stage_a_wiring.py",
+      "kind": "collect",
+      "fingerprint": "ab798de8cc9db30710d6ca7a797e7e4436e72e56e424c88db1c988e060571f8a",
+      "lines": [
+        "E   KeyError: 'fee_rates'"
+      ],
+      "independent_full_E_lines": [
+        "E   KeyError: 'fee_rates'"
+      ],
+      "independent_sha256": "ab798de8cc9db30710d6ca7a797e7e4436e72e56e424c88db1c988e060571f8a"
+    },
+    {
+      "id": "tests/unit/ctl/test_paper_config_wiring.py",
+      "kind": "collect",
+      "fingerprint": "ab798de8cc9db30710d6ca7a797e7e4436e72e56e424c88db1c988e060571f8a",
+      "lines": [
+        "E   KeyError: 'fee_rates'"
+      ],
+      "independent_full_E_lines": [
+        "E   KeyError: 'fee_rates'"
+      ],
+      "independent_sha256": "ab798de8cc9db30710d6ca7a797e7e4436e72e56e424c88db1c988e060571f8a"
+    }
+  ],
+  "new_cases_actual_source_AST": {
+    "tests/unit/risk/test_paper_fee_model.py": {
+      "cases": 25,
+      "definitions": [
+        {
+          "test": "test_finite_codec_preserves_all_original_history_without_parsing_it",
+          "cases": 1
+        },
+        {
+          "test": "test_finite_model_codec_refuses_unknown_members_and_invalid_effect",
+          "cases": 6
+        },
+        {
+          "test": "test_rate_one_is_valid_model_evidence_but_cannot_be_a_usable_fee_row",
+          "cases": 1
+        },
+        {
+          "test": "test_policy_pair_is_explicit_and_cannot_mix_model_effect_with_observation_age",
+          "cases": 1
+        },
+        {
+          "test": "test_pair_absent_none_age_stays_closed_without_a_default_or_model_fallback",
+          "cases": 1
+        },
+        {
+          "test": "test_declared_local_model_uses_original_effect_without_an_invented_numeric_age",
+          "cases": 4
+        },
+        {
+          "test": "test_nonzero_declared_model_rates_remain_real_math_operands",
+          "cases": 1
+        },
+        {
+          "test": "test_model_time_or_rate_mismatch_closes_evaluator_and_independent_verifier",
+          "cases": 4
+        },
+        {
+          "test": "test_model_rule_binds_the_whole_declared_fee_table_including_an_extra_key",
+          "cases": 1
+        },
+        {
+          "test": "test_v2_replays_complete_model_policy_and_binds_original_metadata",
+          "cases": 1
+        },
+        {
+          "test": "test_new_model_semantics_cannot_be_silently_replayed_positive_by_frozen_v1",
+          "cases": 1
+        },
+        {
+          "test": "test_absent_model_retains_independently_captured_pre_feature_bytes",
+          "cases": 2
+        },
+        {
+          "test": "test_model_policy_hash_changes_for_effect_and_original_metadata",
+          "cases": 1
+        }
+      ]
+    },
+    "tests/unit/ctl/test_paper_fee_wiring.py": {
+      "cases": 20,
+      "definitions": [
+        {
+          "test": "test_genuine_configured_entry_preserves_original_no_double_debit_oracles",
+          "cases": 1
+        },
+        {
+          "test": "test_fee_source_retains_original_t_and_detached_values_without_clock_or_loader_reads",
+          "cases": 1
+        },
+        {
+          "test": "test_native_book_cannot_omit_pair_to_reenter_legacy_fee_semantics",
+          "cases": 1
+        },
+        {
+          "test": "test_real_configuration_close_refuses_prepared_model_without_falling_back",
+          "cases": 1
+        },
+        {
+          "test": "test_known_duplicate_is_returned_before_closed_model_checks",
+          "cases": 1
+        },
+        {
+          "test": "test_public_copy_of_genuine_model_cannot_create_generic_repository_source",
+          "cases": 1
+        },
+        {
+          "test": "test_financially_verified_public_model_must_match_complete_actual_active_source",
+          "cases": 2
+        },
+        {
+          "test": "test_real_close_during_prepare_preserves_winning_root_without_rebase",
+          "cases": 1
+        },
+        {
+          "test": "test_real_closed_configuration_keeps_minimal_reduction_source_free",
+          "cases": 1
+        },
+        {
+          "test": "test_actual_private_fee_original_mutation_cannot_publish",
+          "cases": 4
+        },
+        {
+          "test": "test_held_fee_operations_ignore_no_class_or_classmethod_substitution",
+          "cases": 4
+        },
+        {
+          "test": "test_explicitly_synthetic_protection_cannot_bypass_actual_native_fee_cutset",
+          "cases": 2
+        }
+      ]
+    }
+  },
+  "all_selected_modules_completed": false,
+  "new_native_module_collection_failed": true,
+  "original68": {
+    "root_execution_receipt_sha256": "b20695e0733bd577d85d53a5bdd33fc19624ce9945786b7a958eb6dfe4df5c4b",
+    "manifest_sha256": "43d5c527421688ef574f4cd5cb31051d645305ff5a458a198e4317ed7525af8a",
+    "context_count": 8,
+    "file_count": 68,
+    "retained_files_and_reported_observed_hashes": {
+      "original-feerates-model.json": {
+        "sha256": "2a517d733281808d9e4102df651d9b49c9989ecfbdab540bfa3b4ee2bae19a54",
+        "bytes": 115,
+        "retained_and_reported_hashes_exact": true
+      },
+      "original-feerates-canonical.json": {
+        "sha256": "a3717378dc9264829cc08fc7d7b0336d67ff0e7b78882ce98a28607ccb37d1e4",
+        "bytes": 115,
+        "retained_and_reported_hashes_exact": true
+      },
+      "original-riskinputs-model.json": {
+        "sha256": "cec6316019823671d4bf344eeacba5c2e6b439a46abdf1ff2080e9072b0ec16e",
+        "bytes": 3483,
+        "retained_and_reported_hashes_exact": true
+      },
+      "original-riskinputs-canonical.json": {
+        "sha256": "9750aeb4b32c8fde936d09e8ebbddc1b2257afe0c9c1cc9116619b3af1cc5753",
+        "bytes": 3462,
+        "retained_and_reported_hashes_exact": true
+      },
+      "v1-entry.policy.canonical.json": {
+        "sha256": "7c30454f675e7430aa247e045c84227da4f4cde7efa4e6808cd20b11df0bd332",
+        "bytes": 6143,
+        "retained_and_reported_hashes_exact": true
+      },
+      "v1-entry.policy.model.json": {
+        "sha256": "e78316f3a71e3fc1ccec560d9c9aca46a2000a9f514656ee85311d8be370c7b9",
+        "bytes": 6143,
+        "retained_and_reported_hashes_exact": true
+      },
+      "v1-entry.policy-hash.txt": {
+        "sha256": "5cd947f88b4daa49ef9e541ab41243e063f3a045c8ec6ff40c1f3f1b6888c3fa",
+        "bytes": 64,
+        "retained_and_reported_hashes_exact": true
+      },
+      "v1-entry.inputs.canonical.json": {
+        "sha256": "4550cb14b3c40d4467e29e29d28a2ebe5fe0a1ed7e16fce1d46935564c937e63",
+        "bytes": 7973,
+        "retained_and_reported_hashes_exact": true
+      },
+      "v1-entry.fees.canonical.json": {
+        "sha256": "e7f3e80d5a0881740b8936840974fdf7061f67c28e252ab48dd54f0f93983ec8",
+        "bytes": 319,
+        "retained_and_reported_hashes_exact": true
+      },
+      "v1-entry.answer.canonical.json": {
+        "sha256": "ae9b7590f077e15623b62957e08015a3de8a4db1a765d8cf5ab953725762a182",
+        "bytes": 3918,
+        "retained_and_reported_hashes_exact": true
+      },
+      "v1-entry.context.json": {
+        "sha256": "80442805447dd5634297fab3e079c2976859825769cfc7364d2872882e21ec45",
+        "bytes": 21732,
+        "retained_and_reported_hashes_exact": true
+      },
+      "v1-entry.record.json": {
+        "sha256": "6b688feec97dad0b3fad1bb4566c4783d1d069bf68ffc826714110214c686ddd",
+        "bytes": 3745,
+        "retained_and_reported_hashes_exact": true
+      },
+      "v1-explicit-gate-policy-null.policy.canonical.json": {
+        "sha256": "4e0ab836e99e2a15ef2057b00a1d163deea2c07c41f2cef37798c5be5a0a3db0",
+        "bytes": 5882,
+        "retained_and_reported_hashes_exact": true
+      },
+      "v1-explicit-gate-policy-null.policy.model.json": {
+        "sha256": "e7fccf4436da0eda0b8518995c134dceee79cd00bfc85edff96e135f151feec4",
+        "bytes": 5882,
+        "retained_and_reported_hashes_exact": true
+      },
+      "v1-explicit-gate-policy-null.policy-hash.txt": {
+        "sha256": "f046049fd71e6112f5818bd94432d280bc39ca8be00868e4c520ae98832834dd",
+        "bytes": 64,
+        "retained_and_reported_hashes_exact": true
+      },
+      "v1-explicit-gate-policy-null.inputs.canonical.json": {
+        "sha256": "4550cb14b3c40d4467e29e29d28a2ebe5fe0a1ed7e16fce1d46935564c937e63",
+        "bytes": 7973,
+        "retained_and_reported_hashes_exact": true
+      },
+      "v1-explicit-gate-policy-null.fees.canonical.json": {
+        "sha256": "e7f3e80d5a0881740b8936840974fdf7061f67c28e252ab48dd54f0f93983ec8",
+        "bytes": 319,
+        "retained_and_reported_hashes_exact": true
+      },
+      "v1-explicit-gate-policy-null.answer.canonical.json": {
+        "sha256": "f1fa5e111767a58031a95b4efe1c49aebf693dc3048a7b39eb28228f2809b52c",
+        "bytes": 1127,
+        "retained_and_reported_hashes_exact": true
+      },
+      "v1-explicit-gate-policy-null.context.json": {
+        "sha256": "22b51daa6c492fccc4282e6eb095b838da0c0480d0a74d960daa9526704379e1",
+        "bytes": 21471,
+        "retained_and_reported_hashes_exact": true
+      },
+      "v1-explicit-gate-policy-null.record.json": {
+        "sha256": "38259c398dc5fd640d38a31c6b91f83abfb3a885ec39f89b84a10957bba34c36",
+        "bytes": 2328,
+        "retained_and_reported_hashes_exact": true
+      },
+      "v1-explicit-fee-age-null.policy.canonical.json": {
+        "sha256": "fab1c8519f4be2e3014c162aac3ba845e064af5a65f9efdb7cf3330a0c4198be",
+        "bytes": 6135,
+        "retained_and_reported_hashes_exact": true
+      },
+      "v1-explicit-fee-age-null.policy.model.json": {
+        "sha256": "1c4400ed5782d840b288deb270b5c56bf6057077e6a6028e52e29398adba1bf7",
+        "bytes": 6135,
+        "retained_and_reported_hashes_exact": true
+      },
+      "v1-explicit-fee-age-null.policy-hash.txt": {
+        "sha256": "4cc8ea5049efc1e300fb3496420f8ee4d5d155d2d271b4ad197d7f78cd4603d0",
+        "bytes": 64,
+        "retained_and_reported_hashes_exact": true
+      },
+      "v1-explicit-fee-age-null.inputs.canonical.json": {
+        "sha256": "4550cb14b3c40d4467e29e29d28a2ebe5fe0a1ed7e16fce1d46935564c937e63",
+        "bytes": 7973,
+        "retained_and_reported_hashes_exact": true
+      },
+      "v1-explicit-fee-age-null.fees.canonical.json": {
+        "sha256": "e7f3e80d5a0881740b8936840974fdf7061f67c28e252ab48dd54f0f93983ec8",
+        "bytes": 319,
+        "retained_and_reported_hashes_exact": true
+      },
+      "v1-explicit-fee-age-null.answer.canonical.json": {
+        "sha256": "845ab56069d7fb3af7986908b36bfa6d87e79ec40a6ba0c3504d3169dfe4ad8f",
+        "bytes": 1218,
+        "retained_and_reported_hashes_exact": true
+      },
+      "v1-explicit-fee-age-null.context.json": {
+        "sha256": "ad605a18cd6cc1f70893bb9664fc273087d111320f5ff7d01762378453f3c876",
+        "bytes": 21724,
+        "retained_and_reported_hashes_exact": true
+      },
+      "v1-explicit-fee-age-null.record.json": {
+        "sha256": "1b6b703f917c43e739e65058a0a6ed739c29b3e2027efaded0c885fee8d10785",
+        "bytes": 2419,
+        "retained_and_reported_hashes_exact": true
+      },
+      "v2-entry.policy.canonical.json": {
+        "sha256": "448dcb607d16b21f079b195b7a18f7901e9cf038a91babce10edad791b9517e3",
+        "bytes": 5739,
+        "retained_and_reported_hashes_exact": true
+      },
+      "v2-entry.policy.model.json": {
+        "sha256": "2800e05e95573992f75d74a2f234185e2cdb2e8b804aa28d83d1854b0d8602dc",
+        "bytes": 5739,
+        "retained_and_reported_hashes_exact": true
+      },
+      "v2-entry.policy-hash.txt": {
+        "sha256": "96c44faa25109d526b8284408677975fcb0f3f6776932c2908730e53ba8d7965",
+        "bytes": 64,
+        "retained_and_reported_hashes_exact": true
+      },
+      "v2-entry.inputs.canonical.json": {
+        "sha256": "83862c50fda425db43cee44cb27bf69580e0f0b3ad26da9259bfd5289bf7603d",
+        "bytes": 3365,
+        "retained_and_reported_hashes_exact": true
+      },
+      "v2-entry.fees.canonical.json": {
+        "sha256": "5b8cf7d386def76e2cc9984d0abe6a41806b0f5f48aa0cfa7e727422dc770fec",
+        "bytes": 107,
+        "retained_and_reported_hashes_exact": true
+      },
+      "v2-entry.answer.canonical.json": {
+        "sha256": "d320e909051c385c58b3076a4f255a283e113d515f69217c2c4d74858aa5cead",
+        "bytes": 3918,
+        "retained_and_reported_hashes_exact": true
+      },
+      "v2-entry.context.json": {
+        "sha256": "caaf6d1dd3a67e583d1073a896d8550203fe2c91dc42261168f200de17421d65",
+        "bytes": 22769,
+        "retained_and_reported_hashes_exact": true
+      },
+      "v2-entry.record.json": {
+        "sha256": "0d15998a0b608267bd863c89eb951f8a198aa6e37d41e251a87622f1c6654279",
+        "bytes": 4028,
+        "retained_and_reported_hashes_exact": true
+      },
+      "v2-clipped.policy.canonical.json": {
+        "sha256": "448dcb607d16b21f079b195b7a18f7901e9cf038a91babce10edad791b9517e3",
+        "bytes": 5739,
+        "retained_and_reported_hashes_exact": true
+      },
+      "v2-clipped.policy.model.json": {
+        "sha256": "2800e05e95573992f75d74a2f234185e2cdb2e8b804aa28d83d1854b0d8602dc",
+        "bytes": 5739,
+        "retained_and_reported_hashes_exact": true
+      },
+      "v2-clipped.policy-hash.txt": {
+        "sha256": "96c44faa25109d526b8284408677975fcb0f3f6776932c2908730e53ba8d7965",
+        "bytes": 64,
+        "retained_and_reported_hashes_exact": true
+      },
+      "v2-clipped.inputs.canonical.json": {
+        "sha256": "83862c50fda425db43cee44cb27bf69580e0f0b3ad26da9259bfd5289bf7603d",
+        "bytes": 3365,
+        "retained_and_reported_hashes_exact": true
+      },
+      "v2-clipped.fees.canonical.json": {
+        "sha256": "5b8cf7d386def76e2cc9984d0abe6a41806b0f5f48aa0cfa7e727422dc770fec",
+        "bytes": 107,
+        "retained_and_reported_hashes_exact": true
+      },
+      "v2-clipped.answer.canonical.json": {
+        "sha256": "e62f9c38c14f5bad9d1ec5482061610efcc4a9bd853bfab9e5e64190df7e38f5",
+        "bytes": 4011,
+        "retained_and_reported_hashes_exact": true
+      },
+      "v2-clipped.context.json": {
+        "sha256": "438536921b794241d877b11fa0e8ae604e8d55f4f3f210877270a8b9d66cb257",
+        "bytes": 22861,
+        "retained_and_reported_hashes_exact": true
+      },
+      "v2-clipped.record.json": {
+        "sha256": "57571f0daace72a35dd7aad49156ce711f19932b5eae0b5256e14188d80ca799",
+        "bytes": 4119,
+        "retained_and_reported_hashes_exact": true
+      },
+      "v2-protection.policy.canonical.json": {
+        "sha256": "fc21ef4229ec1e90fd9d00dfbbeee6e41a2429ed0652f7e693ca4b013779f0b6",
+        "bytes": 5679,
+        "retained_and_reported_hashes_exact": true
+      },
+      "v2-protection.policy.model.json": {
+        "sha256": "fe00d1ed3f8fc897c9bc59eba5994c59497af977b335bc45693106abd71339e8",
+        "bytes": 5680,
+        "retained_and_reported_hashes_exact": true
+      },
+      "v2-protection.policy-hash.txt": {
+        "sha256": "079a9b00f8e8dfdaaec26413cf8d9390eccfec17e9115acbf88dafb93f656f46",
+        "bytes": 64,
+        "retained_and_reported_hashes_exact": true
+      },
+      "v2-protection.inputs.canonical.json": {
+        "sha256": "7b583454a753ec6d0c7d5fe45809c54f2f9c8765b67e2bac63c523cb11475855",
+        "bytes": 3878,
+        "retained_and_reported_hashes_exact": true
+      },
+      "v2-protection.fees.canonical.json": {
+        "sha256": "3f46eb8b97c0bf0b97d1e73445c7bc20352665a4f51ceb74b3aef317e7e1e1c4",
+        "bytes": 117,
+        "retained_and_reported_hashes_exact": true
+      },
+      "v2-protection.answer.canonical.json": {
+        "sha256": "7c0210ee7e423e0a68e92e97ab9db1cd9b8ec308b4ef3a18d3495bdac03d75b5",
+        "bytes": 2581,
+        "retained_and_reported_hashes_exact": true
+      },
+      "v2-protection.context.json": {
+        "sha256": "e98e3560bf1254dc2ac54bb7dda546c6baaef007443be57e9c5c97459e36f5a6",
+        "bytes": 21823,
+        "retained_and_reported_hashes_exact": true
+      },
+      "v2-protection.record.json": {
+        "sha256": "1d0e9372e01af314b5550402ac012580c318fa3e8d233edb51a18c624d1e2cc7",
+        "bytes": 2702,
+        "retained_and_reported_hashes_exact": true
+      },
+      "v2-dry-entry.policy.canonical.json": {
+        "sha256": "17a8f249d1e1169dad1a60df72804e317348d5c3936e965e05b40a2ce24d8ad7",
+        "bytes": 5738,
+        "retained_and_reported_hashes_exact": true
+      },
+      "v2-dry-entry.policy.model.json": {
+        "sha256": "5eacea338499ac3a3d905fb6c6324b763f689c3dba9b0242ff87030bec039a04",
+        "bytes": 5738,
+        "retained_and_reported_hashes_exact": true
+      },
+      "v2-dry-entry.policy-hash.txt": {
+        "sha256": "de33ba4745d3a922a15e586ae4d8365a6ed25650985ec82e14cd9513ad9acc3b",
+        "bytes": 64,
+        "retained_and_reported_hashes_exact": true
+      },
+      "v2-dry-entry.inputs.canonical.json": {
+        "sha256": "83862c50fda425db43cee44cb27bf69580e0f0b3ad26da9259bfd5289bf7603d",
+        "bytes": 3365,
+        "retained_and_reported_hashes_exact": true
+      },
+      "v2-dry-entry.fees.canonical.json": {
+        "sha256": "5b8cf7d386def76e2cc9984d0abe6a41806b0f5f48aa0cfa7e727422dc770fec",
+        "bytes": 107,
+        "retained_and_reported_hashes_exact": true
+      },
+      "v2-dry-entry.answer.canonical.json": {
+        "sha256": "d9ee5934f83bfade9604078a1dbe96fcf00ca70afc3a89f9e9461a4d0f9afa17",
+        "bytes": 2522,
+        "retained_and_reported_hashes_exact": true
+      },
+      "v2-dry-entry.context.json": {
+        "sha256": "86ee3d2cf74917448a56f4a80ed9716043bc4a8a6f10b1b46a770fa4bf2cb8ff",
+        "bytes": 21309,
+        "retained_and_reported_hashes_exact": true
+      },
+      "v2-dry-entry.record.json": {
+        "sha256": "51e7eb6430f9003e9f84d2444d3a310a470a66f81183eacd841866aa1c53888c",
+        "bytes": 4027,
+        "retained_and_reported_hashes_exact": true
+      },
+      "v2-dry-protection.policy.canonical.json": {
+        "sha256": "526db76e33b45cce6f93b380234f1f39a23f8f7c188a5c9b436734742bd5eac8",
+        "bytes": 5678,
+        "retained_and_reported_hashes_exact": true
+      },
+      "v2-dry-protection.policy.model.json": {
+        "sha256": "80557d317dd8c797f04b60a7b74a535ecbca2cea3beac291894ce62a5a987262",
+        "bytes": 5679,
+        "retained_and_reported_hashes_exact": true
+      },
+      "v2-dry-protection.policy-hash.txt": {
+        "sha256": "7ddf4a3a55824bf3e7c11f6899b061bb5b62ae241dd6a276ab756ca1bef9f911",
+        "bytes": 64,
+        "retained_and_reported_hashes_exact": true
+      },
+      "v2-dry-protection.inputs.canonical.json": {
+        "sha256": "7b583454a753ec6d0c7d5fe45809c54f2f9c8765b67e2bac63c523cb11475855",
+        "bytes": 3878,
+        "retained_and_reported_hashes_exact": true
+      },
+      "v2-dry-protection.fees.canonical.json": {
+        "sha256": "3f46eb8b97c0bf0b97d1e73445c7bc20352665a4f51ceb74b3aef317e7e1e1c4",
+        "bytes": 117,
+        "retained_and_reported_hashes_exact": true
+      },
+      "v2-dry-protection.answer.canonical.json": {
+        "sha256": "470b3495c064885d7a4a87fe47abe64ca7f3b910e582410d1eb8b3de9a5464e3",
+        "bytes": 1204,
+        "retained_and_reported_hashes_exact": true
+      },
+      "v2-dry-protection.context.json": {
+        "sha256": "3e568a27ba039ef57dafc3e73621af7dfde1a50b1e1f12045d6e6084f32f8ac8",
+        "bytes": 20377,
+        "retained_and_reported_hashes_exact": true
+      },
+      "v2-dry-protection.record.json": {
+        "sha256": "f3673d87b75d4656a229b883b1c4227843a22ec0b3a732fcf02cb935a97f21de",
+        "bytes": 2701,
+        "retained_and_reported_hashes_exact": true
+      }
+    },
+    "limitation": "Root computed post-feature outputs in memory and retained their hashes/equality receipt. Reviewer rehashed the immutable original68 plus that execution receipt without independently rerunning pure math or claiming retained post-output bytes."
+  },
+  "audit_errors": [],
+  "evidence_consistent": true,
+  "acceptance_eligible": false,
+  "conclusion": "RED/incomplete focused evidence retained honestly; native source acceptance and full gate remain unproved",
+  "remaining": "Full 69/18P/final admission, complete RiskGate/Portfolio/lifecycle/durability/current fee tiers and whole R11 remain incomplete."
+}

@@ -1,0 +1,108 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/risk
+........................................................................ [  2%]
+........................................................................ [  4%]
+........................................................................ [  6%]
+........................................................................ [  9%]
+........................................................................ [ 11%]
+........................................................................ [ 13%]
+........................................................................ [ 16%]
+.....................................................................F.. [ 18%]
+........................................................................ [ 20%]
+........................................................................ [ 23%]
+........................................................................ [ 25%]
+........................................................................ [ 27%]
+........................................................................ [ 30%]
+........................................................................ [ 32%]
+........................................................................ [ 34%]
+........................................................................ [ 37%]
+........................................................................ [ 39%]
+........................................................................ [ 41%]
+........................................................................ [ 44%]
+........................................................................ [ 46%]
+........................................................................ [ 48%]
+........................................................................ [ 51%]
+........................................................................ [ 53%]
+........................................................................ [ 55%]
+........................................................................ [ 58%]
+........................................................................ [ 60%]
+........................................................................ [ 62%]
+........................................................................ [ 65%]
+........................................................................ [ 67%]
+........................................................................ [ 69%]
+........................................................................ [ 72%]
+........................................................................ [ 74%]
+........................................................................ [ 76%]
+........................................................................ [ 78%]
+........................................................................ [ 81%]
+........................................................................ [ 83%]
+........................................................................ [ 85%]
+........................................................................ [ 88%]
+........................................................................ [ 90%]
+........................................................................ [ 92%]
+........................................................................ [ 95%]
+........................................................................ [ 97%]
+........................................................................ [ 99%]
+....                                                                     [100%]
+=================================== FAILURES ===================================
+_ test_direct_cvar_at_minimum_can_repair_a_book_above_budget_without_max_search _
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x79e474d73620>
+
+    def test_direct_cvar_at_minimum_can_repair_a_book_above_budget_without_max_search(
+        monkeypatch: pytest.MonkeyPatch,
+    ) -> None:
+>       case = _hedge_case(cvar=True)
+               ^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/risk/test_engine_feasibility.py:368: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/unit/risk/test_engine_feasibility.py:339: in _hedge_case
+    limits = make_limits({key: D(".00025") if cvar else D(".01")})
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/unit/risk/support.py:86: in make_limits
+    return RiskLimitSet.from_values({**LIMIT_VALUES, **(overrides or {})}, status=status)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+cls = <class 'trader_domain.risk_limits.RiskLimitSet'>
+values = {'risk.limits.max_risk_per_trade_fraction': Decimal('0.005'), 'risk.limits.initial_risk_fraction': Decimal('0.0025'), 'risk.limits.probe_risk_fraction': Decimal('0.001'), 'risk.limits.kelly_fraction': Decimal('0.25'), ...}
+status = <LimitSetStatus.REGISTRY_DEFAULT: 'REGISTRY_DEFAULT'>
+
+    @classmethod
+    def from_values(cls, values: Mapping[str, object], *, status: LimitSetStatus) -> Self:
+        """Build the set from registry values (key name -> value); other namespaces are ignored.
+    
+        Raises:
+            ValueError: a ``risk.limits.*`` key is missing or unknown, or a value is out of range
+                (the message names the keys). Nothing is defaulted.
+        """
+        missing = [key for key in LIMIT_KEYS if key not in values]
+        unknown = sorted(
+            key for key in values if key.startswith(LIMIT_PREFIX) and key not in _KNOWN_KEYS
+        )
+        if missing or unknown:
+            raise ValueError(
+                "hard limits missing: " + ", ".join(missing) + "; unknown: " + ", ".join(unknown)
+            )
+        scalars = {name: values[LIMIT_PREFIX + name] for name in SCALAR_LIMIT_FIELDS}
+        families = [
+            {
+                "family": family,
+                **{name: values[family_key(family, name)] for name in FAMILY_LIMIT_NAMES},
+            }
+            for family in LIMIT_FAMILIES
+        ]
+>       return cls.model_validate({**scalars, "families": families, "status": status})
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       pydantic_core._pydantic_core.ValidationError: 1 validation error for RiskLimitSet
+E         Value error, rule 6 of the hard limits: risk.limits.max_risk_per_trade_fraction must not exceed risk.limits.max_portfolio_cvar_fraction [type=value_error, input_value={'max_risk_per_trade_frac...LT: 'REGISTRY_DEFAULT'>}, input_type=dict]
+E           For further information visit https://errors.pydantic.dev/2.13/v/value_error
+
+src/trader_domain/risk_limits.py:339: ValidationError
+=========================== short test summary info ============================
+FAILED tests/unit/risk/test_engine_feasibility.py::test_direct_cvar_at_minimum_can_repair_a_book_above_budget_without_max_search
+1 failed, 3099 passed in 203.16s (0:03:23)
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-21T20:56:08.047890+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 215868, "steps": {"snapshot": {"exit": 0, "seconds": 3.8, "tail": "{\"files\": 968, \"directories\": 114, \"skipped\": 0}", "files": 968, "directories": 114, "skipped": 0}, "install": {"exit": 0, "seconds": 2.6, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 205.1, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 1, "passed": 3099}, "deselected": 0, "failures": [{"id": "tests/unit/risk/test_engine_feasibility.py::test_direct_cvar_at_minimum_can_repair_a_book_above_budget_without_max_search", "kind": "failed", "fingerprint": "6fe468625ae13fc3f0891466414fb3408aa5fe7bc2c15a39b5a01530a72f94c4", "lines": ["E       pydantic_core._pydantic_core.ValidationError: 1 validation error for RiskLimitSet", "E         Value error, rule 6 of the hard limits: risk.limits.max_risk_per_trade_fraction must not exceed risk.limits.max_portfolio_cvar_fraction [type=value_error, input_value={'max_risk_per_trade_frac...LT: 'REGISTRY_DEFAULT'>}, input_type=dict]", "E           For further information visit https://errors.pydantic.dev/2.13/v/value_error"]}], "skips": {}}}}}

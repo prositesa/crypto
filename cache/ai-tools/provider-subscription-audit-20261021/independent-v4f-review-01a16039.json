@@ -1,0 +1,38 @@
+{
+  "status": "CLEAR_SOURCE_ONLY_REAL_LIFECYCLE_PENDING",
+  "scope": "Independent full-source and full-test AST normalization; no candidate import/execution, vendor/account/router/network action by this reviewer.",
+  "source_sha256": "fe6ef143bb4bc8df9f7eab175fa9b013b73e90b40caa0b6a2440bc0d5420bedf",
+  "tests_sha256": "e5fbb9733fade0e44c0be576da3ee17af70beed2f91907dd90f4eaf7b3a22eda",
+  "source_change": {
+    "old": "(base / 'stat').read_text(encoding='utf-8')",
+    "new": "(base / 'task' / str(pid) / 'stat').read_text(encoding='utf-8')",
+    "whole_source_AST_exact_after_restoring_only_this_expression": true
+  },
+  "tests": {
+    "new_controls": [
+      "AsyncJobTests.test_known_process_identity_uses_exact_leader_task_metadata",
+      "AsyncJobTests.test_missing_leader_identity_refuses_without_fallback"
+    ],
+    "whole_test_AST_exact_after_removing_only_these_controls": true,
+    "original_cases": 56,
+    "new_total_cases": 58
+  },
+  "all_four_candidate_files_hash_unchanged": true,
+  "concrete_supporting_diagnostics": {
+    "original_actual_CLI": "worker-preflight-diagnostic-01a16039-actual-cli.stdout.txt",
+    "exception940_identity_mismatch": "worker-identity-diagnostic-01a16039-traced-launcher.stdout.txt",
+    "sid_syscall_and_tick_mismatch": "worker-syscall-diagnostic-01a16039-traced-launcher.stdout.txt",
+    "parent_worker_taskstat_and_openat_exact": "worker-openat-diagnostic-01a16039-traced-launcher.stdout.txt"
+  },
+  "finding": "The parent and worker kernel task-stat/openat identities matched exactly (ticks70486,pgid8,sid8); direct worker proc-stat had ticks70487 and sid0. The v4f exact leader task-stat path removes that projection discrepancy without identity normalization, tick tolerance, fallback, or dropped fields.",
+  "preserved": "PID, start_ticks, UID, PGID, SID, boot_id, source/wheel pinning, sid==pid/pgid==pid requirements, ownership, bounded install900/check90, exclusive no-retry job, terminal receipt validation, bounded version/help, and UNKNOWN behavior all remain AST exact.",
+  "new_control_review": "The live leader metadata control rejects direct proc-stat, checks exact start ticks, and compares PGID/SID to actual syscalls. The missing-leader control propagates FileNotFoundError rather than using a fallback. Neither invokes vendor or accounts.",
+  "runtime_debt": "Root must retain real detached missing-wheel CLI terminal JOB_FAILED and full immutable official-wheel install+independent-check JOB_SUCCEEDED. Unit/source review alone is not acceptance.",
+  "not_claimed": [
+    "Router installation",
+    "Account authentication",
+    "Available allowance",
+    "Model success",
+    "Acceptance from injected diagnostics"
+  ]
+}

@@ -1,0 +1,63 @@
+Traceback (most recent call last):
+  File "/src/.cache/p4-impl/R11/resume-20261019/dry-run-v1/candidate-v2/run_candidate_linux.py", line 219, in <module>
+    raise SystemExit(inside())
+                     ~~~~~~^^
+  File "/src/.cache/p4-impl/R11/resume-20261019/dry-run-v1/candidate-v2/run_candidate_linux.py", line 94, in inside
+    result = int(pytest.main(args))
+                 ~~~~~~~~~~~^^^^^^
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/config/__init__.py", line 201, in main
+    return _main(args=args, plugins=plugins, prog="pytest.main()")
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/config/__init__.py", line 223, in _main
+    config = _prepareconfig(new_args, plugins, prog=prog)
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/config/__init__.py", line 410, in _prepareconfig
+    config: Config = pluginmanager.hook.pytest_cmdline_parse(
+                     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^
+        pluginmanager=pluginmanager, args=args
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512, in __call__
+    return self._hookexec(self.name, self._hookimpls.copy(), kwargs, firstresult)
+           ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120, in _hookexec
+    return self._inner_hookexec(hook_name, methods, kwargs, firstresult)
+           ~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 167, in _multicall
+    raise exception
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 139, in _multicall
+    teardown.throw(exception)
+    ~~~~~~~~~~~~~~^^^^^^^^^^^
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/helpconfig.py", line 124, in pytest_cmdline_parse
+    config = yield
+             ^^^^^
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121, in _multicall
+    res = hook_impl.function(*args)
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/config/__init__.py", line 1232, in pytest_cmdline_parse
+    self.parse(args)
+    ~~~~~~~~~~^^^^^^
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/config/__init__.py", line 1574, in parse
+    self._consider_importhook()
+    ~~~~~~~~~~~~~~~~~~~~~~~~~^^
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/config/__init__.py", line 1345, in _consider_importhook
+    self._mark_plugins_for_rewrite(hook, disable_autoload)
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/config/__init__.py", line 1369, in _mark_plugins_for_rewrite
+    hook.mark_rewrite(name)
+    ~~~~~~~~~~~~~~~~~^^^^^^
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/assertion/rewrite.py", line 277, in mark_rewrite
+    self._warn_already_imported(name)
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/assertion/rewrite.py", line 284, in _warn_already_imported
+    self.config.issue_config_time_warning(
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^
+        PytestAssertRewriteWarning(
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    ...<2 lines>...
+        stacklevel=5,
+        ^^^^^^^^^^^^^
+    )
+    ^
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/config/__init__.py", line 1654, in issue_config_time_warning
+    warnings.warn(warning, stacklevel=stacklevel)
+    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+pytest.PytestAssertRewriteWarning: Module already imported so cannot be rewritten; _hypothesis_globals

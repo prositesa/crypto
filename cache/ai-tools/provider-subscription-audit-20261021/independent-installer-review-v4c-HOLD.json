@@ -1,0 +1,47 @@
+{
+  "status": "HOLD_PROTOCOL_RACE",
+  "scope": "Independent source/test/AST review only; no candidate import, tests, vendor execution or router actions by reviewer.",
+  "source": {
+    "path": "candidates-v4c/install_verified_dsh.py",
+    "sha256": "48431cf38f44595aa3973aac819e4014d7040cd1dadbb2fb694fb8a90ab799a1",
+    "size": 41131
+  },
+  "tests": {
+    "path": "candidates-v4c/test_install_verified_dsh.py",
+    "sha256": "38413feaaa785e183691e4d0020ce612c0b8a61b81f81c311f1d101f80438951",
+    "size": 39363,
+    "cases": 53
+  },
+  "ast_proof": {
+    "path": "independent-installer-v4c-ast-proof.json",
+    "sha256": "49799f702de91e0660d1f5c22af576dc17555dc1af1ef523a11f2cb4d32cefbd",
+    "result": "All prior v3 classes/assignments/definitions except main remain exact. All v3/v4 test/helper definitions remain exact. Entire final source equals first v4 after replacing main alone. All eight reviewed candidate files remained byte-identical after AST audit."
+  },
+  "closed_findings": [
+    "Async start exit status now distinguishes accepted start/running/success from failure or unknown.",
+    "Async start preserves historical terminal phase/timing fields.",
+    "Historical-diagnostics regression captures an independent expected copy before invocation and verifies both output and original object remain equal to it."
+  ],
+  "open_finding": {
+    "id": "STATUS_WORKER_LOCK_RACE",
+    "discovered_by": "root, independently confirmed by source trace",
+    "interleaving": [
+      "Status validates a live owned worker before that worker has acquired its job lock.",
+      "Status acquires the exclusive nonblocking job_lock briefly to test whether it is already owned.",
+      "The legitimate worker enters the same nonblocking lock while status holds it.",
+      "BlockingIOError escapes before the worker terminal-result try block, so no result.json is published."
+    ],
+    "effect": "An ordinary read-only status call can cause the legitimate single worker to exit and leave the job permanently unconfirmed.",
+    "bounded_fix_under_preparation": "Worker-only lock-entry contention retry capped at five seconds, preserving strict source/process ownership checks and rechecking terminal absence after lock acquisition. Retry must not catch failures from inside install/check and repeat work.",
+    "required_control": "Actual flock barrier: hold the status lock, prove worker waits without installing, release it, then prove exactly one installation/check and terminal publication."
+  },
+  "actual_lifecycle_evidence": {
+    "first_v4_source_sha256": "9a205d9a028c8b427270244117a35dd9767c0246d967a92aa20f9036c1f057eb",
+    "receipt": "installer-v4-offline-job-receipt.json",
+    "observed": "JOB_STARTED assertion passed, but no terminal status was observed within the harness 200-second window; outer receipt exit 1 after 206.372 seconds.",
+    "limitation": "Harness raised before printing status observations or fixed worker metadata, and its disposable container was removed. The lock race is concrete but is not established as that run's cause. Handshake/self-identity/source failure or an operation still running within its approved budget also cannot be distinguished from retained raw evidence.",
+    "acceptance": "Not accepted. Passing synthetic unit tests do not prove the actual asynchronous vendor lifecycle."
+  },
+  "unchanged_limits": "No source/PID ownership weakening, no retry/takeover of existing jobs, no normal operation or vendor-child timeout extension; only the approved async install900 then check90 design is under review.",
+  "router_or_account_success_claim": false
+}

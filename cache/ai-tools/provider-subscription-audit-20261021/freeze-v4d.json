@@ -1,0 +1,80 @@
+{
+  "status": "CACHE_FROZEN_PENDING_LINUX_AND_ACTUAL_JOB",
+  "pins": {
+    "candidates-v4/install_verified_dsh.py": {
+      "sha256": "9a205d9a028c8b427270244117a35dd9767c0246d967a92aa20f9036c1f057eb",
+      "bytes": 40882
+    },
+    "candidates-v4/test_install_verified_dsh.py": {
+      "sha256": "88fbc0d8a172ca6287aa0f7026137242d93925cfcc5c66a48c3d06846c6f8ede",
+      "bytes": 37484
+    },
+    "candidates-v4b/install_verified_dsh.py": {
+      "sha256": "48431cf38f44595aa3973aac819e4014d7040cd1dadbb2fb694fb8a90ab799a1",
+      "bytes": 41131
+    },
+    "candidates-v4b/test_install_verified_dsh.py": {
+      "sha256": "e0822e8cb1e4d58eb68f9cbb3c839e22741f1b64f2248284e8d58950c1db7857",
+      "bytes": 39264
+    },
+    "candidates-v4c/install_verified_dsh.py": {
+      "sha256": "48431cf38f44595aa3973aac819e4014d7040cd1dadbb2fb694fb8a90ab799a1",
+      "bytes": 41131
+    },
+    "candidates-v4c/test_install_verified_dsh.py": {
+      "sha256": "38413feaaa785e183691e4d0020ce612c0b8a61b81f81c311f1d101f80438951",
+      "bytes": 39363
+    },
+    "candidates-v4d/install_verified_dsh.py": {
+      "sha256": "720c6c31fb07131bbada7b5b75c0d77b080bd4f452bdd6e752b9d24e615a08cf",
+      "bytes": 41733
+    },
+    "candidates-v4d/test_install_verified_dsh.py": {
+      "sha256": "07aa103fe33daf6d55690bcd3be75c5ea569d235ee1e1702d039046921b7586b",
+      "bytes": 43005
+    }
+  },
+  "source_delta": {
+    "added": [
+      "worker_job_lock"
+    ],
+    "changed": [
+      "run_staged_job"
+    ],
+    "other_definitions": "AST_EXACT"
+  },
+  "tests": {
+    "previous_53_cases": "AST_EXACT",
+    "added": [
+      "AsyncJobTests.test_blocking_io_error_inside_install_is_terminal_and_not_retried",
+      "AsyncJobTests.test_real_status_lock_contention_waits_then_installs_and_checks_exactly_once",
+      "AsyncJobTests.test_worker_status_contention_wait_has_fixed_five_second_bound"
+    ]
+  },
+  "bounded_fix": "Worker retries lock ENTRY only for at most five seconds; unchanged nonblocking status, strict identity, terminal-absence guard, install900 then check90; no work retry.",
+  "observed_local_checks": {
+    "unit": {
+      "tool_chunk": "962a7f",
+      "exit": 0,
+      "run": 56,
+      "passed": 35,
+      "platform_skips": 21,
+      "seconds": 1.458
+    },
+    "ruff": {
+      "tool_chunk": "5f3e6e",
+      "exit": 0,
+      "scope": "E4,E7,E9,F,I"
+    },
+    "format": {
+      "tool_chunk": "4ed787",
+      "exit": 0,
+      "files": 2
+    }
+  },
+  "limits": [
+    "No router/adoption/vendor/model/account operation",
+    "Concrete status-worker lock race not established as cause of historical nonterminal real job",
+    "Actual Linux tests and real async job remain pending"
+  ]
+}

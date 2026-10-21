@@ -1,0 +1,67 @@
+{
+  "status": "CLEAR_INDEPENDENT_V5_LOCAL_SOURCE_LIFECYCLE_AND_EVIDENCE_REVIEW",
+  "reviewer": "linux_mail_review",
+  "scope": "CACHE only independent reading, hashing and AST analysis; no candidate import/execution, test rerun, router/account action, tracked edits, MANIFEST or deploy.",
+  "packet_sha256": "bb574f58bd7a73341db425408fd7677e388af9be594f637d5d7aa5374a5e5413",
+  "candidate_pins": {
+    "install_verified_dsh.py": "7188ab7141132a61a6e0c1341b84d608acc96ab46b43e737f742aa067cd97529",
+    "test_install_verified_dsh.py": "09f92109ce824ed8d0c844a016d35ad4d9d5c2aea89f12a252e0e567794c1e40",
+    "previous-v1-records.json": "a1fe5dbe3d2fa0d980ac71e0459c31294d0fe9c1f1e0bc678a966e28eb5dd17e"
+  },
+  "baseline_source_sha256": "fe6ef143bb4bc8df9f7eab175fa9b013b73e90b40caa0b6a2440bc0d5420bedf",
+  "baseline_test_sha256": "e5fbb9733fade0e44c0be576da3ee17af70beed2f91907dd90f4eaf7b3a22eda",
+  "original58_test_methods_AST_exact": true,
+  "original226_assertions_AST_exact": true,
+  "whole_original_tests_AST_exact_after_one_explicit_fixture_call_and_new_defs_removed": true,
+  "source_AST_exact_outside_documented_six_changed_definitions_six_helpers_and_constants": true,
+  "independent_raw_receipt_hashes_exact": true,
+  "raw_pins": {
+    "installer-v5-diagnostic-linux-tests.stdout.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "installer-v5-diagnostic-linux-tests.stderr.txt": "e425242a1115619f308c82a47e2acf493a8a251a81874e3fe55052833f53433d",
+    "installer-v5-diagnostic-windows-tests.stdout.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "installer-v5-diagnostic-windows-tests.stderr.txt": "cd40b5879d86daad2556ca40e83440ad62f95ebb9aa7f88b1fa96b32c37034e7",
+    "installer-v5-diagnostic-missing.stdout.txt": "cfa600062ff2ee2a27f1819405c650e209dc7012e99606ad8780dbab7d5a1a3e",
+    "installer-v5-diagnostic-missing.stderr.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "installer-v5-diagnostic-full.stdout.txt": "7cf6057298e3a709b3fdb036af09f80b5c505ed754d3a8a6565409a2b43beec0",
+    "installer-v5-diagnostic-full.stderr.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "reviewed_runtime_evidence_not_rerun": {
+    "linux-tests": {
+      "passed": 76,
+      "skipped": 0
+    },
+    "windows-tests": {
+      "passed": 40,
+      "skipped": 36
+    },
+    "missing": {
+      "status": "JOB_FAILED",
+      "terminal_canonical_bytes": 680,
+      "terminal_sha256": "2b6953f2c134a07ebb2f499370f77d229b8051914e10614af16f984a960ac5c1"
+    },
+    "full": {
+      "status": "JOB_SUCCEEDED",
+      "terminal_canonical_bytes": 11270,
+      "terminal_sha256": "fd3a71e93413e68d8d8cda277ac87451ebf57a1e5647bcc90729f4af9bc387c5"
+    }
+  },
+  "prior_router_record_fixture_exact_and_canonical_hashes_verified": true,
+  "reviewed_safety": [
+    "Fixed old FAILED v1 source plus three exact records, expected UID/modes, no pending/foreign entries and empty nonblocking free lock; no old PID signaling or old-record writes.",
+    "Existing v5 history returned before recovery absence guards. New job requires recovery before exclusive mkdir; owned worker rechecks first inside install900. Concurrent starters remain single allocation; no reset or automatic retry.",
+    "Recovery refuses either existing prefix/launcher by lstat including links; original atomic no-replace publication, conditional identity-bound rollback and final readback unchanged.",
+    "Direct install/install-staged CLI refuse. Only fixed version/headless-help execute under sterile caches/cwd; original HOME preserved. No account/model operation.",
+    "Child_run retains live per-stream16KiB+one overflow byte, fixed process-group cleanup and wait2. Added metadata records closed spawn/drain/wait/cleanup and class/count/hash/reaped data without child text/argv.",
+    "Best-effort fixed getrusage snapshots have explicit DeadlineExpired propagation, no proc/environment/account/log-content reads. Original install900/check90/probe15/20/own-lock5/metadata32KiB limits remain.",
+    "All18 new tests reviewed: real drain/wait timeout, explicit synthetic cleanup-timeout injection, previous-byte/source/link/pending/lock/publication refusal, worker recheck, history preservation, diagnostic privacy and direct-CLI barrier.",
+    "Offline actual CLI harness copies exact reviewed source unchanged, seeds explicitly synthetic public v1 history, no injected identity/downloader/source, uses immutable ARM64 image, networknone/defaultHOME/no accounts, retains old bytes and proves repeated start equality."
+  ],
+  "findings": [],
+  "limits": [
+    "Local sterile Linux evidence does not establish the cause of prior actual-router timeout or a correction of it.",
+    "Strict repository style/type gate is not GREEN for this standalone helper; packet accurately preserves the earlier inherited lint RED and narrow syntax checks.",
+    "Source acceptance, inactive proposal/MANIFEST review and one explicit ordinary deploy remain root-owned. This review neither arms nor performs router installation.",
+    "General safety beyond the documented fixed trusted same-UID source/job paths and original unchanged installer is not newly asserted."
+  ],
+  "audit_script_sha256": "5d92b8b4408cf6dad573eaf595e289e3766c6822fd0c6b672679b700de7bf604"
+}

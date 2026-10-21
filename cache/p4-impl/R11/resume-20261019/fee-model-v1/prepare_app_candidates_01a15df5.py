@@ -7,7 +7,7 @@ import json
 
 
 ROOT = Path(__file__).resolve().parents[5]
-TARGET = Path(__file__).resolve().parent / "app-candidates"
+TARGET = Path(__file__).resolve().parent / "app-candidates-v2"
 PINS = {
     "src/trader/risk/paper_config.py": "861667cff9bb44c36bdfec56f1039972f95d7879520dc84589634c066636d911",
     "src/trader/risk/memory_store.py": "b001d96ca300ddda7427346b4326857bbc137c165a45bcc0f4e9d3ada357e34a",
@@ -30,7 +30,7 @@ for name, digest in PINS.items():
 
 name = "src/trader/risk/paper_config.py"
 text = sources[name]
-text = change(text, "    PaperConfigFinalTime,\n", "    PaperConfigFinalTime,\n    PaperConfigKeyOrigin,\n    PaperConfigRowOrigin,\n")
+text = change(text, "\n    PaperConfigFinalTime,\n", "\n    PaperConfigFinalTime,\n    PaperConfigKeyOrigin,\n    PaperConfigRowOrigin,\n")
 text = change(text, "    copy_paper_fee_selection,\n", "    copy_paper_fee_selection,\n    paper_fee_model_record,\n")
 text = change(text, "from trader_domain.risk_intent import RiskBook\n", "from trader_domain.risk_inputs import FeeRates\nfrom trader_domain.risk_intent import RiskBook\n")
 text = change(text, "from trader_domain.venues import VenueId\n", "from trader_domain.venues import InstrumentKey, VenueId, require_binance_segment\n")
@@ -255,7 +255,41 @@ text = change(text, '''    def commit(self, unit: PreparedDecision) -> Committed
 text = change(text, '''        candidate, returned = self._prepare(base, unit, request, key, content, expected)
         with self._publication:
 ''', '''        candidate, returned = self._prepare(base, unit, request, key, content, expected)
-        fee_association = self._fee_association(base, candidate, key, check_fees)
+        fee_association: tuple[
+            PaperConfigurationOwner, _ConfigActive, tuple[_RiskSlotSnapshot, ...]
+        ] | None = None
+        if candidate is not None:
+            receipt = candidate.receipts[key]
+            answer = receipt.answer
+            executable = answer.verdict.effect is IntentEffect.RISK_INCREASING and (
+                answer.approval is not None or answer.protection_approval is not None
+            )
+            if executable:
+                binding = receipt.context
+                if binding is None:
+                    raise InvalidCommit("executable source binding requires its checked v2 context")
+                context = DecisionContextV2.from_bytes(
+                    binding.context_bytes, expected_context_hash=binding.context_hash
+                )
+                policy = context.evaluation_policy()
+                selection = policy.paper_fee_selection
+                effective = policy.paper_fee_effective_at_utc_ns
+                book = base.books[key[0]]
+                if key[0] not in (RiskBook.PAPER, RiskBook.SIMULATION) or book.virtual is None:
+                    if selection is not None or effective is not None:
+                        raise InvalidCommit("public configured fees cannot supply a native source")
+                else:
+                    # Pending/lost/closed/unavailable sources cannot fall back to legacy.
+                    owner = self._paper_configurations.get(key[0])
+                    if owner is None or selection is None or effective is None:
+                        raise InvalidCommit("virtual risk increase needs its actual configured fees")
+                    try:
+                        active, slots = check_fees(
+                            owner, base, selection, effective, context.payload.decision.inputs.fees
+                        )
+                    except (ValueError, TypeError, RiskStoreError) as exc:
+                        raise InvalidCommit("configured fees are not this actual source") from exc
+                    fee_association = owner, active, slots
         with self._publication:
 ''')
 text = change(text, '''                and latest.head == expected.audit_head
@@ -267,53 +301,6 @@ text = change(text, '''                and latest.head == expected.audit_head
                 )
             ):
 ''')
-anchor = '''    @staticmethod
-    def _prepare(
-'''
-addition = '''    def _fee_association(
-        self,
-        base: _Root,
-        candidate: _Root | None,
-        key: RequestKey,
-        check_fees: _FeeMatch,
-    ) -> tuple[PaperConfigurationOwner, _ConfigActive, tuple[_RiskSlotSnapshot, ...]] | None:
-        """After full context validation, require the actual owned source for virtual positives."""
-        if candidate is None:
-            return None
-        receipt = candidate.receipts[key]
-        answer = receipt.answer
-        executable = answer.verdict.effect is IntentEffect.RISK_INCREASING and (
-            answer.approval is not None or answer.protection_approval is not None
-        )
-        if not executable:
-            return None
-        binding = receipt.context
-        if binding is None:
-            raise InvalidCommit("executable source binding requires its checked v2 context")
-        context = DecisionContextV2.from_bytes(
-            binding.context_bytes, expected_context_hash=binding.context_hash
-        )
-        policy = context.evaluation_policy()
-        selection, effective = policy.paper_fee_selection, policy.paper_fee_effective_at_utc_ns
-        book = base.books[key[0]]
-        if key[0] not in (RiskBook.PAPER, RiskBook.SIMULATION) or book.virtual is None:
-            if selection is not None or effective is not None:
-                raise InvalidCommit("public configured fees cannot supply a native source")
-            return None
-        # Pending or lost/closed/unavailable sources never fall back to legacy.
-        owner = self._paper_configurations.get(key[0])
-        if owner is None or selection is None or effective is None:
-            raise InvalidCommit("virtual risk increase needs its actual configured fee model")
-        try:
-            active, slots = check_fees(
-                owner, base, selection, effective, context.payload.decision.inputs.fees
-            )
-        except (ValueError, TypeError, RiskStoreError) as exc:
-            raise InvalidCommit("configured fee model is not this actual source") from exc
-        return owner, active, slots
-
-'''
-text = change(text, anchor, addition + anchor)
 sources[name] = text
 
 name = "src/trader/admin/ctl/virtual_account.py"

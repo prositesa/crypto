@@ -1,0 +1,134 @@
+{
+  "schema": "original-pre-fee-compat-independent-review-v1",
+  "manifest_sha256": "43d5c527421688ef574f4cd5cb31051d645305ff5a458a198e4317ed7525af8a",
+  "original_freeze_sha256": "e0effcd2080a5245d3446c62a517cf10b88135e221fe825b919b7d40566bfef3",
+  "observed_original_source_count": 963,
+  "all_original_source_bytes_unchanged_during_audit": true,
+  "exact_output_files_count": 68,
+  "all_output_hashes_lengths_and_complete_directory_set_match": true,
+  "ordinary_actual_module_origins_verified": {
+    "trader_domain.risk_evaluate": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader_domain\\risk_evaluate.py",
+    "trader_domain.risk_inputs": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader_domain\\risk_inputs.py",
+    "trader_domain.risk_replay": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader_domain\\risk_replay.py"
+  },
+  "capture_interpreter_observed": "3.14.6 (tags/v3.14.6:c63aec6, Jun 10 2026, 10:26:10) [MSC v.1944 64 bit (AMD64)]",
+  "independent_canonical_context_hashes_and_original_graph_fields": [
+    {
+      "name": "v1-entry",
+      "version": 1,
+      "context_hash": "855ee8c6b6661267ba806a527f3009e9ac5072b03b2fcc6167546add9f7ff819",
+      "decision": "APPROVED",
+      "original_nulls": [
+        "open_move",
+        "reference_equity",
+        "reservation_id",
+        "swing_price",
+        "venue_terms"
+      ],
+      "raw_model_policy_equals_canonical_graph": true
+    },
+    {
+      "name": "v1-explicit-gate-policy-null",
+      "version": 1,
+      "context_hash": "f7498790955cd2da0384694be6feba017bc307edd132b742a1540e816a886bdb",
+      "decision": "REJECTED",
+      "original_nulls": [
+        "gate_policy",
+        "open_move",
+        "reference_equity",
+        "reservation_id",
+        "swing_price",
+        "venue_terms"
+      ],
+      "raw_model_policy_equals_canonical_graph": true
+    },
+    {
+      "name": "v1-explicit-fee-age-null",
+      "version": 1,
+      "context_hash": "b1fbec025bd52c99e9bad2e3e6118eb79b69ca90f8abec93dce9fc1033b989f1",
+      "decision": "REJECTED",
+      "original_nulls": [
+        "open_move",
+        "reference_equity",
+        "reservation_id",
+        "swing_price",
+        "venue_terms"
+      ],
+      "raw_model_policy_equals_canonical_graph": true
+    },
+    {
+      "name": "v2-entry",
+      "version": 2,
+      "context_hash": "3ac1e946db8cf904b8e0fc6f48144e8da07b835978ba8023a4b553906a329ae7",
+      "decision": "APPROVED",
+      "original_nulls": [
+        "open_move",
+        "reference_equity",
+        "reservation_id",
+        "swing_price",
+        "venue_terms"
+      ],
+      "raw_model_policy_equals_canonical_graph": true
+    },
+    {
+      "name": "v2-clipped",
+      "version": 2,
+      "context_hash": "5d57332c71409deaa544b861f7639a3c617e0e74cd78055ea492fc398fc03e6a",
+      "decision": "APPROVED_CLIPPED",
+      "original_nulls": [
+        "open_move",
+        "reference_equity",
+        "reservation_id",
+        "swing_price",
+        "venue_terms"
+      ],
+      "raw_model_policy_equals_canonical_graph": true
+    },
+    {
+      "name": "v2-protection",
+      "version": 2,
+      "context_hash": "0f1899d0979e9c8f360669a84caa890470eec84f44bffc4017580e425ac00678",
+      "decision": "APPROVED",
+      "original_nulls": [
+        "open_move",
+        "reference_equity",
+        "reservation_id",
+        "swing_price",
+        "venue_terms"
+      ],
+      "raw_model_policy_equals_canonical_graph": false
+    },
+    {
+      "name": "v2-dry-entry",
+      "version": 2,
+      "context_hash": "90f2f818d8cff0bb2d4db8a6d7c265c7acf579f3ec39c72f7179ea17a633e37d",
+      "decision": "APPROVED",
+      "original_nulls": [
+        "open_move",
+        "reference_equity",
+        "reservation_id",
+        "swing_price",
+        "venue_terms"
+      ],
+      "raw_model_policy_equals_canonical_graph": true
+    },
+    {
+      "name": "v2-dry-protection",
+      "version": 2,
+      "context_hash": "acc82b36c8dd09b26a99fa48131ebab4f9b108397d6ee5412583ca33f1e7e20a",
+      "decision": "APPROVED",
+      "original_nulls": [
+        "open_move",
+        "reference_equity",
+        "reservation_id",
+        "swing_price",
+        "venue_terms"
+      ],
+      "raw_model_policy_equals_canonical_graph": false
+    }
+  ],
+  "explicit_legacy_nulls_retained": true,
+  "encoding_note": "Raw Pydantic model_json preserves original Decimal spelling; canonical graph normalizes it. Both distinct original byte forms are retained and pinned, without claiming structural spelling equality.",
+  "execution_scope": "stdlib read/hash/JSON only; no product import, fixture/capture replay, account or native source operations, tests or baseline edits",
+  "limitation": "This audits original Windows Python3.14.6 capture evidence. It is not an independent replay or Linux gate. Baseline bytes remain immutable; future post-change comparisons must cite these original files."
+}

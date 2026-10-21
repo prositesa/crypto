@@ -1,0 +1,16 @@
+SOURCE_PROOF {"path": "/tmp/H02-file-cap/src/trader_safebox/vault/fileformat.py", "sha256": "124933ed264c822a0666620b0024a09ae60d78525b0bf1584605bd14a9250234"}
+F                                                                        [100%]
+=================================== FAILURES ===================================
+_____________ test_one_byte_above_documented_mib_limit_is_corrupt ______________
+
+    def test_one_byte_above_documented_mib_limit_is_corrupt() -> None:
+        data = _frame(b"x" * (1048576 - 64 + 1))
+        assert len(data) == 1048577
+>       with pytest.raises(VaultFileCorruptError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE VaultFileCorruptError
+
+tests/safebox/vault/test_file_header.py:150: Failed
+=========================== short test summary info ============================
+FAILED ../../control::test_one_byte_above_documented_mib_limit_is_corrupt - F...
+1 failed in 0.56s

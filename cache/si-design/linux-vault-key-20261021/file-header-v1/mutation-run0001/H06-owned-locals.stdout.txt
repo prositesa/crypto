@@ -1,0 +1,35 @@
+SOURCE_PROOF {"path": "/tmp/H06-owned-locals/src/trader_safebox/vault/fileformat.py", "sha256": "bc5eec5c985a3f18f7dcb7b4c3c52f50150fd8c6cf6eb75d58026aae84f53ce8"}
+F                                                                        [100%]
+=================================== FAILURES ===================================
+__ test_closed_errors_drop_parser_owned_untrusted_bytes_and_metadata[format] ___
+
+kind = 'format'
+
+    @pytest.mark.parametrize("kind", ["length", "format"])
+    def test_closed_errors_drop_parser_owned_untrusted_bytes_and_metadata(kind: str) -> None:
+        body = b"PUBLIC-SYNTHETIC-INPUT-NEVER-RETAINED-IN-ERROR"
+        data = _frame(body)
+        error_type = VaultFileCorruptError if kind == "length" else VaultFormatError
+        data = data[:-1] if kind == "length" else _changed(data, 8, 2, 2)
+        with pytest.raises(error_type) as caught:
+            read_header(data)
+        message = "FILE_CORRUPT" if kind == "length" else "FORMAT_UNSUPPORTED"
+        assert type(caught.value) is error_type
+        assert caught.value.args == (message,)
+        assert body.decode("ascii") not in str(caught.value)
+        assert body.decode("ascii") not in repr(caught.value)
+        trace = caught.value.__traceback__
+        owned = []
+        while trace is not None:
+            if trace.tb_frame.f_globals.get("__name__") == fileformat.__name__:
+                owned.append(trace.tb_frame.f_locals)
+            trace = trace.tb_next
+        assert owned
+>       assert all("data" not in row and "header" not in row for row in owned)
+E       assert False
+E        +  where False = all(<generator object test_closed_errors_drop_parser_owned_untrusted_bytes_and_metadata.<locals>.<genexpr> at 0x79150d790860>)
+
+tests/safebox/vault/test_file_header.py:210: AssertionError
+=========================== short test summary info ============================
+FAILED ../../control::test_closed_errors_drop_parser_owned_untrusted_bytes_and_metadata[format]
+1 failed in 0.57s

@@ -1,0 +1,14 @@
+SOURCE_PROOF {"path": "/tmp/H03-extra-byte/src/trader_safebox/vault/fileformat.py", "sha256": "0a072ec599aef545dceddc882161d179c9d11648c85039e4db8cf0a5a9d1858b"}
+F                                                                        [100%]
+=================================== FAILURES ===================================
+________ test_extra_byte_is_corrupt_even_with_a_complete_declared_body _________
+
+    def test_extra_byte_is_corrupt_even_with_a_complete_declared_body() -> None:
+>       with pytest.raises(VaultFileCorruptError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE VaultFileCorruptError
+
+tests/safebox/vault/test_file_header.py:85: Failed
+=========================== short test summary info ============================
+FAILED ../../control::test_extra_byte_is_corrupt_even_with_a_complete_declared_body
+1 failed in 0.57s

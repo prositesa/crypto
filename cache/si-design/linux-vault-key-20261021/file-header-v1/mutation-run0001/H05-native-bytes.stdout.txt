@@ -1,0 +1,38 @@
+SOURCE_PROOF {"path": "/tmp/H05-native-bytes/src/trader_safebox/vault/fileformat.py", "sha256": "8afa06c8b332a26e3c855205b972023d88e8be284424970c278f401a80a0edbd"}
+F                                                                        [100%]
+=================================== FAILURES ===================================
+____________ test_bytes_subclasses_are_rejected_before_any_override ____________
+
+    def test_bytes_subclasses_are_rejected_before_any_override() -> None:
+        called: list[str] = []
+    
+        class ForeignBytes(bytes):
+            def __len__(self) -> int:
+                called.append("length")
+                raise AssertionError("foreign length must not run")
+    
+            def __bytes__(self) -> bytes:
+                called.append("bytes")
+                raise AssertionError("foreign coercion must not run")
+    
+        with pytest.raises(VaultFileCorruptError):
+>           read_header(ForeignBytes(_GOLDEN))
+
+tests/safebox/vault/test_file_header.py:186: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/trader_safebox/vault/fileformat.py:52: in read_header
+    size = len(data)
+           ^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = b'TRDVAULT\x00\x01\x00\x01\x00\x01\x00\x00\x00\x01\x02\x03\x04\x05\x06\x07\x08\t\n\x0b\x0c\r\x0e\x0f\x01\x02\x03\x04\x05\x06\x07\x08\x11\x12\x13\x14\x15\x16\x17\x18 !"#$%&\'()*+\x00\x00\x00\x05body!'
+
+    def __len__(self) -> int:
+        called.append("length")
+>       raise AssertionError("foreign length must not run")
+E       AssertionError: foreign length must not run
+
+tests/safebox/vault/test_file_header.py:179: AssertionError
+=========================== short test summary info ============================
+FAILED ../../control::test_bytes_subclasses_are_rejected_before_any_override
+1 failed in 0.56s

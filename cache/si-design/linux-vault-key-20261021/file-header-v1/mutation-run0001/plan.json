@@ -1,0 +1,60 @@
+{
+  "baseline_tests": [
+    "test_bytes_subclasses_are_rejected_before_any_override",
+    "test_closed_errors_drop_parser_owned_untrusted_bytes_and_metadata[format]",
+    "test_extra_byte_is_corrupt_even_with_a_complete_declared_body",
+    "test_independent_literal_golden_header_has_every_documented_field",
+    "test_one_byte_above_documented_mib_limit_is_corrupt",
+    "test_unknown_version_aead_kdf_and_nonzero_flags_are_unsupported[12-2]"
+  ],
+  "mutants": [
+    {
+      "id": "H01-endian",
+      "before": "Struct(\">8sHHHH16sQQ12sI\")",
+      "after": "Struct(\"<8sHHHH16sQQ12sI\")",
+      "tests": [
+        "test_independent_literal_golden_header_has_every_documented_field"
+      ]
+    },
+    {
+      "id": "H02-file-cap",
+      "before": "MAX_FILE_BYTES = 1024 * 1024",
+      "after": "MAX_FILE_BYTES = 1024 * 1024 + 1",
+      "tests": [
+        "test_one_byte_above_documented_mib_limit_is_corrupt"
+      ]
+    },
+    {
+      "id": "H03-extra-byte",
+      "before": "if size != HEADER_BYTES + header.body_len:",
+      "after": "if size < HEADER_BYTES + header.body_len:",
+      "tests": [
+        "test_extra_byte_is_corrupt_even_with_a_complete_declared_body"
+      ]
+    },
+    {
+      "id": "H04-kdf-id",
+      "before": "or header.kdf_id != KDF_HKDF_SHA256",
+      "after": "or False",
+      "tests": [
+        "test_unknown_version_aead_kdf_and_nonzero_flags_are_unsupported[12-2]"
+      ]
+    },
+    {
+      "id": "H05-native-bytes",
+      "before": "if type(data) is not bytes:",
+      "after": "if not isinstance(data, bytes):",
+      "tests": [
+        "test_bytes_subclasses_are_rejected_before_any_override"
+      ]
+    },
+    {
+      "id": "H06-owned-locals",
+      "before": "header = VaultHeader(*_HEADER.unpack_from(data))\n    del data",
+      "after": "header = VaultHeader(*_HEADER.unpack_from(data))",
+      "tests": [
+        "test_closed_errors_drop_parser_owned_untrusted_bytes_and_metadata[format]"
+      ]
+    }
+  ]
+}

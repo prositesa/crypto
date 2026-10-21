@@ -1,0 +1,38 @@
+SOURCE_PROOF {"path": "/tmp/H01-endian/src/trader_safebox/vault/fileformat.py", "sha256": "85560416bc58b5fc823942c9183e4b38efc7682419e21a2f83cc2cc1edf6ec6d"}
+F                                                                        [100%]
+=================================== FAILURES ===================================
+______ test_independent_literal_golden_header_has_every_documented_field _______
+
+    def test_independent_literal_golden_header_has_every_documented_field() -> None:
+        assert len(_GOLDEN) == 69
+>       header = read_header(_GOLDEN)
+                 ^^^^^^^^^^^^^^^^^^^^
+
+tests/safebox/vault/test_file_header.py:45: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def read_header(data: bytes) -> VaultHeader:
+        """Return only a known, exactly sized native-bytes header/body framing.
+    
+        Unsupported fixed identifiers raise VaultFormatError. Wrong native input,
+        truncated/extra bytes or a file over1MiB raise VaultFileCorruptError. Both
+        carry fixed messages and drop parser-owned untrusted objects before raising.
+        """
+        if type(data) is not bytes:
+            del data
+            raise VaultFileCorruptError
+        size = len(data)
+        if size < HEADER_BYTES or size > MAX_FILE_BYTES:
+            del data
+            raise VaultFileCorruptError
+        header = VaultHeader(*_HEADER.unpack_from(data))
+        del data
+        if size != HEADER_BYTES + header.body_len:
+            del header
+>           raise VaultFileCorruptError
+E           trader_safebox.vault.errors.VaultFileCorruptError: FILE_CORRUPT
+
+src/trader_safebox/vault/fileformat.py:60: VaultFileCorruptError
+=========================== short test summary info ============================
+FAILED ../../control::test_independent_literal_golden_header_has_every_documented_field
+1 failed in 0.55s

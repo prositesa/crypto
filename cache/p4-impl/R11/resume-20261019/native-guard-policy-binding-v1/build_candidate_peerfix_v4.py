@@ -1,4 +1,4 @@
-"""Preserve positive2 and Ruff REDs; repair two independently found callback gaps."""
+"""Preserve positive2 and Ruff REDs; repair three independently found callback gaps."""
 from pathlib import Path
 import ast
 import hashlib
@@ -54,6 +54,7 @@ def main():
     body = once(body, 'read_commit_cell(self, binding)', 'read_commit_cell(self)')
     body = once(body, '            *slots(\n                association,\n', '            *slots(self._prepared, _Prepared, ("association", "private_payload", "token")),\n            *slots(\n                association,\n')
     body = once(body, '        if cutset is None or association.commit_cutset is not cutset:', '        if (type(cutset) is not tuple or len(cutset) != _GUARD_COMMIT_CUTSET_PARTS or type(cutset[6]) is not tuple or len(cutset[6]) != _GUARD_COMMIT_OWNER_VALUES or cutset[6][0] is not raw or association.commit_cutset is not cutset):')
+    body = once(body, '            PaperGuardOwner._guard_current,\n', '            vars(type(self)).get("_guard_current"),\n')
     # Add every new finite schema constant to existing native guard inventories.
     body = once(body, '            "_make_guard_commit_cutset",\n', '            "_GUARD_COMMIT_CELL_PARTS",\n            "_GUARD_COMMIT_CUTSET_PARTS",\n            "_GUARD_COMMIT_FINANCIAL_PARTS",\n            "_GUARD_COMMIT_OWNER_VALUES",\n            "_make_guard_commit_cutset",\n')
     bodies[name] = body
@@ -68,7 +69,7 @@ def main():
         bundle['paths'][name]['candidate_sha256'] = sha(target)
     bundle['schema'] = 'cache-guard-association-peerfix-source-v4-positive2-tests-only-not-rerun'
     bundle['v3_formatted_bundle_sha256'] = sha(previous)
-    bundle['peerfindings'] = ['No CURRENT binding.links iteration before original cutset identity; reader uses exact native owner dict plus held original cell code.', 'Final held header and exact association/activation/payload checks precede changed-object field dereference; includes original Prepared slots.', 'Foreign genuine original-code cell cutset rejects owner storage identity before source mapping traversal.']
+    bundle['peerfindings'] = ['No CURRENT binding.links iteration before original cutset identity; reader uses exact native owner dict plus held original cell code.', 'Final held header and exact association/activation/payload checks precede changed-object field dereference; includes original Prepared slots.', 'Foreign genuine original-code cell cutset rejects owner storage identity before source mapping traversal.', 'Guard-current method is read from raw class namespace without descriptor invocation, and original core identity is checked before calling the retained local reference.']
     bundle['runtime_for_v4'] = False
     bundle['helper_sha256'] = sha(Path(__file__))
     out = HERE / 'candidate-bundle-v4-peerfix.json'

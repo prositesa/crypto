@@ -1,0 +1,337 @@
+{
+  "schema": "cache-guard-source-v6-ruff-raw-v1",
+  "checks": [
+    {
+      "file": "src/trader/risk/paper_guard.py",
+      "step": "imports",
+      "exit": 0,
+      "stdout_sha256": "16bbae73cf238c937a3a0d841cfa8afdbf0c9f4fc1dd661dd0ac14fd206c434b",
+      "stderr_sha256": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18",
+      "diagnostics": null
+    },
+    {
+      "file": "src/trader/risk/paper_guard.py",
+      "step": "format",
+      "exit": 0,
+      "stdout_sha256": "dad88453071fe60926fb029f77112cf35b636a38a03e920e4ed3f2cc33a535ad",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "diagnostics": null
+    },
+    {
+      "file": "src/trader/risk/paper_guard.py",
+      "step": "check",
+      "exit": 1,
+      "stdout_sha256": "d8db3db9a4d22a35503bd39b42c685d330428d56dae79fb6d7d5c52b8fc61092",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "diagnostics": [
+        {
+          "cell": null,
+          "code": "C901",
+          "end_location": {
+            "column": 33,
+            "row": 1275
+          },
+          "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\risk\\paper_guard.py",
+          "fix": null,
+          "location": {
+            "column": 5,
+            "row": 1275
+          },
+          "message": "`_make_guard_evidence_visitor` is too complex (13 > 12)",
+          "name": "complex-structure",
+          "noqa_row": 1275,
+          "severity": "error",
+          "url": "https://docs.astral.sh/ruff/rules/complex-structure"
+        },
+        {
+          "cell": null,
+          "code": "PLR0911",
+          "end_location": {
+            "column": 23,
+            "row": 1768
+          },
+          "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\risk\\paper_guard.py",
+          "fix": null,
+          "location": {
+            "column": 9,
+            "row": 1768
+          },
+          "message": "Too many return statements (9 > 6)",
+          "name": "too-many-return-statements",
+          "noqa_row": 1768,
+          "severity": "error",
+          "url": "https://docs.astral.sh/ruff/rules/too-many-return-statements"
+        },
+        {
+          "cell": null,
+          "code": "C901",
+          "end_location": {
+            "column": 27,
+            "row": 1868
+          },
+          "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\risk\\paper_guard.py",
+          "fix": null,
+          "location": {
+            "column": 9,
+            "row": 1868
+          },
+          "message": "`_check_guard_model` is too complex (13 > 12)",
+          "name": "complex-structure",
+          "noqa_row": 1868,
+          "severity": "error",
+          "url": "https://docs.astral.sh/ruff/rules/complex-structure"
+        }
+      ]
+    },
+    {
+      "file": "src/trader/risk/paper_guard.py",
+      "step": "format-check",
+      "exit": 0,
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "diagnostics": null
+    },
+    {
+      "file": "src/trader/risk/memory_store.py",
+      "step": "imports",
+      "exit": 0,
+      "stdout_sha256": "7ee21eb2b146da460beb5e66780055dd330aed9f3b23bf18132bcc5d50a93f06",
+      "stderr_sha256": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18",
+      "diagnostics": null
+    },
+    {
+      "file": "src/trader/risk/memory_store.py",
+      "step": "format",
+      "exit": 0,
+      "stdout_sha256": "8081f6f20d21830e698793a2fb17f0766226afc5200498c0b355e0e15f38da9b",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "diagnostics": null
+    },
+    {
+      "file": "src/trader/risk/memory_store.py",
+      "step": "check",
+      "exit": 1,
+      "stdout_sha256": "2d35a3faba26193f339a6b5bbd664b58fdacee9b7d6a6c4e279a34e665480491",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "diagnostics": [
+        {
+          "cell": null,
+          "code": "TC004",
+          "end_location": {
+            "column": 24,
+            "row": 96
+          },
+          "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\risk\\memory_store.py",
+          "fix": {
+            "applicability": "unsafe",
+            "edits": [
+              {
+                "content": "from trader.risk.paper_guard import (\n        PaperGuardOwner,\n    )\n",
+                "end_location": {
+                  "column": 1,
+                  "row": 93
+                },
+                "location": {
+                  "column": 1,
+                  "row": 93
+                }
+              },
+              {
+                "content": "from trader.risk.paper_guard import (\n        _GuardActive,\n        _GuardCommitCutset,\n        _GuardCommitSlots,\n    )",
+                "end_location": {
+                  "column": 6,
+                  "row": 100
+                },
+                "location": {
+                  "column": 5,
+                  "row": 95
+                }
+              }
+            ],
+            "message": "Move out of type-checking block"
+          },
+          "location": {
+            "column": 9,
+            "row": 96
+          },
+          "message": "Move import `trader.risk.paper_guard.PaperGuardOwner` out of type-checking block. Import is used for more than type hinting.",
+          "name": "runtime-import-in-type-checking-block",
+          "noqa_row": 96,
+          "severity": "error",
+          "url": "https://docs.astral.sh/ruff/rules/runtime-import-in-type-checking-block"
+        }
+      ]
+    },
+    {
+      "file": "src/trader/risk/memory_store.py",
+      "step": "format-check",
+      "exit": 0,
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "diagnostics": null
+    },
+    {
+      "file": "src/trader/admin/ctl/virtual_account.py",
+      "step": "imports",
+      "exit": 0,
+      "stdout_sha256": "e390383470f354fc09e465d85ddbb9e3660f78cb1920002d6222516a84ce2960",
+      "stderr_sha256": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18",
+      "diagnostics": null
+    },
+    {
+      "file": "src/trader/admin/ctl/virtual_account.py",
+      "step": "format",
+      "exit": 0,
+      "stdout_sha256": "fbfa63e7a50755b341b5a2e972d0cb9066cbeb7967fdbc22d133b919eb711730",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "diagnostics": null
+    },
+    {
+      "file": "src/trader/admin/ctl/virtual_account.py",
+      "step": "check",
+      "exit": 0,
+      "stdout_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "diagnostics": []
+    },
+    {
+      "file": "src/trader/admin/ctl/virtual_account.py",
+      "step": "format-check",
+      "exit": 0,
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "diagnostics": null
+    },
+    {
+      "file": "tests/unit/ctl/test_native_risk_policy_binding.py",
+      "step": "imports",
+      "exit": 0,
+      "stdout_sha256": "c6279daef1dd997f7e940e601bf437ca129f6e13cefeabd8ed51b53e57e0189a",
+      "stderr_sha256": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18",
+      "diagnostics": null
+    },
+    {
+      "file": "tests/unit/ctl/test_native_risk_policy_binding.py",
+      "step": "format",
+      "exit": 0,
+      "stdout_sha256": "b53338c557e3c1dbfbce58ae6ccf7416aad05189f66b22f5cf4db9adf4408055",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "diagnostics": null
+    },
+    {
+      "file": "tests/unit/ctl/test_native_risk_policy_binding.py",
+      "step": "check",
+      "exit": 0,
+      "stdout_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "diagnostics": []
+    },
+    {
+      "file": "tests/unit/ctl/test_native_risk_policy_binding.py",
+      "step": "format-check",
+      "exit": 0,
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "diagnostics": null
+    },
+    {
+      "file": "tests/unit/ctl/test_paper_fee_wiring.py",
+      "step": "imports",
+      "exit": 0,
+      "stdout_sha256": "9e3b0a8841d0c87adf9a7b88065ef98f14887c82e9cf0235daabf3a74ca7ab7b",
+      "stderr_sha256": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18",
+      "diagnostics": null
+    },
+    {
+      "file": "tests/unit/ctl/test_paper_fee_wiring.py",
+      "step": "format",
+      "exit": 0,
+      "stdout_sha256": "36cee57a2cf6aca61232894e6ef35702fe0f438d14150bf5ffa47fa85a444bcf",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "diagnostics": null
+    },
+    {
+      "file": "tests/unit/ctl/test_paper_fee_wiring.py",
+      "step": "check",
+      "exit": 0,
+      "stdout_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "diagnostics": []
+    },
+    {
+      "file": "tests/unit/ctl/test_paper_fee_wiring.py",
+      "step": "format-check",
+      "exit": 0,
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "diagnostics": null
+    },
+    {
+      "file": "tests/unit/ctl/test_stage_a_wiring.py",
+      "step": "imports",
+      "exit": 0,
+      "stdout_sha256": "dd2dde0b89c631c083b4a262597bdaddb0774204f060dd8ee1b2039a381f5c1b",
+      "stderr_sha256": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18",
+      "diagnostics": null
+    },
+    {
+      "file": "tests/unit/ctl/test_stage_a_wiring.py",
+      "step": "format",
+      "exit": 0,
+      "stdout_sha256": "7adc200aa73d274aa39cec2f55ede16605441453384e8c24b3d62865ffee3d89",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "diagnostics": null
+    },
+    {
+      "file": "tests/unit/ctl/test_stage_a_wiring.py",
+      "step": "check",
+      "exit": 0,
+      "stdout_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "diagnostics": []
+    },
+    {
+      "file": "tests/unit/ctl/test_stage_a_wiring.py",
+      "step": "format-check",
+      "exit": 0,
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "diagnostics": null
+    },
+    {
+      "file": "tests/unit/ctl/test_native_guard_policy_binding.py",
+      "step": "imports",
+      "exit": 0,
+      "stdout_sha256": "a8662862227947b40753500e8c3390cb32791f09658416b4a9a4c6f1af24e0d4",
+      "stderr_sha256": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18",
+      "diagnostics": null
+    },
+    {
+      "file": "tests/unit/ctl/test_native_guard_policy_binding.py",
+      "step": "format",
+      "exit": 0,
+      "stdout_sha256": "b6ea2a161bd6cdc492358e06ec76b2cfb8c752d2ebdc792cff317b4e24bcc9a1",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "diagnostics": null
+    },
+    {
+      "file": "tests/unit/ctl/test_native_guard_policy_binding.py",
+      "step": "check",
+      "exit": 0,
+      "stdout_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "diagnostics": []
+    },
+    {
+      "file": "tests/unit/ctl/test_native_guard_policy_binding.py",
+      "step": "format-check",
+      "exit": 0,
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "diagnostics": null
+    }
+  ],
+  "all_pass": false,
+  "bundle_sha256": "566e2c1036c725413d333aae51e6ad547d7ebe61ca69e4987fde4499321e7112",
+  "runtime_mypy_actual_edits": false
+}

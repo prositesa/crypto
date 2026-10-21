@@ -1,0 +1,123 @@
+{
+  "authority": {
+    "account_model_actions": 0,
+    "new_router_commands": 0,
+    "only_new_cache_audit_script_and_receipt": true,
+    "relaunches": 0,
+    "source_manifest_tracked_docs_memory_changes": false
+  },
+  "canonical_terminal": {
+    "bytes": 7635,
+    "error": "TimeoutExpired",
+    "install": null,
+    "installed": false,
+    "phase": "vendor-version",
+    "sha256": "01858dfdc0704f5dc837c1373ecc54bfc5902cd746b37515d83ffa08ae674531",
+    "status": "JOB_FAILED"
+  },
+  "identity": {
+    "job_worker_result": "0600/1000;canonical job422/worker193/result7635 hashes agree",
+    "old_v1_v5_sources_and_six_records": "EXACT pinned hashes/sizes/modes/UID",
+    "prefix_launcher_absent": true,
+    "source_mode_uid": "0644/1000 exact;95943 bytes6c",
+    "three_locks_free": true,
+    "worker_identity": "saved worker record only, never treated as live; version child PID is a distinct identity"
+  },
+  "input_pins": {
+    "router-v6-completed-sample-analysis-01a16039.json": "9879766c2695354ec258cbb52be3f2b97c26bcdeaa93227da4b3ba8c0e1fd5e6",
+    "router-v6-post-failure-resources-snapshot1.json": "00391784a2aa96a6589898117231cfc0ed9e533d7402776dd0db36fed4067d97",
+    "router-v6-startup-status-poll3.json": "b291ae877ea466558180ad1129e881886178f57509ba890f09c89c70a71be1f7",
+    "router-v6-terminal-identity-final1.json": "ac40ec350fa0179d944994c2dfa30b84dd7ba786a757763dcfc1bb8f0df900da"
+  },
+  "interpretation_review": {
+    "D": "Consistent with the root-cited kernel proc definition of uninterruptible wait. Only four instants for the observed leader are proven; no continuity or resource identity inferred.",
+    "causal_conclusion": "NOT_ESTABLISHED",
+    "extraction": "442.389s is the difference between recorded wheel-extract and vendor-version phase starts; it includes that phase's bounded verification/extraction work and does not isolate disk throughput.",
+    "low_cpu": "Small observed leader ticks and reaped-children rusage delta are supported; no sum of all six threads or proof of a particular blocking cause.",
+    "memory_high": "Cumulative high events and large file-cache stat are observations. Current memory is below high during the later two snapshots and high count is unchanged over their interval; neither proves nor disproves throttling at the earlier failure.",
+    "not_established": [
+      "exact wait channel",
+      "which storage/memory/kernel resource caused waiting",
+      "causal relation to SSH interruptions",
+      "OOM or storage-full cause",
+      "remedy or installation/readiness"
+    ],
+    "root_analysis_derived_fields": "EXACT against local inputs"
+  },
+  "job_id": "afae0fdc9dc141bfa5d435dc7fc0333f",
+  "observations": {
+    "child": "15.005s drain TimeoutExpired;0stdout/0stderr;reaped true;SIGKILL returncode-9;cleanup_error null",
+    "children_rusage_delta_seconds": {
+      "system": 0.035636,
+      "user": 0.0
+    },
+    "clock_ticks_per_second": 100,
+    "first_observed_threads": 1,
+    "later_directory_and_threads_partial": true,
+    "later_observed_threads": 4,
+    "later_reported_threads": 6,
+    "later_task_entries_examined": 5,
+    "leader_states": [
+      "R",
+      "D",
+      "D",
+      "D",
+      "D"
+    ],
+    "leader_system_ticks": [
+      0,
+      2,
+      2,
+      2,
+      2
+    ],
+    "leader_user_ticks": [
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "samples": 5,
+    "slots": [
+      0,
+      1,
+      3,
+      7,
+      12
+    ],
+    "syscall": "RUNNING then -1 for leader; numeric values left uninterpreted",
+    "wchan": "ZERO then OTHER, raw unknown channels intentionally absent",
+    "wheel_acquisition_phase_difference_seconds": 0.381,
+    "wheel_extract_to_version_phase_difference_seconds": 442.389
+  },
+  "post_failure_resources": {
+    "cpu": "post-failure cgroup throttling counters0, not target-process or during-probe attribution",
+    "file_cache_stat_bytes": 10750885888,
+    "filesystem": "all three known paths ext4 same259:0,>739GB available; free space is not a latency/throughput proof",
+    "high_counter_delta_in_post_failure_interval": 0,
+    "high_event_counter": 23651,
+    "max_oom_oomkill_counters": 0,
+    "memory_current_bytes": [
+      12480131072,
+      12480253952
+    ],
+    "memory_high_bytes": 12884901888,
+    "memory_max_bytes": 15032385536,
+    "pressure_files": "unavailable, not zero pressure",
+    "sample_interval_seconds": 1.001763,
+    "scope": "Later saved metadata, not a concurrent trace of the failed extraction/version phase"
+  },
+  "pure_local_validation": {
+    "candidate_action_functions_called": [],
+    "diagnostic_failure_metadata_valid": true,
+    "module_import": "Explicitly authorized stdlib-only top-level import after full source review; __main__ false; only three pure metadata predicates called",
+    "module_sha_before_after": "6c8320e145e48349134ad668d6bce5e6c0f8708010fd55b80fa5c587a3dbce6f",
+    "shared_diagnostic_samples_valid": true,
+    "suite_or_vendor_or_SSH_calls": 0,
+    "terminal_valid": true
+  },
+  "reviewer": "worker_failure_review / 01a16039",
+  "source_sha256": "6c8320e145e48349134ad668d6bce5e6c0f8708010fd55b80fa5c587a3dbce6f",
+  "status": "CLEAR_EXACT_SAVED_TERMINAL_METADATA_AND_LIMITED_INTERPRETATION_CAUSE_UNKNOWN"
+}

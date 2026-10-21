@@ -1,0 +1,477 @@
+{
+  "R11-CONFIGURED-BINDING-PROTOTYPE/run-0001": {
+    "raw_sha256": "6f0160027f9f4e7fd01c265417e1ec6bb65be40dfecd42d27e59a675e5072ba0",
+    "summary_sha256": "4238827c20194317067ebe796044f4f2461e883372e683bb1ce075c2df0860e3",
+    "process_exit": -9,
+    "pytest_report": null,
+    "inner_receipt_sha256": "f0db44b48c44373cfabd0970f55d2379eabfeb7d6a518d3a162be33d04fd2e04",
+    "actual_source967_and_overlay968_exact_after": true,
+    "classification": "SIGKILL/no pytest result, RED preserved"
+  },
+  "R11-CONFIGURED-BINDING-DIAGNOSTIC/run-0001": {
+    "raw_sha256": "2320ded8fa231fdbd360fe9578fb27c9cb395fd22db52c426ecad9bc6a5257f3",
+    "summary_sha256": "188ae49030181686f597df0258a4303eab3e4f83739957100c614be5b3a9efd8",
+    "process_exit": -9,
+    "pytest_report": null,
+    "inner_receipt_sha256": "f312f1de4af25d3f0ea5a2ec1d193fd1ec0e13c8cee1b76e70b89b8da3cf9008",
+    "actual_source967_and_overlay968_exact_after": true,
+    "classification": "SIGKILL/no pytest result, RED preserved"
+  },
+  "R11-CONFIGURED-BINDING-DIAGNOSTIC/run-0002": {
+    "raw_sha256": "c55f1dabade9972807c12ec9db74cce230f922a04fb3c3cdfc9e0fc992bfd303",
+    "summary_sha256": "11b41f2e8a688dbcfdd802e039cea96c14a47dced121b137a9dc12fdc7dc165a",
+    "process_exit": 1,
+    "pytest_report": {
+      "exit_status": 1,
+      "outcomes": {
+        "failed": 1
+      },
+      "deselected": 0,
+      "failures": [
+        {
+          "id": "tests/unit/ctl/test_native_risk_policy_binding.py::test_real_default_and_changed_selected_controls_publish_with_exact_economics[False]",
+          "kind": "failed",
+          "fingerprint": "d58a0ca0e72513c6327e3f32188cabfc78642a8fa79de20deb5586d6df79f3d2",
+          "lines": [
+            "E   trader.risk.paper_config.PaperConfigurationUnavailable: declared risk operands differ from owned configuration",
+            "E   trader.risk.memory_store.InvalidCommit: configured fees are not this actual source"
+          ]
+        }
+      ],
+      "skips": {}
+    },
+    "inner_receipt_sha256": "0a22e6c45f66fb876d597e30ec2ca42a41abef41642c45bcd94d0d12d140eace",
+    "actual_source967_and_overlay968_exact_after": true,
+    "classification": "Actual positive case RED; no guard bypass or assertion weakening"
+  },
+  "R11-CONFIGURED-BINDING-FINITE-PROBE/run-0001": {
+    "raw_sha256": "b483a665c00fc9b1ecf316e961c1a742ffb1c10c682cc1ae62f36b7c85e54d2e",
+    "summary_sha256": "8d7712bdca3a075c56ae0b4797c5c23c2cf29c54e544768ebea1b5c2d6b19c37",
+    "process_exit": 0,
+    "pytest_report": null,
+    "inner_receipt_sha256": "a94678f661c29bf111806583a2e65466c5ba155bf7257a65d080b1e4883c126d",
+    "actual_source967_and_overlay968_exact_after": true,
+    "classification": "Finite original getter/context probe only; no commit or pytest cases"
+  },
+  "measured_cause": {
+    "pairs": {
+      "active_vs_owned": true,
+      "original_vs_owned": true,
+      "context_limits_vs_owned": false,
+      "context_method_vs_owned": false
+    },
+    "differences": [
+      {
+        "path": "context_limits_vs_owned.max_net_exposure_fraction",
+        "left_type": "Decimal",
+        "right_type": "Decimal",
+        "left_repr": "Decimal('1')",
+        "right_repr": "Decimal('1.0')",
+        "left_tuple": [
+          0,
+          [
+            1
+          ],
+          0
+        ],
+        "right_tuple": [
+          0,
+          [
+            1,
+            0
+          ],
+          -1
+        ],
+        "numeric_equal": true,
+        "both_finite": true
+      },
+      {
+        "path": "context_limits_vs_owned.max_coin_collateral_fraction",
+        "left_type": "Decimal",
+        "right_type": "Decimal",
+        "left_repr": "Decimal('1')",
+        "right_repr": "Decimal('1.0')",
+        "left_tuple": [
+          0,
+          [
+            1
+          ],
+          0
+        ],
+        "right_tuple": [
+          0,
+          [
+            1,
+            0
+          ],
+          -1
+        ],
+        "numeric_equal": true,
+        "both_finite": true
+      },
+      {
+        "path": "context_limits_vs_owned.max_cluster_risk_fraction",
+        "left_type": "Decimal",
+        "right_type": "Decimal",
+        "left_repr": "Decimal('0.01')",
+        "right_repr": "Decimal('0.010')",
+        "left_tuple": [
+          0,
+          [
+            1
+          ],
+          -2
+        ],
+        "right_tuple": [
+          0,
+          [
+            1,
+            0
+          ],
+          -3
+        ],
+        "numeric_equal": true,
+        "both_finite": true
+      },
+      {
+        "path": "context_limits_vs_owned.max_margin_fraction",
+        "left_type": "Decimal",
+        "right_type": "Decimal",
+        "left_repr": "Decimal('0.6')",
+        "right_repr": "Decimal('0.60')",
+        "left_tuple": [
+          0,
+          [
+            6
+          ],
+          -1
+        ],
+        "right_tuple": [
+          0,
+          [
+            6,
+            0
+          ],
+          -2
+        ],
+        "numeric_equal": true,
+        "both_finite": true
+      },
+      {
+        "path": "context_limits_vs_owned.min_liq_buffer_ratio",
+        "left_type": "Decimal",
+        "right_type": "Decimal",
+        "left_repr": "Decimal('3')",
+        "right_repr": "Decimal('3.0')",
+        "left_tuple": [
+          0,
+          [
+            3
+          ],
+          0
+        ],
+        "right_tuple": [
+          0,
+          [
+            3,
+            0
+          ],
+          -1
+        ],
+        "numeric_equal": true,
+        "both_finite": true
+      },
+      {
+        "path": "context_limits_vs_owned.min_liq_sigma_multiple",
+        "left_type": "Decimal",
+        "right_type": "Decimal",
+        "left_repr": "Decimal('4')",
+        "right_repr": "Decimal('4.0')",
+        "left_tuple": [
+          0,
+          [
+            4
+          ],
+          0
+        ],
+        "right_tuple": [
+          0,
+          [
+            4,
+            0
+          ],
+          -1
+        ],
+        "numeric_equal": true,
+        "both_finite": true
+      },
+      {
+        "path": "context_limits_vs_owned.max_drawdown_fraction",
+        "left_type": "Decimal",
+        "right_type": "Decimal",
+        "left_repr": "Decimal('0.1')",
+        "right_repr": "Decimal('0.10')",
+        "left_tuple": [
+          0,
+          [
+            1
+          ],
+          -1
+        ],
+        "right_tuple": [
+          0,
+          [
+            1,
+            0
+          ],
+          -2
+        ],
+        "numeric_equal": true,
+        "both_finite": true
+      },
+      {
+        "path": "context_limits_vs_owned.controlled_live_capital_fraction",
+        "left_type": "Decimal",
+        "right_type": "Decimal",
+        "left_repr": "Decimal('0.1')",
+        "right_repr": "Decimal('0.10')",
+        "left_tuple": [
+          0,
+          [
+            1
+          ],
+          -1
+        ],
+        "right_tuple": [
+          0,
+          [
+            1,
+            0
+          ],
+          -2
+        ],
+        "numeric_equal": true,
+        "both_finite": true
+      },
+      {
+        "path": "context_limits_vs_owned.max_notional_share_of_depth",
+        "left_type": "Decimal",
+        "right_type": "Decimal",
+        "left_repr": "Decimal('0.1')",
+        "right_repr": "Decimal('0.10')",
+        "left_tuple": [
+          0,
+          [
+            1
+          ],
+          -1
+        ],
+        "right_tuple": [
+          0,
+          [
+            1,
+            0
+          ],
+          -2
+        ],
+        "numeric_equal": true,
+        "both_finite": true
+      },
+      {
+        "path": "context_method_vs_owned.max_zero_range_share",
+        "left_type": "Decimal",
+        "right_type": "Decimal",
+        "left_repr": "Decimal('0.2')",
+        "right_repr": "Decimal('0.20')",
+        "left_tuple": [
+          0,
+          [
+            2
+          ],
+          -1
+        ],
+        "right_tuple": [
+          0,
+          [
+            2,
+            0
+          ],
+          -2
+        ],
+        "numeric_equal": true,
+        "both_finite": true
+      },
+      {
+        "path": "context_method_vs_owned.cluster_rho",
+        "left_type": "Decimal",
+        "right_type": "Decimal",
+        "left_repr": "Decimal('0.6')",
+        "right_repr": "Decimal('0.60')",
+        "left_tuple": [
+          0,
+          [
+            6
+          ],
+          -1
+        ],
+        "right_tuple": [
+          0,
+          [
+            6,
+            0
+          ],
+          -2
+        ],
+        "numeric_equal": true,
+        "both_finite": true
+      },
+      {
+        "path": "context_method_vs_owned.stress_floor_crypto",
+        "left_type": "Decimal",
+        "right_type": "Decimal",
+        "left_repr": "Decimal('0.3')",
+        "right_repr": "Decimal('0.30')",
+        "left_tuple": [
+          0,
+          [
+            3
+          ],
+          -1
+        ],
+        "right_tuple": [
+          0,
+          [
+            3,
+            0
+          ],
+          -2
+        ],
+        "numeric_equal": true,
+        "both_finite": true
+      },
+      {
+        "path": "context_method_vs_owned.stress_floor_commodity",
+        "left_type": "Decimal",
+        "right_type": "Decimal",
+        "left_repr": "Decimal('0.1')",
+        "right_repr": "Decimal('0.10')",
+        "left_tuple": [
+          0,
+          [
+            1
+          ],
+          -1
+        ],
+        "right_tuple": [
+          0,
+          [
+            1,
+            0
+          ],
+          -2
+        ],
+        "numeric_equal": true,
+        "both_finite": true
+      },
+      {
+        "path": "context_method_vs_owned.stress_floor_fx",
+        "left_type": "Decimal",
+        "right_type": "Decimal",
+        "left_repr": "Decimal('0.1')",
+        "right_repr": "Decimal('0.10')",
+        "left_tuple": [
+          0,
+          [
+            1
+          ],
+          -1
+        ],
+        "right_tuple": [
+          0,
+          [
+            1,
+            0
+          ],
+          -2
+        ],
+        "numeric_equal": true,
+        "both_finite": true
+      },
+      {
+        "path": "context_method_vs_owned.stress_floor_premarket",
+        "left_type": "Decimal",
+        "right_type": "Decimal",
+        "left_repr": "Decimal('0.3')",
+        "right_repr": "Decimal('0.30')",
+        "left_tuple": [
+          0,
+          [
+            3
+          ],
+          -1
+        ],
+        "right_tuple": [
+          0,
+          [
+            3,
+            0
+          ],
+          -2
+        ],
+        "numeric_equal": true,
+        "both_finite": true
+      },
+      {
+        "path": "context_method_vs_owned.slippage_k",
+        "left_type": "Decimal",
+        "right_type": "Decimal",
+        "left_repr": "Decimal('2')",
+        "right_repr": "Decimal('2.0')",
+        "left_tuple": [
+          0,
+          [
+            2
+          ],
+          0
+        ],
+        "right_tuple": [
+          0,
+          [
+            2,
+            0
+          ],
+          -1
+        ],
+        "numeric_equal": true,
+        "both_finite": true
+      },
+      {
+        "path": "context_method_vs_owned.kelly_confidence",
+        "left_type": "Decimal",
+        "right_type": "Decimal",
+        "left_repr": "Decimal('0.9')",
+        "right_repr": "Decimal('0.90')",
+        "left_tuple": [
+          0,
+          [
+            9
+          ],
+          -1
+        ],
+        "right_tuple": [
+          0,
+          [
+            9,
+            0
+          ],
+          -2
+        ],
+        "numeric_equal": true,
+        "both_finite": true
+      }
+    ],
+    "financial_approval": true,
+    "no_commit": true
+  },
+  "new_ast_proof_sha256": "26e46836ace6cf9ceef583c5f1f1f354b1b17086a84d64b1bb14618e630ab5f0"
+}

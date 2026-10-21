@@ -112,6 +112,32 @@ metadata:
 
 ---
 
+CURRENT 2026-10-22 00:49 SAME win-naji/Codex01a16039: user reaffirms every possible
+task in parallel until usage exhaustion. Combined R11-STAGEA-MINIMUM/run0001 GREEN
+at12f47ec5,24071PASS eachleg/original5failed3collect115skip+6mypy exact,zero deselect.
+Root7ee9fa89+peer1f56acb2 close all16raw fingerprints/source967/SAME2 before docs.
+Accept bounded combined nativeStageA/loopback/minimum only, not fullR11/ENTRY.
+NEXT exact5CLAIM in existingHF: paper_config.py,memory_store.py,virtual_account.py,
+test_paper_fee_wiring.py,NEWtest_native_risk_policy_binding.py. Candidate cache only;
+canonical Decimal scale mismatch caused firstRED/pytest repr OOM, financial values
+equal. Repair exactnumeric context comparison only/no tolerance/sourceguard change,
+focus/review then adopt after publishedclaim. Keep originalRED and no repeated checks.
+DeepSeek actual router v1 FAILED/TimeoutExpired during vendor-version-help, null
+install/verify, cause unknown. Pure exact records/source+oldlockfree+prefix/launcher
+absent receiptfb475df1; never relaunch/delete oldjob. v5 cache7188/tests09f9 packet
+bb574f58/root2b7e9f2a, Linux76+realARM64CLI missing/fullPASS74.672s, same budgets,
+oldbytes preserved, guarded newone-shot diagnostics. Inactive additive15manifest
+4aecec18 retains14/settings. Peer2/precopy/normaldeploy/read-onlyterminal NEXT.
+No routerv5 success/account/model/LIVE claim. FREEONLY official humanlogin later.
+SI3/L6 cache foundations: key385 A/B x64+ARM64 reviewed; SecretMasker125 A/B both
+architectures,root1299f27f. KeyIntake packet9cc5d4e0/source22f2c4e0/peerbe4fa02c,
+ownedFIFO1024/alwaysclose/closederrors/heldreferencewipe/raw+tvk1 registration.
+Unique553/leg by548unchanged+5strengthened in final9;statics0,7mutants killed.
+ARM64 extension debt; no actualsource/MANIFEST/roots/crypto/storage/mail/outage runtime.
+SI3 afterP4-V/frozenAR-SB-02+Pydantic design conflicts remain, no waiver.
+Latest details/pins/exact nextsteps in existing HF; below CURRENT notes historical.
+
+
 CURRENT 2026-10-22 SAME win-naji/Codex successor01a16039: user explicitly requests
 all unfinished tasks in parallel; same original checkout/main/Claude memory, disjoint
 helpers, ordered dependency gates. Actual R11 minimum4 source adopted after published

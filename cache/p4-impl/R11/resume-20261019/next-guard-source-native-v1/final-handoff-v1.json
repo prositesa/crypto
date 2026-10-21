@@ -1,0 +1,42 @@
+{
+  "status": "CACHE_ONLY_FROZEN_PENDING_SOURCE_REVIEW_NOT_ADOPTED",
+  "candidate": {
+    "path": ".cache/p4-impl/R11/resume-20261019/next-guard-source-native-v1/candidate/src/trader/admin/ctl/virtual_account.py",
+    "sha256": "357edb4bf38f8a7724239931eeb68671b41be289555cabdf878d61d11d63c61c",
+    "bytes": 100094
+  },
+  "before": {
+    "path": ".cache/p4-impl/R11/resume-20261019/next-guard-source-native-v1/before/src/trader/admin/ctl/virtual_account.py",
+    "sha256": "cc8f40951fb079cf381cf786ee890ce532e9e924a90f7c59457900f2429d0574"
+  },
+  "patch": {
+    "path": ".cache/p4-impl/R11/resume-20261019/next-guard-source-native-v1/native.patch",
+    "sha256": "f8e92bf25506e19bbf7fc97da557778f1d9958bdd023eb3377b5a2a7f5c588dc"
+  },
+  "sourcePreservation": {
+    "path": ".cache/p4-impl/R11/resume-20261019/next-guard-source-native-v1/source-preservation-and-dependencies-v1.json",
+    "sha256": "f23d04f2a44cc06afead63d3c49ff995cf44d993387ee62eff4c9d234ee6ed3d"
+  },
+  "staticReceipt": {
+    "path": ".cache/p4-impl/R11/resume-20261019/next-guard-source-native-v1/combined-statics-20261021T000702456440Z/receipt.json",
+    "sha256": "a215232e12f1a1cf17ce10b016505f3f09f3af7084d2d177e3da0276b273ad73"
+  },
+  "firstRedReceipt": {
+    "path": ".cache/p4-impl/R11/resume-20261019/next-guard-source-native-v1/combined-statics-20261021T000413356709Z/receipt.json",
+    "sha256": "7638e3fdc076ee274aa85532ef3efa7318565833ba82a54e1477aa4b151f37ec"
+  },
+  "staticInput": {
+    "path": ".cache/p4-impl/R11/resume-20261019/next-guard-source-native-v1/combined-static-inputs-v3.json",
+    "sha256": "192effd8193deaa96f6c03e3fdb66a69538d019f5b32b48930944f7aa0bf96a6"
+  },
+  "actualSourceWrites": false,
+  "productImports": false,
+  "functionalTests": false,
+  "notes": [
+    "Original ConfigLoad12 plus old graph link/storage tuple identities remain unchanged after config binding. Guard owns separate extended link tuple and source _guard_binding identity.",
+    "Profile created by one genuine held SystemClock bracket off-lock; no exact CAS-time/asof or FeeSource/current18P/ENTRY claim.",
+    "Unsupported clocks retain healthy old Runtime with explicit guard UNAVAILABLE and no profile/event.",
+    "Named original dependency/current-state guards support finite callback substitution scope, excluding arbitrary hierarchy/private guard-record/third-party code rewriting.",
+    "Independent post-genesis signing-negative and genuine positive ABA remain separate debts."
+  ]
+}

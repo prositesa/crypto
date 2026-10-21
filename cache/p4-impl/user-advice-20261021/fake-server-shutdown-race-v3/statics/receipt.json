@@ -1,0 +1,161 @@
+{
+  "schema": "two-test-shutdown-race-canonical-statics-v1",
+  "candidateRefs": [
+    {
+      "path": ".cache/p4-impl/user-advice-20261021/fake-server-shutdown-race-v3/candidate/tests/contract/transport/fake_server.py",
+      "bytes": 16952,
+      "sha256": "79ae5cbf5d1a1b0dbe43642178ac9d6919610d555c18c645e6e9a867774d110a"
+    },
+    {
+      "path": ".cache/p4-impl/user-advice-20261021/fake-server-shutdown-race-v3/candidate/tests/contract/transport/test_lifecycle.py",
+      "bytes": 17002,
+      "sha256": "97fe3a029643587cca144f439860b4a36091995fc1ed83a033d7dc414adb7c03"
+    }
+  ],
+  "ruff": [
+    {
+      "target": "tests/contract/transport/fake_server.py",
+      "mode": "check",
+      "argv": [
+        "-I",
+        "-m",
+        "ruff",
+        "check",
+        "--output-format",
+        "json",
+        "--config",
+        "C:/Users/NSDAA/CRYPTO/pyproject.toml",
+        "--stdin-filename",
+        "C:/Users/NSDAA/CRYPTO/tests/contract/transport/fake_server.py",
+        "-"
+      ],
+      "exit": 0,
+      "stdout": {
+        "path": ".cache/p4-impl/user-advice-20261021/fake-server-shutdown-race-v3/statics/0.stdout",
+        "bytes": 2,
+        "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      },
+      "stderr": {
+        "path": ".cache/p4-impl/user-advice-20261021/fake-server-shutdown-race-v3/statics/0.stderr",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "target": "tests/contract/transport/fake_server.py",
+      "mode": "format",
+      "argv": [
+        "-I",
+        "-m",
+        "ruff",
+        "format",
+        "--check",
+        "--config",
+        "C:/Users/NSDAA/CRYPTO/pyproject.toml",
+        "--stdin-filename",
+        "C:/Users/NSDAA/CRYPTO/tests/contract/transport/fake_server.py",
+        "-"
+      ],
+      "exit": 0,
+      "stdout": {
+        "path": ".cache/p4-impl/user-advice-20261021/fake-server-shutdown-race-v3/statics/1.stdout",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stderr": {
+        "path": ".cache/p4-impl/user-advice-20261021/fake-server-shutdown-race-v3/statics/1.stderr",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "target": "tests/contract/transport/test_lifecycle.py",
+      "mode": "check",
+      "argv": [
+        "-I",
+        "-m",
+        "ruff",
+        "check",
+        "--output-format",
+        "json",
+        "--config",
+        "C:/Users/NSDAA/CRYPTO/pyproject.toml",
+        "--stdin-filename",
+        "C:/Users/NSDAA/CRYPTO/tests/contract/transport/test_lifecycle.py",
+        "-"
+      ],
+      "exit": 0,
+      "stdout": {
+        "path": ".cache/p4-impl/user-advice-20261021/fake-server-shutdown-race-v3/statics/2.stdout",
+        "bytes": 2,
+        "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      },
+      "stderr": {
+        "path": ".cache/p4-impl/user-advice-20261021/fake-server-shutdown-race-v3/statics/2.stderr",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "target": "tests/contract/transport/test_lifecycle.py",
+      "mode": "format",
+      "argv": [
+        "-I",
+        "-m",
+        "ruff",
+        "format",
+        "--check",
+        "--config",
+        "C:/Users/NSDAA/CRYPTO/pyproject.toml",
+        "--stdin-filename",
+        "C:/Users/NSDAA/CRYPTO/tests/contract/transport/test_lifecycle.py",
+        "-"
+      ],
+      "exit": 0,
+      "stdout": {
+        "path": ".cache/p4-impl/user-advice-20261021/fake-server-shutdown-race-v3/statics/3.stdout",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stderr": {
+        "path": ".cache/p4-impl/user-advice-20261021/fake-server-shutdown-race-v3/statics/3.stderr",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    }
+  ],
+  "mypy": {
+    "argv": [
+      "-I",
+      "-m",
+      "mypy",
+      "--strict",
+      "--follow-imports=silent",
+      "--no-incremental",
+      "--cache-dir",
+      "C:/Users/NSDAA/CRYPTO/.cache/p4-impl/user-advice-20261021/fake-server-shutdown-race-v3/statics/mypy-cache",
+      "--shadow-file",
+      "C:/Users/NSDAA/CRYPTO/tests/contract/transport/fake_server.py",
+      "C:/Users/NSDAA/CRYPTO/.cache/p4-impl/user-advice-20261021/fake-server-shutdown-race-v3/candidate/tests/contract/transport/fake_server.py",
+      "--shadow-file",
+      "C:/Users/NSDAA/CRYPTO/tests/contract/transport/test_lifecycle.py",
+      "C:/Users/NSDAA/CRYPTO/.cache/p4-impl/user-advice-20261021/fake-server-shutdown-race-v3/candidate/tests/contract/transport/test_lifecycle.py",
+      "tests/contract/transport/fake_server.py",
+      "tests/contract/transport/test_lifecycle.py"
+    ],
+    "exit": 0,
+    "stdout": {
+      "path": ".cache/p4-impl/user-advice-20261021/fake-server-shutdown-race-v3/statics/mypy.stdout",
+      "bytes": 44,
+      "sha256": "0c37c4158c91ef55c724ba017bf6465f26018199badb08e3ff13f98acdf056c2"
+    },
+    "stderr": {
+      "path": ".cache/p4-impl/user-advice-20261021/fake-server-shutdown-race-v3/statics/mypy.stderr",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  },
+  "pass": true,
+  "productImports": false,
+  "functionalTests": false
+}

@@ -138,9 +138,7 @@ def seal_value(
     return result
 
 
-def open_value(
-    subkeys: Subkeys, namespace: str, name: str, sealed: SealedValue
-) -> Secret:
+def open_value(subkeys: Subkeys, namespace: str, name: str, sealed: SealedValue) -> Secret:
     """Refuse oversized ciphertext before decrypt; return authenticated nonempty Secret."""
     result = None
     problem, stage = "UNAVAILABLE", "SHAPE"

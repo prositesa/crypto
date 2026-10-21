@@ -1,0 +1,32 @@
+{
+  "scope": "CACHE-ONLY proposed additions for the already claimed test_engine_app.py; no tracked/frozen candidate modification, pytest run or fixture execution.",
+  "author": "Codex multiplier_review subagent, session 01a15df5-6257-7fc3-afe6-b80353d44d12",
+  "file": "candidate-v3-test-additions.py",
+  "sha256": "feceeddfee98cb204bceebd8af12109e8b38b7b6649e8c8160417674c33080c5",
+  "bytes": 7650,
+  "validation": "AST parse only; not executable standalone until imports and append block are integrated into the root-owned target. No runtime success claim.",
+  "expected_added_cases": 8,
+  "cases": [
+    "Valid retained historical Stage A with packet.derived=None uses the original computed derived graph and preserves baseline preview economics.",
+    "Valid retained historical Stage A with an explicitly identical packet.derived graph preserves the same economics.",
+    "Retained now differs from actual packet.inputs.now_utc_ns by one nanosecond: refuse before kernel evaluation.",
+    "Retained timeframe differs from the actual request timeframe: refuse before kernel evaluation.",
+    "Retained full method differs only in kelly_recent_trades, inactive in the current statistics: refuse rather than erase the full-method association.",
+    "An unused-but-retained ETH mapping is omitted from actual packet inputs: refuse the historical association before kernel evaluation.",
+    "An unused-but-retained ETH mapping has a different valid power-of-ten multiplier: refuse the historical association before kernel evaluation.",
+    "The separately supplied derived graph is genuinely recomputed from different original decision-bar ranges: refuse disagreement with the retained graph before kernel evaluation."
+  ],
+  "originals_reused": "The existing module-scoped original fixture in tests/unit/risk/test_stage_a.py, re-exported as stage_a_original via stage_a_fixtures.original. Its existing 2160 hourly and 400 daily BTC/ETH bars, explicit BarClock, method, RiskInputs, original actual derived graph, evaluator and independent verifier are reused. No duplicate series generator or hand-written DerivedInputs was introduced.",
+  "real_computations": [
+    "Re-run unchanged derive_inputs once with the same originals and explicit identity instrument_references; require full equality to the original derived graph.",
+    "Re-run unchanged derive_inputs once with only actual BTC decision-bar high values increased by Decimal('.02'); require a different derived hash/instrument result but unchanged CVaR model and scenario hash."
+  ],
+  "boundary_evidence": "Every new preview test witnesses the actual repository immutable root/state/H1 view and existing owned-clock call trace; preview public output has no approval/protection approval/reservation ID. Negative controls require zero app kernel calls, one source collection, exact CALC_FAILURE and the explicit evaluation-fault label.",
+  "integration": [
+    "Move proposal imports into the root-owned test's import block; existing shared helper names are deliberately reused.",
+    "NativeStageA becomes a runtime import because the new fixture constructs the explicit historical dataclass. Remove the old TYPE_CHECKING-only NativeStageA import/block if no longer needed.",
+    "The observing wrapper captures the directly imported domain evaluate function, not app.evaluate as a re-export; monkeypatch only records whether the application kernel boundary is entered."
+  ],
+  "limits": "NativeStageA construction here is explicit historical test data, not a proof of native collection/source ownership, real-time chronology, current fee freshness, ENTRY authority or complete RiskGate/admission. The component intentionally associates the retained graph; it does not authenticate the producer or recompute all supplied bars in production.",
+  "root_ownership": "Root reviews/adopts into the existing four-path claim and decides appropriate subsequent checks. This subagent made no tracked edit and ran no new test."
+}

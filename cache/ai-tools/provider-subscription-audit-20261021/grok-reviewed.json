@@ -1,0 +1,24 @@
+{
+  "schema": "official-account-provider-review-v1",
+  "date": "2026-10-21",
+  "provider": "Grok Build",
+  "official_cli": "grok",
+  "official_account_route": true,
+  "subscription_api_key_required": false,
+  "browser_or_device_sign_in": "grok login; grok login --device-auth for remote/headless hosts",
+  "headless": "grok -p; JSON/streaming-json; ACP over stdin/stdout",
+  "subscription_evidence": "Official launch page explicitly names SuperGrok and X Premium Plus; current FAQ describes shared weekly paid-plan allowance including Build. Do not infer every exact model id is entitled on every plan.",
+  "billing": "Included weekly subscription allowance; extra credits/top-ups are separate optional products and must not be purchased or enabled by this task.",
+  "existing_project_pin": "1.0.52; preserve/reuse existing install and approved pin unless a relevant failure requires an update",
+  "saved_router_evidence": "15Oct2026 Grok capture: native1.0.52 and three successful schema calls; historical only, not current login health",
+  "future_brain_status": "already in existing catalog/plan; verify installed tool and retain existing provider phase, do not duplicate or mark adapter complete",
+  "account_actions": 0,
+  "model_calls": 0,
+  "sources": [
+    "https://x.ai/news/grok-build-cli",
+    "https://docs.x.ai/build/cli/reference",
+    "https://docs.x.ai/build/cli/headless-scripting",
+    "https://docs.x.ai/grok/faq",
+    "https://github.com/xai-org/grok-build/blob/main/crates/codegen/xai-grok-pager/docs/user-guide/14-headless-mode.md"
+  ]
+}

@@ -16,20 +16,31 @@ import pytest
 
 import trader_domain.guard_wire as wire
 import trader_domain.risk_ceilings as gr1
+from tests.contract.stream.fakes import FakeStreamTransport
 from tests.unit.binance_read.scripted import ScriptedTransport
 from tests.unit.config.support import HUMAN, row, valid_bootstrap
 from tests.unit.ctl import test_paper_config_wiring as prior
 from tests.unit.ctl.virtual_account_support import GenesisClock
+from tests.unit.marketdata.candlekit import make_history_settings
+from tests.unit.marketdata.hubkit import ORIGINS, FixedJitter, RecordingSink
+from tests.unit.marketdata.support import make_policy, make_settings
 from trader.adapters.binance import BinanceReadSettings
 from trader.adapters.binance.adapter import default_budgets
+from trader.adapters.binance.parse_stream import BinanceStreamDecoder
+from trader.adapters.binance.stream_names import BinanceStreamCatalog
 from trader.admin.ctl import virtual_account as native
+from trader.admin.ctl.clock_service import BinanceClockBundle
+from trader.admin.ctl.market_real_wiring import AsyncioWaiter
+from trader.admin.ctl.market_source import BinanceMarketSource, build_binance_market_source
 from trader.config import keys
 from trader.config.settings import build_settings
+from trader.marketdata.session import HubConfig, HubParts, MarketHub
 from trader.risk import paper_guard as guard
 from trader.risk.paper_config import PaperConfigurationUnavailable
 from trader.risk.virtual_account import _OwnedVirtual
 from trader_domain.clock import SystemClock
 from trader_domain.contract_family import ContractFamily
+from trader_domain.market_source import MarketSeriesSource
 from trader_domain.paper_config import PaperConfigAvailability, PaperConfigCloseReason
 from trader_domain.risk_inputs import CanarySource, GuardOrigin, GuardSource
 from trader_domain.risk_inputs import _Input as _GuardInput

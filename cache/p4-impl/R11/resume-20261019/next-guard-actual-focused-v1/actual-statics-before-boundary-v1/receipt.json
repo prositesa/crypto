@@ -1,0 +1,150 @@
+{
+  "schema": "actual-targeted-statics-v1",
+  "at": "2026-10-21T01:09:49.459Z",
+  "inputs": [
+    {
+      "path": "src/trader/admin/ctl/virtual_account.py",
+      "bytes": 100203,
+      "sha256": "62508d11af72d04ef171a96eb9702122a0a6bb49b01b719d670bdcf0191ca84a"
+    },
+    {
+      "path": "src/trader/config/keys.py",
+      "bytes": 82399,
+      "sha256": "ec9d3cc0a34350a2e2e36a817cccb531559823e50d518abb900c0683204c7664"
+    },
+    {
+      "path": "src/trader/risk/memory_store.py",
+      "bytes": 50636,
+      "sha256": "b001d96ca300ddda7427346b4326857bbc137c165a45bcc0f4e9d3ada357e34a"
+    },
+    {
+      "path": "src/trader/risk/paper_config.py",
+      "bytes": 65914,
+      "sha256": "861667cff9bb44c36bdfec56f1039972f95d7879520dc84589634c066636d911"
+    },
+    {
+      "path": "src/trader/risk/paper_guard.py",
+      "bytes": 63850,
+      "sha256": "54d1c915b887c8adf8b953cf49f0d9014abcef9d1c592c0c03dbb3cda015e3ec"
+    },
+    {
+      "path": "src/trader/risk/virtual_account.py",
+      "bytes": 12798,
+      "sha256": "89db143d0aef015e28f489f3e413fe41930bca0e618d582a06d8fd10bcf0161c"
+    },
+    {
+      "path": "src/trader_domain/guard_wire.py",
+      "bytes": 31946,
+      "sha256": "91253faea36bb8fb932f2544567621fd92f2e418573cc6ef7fe828e276a9220e"
+    },
+    {
+      "path": "src/trader_safebox/wire.py",
+      "bytes": 30067,
+      "sha256": "0ffb8a930a71d82fce793e6163e87519751351c7f36aa28ed38ff06066647261"
+    },
+    {
+      "path": "tests/safebox/samples.py",
+      "bytes": 11755,
+      "sha256": "26fa3c330539e24feb301b71768090fe177e5068387819aaf3e345d99009af21"
+    },
+    {
+      "path": "tests/safebox/test_wire_codec.py",
+      "bytes": 20354,
+      "sha256": "43caa264b893f3a7ed8e05da6c5d4567d83483378e7bcb0739019fc9bcaa05d3"
+    },
+    {
+      "path": "tests/safebox/test_wire_parity.py",
+      "bytes": 7512,
+      "sha256": "9aeeb00e6eeec1e3757c36ae0d88c10b03f4852a7a464f56c9426d0b503ddee4"
+    },
+    {
+      "path": "tests/unit/ctl/test_paper_guard_wiring.py",
+      "bytes": 26871,
+      "sha256": "20f9e202d804c370d73af440e2d4175ee4a064c688da0d33e78d2ba5db893da7"
+    },
+    {
+      "path": "tests/unit/risk/test_paper_guard_source.py",
+      "bytes": 14976,
+      "sha256": "9b580a750c52ae1c76baa927b3a01755c5a3f3a89e2f7585e84b11ec025965fd"
+    }
+  ],
+  "commands": [
+    {
+      "name": "ruff-check",
+      "args": [
+        "-I",
+        "-m",
+        "ruff",
+        "check",
+        "src/trader/admin/ctl/virtual_account.py",
+        "src/trader/config/keys.py",
+        "src/trader/risk/memory_store.py",
+        "src/trader/risk/paper_config.py",
+        "src/trader/risk/paper_guard.py",
+        "src/trader/risk/virtual_account.py",
+        "src/trader_domain/guard_wire.py",
+        "src/trader_safebox/wire.py",
+        "tests/safebox/samples.py",
+        "tests/safebox/test_wire_codec.py",
+        "tests/safebox/test_wire_parity.py",
+        "tests/unit/ctl/test_paper_guard_wiring.py",
+        "tests/unit/risk/test_paper_guard_source.py"
+      ],
+      "exit": 0,
+      "tail": "All checks passed!\n"
+    },
+    {
+      "name": "ruff-format",
+      "args": [
+        "-I",
+        "-m",
+        "ruff",
+        "format",
+        "--check",
+        "src/trader/admin/ctl/virtual_account.py",
+        "src/trader/config/keys.py",
+        "src/trader/risk/memory_store.py",
+        "src/trader/risk/paper_config.py",
+        "src/trader/risk/paper_guard.py",
+        "src/trader/risk/virtual_account.py",
+        "src/trader_domain/guard_wire.py",
+        "src/trader_safebox/wire.py",
+        "tests/safebox/samples.py",
+        "tests/safebox/test_wire_codec.py",
+        "tests/safebox/test_wire_parity.py",
+        "tests/unit/ctl/test_paper_guard_wiring.py",
+        "tests/unit/risk/test_paper_guard_source.py"
+      ],
+      "exit": 0,
+      "tail": "13 files already formatted\n"
+    },
+    {
+      "name": "mypy",
+      "args": [
+        "-I",
+        "-m",
+        "mypy",
+        "--strict",
+        "--follow-imports=silent",
+        "--no-incremental",
+        "--cache-dir",
+        "C:/Users/NSDAA/CRYPTO/.cache/p4-impl/R11/resume-20261019/next-guard-actual-focused-v1/actual-statics-before-boundary-v1/mypy-cache",
+        "src/trader/admin/ctl/virtual_account.py",
+        "src/trader/config/keys.py",
+        "src/trader/risk/memory_store.py",
+        "src/trader/risk/paper_config.py",
+        "src/trader/risk/paper_guard.py",
+        "src/trader/risk/virtual_account.py",
+        "src/trader_domain/guard_wire.py",
+        "src/trader_safebox/wire.py",
+        "tests/safebox/samples.py",
+        "tests/safebox/test_wire_codec.py",
+        "tests/safebox/test_wire_parity.py",
+        "tests/unit/ctl/test_paper_guard_wiring.py",
+        "tests/unit/risk/test_paper_guard_source.py"
+      ],
+      "exit": 0,
+      "tail": "Success: no issues found in 13 source files\r\n"
+    }
+  ]
+}

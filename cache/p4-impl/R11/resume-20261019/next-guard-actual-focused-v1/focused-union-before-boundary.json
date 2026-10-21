@@ -1,0 +1,40 @@
+{
+  "schema": "actual-guard-focused-union-before-boundary-v1",
+  "at": "2026-10-21T01:10:40.245Z",
+  "head": "6902b2c3b7ea236594b9d7c8e9af79af10773b07",
+  "normalRun7": {
+    "path": ".cache/linux-gate/R11-INITIAL-GUARD/run-0007/summary.json",
+    "bytes": 1680,
+    "sha256": "d5d36b57b30f46225ffcc607e92242f94cc5887ccdce7cc7f18d3c95a973f8d4"
+  },
+  "normalRun8": {
+    "path": ".cache/linux-gate/R11-INITIAL-GUARD/run-0008/summary.json",
+    "bytes": 754,
+    "sha256": "7639d6d2761301d6d9a79497e3098fd629fcb8d45fb1b22e8c3032c174a50aea"
+  },
+  "testOnlyRepair": {
+    "path": ".cache/p4-impl/R11/resume-20261019/next-guard-actual-focused-v1/hash-fixture-repair.json",
+    "bytes": 757,
+    "sha256": "2d9fcf2f0ca768fd028d12377593fb9aa32439a7961293d36f3cefb8157aa807"
+  },
+  "uniqueCasesCovered": 796,
+  "qualification": "795 genuine normal passes plus one corrected-new-fixture pass; original RED retained. No claim entire selection was rerun with corrected fixture.",
+  "noSkipOrDeselect": true,
+  "compatibility": {
+    "path": ".cache/p4-impl/R11/resume-20261019/next-guard-actual-focused-v1/wire-compat/run-20261021T010724575114Z/receipt.json",
+    "bytes": 21949,
+    "sha256": "13c933c34b2e9940d97964c846988b06efbc0b7afaacc69d445a86189d098ce0"
+  },
+  "onlyTrackedChangeSinceCompatibility": [
+    "tests/unit/ctl/test_paper_guard_wiring.py"
+  ],
+  "actualStatics": {
+    "path": ".cache/p4-impl/R11/resume-20261019/next-guard-actual-focused-v1/actual-statics-before-boundary-v1/receipt.json",
+    "bytes": 4852,
+    "sha256": "3edd7caaa88499f52312e746853d07138b07bcc66ff1963ee75d00c6151aa665"
+  },
+  "fullGatePending": true,
+  "wholeR11Accepted": false,
+  "entryReady": false,
+  "emailDeliveryImplemented": false
+}

@@ -1,0 +1,72 @@
+{
+  "schema": "same-r11-current-guard-repairs-source-only-review-v1",
+  "at": "2026-10-21T01:11:56.088Z",
+  "status": "CLEAR_WITHIN_NAMED_REPAIR_SCOPE",
+  "actual": {
+    "src/trader/admin/ctl/virtual_account.py": {
+      "sha256": "62508d11af72d04ef171a96eb9702122a0a6bb49b01b719d670bdcf0191ca84a",
+      "bytes": 100203
+    },
+    "src/trader/risk/paper_config.py": {
+      "sha256": "861667cff9bb44c36bdfec56f1039972f95d7879520dc84589634c066636d911",
+      "bytes": 65914
+    },
+    "src/trader/risk/paper_guard.py": {
+      "sha256": "54d1c915b887c8adf8b953cf49f0d9014abcef9d1c592c0c03dbb3cda015e3ec",
+      "bytes": 63850
+    },
+    "tests/unit/risk/test_paper_guard_source.py": {
+      "sha256": "9b580a750c52ae1c76baa927b3a01755c5a3f3a89e2f7585e84b11ec025965fd",
+      "bytes": 14976
+    }
+  },
+  "wholeSourceExactAfterOnlyDeclaredPatches": true,
+  "findings": [
+    "Native import correction removes only nonexistent own GuardOrigin __init__ lookup. Original BaseModel initializer and GuardOrigin/_Input own-shadow absence guards remain.",
+    "Held original mappingproxy object removes false namespace is comparison; original class namespace remains live, readonly through proxy, pointer-pinned in local guards and final independently retained five-row cutset. No equality/fallback or tuple replacement introduced.",
+    "Class-object admission intentionally accepts actual Pydantic ModelMetaclass classes via isinstance(kind,type). Native canonical producer/validator/exact binding, exact owner kind, GetSetDescriptor-only dict storage and retained row identities still govern authority. No MemberDescriptor widening.",
+    "Four repr=False private decorators change representation only. Exact text patch comparison proves all predicates, function bodies, required fields/order, dataclass frozen/slots/kwonly/eq/hash options, clock/source/financial/CAS rules unchanged.",
+    "V3 common test is an exact append to old910e source and preserves all old bytes. Four actual old-source REDs a05e39 are historical; this source review is not a runtime result."
+  ],
+  "linuxFocused": {
+    "metadataPath": ".cache/linux-gate/R11-INITIAL-GUARD/run-0007/pytest-B.log",
+    "exactInternalCommand": "===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/risk/test_paper_guard_source.py tests/unit/risk/test_paper_config_source.py tests/unit/risk/test_virtual_account.py tests/unit/risk/test_owned_clock_source.py tests/unit/risk/test_ceilings.py tests/safebox/test_wire_parity.py tests/safebox/test_wire_codec.py tests/unit/ctl/test_paper_guard_wiring.py tests/unit/ctl/test_paper_config_wiring.py tests/unit/ctl/test_virtual_account_wiring.py tests/unit/ctl/test_clock_service.py tests/unit/ctl/test_clock_hooks.py",
+    "readyOuterArgv": [
+      "C:/Python314/python.exe",
+      "-I",
+      "scripts/linux_gate.py",
+      "pytest",
+      "--label",
+      "R11-INITIAL-GUARD",
+      "--leg",
+      "B",
+      "--",
+      "-q",
+      "tests/unit/risk/test_paper_guard_source.py",
+      "tests/unit/risk/test_paper_config_source.py",
+      "tests/unit/risk/test_virtual_account.py",
+      "tests/unit/risk/test_owned_clock_source.py",
+      "tests/unit/risk/test_ceilings.py",
+      "tests/safebox/test_wire_parity.py",
+      "tests/safebox/test_wire_codec.py",
+      "tests/unit/ctl/test_paper_guard_wiring.py",
+      "tests/unit/ctl/test_paper_config_wiring.py",
+      "tests/unit/ctl/test_virtual_account_wiring.py",
+      "tests/unit/ctl/test_clock_service.py",
+      "tests/unit/ctl/test_clock_hooks.py"
+    ],
+    "normalFlags": true,
+    "noNewReportingOrTimeoutOverride": true
+  },
+  "completedRun7Observed": {
+    "verdict": "RED",
+    "passed": 795,
+    "failed": 1,
+    "node": "tests/unit/ctl/test_paper_guard_wiring.py::test_actual_local_hash_excludes_event_and_working_caps_but_includes_selected_liquidity",
+    "fingerprint": "2f333ea86291e6b3240cf8c3480e4a0a8414793ccfb34cab70c8da9fa6aedd1e",
+    "finding": "Existing hard-limit rule4 rejects global .006 above configured family maxima. Fix a valid fixture; do not relax a product check."
+  },
+  "sourceEdits": false,
+  "productImports": false,
+  "testsExecuted": false
+}

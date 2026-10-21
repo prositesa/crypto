@@ -9,10 +9,11 @@ commit. History stays in git; this file says only what is true now.
   تقنيًا لـClaude وCodex وagy وGrok وCopilot وKimi؛ ستة ملفات تنفيذية موجودة على الراوتر،
   دون فحص الحسابات الحالية. Qwen الحالي وMistral يحتاجان مفاتيح API فلا يضافان.
   شروط Kimi وagy تقيد الأتمتة/تغليف التطبيقات، وتفصل عن الإمكانية التقنية.
-  تحديث2026-10-22: DeepSeek اجتاز58 اختبارًا ونجح تثبيته والتحقق المستقل منه في ARM64
-  معزول. المزامنة نقلت ملفيه للراوتر وشغلت أمر بدء المهمة؛ نتيجتها النهائية لم تثبت بعد
-  بسبب مهلتي بدء اتصال SSH. لا حساب أو استهلاك نموذج. المستخدم استأنف جميع المهام
-  بالتوازي؛ أُدخلت ملفات R11 الأربعة ونجح3100 اختبار مخاطر، والبوابة الشاملة تالية.
+  تحديث2026-10-22: بوابة R11-STAGEA-MINIMUM أصبحت GREEN: نجح24071 اختبارًا في كل
+  تشغيل مع الديون الأصلية فقط؛ أغلق التدقيقان مع ثبات967 ملفًا والذاكرة. بقية R11 مستمرة.
+  ثبت فشل محاولة DeepSeek على الراوتر بمهلة فحص الإصدار/المساعدة، وسبب المهلة غير محسوم.
+  مرشح تشخيصي اجتاز76 اختبارًا وتثبيتًا فعليًا معزولًا على ARM64؛ المراجعة الثانية جارية.
+  يستمر العمل بالتوازي؛ نموذج خزنة Linux داخل cache فقط، دون حساب أو استهلاك نموذج.
 
 - 2026-10-21، استكمال Codex على اللابتوب: نجح اختبار loopback الأصلي والضابطان الجديدان
   على Linux، وأُغلق التدقيقان مع ثبات966 ملفًا والذاكرة. التالي إدخال الجدوى في أربعة ملفات
@@ -65,6 +66,62 @@ commit. History stays in git; this file says only what is true now.
 - سجلات المحادثات لا تُرفع لأنها تحتوي مفاتيح لصقتها سابقاً في المحادثة؛ تبقى على جهازك وعلى claude.ai.
 
 ## Now (2026-10-19; Codex laptop sequential continuation; earlier context preserved below)
+
+- 2026-10-22 00:49 Riyadh SAME win-naji/Codex01a16039: USER reaffirms every possible
+  task in parallel until usage exhaustion, SAME checkout/main/shared memory.
+  COMBINED FULL R11-STAGEA-MINIMUM/run-0001 GREEN at clean main12f47ec5,
+  host1949.418s, exact24071PASS/leg, original5failed+3collect+115skip/leg, zero
+  deselect,6mypy errors exact. Root audit7ee9fa89 + independent1f56acb2 close
+  all16 RAW failure fingerprints/IDs, tools/image/locks/baseline and all967/SAME2
+  against freezeee7781d0 BEFORE these edits. No ledger/limit/skip/timeout change.
+  Component label is not roadmap L<n>; no owner-order inference. Accept ONLY combined
+  native StageA/loopback batch correction/minimum feasibility component at this epoch.
+  Original fullRED/focusedRED/INFRA/68comparison/3100risk retained; no repeated checks.
+  FullR11/ENTRY/FullRiskGate/evaluate/recheck/effective18P/nonflat/durability/economic
+  acceptance remains incomplete. No account/provider/mail/LIVE calls.
+  NEXT exact5 actual-path CLAIM, SAME R11 helper r11_feasibility under root:
+  src/trader/risk/paper_config.py; src/trader/risk/memory_store.py;
+  src/trader/admin/ctl/virtual_account.py; tests/unit/ctl/test_paper_fee_wiring.py;
+  NEW tests/unit/ctl/test_native_risk_policy_binding.py. Bind checked configured
+  limits/status/families/RiskMethod/funding intervals/eight known controls to original
+  configuration; preserve fee/T/financial verifier/audit/cash/CAS behavior. Cache-only
+  native-configured-binding-v1 first runtime SIGKILL retained: pytest dataclass failure
+  repr consumed memory; --tb=line exposed actual context Decimal scale mismatch.
+  Read-only finite probe finds equal numerical values/financialapproval TRUE; repair
+  only exact numeric context comparison, no tolerance, native source shape/identity
+  guards unchanged. Candidate repair/focus/review before adoption after claim sync.
+  PROVIDER actual v1 terminal proved by successful SSH: JOB_FAILED/TimeoutExpired at
+  vendor-version-help, install/verification null. router-v1-terminal-identity-01a16039
+  fb475df1 proves exact public source/job/worker/result bytes, free oldlock, absent
+  prefix/launcher. Sourcefe6ef143/job51bc48a6232e4cc1b2776b5346326a0e/result485d134f.
+  SSH transport timeouts and actual vendor timeout distinct; cause unknown. Pure
+  resources e9dbf385 is not causal proof. No oldjob retry/deletion/PID signal.
+  v5 CACHE diagnostic source7188ab71/tests09f92109/fixturea1fe5dbe checks exact old
+  source/records/modes/currentUID/freeoldlock/absentpublications before allocation AND
+  inside worker; historical v5 never relaunches, direct install CLI refused. Same
+  900/90/15/20/2/5seconds/16KiBstreams/32KiBmetadata limits. Probe version/help records
+  closed classes/counts/hashes/resource counters, distinguishes spawn/drain/wait/
+  cleanup without output/env/account text. Packetbb574f58/rootreview2b7e9f2a preserve
+  old58test AST/assertions plus one explicit previous-fixture setUp call and18new.
+  Linux76/0skip, Windows40/skip36. Real sterile ARM64 missingwheel refusal/no-relaunch
+  PASS; officialwheel actualCLI install+independentcheck JOB_SUCCEEDED74.672s,
+  terminal11270bytes. Oldrecords unchanged, no HOMEoverride/injection/accounts/model.
+  This is not router success. Inactive additive15manifest4aecec18 preserves14/settings,
+  rootproposalreview4a78466c; peer2/precopy/normaldeploy/actualterminal still pending.
+  SECURITY CACHE ONLY: key269d011a/385 A/B x64+ARM64 reviewed. Secret/Masker packet
+  de8b92c6/125 A/B x64+ARM64/finalstatics0, root1299f27f proves candidate9/raw12 and
+  allproduction4 AST namespace/docs only. KeyIntake packet9cc5d4e0/source22f2c4e0,
+  peerbe4fa02c: owned FIFO1KiB/closederrors/alwaysclose/payload+partialkey held-reference
+  wipe/register raw+tvk1 without publicrenderer.553unique perleg =548unchanged AST+
+  5strengthened in final9cases;3statics0;7behavioralmutants killed. No final whole553
+  rerun or ARM64 extension claimed. Previous125/385 packets unchanged.
+  No actual safebox source/MANIFEST/root/crypto/storage/mail/outage-heartbeat adoption.
+  NominalSI3 afterP4-V plus frozenAR-SB-02/Pydantic closure design conflicts remain
+  explicit, no shim/invariant waiver. NEXT native5 cache focus+review then actual,
+  provider peer/precopy/normaldeploy+read-only terminal, KeyIntake ARM64 evidence.
+
+- Historical 00:12 checkpoint below is superseded by the completed full gate and
+  actual failed router terminal above; retained for failure/provenance chronology.
 
 - 2026-10-22 SAME win-naji/Codex01a16039, parallel user instruction recorded in answers.
   R11 actual minimum feasibility4paths implemented after published54ea claim. Original
@@ -3877,11 +3934,11 @@ also answers U-KR-4 and half of U-KR-1).
 
 | Task | Machine | State |
 |---|---|---|
-| Official provider account/subscription login and future-brain audit (2026-10-21 user requests) | laptop win-naji, Codex successor 01a16039-a535-7ca0-9f5f-3036fa31388a to interrupted 01a15df5-6257-7fc3-afe6-b80353d44d12 | ACTIVE SAME authorized install follow-up: diagnose retained v4d detached-job failure first; only verified official keyless tools, leave human sign-in later. Exact cache installer/tests/evidence + additive sync-router manifest entries + existing docs/plans claimed above. Preserve/reuse Grok; pinned DeepSeek install only via tested sync deploy/rollback, FREE-ONLY for future account use. Qwen/Mistral excluded if keys required. No login/root forwarding/model call/production enable/R11 source change. |
+| Official provider account/subscription login and future-brain audit (2026-10-21 user requests) | laptop win-naji, Codex successor 01a16039-a535-7ca0-9f5f-3036fa31388a to interrupted 01a15df5-6257-7fc3-afe6-b80353d44d12 | ACTIVE SAME install follow-up. v4f router JOB_FAILED/TimeoutExpired proved, cause unknown; old bytes preserved. v5 cache7188 Linux76/realCLI PASS+rootreview, peer2/precopy/additive15 normaldeploy pending. Exact cache/tests/evidence/manifest/docs claimed. Preserve Grok; FREE-ONLY/no paid use, human login later. No account/model/forwarding/LIVE. |
 | three-way sync, handoff docs, merge check | laptop win-naji, Codex successor 01a15a21-a1e7-7a20-af71-fa75846e9445 | SAME-task bounded scanner continuity repair +5path R11 gate hygiene GREEN SYNC-OPENAI-BOUNDARY/run-0002;174Linux sync/16new Windows sync/139affected Windows PASS; filter3 full rescan and normalSYNC0 done; exact63/63 originalrisk +58/58 maintenanceSAFE selected publication COMPLETE incl6cache+SAME2; rawWindowsXML localblocked positivefixture names, exactoutcome derivativepublished; same-task continuity maintenance DONE. Original RED/INFRA preserved; no ledger edits. Earlier three-way work DONE. |
 | MERGE-1 reviews (both-sides, hazards, mutation) on `697b659` | cloud `cloud-funny-noether` | DONE (`d810992`) |
 | Phase 4 R5, R6, R7, then the chunk A reviews (A-limits, A-math, A-mutation) | laptop `win-naji` (claimed 2026-10-18: R7, then the reviews; router NOT touched, the Kraken deploy is with the user and the cloud) | R5 DONE (`64dbea0`, gate GREEN run-0003), R6 DONE (`620bfb3`, gate GREEN run-0001); R7 DONE (`43047c0`, `risk_book.py`, 63 tests, 16 of 16 mutants, gate GREEN P4-R7 run-0001); A-limits review DONE (1 major F1: L0 `RiskLimitSet` accepts contradictory sets; minors F2 status not covered by the record hash, F3 `RiskLimitSetRecord` hash field unchecked, F4 effectively unlimited values accepted = user's choice); F1-F3 FIXED (`c6356bf`, gate GREEN P4-AFIX); A-math (9 findings: F1 stop 1.5 x ATR and swing per AMENDMENT 6, F2 averaging down by a LIMIT ADD, F3 COIN-M exit fee, F4 FHS z floor dropped per plan, F5/F6 pool and total-stress rows leverage-free, F7/F8 two property tests red at random = real defects in liquidation_price and the CVaR bisection) and A-mutation (115 mutants, 23 survivors) DONE and all fixed (gate GREEN P4-AMFIX; 32 of 34 re-run mutants killed, 2 argued equivalent). CHUNK A DONE. Open for R9: choose_leverage's position-stress term leaves out the taker fee and an ADD's held stress (cap_headroom includes them); F6 chose leverage-free rows (conservative), the alternative is feeding stress/pool room into choose_leverage. Not done: arm64 leg (not required by the plan's laws for risk math) |
-| P4 chunk B (R8-R14, H1-H4, then the Phase 4 verifier; COIN-M collateral allowance in R8/R9) | Codex desktop `win-naji`, successor `01a16039-a535-7ca0-9f5f-3036fa31388a`; helper r11_feasibility under same claim, 2026-10-21 | ACTIVE SAME R11, user resumed all tasks in parallel. Exact4path ownership engine.py/risk_evaluate.py/risk_verify.py +NEWtest_engine_feasibility.py as Now above. CACHEsource3+test56CLEAR1dc/ordinary8d/count3100proof66eb; preserve reviewed preimages and old68. Root coordinates frozen tracked tree/docs/memory for focused audit and ONE combined fullgate expected24071/EACHleg with original debt only. Loopback3GREEN reused; StageAfull0002RED retained. No component acceptanceuntilGREEN. FullRiskGate/evaluate/recheck/69/18P/ENTRY/nonflat/durability/Linuxvault/mail/economic incomplete. |
+| P4 chunk B (R8-R14, H1-H4, then the Phase 4 verifier; COIN-M collateral allowance in R8/R9) | Codex desktop `win-naji`, successor `01a16039-a535-7ca0-9f5f-3036fa31388a`; helper r11_feasibility under same claim, 2026-10-21 | ACTIVE SAME R11 parallel. Combined StageA/loopback/minimum GREEN R11-STAGEA-MINIMUM/run0001 exact24071/leg; root7ee9+peer1f56/source967/SAME2 closed. NEW exact5path claim paper_config.py/memory_store.py/virtual_account.py/test_paper_fee_wiring.py +NEWtest_native_risk_policy_binding.py, detailed Now; candidate repair/focus/review before adoption after claim sync. OriginalRED retained. FullR11/ENTRY/nonflat/durability/economic incomplete. |
 | MV continuation (MV2...MV16) | Same canonical CRYPTO after consolidation | PAUSED: partial MV2 preserved in existing WIP and `.cache/reconciliation/pending/lane-newfiles.patch`; six paths also changed on main. Resume in the SAME checkout after consolidation; no new worktree. Review/merge before calling complete. |
 | RC-KR2 review, router deploy of RC-KR2..4 | laptop `win-naji`, Codex session `01a15413-2b0a-7552-9ff4-1858db01f3cc`, same router-first claim | Counter-only source11fcb86e DEPLOYED14:42UTC, six processes recording. All12 installed hashes match; dry-run empty; normal restart metadata and auto_deploy=true restored. Actual1607s same-PID health interval and TWO600s nonzero reports per worker PASS. LIVE still RED:4BN22.609–24.292ms on newPID fullledger; priorRED and first native split-toolFAIL retained, no24h/60dayclock. ARM callback model plausible mechanism only; BN callback/flush/per-symbol observer SHADOW under review, not deployed. Canonical frozen; privateKraken NOT_CONNECTED. Evidence `.cache/kr-design/harden-scripts/router-resume-20261019/`. |
 | Kraken hardening round 2 | laptop `win-naji` | DONE 2026-10-17 (completed after the cloud's reviser was cut off before 6.4 and the log): all 53 findings applied (25 by the cut-off reviser, 28 now), log "DESIGN HARDENING LOG (round 2, 2026-10-17)" at the end of `.cache/kr-design/PLAN.md`; si 6.D G7 L_max edit applied; new questions Q-KR18, Q-KR19; Q-KR12: Kraken stays NOT_CONNECTED until the key is bound to 84.8.101.215 alone. RC-KR1 has a new change list (1-10): the `kraken_key_check.py` on the router is OUTDATED, do not send the user its key-check steps until it is rebuilt |

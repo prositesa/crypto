@@ -549,3 +549,13 @@ provider memory or independent project lane. Reuse saved successful evidence and
 keep dependency gates ordered against a frozen source tree. Existing hard limits,
 official provider mechanisms, FREE-ONLY DeepSeek account constraint, protected
 credentials, normal tested router deployment and explicit LIVE authority remain.
+
+
+## Continue all possible work in parallel until usage exhaustion (2026-10-22)
+
+المستخدم: «كمل كل شي تقدر بالتوازي الى ان ينتهي الرصيد».
+Reaffirms the existing parallel continuation and persistence instruction. Continue
+disjoint unfinished work in the SAME checkout/main/shared memory, publish bounded
+results and exact handoffs, and reuse completed checks. This changes scheduling and
+persistence only; original financial limits, dependency gates, credential protection,
+FREE-ONLY DeepSeek account use and existing LIVE authorization stay binding.

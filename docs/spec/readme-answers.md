@@ -522,3 +522,10 @@ needs configuration and verification. No extra second factor, manual launch appr
 Paper wait or recurring operator confirmation is added. Keep protective actions working
 when notification fails. Disabled/unconfigured legacy notification defaults are not
 permission to omit this mandatory feature from the completed product.
+
+
+## Native Stage A continuation to completion (2026-10-21)
+
+| User instruction | Handling |
+|---|---|
+| Continue connecting Stage A to actual sources and coin mapping within R11, through completion | Continue SAME original checkout/main/claim/shared memory; reuse preserved MV2 core and existing proven statistics. Complete actual source ownership, mapping and validation without routine approval questions or claiming absent downstream execution. Product limits and existing launch decisions remain binding. |

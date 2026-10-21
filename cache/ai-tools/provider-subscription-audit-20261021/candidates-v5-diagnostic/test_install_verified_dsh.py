@@ -1154,6 +1154,23 @@ class RecoveryDiagnosticTests(unittest.TestCase):
         self.assertFalse(self.job.exists())
         self.assertEqual(self.launches, [])
 
+    def test_nonempty_old_lock_and_wrong_directory_mode_refuse_before_allocation(self):
+        old = self.setup / installer.OLD_JOB_NAME
+        lock = old / "lock"
+        lock.write_bytes(b"foreign-lock-bytes")
+        with self.assertRaises(installer.InstallError):
+            self.prepare()
+        self.assertEqual(lock.read_bytes(), b"foreign-lock-bytes")
+        self.assertFalse(self.job.exists())
+        lock.write_bytes(b"")
+        old.chmod(0o755)
+        try:
+            with self.assertRaises(installer.InstallError):
+                self.prepare()
+            self.assertFalse(self.job.exists())
+        finally:
+            old.chmod(0o700)
+
     def test_busy_previous_lock_is_unknown_without_new_job_or_retry(self):
         old = self.setup / installer.OLD_JOB_NAME
         with installer.job_lock(old / "lock"):
@@ -1250,6 +1267,74 @@ class ProbeDiagnosticTests(unittest.TestCase):
         self.assertIs(type(usage["available"]), bool)
         self.assertNotIn("environment", usage)
         self.assertNotIn("argv", usage)
+
+    def test_resource_unavailability_does_not_replace_the_runner_failure(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            scratch = root / "scratch"
+            scratch.mkdir()
+            deadline = installer.Deadline()
+
+            def runner(*_args, **_kwargs):
+                raise subprocess.TimeoutExpired("synthetic public command", 15)
+
+            with patch.dict(sys.modules, {"resource": None}):
+                with self.assertRaises(subprocess.TimeoutExpired):
+                    installer.smoke(root, scratch, deadline, runner)
+            self.assertFalse(deadline.probes[0]["resources_before"]["available"])
+            self.assertFalse(deadline.probes[0]["resources_after"]["available"])
+            self.assertEqual(deadline.probes[0]["error"], "TimeoutExpired")
+
+    def test_resource_helper_never_swallows_the_hard_deadline(self):
+        def expired(_kind):
+            raise installer.DeadlineExpired("synthetic hard deadline")
+
+        fake = type("SyntheticResource", (), {"RUSAGE_SELF": 0, "RUSAGE_CHILDREN": 1,
+                                                "getrusage": staticmethod(expired)})()
+        with patch.dict(sys.modules, {"resource": fake}):
+            with self.assertRaises(installer.DeadlineExpired):
+                installer.diagnostic_usage()
+
+    @unittest.skipUnless(os.name == "posix", "owned EOF/wait proof is POSIX-only")
+    def test_real_closed_pipes_then_wait_timeout_is_labeled_wait(self):
+        original_popen = subprocess.Popen
+        processes = []
+
+        def ready_process(*args, **kwargs):
+            process = original_popen(*args, **kwargs)
+            processes.append(process)
+            # Establish the real EOF/alive prerequisite before the runner timer starts.
+            with installer.selectors.DefaultSelector() as selector:
+                for stream in (process.stdout, process.stderr):
+                    os.set_blocking(stream.fileno(), False)
+                    selector.register(stream, installer.selectors.EVENT_READ)
+                end = time.monotonic() + 10
+                while selector.get_map():
+                    remaining = end - time.monotonic()
+                    if remaining <= 0:
+                        self.fail("synthetic child did not close both owned pipes")
+                    for key, _mask in selector.select(min(remaining, 0.05)):
+                        self.assertEqual(os.read(key.fd, 1), b"")
+                        selector.unregister(key.fileobj)
+            self.assertIsNone(process.poll())
+            return process
+
+        try:
+            with tempfile.TemporaryDirectory() as temporary:
+                with patch.object(installer.subprocess, "Popen", ready_process):
+                    with self.assertRaises(subprocess.TimeoutExpired) as caught:
+                        installer.child_run(
+                            [sys.executable, "-I", "-S", "-c",
+                             "import os,time; os.close(1); os.close(2); time.sleep(10)"],
+                            cwd=Path(temporary), env={"PATH": "/usr/bin:/bin"}, timeout=0.08)
+            diagnostic = caught.exception._dsh_child_diagnostic
+            self.assertEqual(diagnostic["stage"], "wait")
+            self.assertTrue(diagnostic["reaped"])
+        finally:
+            for process in processes:
+                if process.poll() is None:
+                    os.killpg(process.pid, installer.signal.SIGKILL)
+                process.wait(timeout=2)
 
     @unittest.skipUnless(os.name == "posix", "resource and pipe proof is POSIX-only")
     def test_real_timeout_records_drain_origin_and_reaps_only_owned_child(self):

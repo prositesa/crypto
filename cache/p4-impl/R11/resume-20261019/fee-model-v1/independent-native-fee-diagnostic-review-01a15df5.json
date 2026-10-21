@@ -1,0 +1,42 @@
+{
+  "schema": "same-r11-independent-native-fee-diagnostic-review-v1",
+  "reviewer": "/root/r11_next_review",
+  "scope": "Completed receipt/raw/script/source hash and JSON read only; no diagnostic rerun, product imports, tests or tracked mutation.",
+  "diagnostic_receipt_sha256": "c872d9ea59737c96e7c102c4240ad7dff3f2f0751439b99d7c8ca04d6deae6ed",
+  "raw_sha256": "53f60c70fe98d8170e21b3b1f11b8c3e81dde0172a9349db10ed7afc56683c13",
+  "reviewed_diagnostic_script_sha256": "1d192015bcde7f84f54fb53ce48378707b20e5db564f434edbe7ac314f5422d8",
+  "source_freeze_sha256": "07e443f6fd6fa401c4b4cd7be2d8c10dce25386b7d9f2aff3e6344d1f55791ab",
+  "all965_source_bytes_current_exact": true,
+  "raw_markers_exact_receipt": true,
+  "reported_offline_network_false": true,
+  "diagnostic": {
+    "activation_present": true,
+    "actual_owner_type": "PaperConfigurationOwner",
+    "direct_original_fee_check": {
+      "exception_type": "PaperConfigurationUnavailable",
+      "message": "owned fee model original association changed"
+    },
+    "financial_evaluation_commit_or_test_execution": false,
+    "fixture": "tests.unit.ctl.test_paper_fee_wiring._runtime original",
+    "link_count": 2492,
+    "link_mismatches": [
+      {
+        "held_link_fields_same": true,
+        "name": "alive",
+        "original_storage_value_same": false
+      },
+      {
+        "held_link_fields_same": true,
+        "name": "stage",
+        "original_storage_value_same": false
+      }
+    ],
+    "original_binding_current": false,
+    "original_risk_slots_current": true,
+    "owner_fee_rates_is_none": true,
+    "same_repository_root_after_read_checks": true,
+    "transport": "test_paper_config_wiring.NativeTimeTransport time-only seam"
+  },
+  "conclusion": "Evidence isolates legitimate completed initialization lifecycle links alive/stage as the two mismatches among2492; risk slots and held link wrapper identities remain exact. This diagnoses source unavailability and proves no financial oracle or successful commit.",
+  "limits": "No assertion that a future retained-mode fix is safe or that finalizer execution is unforgeable against arbitrary private-memory writes. Existing RED financial tests and full gate remain incomplete."
+}

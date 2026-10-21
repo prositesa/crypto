@@ -60,7 +60,9 @@ ALL_GRANTS += PHASE_4_GRANTS
 # add, as (path, rule, detail). Empty until task R11 of the Phase 4 plan, which adds exactly the
 # two classes the phase delivers: ("src/trader/risk/engine.py", "SCOPE-LATER", "class RiskEngine")
 # and ("src/trader/risk/portfolio.py", "SCOPE-LATER", "class Portfolio").
-PHASE_4_LATER_ROWS: tuple[tuple[str, str, str], ...] = ()
+PHASE_4_LATER_ROWS: tuple[tuple[str, str, str], ...] = (
+    ("src/trader/risk/engine.py", "SCOPE-LATER", "class RiskEngine"),
+)
 # The only rule a Phase 4 grant may name (Phase 4 plan section 3: no SCOPE-TRADE, CRED, PROC, NET,
 # URL or STREAM grant in the whole phase).
 PHASE_4_GRANT_RULES = frozenset({"SCOPE-LATER"})

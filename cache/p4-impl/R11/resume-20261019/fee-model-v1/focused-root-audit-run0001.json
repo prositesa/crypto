@@ -1,0 +1,19 @@
+{
+  "schema": "same-r11-root-fee-focused-red-audit-v1",
+  "run": "R11-MODEL-FEES/run-0001",
+  "verdict": "RED",
+  "outcomes": {
+    "collect": 3,
+    "passed": 257
+  },
+  "source_files": 965,
+  "all_source_bytes_exact": true,
+  "raw": {
+    "summary.json": "3f422fc919c23e65149e3cf9a609b2229b9f8d9e7d5ae3f782a04e591dcd14e8",
+    "pytest-B.log": "5ce9dcee44142aff682aa9348851376b217ced12eb516d2b36440f772ffcb463"
+  },
+  "independent_review_sha256": "cecd593dcbc8902c9a87fffa4d06091d8e43f0d196f732c259a085ed29ac70da",
+  "root_cause": "Misapplied adoption hunk placed 3 fee method literals on PaperGuardOwner rather than PaperConfigurationOwner; frozen v7 itself has correct class association.",
+  "audit_script_first_count_error": "First root audit count matched inline JSON repetitions too; corrected to exact traceback lines plus marker==summary; no test rerun.",
+  "acceptance_eligible": false
+}

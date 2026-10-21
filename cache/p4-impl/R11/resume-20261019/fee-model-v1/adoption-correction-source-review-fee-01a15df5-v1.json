@@ -1,0 +1,31 @@
+{
+  "schema": "independent-adoption-admin-correction-source-review-v1",
+  "reviewer": "/root/fee_source_review",
+  "status": "CORRECTION_SOURCE_CLEAR_NOT_RUNTIME_ACCEPTANCE",
+  "rootBeforeFreeze": "focused-before.json",
+  "rootBeforeFreezeSha256": "11f6c03ce70d73cd1e98134d5f755632463367a298673ca884227b70ac736f55",
+  "freezePaths": 965,
+  "onlyActualFreezeDifference": {
+    "src/trader/admin/ctl/virtual_account.py": {
+      "before": "2e8dd6f0415e3e994e73858b702ea2499e19565dd7821f381ff162a54fa2cc67",
+      "after": "df25a0d0d6625d0fd29a98534a75c37242e52adb1571ca11c8a4c7742111bd35"
+    }
+  },
+  "actualSevenProductionFilesExactReviewedCache": {
+    "src/trader_domain/paper_config.py": "fb14301836ac729dfcd60b1acf05f04fc5b52af7c6295d53181b79244f166456",
+    "src/trader_domain/risk_evaluate.py": "cedc2115362cd350673d09764bec44df57d3e279987062ff98c6ac7f1c8e8f39",
+    "src/trader_domain/risk_verify.py": "209bbb7ab4034dc92526143eedc36b216c5417713c5b5623750a38849a6ea775",
+    "src/trader_domain/risk_replay.py": "c978c29cc8fa9306c99704ccdd382c4089a9b741c005b0b0d1cc746e0e1a5030",
+    "src/trader/risk/paper_config.py": "cd5df47482da22f09f555a77e3c3574cefeb44e29bef68e2f12eb1629f5e5639",
+    "src/trader/risk/memory_store.py": "3f438eacd28874c4848242946b1e9ed28afef331c31f9e8fbeebee748d39e022",
+    "src/trader/admin/ctl/virtual_account.py": "df25a0d0d6625d0fd29a98534a75c37242e52adb1571ca11c8a4c7742111bd35"
+  },
+  "sevenCount": 7,
+  "allFreezePinsStableDuringReview": true,
+  "tupleOwnerProof": "AST confirms three fee methods absent from PaperGuardOwner _GUARD_METHOD_NAMES and present on PaperConfigurationOwner _NATIVE_METHOD_NAMES; complete actual admin bytes equal original reviewed v7 df25.",
+  "historicalFailurePreserved": "actual-source-review-fee-01a15df5-v1.json and adoption-admin-relocation-v1 retain wrong actual2e8/RED root cause and exact correction.",
+  "sourceImports": false,
+  "testsRun": false,
+  "trackedWrites": false,
+  "remaining": "Root admin statics and actual previously uncollected three ctl modules Linux retry; run0001 remains RED historical."
+}

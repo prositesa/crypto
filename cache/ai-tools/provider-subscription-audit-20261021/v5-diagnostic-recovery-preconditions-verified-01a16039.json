@@ -1,0 +1,28 @@
+{
+  "status": "VERIFIED_ACTUAL_OLD_RECORD_PINS_READY_FOR_CACHE_V5_CANDIDATE",
+  "scope": "Local read-only source/receipt comparison only; no router command or new job by reviewer. Design remains unimplemented/unarmed.",
+  "design": "v5-diagnostic-recovery-design-peer-01a16039.json",
+  "design_sha256": "882558c6ec23f144a0d5ea91943b9f7a966a9cc4dc09331516de58b960bcb880",
+  "observation": "router-v1-terminal-identity-01a16039.json",
+  "observation_sha256": "fb475df14b41a8274e9a11660313804bdce0a5f0ba0deecddae8dd62c825b153",
+  "actual_terminal_canonical_pin_confirmed": true,
+  "pin_all_three_old_fixed_records": {
+    "job.json": {
+      "sha256": "72eec43edc850e49704ab6175ae9597fa3455967d0f3ff732239bde918febc62",
+      "size": 389
+    },
+    "result.json": {
+      "sha256": "485d134ffa88ddb5d34ca69ce8263f5d881b1f547f770c5c7344441683746b00",
+      "size": 698
+    },
+    "worker.json": {
+      "sha256": "ee1ed31c649840c293434826971b00092ad3dd49853633618fa94de706903eda",
+      "size": 193
+    }
+  },
+  "old_job_id": "51bc48a6232e4cc1b2776b5346326a0e",
+  "old_lock_free": true,
+  "actual_prefix_and_launcher_absent": true,
+  "candidate_guard_simplification": "Pin exact size+SHA for all three fixed old job/worker/result records, in addition to bounded regular-file/UID/mode/no-symlink checks and the known source pin. Parse only to verify the already documented fixed old identity/status fields; no general legacy-job adapter.",
+  "no_retry": "All observations are preconditions, not an attempted retry. Root retains actual source/manifest/deploy authority; current v1 is immutable historical evidence."
+}

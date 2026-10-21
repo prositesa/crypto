@@ -1,0 +1,80 @@
+{
+  "schema": "guard-additional-native-controls-handoff/v2",
+  "at": "2026-10-21T01:20:11.721Z",
+  "status": "FINAL_CACHE_V2_STATIC_PASS",
+  "candidate": {
+    "path": "C:/Users/NSDAA/CRYPTO/.cache/p4-impl/R11/resume-20261019/next-guard-native-additional-controls-v2/candidate/tests/unit/ctl/test_paper_guard_wiring.py",
+    "sha256": "c779b5ee33b3ed08185e77f3e757b576dbeaf83a781c474dce578c5c22f81d25",
+    "bytes": 30583
+  },
+  "oldModule": {
+    "sha256": "20f9e202d804c370d73af440e2d4175ee4a064c688da0d33e78d2ba5db893da7",
+    "bytes": 26871,
+    "allOldDefinitionsSourceExact": true,
+    "validWorkingCapFixture": "0.004 unchanged"
+  },
+  "newControls": [
+    {
+      "node": "test_actual_own_guard_close_wins_before_initial_publication",
+      "meaning": "Original actual prepare return observer; actual owner close wins. Original exact closedRoot,siblings,closure,no activation/no retry/facts-or-ceilings refusal,oneHTTP and borrowed transport retained."
+    },
+    {
+      "node": "test_real_loader_return_rejects_inherited_guard_initializer_shadow_before_use[origin]",
+      "meaning": "Actual GuardOrigin own initializer injected after original loader; exact native preflight refusal before bundle/HTTP/donor; original absence restored."
+    },
+    {
+      "node": "test_real_loader_return_rejects_inherited_guard_initializer_shadow_before_use[base]",
+      "meaning": "Same for actual intermediate _Input. No fake positive authority/model/clock/Root."
+    }
+  ],
+  "v1": {
+    "candidatePath": "C:/Users/NSDAA/CRYPTO/.cache/p4-impl/R11/resume-20261019/next-guard-native-additional-controls-v1/candidate/tests/unit/ctl/test_paper_guard_wiring.py",
+    "sha256": "76509de250424d56ca72b215d644c4fd77df768165f6da1d1401a09a05071a23",
+    "preserved": true,
+    "actualPass": {
+      "path": "C:/Users/NSDAA/CRYPTO/.cache/p4-impl/R11/resume-20261019/next-guard-actual-focused-v1/additional-controls-actual-pass.json",
+      "sha256": "6949639dc6d79879cf1252d98bcc4e1aa294e5f4bb20e99321a91291e37e39d0",
+      "bytes": 1157,
+      "scope": "Parent-owned actualV1 3PASS; not rerun/read-proof by this subagent."
+    },
+    "firstStaticReceipt": {
+      "path": "C:/Users/NSDAA/CRYPTO/.cache/p4-impl/R11/resume-20261019/next-guard-native-additional-controls-v1/static-receipt.json",
+      "sha256": "f2a78f03bf82d079c335b6bb2a49c37e6888a30c1b858a800c5f769614b54915",
+      "exits": [
+        1,
+        0,
+        1
+      ],
+      "findings": "SIM117 nested contexts plus2 strictmypy non-exportednative aliases; format clean. Raw outputs retained."
+    }
+  },
+  "v2OnlyCorrections": [
+    "Combined original context managers in identical enter/exit order, preserving cleanup and oracle.",
+    "Imported actual GuardOrigin and _Input as _GuardInput directly from canonical module; same original classes native aliases already refer to. No Anycast/typeignore/oracle or fixture change."
+  ],
+  "static": {
+    "path": "C:/Users/NSDAA/CRYPTO/.cache/p4-impl/R11/resume-20261019/next-guard-native-additional-controls-v2/static-receipt.json",
+    "sha256": "b87c5c3ab48206c5562e55a84f083a8cec61dad05281974053cd6ce8d8f9d718",
+    "exits": [
+      0,
+      0,
+      0
+    ],
+    "syntax": "PASS",
+    "ruffCanonicalFilename": "PASS",
+    "format": "PASS",
+    "strictMypyCanonicalShadow": "PASS",
+    "runtimeExecutedByThisAgent": false
+  },
+  "coverageReview": {
+    "path": "C:/Users/NSDAA/CRYPTO/.cache/p4-impl/R11/resume-20261019/next-guard-native-coverage-review-v1/review-v1.json",
+    "sha256": "491dc43919e99b1b983c563b55922431676fd9453c971cb2b1d50713b13481a4"
+  },
+  "remainingMarketDebt": {
+    "status": "EXPLICIT_NOT_COVERED_OR_IMPLEMENTED_HERE",
+    "meaning": "Market-only prepublish CAS and after-ACTIVE currentness remain original finite coverage debt. Existing native same-bundle MarketSource.bind and original Hub construction are genuine, but would require extra isolated stream/waiter/Hub fixture; no donated Root/frame/completion or new lifecycle added to force coverage.",
+    "parentDisposition": "Root approved stop at straightforward2 controls and explicit market debt; no delay or new product gate."
+  },
+  "scope": "Only existing native testpath candidate. No actual edits/runtime/imports/pytest/Git/SYNC or new paths in product. Root owns V2 adoption/commit/fullgate. Prior3PASS V1 stays historical; fullgate covers finalV2 bytes.",
+  "featureAccepted": false
+}

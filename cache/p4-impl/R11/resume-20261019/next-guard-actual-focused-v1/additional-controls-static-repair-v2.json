@@ -1,0 +1,24 @@
+{
+  "schema": "actual-additional-controls-static-repair-v2",
+  "at": "2026-10-21T01:19:59.003Z",
+  "head": "b420b2e2f323658a8a76b76a143ddfea19681b92",
+  "after": {
+    "path": "tests/unit/ctl/test_paper_guard_wiring.py",
+    "bytes": 30583,
+    "sha256": "c779b5ee33b3ed08185e77f3e757b576dbeaf83a781c474dce578c5c22f81d25"
+  },
+  "oldActualSha256": "76509de250424d56ca72b215d644c4fd77df768165f6da1d1401a09a05071a23",
+  "candidateNormalizationExact": true,
+  "changes": "Canonical imports of same original classes replace non-reexported private native aliases; combine context managers without changing entry/exit order. All old definitions/145 asserts and3new runtime oracles unchanged.",
+  "candidateStatics": {
+    "path": ".cache/p4-impl/R11/resume-20261019/next-guard-native-additional-controls-v2/static-receipt.json",
+    "bytes": 2389,
+    "sha256": "b87c5c3ab48206c5562e55a84f083a8cec61dad05281974053cd6ce8d8f9d718"
+  },
+  "priorRuntime": {
+    "path": ".cache/p4-impl/R11/resume-20261019/next-guard-actual-focused-v1/additional-controls-actual-pass.json",
+    "bytes": 1157,
+    "sha256": "6949639dc6d79879cf1252d98bcc4e1aa294e5f4bb20e99321a91291e37e39d0"
+  },
+  "fullGateWillCoverFinalBytes": true
+}

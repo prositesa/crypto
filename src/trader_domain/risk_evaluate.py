@@ -132,6 +132,7 @@ from trader_domain.risk_stats import (
     VolQuality,
     clusters,
     correlation_matrix,
+    cvar_used,
     fhs_scenarios,
     max_add_under_cvar,
     stress_move,
@@ -703,6 +704,117 @@ def evaluate(
     except (ArithmeticError, ValueError, TypeError, KeyError, AttributeError):
         return _invalid_snapshot_answer(intent, inputs)
     return _evaluate_increasing(intent, inputs, limits, state, derived, policy, prior=prior)
+
+
+def evaluate_minimum(
+    intent: TradeIntent,
+    inputs: RiskInputs,
+    limits: RiskLimitSet | None,
+    state: RiskState | None,
+    derived: DerivedInputs | None,
+    policy: EvaluationPolicy | None,
+) -> GateAnswer:
+    """Historical ENTER minimum query, always stripped; the original size is no demand.
+
+    Only this distinct query uses the configured hard risk request, retaining all
+    ordinary working/Kelly/brake/reentry and pointwise financial constraints.
+    It never returns an executable candidate, regardless of supplied policy flags.
+    """
+    try:
+        inputs = inputs.canonical_snapshot()
+    except (ArithmeticError, ValueError, TypeError, KeyError, AttributeError):
+        answer = _invalid_snapshot_answer(intent, inputs)
+    else:
+        try:
+            policy = None if policy is None else replace(policy, dry_run=True, reservation_id=None)
+        except (ArithmeticError, ValueError, TypeError, KeyError, AttributeError):
+            policy = None
+        if intent.action not in {IntentAction.ENTER_LONG, IntentAction.ENTER_SHORT}:
+            answer = GateAnswer(
+                verdict=_verdict(
+                    intent,
+                    inputs,
+                    limits,
+                    effect=IntentEffect.RISK_INCREASING,
+                    codes=(RiskCode.CALC_FAILURE,),
+                    policy=policy,
+                ),
+                approval=None,
+            )
+        else:
+            answer = _minimum_increasing(intent, inputs, limits, state, derived, policy)
+    return GateAnswer(
+        verdict=RiskVerdict.model_validate(
+            {
+                **answer.verdict.model_dump(exclude_computed_fields=True),
+                "dry_run": True,
+                "reservation_id": None,
+            }
+        ),
+        approval=None,
+        protection_approval=None,
+    )
+
+
+def _minimum_increasing(
+    intent: TradeIntent,
+    inputs: RiskInputs,
+    limits: RiskLimitSet | None,
+    state: RiskState | None,
+    derived: DerivedInputs | None,
+    policy: EvaluationPolicy | None,
+) -> GateAnswer:
+    gates: GateReport | None = None
+    try:
+        limits, state, policy = _present(limits), _present(state), _present(policy)
+        gates = evaluate_gates(intent, inputs, limits, state, policy)
+        codes = (
+            gates.codes if not gates.open else _early_codes(intent, inputs, limits, state, policy)
+        )
+        if codes:
+            return GateAnswer(
+                verdict=_verdict(
+                    intent,
+                    inputs,
+                    limits,
+                    effect=IntentEffect.RISK_INCREASING,
+                    codes=codes,
+                    policy=policy,
+                    derived=derived,
+                    gates=gates,
+                ),
+                approval=None,
+            )
+        derived = _present(derived)
+        case = _MinimumEntryCase(intent, inputs, limits, state, derived, policy, gates)
+        return case.answer(case.minimum())
+    except (_RefusedError, BookError, StatsError) as error:
+        return GateAnswer(
+            verdict=_verdict(
+                intent,
+                inputs,
+                limits,
+                effect=IntentEffect.RISK_INCREASING,
+                codes=(error.code,),
+                policy=policy,
+                derived=derived,
+                gates=gates,
+            ),
+            approval=None,
+        )
+    except (ArithmeticError, ValueError, TypeError, KeyError, AttributeError):
+        return GateAnswer(
+            verdict=_verdict(
+                intent,
+                inputs,
+                None,
+                effect=IntentEffect.RISK_INCREASING,
+                codes=(RiskCode.CALC_FAILURE,),
+                policy=None,
+                gates=gates,
+            ),
+            approval=None,
+        )
 
 
 def _evaluate_increasing(
@@ -1540,6 +1652,8 @@ class _Sized:
 class _EntryCase:
     """One caller-owned snapshot and the deterministic inner size/leverage search."""
 
+    minimum_query: bool = False
+
     def __init__(
         self,
         intent: TradeIntent,
@@ -1568,7 +1682,7 @@ class _EntryCase:
         self.request_quantity = self.risk_quantity
         if self.management:
             self.risk_quantity = self.request_quantity = _present(self.held).quantity
-        if intent.sizing is not None:
+        if intent.sizing is not None and not self.minimum_query:
             request = Fraction(intent.sizing.value) * Fraction(self.base)
             divisor = (
                 self.loss_unit
@@ -2003,7 +2117,7 @@ class _EntryCase:
 
     def _risk_fraction(self) -> tuple[Decimal, RiskCode | None]:
         intent, state, limits, policy = self.intent, self.state, self.limits, self.policy
-        if self.management:
+        if self.management or self.minimum_query:
             # No order-size request is fabricated: the hard ceiling is reduced by the same
             # evidence and brakes, then the fixed held-position risk must fit that allowance.
             request = limits.max_risk_per_trade_fraction
@@ -2231,7 +2345,9 @@ class _EntryCase:
                 )
         return _up(result)
 
-    def _caps(self, leverage: int) -> tuple[tuple[CapHeadroom, ...], Decimal, RiskCode | None]:
+    def _caps(
+        self, leverage: int, *, point_quantity: Decimal | None = None
+    ) -> tuple[tuple[CapHeadroom, ...], Decimal, RiskCode | None]:
         candidate = cap_candidate(
             self.inputs,
             self.spec,
@@ -2303,6 +2419,31 @@ class _EntryCase:
                 quantity, binding = bounded, RiskCode.LIMIT_COIN_COLLATERAL
         quantity, binding = self._liquidity_quantity(quantity, binding)
         quantity = floor_to_step(quantity, self.step)
+        if point_quantity is not None:
+            _require(self.minimum_query)
+            _require(point_quantity <= quantity, binding or RiskCode.LIMIT_RISK_PER_TRADE)
+            _require(
+                abs(Fraction(self.metrics.net) + Fraction(point_quantity) * delta)
+                <= Fraction(self.limits.max_net_exposure_fraction) * Fraction(self.scope_equity),
+                RiskCode.LIMIT_ACCOUNT_EXPOSURE,
+            )
+            exposures = dict(self.metrics.cvar_exposures)
+            coin = instrument_coin(self.inputs, self.spec)
+            exposures[coin] = _exact(
+                Fraction(exposures.get(coin, _ZERO)) + Fraction(point_quantity) * delta
+            )
+            used = cvar_used(
+                self.derived.cvar_model.scenarios,
+                self.derived.cvar_model.matrix,
+                exposures,
+                method=self.policy.method,
+            )
+            _require(
+                Fraction(used.used)
+                <= Fraction(self.limits.max_portfolio_cvar_fraction) * Fraction(self.scope_equity),
+                RiskCode.LIMIT_CVAR,
+            )
+            return caps, quantity, binding
         cvar = max_add_under_cvar(
             self.derived.cvar_model,
             self.metrics.cvar_exposures,
@@ -2693,6 +2834,51 @@ class _EntryCase:
         )
         _require(gap.allowed, RiskCode.CEILING_HEADROOM)
 
+    def minimum(self) -> _Sized:
+        """Test exactly the least positive legal quantity at each allowed leverage."""
+        _require(self.minimum_query and not self.management)
+        spec = self.spec
+        lower = Fraction(spec.min_qty)
+        if self.intent.order_kind is OrderKind.MARKET:
+            lower = max(lower, Fraction(spec.market_min_qty))
+        if spec.min_notional is not None:
+            price = self.mark if self.intent.order_kind is OrderKind.MARKET else self.price
+            unit = (
+                Fraction(spec.contract_size)
+                if spec.contract_size is not None
+                else Fraction(price) * Fraction(self.scale)
+            )
+            lower = max(lower, Fraction(spec.min_notional) / unit)
+        quantity = _exact(max(1, (lower / Fraction(self.step)).__ceil__()) * Fraction(self.step))
+        _require(
+            quantity <= spec.max_qty
+            and (self.intent.order_kind is not OrderKind.MARKET or quantity <= spec.market_max_qty),
+            RiskCode.SIZE_BELOW_MINIMUM,
+        )
+        self.request_quantity = quantity
+        family = self.limits.family_limits(spec.family)
+        top = min(
+            self.limits.max_leverage,
+            family.max_leverage,
+            self.bound.max_leverage,
+            self.intent.leverage_request or self.limits.max_leverage,
+            50,
+        )
+        failure = RiskCode.SIZE_BELOW_MINIMUM
+        for leverage in range(1, top + 1):
+            try:
+                caps, _, _ = self._caps(leverage, point_quantity=quantity)
+                self._fences(quantity, leverage)
+                sized = _Sized(
+                    quantity, leverage, *self._liquidation(quantity, leverage), caps, None
+                )
+                self._check_minimum(sized)
+            except _RefusedError as error:
+                failure = error.code
+            else:
+                return sized
+        raise _RefusedError(failure)
+
     def search(self) -> _Sized:
         family = self.limits.family_limits(self.spec.family)
         top = min(
@@ -2912,10 +3098,14 @@ class _EntryCase:
             ),
         ).sealed()
         result = GateAnswer(verdict=verdict, approval=approval)
-        from trader_domain.risk_verify import verify_approval  # noqa: PLC0415
+        from trader_domain.risk_verify import (  # noqa: PLC0415
+            verify_approval,
+            verify_minimum_approval,
+        )
 
+        verify = verify_minimum_approval if self.minimum_query else verify_approval
         _require(
-            verify_approval(
+            verify(
                 intent, self.inputs, self.limits, self.state, self.derived, internal_policy, result
             )
         )
@@ -3031,6 +3221,12 @@ class _EntryCase:
         if self.policy.dry_run:
             return GateAnswer(verdict=verdict.model_copy(update={"dry_run": True}), approval=None)
         return result
+
+
+class _MinimumEntryCase(_EntryCase):
+    """Private fixed-quantity query context; the ordinary context remains default."""
+
+    minimum_query = True
 
 
 def _entry(

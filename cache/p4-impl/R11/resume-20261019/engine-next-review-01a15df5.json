@@ -1,0 +1,60 @@
+{
+  "schema": "same-r11-bounded-dry-run-readonly-design-v1",
+  "status": "CACHE_ONLY_UNADOPTED_NEXT_SLICE_DEFERRED_FOR_COIN_IDENTITY_DEFECT",
+  "author": "/root/r11_next_review",
+  "date": "2026-10-21",
+  "tracked_edits": 0,
+  "tests_run": 0,
+  "actual_findings": [
+    "src/trader/risk/engine.py and portfolio.py do not exist. R11 PLAN1111-1160 is future implementation guidance, not current code.",
+    "FeeSource is the risk_ports.py156-163 protocol plus test FakeFeeSource only. FeeRates835-847 requires as_of_utc_ns; configured LOCAL_CONFIG_EFFECT activation retains exchange_rate_observed_at_utc_ns=None (paper_config.py287-308). GatePolicy None age is explicitly unknown/closed; no fee timestamp or age default may be invented.",
+    "NativeStageA is a historical/non-admission record (risk/inputs.py20-62); actual acquisition exists in admin/ctl/market_source.py1261-1344. PaperRiskSelection/configured limits/method/eight controls are already retained (domain/paper_config.py252-274), but they are not complete effective limits/18P.",
+    "PaperGuard currentness deliberately closes after a different financial predecessor (risk/paper_guard.py1058-1079). MemoryRiskRepository commit stamp is financial revision/shared audit head, while actual commit also compares whole private root identity (memory_store.py1087-1130). A caller packet cannot mint native ENTRY authority.",
+    "18P means actual invocation/noninvocation obligations in 69=38T+4A+18P+9K, not eighteen settings. Existing cached source-temporal-inventory and temporal-compiler-concrete-root-disposition remain design references; no empty invocation tuple proves complete runtime."
+  ],
+  "recommended_component": "Non-executable RiskEngine.dry_run component with injected frozen-read provider and the same existing repository; do not claim complete RiskGate or native ENTRY.",
+  "proposed_scope_after_root_claim": [
+    "NEW src/trader/risk/engine.py: packet/protocol plus preview facade in one file; no change to historical NativeStageA DTO needed",
+    "NEW tests/unit/risk/test_engine_app.py",
+    "tests/architecture/rules/scope.py PHASE_4_GRANTS: append only RiskEngine SCOPE-LATER grant with ARCHITECTURE AR-P-04; do not grant absent Portfolio",
+    "tests/architecture/test_tripwires.py PHASE_4_LATER_ROWS: pin only the actual delivered RiskEngine row"
+  ],
+  "proposed_packet_contract": [
+    "Engine captures root-before, repository.read(book), root-after and requires identical roots before asking provider. Packet binds original intent/book and that exact repository financial stamp.",
+    "Packet supplies detached RiskInputs, configured/effective limit operand only under its honest provenance, optional EvaluationPolicy, and optional retained StageA originals; packet cannot supply a different RiskState. Engine selects its target venue RiskScope state from the actual repository snapshot.",
+    "Provider is injected read-only input for a non-executable preview. Packet equality/hashes/types are integrity/consistency, never native source authentication. No caller positive complete flag/certificate/token is adopted.",
+    "Compare every retained RiskInputs reservation against reservation_views(snapshot.ledger).views, preserving canonical units/content. Do not run expire or filter by inputs.now: TTL alone cannot release retained reservations. Projection pending/conflicts must remain explicit closure for increases.",
+    "If StageA exists, retain its same now/method/mappings/original bars/clock/reference links; do not replace original source timestamps. Optional StageA permits a genuine minimal reduction. Missing increasing dependencies pass as unknown and reject, never favorable defaults.",
+    "Require original root identity after provider and again after evaluation; a changed root gives a bounded snapshot fault, with no retry/rebase/refresh. This is an explicit preview consistency bound, not real exchange simultaneity/currentness authority.",
+    "No provider path allocates reservation IDs, writes contexts/audit/scenarios/state/H1/cash/served IDs, expires holds, consumes resumes, or mutates clock/market/configuration. The facade itself uses no commit or source mutation. Provider read-only is a declared injected contract, not a sandbox against arbitrary malicious Python callbacks."
+  ],
+  "kernel_composition": [
+    "Call unchanged trader_domain.risk_evaluate.evaluate with policy replaced to dry_run=True,reservation_id=None where policy exists, and prior=None. Never serialize/reuse an executable prior.",
+    "Do not call verify_approval on the public preview result. Actual evaluate constructs internal executable entry candidate at2752,2847-2857, independently verifies it, then strips approval/reservation. Protection widening has same internal flow at2866,2950-2965. verify_approval2131-2144 explicitly rejects public dry-run/rejected/reducing answers.",
+    "Preserve minimal reduction classifier/evaluator path (risk_evaluate550-588,660-677): CLOSE/REDUCE/CANCEL_ENTRY and tightening MOVE_PROTECTION use own actual account/held stop and do not demand market/statistics/guard/limits/state.",
+    "Kernel reductions and fallback exceptions with policy=None can carry dry_run=False (653). Normalize every public facade result through validated RiskVerdict to dry_run=True,reservation_id=None, with both executable approvals None. RiskVerdict.verdict_hash is computed from canonical record at298-302, so do not retain stale hand-authored seals.",
+    "Keep configured RiskLimitSet, working RiskState, original ceiling and guard steps separate; no new effective arithmetic or invented GatePolicy ages in this slice. Complete native effective18P/FeeSource/collector/admission/recheck/durability remain unfinished."
+  ],
+  "collection_fault_before_inputs": {
+    "construction": "Private app helper may directly validate RiskVerdict; no new public L0 factory is necessary.",
+    "identity": "Only exact original TradeIntent identity/canonical contents are available. inputs_hash is an explicitly labelled DRY_RUN_COLLECTION_FAULT identity hash, never a RiskInputs hash or invented corrected time.",
+    "fields": "REJECTED, CALC_FAILURE, dry_run=True, no approval/protection payload, no size/limit/hash-status/derived/policy/expiry/reservation metadata, utilization=(). Conservatively RISK_INCREASING if actual input-based classification could not occur. GateReport note must say fault identity/no collected snapshot, with bounded engine version.",
+    "exceptions": "Handle ordinary declared source/shape/calculation faults as answer; do not catch BaseException or asyncio cancellation, fabricate host time, manufacture empty RiskInputs, or stringify arbitrary provider objects/secrets."
+  },
+  "meaningful_tests": [
+    "Use genuine positive entry_case fixture so full kernel economics approve; compare real vs preview quantity/notional/leverage/binding/reasons, allowing intentional dry-run/reservation/hash differences.",
+    "Prove independent verification still rejects corrupted positive inputs/provenance; no monkeypatched approval/PASS seam. Do not falsely require public dry-run verify_approval=True.",
+    "A minimal valid own reduction succeeds with absent entry dependencies and entry property readers that fail if touched; no full snapshot canonicalization before classifying reduction.",
+    "All missing-policy, invalid-stage, source exception, mismatched book/scope/stamp, dropped reservation, projection pending/conflict and changed-root paths yield labelled non-executable dry-run rejection.",
+    "Capture repository root pointer and exact public book snapshot before/after; count allocator/audit/context/scenario/commit/state/clock/market calls and prove zero mutation, including rejected path and cancellation.",
+    "Collecting and post-evaluation genuine publication races fail closed. No new lock/timeout/retry threshold. Scope pin/stale grants/import contracts stay exact; no trade/network/credential grant."
+  ],
+  "architecture_references": {
+    "grant_location": "tests/architecture/rules/scope.py534-542",
+    "pin_rows": "tests/architecture/test_tripwires.py59-66",
+    "pin_tests": "tests/architecture/test_tripwires.py277-295",
+    "allowed_imports": "tests/architecture/rules/contracts.py64-70 (risk imports domain and its own package only)",
+    "public_riskgate": "src/trader_domain/risk_ports.py368-391 (four async methods; do not call dry_run-only facade complete RiskGate)"
+  },
+  "priority_change": "Root reports parallel review found real downstream CoinKey SHIB versus raw 1000SHIB exposure identity mismatch. Close that previous native StageA slice defect before this deferred dry-run implementation. This review has not yet inspected the new proposed mapping contract."
+}

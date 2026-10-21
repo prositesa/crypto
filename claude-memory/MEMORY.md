@@ -1,4 +1,4 @@
-- [AI trader desktop app](project_ai-trader-desktop.md) — current project: status, Arabic-only, code-only working rules, decision files, workflow gotchas; latest SAME R11 dry_run23,904/leg GREEN, native model-fee11path claim next (2026-10-21)
+- [AI trader desktop app](project_ai-trader-desktop.md) — current project: status, Arabic-only, code-only working rules, decision files, workflow gotchas; SAME R11 dry_run23904/leg complete, actual model-fee173 focused GREEN/full gate NEXT (2026-10-21)
 
 
 

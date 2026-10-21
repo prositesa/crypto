@@ -1,0 +1,30 @@
+{
+  "schema": "same-r11-independent-eight-native-lifecycle-controls-review-v1",
+  "reviewer": "/root/r11_next_review",
+  "scope": "Actual test source and focused freeze hash read only; no product imports, tests, diagnostic rerun or tracked edits. This pass specifically reviews the appended eight lifecycle cases, not a new full review of the original twenty.",
+  "source": "tests/unit/ctl/test_paper_fee_wiring.py",
+  "source_sha256": "533face95a5c037b28d7e352fe655b7df9afc1f46675af506832d6c0333afdc7",
+  "focused_freeze_sha256": "ff8eb35f12212aaa74b1fee4afa1b68818daf00fa7da57f2d0c0ce6694f3533b",
+  "oracles": [
+    {
+      "test": "test_actual_finalized_builder_keeps_active_historical_fee_model",
+      "line": 567,
+      "cases": 1,
+      "assessment": "Uses genuine original runtime and original producer dictionary descriptor, observes actual False/ENDED state and exactly two captured original True/COMPLETE lifecycle links. Proves strict initial checker still refuses while retained checker accepts; original active selection rates/T are returned without loader/clock reads and repository root remains identical."
+    },
+    {
+      "test": "test_actual_retained_fee_model_refuses_premature_mixed_or_invalid_lifecycle",
+      "line": 610,
+      "cases": 5,
+      "assessment": "First establishes genuine fee availability. Changes only actual producer lifecycle fields to live COMPLETE, mixed pairs, wrong stage or int0 rather than exact False; requires retained refusal, public fee unavailability, no original validator invocation and identical repository root. Restores original fields in finally and requires original fee result again. Premature True/COMPLETE remains accepted only by strict initialization checker, preventing an unconditional phase bypass."
+    },
+    {
+      "test": "test_retained_model_keeps_every_other_actual_native_link_strict",
+      "line": 650,
+      "cases": 2,
+      "assessment": "Starts from real positive source and substitutes terminal/settings values from a second genuine original runtime, not invented sentinel DTOs. Foreign identities must refuse retained check and fee source without validator/clock/loader work or root publication; restoration must recover original result."
+    }
+  ],
+  "conclusion": "CLEAR for eight bounded regression controls. Positive baseline, actual original fixture/descriptor, refusal and restoration/root oracles distinguish a working source from always-unavailable behavior.",
+  "limits": "These controls do not prove native finalizer execution against arbitrary private-memory writes, current exchange fee observations, actual held-native protection positions, full admission or whole R11. Completed Linux focused173 evidence is separately pinned by independent receipt1a850256; full Linux acceptance remains pending."
+}

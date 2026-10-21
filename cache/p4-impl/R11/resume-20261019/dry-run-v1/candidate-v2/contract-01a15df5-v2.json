@@ -1,6 +1,7 @@
 {
   "schema": "same-r11-preview-component-cache-candidate-v2",
-  "status": "CACHE_ONLY_UNADOPTED_SOURCE_AWAITING_FINAL_STATIC_AND_PEER_READ",
+  "status": "CACHE_ONLY_UNADOPTED_FROZEN_FOR_FINAL_PEER_READ",
+  "engine_sha256": "50f7c4771c974e4131a4e24765c16999e1822b55705b07d53e6b56c447f6e419",
   "preserved_v1": "../engine.py and ../contract-01a15df5-v1.json remain untouched by v2",
   "source": "engine.py",
   "change_from_v1": [
@@ -23,6 +24,13 @@
     "Increasing-only exact H1 omission/quantity mismatch/pending/conflict refuses, actual venue-state selection excludes provider state donation, source/clock/config/financial root changes refuse without retry.",
     "Positive, ordinary source fault, malformed packet and cancellation paths make zero allocator/audit/context/scenario/commit/lifecycle/clock-refresh calls."
   ],
+  "cache_static_checks": {
+    "ruff_check": "PASS; explicit INP001 ignore only because cache storage is not the actual product package; no code/config ignore added",
+    "ruff_format_check": "PASS",
+    "mypy": "PASS strict with follow-imports=silent for this single cached source",
+    "product_imports_or_runtime_tests": "NONE",
+    "preserved_initial_static_findings": "v1 initial AST syntax PASS; initial cache Ruff reported TRY301/TRY300/BLE001 and path-only INP001; v2 initial Ruff found FBT001 _require bool signature, corrected to existing domain idiom object before final frozen checks. No historical failure relabelled."
+  },
   "tests_run": 0,
   "tracked_edits": 0,
   "actual_adoption_requires": "Root exact scope claim and sync after current Linux gate, final independent source/API review, static checks and meaningful bounded runtime proof."

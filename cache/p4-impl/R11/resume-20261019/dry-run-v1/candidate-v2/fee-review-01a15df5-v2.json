@@ -1,0 +1,33 @@
+{
+  "schema": "same-r11-dry-run-independent-source-review-v2",
+  "status": "SOURCE_REVIEW_CLEAR_WITHIN_DECLARED_NONEXECUTABLE_PREVIEW_CONTRACT_NOT_RUNTIME_ACCEPTANCE",
+  "reviewer": "/root/fee_source_review",
+  "date": "2026-10-21",
+  "candidate": "engine.py",
+  "candidate_sha256_verified": "50f7c4771c974e4131a4e24765c16999e1822b55705b07d53e6b56c447f6e419",
+  "contract_read": "contract-01a15df5-v2.json",
+  "prior_review_retained": "../fee-review-01a15df5-v1.json",
+  "new_concrete_blocking_findings": [],
+  "v1_findings_disposition": [
+    {"finding": "Typed PriceText/ShareText/PartText Python-dump roundtrip rejected valid typed intents before fault boundary", "status": "CLOSED_IN_SOURCE", "evidence": "Request copy is now inside try and uses existing memory_store._model, whose canonical JSON plain-Decimal roundtrip plus native structural equality directly addresses the strict text validators. Source change only reviewed; runtime positive entry/REDUCE/protection regression still required."},
+    {"finding": "Provider could alias subsequently trusted state/H1 and private original request", "status": "CLOSED_IN_SOURCE", "evidence": "Provider gets distinct strict TradeIntent copy and separate AdmissionStamp scalar shell. Engine retains private original plus content hash before callback. Full BookSnapshot is not obtained or shared until increasing branch after provider returns; that private graph is never given to collaborator. Independent provider repository reads are detached by existing repository.read contract. Root and original stamp must still match before/evaluation return."},
+    {"finding": "Eager full H1/state validation was a dependency of minimal reductions", "status": "CLOSED_IN_SOURCE", "evidence": "_stamp captures only root pointer and actual scalar current coordinates. classify_effect/evaluate reducing branch precedes _increasing_view, reservation_views and state/limits/policy/StageA access. Genuine own-account reduction retains same final root check without a full financial snapshot dependency."}
+  ],
+  "bounded_contract_limits_verified": [
+    "Provider is explicitly declared read-only and supplies detached schema-valid original typed facts. Exact outer RiskInputs type is not claimed to authenticate forged nested model_copy data. This is coherent with a non-executable injected historical preview and must remain explicit in tests/reporting.",
+    "No FeeRates timestamp, fee freshness duration, None-as-unlimited, exchange fee observation, source authentication, account lifecycle or effective18P authority is invented.",
+    "Whole-root checks conservatively reject source/clock/config/financial publications, including A-B-A, without retry or rebase. The result is historical bounded snapshot math, not continuous currentness or exchange simultaneity.",
+    "Every public result is independently normalized/validated with dry_run=True and reservation_id=None; both entry and protection executable payloads are cleared. Increasing kernel call also forces dry-run policy and prior=None.",
+    "Ordinary source/shape/evaluation faults inside supported API boundary return labelled request-only CALC_FAILURE identity; no arbitrary exception content or invented time/inputs enter fault metadata. Cancellation/BaseException propagate.",
+    "Facade source calls no allocator, expiry, lifecycle/prelude, audit/context/scenario/commit/state/source publication or clock refresh. Arbitrary collaborator contract violations cannot be sandboxed by this interface and are not claimed as such.",
+    "Minimal reduction still requires an actual configured repository book/stamp plus provider account evidence. Missing that evidence is honest unavailable; there is no favorable account fallback."
+  ],
+  "runtime_evidence_still_required_after_root_claim": [
+    "Normal original positive kernel economics and strict typed Decimal entry/REDUCE/protection inputs actually reach provider and produce matching non-executable economics.",
+    "All minimal reduction kinds succeed with repository.read and entry operand readers forbidden; no ledger/state/market/guard/statistics/policy traversal.",
+    "Provider mutations of its separate request/stamp/independent detached book views cannot alter private original identity or private increasing state/H1. Mismatched supplied packet request/stamp rejects.",
+    "Retained H1 exact omission/quantity/pending/conflict controls, authentic root publications during collect/evaluate, source faults, malformed packet and cancellation.",
+    "All paths retain zero writes/IDs/source refresh and no executable payload; public dry-run must not be submitted to verify_approval as an executable candidate."
+  ],
+  "verification": {"kind": "Independent final static source and contract read, candidate SHA256 verified", "tests_run": false, "imports_or_runtime_checks": false, "tracked_edits": 0, "adoption_authority": "Root exact claim/sync then meaningful tests; this review is not full R11 or runtime GREEN"}
+}

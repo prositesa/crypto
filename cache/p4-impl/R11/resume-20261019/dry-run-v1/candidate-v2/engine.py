@@ -55,7 +55,7 @@ class PreviewSource(Protocol):
         ...
 
 
-def _require(condition: bool) -> None:
+def _require(condition: object) -> None:
     if not condition:
         raise ValueError("preview association or repository view is unavailable")
 

@@ -1,0 +1,35 @@
+{
+  "scope": "FROZEN CACHE CANDIDATE ONLY; no tracked source changes, product imports or runtime tests",
+  "ruff_check": {
+    "status": "PASS",
+    "command": ".venv/Scripts/python.exe -I -m ruff check --ignore INP001 <two candidate source paths>",
+    "output": "All checks passed!",
+    "ignore_reason": "INP001 solely cache mirror packaging path, no product rule suppression"
+  },
+  "ruff_format": {
+    "status": "PASS",
+    "output": "2 files already formatted"
+  },
+  "strict_mypy": {
+    "status": "PASS",
+    "command": "<existing .venv Python> -I -m mypy --config-file pyproject.toml --no-incremental --follow-imports=silent --cache-dir .mypy-cache src/trader/risk/paper_config.py src/trader/admin/ctl/virtual_account.py",
+    "working_directory": ".cache\\p4-impl\\R11\\resume-20261019\\risk-config-source-v1\\static-v1",
+    "output": "Success: no issues found in 2 source files",
+    "initial_result": "One redundant _ConfigActive cast reported; removed only cache cast before final freeze"
+  },
+  "syntax": "Both candidates ast.parse PASS",
+  "source_proof": "source-proof-v1.json",
+  "source_proof_sha256": "325ca2c4ba44c61da707bb5568a87053d22c39d59817fbf05de28a6790db3808",
+  "candidate_pins": {
+    "src/trader/risk/paper_config.py": {
+      "sha256": "2bbb89fc4ac257f60eb5ce11ed2699276850ac4bad889c2072a45220ab5236a6",
+      "bytes": 87539
+    },
+    "src/trader/admin/ctl/virtual_account.py": {
+      "sha256": "c20294bd3062995a7ecc6aabc813850f7798846ff8888e0a73d70e52299cb693",
+      "bytes": 102097
+    }
+  },
+  "candidate_patch_sha256": "279c65cb47dc9173bf750955f4778711050ec5b2e5a67e6f0fccbcc7a8deadba",
+  "runtime": "NOT EXECUTED; no admission or full-gate acceptance claim"
+}

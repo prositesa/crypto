@@ -21,7 +21,7 @@ from tests.unit.ctl.test_paper_guard_wiring import _on_return
 from trader.admin.ctl import virtual_account as native
 from trader.config import keys
 from trader.risk import paper_config as custody
-from trader.risk.paper_config import PaperConfigurationOwner
+from trader.risk.paper_config import PaperConfigurationOwner, PaperConfigurationUnavailable
 from trader_domain.candles import Timeframe
 from trader_domain.clock import NS_PER_MS, NS_PER_S
 from trader_domain.contract_family import ContractVenue
@@ -265,6 +265,30 @@ def test_valid_configured_risk_facts_do_not_depend_on_numeric_fee_rate_represent
     assert selected is not None
     _assert_detached(selected, original)
     assert runtime.clock_bundle.repository._capture_root() is root
+
+
+def test_existing_native_storage_preflight_raises_without_invoking_a_changed_descriptor(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    runtime = _runtime()
+    owner = prior._configuration(runtime)
+    repository = runtime.clock_bundle.repository
+    read = owner.risk_selection
+    assert read() == _private_selection(owner)
+    root = repository._capture_root()
+    called: list[bool] = []
+
+    def foreign_storage(_owner: object) -> object:
+        called.append(True)
+        raise AssertionError("existing preflight must reject before descriptor dispatch")
+
+    with monkeypatch.context() as mutation:
+        mutation.setattr(PaperConfigurationOwner, "_repository", property(foreign_storage), raising=False)
+        with pytest.raises(PaperConfigurationUnavailable):
+            read()
+    assert called == []
+    assert repository._capture_root() is root
+    assert read() == _private_selection(owner)
 
 
 @pytest.mark.parametrize("attack", ["fixed-owner-index", "owner-repository", "foreign-active-leaf"])

@@ -112,6 +112,22 @@ metadata:
 
 ---
 
+CURRENT 2026-10-21 DeepSeek FREE-ONLY bounded audit, SAME Codex01a15df5/win-naji:
+User opts in official account/noAPIkey ONLY existing free allowance/bonus, no topup,
+purchase or paid spend. Account free grant/free-only billing route unverified. Vendor
+0.2.1-rc.2 ARM64 wheel71ed869e/local isolatedDocker boot/help/config3PASS + actual
+offline account refusal ACCOUNT_SIGN_IN_REQUIRED run0002 (original pkgcache INFRA
+retained); NO authenticated call or router install. Router read-only facts ARM64
+Debian13/glibc2.41, dsh absent, SSH forwarding disabled; later SSH timeout, causeunknown.
+Future provider phase still needs isolated trader-brain/ai-dsh, supported login route,
+human sign-in/freegrant/JSON/tool-schema/quota/cancellation/resource proof. Remains
+PENDING/unavailable; no phase/terms/risk bypass. Existing HANDOFF and readme-answers
+contain exact status; evidence .cache/ai-tools/dsh-account-router-20261021/. R11 exact4
+sourceclaim untouched, user unsure about active session ownership so wait. Historical
+direct router model outputs Claude/agy/Grok; current opt dirs agy/Codex/Copilot/Ollama
+do not prove current account health. SAME memory updated in place, no new memory.
+
+
 
 
 

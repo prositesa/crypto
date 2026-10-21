@@ -1,0 +1,95 @@
+{
+  "schema": "dsh-account-router-feasibility-bounded-v1",
+  "date": "2026-10-21",
+  "user_decision": {
+    "official_account_only": true,
+    "api_key": false,
+    "free_allowance_or_bonus_only": true,
+    "topup_or_paid_spend_authorized": false,
+    "future_brain_candidate": true
+  },
+  "observed": {
+    "official_vendor_arm64_runtime_version": "0.2.1-rc.2",
+    "local_offline_emulated_version_help_config": "PASS",
+    "local_account_profile_signed_out_refusal": "ACCOUNT_SIGN_IN_REQUIRED",
+    "first_account_probe": "INFRA ENOENT pkg cache; preserved, not auth proof",
+    "original_overlay_warning": "nonexistent session-title-first-prompt-llm row; retained, not auxiliary-model isolation proof",
+    "final_static_overlay": "v2 corrects only session-title-llm ID; effective dump exit0/stderr empty; 17 tool-prefix rows disabled; runtime schemas still unproven",
+    "router_arch": "aarch64",
+    "router_os": "Debian13",
+    "router_glibc": "2.41",
+    "router_dsh_known_bin_exists": false,
+    "router_ssh_forwarding": "DisableForwarding yes; AllowTcpForwarding no",
+    "later_router_inventory": "85s timeout, then SSH banner timeout; no cause claim",
+    "current_installed_directory_names": [
+      "agy-1.3.5",
+      "codex-0.162.1",
+      "copilot-1.0.95",
+      "ollama-0.40.3"
+    ],
+    "historical_direct_successful_model_output": [
+      "claude",
+      "agy",
+      "grok"
+    ]
+  },
+  "unproven": [
+    "actual-router dsh executable launch",
+    "actual-router account sign-in",
+    "direct sign-in from remote phone portal; this release documents loopback/SSH-forward origins only",
+    "user account free eligibility and balance",
+    "authenticated model JSON output",
+    "restart/login/quota lifecycle",
+    "full runtime tool isolation",
+    "production brain adapter",
+    "current account health for all existing providers"
+  ],
+  "billing": "Official account route supports separate bonus wallets; no verified free-only billing switch or free grant for this account. Do not top up or consume paid balance.",
+  "actual_authenticated_calls": 0,
+  "router_files_changed": false,
+  "provider_credentials_read": false,
+  "next": [
+    "Stable read-only router access; do not infer cause of timeout.",
+    "At the existing provider phase, deploy the pinned official tool through sync deploy into isolated trader-brain/ai-dsh.",
+    "Provide documented narrowly scoped loopback SSH forwarding on the user device for human browser sign-in; direct remote portal origin is unsupported in this release; do not add a product dependency on the laptop or copy passwords/tokens.",
+    "Verify an actual free grant and a vendor-supported free-only consumption route or an account with no paid funds; one minimal call; stop at missing/expired quota.",
+    "Validate returned JSON and final tool schemas, cancellation, login loss, quota and resource use before enabling as a brain."
+  ],
+  "sources": [
+    "https://github.com/deepseek-ai/deepseek-harness/releases/tag/dsh-v0.2.1-rc.2",
+    "https://pypi.org/project/deepseek-harness-runtime-bin/0.2.1rc2/#files",
+    "https://github.com/deepseek-ai/deepseek-harness/blob/dsh-v0.2.1-rc.2/packages/llm/llm-deepseek-account/README.md",
+    "https://github.com/deepseek-ai/deepseek-harness/blob/dsh-v0.2.1-rc.2/packages/credentials/deepseek-account-platform/README.md",
+    "https://github.com/deepseek-ai/deepseek-harness/blob/dsh-v0.2.1-rc.2/packages/bundle/headless/README.md",
+    "https://www.deepseek.com/en/harness/terms-of-use/"
+  ],
+  "pins": {
+    "official-wheel-receipt.json": "6fa959e4dcd4f0d5c45fce1c7d581d0f39ab2053008fee497a9b7bc63b2fa59a",
+    "router-readonly-facts.json": "461880f928959ed7ca36d4477a452bd55ec64665d00313e87696bcb86b1a480f",
+    "router-brains-readonly-inventory.json": "f7791ab35379942d9490541fba2611a64a1a6b0e730234781ee55b42e5153255",
+    "router-brains-file-presence.json": "90611d1d061db98ed3cfb66c22b6acb697acee8c06eb2f684f482be6ddb416cd",
+    "offline-arm64-smoke.json": "a2b8996ed8e1635e2fdaff6561cf0c3b02c731e378defe69c54ba6909e4ddcde",
+    "offline-account-profile-probe.json": "6abd4900b1ba9eaee79d8ddeb266aae42513df0592801d843ca9899a659e8bfd",
+    "offline-account-profile-probe-run0002.json": "6e5820757dae1a1514290476ab97e1c8ec83302cfb8a3957bfbf54773626cf33",
+    "offline-account-profile.yml": "f76f46aa3e877d16f2838767aafd39111300400aa879d71d3161f615efe3745c",
+    "version.stdout.txt": "c9c5347af624ad7f50340fb7ff825c144b968cd6c8ff74d76d109f384e582e80",
+    "version.stderr.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "headless-help.stdout.txt": "da1f473833d453843b0bbd91c500368f295828f1248bbe2c3db317471a503763",
+    "headless-help.stderr.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "headless-default-config.stdout.txt": "ca0e88efe5d8343cc799339ca239a736dac187c9a022a9c4bca5e7f93355ba37",
+    "headless-default-config.stderr.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "account-effective-config.stdout.txt": "c956292f2e70088d751e289b9f66c3d47fb8f5869211a4a32f38be49f702f564",
+    "account-effective-config.stderr.txt": "67509eecd4df03fb9cec811ccbb55c0b5749ab5ffc24e5771c9660e553dbc9b1",
+    "account-signed-out.stdout.txt": "3cc43076f598f3458e89b334b816f0fbfc84ae4529fbf8cc8916777ccecee4b3",
+    "account-signed-out.stderr.txt": "e267ce3b5aa87b4476b8fc5a34203b36c97db140b9f796f6131d9e192d28465d",
+    "account-signed-out-run0002.stdout.txt": "cf65930798627cf3658d4c3c950006100c4261e6a9b74027b4dad102bda46da5",
+    "account-signed-out-run0002.stderr.txt": "4cb3cb86be89f118777ca34957aefaf53ebf912c2ab3550bffb958ca57ea6aee",
+    "offline-account-profile-v2.yml": "5eb2385c904ed895730a36e18c414a58f5f8ba4559cdc06155666d33859d2681",
+    "account-effective-config-v2.stdout.txt": "f3b30d2b40c4b47ecce3ac63b137cd899ecc66526f75060361d7ccea42f419a1",
+    "account-effective-config-v2.stderr.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "account-effective-config-v2-receipt.json": "cc67b89386992c1ad4284ac89b226f1ef169438f090b22b575e4c5bf4347d761",
+    "independent-offline-arm64-review-01a15df5.json": "de697245964bd9718f188a2bfc13cca99e2f27167d67619c40b7fc34f84dff3e",
+    "independent-offline-account-addendum-01a15df5.json": "8cc53ad455f1f74a976ab07a3811cf7d166d80cdab0082ea0f4367da92cfdbc9",
+    "independent-static-profile-v2-01a15df5.json": "57e51320609e89f2d1905156294bb4b5eb1cb51b6364310f5a4ad9fdce9a8d64"
+  }
+}

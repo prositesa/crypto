@@ -1,0 +1,516 @@
+--- src/trader/risk/paper_config.py
++++ src/trader/risk/paper_config.py
+@@ -47,7 +47,9 @@
+     PaperConfigClosure,
+     PaperConfigCoordinate,
+     PaperConfigFinalTime,
++    PaperConfigKeyOrigin,
+     PaperConfigReloadStatus,
++    PaperConfigRowOrigin,
+     PaperConfigUnavailableReason,
+     PaperConfigView,
+     PaperFeeSelection,
+@@ -60,11 +62,13 @@
+     copy_paper_config_final_time,
+     copy_paper_fee_selection,
+     copy_paper_risk_selection,
++    paper_fee_model_record,
+     same_paper_risk_selection,
+ )
++from trader_domain.risk_inputs import FeeRates
+ from trader_domain.risk_intent import RiskBook
+ from trader_domain.risk_ports import RiskStoreError
+-from trader_domain.venues import VenueId
++from trader_domain.venues import InstrumentKey, VenueId, require_binance_segment
+ from trader_domain.virtual_account import (
+     VirtualAccountConfig,
+     copy_virtual_account_config,
+@@ -225,6 +229,15 @@
+     descriptor: MemberDescriptorType
+     expected: object
+ 
++
++_FEE_SELECTION_FIELDS = (
++    "book",
++    "source_kind",
++    "maker_rate",
++    "taker_rate",
++    "maker_origin",
++    "taker_origin",
++)
+ 
+ _RISK_SELECTION_FIELDS = (
+     "book",
+@@ -404,6 +417,11 @@
+             PaperRiskControls,
+             PaperRiskKeyOrigin,
+             PaperRiskRowOrigin,
++            PaperFeeSelection,
++            PaperConfigKeyOrigin,
++            PaperConfigRowOrigin,
++            FeeRates,
++            InstrumentKey,
+             ClockBracketRead,
+             CompiledClockPlan,
+             cast("type[object]", vars(_clock_plan_module)["_ClockPlanOperands"]),
+@@ -456,6 +474,9 @@
+                     "_retire",
+                     "capture",
+                     "close",
++                    "fee_rates",
++                    "_check_fee_model",
++                    "_fee_current",
+                 )
+         guards.extend((namespace, name, namespace.get(name, _NATIVE_ABSENT)) for name in names)
+     module_namespace = globals()
+@@ -495,6 +516,16 @@
+             "PAPER_RISK_KEYS",
+             "MemberDescriptorType",
+             "_RISK_SELECTION_FIELDS",
++            "_FEE_SELECTION_FIELDS",
++            "_capture_fee_slots",
++            "PaperFeeSelection",
++            "PaperConfigKeyOrigin",
++            "PaperConfigRowOrigin",
++            "copy_paper_fee_selection",
++            "paper_fee_model_record",
++            "FeeRates",
++            "InstrumentKey",
++            "require_binance_segment",
+             "_RISK_CONTROL_FIELDS",
+             "_RISK_ORIGIN_FIELDS",
+             "_risk_slot_rows",
+@@ -622,7 +653,22 @@
+     return tuple(rows)
+ 
+ 
+-def _capture_risk_slots(selection: PaperRiskSelection) -> tuple[_RiskSlotSnapshot, ...]:
++def _capture_fee_slots(selection: PaperFeeSelection) -> tuple[_RiskSlotSnapshot, ...]:
++    """Fixed fee scalars/origins only; histories are held by tuple identity.
++
++    Full row validation/copying stays off-lock. No history-length-dependent
++    traversal is added to a final publication check.
++    """
++    selected = _risk_slot_rows(selection, PaperFeeSelection, _FEE_SELECTION_FIELDS)
++    rows = list(selected)
++    for origin in (selected[4].expected, selected[5].expected):
++        rows.extend(_risk_slot_rows(origin, PaperConfigKeyOrigin, _RISK_ORIGIN_FIELDS))
++    return tuple(rows)
++
++
++def _capture_risk_slots(
++    selection: PaperRiskSelection, fees: PaperFeeSelection | None = None
++) -> tuple[_RiskSlotSnapshot, ...]:
+     """Retain fixed selection/control/origin slots, never a donated guard table."""
+     selected = _risk_slot_rows(selection, PaperRiskSelection, _RISK_SELECTION_FIELDS)
+     controls = selected[4].expected
+@@ -635,6 +681,8 @@
+         if type(original[0].expected) is not str or original[0].expected != key:
+             raise ValueError("native risk projection origins must retain fixed key order")
+         rows.extend(original)
++    if fees is not None:
++        rows.extend(_capture_fee_slots(fees))
+     return tuple(rows)
+ 
+ 
+@@ -705,7 +753,7 @@
+             (row, row.owner, row.kind, cast("GetSetDescriptorType", row.descriptor), row.storage)
+             for row in load.identity_storages
+         ),
+-        _capture_risk_slots(load.risk_selection),
++        _capture_risk_slots(load.risk_selection, load.selection),
+     )
+     if not _binding_current(binding):
+         raise PaperConfigurationUnavailable("native configuration identity changed")
+@@ -1183,6 +1231,165 @@
+                 raise PaperConfigurationUnavailable("native configuration registration is stale")
+             self._load, self._binding, self._selection = load, binding, selection
+             repository._root = candidate  # noqa: SLF001 - one registration publication
++
++    @_hold_owner_core
++    def _fee_current(
++        self,
++        core_check: Callable[[_CoreGuards], bool],
++        root: _Root,
++        active: _ConfigActive,
++        slots: tuple[_RiskSlotSnapshot, ...],
++    ) -> bool:
++        """Bounded original identities only; usable under the existing final CAS.
++
++        The held private check operation constructs slots off-lock; callers
++        cannot supply this table to commit or donate a positive source.
++        """
++        if not core_check(self._core_guards):
++            return False
++        binding = self._binding
++        if (
++            type(root) is not self._shells.root
++            or type(active) is not _ConfigActive
++            or self._repository._root is not root  # noqa: SLF001 - held same-root integration
++            or self._repository._paper_configurations.get(self._book) is not self  # noqa: SLF001 - actual fixed owner
++            or self._dispatch is not self._shells.dispatch
++            or type(binding) is not _NativeBinding
++            or type(self._load) is not _NativePaperConfigLoad
++            or binding.load is not self._load
++            or not _binding_current(binding)
++            or not _risk_slots_current(slots)
++        ):
++            return False
++        current = root.books.get(self._book)
++        if current is None or type(current.virtual) is not self._shells.virtual_class:
++            return False
++        virtual = current.virtual
++        association = active.prepared_association
++        if (
++            type(association) is not _PreparedAssociation
++            or type(association.virtual) is not self._shells.virtual_class
++        ):
++            return False
++        return (
++            _state(virtual) is active
++            and active.registration is self._load is binding.load
++            and association.registration is self._load
++            and association.binding is binding
++            and binding.genesis is virtual.receipt
++            and association.virtual.receipt is virtual.receipt
++        )
++
++    @_hold_owner_core
++    def _check_fee_model(
++        self,
++        core_check: Callable[[_CoreGuards], bool],
++        root: _Root,
++        selection: PaperFeeSelection,
++        effective_at_utc_ns: int,
++        fees: tuple[FeeRates, ...],
++    ) -> tuple[_ConfigActive, tuple[_RiskSlotSnapshot, ...]]:
++        """Bind declared math to this actual source entirely outside the lock."""
++        if not core_check(self._core_guards):
++            raise PaperConfigurationUnavailable("owned fee source constructors changed")
++        current = root.books.get(self._book)
++        if (
++            current is None
++            or type(current.virtual) is not self._shells.virtual_class
++            or type(_state(current.virtual)) is not _ConfigActive
++        ):
++            raise PaperConfigurationUnavailable("owned fee model has no active configuration")
++        active = cast("_ConfigActive", _state(current.virtual))
++        association = active.prepared_association
++        if (
++            type(association) is not _PreparedAssociation
++            or type(association.virtual) is not self._shells.virtual_class
++        ):
++            raise PaperConfigurationUnavailable(
++                "owned fee model has no native activation association"
++            )
++        activation = active.activation
++        payload = activation.payload
++        final_time = activation.final_time
++        # Exact native fields are captured before copy/hash can run collaborators.
++        slots = (
++            *_risk_slot_rows(
++                active, _ConfigActive, ("registration", "activation", "prepared_association")
++            ),
++            *_risk_slot_rows(activation, PaperConfigActivation, ("payload", "final_time")),
++            *_risk_slot_rows(payload, PaperConfigActivationPayload, ("selection",)),
++            *_risk_slot_rows(final_time, PaperConfigFinalTime, ("activation_utc_ns",)),
++            *_risk_slot_rows(
++                association, _PreparedAssociation, ("registration", "binding", "virtual")
++            ),
++            *_risk_slot_rows(association.virtual, self._shells.virtual_class, ("receipt",)),
++            *_capture_fee_slots(payload.selection),
++        )
++        if not self._fee_current(root, active, slots):
++            raise PaperConfigurationUnavailable("owned fee model original association changed")
++        owned = copy_paper_fee_selection(payload.selection)
++        if self._selection is None or self._binding is None:
++            raise PaperConfigurationUnavailable("owned fee model original selection is absent")
++        # These finite records validate and copy full histories off-lock only.
++        original = paper_fee_model_record(self._selection, final_time.activation_utc_ns)
++        if (
++            paper_fee_model_record(owned, final_time.activation_utc_ns) != original
++            or paper_fee_model_record(self._binding.selection, final_time.activation_utc_ns)
++            != original
++            or paper_fee_model_record(selection, effective_at_utc_ns) != original
++        ):
++            raise PaperConfigurationUnavailable("declared fees differ from the actual owned model")
++        for row in fees:
++            if type(row) is not FeeRates:
++                raise PaperConfigurationUnavailable("owned fee model needs exact keyed fee rows")
++            require_binance_segment(row.venue)
++            if (
++                row.maker_rate != owned.maker_rate
++                or row.taker_rate != owned.taker_rate
++                or row.as_of_utc_ns != final_time.activation_utc_ns
++            ):
++                raise PaperConfigurationUnavailable("fee table differs from the actual owned model")
++        if not self._fee_current(root, active, slots):
++            raise PaperConfigurationUnavailable("owned fee model changed during validation")
++        return active, slots
++
++    @_hold_owner_core
++    def fee_rates(
++        self, core_check: Callable[[_CoreGuards], bool], key: InstrumentKey
++    ) -> FeeRates | None:
++        """Read the original local model time, never refresh a clock or loader.
++
++        The returned detached values are historical. Only a held native
++        operation and the same-root commit can bind them to a current source.
++        """
++        if not core_check(self._core_guards) or type(key) is not InstrumentKey:
++            return None
++        try:
++            require_binance_segment(key.segment)
++            InstrumentKey(key.segment, key.symbol)
++            root = self._repository._capture_root()  # noqa: SLF001 - pointer capture only
++            current = root.books[self._book]
++            if type(current.virtual) is not self._shells.virtual_class:
++                return None
++            active = _state(current.virtual)
++            if type(active) is not _ConfigActive:
++                return None
++            selection = copy_paper_fee_selection(active.activation.payload.selection)
++            effective = active.activation.final_time.activation_utc_ns
++            state, slots = self._check_fee_model(root, selection, effective, ())
++            result = FeeRates(
++                symbol=key.symbol,
++                venue=key.segment,
++                maker_rate=selection.maker_rate,
++                taker_rate=selection.taker_rate,
++                as_of_utc_ns=effective,
++            )
++            if not self._fee_current(root, state, slots):
++                return None
++        except (AttributeError, KeyError, TypeError, ValueError, PaperConfigurationUnavailable):
++            return None
++        else:
++            return result
+ 
+     @_hold_owner_core
+     def capture(self, core_check: Callable[[_CoreGuards], bool]) -> PaperConfigView:
+--- src/trader/risk/memory_store.py
++++ src/trader/risk/memory_store.py
+@@ -11,7 +11,7 @@
+ """
+ 
+ from asyncio import Lock as AdmissionLock
+-from collections.abc import Mapping
++from collections.abc import Callable, Mapping
+ from contextlib import AbstractAsyncContextManager
+ from dataclasses import dataclass, fields, is_dataclass
+ from decimal import Decimal
+@@ -39,7 +39,7 @@
+     _new_clock_snapshot,
+ )
+ from trader.risk.market_source import OwnedMarketController, _OwnedMarket
+-from trader.risk.paper_config import PaperConfigurationOwner
++from trader.risk.paper_config import PaperConfigurationOwner, _ConfigActive, _RiskSlotSnapshot
+ from trader.risk.reservations import reservation_spec_from_context
+ from trader.risk.virtual_account import (
+     VirtualAccount,
+@@ -51,9 +51,10 @@
+ from trader_domain.clock import ClockOffsetEstimator, ClockOffsetSnapshot, OffsetEstimate
+ from trader_domain.exchange_models import PositionDirection
+ from trader_domain.exchange_models import Side as OrderSide
++from trader_domain.paper_config import PaperFeeSelection
+ from trader_domain.risk_book import RiskScope
+ from trader_domain.risk_codes import RiskCode
+-from trader_domain.risk_inputs import Count, ReservationView
++from trader_domain.risk_inputs import Count, FeeRates, ReservationView
+ from trader_domain.risk_intent import NEW_TRADE, IntentEffect, RiskBook, TradeIntent
+ from trader_domain.risk_ports import AuditWriteError, GateAnswer, RiskStoreError
+ from trader_domain.risk_records import (
+@@ -907,6 +908,90 @@
+     )
+ 
+ 
++type _FeeMatch = Callable[
++    [PaperConfigurationOwner, _Root, PaperFeeSelection, int, tuple[FeeRates, ...]],
++    tuple[_ConfigActive, tuple[_RiskSlotSnapshot, ...]],
++]
++type _FeeCurrent = Callable[
++    [PaperConfigurationOwner, _Root, _ConfigActive, tuple[_RiskSlotSnapshot, ...]], bool
++]
++type _FeeAssociate = Callable[
++    [MemoryRiskRepository, _Root, _Root | None, RequestKey],
++    tuple[PaperConfigurationOwner, _ConfigActive, tuple[_RiskSlotSnapshot, ...]] | None,
++]
++type _FeeOperation[Result] = Callable[
++    [MemoryRiskRepository, _FeeAssociate, _FeeCurrent, PreparedDecision], Result
++]
++
++
++def _fee_association(
++    repository: "MemoryRiskRepository",
++    base: _Root,
++    candidate: _Root | None,
++    key: RequestKey,
++    check_fees: _FeeMatch,
++) -> tuple[PaperConfigurationOwner, _ConfigActive, tuple[_RiskSlotSnapshot, ...]] | None:
++    """After full context validation, bind every virtual positive to the actual source."""
++    if candidate is None:
++        return None
++    receipt = candidate.receipts[key]
++    answer = receipt.answer
++    executable = answer.verdict.effect is IntentEffect.RISK_INCREASING and (
++        answer.approval is not None or answer.protection_approval is not None
++    )
++    if not executable:
++        return None
++    binding = receipt.context
++    if binding is None:
++        raise InvalidCommit("executable source binding requires its checked v2 context")
++    context = DecisionContextV2.from_bytes(
++        binding.context_bytes, expected_context_hash=binding.context_hash
++    )
++    policy = context.evaluation_policy()
++    selection, effective = policy.paper_fee_selection, policy.paper_fee_effective_at_utc_ns
++    book = base.books[key[0]]
++    if key[0] not in (RiskBook.PAPER, RiskBook.SIMULATION) or book.virtual is None:
++        if selection is not None or effective is not None:
++            raise InvalidCommit("public configured fees cannot supply a native source")
++        return None
++    # Pending/lost/closed/unavailable sources never fall back to legacy.
++    owner = repository._paper_configurations.get(key[0])  # noqa: SLF001 - fixed owner index
++    if (
++        type(owner) is not PaperConfigurationOwner
++        or owner._repository is not repository  # noqa: SLF001 - exact fixed owner
++        or owner._book is not key[0]  # noqa: SLF001 - exact fixed book
++        or selection is None
++        or effective is None
++    ):
++        raise InvalidCommit("virtual risk increase needs its actual configured fees")
++    try:
++        active, slots = check_fees(
++            owner, base, selection, effective, context.payload.decision.inputs.fees
++        )
++    except (ValueError, TypeError, RiskStoreError) as exc:
++        raise InvalidCommit("configured fees are not this actual source") from exc
++    return owner, active, slots
++
++
++def _hold_fee_operations[Result](
++    operation: _FeeOperation[Result],
++) -> "Callable[[MemoryRiskRepository, PreparedDecision], Result]":
++    """Retain original private operations before callbacks; public commit ABI stays one unit."""
++    check = PaperConfigurationOwner._check_fee_model  # noqa: SLF001 - original private operation
++    current = PaperConfigurationOwner._fee_current  # noqa: SLF001 - original bounded identity check
++    original_association = _fee_association
++
++    def associate(
++        repository: "MemoryRiskRepository", base: _Root, candidate: _Root | None, key: RequestKey
++    ) -> tuple[PaperConfigurationOwner, _ConfigActive, tuple[_RiskSlotSnapshot, ...]] | None:
++        return original_association(repository, base, candidate, key, check)
++
++    def invoke(repository: MemoryRiskRepository, unit: PreparedDecision) -> Result:
++        return operation(repository, associate, current, unit)
++
++    return invoke
++
++
+ class MemoryRiskRepository:
+     """Phase 4 memory sink, not durable RiskStore recovery or a complete engine."""
+ 
+@@ -1084,7 +1169,10 @@
+             raise InvalidCommit("book is not configured")
+         return AdmissionStamp(book, current.revision, root.head)
+ 
+-    def commit(self, unit: PreparedDecision) -> Committed | Stale | CashBudgetRejected:
++    @_hold_fee_operations
++    def commit(
++        self, associate: _FeeAssociate, fees_current: _FeeCurrent, unit: PreparedDecision
++    ) -> Committed | Stale | CashBudgetRejected:
+         """Validate outside the tiny lock, then publish one complete private root."""
+         if type(unit) is not PreparedDecision:
+             raise InvalidCommit("exact prepared decision required")
+@@ -1105,6 +1193,7 @@
+         ):
+             raise VirtualGenesisUnavailable("the virtual account has not been initialized")
+         candidate, returned = self._prepare(base, unit, request, key, content, expected)
++        fee_association = associate(self, base, candidate, key)
+         with self._publication:
+             latest = self._root
+             previous = latest.receipts.get(key)
+@@ -1113,6 +1202,12 @@
+                 and previous is None
+                 and latest.books[key[0]].revision == expected.revision
+                 and latest.head == expected.audit_head
++                and (
++                    fee_association is None
++                    or fees_current(
++                        fee_association[0], base, fee_association[1], fee_association[2]
++                    )
++                )
+             ):
+                 if candidate is not None:
+                     self._root = candidate
+--- src/trader/admin/ctl/virtual_account.py
++++ src/trader/admin/ctl/virtual_account.py
+@@ -408,6 +408,9 @@
+ )
+ 
+ _GUARD_RECORD_KINDS = (
++    PaperFeeSelection,
++    PaperConfigKeyOrigin,
++    PaperConfigRowOrigin,
+     _paper_guard_module.PaperGuardCoordinate,
+     _paper_guard_module.PaperGuardEvent,
+     _paper_guard_module.PaperGuardProfile,
+@@ -661,6 +664,9 @@
+         (
+             "__init__",
+             "__dict__",
++            "fee_rates",
++            "_check_fee_model",
++            "_fee_current",
+             "_registered_in",
+             "_register_native",
+             "capture",
+@@ -1002,6 +1008,7 @@
+         _risk_records_module.__dict__,
+         (
+             "content_hash",
++            "plain_object",
+             "plain",
+             "canonical_sha256",
+             "_plain_object",
+@@ -1076,6 +1083,22 @@
+     (
+         _paper_domain_module.__dict__,
+         (
++            "PaperFeeSelection",
++            "PaperConfigKeyOrigin",
++            "PaperConfigRowOrigin",
++            "copy_paper_fee_selection",
++            "copy_paper_config_key_origin",
++            "copy_paper_config_row",
++            "_rate",
++            "_fee_key",
++            "_class_label",
++            "_type_name",
++            "paper_fee_selection_record",
++            "paper_fee_model_record",
++            "_fee_origin_record",
++            "_fee_row_record",
++            "plain_object",
++            "MAX_INT64",
+             "_storage",
+             "_text",
+             "_integer",
+@@ -1176,6 +1199,16 @@
+             "_capture_risk_slots",
+             "_risk_slots_current",
+             "_RISK_SELECTION_FIELDS",
++            "_FEE_SELECTION_FIELDS",
++            "_capture_fee_slots",
++            "PaperFeeSelection",
++            "PaperConfigKeyOrigin",
++            "PaperConfigRowOrigin",
++            "copy_paper_fee_selection",
++            "paper_fee_model_record",
++            "FeeRates",
++            "InstrumentKey",
++            "require_binance_segment",
+             "_RISK_CONTROL_FIELDS",
+             "_RISK_ORIGIN_FIELDS",
+             "MemberDescriptorType",

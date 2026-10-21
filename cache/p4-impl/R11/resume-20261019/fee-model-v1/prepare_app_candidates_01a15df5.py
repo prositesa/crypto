@@ -7,7 +7,7 @@ import json
 
 
 ROOT = Path(__file__).resolve().parents[5]
-TARGET = Path(__file__).resolve().parent / "app-candidates-v5"
+TARGET = Path(__file__).resolve().parent / "app-candidates-v6"
 PINS = {
     "src/trader/risk/paper_config.py": "861667cff9bb44c36bdfec56f1039972f95d7879520dc84589634c066636d911",
     "src/trader/risk/memory_store.py": "b001d96ca300ddda7427346b4326857bbc137c165a45bcc0f4e9d3ada357e34a",
@@ -98,7 +98,9 @@ addition = '''    @_hold_owner_core
             or self._repository._root is not root  # noqa: SLF001 - held same-root integration
             or self._repository._paper_configurations.get(self._book) is not self  # noqa: SLF001 - actual fixed owner
             or self._dispatch is not self._shells.dispatch
-            or binding is None
+            or type(binding) is not _NativeBinding
+            or type(self._load) is not _NativePaperConfigLoad
+            or binding.load is not self._load
             or not _binding_current(binding)
             or not _risk_slots_current(slots)
         ):
@@ -108,6 +110,11 @@ addition = '''    @_hold_owner_core
             return False
         virtual = current.virtual
         association = active.prepared_association
+        if (
+            type(association) is not _PreparedAssociation
+            or type(association.virtual) is not self._shells.virtual_class
+        ):
+            return False
         return (
             _state(virtual) is active
             and active.registration is self._load is binding.load
@@ -137,6 +144,12 @@ addition = '''    @_hold_owner_core
         ):
             raise PaperConfigurationUnavailable("owned fee model has no active configuration")
         active = cast("_ConfigActive", _state(current.virtual))
+        association = active.prepared_association
+        if (
+            type(association) is not _PreparedAssociation
+            or type(association.virtual) is not self._shells.virtual_class
+        ):
+            raise PaperConfigurationUnavailable("owned fee model has no native activation association")
         activation = active.activation
         payload = activation.payload
         final_time = activation.final_time
@@ -146,6 +159,8 @@ addition = '''    @_hold_owner_core
             *_risk_slot_rows(activation, PaperConfigActivation, ("payload", "final_time")),
             *_risk_slot_rows(payload, PaperConfigActivationPayload, ("selection",)),
             *_risk_slot_rows(final_time, PaperConfigFinalTime, ("activation_utc_ns",)),
+            *_risk_slot_rows(association, _PreparedAssociation, ("registration", "binding", "virtual")),
+            *_risk_slot_rows(association.virtual, self._shells.virtual_class, ("receipt",)),
             *_capture_fee_slots(payload.selection),
         )
         if not self._fee_current(root, active, slots):

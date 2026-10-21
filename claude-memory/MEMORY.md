@@ -1,4 +1,4 @@
-- [AI trader desktop app](project_ai-trader-desktop.md) — current project: Arabic-only, precedence/workflow; SAME R11 StageA integration actual2, focused613+oneknownRED, full24013 next; fees/getter23992accepted (2026-10-21)
+- [AI trader desktop app](project_ai-trader-desktop.md) — current project: Arabic-only, precedence/workflow; SAME R11 StageA full24012 RED newloopback batch expectation, exact1path repair claim; minimum CACHE (2026-10-21)
 
 
 

@@ -1,0 +1,103 @@
+--- tests\unit\ctl\test_market_loopback_hub.py
++++ tests\unit\ctl\test_market_loopback_hub.py
+@@ -27,6 +27,7 @@
+ from tests.unit.binance_market.rest_support import raw_body
+ from tests.unit.binance_read.fake_exchange import Reply, Route
+ from tests.unit.binance_read.rig import LoopbackRig, loopback_rig
++from trader.adapters.binance.stream_names import BinanceStreamCatalog
+ from trader.admin.ctl import app
+ from trader.admin.ctl.market_real_wiring import (
+     BinanceMarketWiring,
+@@ -34,8 +35,11 @@
+     production_read_settings,
+ )
+ from trader.admin.ctl.market_wiring import MarketContext
++from trader.marketdata.subscriptions import ControlLedger, ReplyVerdict
+ from trader_domain.clock import SystemClock
+ from trader_domain.market_models import StreamHost
++from trader_domain.market_ports import ControlReply, ControlReplyKind
++from trader_domain.stream_seam import ControlMethod
+ 
+ WINDOW_S: Final = 6
+ PUSH_EVERY_S: Final = 0.2
+@@ -285,7 +289,11 @@
+     }
+     first = {key: messages[0] for key, messages in by_route.items()}
+     assert first[("f", "/public/stream")]["params"][0] == "!bookTicker"
+-    assert set(first[("f", "/market/stream")]["params"]) == {"!markPrice@arr@1s", "tradingSession"}
++    # The watch update may precede or follow the first subscriber batch.
++    assert set(first[("f", "/market/stream")]["params"]) in (
++        {"!markPrice@arr@1s", "tradingSession"},
++        {"!markPrice@arr@1s", "tradingSession", "btcusdt@kline_1m"},
++    )
+     assert first[("d", "/public/stream")]["params"][0] == "btcusd_perp@depth@100ms"
+     assert first[("d", "/market/stream")]["params"][0] == "btcusd_perp@markPrice@1s"
+     allowed = {"SUBSCRIBE", "UNSUBSCRIBE", "LIST_SUBSCRIPTIONS"}
+@@ -319,3 +327,67 @@
+         assert all(peer.finished.is_set() for peer in server.peers)
+         assert server.open_connections == 0
+     assert threading.active_count() == 1
++
++
++def test_a_watch_update_after_the_first_batch_keeps_the_original_list_echo() -> None:
++    """A base batch in flight and the later kline delta each retain their own LIST wish."""
++    ledger = ControlLedger(BinanceStreamCatalog())
++    base = ("!markPrice@arr@1s", "tradingSession")
++    watched = (*base, "btcusdt@kline_1m")
++    initial = ledger.plan_batch(base)
++    assert [(item.method, item.params, item.request_id) for item in initial] == [
++        (ControlMethod.SUBSCRIBE, base, 1),
++        (ControlMethod.LIST_SUBSCRIPTIONS, (), 2),
++    ]
++    changed = ledger.plan_batch(watched)
++    assert [(item.method, item.params, item.request_id) for item in changed] == [
++        (ControlMethod.SUBSCRIBE, ("btcusdt@kline_1m",), 3),
++        (ControlMethod.LIST_SUBSCRIPTIONS, (), 4),
++    ]
++    assert ledger.sent == frozenset(watched)
++    assert ledger.pending == 4
++    assert not ledger.settled(watched)
++    acknowledged = ledger.on_reply(ControlReply(kind=ControlReplyKind.ACK, request_id=1))
++    assert acknowledged.verdict is ReplyVerdict.ACKNOWLEDGED
++    first_list = ledger.on_reply(
++        ControlReply(kind=ControlReplyKind.LISTING, request_id=2, streams=base)
++    )
++    assert first_list.verdict is ReplyVerdict.LISTED
++    assert first_list.failure is None
++    assert not ledger.settled(watched)
++    acknowledged = ledger.on_reply(ControlReply(kind=ControlReplyKind.ACK, request_id=3))
++    assert acknowledged.verdict is ReplyVerdict.ACKNOWLEDGED
++    final_list = ledger.on_reply(
++        ControlReply(kind=ControlReplyKind.LISTING, request_id=4, streams=watched)
++    )
++    assert final_list.verdict is ReplyVerdict.LISTED
++    assert final_list.failure is None
++    assert ledger.settled(watched)
++    assert ledger.pending == 0
++    assert ledger.next_request_id == 5
++    assert ledger.plan_batch(watched) == ()
++
++
++def test_a_watch_update_before_the_first_batch_is_subscribed_together() -> None:
++    """When the current wish already includes the kline, one exact initial batch carries it."""
++    ledger = ControlLedger(BinanceStreamCatalog())
++    watched = ("!markPrice@arr@1s", "tradingSession", "btcusdt@kline_1m")
++    initial = ledger.plan_batch(watched)
++    assert [(item.method, item.params, item.request_id) for item in initial] == [
++        (ControlMethod.SUBSCRIBE, watched, 1),
++        (ControlMethod.LIST_SUBSCRIPTIONS, (), 2),
++    ]
++    assert ledger.sent == frozenset(watched)
++    assert ledger.pending == 2
++    assert not ledger.settled(watched)
++    acknowledged = ledger.on_reply(ControlReply(kind=ControlReplyKind.ACK, request_id=1))
++    assert acknowledged.verdict is ReplyVerdict.ACKNOWLEDGED
++    final_list = ledger.on_reply(
++        ControlReply(kind=ControlReplyKind.LISTING, request_id=2, streams=watched)
++    )
++    assert final_list.verdict is ReplyVerdict.LISTED
++    assert final_list.failure is None
++    assert ledger.settled(watched)
++    assert ledger.pending == 0
++    assert ledger.next_request_id == 3
++    assert ledger.plan_batch(watched) == ()

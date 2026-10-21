@@ -1,0 +1,537 @@
+{
+  "schema": "same-r11-independent-stage-a-configured-risk-whole-audit-v1",
+  "reviewer": "/root/fee_source_review",
+  "scope": "Stdlib read/hash/JSON/AST and read-only git only; no product or test imports, fixture execution, test rerun, source edits, ledger waiver or regenerated expectations.",
+  "run": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\linux-gate\\R11-STAGE-A-CONFIG\\run-0002",
+  "head": "80d20e10204942ec4958613e7b39e5907bbd1a4f",
+  "origin": "80d20e10204942ec4958613e7b39e5907bbd1a4f",
+  "source_freeze": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R11\\resume-20261019\\stage-a-configured-risk-v1\\fullgate-before.json",
+    "sha256": "733207bb761969425817241f1bcb2047aa00e8dfc66091ef491464637092291b",
+    "files": 966
+  },
+  "all966_source_paths_and_bytes_exact_before_after": true,
+  "prior_full0006_to_current_changed_paths": [
+    "docs/HANDOFF.md",
+    "src/trader/admin/ctl/market_source.py",
+    "tests/unit/ctl/test_stage_a_wiring.py"
+  ],
+  "other963_source_bytes_exact": true,
+  "actual_stage_a_two_reviewed_hashes": {
+    "src/trader/admin/ctl/market_source.py": "b18469e87e836306a1a36aec369a7127a0b411eed597338294fe9e2b7b84516c",
+    "tests/unit/ctl/test_stage_a_wiring.py": "186923fa5e51844b60210b7d4f8ffbe9e3554013aab504101b0aa95d76c3139b"
+  },
+  "independent_stage_a_source_test_review_sha256": "371abb4ffeaf7ddf5be30a31fdee2aa7683f6c2e6536cdb2ecb131c3cd6b27ce",
+  "fresh_focused_to_whole_changed_paths": [
+    "docs/HANDOFF.md"
+  ],
+  "all965_nonHANDOFF_bytes_exact_focused_to_whole": true,
+  "new_case_actual_source_AST_counts": {
+    "tests/unit/ctl/test_stage_a_wiring.py": 47,
+    "tests/unit/ctl/test_native_risk_config_source.py": 35,
+    "tests/unit/ctl/test_paper_fee_wiring.py": 28,
+    "tests/unit/risk/test_paper_fee_model.py": 25
+  },
+  "source_skip_or_xfail_exemptions": {
+    "tests/unit/ctl/test_stage_a_wiring.py": [],
+    "tests/unit/ctl/test_native_risk_config_source.py": [],
+    "tests/unit/ctl/test_paper_fee_wiring.py": [],
+    "tests/unit/risk/test_paper_fee_model.py": []
+  },
+  "passing_count_expectation": {
+    "accepted_full0006_each_leg": 23992,
+    "old_StageA_cases": 26,
+    "new_StageA_total_cases": 47,
+    "increment": 21,
+    "new_whole_expected_each_leg": 24013
+  },
+  "successful_node_boundary": "Unfiltered full commands, exact source AST counts, unchanged115 skip reasons/counts, zero deselection and expected24013 passing each leg. Gate stores aggregate outcomes rather than per-passed-node list. No incorrect266 architecture subtotal is reused.",
+  "freeze_chronology": {
+    "independent_observation_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R11\\resume-20261019\\stage-a-configured-risk-v1\\fullgate-run0002-independent-observation-01a15df5.json",
+    "sha256": "a0965ae3c6348d402e1077401432c1b1f66d08bf858db91b4bc9df3dedf3b24e",
+    "freeze_last_write_ns": 1792595114131035300,
+    "children": {
+      "tools": {
+        "reported_pre_snapshot_utc": "2026-10-21T15:05:26.220674+00:00",
+        "reported_UTC_minus_freeze_mtime_ns": 12089638700
+      },
+      "pytest-A": {
+        "reported_pre_snapshot_utc": "2026-10-21T15:05:26.365135+00:00",
+        "reported_UTC_minus_freeze_mtime_ns": 12234099700
+      },
+      "pytest-B": {
+        "reported_pre_snapshot_utc": "2026-10-21T15:05:26.220319+00:00",
+        "reported_UTC_minus_freeze_mtime_ns": 12089283700
+      }
+    },
+    "root_reported_host_barrier": true,
+    "host_process_barrier_independently_observed": false,
+    "boundary": "Independent freeze mtime versus raw software UTC recorded before snapshots under the ordinary shared-host UTC assumption; host wait barrier is root-reported. No Docker daemon timing telemetry is claimed. Prior full0006 overlap observation stays historical only."
+  },
+  "raw_sha256": {
+    "summary.json": "924064f8a8c208c9f3ff5e1d669feff66ebf916eb129ee6afae8ba8fe0f66a45",
+    "tools.log": "2f11f8e1f5d5ed70f300b937b29d10a60be4e83f01d16d3713e4f0b9cf29ccae",
+    "pytest-A.log": "a3c01cbbd2f880717fd8e441f27e8e061a354ea95144220dc37cf4247129a7c7",
+    "pytest-B.log": "00f9e47c8a523979798eacb7731f96aac917c4a7c41bd58b16d167a705849c98",
+    "observed-ledger.json": "2b2688a61ea2d2b2b0882bd428449edcebf9fc5f18511c25d6d65db2c0d7c543",
+    "failures.json": "009842a62c6979b712f96a6199f2640d2a28f9080680e10c9b01cdaaccf5e847"
+  },
+  "runtime": {
+    "tools": {
+      "python": "3.14.8",
+      "machine": "x86_64"
+    },
+    "pytest-A": {
+      "python": "3.14.8",
+      "machine": "x86_64"
+    },
+    "pytest-B": {
+      "python": "3.14.8",
+      "machine": "x86_64"
+    }
+  },
+  "snapshots": {
+    "tools": {
+      "exit": 0,
+      "seconds": 2.9,
+      "tail": "{\"files\": 967, \"directories\": 114, \"skipped\": 0}",
+      "files": 967,
+      "directories": 114,
+      "skipped": 0
+    },
+    "pytest-A": {
+      "exit": 0,
+      "seconds": 7.0,
+      "tail": "{\"files\": 967, \"directories\": 114, \"skipped\": 0}",
+      "files": 967,
+      "directories": 114,
+      "skipped": 0
+    },
+    "pytest-B": {
+      "exit": 0,
+      "seconds": 2.9,
+      "tail": "{\"files\": 967, \"directories\": 114, \"skipped\": 0}",
+      "files": 967,
+      "directories": 114,
+      "skipped": 0
+    }
+  },
+  "extra_ignored_snapshot_bytes_not_claimed": true,
+  "gate_verdict": "RED",
+  "gate_findings": [
+    "new pytest failed in leg A: tests/unit/ctl/test_market_loopback_hub.py::test_the_whole_check_runs_on_the_real_stack_over_loopback_and_leaves_nothing_behind",
+    "new pytest failed in leg B: tests/unit/ctl/test_market_loopback_hub.py::test_the_whole_check_runs_on_the_real_stack_over_loopback_and_leaves_nothing_behind"
+  ],
+  "explicit_inspected_novel_failed_nodes_each_leg": [
+    "tests/unit/ctl/test_market_loopback_hub.py::test_the_whole_check_runs_on_the_real_stack_over_loopback_and_leaves_nothing_behind"
+  ],
+  "novel_failures_preserved_not_waived": [
+    {
+      "id": "tests/unit/ctl/test_market_loopback_hub.py::test_the_whole_check_runs_on_the_real_stack_over_loopback_and_leaves_nothing_behind",
+      "kind": "failed",
+      "fingerprint": "439dcd3b8ab836ec49c0fa00b59dfa92b44ad5751068e9bef57e03c4e0c82584",
+      "lines": [
+        "E       AssertionError: assert {'tradingSession', '!markPrice@arr@1s', 'btcusdt@kline_1m'} == {'tradingSession', '!markPrice@arr@1s'}",
+        "E",
+        "E         Extra items in the left set:",
+        "E         'btcusdt@kline_1m'",
+        "E",
+        "E         Full diff:",
+        "E           {",
+        "E               '!markPrice@arr@1s',",
+        "E         +     'btcusdt@kline_1m',",
+        "E               'tradingSession',",
+        "E           }"
+      ],
+      "leg": "A",
+      "full_E_lines": [
+        "E       AssertionError: assert {'tradingSession', '!markPrice@arr@1s', 'btcusdt@kline_1m'} == {'tradingSession', '!markPrice@arr@1s'}",
+        "E",
+        "E         Extra items in the left set:",
+        "E         'btcusdt@kline_1m'",
+        "E",
+        "E         Full diff:",
+        "E           {",
+        "E               '!markPrice@arr@1s',",
+        "E         +     'btcusdt@kline_1m',",
+        "E               'tradingSession',",
+        "E           }"
+      ],
+      "independent_sha256": "439dcd3b8ab836ec49c0fa00b59dfa92b44ad5751068e9bef57e03c4e0c82584"
+    },
+    {
+      "id": "tests/unit/ctl/test_market_loopback_hub.py::test_the_whole_check_runs_on_the_real_stack_over_loopback_and_leaves_nothing_behind",
+      "kind": "failed",
+      "fingerprint": "7f76cefe3d23c6643c12e053001e22c34fe6caa9f4ea2aba20f1e4a8be06ea62",
+      "lines": [
+        "E       AssertionError: assert {'tradingSession', 'btcusdt@kline_1m', '!markPrice@arr@1s'} == {'tradingSession', '!markPrice@arr@1s'}",
+        "E",
+        "E         Extra items in the left set:",
+        "E         'btcusdt@kline_1m'",
+        "E",
+        "E         Full diff:",
+        "E           {",
+        "E               '!markPrice@arr@1s',",
+        "E         +     'btcusdt@kline_1m',",
+        "E               'tradingSession',",
+        "E           }"
+      ],
+      "leg": "B",
+      "full_E_lines": [
+        "E       AssertionError: assert {'tradingSession', 'btcusdt@kline_1m', '!markPrice@arr@1s'} == {'tradingSession', '!markPrice@arr@1s'}",
+        "E",
+        "E         Extra items in the left set:",
+        "E         'btcusdt@kline_1m'",
+        "E",
+        "E         Full diff:",
+        "E           {",
+        "E               '!markPrice@arr@1s',",
+        "E         +     'btcusdt@kline_1m',",
+        "E               'tradingSession',",
+        "E           }"
+      ],
+      "independent_sha256": "7f76cefe3d23c6643c12e053001e22c34fe6caa9f4ea2aba20f1e4a8be06ea62"
+    }
+  ],
+  "pytest": {
+    "A": {
+      "outcomes": {
+        "collect": 3,
+        "failed": 6,
+        "passed": 24012,
+        "skipped": 115
+      },
+      "deselected": 0,
+      "skips": {
+        "needs the Windows APIs": 113,
+        "the Windows Credential Manager exists on Windows only": 2
+      },
+      "command": "===== pytest-A: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-A.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q",
+      "raw_reconstructed_failures": [
+        {
+          "id": "tests/unit/ctl/test_entry.py",
+          "kind": "collect",
+          "sha256": "4077f6eeaa6cbf2d719b48a06b56bf6d1cea648d223022391537badf6e0f73c1",
+          "full_E_lines": [
+            "E   ModuleNotFoundError: No module named 'pywintypes'"
+          ]
+        },
+        {
+          "id": "tests/unit/ctl/test_key_model_wiring.py",
+          "kind": "collect",
+          "sha256": "4077f6eeaa6cbf2d719b48a06b56bf6d1cea648d223022391537badf6e0f73c1",
+          "full_E_lines": [
+            "E   ModuleNotFoundError: No module named 'pywintypes'"
+          ]
+        },
+        {
+          "id": "tests/unit/ctl/test_market_entry.py",
+          "kind": "collect",
+          "sha256": "4077f6eeaa6cbf2d719b48a06b56bf6d1cea648d223022391537badf6e0f73c1",
+          "full_E_lines": [
+            "E   ModuleNotFoundError: No module named 'pywintypes'"
+          ]
+        },
+        {
+          "id": "tests/architecture/test_process_boundaries.py::test_every_import_respects_the_process_boundaries",
+          "kind": "failed",
+          "sha256": "035b2369db979e3797d6801c5aa5b580e364a3614a25e266a84d92d2eb1e8e47",
+          "full_E_lines": [
+            "E       AssertionError: assert ['src/trader/admin/vault/windows.py:N [IMP-3] pywintypes: no installed distribution provides it', 'src/trader/admin/vault/windows.py:N [IMP-3] win32cred: no installed distribution provides it', 'src/trader/admin/vault/windows.py:N [IMP-3] win32crypt: no installed distribution provides it'] == []",
+            "E",
+            "E         Left contains 3 more items, first extra item: 'src/trader/admin/vault/windows.py:N [IMP-3] pywintypes: no installed distribution provides it'",
+            "E",
+            "E         Full diff:",
+            "E         - []",
+            "E         + [",
+            "E         +     'src/trader/admin/vault/windows.py:N [IMP-3] pywintypes: no installed '",
+            "E         +     'distribution provides it',",
+            "E         +     'src/trader/admin/vault/windows.py:N [IMP-3] win32cred: no installed '",
+            "E         +     'distribution provides it',",
+            "E         +     'src/trader/admin/vault/windows.py:N [IMP-3] win32crypt: no installed '",
+            "E         +     'distribution provides it',",
+            "E         + ]"
+          ]
+        },
+        {
+          "id": "tests/unit/ctl/test_market_loopback_hub.py::test_the_whole_check_runs_on_the_real_stack_over_loopback_and_leaves_nothing_behind",
+          "kind": "failed",
+          "sha256": "439dcd3b8ab836ec49c0fa00b59dfa92b44ad5751068e9bef57e03c4e0c82584",
+          "full_E_lines": [
+            "E       AssertionError: assert {'tradingSession', '!markPrice@arr@1s', 'btcusdt@kline_1m'} == {'tradingSession', '!markPrice@arr@1s'}",
+            "E",
+            "E         Extra items in the left set:",
+            "E         'btcusdt@kline_1m'",
+            "E",
+            "E         Full diff:",
+            "E           {",
+            "E               '!markPrice@arr@1s',",
+            "E         +     'btcusdt@kline_1m',",
+            "E               'tradingSession',",
+            "E           }"
+          ]
+        },
+        {
+          "id": "tests/unit/vault/test_commands.py::test_python_dash_m_without_arguments_prints_usage_and_exits_2",
+          "kind": "failed",
+          "sha256": "b3f2e8145e9a733f7d83bbf17f02de6b7d985296c576a951be5545d60aa4015a",
+          "full_E_lines": [
+            "E       assert 1 == 2",
+            "E        +  where 1 = CompletedProcess(args=['/opt/venv/bin/python', '-m', 'trader.admin.vault'], returncode=1, stdout='', stderr='Traceback (most recent call last):\\n  File \"<frozen runpy>\", line N, in _run_module_as_main\\n  File \"<frozen runpy>\", line N, in _run_code\\n  File \"/work/src/trader/admin/vault/__main__.py\", line N, in <module>\\n    from trader.admin.vault.windows import WindowsVault\\n  File \"/work/src/trader/admin/vault/windows.py\", line N, in <module>\\n    import pywintypes  # type: ignore[import-untyped]\\n    ^^^^^^^^^^^^^^^^^\\nModuleNotFoundError: No module named \\'pywintypes\\'\\n').returncode"
+          ]
+        },
+        {
+          "id": "tests/unit/vault/test_commands.py::test_python_dash_m_refuses_a_secret_from_a_pipe_and_stores_nothing",
+          "kind": "failed",
+          "sha256": "26afff6cfafc639ab2fc7dc5ff71460ac13a5f7cd7745b55f9d9a97588bf6b88",
+          "full_E_lines": [
+            "E       assert 'interactive console' in 'Traceback (most recent call last):\\n  File \"<frozen runpy>\", line N, in _run_module_as_main\\n  File \"<frozen runpy>\", line N, in _run_code\\n  File \"/work/src/trader/admin/vault/__main__.py\", line N, in <module>\\n    from trader.admin.vault.windows import WindowsVault\\n  File \"/work/src/trader/admin/vault/windows.py\", line N, in <module>\\n    import pywintypes  # type: ignore[import-untyped]\\n    ^^^^^^^^^^^^^^^^^\\nModuleNotFoundError: No module named \\'pywintypes\\'\\n'",
+            "E        +  where 'Traceback (most recent call last):\\n  File \"<frozen runpy>\", line N, in _run_module_as_main\\n  File \"<frozen runpy>\", line N, in _run_code\\n  File \"/work/src/trader/admin/vault/__main__.py\", line N, in <module>\\n    from trader.admin.vault.windows import WindowsVault\\n  File \"/work/src/trader/admin/vault/windows.py\", line N, in <module>\\n    import pywintypes  # type: ignore[import-untyped]\\n    ^^^^^^^^^^^^^^^^^\\nModuleNotFoundError: No module named \\'pywintypes\\'\\n' = CompletedProcess(args=['/opt/venv/bin/python', '-m', 'trader.admin.vault', 'secret', 'set', 'pipe_refusal_probe'], returncode=1, stdout='', stderr='Traceback (most recent call last):\\n  File \"<frozen runpy>\", line N, in _run_module_as_main\\n  File \"<frozen runpy>\", line N, in _run_code\\n  File \"/work/src/trader/admin/vault/__main__.py\", line N, in <module>\\n    from trader.admin.vault.windows import WindowsVault\\n  File \"/work/src/trader/admin/vault/windows.py\", line N, in <module>\\n    import pywintypes  # type: ignore[import-untyped]\\n    ^^^^^^^^^^^^^^^^^\\nModuleNotFoundError: No module named \\'pywintypes\\'\\n').stderr"
+          ]
+        },
+        {
+          "id": "tests/unit/vault/test_commands.py::test_main_runs_a_command_with_the_pieces_it_composes",
+          "kind": "failed",
+          "sha256": "4077f6eeaa6cbf2d719b48a06b56bf6d1cea648d223022391537badf6e0f73c1",
+          "full_E_lines": [
+            "E   ModuleNotFoundError: No module named 'pywintypes'"
+          ]
+        },
+        {
+          "id": "tests/unit/vault/test_commands.py::test_main_without_a_terminal_stores_nothing",
+          "kind": "failed",
+          "sha256": "4077f6eeaa6cbf2d719b48a06b56bf6d1cea648d223022391537badf6e0f73c1",
+          "full_E_lines": [
+            "E   ModuleNotFoundError: No module named 'pywintypes'"
+          ]
+        }
+      ]
+    },
+    "B": {
+      "outcomes": {
+        "collect": 3,
+        "failed": 6,
+        "passed": 24012,
+        "skipped": 115
+      },
+      "deselected": 0,
+      "skips": {
+        "needs the Windows APIs": 113,
+        "the Windows Credential Manager exists on Windows only": 2
+      },
+      "command": "===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q",
+      "raw_reconstructed_failures": [
+        {
+          "id": "tests/unit/ctl/test_entry.py",
+          "kind": "collect",
+          "sha256": "4077f6eeaa6cbf2d719b48a06b56bf6d1cea648d223022391537badf6e0f73c1",
+          "full_E_lines": [
+            "E   ModuleNotFoundError: No module named 'pywintypes'"
+          ]
+        },
+        {
+          "id": "tests/unit/ctl/test_key_model_wiring.py",
+          "kind": "collect",
+          "sha256": "4077f6eeaa6cbf2d719b48a06b56bf6d1cea648d223022391537badf6e0f73c1",
+          "full_E_lines": [
+            "E   ModuleNotFoundError: No module named 'pywintypes'"
+          ]
+        },
+        {
+          "id": "tests/unit/ctl/test_market_entry.py",
+          "kind": "collect",
+          "sha256": "4077f6eeaa6cbf2d719b48a06b56bf6d1cea648d223022391537badf6e0f73c1",
+          "full_E_lines": [
+            "E   ModuleNotFoundError: No module named 'pywintypes'"
+          ]
+        },
+        {
+          "id": "tests/architecture/test_process_boundaries.py::test_every_import_respects_the_process_boundaries",
+          "kind": "failed",
+          "sha256": "035b2369db979e3797d6801c5aa5b580e364a3614a25e266a84d92d2eb1e8e47",
+          "full_E_lines": [
+            "E       AssertionError: assert ['src/trader/admin/vault/windows.py:N [IMP-3] pywintypes: no installed distribution provides it', 'src/trader/admin/vault/windows.py:N [IMP-3] win32cred: no installed distribution provides it', 'src/trader/admin/vault/windows.py:N [IMP-3] win32crypt: no installed distribution provides it'] == []",
+            "E",
+            "E         Left contains 3 more items, first extra item: 'src/trader/admin/vault/windows.py:N [IMP-3] pywintypes: no installed distribution provides it'",
+            "E",
+            "E         Full diff:",
+            "E         - []",
+            "E         + [",
+            "E         +     'src/trader/admin/vault/windows.py:N [IMP-3] pywintypes: no installed '",
+            "E         +     'distribution provides it',",
+            "E         +     'src/trader/admin/vault/windows.py:N [IMP-3] win32cred: no installed '",
+            "E         +     'distribution provides it',",
+            "E         +     'src/trader/admin/vault/windows.py:N [IMP-3] win32crypt: no installed '",
+            "E         +     'distribution provides it',",
+            "E         + ]"
+          ]
+        },
+        {
+          "id": "tests/unit/ctl/test_market_loopback_hub.py::test_the_whole_check_runs_on_the_real_stack_over_loopback_and_leaves_nothing_behind",
+          "kind": "failed",
+          "sha256": "7f76cefe3d23c6643c12e053001e22c34fe6caa9f4ea2aba20f1e4a8be06ea62",
+          "full_E_lines": [
+            "E       AssertionError: assert {'tradingSession', 'btcusdt@kline_1m', '!markPrice@arr@1s'} == {'tradingSession', '!markPrice@arr@1s'}",
+            "E",
+            "E         Extra items in the left set:",
+            "E         'btcusdt@kline_1m'",
+            "E",
+            "E         Full diff:",
+            "E           {",
+            "E               '!markPrice@arr@1s',",
+            "E         +     'btcusdt@kline_1m',",
+            "E               'tradingSession',",
+            "E           }"
+          ]
+        },
+        {
+          "id": "tests/unit/vault/test_commands.py::test_python_dash_m_without_arguments_prints_usage_and_exits_2",
+          "kind": "failed",
+          "sha256": "b3f2e8145e9a733f7d83bbf17f02de6b7d985296c576a951be5545d60aa4015a",
+          "full_E_lines": [
+            "E       assert 1 == 2",
+            "E        +  where 1 = CompletedProcess(args=['/opt/venv/bin/python', '-m', 'trader.admin.vault'], returncode=1, stdout='', stderr='Traceback (most recent call last):\\n  File \"<frozen runpy>\", line N, in _run_module_as_main\\n  File \"<frozen runpy>\", line N, in _run_code\\n  File \"/work/src/trader/admin/vault/__main__.py\", line N, in <module>\\n    from trader.admin.vault.windows import WindowsVault\\n  File \"/work/src/trader/admin/vault/windows.py\", line N, in <module>\\n    import pywintypes  # type: ignore[import-untyped]\\n    ^^^^^^^^^^^^^^^^^\\nModuleNotFoundError: No module named \\'pywintypes\\'\\n').returncode"
+          ]
+        },
+        {
+          "id": "tests/unit/vault/test_commands.py::test_python_dash_m_refuses_a_secret_from_a_pipe_and_stores_nothing",
+          "kind": "failed",
+          "sha256": "26afff6cfafc639ab2fc7dc5ff71460ac13a5f7cd7745b55f9d9a97588bf6b88",
+          "full_E_lines": [
+            "E       assert 'interactive console' in 'Traceback (most recent call last):\\n  File \"<frozen runpy>\", line N, in _run_module_as_main\\n  File \"<frozen runpy>\", line N, in _run_code\\n  File \"/work/src/trader/admin/vault/__main__.py\", line N, in <module>\\n    from trader.admin.vault.windows import WindowsVault\\n  File \"/work/src/trader/admin/vault/windows.py\", line N, in <module>\\n    import pywintypes  # type: ignore[import-untyped]\\n    ^^^^^^^^^^^^^^^^^\\nModuleNotFoundError: No module named \\'pywintypes\\'\\n'",
+            "E        +  where 'Traceback (most recent call last):\\n  File \"<frozen runpy>\", line N, in _run_module_as_main\\n  File \"<frozen runpy>\", line N, in _run_code\\n  File \"/work/src/trader/admin/vault/__main__.py\", line N, in <module>\\n    from trader.admin.vault.windows import WindowsVault\\n  File \"/work/src/trader/admin/vault/windows.py\", line N, in <module>\\n    import pywintypes  # type: ignore[import-untyped]\\n    ^^^^^^^^^^^^^^^^^\\nModuleNotFoundError: No module named \\'pywintypes\\'\\n' = CompletedProcess(args=['/opt/venv/bin/python', '-m', 'trader.admin.vault', 'secret', 'set', 'pipe_refusal_probe'], returncode=1, stdout='', stderr='Traceback (most recent call last):\\n  File \"<frozen runpy>\", line N, in _run_module_as_main\\n  File \"<frozen runpy>\", line N, in _run_code\\n  File \"/work/src/trader/admin/vault/__main__.py\", line N, in <module>\\n    from trader.admin.vault.windows import WindowsVault\\n  File \"/work/src/trader/admin/vault/windows.py\", line N, in <module>\\n    import pywintypes  # type: ignore[import-untyped]\\n    ^^^^^^^^^^^^^^^^^\\nModuleNotFoundError: No module named \\'pywintypes\\'\\n').stderr"
+          ]
+        },
+        {
+          "id": "tests/unit/vault/test_commands.py::test_main_runs_a_command_with_the_pieces_it_composes",
+          "kind": "failed",
+          "sha256": "4077f6eeaa6cbf2d719b48a06b56bf6d1cea648d223022391537badf6e0f73c1",
+          "full_E_lines": [
+            "E   ModuleNotFoundError: No module named 'pywintypes'"
+          ]
+        },
+        {
+          "id": "tests/unit/vault/test_commands.py::test_main_without_a_terminal_stores_nothing",
+          "kind": "failed",
+          "sha256": "4077f6eeaa6cbf2d719b48a06b56bf6d1cea648d223022391537badf6e0f73c1",
+          "full_E_lines": [
+            "E   ModuleNotFoundError: No module named 'pywintypes'"
+          ]
+        }
+      ]
+    }
+  },
+  "tools": {
+    "snapshot": {
+      "exit": 0,
+      "seconds": 2.9,
+      "tail": "{\"files\": 967, \"directories\": 114, \"skipped\": 0}",
+      "files": 967,
+      "directories": 114,
+      "skipped": 0
+    },
+    "install": {
+      "exit": 0,
+      "seconds": 3.2,
+      "tail": ""
+    },
+    "ruff-check": {
+      "exit": 0,
+      "seconds": 0.1,
+      "tail": "All checks passed!"
+    },
+    "ruff-format": {
+      "exit": 0,
+      "seconds": 0.0,
+      "tail": "756 files already formatted"
+    },
+    "mypy": {
+      "exit": 1,
+      "seconds": 2.3,
+      "tail": "src/trader/admin/vault/console.py:78: error: Statement is unreachable  [unreachable]\nsrc/trader/admin/vault/console.py:79: error: Name \"msvcrt\" is not defined  [name-defined]\ntests/unit/vault/test_windows_real.py:23: error: Statement is unreachable  [unreachable]\ntests/unit/vault/test_windows_real.py:23: note: Error code \"unreachable\" not covered by \"type: ignore[import-untyped]\" comment\ntests/unit/vault/test_windows_real.py:67: error: Unused \"type: ignore\" comment  [unused-ignore]\ntests/unit/vault/test_windows_real.py:189: error: Unused \"type: ignore\" comment  [unused-ignore]\ntests/unit/vault/test_windows_real.py:211: error: Unused \"type: ignore\" comment  [unused-ignore]\nFound 6 errors in 2 files (checked 738 source files)",
+      "errors": [
+        {
+          "file": "src/trader/admin/vault/console.py",
+          "line": 78,
+          "code": "unreachable",
+          "message": "Statement is unreachable"
+        },
+        {
+          "file": "src/trader/admin/vault/console.py",
+          "line": 79,
+          "code": "name-defined",
+          "message": "Name \"msvcrt\" is not defined"
+        },
+        {
+          "file": "tests/unit/vault/test_windows_real.py",
+          "line": 23,
+          "code": "unreachable",
+          "message": "Statement is unreachable"
+        },
+        {
+          "file": "tests/unit/vault/test_windows_real.py",
+          "line": 67,
+          "code": "unused-ignore",
+          "message": "Unused \"type: ignore\" comment"
+        },
+        {
+          "file": "tests/unit/vault/test_windows_real.py",
+          "line": 189,
+          "code": "unused-ignore",
+          "message": "Unused \"type: ignore\" comment"
+        },
+        {
+          "file": "tests/unit/vault/test_windows_real.py",
+          "line": 211,
+          "code": "unused-ignore",
+          "message": "Unused \"type: ignore\" comment"
+        }
+      ]
+    },
+    "lint-imports": {
+      "exit": 0,
+      "seconds": 0.6,
+      "tail": "\n\u2554\u2550\u2550\u2557\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u25b6\u2554\u2557 \u2554\u2557      \u2554\u2557\u25c0\u2500\u2500\u2500\u2510\n\u255a\u2563\u2560\u255d\u25c0\u2500\u2500\u2500\u2500\u2500\u2510  \u2554\u255d\u255a\u2557\u2551\u2551\u2500\u2500\u2500\u2500\u25b6\u2554\u255d\u255a\u2557   \u2502\n \u2551\u2551   \u2554\u2550\u2550\u2566\u2550\u2550\u2566\u2569\u2557\u2554\u255d\u2551\u2551  \u2554\u2566\u2550\u2569\u2557\u2554\u255d\u2554\u2550\u2566\u2550\u2550\u2557\n \u2551\u2551\u2554\u2550\u2550\u2563\u2554\u2557\u2551\u2554\u2557\u2551\u2554\u2563\u2551 \u2551\u2551 \u2554\u256c\u2563\u2554\u2557\u2551\u2551 \u2551\u2502\u2551\u2554\u2550\u255d\n\u2554\u2563\u2560\u2563\u2551\u2551\u2551\u255a\u255d\u2551\u255a\u255d\u2551\u2551\u2551\u255a\u2557\u2551\u255a\u2550\u255d\u2551\u2551\u2551\u2551\u2551\u255a\u2557\u2551\u2550\u2563\u2551\n\u255a\u2550\u2550\u2569\u2569\u2569\u2563\u2554\u2550\u2569\u2550\u2550\u2569\u255d\u255a\u2550\u255d\u255a\u2550\u2550\u2550\u2569\u2569\u255d\u255a\u2569\u2550\u2569\u2569\u2550\u2569\u255d\n  \u2514\u2500\u2500\u25b6\u2551\u2551                    \u25b2 \n      \u255a\u255d\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2518\n\n\n---------\nContracts\n---------\n\nAnalyzed 300 files, 2257 dependencies.\n--------------------------------------\n\nAR-R-01: satellite processes never import the process core KEPT\nAR-R-01: satellite processes do not import each other KEPT\nAR-D-01: trader_domain (L0) imports no other project package KEPT\nSW-4: shim, harness, lab and the shared domain never import a database library KEPT\nAR-B-01: satellite processes and the shared domain hold no credentials KEPT\nAR-R-01: engines never import adapters KEPT\nAR-R-01: SQL lives in the store package only KEPT\nAR-B-01: only the admin package may reach the Credential Manager KEPT\nAR-D-01: core sub-packages form no import cycle KEPT\nAR-D-06: the Binance adapter reaches HTTP only through the HttpTransport seam KEPT\nAR-D-08: market data imports L0 ports, never adapters, admin or config KEPT\nAR-D-06: only the transport package speaks WebSocket KEPT\nAR-T-03: keyring is not used anywhere (CRED-04) KEPT\nAR-P-04: the risk engine imports no other core package and no satellite KEPT\nAR-D-06: the Bybit and OKX adapters reach HTTP only through the seam KEPT\nAR-D-06: the Bybit and OKX adapters do not speak WebSocket themselves KEPT\nAR-MV: the three venue adapters do not import each other KEPT\nAR-SB-01: the safe box imports no trader package KEPT\nAR-SB-02: no trader package imports the safe box KEPT\nAR-SB-03: outside the safe box nothing signs, seals or mails KEPT\n\nContracts: 20 kept, 0 broken."
+    },
+    "lock-verify": {
+      "exit": 0,
+      "seconds": 0.3,
+      "tail": "lock files: OK"
+    }
+  },
+  "ledger_raw_sha256": "0e2b85488931d7e807baaccea0b5aee5a41385072fa241c0f6e15efbd2ef59aa",
+  "ledger_boundary": {
+    "git_blob_sha256": "9146129d23ce8505a2020150d89f97bc03df794c28f8f8144d00fe64f28ba566",
+    "local_CRLF_to_Git_LF_only": true,
+    "ledger_edit_or_waiver": false
+  },
+  "prior_full0006_retained": {
+    "root_receipt_sha256": "097495cf70ff6b22c5a481f4a49ff080119abd7f6bc39b90d179afe66b6c1143",
+    "independent_receipt_sha256": "8f9497d024c95e4a4bc9270415e8e27468b157e58d3bab0dbc6d32185ede64e6",
+    "source_freeze_sha256": "bc4fd9aa3b379837bb9abe83ec64f15b4dab0a34ccb4acd7ee1b41672246f859",
+    "historical_accepted_GREEN": true,
+    "raw_all_retained_exact": true
+  },
+  "focused0001_retained": {
+    "independent_receipt_sha256": "603f9812e24a66ea8a38ad55b065b5b2f428fb6f24acb45b3c3b5a4b11bfa6bf",
+    "outcomes": {
+      "failed": 1,
+      "passed": 613
+    },
+    "verdict": "RED",
+    "focused_GREEN_claimed": false,
+    "initial376_assumption_not_reused": true
+  },
+  "original68": {
+    "manifest_sha256": "43d5c527421688ef574f4cd5cb31051d645305ff5a458a198e4317ed7525af8a",
+    "completed_comparison_sha256": "b20695e0733bd577d85d53a5bdd33fc19624ce9945786b7a958eb6dfe4df5c4b",
+    "file_count": 68,
+    "contexts": 8,
+    "limitation": "Original bytes rehashed and completed historical equality receipt retained. Actual pure domain/replay/R10 sources unchanged since independently accepted0006; no new pure test run or native final-admission compatibility claim."
+  },
+  "audit_errors": [],
+  "evidence_consistent": true,
+  "acceptance_eligible": false,
+  "conclusion": "RED/incomplete full evidence retained honestly; no StageA slice acceptance",
+  "remaining": "Configured-risk StageA source integration only. Full69/P01-P18, full policy, ENTRY/final admission, exchange-observed fees, durability, vault and whole R11 remain outside this component."
+}

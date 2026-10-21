@@ -1,0 +1,474 @@
+--- a/src/trader/risk/paper_config.py
++++ b/src/trader/risk/paper_config.py
+@@ -1,35 +1,39 @@
+ """Initial local paper-model custody on the existing nondurable memory root.
+ 
+-This module owns no FeeSource, reload, human authentication or ENTRY authority.
+-Its private native bridge is trusted composition plumbing, not a public DTO
+-publication API. All graph validation and native callbacks run off-lock.
++The native owner supplies configured PAPER/SIMULATION FeeSource values with
++original local activation times. These are model effects, not exchange fee
++observations. Detached reads grant no ENTRY authority; final publication checks
++the actual ACTIVE source on the same root. Reload and human authentication
++remain outside this module. Its private native bridge is trusted composition
++plumbing, not a public DTO publication API. Graph validation and native
++callbacks run off-lock.
+ """
+ 
+ from __future__ import annotations
+ 
+ import sys
+ from dataclasses import dataclass, fields, is_dataclass
+ from decimal import Decimal
+ from enum import StrEnum
+ from types import (
+     FunctionType,
+     GetSetDescriptorType,
+     MappingProxyType,
+     MemberDescriptorType,
+     MethodType,
+     ModuleType,
+ )
+ from typing import TYPE_CHECKING, cast
+ 
+ from trader.risk.clock_source import _copy_clock_snapshot
+ from trader_domain import clock_plan as _clock_plan_module
+ from trader_domain.clock import (
+     NS_PER_MS,
+     ClockBracketRead,
+     ClockOffsetSnapshot,
+     ClockOffsetState,
+     OffsetReason,
+     SystemClock,
+ )
+ from trader_domain.clock_plan import (
+     ClockDependency,
+@@ -480,60 +484,61 @@
+                 )
+         guards.extend((namespace, name, namespace.get(name, _NATIVE_ABSENT)) for name in names)
+     module_namespace = globals()
+     helper_names: tuple[str, ...] = (
+         "_NATIVE_ABSENT",
+         "cast",
+         "MappingProxyType",
+         "_BOOKS",
+         "_core_current",
+         "_state",
+         "_slots",
+         "_coordinate",
+         "_replace_books",
+         "_install_state",
+         "_active",
+         "PaperConfigCoordinate",
+         "PaperConfigClosure",
+         "_ConfigUnavailable",
+         "_ConfigActive",
+         "_ConfigClosed",
+         "_OwnerDispatch",
+     )
+     if positive:
+         helper_names += (
+             "_OWNER_DISPATCH_NATIVE",
+             "_NativeCompositionSeal",
+             "_native_composition_descriptor",
+             "_checked_composition",
+             "_native_record_current",
+             "_binding_current",
++            "_retained_model_links_current",
+             "_NativeBinding",
+             "_RiskSlotSnapshot",
+             "PaperRiskSelection",
+             "PaperRiskControls",
+             "PaperRiskKeyOrigin",
+             "PaperRiskRowOrigin",
+             "PAPER_RISK_KEYS",
+             "MemberDescriptorType",
+             "_RISK_SELECTION_FIELDS",
+             "_FEE_SELECTION_FIELDS",
+             "_capture_fee_slots",
+             "PaperFeeSelection",
+             "PaperConfigKeyOrigin",
+             "PaperConfigRowOrigin",
+             "copy_paper_fee_selection",
+             "paper_fee_model_record",
+             "FeeRates",
+             "InstrumentKey",
+             "require_binance_segment",
+             "_RISK_CONTROL_FIELDS",
+             "_RISK_ORIGIN_FIELDS",
+             "_risk_slot_rows",
+             "_capture_risk_slots",
+             "_risk_slots_current",
+             "copy_paper_risk_selection",
+             "same_paper_risk_selection",
+             "_native_validate",
+             "_check_owner_dispatch",
+             "_READ_BRACKET",
+             "_CHECK_PLAN",
+@@ -733,114 +738,153 @@
+             raise TypeError("native configuration links require native dictionaries and text")
+     binding = _NativeBinding(
+         load,
+         seal,
+         load.producer,
+         load.invocation,
+         load.terminal,
+         load.loader_result,
+         load.genesis,
+         load.selection,
+         load.risk_selection,
+         load.clock,
+         load.validate,
+         load.identity_links,
+         load.identity_storages,
+         seal.producer_type,
+         seal.validate,
+         seal.dict_descriptor,
+         tuple((row, row.storage, row.name, row.expected) for row in load.identity_links),
+         tuple(
+             (row, row.owner, row.kind, cast("GetSetDescriptorType", row.descriptor), row.storage)
+             for row in load.identity_storages
+         ),
+         _capture_risk_slots(load.risk_selection, load.selection),
+     )
+     if not _binding_current(binding):
+         raise PaperConfigurationUnavailable("native configuration identity changed")
+     return binding
+ 
+ 
+-def _binding_current(binding: _NativeBinding) -> bool:
+-    """Compare original fields before using the independently held native cutset."""
++def _retained_model_links_current(
++    binding: _NativeBinding, producer_storage: dict[str, object]
++) -> bool:
++    """Recognize only the original producer's two completed lifecycle links."""
++    alive_links, stage_links = 0, 0
++    for link, link_storage, name, expected in binding.links:
++        if (
++            link.storage is not link_storage
++            or link.name is not name
++            or link.expected is not expected
++        ):
++            return False
++        current = link_storage.get(name, _NATIVE_ABSENT)
++        if link_storage is producer_storage and name == "alive":
++            if expected is not True or current is not False:
++                return False
++            alive_links += 1
++        elif link_storage is producer_storage and name == "stage":
++            if (
++                type(expected) is not str
++                or expected != "COMPLETE"
++                or type(current) is not str
++                or current != "ENDED"
++            ):
++                return False
++            stage_links += 1
++        elif current is not expected:
++            return False
++    return alive_links == 1 and stage_links == 1
++
++
++def _binding_current(binding: _NativeBinding, *, retained_model: bool = False) -> bool:
++    """Check initial invocation or the retained model's exact native cutset.
++
++    The retained mode recognizes the two original producer lifecycle links after
++    the installed native finalizer. The False/ENDED pair is not an execution
++    receipt against arbitrary rewriting of private storage. All other original
++    fields, link records and storage associations remain exact.
++    """
+     load = binding.load
+     if (
+         load.composition is not binding.composition
+         or load.producer is not binding.producer
+         or load.invocation is not binding.invocation
+         or load.terminal is not binding.terminal
+         or load.loader_result is not binding.loader_result
+         or load.genesis is not binding.genesis
+         or load.selection is not binding.selection
+         or load.risk_selection is not binding.risk_selection
+         or load.clock is not binding.clock
+         or load.validate is not binding.validate
+         or load.identity_links is not binding.identity_links
+         or load.identity_storages is not binding.identity_storages
+     ):
+         return False
+     seal = binding.composition
+     if (
+         seal.producer_type is not binding.producer_type
+         or seal.validate is not binding.validator
+         or seal.dict_descriptor is not binding.dict_descriptor
+         or type(binding.producer) is not binding.producer_type
+     ):
+         return False
+     producer_storage: object = binding.dict_descriptor.__get__(
+         binding.producer, binding.producer_type
+     )
+     if (
+         type(producer_storage) is not dict
+         or producer_storage.get("_binding", _NATIVE_ABSENT) is not load
+         or not _risk_slots_current(binding.risk_slots)
+     ):
+         return False
+     for row, owner, kind, descriptor, storage in binding.storages:
+         if (
+             row.owner is not owner
+             or row.kind is not kind
+             or row.descriptor is not descriptor
+             or row.storage is not storage
+             or type(owner) is not kind
+             or descriptor.__get__(owner, kind) is not storage
+         ):
+             return False
+-    for link, link_storage, name, expected in binding.links:
+-        if (
+-            link.storage is not link_storage
+-            or link.name is not name
+-            or link.expected is not expected
+-            or link_storage.get(name, _NATIVE_ABSENT) is not expected
+-        ):
+-            return False
+-    return True
++
++    if not retained_model:
++        for link, link_storage, name, expected in binding.links:
++            if (
++                link.storage is not link_storage
++                or link.name is not name
++                or link.expected is not expected
++                or link_storage.get(name, _NATIVE_ABSENT) is not expected
++            ):
++                return False
++    return _retained_model_links_current(binding, producer_storage) if retained_model else True
+ 
+ 
+ def _copy_payload(
+     original: PaperConfigActivationPayload,
+     risk_copier: Callable[[PaperRiskSelection], PaperRiskSelection],
+ ) -> PaperConfigActivationPayload:
+     raw = _record(original, PaperConfigActivationPayload)
+     selection = copy_paper_fee_selection(cast("PaperFeeSelection", raw["selection"]))
+     risk_selection = risk_copier(cast("PaperRiskSelection", raw["risk_selection"]))
+     genesis = copy_virtual_genesis(original.genesis)
+     seed = copy_virtual_account_config(
+         VirtualAccountConfig(
+             book=selection.book,
+             starting_equity_usd=genesis.starting_equity_usd,
+             origin=original.seed_origin,
+         )
+     ).origin
+     coordinates = tuple(
+         copy_paper_config_coordinate(cast("PaperConfigCoordinate", raw[name]))
+         for name in ("genesis_before", "genesis_after", "before", "after")
+     )
+     if (
+         genesis.book is not selection.book
+         or risk_selection.book is not selection.book
+         or any(row.book is not selection.book for row in coordinates)
+     ):
+         raise ValueError("paper configuration originals must belong to one exact virtual book")
+     if coordinates[2] != coordinates[3]:
+         raise ValueError("configuration-only activation leaves its financial coordinate unchanged")
+     if type(raw["clock_source"]) is not VenueId or original.clock_source is not VenueId.BINANCE:
+@@ -1230,61 +1274,61 @@
+             if repository._root is not base or not _binding_current(binding):  # noqa: SLF001
+                 raise PaperConfigurationUnavailable("native configuration registration is stale")
+             self._load, self._binding, self._selection = load, binding, selection
+             repository._root = candidate  # noqa: SLF001 - one registration publication
+ 
+     @_hold_owner_core
+     def _fee_current(
+         self,
+         core_check: Callable[[_CoreGuards], bool],
+         root: _Root,
+         active: _ConfigActive,
+         slots: tuple[_RiskSlotSnapshot, ...],
+     ) -> bool:
+         """Bounded original identities only; usable under the existing final CAS.
+ 
+         The held private check operation constructs slots off-lock; callers
+         cannot supply this table to commit or donate a positive source.
+         """
+         if not core_check(self._core_guards):
+             return False
+         binding = self._binding
+         if (
+             type(root) is not self._shells.root
+             or type(active) is not _ConfigActive
+             or self._repository._root is not root  # noqa: SLF001 - held same-root integration
+             or self._repository._paper_configurations.get(self._book) is not self  # noqa: SLF001 - actual fixed owner
+             or self._dispatch is not self._shells.dispatch
+             or type(binding) is not _NativeBinding
+             or type(self._load) is not _NativePaperConfigLoad
+             or binding.load is not self._load
+-            or not _binding_current(binding)
++            or not _binding_current(binding, retained_model=True)
+             or not _risk_slots_current(slots)
+         ):
+             return False
+         current = root.books.get(self._book)
+         if current is None or type(current.virtual) is not self._shells.virtual_class:
+             return False
+         virtual = current.virtual
+         association = active.prepared_association
+         if (
+             type(association) is not _PreparedAssociation
+             or type(association.virtual) is not self._shells.virtual_class
+         ):
+             return False
+         return (
+             _state(virtual) is active
+             and active.registration is self._load is binding.load
+             and association.registration is self._load
+             and association.binding is binding
+             and binding.genesis is virtual.receipt
+             and association.virtual.receipt is virtual.receipt
+         )
+ 
+     @_hold_owner_core
+     def _check_fee_model(
+         self,
+         core_check: Callable[[_CoreGuards], bool],
+         root: _Root,
+         selection: PaperFeeSelection,
+         effective_at_utc_ns: int,
+         fees: tuple[FeeRates, ...],
+@@ -1330,66 +1374,68 @@
+         owned = copy_paper_fee_selection(payload.selection)
+         if self._selection is None or self._binding is None:
+             raise PaperConfigurationUnavailable("owned fee model original selection is absent")
+         # These finite records validate and copy full histories off-lock only.
+         original = paper_fee_model_record(self._selection, final_time.activation_utc_ns)
+         if (
+             paper_fee_model_record(owned, final_time.activation_utc_ns) != original
+             or paper_fee_model_record(self._binding.selection, final_time.activation_utc_ns)
+             != original
+             or paper_fee_model_record(selection, effective_at_utc_ns) != original
+         ):
+             raise PaperConfigurationUnavailable("declared fees differ from the actual owned model")
+         for row in fees:
+             if type(row) is not FeeRates:
+                 raise PaperConfigurationUnavailable("owned fee model needs exact keyed fee rows")
+             require_binance_segment(row.venue)
+             if (
+                 row.maker_rate != owned.maker_rate
+                 or row.taker_rate != owned.taker_rate
+                 or row.as_of_utc_ns != final_time.activation_utc_ns
+             ):
+                 raise PaperConfigurationUnavailable("fee table differs from the actual owned model")
+         if not self._fee_current(root, active, slots):
+             raise PaperConfigurationUnavailable("owned fee model changed during validation")
+         return active, slots
+ 
+     @_hold_owner_core
+     def fee_rates(
+         self, core_check: Callable[[_CoreGuards], bool], key: InstrumentKey
+     ) -> FeeRates | None:
+-        """Read the original local model time, never refresh a clock or loader.
+-
+-        The returned detached values are historical. Only a held native
+-        operation and the same-root commit can bind them to a current source.
+-        Changed native class/owner storage may raise the existing
+-        PaperConfigurationUnavailable during decorator preflight.
++        """Return detached configured rates at their original local activation effect.
++
++        as_of_utc_ns retains that effect T, without a numeric expiration or an
++        exchange observation claim. Reads require the actual ACTIVE configuration
++        and retained native association; sticky closure makes them unavailable.
++        The same-root commit checks the actual source again before publication.
++        No clock, loader or exchange fee tier is refreshed. Changed native
++        class/owner storage may raise PaperConfigurationUnavailable in preflight.
+         """
+         if not core_check(self._core_guards) or type(key) is not InstrumentKey:
+             return None
+         try:
+             require_binance_segment(key.segment)
+             InstrumentKey(key.segment, key.symbol)
+             root = self._repository._capture_root()  # noqa: SLF001 - pointer capture only
+             current = root.books[self._book]
+             if type(current.virtual) is not self._shells.virtual_class:
+                 return None
+             active = _state(current.virtual)
+             if type(active) is not _ConfigActive:
+                 return None
+             selection = copy_paper_fee_selection(active.activation.payload.selection)
+             effective = active.activation.final_time.activation_utc_ns
+             state, slots = self._check_fee_model(root, selection, effective, ())
+             result = FeeRates(
+                 symbol=key.symbol,
+                 venue=key.segment,
+                 maker_rate=selection.maker_rate,
+                 taker_rate=selection.taker_rate,
+                 as_of_utc_ns=effective,
+             )
+             if not self._fee_current(root, state, slots):
+                 return None
+         except (AttributeError, KeyError, TypeError, ValueError, PaperConfigurationUnavailable):
+             return None
+         else:
+             return result
+ 
+--- a/src/trader/admin/ctl/virtual_account.py
++++ b/src/trader/admin/ctl/virtual_account.py
+@@ -1174,60 +1174,61 @@
+             "PaperRiskSelection",
+             "PaperRiskControls",
+             "PaperRiskKeyOrigin",
+             "PaperRiskRowOrigin",
+             "MemberDescriptorType",
+             "_MODEL_ALLOCATOR",
+             "_BASE_MODEL_FIELDS_SET_DESCRIPTOR",
+             "_BASE_MODEL_EXTRA_DESCRIPTOR",
+             "_BASE_MODEL_PRIVATE_DESCRIPTOR",
+         ),
+     ),
+     (
+         _paper_config_module.__dict__,
+         (
+             "_OWNER_DISPATCH_NATIVE",
+             "_OwnerDispatch",
+             "PaperRiskSelection",
+             "PaperRiskControls",
+             "PaperRiskKeyOrigin",
+             "PaperRiskRowOrigin",
+             "PAPER_RISK_KEYS",
+             "copy_paper_risk_selection",
+             "same_paper_risk_selection",
+             "_RiskSlotSnapshot",
+             "_risk_slot_rows",
+             "_capture_risk_slots",
+             "_risk_slots_current",
+             "_RISK_SELECTION_FIELDS",
+             "_FEE_SELECTION_FIELDS",
+             "_capture_fee_slots",
++            "_retained_model_links_current",
+             "PaperFeeSelection",
+             "PaperConfigKeyOrigin",
+             "PaperConfigRowOrigin",
+             "copy_paper_fee_selection",
+             "paper_fee_model_record",
+             "FeeRates",
+             "InstrumentKey",
+             "require_binance_segment",
+             "_RISK_CONTROL_FIELDS",
+             "_RISK_ORIGIN_FIELDS",
+             "MemberDescriptorType",
+             "_copy_retained_paper_risk_selection",
+             "_copy_payload",
+             "_make_activation_copier",
+             "_make_payload_copier",
+         ),
+     ),
+     (
+         _settings_module.__dict__,
+         (
+             "build_settings",
+             "default_registry",
+             "_current_value",
+             "_check_row",
+             "_check_class_a_row",
+             "_apply_defaults",
+             "check_consistency",
+             "directories_within",
+         ),
+     ),

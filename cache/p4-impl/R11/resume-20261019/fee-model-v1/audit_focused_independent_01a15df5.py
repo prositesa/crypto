@@ -21,6 +21,8 @@ INITIAL_FREEZE = "11f6c03ce70d73cd1e98134d5f755632463367a298673ca884227b70ac736f
 INITIAL_REVIEW = "cecd593dcbc8902c9a87fffa4d06091d8e43f0d196f732c259a085ed29ac70da"
 ADMIN = "src/trader/admin/ctl/virtual_account.py"
 REVIEWED_ADMIN = "df25a0d0d6625d0fd29a98534a75c37242e52adb1571ca11c8a4c7742111bd35"
+CONFIG = "src/trader/risk/paper_config.py"
+NATIVE_TEST = "tests/unit/ctl/test_paper_fee_wiring.py"
 NEW_TESTS = {"tests/unit/risk/test_paper_fee_model.py": 25,
              "tests/unit/ctl/test_paper_fee_wiring.py": 20}
 SELECTORS = ["tests/unit/" + name for name in (
@@ -93,12 +95,21 @@ def raw_failure_lines(text, failure):
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--run", required=True)
-    parser.add_argument("--scope", choices=("initial", "ctl-repair"), default="initial")
+    parser.add_argument("--scope", choices=("initial", "ctl-repair", "retained-repair"), default="initial")
+    parser.add_argument("--expected-native-cases", type=int, default=20)
+    parser.add_argument("--expected-collected-cases", type=int)
+    parser.add_argument("--reviewed-config-sha256")
+    parser.add_argument("--reviewed-admin-sha256")
     parser.add_argument("--freeze", default="focused-before.json")
     parser.add_argument("--freeze-sha256", default="11f6c03ce70d73cd1e98134d5f755632463367a298673ca884227b70ac736f55")
     parser.add_argument("--out", required=True)
     args = parser.parse_args()
-    selectors = REPAIR_SELECTORS if args.scope == "ctl-repair" else SELECTORS
+    selectors = REPAIR_SELECTORS if args.scope != "initial" else SELECTORS
+    if args.scope == "retained-repair" and not (
+        args.expected_native_cases == 28 and args.expected_collected_cases == 173
+        and args.reviewed_config_sha256 and args.reviewed_admin_sha256
+    ):
+        raise ValueError("retained repair requires independently reviewed source hashes and exact28 native/173 ctl case expectations")
     if not re.fullmatch(r"run-\d{4}", args.run):
         raise ValueError("explicit completed run-NNNN required; no polling/latest selection")
     output = (HERE / args.out).resolve()
@@ -123,7 +134,8 @@ def main():
     need(git("rev-parse", "HEAD") == freeze["head"], "current HEAD equals launch freeze")
     need(freeze["head"] == freeze["origin"], "published claim head/origin")
     case_counts = {name: count_cases(ROOT / name) for name in NEW_TESTS}
-    need({n: row["cases"] for n, row in case_counts.items()} == NEW_TESTS, "actual new AST cases25+20")
+    expected_cases = {**NEW_TESTS, NATIVE_TEST: args.expected_native_cases}
+    need({n: row["cases"] for n, row in case_counts.items()} == expected_cases, "actual new AST cases match explicit expectation")
 
     run = ROOT / ".cache/linux-gate/R11-MODEL-FEES" / args.run
     summary_bytes = (run / "summary.json").read_bytes()
@@ -149,6 +161,9 @@ def main():
     need(step["exit"] == report["exit_status"], "pytest process/report exit agreement")
     need(report["deselected"] == 0, "zero deselections", report["deselected"])
     need(not report["skips"] and report["outcomes"].get("skipped", 0) == 0, "zero focused skips", report["skips"])
+    if args.expected_collected_cases is not None:
+        need(sum(report["outcomes"].values()) == args.expected_collected_cases and report["outcomes"].get("collect", 0) == 0,
+             "all independently expected selected ctl cases collected", report["outcomes"])
     commands = [line for line in text.splitlines() if line.startswith("===== pytest-B:")]
     need(len(commands) == 1, "one exact pytest command")
     command = commands[0] if len(commands) == 1 else ""
@@ -197,11 +212,17 @@ def main():
     compatibility_source_changes = [n for n in comparison_pins if pins.get(n) != comparison_pins[n]]
     need(set(comparison_pins) == set(pins), "original comparison exact source path set")
     prior_review = None
-    if args.scope == "ctl-repair":
-        need(compatibility_source_changes == [ADMIN], "sole repair source delta is admin literal relocation", compatibility_source_changes)
-        need(pins[ADMIN] == REVIEWED_ADMIN, "repaired admin exact reviewed app-v7 bytes")
-        need(sha((HERE / "app-candidates-v7/trader/admin/ctl/virtual_account.py").read_bytes()) == REVIEWED_ADMIN,
-             "retained reviewed admin candidate hash")
+    if args.scope != "initial":
+        if args.scope == "ctl-repair":
+            need(compatibility_source_changes == [ADMIN], "sole repair source delta is admin literal relocation", compatibility_source_changes)
+            need(pins[ADMIN] == REVIEWED_ADMIN, "repaired admin exact reviewed app-v7 bytes")
+            need(sha((HERE / "app-candidates-v7/trader/admin/ctl/virtual_account.py").read_bytes()) == REVIEWED_ADMIN,
+                 "retained reviewed admin candidate hash")
+        else:
+            need(set(compatibility_source_changes) == {ADMIN, CONFIG, NATIVE_TEST},
+                 "retained repair source deltas only reviewed app/admin and native regression test", compatibility_source_changes)
+            need(pins[CONFIG] == args.reviewed_config_sha256 and pins[ADMIN] == args.reviewed_admin_sha256,
+                 "actual retained repair sources exact explicitly reviewed candidates")
         initial_freeze_bytes = (HERE / "focused-before.json").read_bytes()
         initial_freeze = json.loads(initial_freeze_bytes)
         need(sha(initial_freeze_bytes) == INITIAL_FREEZE and initial_freeze["pins"] == comparison_pins,
@@ -236,13 +257,13 @@ def main():
         "snapshot_files": snapshot["files"], "extra_ignored_snapshot_raw_bytes_not_claimed": True,
         "audit_scope": args.scope, "command": command, "selectors": selectors, "outcomes": report["outcomes"], "exit_status": report["exit_status"],
         "deselected": report["deselected"], "skips": report["skips"], "failures": failures,
-        "new_cases_actual_source_AST": case_counts,
+        "new_cases_actual_source_AST": case_counts, "independently_expected_new_cases": expected_cases,
         "all_selected_modules_completed": complete, "new_native_module_collection_failed": native_collection_failed,
         "prior257_reuse": None if prior_review is None else {
             "independent_receipt_sha256": INITIAL_REVIEW, "retained_outcomes": prior_review["outcomes"],
             "unchanged_risk_module_selectors": [n for n in SELECTORS if n not in REPAIR_SELECTORS],
-            "sole_source_delta": {ADMIN: {"prior": comparison_pins[ADMIN], "repair": pins[ADMIN]}},
-            "limitation": "257 successful risk cases are retained from the honest prior RED run, not rerun after admin-only guard-row relocation. This restricted repair is not a single nine-module run or full gate. No failed financial setup implies a passed financial oracle."},
+            "source_deltas": {n: {"prior": comparison_pins[n], "repair": pins[n]} for n in compatibility_source_changes},
+            "limitation": "257 successful risk cases are retained from the honest prior RED run, not rerun against subsequent app-private lifecycle/admin repair. Pure domain and risk helper bytes are unchanged. This restricted repair is not a single nine-module run or full gate. No failed financial setup implies a passed financial oracle."},
         "original68": {"root_execution_receipt_sha256": sha(compatibility_bytes), "manifest_sha256": sha(manifest_bytes),
             "context_count": 8, "file_count": 68, "retained_files_and_reported_observed_hashes": compatibility_rows,
             "execution_source_deltas_since_comparison": compatibility_source_changes,

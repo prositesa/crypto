@@ -1,41 +1,20 @@
-complex-structure: `_make_configuration_reader` is too complex (21 > 12)
-    --> src\trader\admin\ctl\market_source.py:1081:5
-     |
-1081 | def _make_configuration_reader() -> Callable[
-     |     ^^^^^^^^^^^^^^^^^^^^^^^^^^
-1082 |     ["MemoryRiskRepository", "_Root", RiskBook, RiskMethod | None], tuple[RiskMethod, Settings]
-1083 | ]:
-     |
+unsorted-imports: [*] Import block is un-sorted or un-formatted
+   --> src\trader\admin\ctl\market_source.py:103:5
+    |
+102 |   if TYPE_CHECKING:
+103 | /     from trader.risk.paper_config import _NativePaperConfigLoad
+104 | |     from trader.risk.market_source import OwnedMarketController
+105 | |     from trader.risk.memory_store import MemoryRiskRepository, _Root
+    | |____________________________________________________________________^
+help: Organize imports
+    |
+102 | if TYPE_CHECKING:
+    -     from trader.risk.paper_config import _NativePaperConfigLoad
+103 |     from trader.risk.market_source import OwnedMarketController
+104 |     from trader.risk.memory_store import MemoryRiskRepository, _Root
+105 +     from trader.risk.paper_config import _NativePaperConfigLoad
+106 |
+    |
 
-too-many-statements: Too many statements (60 > 50)
-    --> src\trader\admin\ctl\market_source.py:1081:5
-     |
-1081 | def _make_configuration_reader() -> Callable[
-     |     ^^^^^^^^^^^^^^^^^^^^^^^^^^
-1082 |     ["MemoryRiskRepository", "_Root", RiskBook, RiskMethod | None], tuple[RiskMethod, Settings]
-1083 | ]:
-     |
-
-too-many-branches: Too many branches (13 > 12)
-    --> src\trader\admin\ctl\market_source.py:1112:9
-     |
-1110 |             raise NativeStageAUnavailable("native configured method keys changed")
-1111 |
-1112 |     def configuration(
-     |         ^^^^^^^^^^^^^
-1113 |         repository: "MemoryRiskRepository",
-1114 |         root: "_Root",
-     |
-
-complex-structure: `configuration` is too complex (14 > 12)
-    --> src\trader\admin\ctl\market_source.py:1112:9
-     |
-1110 |             raise NativeStageAUnavailable("native configured method keys changed")
-1111 |
-1112 |     def configuration(
-     |         ^^^^^^^^^^^^^
-1113 |         repository: "MemoryRiskRepository",
-1114 |         root: "_Root",
-     |
-
-Found 4 errors.
+Found 1 error.
+[*] 1 fixable with the `--fix` option.

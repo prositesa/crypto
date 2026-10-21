@@ -1,0 +1,46 @@
+{
+  "status": "CLEAR_PORTABLE_VAULT_CONTRACT_CACHE_FOUNDATION",
+  "packet_sha256": "b3bcdf4e5e1baeec7977d31783bf434830ff8f7db3238ae8e8336d793f8e18c0",
+  "all24_candidate_original_and_raw_evidence_pins_exact": true,
+  "production2_whole_AST_namespace_import_docnames_and_documented_default_only": true,
+  "audit_repair": "Initial read-only test-count assertion included the explicitly changed memory-only fixture. Corrected count/AST scope to retained test functions; production2 full AST comparison already passed. No candidate/runtime changed.",
+  "retained_tests": {
+    "test_vault_contract.py": {
+      "retained_functions": 15,
+      "omitted_functions": [],
+      "retained_assertions": 28
+    },
+    "test_names.py": {
+      "retained_functions": 10,
+      "omitted_functions": [
+        "test_the_entry_name_pattern_is_the_one_the_configuration_uses_for_target_names"
+      ],
+      "retained_assertions": 11
+    }
+  },
+  "runtime": [
+    {
+      "machine": "x86_64",
+      "leg": "A",
+      "cases": 86
+    },
+    {
+      "machine": "x86_64",
+      "leg": "B",
+      "cases": 86
+    },
+    {
+      "machine": "aarch64",
+      "leg": "A",
+      "cases": 86
+    },
+    {
+      "machine": "aarch64",
+      "leg": "B",
+      "cases": 86
+    }
+  ],
+  "final3_statics_all0": true,
+  "review": "Read both complete production modules and all10 new portable controls. Vault/validators unchanged apart from own imports and documented Linux default; InMemoryVault remains an explicitly test-only fake retaining immutable bytes and no persistence. Old15 contract and10 names functions/assertions exact; config integration omission explicit.",
+  "limits": "No final whole combined foundations or actual safebox/MANIFEST/root selection, encrypted file format/writer/lock/rotation/mail/outage implementation or SI3 phase acceptance. Historical platform docstrings preserved for provenance."
+}

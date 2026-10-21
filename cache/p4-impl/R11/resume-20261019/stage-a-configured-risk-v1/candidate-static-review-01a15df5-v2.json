@@ -1,0 +1,108 @@
+{
+  "schema": "same-r11-stage-a-configured-risk-static-review-v2",
+  "status": "STATIC_ERRORS_RETAINED",
+  "python": "3.14.6 (tags/v3.14.6:c63aec6, Jun 10 2026, 10:26:10) [MSC v.1944 64 bit (AMD64)]",
+  "ast_compile_only": true,
+  "original_test_top_level_definitions_ast_exact": 14,
+  "first_candidate_test_top_level_definitions_ast_exact": 25,
+  "other_original_source_definitions_ast_exact": 14,
+  "added_tests": {
+    "test_native_stage_a_consumes_two_original_class_reads_without_another_method_factory": 1,
+    "test_native_stage_a_cannot_accept_equally_changed_original_and_active_methods": 2,
+    "test_native_stage_a_rechecks_private_configured_source_after_heavy_work": 4,
+    "test_native_stage_a_final_method_comparison_keeps_decimal_representation": 1,
+    "test_native_stage_a_rejects_actual_owner_instance_shadow_without_donor_call": 3,
+    "test_native_stage_a_refuses_changed_class_getter_without_donor_call": 1,
+    "test_native_stage_a_rejects_foreign_genuine_configuration_owner_before_read": 2,
+    "test_native_stage_a_normalizes_existing_owner_storage_preflight_without_descriptor_call": 1,
+    "test_native_stage_a_keeps_original_final_reader_when_module_alias_changes": 1,
+    "test_native_stage_a_refuses_consumed_method_key_before_hash_or_equality_callbacks": 1,
+    "test_native_stage_a_refuses_owner_storage_key_before_hash_or_equality_callbacks": 1,
+    "test_native_stage_a_refuses_native_proxy_registry_key_before_hash_or_equality_callbacks": 1,
+    "test_native_stage_a_refuses_changed_association_slot_without_descriptor_dispatch": 2
+  },
+  "added_case_count": 21,
+  "candidate_sha256": {
+    "src/trader/admin/ctl/market_source.py": "700dfaf86727f068c2198a6e676aa850f237b9593486a30302b8d1a7e9b87fc4",
+    "tests/unit/ctl/test_stage_a_wiring.py": "186923fa5e51844b60210b7d4f8ffbe9e3554013aab504101b0aa95d76c3139b"
+  },
+  "actual_sources_before_after_exact": {
+    "src/trader/admin/ctl/market_source.py": "3f6de276a399fd2563637d72e8bcd037c3b36ab8e2a0ef8aa16e5f2bce3793a6",
+    "tests/unit/ctl/test_stage_a_wiring.py": "55bce08d75627e8ccb7a0e8c3a7be7ad0b1be54c3932ec263feced4729f0f90c"
+  },
+  "checks": {
+    "ruff_0": {
+      "returncode": 1,
+      "args": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+        "-I",
+        "-m",
+        "ruff",
+        "check",
+        "--config",
+        "pyproject.toml",
+        "--stdin-filename",
+        "src/trader/admin/ctl/market_source.py",
+        "-"
+      ],
+      "stdout_sha256": "f25182df980dbb6763724b4fdf6a51d48a3d006800ceafcfd76c8930a323f501",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "ruff_1": {
+      "returncode": 0,
+      "args": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+        "-I",
+        "-m",
+        "ruff",
+        "check",
+        "--config",
+        "pyproject.toml",
+        "--stdin-filename",
+        "tests/unit/ctl/test_stage_a_wiring.py",
+        "-"
+      ],
+      "stdout_sha256": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "format": {
+      "returncode": 0,
+      "args": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+        "-I",
+        "-m",
+        "ruff",
+        "format",
+        "--check",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R11\\resume-20261019\\stage-a-configured-risk-v1\\candidates-v2\\src\\trader\\admin\\ctl\\market_source.py",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R11\\resume-20261019\\stage-a-configured-risk-v1\\candidates-v2\\tests\\unit\\ctl\\test_stage_a_wiring.py"
+      ],
+      "stdout_sha256": "3bc53bf3e981a98a34a852e175bf9b77af841edea74fca595d9aedcbaf9a4938",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "mypy": {
+      "returncode": 1,
+      "args": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+        "-I",
+        "-m",
+        "mypy",
+        "--cache-dir",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R11\\resume-20261019\\stage-a-configured-risk-v1\\mypy-cache",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R11\\resume-20261019\\stage-a-configured-risk-v1\\candidates-v2\\src\\trader\\admin\\ctl\\market_source.py",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R11\\resume-20261019\\stage-a-configured-risk-v1\\candidates-v2\\tests\\unit\\ctl\\test_stage_a_wiring.py"
+      ],
+      "stdout_sha256": "2bf8b66ea5f3e09fed15d68a45b5a70a5bef7028eb86d43914660d5d28326d30",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  },
+  "limitations": [
+    "No project imports or test execution.",
+    "Mypy checks candidate files against actual product imports, with no stubs, shadow-file overrides or API suppression.",
+    "Only these actual two source paths were byte-pinned here; root owns complete fullgate freezes/audits.",
+    "No runtime/source-origin/fullgate/native ENTRY acceptance claim.",
+    "Original financial oracle assertions and helpers remain AST-exact.",
+    "The primitive source method returns configured historical operands; no full policy, token, current ENTRY, 18P/69 or complete engine methods.",
+    "Registry callback controls cover the actual native dict-backed MappingProxyType and poisoned keys; no universal callback-free claim for foreign-backed proxy implementations or coordinated private-memory ABA."
+  ]
+}

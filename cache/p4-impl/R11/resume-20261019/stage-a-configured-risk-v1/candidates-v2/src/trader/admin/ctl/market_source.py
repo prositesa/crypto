@@ -1089,7 +1089,10 @@ def _make_configuration_reader() -> Callable[
     virtual_kind, active_kind, settings_kind = _OwnedVirtual, _ConfigActive, Settings
     virtual_config = vars(virtual_kind)["config"]
     active_registration = vars(active_kind)["registration"]
-    if type(virtual_config) is not MemberDescriptorType or type(active_registration) is not MemberDescriptorType:
+    if (
+        type(virtual_config) is not MemberDescriptorType
+        or type(active_registration) is not MemberDescriptorType
+    ):
         raise TypeError("native configured risk requires its original association slots")
     book_kind, registry_kind = RiskBook, MappingProxyType
     model_owner, method_kind = BaseModel, RiskMethod
@@ -1118,11 +1121,16 @@ def _make_configuration_reader() -> Callable[
         if type(virtual) is not virtual_kind or vars(virtual_kind)["config"] is not virtual_config:
             raise NativeStageAUnavailable("Stage A requires the actual active book configuration")
         active: object = virtual_config.__get__(virtual, virtual_kind)
-        if type(active) is not active_kind or vars(active_kind)["registration"] is not active_registration:
+        if (
+            type(active) is not active_kind
+            or vars(active_kind)["registration"] is not active_registration
+        ):
             raise NativeStageAUnavailable("Stage A active registration changed")
         registration = active_registration.__get__(active, active_kind)
         registry = repository._paper_configurations  # noqa: SLF001 - actual fixed native registry
-        if type(registry) is not registry_kind or any(type(key) is not book_kind for key in registry):
+        if type(registry) is not registry_kind or any(
+            type(key) is not book_kind for key in registry
+        ):
             raise NativeStageAUnavailable("Stage A configured owner registry changed")
         owner = registry.get(book)
         if (

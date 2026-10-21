@@ -1,0 +1,55 @@
+{
+  "schema": "guard-native-class-object-repair/v1",
+  "at": "2026-10-21T00:56:51.853Z",
+  "status": "CACHE_SOURCE_CANDIDATE_NOT_RUNTIME_ACCEPTED",
+  "before": {
+    "path": "C:/Users/NSDAA/CRYPTO/.cache/p4-impl/R11/resume-20261019/next-guard-source-native-class-repair-v1/before/src/trader/risk/paper_guard.py",
+    "bytes": 63822,
+    "sha256": "e4a4631a73313d0f6b2f946cea030cae3635e1092694d118db6094f51ffc9240"
+  },
+  "candidate": {
+    "path": "C:/Users/NSDAA/CRYPTO/.cache/p4-impl/R11/resume-20261019/next-guard-source-native-class-repair-v1/candidate/src/trader/risk/paper_guard.py",
+    "bytes": 63826,
+    "sha256": "f947ac6eb67f678a5bab863cd25eab9f1798bb4c8726c697b3cf1c248179fd36"
+  },
+  "onlyChange": {
+    "function": "_checked_load",
+    "before": "type(row.kind) is not type",
+    "after": "not isinstance(row.kind, type)",
+    "reverseByteProofExact": true,
+    "reason": "Native graph includes original Pydantic model class objects. Their metaclass subclasses type; exact-metaclass identity rejects those classes. Matches existing paper_config snapshot class-object validation."
+  },
+  "preserved": [
+    "GetSetDescriptorType ONLY for every storage row; no MemberDescriptorType or Python-defined __get__ accepted.",
+    "Descriptor __name__==__dict__, exact native dict storage and exactly one original producer storage.",
+    "Producer composition seal still GetSet-only, exact original native producer/class/validator.",
+    "Every independent load/row/link pointer snapshot, owner class identity and descriptor original-storage identity check.",
+    "All other source bytes, declarations and annotations unchanged."
+  ],
+  "evidence": {
+    "finding": "C:/Users/NSDAA/CRYPTO/.cache/p4-impl/R11/resume-20261019/next-guard-source-storage-diagnosis-v1/finding-v1.json",
+    "findingSha256": "93e22c297124184b7e9595020a5dbf5d708d9872ff82ff731baf1ae3f22bf85b",
+    "nativeModelStorage": {
+      "path": "src/trader/admin/ctl/virtual_account.py",
+      "sha256": "62508d11af72d04ef171a96eb9702122a0a6bb49b01b719d670bdcf0191ca84a",
+      "lines": "1412-1427: original RiskLimitSet/RiskMethod/FamilyLimits plus GetSet-only descriptor"
+    },
+    "existingConfig": {
+      "path": "src/trader/risk/paper_config.py",
+      "sha256": "fd60abb879c9ccc9c2d847d4288c344e9ddd836b30653718c07afce61597e4cb",
+      "lines": "668-677: isinstance(kind,type), GetSet-only descriptor"
+    }
+  },
+  "patch": {
+    "path": "C:/Users/NSDAA/CRYPTO/.cache/p4-impl/R11/resume-20261019/next-guard-source-native-class-repair-v1/class-object-fix.patch",
+    "sha256": "01ae92ced75a4f469396cd1aac457deb33c94de340d0c014f87a43972b9a7f0a"
+  },
+  "commonTestDisposition": "No fabricated positive native load or mirror-only class test added. Existing genuine native healthy tests are the meaningful owner-custody compatibility control; root will run one first before broader checks.",
+  "notPerformed": [
+    "No actual edits",
+    "No product imports/runtime/pytest",
+    "No Git/SYNC/HANDOFF/memory writes",
+    "No descriptor widening or resource/ledger changes"
+  ],
+  "featureAccepted": false
+}

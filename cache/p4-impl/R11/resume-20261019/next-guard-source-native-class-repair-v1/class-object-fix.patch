@@ -1,0 +1,13 @@
+--- a/src/trader/risk/paper_guard.py
++++ b/src/trader/risk/paper_guard.py
+@@ -884,9 +884,9 @@
+     for row in load.identity_storages:
+         _record(row, _NativeStorage)
+         if (
+-            type(row.kind) is not type
++            not isinstance(row.kind, type)
+             or type(row.descriptor) is not GetSetDescriptorType
+             or type(row.storage) is not dict
+             or row.descriptor.__name__ != "__dict__"
+         ):
+             raise TypeError("guard storage requires its native dictionary descriptor")

@@ -17,6 +17,9 @@ receipt = json.loads(receipt_path.read_bytes())
 assert receipt['status'] == 'GREEN_WITH_EXACT_UNCHANGED_KNOWN_DEBT'
 assert receipt['all960TrackedFilesExactBeforeDocumentation']
 assert (HERE / 'full-gate-independent-audit-v2.json').is_file()
+audit = json.loads((HERE / 'full-gate-independent-audit-v2.json').read_bytes())
+assert audit['independentAuditStatus'] == 'CLEAR_LEDGER_EXACT'
+assert audit['independentAuditFindings'] == [] and all(audit['checks'].values())
 counts = receipt['summary']['counts']['pytest-A']
 assert counts == receipt['summary']['counts']['pytest-B']
 passed = counts['passed']

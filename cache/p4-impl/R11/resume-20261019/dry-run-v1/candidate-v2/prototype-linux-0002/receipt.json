@@ -1,0 +1,77 @@
+{
+  "actualImageId": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+  "authoritativeLinuxGate": false,
+  "candidatePins": {
+    "engine.py": "50f7c4771c974e4131a4e24765c16999e1822b55705b07d53e6b56c447f6e419",
+    "test_engine_app.py": "d2c58ca87d2f845ad73b542ef46755998b46425591ad20ced1c93d7b99934d33"
+  },
+  "candidatePinsAfter": {
+    "engine.py": "50f7c4771c974e4131a4e24765c16999e1822b55705b07d53e6b56c447f6e419",
+    "test_engine_app.py": "d2c58ca87d2f845ad73b542ef46755998b46425591ad20ced1c93d7b99934d33"
+  },
+  "command": [
+    "docker",
+    "run",
+    "--rm",
+    "--init",
+    "--pull=never",
+    "--name",
+    "crypto-cache-preview-438b4a390fdf",
+    "--label",
+    "crypto.cache-preview.prototypeonly=true",
+    "--platform",
+    "linux/amd64",
+    "--network=none",
+    "--user",
+    "1000:1000",
+    "--read-only",
+    "--memory=384m",
+    "--memory-swap=384m",
+    "--cpus=0.5",
+    "--pids-limit=128",
+    "--tmpfs",
+    "/scratch:rw,nosuid,nodev,mode=1777,size=96m",
+    "--mount",
+    "type=bind,source=C:\\Users\\NSDAA\\CRYPTO,target=/src,readonly",
+    "--workdir",
+    "/scratch",
+    "--entrypoint",
+    "/opt/venv/bin/python",
+    "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+    "-I",
+    "-B",
+    "/src/.cache/p4-impl/R11/resume-20261019/dry-run-v1/candidate-v2/run_candidate_linux.py",
+    "--inside"
+  ],
+  "containerExit": 0,
+  "containerName": "crypto-cache-preview-438b4a390fdf",
+  "imageInspectCommand": [
+    "docker",
+    "image",
+    "inspect",
+    "trader-linux-test:c4c2f8cdce5c",
+    "--format",
+    "{{.Id}}"
+  ],
+  "imageInspectExit": 0,
+  "inner-result.jsonSha256": "5bafe876baa4866ead83efcfdcf9d296f44b91b0c8e9e196e1d285524953664f",
+  "kind": "UNADOPTED_CACHE_ONLY_LINUX_PROTOTYPE",
+  "noSourceOrGateSlotMutation": true,
+  "prototypeExpected30Pass": true,
+  "pytestReport": {
+    "deselected": 0,
+    "exit_status": 0,
+    "failures": [],
+    "outcomes": {
+      "passed": 30
+    },
+    "skips": {}
+  },
+  "requestedLocalImage": "trader-linux-test:c4c2f8cdce5c",
+  "resultMarkerCount": 1,
+  "rootSourceBytesUnchanged": true,
+  "runnerSha256": "519e5c23da109b039a85044d486ffcafedbccd7df8fc5f34a4556d99b65c3b50",
+  "stderr.txtSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "stdout.txtSha256": "d9cca044019424a16aef3aac9d307a823210530f119e39b27eb70590cff597c0",
+  "trackedCount": 961
+}

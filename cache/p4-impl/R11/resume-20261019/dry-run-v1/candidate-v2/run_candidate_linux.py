@@ -64,11 +64,6 @@ def inside() -> int:
     (scratch / "tmp").mkdir()
     tempfile.tempdir = str(scratch / "tmp")
     sys.path[:0] = [str(root / "src"), str(root)]
-    # Imported tests define properties, though this explicit module runs none.
-    # Keep any Hypothesis auxiliary storage under writable scratch by API.
-    from hypothesis.configuration import set_hypothesis_home_dir
-
-    set_hypothesis_home_dir(scratch / "hypothesis")
     import trader.risk
 
     spec = importlib.util.spec_from_file_location("trader.risk.engine", here / "engine.py")
@@ -79,6 +74,13 @@ def inside() -> int:
     trader.risk.engine = module
     spec.loader.exec_module(module)
     import pytest
+
+    class ScratchStorage:
+        def pytest_configure(self, config: object) -> None:
+            # Configure after pytest has installed its plugin assertion hooks.
+            from hypothesis.configuration import set_hypothesis_home_dir
+
+            set_hypothesis_home_dir(scratch / "hypothesis")
 
     report_path = scratch / "pytest-report.json"
     args = [
@@ -91,7 +93,7 @@ def inside() -> int:
         "--basetemp=" + str(scratch / "basetemp"),
         str(here / "test_engine_app.py"),
     ]
-    result = int(pytest.main(args))
+    result = int(pytest.main(args, plugins=[ScratchStorage()]))
     report = json.loads(report_path.read_text(encoding="utf-8")) if report_path.is_file() else None
     import resource
 

@@ -2,6 +2,7 @@
 import hashlib
 import json
 from pathlib import Path
+import runpy
 import subprocess
 import time
 
@@ -24,6 +25,10 @@ def main():
     pins = adoption['actual_expected969_pins']
     assert len(pins) == 969 and all(sha(ROOT/name) == digest for name,digest in pins.items())
     assert all(sha(Path(name)) == digest for name,digest in adoption['shared_memory_pins'].items())
+    extras = adoption['ignored_extra_file_pins_hash_only_no_config_content']
+    inventory = runpy.run_path(str(HERE.parent/'native-configured-binding-v1/observe_whole_freeze_v1.py'),run_name='metadata_only')['inventory']
+    assert inventory() == set(pins)|set(extras) and len(inventory()) == 970
+    assert all(sha(ROOT/name) == digest for name,digest in extras.items())
     existing = {name for name,row in bundle['paths'].items() if row['actual_preimage_sha256'] is not None}
     added = set(bundle['paths'])-existing
     assert len(existing) == 6 and len(added) == 1
@@ -38,6 +43,7 @@ def main():
     assert not before_path.exists()
     before = {'head':HEAD,'origin':HEAD,'status':status,'pins':pins,
         'shared_memory_pins':adoption['shared_memory_pins'],
+        'ignored_extra_file_pins_hash_only_no_config_content':extras,'expected_snapshot_inventory':970,
         'bundle_sha256':sha(bundle_path),'adoption_sha256':sha(adoption_path),
         'expected_passes':211,'label':'R11-GUARD-BINDING-ACTUAL211',
         'scope':'Actual seven adopted paths focus, no component/whole/R11 acceptance yet'}
@@ -63,6 +69,8 @@ def main():
         'command':command,'freeze_sha256':sha(before_path),
         'actual969_exact_before_after':all(sha(ROOT/name) == digest for name,digest in pins.items()),
         'same_existing_memory2_exact_before_after':all(sha(Path(name)) == digest for name,digest in before['shared_memory_pins'].items()),
+        'snapshot_inventory970_exact_after':inventory() == set(pins)|set(extras) and len(inventory()) == 970,
+        'hash_only_ignored_extra_exact_after':all(sha(ROOT/name) == digest for name,digest in extras.items()),
         'head_origin_status_unchanged':git('rev-parse','HEAD') == git('rev-parse','origin/main') == HEAD and git('status','--porcelain') == status,
         'tb_line_rationale':'Existing configured-source repr OOM evidence; presentation only, no assertion/filter/resource/ledger relaxation. No maxfail/deselection. Whole gate still uses its original defaults.',
         'raw_audit_required_before_acceptance':True,'whole_gate_or_full_R11_acceptance':False}

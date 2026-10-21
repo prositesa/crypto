@@ -13,6 +13,8 @@ paths = list(adoption['adopted_paths'])
 assert len(paths) == 7 and len(pins) == 969
 assert all(sha(root/name) == digest for name,digest in pins.items())
 assert all(sha(Path(name)) == digest for name,digest in adoption['shared_memory_pins'].items())
+extras = adoption['ignored_extra_file_pins_hash_only_no_config_content']
+assert all(sha(root/name) == digest for name,digest in extras.items())
 out = here/'actual-statics-v17'
 assert not out.exists()
 out.mkdir()
@@ -32,9 +34,10 @@ for label,command in commands.items():
         'stdout_sha256':sha(output),'stderr_sha256':sha(errors)})
 assert all(sha(root/name) == digest for name,digest in pins.items())
 assert all(sha(Path(name)) == digest for name,digest in adoption['shared_memory_pins'].items())
+assert all(sha(root/name) == digest for name,digest in extras.items())
 receipt = out/'receipt.json'
 receipt.write_text(json.dumps({'checks':rows,'adoption_sha256':sha(here/'actual-adoption-seven-v17.json'),
-    'actual969_same2_exact_before_after':True,'source_edits_or_product_imports':False,
+    'actual969_same2_and_hash_only_extra_exact_before_after':True,'source_edits_or_product_imports':False,
     'whole_component_acceptance':False},indent=2)+'\n')
 print(json.dumps({'receipt':str(receipt),'sha256':sha(receipt),'exits':[r['exit'] for r in rows]}))
 raise SystemExit(int(any(r['exit'] != 0 for r in rows)))

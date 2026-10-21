@@ -3,6 +3,7 @@ import argparse
 import hashlib
 import json
 from pathlib import Path
+import runpy
 import subprocess
 
 ROOT = Path('C:/Users/NSDAA/CRYPTO')
@@ -37,6 +38,10 @@ def main():
     assert len(paths) == len(pins) == 968 and paths == set(pins)
     assert all(sha(ROOT/name) == digest for name,digest in pins.items())
     assert all(sha(Path(name)) == digest for name,digest in freeze['shared_memory_pins'].items())
+    extras = freeze['ignored_extra_file_pins_hash_only_no_config_content']
+    inventory = runpy.run_path(str(HERE.parent/'native-configured-binding-v1/observe_whole_freeze_v1.py'),run_name='metadata_only')['inventory']
+    assert inventory() == set(pins)|set(extras)
+    assert all(sha(ROOT/name) == digest for name,digest in extras.items())
     expected_paths = {'src/trader/risk/paper_guard.py','src/trader/risk/memory_store.py',
         'src/trader/admin/ctl/virtual_account.py','tests/unit/ctl/test_native_risk_policy_binding.py',
         'tests/unit/ctl/test_paper_fee_wiring.py','tests/unit/ctl/test_stage_a_wiring.py',
@@ -49,37 +54,41 @@ def main():
     for name,row in bundle['paths'].items():
         target,candidate = ROOT/name,Path(row['candidate'])
         assert target.resolve().is_relative_to(ROOT) and candidate.resolve().is_relative_to(HERE)
-        assert sha(candidate) == row['candidate_sha256']
+        payload = candidate.read_bytes()
+        assert hashlib.sha256(payload).hexdigest() == row['candidate_sha256']
         if row['actual_preimage_sha256'] is None:
             assert name not in pins and not target.exists()
             before = None
         else:
             assert sha(target) == row['actual_preimage_sha256'] == pins[name]
             before = target.read_bytes()
-        plan.append((name,target,candidate,before))
+        plan.append((name,target,payload,row['candidate_sha256'],before))
     receipt_path = HERE/'actual-adoption-seven-v17.json'
     backups = HERE/'actual-adoption-seven-v17-preimages'
     assert not receipt_path.exists() and not backups.exists()
     backups.mkdir()
-    for name,_target,_candidate,before in plan:
+    for name,_target,_payload,_digest,before in plan:
         if before is not None:
             saved = backups/name
             saved.parent.mkdir(parents=True,exist_ok=True)
             saved.write_bytes(before)
             assert sha(saved) == pins[name]
     expected,adopted = dict(pins),{}
-    for name,target,candidate,before in plan:
+    for name,target,payload,digest,before in plan:
         assert (not target.exists()) if before is None else target.read_bytes() == before
-        target.write_bytes(candidate.read_bytes())
-        assert sha(target) == sha(candidate)
-        expected[name] = sha(candidate)
+        target.write_bytes(payload)
+        assert sha(target) == digest
+        expected[name] = digest
         adopted[name] = {'before_sha256':None if before is None else pins[name],'after_sha256':sha(target)}
     assert len(expected) == 969 and all(sha(ROOT/name) == digest for name,digest in expected.items())
     assert all(sha(Path(name)) == digest for name,digest in freeze['shared_memory_pins'].items())
+    assert inventory() == set(expected)|set(extras) and len(inventory()) == 970
+    assert all(sha(ROOT/name) == digest for name,digest in extras.items())
     receipt_path.write_text(json.dumps({'published_claim_head':freeze['head'],
         'bundle_sha256':sha(bundle_path),'root_audit_sha256':sha(audit_path),
         'adopted_paths':adopted,'actual_expected969_pins':expected,
         'other962_original_files_raw_exact':True,'shared_memory_pins':freeze['shared_memory_pins'],
+        'ignored_extra_file_pins_hash_only_no_config_content':extras,'snapshot_inventory970_exact':True,
         'actual_focused211_and_full_gate':'PENDING; no actual runtime or acceptance claimed',
         'docs_memory_commit_sync_router_or_other_source_edits':False},indent=2)+'\n')
     print(json.dumps({'receipt':str(receipt_path),'sha256':sha(receipt_path),'actual969_exact':True,'actual_runtime':'PENDING'}))

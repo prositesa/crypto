@@ -5,6 +5,14 @@ commit. History stays in git; this file says only what is true now.
 
 ## ملخص للمستخدم (Arabic summary for the user)
 
+- 2026-10-21، تدقيق العقول: المسارات الرسمية للحساب والتشغيل غير التفاعلي مثبتة
+  تقنيًا لـClaude وCodex وagy وGrok وCopilot وKimi؛ ستة ملفات تنفيذية موجودة على الراوتر،
+  دون فحص الحسابات الحالية. Qwen الحالي وMistral يحتاجان مفاتيح API فلا يضافان.
+  شروط Kimi وagy تقيد الأتمتة/تغليف التطبيقات، وتفصل عن الإمكانية التقنية.
+  DeepSeek اجتاز Linux35/35 والتثبيت المعزول؛ التثبيت الفعلي لم ينجح بعد: قفل مزامنة،
+  ثم مهلات اتصال وحد المثبت90ث. التحضير لمسار الحزمة الرسمية عبر النشر نفسه جارٍ،
+  بلا حساب أو استهلاك. مسارات R11 الأربعة تظل معلقة حسب جواب المستخدم: غير متأكد؛ انتظر.
+
 - 2026-10-21، استكمال Codex على اللابتوب: نجح اختبار loopback الأصلي والضابطان الجديدان
   على Linux، وأُغلق التدقيقان مع ثبات966 ملفًا والذاكرة. التالي إدخال الجدوى في أربعة ملفات
   محددة؛ اعتماد Stage A وبقية R11 ينتظر البوابة الشاملة المشتركة.
@@ -56,6 +64,33 @@ commit. History stays in git; this file says only what is true now.
 - سجلات المحادثات لا تُرفع لأنها تحتوي مفاتيح لصقتها سابقاً في المحادثة؛ تبقى على جهازك وعلى claude.ai.
 
 ## Now (2026-10-19; Codex laptop sequential continuation; earlier context preserved below)
+
+- 2026-10-21 Codex01a15df5/win-naji, actual router INSTALL NOT ACCEPTED / bounded follow-up.
+  Selected deploy attempts1/2 never acquired background pythonw sync lock. Pure readback
+  first confirmed deployed installer absent. Watch rounds199/200 independently attempted
+  new entry and reported connection/SSH120s check timeouts with generic script rollback.
+  Withdrawn ONLY own new entry, restoring original manifest bytes5801a9aa; running watch
+  was untouched. Later actual /bin/cat resource read0.118s: load1.72 and cgroup12.73/15.03GB.
+  Bounded Python3.14.8/3.13.5 version commands0; exact installer/launcher/prefix all ABSENT
+  at19:52UTC. Same reviewed d8add3 source --self-check from stdin with -I -S passed1.277s,
+  native aarch64/glibc2.41; all20 imports independently verified stdlib-only, no declared
+  site dependency. Same source/limits rearmed with only -S added, root cause UNPROVED.
+  Actual selected attempt3 then acquired lock but after returned DeadlineExpired;111.43s
+  outer, generic script rollback. Watch round201 also records DeadlineExpired. Withdrawn
+  ONLY own entry again; all original manifest bytes/settings/entries restored. No source,
+  vendor, time-limit, existing tool/account, forwarding or production change.
+  Public HTTPS <=1MiB RAM sample failed at SSH BANNER before any remote sample output;
+  it does NOT prove slow PyPI, resource exhaustion or Grok responsibility. Earlier node/
+  npm timeouts predate Grok probe; no known owned provider PID and no process killed.
+  NEXT minimal reviewed v3 candidate: optional FIXED public wheel staged from laptop by
+  SAME normal sync deploy, same exact hash/20members/extract/90s/smoke/rollback/readback;
+  source entry first ready-only check, official97MB wheel entry second actual staged
+  install. No direct SSH file writes, arbitrary archive path, limit increase or user
+  login. Large wheel remains deliberately unmirrored; URL/hash/size/receipts travel.
+  Need frozen candidate+independent review, meaningful new staged-input tests/Linux,
+  actual offline staged-path install, then selected2entry deploy and explicit readback.
+  Generic skip-unchanged after and SSHunknown status still apply; no success claim from
+  skipped deploy. Evidence in existing provider audit folder, all failures preserved.
 
 - 2026-10-21 Codex01a15df5/win-naji, provider recheck / READY FOR SELECTED DEPLOY.
   User's latest Qwen-versus-Kimi question was independently checked against current

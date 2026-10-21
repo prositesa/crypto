@@ -188,7 +188,7 @@ def test_actual_native_guard_keeps_distinct_caps_steps_config_and_account_time(
     activation = current.activation
     assert activation is not None
     payload, profile = activation.payload, activation.payload.profile
-    ceilings, steps, facts = profile.ceilings, profile.steps, payload.facts
+    ceilings, facts = profile.ceilings, payload.facts
     _assert_profile_contract(
         profile, payload.configuration.payload.risk_selection.configured_limits, book
     )
@@ -363,6 +363,9 @@ def test_actual_publication_after_guard_prepare_preserves_the_winner_and_refuses
     assert latest.head == winner.head
     assert latest.books[RiskBook.PAPER].revision == winner.books[RiskBook.PAPER].revision
     assert latest.clock is winner.clock
+    assert latest.market is winner.market
+    assert latest.books[RiskBook.PAPER].ledger is winner.books[RiskBook.PAPER].ledger
+    assert latest.books[RiskBook.PAPER].cash_holds is winner.books[RiskBook.PAPER].cash_holds
     assert latest.books[RiskBook.PAPER].states is winner.books[RiskBook.PAPER].states
     assert (
         latest.books[RiskBook.PAPER].virtual.config is winner.books[RiskBook.PAPER].virtual.config
@@ -463,3 +466,155 @@ def test_historical_duplicate_and_sticky_close_use_no_current_source_or_factory(
         assert owner.capture().availability is guard.PaperGuardAvailability.CLOSED
         assert owner.capture().activation == original
     assert called == []
+
+
+@pytest.mark.parametrize(
+    "attack",
+    ["load_profile", "load_cutset", "profile_event", "profile_map", "owner_checker", "owner_field"],
+)
+def test_original_guard_prepare_rejects_mutated_inner_evidence_without_donor_call(
+    attack: str,
+    observed_bundles: list[Any],
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    args, _transport = prior._args()
+    injected, called = [], []
+
+    def donor(*_args: Any, **_kwargs: Any) -> Any:
+        called.append(attack)
+        raise AssertionError("changed owner implementation was invoked")
+
+    def mutate(frame: FrameType, prepared: Any) -> None:
+        owner = frame.f_locals["owner"]
+        load = owner._load
+        assert load is not None
+        assert load.profile is not None
+        injected.append(attack)
+        if attack == "load_profile":
+            object.__setattr__(load, "profile", prepared.public_payload.profile)
+        elif attack == "load_cutset":
+            object.__setattr__(load, "identity_links", ())
+            object.__setattr__(load.producer, "_guard_profile", prepared.public_payload.profile)
+        elif attack == "profile_event":
+            object.__setattr__(
+                load.profile.event, "host_utc_ns", load.profile.event.host_utc_ns + 1
+            )
+        elif attack == "profile_map":
+            object.__setattr__(load.profile.ceilings, "f_v", {VenueId.BINANCE: D(".0006")})
+        elif attack == "owner_checker":
+            object.__setattr__(owner, "_core_check", donor)
+        else:
+            monkeypatch.setattr(guard.PaperGuardOwner, "_book", property(donor), raising=False)
+
+    with monkeypatch.context() as patch:
+        monkeypatch = patch
+        with (
+            _on_return(guard._prepare_guard_activation, mutate),
+            pytest.raises((PaperConfigurationUnavailable, guard.PaperGuardUnavailable)),
+        ):
+            asyncio.run(native.build_virtual_account_runtime(**args))
+    assert injected == [attack]
+    assert called == []
+    assert len(observed_bundles) == 1
+    repository = observed_bundles[0].repository
+    current = repository._capture_root().books[RiskBook.PAPER].virtual.guard
+    assert type(current).__name__ != "_GuardActive"
+    assert repository.virtual_account(RiskBook.PAPER).capture() is not None
+
+
+def test_fresh_active_guard_becomes_unavailable_when_only_configuration_closes() -> None:
+    args, _transport = prior._args()
+    runtime = asyncio.run(native.build_virtual_account_runtime(**args))
+    owner, repository = _owner(runtime), runtime.clock_bundle.repository
+    original = owner.capture().activation
+    assert original is not None
+    assert owner.capture().availability is guard.PaperGuardAvailability.ACTIVE
+    configuration = runtime.configuration
+    assert configuration is not None
+    before = repository._capture_root()
+    with prior._no_new_loader_or_clock_reads():
+        configuration.close(PaperConfigCloseReason.SOURCE_CHANGED)
+        current = owner.capture()
+        assert current.availability is guard.PaperGuardAvailability.UNAVAILABLE
+        assert current.reason is guard.PaperGuardUnavailableReason.CONFIG_CLOSED
+        assert current.activation == original
+        with pytest.raises(guard.PaperGuardUnavailable):
+            owner.ceilings()
+        with pytest.raises(guard.PaperGuardUnavailable):
+            owner.facts()
+    after = repository._capture_root()
+    assert after.books[RiskBook.PAPER].virtual.guard is before.books[RiskBook.PAPER].virtual.guard
+    assert after.books[RiskBook.PAPER].states is before.books[RiskBook.PAPER].states
+    assert after.books[RiskBook.PAPER].ledger is before.books[RiskBook.PAPER].ledger
+    assert after.books[RiskBook.PAPER].cash_holds is before.books[RiskBook.PAPER].cash_holds
+
+
+@pytest.mark.parametrize(
+    "attack",
+    [
+        "event",
+        "band",
+        "ceiling_map",
+        "venue_step",
+        "fast_step",
+        "facts",
+        "configuration",
+        "genesis",
+    ],
+)
+def test_each_outward_owned_guard_graph_is_detached_from_source_and_historical_copies(
+    attack: str,
+) -> None:
+    args, _transport = prior._args()
+    runtime = asyncio.run(native.build_virtual_account_runtime(**args))
+    owner = _owner(runtime)
+    outward = owner.capture().activation
+    assert outward is not None
+    before = repr(owner.capture().activation)
+    original_configuration = repr(runtime.configuration_view)
+    original_genesis = repr(runtime.account.capture())
+    payload, profile = outward.payload, outward.payload.profile
+    if attack == "event":
+        object.__setattr__(profile.event, "host_utc_ns", 0)
+    elif attack == "band":
+        object.__setattr__(profile.ceilings.band_tol_bps, "min_ticks", 99)
+    elif attack == "ceiling_map":
+        object.__setattr__(profile.ceilings, "f_v", {VenueId.BINANCE: D(9)})
+    elif attack == "venue_step":
+        object.__setattr__(profile.steps.venues[VenueId.BINANCE], "daily_loss", D(".99"))
+    elif attack == "fast_step":
+        object.__setattr__(profile.steps.fast, "fast", D(".99"))
+    elif attack == "facts":
+        object.__setattr__(payload.facts.venues[VenueId.BINANCE], "equity_guard_usd", D(0))
+    elif attack == "configuration":
+        payload.configuration.payload.risk_selection.configured_limits.__dict__["max_leverage"] = 49
+    else:
+        object.__setattr__(payload.genesis.genesis.paper_account, "facts_seq", 900)
+    with prior._no_new_loader_or_clock_reads():
+        assert repr(owner.capture().activation) == before
+        assert repr(runtime.configuration_view) == original_configuration
+        assert repr(runtime.account.capture()) == original_genesis
+        duplicate = owner._activate_initial_native()
+        assert repr(duplicate.activation) == before
+
+
+def test_same_owner_reentrant_contender_does_not_retire_the_original_attempt() -> None:
+    args, _transport = prior._args()
+    contenders = []
+
+    def contend(frame: FrameType, _prepared: Any) -> None:
+        owner = frame.f_locals["owner"]
+        repository = owner._repository
+        before_root, before_token = repository._capture_root(), owner._attempt_token
+        assert before_token is not None
+        result = owner._activate_initial_native()
+        assert result.status is guard.PaperGuardInitialStatus.UNAVAILABLE
+        assert result.activation is None
+        assert repository._capture_root() is before_root
+        assert owner._attempt_token is before_token
+        contenders.append(result)
+
+    with _on_return(guard._prepare_guard_activation, contend):
+        runtime = asyncio.run(native.build_virtual_account_runtime(**args))
+    assert len(contenders) == 1
+    assert _owner(runtime).capture().availability is guard.PaperGuardAvailability.ACTIVE

@@ -1775,7 +1775,7 @@ def _validate_guard_links(
         raise PaperGuardUnavailable("native guard cutset changed")
     storage = _native_storage(source)
     suffix = (
-        (storage.storage, "_guard_profile", source._guard_profile),
+        (storage.storage, "_guard_profile", storage.storage["_guard_profile"]),
         (storage.storage, "_guard_binding_record", _NATIVE_ABSENT),
         (storage.storage, "validate_guard", _NATIVE_ABSENT),
         (storage.kind.__dict__, "_guard_binding", _NATIVE_ABSENT),

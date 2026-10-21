@@ -1,0 +1,81 @@
+{
+  "schema": "same-r11-common-guard-cache-draft-handoff-v1",
+  "at": "2026-10-20T23:58:24.852Z",
+  "state": "CACHE DRAFT; reduced core still awaiting peer freeze and combined strict type checks; no runtime/imports/collection",
+  "target": "tests/unit/risk/test_paper_guard_source.py",
+  "candidate": {
+    "path": ".cache/p4-impl/R11/resume-20261019/next-guard-source-common-tests-v1/candidate/tests/unit/risk/test_paper_guard_source.py",
+    "bytes": 13150,
+    "sha256": "910e0d826a4f17a57bd895ff2a1537c524c63c053610e4dc39c1f5cff5b696c7"
+  },
+  "inputs": [
+    {
+      "path": ".cache/p4-impl/R11/resume-20261019/next-guard-source-core-api-v1/api-contract-v2.json",
+      "bytes": 19522,
+      "sha256": "25a3d5d9040a39b7f5bf9046d127094a2f049daa9ee21df18fe641e8cbce4d3e"
+    },
+    {
+      "path": "tests/unit/ctl/virtual_account_support.py",
+      "bytes": 7936,
+      "sha256": "3fe9b72d63fba5d4ee445f211b08a445be7ae029ef8820115cc1992f937b6516"
+    },
+    {
+      "path": "tests/unit/risk/test_paper_config_source.py",
+      "bytes": 24779,
+      "sha256": "1748011bc6f45cb72601fa631dcf69a772e42b53a0a079150fc010e61ecd0b1c"
+    },
+    {
+      "path": "src/trader_domain/risk_ceilings.py",
+      "bytes": 44345,
+      "sha256": "ccbf797a1f0fe0dfd28faf793eb31542624344f0039234fa53989fc83c413253"
+    },
+    {
+      "path": "src/trader_domain/risk_limits.py",
+      "bytes": 36183,
+      "sha256": "67ffd669c24d352152420513623a8b2ff74fc5a54d23ab6b6ad69f562e8a83d7"
+    }
+  ],
+  "api": "25a3d5d9040a39b7f5bf9046d127094a2f049daa9ee21df18fe641e8cbce4d3e",
+  "tests": [
+    "test_guard_records_have_required_original_fields_without_authority_defaults",
+    "test_complete_hash_is_time_independent_scope_bound_and_order_sensitive_at_dto_level",
+    "test_direct_profile_refuses_unsupported_or_non_native_book",
+    "test_manual_clock_cannot_be_relabelled_as_local_profile_creation_authority",
+    "test_symbolic_band_and_legacy_scalar_have_same_unchanged_flat_gr1_arithmetic",
+    "test_generic_pending_genesis_public_dto_and_hash_never_register_guard_authority",
+    "test_direct_guard_registration_rejects_fake_bound_graph_before_any_callback",
+    "test_public_view_copy_detaches_coordinates_and_refuses_missing_original_slots"
+  ],
+  "distinctCoverage": [
+    "required frozen native DTO shells/fields with no authority defaults",
+    "direct exactSystemClock profile hash inspection scoped to book/domain/time exclusion, no owner authority",
+    "same-set different tuple order affects independent complete DTO projection, explicitly not two native configurations (RiskLimitSet canonicalizes actual tuple)",
+    "unsupported book/raw book/manual clock cannot become profile event authority",
+    "unchanged pure GR1 symbolic-vs-legacy scalar arithmetic with independent flat financial goldens and original account timestamps",
+    "actual generic pending and measured ManualClock genesis never register guard; public DTO/hash and constructor cannot install; lookup/reload do not read forbidden generic clock",
+    "valid neutral fake config+guard load graph and bound callbacks reject canonical native composition before callbacks, root unchanged",
+    "public view retained structural detachment plus missing original slots refusal"
+  ],
+  "removedDuplicateCoverage": "Full24 policy table assertion function preserved in full-profile-draft-before-reduction.py and b4bd draft statics, removed because parent genuine native factory module now covers it.",
+  "authorityBoundary": "Direct profile/GR1/DTO copies are pure inspection. All positive owned ACTIVE/currentness/configclose/financial-change/stickyclose/history/outward-owned-copy/concurrent-attempt controls require genuine Linux native factory path and belong to parent native test module.",
+  "windowsBoundary": "OS-common import path has no trader.admin.ctl.virtual_account or native test module/fcntl imports. Windows remains development only; product Linux requirement unchanged.",
+  "statics": {
+    "path": ".cache/p4-impl/R11/resume-20261019/next-guard-source-common-tests-v1/statics-20261020T235727705173Z/receipt.json",
+    "sha256": "4b9edcf6155f2fbac4228c3120fb05e9908c0a6f6745997d5976c03d3a1e91a3",
+    "ruffFormatAST": "PASS",
+    "mypy": "DEFERRED until combined canonical mirror with frozen core/native candidates",
+    "actualFunctional": "NOT RUN"
+  },
+  "actualNewTestStillAbsent": true,
+  "nativeDraftReview": {
+    "snapshotSHA": "ebfda0664fc083a187685237dc043820e08a56fd4799e513f15ef42d8d5ffc54",
+    "snapshotBytes": 19013,
+    "reportedToRoot": [
+      "Need independent fresh ACTIVE→CONFIG_CLOSED source refusal, not only after financial invalidation",
+      "Need genuine owned nested outward mutation independence; common DTO copy cannot prove it",
+      "Root-race winner assertions also preserve ledger/cash_holds/market children",
+      "Existing Root races do not establish concurrent activation loser/retirement semantics"
+    ]
+  },
+  "noActualSourceTestDocsHfMemoryGitSyncRouterWrites": true
+}

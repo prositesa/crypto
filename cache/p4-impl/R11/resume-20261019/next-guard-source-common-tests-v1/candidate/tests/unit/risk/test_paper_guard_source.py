@@ -289,7 +289,6 @@ def test_direct_guard_registration_rejects_fake_bound_graph_before_any_callback(
     assert repository.paper_configuration(RiskBook.PAPER) is None
 
 
-
 def test_public_view_copy_detaches_coordinates_and_refuses_missing_original_slots() -> None:
     """Inspection-copy validity is separate from native owner registration."""
     original = guard.PaperGuardView(

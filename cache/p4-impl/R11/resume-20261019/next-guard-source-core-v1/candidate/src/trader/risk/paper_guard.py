@@ -25,6 +25,7 @@ from pydantic import BaseModel
 
 from trader.risk.memory_store import AdmissionStamp, MemoryRiskRepository, _Book, _Root
 from trader.risk.paper_config import (
+    _NATIVE_ABSENT,
     _ConfigActive,
     _ConfigClosed,
     _ConfigUnavailable,
@@ -75,7 +76,6 @@ if TYPE_CHECKING:
 
     from trader_domain.clock import Clock
 
-_NATIVE_ABSENT = object()
 _READ_BRACKET = SystemClock.read_bracket
 _PAPER_GUARD_SNAPSHOT = paper_guard_snapshot
 _BOOKS = (RiskBook.BACKTEST, RiskBook.SIMULATION, RiskBook.PAPER, RiskBook.LIVE)
@@ -514,6 +514,17 @@ def _record_descriptors(kind: type[object]) -> tuple[tuple[str, MemberDescriptor
     )
 
 
+def _read_retained_slots(
+    value: object,
+    kind: type[object],
+    descriptors: tuple[tuple[str, MemberDescriptorType], ...],
+) -> tuple[tuple[MemberDescriptorType, object], ...]:
+    try:
+        return tuple((slot, slot.__get__(value, kind)) for _, slot in descriptors)
+    except AttributeError as exc:
+        raise ValueError("retained guard native record fields are incomplete") from exc
+
+
 def _make_retained_copier() -> Callable[[object], object]:
     """Detach only already validated private graphs through held native storage.
 
@@ -558,13 +569,11 @@ def _make_retained_copier() -> Callable[[object], object]:
     slots = {kind: _record_descriptors(kind) for kind in record_kinds}
     model_fields = {kind: tuple(kind.model_fields) for kind in models}
     proxy, leaf_copy, typed = MappingProxyType, _LEAF_COPY, cast
+    read_slots = _read_retained_slots
 
     def copy_record(value: object, kind: type[object]) -> object:
         result = allocate(kind)
-        try:
-            values = tuple((slot, slot.__get__(value, kind)) for _, slot in slots[kind])
-        except AttributeError as exc:
-            raise ValueError("retained guard native record fields are incomplete") from exc
+        values = read_slots(value, kind, slots[kind])
         for slot, original in values:
             slot.__set__(result, clone(original))
         return result

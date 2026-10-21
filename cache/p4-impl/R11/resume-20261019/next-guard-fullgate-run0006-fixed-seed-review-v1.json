@@ -1,0 +1,533 @@
+{
+  "schema": "fullgate-fixed-seed-readonly-diagnosis-v1",
+  "at": "2026-10-21T01:51:42.640Z",
+  "status": "READ_ONLY_DIAGNOSIS; ACTUAL_GATE_REMAINS_RED",
+  "gate": {
+    "label": "USER-RISK-DISSENT",
+    "run": "run-0006",
+    "head": "dc7ac66c24f1238d181e81b265cd06bfb667ed39",
+    "verdict": "RED",
+    "counts": {
+      "pytest-A": {
+        "collect": 3,
+        "failed": 10,
+        "passed": 23578,
+        "skipped": 115
+      },
+      "pytest-B": {
+        "collect": 3,
+        "failed": 10,
+        "passed": 23578,
+        "skipped": 115
+      }
+    }
+  },
+  "conclusion": "Both seed meta-tests in both outer legs failed solely because their whole-module child selection includes the two ordinary configuration-export drift tripwires. The separate frozen manifest mismatch is not selected by those children. No additional failing property is present in their complete child summaries.",
+  "childSourceSelection": {
+    "path": "tests/unit/scaffold/test_hypothesis.py",
+    "lines": "40-59,114-149",
+    "meaning": "Select sorted entire test_*.py modules with an actual Hypothesis import, except self. All tests in a selected module run, including non-property tests. Force DEFAULT_PROFILE=dev and seed1/2, capture child stdout/stderr and assert returncode0.",
+    "configModuleSelection": {
+      "path": "tests/unit/config/test_export_and_scan.py",
+      "importsAt": [
+        8,
+        9
+      ],
+      "ordinaryFailuresAt": [
+        28,
+        78
+      ]
+    },
+    "frozenBoundarySelection": "No Hypothesis import in frozen boundary source and not present in all four captured CompletedProcess argument paths."
+  },
+  "children": [
+    {
+      "leg": "A",
+      "seed": 1,
+      "section": {
+        "firstLine": 947,
+        "lastLine": 1036
+      },
+      "outcomes": [
+        {
+          "line": 1028,
+          "text": "E         FAILED tests/unit/config/test_export_and_scan.py::test_the_committed_example_equals_the_rendering_of_the_registry"
+        },
+        {
+          "line": 1029,
+          "text": "E         FAILED tests/unit/config/test_export_and_scan.py::test_every_default_has_a_comment_naming_class_reach_and_source"
+        },
+        {
+          "line": 1030,
+          "text": "E         2 failed, 2480 passed in 67.43s (0:01:07)"
+        },
+        {
+          "line": 1033,
+          "text": "E       assert 1 == 0"
+        }
+      ],
+      "commandEvidence": {
+        "paths": [
+          "tests/unit/binance_read/test_budget.py",
+          "tests/unit/binance_read/test_parse_market.py",
+          "tests/unit/binance_read/test_parser_robustness.py",
+          "tests/unit/binance_read/test_warm_clock_probes.py",
+          "tests/unit/boundary/test_scope_mv_rule.py",
+          "tests/unit/brain/test_ensemble_properties.py",
+          "tests/unit/brain/test_output_properties.py",
+          "tests/unit/brain/test_scoring_properties.py",
+          "tests/unit/clock/test_offset_alarm_default.py",
+          "tests/unit/clock/test_offset_estimator.py",
+          "tests/unit/clock/test_offset_snapshot.py",
+          "tests/unit/config/test_bootstrap.py",
+          "tests/unit/config/test_export_and_scan.py",
+          "tests/unit/config/test_posture_and_phase_gate.py",
+          "tests/unit/config/test_properties.py",
+          "tests/unit/config/test_secret_names_and_depth.py",
+          "tests/unit/ctl/test_coin_m_check.py",
+          "tests/unit/ctl/test_margin_type_check.py",
+          "tests/unit/ctl/test_preflight_checks.py",
+          "tests/unit/ctl/test_render.py",
+          "tests/unit/ctl/test_trading_status_check.py",
+          "tests/unit/domain/test_candles_properties.py",
+          "tests/unit/domain/test_contract_segments.py",
+          "tests/unit/domain/test_market_quality_properties.py",
+          "tests/unit/domain/test_order_book_properties.py",
+          "tests/unit/domain/test_venues.py",
+          "tests/unit/exchange_core/test_outcomes.py",
+          "tests/unit/risk/test_engine_gate_properties.py",
+          "tests/unit/risk/test_engine_limit_properties.py",
+          "tests/unit/risk/test_risk_math_properties.py",
+          "tests/unit/store/test_grade.py",
+          "tests/unit/store/test_store_properties.py",
+          "tests/unit/store/test_volume.py",
+          "tests/unit/store/test_writer_lock.py",
+          "tests/unit/transport/test_encoding.py",
+          "tests/unit/transport/test_ratelimit_headers.py",
+          "tests/unit/transport/test_scrubber.py",
+          "tests/unit/transport/test_secret.py",
+          "tests/unit/vault/test_names.py",
+          "tests/unit/vault/test_scrub.py",
+          "tests/unit/vault/test_secret.py"
+        ],
+        "selectedConfigExport": true,
+        "selectedFrozenBoundary": false,
+        "devForcedBySource": true
+      }
+    },
+    {
+      "leg": "A",
+      "seed": 2,
+      "section": {
+        "firstLine": 1037,
+        "lastLine": 1126
+      },
+      "outcomes": [
+        {
+          "line": 1118,
+          "text": "E         FAILED tests/unit/config/test_export_and_scan.py::test_the_committed_example_equals_the_rendering_of_the_registry"
+        },
+        {
+          "line": 1119,
+          "text": "E         FAILED tests/unit/config/test_export_and_scan.py::test_every_default_has_a_comment_naming_class_reach_and_source"
+        },
+        {
+          "line": 1120,
+          "text": "E         2 failed, 2480 passed in 67.93s (0:01:07)"
+        },
+        {
+          "line": 1123,
+          "text": "E       assert 1 == 0"
+        }
+      ],
+      "commandEvidence": {
+        "paths": [
+          "tests/unit/binance_read/test_budget.py",
+          "tests/unit/binance_read/test_parse_market.py",
+          "tests/unit/binance_read/test_parser_robustness.py",
+          "tests/unit/binance_read/test_warm_clock_probes.py",
+          "tests/unit/boundary/test_scope_mv_rule.py",
+          "tests/unit/brain/test_ensemble_properties.py",
+          "tests/unit/brain/test_output_properties.py",
+          "tests/unit/brain/test_scoring_properties.py",
+          "tests/unit/clock/test_offset_alarm_default.py",
+          "tests/unit/clock/test_offset_estimator.py",
+          "tests/unit/clock/test_offset_snapshot.py",
+          "tests/unit/config/test_bootstrap.py",
+          "tests/unit/config/test_export_and_scan.py",
+          "tests/unit/config/test_posture_and_phase_gate.py",
+          "tests/unit/config/test_properties.py",
+          "tests/unit/config/test_secret_names_and_depth.py",
+          "tests/unit/ctl/test_coin_m_check.py",
+          "tests/unit/ctl/test_margin_type_check.py",
+          "tests/unit/ctl/test_preflight_checks.py",
+          "tests/unit/ctl/test_render.py",
+          "tests/unit/ctl/test_trading_status_check.py",
+          "tests/unit/domain/test_candles_properties.py",
+          "tests/unit/domain/test_contract_segments.py",
+          "tests/unit/domain/test_market_quality_properties.py",
+          "tests/unit/domain/test_order_book_properties.py",
+          "tests/unit/domain/test_venues.py",
+          "tests/unit/exchange_core/test_outcomes.py",
+          "tests/unit/risk/test_engine_gate_properties.py",
+          "tests/unit/risk/test_engine_limit_properties.py",
+          "tests/unit/risk/test_risk_math_properties.py",
+          "tests/unit/store/test_grade.py",
+          "tests/unit/store/test_store_properties.py",
+          "tests/unit/store/test_volume.py",
+          "tests/unit/store/test_writer_lock.py",
+          "tests/unit/transport/test_encoding.py",
+          "tests/unit/transport/test_ratelimit_headers.py",
+          "tests/unit/transport/test_scrubber.py",
+          "tests/unit/transport/test_secret.py",
+          "tests/unit/vault/test_names.py",
+          "tests/unit/vault/test_scrub.py",
+          "tests/unit/vault/test_secret.py"
+        ],
+        "selectedConfigExport": true,
+        "selectedFrozenBoundary": false,
+        "devForcedBySource": true
+      }
+    },
+    {
+      "leg": "B",
+      "seed": 1,
+      "section": {
+        "firstLine": 947,
+        "lastLine": 1036
+      },
+      "outcomes": [
+        {
+          "line": 1028,
+          "text": "E         FAILED tests/unit/config/test_export_and_scan.py::test_the_committed_example_equals_the_rendering_of_the_registry"
+        },
+        {
+          "line": 1029,
+          "text": "E         FAILED tests/unit/config/test_export_and_scan.py::test_every_default_has_a_comment_naming_class_reach_and_source"
+        },
+        {
+          "line": 1030,
+          "text": "E         2 failed, 2480 passed in 68.52s (0:01:08)"
+        },
+        {
+          "line": 1033,
+          "text": "E       assert 1 == 0"
+        }
+      ],
+      "commandEvidence": {
+        "paths": [
+          "tests/unit/binance_read/test_budget.py",
+          "tests/unit/binance_read/test_parse_market.py",
+          "tests/unit/binance_read/test_parser_robustness.py",
+          "tests/unit/binance_read/test_warm_clock_probes.py",
+          "tests/unit/boundary/test_scope_mv_rule.py",
+          "tests/unit/brain/test_ensemble_properties.py",
+          "tests/unit/brain/test_output_properties.py",
+          "tests/unit/brain/test_scoring_properties.py",
+          "tests/unit/clock/test_offset_alarm_default.py",
+          "tests/unit/clock/test_offset_estimator.py",
+          "tests/unit/clock/test_offset_snapshot.py",
+          "tests/unit/config/test_bootstrap.py",
+          "tests/unit/config/test_export_and_scan.py",
+          "tests/unit/config/test_posture_and_phase_gate.py",
+          "tests/unit/config/test_properties.py",
+          "tests/unit/config/test_secret_names_and_depth.py",
+          "tests/unit/ctl/test_coin_m_check.py",
+          "tests/unit/ctl/test_margin_type_check.py",
+          "tests/unit/ctl/test_preflight_checks.py",
+          "tests/unit/ctl/test_render.py",
+          "tests/unit/ctl/test_trading_status_check.py",
+          "tests/unit/domain/test_candles_properties.py",
+          "tests/unit/domain/test_contract_segments.py",
+          "tests/unit/domain/test_market_quality_properties.py",
+          "tests/unit/domain/test_order_book_properties.py",
+          "tests/unit/domain/test_venues.py",
+          "tests/unit/exchange_core/test_outcomes.py",
+          "tests/unit/risk/test_engine_gate_properties.py",
+          "tests/unit/risk/test_engine_limit_properties.py",
+          "tests/unit/risk/test_risk_math_properties.py",
+          "tests/unit/store/test_grade.py",
+          "tests/unit/store/test_store_properties.py",
+          "tests/unit/store/test_volume.py",
+          "tests/unit/store/test_writer_lock.py",
+          "tests/unit/transport/test_encoding.py",
+          "tests/unit/transport/test_ratelimit_headers.py",
+          "tests/unit/transport/test_scrubber.py",
+          "tests/unit/transport/test_secret.py",
+          "tests/unit/vault/test_names.py",
+          "tests/unit/vault/test_scrub.py",
+          "tests/unit/vault/test_secret.py"
+        ],
+        "selectedConfigExport": true,
+        "selectedFrozenBoundary": false,
+        "devForcedBySource": true
+      }
+    },
+    {
+      "leg": "B",
+      "seed": 2,
+      "section": {
+        "firstLine": 1037,
+        "lastLine": 1126
+      },
+      "outcomes": [
+        {
+          "line": 1118,
+          "text": "E         FAILED tests/unit/config/test_export_and_scan.py::test_the_committed_example_equals_the_rendering_of_the_registry"
+        },
+        {
+          "line": 1119,
+          "text": "E         FAILED tests/unit/config/test_export_and_scan.py::test_every_default_has_a_comment_naming_class_reach_and_source"
+        },
+        {
+          "line": 1120,
+          "text": "E         2 failed, 2480 passed in 71.78s (0:01:11)"
+        },
+        {
+          "line": 1123,
+          "text": "E       assert 1 == 0"
+        }
+      ],
+      "commandEvidence": {
+        "paths": [
+          "tests/unit/binance_read/test_budget.py",
+          "tests/unit/binance_read/test_parse_market.py",
+          "tests/unit/binance_read/test_parser_robustness.py",
+          "tests/unit/binance_read/test_warm_clock_probes.py",
+          "tests/unit/boundary/test_scope_mv_rule.py",
+          "tests/unit/brain/test_ensemble_properties.py",
+          "tests/unit/brain/test_output_properties.py",
+          "tests/unit/brain/test_scoring_properties.py",
+          "tests/unit/clock/test_offset_alarm_default.py",
+          "tests/unit/clock/test_offset_estimator.py",
+          "tests/unit/clock/test_offset_snapshot.py",
+          "tests/unit/config/test_bootstrap.py",
+          "tests/unit/config/test_export_and_scan.py",
+          "tests/unit/config/test_posture_and_phase_gate.py",
+          "tests/unit/config/test_properties.py",
+          "tests/unit/config/test_secret_names_and_depth.py",
+          "tests/unit/ctl/test_coin_m_check.py",
+          "tests/unit/ctl/test_margin_type_check.py",
+          "tests/unit/ctl/test_preflight_checks.py",
+          "tests/unit/ctl/test_render.py",
+          "tests/unit/ctl/test_trading_status_check.py",
+          "tests/unit/domain/test_candles_properties.py",
+          "tests/unit/domain/test_contract_segments.py",
+          "tests/unit/domain/test_market_quality_properties.py",
+          "tests/unit/domain/test_order_book_properties.py",
+          "tests/unit/domain/test_venues.py",
+          "tests/unit/exchange_core/test_outcomes.py",
+          "tests/unit/risk/test_engine_gate_properties.py",
+          "tests/unit/risk/test_engine_limit_properties.py",
+          "tests/unit/risk/test_risk_math_properties.py",
+          "tests/unit/store/test_grade.py",
+          "tests/unit/store/test_store_properties.py",
+          "tests/unit/store/test_volume.py",
+          "tests/unit/store/test_writer_lock.py",
+          "tests/unit/transport/test_encoding.py",
+          "tests/unit/transport/test_ratelimit_headers.py",
+          "tests/unit/transport/test_scrubber.py",
+          "tests/unit/transport/test_secret.py",
+          "tests/unit/vault/test_names.py",
+          "tests/unit/vault/test_scrub.py",
+          "tests/unit/vault/test_secret.py"
+        ],
+        "selectedConfigExport": true,
+        "selectedFrozenBoundary": false,
+        "devForcedBySource": true
+      }
+    }
+  ],
+  "configDrift": {
+    "rawDiff": [
+      {
+        "leg": "A",
+        "section": {
+          "firstLine": 428,
+          "lastLine": 931
+        },
+        "changes": [
+          {
+            "line": 520,
+            "text": "E         - # notify.telegram.enabled: class H, AI reach NEVER; 20261021: required e-mail replaces Telegram"
+          },
+          {
+            "line": 521,
+            "text": "E         + # notify.telegram.enabled: class H, AI reach NEVER; DP section 6; RD-Q-44: no off-PC alerts"
+          },
+          {
+            "line": 523,
+            "text": "E         - # notify.email.enabled: class H, AI reach NEVER; user20261021: e-mail required; P17 FN12 pending"
+          },
+          {
+            "line": 524,
+            "text": "E         + # notify.email.enabled: class H, AI reach NEVER; DP section 6; RD-Q-44: no off-PC alerts"
+          },
+          {
+            "line": 526,
+            "text": "E         - # notify.offpc.accepted: class H, AI reach NEVER; legacy flag; required e-mail; no extra GO LIVE consent"
+          },
+          {
+            "line": 527,
+            "text": "E         + # notify.offpc.accepted: class H, AI reach NEVER; DP section 6: false until recorded in step DP-W9 (RD-Q-44: no off-PC alerts)"
+          }
+        ]
+      },
+      {
+        "leg": "B",
+        "section": {
+          "firstLine": 428,
+          "lastLine": 931
+        },
+        "changes": [
+          {
+            "line": 520,
+            "text": "E         - # notify.telegram.enabled: class H, AI reach NEVER; 20261021: required e-mail replaces Telegram"
+          },
+          {
+            "line": 521,
+            "text": "E         + # notify.telegram.enabled: class H, AI reach NEVER; DP section 6; RD-Q-44: no off-PC alerts"
+          },
+          {
+            "line": 523,
+            "text": "E         - # notify.email.enabled: class H, AI reach NEVER; user20261021: e-mail required; P17 FN12 pending"
+          },
+          {
+            "line": 524,
+            "text": "E         + # notify.email.enabled: class H, AI reach NEVER; DP section 6; RD-Q-44: no off-PC alerts"
+          },
+          {
+            "line": 526,
+            "text": "E         - # notify.offpc.accepted: class H, AI reach NEVER; legacy flag; required e-mail; no extra GO LIVE consent"
+          },
+          {
+            "line": 527,
+            "text": "E         + # notify.offpc.accepted: class H, AI reach NEVER; DP section 6: false until recorded in step DP-W9 (RD-Q-44: no off-PC alerts)"
+          }
+        ]
+      }
+    ],
+    "exactChangedComments": 3,
+    "settingValuesChanged": false,
+    "evidence": "Both complete outer -vv diffs contain exactly six +/- lines: old vs new source comments for notify.telegram.enabled, notify.email.enabled, notify.offpc.accepted. All shown value lines remain false. Registry rendering source export.py72 writes key.source directly.",
+    "minimalRemediation": "Regenerate config/settings/defaults.export.toml with the existing export renderer after root claims/records this generated-file maintenance. Preserve the three new mandatory-email provenance source strings/defaultFalse, all values and test assertions. No sender or delivery implementation is implied."
+  },
+  "manifestDrift": {
+    "source": "tests/safebox/frozen/test_boundary.py",
+    "mismatches": [
+      {
+        "path": "src/trader_safebox/wire.py",
+        "bytes": 30067,
+        "actualSha256": "0ffb8a930a71d82fce793e6163e87519751351c7f36aa28ed38ff06066647261",
+        "manifestSha256": "6fb8cdae487399c0a980c96c2a8a6de2805c702ebdf482de5eb312bab4116195",
+        "matchesRecordedGateFailure": true
+      },
+      {
+        "path": "tests/safebox/samples.py",
+        "bytes": 11755,
+        "actualSha256": "26fa3c330539e24feb301b71768090fe177e5068387819aaf3e345d99009af21",
+        "manifestSha256": "0083abc5339872d4d913238510f0b70353a2166bf9e7c8aca13ac42ecdeb2639",
+        "matchesRecordedGateFailure": true
+      },
+      {
+        "path": "tests/safebox/test_wire_codec.py",
+        "bytes": 20354,
+        "actualSha256": "43caa264b893f3a7ed8e05da6c5d4567d83483378e7bcb0739019fc9bcaa05d3",
+        "manifestSha256": "9545341df30dff01a0e63be33458f59e33e261a3dfd77a4eb77ed602b03d58ce",
+        "matchesRecordedGateFailure": true
+      },
+      {
+        "path": "tests/safebox/test_wire_parity.py",
+        "bytes": 7512,
+        "actualSha256": "9aeeb00e6eeec1e3757c36ae0d88c10b03f4852a7a464f56c9426d0b503ddee4",
+        "manifestSha256": "59e50112cff658a7204d4f9c0310665873da6e9eb15f7996381513e2db804cb0",
+        "matchesRecordedGateFailure": true
+      }
+    ],
+    "exactMismatchCountInGate": 4,
+    "minimalRemediation": "Update only the four corresponding SHA256 data entries in src/trader_safebox/data/MANIFEST.toml to the reviewed adopted wire/sample/test bytes, through the existing manifest workflow. Preserve file set/kinds/locks and the frozen boundary assertion. This is manifest maintenance for actual adopted wire files, not a waiver."
+  },
+  "fiveNewFailuresCountedAsFive": {
+    "nodes": [
+      "tests/safebox/frozen/test_boundary.py::test_every_safe_box_file_matches_its_manifest_sha256",
+      "tests/unit/config/test_export_and_scan.py::test_every_default_has_a_comment_naming_class_reach_and_source",
+      "tests/unit/config/test_export_and_scan.py::test_the_committed_example_equals_the_rendering_of_the_registry",
+      "tests/unit/scaffold/test_hypothesis.py::test_every_property_test_passes_under_a_fixed_seed[1]",
+      "tests/unit/scaffold/test_hypothesis.py::test_every_property_test_passes_under_a_fixed_seed[2]"
+    ],
+    "explanation": "Two seed nodes are derivative of the two config drift nodes, but they remain actual failed tests in this RED run. Manifest drift remains a separate failure. Do not subtract them from recorded gate counts."
+  },
+  "noNeededChanges": [
+    "test_hypothesis.py selectors, assertions, seed pair, forced profile, child timeout",
+    "Gate memory/time limits or pytest flags",
+    "Known-failure ledger, skip list, frozen assertions",
+    "Risk limits, guard sources, email runtime state or launch policy"
+  ],
+  "justifiedNextVerification": "After bounded generated-artifact maintenance and claim/adoption, root may run focused affected tests including actual fixed-seed children and one fresh authoritative whole gate. Preserve this complete RED epoch unchanged; no pass is inferred by this diagnosis.",
+  "rawPins": {
+    ".cache/linux-gate/USER-RISK-DISSENT/run-0006/summary.json": {
+      "bytes": 3165,
+      "sha256": "f960d6f8132cd7b8e2a7b2af83a9dca674d6bd1e888ea6f157d391da9c3d95ce"
+    },
+    ".cache/linux-gate/USER-RISK-DISSENT/run-0006/failures.json": {
+      "bytes": 59374,
+      "sha256": "7822058fd20dd7aed11914603797814320b24ac6dce544212428ae7b08890e4e"
+    },
+    ".cache/linux-gate/USER-RISK-DISSENT/run-0006/observed-ledger.json": {
+      "bytes": 10556,
+      "sha256": "68067d925d5caafe6c9f26cf5932d194720a846e33b66f7c5d475b4aed468bb9"
+    },
+    ".cache/linux-gate/USER-RISK-DISSENT/run-0006/pytest-A.log": {
+      "bytes": 284604,
+      "sha256": "d1133f668100fff02f3ab37ac085d238e78240f0fa2c8e5308a355013b07a989"
+    },
+    ".cache/linux-gate/USER-RISK-DISSENT/run-0006/pytest-B.log": {
+      "bytes": 284604,
+      "sha256": "fd0a900324ddfa0fe992770c251d5a02f6eaf31c2d071e568b6064371c7436ac"
+    },
+    ".cache/linux-gate/USER-RISK-DISSENT/run-0006/tools.log": {
+      "bytes": 8285,
+      "sha256": "4bf6357e61d76a90576a6e93fb7aa235ee79cbf4372ff2d5f772bd8b26967f2f"
+    }
+  },
+  "sourcePins": {
+    "tests/unit/scaffold/test_hypothesis.py": {
+      "bytes": 6632,
+      "sha256": "c12727087251d2ff04c1451409307737d2a11f80faac2731afa15b9a816d200a"
+    },
+    "tests/unit/config/test_export_and_scan.py": {
+      "bytes": 10931,
+      "sha256": "533f9ff8f8d421282d5d873be2ea7a9e511dafd04fb3dacd6344dcfac0310e04"
+    },
+    "src/trader/config/export.py": {
+      "bytes": 4260,
+      "sha256": "eaf39d41f0e06297d8e9d7ecac1b9040c3b9d02658bee5d6e64d385518ef189d"
+    },
+    "src/trader/config/keys.py": {
+      "bytes": 82399,
+      "sha256": "ec9d3cc0a34350a2e2e36a817cccb531559823e50d518abb900c0683204c7664"
+    },
+    "config/settings/defaults.export.toml": {
+      "bytes": 55831,
+      "sha256": "6e0ea4340dd2936c96a832ec30850711535b4152cdc39340a4e2f480da20c30e"
+    },
+    "src/trader_safebox/data/MANIFEST.toml": {
+      "bytes": 4062,
+      "sha256": "0f486362cd492f734f5ef9e2128c06771a317d9e521fa969f14902ec9958efd2"
+    },
+    "tests/safebox/frozen/test_boundary.py": {
+      "bytes": 13413,
+      "sha256": "1b006ea993b7548ea9cd210a13c870068a9e03d167fc87a7ba4c6bd557ac7a13"
+    }
+  },
+  "nonActions": {
+    "productImports": false,
+    "pytest": false,
+    "gate": false,
+    "trackedWrites": false,
+    "git": false,
+    "sync": false,
+    "network": false,
+    "ledgerEdits": false
+  }
+}

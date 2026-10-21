@@ -1,0 +1,17 @@
+--- a/config/settings/defaults.export.toml
++++ b/config/settings/defaults.export.toml
+@@ -83,11 +83,11 @@
+ 
+ # notify.toast.enabled: class H, AI reach NEVER; DP section 6, GL D-38
+ "notify.toast.enabled" = true
+-# notify.telegram.enabled: class H, AI reach NEVER; DP section 6; RD-Q-44: no off-PC alerts
++# notify.telegram.enabled: class H, AI reach NEVER; 20261021: required e-mail replaces Telegram
+ "notify.telegram.enabled" = false
+-# notify.email.enabled: class H, AI reach NEVER; DP section 6; RD-Q-44: no off-PC alerts
++# notify.email.enabled: class H, AI reach NEVER; user20261021: e-mail required; P17 FN12 pending
+ "notify.email.enabled" = false
+-# notify.offpc.accepted: class H, AI reach NEVER; DP section 6: false until recorded in step DP-W9 (RD-Q-44: no off-PC alerts)
++# notify.offpc.accepted: class H, AI reach NEVER; legacy flag; required e-mail; no extra GO LIVE consent
+ "notify.offpc.accepted" = false
+ 
+ # ui.locale: class H, AI reach NEVER; DP section 6, RD-Q-40: English now; Arabic right-to-left follows later

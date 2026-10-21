@@ -1,0 +1,192 @@
+{
+  "schema": "defaults-export-email-provenance-cache-repair-v1",
+  "utc": "2026-10-21T01:52:16.471016+00:00",
+  "status": "CACHE_CANDIDATE_GENERATED_EXACT_THREE_COMMENT_DELTA_NO_ACTUAL_APPLY_OR_TEST",
+  "canonicalTarget": "config/settings/defaults.export.toml",
+  "canonicalMechanism": "python -m trader.config.export [PATH] (config/README.md); actual render_defaults_toml(registry) called here with cache-only exclusive writes",
+  "generator": {
+    "path": ".cache/p4-impl/R11/resume-20261019/defaults-export-email-provenance-repair-v1/generate_cache_candidate.py",
+    "sha256": "aff57ca9ae8eee53bb16895f9c86885cd112f2f6dae628acea6f477f63387391"
+  },
+  "inputs": [
+    {
+      "path": "config/README.md",
+      "bytes": 1119,
+      "sha256": "f0354597be7bbf549c6cd1b3bb949e00ffc45c7a3c8181dfb594998756a4067b"
+    },
+    {
+      "path": "config/settings/defaults.export.toml",
+      "bytes": 55831,
+      "sha256": "6e0ea4340dd2936c96a832ec30850711535b4152cdc39340a4e2f480da20c30e"
+    },
+    {
+      "path": "src/trader/__init__.py",
+      "bytes": 301,
+      "sha256": "56ce153960e967d0814a32f1d1a758a4fe64eb56a13384cc80799686dcf21559"
+    },
+    {
+      "path": "src/trader/config/__init__.py",
+      "bytes": 1889,
+      "sha256": "5becaf7537f44121ec44e01d499330f75968c95b6a1bf0a90f5b09de3bb63187"
+    },
+    {
+      "path": "src/trader/config/export.py",
+      "bytes": 4260,
+      "sha256": "eaf39d41f0e06297d8e9d7ecac1b9040c3b9d02658bee5d6e64d385518ef189d"
+    },
+    {
+      "path": "src/trader/config/keys.py",
+      "bytes": 82399,
+      "sha256": "ec9d3cc0a34350a2e2e36a817cccb531559823e50d518abb900c0683204c7664"
+    },
+    {
+      "path": "src/trader/config/registry.py",
+      "bytes": 22449,
+      "sha256": "45b8bcda5e545bacdbe85d550022a1e1f26d4aa9f81da76ec649e788b77f9238"
+    },
+    {
+      "path": "src/trader/config/bootstrap.py",
+      "bytes": 23089,
+      "sha256": "93a888c9f2585a8b5afb1e1725c4c28c19b4e3742cd56a605db7e02206d75eea"
+    },
+    {
+      "path": "src/trader/config/settings.py",
+      "bytes": 10961,
+      "sha256": "6f2a6c288f0733f7297d9e04dd767bfde328feaca631ad290567d45f850d6dd0"
+    },
+    {
+      "path": "src/trader/config/consistency.py",
+      "bytes": 15043,
+      "sha256": "7baf78c3164da21097fd3b8d5704d3f632e1b57e17635e83b527601b303053ef"
+    },
+    {
+      "path": "src/trader/config/rows.py",
+      "bytes": 2848,
+      "sha256": "23ba7b637dd7aae16dce47a1b44ac3ac4e32a3c132227dad2aa75419e764b25b"
+    },
+    {
+      "path": "src/trader/config/errors.py",
+      "bytes": 5377,
+      "sha256": "00ea2b0a94c07ed1402f800d34ff6dfbdcf14c4f6cfd1bfdf608a8ced60d12c4"
+    },
+    {
+      "path": "src/trader/config/posture.py",
+      "bytes": 3883,
+      "sha256": "baa36c6d14246d7bd7da7d2215009028408a35bea003e2a4621a63d6fa9a6286"
+    },
+    {
+      "path": "src/trader/config/secret_scan.py",
+      "bytes": 4979,
+      "sha256": "4349f01e4eb533c8c8638f1c76830387d7c603c3785db8ea4dd92dbc9f654134"
+    },
+    {
+      "path": "src/trader/config/vocab.py",
+      "bytes": 5536,
+      "sha256": "206dd72f8adec1b910e5d8e2ecb7fe34b0d1382f1b33da841025769485013876"
+    },
+    {
+      "path": "tests/unit/config/test_export_and_scan.py",
+      "bytes": 10931,
+      "sha256": "533f9ff8f8d421282d5d873be2ea7a9e511dafd04fb3dacd6344dcfac0310e04"
+    }
+  ],
+  "origins": {
+    "export": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\config\\export.py",
+    "keys": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\config\\keys.py"
+  },
+  "sourceBeforeAfterExact": true,
+  "outputs": {
+    "preimage": {
+      "path": ".cache/p4-impl/R11/resume-20261019/defaults-export-email-provenance-repair-v1/defaults.export.before.toml",
+      "bytes": 55831,
+      "sha256": "6e0ea4340dd2936c96a832ec30850711535b4152cdc39340a4e2f480da20c30e"
+    },
+    "candidate": {
+      "path": ".cache/p4-impl/R11/resume-20261019/defaults-export-email-provenance-repair-v1/defaults.export.candidate.toml",
+      "bytes": 55821,
+      "sha256": "e85beb7947f135d094914fe5f4cefe1b512a50e2de614b9c3037818f00f6efdc"
+    },
+    "patch": {
+      "path": ".cache/p4-impl/R11/resume-20261019/defaults-export-email-provenance-repair-v1/defaults.export.patch",
+      "bytes": 1035,
+      "sha256": "36c8da620edeebea84eb55810bd0cfcb667bc233bf415d86d1e0d27fc261aa5e"
+    }
+  },
+  "changes": [
+    {
+      "line": 86,
+      "before": "# notify.telegram.enabled: class H, AI reach NEVER; DP section 6; RD-Q-44: no off-PC alerts",
+      "after": "# notify.telegram.enabled: class H, AI reach NEVER; 20261021: required e-mail replaces Telegram"
+    },
+    {
+      "line": 88,
+      "before": "# notify.email.enabled: class H, AI reach NEVER; DP section 6; RD-Q-44: no off-PC alerts",
+      "after": "# notify.email.enabled: class H, AI reach NEVER; user20261021: e-mail required; P17 FN12 pending"
+    },
+    {
+      "line": 90,
+      "before": "# notify.offpc.accepted: class H, AI reach NEVER; DP section 6: false until recorded in step DP-W9 (RD-Q-44: no off-PC alerts)",
+      "after": "# notify.offpc.accepted: class H, AI reach NEVER; legacy flag; required e-mail; no extra GO LIVE consent"
+    }
+  ],
+  "changedMetadata": [
+    {
+      "key": "notify.telegram.enabled",
+      "keyClass": "H",
+      "aiReach": "NEVER",
+      "source": "20261021: required e-mail replaces Telegram",
+      "value": false,
+      "parsedType": "bool"
+    },
+    {
+      "key": "notify.email.enabled",
+      "keyClass": "H",
+      "aiReach": "NEVER",
+      "source": "user20261021: e-mail required; P17 FN12 pending",
+      "value": false,
+      "parsedType": "bool"
+    },
+    {
+      "key": "notify.offpc.accepted",
+      "keyClass": "H",
+      "aiReach": "NEVER",
+      "source": "legacy flag; required e-mail; no extra GO LIVE consent",
+      "value": false,
+      "parsedType": "bool"
+    }
+  ],
+  "preservation": {
+    "onlyCommentLinesChanged": 3,
+    "lineCountBefore": 492,
+    "lineCountAfter": 492,
+    "nonCommentBytesExact": true,
+    "nonCommentSha256": "7afbb2e7fb2fa873901936f31dafe9aa106c9c47306a58b79206bc2ca395a062",
+    "parsedTomlValueEquality": true,
+    "recursiveNativeTypeAndShapeEquality": true,
+    "singleConfigTable": true,
+    "valueKeysMatchActualRegistry": true,
+    "defaultValueCount": 225,
+    "topLevelValueTypes": {
+      "int": 109,
+      "str": 85,
+      "bool": 21,
+      "list": 5,
+      "float": 5
+    },
+    "typedParsedDocumentSha256": "e005d170008dc3a17d7caffb11fa9cd6e0c7fdfdda4f4c35d1f6ac34bbc387b1",
+    "asciiLfFinalNewline": true,
+    "sourceCodeOrRegistryValuesChanged": false
+  },
+  "scope": {
+    "actualTrackedWrites": 0,
+    "testsRun": 0,
+    "networkVaultSecretReads": 0,
+    "gitSyncRouterActions": 0,
+    "authorizedPureProductImport": "trader.config.export/default_registry only; no main/write_defaults_example invoked"
+  },
+  "expectedFocusedCheckAfterClaimAndApply": "C:/Python314/python.exe -I scripts/linux_gate.py pytest --label USER-RISK-DISSENT --leg B -- -q tests/unit/config/test_export_and_scan.py",
+  "limits": [
+    "This is pure export generation and byte/TOML structural proof, not pytest or full-gate acceptance.",
+    "Full gate run0006 remains RED; this candidate addresses only the two derived-example drift failures and leaves the other new failures to root."
+  ]
+}

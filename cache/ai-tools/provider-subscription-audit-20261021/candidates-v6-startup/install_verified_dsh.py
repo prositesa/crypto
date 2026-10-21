@@ -1352,7 +1352,7 @@ def sampling_slice(child_end):
     handler = signal.getsignal(signal.SIGALRM)
     started = time.monotonic()
     previous, interval = signal.getitimer(signal.ITIMER_REAL)
-    if type(handler) is not FunctionType or handler.__code__ is not _EXPIRED_CODE or interval != 0:
+    if type(handler) is not FunctionType or handler.__code__ is not _EXPIRED_CODE or handler.__globals__ is not globals() or interval != 0:
         yield "unsupported-timer"
         return
     outer_end = started + previous
@@ -1365,7 +1365,7 @@ def sampling_slice(child_end):
     if remaining_child <= 0:
         yield "child-ended"
         return
-    duration = min(0.020, remaining_child, remaining_outer)
+    sample_end = min(started + 0.020, child_end, outer_end)
 
     def expired(_signum, _frame):
         if time.monotonic() >= outer_end:
@@ -1374,7 +1374,17 @@ def sampling_slice(child_end):
 
     try:
         signal.signal(signal.SIGALRM, expired)
-        signal.setitimer(signal.ITIMER_REAL, duration)
+        now = time.monotonic()
+        if now >= outer_end:
+            raise DeadlineExpired("outer deadline expired before sampling")
+        if now >= sample_end:
+            raise SampleSliceExpired()
+        signal.setitimer(signal.ITIMER_REAL, sample_end - now)
+        now = time.monotonic()
+        if now >= outer_end:
+            raise DeadlineExpired("outer deadline expired before sampling")
+        if now >= sample_end:
+            raise SampleSliceExpired()
         yield "ready"
     finally:
         signal.setitimer(signal.ITIMER_REAL, 0)
@@ -1383,6 +1393,9 @@ def sampling_slice(child_end):
         if remaining <= 0:
             raise DeadlineExpired("outer deadline exhausted during sampling")
         signal.setitimer(signal.ITIMER_REAL, remaining)
+        if time.monotonic() >= outer_end:
+            signal.setitimer(signal.ITIMER_REAL, 0)
+            raise DeadlineExpired("outer deadline exhausted during timer restoration")
 
 
 @contextlib.contextmanager

@@ -1,0 +1,24 @@
+SOURCE_PROOF {"path": "/tmp/I10-entry-count/src/trader_safebox/vault/index_codec.py", "sha256": "9872d19f2bcc80afead490511373411cc66000011fa8256552c88fbf4fc0519f"}
+F                                                                        [100%]
+=================================== FAILURES ===================================
+_______________ test_513_entries_refuse_without_binary_encoding ________________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7a1dcca29480>
+
+    def test_513_entries_refuse_without_binary_encoding(monkeypatch: pytest.MonkeyPatch) -> None:
+        offered = tuple(record("a" + str(n).zfill(3), 0) for n in range(513))
+        calls: list[object] = []
+    
+        def forbidden(value: object) -> str:
+            calls.append(value)
+            pytest.fail("oversized entries reached binary encoding")
+    
+        monkeypatch.setattr(subject, "_b64_encode", forbidden)
+>       with pytest.raises(VaultUnavailableError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE VaultUnavailableError
+
+tests/safebox/vault/test_index_codec.py:109: Failed
+=========================== short test summary info ============================
+FAILED ../../control::test_513_entries_refuse_without_binary_encoding - Faile...
+1 failed in 0.58s

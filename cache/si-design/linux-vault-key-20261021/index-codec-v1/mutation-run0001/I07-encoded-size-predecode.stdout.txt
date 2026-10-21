@@ -1,0 +1,36 @@
+SOURCE_PROOF {"path": "/tmp/I07-encoded-size-predecode/src/trader_safebox/vault/index_codec.py", "sha256": "ec1d7daa8f5fae5a22951c9818901efcced5706bb3ffc04dbaa7ed189c47b6e6"}
+F                                                                        [100%]
+=================================== FAILURES ===================================
+____ test_one_over_sealed_decoded_size_and_encoded_length_before_allocation ____
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7e447c37d480>
+
+    def test_one_over_sealed_decoded_size_and_encoded_length_before_allocation(
+        monkeypatch: pytest.MonkeyPatch,
+    ) -> None:
+        with pytest.raises(VaultUnavailableError):
+            record(length=65553)
+        item = plain_record(length=65553)
+        encoded = raw(plain_index([item]))
+        assert len(cast("str", item["sealed"])) == 87404
+        original = base64.b64decode
+        lengths: list[int] = []
+    
+        def watch(value: str, **kwargs: Any) -> bytes:
+            lengths.append(len(value))
+            return original(value, **kwargs)
+    
+        monkeypatch.setattr(base64, "b64decode", watch)
+        with pytest.raises(VaultFileCorruptError):
+            decode(encoded)
+>       assert lengths == [16]  # Only bounded nonce, never oversized sealed payload.
+        ^^^^^^^^^^^^^^^^^^^^^^
+E       assert [16, 87404] == [16]
+E         
+E         Left contains one more item: 87404
+E         Use -v to get more diff
+
+tests/safebox/vault/test_index_codec.py:309: AssertionError
+=========================== short test summary info ============================
+FAILED ../../control::test_one_over_sealed_decoded_size_and_encoded_length_before_allocation
+1 failed in 0.60s

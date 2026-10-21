@@ -1,0 +1,41 @@
+SOURCE_PROOF {"path": "/tmp/I06-native-buffer/src/trader_safebox/vault/index_codec.py", "sha256": "8e0407691bc2cc9bdc5e8d6034df5839271b4f92a8fedfc0ce71e4b417c31ddb"}
+F                                                                        [100%]
+=================================== FAILURES ===================================
+______________ test_native_guards_before_any_overridden_protocol _______________
+
+    def test_native_guards_before_any_overridden_protocol() -> None:
+        calls: list[str] = []
+    
+        class Text(str):
+            __slots__ = ()
+    
+            def __len__(self) -> int:
+                calls.append("textlen")
+                return 3
+    
+            def encode(self, encoding: str = "utf-8", errors: str = "strict") -> bytes:
+                calls.append(encoding + errors)
+                return b""
+    
+        class Blob(bytes):
+            def __len__(self) -> int:
+                calls.append("bloblen")
+                return 12
+    
+        class Entries(tuple[Any, ...]):
+            __slots__ = ()
+    
+            def __len__(self) -> int:
+                calls.append("tuplelen")
+                return 1
+    
+        with pytest.raises(VaultUnavailableError):
+            subject.make_record(Text("alpha"), bytes(12), b"", created_utc_ns=0, updated_utc_ns=0)
+>       with pytest.raises(VaultUnavailableError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE VaultUnavailableError
+
+tests/safebox/vault/test_index_codec.py:494: Failed
+=========================== short test summary info ============================
+FAILED ../../control::test_native_guards_before_any_overridden_protocol - Fai...
+1 failed in 0.56s

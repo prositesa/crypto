@@ -1,0 +1,20 @@
+SOURCE_PROOF {"path": "/tmp/I02-native-bool/src/trader_safebox/vault/index_codec.py", "sha256": "3bf697538a183176811db539322dc8c7000dc9925d860250c259a31c1dc0f4ff"}
+F                                                                        [100%]
+=================================== FAILURES ===================================
+______________ test_timestamp_native_domain[True-created_utc_ns] _______________
+
+field = 'created_utc_ns', bad = True
+
+    @pytest.mark.parametrize("field", ["created_utc_ns", "updated_utc_ns"])
+    @pytest.mark.parametrize("bad", [-1, 1 << 64, True, False, 1.0, "1", None])
+    def test_timestamp_native_domain(field: str, bad: object) -> None:
+        offered = plain_record()
+        offered[field] = bad
+>       with pytest.raises(VaultFileCorruptError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE VaultFileCorruptError
+
+tests/safebox/vault/test_index_codec.py:143: Failed
+=========================== short test summary info ============================
+FAILED ../../control::test_timestamp_native_domain[True-created_utc_ns] - Fai...
+1 failed in 0.57s

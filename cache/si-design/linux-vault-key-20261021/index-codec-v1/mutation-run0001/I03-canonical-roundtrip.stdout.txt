@@ -1,0 +1,26 @@
+SOURCE_PROOF {"path": "/tmp/I03-canonical-roundtrip/src/trader_safebox/vault/index_codec.py", "sha256": "5cc3c2eede3a92afc981ad3926b963545ff9d309466ba61ba7f647d1752e9d36"}
+F                                                                        [100%]
+=================================== FAILURES ===================================
+_ test_noncanonical_bytes_never_silently_normalized[ {"entries":[],"namespace":"trader","schema":1}] _
+
+changed = b' {"entries":[],"namespace":"trader","schema":1}'
+
+    @pytest.mark.parametrize(
+        "changed",
+        [
+            b" " + EMPTY,
+            EMPTY + b"\n",
+            EMPTY.replace(b":", b": "),
+            EMPTY.replace(b'"trader"', b'"tr\\u0061der"'),
+            b'{"schema":1,"entries":[],"namespace":"trader"}',
+        ],
+    )
+    def test_noncanonical_bytes_never_silently_normalized(changed: bytes) -> None:
+>       with pytest.raises(VaultFileCorruptError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE VaultFileCorruptError
+
+tests/safebox/vault/test_index_codec.py:456: Failed
+=========================== short test summary info ============================
+FAILED ../../control::test_noncanonical_bytes_never_silently_normalized[ {"entries":[],"namespace":"trader","schema":1}]
+1 failed in 0.60s

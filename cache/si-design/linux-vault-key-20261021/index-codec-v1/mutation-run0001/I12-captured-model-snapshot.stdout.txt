@@ -1,0 +1,15 @@
+SOURCE_PROOF {"path": "/tmp/I12-captured-model-snapshot/src/trader_safebox/vault/index_codec.py", "sha256": "1659eb3f575b426e0d0d7dbf7f50eeec10feb6f5f91eb5adaab19e8746d1ceba"}
+F                                                                        [100%]
+=================================== FAILURES ===================================
+__________________ test_make_index_snapshots_original_records __________________
+
+    def test_make_index_snapshots_original_records() -> None:
+        item = record()
+        index = subject.make_index("trader", (item,))
+>       assert index.entries[0] is not item
+E       assert *** is not ***
+
+tests/safebox/vault/test_index_codec.py:542: AssertionError
+=========================== short test summary info ============================
+FAILED ../../control::test_make_index_snapshots_original_records - assert ***...
+1 failed in 0.55s

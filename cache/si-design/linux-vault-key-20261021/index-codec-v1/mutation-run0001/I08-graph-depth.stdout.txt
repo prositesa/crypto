@@ -1,0 +1,54 @@
+SOURCE_PROOF {"path": "/tmp/I08-graph-depth/src/trader_safebox/vault/index_codec.py", "sha256": "e8a85b5e9b719d7cc3357655dea3f23f704c94c90147bbd0605574d2cc6c805b"}
+F                                                                        [100%]
+=================================== FAILURES ===================================
+_______ test_input_byte_and_graph_depth_caps_precede_json_parser[depth4] _______
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7d21afc19480>
+shape = 'depth4'
+
+    @pytest.mark.parametrize("shape", ["bytes", "depth4", "very-deep"])
+    def test_input_byte_and_graph_depth_caps_precede_json_parser(
+        monkeypatch: pytest.MonkeyPatch, shape: str
+    ) -> None:
+        value = (
+            b" " * (JSON_BUDGET + 1)
+            if shape == "bytes"
+            else (
+                b'{"entries":[{}],"namespace":"trader","schema":1,"extra":{}}'
+                if shape == "depth4"
+                else b"[" * 10000 + b"]" * 10000
+            )
+        )
+        if shape == "depth4":
+            value = b'{"entries":[{"name":[]}],"namespace":"trader","schema":1}'
+        calls: list[object] = []
+    
+        def forbidden(*args: Any, **_kwargs: Any) -> Any:
+            calls.append(args)
+            pytest.fail("input cap/depth preflight did not precede parser")
+    
+        monkeypatch.setattr(json, "loads", forbidden)
+        with pytest.raises(VaultFileCorruptError):
+>           decode(value)
+
+tests/safebox/vault/test_index_codec.py:397: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/safebox/vault/test_index_codec.py:62: in decode
+    return subject.decode_index(cast("bytes", data), expected_namespace=cast("str", expected))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader_safebox/vault/index_codec.py:415: in decode_index
+    plain = json.loads(
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+args = ('{"entries":[{"name":[]}],"namespace":"trader","schema":1}',)
+_kwargs = {'parse_int': <function _json_integer at 0x7d21b0e46e50>, 'parse_float': <function _no_number at 0x7d21b0e46fb0>, 'parse_constant': <function _no_number at 0x7d21b0e46fb0>, 'object_pairs_hook': <function _unique_pairs at 0x7d21b0e47110>}
+
+    def forbidden(*args: Any, **_kwargs: Any) -> Any:
+        calls.append(args)
+>       pytest.fail("input cap/depth preflight did not precede parser")
+E       Failed: input cap/depth preflight did not precede parser
+
+tests/safebox/vault/test_index_codec.py:393: Failed
+=========================== short test summary info ============================
+FAILED ../../control::test_input_byte_and_graph_depth_caps_precede_json_parser[depth4]
+1 failed in 0.62s

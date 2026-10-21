@@ -1,0 +1,48 @@
+SOURCE_PROOF {"path": "/tmp/I13-foreign-context/src/trader_safebox/vault/index_codec.py", "sha256": "ab74c28eb156d307ffb19d55bfda3faf001f35034a7b8a86177eb4ed938ba6e1"}
+F                                                                        [100%]
+=================================== FAILURES ===================================
+____ test_foreign_errors_never_escape_text_context_or_own_raw_refs[parser] _____
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x78c6effe1480>
+where = 'parser'
+
+    @pytest.mark.parametrize("where", ["parser", "base64", "serializer"])
+    def test_foreign_errors_never_escape_text_context_or_own_raw_refs(
+        monkeypatch: pytest.MonkeyPatch, where: str
+    ) -> None:
+        offered = subject.make_index("trader", (record(),))
+    
+        def refuse(*_args: Any, **_kwargs: Any) -> Any:
+            raise RuntimeError("foreign parser canary")
+    
+        if where == "parser":
+            monkeypatch.setattr(json, "loads", refuse)
+        elif where == "base64":
+            monkeypatch.setattr(base64, "b64decode", refuse)
+        else:
+            monkeypatch.setattr(json, "dumps", refuse)
+    
+        def invoke() -> object:
+            return subject.encode_index(offered) if where == "serializer" else decode(LITERAL)
+    
+        with pytest.raises(
+            VaultUnavailableError if where == "serializer" else VaultFileCorruptError
+        ) as caught:
+            invoke()
+>       assert_private(caught.value)
+
+tests/safebox/vault/test_index_codec.py:662: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+error = VaultFileCorruptError('FILE_CORRUPT')
+
+    def assert_private(error: BaseException) -> None:
+>       assert error.__cause__ is error.__context__ is None
+E       AssertionError: assert None is RuntimeError('foreign parser canary')
+E        +  where None = VaultFileCorruptError('FILE_CORRUPT').__cause__
+E        +  and   RuntimeError('foreign parser canary') = VaultFileCorruptError('FILE_CORRUPT').__context__
+
+tests/safebox/vault/test_index_codec.py:66: AssertionError
+=========================== short test summary info ============================
+FAILED ../../control::test_foreign_errors_never_escape_text_context_or_own_raw_refs[parser]
+1 failed in 0.58s

@@ -1,0 +1,26 @@
+SOURCE_PROOF {"path": "/tmp/I11-duplicate-hook/src/trader_safebox/vault/index_codec.py", "sha256": "54b38a1b6ea4dc3ab2ec9bb1a24cb6ffc4e5e5b8da02ceed306311e191268dad"}
+F                                                                        [100%]
+=================================== FAILURES ===================================
+__________ test_closed_parser_hook_refusal_drops_own_payloads[pairs] ___________
+
+hook = 'pairs'
+
+    @pytest.mark.parametrize("hook", ["int", "float", "pairs"])
+    def test_closed_parser_hook_refusal_drops_own_payloads(hook: str) -> None:
+        def invoke() -> object:
+            if hook == "int":
+                return subject._json_integer(PUBLIC_CANARY)
+            if hook == "float":
+                return subject._no_number(PUBLIC_CANARY)
+            return subject._unique_pairs(
+                [(PUBLIC_CANARY, PUBLIC_CANARY), (PUBLIC_CANARY, PUBLIC_CANARY)]
+            )
+    
+>       with pytest.raises(subject._CodecRefusalError) as caught:
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE _CodecRefusalError
+
+tests/safebox/vault/test_index_codec.py:629: Failed
+=========================== short test summary info ============================
+FAILED ../../control::test_closed_parser_hook_refusal_drops_own_payloads[pairs]
+1 failed in 0.56s

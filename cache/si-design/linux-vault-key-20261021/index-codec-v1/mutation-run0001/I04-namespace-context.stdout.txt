@@ -1,0 +1,14 @@
+SOURCE_PROOF {"path": "/tmp/I04-namespace-context/src/trader_safebox/vault/index_codec.py", "sha256": "ff45908cddfbde50970710eb3ef94b68dbc0cc3c0d2a9eeb83dc1239ac3040f7"}
+F                                                                        [100%]
+=================================== FAILURES ===================================
+_______ test_expected_namespace_mismatch_is_corrupt_and_not_key_routing ________
+
+    def test_expected_namespace_mismatch_is_corrupt_and_not_key_routing() -> None:
+>       with pytest.raises(VaultFileCorruptError, match=r"^FILE_CORRUPT$"):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE VaultFileCorruptError
+
+tests/safebox/vault/test_index_codec.py:245: Failed
+=========================== short test summary info ============================
+FAILED ../../control::test_expected_namespace_mismatch_is_corrupt_and_not_key_routing
+1 failed in 0.57s

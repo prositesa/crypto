@@ -1,0 +1,64 @@
+SOURCE_PROOF {"path": "/tmp/I01-physical-budget/src/trader_safebox/vault/index_codec.py", "sha256": "6dff938a2016d88bd9fcef5abc838cbba2cf06888130bd49c76f966bdcbb4a88"}
+F                                                                        [100%]
+=================================== FAILURES ===================================
+__ test_exact_overbudget_rejected_before_any_base64_or_json_output[one-over] ___
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x726db4b49480>
+shape = 'one-over'
+
+    @pytest.mark.parametrize("shape", ["one-over", "512-max"])
+    def test_exact_overbudget_rejected_before_any_base64_or_json_output(
+        monkeypatch: pytest.MonkeyPatch, shape: str
+    ) -> None:
+        if shape == "one-over":
+            entries = boundary_records(64436)
+            independent = raw(
+                plain_index(
+                    [plain_record("a" + str(n).zfill(2), 65552 if n < 11 else 64436) for n in range(12)]
+                )
+            )
+            assert len(independent) == JSON_BUDGET + 1
+        else:
+            shared = bytes(65552)
+            entries = tuple(
+                subject.make_record(
+                    "a" + str(n).zfill(3), bytes(12), shared, created_utc_ns=0, updated_utc_ns=0
+                )
+                for n in range(512)
+            )
+        index = subject.make_index("trader", entries)
+        calls: list[str] = []
+    
+        def forbidden(*_args: Any, **_kwargs: Any) -> Any:
+            calls.append("allocation")
+            pytest.fail("oversized index allocated a binary or JSON representation")
+    
+        monkeypatch.setattr(base64, "urlsafe_b64encode", forbidden)
+        monkeypatch.setattr(json, "dumps", forbidden)
+        with pytest.raises(VaultUnavailableError):
+>           subject.encode_index(index)
+
+tests/safebox/vault/test_index_codec.py:370: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/trader_safebox/vault/index_codec.py:278: in encode_index
+    plain = _plain_index(captured)
+            ^^^^^^^^^^^^^^^^^^^^^^
+src/trader_safebox/vault/index_codec.py:262: in _plain_index
+    "nonce": _b64_encode(nonce),
+             ^^^^^^^^^^^^^^^^^^
+src/trader_safebox/vault/index_codec.py:252: in _b64_encode
+    return base64.urlsafe_b64encode(value).rstrip(b"=").decode("ascii")
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+_args = (b'\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00',), _kwargs = {}
+
+    def forbidden(*_args: Any, **_kwargs: Any) -> Any:
+        calls.append("allocation")
+>       pytest.fail("oversized index allocated a binary or JSON representation")
+E       Failed: oversized index allocated a binary or JSON representation
+
+tests/safebox/vault/test_index_codec.py:365: Failed
+=========================== short test summary info ============================
+FAILED ../../control::test_exact_overbudget_rejected_before_any_base64_or_json_output[one-over]
+1 failed in 0.58s

@@ -1,0 +1,27 @@
+SOURCE_PROOF {"path": "/tmp/I05-array-sort/src/trader_safebox/vault/index_codec.py", "sha256": "299c211d0fbdc270d2733f2925660d96aba5bcc45ac2fcebb83fab7b4b0d72c5"}
+F                                                                        [100%]
+=================================== FAILURES ===================================
+_____________ test_name_sorted_tuple_and_entry_count_boundary[512] _____________
+
+count = 512
+
+    @pytest.mark.parametrize("count", [0, 1, 512])
+    def test_name_sorted_tuple_and_entry_count_boundary(count: int) -> None:
+        offered = tuple(record("a" + str(n).zfill(3), 0) for n in reversed(range(count)))
+>       index = subject.make_index("trader", offered)
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/safebox/vault/test_index_codec.py:93: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/trader_safebox/vault/index_codec.py:225: in make_index
+    _operation_refusal()
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def _operation_refusal() -> NoReturn:
+>       raise VaultUnavailableError("vault index operation refused")
+E       trader_safebox.vault.errors.VaultUnavailableError: vault index operation refused
+
+src/trader_safebox/vault/index_codec.py:51: VaultUnavailableError
+=========================== short test summary info ============================
+FAILED ../../control::test_name_sorted_tuple_and_entry_count_boundary[512] - ...
+1 failed in 0.62s

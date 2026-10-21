@@ -5,6 +5,7 @@ It neither creates transport credentials nor exposes a partially seeded result.
 Borrowed transport and clock lifetime remain with the caller on every failure.
 """
 
+import hashlib
 import json
 from collections.abc import Callable, Mapping
 from dataclasses import dataclass
@@ -723,6 +724,7 @@ _NATIVE_DISPATCH = (
                 "__delattr__",
                 "__new__",
                 "__post_init__",
+                *(("_initial_guard",) if kind is VirtualAccount else ()),
             )
         )
         + tuple(
@@ -764,8 +766,8 @@ _NATIVE_DISPATCH = (
     )
 )
 _NATIVE_GLOBAL_NAMES = (
-    (_canonical_json_module.json.__dict__, ("dumps",)),
-    (_canonical_json_module.hashlib.__dict__, ("sha256",)),
+    (json.__dict__, ("dumps",)),
+    (hashlib.__dict__, ("sha256",)),
     (
         _paper_guard_module.__dict__,
         (
@@ -2149,7 +2151,7 @@ class _NativePaperConfiguration:
             or root.books[self.book].revision != virtual.receipt.after.revision
         ):
             raise PaperGuardUnavailable("native guard genesis association changed")
-        configuration = virtual.configuration
+        configuration = virtual.config
         activation = None
         profile = None
         clock = self.bundle._clock  # noqa: SLF001 - original native clock
@@ -2256,7 +2258,7 @@ class _NativePaperConfiguration:
             or root.books[self.book].revision != virtual.receipt.after.revision
         ):
             raise PaperGuardUnavailable("native guard private genesis changed")
-        configuration = virtual.configuration
+        configuration = virtual.config
         if type(binding.clock) is SystemClock:
             if (
                 type(configuration) is not _ConfigActive

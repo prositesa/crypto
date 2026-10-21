@@ -1,0 +1,39 @@
+{
+ "label": "USER-RISK-DISSENT",
+ "head": "5f891bd905bede00b6951b6f487afb5f28eee6ea",
+ "verdict": "GREEN",
+ "findings": [],
+ "started_utc": "2026-10-21T00:26:30.527287+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 121924,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 5.7,
+   "tail": "{\"files\": 946, \"directories\": 113, \"skipped\": 0}",
+   "files": 946,
+   "directories": 113,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.1,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 0,
+   "seconds": 28.2,
+   "tail": "",
+   "report": {
+    "exit_status": 0,
+    "outcomes": {
+     "passed": 308
+    },
+    "deselected": 0,
+    "failures": [],
+    "skips": {}
+   }
+  }
+ }
+}

@@ -1,0 +1,24 @@
+{
+  "schema": "same-project-transport-race-source-adoption-v1",
+  "at": "2026-10-21T00:26:25.250Z",
+  "claimCommit": "5f891bd905bede00b6951b6f487afb5f28eee6ea",
+  "files": [
+    {
+      "path": "tests/contract/transport/fake_server.py",
+      "bytes": 16952,
+      "sha256": "79ae5cbf5d1a1b0dbe43642178ac9d6919610d555c18c645e6e9a867774d110a"
+    },
+    {
+      "path": "tests/contract/transport/test_lifecycle.py",
+      "bytes": 17002,
+      "sha256": "97fe3a029643587cca144f439860b4a36091995fc1ed83a033d7dc414adb7c03"
+    }
+  ],
+  "oldRed": {
+    "path": ".cache/p4-impl/user-advice-20261021/transport-teardown/original-source-red.json",
+    "bytes": 1121,
+    "sha256": "d20b467c7037e1ff608eeb142b9fbbac8b5444a350efb9d5ca4577e8852ddbe5"
+  },
+  "scope": "Test harness stop joins acceptor producer before fresh worker snapshot; no timeout/assertion/producttransport/ledger changes",
+  "focusedLinuxPending": true
+}

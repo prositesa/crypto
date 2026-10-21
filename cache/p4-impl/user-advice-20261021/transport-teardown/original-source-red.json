@@ -1,0 +1,29 @@
+{
+  "schema": "same-project-transport-race-original-source-red-v1",
+  "at": "2026-10-21T00:26:25.247Z",
+  "originalFake": {
+    "path": "tests/contract/transport/fake_server.py",
+    "bytes": 16721,
+    "sha256": "fbbea6cb047ee156c77b4f7a624b2eb861871524c8558ecb4e0bdcf943511123"
+  },
+  "newTest": {
+    "path": "tests/contract/transport/test_lifecycle.py",
+    "bytes": 17002,
+    "sha256": "97fe3a029643587cca144f439860b4a36091995fc1ed83a033d7dc414adb7c03"
+  },
+  "actualExit": 1,
+  "raw": [
+    {
+      "path": ".cache/linux-gate/USER-RISK-DISSENT/run-0004/summary.json",
+      "bytes": 1373,
+      "sha256": "6c0db1175c247c14bc8c3af7b80bd88b8f70d11941a11eadc6bbb687dcf7195b"
+    },
+    {
+      "path": ".cache/linux-gate/USER-RISK-DISSENT/run-0004/pytest-A.log",
+      "bytes": 5004,
+      "sha256": "3de09dc9f5788b110fef023d088ea97d85e16e6be0aec7c5a1d9ef6c0b169c58"
+    }
+  ],
+  "negativeControl": "One real deterministic failure same50bb server-thread-alive fingerprint as first full-gate error; original source untouched during run; newtest finally closes actualthreads/socket",
+  "sourceFixNotYetApplied": true
+}

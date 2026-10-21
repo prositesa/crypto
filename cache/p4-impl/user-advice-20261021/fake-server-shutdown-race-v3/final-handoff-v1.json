@@ -1,0 +1,96 @@
+{
+  "schema": "same-user-risk-fake-server-shutdown-race-cache-handoff-v3",
+  "status": "FROZEN_CACHE_TWO_TEST_ONLY_CANDIDATES_SOURCE_REVIEW_AND_STATICS_CLEAR_RUNTIME_UNRUN",
+  "scope": {
+    "paths": [
+      "tests/contract/transport/fake_server.py",
+      "tests/contract/transport/test_lifecycle.py"
+    ],
+    "productPaths": [],
+    "ledgerOrTimeoutChanges": false
+  },
+  "files": [
+    {
+      "target": "tests/contract/transport/fake_server.py",
+      "before": {
+        "path": ".cache/p4-impl/user-advice-20261021/fake-server-shutdown-race-v1/before/tests/contract/transport/fake_server.py",
+        "bytes": 16721,
+        "sha256": "fbbea6cb047ee156c77b4f7a624b2eb861871524c8558ecb4e0bdcf943511123"
+      },
+      "candidate": {
+        "path": ".cache/p4-impl/user-advice-20261021/fake-server-shutdown-race-v3/candidate/tests/contract/transport/fake_server.py",
+        "bytes": 16952,
+        "sha256": "79ae5cbf5d1a1b0dbe43642178ac9d6919610d555c18c645e6e9a867774d110a"
+      },
+      "patch": {
+        "path": ".cache/p4-impl/user-advice-20261021/fake-server-shutdown-race-v3/patches/fake_server.py.patch",
+        "bytes": 689,
+        "sha256": "0b9d011346b4a53dc1676d4a88c63a2e8fcd69cbea2edac60303769eed80d450"
+      }
+    },
+    {
+      "target": "tests/contract/transport/test_lifecycle.py",
+      "before": {
+        "path": ".cache/p4-impl/user-advice-20261021/fake-server-shutdown-race-v1/before/tests/contract/transport/test_lifecycle.py",
+        "bytes": 13945,
+        "sha256": "40926ac940cc0d543c6309ec8182122ddf18c5b4a476a80fa61b7bd85bb8f34f"
+      },
+      "candidate": {
+        "path": ".cache/p4-impl/user-advice-20261021/fake-server-shutdown-race-v3/candidate/tests/contract/transport/test_lifecycle.py",
+        "bytes": 17002,
+        "sha256": "97fe3a029643587cca144f439860b4a36091995fc1ed83a033d7dc414adb7c03"
+      },
+      "patch": {
+        "path": ".cache/p4-impl/user-advice-20261021/fake-server-shutdown-race-v3/patches/test_lifecycle.py.patch",
+        "bytes": 3674,
+        "sha256": "e4203ad737df3e6f30c2d96aec49d690c285bbbf837d3daa046e89a4f747754b"
+      }
+    }
+  ],
+  "diagnosis": {
+    "path": ".cache/p4-impl/user-advice-20261021/fake-server-shutdown-race-v3/source-diagnosis-v1.json",
+    "bytes": 3020,
+    "sha256": "d889800089aab9e266d61588bc74d5bb12c3857b857d93169b7579a9738d6700"
+  },
+  "sourcePreservation": {
+    "path": ".cache/p4-impl/user-advice-20261021/fake-server-shutdown-race-v3/source-preservation-v1.json",
+    "bytes": 5066,
+    "sha256": "906a95ddf430b089a279a741d10543ecc52d9dd7c4d9cb722230917ba26c91c1"
+  },
+  "statics": {
+    "path": ".cache/p4-impl/user-advice-20261021/fake-server-shutdown-race-v3/statics/receipt.json",
+    "bytes": 5535,
+    "sha256": "95d66fd5eaaf44f03dd0db95a8943f71ef06d38faa91e4d828bcbb57963abc0a"
+  },
+  "independentReview": {
+    "path": ".cache/p4-impl/user-advice-20261021/fake-server-shutdown-race-v3/independent-source-review-v1.json",
+    "bytes": 2294,
+    "sha256": "f059e59583a1cb0eb14c93c109067f1c2cd14c3684d9d5a6db042bbbc2308ad0"
+  },
+  "oldGateRedPreserved": true,
+  "priorDrafts": {
+    "v1": ".cache/p4-impl/user-advice-20261021/fake-server-shutdown-race-v1",
+    "v2": ".cache/p4-impl/user-advice-20261021/fake-server-shutdown-race-v2",
+    "reason": "First lint60-statement RED preserved; bounded cleanup helper avoids suppression. V3 worker has no self-expiring hold so its liveness persists until observed actual join or unconditional final cleanup."
+  },
+  "actualExpectedPreimages": [
+    {
+      "path": "tests/contract/transport/fake_server.py",
+      "bytes": 16952,
+      "sha256": "79ae5cbf5d1a1b0dbe43642178ac9d6919610d555c18c645e6e9a867774d110a"
+    },
+    {
+      "path": "tests/contract/transport/test_lifecycle.py",
+      "bytes": 17002,
+      "sha256": "97fe3a029643587cca144f439860b4a36091995fc1ed83a033d7dc414adb7c03"
+    }
+  ],
+  "next": "Parent finishes scope claim/shared checkpoint and independently adopts exact reviewed bytes. Execute old-fixture/new-test negative before applying stop fix, then actual repaired focused regression/contract checks and appropriate full gate; no outcomes predicted or claimed here.",
+  "execution": {
+    "productImports": false,
+    "helperOrFunctionalTests": false,
+    "actualSourceWrites": false,
+    "sharedWrites": false,
+    "gitOrSync": false
+  }
+}

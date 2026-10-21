@@ -1,0 +1,31 @@
+{
+  "schema": "fake-server-shutdown-race-independent-source-review/v1",
+  "at": "2026-10-21T00:26:10.899Z",
+  "status": "CLEAR_FINITE_SOURCE_SCOPE",
+  "scope": "Source-only frozen V3 cache pair; no imports/runtime/test execution or actual source edits",
+  "pins": [
+    {
+      "path": "C:/Users/NSDAA/CRYPTO/.cache/p4-impl/user-advice-20261021/fake-server-shutdown-race-v3/candidate/tests/contract/transport/fake_server.py",
+      "bytes": 16952,
+      "sha256": "79ae5cbf5d1a1b0dbe43642178ac9d6919610d555c18c645e6e9a867774d110a"
+    },
+    {
+      "path": "C:/Users/NSDAA/CRYPTO/.cache/p4-impl/user-advice-20261021/fake-server-shutdown-race-v3/candidate/tests/contract/transport/test_lifecycle.py",
+      "bytes": 17002,
+      "sha256": "97fe3a029643587cca144f439860b4a36091995fc1ed83a033d7dc414adb7c03"
+    }
+  ],
+  "stopOnlySourceDeltaConfirmed": true,
+  "reasoning": [
+    "The acceptor is registered first. Joining it before a fresh workers snapshot makes already-started late worker publication visible before worker joins. Existing bounded join timeout and final alive assertion remain fail-closed if a producer fails to stop.",
+    "Regression uses real listener/socket/acceptor/worker. Original Thread.start executes before publication is held. The first acceptor join releases registration; the worker can exit only when its own actual join is observed or unconditional final cleanup releases it.",
+    "With old pre-join list snapshot, only the acceptor is included; actual join publishes the still-held worker after snapshot, so the final alive assertion detects it. There is no autonomous worker timeout that could mask the omission.",
+    "Finally sets both events, stops server, closes peer, calls held original joins for actual acceptor/workers and closes listener, then asserts no registered thread alive. Cleanup bypasses patched join observations and applies after the old failure too."
+  ],
+  "limitations": [
+    "Source reasoning only; observed old-source RED/new-source PASS remains root-owned runtime evidence.",
+    "Bounded waits can detect host scheduling/infrastructure stalls; no arbitrary-scheduling liveness proof is claimed.",
+    "No production runtime path was changed: these are transport contract-test infrastructure paths."
+  ],
+  "specificBlockers": []
+}

@@ -18,6 +18,7 @@ def main():
     before_path, host_path = HERE / 'actual211-before-v18.json', HERE / 'actual211-host-v18-result.json'
     freeze, host = json.loads(before_path.read_text()), json.loads(host_path.read_text())
     adoption_path, bundle_path = HERE / 'actual-adoption-seven-v18.json', HERE / 'candidate-bundle-v18-pinned.json'
+    assert sha(adoption_path) == '3da46e9b931818c848b8f44e36c802bb7ec158b47181f7ba45fd203ba3e99c2b'
     adoption, bundle = json.loads(adoption_path.read_text()), json.loads(bundle_path.read_text())
     assert sha(bundle_path) == '4542605c6c5399f638c8f5d4dc8f15a47f9344a6dd24f45c8da039cee2299328' == freeze['bundle_sha256'] == adoption['bundle_sha256']
     assert freeze['adoption_sha256'] == sha(adoption_path) and host['freeze_sha256'] == sha(before_path)
@@ -91,8 +92,10 @@ def main():
     assert json.loads(format_proof.read_text())['runtime211_and_causal1_executed_v17_only']
     assert sha(HERE / 'statics-v18-final-five/receipt.json') == '71faa72b96365f3ddf182cfabf4258fb781f93400e6a14d526ba595dd2e5cf6a'
     statics_path = HERE / 'actual-statics-v18/receipt.json'
+    assert sha(statics_path) == '38ae770f4d50d2cb0825bcd5af96f64ee3f0b809fb3330c5accc004025d35804'
     statics = json.loads(statics_path.read_text())
-    assert statics['adoption_sha256'] == sha(adoption_path) and statics['actual969_same2_exact_before_after']
+    assert statics['adoption_sha256'] == sha(adoption_path)
+    assert statics['actual969_same2_and_hash_only_extra_exact_before_after']
     assert len(statics['checks']) == 3 and all(row['exit'] == 0 for row in statics['checks'])
     image = json.loads(subprocess.check_output(['docker', 'image', 'inspect', '--format', '{{json .Id}}', 'trader-linux-test:c4c2f8cdce5c'], cwd=ROOT))
     assert image == 'sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba'

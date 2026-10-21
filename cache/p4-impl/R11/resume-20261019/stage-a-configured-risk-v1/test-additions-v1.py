@@ -11,7 +11,7 @@ def _original_configured_risk_read_body() -> FunctionType:
     return original
 
 
-def _actual_configured_methods(world: _World) -> tuple[PaperConfigurationOwner, RiskMethod, RiskMethod]:
+def _actual_configured_methods(world: _World) -> "tuple[PaperConfigurationOwner, RiskMethod, RiskMethod]":
     owner = world.runtime.configuration
     assert owner is not None
     binding = owner._binding

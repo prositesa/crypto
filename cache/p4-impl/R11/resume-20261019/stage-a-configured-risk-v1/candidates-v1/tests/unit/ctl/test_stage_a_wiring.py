@@ -15,7 +15,6 @@ from typing import TYPE_CHECKING, Any
 import pytest
 
 import trader.admin.ctl.market_source as market_native
-
 from tests.contract.stream.fakes import FakeStreamTransport
 from tests.unit.binance_market.rest_support import raw_body
 from tests.unit.binance_read.scripted import query_of, response
@@ -627,7 +626,7 @@ def _original_configured_risk_read_body() -> FunctionType:
     return original
 
 
-def _actual_configured_methods(world: _World) -> tuple[PaperConfigurationOwner, RiskMethod, RiskMethod]:
+def _actual_configured_methods(world: _World) -> "tuple[PaperConfigurationOwner, RiskMethod, RiskMethod]":
     owner = world.runtime.configuration
     assert owner is not None
     binding = owner._binding

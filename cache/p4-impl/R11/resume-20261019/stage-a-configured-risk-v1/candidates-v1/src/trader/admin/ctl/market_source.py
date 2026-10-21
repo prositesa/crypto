@@ -5,6 +5,7 @@ payloads or ENTRY permission. Legacy judgment UTC and REST host times remain
 unmapped. No public frame/provider/sequence can be donated for installation.
 """
 
+from collections.abc import Callable
 from dataclasses import dataclass
 from types import MappingProxyType, MethodType
 from typing import TYPE_CHECKING, Final, Protocol, cast
@@ -97,8 +98,6 @@ from trader_domain.risk_stats import BarClock, CoinSeries
 from trader_domain.venues import BINANCE_SEGMENTS, InstrumentKey, VenueId
 
 if TYPE_CHECKING:
-    from collections.abc import Callable
-
     from trader.risk.market_source import OwnedMarketController
     from trader.risk.memory_store import MemoryRiskRepository, _Root
 

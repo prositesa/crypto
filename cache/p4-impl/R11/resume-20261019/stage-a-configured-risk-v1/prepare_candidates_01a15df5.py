@@ -18,6 +18,8 @@ def edit_once(text, before, after):
 
 
 source = (ROOT / SOURCE).read_text(encoding="utf-8")
+source = edit_once(source, "from dataclasses import dataclass", "from collections.abc import Callable\nfrom dataclasses import dataclass")
+source = edit_once(source, "if TYPE_CHECKING:\n    from collections.abc import Callable\n\n", "if TYPE_CHECKING:\n")
 source = edit_once(
     source,
     "from trader.risk.paper_config import _ConfigActive",
@@ -93,7 +95,7 @@ source = edit_once(source, '    result = NativeStageA(\n', '    configuration(re
 
 tests = (ROOT / TEST).read_text(encoding="utf-8")
 tests = edit_once(tests, 'from decimal import Decimal\n', 'from decimal import Decimal\nfrom types import FunctionType\n')
-tests = edit_once(tests, 'import pytest\n', 'import pytest\n\nimport trader.admin.ctl.market_source as market_native\n')
+tests = edit_once(tests, 'import pytest\n\n', 'import pytest\n\nimport trader.admin.ctl.market_source as market_native\n')
 tests = edit_once(tests, 'from trader.risk.inputs import NativeStageA, NativeStageAUnavailable', 'from trader.risk import paper_config as custody\nfrom trader.risk.inputs import NativeStageA, NativeStageAUnavailable')
 tests = edit_once(tests, 'from trader.risk.memory_store import Committed', 'from trader.risk.memory_store import Committed\nfrom trader.risk.paper_config import PaperConfigurationOwner')
 tests = edit_once(tests, '    from trader_domain.risk_inputs import FeeRates\n', '    from trader_domain.risk_inputs import FeeRates\n    from trader_domain.risk_limits import RiskMethod\n')

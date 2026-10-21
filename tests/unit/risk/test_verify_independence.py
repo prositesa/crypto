@@ -941,6 +941,18 @@ def test_coin_wallet_k_consumes_account_headroom_without_reducing_trade_budget()
             "fees": (*inputs.fees, make_fees(inverse.symbol, inverse.venue)),
             "markets": (*inputs.markets, make_market(inverse.symbol, inverse.venue)),
             "reservations": (reserve,),
+            "coin_mappings": (
+                *inputs.coin_mappings,
+                CoinMappingFacts(
+                    venue=inverse.venue,
+                    symbol=inverse.symbol,
+                    match=CoinMatch.MATCHED,
+                    coin="BTC",
+                    multiplier=D(1),
+                    reference_symbol=intent.reference_symbol,
+                    as_of_ms=NOW_UTC_NS // 1_000_000,
+                ),
+            ),
         }
     ).canonical_snapshot()
     derived = replace(

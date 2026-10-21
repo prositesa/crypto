@@ -24,6 +24,7 @@ Filled in: Phase 1 (AR-P-01, Step 1b); Phase 2 (AR-P-02) added ``PHASE_2_KEYS`` 
     ``provider.<id>.enabled`` keys of the five new provider ids, refused as true until their
     adapter task or the user's opt-in, and let ``agy_cli`` be enabled. A later phase adds the keys
     it owns here
+    The multi-venue task MV2 adds ``MV_KEYS``: four class C ``map.*`` values (AI reach NEVER),
     and nowhere else (GL 4.1 single-definition rule), and removes their rows from
     ``trader.config.deferred`` in the same change. Keys of a later phase are NOT registered yet, so
     they are refused as unknown until their phase adds them. The documented keys of EXECUTION
@@ -2149,6 +2150,61 @@ STEP_1B_FAMILIES: Final = (
 )
 
 
+# --- the multi-venue coin map (.cache/mv-design/PLAN.md, task MV2) --------------------------------
+# Class C, AI reach NEVER (the plan's section 5.1, law 3; GL 2.14 row ``map.*``): the four numbers
+# of ``trader_domain.coin_map.CoinMapPolicy``, which the composition root builds from them. The
+# ranges are technical only (the deviation is at most 0.5, beyond which the power-of-ten search of
+# the alias check is no longer complete; a confirmation needs two reads and a gap of a second).
+_MAP_LABEL: Final = (
+    "proposed default, not financial advice, to be calibrated (multi-venue task MV2)"
+)
+MAP_PRICE_DEV_MAX: Final = Decimal("0.5")
+MAP_CONFIRM_READS_MAX: Final = 100
+MAP_CONFIRM_GAP_S_MAX: Final = 86_400
+MAP_MAX_PRICE_DEV: Final = decimal_key(
+    "map.max_price_dev",
+    default=Decimal("0.02"),
+    source=(
+        f"{_MAP_LABEL}. Two venues' prices per coin agree within this share before a name match "
+        "or a multiplier counts; the alias check's distance to a power of ten"
+    ),
+    gt=_ZERO,
+    le=MAP_PRICE_DEV_MAX,
+    cls=KeyClass.C,
+)
+MAP_CONFIRM_READS: Final = int_key(
+    "map.confirm_reads",
+    default=2,
+    source=f"{_MAP_LABEL}. Agreeing price reads a cross-venue match needs",
+    ge=2,
+    le=MAP_CONFIRM_READS_MAX,
+    cls=KeyClass.C,
+)
+MAP_CONFIRM_GAP_S: Final = int_key(
+    "map.confirm_gap_s",
+    default=60,
+    source=f"{_MAP_LABEL}. The first and the last agreeing read are at least this far apart",
+    le=MAP_CONFIRM_GAP_S_MAX,
+    cls=KeyClass.C,
+)
+MAP_ALIAS_RHO: Final = decimal_key(
+    "map.alias_rho",
+    default=Decimal("0.95"),
+    source=(
+        f"{_MAP_LABEL}. A coin listed off Binance whose 1-minute returns over 1440 bars correlate "
+        "this much with a Binance coin's, at a price near a power of ten of it, is an alias suspect"
+    ),
+    gt=_ZERO,
+    le=_ONE,
+    cls=KeyClass.C,
+)
+MV_KEYS: Final[tuple[AnyKey, ...]] = (
+    MAP_MAX_PRICE_DEV,
+    MAP_CONFIRM_READS,
+    MAP_CONFIRM_GAP_S,
+    MAP_ALIAS_RHO,
+)
+
 REGISTERED_KEYS: Final[tuple[AnyKey, ...]] = (
     *STEP_1B_KEYS,
     *PHASE_2_KEYS,
@@ -2156,6 +2212,7 @@ REGISTERED_KEYS: Final[tuple[AnyKey, ...]] = (
     *PHASE_3_HUB_KEYS,
     *PHASE_3_HISTORY_KEYS,
     *PHASE_4_KEYS,
+    *MV_KEYS,
 )
 
 

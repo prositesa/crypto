@@ -1,0 +1,70 @@
+{
+  "schema": "same-r11-offline-native-fee-diagnostic-v1",
+  "scope": "One original genuine runtime fixture and read-only identity checks, no test/economic oracle or source repair.",
+  "freeze_sha256": "07e443f6fd6fa401c4b4cd7be2d8c10dce25386b7d9f2aff3e6344d1f55791ab",
+  "source_files": 965,
+  "all965_source_bytes_exact_before_after": true,
+  "image": "trader-linux-test:c4c2f8cdce5c",
+  "image_key": "c4c2f8cdce5c",
+  "network": false,
+  "host_default_network_run_cli_used": false,
+  "no_added_container_env": true,
+  "container_exit": 0,
+  "timed_out": false,
+  "gate_result": {
+    "started_utc": "2026-10-21T12:50:11.117744+00:00",
+    "machine": "x86_64",
+    "python": "3.14.8",
+    "max_rss_kib": 103652,
+    "steps": {
+      "snapshot": {
+        "exit": 0,
+        "seconds": 9.2,
+        "tail": "{\"files\": 966, \"directories\": 114, \"skipped\": 0}",
+        "files": 966,
+        "directories": 114,
+        "skipped": 0
+      },
+      "install": {
+        "exit": 0,
+        "seconds": 3.7,
+        "tail": ""
+      },
+      "run": {
+        "exit": 0,
+        "seconds": 3.3,
+        "tail": ""
+      }
+    }
+  },
+  "raw_log_sha256": "53f60c70fe98d8170e21b3b1f11b8c3e81dde0172a9349db10ed7afc56683c13",
+  "diagnostic_markers": 1,
+  "diagnostic": {
+    "activation_present": true,
+    "actual_owner_type": "PaperConfigurationOwner",
+    "direct_original_fee_check": {
+      "exception_type": "PaperConfigurationUnavailable",
+      "message": "owned fee model original association changed"
+    },
+    "financial_evaluation_commit_or_test_execution": false,
+    "fixture": "tests.unit.ctl.test_paper_fee_wiring._runtime original",
+    "link_count": 2492,
+    "link_mismatches": [
+      {
+        "held_link_fields_same": true,
+        "name": "alive",
+        "original_storage_value_same": false
+      },
+      {
+        "held_link_fields_same": true,
+        "name": "stage",
+        "original_storage_value_same": false
+      }
+    ],
+    "original_binding_current": false,
+    "original_risk_slots_current": true,
+    "owner_fee_rates_is_none": true,
+    "same_repository_root_after_read_checks": true,
+    "transport": "test_paper_config_wiring.NativeTimeTransport time-only seam"
+  }
+}

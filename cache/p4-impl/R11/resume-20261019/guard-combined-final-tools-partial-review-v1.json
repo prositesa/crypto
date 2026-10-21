@@ -1,0 +1,226 @@
+{
+  "schema": "actual-fullgate-tools-partial-independent-read-v1",
+  "createdUtc": "2026-10-21T01:41:21.423Z",
+  "label": "USER-RISK-DISSENT",
+  "run": "run-0006",
+  "status": "TOOLS_RAW_LEDGER_EXACT_PARTIAL_ONLY",
+  "associatedCommittedHostHead": "dc7ac66c24f1238d181e81b265cd06bfb667ed39",
+  "associatedOriginMain": "dc7ac66c24f1238d181e81b265cd06bfb667ed39",
+  "toolsLog": {
+    "path": ".cache/linux-gate/USER-RISK-DISSENT/run-0006/tools.log",
+    "bytes": 8285,
+    "sha256": "4bf6357e61d76a90576a6e93fb7aa235ee79cbf4372ff2d5f772bd8b26967f2f"
+  },
+  "ledger": {
+    "path": "scripts/linux_ledger.json",
+    "bytes": 13172,
+    "sha256": "0e2b85488931d7e807baaccea0b5aee5a41385072fa241c0f6e15efbd2ef59aa"
+  },
+  "gateSource": {
+    "path": "scripts/linux_gate.py",
+    "bytes": 86220,
+    "sha256": "314d7a54d0ac41793e4ded2a8e54b7527b389dfec9262c6a77f9f51da75fc4b8"
+  },
+  "importContractDefinitions": {
+    "path": "pyproject.toml",
+    "bytes": 29079,
+    "sha256": "83454d8bf9d497d10379836d15e7c9fb6830444485edfba4b226fa7b01f87224"
+  },
+  "poststartHostFreeze": {
+    "path": ".cache/p4-impl/R11/resume-20261019/guard-combined-final-fullgate-running-freeze-v1.json",
+    "bytes": 152046,
+    "sha256": "7df74873fbb68596000d859a9b60cf7d4c0d004fe3d017b3fb8b85fb346a4ade",
+    "at": "2026-10-21T01:21:49.120Z"
+  },
+  "rawMarker": {
+    "startedUtc": "2026-10-21T01:20:43.523456+00:00",
+    "machine": "x86_64",
+    "python": "3.14.8",
+    "maxRssKiB": 210068,
+    "allExpectedStepsPresent": true,
+    "steps": {
+      "snapshot": {
+        "exit": 0,
+        "seconds": 7.3,
+        "files": 949,
+        "directories": 113,
+        "skipped": 0
+      },
+      "install": {
+        "exit": 0,
+        "seconds": 2.3
+      },
+      "ruff-check": {
+        "exit": 0,
+        "seconds": 0.1
+      },
+      "ruff-format": {
+        "exit": 0,
+        "seconds": 0,
+        "tail": "742 files already formatted"
+      },
+      "mypy": {
+        "exit": 1,
+        "seconds": 4.9
+      },
+      "lint-imports": {
+        "exit": 0,
+        "seconds": 0.6
+      },
+      "lock-verify": {
+        "exit": 0,
+        "seconds": 0.3
+      }
+    }
+  },
+  "mypy": {
+    "rawExit": 1,
+    "actualDiagnostics": 6,
+    "ledgerEntries": 4,
+    "exactFileCodeMessageMultiplicity": true,
+    "matched": [
+      {
+        "file": "src/trader/admin/vault/console.py",
+        "code": "name-defined",
+        "message": "Name \"msvcrt\" is not defined",
+        "count": 1,
+        "owner": "L6",
+        "reason": "the console guard uses msvcrt (L6: os.isatty only)",
+        "observedCount": 1
+      },
+      {
+        "file": "src/trader/admin/vault/console.py",
+        "code": "unreachable",
+        "message": "Statement is unreachable",
+        "count": 1,
+        "owner": "L6",
+        "reason": "the console guard uses msvcrt (L6: os.isatty only)",
+        "observedCount": 1
+      },
+      {
+        "file": "tests/unit/vault/test_windows_real.py",
+        "code": "unreachable",
+        "message": "Statement is unreachable",
+        "count": 1,
+        "owner": "L7",
+        "reason": "the Windows Credential Manager vault and its tests (L7 removes them)",
+        "observedCount": 1
+      },
+      {
+        "file": "tests/unit/vault/test_windows_real.py",
+        "code": "unused-ignore",
+        "message": "Unused \"type: ignore\" comment",
+        "count": 3,
+        "owner": "L7",
+        "reason": "the Windows Credential Manager vault and its tests (L7 removes them)",
+        "observedCount": 3
+      }
+    ]
+  },
+  "importContracts": {
+    "kept": 20,
+    "broken": 0,
+    "exactOriginalConfiguredNamesAndOrder": true,
+    "contracts": [
+      {
+        "id": "AR-R-01",
+        "name": "AR-R-01: satellite processes never import the process core"
+      },
+      {
+        "id": "AR-R-01-IND",
+        "name": "AR-R-01: satellite processes do not import each other"
+      },
+      {
+        "id": "AR-D-01-L0",
+        "name": "AR-D-01: trader_domain (L0) imports no other project package"
+      },
+      {
+        "id": "SW-4",
+        "name": "SW-4: shim, harness, lab and the shared domain never import a database library"
+      },
+      {
+        "id": "AR-B-01-NOCRED",
+        "name": "AR-B-01: satellite processes and the shared domain hold no credentials"
+      },
+      {
+        "id": "AR-R-01-ENG",
+        "name": "AR-R-01: engines never import adapters"
+      },
+      {
+        "id": "AR-R-01-SQL",
+        "name": "AR-R-01: SQL lives in the store package only"
+      },
+      {
+        "id": "AR-B-01-VAULT",
+        "name": "AR-B-01: only the admin package may reach the Credential Manager"
+      },
+      {
+        "id": "AR-D-01-ACYC",
+        "name": "AR-D-01: core sub-packages form no import cycle"
+      },
+      {
+        "id": "AR-D-06-SEAM",
+        "name": "AR-D-06: the Binance adapter reaches HTTP only through the HttpTransport seam"
+      },
+      {
+        "id": "AR-D-08-MD",
+        "name": "AR-D-08: market data imports L0 ports, never adapters, admin or config"
+      },
+      {
+        "id": "AR-D-06-WS",
+        "name": "AR-D-06: only the transport package speaks WebSocket"
+      },
+      {
+        "id": "AR-T-NOKEYRING",
+        "name": "AR-T-03: keyring is not used anywhere (CRED-04)"
+      },
+      {
+        "id": "AR-P-04-RISK",
+        "name": "AR-P-04: the risk engine imports no other core package and no satellite"
+      },
+      {
+        "id": "AR-D-06-SEAM-MV",
+        "name": "AR-D-06: the Bybit and OKX adapters reach HTTP only through the seam"
+      },
+      {
+        "id": "AR-D-06-WS-MV",
+        "name": "AR-D-06: the Bybit and OKX adapters do not speak WebSocket themselves"
+      },
+      {
+        "id": "AR-MV-INDEP",
+        "name": "AR-MV: the three venue adapters do not import each other"
+      },
+      {
+        "id": "AR-SB-01",
+        "name": "AR-SB-01: the safe box imports no trader package"
+      },
+      {
+        "id": "AR-SB-02",
+        "name": "AR-SB-02: no trader package imports the safe box"
+      },
+      {
+        "id": "AR-SB-03",
+        "name": "AR-SB-03: outside the safe box nothing signs, seals or mails"
+      }
+    ]
+  },
+  "toolsLogStableAcrossTwoReads": true,
+  "partialToolsLedgerExact": true,
+  "wholeGateAccepted": false,
+  "wholeR11Accepted": false,
+  "entryReady": false,
+  "provenanceLimits": [
+    "Tools raw marker does not contain a file-hash manifest or a commit identifier. dc7 association is the explicit host freeze/runner orchestration context, not a separate tool-container byte readback.",
+    "The tools container was already auto-removed and is not included in the independently proven two leg/work948 snapshots.",
+    "Snapshot949 is a count only; this receipt does not prove every tools/work byte or manufacture a prelaunch freeze.",
+    "A/B still running at this review; no final pytest or gate conclusion is inferred.",
+    "Known mypy diagnostics are preserved and matched, not waived or relabelled zero-error."
+  ],
+  "activity": {
+    "noProductImports": true,
+    "noChecksRerun": true,
+    "noSourceOrSharedWrites": true,
+    "noSync": true,
+    "cacheReceiptOnly": true
+  }
+}

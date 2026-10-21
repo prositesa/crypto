@@ -1,0 +1,51 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/ctl/test_stage_a_wiring.py
+...........F.............                                                [100%]
+=================================== FAILURES ===================================
+_ test_native_stage_a_collects_candidate_and_genuine_retained_reservation_keys _
+
+    def test_native_stage_a_collects_candidate_and_genuine_retained_reservation_keys() -> None:
+        world = _world()
+        repository = world.repository
+        case = _case()
+        snapshot = repository.read(RiskBook.PAPER)
+        assert snapshot is not None
+        account = world.runtime.account.account(RiskBook.PAPER, VenueId.BINANCE)
+        assert account is not None
+        assert account.positions == ()
+        assert account.working_entries == ()
+        state = next(item for item in snapshot.states if item.scope == case[3].scope)
+        bound = (
+            case[0],
+            case[1].model_copy(update={"accounts": (account,)}),
+            case[2],
+            state,
+            *case[4:],
+        )
+>       committed = repository.commit(_unit(repository, bound))
+                                      ^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/ctl/test_stage_a_wiring.py:405: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/unit/risk/test_memory_store.py:118: in _unit
+    answer = approved_case(case)
+             ^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+case = (TradeIntent(book=<RiskBook.PAPER: 'PAPER'>, origin=<IntentOrigin.MANUAL: 'MANUAL'>, strategy_version_id='brk_vol@v1.2...e3ef5365bde8ca92b1d73cbf51779dd7', canary_source=<CanarySource.UNAVAILABLE: 'UNAVAILABLE'>, canary_other_venues=None)))
+
+    def approved_case(case: FamilyCase) -> GateAnswer:
+        """Prove every gate and the full verifier-backed positive control are open."""
+        intent, inputs, limits, state, _, policy = case
+        report = evaluate_gates(intent, inputs, limits, state, policy)
+>       assert report.open, report.codes
+               ^^^^^^^^^^^
+E       AssertionError: (<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,)
+
+tests/unit/risk/gate_support.py:51: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/ctl/test_stage_a_wiring.py::test_native_stage_a_collects_candidate_and_genuine_retained_reservation_keys
+1 failed, 24 passed in 63.36s (0:01:03)
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-21T09:16:04.818929+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 142164, "steps": {"snapshot": {"exit": 0, "seconds": 6.5, "tail": "{\"files\": 961, \"directories\": 114, \"skipped\": 0}", "files": 961, "directories": 114, "skipped": 0}, "install": {"exit": 0, "seconds": 2.4, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 65.0, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 1, "passed": 24}, "deselected": 0, "failures": [{"id": "tests/unit/ctl/test_stage_a_wiring.py::test_native_stage_a_collects_candidate_and_genuine_retained_reservation_keys", "kind": "failed", "fingerprint": "4c974aaab1adbe2d971d8d10bbba1730f582a1dbae4209d1c939b72411a37583", "lines": ["E       AssertionError: (<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,)"]}], "skips": {}}}}}

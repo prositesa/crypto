@@ -1,0 +1,52 @@
+{
+ "label": "R11-STAGE-A-NATIVE",
+ "head": "75d065e439df518f077b576268c1e02da1eaea71",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "failed: tests/unit/ctl/test_stage_a_wiring.py::test_native_stage_a_collects_candidate_and_genuine_retained_reservation_keys"
+ ],
+ "started_utc": "2026-10-21T09:16:04.818929+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 142164,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 6.5,
+   "tail": "{\"files\": 961, \"directories\": 114, \"skipped\": 0}",
+   "files": 961,
+   "directories": 114,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.4,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 65.0,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 1,
+     "passed": 24
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/ctl/test_stage_a_wiring.py::test_native_stage_a_collects_candidate_and_genuine_retained_reservation_keys",
+      "kind": "failed",
+      "fingerprint": "4c974aaab1adbe2d971d8d10bbba1730f582a1dbae4209d1c939b72411a37583",
+      "lines": [
+       "E       AssertionError: (<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,)"
+      ]
+     }
+    ],
+    "skips": {}
+   }
+  }
+ }
+}

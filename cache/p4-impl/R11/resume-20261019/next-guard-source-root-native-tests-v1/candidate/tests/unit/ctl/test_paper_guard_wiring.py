@@ -470,7 +470,14 @@ def test_historical_duplicate_and_sticky_close_use_no_current_source_or_factory(
 
 @pytest.mark.parametrize(
     "attack",
-    ["load_profile", "load_cutset", "profile_event", "profile_map", "owner_checker", "owner_field"],
+    [
+        "load_profile",
+        "load_cutset",
+        "profile_event",
+        "profile_map",
+        "owner_dispatch",
+        "owner_field",
+    ],
 )
 def test_original_guard_prepare_rejects_mutated_inner_evidence_without_donor_call(
     attack: str,
@@ -501,8 +508,8 @@ def test_original_guard_prepare_rejects_mutated_inner_evidence_without_donor_cal
             )
         elif attack == "profile_map":
             object.__setattr__(load.profile.ceilings, "f_v", {VenueId.BINANCE: D(".0006")})
-        elif attack == "owner_checker":
-            object.__setattr__(owner, "_core_check", donor)
+        elif attack == "owner_dispatch":
+            object.__setattr__(owner, "_dispatch", donor)
         else:
             monkeypatch.setattr(guard.PaperGuardOwner, "_book", property(donor), raising=False)
 

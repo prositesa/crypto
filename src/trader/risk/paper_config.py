@@ -25,6 +25,8 @@ from types import (
 )
 from typing import TYPE_CHECKING, cast
 
+from pydantic import BaseModel
+
 from trader.risk.clock_source import _copy_clock_snapshot
 from trader_domain import clock_plan as _clock_plan_module
 from trader_domain.clock import (
@@ -43,6 +45,13 @@ from trader_domain.clock_plan import (
     compile_clock_plan,
 )
 from trader_domain.paper_config import (
+    _BASE_MODEL_DICT_DESCRIPTOR,
+    _BASE_MODEL_EXTRA_DESCRIPTOR,
+    _BASE_MODEL_FIELDS_SET_DESCRIPTOR,
+    _BASE_MODEL_PRIVATE_DESCRIPTOR,
+    _FAMILY_MODEL_FIELDS,
+    _LIMIT_MODEL_FIELDS,
+    _METHOD_MODEL_FIELDS,
     PAPER_RISK_KEYS,
     PaperConfigActivation,
     PaperConfigActivationPayload,
@@ -62,6 +71,7 @@ from trader_domain.paper_config import (
     PaperRiskRowOrigin,
     PaperRiskSelection,
     _copy_retained_paper_risk_selection,
+    _same_risk_native,
     copy_paper_config_coordinate,
     copy_paper_config_final_time,
     copy_paper_fee_selection,
@@ -71,6 +81,7 @@ from trader_domain.paper_config import (
 )
 from trader_domain.risk_inputs import FeeRates
 from trader_domain.risk_intent import RiskBook
+from trader_domain.risk_limits import LIMIT_FAMILIES, FamilyLimits, RiskLimitSet, RiskMethod
 from trader_domain.risk_ports import RiskStoreError
 from trader_domain.venues import InstrumentKey, VenueId, require_binance_segment
 from trader_domain.virtual_account import (
@@ -274,6 +285,25 @@ _RISK_ORIGIN_FIELDS = (
     "selected_history_index",
 )
 
+_RISK_READ_ROW_FIELDS = (
+    "key",
+    "key_class",
+    "type_name",
+    "value_json",
+    "version",
+    "ts_utc_ns",
+    "actor_kind",
+    "actor_role",
+    "actor_episode_id",
+    "rationale",
+    "evidence_refs",
+)
+_RISK_READ_MODEL_FIELDS: tuple[tuple[type[BaseModel], tuple[str, ...]], ...] = (
+    (RiskLimitSet, _LIMIT_MODEL_FIELDS),
+    (RiskMethod, _METHOD_MODEL_FIELDS),
+    (FamilyLimits, _FAMILY_MODEL_FIELDS),
+)
+
 
 @dataclass(frozen=True, slots=True)
 class _NativeBinding:
@@ -407,6 +437,7 @@ def _capture_core_guards(shells: _Shells, *, positive: bool) -> _CoreGuards:
         kinds += (
             PaperConfigFinalTime,
             PaperConfigActivation,
+            PaperConfigActivationPayload,
             PaperConfigView,
             PaperConfigInitialResult,
             _Prepared,
@@ -479,6 +510,8 @@ def _capture_core_guards(shells: _Shells, *, positive: bool) -> _CoreGuards:
                     "capture",
                     "close",
                     "fee_rates",
+                    "risk_selection",
+                    "_read_risk_selection",
                     "_check_fee_model",
                     "_fee_current",
                 )
@@ -505,6 +538,7 @@ def _capture_core_guards(shells: _Shells, *, positive: bool) -> _CoreGuards:
     )
     if positive:
         helper_names += (
+            "PaperConfigurationOwner",
             "_OWNER_DISPATCH_NATIVE",
             "_NativeCompositionSeal",
             "_native_composition_descriptor",
@@ -512,6 +546,26 @@ def _capture_core_guards(shells: _Shells, *, positive: bool) -> _CoreGuards:
             "_native_record_current",
             "_binding_current",
             "_retained_model_links_current",
+            "PaperConfigActivationPayload",
+            "_risk_read_slots",
+            "_risk_read_model_guards",
+            "_risk_read_models_current",
+            "_RISK_READ_ROW_FIELDS",
+            "_RISK_READ_MODEL_FIELDS",
+            "BaseModel",
+            "RiskLimitSet",
+            "RiskMethod",
+            "FamilyLimits",
+            "LIMIT_FAMILIES",
+            "_BASE_MODEL_DICT_DESCRIPTOR",
+            "_BASE_MODEL_EXTRA_DESCRIPTOR",
+            "_BASE_MODEL_FIELDS_SET_DESCRIPTOR",
+            "_BASE_MODEL_PRIVATE_DESCRIPTOR",
+            "_FAMILY_MODEL_FIELDS",
+            "_LIMIT_MODEL_FIELDS",
+            "_METHOD_MODEL_FIELDS",
+            "_risk_read_model_storage",
+            "_same_risk_native",
             "_NativeBinding",
             "_RiskSlotSnapshot",
             "PaperRiskSelection",
@@ -701,6 +755,109 @@ def _risk_slots_current(rows: tuple[_RiskSlotSnapshot, ...]) -> bool:
         ):
             return False
     return True
+
+
+def _risk_read_slots(selection: PaperRiskSelection) -> tuple[_RiskSlotSnapshot, ...]:
+    """Getter-only history checks; never added to the final publication cutset."""
+    rows = list(_capture_risk_slots(selection))
+    for origin in selection.origins:
+        if type(origin.history) is not tuple:
+            raise TypeError("retained risk history requires its original native tuple")
+        for row in origin.history:
+            rows.extend(_risk_slot_rows(row, PaperRiskRowOrigin, _RISK_READ_ROW_FIELDS))
+    return tuple(rows)
+
+
+def _risk_read_model_storage(
+    original: object,
+    kind: type[BaseModel],
+    names: tuple[str, ...],
+) -> dict[str, object]:
+    """Reject foreign keys before hashing/equality or native binding lookups."""
+    descriptor = _BASE_MODEL_DICT_DESCRIPTOR
+    if (
+        not any(kind is expected for expected, _names in _RISK_READ_MODEL_FIELDS)
+        or type(original) is not kind
+        or type(descriptor) is not GetSetDescriptorType
+    ):
+        raise TypeError("retained risk model requires its original native storage")
+    raw: object = descriptor.__get__(original, kind)
+    if (
+        type(raw) is not dict
+        or any(type(name) is not str for name in raw)
+        or set(raw) != set(names)
+    ):
+        raise TypeError("retained risk model requires exact native field names")
+    return cast("dict[str, object]", raw)
+
+
+def _risk_read_model_guards(
+    selection: PaperRiskSelection,
+) -> tuple[tuple[_NativeStorage, ...], tuple[_NativeIdentityLink, ...]]:
+    """Capture the active copy's fixed native model dictionaries off-lock."""
+    selected = _risk_slot_rows(selection, PaperRiskSelection, _RISK_SELECTION_FIELDS)
+    limits = selected[2].expected
+    raw = _risk_read_model_storage(limits, RiskLimitSet, _LIMIT_MODEL_FIELDS)
+    families = raw["families"]
+    if type(families) is not tuple or len(families) != len(LIMIT_FAMILIES):
+        raise TypeError("retained risk source requires every original family model")
+    models = (limits, selected[3].expected, *families)
+    shapes = (*_RISK_READ_MODEL_FIELDS[:2], *(_RISK_READ_MODEL_FIELDS[2:] * len(families)))
+    storages = []
+    links = []
+    for model, (kind, names) in zip(models, shapes, strict=True):
+        storage = _risk_read_model_storage(model, kind, names)
+        storages.append(
+            _NativeStorage(
+                owner=model,
+                kind=kind,
+                descriptor=_BASE_MODEL_DICT_DESCRIPTOR,
+                storage=storage,
+            )
+        )
+        for name in names:
+            links.append(_NativeIdentityLink(storage=storage, name=name, expected=storage[name]))
+            links.append(
+                _NativeIdentityLink(
+                    storage=vars(kind),
+                    name=name,
+                    expected=vars(kind).get(name, _NATIVE_ABSENT),
+                )
+            )
+    return tuple(storages), tuple(links)
+
+
+def _risk_read_models_current(
+    storages: tuple[_NativeStorage, ...],
+    links: tuple[_NativeIdentityLink, ...],
+) -> bool:
+    """Recheck private captured leaves/storage with no model or validator dispatch."""
+    if (
+        vars(BaseModel).get("__dict__") is not _BASE_MODEL_DICT_DESCRIPTOR
+        or vars(BaseModel).get("__pydantic_fields_set__") is not _BASE_MODEL_FIELDS_SET_DESCRIPTOR
+        or vars(BaseModel).get("__pydantic_extra__") is not _BASE_MODEL_EXTRA_DESCRIPTOR
+        or vars(BaseModel).get("__pydantic_private__") is not _BASE_MODEL_PRIVATE_DESCRIPTOR
+    ):
+        return False
+    for row in storages:
+        shape = next(
+            ((kind, names) for kind, names in _RISK_READ_MODEL_FIELDS if row.kind is kind), None
+        )
+        if shape is None or row.descriptor is not _BASE_MODEL_DICT_DESCRIPTOR:
+            return False
+        kind, names = shape
+        if _risk_read_model_storage(row.owner, kind, names) is not row.storage:
+            return False
+        field_set: object = _BASE_MODEL_FIELDS_SET_DESCRIPTOR.__get__(row.owner, kind)
+        if (
+            type(field_set) is not set
+            or any(type(name) is not str for name in field_set)
+            or field_set != set(names)
+            or _BASE_MODEL_EXTRA_DESCRIPTOR.__get__(row.owner, kind) is not None
+            or _BASE_MODEL_PRIVATE_DESCRIPTOR.__get__(row.owner, kind) is not None
+        ):
+            return False
+    return all(link.storage.get(link.name, _NATIVE_ABSENT) is link.expected for link in links)
 
 
 def _checked_load(load: _NativePaperConfigLoad) -> _NativeBinding:
@@ -1434,6 +1591,118 @@ class PaperConfigurationOwner:
             )
             if not self._fee_current(root, state, slots):
                 return None
+        except (AttributeError, KeyError, TypeError, ValueError, PaperConfigurationUnavailable):
+            return None
+        else:
+            return result
+
+    @_hold_owner_core
+    def _read_risk_selection(
+        self,
+        core_check: Callable[[_CoreGuards], bool],
+    ) -> PaperRiskSelection:
+        """Collect and recheck this private original source entirely off-lock."""
+        if not core_check(self._core_guards):
+            raise PaperConfigurationUnavailable("owned risk source constructors changed")
+        source_current = PaperConfigurationOwner._fee_current
+        copy_selection = _copy_retained_paper_risk_selection
+        same_selection = _same_risk_native
+        models_current = _risk_read_models_current
+        root = self._repository._capture_root()  # noqa: SLF001 - pointer capture only
+        if type(root) is not self._shells.root or type(root.books) is not MappingProxyType:
+            raise PaperConfigurationUnavailable("owned risk source root changed")
+        current = root.books.get(self._book)
+        if type(current) is not self._shells.book:
+            raise PaperConfigurationUnavailable("owned risk source book is absent")
+        virtual = current.virtual
+        if type(virtual) is not self._shells.virtual_class:
+            raise PaperConfigurationUnavailable("owned risk source virtual book is absent")
+        state = _state(virtual)
+        if type(state) is not _ConfigActive:
+            raise PaperConfigurationUnavailable("owned risk source is not active")
+        active = state
+        active_slots = _risk_slot_rows(
+            active, _ConfigActive, ("registration", "activation", "prepared_association")
+        )
+        activation = cast("PaperConfigActivation", active_slots[1].expected)
+        activation_slots = _risk_slot_rows(activation, PaperConfigActivation, ("payload",))
+        payload = cast("PaperConfigActivationPayload", activation_slots[0].expected)
+        payload_slots = _risk_slot_rows(payload, PaperConfigActivationPayload, ("risk_selection",))
+        selected = cast("PaperRiskSelection", payload_slots[0].expected)
+        association = active.prepared_association
+        if (
+            type(association) is not _PreparedAssociation
+            or type(association.virtual) is not self._shells.virtual_class
+        ):
+            raise PaperConfigurationUnavailable("owned risk source association changed")
+        slots = (
+            *_risk_slot_rows(root, self._shells.root, ("books",)),
+            *_risk_slot_rows(current, self._shells.book, ("virtual",)),
+            *_risk_slot_rows(virtual, self._shells.virtual_class, ("receipt", "config")),
+            *active_slots,
+            *activation_slots,
+            *payload_slots,
+            *_risk_slot_rows(
+                association, _PreparedAssociation, ("registration", "binding", "virtual")
+            ),
+            *_risk_slot_rows(association.virtual, self._shells.virtual_class, ("receipt",)),
+            *_risk_read_slots(selected),
+        )
+        storages, links = _risk_read_model_guards(selected)
+        binding = self._binding
+        if type(binding) is not _NativeBinding:
+            raise PaperConfigurationUnavailable("owned risk source native binding is absent")
+        binding_slots = _risk_slot_rows(binding, _NativeBinding, ("risk_selection",))
+        registered = cast("PaperRiskSelection", binding_slots[0].expected)
+        slots += (*binding_slots, *_risk_read_slots(registered))
+        original_storages, original_links = _risk_read_model_guards(registered)
+        storages += original_storages
+        links += original_links
+        # Exact-key scans precede every retained binding lookup. The private
+        # original graph and active copy are both checked again after copying.
+        if (
+            not core_check(self._core_guards)
+            or self._binding is not binding
+            or not models_current(storages, links)
+            or not source_current(self, root, active, slots)
+        ):
+            raise PaperConfigurationUnavailable("owned risk source originals changed")
+        result = copy_selection(selected)
+        original = copy_selection(registered)
+        if result.book is not self._book or not same_selection(result, original):
+            raise PaperConfigurationUnavailable(
+                "owned risk selection differs from native originals"
+            )
+        if (
+            not core_check(self._core_guards)
+            or self._binding is not binding
+            or not models_current(storages, links)
+            or not source_current(self, root, active, slots)
+        ):
+            raise PaperConfigurationUnavailable("owned risk source changed during copying")
+        return result
+
+    @_hold_owner_core
+    def risk_selection(
+        self,
+        core_check: Callable[[_CoreGuards], bool],
+    ) -> PaperRiskSelection | None:
+        """Read detached configured risk facts from this actual ACTIVE initial model.
+
+        Complete original selection metadata is retained; these historical
+        operands grant no admission authority or complete effective policy.
+        Sticky closure, changed native originals or a changed root return None.
+        No loader, validator, clock, fee-usability or WorkingLimits is read.
+        Changed class/owner storage may raise PaperConfigurationUnavailable in
+        the native preflight. All copying and historical-row checks are off-lock;
+        the existing bounded fee publication check is unchanged.
+        """
+
+        if not core_check(self._core_guards):
+            return None
+        read_selection = PaperConfigurationOwner._read_risk_selection
+        try:
+            result = read_selection(self)
         except (AttributeError, KeyError, TypeError, ValueError, PaperConfigurationUnavailable):
             return None
         else:

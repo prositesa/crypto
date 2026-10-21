@@ -48,6 +48,13 @@ for folder, key in (('secret-masker-v1', 'candidate_pins'), ('keyintake-v1', 'cu
         cache(base / 'source' / name)
 cache(security / 'keyintake-v1/peer-review-01a16039-keyintake.json')
 cache(security / 'secret-masker-v1/root-review-01a16039.json')
+for name in ('recipe.json', 'restore.py', 'local-proof.json'):
+    cache(security / 'portable-fixture-restore-01a16039' / name)
+for name in ('router-v5-diagnostic-status-poll2.json', 'router-v5-terminal-identity-01a16039.json',
+             'router-v5-post-failure-constraints-01a16039.json', 'router-v5-post-failure-memory-high-01a16039.json'):
+    cache(here / name)
+for name in ('correction-packet.json', 'root-review-01a16039.json', 'peer-addendum-01a16039.json'):
+    cache(security / 'keyintake-v1/retained-wipe-oracle-v2' / name)
 rows = []
 for (kind, name), path in selected.items():
     ref = code if kind == 'code' else state

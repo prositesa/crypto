@@ -1,0 +1,175 @@
+{
+  "started_utc": "2026-10-21T22:02:58.279674+00:00",
+  "job_launch": false,
+  "exit": 0,
+  "stderr": "",
+  "result": {
+    "account_files_read": false,
+    "file_writes": false,
+    "launcher_absent": true,
+    "old_lock_free": true,
+    "prefix_absent": true,
+    "records": {
+      "job.json": {
+        "mode": "0o600",
+        "sha256": "653137f7c891a799929aebbbf4580d2fbdd333ff982499c4fd6448c9d8e50841",
+        "size": 414,
+        "uid": 1000,
+        "value": {
+          "job_id": "63fbbb710ec846dd93d32664aae68d6c",
+          "owner": "verified-dsh-install-job-v5-diagnostic-v1",
+          "source_name": "install_verified_dsh_v5_diagnostic.py",
+          "source_sha256": "7188ab7141132a61a6e0c1341b84d608acc96ab46b43e737f742aa067cd97529",
+          "started_monotonic": 421239.655598142,
+          "version": "0.2.1-rc.2",
+          "wheel_sha256": "71ed869e3e9a0e3ea398521730889d2d7e154767834165f1553755818e3f2a78",
+          "wheel_size": 96833408
+        }
+      },
+      "result.json": {
+        "mode": "0o600",
+        "sha256": "38511301939072e7667f1b3739623f776149c37ffc50d55298b7aa4110eaecae",
+        "size": 2144,
+        "uid": 1000,
+        "value": {
+          "error": "TimeoutExpired",
+          "install": null,
+          "install_budget_seconds": 900,
+          "job_id": "63fbbb710ec846dd93d32664aae68d6c",
+          "operation": "install",
+          "owner": "verified-dsh-install-job-v5-diagnostic-v1",
+          "phase": "vendor-version-help",
+          "phases": [
+            {
+              "elapsed_seconds": 0.0,
+              "phase": "recovery-preconditions"
+            },
+            {
+              "elapsed_seconds": 0.002,
+              "phase": "platform"
+            },
+            {
+              "elapsed_seconds": 0.003,
+              "phase": "wheel-acquire"
+            },
+            {
+              "elapsed_seconds": 0.381,
+              "phase": "wheel-extract"
+            },
+            {
+              "elapsed_seconds": 214.873,
+              "phase": "vendor-version-help"
+            }
+          ],
+          "probe_diagnostics": [
+            {
+              "cap_seconds": 15,
+              "check": "version",
+              "child": {
+                "cleanup_error": null,
+                "elapsed_seconds": 15.005,
+                "primary_error": "TimeoutExpired",
+                "reaped": true,
+                "returncode": -9,
+                "stage": "drain",
+                "stderr_bytes": 0,
+                "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+                "stdout_bytes": 0,
+                "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+                "timeout_seconds": 15
+              },
+              "effective_timeout_seconds": 15,
+              "elapsed_seconds": 15.007,
+              "error": "TimeoutExpired",
+              "resources_after": {
+                "available": true,
+                "counters": {
+                  "children": {
+                    "ru_inblock": 0,
+                    "ru_majflt": 0,
+                    "ru_maxrss": 39624,
+                    "ru_minflt": 1657,
+                    "ru_nivcsw": 11,
+                    "ru_nvcsw": 21,
+                    "ru_oublock": 0,
+                    "ru_stime": 0.010558999999999999,
+                    "ru_utime": 0.021119
+                  },
+                  "self": {
+                    "ru_inblock": 0,
+                    "ru_majflt": 1,
+                    "ru_maxrss": 39624,
+                    "ru_minflt": 34360,
+                    "ru_nivcsw": 120,
+                    "ru_nvcsw": 411,
+                    "ru_oublock": 0,
+                    "ru_stime": 1.435756,
+                    "ru_utime": 3.810692
+                  }
+                }
+              },
+              "resources_before": {
+                "available": true,
+                "counters": {
+                  "children": {
+                    "ru_inblock": 0,
+                    "ru_majflt": 0,
+                    "ru_maxrss": 0,
+                    "ru_minflt": 0,
+                    "ru_nivcsw": 0,
+                    "ru_nvcsw": 0,
+                    "ru_oublock": 0,
+                    "ru_stime": 0.0,
+                    "ru_utime": 0.0
+                  },
+                  "self": {
+                    "ru_inblock": 0,
+                    "ru_majflt": 1,
+                    "ru_maxrss": 39624,
+                    "ru_minflt": 34358,
+                    "ru_nivcsw": 120,
+                    "ru_nvcsw": 108,
+                    "ru_oublock": 0,
+                    "ru_stime": 1.427698,
+                    "ru_utime": 3.807195
+                  }
+                }
+              },
+              "status": "failed"
+            }
+          ],
+          "source_sha256": "7188ab7141132a61a6e0c1341b84d608acc96ab46b43e737f742aa067cd97529",
+          "status": "JOB_FAILED",
+          "verification": null,
+          "verification_budget_seconds": 90,
+          "wheel_sha256": "71ed869e3e9a0e3ea398521730889d2d7e154767834165f1553755818e3f2a78"
+        }
+      },
+      "worker.json": {
+        "mode": "0o600",
+        "sha256": "f486c8daf54386e9b4b7bab2bf1e3fe1f1082862caebb2afe35e25b4a32d96aa",
+        "size": 193,
+        "uid": 1000,
+        "value": {
+          "identity": {
+            "boot_id": "a7c0ecc6-ddde-46d3-a545-c2ca7c480ce9",
+            "pgid": 17798,
+            "pid": 17798,
+            "sid": 17798,
+            "start_ticks": 42123965,
+            "uid": 1000
+          },
+          "job_id": "63fbbb710ec846dd93d32664aae68d6c"
+        }
+      }
+    },
+    "source": {
+      "mode": "0o644",
+      "sha256": "7188ab7141132a61a6e0c1341b84d608acc96ab46b43e737f742aa067cd97529",
+      "size": 53244,
+      "uid": 1000
+    },
+    "vendor_launches": 0
+  },
+  "seconds": 0.436
+}

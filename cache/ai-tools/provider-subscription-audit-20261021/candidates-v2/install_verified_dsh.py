@@ -276,8 +276,13 @@ def child_run(arguments, *, cwd, env, timeout):
     communicate(): an inherited pipe must not turn cleanup into an unbounded wait.
     """
     process = subprocess.Popen(
-        arguments, cwd=cwd, env=env, stdin=subprocess.DEVNULL,
-        stdout=subprocess.PIPE, stderr=subprocess.PIPE, start_new_session=True,
+        arguments,
+        cwd=cwd,
+        env=env,
+        stdin=subprocess.DEVNULL,
+        stdout=subprocess.PIPE,
+        stderr=subprocess.PIPE,
+        start_new_session=True,
     )
     end = time.monotonic() + timeout
     buffers = [bytearray(), bytearray()]
@@ -463,11 +468,16 @@ def check_installed(home, *, spec, deadline, runner=child_run, host_check=platfo
         receipts = smoke(prefix, Path(temporary), deadline, runner)
     actual_launcher_hash = readback(prefix, launcher, spec, deadline)
     return {
-        "status": "verified", "host": host, "version": VERSION,
-        "prefix": str(prefix), "binary_sha256": spec.files[BINARY][1],
+        "status": "verified",
+        "host": host,
+        "version": VERSION,
+        "prefix": str(prefix),
+        "binary_sha256": spec.files[BINARY][1],
         "launcher_sha256": actual_launcher_hash,
-        "resource_manifest": manifest(spec), "checks": receipts,
-        "account_files_read": False, "model_calls": 0,
+        "resource_manifest": manifest(spec),
+        "checks": receipts,
+        "account_files_read": False,
+        "model_calls": 0,
     }
 
 

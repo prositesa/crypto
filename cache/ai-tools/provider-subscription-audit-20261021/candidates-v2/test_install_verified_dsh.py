@@ -11,10 +11,11 @@ import stat
 import subprocess
 import sys
 import tempfile
+import time
 import unittest
 import zipfile
 from pathlib import Path
-from unittest.mock import Mock, patch
+from unittest.mock import patch
 
 MODULE_PATH = Path(__file__).with_name("install_verified_dsh.py")
 MODULE_SPEC = importlib.util.spec_from_file_location(
@@ -373,40 +374,151 @@ class InstallerTests(unittest.TestCase):
         with self.assertRaises(installer.InstallError):
             self.check()
 
+    @unittest.skipUnless(os.name == "posix", "production pipe drain is POSIX-only")
     def test_child_timeout_kills_process_group_and_reap_is_bounded(self):
-        process = Mock()
-        process.pid = 12345
-        process.wait.side_effect = [subprocess.TimeoutExpired("test", 0.1), -9]
-        with (
-            patch.object(installer.subprocess, "Popen", return_value=process) as start,
-            patch.object(installer.os, "killpg", create=True) as kill,
-            patch.object(installer.signal, "SIGKILL", 9, create=True),
-        ):
-            with self.assertRaises(subprocess.TimeoutExpired):
-                installer.child_run(["synthetic-only"], cwd=self.root, env={}, timeout=0.1)
-        self.assertTrue(start.call_args.kwargs["start_new_session"])
-        self.assertIsNot(start.call_args.kwargs["stdout"], subprocess.PIPE)
-        self.assertIsNot(start.call_args.kwargs["stderr"], subprocess.PIPE)
-        kill.assert_called_once_with(12345, 9)
-        self.assertEqual(process.wait.call_args_list[1].kwargs, {"timeout": 2})
+        original_start = subprocess.Popen
+        processes = []
+        starts = []
 
-    def test_successful_child_also_cleans_own_descendants_and_bounds_output(self):
-        process = Mock()
-        process.pid = 12345
-        process.wait.return_value = 0
-
-        def started(*_args, **kwargs):
-            kwargs["stdout"].write(b"x" * 16385)
+        def started(*args, **kwargs):
+            starts.append(kwargs)
+            process = original_start(*args, **kwargs)
+            processes.append(process)
             return process
 
-        with (
-            patch.object(installer.subprocess, "Popen", side_effect=started),
-            patch.object(installer.os, "killpg", create=True) as kill,
-            patch.object(installer.signal, "SIGKILL", 9, create=True),
-        ):
+        before = time.monotonic()
+        with patch.object(installer.subprocess, "Popen", side_effect=started):
+            with self.assertRaises(subprocess.TimeoutExpired):
+                installer.child_run(
+                    [sys.executable, "-I", "-c", "import time; time.sleep(10)"],
+                    cwd=self.root,
+                    env={},
+                    timeout=0.2,
+                )
+        self.assertLess(time.monotonic() - before, 3)
+        self.assertTrue(starts[0]["start_new_session"])
+        self.assertEqual(starts[0]["stdout"], subprocess.PIPE)
+        self.assertIsNotNone(processes[0].poll())
+
+    @unittest.skipUnless(os.name == "posix", "production pipe drain is POSIX-only")
+    def test_successful_child_also_cleans_own_descendants_and_bounds_output(self):
+        code = (
+            "import os,time; pid=os.fork(); "
+            "time.sleep(10) if pid==0 else None; "
+            "print('parent',flush=True) if pid else None"
+        )
+        before = time.monotonic()
+        status, output, errors = installer.child_run(
+            [sys.executable, "-I", "-c", code], cwd=self.root, env={}, timeout=2
+        )
+        self.assertEqual(status, 0)
+        self.assertEqual(output, b"parent\n")
+        self.assertEqual(errors, b"")
+        self.assertLess(time.monotonic() - before, 2)
+
+    @unittest.skipUnless(os.name == "posix", "production pipe drain is POSIX-only")
+    def test_real_live_stdout_and_stderr_overflow_refuse_before_child_exits(self):
+        for descriptor in (1, 2):
+            with self.subTest(descriptor=descriptor):
+                before = time.monotonic()
+                code = f"import os,time; os.write({descriptor},b'x'*20000); time.sleep(10)"
+                with self.assertRaises(installer.InstallError):
+                    installer.child_run(
+                        [sys.executable, "-I", "-c", code], cwd=self.root, env={}, timeout=2
+                    )
+                self.assertLess(time.monotonic() - before, 2)
+
+    @unittest.skipUnless(os.name == "posix", "production alarm is POSIX-only")
+    def test_actual_hard_deadline_interrupts_and_reaps_own_child(self):
+        before = time.monotonic()
+        with self.assertRaises(installer.DeadlineExpired):
+            with installer.hard_deadline(0.2):
+                installer.child_run(
+                    [sys.executable, "-I", "-c", "import time; time.sleep(10)"],
+                    cwd=self.root,
+                    env={},
+                    timeout=5,
+                )
+        self.assertLess(time.monotonic() - before, 3)
+
+    def test_install_final_actual_launcher_replacement_refuses_and_preserves_foreign(self):
+        original_link = os.link
+
+        def link_then_replace(source, destination):
+            original_link(source, destination)
+            foreign = self.root / "foreign-launcher"
+            foreign.write_bytes(b"concurrent foreign replacement")
+            os.replace(foreign, destination)
+
+        with patch.object(installer.os, "link", side_effect=link_then_replace):
             with self.assertRaises(installer.InstallError):
-                installer.child_run(["synthetic-only"], cwd=self.root, env={}, timeout=1)
-        kill.assert_called_once_with(12345, 9)
+                self.install()
+        self.assertEqual(self.launcher.read_bytes(), b"concurrent foreign replacement")
+        self.assertFalse(self.prefix.exists())
+
+    def test_check_final_tree_mutation_during_real_runner_delegate_refuses(self):
+        self.install()
+        target = self.prefix / "deepseek_harness_runtime/runtime/linux-arm64/downloads.json"
+
+        def runner(*args, **kwargs):
+            result = self.runner(*args, **kwargs)
+            if args[0][1:] == ["--profile", "headless", "--help"]:
+                target.write_bytes(b"concurrent resource modification")
+            return result
+
+        with self.assertRaises(installer.InstallError):
+            installer.check_installed(
+                self.home,
+                spec=self.spec,
+                deadline=installer.Deadline(),
+                runner=runner,
+                host_check=lambda: {"test": True},
+            )
+        self.assertEqual(target.read_bytes(), b"concurrent resource modification")
+        self.assertTrue(self.launcher.is_file())
+
+    def test_check_final_launcher_replacement_during_real_runner_delegate_refuses(self):
+        self.install()
+
+        def runner(*args, **kwargs):
+            result = self.runner(*args, **kwargs)
+            if args[0][1:] == ["--profile", "headless", "--help"]:
+                foreign = self.root / "foreign-launcher"
+                foreign.write_bytes(b"concurrent replacement during help")
+                os.replace(foreign, self.launcher)
+            return result
+
+        with self.assertRaises(installer.InstallError):
+            installer.check_installed(
+                self.home,
+                spec=self.spec,
+                deadline=installer.Deadline(),
+                runner=runner,
+                host_check=lambda: {"test": True},
+            )
+        self.assertEqual(self.launcher.read_bytes(), b"concurrent replacement during help")
+        self.assertTrue(self.prefix.is_dir())
+
+    def test_check_final_prefix_replacement_during_runner_preserves_foreign(self):
+        self.install()
+
+        def runner(*args, **kwargs):
+            result = self.runner(*args, **kwargs)
+            if args[0][1:] == ["--profile", "headless", "--help"]:
+                self.prefix.rename(self.root / "retained-original-prefix")
+                self.prefix.mkdir()
+                (self.prefix / "foreign").write_bytes(b"preserve new prefix")
+            return result
+
+        with self.assertRaises(installer.InstallError):
+            installer.check_installed(
+                self.home,
+                spec=self.spec,
+                deadline=installer.Deadline(),
+                runner=runner,
+                host_check=lambda: {"test": True},
+            )
+        self.assertEqual((self.prefix / "foreign").read_bytes(), b"preserve new prefix")
 
     def test_http_redirect_handler_refuses_without_following(self):
         with patch.object(installer.urllib.request, "build_opener") as build:

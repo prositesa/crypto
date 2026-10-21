@@ -23,8 +23,8 @@ elif group=='tests':
     specs=[
         ('tests/unit/risk/test_paper_fee_model.py',here/'test-candidates/tests/unit/risk/test_paper_fee_model.py','bc9124765d6abe852899e0fda4f98ac780cf14b923f8f59ceaf189df90b8c332'),
         ('tests/unit/ctl/test_paper_fee_wiring.py',here/'test-candidates/tests/unit/ctl/test_paper_fee_wiring.py','f8a3021d84b9c69d825c8f21d6b1125b0b53e06aa1d74dbf524e3e13cf1730d5'),
-        ('tests/unit/risk/test_owned_account_source.py',here/'test-candidates/tests/unit/risk/test_owned_account_source.py','96912676db8e71a6640a6da5b4b1d6563072cadf3c029e53a2bfcdfe247ecafd'),
-        ('tests/unit/ctl/test_stage_a_wiring.py',here/'test-candidates/tests/unit/ctl/test_stage_a_wiring.py','9d881ed2c732a227b6ac57c605baeb16b52e8322cd7ec560b35c99b57e3bfe59'),
+        ('tests/unit/risk/test_owned_account_source.py',here/'test-candidates/tests/unit/risk/test_owned_account_source.py','96912676111af2210ac193c9f33438434036fcd14c12f63b223d85a93ff80661'),
+        ('tests/unit/ctl/test_stage_a_wiring.py',here/'test-candidates/tests/unit/ctl/test_stage_a_wiring.py','9d881ed2f729aa12629a3bc7ad91441f69b93e943eacff40bd3d844611df2376'),
     ]
 else:
     raise ValueError('unknown bounded patch group')

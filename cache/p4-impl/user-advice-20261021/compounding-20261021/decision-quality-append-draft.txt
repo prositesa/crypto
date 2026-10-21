@@ -12,7 +12,7 @@ manual launch approval is introduced. The existing one audited GO LIVE press, bu
 completion/tests, displayed facts, human hard limits, bounded preauthorized automatic
 allocation policy and exchange-protection requirements remain under the established
 precedence. This clarification does not silently rewrite the existing allocation policy
-or authorize placing an order now. Internal test modes and parallel shadow comparisons
+or authorize placing an order now. The existing small-account full-available-balance exception remains; this is the capital base under all risk limits, not an instruction to commit all equity to one position. Internal test modes and parallel shadow comparisons
 remain engineering tools; they are not a new paid or time-based launch prerequisite.
 
 ### Twelve supplied risks, one existing implementation path
@@ -35,6 +35,8 @@ system. Existing partial/planned status remains unless an actual component is ac
 | Cmp10 — human decisions | Reuse versioned, audited human limits, existing freeze/stop/resume rules and evidence for changes. Winning streaks cannot authorize AI to loosen human limits; poor outcomes require diagnosis, not an automatic conclusion that the strategy is dead or sound. No extra recurring human launch step. | Existing human authority; P4 limits, P14 learning, P17 controls |
 | Cmp11 — the million | The million is a display/ambition benchmark, not an obligation, return promise or deadline. Funding, withdrawals and a goal display do not count as strategy profit or evidence of compounding. | P17 presentation and P12/16 economic evidence |
 | Cmp12 — economically slow technical success | Evaluate realized net growth, drawdown/capital-time and fully loaded costs against predeclared comparable simple/no-trade benchmarks and the operator's explicit business constraints. Continuation/reduction/redesign decisions use actual evidence; no invented minimum return, maximum waiting time or forced trade count. | P12/13 validation, P16 review, P17 economic scorecard |
+
+Capacity is already adopted in readme-answers (the strategy edge-versus-cost capacity estimate). Current risk_evaluate.py has fresh volume/depth and supplied linear-impact caps; those operands are not a measured size/regime capacity curve. Finish that existing requirement instead of adding a second capacity mechanism.
 
 ### Compounding belongs in the same economic scorecard
 

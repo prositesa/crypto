@@ -1,0 +1,51 @@
+--- a/src/trader/risk/virtual_account.py
++++ b/src/trader/risk/virtual_account.py
+@@ -32,6 +32,7 @@
+ if TYPE_CHECKING:
+     from trader.risk.memory_store import AdmissionStamp, MemoryRiskRepository, _Book, _Root
+     from trader.risk.paper_config import _ConfigState
++    from trader.risk.paper_guard import _GuardState
+     from trader_domain.risk_inputs import AccountState
+ 
+ 
+@@ -77,6 +78,7 @@
+ class _OwnedVirtual:
+     receipt: VirtualGenesisReceipt
+     config: _ConfigState
++    guard: _GuardState
+ 
+ 
+ def _copy_read(original: ClockBracketRead) -> ClockBracketRead:
+@@ -159,6 +161,7 @@
+ 
+     def __init__(self, repository: MemoryRiskRepository, book: RiskBook) -> None:
+         from trader.risk.memory_store import MemoryRiskRepository  # noqa: PLC0415
++        from trader.risk.paper_guard import _unregistered_guard  # noqa: PLC0415 - circular owner types
+ 
+         if type(repository) is not MemoryRiskRepository or hasattr(repository, "_virtual_accounts"):
+             raise TypeError("the repository constructs its fixed virtual account owners")
+@@ -171,6 +174,7 @@
+         self._repository = repository
+         self._book = book
+         self._pending = current.virtual
++        self._initial_guard = _unregistered_guard()
+         self._config = copy_virtual_account_config(current.virtual.config)
+         self._clock = repository._clock_controller._clock  # noqa: SLF001 - fixed native owner
+ 
+@@ -212,6 +216,7 @@
+     def _prepare(self, base: _Root, current: _Book) -> tuple[_Root, VirtualGenesisReceipt]:
+         from trader.risk.memory_store import _Book, _Root  # noqa: PLC0415 - same-root shells
+ 
++        initial_guard = self._initial_guard
+         if base.clock.source is not VenueId.BINANCE:
+             raise VirtualGenesisUnavailable("virtual genesis needs its actual Binance clock")
+         snapshot = _copy_clock_snapshot(base.clock.snapshot)
+@@ -247,7 +252,7 @@
+             clock_read=reading,
+             clock_projection=observed,
+         )
+-        owned = _OwnedVirtual(receipt, _unregistered_config())
++        owned = _OwnedVirtual(receipt, _unregistered_config(), initial_guard)
+         book = _Book(after.revision, genesis.states, current.ledger, current.cash_holds, owned)
+         books = dict(base.books)
+         books[self._book] = book

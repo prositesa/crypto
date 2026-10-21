@@ -10,7 +10,7 @@ from collections.abc import Callable, Iterator
 from contextlib import contextmanager
 from decimal import Decimal
 from types import FrameType, FunctionType
-from typing import Any
+from typing import Any, Literal
 
 import pytest
 
@@ -24,8 +24,10 @@ from trader.adapters.binance import BinanceReadSettings
 from trader.adapters.binance.adapter import default_budgets
 from trader.admin.ctl import virtual_account as native
 from trader.config import keys
+from trader.config.settings import build_settings
 from trader.risk import paper_guard as guard
 from trader.risk.paper_config import PaperConfigurationUnavailable
+from trader.risk.virtual_account import _OwnedVirtual
 from trader_domain.clock import SystemClock
 from trader_domain.contract_family import ContractFamily
 from trader_domain.paper_config import PaperConfigAvailability, PaperConfigCloseReason
@@ -48,7 +50,11 @@ def _on_return(
     original_code = function.__code__
     previous = sys.getprofile()
 
-    def observe(frame: FrameType, event: str, argument: Any) -> None:
+    def observe(
+        frame: FrameType,
+        event: Literal["call", "return", "c_call", "c_return", "c_exception"],
+        argument: Any,
+    ) -> None:
         if event == "return" and frame.f_code is original_code:
             callback(frame, argument)
         if previous is not None:
@@ -154,7 +160,8 @@ def _assert_profile_contract(
     assert event.basis == "HOST_UTC_LOCAL_PROFILE_CREATION"
     assert 0 <= event.monotonic_before_ns <= event.monotonic_after_ns
     assert ceilings.as_of_ns == event.host_utc_ns > 0
-    assert profile.canary is profile.canary_other_venues is None
+    assert profile.canary is None
+    assert profile.canary_other_venues is None
     assert profile.canary_source is CanarySource.UNAVAILABLE
     step = steps.venues[VenueId.BINANCE]
     assert (step.risk_per_trade, step.daily_loss, step.drawdown, step.last_up_ns) == (
@@ -271,7 +278,8 @@ def test_old_runtime_signature_and_actual_manual_clock_do_not_fabricate_guard_ti
     current = owner.capture()
     assert current.availability is guard.PaperGuardAvailability.UNAVAILABLE
     assert current.reason is guard.PaperGuardUnavailableReason.UNSUPPORTED_CLOCK
-    assert current.activation is current.closure is None
+    assert current.activation is None
+    assert current.closure is None
     with pytest.raises(guard.PaperGuardUnavailable):
         owner.ceilings()
     with pytest.raises(guard.PaperGuardUnavailable):
@@ -320,7 +328,7 @@ def test_real_loader_return_cannot_donate_guard_implementation_before_callbacks(
             monkeypatch.setattr(SystemClock, "read_bracket", donor)
 
     with (
-        _on_return(native.build_settings, inject),
+        _on_return(build_settings, inject),
         pytest.raises((PaperConfigurationUnavailable, guard.PaperGuardUnavailable)),
     ):
         asyncio.run(native.build_virtual_account_runtime(**args))
@@ -391,6 +399,7 @@ def test_actual_financial_commit_before_guard_registration_cannot_reanchor_flat_
         assert caller is not None
         source = caller.f_locals["self"]
         assert type(source) is native._NativePaperConfiguration
+        assert source.bundle is not None
         published.append(prior._publish_actual_reducing_audit(source.bundle.repository))
 
     with (
@@ -427,7 +436,9 @@ def test_current_financial_and_config_changes_fail_closed_without_erasing_histor
         assert configuration is not None
         configuration.close(PaperConfigCloseReason.SOURCE_CHANGED)
         assert owner.capture().activation == original
-        assert repository._capture_root().books[RiskBook.PAPER].virtual.guard is not None
+        virtual = repository._capture_root().books[RiskBook.PAPER].virtual
+        assert type(virtual) is _OwnedVirtual
+        assert virtual.guard is not None
 
 
 def test_historical_duplicate_and_sticky_close_use_no_current_source_or_factory(
@@ -550,7 +561,13 @@ def test_fresh_active_guard_becomes_unavailable_when_only_configuration_closes()
         with pytest.raises(guard.PaperGuardUnavailable):
             owner.facts()
     after = repository._capture_root()
-    assert after.books[RiskBook.PAPER].virtual.guard is before.books[RiskBook.PAPER].virtual.guard
+    before_virtual, after_virtual = (
+        before.books[RiskBook.PAPER].virtual,
+        after.books[RiskBook.PAPER].virtual,
+    )
+    assert type(before_virtual) is _OwnedVirtual
+    assert type(after_virtual) is _OwnedVirtual
+    assert after_virtual.guard is before_virtual.guard
     assert after.books[RiskBook.PAPER].states is before.books[RiskBook.PAPER].states
     assert after.books[RiskBook.PAPER].ledger is before.books[RiskBook.PAPER].ledger
     assert after.books[RiskBook.PAPER].cash_holds is before.books[RiskBook.PAPER].cash_holds

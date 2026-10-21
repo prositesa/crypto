@@ -1,0 +1,62 @@
+--- a/src/trader/risk/memory_store.py
++++ b/src/trader/risk/memory_store.py
+@@ -19,7 +19,7 @@
+ from math import gcd
+ from threading import Lock
+ from types import MappingProxyType
+-from typing import Literal
++from typing import TYPE_CHECKING, Literal
+ 
+ from pydantic import BaseModel, TypeAdapter
+ 
+@@ -84,6 +84,10 @@
+ from trader_domain.venues import InstrumentKey, VenueId
+ from trader_domain.virtual_account import VirtualAccountConfig, copy_virtual_account_config
+ 
++if TYPE_CHECKING:
++    from trader.risk.paper_guard import PaperGuardOwner
++
++
+ type AuditItem = RiskEventRecord | RiskStateRecord | RiskCheckRecord
+ type RequestKey = tuple[RiskBook, str]
+ 
+@@ -915,6 +919,8 @@
+         pending_virtual: tuple[VirtualAccountConfig, ...] = (),
+     ) -> None:
+         """Configure explicit scopes and one ledger per book; never invent history."""
++        from trader.risk.paper_guard import PaperGuardOwner  # noqa: PLC0415 - circular owned source types
++
+         if hasattr(self, "_root"):
+             raise InvalidCommit("an existing memory repository cannot be reinitialized")
+         configured = _copy_clock_config(clock_config)
+@@ -969,6 +975,13 @@
+                 if book in (RiskBook.PAPER, RiskBook.SIMULATION)
+             }
+         )
++        self._paper_guards: Mapping[RiskBook, PaperGuardOwner] = MappingProxyType(
++            {
++                book: PaperGuardOwner(self, book)
++                for book in pending
++                if book in (RiskBook.PAPER, RiskBook.SIMULATION)
++            }
++        )
+ 
+     def clock_source(self) -> "OwnedClockController":
+         """Return this repository's one fixed internal clock controller."""
+@@ -989,6 +1002,16 @@
+         if type(book) is not RiskBook:
+             raise InvalidCommit("exact RiskBook required")
+         owner = self._paper_configurations.get(book)
++        if owner is None:
++            return None
++        root = self._capture_root()
++        return owner if owner._registered_in(root) else None  # noqa: SLF001 - fixed same-root owner
++
++    def paper_guard(self, book: RiskBook) -> "PaperGuardOwner | None":
++        """Expose only actual native registration on this book's owned genesis."""
++        if type(book) is not RiskBook:
++            raise InvalidCommit("exact RiskBook required")
++        owner = self._paper_guards.get(book)
+         if owner is None:
+             return None
+         root = self._capture_root()

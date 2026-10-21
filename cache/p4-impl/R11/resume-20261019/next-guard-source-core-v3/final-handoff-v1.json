@@ -1,0 +1,142 @@
+{
+  "schema": "same-r11-initial-guard-core-four-cache-handoff-v1",
+  "status": "FROZEN_REVIEWED_CACHE_CANDIDATES_STATIC_GREEN_ACTUAL_ADOPTION_PENDING",
+  "files": [
+    {
+      "target": "src/trader/risk/paper_guard.py",
+      "candidate": {
+        "path": ".cache/p4-impl/R11/resume-20261019/next-guard-source-core-v3/candidate/src/trader/risk/paper_guard.py",
+        "bytes": 63822,
+        "sha256": "e4a4631a73313d0f6b2f946cea030cae3635e1092694d118db6094f51ffc9240"
+      },
+      "before": {
+        "path": "src/trader/risk/paper_guard.py",
+        "absent": true
+      }
+    },
+    {
+      "target": "src/trader/risk/virtual_account.py",
+      "candidate": {
+        "path": ".cache/p4-impl/R11/resume-20261019/next-guard-source-core-v3/candidate/src/trader/risk/virtual_account.py",
+        "bytes": 12798,
+        "sha256": "89db143d0aef015e28f489f3e413fe41930bca0e618d582a06d8fd10bcf0161c"
+      },
+      "before": {
+        "path": "src/trader/risk/virtual_account.py",
+        "bytes": 12508,
+        "sha256": "7f5325100243a1b0b61c0f538132d8aaca27455d60770a71f675f463438e6b9f"
+      },
+      "patch": {
+        "path": ".cache/p4-impl/R11/resume-20261019/next-guard-source-core-v3/patches/virtual_account.py.patch",
+        "bytes": 2296,
+        "sha256": "9ddf154a1bab60b2897ca9fa1c33621c9fbc976f64e68a3f6a7279b136e8a6b5"
+      }
+    },
+    {
+      "target": "src/trader/risk/memory_store.py",
+      "candidate": {
+        "path": ".cache/p4-impl/R11/resume-20261019/next-guard-source-core-v3/candidate/src/trader/risk/memory_store.py",
+        "bytes": 50636,
+        "sha256": "b001d96ca300ddda7427346b4326857bbc137c165a45bcc0f4e9d3ada357e34a"
+      },
+      "before": {
+        "path": "src/trader/risk/memory_store.py",
+        "bytes": 49680,
+        "sha256": "6c230e11d8093ce163a34de7101fdd3296bf787d06015c8826e729b9a8200dcf"
+      },
+      "patch": {
+        "path": ".cache/p4-impl/R11/resume-20261019/next-guard-source-core-v3/patches/memory_store.py.patch",
+        "bytes": 2429,
+        "sha256": "8d446c6477d27c4d874d6a84e17ca9e0f574d13062674cd25e9353122722fd26"
+      }
+    },
+    {
+      "target": "src/trader/risk/paper_config.py",
+      "candidate": {
+        "path": ".cache/p4-impl/R11/resume-20261019/next-guard-source-core-v3/candidate/src/trader/risk/paper_config.py",
+        "bytes": 65890,
+        "sha256": "fd60abb879c9ccc9c2d847d4288c344e9ddd836b30653718c07afce61597e4cb"
+      },
+      "before": {
+        "path": "src/trader/risk/paper_config.py",
+        "bytes": 65784,
+        "sha256": "3e032f5b80d9d8744fb8f78d31b2b2a60270a2df8117160b7c274907e29684dd"
+      },
+      "patch": {
+        "path": ".cache/p4-impl/R11/resume-20261019/next-guard-source-core-v3/patches/paper_config.py.patch",
+        "bytes": 1639,
+        "sha256": "32663f3895da469aa1f5ab2a4e319ff376d9f885e9d0d9be8a159e98c8a317f0"
+      }
+    }
+  ],
+  "api": {
+    "path": ".cache/p4-impl/R11/resume-20261019/next-guard-source-core-api-v1/api-contract-v2.json",
+    "bytes": 19522,
+    "sha256": "25a3d5d9040a39b7f5bf9046d127094a2f049daa9ee21df18fe641e8cbce4d3e"
+  },
+  "rootApiFreeze": {
+    "path": ".cache/p4-impl/R11/resume-20261019/next-guard-source-root-api-freeze-v1.json",
+    "bytes": 2581,
+    "sha256": "42456a81c0cd7c8e0ff199f611ddc3999170c7d1edcf45531bc85d61f3b91de1"
+  },
+  "engineeringAmendment": {
+    "path": ".cache/p4-impl/R11/resume-20261019/next-guard-source-core-v3/api-engineering-amendment-v4.json",
+    "bytes": 5026,
+    "sha256": "7d9b3977c1dc5cfe2c705eefaf915db50cd36909c929d6d0022fd244be3a02df"
+  },
+  "sourcePreservation": {
+    "path": ".cache/p4-impl/R11/resume-20261019/next-guard-source-core-v3/source-preservation-v1.json",
+    "bytes": 8106,
+    "sha256": "6f34c72460ed3828ce8cc874dc6d40284c21a6c71913c0b2514f0a9642b90e93"
+  },
+  "independentCoreReview": {
+    "path": ".cache/p4-impl/R11/resume-20261019/next-guard-source-core-independent-review-v1/review-v2.json",
+    "bytes": 8275,
+    "sha256": "56e090761d4628172ec9a2529cd99b578fdeb5bce92ec3b5be5a5ddf6308181d"
+  },
+  "independentNativeReview": {
+    "path": ".cache/p4-impl/R11/resume-20261019/next-guard-source-native-v1/independent-core-native-source-review-v2.json",
+    "bytes": 8991,
+    "sha256": "0fe443014f90394e3d0d107d84e2068fcbf46f60caf6a0a4b055e6f5c9e392c2"
+  },
+  "combinedSixTargetStatics": {
+    "path": ".cache/p4-impl/R11/resume-20261019/next-guard-source-native-v1/combined-statics-20261021T000702456440Z/receipt.json",
+    "bytes": 4865,
+    "sha256": "a215232e12f1a1cf17ce10b016505f3f09f3af7084d2d177e3da0276b273ad73"
+  },
+  "focusedSelectorProposal": {
+    "path": ".cache/p4-impl/R11/resume-20261019/next-guard-source-core-v3/focused-selector-proposal-v1.json",
+    "bytes": 3917,
+    "sha256": "698794697ea5e5da325b98b2115f3ac3eb9c28762d9f452b95fe39e095295a56"
+  },
+  "priorDraftsPreserved": [
+    "next-guard-source-core-v1",
+    "next-guard-source-core-v2",
+    "next-guard-source-core-v1/draft-before-complexity-review",
+    "next-guard-source-core-v1/statics-first-20261020T234340292Z",
+    "next-guard-source-core-v1/target-statics-20261020T235725127Z",
+    "next-guard-source-core-v1/target-statics-20261020T235829903Z"
+  ],
+  "exactSourceSizeNote": "New guard core is 63822 bytes; approved duplicate-table/type reductions do not establish an earlier aspirational 35-40KB target.",
+  "contracts": {
+    "sameRootBook": "Root7/Book5 unchanged; required third guard child preserved by config rewraps.",
+    "newGuardStableFields": 6,
+    "oldConfigStableFields": 7,
+    "load13": "Configuration Load12 preserved; separate native GuardLoad13.",
+    "event": "HOST_UTC_LOCAL_PROFILE_CREATION from one held original SystemClock bracket off-lock; no exact-CAS instant/exchange clock/fee-as-of claim.",
+    "compatibility": "Manual/structural old runtime remains healthy, genuinely native guard registered unavailable without profile or synthetic event.",
+    "currentness": "Guard current availability depends on original active configuration association and unchanged financial predecessor; retained activation remains historical on later closure/financial loss.",
+    "cleanup": "ATTEMPT_FAILED retirement needs intact original owner/control primitives; substituted controls may safely prevent the reason publication, without retry or ACTIVE.",
+    "history": "Stored original finite raw-copy closures; no current policy/model factory/GR1/hash/clock reads on historical capture/close/duplicate."
+  },
+  "outcomes": {
+    "actualSourceWritten": false,
+    "actualSharedMemoryWritten": false,
+    "productImports": false,
+    "functionalTestsRun": false,
+    "featureAccepted": false,
+    "wholeR11Accepted": false,
+    "entryAccepted": false
+  },
+  "next": "Parent completes its current actual gate/user-docs checkpoint, then adopts reviewed exact scoped12 candidate files and freezes actual source before the existing actual-origin focused checks. This subagent does not adopt/copy into product paths."
+}

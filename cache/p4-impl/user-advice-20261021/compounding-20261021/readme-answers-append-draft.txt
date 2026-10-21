@@ -10,7 +10,7 @@ third item in the SAME existing requirements and phases. No new mandatory paper 
 small-capital pilot, second factor or extra manual launch confirmation is adopted.
 Existing build tests, one audited GO LIVE press/displayed facts, human hard limits,
 preauthorized bounded allocation policy and exchange-protection requirements remain;
-this clarification does not silently change that allocation policy or execute LIVE now.
+this clarification does not silently change that allocation policy or execute LIVE now. The existing small-account full-available-balance exception remains; this is the capital base under all risk limits, not an instruction to commit all equity to one position.
 
 Treat net compounded edge, drawdown, decay, real costs, stressed concentration, soft-filter
 quality, size-dependent capacity, Linux continuity, human changes, goal displays and

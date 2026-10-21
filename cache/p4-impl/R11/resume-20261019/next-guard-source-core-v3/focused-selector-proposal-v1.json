@@ -1,0 +1,99 @@
+{
+  "schema": "same-r11-initial-guard-focused-selector-proposal-v1",
+  "status": "CACHE_ONLY_UNEXECUTED_SELECTORS_PARENT_ADOPTION_AND_FROZEN_SOURCE_REQUIRED",
+  "commonBothOs": [
+    "tests/unit/risk/test_paper_guard_source.py",
+    "tests/unit/risk/test_paper_config_source.py",
+    "tests/unit/risk/test_virtual_account.py",
+    "tests/unit/risk/test_owned_clock_source.py",
+    "tests/unit/risk/test_ceilings.py",
+    "tests/safebox/test_wire_parity.py",
+    "tests/safebox/test_wire_codec.py"
+  ],
+  "linuxAdditional": [
+    "tests/unit/ctl/test_paper_guard_wiring.py",
+    "tests/unit/ctl/test_paper_config_wiring.py",
+    "tests/unit/ctl/test_virtual_account_wiring.py",
+    "tests/unit/ctl/test_clock_service.py",
+    "tests/unit/ctl/test_clock_hooks.py"
+  ],
+  "selectionRule": "Select commonBothOs in both existing actual-origin focused legs; append linuxAdditional only on Linux. Do not collect nativeAdditional on Windows, add fcntl substitutes, or create platform skips.",
+  "reason": "New local guard lifecycle/copies/currentness; existing configuration/virtual ownership and shared-root clock; original GR1 scalar arithmetic; old wire bytes/parity plus new symbolic rule.",
+  "reuse": {
+    "preupgradeReceipt": {
+      "path": ".cache/p4-impl/R11/resume-20261019/next-guard-source-wire-v1/actual-preupgrade-receipt.json",
+      "bytes": 14717,
+      "sha256": "80174925a870ddaaeae0a1fdb4059910ed9e8318491382edcb5d0c21bb6b6839"
+    },
+    "legacyIds": {
+      "path": ".cache/p4-impl/R11/resume-20261019/next-guard-source-wire-v1/legacy-collected-nodeids.json",
+      "bytes": 21456,
+      "sha256": "6afb079475d31c55177924c75ef79c3e8ed6e98d72a6b344466aeface3cd9508"
+    }
+  },
+  "existingInspected": [
+    {
+      "path": "tests/unit/risk/test_virtual_account.py",
+      "bytes": 9654,
+      "sha256": "c37657c67b153ce64177e3f630c014a8983d98ca7a2bcfd8d8ed6d18d2ef6a5d"
+    },
+    {
+      "path": "tests/unit/risk/test_paper_config_source.py",
+      "bytes": 24779,
+      "sha256": "1748011bc6f45cb72601fa631dcf69a772e42b53a0a079150fc010e61ecd0b1c"
+    },
+    {
+      "path": "tests/unit/risk/test_owned_clock_source.py",
+      "bytes": 37866,
+      "sha256": "a7a3ad83b2efc7f9d9d767febeaa419cfe9fb0a0e6318a5c84c1c137178d34ee"
+    },
+    {
+      "path": "tests/unit/risk/test_ceilings.py",
+      "bytes": 24377,
+      "sha256": "bbe2656d8cb1547b3dace58874aa601f928f932d80f95929adea23c6884f0590"
+    },
+    {
+      "path": "tests/unit/ctl/test_virtual_account_wiring.py",
+      "bytes": 13321,
+      "sha256": "81882571740a183df09bf98e188ea56ee2d967c0f68808049a3239addf3d87f8"
+    },
+    {
+      "path": "tests/unit/ctl/test_paper_config_wiring.py",
+      "bytes": 73273,
+      "sha256": "7dc626a37e4ac80411c97736c9ac08ef82b6c375e7bd4c5e83fea74c84acb9d4"
+    },
+    {
+      "path": "tests/unit/ctl/test_clock_service.py",
+      "bytes": 40372,
+      "sha256": "af664b5b3a4f15abd57198cefac506addda8bf848a99a1cfdb14c9192a687d4a"
+    },
+    {
+      "path": "tests/unit/ctl/test_clock_hooks.py",
+      "bytes": 8055,
+      "sha256": "5ba84ff6d5c58876825bebfb6ecf12f817c75376f800cb3d20123dc4c2f14b36"
+    },
+    {
+      "path": "tests/safebox/test_wire_parity.py",
+      "bytes": 6731,
+      "sha256": "59e50112cff658a7204d4f9c0310665873da6e9eb15f7996381513e2db804cb0"
+    },
+    {
+      "path": "tests/safebox/test_wire_codec.py",
+      "bytes": 12038,
+      "sha256": "9545341df30dff01a0e63be33458f59e33e261a3dfd77a4eb77ed602b03d58ce"
+    }
+  ],
+  "newCommon": {
+    "path": ".cache/p4-impl/R11/resume-20261019/next-guard-source-common-tests-v1/candidate/tests/unit/risk/test_paper_guard_source.py",
+    "bytes": 13150,
+    "sha256": "910e0d826a4f17a57bd895ff2a1537c524c63c053610e4dc39c1f5cff5b696c7"
+  },
+  "outcomes": {
+    "collectionRun": false,
+    "functionalTestsRun": false,
+    "countsPredicted": false,
+    "featureAccepted": false,
+    "wholeR11Accepted": false,
+    "entryAccepted": false
+  }
+}

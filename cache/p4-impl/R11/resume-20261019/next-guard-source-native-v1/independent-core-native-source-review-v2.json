@@ -1,0 +1,174 @@
+{
+  "schema": "same-r11-native-guard-independent-source-review-v2",
+  "status": "CLEAR_WITH_BOUNDED_CONTRACT_LIMITATIONS",
+  "method": "READ_ONLY_SOURCE_REVIEW_NO_PRODUCT_IMPORT_NO_HELPER_EXECUTION_NO_RUNTIME_TEST",
+  "native": {
+    "path": ".cache/p4-impl/R11/resume-20261019/next-guard-source-native-v1/candidate/src/trader/admin/ctl/virtual_account.py",
+    "bytes": 100094,
+    "sha256": "357edb4bf38f8a7724239931eeb68671b41be289555cabdf878d61d11d63c61c"
+  },
+  "coreCandidates": [
+    {
+      "path": ".cache/p4-impl/R11/resume-20261019/next-guard-source-core-v3/candidate/src/trader/risk/paper_guard.py",
+      "bytes": 63822,
+      "sha256": "e4a4631a73313d0f6b2f946cea030cae3635e1092694d118db6094f51ffc9240"
+    },
+    {
+      "path": ".cache/p4-impl/R11/resume-20261019/next-guard-source-core-v3/candidate/src/trader/risk/virtual_account.py",
+      "bytes": 12798,
+      "sha256": "89db143d0aef015e28f489f3e413fe41930bca0e618d582a06d8fd10bcf0161c"
+    },
+    {
+      "path": ".cache/p4-impl/R11/resume-20261019/next-guard-source-core-v3/candidate/src/trader/risk/memory_store.py",
+      "bytes": 50636,
+      "sha256": "b001d96ca300ddda7427346b4326857bbc137c165a45bcc0f4e9d3ada357e34a"
+    },
+    {
+      "path": ".cache/p4-impl/R11/resume-20261019/next-guard-source-core-v3/candidate/src/trader/risk/paper_config.py",
+      "bytes": 65890,
+      "sha256": "fd60abb879c9ccc9c2d847d4288c344e9ddd836b30653718c07afce61597e4cb"
+    }
+  ],
+  "commonTest": {
+    "path": ".cache/p4-impl/R11/resume-20261019/next-guard-source-common-tests-v1/candidate/tests/unit/risk/test_paper_guard_source.py",
+    "bytes": 13150,
+    "sha256": "910e0d826a4f17a57bd895ff2a1537c524c63c053610e4dc39c1f5cff5b696c7"
+  },
+  "api": {
+    "path": ".cache/p4-impl/R11/resume-20261019/next-guard-source-core-api-v1/api-contract-v2.json",
+    "bytes": 19522,
+    "sha256": "25a3d5d9040a39b7f5bf9046d127094a2f049daa9ee21df18fe641e8cbce4d3e"
+  },
+  "apiFreeze": {
+    "path": ".cache/p4-impl/R11/resume-20261019/next-guard-source-root-api-freeze-v1.json",
+    "bytes": 2581,
+    "sha256": "42456a81c0cd7c8e0ff199f611ddc3999170c7d1edcf45531bc85d61f3b91de1"
+  },
+  "engineeringAmendment": {
+    "path": ".cache/p4-impl/R11/resume-20261019/next-guard-source-core-v3/api-engineering-amendment-v4.json",
+    "bytes": 5026,
+    "sha256": "7d9b3977c1dc5cfe2c705eefaf915db50cd36909c929d6d0022fd244be3a02df"
+  },
+  "peerPreservation": {
+    "path": ".cache/p4-impl/R11/resume-20261019/next-guard-source-native-v1/source-preservation-and-dependencies-v1.json",
+    "bytes": 10204,
+    "sha256": "f23d04f2a44cc06afead63d3c49ff995cf44d993387ee62eff4c9d234ee6ed3d"
+  },
+  "peerHandoff": {
+    "path": ".cache/p4-impl/R11/resume-20261019/next-guard-source-native-v1/final-handoff-v1.json",
+    "bytes": 2512,
+    "sha256": "8ce225006c1b03e6e50c69758077e9a75f405baf1b4a935a62e7ba53e97467c9"
+  },
+  "combinedSixTargetStatics": {
+    "path": ".cache/p4-impl/R11/resume-20261019/next-guard-source-native-v1/combined-statics-20261021T000702456440Z/receipt.json",
+    "bytes": 4865,
+    "sha256": "a215232e12f1a1cf17ce10b016505f3f09f3af7084d2d177e3da0276b273ad73"
+  },
+  "findings": [
+    {
+      "id": "NATIVE-GUARD-01",
+      "result": "CLEAR",
+      "evidence": "Native graph retains fixed configuration owner7 and new guard owner6 fields, repository configuration/guard map pointers, original named class/function/slot/dispatch tables and instance method-shadow absence before the actual probe."
+    },
+    {
+      "id": "NATIVE-GUARD-02",
+      "result": "CLEAR",
+      "evidence": "Existing configuration Load12 and original graph link/storage tuple identities remain intact after binding. Guard Load13 retains a separate pointer and exact old-prefix+five-link suffix; sealed original validate_guard and producer._guard_binding identity pair the same invocation."
+    },
+    {
+      "id": "NATIVE-GUARD-03",
+      "result": "CLEAR",
+      "evidence": "Exact SystemClock branch requires the actual private _ConfigActive association and profile; unsupported native clocks require genuine registered _ConfigUnavailable/UNSUPPORTED_CLOCK plus activation=None/profile=None. No public status/receipt/DTO alone creates authority."
+    },
+    {
+      "id": "NATIVE-GUARD-04",
+      "result": "CLEAR",
+      "evidence": "Both source binding/validation and core registration/preparation enforce privategenesis.after financial head/revision. Core captures the active configuration association and financial head/revision/state/ledger/cash-hold identities; historical currentness does not read the ended source terminal."
+    },
+    {
+      "id": "NATIVE-GUARD-05",
+      "result": "CLEAR",
+      "evidence": "Profile builder uses the held original SystemClock bracket and literal complete local-profile hash tokens; symbolic 5bps/2ticks stays unresolved. Construction/copy/GR1/hash work occurs off-lock; core final CAS checks independently held binding/profile slots and installs only bounded native shells."
+    },
+    {
+      "id": "NATIVE-GUARD-06",
+      "result": "CLEAR",
+      "evidence": "Factory holds original register/activate/capture/binder/validator references before construction. After activation it verifies actual private root guard-active type and registration pointer plus held capture ACTIVE, then uses unchanged retained-rawdict finalizer. No donated result.status is sufficient."
+    },
+    {
+      "id": "NATIVE-GUARD-07",
+      "result": "CLEAR",
+      "evidence": "V3 VirtualAccount constructor retains _initial_guard before source callbacks; _prepare captures the object before work. Native preloader dispatch table pins VirtualAccount own _initial_guard absence; no late fetched guard constructor/helper is executed after probe/genesis callbacks."
+    },
+    {
+      "id": "NATIVE-GUARD-08",
+      "result": "CLEAR",
+      "evidence": "The profile comes from the held original builder before fixed record/native checks and independent core C-slot capture. A deliberate original-function return observer may perform a genuine financial publication; subsequent same-root/genesis fences reject that changed predecessor. This review does not add private builder-result/frame/object-memory mutation before capture as a donated profile/constructor authority seam."
+    },
+    {
+      "id": "NATIVE-GUARD-09",
+      "result": "QUALIFIED_ROOT_APPROVED",
+      "evidence": "If original owner storage/control primitives remain substituted, terminal attempt cleanup may refuse the ATTEMPT_FAILED reason publication; it remains unavailable and never retries. This limitation is explicit in the root-approved engineering amendment."
+    }
+  ],
+  "remainingBlockers": [],
+  "remainingWork": [
+    "Parent adoption is pending; current actual tree remains frozen.",
+    "Run actual finite common/native and wire controls only after reviewed source adoption and source freeze; these cache tests remain unrun.",
+    "Full R11/ENTRY/LIVE, complete effective RiskConfiguration18P, live FeeSource, current signing-negative/positive-ABA coverage and live canary/consent/authorization are not accepted by this source review."
+  ],
+  "scopeExclusions": [
+    "Private Enum member state/maps or stdlib/third-party internals.",
+    "Hierarchy/metaclass/function-code/arbitrary process-memory/private guard-record rewriting."
+  ],
+  "actualProtectedBefore": [
+    {
+      "path": "src/trader/admin/ctl/virtual_account.py",
+      "bytes": 72329,
+      "sha256": "cc8f40951fb079cf381cf786ee890ce532e9e924a90f7c59457900f2429d0574"
+    },
+    {
+      "path": "src/trader/risk/virtual_account.py",
+      "bytes": 12508,
+      "sha256": "7f5325100243a1b0b61c0f538132d8aaca27455d60770a71f675f463438e6b9f"
+    },
+    {
+      "path": "src/trader/risk/memory_store.py",
+      "bytes": 49680,
+      "sha256": "6c230e11d8093ce163a34de7101fdd3296bf787d06015c8826e729b9a8200dcf"
+    },
+    {
+      "path": "src/trader/risk/paper_config.py",
+      "bytes": 65784,
+      "sha256": "3e032f5b80d9d8744fb8f78d31b2b2a60270a2df8117160b7c274907e29684dd"
+    }
+  ],
+  "actualProtectedAfter": [
+    {
+      "path": "src/trader/admin/ctl/virtual_account.py",
+      "bytes": 72329,
+      "sha256": "cc8f40951fb079cf381cf786ee890ce532e9e924a90f7c59457900f2429d0574"
+    },
+    {
+      "path": "src/trader/risk/virtual_account.py",
+      "bytes": 12508,
+      "sha256": "7f5325100243a1b0b61c0f538132d8aaca27455d60770a71f675f463438e6b9f"
+    },
+    {
+      "path": "src/trader/risk/memory_store.py",
+      "bytes": 49680,
+      "sha256": "6c230e11d8093ce163a34de7101fdd3296bf787d06015c8826e729b9a8200dcf"
+    },
+    {
+      "path": "src/trader/risk/paper_config.py",
+      "bytes": 65784,
+      "sha256": "3e032f5b80d9d8744fb8f78d31b2b2a60270a2df8117160b7c274907e29684dd"
+    }
+  ],
+  "actualProtectedUnchanged": true,
+  "priorReview": {
+    "path": ".cache/p4-impl/R11/resume-20261019/next-guard-source-native-v1/independent-core-native-source-review-v1.json",
+    "bytes": 8574,
+    "sha256": "07bbf4126adcaa3f9e679e96da5140c199d86fdb9b1e9c990ddf719e33f17ec3"
+  }
+}

@@ -1,0 +1,261 @@
+{
+  "schema": "same-r11-core-three-existing-preservation-v1",
+  "method": "STATIC_AST_PARSE_AND_EXACT_SOURCE_HASH_ONLY_NO_PRODUCT_IMPORT",
+  "actualBefore": [
+    {
+      "path": "src/trader/risk/virtual_account.py",
+      "bytes": 12508,
+      "sha256": "7f5325100243a1b0b61c0f538132d8aaca27455d60770a71f675f463438e6b9f"
+    },
+    {
+      "path": "src/trader/risk/memory_store.py",
+      "bytes": 49680,
+      "sha256": "6c230e11d8093ce163a34de7101fdd3296bf787d06015c8826e729b9a8200dcf"
+    },
+    {
+      "path": "src/trader/risk/paper_config.py",
+      "bytes": 65784,
+      "sha256": "3e032f5b80d9d8744fb8f78d31b2b2a60270a2df8117160b7c274907e29684dd"
+    }
+  ],
+  "candidates": [
+    {
+      "path": ".cache/p4-impl/R11/resume-20261019/next-guard-source-core-v3/candidate/src/trader/risk/paper_guard.py",
+      "bytes": 63822,
+      "sha256": "e4a4631a73313d0f6b2f946cea030cae3635e1092694d118db6094f51ffc9240"
+    },
+    {
+      "path": ".cache/p4-impl/R11/resume-20261019/next-guard-source-core-v3/candidate/src/trader/risk/virtual_account.py",
+      "bytes": 12798,
+      "sha256": "89db143d0aef015e28f489f3e413fe41930bca0e618d582a06d8fd10bcf0161c"
+    },
+    {
+      "path": ".cache/p4-impl/R11/resume-20261019/next-guard-source-core-v3/candidate/src/trader/risk/memory_store.py",
+      "bytes": 50636,
+      "sha256": "b001d96ca300ddda7427346b4326857bbc137c165a45bcc0f4e9d3ada357e34a"
+    },
+    {
+      "path": ".cache/p4-impl/R11/resume-20261019/next-guard-source-core-v3/candidate/src/trader/risk/paper_config.py",
+      "bytes": 65890,
+      "sha256": "fd60abb879c9ccc9c2d847d4288c344e9ddd836b30653718c07afce61597e4cb"
+    }
+  ],
+  "definitions": [
+    {
+      "name": "virtual_account.py",
+      "changed": [
+        "VirtualAccount",
+        "VirtualAccount.__init__",
+        "VirtualAccount._prepare",
+        "_OwnedVirtual"
+      ],
+      "unchanged": [
+        "VirtualAccount._pristine",
+        "VirtualAccount.account",
+        "VirtualAccount.capture",
+        "VirtualAccount.initialize",
+        "VirtualGenesisCommitted",
+        "VirtualGenesisConflict",
+        "VirtualGenesisReceipt",
+        "VirtualGenesisStale",
+        "VirtualGenesisUnavailable",
+        "_PendingVirtual",
+        "_copy_read",
+        "_copy_receipt",
+        "_project"
+      ],
+      "added": [],
+      "removed": []
+    },
+    {
+      "name": "memory_store.py",
+      "changed": [
+        "MemoryRiskRepository",
+        "MemoryRiskRepository.__init__"
+      ],
+      "unchanged": [
+        "AdmissionStamp",
+        "AnchoredDecision",
+        "BookSnapshot",
+        "CashBudgetRejected",
+        "CashHoldView",
+        "CashPublication",
+        "Committed",
+        "ContextBinding",
+        "DecisionReceipt",
+        "EvaluationRequest",
+        "InvalidCommit",
+        "MemoryRiskRepository._capture_root",
+        "MemoryRiskRepository._current",
+        "MemoryRiskRepository._find",
+        "MemoryRiskRepository._prepare",
+        "MemoryRiskRepository.admission",
+        "MemoryRiskRepository.clock_source",
+        "MemoryRiskRepository.commit",
+        "MemoryRiskRepository.is_durable",
+        "MemoryRiskRepository.load_context",
+        "MemoryRiskRepository.lookup",
+        "MemoryRiskRepository.market_source",
+        "MemoryRiskRepository.paper_configuration",
+        "MemoryRiskRepository.read",
+        "MemoryRiskRepository.virtual_account",
+        "OwnedClockController",
+        "OwnedClockController.__init__",
+        "OwnedClockController.capture",
+        "OwnedClockController.estimate",
+        "OwnedClockController.invalidate",
+        "OwnedClockController.probe_once",
+        "PreparedDecision",
+        "RequestConflict",
+        "Stale",
+        "_Book",
+        "_CashHold",
+        "_OwnedClock",
+        "_Root",
+        "_audit",
+        "_available_native",
+        "_binding",
+        "_cash_copy",
+        "_cash_for",
+        "_cash_views",
+        "_check_context",
+        "_conflict",
+        "_context",
+        "_event",
+        "_fraction",
+        "_hold_view",
+        "_ledger",
+        "_model",
+        "_owned_requirement",
+        "_pool",
+        "_receipt",
+        "_record",
+        "_request",
+        "_reserve_for",
+        "_same_shape",
+        "_scope",
+        "_spec",
+        "_stamp",
+        "_state",
+        "_states",
+        "_tuple"
+      ],
+      "added": [
+        "MemoryRiskRepository.paper_guard"
+      ],
+      "removed": []
+    },
+    {
+      "name": "paper_config.py",
+      "changed": [
+        "PaperConfigurationOwner",
+        "PaperConfigurationOwner.__init__",
+        "_Shells",
+        "_install_state"
+      ],
+      "unchanged": [
+        "PaperConfigInitialResult",
+        "PaperConfigInitialStatus",
+        "PaperConfigurationOwner._activate_initial_native",
+        "PaperConfigurationOwner._historical_result",
+        "PaperConfigurationOwner._prepare",
+        "PaperConfigurationOwner._publish_initial",
+        "PaperConfigurationOwner._register_native",
+        "PaperConfigurationOwner._registered_in",
+        "PaperConfigurationOwner._retire",
+        "PaperConfigurationOwner.capture",
+        "PaperConfigurationOwner.close",
+        "PaperConfigurationOwner.reload",
+        "PaperConfigurationUnavailable",
+        "_ConfigActive",
+        "_ConfigClosed",
+        "_ConfigUnavailable",
+        "_NativeBinding",
+        "_NativeCompositionSeal",
+        "_NativeIdentityLink",
+        "_NativePaperConfigLoad",
+        "_NativeStorage",
+        "_OwnerDispatch",
+        "_Prepared",
+        "_PreparedAssociation",
+        "_RiskSlotSnapshot",
+        "_active",
+        "_binding_current",
+        "_capture_core_guards",
+        "_capture_risk_slots",
+        "_check_owner_dispatch",
+        "_checked_composition",
+        "_checked_load",
+        "_coordinate",
+        "_copy_payload",
+        "_copy_read",
+        "_copy_view",
+        "_core_current",
+        "_hold_owner_core",
+        "_integer",
+        "_make_activation_copier",
+        "_make_native_composition",
+        "_make_payload_copier",
+        "_make_prepare_config_activation",
+        "_native_composition_descriptor",
+        "_native_function",
+        "_native_record_current",
+        "_native_validate",
+        "_owner_storage_preflight",
+        "_record",
+        "_replace_books",
+        "_risk_slot_rows",
+        "_risk_slots_current",
+        "_same_selection",
+        "_slots",
+        "_state",
+        "_unregistered_config"
+      ],
+      "added": [],
+      "removed": []
+    }
+  ],
+  "allowedChangedDefinitions": {
+    "virtual_account.py": [
+      "VirtualAccount.__init__",
+      "VirtualAccount._prepare",
+      "_OwnedVirtual"
+    ],
+    "memory_store.py": [
+      "MemoryRiskRepository.__init__"
+    ],
+    "paper_config.py": [
+      "PaperConfigurationOwner.__init__",
+      "_Shells",
+      "_install_state"
+    ]
+  },
+  "allowedAddedDefinitions": {
+    "memory_store.py": [
+      "MemoryRiskRepository.paper_guard"
+    ]
+  },
+  "notes": [
+    "Containing class AST changes only through these named members/required fields.",
+    "Root7/Book5 and every existing financial/publication method AST remain exact.",
+    "Configuration integration consists solely of guard-state TYPE_CHECKING import plus third-argument callable ABI/cast and forwarding virtual.guard.",
+    "New paper_guard.py is a separate source file, not an existing protected function modification."
+  ],
+  "patches": [
+    {
+      "path": ".cache/p4-impl/R11/resume-20261019/next-guard-source-core-v3/patches/virtual_account.py.patch",
+      "bytes": 2296,
+      "sha256": "9ddf154a1bab60b2897ca9fa1c33621c9fbc976f64e68a3f6a7279b136e8a6b5"
+    },
+    {
+      "path": ".cache/p4-impl/R11/resume-20261019/next-guard-source-core-v3/patches/memory_store.py.patch",
+      "bytes": 2429,
+      "sha256": "8d446c6477d27c4d874d6a84e17ca9e0f574d13062674cd25e9353122722fd26"
+    },
+    {
+      "path": ".cache/p4-impl/R11/resume-20261019/next-guard-source-core-v3/patches/paper_config.py.patch",
+      "bytes": 1639,
+      "sha256": "32663f3895da469aa1f5ab2a4e319ff376d9f885e9d0d9be8a159e98c8a317f0"
+    }
+  ]
+}

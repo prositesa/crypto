@@ -1,0 +1,31 @@
+5. FILE FORMAT v1 (/data/vault/vault.tv1)
+- Header of 64 bytes, big-endian. These bytes are the AAD of the body:
+
+| Offset | Size | Field |
+|---|---|---|
+| 0 | 8 | magic b"TRDVAULT" |
+| 8 | 2 | format_version = 1 |
+| 10 | 2 | aead_id = 1 (AES-256-GCM; 2 reserved for ChaCha20-Poly1305) |
+| 12 | 2 | kdf_id = 1 (HKDF-SHA256) |
+| 14 | 2 | flags = 0 (must be 0) |
+| 16 | 16 | key_id |
+| 32 | 8 | generation (u64, +1 per write) |
+| 40 | 8 | written_utc_ns |
+| 48 | 12 | nonce |
+| 60 | 4 | body_len (u32) |
+| 64 | body_len | body = AES-256-GCM(K_index, nonce, index_json, aad = header[0:64]) |
+
+- The file length must equal 64 + body_len exactly.
+- Key derivation, with no salt (so the service can keep derived objects and wipe the master):
+  - K_index = HKDF(master, info="trader-vault/1/index")
+  - K_entry = HKDF(master, info="trader-vault/1/entry")
+  - key_id = HKDF(master, info="trader-vault/1/key-id", length 16)
+- Nonces are random 96-bit values. Writes per key number in the thousands, far below the 2^32 bound.
+- index_json is canonical JSON: {schema:1, namespace, entries:[{name, created_utc_ns, updated_utc_ns, nonce, sealed}]}.
+- Per-entry sealing: sealed = AES-256-GCM(K_entry, nonce_e, value, aad = b"trader-vault/1/entry\0" + key_id + namespace + b"\0" + name).
+  - A blob moved to another name or namespace fails its check.
+  - names() and exists() decrypt only the index, never a value. This replaces the Windows caveat at keypairs.py:36-42: listing can be proven to touch no private entry.
+- Limits: file at most 1 MiB, at most 512 entries, value at most 64 KiB (SecretTooLargeError keeps its meaning).
+- Direct derivation is used rather than a wrapped data key. With a wrapped key, a leaked old master key plus an old file would still open the new file, so rotation re-encrypts everything anyway.
+- An unknown magic, version, aead_id or flags gives FORMAT_UNSUPPORTED.
+

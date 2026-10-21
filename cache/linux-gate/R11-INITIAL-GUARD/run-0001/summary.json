@@ -1,0 +1,70 @@
+{
+ "label": "R11-INITIAL-GUARD",
+ "head": "74ca5306b9d2d710dc1a954090de87a0fdf5f071",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "collect: tests/unit/ctl/test_paper_guard_wiring.py",
+  "collect: tests/unit/ctl/test_paper_config_wiring.py",
+  "collect: tests/unit/ctl/test_virtual_account_wiring.py"
+ ],
+ "started_utc": "2026-10-21T00:36:03.825973+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 126032,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 9.4,
+   "tail": "{\"files\": 949, \"directories\": 113, \"skipped\": 0}",
+   "files": 949,
+   "directories": 113,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.6,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 15.4,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "collect": 3,
+     "passed": 609
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/ctl/test_paper_guard_wiring.py",
+      "kind": "collect",
+      "fingerprint": "3eedacfe7d49e423e02b18c01fa17df5cf7cea70b4c3e83f83be5b83803f2d57",
+      "lines": [
+       "E   KeyError: '__init__'"
+      ]
+     },
+     {
+      "id": "tests/unit/ctl/test_paper_config_wiring.py",
+      "kind": "collect",
+      "fingerprint": "3eedacfe7d49e423e02b18c01fa17df5cf7cea70b4c3e83f83be5b83803f2d57",
+      "lines": [
+       "E   KeyError: '__init__'"
+      ]
+     },
+     {
+      "id": "tests/unit/ctl/test_virtual_account_wiring.py",
+      "kind": "collect",
+      "fingerprint": "3eedacfe7d49e423e02b18c01fa17df5cf7cea70b4c3e83f83be5b83803f2d57",
+      "lines": [
+       "E   KeyError: '__init__'"
+      ]
+     }
+    ],
+    "skips": {}
+   }
+  }
+ }
+}

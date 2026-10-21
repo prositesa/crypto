@@ -1,0 +1,131 @@
+{
+  "schema": "same-task-residual16-38-alias-delta-v2",
+  "status": "CACHE_ONLY_TRACEABILITY_NOT_IMPLEMENTATION",
+  "source": {
+    "path": ".cache/p4-impl/user-advice-20261021/latest-residual16-38-source.txt",
+    "bytes": 2201,
+    "sha256": "032e3b80b5c9ad92383db1128a45ffde50762bb1bf807a763bd477ae3bba518e"
+  },
+  "basis": {
+    "original179": {
+      "path": ".cache/p4-impl/user-improvements-20261019/integration-audit.json",
+      "bytes": 737602,
+      "sha256": "a895267bea2d3778076886a76d962783f13c4a9bbb08e94e5f5f84b6f9fa3ce2"
+    },
+    "mechanisms20": {
+      "path": ".cache/p4-impl/R11/resume-20261019/user-risk-complexity-current-audit-v1/mechanism-mapping-v2.json",
+      "bytes": 61238,
+      "sha256": "d27c342e2df919c52018e93b3874b4b49731cacb26c9e1bd8817f188e5e6cbfe"
+    },
+    "remedyAliases25": {
+      "path": ".cache/p4-impl/R11/resume-20261019/user-risk-complexity-current-audit-v1/remedy-alias-mapping-v2.json",
+      "bytes": 27006,
+      "sha256": "8680fc8d3e6bcc63b94bc6aff6f55e03c973f4bc1eb8e1b63aed6b8612639168"
+    },
+    "compounding12": {
+      "path": ".cache/p4-impl/user-advice-20261021/compounding-20261021/independent-compounding-mapping-v1.json",
+      "bytes": 42388,
+      "sha256": "e4b3b1e4a99e6a2803f7cf17bc1e9fd4b1eab0410e94ec04b08250544889401f"
+    }
+  },
+  "numbering": {
+    "first": 16,
+    "last": 38,
+    "count": 23,
+    "missing1to15NotInvented": true
+  },
+  "newMechanisms": 0,
+  "newPolicyAcceptanceRules": [],
+  "acceptance": "Existing acceptance/status/owners are inherited through the pinned aliases. Selected original179 IDs are traceability, not a new full179 audit or completion count.",
+  "clarifications": {
+    "17": "P5 already requires fill-to-confirmed-protection evidence, partial/late fills and unknown/failed coverage; no universal atomic attachment or guessed maximum gap.",
+    "18": {
+      "policy": "Answers139/171 permit autonomous validated working-limit/rule adjustment inside human ceilings: evidence/OOS-shadow-or-PAPER checks, small steps/cooldown, rollback, audit and user freeze. A proposal alone never activates a change; no new per-adjustment manual approval.",
+      "hardBoundary": "Actual AI/SYSTEM writes to human-only risk.limits/promo remain refused; R8 downward-only reset/brakes are not a global ban on learned working-policy adjustment.",
+      "staleCacheOnly": {
+        "ref": "mechanisms20.rows[id=D18].minimal",
+        "phrase": "future adaptive activity may tighten within approved envelope only",
+        "action": "Preserve pinned old cache; interpret only as hard-ceiling/R8 boundary, not total autonomous-learning scope."
+      },
+      "currentDq": "537-539 hard-limit ownership is correct; can tighten does not say only. C8 row599 correctly keeps existing brakes downward; owning-phase approval must mean implementation acceptance, not added human consent.",
+      "minimalContextualSentence": "Within human ceilings, the bot may automatically adjust its working limits and rule parameters through the already delegated evidence/validation, small-step/cooldown, rollback, audit and user-freeze policy; a proposal alone never activates a change. This does not modify human-only risk.limits/promo ownership or add manual approval for each adjustment.",
+      "refs": [
+        "docs/spec/readme-answers.md:139",
+        "docs/spec/readme-answers.md:171",
+        "src/trader_domain/risk_state.py:267",
+        "src/trader/config/settings.py:112",
+        "src/trader/config/settings.py:120"
+      ]
+    },
+    "25": "Already mandatory E-MAIL plus independent external outage detection; stopped router cannot send its own alert. Metadata is not a sender; notification failure never delays protection."
+  },
+  "retained": {
+    "linuxProductOnly": true,
+    "windowsDevelopmentOnly": true,
+    "realMoneyFirstGoLiveAccepted": true,
+    "secondApprovalAdded": false,
+    "forcedTradesOrGuessedThresholds": false,
+    "engineeringGreenProvesEdge": false,
+    "newControlSystem": false,
+    "existingScorecardOwnersOnly": true
+  },
+  "pins": [
+    {
+      "path": "docs/spec/decision-quality-requirements-2026-10-19.md",
+      "bytes": 107424,
+      "sha256": "7a3670a8e3597280c913a33b1e2cdf21de90c09015aae1a376fcb8004a8f4572"
+    },
+    {
+      "path": "docs/spec/readme-answers.md",
+      "bytes": 148734,
+      "sha256": "d0e4b569503d1a1253daba3e40f0c2e7c00b2a7257775ded51df1d4cee10cc12"
+    },
+    {
+      "path": "docs/spec/RULES-PRECEDENCE.md",
+      "bytes": 11425,
+      "sha256": "9b150a55ed052bd388c58d0c32a962cb9f0c6acb138463a1ae0d02ca742cee23"
+    },
+    {
+      "path": "src/trader_domain/risk_state.py",
+      "bytes": 50124,
+      "sha256": "0cf6068243b7165c3857b3f41bbbfc19cb02f89ae44f7140fa35c196c0b56ed5"
+    },
+    {
+      "path": "src/trader/config/settings.py",
+      "bytes": 10961,
+      "sha256": "6f2a6c288f0733f7297d9e04dd767bfde328feaca631ad290567d45f850d6dd0"
+    }
+  ],
+  "execution": {
+    "productImports": false,
+    "sourceDocsSharedWrites": false,
+    "runtimeOrTests": false,
+    "gitOrSync": false,
+    "mailOrExternalAccounts": false
+  },
+  "rows": [
+    {"id":16,"topic":"وقف لا يضمن سعر الخروج","aliases":["Cmp2","B2","C7"],"mechanisms":["D03","D05","D07"],"original179":[3,7,26,44,111,178]},
+    {"id":17,"topic":"الفاصل بين الملء وتأكيد الحماية","aliases":["Cmp3","B2","C7"],"mechanisms":["D03","D05"],"original179":[3,7,9,24,58,127,178]},
+    {"id":18,"topic":"تغيير حدود العمل داخل السقف","aliases":["Cmp10","C8"],"mechanisms":["D11","D12","D17","D18"],"original179":[20,25,61,94,108,113,140,160]},
+    {"id":19,"topic":"النزيف البطيء والكلفة والاحتفاظ","aliases":["Cmp5","C1","C7"],"mechanisms":["D06","D07","D08"],"original179":[18,31,50,72,83,109,116,143,146,176]},
+    {"id":20,"topic":"التركيز الصامت في الضغط","aliases":["Cmp6","B5","C6"],"mechanisms":["D10"],"original179":[4,12,53,63,86,129,133,159,163,177]},
+    {"id":21,"topic":"سرعة التعطيل والتكيف","aliases":["Cmp4","C2"],"mechanisms":["D03","D04","D11","D12","D17"],"original179":[7,20,21,24,37,55,59,79,140,160]},
+    {"id":22,"topic":"جودة مصادر Evidence Pack","aliases":["Cmp1","C3"],"mechanisms":["D12"],"original179":[1,2,14,15,16,29,54,71,128,137,166,179]},
+    {"id":23,"topic":"تكلفة التعقيد وصعوبة التشخيص","aliases":["A1","D11","D16"],"mechanisms":["D01","D20"],"original179":[10,25,60,68,80,180]},
+    {"id":24,"topic":"جودة وسياسة وتكلفة مزودي AI","aliases":["B4","C4","Cmp9"],"mechanisms":["D04","D12","D13"],"original179":[23,41,56,62,69,117,150,175]},
+    {"id":25,"topic":"توقف الراوتر أو الاتصال","aliases":["A2","B3","Cmp9"],"mechanisms":["D02","D03","D05","D15"],"original179":[7,9,23,24,41,56,58,75,120,127,150,171]},
+    {"id":26,"topic":"عدم إثبات Edge","aliases":["Cmp1","B1","B6","D16"],"mechanisms":["D06","D09","D12","D17","D20"],"original179":[5,6,16,21,29,54,67,74,137,166,179]},
+    {"id":27,"topic":"لا ضمان للمركب أو المليون","aliases":["Cmp1","Cmp11","Cmp12","B1"],"mechanisms":["D06","D12","D20"],"original179":[4,6,67,139,170]},
+    {"id":28,"topic":"السحب الكبير واستعادة رأس المال","aliases":["Cmp2","B5","C6"],"mechanisms":["D03","D10","D11"],"original179":[4,7,19,27,37,97,108,126,142,147]},
+    {"id":29,"topic":"التكاليف التشغيلية تأكل العائد","aliases":["Cmp5","C4"],"mechanisms":["D06","D13","D15"],"original179":[6,23,25,62,69,117,139,175]},
+    {"id":30,"topic":"نجاح تقني ونمو اقتصادي بطيء","aliases":["Cmp12","C10","D15"],"mechanisms":["D06","D08","D09","D13","D17","D20"],"original179":[6,60,68,80,139,170,173,175,180]},
+    {"id":31,"topic":"السعة والانزلاق عند زيادة رأس المال","aliases":["Cmp8","C7","B5"],"mechanisms":["D07","D10","D11","D20"],"original179":[19,26,44,69,88,111,113,138,144,168,175,178,180]},
+    {"id":32,"topic":"الشلل الحمائي وكثرة الرفض","aliases":["Cmp7","C5","B6"],"mechanisms":["D09","D12","D14","D15"],"original179":[5,13,21,22,34,38,49,73,80,93,119,162,165,173]},
+    {"id":33,"topic":"أخطاء المشغل بعد الربح أو السحب","aliases":["Cmp10","C8","D13"],"mechanisms":["D15","D17","D18","D19"],"original179":[19,25,27,40,61,74,94,108,113,140,160]},
+    {"id":34,"topic":"المليون هدف عرض لا التزام","aliases":["Cmp11"],"mechanisms":["D06","D12","D20"],"original179":[4,6,67,139,170]},
+    {"id":35,"topic":"تأخر القيمة العملية","aliases":["A3","D11","A1"],"mechanisms":["D01","D15","D17","D20"],"original179":[7,9,10,60,80,100,120,180]},
+    {"id":36,"topic":"قياس النجاح المبكر","aliases":["D12","B1","B6","Cmp1","Cmp12"],"mechanisms":["D06","D09","D12","D15"],"original179":[6,9,38,49,100,139,170,173,175]},
+    {"id":37,"topic":"الكمال الهندسي قبل التعلم الفعلي","aliases":["D16","A1","A3"],"mechanisms":["D01","D09","D11","D12","D20"],"original179":[5,6,8,21,25,55,59,60,68,80,180]},
+    {"id":38,"topic":"استمرار الانضباط عبر المراحل","aliases":["A1","A2","D11","D13","D16"],"mechanisms":["D01","D02","D03","D15","D20"],"original179":[10,25,60,68,80,100,120,180]}
+  ]
+}

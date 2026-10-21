@@ -1,0 +1,59 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q -q tests/unit/risk/test_paper_guard_source.py tests/unit/risk/test_paper_config_source.py tests/unit/risk/test_virtual_account.py tests/unit/risk/test_owned_clock_source.py tests/unit/risk/test_ceilings.py tests/safebox/test_wire_parity.py tests/safebox/test_wire_codec.py tests/unit/ctl/test_paper_guard_wiring.py tests/unit/ctl/test_paper_config_wiring.py tests/unit/ctl/test_virtual_account_wiring.py tests/unit/ctl/test_clock_service.py tests/unit/ctl/test_clock_hooks.py
+........................................................................ [ 11%]
+........................................................................ [ 23%]
+........................................................................ [ 35%]
+........................................................................ [ 47%]
+........................................................................ [ 59%]
+........................................................................ [ 70%]
+........................................................................ [ 82%]
+........................................................................ [ 94%]
+.................................                                        [100%]
+==================================== ERRORS ====================================
+__________ ERROR collecting tests/unit/ctl/test_paper_guard_wiring.py __________
+tests/unit/ctl/test_paper_guard_wiring.py:21: in <module>
+    from tests.unit.ctl import test_paper_config_wiring as prior
+<frozen importlib._bootstrap>:1371: in _find_and_load
+    ???
+<frozen importlib._bootstrap>:1342: in _find_and_load_unlocked
+    ???
+<frozen importlib._bootstrap>:938: in _load_unlocked
+    ???
+/opt/venv/lib/python3.14/site-packages/_pytest/assertion/rewrite.py:188: in exec_module
+    exec(co, module.__dict__)
+tests/unit/ctl/test_paper_config_wiring.py:29: in <module>
+    from trader.admin.ctl import virtual_account as native
+src/trader/admin/ctl/virtual_account.py:712: in <module>
+    _NATIVE_METHODS = tuple(
+                      ^^^^^
+src/trader/admin/ctl/virtual_account.py:713: in <genexpr>
+    (kind, name, kind.__dict__[name]) for kind, names in _NATIVE_METHOD_NAMES for name in names
+                 ^^^^^^^^^^^^^^^^^^^
+E   KeyError: '__init__'
+_________ ERROR collecting tests/unit/ctl/test_paper_config_wiring.py __________
+tests/unit/ctl/test_paper_config_wiring.py:29: in <module>
+    from trader.admin.ctl import virtual_account as native
+src/trader/admin/ctl/virtual_account.py:712: in <module>
+    _NATIVE_METHODS = tuple(
+                      ^^^^^
+src/trader/admin/ctl/virtual_account.py:713: in <genexpr>
+    (kind, name, kind.__dict__[name]) for kind, names in _NATIVE_METHOD_NAMES for name in names
+                 ^^^^^^^^^^^^^^^^^^^
+E   KeyError: '__init__'
+________ ERROR collecting tests/unit/ctl/test_virtual_account_wiring.py ________
+tests/unit/ctl/test_virtual_account_wiring.py:23: in <module>
+    from trader.admin.ctl import virtual_account as native
+src/trader/admin/ctl/virtual_account.py:712: in <module>
+    _NATIVE_METHODS = tuple(
+                      ^^^^^
+src/trader/admin/ctl/virtual_account.py:713: in <genexpr>
+    (kind, name, kind.__dict__[name]) for kind, names in _NATIVE_METHOD_NAMES for name in names
+                 ^^^^^^^^^^^^^^^^^^^
+E   KeyError: '__init__'
+=========================== short test summary info ============================
+ERROR tests/unit/ctl/test_paper_guard_wiring.py - KeyError: '__init__'
+ERROR tests/unit/ctl/test_paper_config_wiring.py - KeyError: '__init__'
+ERROR tests/unit/ctl/test_virtual_account_wiring.py - KeyError: '__init__'
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-21T00:36:03.825973+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 126032, "steps": {"snapshot": {"exit": 0, "seconds": 9.4, "tail": "{\"files\": 949, \"directories\": 113, \"skipped\": 0}", "files": 949, "directories": 113, "skipped": 0}, "install": {"exit": 0, "seconds": 2.6, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 15.4, "tail": "", "report": {"exit_status": 1, "outcomes": {"collect": 3, "passed": 609}, "deselected": 0, "failures": [{"id": "tests/unit/ctl/test_paper_guard_wiring.py", "kind": "collect", "fingerprint": "3eedacfe7d49e423e02b18c01fa17df5cf7cea70b4c3e83f83be5b83803f2d57", "lines": ["E   KeyError: '__init__'"]}, {"id": "tests/unit/ctl/test_paper_config_wiring.py", "kind": "collect", "fingerprint": "3eedacfe7d49e423e02b18c01fa17df5cf7cea70b4c3e83f83be5b83803f2d57", "lines": ["E   KeyError: '__init__'"]}, {"id": "tests/unit/ctl/test_virtual_account_wiring.py", "kind": "collect", "fingerprint": "3eedacfe7d49e423e02b18c01fa17df5cf7cea70b4c3e83f83be5b83803f2d57", "lines": ["E   KeyError: '__init__'"]}], "skips": {}}}}}

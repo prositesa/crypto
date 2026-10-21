@@ -1,0 +1,765 @@
+{
+  "schema": "same-task-residual16-38-existing-alias-delta-review-v1",
+  "scope": "CACHE_ONLY_23_TOPIC_READ_REVIEW_NO_SOURCE_DOC_RUNTIME_TEST_GIT_SYNC_MAIL",
+  "source": {
+    "path": ".cache/p4-impl/user-advice-20261021/latest-residual16-38-source.txt",
+    "bytes": 2201,
+    "sha256": "032e3b80b5c9ad92383db1128a45ffde50762bb1bf807a763bd477ae3bba518e"
+  },
+  "numbering": {
+    "exact": [
+      16,
+      17,
+      18,
+      19,
+      20,
+      21,
+      22,
+      23,
+      24,
+      25,
+      26,
+      27,
+      28,
+      29,
+      30,
+      31,
+      32,
+      33,
+      34,
+      35,
+      36,
+      37,
+      38
+    ],
+    "count": 23,
+    "noGenerated1to15": true,
+    "namespace": "Latest Residual16..38, distinct from original179 IDs, Cmp1..12 and remedy aliases A1..D16."
+  },
+  "reuse": {
+    "original179": {
+      "path": ".cache/p4-impl/user-improvements-20261019/integration-audit.json",
+      "bytes": 737602,
+      "sha256": "a895267bea2d3778076886a76d962783f13c4a9bbb08e94e5f5f84b6f9fa3ce2"
+    },
+    "mechanisms20": {
+      "path": ".cache/p4-impl/R11/resume-20261019/user-risk-complexity-current-audit-v1/mechanism-mapping-v2.json",
+      "bytes": 61238,
+      "sha256": "d27c342e2df919c52018e93b3874b4b49731cacb26c9e1bd8817f188e5e6cbfe"
+    },
+    "remedyAliases25": {
+      "path": ".cache/p4-impl/R11/resume-20261019/user-risk-complexity-current-audit-v1/remedy-alias-mapping-v2.json",
+      "bytes": 27006,
+      "sha256": "8680fc8d3e6bcc63b94bc6aff6f55e03c973f4bc1eb8e1b63aed6b8612639168"
+    },
+    "compounding12": {
+      "path": ".cache/p4-impl/user-advice-20261021/compounding-20261021/independent-compounding-mapping-v1.json",
+      "bytes": 42388,
+      "sha256": "e4b3b1e4a99e6a2803f7cf17bc1e9fd4b1eab0410e94ec04b08250544889401f"
+    }
+  },
+  "conclusion": {
+    "all23HaveExistingOwners": true,
+    "genuinelyNewControlMechanisms": 0,
+    "genuinelyNewAcceptancePolicyRules": [],
+    "existingAcceptancePrecision": [
+      17,
+      18,
+      25
+    ],
+    "completionNotInferred": true,
+    "whole179Reaudit": false,
+    "priorCachesPreserved": true
+  },
+  "rows": [
+    {
+      "id": 16,
+      "topic": "وقف لا يضمن سعر الخروج",
+      "aliases": [
+        "Cmp2",
+        "B2",
+        "C7"
+      ],
+      "mechanisms": [
+        "D03",
+        "D05",
+        "D07"
+      ],
+      "originalRequirementIds": [
+        3,
+        7,
+        26,
+        44,
+        111,
+        178
+      ],
+      "acceptance": "Validate adverse gaps, depth, partial fills and actual exit loss; stop existence is not a fill-price guarantee."
+    },
+    {
+      "id": 17,
+      "topic": "الفاصل بين الملء وتأكيد الحماية",
+      "aliases": [
+        "Cmp3",
+        "B2",
+        "C7"
+      ],
+      "mechanisms": [
+        "D03",
+        "D05"
+      ],
+      "originalRequirementIds": [
+        3,
+        7,
+        9,
+        24,
+        58,
+        127,
+        178
+      ],
+      "acceptance": "Distinguish actual fill, protective submission, acknowledgement and verified coverage; late/partial fills and unknown protection retain owned recovery paths, without assumed atomic attachment or invented latency limit."
+    },
+    {
+      "id": 18,
+      "topic": "تغيير حدود العمل داخل السقف",
+      "aliases": [
+        "Cmp10",
+        "C8"
+      ],
+      "mechanisms": [
+        "D11",
+        "D12",
+        "D17",
+        "D18"
+      ],
+      "originalRequirementIds": [
+        20,
+        25,
+        61,
+        94,
+        108,
+        113,
+        140,
+        160
+      ],
+      "acceptance": "An in-envelope AI proposal is not effective policy. Permit already delegated automatic validated working-policy adjustment with evidence, steps/cooldown, rollback, audit and user freeze; never change human hard-key ownership or add recurring human approval."
+    },
+    {
+      "id": 19,
+      "topic": "النزيف البطيء والكلفة والاحتفاظ",
+      "aliases": [
+        "Cmp5",
+        "C1",
+        "C7"
+      ],
+      "mechanisms": [
+        "D06",
+        "D07",
+        "D08"
+      ],
+      "originalRequirementIds": [
+        18,
+        31,
+        50,
+        72,
+        83,
+        109,
+        116,
+        143,
+        146,
+        176
+      ],
+      "acceptance": "Join actual signed costs and fills to continuation/horizon review; keep protection while reducing, avoid universal time exits or double-counted shortfall."
+    },
+    {
+      "id": 20,
+      "topic": "التركيز الصامت في الضغط",
+      "aliases": [
+        "Cmp6",
+        "B5",
+        "C6"
+      ],
+      "mechanisms": [
+        "D10"
+      ],
+      "originalRequirementIds": [
+        4,
+        12,
+        53,
+        63,
+        86,
+        129,
+        133,
+        159,
+        163,
+        177
+      ],
+      "acceptance": "Reconcile gross/net/current/pending factor exposure and stressed co-movement; unavailable factor data earns no diversification credit."
+    },
+    {
+      "id": 21,
+      "topic": "سرعة التعطيل والتكيف",
+      "aliases": [
+        "Cmp4",
+        "C2"
+      ],
+      "mechanisms": [
+        "D03",
+        "D04",
+        "D11",
+        "D12",
+        "D17"
+      ],
+      "originalRequirementIds": [
+        7,
+        20,
+        21,
+        24,
+        37,
+        55,
+        59,
+        79,
+        140,
+        160
+      ],
+      "acceptance": "Disable through the existing deterministic path without waiting for AI or a replacement; enable/adjust through validated existing policy, preserving protection."
+    },
+    {
+      "id": 22,
+      "topic": "جودة مصادر Evidence Pack",
+      "aliases": [
+        "Cmp1",
+        "C3"
+      ],
+      "mechanisms": [
+        "D12"
+      ],
+      "originalRequirementIds": [
+        1,
+        2,
+        14,
+        15,
+        16,
+        29,
+        54,
+        71,
+        128,
+        137,
+        166,
+        179
+      ],
+      "acceptance": "Bind genuine current evidence, freshness, coverage and effective independent samples; schema/critique text alone does not establish quality or source authority."
+    },
+    {
+      "id": 23,
+      "topic": "تكلفة التعقيد وصعوبة التشخيص",
+      "aliases": [
+        "A1",
+        "D11",
+        "D16"
+      ],
+      "mechanisms": [
+        "D01",
+        "D20"
+      ],
+      "originalRequirementIds": [
+        10,
+        25,
+        60,
+        68,
+        80,
+        180
+      ],
+      "acceptance": "Prefer the smallest adequate existing contract and observed-failure/economic/resilience benefit; do not add a parallel diagnostic or control system."
+    },
+    {
+      "id": 24,
+      "topic": "جودة وسياسة وتكلفة مزودي AI",
+      "aliases": [
+        "B4",
+        "C4",
+        "Cmp9"
+      ],
+      "mechanisms": [
+        "D04",
+        "D12",
+        "D13"
+      ],
+      "originalRequirementIds": [
+        23,
+        41,
+        56,
+        62,
+        69,
+        117,
+        150,
+        175
+      ],
+      "acceptance": "Use supported actual provider routes/version/fallback policy and honest unavailable/mandatory-role NO_DECISION; missing quota/spend is not zero and no new paid API route is implied."
+    },
+    {
+      "id": 25,
+      "topic": "توقف الراوتر أو الاتصال",
+      "aliases": [
+        "A2",
+        "B3",
+        "Cmp9"
+      ],
+      "mechanisms": [
+        "D02",
+        "D03",
+        "D05",
+        "D15"
+      ],
+      "originalRequirementIds": [
+        7,
+        9,
+        23,
+        24,
+        41,
+        56,
+        58,
+        75,
+        120,
+        127,
+        150,
+        171
+      ],
+      "acceptance": "Verify exchange-side protection, recovery/reconciliation and independent external outage detection; an offline router cannot send its own mandatory e-mail. Do not delay protection for notification."
+    },
+    {
+      "id": 26,
+      "topic": "عدم إثبات Edge",
+      "aliases": [
+        "Cmp1",
+        "B1",
+        "B6",
+        "D16"
+      ],
+      "mechanisms": [
+        "D06",
+        "D09",
+        "D12",
+        "D17",
+        "D20"
+      ],
+      "originalRequirementIds": [
+        5,
+        6,
+        16,
+        21,
+        29,
+        54,
+        67,
+        74,
+        137,
+        166,
+        179
+      ],
+      "acceptance": "Keep causal chronological held-out/live evidence, uncertainty and trial history; engineering GREEN is not market edge."
+    },
+    {
+      "id": 27,
+      "topic": "لا ضمان للمركب أو المليون",
+      "aliases": [
+        "Cmp1",
+        "Cmp11",
+        "Cmp12",
+        "B1"
+      ],
+      "mechanisms": [
+        "D06",
+        "D12",
+        "D20"
+      ],
+      "originalRequirementIds": [
+        4,
+        6,
+        67,
+        139,
+        170
+      ],
+      "acceptance": "Separate cash-flow-adjusted geometric growth, drawdown and operating profit; no promised return, target deadline or fabricated compounding curve."
+    },
+    {
+      "id": 28,
+      "topic": "السحب الكبير واستعادة رأس المال",
+      "aliases": [
+        "Cmp2",
+        "B5",
+        "C6"
+      ],
+      "mechanisms": [
+        "D03",
+        "D10",
+        "D11"
+      ],
+      "originalRequirementIds": [
+        4,
+        7,
+        19,
+        27,
+        37,
+        97,
+        108,
+        126,
+        142,
+        147
+      ],
+      "acceptance": "Retain stressed loss tails, drawdown/time-underwater/recovery and reconciled aggregate limits; protection is not a guaranteed maximum realized loss."
+    },
+    {
+      "id": 29,
+      "topic": "التكاليف التشغيلية تأكل العائد",
+      "aliases": [
+        "Cmp5",
+        "C4"
+      ],
+      "mechanisms": [
+        "D06",
+        "D13",
+        "D15"
+      ],
+      "originalRequirementIds": [
+        6,
+        23,
+        25,
+        62,
+        69,
+        117,
+        139,
+        175
+      ],
+      "acceptance": "Measure allocated AI/infrastructure costs separately from net trading PnL and then show fully loaded economics, with unavailable costs explicit."
+    },
+    {
+      "id": 30,
+      "topic": "نجاح تقني ونمو اقتصادي بطيء",
+      "aliases": [
+        "Cmp12",
+        "C10",
+        "D15"
+      ],
+      "mechanisms": [
+        "D06",
+        "D08",
+        "D09",
+        "D13",
+        "D17",
+        "D20"
+      ],
+      "originalRequirementIds": [
+        6,
+        60,
+        68,
+        80,
+        139,
+        170,
+        173,
+        175,
+        180
+      ],
+      "acceptance": "Compare actual net growth/risk/capital-time and costs with declared comparable baselines and supplied business constraints, without invented return or activity floors."
+    },
+    {
+      "id": 31,
+      "topic": "السعة والانزلاق عند زيادة رأس المال",
+      "aliases": [
+        "Cmp8",
+        "C7",
+        "B5"
+      ],
+      "mechanisms": [
+        "D07",
+        "D10",
+        "D11",
+        "D20"
+      ],
+      "originalRequirementIds": [
+        19,
+        26,
+        44,
+        69,
+        88,
+        111,
+        113,
+        138,
+        144,
+        168,
+        175,
+        178,
+        180
+      ],
+      "acceptance": "Preserve size/regime/liquidity evidence and actual fill/partial/cancel/impact behavior; capital alone cannot validate proportional size or extrapolation beyond supported capacity."
+    },
+    {
+      "id": 32,
+      "topic": "الشلل الحمائي وكثرة الرفض",
+      "aliases": [
+        "Cmp7",
+        "C5",
+        "B6"
+      ],
+      "mechanisms": [
+        "D09",
+        "D12",
+        "D14",
+        "D15"
+      ],
+      "originalRequirementIds": [
+        5,
+        13,
+        21,
+        22,
+        34,
+        38,
+        49,
+        73,
+        80,
+        93,
+        119,
+        162,
+        165,
+        173
+      ],
+      "acceptance": "Compare rejected and accepted candidates under matched causal information/cost/fill assumptions, including avoided losses/nonfills; improve validated soft policy without forcing trades or relaxing hard safety."
+    },
+    {
+      "id": 33,
+      "topic": "أخطاء المشغل بعد الربح أو السحب",
+      "aliases": [
+        "Cmp10",
+        "C8",
+        "D13"
+      ],
+      "mechanisms": [
+        "D15",
+        "D17",
+        "D18",
+        "D19"
+      ],
+      "originalRequirementIds": [
+        19,
+        25,
+        27,
+        40,
+        61,
+        74,
+        94,
+        108,
+        113,
+        140,
+        160
+      ],
+      "acceptance": "Use existing audited user limits, freeze/stop/resume and evidence; emotional outcomes do not authorize AI hard-ceiling changes or imply a new recurring launch approval."
+    },
+    {
+      "id": 34,
+      "topic": "المليون هدف عرض لا التزام",
+      "aliases": [
+        "Cmp11"
+      ],
+      "mechanisms": [
+        "D06",
+        "D12",
+        "D20"
+      ],
+      "originalRequirementIds": [
+        4,
+        6,
+        67,
+        139,
+        170
+      ],
+      "acceptance": "Keep goal/equity/flows/strategy return distinct; deposits and dashboard progress are not profit or a promised outcome."
+    },
+    {
+      "id": 35,
+      "topic": "تأخر القيمة العملية",
+      "aliases": [
+        "A3",
+        "D11",
+        "A1"
+      ],
+      "mechanisms": [
+        "D01",
+        "D15",
+        "D17",
+        "D20"
+      ],
+      "originalRequirementIds": [
+        7,
+        9,
+        10,
+        60,
+        80,
+        100,
+        120,
+        180
+      ],
+      "acceptance": "Deliver the existing bounded Linux-operable slice with honest unavailable/debt states; do not bypass required safety or grow architecture-only work."
+    },
+    {
+      "id": 36,
+      "topic": "قياس النجاح المبكر",
+      "aliases": [
+        "D12",
+        "B1",
+        "B6",
+        "Cmp1",
+        "Cmp12"
+      ],
+      "mechanisms": [
+        "D06",
+        "D09",
+        "D12",
+        "D15"
+      ],
+      "originalRequirementIds": [
+        6,
+        9,
+        38,
+        49,
+        100,
+        139,
+        170,
+        173,
+        175
+      ],
+      "acceptance": "Separate component/engineering acceptance, runtime coverage and market/economic evidence in the existing scorecard; no synthetic profit or new live waiting gate."
+    },
+    {
+      "id": 37,
+      "topic": "الكمال الهندسي قبل التعلم الفعلي",
+      "aliases": [
+        "D16",
+        "A1",
+        "A3"
+      ],
+      "mechanisms": [
+        "D01",
+        "D09",
+        "D11",
+        "D12",
+        "D20"
+      ],
+      "originalRequirementIds": [
+        5,
+        6,
+        8,
+        21,
+        25,
+        55,
+        59,
+        60,
+        68,
+        80,
+        180
+      ],
+      "acceptance": "Use falsifiable existing Lab/PAPER/shadow experiments and unfavorable outcomes, not documentation as market evidence; these tools do not add a mandatory paper interval to first GO LIVE."
+    },
+    {
+      "id": 38,
+      "topic": "استمرار الانضباط عبر المراحل",
+      "aliases": [
+        "A1",
+        "A2",
+        "D11",
+        "D13",
+        "D16"
+      ],
+      "mechanisms": [
+        "D01",
+        "D02",
+        "D03",
+        "D15",
+        "D20"
+      ],
+      "originalRequirementIds": [
+        10,
+        25,
+        60,
+        68,
+        80,
+        100,
+        120,
+        180
+      ],
+      "acceptance": "Keep the existing sequential phase owners/gates, exact handoff/proof epochs and shared Git continuity; developer laptop/sync absence is not a product runtime dependency."
+    }
+  ],
+  "workingLimitPrecision": {
+    "id": 18,
+    "governingRefs": [
+      "docs/spec/readme-answers.md:139",
+      "docs/spec/readme-answers.md:171",
+      "src/trader_domain/risk_state.py:267",
+      "src/trader/config/settings.py:112",
+      "src/trader/config/settings.py:120"
+    ],
+    "separateObjects": "User-owned hard ceilings/promotion-criteria keys are not the AI-owned learned working policy. R8 downward-only reset/tightening is a component restriction, not a blanket ban on separately validated autonomous learning.",
+    "authorized": "Measured automatic rule/working-limit adjustment within human ceilings retains adopted sample/evidence validation, out-of-sample/shadow-or-paper checks, small steps/cooldowns, rollback, audit/portal visibility and user freeze. A proposal alone never changes active policy; validation and deterministic application remain separate.",
+    "notAdded": "No new routine human approval, fixed threshold/cooldown/sample count, mandatory initial Paper interval or blanket ban on self-adjustment.",
+    "hardOwnershipUnchanged": "Actual AI/SYSTEM risk.limits and user-only promo writes remain rejected. No confidence, favorable PnL, consensus or GOVERN role can change human hard limits or override Risk.",
+    "historicalOverbreadth": {
+      "path": ".cache/p4-impl/R11/resume-20261019/user-risk-complexity-current-audit-v1/mechanism-mapping-v2.json",
+      "field": "rows[id=D18].minimal",
+      "phrase": "future adaptive activity may tighten within approved envelope only",
+      "handling": "Preserve original immutable cache bytes; annotate its narrow hard-ceiling/R8 component scope rather than copying only as a global learning restriction."
+    },
+    "actualDqContext": {
+      "lines": [
+        537,
+        538,
+        539,
+        599
+      ],
+      "assessment": "Hard-limit ownership statement is correct; can tighten does not explicitly say only. Existing sizing brakes stay downward is correct. Owning-phase approval denotes implementation acceptance, not a new per-adjustment human consent.",
+      "optionalMinimalClarification": "Within human ceilings, the bot may automatically adjust its working limits and rule parameters through the already delegated evidence/validation, small-step/cooldown, rollback, audit and user-freeze policy; a proposal alone never activates a change. This does not modify human-only risk.limits/promo ownership or add manual approval for each adjustment."
+    }
+  },
+  "acceptancePrecision": {
+    "17": "Existing P5 tests must distinguish entry fill from actually confirmed protective coverage, including partial/late fills and unknown/failed confirmation; no assumed per-venue atomicity or guessed maximum gap.",
+    "18": "An arbitrary in-envelope proposal must not activate merely because it passes the hard cap; existing validated automatic policy can change working settings without a new manual confirmation.",
+    "25": "Existing independent off-router outage path is required because a stopped router cannot send its own mandatory e-mail; actual sender/destination/secret/retry/delivery-state work remains unfinished."
+  },
+  "retainedDecisions": {
+    "runtime": "All product services/state/portal/execution Linux on CCR2116; Windows development only; developer sync/laptop not trading dependencies.",
+    "launch": "Real money from first audited GO LIVE is accepted; no new Paper wait, small pilot, factor or second/manual confirmation. This review does not activate trading.",
+    "notification": "Mandatory E-MAIL is the recorded latest decision; metadata/provenance correction is not a working sender or delivery guarantee.",
+    "complexity": "Use existing mechanisms/scorecard/owners, necessary minimal slices and valid prior evidence; no new control system/checklist or invented thresholds."
+  },
+  "reviewedCurrentPins": [
+    {
+      "path": "docs/spec/decision-quality-requirements-2026-10-19.md",
+      "bytes": 107424,
+      "sha256": "7a3670a8e3597280c913a33b1e2cdf21de90c09015aae1a376fcb8004a8f4572"
+    },
+    {
+      "path": "docs/spec/readme-answers.md",
+      "bytes": 148734,
+      "sha256": "d0e4b569503d1a1253daba3e40f0c2e7c00b2a7257775ded51df1d4cee10cc12"
+    },
+    {
+      "path": "docs/spec/RULES-PRECEDENCE.md",
+      "bytes": 11425,
+      "sha256": "9b150a55ed052bd388c58d0c32a962cb9f0c6acb138463a1ae0d02ca742cee23"
+    },
+    {
+      "path": "src/trader_domain/risk_state.py",
+      "bytes": 50124,
+      "sha256": "0cf6068243b7165c3857b3f41bbbfc19cb02f89ae44f7140fa35c196c0b56ed5"
+    },
+    {
+      "path": "src/trader/config/settings.py",
+      "bytes": 10961,
+      "sha256": "6f2a6c288f0733f7297d9e04dd767bfde328feaca631ad290567d45f850d6dd0"
+    }
+  ],
+  "execution": {
+    "productImports": false,
+    "sourceDocsSharedWrites": false,
+    "runtimeOrTests": false,
+    "gitOrSync": false,
+    "mailOrExternalAccounts": false
+  }
+}

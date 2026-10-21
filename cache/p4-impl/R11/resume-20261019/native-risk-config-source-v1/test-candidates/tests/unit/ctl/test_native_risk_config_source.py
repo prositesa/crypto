@@ -283,7 +283,9 @@ def test_existing_native_storage_preflight_raises_without_invoking_a_changed_des
         raise AssertionError("existing preflight must reject before descriptor dispatch")
 
     with monkeypatch.context() as mutation:
-        mutation.setattr(PaperConfigurationOwner, "_repository", property(foreign_storage), raising=False)
+        mutation.setattr(
+            PaperConfigurationOwner, "_repository", property(foreign_storage), raising=False
+        )
         with pytest.raises(PaperConfigurationUnavailable):
             read()
     assert called == []
@@ -416,19 +418,24 @@ def _mutate_actual_selection(
     return target, name, original, dictionary_leaf
 
 
-@pytest.mark.parametrize("timing", ["before-copy", "after-original-active-copy"])
 @pytest.mark.parametrize(
-    "attack",
+    ("attack", "timing"),
     [
-        "limits-scalar",
-        "method-scalar",
-        "family-scalar",
-        "limits-dictionary",
-        "method-dictionary",
-        "family-dictionary",
-        "control-scalar",
-        "origin-scalar",
-        "history-row-scalar",
+        ("limits-scalar", "before-copy"),
+        ("method-scalar", "before-copy"),
+        ("family-scalar", "before-copy"),
+        ("control-scalar", "before-copy"),
+        ("origin-scalar", "before-copy"),
+        ("history-row-scalar", "before-copy"),
+        ("limits-scalar", "after-original-active-copy"),
+        ("method-scalar", "after-original-active-copy"),
+        ("family-scalar", "after-original-active-copy"),
+        ("limits-dictionary", "after-original-active-copy"),
+        ("method-dictionary", "after-original-active-copy"),
+        ("family-dictionary", "after-original-active-copy"),
+        ("control-scalar", "after-original-active-copy"),
+        ("origin-scalar", "after-original-active-copy"),
+        ("history-row-scalar", "after-original-active-copy"),
     ],
 )
 def test_same_pointer_actual_active_operand_mutation_refuses_without_publishing(

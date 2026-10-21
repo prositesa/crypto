@@ -1,0 +1,36 @@
+{
+  "schema": "native-guard-original-source-functional-causal1-audit-v17",
+  "expected_functional_oldsource_RED_confirmed": true,
+  "verdict_remains": "RED",
+  "bundle_sha256": "f59573c704d0dac867328f6831a02fc950fdb45276519e1c7d1f7b2e0d6205b8",
+  "freeze_sha256": "00fa6a2f817240963ad1b19de03a869ae86045c70e401fdee78ef912bd163b46",
+  "original_source3_untouched_normal_imports_final_migrated_tests4_only": true,
+  "same_final_verified_case_passes_new_source_and_fails_oldsource_refusal": "tests/unit/ctl/test_native_guard_policy_binding.py::test_valid_math_cannot_donate_a_different_guard_operand[headroom-PAPER]",
+  "financial_prerequisite": "Unmodified selected test calls _approved: actual normal native factory and actual configured method derive/evaluate, approval non-null, independent verify_approval true before entering the failed pytest.raises(InvalidCommit).",
+  "financial_clock_entry_scope": "The declared synthetic prepared-decision fixture does not claim current native temporal/ENTRY authority.",
+  "pytest_report": {
+    "exit_status": 1,
+    "outcomes": {
+      "failed": 1
+    },
+    "deselected": 0,
+    "failures": [
+      {
+        "id": "tests/unit/ctl/test_native_guard_policy_binding.py::test_valid_math_cannot_donate_a_different_guard_operand[headroom-PAPER]",
+        "kind": "failed",
+        "fingerprint": "e9822b69a8acf0884d25a6c13e0a7a0e62f6d61cec6436b1cd844d524fd6eb8e",
+        "lines": [
+          "E   Failed: DID NOT RAISE InvalidCommit"
+        ]
+      }
+    ],
+    "skips": {}
+  },
+  "raw_sha256": "b0f14b7e39454279652eb1885f2794ffd26f7f86a62eb9d1e8a724d6f9b4adfb",
+  "summary_sha256": "80c2afb384d8ce39337c8a39a6d0d6ba8abbcff40c2bdbbad583a2656a736bae",
+  "host_sha256": "5df54f0ebfc766584df5b67f5c8a23e5b297bc7de7dc394f458d1e1afdad1ab2",
+  "inner_sha256": "2bac9650784e3b216b5070677f4f8494c8c0a9e9dca4af1edb9992039b4ca563",
+  "actual968_memory2_hashonly_extra_exact": true,
+  "adoption_or_whole_gate_acceptance": false,
+  "helper_sha256": "6beeafd03c8fb11e049097f29f340a182541952d3ca51f0e4d2a89d431cb90e0"
+}

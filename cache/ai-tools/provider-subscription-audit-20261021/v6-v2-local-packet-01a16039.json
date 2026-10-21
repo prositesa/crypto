@@ -1,0 +1,152 @@
+{
+  "closed_failure_contract": "All persisted terminal statuses now validate top fields; failed/returned/started/passed probes share closed samples16KiB and <=5/4/5 limits. Actual CLI corrupts only its new sterile owned result after the genuine terminal, verifies UNKNOWN/no relaunch, restores exact bytes; no new same-UID security isolation claim.",
+  "deployment": "Not adopted, not armed, no manifest/router changes; root and independent peer review are required before any proposal/adoption",
+  "evidence": {
+    "v6-v2-actual-cli-full-01a16039": {
+      "actual_cli_rejection_controls": [
+        {
+          "name": "extra-top-text",
+          "relaunch": false,
+          "status": "JOB_UNKNOWN"
+        },
+        {
+          "name": "whole-file-overflow",
+          "relaunch": false,
+          "status": "JOB_UNKNOWN"
+        }
+      ],
+      "raws": {
+        "stderr.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stdout.txt": "f62ebb9701818ad958635dfa9fd60f87173df6bff083408faac31359b1abfadc"
+      },
+      "receipt_sha256": "9ace04279a5c19034e92bba693c9a8d75ab4ebe58bc175ef1b8c36b5104cd5e7",
+      "seconds": 72.151,
+      "source_and_harness_snapshots": "EXACT",
+      "terminal_bytes": 5557,
+      "terminal_raw_sha256": "f5320e1291ba17b44c84372e6257d7c5605871ffbd3242076ffb6133870c7bcb",
+      "terminal_status": "JOB_SUCCEEDED"
+    },
+    "v6-v2-actual-cli-missing-01a16039": {
+      "actual_cli_rejection_controls": [
+        {
+          "name": "extra-top-text",
+          "relaunch": false,
+          "status": "JOB_UNKNOWN"
+        },
+        {
+          "name": "whole-file-overflow",
+          "relaunch": false,
+          "status": "JOB_UNKNOWN"
+        },
+        {
+          "name": "failed-returned-probe-output-overflow",
+          "relaunch": false,
+          "status": "JOB_UNKNOWN"
+        },
+        {
+          "name": "failed-sample-extra-text",
+          "relaunch": false,
+          "status": "JOB_UNKNOWN"
+        },
+        {
+          "name": "failed-sample-count-overflow",
+          "relaunch": false,
+          "status": "JOB_UNKNOWN"
+        }
+      ],
+      "raws": {
+        "stderr.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stdout.txt": "09854bba459528b367513ce9fbe352fae10f5b75faa2f9ef8360f158eed71876"
+      },
+      "receipt_sha256": "1cfe53522877d697c053a41201fa515e3aa9ca48f4bc565acf0de964f111b837",
+      "seconds": 91.868,
+      "source_and_harness_snapshots": "EXACT",
+      "terminal_bytes": 756,
+      "terminal_raw_sha256": "0f0ca13aa1a75cac6481c8c8efbe6b45d0746e64ee1a1ee5e44b4644526cc539",
+      "terminal_status": "JOB_FAILED"
+    },
+    "v6-v2-development-linux-unit-01a16039": {
+      "raws": {
+        "stderr.txt": "4db0a24044a6af2f7590a198c66b9219c6a697c840af909b7327eb67fc062bf5",
+        "stdout.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "receipt_sha256": "85cd12811f594bd27ba72ff6cfe158c59fd090013e17a29431ae9498b1bc1b5c",
+      "seconds": 15.59,
+      "source_and_harness_snapshots": "EXACT"
+    },
+    "v6-v2-development-windows-unit-01a16039": {
+      "raws": {
+        "stderr.txt": "a25c5b0d0334e9aef53037f0fbb0d3a181fe0f4d31dff209d96af2029bb65ced",
+        "stdout.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "receipt_sha256": "acc0b7ae2767081c568f4218651d8fc5ffcb2552e0f3dccf69779264667b2b15",
+      "seconds": 0.411,
+      "source_and_harness_snapshots": "EXACT"
+    }
+  },
+  "fixture_provenance": {
+    "v1": {
+      "canonical_six_record_bytes_and_values": "EXACT",
+      "fixture_is_synthetic_local_recreation_of_root_public_metadata": true,
+      "pure_read": "router-v1-terminal-identity-01a16039.json",
+      "sha256": "fb475df14b41a8274e9a11660313804bdce0a5f0ba0deecddae8dd62c825b153"
+    },
+    "v5": {
+      "canonical_six_record_bytes_and_values": "EXACT",
+      "fixture_is_synthetic_local_recreation_of_root_public_metadata": true,
+      "pure_read": "router-v5-terminal-identity-01a16039.json",
+      "sha256": "83d3661c3f47d8ca7ebc19804e68986aa676ef9f02d21a51d499a267bf4bbf53"
+    }
+  },
+  "frozen": {
+    "bytes": 1678,
+    "path": "v6-v2-frozen-pins-01a16039.json",
+    "sha256": "dca6b38e6c8ef5d65f6aa172e9da3dfe49458a97d3ba369ebb4d22efd3dbc0d0"
+  },
+  "interpretation": "Local success or waiting-state samples do not establish a cause/correction for the router failures or authorize retry/tuning. Denied/missing/partial metadata remains explicitly unavailable/partial. No .local/publication/account/model/help operations.",
+  "limits": {
+    "child_cleanup_wait_seconds": 2,
+    "independent_metadata_check_seconds": 90,
+    "legacy_help_unused_seconds": 20,
+    "overflow_byte": 1,
+    "own_worker_lock_seconds": 5,
+    "per_stream_bytes": 16384,
+    "sample_bytes": 16384,
+    "sample_slice_seconds": 0.02,
+    "samples": 5,
+    "task_entries": 5,
+    "threads": 4,
+    "version_seconds": 15,
+    "whole_terminal_bytes": 32768,
+    "worker_seconds": 900
+  },
+  "preserved_limited_epochs": {
+    "builder_v2_initial": "builder stopped before new source write on formatted fallback anchor; exact c9 copied folder was checked before finishing preparation",
+    "c9": "candidates-v6-startup and 36+3 unit/full/missing proofs preserved; failed-schema reader gap explicitly limited their claims and is not transferred to new SHA",
+    "missing01_RED": "harness canonical spacing failed before candidate launch",
+    "missing02_RED": "harness wrongly expected repeated FAILED start exit0; candidate exit1 was correct",
+    "unit02_RED": "35 PASS/1 fixture alias failure; return_value same dict replaced with fresh dict factory, every assertion preserved"
+  },
+  "purpose": "startup-diagnostic/version only; JOB_SUCCEEDED never means installed, installed=false and install=null always",
+  "reuse": {
+    "bytes": 7284,
+    "path": "v6-v2-source-test-reuse-proof-01a16039.json",
+    "sha256": "814494ae90319c6eef340442c77243367cb51b687f88a42896c9fc89095c2b95"
+  },
+  "source_sha256": "6c8320e145e48349134ad668d6bce5e6c0f8708010fd55b80fa5c587a3dbce6f",
+  "statics": {
+    "bytes": 1895,
+    "path": "v6-v2-statics-01a16039/receipt.json",
+    "sha256": "d93497f4bb86c6b26f2979c34145fb642ecaf33131818c9b375e34c9ea0cf9b0"
+  },
+  "status": "CACHE_ONLY_FINAL_LOCAL_PACKET_PENDING_ROOT_AND_INDEPENDENT_FINAL_REVIEW",
+  "test_accounting": {
+    "Linux": "46 PASS/0fail/error/skip in one ordinary suite",
+    "Windows": "3 PASS/43 POSIX skips",
+    "fixture_adjustment": "old36 test methods and assertions exact; one non-test diagnostic_stub phase literal uses the closed production enum with explicit unit-only comment",
+    "inapplicable_v5_lifecycle": "install/publication/rollback/help/idempotent installed readback are deliberately not v6 acceptance paths; owner/recovery/runner/error mechanics retained as AST/evidence and new explicit diagnostic tests",
+    "new_epoch": 46,
+    "unchanged_v5": 76,
+    "v5_evidence": "retained historical epoch only, no claim of execution against v6"
+  }
+}

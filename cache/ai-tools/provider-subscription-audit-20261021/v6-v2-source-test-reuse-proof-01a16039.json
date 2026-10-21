@@ -1,0 +1,337 @@
+{
+  "baseline_v5": {
+    "added_nodes": [
+      [
+        "literal",
+        "Expr(value=Constant(value='Builder input only: bounded startup observation and explicit diagnostic lifecycle.'))"
+      ],
+      [
+        "literal",
+        "ImportFrom(module='types', names=[alias(name='FunctionType')], level=0)"
+      ],
+      [
+        "literal",
+        "ImportFrom(module='threading', names=[alias(name='current_thread'), alias(name='main_thread')], level=0)"
+      ],
+      [
+        "Assign",
+        [
+          "Name(id='PURPOSE_DIAGNOSTIC', ctx=Store())"
+        ]
+      ],
+      [
+        "Assign",
+        [
+          "Name(id='SAMPLE_SLOTS', ctx=Store())"
+        ]
+      ],
+      [
+        "Assign",
+        [
+          "Name(id='MAX_THREADS', ctx=Store())"
+        ]
+      ],
+      [
+        "Assign",
+        [
+          "Name(id='MAX_TASK_ENTRIES', ctx=Store())"
+        ]
+      ],
+      [
+        "Assign",
+        [
+          "Name(id='SAMPLE_BYTES', ctx=Store())"
+        ]
+      ],
+      [
+        "Assign",
+        [
+          "Name(id='V5_RECORDS', ctx=Store())"
+        ]
+      ],
+      [
+        "Assign",
+        [
+          "Name(id='V5_SOURCE_SHA', ctx=Store())"
+        ]
+      ],
+      [
+        "Assign",
+        [
+          "Name(id='WCHAN_NAMES', ctx=Store())"
+        ]
+      ],
+      [
+        "Assign",
+        [
+          "Name(id='_EXPIRED_CODE', ctx=Store())"
+        ]
+      ],
+      [
+        "ClassDef",
+        "SampleSliceExpired"
+      ],
+      [
+        "FunctionDef",
+        "sampling_slice"
+      ],
+      [
+        "FunctionDef",
+        "_proc_dir"
+      ],
+      [
+        "FunctionDef",
+        "_proc_bytes"
+      ],
+      [
+        "FunctionDef",
+        "_native_uint"
+      ],
+      [
+        "FunctionDef",
+        "_thread_stat"
+      ],
+      [
+        "FunctionDef",
+        "_metadata_reason"
+      ],
+      [
+        "FunctionDef",
+        "_thread_observation"
+      ],
+      [
+        "ClassDef",
+        "StartupSampler"
+      ],
+      [
+        "FunctionDef",
+        "diagnostic_child_run"
+      ],
+      [
+        "FunctionDef",
+        "_publication_absent"
+      ],
+      [
+        "FunctionDef",
+        "diagnose_startup"
+      ],
+      [
+        "FunctionDef",
+        "verify_diagnostic"
+      ],
+      [
+        "FunctionDef",
+        "diagnostic_metadata_valid"
+      ],
+      [
+        "FunctionDef",
+        "_diagnostic_metadata_valid"
+      ],
+      [
+        "FunctionDef",
+        "diagnostic_samples_valid"
+      ],
+      [
+        "FunctionDef",
+        "_diagnostic_samples_valid"
+      ],
+      [
+        "literal",
+        "Expr(value=Constant(value='Builder input only; shared closed metadata for successful and failed receipts.'))"
+      ],
+      [
+        "Assign",
+        [
+          "Name(id='DIAGNOSTIC_ERRORS', ctx=Store())"
+        ]
+      ],
+      [
+        "Assign",
+        [
+          "Name(id='DIAGNOSTIC_PHASES', ctx=Store())"
+        ]
+      ],
+      [
+        "FunctionDef",
+        "_metadata_number"
+      ],
+      [
+        "FunctionDef",
+        "_metadata_sha"
+      ],
+      [
+        "FunctionDef",
+        "_metadata_usage_valid"
+      ],
+      [
+        "FunctionDef",
+        "_metadata_child_valid"
+      ],
+      [
+        "FunctionDef",
+        "diagnostic_failure_metadata_valid"
+      ],
+      [
+        "FunctionDef",
+        "_metadata_phases_valid"
+      ],
+      [
+        "FunctionDef",
+        "_diagnostic_result_valid"
+      ],
+      [
+        "FunctionDef",
+        "_verification_result_valid"
+      ],
+      [
+        "FunctionDef",
+        "_terminal_metadata_valid"
+      ]
+    ],
+    "changed_original_nodes": [
+      [
+        "first-docstring"
+      ],
+      [
+        "Assign",
+        [
+          "Name(id='WORKER_NAME', ctx=Store())"
+        ]
+      ],
+      [
+        "Assign",
+        [
+          "Name(id='JOB_NAME', ctx=Store())"
+        ]
+      ],
+      [
+        "Assign",
+        [
+          "Name(id='JOB_OWNER', ctx=Store())"
+        ]
+      ],
+      [
+        "FunctionDef",
+        "recovery_preconditions"
+      ],
+      [
+        "FunctionDef",
+        "terminal_valid"
+      ],
+      [
+        "FunctionDef",
+        "start_staged_job"
+      ],
+      [
+        "FunctionDef",
+        "run_staged_job"
+      ],
+      [
+        "FunctionDef",
+        "main"
+      ]
+    ],
+    "whole_original_module_AST_after_only_declared_replacements_and_removing_additions": "EXACT"
+  },
+  "limited_c9_to_final": {
+    "added_nodes": [
+      [
+        "FunctionDef",
+        "diagnostic_samples_valid"
+      ],
+      [
+        "FunctionDef",
+        "_diagnostic_samples_valid"
+      ],
+      [
+        "literal",
+        "Expr(value=Constant(value='Builder input only; shared closed metadata for successful and failed receipts.'))"
+      ],
+      [
+        "Assign",
+        [
+          "Name(id='DIAGNOSTIC_ERRORS', ctx=Store())"
+        ]
+      ],
+      [
+        "Assign",
+        [
+          "Name(id='DIAGNOSTIC_PHASES', ctx=Store())"
+        ]
+      ],
+      [
+        "FunctionDef",
+        "_metadata_number"
+      ],
+      [
+        "FunctionDef",
+        "_metadata_sha"
+      ],
+      [
+        "FunctionDef",
+        "_metadata_usage_valid"
+      ],
+      [
+        "FunctionDef",
+        "_metadata_child_valid"
+      ],
+      [
+        "FunctionDef",
+        "diagnostic_failure_metadata_valid"
+      ],
+      [
+        "FunctionDef",
+        "_metadata_phases_valid"
+      ],
+      [
+        "FunctionDef",
+        "_diagnostic_result_valid"
+      ],
+      [
+        "FunctionDef",
+        "_verification_result_valid"
+      ],
+      [
+        "FunctionDef",
+        "_terminal_metadata_valid"
+      ]
+    ],
+    "changed_original_nodes": [
+      [
+        "FunctionDef",
+        "terminal_valid"
+      ],
+      [
+        "FunctionDef",
+        "start_staged_job"
+      ],
+      [
+        "FunctionDef",
+        "run_staged_job"
+      ],
+      [
+        "FunctionDef",
+        "_diagnostic_metadata_valid"
+      ]
+    ],
+    "whole_original_module_AST_after_only_declared_replacements_and_removing_additions": "EXACT"
+  },
+  "shared_sample_extraction": "Original success probe prefix and entire sample-validation tail EXACT; new shared entry wraps only known parsing exceptions, never DeadlineExpired",
+  "tests": {
+    "final_linux_cases": 46,
+    "new_primary_methods": [
+      "test_all_four_closed_partial_failure_probe_states_read_back",
+      "test_failed_probe_rejects_unknown_fields_bad_counts_and_malformed_child",
+      "test_failed_samples_use_shared_count_byte_and_closed_reason_checks",
+      "test_failed_status_rejects_extra_text_bad_top_fields_and_large_records",
+      "test_invalid_diagnostic_result_is_replaced_with_closed_failure_without_raw_data",
+      "test_start_failure_error_is_closed_and_readback_rejects_extra_text",
+      "test_status_cli_never_echoes_failed_record_extra_text"
+    ],
+    "old36_method_AST": "EXACT",
+    "old_helpers": "EXACT except diagnostic_stub phase literal changed to closed vendor-version enum; explicitly unit-only, no assertions removed",
+    "original_v5_suite_sha256": "09f92109ce824ed8d0c844a016d35ad4d9d5c2aea89f12a252e0e567794c1e40",
+    "original_v5_suite_unchanged_tests": 76,
+    "three_real_runner_class_AST": "EXACT; module source path/pin names new epoch only"
+  }
+}

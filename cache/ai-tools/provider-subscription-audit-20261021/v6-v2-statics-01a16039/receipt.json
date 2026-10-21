@@ -1,0 +1,41 @@
+{
+  "checks": [
+    {
+      "argv": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+        "-m",
+        "ruff",
+        "check",
+        "--isolated",
+        "--no-cache",
+        "--select",
+        "E9,F",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\ai-tools\\provider-subscription-audit-20261021\\candidates-v6-startup-v2\\install_verified_dsh.py",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\ai-tools\\provider-subscription-audit-20261021\\candidates-v6-startup-v2\\run_unit_suite.py",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\ai-tools\\provider-subscription-audit-20261021\\candidates-v6-startup-v2\\test_runner_controls.py",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\ai-tools\\provider-subscription-audit-20261021\\candidates-v6-startup-v2\\test_startup_diagnostic.py"
+      ],
+      "exit": 0,
+      "label": "syntax-import-names"
+    },
+    {
+      "argv": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+        "-m",
+        "ruff",
+        "format",
+        "--isolated",
+        "--no-cache",
+        "--check",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\ai-tools\\provider-subscription-audit-20261021\\candidates-v6-startup-v2\\install_verified_dsh.py",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\ai-tools\\provider-subscription-audit-20261021\\candidates-v6-startup-v2\\run_unit_suite.py",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\ai-tools\\provider-subscription-audit-20261021\\candidates-v6-startup-v2\\test_runner_controls.py",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\ai-tools\\provider-subscription-audit-20261021\\candidates-v6-startup-v2\\test_startup_diagnostic.py"
+      ],
+      "exit": 0,
+      "label": "format"
+    }
+  ],
+  "scope": "Standalone provider-helper isolated syntax/import names + format and full AST; no strict mypy claim",
+  "source_sha256": "6c8320e145e48349134ad668d6bce5e6c0f8708010fd55b80fa5c587a3dbce6f"
+}

@@ -103,6 +103,7 @@ from trader_domain.exchange_models import MarginType, PositionDirection
 from trader_domain.risk_codes import RiskCode
 from trader_domain.risk_inputs import (
     AccountState,
+    CoinMatch,
     HeldPosition,
     InstrumentRiskSpec,
     PoolBalance,
@@ -292,24 +293,71 @@ class CoinPrice:
     as_of_utc_ns: int
 
 
-def coin_prices(inputs: RiskInputs) -> Mapping[str, CoinPrice]:
+def _instrument_identity(inputs: RiskInputs, spec: InstrumentRiskSpec) -> tuple[str, Decimal]:
+    if not inputs.coin_mappings:
+        # Preserve the original standalone R7 API; entry gates require a map.
+        return _coin_of(spec.base_asset), Decimal(1)
+    mapping = inputs.coin_mapping(spec.key)
+    if (
+        mapping is None
+        or mapping.match is not CoinMatch.MATCHED
+        or mapping.coin is None
+        or mapping.reference_symbol is None
+        or mapping.multiplier not in {Decimal(10**power) for power in range(7)}
+    ):
+        raise _failure(f"no confirmed coin identity for {spec.key}")
+    multiplier = mapping.multiplier
+    if multiplier is None:
+        raise _failure(f"no confirmed unit multiplier for {spec.key}")
+    if spec.quantity_unit is QuantityUnit.CONTRACT_INVERSE and multiplier != 1:
+        raise _failure("inverse settlement has no confirmed margin-coin unit translation")
+    return _coin_of(mapping.coin), multiplier
+
+
+def instrument_coin(inputs: RiskInputs, spec: InstrumentRiskSpec) -> str:
+    """Resolve a consumed instrument's confirmed CoinKey without changing native units.
+
+    A present mapping set never falls back to a raw base-asset name. Empty maps
+    retain the standalone book API; they cannot pass the entry mapping gates.
+    """
+    return _instrument_identity(inputs, spec)[0]
+
+
+def _coin_price_rows(inputs: RiskInputs) -> Mapping[str, tuple[CoinPrice, InstrumentKey]]:
     """The USD index of every coin the inputs can price: the ``index_price`` of the mark sample of
-    each instrument whose base asset is the coin and whose quote is USD or a stable USD asset. The
-    freshest sample wins; at the same moment the lower price (a coin is never valued high)."""
-    found: dict[str, CoinPrice] = {}
+    each confirmed instrument, divided by its original price-unit multiplier, whose quote is USD
+    or a stable USD asset. Unconfirmed unused sources are ignored; a demanded asset still needs
+    its own canonical price. The freshest sample wins, then the lower per-coin price."""
+    found: dict[str, tuple[CoinPrice, InstrumentKey]] = {}
     for market in inputs.markets:
         spec = inputs.instrument(market.key)
         if spec is None or market.mark is None or spec.quote_asset not in USD_QUOTES:
             continue
-        price = CoinPrice(spec.base_asset, market.mark.index_price, market.mark.as_of_utc_ns)
-        held = found.get(price.coin)
+        try:
+            coin, multiplier = _instrument_identity(inputs, spec)
+        except BookError:
+            continue
+        index = market.mark.index_price.scaleb(-multiplier.adjusted(), context=_EXACT)
+        price = CoinPrice(coin, index, market.mark.as_of_utc_ns)
+        selected = found.get(price.coin)
+        held = None if selected is None else selected[0]
         if (
             held is None
             or price.as_of_utc_ns > held.as_of_utc_ns
             or (price.as_of_utc_ns == held.as_of_utc_ns and price.index_price < held.index_price)
         ):
-            found[price.coin] = price
+            found[price.coin] = (price, spec.key)
     return MappingProxyType(dict(sorted(found.items())))
+
+
+def coin_prices(inputs: RiskInputs) -> Mapping[str, CoinPrice]:
+    """Selected canonical per-coin prices, retaining original mark timestamps."""
+    return MappingProxyType({coin: row[0] for coin, row in _coin_price_rows(inputs).items()})
+
+
+def coin_price_sources(inputs: RiskInputs) -> Mapping[str, InstrumentKey]:
+    """Exact sources selected by coin_prices; reading does not refresh their maps."""
+    return MappingProxyType({coin: row[1] for coin, row in _coin_price_rows(inputs).items()})
 
 
 @dataclass(frozen=True, slots=True, kw_only=True)
@@ -692,7 +740,7 @@ class _Row:
 def _row_exposure(inputs: RiskInputs, row: _Row, terms: BookTerms) -> Exposure:
     spec = row.spec
     sign = _sign(row.side)
-    coin = _coin_of(spec.base_asset)
+    coin = instrument_coin(inputs, spec)
     taker = _taker(inputs, spec.key)
     size = _size_usd(spec, row.quantity, row.reference)
     move = terms.stress_move(coin, row.side)
@@ -929,7 +977,7 @@ def candidate_unit(  # noqa: PLR0913 - the instrument, the order and how its mar
     loss = Fraction(_positive(unit_loss, "the loss per unit"))
     lever = _whole(leverage, 1, "the leverage")
     sign = _sign(side)
-    coin = _coin_of(spec.base_asset)
+    coin = instrument_coin(inputs, spec)
     taker = _taker(inputs, spec.key)
     size = _size_usd(spec, Fraction(1), price)
     move = Fraction(terms.stress_move(coin, side))

@@ -16,14 +16,24 @@
  "publish": true,
  "repo": "C:\\Users\\NSDAA\\CRYPTO",
  "router": {
-  "detail": "19 files",
-  "reachable": true
+  "detail": "Connection to 172.31.0.2 port 22 timed out",
+  "reachable": false
  },
  "skipped": [
   {
    "bytes": 0,
    "path": "cache/.pytest_cache/",
    "reason": "excluded directory"
+  },
+  {
+   "bytes": 96833408,
+   "path": "cache/ai-tools/dsh-account-router-20261021/deepseek_harness_runtime_bin-0.2.1rc2-py3-none-manylinux_2_28_aarch64.whl",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 320081024,
+   "path": "cache/ai-tools/dsh-account-router-20261021/runtime-0.2.1rc2-arm64/deepseek_harness_runtime/runtime/deepseek-harness-sdk-runtime-linux-arm64",
+   "reason": "too large"
   },
   {
    "bytes": 8192,

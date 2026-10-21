@@ -1,0 +1,81 @@
+{
+  "started_utc": "2026-10-21T21:22:52.096173+00:00",
+  "job_launch": false,
+  "exit": 0,
+  "stderr": "",
+  "result": {
+    "account_files_read": false,
+    "file_writes": false,
+    "launcher_absent": true,
+    "old_lock_free": true,
+    "prefix_absent": true,
+    "records": {
+      "job.json": {
+        "sha256": "72eec43edc850e49704ab6175ae9597fa3455967d0f3ff732239bde918febc62",
+        "size": 389,
+        "value": {
+          "job_id": "51bc48a6232e4cc1b2776b5346326a0e",
+          "owner": "verified-dsh-install-job-v1",
+          "source_name": "install_verified_dsh_v4.py",
+          "source_sha256": "fe6ef143bb4bc8df9f7eab175fa9b013b73e90b40caa0b6a2440bc0d5420bedf",
+          "started_monotonic": 418482.066899724,
+          "version": "0.2.1-rc.2",
+          "wheel_sha256": "71ed869e3e9a0e3ea398521730889d2d7e154767834165f1553755818e3f2a78",
+          "wheel_size": 96833408
+        }
+      },
+      "result.json": {
+        "sha256": "485d134ffa88ddb5d34ca69ce8263f5d881b1f547f770c5c7344441683746b00",
+        "size": 698,
+        "value": {
+          "error": "TimeoutExpired",
+          "install": null,
+          "install_budget_seconds": 900,
+          "job_id": "51bc48a6232e4cc1b2776b5346326a0e",
+          "operation": "install",
+          "owner": "verified-dsh-install-job-v1",
+          "phase": "vendor-version-help",
+          "phases": [
+            {
+              "elapsed_seconds": 0.0,
+              "phase": "platform"
+            },
+            {
+              "elapsed_seconds": 0.001,
+              "phase": "wheel-acquire"
+            },
+            {
+              "elapsed_seconds": 48.117,
+              "phase": "wheel-extract"
+            },
+            {
+              "elapsed_seconds": 470.791,
+              "phase": "vendor-version-help"
+            }
+          ],
+          "source_sha256": "fe6ef143bb4bc8df9f7eab175fa9b013b73e90b40caa0b6a2440bc0d5420bedf",
+          "status": "JOB_FAILED",
+          "verification": null,
+          "verification_budget_seconds": 90,
+          "wheel_sha256": "71ed869e3e9a0e3ea398521730889d2d7e154767834165f1553755818e3f2a78"
+        }
+      },
+      "worker.json": {
+        "sha256": "ee1ed31c649840c293434826971b00092ad3dd49853633618fa94de706903eda",
+        "size": 193,
+        "value": {
+          "identity": {
+            "boot_id": "a7c0ecc6-ddde-46d3-a545-c2ca7c480ce9",
+            "pgid": 17106,
+            "pid": 17106,
+            "sid": 17106,
+            "start_ticks": 41848206,
+            "uid": 1000
+          },
+          "job_id": "51bc48a6232e4cc1b2776b5346326a0e"
+        }
+      }
+    }
+  },
+  "seconds": 0.423
+}

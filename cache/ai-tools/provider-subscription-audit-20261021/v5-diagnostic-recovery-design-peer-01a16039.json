@@ -1,0 +1,126 @@
+{
+  "status": "CACHE_ONLY_V5_DIAGNOSTIC_DESIGN_CANDIDATE_NOT_IMPLEMENTED_OR_ARMED",
+  "scope": "Concrete design/test plan for one separately reviewed diagnostic recovery attempt; no generic v4 edits, router commands, manifests, tracked/docs/memory edits, vendor execution or new job by author.",
+  "inputs": {
+    "base_source": "candidates-v4f/install_verified_dsh.py",
+    "base_source_sha256": "fe6ef143bb4bc8df9f7eab175fa9b013b73e90b40caa0b6a2440bc0d5420bedf",
+    "original_terminal_observation": "router-ssh-phase-01a16039.json",
+    "original_terminal_observation_sha256": "e18ecb2308196f735637a1e21684346463e19635af41f822f4dbb8e7d02430b7",
+    "terminal_peer_audit": "router-v4f-terminal-peer-01a16039.json",
+    "terminal_peer_audit_sha256": "cd022426966e70dfdb29dc1d000706cd034c54bf51e819d93860fcfd37de48d0"
+  },
+  "decision": "Use a small versioned installer diagnostic delta deployed only through normal sync_state deploy; keep one exclusive fixed v5 job. Do not build a general retry/recovery service or mutate v1.",
+  "fixed_new_names": {
+    "worker": "/home/trader/ai-setup/install_verified_dsh_v5_diagnostic.py",
+    "job_directory": "/home/trader/ai-setup/dsh-install-job-v5-diagnostic",
+    "job_owner": "verified-dsh-install-job-v5-diagnostic-v1",
+    "runtime_version": "0.2.1-rc.2",
+    "installed_prefix": "/home/trader/.local/opt/dsh-0.2.1-rc.2",
+    "launcher": "/home/trader/.local/bin/dsh"
+  },
+  "old_v1_preconditions": {
+    "job_directory": "/home/trader/ai-setup/dsh-install-job-v1",
+    "worker_file": "/home/trader/ai-setup/install_verified_dsh_v4.py",
+    "source_sha256": "fe6ef143bb4bc8df9f7eab175fa9b013b73e90b40caa0b6a2440bc0d5420bedf",
+    "wheel_sha256": "71ed869e3e9a0e3ea398521730889d2d7e154767834165f1553755818e3f2a78",
+    "job_id": "51bc48a6232e4cc1b2776b5346326a0e",
+    "expected_owner": "verified-dsh-install-job-v1",
+    "terminal_status": "JOB_FAILED",
+    "terminal_operation": "install",
+    "terminal_phase": "vendor-version-help",
+    "terminal_error": "TimeoutExpired",
+    "install_and_verification": "both null",
+    "expected_result_json_canonical_sha256": "485d134ffa88ddb5d34ca69ce8263f5d881b1f547f770c5c7344441683746b00",
+    "result_pin_status": "Derived from exact publish_json canonical serialization of retained terminal observation. Root must compare the actual fixed result.json bytes/hash before source adoption; no claim that observer saved original raw bytes.",
+    "checks": [
+      "Use fixed paths only, regular non-symlink bounded files, exact owner/dir0700/lock0600 where defined; refuse unexpected/pending objects. Read no cmdline/environment/account/log.",
+      "Validate old job.json and terminal metadata bind the exact job ID/source/version/wheel; hash the old regular source against fixed reviewed SHA. Worker.json must bind the same old job ID with valid fixed-shaped identity metadata; a dead PID does not cause takeover.",
+      "Acquire the existing empty old lock nonblocking while checking old evidence and exact prefix/launcher lstat absence; refusal if busy, any link/foreign object, terminal/hash mismatch, or publication path exists. Never delete/overwrite old files or kill an old PID.",
+      "Release the old lock before spawning v5 to avoid the parent/child self-contention race. Recheck independently in the owned v5 worker before acquisition/vendor work; any changed precondition becomes terminal v5 failure. Known v1 code never reruns an existing terminal job.",
+      "Wheel source remains the same public pinned artifact. Normal deployment verifies remote/local equality or its existing fixed hash after-copy check; worker retains original staged-copy hash check before any extraction/vendor. Do not add a redundant standalone96MB preflight hash to status/start."
+    ]
+  },
+  "new_job_lifecycle": [
+    "If v5 job already exists, use unchanged historical status semantics first; never revalidate old absence as a reason to hide a successful v5 terminal receipt or launch again. Foreign v5 metadata stays UNKNOWN.",
+    "If v5 job is absent, validate all fixed v1 recovery preconditions before exclusive mkdir/worker launch. Parent refusal creates no v5 job. Concurrent accepted starters still permit exactly one worker through exclusive mkdir.",
+    "Owned worker first passes normal v5 source/identity/lock checks, then enters existing900s installation budget and performs recovery-preconditions as the first protected phase. Failure is a persisted v5 JOB_FAILED; no installation retry.",
+    "Keep installed runtime/PREFIX unchanged. No replacement of an existing prefix or launcher. Independent check90 only follows a successful install receipt.",
+    "Versioned diagnostic CLI exposes start/status/self-check/check-installed and private worker only; direct standalone install/network-install modes must refuse instead of bypassing recovery preconditions. Pure internal install function remains testable.",
+    "Preserve original v1 source/job/result/wheel bytes and every local run/receipt. No automatic job reset or namespace increment."
+  ],
+  "minimal_source_delta": [
+    {
+      "area": "Constants",
+      "change": "New fixed WORKER_NAME/JOB_NAME/JOB_OWNER; add fixed OLD_* identity and canonical terminal pin. Keep URL,size,wheel/version/member pins/PREFIX unchanged."
+    },
+    {
+      "area": "Deadline",
+      "change": "Add bounded diagnostics list (at most2 vendor check records per operation) and optional current-check record; never raw output/env/argv."
+    },
+    {
+      "area": "smoke",
+      "change": "Before each existing runner call append label version or headless-help, fixed cap15/20, effective remaining timeout, monotonic start; on return/failure append elapsed, output lengths/hashes and sanitized child outcome. Keep runner call signature and original validations. Preserve partial version receipt if help fails."
+    },
+    {
+      "area": "child_run",
+      "change": "Retain current live16KiB-per-stream drain/group-cleanup/2s reap semantics. Track last phase spawn/drain/wait/cleanup and safe aggregate lengths/hashes. Attach only a closed diagnostic dictionary to the existing exception object, preserving its original type. If cleanup raises, retain cleanup error as current behavior and add only prior primary error class to the diagnostic. No output text or exception.args serialization."
+    },
+    {
+      "area": "Resources",
+      "change": "Use resource.getrusage(RUSAGE_SELF/RUSAGE_CHILDREN) snapshots before/after each check for CPU, maxRSS, minor/major faults, input/output blocks and context switches. No filesystem/proc/cgroup/account reads on timeout cleanup. Existing separate read-only resource observation can supplement later; metrics are observations, not inferred root cause."
+    },
+    {
+      "area": "Worker result",
+      "change": "Persist bounded check diagnostics for success and failure, including timeout origin and primary-vs-cleanup error class; no overwrite of existing terminal. JSON32KiB cap stays. Diagnostic capture failure must never replace the installation outcome; record closed diagnostic-unavailable class instead."
+    },
+    {
+      "area": "Recovery gate",
+      "change": "A small fixed-old-job validator used before new allocation and again inside protected worker. Retain current regular-file/symlink/ownership constraints; fail closed. No user-supplied old path, job ID, timeout, source SHA, retry flag or success callback."
+    }
+  ],
+  "unchanged_limits": {
+    "install_seconds": 900,
+    "independent_check_seconds": 90,
+    "version_seconds": 15,
+    "help_seconds": 20,
+    "child_cleanup_wait_seconds": 2,
+    "stream_bytes_each": 16384,
+    "job_metadata_bytes": 32768,
+    "worker_status_lock_wait_seconds": 5,
+    "network_download": "No new endpoint or download; staged wheel only for diagnostic worker",
+    "HOME": "Preserve original HOME; disposable DSH/cache/cwd directories remain",
+    "account_and_model_calls": 0
+  },
+  "candidate_files_to_prepare": [
+    "candidates-v5-diagnostic/install_verified_dsh.py",
+    "candidates-v5-diagnostic/test_install_verified_dsh.py",
+    "frozen-v5-diagnostic-pins.json",
+    "independent-v5-diagnostic-source-review.json (peer-owned)",
+    "separate inactive v5 proposal only after root approval of source/test evidence"
+  ],
+  "meaningful_tests": [
+    "Preserve all58 v4f tests/helpers AST except explicit necessary CLI/identity namespace expectations; prove complete source normalization outside diagnostic/recovery changes. No wholesale oracle edits.",
+    "Synthetic old-v1 fixture with exact reviewed old source and known terminal bytes passes guard without modifying any old bytes; released old lock, absent actual prefix/launcher, no vendor call.",
+    "Parameterize old metadata/source/job/owner/version/wheel/result pin mismatch, missing/truncated/unexpected/pending/link/foreign objects, lock busy, nonempty/foreign lock and either publication path present: refuse before v5 allocation.",
+    "Old PID still present/zombie with free old lock and immutable failed receipt may be inspected but never signaled or treated as a runnable owner. Live held old lock refuses.",
+    "Two concurrent v5 starters launch once; duplicate failed/running/succeeded v5 start returns existing status without relaunch or old-path modification. Existing success must remain visible after its prefix exists.",
+    "Worker precondition change after launch yields terminal recovery-preconditions failure with install/verification null, no vendor/publish. Actual foreign/new source identity still remains UNKNOWN and is never taken over.",
+    "Actual synthetic child blocks with pipes: existing timeout raises TimeoutExpired and now reports check label, cap/effective timeout, monotonic elapsed and drain/wait origin; own group cleanup/reap remains bounded.",
+    "First version succeeds then help times out: retain first success diagnostic and identify help only; independent verification never starts.",
+    "Cleanup wait raises TimeoutExpired after a primary failure: diagnostics identify cleanup and prior class; cleanup exception type/behavior unchanged. A successful main check with cleanup failure is not reported successful.",
+    "Output overflow remains rejected at16KiB plus overflow byte; diagnostics save lengths/hashes only and cannot increase output allocation or generate raw transcript.",
+    "Resource snapshots use fixed getrusage counters only; deny proc/environment/account/log/network reads. Diagnostic collector errors cannot mask primary failure or mint success.",
+    "Probe record count/type/finite-number validation and total result32KiB cap; unknown diagnostic data never becomes a success oracle.",
+    "Fresh exact-source sterile Linux actual CLI missing-wheel run with a deliberately constructed historical old-job fixture: terminal v5 FileNotFoundError before vendor, old files exact and repeated v5 start no relaunch. Label this fixture synthetic history, not router authority.",
+    "Fresh exact-source isolated official-wheel actual CLI install+independent check on immutable ARM64 image, default HOME/no accounts/network; original v1 fixture retained. No router action or acceptance from synthetic runtime.",
+    "Known synthetic version/help child streams contain a public canary; no canary text/argv/env appears in result/errors; only bounded lengths and SHA values.",
+    "Review and test inactive normaldeploy ordering, source/wheel pins, actual rollback absence and old terminal hash before a single explicit root-controlled router attempt. Never use an automatic retry loop."
+  ],
+  "adoption_and_retry_barrier": "This artifact is design only. Root reviews concrete source/test delta and peer results, verifies actual old result raw hash/preconditions, then separately decides one ordinary deploy. No current router attempt is authorized or performed by this plan.",
+  "alternative_if_delta_grows": "Keep the same strict recovery guard and add only check-label/monotonic/exception-origin+rusage diagnostics to the versioned normaldeploy installer. Do not build a second supervisor, concurrent monitoring daemon, job migration or broad process discovery.",
+  "open_questions_for_implementation": [
+    "Confirm root actual old result.json byte hash equals the canonical pin; a mismatch is a STOP, preserve both forms and inspect bounded known metadata.",
+    "Detailed capture must preserve original exception behavior and hard deadline cleanup; a failed diagnostic collector cannot change the primary error or publication state.",
+    "Do not infer that faster current warm reads explain or fix the prior cold extraction/smoke failure."
+  ]
+}

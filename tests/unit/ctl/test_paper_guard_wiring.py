@@ -31,7 +31,8 @@ from trader.risk.virtual_account import _OwnedVirtual
 from trader_domain.clock import SystemClock
 from trader_domain.contract_family import ContractFamily
 from trader_domain.paper_config import PaperConfigAvailability, PaperConfigCloseReason
-from trader_domain.risk_inputs import CanarySource, GuardSource
+from trader_domain.risk_inputs import CanarySource, GuardOrigin, GuardSource
+from trader_domain.risk_inputs import _Input as _GuardInput
 from trader_domain.risk_intent import RiskBook
 from trader_domain.risk_limits import RiskLimitSet
 from trader_domain.risk_records import content_hash
@@ -642,3 +643,92 @@ def test_same_owner_reentrant_contender_does_not_retire_the_original_attempt() -
         runtime = asyncio.run(native.build_virtual_account_runtime(**args))
     assert len(contenders) == 1
     assert _owner(runtime).capture().availability is guard.PaperGuardAvailability.ACTIVE
+
+
+def test_actual_own_guard_close_wins_before_initial_publication(
+    observed_bundles: list[Any],
+) -> None:
+    args, transport = prior._args()
+    closed = []
+
+    def close(frame: FrameType, _prepared: Any) -> None:
+        owner = frame.f_locals["owner"]
+        repository = owner._repository
+        before = repository._capture_root()
+        view = owner.close(guard.PaperGuardCloseReason.CALLER_CLOSED)
+        winner = repository._capture_root()
+        assert view.availability is guard.PaperGuardAvailability.CLOSED
+        assert view.activation is None
+        assert view.closure is not None
+        assert winner.head == before.head
+        assert winner.clock is before.clock
+        assert winner.market is before.market
+        assert winner.books[RiskBook.PAPER].states is before.books[RiskBook.PAPER].states
+        assert winner.books[RiskBook.PAPER].ledger is before.books[RiskBook.PAPER].ledger
+        assert winner.books[RiskBook.PAPER].cash_holds is before.books[RiskBook.PAPER].cash_holds
+        assert (
+            winner.books[RiskBook.PAPER].virtual.config
+            is before.books[RiskBook.PAPER].virtual.config
+        )
+        closed.append((owner, winner, view.closure))
+
+    with (
+        _on_return(guard._prepare_guard_activation, close),
+        pytest.raises(guard.PaperGuardUnavailable),
+    ):
+        asyncio.run(native.build_virtual_account_runtime(**args))
+    assert len(closed) == len(observed_bundles) == 1
+    owner, winner, original_closure = closed[0]
+    repository = observed_bundles[0].repository
+    assert repository._capture_root() is winner
+    with prior._no_new_loader_or_clock_reads():
+        current = owner.capture()
+        assert current.availability is guard.PaperGuardAvailability.CLOSED
+        assert current.activation is None
+        assert current.closure == original_closure
+        assert owner.close(guard.PaperGuardCloseReason.CALLER_CLOSED).closure == original_closure
+        result = owner._activate_initial_native()
+        assert result.status is guard.PaperGuardInitialStatus.CLOSED
+        assert result.activation is None
+        assert repository._capture_root() is winner
+        with pytest.raises(guard.PaperGuardUnavailable):
+            owner.ceilings()
+        with pytest.raises(guard.PaperGuardUnavailable):
+            owner.facts()
+    assert len(transport.requests) == 1
+    assert transport.closed is False
+
+
+@pytest.mark.parametrize("target", ["origin", "base"])
+def test_real_loader_return_rejects_inherited_guard_initializer_shadow_before_use(
+    target: str,
+    observed_bundles: list[Any],
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    args, transport = prior._args()
+    kind = GuardOrigin if target == "origin" else _GuardInput
+    assert "__init__" not in kind.__dict__
+    injected, called = [], []
+
+    def donor(*_args: Any, **_kwargs: Any) -> None:
+        called.append(target)
+        raise AssertionError("shadowed inherited initializer was invoked")
+
+    def inject(_frame: FrameType, _settings: Any) -> None:
+        injected.append(target)
+        patch.setattr(kind, "__init__", donor, raising=False)
+
+    with (
+        monkeypatch.context() as patch,
+        _on_return(build_settings, inject),
+        pytest.raises(
+            PaperConfigurationUnavailable, match="native configuration implementation changed"
+        ),
+    ):
+        asyncio.run(native.build_virtual_account_runtime(**args))
+    assert injected == [target]
+    assert called == []
+    assert observed_bundles == []
+    assert transport.requests == []
+    assert transport.closed is False
+    assert "__init__" not in kind.__dict__

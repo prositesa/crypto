@@ -1,0 +1,470 @@
+{
+  "schema": "same-r11-future-whole-risk-count-read-only-v1",
+  "scope": "Read/hash/AST and read-only git-show/diff only; no pytest collection/import/product runtime/sourcecopy/tracked edits; no live StageA output inspected",
+  "frozen_epochs": {
+    "original_whole_risk_run": {
+      "path": ".cache/p4-impl/R11/resume-20261019/mapped-economics-v1/focused-before.json",
+      "sha256": "274b97fee67cc292e69f97fa9bf65c76a96b51cb192756c8d393ee47b77dbb83"
+    },
+    "map_fixture_repaired_published_anchor": {
+      "path": ".cache/p4-impl/R11/resume-20261019/mapped-economics-v1/fullgate-before.json",
+      "sha256": "e785e0bf58936ab026664146f6efa5815a3e52c221a89499eb0d431e677c4f10"
+    },
+    "current_live_frozen_source_metadata_only": {
+      "path": ".cache/p4-impl/R11/resume-20261019/stage-a-configured-risk-v1/fullgate-before.json",
+      "sha256": "733207bb761969425817241f1bcb2047aa00e8dfc66091ef491464637092291b"
+    }
+  },
+  "baseline_whole_risk_raw": {
+    "path": ".cache/linux-gate/R11-MAPPED-ECONOMICS/run-0002/summary.json",
+    "sha256": "6c75453734ca4cf860f28e3c71c32407bdadb2582329fd594643eff3cb32e28d",
+    "raw_sha256": "f1b83656c5dc5f76e03b172f3109037f433b60760a46c3133d65f9cfc0b31924",
+    "command": "===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/risk",
+    "head": "d3caddced16a4d182a00a42a2ac0a0290a4ed963",
+    "outcomes": {
+      "failed": 1,
+      "passed": 2980
+    },
+    "deselected": 0,
+    "skips": {},
+    "total_executed_cases": 2981,
+    "status": "Actual RED retained, 2980PASS+1FAIL; not relabeled whole-risk GREEN"
+  },
+  "baseline_to_repaired_fixture_delta": {
+    "before_files": 74,
+    "after_files": 74,
+    "added": [],
+    "removed": [],
+    "changed": [
+      "tests/unit/risk/test_verify_independence.py"
+    ],
+    "unchanged_count": 73
+  },
+  "fixture_count_proof": "Existing independent 12-line mapping-only AST/assertion audit preserves all original definitions and decorators; subsequent closed verifier run0003 was14PASS only, not a new whole-risk run.",
+  "repaired_map_to_current_risk_path_delta": {
+    "before_files": 74,
+    "after_files": 76,
+    "added": [
+      "tests/unit/risk/test_engine_app.py",
+      "tests/unit/risk/test_paper_fee_model.py"
+    ],
+    "removed": [],
+    "changed": [
+      "tests/unit/risk/test_owned_account_source.py",
+      "tests/unit/risk/test_r10_replay_context.py"
+    ],
+    "unchanged_count": 72
+  },
+  "changed_existing_test_collection_shapes": {
+    "tests/unit/risk/test_owned_account_source.py": {
+      "old_test_definitions": 16,
+      "new_test_definitions": 16,
+      "all_test_argument_and_decorator_AST_exact_after_one_documented_rename": true,
+      "old_and_new_literal_count": 27,
+      "git_epoch_blob_used_for_AST_only": "442ea3c98b2bd1d611af1dd9e35a7868c0a25e79"
+    },
+    "tests/unit/risk/test_r10_replay_context.py": {
+      "old_test_definitions": 13,
+      "new_test_definitions": 13,
+      "all_test_argument_and_decorator_AST_exact_after_one_documented_rename": true,
+      "old_and_new_literal_count": 42,
+      "git_epoch_blob_used_for_AST_only": "442ea3c98b2bd1d611af1dd9e35a7868c0a25e79"
+    }
+  },
+  "unchanged_collection_infrastructure": {
+    "pyproject.toml": "83454d8bf9d497d10379836d15e7c9fb6830444485edfba4b226fa7b01f87224",
+    "scripts/linux_gate.py": "314d7a54d0ac41793e4ded2a8e54b7527b389dfec9262c6a77f9f51da75fc4b8",
+    "tests/__init__.py": "45870a507dc767166f9a8462031b8a059f9bf55fdb223f03d065a845a55f2c48",
+    "tests/conftest.py": "a7b7a5db4160da44cd671c712ba77508f0726dfc67760fc85f4c3f437a8ac55f",
+    "tests/contract/stream/conftest.py": "53c13e646f0ae2f8c3dbd053ff53feaf265fb7766c46abacedc74a4952deb2e7",
+    "tests/contract/transport/conftest.py": "5ba45fe8f5a73d6ac7a6f262c2eb4b232315c4f022ba428ad4cae0a01fb6ddd1",
+    "tests/unit/__init__.py": "d85fdd55a40ec70780469255dea64976c6f2d02a77b1db9db22b48680f73834a",
+    "tests/unit/marketdata/conftest.py": "714d5828bb3ac1b67e858d982d555a5d3978d1a6a55161d56063204056518dc4",
+    "tests/unit/risk/__init__.py": "d4482ef202a92fca2cb9656cfacf84ead3aa5a71368756377203b165126c658d",
+    "tests/unit/store/conftest.py": "547a26b6ec581ed62a49c49958902854a7cad622a6c8d782a8ff94298b70acd2",
+    "tests/unit/vault/conftest.py": "0a690e95c0bba9839a24be8f2727fd7629ad26e170c0f28fb17878e681fe6223"
+  },
+  "new_actual_risk_modules": {
+    "tests/unit/risk/test_engine_app.py": {
+      "test_definitions": 18,
+      "literal_parametrized_cases": 38,
+      "cases": {
+        "test_real_preview_matches_admitted_economics_and_has_no_write_path": 2,
+        "test_state_comes_from_actual_repository_target_scope": 2,
+        "test_missing_entry_dependency_stays_closed_without_invented_defaults": 3,
+        "test_collection_failure_has_only_original_request_identity": 2,
+        "test_packet_cannot_bind_another_view_or_request": 3,
+        "test_minimal_reduction_bypasses_corrupt_entry_history_and_every_entry_reader": 4,
+        "test_reduction_still_requires_its_actual_own_object": 2,
+        "test_every_retained_hold_is_counted_without_expiry_or_mutation": 2,
+        "test_packet_cannot_omit_or_resize_the_actual_retained_hold": 2,
+        "test_unresolved_dispatched_or_conflicted_h1_refuses_before_evaluation": 2,
+        "test_genuine_clock_root_change_during_collection_cannot_hide_behind_same_stamp": 1,
+        "test_genuine_post_evaluation_clock_winner_is_retained_and_preview_refuses": 1,
+        "test_cancellation_propagates_and_leaves_no_committed_or_consumed_state": 1,
+        "test_mutating_provider_request_copy_cannot_redefine_the_private_original": 1,
+        "test_provider_detached_state_and_h1_mutation_cannot_donate_a_book_view": 1,
+        "test_invalid_retained_stage_a_cannot_silently_replace_the_declared_graph": 1,
+        "test_optional_stage_a_retains_real_historical_preview_math_without_authority": 2,
+        "test_optional_stage_a_rejects_misassociated_originals_before_kernel_evaluation": 6
+      }
+    },
+    "tests/unit/risk/test_paper_fee_model.py": {
+      "test_definitions": 13,
+      "literal_parametrized_cases": 25,
+      "cases": {
+        "test_finite_codec_preserves_all_original_history_without_parsing_it": 1,
+        "test_finite_model_codec_refuses_unknown_members_and_invalid_effect": 6,
+        "test_rate_one_is_valid_model_evidence_but_cannot_be_a_usable_fee_row": 1,
+        "test_policy_pair_is_explicit_and_cannot_mix_model_effect_with_observation_age": 1,
+        "test_pair_absent_none_age_stays_closed_without_a_default_or_model_fallback": 1,
+        "test_declared_local_model_uses_original_effect_without_an_invented_numeric_age": 4,
+        "test_nonzero_declared_model_rates_remain_real_math_operands": 1,
+        "test_model_time_or_rate_mismatch_closes_evaluator_and_independent_verifier": 4,
+        "test_model_rule_binds_the_whole_declared_fee_table_including_an_extra_key": 1,
+        "test_v2_replays_complete_model_policy_and_binds_original_metadata": 1,
+        "test_new_model_semantics_cannot_be_silently_replayed_positive_by_frozen_v1": 1,
+        "test_absent_model_retains_independently_captured_pre_feature_bytes": 2,
+        "test_model_policy_hash_changes_for_effect_and_original_metadata": 1
+      }
+    }
+  },
+  "candidate_minimum": {
+    "path": ".cache/p4-impl/R11/resume-20261019/minimum-feasibility-v1/test-candidates-v3/tests/unit/risk/test_engine_feasibility.py",
+    "sha256": "08305dcfc94f62788286e1555b45e1444c9bbbf4be1a7a62f6556771b2e453e1",
+    "test_definitions": 23,
+    "literal_parametrized_cases": 56,
+    "cases": {
+      "test_tiny_original_request_is_preserved_but_minimum_uses_configured_risk": 4,
+      "test_minimum_keeps_selected_working_kelly_and_downward_risk_caps": 4,
+      "test_minimum_retains_independent_reentry_caps_and_original_window_end": 4,
+      "test_exact_positive_grid_ceiling_uses_mark_for_market_not_slippage_price": 6,
+      "test_limit_minimum_notional_uses_own_limit_instead_of_the_mark": 1,
+      "test_no_quantity_on_the_legal_joint_grid_means_infeasible": 3,
+      "test_inverse_minimum_is_one_native_contract_at_its_usd_face": 4,
+      "test_okx_minimum_keeps_contract_value_and_original_lot_size": 1,
+      "test_wrapped_minimum_uses_native_quantity_times_own_price_once": 1,
+      "test_minimum_checks_both_sides_of_net_even_when_a_larger_hedge_is_feasible": 1,
+      "test_direct_cvar_at_minimum_can_repair_a_book_above_budget_without_max_search": 1,
+      "test_independent_minimum_verifier_rejects_a_fully_consistent_larger_approval": 1,
+      "test_minimum_arithmetic_is_independent_of_hostile_decimal_context": 1,
+      "test_only_enter_actions_are_minimum_queries_and_ordinary_safety_paths_stay": 4,
+      "test_app_minimum_preserves_original_h1_even_if_expired_and_has_no_write_path": 2,
+      "test_app_minimum_and_original_dry_run_answer_different_size_questions": 1,
+      "test_app_minimum_uses_actual_repository_state_and_rejects_unrestored": 1,
+      "test_app_minimum_refuses_dispatched_or_conflicted_h1_before_kernel": 2,
+      "test_app_minimum_retains_real_root_winner_and_refuses_stale_answer": 2,
+      "test_app_minimum_cancellation_propagates_without_consuming_or_publishing": 1,
+      "test_app_minimum_refuses_unavailable_or_unassociated_packet": 3,
+      "test_app_minimum_refuses_unsupported_actions_before_collecting": 4,
+      "test_minimum_strips_caller_reservation_even_with_executable_policy_flags": 4
+    },
+    "not_adopted": true
+  },
+  "completed_global_summaries_crosscheck": {
+    "R11-MAPPED-ECONOMICS": {
+      "path": ".cache/linux-gate/R11-MAPPED-ECONOMICS/run-0004/summary.json",
+      "sha256": "84263970e38a2876296a3cd4e01105fed8db3b43e873042126d24e07c46857b0",
+      "head": "442ea3c98b2bd1d611af1dd9e35a7868c0a25e79",
+      "counts": {
+        "pytest-B": {
+          "collect": 3,
+          "failed": 5,
+          "passed": 23866,
+          "skipped": 115
+        },
+        "pytest-A": {
+          "collect": 3,
+          "failed": 5,
+          "passed": 23866,
+          "skipped": 115
+        }
+      },
+      "verdict": "GREEN",
+      "findings": []
+    },
+    "R11-DRY-RUN": {
+      "path": ".cache/linux-gate/R11-DRY-RUN/run-0002/summary.json",
+      "sha256": "942ba6d7a29ace91840e4893e9a7d0ced039db64a5041ea005f833b4a612b11c",
+      "head": "b9cfb94305854b3e3137b505a2b6f4b2ac2b3e99",
+      "counts": {
+        "pytest-B": {
+          "collect": 3,
+          "failed": 5,
+          "passed": 23904,
+          "skipped": 115
+        },
+        "pytest-A": {
+          "collect": 3,
+          "failed": 5,
+          "passed": 23904,
+          "skipped": 115
+        }
+      },
+      "verdict": "GREEN",
+      "findings": []
+    },
+    "R11-MODEL-FEES": {
+      "path": ".cache/linux-gate/R11-MODEL-FEES/run-0004/summary.json",
+      "sha256": "cb2a9b52c14bca37196d6598cf553c7109a12e8e439c9c5a2fb92dc6e56227f2",
+      "head": "8c769c1a9873efdec542684e63b389aea24aa6f9",
+      "counts": {
+        "pytest-B": {
+          "collect": 3,
+          "failed": 6,
+          "passed": 23956,
+          "skipped": 115
+        },
+        "pytest-A": {
+          "collect": 3,
+          "failed": 6,
+          "passed": 23956,
+          "skipped": 115
+        }
+      },
+      "verdict": "RED",
+      "findings": [
+        "new pytest failed in leg A: tests/unit/risk/test_r10_replay_context.py::test_all_policy_and_quantized_derived_fields_survive_typed_reconstruction",
+        "new pytest failed in leg B: tests/unit/risk/test_r10_replay_context.py::test_all_policy_and_quantized_derived_fields_survive_typed_reconstruction"
+      ]
+    }
+  },
+  "existing_nonliteral_parametrize_expressions_static_only": [
+    {
+      "file": "tests/unit/risk/test_book.py",
+      "test": "test_the_count_rule_counts_positions_entries_and_reservations_once_per_symbol",
+      "expression": "list(WorkingEntryState)"
+    },
+    {
+      "file": "tests/unit/risk/test_check_citations.py",
+      "test": "test_each_citation_is_independent_and_zero_sequence_is_retained",
+      "expression": "_CITATIONS"
+    },
+    {
+      "file": "tests/unit/risk/test_check_citations.py",
+      "test": "test_changing_or_removing_any_citation_breaks_the_existing_seal",
+      "expression": "_CITATIONS"
+    },
+    {
+      "file": "tests/unit/risk/test_check_citations.py",
+      "test": "test_each_hash_citation_rejects_wrong_syntax_and_coercible_types",
+      "expression": "_HASH_FIELDS"
+    },
+    {
+      "file": "tests/unit/risk/test_engine_book_caps.py",
+      "test": "test_book_cap_binds_at_its_raw_boundary_and_nets_own_reservation",
+      "expression": "CAPS"
+    },
+    {
+      "file": "tests/unit/risk/test_engine_mutation_guards.py",
+      "test": "test_each_guard_headroom_isolated_at_its_exact_cash_boundary",
+      "expression": "CAPS"
+    },
+    {
+      "file": "tests/unit/risk/test_engine_mutation_guards.py",
+      "test": "test_guard_kernel_keeps_each_distinct_monetary_limit_at_equality",
+      "expression": "CAPS"
+    },
+    {
+      "file": "tests/unit/risk/test_families.py",
+      "test": "test_inverse_btc_and_eth_use_their_own_usd_face_and_contract_grid",
+      "expression": "INVERSE_FAMILIES"
+    },
+    {
+      "file": "tests/unit/risk/test_families.py",
+      "test": "test_ordinary_families_size_base_units_at_the_declared_limit",
+      "expression": "ORDINARY_FAMILIES"
+    },
+    {
+      "file": "tests/unit/risk/test_inputs.py",
+      "test": "test_a_spec_refuses_a_contradiction_or_a_bad_value",
+      "expression": "sorted(SPEC_BREAKS)"
+    },
+    {
+      "file": "tests/unit/risk/test_inputs.py",
+      "test": "test_the_position_control_side_blocks_entries_on_its_side",
+      "expression": "CONTROL_MATRIX"
+    },
+    {
+      "file": "tests/unit/risk/test_inputs.py",
+      "test": "test_the_synthetic_paper_brackets_are_the_plan_numbers",
+      "expression": "sorted(FAMILY_TABLE)"
+    },
+    {
+      "file": "tests/unit/risk/test_inputs.py",
+      "test": "test_each_synthetic_cum_follows_the_derived_continuity",
+      "expression": "sorted(FAMILY_TABLE)"
+    },
+    {
+      "file": "tests/unit/risk/test_inputs.py",
+      "test": "test_the_bracket_admissibility_matrix",
+      "expression": "list(RiskBook)"
+    },
+    {
+      "file": "tests/unit/risk/test_inputs.py",
+      "test": "test_the_bracket_admissibility_matrix",
+      "expression": "list(BracketSource)"
+    },
+    {
+      "file": "tests/unit/risk/test_inputs.py",
+      "test": "test_the_liquidity_source_admissibility_matrix",
+      "expression": "list(RiskBook)"
+    },
+    {
+      "file": "tests/unit/risk/test_inputs.py",
+      "test": "test_the_liquidity_source_admissibility_matrix",
+      "expression": "list(LiquiditySource)"
+    },
+    {
+      "file": "tests/unit/risk/test_inputs.py",
+      "test": "test_each_fake_satisfies_its_protocol_with_the_same_parameters",
+      "expression": "FAKES"
+    },
+    {
+      "file": "tests/unit/risk/test_intent_schema.py",
+      "test": "test_every_action_has_a_valid_shape",
+      "expression": "list(VALID_SHAPES)"
+    },
+    {
+      "file": "tests/unit/risk/test_intent_schema.py",
+      "test": "test_a_field_the_action_does_not_use_or_needs_is_refused",
+      "expression": "list(INVALID_SHAPES)"
+    },
+    {
+      "file": "tests/unit/risk/test_limit_set.py",
+      "test": "test_the_direction_of_every_key_is_the_plans",
+      "expression": "LIMIT_KEYS"
+    },
+    {
+      "file": "tests/unit/risk/test_limit_set.py",
+      "test": "test_a_tighter_value_of_one_key_is_tighter_and_never_looser",
+      "expression": "LIMIT_KEYS"
+    },
+    {
+      "file": "tests/unit/risk/test_limit_set.py",
+      "test": "test_a_contradictory_set_is_refused_and_the_message_names_the_key",
+      "expression": "list(CONTRADICTIONS)"
+    },
+    {
+      "file": "tests/unit/risk/test_limit_set.py",
+      "test": "test_a_drawn_limit_set_is_consistent_by_construction",
+      "expression": "list(DRAWS)"
+    },
+    {
+      "file": "tests/unit/risk/test_market_source.py",
+      "test": "test_every_public_frame_field_is_required_even_when_its_value_is_nullable",
+      "expression": "[item.name for item in fields(MarketSourceFrame)]"
+    },
+    {
+      "file": "tests/unit/risk/test_one_encoder.py",
+      "test": "test_every_risk_golden_is_the_bytes_of_the_one_encoder",
+      "expression": "RISK_GOLDENS"
+    },
+    {
+      "file": "tests/unit/risk/test_one_encoder.py",
+      "test": "test_every_brain_golden_is_the_bytes_of_the_risk_encoder",
+      "expression": "BRAIN_GOLDENS"
+    },
+    {
+      "file": "tests/unit/risk/test_one_encoder.py",
+      "test": "test_the_brain_golden_ids_come_from_the_shared_id_formula",
+      "expression": "BRAIN_IDS"
+    },
+    {
+      "file": "tests/unit/risk/test_reason_codes.py",
+      "test": "test_c1_every_value_is_domain_dot_code",
+      "expression": "list(RiskCode)"
+    },
+    {
+      "file": "tests/unit/risk/test_reason_codes.py",
+      "test": "test_c10_every_message_is_a_fixed_sentence_without_a_value",
+      "expression": "list(RiskCode)"
+    },
+    {
+      "file": "tests/unit/risk/test_records.py",
+      "test": "test_every_record_reads_back_from_its_json",
+      "expression": "range(4)"
+    },
+    {
+      "file": "tests/unit/risk/test_records.py",
+      "test": "test_a_consistent_verdict_is_accepted_and_reads_back",
+      "expression": "list(VALID_VERDICTS)"
+    },
+    {
+      "file": "tests/unit/risk/test_records.py",
+      "test": "test_a_verdict_that_contradicts_itself_is_refused",
+      "expression": "list(INVALID_VERDICTS)"
+    },
+    {
+      "file": "tests/unit/risk/test_records.py",
+      "test": "test_a_malformed_approval_is_refused",
+      "expression": "list(INVALID_APPROVALS)"
+    },
+    {
+      "file": "tests/unit/risk/test_risk_math_golden.py",
+      "test": "test_the_synthetic_paper_brackets_continue_their_cum",
+      "expression": "[f for f in ContractFamily if f.is_known]"
+    },
+    {
+      "file": "tests/unit/risk/test_risk_math_golden.py",
+      "test": "test_liquidation_goldens_and_worked_examples",
+      "expression": "list(LIQUIDATION_CASES)"
+    },
+    {
+      "file": "tests/unit/risk/test_risk_math_golden.py",
+      "test": "test_the_plan_formula_puts_the_balance_on_the_maintenance_margin",
+      "expression": "list(LIQUIDATION_CASES)"
+    },
+    {
+      "file": "tests/unit/risk/test_risk_math_golden.py",
+      "test": "test_the_bybit_and_okx_rows_give_their_documented_formula_on_the_safe_tick",
+      "expression": "list(VENUE_CASES)"
+    },
+    {
+      "file": "tests/unit/risk/test_risk_math_golden.py",
+      "test": "test_an_okx_tier_with_a_maintenance_deduction_has_no_okx_line",
+      "expression": "list(BracketBasis)"
+    },
+    {
+      "file": "tests/unit/risk/test_risk_math_golden.py",
+      "test": "test_every_margin_model_has_its_rows_and_refuses_the_other_contract_terms",
+      "expression": "list(MarginModel)"
+    },
+    {
+      "file": "tests/unit/risk/test_risk_math_golden.py",
+      "test": "test_the_plan_gives_no_cost_row_for_the_venue_rows_so_they_are_refused",
+      "expression": "sorted(VENUE_ROWS)"
+    },
+    {
+      "file": "tests/unit/risk/test_risk_math_golden.py",
+      "test": "test_an_input_that_cannot_be_priced_is_refused",
+      "expression": "[case[1] for case in REFUSED]"
+    },
+    {
+      "file": "tests/unit/risk/test_venue_inputs.py",
+      "test": "test_a_bybit_spec_refuses_what_its_segment_has_not",
+      "expression": "sorted(BYBIT_BREAKS)"
+    },
+    {
+      "file": "tests/unit/risk/test_venue_inputs.py",
+      "test": "test_an_okx_spec_refuses_what_its_segment_has_not",
+      "expression": "sorted(OKX_BREAKS)"
+    },
+    {
+      "file": "tests/unit/risk/test_venue_inputs.py",
+      "test": "test_the_account_modes_of_the_three_flags",
+      "expression": "list(product(FLAGS, FLAGS, FLAGS))"
+    }
+  ],
+  "derivation": "2980 passed +1 known failed =2981 old whole-risk cases; +38 engine_app +25 paper_fee_model =3044 current expected; +56 exact frozen minimum candidate =3100 future expected.",
+  "expected_current_whole_risk_cases": 3044,
+  "expected_future_whole_risk_cases_after_exact_minimum56_adoption": 3100,
+  "expected_is_not_observed_run": true,
+  "qualifications": [
+    "3100 is the independently derived expected whole-risk count after adopting exact56 candidate, with successful collection and no further case/fixture/config edits; future pass outcome is not claimed.",
+    "Current source epoch is pinned80d20e1/all966; actual minimum file absent. New getter/fee-wiring/StageA cases under tests/unit/ctl do not enter tests/unit/risk selector.",
+    "Old existing risk files changed bodies only with unchanged collection shapes (one honest rename); no extra risk count delta found.",
+    "Git show supplies AST only and is not asserted raw-byte-equal across Git LF/local CRLF boundary; hash comparisons use retained local source freezes and actual current raw files.",
+    "Whole-tree prior completed summaries are ancillary count crosschecks. Historical fee run0004 is honestly RED23956PASS/6FAIL (extra R10 fields assertion), not GREEN23957PASS/5FAIL; sum passed+failed proves +53 cases. That later R10 repair changes no collection shape. Neither live StageA gate nor a new risk run was read or executed."
+  ]
+}

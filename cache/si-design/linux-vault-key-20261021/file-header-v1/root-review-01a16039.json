@@ -1,0 +1,39 @@
+{
+  "status": "CLEAR_PURE_STRUCTURAL_HEADER_CACHE_FOUNDATION",
+  "packet_sha256": "ba21da593e1a88ae3523c7fc60e4a5c377180832e844f0a3d585a4e9058546e0",
+  "all26_candidate_base23_and_raw_evidence_pins_exact": true,
+  "all_previous_error_AST_exact_plus2_fixed_message_classes": true,
+  "runtime": [
+    {
+      "machine": "x86_64",
+      "leg": "A",
+      "new_module_cases": 125
+    },
+    {
+      "machine": "x86_64",
+      "leg": "B",
+      "new_module_cases": 125
+    },
+    {
+      "machine": "aarch64",
+      "leg": "A",
+      "new_module_cases": 125
+    },
+    {
+      "machine": "aarch64",
+      "leg": "B",
+      "new_module_cases": 125
+    }
+  ],
+  "final3_statics_all0": true,
+  "new6_behavioral_mutants_raw_checked": [
+    "H01-endian",
+    "H02-file-cap",
+    "H03-extra-byte",
+    "H04-kdf-id",
+    "H05-native-bytes",
+    "H06-owned-locals"
+  ],
+  "source_review": "Read complete parser and all125 new test cases. Exact64 big-endian independent golden/offsets, native bytes only,1MiB framing/knownIDs, deleted owned data/header before closed errors, frozen metadata. Body0/15 and u64zero/max explicitly structural; no authentication/key identity/tag minimum inferred.",
+  "limits": "No crypto/HKDF/seal/open body/file IO/writer/rotation/actual safe-box/MANIFEST/root/mail/SI3 acceptance. Historical predecessor proofs not recredited or rerun."
+}

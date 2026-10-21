@@ -1,0 +1,44 @@
+{
+  "status": "EARLY_DRAFT_REVIEW_TWO_TIMER_FINDINGS_PENDING_CORRECTION_AND_FROZEN_CANDIDATE",
+  "reviewer": "linux_mail_review",
+  "scope": "Independent CACHE-only design and draft timer/source reading. No candidate import/execution or test rerun, no edits to the writer's draft, tracked tree, docs, memory, MANIFEST, router or accounts.",
+  "design_path": "v6-startup-diagnostic-design-01a16039.json",
+  "design_sha256": "6cf4142cfd4f578437980331e4498be1d8703649e64f317b6adbdbbb3fadc473",
+  "observed_draft_source_path": "candidates-v6-startup/install_verified_dsh.py",
+  "observed_draft_sha256": [
+    "192dae4640a90a9b8ed76ff0f81aff13959c0f158cd64d9346f33710c96dff55",
+    "6cf87c9917f3917d4bcec9b9a5580430fdc4bead9987a1534e20a84bf3e788ad"
+  ],
+  "source_epoch_limit": "Those are observed read-time draft hashes, not final frozen pins or a claim that full draft source snapshots were retained by this reviewer. The writer is changing the draft; later final pins require a new audit. This record preserves the exact early findings before that audit.",
+  "findings_sent_to_writer_and_root": [
+    {
+      "id": "V6-TIMER-INSTALL-LATENCY",
+      "observed": "sampling_slice computes duration=min(0.02, remaining_child, remaining_outer), then changes signal handler, installs setitimer(duration), and yields ready without checking absolute deadlines again.",
+      "consequence": "If handler/timer installation consumes the remaining original allowance, sample work is admitted after the original child/outer end. The finally block may restore/raise correctly, but that does not undo late sample work or the renewed relative slice.",
+      "required_narrow_correction": "Use an absolute sample_end=min(started+0.020, child_end, conservative outer_end). Recompute remaining and enforce expired child/outer before timer installation and before yielding ready; never add a new allowance after setup delay.",
+      "specific_regression": "A controlled delayed signal-handler installation advances the clock past child and outer boundaries. No sample body may run and no restored timer may renew the original end. Outer expiry must be DeadlineExpired."
+    },
+    {
+      "id": "V6-NONMAIN-TIMER-MUTATION",
+      "observed": "sampling_slice has no main-thread preflight. signal.signal raises ValueError off the main thread; the finally block first calls setitimer(...,0), then signal.signal raises again before timer restoration.",
+      "consequence": "A non-main call can disable the already active outer timer despite being unable to install a handler. The design permits sampling only in the main worker.",
+      "required_narrow_correction": "Reject non-main sampling as unavailable before any signal or timer mutation.",
+      "specific_regression": "Under a real existing outer timer, invoke from a non-main thread and prove no sampling body, no signal/setitimer mutation, and original timer remains active with only actual elapsed time consumed."
+    }
+  ],
+  "other_timer_review_requirements": [
+    "Capture monotonic time before getitimer remaining, or use the known original absolute hard deadline; elapsed setup must not be added to900.",
+    "Recognize only the genuine owned hard-deadline handler; foreign and periodic handlers remain unavailable without mutation or introspection of donated objects. Code-only recognition of a cloned FunctionType with foreign globals deserves an explicit test or stricter identity binding.",
+    "The slice handler and restoration must propagate true prior outer expiry as DeadlineExpired; SampleSliceExpired and child cleanup cannot swallow or replace it.",
+    "Restore previous handler and remaining reduced by all actual elapsed time. Do not restore a nonpositive allowance and never reset the child end, sleep to a sample slot, or issue catch-up bursts.",
+    "Retain original15-second version allowance, original stream16KiB+overflow bounds, process-group cleanup and wait2; outer900/check90 remain original budgets."
+  ],
+  "reviewed_draft_metadata_scope": [
+    "Observed fixed5 sample slots, maximum4 observed threads including leader and5 task entries examined; conservative partial flags are present.",
+    "Known PID/task directory only with identity rechecks; native stat counter extraction discards comm/rawstat. Unknown wchan maps to OTHER and syscall reads only first token one byte at a time, without args.",
+    "Current draft emits observed-thread ticks, not aggregate CPU seconds. Design mentions CLK_TCK but draft has no such read; do not infer seconds or unsupported aggregation without explicit units/proof.",
+    "Diagnostic lifecycle has a distinct purpose/namespace, installedfalse/installnull, version-only invocation and metadata-only verification intent. No v5 installation success or prior76 test compatibility is claimed by this review."
+  ],
+  "required_final_proof_boundary": "Wait for frozen source/test/harness pins and dedicated v6 lifecycle/timer tests. Preserve v5 source/test76 and their historical receipts separately. Actual CLI startup proof, adoption and any normaldeploy remain root-owned; no actual router retry follows from this record.",
+  "no_final_clearance": true
+}

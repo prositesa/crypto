@@ -1,0 +1,19 @@
+{
+  "status": "ROOT_ACCEPTED_NEXT_CACHE_SLICE_ONLY",
+  "proposal": "index-entry-next-scope-01a16039.json",
+  "proposal_sha256": "592850e3b9509a9098d9f742383553e48713c72dd41f866c54900beb3c433db8",
+  "base": "authenticated-payload-v1/nonce-callback-v2/source",
+  "base_packet_sha256": "5b73876c11fe741d08f00bc34e72f83fbb96f3a6ece65356255c0c43838ac765",
+  "root_review_sha256": "2328941f7e2a2874941d5c1c13086e025ad81cf0be913dde3a8030bfed14c0cc",
+  "grant": [
+    "Fresh entry-payload-v1 cache snapshot preserves all30 accepted base files byte-for-byte, adds entry_payload.py and test_entry_payload.py only. No actual source/docs/memory/contracts/grants/MANIFEST changes by helper.",
+    "Implement only native frozen slots SealedValue(nonce,sealed) with redacted repr, seal_value and open_value. No EntryRecord/index/timestamps/JSON/IO/runtime claim. Existing TW2 and dependencies unchanged.",
+    "Use exact existing ASCII namespace/name validators after native str checks; exact section5 entry AAD and K_entry, not K_index. Key-id is16 native bytes and Subkeys/AEAD shape as accepted opaque primitive.",
+    "Before external nonce callback, hold original key-id/entryAEAD/contextAAD and copy the real Secret.view nbytes into an owned mutable snapshot. Release borrow before callback, invoke nonce_source once12, use only held values and wipe snapshot finally. Caller owns Secret; callback may wipe caller without changing chosen snapshot.",
+    "Existing value limit65536 plaintext bytes and AESGCM16-byte tag imply max sealed65552. Reject oversized untrusted sealed data before decrypt as FILE_CORRUPT; this is derived size arithmetic, not a new configurable cap. Do not invent extra parser minimum: invalid short tags/authenticated empty values safely refuse.",
+    "Invalid names use fixed InvalidNameError; oversized seal input fixed SecretTooLargeError; wiped Secret fixed SecretWipedError. Malformed ciphertext/wrong context/InvalidTag/invalid successful plaintext maps fixed FILE_CORRUPT. Other invalid shape/callback/crypto refusal uses fixed VaultUnavailableError. Raise only after foreign context and held sensitive refs are cleared; no raw input/foreign text.",
+    "Root read original design sections5/11 and frozen Secret/vault implementation. API smaller than original EntryRecord is intentional cache scope; all8 unresolved index decisions remain explicit and unchanged. Actual adoption requires later placement/grant reconciliation.",
+    "Only new module statics3 and A/B x64+ARM on existing immutable environments; no old73/39/125 routine rerun. Literal public golden independently builds AAD/key derivation but shares AESGCM backend. Meaningful callback wipe/donation/snapshot lifetime, true byte cap, namespace/name/keyid tamper, no index-AEAD misuse, privacy and causal mutant controls. Preserve every RED epoch and exact pins."
+  ],
+  "limits": "Cache authorization is within user's existing continue-all request. No new user decision, permission question, actual adoption, file writer, mail, signer, router/account/model calls, nonce uniqueness or secure wiping guarantee for immutable/library copies. Root alone owns later actual claim and reconciliation."
+}

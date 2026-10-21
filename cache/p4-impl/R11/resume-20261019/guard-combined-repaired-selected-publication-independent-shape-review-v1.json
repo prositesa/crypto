@@ -1,0 +1,60 @@
+{
+  "schema": "repaired-selected-publication-planned-shape-independent-review-v1",
+  "createdUtc": "2026-10-21T02:29:28.072Z",
+  "status": "SHAPE_CLEAR_PLANNED_NOT_RELEASED",
+  "inputs": [
+    {
+      "path": ".cache/p4-impl/R11/resume-20261019/guard-combined-repaired-selected-publication-primary-planned-v3.json",
+      "bytes": 11596,
+      "sha256": "e70d79fea70e3b32cae1ced6945b132ce72c120888326b21919dde23ab7be01d"
+    },
+    {
+      "path": ".cache/p4-impl/R11/resume-20261019/guard-combined-repaired-selected-publication-auxiliary-planned-v3.json",
+      "bytes": 9255,
+      "sha256": "09d5224a40b02a913152462cbd913b819518ba641bb43bfa4b12984ce31845bd"
+    },
+    {
+      "path": ".cache/p4-impl/R11/resume-20261019/guard-combined-repaired-selected-publication-preparation-v3.json",
+      "bytes": 49684,
+      "sha256": "50f498d13734b67a494592d3954344f1bc42d6121dfb9f8884d527ad52acf4b2"
+    }
+  ],
+  "counts": {
+    "primary": 53,
+    "auxiliary": 36,
+    "total": 89,
+    "uniqueLocal": 89,
+    "uniqueRemote": 89,
+    "main": 23,
+    "approvedSameMemory": 2,
+    "currentExistingObservedExact": 80,
+    "pendingUnfinalized": 9
+  },
+  "exactThreeKeyCanonicalMappings": true,
+  "existingRegularNonAliasFilesOnly": true,
+  "original64Preservation": {
+    "baselineSha256": "7e0a3a5ebe0b023d41c8a701a96a4d6e08b905b181205b1bad777fbe2cd34d55",
+    "exactRows": 63,
+    "oneExplicitErratum": "Nonexistent run0004 pytest-B row corrected to original pytest-A; actual summary has only A, no bytes copied or relabelled."
+  },
+  "pendingPaths": [
+    "C:/Users/NSDAA/CRYPTO/.cache/linux-gate/USER-RISK-DISSENT/run-0008/summary.json",
+    "C:/Users/NSDAA/CRYPTO/.cache/linux-gate/USER-RISK-DISSENT/run-0008/observed-ledger.json",
+    "C:/Users/NSDAA/CRYPTO/.cache/linux-gate/USER-RISK-DISSENT/run-0008/failures.json",
+    "C:/Users/NSDAA/CRYPTO/.cache/linux-gate/USER-RISK-DISSENT/run-0008/tools.log",
+    "C:/Users/NSDAA/CRYPTO/.cache/linux-gate/USER-RISK-DISSENT/run-0008/pytest-A.log",
+    "C:/Users/NSDAA/CRYPTO/.cache/linux-gate/USER-RISK-DISSENT/run-0008/pytest-B.log",
+    "C:/Users/NSDAA/CRYPTO/.cache/p4-impl/R11/resume-20261019/guard-combined-fullgate-repaired-root-verification-v2.json",
+    "C:/Users/NSDAA/CRYPTO/.cache/p4-impl/user-advice-20261021/guard-combined-after-fullgate-checkpoint-input.json",
+    "C:/Users/NSDAA/CRYPTO/.cache/p4-impl/user-advice-20261021/guard-combined-after-fullgate-checkpoint.json"
+  ],
+  "readiness": "Do not execute until gate completes, actual root verification and checkpoint input/output exist, then normalSYNC and fresh selection byte review. No current-run raw content was read/hashed in this shape review.",
+  "wholeR11Accepted": false,
+  "entryReady": false,
+  "activity": {
+    "noVerifierExecution": true,
+    "noTests": true,
+    "noSourceOrSharedWrites": true,
+    "noSync": true
+  }
+}

@@ -1,0 +1,48 @@
+{
+  "scope": "Independent frozen CACHE v1 SOURCE+test review only; no runtime/imports/tests/actual edits",
+  "candidate_hashes": {
+    "src/trader/admin/ctl/market_source.py": "c48be813e376737850a757dfa0a8138bdc1c282910e10d9217709822a6c856d0",
+    "tests/unit/ctl/test_stage_a_wiring.py": "657bf854e8e085303672c379ede87ffae00e8dd7a0e02bb3527bd07582ecb5ae"
+  },
+  "review": "NOT ADOPTION READY; v1 preserved and v2 fix requested by root",
+  "ast_proof": {
+    "src/trader/admin/ctl/market_source.py": {
+      "changed_or_removed_old_definitions": [
+        "_configuration",
+        "_collect_native_stage_a"
+      ],
+      "added_definitions": [
+        "_make_configuration_reader"
+      ],
+      "old_defs_count": 16,
+      "unrelated_old_definitions_exact": true
+    },
+    "tests/unit/ctl/test_stage_a_wiring.py": {
+      "changed_or_removed_old_definitions": [],
+      "added_definitions": [
+        "_actual_configured_methods",
+        "_original_configured_risk_read_body",
+        "test_native_stage_a_cannot_accept_equally_changed_original_and_active_methods",
+        "test_native_stage_a_consumes_two_original_class_reads_without_another_method_factory",
+        "test_native_stage_a_final_method_comparison_keeps_decimal_representation",
+        "test_native_stage_a_keeps_original_final_reader_when_module_alias_changes",
+        "test_native_stage_a_normalizes_existing_owner_storage_preflight_without_descriptor_call",
+        "test_native_stage_a_rechecks_private_configured_source_after_heavy_work",
+        "test_native_stage_a_refuses_changed_class_getter_without_donor_call",
+        "test_native_stage_a_rejects_actual_owner_instance_shadow_without_donor_call",
+        "test_native_stage_a_rejects_foreign_genuine_configuration_owner_before_read"
+      ],
+      "old_defs_count": 14,
+      "unrelated_old_definitions_exact": true
+    }
+  },
+  "confirmed_issues": [
+    "New owner raw dictionary raw.get is reached before exact native str key scan; a substituted equal str-subclass key can dispatch callbacks",
+    "Consumed detached RiskMethod can be privately mutated after derive. Existing _same_risk_native -> _risk_model_storage performs set(raw) before exact rawkey type check, so malformed equal subclass keys can be accepted and dispatch hash/equality callbacks",
+    "First fixed-owner registry get(book) likewise needs exact dictionary and native RiskBook key scan before lookup to prevent donated equal key callbacks"
+  ],
+  "other_reviewed_controls": "Held original class getter+native owner descriptor, actual owner repo/book/load association, before/after sameRoot, local reader retained acrossderive, second read before original final clock bracket, exact exception normalization and direct detached method all coherent",
+  "tests_review": "All old helper/test/class ASTs unchanged. New original-function profile controls and positive detached method identity are meaningful; late consumed Decimal control correctly exposes numeric equality erasure.",
+  "existing_optional_fragility": "Ordinary pre-getter virtual.config/active.registration attribute reads may call substituted properties before getter refuses source. Reported as existing behavior without a new positive authority bypass; root disposition controls whether bounded held MemberDescriptor hardening enters v2.",
+  "next": "Read separately frozen v2 and poison-key callback controls; do not adopt v1 or infer full current policy/admission authority"
+}

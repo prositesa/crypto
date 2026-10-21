@@ -1,0 +1,27 @@
+{
+  "schema": "same-r11-existing-ledger-publication-newline-boundary-v1",
+  "status": "EXISTING_CRLF_WORKTREE_VS_LF_GIT_ONLY_NO_LEDGER_EDIT",
+  "local": {
+    "bytes": 13172,
+    "sha256": "0e2b85488931d7e807baaccea0b5aee5a41385072fa241c0f6e15efbd2ef59aa",
+    "crlfCount": 204
+  },
+  "gitBlob": {
+    "bytes": 12968,
+    "sha256": "9146129d23ce8505a2020150d89f97bc03df794c28f8f8144d00fe64f28ba566",
+    "crlfCount": 0
+  },
+  "allFourRefsExactSameLedgerBlob": {
+    "HEAD": "5bc946f37357e36e39837107abf0cb2e30154793",
+    "origin/main": "5bc946f37357e36e39837107abf0cb2e30154793",
+    "75d065e4": "5bc946f37357e36e39837107abf0cb2e30154793",
+    "72cd7338": "5bc946f37357e36e39837107abf0cb2e30154793"
+  },
+  "onlyCRLFtoLFBytesDiffer": true,
+  "parsedJSONExact": true,
+  "gitCleanFilterMatchesBlob": true,
+  "ledgerWorkingTreeDiffEmpty": true,
+  "originalGateLocalLedgerDigestUnchanged": true,
+  "noMutation": true,
+  "boundary": "The ledger is excluded from the raw byte-exact publication subset. This separate canonical-content proof is not an assertion that the CRLF local bytes equal the LF Git blob. Original failed selected receipt v1 is retained."
+}

@@ -1,0 +1,88 @@
+{
+  "schema": "same-r11-ledger-publication-newline-independent-v1",
+  "atUtc": "2026-10-21T10:07:06.003999+00:00",
+  "status": "EXACT_CRLF_LF_NORMALIZATION_ONLY",
+  "head": "21ccbcd5bd4e268f805fa7f838f1c101ebf438ac",
+  "path": "scripts/linux_ledger.json",
+  "checks": {
+    "originalRawGateLedgerUnchanged": true,
+    "onlyCRLFToLFDifferenceForEveryRequestedRevision": true,
+    "allJsonKeysValuesAndTypesUnchanged": true,
+    "gitCleanFilterHashExactlyHeadBlob": true,
+    "rawHashDiffersFromCleanBlob": true,
+    "gitReportsNoWorkingTreeLedgerDiff": true,
+    "ledgerNotRewrittenByThisCheck": true
+  },
+  "rawWorkingTree": {
+    "bytes": 13172,
+    "sha256": "0e2b85488931d7e807baaccea0b5aee5a41385072fa241c0f6e15efbd2ef59aa",
+    "CRLF": 204,
+    "LF": 204,
+    "bareCR": 0,
+    "bareLF": 0
+  },
+  "LFNormalizedWorkingTree": {
+    "bytes": 12968,
+    "sha256": "9146129d23ce8505a2020150d89f97bc03df794c28f8f8144d00fe64f28ba566",
+    "CRLF": 0,
+    "LF": 204,
+    "bareCR": 0,
+    "bareLF": 204
+  },
+  "headAndHistoricalBlobs": {
+    "21ccbcd5bd4e268f805fa7f838f1c101ebf438ac": {
+      "bytes": 12968,
+      "sha256": "9146129d23ce8505a2020150d89f97bc03df794c28f8f8144d00fe64f28ba566",
+      "CRLF": 0,
+      "LF": 204,
+      "bareCR": 0,
+      "bareLF": 204,
+      "gitBlobId": "5bc946f37357e36e39837107abf0cb2e30154793",
+      "exactNormalizedLocalBytes": true,
+      "exactFullJsonDocument": true
+    },
+    "75d065e439df518f077b576268c1e02da1eaea71": {
+      "bytes": 12968,
+      "sha256": "9146129d23ce8505a2020150d89f97bc03df794c28f8f8144d00fe64f28ba566",
+      "CRLF": 0,
+      "LF": 204,
+      "bareCR": 0,
+      "bareLF": 204,
+      "gitBlobId": "5bc946f37357e36e39837107abf0cb2e30154793",
+      "exactNormalizedLocalBytes": true,
+      "exactFullJsonDocument": true
+    },
+    "72cd73388b5e62567d435903a814b14b41c4ad87": {
+      "bytes": 12968,
+      "sha256": "9146129d23ce8505a2020150d89f97bc03df794c28f8f8144d00fe64f28ba566",
+      "CRLF": 0,
+      "LF": 204,
+      "bareCR": 0,
+      "bareLF": 204,
+      "gitBlobId": "5bc946f37357e36e39837107abf0cb2e30154793",
+      "exactNormalizedLocalBytes": true,
+      "exactFullJsonDocument": true
+    }
+  },
+  "gitAttributes": "scripts/linux_ledger.json: text: auto\nscripts/linux_ledger.json: eol: lf\nscripts/linux_ledger.json: filter: unspecified\nscripts/linux_ledger.json: working-tree-encoding: unspecified\n",
+  "coreAutocrlfOriginAndValue": "file:C:/Program Files/Git/etc/gitconfig\ttrue",
+  "gitattributesPin": {
+    "bytes": 469,
+    "sha256": "4fbc5665ece9a15006db1882108d8dbf2916794a2b48500f39ae8bc692287974",
+    "CRLF": 0,
+    "LF": 21,
+    "bareCR": 0,
+    "bareLF": 21
+  },
+  "gitCleanFilterBlobId": "5bc946f37357e36e39837107abf0cb2e30154793",
+  "gitRawUnfilteredBlobId": "68eab2649fd0d5afbc8ed5bdf9d03921e064048a",
+  "gitDiffQuietExit": 0,
+  "meaning": "The selected publication receipt's exact local-byte comparison for this one file correctly fails: local retains204CRLF line endings while repository blobs have204LF line endings. Applying only CRLF-to-LF produces exact complete bytes of currentHEAD and both requested historical commits. This is no ledger-content change, no relaxation of gate fingerprints/counts, and not an exact raw-byte publication claim.",
+  "publicationDisposition": "Keep original46/47receipt unchanged; exclude this ledger from raw-byte-exact subset and reference this separate normalization proof. Raw gate ledger0e2b8548 remains retained unchanged.",
+  "nonActions": [
+    "No ledger rewrite",
+    "No source/HANDOFF/memory/index/ref/config mutation",
+    "No tests/gate/sync/deploy",
+    "Only this cache proof/helper written"
+  ]
+}

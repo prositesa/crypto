@@ -1,0 +1,40 @@
+{
+  "schema": "same-r11-native-stage-a-final-publication-documentation-v2",
+  "handoffSha256": "31a67ce02db5a20b06efe54537ea16079f9566a3f1ca80730b2e97a735a3d49a",
+  "sameMemoryPins": {
+    "MEMORY.md": "f0e45fe84b828cef23775256a86eecfdf31361391966ff5303df33a0c67d7779",
+    "project_ai-trader-desktop.md": "e2866e550baa992c73ff4764805c492ce772d2630d4e7746f70d798b839d1259"
+  },
+  "firstPublicationReceiptSha256": "7e8142091ed0645e4be2dcaccbbb10f273782ae3a04b8ca3e930d5ec5803a613",
+  "firstPublicationMatches": 46,
+  "firstPublicationTotal": 47,
+  "unchangedLedgerException": {
+    "schema": "same-r11-existing-ledger-publication-newline-boundary-v1",
+    "status": "EXISTING_CRLF_WORKTREE_VS_LF_GIT_ONLY_NO_LEDGER_EDIT",
+    "local": {
+      "bytes": 13172,
+      "sha256": "0e2b85488931d7e807baaccea0b5aee5a41385072fa241c0f6e15efbd2ef59aa",
+      "crlfCount": 204
+    },
+    "gitBlob": {
+      "bytes": 12968,
+      "sha256": "9146129d23ce8505a2020150d89f97bc03df794c28f8f8144d00fe64f28ba566",
+      "crlfCount": 0
+    },
+    "allFourRefsExactSameLedgerBlob": {
+      "HEAD": "5bc946f37357e36e39837107abf0cb2e30154793",
+      "origin/main": "5bc946f37357e36e39837107abf0cb2e30154793",
+      "75d065e4": "5bc946f37357e36e39837107abf0cb2e30154793",
+      "72cd7338": "5bc946f37357e36e39837107abf0cb2e30154793"
+    },
+    "onlyCRLFtoLFBytesDiffer": true,
+    "parsedJSONExact": true,
+    "gitCleanFilterMatchesBlob": true,
+    "ledgerWorkingTreeDiffEmpty": true,
+    "originalGateLocalLedgerDigestUnchanged": true,
+    "noMutation": true,
+    "boundary": "The ledger is excluded from the raw byte-exact publication subset. This separate canonical-content proof is not an assertion that the CRLF local bytes equal the LF Git blob. Original failed selected receipt v1 is retained."
+  },
+  "next": "Review existing R11 plan and claim exact remaining engine/FeeSource/effective18P/nonflat-account source paths; native StageA source slice complete, fullR11 active",
+  "finalSelectedReceipt": "stage-a-native-final-selected-publication-v2.json"
+}

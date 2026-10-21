@@ -1,0 +1,85 @@
+"""Read-only AST/hash receipt; no product imports or test execution."""
+
+import ast
+import hashlib
+import json
+from pathlib import Path
+
+
+ROOT = Path("C:/Users/NSDAA/CRYPTO")
+HERE = Path(__file__).resolve().parent
+BASE = HERE.parent
+TEST = BASE / "test-candidates-v1/tests/unit/risk/test_engine_feasibility.py"
+PATHS = (
+    "src/trader/risk/engine.py",
+    "src/trader_domain/risk_evaluate.py",
+    "src/trader_domain/risk_verify.py",
+)
+
+
+def sha(path):
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def main():
+    tree = ast.parse(TEST.read_text(encoding="utf-8"))
+    cases = {}
+    for node in tree.body:
+        if not isinstance(node, ast.FunctionDef) or not node.name.startswith("test_"):
+            continue
+        total = 1
+        for decorator in node.decorator_list:
+            if not isinstance(decorator, ast.Call):
+                continue
+            if not isinstance(decorator.func, ast.Attribute) or decorator.func.attr != "parametrize":
+                continue
+            assert isinstance(decorator.args[1], (ast.List, ast.Tuple))
+            total *= len(decorator.args[1].elts)
+        cases[node.name] = total
+    receipt = {
+        "scope": "Unadopted historical ENTER minimum-query test candidate only; full R11 incomplete",
+        "candidate_test": str(TEST.relative_to(ROOT)).replace("\\", "/"),
+        "candidate_sha256": sha(TEST),
+        "test_definitions": len(cases),
+        "static_parameter_case_count": sum(cases.values()),
+        "cases": cases,
+        "candidate_source_pins": {
+            path: sha(BASE / "candidates-v1" / path) for path in PATHS
+        },
+        "actual_source_pins_at_receipt": {path: sha(ROOT / path) for path in PATHS},
+        "actual_new_test_exists": (ROOT / "tests/unit/risk/test_engine_feasibility.py").exists(),
+        "observed_static_tool_outputs": {
+            "mypy": {
+                "status": "PASS",
+                "stdout": "Success: no issues found in 4 source files\n",
+                "origin": "Actual tool output; strict mypy static --shadow-file for three source candidates plus this test; no runtime monkeypatch/module preload/import/test execution",
+            },
+            "ruff_stdin": (HERE / "ruff-check.log").read_text(encoding="utf-8"),
+            "format": (HERE / "ruff-format.log").read_text(encoding="utf-8"),
+        },
+        "financial_oracles": {
+            "base": "50USD min_notional / 100USD own price => native q=.5; 1USD stop/unit => .5USD / 10000 equity",
+            "market": "step .2 AND market_step .3 => least joint grid .6; separate .001 MARKET row distinguishes mark100 vs planned100.2 minimum filter",
+            "limit": "50/101 rounded UP to .001 gives .496, not mark-based .5",
+            "inverse": "q=1 native contract: BTC face100USD, ETH face10USD; no invented min_notional",
+            "okx": "captured minSz=lotSz=.01 native contracts, cv=.01BTC/contract, ownprice100 => .01USD",
+            "wrapped": "SHIB multiplier1000 identity, native q=.5 times ownprice100 =>50USD once",
+            "net": "held +200USD; min SHORT50 leaves150 > tightened cap100; ordinary SHORT100 independently verifies at100",
+            "cvar": "same BTC: coefficient .005*1.4*2.3378=.0163646; current200=>3.27292 > budget2.5, min hedged150=>2.45469 <2.5; max-add search forbidden in query",
+        },
+        "no_runtime_claim": True,
+        "no_actual_source_or_tests_edited": True,
+        "limitations": [
+            "Preview source remains explicit historical injected fixture; no native 69/18P/current ENTRY/commit authority claim",
+            "All expected economics are literal Fraction calculations or actual captured filter constants, not candidate calculator output",
+            "sys.setprofile only observes ORIGINAL verifier successful return and actual candidate; it does not replace output",
+            "No tests/imports/runtime executed; adoption requires root claim/sync, review and authoritative Linux verification",
+        ],
+    }
+    target = HERE / "test-candidate-review-01a15df5-v1.json"
+    target.write_text(json.dumps(receipt, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    print(json.dumps({"receipt": str(target), "sha256": sha(target), "test_sha256": sha(TEST), "definitions": len(cases), "cases": sum(cases.values())}))
+
+
+if __name__ == "__main__":
+    main()

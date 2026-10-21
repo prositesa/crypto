@@ -1,0 +1,10 @@
+{
+  "started_utc": "2026-10-21T19:41:46.737481+00:00",
+  "scope": "exact installer hash + --check-installed, public payload only",
+  "model_calls": 0,
+  "login_attempts": 0,
+  "exit": 1,
+  "seconds": 64.838,
+  "stderr": "Traceback (most recent call last):\n  File \"<string>\", line 4, in <module>\n    sha=hashlib.sha256(script.read_bytes()).hexdigest()\n                       ~~~~~~~~~~~~~~~~~^^\n  File \"/usr/local/lib/python3.14/pathlib/__init__.py\", line 777, in read_bytes\n    with self.open(mode='rb', buffering=0) as f:\n         ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.14/pathlib/__init__.py\", line 771, in open\n    return io.open(self, mode, buffering, encoding, errors, newline)\n           ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nFileNotFoundError: [Errno 2] No such file or directory: '/home/trader/ai-setup/install_verified_dsh.py'\n",
+  "observations": []
+}

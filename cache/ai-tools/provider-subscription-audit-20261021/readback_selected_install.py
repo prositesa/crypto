@@ -4,10 +4,12 @@ import json
 import pathlib
 import shlex
 import subprocess
+import sys
 import time
 
 root = pathlib.Path(__file__).resolve().parent
-target = root / 'router-install-readback.json'
+assert sys.argv[1:] in ([], ['attempt2']), 'Only explicit next bounded readback is supported'
+target = root / ('router-install-readback' + ('-attempt2' if sys.argv[1:] else '') + '.json')
 assert not target.exists(), 'Preserve prior readback; choose explicit next attempt'
 remote = r'''
 import hashlib,json,os,pathlib

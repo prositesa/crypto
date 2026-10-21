@@ -86,9 +86,10 @@ def main():
     parser.add_argument("--freeze", required=True)
     parser.add_argument("--freeze-sha256", required=True)
     parser.add_argument("--expected-passed", required=True, type=int)
+    parser.add_argument("--expected-native-cases", required=True, type=int)
     parser.add_argument("--out", required=True)
     args = parser.parse_args()
-    if not re.fullmatch(r"run-\d{4}", args.run) or args.expected_passed < 1:
+    if not re.fullmatch(r"run-\d{4}", args.run) or args.expected_passed < 1 or args.expected_native_cases < 20:
         raise ValueError("explicit completed run and independent positive expected count required")
     output = (HERE / args.out).resolve()
     freeze_path = (HERE / args.freeze).resolve()
@@ -112,7 +113,8 @@ def main():
     observed_head = git("rev-parse", "HEAD").decode().strip()
     need(observed_head == freeze["head"] == freeze["origin"], "published full launch HEAD/origin")
     cases = {name: count_cases(ROOT / name) for name in NEW_TESTS}
-    need(cases == NEW_TESTS, "actual new-case AST25+20", cases)
+    expected_cases = {**NEW_TESTS, "tests/unit/ctl/test_paper_fee_wiring.py": args.expected_native_cases}
+    need(cases == expected_cases, "actual new-case AST matches independent explicit expectation", cases)
 
     run = ROOT / ".cache/linux-gate" / LABEL / args.run
     summary_bytes = (run / "summary.json").read_bytes()
@@ -193,7 +195,7 @@ def main():
             reconstructed.append({"id": failure["id"], "kind": failure["kind"], "sha256": fingerprint, "full_E_lines": full})
             all_failures.append({**failure, "leg": leg})
         need(f"{args.expected_passed} passed" in raw_text[name] and "115 skipped" in raw_text[name] and "3 errors" in raw_text[name], "raw terminal count totals:" + name)
-        need(not any(f["id"].split("::")[0] in NEW_TESTS for f in failures), "new45 cases not hidden by failed collection:" + name)
+        need(not any(f["id"].split("::")[0] in NEW_TESTS for f in failures), "new fee cases not hidden by failed collection:" + name)
         per_leg[leg] = {"outcomes": report["outcomes"], "deselected": report["deselected"], "skips": report["skips"], "command": command, "raw_reconstructed_failures": reconstructed}
 
     observed_bytes = (run / "observed-ledger.json").read_bytes()
@@ -243,7 +245,8 @@ def main():
         "source_freeze": {"path": str(freeze_path), "sha256": sha(freeze_bytes), "files": len(pins)},
         "all965_source_paths_and_bytes_exact_before_after": before == after == pins and paths == set(pins),
         "snapshot_extra_ignored_bytes_not_claimed": True, "gate_verdict": summary["verdict"], "gate_findings": summary["findings"],
-        "raw_sha256": raws, "new_case_actual_source_AST": cases, "independently_expected_passed_each_leg": args.expected_passed,
+        "raw_sha256": raws, "new_case_actual_source_AST": cases, "independently_expected_new_cases": expected_cases,
+        "independently_expected_passed_each_leg": args.expected_passed,
         "pytest": per_leg, "tools": tools, "ledger_raw_sha256": sha(ledger_bytes),
         "ledger_boundary": {"git_blob_sha256": sha(git_ledger), "local_CRLF_pairs": ledger_bytes.count(b"\r\n"), "local_LF_to_Git_conversion_only": ledger_bytes.replace(b"\r\n", b"\n") == git_ledger, "raw_Git_local_equality_claimed": False, "ledger_edit_or_waiver": False},
         "prior_honest_RED_runs_retained": prior_receipts,

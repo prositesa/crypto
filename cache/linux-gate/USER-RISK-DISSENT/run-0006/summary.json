@@ -1,0 +1,84 @@
+{
+ "label": "USER-RISK-DISSENT",
+ "run": "run-0006",
+ "head": "dc7ac66c24f1238d181e81b265cd06bfb667ed39",
+ "image": {
+  "tag": "trader-linux-test:c4c2f8cdce5c",
+  "id": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba"
+ },
+ "locks": {
+  "requirements.lock": "ec4bc709a410eb7d62fd3779f85a9c3cbaae0246374cb531a15d6f5f1bc7fbb9",
+  "requirements-dev.lock": "33182bebdb2df06c289e6d806a95e1340d0b76b96901b54ff1b6f7ae449cfa46"
+ },
+ "ledger_sha256": "0e2b85488931d7e807baaccea0b5aee5a41385072fa241c0f6e15efbd2ef59aa",
+ "baseline_sha256": "41f3dfa99dda77dc2ccaedaa4a867903b062c316bddc6c01f3314d6caf733cdb",
+ "containers": {
+  "tools": {
+   "started_utc": "2026-10-21T01:20:43.523456+00:00",
+   "machine": "x86_64",
+   "python": "3.14.8",
+   "max_rss_kib": 210068,
+   "durations": {
+    "snapshot": 7.3,
+    "install": 2.3,
+    "ruff-check": 0.1,
+    "ruff-format": 0.0,
+    "mypy": 4.9,
+    "lint-imports": 0.6,
+    "lock-verify": 0.3
+   }
+  },
+  "pytest-A": {
+   "started_utc": "2026-10-21T01:20:43.818848+00:00",
+   "machine": "x86_64",
+   "python": "3.14.8",
+   "max_rss_kib": 791640,
+   "durations": {
+    "snapshot": 8.3,
+    "install": 2.3,
+    "pytest-A": 1638.5
+   }
+  },
+  "pytest-B": {
+   "started_utc": "2026-10-21T01:20:43.164790+00:00",
+   "machine": "x86_64",
+   "python": "3.14.8",
+   "max_rss_kib": 790636,
+   "durations": {
+    "snapshot": 7.6,
+    "install": 2.4,
+    "pytest-B": 1653.4
+   }
+  }
+ },
+ "counts": {
+  "pytest-A": {
+   "collect": 3,
+   "failed": 10,
+   "passed": 23578,
+   "skipped": 115
+  },
+  "pytest-B": {
+   "collect": 3,
+   "failed": 10,
+   "passed": 23578,
+   "skipped": 115
+  }
+ },
+ "verdict": "RED",
+ "findings": [
+  "new pytest failed in leg A: tests/safebox/frozen/test_boundary.py::test_every_safe_box_file_matches_its_manifest_sha256",
+  "new pytest failed in leg B: tests/safebox/frozen/test_boundary.py::test_every_safe_box_file_matches_its_manifest_sha256",
+  "new pytest failed in leg A: tests/unit/config/test_export_and_scan.py::test_every_default_has_a_comment_naming_class_reach_and_source",
+  "new pytest failed in leg B: tests/unit/config/test_export_and_scan.py::test_every_default_has_a_comment_naming_class_reach_and_source",
+  "new pytest failed in leg A: tests/unit/config/test_export_and_scan.py::test_the_committed_example_equals_the_rendering_of_the_registry",
+  "new pytest failed in leg B: tests/unit/config/test_export_and_scan.py::test_the_committed_example_equals_the_rendering_of_the_registry",
+  "new pytest failed in leg A: tests/unit/scaffold/test_hypothesis.py::test_every_property_test_passes_under_a_fixed_seed[1]",
+  "new pytest failed in leg B: tests/unit/scaffold/test_hypothesis.py::test_every_property_test_passes_under_a_fixed_seed[1]",
+  "new pytest failed in leg A: tests/unit/scaffold/test_hypothesis.py::test_every_property_test_passes_under_a_fixed_seed[2]",
+  "new pytest failed in leg B: tests/unit/scaffold/test_hypothesis.py::test_every_property_test_passes_under_a_fixed_seed[2]"
+ ],
+ "notes": [
+  "owner order not checked: 'USER-RISK-DISSENT' is not a task label (L<n>)"
+ ]
+}

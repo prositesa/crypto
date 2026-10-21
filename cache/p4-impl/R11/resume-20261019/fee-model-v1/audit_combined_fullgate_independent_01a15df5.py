@@ -176,6 +176,10 @@ def main():
     need(pins["scripts/linux_gate.py"] == initial["pins"]["scripts/linux_gate.py"], "original gate evaluator/source unchanged")
     preview_summary = json.loads((ROOT / ".cache/linux-gate/R11-DRY-RUN/run-0002/summary.json").read_bytes())
     need(summary["baseline_sha256"] == preview_summary["baseline_sha256"], "same previously accepted ledger baseline")
+    need(preview_summary["verdict"] == "GREEN" and not preview_summary["findings"]
+         and all(preview_summary["counts"]["pytest-" + leg] == {"collect": 3, "failed": 5, "passed": 23904, "skipped": 115}
+                 for leg in ("A", "B")) and 23904 + sum(NEW_TESTS.values()) == 23992,
+         "independent23992 expectation equals accepted preview23904 plus exact88 new cases")
     git_ledger = git("show", f"{freeze['head']}:scripts/linux_ledger.json")
     need(json.loads(git_ledger) == ledger and ledger_bytes.replace(b"\r\n", b"\n") == git_ledger, "existing Git LF/local CRLF ledger boundary only")
 
@@ -353,13 +357,19 @@ assert all(getattr(case[5], name) is None for name in v2_only_fields)
 
     after = {name: sha((ROOT / name).read_bytes()) for name in pins}
     need(after == before == pins, "all966 bytes AFTER independent audit", [n for n in pins if after[n] != pins[n]])
+    after_paths = set(filter(None, git("-c", "core.fsmonitor=false", "ls-files", "-z").decode().split("\0"))) | set(NEW_TESTS)
+    after_head = git("rev-parse", "HEAD").decode().strip()
+    after_origin = git("rev-parse", "origin/main").decode().strip()
+    need(after_paths == paths == set(pins) and after_head == after_origin == observed_head == observed_origin,
+         "all966 path set and published HEAD/origin held throughout independent audit")
     acceptance = summary["verdict"] == "GREEN" and not summary["findings"] and not errors
     receipt = {
         "schema": "same-r11-independent-combined-fee-risk-source-fullgate-audit-v1", "reviewer": "/root/r11_next_review",
         "scope": "Read/hash/JSON/AST/git metadata only; no product imports, test or fixture execution, rerun, baseline regeneration, ledger/source/test edit.",
         "run": str(run), "head": freeze["head"], "observed_head": observed_head, "observed_origin": observed_origin,
         "source_freeze": {"path": str(freeze_path), "sha256": sha(freeze_bytes), "files": len(pins)},
-        "all966_source_paths_and_bytes_exact_before_after": before == after == pins and paths == set(pins),
+        "all966_source_paths_and_bytes_exact_before_after": before == after == pins and paths == after_paths == set(pins),
+        "published_HEAD_origin_exact_before_after": after_head == after_origin == observed_head == observed_origin == freeze["head"],
         "snapshot_extra_ignored_bytes_not_claimed": True, "gate_verdict": summary["verdict"], "gate_findings": summary["findings"],
         "explicit_inspection_expectations": {"verdict": args.expected_verdict, "passed_per_leg": args.expected_passed,
             "failed_per_leg": args.expected_failed, "new_failed_nodes_each_leg": args.expected_new_failure},
@@ -368,6 +378,8 @@ assert all(getattr(case[5], name) is None for name in v2_only_fields)
         "new_case_source_skip_or_xfail_exemptions": source_case_exemptions,
         "new_case_coverage_boundary": "Unfiltered full commands, unchanged115 raw skip reasons/counts, exact88 new-source AST cases with no skip/xfail markers, and independently expected23992 passing cases per leg; the gate stores aggregated outcomes, not an individual successful-node list.",
         "independently_expected_passed_each_leg": args.expected_passed,
+        "expected_passing_count_derivation": {"accepted_preview_each_leg": 23904, "new_model_cases": 25,
+            "new_native_fee_cases": 28, "new_active_risk_reader_cases": 35, "combined_without_novel_failures": 23992},
         "pytest": per_leg, "tools": tools, "ledger_raw_sha256": sha(ledger_bytes),
         "ledger_boundary": {"git_blob_sha256": sha(git_ledger), "local_CRLF_pairs": ledger_bytes.count(b"\r\n"), "local_LF_to_Git_conversion_only": ledger_bytes.replace(b"\r\n", b"\n") == git_ledger, "raw_Git_local_equality_claimed": False, "ledger_edit_or_waiver": False},
         "prior_honest_RED_runs_retained": prior_receipts,

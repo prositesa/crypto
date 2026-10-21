@@ -1,0 +1,20 @@
+{
+  "schema": "same-r11-live-whole-gate-nonmutating-timing-observation-v1",
+  "scope": "Read-only docker stats and stdlib /proc process metadata; no product/test imports, raw test log inspection, source changes, timeout changes or rerun.",
+  "host_reported_utc": "2026-10-21 17:52:30 UTC",
+  "prior_clock_tool_utc": "2026-10-21 15:35:17 UTC",
+  "gate": "R11-STAGE-A-CONFIG/run-0002",
+  "host_log_creation_utc_earlier_observed": "2026-10-21 15:05:24/25 UTC",
+  "docker_wall_status": "Both named test containers Up 3 hours",
+  "docker_stats": {
+    "trader-linux-slot-1": {"cpu_percent": 100.14, "memory": "825.6MiB / 4GiB"},
+    "trader-linux-slot-2": {"cpu_percent": 102.50, "memory": "793.7MiB / 4GiB"}
+  },
+  "proc_stdlib_metadata": {
+    "slot-1_pytest_pid14": {"state": "R", "cpu_seconds": 1843.69, "elapsed_seconds": 1926.94},
+    "slot-2_pytest_pid14": {"state": "R", "cpu_seconds": 1840.24, "elapsed_seconds": 1923.77}
+  },
+  "unchanged_pytest_timeout_seconds": 3600,
+  "interpretation": "Both actual pytest processes are running and consuming CPU. Linux /proc elapsed is about32minutes despite the larger host/software UTC gap. These observations do not independently establish whether suspend/resume, wall-clock adjustment or another host timing event caused that gap. No claim of identical host wall time and Linux monotonic time. Gate completion and raw/source audits remain required.",
+  "diagnostic_setup": "ps is absent from the locked runner; the two ps metadata commands exited1 without changing it. A stdlib /proc read supplied the reported metadata. No installation or runner modification."
+}

@@ -252,6 +252,32 @@ class LiquidityLimits:
     max_spread_bps: Mapping[Family, Decimal]
 
 
+_BAND_MIN_BPS: Final = 5
+_BAND_MIN_TICKS: Final = 2
+
+
+@dataclass(frozen=True, slots=True, kw_only=True)
+class BandToleranceRule:
+    """The symbolic G12 floor of five basis points and two instrument ticks.
+
+    Instrument/reference binding is required before resolving the tick term.
+    This record does not itself grant source or signing authority.
+    """
+
+    min_bps: Decimal
+    min_ticks: int
+
+    def __post_init__(self) -> None:
+        if (
+            type(self.min_bps) is not Decimal
+            or not self.min_bps.is_finite()
+            or self.min_bps != _BAND_MIN_BPS
+            or type(self.min_ticks) is not int
+            or self.min_ticks != _BAND_MIN_TICKS
+        ):
+            raise WireError("BandToleranceRule requires native finite Decimal5 and native int2")
+
+
 @dataclass(frozen=True, slots=True, kw_only=True)
 class CeilingView:
     """His ceilings and his other class-H numbers, as the safe box holds them (6.A section 2)."""
@@ -264,7 +290,7 @@ class CeilingView:
     f_v: Mapping[Venue, Decimal]
     slippage_allowance: Decimal
     m_min: Decimal
-    band_tol_bps: Decimal
+    band_tol_bps: Decimal | BandToleranceRule
     version: int
     sha256: str
     as_of_ns: int
@@ -570,6 +596,7 @@ class AttestFrame:
 RECORD_TYPES: Final = (
     LadderStep,
     LiquidityLimits,
+    BandToleranceRule,
     CeilingView,
     VenueSwitch,
     VenueSteps,

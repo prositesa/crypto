@@ -1,0 +1,65 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/risk/test_paper_fee_model.py tests/unit/ctl/test_paper_fee_wiring.py tests/unit/risk/test_owned_account_source.py tests/unit/ctl/test_stage_a_wiring.py tests/unit/risk/test_memory_store.py tests/unit/risk/test_r11_context_v2.py tests/unit/risk/test_paper_config_source.py tests/unit/ctl/test_paper_config_wiring.py tests/unit/risk/test_engine_app.py
+........................................................................ [ 28%]
+........................................................................ [ 56%]
+........................................................................ [ 84%]
+.........................................                                [100%]
+==================================== ERRORS ====================================
+___________ ERROR collecting tests/unit/ctl/test_paper_fee_wiring.py ___________
+tests/unit/ctl/test_paper_fee_wiring.py:16: in <module>
+    from tests.unit.ctl import test_paper_config_wiring as prior
+<frozen importlib._bootstrap>:1371: in _find_and_load
+    ???
+<frozen importlib._bootstrap>:1342: in _find_and_load_unlocked
+    ???
+<frozen importlib._bootstrap>:938: in _load_unlocked
+    ???
+/opt/venv/lib/python3.14/site-packages/_pytest/assertion/rewrite.py:188: in exec_module
+    exec(co, module.__dict__)
+tests/unit/ctl/test_paper_config_wiring.py:29: in <module>
+    from trader.admin.ctl import virtual_account as native
+src/trader/admin/ctl/virtual_account.py:717: in <module>
+    _NATIVE_METHODS = tuple(
+                      ^^^^^
+src/trader/admin/ctl/virtual_account.py:718: in <genexpr>
+    (kind, name, kind.__dict__[name]) for kind, names in _NATIVE_METHOD_NAMES for name in names
+                 ^^^^^^^^^^^^^^^^^^^
+E   KeyError: 'fee_rates'
+____________ ERROR collecting tests/unit/ctl/test_stage_a_wiring.py ____________
+tests/unit/ctl/test_stage_a_wiring.py:20: in <module>
+    from tests.unit.ctl import test_paper_config_wiring as prior
+<frozen importlib._bootstrap>:1371: in _find_and_load
+    ???
+<frozen importlib._bootstrap>:1342: in _find_and_load_unlocked
+    ???
+<frozen importlib._bootstrap>:938: in _load_unlocked
+    ???
+/opt/venv/lib/python3.14/site-packages/_pytest/assertion/rewrite.py:188: in exec_module
+    exec(co, module.__dict__)
+tests/unit/ctl/test_paper_config_wiring.py:29: in <module>
+    from trader.admin.ctl import virtual_account as native
+src/trader/admin/ctl/virtual_account.py:717: in <module>
+    _NATIVE_METHODS = tuple(
+                      ^^^^^
+src/trader/admin/ctl/virtual_account.py:718: in <genexpr>
+    (kind, name, kind.__dict__[name]) for kind, names in _NATIVE_METHOD_NAMES for name in names
+                 ^^^^^^^^^^^^^^^^^^^
+E   KeyError: 'fee_rates'
+_________ ERROR collecting tests/unit/ctl/test_paper_config_wiring.py __________
+tests/unit/ctl/test_paper_config_wiring.py:29: in <module>
+    from trader.admin.ctl import virtual_account as native
+src/trader/admin/ctl/virtual_account.py:717: in <module>
+    _NATIVE_METHODS = tuple(
+                      ^^^^^
+src/trader/admin/ctl/virtual_account.py:718: in <genexpr>
+    (kind, name, kind.__dict__[name]) for kind, names in _NATIVE_METHOD_NAMES for name in names
+                 ^^^^^^^^^^^^^^^^^^^
+E   KeyError: 'fee_rates'
+=========================== short test summary info ============================
+ERROR tests/unit/ctl/test_paper_fee_wiring.py - KeyError: 'fee_rates'
+ERROR tests/unit/ctl/test_stage_a_wiring.py - KeyError: 'fee_rates'
+ERROR tests/unit/ctl/test_paper_config_wiring.py - KeyError: 'fee_rates'
+257 passed, 3 errors in 39.27s
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-21T12:31:07.012607+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 127708, "steps": {"snapshot": {"exit": 0, "seconds": 11.9, "tail": "{\"files\": 966, \"directories\": 114, \"skipped\": 0}", "files": 966, "directories": 114, "skipped": 0}, "install": {"exit": 0, "seconds": 2.5, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 40.9, "tail": "", "report": {"exit_status": 1, "outcomes": {"collect": 3, "passed": 257}, "deselected": 0, "failures": [{"id": "tests/unit/ctl/test_paper_fee_wiring.py", "kind": "collect", "fingerprint": "ab798de8cc9db30710d6ca7a797e7e4436e72e56e424c88db1c988e060571f8a", "lines": ["E   KeyError: 'fee_rates'"]}, {"id": "tests/unit/ctl/test_stage_a_wiring.py", "kind": "collect", "fingerprint": "ab798de8cc9db30710d6ca7a797e7e4436e72e56e424c88db1c988e060571f8a", "lines": ["E   KeyError: 'fee_rates'"]}, {"id": "tests/unit/ctl/test_paper_config_wiring.py", "kind": "collect", "fingerprint": "ab798de8cc9db30710d6ca7a797e7e4436e72e56e424c88db1c988e060571f8a", "lines": ["E   KeyError: 'fee_rates'"]}], "skips": {}}}}}

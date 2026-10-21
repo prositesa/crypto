@@ -1,0 +1,70 @@
+{
+ "label": "R11-MODEL-FEES",
+ "head": "bcebac9d1dbd8756f92f0dba6415c750d2198fe3",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "collect: tests/unit/ctl/test_paper_fee_wiring.py",
+  "collect: tests/unit/ctl/test_stage_a_wiring.py",
+  "collect: tests/unit/ctl/test_paper_config_wiring.py"
+ ],
+ "started_utc": "2026-10-21T12:31:07.012607+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 127708,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 11.9,
+   "tail": "{\"files\": 966, \"directories\": 114, \"skipped\": 0}",
+   "files": 966,
+   "directories": 114,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.5,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 40.9,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "collect": 3,
+     "passed": 257
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/ctl/test_paper_fee_wiring.py",
+      "kind": "collect",
+      "fingerprint": "ab798de8cc9db30710d6ca7a797e7e4436e72e56e424c88db1c988e060571f8a",
+      "lines": [
+       "E   KeyError: 'fee_rates'"
+      ]
+     },
+     {
+      "id": "tests/unit/ctl/test_stage_a_wiring.py",
+      "kind": "collect",
+      "fingerprint": "ab798de8cc9db30710d6ca7a797e7e4436e72e56e424c88db1c988e060571f8a",
+      "lines": [
+       "E   KeyError: 'fee_rates'"
+      ]
+     },
+     {
+      "id": "tests/unit/ctl/test_paper_config_wiring.py",
+      "kind": "collect",
+      "fingerprint": "ab798de8cc9db30710d6ca7a797e7e4436e72e56e424c88db1c988e060571f8a",
+      "lines": [
+       "E   KeyError: 'fee_rates'"
+      ]
+     }
+    ],
+    "skips": {}
+   }
+  }
+ }
+}

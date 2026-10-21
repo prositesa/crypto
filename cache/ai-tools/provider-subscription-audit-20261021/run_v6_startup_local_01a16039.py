@@ -22,7 +22,8 @@ for path in CANDIDATE.iterdir():
 pins = {p.name: hashlib.sha256(p.read_bytes()).hexdigest() for p in SNAPSHOT.iterdir()}
 common = ["docker", "run", "--rm", "--platform", "linux/arm64", "--network", "none", "--read-only", "--memory", "1536m" if MODE == "full" else "512m", "--cap-drop", "ALL", "--security-opt", "no-new-privileges", "--tmpfs", "/tmp:rw,exec,size=268435456", "--tmpfs", "/home/tester:rw,exec,mode=0700,uid=1000,gid=1000,size=805306368", "--mount", f"type=bind,source={ROOT},target=/work,readonly"]
 if MODE == "full":
-    common += ["--mount", f"type=bind,source={ROOT.parent / 'dsh-account-router-20261021'},target=/wheel,readonly"]
+    wheel = ROOT.parent / "dsh-account-router-20261021/deepseek_harness_runtime_bin-0.2.1rc2-py3-none-manylinux_2_28_aarch64.whl"
+    common += ["--mount", f"type=bind,source={wheel},target=/wheel.whl,readonly"]
 if MODE == "windows":
     command = [sys.executable, "-I", "-S", "-B", str(CANDIDATE / "test_startup_diagnostic.py")]
 else:

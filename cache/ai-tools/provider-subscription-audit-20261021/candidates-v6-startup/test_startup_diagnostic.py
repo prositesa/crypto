@@ -591,7 +591,7 @@ class ObservationTests(unittest.TestCase):
             patch.object(
                 sampler,
                 "snapshot",
-                return_value={"available": False, "reason": "unavailable"},
+                side_effect=lambda: {"available": False, "reason": "unavailable"},
             ),
         ):
             for instant in (0, 1, 3, 7, 12, 13):

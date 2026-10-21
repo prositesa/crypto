@@ -19,6 +19,7 @@ EXPECTED_COMPAT = "b20695e0733bd577d85d53a5bdd33fc19624ce9945786b7a958eb6dfe4df5
 EXPECTED_BASELINE = "43d5c527421688ef574f4cd5cb31051d645305ff5a458a198e4317ed7525af8a"
 INITIAL_FREEZE = "11f6c03ce70d73cd1e98134d5f755632463367a298673ca884227b70ac736f55"
 INITIAL_REVIEW = "cecd593dcbc8902c9a87fffa4d06091d8e43f0d196f732c259a085ed29ac70da"
+SECOND_REVIEW = "347291c9a0a8499f27c964468fe56b1f1a00cbb70c9ebec10391d00378eb2c7d"
 ADMIN = "src/trader/admin/ctl/virtual_account.py"
 REVIEWED_ADMIN = "df25a0d0d6625d0fd29a98534a75c37242e52adb1571ca11c8a4c7742111bd35"
 CONFIG = "src/trader/risk/paper_config.py"
@@ -212,6 +213,7 @@ def main():
     compatibility_source_changes = [n for n in comparison_pins if pins.get(n) != comparison_pins[n]]
     need(set(comparison_pins) == set(pins), "original comparison exact source path set")
     prior_review = None
+    prior_second = None
     if args.scope != "initial":
         if args.scope == "ctl-repair":
             need(compatibility_source_changes == [ADMIN], "sole repair source delta is admin literal relocation", compatibility_source_changes)
@@ -241,6 +243,16 @@ def main():
         prior_run = ROOT / ".cache/linux-gate/R11-MODEL-FEES/run-0001"
         need(all(sha((prior_run / name).read_bytes()) == value for name, value in prior_review["raw_sha256"].items()),
              "retained original RED raw evidence unchanged")
+        if args.scope == "retained-repair":
+            second_bytes = (HERE / "independent-focused-review-01a15df5-run0002.json").read_bytes()
+            prior_second = json.loads(second_bytes)
+            need(sha(second_bytes) == SECOND_REVIEW and prior_second["gate_verdict"] == "RED"
+                 and prior_second["outcomes"] == {"failed": 19, "passed": 146}
+                 and prior_second["evidence_consistent"] is True and prior_second["acceptance_eligible"] is False,
+                 "retained original19 genuine source-setup failures remain honest RED")
+            second_run = ROOT / ".cache/linux-gate/R11-MODEL-FEES/run-0002"
+            need(all(sha((second_run / name).read_bytes()) == value for name, value in prior_second["raw_sha256"].items()),
+                 "retained second RED raw evidence unchanged")
     else:
         need(not compatibility_source_changes, "comparison execution source equals this launch freeze", compatibility_source_changes)
 
@@ -264,6 +276,9 @@ def main():
             "unchanged_risk_module_selectors": [n for n in SELECTORS if n not in REPAIR_SELECTORS],
             "source_deltas": {n: {"prior": comparison_pins[n], "repair": pins[n]} for n in compatibility_source_changes},
             "limitation": "257 successful risk cases are retained from the honest prior RED run, not rerun against subsequent app-private lifecycle/admin repair. Pure domain and risk helper bytes are unchanged. This restricted repair is not a single nine-module run or full gate. No failed financial setup implies a passed financial oracle."},
+        "prior_second_RED": None if prior_second is None else {
+            "independent_receipt_sha256": SECOND_REVIEW, "outcomes": prior_second["outcomes"],
+            "acceptance_eligible": False, "raw_evidence_hashes_still_exact": True},
         "original68": {"root_execution_receipt_sha256": sha(compatibility_bytes), "manifest_sha256": sha(manifest_bytes),
             "context_count": 8, "file_count": 68, "retained_files_and_reported_observed_hashes": compatibility_rows,
             "execution_source_deltas_since_comparison": compatibility_source_changes,

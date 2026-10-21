@@ -128,6 +128,9 @@ def main():
     initial = json.loads((HERE / "focused-before.json").read_bytes())
     need(sha((HERE / "focused-before.json").read_bytes()) == INITIAL_SHA, "original fee source freeze retained")
     need(pins["scripts/linux_ledger.json"] == initial["pins"]["scripts/linux_ledger.json"], "no fee ledger edit or waiver")
+    need(pins["scripts/linux_gate.py"] == initial["pins"]["scripts/linux_gate.py"], "original gate evaluator/source unchanged")
+    preview_summary = json.loads((ROOT / ".cache/linux-gate/R11-DRY-RUN/run-0002/summary.json").read_bytes())
+    need(summary["baseline_sha256"] == preview_summary["baseline_sha256"], "same previously accepted ledger baseline")
     git_ledger = git("show", f"{freeze['head']}:scripts/linux_ledger.json")
     need(json.loads(git_ledger) == ledger and ledger_bytes.replace(b"\r\n", b"\n") == git_ledger, "existing Git LF/local CRLF ledger boundary only")
 

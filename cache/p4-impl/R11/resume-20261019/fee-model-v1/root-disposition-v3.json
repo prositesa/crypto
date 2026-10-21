@@ -1,0 +1,19 @@
+{
+  "status": "ROOT_ENGINEERING_DISPOSITION_FOR_CACHE_CANDIDATES_NOT_PRODUCTION_ADOPTION",
+  "date": "2026-10-21",
+  "preserved_previous": "root-disposition-v2.json and both original proposal files remain historical",
+  "cause": "Actual test_r11_context_v2 freezes all twenty pre-v2 definition ASTs including _Policy. No test pin edit or runtime monkeypatch workaround is allowed.",
+  "replay_placement_replacement": [
+    "Preserve ALL20 frozen v1 definitions including _Policy exactly. FeeRates/RiskInputs/GatePolicy unchanged.",
+    "Keep new optional PaperFeeSelection/effectiveT tail fields only in existing EvaluationPolicy; finite existing-record codecs as previously agreed.",
+    "Put ONE optional paper_fee_model JsonObject only on EXISTING _PayloadV2, defaultNone excludedifNone. Do not add a new DTO or alter frozen _Policy.",
+    "V2capture may use existing DecisionContext.capture solely as structural legacy-shaped decision projection; preserve new model object separately in outerV2payload before expectedanswer verification.",
+    "V2_checked_answer must reconstruct complete EvaluationPolicy from basepolicy.restore plus decoded outer pair through new V2helper/public context.evaluation_policy(). Its fullpolicyhash and outercontexthash bind model metadata independently.",
+    "Raw context.payload.decision.policy is explicitly legacy projection. Native current source association must use complete context.evaluation_policy(), not rawbasepolicy.restore.",
+    "V1 is frozen legacy API and UNSUPPORTED for new model semantics. It cannot carry/replay or authorize a model-positive; no route may treat that lostmodelprojection as the new positive. Native positive commit already requires completeV2.",
+    "Module-level documentation and meaningful future tests must preserve this limit; oldv1/v2 modelabsent bytes/hashes remain exact. Older releases may reject newV2field."
+  ],
+  "all_other_root_choices_unchanged": "Localmodel untilactualstickyclose, originaleffectT notexchangeobs, wholemodeltable, fee_max_ageNone modelshape; legacyNoneclosed; rate1unusable; nohistoryreparse; nativevirtualISNOTNone(Pending+Owned) every novelexecutableentry/protection requiresactualactiveowner/modelpair; genericpresentmodelrefuses; duplicate/reduce/rejectfirst preserved.",
+  "consumer_read_audit": "Direct .policy.restore in application code not found. cash.py reads only unchanged original.policy.book_terms and rawFeeRates AFTER completeV2replay; reservations/stageA likewise consume unchanged basefields. App native association will use new completepolicy method.",
+  "allowed_now": "CACHE ONLY edits plus isolated syntax/static, no product imports/tests or tracked edits while previewfullgate held"
+}

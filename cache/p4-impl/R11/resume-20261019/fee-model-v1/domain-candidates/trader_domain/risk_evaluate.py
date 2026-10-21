@@ -20,6 +20,11 @@ from trader_domain.exchange_models import Side as OrderSide
 from trader_domain.guard_wire import CeilingKey, CeilingView, GuardFacts, encode
 from trader_domain.market_models import MAX_INT64, SessionType
 from trader_domain.market_quality import entry_gate_open
+from trader_domain.paper_config import (
+    PaperFeeSelection,
+    copy_paper_fee_selection,
+    paper_fee_model_record,
+)
 from trader_domain.risk_book import (
     BookError,
     BookTerms,
@@ -312,12 +317,13 @@ class EvaluationPolicy:
     open_move: Decimal | None = None
     gate_policy: GatePolicy | None = None
     guard_origin: GuardOrigin | None = None
+    paper_fee_selection: PaperFeeSelection | None = None
+    paper_fee_effective_at_utc_ns: int | None = None
 
     @property
     def policy_hash(self) -> str:
         """Bind every explicit policy input without hashing the derived binary EWMA lambda."""
-        return content_hash(
-            {
+        fields: dict[str, object] = {
                 "method": self.method.model_dump(exclude={"ewma_lambda"}),
                 "book_terms": {
                     "max_account_age_ns": self.book_terms.max_account_age_ns,
@@ -357,10 +363,22 @@ class EvaluationPolicy:
                 "open_move": self.open_move,
                 "gate_policy": None if self.gate_policy is None else self.gate_policy.canonical(),
                 "guard_origin": self.guard_origin,
-            }
-        )
+        }
+        if self.paper_fee_selection is not None or self.paper_fee_effective_at_utc_ns is not None:
+            fields["paper_fee_model"] = paper_fee_model_record(
+                _present(self.paper_fee_selection), _present(self.paper_fee_effective_at_utc_ns)
+            )
+        return content_hash(fields)
 
     def __post_init__(self) -> None:
+        if (self.paper_fee_selection is None) != (self.paper_fee_effective_at_utc_ns is None):
+            raise ValueError("a paper fee model requires its selection and original effect together")
+        if self.paper_fee_selection is not None:
+            selected = copy_paper_fee_selection(self.paper_fee_selection)
+            paper_fee_model_record(selected, _present(self.paper_fee_effective_at_utc_ns))
+            if self.gate_policy is not None and self.gate_policy.fee_max_age_ns is not None:
+                raise ValueError("a local fee model cannot mix with an observation-age policy")
+            object.__setattr__(self, "paper_fee_selection", selected)
         for name in (
             "intent_ttl_ns",
             "verdict_max_age_ns",
@@ -825,6 +843,24 @@ class _GateRun:
             at is not None and maximum is not None and 0 <= self.inputs.now_utc_ns - at <= maximum
         )
 
+    def model_fees_match(self) -> bool:
+        """Historical local-model consistency; native ACTIVE custody is an app obligation."""
+        selection = copy_paper_fee_selection(_present(self.policy.paper_fee_selection))
+        at = _present(self.policy.paper_fee_effective_at_utc_ns)
+        paper_fee_model_record(selection, at)
+        return (
+            self.settings.fee_max_age_ns is None
+            and selection.book is self.intent.book
+            and selection.book is self.inputs.book
+            and self.inputs.now_utc_ns >= at
+            and all(
+                row.as_of_utc_ns == at
+                and row.maker_rate == selection.maker_rate
+                and row.taker_rate == selection.taker_rate
+                for row in self.inputs.fees
+            )
+        )
+
     def system(self) -> None:
         facts = self.inputs.operating
         self.require(
@@ -977,7 +1013,13 @@ class _GateRun:
             self.require(not spec.entry_side_blocked(direction), RiskCode.SYMBOL_REDUCE_ONLY)
         fees = self.inputs.fee_rates(spec.key)
         self.require(
-            fees is not None and self.fresh(fees.as_of_utc_ns, self.settings.fee_max_age_ns),
+            fees is not None
+            and (
+                self.fresh(fees.as_of_utc_ns, self.settings.fee_max_age_ns)
+                if self.policy.paper_fee_selection is None
+                and self.policy.paper_fee_effective_at_utc_ns is None
+                else self.model_fees_match()
+            ),
             RiskCode.CALC_FAILURE,
         )
         mark = market.mark

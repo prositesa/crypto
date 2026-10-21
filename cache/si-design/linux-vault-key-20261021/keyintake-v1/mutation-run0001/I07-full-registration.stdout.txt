@@ -1,0 +1,21 @@
+SOURCE_PROOF {"path": "/tmp/I07-full-registration/src/trader_safebox/vault/vaultkey.py", "sha256": "8502d17cb971f82495ebb40c13cab55bc37b5287397fbf7c6669069eb7748a14"}
+F                                                                        [100%]
+=================================== FAILURES ===================================
+___________ test_registration_masks_raw_and_complete_tvk1_renderings ___________
+
+    def test_registration_masks_raw_and_complete_tvk1_renderings() -> None:
+        with VaultKey(_CURRENT) as key:
+            masker = Masker()
+            key.register_with(masker)
+            for value in (_CURRENT, _text(_CURRENT)):
+                for rendering in renderings(value):
+>                   assert masker.mask(f"before {rendering} after") == "before *** after"
+E                   AssertionError: assert 'before dHZrM...5QmRYQQ after' == 'before *** after'
+E                     
+E                     - before *** after
+E                     + before dHZrMS5BQUVDQXdRRkJnY0lDUW9MREEwT0R4QVJFaE1VRlJZWEdCa2FHeHdkSGg4LnE5QmRYQQ after
+
+tests/safebox/vault/test_key_intake.py:317: AssertionError
+=========================== short test summary info ============================
+FAILED ../../control::test_registration_masks_raw_and_complete_tvk1_renderings
+1 failed in 0.68s

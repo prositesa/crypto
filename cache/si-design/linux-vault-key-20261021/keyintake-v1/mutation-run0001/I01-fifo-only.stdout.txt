@@ -1,0 +1,41 @@
+SOURCE_PROOF {"path": "/tmp/I01-fifo-only/src/trader_safebox/vault/vaultkey.py", "sha256": "e31092628b22dacbf58a19a5f4e6596b45871c59c8f600a127d424ebc4a4fdaa"}
+F                                                                        [100%]
+=================================== FAILURES ===================================
+____________ test_regular_fd_is_refused_and_closed_without_reading _____________
+
+tmp_path = PosixPath('/tmp/pytest-of-tester/pytest-1/test_regular_fd_is_refused_and0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7cb8ca8f35c0>
+
+    def test_regular_fd_is_refused_and_closed_without_reading(
+        tmp_path: Path,
+        monkeypatch: pytest.MonkeyPatch,
+    ) -> None:
+        path = tmp_path / "synthetic-input"
+        path.write_bytes(_payload(_text(_CURRENT)))
+        fd = os.open(path, os.O_RDONLY)
+    
+        def forbidden_read(_fd: int, _size: int) -> bytes:
+            raise AssertionError("regular descriptor must not be read")
+    
+        with monkeypatch.context() as patch:
+            patch.setattr(os, "read", forbidden_read)
+>           intake = read_key_intake(fd)
+                     ^^^^^^^^^^^^^^^^^^^
+
+tests/safebox/vault/test_key_intake.py:112: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/trader_safebox/vault/vaultkey.py:325: in read_key_intake
+    chunk = os.read(fd, MAX_KEY_INTAKE_BYTES - len(payload))
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+_fd = 11, _size = 1024
+
+    def forbidden_read(_fd: int, _size: int) -> bytes:
+>       raise AssertionError("regular descriptor must not be read")
+E       AssertionError: regular descriptor must not be read
+
+tests/safebox/vault/test_key_intake.py:108: AssertionError
+=========================== short test summary info ============================
+FAILED ../../control::test_regular_fd_is_refused_and_closed_without_reading
+1 failed in 0.65s

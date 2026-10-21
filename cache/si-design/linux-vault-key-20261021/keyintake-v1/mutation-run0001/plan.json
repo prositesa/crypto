@@ -1,0 +1,71 @@
+{
+  "baseline_tests": [
+    "test_a_valid_current_key_is_wiped_when_next_key_parse_fails",
+    "test_already_closed_fd_and_negative_fd_give_key_missing",
+    "test_cap_filling_or_overflow_payload_never_reads_more_than_one_kib[1024]",
+    "test_cap_filling_or_overflow_payload_never_reads_more_than_one_kib[1025]",
+    "test_cap_filling_or_overflow_payload_never_reads_more_than_one_kib[2048]",
+    "test_payload_bytearray_is_wiped_after_success_and_refusal[True]",
+    "test_registration_masks_raw_and_complete_tvk1_renderings",
+    "test_regular_fd_is_refused_and_closed_without_reading",
+    "test_socket_fd_is_refused_and_closed"
+  ],
+  "mutants": [
+    {
+      "id": "I01-fifo-only",
+      "before": "if not stat.S_ISFIFO(observed.st_mode):",
+      "after": "if False:",
+      "tests": [
+        "test_regular_fd_is_refused_and_closed_without_reading"
+      ]
+    },
+    {
+      "id": "I02-close",
+      "before": "os.close(fd)",
+      "after": "pass",
+      "tests": [
+        "test_socket_fd_is_refused_and_closed"
+      ]
+    },
+    {
+      "id": "I03-fixed-cap",
+      "before": "MAX_KEY_INTAKE_BYTES: Final = 1024",
+      "after": "MAX_KEY_INTAKE_BYTES: Final = 1025",
+      "tests": [
+        "test_cap_filling_or_overflow_payload_never_reads_more_than_one_kib[1024]"
+      ]
+    },
+    {
+      "id": "I04-payload-wipe",
+      "before": "payload[:] = bytes(len(payload))",
+      "after": "payload[:] = payload",
+      "tests": [
+        "test_payload_bytearray_is_wiped_after_success_and_refusal[True]"
+      ]
+    },
+    {
+      "id": "I05-partial-key-wipe",
+      "before": "if current is not None:\n            current.wipe()",
+      "after": "if current is not None:\n            pass",
+      "tests": [
+        "test_a_valid_current_key_is_wiped_when_next_key_parse_fails"
+      ]
+    },
+    {
+      "id": "I06-raw-registration",
+      "before": "masker.add(bytes(value))",
+      "after": "pass",
+      "tests": [
+        "test_registration_masks_raw_and_complete_tvk1_renderings"
+      ]
+    },
+    {
+      "id": "I07-full-registration",
+      "before": "masker.add(_key_text(value))",
+      "after": "pass",
+      "tests": [
+        "test_registration_masks_raw_and_complete_tvk1_renderings"
+      ]
+    }
+  ]
+}

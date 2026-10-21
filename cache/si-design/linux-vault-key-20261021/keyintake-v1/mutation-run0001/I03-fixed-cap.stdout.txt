@@ -1,0 +1,21 @@
+SOURCE_PROOF {"path": "/tmp/I03-fixed-cap/src/trader_safebox/vault/vaultkey.py", "sha256": "27ca3dc129b61317cf0d6c88f45876f3aa301922712cdc9c62805d4869c75cf2"}
+F                                                                        [100%]
+=================================== FAILURES ===================================
+___ test_cap_filling_or_overflow_payload_never_reads_more_than_one_kib[1024] ___
+
+size = 1024
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x72ebe4cb35c0>
+
+    @pytest.mark.parametrize("size", [1024, 1025, 2048])
+    def test_cap_filling_or_overflow_payload_never_reads_more_than_one_kib(
+        size: int,
+        monkeypatch: pytest.MonkeyPatch,
+    ) -> None:
+        fd = _pipe(b"x" * size)
+>       assert MAX_KEY_INTAKE_BYTES == 1024
+E       assert 1025 == 1024
+
+tests/safebox/vault/test_key_intake.py:178: AssertionError
+=========================== short test summary info ============================
+FAILED ../../control::test_cap_filling_or_overflow_payload_never_reads_more_than_one_kib[1024]
+1 failed in 0.71s

@@ -1,0 +1,384 @@
+{
+  "status": "CACHE_ONLY_CANDIDATE_LOCAL_PROOFS_PASS_PENDING_INDEPENDENT_REVIEW",
+  "candidate": "candidates-v5-diagnostic",
+  "candidate_pins": {
+    "install_verified_dsh.py": "7188ab7141132a61a6e0c1341b84d608acc96ab46b43e737f742aa067cd97529",
+    "test_install_verified_dsh.py": "09f92109ce824ed8d0c844a016d35ad4d9d5c2aea89f12a252e0e567794c1e40",
+    "previous-v1-records.json": "a1fe5dbe3d2fa0d980ac71e0459c31294d0fe9c1f1e0bc678a966e28eb5dd17e"
+  },
+  "generic_actual_v4f_unchanged_sha256": "fe6ef143bb4bc8df9f7eab175fa9b013b73e90b40caa0b6a2440bc0d5420bedf",
+  "no_actual_adoption_arm_deploy_or_router_commands_by_builder": true,
+  "scope": "One explicit diagnosis recovery trial for the exact already-FAILED v1; not a claimed cause, correction or router-readiness proof.",
+  "exact_previous_pins": {
+    "job.json": {
+      "sha256": "72eec43edc850e49704ab6175ae9597fa3455967d0f3ff732239bde918febc62",
+      "size": 389,
+      "value": {
+        "job_id": "51bc48a6232e4cc1b2776b5346326a0e",
+        "owner": "verified-dsh-install-job-v1",
+        "source_name": "install_verified_dsh_v4.py",
+        "source_sha256": "fe6ef143bb4bc8df9f7eab175fa9b013b73e90b40caa0b6a2440bc0d5420bedf",
+        "started_monotonic": 418482.066899724,
+        "version": "0.2.1-rc.2",
+        "wheel_sha256": "71ed869e3e9a0e3ea398521730889d2d7e154767834165f1553755818e3f2a78",
+        "wheel_size": 96833408
+      }
+    },
+    "result.json": {
+      "sha256": "485d134ffa88ddb5d34ca69ce8263f5d881b1f547f770c5c7344441683746b00",
+      "size": 698,
+      "value": {
+        "error": "TimeoutExpired",
+        "install": null,
+        "install_budget_seconds": 900,
+        "job_id": "51bc48a6232e4cc1b2776b5346326a0e",
+        "operation": "install",
+        "owner": "verified-dsh-install-job-v1",
+        "phase": "vendor-version-help",
+        "phases": [
+          {
+            "elapsed_seconds": 0.0,
+            "phase": "platform"
+          },
+          {
+            "elapsed_seconds": 0.001,
+            "phase": "wheel-acquire"
+          },
+          {
+            "elapsed_seconds": 48.117,
+            "phase": "wheel-extract"
+          },
+          {
+            "elapsed_seconds": 470.791,
+            "phase": "vendor-version-help"
+          }
+        ],
+        "source_sha256": "fe6ef143bb4bc8df9f7eab175fa9b013b73e90b40caa0b6a2440bc0d5420bedf",
+        "status": "JOB_FAILED",
+        "verification": null,
+        "verification_budget_seconds": 90,
+        "wheel_sha256": "71ed869e3e9a0e3ea398521730889d2d7e154767834165f1553755818e3f2a78"
+      }
+    },
+    "worker.json": {
+      "sha256": "ee1ed31c649840c293434826971b00092ad3dd49853633618fa94de706903eda",
+      "size": 193,
+      "value": {
+        "identity": {
+          "boot_id": "a7c0ecc6-ddde-46d3-a545-c2ca7c480ce9",
+          "pgid": 17106,
+          "pid": 17106,
+          "sid": 17106,
+          "start_ticks": 41848206,
+          "uid": 1000
+        },
+        "job_id": "51bc48a6232e4cc1b2776b5346326a0e"
+      }
+    }
+  },
+  "changes": [
+    "New v5 diagnostic worker/job/owner namespace; fixed runtime/wheel/prefix/member pins unchanged.",
+    "Before new-job allocation and again inside install900 budget, require exact known v1 source and job/worker/result bytes, exact modes/current UID, no pending/foreign old contents, free old lock, no actual prefix/launcher. Preserve old records/source. No old PID signaling or retry.",
+    "Existing v5 job returns historical status before recovery preconditions; exclusive mkdir and original source/worker/lock identity protocols stay in force. Busy old lock yields UNKNOWN before allocation.",
+    "Version/help probes retain 15/20 seconds, original acceptance guards, 16KiB+overflow per stream, owned process-group cleanup and wait2. Fixed metadata distinguishes spawn/drain/wait/cleanup failure, including primary and cleanup error classes; captures counts/hash and reaped state without raw output/arguments/error text.",
+    "Fixed local getrusage counters before/after each probe are best effort with explicit DeadlineExpired propagation. No env, account/profile, resource file or log-content inspection.",
+    "Disable direct install/install-staged CLI bypass. No automatic retry/relaunch or oldjob takeover. Existing900/90/2/5/32KiB limits unchanged."
+  ],
+  "test_preservation": {
+    "original58_test_method_AST_exact": true,
+    "original_assertions_AST_exact": 226,
+    "required_fixture_change": "ONE seed_previous_v1(self.home) call added to old AsyncJobTests.setUp; helper seeds exact PUBLIC observed records/source inside disposable local fixture. All other original whole-test AST exact after explicitly removing this call and new helper/classes.",
+    "new_controls": [
+      "ProbeDiagnosticTests.test_cleanup_timeout_is_distinct_and_preserves_primary_failure_class",
+      "ProbeDiagnosticTests.test_direct_install_cli_cannot_bypass_recovery",
+      "ProbeDiagnosticTests.test_partial_version_then_help_timeout_is_labeled_and_private",
+      "ProbeDiagnosticTests.test_real_closed_pipes_then_wait_timeout_is_labeled_wait",
+      "ProbeDiagnosticTests.test_real_timeout_records_drain_origin_and_reaps_only_owned_child",
+      "ProbeDiagnosticTests.test_resource_helper_is_best_effort_without_import_side_effect_failure",
+      "ProbeDiagnosticTests.test_resource_helper_never_swallows_the_hard_deadline",
+      "ProbeDiagnosticTests.test_resource_unavailability_does_not_replace_the_runner_failure",
+      "RecoveryDiagnosticTests.test_busy_previous_lock_is_unknown_without_new_job_or_retry",
+      "RecoveryDiagnosticTests.test_changed_previous_source_refuses_without_allocating_job",
+      "RecoveryDiagnosticTests.test_each_pinned_previous_record_mismatch_refuses_before_new_job",
+      "RecoveryDiagnosticTests.test_either_existing_publication_is_preserved_and_refused",
+      "RecoveryDiagnosticTests.test_exact_previous_guard_reads_without_mutation_or_publication",
+      "RecoveryDiagnosticTests.test_nonempty_old_lock_and_wrong_directory_mode_refuse_before_allocation",
+      "RecoveryDiagnosticTests.test_previous_pending_or_foreign_extra_refuses_without_removal",
+      "RecoveryDiagnosticTests.test_previous_record_symlink_is_refused_and_never_followed",
+      "RecoveryDiagnosticTests.test_successful_v5_history_is_returned_even_after_prefix_exists",
+      "RecoveryDiagnosticTests.test_worker_rechecks_changed_previous_evidence_inside_budget_and_saves_failure"
+    ]
+  },
+  "validation": {
+    "linux_ARM64": "76 PASS / 0 skip",
+    "windows": "40 PASS / 36 POSIX skip",
+    "actual_CLI": {
+      "missing": {
+        "status": "JOB_FAILED",
+        "job_id": "277db3c108d049b2805ce2578355e0cf",
+        "terminal_canonical_bytes": 680,
+        "old_records_and_source_unchanged": true,
+        "duplicate_start_no_relaunch": true,
+        "HOME_unchanged": true,
+        "source_or_identity_or_downloader_injection": false,
+        "synthetic_historical_v1_fixture": true,
+        "terminal_sha256": "2b6953f2c134a07ebb2f499370f77d229b8051914e10614af16f984a960ac5c1",
+        "error": "FileNotFoundError",
+        "phase": "wheel-acquire",
+        "prefix_and_launcher_absent": true
+      },
+      "full": {
+        "status": "JOB_SUCCEEDED",
+        "job_id": "3f52a999392b47f5b3d18b8874f44cc9",
+        "terminal_canonical_bytes": 11270,
+        "old_records_and_source_unchanged": true,
+        "duplicate_start_no_relaunch": true,
+        "HOME_unchanged": true,
+        "source_or_identity_or_downloader_injection": false,
+        "synthetic_historical_v1_fixture": true,
+        "terminal_sha256": "fd3a71e93413e68d8d8cda277ac87451ebf57a1e5647bcc90729f4af9bc387c5",
+        "operations": {
+          "install": {
+            "status": "installed",
+            "elapsed_seconds": 27.435,
+            "phases": [
+              {
+                "elapsed_seconds": 0.0,
+                "phase": "recovery-preconditions"
+              },
+              {
+                "elapsed_seconds": 0.01,
+                "phase": "platform"
+              },
+              {
+                "elapsed_seconds": 0.018,
+                "phase": "wheel-acquire"
+              },
+              {
+                "elapsed_seconds": 0.791,
+                "phase": "wheel-extract"
+              },
+              {
+                "elapsed_seconds": 7.353,
+                "phase": "vendor-version-help"
+              },
+              {
+                "elapsed_seconds": 24.91,
+                "phase": "prefix-publish"
+              },
+              {
+                "elapsed_seconds": 24.915,
+                "phase": "launcher-publish"
+              },
+              {
+                "elapsed_seconds": 24.953,
+                "phase": "final-readback"
+              }
+            ],
+            "probes": [
+              {
+                "check": "version",
+                "cap_seconds": 15,
+                "effective_timeout_seconds": 15,
+                "elapsed_seconds": 3.385,
+                "status": "passed",
+                "exit": 0,
+                "stdout_bytes": 11,
+                "stderr_bytes": 0,
+                "stdout_sha256": "6312cdd7ce8f53d230d3069725a26b3e01431f2ef4d9c127f7dd42e49a61ca54",
+                "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+              },
+              {
+                "check": "help",
+                "cap_seconds": 20,
+                "effective_timeout_seconds": 20,
+                "elapsed_seconds": 14.163,
+                "status": "passed",
+                "exit": 0,
+                "stdout_bytes": 863,
+                "stderr_bytes": 0,
+                "stdout_sha256": "7c89fa93605285096f3dde71215bdc7776cafe8550c6cf85007b42ae1b8a8cef",
+                "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+              }
+            ]
+          },
+          "verification": {
+            "status": "verified",
+            "elapsed_seconds": 21.208,
+            "phases": [
+              {
+                "elapsed_seconds": 0.0,
+                "phase": "platform"
+              },
+              {
+                "elapsed_seconds": 0.001,
+                "phase": "readback-before-checks"
+              },
+              {
+                "elapsed_seconds": 2.42,
+                "phase": "vendor-version-help"
+              },
+              {
+                "elapsed_seconds": 18.73,
+                "phase": "final-readback"
+              }
+            ],
+            "probes": [
+              {
+                "check": "version",
+                "cap_seconds": 15,
+                "effective_timeout_seconds": 15,
+                "elapsed_seconds": 3.601,
+                "status": "passed",
+                "exit": 0,
+                "stdout_bytes": 11,
+                "stderr_bytes": 0,
+                "stdout_sha256": "6312cdd7ce8f53d230d3069725a26b3e01431f2ef4d9c127f7dd42e49a61ca54",
+                "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+              },
+              {
+                "check": "help",
+                "cap_seconds": 20,
+                "effective_timeout_seconds": 20,
+                "elapsed_seconds": 12.702,
+                "status": "passed",
+                "exit": 0,
+                "stdout_bytes": 863,
+                "stderr_bytes": 0,
+                "stdout_sha256": "7c89fa93605285096f3dde71215bdc7776cafe8550c6cf85007b42ae1b8a8cef",
+                "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+              }
+            ]
+          }
+        },
+        "host": {
+          "libc": "glibc 2.41",
+          "machine": "aarch64",
+          "system": "Linux"
+        }
+      }
+    },
+    "receipts": {
+      "linux-tests": {
+        "path": "installer-v5-diagnostic-linux-tests-receipt.json",
+        "sha256": "1acb8689e4f0efe12ad113ab63e13848b302287da5cfb38bb470091311b0a66f",
+        "mode": "linux-tests",
+        "image_id": "sha256:6be338f89ab4a3dff7328ad516db6cceb970f0dbf5c1e407f4ddb125bf79445e",
+        "exit": 0,
+        "seconds": 16.67,
+        "candidate_pins": {
+          "install_verified_dsh.py": "7188ab7141132a61a6e0c1341b84d608acc96ab46b43e737f742aa067cd97529",
+          "test_install_verified_dsh.py": "09f92109ce824ed8d0c844a016d35ad4d9d5c2aea89f12a252e0e567794c1e40",
+          "previous-v1-records.json": "a1fe5dbe3d2fa0d980ac71e0459c31294d0fe9c1f1e0bc678a966e28eb5dd17e"
+        },
+        "network": "none",
+        "account_mounts": false,
+        "HOME_override": false,
+        "router_commands": 0,
+        "synthetic_historical_v1_fixture": true,
+        "source_or_identity_injection_into_actual_CLI": false,
+        "stdout": "installer-v5-diagnostic-linux-tests.stdout.txt",
+        "stderr": "installer-v5-diagnostic-linux-tests.stderr.txt",
+        "raw_sha256": {
+          "installer-v5-diagnostic-linux-tests.stdout.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "installer-v5-diagnostic-linux-tests.stderr.txt": "e425242a1115619f308c82a47e2acf493a8a251a81874e3fe55052833f53433d"
+        }
+      },
+      "windows-tests": {
+        "path": "installer-v5-diagnostic-windows-tests-receipt.json",
+        "sha256": "74c2de8ed74cc60650eac97d9633d97f05643cb59f1b4eb1f2bafefbbb6d7c92",
+        "mode": "windows-tests",
+        "image_id": null,
+        "exit": 0,
+        "seconds": 2.238,
+        "candidate_pins": {
+          "install_verified_dsh.py": "7188ab7141132a61a6e0c1341b84d608acc96ab46b43e737f742aa067cd97529",
+          "test_install_verified_dsh.py": "09f92109ce824ed8d0c844a016d35ad4d9d5c2aea89f12a252e0e567794c1e40",
+          "previous-v1-records.json": "a1fe5dbe3d2fa0d980ac71e0459c31294d0fe9c1f1e0bc678a966e28eb5dd17e"
+        },
+        "network": "none",
+        "account_mounts": false,
+        "HOME_override": false,
+        "router_commands": 0,
+        "synthetic_historical_v1_fixture": true,
+        "source_or_identity_injection_into_actual_CLI": false,
+        "stdout": "installer-v5-diagnostic-windows-tests.stdout.txt",
+        "stderr": "installer-v5-diagnostic-windows-tests.stderr.txt",
+        "raw_sha256": {
+          "installer-v5-diagnostic-windows-tests.stdout.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "installer-v5-diagnostic-windows-tests.stderr.txt": "cd40b5879d86daad2556ca40e83440ad62f95ebb9aa7f88b1fa96b32c37034e7"
+        }
+      },
+      "missing": {
+        "path": "installer-v5-diagnostic-missing-receipt.json",
+        "sha256": "ab21969bd73dec8cb686433e158795a5165fa4405571d51498b388bfc2c64712",
+        "mode": "missing",
+        "image_id": "sha256:6be338f89ab4a3dff7328ad516db6cceb970f0dbf5c1e407f4ddb125bf79445e",
+        "exit": 0,
+        "seconds": 22.787,
+        "candidate_pins": {
+          "install_verified_dsh.py": "7188ab7141132a61a6e0c1341b84d608acc96ab46b43e737f742aa067cd97529",
+          "test_install_verified_dsh.py": "09f92109ce824ed8d0c844a016d35ad4d9d5c2aea89f12a252e0e567794c1e40",
+          "previous-v1-records.json": "a1fe5dbe3d2fa0d980ac71e0459c31294d0fe9c1f1e0bc678a966e28eb5dd17e"
+        },
+        "network": "none",
+        "account_mounts": false,
+        "HOME_override": false,
+        "router_commands": 0,
+        "synthetic_historical_v1_fixture": true,
+        "source_or_identity_injection_into_actual_CLI": false,
+        "stdout": "installer-v5-diagnostic-missing.stdout.txt",
+        "stderr": "installer-v5-diagnostic-missing.stderr.txt",
+        "raw_sha256": {
+          "installer-v5-diagnostic-missing.stdout.txt": "cfa600062ff2ee2a27f1819405c650e209dc7012e99606ad8780dbab7d5a1a3e",
+          "installer-v5-diagnostic-missing.stderr.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      },
+      "full": {
+        "path": "installer-v5-diagnostic-full-receipt.json",
+        "sha256": "fb171e1c45146b448ba40b38c289ffab68dfe73f4a19e4ea1fe97290fe87dd87",
+        "mode": "full",
+        "image_id": "sha256:6be338f89ab4a3dff7328ad516db6cceb970f0dbf5c1e407f4ddb125bf79445e",
+        "exit": 0,
+        "seconds": 74.672,
+        "candidate_pins": {
+          "install_verified_dsh.py": "7188ab7141132a61a6e0c1341b84d608acc96ab46b43e737f742aa067cd97529",
+          "test_install_verified_dsh.py": "09f92109ce824ed8d0c844a016d35ad4d9d5c2aea89f12a252e0e567794c1e40",
+          "previous-v1-records.json": "a1fe5dbe3d2fa0d980ac71e0459c31294d0fe9c1f1e0bc678a966e28eb5dd17e"
+        },
+        "network": "none",
+        "account_mounts": false,
+        "HOME_override": false,
+        "router_commands": 0,
+        "synthetic_historical_v1_fixture": true,
+        "source_or_identity_injection_into_actual_CLI": false,
+        "stdout": "installer-v5-diagnostic-full.stdout.txt",
+        "stderr": "installer-v5-diagnostic-full.stderr.txt",
+        "raw_sha256": {
+          "installer-v5-diagnostic-full.stdout.txt": "7cf6057298e3a709b3fdb036af09f80b5c505ed754d3a8a6565409a2b43beec0",
+          "installer-v5-diagnostic-full.stderr.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      }
+    }
+  },
+  "static_scope": "Candidate2 Ruff formatter applied. Isolated E9/F basic syntax/undefined checks passed; this is not a claim of the repository strict style/type gate for this stand-alone stdlib helper. An initial inherited project Ruff run reported760 findings, predominantly existing standalone untyped/unit-test style and project bans; it was not marked GREEN, and no repository lint rules changed.",
+  "evidence_pins": {
+    "frozen-v5-diagnostic-pins.json": "57b82212c32fcffe28695d16d3475a0e44e1b5504cc66cedd471dae3482f32b9",
+    "v5-diagnostic-ast-preservation-01a16039.json": "ae5d4702c988f58589f67d901d2ed3e8ca7f85ce586ce34102adbe8535ba6976",
+    "v5-diagnostic-recovery-design-peer-01a16039.json": "882558c6ec23f144a0d5ea91943b9f7a966a9cc4dc09331516de58b960bcb880",
+    "v5-diagnostic-recovery-preconditions-verified-01a16039.json": "fe53325fdd3c8b2ef274f27cb1f0e9d560260f99df88155b6bdc0d07b0baa495",
+    "router-v1-terminal-identity-01a16039.json": "fb475df14b41a8274e9a11660313804bdce0a5f0ba0deecddae8dd62c825b153",
+    "router-v4f-post-terminal-resources-01a16039.json": "e9dbf38570e0eaa4f79e7e255a9e23f9977f9bea727db9c571d7c9e4d3e1bbfa",
+    "run_v5_diagnostic_validation_01a16039.py": "a0d52ced5ad647e2e85d65acb88c80d57352d160b4324b52218c2aa98e14a6bf",
+    "offline_v5_diagnostic_real_job_cli_01a16039.py": "f801ea02cfe9f98b6574c494beca0ea728ebd500d06be58d967bf37ec43d45e6",
+    "build_v5_diagnostic_proof_01a16039.py": "ab9095d62d1ffdc9f2535d939069225809064ad427b84dc425211993902b3e89",
+    "build_v5_diagnostic_packet_01a16039.py": "62a96c06123f7239361ba718aad689b41ff93ab0691799ae24f5fafa059fafd7",
+    "prepare_v5_diagnostic_01a16039.py": "fe58c00584b60806ad055644f1b0d0194a664c6dcb6e8721dfd486622bd5d095"
+  },
+  "provenance_and_limits": [
+    "Historical v1 fixture is synthetic local seeding of exact independently hash-verified public router records. It does not itself establish live router authority; root's pure-read terminal identity receipt supplies that provenance.",
+    "Local actual worker CLI was exact copied candidate with no source/identity/downloader injection, no accounts, networknone, readonly filesystem except fixed tmpfs, default HOME unchanged, immutable ARM64 image6be338.",
+    "Injected runners/resource mocks/Popen wait mocks occur only in named diagnostic unit controls. They prove failure labeling/privacy and are not actual-router or successful-vendor evidence.",
+    "All oldv4f/failedrouter artifacts and originalgenericv4f remain preserved. Independent full-source/harness/raw review is still required before any adoption/arm/deploy; root owns those steps."
+  ]
+}

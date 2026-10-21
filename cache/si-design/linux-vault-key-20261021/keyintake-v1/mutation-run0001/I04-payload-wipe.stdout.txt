@@ -1,0 +1,38 @@
+SOURCE_PROOF {"path": "/tmp/I04-payload-wipe/src/trader_safebox/vault/vaultkey.py", "sha256": "b7f7b4216aa3963281a17c31d3d30f2869040a44b2f79eecbe73a3b44d679057"}
+F                                                                        [100%]
+=================================== FAILURES ===================================
+_______ test_payload_bytearray_is_wiped_after_success_and_refusal[True] ________
+
+valid = True
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7e38c7b575c0>
+
+    @pytest.mark.parametrize("valid", [False, True])
+    def test_payload_bytearray_is_wiped_after_success_and_refusal(
+        valid: bool,
+        monkeypatch: pytest.MonkeyPatch,
+    ) -> None:
+        captured: list[bytearray] = []
+        real_parse = vaultkey._parse_intake
+    
+        def capture(payload: bytearray) -> KeyIntake:
+            captured.append(payload)
+            return real_parse(payload)
+    
+        payload = _payload(_text(_CURRENT)) if valid else b"malformed"
+        fd = _pipe(payload)
+        with monkeypatch.context() as patch:
+            patch.setattr(vaultkey, "_parse_intake", capture)
+            intake = read_key_intake(fd)
+        _closed(fd)
+        try:
+            assert len(captured) == 1
+>           assert captured[0] == bytes(len(payload))
+E           AssertionError: assert bytearray(b'c...dXA\nnext=\n') == b'\x00\x00\x0...0\x00\x00\x00'
+E             
+E             At index 0 diff: 99 != 0
+E             Use -v to get more diff
+
+tests/safebox/vault/test_key_intake.py:260: AssertionError
+=========================== short test summary info ============================
+FAILED ../../control::test_payload_bytearray_is_wiped_after_success_and_refusal[True]
+1 failed in 0.66s

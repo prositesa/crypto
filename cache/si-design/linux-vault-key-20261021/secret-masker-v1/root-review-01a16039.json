@@ -1,0 +1,39 @@
+{
+  "status": "CLEAR_PORTABLE_CACHE_FOUNDATION_SOURCE_REUSE_AND_RUNTIME",
+  "packet_sha256": "de8b92c6fc5815073fdd30f090dcb1cdd1637f8b3ff7b27dfdb6b7988d59af28",
+  "all9_candidate_pins_exact": true,
+  "all4_production_AST_exact_except_own_namespace_and_docstrings": true,
+  "retained_test_function_AST_independently_exact_except_own_namespace_and_docstrings": true,
+  "evidence_raw_pins_exact": true,
+  "audit_repair": "First read-only audit stopped at test_secret monkeypatch string pointing at the new owned namespace. Corrected only namespace string normalization and scanner proof origin/target mapping; no candidate or runtime evidence changed or rerun.",
+  "runtime": [
+    {
+      "run": "run0001",
+      "leg": "A",
+      "machine": "x86_64",
+      "cases": 125
+    },
+    {
+      "run": "run0001",
+      "leg": "B",
+      "machine": "x86_64",
+      "cases": 125
+    },
+    {
+      "run": "run0003",
+      "leg": "A",
+      "machine": "aarch64",
+      "cases": 125
+    },
+    {
+      "run": "run0003",
+      "leg": "B",
+      "machine": "aarch64",
+      "cases": 125
+    }
+  ],
+  "final_statics_all0": true,
+  "review": "Read Secret/scrub behavior and exact scanner/errors AST. No new blocker in namespace-only port. Existing variable-length Secret copies the actual buffer before emptiness check; it does not share the former exact32 VaultKey length flaw.",
+  "bounds": "Registered renderings only, immutable Masker needles, best-effort owned-buffer wiping. No caller-memory/arbitrary transformation isolation guarantee.",
+  "not_accepted": "No actual source/MANIFEST adoption, frozen-boundary/whole SI3 gate, root migration, FIFO, encryption/storage/mail/runtime acceptance."
+}

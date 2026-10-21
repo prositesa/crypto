@@ -1,0 +1,26 @@
+SOURCE_PROOF {"path": "/tmp/I02-close/src/trader_safebox/vault/vaultkey.py", "sha256": "c1eb0a19b2ba5c4199ed2b078a82f3220621a4f61dc8613a11407896ab1c45ad"}
+F                                                                        [100%]
+=================================== FAILURES ===================================
+_____________________ test_socket_fd_is_refused_and_closed _____________________
+
+    def test_socket_fd_is_refused_and_closed() -> None:
+        first, second = socket.socketpair()
+        with second:
+            fd = first.detach()
+            intake = read_key_intake(fd)
+>       _closed(fd)
+
+tests/safebox/vault/test_key_intake.py:122: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+fd = 11
+
+    def _closed(fd: int) -> None:
+>       with pytest.raises(OSError, match=rf"\[Errno {errno.EBADF}\]") as caught:
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE OSError
+
+tests/safebox/vault/test_key_intake.py:58: Failed
+=========================== short test summary info ============================
+FAILED ../../control::test_socket_fd_is_refused_and_closed - Failed: DID NOT ...
+1 failed in 0.67s

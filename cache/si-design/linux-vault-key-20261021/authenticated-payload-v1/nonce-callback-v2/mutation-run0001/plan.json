@@ -1,0 +1,84 @@
+{
+  "baseline_tests": [
+    "test_all_bits_of_generation_time_nonce_body_authenticate[32-40]",
+    "test_documented_physical_mib_limit_includes_header_and_tag_before_nonce",
+    "test_empty_candidates_missing_unmatched_id_wrong_and_neither_authenticates_a_cause",
+    "test_independent_fixed_offset_header_and_ciphertext_golden",
+    "test_nonce_callback_cannot_replace_validated_id_or_dispatch_payload_to_donor",
+    "test_success_calls_nonce_once_and_callback_error_loses_text_and_context"
+  ],
+  "mutants": [
+    {
+      "id": "E01-seal-AAD",
+      "before": "chosen_index.encrypt(nonce, payload, header)",
+      "after": "chosen_index.encrypt(nonce, payload, b\"\")",
+      "tests": [
+        "test_independent_fixed_offset_header_and_ciphertext_golden"
+      ]
+    },
+    {
+      "id": "E02-open-AAD",
+      "before": "aad, body = data[:HEADER_BYTES], data[HEADER_BYTES:]",
+      "after": "aad, body = data[:HEADER_BYTES - 1], data[HEADER_BYTES:]",
+      "tests": [
+        "test_independent_fixed_offset_header_and_ciphertext_golden"
+      ]
+    },
+    {
+      "id": "E03-authentication-bypass",
+      "before": "plaintext = candidate.index.decrypt(header.nonce, body, aad)",
+      "after": "plaintext = body[:-_TAG_BYTES]",
+      "tests": [
+        "test_all_bits_of_generation_time_nonce_body_authenticate[32-40]"
+      ]
+    },
+    {
+      "id": "E04-physical-tag-cap",
+      "before": "len(payload) <= MAX_FILE_BYTES - HEADER_BYTES - _TAG_BYTES",
+      "after": "len(payload) <= MAX_FILE_BYTES - HEADER_BYTES",
+      "tests": [
+        "test_documented_physical_mib_limit_includes_header_and_tag_before_nonce"
+      ]
+    },
+    {
+      "id": "E05-header-nonce",
+      "before": "now_ns,\n                    nonce,\n                    body_len,",
+      "after": "now_ns,\n                    bytes(_NONCE_BYTES),\n                    body_len,",
+      "tests": [
+        "test_independent_fixed_offset_header_and_ciphertext_golden"
+      ]
+    },
+    {
+      "id": "E06-key-id-routing",
+      "before": "if candidate.key_id == header.key_id:",
+      "after": "if True:",
+      "tests": [
+        "test_empty_candidates_missing_unmatched_id_wrong_and_neither_authenticates_a_cause"
+      ]
+    },
+    {
+      "id": "E07-foreign-context",
+      "before": "except Exception:  # noqa: BLE001 -- Refuse foreign callback/crypto text without context.\n        result = None",
+      "after": "except Exception:  # Unsafe regression: raise inside foreign handler.\n        raise VaultUnavailableError(\"vault payload seal refused\")",
+      "tests": [
+        "test_success_calls_nonce_once_and_callback_error_loses_text_and_context"
+      ]
+    },
+    {
+      "id": "E08-nonce-source-once",
+      "before": "nonce = nonce_source(_NONCE_BYTES)",
+      "after": "nonce = nonce_source(_NONCE_BYTES)\n            nonce = nonce_source(_NONCE_BYTES)",
+      "tests": [
+        "test_success_calls_nonce_once_and_callback_error_loses_text_and_context"
+      ]
+    },
+    {
+      "id": "E09-exact-old8d7-callback-donation",
+      "before": "\"\"\"Authenticate the documented header and opaque bytes; no JSON or storage API.\n\nOwner: linux-design/result.json research[1] sections5/7/11; SI3/L6 cache slice.\nThe existing pure parser and Subkeys remain byte-identical. Crypto placement and\nthe old fileformat-only import/grant wording need review before actual adoption.\nTW2 remains closed; Pydantic/index encoding decisions are explicitly deferred.\n\nSuccessful open authenticates header plus opaque payload under a supplied AEAD.\nIt proves no index schema, entry namespace, signing authority or runtime state.\nUnmatched untrusted key-id means KEY_WRONG, not evidence of a particular cause.\nThe library returns immutable plaintext and owns opaque keys; no secure-memory\nor wiping guarantee is made for those or caller-owned bytes.\n\"\"\"\n\nfrom collections.abc import Callable\nfrom typing import NoReturn, TypeGuard\n\nfrom cryptography.exceptions import InvalidTag\nfrom cryptography.hazmat.primitives.ciphers.aead import AESGCM\n\nfrom trader_safebox.vault.errors import (\n    VaultFileCorruptError,\n    VaultFormatError,\n    VaultKeyMissingError,\n    VaultKeyWrongError,\n    VaultUnavailableError,\n)\nfrom trader_safebox.vault.fileformat import (\n    _HEADER,\n    AEAD_AES_256_GCM,\n    FORMAT_VERSION,\n    HEADER_BYTES,\n    KDF_HKDF_SHA256,\n    MAGIC,\n    MAX_FILE_BYTES,\n    VaultHeader,\n    read_header,\n)\nfrom trader_safebox.vault.subkeys import Subkeys\n\n_NONCE_BYTES = 12\n_TAG_BYTES = 16  # AESGCM's fixed authentication tag, not a new parser minimum.\n_KEY_ID_BYTES = 16\n_UINT64_MAX = 2**64 - 1\n\n\ndef _valid_subkeys(value: object) -> TypeGuard[Subkeys]:\n    return (\n        type(value) is Subkeys\n        and type(value.key_id) is bytes\n        and len(value.key_id) == _KEY_ID_BYTES\n        and type(value.index) is AESGCM\n        and type(value.entry) is AESGCM\n        and value.index is not value.entry\n    )\n\n\ndef _uint64(value: object) -> TypeGuard[int]:\n    return type(value) is int and 0 <= value <= _UINT64_MAX\n\n\ndef _callable(value: object) -> bool:\n    return callable(value)\n\n\ndef _refuse_open(problem: str) -> NoReturn:\n    error = {\n        \"KEY_MISSING\": VaultKeyMissingError,\n        \"KEY_WRONG\": VaultKeyWrongError,\n        \"FORMAT_UNSUPPORTED\": VaultFormatError,\n        \"FILE_CORRUPT\": VaultFileCorruptError,\n    }.get(problem)\n    if error is None:\n        raise VaultUnavailableError(\"vault payload open refused\")\n    raise error\n\n\ndef seal_payload(\n    subkeys: Subkeys,\n    payload: bytes,\n    generation: int,\n    now_ns: int,\n    nonce_source: Callable[[int], bytes],\n) -> bytes:\n    \"\"\"Seal opaque native bytes with the exact64-byte header as AAD.\n\n    The existing1MiB physical cap includes header64 and algorithm tag16 before\n    nonce/encryption. The explicit source is called once for12 bytes. No nonce\n    reuse, generation minimum, clock or persistence policy is introduced.\n    \"\"\"\n    result = None\n    nonce = header = ciphertext = None\n    chosen_id = chosen_index = None\n    try:\n        if (\n            _valid_subkeys(subkeys)\n            and type(payload) is bytes\n            and _uint64(generation)\n            and _uint64(now_ns)\n            and _callable(nonce_source)\n            and len(payload) <= MAX_FILE_BYTES - HEADER_BYTES - _TAG_BYTES\n        ):\n            # The callback is external code. Keep the validated immutable id and\n            # opaque native AEAD owner; never reread a donated field after it.\n            chosen_id, chosen_index = subkeys.key_id, subkeys.index\n            nonce = nonce_source(_NONCE_BYTES)\n            if type(nonce) is bytes and len(nonce) == _NONCE_BYTES:\n                body_len = len(payload) + _TAG_BYTES\n                header = _HEADER.pack(\n                    MAGIC,\n                    FORMAT_VERSION,\n                    AEAD_AES_256_GCM,\n                    KDF_HKDF_SHA256,\n                    0,\n                    chosen_id,\n                    generation,\n                    now_ns,\n                    nonce,\n                    body_len,\n                )\n                ciphertext = chosen_index.encrypt(nonce, payload, header)\n                if type(ciphertext) is bytes and len(ciphertext) == body_len:\n                    result = header + ciphertext\n    except Exception:  # noqa: BLE001 -- Refuse foreign callback/crypto text without context.\n        result = None\n    finally:\n        del subkeys, payload, generation, now_ns, nonce_source\n        nonce = header = ciphertext = None\n        chosen_id = chosen_index = None\n    if result is None:\n        raise VaultUnavailableError(\"vault payload seal refused\")\n    return result\n\n\ndef open_payload(\n    data: bytes, candidates: tuple[Subkeys, ...]\n) -> tuple[VaultHeader, bytes, Subkeys]:\n    \"\"\"Authenticate only after the original parser and exact native tuple checks.\n\n    Empty candidates yield KEY_MISSING; no identifier match yields KEY_WRONG.\n    Matching candidates must authenticate the entire header/body or FILE_CORRUPT\n    is returned. A key-id refusal itself authenticates no metadata or cause.\n    \"\"\"\n    result = None\n    problem = \"OPEN_REFUSED\"\n    header = None\n    candidate = None\n    plaintext = body = aad = None\n    try:\n        header = read_header(data)\n        if type(candidates) is tuple and all(_valid_subkeys(item) for item in candidates):\n            if not candidates:\n                problem = \"KEY_MISSING\"\n            else:\n                problem = \"KEY_WRONG\"\n                for candidate in candidates:\n                    if candidate.key_id == header.key_id:\n                        problem = \"FILE_CORRUPT\"\n                        aad, body = data[:HEADER_BYTES], data[HEADER_BYTES:]\n                        try:\n                            plaintext = candidate.index.decrypt(header.nonce, body, aad)\n                        except InvalidTag:\n                            continue\n                        result = (header, plaintext, candidate)\n                        break\n    except VaultFormatError:\n        problem = \"FORMAT_UNSUPPORTED\"\n    except VaultFileCorruptError:\n        problem = \"FILE_CORRUPT\"\n    except Exception:  # noqa: BLE001 -- Foreign crypto/input errors must carry no raw text.\n        problem = \"OPEN_REFUSED\"\n    finally:\n        del data, candidates\n        header = candidate = None\n        plaintext = body = aad = None\n    if result is not None:\n        return result\n    _refuse_open(problem)\n",
+      "after": "\"\"\"Authenticate the documented header and opaque bytes; no JSON or storage API.\n\nOwner: linux-design/result.json research[1] sections5/7/11; SI3/L6 cache slice.\nThe existing pure parser and Subkeys remain byte-identical. Crypto placement and\nthe old fileformat-only import/grant wording need review before actual adoption.\nTW2 remains closed; Pydantic/index encoding decisions are explicitly deferred.\n\nSuccessful open authenticates header plus opaque payload under a supplied AEAD.\nIt proves no index schema, entry namespace, signing authority or runtime state.\nUnmatched untrusted key-id means KEY_WRONG, not evidence of a particular cause.\nThe library returns immutable plaintext and owns opaque keys; no secure-memory\nor wiping guarantee is made for those or caller-owned bytes.\n\"\"\"\n\nfrom collections.abc import Callable\nfrom typing import NoReturn, TypeGuard\n\nfrom cryptography.exceptions import InvalidTag\nfrom cryptography.hazmat.primitives.ciphers.aead import AESGCM\n\nfrom trader_safebox.vault.errors import (\n    VaultFileCorruptError,\n    VaultFormatError,\n    VaultKeyMissingError,\n    VaultKeyWrongError,\n    VaultUnavailableError,\n)\nfrom trader_safebox.vault.fileformat import (\n    _HEADER,\n    AEAD_AES_256_GCM,\n    FORMAT_VERSION,\n    HEADER_BYTES,\n    KDF_HKDF_SHA256,\n    MAGIC,\n    MAX_FILE_BYTES,\n    VaultHeader,\n    read_header,\n)\nfrom trader_safebox.vault.subkeys import Subkeys\n\n_NONCE_BYTES = 12\n_TAG_BYTES = 16  # AESGCM's fixed authentication tag, not a new parser minimum.\n_KEY_ID_BYTES = 16\n_UINT64_MAX = 2**64 - 1\n\n\ndef _valid_subkeys(value: object) -> TypeGuard[Subkeys]:\n    return (\n        type(value) is Subkeys\n        and type(value.key_id) is bytes\n        and len(value.key_id) == _KEY_ID_BYTES\n        and type(value.index) is AESGCM\n        and type(value.entry) is AESGCM\n        and value.index is not value.entry\n    )\n\n\ndef _uint64(value: object) -> TypeGuard[int]:\n    return type(value) is int and 0 <= value <= _UINT64_MAX\n\n\ndef _callable(value: object) -> bool:\n    return callable(value)\n\n\ndef _refuse_open(problem: str) -> NoReturn:\n    error = {\n        \"KEY_MISSING\": VaultKeyMissingError,\n        \"KEY_WRONG\": VaultKeyWrongError,\n        \"FORMAT_UNSUPPORTED\": VaultFormatError,\n        \"FILE_CORRUPT\": VaultFileCorruptError,\n    }.get(problem)\n    if error is None:\n        raise VaultUnavailableError(\"vault payload open refused\")\n    raise error\n\n\ndef seal_payload(\n    subkeys: Subkeys,\n    payload: bytes,\n    generation: int,\n    now_ns: int,\n    nonce_source: Callable[[int], bytes],\n) -> bytes:\n    \"\"\"Seal opaque native bytes with the exact64-byte header as AAD.\n\n    The existing1MiB physical cap includes header64 and algorithm tag16 before\n    nonce/encryption. The explicit source is called once for12 bytes. No nonce\n    reuse, generation minimum, clock or persistence policy is introduced.\n    \"\"\"\n    result = None\n    nonce = header = ciphertext = None\n    try:\n        if (\n            _valid_subkeys(subkeys)\n            and type(payload) is bytes\n            and _uint64(generation)\n            and _uint64(now_ns)\n            and _callable(nonce_source)\n            and len(payload) <= MAX_FILE_BYTES - HEADER_BYTES - _TAG_BYTES\n        ):\n            nonce = nonce_source(_NONCE_BYTES)\n            if type(nonce) is bytes and len(nonce) == _NONCE_BYTES:\n                body_len = len(payload) + _TAG_BYTES\n                header = _HEADER.pack(\n                    MAGIC,\n                    FORMAT_VERSION,\n                    AEAD_AES_256_GCM,\n                    KDF_HKDF_SHA256,\n                    0,\n                    subkeys.key_id,\n                    generation,\n                    now_ns,\n                    nonce,\n                    body_len,\n                )\n                ciphertext = subkeys.index.encrypt(nonce, payload, header)\n                if type(ciphertext) is bytes and len(ciphertext) == body_len:\n                    result = header + ciphertext\n    except Exception:  # noqa: BLE001 -- Refuse foreign callback/crypto text without context.\n        result = None\n    finally:\n        del subkeys, payload, generation, now_ns, nonce_source\n        nonce = header = ciphertext = None\n    if result is None:\n        raise VaultUnavailableError(\"vault payload seal refused\")\n    return result\n\n\ndef open_payload(\n    data: bytes, candidates: tuple[Subkeys, ...]\n) -> tuple[VaultHeader, bytes, Subkeys]:\n    \"\"\"Authenticate only after the original parser and exact native tuple checks.\n\n    Empty candidates yield KEY_MISSING; no identifier match yields KEY_WRONG.\n    Matching candidates must authenticate the entire header/body or FILE_CORRUPT\n    is returned. A key-id refusal itself authenticates no metadata or cause.\n    \"\"\"\n    result = None\n    problem = \"OPEN_REFUSED\"\n    header = None\n    candidate = None\n    plaintext = body = aad = None\n    try:\n        header = read_header(data)\n        if type(candidates) is tuple and all(_valid_subkeys(item) for item in candidates):\n            if not candidates:\n                problem = \"KEY_MISSING\"\n            else:\n                problem = \"KEY_WRONG\"\n                for candidate in candidates:\n                    if candidate.key_id == header.key_id:\n                        problem = \"FILE_CORRUPT\"\n                        aad, body = data[:HEADER_BYTES], data[HEADER_BYTES:]\n                        try:\n                            plaintext = candidate.index.decrypt(header.nonce, body, aad)\n                        except InvalidTag:\n                            continue\n                        result = (header, plaintext, candidate)\n                        break\n    except VaultFormatError:\n        problem = \"FORMAT_UNSUPPORTED\"\n    except VaultFileCorruptError:\n        problem = \"FILE_CORRUPT\"\n    except Exception:  # noqa: BLE001 -- Foreign crypto/input errors must carry no raw text.\n        problem = \"OPEN_REFUSED\"\n    finally:\n        del data, candidates\n        header = candidate = None\n        plaintext = body = aad = None\n    if result is not None:\n        return result\n    _refuse_open(problem)\n",
+      "tests": [
+        "test_nonce_callback_cannot_replace_validated_id_or_dispatch_payload_to_donor"
+      ]
+    }
+  ]
+}

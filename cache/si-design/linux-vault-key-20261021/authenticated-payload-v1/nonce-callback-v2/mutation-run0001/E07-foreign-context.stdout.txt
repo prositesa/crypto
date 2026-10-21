@@ -1,0 +1,38 @@
+SOURCE_PROOF {"path": "/tmp/E07-foreign-context/src/trader_safebox/vault/envelope.py", "sha256": "0c83c031f03c23e0e861d115cc7943903e114f50ed7fd9efe9818b18a8934a54"}
+F                                                                        [100%]
+=================================== FAILURES ===================================
+___ test_success_calls_nonce_once_and_callback_error_loses_text_and_context ____
+
+    def test_success_calls_nonce_once_and_callback_error_loses_text_and_context() -> None:
+        calls = []
+    
+        def source(size: int) -> bytes:
+            calls.append(size)
+            return PUBLIC_NONCE
+    
+        key = bundle()
+        data = m.seal_payload(key, PUBLIC_PAYLOAD, 7, 9, source)
+        assert calls == [12]
+        assert m.open_payload(data, (key,))[1] == PUBLIC_PAYLOAD
+    
+        def failure(_size: int) -> bytes:
+            raise RuntimeError(PUBLIC_PAYLOAD.decode())
+    
+        with pytest.raises(VaultUnavailableError, match="vault payload seal refused") as caught:
+            m.seal_payload(key, PUBLIC_PAYLOAD, 7, 9, failure)
+>       closed(caught.value)
+
+tests/safebox/vault/test_authenticated_payload.py:301: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+error = VaultUnavailableError('vault payload seal refused')
+
+    def closed(error: BaseException) -> None:
+>       assert error.__context__ is None
+E       AssertionError: assert RuntimeError('public opaque canary, not JSON') is None
+E        +  where RuntimeError('public opaque canary, not JSON') = VaultUnavailableError('vault payload seal refused').__context__
+
+tests/safebox/vault/test_authenticated_payload.py:51: AssertionError
+=========================== short test summary info ============================
+FAILED ../../control::test_success_calls_nonce_once_and_callback_error_loses_text_and_context
+1 failed in 0.53s

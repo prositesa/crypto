@@ -1,0 +1,25 @@
+SOURCE_PROOF {"path": "/tmp/E03-authentication-bypass/src/trader_safebox/vault/envelope.py", "sha256": "cbe7d526137ce33172bf93540b6232251d4a1c168bacee698b49d31bfb757306"}
+F                                                                        [100%]
+=================================== FAILURES ===================================
+_______ test_all_bits_of_generation_time_nonce_body_authenticate[32-40] ________
+
+start = 32, end = 40
+
+    @pytest.mark.parametrize(
+        ("start", "end"), [(32, 40), (40, 48), (48, 60), (64, 64 + len(PUBLIC_PAYLOAD) + 16)]
+    )
+    def test_all_bits_of_generation_time_nonce_body_authenticate(start: int, end: int) -> None:
+        key = bundle()
+        data = seal(key=key)
+        for offset in range(start, min(end, len(data))):
+            for bit in range(8):
+                changed = bytearray(data)
+                changed[offset] ^= 1 << bit
+>               with pytest.raises(VaultFileCorruptError, match="FILE_CORRUPT") as caught:
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E               Failed: DID NOT RAISE VaultFileCorruptError
+
+tests/safebox/vault/test_authenticated_payload.py:391: Failed
+=========================== short test summary info ============================
+FAILED ../../control::test_all_bits_of_generation_time_nonce_body_authenticate[32-40]
+1 failed in 0.56s

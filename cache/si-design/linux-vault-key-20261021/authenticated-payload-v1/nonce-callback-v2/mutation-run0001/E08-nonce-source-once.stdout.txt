@@ -1,0 +1,24 @@
+SOURCE_PROOF {"path": "/tmp/E08-nonce-source-once/src/trader_safebox/vault/envelope.py", "sha256": "eec4f224357d893af3d369ed0a947e31e0bbf260fba27811032046945c89b24f"}
+F                                                                        [100%]
+=================================== FAILURES ===================================
+___ test_success_calls_nonce_once_and_callback_error_loses_text_and_context ____
+
+    def test_success_calls_nonce_once_and_callback_error_loses_text_and_context() -> None:
+        calls = []
+    
+        def source(size: int) -> bytes:
+            calls.append(size)
+            return PUBLIC_NONCE
+    
+        key = bundle()
+        data = m.seal_payload(key, PUBLIC_PAYLOAD, 7, 9, source)
+>       assert calls == [12]
+E       assert [12, 12] == [12]
+E         
+E         Left contains one more item: 12
+E         Use -v to get more diff
+
+tests/safebox/vault/test_authenticated_payload.py:293: AssertionError
+=========================== short test summary info ============================
+FAILED ../../control::test_success_calls_nonce_once_and_callback_error_loses_text_and_context
+1 failed in 0.57s

@@ -1,0 +1,34 @@
+SOURCE_PROOF {"path": "/tmp/E09-exact-old8d7-callback-donation/src/trader_safebox/vault/envelope.py", "sha256": "8d7faa436429f5347fd6a130f59983bfb194f12d055001c9dba4426edb902c34"}
+F                                                                        [100%]
+=================================== FAILURES ===================================
+_ test_nonce_callback_cannot_replace_validated_id_or_dispatch_payload_to_donor _
+
+    def test_nonce_callback_cannot_replace_validated_id_or_dispatch_payload_to_donor() -> None:
+        key = bundle()
+        original = Subkeys(key.key_id, key.index, key.entry)
+        called: list[bytes] = []
+        nonce_calls: list[int] = []
+    
+        class Donor:
+            def encrypt(self, observed_nonce: bytes, plaintext: bytes, aad: bytes) -> bytes:
+                called.append(plaintext)
+                return original.index.encrypt(observed_nonce, plaintext, aad)
+    
+        def replace(size: int) -> bytes:
+            nonce_calls.append(size)
+            object.__setattr__(key, "key_id", b"Q" * 16)
+            object.__setattr__(key, "index", Donor())
+            return PUBLIC_NONCE
+    
+        data = m.seal_payload(key, PUBLIC_PAYLOAD, 7, 9, replace)
+        assert nonce_calls == [12]
+>       assert called == []
+E       AssertionError: assert [b'public opa...ry, not JSON'] == []
+E         
+E         Left contains one more item: b'public opaque canary, not JSON'
+E         Use -v to get more diff
+
+tests/safebox/vault/test_authenticated_payload.py:323: AssertionError
+=========================== short test summary info ============================
+FAILED ../../control::test_nonce_callback_cannot_replace_validated_id_or_dispatch_payload_to_donor
+1 failed in 0.56s

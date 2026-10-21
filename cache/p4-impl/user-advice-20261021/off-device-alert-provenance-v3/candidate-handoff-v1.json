@@ -1,0 +1,103 @@
+{
+  "schema": "mandatory-email-provenance-candidate-handoff/v1",
+  "at": "2026-10-21T00:33:32.433Z",
+  "status": "CACHE_CANDIDATE_FROZEN_STATIC_PASS_NOT_ADOPTED",
+  "scope": "Exactly2 existing paths; actual files unchanged by this agent. Root claim/adoption/application/Git/SYNC remain separate. No sender implementation or operational-delivery claim.",
+  "latestHumanDecision": "E-mail alerts are mandatory final-product capability. DefaultFalse remains truthful unconfigured behavior until integrated sender/setup/delivery verification; it is not an optional feature waiver.",
+  "candidateDir": "C:/Users/NSDAA/CRYPTO/.cache/p4-impl/user-advice-20261021/off-device-alert-provenance-v3/",
+  "files": [
+    {
+      "target": "src/trader/config/keys.py",
+      "candidate": "C:/Users/NSDAA/CRYPTO/.cache/p4-impl/user-advice-20261021/off-device-alert-provenance-v3/candidate/src/trader/config/keys.py",
+      "bytes": 82399,
+      "sha256": "ec9d3cc0a34350a2e2e36a817cccb531559823e50d518abb900c0683204c7664",
+      "preimage": {
+        "path": "C:/Users/NSDAA/CRYPTO/.cache/p4-impl/user-advice-20261021/off-device-alert-provenance-v3/before/src/trader/config/keys.py",
+        "sha256": "e8475a46c6357efe7667e2d2a9d8b413eea55f994de52ca919c2fb9e8a076cbd",
+        "bytes": 82409
+      }
+    },
+    {
+      "target": "docs/SECURITY.md",
+      "candidate": "C:/Users/NSDAA/CRYPTO/.cache/p4-impl/user-advice-20261021/off-device-alert-provenance-v3/candidate/docs/SECURITY.md",
+      "bytes": 119093,
+      "sha256": "8d9b0e69eb59e1d376bd201198a151f84793bb969cabb6d27f5e39ccf68412b9",
+      "preimage": {
+        "path": "C:/Users/NSDAA/CRYPTO/.cache/p4-impl/user-advice-20261021/off-device-alert-provenance-v3/before/docs/SECURITY.md",
+        "sha256": "b6e85a7078f230817fe24c36ae16330785d7fce37314da004daae9995567b479",
+        "bytes": 117427
+      }
+    }
+  ],
+  "changes": [
+    {
+      "target": "src/trader/config/keys.py",
+      "only": "Three source provenance string literals for NOTIFY_TELEGRAM_ENABLED, NOTIFY_EMAIL_ENABLED, NOTIFY_OFFPC_ACCEPTED.",
+      "preserved": "All key names,defaultFalse,class/type/annotation/allowlists/calls/definitions/schema remain unchanged. Source-provenance metadata intentionally differs; no claim that registry provenance bytes/hashes remain unchanged.",
+      "newSources": {
+        "NOTIFY_TELEGRAM_ENABLED": "20261021: required e-mail replaces Telegram",
+        "NOTIFY_EMAIL_ENABLED": "user20261021: e-mail required; P17 FN12 pending",
+        "NOTIFY_OFFPC_ACCEPTED": "legacy flag; required e-mail; no extra GO LIVE consent"
+      }
+    },
+    {
+      "target": "docs/SECURITY.md",
+      "only": "SC-T14 historical no-off-PC cell corrected plus one narrow governing notification amendment appended.",
+      "meaning": "Mandatory e-mail supersedes historical RD-Q-44 refusal/Telegram default. Linux router independent of laptop/sync. P17/FN12 safebox sender/outbox and external heartbeat remain unimplemented. Queue/provider acceptance/unknown delivery distinct, visible failures, no secrets or tamperproof audit-anchor claim; no new factor/manual launch consent/setup prompt."
+    }
+  ],
+  "staticEvidence": {
+    "ast": {
+      "path": "C:/Users/NSDAA/CRYPTO/.cache/p4-impl/user-advice-20261021/off-device-alert-provenance-v3/ast-preservation-receipt.json",
+      "sha256": "07b4133686c594da8aeb144ab97d8efefcc0b2ed1adb8f7592c808419fdf1ed8",
+      "normalizedModuleAstEqualExcept3ProvenanceLiterals": true,
+      "allOldDefinitionsSourceEqual": true,
+      "defaultFalseUnchanged": true
+    },
+    "canonicalRuff": {
+      "path": "C:/Users/NSDAA/CRYPTO/.cache/p4-impl/user-advice-20261021/off-device-alert-provenance-v3/static-receipt.json",
+      "sha256": "45c65bf887dc89fd00cf68227d0b00e8a5ab099d308e0ece9e7c9048322cc7a2",
+      "status": "PASS",
+      "exits": [
+        0,
+        0,
+        0
+      ],
+      "context": "Candidate bytes via stdin with original src/trader/config/keys.py filename; no suppressions/ignores added."
+    }
+  },
+  "preservedFirstAttempt": {
+    "path": "C:/Users/NSDAA/CRYPTO/.cache/p4-impl/user-advice-20261021/off-device-alert-provenance-v2/first-static-attempt.json",
+    "meaning": "Initial cache-path INP001 plus102-character source string and format RED retained. Final version shortens only that new string and uses original canonical filename context. First relative-shell invocation did not launch Ruff."
+  },
+  "actualBeforeAfter": {
+    "exact": true,
+    "after": [
+      {
+        "path": "src/trader/config/keys.py",
+        "sha256": "e8475a46c6357efe7667e2d2a9d8b413eea55f994de52ca919c2fb9e8a076cbd",
+        "bytes": 82409
+      },
+      {
+        "path": "docs/SECURITY.md",
+        "sha256": "b6e85a7078f230817fe24c36ae16330785d7fce37314da004daae9995567b479",
+        "bytes": 117427
+      }
+    ]
+  },
+  "priorAliasReceipt": {
+    "path": "C:/Users/NSDAA/CRYPTO/.cache/p4-impl/user-advice-20261021/compounding-20261021/latest-condensed-list-delta-review-v1.json",
+    "sha256": "fa02588eeba4f557b982fcc85423a9dab3afdbcab2a981a7abeafddf9f0c7fd6",
+    "notes": "Predates mandatory-email reaffirmation; final requirement here supersedes any optional interpretation, without changing its factual unimplemented status."
+  },
+  "notPerformed": [
+    "No actual source/docs/HANDOFF/memory edits",
+    "No product imports/runtime/pytest",
+    "No mail/notification/network sending",
+    "No Git/SYNC/router writes"
+  ],
+  "debt": [
+    "Actual sender/outbox/delivery verification and independent off-router heartbeat remain future owner work under existing P17/FN12/safebox.",
+    "Other legacy Windows/security wording is outside this2-path narrow amendment; no completed Linux migration or full security-document correction is claimed."
+  ]
+}

@@ -16,8 +16,8 @@
  "publish": true,
  "repo": "C:\\Users\\NSDAA\\CRYPTO",
  "router": {
-  "detail": "25 files",
-  "reachable": true
+  "detail": "Connection to 172.31.0.2 port 22 timed out",
+  "reachable": false
  },
  "skipped": [
   {
@@ -6964,6 +6964,11 @@
    "bytes": 2361237,
    "path": "cache/linux-gate/MERGE-1-collect/run-0002/pytest-B.log",
    "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 0,
+   "path": "cache/linux-gate/R11-CONFIGURED-BINDING-FIRSTCASE/run-0001/run.log",
+   "reason": "ChangedWhileReadingError"
   },
   {
    "bytes": 2035283,
@@ -27118,6 +27123,16 @@
   {
    "bytes": 4888,
    "path": "cache/si-design/linux-vault-key-20261021/keyintake-v1/mutation-run0001/source/tests/safebox/vault/test_secret_scan.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 4407,
+   "path": "cache/si-design/linux-vault-key-20261021/keyintake-v1/retained-wipe-oracle-v2/source/tests/safebox/vault/test_scrub.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 4888,
+   "path": "cache/si-design/linux-vault-key-20261021/keyintake-v1/retained-wipe-oracle-v2/source/tests/safebox/vault/test_secret_scan.py",
    "reason": "possible secret (private key)"
   },
   {

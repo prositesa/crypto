@@ -1,0 +1,79 @@
+{
+ "label": "R11-INITIAL-GUARD",
+ "head": "6902b2c3b7ea236594b9d7c8e9af79af10773b07",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "step pytest-B passed 0 tests, fewer than 1: the suite did not run through",
+  "failed: tests/unit/risk/test_paper_guard_source.py::test_private_diagnostic_metadata_repr_never_traverses_opaque_payload[identity-link]",
+  "failed: tests/unit/risk/test_paper_guard_source.py::test_private_diagnostic_metadata_repr_never_traverses_opaque_payload[native-storage]",
+  "failed: tests/unit/risk/test_paper_guard_source.py::test_private_diagnostic_metadata_repr_never_traverses_opaque_payload[guard-binding]",
+  "failed: tests/unit/risk/test_paper_guard_source.py::test_private_diagnostic_metadata_repr_never_traverses_opaque_payload[guard-association]"
+ ],
+ "started_utc": "2026-10-21T01:05:28.430180+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 104588,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 5.2,
+   "tail": "{\"files\": 949, \"directories\": 113, \"skipped\": 0}",
+   "files": 949,
+   "directories": 113,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.5,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 2.6,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 4
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/risk/test_paper_guard_source.py::test_private_diagnostic_metadata_repr_never_traverses_opaque_payload[identity-link]",
+      "kind": "failed",
+      "fingerprint": "0a965d89603471f9685248944eb6f1b7e251bc5f493f45cc4d47e639b59e25c6",
+      "lines": [
+       "E       RuntimeError: opaque payload repr must never run"
+      ]
+     },
+     {
+      "id": "tests/unit/risk/test_paper_guard_source.py::test_private_diagnostic_metadata_repr_never_traverses_opaque_payload[native-storage]",
+      "kind": "failed",
+      "fingerprint": "0a965d89603471f9685248944eb6f1b7e251bc5f493f45cc4d47e639b59e25c6",
+      "lines": [
+       "E       RuntimeError: opaque payload repr must never run"
+      ]
+     },
+     {
+      "id": "tests/unit/risk/test_paper_guard_source.py::test_private_diagnostic_metadata_repr_never_traverses_opaque_payload[guard-binding]",
+      "kind": "failed",
+      "fingerprint": "0a965d89603471f9685248944eb6f1b7e251bc5f493f45cc4d47e639b59e25c6",
+      "lines": [
+       "E       RuntimeError: opaque payload repr must never run"
+      ]
+     },
+     {
+      "id": "tests/unit/risk/test_paper_guard_source.py::test_private_diagnostic_metadata_repr_never_traverses_opaque_payload[guard-association]",
+      "kind": "failed",
+      "fingerprint": "0a965d89603471f9685248944eb6f1b7e251bc5f493f45cc4d47e639b59e25c6",
+      "lines": [
+       "E       RuntimeError: opaque payload repr must never run"
+      ]
+     }
+    ],
+    "skips": {}
+   }
+  }
+ }
+}

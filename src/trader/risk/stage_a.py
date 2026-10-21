@@ -45,6 +45,7 @@ class StageACapture:
     timeframe: Timeframe
     bar_clock: BarClock
     method: RiskMethod
+    instrument_references: tuple[tuple[InstrumentKey, InstrumentKey], ...] | None = None
 
 
 def _original_fields(value: BaseModel, expected: type[BaseModel]) -> dict[str, object]:
@@ -216,6 +217,24 @@ def _clock(value: BarClock, timeframe: Timeframe) -> BarClock:
     return copied
 
 
+def _references(
+    value: Mapping[InstrumentKey, InstrumentKey] | None,
+) -> tuple[tuple[InstrumentKey, InstrumentKey], ...] | None:
+    if value is None:
+        return None
+    if not isinstance(value, Mapping):
+        raise TypeError("instrument references require an original mapping or None")
+    copied: list[tuple[InstrumentKey, InstrumentKey]] = []
+    seen: set[InstrumentKey] = set()
+    for target, reference in value.items():
+        owned_target, owned_reference = _key(target), _key(reference)
+        if owned_target in seen:
+            raise ValueError("original instrument references cannot repeat an actual instrument")
+        seen.add(owned_target)
+        copied.append((owned_target, owned_reference))
+    return tuple(copied)
+
+
 def capture_stage_a_from_context(  # noqa: PLR0913 - required external anchors and originals
     context_bytes: bytes,
     *,
@@ -227,6 +246,7 @@ def capture_stage_a_from_context(  # noqa: PLR0913 - required external anchors a
     timeframe: Timeframe,
     bar_clock: BarClock,
     method: RiskMethod,
+    instrument_references: Mapping[InstrumentKey, InstrumentKey] | None = None,
 ) -> StageACapture:
     """Own actual originals, replay all anchors, derive ONCE and compare FULL outputs.
 
@@ -244,6 +264,7 @@ def capture_stage_a_from_context(  # noqa: PLR0913 - required external anchors a
         owned_series = _series(series)
         owned_rows = _decision_rows(decision_bars, timeframe)
         owned_clock = _clock(bar_clock, timeframe)
+        owned_references = _references(instrument_references)
     except AttributeError as exc:
         raise ValueError("the Stage A original graph has missing fields") from exc
     context = DecisionContextV2.from_bytes(
@@ -271,6 +292,7 @@ def capture_stage_a_from_context(  # noqa: PLR0913 - required external anchors a
         timeframe=timeframe,
         clock=owned_clock,
         method=owned_method,
+        instrument_references=None if owned_references is None else dict(owned_references),
     )
     # These are complete validated typed kernel/restore graphs. Dataclass and
     # mapping equality includes metadata omitted by derived_hash, while native
@@ -287,4 +309,5 @@ def capture_stage_a_from_context(  # noqa: PLR0913 - required external anchors a
         timeframe=timeframe,
         bar_clock=owned_clock,
         method=owned_method,
+        instrument_references=owned_references,
     )

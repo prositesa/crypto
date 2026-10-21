@@ -17,6 +17,7 @@ from hypothesis import example, given
 from hypothesis import strategies as st
 
 from tests.unit.config.support import bootstrap_text, raw_row, row, valid_bootstrap
+from tests.unit.config.test_map_keys import MAP_DEFAULTS
 from tests.unit.config.test_risk_keys import PHASE_4_DEFAULTS
 from trader.config import ConfigError, IssueKind, build_settings, default_registry, parse_bootstrap
 from trader.config import keys as k
@@ -191,6 +192,7 @@ EXPECTED_TYPES: Final[Mapping[str, type]] = MappingProxyType(
         **dict.fromkeys(_LIST_KEYS, tuple),
         **_ENUM_KEYS,
         **_PHASE_4_TYPES,
+        **{name: type(value) for name, value in MAP_DEFAULTS.items()},  # task MV2
     }
 )
 

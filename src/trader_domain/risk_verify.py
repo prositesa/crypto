@@ -234,6 +234,39 @@ class _RawGates:
         if key == self.intent.instrument_key:
             _require(mapping.reference_symbol == self.intent.reference_symbol)
 
+    def _extra_mappings(self) -> None:
+        # Mapping-only dependencies must not become entry quality/depth gates.
+        keys = {row.key for row in self.inputs.reservations}
+        keys.update(row.key for account in self.inputs.accounts for row in account.working_entries)
+        assets = {
+            pool.asset for account in self.inputs.accounts for pool in account.pools
+        } - _STABLE
+        selected: dict[str, tuple[int, Fraction, InstrumentKey]] = {}
+        for market in self.inputs.markets:
+            spec = self.inputs.instrument(market.key)
+            mapping = self.inputs.coin_mapping(market.key)
+            if (
+                spec is None
+                or market.mark is None
+                or spec.quote_asset not in _STABLE | {"USD"}
+                or mapping is None
+                or mapping.match is not CoinMatch.MATCHED
+                or mapping.coin is None
+                or mapping.reference_symbol is None
+                or mapping.multiplier not in {Decimal(10**power) for power in range(7)}
+                or (spec.quantity_unit is QuantityUnit.CONTRACT_INVERSE and mapping.multiplier != 1)
+            ):
+                continue
+            coin = mapping.coin
+            at = market.mark.as_of_utc_ns
+            price = _f(market.mark.index_price) / _f(mapping.multiplier)
+            old = selected.get(coin)
+            if old is None or at > old[0] or (at == old[0] and price < old[1]):
+                selected[coin] = (at, price, market.key)
+        keys.update(selected[asset][2] for asset in assets if asset in selected)
+        for key in keys:
+            self._mapping(key)
+
     def _quality(self) -> None:
         global_quality = self.inputs.global_quality
         maximum = self.policy.method.verdict_max_age_ms * 1_000_000
@@ -434,6 +467,7 @@ class _RawGates:
 
     def run(self) -> None:
         self._operating()
+        self._extra_mappings()
         self._quality()
         self._instrument()
         self._guard()
@@ -609,11 +643,15 @@ class _Check:
             spec = self.specs.get(market.key)
             if spec is None or market.mark is None or spec.quote_asset not in _STABLE | {"USD"}:
                 continue
+            try:
+                coin, multiplier = self._identity(spec)
+            except (ValueError, TypeError, ArithmeticError):
+                continue
             at = market.mark.as_of_utc_ns
-            price = _f(market.mark.index_price)
-            old = self.indexes.get(spec.base_asset)
+            price = _f(market.mark.index_price) / multiplier
+            old = self.indexes.get(coin)
             if old is None or at > old[0] or (at == old[0] and price < old[1]):
-                self.indexes[spec.base_asset] = (at, price)
+                self.indexes[coin] = (at, price)
         account = next(item for item in self.inputs.accounts if item.venue_id is self.venue)
         self.held = next(
             (p for p in account.positions if p.key == self.intent.instrument_key), None
@@ -632,6 +670,20 @@ class _Check:
         self.direction = direction
         self.side = _sign(direction)
         return account
+
+    def _identity(self, spec: InstrumentRiskSpec) -> tuple[str, Fraction]:
+        # Independent of the evaluator/book helpers: original mapping only.
+        mapping = _known(self.inputs.coin_mapping(spec.key))
+        _require(mapping.match is CoinMatch.MATCHED)
+        coin = _known(mapping.coin)
+        _require(mapping.reference_symbol is not None)
+        multiplier = _f(mapping.multiplier)
+        _require(multiplier in {Fraction(10**power) for power in range(7)})
+        _require(spec.quantity_unit is not QuantityUnit.CONTRACT_INVERSE or multiplier == 1)
+        return coin, multiplier
+
+    def _coin(self, spec: InstrumentRiskSpec) -> str:
+        return self._identity(spec)[0]
 
     def _fresh(self, at: int, age: int | None) -> bool:
         return age is not None and age >= 0 and 0 <= self.inputs.now_utc_ns - at <= age
@@ -668,7 +720,7 @@ class _Check:
         q = _f(quantity)
         n = self._size(spec, q, price)
         fee = max(_ZERO, _f(self.fees[spec.key].taker_rate))
-        move = _f(self.policy.book_terms.stress_moves[(spec.base_asset, side)])
+        move = _f(self.policy.book_terms.stress_moves[(self._coin(spec), side)])
         risk = n * move
         if stop is not None and sign * (price - _f(stop)) > 0:
             if spec.quantity_unit is QuantityUnit.CONTRACT_INVERSE:
@@ -691,10 +743,10 @@ class _Check:
         return _Row(
             spec.key,
             spec.venue_id,
-            spec.base_asset,
+            self._coin(spec),
             spec.family,
             sectors,
-            self._cluster(spec.base_asset),
+            self._cluster(self._coin(spec)),
             _up(n),
             delta,
             _up(risk),
@@ -1164,8 +1216,8 @@ class _Check:
             reference = _f(_known(self.held).entry_price) if self.management else self.price
             delta *= self._usd(self.spec.margin_asset, Fraction(1)) / reference
         same = [r for r in rows if r.key == self.spec.key]
-        coin = [r for r in rows if r.coin == self.spec.base_asset]
-        cluster = self._cluster(self.spec.base_asset)
+        coin = [r for r in rows if r.coin == self._coin(self.spec)]
+        cluster = self._cluster(self._coin(self.spec))
         sectors = (
             (self.spec.underlying_type.value,)
             if self.spec.family is ContractFamily.TRADIFI_PERPETUAL
@@ -1206,7 +1258,7 @@ class _Check:
                 sum((r.risk for r in rows if sector in r.sectors), _ZERO) + loss
                 <= _f(limit.max_sector_risk_fraction) * self.equity
             )
-        move = _f(self.policy.book_terms.stress_moves[(self.spec.base_asset, self.direction)])
+        move = _f(self.policy.book_terms.stress_moves[(self._coin(self.spec), self.direction)])
         stress = n * min(move, Fraction(1, self.leverage)) + self.fee * n
         _require(
             sum((r.stress for r in same), _ZERO) + stress
@@ -1229,9 +1281,9 @@ class _Check:
         exposure: dict[str, Fraction] = {}
         for row in rows:
             exposure[row.coin] = exposure.get(row.coin, _ZERO) + row.delta
-        exposure[self.spec.base_asset] = exposure.get(self.spec.base_asset, _ZERO) + delta
+        exposure[self._coin(self.spec)] = exposure.get(self._coin(self.spec), _ZERO) + delta
         _require(self._cvar(exposure) <= _f(limit.max_portfolio_cvar_fraction) * self.equity)
-        own_collateral = collateral.get(self.spec.base_asset, _ZERO)
+        own_collateral = collateral.get(self._coin(self.spec), _ZERO)
         if not self.management and own_collateral * delta > 0:
             _require(
                 abs(own_collateral + delta) <= _f(limit.max_coin_collateral_fraction) * self.equity
@@ -1545,7 +1597,7 @@ class _Check:
         n = self._size(self.spec, self.q, self.price)
         margin_used = sum((row.margin for row in rows), _ZERO)
         held_stress = sum((row.stress for row in rows if row.key == self.spec.key), _ZERO)
-        move = _f(self.policy.book_terms.stress_moves[(self.spec.base_asset, self.direction)])
+        move = _f(self.policy.book_terms.stress_moves[(self._coin(self.spec), self.direction)])
         guard, ceiling = self.policy.guard, self.policy.ceiling
         if not (guard is not None):
             raise ValueError("missing independently required fact")

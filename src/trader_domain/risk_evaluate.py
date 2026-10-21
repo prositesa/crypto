@@ -31,7 +31,10 @@ from trader_domain.risk_book import (
     book_metrics,
     cap_candidate,
     cap_headroom,
+    coin_price_sources,
+    coin_prices,
     equity_for_sizing,
+    instrument_coin,
 )
 from trader_domain.risk_ceilings import (
     FenceFormCase,
@@ -901,7 +904,17 @@ class _GateRun:
             self.require(facts.state.value == "ACTIVE", RiskCode.VENUE_NOT_ACTIVE)
 
     def mappings(self) -> None:
-        for key in sorted(self.keys):
+        keys = (
+            self.keys
+            | {row.key for row in self.inputs.reservations}
+            | {row.key for account in self.inputs.accounts for row in account.working_entries}
+        )
+        assets = {pool.asset for account in self.inputs.accounts for pool in account.pools}
+        prices = coin_price_sources(self.inputs)
+        keys.update(
+            prices[asset] for asset in assets - {"USDT", "USDC", "USD1", "U"} if asset in prices
+        )
+        for key in sorted(keys):
             mapping = self.inputs.coin_mapping(key)
             if mapping is None:
                 self.codes.add(RiskCode.INSTRUMENT_UNMAPPED)
@@ -2015,17 +2028,13 @@ class _EntryCase:
         """Convert liabilities without first discarding fractions of a money quantum."""
         if asset in {"USDT", "USDC", "USD1", "U"}:
             return Fraction(amount)
-        rows = [
-            (row.mark.as_of_utc_ns, row.mark.index_price)
-            for row in self.inputs.markets
-            if row.mark is not None
-            and (spec := self.inputs.instrument(row.key)) is not None
-            and spec.base_asset == asset
-        ]
-        _require(bool(rows))
-        at, index = min(rows, key=lambda row: (-row[0], row[1]))
-        _require(0 <= self.inputs.now_utc_ns - at <= self.policy.book_terms.max_price_age_ns)
-        return Fraction(amount) * Fraction(index)
+        price = _present(coin_prices(self.inputs).get(asset))
+        _require(
+            0
+            <= self.inputs.now_utc_ns - price.as_of_utc_ns
+            <= self.policy.book_terms.max_price_age_ns
+        )
+        return Fraction(amount) * Fraction(price.index_price)
 
     def _reservations(self) -> tuple[Decimal, Decimal, frozenset[InstrumentKey]]:
         risk, gap = Fraction(0), Fraction(0)
@@ -2222,7 +2231,8 @@ class _EntryCase:
             (
                 Fraction(row.delta)
                 for row in self.all_exposures
-                if row.kind is ExposureKind.COLLATERAL and row.underlying == self.spec.base_asset
+                if row.kind is ExposureKind.COLLATERAL
+                and row.underlying == instrument_coin(self.inputs, self.spec)
             ),
             Fraction(0),
         )
@@ -2240,7 +2250,7 @@ class _EntryCase:
             self.derived.cvar_model,
             self.metrics.cvar_exposures,
             CvarCandidate(
-                coin=self.spec.base_asset,
+                coin=instrument_coin(self.inputs, self.spec),
                 side=self.side,
                 unit_notional=candidate.unit.delta.copy_abs(),
                 step=self.step,

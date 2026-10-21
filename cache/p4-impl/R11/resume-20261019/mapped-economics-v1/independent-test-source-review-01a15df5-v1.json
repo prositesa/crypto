@@ -1,0 +1,21 @@
+{
+  "schema": "same-r11-mapped-economics-independent-test-source-review-v1",
+  "status": "FINAL_ACTUAL_TEST_SOURCE_REVIEW_CLOSED_RUNTIME_RESULTS_SEPARATE",
+  "reviewer": "/root/r11_next_review",
+  "path": "tests/unit/risk/test_mapped_economics.py",
+  "sha256": "f13e446556cf270a19aedb3c49022925852ba73659147fe2fdc60e6a025a7d91",
+  "tracked_edits": 0,
+  "tests_run_by_reviewer": 0,
+  "reviewed_evidence": [
+    "Existing family_support, book_support, input_support and engine_support fixtures are imported directly. Read relevant original helpers; git diff --numstat for all four is empty. No production/helper monkeypatch, manufactured GateReport PASS or replaced verifier supplies the new positive results.",
+    "Explicit Fraction/native-dollar oracles check POSITION/WORKING_ENTRY/RESERVATION all group to SHIB with $700 gross, $7 open risk and $210 stress; BASE wrapped unit and CONTRACT_LINEAR 1000-coin contract retain the same $100 order notional. No double multiplier is credited.",
+    "Price-source controls check canonical per-coin index before lower-price tie selection, actual freshness timestamp preference and hostile ambient Decimal context. Canonical SHIB wallet valuation is separated from unavailable raw1000SHIB wallet translation.",
+    "Positive wrapped entry and independent verification succeed before adverse changes; nonflat shared coin boundary is $2400 existing plus $100 new at the $2500 underlying cap. The resealed .001-native-unit increment is explicitly $2500.10 while requested size has slack; independent verification refuses it. Verdict/approval input and verdict hashes are rebound where appropriate, avoiding trivial stale-seal false credit.",
+    "Corrected MAP-AGE-01 tests now call actual evaluate and independent verify, with genuine positive approval/verification before changing only working/reservation or selected index-only mapping timestamps. The negative verifier candidate is resealed against the changed canonical RiskInputs. They no longer demand an invented age policy from pure BookTerms APIs.",
+    "Unsupported multiplier2/1000.5 and inverse multiplier1000 raw-gate controls establish a real open/approved baseline before mutation and assert existing INSTRUMENT_UNMAPPED plus independent refusal. Unit1 inverse positive retains $100 native notional/delta.",
+    "Unused missing/unmatched/conflicted/invalid/future index-only source controls retain a valid wrapped approval and independent verification, demonstrating that unrelated sources do not become broad quality/depth gates. Standalone empty-map compatibility is explicitly tested with original raw names and units."
+  ],
+  "fixture_scope": "These are explicit synthetic L0 risk/guard snapshots using existing family constructors. They prove finite arithmetic, grouping and raw gate behavior; they do not prove native source custody, real exchange fees, durable restoration or admission. Guard/source lifecycle must not be inferred from their positive ordinary evaluation.",
+  "finding": "No remaining actionable test-source finding after the freshness-test correction. Original runtime RED/current focused GREEN/static/Linux results are owned and must be audited separately by root; this receipt does not execute or independently verify those reported counts.",
+  "source_review": "independent-source-review-01a15df5-v3.json pins the actual3 production sources reviewed. FullR11/effective18P/FeeSource/nativeENTRY/durableorders remain incomplete."
+}

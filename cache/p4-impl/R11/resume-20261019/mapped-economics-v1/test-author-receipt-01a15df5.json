@@ -1,0 +1,54 @@
+{
+  "reviewer": "Codex multiplier_review subagent, session 01a15df5-6257-7fc3-afe6-b80353d44d12",
+  "date": "2026-10-21",
+  "owned_tracked_path": "tests/unit/risk/test_mapped_economics.py",
+  "original_red_recovery": {
+    "path": "recovery-initial-10case.py",
+    "method": "Recovered the full initial source from this subagent's authoring apply_patch tool call, then compared SHA256 to the independent BEFORE-launch freeze original-before.json for run-0001. This was a recovery after editing, not a contemporaneous saved copy.",
+    "run0001_expected_sha256": "01668ceea318ea560c71efa741cf9a6a12030a4097a3d1a10ee89c31ef21df47",
+    "recovered_sha256": "01668ceea318ea560c71efa741cf9a6a12030a4097a3d1a10ee89c31ef21df47",
+    "exact_hash_match": true,
+    "bytes": 10541,
+    "comparison_tool_chunk": "3b25b0",
+    "original_run": ".cache/linux-gate/R11-MAPPED-ECONOMICS/run-0001",
+    "observed_original_outcome": "9 failed / 1 passed, Linux Python 3.14.8. Original failures are canonical identity/stress, index key split, both public wrapped evaluation cases, and four missing/unmatched/conflicting/invalid-multiplier fallbacks. The original collateral hostile-context case passed because a separate unwrapped price source existed."
+  },
+  "discarded_test_design": {
+    "path": "discarded-pure-book-freshness-controls.py",
+    "status": "Excerpt recovered from authoring tool call, not a byte-identical historical whole-file snapshot.",
+    "mistake": "Initially added stale/future mapping assertions directly against book_exposures/equity_for_sizing. Those pure APIs do not receive GatePolicy.instrument_max_age_ns; BookTerms mapping-age enforcement would invent policy. Corrected before executing this expanded version.",
+    "replacement": "Final working/reservation and distinct ETH collateral-only pricing tests first prove actual evaluate and independently verify a positive case, then mutate only mapping time and reseal inputs/verdict/approval hashes. They enforce the existing actual gate policy."
+  },
+  "observed_native_validation": [
+    {
+      "command": ".venv/Scripts/python.exe -I -m pytest tests/unit/risk/test_mapped_economics.py -q --tb=short",
+      "chunk_id": "df9c8b",
+      "exit_code": 0,
+      "stdout": "..........................                                               [100%]\n26 passed in 0.91s\n",
+      "version": "After freshness fixture correction; before final raw gate grammar cases."
+    },
+    {
+      "command": ".venv/Scripts/python.exe -I -m ruff check tests/unit/risk/test_mapped_economics.py",
+      "chunk_id": "a810e3",
+      "exit_code": 0,
+      "stdout": "All checks passed!\n"
+    },
+    {
+      "command": ".venv/Scripts/python.exe -I -m mypy --strict tests/unit/risk/test_mapped_economics.py",
+      "chunk_id": "1d84ab",
+      "exit_code": 0,
+      "stdout": "Success: no issues found in 1 source file\n"
+    },
+    {
+      "command": ".venv/Scripts/python.exe -I -m pytest tests/unit/risk/test_mapped_economics.py -q --tb=short",
+      "chunk_id": "786121",
+      "exit_code": 0,
+      "stdout": ".............................                                            [100%]\n29 passed in 0.94s\n",
+      "version": "Final 29-case file frozen for root Linux runs."
+    }
+  ],
+  "validation_receipt_method": "These are faithful transcriptions of already observed tool outputs and chunk identifiers, not newly rerun output files. Root retains authoritative Linux raw logs. An initial C:/Python314/python.exe pytest attempt had no pytest module, and is infra only, not a RED test result. Initial mypy diagnostic errors on tuple inference and Optional assignment were repaired before the final static/29-case validation.",
+  "final_cases": 29,
+  "source_edits": "None by this subagent. Root owns the three source files; another reviewer audits them independently.",
+  "freeze": "The tracked test file is held unchanged after final native validation until root releases the Linux focused/full gate freeze."
+}

@@ -1,0 +1,30 @@
+{
+  "status": "Rearmed exact reviewed source; after adds only -S to suppress global site",
+  "all_prior_entries_and_settings_preserved": true,
+  "entry": {
+    "name": "dsh_runtime_verified_rc2",
+    "src": "cache/ai-tools/provider-subscription-audit-20261021/install_verified_dsh.py",
+    "dst": "/home/trader/ai-setup/install_verified_dsh.py",
+    "mode": "0644",
+    "test": {
+      "cwd": "cache/ai-tools/provider-subscription-audit-20261021",
+      "argv": [
+        "{python}",
+        "-I",
+        "-B",
+        "test_install_verified_dsh.py"
+      ]
+    },
+    "after": [
+      "/usr/local/bin/python3",
+      "-I",
+      "-S",
+      "/home/trader/ai-setup/install_verified_dsh.py",
+      "--install"
+    ],
+    "restart": null
+  },
+  "manifest_sha256": "6a4ccb66d9722d1f175fdddb122ef1cfd7d94262b17d0d9ea9dae3214cf619a0",
+  "readiness_evidence": "router-no-site-ready-check.json",
+  "root_cause": "UNPROVED; no assertion that site caused previous network/exec timeouts"
+}

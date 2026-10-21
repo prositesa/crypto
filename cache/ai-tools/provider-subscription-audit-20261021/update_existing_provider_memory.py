@@ -36,6 +36,12 @@ real retainedwheel offline install+native renameat2+readback PASS49.358s; peer r
 163f73. Original v1 HOLD and failed attempts preserved. One additive manifest entry,
 all prior entries/settings retained; first selected deploy blocked by sync lock, then
 readback confirmed installer absent. Normal retry only after lock disappeared.
+Background watch also attempted the new entry; connection/SSH120s check timeouts
+caused generic script rollback. Own added entry was temporarily withdrawn, retaining
+all original manifest bytes. Later exact stat confirmed installer/launcher/prefix
+ABSENT; shell resource read worked0.118s. Exact source readiness with Python3.14.8
+-I -S passed on router; all20 imports independently confirmed stdlib-only. Rearmed
+same source/limits with only -S added; cause of earlier timeouts remains UNPROVED.
 STATUS_PLACEHOLDER
 Future isolated trader-brain/perUID adapter, supported user-device login (current router
 forwarding disabled), entitlement/free-only billing, schema/tools/quota/cancellation/

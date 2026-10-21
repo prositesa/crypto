@@ -9,8 +9,8 @@ root = Path(__file__).resolve().parent
 repo = root.parents[2]
 argv = ['C:/Python314/python.exe', '-I', 'scripts/sync_state.py', 'deploy', '--yes',
         '--only', 'dsh_runtime_verified_rc2']
-assert sys.argv[1:] in ([], ['attempt2']), 'Only explicit reviewed second attempt is supported'
-stem = 'selected-deploy' + ('-attempt2' if sys.argv[1:] else '')
+assert sys.argv[1:] in ([], ['attempt2'], ['attempt3']), 'Only explicit reviewed attempt labels are supported'
+stem = 'selected-deploy' + ('-' + sys.argv[1] if sys.argv[1:] else '')
 assert not (root / (stem + '-receipt.json')).exists(), 'Preserve prior result; read back before retry'
 started = time.monotonic()
 try:

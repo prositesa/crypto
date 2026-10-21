@@ -39,6 +39,10 @@ selected = [
     'qwen-independent.json', 'mistral-independent.json', 'kimi-independent.json',
     'claude-agy-independent.json', 'codex-copilot-reviewed.json', 'grok-reviewed.json',
     'selected-deploy-receipt.json', 'router-install-readback.json',
+    'selected-deploy-attempt2-receipt.json', 'selected-deploy-attempt3-receipt.json',
+    'router-install-readback-attempt2.json', 'own-autodeploy-withdrawal.json',
+    'router-manifest-no-site-rearm.json', 'router-no-site-ready-check.json',
+    'router-interpreter-diagnostic.json', 'router-minimal-readiness.json',
 ]
 for name in selected:
     local = root / name

@@ -1,0 +1,68 @@
+{
+  "status": "CACHE_CANDIDATE_STATIC_ONLY_NOT_ADOPTED",
+  "sourceImports": false,
+  "testsRun": false,
+  "trackedWrites": false,
+  "files": {
+    "paper_config.py": {
+      "preimage": {
+        "sha256": "b6073b876d3545d6753a7982540554e6860f28e0410250ee41cd81f1e6708664",
+        "bytes": 47289
+      },
+      "candidate": {
+        "sha256": "6c151a8ada2c1f1b6da801cd88c0e125156c9b313c450f1a4d95e51bccb0ddee",
+        "bytes": 54218
+      },
+      "trackedStillExact": true,
+      "syntaxAst": true
+    },
+    "risk_evaluate.py": {
+      "preimage": {
+        "sha256": "61d0ff5d8f7df2b86afc1031a57caad89f85d58c37914c456e49aaccbc91c8aa",
+        "bytes": 127179
+      },
+      "candidate": {
+        "sha256": "b5ced3ad5275b1fd08b8606947676c5fbcac9e6041a496948bedc96217ece1e7",
+        "bytes": 129259
+      },
+      "trackedStillExact": true,
+      "syntaxAst": true
+    },
+    "risk_verify.py": {
+      "preimage": {
+        "sha256": "61997682b690c76efcad09270d34140686afbad4ca7a2e18da2b7b68f3bd0fd5",
+        "bytes": 99514
+      },
+      "candidate": {
+        "sha256": "0cc45b76c3610766af13328da806004da9c3cbb6960a2d6c00482f070f36ef38",
+        "bytes": 101249
+      },
+      "trackedStillExact": true,
+      "syntaxAst": true
+    },
+    "risk_replay.py": {
+      "preimage": {
+        "sha256": "fb496bfbc313c974688423b8afdc549e0cecf544774e5ac11f0674c1989fad04",
+        "bytes": 29594
+      },
+      "candidate": {
+        "sha256": "c978c29cc8fa9306c99704ccdd382c4089a9b741c005b0b0d1cc746e0e1a5030",
+        "bytes": 31090
+      },
+      "trackedStillExact": true,
+      "syntaxAst": true
+    }
+  },
+  "frozenV1Definitions": {
+    "count": 20,
+    "allExact": true,
+    "aggregateSha256": "d8c6d89af90519e887b922322b4bfbb31d84a45a9a6daf1d435ff1cb47104b34",
+    "existingTestPin": "d8c6d89af90519e887b922322b4bfbb31d84a45a9a6daf1d435ff1cb47104b34"
+  },
+  "legacyPolicyHashDictionaryAstExact": true,
+  "GatePolicyAstExact": true,
+  "FeeRatesAndRiskInputsSource": "not edited",
+  "ruff": "format and --no-cache check --ignore INP001 exact four cache paths PASS; INP001 cache packaging only",
+  "runtimeCompatibility": "NOT EXECUTED; original-bytes behavioral proof still required",
+  "remaining": "native app pair and tests coordinated separately; four domain files cache only"
+}

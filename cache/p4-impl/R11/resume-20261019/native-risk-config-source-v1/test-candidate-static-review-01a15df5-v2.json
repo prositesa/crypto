@@ -1,0 +1,105 @@
+{
+  "schema": "same-r11-native-risk-getter-tests-static-cache-candidate-v2",
+  "candidate": ".cache/p4-impl/R11/resume-20261019/native-risk-config-source-v1/test-candidates-v2/tests/unit/ctl/test_native_risk_config_source.py",
+  "candidate_sha256": "3024614782a6724a137c1977a8b7db686464c1c9ee799413726a8b16f8fd2c55",
+  "script_sha256": "c3802a66104c41c640815aba030441c18790ec66c4e9a88ec12fb341b0536484",
+  "python": "3.14.6 (tags/v3.14.6:c63aec6, Jun 10 2026, 10:26:10) [MSC v.1944 64 bit (AMD64)]",
+  "ast_compile": "PASS; code object compiled, never executed",
+  "test_definitions": 13,
+  "static_case_count": 35,
+  "first_candidate_definitions_ast_exact": 17,
+  "cases": {
+    "test_original_native_active_selection_is_detached_without_new_source_reads": 2,
+    "test_real_selected_history_and_eight_controls_keep_original_units_and_method_provenance": 1,
+    "test_mutating_the_returned_graph_cannot_change_actual_configured_source": 1,
+    "test_sticky_close_refuses_active_read_but_keeps_original_historical_capture": 1,
+    "test_genuine_native_source_that_never_activated_returns_none_without_new_reads": 1,
+    "test_valid_configured_risk_facts_do_not_depend_on_numeric_fee_rate_representability": 1,
+    "test_existing_native_storage_preflight_raises_without_invoking_a_changed_descriptor": 1,
+    "test_held_original_getter_refuses_instance_shadow_without_calling_donated_operation": 3,
+    "test_foreign_genuine_source_association_cannot_be_read_as_this_owner": 3,
+    "test_actual_root_winner_during_original_copy_is_retained_without_read_publication": 3,
+    "test_same_pointer_actual_active_operand_mutation_refuses_without_publishing": 15,
+    "test_original_binding_history_mutation_after_second_real_copy_cannot_escape_recheck": 1,
+    "test_non_native_raw_model_key_refuses_before_hash_or_equality_callbacks": 2
+  },
+  "ruff_check": {
+    "args": [
+      "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+      "-I",
+      "-m",
+      "ruff",
+      "check",
+      "--config",
+      "pyproject.toml",
+      "--stdin-filename",
+      "tests/unit/ctl/test_native_risk_config_source.py",
+      "-"
+    ],
+    "returncode": 0,
+    "stdout": {
+      "path": ".cache/p4-impl/R11/resume-20261019/native-risk-config-source-v1/ruff-check-v2.stdout.txt",
+      "sha256": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18"
+    },
+    "stderr": {
+      "path": ".cache/p4-impl/R11/resume-20261019/native-risk-config-source-v1/ruff-check-v2.stderr.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  },
+  "ruff_format": {
+    "args": [
+      "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+      "-I",
+      "-m",
+      "ruff",
+      "format",
+      "--check",
+      "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R11\\resume-20261019\\native-risk-config-source-v1\\test-candidates-v2\\tests\\unit\\ctl\\test_native_risk_config_source.py"
+    ],
+    "returncode": 0,
+    "stdout": {
+      "path": ".cache/p4-impl/R11/resume-20261019/native-risk-config-source-v1/ruff-format-v2.stdout.txt",
+      "sha256": "fd2299c9f1c6dc869070883e281051bfe93aacf66c1a3b0069f45b4aa410ca50"
+    },
+    "stderr": {
+      "path": ".cache/p4-impl/R11/resume-20261019/native-risk-config-source-v1/ruff-format-v2.stderr.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  },
+  "mypy": {
+    "args": [
+      "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+      "-I",
+      "-m",
+      "mypy",
+      "--cache-dir",
+      "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R11\\resume-20261019\\native-risk-config-source-v1\\mypy-cache",
+      "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R11\\resume-20261019\\native-risk-config-source-v1\\test-candidates-v2\\tests\\unit\\ctl\\test_native_risk_config_source.py"
+    ],
+    "returncode": 1,
+    "stdout": {
+      "path": ".cache/p4-impl/R11/resume-20261019/native-risk-config-source-v1/mypy-v2.stdout.txt",
+      "sha256": "d065a4dc253bf63eb7cb958caf6dcf0be04b05b1c37a2fbe13610f6974d911dd"
+    },
+    "stderr": {
+      "path": ".cache/p4-impl/R11/resume-20261019/native-risk-config-source-v1/mypy-v2.stderr.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  },
+  "mypy_pending_errors": 28,
+  "mypy_only_actual_unadopted_getter_api": true,
+  "source_freeze": {
+    "path": ".cache/p4-impl/R11/resume-20261019/fee-model-v1/fullgate-before.json",
+    "sha256": "5828c8919dbcf0f028e4a2c9b2a22e15c6d7c186c3731cec6594d105dbd5ecd9",
+    "pins": 965,
+    "before_after_exact": true
+  },
+  "constraints": [
+    "No product imports, tests, fixture execution or tracked edits were performed by this audit.",
+    "No pending gate output read, polling or rerun.",
+    "Mypy reads actual source; no API overlay, suppressions or forged success.",
+    "Method constants remain genuine class-C defaults; no fabricated method user row.",
+    "Equivalent model dictionary replacement before read is outside the refusal oracle; during-copy replacement is covered.",
+    "Source getter returns configured historical facts, not an effective policy, 18P or execution authority."
+  ]
+}

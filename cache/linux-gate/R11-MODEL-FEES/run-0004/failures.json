@@ -1,0 +1,273 @@
+{
+ "label": "R11-MODEL-FEES",
+ "run": "run-0004",
+ "head": "8c769c1a9873efdec542684e63b389aea24aa6f9",
+ "failures": [
+  {
+   "id": "tests/architecture/test_process_boundaries.py::test_every_import_respects_the_process_boundaries",
+   "kind": "failed",
+   "leg": "A",
+   "fingerprint": "035b2369db979e3797d6801c5aa5b580e364a3614a25e266a84d92d2eb1e8e47",
+   "lines": [
+    "E       AssertionError: assert ['src/trader/admin/vault/windows.py:N [IMP-3] pywintypes: no installed distribution provides it', 'src/trader/admin/vault/windows.py:N [IMP-3] win32cred: no installed distribution provides it', 'src/trader/admin/vault/windows.py:N [IMP-3] win32crypt: no installed distribution provides it'] == []",
+    "E",
+    "E         Left contains 3 more items, first extra item: 'src/trader/admin/vault/windows.py:N [IMP-3] pywintypes: no installed distribution provides it'",
+    "E",
+    "E         Full diff:",
+    "E         - []",
+    "E         + [",
+    "E         +     'src/trader/admin/vault/windows.py:N [IMP-3] pywintypes: no installed '",
+    "E         +     'distribution provides it',",
+    "E         +     'src/trader/admin/vault/windows.py:N [IMP-3] win32cred: no installed '",
+    "E         +     'distribution provides it',",
+    "E         +     'src/trader/admin/vault/windows.py:N [IMP-3] win32crypt: no installed '",
+    "E         +     'distribution provides it',",
+    "E         + ]"
+   ]
+  },
+  {
+   "id": "tests/architecture/test_process_boundaries.py::test_every_import_respects_the_process_boundaries",
+   "kind": "failed",
+   "leg": "B",
+   "fingerprint": "035b2369db979e3797d6801c5aa5b580e364a3614a25e266a84d92d2eb1e8e47",
+   "lines": [
+    "E       AssertionError: assert ['src/trader/admin/vault/windows.py:N [IMP-3] pywintypes: no installed distribution provides it', 'src/trader/admin/vault/windows.py:N [IMP-3] win32cred: no installed distribution provides it', 'src/trader/admin/vault/windows.py:N [IMP-3] win32crypt: no installed distribution provides it'] == []",
+    "E",
+    "E         Left contains 3 more items, first extra item: 'src/trader/admin/vault/windows.py:N [IMP-3] pywintypes: no installed distribution provides it'",
+    "E",
+    "E         Full diff:",
+    "E         - []",
+    "E         + [",
+    "E         +     'src/trader/admin/vault/windows.py:N [IMP-3] pywintypes: no installed '",
+    "E         +     'distribution provides it',",
+    "E         +     'src/trader/admin/vault/windows.py:N [IMP-3] win32cred: no installed '",
+    "E         +     'distribution provides it',",
+    "E         +     'src/trader/admin/vault/windows.py:N [IMP-3] win32crypt: no installed '",
+    "E         +     'distribution provides it',",
+    "E         + ]"
+   ]
+  },
+  {
+   "id": "tests/unit/ctl/test_entry.py",
+   "kind": "collect",
+   "leg": "A",
+   "fingerprint": "4077f6eeaa6cbf2d719b48a06b56bf6d1cea648d223022391537badf6e0f73c1",
+   "lines": [
+    "E   ModuleNotFoundError: No module named 'pywintypes'"
+   ]
+  },
+  {
+   "id": "tests/unit/ctl/test_entry.py",
+   "kind": "collect",
+   "leg": "B",
+   "fingerprint": "4077f6eeaa6cbf2d719b48a06b56bf6d1cea648d223022391537badf6e0f73c1",
+   "lines": [
+    "E   ModuleNotFoundError: No module named 'pywintypes'"
+   ]
+  },
+  {
+   "id": "tests/unit/ctl/test_key_model_wiring.py",
+   "kind": "collect",
+   "leg": "A",
+   "fingerprint": "4077f6eeaa6cbf2d719b48a06b56bf6d1cea648d223022391537badf6e0f73c1",
+   "lines": [
+    "E   ModuleNotFoundError: No module named 'pywintypes'"
+   ]
+  },
+  {
+   "id": "tests/unit/ctl/test_key_model_wiring.py",
+   "kind": "collect",
+   "leg": "B",
+   "fingerprint": "4077f6eeaa6cbf2d719b48a06b56bf6d1cea648d223022391537badf6e0f73c1",
+   "lines": [
+    "E   ModuleNotFoundError: No module named 'pywintypes'"
+   ]
+  },
+  {
+   "id": "tests/unit/ctl/test_market_entry.py",
+   "kind": "collect",
+   "leg": "A",
+   "fingerprint": "4077f6eeaa6cbf2d719b48a06b56bf6d1cea648d223022391537badf6e0f73c1",
+   "lines": [
+    "E   ModuleNotFoundError: No module named 'pywintypes'"
+   ]
+  },
+  {
+   "id": "tests/unit/ctl/test_market_entry.py",
+   "kind": "collect",
+   "leg": "B",
+   "fingerprint": "4077f6eeaa6cbf2d719b48a06b56bf6d1cea648d223022391537badf6e0f73c1",
+   "lines": [
+    "E   ModuleNotFoundError: No module named 'pywintypes'"
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_r10_replay_context.py::test_all_policy_and_quantized_derived_fields_survive_typed_reconstruction",
+   "kind": "failed",
+   "leg": "A",
+   "fingerprint": "13ee772b55d34f1c8719b44f3e398a9d23b58b22118262ce9aec50679c863253",
+   "lines": [
+    "E       AssertionError: assert {'funding', 'intent_ttl_ns', 'entry_slippage_bps', 'downward_multipliers', 'fence_margin', 'venue_terms', 'fast', 'engine_version', 'authority_margin_ns', 'method', 'verdict_max_age_ns', 'book_terms', 'dry_run', 'swing_price', 'gate_codes', 'ceiling', 'guard_leverage', 'funding_intervals', 'guard_origin', 'reservation_id', 'max_guard_age_ns', 'gate_policy', 'referenc",
+    "E",
+    "E         Extra items in the right set:",
+    "E         'paper_fee_effective_at_utc_ns'",
+    "E         'paper_fee_selection'",
+    "E",
+    "E         Full diff:",
+    "E           {",
+    "E               'authority_margin_ns',",
+    "E               'book_terms',",
+    "E               'ceiling',",
+    "E               'downward_multipliers',",
+    "E               'dry_run',",
+    "E               'engine_version',",
+    "E               'entry_slippage_bps',",
+    "E               'fast',",
+    "E               'fence_margin',",
+    "E               'funding',",
+    "E               'funding_intervals',",
+    "E               'gate_codes',",
+    "E               'gate_policy',",
+    "E               'guard',",
+    "E               'guard_leverage',",
+    "E               'guard_origin',",
+    "E               'intent_ttl_ns',",
+    "E               'live_stage',",
+    "E               'max_guard_age_ns',",
+    "E               'method',",
+    "E               'open_move',",
+    "E         -     'paper_fee_effective_at_utc_ns',",
+    "E         -     'paper_fee_selection',",
+    "E               'reference_equity',",
+    "E               'reservation_id',",
+    "E               'stop_slippage_bps',",
+    "E               'swing_price',",
+    "E               'venue_terms',",
+    "E               'verdict_max_age_ns',",
+    "E           }"
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_r10_replay_context.py::test_all_policy_and_quantized_derived_fields_survive_typed_reconstruction",
+   "kind": "failed",
+   "leg": "B",
+   "fingerprint": "2b51af2f9920f7bc8d5d452a91a1d21e5cf6bcf0727f05f736f494f626cf0dce",
+   "lines": [
+    "E       AssertionError: assert {'method', 'guard', 'funding_intervals', 'open_move', 'verdict_max_age_ns', 'stop_slippage_bps', 'reference_equity', 'funding', 'downward_multipliers', 'intent_ttl_ns', 'fast', 'reservation_id', 'gate_policy', 'venue_terms', 'swing_price', 'authority_margin_ns', 'book_terms', 'max_guard_age_ns', 'gate_codes', 'engine_version', 'dry_run', 'guard_origin', 'entry_slippa",
+    "E",
+    "E         Extra items in the right set:",
+    "E         'paper_fee_effective_at_utc_ns'",
+    "E         'paper_fee_selection'",
+    "E",
+    "E         Full diff:",
+    "E           {",
+    "E               'authority_margin_ns',",
+    "E               'book_terms',",
+    "E               'ceiling',",
+    "E               'downward_multipliers',",
+    "E               'dry_run',",
+    "E               'engine_version',",
+    "E               'entry_slippage_bps',",
+    "E               'fast',",
+    "E               'fence_margin',",
+    "E               'funding',",
+    "E               'funding_intervals',",
+    "E               'gate_codes',",
+    "E               'gate_policy',",
+    "E               'guard',",
+    "E               'guard_leverage',",
+    "E               'guard_origin',",
+    "E               'intent_ttl_ns',",
+    "E               'live_stage',",
+    "E               'max_guard_age_ns',",
+    "E               'method',",
+    "E               'open_move',",
+    "E         -     'paper_fee_effective_at_utc_ns',",
+    "E         -     'paper_fee_selection',",
+    "E               'reference_equity',",
+    "E               'reservation_id',",
+    "E               'stop_slippage_bps',",
+    "E               'swing_price',",
+    "E               'venue_terms',",
+    "E               'verdict_max_age_ns',",
+    "E           }"
+   ]
+  },
+  {
+   "id": "tests/unit/vault/test_commands.py::test_main_runs_a_command_with_the_pieces_it_composes",
+   "kind": "failed",
+   "leg": "A",
+   "fingerprint": "4077f6eeaa6cbf2d719b48a06b56bf6d1cea648d223022391537badf6e0f73c1",
+   "lines": [
+    "E   ModuleNotFoundError: No module named 'pywintypes'"
+   ]
+  },
+  {
+   "id": "tests/unit/vault/test_commands.py::test_main_runs_a_command_with_the_pieces_it_composes",
+   "kind": "failed",
+   "leg": "B",
+   "fingerprint": "4077f6eeaa6cbf2d719b48a06b56bf6d1cea648d223022391537badf6e0f73c1",
+   "lines": [
+    "E   ModuleNotFoundError: No module named 'pywintypes'"
+   ]
+  },
+  {
+   "id": "tests/unit/vault/test_commands.py::test_main_without_a_terminal_stores_nothing",
+   "kind": "failed",
+   "leg": "A",
+   "fingerprint": "4077f6eeaa6cbf2d719b48a06b56bf6d1cea648d223022391537badf6e0f73c1",
+   "lines": [
+    "E   ModuleNotFoundError: No module named 'pywintypes'"
+   ]
+  },
+  {
+   "id": "tests/unit/vault/test_commands.py::test_main_without_a_terminal_stores_nothing",
+   "kind": "failed",
+   "leg": "B",
+   "fingerprint": "4077f6eeaa6cbf2d719b48a06b56bf6d1cea648d223022391537badf6e0f73c1",
+   "lines": [
+    "E   ModuleNotFoundError: No module named 'pywintypes'"
+   ]
+  },
+  {
+   "id": "tests/unit/vault/test_commands.py::test_python_dash_m_refuses_a_secret_from_a_pipe_and_stores_nothing",
+   "kind": "failed",
+   "leg": "A",
+   "fingerprint": "26afff6cfafc639ab2fc7dc5ff71460ac13a5f7cd7745b55f9d9a97588bf6b88",
+   "lines": [
+    "E       assert 'interactive console' in 'Traceback (most recent call last):\\n  File \"<frozen runpy>\", line N, in _run_module_as_main\\n  File \"<frozen runpy>\", line N, in _run_code\\n  File \"/work/src/trader/admin/vault/__main__.py\", line N, in <module>\\n    from trader.admin.vault.windows import WindowsVault\\n  File \"/work/src/trader/admin/vault/windows.py\", line N, in <module>\\n    import pywintyp",
+    "E        +  where 'Traceback (most recent call last):\\n  File \"<frozen runpy>\", line N, in _run_module_as_main\\n  File \"<frozen runpy>\", line N, in _run_code\\n  File \"/work/src/trader/admin/vault/__main__.py\", line N, in <module>\\n    from trader.admin.vault.windows import WindowsVault\\n  File \"/work/src/trader/admin/vault/windows.py\", line N, in <module>\\n    import pywintypes  # type: ignore[imp"
+   ]
+  },
+  {
+   "id": "tests/unit/vault/test_commands.py::test_python_dash_m_refuses_a_secret_from_a_pipe_and_stores_nothing",
+   "kind": "failed",
+   "leg": "B",
+   "fingerprint": "26afff6cfafc639ab2fc7dc5ff71460ac13a5f7cd7745b55f9d9a97588bf6b88",
+   "lines": [
+    "E       assert 'interactive console' in 'Traceback (most recent call last):\\n  File \"<frozen runpy>\", line N, in _run_module_as_main\\n  File \"<frozen runpy>\", line N, in _run_code\\n  File \"/work/src/trader/admin/vault/__main__.py\", line N, in <module>\\n    from trader.admin.vault.windows import WindowsVault\\n  File \"/work/src/trader/admin/vault/windows.py\", line N, in <module>\\n    import pywintyp",
+    "E        +  where 'Traceback (most recent call last):\\n  File \"<frozen runpy>\", line N, in _run_module_as_main\\n  File \"<frozen runpy>\", line N, in _run_code\\n  File \"/work/src/trader/admin/vault/__main__.py\", line N, in <module>\\n    from trader.admin.vault.windows import WindowsVault\\n  File \"/work/src/trader/admin/vault/windows.py\", line N, in <module>\\n    import pywintypes  # type: ignore[imp"
+   ]
+  },
+  {
+   "id": "tests/unit/vault/test_commands.py::test_python_dash_m_without_arguments_prints_usage_and_exits_2",
+   "kind": "failed",
+   "leg": "A",
+   "fingerprint": "b3f2e8145e9a733f7d83bbf17f02de6b7d985296c576a951be5545d60aa4015a",
+   "lines": [
+    "E       assert 1 == 2",
+    "E        +  where 1 = CompletedProcess(args=['/opt/venv/bin/python', '-m', 'trader.admin.vault'], returncode=1, stdout='', stderr='Traceback (most recent call last):\\n  File \"<frozen runpy>\", line N, in _run_module_as_main\\n  File \"<frozen runpy>\", line N, in _run_code\\n  File \"/work/src/trader/admin/vault/__main__.py\", line N, in <module>\\n    from trader.admin.vault.windows import WindowsVault\\n"
+   ]
+  },
+  {
+   "id": "tests/unit/vault/test_commands.py::test_python_dash_m_without_arguments_prints_usage_and_exits_2",
+   "kind": "failed",
+   "leg": "B",
+   "fingerprint": "b3f2e8145e9a733f7d83bbf17f02de6b7d985296c576a951be5545d60aa4015a",
+   "lines": [
+    "E       assert 1 == 2",
+    "E        +  where 1 = CompletedProcess(args=['/opt/venv/bin/python', '-m', 'trader.admin.vault'], returncode=1, stdout='', stderr='Traceback (most recent call last):\\n  File \"<frozen runpy>\", line N, in _run_module_as_main\\n  File \"<frozen runpy>\", line N, in _run_code\\n  File \"/work/src/trader/admin/vault/__main__.py\", line N, in <module>\\n    from trader.admin.vault.windows import WindowsVault\\n"
+   ]
+  }
+ ]
+}

@@ -344,6 +344,37 @@ def test_existing_native_storage_preflight_raises_without_invoking_a_changed_des
     assert read() == _private_selection(owner)
 
 
+@pytest.mark.parametrize("name", ["_read_risk_selection", "_fee_current", "risk_selection"])
+def test_held_original_getter_refuses_instance_shadow_without_calling_donated_operation(
+    name: str,
+) -> None:
+    runtime = _runtime()
+    owner = prior._configuration(runtime)
+    repository = runtime.clock_bundle.repository
+    read = owner.risk_selection
+    baseline = read()
+    assert baseline is not None
+    expected: PaperRiskSelection = baseline
+    assert name not in vars(owner)
+    root = repository._capture_root()
+    called: list[bool] = []
+
+    def donated(*_args: object, **_kwargs: object) -> PaperRiskSelection:
+        called.append(True)
+        return expected
+
+    vars(owner)[name] = donated
+    try:
+        with _no_new_source_calls():
+            assert read() is None
+        assert called == []
+        assert repository._capture_root() is root
+    finally:
+        del vars(owner)[name]
+    assert read() == baseline
+    assert repository._capture_root() is root
+
+
 @pytest.mark.parametrize("attack", ["fixed-owner-index", "owner-repository", "foreign-active-leaf"])
 def test_foreign_genuine_source_association_cannot_be_read_as_this_owner(attack: str) -> None:
     runtime, other = _runtime(), _runtime()

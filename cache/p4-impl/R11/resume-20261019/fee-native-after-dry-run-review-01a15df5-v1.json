@@ -1,0 +1,71 @@
+{
+  "status": "READ_ONLY_NEXT_STEP_RECOMMENDATION_NO_CODE_OR_POLICY_ADOPTION",
+  "reviewer": "/root/fee_source_review",
+  "date": "2026-10-21",
+  "scope": "SAME R11 after bounded dry_run; fee native currentness/provenance separate from working limits and conditional18P. No expansion of preview provider authority.",
+  "corrected_literal": {
+    "finding": "There is no current trade_fee genesis field or0.0005 literal in either virtual_account implementation or risk_state. Sole current source literal0.0005 is the configured PAPER taker registry default keys.py2014.",
+    "actual_genesis_working_values": "build_flat_virtual_genesis -> RiskState.start -> WorkingLimits defaults: risk_per_trade0.005,daily_loss0.10,drawdown0.15,fast0.02. Initial native PaperGuardProfile steps independently use the same original ladder starts. Fee rates and these working values are separate operands.",
+    "refs": ["src/trader_domain/virtual_account.py159-227", "src/trader_domain/risk_state.py267-275,396-411", "src/trader/risk/paper_guard.py438-453", "src/trader/config/keys.py2008-2026"],
+    "root_clarification": "Root confirmed its trade_fee0.0005 shorthand was unverified/historical and must not enter the current contract."
+  },
+  "actual_native_fee_seam": {
+    "producer": "src/trader/admin/ctl/virtual_account.py _NativePaperConfiguration retains one original build_settings invocation and complete original rows/Settings. _fee_selection1534 projects both configured Decimal rates and _fee_origin1468 retains exact key/default/version/history/actor bytes. No second Settings/load is needed.",
+    "owned_state": "src/trader/risk/paper_config.py307 _ConfigActive(registration,activation,prepared_association) is retained in SAME root.books[book].virtual.config. Actual private registration/invocation/genesis, not an equal public PaperFeeSelection, supplies ownership.",
+    "historical_read": "PaperConfigurationOwner.capture1188 returns existing detached PaperConfigView/PaperConfigActivation. It already exposes both rates and origins. Adding another DTO/provider wrapper around those values would duplicate completed work rather than create the missing source semantics.",
+    "time_basis": "Existing activation payload explicitly says PAPER_CONFIGURED_MODEL, LOCAL_CONFIG_EFFECT, exchange_rate_observed_at_utc_ns=None. Original final activation T dates local model effect; selected row timestamps date authorship. Neither is exchange fee observation.",
+    "currentness": "Initial model is one-shot with explicit UNAVAILABLE/ACTIVE/sticky CLOSED and unsupported reload. Capture/duplicates never refresh T, read clock, reload settings or observe account fee tier. Current scalar financial revision/audithead alone cannot detect source-only config/clock/market changes; native capture/final publication needs actual same-root/private registered state identity.",
+    "ended_loader": "Actual original native invocation has a terminal lifecycle. A later fee read must not try to recreate positive authority by invoking the ended validator/loader again; reuse the retained actual association plus governing root/closure discipline, as current native StageA does.",
+    "not_produced": "FeeSource156 is only protocol plus FakeFeeSource; no current native fee_rates implementation. Signed Binance USD-M adapter.commission_rate553 is Phase5 account I/O with no response timestamp, outside current public PAPER bundle; no inferred COIN-M or live tier."
+  },
+  "fee_contract_obstacle": {
+    "source_types": "Existing FeeRates835 requires as_of_utc_ns and has no source/time-basis operand. GatePolicy232 says fee_max_age_ns=None means unknown/closed. Evaluator978 and independent verifier339 both enforce real nonfuture age with explicit maximum. Replay PolicySnapshot also binds fee_max_age_ns.",
+    "no_original_fee_age_key": "Current configured registry provides PAPER maker/taker model values but no fee freshness duration. Do not borrow account/spec/verdict/clock TTL or declare None unlimited.",
+    "preserved_design": "paper-config-fee-ownership-proposal-v2.md expressly deferred FeeRates construction from activation T pending named PAPER time semantics and actual freshness contract. Current custody implements historical evidence, not that deferred decision.",
+    "consequence": "A trivial native fee adapter cannot yet honestly give positive executable current fee evidence. Missing fee semantics must stay closed; preview fixture/provider input cannot supply native custody."
+  },
+  "working_limits_and_effective_config_separate": {
+    "configured": "Existing PaperRiskSelection (domain/paper_config266) already retains configured RiskLimitSet, RiskMethod and eight configured controls from the same original load, with original provenance. It is configured data, not an independently current working state or full EvaluationPolicy.",
+    "working": "Actual RiskState.working is owned state per(book,scope). Evaluation uses min(configured max_per_trade,working.risk_per_trade), min(configured daily,working daily) and min(configured drawdown,working drawdown); the independent guard additionally has its own steps/ceilings. Replacing working values by the configured hard maximum would conflate distinct mechanisms.",
+    "guard": "Current PaperGuardOwner is a finite offline initial profile computed from owned flat genesis. _current_reason1058 explicitly becomes FINANCIAL_PREDECESSOR_CHANGED when head/revision/states/ledger/cash leaves differ; close/config change also governs. It cannot be recycled as current guard after order/fill/state evolution or restamped to now.",
+    "18P": "18P is the conditional invocation inventory inside69=38T+4A+18P+9K, not eighteen settings. P01-03 observation clock/chronology/day reset, P04 outcomes, P05-06 faults, P07 marked equity/flows/closed equity, P08 outage, P09 automatic resume, P10 actual human resume, P11 real restore, P12 LIVE-only guard mirror/actual refusal, P13 Kelly, P14 actual never-dispatched H1 expiry, P15 true virtual source/rest, P16-17 actual optional funding horizon producer, P18 actual working commitments/reset. Reading Settings or constructing18 unknown flags is not those operations.",
+    "source_debt": "RiskObservation still lacks a complete owned producer: marked versus closed equity, exact flow/outcome/fault IDs, reconciliation/position/quality/brain facts and actual source time. Common nonflat virtual settlement/fill/fee/funding ledger producing both AccountState and PaperAccount is absent. Current genesis/cash/reservation source progress does not manufacture that history.",
+    "existing_contracts": ["source-temporal-inventory.json P01-P18", "state-producer-seams-review.json SP01-SP06 and invocation map", "temporal-compiler-concrete-root-disposition.json (historical missing-component status; current code supersedes completed prerequisites)"]
+  },
+  "recommended_smallest_next_step": {
+    "first_concrete_action": "Root should resolve/adopt the narrowly named PAPER configured-model fee time/validity contract before claiming an executable FeeSource implementation. This is engineering source semantics, not a new user risk threshold or approval ritual. Reuse existing PaperFeeSelection and PaperConfigActivation; do not create another fee/configuration DTO or provider completion token.",
+    "preferred_contract_direction_for_root_review_only": "Distinguish the unchanged actively selected local PAPER/SIM fee MODEL from an observed exchange tier. Retain original local effect T plus complete current native config association/closure; keep actual exchange observation unavailable. A local model may have configuration-identity validity rather than an invented numerical observation TTL, but that distinction must be explicit and independently represented in evaluator/verifier/replay. Never reinterpret fee_max_age_ns=None globally as unbounded. This review does NOT adopt that semantic change or provide a favorable flag.",
+    "why_not_duplicate_capture_first": "Existing owner.capture already returns the exact historical rates/origins/activation. A new read-only packet wrapping the same public graph would make no additional native currentness progress. The missing item is the meaning and binding of the model in the risk inputs/policy, not another accessor or preview source.",
+    "subsequent_bounded_code_scope_after_contract": "Claim one existing-owner native PAPER/SIM model-fee bridge and the exact necessary existing domain/evaluator/independent-verifier/replay fields/semantics together. Keep LIVE/unsupported books/segments/unavailable or closed configuration unavailable. Preserve legacy contexts/old FeeRates branch hashes; a model provenance record alone grants no native authority and final actual source/root ownership remains mandatory. Leave full18P/ENTRY/commonledger unfinished.",
+    "actual_paths_to_review_and_claim": ["src/trader/risk/paper_config.py", "src/trader/admin/ctl/virtual_account.py", "src/trader_domain/paper_config.py (reuse original records)", "src/trader_domain/risk_inputs.py", "src/trader_domain/risk_evaluate.py", "src/trader_domain/risk_verify.py", "src/trader_domain/risk_replay.py", "tests/unit/risk/test_paper_config_source.py", "tests/unit/ctl/test_paper_config_wiring.py", "tests/unit/risk/test_inputs.py", "tests/unit/risk/test_engine_gates.py and existing independent replay/verifier controls"],
+    "if_root_does_not_choose_fee_semantics_now": "Keep native FeeSource explicitly unavailable and choose a separately scoped actual producer obligation from the existing state-producer map. Do not fill in broad RiskObservation defaults, guessed no-flow/no-outcome histories, current fee timestamps or an empty18P invocation list merely to wire evaluate."
+  },
+  "required_later_controls_not_run": [
+    "Default versus supplied multiversion maker/taker and every origin remain exact; capture/duplicate reads do no clock/load/network refresh.",
+    "Model-effect versus exchange-observation evidence remains distinct through replay; no missing/None policy opens old observed-fee gates.",
+    "Real native close/config/root A-B-A during preparation cannot donate current fees or resurrect prior activation; old historical activation/time remains exact.",
+    "Configured limits, current working state and independent guard steps remain separate and independently enforce minima; no silent startup working-limit increase.",
+    "Valid own reductions bypass fee/config/entry/prelude insufficiency; no new minimum-data requirement or favorable account fallback.",
+    "Any actually adopted18P operation records original event/chronology/output association once, rather than claiming complete runtime from configured values."
+  ],
+  "source_pins": {
+    "src/trader_domain/risk_inputs.py": "0b5e2830522bff71186a935764773d39ad2736218f3c3e885d69a40066284bcb",
+    "src/trader_domain/risk_ports.py": "fd4fa64428a7ead5bf363df196937dab7edad4b7b0704a9b357537de9bca1b95",
+    "src/trader_domain/paper_config.py": "b6073b876d3545d6753a7982540554e6860f28e0410250ee41cd81f1e6708664",
+    "src/trader/risk/paper_config.py": "861667cff9bb44c36bdfec56f1039972f95d7879520dc84589634c066636d911",
+    "src/trader/admin/ctl/virtual_account.py": "62508d11af72d04ef171a96eb9702122a0a6bb49b01b719d670bdcf0191ca84a",
+    "src/trader_domain/virtual_account.py": "2ad836de38c05b2a5317bfc332f82624db0dd881cde5e4f437d7e39d5e0e6a47",
+    "src/trader/risk/virtual_account.py": "89db143d0aef015e28f489f3e413fe41930bca0e618d582a06d8fd10bcf0161c",
+    "src/trader_domain/risk_state.py": "0cf6068243b7165c3857b3f41bbbfc19cb02f89ae44f7140fa35c196c0b56ed5",
+    "src/trader/risk/paper_guard.py": "54d1c915b887c8adf8b953cf49f0d9014abcef9d1c592c0c03dbb3cda015e3ec",
+    "src/trader_domain/risk_evaluate.py": "61d0ff5d8f7df2b86afc1031a57caad89f85d58c37914c456e49aaccbc91c8aa",
+    "src/trader_domain/risk_verify.py": "61997682b690c76efcad09270d34140686afbad4ca7a2e18da2b7b68f3bd0fd5",
+    "src/trader_domain/risk_replay.py": "fb496bfbc313c974688423b8afdc549e0cecf544774e5ac11f0674c1989fad04",
+    "src/trader/admin/ctl/market_source.py": "3f6de276a399fd2563637d72e8bcd037c3b36ab8e2a0ef8aa16e5f2bce3793a6",
+    "src/trader/config/keys.py": "5f01a4b467798ba4a997120c76cb1d65e606b4002a62442e3983ffcf5c7f630d",
+    ".cache/p4-design/PLAN.md": "d1f45747bcae2d9b73211983f8b0f1190d3dbaba6fc38404c6ffb63f2cb22ff6",
+    ".cache/p4-impl/R11/resume-20261019/source-temporal-inventory.json": "86abbb555c965f6891226795bdb165f9c1ef45644fbe0affcdb75dcae102d61f",
+    ".cache/p4-impl/R11/resume-20261019/state-producer-seams-review.json": "6b09c0beedaee16baec3833cd0ebdb9ebd6b5147172658bc2ef5a7cf7aa2a3d5"
+  },
+  "verification": {"kind": "Static actual source/plan read and selected SHA256 collection only", "tests_run": false, "product_imports_or_runtime": false, "tracked_edits": 0, "new_dto_provider_authority_or_threshold": false}
+}

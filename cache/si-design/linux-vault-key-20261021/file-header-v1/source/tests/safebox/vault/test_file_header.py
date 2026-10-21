@@ -11,15 +11,18 @@ from trader_safebox.vault import fileformat
 from trader_safebox.vault.errors import VaultFileCorruptError, VaultFormatError
 from trader_safebox.vault.fileformat import VaultHeader, read_header
 
-_GOLDEN = bytes.fromhex(
-    "5452445641554c54"
-    "0001000100010000"
-    "000102030405060708090a0b0c0d0e0f"
-    "0102030405060708"
-    "1112131415161718"
-    "202122232425262728292a2b"
-    "00000005"
-) + b"body!"
+_GOLDEN = (
+    bytes.fromhex(
+        "5452445641554c54"
+        "0001000100010000"
+        "000102030405060708090a0b0c0d0e0f"
+        "0102030405060708"
+        "1112131415161718"
+        "202122232425262728292a2b"
+        "00000005"
+    )
+    + b"body!"
+)
 
 
 def _frame(body: bytes, *, generation: int = 0, written: int = 0) -> bytes:
@@ -74,7 +77,7 @@ def test_unsigned_big_endian_offsets_are_independent(name: str, offset: int, wid
 
 @pytest.mark.parametrize("length", range(69))
 def test_every_truncation_of_the_golden_file_is_corrupt(length: int) -> None:
-    with pytest.raises(VaultFileCorruptError, match="^FILE_CORRUPT$"):
+    with pytest.raises(VaultFileCorruptError, match=r"^FILE_CORRUPT$"):
         read_header(_GOLDEN[:length])
 
 
@@ -92,14 +95,25 @@ def test_declared_body_length_must_equal_physical_remaining_bytes(declared: int)
 @pytest.mark.parametrize("offset", range(8))
 def test_each_wrong_magic_byte_is_unsupported(offset: int) -> None:
     value = _GOLDEN[offset] ^ 1
-    with pytest.raises(VaultFormatError, match="^FORMAT_UNSUPPORTED$"):
+    with pytest.raises(VaultFormatError, match=r"^FORMAT_UNSUPPORTED$"):
         read_header(_changed(_GOLDEN, offset, 1, value))
 
 
 @pytest.mark.parametrize(
     ("offset", "value"),
-    [(8, 0), (8, 2), (8, 65535), (10, 0), (10, 2), (10, 65535),
-     (12, 0), (12, 2), (12, 65535), (14, 1), (14, 65535)],
+    [
+        (8, 0),
+        (8, 2),
+        (8, 65535),
+        (10, 0),
+        (10, 2),
+        (10, 65535),
+        (12, 0),
+        (12, 2),
+        (12, 65535),
+        (14, 1),
+        (14, 65535),
+    ],
 )
 def test_unknown_version_aead_kdf_and_nonzero_flags_are_unsupported(
     offset: int, value: int
@@ -138,8 +152,17 @@ def test_one_byte_above_documented_mib_limit_is_corrupt() -> None:
 
 
 @pytest.mark.parametrize(
-    "bad", [None, False, 1, 1.5, "PUBLIC-SYNTHETIC-NOT-A-FILE", bytearray(_GOLDEN),
-            memoryview(_GOLDEN), []],
+    "bad",
+    [
+        None,
+        False,
+        1,
+        1.5,
+        "PUBLIC-SYNTHETIC-NOT-A-FILE",
+        bytearray(_GOLDEN),
+        memoryview(_GOLDEN),
+        [],
+    ],
 )
 def test_non_native_bytes_are_closed_refusals_without_coercion(bad: object) -> None:
     with pytest.raises(VaultFileCorruptError) as caught:
@@ -194,8 +217,16 @@ def test_header_is_frozen_metadata_and_never_retains_or_renders_the_body() -> No
         header.generation = 8  # type: ignore[misc]  # Normal mutation must fail.
     assert not hasattr(header, "__dict__")
     assert {field.name for field in fields(header)} == {
-        "magic", "format_version", "aead_id", "kdf_id", "flags", "key_id", "generation",
-        "written_utc_ns", "nonce", "body_len",
+        "magic",
+        "format_version",
+        "aead_id",
+        "kdf_id",
+        "flags",
+        "key_id",
+        "generation",
+        "written_utc_ns",
+        "nonce",
+        "body_len",
     }
     assert body.decode("ascii") not in repr(header)
 
@@ -217,11 +248,7 @@ def test_key_id_and_nonce_bytes_are_untrusted_metadata_not_verified_identity() -
 
 def test_header_reader_has_only_struct_dataclass_and_owned_error_dependencies() -> None:
     tree = ast.parse(Path(fileformat.__file__).read_bytes())
-    imports = {
-        node.module
-        for node in ast.walk(tree)
-        if isinstance(node, ast.ImportFrom)
-    }
+    imports = {node.module for node in ast.walk(tree) if isinstance(node, ast.ImportFrom)}
     assert imports == {"dataclasses", "struct", "trader_safebox.vault.errors"}
     assert not any(isinstance(node, ast.Import) for node in ast.walk(tree))
     forbidden = {"open", "print", "exec", "eval", "getenv", "write_text", "write_bytes"}

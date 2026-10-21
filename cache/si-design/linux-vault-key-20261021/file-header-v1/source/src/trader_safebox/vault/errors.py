@@ -78,6 +78,7 @@ class ConsoleUnavailableError(VaultError):
     argument or the environment (SC-D03 (3)).
     """
 
+
 class VaultFileCorruptError(VaultUnavailableError):
     """The file shape is corrupt; no untrusted bytes or foreign text are retained."""
 
@@ -90,4 +91,3 @@ class VaultFormatError(VaultUnavailableError):
 
     def __init__(self) -> None:
         super().__init__("FORMAT_UNSUPPORTED")
-

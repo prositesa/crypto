@@ -1,0 +1,24 @@
+{
+  "reviewer": "/root/r11_next_review",
+  "status": "CLEAR_WITHIN_DRY_RUN_COMPONENT_SCOPE",
+  "supersedes_test_pin_only": "independent-adoption-review-01a15df5-v1.json",
+  "files": {
+    "src/trader/risk/engine.py": "c06ff8b2ab5e89253960c7cac2f7b0e7fc49593f71620fed7458a0d16595cac5",
+    "tests/unit/risk/test_engine_app.py": "7f729a40cccdc827e707d946c1a53f95a91ac33c453c144a7325951683e572f2",
+    "tests/architecture/rules/scope.py": "0b271d39497bb9e557ee4e2f1254b6368c422b0391d76c58c788dc7976f9b043",
+    "tests/architecture/test_tripwires.py": "32e66d6d3d69b44812d3f2c9fa14938d2179350662f512f35af48256a5041e03"
+  },
+  "current_changes": "Previous source/grant closure remains valid. New test differs by imports plus append-only genuine retained-StageA fixture and eight parameter cases; prior test assertions unchanged.",
+  "stage_a_controls": [
+    "tests/unit/risk/test_engine_app.py:568-616 reuses original historical series/bar clocks/decision bars/mappings and real derive_inputs; explicit equality with original derived. Alternate derived comes from actual changed decision-bar high ranges and proves genuine distinct instrument/hash with same scenario/CVaR roots.",
+    "tests/unit/risk/test_engine_app.py:620 tests optional retained StageA with and without separately supplied identical derived; actual kernel baseline approval + independent verify_approval and full economic parity excluding documented preview fields, exact zero-write witnesses.",
+    "tests/unit/risk/test_engine_app.py:653 tests now/timeframe/inactive method/missing unused ETH mapping/content-changed unused ETH mapping/genuine alternate derived independently, each with same-original positive kernel verification first.",
+    "Each mismatch requires labelled evaluation-stage CALC_FAILURE, absent derived hash and zero calls to a delegated unchanged kernel (no mocked approval), plus one provider call and unchanged root/state/clock witness."
+  ],
+  "findings": [],
+  "limits": [
+    "No native collection, source authentication, complete RiskGate, Portfolio or full R11 acceptance inferred.",
+    "Reviewer performed source/text/hash/AST reads only; no test execution/product imports or tracked writes during Linux HOLD.",
+    "Root-reported Linux focused run and all static pass are separate evidence owned by root."
+  ]
+}

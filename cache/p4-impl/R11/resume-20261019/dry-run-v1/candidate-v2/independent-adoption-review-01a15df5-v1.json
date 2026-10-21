@@ -1,0 +1,56 @@
+{
+  "reviewer": "/root/r11_next_review",
+  "status": "CLEAR_WITHIN_DRY_RUN_COMPONENT_SCOPE",
+  "mode": "read-only actual adoption review; AST/text/hash only; no product imports or tests",
+  "claim": "ae24f5dd",
+  "files": {
+    "src/trader/risk/engine.py": "c06ff8b2ab5e89253960c7cac2f7b0e7fc49593f71620fed7458a0d16595cac5",
+    "tests/unit/risk/test_engine_app.py": "d558814696c5bc19bcba2deee5de01f2026965e679170547c933aa2d99ac5325",
+    "tests/architecture/rules/scope.py": "0b271d39497bb9e557ee4e2f1254b6368c422b0391d76c58c788dc7976f9b043",
+    "tests/architecture/test_tripwires.py": "32e66d6d3d69b44812d3f2c9fa14938d2179350662f512f35af48256a5041e03"
+  },
+  "equivalence": {
+    "frozen_engine_sha256": "50f7c4771c974e4131a4e24765c16999e1822b55705b07d53e6b56c447f6e419",
+    "actual_engine_delta": "Only module docstring adds Phase 4 / ARCHITECTURE AR-P-04 / R11 ownership. Executable source unchanged.",
+    "frozen_test_sha256": "d2c58ca87d2f845ad73b542ef46755998b46425591ad20ced1c93d7b99934d33",
+    "actual_test_delta": [
+      "Two blank-line changes regroup actual imports.",
+      "states variable receives tuple[RiskState, ...] annotation.",
+      "Dynamic dataclass replace kwargs become explicit identical limits/policy/derived=None branches.",
+      "Two delegated evaluate originals use existing directly imported pure evaluate alias rather than app internal re-export."
+    ],
+    "oracle_assessment": "No test assertions, values, parametrizations or failure oracles removed or weakened by these fixes."
+  },
+  "architecture": {
+    "exact_grant": [
+      "src/trader/risk/engine.py",
+      "SCOPE-LATER",
+      "class RiskEngine",
+      "ARCHITECTURE AR-P-04"
+    ],
+    "scope_refs": "tests/architecture/rules/scope.py:535-556",
+    "pin_refs": "tests/architecture/test_tripwires.py:59-68,279-297",
+    "enforcement_refs": "tests/architecture/rules/scope.py:559-566,578-587,926-936; tests/architecture/test_tripwires.py:142-160",
+    "import_contract": "pyproject.toml:461-477 unchanged; only same trader.risk and trader_domain project imports added.",
+    "stricter_tripwires": "tests/architecture/test_risk_static.py:1-33,590-605 unchanged and automatically cover new risk module.",
+    "portfolio_exists": false,
+    "portfolio_granted": false,
+    "assessment": "One present component gets one exact non-wildcard grant with nonempty bounded reason and exact pin. Earlier grant tables, scanner, restricted-rule set and allowed Phase 4 rule set remain unchanged. No grant widens trading, credentials, process, network, URLs or private streams. An absent Portfolio grant would violate stale-grant contract; leaving it ungranted is correct for this partial R11 component."
+  },
+  "plan_mapping": {
+    "refs": [
+      ".cache/p4-design/PLAN.md:243-268 thin L0 application architecture and minimal reduction dependency",
+      ".cache/p4-design/PLAN.md:349-351 only named R11 grants may grow",
+      ".cache/p4-design/PLAN.md:377-403 exact matching/stale-grant/import/static requirements",
+      ".cache/p4-design/PLAN.md:1111-1127 complete R11 includes RiskGate and Portfolio"
+    ],
+    "interpretation": "Plan names two eventual R11 class grants; present-file and exact-finding constraints require staged addition with delivered class. This single row is a bounded implementation step, not full R11 acceptance.",
+    "unfinished_contract": "Actual engine explicitly delivers only non-executable dry_run. Full evaluate/recheck/feasibility, Portfolio, real source/fee evidence, temporal admission/lifecycle and durable authority remain unfinished; no new acceptance inferred."
+  },
+  "findings": [],
+  "evidence_limits": [
+    "This receipt is source/grant adoption review at listed four hashes, before optional StageA append controls.",
+    "Windows frozen prototype 30 PASS was reported by root and is separate from actual adopted source/Linux acceptance.",
+    "No tracked edits, runtime imports, test execution, reruns, branch/worktree or independent sync performed by reviewer."
+  ]
+}

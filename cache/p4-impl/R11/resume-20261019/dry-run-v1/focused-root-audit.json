@@ -1,0 +1,53 @@
+{
+  "schema": "same-r11-actual-preview-source-raw-audit-v1",
+  "source_freeze": "focused-before.json",
+  "allPinnedBytesUnchanged": true,
+  "sourceFiles": 963,
+  "head": "ae24f5dd666603bd42c55be05183265b77530277",
+  "run": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\linux-gate\\R11-DRY-RUN\\run-0001",
+  "verdict": "GREEN",
+  "findings": [],
+  "rawSha256": {
+    "pytest-B.log": "7a4b4207cf9ec200f90ceb00294b5cfaf1ba514526e8876cc60350223bcd20db",
+    "summary.json": "2adc031e8a438cd617a47ed77681f7073c5a6c8b1e51470513550d8a61ea25c8"
+  },
+  "reports": {
+    "pytest-B": {
+      "started_utc": "2026-10-21T11:34:07.841556+00:00",
+      "machine": "x86_64",
+      "python": "3.14.8",
+      "max_rss_kib": 111920,
+      "steps": {
+        "snapshot": {
+          "exit": 0,
+          "seconds": 21.4,
+          "tail": "{\"files\": 964, \"directories\": 114, \"skipped\": 0}",
+          "files": 964,
+          "directories": 114,
+          "skipped": 0
+        },
+        "install": {
+          "exit": 0,
+          "seconds": 2.5,
+          "tail": ""
+        },
+        "pytest-B": {
+          "exit": 0,
+          "seconds": 37.5,
+          "tail": "",
+          "report": {
+            "exit_status": 0,
+            "outcomes": {
+              "passed": 304
+            },
+            "deselected": 0,
+            "failures": [],
+            "skips": {}
+          }
+        }
+      }
+    }
+  },
+  "counts": null,
+  "extraIgnoredSnapshotBytesNotClaimed": true
+}

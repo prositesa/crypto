@@ -1597,7 +1597,7 @@ class PaperConfigurationOwner:
         state = _state(virtual)
         if type(state) is not _ConfigActive:
             raise PaperConfigurationUnavailable("owned risk source is not active")
-        active = cast("_ConfigActive", state)
+        active = state
         active_slots = _risk_slot_rows(
             active, _ConfigActive, ("registration", "activation", "prepared_association")
         )

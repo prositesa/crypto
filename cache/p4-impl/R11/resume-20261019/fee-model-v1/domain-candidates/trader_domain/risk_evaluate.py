@@ -324,45 +324,45 @@ class EvaluationPolicy:
     def policy_hash(self) -> str:
         """Bind every explicit policy input without hashing the derived binary EWMA lambda."""
         fields: dict[str, object] = {
-                "method": self.method.model_dump(exclude={"ewma_lambda"}),
-                "book_terms": {
-                    "max_account_age_ns": self.book_terms.max_account_age_ns,
-                    "max_price_age_ns": self.book_terms.max_price_age_ns,
-                    "stress_moves": [
-                        [coin, side.value, value]
-                        for (coin, side), value in sorted(self.book_terms.stress_moves.items())
-                    ],
-                    "clusters": sorted(tuple(sorted(group)) for group in self.book_terms.clusters),
-                },
-                "intent_ttl_ns": self.intent_ttl_ns,
-                "verdict_max_age_ns": self.verdict_max_age_ns,
-                "max_guard_age_ns": self.max_guard_age_ns,
-                "authority_margin_ns": self.authority_margin_ns,
-                "stop_slippage_bps": self.stop_slippage_bps,
-                "entry_slippage_bps": self.entry_slippage_bps,
-                "funding_intervals": self.funding_intervals,
-                "funding": sorted(self.funding, key=lambda row: row.key),
-                "live_stage": self.live_stage.value,
-                "reference_equity": self.reference_equity,
-                "gate_codes": catalogue_order(self.gate_codes),
-                "downward_multipliers": self.downward_multipliers,
-                "ceiling_snapshot_hash": None
-                if self.ceiling is None
-                else sha256(encode(self.ceiling)).hexdigest(),
-                "guard_snapshot_hash": None
-                if self.guard is None
-                else sha256(encode(self.guard)).hexdigest(),
-                "guard_leverage": self.guard_leverage,
-                "fence_margin": self.fence_margin,
-                "fast": self.fast,
-                "dry_run": self.dry_run,
-                "reservation_id": self.reservation_id,
-                "venue_terms": self.venue_terms,
-                "engine_version": self.engine_version,
-                "swing_price": self.swing_price,
-                "open_move": self.open_move,
-                "gate_policy": None if self.gate_policy is None else self.gate_policy.canonical(),
-                "guard_origin": self.guard_origin,
+            "method": self.method.model_dump(exclude={"ewma_lambda"}),
+            "book_terms": {
+                "max_account_age_ns": self.book_terms.max_account_age_ns,
+                "max_price_age_ns": self.book_terms.max_price_age_ns,
+                "stress_moves": [
+                    [coin, side.value, value]
+                    for (coin, side), value in sorted(self.book_terms.stress_moves.items())
+                ],
+                "clusters": sorted(tuple(sorted(group)) for group in self.book_terms.clusters),
+            },
+            "intent_ttl_ns": self.intent_ttl_ns,
+            "verdict_max_age_ns": self.verdict_max_age_ns,
+            "max_guard_age_ns": self.max_guard_age_ns,
+            "authority_margin_ns": self.authority_margin_ns,
+            "stop_slippage_bps": self.stop_slippage_bps,
+            "entry_slippage_bps": self.entry_slippage_bps,
+            "funding_intervals": self.funding_intervals,
+            "funding": sorted(self.funding, key=lambda row: row.key),
+            "live_stage": self.live_stage.value,
+            "reference_equity": self.reference_equity,
+            "gate_codes": catalogue_order(self.gate_codes),
+            "downward_multipliers": self.downward_multipliers,
+            "ceiling_snapshot_hash": None
+            if self.ceiling is None
+            else sha256(encode(self.ceiling)).hexdigest(),
+            "guard_snapshot_hash": None
+            if self.guard is None
+            else sha256(encode(self.guard)).hexdigest(),
+            "guard_leverage": self.guard_leverage,
+            "fence_margin": self.fence_margin,
+            "fast": self.fast,
+            "dry_run": self.dry_run,
+            "reservation_id": self.reservation_id,
+            "venue_terms": self.venue_terms,
+            "engine_version": self.engine_version,
+            "swing_price": self.swing_price,
+            "open_move": self.open_move,
+            "gate_policy": None if self.gate_policy is None else self.gate_policy.canonical(),
+            "guard_origin": self.guard_origin,
         }
         if self.paper_fee_selection is not None or self.paper_fee_effective_at_utc_ns is not None:
             fields["paper_fee_model"] = paper_fee_model_record(
@@ -372,7 +372,9 @@ class EvaluationPolicy:
 
     def __post_init__(self) -> None:
         if (self.paper_fee_selection is None) != (self.paper_fee_effective_at_utc_ns is None):
-            raise ValueError("a paper fee model requires its selection and original effect together")
+            raise ValueError(
+                "a paper fee model requires its selection and original effect together"
+            )
         if self.paper_fee_selection is not None:
             selected = copy_paper_fee_selection(self.paper_fee_selection)
             paper_fee_model_record(selected, _present(self.paper_fee_effective_at_utc_ns))

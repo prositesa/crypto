@@ -18,7 +18,6 @@ from tests.unit.risk.gate_support import retimed_entry_case
 from tests.unit.risk.test_memory_store import _case, _close, _close_case, _repo, _unit
 from trader.admin.ctl import virtual_account as native
 from trader.risk.memory_store import Committed, InvalidCommit, MemoryRiskRepository, PreparedDecision
-from trader.risk.paper_config import PaperConfigurationOwner
 from trader.risk.virtual_account import VirtualGenesisCommitted
 from trader_domain.clock import NS_PER_MS
 from trader_domain.contract_family import ContractVenue
@@ -122,7 +121,9 @@ def test_genuine_configured_entry_preserves_original_no_double_debit_oracles() -
     assert context.payload.paper_fee_model is not None
     # Frozen decision projection remains legacy-shaped; full model is outer-bound.
     assert context.payload.decision.policy.restore().paper_fee_selection is None
-    assert restored.paper_fee_selection == owner.capture().activation.payload.selection
+    activation = owner.capture().activation
+    assert activation is not None
+    assert restored.paper_fee_selection == activation.payload.selection
     assert case[0].order_kind is OrderKind.LIMIT
     assert unit.answer.approval.quantity == D(1)
     assert unit.answer.approval.entry_price == D(100)

@@ -1,0 +1,95 @@
+--- a/tests/unit/risk/test_owned_account_source.py
++++ b/tests/unit/risk/test_owned_account_source.py
+@@ -384,25 +384,21 @@
+     assert second.seed_origin.version == 0
+ 
+ 
+-def test_genuine_entry_uses_actual_genesis_states_and_does_not_double_debit_h1() -> None:
++def test_genuine_genesis_without_configuration_refuses_executable_entry() -> None:
++    """Genesis alone supplies no active fee owner; positive cash oracle moved to native wiring."""
+     world = pending_world()
+     receipt = world.initialize().receipt
+     child = world.repo._capture_root().books[RiskBook.PAPER].virtual
+     case = _bound_case(world)
+     unit = _unit(world.repo, case)
+     assert unit.answer.approval is not None
+-    result = world.repo.commit(unit)
+-    assert isinstance(result, Committed)
+-    assert not result.duplicate
+-    assert result.receipt.cash is not None
+-    assert result.receipt.cash.prior_holds == ()
+-    assert result.receipt.cash.held_native == 0
+-    assert result.receipt.cash.total_native == result.receipt.cash.requirement.native_amount
+-    snapshot = world.repo.read(RiskBook.PAPER)
+-    assert snapshot is not None
+-    assert len(snapshot.ledger.items) == 1
+-    assert len(snapshot.states) == 2
+-    assert len(snapshot.cash_holds) == 1
++    assert world.repo.paper_configuration(RiskBook.PAPER) is None
++    root, projection = world.repo._capture_root(), world.projection()
++    with pytest.raises(InvalidCommit, match="actual configured fees"):
++        world.repo.commit(unit)
++    assert world.repo._capture_root() is root
++    assert world.projection() == projection
++    assert world.repo.lookup(unit.request) is None
+     account = world.owner.account(RiskBook.PAPER, VenueId.BINANCE)
+     assert account is not None
+     assert account.pools[0].available_balance == 10_000
+@@ -414,7 +410,7 @@
+     assert isinstance(duplicate, VirtualGenesisCommitted)
+     assert duplicate.duplicate
+     assert duplicate.receipt == receipt
+-    assert _snapshot(world.repo).ledger == snapshot.ledger
++    assert _snapshot(world.repo).ledger == empty_ledger(RiskBook.PAPER)
+ 
+ 
+ def test_repository_reinitialization_refuses_before_any_copy_and_preserves_all_owners(
+
+--- a/tests/unit/ctl/test_stage_a_wiring.py
++++ b/tests/unit/ctl/test_stage_a_wiring.py
+@@ -44,6 +44,7 @@
+ from trader_domain.market_source import MarketSeriesSource, _SourceFamily
+ from trader_domain.paper_config import PaperConfigCloseReason
+ from trader_domain.risk_evaluate import derive_inputs, evaluate
++from trader_domain.risk_inputs import FeeRates
+ from trader_domain.risk_intent import RiskBook, TradeIntent
+ from trader_domain.risk_records import GENESIS_HASH
+ from trader_domain.risk_replay import DecisionContextV2
+@@ -398,15 +399,34 @@
+     assert account.working_entries == ()
+     # Rebuild only the known synthetic evaluation fixture at this real genesis
+     # epoch; no native market/clock observation is restamped or donated.
+-    now = -(-account.as_of_utc_ns // NS_PER_MS) * NS_PER_MS
++    configuration = world.runtime.configuration
++    assert configuration is not None
++    activation = configuration.capture().activation
++    assert activation is not None
++    original_t = activation.final_time.activation_utc_ns
++    now = -(-max(account.as_of_utc_ns, original_t) // NS_PER_MS) * NS_PER_MS
+     case = retimed_entry_case(_case(), now_utc_ns=now)
+     state = next(item for item in snapshot.states if item.scope == case[3].scope)
++    fees: list[FeeRates] = []
++    for original in case[1].fees:
++        selected = configuration.fee_rates(original.key)
++        assert selected is not None
++        assert selected.as_of_utc_ns == original_t
++        fees.append(selected)
++    assert case[5].gate_policy is not None
++    policy = replace(
++        case[5],
++        paper_fee_selection=activation.payload.selection,
++        paper_fee_effective_at_utc_ns=original_t,
++        gate_policy=replace(case[5].gate_policy, fee_max_age_ns=None),
++    )
+     bound = (
+         case[0],
+-        case[1].model_copy(update={"accounts": (account,)}),
++        case[1].model_copy(update={"accounts": (account,), "fees": tuple(fees)}),
+         case[2],
+         state,
+-        *case[4:],
++        case[4],
++        policy,
+     )
+     committed = repository.commit(_unit(repository, bound))
+     assert isinstance(committed, Committed)

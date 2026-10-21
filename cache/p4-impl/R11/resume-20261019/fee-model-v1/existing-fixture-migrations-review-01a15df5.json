@@ -1,0 +1,27 @@
+{
+  "tests/unit/risk/test_owned_account_source.py": {
+    "candidate": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R11\\resume-20261019\\fee-model-v1\\test-candidates\\tests\\unit\\risk\\test_owned_account_source.py",
+    "sha256": "96912676111af2210ac193c9f33438434036fcd14c12f63b223d85a93ff80661",
+    "bytes": 18577,
+    "original_sha256": "4b45fd002b54271eeb6ad297682040ae005d55c3606a9ff0e7518756dccc4a19",
+    "all_other_original_definitions_ast_exact": true,
+    "replaced_test": "test_genuine_entry_uses_actual_genesis_states_and_does_not_double_debit_h1",
+    "new_negative_test": "test_genuine_genesis_without_configuration_refuses_executable_entry",
+    "positive_oracles_migrated_to": "tests/unit/ctl/test_paper_fee_wiring.py::test_genuine_configured_entry_preserves_original_no_double_debit_oracles"
+  },
+  "tests/unit/ctl/test_stage_a_wiring.py": {
+    "candidate": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R11\\resume-20261019\\fee-model-v1\\test-candidates\\tests\\unit\\ctl\\test_stage_a_wiring.py",
+    "sha256": "9d881ed2f729aa12629a3bc7ad91441f69b93e943eacff40bd3d844611df2376",
+    "bytes": 25938,
+    "original_sha256": "9f36bccb850ca4b8000b861cc50b55c0552e6295cc1bf2290906b7757377e98b",
+    "all_other_original_definitions_ast_exact": true,
+    "all_original_target_test_assertions_ast_retained": true,
+    "only_synthetic_fixture_time_rebuilt": true,
+    "source_rates_and_T_unchanged": true
+  },
+  "patch": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R11\\resume-20261019\\fee-model-v1\\existing-fixture-migrations-01a15df5.patch",
+    "sha256": "5c004564cd3f2e797c9fe236cbb68c5e0252c9fc9cd775fd92720faac7d35d14"
+  },
+  "scope": "cache-only candidates/AST review; no product imports, source mutations or executed tests"
+}

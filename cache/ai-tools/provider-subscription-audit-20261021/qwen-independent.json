@@ -1,0 +1,203 @@
+{
+  "schema_version": 1,
+  "provider": "Qwen / Alibaba",
+  "observed_at_utc": "2026-10-21T19:10:55Z",
+  "reviewer": "Codex subagent /root/multiplier_review",
+  "scope": "Official public documentation and immutable QwenLM/qwen-code source/release metadata only.",
+  "verdict": {
+    "qualifies_for_current_no_api_key_account_subscription_rule": false,
+    "status": "EXCLUDE_UNDER_CURRENT_RULES",
+    "install_requested": false,
+    "reason": "Monthly paid plans exist, but their documented Qwen Code integration requires a plan-specific API key. The historical account OAuth route is discontinued for new setup. Coding Plan additionally excludes noninteractive automated scripts.",
+    "future_brain": "Research candidate only if a current supported account-login subscription route without a user-managed API key is documented; no eligible-brain registration or installation performed."
+  },
+  "release": {
+    "version": "v0.25.3",
+    "published_at_utc": "2026-10-19T06:06:37Z",
+    "prerelease": false,
+    "commit": "b28b0d948fa28b89750ac5f1525b95e1746f47ab",
+    "release_url": "https://github.com/QwenLM/qwen-code/releases/tag/v0.25.3",
+    "metadata_url": "https://api.github.com/repos/QwenLM/qwen-code/releases/tags/v0.25.3",
+    "package_url": "https://github.com/QwenLM/qwen-code/blob/b28b0d948fa28b89750ac5f1525b95e1746f47ab/package.json",
+    "package_git_blob_sha": "e37775557d7eab619edf533de3a1c5dd42bf2746",
+    "node_engine": ">=22.0.0",
+    "linux_arm64": {
+      "artifact": "qwen-code-linux-arm64.tar.gz",
+      "bytes": 93367424,
+      "sha256": "d3e2d94f00b521175ca4f6ebeeef64c5e0a09ead85e1f1e67229754c5fc30180",
+      "url": "https://github.com/QwenLM/qwen-code/releases/download/v0.25.3/qwen-code-linux-arm64.tar.gz",
+      "boundary": "Official ARM64 release artifact is present. No download, binary execution, ABI/kernel check, or router compatibility canary was performed."
+    }
+  },
+  "authentication": {
+    "historical_oauth": {
+      "real_account_login": true,
+      "user_managed_api_key_required": false,
+      "discontinued_on": "2026-04-15",
+      "current_supported_new_setup": false,
+      "detail": "The former qwen.ai browser OAuth flow cached and refreshed credentials. That genuine OAuth grant is distinct from the API-key product credential. Current docs remove it from the selection menu; pinned CLI source rejects new OAuth setup. Cached-token caveats do not establish current account entitlement.",
+      "sources": [
+        "https://qwenlm.github.io/qwen-code-docs/en/users/configuration/auth/",
+        "https://github.com/QwenLM/qwen-code/blob/b28b0d948fa28b89750ac5f1525b95e1746f47ab/packages/cli/src/config/auth.ts#L312"
+      ],
+      "auth_ts_git_blob_sha": "aa69f0449cf44b8dd5fd453c7068b06fa04bc60e",
+      "source_lines": [
+        312,
+        318
+      ]
+    },
+    "current_interactive_setup": "The /auth menu selects a platform and billing product, then accepts an API key. Browser subscription purchase/login is not the CLI authentication method.",
+    "pinned_documentation": {
+      "url": "https://github.com/QwenLM/qwen-code/blob/b28b0d948fa28b89750ac5f1525b95e1746f47ab/docs/users/configuration/auth.md",
+      "git_blob_sha": "e693688e53037c1068b41fc39d1a7aebe78ff459",
+      "live_document_updated": "2026-10-19"
+    }
+  },
+  "plans": [
+    {
+      "id": "qwencloud_token_plan",
+      "monthly_subscription": true,
+      "billing": "Personal monthly Credits; Team monthly Credits per seat. Unused quota does not roll over; exhaustion pauses service unless additional Credit Packs are available.",
+      "user_managed_api_key_required": true,
+      "key_public_prefix": "sk-sp-",
+      "international_endpoint": "https://token-plan.maas.qwencloudapi.com/compatible-mode/v1",
+      "regional_availability": "QwenCloud Token Plan purchase and quota use are currently Singapore-only.",
+      "observed_personal_prices_usd": {
+        "lite": {
+          "monthly_credits": 11500,
+          "limited_time": 6,
+          "regular": 8
+        },
+        "essential": {
+          "monthly_credits": 25500,
+          "limited_time": 10,
+          "regular": 16
+        },
+        "standard": {
+          "monthly_credits": 45000,
+          "limited_time": 18,
+          "regular": 25
+        },
+        "pro": {
+          "monthly_credits": 180000,
+          "limited_time": 68,
+          "regular": 80
+        }
+      },
+      "pricing_boundary": "Observed public pricing, not a purchase quote or guaranteed future promotion.",
+      "automation_boundary": "Docs advertise compatible coding and agent tools through standard APIs. Do not transfer ModelStudio Coding Plan's separate interactive-only restriction to this product without evidence.",
+      "sources": [
+        "https://docs.qwencloud.com/token-plan/overview",
+        "https://docs.qwencloud.com/developer-guides/clients-and-developer-tools/qwen-code"
+      ]
+    },
+    {
+      "id": "alibaba_modelstudio_coding_plan_international",
+      "monthly_subscription": true,
+      "observed_pro_usd_per_month": 50,
+      "quota_caps": {
+        "per_5_hours": 6000,
+        "per_week": 45000,
+        "per_month": 90000
+      },
+      "billing": "All three request caps apply simultaneously. Quota counts underlying model calls, rather than one end-user prompt equalling one request.",
+      "user_managed_api_key_required": true,
+      "key_public_prefix": "sk-sp-",
+      "international_endpoint": "https://coding-intl.dashscope.aliyuncs.com/v1",
+      "automation_permitted_for_proposed_background_brain": false,
+      "automation_boundary": "The current product documentation restricts use to interactive programming tools and explicitly excludes automated scripts, application backends and other noninteractive scenarios.",
+      "availability": "Pro slots are limited. Lite new subscriptions ceased March 20, 2026; renewals and upgrades ceased April 13, 2026.",
+      "product_document_updated": "2026-10-11",
+      "source": "https://www.alibabacloud.com/help/en/model-studio/coding-plan"
+    },
+    {
+      "id": "alibaba_modelstudio_token_plan",
+      "monthly_fixed_credit_subscription": false,
+      "user_managed_api_key_required": true,
+      "billing": "Qwen Code's official documentation describes actual-token usage billing, distinct from QwenCloud's monthly Credits subscription.",
+      "international_endpoint": "https://token-plan.ap-southeast-1.maas.aliyuncs.com/compatible-mode/v1",
+      "source": "https://github.com/QwenLM/qwen-code/blob/b28b0d948fa28b89750ac5f1525b95e1746f47ab/docs/users/configuration/auth.md#L186"
+    }
+  ],
+  "technical_capabilities": {
+    "official_cli": true,
+    "headless": true,
+    "headless_flag": "-p / --prompt",
+    "json_output": {
+      "flag": "--output-format json",
+      "shape": "Buffered JSON array of message objects, including session, assistant and result messages."
+    },
+    "stream_json": {
+      "flag": "--output-format stream-json",
+      "shape": "Line-delimited JSON events."
+    },
+    "credential_boundary": "Technical headless support neither supplies subscription entitlement nor overrides a plan's allowed-use restrictions.",
+    "pinned_source": "https://github.com/QwenLM/qwen-code/blob/b28b0d948fa28b89750ac5f1525b95e1746f47ab/docs/users/features/headless.md",
+    "git_blob_sha": "67be5526497899e7ae53e71da3015f558f1ae00d",
+    "live_document": "https://qwenlm.github.io/qwen-code-docs/en/users/features/headless/",
+    "live_document_updated": "2026-10-19"
+  },
+  "model_entitlement": {
+    "proposed_label": "Qwen2.5 / Qwen3 Max",
+    "verified_for_current_no_key_subscription": false,
+    "detail": "Qwen Code is a client, not a model entitlement. Current QwenCloud integration examples include qwen3.8-max and qwen3.7-max. The current Coding Plan product page supports only its explicitly listed versions, including qwen3.7-plus, qwen3.6-plus and qwen3.5-plus; its list differs from the broader CLI auth example. Neither proves the proposed Qwen2.5/Qwen3 Max pair is currently included under an account-only subscription.",
+    "sources": [
+      "https://docs.qwencloud.com/developer-guides/clients-and-developer-tools/qwen-code",
+      "https://www.alibabacloud.com/help/en/model-studio/coding-plan"
+    ],
+    "documentation_discrepancy": "The pinned CLI auth guide lists qwen3-max-2026-01-23 among Coding Plan examples, while the October 11 product page says unlisted exact versions are unsupported. Use the current product entitlement list, not the example, before any future model choice."
+  },
+  "verification_boundary": {
+    "public_research_only": true,
+    "accounts_accessed": false,
+    "credentials_read": false,
+    "router_contacted": false,
+    "installed": false,
+    "subscribed": false,
+    "model_calls_performed": 0,
+    "repository_source_edited": false,
+    "unknowns": [
+      "Actual user's regional eligibility, account subscription and quota.",
+      "Whether any historical cached OAuth credential would currently be accepted.",
+      "Router binary/runtime compatibility.",
+      "Current plan-specific model entitlement from an authenticated endpoint."
+    ]
+  },
+  "sources": [
+    {
+      "id": "cli_auth",
+      "url": "https://qwenlm.github.io/qwen-code-docs/en/users/configuration/auth/",
+      "publisher": "QwenLM",
+      "updated": "2026-10-19"
+    },
+    {
+      "id": "qwencloud_token_plan",
+      "url": "https://docs.qwencloud.com/token-plan/overview",
+      "publisher": "QwenCloud",
+      "updated": null
+    },
+    {
+      "id": "qwencloud_cli",
+      "url": "https://docs.qwencloud.com/developer-guides/clients-and-developer-tools/qwen-code",
+      "publisher": "QwenCloud",
+      "updated": null
+    },
+    {
+      "id": "coding_plan_intl",
+      "url": "https://www.alibabacloud.com/help/en/model-studio/coding-plan",
+      "publisher": "Alibaba Cloud",
+      "updated": "2026-10-11"
+    },
+    {
+      "id": "cli_headless",
+      "url": "https://qwenlm.github.io/qwen-code-docs/en/users/features/headless/",
+      "publisher": "QwenLM",
+      "updated": "2026-10-19"
+    },
+    {
+      "id": "release_metadata",
+      "url": "https://api.github.com/repos/QwenLM/qwen-code/releases/tags/v0.25.3",
+      "publisher": "QwenLM"
+    }
+  ]
+}

@@ -76,6 +76,31 @@ def main():
             "No tests/imports/runtime executed; adoption requires root claim/sync, review and authoritative Linux verification",
         ],
     }
+    original = BASE / "test-candidates-v1/tests/unit/risk/test_engine_feasibility.py"
+    original_tree = ast.parse(original.read_text(encoding="utf-8"))
+    old_defs = {
+        node.name: ast.dump(node, include_attributes=False)
+        for node in original_tree.body
+        if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef))
+    }
+    new_defs = {
+        node.name: ast.dump(node, include_attributes=False)
+        for node in tree.body
+        if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef))
+    }
+    assert all(new_defs[name] == value for name, value in old_defs.items())
+    receipt["preserved_v1"] = {
+        "sha256": sha(original),
+        "expected_sha256": "f0bca2bf4db15693abdece6eb2d6297cd69927579ffc2784bc3c2d622056effa",
+        "all_original_function_class_AST_exact": True,
+        "added_definitions": sorted(set(new_defs) - set(old_defs)),
+        "new_controls": "Four caller dry_run False/True x genuine approved/rejected state cases. Public always stripped; internal IDs only asserted unequal to donated caller ID, without inventing a None/DRY identity.",
+        "initial_v2_before_correction": {
+            "path": "history-test-v2-before-policy-id-correction.py",
+            "sha256": sha(BASE / "history-test-v2-before-policy-id-correction.py"),
+            "note": "Unrun initial assertion of internal None was weakened in type-neutral scope per root instruction to assert only caller ID cannot persist; public stripping unchanged; no runtime failure or success claimed.",
+        },
+    }
     target = HERE / "test-candidate-review-01a15df5-v2.json"
     target.write_text(json.dumps(receipt, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
     print(json.dumps({"receipt": str(target), "sha256": sha(target), "test_sha256": sha(TEST), "definitions": len(cases), "cases": sum(cases.values())}))

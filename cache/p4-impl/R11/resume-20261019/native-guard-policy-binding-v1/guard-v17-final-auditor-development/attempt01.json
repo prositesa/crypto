@@ -1,0 +1,8 @@
+{
+  "status": "FINAL_PEER_PAUSED_ON_NEW_RUFF_RAW_INPUT_PROVENANCE_CONCERN",
+  "exit": 1,
+  "location": "exact current5-v12 raw hash assertion",
+  "reason": "Five final files contain CRLF while their successful Ruff v12 stdin inputs contained LF. Only newline-normalized text/AST equality is true; read-reviewed v12 driver passed target.read_bytes directly.",
+  "limits": "No product/runtime failure, no159/52 rerun. Source/AST/211/causal evidence remains valid. Reused_other5_exact_v12 wording needs correction and targeted current raw-byte static verification before claiming final affected7 Ruff closure.",
+  "requested_minimum": "Only Ruff check and format-check on final five pinned files, no mutation/import-sort/runtime. Preserve old receipts and add explicit provenance addendum."
+}

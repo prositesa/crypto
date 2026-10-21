@@ -43,7 +43,7 @@ type _RecordFields = tuple[str, int, int, bytes, bytes]
 type _IndexFields = tuple[str, tuple[_RecordFields, ...]]
 
 
-class _CodecRefusal(ValueError):
+class _CodecRefusalError(ValueError):
     """Private closed parser hook refusal; never expose a foreign parser error."""
 
 
@@ -327,20 +327,20 @@ def _json_integer(token: str) -> int:
     )
     if not valid:
         del token
-        raise _CodecRefusal
+        raise _CodecRefusalError
     return int(token)
 
 
 def _no_number(token: str) -> NoReturn:
     del token
-    raise _CodecRefusal
+    raise _CodecRefusalError
 
 
 def _unique_pairs(pairs: list[tuple[str, object]]) -> dict[str, object]:
     result = dict(pairs)
     if len(result) != len(pairs):
         del pairs, result
-        raise _CodecRefusal
+        raise _CodecRefusalError
     return result
 
 

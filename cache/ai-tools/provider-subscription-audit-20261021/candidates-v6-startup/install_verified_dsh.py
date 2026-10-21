@@ -481,8 +481,14 @@ def recovery_preconditions(home):
     require_directory(setup, create=False)
     groups = (
         (OLD_JOB_NAME, OLD_WORKER_NAME, OLD_SOURCE_SIZE, OLD_SOURCE_SHA, OLD_RECORDS, OLD_JOB_ID),
-        ("dsh-install-job-v5-diagnostic", "install_verified_dsh_v5_diagnostic.py", 53244,
-         V5_SOURCE_SHA, V5_RECORDS, "63fbbb710ec846dd93d32664aae68d6c"),
+        (
+            "dsh-install-job-v5-diagnostic",
+            "install_verified_dsh_v5_diagnostic.py",
+            53244,
+            V5_SOURCE_SHA,
+            V5_RECORDS,
+            "63fbbb710ec846dd93d32664aae68d6c",
+        ),
     )
     with contextlib.ExitStack() as held:
         for folder, source, size, digest_, records, job_id in groups:
@@ -495,17 +501,35 @@ def recovery_preconditions(home):
                 raise InstallError("previous terminal content set changed")
             lock = directory / "lock"
             info = lock.lstat()
-            if not stat.S_ISREG(info.st_mode) or info.st_uid != os.getuid() or info.st_size != 0 or stat.S_IMODE(info.st_mode) != 0o600:
+            if (
+                not stat.S_ISREG(info.st_mode)
+                or info.st_uid != os.getuid()
+                or info.st_size != 0
+                or stat.S_IMODE(info.st_mode) != 0o600
+            ):
                 raise InstallError("previous lock changed")
             held.enter_context(job_lock(lock))
             previous_regular_bytes(setup / source, size, digest_, mode=0o644)
-            values = {name: json.loads(previous_regular_bytes(directory / name, count, digest, mode=0o600)) for name, (count, digest) in records.items()}
+            values = {
+                name: json.loads(
+                    previous_regular_bytes(directory / name, count, digest, mode=0o600)
+                )
+                for name, (count, digest) in records.items()
+            }
             result = values["result.json"]
-            if result.get("status") != "JOB_FAILED" or result.get("job_id") != job_id or result.get("install") is not None or result.get("verification") is not None:
+            if (
+                result.get("status") != "JOB_FAILED"
+                or result.get("job_id") != job_id
+                or result.get("install") is not None
+                or result.get("verification") is not None
+            ):
                 raise InstallError("previous terminal is not the pinned failed job")
         _publication_absent(home)
-    return {"previous_job_ids": [row[5] for row in groups], "old_locks_free": True, "publication_absent": True}
-
+    return {
+        "previous_job_ids": [row[5] for row in groups],
+        "old_locks_free": True,
+        "publication_absent": True,
+    }
 
 
 def child_run(arguments, *, cwd, env, timeout):
@@ -1034,17 +1058,36 @@ def owned_job(home):
 
 
 def terminal_valid(result, owner):
-    if not isinstance(result, dict) or result.get("owner") != JOB_OWNER or result.get("job_id") != owner["job_id"] or result.get("source_sha256") != owner["source_sha256"] or result.get("wheel_sha256") != WHEEL_SHA:
+    if (
+        not isinstance(result, dict)
+        or result.get("owner") != JOB_OWNER
+        or result.get("job_id") != owner["job_id"]
+        or result.get("source_sha256") != owner["source_sha256"]
+        or result.get("wheel_sha256") != WHEEL_SHA
+    ):
         return False
-    if result.get("purpose") != PURPOSE_DIAGNOSTIC or result.get("installed") is not False or result.get("install") is not None:
+    if (
+        result.get("purpose") != PURPOSE_DIAGNOSTIC
+        or result.get("installed") is not False
+        or result.get("install") is not None
+    ):
         return False
     if result.get("status") not in ("JOB_SUCCEEDED", "JOB_FAILED", "JOB_START_FAILED"):
         return False
     if result["status"] == "JOB_SUCCEEDED":
         first, last = result.get("diagnostic"), result.get("verification")
-        return isinstance(first, dict) and first.get("status") == "version-passed" and first.get("purpose") == PURPOSE_DIAGNOSTIC and first.get("installed") is False and first.get("binary_sha256") == FILES[BINARY][1] and isinstance(last, dict) and last.get("status") == "diagnostic-verified" and last.get("purpose") == PURPOSE_DIAGNOSTIC and last.get("installed") is False
+        return (
+            isinstance(first, dict)
+            and first.get("status") == "version-passed"
+            and first.get("purpose") == PURPOSE_DIAGNOSTIC
+            and first.get("installed") is False
+            and first.get("binary_sha256") == FILES[BINARY][1]
+            and isinstance(last, dict)
+            and last.get("status") == "diagnostic-verified"
+            and last.get("purpose") == PURPOSE_DIAGNOSTIC
+            and last.get("installed") is False
+        )
     return True
-
 
 
 def staged_job_status(home, *, identity_reader=process_identity):
@@ -1184,9 +1227,20 @@ def start_staged_job(home, *, launcher=start_worker, identity_reader=process_ide
         return result
 
 
-def run_staged_job(home, *, diagnose_action=diagnose_startup, verify_action=verify_diagnostic,
-    identity_reader=process_identity, install_budget=900, check_budget=90):
+def run_staged_job(
+    home,
+    *,
+    diagnose_action=None,
+    verify_action=None,
+    identity_reader=process_identity,
+    install_budget=900,
+    check_budget=90,
+):
     """One owned diagnostic job: extraction/version900 then metadata-only check90."""
+    if diagnose_action is None:
+        diagnose_action = diagnose_startup
+    if verify_action is None:
+        verify_action = verify_diagnostic
     if not (0 < install_budget <= 900 and 0 < check_budget <= 90):
         raise InstallError("worker budget outside fixed maximum")
     directory, owner = owned_job(home)
@@ -1208,29 +1262,46 @@ def run_staged_job(home, *, diagnose_action=diagnose_startup, verify_action=veri
                 deadline.phase("recovery-preconditions")
                 recovery_preconditions(home)
                 first = diagnose_action(home, spec=spec, deadline=deadline)
-            first.update(probe_diagnostics=deadline.probes, phases=deadline.phases,
-                elapsed_seconds=round(deadline.clock() - deadline.started, 3))
+            first.update(
+                probe_diagnostics=deadline.probes,
+                phases=deadline.phases,
+                elapsed_seconds=round(deadline.clock() - deadline.started, 3),
+            )
             operation = "diagnostic-verification"
             with hard_deadline(check_budget) as deadline:
                 last = verify_action(home, diagnostic=first, deadline=deadline)
             result = {"status": "JOB_SUCCEEDED", "diagnostic": first, "verification": last}
         except BaseException as error:
-            result = {"status": "JOB_FAILED", "diagnostic": first, "verification": last,
-                "error": safe_error_class(error), "operation": operation,
+            result = {
+                "status": "JOB_FAILED",
+                "diagnostic": first,
+                "verification": last,
+                "error": safe_error_class(error),
+                "operation": operation,
                 "probe_diagnostics": deadline.probes if deadline else [],
                 "phase": deadline.phase_id if deadline else operation,
-                "phases": deadline.phases if deadline else []}
-        result.update(owner=JOB_OWNER, job_id=owner["job_id"], source_sha256=owner["source_sha256"],
-            wheel_sha256=WHEEL_SHA, install_budget_seconds=install_budget, verification_budget_seconds=check_budget,
-            purpose=PURPOSE_DIAGNOSTIC, installed=False, install=None)
+                "phases": deadline.phases if deadline else [],
+            }
+        result.update(
+            owner=JOB_OWNER,
+            job_id=owner["job_id"],
+            source_sha256=owner["source_sha256"],
+            wheel_sha256=WHEEL_SHA,
+            install_budget_seconds=install_budget,
+            verification_budget_seconds=check_budget,
+            purpose=PURPOSE_DIAGNOSTIC,
+            installed=False,
+            install=None,
+        )
         if not terminal_valid(result, owner):
             result.update(status="JOB_FAILED", error="InvalidReceipt", phase="terminal-validation")
         publish_json(directory / "result.json", result)
         return result
 
 
-
 """Builder input only: bounded startup observation and explicit diagnostic lifecycle."""
+
+from types import FunctionType
 
 PURPOSE_DIAGNOSTIC = "startup-diagnostic"
 SAMPLE_SLOTS = (0, 1, 3, 7, 12)
@@ -1243,15 +1314,30 @@ V5_RECORDS = {
     "result.json": (2144, "38511301939072e7667f1b3739623f776149c37ffc50d55298b7aa4110eaecae"),
 }
 V5_SOURCE_SHA = "7188ab7141132a61a6e0c1341b84d608acc96ab46b43e737f742aa067cd97529"
-WCHAN_NAMES = frozenset((
-    "futex_wait", "futex_wait_queue", "futex_wait_queue_me", "do_futex", "wait_woken",
-    "io_schedule", "folio_wait_bit_common", "wait_on_page_bit_common",
-    "wait_on_page_locked_killable", "balance_dirty_pages", "pipe_read", "pipe_write",
-    "do_wait", "do_epoll_wait", "ep_poll", "hrtimer_nanosleep",
-    "schedule_hrtimeout_range_clock",
-))
+WCHAN_NAMES = frozenset(
+    (
+        "futex_wait",
+        "futex_wait_queue",
+        "futex_wait_queue_me",
+        "do_futex",
+        "wait_woken",
+        "io_schedule",
+        "folio_wait_bit_common",
+        "wait_on_page_bit_common",
+        "wait_on_page_locked_killable",
+        "balance_dirty_pages",
+        "pipe_read",
+        "pipe_write",
+        "do_wait",
+        "do_epoll_wait",
+        "ep_poll",
+        "hrtimer_nanosleep",
+        "schedule_hrtimeout_range_clock",
+    )
+)
 _EXPIRED_CODE = next(
-    value for value in hard_deadline.__wrapped__.__code__.co_consts
+    value
+    for value in hard_deadline.__wrapped__.__code__.co_consts
     if isinstance(value, type(hard_deadline.__wrapped__.__code__)) and value.co_name == "expired"
 )
 
@@ -1266,7 +1352,7 @@ def sampling_slice(child_end):
     handler = signal.getsignal(signal.SIGALRM)
     started = time.monotonic()
     previous, interval = signal.getitimer(signal.ITIMER_REAL)
-    if getattr(handler, "__code__", None) is not _EXPIRED_CODE or interval != 0:
+    if type(handler) is not FunctionType or handler.__code__ is not _EXPIRED_CODE or interval != 0:
         yield "unsupported-timer"
         return
     outer_end = started + previous
@@ -1282,6 +1368,8 @@ def sampling_slice(child_end):
     duration = min(0.020, remaining_child, remaining_outer)
 
     def expired(_signum, _frame):
+        if time.monotonic() >= outer_end:
+            raise DeadlineExpired("outer deadline expired during sampling")
         raise SampleSliceExpired()
 
     try:
@@ -1300,7 +1388,8 @@ def sampling_slice(child_end):
 @contextlib.contextmanager
 def _proc_dir(name, parent=None):
     descriptor = os.open(
-        name, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW | os.O_CLOEXEC,
+        name,
+        os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW | os.O_CLOEXEC,
         dir_fd=parent,
     )
     try:
@@ -1314,7 +1403,8 @@ def _proc_dir(name, parent=None):
 
 def _proc_bytes(directory, name, cap, token=False):
     descriptor = os.open(
-        name, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK | os.O_CLOEXEC,
+        name,
+        os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK | os.O_CLOEXEC,
         dir_fd=directory,
     )
     try:
@@ -1355,11 +1445,16 @@ def _thread_stat(directory, tid):
         raise ValueError("short native stat")
     state = fields[0].decode("ascii")
     return {
-        "tid": tid, "state": state if len(state) == 1 and state in "RSDZTtXxKWPI" else "OTHER",
-        "minor_faults": _native_uint(fields[7]), "major_faults": _native_uint(fields[9]),
-        "user_ticks": _native_uint(fields[11]), "system_ticks": _native_uint(fields[12]),
-        "reported_threads": _native_uint(fields[17]), "start_ticks": _native_uint(fields[19]),
-        "pgid": _native_uint(fields[2]), "sid": _native_uint(fields[3]),
+        "tid": tid,
+        "state": state if len(state) == 1 and state in "RSDZTtXxKWPI" else "OTHER",
+        "minor_faults": _native_uint(fields[7]),
+        "major_faults": _native_uint(fields[9]),
+        "user_ticks": _native_uint(fields[11]),
+        "system_ticks": _native_uint(fields[12]),
+        "reported_threads": _native_uint(fields[17]),
+        "start_ticks": _native_uint(fields[19]),
+        "pgid": _native_uint(fields[2]),
+        "sid": _native_uint(fields[3]),
     }
 
 
@@ -1395,13 +1490,18 @@ def _thread_observation(task, tid):
             before["syscall"] = "UNAVAILABLE"
             before["syscall_reason"] = _metadata_reason(error)
         after = _thread_stat(directory, tid)
-        if (before["start_ticks"], before["pgid"], before["sid"]) != (after["start_ticks"], after["pgid"], after["sid"]):
+        if (before["start_ticks"], before["pgid"], before["sid"]) != (
+            after["start_ticks"],
+            after["pgid"],
+            after["sid"],
+        ):
             raise ValueError("thread identity changed")
         return before
 
 
 class StartupSampler:
     """Five finite observations of one newly owned process, never global discovery."""
+
     def __init__(self, process, end, timeout, observations):
         self.process, self.end = process, end
         self.started = end - timeout
@@ -1411,7 +1511,9 @@ class StartupSampler:
 
     def snapshot(self):
         pid = self.process.pid
-        descriptor = os.open("/proc/sys/kernel/random/boot_id", os.O_RDONLY | os.O_NOFOLLOW | os.O_CLOEXEC)
+        descriptor = os.open(
+            "/proc/sys/kernel/random/boot_id", os.O_RDONLY | os.O_NOFOLLOW | os.O_CLOEXEC
+        )
         try:
             boot = os.read(descriptor, 65).strip().decode("ascii")
             if len(boot) != 36 or any(c not in "0123456789abcdef-" for c in boot):
@@ -1423,7 +1525,14 @@ class StartupSampler:
             with _proc_dir("task", process_dir) as task:
                 with _proc_dir(str(pid), task) as leader:
                     first = _thread_stat(leader, pid)
-                identity = (pid, os.getuid(), first["start_ticks"], first["pgid"], first["sid"], boot)
+                identity = (
+                    pid,
+                    os.getuid(),
+                    first["start_ticks"],
+                    first["pgid"],
+                    first["sid"],
+                    boot,
+                )
                 if first["pgid"] != pid or first["sid"] != pid:
                     raise ValueError("owned process session changed")
                 if self.anchor is not None and identity != self.anchor:
@@ -1449,15 +1558,25 @@ class StartupSampler:
                         rows.append({"tid": tid, "unavailable": _metadata_reason(error)})
                 with _proc_dir(str(pid), task) as leader:
                     last = _thread_stat(leader, pid)
-                if (last["start_ticks"], last["pgid"], last["sid"]) != (first["start_ticks"], pid, pid):
+                if (last["start_ticks"], last["pgid"], last["sid"]) != (
+                    first["start_ticks"],
+                    pid,
+                    pid,
+                ):
                     raise ValueError("owned process identity changed")
                 return {
-                    "available": True, "pid": pid, "uid": os.getuid(), "boot_id": boot,
-                    "start_ticks": first["start_ticks"], "reported_threads": first["reported_threads"],
+                    "available": True,
+                    "pid": pid,
+                    "uid": os.getuid(),
+                    "boot_id": boot,
+                    "start_ticks": first["start_ticks"],
+                    "reported_threads": first["reported_threads"],
                     "directory_entries_examined": examined,
                     "directory_partial": examined == MAX_TASK_ENTRIES,
-                    "threads_partial": first["reported_threads"] > len(rows) or any("unavailable" in row for row in rows),
-                    "counter_scope": "observed-thread-only", "threads": rows,
+                    "threads_partial": first["reported_threads"] > len(rows)
+                    or any("unavailable" in row for row in rows),
+                    "counter_scope": "observed-thread-only",
+                    "threads": rows,
                 }
 
     def maybe(self):
@@ -1477,14 +1596,19 @@ class StartupSampler:
             row = {"available": False, "reason": "slice-expired"}
         except (OSError, ValueError, UnicodeError, IndexError) as error:
             row = {"available": False, "reason": _metadata_reason(error)}
-        row.update(slot=SAMPLE_SLOTS[slot], elapsed_seconds=round(time.monotonic() - self.started, 3))
+        row.update(
+            slot=SAMPLE_SLOTS[slot], elapsed_seconds=round(time.monotonic() - self.started, 3)
+        )
         proposed = [*self.observations, row]
         if len(json.dumps(proposed, allow_nan=False).encode()) <= SAMPLE_BYTES:
             self.observations.append(row)
         else:
             self.slot = len(SAMPLE_SLOTS)
             tail = {"available": False, "reason": "metadata-limit", "truncated": True}
-            while self.observations and len(json.dumps([*self.observations, tail]).encode()) > SAMPLE_BYTES:
+            while (
+                self.observations
+                and len(json.dumps([*self.observations, tail]).encode()) > SAMPLE_BYTES
+            ):
                 self.observations.pop()
             self.observations.append(tail)
 
@@ -1494,11 +1618,26 @@ def diagnostic_child_run(arguments, *, cwd, env, timeout, observations):
     started = time.monotonic()
     counts, hashes = [0, 0], [hashlib.sha256(), hashlib.sha256()]
     try:
-        process = subprocess.Popen(arguments, cwd=cwd, env=env, stdin=subprocess.DEVNULL,
-            stdout=subprocess.PIPE, stderr=subprocess.PIPE, start_new_session=True)
+        process = subprocess.Popen(
+            arguments,
+            cwd=cwd,
+            env=env,
+            stdin=subprocess.DEVNULL,
+            stdout=subprocess.PIPE,
+            stderr=subprocess.PIPE,
+            start_new_session=True,
+        )
     except BaseException as error:
-        attach_child_diagnostic(error, stage="spawn", started=started, timeout=timeout,
-            counts=counts, hashes=hashes, process=None, primary=error)
+        attach_child_diagnostic(
+            error,
+            stage="spawn",
+            started=started,
+            timeout=timeout,
+            counts=counts,
+            hashes=hashes,
+            process=None,
+            primary=error,
+        )
         raise
     end = time.monotonic() + timeout
     sampler = StartupSampler(process, end, timeout, observations)
@@ -1544,19 +1683,34 @@ def diagnostic_child_run(arguments, *, cwd, env, timeout, observations):
         except BaseException as error:
             cleanup_error = error
             chosen = primary if isinstance(primary, DeadlineExpired) else error
-            attach_child_diagnostic(chosen, stage="cleanup", started=started, timeout=timeout,
-                counts=counts, hashes=hashes, process=process, primary=primary, cleanup=error)
+            attach_child_diagnostic(
+                chosen,
+                stage="cleanup",
+                started=started,
+                timeout=timeout,
+                counts=counts,
+                hashes=hashes,
+                process=process,
+                primary=primary,
+                cleanup=error,
+            )
             raise chosen
         finally:
             if primary is not None and cleanup_error is None:
-                attach_child_diagnostic(primary, stage=stage, started=started, timeout=timeout,
-                    counts=counts, hashes=hashes, process=process, primary=primary)
+                attach_child_diagnostic(
+                    primary,
+                    stage=stage,
+                    started=started,
+                    timeout=timeout,
+                    counts=counts,
+                    hashes=hashes,
+                    process=process,
+                    primary=primary,
+                )
             with contextlib.suppress(OSError):
                 process.stdout.close()
             with contextlib.suppress(OSError):
                 process.stderr.close()
-
-
 
 
 def _publication_absent(home):
@@ -1583,10 +1737,22 @@ def diagnose_startup(home, *, spec, deadline):
         copy_staged(home, spec, wheel, deadline)
         deadline.phase("wheel-extract")
         extract(spec, wheel, payload, deadline)
-        env = {"PATH": "/usr/bin:/bin", "DSH_HOME": str(scratch / "dsh-home"),
-            "DSH_RESOURCE_CACHE": str(scratch / "resource-cache"), "XDG_CACHE_HOME": str(scratch / "cache"),
-            "TMPDIR": str(scratch / "tmp"), "DSH_TELEMETRY_DISABLED": "1"}
-        for key in ("BUN_INSTALL_CACHE_DIR", "npm_config_cache", "NPM_CONFIG_CACHE", "UV_CACHE_DIR", "PIP_CACHE_DIR", "PYTHONPYCACHEPREFIX"):
+        env = {
+            "PATH": "/usr/bin:/bin",
+            "DSH_HOME": str(scratch / "dsh-home"),
+            "DSH_RESOURCE_CACHE": str(scratch / "resource-cache"),
+            "XDG_CACHE_HOME": str(scratch / "cache"),
+            "TMPDIR": str(scratch / "tmp"),
+            "DSH_TELEMETRY_DISABLED": "1",
+        }
+        for key in (
+            "BUN_INSTALL_CACHE_DIR",
+            "npm_config_cache",
+            "NPM_CONFIG_CACHE",
+            "UV_CACHE_DIR",
+            "PIP_CACHE_DIR",
+            "PYTHONPYCACHEPREFIX",
+        ):
             env[key] = str(scratch / "package-cache")
         if "HOME" in os.environ:
             env["HOME"] = os.environ["HOME"]
@@ -1596,42 +1762,71 @@ def diagnose_startup(home, *, spec, deadline):
         observations = []
         timeout = deadline.remaining(15)
         started = time.monotonic()
-        probe = {"check": "version", "cap_seconds": 15, "effective_timeout_seconds": timeout,
-            "samples": observations, "resources_before": diagnostic_usage(), "status": "started"}
+        probe = {
+            "check": "version",
+            "cap_seconds": 15,
+            "effective_timeout_seconds": timeout,
+            "samples": observations,
+            "resources_before": diagnostic_usage(),
+            "status": "started",
+        }
         deadline.probes.append(probe)
         try:
-            code, output, errors = diagnostic_child_run([str(payload / BINARY), "--version"],
-                cwd=scratch / "cwd", env=env, timeout=timeout, observations=observations)
+            code, output, errors = diagnostic_child_run(
+                [str(payload / BINARY), "--version"],
+                cwd=scratch / "cwd",
+                env=env,
+                timeout=timeout,
+                observations=observations,
+            )
         except BaseException as error:
-            probe.update(status="failed", error=safe_error_class(error),
-                child=safe_child_diagnostic(getattr(error, "_dsh_child_diagnostic", None)))
+            probe.update(
+                status="failed",
+                error=safe_error_class(error),
+                child=safe_child_diagnostic(getattr(error, "_dsh_child_diagnostic", None)),
+            )
             raise
         else:
-            probe.update(status="returned", exit=code, stdout_bytes=len(output), stderr_bytes=len(errors),
-                stdout_sha256=hashlib.sha256(output).hexdigest(), stderr_sha256=hashlib.sha256(errors).hexdigest())
+            probe.update(
+                status="returned",
+                exit=code,
+                stdout_bytes=len(output),
+                stderr_bytes=len(errors),
+                stdout_sha256=hashlib.sha256(output).hexdigest(),
+                stderr_sha256=hashlib.sha256(errors).hexdigest(),
+            )
         finally:
-            probe.update(elapsed_seconds=round(time.monotonic() - started, 3), resources_after=diagnostic_usage())
+            probe.update(
+                elapsed_seconds=round(time.monotonic() - started, 3),
+                resources_after=diagnostic_usage(),
+            )
         deadline.remaining()
         if code != 0 or output.strip() != VERSION.encode():
             raise InstallError("official version diagnostic refused")
         probe["status"] = "passed"
     _publication_absent(home)
-    return {"status": "version-passed", "purpose": PURPOSE_DIAGNOSTIC, "installed": False,
-        "binary_sha256": spec.files[BINARY][1], "wheel_sha256": spec.sha256,
-        "account_files_read": False, "model_calls": 0}
+    return {
+        "status": "version-passed",
+        "purpose": PURPOSE_DIAGNOSTIC,
+        "installed": False,
+        "binary_sha256": spec.files[BINARY][1],
+        "wheel_sha256": spec.sha256,
+        "account_files_read": False,
+        "model_calls": 0,
+    }
 
 
 def verify_diagnostic(home, *, diagnostic, deadline):
     deadline.phase("verify-preserved-predecessors-and-absence")
     recovery_preconditions(home)
-    if diagnostic.get("status") != "version-passed" or diagnostic.get("purpose") != PURPOSE_DIAGNOSTIC or diagnostic.get("installed") is not False:
+    if (
+        diagnostic.get("status") != "version-passed"
+        or diagnostic.get("purpose") != PURPOSE_DIAGNOSTIC
+        or diagnostic.get("installed") is not False
+    ):
         raise InstallError("diagnostic verification refused")
     deadline.remaining()
     return {"status": "diagnostic-verified", "purpose": PURPOSE_DIAGNOSTIC, "installed": False}
-
-
-
-
 
 
 def main():

@@ -1,5 +1,7 @@
 """Builder input only: bounded startup observation and explicit diagnostic lifecycle."""
 
+from types import FunctionType
+
 PURPOSE_DIAGNOSTIC = "startup-diagnostic"
 SAMPLE_SLOTS = (0, 1, 3, 7, 12)
 MAX_THREADS = 4
@@ -34,7 +36,7 @@ def sampling_slice(child_end):
     handler = signal.getsignal(signal.SIGALRM)
     started = time.monotonic()
     previous, interval = signal.getitimer(signal.ITIMER_REAL)
-    if getattr(handler, "__code__", None) is not _EXPIRED_CODE or interval != 0:
+    if type(handler) is not FunctionType or handler.__code__ is not _EXPIRED_CODE or interval != 0:
         yield "unsupported-timer"
         return
     outer_end = started + previous
@@ -50,6 +52,8 @@ def sampling_slice(child_end):
     duration = min(0.020, remaining_child, remaining_outer)
 
     def expired(_signum, _frame):
+        if time.monotonic() >= outer_end:
+            raise DeadlineExpired("outer deadline expired during sampling")
         raise SampleSliceExpired()
 
     try:
@@ -441,9 +445,13 @@ def terminal_valid(result, owner):
     return True
 
 
-def run_staged_job(home, *, diagnose_action=diagnose_startup, verify_action=verify_diagnostic,
+def run_staged_job(home, *, diagnose_action=None, verify_action=None,
     identity_reader=process_identity, install_budget=900, check_budget=90):
     """One owned diagnostic job: extraction/version900 then metadata-only check90."""
+    if diagnose_action is None:
+        diagnose_action = diagnose_startup
+    if verify_action is None:
+        verify_action = verify_diagnostic
     if not (0 < install_budget <= 900 and 0 < check_budget <= 90):
         raise InstallError("worker budget outside fixed maximum")
     directory, owner = owned_job(home)

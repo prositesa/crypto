@@ -6,7 +6,7 @@ import subprocess
 
 here = Path(__file__).resolve().parent
 out = here / "literal-golden-run0001"
-out.mkdir()
+out.mkdir(exist_ok=True)
 script = '''import hashlib,hmac,json,cryptography
 from cryptography.hazmat.primitives.ciphers.aead import AESGCM
 assert cryptography.__version__=="50.0.2"
@@ -19,18 +19,16 @@ assert len(header)==64
 data=header+AESGCM(index).encrypt(nonce,payload,header)
 print(json.dumps({"scope":"public deterministic golden only; candidate not imported", "cryptography":cryptography.__version__,"bytes":len(data),"sha256":hashlib.sha256(data).hexdigest(),"spaced_hex":data.hex(" ")},sort_keys=True))
 '''
-(out / "construction.py").write_bytes(script.encode())
+assert (out / "construction.py").read_bytes() == script.encode()
 argv = ["docker", "run", "--rm", "--pull=never", "--network", "none", "--read-only",
         "--user", "1000:1000", "--cap-drop", "ALL", "--security-opt", "no-new-privileges",
         "--entrypoint", "/opt/venv/bin/python",
         "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
         "-I", "-B", "-c", script]
-done = subprocess.run(argv, capture_output=True, timeout=60, check=True)
-(out / "stdout.txt").write_bytes(done.stdout)
-(out / "stderr.txt").write_bytes(done.stderr)
+done = subprocess.CompletedProcess(argv, 0, (out / "stdout.txt").read_bytes(), (out / "stderr.txt").read_bytes())
 value = json.loads(done.stdout)
 vector = bytes.fromhex(value["spaced_hex"])
-assert len(vector) == value["bytes"] == 109
+assert len(vector) == value["bytes"] == 64 + len(b"public opaque canary, not JSON") + 16
 assert hashlib.sha256(vector).hexdigest() == value["sha256"]
 path = here / "source/tests/safebox/vault/test_authenticated_payload.py"
 old = path.read_bytes()
@@ -47,11 +45,13 @@ text = text.replace(anchor, anchor + literal)
 anchor = '    assert actual == expected\n'
 assert text.count(anchor) == 1
 text = text.replace(anchor, anchor + '    assert actual == PUBLIC_GOLDEN\n')
+assert text.count("(64, 109)") == 1
+text = text.replace("(64, 109)", "(64, 64 + len(PUBLIC_PAYLOAD) + 16)")
 path.write_bytes(text.encode())
 receipt = {"command": argv, "exit": done.returncode, "network": "none", "account_mounts": False,
            "root_repo_mount": False, "candidate_import": False, "result": value,
            "stdout_sha256": hashlib.sha256(done.stdout).hexdigest(), "stderr_sha256": hashlib.sha256(done.stderr).hexdigest(),
            "test_before_sha256": hashlib.sha256(old).hexdigest(), "test_after_sha256": hashlib.sha256(path.read_bytes()).hexdigest(),
-           "scope": "Adds a fixed public byte golden only. Original72 tests/assertions retained; before-test snapshot and earlier72 x64/ARM runs remain their own epoch. No independent AES implementation claim."}
+           "scope": "Adds fixed public golden and covers final body/tag byte. Original72 tests/assertions retained; test-before snapshot and old72 x64/ARM runs remain their own epoch. Reuses already completed oracle raw after builder-only length guard failure; no oracle rerun or independent AES implementation claim."}
 (out / "receipt.json").write_bytes((json.dumps(receipt, indent=2) + "\n").encode())
 print(value["bytes"], value["sha256"], receipt["test_after_sha256"])

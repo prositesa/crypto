@@ -24,6 +24,15 @@ PUBLIC_MASTER = bytes(range(32))
 PUBLIC_NONCE = bytes(range(12))
 PUBLIC_PAYLOAD = b"public opaque canary, not JSON"
 
+# Public deterministic full-envelope KAT; independent HMAC/exact-offset construction.
+PUBLIC_GOLDEN = bytes.fromhex(
+    "54 52 44 56 41 55 4c 54 00 01 00 01 00 01 00 00 db cc f2 d6 00 e4 c0 4f "
+    "13 31 7f 73 4c 82 57 56 00 00 00 00 00 00 00 07 00 00 00 00 00 00 00 09 "
+    "00 01 02 03 04 05 06 07 08 09 0a 0b 00 00 00 2e a0 f3 67 92 63 0e 45 b1 "
+    "60 42 e4 eb 50 d3 9b e7 9d bb f2 af 6a 86 0a f3 c3 58 a7 c2 ee e7 0d 1b "
+    "74 a1 9e fd 21 4b 63 df d6 68 bb 57 ae 0e "
+)
+
 
 def bundle(reverse: bool = False) -> Subkeys:
     return derive(VaultKey(bytes(reversed(range(32))) if reverse else PUBLIC_MASTER))
@@ -72,6 +81,7 @@ def test_independent_fixed_offset_header_and_ciphertext_golden() -> None:
     expected = header + key.index.encrypt(PUBLIC_NONCE, PUBLIC_PAYLOAD, header)
     actual = seal(key=key)
     assert actual == expected
+    assert actual == PUBLIC_GOLDEN
     parsed, payload, chosen = m.open_payload(actual, (key,))
     assert parsed == read_header(actual)
     assert payload == PUBLIC_PAYLOAD
@@ -341,7 +351,9 @@ def test_every_truncation_extra_and_wrong_body_length_is_corrupt() -> None:
             m.open_payload(short, (key,))
 
 
-@pytest.mark.parametrize(("start", "end"), [(32, 40), (40, 48), (48, 60), (64, 109)])
+@pytest.mark.parametrize(
+    ("start", "end"), [(32, 40), (40, 48), (48, 60), (64, 64 + len(PUBLIC_PAYLOAD) + 16)]
+)
 def test_all_bits_of_generation_time_nonce_body_authenticate(start: int, end: int) -> None:
     key = bundle()
     data = seal(key=key)

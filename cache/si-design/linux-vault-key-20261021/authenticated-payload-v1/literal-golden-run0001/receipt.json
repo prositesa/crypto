@@ -1,0 +1,41 @@
+{
+  "command": [
+    "docker",
+    "run",
+    "--rm",
+    "--pull=never",
+    "--network",
+    "none",
+    "--read-only",
+    "--user",
+    "1000:1000",
+    "--cap-drop",
+    "ALL",
+    "--security-opt",
+    "no-new-privileges",
+    "--entrypoint",
+    "/opt/venv/bin/python",
+    "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+    "-I",
+    "-B",
+    "-c",
+    "import hashlib,hmac,json,cryptography\nfrom cryptography.hazmat.primitives.ciphers.aead import AESGCM\nassert cryptography.__version__==\"50.0.2\"\nmaster=bytes(range(32));nonce=bytes(range(12));payload=b\"public opaque canary, not JSON\"\nprk=hmac.digest(bytes(32),master,\"sha256\")\nindex=hmac.digest(prk,b\"trader-vault/1/index\"+bytes([1]),\"sha256\")\nidentifier=hmac.digest(prk,b\"trader-vault/1/key-id\"+bytes([1]),\"sha256\")[:16]\nheader=b\"TRDVAULT\"+(1).to_bytes(2,\"big\")*3+bytes(2)+identifier+(7).to_bytes(8,\"big\")+(9).to_bytes(8,\"big\")+nonce+(len(payload)+16).to_bytes(4,\"big\")\nassert len(header)==64\ndata=header+AESGCM(index).encrypt(nonce,payload,header)\nprint(json.dumps({\"scope\":\"public deterministic golden only; candidate not imported\", \"cryptography\":cryptography.__version__,\"bytes\":len(data),\"sha256\":hashlib.sha256(data).hexdigest(),\"spaced_hex\":data.hex(\" \")},sort_keys=True))\n"
+  ],
+  "exit": 0,
+  "network": "none",
+  "account_mounts": false,
+  "root_repo_mount": false,
+  "candidate_import": false,
+  "result": {
+    "bytes": 110,
+    "cryptography": "50.0.2",
+    "scope": "public deterministic golden only; candidate not imported",
+    "sha256": "5c9b81dcfdc3594f4750fbe2221fecc73c000c92ea7667d620c02952cee50504",
+    "spaced_hex": "54 52 44 56 41 55 4c 54 00 01 00 01 00 01 00 00 db cc f2 d6 00 e4 c0 4f 13 31 7f 73 4c 82 57 56 00 00 00 00 00 00 00 07 00 00 00 00 00 00 00 09 00 01 02 03 04 05 06 07 08 09 0a 0b 00 00 00 2e a0 f3 67 92 63 0e 45 b1 60 42 e4 eb 50 d3 9b e7 9d bb f2 af 6a 86 0a f3 c3 58 a7 c2 ee e7 0d 1b 74 a1 9e fd 21 4b 63 df d6 68 bb 57 ae 0e"
+  },
+  "stdout_sha256": "4562c7d00ec77e4d4cc17cfc5ddcf2bcc385a873ed0c86f813227c6094562add",
+  "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "test_before_sha256": "5e62555ecc89420824d8d34e68497c74e28e7df4a6c24447b25e893184780683",
+  "test_after_sha256": "ce9180f45b1d9c1a6d9f364662cd41be7af7de990d181cabcc928db1d2770dd7",
+  "scope": "Adds fixed public golden and covers final body/tag byte. Original72 tests/assertions retained; test-before snapshot and old72 x64/ARM runs remain their own epoch. Reuses already completed oracle raw after builder-only length guard failure; no oracle rerun or independent AES implementation claim."
+}

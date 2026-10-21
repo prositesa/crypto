@@ -33,46 +33,88 @@ BINARY = "deepseek_harness_runtime/runtime/deepseek-harness-sdk-runtime-linux-ar
 RG = BINARY + "-rg"
 MARKER = ".verified-install.json"
 # Populated from the already hash-verified official wheel, not from downloaded metadata.
-FILES: dict[str, tuple[int, str]] = {'deepseek_harness_runtime/__init__.py': (9354,
-                                          '1effbedcbd20dcbe8594db04d5e5d7de6c3db1ddcbfc6ef59be37c8705f2294a'),
- 'deepseek_harness_runtime/_resources.py': (6571,
-                                            '6908228669896af8ef61745841a647b86b941feffbcf1abfa4b60aa6a0332f9a'),
- 'deepseek_harness_runtime/deepseek-harness-runtime.json': (62,
-                                                            'ec73c74ade71bd942dc9937ef927bcb44240ee22041bf76237ac78824ce63ede'),
- 'deepseek_harness_runtime/runtime/deepseek-harness-sdk-runtime-linux-arm64': (320081024,
-                                                                               '441f55592f9b24dcc774b98a162a7fe8cf8864a7f0a753936dc9fb3c95bb8381'),
- 'deepseek_harness_runtime/runtime/deepseek-harness-sdk-runtime-linux-arm64-rg': (4771240,
-                                                                                  'e152ea689d6e8420357e592f0d8253b96476c164118ca3e6e13074fa1705ddda'),
- 'deepseek_harness_runtime/runtime/linux-arm64/downloads.json': (6622,
-                                                                 '17e2a0e35b2a93739075836b32c4885a149cff10133ed608500ee53b18e35736'),
- 'deepseek_harness_runtime/runtime/linux-arm64/office-skills/office/SKILL.md': (957,
-                                                                                'd5b9c95af707c95ca5d2d92cd7af21d04811dd8e88b99518947bdde11f2d9885'),
- 'deepseek_harness_runtime/runtime/linux-arm64/office-skills/office/references/sidecar.md': (2510,
-                                                                                             '4ce0f056c6b483e124cd51dc6c9a104bece03392fac46125388007ab72d95f76'),
- 'deepseek_harness_runtime/runtime/linux-arm64/office-skills/office-docx/SKILL.md': (3725,
-                                                                                     '5c18a4368834b83494e45eef813143de6d723a2f348b54b013e4779ee3832b24'),
- 'deepseek_harness_runtime/runtime/linux-arm64/office-skills/office-export-pdf/SKILL.md': (1761,
-                                                                                           'f474f6e2daa61875f4a1e346a83bf566e934ef9469de7b04ca2d137b66630723'),
- 'deepseek_harness_runtime/runtime/linux-arm64/office-skills/office-pptx/SKILL.md': (4415,
-                                                                                     '3d2f09443f4ac82b4989ff100fc095c7b3e518dbb606df1c260ea1175eca056f'),
- 'deepseek_harness_runtime/runtime/linux-arm64/office-skills/office-recalculate/SKILL.md': (1723,
-                                                                                            'acc3729600af3660348944f0145f36359d60dabd349660947d6740d73feaceaf'),
- 'deepseek_harness_runtime/runtime/linux-arm64/office-skills/office-render/SKILL.md': (4841,
-                                                                                       '7ad77f63958bc5e69b1d5b2ebd2dac36eeaa4737563f72c7a941c2e22bfd551c'),
- 'deepseek_harness_runtime/runtime/linux-arm64/office-skills/office-xlsx/SKILL.md': (4579,
-                                                                                     '5b16d47b06d0b545c99c72f25ba6bd7063843adf2d487b1b0aee5b1f0d6db80e'),
- 'deepseek_harness_runtime_bin-0.2.1rc2.dist-info/METADATA': (10401,
-                                                              'cce1eb620492ca95fa01d79ec8223dd9b6be1ada58b958a8f7fc882c4a836ef8'),
- 'deepseek_harness_runtime_bin-0.2.1rc2.dist-info/WHEEL': (107,
-                                                           '87746839b403f78a3e72a749d14bf2e4c28162daefd3847ef523df8a167fcf1f'),
- 'deepseek_harness_runtime_bin-0.2.1rc2.dist-info/entry_points.txt': (54,
-                                                                      '24203f9e7f8569b83343ea0ca088c2c3990ed0707d27a88ba6f7b04cacd45a7e'),
- 'deepseek_harness_runtime_bin-0.2.1rc2.dist-info/licenses/LICENSE': (1065,
-                                                                      'ebb4f09972aee8608be255debaf78451a68e95c290f55c240dec2ecfa16ea6be'),
- 'deepseek_harness_runtime_bin-0.2.1rc2.dist-info/licenses/THIRD_PARTY_NOTICES.md': (25003,
-                                                                                     'aeea7aa256ede5349cc7903f56a859d54f10b82a45fba7dcce667eb69916dab0'),
- 'deepseek_harness_runtime_bin-0.2.1rc2.dist-info/RECORD': (2446,
-                                                            '325b494e7aadb5228691fc65d50a805aaed19bb270e7060028f0969d4cec5922')}
+FILES: dict[str, tuple[int, str]] = {
+    "deepseek_harness_runtime/__init__.py": (
+        9354,
+        "1effbedcbd20dcbe8594db04d5e5d7de6c3db1ddcbfc6ef59be37c8705f2294a",
+    ),
+    "deepseek_harness_runtime/_resources.py": (
+        6571,
+        "6908228669896af8ef61745841a647b86b941feffbcf1abfa4b60aa6a0332f9a",
+    ),
+    "deepseek_harness_runtime/deepseek-harness-runtime.json": (
+        62,
+        "ec73c74ade71bd942dc9937ef927bcb44240ee22041bf76237ac78824ce63ede",
+    ),
+    "deepseek_harness_runtime/runtime/deepseek-harness-sdk-runtime-linux-arm64": (
+        320081024,
+        "441f55592f9b24dcc774b98a162a7fe8cf8864a7f0a753936dc9fb3c95bb8381",
+    ),
+    "deepseek_harness_runtime/runtime/deepseek-harness-sdk-runtime-linux-arm64-rg": (
+        4771240,
+        "e152ea689d6e8420357e592f0d8253b96476c164118ca3e6e13074fa1705ddda",
+    ),
+    "deepseek_harness_runtime/runtime/linux-arm64/downloads.json": (
+        6622,
+        "17e2a0e35b2a93739075836b32c4885a149cff10133ed608500ee53b18e35736",
+    ),
+    "deepseek_harness_runtime/runtime/linux-arm64/office-skills/office/SKILL.md": (
+        957,
+        "d5b9c95af707c95ca5d2d92cd7af21d04811dd8e88b99518947bdde11f2d9885",
+    ),
+    "deepseek_harness_runtime/runtime/linux-arm64/office-skills/office/references/sidecar.md": (
+        2510,
+        "4ce0f056c6b483e124cd51dc6c9a104bece03392fac46125388007ab72d95f76",
+    ),
+    "deepseek_harness_runtime/runtime/linux-arm64/office-skills/office-docx/SKILL.md": (
+        3725,
+        "5c18a4368834b83494e45eef813143de6d723a2f348b54b013e4779ee3832b24",
+    ),
+    "deepseek_harness_runtime/runtime/linux-arm64/office-skills/office-export-pdf/SKILL.md": (
+        1761,
+        "f474f6e2daa61875f4a1e346a83bf566e934ef9469de7b04ca2d137b66630723",
+    ),
+    "deepseek_harness_runtime/runtime/linux-arm64/office-skills/office-pptx/SKILL.md": (
+        4415,
+        "3d2f09443f4ac82b4989ff100fc095c7b3e518dbb606df1c260ea1175eca056f",
+    ),
+    "deepseek_harness_runtime/runtime/linux-arm64/office-skills/office-recalculate/SKILL.md": (
+        1723,
+        "acc3729600af3660348944f0145f36359d60dabd349660947d6740d73feaceaf",
+    ),
+    "deepseek_harness_runtime/runtime/linux-arm64/office-skills/office-render/SKILL.md": (
+        4841,
+        "7ad77f63958bc5e69b1d5b2ebd2dac36eeaa4737563f72c7a941c2e22bfd551c",
+    ),
+    "deepseek_harness_runtime/runtime/linux-arm64/office-skills/office-xlsx/SKILL.md": (
+        4579,
+        "5b16d47b06d0b545c99c72f25ba6bd7063843adf2d487b1b0aee5b1f0d6db80e",
+    ),
+    "deepseek_harness_runtime_bin-0.2.1rc2.dist-info/METADATA": (
+        10401,
+        "cce1eb620492ca95fa01d79ec8223dd9b6be1ada58b958a8f7fc882c4a836ef8",
+    ),
+    "deepseek_harness_runtime_bin-0.2.1rc2.dist-info/WHEEL": (
+        107,
+        "87746839b403f78a3e72a749d14bf2e4c28162daefd3847ef523df8a167fcf1f",
+    ),
+    "deepseek_harness_runtime_bin-0.2.1rc2.dist-info/entry_points.txt": (
+        54,
+        "24203f9e7f8569b83343ea0ca088c2c3990ed0707d27a88ba6f7b04cacd45a7e",
+    ),
+    "deepseek_harness_runtime_bin-0.2.1rc2.dist-info/licenses/LICENSE": (
+        1065,
+        "ebb4f09972aee8608be255debaf78451a68e95c290f55c240dec2ecfa16ea6be",
+    ),
+    "deepseek_harness_runtime_bin-0.2.1rc2.dist-info/licenses/THIRD_PARTY_NOTICES.md": (
+        25003,
+        "aeea7aa256ede5349cc7903f56a859d54f10b82a45fba7dcce667eb69916dab0",
+    ),
+    "deepseek_harness_runtime_bin-0.2.1rc2.dist-info/RECORD": (
+        2446,
+        "325b494e7aadb5228691fc65d50a805aaed19bb270e7060028f0969d4cec5922",
+    ),
+}
 
 
 class InstallError(Exception):
@@ -106,6 +148,7 @@ class Deadline:
 @contextlib.contextmanager
 def hard_deadline(seconds=90.0):
     """Bound blocking Linux operations as well as our cooperative chunk checks."""
+
     def expired(_signum, _frame):
         raise DeadlineExpired("90 second total deadline exhausted")
 
@@ -145,6 +188,7 @@ def download(spec, target, deadline):
     """One exact HTTPS URL; redirect, excess bytes and truncated responses refuse."""
     if not spec.url.startswith("https://files.pythonhosted.org/packages/"):
         raise InstallError("unexpected download origin")
+
     class NoRedirect(urllib.request.HTTPRedirectHandler):
         def redirect_request(self, _request, _fp, _code, _message, _headers, _url):
             raise InstallError("download redirect refused")
@@ -180,14 +224,23 @@ def extract(spec, wheel, destination, deadline):
             name = row.filename
             path = PurePosixPath(name)
             mode = row.external_attr >> 16
-            if (path.is_absolute() or ".." in path.parts or "\\" in name or ":" in name
-                    or str(path) != name or row.is_dir()
-                    or stat.S_IFMT(mode) not in (0, stat.S_IFREG)
-                    or row.flag_bits & 1):
+            if (
+                path.is_absolute()
+                or ".." in path.parts
+                or "\\" in name
+                or ":" in name
+                or str(path) != name
+                or row.is_dir()
+                or stat.S_IFMT(mode) not in (0, stat.S_IFREG)
+                or row.flag_bits & 1
+            ):
                 raise InstallError("unsafe wheel member")
             size, expected_hash = spec.files[name]
-            if (row.file_size != size or row.compress_size > spec.size
-                    or row.compress_type not in (zipfile.ZIP_STORED, zipfile.ZIP_DEFLATED)):
+            if (
+                row.file_size != size
+                or row.compress_size > spec.size
+                or row.compress_type not in (zipfile.ZIP_STORED, zipfile.ZIP_DEFLATED)
+            ):
                 raise InstallError("wheel expansion/layout mismatch")
             target = destination.joinpath(*path.parts)
             target.parent.mkdir(parents=True, exist_ok=True)
@@ -207,16 +260,26 @@ def extract(spec, wheel, destination, deadline):
     for name in (BINARY, RG):
         with (destination / name).open("rb") as stream:
             header = stream.read(64)
-        if (header[:6] != b"\x7fELF\x02\x01" or len(header) != 64
-                or int.from_bytes(header[18:20], "little") != 183):
+        if (
+            header[:6] != b"\x7fELF\x02\x01"
+            or len(header) != 64
+            or int.from_bytes(header[18:20], "little") != 183
+        ):
             raise InstallError("not an ELF64 little-endian AArch64 binary")
 
 
 def child_run(arguments, *, cwd, env, timeout):
     """Kill and reap the new process group on timeout, alarm or interruption."""
     with tempfile.TemporaryFile() as output, tempfile.TemporaryFile() as errors:
-        process = subprocess.Popen(arguments, cwd=cwd, env=env, stdin=subprocess.DEVNULL,
-                                   stdout=output, stderr=errors, start_new_session=True)
+        process = subprocess.Popen(
+            arguments,
+            cwd=cwd,
+            env=env,
+            stdin=subprocess.DEVNULL,
+            stdout=output,
+            stderr=errors,
+            start_new_session=True,
+        )
         try:
             code = process.wait(timeout=timeout)
         except BaseException:
@@ -232,72 +295,117 @@ def child_run(arguments, *, cwd, env, timeout):
 
 
 def smoke(prefix, scratch, deadline, runner):
-    env = {"PATH": "/usr/bin:/bin", "DSH_HOME": str(scratch / "dsh-home"),
-           "DSH_RESOURCE_CACHE": str(scratch / "resource-cache"),
-           "XDG_CACHE_HOME": str(scratch / "cache"), "TMPDIR": str(scratch / "tmp"),
-           "DSH_TELEMETRY_DISABLED": "1"}
+    env = {
+        "PATH": "/usr/bin:/bin",
+        "DSH_HOME": str(scratch / "dsh-home"),
+        "DSH_RESOURCE_CACHE": str(scratch / "resource-cache"),
+        "XDG_CACHE_HOME": str(scratch / "cache"),
+        "TMPDIR": str(scratch / "tmp"),
+        "DSH_TELEMETRY_DISABLED": "1",
+    }
+    for key in (
+        "BUN_INSTALL_CACHE_DIR",
+        "npm_config_cache",
+        "NPM_CONFIG_CACHE",
+        "UV_CACHE_DIR",
+        "PIP_CACHE_DIR",
+        "PYTHONPYCACHEPREFIX",
+    ):
+        env[key] = str(scratch / "package-cache")
     # Preserve HOME exactly if set; never point it to another directory.
     if "HOME" in os.environ:
         env["HOME"] = os.environ["HOME"]
-    for name in ("dsh-home", "resource-cache", "cache", "tmp", "cwd"):
+    for name in ("dsh-home", "resource-cache", "cache", "tmp", "cwd", "package-cache"):
         (scratch / name).mkdir()
     results = {}
-    for name, args, cap in (("version", ["--version"], 15),
-                            ("help", ["--profile", "headless", "--help"], 20)):
-        code, output, errors = runner([str(prefix / BINARY), *args], cwd=scratch / "cwd",
-                                      env=env, timeout=deadline.remaining(cap))
+    for name, args, cap in (
+        ("version", ["--version"], 15),
+        ("help", ["--profile", "headless", "--help"], 20),
+    ):
+        code, output, errors = runner(
+            [str(prefix / BINARY), *args],
+            cwd=scratch / "cwd",
+            env=env,
+            timeout=deadline.remaining(cap),
+        )
         deadline.remaining()
         if code != 0 or (name == "version" and output.strip() != VERSION.encode()):
             raise InstallError("official binary version/help check failed")
         if name == "help" and b"Usage: dsh --profile headless" not in output:
             raise InstallError("unexpected official headless help")
-        results[name] = {"exit": code, "stdout_sha256": hashlib.sha256(output).hexdigest(),
-                         "stderr_sha256": hashlib.sha256(errors).hexdigest()}
+        results[name] = {
+            "exit": code,
+            "stdout_sha256": hashlib.sha256(output).hexdigest(),
+            "stderr_sha256": hashlib.sha256(errors).hexdigest(),
+        }
     return results
 
 
 def launcher_bytes(prefix):
     # shlex.quote supports explicit test homes containing spaces or single quotes.
     import shlex
+
     executable = shlex.quote(str(prefix / BINARY))
-    return ("#!/bin/sh\n: \"${DSH_HOME:=$HOME/.dsh}\"\nexport DSH_HOME\n"
-            f"exec {executable} \"$@\"\n").encode("utf-8")
+    return (
+        f'#!/bin/sh\n: "${{DSH_HOME:=$HOME/.dsh}}"\nexport DSH_HOME\nexec {executable} "$@"\n'
+    ).encode("utf-8")
 
 
 def manifest(spec):
-    return {"owner": "verified-dsh-installer-v1", "version": VERSION,
-            "wheel_sha256": spec.sha256,
-            "files": {name: {"size": size, "sha256": sha}
-                      for name, (size, sha) in sorted(spec.files.items())}}
+    return {
+        "owner": "verified-dsh-installer-v1",
+        "version": VERSION,
+        "wheel_sha256": spec.sha256,
+        "files": {
+            name: {"size": size, "sha256": sha} for name, (size, sha) in sorted(spec.files.items())
+        },
+    }
 
 
 def validate_tree(prefix, spec, deadline):
     if prefix.is_symlink() or not prefix.is_dir():
         raise InstallError("installation prefix is unavailable or foreign")
     found = set()
+    directories = {
+        str(parent)
+        for name in spec.files
+        for parent in PurePosixPath(name).parents
+        if str(parent) != "."
+    }
     for path in prefix.rglob("*"):
         deadline.remaining()
         if path.is_symlink() or not (path.is_file() or path.is_dir()):
             raise InstallError("installation contains an unexpected file type")
         if path.is_file():
             found.add(path.relative_to(prefix).as_posix())
+        elif path.relative_to(prefix).as_posix() not in directories:
+            raise InstallError("installation contains an unexpected directory")
     if found != set(spec.files) | {MARKER}:
         raise InstallError("installation layout is foreign or changed")
     marker = prefix / MARKER
-    if marker.stat().st_size > 16384 or json.loads(marker.read_text(encoding="utf-8")) != manifest(spec):
+    if marker.stat().st_size > 16384 or json.loads(marker.read_text(encoding="utf-8")) != manifest(
+        spec
+    ):
         raise InstallError("installation ownership marker mismatch")
     for name, (size, sha) in spec.files.items():
         target = prefix / name
         if target.stat().st_size != size or digest(target, deadline) != sha:
             raise InstallError("installed member changed")
+        if name in (BINARY, RG) and not target.stat().st_mode & stat.S_IXUSR:
+            raise InstallError("installed executable permission changed")
 
 
 def no_replace(source, destination):
     """Linux/glibc atomic publication must refuse even an existing empty directory."""
     library = ctypes.CDLL(None, use_errno=True)
     operation = library.renameat2
-    operation.argtypes = [ctypes.c_int, ctypes.c_char_p, ctypes.c_int,
-                          ctypes.c_char_p, ctypes.c_uint]
+    operation.argtypes = [
+        ctypes.c_int,
+        ctypes.c_char_p,
+        ctypes.c_int,
+        ctypes.c_char_p,
+        ctypes.c_uint,
+    ]
     operation.restype = ctypes.c_int
     if operation(-100, os.fsencode(source), -100, os.fsencode(destination), 1):
         error = ctypes.get_errno()
@@ -332,24 +440,43 @@ def check_installed(home, *, spec, deadline, runner=child_run, host_check=platfo
         raise InstallError("launcher is missing or foreign")
     if launcher.read_bytes() != expected:
         raise InstallError("launcher is foreign")
+    if not launcher.stat().st_mode & stat.S_IXUSR:
+        raise InstallError("launcher is not executable")
     with tempfile.TemporaryDirectory(prefix="dsh-check-") as temporary:
         receipts = smoke(prefix, Path(temporary), deadline, runner)
-    return {"status": "verified", "host": host, "version": VERSION,
-            "prefix": str(prefix), "binary_sha256": spec.files[BINARY][1],
-            "launcher_sha256": hashlib.sha256(expected).hexdigest(),
-            "resource_manifest": manifest(spec), "checks": receipts,
-            "account_files_read": False, "model_calls": 0}
+    return {
+        "status": "verified",
+        "host": host,
+        "version": VERSION,
+        "prefix": str(prefix),
+        "binary_sha256": spec.files[BINARY][1],
+        "launcher_sha256": hashlib.sha256(expected).hexdigest(),
+        "resource_manifest": manifest(spec),
+        "checks": receipts,
+        "account_files_read": False,
+        "model_calls": 0,
+    }
 
 
-def install(home, *, spec, deadline, downloader=download, runner=child_run,
-            host_check=platform_check, publisher=no_replace, after_publish=lambda: None):
+def install(
+    home,
+    *,
+    spec,
+    deadline,
+    downloader=download,
+    runner=child_run,
+    host_check=platform_check,
+    publisher=no_replace,
+    after_publish=lambda: None,
+):
     host_check()
     require_directory(home)
     opt, bindir = home / ".local/opt", home / ".local/bin"
     prefix, launcher = opt / PREFIX_NAME, bindir / "dsh"
     if prefix.exists() or prefix.is_symlink() or launcher.exists() or launcher.is_symlink():
-        return check_installed(home, spec=spec, deadline=deadline, runner=runner,
-                               host_check=host_check)
+        return check_installed(
+            home, spec=spec, deadline=deadline, runner=runner, host_check=host_check
+        )
     require_directory(opt)
     require_directory(bindir)
     published = False
@@ -367,8 +494,9 @@ def install(home, *, spec, deadline, downloader=download, runner=child_run,
             scratch = stage / "probe"
             scratch.mkdir()
             checks = smoke(payload, scratch, deadline, runner)
-            (payload / MARKER).write_text(json.dumps(manifest(spec), sort_keys=True) + "\n",
-                                           encoding="utf-8")
+            (payload / MARKER).write_text(
+                json.dumps(manifest(spec), sort_keys=True) + "\n", encoding="utf-8"
+            )
             deadline.remaining()
             identity = payload.stat()
             published = True
@@ -385,11 +513,16 @@ def install(home, *, spec, deadline, downloader=download, runner=child_run,
             deadline.remaining()
             # Readback verifies every installed byte after publication.
             validate_tree(prefix, spec, deadline)
-            return {"status": "installed", "version": VERSION, "prefix": str(prefix),
-                    "launcher_sha256": hashlib.sha256(launcher_bytes(prefix)).hexdigest(),
-                    "binary_sha256": spec.files[BINARY][1], "checks": checks,
-                    "account_files_read": False,
-                    "model_calls": 0}
+            return {
+                "status": "installed",
+                "version": VERSION,
+                "prefix": str(prefix),
+                "launcher_sha256": hashlib.sha256(launcher_bytes(prefix)).hexdigest(),
+                "binary_sha256": spec.files[BINARY][1],
+                "checks": checks,
+                "account_files_read": False,
+                "model_calls": 0,
+            }
     except BaseException:
         if linked and launcher.exists() and os.path.samestat(launcher.lstat(), launcher_identity):
             launcher.unlink()
@@ -411,13 +544,24 @@ def main():
             if arguments.self_check:
                 if len(FILES) != 20:
                     raise InstallError("incomplete pinned layout")
-                result = {"status": "installer-ready", "host": platform_check(),
-                          "version": VERSION, "wheel_sha256": WHEEL_SHA, "members": len(FILES)}
+                result = {
+                    "status": "installer-ready",
+                    "host": platform_check(),
+                    "version": VERSION,
+                    "wheel_sha256": WHEEL_SHA,
+                    "members": len(FILES),
+                }
             else:
                 operation = install if arguments.install else check_installed
                 result = operation(Path.home(), spec=spec, deadline=deadline)
             print(json.dumps(result, sort_keys=True))
-    except (InstallError, OSError, ValueError, zipfile.BadZipFile, subprocess.SubprocessError) as error:
+    except (
+        InstallError,
+        OSError,
+        ValueError,
+        zipfile.BadZipFile,
+        subprocess.SubprocessError,
+    ) as error:
         # Error class only: never echo environment, credentials, or subprocess text.
         print(json.dumps({"status": "failed", "error": type(error).__name__}))
         return 1

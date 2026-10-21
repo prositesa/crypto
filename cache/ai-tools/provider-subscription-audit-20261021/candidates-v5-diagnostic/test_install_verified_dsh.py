@@ -1080,5 +1080,220 @@ class AsyncJobTests(unittest.TestCase):
 
 
 
+@unittest.skipUnless(os.name == "posix", "fixed previous-job guards require Linux/POSIX")
+class RecoveryDiagnosticTests(unittest.TestCase):
+    """Synthetic public historical v1 fixture; never router authority or a retry."""
+
+    setUp = AsyncJobTests.setUp
+    identity = AsyncJobTests.identity
+    launcher = AsyncJobTests.launcher
+    prepare = AsyncJobTests.prepare
+    installed = AsyncJobTests.installed
+    verified = AsyncJobTests.verified
+    run_job = AsyncJobTests.run_job
+
+    def previous_bytes(self):
+        old = self.setup / installer.OLD_JOB_NAME
+        return {path.name: path.read_bytes() for path in old.iterdir()}
+
+    def test_exact_previous_guard_reads_without_mutation_or_publication(self):
+        before = self.previous_bytes()
+        result = installer.recovery_preconditions(self.home)
+        self.assertEqual(result["previous_job_id"], installer.OLD_JOB_ID)
+        self.assertTrue(result["old_lock_free"])
+        self.assertTrue(result["publication_absent"])
+        self.assertEqual(self.previous_bytes(), before)
+        self.assertFalse(self.job.exists())
+        self.assertEqual(self.launches, [])
+
+    def test_each_pinned_previous_record_mismatch_refuses_before_new_job(self):
+        for name in installer.OLD_RECORDS:
+            with self.subTest(name=name):
+                path = self.setup / installer.OLD_JOB_NAME / name
+                original = path.read_bytes()
+                modified = bytes([original[0] ^ 1]) + original[1:]
+                path.write_bytes(modified)
+                with self.assertRaises(installer.InstallError):
+                    self.prepare()
+                self.assertEqual(path.read_bytes(), modified)
+                self.assertFalse(self.job.exists())
+                self.assertEqual(self.launches, [])
+                path.write_bytes(original)
+
+    def test_changed_previous_source_refuses_without_allocating_job(self):
+        path = self.setup / installer.OLD_WORKER_NAME
+        original = path.read_bytes()
+        path.write_bytes(b"foreign previous source")
+        with self.assertRaises(installer.InstallError):
+            self.prepare()
+        self.assertFalse(self.job.exists())
+        self.assertEqual(path.read_bytes(), b"foreign previous source")
+        self.assertEqual(self.launches, [])
+        path.write_bytes(original)
+
+    def test_previous_pending_or_foreign_extra_refuses_without_removal(self):
+        old = self.setup / installer.OLD_JOB_NAME
+        for name in ("result.json.pending", "foreign"):
+            with self.subTest(name=name):
+                path = old / name
+                path.write_bytes(b"preserve these public fixture bytes")
+                with self.assertRaises(installer.InstallError):
+                    self.prepare()
+                self.assertTrue(path.is_file())
+                self.assertFalse(self.job.exists())
+                self.assertEqual(self.launches, [])
+                path.unlink()
+
+    def test_previous_record_symlink_is_refused_and_never_followed(self):
+        path = self.setup / installer.OLD_JOB_NAME / "result.json"
+        path.unlink()
+        path.symlink_to(self.setup / "unread-missing-target")
+        with self.assertRaises(OSError):
+            self.prepare()
+        self.assertTrue(path.is_symlink())
+        self.assertFalse(self.job.exists())
+        self.assertEqual(self.launches, [])
+
+    def test_busy_previous_lock_is_unknown_without_new_job_or_retry(self):
+        old = self.setup / installer.OLD_JOB_NAME
+        with installer.job_lock(old / "lock"):
+            result = self.prepare()
+        self.assertEqual(result["status"], "JOB_UNKNOWN")
+        self.assertEqual(result["phase"], "previous-lock-busy")
+        self.assertFalse(self.job.exists())
+        self.assertEqual(self.launches, [])
+
+    def test_either_existing_publication_is_preserved_and_refused(self):
+        for path in (self.home / ".local/opt" / installer.PREFIX_NAME,
+                     self.home / ".local/bin/dsh"):
+            with self.subTest(path=path):
+                path.parent.mkdir(parents=True, exist_ok=True)
+                path.write_bytes(b"foreign publication")
+                with self.assertRaises(installer.InstallError):
+                    self.prepare()
+                self.assertEqual(path.read_bytes(), b"foreign publication")
+                self.assertFalse(self.job.exists())
+                self.assertEqual(self.launches, [])
+                path.unlink()
+
+    def test_worker_rechecks_changed_previous_evidence_inside_budget_and_saves_failure(self):
+        self.prepare()
+        old = self.setup / installer.OLD_JOB_NAME / "result.json"
+        old.write_bytes(b"changed after accepted v5 launch")
+        called = []
+        result = self.run_job(install_action=lambda *_args, **_kwargs: called.append(True))
+        self.assertEqual(result["status"], "JOB_FAILED")
+        self.assertEqual(result["phase"], "recovery-preconditions")
+        self.assertIsNone(result["install"])
+        self.assertIsNone(result["verification"])
+        self.assertEqual(called, [])
+        self.assertEqual(len(self.launches), 1)
+        self.assertEqual(self.prepare(), result)
+        self.assertEqual(old.read_bytes(), b"changed after accepted v5 launch")
+
+    def test_successful_v5_history_is_returned_even_after_prefix_exists(self):
+        before = self.previous_bytes()
+        self.prepare()
+        result = self.run_job()
+        prefix = self.home / ".local/opt" / installer.PREFIX_NAME
+        prefix.mkdir(parents=True)
+        self.assertEqual(self.prepare(), result)
+        self.assertEqual(result["status"], "JOB_SUCCEEDED")
+        self.assertEqual(len(self.launches), 1)
+        self.assertEqual(self.previous_bytes(), before)
+
+
+class ProbeDiagnosticTests(unittest.TestCase):
+    def test_direct_install_cli_cannot_bypass_recovery(self):
+        for mode in ("--install", "--install-staged"):
+            with self.subTest(mode=mode):
+                output = io.StringIO()
+                with (patch.object(sys, "argv", ["installer", mode]),
+                      patch.object(sys, "stdout", output),
+                      patch.object(installer, "install") as install):
+                    self.assertEqual(installer.main(), 1)
+                install.assert_not_called()
+                self.assertEqual(json.loads(output.getvalue())["status"], "failed")
+
+    def test_partial_version_then_help_timeout_is_labeled_and_private(self):
+        canary = "PUBLIC-DIAGNOSTIC-RAW-TEXT-MUST-NOT-BE-RETAINED"
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            scratch = root / "scratch"
+            scratch.mkdir()
+            deadline = installer.Deadline()
+            calls = []
+
+            def runner(arguments, **kwargs):
+                calls.append((arguments, kwargs["timeout"]))
+                if arguments[1:] == ["--version"]:
+                    return 0, installer.VERSION.encode() + b"\n", b""
+                error = subprocess.TimeoutExpired([canary], kwargs["timeout"])
+                error._dsh_child_diagnostic = {"stage": "drain", "stdout_text": canary,
+                                               "stdout_bytes": 7,
+                                               "stdout_sha256": hashlib.sha256(b"public").hexdigest()}
+                raise error
+
+            with self.assertRaises(subprocess.TimeoutExpired):
+                installer.smoke(root, scratch, deadline, runner)
+            self.assertEqual(len(calls), 2)
+            self.assertLessEqual(calls[0][1], 15)
+            self.assertLessEqual(calls[1][1], 20)
+            self.assertEqual([p["check"] for p in deadline.probes], ["version", "help"])
+            self.assertEqual([p["status"] for p in deadline.probes], ["passed", "failed"])
+            self.assertEqual(deadline.probes[1]["child"]["stage"], "drain")
+            self.assertNotIn(canary, json.dumps(deadline.probes))
+            self.assertNotIn("stdout_text", deadline.probes[1]["child"])
+
+    def test_resource_helper_is_best_effort_without_import_side_effect_failure(self):
+        usage = installer.diagnostic_usage()
+        self.assertIs(type(usage["available"]), bool)
+        self.assertNotIn("environment", usage)
+        self.assertNotIn("argv", usage)
+
+    @unittest.skipUnless(os.name == "posix", "resource and pipe proof is POSIX-only")
+    def test_real_timeout_records_drain_origin_and_reaps_only_owned_child(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            with self.assertRaises(subprocess.TimeoutExpired) as caught:
+                installer.child_run([sys.executable, "-I", "-S", "-c", "import time; time.sleep(10)"],
+                                    cwd=Path(temporary), env={"PATH": "/usr/bin:/bin"}, timeout=0.08)
+        diagnostic = caught.exception._dsh_child_diagnostic
+        self.assertEqual(diagnostic["stage"], "drain")
+        self.assertEqual(diagnostic["timeout_seconds"], 0.08)
+        self.assertTrue(diagnostic["reaped"])
+        self.assertEqual(diagnostic["primary_error"], "TimeoutExpired")
+        self.assertIsNone(diagnostic["cleanup_error"])
+        self.assertLessEqual(diagnostic["stdout_bytes"], 16385)
+        self.assertLessEqual(diagnostic["stderr_bytes"], 16385)
+
+    @unittest.skipUnless(os.name == "posix", "actual owned process cleanup proof is POSIX-only")
+    def test_cleanup_timeout_is_distinct_and_preserves_primary_failure_class(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            process = subprocess.Popen([sys.executable, "-I", "-S", "-c", "import time; time.sleep(10)"],
+                                       cwd=temporary, stdin=subprocess.DEVNULL,
+                                       stdout=subprocess.PIPE, stderr=subprocess.PIPE,
+                                       start_new_session=True)
+            original_wait = process.wait
+            calls = []
+
+            def cleanup_failure(timeout=None):
+                calls.append(timeout)
+                raise subprocess.TimeoutExpired("synthetic owned cleanup", timeout)
+
+            try:
+                with (patch.object(installer.subprocess, "Popen", return_value=process),
+                      patch.object(process, "wait", side_effect=cleanup_failure)):
+                    with self.assertRaises(subprocess.TimeoutExpired) as caught:
+                        installer.child_run(["same-owned-process"], cwd=Path(temporary),
+                                            env={}, timeout=0.05)
+                diagnostic = caught.exception._dsh_child_diagnostic
+                self.assertEqual(diagnostic["stage"], "cleanup")
+                self.assertEqual(diagnostic["primary_error"], "TimeoutExpired")
+                self.assertEqual(diagnostic["cleanup_error"], "TimeoutExpired")
+                self.assertEqual(calls, [2])
+            finally:
+                original_wait(timeout=2)
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)

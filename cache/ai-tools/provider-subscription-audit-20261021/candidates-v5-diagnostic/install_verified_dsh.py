@@ -345,6 +345,8 @@ def diagnostic_usage():
                 return {"available": False, "error": "InvalidCounters"}
             result[name] = row
         return {"available": True, "counters": result}
+    except DeadlineExpired:
+        raise
     except Exception:
         return {"available": False, "error": "CountersUnavailable"}
 
@@ -403,6 +405,8 @@ def attach_child_diagnostic(error, *, stage, started, timeout, counts, hashes, p
             "primary_error": None if primary is None else safe_error_class(primary),
             "cleanup_error": None if cleanup is None else safe_error_class(cleanup),
         })
+    except DeadlineExpired:
+        raise
     except Exception:
         pass
 
@@ -1030,7 +1034,10 @@ def start_staged_job(home, *, launcher=start_worker, identity_reader=process_ide
     directory = home / "ai-setup" / JOB_NAME
     if directory.exists() or directory.is_symlink():
         return staged_job_status(home, identity_reader=identity_reader)
-    recovery_preconditions(home)
+    try:
+        recovery_preconditions(home)
+    except BlockingIOError:
+        return {"status": "JOB_UNKNOWN", "phase": "previous-lock-busy"}
     try:
         directory.mkdir(mode=0o700)
     except FileExistsError:

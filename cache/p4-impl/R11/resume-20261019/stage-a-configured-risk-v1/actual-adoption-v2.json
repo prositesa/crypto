@@ -1,0 +1,19 @@
+{
+  "schema": "same-r11-actual-stage-a-configured-source-exact-adoption-v2",
+  "published_claim_head": "59265f7258f009abe86c612685ca4e8ce10148c4",
+  "independent_source_review_sha256": "371abb4ffeaf7ddf5be30a31fdee2aa7683f6c2e6536cdb2ecb131c3cd6b27ce",
+  "all966_before_paths_pinned": true,
+  "paths": {
+    "src/trader/admin/ctl/market_source.py": {
+      "before": "3f6de276a399fd2563637d72e8bcd037c3b36ab8e2a0ef8aa16e5f2bce3793a6",
+      "after": "b18469e87e836306a1a36aec369a7127a0b411eed597338294fe9e2b7b84516c"
+    },
+    "tests/unit/ctl/test_stage_a_wiring.py": {
+      "before": "55bce08d75627e8ccb7a0e8c3a7be7ad0b1be54c3932ec263feced4729f0f90c",
+      "after": "186923fa5e51844b60210b7d4f8ffbe9e3554013aab504101b0aa95d76c3139b"
+    }
+  },
+  "only_actual_claimed_two_files_changed": true,
+  "runtime_or_tests_executed": false,
+  "full_R11_complete": false
+}

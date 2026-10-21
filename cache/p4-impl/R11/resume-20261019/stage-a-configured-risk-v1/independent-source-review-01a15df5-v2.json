@@ -1,0 +1,52 @@
+{
+  "scope": "Independent frozen CACHE v2 SOURCE+tests read/hash/AST/git only; no product imports, test/fixture/runtime/auditor execution or tracked edits",
+  "candidate_hashes": {
+    "src/trader/admin/ctl/market_source.py": "b18469e87e836306a1a36aec369a7127a0b411eed597338294fe9e2b7b84516c",
+    "tests/unit/ctl/test_stage_a_wiring.py": "186923fa5e51844b60210b7d4f8ffbe9e3554013aab504101b0aa95d76c3139b"
+  },
+  "review": "CLEAR; no additional concrete blocker within the bounded configured-risk consumer slice",
+  "actual_two_preimages": {
+    "src/trader/admin/ctl/market_source.py": "3f6de276a399fd2563637d72e8bcd037c3b36ab8e2a0ef8aa16e5f2bce3793a6",
+    "tests/unit/ctl/test_stage_a_wiring.py": "55bce08d75627e8ccb7a0e8c3a7be7ad0b1be54c3932ec263feced4729f0f90c"
+  },
+  "ast_proof": {
+    "src/trader/admin/ctl/market_source.py": {
+      "changed_old_definitions_only": [
+        "_configuration",
+        "_collect_native_stage_a"
+      ],
+      "all_other_original_functions_classes_asts_exact": true
+    },
+    "tests/unit/ctl/test_stage_a_wiring.py": {
+      "all_original14_test_helper_class_definition_asts_exact": true,
+      "all_v1_definition_asts_exact": true,
+      "cases": {
+        "old": 26,
+        "new": 21
+      },
+      "total_cases": 47
+    }
+  },
+  "closed_v1_findings": [
+    "Owner raw native-str key scan before raw.get",
+    "Exact original BaseModel dictdescriptor/exactRiskMethod + rawnativekey scans on BOTH methods before finite comparison",
+    "Actual native MappingProxy registry/nativeRiskBook key scan before registry.get",
+    "Both config/registration original MemberDescriptor identities checked before native __get__, no substituted property dispatch"
+  ],
+  "held_source_contract": "Closure retains original CLASS getter/native owner descriptor/finite comparator; actual owner raw repo/book/load matches captured registration; SAME root and actual registry pointer checked after getter; exact unavailable exception normalized",
+  "collector_contract": "Original local reader retained across derive; already detached method used without current factory/model_validate; second read/exact method comparison before original third clock bracket; existing graph/revisions and final fixed Root CAS unchanged",
+  "tests_review": "All21 new cases use actual native factory/market world and original-return hooks. Late source/consumed mutations, actual foreign owners, 3instance/class donor controls,3poison-key callback-never-called and2Cslot properties meaningful. No favorable fake positive provider.",
+  "native_proxy_boundary": "Finite actual dict-backed native MappingProxyType/RiskBook registry; not a universal foreign-backing mapping, wholesale coordinated private rewriting/ABA, or every possible mutation-between-checks proof. Root explicitly accepted bounded boundary.",
+  "epoch": {
+    "old_fullgate_freeze_sha256": "bc4fd9aa3b379837bb9abe83ec64f15b4dab0a34ccb4acd7ee1b41672246f859",
+    "all_other965_pins_exact": true,
+    "sole_changed_path": [
+      "docs/HANDOFF.md"
+    ],
+    "board_head": "59265f7258f009abe86c612685ca4e8ce10148c4",
+    "current_HANDOFF_sha256": "85ab713f3c1e1e0aa9a4bbc0bb67adca2bd7fca148012dde17f35d7b222da0f8",
+    "root_confirmation": "Full0006 root097495+peer8f949 audits closed BEFORE new HF-only claim59265f72; no actual StageA edits yet"
+  },
+  "nonclaims": "No new DTO/token/currentness flag/clock refresh/TTL/default/threshold, complete effectivepolicy/18P/69 or admission authority; no actual test result claimed",
+  "next": "Root ordinary sync/new claim then exact2-path adoption and actual focused validation; frozen v2 unchanged"
+}

@@ -1,0 +1,68 @@
+{
+  "schema": "same-r11-original-native-stage-a-gap-independent-raw-source-audit-v1",
+  "reviewer": "/root/r11_next_review",
+  "scope": "Read/hash/JSON/AST/git metadata only. No product imports, child execution, pytest, rerun, source/test edits or economic oracle replacement.",
+  "source_freeze": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R11\\resume-20261019\\risk-config-source-v1\\fullgate-before.json",
+    "sha256": "bc4fd9aa3b379837bb9abe83ec64f15b4dab0a34ccb4acd7ee1b41672246f859",
+    "files": 966,
+    "head": "91c4721918f74e818a59ed10969b4e19383a7a46",
+    "origin": "91c4721918f74e818a59ed10969b4e19383a7a46"
+  },
+  "all966_actual_source_paths_bytes_exact_before_after_audit": true,
+  "retained_root_diagnostic_before_after_witness": true,
+  "executed_candidate_sha256": "95ace037584b42308232aa2d572aa40253d580a761e19296eb10c3793880d73a",
+  "prior_independent_source_review_sha256": "34df02a2da397f945310ce076be8e992e9c93e1d6f519940846975f047ffd81b",
+  "completed_execution_receipt_sha256": "8d408ac6c7965bca682a85699c24ef578344f7da44b0a0847a56586b2a1bcf1e",
+  "raw_log_sha256": "310f417c4e2851d121ee7ec51c5b6f59e686d59b42e08494e950d8ed88779e8a",
+  "native_gate_result": {
+    "started_utc": "2026-10-21T14:33:56.144806+00:00",
+    "machine": "x86_64",
+    "python": "3.14.8",
+    "max_rss_kib": 120436,
+    "steps": {
+      "snapshot": {
+        "exit": 0,
+        "seconds": 9.7,
+        "tail": "{\"files\": 967, \"directories\": 114, \"skipped\": 0}",
+        "files": 967,
+        "directories": 114,
+        "skipped": 0
+      },
+      "install": {
+        "exit": 0,
+        "seconds": 3.0,
+        "tail": ""
+      },
+      "run": {
+        "exit": 0,
+        "seconds": 5.4,
+        "tail": ""
+      }
+    }
+  },
+  "actual_diagnostic_marker": {
+    "actual_old_StageA_accepted_same_unpublished_mutation": true,
+    "additional_transport_requests_or_stream_connections": false,
+    "both_original_scalar_objects_restored_and_guarded_reader_available": true,
+    "consumed_method_and_derived_model_match": true,
+    "fixture": "original tests.unit.ctl.test_stage_a_wiring._world",
+    "fixture_initializes_only_in_memory_PAPER_genesis_config": true,
+    "genuine_native_factory_with_synthetic_HTTP_and_actual_SystemClock": true,
+    "guarded_reader_refused_mutated_original_and_active_methods": true,
+    "order_evaluation_or_order_commit_after_fixture_creation": false,
+    "root_identity_preserved_during_read_diagnostic": true,
+    "source_or_test_file_edit_or_pytest_execution": false
+  },
+  "evidence_consistent": true,
+  "audit_errors": [],
+  "diagnostic_gap_reproduced": true,
+  "proof_bounds": [
+    "Existing original genuine native factory/actual SystemClock plus declared synthetic HTTP and no started streams. Not live exchange data, network probes or arbitrary external authority.",
+    "Actual active ConfigActive and separately registered/active original RiskMethod objects are jointly mutated in isolated private memory by one valid positive Count increment. Guarded reader refuses; old equality-based StageA still derives with that changed method.",
+    "Original code assertions complete: no extra transport requests/stream attempts, same root, both scalar objects restored, guarded getter becomes available afterward. Fixture-only PAPER genesis/config is the initial mutation; no later order evaluate/commit.",
+    "The offline network none conclusion follows original reviewed ContainerSpec/create_args assertion plus retained receipt, not separate Docker-daemon network telemetry. Source snapshot967 includes at least all966 pins; extra ignored byte not independently hashed.",
+    "This demonstrates the selected coherent-private-method-mutation source-link gap only. No claim that every method/limit mutation bypasses, no full69/18P/ENTRY/admission/lifecycle or R11 acceptance, and no repeat execution."
+  ],
+  "full_gate_acceptance_claimed": false
+}

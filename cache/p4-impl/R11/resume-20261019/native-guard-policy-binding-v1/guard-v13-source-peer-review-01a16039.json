@@ -1,0 +1,101 @@
+{
+  "status": "NON_CLEAR_FOR_ADOPTION_SOURCE_ONLY_REVIEW_NO_CONFIRMED_REMAINING_BLOCKER",
+  "reviewer": "worker_failure_review / 01a16039",
+  "scope": "Independent read-only delta/API review of frozen source v13 after reading v4-to-v10 source refactor and v10 matrix. No candidate imports/runtime, no tests or static tools run, and no edits to source, tracked files, docs, memory, git, manifest or router. Only this new cache peer receipt is written.",
+  "bundle": {
+    "path": "candidate-bundle-v13-pinned.json",
+    "sha256": "a58b50c955c0dea278987dc1039acb492aa33a8ba6b4886a2ed3807e525d473e"
+  },
+  "source_pins_verified": {
+    "candidates-v13/src/trader/risk/paper_guard.py": "fe156e2a5c77ce056ef32302b161cb19e9f68ba30311ae3b934284a4fe2720c9",
+    "candidates-v13/src/trader/risk/memory_store.py": "3a4e5bbe18f9bef84b0d004f9e55c28763159559a06d60177570d223b8806b8e",
+    "candidates-v13/src/trader/admin/ctl/virtual_account.py": "ab4c56d70ac6a2f387a851374c2019ba5afa7769c2d421b70d076ab4845122e7"
+  },
+  "test_pins_verified": {
+    "candidates-v13/tests/unit/ctl/test_native_risk_policy_binding.py": "ad5cb6ec0df4afa9d0a98ecf59cbe23a717bcf1a06795185901fca67930bd275",
+    "candidates-v13/tests/unit/ctl/test_paper_fee_wiring.py": "9e3b0a8841d0c87adf9a7b88065ef98f14887c82e9cf0235daabf3a74ca7ab7b",
+    "candidates-v13/tests/unit/ctl/test_stage_a_wiring.py": "dd2dde0b89c631c083b4a262597bdaddb0774204f060dd8ee1b2039a381f5c1b",
+    "candidates-v13/tests/unit/ctl/test_native_guard_policy_binding.py": "eb75f5d142aa460713d610840de89db31a9724c2f45ff2ccb9a1095661e14c24"
+  },
+  "preservation": {
+    "v2_review": {
+      "path": "guard-v2-peer-review-01a16039.json",
+      "sha256": "479eff67c3ffd7f61c261c10d201dba5d4f08dde53def6df491062ff261c665c",
+      "status": "NON_CLEAR"
+    },
+    "v4_review": {
+      "path": "guard-v4-peer-delta-review-01a16039.json",
+      "sha256": "db37f815ca089acd33ca4aeef994951b3ee4a11d77160b5d24da02cee645bcbb",
+      "status": "NON_CLEAR"
+    },
+    "note": "Historical source-inferred defects and lack of their runtime proofs are retained. This receipt does not relabel either older epoch GREEN."
+  },
+  "source_assessment": [
+    {
+      "item": "Original cell reader and foreign genuine cell",
+      "assessment": "The reader obtains only exact native owner storage after exact string-key scan and checks exact two-function cell code. It does not traverse CURRENT binding.links. The caller checks exact cutset shape and the actual owner raw-dictionary pointer before any returned cutset maps. A genuine cell from another owner therefore fails before foreign map traversal."
+    },
+    {
+      "item": "Owner field order",
+      "assessment": "Both matching and final guard methods now invoke shape and original source_current before nested owner-field reads. source_current begins with owner_current, using string-key scan and dictionary value identities before maps, slots, storages, links, evidence or model checks. This removes the reviewed v4 late _shells/repository callback path at source level."
+    },
+    {
+      "item": "Live maximum read",
+      "assessment": "The v13 delta captures maximum=len(_GUARD_OWNER_FIELDS) once in _make_guard_owner_current before source callbacks. The runtime predicate now uses the held integer and does not consult a later donated object's __len__ through that global."
+    },
+    {
+      "item": "Association and activation donors",
+      "assessment": "After core/source and native type checks, held original header C-slot identities are checked before current association/activation/payload descendants are dereferenced. The header includes original Prepared association/private_payload/token. Exact association/activation/payload/anchor types precede nested reads."
+    },
+    {
+      "item": "Method descriptor donation",
+      "assessment": "_check_guard_model uses raw vars(type(self)).get into a local reference and original core inventory before invoking it; it does not call a donated class descriptor through normal lookup. The memory-store integration retains original operation metadata in its once-only import binder."
+    },
+    {
+      "item": "Financial/source anchor",
+      "assessment": "The independent original financial tuple remains checked against current head/revision/states/ledger/cash-holds and the mutable anchor. Original active/config/genesis/source links and final repository predecessor are retained; the reviewed delta adds no authority to caller-produced rows or callbacks."
+    },
+    {
+      "item": "Finite refactor",
+      "assessment": "The v4-to-v10 refactor separates native slot/key/map/origin/evidence/link/owner predicates. Original helper identities are included in both owner core and native source inventories. source_current checks original slots before native row dereferences and original container/row identities before backup link/evidence lookups. No additional confirmed source blocker was found in this limited read."
+    }
+  ],
+  "v10_to_v13_delta": {
+    "paper_guard": "Loop-local alpha renames in capture_native; hold maximum once; typing.cast of the already core-checked local current function.",
+    "memory_store": "No text difference under normal newline decoding in the reviewed v10/v13 diff; raw source pins differ and remain epoch-specific.",
+    "virtual_account": "No text difference under normal newline decoding in the reviewed v10/v13 diff; raw source pins differ and remain epoch-specific.",
+    "matrix": "Typing local aliases preserve non-null prerequisites; _active adds exact native virtual/active assertions; cast annotations wrap the same replacement tuple. No financial oracle or donor never-called assertion was removed in the read delta.",
+    "proof_limit": "This is a source/text/API review, not an independently executed full AST-reuse proof or lint/mypy claim."
+  },
+  "matrix_review": {
+    "literal_static_cases": 53,
+    "runtime_executed_by_reviewer": false,
+    "source_text_read": true,
+    "observed_oracles": "_approved requires actual approval and independent verify_approval before attacks. _refused checks no new loader/clock reads, appropriate InvalidCommit or Stale, unchanged root and no request lookup. Explicit counters require descriptor/proxy/operation/late nested donors never called.",
+    "inventory": {
+      "financial_operand_mismatch": 10,
+      "foreign_genuine_cell": 2,
+      "container_row_value_custody": 14,
+      "operation_cell_donations": 12,
+      "descriptor_donations": 2,
+      "current_link_proxy_donations": 2,
+      "late_nested_link_donations": 3,
+      "initial_positives": 2,
+      "single_lifecycle_controls": 6
+    },
+    "limitations": "53 is static literal parametrize arithmetic, not collected or passed test count. New matrix runtime and causal regression sensitivity are pending. Root requested additional guard-specific financially positive clock-only/market-only cases after v13; those are outside this frozen receipt."
+  },
+  "declared_python_boundary": {
+    "supported": "Original native construction, independently retained original source/cutset/value identities, genuine foreign-cell refusal and the specified donated-function/descriptor/container/link cases.",
+    "not_claimed": "No isolation from arbitrary Python code execution, forged FunctionType/closure cells, mutation of held closure state, or coordinated reconstruction of all private graph/core metadata. Matching function code alone is not a cryptographic constructor-history proof. A once-only original metadata binding is not a registry of business authority.",
+    "adoption": "No public DTO/token/policy authority is added by the reviewed source delta. Root remains responsible for any actual claim/adoption and full gate."
+  },
+  "pending_before_adoption": [
+    "Frozen final test bundle including root-requested supported clock-only/market-only financial positives.",
+    "Meaningful actual never-called donor regressions and full focused runtime on the final frozen pins; no transfer of v2/v4 or positive2 runtime to new source.",
+    "Precise whole-source/old assertion reuse proof for the final candidate, plus required static receipts and root review.",
+    "No tracked/source adoption or router action is authorized by this receipt."
+  ],
+  "runtime_clearance": false,
+  "adoption_clearance": false
+}

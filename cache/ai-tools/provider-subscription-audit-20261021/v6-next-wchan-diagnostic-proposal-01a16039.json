@@ -1,0 +1,105 @@
+{
+  "status": "STOP_VENDOR_RERUN_FOR_WCHAN_ENUM_ONLY_CONDITIONAL_DESIGN_NOT_EXECUTABLE",
+  "reviewer": "worker_failure_review / 01a16039",
+  "scope": "Cache-only proposal. No candidate source, manifest, router, kernel, memory settings, account, model, vendor, SSH, or process operations are performed. This file does not authorize an attempt.",
+  "evidence": {
+    "final_source_sha256": "6c8320e145e48349134ad668d6bce5e6c0f8708010fd55b80fa5c587a3dbce6f",
+    "terminal_job": "afae0fdc9dc141bfa5d435dc7fc0333f",
+    "terminal_canonical_bytes": 7635,
+    "terminal_canonical_sha256": "01858dfdc0704f5dc837c1373ecc54bfc5902cd746b37515d83ffa08ae674531",
+    "final_peer_review": "router-v6-terminal-peer-review-worker-01a16039.json",
+    "final_peer_sha256": "93423ef9cc8ff434d38f25384c926f81d170dff219e2343b6b721f8a2aafdbbc",
+    "final_root_analysis": "router-v6-completed-sample-analysis-01a16039.json",
+    "final_root_analysis_sha256": "9879766c2695354ec258cbb52be3f2b97c26bcdeaa93227da4b3ba8c0e1fd5e6",
+    "observations": "The owned leader was R at slot0 and D with OTHER at slots1/3/7/12. Later snapshots observed only4 of6 reported threads and examined5 entries. No raw OTHER string was retained. The child exited and is not to be inspected by its historical PID.",
+    "measured_cost": "442.389 seconds between wheel-extract and vendor-version phase boundaries, followed by 15.005 seconds for failed version/drain. The first span is validation/extraction phase elapsed time, not isolated storage throughput. A new attempt can be different."
+  },
+  "missing_information": [
+    "Which exact bounded kernel wait symbol was returned at each observed instant; OTHER intentionally discarded it and cannot be decoded retrospectively.",
+    "Whether the target vendor-patched 5.6.3 kernel exposes any proposed upstream symbol as wchan after its compiler/inlining and get_wchan behavior.",
+    "Whether relevant waiting occurs in one of the two unobserved threads; the required partial4-thread view cannot answer this.",
+    "Whether cgroup events changed during the actual15-second child window. Existing resource observations are later, and cumulative counters cannot date the historical increments.",
+    "Even an exact wait symbol identifies a sampled kernel wait site rather than the root cause, affected file/device, full stack, duration, or a remedy."
+  ],
+  "smallest_conditional_delta": {
+    "condition": "Only reconsider if root identifies an independently justified future version attempt and a concrete diagnostic decision that this finite classifier could change. This proposal alone recommends no relaunch.",
+    "no_candidate_created": true,
+    "product_change": "Add exactly six fixed public upstream v5.6 function-name literals to the existing WCHAN_NAMES allowlist; retain current byte-to-literal/OTHER mapping and shared closed validator. No new serialized field or raw text.",
+    "finite_additions": {
+      "mem_cgroup_handle_over_high": "UPSTREAM_MEMCG_HIGH_PATH",
+      "wait_on_page_bit": "UPSTREAM_PAGE_BIT_OR_LOCK_WAIT",
+      "wait_on_page_bit_killable": "UPSTREAM_PAGE_BIT_OR_LOCK_WAIT",
+      "put_and_wait_on_page_locked": "UPSTREAM_PAGE_BIT_OR_LOCK_WAIT",
+      "__lock_page": "UPSTREAM_PAGE_BIT_OR_LOCK_WAIT",
+      "__lock_page_killable": "UPSTREAM_PAGE_BIT_OR_LOCK_WAIT"
+    },
+    "classification_scope": "Groups are interpretation in a review receipt, not proof that this target kernel contains the symbol or that a named subsystem caused the timeout. A non-match remains OTHER; zero, unavailable and partial remain explicit. No offsets, suffix normalization, arbitrary symbol regex, stack, syscall arguments, fd contents, comm, argv, environment, account paths, or old PID reads.",
+    "already_present": "The frozen source already recognizes io_schedule, wait_on_page_bit_common, folio_wait_bit_common, wait_on_page_locked_killable, balance_dirty_pages and common futex/pipe/epoll/timer wait names. Broadening alone can still return OTHER."
+  },
+  "cgroup_option": {
+    "decision": "DEFER_NOT_PART_OF_SMALLEST_DELTA",
+    "reason": "Additional parsers/reads/deadline work are not justified for an enum-only rerun. Post-failure counters cannot be converted into concurrent evidence.",
+    "conditional_question": "If a separate attempt is justified, did local cgroup high/max/oom/oom_kill counters change during its owned child window while memory.current was observed? This establishes at most cgroup concurrency, not attribution to this child.",
+    "narrow_design_if_separately_reviewed": "At existing slot0 and slot12 only, read fixed pinned cgroup directory memory.current and memory.events.local into closed nonnegative integers, with before/after monotonic time offsets and explicit unavailable/partial. No cgroup path text from /proc is emitted or followed. Confirm fixed directory device/inode and availability in a pure metadata preflight. Each read shares the existing absolute20ms slice and may be skipped; never extend child/outer deadlines or add samples. Do not fall back silently from events.local to hierarchical events.",
+    "limits": "Shared cgroup includes other tasks, so increments need not belong to this child. Unchanged counters do not exclude other stalls, ancestor throttling or events outside sampled endpoints. Missing files stay unavailable.",
+    "not_authorized": "No implementation or cgroup read is approved or performed by this design."
+  },
+  "invariants_if_future_implementation_is_authorized": {
+    "time": "Keep worker900/check90/version15/cleanup2/lock5 and unchanged absolute sampling slice min20ms, child remaining and outer remaining; preserve alarm restoration and DeadlineExpired priority.",
+    "sample_bounds": "Exactly existing slot policy0/1/3/7/12, max5samples, max4threads/5directory entries, no catch-up or samples after exit.",
+    "byte_bounds": "Keep stdout/stderr stream limits16KiB+existing sentinel behavior, sample16KiB, terminal32KiB, wchan read64B and syscall-number-only cap unchanged.",
+    "behavior": "Version-only diagnostic, installedfalse and installnull always; no help/install/check-installed/.local/prefix/launcher publication, accounts or models.",
+    "custody": "A future candidate requires one new explicit namespace and exact guards for oldv1, oldv5 and this terminalv6, their sources, canonical records, UID/modes, free locks and publication absence. Preserve every prior raw and source. No old namespace takeover or automatic retry."
+  },
+  "precise_v6_guard_inputs_already_available": {
+    "source": {
+      "size": 95943,
+      "sha256": "6c8320e145e48349134ad668d6bce5e6c0f8708010fd55b80fa5c587a3dbce6f",
+      "mode": "0644",
+      "uid": 1000
+    },
+    "job": {
+      "size": 422,
+      "sha256": "82b86e23d84ada6747233b81e1c4d59eac49ac6b029a6915b50a4054106748e7"
+    },
+    "worker": {
+      "size": 193,
+      "sha256": "f8223cb17c04bc392b1cd46f7c6c251007f4990919a2e52bfd6ef741b8b0e84b"
+    },
+    "result": {
+      "size": 7635,
+      "sha256": "01858dfdc0704f5dc837c1373ecc54bfc5902cd746b37515d83ffa08ae674531",
+      "status": "JOB_FAILED",
+      "error": "TimeoutExpired",
+      "phase": "vendor-version"
+    },
+    "reminder": "These are preserved known terminal-record pins, not live process authority. Any future root preflight must recheck immutable records/absence/free locks without inspecting historical PIDs."
+  },
+  "required_local_proofs_before_any_future_proposal": [
+    "Table controls for all six exact allowlist literals plus zero, unknown, malformed ASCII, oversized input, suffix/offset/newline/path/control-character strings; unknown bytes never appear in returned metadata.",
+    "Shared success/failure status validator accepts only the finite updated enum; actual saved-status extra/raw/oversize controls still reject.",
+    "Independent source/AST delta proof: timer/runner/sampler/lifecycle/cleanup validators unchanged except declared allowlist and any separately justified strict recovery pins.",
+    "Normal frozen local suite and sterile actual CLI evidence must correspond to any new product SHA; existing6c evidence remains historical rather than transferred. Root and independent peer review precede any manifest/deploy decision."
+  ],
+  "decision": {
+    "now": "STOP_NO_VENDOR_RERUN",
+    "rationale": "Historical OTHER is irrecoverable. Existing classifier already covers several major wait families, the target symbol-match probability is unknown, and even a match changes wait-site description rather than causal proof. That gain does not currently justify another expensive extraction plus version invocation.",
+    "reconsider_only_when": "A separately justified attempt has a specified decision-sensitive question, frozen minimal candidate/tests, exact terminal guards and root/independent review. No timeout relaxation or kernel/memory tuning follows from this plan.",
+    "causal_status": "UNKNOWN"
+  },
+  "primary_sources": [
+    {
+      "url": "https://raw.githubusercontent.com/torvalds/linux/v5.6/mm/memcontrol.c",
+      "support": "Upstream v5.6 defines mem_cgroup_handle_over_high and includes high-boundary reclaim/throttle logic. This is public upstream source, not evidence of this vendor kernel's exact build or current wait."
+    },
+    {
+      "url": "https://raw.githubusercontent.com/torvalds/linux/v5.6/mm/filemap.c",
+      "support": "Upstream v5.6 defines the five proposed page-bit/lock function names; they use page wait machinery. Symbol existence does not guarantee a target wchan match."
+    },
+    {
+      "url": "https://www.kernel.org/doc/html/v5.6/admin-guide/cgroup-v2.html",
+      "support": "Describes memory.high and memory.events high/max/oom/oom_kill; events are hierarchical whereas events.local is local. Neither is per-process causal attribution."
+    }
+  ],
+  "independent_short_consultation": "linux_mail_review agrees that enum-only retry should STOP; historical OTHER and partial thread coverage limit the likely gain. It made no unverified target-kernel symbol assertion."
+}

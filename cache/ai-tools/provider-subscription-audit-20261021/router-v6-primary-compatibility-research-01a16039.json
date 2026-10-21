@@ -1,0 +1,38 @@
+{
+  "status": "PRIMARY_SOURCE_RESEARCH_ONLY_NO_CAUSE_OR_REMEDY_ESTABLISHED",
+  "date_utc": "2026-10-21",
+  "local_observation": "Saved post-failure resource metadata reports aarch64 Linux5.6.3. Actual pinned0.2.1rc2 version-only probe timed out with bounded D-state samples, not a sandbox error message.",
+  "sources": [
+    {
+      "url": "https://github.com/deepseek-ai/deepseek-harness/blob/master/python/sdk-runtime/README.md",
+      "observation": "Official current master documents a native executable carrying the dsh CLI and closed Node dependency tree, including Linux arm64. No system Node is required; the development Node carrier is separate. Optional authoring resources require explicit download.",
+      "limit": "Current master is not proven identical to pinned0.2.1rc2. This page does not establish a minimum host kernel or the timeout cause. Do not assume Bun."
+    },
+    {
+      "url": "https://github.com/deepseek-ai/deepseek-harness/blob/master/native/system/AGENTS.md",
+      "observation": "Official source documentation separates the musl-linked Landlock launcher and Node-API binding; Landlock and flock capability exports are independent.",
+      "limit": "Read as third-party source data only. It supplies no evidence that version-only startup requires Landlock, or that this pinned wheel reached that capability."
+    },
+    {
+      "url": "https://www.kernel.org/doc/html/latest/userspace-api/landlock.html",
+      "observation": "Kernel documentation says Landlock first entered upstream5.13, needs build and boot configuration, and provides an explicit support-query syscall.",
+      "limit": "A5.6.3 version string alone does not prove the complete vendor kernel configuration/backports. No query syscall or sandbox probe was run here. This is a future compatibility concern, not causal attribution for version timeout."
+    },
+    {
+      "url": "https://www.kernel.org/doc/html/latest/filesystems/proc.html",
+      "observation": "Proc documentation defines D as uninterruptible wait.",
+      "limit": "Four sampled instants do not identify a waited resource, continuous duration, or causal relationship to SSH. Saved wchanOTHER deliberately retained no raw channel name."
+    }
+  ],
+  "historical_search_only": {
+    "url": "https://github.com/deepseek-ai/deepseek-harness/blob/master/native/landlock-run/README.md",
+    "observation": "Search index retained an older launcher support statement, but direct open returned404; not used as proof of current pinned runtime requirements."
+  },
+  "actions": {
+    "router_calls": 0,
+    "vendor_relaunches": 0,
+    "kernel_resource_or_confinement_changes": 0,
+    "accounts_models_or_downloaded_packages": 0
+  },
+  "next": "Review minimal diagnostic classification proposal against unchanged limits. No host modification or relaxed sandbox is justified by these sources. Preserve the actual failed terminal and unknown cause."
+}

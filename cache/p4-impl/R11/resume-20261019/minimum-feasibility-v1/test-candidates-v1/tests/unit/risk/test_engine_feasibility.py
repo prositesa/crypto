@@ -21,6 +21,7 @@ from tests.unit.risk.engine_support import entry_case, management_case
 from tests.unit.risk.family_support import FamilyCase, family_case, family_spec
 from tests.unit.risk.input_support import make_position
 from tests.unit.risk.support import make_limits
+from tests.unit.risk.test_engine_budget_controls import _loss
 from tests.unit.risk.test_engine_rules import protective
 from tests.unit.risk.test_mapped_economics import _wrapped_case
 from tests.unit.risk.test_memory_store import _native_ledger
@@ -172,11 +173,37 @@ def test_minimum_keeps_selected_working_kelly_and_downward_risk_caps(constraint:
     assert witness is None
 
 
+@pytest.mark.parametrize("cap", ["risk", "quantity"])
+@pytest.mark.parametrize("edge", ["inside", "exact-window"])
+def test_minimum_retains_independent_reentry_caps_and_original_window_end(
+    cap: str, edge: str
+) -> None:
+    case = _base()
+    window = case[5].method.martingale_window_s * 1_000_000_000
+    loss = _loss(
+        case,
+        quantity=D(1) if cap == "risk" else D(".4"),
+        risk=D(".00004") if cap == "risk" else D(".001"),
+        age=window - 1 if edge == "inside" else window,
+    )
+    inputs = case[1].model_copy(update={"outcomes": (loss,)})
+    state = case[3].model_copy(update={"consecutive_losses": 1})
+    answer, witness = _minimum((case[0], inputs, case[2], state, *case[4:]))
+    if edge == "inside":
+        assert answer.verdict.decision is VerdictDecision.REJECTED
+        assert RiskCode.INV_LOSS_CHASING in answer.verdict.reason_codes
+        assert witness is None
+    else:
+        assert witness is not None, answer.verdict.reason_codes
+        assert answer.verdict.approved_quantity == D(".5")
+
+
 @pytest.mark.parametrize(
     ("kind", "step", "market_step", "minimum", "market_minimum", "min_notional", "quantity"),
     [
         ("LIMIT", ".2", ".3", ".35", ".4", "50", Fraction(3, 5)),
         ("MARKET", ".2", ".3", ".1", ".4", "50", Fraction(3, 5)),
+        ("MARKET", ".001", ".001", ".001", ".001", "50", Fraction(1, 2)),
         ("LIMIT", ".2", ".3", "0", "0", "0", Fraction(1, 5)),
         ("LIMIT", ".001", ".001", ".001", ".001", "50", Fraction(1, 2)),
         ("LIMIT", ".001", ".001", ".001", ".001", "50.0001", Fraction(501, 1000)),
@@ -217,6 +244,16 @@ def test_exact_positive_grid_ceiling_uses_mark_for_market_not_slippage_price(
     assert Fraction(answer.verdict.approved_notional_usd) == quantity * price
 
 
+def test_limit_minimum_notional_uses_own_limit_instead_of_the_mark() -> None:
+    case = _base()
+    intent = TradeIntent.model_validate({**case[0].model_dump(mode="json"), "entry_price": "101"})
+    answer, witness = _minimum((intent, *case[1:]))
+    assert witness is not None, answer.verdict.reason_codes
+    assert answer.verdict.approved_quantity == D(".496")
+    assert answer.verdict.approved_notional_usd is not None
+    assert Fraction(answer.verdict.approved_notional_usd) == Fraction(496, 1000) * 101
+
+
 @pytest.mark.parametrize("bound", ["limit-max", "market-max", "market-joint-grid"])
 def test_no_quantity_on_the_legal_joint_grid_means_infeasible(bound: str) -> None:
     original = family_spec("BTC", ContractFamily.CRYPTO_PERPETUAL)
@@ -232,6 +269,7 @@ def test_no_quantity_on_the_legal_joint_grid_means_infeasible(bound: str) -> Non
         case = _market(case)
     answer, witness = _minimum(case)
     assert answer.verdict.decision is VerdictDecision.REJECTED
+    assert RiskCode.SIZE_BELOW_MINIMUM in answer.verdict.reason_codes
     assert witness is None
 
 

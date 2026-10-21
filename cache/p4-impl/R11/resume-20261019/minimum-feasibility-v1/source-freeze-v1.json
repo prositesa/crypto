@@ -1,0 +1,85 @@
+{
+  "schema": "same-r11-minimum-query-unadopted-source-freeze-v1",
+  "status": "FROZEN CACHE ONLY; SOURCE+STATIC PASS, no product imports/runtime/tests or tracked edits",
+  "files": {
+    "src/trader/risk/engine.py": {
+      "actual_preimage_sha256": "c06ff8b2ab5e89253960c7cac2f7b0e7fc49593f71620fed7458a0d16595cac5",
+      "candidate_sha256": "73ed3390bc04c9dbac6602e1f6d6e5151b46e120871ff9e48369ab94cdc6c2d3",
+      "candidate_bytes": 11119
+    },
+    "src/trader_domain/risk_evaluate.py": {
+      "actual_preimage_sha256": "cedc2115362cd350673d09764bec44df57d3e279987062ff98c6ac7f1c8e8f39",
+      "candidate_sha256": "8e8976c6832059879ac988cd1ca61a615741660320759edc036c77a12d216a52",
+      "candidate_bytes": 136857
+    },
+    "src/trader_domain/risk_verify.py": {
+      "actual_preimage_sha256": "209bbb7ab4034dc92526143eedc36b216c5417713c5b5623750a38849a6ea775",
+      "candidate_sha256": "7ad35e6ff3fe2f84925247f302fede16ff81559349962662b2e724eb61c1feb2",
+      "candidate_bytes": 103795
+    }
+  },
+  "source_AST_proof": {
+    "src/trader/risk/engine.py": {
+      "changed_original_top_level_definitions": [
+        "RiskEngine"
+      ],
+      "new_top_level_definitions": [],
+      "all_other_original_function_class_AST_exact": true
+    },
+    "src/trader_domain/risk_evaluate.py": {
+      "changed_original_top_level_definitions": [
+        "_EntryCase"
+      ],
+      "new_top_level_definitions": [
+        "_MinimumEntryCase",
+        "_minimum_increasing",
+        "evaluate_minimum"
+      ],
+      "all_other_original_function_class_AST_exact": true,
+      "changed_original_methods": [
+        "__init__",
+        "_risk_fraction",
+        "_caps",
+        "answer"
+      ],
+      "new_methods": [
+        "minimum"
+      ],
+      "ordinary_evaluate_increasing_entry_gates_AST_exact": true,
+      "EvaluationPolicy_all_fields_hash_AST_exact": true
+    },
+    "src/trader_domain/risk_verify.py": {
+      "changed_original_top_level_definitions": [
+        "_Check"
+      ],
+      "new_top_level_definitions": [
+        "_MinimumCheck",
+        "verify_minimum_approval"
+      ],
+      "all_other_original_function_class_AST_exact": true,
+      "changed_original_methods": [
+        "_budget",
+        "run"
+      ],
+      "new_methods": [
+        "_minimum_quantity"
+      ],
+      "ordinary_verify_approval_ProtectionCheck_AST_exact": true
+    }
+  },
+  "public_API": {
+    "evaluate_minimum": "(intent,inputs,limits,state,derived,policy)->GateAnswer; no prior; ENTER_LONG/SHORT only; always dry_run/reservationNone/payloadsNone",
+    "verify_minimum_approval": "(intent,inputs,limits,state,derived,policy,answer)->bool on internal query candidate; ordinary verify_approval unchanged",
+    "RiskEngine.feasibility": "async(intent)->existing FeasibilityAnswer; same coherent detached read/H1/root path; no native source authority"
+  },
+  "private_mode": "Existing context class flag defaultsFalse; tiny _MinimumEntryCase/_MinimumCheck setTrue, no additional constructor arguments/DTO/wire/policy fields or arity waivers. Ordinary search remains AST exact.",
+  "exact_query": "Configured hard requested-risk keeps Kelly/working/brakes/reentry; exact positive joint-grid/minnotional quantity and native maxima; fixed quantity across ascending allowed leverages; point net lower-side+direct cvar_used, no max-add-from-zero query; verifier independently recomputes rational jointgrid and exact q equality plus original independent financial checks.",
+  "patch_sha256": "6b7e36c966c706d1453ef84fce79b630b72196125e3a373e7aea805c426041f8",
+  "static_receipt_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R11\\resume-20261019\\minimum-feasibility-v1\\static-v2-final\\receipt.json",
+  "static_receipt_sha256": "217d0eeb5739679dd104731898ff577220c144e7d540d609909f25414b58afc2",
+  "strict_static_three_shadow_files": true,
+  "source_mirror_created": false,
+  "unchanged_frozen_V1_replay_source_sha256": "c978c29cc8fa9306c99704ccdd382c4089a9b741c005b0b0d1cc746e0e1a5030",
+  "preserved_initial_static_findings": "First unadopted keyword-flag draft hit4 arity findings; original drafts preserved under history-initial-arity. Resolved structurally without noqa/threshold changes. C:/Python314 lacks Ruff; final toolchain is existing .venv. No test/import claim.",
+  "adoption_limit": "Needs independent source/test review, exact production claim+sync and actual focused/full gates before adoption or acceptance. Does not deliver native currentness, effective18P/whole69, executable evaluate/recheck/admission, lifecycle/durability or complete RiskGate/R11."
+}

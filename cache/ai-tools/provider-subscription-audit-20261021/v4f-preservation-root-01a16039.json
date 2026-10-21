@@ -1,0 +1,12 @@
+{
+  "source_change": "Known process thread-group leader task/stat path only; no field normalization or tolerance",
+  "old_56_test_functions_helpers_AST_exact": true,
+  "new_controls": [
+    "leader kernel metadata matches session/pgid syscalls",
+    "missing leader refuses without fallback"
+  ],
+  "pins": {
+    "install_verified_dsh.py": "fe6ef143bb4bc8df9f7eab175fa9b013b73e90b40caa0b6a2440bc0d5420bedf",
+    "test_install_verified_dsh.py": "e5fbb9733fade0e44c0be576da3ee17af70beed2f91907dd90f4eaf7b3a22eda"
+  }
+}

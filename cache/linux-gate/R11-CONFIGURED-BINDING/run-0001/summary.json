@@ -1,0 +1,73 @@
+{
+ "label": "R11-CONFIGURED-BINDING",
+ "run": "run-0001",
+ "head": "a8646444535fcdfc25b311216bf69f262e2c1163",
+ "image": {
+  "tag": "trader-linux-test:c4c2f8cdce5c",
+  "id": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba"
+ },
+ "locks": {
+  "requirements.lock": "ec4bc709a410eb7d62fd3779f85a9c3cbaae0246374cb531a15d6f5f1bc7fbb9",
+  "requirements-dev.lock": "33182bebdb2df06c289e6d806a95e1340d0b76b96901b54ff1b6f7ae449cfa46"
+ },
+ "ledger_sha256": "0e2b85488931d7e807baaccea0b5aee5a41385072fa241c0f6e15efbd2ef59aa",
+ "baseline_sha256": "41f3dfa99dda77dc2ccaedaa4a867903b062c316bddc6c01f3314d6caf733cdb",
+ "containers": {
+  "tools": {
+   "started_utc": "2026-10-21T22:21:35.196870+00:00",
+   "machine": "x86_64",
+   "python": "3.14.8",
+   "max_rss_kib": 198484,
+   "durations": {
+    "snapshot": 9.7,
+    "install": 2.3,
+    "ruff-check": 0.0,
+    "ruff-format": 0.0,
+    "mypy": 3.3,
+    "lint-imports": 0.4,
+    "lock-verify": 0.3
+   }
+  },
+  "pytest-A": {
+   "started_utc": "2026-10-21T22:21:34.551662+00:00",
+   "machine": "x86_64",
+   "python": "3.14.8",
+   "max_rss_kib": 800968,
+   "durations": {
+    "snapshot": 8.6,
+    "install": 2.3,
+    "pytest-A": 2055.7
+   }
+  },
+  "pytest-B": {
+   "started_utc": "2026-10-21T22:21:34.875457+00:00",
+   "machine": "x86_64",
+   "python": "3.14.8",
+   "max_rss_kib": 798280,
+   "durations": {
+    "snapshot": 8.4,
+    "install": 2.2,
+    "pytest-B": 2061.3
+   }
+  }
+ },
+ "counts": {
+  "pytest-A": {
+   "collect": 3,
+   "failed": 5,
+   "passed": 24109,
+   "skipped": 115
+  },
+  "pytest-B": {
+   "collect": 3,
+   "failed": 5,
+   "passed": 24109,
+   "skipped": 115
+  }
+ },
+ "verdict": "GREEN",
+ "findings": [],
+ "notes": [
+  "owner order not checked: 'R11-CONFIGURED-BINDING' is not a task label (L<n>)"
+ ]
+}

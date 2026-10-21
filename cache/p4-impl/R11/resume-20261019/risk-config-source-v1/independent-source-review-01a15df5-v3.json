@@ -1,0 +1,79 @@
+{
+  "schema": "same-r11-independent-risk-selection-reader-v3-source-review-v1",
+  "reviewer": "/root/r11_next_review",
+  "status": "CLEAR bounded CACHE source only; not adopted or runtime accepted",
+  "scope": "Source/hash/AST only; no product imports, tests, clock/network, tracked edits or fullgate rerun.",
+  "candidate_pins": {
+    "trader/risk/paper_config.py": {
+      "candidate_sha256": "216e886dc2d2f8dcfa1c9324e9f296869b7f70a43a9ce3feb5c7a517d22720a9",
+      "actual_preimage_sha256": "fae25a644cef441c57561c1aecdace00f945b90941eba3c54b9936edf2525f95"
+    },
+    "trader/admin/ctl/virtual_account.py": {
+      "candidate_sha256": "0537228eebd88143ab0e1ead58fa3ee7c955b4245b2cb383dfbabd6a4ceaf3c3",
+      "actual_preimage_sha256": "0a62fb9016956d16fd309556ff5e905ee95d546d6c43936a4261e3cb57e55b8c"
+    }
+  },
+  "definition_proofs": {
+    "trader/risk/paper_config.py": {
+      "changed_old_definitions": [
+        "_capture_core_guards"
+      ],
+      "added_definitions": [
+        "PaperConfigurationOwner._read_risk_selection",
+        "PaperConfigurationOwner.risk_selection",
+        "_risk_read_model_guards",
+        "_risk_read_model_storage",
+        "_risk_read_models_current",
+        "_risk_read_slots"
+      ],
+      "all_other_old_method_and_function_AST_exact": true
+    },
+    "trader/admin/ctl/virtual_account.py": {
+      "changed_old_definitions": [],
+      "added_definitions": [],
+      "all_other_old_method_and_function_AST_exact": true
+    }
+  },
+  "admin_guard_proof": {
+    "only_method_row": "_NATIVE_METHOD_NAMES[PaperConfigurationOwner]",
+    "added_methods": [
+      "_read_risk_selection",
+      "risk_selection"
+    ],
+    "only_module_row": "_paper_config_module.__dict__",
+    "new_module_names": [
+      "BaseModel",
+      "FamilyLimits",
+      "LIMIT_FAMILIES",
+      "PaperConfigActivationPayload",
+      "PaperConfigurationOwner",
+      "RiskLimitSet",
+      "RiskMethod",
+      "_BASE_MODEL_DICT_DESCRIPTOR",
+      "_BASE_MODEL_EXTRA_DESCRIPTOR",
+      "_BASE_MODEL_FIELDS_SET_DESCRIPTOR",
+      "_BASE_MODEL_PRIVATE_DESCRIPTOR",
+      "_FAMILY_MODEL_FIELDS",
+      "_LIMIT_MODEL_FIELDS",
+      "_METHOD_MODEL_FIELDS",
+      "_RISK_READ_MODEL_FIELDS",
+      "_RISK_READ_ROW_FIELDS",
+      "_risk_read_model_guards",
+      "_risk_read_model_storage",
+      "_risk_read_models_current",
+      "_risk_read_slots",
+      "_same_risk_native"
+    ],
+    "all53_exports_statically_declared": true,
+    "paper_guard_method_and_global_rows_unchanged": true,
+    "entire_old_admin_AST_restored_after_removing_only_approved_literals": true
+  },
+  "v1_v2_findings_closed": [
+    "Both active and original native risk graphs now have getter-only history-row Cslot and model-storage/scalar/metadata guards before and after copying.",
+    "Exact native str-key scan precedes set/hash comparison and retained binding lookups on both graphs.",
+    "Read/source operations are retained from original class and called with explicit self; instance shadows cannot donate internal callbacks. Owner module class alias is pinned."
+  ],
+  "semantics": "Existing no-argument owner returns detached existing PaperRiskSelection only from its actual fixed same-root ACTIVE native association. Full original copy/equality stays off-lock; root/source closure, native model/history mutation or changed operation refuses. No fee numeric-usability, WorkingLimits, loader/validator/clock reads, public source token or publication path added.",
+  "limits": "This is historical configured operand evidence, not effective limits, full policy/18P/69/native ENTRY. No synchronized proof against arbitrary coordinated private-memory A-B-A writes or interception of public lookup before original body. Existing fee final publication cutset and private-history limitation are unchanged; new full history traversal is getter-only/off-lock.",
+  "remaining": "Root exact scope claim/sync, reviewed getter35 tests, actual adoption/static/focused/full Linux verification. Current fee fullgate RED remains unaccepted."
+}

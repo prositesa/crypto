@@ -1,0 +1,58 @@
+{
+  "schema": "same-r11-loopback-one-actual-statics-v1",
+  "actual_file_sha256": "b129c43830b30f50927e0f4a72ef8326962b3f21d6764401bf86e5d42078f2ef",
+  "checks": [
+    {
+      "step": "ruff",
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+        "-I",
+        "-m",
+        "ruff",
+        "check",
+        "tests/unit/ctl/test_market_loopback_hub.py"
+      ],
+      "exit": 0,
+      "stdout_sha256": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "output": "All checks passed!\n"
+    },
+    {
+      "step": "format",
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+        "-I",
+        "-m",
+        "ruff",
+        "format",
+        "--check",
+        "tests/unit/ctl/test_market_loopback_hub.py"
+      ],
+      "exit": 0,
+      "stdout_sha256": "fd2299c9f1c6dc869070883e281051bfe93aacf66c1a3b0069f45b4aa410ca50",
+      "stderr_sha256": "ff593996a8feb699c230c24951a1bc529b4d290ea27c3f62618dc7598bc60c83",
+      "output": "1 file already formatted\nwarning: Failed to write cache file `C:\\Users\\NSDAA\\CRYPTO\\.cache\\ruff\\0.16.10\\14824936308788944127`: Access is denied. (os error 5)\n"
+    },
+    {
+      "step": "mypy",
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+        "-I",
+        "-m",
+        "mypy",
+        "--strict",
+        "--no-incremental",
+        "--follow-imports=silent",
+        "--cache-dir",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R11\\resume-20261019\\loopback-subscription-v1\\actual-statics-v1\\mypy-cache",
+        "tests/unit/ctl/test_market_loopback_hub.py"
+      ],
+      "exit": 0,
+      "stdout_sha256": "8e63ae22e8213e327a5e9cbd584067681681bd8ef7f25c869877887ccdcfc4ff",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "output": "Success: no issues found in 1 source file\r\n"
+    }
+  ],
+  "all_actual_bytes_unchanged": true,
+  "tests_or_runtime": false
+}

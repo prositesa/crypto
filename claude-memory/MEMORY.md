@@ -1,4 +1,4 @@
-- [AI trader desktop app](project_ai-trader-desktop.md) — current project: Arabic-only, precedence/workflow; SAME R11 loopback3 GREEN, exact4path minimum-query claim; combined fullgate pending (2026-10-21)
+- [AI trader desktop app](project_ai-trader-desktop.md) - SAME parallel continuation: R11 minimum3100 focusedGREEN/fullgate next; router DeepSeek terminalUNKNOWN; Linux vault key cache385 reviewed (2026-10-22)
 
 
 

@@ -110,12 +110,15 @@ class VaultKey:
         if not isinstance(value, bytes | bytearray | memoryview):
             del value
             raise TypeError("a VaultKey is built from bytes")
-        byte_length = value.nbytes if isinstance(value, memoryview) else len(value)
-        if byte_length != KEY_BYTES:
-            del value
-            raise VaultKeyMalformedError(KeyMalformedReason.LENGTH)
-        self._buffer = bytearray(value)
-        self._wiped = False
+        window = memoryview(value)
+        del value
+        try:
+            if window.nbytes != KEY_BYTES:
+                raise VaultKeyMalformedError(KeyMalformedReason.LENGTH)
+            self._buffer = bytearray(window)
+            self._wiped = False
+        finally:
+            window.release()
 
     @classmethod
     def generate(cls) -> Self:

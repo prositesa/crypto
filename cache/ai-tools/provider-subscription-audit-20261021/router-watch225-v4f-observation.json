@@ -1,0 +1,25 @@
+{
+  "observed_watch_round": 225,
+  "lines": [
+    "[round 225] sync win-naji: main at 54ea5db4",
+    "[round 225] code: integrated nothing; pushed nothing; wip 1; backup 4; busy: modified tracked files",
+    "[round 225] state: up 28, down 0, conflicts 0, skipped 5494",
+    "[round 225] router: reachable, drift 5 files",
+    "[round 225] skipped: 3571 excluded suffix, 887 possible secret (private key), 539 excluded directory, 394 possible secret (secret assignment), 97 secret name, 2 too large, 2 case collision, 1 symlink, 1 secret directory",
+    "[round 225] plan: cache/ai-tools/dsh-account-router-20261021/deepseek_harness_runtime_bin-0.2.1rc2-py3-none-manylinux_2_28_aarch64.whl -> trader@172.31.0.2:/home/trader/ai-setup/deepseek_harness_runtime_bin-0.2.1rc2-py3-none-manylinux_2_28_aarch64.whl (0644)",
+    "[round 225] plan: cache/ai-tools/provider-subscription-audit-20261021/install_verified_dsh.py -> trader@172.31.0.2:/home/trader/ai-setup/install_verified_dsh_v4.py (0644)",
+    "[round 225] dsh_runtime_verified_rc2_wheel: deployed to /home/trader/ai-setup/deepseek_harness_runtime_bin-0.2.1rc2-py3-none-manylinux_2_28_aarch64.whl",
+    "[round 225] dsh_runtime_verified_rc2_installer_v4: deployed to /home/trader/ai-setup/install_verified_dsh_v4.py",
+    "[round 225] sync win-naji: main at 54ea5db4",
+    "[round 225] code: integrated nothing; pushed nothing; wip 1; backup 4; busy: modified tracked files",
+    "[round 225] state: up 7, down 0, conflicts 0, skipped 5494",
+    "[round 225] router: not reachable (Connection to 172.31.0.2 port 22 timed out)",
+    "[round 225] skipped: 3571 excluded suffix, 887 possible secret (private key), 539 excluded directory, 394 possible secret (secret assignment), 97 secret name, 2 too large, 2 case collision, 1 symlink, 1 secret directory",
+    "[round 225] error: LockBusyError: the sync lock is held (C:\\Users\\NSDAA\\CRYPTO\\.git\\sync-state\\lock)"
+  ],
+  "meaning": "Ordinary background sync deploy copied wheel and installer; installer after accepted a job launch",
+  "router_installation_success_claimed": false,
+  "selected_deploy": "Nothing to deploy after watch changed the two files",
+  "followup_status": "SSH banner timeout, no terminal result yet; do not relaunch",
+  "active_manifest_sha256": "47627a64f80aba7bc5165673c9028e4bea255ebe630c889a165845ae2cbd6bc4"
+}

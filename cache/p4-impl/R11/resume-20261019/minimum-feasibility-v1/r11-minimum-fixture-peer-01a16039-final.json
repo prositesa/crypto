@@ -1,0 +1,53 @@
+{
+  "status": "PASS_FOCUSED56_AND_ALL_RISK3100_EXACT_TEST_ONLY_REPAIR",
+  "scope": "Independent read-only actual freeze/raw/summary/receipt audit; no source edits or candidate/test execution by reviewer.",
+  "freeze_sha256": "2f04248d34ae38b85470c059a53c8e5d005a6f20b7e98206059f9b2fcb2840a7",
+  "only_old_to_new_pin_change": "tests/unit/risk/test_engine_feasibility.py",
+  "test_sha256": "4c98cddd7b546324a95971f158a5d8b1fbe9e424a7cad16ab108615a87e5f1b3",
+  "all967_paths_and_bytes_before_after_exact": true,
+  "same_existing_two_memory_bytes_before_after_exact": true,
+  "source3_and_ledger_unchanged": true,
+  "test_only_statics": {
+    "receipt_sha256": "a9cdf5efe8d9e591d9460bd527fe6d1baf8c77a17703c0e4e98395fe30cd06a7",
+    "all_three_exit_zero": true,
+    "raw_hashes_verified": true,
+    "scope": "Target strict mypy with dependencies silent; no broader static claim."
+  },
+  "focused56": {
+    "root_receipt_sha256": "e9c055172bcf05181129fd9d7ee68baa2e0c90ea9ad5379fb518a0beb3ad31d9",
+    "raw_sha256": {
+      "pytest-B.log": "0a88c2f3576dc52b2ce8c9f4e66cb5510fdea5619251f09319572ade02451a58",
+      "summary.json": "1e14f1003753bd98d8f40cec7017a6e04a9bfacfb8ae3a9fa16a3296c642b63c"
+    },
+    "marker_summary_exact": true,
+    "passed": 56,
+    "failed": 0,
+    "skipped": 0,
+    "deselected": 0
+  },
+  "all_risk_run0002": {
+    "verdict": "GREEN",
+    "passed": 3100,
+    "failed": 0,
+    "skipped": 0,
+    "deselected": 0,
+    "collection_errors": 0,
+    "raw_marker_summary_exact": true,
+    "raw_summary_hashes_match_root_receipt": true,
+    "root_receipt_sha256": "71eed334517e5d3bcd278aa95f88794f0ea2cc9c11d0bc677fc331c9e2405b98",
+    "raw_sha256": {
+      "pytest-B.log": "4fc41eb66ba88a9f60bffd047af11691f6cabd7ccb1fa113509b2d6ca18b2fe9",
+      "summary.json": "1e21c46ba9efdb5cf10bbe9b783930a5044d46fb62687ea2f225f1336df918f6"
+    },
+    "command": "===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/risk",
+    "pytest_runtime_seconds": 196.04,
+    "source_snapshot": 968,
+    "scope": "All risk unit tests on repaired fixture epoch; single pytest-B leg, not full combined two-leg gate."
+  },
+  "preserved": [
+    "Original focused run0001 remains RED3099/1.",
+    "Original GREEN8-context/68-byte compatibility is unchanged and not rerun.",
+    "Focused56 is not whole R11/executable source/admission acceptance."
+  ],
+  "acceptance_limit": "These focused and all-risk checks close the observed fixture RED and support checkpoint of the same three source paths plus exact repaired test. Original full Stage A/full R11 acceptance remains separate; root must run the required combined authoritative gate. No executable source/admission acceptance is inferred."
+}

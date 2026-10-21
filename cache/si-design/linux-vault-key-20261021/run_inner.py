@@ -30,7 +30,7 @@ module = importlib.import_module('trader_safebox.vault.vaultkey')
 assert Path(module.__file__).resolve() == src / 'trader_safebox/vault/vaultkey.py'
 assert not any(name == 'trader' or name.startswith('trader.') for name in sys.modules)
 mode = sys.argv[1]
-if mode == 'pytest':
+if mode in ('pytest', 'regression'):
     import pytest
     leg = sys.argv[2]
     report = Path('/tmp') / ('pytest-' + leg + '.xml')
@@ -38,11 +38,12 @@ if mode == 'pytest':
         def pytest_collection_finish(self, session):
             for item in session.items:
                 assert Path(item.module.__file__).resolve() == root / 'tests/safebox/vault/test_vault_key.py'
+    selected = sys.argv[3:] if mode == 'regression' else ['tests/safebox/vault/test_vault_key.py']
     code = pytest.main([
         '-c', '/control/pytest.ini', '--confcutdir=/tmp/source/tests/safebox/vault',
         '--import-mode=importlib', '-p', 'no:cacheprovider', '-q',
         '--basetemp=/tmp/pytest-' + leg, '--junitxml=' + str(report),
-        'tests/safebox/vault/test_vault_key.py',
+        *selected,
     ], plugins=[Proof()])
     assert report.is_file()
     xml = ET.parse(report).getroot()

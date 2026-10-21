@@ -336,3 +336,56 @@ def test_foundation_imports_only_the_closed_stdlib_set_and_has_no_io() -> None:
         if isinstance(node, ast.Call) and isinstance(node.func, ast.Name)
     }
     assert not called & {"open", "print", "exec", "eval", "__import__", "getenv"}
+
+
+class _MisreportedBytes(bytes):
+    __slots__ = ()
+
+    def __len__(self) -> int:
+        return 32
+
+
+class _MisreportedBytearray(bytearray):
+    __slots__ = ()
+
+    def __len__(self) -> int:
+        return 32
+
+
+@pytest.mark.parametrize("constructor", [_MisreportedBytes, _MisreportedBytearray])
+def test_constructor_refuses_64_buffer_bytes_when_a_subclass_reports_32(
+    constructor: type[bytes] | type[bytearray],
+) -> None:
+    value = constructor(bytes(64))
+    assert len(value) == 32
+    with memoryview(value) as actual:
+        assert actual.nbytes == 64
+    with pytest.raises(VaultKeyMalformedError) as caught:
+        VaultKey(value)
+    assert caught.value.reason is KeyMalformedReason.LENGTH
+
+
+@pytest.mark.parametrize("constructor", [_MisreportedBytes, _MisreportedBytearray])
+def test_constructor_still_accepts_subclasses_with_exactly_32_buffer_bytes(
+    constructor: type[bytes] | type[bytearray],
+) -> None:
+    value = constructor(_RAW)
+    with VaultKey(value) as key, key.view() as actual:
+        assert actual == _RAW
+
+
+@pytest.mark.parametrize("rejected", [False, True])
+def test_constructor_releases_its_temporary_buffer_view_on_every_path(rejected: bool) -> None:
+    value = bytearray(64 if rejected else 32)
+    if rejected:
+        with pytest.raises(VaultKeyMalformedError):
+            VaultKey(value)
+    else:
+        with memoryview(value) as caller_view, VaultKey(caller_view) as key:
+            # Releasing the constructor's fresh view must not release its caller's.
+            assert caller_view.nbytes == 32
+            with key.view() as actual:
+                assert actual == bytes(32)
+    # A leaked constructor view would keep this bytearray exported and raise BufferError.
+    value.extend(b"x")
+    assert len(value) == (65 if rejected else 33)

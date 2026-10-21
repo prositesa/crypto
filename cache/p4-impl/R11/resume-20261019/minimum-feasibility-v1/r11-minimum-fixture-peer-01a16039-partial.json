@@ -1,0 +1,34 @@
+{
+  "status": "PASS_EXACT_TEST_REPAIR_AND_FOCUSED56_ALL_RISK_PENDING",
+  "scope": "Independent read-only actual freeze/raw/summary/receipt audit; no source edits or candidate/test execution by reviewer.",
+  "freeze_sha256": "2f04248d34ae38b85470c059a53c8e5d005a6f20b7e98206059f9b2fcb2840a7",
+  "only_old_to_new_pin_change": "tests/unit/risk/test_engine_feasibility.py",
+  "test_sha256": "4c98cddd7b546324a95971f158a5d8b1fbe9e424a7cad16ab108615a87e5f1b3",
+  "all967_paths_and_bytes_before_after_exact": true,
+  "same_existing_two_memory_bytes_before_after_exact": true,
+  "source3_and_ledger_unchanged": true,
+  "test_only_statics": {
+    "receipt_sha256": "a9cdf5efe8d9e591d9460bd527fe6d1baf8c77a17703c0e4e98395fe30cd06a7",
+    "all_three_exit_zero": true,
+    "raw_hashes_verified": true,
+    "scope": "Target strict mypy with dependencies silent; no broader static claim."
+  },
+  "focused56": {
+    "root_receipt_sha256": "e9c055172bcf05181129fd9d7ee68baa2e0c90ea9ad5379fb518a0beb3ad31d9",
+    "raw_sha256": {
+      "pytest-B.log": "0a88c2f3576dc52b2ce8c9f4e66cb5510fdea5619251f09319572ade02451a58",
+      "summary.json": "1e14f1003753bd98d8f40cec7017a6e04a9bfacfb8ae3a9fa16a3296c642b63c"
+    },
+    "marker_summary_exact": true,
+    "passed": 56,
+    "failed": 0,
+    "skipped": 0,
+    "deselected": 0
+  },
+  "all_risk_run0002": "Pending final raw/summary; no pass inferred from in-progress execution.",
+  "preserved": [
+    "Original focused run0001 remains RED3099/1.",
+    "Original GREEN8-context/68-byte compatibility is unchanged and not rerun.",
+    "Focused56 is not whole R11/executable source/admission acceptance."
+  ]
+}

@@ -1,0 +1,39 @@
+{
+ "label": "R11-MINIMUM-FEASIBILITY",
+ "head": "54ea5db4ce17b84b04dad1ace275ea90a4469858",
+ "verdict": "GREEN",
+ "findings": [],
+ "started_utc": "2026-10-21T21:04:59.279531+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 215940,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 10.3,
+   "tail": "{\"files\": 968, \"directories\": 114, \"skipped\": 0}",
+   "files": 968,
+   "directories": 114,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.1,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 0,
+   "seconds": 197.7,
+   "tail": "",
+   "report": {
+    "exit_status": 0,
+    "outcomes": {
+     "passed": 3100
+    },
+    "deselected": 0,
+    "failures": [],
+    "skips": {}
+   }
+  }
+ }
+}

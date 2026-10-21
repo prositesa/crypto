@@ -1,0 +1,220 @@
+"""The documented tvk1 key envelope, independent of storage, environment and fd I/O.
+
+Owner: linux-design/result.json, VAULT DESIGN FOR LINUX sections 4 and 11;
+si-design/PLAN.md SI3 retargets that design into this closed safe-box package.
+
+Only the future local ``vault new-key`` command may call ``render_text``. This
+foundation adds no command, fd intake, signer, encryption or persistence. Wiping
+overwrites the owned buffer; Python cannot wipe a caller's immutable input or
+temporary strings, nor guarantee removal of copies made by the interpreter.
+"""
+
+import base64
+import binascii
+import hashlib
+import hmac
+import re
+import secrets
+from collections.abc import Iterator
+from contextlib import contextmanager
+from enum import StrEnum
+from typing import Final, NoReturn, Self
+
+KEY_BYTES: Final = 32
+KEY_TEXT_CHARS: Final = 55
+ENCODED_KEY_CHARS: Final = 43
+CHECK_BYTES: Final = 4
+ENCODED_CHECK_CHARS: Final = 6
+KEY_PREFIX: Final = "tvk1."
+CHECK_DOMAIN: Final = b"trader-vault/1/check"
+_REDACTED: Final = "***"
+_NOT_COPYABLE: Final = "a VaultKey cannot be pickled or copied"
+_BASE64URL: Final = re.compile(r"[A-Za-z0-9_-]+", flags=re.ASCII)
+
+
+class KeyMalformedReason(StrEnum):
+    """The four documented safe reasons; none carries input fragments."""
+
+    PREFIX = "prefix"
+    LENGTH = "length"
+    CHARSET = "charset"
+    CHECK = "check"
+
+
+class VaultKeyMalformedError(ValueError):
+    """A malformed key envelope, with only a closed reason safe to display."""
+
+    def __init__(self, reason: KeyMalformedReason) -> None:
+        self.reason = reason
+        super().__init__(f"vault key malformed: {reason.value}")
+
+
+class VaultKeyWipedError(ValueError):
+    """An explicitly wiped key cannot be read or rendered again."""
+
+
+def _encode(value: bytes | bytearray | memoryview) -> str:
+    return base64.urlsafe_b64encode(value).rstrip(b"=").decode("ascii")
+
+
+def _check(value: bytes | bytearray | memoryview) -> str:
+    digest = hashlib.sha256(CHECK_DOMAIN)
+    digest.update(value)
+    return _encode(digest.digest()[:CHECK_BYTES])
+
+
+def _shape(text: str) -> KeyMalformedReason | None:
+    """Validate the fixed shape without performing a coercion or raising."""
+    if len(text) != KEY_TEXT_CHARS:
+        return KeyMalformedReason.LENGTH
+    if not text.startswith(KEY_PREFIX):
+        return KeyMalformedReason.PREFIX
+    encoded, separator, check = text[len(KEY_PREFIX) :].partition(".")
+    if not separator or "." in check:
+        return KeyMalformedReason.CHARSET
+    if len(encoded) != ENCODED_KEY_CHARS or len(check) != ENCODED_CHECK_CHARS:
+        return KeyMalformedReason.LENGTH
+    if _BASE64URL.fullmatch(encoded) is None or _BASE64URL.fullmatch(check) is None:
+        return KeyMalformedReason.CHARSET
+    return None
+
+
+def _decode(text: str) -> tuple[bytearray | None, KeyMalformedReason | None]:
+    """Return refusals, so a malformed input frame is absent from its traceback."""
+    problem = _shape(text)
+    if problem is not None:
+        return None, problem
+    encoded, _, check = text[len(KEY_PREFIX) :].partition(".")
+    try:
+        decoded = bytearray(base64.b64decode(encoded + "=", altchars=b"-_", validate=True))
+    except binascii.Error:
+        return None, KeyMalformedReason.CHARSET
+    # RFC 4648's unused padding bits must also be canonical. Otherwise different
+    # strings name one key, hiding a typing error from the checksum.
+    if len(decoded) != KEY_BYTES or not hmac.compare_digest(_encode(decoded), encoded):
+        decoded[:] = bytes(len(decoded))
+        return None, KeyMalformedReason.CHARSET
+    if not hmac.compare_digest(_check(decoded), check):
+        decoded[:] = bytes(len(decoded))
+        return None, KeyMalformedReason.CHECK
+    return decoded, None
+
+
+class VaultKey:
+    """A 32-byte key with explicit text export and best-effort owned-buffer wiping."""
+
+    __slots__ = ("_buffer", "_wiped")
+
+    def __init__(self, value: object) -> None:
+        """Copy exactly 32 bytes; no integer, text or implicit conversion is accepted."""
+        if not isinstance(value, bytes | bytearray | memoryview):
+            del value
+            raise TypeError("a VaultKey is built from bytes")
+        window = memoryview(value)
+        del value
+        try:
+            if window.nbytes != KEY_BYTES:
+                raise VaultKeyMalformedError(KeyMalformedReason.LENGTH)
+            self._buffer = bytearray(window)
+            self._wiped = False
+        finally:
+            window.release()
+
+    @classmethod
+    def generate(cls) -> Self:
+        """Obtain the documented 32 bytes from the operating system's CSPRNG."""
+        return cls(secrets.token_bytes(KEY_BYTES))
+
+    @classmethod
+    def parse(cls, text: str) -> Self:
+        """Parse exact canonical tvk1 text; refuse whitespace and alternate encodings."""
+        if type(text) is not str:
+            del text
+            raise TypeError("vault key text must be a string")
+        decoded, problem = _decode(text)
+        del text
+        if problem is not None:
+            raise VaultKeyMalformedError(problem)
+        if decoded is None:
+            raise RuntimeError("vault key decoder returned no result")
+        try:
+            return cls(decoded)
+        finally:
+            decoded[:] = bytes(len(decoded))
+
+    @property
+    def is_wiped(self) -> bool:
+        """Whether the owned buffer has been explicitly cleared."""
+        return self._wiped
+
+    def _require_value(self) -> None:
+        if self._wiped:
+            raise VaultKeyWipedError("the vault key was wiped")
+
+    @contextmanager
+    def view(self) -> Iterator[memoryview]:
+        """Expose a read-only borrowed buffer, released when the block ends."""
+        self._require_value()
+        window = memoryview(self._buffer).toreadonly()
+        try:
+            yield window
+        finally:
+            window.release()
+
+    def render_text(self) -> str:
+        """Explicit export reserved for the future local ``vault new-key`` command."""
+        with self.view() as value:
+            return KEY_PREFIX + _encode(value) + "." + _check(value)
+
+    def wipe(self) -> None:
+        """Zero the owned buffer in place; safe for partial construction and repeats."""
+        buffer = getattr(self, "_buffer", None)
+        if buffer is not None:
+            buffer[:] = bytes(len(buffer))
+        self._wiped = True
+
+    def __enter__(self) -> Self:
+        """Enter a block that wipes the key on normal or exceptional exit."""
+        self._require_value()
+        return self
+
+    def __exit__(self, *exc_info: object) -> None:
+        self.wipe()
+
+    def __del__(self) -> None:
+        self.wipe()
+
+    def __eq__(self, other: object) -> bool:
+        if not isinstance(other, VaultKey):
+            return NotImplemented
+        if self._wiped or other.is_wiped:
+            return False
+        with self.view() as mine, other.view() as theirs:
+            return hmac.compare_digest(mine, theirs)
+
+    def __hash__(self) -> NoReturn:
+        raise TypeError("a VaultKey is not hashable")
+
+    def __repr__(self) -> str:
+        return _REDACTED
+
+    def __str__(self) -> str:
+        return _REDACTED
+
+    def __format__(self, format_spec: str) -> str:
+        del format_spec
+        return _REDACTED
+
+    def __reduce__(self) -> NoReturn:
+        raise TypeError(_NOT_COPYABLE)
+
+    def __reduce_ex__(self, protocol: object) -> NoReturn:
+        del protocol
+        raise TypeError(_NOT_COPYABLE)
+
+    def __copy__(self) -> NoReturn:
+        raise TypeError(_NOT_COPYABLE)
+
+    def __deepcopy__(self, memo: dict[int, object]) -> NoReturn:
+        del memo
+        raise TypeError(_NOT_COPYABLE)

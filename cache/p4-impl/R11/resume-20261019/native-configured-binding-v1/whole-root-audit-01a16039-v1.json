@@ -1,0 +1,50 @@
+{
+  "head": "a8646444535fcdfc25b311216bf69f262e2c1163",
+  "run": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\linux-gate\\R11-CONFIGURED-BINDING\\run-0001",
+  "source_freeze_sha256": "b240fa1107de7394322b0c99ba37510782e28d0d0eb0fcceec42e57082002336",
+  "acceptance_eligible": true,
+  "verdict": "GREEN",
+  "findings": [],
+  "details": {
+    "tools": {
+      "mypy_ledger_exact": true,
+      "mypy_errors": 6
+    },
+    "pytest-A": {
+      "outcomes": {
+        "collect": 3,
+        "failed": 5,
+        "passed": 24109,
+        "skipped": 115
+      },
+      "deselected": 0,
+      "all8_raw_failure_fingerprints_and_ids_exact": true,
+      "seconds": 2055.7,
+      "command": "===== pytest-A: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-A.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q"
+    },
+    "pytest-B": {
+      "outcomes": {
+        "collect": 3,
+        "failed": 5,
+        "passed": 24109,
+        "skipped": 115
+      },
+      "deselected": 0,
+      "all8_raw_failure_fingerprints_and_ids_exact": true,
+      "seconds": 2061.3,
+      "command": "===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q"
+    }
+  },
+  "all968_tracked_paths_and_bytes_exact": true,
+  "same_existing_memory2_exact": true,
+  "known_ignored_app_setting_extra_hash_only_exact": true,
+  "raw_sha256": {
+    "failures.json": "9014e54bd20f61ca75880357039be208c2914eab84705f3e1fdb88519a699626",
+    "observed-ledger.json": "45b7394ebb1af484953f2654f2e06c617c7fd853615a5fc75df72e250348ad03",
+    "pytest-A.log": "2ac109dea19996c5fa760bcf399661b72df44c1d4df6e0b30270ac01da377ffb",
+    "pytest-B.log": "97e79f6b5d6cab74578f069f46175a4de4a64db3f9c6051dd02650a48047cd75",
+    "summary.json": "a404593901dbda032df556d5448b2cf2533d4246566c7a600435d33a03ac148b",
+    "tools.log": "6ca6cce272043bac0955c3524dcff5fd63eaefc1878a5b3ec120eef9f12de77d"
+  },
+  "scope": "Configured risk policy custody component source epoch; not full R11, ENTRY, Linux vault/mail or economic acceptance."
+}

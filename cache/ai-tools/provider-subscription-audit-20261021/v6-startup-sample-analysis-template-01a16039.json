@@ -1,0 +1,89 @@
+{
+  "status": "UNFILLED_TEMPLATE_NO_ROUTER_OBSERVATION",
+  "purpose": "Describe bounded startup observations only; version diagnostics never establish installation or a cause.",
+  "expected_source_sha256": "6c8320e145e48349134ad668d6bce5e6c0f8708010fd55b80fa5c587a3dbce6f",
+  "expected_wheel_sha256": "71ed869e3e9a0e3ea398521730889d2d7e154767834165f1553755818e3f2a78",
+  "namespace": "dsh-startup-diagnostic-job-v6",
+  "evidence_join": {
+    "status_receipt": null,
+    "status_receipt_sha256": null,
+    "terminal_identity_receipt": null,
+    "terminal_identity_receipt_sha256": null,
+    "same_job_id_confirmed": null,
+    "source_and_old_v1_v5_records_exact": null,
+    "terminal_raw_sha256_matches_canonical_status_json_with_newline": null,
+    "terminal_bytes_at_most_32768": null,
+    "all_three_locks_free": null,
+    "prefix_and_launcher_absence_confirmed": null,
+    "worker_identity_is_saved_record_not_a_live_process_claim": true
+  },
+  "terminal": {
+    "status": null,
+    "purpose": null,
+    "installed": false,
+    "install": null,
+    "operation": null,
+    "phase": null,
+    "error_class": null,
+    "diagnostic_elapsed_seconds": null,
+    "phases_as_recorded": [],
+    "phase_duration_differences_with_two_known_endpoints_only": []
+  },
+  "version_probe": {
+    "present": null,
+    "status": null,
+    "cap_seconds": 15,
+    "effective_timeout_seconds": null,
+    "elapsed_seconds": null,
+    "exit_code": null,
+    "stdout_bytes": null,
+    "stderr_bytes": null,
+    "stdout_sha256": null,
+    "stderr_sha256": null,
+    "error_class": null,
+    "child_stage": null,
+    "child_primary_error": null,
+    "child_cleanup_error": null,
+    "child_reaped": null,
+    "resource_counters_before_after_as_recorded": null
+  },
+  "sample_accounting": {
+    "allowed_slots_seconds": [0, 1, 3, 7, 12],
+    "maximum_samples": 5,
+    "maximum_observed_threads_including_leader": 4,
+    "maximum_directory_entries_examined": 5,
+    "sample_bytes_limit": 16384,
+    "sample_slice_seconds": 0.02,
+    "actual_samples": [],
+    "sample_count": null,
+    "unavailable_reasons_as_recorded": [],
+    "any_directory_partial": null,
+    "any_threads_partial": null,
+    "metadata_truncated": null,
+    "schedule_slots_absent_after_child_exit_are_not_missing_failure_evidence": true
+  },
+  "interpretation_rules": [
+    "Preserve unavailable, denied, vanished, malformed, partial and truncated observations explicitly; never fill them with inferred values.",
+    "State, syscall and wchan describe an observed thread at that sampling instant. OTHER and ZERO are closed observations, not diagnoses.",
+    "Retain numeric syscall values without decoding unless the relevant kernel ABI has independently been established.",
+    "Compare counters only for the same TID/start_ticks within the same PID/UID/PGID/SID/boot identity. Ticks remain observed-thread-only; no aggregate CPU inference.",
+    "Resource getrusage values retain their self/children scopes. ru_maxrss is a high-water counter, not instantaneous memory or evidence of a memory cause.",
+    "Phase starts permit differences only where both endpoints are present; the final phase needs its recorded operation end. A long phase is an observation, not a storage or memory diagnosis.",
+    "Successful JOB_STARTED acknowledges launch only. Successful JOB_SUCCEEDED means the version diagnostic and metadata verification completed; installed remains false and install remains null.",
+    "No sample, local success or later resource snapshot alone proves a correction or cause for the earlier v1/v5 router failures."
+  ],
+  "conclusion": {
+    "observed_facts": [],
+    "unknowns": [],
+    "causal_conclusion": "NOT_ESTABLISHED",
+    "installed_success_claim": false,
+    "automatic_retry_authorized": false,
+    "tuning_or_limit_changes_authorized_by_samples": false
+  },
+  "preparation_only": {
+    "router_commands": 0,
+    "source_or_manifest_changes": false,
+    "account_or_model_actions": false,
+    "contains_actual_router_sample_data": false
+  }
+}

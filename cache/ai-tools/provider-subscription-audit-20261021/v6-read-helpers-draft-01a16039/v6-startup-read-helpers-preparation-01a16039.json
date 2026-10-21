@@ -1,0 +1,25 @@
+{
+  "actual_router_observation": false,
+  "bounded_capture": "Two reader threads have only one1024-byte read each pending; shared retained buffers never exceed32769. Overflow/timeout yields UNKNOWN, raw SSH stderr never saved.",
+  "combined_captured_output_cap_bytes": 32768,
+  "helpers": [
+    {
+      "bytes": 4886,
+      "path": "read_router_v6_startup_01a16039.py",
+      "sha256": "93ccd843083a29184b644e8000ed3c747696a0d83a376d885515df3c70e89376"
+    },
+    {
+      "bytes": 11829,
+      "path": "read_v6_terminal_identity_01a16039.py",
+      "sha256": "9bda8f932451fa484ea0c9d52a2bb94a7ec43b6e7ed9943d9d3948a53837df9e"
+    }
+  ],
+  "local_transport_cap_seconds": 35,
+  "overflow_sentinel": 1,
+  "remote_call_cap_seconds": 5,
+  "source_sha256": "6c8320e145e48349134ad668d6bce5e6c0f8708010fd55b80fa5c587a3dbce6f",
+  "ssh": "Exact existing v5 host/identity/options; no SSH command has been invoked by builder or agent",
+  "status": "CACHE_READERS_PREPARED_NOT_EXECUTED",
+  "syntax": "All three Python programs (two local helpers plus embedded remote metadata script) parsed with ast only; no helper imports/execution, SSH/router commands, local test or candidate source checks rerun",
+  "terminal_reader": "Regular UID-owned/mode-bounded source and known metadata only; v1/v5 pinned raw hashes; all three nonblocking locks held while reading; no old process inspection, source import, wheel/vendor/account read or start; result summary only, whole raw result hash joins separate status output; records may show absent worker only for START_FAILED"
+}

@@ -1,0 +1,111 @@
+{
+  "schema": "same-r11-independent-loopback-subscription-cache-source-review-v1",
+  "reviewer": "/root/fee_source_review",
+  "conclusion": "SOURCE CLEAR for finite test expectation migration and two real ControlLedger controls; no concrete source/test defect found",
+  "scope": "Source/AST/hash and read-only Git only; no product/test imports, runtime, tests, actual source/docs/memory edit or full-gate acceptance",
+  "published_head": "f472f8e87d28f28451146580b58699d55467ffc3",
+  "published_origin": "f472f8e87d28f28451146580b58699d55467ffc3",
+  "tracked_file_count": 966,
+  "all966_tracked_bytes_exact_before_after": true,
+  "tracked_source_snapshot_sha256": "e9903f27c1dd3cb7463bed1b34915648c341156fcdac09208de32fb3272e4511",
+  "actual_test_path": "tests/unit/ctl/test_market_loopback_hub.py",
+  "actual_test_preimage_sha256": "9b8dcf46727f3eff2d563b736ab05ae115867fb20eaf0df90b6aa84e83cb6f7c",
+  "candidate_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R11\\resume-20261019\\loopback-subscription-v1\\candidates-v1\\tests\\unit\\ctl\\test_market_loopback_hub.py",
+  "candidate_sha256": "b129c43830b30f50927e0f4a72ef8326962b3f21d6764401bf86e5d42078f2ef",
+  "original_loopback_assert_counts": {
+    "original": 33,
+    "candidate": 33
+  },
+  "sole_original_body_delta_statement_index": 13,
+  "exact_old_assertion": "assert set(first['f', '/market/stream']['params']) == {'!markPrice@arr@1s', 'tradingSession'}",
+  "exact_new_assertion": "assert set(first['f', '/market/stream']['params']) in ({'!markPrice@arr@1s', 'tradingSession'}, {'!markPrice@arr@1s', 'tradingSession', 'btcusdt@kline_1m'})",
+  "finite_accepted_sets": [
+    [
+      "!markPrice@arr@1s",
+      "tradingSession"
+    ],
+    [
+      "!markPrice@arr@1s",
+      "tradingSession",
+      "btcusdt@kline_1m"
+    ]
+  ],
+  "unknown_extra_names_allowed": false,
+  "entire_original_module_AST_exact_after_restoring_sole_assertion_removing_exact4_imports_and_2_newtests": true,
+  "added_canonical_imports": [
+    "from trader.adapters.binance.stream_names import BinanceStreamCatalog",
+    "from trader.marketdata.subscriptions import ControlLedger, ReplyVerdict",
+    "from trader_domain.market_ports import ControlReply, ControlReplyKind",
+    "from trader_domain.stream_seam import ControlMethod"
+  ],
+  "added_test_definitions": [
+    "test_a_watch_update_after_the_first_batch_keeps_the_original_list_echo",
+    "test_a_watch_update_before_the_first_batch_is_subscribed_together"
+  ],
+  "new_test_count": 2,
+  "original_all_constants_helpers_fake_server_cleanup_and_limits_retained": true,
+  "new_controls_use_actual_ControlLedger_and_BinanceStreamCatalog_with_native_ControlReply": true,
+  "new_control_call_inventory": {
+    "test_a_watch_update_after_the_first_batch_keeps_the_original_list_echo": [
+      "ControlLedger",
+      "ledger.plan_batch",
+      "ledger.plan_batch",
+      "ledger.on_reply",
+      "ledger.on_reply",
+      "ledger.on_reply",
+      "ledger.on_reply",
+      "ledger.settled",
+      "BinanceStreamCatalog",
+      "frozenset",
+      "ledger.settled",
+      "ControlReply",
+      "ControlReply",
+      "ledger.settled",
+      "ControlReply",
+      "ControlReply",
+      "ledger.plan_batch"
+    ],
+    "test_a_watch_update_before_the_first_batch_is_subscribed_together": [
+      "ControlLedger",
+      "ledger.plan_batch",
+      "ledger.on_reply",
+      "ledger.on_reply",
+      "ledger.settled",
+      "BinanceStreamCatalog",
+      "frozenset",
+      "ledger.settled",
+      "ControlReply",
+      "ControlReply",
+      "ledger.plan_batch"
+    ]
+  },
+  "contract_source_checks": [
+    {
+      "path": "src/trader/marketdata/subscriptions.py",
+      "lines": "191-205,228-241,264,379-408,427-452",
+      "fact": "Plan includes base universe market streams plus a watched symbol kline. plan_batch plans all current additions then LIST and captures an independent frozenset expected per pending LIST. on_reply checks FIFO ID/shape then that captured expected, not latest sent."
+    },
+    {
+      "path": "src/trader/sys/marketcheck/runner.py",
+      "lines": "368-380",
+      "fact": "Start hub, clear automatic watch, wait listing, apply requested watch. This sequence does not await initial base control delivery before applying watch."
+    },
+    {
+      "path": "src/trader/marketdata/supervisor.py",
+      "lines": "408-411,422-428,692-705,810-821",
+      "fact": "Runner task starts asynchronously, transport open is awaited, subscriber then uses current desired; update_plan replaces desired and wakes subscriber. Both split and coalesced first desired sets are contract-valid."
+    }
+  ],
+  "new_test_oracles": [
+    "Split: exact SUBSCRIBE(base),LIST IDs1/2 then kline-only delta,LIST IDs3/4 while all four pending; current sent watched; ordered ACK/LIST(base) then ACK/LIST(watched) succeed independently; remains unsettled until final echo, pending0,nextID5,no repeated batch.",
+    "Coalesced: exact expanded SUBSCRIBE and LIST IDs1/2 with2pending; ACK alone not settled; matching expanded echo yields pending0/settled,nextID3,no repeated batch."
+  ],
+  "diagnosis_receipt_sha256": "a3e1831cfb726f35e2281cb7e60359949ae3e1d3ca44324dc557b0fc3cabdd85",
+  "static_receipt_sha256": "631229319a57de3c73ca45cd5d7ce789ed3f8c3a517e3f5889114fb8eadc889a",
+  "author_static_results_reused_not_rerun": true,
+  "retained_original_RED_boundary": "StageA full0002 remains RED with two novel fingerprints439dcd3b/7f76cefe. Raw fails first SUBSCRIBE set assertion; later cleanup assertions were not reached. No cleanup defect or exact scheduling/timing cause inferred.",
+  "limits": [
+    "Pure ledger controls prove planned-frame/reply bookkeeping, not real socket pacing or task scheduling. Existing whole real loopback test retains all socket/thread/LIVE and wire assertions.",
+    "Candidate is not adopted or runtime-verified by this review. Root must apply exact reviewed bytes after claim and run focused/full checks; no ledger or expected full failure refresh allowed."
+  ]
+}

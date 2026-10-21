@@ -1848,13 +1848,128 @@ def verify_diagnostic(home, *, diagnostic, deadline):
     deadline.phase("verify-preserved-predecessors-and-absence")
     recovery_preconditions(home)
     if (
-        diagnostic.get("status") != "version-passed"
+        type(diagnostic) is not dict
+        or diagnostic.get("status") != "version-passed"
         or diagnostic.get("purpose") != PURPOSE_DIAGNOSTIC
         or diagnostic.get("installed") is not False
+        or diagnostic.get("binary_sha256") != FILES[BINARY][1]
+        or diagnostic.get("wheel_sha256") != WHEEL_SHA
+        or diagnostic.get("account_files_read") is not False
+        or type(diagnostic.get("model_calls")) is not int
+        or diagnostic["model_calls"] != 0
+        or not diagnostic_metadata_valid(diagnostic.get("probe_diagnostics"))
     ):
         raise InstallError("diagnostic verification refused")
     deadline.remaining()
     return {"status": "diagnostic-verified", "purpose": PURPOSE_DIAGNOSTIC, "installed": False}
+
+
+def diagnostic_metadata_valid(probes):
+    """Check closed metadata from the single version probe; never rerun a vendor."""
+    def number(value, maximum, integer=False):
+        return (
+            type(value) in ((int,) if integer else (int, float))
+            and math.isfinite(value)
+            and 0 <= value <= maximum
+        )
+
+    def sha(value):
+        return type(value) is str and len(value) == 64 and all(c in "0123456789abcdef" for c in value)
+
+    def usage(value):
+        if type(value) is not dict or type(value.get("available")) is not bool:
+            return False
+        if not value["available"]:
+            return set(value) == {"available", "error"} and value["error"] in (
+                "CountersUnavailable", "InvalidCounters"
+            )
+        counters = value.get("counters")
+        return (
+            set(value) == {"available", "counters"}
+            and type(counters) is dict and set(counters) == {"self", "children"}
+            and all(
+                type(row) is dict
+                and set(row) == {"ru_utime", "ru_stime", "ru_maxrss", "ru_minflt", "ru_majflt", "ru_inblock", "ru_oublock", "ru_nvcsw", "ru_nivcsw"}
+                and all(number(item, 2**64 - 1) for item in row.values())
+                for row in counters.values()
+            )
+        )
+
+    if type(probes) is not list or len(probes) != 1 or type(probes[0]) is not dict:
+        return False
+    probe = probes[0]
+    if (
+        set(probe) != {"check", "cap_seconds", "effective_timeout_seconds", "samples", "resources_before", "status", "exit", "stdout_bytes", "stderr_bytes", "stdout_sha256", "stderr_sha256", "elapsed_seconds", "resources_after"}
+        or probe["check"] != "version" or probe["status"] != "passed"
+        or type(probe["exit"]) is not int or probe["exit"] != 0
+        or type(probe["cap_seconds"]) is not int or probe["cap_seconds"] != 15
+        or not number(probe["effective_timeout_seconds"], 15) or probe["effective_timeout_seconds"] == 0
+        or not number(probe["elapsed_seconds"], 900)
+        or not all(number(probe[key], 16384, True) for key in ("stdout_bytes", "stderr_bytes"))
+        or not all(sha(probe[key]) for key in ("stdout_sha256", "stderr_sha256"))
+        or not all(usage(probe[key]) for key in ("resources_before", "resources_after"))
+    ):
+        return False
+    samples = probe["samples"]
+    if type(samples) is not list or len(samples) > len(SAMPLE_SLOTS):
+        return False
+    previous_slot = -1
+    reasons = {"unsupported-thread", "unsupported-timer", "child-ended", "slice-expired", "denied", "vanished", "unavailable", "malformed"}
+    for index, row in enumerate(samples):
+        if type(row) is not dict:
+            return False
+        if row == {"available": False, "reason": "metadata-limit", "truncated": True}:
+            if index != len(samples) - 1:
+                return False
+            continue
+        if (
+            type(row.get("available")) is not bool
+            or type(row.get("slot")) is not int or row["slot"] not in SAMPLE_SLOTS or row["slot"] <= previous_slot
+            or not number(row.get("elapsed_seconds"), 900)
+        ):
+            return False
+        previous_slot = row["slot"]
+        if not row["available"]:
+            if set(row) != {"available", "reason", "slot", "elapsed_seconds"} or row["reason"] not in reasons:
+                return False
+            continue
+        if (
+            set(row) != {"available", "pid", "uid", "boot_id", "start_ticks", "reported_threads", "directory_entries_examined", "directory_partial", "threads_partial", "counter_scope", "threads", "clock_ticks_per_second", "slot", "elapsed_seconds"}
+            or not all(number(row[key], 2**64 - 1, True) for key in ("pid", "uid", "start_ticks", "reported_threads"))
+            or row["pid"] == 0 or not number(row["directory_entries_examined"], MAX_TASK_ENTRIES, True)
+            or type(row["directory_partial"]) is not bool or type(row["threads_partial"]) is not bool
+            or row["counter_scope"] != "observed-thread-only"
+            or type(row["boot_id"]) is not str or len(row["boot_id"]) != 36 or any(c not in "0123456789abcdef-" for c in row["boot_id"])
+            or (row["clock_ticks_per_second"] is not None and not (number(row["clock_ticks_per_second"], 100000, True) and row["clock_ticks_per_second"] > 0))
+            or type(row["threads"]) is not list or not 1 <= len(row["threads"]) <= MAX_THREADS
+        ):
+            return False
+        seen = set()
+        for thread in row["threads"]:
+            if type(thread) is not dict or not number(thread.get("tid"), 2**31 - 1, True) or thread["tid"] == 0 or thread["tid"] in seen:
+                return False
+            seen.add(thread["tid"])
+            if "unavailable" in thread:
+                if set(thread) != {"tid", "unavailable"} or thread["unavailable"] not in reasons:
+                    return False
+                continue
+            required = {"tid", "state", "minor_faults", "major_faults", "user_ticks", "system_ticks", "reported_threads", "start_ticks", "pgid", "sid", "wchan", "syscall"}
+            if (
+                not required <= set(thread) or not set(thread) <= required | {"wchan_reason", "syscall_reason"}
+                or not all(number(thread[key], 2**64 - 1, True) for key in required - {"state", "wchan", "syscall"})
+                or thread["state"] not in {*"RSDZTtXxKWPI", "OTHER"}
+                or thread["wchan"] not in WCHAN_NAMES | {"ZERO", "OTHER", "UNAVAILABLE"}
+                or not ((type(thread["syscall"]) is int and -1 <= thread["syscall"] <= 2**31 - 1) or thread["syscall"] in ("RUNNING", "UNAVAILABLE"))
+                or any(thread[key] not in reasons for key in ("wchan_reason", "syscall_reason") if key in thread)
+                or any((field == "UNAVAILABLE") != (key in thread) for field, key in ((thread["wchan"], "wchan_reason"), (thread["syscall"], "syscall_reason")))
+            ):
+                return False
+        if row["pid"] not in seen:
+            return False
+    try:
+        return len(json.dumps(samples, allow_nan=False).encode()) <= SAMPLE_BYTES
+    except (ValueError, TypeError, OverflowError):
+        return False
 
 
 def main():

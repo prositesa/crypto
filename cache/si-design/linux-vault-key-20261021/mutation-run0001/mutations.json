@@ -1,0 +1,62 @@
+[
+  {
+    "id": "M01-checksum",
+    "before": "if not hmac.compare_digest(_check(decoded), check):",
+    "after": "if False:",
+    "test": "test_a_single_character_change_anywhere_is_refused[20]"
+  },
+  {
+    "id": "M02-canonical-key",
+    "before": "if len(decoded) != KEY_BYTES or not hmac.compare_digest(_encode(decoded), encoded):",
+    "after": "if len(decoded) != KEY_BYTES:",
+    "test": "test_noncanonical_key_padding_bits_do_not_name_the_same_key[9]"
+  },
+  {
+    "id": "M03-byte-length",
+    "before": "byte_length = value.nbytes if isinstance(value, memoryview) else len(value)",
+    "after": "byte_length = len(value)",
+    "test": "test_memoryview_length_counts_bytes_instead_of_elements"
+  },
+  {
+    "id": "M04-wipe",
+    "before": "buffer[:] = bytes(len(buffer))",
+    "after": "buffer[:] = buffer",
+    "test": "test_wipe_overwrites_the_original_buffer_and_refuses_all_later_reads"
+  },
+  {
+    "id": "M05-copy",
+    "before": "def __copy__(self) -> NoReturn:\n        raise TypeError(_NOT_COPYABLE)",
+    "after": "def __copy__(self) -> NoReturn:\n        return self",
+    "test": "test_shallow_and_deep_copy_are_refused"
+  },
+  {
+    "id": "M06-redaction",
+    "before": "def __repr__(self) -> str:\n        return _REDACTED",
+    "after": "def __repr__(self) -> str:\n        return self.render_text()",
+    "test": "test_every_printable_form_is_redacted_and_has_no_instance_dictionary"
+  },
+  {
+    "id": "M07-traceback-input",
+    "before": "decoded, problem = _decode(text)\n        del text",
+    "after": "decoded, problem = _decode(text)",
+    "test": "test_malformed_parser_owned_traceback_locals_do_not_retain_the_input"
+  },
+  {
+    "id": "M08-csprng",
+    "before": "return cls(secrets.token_bytes(KEY_BYTES))",
+    "after": "return cls(bytes(KEY_BYTES))",
+    "test": "test_generate_uses_the_documented_csprng_exact_byte_count"
+  },
+  {
+    "id": "M09-pickle",
+    "before": "def __reduce_ex__(self, protocol: object) -> NoReturn:\n        del protocol\n        raise TypeError(_NOT_COPYABLE)",
+    "after": "def __reduce_ex__(self, protocol: object) -> NoReturn:\n        del protocol\n        return (bytes, (bytes(KEY_BYTES),))",
+    "test": "test_all_pickle_protocols_refuse_keys[4]"
+  },
+  {
+    "id": "M10-readonly",
+    "before": "window = memoryview(self._buffer).toreadonly()",
+    "after": "window = memoryview(self._buffer)",
+    "test": "test_wipe_overwrites_the_original_buffer_and_refuses_all_later_reads"
+  }
+]

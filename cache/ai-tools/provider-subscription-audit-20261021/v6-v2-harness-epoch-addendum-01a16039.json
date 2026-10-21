@@ -1,0 +1,17 @@
+{
+  "actual_missing_full_current_frozen_harness_sha256": "9d5bb1de1cb8e99297679dd344989a3d2e0cefd7b4f1f0ff388192d72c37a6fe",
+  "claims": "Each run snapshot matches that run's recorded digest. Current-final harness bytes are NOT claimed to have executed the unit/Windows runs. The complete one-expression delta is proven by literal byte replacement plus parsed AST; no unit rerun is needed to establish the unchanged unit branch.",
+  "mode_effects": {
+    "full": "1080 seconds in both snapshots",
+    "missing": "host wrapper75 to200; inner50-second poll budget and product timeouts unchanged",
+    "unit": "75 seconds in both snapshots; exact same executed branch/command/source/test bytes",
+    "windows": "75 seconds in both snapshots; exact same executed branch/command/source/test bytes"
+  },
+  "new_expression": "timeout=1080 if MODE == \"full\" else 200 if MODE == \"missing\" else 75",
+  "old_expression": "timeout=1080 if MODE == \"full\" else 75",
+  "reason": "Five explicit negative-status CLI controls after the genuine missing-wheel terminal add up to ten additional separately bounded CLI calls. Host evidence wrapper permits200 seconds only for missing mode. Product worker900/check90/version15/cleanup2 and every inner CLI timeout10 remain unchanged.",
+  "source_and_tests_changed": false,
+  "source_sha256": "6c8320e145e48349134ad668d6bce5e6c0f8708010fd55b80fa5c587a3dbce6f",
+  "status": "EXACT_ONE_EXPRESSION_DIFF_ONLY_NO_RUNTIME_RERUN",
+  "unit_and_Windows_harness_sha256": "ed19196f32ed6cb4401b568d5d43edc8206fa51ef87aa747f7774bbcd46aa306"
+}

@@ -1,0 +1,710 @@
+{
+  "status": "CLEAR_FOR_EXACT_CACHE_DIAGNOSTIC_SOURCE_AND_LOCAL_EVIDENCE_ROOT_ADOPTION_SEPARATE",
+  "reviewer": "linux_mail_review / 01a16039",
+  "scope": "Independent read/AST/byte review only; no candidate import/execution, tests rerun, tracked/MANIFEST/docs/memory/git/router/account changes. Exact6c8320e1 v2 only.",
+  "source": {
+    "path": "candidates-v6-startup-v2/install_verified_dsh.py",
+    "sha256": "6c8320e145e48349134ad668d6bce5e6c0f8708010fd55b80fa5c587a3dbce6f",
+    "bytes": 95943
+  },
+  "packet": {
+    "path": "v6-v2-local-packet-01a16039.json",
+    "sha256": "fbe679ac9087e99c1ba1eafb11fc09b25495f8695a34a1a2d6fc207258f1b0d7",
+    "bytes": 7045
+  },
+  "evidence": [
+    {
+      "path": "v6-v2-local-packet-01a16039.json",
+      "sha256": "fbe679ac9087e99c1ba1eafb11fc09b25495f8695a34a1a2d6fc207258f1b0d7",
+      "bytes": 7045
+    },
+    {
+      "path": "v6-v2-source-test-reuse-proof-01a16039.json",
+      "sha256": "814494ae90319c6eef340442c77243367cb51b687f88a42896c9fc89095c2b95",
+      "bytes": 7284
+    },
+    {
+      "path": "v6-v2-frozen-pins-01a16039.json",
+      "sha256": "dca6b38e6c8ef5d65f6aa172e9da3dfe49458a97d3ba369ebb4d22efd3dbc0d0",
+      "bytes": 1678
+    },
+    {
+      "path": "v6-v2-statics-01a16039/receipt.json",
+      "sha256": "d93497f4bb86c6b26f2979c34145fb642ecaf33131818c9b375e34c9ea0cf9b0",
+      "bytes": 1895
+    },
+    {
+      "path": "v6-v2-actual-cli-full-01a16039/harness/run_v6_v2_startup_local_01a16039.py",
+      "sha256": "9d5bb1de1cb8e99297679dd344989a3d2e0cefd7b4f1f0ff388192d72c37a6fe",
+      "bytes": 3626
+    },
+    {
+      "path": "v6-v2-actual-cli-full-01a16039/harness/v6_v2_startup_actual_cli_01a16039.py",
+      "sha256": "8eb048fa224d9a2d94fb4868d09b451f12404cbb9809e977ff8a3a8d01956275",
+      "bytes": 8321
+    },
+    {
+      "path": "v6-v2-actual-cli-full-01a16039/invocation.json",
+      "sha256": "aacd84d6ba1694c94646955ccf2cd36aa674ac7650cd60bdd0cb326220f17c33",
+      "bytes": 1546
+    },
+    {
+      "path": "v6-v2-actual-cli-full-01a16039/receipt.json",
+      "sha256": "9ace04279a5c19034e92bba693c9a8d75ab4ebe58bc175ef1b8c36b5104cd5e7",
+      "bytes": 1796
+    },
+    {
+      "path": "v6-v2-actual-cli-full-01a16039/source/install_verified_dsh.py",
+      "sha256": "6c8320e145e48349134ad668d6bce5e6c0f8708010fd55b80fa5c587a3dbce6f",
+      "bytes": 95943
+    },
+    {
+      "path": "v6-v2-actual-cli-full-01a16039/source/previous-records.json",
+      "sha256": "496fc5ca470e8275b0559266aad1f99d22123e9ceaa616f22f87f540f9389c90",
+      "bytes": 7488
+    },
+    {
+      "path": "v6-v2-actual-cli-full-01a16039/source/run_unit_suite.py",
+      "sha256": "9639bc605e9fae16ed87889d936c88dc98da4404cb0eb5cbc40ba4599d66b363",
+      "bytes": 675
+    },
+    {
+      "path": "v6-v2-actual-cli-full-01a16039/source/test_runner_controls.py",
+      "sha256": "f47eb2c552dd5ec330717e98b73670a58e89951277a94f59992d1ae16d994d47",
+      "bytes": 2954
+    },
+    {
+      "path": "v6-v2-actual-cli-full-01a16039/source/test_startup_diagnostic.py",
+      "sha256": "1085342b8566bf7f584f38b819d7ab5cbe8261e9b5d13c894fba6688969a2013",
+      "bytes": 43973
+    },
+    {
+      "path": "v6-v2-actual-cli-full-01a16039/stderr.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": "v6-v2-actual-cli-full-01a16039/stdout.txt",
+      "sha256": "f62ebb9701818ad958635dfa9fd60f87173df6bff083408faac31359b1abfadc",
+      "bytes": 21698
+    },
+    {
+      "path": "v6-v2-actual-cli-missing-01a16039/harness/run_v6_v2_startup_local_01a16039.py",
+      "sha256": "9d5bb1de1cb8e99297679dd344989a3d2e0cefd7b4f1f0ff388192d72c37a6fe",
+      "bytes": 3626
+    },
+    {
+      "path": "v6-v2-actual-cli-missing-01a16039/harness/v6_v2_startup_actual_cli_01a16039.py",
+      "sha256": "8eb048fa224d9a2d94fb4868d09b451f12404cbb9809e977ff8a3a8d01956275",
+      "bytes": 8321
+    },
+    {
+      "path": "v6-v2-actual-cli-missing-01a16039/invocation.json",
+      "sha256": "2d5e59c914c9c7aa9c02b8d369a7e543da24659f3f1b3dd2990c59a8bf2f911f",
+      "bytes": 1333
+    },
+    {
+      "path": "v6-v2-actual-cli-missing-01a16039/receipt.json",
+      "sha256": "1cfe53522877d697c053a41201fa515e3aa9ca48f4bc565acf0de964f111b837",
+      "bytes": 1799
+    },
+    {
+      "path": "v6-v2-actual-cli-missing-01a16039/source/install_verified_dsh.py",
+      "sha256": "6c8320e145e48349134ad668d6bce5e6c0f8708010fd55b80fa5c587a3dbce6f",
+      "bytes": 95943
+    },
+    {
+      "path": "v6-v2-actual-cli-missing-01a16039/source/previous-records.json",
+      "sha256": "496fc5ca470e8275b0559266aad1f99d22123e9ceaa616f22f87f540f9389c90",
+      "bytes": 7488
+    },
+    {
+      "path": "v6-v2-actual-cli-missing-01a16039/source/run_unit_suite.py",
+      "sha256": "9639bc605e9fae16ed87889d936c88dc98da4404cb0eb5cbc40ba4599d66b363",
+      "bytes": 675
+    },
+    {
+      "path": "v6-v2-actual-cli-missing-01a16039/source/test_runner_controls.py",
+      "sha256": "f47eb2c552dd5ec330717e98b73670a58e89951277a94f59992d1ae16d994d47",
+      "bytes": 2954
+    },
+    {
+      "path": "v6-v2-actual-cli-missing-01a16039/source/test_startup_diagnostic.py",
+      "sha256": "1085342b8566bf7f584f38b819d7ab5cbe8261e9b5d13c894fba6688969a2013",
+      "bytes": 43973
+    },
+    {
+      "path": "v6-v2-actual-cli-missing-01a16039/stderr.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": "v6-v2-actual-cli-missing-01a16039/stdout.txt",
+      "sha256": "09854bba459528b367513ce9fbe352fae10f5b75faa2f9ef8360f158eed71876",
+      "bytes": 7560
+    },
+    {
+      "path": "v6-v2-development-linux-unit-01a16039/harness/run_v6_v2_startup_local_01a16039.py",
+      "sha256": "ed19196f32ed6cb4401b568d5d43edc8206fa51ef87aa747f7774bbcd46aa306",
+      "bytes": 3596
+    },
+    {
+      "path": "v6-v2-development-linux-unit-01a16039/harness/v6_v2_startup_actual_cli_01a16039.py",
+      "sha256": "8eb048fa224d9a2d94fb4868d09b451f12404cbb9809e977ff8a3a8d01956275",
+      "bytes": 8321
+    },
+    {
+      "path": "v6-v2-development-linux-unit-01a16039/invocation.json",
+      "sha256": "ea6b589d1086ded862da14c06a3bfd97c78d2bace018dece01f5d0251d6ec054",
+      "bytes": 1323
+    },
+    {
+      "path": "v6-v2-development-linux-unit-01a16039/receipt.json",
+      "sha256": "85cd12811f594bd27ba72ff6cfe158c59fd090013e17a29431ae9498b1bc1b5c",
+      "bytes": 1795
+    },
+    {
+      "path": "v6-v2-development-linux-unit-01a16039/source/install_verified_dsh.py",
+      "sha256": "6c8320e145e48349134ad668d6bce5e6c0f8708010fd55b80fa5c587a3dbce6f",
+      "bytes": 95943
+    },
+    {
+      "path": "v6-v2-development-linux-unit-01a16039/source/previous-records.json",
+      "sha256": "496fc5ca470e8275b0559266aad1f99d22123e9ceaa616f22f87f540f9389c90",
+      "bytes": 7488
+    },
+    {
+      "path": "v6-v2-development-linux-unit-01a16039/source/run_unit_suite.py",
+      "sha256": "9639bc605e9fae16ed87889d936c88dc98da4404cb0eb5cbc40ba4599d66b363",
+      "bytes": 675
+    },
+    {
+      "path": "v6-v2-development-linux-unit-01a16039/source/test_runner_controls.py",
+      "sha256": "f47eb2c552dd5ec330717e98b73670a58e89951277a94f59992d1ae16d994d47",
+      "bytes": 2954
+    },
+    {
+      "path": "v6-v2-development-linux-unit-01a16039/source/test_startup_diagnostic.py",
+      "sha256": "1085342b8566bf7f584f38b819d7ab5cbe8261e9b5d13c894fba6688969a2013",
+      "bytes": 43973
+    },
+    {
+      "path": "v6-v2-development-linux-unit-01a16039/stderr.txt",
+      "sha256": "4db0a24044a6af2f7590a198c66b9219c6a697c840af909b7327eb67fc062bf5",
+      "bytes": 8012
+    },
+    {
+      "path": "v6-v2-development-linux-unit-01a16039/stdout.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": "v6-v2-development-windows-unit-01a16039/harness/run_v6_v2_startup_local_01a16039.py",
+      "sha256": "ed19196f32ed6cb4401b568d5d43edc8206fa51ef87aa747f7774bbcd46aa306",
+      "bytes": 3596
+    },
+    {
+      "path": "v6-v2-development-windows-unit-01a16039/harness/v6_v2_startup_actual_cli_01a16039.py",
+      "sha256": "8eb048fa224d9a2d94fb4868d09b451f12404cbb9809e977ff8a3a8d01956275",
+      "bytes": 8321
+    },
+    {
+      "path": "v6-v2-development-windows-unit-01a16039/invocation.json",
+      "sha256": "406d1abfcaee1401f118840b17a2028f7fbd2ee6a71b5c2809de271443b97ed9",
+      "bytes": 797
+    },
+    {
+      "path": "v6-v2-development-windows-unit-01a16039/receipt.json",
+      "sha256": "acc0b7ae2767081c568f4218651d8fc5ffcb2552e0f3dccf69779264667b2b15",
+      "bytes": 1729
+    },
+    {
+      "path": "v6-v2-development-windows-unit-01a16039/source/install_verified_dsh.py",
+      "sha256": "6c8320e145e48349134ad668d6bce5e6c0f8708010fd55b80fa5c587a3dbce6f",
+      "bytes": 95943
+    },
+    {
+      "path": "v6-v2-development-windows-unit-01a16039/source/previous-records.json",
+      "sha256": "496fc5ca470e8275b0559266aad1f99d22123e9ceaa616f22f87f540f9389c90",
+      "bytes": 7488
+    },
+    {
+      "path": "v6-v2-development-windows-unit-01a16039/source/run_unit_suite.py",
+      "sha256": "9639bc605e9fae16ed87889d936c88dc98da4404cb0eb5cbc40ba4599d66b363",
+      "bytes": 675
+    },
+    {
+      "path": "v6-v2-development-windows-unit-01a16039/source/test_runner_controls.py",
+      "sha256": "f47eb2c552dd5ec330717e98b73670a58e89951277a94f59992d1ae16d994d47",
+      "bytes": 2954
+    },
+    {
+      "path": "v6-v2-development-windows-unit-01a16039/source/test_startup_diagnostic.py",
+      "sha256": "1085342b8566bf7f584f38b819d7ab5cbe8261e9b5d13c894fba6688969a2013",
+      "bytes": 43973
+    },
+    {
+      "path": "v6-v2-development-windows-unit-01a16039/stderr.txt",
+      "sha256": "a25c5b0d0334e9aef53037f0fbb0d3a181fe0f4d31dff209d96af2029bb65ced",
+      "bytes": 10108
+    },
+    {
+      "path": "v6-v2-development-windows-unit-01a16039/stdout.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": "router-v1-terminal-identity-01a16039.json",
+      "sha256": "fb475df14b41a8274e9a11660313804bdce0a5f0ba0deecddae8dd62c825b153",
+      "bytes": 2709
+    },
+    {
+      "path": "router-v5-terminal-identity-01a16039.json",
+      "sha256": "83d3661c3f47d8ca7ebc19804e68986aa676ef9f02d21a51d499a267bf4bbf53",
+      "bytes": 6032
+    },
+    {
+      "path": "v6-v2-harness-epoch-addendum-01a16039.json",
+      "sha256": "ba9be2a79c59480ae6c8ba58587f1d356672d65c80ee04e461bc6e2f8b5bd8f5",
+      "bytes": 1562
+    },
+    {
+      "path": "v6-v2-statics-01a16039/format.stderr.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": "v6-v2-statics-01a16039/format.stdout.txt",
+      "sha256": "177f260a5645724013185e4b140c7045cc39e56c0c97b120f5cb23599f85f0de",
+      "bytes": 26
+    },
+    {
+      "path": "v6-v2-statics-01a16039/syntax-import-names.stderr.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": "v6-v2-statics-01a16039/syntax-import-names.stdout.txt",
+      "sha256": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18",
+      "bytes": 19
+    }
+  ],
+  "findings": [],
+  "resolved_c9_finding": {
+    "id": "FAILED_STATUS_READER_SCHEMA_GAP",
+    "prior_limited_review": {
+      "path": "v6-startup-peer-review-linux-mail-01a16039-c9-limited.json",
+      "sha256": "d9daaa223425cb425ad98ef1597e4b436fb50ff40333dcc061c2c4dc64126379",
+      "bytes": 15172
+    },
+    "resolution": "Every terminal status now validates closed top schema and whole32768 cap. Failed started/failed/returned/passed partial probes share unchanged sample16KiB/5slots/4threads/5entries validation, error/phase enums, counters, child fields and no raw text. Invalid producer data becomes revalidated closed InvalidReceipt fallback. Actual status CLI rejects malformed owned failed records and refuses relaunch, then exact original terminal is restored.",
+    "not_claimed": "No same-UID isolation guarantee or real vendor-version failed terminal in the sterile CLI; missing-wheel failure and explicit post-terminal corruption controls are distinguished from genuine samples."
+  },
+  "ast_proofs": {
+    "v5_to_v2": {
+      "changed": [
+        [
+          "literal",
+          "Expr(value=Constant(value='Install one pinned official runtime; never authenticate or inspect a user profile.\\n\\nAn interrupted remote command has UNKNOWN status. Inspect --check-installed before retrying.\\nOnly --version and headless --help run, with disposable application/cache directories.\\n'))"
+        ],
+        [
+          "Assign",
+          [
+            "Name(id='WORKER_NAME', ctx=Store())"
+          ]
+        ],
+        [
+          "Assign",
+          [
+            "Name(id='JOB_NAME', ctx=Store())"
+          ]
+        ],
+        [
+          "Assign",
+          [
+            "Name(id='JOB_OWNER', ctx=Store())"
+          ]
+        ],
+        [
+          "FunctionDef",
+          "recovery_preconditions"
+        ],
+        [
+          "FunctionDef",
+          "terminal_valid"
+        ],
+        [
+          "FunctionDef",
+          "start_staged_job"
+        ],
+        [
+          "FunctionDef",
+          "run_staged_job"
+        ],
+        [
+          "FunctionDef",
+          "main"
+        ]
+      ],
+      "added": [
+        [
+          "literal",
+          "Expr(value=Constant(value='Builder input only: bounded startup observation and explicit diagnostic lifecycle.'))"
+        ],
+        [
+          "literal",
+          "ImportFrom(module='types', names=[alias(name='FunctionType')], level=0)"
+        ],
+        [
+          "literal",
+          "ImportFrom(module='threading', names=[alias(name='current_thread'), alias(name='main_thread')], level=0)"
+        ],
+        [
+          "Assign",
+          [
+            "Name(id='PURPOSE_DIAGNOSTIC', ctx=Store())"
+          ]
+        ],
+        [
+          "Assign",
+          [
+            "Name(id='SAMPLE_SLOTS', ctx=Store())"
+          ]
+        ],
+        [
+          "Assign",
+          [
+            "Name(id='MAX_THREADS', ctx=Store())"
+          ]
+        ],
+        [
+          "Assign",
+          [
+            "Name(id='MAX_TASK_ENTRIES', ctx=Store())"
+          ]
+        ],
+        [
+          "Assign",
+          [
+            "Name(id='SAMPLE_BYTES', ctx=Store())"
+          ]
+        ],
+        [
+          "Assign",
+          [
+            "Name(id='V5_RECORDS', ctx=Store())"
+          ]
+        ],
+        [
+          "Assign",
+          [
+            "Name(id='V5_SOURCE_SHA', ctx=Store())"
+          ]
+        ],
+        [
+          "Assign",
+          [
+            "Name(id='WCHAN_NAMES', ctx=Store())"
+          ]
+        ],
+        [
+          "Assign",
+          [
+            "Name(id='_EXPIRED_CODE', ctx=Store())"
+          ]
+        ],
+        [
+          "ClassDef",
+          "SampleSliceExpired"
+        ],
+        [
+          "FunctionDef",
+          "sampling_slice"
+        ],
+        [
+          "FunctionDef",
+          "_proc_dir"
+        ],
+        [
+          "FunctionDef",
+          "_proc_bytes"
+        ],
+        [
+          "FunctionDef",
+          "_native_uint"
+        ],
+        [
+          "FunctionDef",
+          "_thread_stat"
+        ],
+        [
+          "FunctionDef",
+          "_metadata_reason"
+        ],
+        [
+          "FunctionDef",
+          "_thread_observation"
+        ],
+        [
+          "ClassDef",
+          "StartupSampler"
+        ],
+        [
+          "FunctionDef",
+          "diagnostic_child_run"
+        ],
+        [
+          "FunctionDef",
+          "_publication_absent"
+        ],
+        [
+          "FunctionDef",
+          "diagnose_startup"
+        ],
+        [
+          "FunctionDef",
+          "verify_diagnostic"
+        ],
+        [
+          "FunctionDef",
+          "diagnostic_metadata_valid"
+        ],
+        [
+          "FunctionDef",
+          "_diagnostic_metadata_valid"
+        ],
+        [
+          "FunctionDef",
+          "diagnostic_samples_valid"
+        ],
+        [
+          "FunctionDef",
+          "_diagnostic_samples_valid"
+        ],
+        [
+          "literal",
+          "Expr(value=Constant(value='Builder input only; shared closed metadata for successful and failed receipts.'))"
+        ],
+        [
+          "Assign",
+          [
+            "Name(id='DIAGNOSTIC_ERRORS', ctx=Store())"
+          ]
+        ],
+        [
+          "Assign",
+          [
+            "Name(id='DIAGNOSTIC_PHASES', ctx=Store())"
+          ]
+        ],
+        [
+          "FunctionDef",
+          "_metadata_number"
+        ],
+        [
+          "FunctionDef",
+          "_metadata_sha"
+        ],
+        [
+          "FunctionDef",
+          "_metadata_usage_valid"
+        ],
+        [
+          "FunctionDef",
+          "_metadata_child_valid"
+        ],
+        [
+          "FunctionDef",
+          "diagnostic_failure_metadata_valid"
+        ],
+        [
+          "FunctionDef",
+          "_metadata_phases_valid"
+        ],
+        [
+          "FunctionDef",
+          "_diagnostic_result_valid"
+        ],
+        [
+          "FunctionDef",
+          "_verification_result_valid"
+        ],
+        [
+          "FunctionDef",
+          "_terminal_metadata_valid"
+        ]
+      ],
+      "restored_whole_module_AST": "EXACT"
+    },
+    "c9_to_v2": {
+      "changed": [
+        [
+          "FunctionDef",
+          "terminal_valid"
+        ],
+        [
+          "FunctionDef",
+          "start_staged_job"
+        ],
+        [
+          "FunctionDef",
+          "run_staged_job"
+        ],
+        [
+          "FunctionDef",
+          "_diagnostic_metadata_valid"
+        ]
+      ],
+      "added": [
+        [
+          "FunctionDef",
+          "diagnostic_samples_valid"
+        ],
+        [
+          "FunctionDef",
+          "_diagnostic_samples_valid"
+        ],
+        [
+          "literal",
+          "Expr(value=Constant(value='Builder input only; shared closed metadata for successful and failed receipts.'))"
+        ],
+        [
+          "Assign",
+          [
+            "Name(id='DIAGNOSTIC_ERRORS', ctx=Store())"
+          ]
+        ],
+        [
+          "Assign",
+          [
+            "Name(id='DIAGNOSTIC_PHASES', ctx=Store())"
+          ]
+        ],
+        [
+          "FunctionDef",
+          "_metadata_number"
+        ],
+        [
+          "FunctionDef",
+          "_metadata_sha"
+        ],
+        [
+          "FunctionDef",
+          "_metadata_usage_valid"
+        ],
+        [
+          "FunctionDef",
+          "_metadata_child_valid"
+        ],
+        [
+          "FunctionDef",
+          "diagnostic_failure_metadata_valid"
+        ],
+        [
+          "FunctionDef",
+          "_metadata_phases_valid"
+        ],
+        [
+          "FunctionDef",
+          "_diagnostic_result_valid"
+        ],
+        [
+          "FunctionDef",
+          "_verification_result_valid"
+        ],
+        [
+          "FunctionDef",
+          "_terminal_metadata_valid"
+        ]
+      ],
+      "restored_whole_module_AST": "EXACT"
+    },
+    "sample_tail": "EXACT after moving to shared function; number helper exact after declaration rename",
+    "old36_test_functions": "whole AST EXACT",
+    "three_runner_controls_class": "whole AST EXACT",
+    "fixture_helper_change": "diagnostic_stub phase literal only -> closed vendor-version enum, explicitly a unit schema fixture, never a vendor runtime proof"
+  },
+  "reviewed_contracts": [
+    "Sampling timer absolute min20ms/childend/outerend, main-thread preflight, foreign/periodic unavailability, elapsed-adjusted restoration, DeadlineExpired priority and no child-end renewal; actual delayed-install/stall/alarm/cleanup controls reviewed.",
+    "Only fresh owned Popen PID/TIDs and fixed proc paths, UID/session/start/boot anchors before/after; stat8193/wchan65/number-only syscall24; no rawcomm/unknownwchan/argv/env/syscallargs or exception text; observed-thread counts explicitly partial.",
+    "Exact pinned failed v1/v5 sources and six fixed records, free locks in fixed order, no publication before allocation and worker recheck; exclusive namespace/historical status means no relaunch. Legacy76 install tests remain historical, not execution acceptance for v2.",
+    "Allowed CLI cannot call install/check-installed/help/publisher. Only private ai-setup extraction and exact actual binary --version15. Worker900/check90/cleanup2 and metadata caps unchanged. purpose startup-diagnostic, installedfalse/installnull enforced on terminals."
+  ],
+  "runtime_evidence_reviewed_without_rerun": {
+    "Linux_ARM64": "46PASS/0skip",
+    "Windows": "3PASS/43POSIXskip",
+    "actual": [
+      {
+        "run": "v6-v2-actual-cli-full-01a16039",
+        "terminal_status": "JOB_SUCCEEDED",
+        "terminal_bytes": 5557,
+        "canonical_raw_sha256": "f5320e1291ba17b44c84372e6257d7c5605871ffbd3242076ffb6133870c7bcb",
+        "controls": [
+          {
+            "name": "extra-top-text",
+            "relaunch": false,
+            "status": "JOB_UNKNOWN"
+          },
+          {
+            "name": "whole-file-overflow",
+            "relaunch": false,
+            "status": "JOB_UNKNOWN"
+          }
+        ],
+        "version_seconds": 3.8,
+        "samples": 3,
+        "historical_source_record_pins_unchanged": true,
+        "real_terminal_restored_exactly": true
+      },
+      {
+        "run": "v6-v2-actual-cli-missing-01a16039",
+        "terminal_status": "JOB_FAILED",
+        "terminal_bytes": 756,
+        "canonical_raw_sha256": "0f0ca13aa1a75cac6481c8c8efbe6b45d0746e64ee1a1ee5e44b4644526cc539",
+        "controls": [
+          {
+            "name": "extra-top-text",
+            "relaunch": false,
+            "status": "JOB_UNKNOWN"
+          },
+          {
+            "name": "whole-file-overflow",
+            "relaunch": false,
+            "status": "JOB_UNKNOWN"
+          },
+          {
+            "name": "failed-returned-probe-output-overflow",
+            "relaunch": false,
+            "status": "JOB_UNKNOWN"
+          },
+          {
+            "name": "failed-sample-extra-text",
+            "relaunch": false,
+            "status": "JOB_UNKNOWN"
+          },
+          {
+            "name": "failed-sample-count-overflow",
+            "relaunch": false,
+            "status": "JOB_UNKNOWN"
+          }
+        ],
+        "version_seconds": null,
+        "samples": 0,
+        "historical_source_record_pins_unchanged": true,
+        "real_terminal_restored_exactly": true
+      }
+    ],
+    "statics": "isolated Ruff E9,F names/syntax plus format0; no strict mypy claim"
+  },
+  "harness_epoch": {
+    "old_unit_Windows": "ed19196f32ed6cb4401b568d5d43edc8206fa51ef87aa747f7774bbcd46aa306",
+    "actual_missing_full": "9d5bb1de1cb8e99297679dd344989a3d2e0cefd7b4f1f0ff388192d72c37a6fe",
+    "full_byte_delta": "One host wrapper timeout expression: missing75->200 only for extra negative CLI controls; unit/Windows75/full1080 branches unchanged. Inner/product timeouts unchanged. Each run owns its snapshot. No current-final host harness unit execution claim."
+  },
+  "limits": [
+    "Cache proof only; parent alone owns adoption/proposal/normal deploy",
+    "No router execution, installation, readiness, help/model/account or cause proof",
+    "Local samples and unavailable/partial data do not establish correction of router v1/v5 failures or authorize tuning/retry",
+    "Old c9/RED evidence preserved at its own source/test/harness epoch"
+  ]
+}

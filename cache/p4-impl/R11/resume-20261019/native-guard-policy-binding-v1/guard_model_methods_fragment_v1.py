@@ -8,8 +8,14 @@
         header: _GuardCommitSlots,
     ) -> bool:
         """Check only held original native fields at positive publication."""
-        source_current = _GUARD_COMMIT_SOURCE_CURRENT
+        source_current, read_cell = _GUARD_COMMIT_SOURCE_CURRENT, _GUARD_COMMIT_READ_CELL
         state, guard_kind, prepared_kind = _state, _GuardActive, _Prepared
+        descriptor = vars(type(self)).get("__dict__")
+        if type(descriptor) is not GetSetDescriptorType:
+            return False
+        raw: object = descriptor.__get__(self, type(self))
+        if type(raw) is not dict or any(type(name) is not str for name in raw):
+            return False
         if not core(self._core_guards):
             return False
         repository, binding, prepared = self._repository, self._binding, self._prepared
@@ -30,6 +36,20 @@
             or prepared.private_payload is not active.activation.payload
             or prepared.token is not self._attempt_token
         ):
+            return False
+        try:
+            if not source_current(cutset):
+                return False
+        except (AttributeError, KeyError, TypeError, ValueError):
+            return False
+        # The once-bound original owner cell is independent of both mutable
+        # dataclass references. Its original getter is held off-lock below;
+        # final checks never call a donated getter or setter.
+        try:
+            cell = read_cell(self, binding)
+            if cell[1]() is not cutset:
+                return False
+        except (AttributeError, KeyError, TypeError, ValueError):
             return False
         book = root.books.get(self._book)
         if book is None or type(book.virtual) is not self._shells.virtual:
@@ -68,10 +88,7 @@
             or book.cash_holds is not financial[4]
         ):
             return False
-        try:
-            return source_current(cutset)
-        except (AttributeError, KeyError, TypeError, ValueError):
-            return False
+        return True
 
     @_hold_owner_core
     def _check_guard_model(
@@ -87,7 +104,13 @@
             _GUARD_COMMIT_SLOTS, _GUARD_COMMIT_ENCODE, _state,
             PaperGuardOwner._guard_current,
         )
-        current_reason = _current_reason
+        current_reason, read_cell = _current_reason, _GUARD_COMMIT_READ_CELL
+        descriptor = vars(type(self)).get("__dict__")
+        if type(descriptor) is not GetSetDescriptorType:
+            raise PaperGuardUnavailable("guard commit owner storage changed")
+        raw: object = descriptor.__get__(self, type(self))
+        if type(raw) is not dict or any(type(name) is not str for name in raw):
+            raise PaperGuardUnavailable("guard commit owner native keys changed")
         if not core(self._core_guards):
             raise PaperGuardUnavailable("guard commit original source functions changed")
         if type(ceiling) is not CeilingView or type(facts) is not GuardFacts or type(origin) is not GuardOrigin:
@@ -101,7 +124,13 @@
         association = active.prepared_association
         if type(association) is not _PreparedAssociation:
             raise PaperGuardUnavailable("guard commit has no original prepared association")
-        cutset = association.commit_cutset
+        binding = self._binding
+        if type(binding) is not _NativeBinding:
+            raise PaperGuardUnavailable("guard commit has no original native binding")
+        cell = read_cell(self, binding)
+        cutset = cell[1]()
+        if cutset is None or association.commit_cutset is not cutset:
+            raise PaperGuardUnavailable("guard commit source was not retained by original preparation")
         header = (
             *slots(active, _GuardActive, ("registration", "activation", "prepared_association")),
             *slots(active.activation, PaperGuardActivation, ("payload", "coordinate")),

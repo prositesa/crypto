@@ -1,0 +1,40 @@
+{
+  "status": "CLEAR_DERIVE_ONLY_CACHE_FOUNDATION",
+  "packet_sha256": "887b03a1ad0ab6ffe429760e0577fa9f87209d69a4d9693b73cea9e9013d9785",
+  "all28_source_pins_and_inherited26_raw_exact": true,
+  "all_evidence_pins_exact": 236,
+  "runtime": [
+    {
+      "machine": "x86_64",
+      "leg": "A",
+      "new_module_cases": 39
+    },
+    {
+      "machine": "x86_64",
+      "leg": "B",
+      "new_module_cases": 39
+    },
+    {
+      "machine": "aarch64",
+      "leg": "A",
+      "new_module_cases": 39
+    },
+    {
+      "machine": "aarch64",
+      "leg": "B",
+      "new_module_cases": 39
+    }
+  ],
+  "statics3_all0": true,
+  "new7_functional_mutants_raw_checked": [
+    "S01-index-domain",
+    "S02-key-id-domain",
+    "S03-nonempty-salt",
+    "S04-owned-buffer-wipe",
+    "S05-real-buffer-size",
+    "S06-foreign-exception-context",
+    "S07-caller-owned-master"
+  ],
+  "source_review": "Read complete new source and all new tests. Three exact HKDF-SHA256 salt=None domains, independent HMAC/RFC public oracle, native VaultKey/real borrowed nbytes, caller-owned master, finally wipes externally held mutable buffers, released views and removed foreign exception context. Distinct opaque AESGCM owners; redacted/no-copy/no-pickle Subkeys.",
+  "limits": "Cache only. Frozen parser26 and earlier module proofs reused without rerun. Opaque AEAD/library/interpreter copies have no wipe guarantee. Separate subkeys placement needs future actual safe-box grant reconciliation. No file/entry sealing, I/O, atomic writer, rotation, runtime, MANIFEST, mail or SI3 acceptance."
+}

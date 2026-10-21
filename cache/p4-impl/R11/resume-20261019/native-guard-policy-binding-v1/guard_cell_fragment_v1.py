@@ -19,16 +19,15 @@ def _make_guard_commit_cell() -> _GuardCommitCell:
     return bind, read
 
 
-def _make_guard_commit_cell_reader() -> Callable[[PaperGuardOwner, _NativeBinding], _GuardCommitCell]:
+def _make_guard_commit_cell_reader(owner_kind: type[PaperGuardOwner]) -> Callable[[PaperGuardOwner, _NativeBinding], _GuardCommitCell]:
     """Hold the actual cell function code before any native source callback."""
     sample = _make_guard_commit_cell()
     bind_code, read_code = sample[0].__code__, sample[1].__code__
     function_kind = FunctionType
     absent, proxy = _NATIVE_ABSENT, MappingProxyType
-    owner_kind = lambda: PaperGuardOwner
 
     def read(owner: PaperGuardOwner, binding: _NativeBinding) -> _GuardCommitCell:
-        kind = owner_kind()
+        kind = owner_kind
         descriptor = vars(kind).get("__dict__")
         if type(owner) is not kind or type(descriptor) is not GetSetDescriptorType:
             raise PaperGuardUnavailable("guard commit owner storage is not original")
@@ -58,4 +57,4 @@ def _make_guard_commit_cell_reader() -> Callable[[PaperGuardOwner, _NativeBindin
     return read
 
 
-_GUARD_COMMIT_READ_CELL = _make_guard_commit_cell_reader()
+_GUARD_COMMIT_READ_CELL = _make_guard_commit_cell_reader(PaperGuardOwner)

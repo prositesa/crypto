@@ -20,7 +20,7 @@ type _GuardCommitCutset = tuple[
 ]
 
 
-def _make_guard_commit_cutset() -> tuple[
+def _make_guard_commit_cutset(owner_kind: type[PaperGuardOwner]) -> tuple[
     Callable[[PaperGuardOwner, _Root, _Book, _NativeBinding, PaperGuardActivationPayload], _GuardCommitCutset],
     Callable[[_GuardCommitCutset], bool],
     Callable[[object, type[object], tuple[str, ...]], _GuardCommitSlots],
@@ -160,7 +160,7 @@ def _make_guard_commit_cutset() -> tuple[
         remember_map(producer)
         if producer.get("alive") is not True or producer.get("stage") != "COMPLETE":
             raise PaperGuardUnavailable("guard commit cutset must originate before finalization")
-        owner_raw: object = vars(PaperGuardOwner)["__dict__"].__get__(owner, PaperGuardOwner)
+        owner_raw: object = vars(owner_kind)["__dict__"].__get__(owner, owner_kind)
         if type(owner_raw) is not dict:
             raise TypeError("guard commit needs original owner native storage")
         owner_storage = cast("dict[str, object]", owner_raw)
@@ -230,5 +230,5 @@ def _make_guard_commit_cutset() -> tuple[
     return capture, current, slots
 
 
-_CAPTURE_GUARD_COMMIT, _GUARD_COMMIT_SOURCE_CURRENT, _GUARD_COMMIT_SLOTS = _make_guard_commit_cutset()
+_CAPTURE_GUARD_COMMIT, _GUARD_COMMIT_SOURCE_CURRENT, _GUARD_COMMIT_SLOTS = _make_guard_commit_cutset(PaperGuardOwner)
 _GUARD_COMMIT_ENCODE = _wire_module.encode

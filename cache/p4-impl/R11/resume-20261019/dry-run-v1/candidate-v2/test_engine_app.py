@@ -9,10 +9,9 @@ from collections.abc import Callable
 from dataclasses import dataclass, replace
 from decimal import Decimal
 from fractions import Fraction
-from typing import Any, cast
+from typing import TYPE_CHECKING, Any, cast
 
 import pytest
-
 from tests.unit.risk.engine_support import entry_case, management_case
 from tests.unit.risk.family_support import FamilyCase, family_case, family_spec
 from tests.unit.risk.input_support import (
@@ -27,9 +26,9 @@ from tests.unit.risk.support import CLIENT_ORDER_ID
 from tests.unit.risk.test_engine_rules import protective
 from tests.unit.risk.test_memory_store import _native_ledger
 from tests.unit.risk.test_owned_clock_source import ControlledClock, ControlledSource, _config
+
 from trader.risk import engine as app
 from trader.risk.engine import PreviewPacket, RiskEngine
-from trader.risk.inputs import NativeStageA
 from trader.risk.memory_store import AdmissionStamp, BookSnapshot, MemoryRiskRepository
 from trader_domain.contract_family import ContractFamily
 from trader_domain.risk_book import RiskScope
@@ -50,6 +49,9 @@ from trader_domain.risk_state import RiskState, StateStatus
 from trader_domain.risk_verdict import VerdictDecision
 from trader_domain.risk_verify import verify_approval
 from trader_domain.venues import VenueId
+
+if TYPE_CHECKING:
+    from trader.risk.inputs import NativeStageA
 
 D = Decimal
 APPROVED = {VerdictDecision.APPROVED, VerdictDecision.APPROVED_CLIPPED}
@@ -143,7 +145,8 @@ def _preview(repository: MemoryRiskRepository, source: Source, intent: TradeInte
     answer = asyncio.run(RiskEngine(repository, source).dry_run(intent))
     assert answer.verdict.dry_run
     assert answer.verdict.reservation_id is None
-    assert answer.approval is None and answer.protection_approval is None
+    assert answer.approval is None
+    assert answer.protection_approval is None
     return GateAnswer.model_validate(answer.model_dump())
 
 
@@ -195,9 +198,11 @@ def test_real_preview_matches_admitted_economics_and_has_no_write_path(
     assert answer.verdict.model_dump(exclude=omitted) == baseline.verdict.model_dump(
         exclude=omitted
     )
-    assert writes == [] and source.calls == 1
+    assert writes == []
+    assert source.calls == 1
     assert source.seen_intent is not case[0]
-    assert source.seen_intent is not None and source.seen_intent.protection is not None
+    assert source.seen_intent is not None
+    assert source.seen_intent.protection is not None
     assert source.seen_intent.protection.stop is not None
     assert isinstance(source.seen_intent.protection.stop.trigger_price, D)
     if kind == "entry":
@@ -365,7 +370,8 @@ def test_every_retained_hold_is_counted_without_expiry_or_mutation(*, expired: b
     case, ledger = _hold_case(expired=expired)
     assert len(reservation_views(ledger).views) == 1
     baseline = evaluate(*case)
-    assert baseline.approval is not None and verify_approval(*case, baseline)
+    assert baseline.approval is not None
+    assert verify_approval(*case, baseline)
     repository, clock, time_source = _world(case, ledger=ledger)
     before = _witness(repository, clock, time_source)
     answer = _preview(repository, Source(case), case[0])
@@ -403,7 +409,8 @@ def test_unresolved_dispatched_or_conflicted_h1_refuses_before_evaluation(
     case = entry_case()
     ledger = _native_ledger(conflict=conflict, units=Fraction(1, 4) if conflict else Fraction(1, 2))
     projection = reservation_views(ledger)
-    assert projection.blocks_new_increases and projection.coverage_pending_ids
+    assert projection.blocks_new_increases
+    assert projection.coverage_pending_ids
     if conflict:
         assert projection.conflict_ids
     inputs = case[1].model_copy(update={"reservations": projection.views})
@@ -437,7 +444,8 @@ def test_genuine_clock_root_change_during_collection_cannot_hide_behind_same_sta
     assert repository._capture_root() is not before.root
     assert repository.read(RiskBook.PAPER) == before.snapshot
     assert repository.clock_source().capture().snapshot.invalidated
-    assert clock.trace == [] and time_source.calls == 0
+    assert clock.trace == []
+    assert time_source.calls == 0
 
 
 def test_genuine_post_evaluation_clock_winner_is_retained_and_preview_refuses(
@@ -458,11 +466,13 @@ def test_genuine_post_evaluation_clock_winner_is_retained_and_preview_refuses(
 
     monkeypatch.setattr(app, "evaluate", observed)
     answer = _preview(repository, Source(case), case[0])
-    assert len(calls) == 1 and answer.verdict.reason_codes == (RiskCode.CALC_FAILURE,)
+    assert len(calls) == 1
+    assert answer.verdict.reason_codes == (RiskCode.CALC_FAILURE,)
     assert repository._capture_root() is not before.root
     assert repository.read(RiskBook.PAPER) == before.snapshot
     assert repository.clock_source().capture().snapshot.invalidated
-    assert clock.trace == [] and time_source.calls == 0
+    assert clock.trace == []
+    assert time_source.calls == 0
 
 
 def test_cancellation_propagates_and_leaves_no_committed_or_consumed_state() -> None:
@@ -478,7 +488,8 @@ def test_cancellation_propagates_and_leaves_no_committed_or_consumed_state() -> 
         task.cancel()
         with pytest.raises(asyncio.CancelledError):
             await task
-        assert source.calls == 1 and not release.is_set()
+        assert source.calls == 1
+        assert not release.is_set()
 
     asyncio.run(run())
     _unchanged(before, repository, clock, time_source)

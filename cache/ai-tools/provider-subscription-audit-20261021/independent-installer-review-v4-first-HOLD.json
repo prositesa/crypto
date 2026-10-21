@@ -1,0 +1,56 @@
+{
+  "review": "independent source-only review of first frozen async v4 candidate",
+  "status": "HOLD_SUPERSEDED_PENDING_V4B",
+  "source": {
+    "path": "candidates-v4/install_verified_dsh.py",
+    "sha256": "9a205d9a028c8b427270244117a35dd9767c0246d967a92aa20f9036c1f057eb",
+    "size": 40882
+  },
+  "tests": {
+    "path": "candidates-v4/test_install_verified_dsh.py",
+    "sha256": "88fbc0d8a172ca6287aa0f7026137242d93925cfcc5c66a48c3d06846c6f8ede",
+    "size": 37484,
+    "cases": 51
+  },
+  "preservation": {
+    "v3_source_sha256": "b3e9398aa56b954a2d7563c6061f1c576f4f10618c75e385342dd5166b9079fa",
+    "v3_tests_sha256": "9cbf105ca107b86742ea9acf86c5a3debb81e4da46637b64d50bf8f205aec6f2",
+    "old_source_definitions_compared": 20,
+    "only_changed_old_source_definition": "main",
+    "old_test_and_helper_definitions_ast_exact": 53,
+    "all_old_test_cases_ast_exact": 41,
+    "new_posix_job_test_cases": 10
+  },
+  "findings": [
+    {
+      "id": "ASYNC_START_EXIT",
+      "status": "AUTHOR_ACCEPTED_SUCCESSOR_REQUIRED",
+      "trace": "main -> start_staged_job -> JOB_START_FAILED, JOB_FAILED or JOB_UNKNOWN -> common return 0",
+      "effect": "The deployment after-command reports success despite a failed or unconfirmed job start.",
+      "requested_fix": "Accept only JOB_STARTED, JOB_RUNNING or JOB_SUCCEEDED as successful start-command exits. JOB_STARTED remains explicitly not installed."
+    },
+    {
+      "id": "HISTORICAL_RECEIPT_OVERWRITE",
+      "status": "AUTHOR_ACCEPTED_SUCCESSOR_REQUIRED",
+      "trace": "Repeated start returns an existing terminal receipt; common main tail replaces phases and elapsed_seconds with the parent start invocation values.",
+      "effect": "Printed terminal diagnostics no longer preserve the historical worker timing/phase fields, although the stored result file is unchanged.",
+      "requested_fix": "Keep asynchronous result handling separate from ordinary-operation timing decoration."
+    }
+  ],
+  "reviewed_constraints": [
+    "One exclusive fixed owned job directory; existing jobs never launch another worker or take over foreign objects.",
+    "Current versioned source and wheel identities are bound into job ownership records.",
+    "Detached worker has DEVNULL streams, a new session, minimal PATH and preserved original HOME when present.",
+    "Live status combines PID/start ticks/UID/process group/session/boot ID with an exclusive busy flock; missing or unconfirmed state does not mean success.",
+    "Only asynchronous installation receives the approved 900-second budget, followed by independent verification capped at 90 seconds; original normal operations and child budgets remain unchanged.",
+    "Verification failure preserves the successful installation receipt and does not delete an already published valid prefix.",
+    "Synthetic lifecycle tests are distinct from actual vendor/runtime/router evidence."
+  ],
+  "deployment_order_assessment": "Public wheel first with an independent fixed SHA check, then the new versioned source with asynchronous start, avoids the unchanged-wheel after-command trigger trap. Per-file rollback remains per-file; an unchanged retry requires status inspection rather than blind launch.",
+  "limitations": [
+    "No candidate import, test execution, vendor execution, account action or router contact by this reviewer.",
+    "No acceptance of first v4 even if its separately retained runtime tests pass.",
+    "No proof against arbitrary same-UID filesystem modification, coordinated inode replacement or power loss.",
+    "No router installation, account authentication, free quota or model-call success claim."
+  ]
+}

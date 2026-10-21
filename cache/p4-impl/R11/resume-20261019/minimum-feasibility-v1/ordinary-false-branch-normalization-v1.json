@@ -1,0 +1,133 @@
+{
+  "schema": "same-r11-minimum-ordinary-False-branch-AST-proof-v1",
+  "reviewer": "/root/r11_next_review",
+  "source_freeze_sha256": "aa200d7dbb4f5a352a4525766baaf0afbb6f5e77f88dffe9848d5f4f2c663f24",
+  "scope": "AST/text/hash only; no imported/evaluated product functions, pytest, math/kernel replay or runtime source mutation.",
+  "normalizations": {
+    "RiskEngine.dry_run body via default _preview": {
+      "original_AST_sha256": "4b1c1d398fac37ae36f41fb070153e8c6fc22c6cee951f1f34ebfc01e4e82eea",
+      "normalized_AST_sha256": "4b1c1d398fac37ae36f41fb070153e8c6fc22c6cee951f1f34ebfc01e4e82eea",
+      "AST_exact": true,
+      "literal_substitution_rules": {
+        "minimum_query=False": 2,
+        "False-and-short-circuit": 1,
+        "literal-if-branch": 2
+      },
+      "explicit_extra_rules": [
+        "helper renamed to original public method for body/signature comparison",
+        "removed explicitly substituted default-False helper keyword"
+      ]
+    },
+    "_EntryCase.__init__": {
+      "original_AST_sha256": "274b96e2e5047fc873df9d8cbd7f7bd4884d27a941c2e336df47871695b6ee15",
+      "normalized_AST_sha256": "274b96e2e5047fc873df9d8cbd7f7bd4884d27a941c2e336df47871695b6ee15",
+      "AST_exact": true,
+      "literal_substitution_rules": {
+        "self.minimum_query=False": 1,
+        "not-literal": 1,
+        "bool-condition-identity": 1
+      },
+      "explicit_extra_rules": []
+    },
+    "_EntryCase._risk_fraction": {
+      "original_AST_sha256": "bf8f015002158b906e2b31bdc2bb732d0860b35f615a663ddd107efe86d9dc3a",
+      "normalized_AST_sha256": "bf8f015002158b906e2b31bdc2bb732d0860b35f615a663ddd107efe86d9dc3a",
+      "AST_exact": true,
+      "literal_substitution_rules": {
+        "self.minimum_query=False": 1,
+        "bool-condition-identity": 1
+      },
+      "explicit_extra_rules": []
+    },
+    "_EntryCase._caps": {
+      "original_AST_sha256": "9e9964adfe55dec267efae0987e37d63022856f135af6844a0afe9e07b5b3fec",
+      "normalized_AST_sha256": "9e9964adfe55dec267efae0987e37d63022856f135af6844a0afe9e07b5b3fec",
+      "AST_exact": true,
+      "literal_substitution_rules": {
+        "point_quantity=None": 4,
+        "None-identity-comparison": 1,
+        "self.minimum_query=False": 1,
+        "literal-if-branch": 1
+      },
+      "explicit_extra_rules": [
+        "removed explicitly substituted default-None point keyword"
+      ]
+    },
+    "_EntryCase.answer": {
+      "original_AST_sha256": "fbbbfe4c977c3e10dfccb72e89ba016b169e4af140129dff6b27e780453c6c33",
+      "normalized_AST_sha256": "fbbbfe4c977c3e10dfccb72e89ba016b169e4af140129dff6b27e780453c6c33",
+      "AST_exact": true,
+      "literal_substitution_rules": {
+        "self.minimum_query=False": 1,
+        "literal-conditional-expression": 1
+      },
+      "explicit_extra_rules": [
+        "inlined the single resolved verify=verify_approval local alias",
+        "removed unused additional import of the declared pure minimum checker"
+      ]
+    },
+    "_Check._budget": {
+      "original_AST_sha256": "157658921c76366e818bd40cb8ef9f24964d0e4ac935936ab8d3fc97ab9311df",
+      "normalized_AST_sha256": "157658921c76366e818bd40cb8ef9f24964d0e4ac935936ab8d3fc97ab9311df",
+      "AST_exact": true,
+      "literal_substitution_rules": {
+        "self.minimum_query=False": 1,
+        "not-literal": 1,
+        "bool-condition-identity": 1
+      },
+      "explicit_extra_rules": []
+    },
+    "_Check.run": {
+      "original_AST_sha256": "1676007717eaf337bc1831f96a1c38febb686548c3059a4e5f05b8d65839f0ea",
+      "normalized_AST_sha256": "1676007717eaf337bc1831f96a1c38febb686548c3059a4e5f05b8d65839f0ea",
+      "AST_exact": true,
+      "literal_substitution_rules": {
+        "self.minimum_query=False": 1,
+        "literal-if-branch": 1
+      },
+      "explicit_extra_rules": []
+    }
+  },
+  "unmodified_executable_and_policy_AST_sha256": {
+    "evaluate": "d7481059f54f13ded723419557fa01b326d0505ed51dbaa2a72109b08de56849",
+    "_evaluate_increasing": "d59492d6ed47daec1a0bfbe8b66d55561df36ea8de81350b2f2c7076caa305e9",
+    "_entry": "8b484fe4943d3505b4e8612ad7c6f1178420bc9f244d0047e930a47c8a87d0fd",
+    "evaluate_gates": "28ebf85974c0bd3a8c7c7bbecc03d04ddb9d84e4a1eaa365a9bedb3989f2b0ab",
+    "EvaluationPolicy": "39556278d300408a3388305a73adbec62bf0fa4585140bbc4207c71581119846",
+    "verify_approval": "a4ded2b7c74c2836fd2014eb9bd8a10ce8e5895d2b80d72e079f6f676349a7c0",
+    "_ProtectionCheck": "8e393cadaf379fa52042d067836e4eed5983126da4061bb22826d08955c0fb1e",
+    "_RawGates": "07dc91cc546e22ccefdd94a0c230ad5250c0637087ac9a5da9a596482cb3b595"
+  },
+  "wrapper_default_False_argument_delegation_exact": true,
+  "base_context_default_False_declarations_exact": true,
+  "actual_and_candidate_source_after": {
+    "src/trader/risk/engine.py": {
+      "actual": "c06ff8b2ab5e89253960c7cac2f7b0e7fc49593f71620fed7458a0d16595cac5",
+      "candidate": "73ed3390bc04c9dbac6602e1f6d6e5151b46e120871ff9e48369ab94cdc6c2d3"
+    },
+    "src/trader_domain/risk_evaluate.py": {
+      "actual": "cedc2115362cd350673d09764bec44df57d3e279987062ff98c6ac7f1c8e8f39",
+      "candidate": "8e8976c6832059879ac988cd1ca61a615741660320759edc036c77a12d216a52"
+    },
+    "src/trader_domain/risk_verify.py": {
+      "actual": "209bbb7ab4034dc92526143eedc36b216c5417713c5b5623750a38849a6ea775",
+      "candidate": "7ad35e6ff3fe2f84925247f302fede16ff81559349962662b2e724eb61c1feb2"
+    }
+  },
+  "all_normalized_AST_exact": true,
+  "minimum_edge_source_review": {
+    "concrete_new_safety_defects_found": [],
+    "checked": [
+      "MARKET joint grid uses both actual lot steps; independent verifier uses reduced rational numerator-LCM/denominator-GCD and requires exact q. Positive minimum even at zero min filters; both native maxima checked before leverage enumeration.",
+      "MARKET notional minimum uses original mark while planned slippage price still governs economics; LIMIT uses validated own entry. Native inverse face size/OKX contract value/base units remain distinct; min_notional absent segment shapes canonical-refused if fabricated.",
+      "q_min is exact Fraction-derived with existing _exact roundtrip refusal. Native scalar bounds40digits/adjusted exponent30 fit existing400precision context for joint-grid products; an unrepresentable value refuses rather than silently rounds. Global Decimal context is not used by new min arithmetic.",
+      "Point caps retain ordinary pending H1/pool, risk/Kelly/brake/reentry, liquidity/collateral bounds; explicit signed net lower-side check and direct post-minimum CVaR avoid upper-bound/existence/from-zero inference. Independent pointwise verifier remains mandatory.",
+      "Original independent checker additionally enforces both grids/native maxima/prices/gates/full raw financial constraints before returning True. Public query output always strips both payloads and reservation, including faults; unsupported app actions refuse before source collection."
+    ]
+  },
+  "limits": [
+    "Conditional source equivalence assumes the actual base context's declared False flag, default point_quantity=None, original class/helper/module bindings and schema-valid source graph. This is not proof against arbitrary private rebinding/subclass interception.",
+    "Additional pure-checker name import and one async helper delegation are explicitly normalized; no stack-trace/performance/import-availability equivalence claim. The new checker is declared in the same pinned module.",
+    "No dynamic numerical compatibility, minimum fixture acceptance, native source authority or whole R11 acceptance follows from AST proof. Actual adoption/focused/full gates remain required."
+  ]
+}

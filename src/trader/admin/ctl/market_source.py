@@ -71,6 +71,8 @@ if TYPE_CHECKING:
 
     from trader.risk.market_source import OwnedMarketController
     from trader.risk.memory_store import _Root
+    from trader.risk.inputs import NativeStageA
+    from trader_domain.risk_intent import TradeIntent
 
 
 _RISK_TERMINAL_ARITY: Final = 2  # Native terminal: invocation and parsed listing.
@@ -238,6 +240,12 @@ class _NativeQualityPass:
 
 class BinanceMarketSource:
     """One fixed native bridge; no transport ownership or donated source callback."""
+
+    def collect_stage_a(self, intent: "TradeIntent") -> "NativeStageA":
+        """Collect this owner's actual source/clock/config/book, without starting I/O."""
+        from trader.risk.inputs import collect_native_stage_a  # noqa: PLC0415 - native composition cycle
+
+        return collect_native_stage_a(self, intent)
 
     def __init__(self, bundle: BinanceClockBundle) -> None:
         if type(bundle) is not BinanceClockBundle:

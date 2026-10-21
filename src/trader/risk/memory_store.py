@@ -39,7 +39,13 @@ from trader.risk.clock_source import (
     _new_clock_snapshot,
 )
 from trader.risk.market_source import OwnedMarketController, _OwnedMarket
-from trader.risk.paper_config import PaperConfigurationOwner, _ConfigActive, _RiskSlotSnapshot
+from trader.risk.paper_config import (
+    PaperConfigurationOwner,
+    _ConfigActive,
+    _NativeIdentityLink,
+    _NativeStorage,
+    _RiskSlotSnapshot,
+)
 from trader.risk.reservations import reservation_spec_from_context
 from trader.risk.virtual_account import (
     VirtualAccount,
@@ -87,6 +93,8 @@ from trader_domain.virtual_account import VirtualAccountConfig, copy_virtual_acc
 
 if TYPE_CHECKING:
     from trader.risk.paper_guard import PaperGuardOwner
+    from trader_domain.risk_evaluate import EvaluationPolicy
+    from trader_domain.risk_limits import RiskLimitSet
 
 
 type AuditItem = RiskEventRecord | RiskStateRecord | RiskCheckRecord
@@ -908,16 +916,35 @@ def _cash_for(
     )
 
 
+type _RiskAssociation = tuple[
+    _ConfigActive,
+    tuple[_RiskSlotSnapshot, ...],
+    tuple[_NativeStorage, ...],
+    tuple[_NativeIdentityLink, ...],
+]
+
+type _RiskMatch = Callable[
+    [PaperConfigurationOwner, _Root, RiskLimitSet, EvaluationPolicy], _RiskAssociation
+]
+
 type _FeeMatch = Callable[
     [PaperConfigurationOwner, _Root, PaperFeeSelection, int, tuple[FeeRates, ...]],
     tuple[_ConfigActive, tuple[_RiskSlotSnapshot, ...]],
 ]
 type _FeeCurrent = Callable[
-    [PaperConfigurationOwner, _Root, _ConfigActive, tuple[_RiskSlotSnapshot, ...]], bool
+    [
+        PaperConfigurationOwner,
+        _Root,
+        _ConfigActive,
+        tuple[_RiskSlotSnapshot, ...],
+        _RiskAssociation,
+    ],
+    bool,
 ]
 type _FeeAssociate = Callable[
     [MemoryRiskRepository, _Root, _Root | None, RequestKey],
-    tuple[PaperConfigurationOwner, _ConfigActive, tuple[_RiskSlotSnapshot, ...]] | None,
+    tuple[PaperConfigurationOwner, _ConfigActive, tuple[_RiskSlotSnapshot, ...], _RiskAssociation]
+    | None,
 ]
 type _FeeOperation[Result] = Callable[
     [MemoryRiskRepository, _FeeAssociate, _FeeCurrent, PreparedDecision], Result
@@ -930,7 +957,11 @@ def _fee_association(
     candidate: _Root | None,
     key: RequestKey,
     check_fees: _FeeMatch,
-) -> tuple[PaperConfigurationOwner, _ConfigActive, tuple[_RiskSlotSnapshot, ...]] | None:
+    check_risk: _RiskMatch,
+) -> (
+    tuple[PaperConfigurationOwner, _ConfigActive, tuple[_RiskSlotSnapshot, ...], _RiskAssociation]
+    | None
+):
     """After full context validation, bind every virtual positive to the actual source."""
     if candidate is None or repository._capture_root() is not base:  # noqa: SLF001 - winner retained
         return None
@@ -965,6 +996,7 @@ def _fee_association(
     ):
         raise InvalidCommit("virtual risk increase needs its actual configured fees")
     try:
+        risk_association = check_risk(owner, base, context.payload.decision.limits, policy)
         active, slots = check_fees(
             owner, base, selection, effective, context.payload.decision.inputs.fees
         )
@@ -972,7 +1004,7 @@ def _fee_association(
         if repository._capture_root() is not base:  # noqa: SLF001 - existing final CAS decides Stale
             return None
         raise InvalidCommit("configured fees are not this actual source") from exc
-    return owner, active, slots
+    return owner, active, slots, risk_association
 
 
 def _hold_fee_operations[Result](
@@ -980,13 +1012,29 @@ def _hold_fee_operations[Result](
 ) -> "Callable[[MemoryRiskRepository, PreparedDecision], Result]":
     """Retain original private operations before callbacks; public commit ABI stays one unit."""
     check = PaperConfigurationOwner._check_fee_model  # noqa: SLF001 - original private operation
-    current = PaperConfigurationOwner._fee_current  # noqa: SLF001 - original bounded identity check
+    fee_current = PaperConfigurationOwner._fee_current  # noqa: SLF001 - original bounded identity check
+    risk_check = PaperConfigurationOwner._check_risk_model  # noqa: SLF001 - held configured matcher
+    risk_current = PaperConfigurationOwner._risk_current  # noqa: SLF001 - held bounded model check
     original_association = _fee_association
 
     def associate(
         repository: "MemoryRiskRepository", base: _Root, candidate: _Root | None, key: RequestKey
-    ) -> tuple[PaperConfigurationOwner, _ConfigActive, tuple[_RiskSlotSnapshot, ...]] | None:
-        return original_association(repository, base, candidate, key, check)
+    ) -> (
+        tuple[
+            PaperConfigurationOwner, _ConfigActive, tuple[_RiskSlotSnapshot, ...], _RiskAssociation
+        ]
+        | None
+    ):
+        return original_association(repository, base, candidate, key, check, risk_check)
+
+    def current(
+        owner: PaperConfigurationOwner,
+        root: _Root,
+        active: _ConfigActive,
+        slots: tuple[_RiskSlotSnapshot, ...],
+        risk: _RiskAssociation,
+    ) -> bool:
+        return fee_current(owner, root, active, slots) and risk_current(owner, root, *risk)
 
     def invoke(repository: MemoryRiskRepository, unit: PreparedDecision) -> Result:
         return operation(repository, associate, current, unit)
@@ -1207,7 +1255,11 @@ class MemoryRiskRepository:
                 and (
                     fee_association is None
                     or fees_current(
-                        fee_association[0], base, fee_association[1], fee_association[2]
+                        fee_association[0],
+                        base,
+                        fee_association[1],
+                        fee_association[2],
+                        fee_association[3],
                     )
                 )
             ):

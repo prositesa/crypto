@@ -420,17 +420,37 @@ def test_native_stage_a_collects_candidate_and_genuine_retained_reservation_keys
         assert selected is not None
         assert selected.as_of_utc_ns == original_t
         fees.append(selected)
+    risk_selected = configuration.risk_selection()
+    assert risk_selected is not None
+    # Retain these explicit synthetic derived economics only after proving the
+    # actual selected registry method and configured limits equal their inputs.
+    assert risk_selected.method == case[5].method
+    assert risk_selected.method.ewma_lambda.hex() == case[5].method.ewma_lambda.hex()
+    assert risk_selected.configured_limits == case[2]
+    controls = risk_selected.controls
     assert case[5].gate_policy is not None
     policy = replace(
         case[5],
+        book_terms=replace(case[5].book_terms, max_account_age_ns=controls.account_max_age_ns),
+        intent_ttl_ns=controls.intent_ttl_ns,
+        verdict_max_age_ns=controls.execution_verdict_max_age_ns,
+        max_guard_age_ns=controls.facts_max_age_ns,
+        authority_margin_ns=controls.authority_margin_ns,
+        fence_margin=controls.fence_margin,
+        funding_intervals=risk_selected.method.funding_intervals,
         paper_fee_selection=activation.payload.selection,
         paper_fee_effective_at_utc_ns=original_t,
-        gate_policy=replace(case[5].gate_policy, fee_max_age_ns=None),
+        gate_policy=replace(
+            case[5].gate_policy,
+            fee_max_age_ns=None,
+            instrument_max_age_ns=controls.instrument_max_age_ns,
+            depth_snapshot_max_age_ns=controls.depth_snapshot_max_age_ns,
+        ),
     )
     bound = (
         case[0],
         case[1].model_copy(update={"accounts": (account,), "fees": tuple(fees)}),
-        case[2],
+        risk_selected.configured_limits,
         state,
         case[4],
         policy,

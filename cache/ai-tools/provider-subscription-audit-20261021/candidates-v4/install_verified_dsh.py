@@ -18,6 +18,7 @@ import shutil
 import signal
 import stat
 import subprocess
+import sys
 import tempfile
 import time
 import urllib.request
@@ -797,7 +798,8 @@ def start_staged_job(home, *, launcher=start_worker, identity_reader=process_ide
         pid = launcher([sys.executable, "-I", "-S", "-B", str(home / "ai-setup" / WORKER_NAME),
                         "--run-staged-install-job"], cwd=home / "ai-setup", env=env)
         identity = identity_reader(pid)
-        if identity.get("pid") != pid or identity.get("uid") != os.getuid():
+        if (identity.get("pid") != pid or identity.get("uid") != os.getuid()
+                or identity.get("pgid") != pid or identity.get("sid") != pid):
             raise InstallError("new worker identity unavailable")
         publish_json(directory / "worker.json", {"job_id": owner["job_id"], "identity": identity})
         return {"status": "JOB_STARTED", "job_id": owner["job_id"],
@@ -834,14 +836,19 @@ def run_staged_job(home, *, install_action=install, check_action=check_installed
                 first = install_action(home, spec=spec, deadline=deadline,
                                        downloader=lambda spec, target, budget:
                                        copy_staged(home, spec, target, budget))
+            first["phases"] = deadline.phases
+            first["elapsed_seconds"] = round(deadline.clock() - deadline.started, 3)
             phase = "verification"
             with hard_deadline(check_budget) as deadline:
                 last = check_action(home, spec=spec, deadline=deadline)
+            last["phases"] = deadline.phases
+            last["elapsed_seconds"] = round(deadline.clock() - deadline.started, 3)
             result = {"status": "JOB_SUCCEEDED", "install": first, "verification": last}
         except BaseException as error:
             result = {"status": "JOB_FAILED", "install": first, "verification": last,
                       "error": type(error).__name__, "operation": phase,
-                      "phase": deadline.phase_id if deadline is not None else phase}
+                      "phase": deadline.phase_id if deadline is not None else phase,
+                      "phases": deadline.phases if deadline is not None else []}
         result.update(owner=JOB_OWNER, job_id=owner["job_id"], source_sha256=owner["source_sha256"],
                       wheel_sha256=WHEEL_SHA, install_budget_seconds=install_budget,
                       verification_budget_seconds=check_budget)

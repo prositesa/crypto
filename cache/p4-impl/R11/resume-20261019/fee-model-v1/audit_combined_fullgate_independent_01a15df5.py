@@ -115,8 +115,12 @@ def main():
     parser.add_argument("--focused-freeze", required=True)
     parser.add_argument("--focused-freeze-sha256", required=True)
     args = parser.parse_args()
-    if not re.fullmatch(r"run-\d{4}", args.run) or not re.fullmatch(r"R11-[A-Z0-9-]+", args.label) or args.expected_passed < 1 or args.expected_native_cases != 28:
+    if not re.fullmatch(r"run-\d{4}", args.run) or not re.fullmatch(r"R11-[A-Z0-9-]+", args.label) or args.expected_native_cases != 28:
         raise ValueError("explicit completed run and independent positive expected count required")
+    if args.expected_failed != 5 + len(args.expected_new_failure) or args.expected_passed != 23992 - len(args.expected_new_failure):
+        raise ValueError("preserve the independent23992 collected passing-case expectation; explicitly retained new failures reduce only that passing count")
+    if args.expected_verdict == "GREEN" and args.expected_new_failure:
+        raise ValueError("novel failures cannot be accepted as GREEN")
     output = (HERE / args.out).resolve()
     freeze_argument = Path(args.freeze)
     freeze_path = (freeze_argument if freeze_argument.is_absolute() else HERE / freeze_argument).resolve()
@@ -141,10 +145,18 @@ def main():
     before = {name: sha((ROOT / name).read_bytes()) for name in pins}
     need(before == pins, "all966 bytes BEFORE independent audit", [n for n in pins if before[n] != pins[n]])
     observed_head = git("rev-parse", "HEAD").decode().strip()
-    need(observed_head == freeze["head"] == freeze["origin"], "published full launch HEAD/origin")
+    observed_origin = git("rev-parse", "origin/main").decode().strip()
+    need(observed_head == observed_origin == freeze["head"] == freeze["origin"], "published full launch HEAD/origin")
+    source_case_exemptions = {}
     cases = {name: count_cases(ROOT / name) for name in NEW_TESTS}
     expected_cases = {**NEW_TESTS, "tests/unit/ctl/test_paper_fee_wiring.py": args.expected_native_cases}
     need(cases == expected_cases, "actual new-case AST matches independent explicit expectation", cases)
+    for name in NEW_TESTS:
+        tree = ast.parse((ROOT / name).read_bytes())
+        exemptions = [ast.unparse(node) for node in ast.walk(tree)
+                      if isinstance(node, ast.Attribute) and node.attr in {"skip", "skipif", "xfail"}]
+        source_case_exemptions[name] = exemptions
+        need(not exemptions, "no skip/xfail exemptions in new-case source:" + name, exemptions)
 
     run = ROOT / ".cache/linux-gate" / args.label / args.run
     summary_bytes = (run / "summary.json").read_bytes()
@@ -345,7 +357,7 @@ assert all(getattr(case[5], name) is None for name in v2_only_fields)
     receipt = {
         "schema": "same-r11-independent-combined-fee-risk-source-fullgate-audit-v1", "reviewer": "/root/r11_next_review",
         "scope": "Read/hash/JSON/AST/git metadata only; no product imports, test or fixture execution, rerun, baseline regeneration, ledger/source/test edit.",
-        "run": str(run), "head": freeze["head"], "observed_head": observed_head,
+        "run": str(run), "head": freeze["head"], "observed_head": observed_head, "observed_origin": observed_origin,
         "source_freeze": {"path": str(freeze_path), "sha256": sha(freeze_bytes), "files": len(pins)},
         "all966_source_paths_and_bytes_exact_before_after": before == after == pins and paths == set(pins),
         "snapshot_extra_ignored_bytes_not_claimed": True, "gate_verdict": summary["verdict"], "gate_findings": summary["findings"],
@@ -353,6 +365,8 @@ assert all(getattr(case[5], name) is None for name in v2_only_fields)
             "failed_per_leg": args.expected_failed, "new_failed_nodes_each_leg": args.expected_new_failure},
         "novel_failures_preserved_not_waived": new_failures,
         "raw_sha256": raws, "new_case_actual_source_AST": cases, "independently_expected_new_cases": expected_cases,
+        "new_case_source_skip_or_xfail_exemptions": source_case_exemptions,
+        "new_case_coverage_boundary": "Unfiltered full commands, unchanged115 raw skip reasons/counts, exact88 new-source AST cases with no skip/xfail markers, and independently expected23992 passing cases per leg; the gate stores aggregated outcomes, not an individual successful-node list.",
         "independently_expected_passed_each_leg": args.expected_passed,
         "pytest": per_leg, "tools": tools, "ledger_raw_sha256": sha(ledger_bytes),
         "ledger_boundary": {"git_blob_sha256": sha(git_ledger), "local_CRLF_pairs": ledger_bytes.count(b"\r\n"), "local_LF_to_Git_conversion_only": ledger_bytes.replace(b"\r\n", b"\n") == git_ledger, "raw_Git_local_equality_claimed": False, "ledger_edit_or_waiver": False},

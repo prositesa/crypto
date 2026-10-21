@@ -1,0 +1,26 @@
+{
+  "status": "PREPARED NOT EXECUTED; waiting root raw completion signal",
+  "auditor_sha256": "b56719584ff16100f79dda6c721cffb60b0cdc0173bea122a06318f7987b4987",
+  "source_freeze_sha256": "5d7d2ebb909bf04fb2def7043b8ee10a9253979712210bc95bc549d2716940c1",
+  "source_files": 966,
+  "declared_module_expected_cases": {
+    "tests/unit/risk/test_r10_replay_context.py": 42,
+    "tests/unit/ctl/test_native_risk_config_source.py": 35,
+    "tests/unit/ctl/test_paper_fee_wiring.py": 28,
+    "tests/unit/ctl/test_stage_a_wiring.py": 26,
+    "tests/unit/ctl/test_paper_config_wiring.py": 119
+  },
+  "total_expected_cases": 250,
+  "syntax": "AST and compile syntax only, no execution",
+  "stdlib_only_import_inventory": [
+    "pathlib",
+    "ast",
+    "hashlib",
+    "json",
+    "re",
+    "shlex",
+    "subprocess"
+  ],
+  "checks": "Exact966 launch bytes/pathset and reviewed4 hashes, ordinary whole-module pytest command, exact raw result summary and runtime, all250 actual AST cases passed/no skip/deselect, raw failures fingerprinted if any, all retained fullrun4 RED evidence unchanged",
+  "limits": "This can audit focused acceptance only; prior fullrun4 RED and full fee completion remain unresolved until a later combined full gate"
+}

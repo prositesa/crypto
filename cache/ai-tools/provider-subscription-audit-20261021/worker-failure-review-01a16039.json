@@ -1,0 +1,29 @@
+{
+  "status": "REPRODUCED_PREINSTALL_WORKER_IDENTITY_FAILURE",
+  "scope": "Same claimed provider-install continuation; local sterile immutable ARM64 image; candidate and tests unchanged; no router, account, network or vendor execution.",
+  "candidate_sha256": "720c6c31fb07131bbada7b5b75c0d77b080bd4f452bdd6e752b9d24e615a08cf",
+  "image_id": "sha256:6be338f89ab4a3dff7328ad516db6cceb970f0dbf5c1e407f4ddb125bf79445e",
+  "actual_cli_control": {
+    "receipt": "worker-preflight-diagnostic-01a16039-receipt.json",
+    "raw": "worker-preflight-diagnostic-01a16039-actual-cli.stdout.txt",
+    "injected": false,
+    "wheel_present": false,
+    "result": "JOB_STARTED followed by JOB_UNKNOWN, no result.json; worker normal exit one, zombie in un-reaped container.",
+    "implication": "Failure reproduces before any wheel acquisition or vendor execution and does not depend on the large wheel."
+  },
+  "diagnostic_trace": {
+    "receipt": "worker-identity-diagnostic-01a16039-receipt.json",
+    "raw": "worker-identity-diagnostic-01a16039-traced-launcher.stdout.txt",
+    "acceptance_evidence": false,
+    "injections": "Separate parent import/launcher callback, captured child streams, runpy child exception-only tracing wrapper; exact candidate source unchanged.",
+    "first_exception": {"line": 940, "type": "InstallError"},
+    "source_operation": "run_staged_job compares worker metadata against process_identity(os.getpid()) before entering its protected installation try.",
+    "expected_identity": {"pid": 8, "uid": 1000, "start_ticks": 55214, "pgid": 8, "sid": 8, "boot_id": "faca55b9-bccd-4f1d-9cea-8cf689fbc737"},
+    "actual_identity": {"pid": 8, "uid": 1000, "start_ticks": 55214, "pgid": 8, "sid": 0, "boot_id": "faca55b9-bccd-4f1d-9cea-8cf689fbc737"},
+    "different_fields": ["sid"],
+    "causal_limit": "This proves the expected/current proc-derived session identity mismatch in the sterile emulated fixture. It does not yet prove getsid syscall behavior or authorize weakening ownership checks."
+  },
+  "meaningful_regression": "Real detached CLI in a sterile default-home Linux container, deliberately missing staged wheel, must retain a terminal JOB_FAILED/FileNotFoundError with unchanged HOME and zero vendor execution. This exercises the real Popen, /proc identity and worker entry boundary omitted by mocked unit lifecycle tests.",
+  "recommended_next_step": "Compare fixed known-PID os.getsid(pid)/os.getpgid(pid) against proc-derived values locally; root owns any source fix. Keep all ownership requirements and UNKNOWN honesty, then prove real missing-wheel and full official-wheel lifecycle separately.",
+  "not_claimed": ["Router installation", "Account authentication", "Model success", "Successful full vendor lifecycle", "Acceptance from traced diagnostic"]
+}

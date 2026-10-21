@@ -1,0 +1,51 @@
+{
+  "schema": "same-r11-minimum-query-exact-four-actual-adoption-v1",
+  "published_claim_head": "54ea5db4ce17b84b04dad1ace275ea90a4469858",
+  "deliberate_published_doc_adjustments": {
+    "docs/HANDOFF.md": {
+      "old_focused_freeze_sha256": "ecfb4d092fca1b90b910afbb475f941c0e8de1c612ae0d4ae50b41f7fa5de84d",
+      "published_actual_sha256": "9862add236a4985c49a5b6d63f004f37b5dad816d3cff62c28d4f1fbe8582aaa",
+      "published_git_blob_sha256": "9862add236a4985c49a5b6d63f004f37b5dad816d3cff62c28d4f1fbe8582aaa",
+      "normalized_exact_published": true
+    },
+    "docs/research/ai-providers.md": {
+      "old_focused_freeze_sha256": "22b15711383bee421dcd7a2ad931b550e1e6832c454f9d5c327a2ccc646a517a",
+      "published_actual_sha256": "c3b3327363881915d62494ca0b55dc0f6d53b76a318257294180422e9dc27653",
+      "published_git_blob_sha256": "c3b3327363881915d62494ca0b55dc0f6d53b76a318257294180422e9dc27653",
+      "normalized_exact_published": true,
+      "published_change_commit": "22d7939efa0e6758a173c2f1529a624272c9bf5f"
+    },
+    "docs/spec/readme-answers.md": {
+      "old_focused_freeze_sha256": "eef45b25af6f06829f82cd0fd7c833bc5de4fed055579477023f559de7d27d9d",
+      "published_actual_sha256": "163b320da3cc612bec0ea7a0ca1744aaef9be5cf0450557f1b00265ef6eba2f0",
+      "published_git_blob_sha256": "163b320da3cc612bec0ea7a0ca1744aaef9be5cf0450557f1b00265ef6eba2f0",
+      "normalized_exact_published": true
+    }
+  },
+  "paths": {
+    "src/trader/risk/engine.py": {
+      "before": "c06ff8b2ab5e89253960c7cac2f7b0e7fc49593f71620fed7458a0d16595cac5",
+      "after": "73ed3390bc04c9dbac6602e1f6d6e5151b46e120871ff9e48369ab94cdc6c2d3",
+      "candidate": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R11\\resume-20261019\\minimum-feasibility-v1\\candidates-v1\\src\\trader\\risk\\engine.py"
+    },
+    "src/trader_domain/risk_evaluate.py": {
+      "before": "cedc2115362cd350673d09764bec44df57d3e279987062ff98c6ac7f1c8e8f39",
+      "after": "8e8976c6832059879ac988cd1ca61a615741660320759edc036c77a12d216a52",
+      "candidate": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R11\\resume-20261019\\minimum-feasibility-v1\\candidates-v1\\src\\trader_domain\\risk_evaluate.py"
+    },
+    "src/trader_domain/risk_verify.py": {
+      "before": "209bbb7ab4034dc92526143eedc36b216c5417713c5b5623750a38849a6ea775",
+      "after": "7ad35e6ff3fe2f84925247f302fede16ff81559349962662b2e724eb61c1feb2",
+      "candidate": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R11\\resume-20261019\\minimum-feasibility-v1\\candidates-v1\\src\\trader_domain\\risk_verify.py"
+    },
+    "tests/unit/risk/test_engine_feasibility.py": {
+      "before": null,
+      "after": "08305dcfc94f62788286e1555b45e1444c9bbbf4be1a7a62f6556771b2e453e1",
+      "candidate": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R11\\resume-20261019\\minimum-feasibility-v1\\test-candidates-v3\\tests\\unit\\risk\\test_engine_feasibility.py"
+    }
+  },
+  "independent_review_sha256": "1dc84326032e2dbad3517f08214de84b083ed19453467d8d1a31f67203e9ffa1",
+  "claim_preimages_sha256": "71b18a5d87b35566cbfae8ea4b3c1296f0885bfbdc7740b5435bb5acd599898c",
+  "runtime_or_gate_claim": false,
+  "whole_gate_state": "StageA fullRED retained; pending ONE combined StageA+loopback+minimum fullgate"
+}

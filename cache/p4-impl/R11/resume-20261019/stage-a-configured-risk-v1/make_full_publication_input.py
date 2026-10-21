@@ -23,6 +23,7 @@ paths += [HERE / p for p in [
     'independent-focused-review-01a15df5-run0001-RED.json',
     'fullgate-before.json', 'full-gate-root-audit-run0002.json',
     'independent-fullgate-review-01a15df5-run0002.json',
+    'live-timing-observation-01a15df5.json',
     'full-green-checkpoint-next-claim-receipt.json',
 ]]
 paths += [ROOT / '.cache/linux-gate/R11-STAGE-A-CONFIG' / run / p

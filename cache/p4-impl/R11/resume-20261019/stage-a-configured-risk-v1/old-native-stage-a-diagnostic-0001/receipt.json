@@ -1,0 +1,55 @@
+{
+  "schema": "same-r11-offline-actual-old-stage-a-config-gap-diagnostic-v1",
+  "scope": "One original genuine StageA fixture, finite same-scalar mutation restored in isolated memory; no source repair or test/economic oracle substitution.",
+  "freeze_sha256": "bc4fd9aa3b379837bb9abe83ec64f15b4dab0a34ccb4acd7ee1b41672246f859",
+  "source_files": 966,
+  "all966_source_bytes_exact_before_after": true,
+  "image": "trader-linux-test:c4c2f8cdce5c",
+  "image_key": "c4c2f8cdce5c",
+  "network": false,
+  "host_default_network_run_cli_used": false,
+  "no_added_container_env": true,
+  "container_exit": 0,
+  "timed_out": false,
+  "gate_result": {
+    "started_utc": "2026-10-21T14:33:56.144806+00:00",
+    "machine": "x86_64",
+    "python": "3.14.8",
+    "max_rss_kib": 120436,
+    "steps": {
+      "snapshot": {
+        "exit": 0,
+        "seconds": 9.7,
+        "tail": "{\"files\": 967, \"directories\": 114, \"skipped\": 0}",
+        "files": 967,
+        "directories": 114,
+        "skipped": 0
+      },
+      "install": {
+        "exit": 0,
+        "seconds": 3.0,
+        "tail": ""
+      },
+      "run": {
+        "exit": 0,
+        "seconds": 5.4,
+        "tail": ""
+      }
+    }
+  },
+  "raw_log_sha256": "310f417c4e2851d121ee7ec51c5b6f59e686d59b42e08494e950d8ed88779e8a",
+  "diagnostic_markers": 1,
+  "diagnostic": {
+    "actual_old_StageA_accepted_same_unpublished_mutation": true,
+    "additional_transport_requests_or_stream_connections": false,
+    "both_original_scalar_objects_restored_and_guarded_reader_available": true,
+    "consumed_method_and_derived_model_match": true,
+    "fixture": "original tests.unit.ctl.test_stage_a_wiring._world",
+    "fixture_initializes_only_in_memory_PAPER_genesis_config": true,
+    "genuine_native_factory_with_synthetic_HTTP_and_actual_SystemClock": true,
+    "guarded_reader_refused_mutated_original_and_active_methods": true,
+    "order_evaluation_or_order_commit_after_fixture_creation": false,
+    "root_identity_preserved_during_read_diagnostic": true,
+    "source_or_test_file_edit_or_pytest_execution": false
+  }
+}

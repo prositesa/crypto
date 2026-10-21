@@ -1,0 +1,29 @@
+{
+  "schema": "same-r11-offline-old-source-diagnostic-independent-source-review-v1",
+  "reviewer": "/root/r11_next_review",
+  "status": "CLEAR SOURCE ONLY; no runtime result or bypass reproduction claimed",
+  "candidate": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R11\\resume-20261019\\stage-a-configured-risk-v1\\diagnose_old_source_01a15df5.py",
+  "candidate_sha256": "95ace037584b42308232aa2d572aa40253d580a761e19296eb10c3793880d73a",
+  "host_child_AST_parse": "PASS",
+  "actual_reviewed_source_pins": {
+    "tests/unit/ctl/test_stage_a_wiring.py": "55bce08d75627e8ccb7a0e8c3a7be7ad0b1be54c3932ec263feced4729f0f90c",
+    "tests/unit/risk/test_memory_store.py": "f58aeaae2a422c0894e1c386a980c2c16d145a63d064f14f27777354c7c1e355",
+    "src/trader_domain/risk_limits.py": "67ffd669c24d352152420513623a8b2ff74fc5a54d23ab6b6ad69f562e8a83d7",
+    "src/trader/admin/ctl/market_source.py": "3f6de276a399fd2563637d72e8bcd037c3b36ab8e2a0ef8aa16e5f2bce3793a6",
+    "src/trader/risk/stage_a.py": "f82407c3e5829073785ff984d5df3ec36be3261af67c4965ffc81075812daeb5",
+    "src/trader/risk/paper_config.py": "216e886dc2d2f8dcfa1c9324e9f296869b7f70a43a9ce3feb5c7a517d22720a9",
+    "scripts/linux_gate.py": "314d7a54d0ac41793e4ded2a8e54b7527b389dfec9262c6a77f9f51da75fc4b8"
+  },
+  "checked": [
+    "Existing image only; explicit ContainerSpec network=False and create_args network none, no added env. Ordinary original snapshot/install; no gate CLI default network route.",
+    "Original _world uses real SystemClock with synthetic HTTP/FakeStreamTransport; local PAPER genesis/config and loaded candles precede request/root baseline. world.intent uses raw-case construction only, no evaluation/commit.",
+    "kelly_recent_trades is Count=StrictInt ge1; original int+1 remains valid. Both actual registered and active method copies are changed coherently; guarded getter positive first, then must refuse.",
+    "Actual old _configuration1075 compares mutable selected methods by equality; _method75 revalidates/copies changed scalars. This is a concrete coherent-private-mutation source-link concern, not a claim that a public object authenticates native method custody.",
+    "Same original scalar objects restored in finally, guarded getter positive after restoration, exact root retained, no extra HTTP/stream calls after fixture construction.",
+    "All966 tracked+new-source byte pins checked before/after. No product/file/test/oracle change or pytest/order execution by reviewer."
+  ],
+  "nonblocking_note": "Header mentions _runtime fixture while actual original child calls _world; source/API/receipt explicitly name _world.",
+  "execution_boundary": "Root may execute once as explicitly reviewed. Real clock closure/preemption/source availability failure remains honest diagnostic failure; do not change time/oracles or silently retry to manufacture the expected gap. This is not full-gate or R11 acceptance.",
+  "runtime_or_test_execution_by_reviewer": false,
+  "tracked_edits": false
+}

@@ -11,7 +11,7 @@ def _actual_producer_storage(
     return binding, cast("dict[str, object]", storage)
 
 
-def test_actual_finalized_builder_is_historical_active_model_not_initial_execution_receipt() -> None:
+def test_actual_finalized_builder_keeps_active_historical_fee_model() -> None:
     runtime = _runtime()
     owner = runtime.configuration
     assert owner is not None
@@ -100,7 +100,8 @@ def test_retained_model_keeps_every_other_actual_native_link_strict(name: str) -
     baseline = owner.fee_rates(BTC)
     assert baseline is not None
     assert custody._binding_current(binding, retained_model=True)
-    assert storage["alive"] is False and storage["stage"] == "ENDED"
+    assert storage["alive"] is False
+    assert storage["stage"] == "ENDED"
     original, foreign_actual = storage[name], other_storage[name]
     assert foreign_actual is not original
     root = runtime.clock_bundle.repository._capture_root()

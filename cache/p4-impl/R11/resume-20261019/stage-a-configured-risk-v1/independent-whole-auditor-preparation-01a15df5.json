@@ -1,0 +1,47 @@
+{
+  "schema": "same-r11-stage-a-whole-auditor-preparation-v1",
+  "files": {
+    "audit_full_run0002_01a15df5.py": {
+      "sha256": "a16995b3ec7edf189a86392d53e2838e76560c3e2a7b40d75c3d87de0a38c272",
+      "syntax": "AST+compile PASS",
+      "stdlib_only_imports": [
+        "argparse",
+        "ast",
+        "collections",
+        "datetime",
+        "hashlib",
+        "json",
+        "pathlib",
+        "re",
+        "subprocess"
+      ]
+    },
+    "observe_full_freeze_01a15df5.py": {
+      "sha256": "909d1e5cf8e4d8ae13c801afccf19a0c50c9635a6f8467ecd98cb67fba68fa9a",
+      "syntax": "AST+compile PASS",
+      "stdlib_only_imports": [
+        "argparse",
+        "datetime",
+        "hashlib",
+        "json",
+        "pathlib",
+        "subprocess"
+      ]
+    }
+  },
+  "full_auditor_main_executed": false,
+  "raw_run0002_read": false,
+  "root_completion_signal_required_before_full_audit": true,
+  "independent_expected_passing_each_leg": 24013,
+  "derivation": "accepted full0006 23992+21 new StageA controls; old26 to new47",
+  "expected_original_failures_each_leg": {
+    "collect": 3,
+    "failed": 5
+  },
+  "expected_original_mypy": 6,
+  "expected_skipped_each_leg": 115,
+  "expected_deselected_each_leg": 0,
+  "tracked_edits": false,
+  "observation_sha256": "a0965ae3c6348d402e1077401432c1b1f66d08bf858db91b4bc9df3dedf3b24e",
+  "fresh_source_freeze_sha256": "733207bb761969425817241f1bcb2047aa00e8dfc66091ef491464637092291b"
+}

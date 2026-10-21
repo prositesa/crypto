@@ -1,0 +1,20 @@
+{
+  "schema": "same-r11-stage-a-fullgate-freeze-independent-observation-v1",
+  "reviewer": "/root/fee_source_review",
+  "scope": "Stdlib read/hash and read-only git only; no test/product imports or execution, live log reads, test rerun or tracked edits.",
+  "run": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\linux-gate\\R11-STAGE-A-CONFIG\\run-0002",
+  "freeze_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R11\\resume-20261019\\stage-a-configured-risk-v1\\fullgate-before.json",
+  "freeze_sha256": "733207bb761969425817241f1bcb2047aa00e8dfc66091ef491464637092291b",
+  "freeze_files": 966,
+  "freeze_last_write_ns": 1792595114131035300,
+  "freeze_last_write_utc": "2026-10-21T15:05:14.131035300Z",
+  "head": "80d20e10204942ec4958613e7b39e5907bbd1a4f",
+  "origin": "80d20e10204942ec4958613e7b39e5907bbd1a4f",
+  "all966_exact_at_observation": true,
+  "gate_source_sha256": "314d7a54d0ac41793e4ded2a8e54b7527b389dfec9262c6a77f9f51da75fc4b8",
+  "root_reported_freeze_exit0_awaited_before_host_launch": true,
+  "host_process_barrier_independently_observed": false,
+  "root_report_source": "Root coordination message reports explicitly awaiting freeze terminal exit0 before launching gate exec18891; this observer does not independently inspect host process ordering.",
+  "observed_at_utc": "2026-10-21T15:06:47.888850+00:00",
+  "boundary": "Filesystem mtime will be compared with raw pre-snapshot software UTC after gate completion under the ordinary shared-host UTC assumption. No Docker daemon timing telemetry or universal concurrent-writer exclusion is claimed."
+}

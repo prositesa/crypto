@@ -7,7 +7,7 @@ root = Path(__file__).resolve().parent
 path = Path('C:/Users/NSDAA/.claude/projects/C--Users-NSDAA-CRYPTO/memory/project_ai-trader-desktop.md')
 data = path.read_bytes()
 marker = b'CURRENT 2026-10-21 ALL-PROVIDER RECHECK Codex01a15df5/win-naji:'
-assert marker not in data, 'Preserve prior checkpoint; inspect and update deliberately'
+assert data.count(marker) <= 1, 'Ambiguous prior checkpoint; inspect before editing'
 receipt_path = root / 'router-install-readback-attempt3.json'
 if not receipt_path.exists():
     receipt_path = root / 'router-install-readback-attempt2.json'
@@ -61,6 +61,17 @@ foundexactb3script butnoacceptedprefix. Causeunproven. Ownscriptentry/destinatio
 andbothafterrefs thenchangedONLYtofixedinstall_verified_dsh_v3.py, preservingall
 priorentries/settings, sourcebytes/tests/limits; newmanifest34111e18. No genericold
 installer/profile removed. Need latestselectedstagedattempt2/raw and readbackattempt3.
+Watch208 actuallydeployedv3script butstagedafterhitDeadlineExpired inwheel-extract;
+bothreadbacks2/3foundexactb3script andnoacceptedprefix. Own2entrieswithdrawnagain,
+originalmanifest5801bytesexact. NEXT CACHEv4 opsjob only: normaldeploylaunch returns
+JOB_STARTED, notinstalled; fixedprivatejobdir/sourcev4, INSTALL900 then normalCHECK90
+sequentialalarms, priornormal90/child15+20/vendorbytes/transaction/productlimitsunchanged.
+Need exclusiveonce-onlyjob, source+processidentity, boundedatomicterminalreceipt,
+UNKNOWNifnoauthenticatedworker/terminal, noautomaticstaletakeover. Rootwillrequire
+newmeaningfuljobtests, LinuxactualasyncCLIproof+peerreviews before2entryactivation,
+thenread-onlyrouterjobstatus+verifiedterminalreceipt. No account/modelcall authorized
+bythisstep. Usercurrent-statusquestion answered: onlyhistoricalactualClaude/agy/Grok;
+sixexecutables≠current100percent account/model readiness; DeepSeekstillnotaccepted.
 STATUS_PLACEHOLDER
 Future isolated trader-brain/perUID adapter, supported user-device login (current router
 forwarding disabled), entitlement/free-only billing, schema/tools/quota/cancellation/
@@ -71,9 +82,16 @@ R11 exact4source claim remains ON HOLD per user's unsure/wait answer; no takeove
 '''.replace('STATUS_PLACEHOLDER', status)
 nl = b'\r\n' if b'\r\n' in data else b'\n'
 added = note.replace('\n', nl.decode()).encode()
-path.write_bytes(data + added)
+if marker in data:
+    start = data.index(marker)
+    footer = b"R11 exact4source claim remains ON HOLD per user's unsure/wait answer; no takeover there." + nl
+    end = data.index(footer, start) + len(footer)
+    updated = data[:start] + added.lstrip(b'\r\n') + data[end:]
+else:
+    updated = data + added
+path.write_bytes(updated)
 (root / 'existing-memory-update-receipt.json').write_text(json.dumps({
     'path': str(path), 'preimage_sha256': hashlib.sha256(data).hexdigest(),
-    'after_sha256': hashlib.sha256(data+added).hexdigest(), 'prior_bytes_preserved_as_prefix': True,
+    'after_sha256': hashlib.sha256(updated).hexdigest(), 'unrelated_prior_bytes_preserved': True,
     'router_status': status}, indent=2) + '\n')
 print(status)

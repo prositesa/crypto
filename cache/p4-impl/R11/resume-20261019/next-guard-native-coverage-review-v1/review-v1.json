@@ -1,0 +1,99 @@
+{
+  "schema": "initial-guard-native-source-coverage-review/v1",
+  "at": "2026-10-21T01:12:17.502Z",
+  "status": "MEANINGFUL_FINITE_COVERAGE_WITH_EXPLICIT_GAPS",
+  "scope": "Read-only source review, not a runtime/collection result. Parent owns actual795PASS/1FAIL and corrected validfixture followup.",
+  "nativeTest": {
+    "path": "tests/unit/ctl/test_paper_guard_wiring.py",
+    "sha256": "20f9e202d804c370d73af440e2d4175ee4a064c688da0d33e78d2ba5db893da7",
+    "bytes": 26871
+  },
+  "contract": {
+    "apiSha256": "25a3d5d9040a39b7f5bf9046d127094a2f049daa9ee21df18fe641e8cbce4d3e",
+    "engineeringAmendmentSha256": "7d9b3977c1dc5cfe2c705eefaf915db50cd36909c929d6d0022fd244be3a02df"
+  },
+  "covered": [
+    {
+      "area": "Genuine native custody and finite profile",
+      "nodes": [
+        "test_actual_native_guard_keeps_distinct_caps_steps_config_and_account_time",
+        "test_actual_local_hash_excludes_event_and_working_caps_but_includes_selected_liquidity"
+      ],
+      "meaning": "Real exact SystemClock/owned factory+genesis/config for PAPER and SIMULATION; independent complete profile/hash/flat arithmetic,original account time,no LIVE/consent claim,positive facts/ceilings protocols,borrowed transport open."
+    },
+    {
+      "area": "Unsupported clock and public compatibility",
+      "node": "test_old_runtime_signature_and_actual_manual_clock_do_not_fabricate_guard_time",
+      "meaning": "Original3-field Runtime constructor preserved; actual ManualClock native flow explicitly unavailable/no synthetic event or positive source."
+    },
+    {
+      "area": "Currentness and configuration close",
+      "nodes": [
+        "test_current_financial_and_config_changes_fail_closed_without_erasing_history",
+        "test_fresh_active_guard_becomes_unavailable_when_only_configuration_closes"
+      ],
+      "meaning": "Clock invalidation retains historical ACTIVE; financial mutation refuses; independent fresh ACTIVE->configclose yieldsCONFIG_CLOSED with facts/ceilings refusal,old activation and every financial/guard child preserved."
+    },
+    {
+      "area": "Whole-Root CAS and original financial predecessor",
+      "nodes": [
+        "test_actual_publication_after_guard_prepare_preserves_the_winner_and_refuses_rebase",
+        "test_actual_financial_commit_before_guard_registration_cannot_reanchor_flat_history"
+      ],
+      "meaning": "Genuine clock/financial/configclose controls after original preparation, no rebase; ledger/cash/states/market/config winner identities retained; separate financial commit before registration refuses reanchor."
+    },
+    {
+      "area": "Named preflight and inner-binding mutations",
+      "nodes": [
+        "test_real_loader_return_cannot_donate_guard_implementation_before_callbacks",
+        "test_original_guard_prepare_rejects_mutated_inner_evidence_without_donor_call"
+      ],
+      "meaning": "Seven original-loader-return guards before bundle/HTTP/donor; six load/cutset/profileevent/map/ownerdispatch/field mutations after actual prepare fail closed. Not an exhaustive generic object-tampering claim."
+    },
+    {
+      "area": "Historical copy, close and contender",
+      "nodes": [
+        "test_historical_duplicate_and_sticky_close_use_no_current_source_or_factory",
+        "test_each_outward_owned_guard_graph_is_detached_from_source_and_historical_copies",
+        "test_same_owner_reentrant_contender_does_not_retire_the_original_attempt"
+      ],
+      "meaning": "No source/time/factory during history; eight owned outward graphs detached; sticky close/duplicate/reload; reentrant contender preserves original attempt/root. Not thread or zero-collaborator-read proof."
+    }
+  ],
+  "boundedOriginalCoverageGaps": [
+    {
+      "id": "close-before-CAS",
+      "meaning": "Own guard close winning after prepare/before first install is not covered by configclose race or after-ACTIVE sticky close.",
+      "candidate": "Use original prepare return observer,actual owner.close,assert exact CLOSED winner remains/no activation/retry/reopen; no donated Root."
+    },
+    {
+      "id": "market-only-CAS/currentness",
+      "meaning": "Original API explicitly includes market sibling races/currentness. Current3 race parameters do not actually mutate market; asserting unchanged market identity is not that control.",
+      "candidate": "Only actual existing same-bundle native market binding/control is acceptable. No manually donated Root/market frame/completion, no clock migration/background lifecycle expansion."
+    },
+    {
+      "id": "inherited-initializer-shadow",
+      "meaning": "Current7 donor cases do not directly inject own __init__ into GuardOrigin/_Input. The invalid own-field table import previously exposed this boundary.",
+      "candidate": "After genuine original loader return,inject class shadow with zero-donor/no bundle/noHTTP assertions. Preserve held BaseModel initializer and both absence fences."
+    }
+  ],
+  "originalBroaderDebt": [
+    "Full R11 ENTRY/LIVE/FeeSource/effective18P/real canary/consent/current signing integration remain outside this finite local offline guard.",
+    "No thread-concurrency/exactABA/durability proof from the synchronous reentrant observer.",
+    "No generic private Enum/Pydantic hierarchy/function-code/process-memory rewrite proof."
+  ],
+  "fixtureCorrection": {
+    "beforeSha256": "96d902a9a479a4a8f22feb3650fe41f5947a66d9151098c82119cc8829aafad6",
+    "afterSha256": "20f9e202d804c370d73af440e2d4175ee4a064c688da0d33e78d2ba5db893da7",
+    "onlyLiteral": "0.006 ->0.004",
+    "reverseSourceExact": true,
+    "reason": "Working cap0.006 exceeds original quarterly/COIN-M delivery0.005, so realConfigError is correct.0.004 is a valid tightening and preserves hash exclusion comparison without altering productlimits.",
+    "originalAssertionsUnchanged": true
+  },
+  "notPerformed": [
+    "No test imports/collection/runtime",
+    "No edits to actual source/tests/docs/memory",
+    "No Git/SYNC or added gates/limits/paths"
+  ],
+  "featureAccepted": false
+}

@@ -28,6 +28,7 @@ from pathlib import Path, PurePosixPath
 URL = "https://files.pythonhosted.org/packages/2e/36/dd6d86ab8e4dd4ec2b3ed09ccb3bb28864d86c4e1c31189f7753bd0c07c6/deepseek_harness_runtime_bin-0.2.1rc2-py3-none-manylinux_2_28_aarch64.whl"
 WHEEL_SIZE = 96833408
 WHEEL_SHA = "71ed869e3e9a0e3ea398521730889d2d7e154767834165f1553755818e3f2a78"
+WHEEL_NAME = "deepseek_harness_runtime_bin-0.2.1rc2-py3-none-manylinux_2_28_aarch64.whl"
 VERSION = "0.2.1-rc.2"
 PREFIX_NAME = "dsh-0.2.1-rc.2"
 BINARY = "deepseek_harness_runtime/runtime/deepseek-harness-sdk-runtime-linux-arm64"
@@ -138,6 +139,16 @@ class Deadline:
     def __init__(self, seconds=90.0, clock=time.monotonic):
         self.clock = clock
         self.end = clock() + seconds
+        self.started = self.end - seconds
+        self.phase_id = "start"
+        self.phases = []
+
+    def phase(self, identifier):
+        self.remaining()
+        self.phase_id = identifier
+        self.phases.append(
+            {"phase": identifier, "elapsed_seconds": round(self.clock() - self.started, 3)}
+        )
 
     def remaining(self, cap=None):
         result = self.end - self.clock()
@@ -211,6 +222,40 @@ def download(spec, target, deadline):
                 output.write(block)
         if count != spec.size:
             raise InstallError("truncated download")
+
+
+def copy_staged(home, spec, target, deadline):
+    """Copy the one fixed public wheel path, never arbitrary caller paths or links."""
+    parent = home / "ai-setup"
+    require_directory(parent, create=False)
+    source = parent / WHEEL_NAME
+    if not stat.S_ISREG(source.lstat().st_mode):
+        raise InstallError("staged wheel must be a regular non-symlink file")
+    descriptor = os.open(
+        source, os.O_RDONLY | getattr(os, "O_NOFOLLOW", 0) | getattr(os, "O_NONBLOCK", 0)
+    )
+    with os.fdopen(descriptor, "rb") as stream:
+        before = os.fstat(stream.fileno())
+        if not stat.S_ISREG(before.st_mode) or before.st_size != spec.size:
+            raise InstallError("staged wheel file type/size mismatch")
+        count = 0
+        value = hashlib.sha256()
+        with target.open("xb") as output:
+            while block := stream.read(min(1024 * 1024, spec.size - count + 1)):
+                deadline.remaining()
+                count += len(block)
+                if count > spec.size:
+                    raise InstallError("staged wheel exceeds pinned size")
+                value.update(block)
+                output.write(block)
+        after = os.fstat(stream.fileno())
+        if (
+            count != spec.size
+            or value.hexdigest() != spec.sha256
+            or not os.path.samestat(before, after)
+            or after.st_size != spec.size
+        ):
+            raise InstallError("staged wheel changed or hash mismatched")
 
 
 def extract(spec, wheel, destination, deadline):
@@ -455,6 +500,7 @@ def require_directory(path, *, create=True):
 
 
 def check_installed(home, *, spec, deadline, runner=child_run, host_check=platform_check):
+    deadline.phase("platform")
     host = host_check()
     prefix = home / ".local/opt" / PREFIX_NAME
     launcher = home / ".local/bin/dsh"
@@ -463,9 +509,12 @@ def check_installed(home, *, spec, deadline, runner=child_run, host_check=platfo
     for path in (home / ".local", prefix.parent, launcher.parent):
         if path.is_symlink():
             raise InstallError("symlinked installation parent refused")
+    deadline.phase("readback-before-checks")
     readback(prefix, launcher, spec, deadline)
     with tempfile.TemporaryDirectory(prefix="dsh-check-") as temporary:
+        deadline.phase("vendor-version-help")
         receipts = smoke(prefix, Path(temporary), deadline, runner)
+    deadline.phase("final-readback")
     actual_launcher_hash = readback(prefix, launcher, spec, deadline)
     return {
         "status": "verified",
@@ -507,6 +556,7 @@ def install(
     publisher=no_replace,
     after_publish=lambda: None,
 ):
+    deadline.phase("platform")
     host_check()
     require_directory(home)
     opt, bindir = home / ".local/opt", home / ".local/bin"
@@ -526,21 +576,26 @@ def install(
             stage = Path(temporary)
             wheel, payload = stage / "runtime.whl", stage / "payload"
             payload.mkdir(mode=0o700)
+            deadline.phase("wheel-acquire")
             downloader(spec, wheel, deadline)
             deadline.remaining()
+            deadline.phase("wheel-extract")
             extract(spec, wheel, payload, deadline)
             scratch = stage / "probe"
             scratch.mkdir()
+            deadline.phase("vendor-version-help")
             checks = smoke(payload, scratch, deadline, runner)
             (payload / MARKER).write_text(
                 json.dumps(manifest(spec), sort_keys=True) + "\n", encoding="utf-8"
             )
             deadline.remaining()
+            deadline.phase("prefix-publish")
             identity = payload.stat()
             published = True
             publisher(payload, prefix)
             after_publish()
             deadline.remaining()
+            deadline.phase("launcher-publish")
             temporary_launcher = stage / "launcher"
             temporary_launcher.write_bytes(launcher_bytes(prefix))
             temporary_launcher.chmod(0o755)
@@ -550,6 +605,7 @@ def install(
             os.link(temporary_launcher, launcher)
             deadline.remaining()
             # Readback verifies every installed byte after publication.
+            deadline.phase("final-readback")
             actual_launcher_hash = readback(prefix, launcher, spec, deadline)
             return {
                 "status": "installed",
@@ -573,9 +629,11 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     options = parser.add_mutually_exclusive_group(required=True)
     options.add_argument("--install", action="store_true")
+    options.add_argument("--install-staged", action="store_true")
     options.add_argument("--check-installed", action="store_true")
     options.add_argument("--self-check", action="store_true")
     arguments = parser.parse_args()
+    deadline = None
     try:
         with hard_deadline() as deadline:
             spec = Spec(URL, WHEEL_SIZE, WHEEL_SHA, FILES)
@@ -590,8 +648,18 @@ def main():
                     "members": len(FILES),
                 }
             else:
-                operation = install if arguments.install else check_installed
-                result = operation(Path.home(), spec=spec, deadline=deadline)
+                home = Path.home()
+                if arguments.install_staged:
+
+                    def staged(spec, target, budget):
+                        copy_staged(home, spec, target, budget)
+
+                    result = install(home, spec=spec, deadline=deadline, downloader=staged)
+                else:
+                    operation = install if arguments.install else check_installed
+                    result = operation(home, spec=spec, deadline=deadline)
+            result["phases"] = deadline.phases
+            result["elapsed_seconds"] = round(deadline.clock() - deadline.started, 3)
             print(json.dumps(result, sort_keys=True))
     except (
         InstallError,
@@ -601,7 +669,19 @@ def main():
         subprocess.SubprocessError,
     ) as error:
         # Error class only: never echo environment, credentials, or subprocess text.
-        print(json.dumps({"status": "failed", "error": type(error).__name__}))
+        print(
+            json.dumps(
+                {
+                    "status": "failed",
+                    "error": type(error).__name__,
+                    "phase": deadline.phase_id if deadline is not None else "start",
+                    "phases": deadline.phases if deadline is not None else [],
+                    "elapsed_seconds": round(deadline.clock() - deadline.started, 3)
+                    if deadline is not None
+                    else 0,
+                }
+            )
+        )
         return 1
     return 0
 

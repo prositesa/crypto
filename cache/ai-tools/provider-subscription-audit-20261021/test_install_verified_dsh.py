@@ -591,6 +591,91 @@ class InstallerTests(unittest.TestCase):
                 installer.download(spec, self.root / "expired", installer.Deadline(-1))
             opener.return_value.open.assert_not_called()
 
+    def staged_wheel(self):
+        path = self.home / "ai-setup" / installer.WHEEL_NAME
+        path.parent.mkdir(exist_ok=True)
+        shutil.copyfile(self.wheel, path)
+        return path
+
+    def install_staged(self):
+        return self.install(
+            downloader=lambda spec, target, deadline: installer.copy_staged(
+                self.home, spec, target, deadline
+            )
+        )
+
+    def test_actual_staged_copy_installs_without_network_and_preserves_source(self):
+        source = self.staged_wheel()
+        original = source.read_bytes()
+        with patch.object(installer.urllib.request, "build_opener") as network:
+            result = self.install_staged()
+        self.assertEqual(result["status"], "installed")
+        self.assertEqual(source.read_bytes(), original)
+        self.assertEqual(self.downloads, [])
+        network.assert_not_called()
+        self.assertEqual(self.check()["status"], "verified")
+
+    def test_staged_missing_file_refuses_without_network_or_publish(self):
+        with patch.object(installer.urllib.request, "build_opener") as network:
+            with self.assertRaises(FileNotFoundError):
+                self.install_staged()
+        network.assert_not_called()
+        self.assertEqual(self.calls, [])
+        self.assert_unpublished()
+
+    def test_staged_truncated_and_larger_file_refuse_before_checks(self):
+        for suffix in (-1, 1):
+            with self.subTest(size_delta=suffix):
+                source = self.staged_wheel()
+                original = source.read_bytes()
+                source.write_bytes(original[:-1] if suffix < 0 else original + b"x")
+                with self.assertRaises(installer.InstallError):
+                    self.install_staged()
+                self.assertEqual(source.stat().st_size, len(original) + suffix)
+                self.assertEqual(self.calls, [])
+                self.assert_unpublished()
+
+    def test_staged_same_size_bad_hash_refuses_and_preserves_input(self):
+        source = self.staged_wheel()
+        original = source.read_bytes()
+        modified = bytes([original[0] ^ 1]) + original[1:]
+        source.write_bytes(modified)
+        with self.assertRaises(installer.InstallError):
+            self.install_staged()
+        self.assertEqual(source.read_bytes(), modified)
+        self.assertEqual(self.calls, [])
+        self.assert_unpublished()
+
+    @unittest.skipUnless(os.name == "posix", "real symlink semantics require POSIX")
+    def test_staged_file_and_parent_symlinks_refuse_without_reading_target(self):
+        source = self.staged_wheel()
+        source.unlink()
+        source.symlink_to(self.wheel)
+        with self.assertRaises(installer.InstallError):
+            self.install_staged()
+        source.unlink()
+        source.parent.rmdir()
+        source.parent.symlink_to(self.root, target_is_directory=True)
+        with self.assertRaises(installer.InstallError):
+            self.install_staged()
+        self.assertEqual(self.calls, [])
+        self.assert_unpublished()
+
+    def test_staged_copy_checks_budget_and_retains_phase_identifier(self):
+        self.staged_wheel()
+        now = [0.0]
+        deadline = installer.Deadline(90, clock=lambda: now[0])
+
+        def acquire(spec, target, budget):
+            now[0] = 91.0
+            installer.copy_staged(self.home, spec, target, budget)
+
+        with self.assertRaises(installer.DeadlineExpired):
+            self.install(deadline=deadline, downloader=acquire)
+        self.assertEqual(deadline.phase_id, "wheel-acquire")
+        self.assertEqual(self.calls, [])
+        self.assert_unpublished()
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)

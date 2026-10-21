@@ -1,0 +1,53 @@
+{
+  "schema": "same-r11-independent-next-configured-risk-source-recommendation-v1",
+  "status": "CACHE ONLY narrowed design review; no implementation/adoption/runtime acceptance",
+  "reviewer": "/root/r11_next_review",
+  "scope": "Read two existing memos and actual source for the narrowed no-argument risk_selection accessor. This is not independent verification of all29 policy mappings or every broader missing-producer claim in those memos. No product imports, tests, source edits or fullgate polling.",
+  "memo_pins": {
+    "native-configured-policy-next-review-01a15df5-v1.json": "6f2e675ca16c2d26838347314dff89a5daf9aff3e74c46f644bcfcbd598c48d0",
+    "next-native-configured-operands-seam-01a15df5.json": "a6d426049c9508601080bff3f81bead23cad5d8c0595fe94426aa74d17eb0482"
+  },
+  "recommendation": "Proceed to CACHE candidate for existing PaperConfigurationOwner.risk_selection()->existing PaperRiskSelection|None. A fixed-owner ACTIVE-source refusal read adds useful behavior beyond intentionally retained historical capture. It must return only a detached existing DTO; construction/equality grants no currentness or native publication authority.",
+  "actual_source_findings": [
+    {
+      "path": "src/trader_domain/paper_config.py",
+      "line": 268,
+      "finding": "Existing PaperRiskSelection already carries book, configured hard limits, method, eight controls and origins; no new record is required. Existing strict copier at1093 validates/reconstructs complete values/provenance off-lock."
+    },
+    {
+      "path": "src/trader/admin/ctl/virtual_account.py",
+      "line": 1446,
+      "finding": "Original native risk_model_storage/risk_model_guards inspect exact original RiskLimitSet/RiskMethod/FamilyLimits dictionaries and every declared scalar. NativeClockGraph adds these registration-time identities at1773; reuse them instead of a new persistent original-state guard."
+    },
+    {
+      "path": "src/trader/risk/paper_config.py",
+      "line": 674,
+      "finding": "Existing capture_risk_slots pins selection/model pointers, controls and origins but not the mutable nested Pydantic model dictionaries/leaves. The activation-payload copy therefore still needs fixed original model storage/scalar capture before copying and a late recheck; nested FamilyLimits and method EWMA are included."
+    },
+    {
+      "path": "src/trader_domain/paper_config.py",
+      "line": 848,
+      "finding": "Existing domain risk_model_storage uses held original BaseModel dictionary descriptor and fixed complete field names. Reuse existing neutral/native primitives without an app-to-admin dependency cycle or loader/validator reread."
+    },
+    {
+      "path": "src/trader/admin/ctl/market_source.py",
+      "line": 1075,
+      "finding": "PRIVATE StageA configuration helper already requires actual OwnedVirtual/ConfigActive and load/payload selected-method association. The new getter is a reusable fixed-owner full selected-risk and mutation-refusal seam, not the first active configuration check or a missing StageA method producer. Integrating/replacing this helper is separate scope."
+    },
+    {
+      "path": "src/trader_domain/risk_limits.py",
+      "line": 698,
+      "finding": "RiskMethod constants are class-C software constants. Genuine nondefault test rows must follow actual registry permissions; do not invent USER_SET method provenance to produce a nondefault oracle."
+    }
+  ],
+  "candidate_review_requirements": [
+    "Actual fixed owner/index/book, original registered native binding and same captured root/ConfigActive association; use only the existing tightly bounded retained lifecycle recognition.",
+    "Original load risk selection and active payload risk selection must match under existing exact strict copying/metadata semantics; a public equal DTO never supplies source authority.",
+    "Return full detached limits/method/control/origins, without policy defaults, clock renewal, registry/history value_json reparse, source reload or native validator execution.",
+    "No numeric fee usability dependency: configured fee1 can make fee_rates unavailable without invalidating otherwise valid selected-risk facts. Reusing structural source/activation association is compatible.",
+    "Late root/source closure, same-pointer model scalar/dictionary replacement and foreign actual associations refuse, preserve the winner and do not retry/rebase. Historical capture remains separate.",
+    "Pin any new method/helper in existing exact PaperConfigurationOwner and paper_config-module inventories. Verify full module/class AST association, not an ambiguous surrounding binding_current literal.",
+    "No history-row traversal under final publication lock, new public token/state flag, second commit route or complete policy calculator. Preserve the existing explicit private-history/arbitrary-private-write limitations."
+  ],
+  "delivery_limit": "Three concrete paths are appropriate for this accessor: existing app paper_config, existing native admin guard inventories, and one new focused native test module. Domain DTO/evaluate/verify/replay, native whole-input collector and final admission remain separate. Root must complete current fee fullgate and publish exact scope claim before any actual adoption."
+}

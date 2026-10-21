@@ -1,0 +1,107 @@
+{
+  "schema": "independent-verified-dsh-installer-source-review-v3",
+  "reviewer": "/root/fee_source_review",
+  "scope": "Source/test read, hash and AST-only review. No candidate import, rerun, download, vendor/native execution, account/profile/credential access, router contact, actual-source/shared-doc/memory or manifest edit.",
+  "status": "CLEAR_SOURCE_ONLY_FOR_FIXED_STAGED_EXTENSION",
+  "candidate": {
+    "source": "candidates-v3/install_verified_dsh.py",
+    "source_sha256": "b3e9398aa56b954a2d7563c6061f1c576f4f10618c75e385342dd5166b9079fa",
+    "source_bytes": 27332,
+    "tests": "candidates-v3/test_install_verified_dsh.py",
+    "tests_sha256": "9cbf105ca107b86742ea9acf86c5a3debb81e4da46637b64d50bf8f205aec6f2",
+    "test_bytes": 28616
+  },
+  "preserved_v2": {
+    "source_sha256": "d8add3cab479bcab78a43162c4b506b1b6eb00199aeffe8ea52b7a16e8c0984d",
+    "tests_sha256": "86dfe6c1581c8efa0f45faf71207b6b9704d071418387dcb7c135ed7e6993f8e",
+    "source_review_sha256": "b21af79b03bb8478b44a83ddb104a75cfbdbfde1bf62254d704bac8caa95a660",
+    "local_runtime_review_sha256": "163f73dbb7003eba8021f89f779f163fd73faaa7c8d3e789730e9acf247bf590",
+    "all4candidate_hashes_exact_before_after": true,
+    "original_v1_HOLD_and_v2_evidence_untouched": true
+  },
+  "independent_AST_proof": {
+    "changed_existing_top_level_definitions": [
+      "Deadline",
+      "check_installed",
+      "install",
+      "main"
+    ],
+    "new_top_level_definitions": [
+      "WHEEL_NAME constant",
+      "copy_staged"
+    ],
+    "install_and_check_AST_exact_after_removing_fixed_deadline_phase_calls": true,
+    "all_other_module_AST_exact_after_restoring_only_declared_extension": true,
+    "archive_file_pins_download_extraction_no_replace_readback_child_run_rollback_unchanged": true,
+    "all35prior_test_methods_AST_exact": true,
+    "entire_prior_test_module_AST_exact_after_removing_only8added_methods": true,
+    "added_helpers": 2,
+    "added_test_methods": 6,
+    "total_test_methods": 41
+  },
+  "staged_mode": {
+    "command": "--install-staged",
+    "fixed_input": "Path.home()/ai-setup/deepseek_harness_runtime_bin-0.2.1rc2-py3-none-manylinux_2_28_aarch64.whl",
+    "arbitrary_path_argument": false,
+    "source_validation": "Existing ancestor directories checked for symlinks; final source.lstat must be regular; Linux open uses O_NOFOLLOW|O_NONBLOCK; fstat requires regular file with exact pinned size before content read.",
+    "byte_validation": "Stream into exclusive fresh own-stage output with bounded length and exact SHA; verify source fd size/type identity; then unchanged extract rehashes whole wheel and all20 member pins.",
+    "input_wheel_size": 96833408,
+    "input_wheel_sha256": "71ed869e3e9a0e3ea398521730889d2d7e154767834165f1553755818e3f2a78",
+    "input_mutation_or_deletion_by_candidate": false,
+    "publication_and_rollback": "Unchanged v2 private stage, native no-replace prefix, no-replace launcher link, final actual source+launcher readback, inode-identity rollback.",
+    "qualification": "Rejects preexisting/static symlinks and final-component symlink substitution via O_NOFOLLOW. Not an openat-dirfd closure proving safety against universal concurrent ancestor-directory replacement; no such stronger claim."
+  },
+  "retained_limits_and_privacy": {
+    "total_alarm_seconds": 90,
+    "outer_deploy_timeout_seconds": 120,
+    "child_caps_seconds": [
+      15,
+      20
+    ],
+    "child_live_output_cap_bytes_per_stream": 16384,
+    "bounded_reap_seconds": 2,
+    "site_free_Python": "Proposed router invocation uses verified existing Python with -I -S. No source timeout relaxation.",
+    "profile_or_login_changes": false,
+    "model_tasks_or_calls": false,
+    "HOME_repointed": false,
+    "vendor_payload_changed": false
+  },
+  "phase_metadata": {
+    "output": "Fixed public phase IDs and monotonic elapsed durations only; no environment/path/account/child text.",
+    "phase_IDs": [
+      "start",
+      "platform",
+      "wheel-acquire",
+      "wheel-extract",
+      "vendor-version-help",
+      "prefix-publish",
+      "launcher-publish",
+      "readback-before-checks",
+      "final-readback"
+    ],
+    "failure_JSON": "status/error/phase precede phases history; critical phase fits sync_state last-line200character detail.",
+    "deadline_end_extended": false,
+    "diagnostic_boundary": "Prior DeadlineExpired failures and SSH-banner failures do not prove a download/network cause. New phase metadata can identify a later observed failing phase only."
+  },
+  "new_tests_review": [
+    "Real staged copy with synthetic pinned wheel and network opener forbidden; input bytes preserved.",
+    "Missing fixed file refuses with no network/child/publication.",
+    "Short/long staged file refuses before smoke and input preserved.",
+    "Same-size wrong SHA refuses with input preserved.",
+    "POSIX final-file and parent symlink cases refuse before smoke/publication.",
+    "Budget exhaustion retains wheel-acquire phase and no publication."
+  ],
+  "two_entry_deploy_review": {
+    "status": "COMPATIBLE_WITH_EXISTING_DEPLOY_SEMANTICS_WITH_EXPLICIT_LIMITS",
+    "entry_order": "Installer script first with after=verified existing Python -I -S SCRIPT --self-check; exact public wheel second with after=same Python -I -S SCRIPT --install-staged; restart:null.",
+    "local_test_requirement": "Both entries should reference the same distinct local test spec: frozen installer tests plus exact retained wheel size/SHA. All selected changed-entry tests run before deploy begins.",
+    "paths": "Remote destination parent must already exist. Wheel dst must exactly match fixed staged input under actual trader home. No direct SSH file writes.",
+    "rollback": "Generic deploy rolls back only the individual dst. Script/prefix/launcher publication remains governed by internal transaction. This is not an all-entry atomic transaction.",
+    "unchanged_skip": "Same source/dst hash skips after. If transport interruption leaves exactwheel but installation incomplete, retry can skip its installer action; diagnose with bounded read-only check before retry. Never interpret skipped deploy as successful install.",
+    "transport": "Wheel SCP is97MB with120second hard limit and no resume. Staged mode removes router HTTPS acquisition from installer, but does not prove SCP throughput, actual router90second fit, or network cause.",
+    "propagation": "Vendor wheel exceeds25MiB cache mirror limit; pin URL/hash/source metadata stays reproducible. No split/encode workaround or vendor modification.",
+    "source_and_router_actions_by_reviewer": false
+  },
+  "runtime_boundary": "Author reports Windows41:35PASS/6POSIXskip; root is running Linux41 and real staged-wheel offline checks. No v3 runtime result is claimed from this source-only review.",
+  "conclusion": "No new concrete source blocker in fixed staged mode. Prior transaction/output/readback protections and all35 prior test oracles remain intact. CLEAR this bounded source extension; actual router deployment and its cause/health evidence remain separate."
+}

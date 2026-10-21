@@ -1,4 +1,4 @@
-- [AI trader desktop app](project_ai-trader-desktop.md) — current project: Arabic-only, precedence/workflow; SAME R11 native risk reader/R10 repair focused250 GREEN, combinedfull gate next, prior feeRED retained (2026-10-21)
+- [AI trader desktop app](project_ai-trader-desktop.md) — current project: Arabic-only, precedence/workflow; SAME R11 fees/riskreader full23992 GREEN, exact2path StageA consumer claim next, oldgap reproduced (2026-10-21)
 
 
 

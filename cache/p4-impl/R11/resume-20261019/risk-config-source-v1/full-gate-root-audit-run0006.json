@@ -1,0 +1,93 @@
+{
+  "schema": "same-r11-root-configured-fee-risk-reader-r10-full-gate-audit-v1",
+  "head": "91c4721918f74e818a59ed10969b4e19383a7a46",
+  "run": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\linux-gate\\R11-MODEL-FEES\\run-0006",
+  "verdict": "GREEN",
+  "source_freeze_sha256": "bc4fd9aa3b379837bb9abe83ec64f15b4dab0a34ccb4acd7ee1b41672246f859",
+  "source_files": 966,
+  "all966_bytes_and_pathset_unchanged": true,
+  "raw_sha256": {
+    "failures.json": "a0c908c435545ccff066b7447a768d8edec61cb7c41c31b5149d879a7c243817",
+    "observed-ledger.json": "7eb26d2c85a34ad2ceed220d7d511b76527f9a87033d00327ce122caf71fe7f0",
+    "pytest-A.log": "7ab639aab50937230d1fa96eae9c37a4ce401ad5fe469c33a576c319306e253d",
+    "pytest-B.log": "fa779bf518969b79c3f5a2f0f6b1e558bf2c380d81a5251ecd13fa7d2c40c4c1",
+    "summary.json": "5cd9704a2d0e3a88128e4218a85c7afcea91d0cd7eb759f54a02945b95dfb7ea",
+    "tools.log": "f695cdc86975b0674762f628a6f780f7aba0171e73daec5db925198382475fce"
+  },
+  "leg_audits": {
+    "pytest-A": {
+      "outcomes": {
+        "collect": 3,
+        "failed": 5,
+        "passed": 23992,
+        "skipped": 115
+      },
+      "command": "===== pytest-A: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-A.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q",
+      "all8_original_node_fingerprints_exact": true,
+      "full_raw_traceback_fingerprint_multiset_exact": true,
+      "skips_exact": true,
+      "deselected": 0
+    },
+    "pytest-B": {
+      "outcomes": {
+        "collect": 3,
+        "failed": 5,
+        "passed": 23992,
+        "skipped": 115
+      },
+      "command": "===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q",
+      "all8_original_node_fingerprints_exact": true,
+      "full_raw_traceback_fingerprint_multiset_exact": true,
+      "skips_exact": true,
+      "deselected": 0
+    }
+  },
+  "raw_mypy_errors": [
+    [
+      "src/trader/admin/vault/console.py",
+      "unreachable",
+      "Statement is unreachable"
+    ],
+    [
+      "src/trader/admin/vault/console.py",
+      "name-defined",
+      "Name \"msvcrt\" is not defined"
+    ],
+    [
+      "tests/unit/vault/test_windows_real.py",
+      "unreachable",
+      "Statement is unreachable"
+    ],
+    [
+      "tests/unit/vault/test_windows_real.py",
+      "unused-ignore",
+      "Unused \"type: ignore\" comment"
+    ],
+    [
+      "tests/unit/vault/test_windows_real.py",
+      "unused-ignore",
+      "Unused \"type: ignore\" comment"
+    ],
+    [
+      "tests/unit/vault/test_windows_real.py",
+      "unused-ignore",
+      "Unused \"type: ignore\" comment"
+    ]
+  ],
+  "original_mypy_count": 6,
+  "all_other_tools_exit0": true,
+  "extra_ignored_snapshot_bytes_not_claimed": true,
+  "same_existing_two_memory_bytes_unchanged_since_pre_gate_checkpoint": true,
+  "ledger_raw_local_sha256": "0e2b85488931d7e807baaccea0b5aee5a41385072fa241c0f6e15efbd2ef59aa",
+  "ledger_remote_newline_proof_separate": true,
+  "orchestration_exception": {
+    "host_launch_waited_for_freeze_completion": false,
+    "freeze_exec_started_before_host_launch_but_returned_running": true,
+    "freeze_completed_mtime_ns": 1792591811211013900,
+    "all_three_actual_inner_snapshot_starts_after_completed_freeze": true,
+    "all966_bytes_and_only_HF_delta_from_earlier_focused_freeze_proven": true,
+    "claim_limit": "This is before each actual inner snapshot, not before host orchestration launch."
+  },
+  "raw_fingerprint_scope": "Root checks full raw E-line hash multiset; independent auditor ties each full traceback to its exact node.",
+  "component_only": "Configured PAPER/SIM fee model plus risk-selection reader and R10 V1 field-partition repair; not fullR11/69/P01-P18/ENTRY/durability/economic acceptance"
+}

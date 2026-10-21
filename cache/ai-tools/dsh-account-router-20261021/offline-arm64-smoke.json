@@ -17,6 +17,30 @@
       "seconds": 13.598,
       "stdout_file": "version.stdout.txt",
       "stderr_file": "version.stderr.txt"
+    },
+    {
+      "name": "headless-help",
+      "args": [
+        "--profile",
+        "headless",
+        "--help"
+      ],
+      "exit": 0,
+      "seconds": 17.97,
+      "stdout_file": "headless-help.stdout.txt",
+      "stderr_file": "headless-help.stderr.txt"
+    },
+    {
+      "name": "headless-default-config",
+      "args": [
+        "--profile",
+        "headless",
+        "--dump-default-config"
+      ],
+      "exit": 0,
+      "seconds": 7.473,
+      "stdout_file": "headless-default-config.stdout.txt",
+      "stderr_file": "headless-default-config.stderr.txt"
     }
   ]
 }

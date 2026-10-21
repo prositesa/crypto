@@ -1,0 +1,39 @@
+{
+ "label": "R11-MARKET-SIBLING",
+ "head": "f51f88e7291daef21edca2d060944398a0673dea",
+ "verdict": "GREEN",
+ "findings": [],
+ "started_utc": "2026-10-21T08:06:44.784679+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 114636,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 10.6,
+   "tail": "{\"files\": 949, \"directories\": 113, \"skipped\": 0}",
+   "files": 949,
+   "directories": 113,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.9,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 0,
+   "seconds": 4.9,
+   "tail": "",
+   "report": {
+    "exit_status": 0,
+    "outcomes": {
+     "passed": 2
+    },
+    "deselected": 36,
+    "failures": [],
+    "skips": {}
+   }
+  }
+ }
+}

@@ -1,0 +1,7 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/ctl/test_paper_guard_wiring.py -k actual_market_only
+..                                                                       [100%]
+2 passed, 36 deselected in 2.98s
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-21T08:06:44.784679+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 114636, "steps": {"snapshot": {"exit": 0, "seconds": 10.6, "tail": "{\"files\": 949, \"directories\": 113, \"skipped\": 0}", "files": 949, "directories": 113, "skipped": 0}, "install": {"exit": 0, "seconds": 2.9, "tail": ""}, "pytest-B": {"exit": 0, "seconds": 4.9, "tail": "", "report": {"exit_status": 0, "outcomes": {"passed": 2}, "deselected": 36, "failures": [], "skips": {}}}}}

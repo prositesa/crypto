@@ -1,0 +1,71 @@
+{
+  "status": "CLEAR_SOURCE_ONLY_ACTUAL_ASYNC_LIFECYCLE_PENDING",
+  "scope": "Independent source, tests and AST review. No candidate import, tests, vendor execution, account action or router contact by this reviewer.",
+  "source": {
+    "path": "candidates-v4d/install_verified_dsh.py",
+    "sha256": "720c6c31fb07131bbada7b5b75c0d77b080bd4f452bdd6e752b9d24e615a08cf"
+  },
+  "tests": {
+    "path": "candidates-v4d/test_install_verified_dsh.py",
+    "sha256": "07aa103fe33daf6d55690bcd3be75c5ea569d235ee1e1702d039046921b7586b",
+    "cases": 56,
+    "executed_by_this_reviewer": false
+  },
+  "ast_proof": {
+    "path": "independent-installer-v4d-ast-proof.json",
+    "sha256": "8c9b59da12c35feda4cc5a7d22a26eb97ca0b41a8ffff064c4b86fbf377f7a68",
+    "whole_source_normalization": "Entire source AST equals frozen v4c after removing only worker_job_lock and restoring its one call to job_lock.",
+    "whole_test_normalization": "Entire test AST equals frozen v4c after removing exactly the three named new controls and the new contextlib/threading imports.",
+    "cumulative_preservation": "All original v3/v4/v4c test and helper definitions remain exact. The sole deliberate v4b test change is the separately preserved historical-diagnostics expected-copy repair.",
+    "all_ten_candidate_files_unchanged_after_review": true
+  },
+  "closed_findings": [
+    {
+      "id": "ASYNC_START_EXIT",
+      "result": "Async start exits zero only for JOB_STARTED, JOB_RUNNING or JOB_SUCCEEDED. Failure/unknown exits nonzero. JOB_STARTED explicitly reports installed false."
+    },
+    {
+      "id": "HISTORICAL_RECEIPT_OVERWRITE",
+      "result": "The parent adds ordinary timing fields only to non-start operations; existing worker terminal diagnostics are preserved."
+    },
+    {
+      "id": "HISTORICAL_ORACLE_ALIAS",
+      "result": "Regression captures a separate JSON copy before main and checks both output and original dictionary against that saved expected value."
+    },
+    {
+      "id": "STATUS_WORKER_LOCK_RACE",
+      "result": "Worker alone retries lock entry during a bounded five-second contention window. ExitStack.enter_context is inside the retry catch; yield/install/check are outside it. Terminal absence remains checked after lock acquisition."
+    }
+  ],
+  "new_lock_controls_reviewed": [
+    "A real flock barrier holds the status lock until the legitimate worker actually encounters contention, asserts no installation before release, then proves exactly one install and check with terminal publication.",
+    "A fixed-clock boundary control refuses an unavailable lock after five seconds without launching another worker or producing a false terminal success.",
+    "BlockingIOError from inside installation is captured as JOB_FAILED and installation is invoked exactly once."
+  ],
+  "unchanged_source_constraints": [
+    "One fixed exclusive owned job directory; existing/foreign/unknown jobs are not replaced, deleted, taken over or relaunched.",
+    "Job records bind current versioned source and exact public wheel identities.",
+    "Worker identity remains PID, start ticks, UID, process group, session and boot ID; no check was weakened.",
+    "Worker is detached with DEVNULL streams, close_fds and minimal environment while retaining the original HOME value when present.",
+    "Only asynchronous installation uses the approved 900-second budget, then independent verification uses 90 seconds. Normal operation and vendor-child deadlines remain unchanged.",
+    "Pinned public artifact, all twenty members, extraction checks, native publication, final file readback and identity-based rollback remain the previously reviewed v3 behavior.",
+    "An independent check failure preserves the successful first-operation receipt and already published valid installation state.",
+    "Status reads bounded fixed metadata and known process identity; it performs no vendor, account, model or large wheel/binary verification call."
+  ],
+  "deployment_order": {
+    "assessment": "Wheel first with its independent fixed SHA check, then fresh versioned source with asynchronous start, avoids an unchanged-wheel after-command trigger trap.",
+    "conditions": "Timeout must wrap the complete fixed hash-check shell pipeline. Deployment rollback remains per file. After an unknown transport result or unchanged-file skip, inspect the fixed job status; do not blindly launch or create another job. A launch acknowledgment is not installation success."
+  },
+  "unresolved_runtime_evidence": {
+    "first_v4_real_job": "Launch acknowledgment passed but no terminal status was observed within the 200-second fixture window. The retained outer receipt exits one after 206.372 seconds.",
+    "cause": "Unproved: the original fixture raised before printing observations/fixed worker metadata, and the disposable container was removed. The concrete lock race must not be asserted as that run's cause.",
+    "required_next_evidence": "Actual latest-source detached worker lifecycle and terminal installation plus independent verification result, with fixed metadata preserved on any failure.",
+    "no_acceptance_from_synthetic_tests": true
+  },
+  "not_claimed": [
+    "Successful installation on the router.",
+    "Account authentication, available free allowance or model-call success.",
+    "Resistance to arbitrary coordinated same-UID filesystem mutation or power loss.",
+    "A global multi-entry deployment transaction or automatic retry/recovery permission."
+  ]
+}

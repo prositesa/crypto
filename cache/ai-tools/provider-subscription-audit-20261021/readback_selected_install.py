@@ -16,7 +16,7 @@ import hashlib,json,os,pathlib
 script=pathlib.Path('/home/trader/ai-setup/install_verified_dsh.py')
 sha=hashlib.sha256(script.read_bytes()).hexdigest()
 print(json.dumps({'phase':'deployed-installer-hash','sha256':sha}),flush=True)
-if sha!='d8add3cab479bcab78a43162c4b506b1b6eb00199aeffe8ea52b7a16e8c0984d':
+if sha!='b3e9398aa56b954a2d7563c6061f1c576f4f10618c75e385342dd5166b9079fa':
     raise SystemExit('deployed public installer differs; preserve and stop')
 os.execv('/usr/local/bin/python3',['/usr/local/bin/python3','-I','-S',str(script),'--check-installed'])
 '''

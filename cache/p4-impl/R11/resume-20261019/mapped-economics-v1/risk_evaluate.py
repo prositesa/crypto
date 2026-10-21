@@ -31,6 +31,7 @@ from trader_domain.risk_book import (
     book_metrics,
     cap_candidate,
     cap_headroom,
+    coin_price_sources,
     coin_prices,
     instrument_coin,
     equity_for_sizing,
@@ -903,7 +904,13 @@ class _GateRun:
             self.require(facts.state.value == "ACTIVE", RiskCode.VENUE_NOT_ACTIVE)
 
     def mappings(self) -> None:
-        for key in sorted(self.keys):
+        keys = self.keys | {row.key for row in self.inputs.reservations} | {
+            row.key for account in self.inputs.accounts for row in account.working_entries
+        }
+        assets = {pool.asset for account in self.inputs.accounts for pool in account.pools}
+        prices = coin_price_sources(self.inputs)
+        keys.update(prices[asset] for asset in assets - {"USDT", "USDC", "USD1", "U"} if asset in prices)
+        for key in sorted(keys):
             mapping = self.inputs.coin_mapping(key)
             if mapping is None:
                 self.codes.add(RiskCode.INSTRUMENT_UNMAPPED)

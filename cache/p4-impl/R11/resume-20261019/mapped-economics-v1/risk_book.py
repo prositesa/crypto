@@ -323,12 +323,12 @@ def instrument_coin(inputs: RiskInputs, spec: InstrumentRiskSpec) -> str:
     return _instrument_identity(inputs, spec)[0]
 
 
-def coin_prices(inputs: RiskInputs) -> Mapping[str, CoinPrice]:
+def _coin_price_rows(inputs: RiskInputs) -> Mapping[str, tuple[CoinPrice, InstrumentKey]]:
     """The USD index of every coin the inputs can price: the ``index_price`` of the mark sample of
     each confirmed instrument, divided by its original price-unit multiplier, whose quote is USD
     or a stable USD asset. Unconfirmed unused sources are ignored; a demanded asset still needs
     its own canonical price. The freshest sample wins, then the lower per-coin price."""
-    found: dict[str, CoinPrice] = {}
+    found: dict[str, tuple[CoinPrice, InstrumentKey]] = {}
     for market in inputs.markets:
         spec = inputs.instrument(market.key)
         if spec is None or market.mark is None or spec.quote_asset not in USD_QUOTES:
@@ -339,14 +339,25 @@ def coin_prices(inputs: RiskInputs) -> Mapping[str, CoinPrice]:
             continue
         index = market.mark.index_price.scaleb(-multiplier.adjusted(), context=_EXACT)
         price = CoinPrice(coin, index, market.mark.as_of_utc_ns)
-        held = found.get(price.coin)
+        selected = found.get(price.coin)
+        held = None if selected is None else selected[0]
         if (
             held is None
             or price.as_of_utc_ns > held.as_of_utc_ns
             or (price.as_of_utc_ns == held.as_of_utc_ns and price.index_price < held.index_price)
         ):
-            found[price.coin] = price
+            found[price.coin] = (price, spec.key)
     return MappingProxyType(dict(sorted(found.items())))
+
+
+def coin_prices(inputs: RiskInputs) -> Mapping[str, CoinPrice]:
+    """Selected canonical per-coin prices, retaining original mark timestamps."""
+    return MappingProxyType({coin: row[0] for coin, row in _coin_price_rows(inputs).items()})
+
+
+def coin_price_sources(inputs: RiskInputs) -> Mapping[str, InstrumentKey]:
+    """Exact sources selected by coin_prices; reading does not refresh their maps."""
+    return MappingProxyType({coin: row[1] for coin, row in _coin_price_rows(inputs).items()})
 
 
 @dataclass(frozen=True, slots=True, kw_only=True)

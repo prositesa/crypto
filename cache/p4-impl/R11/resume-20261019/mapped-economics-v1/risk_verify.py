@@ -234,6 +234,33 @@ class _RawGates:
         if key == self.intent.instrument_key:
             _require(mapping.reference_symbol == self.intent.reference_symbol)
 
+    def _extra_mappings(self) -> None:
+        # Mapping-only dependencies must not become entry quality/depth gates.
+        keys = {row.key for row in self.inputs.reservations}
+        keys.update(row.key for account in self.inputs.accounts for row in account.working_entries)
+        assets = {pool.asset for account in self.inputs.accounts for pool in account.pools} - _STABLE
+        selected: dict[str, tuple[int, Fraction, InstrumentKey]] = {}
+        for market in self.inputs.markets:
+            spec = self.inputs.instrument(market.key)
+            mapping = self.inputs.coin_mapping(market.key)
+            if (
+                spec is None or market.mark is None or spec.quote_asset not in _STABLE | {"USD"}
+                or mapping is None or mapping.match is not CoinMatch.MATCHED
+                or mapping.coin is None or mapping.reference_symbol is None
+                or mapping.multiplier not in {Decimal(10**power) for power in range(7)}
+                or (spec.quantity_unit is QuantityUnit.CONTRACT_INVERSE and mapping.multiplier != 1)
+            ):
+                continue
+            coin = mapping.coin
+            at = market.mark.as_of_utc_ns
+            price = _f(market.mark.index_price) / _f(mapping.multiplier)
+            old = selected.get(coin)
+            if old is None or at > old[0] or (at == old[0] and price < old[1]):
+                selected[coin] = (at, price, market.key)
+        keys.update(selected[asset][2] for asset in assets if asset in selected)
+        for key in keys:
+            self._mapping(key)
+
     def _quality(self) -> None:
         global_quality = self.inputs.global_quality
         maximum = self.policy.method.verdict_max_age_ms * 1_000_000
@@ -434,6 +461,7 @@ class _RawGates:
 
     def run(self) -> None:
         self._operating()
+        self._extra_mappings()
         self._quality()
         self._instrument()
         self._guard()

@@ -18,6 +18,7 @@ assert hf.replace(b'\r\n', b'\n') == git('show', 'origin/main:docs/HANDOFF.md').
 assert b'NEXT exact FOUR-path SAME claim BEFORE CODE: src/trader/risk/engine.py, src/trader_domain/risk_evaluate.py, src/trader_domain/risk_verify.py and NEW tests/unit/risk/test_engine_feasibility.py.' in hf
 review = HERE / 'independent-source-test-review-01a15df5-v1-v3.json'
 assert sha(review) == '1dc84326032e2dbad3517f08214de84b083ed19453467d8d1a31f67203e9ffa1'
+assert sha(HERE / 'ordinary-false-branch-normalization-v2.json') == '8d209053b69f31f9a7750e0f717f1311197e2851e221144a99c77cd851f410e2'
 source_freeze = HERE / 'source-freeze-v1.json'
 assert sha(source_freeze) == 'aa200d7dbb4f5a352a4525766baaf0afbb6f5e77f88dffe9848d5f4f2c663f24'
 assert sha(HERE / 'test-static-v3/test-candidate-review-01a15df5-v3.json') == 'bb023e34eb80ca4d58d2858b06c84acdde14138c2bac522e8ff796e455290d09'

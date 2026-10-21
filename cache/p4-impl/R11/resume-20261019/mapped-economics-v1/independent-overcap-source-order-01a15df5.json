@@ -1,0 +1,13 @@
+{
+  "status": "SOURCE_ORDER_REVIEW_COMPLETE_COUNTERFACTUAL_HELPER_UNEXECUTED",
+  "reviewer": "/root/r11_next_review",
+  "test_sha256": "f13e446556cf270a19aedb3c49022925852ba73659147fe2fdc60e6a025a7d91",
+  "verifier_sha256": "61997682b690c76efcad09270d34140686afbad4ca7a2e18da2b7b68f3bd0fd5",
+  "actual_call_order": "_Check.run1520-1544: _shape then _loss/budget then recomputed notional metadata bounds then _rows then _ordinary. _ordinary1227-1234 checks per-symbol notional first and the shared underlying limit second.",
+  "scaled_outputs": "verify_approval does not read verdict max_loss_fraction, worst_case_loss_r, cvar_contribution_fraction, risk_reward_net, utilization or liquidation-distance metadata; full source rg matches only limits.min_liq_distance_fraction. It DOES read approved_quantity/notional/fraction and payload quantity, and the test updates those plus seals consistently.",
+  "conclusion": "Retaining those unused scaled verdict metadata fields cannot cause an earlier rejection. The stated $2400 existing plus $100.10 candidate breaches $2500 shared cap. A detached counterfactual changing only this economic limit with legitimately rebound limit hashes/seals can prove the exact refusal in execution.",
+  "helper": "check_independent_underlying_counterfactual_01a15df5.py",
+  "helper_execution": "NOT_RUN_BY_REVIEWER; root may execute after the held gate freeze at its discretion. It imports existing actual fixtures/source, mutates only detached synthetic model copies, prints a compact JSON assertion result, and never writes product config/source/accounts.",
+  "tracked_edits": 0,
+  "tests_run": 0
+}

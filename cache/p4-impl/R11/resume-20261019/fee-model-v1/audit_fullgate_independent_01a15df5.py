@@ -20,12 +20,22 @@ LABEL = "R11-MODEL-FEES"
 BASELINE_SHA = "43d5c527421688ef574f4cd5cb31051d645305ff5a458a198e4317ed7525af8a"
 COMPAT_SHA = "b20695e0733bd577d85d53a5bdd33fc19624ce9945786b7a958eb6dfe4df5c4b"
 INITIAL_SHA = "11f6c03ce70d73cd1e98134d5f755632463367a298673ca884227b70ac736f55"
+FOCUSED_SHA = "1a850256cbfb9a965e8e4f4ddc3e35f2a4a8ab312c7284a2ac2bd3d1b55eeb3d"
+FOCUSED_FREEZE_SHA = "ff8eb35f12212aaa74b1fee4afa1b68818daf00fa7da57f2d0c0ce6694f3533b"
 PRIOR_AUDITS = {
     "independent-focused-review-01a15df5-run0001-corrected.json": "cecd593dcbc8902c9a87fffa4d06091d8e43f0d196f732c259a085ed29ac70da",
     "independent-focused-review-01a15df5-run0002.json": "347291c9a0a8499f27c964468fe56b1f1a00cbb70c9ebec10391d00378eb2c7d",
 }
 NEW_TESTS = {"tests/unit/risk/test_paper_fee_model.py": 25,
              "tests/unit/ctl/test_paper_fee_wiring.py": 20}
+PROTECTED = (
+    "src/trader_domain/paper_config.py", "src/trader_domain/risk_evaluate.py",
+    "src/trader_domain/risk_verify.py", "src/trader_domain/risk_replay.py",
+    "src/trader/risk/paper_config.py", "src/trader/risk/memory_store.py",
+    "src/trader/admin/ctl/virtual_account.py", "tests/unit/ctl/test_stage_a_wiring.py",
+    "tests/unit/risk/test_owned_account_source.py", "tests/unit/ctl/test_paper_fee_wiring.py",
+    "tests/unit/risk/test_paper_fee_model.py",
+)
 
 
 def sha(raw):
@@ -221,6 +231,18 @@ def main():
         need(all(sha((prior_run / raw_name).read_bytes()) == raw_sha for raw_name, raw_sha in prior["raw_sha256"].items()), "prior RED raw evidence unchanged:" + name)
         prior_receipts[name] = {"sha256": sha(data), "outcomes": prior["outcomes"], "source_freeze_sha256": prior["source_freeze_sha256"]}
 
+    focused_bytes = (HERE / "independent-focused-review-01a15df5-run0003.json").read_bytes()
+    focused = json.loads(focused_bytes)
+    need(sha(focused_bytes) == FOCUSED_SHA and focused["outcomes"] == {"passed": 173}
+         and focused["gate_verdict"] == "GREEN" and focused["evidence_consistent"] is True
+         and focused["acceptance_eligible"] is True, "independent actual focused173 GREEN retained")
+    focused_run = Path(focused["run"])
+    need(all(sha((focused_run / raw_name).read_bytes()) == raw_sha for raw_name, raw_sha in focused["raw_sha256"].items()), "focused GREEN raw evidence unchanged")
+    focused_freeze_bytes = (HERE / "focused-retained-repair-before.json").read_bytes()
+    focused_freeze = json.loads(focused_freeze_bytes)
+    need(sha(focused_freeze_bytes) == FOCUSED_FREEZE_SHA, "focused same-source final repair freeze retained")
+    need(all(pins[name] == focused_freeze["pins"][name] for name in PROTECTED), "all11 fee source+test paths exact focused-to-full")
+
     compat_bytes = (HERE / "original-compat-after-fee-comparison-01a15df5.json").read_bytes()
     compat = json.loads(compat_bytes)
     manifest_bytes = (HERE / "original-compat-b9cfb943/manifest.json").read_bytes()
@@ -253,6 +275,9 @@ def main():
         "pytest": per_leg, "tools": tools, "ledger_raw_sha256": sha(ledger_bytes),
         "ledger_boundary": {"git_blob_sha256": sha(git_ledger), "local_CRLF_pairs": ledger_bytes.count(b"\r\n"), "local_LF_to_Git_conversion_only": ledger_bytes.replace(b"\r\n", b"\n") == git_ledger, "raw_Git_local_equality_claimed": False, "ledger_edit_or_waiver": False},
         "prior_honest_RED_runs_retained": prior_receipts,
+        "focused_actual_GREEN173": {"receipt_sha256": sha(focused_bytes), "freeze_sha256": sha(focused_freeze_bytes),
+            "all11_protected_paths_exact_full_launch": all(pins[name] == focused_freeze["pins"][name] for name in PROTECTED),
+            "scope_limit": "Original257 risk cases were retained from earlier RED scope; focused173 is the repaired three-ctl run. Only this full gate supplies a single whole-suite run per leg."},
         "original68": {"manifest_sha256": sha(manifest_bytes), "completed_execution_receipt_sha256": sha(compat_bytes), "file_count": 68, "contexts": 8,
             "execution_source_deltas_to_full_launch": compat_deltas,
             "limitation": "Reviewer rehashed immutable original68 and retained completed root comparison receipt. Post-feature bytes were computed in RAM; only their hashes/equality were retained. No independent pure-math rerun or final-native-state compatibility claim. Later source deltas are disclosed; pure domain and risk helper sources must remain exact."},

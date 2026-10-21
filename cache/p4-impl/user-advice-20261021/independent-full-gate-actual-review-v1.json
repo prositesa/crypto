@@ -1,0 +1,114 @@
+{
+  "schema": "same-project-user-risk-dissent-independent-full-gate-readback-v1",
+  "at": "2026-10-21T00:21:45.300237+00:00",
+  "status": "RED_CONFIRMED",
+  "accepted": false,
+  "featureAccepted": false,
+  "gateLabel": "USER-RISK-DISSENT",
+  "run": "run-0002",
+  "head": "55cd8ce339525add32b3ac40cd39d21a143d797d",
+  "originMainAtRead": "55cd8ce339525add32b3ac40cd39d21a143d797d",
+  "sourceFreeze": {
+    "path": ".cache/p4-impl/user-advice-20261021/full-gate-freeze.json",
+    "sha256": "0d98c2313de72d8a9c1c14e8c81fc15df601df931883f1794259827ebcb6d995",
+    "count": 945,
+    "all945BeforeAfterExact": true,
+    "mapSha256": "a5cc9449f87eaa3851a493091ac9fcfa50e8ab21269b1885f60ea1838f1078f6",
+    "mismatches": [],
+    "scope": "Exact pinned checkout files only; no new working-tree/ignored inventory claim."
+  },
+  "raw6": {
+    "summary.json": {
+      "sha256": "baa799ec9abb2ec8a780d9ce942955bf3d406fa6d6d8d79605a10a5e141d4ac2",
+      "bytes": 1989
+    },
+    "failures.json": {
+      "sha256": "b630ee8bee23c0482d194f7b1b89a28b39d70d2906e1612d46e034eee32166a1",
+      "bytes": 9654
+    },
+    "observed-ledger.json": {
+      "sha256": "0baa8d1c10ffa194271f20828d7da9ed92188dc3b7456d0b2473b81d791fa96d",
+      "bytes": 7962
+    },
+    "tools.log": {
+      "sha256": "c6a69cffc6eee94263087ccd3e9bd1dd264235fec406fc035d93dd316fff7eac",
+      "bytes": 8285
+    },
+    "pytest-A.log": {
+      "sha256": "aec3b68231908e1827fba592fbc963cf76d3be924c84979bbdfb3155b240e8b7",
+      "bytes": 54421
+    },
+    "pytest-B.log": {
+      "sha256": "dcf18f7178a06e0c589f2f572b937a518e0c82d62255cd106d515aded0972e74",
+      "bytes": 52355
+    }
+  },
+  "counts": {
+    "A": {
+      "collect": 3,
+      "error": 1,
+      "failed": 5,
+      "passed": 23451,
+      "skipped": 115
+    },
+    "B": {
+      "collect": 3,
+      "failed": 5,
+      "passed": 23451,
+      "skipped": 115
+    }
+  },
+  "onlyNovelFinding": {
+    "id": "tests/contract/transport/test_contract.py::test_a_retry_after_header_is_not_obeyed_by_the_seam[httpx2]",
+    "kind": "teardown error",
+    "leg": "A",
+    "fingerprint": "50bb9d5460d63edac45ac246d1f5187079eeb2bf924c6e2087e4cb9effc5b9e5",
+    "message": "server threads still alive: ['fake-server-conn-1']",
+    "owner": "UNOWNED",
+    "resolved": false
+  },
+  "knownLedger": {
+    "pytestRowsExact": 16,
+    "mypyErrorsExact": 6,
+    "skipCountsExact": {
+      "needs the Windows APIs": 113,
+      "the Windows Credential Manager exists on Windows only": 2
+    },
+    "ledgerSha256": "0e2b85488931d7e807baaccea0b5aee5a41385072fa241c0f6e15efbd2ef59aa",
+    "baselineSha256": "41f3dfa99dda77dc2ccaedaa4a867903b062c316bddc6c01f3314d6caf733cdb",
+    "unchanged": true
+  },
+  "tools": {
+    "snapshot": 0,
+    "install": 0,
+    "ruff-check": 0,
+    "ruff-format": 0,
+    "mypy": 1,
+    "lint-imports": 0,
+    "lock-verify": 0
+  },
+  "rawMarkersAndSummaryAgree": true,
+  "rawFilesUnchangedAcrossReview": true,
+  "outerExit": {
+    "value": 1,
+    "basis": "Root observed session91851 exit1; raw RED summary and novel error independently verified."
+  },
+  "snapshotFileCounts": {
+    "tools.log": 946,
+    "pytest-A.log": 946,
+    "pytest-B.log": 946
+  },
+  "checksNotPerformed": [
+    "test execution",
+    "diagnostic execution",
+    "helper execution",
+    "Git or sync",
+    "shared/source writes",
+    "failure waiver/ledger change"
+  ],
+  "limits": [
+    "No whole-gate GREEN or transient/resolution claim.",
+    "A later isolated pass cannot change this historical RED result.",
+    "No acceptance of new guard cache candidates follows from this gate."
+  ]
+}

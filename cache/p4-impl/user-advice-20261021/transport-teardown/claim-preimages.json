@@ -1,0 +1,36 @@
+{
+  "schema": "same-project-transport-test-race-claim-preimages-v1",
+  "at": "2026-10-21T00:20:13.386Z",
+  "head": "55cd8ce339525add32b3ac40cd39d21a143d797d",
+  "assistant": "Codex01a15a21",
+  "machine": "win-naji",
+  "scope": "Only two existing test harness/regression paths; claim+sync before actual changes",
+  "files": [
+    {
+      "path": "tests/contract/transport/fake_server.py",
+      "bytes": 16721,
+      "sha256": "fbbea6cb047ee156c77b4f7a624b2eb861871524c8558ecb4e0bdcf943511123"
+    },
+    {
+      "path": "tests/contract/transport/test_lifecycle.py",
+      "bytes": 13945,
+      "sha256": "40926ac940cc0d543c6309ec8182122ddf18c5b4a476a80fa61b7bd85bb8f34f"
+    }
+  ],
+  "trigger": {
+    "path": ".cache/p4-impl/user-advice-20261021/full-gate-red-preservation.json",
+    "bytes": 2115,
+    "sha256": "f3284449b2e1cc2b1659882199d40dea7ad6582ff4675fc7b168fe62f5852ba6"
+  },
+  "diagnostic": {
+    "path": ".cache/linux-gate/USER-RISK-DISSENT/run-0003/summary.json",
+    "bytes": 753,
+    "sha256": "6a4d3eeb95aed35e8a58c33445ebba0c258a1a6008862f73935ab0067a568281"
+  },
+  "prohibited": [
+    "No product transport retry behavior change",
+    "No timeout increase/ledger waiver/skip",
+    "No runtime deployment or live order"
+  ],
+  "guardCandidate12RemainUnadopted": true
+}

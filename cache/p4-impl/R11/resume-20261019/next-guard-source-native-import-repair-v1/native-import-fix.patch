@@ -1,0 +1,10 @@
+--- a/src/trader/admin/ctl/virtual_account.py
++++ b/src/trader/admin/ctl/virtual_account.py
+@@ -496,7 +496,6 @@
+     (
+         _risk_inputs_module.GuardOrigin,
+         (
+-            "__init__",
+             "model_config",
+             "__pydantic_fields__",
+             "__pydantic_validator__",

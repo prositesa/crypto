@@ -1,0 +1,65 @@
+{
+  "schema": "guard-native-inherited-init-repair-proposal/v1",
+  "at": "2026-10-21T00:40:06.685Z",
+  "status": "CACHE_CANDIDATE_AST_PASS_NOT_RUNTIME_ACCEPTED",
+  "before": {
+    "path": "C:/Users/NSDAA/CRYPTO/.cache/p4-impl/R11/resume-20261019/next-guard-source-native-import-repair-v1/before/src/trader/admin/ctl/virtual_account.py",
+    "bytes": 100094,
+    "sha256": "357edb4bf38f8a7724239931eeb68671b41be289555cabdf878d61d11d63c61c"
+  },
+  "candidate": {
+    "path": "C:/Users/NSDAA/CRYPTO/.cache/p4-impl/R11/resume-20261019/next-guard-source-native-import-repair-v1/candidate/src/trader/admin/ctl/virtual_account.py",
+    "bytes": 100070,
+    "sha256": "32582251198f94b4deea112cde590ab21fac3c45312bd3ad4504152cdf35f591"
+  },
+  "sourceEvidence": {
+    "riskInputs": {
+      "path": "src/trader_domain/risk_inputs.py",
+      "sha256": "0b5e2830522bff71186a935764773d39ad2736218f3c3e885d69a40066284bcb",
+      "references": [
+        "244: _Input(BaseModel), model_config only; no own initializer",
+        "268: GuardOrigin(_Input), no own initializer"
+      ]
+    },
+    "cause": "_GUARD_METHOD_NAMES incorrectly requests direct GuardOrigin.__dict__[__init__]. Native table construction must use own members; inherited effective initializer is held on BaseModel, with absence fences on both subclasses.",
+    "minimalCorrection": "Remove only one __init__ member from the GuardOrigin own-method tuple. Do not use generic getattr/MRO/fallback; do not drop BaseModel initializer or own-shadow guards.",
+    "unchangedInitializerFences": [
+      {
+        "reference": "native before:585-596",
+        "meaning": "Original BaseModel.__dict__[__init__] remains held in _NATIVE_METHODS."
+      },
+      {
+        "reference": "native before:749-760",
+        "meaning": "GuardOrigin and _GuardInput own model_validate/__init__ and declared-field absence/value remain held in _NATIVE_DISPATCH."
+      },
+      {
+        "reference": "native before:989-998",
+        "meaning": "Original GuardOrigin/_Input/BaseModel module bindings remain pinned."
+      },
+      {
+        "reference": "native before:1268-1271",
+        "meaning": "All original method/dispatch cells are checked before callbacks."
+      },
+      {
+        "reference": "native before:1679-1686",
+        "meaning": "All method/absence cells become retained original final native graph links."
+      }
+    ]
+  },
+  "ast": {
+    "path": "C:/Users/NSDAA/CRYPTO/.cache/p4-impl/R11/resume-20261019/next-guard-source-native-import-repair-v1/ast-preservation.json",
+    "sha256": "923e33ee603f53322240272db055128e2e6a133be16771a8a6d4f0098af4567d",
+    "status": "PASS",
+    "allOldFunctionAndClassSourceExact": true,
+    "wholeAstEqualExceptAuthorizedOneMemberRemoval": true
+  },
+  "patch": {
+    "path": "C:/Users/NSDAA/CRYPTO/.cache/p4-impl/R11/resume-20261019/next-guard-source-native-import-repair-v1/native-import-fix.patch",
+    "sha256": "40bf6f1855086e188157d8ad7bfd37d09e1e0ddef6d183b89ff76ac21d20f614",
+    "bytes": 301
+  },
+  "preservedRed": "Parent actual Linux R11-INITIAL-GUARD/run0001:3 collection errors+609 passes, KeyError initializer. This proposal does not relabel that run or establish successful collection.",
+  "reviewCorrection": "Earlier source-only review missed this invalid own-field lookup. Its receipt stays preserved; it is not an importability proof, and this specific diagnosed defect supersedes that aspect of the earlier clear conclusion.",
+  "scope": "One already-claimed native source path only; actual edits/adoption/functional verification remain root-owned. No product imports/runtime/pytest/Git/SYNC/actual file writes by this agent.",
+  "featureAccepted": false
+}

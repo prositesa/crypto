@@ -1,0 +1,96 @@
+{
+  "schema": "independent-verified-dsh-installer-runtime-result-review-v3",
+  "reviewer": "/root/fee_source_review",
+  "scope": "Read/hash/AST/retained raw-output audit only; no rerun, candidate import, vendor/native execution, account/profile/credential access, model/login or router action by reviewer.",
+  "reviewed_at_utc": "2026-10-21T20:06:32.477505+00:00",
+  "status": "PASS_BOUNDED_LOCAL_ARM64_V3_EVIDENCE",
+  "safe_evidence_sha256": {
+    "candidates-v3/install_verified_dsh.py": "b3e9398aa56b954a2d7563c6061f1c576f4f10618c75e385342dd5166b9079fa",
+    "candidates-v3/test_install_verified_dsh.py": "9cbf105ca107b86742ea9acf86c5a3debb81e4da46637b64d50bf8f205aec6f2",
+    "independent-installer-review-v3.json": "52ea080d2cd4306ec1424dc1f1a80c0712adafa657523d0565168dab3b4574d9",
+    "run_linux_installer_v3_tests.py": "ba2bcfef477fddb108755f4d65475fcc091cdae3d5adc3080eaa710a8bed4010",
+    "installer-v3-linux-tests-receipt.json": "30e9a2f32dbc63ddee770a363d61154f7169667848a3995eeeda8d29aee8a5e6",
+    "installer-v3-linux-tests.stdout.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "installer-v3-linux-tests.stderr.txt": "91fc509befd186aa97242d45992a9c874a18ae3cd673adb740df918d84bc4cdf",
+    "run_offline_v3_real_staged_cli.py": "54dd7cfc45c6923c4e69e31518aeefb9359e1ace7785fc4eb2754c06fc04ca08",
+    "offline_v3_real_staged_cli.py": "dd8d4888fca8909e100870c6c7d6c4903b1525674f1777d2f4727ab738ebbc38",
+    "installer-v3-offline-real-receipt.json": "96e6194143d29fcba90395d3162b7ee9991fa13a14b4073e71f0c31ce0e29382",
+    "installer-v3-offline-real.stdout.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "installer-v3-offline-real.stderr.txt": "d38e2873ff42b20ad185a2fc8449b76e7b4dfcf6a0bb4d06f9cc039d70cb0c48",
+    "run_offline_v3_real_staged_cli_run2.py": "417cd675c81ffdedb35f04fc319704c3324c30eabbf8c2db7e48630e0f7dbac0",
+    "offline_v3_real_staged_cli_run2.py": "8ec8f367048d44981eedbf65ba74c03e4202c8e38d817397a52b1705075b0bfc",
+    "prepare_staged_harness_run2.py": "9e0ead4661c908acca9123c242437c33fbcd3c479e12711f89a07ca761acd5cb",
+    "installer-v3-offline-real-run2-receipt.json": "4ee35fc6f6746ddd0d1fbb4c0b7bc7e5d4faf15e5aae65b2c72d67ddad3c1e6d",
+    "installer-v3-offline-real-run2.stdout.txt": "87c66ab8b1877510a75b0194ffbb352d61ad2792ba4cd9ff24a24addf6a95cb5",
+    "installer-v3-offline-real-run2.stderr.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "linux_suite": {
+    "reported_exit": 0,
+    "exact41expected_case_names_all_ok": true,
+    "failures": 0,
+    "errors": 0,
+    "skips": 0,
+    "raw_unittest_seconds": 4.449,
+    "outer_seconds": 18.79,
+    "source_before_after_exact": true
+  },
+  "first_real_cli_attempt": {
+    "classification": "INFRA test-harness wrong default-home assertion, before vendor/install invocation",
+    "reported_exit": 1,
+    "outer_seconds": 7.193,
+    "stdout_empty": true,
+    "original_failure_preserved": true
+  },
+  "run2_harness_delta": {
+    "inner_only_default_home_assertion_corrected": true,
+    "outer_only_tmpfs_mount_and_output_names_corrected": true,
+    "source_candidate_unchanged": true,
+    "HOME_environment_unchanged": true
+  },
+  "real_staged_cli_run2": {
+    "reported_exit": 0,
+    "outer_seconds": 50.904,
+    "actual_modes": [
+      "--install-staged",
+      "--check-installed"
+    ],
+    "statuses": [
+      "installed",
+      "verified"
+    ],
+    "install_seconds": 20.609,
+    "check_seconds": 16.407,
+    "all20resource_pins_exact": true,
+    "binary_sha256": "441f55592f9b24dcc774b98a162a7fe8cf8864a7f0a753936dc9fb3c95bb8381",
+    "actual_reported_launcher_sha256_reconstructed_exact": true,
+    "native_renameat2": "Real CLI main --install-staged uses unchanged default native publisher; no injected downloader/runner/platform bypass.",
+    "version_help_both_exit0_twice": true,
+    "all4metadata_stderr_empty_by_hash": true,
+    "phase_sequences_and_monotonic_times_consistent": true,
+    "private_dot_dsh_not_created_asserted": true
+  },
+  "isolation": {
+    "image_id_invoked": "sha256:6be338f89ab4a3dff7328ad516db6cceb970f0dbf5c1e407f4ddb125bf79445e",
+    "immutable_ID_in_both_actual_runner_argv": true,
+    "platform": "linux/arm64 local Docker emulation",
+    "network": "none",
+    "rootfs": "read-only",
+    "capabilities": "drop ALL",
+    "no_new_privileges": true,
+    "HOME": "Image native /home/tester; disposable tmpfs mounted there, no HOME override or real user-home mount.",
+    "mounts": "Only isolated public audit evidence/retained vendor wheel as read-only binds.",
+    "no_real_account_mounts_or_tasks_supplied": true,
+    "account_model_limit": "Metadata-only version/help; no successful authenticated/network inference proof, no vendor syscall tracing claim."
+  },
+  "not_proven": [
+    "Actual router installation/execution/CPU/storage behavior",
+    "Actual SCP97MB transfer within120seconds",
+    "Real HTTPS download path",
+    "Prior router timeout/network cause",
+    "Power-loss or severed-SSH rollback completion",
+    "Authenticated account/free-only allowance/billing or model response",
+    "Future-brain integration"
+  ],
+  "conclusion": "PASS frozenv3 Linux41/41 and real stagedCLI install/check in immutable local ARM64 sandbox. Original run1 remains INFRA. This supports adoption readiness, not a router-success claim.",
+  "safe_evidence_exact_before_after": true
+}

@@ -453,7 +453,11 @@ class LoopbackServer:
     def stop(self) -> None:
         """Stop accepting, release silent connections, join every thread."""
         self.stopping.set()
-        for thread in list(self._threads):
+        # The acceptor may still be publishing a worker it already started.
+        # Finish that producer before taking the complete worker snapshot.
+        if self._threads:
+            self._threads[0].join(JOIN_TIMEOUT_S)
+        for thread in list(self._threads[1:]):
             thread.join(JOIN_TIMEOUT_S)
         if self._listener is not None:
             self._listener.close()

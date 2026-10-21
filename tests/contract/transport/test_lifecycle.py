@@ -8,7 +8,9 @@ the seam), and that nothing is ever written after the caller has given up.
 
 import asyncio
 import http.client
+import socket
 import threading
+from collections.abc import Callable
 
 import httpcore2
 import pytest
@@ -22,6 +24,7 @@ from tests.contract.transport.conftest import (
 )
 from tests.contract.transport.fake_server import (
     Conn,
+    LoopbackServer,
     closed_port,
     hold_until_peer_closes,
     respond,
@@ -392,3 +395,85 @@ def test_httpx2_tracker_moves_connect_write_read_in_order() -> None:
     assert tracker.fault_phase() is FaultPhase.WRITE
     run(feed(["http11.send_request_body.complete"]))
     assert tracker.fault_phase() is FaultPhase.READ
+
+
+def _cleanup_shutdown_race(
+    server: LoopbackServer,
+    workers: list[threading.Thread],
+    peer: socket.socket | None,
+    releases: tuple[threading.Event, threading.Event],
+    join: Callable[[threading.Thread, float | None], None],
+) -> None:
+    for event in releases:
+        event.set()
+    server.stopping.set()
+    if peer is not None:
+        peer.close()
+    if server._threads:
+        join(server._threads[0], BOUNDED_WAIT_S)
+    for thread in workers:
+        join(thread, BOUNDED_WAIT_S)
+    if server._listener is not None:
+        server._listener.close()
+    assert not any(thread.is_alive() for thread in server._threads)
+
+
+def test_loopback_stop_joins_worker_published_during_acceptor_shutdown(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """A worker started before stop must be joined even if its registration is late."""
+    original_start, original_join = threading.Thread.start, threading.Thread.join
+    publish_worker = threading.Event()
+    worker_started = threading.Event()
+    worker_ready = threading.Event()
+    release_worker = threading.Event()
+    worker_joined = threading.Event()
+    workers: list[threading.Thread] = []
+
+    def hold_worker(conn: Conn) -> None:
+        worker_ready.set()
+        try:
+            release_worker.wait()
+        finally:
+            conn.close()
+
+    server = LoopbackServer(hold_worker)
+
+    def start(thread: threading.Thread) -> None:
+        original_start(thread)
+        if thread.name == "fake-server-conn-1":
+            workers.append(thread)
+            worker_started.set()
+            assert publish_worker.wait(BOUNDED_WAIT_S), "acceptor was never joined"
+
+    def join(thread: threading.Thread, timeout: float | None = None) -> None:
+        if thread.name == "fake-server-accept" and not publish_worker.is_set():
+            assert server.stopping.is_set()
+            assert worker_started.is_set()
+            assert workers[0] not in server._threads
+            publish_worker.set()
+        if workers and thread is workers[0]:
+            assert thread.is_alive()
+            worker_joined.set()
+            release_worker.set()
+        original_join(thread, timeout)
+
+    monkeypatch.setattr(threading.Thread, "start", start)
+    monkeypatch.setattr(threading.Thread, "join", join)
+    peer: socket.socket | None = None
+    try:
+        server.start()
+        peer = socket.create_connection(("127.0.0.1", server.port), timeout=BOUNDED_WAIT_S)
+        assert worker_started.wait(BOUNDED_WAIT_S)
+        assert worker_ready.wait(BOUNDED_WAIT_S)
+        assert len(server._threads) == 1
+        assert workers[0].is_alive()
+        server.stop()
+        assert worker_joined.is_set()
+        assert not workers[0].is_alive()
+        assert server.connections == 1
+    finally:
+        # The old implementation fails before the worker join; always release it.
+        _cleanup_shutdown_race(
+            server, workers, peer, (publish_worker, release_worker), original_join
+        )

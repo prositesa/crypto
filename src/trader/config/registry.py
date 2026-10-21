@@ -264,6 +264,11 @@ NAMESPACE_RULES: Final[tuple[NamespaceRule, ...]] = (
     *_h_never("RISK_PORTFOLIO", "bench.", note="INV-17: benchmarks never reach an AI"),
     *_h_never("ARCHITECTURE", "phase.", note="AR-P-00 exit keys, AR-D-04 live lock"),
     *_h_never("DEPLOYMENT_DESKTOP", "setup.", note="DP section 6 setup context"),
+    # The multi-venue build (.cache/mv-design/PLAN.md, task MV2): the coin map's numbers are code
+    # constants that no AI path reads or writes (the plan's section 5.1, law 3).
+    NamespaceRule(
+        "map.", KeyClass.C, AiReach.NEVER, "MARKET_INTELLIGENCE", note="multi-venue coin map"
+    ),
 )
 
 

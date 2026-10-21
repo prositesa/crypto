@@ -490,3 +490,12 @@
 "exec.risk.max_verdict_age_ms" = 5000
 # exec.intent.ttl_s: class H, AI reach NEVER; proposed default, not financial advice, to be calibrated; SIMULATION and PAPER only (RULES-PRECEDENCE resolved 2). Moved unchanged from the deferred table: EX section 13, GL 2.11; an older intent is STALE_INTENT
 "exec.intent.ttl_s" = 60
+
+# map.max_price_dev: class C, AI reach NEVER; proposed default, not financial advice, to be calibrated (multi-venue task MV2). Two venues' prices per coin agree within this share before a name match or a multiplier counts; the alias check's distance to a power of ten
+"map.max_price_dev" = "0.02"
+# map.confirm_reads: class C, AI reach NEVER; proposed default, not financial advice, to be calibrated (multi-venue task MV2). Agreeing price reads a cross-venue match needs
+"map.confirm_reads" = 2
+# map.confirm_gap_s: class C, AI reach NEVER; proposed default, not financial advice, to be calibrated (multi-venue task MV2). The first and the last agreeing read are at least this far apart
+"map.confirm_gap_s" = 60
+# map.alias_rho: class C, AI reach NEVER; proposed default, not financial advice, to be calibrated (multi-venue task MV2). A coin listed off Binance whose 1-minute returns over 1440 bars correlate this much with a Binance coin's, at a price near a power of ten of it, is an alias suspect
+"map.alias_rho" = "0.95"

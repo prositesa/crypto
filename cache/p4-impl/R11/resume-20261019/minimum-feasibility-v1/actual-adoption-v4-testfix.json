@@ -1,0 +1,34 @@
+{
+  "schema": "same-r11-minimum-v4-test-only-invariant-repair-adoption",
+  "published_claim_head": "54ea5db4ce17b84b04dad1ace275ea90a4469858",
+  "old_adoption_sha256": "c41e0db3a090829dbb90747ed8415956238d97b9e81f0a2f17c065999fe9be4e",
+  "old_red_root_sha256": "a918b1249e74fdf8da2e573fbf5a0827cfe969c77fc00fd6f3cb42d9f9798ce4",
+  "old_red_peer_sha256": "5b1f58a8a082a297e14e8201f70155e7aeb2f699d11862021329de87ed02ddb3",
+  "authorization": "Root release after peer oldepoch closure; same claimed four paths, exact test-only repair.",
+  "paths": {
+    "src/trader/risk/engine.py": {
+      "before": "c06ff8b2ab5e89253960c7cac2f7b0e7fc49593f71620fed7458a0d16595cac5",
+      "after": "73ed3390bc04c9dbac6602e1f6d6e5151b46e120871ff9e48369ab94cdc6c2d3",
+      "candidate": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R11\\resume-20261019\\minimum-feasibility-v1\\candidates-v1\\src\\trader\\risk\\engine.py"
+    },
+    "src/trader_domain/risk_evaluate.py": {
+      "before": "cedc2115362cd350673d09764bec44df57d3e279987062ff98c6ac7f1c8e8f39",
+      "after": "8e8976c6832059879ac988cd1ca61a615741660320759edc036c77a12d216a52",
+      "candidate": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R11\\resume-20261019\\minimum-feasibility-v1\\candidates-v1\\src\\trader_domain\\risk_evaluate.py"
+    },
+    "src/trader_domain/risk_verify.py": {
+      "before": "209bbb7ab4034dc92526143eedc36b216c5417713c5b5623750a38849a6ea775",
+      "after": "7ad35e6ff3fe2f84925247f302fede16ff81559349962662b2e724eb61c1feb2",
+      "candidate": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R11\\resume-20261019\\minimum-feasibility-v1\\candidates-v1\\src\\trader_domain\\risk_verify.py"
+    },
+    "tests/unit/risk/test_engine_feasibility.py": {
+      "before": "08305dcfc94f62788286e1555b45e1444c9bbbf4be1a7a62f6556771b2e453e1",
+      "after": "4c98cddd7b546324a95971f158a5d8b1fbe9e424a7cad16ab108615a87e5f1b3",
+      "candidate": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R11\\resume-20261019\\minimum-feasibility-v1\\test-candidates-v4\\tests\\unit\\risk\\test_engine_feasibility.py"
+    }
+  },
+  "only_test_changed": "tests/unit/risk/test_engine_feasibility.py",
+  "all_other966_pin_bytes_and_same2_memory_unchanged": true,
+  "runtime_claim": false,
+  "no_unchanged_68_compat_rerun": true
+}

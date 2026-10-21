@@ -1,0 +1,26 @@
+{
+  "schema": "same-r11-minimum-query-focused-root-raw-source-audit-v1",
+  "run": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\linux-gate\\R11-MINIMUM-FIXTURE\\run-0001",
+  "head": "54ea5db4ce17b84b04dad1ace275ea90a4469858",
+  "source_freeze_sha256": "2f04248d34ae38b85470c059a53c8e5d005a6f20b7e98206059f9b2fcb2840a7",
+  "verdict": "GREEN",
+  "acceptance_eligible": true,
+  "actual_outcomes": {
+    "passed": 56
+  },
+  "expected_passes": 56,
+  "actual_failures": [],
+  "raw_failure_fingerprint_multiset_exact": true,
+  "raw_sha256": {
+    "pytest-B.log": "0a88c2f3576dc52b2ce8c9f4e66cb5510fdea5619251f09319572ade02451a58",
+    "summary.json": "1e14f1003753bd98d8f40cec7017a6e04a9bfacfb8ae3a9fa16a3296c642b63c"
+  },
+  "all967_paths_and_bytes_exact_before_after": true,
+  "same_existing_two_memory_bytes_exact": true,
+  "command": "===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/risk/test_engine_feasibility.py",
+  "deselected": 0,
+  "skips": {},
+  "snapshot_files": 968,
+  "extra_ignored_snapshot_bytes_not_claimed": true,
+  "scope": "All56 minimum cases after fixture-only invariant correction; original full StageA gate retained separately. No full R11 or executable source/admission acceptance."
+}

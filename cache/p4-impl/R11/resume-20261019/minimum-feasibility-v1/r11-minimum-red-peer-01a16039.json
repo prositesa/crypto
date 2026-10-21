@@ -1,0 +1,64 @@
+{
+  "status": "OLD_EPOCH_CLOSED_RED_FIXTURE_ONLY_REPAIR_PERMITTED",
+  "scope": "Independent read-only raw/summary/receipt/source/memory and cache-only candidate AST audit. No product import/runtime, tests, tracked edits, gate changes or memory changes by reviewer.",
+  "focused": {
+    "verdict": "RED",
+    "passed": 3099,
+    "failed": 1,
+    "skips": {},
+    "deselected": 0,
+    "fingerprint": "6fe468625ae13fc3f0891466414fb3408aa5fe7bc2c15a39b5a01530a72f94c4",
+    "failure_id": "tests/unit/risk/test_engine_feasibility.py::test_direct_cvar_at_minimum_can_repair_a_book_above_budget_without_max_search",
+    "root_audit_sha256": "a918b1249e74fdf8da2e573fbf5a0827cfe969c77fc00fd6f3cb42d9f9798ce4",
+    "raw_sha256": {
+      "pytest-B.log": "2d858cd1b556a9cd4523e0ccb0f329c4015234fc33333c5a9522f1c916a4cd49",
+      "summary.json": "9e8cd0626f8fc46c04c46860badd0fa68f8ce56df27e9d11fca10c139771eb70"
+    },
+    "raw_summary_marker_exact": true,
+    "failure_occurs_before_kernel": "First test statement calls _hedge_case(cvar=True); fixture RiskLimitSet.from_values/model_validate rejects max_risk_per_trade .005 > unchanged portfolio CVaR .00025 under hard-limit rule6. No evaluate/evaluate_minimum/verify call was reached in this failing case.",
+    "limitation": "Only observed failure is fixture construction; this is not proof the formerly unexecuted assertions will pass after repair."
+  },
+  "compatibility": {
+    "verdict": "GREEN",
+    "contexts": 8,
+    "bytefiles": 68,
+    "all_original_bytes_exact": true,
+    "baseline_manifest_hash_and_all_original_files_verified": true,
+    "raw_summary_marker_exact": true,
+    "extracted_receipt_sha256": "b8ee5b5e6f376d6f91219f4ba9492d40d4d7985239df7566f9b6deb09840cde3",
+    "root_audit_sha256": "75231e50f489b0a0aa318970a6eaf18dc6cc3232389fdafa6a48622c1373b932",
+    "scope": "Original historical byte compatibility only, separate from focused/full R11 acceptance."
+  },
+  "epoch": {
+    "freeze_sha256": "47d2d63d7ec4fba917b9886ffd09c415e06bec543fb0a026086884f2f38189c8",
+    "head": "54ea5db4ce17b84b04dad1ace275ea90a4469858",
+    "all967_paths_bytes_before_after_exact": true,
+    "same_existing_two_memory_bytes_before_after_exact": true,
+    "source3_unchanged": {
+      "src/trader/risk/engine.py": "73ed3390bc04c9dbac6602e1f6d6e5151b46e120871ff9e48369ab94cdc6c2d3",
+      "src/trader_domain/risk_evaluate.py": "8e8976c6832059879ac988cd1ca61a615741660320759edc036c77a12d216a52",
+      "src/trader_domain/risk_verify.py": "7ad35e6ff3fe2f84925247f302fede16ff81559349962662b2e724eb61c1feb2"
+    },
+    "ledger_unchanged": "0e2b85488931d7e807baaccea0b5aee5a41385072fa241c0f6e15efbd2ef59aa"
+  },
+  "permitted_fixture_adjustment": {
+    "file": "tests/unit/risk/test_engine_feasibility.py",
+    "helper": "_hedge_case",
+    "conditional": "cvar=True only",
+    "lower_three_caps_to": ".00025",
+    "keys": [
+      "risk.limits.max_risk_per_trade_fraction",
+      "risk.limits.initial_risk_fraction",
+      "risk.limits.probe_risk_fraction"
+    ],
+    "unchanged_portfolio_cvar_fraction": ".00025",
+    "unchanged_cvar_budget_usd": "5/2",
+    "rationale": "Preserve probe <= initial <= per-trade <= portfolio CVaR while keeping the same financial counterexample. No product/validator/default/ledger relaxation.",
+    "candidate_sha256": "4c98cddd7b546324a95971f158a5d8b1fbe9e424a7cad16ab108615a87e5f1b3",
+    "whole_module_AST_exact_after_restoring_only_helper": true,
+    "all_assertions_AST_exact": true,
+    "family_case_return_AST_exact": true,
+    "runtime_status": "CACHE_ONLY_UNEXECUTED; old actual epoch remains unchanged."
+  },
+  "acceptance": "No GREEN or full R11 acceptance from this audit. Actual fixture-only adoption starts a new epoch; run the failing case/meaningful focused checks, then required gate once code/fixture verified."
+}

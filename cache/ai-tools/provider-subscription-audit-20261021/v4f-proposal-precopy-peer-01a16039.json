@@ -1,0 +1,46 @@
+{
+  "status": "CLEAR_SOURCE_INPUTS_INACTIVE_PROPOSAL_ONLY",
+  "scope": "Independent read-only proposal/helper/source/pin/receipt review; reviewer did not arm manifest, deploy, execute helpers, contact router or repeat tests.",
+  "proposal_sha256": "47627a64f80aba7bc5165673c9028e4bea255ebe630c889a165845ae2cbd6bc4",
+  "active_manifest_sha256": "5801a9aa075ed7283c8f0b726e10c30a5e5be0712e7850480b6dae45ee96328a",
+  "active_manifest_unchanged_at_review": true,
+  "all12_original_entries_and_all_other_settings_exact": true,
+  "own_two_entries_order": [
+    "official-wheel",
+    "versioned-installer"
+  ],
+  "helpers": {
+    "propose_v4f_manifest_01a16039.py": "5ed4147d737713b93e4bc3fdc75f4ce96aa0f248abf9e718ee086ffee16c03f6",
+    "validate_v4f_deploy_inputs_01a16039.py": "cc8f25a1899ea819cb8943a22f748d337a2e0b177f7751f1fab9d91ca7425dde"
+  },
+  "helper_review": "Proposal helper only creates an inactive additive manifest after exact base-byte comparison. Precopy helper pins generic source/tests to reviewed v4f, verifies successful saved Linux tests/missing-v2/full receipts and their raw hashes, validates public wheel regularity/size/SHA, then executes only synthetic stdlib tests. It never invokes vendor, accounts or router. Both entries share the same pre-copy test specification.",
+  "precopy": {
+    "receipt": "v4f-precopy-1792616547500974000.json",
+    "receipt_sha256": "a52c95dbc70cfb847f5cedce362dbb9c74d312a389ac660b5d0db9826bb5f9a8",
+    "source_test_pins": {
+      "install_verified_dsh.py": "fe6ef143bb4bc8df9f7eab175fa9b013b73e90b40caa0b6a2440bc0d5420bedf",
+      "test_install_verified_dsh.py": "e5fbb9733fade0e44c0be576da3ee17af70beed2f91907dd90f4eaf7b3a22eda"
+    },
+    "host": "win32",
+    "passed": 35,
+    "POSIX_skips": 23,
+    "exit": 0,
+    "raw_sha256": {
+      "v4f-precopy-1792616547500974000.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "v4f-precopy-1792616547500974000.stderr": "efc369bce19508ddfcff3ea8f137eb16b05a67a8e2cf06e54332fe48244ca938"
+    },
+    "meaning": "This host result supplements independently audited Linux58/no-skip and actual CLI lifecycle; it is not represented as full POSIX coverage."
+  },
+  "public_wheel": {
+    "size": 96833408,
+    "sha256": "71ed869e3e9a0e3ea398521730889d2d7e154767834165f1553755818e3f2a78",
+    "independently_rehashed": true
+  },
+  "remote_after_review": "Wheel command wraps the complete printf/sha256sum pipeline in timeout90, uses fixed positional public values, then installer runs exact versioned source with asynchronous start. No auth/login/model or arbitrary install script. Synchronizer preserves order, tests changed entries first, stops after first failure and uses existing per-entry rollback.",
+  "limits": [
+    "No multi-entry transaction claim.",
+    "JOB_STARTED/deployed acknowledgment is not installation success; inspect fixed job terminal status and independent verification.",
+    "Unchanged source files may skip after actions; inspect status after uncertain transport or skipped deploy rather than creating/retrying a job.",
+    "No router installation/authentication/model success claimed by this review."
+  ]
+}

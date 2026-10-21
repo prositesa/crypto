@@ -1,0 +1,39 @@
+{
+ "label": "R11-MINIMUM-FIXTURE",
+ "head": "54ea5db4ce17b84b04dad1ace275ea90a4469858",
+ "verdict": "GREEN",
+ "findings": [],
+ "started_utc": "2026-10-21T21:04:33.467329+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 100496,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 9.6,
+   "tail": "{\"files\": 968, \"directories\": 114, \"skipped\": 0}",
+   "files": 968,
+   "directories": 114,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.1,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 0,
+   "seconds": 4.0,
+   "tail": "",
+   "report": {
+    "exit_status": 0,
+    "outcomes": {
+     "passed": 56
+    },
+    "deselected": 0,
+    "failures": [],
+    "skips": {}
+   }
+  }
+ }
+}

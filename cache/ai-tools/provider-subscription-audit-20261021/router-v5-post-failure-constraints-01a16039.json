@@ -1,0 +1,44 @@
+{
+  "started_utc": "2026-10-21T21:59:10.244374+00:00",
+  "job_launch": false,
+  "scope": "Post-failure public capability/resource snapshot; not causal evidence for the past version timeout.",
+  "exit": 0,
+  "stderr": "",
+  "result": {
+    "account_files_read": false,
+    "caller_controls": {
+      "CapEff": "0000000000000000",
+      "NoNewPrivs": "0",
+      "Seccomp": "2"
+    },
+    "file_writes": false,
+    "observations": {
+      "/proc/sys/kernel/pid_max": "32768\n",
+      "/proc/sys/kernel/random/entropy_avail": "3413\n",
+      "/proc/sys/kernel/threads-max": "128196\n",
+      "/sys/fs/cgroup/cpu.pressure": {
+        "error": "FileNotFoundError"
+      },
+      "/sys/fs/cgroup/io.max": {
+        "error": "FileNotFoundError"
+      },
+      "/sys/fs/cgroup/io.pressure": {
+        "error": "FileNotFoundError"
+      },
+      "/sys/fs/cgroup/io.stat": "259:0 rbytes=3097604096 wbytes=42005450752 rios=421019 wios=3635282 dbytes=0 dios=0\n",
+      "/sys/fs/cgroup/memory.pressure": {
+        "error": "FileNotFoundError"
+      },
+      "/sys/fs/cgroup/pids.current": "50\n",
+      "/sys/fs/cgroup/pids.events": "max 0\n",
+      "/sys/fs/cgroup/pids.max": "max\n"
+    },
+    "strace_fixed_paths": {
+      "/bin/strace": false,
+      "/usr/bin/strace": false,
+      "/usr/local/bin/strace": false
+    },
+    "vendor_launches": 0
+  },
+  "seconds": 0.414
+}

@@ -1,0 +1,32 @@
+{
+ "label": "R11-CONFIGURED-BINDING-STAGEA-DIAG",
+ "head": "ac2fe0ddff76126edbc7b5b12fb41f0059292cdc",
+ "verdict": "RED",
+ "findings": [
+  "step run failed with exit 1"
+ ],
+ "started_utc": "2026-10-21T21:59:23.826991+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 133536,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 5.9,
+   "tail": "{\"files\": 968, \"directories\": 114, \"skipped\": 0}",
+   "files": 968,
+   "directories": 114,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.2,
+   "tail": ""
+  },
+  "run": {
+   "exit": 1,
+   "seconds": 41.0,
+   "tail": ""
+  }
+ }
+}

@@ -1,0 +1,39 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+OVERLAY-ORIGIN-PROBE {"exit": 0, "stdout": "{\"trader.risk.memory_store\": \"/work/src/trader/risk/memory_store.py\", \"trader.risk.paper_config\": \"/work/src/trader/risk/paper_config.py\", \"trader.admin.ctl.virtual_account\": \"/work/src/trader/admin/ctl/virtual_account.py\"}\n", "stderr": ""}
+OVERLAY-PYTEST-COMMAND ["/opt/venv/bin/python", "-m", "pytest", "-p", "scripts.linux_gate", "--linux-gate-report", "/scratch/report-configured-prototype.json", "--basetemp=/scratch/basetemp", "--continue-on-collection-errors", "-o", "verbosity_assertions=2", "-o", "faulthandler_timeout=30", "-vv", "-s", "--tb=line", "--maxfail=1", "tests/unit/ctl/test_stage_a_wiring.py"]
+============================= test session starts ==============================
+platform linux -- Python 3.14.8, pytest-9.1.1, pluggy-1.6.0 -- /opt/venv/bin/python
+cachedir: .pytest_cache
+hypothesis profile 'dev' -> deadline=None, suppress_health_check=(HealthCheck.too_slow,)
+rootdir: /work
+configfile: pyproject.toml
+plugins: cov-7.1.0, hypothesis-6.168.5, anyio-4.15.1
+collecting ... collected 47 items
+
+tests/unit/ctl/test_stage_a_wiring.py::test_native_stage_a_uses_same_bundle_originals_and_fresh_coverage_observation PASSED
+tests/unit/ctl/test_stage_a_wiring.py::test_native_stage_a_refuses_actual_unavailable_governing_sources[clock] PASSED
+tests/unit/ctl/test_stage_a_wiring.py::test_native_stage_a_refuses_actual_unavailable_governing_sources[config] PASSED
+tests/unit/ctl/test_stage_a_wiring.py::test_native_stage_a_refuses_actual_unavailable_governing_sources[source] PASSED
+tests/unit/ctl/test_stage_a_wiring.py::test_native_stage_a_refuses_actual_unavailable_governing_sources[unknown] PASSED
+tests/unit/ctl/test_stage_a_wiring.py::test_native_stage_a_cannot_fill_absent_or_short_original_history[absent] PASSED
+tests/unit/ctl/test_stage_a_wiring.py::test_native_stage_a_cannot_fill_absent_or_short_original_history[insufficient] PASSED
+tests/unit/ctl/test_stage_a_wiring.py::test_native_stage_a_rejects_real_publication_after_derivation[clock] PASSED
+tests/unit/ctl/test_stage_a_wiring.py::test_native_stage_a_rejects_real_publication_after_derivation[market] PASSED
+tests/unit/ctl/test_stage_a_wiring.py::test_native_stage_a_rejects_real_publication_after_derivation[config] PASSED
+tests/unit/ctl/test_stage_a_wiring.py::test_native_stage_a_rejects_real_publication_after_derivation[financial] PASSED
+tests/unit/ctl/test_stage_a_wiring.py::test_native_stage_a_collects_candidate_and_genuine_retained_reservation_keys FAILED
+
+=================================== FAILURES ===================================
+E   trader.risk.paper_config.PaperConfigurationUnavailable: declared controls differ from owned configuration
+
+The above exception was the direct cause of the following exception:
+E   trader.risk.memory_store.InvalidCommit: configured fees are not this actual source
+/work/src/trader/risk/memory_store.py:1006: trader.risk.memory_store.InvalidCommit: configured fees are not this actual source
+=========================== short test summary info ============================
+FAILED tests/unit/ctl/test_stage_a_wiring.py::test_native_stage_a_collects_candidate_and_genuine_retained_reservation_keys - trader.risk.memory_store.InvalidCommit: configured fees are not this actual source
+!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!
+======================== 1 failed, 11 passed in 30.01s =========================
+CONFIGURED-BINDING-PROTOTYPE-RESULT {"receipt": {"schema": "configured-native-binding-isolated-overlay-linux-stagea-diagnostic-sourcev3-testv6", "actual_source_freeze_sha256": "c3ae3ab2b0cc2848b2d88642782919be04a34c7817c3fd486d3b96d72c6b6cbf", "candidate_bundle_sha256": "03a1f41bf99a745ea03faa4d526f05e2c20907eba0aa990fce78e0131732c87e", "base_source967_exact_before": true, "work_overlay968_exact_after": true, "readonly_source967_exact_after": true, "candidate_bytes_unchanged": true, "origin_probe": {"trader.risk.memory_store": "/work/src/trader/risk/memory_store.py", "trader.risk.paper_config": "/work/src/trader/risk/paper_config.py", "trader.admin.ctl.virtual_account": "/work/src/trader/admin/ctl/virtual_account.py"}, "origin_scope": "Fresh pre-pytest normal editable-import probe; pytest separately uses the same normal installed package and cwd.", "pytest_command": ["/opt/venv/bin/python", "-m", "pytest", "-p", "scripts.linux_gate", "--linux-gate-report", "/scratch/report-configured-prototype.json", "--basetemp=/scratch/basetemp", "--continue-on-collection-errors", "-o", "verbosity_assertions=2", "-o", "faulthandler_timeout=30", "-vv", "-s", "--tb=line", "--maxfail=1", "tests/unit/ctl/test_stage_a_wiring.py"], "pytest_exit": 1, "pytest_report": {"exit_status": 1, "outcomes": {"failed": 1, "passed": 11}, "deselected": 0, "failures": [{"id": "tests/unit/ctl/test_stage_a_wiring.py::test_native_stage_a_collects_candidate_and_genuine_retained_reservation_keys", "kind": "failed", "fingerprint": "643fe5a51d1f3f8f95f622edf0e8ef199311a8c7f950aab9dc33b9bc11e2b5f5", "lines": ["E   trader.risk.paper_config.PaperConfigurationUnavailable: declared controls differ from owned configuration", "E   trader.risk.memory_store.InvalidCommit: configured fees are not this actual source"]}], "skips": {}}, "expected_cases": 47, "no_product_module_substitution_or_sys_path_injection": true, "scope": "Cache prototype only, not actual source adoption, authoritative full gate or native ENTRY."}, "receipt_sha256": "db1cf8a3e45087b3533deeda5ae9c596c35a7bacf0b1be91db529cbc62aa3cfb"}
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-21T21:59:23.826991+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 133536, "steps": {"snapshot": {"exit": 0, "seconds": 5.9, "tail": "{\"files\": 968, \"directories\": 114, \"skipped\": 0}", "files": 968, "directories": 114, "skipped": 0}, "install": {"exit": 0, "seconds": 2.2, "tail": ""}, "run": {"exit": 1, "seconds": 41.0, "tail": ""}}}

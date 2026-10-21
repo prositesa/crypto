@@ -1,0 +1,36 @@
+{
+  "started_utc": "2026-10-21T22:00:28.411686+00:00",
+  "scope": "Post-failure two-second current-memory snapshot only; no past causal inference or policy change.",
+  "exit": 0,
+  "stderr": "",
+  "result": {
+    "account_files_read": false,
+    "after": {
+      "memory.current": "12461854720\n",
+      "memory.events": "low 0\nhigh 22903\nmax 0\noom 0\noom_kill 0\n",
+      "memory.events.local": "low 0\nhigh 22903\nmax 0\noom 0\noom_kill 0\n",
+      "memory.high": "12884901888\n",
+      "memory.low": "0\n",
+      "memory.max": "15032385536\n",
+      "memory.min": "0\n",
+      "memory.stat": "anon 1322524672\nfile 10714120192\nkernel_stack 700416\nslab 418377728\nsock 765952\nshmem 0\nfile_mapped 18518016\nfile_dirty 270336\nfile_writeback 0\nanon_thp 952107008\ninactive_anon 0\nactive_anon 1323048960\ninactive_file 8035971072\nactive_file 2677612544\nunevictable 0\nslab_reclaimable 404594688\nslab_unreclaimable 13783040\npgfault 14089680\npgmajfault 165\nworkingset_refault 1947\nworkingset_activate 1188\nworkingset_nodereclaim 0\npgrefill 448\npgscan 1104744\npgsteal 1103504\npgactivate 33\npgdeactivate 171\npglazyfree 0\npglazyfreed 0\nthp_fault_alloc 2970\nthp_collapse_alloc 957\n",
+      "memory.swap.current": "0\n",
+      "memory.swap.max": "max\n"
+    },
+    "before": {
+      "memory.current": "12461318144\n",
+      "memory.events": "low 0\nhigh 22903\nmax 0\noom 0\noom_kill 0\n",
+      "memory.events.local": "low 0\nhigh 22903\nmax 0\noom 0\noom_kill 0\n",
+      "memory.high": "12884901888\n",
+      "memory.low": "0\n",
+      "memory.max": "15032385536\n",
+      "memory.min": "0\n",
+      "memory.stat": "anon 1322524672\nfile 10713714688\nkernel_stack 700416\nslab 418377728\nsock 761856\nshmem 0\nfile_mapped 18518016\nfile_dirty 0\nfile_writeback 0\nanon_thp 952107008\ninactive_anon 0\nactive_anon 1323048960\ninactive_file 8035565568\nactive_file 2677612544\nunevictable 0\nslab_reclaimable 404594688\nslab_unreclaimable 13783040\npgfault 14089680\npgmajfault 165\nworkingset_refault 1947\nworkingset_activate 1188\nworkingset_nodereclaim 0\npgrefill 448\npgscan 1104744\npgsteal 1103504\npgactivate 33\npgdeactivate 171\npglazyfree 0\npglazyfreed 0\nthp_fault_alloc 2970\nthp_collapse_alloc 957\n",
+      "memory.swap.current": "0\n",
+      "memory.swap.max": "max\n"
+    },
+    "file_writes": false,
+    "vendor_launches": 0
+  },
+  "seconds": 2.358
+}

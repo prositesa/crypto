@@ -1,0 +1,257 @@
+"""Confirmed coin identity changes grouping and index units, never native order dollars."""
+
+from dataclasses import replace
+from decimal import Decimal, Inexact, ROUND_UP, localcontext
+from fractions import Fraction
+
+import pytest
+
+from tests.unit.risk.book_support import book_inputs, coin_spec, held
+from tests.unit.risk.family_support import FamilyCase, family_case, family_spec
+from tests.unit.risk.input_support import (
+    NOW_UTC_NS,
+    make_account,
+    make_okx_spec,
+    make_pool,
+    make_reservation,
+    make_working_entry,
+)
+from trader_domain.contract_family import ContractFamily
+from trader_domain.exchange_models import MarginType, PositionDirection
+from trader_domain.risk_book import (
+    BookError,
+    BookTerms,
+    ExposureKind,
+    RiskScope,
+    book_exposures,
+    book_metrics,
+    candidate_unit,
+    coin_prices,
+    equity_for_sizing,
+)
+from trader_domain.risk_codes import RiskCode
+from trader_domain.risk_evaluate import evaluate
+from trader_domain.risk_inputs import CoinMappingFacts, CoinMatch, InstrumentRiskSpec, RiskInputs
+from trader_domain.risk_verify import verify_approval
+
+D = Decimal
+LONG = PositionDirection.LONG
+SHORT = PositionDirection.SHORT
+TERMS = BookTerms(
+    max_account_age_ns=10_000_000_000,
+    max_price_age_ns=10_000_000_000,
+    stress_moves={("SHIB", side): D(".3") for side in (LONG, SHORT)},
+    clusters=(("SHIB",),),
+)
+
+
+def _mapping(spec: InstrumentRiskSpec, multiplier: int) -> CoinMappingFacts:
+    return CoinMappingFacts(
+        venue=spec.venue,
+        symbol=spec.symbol,
+        match=CoinMatch.MATCHED,
+        coin="SHIB",
+        multiplier=D(multiplier),
+        reference_symbol="1000SHIBUSDT",
+        as_of_ms=NOW_UTC_NS // 1_000_000,
+    )
+
+
+def _specs() -> tuple[InstrumentRiskSpec, InstrumentRiskSpec]:
+    return (
+        coin_spec("1000SHIB"),
+        coin_spec(
+            "SHIB",
+            symbol="SHIBUSDT_270101",
+            family=ContractFamily.QUARTERLY_DELIVERY,
+            delivery_ms=NOW_UTC_NS // 1_000_000 + 90 * 86_400_000,
+        ),
+    )
+
+
+def _inputs(*, positions: bool = False) -> RiskInputs:
+    wrapped, plain = _specs()
+    account = make_account(
+        positions=(
+            held(wrapped, quantity=D(3), entry_price=D(100), stop_price=D(99)),
+            held(plain, quantity=D(2000), entry_price=D(".1"), stop_price=D(".099")),
+        )
+        if positions
+        else (),
+        working_entries=(
+            make_working_entry(
+                symbol=wrapped.symbol, quantity=D(1), price=D(100), stop_price=D(99)
+            ),
+        )
+        if positions
+        else (),
+    )
+    inputs = book_inputs(
+        (wrapped, plain),
+        accounts=(account,),
+        prices={wrapped.key: D(100), plain.key: D(".1")},
+        reservations=(
+            make_reservation(
+                symbol=plain.symbol,
+                quantity=D(1000),
+                entry_price=D(".1"),
+                stop_price=D(".099"),
+                margin=D(50),
+                trade_ref=None,
+            ),
+        )
+        if positions
+        else (),
+    )
+    return inputs.model_copy(
+        update={"coin_mappings": (_mapping(wrapped, 1000), _mapping(plain, 1))}
+    )
+
+
+def test_mapped_rows_share_one_underlying_and_keep_native_dollar_economics() -> None:
+    inputs = _inputs(positions=True)
+    rows = book_exposures(inputs, TERMS)
+    assert len(rows) == 4
+    assert {row.underlying for row in rows} == {"SHIB"}
+    assert {row.kind for row in rows} == {
+        ExposureKind.POSITION, ExposureKind.WORKING_ENTRY, ExposureKind.RESERVATION
+    }
+    # 3*100 + 2000*.1 + 1*100 + 1000*.1 = $700, all one SHIB risk.
+    oracle = Fraction(3) * 100 + Fraction(2000) / 10 + 100 + Fraction(1000) / 10
+    metrics = book_metrics(scope=RiskScope.aggregate(), equity=D(10_000), exposures=rows)
+    assert metrics.gross == D(oracle.numerator)
+    assert metrics.underlyings["SHIB"].gross == D(700)
+    assert metrics.cvar_exposures == {"SHIB": D(700)}
+    assert metrics.open_risk == D(7)
+    assert metrics.stress == D(210)
+
+
+def test_wrapped_base_and_linear_contract_candidates_have_equal_dollars() -> None:
+    inputs = _inputs()
+    wrapped = inputs.instruments[0]
+    valued = make_okx_spec(symbol="SHIB-USDT-SWAP", base_asset="SHIB", contract_value=D(1000))
+    inputs = inputs.model_copy(
+        update={
+            "instruments": (*inputs.instruments, valued),
+            "coin_mappings": (*inputs.coin_mappings, _mapping(valued, 1)),
+            "fees": (*inputs.fees, inputs.fees[0].model_copy(
+                update={"venue": valued.venue, "symbol": valued.symbol}
+            )),
+        }
+    )
+    first, second = (
+        candidate_unit(
+            inputs, spec, TERMS, side=LONG, entry_price=price, unit_loss=D(1),
+            margin_type=MarginType.ISOLATED, leverage=2,
+        )
+        for spec, price in ((wrapped, D(100)), (valued, D(".1")))
+    )
+    assert first.underlying == second.underlying == "SHIB"
+    # Both one wrapped unit and one contract of 1000 plain coins are $100.
+    assert first.notional == second.notional == D(100)
+    assert first.delta == second.delta == D(100)
+    assert first.risk == second.risk == D(1)
+    assert first.stress == second.stress == D(30)
+
+
+def test_coin_index_is_normalized_before_freshness_and_tie_selection() -> None:
+    inputs = _inputs()
+    assert set(coin_prices(inputs)) == {"SHIB"}
+    assert coin_prices(inputs)["SHIB"].index_price == D(".1")
+    # The wrapped index is numerically bigger, but its per-coin index is lower.
+    first, second = inputs.markets
+    assert first.mark is not None and second.mark is not None
+    first = first.model_copy(update={"mark": first.mark.model_copy(update={"index_price": D(90)})})
+    inputs = inputs.model_copy(update={"markets": (first, second)})
+    assert coin_prices(inputs)["SHIB"].index_price == D(".09")
+    later = second.model_copy(update={"mark": second.mark.model_copy(
+        update={"as_of_utc_ns": NOW_UTC_NS + 1}
+    )})
+    assert coin_prices(inputs.model_copy(update={"markets": (first, later)}))["SHIB"].index_price == D(".1")
+
+
+def test_canonical_wallet_uses_per_coin_index_under_hostile_decimal_context() -> None:
+    inputs = _inputs()
+    account = make_account(pools=(make_pool(wallet_balance=D(9000)), make_pool(
+        asset="SHIB", wallet_balance=D(1000), margin_balance=D(1000), available_balance=D(1000)
+    )))
+    inputs = inputs.model_copy(update={"accounts": (account,)})
+    with localcontext() as context:
+        context.prec = 3
+        context.rounding = ROUND_UP
+        context.traps[Inexact] = True
+        assert equity_for_sizing(inputs, RiskScope.aggregate(), TERMS) == D(9100)
+        (collateral,) = book_exposures(inputs, TERMS)
+        assert collateral.kind is ExposureKind.COLLATERAL
+        assert collateral.underlying == "SHIB"
+        assert collateral.notional == collateral.delta == D(100)
+        assert collateral.risk == collateral.stress == D(30)
+
+
+def _wrapped_case(*, held_plain: bool = False) -> FamilyCase:
+    # Schemas/guard facts are reusable round-dollar fixtures. Their canonical coin
+    # stays SHIB while the actual adapter's native base field is 1000SHIB.
+    logical = family_spec("SHIB", ContractFamily.CRYPTO_PERPETUAL).model_copy(
+        update={"symbol": "1000SHIBUSDT"}
+    )
+    other = family_spec("SHIB", ContractFamily.QUARTERLY_DELIVERY)
+    positions = (held(other, quantity=D(24), entry_price=D(100), stop_price=D(99),
+                      isolated_wallet=D(2400), leverage=1),) if held_plain else ()
+    intent, inputs, limits, state, derived, policy = family_case(
+        logical, price=D(100), notional=D(200 if held_plain else 100),
+        extra_specs=(other,) if held_plain else (), positions=positions,
+    )
+    native = inputs.instruments[0].model_copy(update={"base_asset": "1000SHIB"})
+    inputs = inputs.model_copy(update={
+        "instruments": (native, *inputs.instruments[1:]),
+        "coin_mappings": (_mapping(native, 1000), *(
+            (_mapping(other, 1),) if held_plain else ()
+        )),
+    })
+    intent = intent.model_copy(update={"reference_symbol": "1000SHIBUSDT"})
+    if held_plain:
+        market = inputs.markets[1]
+        assert market.mark is not None
+        market = market.model_copy(update={
+            "mark": market.mark.model_copy(update={"mark_price": D(".1"), "index_price": D(".1")}),
+            "last_price": D(".1"),
+        })
+        position = positions[0].model_copy(update={
+            "quantity": D(24000), "entry_price": D(".1"), "stop_price": D(".099"),
+        })
+        account = inputs.accounts[0].model_copy(update={"positions": (position,)})
+        inputs = inputs.model_copy(update={"markets": (inputs.markets[0], market), "accounts": (account,)})
+    return intent, inputs, limits, state, derived, policy
+
+
+@pytest.mark.parametrize("held_plain", [False, True])
+def test_public_wrapped_evaluation_and_independent_verifier_share_coin_cap(*, held_plain: bool) -> None:
+    case = _wrapped_case(held_plain=held_plain)
+    answer = evaluate(*case)
+    assert answer.approval is not None, answer.verdict.reason_codes
+    assert answer.approval.quantity == D(1)
+    assert answer.verdict.approved_notional_usd == D(100)
+    assert verify_approval(*case, answer)
+    if held_plain:
+        assert answer.verdict.binding_constraint is RiskCode.LIMIT_UNDERLYING
+        assert Fraction(24000) / 10 + Fraction(answer.approval.quantity) * 100 == 2500
+
+
+@pytest.mark.parametrize("bad", ["missing", "unmatched", "conflict", "invalid-multiplier"])
+def test_mapped_candidate_never_falls_back_to_raw_base(bad: str) -> None:
+    inputs = _inputs()
+    mapping, other = inputs.coin_mappings
+    changed = {
+        "missing": None,
+        "unmatched": mapping.model_copy(update={"match": CoinMatch.UNMAPPED}),
+        "conflict": mapping.model_copy(update={"match": CoinMatch.CONFLICT}),
+        "invalid-multiplier": mapping.model_copy(update={"multiplier": D(2)}),
+    }[bad]
+    inputs = inputs.model_copy(update={"coin_mappings": (other,) if changed is None else (changed, other)})
+    # Include raw-name statistics too: a raw fallback would incorrectly pass.
+    raw_terms = replace(TERMS, stress_moves={
+        **TERMS.stress_moves, **{("1000SHIB", side): D(".3") for side in (LONG, SHORT)}
+    }, clusters=(("1000SHIB", "SHIB"),))
+    with pytest.raises(BookError):
+        candidate_unit(inputs, inputs.instruments[0], raw_terms, side=LONG, entry_price=D(100),
+                       unit_loss=D(1), margin_type=MarginType.ISOLATED, leverage=2)

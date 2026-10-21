@@ -1,0 +1,7 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/ctl/test_stage_a_wiring.py::test_actual_stale_handler_completion_retains_native_series_but_blocks_collection
+.                                                                        [100%]
+1 passed in 4.12s
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-21T09:24:20.000854+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 126100, "steps": {"snapshot": {"exit": 0, "seconds": 21.0, "tail": "{\"files\": 961, \"directories\": 114, \"skipped\": 0}", "files": 961, "directories": 114, "skipped": 0}, "install": {"exit": 0, "seconds": 2.1, "tail": ""}, "pytest-B": {"exit": 0, "seconds": 5.6, "tail": "", "report": {"exit_status": 0, "outcomes": {"passed": 1}, "deselected": 0, "failures": [], "skips": {}}}}}

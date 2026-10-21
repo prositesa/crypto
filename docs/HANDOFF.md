@@ -9,9 +9,10 @@ commit. History stays in git; this file says only what is true now.
   تقنيًا لـClaude وCodex وagy وGrok وCopilot وKimi؛ ستة ملفات تنفيذية موجودة على الراوتر،
   دون فحص الحسابات الحالية. Qwen الحالي وMistral يحتاجان مفاتيح API فلا يضافان.
   شروط Kimi وagy تقيد الأتمتة/تغليف التطبيقات، وتفصل عن الإمكانية التقنية.
-  DeepSeek اجتاز Linux35/35 والتثبيت المعزول؛ التثبيت الفعلي لم ينجح بعد: قفل مزامنة،
-  ثم مهلات اتصال وحد المثبت90ث. التحضير لمسار الحزمة الرسمية عبر النشر نفسه جارٍ،
-  بلا حساب أو استهلاك. مسارات R11 الأربعة تظل معلقة حسب جواب المستخدم: غير متأكد؛ انتظر.
+  تحديث2026-10-22: DeepSeek اجتاز58 اختبارًا ونجح تثبيته والتحقق المستقل منه في ARM64
+  معزول. المزامنة نقلت ملفيه للراوتر وشغلت أمر بدء المهمة؛ نتيجتها النهائية لم تثبت بعد
+  بسبب مهلتي بدء اتصال SSH. لا حساب أو استهلاك نموذج. المستخدم استأنف جميع المهام
+  بالتوازي؛ أُدخلت ملفات R11 الأربعة ونجح3100 اختبار مخاطر، والبوابة الشاملة تالية.
 
 - 2026-10-21، استكمال Codex على اللابتوب: نجح اختبار loopback الأصلي والضابطان الجديدان
   على Linux، وأُغلق التدقيقان مع ثبات966 ملفًا والذاكرة. التالي إدخال الجدوى في أربعة ملفات
@@ -64,6 +65,42 @@ commit. History stays in git; this file says only what is true now.
 - سجلات المحادثات لا تُرفع لأنها تحتوي مفاتيح لصقتها سابقاً في المحادثة؛ تبقى على جهازك وعلى claude.ai.
 
 ## Now (2026-10-19; Codex laptop sequential continuation; earlier context preserved below)
+
+- 2026-10-22 SAME win-naji/Codex01a16039, parallel user instruction recorded in answers.
+  R11 actual minimum feasibility4paths implemented after published54ea claim. Original
+  actual focused run0001 RED3099/1 retained: invalid test fixture violated hardlimit6
+  before evaluator. ONLY _hedge_case fixture lowered pertrade/initial/probe to existing
+  .00025 CVaR budget; source3/all assertions/oracles unchanged. Test4c98cddd now56Linux
+  PASS, fullrisk run0002 GREEN3100/0fail/skip/deselect, root71eed334+independent final
+  r11-minimum-fixture-peer-01a16039-final close all967paths/SAME2 against2f04248d.
+  Original68 comparison unchanged/PASS8contexts; no repeat. Actual statics all0.
+  NEXT checkpoint+ordinarysync, clean published preflight/fresh967+SAME2 freeze, ONE
+  combined full gate expected24071/EACHleg, original ledger debt only. StageA old full
+  RED retained; no minimum component/fullR11/admission acceptance before new gate.
+  FullRiskGate/evaluate/recheck/FeeSource/effective18P/nonflat account/order durability,
+  Linux vault/email delivery/economic proof remain unfinished.
+  Provider v4d failure diagnosed via exact local sterile CLI: emulated /proc/self stat
+  SID/startticks differed; kernel known leader /proc/PID/task/PID/stat matches parent
+  exactly. Reviewed v4f fe6ef143/e5fbb973 changes ONLY this path, preserves56oldtests
+  ASTexact +2newcontrols. Linux58PASS, real missingwheel refusal+no-relaunch PASS,
+  actual officialwheel detached CLI install+independentcheck JOB_SUCCEEDED61.026s;
+  no HOME override/source/downloader/identity injection/network/account/model call.
+  Source/runtime/proposal independentreviews CLOSED; v3bytes preserved, exact v4f
+  adopted existingcache, precopy Windows58(35PASS23POSIXskip) and exact Linux evidence.
+  Additive manifest47627a64 preserves original12/settings, wheelhash-check first then
+  versioned v4 source --start-staged-install. Watch225 reports BOTH deployed; selected
+  actualattempt1 exit0/nothingtodeploy76.043s. No install success from that result.
+  Readbackpoll1/2 SSH banner timeouts; no remote status/body. Subsequent pure TCPbanner
+  sample21:10:34UTC connects0.019s and reads OpenSSH10.0p2 banner0.023s. Cause of prior
+  delays UNPROVED; no process killed/forwarding/account change or duplicatejob launch.
+  NEXT bounded read-only job status, actual terminalreceipt, then independent installed
+  readback; UNKNOWN until proved. Existing original accounts/tools untouched.
+  Security helper CACHE-only tvk1 prototype under existing si-design, no trackedclaim
+  or adoption:379LinuxA/B+10mutation oldepoch; peer found exact32bytes subclass flaw,
+  corrected source269d011a/test34845b7c now385LinuxA/B/staticsPASS; originalsource2FAIL
+  regression retained. Final independentreview pending, all crypto/storage/fd/mail/
+  roots/fullgate/ARM evidence still missing. Root holds actual source/docs/memory for
+  coordinated full gate after checkpoint; helpers only cache/read-only meanwhile.
 
 - 2026-10-21 USER requests all tasks in parallel. SAME original checkout/main/shared
   memory; successor01a16039 coordinates disjoint helpers, no branches/worktrees.

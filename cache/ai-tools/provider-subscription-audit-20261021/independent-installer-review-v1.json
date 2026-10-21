@@ -1,0 +1,75 @@
+{
+  "schema": "independent-verified-dsh-installer-source-review-v1",
+  "reviewer": "/root/fee_source_review",
+  "scope": "Read/AST/hash/ZIP-member verification only. No candidate import, tests, vendor/native execution, download, router contact, account/profile/credential access, source edit or shared-doc/memory edit.",
+  "candidate": {
+    "source": "candidates-v1/install_verified_dsh.py",
+    "source_sha256": "de943d2458be5c9c1a05d8718d80c38613fb72445dc7463bd76698529e5a8d6a",
+    "tests": "candidates-v1/test_install_verified_dsh.py",
+    "tests_sha256": "658730f23018548e5befddd90b4bb69b61df2bc012f59abd46677fe1e521999e",
+    "source_bytes": 22489,
+    "test_bytes": 20325,
+    "source_and_tests_exact_before_after_hash_audit": true,
+    "test_definitions": 29
+  },
+  "status": "HOLD_FOR_BOUNDED_SUCCESSOR_CORRECTIONS",
+  "independently_verified": {
+    "retained_official_wheel_sha256": "71ed869e3e9a0e3ea398521730889d2d7e154767834165f1553755818e3f2a78",
+    "retained_wheel_bytes": 96833408,
+    "all_twenty_member_names_sizes_and_sha256_match_source_literal": true,
+    "member_count": 20,
+    "expanded_bytes": 324938460,
+    "method": "AST literal evaluation of constants only; streamed exact retained official ZIP members without extraction/import/execution.",
+    "native_binary_sha256": "441f55592f9b24dcc774b98a162a7fe8cf8864a7f0a753936dc9fb3c95bb8381"
+  },
+  "findings": [
+    {
+      "id": "FINAL_READBACK",
+      "source_lines": [
+        432,
+        452,
+        515,
+        519
+      ],
+      "fact": "Fresh install validates prefix after publishing launcher, but never actually reads the final launcher. Its reported launcher hash is computed from expected bytes. check_installed validates both before smoke, then reports verified with no post-smoke readback.",
+      "concrete_trace": "A synthetic runner that mutates an installed resource/launcher during smoke can return successful version/help and check_installed still returns verified. A launcher replaced after os.link during final prefix validation can similarly escape install's final check.",
+      "required_bound": "Validate actual final launcher bytes/type/mode and perform final prefix+launcher readback after check-mode smoke. This is a bounded ordinary-change control, not a universal coordinated-race proof. Preserve unrelated foreign launcher replacements on rollback.",
+      "existing_test_gap": "Tests preserve a foreign launcher created before os.link and force final prefix-validator failure, but do not check a late launcher replacement or installed-resource mutation during check smoke."
+    },
+    {
+      "id": "OUTPUT_CAP_IS_POSTHOC",
+      "source_lines": [
+        271,
+        292
+      ],
+      "fact": "child_run waits for exit with stdout/stderr redirected to unrestricted TemporaryFiles, then checks whether sizes exceed16KiB. A noisy child may consume disk until exit/timeout; the test only demonstrates posthoc rejection.",
+      "required_bound": "If runtime output is claimed bounded, implement an actual read/write ceiling with timely process-group termination and bounded retained data; add a live synthetic overflow control. Otherwise explicitly narrow the claim, though preserving a runtime ceiling is preferable for a shared router.",
+      "existing_test_gap": "Mock Popen writes16385 bytes then returns immediately; it does not prove disk/runtime output boundedness."
+    }
+  ],
+  "source_strengths": [
+    "Exact fixed HTTPS artifact and no redirect following; streaming byte limits and wheel/member cryptographic pins.",
+    "All20 known regular archive files, unsafe names/type/encryption/compression/size rejected; exact ELF architecture checked.",
+    "Fresh private stage and no-replace version prefix; hardlink launcher refuses existing destination; inode-identity rollback avoids deleting an unrelated replacement.",
+    "No installer read of actual .dsh profiles and no inherited provider credentials in smoke environment. DSH_HOME/cache/cwd are temporary; HOME is preserved.",
+    "Only --version/headless --help, no account or inference calls in intended smoke path.",
+    "Total90-second alarm with cooperative remaining-budget checks; each child capped15/20seconds, plus cleanup/reap time, inside deploy's120-second outer call budget.",
+    "Existing unknown installation/launcher fails without replacement; idempotent owned check avoids redownload."
+  ],
+  "test_scope": {
+    "current_author_report": "Windows29 cases:28 pass/1 Unix execute-mode skip; selected Ruff/format pass. Not rerun by reviewer.",
+    "inspected_controls": "Bad whole/member hashes, traversal/special/extra/duplicate entries, expansion/ELF failures, smoke failures/timeouts/deadline, prefix/link rollback, existing/concurrent foreign preservation, changed resources/layout/mode, redirect/download byte controls, unsupported platform, no profile opens.",
+    "native_unproven_by_current_suite": "Tests override publisher with Path.rename, mock Popen/killpg, and simulate cooperative deadline with a fake clock. Linux rerun alone does not prove libc renameat2, actual SIGALRM or real process-group cleanup.",
+    "root_next_runtime_scope": "Bounded Linux ARM64 synthetic/native-operation controls and offline actual-wheel temporary install can prove more. No router install acceptance from this source-only receipt."
+  },
+  "deploy_constraints": {
+    "source": "scripts/sync_state.py",
+    "SSH_timeout_seconds": 120,
+    "local_test_timeout_seconds": 600,
+    "rollback": "Generic deploy rollback restores only installer dst, not installer-created prefix/launcher. Internal rollback remains necessary.",
+    "timeout_boundary": "A severed SSH call or power failure leaves remote status UNKNOWN until independent readback. No unconditional rollback guarantee.",
+    "artifact_publication": "Wheel/binary exceed25MiB cache-mirroring limit; fixed official URL/hash metadata is reproducible. No split/encoding workaround.",
+    "inventory": "Routine router inventory does not prove hidden-prefix native binary state; explicit --check-installed evidence is required."
+  },
+  "conclusion": "Exact official artifact closure and bounded deployment design are credible. Hold source acceptance for final-readback/runtime-output corrections, then review successor bytes and root's Linux evidence. No router/account/source action by reviewer."
+}

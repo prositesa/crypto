@@ -1,0 +1,303 @@
+{
+  "schema": "actual-repaired-full-linux-gate-independent-raw-review-v2",
+  "createdUtc": "2026-10-21T02:34:19.181Z",
+  "verdict": "CLEAR_LEDGER_EXACT_GREEN_AT_TESTED_REVISION",
+  "label": "USER-RISK-DISSENT",
+  "run": "run-0008",
+  "head": "72cd73388b5e62567d435903a814b14b41c4ad87",
+  "prelaunchFreeze": {
+    "path": ".cache/p4-impl/R11/resume-20261019/guard-combined-fullgate-repaired-prelaunch-freeze-v2.json",
+    "bytes": 152464,
+    "sha256": "778ac12fd56723b7a79fee6d8a66902b83685fb25a679643ffde79df320a04bd",
+    "at": "2026-10-21T02:01:12.322Z",
+    "allThreeContainerStartsAfterFreeze": true
+  },
+  "rootProof": {
+    "path": ".cache/p4-impl/R11/resume-20261019/guard-combined-fullgate-repaired-root-verification-v2.json",
+    "bytes": 22846,
+    "sha256": "1fbe45fd4cd3c046c4543ece189bee2274b80c82f66d4f6e85e23d1938fa267a",
+    "allSixRawPinsAndAllThreeParsedResultsIndependentlyMatch": true
+  },
+  "raw": [
+    {
+      "path": ".cache/linux-gate/USER-RISK-DISSENT/run-0008/summary.json",
+      "bytes": 1836,
+      "sha256": "9465db0f6a2c7121e56faab92291821ec19233ad37268047ed52ba26ace67194"
+    },
+    {
+      "path": ".cache/linux-gate/USER-RISK-DISSENT/run-0008/observed-ledger.json",
+      "bytes": 7670,
+      "sha256": "6d284583ef3b28c6457300a0f4c146b8af0cbd6d75a9ee78d7be3635db7afb27"
+    },
+    {
+      "path": ".cache/linux-gate/USER-RISK-DISSENT/run-0008/failures.json",
+      "bytes": 9300,
+      "sha256": "5b8201aa5f43a2246192f61075a92dbe4f0f7b200db4759d20ef0b447ef4694c"
+    },
+    {
+      "path": ".cache/linux-gate/USER-RISK-DISSENT/run-0008/tools.log",
+      "bytes": 8284,
+      "sha256": "a118c6b93d47c37f25de34faec782ad14028b3e0b0fc33a4408ba30277b3200e"
+    },
+    {
+      "path": ".cache/linux-gate/USER-RISK-DISSENT/run-0008/pytest-A.log",
+      "bytes": 52515,
+      "sha256": "d50667fbdfcd0068e115c9aeaacaef36d11ab12934706aecfd4d40acfb066d85"
+    },
+    {
+      "path": ".cache/linux-gate/USER-RISK-DISSENT/run-0008/pytest-B.log",
+      "bytes": 52515,
+      "sha256": "4c715f8f7a24000b8fb331abce4bd0ed341b64cd9ae8dacb5a4bafe87b4c5bb6"
+    }
+  ],
+  "sourceEvidence": {
+    "trackedPaths": 948,
+    "independentActualHost948MatchedPrelaunchBeforeLateDocs": true,
+    "mismatches": [],
+    "rootAfterGateExact": true,
+    "gateSource": {
+      "path": "scripts/linux_gate.py",
+      "bytes": 86220,
+      "sha256": "314d7a54d0ac41793e4ded2a8e54b7527b389dfec9262c6a77f9f51da75fc4b8"
+    },
+    "ledger": {
+      "path": "scripts/linux_ledger.json",
+      "bytes": 13172,
+      "sha256": "0e2b85488931d7e807baaccea0b5aee5a41385072fa241c0f6e15efbd2ef59aa"
+    },
+    "sourceFreezeAndLedgerBaselineHashesUnchanged": true,
+    "baselineSha256": "41f3dfa99dda77dc2ccaedaa4a867903b062c316bddc6c01f3314d6caf733cdb",
+    "allSixRawArtifactsStableAcrossTwoReads": true
+  },
+  "pytest": {
+    "counts": {
+      "pytest-B": {
+        "collect": 3,
+        "failed": 5,
+        "passed": 23583,
+        "skipped": 115
+      },
+      "pytest-A": {
+        "collect": 3,
+        "failed": 5,
+        "passed": 23583,
+        "skipped": 115
+      }
+    },
+    "normalFullSuiteRewrittenAssertionsAndVerboseReports": true,
+    "eachReportExitStatus": 1,
+    "eachRawStepExit": 1,
+    "deselectedEach": 0,
+    "knownFailuresPerLeg": 5,
+    "knownCollectionErrorsPerLeg": 3,
+    "knownSkipsPerLeg": 115,
+    "exactLedgerRows": 16,
+    "allIdentityKindLegFingerprintsExact": true,
+    "failuresJsonLinesExactlyMatchRawReports": true,
+    "observedLedgerPytestEntryMultisetExact": true,
+    "pytestLedgerPresentationOrderNotSignificant": true,
+    "noNewFailure": true,
+    "knownIdentities": [
+      {
+        "leg": "A",
+        "id": "tests/unit/ctl/test_entry.py",
+        "kind": "collect",
+        "fingerprint": "4077f6eeaa6cbf2d719b48a06b56bf6d1cea648d223022391537badf6e0f73c1"
+      },
+      {
+        "leg": "A",
+        "id": "tests/unit/ctl/test_key_model_wiring.py",
+        "kind": "collect",
+        "fingerprint": "4077f6eeaa6cbf2d719b48a06b56bf6d1cea648d223022391537badf6e0f73c1"
+      },
+      {
+        "leg": "A",
+        "id": "tests/unit/ctl/test_market_entry.py",
+        "kind": "collect",
+        "fingerprint": "4077f6eeaa6cbf2d719b48a06b56bf6d1cea648d223022391537badf6e0f73c1"
+      },
+      {
+        "leg": "A",
+        "id": "tests/architecture/test_process_boundaries.py::test_every_import_respects_the_process_boundaries",
+        "kind": "failed",
+        "fingerprint": "035b2369db979e3797d6801c5aa5b580e364a3614a25e266a84d92d2eb1e8e47"
+      },
+      {
+        "leg": "A",
+        "id": "tests/unit/vault/test_commands.py::test_python_dash_m_without_arguments_prints_usage_and_exits_2",
+        "kind": "failed",
+        "fingerprint": "b3f2e8145e9a733f7d83bbf17f02de6b7d985296c576a951be5545d60aa4015a"
+      },
+      {
+        "leg": "A",
+        "id": "tests/unit/vault/test_commands.py::test_python_dash_m_refuses_a_secret_from_a_pipe_and_stores_nothing",
+        "kind": "failed",
+        "fingerprint": "26afff6cfafc639ab2fc7dc5ff71460ac13a5f7cd7745b55f9d9a97588bf6b88"
+      },
+      {
+        "leg": "A",
+        "id": "tests/unit/vault/test_commands.py::test_main_runs_a_command_with_the_pieces_it_composes",
+        "kind": "failed",
+        "fingerprint": "4077f6eeaa6cbf2d719b48a06b56bf6d1cea648d223022391537badf6e0f73c1"
+      },
+      {
+        "leg": "A",
+        "id": "tests/unit/vault/test_commands.py::test_main_without_a_terminal_stores_nothing",
+        "kind": "failed",
+        "fingerprint": "4077f6eeaa6cbf2d719b48a06b56bf6d1cea648d223022391537badf6e0f73c1"
+      },
+      {
+        "leg": "B",
+        "id": "tests/unit/ctl/test_entry.py",
+        "kind": "collect",
+        "fingerprint": "4077f6eeaa6cbf2d719b48a06b56bf6d1cea648d223022391537badf6e0f73c1"
+      },
+      {
+        "leg": "B",
+        "id": "tests/unit/ctl/test_key_model_wiring.py",
+        "kind": "collect",
+        "fingerprint": "4077f6eeaa6cbf2d719b48a06b56bf6d1cea648d223022391537badf6e0f73c1"
+      },
+      {
+        "leg": "B",
+        "id": "tests/unit/ctl/test_market_entry.py",
+        "kind": "collect",
+        "fingerprint": "4077f6eeaa6cbf2d719b48a06b56bf6d1cea648d223022391537badf6e0f73c1"
+      },
+      {
+        "leg": "B",
+        "id": "tests/architecture/test_process_boundaries.py::test_every_import_respects_the_process_boundaries",
+        "kind": "failed",
+        "fingerprint": "035b2369db979e3797d6801c5aa5b580e364a3614a25e266a84d92d2eb1e8e47"
+      },
+      {
+        "leg": "B",
+        "id": "tests/unit/vault/test_commands.py::test_python_dash_m_without_arguments_prints_usage_and_exits_2",
+        "kind": "failed",
+        "fingerprint": "b3f2e8145e9a733f7d83bbf17f02de6b7d985296c576a951be5545d60aa4015a"
+      },
+      {
+        "leg": "B",
+        "id": "tests/unit/vault/test_commands.py::test_python_dash_m_refuses_a_secret_from_a_pipe_and_stores_nothing",
+        "kind": "failed",
+        "fingerprint": "26afff6cfafc639ab2fc7dc5ff71460ac13a5f7cd7745b55f9d9a97588bf6b88"
+      },
+      {
+        "leg": "B",
+        "id": "tests/unit/vault/test_commands.py::test_main_runs_a_command_with_the_pieces_it_composes",
+        "kind": "failed",
+        "fingerprint": "4077f6eeaa6cbf2d719b48a06b56bf6d1cea648d223022391537badf6e0f73c1"
+      },
+      {
+        "leg": "B",
+        "id": "tests/unit/vault/test_commands.py::test_main_without_a_terminal_stores_nothing",
+        "kind": "failed",
+        "fingerprint": "4077f6eeaa6cbf2d719b48a06b56bf6d1cea648d223022391537badf6e0f73c1"
+      }
+    ],
+    "durationsAndRss": {
+      "pytest-A": {
+        "seconds": 1645,
+        "maxRssKiB": 788444
+      },
+      "pytest-B": {
+        "seconds": 1632.2,
+        "maxRssKiB": 788108
+      }
+    }
+  },
+  "tools": {
+    "rawMypyExit": 1,
+    "originalRawMypyDiagnosticOccurrences": 6,
+    "originalMypyLedgerEntries": 4,
+    "observedMypyEntriesExact": true,
+    "mypyCountByEntry": [
+      {
+        "file": "src/trader/admin/vault/console.py",
+        "code": "name-defined",
+        "message": "Name \"msvcrt\" is not defined",
+        "count": 1
+      },
+      {
+        "file": "src/trader/admin/vault/console.py",
+        "code": "unreachable",
+        "message": "Statement is unreachable",
+        "count": 1
+      },
+      {
+        "file": "tests/unit/vault/test_windows_real.py",
+        "code": "unreachable",
+        "message": "Statement is unreachable",
+        "count": 1
+      },
+      {
+        "file": "tests/unit/vault/test_windows_real.py",
+        "code": "unused-ignore",
+        "message": "Unused \"type: ignore\" comment",
+        "count": 3
+      }
+    ],
+    "allOtherStepExitsZero": true,
+    "originalImportContractsKept": 20,
+    "importContractsBroken": 0,
+    "originalConfiguredContractNamesAndOrderExact": true
+  },
+  "observedLedger": {
+    "pytestRows": 16,
+    "mypyRows": 4,
+    "skipRows": 2,
+    "allEntryMultisetsExactlyEqualOriginalLedger": true
+  },
+  "retainedHistory": {
+    "originalFullGateRed": {
+      "path": ".cache/p4-impl/R11/resume-20261019/guard-combined-final-fullgate-root-verification-v1.json",
+      "bytes": 79677,
+      "sha256": "cda66a5f9222693048c0a9a0edd6b7f03125a6015d84906188d346586e3b942f"
+    },
+    "originalRun0006StillRed": true,
+    "newOuterFailuresFromRun6Gone": true,
+    "focused105": {
+      "path": ".cache/p4-impl/R11/resume-20261019/guard-derived-assets-focused-verification-v1.json",
+      "bytes": 1440,
+      "sha256": "cff3a7108279d2210569cd73050e070da01122797ee3ad07b17a22cf2820d25d"
+    },
+    "focusedScopeRetained": true,
+    "noSeparateNestedChildPassCountClaim": true,
+    "onlyThreeTrackedChangesFromPriorRed": [
+      "config/settings/defaults.export.toml",
+      "docs/HANDOFF.md",
+      "src/trader_safebox/data/MANIFEST.toml"
+    ]
+  },
+  "lateDocumentation": {
+    "receipt": {
+      "path": ".cache/p4-impl/user-advice-20261021/guard-combined-after-fullgate-dq-update-v1.json",
+      "bytes": 941,
+      "sha256": "11d2f9b76ac8f41eae1e8c7069cba89d0fbbe49e5a4cf308bf56c548169bd05e"
+    },
+    "path": "docs/spec/decision-quality-requirements-2026-10-19.md",
+    "originalPrefixMatchesExactPrelaunchBytes": true,
+    "afterBytesMatchAppendReceipt": true,
+    "noBoundedFactualOverclaimIdentified": true,
+    "epoch": "Append-only DQ checkpoint after root immutable gate verification. It is not part of the tested prelaunch948bytes, and no later-current948 equality is claimed."
+  },
+  "limits": {
+    "technicalGateGreenAgainstUnchangedKnownDebt": true,
+    "allTestsPass": false,
+    "ownerOrderNoteRetained": [
+      "owner order not checked: 'USER-RISK-DISSENT' is not a task label (L<n>)"
+    ],
+    "wholeR11Accepted": false,
+    "entryReady": false,
+    "allRemediesImplemented": false,
+    "noExternalTradingOrDeploymentClaim": true,
+    "selectedPublicationStillPending": true
+  },
+  "activity": {
+    "noProductImports": true,
+    "noTestsOrChecksRerun": true,
+    "noSourceSharedOrGitWrites": true,
+    "noSync": true,
+    "cacheReviewOnly": true
+  }
+}

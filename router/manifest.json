@@ -273,9 +273,9 @@
    "restart": null
   },
   {
-   "name": "dsh_runtime_verified_rc2",
+   "name": "dsh_runtime_verified_rc2_installer_v3",
    "src": "cache/ai-tools/provider-subscription-audit-20261021/install_verified_dsh.py",
-   "dst": "/home/trader/ai-setup/install_verified_dsh.py",
+   "dst": "/home/trader/ai-setup/install_verified_dsh_v3.py",
    "mode": "0644",
    "test": {
     "cwd": "cache/ai-tools/provider-subscription-audit-20261021",
@@ -291,7 +291,7 @@
     "/usr/local/bin/python3",
     "-I",
     "-S",
-    "/home/trader/ai-setup/install_verified_dsh.py",
+    "/home/trader/ai-setup/install_verified_dsh_v3.py",
     "--self-check"
    ],
    "restart": null
@@ -315,7 +315,7 @@
     "/usr/local/bin/python3",
     "-I",
     "-S",
-    "/home/trader/ai-setup/install_verified_dsh.py",
+    "/home/trader/ai-setup/install_verified_dsh_v3.py",
     "--install-staged"
    ],
    "restart": null

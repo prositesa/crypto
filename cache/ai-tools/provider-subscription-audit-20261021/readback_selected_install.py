@@ -8,12 +8,12 @@ import sys
 import time
 
 root = pathlib.Path(__file__).resolve().parent
-assert sys.argv[1:] in ([], ['attempt2']), 'Only explicit next bounded readback is supported'
-target = root / ('router-install-readback' + ('-attempt2' if sys.argv[1:] else '') + '.json')
+assert sys.argv[1:] in ([], ['attempt2'], ['attempt3']), 'Only explicit next bounded readback is supported'
+target = root / ('router-install-readback' + ('-' + sys.argv[1] if sys.argv[1:] else '') + '.json')
 assert not target.exists(), 'Preserve prior readback; choose explicit next attempt'
 remote = r'''
 import hashlib,json,os,pathlib
-script=pathlib.Path('/home/trader/ai-setup/install_verified_dsh.py')
+script=pathlib.Path('/home/trader/ai-setup/install_verified_dsh_v3.py')
 sha=hashlib.sha256(script.read_bytes()).hexdigest()
 print(json.dumps({'phase':'deployed-installer-hash','sha256':sha}),flush=True)
 if sha!='b3e9398aa56b954a2d7563c6061f1c576f4f10618c75e385342dd5166b9079fa':

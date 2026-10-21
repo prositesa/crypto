@@ -1,0 +1,39 @@
+{
+ "label": "R11-STAGE-A-MAPPED",
+ "head": "75d065e439df518f077b576268c1e02da1eaea71",
+ "verdict": "GREEN",
+ "findings": [],
+ "started_utc": "2026-10-21T09:04:55.856983+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 116352,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 9.7,
+   "tail": "{\"files\": 961, \"directories\": 114, \"skipped\": 0}",
+   "files": 961,
+   "directories": 114,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.1,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 0,
+   "seconds": 21.5,
+   "tail": "",
+   "report": {
+    "exit_status": 0,
+    "outcomes": {
+     "passed": 80
+    },
+    "deselected": 0,
+    "failures": [],
+    "skips": {}
+   }
+  }
+ }
+}

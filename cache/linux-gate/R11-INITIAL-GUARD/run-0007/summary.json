@@ -1,0 +1,52 @@
+{
+ "label": "R11-INITIAL-GUARD",
+ "head": "6902b2c3b7ea236594b9d7c8e9af79af10773b07",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "failed: tests/unit/ctl/test_paper_guard_wiring.py::test_actual_local_hash_excludes_event_and_working_caps_but_includes_selected_liquidity"
+ ],
+ "started_utc": "2026-10-21T01:06:02.098600+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 137772,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 4.7,
+   "tail": "{\"files\": 949, \"directories\": 113, \"skipped\": 0}",
+   "files": 949,
+   "directories": 113,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.1,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 70.1,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 1,
+     "passed": 795
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/ctl/test_paper_guard_wiring.py::test_actual_local_hash_excludes_event_and_working_caps_but_includes_selected_liquidity",
+      "kind": "failed",
+      "fingerprint": "2f333ea86291e6b3240cf8c3480e4a0a8414793ccfb34cab70c8da9fa6aedd1e",
+      "lines": [
+       "E           trader.config.errors.ConfigError: CONTRADICTION risk.limits.max_risk_per_trade_fraction: rule 4 of the hard limits: risk.limits.max_risk_per_trade_fraction must not exceed risk.limits.family.quarterly_delivery.max_risk_fraction; CONTRADICTION risk.limits.max_risk_per_trade_fraction: rule 4 of the hard limits: risk.limits.max_risk_per_trade_fraction must not exceed risk.limits.family.co"
+      ]
+     }
+    ],
+    "skips": {}
+   }
+  }
+ }
+}

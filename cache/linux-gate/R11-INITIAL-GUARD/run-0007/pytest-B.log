@@ -1,0 +1,98 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/risk/test_paper_guard_source.py tests/unit/risk/test_paper_config_source.py tests/unit/risk/test_virtual_account.py tests/unit/risk/test_owned_clock_source.py tests/unit/risk/test_ceilings.py tests/safebox/test_wire_parity.py tests/safebox/test_wire_codec.py tests/unit/ctl/test_paper_guard_wiring.py tests/unit/ctl/test_paper_config_wiring.py tests/unit/ctl/test_virtual_account_wiring.py tests/unit/ctl/test_clock_service.py tests/unit/ctl/test_clock_hooks.py
+........................................................................ [  9%]
+........................................................................ [ 18%]
+........................................................................ [ 27%]
+........................................................................ [ 36%]
+........................................................................ [ 45%]
+........................................................................ [ 54%]
+........................................................................ [ 63%]
+.......F................................................................ [ 72%]
+........................................................................ [ 81%]
+........................................................................ [ 90%]
+........................................................................ [ 99%]
+....                                                                     [100%]
+=================================== FAILURES ===================================
+_ test_actual_local_hash_excludes_event_and_working_caps_but_includes_selected_liquidity _
+
+    def test_actual_local_hash_excludes_event_and_working_caps_but_includes_selected_liquidity() -> (
+        None
+    ):
+        rows = (
+            (),
+            (row(keys.RISK_MAX_RISK_PER_TRADE_FRACTION, '"0.006"', actor=HUMAN),),
+            (row(keys.RISK_NEW_LISTING_COOLDOWN_HOURS, "91", actor=HUMAN),),
+        )
+        profiles = []
+        for selected_rows in rows:
+            args, _transport = prior._args(rows=selected_rows)
+>           runtime = asyncio.run(native.build_virtual_account_runtime(**args))
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/ctl/test_paper_guard_wiring.py:243: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+src/trader/admin/ctl/virtual_account.py:2517: in build_virtual_account_runtime
+    source = _NativePaperConfiguration(bootstrap, rows, book)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/admin/ctl/virtual_account.py:1934: in __init__
+    loaded = actual_load(copied_bootstrap, copied_rows)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+bootstrap = BootstrapConfig(paths=PathsSection(data_dir='/data/state', backups_dir='/data/backups', logs_dir='/data/logs', run_dir...on(port=8765), ipc=IpcSection(kind=<IpcKind.UNIX_SOCKET: 'unix_socket'>), release=ReleaseSection(current='0.0.0.dev0'))
+rows = (ConfigRow(key='risk.limits.max_risk_per_trade_fraction', key_class=<KeyClass.H: 'H'>, type_name='decimal', value_json...00001, actor=ActorRef(kind=<ActorKind.HUMAN: 'HUMAN'>, role=None, episode_id=None), rationale=None, evidence_refs=()),)
+registry = None
+
+    def build_settings(
+        bootstrap: BootstrapConfig,
+        rows: Iterable[ConfigRow] = (),
+        *,
+        registry: Registry | None = None,
+    ) -> Settings:
+        """Merge defaults and rows, validate everything, and return the settings or refuse.
+    
+        Raises:
+            ConfigError: any problem; ``issues`` lists all of them.
+        """
+        reg = registry if registry is not None else default_registry()
+        issues: list[ConfigIssue] = []
+        groups: dict[str, list[ConfigRow]] = {}
+        for row in rows:
+            groups.setdefault(row.key, []).append(row)
+        values: dict[str, object] = {}
+        versions: dict[str, int] = {}
+        for name in sorted(groups):
+            try:
+                key = reg.resolve(name)
+            except ConfigError as exc:
+                issues.extend(exc.issues)
+                continue
+            found = _current_value(reg, key, groups[name], issues)
+            if found is not None:
+                values[name], versions[name] = found
+        _apply_defaults(reg, values, versions, issues, groups.keys())
+        if not issues:
+            issues.extend(check_consistency(values))
+            # The bootstrap directories against the AI tools' directory as configured (Linux port,
+            # task L5): the bootstrap rule names /home/trader, the key may name another directory.
+            issues.extend(directories_within(bootstrap, values.get(HARNESS_ROOT_KEY)))
+        if issues:
+>           raise ConfigError(issues)
+E           trader.config.errors.ConfigError: CONTRADICTION risk.limits.max_risk_per_trade_fraction: rule 4 of the hard limits: risk.limits.max_risk_per_trade_fraction must not exceed risk.limits.family.quarterly_delivery.max_risk_fraction; CONTRADICTION risk.limits.max_risk_per_trade_fraction: rule 4 of the hard limits: risk.limits.max_risk_per_trade_fraction must not exceed risk.limits.family.coin_m_delivery.max_risk_fraction
+
+src/trader/config/settings.py:258: ConfigError
+=========================== short test summary info ============================
+FAILED tests/unit/ctl/test_paper_guard_wiring.py::test_actual_local_hash_excludes_event_and_working_caps_but_includes_selected_liquidity
+1 failed, 795 passed in 68.59s (0:01:08)
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-21T01:06:02.098600+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 137772, "steps": {"snapshot": {"exit": 0, "seconds": 4.7, "tail": "{\"files\": 949, \"directories\": 113, \"skipped\": 0}", "files": 949, "directories": 113, "skipped": 0}, "install": {"exit": 0, "seconds": 2.1, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 70.1, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 1, "passed": 795}, "deselected": 0, "failures": [{"id": "tests/unit/ctl/test_paper_guard_wiring.py::test_actual_local_hash_excludes_event_and_working_caps_but_includes_selected_liquidity", "kind": "failed", "fingerprint": "2f333ea86291e6b3240cf8c3480e4a0a8414793ccfb34cab70c8da9fa6aedd1e", "lines": ["E           trader.config.errors.ConfigError: CONTRADICTION risk.limits.max_risk_per_trade_fraction: rule 4 of the hard limits: risk.limits.max_risk_per_trade_fraction must not exceed risk.limits.family.quarterly_delivery.max_risk_fraction; CONTRADICTION risk.limits.max_risk_per_trade_fraction: rule 4 of the hard limits: risk.limits.max_risk_per_trade_fraction must not exceed risk.limits.family.co"]}], "skips": {}}}}}

@@ -1,0 +1,78 @@
+{
+  "schema": "actual-guard-normal-focused-red-v1",
+  "head": "6902b2c3b7ea236594b9d7c8e9af79af10773b07",
+  "freeze": {
+    "path": ".cache/p4-impl/R11/resume-20261019/next-guard-after-repr-input-freeze-v1.json",
+    "bytes": 151302,
+    "sha256": "1bb63e9918a8f18a00634f2a23cfa0cb71819a85c9205265ee0fbb75d440ee58"
+  },
+  "tests": {
+    "path": "tests/unit/ctl/test_paper_guard_wiring.py",
+    "bytes": 26871,
+    "sha256": "96d902a9a479a4a8f22feb3650fe41f5947a66d9151098c82119cc8829aafad6"
+  },
+  "raw": [
+    {
+      "path": ".cache/linux-gate/R11-INITIAL-GUARD/run-0007/summary.json",
+      "bytes": 1680,
+      "sha256": "d5d36b57b30f46225ffcc607e92242f94cc5887ccdce7cc7f18d3c95a973f8d4"
+    },
+    {
+      "path": ".cache/linux-gate/R11-INITIAL-GUARD/run-0007/pytest-B.log",
+      "bytes": 7521,
+      "sha256": "6b536adb646ca8f898bb691c377d89ffe7ad2a1296e131d899d630f22a64a33a"
+    }
+  ],
+  "result": {
+    "label": "R11-INITIAL-GUARD",
+    "head": "6902b2c3b7ea236594b9d7c8e9af79af10773b07",
+    "verdict": "RED",
+    "findings": [
+      "step pytest-B failed with exit 1",
+      "failed: tests/unit/ctl/test_paper_guard_wiring.py::test_actual_local_hash_excludes_event_and_working_caps_but_includes_selected_liquidity"
+    ],
+    "started_utc": "2026-10-21T01:06:02.098600+00:00",
+    "machine": "x86_64",
+    "python": "3.14.8",
+    "max_rss_kib": 137772,
+    "steps": {
+      "snapshot": {
+        "exit": 0,
+        "seconds": 4.7,
+        "tail": "{\"files\": 949, \"directories\": 113, \"skipped\": 0}",
+        "files": 949,
+        "directories": 113,
+        "skipped": 0
+      },
+      "install": {
+        "exit": 0,
+        "seconds": 2.1,
+        "tail": ""
+      },
+      "pytest-B": {
+        "exit": 1,
+        "seconds": 70.1,
+        "tail": "",
+        "report": {
+          "exit_status": 1,
+          "outcomes": {
+            "failed": 1,
+            "passed": 795
+          },
+          "deselected": 0,
+          "failures": [
+            {
+              "id": "tests/unit/ctl/test_paper_guard_wiring.py::test_actual_local_hash_excludes_event_and_working_caps_but_includes_selected_liquidity",
+              "kind": "failed",
+              "fingerprint": "2f333ea86291e6b3240cf8c3480e4a0a8414793ccfb34cab70c8da9fa6aedd1e",
+              "lines": [
+                "E           trader.config.errors.ConfigError: CONTRADICTION risk.limits.max_risk_per_trade_fraction: rule 4 of the hard limits: risk.limits.max_risk_per_trade_fraction must not exceed risk.limits.family.quarterly_delivery.max_risk_fraction; CONTRADICTION risk.limits.max_risk_per_trade_fraction: rule 4 of the hard limits: risk.limits.max_risk_per_trade_fraction must not exceed risk.limits.family.co"
+              ]
+            }
+          ],
+          "skips": {}
+        }
+      }
+    }
+  }
+}

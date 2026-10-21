@@ -1,0 +1,551 @@
+--- a/src/trader_domain/paper_config.py
++++ b/src/trader_domain/paper_config.py
+@@ -27,6 +27,7 @@
+ )
+ from trader_domain.contract_family import ContractFamily
+ from trader_domain.exchange_models import MarginType
++from trader_domain.market_models import MAX_INT64
+ from trader_domain.risk_intent import RiskBook
+ from trader_domain.risk_limits import (
+     FAMILY_LIMIT_NAMES,
+@@ -42,6 +43,7 @@
+     RiskMethod,
+     family_key,
+ )
++from trader_domain.risk_records import JsonObject, exact_decimal, plain_object
+ from trader_domain.venues import VenueId
+ from trader_domain.virtual_account import VirtualGenesis, VirtualSeedOrigin
+ 
+@@ -533,6 +535,191 @@
+     )
+ 
+ 
++_FEE_SELECTION_RECORD_FIELDS = (
++    "book",
++    "source_kind",
++    "maker_rate",
++    "taker_rate",
++    "maker_origin",
++    "taker_origin",
++)
++_FEE_ORIGIN_RECORD_FIELDS = (
++    "key",
++    "key_class",
++    "type_name",
++    "default_kind",
++    "default_value",
++    "registry_source",
++    "selected_version",
++    "source",
++    "history",
++    "selected_history_index",
++)
++_FEE_ROW_RECORD_FIELDS = (
++    "key",
++    "key_class",
++    "type_name",
++    "value_json",
++    "version",
++    "ts_utc_ns",
++    "actor_kind",
++    "actor_role",
++    "actor_episode_id",
++    "rationale",
++    "evidence_refs",
++)
++
++
++def _fee_record(value: object, names: tuple[str, ...]) -> dict[str, object]:
++    if type(value) is not dict or any(type(key) is not str for key in value):
++        raise TypeError("paper fee records require exact plain string-keyed objects")
++    raw = cast("dict[str, object]", value)
++    if set(raw) != set(names):
++        raise ValueError("paper fee record members must be exact and complete")
++    return raw
++
++
++def _fee_record_rows(value: object) -> list[object]:
++    if type(value) is not list:
++        raise TypeError("paper fee record arrays require their original JSON list")
++    return cast("list[object]", value)
++
++
++def _fee_record_rate(value: object) -> Decimal:
++    return _rate(exact_decimal(_text(value)))
++
++
++def _fee_row_record(row: PaperConfigRowOrigin) -> dict[str, object]:
++    return {
++        "key": row.key,
++        "key_class": row.key_class,
++        "type_name": row.type_name,
++        "value_json": row.value_json,
++        "version": row.version,
++        "ts_utc_ns": row.ts_utc_ns,
++        "actor_kind": row.actor_kind,
++        "actor_role": row.actor_role,
++        "actor_episode_id": row.actor_episode_id,
++        "rationale": row.rationale,
++        "evidence_refs": row.evidence_refs,
++    }
++
++
++def _fee_origin_record(origin: PaperConfigKeyOrigin) -> dict[str, object]:
++    return {
++        "key": origin.key,
++        "key_class": origin.key_class,
++        "type_name": origin.type_name,
++        "default_kind": origin.default_kind,
++        "default_value": origin.default_value,
++        "registry_source": origin.registry_source,
++        "selected_version": origin.selected_version,
++        "source": origin.source,
++        "history": [_fee_row_record(row) for row in origin.history],
++        "selected_history_index": origin.selected_history_index,
++    }
++
++
++def paper_fee_selection_record(selection: PaperFeeSelection) -> JsonObject:
++    """Encode the six existing members; this is historical evidence, not custody."""
++    selected = copy_paper_fee_selection(selection)
++    return plain_object(
++        {
++            "book": selected.book,
++            "source_kind": selected.source_kind,
++            "maker_rate": selected.maker_rate,
++            "taker_rate": selected.taker_rate,
++            "maker_origin": _fee_origin_record(selected.maker_origin),
++            "taker_origin": _fee_origin_record(selected.taker_origin),
++        }
++    )
++
++
++def _fee_row_from_record(value: object) -> PaperConfigRowOrigin:
++    raw = _fee_record(value, _FEE_ROW_RECORD_FIELDS)
++    _none(raw["actor_role"])
++    _none(raw["actor_episode_id"])
++    return PaperConfigRowOrigin(
++        key=_fee_key(raw["key"]),
++        key_class=_class_label(raw["key_class"]),
++        type_name=_type_name(raw["type_name"]),
++        value_json=_text(raw["value_json"]),
++        version=_integer(raw["version"], minimum=1),
++        ts_utc_ns=_integer(raw["ts_utc_ns"], minimum=0),
++        actor_kind=_actor_kind(raw["actor_kind"]),
++        actor_role=None,
++        actor_episode_id=None,
++        rationale=None if raw["rationale"] is None else _text(raw["rationale"]),
++        evidence_refs=tuple(
++            _text(item, nonempty=True) for item in _fee_record_rows(raw["evidence_refs"])
++        ),
++    )
++
++
++def _fee_origin_from_record(value: object) -> PaperConfigKeyOrigin:
++    raw = _fee_record(value, _FEE_ORIGIN_RECORD_FIELDS)
++    selected = raw["selected_history_index"]
++    return PaperConfigKeyOrigin(
++        key=_fee_key(raw["key"]),
++        key_class=_class_label(raw["key_class"]),
++        type_name=_type_name(raw["type_name"]),
++        default_kind=_default_kind(raw["default_kind"]),
++        default_value=_fee_record_rate(raw["default_value"]),
++        registry_source=_text(raw["registry_source"]),
++        selected_version=_integer(raw["selected_version"], minimum=0),
++        source=_origin_source(raw["source"]),
++        history=tuple(_fee_row_from_record(row) for row in _fee_record_rows(raw["history"])),
++        selected_history_index=None if selected is None else _integer(selected, minimum=0),
++    )
++
++
++def paper_fee_selection_from_record(record: Mapping[str, object]) -> PaperFeeSelection:
++    """Decode complete original metadata; never parse historical value_json or load config."""
++    raw = _fee_record(record, _FEE_SELECTION_RECORD_FIELDS)
++    if _text(raw["source_kind"]) != "PAPER_CONFIGURED_MODEL":
++        raise ValueError("paper fee record retains its configured model basis")
++    return copy_paper_fee_selection(
++        PaperFeeSelection(
++            book=RiskBook(_text(raw["book"])),
++            source_kind="PAPER_CONFIGURED_MODEL",
++            maker_rate=_fee_record_rate(raw["maker_rate"]),
++            taker_rate=_fee_record_rate(raw["taker_rate"]),
++            maker_origin=_fee_origin_from_record(raw["maker_origin"]),
++            taker_origin=_fee_origin_from_record(raw["taker_origin"]),
++        )
++    )
++
++
++def paper_fee_model_record(selection: PaperFeeSelection, effective_at_utc_ns: int) -> JsonObject:
++    """A finite local-model declaration; no ACTIVE status or exchange observation."""
++    selected = copy_paper_fee_selection(selection)
++    if selected.book not in (RiskBook.PAPER, RiskBook.SIMULATION):
++        raise ValueError("this local fee model supports PAPER and SIMULATION only")
++    at = _integer(effective_at_utc_ns, minimum=0)
++    if at > MAX_INT64:
++        raise ValueError("local fee effect must fit the existing FeeRates time type")
++    return plain_object(
++        {
++            "basis": "LOCAL_CONFIG_EFFECT",
++            "selection": paper_fee_selection_record(selected),
++            "effective_at_utc_ns": at,
++        }
++    )
++
++
++def paper_fee_model_from_record(record: Mapping[str, object]) -> tuple[PaperFeeSelection, int]:
++    """Restore a declared model only; ownership/current source needs its native owner."""
++    raw = _fee_record(record, ("basis", "selection", "effective_at_utc_ns"))
++    if _text(raw["basis"]) != "LOCAL_CONFIG_EFFECT":
++        raise ValueError("paper model effect is never an exchange fee observation")
++    selected = paper_fee_selection_from_record(
++        _fee_record(raw["selection"], _FEE_SELECTION_RECORD_FIELDS)
++    )
++    at = _integer(raw["effective_at_utc_ns"], minimum=0)
++    paper_fee_model_record(selected, at)
++    return selected, at
++
++
+ def copy_paper_config_coordinate(original: PaperConfigCoordinate) -> PaperConfigCoordinate:
+     """Detach a financial inspection coordinate without source-epoch semantics."""
+     raw = _storage(original, PaperConfigCoordinate)
+--- a/src/trader_domain/risk_evaluate.py
++++ b/src/trader_domain/risk_evaluate.py
+@@ -20,6 +20,11 @@
+ from trader_domain.guard_wire import CeilingKey, CeilingView, GuardFacts, encode
+ from trader_domain.market_models import MAX_INT64, SessionType
+ from trader_domain.market_quality import entry_gate_open
++from trader_domain.paper_config import (
++    PaperFeeSelection,
++    copy_paper_fee_selection,
++    paper_fee_model_record,
++)
+ from trader_domain.risk_book import (
+     BookError,
+     BookTerms,
+@@ -312,55 +317,70 @@
+     open_move: Decimal | None = None
+     gate_policy: GatePolicy | None = None
+     guard_origin: GuardOrigin | None = None
++    paper_fee_selection: PaperFeeSelection | None = None
++    paper_fee_effective_at_utc_ns: int | None = None
+ 
+     @property
+     def policy_hash(self) -> str:
+         """Bind every explicit policy input without hashing the derived binary EWMA lambda."""
+-        return content_hash(
+-            {
+-                "method": self.method.model_dump(exclude={"ewma_lambda"}),
+-                "book_terms": {
+-                    "max_account_age_ns": self.book_terms.max_account_age_ns,
+-                    "max_price_age_ns": self.book_terms.max_price_age_ns,
+-                    "stress_moves": [
+-                        [coin, side.value, value]
+-                        for (coin, side), value in sorted(self.book_terms.stress_moves.items())
+-                    ],
+-                    "clusters": sorted(tuple(sorted(group)) for group in self.book_terms.clusters),
+-                },
+-                "intent_ttl_ns": self.intent_ttl_ns,
+-                "verdict_max_age_ns": self.verdict_max_age_ns,
+-                "max_guard_age_ns": self.max_guard_age_ns,
+-                "authority_margin_ns": self.authority_margin_ns,
+-                "stop_slippage_bps": self.stop_slippage_bps,
+-                "entry_slippage_bps": self.entry_slippage_bps,
+-                "funding_intervals": self.funding_intervals,
+-                "funding": sorted(self.funding, key=lambda row: row.key),
+-                "live_stage": self.live_stage.value,
+-                "reference_equity": self.reference_equity,
+-                "gate_codes": catalogue_order(self.gate_codes),
+-                "downward_multipliers": self.downward_multipliers,
+-                "ceiling_snapshot_hash": None
+-                if self.ceiling is None
+-                else sha256(encode(self.ceiling)).hexdigest(),
+-                "guard_snapshot_hash": None
+-                if self.guard is None
+-                else sha256(encode(self.guard)).hexdigest(),
+-                "guard_leverage": self.guard_leverage,
+-                "fence_margin": self.fence_margin,
+-                "fast": self.fast,
+-                "dry_run": self.dry_run,
+-                "reservation_id": self.reservation_id,
+-                "venue_terms": self.venue_terms,
+-                "engine_version": self.engine_version,
+-                "swing_price": self.swing_price,
+-                "open_move": self.open_move,
+-                "gate_policy": None if self.gate_policy is None else self.gate_policy.canonical(),
+-                "guard_origin": self.guard_origin,
+-            }
+-        )
++        fields: dict[str, object] = {
++            "method": self.method.model_dump(exclude={"ewma_lambda"}),
++            "book_terms": {
++                "max_account_age_ns": self.book_terms.max_account_age_ns,
++                "max_price_age_ns": self.book_terms.max_price_age_ns,
++                "stress_moves": [
++                    [coin, side.value, value]
++                    for (coin, side), value in sorted(self.book_terms.stress_moves.items())
++                ],
++                "clusters": sorted(tuple(sorted(group)) for group in self.book_terms.clusters),
++            },
++            "intent_ttl_ns": self.intent_ttl_ns,
++            "verdict_max_age_ns": self.verdict_max_age_ns,
++            "max_guard_age_ns": self.max_guard_age_ns,
++            "authority_margin_ns": self.authority_margin_ns,
++            "stop_slippage_bps": self.stop_slippage_bps,
++            "entry_slippage_bps": self.entry_slippage_bps,
++            "funding_intervals": self.funding_intervals,
++            "funding": sorted(self.funding, key=lambda row: row.key),
++            "live_stage": self.live_stage.value,
++            "reference_equity": self.reference_equity,
++            "gate_codes": catalogue_order(self.gate_codes),
++            "downward_multipliers": self.downward_multipliers,
++            "ceiling_snapshot_hash": None
++            if self.ceiling is None
++            else sha256(encode(self.ceiling)).hexdigest(),
++            "guard_snapshot_hash": None
++            if self.guard is None
++            else sha256(encode(self.guard)).hexdigest(),
++            "guard_leverage": self.guard_leverage,
++            "fence_margin": self.fence_margin,
++            "fast": self.fast,
++            "dry_run": self.dry_run,
++            "reservation_id": self.reservation_id,
++            "venue_terms": self.venue_terms,
++            "engine_version": self.engine_version,
++            "swing_price": self.swing_price,
++            "open_move": self.open_move,
++            "gate_policy": None if self.gate_policy is None else self.gate_policy.canonical(),
++            "guard_origin": self.guard_origin,
++        }
++        if self.paper_fee_selection is not None or self.paper_fee_effective_at_utc_ns is not None:
++            fields["paper_fee_model"] = paper_fee_model_record(
++                _present(self.paper_fee_selection), _present(self.paper_fee_effective_at_utc_ns)
++            )
++        return content_hash(fields)
+ 
+     def __post_init__(self) -> None:
++        if (self.paper_fee_selection is None) != (self.paper_fee_effective_at_utc_ns is None):
++            raise ValueError(
++                "a paper fee model requires its selection and original effect together"
++            )
++        if self.paper_fee_selection is not None:
++            selected = copy_paper_fee_selection(self.paper_fee_selection)
++            paper_fee_model_record(selected, _present(self.paper_fee_effective_at_utc_ns))
++            if self.gate_policy is not None and self.gate_policy.fee_max_age_ns is not None:
++                raise ValueError("a local fee model cannot mix with an observation-age policy")
++            object.__setattr__(self, "paper_fee_selection", selected)
+         for name in (
+             "intent_ttl_ns",
+             "verdict_max_age_ns",
+@@ -825,6 +845,24 @@
+             at is not None and maximum is not None and 0 <= self.inputs.now_utc_ns - at <= maximum
+         )
+ 
++    def model_fees_match(self) -> bool:
++        """Historical local-model consistency; native ACTIVE custody is an app obligation."""
++        selection = copy_paper_fee_selection(_present(self.policy.paper_fee_selection))
++        at = _present(self.policy.paper_fee_effective_at_utc_ns)
++        paper_fee_model_record(selection, at)
++        return (
++            self.settings.fee_max_age_ns is None
++            and selection.book is self.intent.book
++            and selection.book is self.inputs.book
++            and self.inputs.now_utc_ns >= at
++            and all(
++                row.as_of_utc_ns == at
++                and row.maker_rate == selection.maker_rate
++                and row.taker_rate == selection.taker_rate
++                for row in self.inputs.fees
++            )
++        )
++
+     def system(self) -> None:
+         facts = self.inputs.operating
+         self.require(
+@@ -977,7 +1015,13 @@
+             self.require(not spec.entry_side_blocked(direction), RiskCode.SYMBOL_REDUCE_ONLY)
+         fees = self.inputs.fee_rates(spec.key)
+         self.require(
+-            fees is not None and self.fresh(fees.as_of_utc_ns, self.settings.fee_max_age_ns),
++            fees is not None
++            and (
++                self.fresh(fees.as_of_utc_ns, self.settings.fee_max_age_ns)
++                if self.policy.paper_fee_selection is None
++                and self.policy.paper_fee_effective_at_utc_ns is None
++                else True
++            ),
+             RiskCode.CALC_FAILURE,
+         )
+         mark = market.mark
+@@ -1209,6 +1253,11 @@
+         self.codes.update(
+             _early_codes(self.intent, self.inputs, self.limits, self.state, self.policy)
+         )
++        if (
++            self.policy.paper_fee_selection is not None
++            or self.policy.paper_fee_effective_at_utc_ns is not None
++        ):
++            self.require(self.model_fees_match(), RiskCode.CALC_FAILURE)
+         self.system()
+         self.account()
+         self.activation()
+--- a/src/trader_domain/risk_verify.py
++++ b/src/trader_domain/risk_verify.py
+@@ -26,6 +26,7 @@
+ )
+ from trader_domain.market_models import SessionType
+ from trader_domain.market_quality import DataState, GlobalState
++from trader_domain.paper_config import PaperConfigKeyOrigin, PaperFeeSelection
+ from trader_domain.risk_inputs import (
+     AccountState,
+     BracketBasis,
+@@ -186,6 +187,41 @@
+ 
+     def _fresh(self, at: int, age: int | None) -> bool:
+         return age is not None and age >= 0 and 0 <= self.inputs.now_utc_ns - at <= age
++
++    def _model_fees(self) -> None:
++        """Independently check the declared model; no native source permission follows."""
++        selection, at = (
++            self.policy.paper_fee_selection,
++            self.policy.paper_fee_effective_at_utc_ns,
++        )
++        _require(type(selection) is PaperFeeSelection)
++        if selection is None:
++            raise ValueError("local fee selection is absent")
++        _require(
++            selection.source_kind in {"PAPER_CONFIGURED_MODEL"}
++            and selection.book in (RiskBook.PAPER, RiskBook.SIMULATION)
++            and selection.book is self.intent.book
++            and selection.book is self.inputs.book
++            and type(at) is int
++            and at >= 0
++            and at <= (1 << 63) - 1
++            and at <= self.inputs.now_utc_ns
++            and self.gates.fee_max_age_ns is None
++        )
++        _require(
++            type(selection.maker_origin) is PaperConfigKeyOrigin
++            and type(selection.taker_origin) is PaperConfigKeyOrigin
++            and selection.maker_origin.key == "paper.fee.maker_rate"
++            and selection.taker_origin.key == "paper.fee.taker_rate"
++        )
++        maker, taker = _f(selection.maker_rate), _f(selection.taker_rate)
++        _require(0 <= maker < 1 and 0 <= taker < 1)
++        for row in self.inputs.fees:
++            _require(
++                row.as_of_utc_ns == at
++                and _f(row.maker_rate) == maker
++                and _f(row.taker_rate) == taker
++            )
+ 
+     def _operating(self) -> None:
+         global_facts = self.inputs.operating
+@@ -337,7 +373,13 @@
+                 > self.limits.min_time_to_delivery_s * 1_000_000_000
+             )
+         rates = _known(self.inputs.fee_rates(spec.key))
+-        _require(self._fresh(rates.as_of_utc_ns, self.gates.fee_max_age_ns))
++        _require(
++            (
++                self.policy.paper_fee_selection is not None
++                or self.policy.paper_fee_effective_at_utc_ns is not None
++            )
++            or self._fresh(rates.as_of_utc_ns, self.gates.fee_max_age_ns)
++        )
+         _f(rates.maker_rate)
+         _f(rates.taker_rate)
+         tables = [
+@@ -468,6 +510,11 @@
+             _require(all(not row.active or row.evidence_venue is self.venue for row in canaries))
+ 
+     def run(self) -> None:
++        if (
++            self.policy.paper_fee_selection is not None
++            or self.policy.paper_fee_effective_at_utc_ns is not None
++        ):
++            self._model_fees()
+         self._operating()
+         self._extra_mappings()
+         self._quality()
+--- a/src/trader_domain/risk_replay.py
++++ b/src/trader_domain/risk_replay.py
+@@ -5,6 +5,10 @@
+ audit coordinates. It does not alter legacy RiskCheckRecord bytes or seals.
+ Guard/ceiling snapshots retain their existing canonical wire bytes. EWMA's
+ derived float is reconstructed by RiskMethod's factory and is never serialized.
++
++The frozen v1 API represents its original legacy policy fields only. Configured
++paper fee models require the explicit outer v2 model declaration and complete
++evaluation_policy(); the inner decision.policy remains a legacy projection.
+ """
+ 
+ from contextlib import suppress
+@@ -27,6 +31,7 @@
+ from trader_domain.canonical_json import canonical_bytes, loads_strict
+ from trader_domain.exchange_models import PositionDirection
+ from trader_domain.guard_wire import CeilingView, GuardFacts, decode, encode
++from trader_domain.paper_config import paper_fee_model_from_record, paper_fee_model_record
+ from trader_domain.risk_book import BookTerms
+ from trader_domain.risk_codes import RiskCode
+ from trader_domain.risk_evaluate import (
+@@ -564,9 +569,12 @@
+     expected_payload_kind: _PayloadKindV2
+     expected_payload_sha256: Sha256Hex | None
+     release_sha256: Sha256Hex
++    paper_fee_model: JsonObject | None = Field(default=None, exclude_if=lambda value: value is None)
+ 
+     @model_validator(mode="after")
+     def _v2_metadata_matches(self) -> Self:
++        if self.paper_fee_model is not None:
++            paper_fee_model_from_record(self.paper_fee_model)
+         _v2_wire(CeilingView, self.original_ceiling_wire)
+         _v2_wire(GuardFacts, self.original_guard_wire)
+         _v2_wire(CeilingView, self.decision.policy.ceiling_wire)
+@@ -596,6 +604,15 @@
+     )
+     sequence = None if guard is None or guard.facts_seq < 0 else guard.facts_seq
+     return ceiling_hash, guard_hash, sequence
++
++
++def _v2_paper_fee_model(policy: EvaluationPolicy) -> JsonObject | None:
++    selected, at = policy.paper_fee_selection, policy.paper_fee_effective_at_utc_ns
++    if selected is None and at is None:
++        return None
++    if selected is None or at is None:
++        raise ValueError("v2 fee model needs its original selection and local effect together")
++    return paper_fee_model_record(selected, at)
+ 
+ 
+ def _v2_check_bindings(
+@@ -707,6 +724,7 @@
+                     "expected_payload_kind": kind,
+                     "expected_payload_sha256": digest,
+                     "release_sha256": release_sha256,
++                    "paper_fee_model": _v2_paper_fee_model(policy),
+                 }
+             )
+         )
+@@ -730,10 +748,22 @@
+             raise ValueError("v2 context bytes are not canonical")
+         return context
+ 
++    def evaluation_policy(self) -> EvaluationPolicy:
++        """Restore complete v2 math operands; this grants no native source custody."""
++        policy = self.payload.decision.policy.restore()
++        if self.payload.paper_fee_model is None:
++            return policy
++        selected, at = paper_fee_model_from_record(self.payload.paper_fee_model)
++        return replace(
++            policy,
++            paper_fee_selection=selected,
++            paper_fee_effective_at_utc_ns=at,
++        )
++
+     def _checked_answer(self) -> GateAnswer:
+         data = self.payload
+         originals = data.decision
+-        derived, policy = originals.derived.restore(), originals.policy.restore()
++        derived, policy = originals.derived.restore(), self.evaluation_policy()
+         answer = GateAnswer.model_validate(
+             plain_object(
+                 evaluate_stored(

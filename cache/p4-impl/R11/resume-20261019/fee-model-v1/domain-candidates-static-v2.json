@@ -1,0 +1,105 @@
+{
+  "status": "CACHE_CANDIDATE_V2_STATIC_ONLY_NOT_ADOPTED",
+  "sourceImports": false,
+  "testsRun": false,
+  "trackedWrites": false,
+  "files": {
+    "paper_config.py": {
+      "preimage": {
+        "sha256": "b6073b876d3545d6753a7982540554e6860f28e0410250ee41cd81f1e6708664",
+        "bytes": 47289
+      },
+      "v1Preserved": {
+        "sha256": "6c151a8ada2c1f1b6da801cd88c0e125156c9b313c450f1a4d95e51bccb0ddee",
+        "bytes": 54218
+      },
+      "candidate": {
+        "sha256": "fb14301836ac729dfcd60b1acf05f04fc5b52af7c6295d53181b79244f166456",
+        "bytes": 54236
+      },
+      "trackedStillExact": true,
+      "syntaxAst": true
+    },
+    "risk_evaluate.py": {
+      "preimage": {
+        "sha256": "61d0ff5d8f7df2b86afc1031a57caad89f85d58c37914c456e49aaccbc91c8aa",
+        "bytes": 127179
+      },
+      "v1Preserved": {
+        "sha256": "b5ced3ad5275b1fd08b8606947676c5fbcac9e6041a496948bedc96217ece1e7",
+        "bytes": 129259
+      },
+      "candidate": {
+        "sha256": "cedc2115362cd350673d09764bec44df57d3e279987062ff98c6ac7f1c8e8f39",
+        "bytes": 129462
+      },
+      "trackedStillExact": true,
+      "syntaxAst": true
+    },
+    "risk_verify.py": {
+      "preimage": {
+        "sha256": "61997682b690c76efcad09270d34140686afbad4ca7a2e18da2b7b68f3bd0fd5",
+        "bytes": 99514
+      },
+      "v1Preserved": {
+        "sha256": "0cc45b76c3610766af13328da806004da9c3cbb6960a2d6c00482f070f36ef38",
+        "bytes": 101249
+      },
+      "candidate": {
+        "sha256": "e1dc06798a1b2c7dca107d519c24f747579f0ee77747383a5058bb7498cbef41",
+        "bytes": 101456
+      },
+      "trackedStillExact": true,
+      "syntaxAst": true
+    },
+    "risk_replay.py": {
+      "preimage": {
+        "sha256": "fb496bfbc313c974688423b8afdc549e0cecf544774e5ac11f0674c1989fad04",
+        "bytes": 29594
+      },
+      "v1Preserved": {
+        "sha256": "c978c29cc8fa9306c99704ccdd382c4089a9b741c005b0b0d1cc746e0e1a5030",
+        "bytes": 31090
+      },
+      "candidate": {
+        "sha256": "c978c29cc8fa9306c99704ccdd382c4089a9b741c005b0b0d1cc746e0e1a5030",
+        "bytes": 31090
+      },
+      "trackedStillExact": true,
+      "syntaxAst": true
+    }
+  },
+  "frozenV1Definitions": {
+    "count": 20,
+    "allExact": true,
+    "aggregateSha256": "d8c6d89af90519e887b922322b4bfbb31d84a45a9a6daf1d435ff1cb47104b34",
+    "existingTestPin": "d8c6d89af90519e887b922322b4bfbb31d84a45a9a6daf1d435ff1cb47104b34"
+  },
+  "legacyPolicyHashDictionaryAstExact": true,
+  "GatePolicyAstExact": true,
+  "FeeRatesAndRiskInputsSource": "not edited",
+  "reviewClarification": "Root initially suspected an active legacy noncandidate-fee freshness regression. Exact current/preimage audit established instrument gates are called once for candidate spec only; no reproduced old regression or new held-fee age claim. V2 keeps original per-spec lookup/freshness inline and checks whole model table once per independent gate run, avoiding redundant future key lookup and potential repeated validation. No legacy consumed-key expansion.",
+  "v2StaticCorrections": [
+    "Finite decoder calls _none validators before constructor, then retains literal None actor metadata; mypy func-returns-value fixed without behavior relaxation.",
+    "Independent verifier uses string-set membership for fixed source_kind to avoid Literal redundant-expr warning while retaining runtime validation."
+  ],
+  "staticCommands": [
+    {
+      "command": "ruff format exact four candidate-v2 paths",
+      "result": "2 files reformatted then final edited pair unchanged"
+    },
+    {
+      "command": "ruff check --no-cache --ignore INP001 exact four candidate-v2 paths",
+      "result": "All checks passed!",
+      "limit": "INP001 cache packaging only"
+    },
+    {
+      "command": "C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe -I -m mypy --config-file pyproject.toml --no-incremental --follow-imports=silent --cache-dir .mypy-cache src/trader_domain/paper_config.py src/trader_domain/risk_evaluate.py src/trader_domain/risk_verify.py src/trader_domain/risk_replay.py",
+      "cwd": "domain-static-v2",
+      "result": "Success: no issues found in 4 source files",
+      "limit": "isolated CACHE domain-source copy with same project mypy/Pydantic settings; no product runtime imports/tests"
+    }
+  ],
+  "runtimeCompatibility": "NOT EXECUTED; original-bytes behavioral proof and model domain/native controls still required",
+  "remaining": "Independent app peer review and root adoption decision; actual source untouched"
+}

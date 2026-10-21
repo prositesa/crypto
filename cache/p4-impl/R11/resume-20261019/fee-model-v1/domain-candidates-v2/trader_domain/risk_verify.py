@@ -197,8 +197,9 @@ class _RawGates:
         _require(type(selection) is PaperFeeSelection)
         if selection is None:
             raise ValueError("local fee selection is absent")
+        _require(type(selection.source_kind) is str)
         _require(
-            selection.source_kind in {"PAPER_CONFIGURED_MODEL"}
+            str(selection.source_kind) == "PAPER_CONFIGURED_MODEL"
             and selection.book in (RiskBook.PAPER, RiskBook.SIMULATION)
             and selection.book is self.intent.book
             and selection.book is self.inputs.book

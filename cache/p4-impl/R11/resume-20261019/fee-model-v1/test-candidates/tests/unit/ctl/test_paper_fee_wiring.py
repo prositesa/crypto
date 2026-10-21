@@ -8,22 +8,33 @@ import asyncio
 from dataclasses import replace
 from decimal import Decimal
 from fractions import Fraction
+from types import FrameType, FunctionType
+from typing import Any
 
 import pytest
 
 from tests.unit.ctl import test_paper_config_wiring as prior
 from tests.unit.ctl.test_paper_guard_wiring import _on_return
+from tests.unit.risk.engine_support import entry_case, management_case
 from tests.unit.risk.family_support import FamilyCase
 from tests.unit.risk.gate_support import retimed_entry_case
-from tests.unit.risk.test_memory_store import _case, _close, _close_case, _repo, _unit
+from tests.unit.risk.test_memory_store import _case, _close, _close_case, _ordinary, _repo, _unit
 from trader.admin.ctl import virtual_account as native
-from trader.risk.memory_store import Committed, InvalidCommit, MemoryRiskRepository, PreparedDecision, Stale
+from trader.risk import paper_config as custody
+from trader.risk.memory_store import (
+    Committed,
+    InvalidCommit,
+    MemoryRiskRepository,
+    PreparedDecision,
+    Stale,
+)
+from trader.risk.paper_config import PaperConfigurationOwner
 from trader.risk.virtual_account import VirtualGenesisCommitted
 from trader_domain.clock import NS_PER_MS
 from trader_domain.contract_family import ContractVenue
 from trader_domain.paper_config import PaperConfigCloseReason
 from trader_domain.risk_inputs import FeeRates
-from trader_domain.risk_intent import OrderKind, RiskBook
+from trader_domain.risk_intent import IntentEffect, OrderKind, RiskBook
 from trader_domain.risk_replay import DecisionContextV2
 from trader_domain.risk_verify import verify_approval
 from trader_domain.venues import InstrumentKey, VenueId
@@ -312,4 +323,211 @@ def test_real_closed_configuration_keeps_minimal_reduction_source_free() -> None
     assert not result.duplicate
     assert result.receipt.context is None
     assert result.receipt.cash is None
+
+
+def _original_fee_check_body() -> FunctionType:
+    """Observe the actual decorated held check; never replace its dispatch.
+
+    All owner wrappers share one code object. Observing that wrapper alone would
+    accidentally fire on nested _fee_current before the original check returns.
+    Retain its actual original method closure, then observe that exact code.
+    """
+    held = PaperConfigurationOwner._check_fee_model
+    assert isinstance(held, FunctionType)
+    closure = dict(zip(held.__code__.co_freevars, held.__closure__ or (), strict=True))
+    original = closure["method"].cell_contents
+    assert isinstance(original, FunctionType)
+    assert original.__name__ == "_check_fee_model"
+    return original
+
+
+def _mutate_actual_fee_original(owner: PaperConfigurationOwner, attack: str) -> tuple[object, str, object]:
+    """Change genuine private native fields, retaining exact originals for finally."""
+    target: object
+    original: object
+    changed: object
+    if attack == "scalar":
+        load = owner._load
+        assert load is not None
+        target, name = load.selection, "taker_rate"
+        original = load.selection.taker_rate
+        changed = prior._equal_decimal_with_extra_zero(load.selection.taker_rate)
+    else:
+        repository = owner._repository
+        virtual = repository._capture_root().books[RiskBook.PAPER].virtual
+        assert virtual is not None
+        active = virtual.config
+        assert type(active) is custody._ConfigActive
+        target, name = active.prepared_association, "binding"
+        original = active.prepared_association.binding
+        # Same native association contents, distinct pointer: a copied binding
+        # cannot become the fixed original that actually created this source.
+        changed = replace(active.prepared_association.binding)
+        assert changed is not original
+    object.__setattr__(target, name, changed)
+    return target, name, original
+
+
+@pytest.mark.parametrize("attack", ["scalar", "association"])
+@pytest.mark.parametrize("timing", ["before-check", "after-original-held-check"])
+def test_actual_private_fee_original_mutation_cannot_publish(attack: str, timing: str) -> None:
+    runtime = _runtime()
+    owner = runtime.configuration
+    assert owner is not None
+    repository = runtime.clock_bundle.repository
+    case = _configured_case(runtime)
+    unit = _unit(repository, case)
+    assert verify_approval(*case, unit.answer)
+    root = repository._capture_root()
+    changed: list[tuple[object, str, object]] = []
+
+    def mutate_after_original(_frame: FrameType, result: Any) -> None:
+        assert _frame.f_locals["self"] is owner
+        assert type(result) is tuple and len(result) == 2
+        assert changed == []
+        changed.append(_mutate_actual_fee_original(owner, attack))
+
+    try:
+        if timing == "before-check":
+            changed.append(_mutate_actual_fee_original(owner, attack))
+            with pytest.raises(InvalidCommit):
+                repository.commit(unit)
+        else:
+            with _on_return(_original_fee_check_body(), mutate_after_original):
+                result = repository.commit(unit)
+            assert isinstance(result, Stale)
+        assert len(changed) == 1
+        assert repository._capture_root() is root
+        assert repository.lookup(unit.request) is None
+    finally:
+        for target, name, original in reversed(changed):
+            object.__setattr__(target, name, original)
+    assert repository._capture_root() is root
+    assert owner.fee_rates(BTC) == case[1].fees[0]
+
+
+@pytest.mark.parametrize("attack", ["check-operation", "current-classmethod"])
+@pytest.mark.parametrize("timing", ["before-check", "after-original-held-check"])
+def test_held_fee_operations_ignore_no_class_or_classmethod_substitution(
+    attack: str, timing: str, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    runtime = _runtime()
+    repository = runtime.clock_bundle.repository
+    owner = runtime.configuration
+    assert owner is not None
+    unit = _unit(repository, _configured_case(runtime))
+    root = repository._capture_root()
+    called: list[str] = []
+    substituted: list[str] = []
+    original_check = _original_fee_check_body()
+
+    def donated(*_args: Any, **_kwargs: Any) -> Any:
+        called.append(attack)
+        raise AssertionError("substituted operation must never supply positive source evidence")
+
+    with monkeypatch.context() as mutation:
+
+        def substitute() -> None:
+            assert substituted == []
+            if attack == "check-operation":
+                mutation.setattr(PaperConfigurationOwner, "_check_fee_model", donated)
+            else:
+                mutation.setattr(PaperConfigurationOwner, "_fee_current", classmethod(donated))
+            substituted.append(attack)
+
+        def after_original(_frame: FrameType, returned: Any) -> None:
+            assert _frame.f_locals["self"] is owner
+            assert type(returned) is tuple and len(returned) == 2
+            substitute()
+
+        if timing == "before-check":
+            substitute()
+            with pytest.raises(InvalidCommit):
+                repository.commit(unit)
+        else:
+            # The real unmodified method ran and returned its actual native
+            # association. Only then change current dispatch; no mocked success.
+            with _on_return(original_check, after_original):
+                result = repository.commit(unit)
+            assert isinstance(result, Stale)
+        assert substituted == [attack]
+        assert called == []
+        assert repository._capture_root() is root
+        assert repository.lookup(unit.request) is None
+
+
+def _synthetic_protection_case(runtime: native.VirtualAccountRuntime, *, modeled: bool) -> FamilyCase:
+    """Known synthetic held account and management intent, ONLY for a negative.
+
+    This does not claim that the actual flat native account owns the position.
+    No native account/clock/selection/rate is restamped or replaced. The complete
+    synthetic financial graph is independently evaluated, then submitted solely
+    to test refusal of missing/closed actual configuration at native publication.
+    """
+    owner = runtime.configuration
+    assert owner is not None
+    activation = owner.capture().activation
+    assert activation is not None
+    original_t = activation.final_time.activation_utc_ns
+    actual_account = runtime.account.account(RiskBook.PAPER, VenueId.BINANCE)
+    assert actual_account is not None
+    assert actual_account.positions == ()
+    now = -(-max(actual_account.as_of_utc_ns, original_t) // NS_PER_MS) * NS_PER_MS
+    flat = retimed_entry_case(entry_case(), now_utc_ns=now)
+    original = management_case()
+    held = original[1].accounts[0].positions
+    assert held
+    account = flat[1].accounts[0].model_copy(update={"positions": held})
+    inputs = flat[1].model_copy(update={"accounts": (account,)})
+    intent = original[0].model_copy(update={"created_utc_ns": flat[0].created_utc_ns})
+    assert flat[5].guard is not None
+    assert original[5].guard is not None
+    guard = replace(
+        flat[5].guard,
+        venues={VenueId.BINANCE: replace(
+            flat[5].guard.venues[VenueId.BINANCE],
+            positions=original[5].guard.venues[VenueId.BINANCE].positions,
+            leverage_in_force=original[5].guard.venues[VenueId.BINANCE].leverage_in_force,
+        )},
+        open_count=1,
+    )
+    policy = replace(flat[5], guard=guard)
+    if modeled:
+        fees: list[FeeRates] = []
+        for row in inputs.fees:
+            actual_fee = owner.fee_rates(row.key)
+            assert actual_fee is not None
+            fees.append(actual_fee)
+        inputs = inputs.model_copy(update={"fees": tuple(fees)})
+        assert policy.gate_policy is not None
+        policy = replace(
+            policy,
+            paper_fee_selection=activation.payload.selection,
+            paper_fee_effective_at_utc_ns=original_t,
+            gate_policy=replace(policy.gate_policy, fee_max_age_ns=None),
+        )
+    snapshot = runtime.clock_bundle.repository.read(RiskBook.PAPER)
+    assert snapshot is not None
+    state = next(item for item in snapshot.states if item.scope == flat[3].scope)
+    return intent, inputs, flat[2], state, flat[4], policy
+
+
+@pytest.mark.parametrize("model", ["missing", "closed"])
+def test_explicitly_synthetic_protection_cannot_bypass_actual_native_fee_cutset(model: str) -> None:
+    runtime = _runtime()
+    owner = runtime.configuration
+    assert owner is not None
+    repository = runtime.clock_bundle.repository
+    case = _synthetic_protection_case(runtime, modeled=model == "closed")
+    unit = _ordinary(repository, case, full_context=True)
+    assert unit.answer.verdict.effect is IntentEffect.RISK_INCREASING
+    assert unit.answer.approval is None
+    assert unit.answer.protection_approval is not None
+    assert verify_approval(*case, unit.answer)
+    assert unit.reservation_spec is None
+    if model == "closed":
+        owner.close(PaperConfigCloseReason.RETIRED)
+    # This is deliberately only a negative native cutset control; no commit of
+    # fabricated native positions is used to establish a positive source.
+    _refuses_without_publication(repository, unit)
 

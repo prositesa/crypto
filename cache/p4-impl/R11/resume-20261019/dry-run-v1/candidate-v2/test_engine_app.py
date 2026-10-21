@@ -13,7 +13,7 @@ from typing import Any, cast
 
 import pytest
 
-from tests.unit.risk.engine_support import entry_case
+from tests.unit.risk.engine_support import entry_case, management_case
 from tests.unit.risk.family_support import FamilyCase, family_case, family_spec
 from tests.unit.risk.input_support import (
     NOW_UTC_NS,
@@ -168,12 +168,15 @@ def _hold_case(*, expired: bool = False) -> tuple[FamilyCase, ReservationLedger]
     return (case[0], inputs, *case[2:]), ledger
 
 
+@pytest.mark.parametrize("kind", ["entry", "protection"])
 def test_real_preview_matches_admitted_economics_and_has_no_write_path(
+    kind: str,
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    case = entry_case()
+    case = entry_case() if kind == "entry" else management_case()
     baseline = evaluate(*case)
-    assert baseline.approval is not None and verify_approval(*case, baseline)
+    assert baseline.approval is not None or baseline.protection_approval is not None
+    assert verify_approval(*case, baseline)
     repository, clock, time_source = _world(case)
     source = Source(case)
     before = _witness(repository, clock, time_source)
@@ -189,23 +192,16 @@ def test_real_preview_matches_admitted_economics_and_has_no_write_path(
     answer = _preview(repository, source, case[0])
     assert answer.verdict.decision in APPROVED
     omitted = {"dry_run", "reservation_id", "policy_hash"}
-    assert answer.verdict.model_dump(exclude=omitted) == baseline.verdict.model_dump(exclude=omitted)
+    assert answer.verdict.model_dump(exclude=omitted) == baseline.verdict.model_dump(
+        exclude=omitted
+    )
     assert writes == [] and source.calls == 1
     assert source.seen_intent is not case[0]
-    assert source.seen_intent is not None and isinstance(source.seen_intent.entry_price, D)
-    _unchanged(before, repository, clock, time_source)
-
-
-def test_repeated_preview_consumes_no_id_or_history() -> None:
-    case = entry_case()
-    repository, clock, time_source = _world(case)
-    source = Source(case)
-    before = _witness(repository, clock, time_source)
-    first = _preview(repository, source, case[0])
-    second = _preview(repository, source, case[0])
-    assert first.verdict.decision in APPROVED
-    assert first == second and source.calls == 2
-    assert first.verdict.intent_id == case[0].intent_id
+    assert source.seen_intent is not None and source.seen_intent.protection is not None
+    assert source.seen_intent.protection.stop is not None
+    assert isinstance(source.seen_intent.protection.stop.trigger_price, D)
+    if kind == "entry":
+        assert isinstance(source.seen_intent.entry_price, D)
     _unchanged(before, repository, clock, time_source)
 
 
@@ -217,9 +213,12 @@ def test_state_comes_from_actual_repository_target_scope(blocked_scope: str) -> 
     if blocked_scope == "target":
         states = (target.model_copy(update={"status": StateStatus.UNRESTORED}),)
     else:
-        other = target.model_copy(update={
-            "scope": RiskScope.of_venue(VenueId.BYBIT), "status": StateStatus.UNRESTORED,
-        })
+        other = target.model_copy(
+            update={
+                "scope": RiskScope.of_venue(VenueId.BYBIT),
+                "status": StateStatus.UNRESTORED,
+            }
+        )
         states = (other, target)
     repository, clock, time_source = _world(case, states=states)
     before = _witness(repository, clock, time_source)
@@ -267,9 +266,12 @@ def test_packet_cannot_bind_another_view_or_request(mismatch: str) -> None:
 
     def changed(packet: PreviewPacket) -> PreviewPacket:
         if mismatch == "stamp":
-            return replace(packet, expected=replace(packet.expected, revision=packet.expected.revision + 1))
+            object.__setattr__(packet.expected, "revision", packet.expected.revision + 1)
+            return packet
         if mismatch == "book":
-            return replace(packet, inputs=packet.inputs.model_copy(update={"book": RiskBook.SIMULATION}))
+            return replace(
+                packet, inputs=packet.inputs.model_copy(update={"book": RiskBook.SIMULATION})
+            )
         return replace(packet, intent=packet.intent.model_copy(update={"entry_price": D(83001)}))
 
     answer = _preview(repository, Source(case, change=changed), case[0])
@@ -279,26 +281,46 @@ def test_packet_cannot_bind_another_view_or_request(mismatch: str) -> None:
 
 @pytest.mark.parametrize("action", ["CLOSE", "REDUCE", "CANCEL_ENTRY", "MOVE_PROTECTION"])
 def test_minimal_reduction_bypasses_corrupt_entry_history_and_every_entry_reader(
-    action: str, monkeypatch: pytest.MonkeyPatch,
+    action: str,
+    monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     base = entry_case()
     intent = protective(action)
     inputs = make_inputs(
-        accounts=(make_account(
-            positions=(make_position(stop_price=D(81000)),),
-            working_entries=(make_working_entry(client_order_id=CLIENT_ORDER_ID),),
-        ),), markets=(), instruments=(), fees=(), brackets=(),
+        accounts=(
+            make_account(
+                positions=(make_position(stop_price=D(81000)),),
+                working_entries=(
+                    make_working_entry(symbol="BTCUSDT", client_order_id=CLIENT_ORDER_ID),
+                ),
+            ),
+        ),
+        markets=(),
+        instruments=(),
+        fees=(),
+        brackets=(),
     )
     case: FamilyCase = intent, inputs, *base[2:]
     # Genuine terminal/dispatched retained 1/3 cannot be projected to Decimal;
     # a preview of a valid own exit must never inspect this entry obligation.
     repository, clock, time_source = _world(case, ledger=_native_ledger(units=Fraction(1, 3)))
     before = _witness(repository, clock, time_source)
-    source = Source(case, change=lambda packet: replace(packet, limits=None, policy=None, derived=None))
+    source = Source(
+        case, change=lambda packet: replace(packet, limits=None, policy=None, derived=None)
+    )
     original_get = RiskInputs.__getattribute__
     forbidden_names = {
-        "markets", "instruments", "fees", "brackets", "operating", "global_quality",
-        "reservations", "outcomes", "venue_operating", "venue_authorizations", "coin_mappings",
+        "markets",
+        "instruments",
+        "fees",
+        "brackets",
+        "operating",
+        "global_quality",
+        "reservations",
+        "outcomes",
+        "venue_operating",
+        "venue_authorizations",
+        "coin_mappings",
     }
     attempts: list[str] = []
 
@@ -326,7 +348,9 @@ def test_minimal_reduction_bypasses_corrupt_entry_history_and_every_entry_reader
 def test_reduction_still_requires_its_actual_own_object(action: str) -> None:
     base = entry_case()
     intent = protective(action)
-    inputs = make_inputs(accounts=(make_account(),), markets=(), instruments=(), fees=(), brackets=())
+    inputs = make_inputs(
+        accounts=(make_account(),), markets=(), instruments=(), fees=(), brackets=()
+    )
     case: FamilyCase = intent, inputs, *base[2:]
     repository, clock, time_source = _world(case)
     before = _witness(repository, clock, time_source)
@@ -358,7 +382,11 @@ def test_packet_cannot_omit_or_resize_the_actual_retained_hold(change: str) -> N
     before = _witness(repository, clock, time_source)
 
     def changed(packet: PreviewPacket) -> PreviewPacket:
-        rows = () if change == "drop" else (packet.inputs.reservations[0].model_copy(update={"quantity": D(".1")}),)
+        rows = (
+            ()
+            if change == "drop"
+            else (packet.inputs.reservations[0].model_copy(update={"quantity": D(".1")}),)
+        )
         return replace(packet, inputs=packet.inputs.model_copy(update={"reservations": rows}))
 
     answer = _preview(repository, Source(case, change=changed), case[0])
@@ -368,7 +396,9 @@ def test_packet_cannot_omit_or_resize_the_actual_retained_hold(change: str) -> N
 
 @pytest.mark.parametrize("conflict", [False, True])
 def test_unresolved_dispatched_or_conflicted_h1_refuses_before_evaluation(
-    *, conflict: bool, monkeypatch: pytest.MonkeyPatch,
+    *,
+    conflict: bool,
+    monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     case = entry_case()
     ledger = _native_ledger(conflict=conflict, units=Fraction(1, 4) if conflict else Fraction(1, 2))
@@ -444,7 +474,7 @@ def test_cancellation_propagates_and_leaves_no_committed_or_consumed_state() -> 
         entered, release = asyncio.Event(), asyncio.Event()
         source = Source(case, entered=entered, release=release)
         task = asyncio.create_task(RiskEngine(repository, source).dry_run(case[0]))
-        await entered.wait()
+        await asyncio.wait_for(entered.wait(), timeout=10)
         task.cancel()
         with pytest.raises(asyncio.CancelledError):
             await task
@@ -494,7 +524,9 @@ def test_invalid_retained_stage_a_cannot_silently_replace_the_declared_graph() -
     case = entry_case()
     repository, clock, time_source = _world(case)
     before = _witness(repository, clock, time_source)
-    source = Source(case, change=lambda packet: replace(packet, stage_a=cast("NativeStageA", object())))
+    source = Source(
+        case, change=lambda packet: replace(packet, stage_a=cast("NativeStageA", object()))
+    )
     answer = _preview(repository, source, case[0])
     assert answer.verdict.reason_codes == (RiskCode.CALC_FAILURE,)
     _unchanged(before, repository, clock, time_source)

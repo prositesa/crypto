@@ -1,0 +1,39 @@
+{
+ "label": "R11-STAGE-A-NATIVE",
+ "head": "75d065e439df518f077b576268c1e02da1eaea71",
+ "verdict": "GREEN",
+ "findings": [],
+ "started_utc": "2026-10-21T09:20:49.180185+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 141376,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 8.4,
+   "tail": "{\"files\": 961, \"directories\": 114, \"skipped\": 0}",
+   "files": 961,
+   "directories": 114,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.1,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 0,
+   "seconds": 6.4,
+   "tail": "",
+   "report": {
+    "exit_status": 0,
+    "outcomes": {
+     "passed": 1
+    },
+    "deselected": 0,
+    "failures": [],
+    "skips": {}
+   }
+  }
+ }
+}

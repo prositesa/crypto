@@ -1,0 +1,55 @@
+{
+  "started_utc": "2026-10-21T18:51:16.515371+00:00",
+  "execution": "local Docker ARM64 emulation; NOT actual router",
+  "network": "none",
+  "credentials_mounted": false,
+  "real_model_calls": 0,
+  "disabled_dump_row_ids": [
+    "otel",
+    "plugin-manager",
+    "session-log-deepseek",
+    "session-telemetry-otel",
+    "session-title-first-prompt-llm",
+    "tool-bash",
+    "tool-fs",
+    "tool-fs-search",
+    "tool-goal",
+    "tool-jobs",
+    "tool-plugin-manager",
+    "tool-pwsh",
+    "tool-result-pruner",
+    "tool-skill",
+    "tool-subagent",
+    "tool-subagent-control",
+    "tool-subagent-fork",
+    "tool-subagent-list-agents",
+    "tool-todo",
+    "tool-web",
+    "tool-workflow",
+    "tool-working-directory"
+  ],
+  "scope": "static profile row observation + signed-out refusal only; not full tool isolation acceptance",
+  "steps": [
+    {
+      "name": "account-effective-config",
+      "args": [
+        "--dump-config"
+      ],
+      "exit": 0,
+      "seconds": 6.225,
+      "stdout_file": "account-effective-config.stdout.txt",
+      "stderr_file": "account-effective-config.stderr.txt"
+    },
+    {
+      "name": "account-signed-out",
+      "args": [
+        "--json",
+        "Reply with exactly DSH_ACCOUNT_CHECK"
+      ],
+      "exit": 1,
+      "seconds": 15.875,
+      "stdout_file": "account-signed-out.stdout.txt",
+      "stderr_file": "account-signed-out.stderr.txt"
+    }
+  ]
+}

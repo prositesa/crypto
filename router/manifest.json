@@ -323,6 +323,31 @@
     "--start-staged-install"
    ],
    "restart": null
+  },
+  {
+   "name": "dsh_runtime_verified_rc2_installer_v5_diagnostic",
+   "src": "cache/ai-tools/provider-subscription-audit-20261021/candidates-v5-diagnostic/install_verified_dsh.py",
+   "dst": "/home/trader/ai-setup/install_verified_dsh_v5_diagnostic.py",
+   "mode": "0644",
+   "test": {
+    "cwd": "cache/ai-tools/provider-subscription-audit-20261021",
+    "argv": [
+     "{python}",
+     "-I",
+     "-S",
+     "-B",
+     "validate_v5_diagnostic_deploy_inputs_01a16039.py"
+    ]
+   },
+   "after": [
+    "/usr/local/bin/python3",
+    "-I",
+    "-S",
+    "-B",
+    "/home/trader/ai-setup/install_verified_dsh_v5_diagnostic.py",
+    "--start-staged-install"
+   ],
+   "restart": null
   }
  ],
  "format": 1,

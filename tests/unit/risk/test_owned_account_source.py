@@ -384,25 +384,21 @@ def test_caller_and_all_outward_original_graphs_are_detached() -> None:
     assert second.seed_origin.version == 0
 
 
-def test_genuine_entry_uses_actual_genesis_states_and_does_not_double_debit_h1() -> None:
+def test_genuine_genesis_without_configuration_refuses_executable_entry() -> None:
+    """Genesis alone supplies no active fee owner; positive cash oracle moved to native wiring."""
     world = pending_world()
     receipt = world.initialize().receipt
     child = world.repo._capture_root().books[RiskBook.PAPER].virtual
     case = _bound_case(world)
     unit = _unit(world.repo, case)
     assert unit.answer.approval is not None
-    result = world.repo.commit(unit)
-    assert isinstance(result, Committed)
-    assert not result.duplicate
-    assert result.receipt.cash is not None
-    assert result.receipt.cash.prior_holds == ()
-    assert result.receipt.cash.held_native == 0
-    assert result.receipt.cash.total_native == result.receipt.cash.requirement.native_amount
-    snapshot = world.repo.read(RiskBook.PAPER)
-    assert snapshot is not None
-    assert len(snapshot.ledger.items) == 1
-    assert len(snapshot.states) == 2
-    assert len(snapshot.cash_holds) == 1
+    assert world.repo.paper_configuration(RiskBook.PAPER) is None
+    root, projection = world.repo._capture_root(), world.projection()
+    with pytest.raises(InvalidCommit, match="actual configured fees"):
+        world.repo.commit(unit)
+    assert world.repo._capture_root() is root
+    assert world.projection() == projection
+    assert world.repo.lookup(unit.request) is None
     account = world.owner.account(RiskBook.PAPER, VenueId.BINANCE)
     assert account is not None
     assert account.pools[0].available_balance == 10_000
@@ -414,7 +410,7 @@ def test_genuine_entry_uses_actual_genesis_states_and_does_not_double_debit_h1()
     assert isinstance(duplicate, VirtualGenesisCommitted)
     assert duplicate.duplicate
     assert duplicate.receipt == receipt
-    assert _snapshot(world.repo).ledger == snapshot.ledger
+    assert _snapshot(world.repo).ledger == empty_ledger(RiskBook.PAPER)
 
 
 def test_repository_reinitialization_refuses_before_any_copy_and_preserves_all_owners(

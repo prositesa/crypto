@@ -128,6 +128,10 @@ def main():
         'ruff-v12/receipt.json': 'edc4fd07296dc3892037ee5f52255d041e0d322e41807f3dd90440d06f95d079',
     }
     assert all(sha(HERE / p) == value for p, value in proofs.items())
+    assert json.loads((HERE / 'mypy-v14/receipt.json').read_text())['exit'] == 0
+    assert json.loads((HERE / 'statics-v14/receipt.json').read_text())['all_ruff_pass']
+    assert json.loads((HERE / 'statics-v17/receipt.json').read_text())['all_pass']
+    assert json.loads((HERE / 'candidate-v17-one-fixture-AST-proof-v1.json').read_text())['prior_passed52_functions_and_prerequisites_exact']
     actual_exact()
     receipt = {'schema': 'native-guard-cache-v17-completed-union211-audit-v1', 'cache_union211_pass': True, 'all211_unique_nodeids': sorted(union), 'module_case_counts': dict(counts), 'first_label_metadata_mistake': 'Original label/expected211 preserved; first collected176, passed52, failed1, unexecuted123. Omitted native-risk-config35 and all remaining cases ran once in repaired159. Original RED remains RED. The final211 count is the disjoint successful-ID union52+159, with exact unchanged prerequisites for the52; no rerun52 or raw rewrite.', 'runs': [first, second], 'bundle_sha256': sha(BUNDLE), 'freeze_sha256': sha(FREEZE), 'actual968_same_memory2_inventory969_hashonly_extra_exact_before_after': True, 'head_origin_clean': freeze['head'], 'proof_pins': proofs, 'adoption_or_whole_gate_acceptance': False, 'clock_sibling_boundary': 'Synthetic prepared-decision with actual owned guard/account/config. Invalidation sibling proves financial-anchor independence only; no native current clock, temporal policy, ENTRY or execution authority is established or bypassed.', 'auditor_sha256': sha(Path(__file__))}
     out.write_text(json.dumps(receipt, indent=2) + '\n')

@@ -65,6 +65,20 @@ commit. History stays in git; this file says only what is true now.
 
 ## Now (2026-10-19; Codex laptop sequential continuation; earlier context preserved below)
 
+- 2026-10-21 USER requests all tasks in parallel. SAME original checkout/main/shared
+  memory; successor01a16039 coordinates disjoint helpers, no branches/worktrees.
+  This explicitly resumes the paused four-path R11 minimum-feasibility work as well
+  as provider installation. Root owns provider cache + docs/memory/commits/sync;
+  helper r11_feasibility owns ONLY src/trader/risk/engine.py,
+  src/trader_domain/risk_evaluate.py, src/trader_domain/risk_verify.py and NEW
+  tests/unit/risk/test_engine_feasibility.py. Adopt reviewed frozen cache only after
+  published claim/preimage checks. Historical read-only minimum answers keep original
+  intent/hash/price/stop and financial limits, always dryTrue/no reservation/payloads.
+  Helper linux_mail_review is READ-ONLY assessing existing unfinished Linux vault,
+  mandatory e-mail and independent outage path; no implementation scope claimed yet.
+  Dependency gates stay ordered; coordinate a frozen shared tree before any full gate.
+  No provider account/model call, mail sent, forwarding change or LIVE action.
+
 - 2026-10-21 SAME sequential continuation, win-naji/Codex successor
   01a16039-a535-7ca0-9f5f-3036fa31388a (previous session interrupted).
   Start sync clean at c7e9a869; no code conflicts, router reachable/drift5.

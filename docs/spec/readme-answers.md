@@ -536,3 +536,16 @@ permission to omit this mandatory feature from the completed product.
 ## Same R11 continuation until usage exhaustion (2026-10-21)
 
 The user requests continued work through completion or usage exhaustion without routine stops. Continue the SAME claim/main/checkout/shared memory from the saved next step; preserve accepted checks, original failures and exact handoffs. This changes workflow persistence only; product limits, source sufficiency, phase gates and existing LIVE authorization remain binding.
+
+## Continue all tasks in parallel (2026-10-21)
+
+المستخدم: «كمل كل المهام بالتوازي».
+Resume the existing unfinished scopes, including the held four-path R11 minimum
+feasibility slice and provider installation. Run independent work concurrently in the
+SAME original CRYPTO/main checkout and existing shared memory, with explicit disjoint
+file ownership and one coordinator for shared docs/commits/sync. This changes the
+earlier sequential scheduling instruction; it does not create a checkout, branch,
+provider memory or independent project lane. Reuse saved successful evidence and
+keep dependency gates ordered against a frozen source tree. Existing hard limits,
+official provider mechanisms, FREE-ONLY DeepSeek account constraint, protected
+credentials, normal tested router deployment and explicit LIVE authority remain.

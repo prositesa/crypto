@@ -1,4 +1,4 @@
-- [AI trader desktop app](project_ai-trader-desktop.md) - SAME: configured component whole GREEN24109/root+peer; next guard7 claimed/cache2 positive; v6 watch262 deployed/status UNKNOWN SSH; vault header/subkeys cache (2026-10-22)
+- [AI trader desktop app](project_ai-trader-desktop.md) - SAME: configured whole GREEN24109; guard7 claimed/cache pending; v6 actual FAILED/version15/cause UNKNOWN; opaque vault73 per arch/leg root CLEAR cache only (2026-10-22)
 
 
 

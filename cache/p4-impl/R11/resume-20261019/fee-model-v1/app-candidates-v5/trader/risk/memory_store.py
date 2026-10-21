@@ -970,8 +970,13 @@ def _fee_association(
     return owner, active, slots
 
 
+type _FeeOperation[Result] = Callable[
+    [MemoryRiskRepository, _FeeAssociate, _FeeCurrent, PreparedDecision], Result
+]
+
+
 def _hold_fee_operations[Result](
-    operation: "Callable[[MemoryRiskRepository, _FeeAssociate, _FeeCurrent, PreparedDecision], Result]",
+    operation: _FeeOperation[Result],
 ) -> "Callable[[MemoryRiskRepository, PreparedDecision], Result]":
     """Retain original private operations before callbacks; public commit ABI stays one unit."""
     check = PaperConfigurationOwner._check_fee_model  # noqa: SLF001 - original private operation

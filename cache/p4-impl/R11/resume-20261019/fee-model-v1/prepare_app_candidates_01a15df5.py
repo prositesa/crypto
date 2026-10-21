@@ -7,7 +7,7 @@ import json
 
 
 ROOT = Path(__file__).resolve().parents[5]
-TARGET = Path(__file__).resolve().parent / "app-candidates-v3"
+TARGET = Path(__file__).resolve().parent / "app-candidates-v5"
 PINS = {
     "src/trader/risk/paper_config.py": "861667cff9bb44c36bdfec56f1039972f95d7879520dc84589634c066636d911",
     "src/trader/risk/memory_store.py": "b001d96ca300ddda7427346b4326857bbc137c165a45bcc0f4e9d3ada357e34a",
@@ -230,17 +230,76 @@ held = '''type _FeeMatch = Callable[
 type _FeeCurrent = Callable[
     [PaperConfigurationOwner, _Root, _ConfigActive, tuple[_RiskSlotSnapshot, ...]], bool
 ]
+type _FeeAssociate = Callable[
+    [MemoryRiskRepository, _Root, _Root | None, RequestKey],
+    tuple[PaperConfigurationOwner, _ConfigActive, tuple[_RiskSlotSnapshot, ...]] | None,
+]
+
+
+def _fee_association(
+    repository: "MemoryRiskRepository",
+    base: _Root,
+    candidate: _Root | None,
+    key: RequestKey,
+    check_fees: _FeeMatch,
+) -> tuple[PaperConfigurationOwner, _ConfigActive, tuple[_RiskSlotSnapshot, ...]] | None:
+    """After full context validation, bind every virtual positive to the actual source."""
+    if candidate is None:
+        return None
+    receipt = candidate.receipts[key]
+    answer = receipt.answer
+    executable = answer.verdict.effect is IntentEffect.RISK_INCREASING and (
+        answer.approval is not None or answer.protection_approval is not None
+    )
+    if not executable:
+        return None
+    binding = receipt.context
+    if binding is None:
+        raise InvalidCommit("executable source binding requires its checked v2 context")
+    context = DecisionContextV2.from_bytes(
+        binding.context_bytes, expected_context_hash=binding.context_hash
+    )
+    policy = context.evaluation_policy()
+    selection, effective = policy.paper_fee_selection, policy.paper_fee_effective_at_utc_ns
+    book = base.books[key[0]]
+    if key[0] not in (RiskBook.PAPER, RiskBook.SIMULATION) or book.virtual is None:
+        if selection is not None or effective is not None:
+            raise InvalidCommit("public configured fees cannot supply a native source")
+        return None
+    # Pending/lost/closed/unavailable sources never fall back to legacy.
+    owner = repository._paper_configurations.get(key[0])  # noqa: SLF001 - fixed owner index
+    if (
+        type(owner) is not PaperConfigurationOwner
+        or owner._repository is not repository  # noqa: SLF001 - exact fixed owner
+        or owner._book is not key[0]  # noqa: SLF001 - exact fixed book
+        or selection is None
+        or effective is None
+    ):
+        raise InvalidCommit("virtual risk increase needs its actual configured fees")
+    try:
+        active, slots = check_fees(
+            owner, base, selection, effective, context.payload.decision.inputs.fees
+        )
+    except (ValueError, TypeError, RiskStoreError) as exc:
+        raise InvalidCommit("configured fees are not this actual source") from exc
+    return owner, active, slots
 
 
 def _hold_fee_operations[Result](
-    operation: Callable[[MemoryRiskRepository, _FeeMatch, _FeeCurrent, PreparedDecision], Result],
-) -> Callable[[MemoryRiskRepository, PreparedDecision], Result]:
+    operation: "Callable[[MemoryRiskRepository, _FeeAssociate, _FeeCurrent, PreparedDecision], Result]",
+) -> "Callable[[MemoryRiskRepository, PreparedDecision], Result]":
     """Retain original private operations before callbacks; public commit ABI stays one unit."""
     check = PaperConfigurationOwner._check_fee_model  # noqa: SLF001 - original private operation
     current = PaperConfigurationOwner._fee_current  # noqa: SLF001 - original bounded identity check
+    original_association = _fee_association
+
+    def associate(
+        repository: "MemoryRiskRepository", base: _Root, candidate: _Root | None, key: RequestKey
+    ) -> tuple[PaperConfigurationOwner, _ConfigActive, tuple[_RiskSlotSnapshot, ...]] | None:
+        return original_association(repository, base, candidate, key, check)
 
     def invoke(repository: MemoryRiskRepository, unit: PreparedDecision) -> Result:
-        return operation(repository, check, current, unit)
+        return operation(repository, associate, current, unit)
 
     return invoke
 
@@ -250,53 +309,13 @@ text = change(text, anchor, held + anchor)
 text = change(text, '''    def commit(self, unit: PreparedDecision) -> Committed | Stale | CashBudgetRejected:
 ''', '''    @_hold_fee_operations
     def commit(
-        self, check_fees: _FeeMatch, fees_current: _FeeCurrent, unit: PreparedDecision
+        self, associate: _FeeAssociate, fees_current: _FeeCurrent, unit: PreparedDecision
     ) -> Committed | Stale | CashBudgetRejected:
 ''')
 text = change(text, '''        candidate, returned = self._prepare(base, unit, request, key, content, expected)
         with self._publication:
 ''', '''        candidate, returned = self._prepare(base, unit, request, key, content, expected)
-        fee_association: tuple[
-            PaperConfigurationOwner, _ConfigActive, tuple[_RiskSlotSnapshot, ...]
-        ] | None = None
-        if candidate is not None:
-            receipt = candidate.receipts[key]
-            answer = receipt.answer
-            executable = answer.verdict.effect is IntentEffect.RISK_INCREASING and (
-                answer.approval is not None or answer.protection_approval is not None
-            )
-            if executable:
-                binding = receipt.context
-                if binding is None:
-                    raise InvalidCommit("executable source binding requires its checked v2 context")
-                context = DecisionContextV2.from_bytes(
-                    binding.context_bytes, expected_context_hash=binding.context_hash
-                )
-                policy = context.evaluation_policy()
-                selection = policy.paper_fee_selection
-                effective = policy.paper_fee_effective_at_utc_ns
-                book = base.books[key[0]]
-                if key[0] not in (RiskBook.PAPER, RiskBook.SIMULATION) or book.virtual is None:
-                    if selection is not None or effective is not None:
-                        raise InvalidCommit("public configured fees cannot supply a native source")
-                else:
-                    # Pending/lost/closed/unavailable sources cannot fall back to legacy.
-                    owner = self._paper_configurations.get(key[0])
-                    if (
-                        type(owner) is not PaperConfigurationOwner
-                        or owner._repository is not self  # noqa: SLF001 - exact fixed owner
-                        or owner._book is not key[0]  # noqa: SLF001 - exact fixed book
-                        or selection is None
-                        or effective is None
-                    ):
-                        raise InvalidCommit("virtual risk increase needs its actual configured fees")
-                    try:
-                        active, slots = check_fees(
-                            owner, base, selection, effective, context.payload.decision.inputs.fees
-                        )
-                    except (ValueError, TypeError, RiskStoreError) as exc:
-                        raise InvalidCommit("configured fees are not this actual source") from exc
-                    fee_association = owner, active, slots
+        fee_association = associate(self, base, candidate, key)
         with self._publication:
 ''')
 text = change(text, '''                and latest.head == expected.audit_head

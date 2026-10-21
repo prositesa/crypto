@@ -398,7 +398,7 @@
  from trader_domain.risk_inputs import (
      AccountState,
      BracketBasis,
-@@ -186,6 +187,41 @@
+@@ -186,6 +187,42 @@
  
      def _fresh(self, at: int, age: int | None) -> bool:
          return age is not None and age >= 0 and 0 <= self.inputs.now_utc_ns - at <= age
@@ -412,8 +412,9 @@
 +        _require(type(selection) is PaperFeeSelection)
 +        if selection is None:
 +            raise ValueError("local fee selection is absent")
++        _require(type(selection.source_kind) is str)
 +        _require(
-+            selection.source_kind in {"PAPER_CONFIGURED_MODEL"}
++            str(selection.source_kind) == "PAPER_CONFIGURED_MODEL"
 +            and selection.book in (RiskBook.PAPER, RiskBook.SIMULATION)
 +            and selection.book is self.intent.book
 +            and selection.book is self.inputs.book
@@ -440,7 +441,7 @@
  
      def _operating(self) -> None:
          global_facts = self.inputs.operating
-@@ -337,7 +373,13 @@
+@@ -337,7 +374,13 @@
                  > self.limits.min_time_to_delivery_s * 1_000_000_000
              )
          rates = _known(self.inputs.fee_rates(spec.key))
@@ -455,7 +456,7 @@
          _f(rates.maker_rate)
          _f(rates.taker_rate)
          tables = [
-@@ -468,6 +510,11 @@
+@@ -468,6 +511,11 @@
              _require(all(not row.active or row.evidence_venue is self.venue for row in canaries))
  
      def run(self) -> None:

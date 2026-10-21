@@ -46,8 +46,8 @@
         "bytes": 101249
       },
       "candidate": {
-        "sha256": "e1dc06798a1b2c7dca107d519c24f747579f0ee77747383a5058bb7498cbef41",
-        "bytes": 101456
+        "sha256": "209bbb7ab4034dc92526143eedc36b216c5417713c5b5623750a38849a6ea775",
+        "bytes": 101512
       },
       "trackedStillExact": true,
       "syntaxAst": true
@@ -81,7 +81,7 @@
   "reviewClarification": "Root initially suspected an active legacy noncandidate-fee freshness regression. Exact current/preimage audit established instrument gates are called once for candidate spec only; no reproduced old regression or new held-fee age claim. V2 keeps original per-spec lookup/freshness inline and checks whole model table once per independent gate run, avoiding redundant future key lookup and potential repeated validation. No legacy consumed-key expansion.",
   "v2StaticCorrections": [
     "Finite decoder calls _none validators before constructor, then retains literal None actor metadata; mypy func-returns-value fixed without behavior relaxation.",
-    "Independent verifier uses string-set membership for fixed source_kind to avoid Literal redundant-expr warning while retaining runtime validation."
+    "Independent verifier requires exact native str source_kind before explicit str comparison, preserving runtime validation while satisfying Literal redundant-expr and Ruff single-item membership checks."
   ],
   "staticCommands": [
     {
@@ -101,5 +101,25 @@
     }
   ],
   "runtimeCompatibility": "NOT EXECUTED; original-bytes behavioral proof and model domain/native controls still required",
-  "remaining": "Independent app peer review and root adoption decision; actual source untouched"
+  "remaining": "Independent app peer review and root adoption decision; actual source untouched",
+  "staticAttemptHistory": [
+    {
+      "phase": "initial isolated mypy",
+      "result": "3 errors",
+      "details": "actor None validator return used twice in constructor; fixed Literal source kind equality redundant-expr"
+    },
+    {
+      "phase": "intermediate Ruff",
+      "result": "1 error",
+      "details": "single-item membership workaround refused; replaced with exact-type requirement then explicit str comparison"
+    },
+    {
+      "phase": "final Ruff",
+      "result": "All checks passed!"
+    },
+    {
+      "phase": "final isolated strict mypy",
+      "result": "Success: no issues found in 4 source files"
+    }
+  ]
 }

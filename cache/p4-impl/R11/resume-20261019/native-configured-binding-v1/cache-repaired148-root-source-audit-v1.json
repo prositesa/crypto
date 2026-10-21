@@ -1,0 +1,74 @@
+{
+  "schema": "configured-native-binding-repaired-cache148-completed-source-raw-audit-v1",
+  "cache_sourcev3_testv8_ready_for_actual_review": true,
+  "source_actual_adoption_claimed": false,
+  "candidate_bundle_sha256": "f7811893874c8fb8839be2c71d9754da98e4a18fbfd5f9cd0dfa26148e9f6d5e",
+  "source967_same_existing_memory2_exact_before_after": true,
+  "head_origin_clean_exact": "f3470df1cbd4f9262952412d39e29b145544aa6e",
+  "work_overlay968_and_readonly_src967_exact_before_after": true,
+  "candidate6_unchanged": true,
+  "run": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\linux-gate\\R11-CONFIGURED-BINDING-REPAIRED148\\run-0001",
+  "raw_pins": {
+    "run.log": "c9a3e6dfc1affaa56d2f56977961fe5a9a83e05c3f9335ec2d35ac2288b6b0f2",
+    "summary.json": "75ded1b2526a9eed9855fc0f4a63892a562b628ab20a1f01b223ee1eadaeb721"
+  },
+  "inner_result_sha256": "329ed68040f56c86c68142a3face5e4ce4769a0b826347859e2e73b6dbe7cdc3",
+  "host_result_sha256": "e103a4097c6fdbed77628f20955149a87d82af12e4b137ee6da14f40c5d9b9d6",
+  "host_start_sha256": "37437039d5bb4a9261550d46a86717481ce776f2c02869269436d988456d79da",
+  "runtime": {
+    "python": "3.14.8",
+    "machine": "x86_64",
+    "max_rss_kib": 146452,
+    "seconds": 324.0
+  },
+  "pytest_command": [
+    "/opt/venv/bin/python",
+    "-m",
+    "pytest",
+    "-p",
+    "scripts.linux_gate",
+    "--linux-gate-report",
+    "/scratch/report-configured-prototype.json",
+    "--basetemp=/scratch/basetemp",
+    "--continue-on-collection-errors",
+    "-o",
+    "verbosity_assertions=2",
+    "-q",
+    "tests/unit/ctl/test_native_risk_policy_binding.py",
+    "tests/unit/ctl/test_paper_fee_wiring.py",
+    "tests/unit/ctl/test_native_risk_config_source.py",
+    "tests/unit/ctl/test_stage_a_wiring.py"
+  ],
+  "pytest_report": {
+    "exit_status": 0,
+    "outcomes": {
+      "passed": 148
+    },
+    "deselected": 0,
+    "failures": [],
+    "skips": {}
+  },
+  "expected_counts": {
+    "tests/unit/ctl/test_native_risk_policy_binding.py": 38,
+    "tests/unit/ctl/test_paper_fee_wiring.py": 28,
+    "tests/unit/ctl/test_native_risk_config_source.py": 35,
+    "tests/unit/ctl/test_stage_a_wiring.py": 47
+  },
+  "source_ast_statics_and_prior_peer_pins": {
+    "sourcev3-testv6-ast-proof.json": "26e46836ace6cf9ceef583c5f1f1f354b1b17086a84d64b1bb14618e630ab5f0",
+    "fee-fixture-migration-proof-v4.json": "993c631b6909b46b19f8c006820d548755bee0e885398b959f7ebd729ed29de8",
+    "test-v7-two-helper-controls-ast-proof.json": "62836a6ee7a7c554c856d31e311313300949e588c591ae9135b6c45dceafe9fa",
+    "stagea-fixture-migration-v8-ast-proof.json": "8ecefde2f1561c57abd02e38115389b365417f4f920e4e467aa1596310e0080b",
+    "sourcev3-testv7-peer-review-01a16039.json": "cf4067b85af702a521ea4083762a858c48477092f0b9e1d9ff48e5477ea87847",
+    "sourcev3-testv8-stagea-peer-review-01a16039.json": "0177032b2e76f41eafa810e793676201d5e1e838482d589e58249db36919eb0b",
+    "static-v3/receipt.json": "34f5b5e0cc3d582c50847749970fc2bcba8df70f12f9d904a9339594b4cdd91e",
+    "test-statics-v8/receipt.json": "9d539aa3fc83aa05b1c03b4e587eedefa4514315d2a2e030d70df7e83e414e68",
+    "context-canonical-scale-RED-diagnosis-v1.json": "c14a483e69b70d6bc6ca98d29a6561d11ca8aaf1aa6afeadf61b0dd47ab082da"
+  },
+  "all_prior_source_and_financial_assertions_retained": true,
+  "no_limit_or_ledger_or_memory_or_source_preimage_change": true,
+  "auditor_sha256": "c9a2e964f6f6afa9d63db3ee3f0c8d7c0d288f1f069a9bd751fe651c5187b8df",
+  "image_evidence_boundary": "Actual pinned immutableimageID in host ContainerSpec/createargv, verified originalrunner and rawPython/architecture; single-command summary has no image/run/container wrapper and no independent Dockerdaemon attestation is claimed.",
+  "audit_preparation_history": "Preserved v1 helper KeyError(image) before any receipt writes; v2 matches actual flat single-command summary exactly; no candidate/test execution repeated.",
+  "scope": "Cache-only isolated six-path prototype and four focused modules. Root+peer review and actual6 adoption/actual148/full authoritative gate remain separate. Historical whole12f GREEN is not transferred to this candidate."
+}

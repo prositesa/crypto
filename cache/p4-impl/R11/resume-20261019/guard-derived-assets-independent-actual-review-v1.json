@@ -1,0 +1,141 @@
+{
+  "schema": "actual-derived-assets-adoption-and-focused-independent-review-v1",
+  "createdUtc": "2026-10-21T02:02:00.336Z",
+  "verdict": "CLEAR_BOUNDED_DERIVED_ONLY_REPAIR_AND_FOCUSED105",
+  "claim": {
+    "path": ".cache/p4-impl/user-advice-20261021/guard-derived-assets-claim-checkpoint.json",
+    "bytes": 2631,
+    "sha256": "7dd60430714b0832030010ec93ac4398a778c7207f6725daed7cd89ff48f28dc"
+  },
+  "claimPreimages": {
+    "path": ".cache/p4-impl/user-advice-20261021/guard-derived-assets-claim-preimages-v1.json",
+    "bytes": 1007,
+    "sha256": "122f85dbd7adaac93bc5a2fc10151d6dbf515ae2b8edeeddf50c96d882445f8e"
+  },
+  "adoption": {
+    "path": ".cache/p4-impl/R11/resume-20261019/guard-derived-assets-actual-adoption-v1.json",
+    "bytes": 2139,
+    "sha256": "f5e54e982ba236cf6b31f66ead522b6575dcb8c850a1ca0309b7044a7e04ef06"
+  },
+  "focusedProof": {
+    "path": ".cache/p4-impl/R11/resume-20261019/guard-derived-assets-focused-verification-v1.json",
+    "bytes": 1440,
+    "sha256": "cff3a7108279d2210569cd73050e070da01122797ee3ad07b17a22cf2820d25d"
+  },
+  "originalFullGateRed": {
+    "path": ".cache/p4-impl/R11/resume-20261019/guard-combined-final-fullgate-root-verification-v1.json",
+    "bytes": 79677,
+    "sha256": "cda66a5f9222693048c0a9a0edd6b7f03125a6015d84906188d346586e3b942f",
+    "head": "dc7ac66c24f1238d181e81b265cd06bfb667ed39",
+    "verdict": "RED",
+    "afterGateTracked948Exact": true,
+    "wholeR11Accepted": false,
+    "entryReady": false
+  },
+  "actual2": [
+    {
+      "path": "src/trader_safebox/data/MANIFEST.toml",
+      "bytes": 4062,
+      "sha256": "a939ffa1fa72391dc6b0b712fe592feacd7d77d3ca54dec8d974fdbdba5bf9fa"
+    },
+    {
+      "path": "config/settings/defaults.export.toml",
+      "bytes": 55821,
+      "sha256": "e85beb7947f135d094914fe5f4cefe1b512a50e2de614b9c3037818f00f6efdc"
+    }
+  ],
+  "byteReview": {
+    "actualBothMatchReviewedCandidateBytes": true,
+    "manifest": "Exactly four FILE.sha256 values; all other bytes/kinds/PIN/INVARIANT/lock rows unchanged. Source proof392b8549 retained.",
+    "exportLineChanges": [
+      {
+        "line": 86,
+        "before": "# notify.telegram.enabled: class H, AI reach NEVER; DP section 6; RD-Q-44: no off-PC alerts",
+        "after": "# notify.telegram.enabled: class H, AI reach NEVER; 20261021: required e-mail replaces Telegram"
+      },
+      {
+        "line": 88,
+        "before": "# notify.email.enabled: class H, AI reach NEVER; DP section 6; RD-Q-44: no off-PC alerts",
+        "after": "# notify.email.enabled: class H, AI reach NEVER; user20261021: e-mail required; P17 FN12 pending"
+      },
+      {
+        "line": 90,
+        "before": "# notify.offpc.accepted: class H, AI reach NEVER; DP section 6: false until recorded in step DP-W9 (RD-Q-44: no off-PC alerts)",
+        "after": "# notify.offpc.accepted: class H, AI reach NEVER; legacy flag; required e-mail; no extra GO LIVE consent"
+      }
+    ],
+    "exportAllNoncommentLinesByteIdentical": true,
+    "exportValuesTypesAndRuntimeDefaultsUnchangedByLiteralPreservation": true,
+    "testsLedgerSeedsTimeoutsUnchanged": true
+  },
+  "claimAndEpoch": {
+    "claimPreimagesExactTwoOwnedPaths": true,
+    "claimBeforeAdoptionByRecordedTimestamps": true,
+    "focusedClaimHead": "f74a590ee8e2249ffd685b5bfa86f76a2520b4da",
+    "focusedFreezeHead": "f74a590ee8e2249ffd685b5bfa86f76a2520b4da",
+    "prior948ToFocused948DifferentPaths": [
+      "config/settings/defaults.export.toml",
+      "docs/HANDOFF.md",
+      "src/trader_safebox/data/MANIFEST.toml"
+    ],
+    "exactSetTwoDerivedFilesPlusClaimHandoffOnly": true,
+    "rootReportedPostFocusedCommit": "72cd7338; no independent Git mutation or sync performed"
+  },
+  "policy": {
+    "priorSourcePolicyReview": {
+      "path": ".cache/p4-impl/R11/resume-20261019/guard-wire-manifest-sync-repair-v1/final-handoff.json",
+      "bytes": 9220,
+      "sha256": "0fae2c850a669002a17a30c8da7ea165c436dce2eba2370af285edb83ef35336"
+    },
+    "governingSameTaskRowRule": "PLAN5.1 law5 lines1593–1594 explicitly requires same-task manifest SHA updates and normal lead flow before GO LIVE; postGO SAFE_BOX path remains separate.",
+    "existingWireScopeAdoption": "2ecc60e5 exact source/test four FILE paths; no frozen-kind or invariant change is approved or proposed.",
+    "noFormalPostGoLiveReleaseApprovalClaimed": true
+  },
+  "focused": {
+    "rawSummary": {
+      "path": ".cache/linux-gate/USER-RISK-DISSENT/run-0007/summary.json",
+      "bytes": 758,
+      "sha256": "607eb7f40a313cab5f95b4d9cbbcf53f45e25c974531e0949cdf59639c6b6982"
+    },
+    "rawLog": {
+      "path": ".cache/linux-gate/USER-RISK-DISSENT/run-0007/pytest-B.log",
+      "bytes": 1180,
+      "sha256": "5e83311d8be896b683115a652511be0b096264b496eef803a1eaeef2a25badd0"
+    },
+    "markerAndSummaryExact": true,
+    "normalAssertionAndReportFlags": true,
+    "selectors": [
+      "tests/safebox/frozen",
+      "tests/unit/config/test_export_and_scan.py",
+      "tests/unit/scaffold/test_hypothesis.py"
+    ],
+    "outcomes": {
+      "passed": 105,
+      "failed": 0,
+      "collect": 0,
+      "skipped": 0,
+      "deselected": 0
+    },
+    "pytestReportedSeconds": 141.29,
+    "gatePytestStepSeconds": 142.8,
+    "maxRssKiB": 188172,
+    "originalFixedSeedParentSourceUnchanged": true,
+    "originalFixedSeedParentsIncludedAndPassed": true,
+    "noActualSeparateChildPassingCountClaim": true,
+    "source948BeforeAfterExact": true
+  },
+  "remaining": [
+    "run0006 remains RED with original5ledger+5new failures; run0007 is a bounded focused correction proof, not a replacement full gate.",
+    "A fresh authoritative whole gate is still required, after root waits for normalSYNC and records a separate prelaunch freeze.",
+    "No wholeR11/ENTRY, postGO SAFE_BOX release or live mechanism acceptance is inferred."
+  ],
+  "activity": {
+    "actualSourceOrSharedWrites": false,
+    "tests": false,
+    "productImports": false,
+    "checksRerun": false,
+    "Git": false,
+    "SYNC": false,
+    "cacheReviewOnly": true
+  }
+}

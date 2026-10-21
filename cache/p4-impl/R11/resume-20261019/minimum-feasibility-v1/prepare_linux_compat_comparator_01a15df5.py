@@ -277,7 +277,7 @@ def main():
             "files": ["run.log", "summary.json"],
             "markers": ["MINIMUM-COMPAT-RESULT ", "LINUX-GATE-RESULT "],
             "require": "Outer exit0; snapshot/install/run each0; actual Linux Python3.14 runner, all967 /work and /src pins exact, /work origins, exactly8 original contexts and68 byte-equal files, baseline unchanged, empty mismatch list.",
-            "receipt_extraction": "Read sole MINIMUM-COMPAT-RESULT line from completed raw run.log; parse JSON; encode (json.dumps(envelope['receipt'],indent=2)+'\\n') ASCII and verify scratch_receipt_sha256 before saving to a NEW cache receipt. The /scratch file is ephemeral; full content survives in rawlog.",
+            "receipt_extraction": "Read sole MINIMUM-COMPAT-RESULT line from completed raw run.log; parse JSON; encode (json.dumps(envelope['receipt'],indent=2)+chr(10)) ASCII and verify scratch_receipt_sha256 before saving to a NEW cache receipt. The /scratch file is ephemeral; full content survives in rawlog.",
             "head": "Use helper receipt host_head_from_pinned_freeze, not runner host summary alone; /work has no Git metadata. Host status/origin copied honestly from freeze; no implicit clean/published claim.",
         },
         "no_baseline_write_or_regeneration": True,

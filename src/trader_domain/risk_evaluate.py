@@ -14,7 +14,7 @@ from math import lcm
 from types import MappingProxyType
 
 from trader_domain.candles import Candle, Timeframe
-from trader_domain.contract_family import ContractFamily
+from trader_domain.contract_family import ContractFamily, ContractVenue
 from trader_domain.exchange_models import MarginType, PositionDirection
 from trader_domain.exchange_models import Side as OrderSide
 from trader_domain.guard_wire import CeilingKey, CeilingView, GuardFacts, encode
@@ -397,6 +397,80 @@ class EvaluationPolicy:
         )
 
 
+def _mapped_stage_a_key(value: InstrumentKey) -> InstrumentKey:
+    """Validate an explicit association before equality can erase enum types."""
+    if (
+        type(value) is not InstrumentKey
+        or type(value.segment) is not ContractVenue
+        or type(value.symbol) is not str
+    ):
+        raise ValueError("mapped Stage A keys require their exact native identities")
+    return InstrumentKey(value.segment, value.symbol)
+
+
+def _mapped_stage_a_bars(
+    key: InstrumentKey, bars: tuple[Candle, ...], timeframe: Timeframe
+) -> None:
+    if type(bars) is not tuple or any(
+        type(bar) is not Candle or bar.symbol != key.symbol or bar.timeframe is not timeframe
+        for bar in bars
+    ):
+        raise ValueError(
+            "mapped decision bars must belong to their actual instrument and timeframe"
+        )
+
+
+def _mapped_stage_a_decisions(
+    consumed: set[InstrumentKey],
+    decision_bars: Mapping[InstrumentKey, tuple[Candle, ...]],
+    timeframe: Timeframe,
+) -> None:
+    if not isinstance(decision_bars, Mapping):
+        raise TypeError("mapped Stage A requires an explicit decision mapping")
+    seen: set[InstrumentKey] = set()
+    for original_key, bars in decision_bars.items():
+        key = _mapped_stage_a_key(original_key)
+        if key in seen:
+            raise ValueError("mapped decision bars repeat an actual instrument")
+        seen.add(key)
+        if key in consumed:
+            _mapped_stage_a_bars(key, bars, timeframe)
+
+
+def _mapped_stage_a_references(
+    series: tuple[CoinSeries, ...],
+    references: Mapping[InstrumentKey, InstrumentKey],
+    decision_bars: Mapping[InstrumentKey, tuple[Candle, ...]],
+    timeframe: Timeframe,
+) -> dict[InstrumentKey, InstrumentKey]:
+    """Pure association only; the native collector authenticates the actual coin map."""
+    if type(series) is not tuple or type(timeframe) is not Timeframe:
+        raise ValueError("mapped Stage A requires original series and an exact timeframe")
+    if not isinstance(references, Mapping):
+        raise TypeError("mapped Stage A requires an explicit reference mapping")
+    original: dict[InstrumentKey, CoinSeries] = {}
+    coins: set[str] = set()
+    for item in series:
+        if type(item) is not CoinSeries:
+            raise ValueError("mapped Stage A requires exact original CoinSeries")
+        key = _mapped_stage_a_key(item.key)
+        if key in original or item.coin in coins:
+            raise ValueError("mapped statistics cannot repeat a reference instrument or coin")
+        original[key] = item
+        coins.add(item.coin)
+    copied: dict[InstrumentKey, InstrumentKey] = {}
+    for original_target, original_reference in references.items():
+        target = _mapped_stage_a_key(original_target)
+        reference = _mapped_stage_a_key(original_reference)
+        if target in copied:
+            raise ValueError("mapped Stage A repeats an actual instrument")
+        if reference not in original or (target in original and reference != target):
+            raise ValueError("mapped Stage A requires the actual declared reference instrument")
+        copied[target] = reference
+    _mapped_stage_a_decisions(original.keys() | copied.keys(), decision_bars, timeframe)
+    return copied
+
+
 def derive_inputs(
     series: tuple[CoinSeries, ...],
     *,
@@ -404,9 +478,21 @@ def derive_inputs(
     timeframe: Timeframe,
     clock: BarClock,
     method: RiskMethod,
+    instrument_references: Mapping[InstrumentKey, InstrumentKey] | None = None,
 ) -> DerivedInputs:
-    """Stage A: only closed caller-owned bars enter the proven quantised statistics kernels."""
-    rows = tuple(
+    """Derive coin statistics once; explicit instruments use their own decision ATR.
+
+    None retains the original reference-only behavior. Explicit associations add
+    instrument rows without duplicating a coin's correlation/scenario inputs.
+    Volatility is dimensionless; ATR stays in the actual instrument's price units.
+    Association values alone grant no native source or coin-map authority.
+    """
+    references = (
+        None
+        if instrument_references is None
+        else _mapped_stage_a_references(series, instrument_references, decision_bars, timeframe)
+    )
+    reference_rows = tuple(
         InstrumentDerived(
             key=item.key,
             volatility=vol_estimate(item, clock=clock, method=method),
@@ -414,10 +500,23 @@ def derive_inputs(
         )
         for item in sorted(series, key=lambda item: item.key)
     )
+    rows = reference_rows
+    if references is not None:
+        volatility = {row.key: row.volatility for row in reference_rows}
+        added = tuple(
+            InstrumentDerived(
+                key=target,
+                volatility=volatility[reference],
+                atr=wilder_atr(decision_bars.get(target, ()), timeframe=timeframe, clock=clock),
+            )
+            for target, reference in sorted(references.items())
+            if target not in volatility
+        )
+        rows = tuple(sorted((*reference_rows, *added), key=lambda row: row.key))
     matrix = correlation_matrix(series, clock=clock, method=method)
     sigmas = {
         item.coin: row.volatility.sigma_now
-        for item, row in zip(sorted(series, key=lambda item: item.key), rows, strict=True)
+        for item, row in zip(sorted(series, key=lambda item: item.key), reference_rows, strict=True)
         if row.volatility.sigma_now is not None
     }
     scenarios = fhs_scenarios(series, sigmas, clock=clock, method=method)

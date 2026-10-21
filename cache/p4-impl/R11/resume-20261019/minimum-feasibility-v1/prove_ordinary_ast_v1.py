@@ -1,5 +1,6 @@
 """Source-only False-branch normalization; never import or execute product code."""
 
+import argparse
 import ast
 from collections import Counter
 import copy
@@ -37,7 +38,7 @@ class DefaultQuery(ast.NodeTransformer):
         self.rules = Counter()
 
     def visit_Attribute(self, node):
-        if isinstance(node.value, ast.Name) and node.value.id == "self" and node.attr == "minimum_query":
+        if isinstance(node.ctx, ast.Load) and isinstance(node.value, ast.Name) and node.value.id == "self" and node.attr == "minimum_query":
             self.rules["self.minimum_query=False"] += 1
             return ast.copy_location(ast.Constant(False), node)
         return self.generic_visit(node)
@@ -111,6 +112,11 @@ def drop_kwonly(node, name, expected):
 
 
 def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--out", default="ordinary-false-branch-normalization-v1.json")
+    args = parser.parse_args()
+    if Path(args.out).name != args.out:
+        raise ValueError("one fresh cache receipt filename required")
     freeze_raw = (HERE / "source-freeze-v1.json").read_bytes()
     freeze = json.loads(freeze_raw)
     assert sha(freeze_raw) == "aa200d7dbb4f5a352a4525766baaf0afbb6f5e77f88dffe9848d5f4f2c663f24"
@@ -186,7 +192,7 @@ def main():
         assert not any(isinstance(n, (ast.Assign, ast.AnnAssign, ast.AugAssign))
                        and any(isinstance(target, ast.Attribute) and target.attr == "minimum_query"
                                for target in (n.targets if isinstance(n, ast.Assign) else [n.target]))
-                       for method in a.values() for n in ast.walk(method))
+                       for method in b.values() for n in ast.walk(method))
 
     exact = {}
     for name, names in {
@@ -202,7 +208,7 @@ def main():
              for name in freeze["files"]}
     assert all(after[name]["actual"] == pins["actual_preimage_sha256"]
                and after[name]["candidate"] == pins["candidate_sha256"] for name, pins in freeze["files"].items())
-    out = HERE / "ordinary-false-branch-normalization-v1.json"
+    out = HERE / args.out
     assert not out.exists()
     result = {"schema": "same-r11-minimum-ordinary-False-branch-AST-proof-v1",
               "reviewer": "/root/r11_next_review", "source_freeze_sha256": sha(freeze_raw),

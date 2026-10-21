@@ -1,0 +1,124 @@
+{
+  "schema": "same-r11-stage-a-final-root-gate-receipt-v1",
+  "utc": "2026-10-21T09:59:03.256841+00:00",
+  "status": "GREEN_WITH_EXACT_UNCHANGED_KNOWN_DEBT",
+  "scope": "Native Stage A acquisition, original coin map, per-instrument mapped derivation/capture; not entire R11 or ENTRY authority",
+  "head": "86a845385bd8ae880177871253dd498651e5259b",
+  "summary": {
+    "label": "R11-STAGE-A",
+    "run": "run-0001",
+    "head": "86a845385bd8ae880177871253dd498651e5259b",
+    "image": {
+      "tag": "trader-linux-test:c4c2f8cdce5c",
+      "id": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba"
+    },
+    "locks": {
+      "requirements.lock": "ec4bc709a410eb7d62fd3779f85a9c3cbaae0246374cb531a15d6f5f1bc7fbb9",
+      "requirements-dev.lock": "33182bebdb2df06c289e6d806a95e1340d0b76b96901b54ff1b6f7ae449cfa46"
+    },
+    "ledger_sha256": "0e2b85488931d7e807baaccea0b5aee5a41385072fa241c0f6e15efbd2ef59aa",
+    "baseline_sha256": "41f3dfa99dda77dc2ccaedaa4a867903b062c316bddc6c01f3314d6caf733cdb",
+    "containers": {
+      "tools": {
+        "started_utc": "2026-10-21T09:29:04.301957+00:00",
+        "machine": "x86_64",
+        "python": "3.14.8",
+        "max_rss_kib": 211104,
+        "durations": {
+          "snapshot": 3.4,
+          "install": 2.5,
+          "ruff-check": 0.1,
+          "ruff-format": 0.0,
+          "mypy": 5.1,
+          "lint-imports": 0.5,
+          "lock-verify": 0.3
+        }
+      },
+      "pytest-A": {
+        "started_utc": "2026-10-21T09:29:04.510687+00:00",
+        "machine": "x86_64",
+        "python": "3.14.8",
+        "max_rss_kib": 792944,
+        "durations": {
+          "snapshot": 7.0,
+          "install": 2.3,
+          "pytest-A": 1755.9
+        }
+      },
+      "pytest-B": {
+        "started_utc": "2026-10-21T09:29:04.302039+00:00",
+        "machine": "x86_64",
+        "python": "3.14.8",
+        "max_rss_kib": 795028,
+        "durations": {
+          "snapshot": 3.4,
+          "install": 2.5,
+          "pytest-B": 1762.5
+        }
+      }
+    },
+    "counts": {
+      "pytest-A": {
+        "collect": 3,
+        "failed": 5,
+        "passed": 23837,
+        "skipped": 115
+      },
+      "pytest-B": {
+        "collect": 3,
+        "failed": 5,
+        "passed": 23837,
+        "skipped": 115
+      }
+    },
+    "verdict": "GREEN",
+    "findings": [],
+    "notes": [
+      "owner order not checked: 'R11-STAGE-A' is not a task label (L<n>)"
+    ]
+  },
+  "rawSix": {
+    "tools.log": "545b572912b869e3003f3c2b54ed6e8374db4f2b7933142b6bf1af884ab3dd0d",
+    "pytest-A.log": "9143c9942e4905e8c4a8f4596035d31780d4f6a6b8b083847420ff360f307f0d",
+    "pytest-B.log": "0e2ed71cc783502eb3df41dc8289cf4904da15fb6e1bc85cf19208550cbcf2c2",
+    "summary.json": "3d77ab9eafa5e79ece1f09f0decc4b444ab55d3378de08709c441f7a22d8a5bf",
+    "observed-ledger.json": "6ecbd9c021008f45afe09c04d8e7bce6ebd3c14e7a6f700465ff235abee0ca31",
+    "failures.json": "cf15d7bc64dbc20f4f9e4db76b3eaaa574e83f38df74172ee506d486eedfa47c"
+  },
+  "beforeLaunchFreezeSha256": "d958d5aea2bd607a969e77fe28d0c8d3fda1da74842852f51218ccc9db7c1d3a",
+  "all960TrackedFilesExactBeforeDocumentation": true,
+  "source22Pins": {
+    "src/trader_domain/coin_map.py": "e0ba3885b8035b5c8b2ac9e17bf6dadbcd9749eb6cadca2a0722b507734db214",
+    "tests/unit/venues/coin_support.py": "f9c68825b15f516bc1f9ef817cf0264bf35e22e9df30b4ce75a4adb7474f728a",
+    "tests/unit/venues/test_coin_map.py": "a81b7213ac0a4f524b482756de3a9639714960bb5649510fde63ee06cc80c107",
+    "tests/unit/venues/data/README.md": "86d3723b5527362874e51d68f522c6e667cd556f39194e99526f6b75616690f2",
+    "tests/unit/venues/data/binance_instruments_mv2.json": "3a525db68e1a09b77fe040224ccc94844f2fda8bcde1ad6139aa340e530a5c64",
+    "tests/unit/venues/data/bybit_instruments_mv2.json": "d2668c82a0b7853e1d242d55265a5cc0bede936ec853667b94fee285fe15d441",
+    "tests/unit/venues/data/okx_instruments_mv2.json": "95553b7e4f64a4ce073caa6a3da2408a18bee4eceb55b0954dae3c6f4c624ed5",
+    "tests/unit/venues/data/tickers_mv2.json": "0bf4067c9a81804b929d8c02300b02b39ff863a0a6be20684f0377cf6715365d",
+    "src/trader/config/keys.py": "5f01a4b467798ba4a997120c76cb1d65e606b4002a62442e3983ffcf5c7f630d",
+    "src/trader/config/registry.py": "09aee65aedbfeeefcd7565b7c16489e3e0f1fa7ae38d2a3abedc47f05d2b9e1f",
+    "config/settings/defaults.export.toml": "2e6a9ba9145c42adf68482ff98764647d777f97fa7807b0ae609795b35c6566b",
+    "tests/unit/config/test_map_keys.py": "bd5904f0a2cd38a4ce121db67eecbe1cc9c9b8cc92b00eea1bd80a8e639b01d6",
+    "tests/unit/config/test_defaults.py": "c275ca715071a5f3d687cf11ff1d22fb927afd4f1e60fe054fe94c2a71e6c6f6",
+    "tests/unit/config/test_properties.py": "71f328e2968fdebedad753364869ddc34df3dfa786e9d94f4beb330d404391fb",
+    "docs/GLOSSARY.md": "bc9f7c54eecd288c2999a49af8de81d506687a8da7c22ecf2afb404ff20978f5",
+    "src/trader_domain/risk_evaluate.py": "3e940e8509793201eb052db1a502a072fda1aa8f0729309aa15e78548ce294dc",
+    "src/trader/risk/stage_a.py": "f82407c3e5829073785ff984d5df3ec36be3261af67c4965ffc81075812daeb5",
+    "tests/unit/risk/test_stage_a.py": "f1f7787bd605ef6257b2fd2603999c152ba569be2a5f039ffadbed5fefcff2af",
+    "tests/unit/risk/test_derive_mapped.py": "422ecf831b8cb7ff4df470906cebb3d1e5d9f7c4f392e86fc0325019cb2e8741",
+    "src/trader/risk/inputs.py": "8ff927337d76b032a1311f9f176921b7bfa73c1b1bc7bf011654c973322a7d8e",
+    "src/trader/admin/ctl/market_source.py": "3f6de276a399fd2563637d72e8bcd037c3b36ab8e2a0ef8aa16e5f2bce3793a6",
+    "tests/unit/ctl/test_stage_a_wiring.py": "9f36bccb850ca4b8000b861cc50b55c0552e6295cc1bf2290906b7757377e98b"
+  },
+  "ledgerUnchanged": true,
+  "observedPytestMypySkipsExactAgainstPriorAcceptedGate": true,
+  "failureIdentitiesAndFingerprintsExactAgainstPriorAcceptedGate": true,
+  "knownDebtPerLeg": {
+    "failed": 5,
+    "collect": 3,
+    "skipped": 115
+  },
+  "nativeFinal26": "Final source is unchanged and included in both unfiltered full-suite legs; no native failure, collection error, or skip. Passed-node identities are inferred from that complete coverage, not invented individual raw events.",
+  "snapshotBoundary": "All 960 tracked files verified. Existing gate may copy ignored local settings; no claim or content inspection for that extra file."
+}

@@ -1,0 +1,45 @@
+{
+  "schema": "native-stage-a-old-default-comparison-v1",
+  "claim": "75d065e4",
+  "actualOldSourceSha256": "147c1a539c2f4165104c25d96ac6e6bcce0f6e4b5f3a18daf89b2054ec827152",
+  "checks": [
+    {
+      "label": "keyword_absent",
+      "completeStoredGraphExact": true,
+      "derivedHashExact": true,
+      "graphSha256": "9d6505345464be96948f31d0333f4c6887c85282813a427dbbc8847f1fa17b86"
+    },
+    {
+      "label": "explicit_none",
+      "completeStoredGraphExact": true,
+      "derivedHashExact": true,
+      "graphSha256": "9d6505345464be96948f31d0333f4c6887c85282813a427dbbc8847f1fa17b86"
+    },
+    {
+      "label": "explicit_empty",
+      "completeStoredGraphExact": true,
+      "derivedHashExact": true,
+      "graphSha256": "9d6505345464be96948f31d0333f4c6887c85282813a427dbbc8847f1fa17b86"
+    },
+    {
+      "label": "identity_map",
+      "completeStoredGraphExact": true,
+      "derivedHashExact": true,
+      "graphSha256": "9d6505345464be96948f31d0333f4c6887c85282813a427dbbc8847f1fa17b86"
+    },
+    {
+      "label": "original_approved_context_statistics",
+      "completeStoredGraphExact": true,
+      "derivedHashExact": true,
+      "graphSha256": "224a6343d6a233ae7df371665e42a2954d6d641933c54b7a967c797c702f3f1d",
+      "contextHash": "0b2d4ef629afb6ebae8e70fbfe31ac9be90da5bdf3643fed74f177ceff7fb318"
+    }
+  ],
+  "sourcePins": {
+    "src/trader_domain/risk_evaluate.py": "3e940e8509793201eb052db1a502a072fda1aa8f0729309aa15e78548ce294dc",
+    "src/trader/risk/stage_a.py": "f82407c3e5829073785ff984d5df3ec36be3261af67c4965ffc81075812daeb5",
+    "tests/unit/risk/test_derive_mapped.py": "422ecf831b8cb7ff4df470906cebb3d1e5d9f7c4f392e86fc0325019cb2e8741",
+    "tests/unit/risk/test_stage_a.py": "f1f7787bd605ef6257b2fd2603999c152ba569be2a5f039ffadbed5fefcff2af"
+  },
+  "allExact": true
+}

@@ -1,0 +1,1148 @@
+{
+  "schema": "same-r11-map-adoption-result-v1",
+  "scope": "15 assigned claimed paths only; Linux focused original-source RED and repaired complete config/map group; no whole R11 or fulltree gate acceptance",
+  "claim": "75d065e439df518f077b576268c1e02da1eaea71",
+  "all15TargetBytesHeldExactDuringFinalLinux": true,
+  "oldSourceRed": {
+    "failed": 42,
+    "passed": 57
+  },
+  "finalLinux": {
+    "started_utc": "2026-10-21T09:01:31.105025+00:00",
+    "machine": "x86_64",
+    "python": "3.14.8",
+    "max_rss_kib": 147796,
+    "steps": {
+      "snapshot": {
+        "exit": 0,
+        "seconds": 9.5,
+        "tail": "{\"files\": 961, \"directories\": 114, \"skipped\": 0}",
+        "files": 961,
+        "directories": 114,
+        "skipped": 0
+      },
+      "install": {
+        "exit": 0,
+        "seconds": 2.1,
+        "tail": ""
+      },
+      "pytest-B": {
+        "exit": 0,
+        "seconds": 84.6,
+        "tail": "",
+        "report": {
+          "exit_status": 0,
+          "outcomes": {
+            "passed": 3135
+          },
+          "deselected": 0,
+          "failures": [],
+          "skips": {}
+        }
+      }
+    }
+  },
+  "runs": {
+    "1": {
+      "summary": {
+        "label": "R11-COIN-MAP",
+        "head": "75d065e439df518f077b576268c1e02da1eaea71",
+        "verdict": "RED",
+        "findings": [
+          "step pytest-B failed with exit 1",
+          "failed: tests/unit/venues/test_coin_map.py::test_price_confirmation_boundary_is_independent_of_decimal_context[1.020000000000000000000000000000000000001-1-1-1-0.02-ROUND_DOWN-2]",
+          "failed: tests/unit/venues/test_coin_map.py::test_price_confirmation_boundary_is_independent_of_decimal_context[1.020000000000000000000000000000000000001-1-1-1-0.02-ROUND_DOWN-6]",
+          "failed: tests/unit/venues/test_coin_map.py::test_price_confirmation_boundary_is_independent_of_decimal_context[1.020000000000000000000000000000000000001-1-1-1-0.02-ROUND_DOWN-28]",
+          "failed: tests/unit/venues/test_coin_map.py::test_price_confirmation_boundary_is_independent_of_decimal_context[1.020000000000000000000000000000000000001-1-1-1-0.02-ROUND_HALF_EVEN-2]",
+          "failed: tests/unit/venues/test_coin_map.py::test_price_confirmation_boundary_is_independent_of_decimal_context[1.020000000000000000000000000000000000001-1-1-1-0.02-ROUND_HALF_EVEN-6]",
+          "failed: tests/unit/venues/test_coin_map.py::test_price_confirmation_boundary_is_independent_of_decimal_context[1.020000000000000000000000000000000000001-1-1-1-0.02-ROUND_HALF_EVEN-28]",
+          "failed: tests/unit/venues/test_coin_map.py::test_price_confirmation_boundary_is_independent_of_decimal_context[0.979999999999999999999999999999999999999-1-1-1-0.02-ROUND_DOWN-2]",
+          "failed: tests/unit/venues/test_coin_map.py::test_price_confirmation_boundary_is_independent_of_decimal_context[0.979999999999999999999999999999999999999-1-1-1-0.02-ROUND_DOWN-6]",
+          "failed: tests/unit/venues/test_coin_map.py::test_price_confirmation_boundary_is_independent_of_decimal_context[0.979999999999999999999999999999999999999-1-1-1-0.02-ROUND_DOWN-28]",
+          "failed: tests/unit/venues/test_coin_map.py::test_price_confirmation_boundary_is_independent_of_decimal_context[0.979999999999999999999999999999999999999-1-1-1-0.02-ROUND_HALF_EVEN-2]",
+          "failed: tests/unit/venues/test_coin_map.py::test_price_confirmation_boundary_is_independent_of_decimal_context[0.979999999999999999999999999999999999999-1-1-1-0.02-ROUND_HALF_EVEN-6]",
+          "failed: tests/unit/venues/test_coin_map.py::test_price_confirmation_boundary_is_independent_of_decimal_context[0.979999999999999999999999999999999999999-1-1-1-0.02-ROUND_HALF_EVEN-28]",
+          "failed: tests/unit/venues/test_coin_map.py::test_price_confirmation_boundary_is_independent_of_decimal_context[1.0198-1-1-1-0.0199-ROUND_HALF_EVEN-2]",
+          "failed: tests/unit/venues/test_coin_map.py::test_price_confirmation_boundary_is_independent_of_decimal_context[1.0198-1-1-1-0.0199-ROUND_UP-2]",
+          "failed: tests/unit/venues/test_coin_map.py::test_price_confirmation_boundary_is_independent_of_decimal_context[10.20000000000000000000000000000000000001-1-10-1-0.02-ROUND_DOWN-2]",
+          "failed: tests/unit/venues/test_coin_map.py::test_price_confirmation_boundary_is_independent_of_decimal_context[10.20000000000000000000000000000000000001-1-10-1-0.02-ROUND_DOWN-6]",
+          "failed: tests/unit/venues/test_coin_map.py::test_price_confirmation_boundary_is_independent_of_decimal_context[10.20000000000000000000000000000000000001-1-10-1-0.02-ROUND_DOWN-28]",
+          "failed: tests/unit/venues/test_coin_map.py::test_price_confirmation_boundary_is_independent_of_decimal_context[10.20000000000000000000000000000000000001-1-10-1-0.02-ROUND_HALF_EVEN-2]",
+          "failed: tests/unit/venues/test_coin_map.py::test_price_confirmation_boundary_is_independent_of_decimal_context[10.20000000000000000000000000000000000001-1-10-1-0.02-ROUND_HALF_EVEN-6]",
+          "failed: tests/unit/venues/test_coin_map.py::test_price_confirmation_boundary_is_independent_of_decimal_context[10.20000000000000000000000000000000000001-1-10-1-0.02-ROUND_HALF_EVEN-28]",
+          "failed: tests/unit/venues/test_coin_map.py::test_price_confirmation_boundary_is_independent_of_decimal_context[0.10198-1-1-10-0.0199-ROUND_HALF_EVEN-2]",
+          "failed: tests/unit/venues/test_coin_map.py::test_price_confirmation_boundary_is_independent_of_decimal_context[0.10198-1-1-10-0.0199-ROUND_UP-2]",
+          "failed: tests/unit/venues/test_coin_map.py::test_alias_price_boundary_is_independent_of_decimal_context[1.020000000000000000000000000000000000001-0.02-ROUND_DOWN-2]",
+          "failed: tests/unit/venues/test_coin_map.py::test_alias_price_boundary_is_independent_of_decimal_context[1.020000000000000000000000000000000000001-0.02-ROUND_DOWN-6]",
+          "failed: tests/unit/venues/test_coin_map.py::test_alias_price_boundary_is_independent_of_decimal_context[1.020000000000000000000000000000000000001-0.02-ROUND_DOWN-28]",
+          "failed: tests/unit/venues/test_coin_map.py::test_alias_price_boundary_is_independent_of_decimal_context[1.020000000000000000000000000000000000001-0.02-ROUND_HALF_EVEN-2]",
+          "failed: tests/unit/venues/test_coin_map.py::test_alias_price_boundary_is_independent_of_decimal_context[1.020000000000000000000000000000000000001-0.02-ROUND_HALF_EVEN-6]",
+          "failed: tests/unit/venues/test_coin_map.py::test_alias_price_boundary_is_independent_of_decimal_context[1.020000000000000000000000000000000000001-0.02-ROUND_HALF_EVEN-28]",
+          "failed: tests/unit/venues/test_coin_map.py::test_alias_price_boundary_is_independent_of_decimal_context[0.979999999999999999999999999999999999999-0.02-ROUND_DOWN-2]",
+          "failed: tests/unit/venues/test_coin_map.py::test_alias_price_boundary_is_independent_of_decimal_context[0.979999999999999999999999999999999999999-0.02-ROUND_DOWN-6]",
+          "failed: tests/unit/venues/test_coin_map.py::test_alias_price_boundary_is_independent_of_decimal_context[0.979999999999999999999999999999999999999-0.02-ROUND_DOWN-28]",
+          "failed: tests/unit/venues/test_coin_map.py::test_alias_price_boundary_is_independent_of_decimal_context[0.979999999999999999999999999999999999999-0.02-ROUND_HALF_EVEN-2]",
+          "failed: tests/unit/venues/test_coin_map.py::test_alias_price_boundary_is_independent_of_decimal_context[0.979999999999999999999999999999999999999-0.02-ROUND_HALF_EVEN-6]",
+          "failed: tests/unit/venues/test_coin_map.py::test_alias_price_boundary_is_independent_of_decimal_context[0.979999999999999999999999999999999999999-0.02-ROUND_HALF_EVEN-28]",
+          "failed: tests/unit/venues/test_coin_map.py::test_alias_price_boundary_is_independent_of_decimal_context[1.0198-0.0199-ROUND_HALF_EVEN-2]",
+          "failed: tests/unit/venues/test_coin_map.py::test_alias_price_boundary_is_independent_of_decimal_context[1.0198-0.0199-ROUND_UP-2]",
+          "failed: tests/unit/venues/test_coin_map.py::test_alias_price_boundary_is_independent_of_decimal_context[102.0000000000000000000000000000000000001-0.02-ROUND_DOWN-2]",
+          "failed: tests/unit/venues/test_coin_map.py::test_alias_price_boundary_is_independent_of_decimal_context[102.0000000000000000000000000000000000001-0.02-ROUND_DOWN-6]",
+          "failed: tests/unit/venues/test_coin_map.py::test_alias_price_boundary_is_independent_of_decimal_context[102.0000000000000000000000000000000000001-0.02-ROUND_DOWN-28]",
+          "failed: tests/unit/venues/test_coin_map.py::test_alias_price_boundary_is_independent_of_decimal_context[102.0000000000000000000000000000000000001-0.02-ROUND_HALF_EVEN-2]",
+          "failed: tests/unit/venues/test_coin_map.py::test_alias_price_boundary_is_independent_of_decimal_context[102.0000000000000000000000000000000000001-0.02-ROUND_HALF_EVEN-6]",
+          "failed: tests/unit/venues/test_coin_map.py::test_alias_price_boundary_is_independent_of_decimal_context[102.0000000000000000000000000000000000001-0.02-ROUND_HALF_EVEN-28]"
+        ],
+        "started_utc": "2026-10-21T08:56:25.864316+00:00",
+        "machine": "x86_64",
+        "python": "3.14.8",
+        "max_rss_kib": 74316,
+        "steps": {
+          "snapshot": {
+            "exit": 0,
+            "seconds": 18.3,
+            "tail": "{\"files\": 958, \"directories\": 114, \"skipped\": 0}",
+            "files": 958,
+            "directories": 114,
+            "skipped": 0
+          },
+          "install": {
+            "exit": 0,
+            "seconds": 2.5,
+            "tail": ""
+          },
+          "pytest-B": {
+            "exit": 1,
+            "seconds": 2.6,
+            "tail": "",
+            "report": {
+              "exit_status": 1,
+              "outcomes": {
+                "failed": 42,
+                "passed": 57
+              },
+              "deselected": 82,
+              "failures": [
+                {
+                  "id": "tests/unit/venues/test_coin_map.py::test_price_confirmation_boundary_is_independent_of_decimal_context[1.020000000000000000000000000000000000001-1-1-1-0.02-ROUND_DOWN-2]",
+                  "kind": "failed",
+                  "fingerprint": "1336652db6f8ad53daeea1d317ebcac4bf440efe7e0c1a3e249c1c82cf3e28ab",
+                  "lines": [
+                    "E           AssertionError: assert True is False",
+                    "E            +  where True = <function _same_price at 0x?>(Decimal('1.020000000000000000000000000000000000001'), 1, Decimal('1'), 1, Decimal('0.02'))",
+                    "E            +    where <function _same_price at 0x?> = coin_map._same_price"
+                  ]
+                },
+                {
+                  "id": "tests/unit/venues/test_coin_map.py::test_price_confirmation_boundary_is_independent_of_decimal_context[1.020000000000000000000000000000000000001-1-1-1-0.02-ROUND_DOWN-6]",
+                  "kind": "failed",
+                  "fingerprint": "1336652db6f8ad53daeea1d317ebcac4bf440efe7e0c1a3e249c1c82cf3e28ab",
+                  "lines": [
+                    "E           AssertionError: assert True is False",
+                    "E            +  where True = <function _same_price at 0x?>(Decimal('1.020000000000000000000000000000000000001'), 1, Decimal('1'), 1, Decimal('0.02'))",
+                    "E            +    where <function _same_price at 0x?> = coin_map._same_price"
+                  ]
+                },
+                {
+                  "id": "tests/unit/venues/test_coin_map.py::test_price_confirmation_boundary_is_independent_of_decimal_context[1.020000000000000000000000000000000000001-1-1-1-0.02-ROUND_DOWN-28]",
+                  "kind": "failed",
+                  "fingerprint": "1336652db6f8ad53daeea1d317ebcac4bf440efe7e0c1a3e249c1c82cf3e28ab",
+                  "lines": [
+                    "E           AssertionError: assert True is False",
+                    "E            +  where True = <function _same_price at 0x?>(Decimal('1.020000000000000000000000000000000000001'), 1, Decimal('1'), 1, Decimal('0.02'))",
+                    "E            +    where <function _same_price at 0x?> = coin_map._same_price"
+                  ]
+                },
+                {
+                  "id": "tests/unit/venues/test_coin_map.py::test_price_confirmation_boundary_is_independent_of_decimal_context[1.020000000000000000000000000000000000001-1-1-1-0.02-ROUND_HALF_EVEN-2]",
+                  "kind": "failed",
+                  "fingerprint": "1336652db6f8ad53daeea1d317ebcac4bf440efe7e0c1a3e249c1c82cf3e28ab",
+                  "lines": [
+                    "E           AssertionError: assert True is False",
+                    "E            +  where True = <function _same_price at 0x?>(Decimal('1.020000000000000000000000000000000000001'), 1, Decimal('1'), 1, Decimal('0.02'))",
+                    "E            +    where <function _same_price at 0x?> = coin_map._same_price"
+                  ]
+                },
+                {
+                  "id": "tests/unit/venues/test_coin_map.py::test_price_confirmation_boundary_is_independent_of_decimal_context[1.020000000000000000000000000000000000001-1-1-1-0.02-ROUND_HALF_EVEN-6]",
+                  "kind": "failed",
+                  "fingerprint": "1336652db6f8ad53daeea1d317ebcac4bf440efe7e0c1a3e249c1c82cf3e28ab",
+                  "lines": [
+                    "E           AssertionError: assert True is False",
+                    "E            +  where True = <function _same_price at 0x?>(Decimal('1.020000000000000000000000000000000000001'), 1, Decimal('1'), 1, Decimal('0.02'))",
+                    "E            +    where <function _same_price at 0x?> = coin_map._same_price"
+                  ]
+                },
+                {
+                  "id": "tests/unit/venues/test_coin_map.py::test_price_confirmation_boundary_is_independent_of_decimal_context[1.020000000000000000000000000000000000001-1-1-1-0.02-ROUND_HALF_EVEN-28]",
+                  "kind": "failed",
+                  "fingerprint": "1336652db6f8ad53daeea1d317ebcac4bf440efe7e0c1a3e249c1c82cf3e28ab",
+                  "lines": [
+                    "E           AssertionError: assert True is False",
+                    "E            +  where True = <function _same_price at 0x?>(Decimal('1.020000000000000000000000000000000000001'), 1, Decimal('1'), 1, Decimal('0.02'))",
+                    "E            +    where <function _same_price at 0x?> = coin_map._same_price"
+                  ]
+                },
+                {
+                  "id": "tests/unit/venues/test_coin_map.py::test_price_confirmation_boundary_is_independent_of_decimal_context[0.979999999999999999999999999999999999999-1-1-1-0.02-ROUND_DOWN-2]",
+                  "kind": "failed",
+                  "fingerprint": "b23aa0b6abe377d0ab9badbfb44e9b89c8a064f2019a7b9501d04116c557985d",
+                  "lines": [
+                    "E           AssertionError: assert True is False",
+                    "E            +  where True = <function _same_price at 0x?>(Decimal('0.979999999999999999999999999999999999999'), 1, Decimal('1'), 1, Decimal('0.02'))",
+                    "E            +    where <function _same_price at 0x?> = coin_map._same_price"
+                  ]
+                },
+                {
+                  "id": "tests/unit/venues/test_coin_map.py::test_price_confirmation_boundary_is_independent_of_decimal_context[0.979999999999999999999999999999999999999-1-1-1-0.02-ROUND_DOWN-6]",
+                  "kind": "failed",
+                  "fingerprint": "b23aa0b6abe377d0ab9badbfb44e9b89c8a064f2019a7b9501d04116c557985d",
+                  "lines": [
+                    "E           AssertionError: assert True is False",
+                    "E            +  where True = <function _same_price at 0x?>(Decimal('0.979999999999999999999999999999999999999'), 1, Decimal('1'), 1, Decimal('0.02'))",
+                    "E            +    where <function _same_price at 0x?> = coin_map._same_price"
+                  ]
+                },
+                {
+                  "id": "tests/unit/venues/test_coin_map.py::test_price_confirmation_boundary_is_independent_of_decimal_context[0.979999999999999999999999999999999999999-1-1-1-0.02-ROUND_DOWN-28]",
+                  "kind": "failed",
+                  "fingerprint": "b23aa0b6abe377d0ab9badbfb44e9b89c8a064f2019a7b9501d04116c557985d",
+                  "lines": [
+                    "E           AssertionError: assert True is False",
+                    "E            +  where True = <function _same_price at 0x?>(Decimal('0.979999999999999999999999999999999999999'), 1, Decimal('1'), 1, Decimal('0.02'))",
+                    "E            +    where <function _same_price at 0x?> = coin_map._same_price"
+                  ]
+                },
+                {
+                  "id": "tests/unit/venues/test_coin_map.py::test_price_confirmation_boundary_is_independent_of_decimal_context[0.979999999999999999999999999999999999999-1-1-1-0.02-ROUND_HALF_EVEN-2]",
+                  "kind": "failed",
+                  "fingerprint": "b23aa0b6abe377d0ab9badbfb44e9b89c8a064f2019a7b9501d04116c557985d",
+                  "lines": [
+                    "E           AssertionError: assert True is False",
+                    "E            +  where True = <function _same_price at 0x?>(Decimal('0.979999999999999999999999999999999999999'), 1, Decimal('1'), 1, Decimal('0.02'))",
+                    "E            +    where <function _same_price at 0x?> = coin_map._same_price"
+                  ]
+                },
+                {
+                  "id": "tests/unit/venues/test_coin_map.py::test_price_confirmation_boundary_is_independent_of_decimal_context[0.979999999999999999999999999999999999999-1-1-1-0.02-ROUND_HALF_EVEN-6]",
+                  "kind": "failed",
+                  "fingerprint": "b23aa0b6abe377d0ab9badbfb44e9b89c8a064f2019a7b9501d04116c557985d",
+                  "lines": [
+                    "E           AssertionError: assert True is False",
+                    "E            +  where True = <function _same_price at 0x?>(Decimal('0.979999999999999999999999999999999999999'), 1, Decimal('1'), 1, Decimal('0.02'))",
+                    "E            +    where <function _same_price at 0x?> = coin_map._same_price"
+                  ]
+                },
+                {
+                  "id": "tests/unit/venues/test_coin_map.py::test_price_confirmation_boundary_is_independent_of_decimal_context[0.979999999999999999999999999999999999999-1-1-1-0.02-ROUND_HALF_EVEN-28]",
+                  "kind": "failed",
+                  "fingerprint": "b23aa0b6abe377d0ab9badbfb44e9b89c8a064f2019a7b9501d04116c557985d",
+                  "lines": [
+                    "E           AssertionError: assert True is False",
+                    "E            +  where True = <function _same_price at 0x?>(Decimal('0.979999999999999999999999999999999999999'), 1, Decimal('1'), 1, Decimal('0.02'))",
+                    "E            +    where <function _same_price at 0x?> = coin_map._same_price"
+                  ]
+                },
+                {
+                  "id": "tests/unit/venues/test_coin_map.py::test_price_confirmation_boundary_is_independent_of_decimal_context[1.0198-1-1-1-0.0199-ROUND_HALF_EVEN-2]",
+                  "kind": "failed",
+                  "fingerprint": "ea4c745cc70fc80cb2a545e945ea6cc90db5f88a0828dc777b4fd1d966257816",
+                  "lines": [
+                    "E           AssertionError: assert False is True",
+                    "E            +  where False = <function _same_price at 0x?>(Decimal('1.0198'), 1, Decimal('1'), 1, Decimal('0.0199'))",
+                    "E            +    where <function _same_price at 0x?> = coin_map._same_price"
+                  ]
+                },
+                {
+                  "id": "tests/unit/venues/test_coin_map.py::test_price_confirmation_boundary_is_independent_of_decimal_context[1.0198-1-1-1-0.0199-ROUND_UP-2]",
+                  "kind": "failed",
+                  "fingerprint": "ea4c745cc70fc80cb2a545e945ea6cc90db5f88a0828dc777b4fd1d966257816",
+                  "lines": [
+                    "E           AssertionError: assert False is True",
+                    "E            +  where False = <function _same_price at 0x?>(Decimal('1.0198'), 1, Decimal('1'), 1, Decimal('0.0199'))",
+                    "E            +    where <function _same_price at 0x?> = coin_map._same_price"
+                  ]
+                },
+                {
+                  "id": "tests/unit/venues/test_coin_map.py::test_price_confirmation_boundary_is_independent_of_decimal_context[10.20000000000000000000000000000000000001-1-10-1-0.02-ROUND_DOWN-2]",
+                  "kind": "failed",
+                  "fingerprint": "caaab76ae40954f6410dce0586cf323a0cec440978fb9fa4c0bac9f4bbba2019",
+                  "lines": [
+                    "E           AssertionError: assert True is False",
+                    "E            +  where True = <function _same_price at 0x?>(Decimal('10.20000000000000000000000000000000000001'), 10, Decimal('1'), 1, Decimal('0.02'))",
+                    "E            +    where <function _same_price at 0x?> = coin_map._same_price"
+                  ]
+                },
+                {
+                  "id": "tests/unit/venues/test_coin_map.py::test_price_confirmation_boundary_is_independent_of_decimal_context[10.20000000000000000000000000000000000001-1-10-1-0.02-ROUND_DOWN-6]",
+                  "kind": "failed",
+                  "fingerprint": "caaab76ae40954f6410dce0586cf323a0cec440978fb9fa4c0bac9f4bbba2019",
+                  "lines": [
+                    "E           AssertionError: assert True is False",
+                    "E            +  where True = <function _same_price at 0x?>(Decimal('10.20000000000000000000000000000000000001'), 10, Decimal('1'), 1, Decimal('0.02'))",
+                    "E            +    where <function _same_price at 0x?> = coin_map._same_price"
+                  ]
+                },
+                {
+                  "id": "tests/unit/venues/test_coin_map.py::test_price_confirmation_boundary_is_independent_of_decimal_context[10.20000000000000000000000000000000000001-1-10-1-0.02-ROUND_DOWN-28]",
+                  "kind": "failed",
+                  "fingerprint": "caaab76ae40954f6410dce0586cf323a0cec440978fb9fa4c0bac9f4bbba2019",
+                  "lines": [
+                    "E           AssertionError: assert True is False",
+                    "E            +  where True = <function _same_price at 0x?>(Decimal('10.20000000000000000000000000000000000001'), 10, Decimal('1'), 1, Decimal('0.02'))",
+                    "E            +    where <function _same_price at 0x?> = coin_map._same_price"
+                  ]
+                },
+                {
+                  "id": "tests/unit/venues/test_coin_map.py::test_price_confirmation_boundary_is_independent_of_decimal_context[10.20000000000000000000000000000000000001-1-10-1-0.02-ROUND_HALF_EVEN-2]",
+                  "kind": "failed",
+                  "fingerprint": "caaab76ae40954f6410dce0586cf323a0cec440978fb9fa4c0bac9f4bbba2019",
+                  "lines": [
+                    "E           AssertionError: assert True is False",
+                    "E            +  where True = <function _same_price at 0x?>(Decimal('10.20000000000000000000000000000000000001'), 10, Decimal('1'), 1, Decimal('0.02'))",
+                    "E            +    where <function _same_price at 0x?> = coin_map._same_price"
+                  ]
+                },
+                {
+                  "id": "tests/unit/venues/test_coin_map.py::test_price_confirmation_boundary_is_independent_of_decimal_context[10.20000000000000000000000000000000000001-1-10-1-0.02-ROUND_HALF_EVEN-6]",
+                  "kind": "failed",
+                  "fingerprint": "caaab76ae40954f6410dce0586cf323a0cec440978fb9fa4c0bac9f4bbba2019",
+                  "lines": [
+                    "E           AssertionError: assert True is False",
+                    "E            +  where True = <function _same_price at 0x?>(Decimal('10.20000000000000000000000000000000000001'), 10, Decimal('1'), 1, Decimal('0.02'))",
+                    "E            +    where <function _same_price at 0x?> = coin_map._same_price"
+                  ]
+                },
+                {
+                  "id": "tests/unit/venues/test_coin_map.py::test_price_confirmation_boundary_is_independent_of_decimal_context[10.20000000000000000000000000000000000001-1-10-1-0.02-ROUND_HALF_EVEN-28]",
+                  "kind": "failed",
+                  "fingerprint": "caaab76ae40954f6410dce0586cf323a0cec440978fb9fa4c0bac9f4bbba2019",
+                  "lines": [
+                    "E           AssertionError: assert True is False",
+                    "E            +  where True = <function _same_price at 0x?>(Decimal('10.20000000000000000000000000000000000001'), 10, Decimal('1'), 1, Decimal('0.02'))",
+                    "E            +    where <function _same_price at 0x?> = coin_map._same_price"
+                  ]
+                },
+                {
+                  "id": "tests/unit/venues/test_coin_map.py::test_price_confirmation_boundary_is_independent_of_decimal_context[0.10198-1-1-10-0.0199-ROUND_HALF_EVEN-2]",
+                  "kind": "failed",
+                  "fingerprint": "5c36c3e7c8488d08dc41dc2c6696f49edaaec7a8eb572fda2919c5a213018b7a",
+                  "lines": [
+                    "E           AssertionError: assert False is True",
+                    "E            +  where False = <function _same_price at 0x?>(Decimal('0.10198'), 1, Decimal('1'), 10, Decimal('0.0199'))",
+                    "E            +    where <function _same_price at 0x?> = coin_map._same_price"
+                  ]
+                },
+                {
+                  "id": "tests/unit/venues/test_coin_map.py::test_price_confirmation_boundary_is_independent_of_decimal_context[0.10198-1-1-10-0.0199-ROUND_UP-2]",
+                  "kind": "failed",
+                  "fingerprint": "5c36c3e7c8488d08dc41dc2c6696f49edaaec7a8eb572fda2919c5a213018b7a",
+                  "lines": [
+                    "E           AssertionError: assert False is True",
+                    "E            +  where False = <function _same_price at 0x?>(Decimal('0.10198'), 1, Decimal('1'), 10, Decimal('0.0199'))",
+                    "E            +    where <function _same_price at 0x?> = coin_map._same_price"
+                  ]
+                },
+                {
+                  "id": "tests/unit/venues/test_coin_map.py::test_alias_price_boundary_is_independent_of_decimal_context[1.020000000000000000000000000000000000001-0.02-ROUND_DOWN-2]",
+                  "kind": "failed",
+                  "fingerprint": "b170a4cd90700f9b2345d55e20275f8eaa799c59826e8028dff0d94c31b83191",
+                  "lines": [
+                    "E           AssertionError: assert 0 == None",
+                    "E            +  where 0 = near_power_of_ten(Decimal('1.020000000000000000000000000000000000001'), Decimal('1'), Decimal('0.02'))"
+                  ]
+                },
+                {
+                  "id": "tests/unit/venues/test_coin_map.py::test_alias_price_boundary_is_independent_of_decimal_context[1.020000000000000000000000000000000000001-0.02-ROUND_DOWN-6]",
+                  "kind": "failed",
+                  "fingerprint": "b170a4cd90700f9b2345d55e20275f8eaa799c59826e8028dff0d94c31b83191",
+                  "lines": [
+                    "E           AssertionError: assert 0 == None",
+                    "E            +  where 0 = near_power_of_ten(Decimal('1.020000000000000000000000000000000000001'), Decimal('1'), Decimal('0.02'))"
+                  ]
+                },
+                {
+                  "id": "tests/unit/venues/test_coin_map.py::test_alias_price_boundary_is_independent_of_decimal_context[1.020000000000000000000000000000000000001-0.02-ROUND_DOWN-28]",
+                  "kind": "failed",
+                  "fingerprint": "b170a4cd90700f9b2345d55e20275f8eaa799c59826e8028dff0d94c31b83191",
+                  "lines": [
+                    "E           AssertionError: assert 0 == None",
+                    "E            +  where 0 = near_power_of_ten(Decimal('1.020000000000000000000000000000000000001'), Decimal('1'), Decimal('0.02'))"
+                  ]
+                },
+                {
+                  "id": "tests/unit/venues/test_coin_map.py::test_alias_price_boundary_is_independent_of_decimal_context[1.020000000000000000000000000000000000001-0.02-ROUND_HALF_EVEN-2]",
+                  "kind": "failed",
+                  "fingerprint": "b170a4cd90700f9b2345d55e20275f8eaa799c59826e8028dff0d94c31b83191",
+                  "lines": [
+                    "E           AssertionError: assert 0 == None",
+                    "E            +  where 0 = near_power_of_ten(Decimal('1.020000000000000000000000000000000000001'), Decimal('1'), Decimal('0.02'))"
+                  ]
+                },
+                {
+                  "id": "tests/unit/venues/test_coin_map.py::test_alias_price_boundary_is_independent_of_decimal_context[1.020000000000000000000000000000000000001-0.02-ROUND_HALF_EVEN-6]",
+                  "kind": "failed",
+                  "fingerprint": "b170a4cd90700f9b2345d55e20275f8eaa799c59826e8028dff0d94c31b83191",
+                  "lines": [
+                    "E           AssertionError: assert 0 == None",
+                    "E            +  where 0 = near_power_of_ten(Decimal('1.020000000000000000000000000000000000001'), Decimal('1'), Decimal('0.02'))"
+                  ]
+                },
+                {
+                  "id": "tests/unit/venues/test_coin_map.py::test_alias_price_boundary_is_independent_of_decimal_context[1.020000000000000000000000000000000000001-0.02-ROUND_HALF_EVEN-28]",
+                  "kind": "failed",
+                  "fingerprint": "b170a4cd90700f9b2345d55e20275f8eaa799c59826e8028dff0d94c31b83191",
+                  "lines": [
+                    "E           AssertionError: assert 0 == None",
+                    "E            +  where 0 = near_power_of_ten(Decimal('1.020000000000000000000000000000000000001'), Decimal('1'), Decimal('0.02'))"
+                  ]
+                },
+                {
+                  "id": "tests/unit/venues/test_coin_map.py::test_alias_price_boundary_is_independent_of_decimal_context[0.979999999999999999999999999999999999999-0.02-ROUND_DOWN-2]",
+                  "kind": "failed",
+                  "fingerprint": "78a1bb1eaf735f5213128c1c0a056fc0723f96a0dbe39975c9d5ab51f7046d51",
+                  "lines": [
+                    "E           AssertionError: assert 0 == None",
+                    "E            +  where 0 = near_power_of_ten(Decimal('0.979999999999999999999999999999999999999'), Decimal('1'), Decimal('0.02'))"
+                  ]
+                },
+                {
+                  "id": "tests/unit/venues/test_coin_map.py::test_alias_price_boundary_is_independent_of_decimal_context[0.979999999999999999999999999999999999999-0.02-ROUND_DOWN-6]",
+                  "kind": "failed",
+                  "fingerprint": "78a1bb1eaf735f5213128c1c0a056fc0723f96a0dbe39975c9d5ab51f7046d51",
+                  "lines": [
+                    "E           AssertionError: assert 0 == None",
+                    "E            +  where 0 = near_power_of_ten(Decimal('0.979999999999999999999999999999999999999'), Decimal('1'), Decimal('0.02'))"
+                  ]
+                },
+                {
+                  "id": "tests/unit/venues/test_coin_map.py::test_alias_price_boundary_is_independent_of_decimal_context[0.979999999999999999999999999999999999999-0.02-ROUND_DOWN-28]",
+                  "kind": "failed",
+                  "fingerprint": "78a1bb1eaf735f5213128c1c0a056fc0723f96a0dbe39975c9d5ab51f7046d51",
+                  "lines": [
+                    "E           AssertionError: assert 0 == None",
+                    "E            +  where 0 = near_power_of_ten(Decimal('0.979999999999999999999999999999999999999'), Decimal('1'), Decimal('0.02'))"
+                  ]
+                },
+                {
+                  "id": "tests/unit/venues/test_coin_map.py::test_alias_price_boundary_is_independent_of_decimal_context[0.979999999999999999999999999999999999999-0.02-ROUND_HALF_EVEN-2]",
+                  "kind": "failed",
+                  "fingerprint": "78a1bb1eaf735f5213128c1c0a056fc0723f96a0dbe39975c9d5ab51f7046d51",
+                  "lines": [
+                    "E           AssertionError: assert 0 == None",
+                    "E            +  where 0 = near_power_of_ten(Decimal('0.979999999999999999999999999999999999999'), Decimal('1'), Decimal('0.02'))"
+                  ]
+                },
+                {
+                  "id": "tests/unit/venues/test_coin_map.py::test_alias_price_boundary_is_independent_of_decimal_context[0.979999999999999999999999999999999999999-0.02-ROUND_HALF_EVEN-6]",
+                  "kind": "failed",
+                  "fingerprint": "78a1bb1eaf735f5213128c1c0a056fc0723f96a0dbe39975c9d5ab51f7046d51",
+                  "lines": [
+                    "E           AssertionError: assert 0 == None",
+                    "E            +  where 0 = near_power_of_ten(Decimal('0.979999999999999999999999999999999999999'), Decimal('1'), Decimal('0.02'))"
+                  ]
+                },
+                {
+                  "id": "tests/unit/venues/test_coin_map.py::test_alias_price_boundary_is_independent_of_decimal_context[0.979999999999999999999999999999999999999-0.02-ROUND_HALF_EVEN-28]",
+                  "kind": "failed",
+                  "fingerprint": "78a1bb1eaf735f5213128c1c0a056fc0723f96a0dbe39975c9d5ab51f7046d51",
+                  "lines": [
+                    "E           AssertionError: assert 0 == None",
+                    "E            +  where 0 = near_power_of_ten(Decimal('0.979999999999999999999999999999999999999'), Decimal('1'), Decimal('0.02'))"
+                  ]
+                },
+                {
+                  "id": "tests/unit/venues/test_coin_map.py::test_alias_price_boundary_is_independent_of_decimal_context[1.0198-0.0199-ROUND_HALF_EVEN-2]",
+                  "kind": "failed",
+                  "fingerprint": "c5c750e0465be16f22914509cab358c160eac24c37353fc2547a8ba3e27168ba",
+                  "lines": [
+                    "E           AssertionError: assert None == 0",
+                    "E            +  where None = near_power_of_ten(Decimal('1.0198'), Decimal('1'), Decimal('0.0199'))"
+                  ]
+                },
+                {
+                  "id": "tests/unit/venues/test_coin_map.py::test_alias_price_boundary_is_independent_of_decimal_context[1.0198-0.0199-ROUND_UP-2]",
+                  "kind": "failed",
+                  "fingerprint": "c5c750e0465be16f22914509cab358c160eac24c37353fc2547a8ba3e27168ba",
+                  "lines": [
+                    "E           AssertionError: assert None == 0",
+                    "E            +  where None = near_power_of_ten(Decimal('1.0198'), Decimal('1'), Decimal('0.0199'))"
+                  ]
+                },
+                {
+                  "id": "tests/unit/venues/test_coin_map.py::test_alias_price_boundary_is_independent_of_decimal_context[102.0000000000000000000000000000000000001-0.02-ROUND_DOWN-2]",
+                  "kind": "failed",
+                  "fingerprint": "72377de5a4e5591f3befd79c6771f667db7a24d542ba54d2a9a2b180aa6901c8",
+                  "lines": [
+                    "E           AssertionError: assert 2 == None",
+                    "E            +  where 2 = near_power_of_ten(Decimal('102.0000000000000000000000000000000000001'), Decimal('1'), Decimal('0.02'))"
+                  ]
+                },
+                {
+                  "id": "tests/unit/venues/test_coin_map.py::test_alias_price_boundary_is_independent_of_decimal_context[102.0000000000000000000000000000000000001-0.02-ROUND_DOWN-6]",
+                  "kind": "failed",
+                  "fingerprint": "72377de5a4e5591f3befd79c6771f667db7a24d542ba54d2a9a2b180aa6901c8",
+                  "lines": [
+                    "E           AssertionError: assert 2 == None",
+                    "E            +  where 2 = near_power_of_ten(Decimal('102.0000000000000000000000000000000000001'), Decimal('1'), Decimal('0.02'))"
+                  ]
+                },
+                {
+                  "id": "tests/unit/venues/test_coin_map.py::test_alias_price_boundary_is_independent_of_decimal_context[102.0000000000000000000000000000000000001-0.02-ROUND_DOWN-28]",
+                  "kind": "failed",
+                  "fingerprint": "72377de5a4e5591f3befd79c6771f667db7a24d542ba54d2a9a2b180aa6901c8",
+                  "lines": [
+                    "E           AssertionError: assert 2 == None",
+                    "E            +  where 2 = near_power_of_ten(Decimal('102.0000000000000000000000000000000000001'), Decimal('1'), Decimal('0.02'))"
+                  ]
+                },
+                {
+                  "id": "tests/unit/venues/test_coin_map.py::test_alias_price_boundary_is_independent_of_decimal_context[102.0000000000000000000000000000000000001-0.02-ROUND_HALF_EVEN-2]",
+                  "kind": "failed",
+                  "fingerprint": "72377de5a4e5591f3befd79c6771f667db7a24d542ba54d2a9a2b180aa6901c8",
+                  "lines": [
+                    "E           AssertionError: assert 2 == None",
+                    "E            +  where 2 = near_power_of_ten(Decimal('102.0000000000000000000000000000000000001'), Decimal('1'), Decimal('0.02'))"
+                  ]
+                },
+                {
+                  "id": "tests/unit/venues/test_coin_map.py::test_alias_price_boundary_is_independent_of_decimal_context[102.0000000000000000000000000000000000001-0.02-ROUND_HALF_EVEN-6]",
+                  "kind": "failed",
+                  "fingerprint": "72377de5a4e5591f3befd79c6771f667db7a24d542ba54d2a9a2b180aa6901c8",
+                  "lines": [
+                    "E           AssertionError: assert 2 == None",
+                    "E            +  where 2 = near_power_of_ten(Decimal('102.0000000000000000000000000000000000001'), Decimal('1'), Decimal('0.02'))"
+                  ]
+                },
+                {
+                  "id": "tests/unit/venues/test_coin_map.py::test_alias_price_boundary_is_independent_of_decimal_context[102.0000000000000000000000000000000000001-0.02-ROUND_HALF_EVEN-28]",
+                  "kind": "failed",
+                  "fingerprint": "72377de5a4e5591f3befd79c6771f667db7a24d542ba54d2a9a2b180aa6901c8",
+                  "lines": [
+                    "E           AssertionError: assert 2 == None",
+                    "E            +  where 2 = near_power_of_ten(Decimal('102.0000000000000000000000000000000000001'), Decimal('1'), Decimal('0.02'))"
+                  ]
+                }
+              ],
+              "skips": {}
+            }
+          }
+        }
+      },
+      "result": {
+        "started_utc": "2026-10-21T08:56:25.864316+00:00",
+        "machine": "x86_64",
+        "python": "3.14.8",
+        "max_rss_kib": 74316,
+        "steps": {
+          "snapshot": {
+            "exit": 0,
+            "seconds": 18.3,
+            "tail": "{\"files\": 958, \"directories\": 114, \"skipped\": 0}",
+            "files": 958,
+            "directories": 114,
+            "skipped": 0
+          },
+          "install": {
+            "exit": 0,
+            "seconds": 2.5,
+            "tail": ""
+          },
+          "pytest-B": {
+            "exit": 1,
+            "seconds": 2.6,
+            "tail": "",
+            "report": {
+              "exit_status": 1,
+              "outcomes": {
+                "failed": 42,
+                "passed": 57
+              },
+              "deselected": 82,
+              "failures": [
+                {
+                  "id": "tests/unit/venues/test_coin_map.py::test_price_confirmation_boundary_is_independent_of_decimal_context[1.020000000000000000000000000000000000001-1-1-1-0.02-ROUND_DOWN-2]",
+                  "kind": "failed",
+                  "fingerprint": "1336652db6f8ad53daeea1d317ebcac4bf440efe7e0c1a3e249c1c82cf3e28ab",
+                  "lines": [
+                    "E           AssertionError: assert True is False",
+                    "E            +  where True = <function _same_price at 0x?>(Decimal('1.020000000000000000000000000000000000001'), 1, Decimal('1'), 1, Decimal('0.02'))",
+                    "E            +    where <function _same_price at 0x?> = coin_map._same_price"
+                  ]
+                },
+                {
+                  "id": "tests/unit/venues/test_coin_map.py::test_price_confirmation_boundary_is_independent_of_decimal_context[1.020000000000000000000000000000000000001-1-1-1-0.02-ROUND_DOWN-6]",
+                  "kind": "failed",
+                  "fingerprint": "1336652db6f8ad53daeea1d317ebcac4bf440efe7e0c1a3e249c1c82cf3e28ab",
+                  "lines": [
+                    "E           AssertionError: assert True is False",
+                    "E            +  where True = <function _same_price at 0x?>(Decimal('1.020000000000000000000000000000000000001'), 1, Decimal('1'), 1, Decimal('0.02'))",
+                    "E            +    where <function _same_price at 0x?> = coin_map._same_price"
+                  ]
+                },
+                {
+                  "id": "tests/unit/venues/test_coin_map.py::test_price_confirmation_boundary_is_independent_of_decimal_context[1.020000000000000000000000000000000000001-1-1-1-0.02-ROUND_DOWN-28]",
+                  "kind": "failed",
+                  "fingerprint": "1336652db6f8ad53daeea1d317ebcac4bf440efe7e0c1a3e249c1c82cf3e28ab",
+                  "lines": [
+                    "E           AssertionError: assert True is False",
+                    "E            +  where True = <function _same_price at 0x?>(Decimal('1.020000000000000000000000000000000000001'), 1, Decimal('1'), 1, Decimal('0.02'))",
+                    "E            +    where <function _same_price at 0x?> = coin_map._same_price"
+                  ]
+                },
+                {
+                  "id": "tests/unit/venues/test_coin_map.py::test_price_confirmation_boundary_is_independent_of_decimal_context[1.020000000000000000000000000000000000001-1-1-1-0.02-ROUND_HALF_EVEN-2]",
+                  "kind": "failed",
+                  "fingerprint": "1336652db6f8ad53daeea1d317ebcac4bf440efe7e0c1a3e249c1c82cf3e28ab",
+                  "lines": [
+                    "E           AssertionError: assert True is False",
+                    "E            +  where True = <function _same_price at 0x?>(Decimal('1.020000000000000000000000000000000000001'), 1, Decimal('1'), 1, Decimal('0.02'))",
+                    "E            +    where <function _same_price at 0x?> = coin_map._same_price"
+                  ]
+                },
+                {
+                  "id": "tests/unit/venues/test_coin_map.py::test_price_confirmation_boundary_is_independent_of_decimal_context[1.020000000000000000000000000000000000001-1-1-1-0.02-ROUND_HALF_EVEN-6]",
+                  "kind": "failed",
+                  "fingerprint": "1336652db6f8ad53daeea1d317ebcac4bf440efe7e0c1a3e249c1c82cf3e28ab",
+                  "lines": [
+                    "E           AssertionError: assert True is False",
+                    "E            +  where True = <function _same_price at 0x?>(Decimal('1.020000000000000000000000000000000000001'), 1, Decimal('1'), 1, Decimal('0.02'))",
+                    "E            +    where <function _same_price at 0x?> = coin_map._same_price"
+                  ]
+                },
+                {
+                  "id": "tests/unit/venues/test_coin_map.py::test_price_confirmation_boundary_is_independent_of_decimal_context[1.020000000000000000000000000000000000001-1-1-1-0.02-ROUND_HALF_EVEN-28]",
+                  "kind": "failed",
+                  "fingerprint": "1336652db6f8ad53daeea1d317ebcac4bf440efe7e0c1a3e249c1c82cf3e28ab",
+                  "lines": [
+                    "E           AssertionError: assert True is False",
+                    "E            +  where True = <function _same_price at 0x?>(Decimal('1.020000000000000000000000000000000000001'), 1, Decimal('1'), 1, Decimal('0.02'))",
+                    "E            +    where <function _same_price at 0x?> = coin_map._same_price"
+                  ]
+                },
+                {
+                  "id": "tests/unit/venues/test_coin_map.py::test_price_confirmation_boundary_is_independent_of_decimal_context[0.979999999999999999999999999999999999999-1-1-1-0.02-ROUND_DOWN-2]",
+                  "kind": "failed",
+                  "fingerprint": "b23aa0b6abe377d0ab9badbfb44e9b89c8a064f2019a7b9501d04116c557985d",
+                  "lines": [
+                    "E           AssertionError: assert True is False",
+                    "E            +  where True = <function _same_price at 0x?>(Decimal('0.979999999999999999999999999999999999999'), 1, Decimal('1'), 1, Decimal('0.02'))",
+                    "E            +    where <function _same_price at 0x?> = coin_map._same_price"
+                  ]
+                },
+                {
+                  "id": "tests/unit/venues/test_coin_map.py::test_price_confirmation_boundary_is_independent_of_decimal_context[0.979999999999999999999999999999999999999-1-1-1-0.02-ROUND_DOWN-6]",
+                  "kind": "failed",
+                  "fingerprint": "b23aa0b6abe377d0ab9badbfb44e9b89c8a064f2019a7b9501d04116c557985d",
+                  "lines": [
+                    "E           AssertionError: assert True is False",
+                    "E            +  where True = <function _same_price at 0x?>(Decimal('0.979999999999999999999999999999999999999'), 1, Decimal('1'), 1, Decimal('0.02'))",
+                    "E            +    where <function _same_price at 0x?> = coin_map._same_price"
+                  ]
+                },
+                {
+                  "id": "tests/unit/venues/test_coin_map.py::test_price_confirmation_boundary_is_independent_of_decimal_context[0.979999999999999999999999999999999999999-1-1-1-0.02-ROUND_DOWN-28]",
+                  "kind": "failed",
+                  "fingerprint": "b23aa0b6abe377d0ab9badbfb44e9b89c8a064f2019a7b9501d04116c557985d",
+                  "lines": [
+                    "E           AssertionError: assert True is False",
+                    "E            +  where True = <function _same_price at 0x?>(Decimal('0.979999999999999999999999999999999999999'), 1, Decimal('1'), 1, Decimal('0.02'))",
+                    "E            +    where <function _same_price at 0x?> = coin_map._same_price"
+                  ]
+                },
+                {
+                  "id": "tests/unit/venues/test_coin_map.py::test_price_confirmation_boundary_is_independent_of_decimal_context[0.979999999999999999999999999999999999999-1-1-1-0.02-ROUND_HALF_EVEN-2]",
+                  "kind": "failed",
+                  "fingerprint": "b23aa0b6abe377d0ab9badbfb44e9b89c8a064f2019a7b9501d04116c557985d",
+                  "lines": [
+                    "E           AssertionError: assert True is False",
+                    "E            +  where True = <function _same_price at 0x?>(Decimal('0.979999999999999999999999999999999999999'), 1, Decimal('1'), 1, Decimal('0.02'))",
+                    "E            +    where <function _same_price at 0x?> = coin_map._same_price"
+                  ]
+                },
+                {
+                  "id": "tests/unit/venues/test_coin_map.py::test_price_confirmation_boundary_is_independent_of_decimal_context[0.979999999999999999999999999999999999999-1-1-1-0.02-ROUND_HALF_EVEN-6]",
+                  "kind": "failed",
+                  "fingerprint": "b23aa0b6abe377d0ab9badbfb44e9b89c8a064f2019a7b9501d04116c557985d",
+                  "lines": [
+                    "E           AssertionError: assert True is False",
+                    "E            +  where True = <function _same_price at 0x?>(Decimal('0.979999999999999999999999999999999999999'), 1, Decimal('1'), 1, Decimal('0.02'))",
+                    "E            +    where <function _same_price at 0x?> = coin_map._same_price"
+                  ]
+                },
+                {
+                  "id": "tests/unit/venues/test_coin_map.py::test_price_confirmation_boundary_is_independent_of_decimal_context[0.979999999999999999999999999999999999999-1-1-1-0.02-ROUND_HALF_EVEN-28]",
+                  "kind": "failed",
+                  "fingerprint": "b23aa0b6abe377d0ab9badbfb44e9b89c8a064f2019a7b9501d04116c557985d",
+                  "lines": [
+                    "E           AssertionError: assert True is False",
+                    "E            +  where True = <function _same_price at 0x?>(Decimal('0.979999999999999999999999999999999999999'), 1, Decimal('1'), 1, Decimal('0.02'))",
+                    "E            +    where <function _same_price at 0x?> = coin_map._same_price"
+                  ]
+                },
+                {
+                  "id": "tests/unit/venues/test_coin_map.py::test_price_confirmation_boundary_is_independent_of_decimal_context[1.0198-1-1-1-0.0199-ROUND_HALF_EVEN-2]",
+                  "kind": "failed",
+                  "fingerprint": "ea4c745cc70fc80cb2a545e945ea6cc90db5f88a0828dc777b4fd1d966257816",
+                  "lines": [
+                    "E           AssertionError: assert False is True",
+                    "E            +  where False = <function _same_price at 0x?>(Decimal('1.0198'), 1, Decimal('1'), 1, Decimal('0.0199'))",
+                    "E            +    where <function _same_price at 0x?> = coin_map._same_price"
+                  ]
+                },
+                {
+                  "id": "tests/unit/venues/test_coin_map.py::test_price_confirmation_boundary_is_independent_of_decimal_context[1.0198-1-1-1-0.0199-ROUND_UP-2]",
+                  "kind": "failed",
+                  "fingerprint": "ea4c745cc70fc80cb2a545e945ea6cc90db5f88a0828dc777b4fd1d966257816",
+                  "lines": [
+                    "E           AssertionError: assert False is True",
+                    "E            +  where False = <function _same_price at 0x?>(Decimal('1.0198'), 1, Decimal('1'), 1, Decimal('0.0199'))",
+                    "E            +    where <function _same_price at 0x?> = coin_map._same_price"
+                  ]
+                },
+                {
+                  "id": "tests/unit/venues/test_coin_map.py::test_price_confirmation_boundary_is_independent_of_decimal_context[10.20000000000000000000000000000000000001-1-10-1-0.02-ROUND_DOWN-2]",
+                  "kind": "failed",
+                  "fingerprint": "caaab76ae40954f6410dce0586cf323a0cec440978fb9fa4c0bac9f4bbba2019",
+                  "lines": [
+                    "E           AssertionError: assert True is False",
+                    "E            +  where True = <function _same_price at 0x?>(Decimal('10.20000000000000000000000000000000000001'), 10, Decimal('1'), 1, Decimal('0.02'))",
+                    "E            +    where <function _same_price at 0x?> = coin_map._same_price"
+                  ]
+                },
+                {
+                  "id": "tests/unit/venues/test_coin_map.py::test_price_confirmation_boundary_is_independent_of_decimal_context[10.20000000000000000000000000000000000001-1-10-1-0.02-ROUND_DOWN-6]",
+                  "kind": "failed",
+                  "fingerprint": "caaab76ae40954f6410dce0586cf323a0cec440978fb9fa4c0bac9f4bbba2019",
+                  "lines": [
+                    "E           AssertionError: assert True is False",
+                    "E            +  where True = <function _same_price at 0x?>(Decimal('10.20000000000000000000000000000000000001'), 10, Decimal('1'), 1, Decimal('0.02'))",
+                    "E            +    where <function _same_price at 0x?> = coin_map._same_price"
+                  ]
+                },
+                {
+                  "id": "tests/unit/venues/test_coin_map.py::test_price_confirmation_boundary_is_independent_of_decimal_context[10.20000000000000000000000000000000000001-1-10-1-0.02-ROUND_DOWN-28]",
+                  "kind": "failed",
+                  "fingerprint": "caaab76ae40954f6410dce0586cf323a0cec440978fb9fa4c0bac9f4bbba2019",
+                  "lines": [
+                    "E           AssertionError: assert True is False",
+                    "E            +  where True = <function _same_price at 0x?>(Decimal('10.20000000000000000000000000000000000001'), 10, Decimal('1'), 1, Decimal('0.02'))",
+                    "E            +    where <function _same_price at 0x?> = coin_map._same_price"
+                  ]
+                },
+                {
+                  "id": "tests/unit/venues/test_coin_map.py::test_price_confirmation_boundary_is_independent_of_decimal_context[10.20000000000000000000000000000000000001-1-10-1-0.02-ROUND_HALF_EVEN-2]",
+                  "kind": "failed",
+                  "fingerprint": "caaab76ae40954f6410dce0586cf323a0cec440978fb9fa4c0bac9f4bbba2019",
+                  "lines": [
+                    "E           AssertionError: assert True is False",
+                    "E            +  where True = <function _same_price at 0x?>(Decimal('10.20000000000000000000000000000000000001'), 10, Decimal('1'), 1, Decimal('0.02'))",
+                    "E            +    where <function _same_price at 0x?> = coin_map._same_price"
+                  ]
+                },
+                {
+                  "id": "tests/unit/venues/test_coin_map.py::test_price_confirmation_boundary_is_independent_of_decimal_context[10.20000000000000000000000000000000000001-1-10-1-0.02-ROUND_HALF_EVEN-6]",
+                  "kind": "failed",
+                  "fingerprint": "caaab76ae40954f6410dce0586cf323a0cec440978fb9fa4c0bac9f4bbba2019",
+                  "lines": [
+                    "E           AssertionError: assert True is False",
+                    "E            +  where True = <function _same_price at 0x?>(Decimal('10.20000000000000000000000000000000000001'), 10, Decimal('1'), 1, Decimal('0.02'))",
+                    "E            +    where <function _same_price at 0x?> = coin_map._same_price"
+                  ]
+                },
+                {
+                  "id": "tests/unit/venues/test_coin_map.py::test_price_confirmation_boundary_is_independent_of_decimal_context[10.20000000000000000000000000000000000001-1-10-1-0.02-ROUND_HALF_EVEN-28]",
+                  "kind": "failed",
+                  "fingerprint": "caaab76ae40954f6410dce0586cf323a0cec440978fb9fa4c0bac9f4bbba2019",
+                  "lines": [
+                    "E           AssertionError: assert True is False",
+                    "E            +  where True = <function _same_price at 0x?>(Decimal('10.20000000000000000000000000000000000001'), 10, Decimal('1'), 1, Decimal('0.02'))",
+                    "E            +    where <function _same_price at 0x?> = coin_map._same_price"
+                  ]
+                },
+                {
+                  "id": "tests/unit/venues/test_coin_map.py::test_price_confirmation_boundary_is_independent_of_decimal_context[0.10198-1-1-10-0.0199-ROUND_HALF_EVEN-2]",
+                  "kind": "failed",
+                  "fingerprint": "5c36c3e7c8488d08dc41dc2c6696f49edaaec7a8eb572fda2919c5a213018b7a",
+                  "lines": [
+                    "E           AssertionError: assert False is True",
+                    "E            +  where False = <function _same_price at 0x?>(Decimal('0.10198'), 1, Decimal('1'), 10, Decimal('0.0199'))",
+                    "E            +    where <function _same_price at 0x?> = coin_map._same_price"
+                  ]
+                },
+                {
+                  "id": "tests/unit/venues/test_coin_map.py::test_price_confirmation_boundary_is_independent_of_decimal_context[0.10198-1-1-10-0.0199-ROUND_UP-2]",
+                  "kind": "failed",
+                  "fingerprint": "5c36c3e7c8488d08dc41dc2c6696f49edaaec7a8eb572fda2919c5a213018b7a",
+                  "lines": [
+                    "E           AssertionError: assert False is True",
+                    "E            +  where False = <function _same_price at 0x?>(Decimal('0.10198'), 1, Decimal('1'), 10, Decimal('0.0199'))",
+                    "E            +    where <function _same_price at 0x?> = coin_map._same_price"
+                  ]
+                },
+                {
+                  "id": "tests/unit/venues/test_coin_map.py::test_alias_price_boundary_is_independent_of_decimal_context[1.020000000000000000000000000000000000001-0.02-ROUND_DOWN-2]",
+                  "kind": "failed",
+                  "fingerprint": "b170a4cd90700f9b2345d55e20275f8eaa799c59826e8028dff0d94c31b83191",
+                  "lines": [
+                    "E           AssertionError: assert 0 == None",
+                    "E            +  where 0 = near_power_of_ten(Decimal('1.020000000000000000000000000000000000001'), Decimal('1'), Decimal('0.02'))"
+                  ]
+                },
+                {
+                  "id": "tests/unit/venues/test_coin_map.py::test_alias_price_boundary_is_independent_of_decimal_context[1.020000000000000000000000000000000000001-0.02-ROUND_DOWN-6]",
+                  "kind": "failed",
+                  "fingerprint": "b170a4cd90700f9b2345d55e20275f8eaa799c59826e8028dff0d94c31b83191",
+                  "lines": [
+                    "E           AssertionError: assert 0 == None",
+                    "E            +  where 0 = near_power_of_ten(Decimal('1.020000000000000000000000000000000000001'), Decimal('1'), Decimal('0.02'))"
+                  ]
+                },
+                {
+                  "id": "tests/unit/venues/test_coin_map.py::test_alias_price_boundary_is_independent_of_decimal_context[1.020000000000000000000000000000000000001-0.02-ROUND_DOWN-28]",
+                  "kind": "failed",
+                  "fingerprint": "b170a4cd90700f9b2345d55e20275f8eaa799c59826e8028dff0d94c31b83191",
+                  "lines": [
+                    "E           AssertionError: assert 0 == None",
+                    "E            +  where 0 = near_power_of_ten(Decimal('1.020000000000000000000000000000000000001'), Decimal('1'), Decimal('0.02'))"
+                  ]
+                },
+                {
+                  "id": "tests/unit/venues/test_coin_map.py::test_alias_price_boundary_is_independent_of_decimal_context[1.020000000000000000000000000000000000001-0.02-ROUND_HALF_EVEN-2]",
+                  "kind": "failed",
+                  "fingerprint": "b170a4cd90700f9b2345d55e20275f8eaa799c59826e8028dff0d94c31b83191",
+                  "lines": [
+                    "E           AssertionError: assert 0 == None",
+                    "E            +  where 0 = near_power_of_ten(Decimal('1.020000000000000000000000000000000000001'), Decimal('1'), Decimal('0.02'))"
+                  ]
+                },
+                {
+                  "id": "tests/unit/venues/test_coin_map.py::test_alias_price_boundary_is_independent_of_decimal_context[1.020000000000000000000000000000000000001-0.02-ROUND_HALF_EVEN-6]",
+                  "kind": "failed",
+                  "fingerprint": "b170a4cd90700f9b2345d55e20275f8eaa799c59826e8028dff0d94c31b83191",
+                  "lines": [
+                    "E           AssertionError: assert 0 == None",
+                    "E            +  where 0 = near_power_of_ten(Decimal('1.020000000000000000000000000000000000001'), Decimal('1'), Decimal('0.02'))"
+                  ]
+                },
+                {
+                  "id": "tests/unit/venues/test_coin_map.py::test_alias_price_boundary_is_independent_of_decimal_context[1.020000000000000000000000000000000000001-0.02-ROUND_HALF_EVEN-28]",
+                  "kind": "failed",
+                  "fingerprint": "b170a4cd90700f9b2345d55e20275f8eaa799c59826e8028dff0d94c31b83191",
+                  "lines": [
+                    "E           AssertionError: assert 0 == None",
+                    "E            +  where 0 = near_power_of_ten(Decimal('1.020000000000000000000000000000000000001'), Decimal('1'), Decimal('0.02'))"
+                  ]
+                },
+                {
+                  "id": "tests/unit/venues/test_coin_map.py::test_alias_price_boundary_is_independent_of_decimal_context[0.979999999999999999999999999999999999999-0.02-ROUND_DOWN-2]",
+                  "kind": "failed",
+                  "fingerprint": "78a1bb1eaf735f5213128c1c0a056fc0723f96a0dbe39975c9d5ab51f7046d51",
+                  "lines": [
+                    "E           AssertionError: assert 0 == None",
+                    "E            +  where 0 = near_power_of_ten(Decimal('0.979999999999999999999999999999999999999'), Decimal('1'), Decimal('0.02'))"
+                  ]
+                },
+                {
+                  "id": "tests/unit/venues/test_coin_map.py::test_alias_price_boundary_is_independent_of_decimal_context[0.979999999999999999999999999999999999999-0.02-ROUND_DOWN-6]",
+                  "kind": "failed",
+                  "fingerprint": "78a1bb1eaf735f5213128c1c0a056fc0723f96a0dbe39975c9d5ab51f7046d51",
+                  "lines": [
+                    "E           AssertionError: assert 0 == None",
+                    "E            +  where 0 = near_power_of_ten(Decimal('0.979999999999999999999999999999999999999'), Decimal('1'), Decimal('0.02'))"
+                  ]
+                },
+                {
+                  "id": "tests/unit/venues/test_coin_map.py::test_alias_price_boundary_is_independent_of_decimal_context[0.979999999999999999999999999999999999999-0.02-ROUND_DOWN-28]",
+                  "kind": "failed",
+                  "fingerprint": "78a1bb1eaf735f5213128c1c0a056fc0723f96a0dbe39975c9d5ab51f7046d51",
+                  "lines": [
+                    "E           AssertionError: assert 0 == None",
+                    "E            +  where 0 = near_power_of_ten(Decimal('0.979999999999999999999999999999999999999'), Decimal('1'), Decimal('0.02'))"
+                  ]
+                },
+                {
+                  "id": "tests/unit/venues/test_coin_map.py::test_alias_price_boundary_is_independent_of_decimal_context[0.979999999999999999999999999999999999999-0.02-ROUND_HALF_EVEN-2]",
+                  "kind": "failed",
+                  "fingerprint": "78a1bb1eaf735f5213128c1c0a056fc0723f96a0dbe39975c9d5ab51f7046d51",
+                  "lines": [
+                    "E           AssertionError: assert 0 == None",
+                    "E            +  where 0 = near_power_of_ten(Decimal('0.979999999999999999999999999999999999999'), Decimal('1'), Decimal('0.02'))"
+                  ]
+                },
+                {
+                  "id": "tests/unit/venues/test_coin_map.py::test_alias_price_boundary_is_independent_of_decimal_context[0.979999999999999999999999999999999999999-0.02-ROUND_HALF_EVEN-6]",
+                  "kind": "failed",
+                  "fingerprint": "78a1bb1eaf735f5213128c1c0a056fc0723f96a0dbe39975c9d5ab51f7046d51",
+                  "lines": [
+                    "E           AssertionError: assert 0 == None",
+                    "E            +  where 0 = near_power_of_ten(Decimal('0.979999999999999999999999999999999999999'), Decimal('1'), Decimal('0.02'))"
+                  ]
+                },
+                {
+                  "id": "tests/unit/venues/test_coin_map.py::test_alias_price_boundary_is_independent_of_decimal_context[0.979999999999999999999999999999999999999-0.02-ROUND_HALF_EVEN-28]",
+                  "kind": "failed",
+                  "fingerprint": "78a1bb1eaf735f5213128c1c0a056fc0723f96a0dbe39975c9d5ab51f7046d51",
+                  "lines": [
+                    "E           AssertionError: assert 0 == None",
+                    "E            +  where 0 = near_power_of_ten(Decimal('0.979999999999999999999999999999999999999'), Decimal('1'), Decimal('0.02'))"
+                  ]
+                },
+                {
+                  "id": "tests/unit/venues/test_coin_map.py::test_alias_price_boundary_is_independent_of_decimal_context[1.0198-0.0199-ROUND_HALF_EVEN-2]",
+                  "kind": "failed",
+                  "fingerprint": "c5c750e0465be16f22914509cab358c160eac24c37353fc2547a8ba3e27168ba",
+                  "lines": [
+                    "E           AssertionError: assert None == 0",
+                    "E            +  where None = near_power_of_ten(Decimal('1.0198'), Decimal('1'), Decimal('0.0199'))"
+                  ]
+                },
+                {
+                  "id": "tests/unit/venues/test_coin_map.py::test_alias_price_boundary_is_independent_of_decimal_context[1.0198-0.0199-ROUND_UP-2]",
+                  "kind": "failed",
+                  "fingerprint": "c5c750e0465be16f22914509cab358c160eac24c37353fc2547a8ba3e27168ba",
+                  "lines": [
+                    "E           AssertionError: assert None == 0",
+                    "E            +  where None = near_power_of_ten(Decimal('1.0198'), Decimal('1'), Decimal('0.0199'))"
+                  ]
+                },
+                {
+                  "id": "tests/unit/venues/test_coin_map.py::test_alias_price_boundary_is_independent_of_decimal_context[102.0000000000000000000000000000000000001-0.02-ROUND_DOWN-2]",
+                  "kind": "failed",
+                  "fingerprint": "72377de5a4e5591f3befd79c6771f667db7a24d542ba54d2a9a2b180aa6901c8",
+                  "lines": [
+                    "E           AssertionError: assert 2 == None",
+                    "E            +  where 2 = near_power_of_ten(Decimal('102.0000000000000000000000000000000000001'), Decimal('1'), Decimal('0.02'))"
+                  ]
+                },
+                {
+                  "id": "tests/unit/venues/test_coin_map.py::test_alias_price_boundary_is_independent_of_decimal_context[102.0000000000000000000000000000000000001-0.02-ROUND_DOWN-6]",
+                  "kind": "failed",
+                  "fingerprint": "72377de5a4e5591f3befd79c6771f667db7a24d542ba54d2a9a2b180aa6901c8",
+                  "lines": [
+                    "E           AssertionError: assert 2 == None",
+                    "E            +  where 2 = near_power_of_ten(Decimal('102.0000000000000000000000000000000000001'), Decimal('1'), Decimal('0.02'))"
+                  ]
+                },
+                {
+                  "id": "tests/unit/venues/test_coin_map.py::test_alias_price_boundary_is_independent_of_decimal_context[102.0000000000000000000000000000000000001-0.02-ROUND_DOWN-28]",
+                  "kind": "failed",
+                  "fingerprint": "72377de5a4e5591f3befd79c6771f667db7a24d542ba54d2a9a2b180aa6901c8",
+                  "lines": [
+                    "E           AssertionError: assert 2 == None",
+                    "E            +  where 2 = near_power_of_ten(Decimal('102.0000000000000000000000000000000000001'), Decimal('1'), Decimal('0.02'))"
+                  ]
+                },
+                {
+                  "id": "tests/unit/venues/test_coin_map.py::test_alias_price_boundary_is_independent_of_decimal_context[102.0000000000000000000000000000000000001-0.02-ROUND_HALF_EVEN-2]",
+                  "kind": "failed",
+                  "fingerprint": "72377de5a4e5591f3befd79c6771f667db7a24d542ba54d2a9a2b180aa6901c8",
+                  "lines": [
+                    "E           AssertionError: assert 2 == None",
+                    "E            +  where 2 = near_power_of_ten(Decimal('102.0000000000000000000000000000000000001'), Decimal('1'), Decimal('0.02'))"
+                  ]
+                },
+                {
+                  "id": "tests/unit/venues/test_coin_map.py::test_alias_price_boundary_is_independent_of_decimal_context[102.0000000000000000000000000000000000001-0.02-ROUND_HALF_EVEN-6]",
+                  "kind": "failed",
+                  "fingerprint": "72377de5a4e5591f3befd79c6771f667db7a24d542ba54d2a9a2b180aa6901c8",
+                  "lines": [
+                    "E           AssertionError: assert 2 == None",
+                    "E            +  where 2 = near_power_of_ten(Decimal('102.0000000000000000000000000000000000001'), Decimal('1'), Decimal('0.02'))"
+                  ]
+                },
+                {
+                  "id": "tests/unit/venues/test_coin_map.py::test_alias_price_boundary_is_independent_of_decimal_context[102.0000000000000000000000000000000000001-0.02-ROUND_HALF_EVEN-28]",
+                  "kind": "failed",
+                  "fingerprint": "72377de5a4e5591f3befd79c6771f667db7a24d542ba54d2a9a2b180aa6901c8",
+                  "lines": [
+                    "E           AssertionError: assert 2 == None",
+                    "E            +  where 2 = near_power_of_ten(Decimal('102.0000000000000000000000000000000000001'), Decimal('1'), Decimal('0.02'))"
+                  ]
+                }
+              ],
+              "skips": {}
+            }
+          }
+        }
+      },
+      "rawPins": {
+        ".cache/linux-gate/R11-COIN-MAP/run-0001/pytest-B.log": {
+          "bytes": 107158,
+          "sha256": "47bc6c8fb5d254f962ad59b8cb87ab9a1690aced528e6cef042daf8a4ccde70c"
+        },
+        ".cache/linux-gate/R11-COIN-MAP/run-0001/summary.json": {
+          "bytes": 32857,
+          "sha256": "1ab3aee43924f3c1f8b970092a553bd7bb5a8dbc6f4d1a350fa177c895c9f785"
+        }
+      }
+    },
+    "2": {
+      "summary": {
+        "label": "R11-COIN-MAP",
+        "head": "75d065e439df518f077b576268c1e02da1eaea71",
+        "verdict": "GREEN",
+        "findings": [],
+        "started_utc": "2026-10-21T09:01:31.105025+00:00",
+        "machine": "x86_64",
+        "python": "3.14.8",
+        "max_rss_kib": 147796,
+        "steps": {
+          "snapshot": {
+            "exit": 0,
+            "seconds": 9.5,
+            "tail": "{\"files\": 961, \"directories\": 114, \"skipped\": 0}",
+            "files": 961,
+            "directories": 114,
+            "skipped": 0
+          },
+          "install": {
+            "exit": 0,
+            "seconds": 2.1,
+            "tail": ""
+          },
+          "pytest-B": {
+            "exit": 0,
+            "seconds": 84.6,
+            "tail": "",
+            "report": {
+              "exit_status": 0,
+              "outcomes": {
+                "passed": 3135
+              },
+              "deselected": 0,
+              "failures": [],
+              "skips": {}
+            }
+          }
+        }
+      },
+      "result": {
+        "started_utc": "2026-10-21T09:01:31.105025+00:00",
+        "machine": "x86_64",
+        "python": "3.14.8",
+        "max_rss_kib": 147796,
+        "steps": {
+          "snapshot": {
+            "exit": 0,
+            "seconds": 9.5,
+            "tail": "{\"files\": 961, \"directories\": 114, \"skipped\": 0}",
+            "files": 961,
+            "directories": 114,
+            "skipped": 0
+          },
+          "install": {
+            "exit": 0,
+            "seconds": 2.1,
+            "tail": ""
+          },
+          "pytest-B": {
+            "exit": 0,
+            "seconds": 84.6,
+            "tail": "",
+            "report": {
+              "exit_status": 0,
+              "outcomes": {
+                "passed": 3135
+              },
+              "deselected": 0,
+              "failures": [],
+              "skips": {}
+            }
+          }
+        }
+      },
+      "rawPins": {
+        ".cache/linux-gate/R11-COIN-MAP/run-0002/pytest-B.log": {
+          "bytes": 4531,
+          "sha256": "8a6e97a3d3a457ed9be4edd9a2d50a828673162659fa4b904eae3dfa923af598"
+        },
+        ".cache/linux-gate/R11-COIN-MAP/run-0002/summary.json": {
+          "bytes": 753,
+          "sha256": "7df76ef39ace57f9d6c00a3b4669425121b4e68f0c577dd3af493799f77c9e96"
+        }
+      }
+    }
+  },
+  "finalTargetPins": {
+    "config/settings/defaults.export.toml": {
+      "bytes": 56847,
+      "sha256": "2e6a9ba9145c42adf68482ff98764647d777f97fa7807b0ae609795b35c6566b"
+    },
+    "docs/GLOSSARY.md": {
+      "bytes": 245065,
+      "sha256": "bc9f7c54eecd288c2999a49af8de81d506687a8da7c22ecf2afb404ff20978f5"
+    },
+    "src/trader/config/keys.py": {
+      "bytes": 84493,
+      "sha256": "5f01a4b467798ba4a997120c76cb1d65e606b4002a62442e3983ffcf5c7f630d"
+    },
+    "src/trader/config/registry.py": {
+      "bytes": 22748,
+      "sha256": "09aee65aedbfeeefcd7565b7c16489e3e0f1fa7ae38d2a3abedc47f05d2b9e1f"
+    },
+    "src/trader_domain/coin_map.py": {
+      "bytes": 50046,
+      "sha256": "e0ba3885b8035b5c8b2ac9e17bf6dadbcd9749eb6cadca2a0722b507734db214"
+    },
+    "tests/unit/config/test_defaults.py": {
+      "bytes": 23296,
+      "sha256": "c275ca715071a5f3d687cf11ff1d22fb927afd4f1e60fe054fe94c2a71e6c6f6"
+    },
+    "tests/unit/config/test_map_keys.py": {
+      "bytes": 4059,
+      "sha256": "bd5904f0a2cd38a4ce121db67eecbe1cc9c9b8cc92b00eea1bd80a8e639b01d6"
+    },
+    "tests/unit/config/test_properties.py": {
+      "bytes": 17492,
+      "sha256": "71f328e2968fdebedad753364869ddc34df3dfa786e9d94f4beb330d404391fb"
+    },
+    "tests/unit/venues/coin_support.py": {
+      "bytes": 7631,
+      "sha256": "f9c68825b15f516bc1f9ef817cf0264bf35e22e9df30b4ce75a4adb7474f728a"
+    },
+    "tests/unit/venues/data/README.md": {
+      "bytes": 2791,
+      "sha256": "86d3723b5527362874e51d68f522c6e667cd556f39194e99526f6b75616690f2"
+    },
+    "tests/unit/venues/data/binance_instruments_mv2.json": {
+      "bytes": 56685,
+      "sha256": "3a525db68e1a09b77fe040224ccc94844f2fda8bcde1ad6139aa340e530a5c64"
+    },
+    "tests/unit/venues/data/bybit_instruments_mv2.json": {
+      "bytes": 58745,
+      "sha256": "d2668c82a0b7853e1d242d55265a5cc0bede936ec853667b94fee285fe15d441"
+    },
+    "tests/unit/venues/data/okx_instruments_mv2.json": {
+      "bytes": 35929,
+      "sha256": "95553b7e4f64a4ce073caa6a3da2408a18bee4eceb55b0954dae3c6f4c624ed5"
+    },
+    "tests/unit/venues/data/tickers_mv2.json": {
+      "bytes": 1243,
+      "sha256": "0bf4067c9a81804b929d8c02300b02b39ff863a0a6be20684f0377cf6715365d"
+    },
+    "tests/unit/venues/test_coin_map.py": {
+      "bytes": 41995,
+      "sha256": "a81b7213ac0a4f524b482756de3a9639714960bb5649510fde63ee06cc80c107"
+    }
+  },
+  "configuration": {
+    "originalValuesUnchanged": 225,
+    "newKeys": {
+      "map.max_price_dev": "0.02",
+      "map.confirm_reads": 2,
+      "map.confirm_gap_s": 60,
+      "map.alias_rho": "0.95"
+    },
+    "reach": "class C / AiReach.NEVER; original MV2 defaults and bounds",
+    "export": "generated by .venv/Scripts/python.exe -I -m trader.config.export"
+  },
+  "statics": "mapping-final-statics-v1.json:8 actual Python files Ruff/check-format/strictmypy all exit0",
+  "deltas": "mapping-original-deltas-v1.json",
+  "limitations": [
+    "Target-scoped freeze only: other Stage A collector files were under parallel construction, so snapshot is not a whole-tree acceptance epoch.",
+    "Initial sandbox attempt failed before tests/Docker access; authorized require_escalated actual runs used existing image, no dependency download.",
+    "Recovered original pure map remains a value kernel; native acquisition must preserve observation times/ownership/coverage and distinct crypto/TradFi namespaces.",
+    "Kraken/KR3 not introduced by this bounded MV2 restoration; current original ContractVenue and VenueId enums remain unchanged."
+  ]
+}

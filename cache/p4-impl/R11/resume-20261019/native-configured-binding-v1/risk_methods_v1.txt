@@ -1,0 +1,100 @@
+    @_hold_owner_core
+    def _risk_current(
+        self,
+        core_check: Callable[[_CoreGuards], bool],
+        root: _Root,
+        active: _ConfigActive,
+        slots: tuple[_RiskSlotSnapshot, ...],
+        storages: tuple[_NativeStorage, ...],
+        links: tuple[_NativeIdentityLink, ...],
+    ) -> bool:
+        """Recheck only held finite source fields and model leaves under final CAS."""
+        if not core_check(self._core_guards):
+            return False
+        try:
+            return self._fee_current(root, active, slots) and _risk_read_models_current(
+                storages, links
+            )
+        except (AttributeError, KeyError, TypeError, ValueError):
+            return False
+
+    @_hold_owner_core
+    def _check_risk_model(
+        self,
+        core_check: Callable[[_CoreGuards], bool],
+        root: _Root,
+        limits: RiskLimitSet,
+        policy: EvaluationPolicy,
+    ) -> tuple[
+        _ConfigActive,
+        tuple[_RiskSlotSnapshot, ...],
+        tuple[_NativeStorage, ...],
+        tuple[_NativeIdentityLink, ...],
+    ]:
+        """Match known configured operands; no complete native policy is produced."""
+        if not core_check(self._core_guards):
+            raise PaperConfigurationUnavailable("owned risk policy constructors changed")
+        if (
+            type(limits) is not RiskLimitSet
+            or type(policy) is not EvaluationPolicy
+            or type(policy.book_terms) is not BookTerms
+            or type(policy.gate_policy) is not GatePolicy
+        ):
+            raise PaperConfigurationUnavailable("configured policy has no exact known shape")
+        # The original getter checks both graphs and complete provenance off-lock.
+        owned = self._read_risk_selection()
+        if self._repository._capture_root() is not root:  # noqa: SLF001
+            raise PaperConfigurationUnavailable("configured risk predecessor changed")
+        current = root.books.get(self._book)
+        if current is None or type(current.virtual) is not self._shells.virtual_class:
+            raise PaperConfigurationUnavailable("configured risk book is absent")
+        active = _state(current.virtual)
+        binding = self._binding
+        if type(active) is not _ConfigActive or type(binding) is not _NativeBinding:
+            raise PaperConfigurationUnavailable("configured risk source is not active")
+        activation = active.activation
+        payload = activation.payload
+        selected = payload.risk_selection
+        slots = (
+            *_risk_slot_rows(current.virtual, self._shells.virtual_class, ("config",)),
+            *_risk_slot_rows(active, _ConfigActive, ("registration", "activation", "prepared_association")),
+            *_risk_slot_rows(activation, PaperConfigActivation, ("payload",)),
+            *_risk_slot_rows(payload, PaperConfigActivationPayload, ("risk_selection",)),
+            *_risk_slot_rows(binding, _NativeBinding, ("risk_selection",)),
+            *_capture_risk_slots(selected),
+            *_capture_risk_slots(binding.risk_selection),
+        )
+        storages, links = _risk_read_model_guards(selected)
+        original_storages, original_links = _risk_read_model_guards(binding.risk_selection)
+        storages += original_storages
+        links += original_links
+        if not self._risk_current(root, active, slots, storages, links):
+            raise PaperConfigurationUnavailable("configured risk source changed")
+        if (
+            not _same_risk_native(selected, owned)
+            or not _same_risk_native(binding.risk_selection, owned)
+            or not _same_risk_native(limits, owned.configured_limits)
+            or not _same_risk_native(policy.method, owned.method)
+        ):
+            raise PaperConfigurationUnavailable("declared risk operands differ from owned configuration")
+        controls = owned.controls
+        gate_policy = policy.gate_policy
+        if gate_policy is None:
+            raise PaperConfigurationUnavailable("configured gate controls are absent")
+        pairs = (
+            (policy.intent_ttl_ns, controls.intent_ttl_ns),
+            (policy.verdict_max_age_ns, controls.execution_verdict_max_age_ns),
+            (policy.max_guard_age_ns, controls.facts_max_age_ns),
+            (policy.authority_margin_ns, controls.authority_margin_ns),
+            (policy.fence_margin, controls.fence_margin),
+            (policy.book_terms.max_account_age_ns, controls.account_max_age_ns),
+            (gate_policy.instrument_max_age_ns, controls.instrument_max_age_ns),
+            (gate_policy.depth_snapshot_max_age_ns, controls.depth_snapshot_max_age_ns),
+            (policy.funding_intervals, owned.method.funding_intervals),
+        )
+        if any(not _same_risk_native(actual, expected) for actual, expected in pairs):
+            raise PaperConfigurationUnavailable("declared controls differ from owned configuration")
+        if not self._risk_current(root, active, slots, storages, links):
+            raise PaperConfigurationUnavailable("configured risk source changed during matching")
+        return active, slots, storages, links
+

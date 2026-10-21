@@ -1,0 +1,170 @@
+{
+  "format": 1,
+  "scope": "Cache-only ARM64 focused proof plus read-only exact next dependencies",
+  "no_tracked_docs_memory_git_sync_router_account_mail_action": true,
+  "candidate_pins": {
+    "pyproject.toml": "83454d8bf9d497d10379836d15e7c9fb6830444485edfba4b226fa7b01f87224",
+    "src/trader_safebox/__init__.py": "cba52b487eeeb203bee42e007264858c4cff0a49145f61d886c85acf4254eb58",
+    "src/trader_safebox/vault/__init__.py": "2a645a4bbb14be9efdc7029bc673712395a90f327d2f337ad60cf3fca0cf81f9",
+    "src/trader_safebox/vault/vaultkey.py": "269d011a4969fbbf1a41a5c7375a2aa1ba71db00da7dca7404911570b2a272b5",
+    "tests/safebox/vault/__init__.py": "cf06e29e0bb128300bc33c8fe6373fac18efbd77b38523dc4202c416503169eb",
+    "tests/safebox/vault/test_vault_key.py": "34845b7c2bb2c6b9ae74944c0c8ec4167d029708eadad298dd58fccbe80c9cf9"
+  },
+  "arm64": {
+    "status": "FOCUSED_GREEN385_EACH_LEG_NOT_FULL_SI3",
+    "receipt": "arm64-run0001/receipt.json",
+    "image": "sha256:6be338f89ab4a3dff7328ad516db6cceb970f0dbf5c1e407f4ddb125bf79445e",
+    "image_architecture": "arm64",
+    "python": "3.14.8",
+    "machine": "aarch64",
+    "pytest": "9.1.1",
+    "installed_image_reused": true,
+    "download_install_new_image": false,
+    "network": "none",
+    "root_repo_mount": false,
+    "account_mounts": false,
+    "HOME": "Default /home/tester retained; no HOME environment override",
+    "legA": {
+      "cases": 385,
+      "errors": 0,
+      "exit": 0,
+      "failures": 0,
+      "home": "/home/tester",
+      "kind": "pytest",
+      "leg": "A",
+      "machine": "aarch64",
+      "python": "3.14.8 (main, Oct  6 2026, 02:02:59) [GCC 14.2.0]",
+      "skips": 0,
+      "source_pins": {
+        "pyproject.toml": "83454d8bf9d497d10379836d15e7c9fb6830444485edfba4b226fa7b01f87224",
+        "src/trader_safebox/__init__.py": "cba52b487eeeb203bee42e007264858c4cff0a49145f61d886c85acf4254eb58",
+        "src/trader_safebox/vault/__init__.py": "2a645a4bbb14be9efdc7029bc673712395a90f327d2f337ad60cf3fca0cf81f9",
+        "src/trader_safebox/vault/vaultkey.py": "269d011a4969fbbf1a41a5c7375a2aa1ba71db00da7dca7404911570b2a272b5",
+        "tests/safebox/vault/__init__.py": "cf06e29e0bb128300bc33c8fe6373fac18efbd77b38523dc4202c416503169eb",
+        "tests/safebox/vault/test_vault_key.py": "34845b7c2bb2c6b9ae74944c0c8ec4167d029708eadad298dd58fccbe80c9cf9"
+      },
+      "utf8_mode": 0
+    },
+    "legB": {
+      "cases": 385,
+      "errors": 0,
+      "exit": 0,
+      "failures": 0,
+      "home": "/home/tester",
+      "kind": "pytest",
+      "leg": "B",
+      "machine": "aarch64",
+      "python": "3.14.8 (main, Oct  6 2026, 02:02:59) [GCC 14.2.0]",
+      "skips": 0,
+      "source_pins": {
+        "pyproject.toml": "83454d8bf9d497d10379836d15e7c9fb6830444485edfba4b226fa7b01f87224",
+        "src/trader_safebox/__init__.py": "cba52b487eeeb203bee42e007264858c4cff0a49145f61d886c85acf4254eb58",
+        "src/trader_safebox/vault/__init__.py": "2a645a4bbb14be9efdc7029bc673712395a90f327d2f337ad60cf3fca0cf81f9",
+        "src/trader_safebox/vault/vaultkey.py": "269d011a4969fbbf1a41a5c7375a2aa1ba71db00da7dca7404911570b2a272b5",
+        "tests/safebox/vault/__init__.py": "cf06e29e0bb128300bc33c8fe6373fac18efbd77b38523dc4202c416503169eb",
+        "tests/safebox/vault/test_vault_key.py": "34845b7c2bb2c6b9ae74944c0c8ec4167d029708eadad298dd58fccbe80c9cf9"
+      },
+      "utf8_mode": 1
+    },
+    "raw_hash_semantics": "Actual subprocess byte streams written with write_bytes; no newline normalization",
+    "old10mutation_credit": "Retained old414 source epoch only; not rerun or relabeled for source269d"
+  },
+  "independent_peer": {
+    "status": "CLEAR foundation only",
+    "path": "peer-review-01a16039-final.json"
+  },
+  "next_source_dependency_order": [
+    {
+      "slice": "Own Secret/Masker foundations before fd intake, still cache only until root claims",
+      "proposed_new_sources": [
+        "src/trader_safebox/vault/errors.py",
+        "src/trader_safebox/vault/secret_scan.py",
+        "src/trader_safebox/vault/secret.py",
+        "src/trader_safebox/vault/scrub.py"
+      ],
+      "existing_sources_to_reuse": [
+        "src/trader/admin/vault/errors.py",
+        "src/trader/config/secret_scan.py",
+        "src/trader/admin/vault/secret.py",
+        "src/trader/admin/vault/scrub.py"
+      ],
+      "rules": "SI3 requires its own secret-scan copy/clock seam and no trader* imports. Preserve existing Secret/Masker behavior; re-own local imports, no direct import of trader.config or trader.admin.vault. No clock is needed by these pure foundations.",
+      "must_preserve": [
+        "Secret views/reveal/wipe/context behavior and no-copy/no-pickle/redacted text.",
+        "Masker raw text/base64/base64url with and without padding/hex upper+lower/percent/repr renderings; whole private-PEM marker refusal.",
+        "Existing MIN_MASKED_BYTES8 and its short-value rationale; no new threshold.",
+        "Masker retains immutable secret rendering copies by design; do not claim complete zeroization or arbitrary transformation coverage."
+      ],
+      "candidate_tests": [
+        "tests/safebox/vault/test_secret.py",
+        "tests/safebox/vault/test_scrub.py",
+        "tests/safebox/vault/test_no_secret_leak.py"
+      ],
+      "reuse_tests": [
+        "tests/unit/vault/test_secret.py",
+        "tests/unit/vault/test_scrub.py",
+        "tests/unit/vault/test_masker_floor.py",
+        "tests/unit/vault/support.py"
+      ],
+      "test_boundary": "Existing command-level no-secret-leak tests import trader/admin configuration and ManualClock; reuse their independent rendering/leaked-fragment oracles selectively, never import these old helpers from safe-box runtime."
+    },
+    {
+      "slice": "Documented KeyIntake/FIFO fd intake and VaultKey.register_with masker",
+      "existing_candidate_to_extend": "src/trader_safebox/vault/vaultkey.py",
+      "documented_API": "KeyIntake frozen dataclass(current,next,problems); read_key_intake(fd)->KeyIntake; VaultKey.register_with(masker). No additional public API is needed.",
+      "documented_payload": "ASCII current=<tvk1 or empty> newline next=<tvk1 or empty> newline; at most1KiB; fstat FIFO only; close fd after every path; EBADF maps KEY_MISSING; bad content does not escape as an exception.",
+      "needed_closed_dependencies": [
+        "VaultKey.parse and its safe reasons, already source269d.",
+        "Own Secret/Masker and safe missing/malformed issue records; no raw payload or foreign exception text in problems.",
+        "os/stat for FIFO validation and read/close; stdlib allowlist already includes both. No env reads, no regular-file fallback, no sockets.",
+        "Register tvk1 and raw key renderings before output. Keep render_text call-site restriction reserved for local new-key: reuse internal serialization logic for registration rather than widening outbound explicit export callers."
+      ],
+      "meaningful_tests": [
+        "Real pipe accepted; regular file/terminal refused; EBADF KEY_MISSING; fstat after ownership closure gets EBADF.",
+        "One valid current/next pair, missing values, malformed key forms, non-ASCII, oversized payload and incomplete/duplicate/unknown framing refuse without partial key authority or raw text leaks.",
+        "Closures on read/parse/refusal paths; caller-owned original memoryviews remain usable; any accepted key not retained by returned intake is wiped.",
+        "Synthetic tvk1/raw/base64/base64url/hex forms suppressed from errors/stdout/stderr/debug logs/owned traceback locals, using existing10character-fragment oracle."
+      ],
+      "unresolved_contract_to_review_before_io": "The design fixes FIFO/1KiB/close/EBADF and two-line payload but does not state a new read timeout or the precise duplicate/unknown framing problem enum. Resolve with existing supervisor boot bounds and closed bad-content semantics before implementation; this review invents no numeric deadline or alternate input channel."
+    }
+  ],
+  "integration_conflicts_and_boundaries": [
+    "Frozen test_ar_sb_02_keeps_every_trader_package_off_the_safe_box explicitly asserts no ignore_imports (TMP-SB-L6 does not exist yet), while SI3/C29 mandates a temporary shim. Do not insert runtime shim or weaken this INVARIANT as a routine foundation edit; root must reconcile the planned transition with frozen policy separately.",
+    "Original LX fileformat investigator proposed pydantic; frozen closed graph allows only stdlib plus cryptography/websockets. Future format work must preserve the closed graph.",
+    "Original process_guard uses ctypes and existing console uses ctypes/getpass; frozen safe-box stdlib allowlist omits ctypes and getpass. They cannot be copied wholesale into vault runtime. Image/supervisor/root-wrapper roles require separate review.",
+    "No legacy WindowsVault deletion, core import grant, MANIFEST update, ledger change, actual fd/supervisor entry migration or deployment is included in this read-only packet."
+  ],
+  "mail_dependency_chain": [
+    "SMTP password must have working own Secret/Masker + encrypted file vault storage and protected identity, not merely tvk1 parsing.",
+    "SI7 owns mail/{smtp,templates,sanitize,queue,identity,budget}.py and closed templates. FN12 old trader/notify/smtp.py location is superseded by safe-box sender.",
+    "Closed templates/budget/sanitizer can be prepared independently in cache. Sender/durable queue/real configured identity/password and outside-router healthcheck still require their runtime dependencies and focused proofs.",
+    "External heartbeat URL is a protected local entry; user creates account/enters URL locally in existing setup. No account creation, URL/credential request or outbound mail is needed for code preparation."
+  ],
+  "input_pins": {
+    ".cache/linux-design/result.json": "74670db1d2d8f1757701e8186343ede6cd394ed0999f3ae587f25d70f9e1e1ad",
+    ".cache/linux-design/PLAN.md": "9667fde58e5dc5fda35991a7451e2fa265c61ad23ad990dffc440ed931727427",
+    ".cache/si-design/PLAN.md": "dac4bb442b5ac9d98c37393ccf5857a6c7c8825a6f8dd0c1fcbf7b2405c88c2d",
+    "src/trader/admin/vault/secret.py": "d36c6dbf1865f06dad6dfb0fd6f88ecfbed3d1e7e3da3633dac5745c49684c4e",
+    "src/trader/admin/vault/scrub.py": "a73beb637655a9f95dcbf6a3f2e12255c12fe86e46b4351fa0ae5cce1f074c63",
+    "src/trader/admin/vault/errors.py": "ef412390d06e43cb4af8c6a652c9f89dca58d8d64ac487b582abb91dd99c1100",
+    "src/trader/config/secret_scan.py": "4349f01e4eb533c8c8638f1c76830387d7c603c3785db8ea4dd92dbc9f654134",
+    "src/trader/admin/vault/console.py": "f470089b1f247a5e25aa5ec32b96d5e06797b189cb5a282daa0e0f00e450b52d",
+    "tests/unit/vault/test_secret.py": "82bbbfdf228b52507f8f6564b527b80c4b7b3690cd7a5ff814a89832a73c702e",
+    "tests/unit/vault/test_scrub.py": "825ddef6e83a1bf4e732d1a6a5271497f9fc5a466e55471bcefb08dc824a5bb3",
+    "tests/unit/vault/test_masker_floor.py": "c5496902504776805f069dc63924edf1cfa3635562a5e45ebae1c5fe513facd5",
+    "tests/unit/vault/test_no_secret_leak.py": "44bef866866991880dc2ac0d43c18e1c652c3c18447c9bc66c3e6551c92ecaa0",
+    "tests/unit/vault/support.py": "611ced0f8597218708e14a7587887e7cd57f03e33fbe7aa91fe28daf8f7e8774",
+    "tests/safebox/frozen/test_boundary.py": "1b006ea993b7548ea9cd210a13c870068a9e03d167fc87a7ba4c6bd557ac7a13",
+    "tests/architecture/rules/contracts.py": "c618a4a5bf1f58827c77fe4c6d176f613dbd67e85f9e6dcd96a6f82dbabd3d96"
+  },
+  "evidence_raw_byte_pins": {
+    "arm64-run0001/receipt.json": "7ff4af51cb1896d258a506549cf0d7f9153e06bf0ee8ceecd8859d372f16f1df",
+    "arm64-run0001/pytest-A.stdout.txt": "6151cf25b5a93b8cdea0408c73435b05ab1f136aaac274ebe6f5c1b719e9c8fb",
+    "arm64-run0001/pytest-A.stderr.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "arm64-run0001/pytest-B.stdout.txt": "289428d365bf268d283f18a344e84f67a5a544dc7332e9461d6144ad9b13b287",
+    "arm64-run0001/pytest-B.stderr.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "arm64-run0001/image-inspect.stdout.json": "d7a3973627afde2f9dd3e4be55a6ccf4c5ffc0220b4a087303be17fe55c648cb",
+    "arm64-run0001/run_inner.py": "3277d6c6475795b994f3288db01b7af23ceac30346d9f52ebf7a33d1710c98e1",
+    "peer-review-01a16039-final.json": "033e413ce54c49706186369116ece04bcaa67aeb5ddf796f5f5cf69cb073cc9a"
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "schema": "native-configured-binding-source-prototype-cache-v1",
+  "status": "UNREVIEWED_UNEXECUTED_CACHE_ONLY",
+  "paths": {
+    "src/trader/risk/paper_config.py": {
+      "actual_preimage_sha256": "216e886dc2d2f8dcfa1c9324e9f296869b7f70a43a9ce3feb5c7a517d22720a9",
+      "candidate_sha256": "3944206fd41997b5b7a3999301d5596a6fc46c3fd6f33987881e2525c30baf8a",
+      "candidate": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R11\\resume-20261019\\native-configured-binding-v1\\candidates-v1\\src\\trader\\risk\\paper_config.py"
+    },
+    "src/trader/risk/memory_store.py": {
+      "actual_preimage_sha256": "3f438eacd28874c4848242946b1e9ed28afef331c31f9e8fbeebee748d39e022",
+      "candidate_sha256": "4796dc9c74cc7153843d762d25d455b6d3a40abb3eae1b167a8e578c9524b164",
+      "candidate": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R11\\resume-20261019\\native-configured-binding-v1\\candidates-v1\\src\\trader\\risk\\memory_store.py"
+    },
+    "src/trader/admin/ctl/virtual_account.py": {
+      "actual_preimage_sha256": "0537228eebd88143ab0e1ead58fa3ee7c955b4245b2cb383dfbabd6a4ceaf3c3",
+      "candidate_sha256": "a0c4844fbc6a44c34f3d1a2064b8dc148eea637cd900941ec439d8f0ef2ab898",
+      "candidate": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R11\\resume-20261019\\native-configured-binding-v1\\candidates-v1\\src\\trader\\admin\\ctl\\virtual_account.py"
+    }
+  },
+  "preserved_initial_preparation_failure": "Initial stdin builder stopped at a nonunique TYPE_CHECKING import substring before writing any candidate files; this builder uses the exact TYPE_CHECKING context.",
+  "notes": [
+    "Risk matcher first, original fee check last; old fee check ABI and original late-fee controls retained.",
+    "Only native owner inventory2names added; actual source untouched.",
+    "No new DTO/policyfield/wire or native completion; fixture/test/statics/reviews remain."
+  ]
+}

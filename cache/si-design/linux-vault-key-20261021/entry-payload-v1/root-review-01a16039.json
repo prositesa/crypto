@@ -1,0 +1,48 @@
+{
+  "status": "CLEAR_ENTRY_PRIMITIVE_FOCUSED_CACHE_ONLY",
+  "packet_sha256": "11a08393183a0a96c22975e2ed3bcb2edf7ec116016be613bc8551d126d847dc",
+  "source_sha256": "1e4cebfc2fff2d00b84ca18da30ce8e0726b82406071aabea38b9ca35836176e",
+  "test_sha256": "811df09ab8b7509a66078f9afda081b593eef85d185a1f376e0a1d6793b0a74e",
+  "source32_and_base30_all_raw_exact": true,
+  "evidence_pins_checked": 456,
+  "external_pins_checked": 5,
+  "runtime": [
+    {
+      "machine": "x86_64",
+      "leg": "A",
+      "cases": 82
+    },
+    {
+      "machine": "x86_64",
+      "leg": "B",
+      "cases": 82
+    },
+    {
+      "machine": "aarch64",
+      "leg": "A",
+      "cases": 82
+    },
+    {
+      "machine": "aarch64",
+      "leg": "B",
+      "cases": 82
+    }
+  ],
+  "statics3_all0": true,
+  "fresh10_functional_mutants_on_final_source_and_test80": [
+    "V01-entry-domain",
+    "V02-snapshot-wipe",
+    "V03-real-byte-cap",
+    "V04-predecrypt-cap",
+    "V05-callback-field-donation",
+    "V06-private-copy",
+    "V07-nonce-once",
+    "V08-foreign-context",
+    "V09-authentication-bypass",
+    "V10-index-key-misuse"
+  ],
+  "mutation_epoch_limit": "Source1e4 unchanged. Entire test module AST unchanged after removing exactly one new parametrized2case own-locals function. Mutations ran test80; no claim they executed new locals82 assertions. Final82 ran freshly A/B on both architectures.",
+  "literal35_byte_golden_sha256": "d795da46b2b73b5797559e56f71fead5f934313325b636231143bb3dec847981",
+  "manual_source_test_review": "Read complete module and all tests. Exact ASCII validators and literal namespace/name/key-id AAD under native entry AEAD. Real view.nbytes before allocation/callback, private mutable snapshot and released borrow before nonce callback, held key-id/AEAD/AAD, wipe finally even foreign callback/crypto refusals. Caller Secret not consumed by primitive. Sealed size65552 cap before decrypt; malformed/authentication/empty result refuse. Fixed outside-handler error mapping, removed sensitive parameter refs and nulled held refs; new tests inspect only own seal/refuse frames. Native actual AESGCM positive/golden/tamper/limits separate from explicit fake AEAD protocol injection. No Secret.reveal or I/O. No test or product import repeated by root audit.",
+  "limits": "Cache only, no actual source/grants/contracts/MANIFEST adoption or SI3 completion. Same AES backend for golden, not independent AES implementation. No isolation against arbitrary same-process frame introspection; immutable/library copies not wipe-guaranteed. No nonce reuse policy, index/EntryRecord/JSON/timestamps/file I/O/atomicwriter/rotation/runtime/signing/mail. Eight index implementation choices and old placement/grants still need explicit root reconciliation."
+}

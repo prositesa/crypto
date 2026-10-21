@@ -1,0 +1,26 @@
+{
+  "status": "SOURCE_REVIEW_AND_PRECISE_V17_FIXTURE_ONLY_AST_CLEAR_RUNTIME_PENDING",
+  "bundle_sha256": "f59573c704d0dac867328f6831a02fc950fdb45276519e1c7d1f7b2e0d6205b8",
+  "test_sha256": "4cf5ed086951f1c294240cb2fa7488903ba50bf1f08a58acb7e4614d717513bd",
+  "six_other_paths_raw_exact_v14": [
+    "src/trader/risk/paper_guard.py",
+    "src/trader/risk/memory_store.py",
+    "src/trader/admin/ctl/virtual_account.py",
+    "tests/unit/ctl/test_native_risk_policy_binding.py",
+    "tests/unit/ctl/test_paper_fee_wiring.py",
+    "tests/unit/ctl/test_stage_a_wiring.py"
+  ],
+  "whole_module_AST_exact_after_only_literal_first_commit_sequence_inverse": true,
+  "old_assertions": 89,
+  "new_assertions": 98,
+  "all_old_assertion_multiplicities_retained": true,
+  "changed_function": "test_a_new_verified_positive_cannot_reuse_the_old_financial_anchor",
+  "read_review": "Actual _states preserves each original leaf with no updates but reconstructs the tuple; actual _reserve_for/_ledger reconstructs semantically equal ledger. New oracle therefore checks zip(strict=True) leaf identities, semantic ledger/revision/no items, cash-holds identity, no cash, and genuine head/revision progress. Second native-derived/evaluated/independently-verified financial positive and guard refusal remain unchanged.52 earlier passed test IDs and first-positive closure/duplicate control are untouched; no product limit/source change.",
+  "prior_v15_oracle_correction": "guard-v15-read-review-correction-01a16039.json",
+  "prior_v15_oracle_correction_sha256": "4f188d3b3fe8d6f6954fcabe08476399e024837235e6a5a6911900ebd571b31b",
+  "preserved_red_peer": "guard-v14-terminal-red-peer-01a16039.json",
+  "preserved_red_peer_sha256": "b1cc41581cd5a11d666c1e191af96ee580ebb5805ff14b34dc3cd38295d3de71",
+  "runtime": "No tests/collection/static tools/product imports/vendor/router commands run.52 old passes remain v14 epoch until final complementary159 IDs are reconciled. Neither v15 nor stoppedv16 is claimed executed.",
+  "adoption_clearance": false,
+  "helper_sha256": "ac76126c25ba94bbb4d34b72d5587821e349bca4a832f15f16a28eb454333486"
+}

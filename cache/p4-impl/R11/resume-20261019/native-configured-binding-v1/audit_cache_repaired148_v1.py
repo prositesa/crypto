@@ -70,6 +70,7 @@ def main():
         'test-v7-two-helper-controls-ast-proof.json': '62836a6ee7a7c554c856d31e311313300949e588c591ae9135b6c45dceafe9fa',
         'stagea-fixture-migration-v8-ast-proof.json': '8ecefde2f1561c57abd02e38115389b365417f4f920e4e467aa1596310e0080b',
         'sourcev3-testv7-peer-review-01a16039.json': 'cf4067b85af702a521ea4083762a858c48477092f0b9e1d9ff48e5477ea87847',
+        'sourcev3-testv8-stagea-peer-review-01a16039.json': '0177032b2e76f41eafa810e793676201d5e1e838482d589e58249db36919eb0b',
         'static-v3/receipt.json': '34f5b5e0cc3d582c50847749970fc2bcba8df70f12f9d904a9339594b4cdd91e',
         'test-statics-v8/receipt.json': '9d539aa3fc83aa05b1c03b4e587eedefa4514315d2a2e030d70df7e83e414e68',
         'context-canonical-scale-RED-diagnosis-v1.json': 'c14a483e69b70d6bc6ca98d29a6561d11ca8aaf1aa6afeadf61b0dd47ab082da',

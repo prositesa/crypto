@@ -1,0 +1,37 @@
+{
+  "status": "CLEAR_LOCAL_SOURCE_TEST_PRESERVATION_AND_ACTUAL_CLI_PROOFS",
+  "packet_sha256": "bb574f58bd7a73341db425408fd7677e388af9be594f637d5d7aa5374a5e5413",
+  "candidate_pins": {
+    "install_verified_dsh.py": "7188ab7141132a61a6e0c1341b84d608acc96ab46b43e737f742aa067cd97529",
+    "test_install_verified_dsh.py": "09f92109ce824ed8d0c844a016d35ad4d9d5c2aea89f12a252e0e567794c1e40",
+    "previous-v1-records.json": "a1fe5dbe3d2fa0d980ac71e0459c31294d0fe9c1f1e0bc678a966e28eb5dd17e"
+  },
+  "old58_test_methods_AST_exact": true,
+  "one_explicit_previous_fixture_setup_addition_only": true,
+  "new18_controls_reviewed": true,
+  "previous_public_fixture_matches_pure_router_read": true,
+  "all_candidate_evidence_receipt_and_raw_pins_exact": true,
+  "runtime": {
+    "linux-tests": {
+      "cases": 76,
+      "passed": 76,
+      "skipped": 0
+    },
+    "windows-tests": {
+      "cases": 76,
+      "passed": 40,
+      "skipped": 36
+    },
+    "missing": {
+      "status": "JOB_FAILED",
+      "terminal_bytes": 680
+    },
+    "full": {
+      "status": "JOB_SUCCEEDED",
+      "terminal_bytes": 11270
+    }
+  },
+  "audit_repair": "Initial read-only pass reached CLI byte-size assertion then stopped because it omitted the canonical newline. Corrected auditor to the actual on-disk JSON format only; no candidate, evidence or runtime changed.",
+  "source_review": "Read recovery guards, child_run, safe diagnostics, smoke and worker lifecycle. Exact previous FAILED records/source/free lock and absent publications checked before allocation and again in worker; historical v5 returns before absence guards. No old job takeover or signal. Same process/stream/time limits. Diagnostics retain closed classes, counts and hashes; no output text. New controls include real drain/wait timeout and explicitly mocked owned cleanup timeout.",
+  "limits": "This audit is local sterile ARM64 evidence with a seeded historical public fixture. Router cause remains unknown and no v5 router installation is claimed. Independent second review and reviewed normal deploy still pending."
+}

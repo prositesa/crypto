@@ -1,0 +1,40 @@
+{
+  "status": "INACTIVE_PROPOSAL_ONLY_NOT_ARMED_NOT_DEPLOYED",
+  "base_manifest_sha256": "47627a64f80aba7bc5165673c9028e4bea255ebe630c889a165845ae2cbd6bc4",
+  "proposal_manifest_sha256": "4aecec18300089d89596e4a5dd37c8a2de621fb187d3d46471dadd87fd24a6a3",
+  "all14_original_entries_exact": true,
+  "all_other_settings_exact": true,
+  "active_manifest_raw_unchanged": true,
+  "new_entry": {
+    "name": "dsh_runtime_verified_rc2_installer_v5_diagnostic",
+    "src": "cache/ai-tools/provider-subscription-audit-20261021/candidates-v5-diagnostic/install_verified_dsh.py",
+    "dst": "/home/trader/ai-setup/install_verified_dsh_v5_diagnostic.py",
+    "mode": "0644",
+    "test": {
+      "cwd": "cache/ai-tools/provider-subscription-audit-20261021",
+      "argv": [
+        "{python}",
+        "-I",
+        "-S",
+        "-B",
+        "validate_v5_diagnostic_deploy_inputs_01a16039.py"
+      ]
+    },
+    "after": [
+      "/usr/local/bin/python3",
+      "-I",
+      "-S",
+      "-B",
+      "/home/trader/ai-setup/install_verified_dsh_v5_diagnostic.py",
+      "--start-staged-install"
+    ],
+    "restart": null
+  },
+  "new_source_sha256": "7188ab7141132a61a6e0c1341b84d608acc96ab46b43e737f742aa067cd97529",
+  "precopy_helper_sha256": "9c2fbcfc42aaedf949fade817128d2248793e36f84a1520468bceac82e75f162",
+  "precopy_helper_executed": false,
+  "router_commands": 0,
+  "launch_acknowledgement_is_install_success": false,
+  "one_shot_only": "Existing exact v1 terminal/source/worker/job pins, free oldlock and publication absence are rechecked on router before allocation and inside worker900 budget. Existing v5 namespace never relaunches; old v1 remains untouched.",
+  "required_before_actual": "Independent full-source/harness/raw/proposal review; actual local pre-copy PASS; root-controlled manifest adoption and normal deploy only. Terminal readback required after any acknowledged launch."
+}

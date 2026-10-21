@@ -1,0 +1,123 @@
+{
+  "format": 1,
+  "status": "CACHE_FOCUSED_553_UNIQUE_EACH_A_B_FINAL_TOOLS_GREEN_NEW7_MUTANTS_KILLED_NOT_ADOPTED",
+  "scope": "Documented KeyIntake/FIFO1KiB/alwaysclose/EBADF=>KEY_MISSING and VaultKey.register_with only",
+  "no_tracked_docs_memory_MANIFEST_git_sync_router_account_mail_action": true,
+  "frozen_predecessors": [
+    "key269d/test3484 and full original proof snapshots",
+    "secret-masker-v1 packet de8b92c6/root review1299f27f; own4 production+125 tests"
+  ],
+  "current_candidate_pins": {
+    "pyproject.toml": "83454d8bf9d497d10379836d15e7c9fb6830444485edfba4b226fa7b01f87224",
+    "src/trader_safebox/__init__.py": "cba52b487eeeb203bee42e007264858c4cff0a49145f61d886c85acf4254eb58",
+    "src/trader_safebox/vault/__init__.py": "2a645a4bbb14be9efdc7029bc673712395a90f327d2f337ad60cf3fca0cf81f9",
+    "src/trader_safebox/vault/errors.py": "15baeafdd4ea3fde335e3902dd3cb457dd5b663ea21b0ca59ac80e1b9c666a62",
+    "src/trader_safebox/vault/scrub.py": "01279e6bda285b8566031065562b89d72e8e5239f8ecdf1499b96b286788ebb3",
+    "src/trader_safebox/vault/secret.py": "9aee3139289811eb273410699ef8c050e6f1d3d1f40e8e61ab3d8d6787cc870b",
+    "src/trader_safebox/vault/secret_scan.py": "4349f01e4eb533c8c8638f1c76830387d7c603c3785db8ea4dd92dbc9f654134",
+    "src/trader_safebox/vault/vaultkey.py": "22f2c4e0937f440a5e20e496b0866a60ebc7495a1245193552618b1d2b858102",
+    "tests/__init__.py": "45870a507dc767166f9a8462031b8a059f9bf55fdb223f03d065a845a55f2c48",
+    "tests/safebox/__init__.py": "5baae021b955be96976fa9965c45e55f61f1c0ef100ab192bd424b06b71ba5ad",
+    "tests/safebox/vault/__init__.py": "cf06e29e0bb128300bc33c8fe6373fac18efbd77b38523dc4202c416503169eb",
+    "tests/safebox/vault/support.py": "6e28e5fcb8791e5bccbc3a2cd9f8bd9a30a7818c9f45d3b714177b9e586e36f7",
+    "tests/safebox/vault/test_key_intake.py": "4177e5e33af4ab1eadc91dec1911a9b58cd6b27bfbbfeeb895a5ed65594667c0",
+    "tests/safebox/vault/test_masker_floor.py": "a818031cdfa3e53769b5dee358e161fabfe976b36c9fc41cf04b4fcaecce07be",
+    "tests/safebox/vault/test_scrub.py": "cef83b0cd6db7c64a5a2795e36a4dcfa836252a8ed38a9cfcc6edd74ffe03da2",
+    "tests/safebox/vault/test_secret.py": "1e99a80f5d881e93d90aae94370a7f07518ffe1b2899d77187eb216296987226",
+    "tests/safebox/vault/test_secret_scan.py": "291572d0b0da4969177f47e9034c7e0d6545c6e845ef8baf371a0a956d1ae82a",
+    "tests/safebox/vault/test_vault_key.py": "2d06ff983ab216a932af499fce04c7f68b1eb23cd4af2c8bf2175f7674a8aa5b"
+  },
+  "later_exact_three_path_extension": {
+    "src/trader_safebox/vault/vaultkey.py": "22f2c4e0937f440a5e20e496b0866a60ebc7495a1245193552618b1d2b858102",
+    "tests/safebox/vault/test_vault_key.py": "2d06ff983ab216a932af499fce04c7f68b1eb23cd4af2c8bf2175f7674a8aa5b",
+    "tests/safebox/vault/test_key_intake.py": "4177e5e33af4ab1eadc91dec1911a9b58cd6b27bfbbfeeb895a5ed65594667c0"
+  },
+  "documented_behavior": [
+    "FIFO only via fstat; physical total read at most1024 bytes; owned fd closed on success/refusal/OSError; EBADF=>literalKEY_MISSING; no environment/path fallback.",
+    "Fixed ASCII current=<tvk1 or empty> LF next=<tvk1 or empty> LF. Whole cap-filling buffer is refused: valid fixed grammar is at most125bytes, so no valid1024byte frame is rejected. No invented extra byte probe or read deadline.",
+    "Current/next problems are closed enum records without OS exception text, payload or key fragments. Any malformed field returns no partial keys; parsed current wiped explicitly on badnext.",
+    "Mutable payload wiped after parse/refusal; returned keys remain caller-owned for future derivation. The inherited writer must complete and close the pipe; no deadline added, supervisor/runtime integration remains future work.",
+    "register_with adds raw+complete tvk1 forms to own Masker before output; private helper preserves exact original serialization formula; public render_text is not used by registration."
+  ],
+  "AST_proof": {
+    "old_key_methods": "All source269d methods AST exact except render_text; register_with is the sole new key method.",
+    "render_text": "Original return expression AST exact to new private helper return.",
+    "old_key_tests": "Every old function/assertion exact except one non-frozen no-IO boundary control adapted only by name and five legitimate import roots; all original path/env/exec/eval/print bans remain, new os-access test restricts fstat/read/close.",
+    "unchanged_secret_foundation_raw": {
+      "pyproject.toml": "83454d8bf9d497d10379836d15e7c9fb6830444485edfba4b226fa7b01f87224",
+      "tests/__init__.py": "45870a507dc767166f9a8462031b8a059f9bf55fdb223f03d065a845a55f2c48",
+      "tests/safebox/__init__.py": "5baae021b955be96976fa9965c45e55f61f1c0ef100ab192bd424b06b71ba5ad",
+      "tests/safebox/vault/support.py": "6e28e5fcb8791e5bccbc3a2cd9f8bd9a30a7818c9f45d3b714177b9e586e36f7",
+      "tests/safebox/vault/test_masker_floor.py": "a818031cdfa3e53769b5dee358e161fabfe976b36c9fc41cf04b4fcaecce07be",
+      "tests/safebox/vault/test_scrub.py": "cef83b0cd6db7c64a5a2795e36a4dcfa836252a8ed38a9cfcc6edd74ffe03da2",
+      "tests/safebox/vault/test_secret.py": "1e99a80f5d881e93d90aae94370a7f07518ffe1b2899d77187eb216296987226",
+      "tests/safebox/vault/test_secret_scan.py": "291572d0b0da4969177f47e9034c7e0d6545c6e845ef8baf371a0a956d1ae82a",
+      "tests/safebox/vault/__init__.py": "cf06e29e0bb128300bc33c8fe6373fac18efbd77b38523dc4202c416503169eb",
+      "src/trader_safebox/__init__.py": "cba52b487eeeb203bee42e007264858c4cff0a49145f61d886c85acf4254eb58",
+      "src/trader_safebox/vault/errors.py": "15baeafdd4ea3fde335e3902dd3cb457dd5b663ea21b0ca59ac80e1b9c666a62",
+      "src/trader_safebox/vault/scrub.py": "01279e6bda285b8566031065562b89d72e8e5239f8ecdf1499b96b286788ebb3",
+      "src/trader_safebox/vault/secret.py": "9aee3139289811eb273410699ef8c050e6f1d3d1f40e8e61ab3d8d6787cc870b",
+      "src/trader_safebox/vault/secret_scan.py": "4349f01e4eb533c8c8638f1c76830387d7c603c3785db8ea4dd92dbc9f654134",
+      "src/trader_safebox/vault/__init__.py": "2a645a4bbb14be9efdc7029bc673712395a90f327d2f337ad60cf3fca0cf81f9"
+    }
+  },
+  "focused_runtime": {
+    "whole_run": "runs/run0002/receipt.json",
+    "whole_cases_each_leg": 553,
+    "final_source_raw_exact_to_whole_run": true,
+    "finalstatics": "runs/run0004/receipt.json",
+    "latest_test_change": "Three intake test functions strengthened: explicitKEY_MISSING wire literal; independent1024byte oracle; external key reference prevents destructor hiding a missing explicit wipe.",
+    "latest_targeted_A": "targeted-A-run0001/receipt.json9PASS/0errors/skip",
+    "latest_targeted_B": "mutation-run0001 BASELINE9PASS/0errors/skip",
+    "unique_coverage": "Current553 per leg is the union of unchanged548 full-run cases plus5 strengthened cases covered in each final9. This is not a new all-at-once full553 current-test-byte epoch.",
+    "image": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+    "python": "3.14.8",
+    "network": "none",
+    "HOME": "Default /home/tester",
+    "root_repo_mount": false,
+    "account_mounts": false,
+    "raw_hash_semantics": "literal subprocess byte streams"
+  },
+  "new_mutations": {
+    "receipt": "mutation-run0001/receipt.json",
+    "genuine_behavioral_kills": 7,
+    "baseline_cases": 9,
+    "each_mutant": "1 actual failed case,0collection errors/skips, isolated fresh imported mutant SHA",
+    "covered": [
+      "FIFO type guard",
+      "owned fd close",
+      "documented1024cap",
+      "payload wipe",
+      "explicit partial-key wipe with retained reference",
+      "raw registration",
+      "complete tvk1 registration"
+    ],
+    "old10key_mutants": "Preserved previous epoch only, not rerun or credited here."
+  },
+  "preserved_failures": [
+    "run0001:552 A/B pass, staticsRED formatting/style only.",
+    "run0002:553 A/B pass, mypyRED invalid explanatory suffix on type-ignore; corrected only the comment and preserved raw failure.",
+    "run0003 toolsGREEN; later reviewer-strength controls justified finalrun0004 toolsGREEN plus targeted9 eachleg."
+  ],
+  "remaining": [
+    "Independent exact intake source/test/raw review before any claim/adoption.",
+    "ARM64 focused proof for this combined intake extension remains pending; old key385 and Secret125 ARM64 proofs do not cover new FD code.",
+    "No root wrapper/shim/TMP-SB-L6/frozen invariant edit, file vault/AEAD/rotation, signing, mail sender/queue/delivery or external heartbeat integration. No wholeSI3 acceptance.",
+    "No new read timeout is invented. Trusted inherited writer close and existing supervisor startup bounds must be reconciled during actual runtime wiring."
+  ],
+  "evidence_raw_pins": {
+    "runs/run0001/receipt.json": "23a109cb39cb3e4817ac86a6452b6b05931bebb0b33796793f34211fb4f13892",
+    "runs/run0001/statics.stdout.txt": "f3137fdabe98039250a306c8ce1d4f610832bea7bb9deda5193bc9b77c910357",
+    "runs/run0002/receipt.json": "bb0e4d40caf5eb05429d864cb040fddfeab18294a77f212183599667583fb2fe",
+    "runs/run0002/pytest-A.stdout.txt": "4a938c8cb15d2d68a0f48cb766fc4c5de95889c9c779b5e2d322dd8992a8f6b0",
+    "runs/run0002/pytest-B.stdout.txt": "aa19495499db3173960ba695b790e4a8edf195d505e25e374baeb2993e51724a",
+    "runs/run0003/receipt.json": "029415cfc7c5fd36c877ef256a49b30473d83a48061cc1a2e9b63dab24742d3a",
+    "runs/run0004/receipt.json": "7b5a66fcd0bffc6e66b2e2ea9d054592809449de0f82e6b842869ac84e19f796",
+    "runs/run0004/statics.stdout.txt": "6526932e05af3a8a82ddf0e4d8d3cddd0e45296a2ed0d71bcf07bbf21af9f61a",
+    "mutation-run0001/receipt.json": "c1950b41d550f5a0f9522318540d9daaf0ed1f69d67bbc1c850b50a0aca03bfe",
+    "mutation-run0001/stdout.txt": "a377d253002a7b1c46ecbc46a0a2cf62a3abf287cb53b10a9eaec1d1c9ab9893",
+    "mutation-run0001/plan.json": "405ed55bf410971c428ca01371ebaa32f5b5c3c0b3af34c3cf4791825c227bc3",
+    "targeted-A-run0001/receipt.json": "2175fdd1cdb6fe4974cc514f2f881c9dd308baf71a042ab80408d0211df06d3a",
+    "targeted-A-run0001/stdout.txt": "fc809d46b45efcad2b03206a6b725f19cd17517a74b31e40d7e268290b171669"
+  }
+}

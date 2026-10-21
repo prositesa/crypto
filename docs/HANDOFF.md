@@ -65,6 +65,17 @@ commit. History stays in git; this file says only what is true now.
 
 ## Now (2026-10-19; Codex laptop sequential continuation; earlier context preserved below)
 
+- 2026-10-21 SAME sequential continuation, win-naji/Codex successor
+  01a16039-a535-7ca0-9f5f-3036fa31388a (previous session interrupted).
+  Start sync clean at c7e9a869; no code conflicts, router reachable/drift5.
+  Continue ONLY existing provider-install claim: preserve v4/v4d actual failures and
+  investigate detached worker exit with no terminal receipt before any router deploy.
+  Latest v4d source720c6c31/tests07aa103f has56LinuxPASS; actual sterile job has
+  JOB_UNKNOWN plus zombie worker, no terminal result. Interrupted host driver left
+  no final outer receipt; do not infer cause or acceptance. Candidate/test/evidence
+  scope remains existing provider audit cache, additive tested manifest entries and
+  SAME documentation/memory. No account/model call, forwarding change or R11 edits.
+
 - 2026-10-21 SAME Codex01a15df5/win-naji, V3 verified locally / ROUTER STILL NOT ACCEPTED.
   Actual current-status answer to user: historical direct model replies only Claude,
   agy/Gemini and Grok; six executable clients are stat-confirmed, no fresh account/model
@@ -3815,7 +3826,7 @@ also answers U-KR-4 and half of U-KR-1).
 
 | Task | Machine | State |
 |---|---|---|
-| Official provider account/subscription login and future-brain audit (2026-10-21 user requests) | laptop win-naji, Codex session 01a15df5-6257-7fc3-afe6-b80353d44d12 | ACTIVE authorized install follow-up: only verified official keyless tools, leave human sign-in later. Exact cache installer/tests/evidence + additive sync-router manifest entries + existing docs/plans claimed above. Preserve/reuse Grok; pinned DeepSeek install only via tested sync deploy/rollback, FREE-ONLY for future account use. Qwen/Mistral excluded if keys required. No login/root forwarding/model call/production enable/R11 source change. |
+| Official provider account/subscription login and future-brain audit (2026-10-21 user requests) | laptop win-naji, Codex successor 01a16039-a535-7ca0-9f5f-3036fa31388a to interrupted 01a15df5-6257-7fc3-afe6-b80353d44d12 | ACTIVE SAME authorized install follow-up: diagnose retained v4d detached-job failure first; only verified official keyless tools, leave human sign-in later. Exact cache installer/tests/evidence + additive sync-router manifest entries + existing docs/plans claimed above. Preserve/reuse Grok; pinned DeepSeek install only via tested sync deploy/rollback, FREE-ONLY for future account use. Qwen/Mistral excluded if keys required. No login/root forwarding/model call/production enable/R11 source change. |
 | three-way sync, handoff docs, merge check | laptop win-naji, Codex successor 01a15a21-a1e7-7a20-af71-fa75846e9445 | SAME-task bounded scanner continuity repair +5path R11 gate hygiene GREEN SYNC-OPENAI-BOUNDARY/run-0002;174Linux sync/16new Windows sync/139affected Windows PASS; filter3 full rescan and normalSYNC0 done; exact63/63 originalrisk +58/58 maintenanceSAFE selected publication COMPLETE incl6cache+SAME2; rawWindowsXML localblocked positivefixture names, exactoutcome derivativepublished; same-task continuity maintenance DONE. Original RED/INFRA preserved; no ledger edits. Earlier three-way work DONE. |
 | MERGE-1 reviews (both-sides, hazards, mutation) on `697b659` | cloud `cloud-funny-noether` | DONE (`d810992`) |
 | Phase 4 R5, R6, R7, then the chunk A reviews (A-limits, A-math, A-mutation) | laptop `win-naji` (claimed 2026-10-18: R7, then the reviews; router NOT touched, the Kraken deploy is with the user and the cloud) | R5 DONE (`64dbea0`, gate GREEN run-0003), R6 DONE (`620bfb3`, gate GREEN run-0001); R7 DONE (`43047c0`, `risk_book.py`, 63 tests, 16 of 16 mutants, gate GREEN P4-R7 run-0001); A-limits review DONE (1 major F1: L0 `RiskLimitSet` accepts contradictory sets; minors F2 status not covered by the record hash, F3 `RiskLimitSetRecord` hash field unchecked, F4 effectively unlimited values accepted = user's choice); F1-F3 FIXED (`c6356bf`, gate GREEN P4-AFIX); A-math (9 findings: F1 stop 1.5 x ATR and swing per AMENDMENT 6, F2 averaging down by a LIMIT ADD, F3 COIN-M exit fee, F4 FHS z floor dropped per plan, F5/F6 pool and total-stress rows leverage-free, F7/F8 two property tests red at random = real defects in liquidation_price and the CVaR bisection) and A-mutation (115 mutants, 23 survivors) DONE and all fixed (gate GREEN P4-AMFIX; 32 of 34 re-run mutants killed, 2 argued equivalent). CHUNK A DONE. Open for R9: choose_leverage's position-stress term leaves out the taker fee and an ADD's held stress (cap_headroom includes them); F6 chose leverage-free rows (conservative), the alternative is feeding stress/pool room into choose_leverage. Not done: arm64 leg (not required by the plan's laws for risk math) |

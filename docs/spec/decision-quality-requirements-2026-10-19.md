@@ -596,7 +596,7 @@ No original179 requirement is deleted or re-counted complete by this follow-up.
 | C5 — الإفراط في الرفض | Keep pre-outcome candidate/blocker and label both avoided losses and forgone net winners, unknown/unfilled included. Expose costs/coverage and held-out bias-aware results, never simulated realized profit. | P14 rejected-decision ledger plus P17 dashboard |
 | C6 — التركيز العاملي | Demonstrate same-factor different-symbol/venue exposures with missing-rho conservative credit, adverse gaps and pending limits. Distinct cluster count/open-loss policies remain separately governed gaps. | P4 aggregate input/math; P12 stress |
 | C7 — جودة التنفيذ | Use causal decision/arrival/fill prices and real depth/partials/rejects; cancel only owned entry IDs, protect filled quantity and preserve UNKNOWN reservation. Diagnose execution separately from bad thesis. | P5 execution lifecycle+Recon, P14 attribution |
-| C8 — الثقة بعد النجاح وتخفيف الحدود | Raw confidence/recent PnL cannot raise hard limits. Existing sizing brakes stay downward; new increase/slew policy needs explicit evidence/settings and owning-phase approval, not a new guessed growth constant. | Existing user hard limits; P4 adaptive sizing; P16 validated promotion |
+| C8 — الثقة بعد النجاح وتخفيف الحدود | Raw confidence/recent PnL cannot raise hard limits. Existing sizing brakes stay downward; new increase/slew policy needs explicit evidence/settings and implementation acceptance in its existing owning phase, not a new guessed growth constant. | Existing user hard limits; P4 adaptive sizing; P16 validated promotion |
 | C9 — تشخيص الخسارة | Use actual fill/evidence-linked primary+secondary+unknown causes with uncertainty; top5 is a display selection, not five mandatory causes or forced single label. No normal-loss blame or one-trade live-policy rewrite. | P14 autopsy, P17 report |
 | C10 — مراجعة الاستمرار دون ربح | Use explicit review windows/net benchmarks and evidence to continue, simplify, retire or stop new risk. Do not promise eventual profitability, force trades, keep adding features indefinitely or alter hard limits to make metrics pass. | P17 scorecard/business review, P12-16 validation/promotion |
 | D11 — الكمال المؤجل | Produce a bounded real Linux-operable slice with visible health/recovery and limitations; no falsely accepted full trading service, no parallel authority contracts or indefinite architecture-only loop. | Current claimed R11 slice then P5/P17/P20 dependency order |
@@ -761,3 +761,52 @@ delivery-confirmed or unknown states stay distinct; never claim guaranteed inbox
 Email is not an external tamper-proof audit anchor. No secret enters a notification.
 Do not wait for e-mail success before urgent protective action. This audit sends no mail
 and creates no external account; actual setup/delivery remains explicit unfinished work.
+
+
+### Later 2026-10-21 — Residual items16–38 and measured comparison
+
+The user supplied only16–38 in this follow-up. Preserve those23 references without
+inventing1–15 or declaring the shared original179 requirements complete. They reuse:
+16→Cmp2/B2/C7;17→Cmp3/B2/C7;18→Cmp10/C8;19→Cmp5/C1/C7;
+20→Cmp6/B5/C6;21→Cmp4/C2;22→Cmp1/C3;23→A1/D11/D16;
+24→B4/C4/Cmp9;25→A2/B3/Cmp9;26→Cmp1/B1/B6/D16;
+27→Cmp1/Cmp11/Cmp12/B1;28→Cmp2/B5/C6;29→Cmp5/C4;
+30→Cmp12/C10/D15;31→Cmp8/C7/B5;32→Cmp7/C5/B6;
+33→Cmp10/C8/D13;34→Cmp11;35→A3/D11/A1;
+36→D12/B1/B6/Cmp1/Cmp12;37→D16/A1/A3;38→A1/A2/D11/D13/D16.
+The same phase owners and acceptance boundaries above apply; exact original requirement
+references and source pins are in latest-residual16-38-alias-review-v2.json in the existing
+user-advice cache. A requirements mapping is not proof that the runtime feature exists.
+
+Item18 does not prohibit delegated learning. Within human ceilings, the bot may
+AUTOMATICALLY adjust its working limits and rule parameters through the already
+approved measured evidence, validation, small steps/cooldowns, rollback, audit and user
+freeze policy. A proposed number alone never activates a change. Human-only
+risk.limits/promo ownership and actual AI/SYSTEM loader refusals stay intact; no new
+human confirmation is required for each permitted adjustment. The prior cache D18
+"tighten only" shorthand describes hard-ceiling authority and current downward brakes;
+it must not override the user's later delegated working-policy amendments.
+
+Items17 and25 retain explicit unknown/protection-confirmation intervals, late/partial
+fills, exchange-side protection and independently verified off-router e-mail/outage
+notification. A local stop, a queue entry or a delivery promise cannot substitute for
+observed state. Items35–38 use existing narrow operational deliverables, separate
+engineering/economic scorecards, one clear next step and honest unfinished gates;
+no added layer or compulsory trading activity follows from their restatement.
+
+The user's Freqtrade/Hummingbot comparison is a set of hypotheses to measure, not an
+accepted claim that this project is smarter. Official [Freqtrade backtesting](https://www.freqtrade.io/en/stable/backtesting/)
+and [Hyperopt](https://www.freqtrade.io/en/stable/hyperopt/) document reusable research
+capabilities, while its [lookahead analysis](https://www.freqtrade.io/en/stable/lookahead-analysis/)
+helps detect one class of research leakage. Official [Hummingbot strategies](https://hummingbot.org/strategies/)
+and [connectors](https://hummingbot.org/connectors/) document reusable strategy/execution
+components and venue connections. Their scope is broader than one slogan; neither
+those features nor our additional roles prove superior reliability, net profit or edge.
+
+Existing P12–17 work should reuse reproducible experiment/search history and compare
+matched available data, fill/cost assumptions, capital/risk, out-of-sample results and
+time/cost to obtain evidence. P5 should verify owned order/partial-fill/cancel/protection/
+restart behavior against explicit invariants. Evaluate suitable mature tools before
+rebuilding a component, including integration/maintenance costs and license compatibility;
+this is not an installation, code-copy, new dependency or framework replacement decision.
+Stop counts, brain counts, document volume and technical GREEN are not superiority metrics.

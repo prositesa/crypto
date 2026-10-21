@@ -1,0 +1,159 @@
+{
+  "schema_version": 1,
+  "scope": "Read-only local diagnostic of the exact saved probe scripts and receipts. No router request or signal executed.",
+  "conclusion": {
+    "surviving_provider_descendants": "POSSIBLE_NOT_OBSERVED",
+    "provider_probe_child_pids_logged": [],
+    "cause_of_router_slowness": "NOT_ESTABLISHED",
+    "basis": "Some earlier probe subprocesses had no separate process group or descendant cleanup, but neither their scripts nor timeout receipts establish a surviving descendant. Several router delays predate the Grok attempt."
+  },
+  "observed_timeline": [
+    {
+      "at_utc": "2026-10-21T18:40:30.684555Z",
+      "receipt": ".cache/ai-tools/dsh-account-router-20261021/router-readonly-facts.json",
+      "result": "Router JSON returned successfully. /usr/bin/node --version and /usr/bin/npm --version each recorded TimeoutExpired from an 8-second helper; Python3.14.8 --version succeeded.",
+      "boundary": "The helper continued after handling those exceptions. No child PID, process-group ID or descendant census was saved."
+    },
+    {
+      "at_utc": "2026-10-21T18:42:16.422137Z",
+      "receipt": ".cache/ai-tools/dsh-account-router-20261021/router-brains-readonly-inventory.json",
+      "result": "SSH outer timeout at 85 seconds; no process identity saved."
+    },
+    {
+      "at_utc": "2026-10-21T18:45:02.078960Z",
+      "receipt": ".cache/ai-tools/dsh-account-router-20261021/router-brains-file-presence.json",
+      "result": "SSH exit255/banner-exchange timeout; no remote provider execution proved."
+    },
+    {
+      "at_utc": "2026-10-21T19:14:58.026757Z",
+      "receipt": ".cache/ai-tools/provider-subscription-audit-20261021/router-presence-before-install.json",
+      "result": "SSH outer timeout50s. The requested remote script included Grok --version timeout10s, but no startup marker, partial output or child PID was retained.",
+      "boundary": "It is unknown whether this remote command reached the Grok call."
+    },
+    {
+      "at_utc": "2026-10-21T19:17:15.969017Z",
+      "receipt": ".cache/ai-tools/provider-subscription-audit-20261021/router-presence-files-only.json",
+      "result": "File-only probe logged remote Python PID15298 and completed exit0; provider_commands=0."
+    },
+    {
+      "at_utc": "2026-10-21T19:41:46.737481Z",
+      "receipt": ".cache/ai-tools/provider-subscription-audit-20261021/router-install-readback.json",
+      "result": "After64.838s remote Python returned FileNotFoundError for the deployed installer path; it never reached exec --check-installed.",
+      "boundary": "This proves installer absence at that read, not perpetual absence or payload rollback."
+    },
+    {
+      "at_utc": "2026-10-21T19:49:00.544229Z",
+      "receipt": ".cache/ai-tools/provider-subscription-audit-20261021/router-post-timeout-files-resources.json",
+      "result": "55-second outer timeout, empty partial_stdout, UNKNOWN_REMOTE_STATUS; no resource/process facts obtained."
+    }
+  ],
+  "exact_logged_pids": [
+    {
+      "pid": 15298,
+      "namespace": "router/container",
+      "role": "File-only remote Python probe",
+      "receipt": ".cache/ai-tools/provider-subscription-audit-20261021/router-presence-files-only.json",
+      "status": "Completed exit0",
+      "warning": "Not a provider child. No original process start-time ticks were recorded, so a later process with this numeric PID could be unrelated."
+    },
+    {
+      "pid": 39240,
+      "namespace": "Windows laptop win-naji",
+      "role": "pythonw.exe synchronizer lock holder",
+      "receipt": ".cache/ai-tools/provider-subscription-audit-20261021/sync-progress-195022.json",
+      "warning": "Local lock PID, not router process identity; do not treat as a cleanup candidate."
+    },
+    {
+      "pid": 12345,
+      "namespace": "synthetic unit-test mock",
+      "role": "Old installer test fixture value",
+      "warning": "Not an observed OS process."
+    }
+  ],
+  "source_review": [
+    {
+      "path": ".cache/ai-tools/provider-subscription-audit-20261021/router_presence.py",
+      "lines": [
+        26,
+        34
+      ],
+      "finding": "Inner Grok subprocess.run uses capture_output and timeout10 without start_new_session or killpg. Outer Windows SSH subprocess.run timeout50 has no explicit remote group cleanup or PID/start marker."
+    },
+    {
+      "path": ".cache/ai-tools/dsh-account-router-20261021/inspect_router.py",
+      "lines": [
+        13,
+        20
+      ],
+      "finding": "Version helper uses subprocess.run timeout8 and catches timeout; it does not record PID or target descendant process groups."
+    },
+    {
+      "path": ".cache/ai-tools/provider-subscription-audit-20261021/router_presence_files.py",
+      "lines": [
+        12,
+        22
+      ],
+      "finding": "Records its own PID and completion, invokes no provider."
+    },
+    {
+      "path": "scripts/sync_state.py",
+      "lines": [
+        437,
+        448
+      ],
+      "finding": "Local subprocess timeout is reported as failure, not proof of remote process termination."
+    },
+    {
+      "path": "scripts/sync_state.py",
+      "lines": [
+        3251,
+        3276
+      ],
+      "finding": "Deploy rollback restores/removes the deployed entry file. It does not itself inspect or roll back an installer's independently published payload. Do not equate a rolled-back installer script with known payload state."
+    }
+  ],
+  "python_timeout_semantics": {
+    "source": "https://github.com/python/cpython/blob/v3.14.8/Lib/subprocess.py#L555",
+    "git_blob_sha": "1ff47af3dde7532950f876977e1b9962e57056dc",
+    "detail": "CPython3.14.8 subprocess.run kills the immediate child after TimeoutExpired. POSIX then waits for that child; the additional communicate call is Windows-only. It does not kill a descendant group by default.",
+    "correction": "An inherited-pipe post-kill communicate hang is not established for the inner Linux Grok call. Windows SSH wrapper cleanup and remote lifetime are distinct issues."
+  },
+  "recommended_next_read_only_check": {
+    "execution": "Recommendation only; not performed. Wait for the existing in-flight operation to finish and connectivity to recover; do not start provider binaries or repeat overlapping SSH probes.",
+    "process_inventory": "One bounded metadata-only /proc snapshot for the trader UID. Report numeric PID, PPID, PGID, SID, kernel start-time ticks, state, executable identity and minimal resource counters only for known provider executables and their parent chain.",
+    "identity_tuple": [
+      "container boot ID or equivalent namespace context",
+      "UID",
+      "PID",
+      "/proc/PID/stat start-time ticks",
+      "resolved executable path/device/inode",
+      "PPID/PGID/SID"
+    ],
+    "known_executables_to_classify": [
+      "/home/trader/.local/lib/node_modules/@xai-official/grok/bin/grok-native",
+      "/home/trader/.grok/bin/grok-1.0.52",
+      "/usr/bin/node",
+      "/usr/local/bin/python3"
+    ],
+    "do_not_read": [
+      "/proc/PID/environ",
+      "/proc/PID/cmdline",
+      "provider authentication/config files",
+      "process file-descriptor contents",
+      "conversation histories"
+    ],
+    "output_boundary": "No raw command lines or environments. Do not infer a matching executable is our --version probe; it may be a legitimate user session. PID15298 alone is insufficient because PID reuse was not pinned.",
+    "resource_context": "If available, read fixed load/memory/cgroup current/max/events and pressure counters with explicit missing/error status. Old memory figures or timeout-only receipts do not prove current memory/CPU/IO pressure.",
+    "signals": "None. No PID, executable name, process group or synchronizer holder is authorized as a kill target by this diagnostic."
+  },
+  "future_probe_design": {
+    "detail": "Before any separately authorized future provider check, log a fixed probe ID, UTC, parent PID/start-time identity and the spawned child PID/PGID/SID immediately; use the existing reviewed bounded live-drain/process-group runner with a disposable application/cache context. Never record credential-bearing argv/env. SSH timeout still means UNKNOWN_REMOTE_STATUS."
+  },
+  "actions_taken": {
+    "router_calls": 0,
+    "provider_commands": 0,
+    "signals": 0,
+    "source_edits": 0,
+    "credential_files_read": 0
+  }
+}

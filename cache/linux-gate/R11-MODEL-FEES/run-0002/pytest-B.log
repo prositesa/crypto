@@ -1,0 +1,809 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/ctl/test_paper_fee_wiring.py tests/unit/ctl/test_stage_a_wiring.py tests/unit/ctl/test_paper_config_wiring.py
+FFFFFFFFF.FFFFFFFF.F...........F........................................ [ 43%]
+........................................................................ [ 87%]
+.....................                                                    [100%]
+=================================== FAILURES ===================================
+___ test_genuine_configured_entry_preserves_original_no_double_debit_oracles ___
+
+    def test_genuine_configured_entry_preserves_original_no_double_debit_oracles() -> None:
+        runtime = _runtime()
+        repository, owner = runtime.clock_bundle.repository, runtime.configuration
+        assert owner is not None
+        original_genesis = runtime.account.capture()
+        assert original_genesis is not None
+        child = repository._capture_root().books[RiskBook.PAPER].virtual
+>       case = _configured_case(runtime)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/ctl/test_paper_fee_wiring.py:127: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+runtime = VirtualAccountRuntime(clock_bundle=<trader.admin.ctl.clock_service.BinanceClockBundle object at 0x765ec3abea50>, accou...ection_stable=True, usable_membership_stable=True, state_reasons_stable=True, uncertainty_bounds_ns=(591169, 591169))))
+
+    def _configured_case(runtime: native.VirtualAccountRuntime) -> FamilyCase:
+        """Bind original owner facts after retiming ONLY the known synthetic fixture."""
+        repository = runtime.clock_bundle.repository
+        owner = runtime.configuration
+        assert owner is not None
+        activation = owner.capture().activation
+        assert activation is not None
+        account = runtime.account.account(RiskBook.PAPER, VenueId.BINANCE)
+        assert account is not None
+        assert account.positions == ()
+        assert account.working_entries == ()
+        original_t = activation.final_time.activation_utc_ns
+        decision_now = -(-max(account.as_of_utc_ns, original_t) // NS_PER_MS) * NS_PER_MS
+        case = retimed_entry_case(_case(), now_utc_ns=decision_now)
+        snapshot = repository.read(RiskBook.PAPER)
+        assert snapshot is not None
+        actual_state = next(state for state in snapshot.states if state.scope == case[3].scope)
+        fees: list[FeeRates] = []
+        for original in case[1].fees:
+            selected = owner.fee_rates(original.key)
+>           assert selected is not None
+E           assert None is not None
+
+tests/unit/ctl/test_paper_fee_wiring.py:73: AssertionError
+_ test_fee_source_retains_original_t_and_detached_values_without_clock_or_loader_reads _
+
+    def test_fee_source_retains_original_t_and_detached_values_without_clock_or_loader_reads() -> None:
+        runtime = _runtime()
+        owner = runtime.configuration
+        assert owner is not None
+        original = owner.capture()
+        assert original.activation is not None
+        before = runtime.clock_bundle.repository._capture_root()
+        with prior._no_new_loader_or_clock_reads():
+            first, second = owner.fee_rates(BTC), owner.fee_rates(BTC)
+>       assert first is not None
+E       assert None is not None
+
+tests/unit/ctl/test_paper_fee_wiring.py:189: AssertionError
+______ test_native_book_cannot_omit_pair_to_reenter_legacy_fee_semantics _______
+
+    def test_native_book_cannot_omit_pair_to_reenter_legacy_fee_semantics() -> None:
+        runtime = _runtime()
+        repository = runtime.clock_bundle.repository
+>       legacy = _legacy(_configured_case(runtime))
+                         ^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/ctl/test_paper_fee_wiring.py:212: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+runtime = VirtualAccountRuntime(clock_bundle=<trader.admin.ctl.clock_service.BinanceClockBundle object at 0x765ec730da90>, accou...ection_stable=True, usable_membership_stable=True, state_reasons_stable=True, uncertainty_bounds_ns=(564712, 564712))))
+
+    def _configured_case(runtime: native.VirtualAccountRuntime) -> FamilyCase:
+        """Bind original owner facts after retiming ONLY the known synthetic fixture."""
+        repository = runtime.clock_bundle.repository
+        owner = runtime.configuration
+        assert owner is not None
+        activation = owner.capture().activation
+        assert activation is not None
+        account = runtime.account.account(RiskBook.PAPER, VenueId.BINANCE)
+        assert account is not None
+        assert account.positions == ()
+        assert account.working_entries == ()
+        original_t = activation.final_time.activation_utc_ns
+        decision_now = -(-max(account.as_of_utc_ns, original_t) // NS_PER_MS) * NS_PER_MS
+        case = retimed_entry_case(_case(), now_utc_ns=decision_now)
+        snapshot = repository.read(RiskBook.PAPER)
+        assert snapshot is not None
+        actual_state = next(state for state in snapshot.states if state.scope == case[3].scope)
+        fees: list[FeeRates] = []
+        for original in case[1].fees:
+            selected = owner.fee_rates(original.key)
+>           assert selected is not None
+E           assert None is not None
+
+tests/unit/ctl/test_paper_fee_wiring.py:73: AssertionError
+__ test_real_configuration_close_refuses_prepared_model_without_falling_back ___
+
+    def test_real_configuration_close_refuses_prepared_model_without_falling_back() -> None:
+        runtime = _runtime()
+        owner = runtime.configuration
+        assert owner is not None
+        repository = runtime.clock_bundle.repository
+>       case = _configured_case(runtime)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/ctl/test_paper_fee_wiring.py:225: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+runtime = VirtualAccountRuntime(clock_bundle=<trader.admin.ctl.clock_service.BinanceClockBundle object at 0x765ec3b369e0>, accou...ection_stable=True, usable_membership_stable=True, state_reasons_stable=True, uncertainty_bounds_ns=(562251, 562251))))
+
+    def _configured_case(runtime: native.VirtualAccountRuntime) -> FamilyCase:
+        """Bind original owner facts after retiming ONLY the known synthetic fixture."""
+        repository = runtime.clock_bundle.repository
+        owner = runtime.configuration
+        assert owner is not None
+        activation = owner.capture().activation
+        assert activation is not None
+        account = runtime.account.account(RiskBook.PAPER, VenueId.BINANCE)
+        assert account is not None
+        assert account.positions == ()
+        assert account.working_entries == ()
+        original_t = activation.final_time.activation_utc_ns
+        decision_now = -(-max(account.as_of_utc_ns, original_t) // NS_PER_MS) * NS_PER_MS
+        case = retimed_entry_case(_case(), now_utc_ns=decision_now)
+        snapshot = repository.read(RiskBook.PAPER)
+        assert snapshot is not None
+        actual_state = next(state for state in snapshot.states if state.scope == case[3].scope)
+        fees: list[FeeRates] = []
+        for original in case[1].fees:
+            selected = owner.fee_rates(original.key)
+>           assert selected is not None
+E           assert None is not None
+
+tests/unit/ctl/test_paper_fee_wiring.py:73: AssertionError
+_________ test_known_duplicate_is_returned_before_closed_model_checks __________
+
+    def test_known_duplicate_is_returned_before_closed_model_checks() -> None:
+        runtime = _runtime()
+        owner = runtime.configuration
+        assert owner is not None
+        repository = runtime.clock_bundle.repository
+>       unit = _unit(repository, _configured_case(runtime))
+                                 ^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/ctl/test_paper_fee_wiring.py:237: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+runtime = VirtualAccountRuntime(clock_bundle=<trader.admin.ctl.clock_service.BinanceClockBundle object at 0x765ec4124050>, accou...ection_stable=True, usable_membership_stable=True, state_reasons_stable=True, uncertainty_bounds_ns=(568402, 568402))))
+
+    def _configured_case(runtime: native.VirtualAccountRuntime) -> FamilyCase:
+        """Bind original owner facts after retiming ONLY the known synthetic fixture."""
+        repository = runtime.clock_bundle.repository
+        owner = runtime.configuration
+        assert owner is not None
+        activation = owner.capture().activation
+        assert activation is not None
+        account = runtime.account.account(RiskBook.PAPER, VenueId.BINANCE)
+        assert account is not None
+        assert account.positions == ()
+        assert account.working_entries == ()
+        original_t = activation.final_time.activation_utc_ns
+        decision_now = -(-max(account.as_of_utc_ns, original_t) // NS_PER_MS) * NS_PER_MS
+        case = retimed_entry_case(_case(), now_utc_ns=decision_now)
+        snapshot = repository.read(RiskBook.PAPER)
+        assert snapshot is not None
+        actual_state = next(state for state in snapshot.states if state.scope == case[3].scope)
+        fees: list[FeeRates] = []
+        for original in case[1].fees:
+            selected = owner.fee_rates(original.key)
+>           assert selected is not None
+E           assert None is not None
+
+tests/unit/ctl/test_paper_fee_wiring.py:73: AssertionError
+__ test_public_copy_of_genuine_model_cannot_create_generic_repository_source ___
+
+    def test_public_copy_of_genuine_model_cannot_create_generic_repository_source() -> None:
+        runtime = _runtime()
+>       modeled = _configured_case(runtime)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/ctl/test_paper_fee_wiring.py:253: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+runtime = VirtualAccountRuntime(clock_bundle=<trader.admin.ctl.clock_service.BinanceClockBundle object at 0x765ec3be6330>, accou...ection_stable=True, usable_membership_stable=True, state_reasons_stable=True, uncertainty_bounds_ns=(562693, 562693))))
+
+    def _configured_case(runtime: native.VirtualAccountRuntime) -> FamilyCase:
+        """Bind original owner facts after retiming ONLY the known synthetic fixture."""
+        repository = runtime.clock_bundle.repository
+        owner = runtime.configuration
+        assert owner is not None
+        activation = owner.capture().activation
+        assert activation is not None
+        account = runtime.account.account(RiskBook.PAPER, VenueId.BINANCE)
+        assert account is not None
+        assert account.positions == ()
+        assert account.working_entries == ()
+        original_t = activation.final_time.activation_utc_ns
+        decision_now = -(-max(account.as_of_utc_ns, original_t) // NS_PER_MS) * NS_PER_MS
+        case = retimed_entry_case(_case(), now_utc_ns=decision_now)
+        snapshot = repository.read(RiskBook.PAPER)
+        assert snapshot is not None
+        actual_state = next(state for state in snapshot.states if state.scope == case[3].scope)
+        fees: list[FeeRates] = []
+        for original in case[1].fees:
+            selected = owner.fee_rates(original.key)
+>           assert selected is not None
+E           assert None is not None
+
+tests/unit/ctl/test_paper_fee_wiring.py:73: AssertionError
+_ test_financially_verified_public_model_must_match_complete_actual_active_source[original-time] _
+
+change = 'original-time'
+
+    @pytest.mark.parametrize("change", ["original-time", "selection-origin"])
+    def test_financially_verified_public_model_must_match_complete_actual_active_source(
+        change: str,
+    ) -> None:
+        runtime = _runtime()
+>       case = _configured_case(runtime)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/ctl/test_paper_fee_wiring.py:272: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+runtime = VirtualAccountRuntime(clock_bundle=<trader.admin.ctl.clock_service.BinanceClockBundle object at 0x765ec3bd9bf0>, accou...ection_stable=True, usable_membership_stable=True, state_reasons_stable=True, uncertainty_bounds_ns=(580584, 580584))))
+
+    def _configured_case(runtime: native.VirtualAccountRuntime) -> FamilyCase:
+        """Bind original owner facts after retiming ONLY the known synthetic fixture."""
+        repository = runtime.clock_bundle.repository
+        owner = runtime.configuration
+        assert owner is not None
+        activation = owner.capture().activation
+        assert activation is not None
+        account = runtime.account.account(RiskBook.PAPER, VenueId.BINANCE)
+        assert account is not None
+        assert account.positions == ()
+        assert account.working_entries == ()
+        original_t = activation.final_time.activation_utc_ns
+        decision_now = -(-max(account.as_of_utc_ns, original_t) // NS_PER_MS) * NS_PER_MS
+        case = retimed_entry_case(_case(), now_utc_ns=decision_now)
+        snapshot = repository.read(RiskBook.PAPER)
+        assert snapshot is not None
+        actual_state = next(state for state in snapshot.states if state.scope == case[3].scope)
+        fees: list[FeeRates] = []
+        for original in case[1].fees:
+            selected = owner.fee_rates(original.key)
+>           assert selected is not None
+E           assert None is not None
+
+tests/unit/ctl/test_paper_fee_wiring.py:73: AssertionError
+_ test_financially_verified_public_model_must_match_complete_actual_active_source[selection-origin] _
+
+change = 'selection-origin'
+
+    @pytest.mark.parametrize("change", ["original-time", "selection-origin"])
+    def test_financially_verified_public_model_must_match_complete_actual_active_source(
+        change: str,
+    ) -> None:
+        runtime = _runtime()
+>       case = _configured_case(runtime)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/ctl/test_paper_fee_wiring.py:272: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+runtime = VirtualAccountRuntime(clock_bundle=<trader.admin.ctl.clock_service.BinanceClockBundle object at 0x765ec3bdb680>, accou...ection_stable=True, usable_membership_stable=True, state_reasons_stable=True, uncertainty_bounds_ns=(564921, 564921))))
+
+    def _configured_case(runtime: native.VirtualAccountRuntime) -> FamilyCase:
+        """Bind original owner facts after retiming ONLY the known synthetic fixture."""
+        repository = runtime.clock_bundle.repository
+        owner = runtime.configuration
+        assert owner is not None
+        activation = owner.capture().activation
+        assert activation is not None
+        account = runtime.account.account(RiskBook.PAPER, VenueId.BINANCE)
+        assert account is not None
+        assert account.positions == ()
+        assert account.working_entries == ()
+        original_t = activation.final_time.activation_utc_ns
+        decision_now = -(-max(account.as_of_utc_ns, original_t) // NS_PER_MS) * NS_PER_MS
+        case = retimed_entry_case(_case(), now_utc_ns=decision_now)
+        snapshot = repository.read(RiskBook.PAPER)
+        assert snapshot is not None
+        actual_state = next(state for state in snapshot.states if state.scope == case[3].scope)
+        fees: list[FeeRates] = []
+        for original in case[1].fees:
+            selected = owner.fee_rates(original.key)
+>           assert selected is not None
+E           assert None is not None
+
+tests/unit/ctl/test_paper_fee_wiring.py:73: AssertionError
+_____ test_real_close_during_prepare_preserves_winning_root_without_rebase _____
+
+    def test_real_close_during_prepare_preserves_winning_root_without_rebase() -> None:
+        runtime = _runtime()
+        owner = runtime.configuration
+        assert owner is not None
+        repository = runtime.clock_bundle.repository
+>       unit = _unit(repository, _configured_case(runtime))
+                                 ^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/ctl/test_paper_fee_wiring.py:306: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+runtime = VirtualAccountRuntime(clock_bundle=<trader.admin.ctl.clock_service.BinanceClockBundle object at 0x765ec275cb50>, accou...ection_stable=True, usable_membership_stable=True, state_reasons_stable=True, uncertainty_bounds_ns=(571912, 571912))))
+
+    def _configured_case(runtime: native.VirtualAccountRuntime) -> FamilyCase:
+        """Bind original owner facts after retiming ONLY the known synthetic fixture."""
+        repository = runtime.clock_bundle.repository
+        owner = runtime.configuration
+        assert owner is not None
+        activation = owner.capture().activation
+        assert activation is not None
+        account = runtime.account.account(RiskBook.PAPER, VenueId.BINANCE)
+        assert account is not None
+        assert account.positions == ()
+        assert account.working_entries == ()
+        original_t = activation.final_time.activation_utc_ns
+        decision_now = -(-max(account.as_of_utc_ns, original_t) // NS_PER_MS) * NS_PER_MS
+        case = retimed_entry_case(_case(), now_utc_ns=decision_now)
+        snapshot = repository.read(RiskBook.PAPER)
+        assert snapshot is not None
+        actual_state = next(state for state in snapshot.states if state.scope == case[3].scope)
+        fees: list[FeeRates] = []
+        for original in case[1].fees:
+            selected = owner.fee_rates(original.key)
+>           assert selected is not None
+E           assert None is not None
+
+tests/unit/ctl/test_paper_fee_wiring.py:73: AssertionError
+_ test_actual_private_fee_original_mutation_cannot_publish[before-check-scalar] _
+
+attack = 'scalar', timing = 'before-check'
+
+    @pytest.mark.parametrize("attack", ["scalar", "association"])
+    @pytest.mark.parametrize("timing", ["before-check", "after-original-held-check"])
+    def test_actual_private_fee_original_mutation_cannot_publish(attack: str, timing: str) -> None:
+        runtime = _runtime()
+        owner = runtime.configuration
+        assert owner is not None
+        repository = runtime.clock_bundle.repository
+>       case = _configured_case(runtime)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/ctl/test_paper_fee_wiring.py:391: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+runtime = VirtualAccountRuntime(clock_bundle=<trader.admin.ctl.clock_service.BinanceClockBundle object at 0x765ec3a3a210>, accou...ection_stable=True, usable_membership_stable=True, state_reasons_stable=True, uncertainty_bounds_ns=(566176, 566176))))
+
+    def _configured_case(runtime: native.VirtualAccountRuntime) -> FamilyCase:
+        """Bind original owner facts after retiming ONLY the known synthetic fixture."""
+        repository = runtime.clock_bundle.repository
+        owner = runtime.configuration
+        assert owner is not None
+        activation = owner.capture().activation
+        assert activation is not None
+        account = runtime.account.account(RiskBook.PAPER, VenueId.BINANCE)
+        assert account is not None
+        assert account.positions == ()
+        assert account.working_entries == ()
+        original_t = activation.final_time.activation_utc_ns
+        decision_now = -(-max(account.as_of_utc_ns, original_t) // NS_PER_MS) * NS_PER_MS
+        case = retimed_entry_case(_case(), now_utc_ns=decision_now)
+        snapshot = repository.read(RiskBook.PAPER)
+        assert snapshot is not None
+        actual_state = next(state for state in snapshot.states if state.scope == case[3].scope)
+        fees: list[FeeRates] = []
+        for original in case[1].fees:
+            selected = owner.fee_rates(original.key)
+>           assert selected is not None
+E           assert None is not None
+
+tests/unit/ctl/test_paper_fee_wiring.py:73: AssertionError
+_ test_actual_private_fee_original_mutation_cannot_publish[before-check-association] _
+
+attack = 'association', timing = 'before-check'
+
+    @pytest.mark.parametrize("attack", ["scalar", "association"])
+    @pytest.mark.parametrize("timing", ["before-check", "after-original-held-check"])
+    def test_actual_private_fee_original_mutation_cannot_publish(attack: str, timing: str) -> None:
+        runtime = _runtime()
+        owner = runtime.configuration
+        assert owner is not None
+        repository = runtime.clock_bundle.repository
+>       case = _configured_case(runtime)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/ctl/test_paper_fee_wiring.py:391: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+runtime = VirtualAccountRuntime(clock_bundle=<trader.admin.ctl.clock_service.BinanceClockBundle object at 0x765ec3ea1400>, accou...ection_stable=True, usable_membership_stable=True, state_reasons_stable=True, uncertainty_bounds_ns=(569139, 569140))))
+
+    def _configured_case(runtime: native.VirtualAccountRuntime) -> FamilyCase:
+        """Bind original owner facts after retiming ONLY the known synthetic fixture."""
+        repository = runtime.clock_bundle.repository
+        owner = runtime.configuration
+        assert owner is not None
+        activation = owner.capture().activation
+        assert activation is not None
+        account = runtime.account.account(RiskBook.PAPER, VenueId.BINANCE)
+        assert account is not None
+        assert account.positions == ()
+        assert account.working_entries == ()
+        original_t = activation.final_time.activation_utc_ns
+        decision_now = -(-max(account.as_of_utc_ns, original_t) // NS_PER_MS) * NS_PER_MS
+        case = retimed_entry_case(_case(), now_utc_ns=decision_now)
+        snapshot = repository.read(RiskBook.PAPER)
+        assert snapshot is not None
+        actual_state = next(state for state in snapshot.states if state.scope == case[3].scope)
+        fees: list[FeeRates] = []
+        for original in case[1].fees:
+            selected = owner.fee_rates(original.key)
+>           assert selected is not None
+E           assert None is not None
+
+tests/unit/ctl/test_paper_fee_wiring.py:73: AssertionError
+_ test_actual_private_fee_original_mutation_cannot_publish[after-original-held-check-scalar] _
+
+attack = 'scalar', timing = 'after-original-held-check'
+
+    @pytest.mark.parametrize("attack", ["scalar", "association"])
+    @pytest.mark.parametrize("timing", ["before-check", "after-original-held-check"])
+    def test_actual_private_fee_original_mutation_cannot_publish(attack: str, timing: str) -> None:
+        runtime = _runtime()
+        owner = runtime.configuration
+        assert owner is not None
+        repository = runtime.clock_bundle.repository
+>       case = _configured_case(runtime)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/ctl/test_paper_fee_wiring.py:391: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+runtime = VirtualAccountRuntime(clock_bundle=<trader.admin.ctl.clock_service.BinanceClockBundle object at 0x765ec280d0f0>, accou...ection_stable=True, usable_membership_stable=True, state_reasons_stable=True, uncertainty_bounds_ns=(563621, 563621))))
+
+    def _configured_case(runtime: native.VirtualAccountRuntime) -> FamilyCase:
+        """Bind original owner facts after retiming ONLY the known synthetic fixture."""
+        repository = runtime.clock_bundle.repository
+        owner = runtime.configuration
+        assert owner is not None
+        activation = owner.capture().activation
+        assert activation is not None
+        account = runtime.account.account(RiskBook.PAPER, VenueId.BINANCE)
+        assert account is not None
+        assert account.positions == ()
+        assert account.working_entries == ()
+        original_t = activation.final_time.activation_utc_ns
+        decision_now = -(-max(account.as_of_utc_ns, original_t) // NS_PER_MS) * NS_PER_MS
+        case = retimed_entry_case(_case(), now_utc_ns=decision_now)
+        snapshot = repository.read(RiskBook.PAPER)
+        assert snapshot is not None
+        actual_state = next(state for state in snapshot.states if state.scope == case[3].scope)
+        fees: list[FeeRates] = []
+        for original in case[1].fees:
+            selected = owner.fee_rates(original.key)
+>           assert selected is not None
+E           assert None is not None
+
+tests/unit/ctl/test_paper_fee_wiring.py:73: AssertionError
+_ test_actual_private_fee_original_mutation_cannot_publish[after-original-held-check-association] _
+
+attack = 'association', timing = 'after-original-held-check'
+
+    @pytest.mark.parametrize("attack", ["scalar", "association"])
+    @pytest.mark.parametrize("timing", ["before-check", "after-original-held-check"])
+    def test_actual_private_fee_original_mutation_cannot_publish(attack: str, timing: str) -> None:
+        runtime = _runtime()
+        owner = runtime.configuration
+        assert owner is not None
+        repository = runtime.clock_bundle.repository
+>       case = _configured_case(runtime)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/ctl/test_paper_fee_wiring.py:391: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+runtime = VirtualAccountRuntime(clock_bundle=<trader.admin.ctl.clock_service.BinanceClockBundle object at 0x765ec3ed4130>, accou...ection_stable=True, usable_membership_stable=True, state_reasons_stable=True, uncertainty_bounds_ns=(567395, 567395))))
+
+    def _configured_case(runtime: native.VirtualAccountRuntime) -> FamilyCase:
+        """Bind original owner facts after retiming ONLY the known synthetic fixture."""
+        repository = runtime.clock_bundle.repository
+        owner = runtime.configuration
+        assert owner is not None
+        activation = owner.capture().activation
+        assert activation is not None
+        account = runtime.account.account(RiskBook.PAPER, VenueId.BINANCE)
+        assert account is not None
+        assert account.positions == ()
+        assert account.working_entries == ()
+        original_t = activation.final_time.activation_utc_ns
+        decision_now = -(-max(account.as_of_utc_ns, original_t) // NS_PER_MS) * NS_PER_MS
+        case = retimed_entry_case(_case(), now_utc_ns=decision_now)
+        snapshot = repository.read(RiskBook.PAPER)
+        assert snapshot is not None
+        actual_state = next(state for state in snapshot.states if state.scope == case[3].scope)
+        fees: list[FeeRates] = []
+        for original in case[1].fees:
+            selected = owner.fee_rates(original.key)
+>           assert selected is not None
+E           assert None is not None
+
+tests/unit/ctl/test_paper_fee_wiring.py:73: AssertionError
+_ test_held_fee_operations_ignore_no_class_or_classmethod_substitution[before-check-check-operation] _
+
+attack = 'check-operation', timing = 'before-check'
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x765ec3b35350>
+
+    @pytest.mark.parametrize("attack", ["check-operation", "current-classmethod"])
+    @pytest.mark.parametrize("timing", ["before-check", "after-original-held-check"])
+    def test_held_fee_operations_ignore_no_class_or_classmethod_substitution(
+        attack: str, timing: str, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        runtime = _runtime()
+        repository = runtime.clock_bundle.repository
+        owner = runtime.configuration
+        assert owner is not None
+>       unit = _unit(repository, _configured_case(runtime))
+                                 ^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/ctl/test_paper_fee_wiring.py:432: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+runtime = VirtualAccountRuntime(clock_bundle=<trader.admin.ctl.clock_service.BinanceClockBundle object at 0x765ec40b4940>, accou...ection_stable=True, usable_membership_stable=True, state_reasons_stable=True, uncertainty_bounds_ns=(577499, 577499))))
+
+    def _configured_case(runtime: native.VirtualAccountRuntime) -> FamilyCase:
+        """Bind original owner facts after retiming ONLY the known synthetic fixture."""
+        repository = runtime.clock_bundle.repository
+        owner = runtime.configuration
+        assert owner is not None
+        activation = owner.capture().activation
+        assert activation is not None
+        account = runtime.account.account(RiskBook.PAPER, VenueId.BINANCE)
+        assert account is not None
+        assert account.positions == ()
+        assert account.working_entries == ()
+        original_t = activation.final_time.activation_utc_ns
+        decision_now = -(-max(account.as_of_utc_ns, original_t) // NS_PER_MS) * NS_PER_MS
+        case = retimed_entry_case(_case(), now_utc_ns=decision_now)
+        snapshot = repository.read(RiskBook.PAPER)
+        assert snapshot is not None
+        actual_state = next(state for state in snapshot.states if state.scope == case[3].scope)
+        fees: list[FeeRates] = []
+        for original in case[1].fees:
+            selected = owner.fee_rates(original.key)
+>           assert selected is not None
+E           assert None is not None
+
+tests/unit/ctl/test_paper_fee_wiring.py:73: AssertionError
+_ test_held_fee_operations_ignore_no_class_or_classmethod_substitution[before-check-current-classmethod] _
+
+attack = 'current-classmethod', timing = 'before-check'
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x765ec3b35220>
+
+    @pytest.mark.parametrize("attack", ["check-operation", "current-classmethod"])
+    @pytest.mark.parametrize("timing", ["before-check", "after-original-held-check"])
+    def test_held_fee_operations_ignore_no_class_or_classmethod_substitution(
+        attack: str, timing: str, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        runtime = _runtime()
+        repository = runtime.clock_bundle.repository
+        owner = runtime.configuration
+        assert owner is not None
+>       unit = _unit(repository, _configured_case(runtime))
+                                 ^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/ctl/test_paper_fee_wiring.py:432: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+runtime = VirtualAccountRuntime(clock_bundle=<trader.admin.ctl.clock_service.BinanceClockBundle object at 0x765ec3a2f950>, accou...ection_stable=True, usable_membership_stable=True, state_reasons_stable=True, uncertainty_bounds_ns=(561305, 561305))))
+
+    def _configured_case(runtime: native.VirtualAccountRuntime) -> FamilyCase:
+        """Bind original owner facts after retiming ONLY the known synthetic fixture."""
+        repository = runtime.clock_bundle.repository
+        owner = runtime.configuration
+        assert owner is not None
+        activation = owner.capture().activation
+        assert activation is not None
+        account = runtime.account.account(RiskBook.PAPER, VenueId.BINANCE)
+        assert account is not None
+        assert account.positions == ()
+        assert account.working_entries == ()
+        original_t = activation.final_time.activation_utc_ns
+        decision_now = -(-max(account.as_of_utc_ns, original_t) // NS_PER_MS) * NS_PER_MS
+        case = retimed_entry_case(_case(), now_utc_ns=decision_now)
+        snapshot = repository.read(RiskBook.PAPER)
+        assert snapshot is not None
+        actual_state = next(state for state in snapshot.states if state.scope == case[3].scope)
+        fees: list[FeeRates] = []
+        for original in case[1].fees:
+            selected = owner.fee_rates(original.key)
+>           assert selected is not None
+E           assert None is not None
+
+tests/unit/ctl/test_paper_fee_wiring.py:73: AssertionError
+_ test_held_fee_operations_ignore_no_class_or_classmethod_substitution[after-original-held-check-check-operation] _
+
+attack = 'check-operation', timing = 'after-original-held-check'
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x765ec3be5a30>
+
+    @pytest.mark.parametrize("attack", ["check-operation", "current-classmethod"])
+    @pytest.mark.parametrize("timing", ["before-check", "after-original-held-check"])
+    def test_held_fee_operations_ignore_no_class_or_classmethod_substitution(
+        attack: str, timing: str, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        runtime = _runtime()
+        repository = runtime.clock_bundle.repository
+        owner = runtime.configuration
+        assert owner is not None
+>       unit = _unit(repository, _configured_case(runtime))
+                                 ^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/ctl/test_paper_fee_wiring.py:432: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+runtime = VirtualAccountRuntime(clock_bundle=<trader.admin.ctl.clock_service.BinanceClockBundle object at 0x765ec2798d10>, accou...ection_stable=True, usable_membership_stable=True, state_reasons_stable=True, uncertainty_bounds_ns=(561738, 561738))))
+
+    def _configured_case(runtime: native.VirtualAccountRuntime) -> FamilyCase:
+        """Bind original owner facts after retiming ONLY the known synthetic fixture."""
+        repository = runtime.clock_bundle.repository
+        owner = runtime.configuration
+        assert owner is not None
+        activation = owner.capture().activation
+        assert activation is not None
+        account = runtime.account.account(RiskBook.PAPER, VenueId.BINANCE)
+        assert account is not None
+        assert account.positions == ()
+        assert account.working_entries == ()
+        original_t = activation.final_time.activation_utc_ns
+        decision_now = -(-max(account.as_of_utc_ns, original_t) // NS_PER_MS) * NS_PER_MS
+        case = retimed_entry_case(_case(), now_utc_ns=decision_now)
+        snapshot = repository.read(RiskBook.PAPER)
+        assert snapshot is not None
+        actual_state = next(state for state in snapshot.states if state.scope == case[3].scope)
+        fees: list[FeeRates] = []
+        for original in case[1].fees:
+            selected = owner.fee_rates(original.key)
+>           assert selected is not None
+E           assert None is not None
+
+tests/unit/ctl/test_paper_fee_wiring.py:73: AssertionError
+_ test_held_fee_operations_ignore_no_class_or_classmethod_substitution[after-original-held-check-current-classmethod] _
+
+attack = 'current-classmethod', timing = 'after-original-held-check'
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x765ec3acfce0>
+
+    @pytest.mark.parametrize("attack", ["check-operation", "current-classmethod"])
+    @pytest.mark.parametrize("timing", ["before-check", "after-original-held-check"])
+    def test_held_fee_operations_ignore_no_class_or_classmethod_substitution(
+        attack: str, timing: str, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        runtime = _runtime()
+        repository = runtime.clock_bundle.repository
+        owner = runtime.configuration
+        assert owner is not None
+>       unit = _unit(repository, _configured_case(runtime))
+                                 ^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/ctl/test_paper_fee_wiring.py:432: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+runtime = VirtualAccountRuntime(clock_bundle=<trader.admin.ctl.clock_service.BinanceClockBundle object at 0x765ec3a2fe90>, accou...ection_stable=True, usable_membership_stable=True, state_reasons_stable=True, uncertainty_bounds_ns=(565961, 565961))))
+
+    def _configured_case(runtime: native.VirtualAccountRuntime) -> FamilyCase:
+        """Bind original owner facts after retiming ONLY the known synthetic fixture."""
+        repository = runtime.clock_bundle.repository
+        owner = runtime.configuration
+        assert owner is not None
+        activation = owner.capture().activation
+        assert activation is not None
+        account = runtime.account.account(RiskBook.PAPER, VenueId.BINANCE)
+        assert account is not None
+        assert account.positions == ()
+        assert account.working_entries == ()
+        original_t = activation.final_time.activation_utc_ns
+        decision_now = -(-max(account.as_of_utc_ns, original_t) // NS_PER_MS) * NS_PER_MS
+        case = retimed_entry_case(_case(), now_utc_ns=decision_now)
+        snapshot = repository.read(RiskBook.PAPER)
+        assert snapshot is not None
+        actual_state = next(state for state in snapshot.states if state.scope == case[3].scope)
+        fees: list[FeeRates] = []
+        for original in case[1].fees:
+            selected = owner.fee_rates(original.key)
+>           assert selected is not None
+E           assert None is not None
+
+tests/unit/ctl/test_paper_fee_wiring.py:73: AssertionError
+_ test_explicitly_synthetic_protection_cannot_bypass_actual_native_fee_cutset[closed] _
+
+model = 'closed'
+
+    @pytest.mark.parametrize("model", ["missing", "closed"])
+    def test_explicitly_synthetic_protection_cannot_bypass_actual_native_fee_cutset(model: str) -> None:
+        runtime = _runtime()
+        owner = runtime.configuration
+        assert owner is not None
+        repository = runtime.clock_bundle.repository
+>       case = _synthetic_protection_case(runtime, modeled=model == "closed")
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/ctl/test_paper_fee_wiring.py:540: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+runtime = VirtualAccountRuntime(clock_bundle=<trader.admin.ctl.clock_service.BinanceClockBundle object at 0x765ec3a2fb90>, accou...ection_stable=True, usable_membership_stable=True, state_reasons_stable=True, uncertainty_bounds_ns=(569435, 569436))))
+modeled = True
+
+    def _synthetic_protection_case(
+        runtime: native.VirtualAccountRuntime, *, modeled: bool
+    ) -> FamilyCase:
+        """Known synthetic held account and management intent, ONLY for a negative.
+    
+        This does not claim that the actual flat native account owns the position.
+        No native account/clock/selection/rate is restamped or replaced. The complete
+        synthetic financial graph is independently evaluated, then submitted solely
+        to test refusal of missing/closed actual configuration at native publication.
+        """
+        owner = runtime.configuration
+        assert owner is not None
+        activation = owner.capture().activation
+        assert activation is not None
+        original_t = activation.final_time.activation_utc_ns
+        actual_account = runtime.account.account(RiskBook.PAPER, VenueId.BINANCE)
+        assert actual_account is not None
+        assert actual_account.positions == ()
+        now = -(-max(actual_account.as_of_utc_ns, original_t) // NS_PER_MS) * NS_PER_MS
+        flat = retimed_entry_case(entry_case(), now_utc_ns=now)
+        original = management_case()
+        held = original[1].accounts[0].positions
+        assert held
+        account = flat[1].accounts[0].model_copy(update={"positions": held})
+        inputs = flat[1].model_copy(update={"accounts": (account,)})
+        intent = original[0].model_copy(update={"created_utc_ns": flat[0].created_utc_ns})
+        assert flat[5].guard is not None
+        assert original[5].guard is not None
+        guard = replace(
+            flat[5].guard,
+            venues={
+                VenueId.BINANCE: replace(
+                    flat[5].guard.venues[VenueId.BINANCE],
+                    positions=original[5].guard.venues[VenueId.BINANCE].positions,
+                    leverage_in_force=original[5].guard.venues[VenueId.BINANCE].leverage_in_force,
+                )
+            },
+            open_count=1,
+        )
+        policy = replace(flat[5], guard=guard)
+        if modeled:
+            fees: list[FeeRates] = []
+            for row in inputs.fees:
+                actual_fee = owner.fee_rates(row.key)
+>               assert actual_fee is not None
+E               assert None is not None
+
+tests/unit/ctl/test_paper_fee_wiring.py:518: AssertionError
+_ test_native_stage_a_collects_candidate_and_genuine_retained_reservation_keys _
+
+    def test_native_stage_a_collects_candidate_and_genuine_retained_reservation_keys() -> None:
+        world = _world()
+        repository = world.repository
+        snapshot = repository.read(RiskBook.PAPER)
+        assert snapshot is not None
+        account = world.runtime.account.account(RiskBook.PAPER, VenueId.BINANCE)
+        assert account is not None
+        assert account.positions == ()
+        assert account.working_entries == ()
+        # Rebuild only the known synthetic evaluation fixture at this real genesis
+        # epoch; no native market/clock observation is restamped or donated.
+        configuration = world.runtime.configuration
+        assert configuration is not None
+        activation = configuration.capture().activation
+        assert activation is not None
+        original_t = activation.final_time.activation_utc_ns
+        now = -(-max(account.as_of_utc_ns, original_t) // NS_PER_MS) * NS_PER_MS
+        case = retimed_entry_case(_case(), now_utc_ns=now)
+        state = next(item for item in snapshot.states if item.scope == case[3].scope)
+        fees: list[FeeRates] = []
+        for original in case[1].fees:
+            selected = configuration.fee_rates(original.key)
+>           assert selected is not None
+E           assert None is not None
+
+tests/unit/ctl/test_stage_a_wiring.py:415: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/ctl/test_paper_fee_wiring.py::test_genuine_configured_entry_preserves_original_no_double_debit_oracles
+FAILED tests/unit/ctl/test_paper_fee_wiring.py::test_fee_source_retains_original_t_and_detached_values_without_clock_or_loader_reads
+FAILED tests/unit/ctl/test_paper_fee_wiring.py::test_native_book_cannot_omit_pair_to_reenter_legacy_fee_semantics
+FAILED tests/unit/ctl/test_paper_fee_wiring.py::test_real_configuration_close_refuses_prepared_model_without_falling_back
+FAILED tests/unit/ctl/test_paper_fee_wiring.py::test_known_duplicate_is_returned_before_closed_model_checks
+FAILED tests/unit/ctl/test_paper_fee_wiring.py::test_public_copy_of_genuine_model_cannot_create_generic_repository_source
+FAILED tests/unit/ctl/test_paper_fee_wiring.py::test_financially_verified_public_model_must_match_complete_actual_active_source[original-time]
+FAILED tests/unit/ctl/test_paper_fee_wiring.py::test_financially_verified_public_model_must_match_complete_actual_active_source[selection-origin]
+FAILED tests/unit/ctl/test_paper_fee_wiring.py::test_real_close_during_prepare_preserves_winning_root_without_rebase
+FAILED tests/unit/ctl/test_paper_fee_wiring.py::test_actual_private_fee_original_mutation_cannot_publish[before-check-scalar]
+FAILED tests/unit/ctl/test_paper_fee_wiring.py::test_actual_private_fee_original_mutation_cannot_publish[before-check-association]
+FAILED tests/unit/ctl/test_paper_fee_wiring.py::test_actual_private_fee_original_mutation_cannot_publish[after-original-held-check-scalar]
+FAILED tests/unit/ctl/test_paper_fee_wiring.py::test_actual_private_fee_original_mutation_cannot_publish[after-original-held-check-association]
+FAILED tests/unit/ctl/test_paper_fee_wiring.py::test_held_fee_operations_ignore_no_class_or_classmethod_substitution[before-check-check-operation]
+FAILED tests/unit/ctl/test_paper_fee_wiring.py::test_held_fee_operations_ignore_no_class_or_classmethod_substitution[before-check-current-classmethod]
+FAILED tests/unit/ctl/test_paper_fee_wiring.py::test_held_fee_operations_ignore_no_class_or_classmethod_substitution[after-original-held-check-check-operation]
+FAILED tests/unit/ctl/test_paper_fee_wiring.py::test_held_fee_operations_ignore_no_class_or_classmethod_substitution[after-original-held-check-current-classmethod]
+FAILED tests/unit/ctl/test_paper_fee_wiring.py::test_explicitly_synthetic_protection_cannot_bypass_actual_native_fee_cutset[closed]
+FAILED tests/unit/ctl/test_stage_a_wiring.py::test_native_stage_a_collects_candidate_and_genuine_retained_reservation_keys
+19 failed, 146 passed in 108.83s (0:01:48)
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-21T12:38:40.030411+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 144204, "steps": {"snapshot": {"exit": 0, "seconds": 8.7, "tail": "{\"files\": 966, \"directories\": 114, \"skipped\": 0}", "files": 966, "directories": 114, "skipped": 0}, "install": {"exit": 0, "seconds": 2.5, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 110.6, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 19, "passed": 146}, "deselected": 0, "failures": [{"id": "tests/unit/ctl/test_paper_fee_wiring.py::test_genuine_configured_entry_preserves_original_no_double_debit_oracles", "kind": "failed", "fingerprint": "98b0393325e054cb27f90658cc0ef131e4c2bf72dc23d04916c2fc84e15f8b65", "lines": ["E           assert None is not None"]}, {"id": "tests/unit/ctl/test_paper_fee_wiring.py::test_fee_source_retains_original_t_and_detached_values_without_clock_or_loader_reads", "kind": "failed", "fingerprint": "96b4444a9461a6a904be7c4edb3fd6173a90923ad5a9d8d4df835929d49dc736", "lines": ["E       assert None is not None"]}, {"id": "tests/unit/ctl/test_paper_fee_wiring.py::test_native_book_cannot_omit_pair_to_reenter_legacy_fee_semantics", "kind": "failed", "fingerprint": "98b0393325e054cb27f90658cc0ef131e4c2bf72dc23d04916c2fc84e15f8b65", "lines": ["E           assert None is not None"]}, {"id": "tests/unit/ctl/test_paper_fee_wiring.py::test_real_configuration_close_refuses_prepared_model_without_falling_back", "kind": "failed", "fingerprint": "98b0393325e054cb27f90658cc0ef131e4c2bf72dc23d04916c2fc84e15f8b65", "lines": ["E           assert None is not None"]}, {"id": "tests/unit/ctl/test_paper_fee_wiring.py::test_known_duplicate_is_returned_before_closed_model_checks", "kind": "failed", "fingerprint": "98b0393325e054cb27f90658cc0ef131e4c2bf72dc23d04916c2fc84e15f8b65", "lines": ["E           assert None is not None"]}, {"id": "tests/unit/ctl/test_paper_fee_wiring.py::test_public_copy_of_genuine_model_cannot_create_generic_repository_source", "kind": "failed", "fingerprint": "98b0393325e054cb27f90658cc0ef131e4c2bf72dc23d04916c2fc84e15f8b65", "lines": ["E           assert None is not None"]}, {"id": "tests/unit/ctl/test_paper_fee_wiring.py::test_financially_verified_public_model_must_match_complete_actual_active_source[original-time]", "kind": "failed", "fingerprint": "98b0393325e054cb27f90658cc0ef131e4c2bf72dc23d04916c2fc84e15f8b65", "lines": ["E           assert None is not None"]}, {"id": "tests/unit/ctl/test_paper_fee_wiring.py::test_financially_verified_public_model_must_match_complete_actual_active_source[selection-origin]", "kind": "failed", "fingerprint": "98b0393325e054cb27f90658cc0ef131e4c2bf72dc23d04916c2fc84e15f8b65", "lines": ["E           assert None is not None"]}, {"id": "tests/unit/ctl/test_paper_fee_wiring.py::test_real_close_during_prepare_preserves_winning_root_without_rebase", "kind": "failed", "fingerprint": "98b0393325e054cb27f90658cc0ef131e4c2bf72dc23d04916c2fc84e15f8b65", "lines": ["E           assert None is not None"]}, {"id": "tests/unit/ctl/test_paper_fee_wiring.py::test_actual_private_fee_original_mutation_cannot_publish[before-check-scalar]", "kind": "failed", "fingerprint": "98b0393325e054cb27f90658cc0ef131e4c2bf72dc23d04916c2fc84e15f8b65", "lines": ["E           assert None is not None"]}, {"id": "tests/unit/ctl/test_paper_fee_wiring.py::test_actual_private_fee_original_mutation_cannot_publish[before-check-association]", "kind": "failed", "fingerprint": "98b0393325e054cb27f90658cc0ef131e4c2bf72dc23d04916c2fc84e15f8b65", "lines": ["E           assert None is not None"]}, {"id": "tests/unit/ctl/test_paper_fee_wiring.py::test_actual_private_fee_original_mutation_cannot_publish[after-original-held-check-scalar]", "kind": "failed", "fingerprint": "98b0393325e054cb27f90658cc0ef131e4c2bf72dc23d04916c2fc84e15f8b65", "lines": ["E           assert None is not None"]}, {"id": "tests/unit/ctl/test_paper_fee_wiring.py::test_actual_private_fee_original_mutation_cannot_publish[after-original-held-check-association]", "kind": "failed", "fingerprint": "98b0393325e054cb27f90658cc0ef131e4c2bf72dc23d04916c2fc84e15f8b65", "lines": ["E           assert None is not None"]}, {"id": "tests/unit/ctl/test_paper_fee_wiring.py::test_held_fee_operations_ignore_no_class_or_classmethod_substitution[before-check-check-operation]", "kind": "failed", "fingerprint": "98b0393325e054cb27f90658cc0ef131e4c2bf72dc23d04916c2fc84e15f8b65", "lines": ["E           assert None is not None"]}, {"id": "tests/unit/ctl/test_paper_fee_wiring.py::test_held_fee_operations_ignore_no_class_or_classmethod_substitution[before-check-current-classmethod]", "kind": "failed", "fingerprint": "98b0393325e054cb27f90658cc0ef131e4c2bf72dc23d04916c2fc84e15f8b65", "lines": ["E           assert None is not None"]}, {"id": "tests/unit/ctl/test_paper_fee_wiring.py::test_held_fee_operations_ignore_no_class_or_classmethod_substitution[after-original-held-check-check-operation]", "kind": "failed", "fingerprint": "98b0393325e054cb27f90658cc0ef131e4c2bf72dc23d04916c2fc84e15f8b65", "lines": ["E           assert None is not None"]}, {"id": "tests/unit/ctl/test_paper_fee_wiring.py::test_held_fee_operations_ignore_no_class_or_classmethod_substitution[after-original-held-check-current-classmethod]", "kind": "failed", "fingerprint": "98b0393325e054cb27f90658cc0ef131e4c2bf72dc23d04916c2fc84e15f8b65", "lines": ["E           assert None is not None"]}, {"id": "tests/unit/ctl/test_paper_fee_wiring.py::test_explicitly_synthetic_protection_cannot_bypass_actual_native_fee_cutset[closed]", "kind": "failed", "fingerprint": "f08509710851d1572e2c0177ea858b58f6c142b7f45c42c9f63fd738e75ac5d9", "lines": ["E               assert None is not None"]}, {"id": "tests/unit/ctl/test_stage_a_wiring.py::test_native_stage_a_collects_candidate_and_genuine_retained_reservation_keys", "kind": "failed", "fingerprint": "98b0393325e054cb27f90658cc0ef131e4c2bf72dc23d04916c2fc84e15f8b65", "lines": ["E           assert None is not None"]}], "skips": {}}}}}

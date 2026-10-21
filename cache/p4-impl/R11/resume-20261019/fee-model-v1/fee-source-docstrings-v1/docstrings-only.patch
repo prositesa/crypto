@@ -1,0 +1,45 @@
+--- a/src/trader/risk/paper_config.py
++++ b/src/trader/risk/paper_config.py
+@@ -1,10 +1,14 @@
+ """Initial local paper-model custody on the existing nondurable memory root.
+ 
+-This module owns no FeeSource, reload, human authentication or ENTRY authority.
+-Its private native bridge is trusted composition plumbing, not a public DTO
+-publication API. All graph validation and native callbacks run off-lock.
++The native owner supplies configured PAPER/SIMULATION FeeSource values with
++original local activation times. These are model effects, not exchange fee
++observations. Detached reads grant no ENTRY authority; final publication checks
++the actual ACTIVE source on the same root. Reload and human authentication
++remain outside this module. Its private native bridge is trusted composition
++plumbing, not a public DTO publication API. Graph validation and native
++callbacks run off-lock.
+ """
+ 
+ from __future__ import annotations
+ 
+ import sys
+@@ -1355,16 +1359,18 @@
+ 
+     @_hold_owner_core
+     def fee_rates(
+         self, core_check: Callable[[_CoreGuards], bool], key: InstrumentKey
+     ) -> FeeRates | None:
+-        """Read the original local model time, never refresh a clock or loader.
+-
+-        The returned detached values are historical. Only a held native
+-        operation and the same-root commit can bind them to a current source.
+-        Changed native class/owner storage may raise the existing
+-        PaperConfigurationUnavailable during decorator preflight.
++        """Return detached configured rates at their original local activation effect.
++
++        as_of_utc_ns retains that effect T, without a numeric expiration or an
++        exchange observation claim. Reads require the actual ACTIVE configuration
++        and retained native association; sticky closure makes them unavailable.
++        The same-root commit checks the actual source again before publication.
++        No clock, loader or exchange fee tier is refreshed. Changed native
++        class/owner storage may raise PaperConfigurationUnavailable in preflight.
+         """
+         if not core_check(self._core_guards) or type(key) is not InstrumentKey:
+             return None
+         try:
+             require_binance_segment(key.segment)

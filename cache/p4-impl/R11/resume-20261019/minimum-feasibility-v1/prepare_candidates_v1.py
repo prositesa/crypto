@@ -1,5 +1,6 @@
 """Prepare three unadopted source candidates using stdlib text/AST only."""
 
+import argparse
 import ast
 import hashlib
 import json
@@ -88,9 +89,7 @@ MINIMUM_EVALUATOR = '''def evaluate_minimum(
                 approval=None,
             )
         else:
-            answer = _evaluate_increasing(
-                intent, inputs, limits, state, derived, policy, prior=None, minimum_query=True
-            )
+            answer = _minimum_increasing(intent, inputs, limits, state, derived, policy)
     return GateAnswer(
         verdict=RiskVerdict.model_validate({
             **answer.verdict.model_dump(exclude_computed_fields=True),
@@ -100,6 +99,51 @@ MINIMUM_EVALUATOR = '''def evaluate_minimum(
         approval=None,
         protection_approval=None,
     )
+
+
+'''
+
+
+MINIMUM_INCREASING = '''def _minimum_increasing(
+    intent: TradeIntent,
+    inputs: RiskInputs,
+    limits: RiskLimitSet | None,
+    state: RiskState | None,
+    derived: DerivedInputs | None,
+    policy: EvaluationPolicy | None,
+) -> GateAnswer:
+    gates: GateReport | None = None
+    try:
+        limits, state, policy = _present(limits), _present(state), _present(policy)
+        gates = evaluate_gates(intent, inputs, limits, state, policy)
+        codes = gates.codes if not gates.open else _early_codes(intent, inputs, limits, state, policy)
+        if codes:
+            return GateAnswer(
+                verdict=_verdict(
+                    intent, inputs, limits, effect=IntentEffect.RISK_INCREASING,
+                    codes=codes, policy=policy, derived=derived, gates=gates,
+                ),
+                approval=None,
+            )
+        derived = _present(derived)
+        case = _MinimumEntryCase(intent, inputs, limits, state, derived, policy, gates)
+        return case.answer(case.minimum())
+    except (_RefusedError, BookError, StatsError) as error:
+        return GateAnswer(
+            verdict=_verdict(
+                intent, inputs, limits, effect=IntentEffect.RISK_INCREASING,
+                codes=(error.code,), policy=policy, derived=derived, gates=gates,
+            ),
+            approval=None,
+        )
+    except (ArithmeticError, ValueError, TypeError, KeyError, AttributeError):
+        return GateAnswer(
+            verdict=_verdict(
+                intent, inputs, None, effect=IntentEffect.RISK_INCREASING,
+                codes=(RiskCode.CALC_FAILURE,), policy=None, gates=gates,
+            ),
+            approval=None,
+        )
 
 
 '''
@@ -173,11 +217,9 @@ POINT_CAPS = '''        if point_quantity is not None:
 
 def build_evaluate(text):
     text = change(text, "    correlation_matrix,\n", "    correlation_matrix,\n    cvar_used,\n")
-    text = change(text, "def _evaluate_increasing(\n", MINIMUM_EVALUATOR + "def _evaluate_increasing(\n")
-    text = change(text, "    prior: GateAnswer | None,\n) -> GateAnswer:\n    effect = IntentEffect.RISK_INCREASING", "    prior: GateAnswer | None,\n    minimum_query: bool = False,\n) -> GateAnswer:\n    effect = IntentEffect.RISK_INCREASING")
-    text = change(text, "        return _entry(intent, inputs, limits, state, derived, policy, gates)", "        return _entry(\n            intent, inputs, limits, state, derived, policy, gates, minimum_query=minimum_query\n        )")
-    text = change(text, "        gates: GateReport,\n    ) -> None:\n        self.intent, self.inputs, self.limits = intent, inputs, limits", "        gates: GateReport,\n        *,\n        minimum_query: bool = False,\n    ) -> None:\n        self.minimum_query = minimum_query\n        self.intent, self.inputs, self.limits = intent, inputs, limits")
-    text = change(text, "        if intent.sizing is not None:\n            request = Fraction(intent.sizing.value)", "        if intent.sizing is not None and not minimum_query:\n            request = Fraction(intent.sizing.value)")
+    text = change(text, "def _evaluate_increasing(\n", MINIMUM_EVALUATOR + MINIMUM_INCREASING + "def _evaluate_increasing(\n")
+    text = change(text, '    """One caller-owned snapshot and the deterministic inner size/leverage search."""\n', '    """One caller-owned snapshot and the deterministic inner size/leverage search."""\n\n    minimum_query: bool = False\n')
+    text = change(text, "        if intent.sizing is not None:\n            request = Fraction(intent.sizing.value)", "        if intent.sizing is not None and not self.minimum_query:\n            request = Fraction(intent.sizing.value)")
     text = change(text, "        if self.management:\n            # No order-size request is fabricated:", "        if self.management or self.minimum_query:\n            # No order-size request is fabricated:")
     text = change(text, "    def _caps(self, leverage: int) -> tuple[tuple[CapHeadroom, ...], Decimal, RiskCode | None]:", "    def _caps(\n        self, leverage: int, *, point_quantity: Decimal | None = None\n    ) -> tuple[tuple[CapHeadroom, ...], Decimal, RiskCode | None]:")
     text = change(text, "        cvar = max_add_under_cvar(\n", POINT_CAPS + "        cvar = max_add_under_cvar(\n")
@@ -195,8 +237,14 @@ def build_evaluate(text):
         verify = verify_minimum_approval if self.minimum_query else verify_approval
         _require(
             verify(''')
-    text = change(text, "    gates: GateReport,\n) -> GateAnswer:\n    codes = _early_codes", "    gates: GateReport,\n    *,\n    minimum_query: bool = False,\n) -> GateAnswer:\n    codes = _early_codes")
-    text = change(text, "        case = _EntryCase(intent, inputs, limits, state, derived, policy, gates)\n        return case.answer(case.search())", "        case = _EntryCase(\n            intent, inputs, limits, state, derived, policy, gates, minimum_query=minimum_query\n        )\n        return case.answer(case.minimum() if minimum_query else case.search())")
+    text = change(text, "def _entry(\n", '''class _MinimumEntryCase(_EntryCase):
+    """Private fixed-quantity query context; the ordinary context remains default."""
+
+    minimum_query = True
+
+
+def _entry(
+''')
     return text
 
 
@@ -244,9 +292,7 @@ def verify_minimum_approval(
         _RawGates(intent, inputs, limits, policy).run()
         report = _known(answer.verdict.gates)
         _require(report.open and not report.codes and answer.protection_approval is None)
-        _Check(
-            intent, inputs, limits, state, derived, policy, answer, minimum_query=True
-        ).run()
+        _MinimumCheck(intent, inputs, limits, state, derived, policy, answer).run()
     except (ArithmeticError, ValueError, TypeError, KeyError, AttributeError, StopIteration):
         return False
     return True
@@ -256,13 +302,24 @@ def verify_minimum_approval(
 def build_verify(text):
     start = text.index("class _Check:")
     prefix, body = text[:start], text[start:]
-    body = change(body, "        answer: GateAnswer,\n    ) -> None:\n        self._configure(intent, inputs, limits, state, derived, policy, answer)\n        approval = _known(answer.approval)", "        answer: GateAnswer,\n        *,\n        minimum_query: bool = False,\n    ) -> None:\n        self.minimum_query = minimum_query\n        self._configure(intent, inputs, limits, state, derived, policy, answer)\n        approval = _known(answer.approval)")
+    body = change(body, "class _Check:\n", "class _Check:\n    minimum_query: bool = False\n\n")
     body = change(body, "        if not self.management:\n            sizing = _known(intent.sizing)", "        if not self.management and not self.minimum_query:\n            sizing = _known(intent.sizing)")
     body = change(body, "    def run(self) -> None:\n        self._shape()\n", VERIFY_MINIMUM_QUANTITY + "    def run(self) -> None:\n        self._shape()\n        if self.minimum_query:\n            self._minimum_quantity()\n")
+    body = change(body, "def verify_approval(\n", '''class _MinimumCheck(_Check):
+    """Independent query context; ordinary executable verification stays default."""
+
+    minimum_query = True
+
+
+def verify_approval(
+''')
     return prefix + body + MINIMUM_VERIFIER
 
 
 def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--refine-unfrozen", action="store_true")
+    args = parser.parse_args()
     specs = {
         "src/trader/risk/engine.py": build_engine,
         "src/trader_domain/risk_evaluate.py": build_evaluate,
@@ -275,7 +332,7 @@ def main():
         text = builder(original.decode("utf-8").replace("\r\n", "\n"))
         ast.parse(text)
         output = DEST / name
-        if output.exists():
+        if output.exists() and not args.refine_unfrozen:
             raise ValueError("preserve frozen candidates; never overwrite")
         prepared[name] = text
         pins[name] = {"preimage_sha256": sha(original), "preimage_bytes": len(original)}

@@ -1,0 +1,61 @@
+{
+  "schema": "same-r11-stage-a-configured-risk-root-focused-known-red-audit-v1",
+  "run": "R11-STAGE-A-CONFIG/run-0001",
+  "verdict": "RED",
+  "outcomes": {
+    "failed": 1,
+    "passed": 613
+  },
+  "selectors": [
+    "tests/unit/ctl/test_stage_a_wiring.py",
+    "tests/unit/ctl/test_native_risk_config_source.py",
+    "tests/unit/ctl/test_paper_fee_wiring.py",
+    "tests/architecture"
+  ],
+  "source_freeze_sha256": "16497f8fd98ad6efdf7b99636df43eaf5e7d874ecb6569ccfe3524d93caf4bb0",
+  "source_files": 966,
+  "all_source_bytes_and_pathset_exact_before_after": true,
+  "raw_marker_equals_summary": true,
+  "raw_sha256": {
+    "pytest-B.log": "20ef6b15b359d555735224a9f5e3b9e287c0e08ab6b0b7331f5c16f0f22b5845",
+    "summary.json": "e11a25e00e52ad9e30b43609714f881c77384a9bf5a95f2b46116f911b33f0ed"
+  },
+  "case_counts": {
+    "StageA": 47,
+    "StageA_new": 21,
+    "native_risk": 35,
+    "fee": 28,
+    "architecture": 504
+  },
+  "deselected": 0,
+  "failures": [
+    {
+      "id": "tests/architecture/test_process_boundaries.py::test_every_import_respects_the_process_boundaries",
+      "kind": "failed",
+      "fingerprint": "035b2369db979e3797d6801c5aa5b580e364a3614a25e266a84d92d2eb1e8e47",
+      "lines": [
+        "E       AssertionError: assert ['src/trader/admin/vault/windows.py:N [IMP-3] pywintypes: no installed distribution provides it', 'src/trader/admin/vault/windows.py:N [IMP-3] win32cred: no installed distribution provides it', 'src/trader/admin/vault/windows.py:N [IMP-3] win32crypt: no installed distribution provides it'] == []",
+        "E",
+        "E         Left contains 3 more items, first extra item: 'src/trader/admin/vault/windows.py:N [IMP-3] pywintypes: no installed distribution provides it'",
+        "E",
+        "E         Full diff:",
+        "E         - []",
+        "E         + [",
+        "E         +     'src/trader/admin/vault/windows.py:N [IMP-3] pywintypes: no installed '",
+        "E         +     'distribution provides it',",
+        "E         +     'src/trader/admin/vault/windows.py:N [IMP-3] win32cred: no installed '",
+        "E         +     'distribution provides it',",
+        "E         +     'src/trader/admin/vault/windows.py:N [IMP-3] win32crypt: no installed '",
+        "E         +     'distribution provides it',",
+        "E         + ]"
+      ]
+    }
+  ],
+  "sole_failure_exact_original_ledger": true,
+  "novel_failures": [],
+  "architecture_actual_cases_derived_from_report": 504,
+  "initial_unexecuted_architecture266_count_assumption_rejected": true,
+  "skips": {},
+  "full_stage_a_gate_pending": true,
+  "full_R11_complete": false
+}

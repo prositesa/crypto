@@ -555,6 +555,8 @@ class _RawRow:
 
 
 class _Check:
+    minimum_query: bool = False
+
     def __init__(
         self,
         intent: TradeIntent,
@@ -564,10 +566,7 @@ class _Check:
         derived: DerivedInputs,
         policy: EvaluationPolicy,
         answer: GateAnswer,
-        *,
-        minimum_query: bool = False,
     ) -> None:
-        self.minimum_query = minimum_query
         self._configure(intent, inputs, limits, state, derived, policy, answer)
         approval = _known(answer.approval)
         self.approval = approval
@@ -2251,6 +2250,12 @@ class _ProtectionCheck(_Check):
         self._fences(phi, next_payment)
 
 
+class _MinimumCheck(_Check):
+    """Independent query context; ordinary executable verification stays default."""
+
+    minimum_query = True
+
+
 def verify_approval(
     intent: TradeIntent,
     inputs: RiskInputs,
@@ -2304,7 +2309,7 @@ def verify_minimum_approval(
         _RawGates(intent, inputs, limits, policy).run()
         report = _known(answer.verdict.gates)
         _require(report.open and not report.codes and answer.protection_approval is None)
-        _Check(intent, inputs, limits, state, derived, policy, answer, minimum_query=True).run()
+        _MinimumCheck(intent, inputs, limits, state, derived, policy, answer).run()
     except (ArithmeticError, ValueError, TypeError, KeyError, AttributeError, StopIteration):
         return False
     return True

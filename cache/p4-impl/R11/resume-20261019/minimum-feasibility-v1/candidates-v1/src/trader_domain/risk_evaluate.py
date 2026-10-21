@@ -742,9 +742,7 @@ def evaluate_minimum(
                 approval=None,
             )
         else:
-            answer = _evaluate_increasing(
-                intent, inputs, limits, state, derived, policy, prior=None, minimum_query=True
-            )
+            answer = _minimum_increasing(intent, inputs, limits, state, derived, policy)
     return GateAnswer(
         verdict=RiskVerdict.model_validate(
             {
@@ -758,6 +756,67 @@ def evaluate_minimum(
     )
 
 
+def _minimum_increasing(
+    intent: TradeIntent,
+    inputs: RiskInputs,
+    limits: RiskLimitSet | None,
+    state: RiskState | None,
+    derived: DerivedInputs | None,
+    policy: EvaluationPolicy | None,
+) -> GateAnswer:
+    gates: GateReport | None = None
+    try:
+        limits, state, policy = _present(limits), _present(state), _present(policy)
+        gates = evaluate_gates(intent, inputs, limits, state, policy)
+        codes = (
+            gates.codes if not gates.open else _early_codes(intent, inputs, limits, state, policy)
+        )
+        if codes:
+            return GateAnswer(
+                verdict=_verdict(
+                    intent,
+                    inputs,
+                    limits,
+                    effect=IntentEffect.RISK_INCREASING,
+                    codes=codes,
+                    policy=policy,
+                    derived=derived,
+                    gates=gates,
+                ),
+                approval=None,
+            )
+        derived = _present(derived)
+        case = _MinimumEntryCase(intent, inputs, limits, state, derived, policy, gates)
+        return case.answer(case.minimum())
+    except (_RefusedError, BookError, StatsError) as error:
+        return GateAnswer(
+            verdict=_verdict(
+                intent,
+                inputs,
+                limits,
+                effect=IntentEffect.RISK_INCREASING,
+                codes=(error.code,),
+                policy=policy,
+                derived=derived,
+                gates=gates,
+            ),
+            approval=None,
+        )
+    except (ArithmeticError, ValueError, TypeError, KeyError, AttributeError):
+        return GateAnswer(
+            verdict=_verdict(
+                intent,
+                inputs,
+                None,
+                effect=IntentEffect.RISK_INCREASING,
+                codes=(RiskCode.CALC_FAILURE,),
+                policy=None,
+                gates=gates,
+            ),
+            approval=None,
+        )
+
+
 def _evaluate_increasing(
     intent: TradeIntent,
     inputs: RiskInputs,
@@ -767,7 +826,6 @@ def _evaluate_increasing(
     policy: EvaluationPolicy | None,
     *,
     prior: GateAnswer | None,
-    minimum_query: bool = False,
 ) -> GateAnswer:
     effect = IntentEffect.RISK_INCREASING
     try:
@@ -820,9 +878,7 @@ def _evaluate_increasing(
         state = _present(state)
         derived = _present(derived)
         policy = _present(policy)
-        return _entry(
-            intent, inputs, limits, state, derived, policy, gates, minimum_query=minimum_query
-        )
+        return _entry(intent, inputs, limits, state, derived, policy, gates)
     except (ArithmeticError, ValueError, TypeError, KeyError, AttributeError):
         return GateAnswer(
             verdict=_verdict(
@@ -1596,6 +1652,8 @@ class _Sized:
 class _EntryCase:
     """One caller-owned snapshot and the deterministic inner size/leverage search."""
 
+    minimum_query: bool = False
+
     def __init__(
         self,
         intent: TradeIntent,
@@ -1605,10 +1663,7 @@ class _EntryCase:
         derived: DerivedInputs,
         policy: EvaluationPolicy,
         gates: GateReport,
-        *,
-        minimum_query: bool = False,
     ) -> None:
-        self.minimum_query = minimum_query
         self.intent, self.inputs, self.limits = intent, inputs, limits
         self.state, self.derived, self.policy = state, derived, policy
         self.gates = gates
@@ -1627,7 +1682,7 @@ class _EntryCase:
         self.request_quantity = self.risk_quantity
         if self.management:
             self.risk_quantity = self.request_quantity = _present(self.held).quantity
-        if intent.sizing is not None and not minimum_query:
+        if intent.sizing is not None and not self.minimum_query:
             request = Fraction(intent.sizing.value) * Fraction(self.base)
             divisor = (
                 self.loss_unit
@@ -3163,6 +3218,12 @@ class _EntryCase:
         return result
 
 
+class _MinimumEntryCase(_EntryCase):
+    """Private fixed-quantity query context; the ordinary context remains default."""
+
+    minimum_query = True
+
+
 def _entry(
     intent: TradeIntent,
     inputs: RiskInputs,
@@ -3171,8 +3232,6 @@ def _entry(
     derived: DerivedInputs,
     policy: EvaluationPolicy,
     gates: GateReport,
-    *,
-    minimum_query: bool = False,
 ) -> GateAnswer:
     codes = _early_codes(intent, inputs, limits, state, policy)
     if codes:
@@ -3190,10 +3249,8 @@ def _entry(
             approval=None,
         )
     try:
-        case = _EntryCase(
-            intent, inputs, limits, state, derived, policy, gates, minimum_query=minimum_query
-        )
-        return case.answer(case.minimum() if minimum_query else case.search())
+        case = _EntryCase(intent, inputs, limits, state, derived, policy, gates)
+        return case.answer(case.search())
     except (_RefusedError, BookError, StatsError) as error:
         return GateAnswer(
             verdict=_verdict(

@@ -810,3 +810,59 @@ restart behavior against explicit invariants. Evaluate suitable mature tools bef
 rebuilding a component, including integration/maintenance costs and license compatibility;
 this is not an installation, code-copy, new dependency or framework replacement decision.
 Stop counts, brain counts, document volume and technical GREEN are not superiority metrics.
+
+
+### 2026-10-21 — Verified implementation checkpoint after the risk audit
+
+The 25 remedies, 12 compounding topics and residual items16–38 above are mapped
+to the existing requirements. Their mapping is not implementation acceptance. The
+original 179-item assessment remains a historical assessment; this checkpoint does
+not recalculate it or close all requirements.
+
+The changes now present in source are bounded:
+
+- Ensemble outcomes retain eligible Portfolio advice in the discussion record,
+  without changing decision quorum, veto authority or trade action.
+- The native offline PAPER/SIM initial guard profile is attached to its original
+  owned account and configuration. It checks source identity and currentness,
+  retains the original human ceilings and validates the existing numeric/tolerance
+  representation. It does not supply LIVE admission or the complete 18P policy.
+- Notification provenance in the registry, committed defaults example and SECURITY
+  now reflects mandatory e-mail. Defaults and their values stay unchanged until
+  configuration exists. This corrects the stale provenance noted above; it does
+  not implement a sender, confirm delivery or detect a dead router externally.
+- The transport test server now joins the acceptor before collecting workers for
+  shutdown. Its regression demonstrates the former late-worker race. This fixes
+  the test infrastructure, without claiming a production execution improvement.
+- The existing safe-box manifest now contains the four approved changed FILE
+  hashes. No invariant, PIN, dependency lock or risk limit was altered.
+
+The authoritative full Linux gate USER-RISK-DISSENT/run-0008 at revision
+72cd73388b5e62567d435903a814b14b41c4ad87 is GREEN against the unchanged known-debt
+ledger: each leg has 23,583 passed, five known failures, three known collection
+errors and 115 known skips. Mypy has six known diagnostics in four ledger entries;
+other tool steps pass. There are no new findings or deselected tests. All 948
+tracked files match the actual prelaunch freeze after the gate. The prior RED
+run-0006 and its evidence remain intact; the two derived-asset repairs also passed
+the focused 105-test Linux selection, including both original fixed seeds.
+
+GREEN here establishes the tested revision against that ledger. It does not mean
+all tests pass, Linux migration is complete, R11 is complete, ENTRY/LIVE is ready,
+all remedies are implemented, or economic edge has been demonstrated. The current
+guard is an offline component, not a newly required PAPER waiting stage before
+the user-authorized first real-money GO LIVE.
+
+Remaining work includes native Stage A acquisition and complete R11 integration,
+the effective 18P policy, genuine fee evidence, durable owned order/protection
+reconciliation, the Linux vault/entry migration, configured e-mail and independent
+off-router outage detection, and the economic/capacity/provider measures mapped
+above. A genuine MarketHub-only sibling guard currentness/publication control is
+still untested; broader thread/ABA/signing and durability claims remain open.
+The cached Stage A proposal is a recommended next implementation slice, not code
+already adopted and not a second configuration DTO.
+
+For future changes to wire files or configuration source metadata, include the
+existing frozen-manifest and generated-defaults checks in the focused selection
+before launching a long full gate. This reuses existing checks and adds no gate
+framework. Current test evidence and exact publication records live in the
+existing R11/user-advice cache and HANDOFF.

@@ -1,0 +1,59 @@
+{
+  "status": "CACHE_FROZEN_PENDING_LINUX_AND_REAL_JOB",
+  "pins": {
+    "candidates-v4/install_verified_dsh.py": {
+      "sha256": "9a205d9a028c8b427270244117a35dd9767c0246d967a92aa20f9036c1f057eb",
+      "bytes": 40882
+    },
+    "candidates-v4/test_install_verified_dsh.py": {
+      "sha256": "88fbc0d8a172ca6287aa0f7026137242d93925cfcc5c66a48c3d06846c6f8ede",
+      "bytes": 37484
+    },
+    "candidates-v4b/install_verified_dsh.py": {
+      "sha256": "48431cf38f44595aa3973aac819e4014d7040cd1dadbb2fb694fb8a90ab799a1",
+      "bytes": 41131
+    },
+    "candidates-v4b/test_install_verified_dsh.py": {
+      "sha256": "e0822e8cb1e4d58eb68f9cbb3c839e22741f1b64f2248284e8d58950c1db7857",
+      "bytes": 39264
+    },
+    "candidates-v4c/install_verified_dsh.py": {
+      "sha256": "48431cf38f44595aa3973aac819e4014d7040cd1dadbb2fb694fb8a90ab799a1",
+      "bytes": 41131
+    },
+    "candidates-v4c/test_install_verified_dsh.py": {
+      "sha256": "38413feaaa785e183691e4d0020ce612c0b8a61b81f81c311f1d101f80438951",
+      "bytes": 39363
+    }
+  },
+  "delta": [
+    "AsyncJobTests.test_repeated_start_cli_preserves_historical_worker_diagnostics"
+  ],
+  "old_v3_41_case_definitions_and_v4_10_job_definitions": "AST_EXACT",
+  "oracle_repair": "Independent JSON copy captured before main; output and original return dictionary must both equal saved copy.",
+  "observed_local_checks": {
+    "unit": {
+      "tool_chunk": "4f03dc",
+      "exit": 0,
+      "run": 53,
+      "passed": 35,
+      "platform_skips": 18,
+      "seconds": 1.461
+    },
+    "ruff": {
+      "tool_chunk": "a5cdee",
+      "exit": 0,
+      "scope": "E4,E7,E9,F,I"
+    },
+    "format": {
+      "tool_chunk": "4bbba8",
+      "exit": 0,
+      "files": 2
+    }
+  },
+  "limits": [
+    "No router execution or adoption",
+    "No vendor success claim from synthetic tests",
+    "First v4 real-job nonterminal outcome remains HOLD; worker diagnostic pending"
+  ]
+}

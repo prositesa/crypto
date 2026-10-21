@@ -1302,6 +1302,7 @@ def run_staged_job(
 """Builder input only: bounded startup observation and explicit diagnostic lifecycle."""
 
 from types import FunctionType
+from threading import current_thread, main_thread
 
 PURPOSE_DIAGNOSTIC = "startup-diagnostic"
 SAMPLE_SLOTS = (0, 1, 3, 7, 12)
@@ -1349,10 +1350,18 @@ class SampleSliceExpired(Exception):
 @contextlib.contextmanager
 def sampling_slice(child_end):
     """Nest a stricter sampling timer without renewing an outer hard deadline."""
+    if current_thread() is not main_thread():
+        yield "unsupported-thread"
+        return
     handler = signal.getsignal(signal.SIGALRM)
     started = time.monotonic()
     previous, interval = signal.getitimer(signal.ITIMER_REAL)
-    if type(handler) is not FunctionType or handler.__code__ is not _EXPIRED_CODE or handler.__globals__ is not globals() or interval != 0:
+    if (
+        type(handler) is not FunctionType
+        or handler.__code__ is not _EXPIRED_CODE
+        or handler.__globals__ is not globals()
+        or interval != 0
+    ):
         yield "unsupported-timer"
         return
     outer_end = started + previous
@@ -1521,6 +1530,11 @@ class StartupSampler:
         self.observations = observations
         self.slot = 0
         self.anchor = None
+        try:
+            ticks = os.sysconf("SC_CLK_TCK")
+            self.clock_ticks = ticks if type(ticks) is int and 0 < ticks <= 100000 else None
+        except (OSError, ValueError):
+            self.clock_ticks = None
 
     def snapshot(self):
         pid = self.process.pid
@@ -1590,6 +1604,7 @@ class StartupSampler:
                     or any("unavailable" in row for row in rows),
                     "counter_scope": "observed-thread-only",
                     "threads": rows,
+                    "clock_ticks_per_second": self.clock_ticks,
                 }
 
     def maybe(self):

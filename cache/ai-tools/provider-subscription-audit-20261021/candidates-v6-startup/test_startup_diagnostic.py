@@ -17,6 +17,7 @@ import time
 import unittest
 from concurrent.futures import ThreadPoolExecutor
 from unittest.mock import patch
+from types import FunctionType
 
 SOURCE = Path(__file__).with_name("install_verified_dsh.py")
 spec = importlib.util.spec_from_file_location("v6_startup_under_test", SOURCE)
@@ -284,6 +285,53 @@ class ProtocolTests(unittest.TestCase):
 
 @unittest.skipUnless(os.name == "posix", "POSIX alarm sampling")
 class TimerTests(unittest.TestCase):
+    def test_handler_installation_delay_cannot_start_work_after_child_or_outer_end(self):
+        for delay, expected in ((0.03, m.SampleSliceExpired), (3, m.DeadlineExpired)):
+            with self.subTest(delay=delay), m.hard_deadline(2):
+                handler = signal.getsignal(signal.SIGALRM)
+                clock = [100.0]
+                original_signal = signal.signal
+
+                def delayed(sig, value):
+                    result = original_signal(sig, value)
+                    if value is not handler:
+                        clock[0] += delay
+                    return result
+
+                with (
+                    patch.object(m.time, "monotonic", side_effect=lambda: clock[0]),
+                    patch.object(m.signal, "signal", side_effect=delayed),
+                ):
+                    with self.assertRaises(expected):
+                        with m.sampling_slice(100.01):
+                            self.fail("must not start sampling past an absolute end")
+                self.assertIs(signal.getsignal(signal.SIGALRM), handler)
+
+    def test_cloned_foreign_globals_handler_is_not_introspected_as_owned(self):
+        with m.hard_deadline(2):
+            handler = signal.getsignal(signal.SIGALRM)
+            clone = FunctionType(handler.__code__, dict(handler.__globals__))
+            signal.signal(signal.SIGALRM, clone)
+            try:
+                with m.sampling_slice(time.monotonic() + 1) as state:
+                    self.assertEqual(state, "unsupported-timer")
+                self.assertIs(signal.getsignal(signal.SIGALRM), clone)
+            finally:
+                signal.signal(signal.SIGALRM, handler)
+
+    def test_nonmain_thread_does_not_mutate_the_outer_timer_or_handler(self):
+        with m.hard_deadline(2):
+            handler = signal.getsignal(signal.SIGALRM)
+
+            def sample():
+                with m.sampling_slice(time.monotonic() + 1) as state:
+                    return state
+
+            with ThreadPoolExecutor(max_workers=1) as pool:
+                self.assertEqual(pool.submit(sample).result(timeout=1), "unsupported-thread")
+            self.assertIs(signal.getsignal(signal.SIGALRM), handler)
+            self.assertGreater(signal.getitimer(signal.ITIMER_REAL)[0], 1)
+
     def test_sampling_slice_expiry_restores_handler_and_reduced_outer_time(self):
         with m.hard_deadline(2):
             handler = signal.getsignal(signal.SIGALRM)

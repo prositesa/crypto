@@ -1,0 +1,137 @@
+{
+ "label": "R11-MAPPED-ECONOMICS",
+ "head": "d3caddced16a4d182a00a42a2ac0a0290a4ed963",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "failed: tests/unit/risk/test_mapped_economics.py::test_mapped_rows_share_one_underlying_and_keep_native_dollar_economics",
+  "failed: tests/unit/risk/test_mapped_economics.py::test_wrapped_base_and_linear_contract_candidates_have_equal_dollars",
+  "failed: tests/unit/risk/test_mapped_economics.py::test_coin_index_is_normalized_before_freshness_and_tie_selection",
+  "failed: tests/unit/risk/test_mapped_economics.py::test_public_wrapped_evaluation_and_independent_verifier_share_coin_cap[False]",
+  "failed: tests/unit/risk/test_mapped_economics.py::test_public_wrapped_evaluation_and_independent_verifier_share_coin_cap[True]",
+  "failed: tests/unit/risk/test_mapped_economics.py::test_mapped_candidate_never_falls_back_to_raw_base[missing]",
+  "failed: tests/unit/risk/test_mapped_economics.py::test_mapped_candidate_never_falls_back_to_raw_base[unmatched]",
+  "failed: tests/unit/risk/test_mapped_economics.py::test_mapped_candidate_never_falls_back_to_raw_base[conflict]",
+  "failed: tests/unit/risk/test_mapped_economics.py::test_mapped_candidate_never_falls_back_to_raw_base[invalid-multiplier]"
+ ],
+ "started_utc": "2026-10-21T10:29:39.483977+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 91024,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 9.3,
+   "tail": "{\"files\": 962, \"directories\": 114, \"skipped\": 0}",
+   "files": 962,
+   "directories": 114,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.5,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 2.2,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 9,
+     "passed": 1
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/risk/test_mapped_economics.py::test_mapped_rows_share_one_underlying_and_keep_native_dollar_economics",
+      "kind": "failed",
+      "fingerprint": "8e6ce94a208246e6723f0c7d5edb4b6df3e5903eb4912a011f442be210be8024",
+      "lines": [
+       "E           trader_domain.risk_book.BookError: RISK.STATS_UNAVAILABLE: no stress move for 1000SHIB LONG"
+      ]
+     },
+     {
+      "id": "tests/unit/risk/test_mapped_economics.py::test_wrapped_base_and_linear_contract_candidates_have_equal_dollars",
+      "kind": "failed",
+      "fingerprint": "8e6ce94a208246e6723f0c7d5edb4b6df3e5903eb4912a011f442be210be8024",
+      "lines": [
+       "E           trader_domain.risk_book.BookError: RISK.STATS_UNAVAILABLE: no stress move for 1000SHIB LONG"
+      ]
+     },
+     {
+      "id": "tests/unit/risk/test_mapped_economics.py::test_coin_index_is_normalized_before_freshness_and_tie_selection",
+      "kind": "failed",
+      "fingerprint": "b15328107a62d8ad66516d13579d426419fd05f3dd56287216d47091ff4eba8d",
+      "lines": [
+       "E       AssertionError: assert {'1000SHIB', 'SHIB'} == {'SHIB'}",
+       "E",
+       "E         Extra items in the left set:",
+       "E         '1000SHIB'",
+       "E",
+       "E         Full diff:",
+       "E           {",
+       "E         +     '1000SHIB',",
+       "E               'SHIB',",
+       "E           }"
+      ]
+     },
+     {
+      "id": "tests/unit/risk/test_mapped_economics.py::test_public_wrapped_evaluation_and_independent_verifier_share_coin_cap[False]",
+      "kind": "failed",
+      "fingerprint": "34700ce91ab7614264c4a62a546f0faf49de5dc4c8d4359e0d7b671e458bf660",
+      "lines": [
+       "E       AssertionError: (<RiskCode.STATS_UNAVAILABLE: 'RISK.STATS_UNAVAILABLE'>,)",
+       "E       assert None is not None",
+       "E        +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_V3G2DYSSY753N1B2Y2Q4C6ZHQH', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.STATS_UNAVAILABLE: 'RISK.STATS_UNAVAILABLE'>,), binding_constraint=None, approved_quantity=None, app"
+      ]
+     },
+     {
+      "id": "tests/unit/risk/test_mapped_economics.py::test_public_wrapped_evaluation_and_independent_verifier_share_coin_cap[True]",
+      "kind": "failed",
+      "fingerprint": "4b044dddf02a39906756b6b9ebcb17eaa2fef32635b6df2610a3b65cf51f4359",
+      "lines": [
+       "E       AssertionError: (<RiskCode.STATS_UNAVAILABLE: 'RISK.STATS_UNAVAILABLE'>,)",
+       "E       assert None is not None",
+       "E        +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_V3G2DYSSY753N1B2Y2Q4C6ZHQH', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.STATS_UNAVAILABLE: 'RISK.STATS_UNAVAILABLE'>,), binding_constraint=None, approved_quantity=None, app"
+      ]
+     },
+     {
+      "id": "tests/unit/risk/test_mapped_economics.py::test_mapped_candidate_never_falls_back_to_raw_base[missing]",
+      "kind": "failed",
+      "fingerprint": "096a15e7a0c894579fec09d3747f14222dc307d6f0358218d35315734893969f",
+      "lines": [
+       "E       Failed: DID NOT RAISE BookError"
+      ]
+     },
+     {
+      "id": "tests/unit/risk/test_mapped_economics.py::test_mapped_candidate_never_falls_back_to_raw_base[unmatched]",
+      "kind": "failed",
+      "fingerprint": "096a15e7a0c894579fec09d3747f14222dc307d6f0358218d35315734893969f",
+      "lines": [
+       "E       Failed: DID NOT RAISE BookError"
+      ]
+     },
+     {
+      "id": "tests/unit/risk/test_mapped_economics.py::test_mapped_candidate_never_falls_back_to_raw_base[conflict]",
+      "kind": "failed",
+      "fingerprint": "096a15e7a0c894579fec09d3747f14222dc307d6f0358218d35315734893969f",
+      "lines": [
+       "E       Failed: DID NOT RAISE BookError"
+      ]
+     },
+     {
+      "id": "tests/unit/risk/test_mapped_economics.py::test_mapped_candidate_never_falls_back_to_raw_base[invalid-multiplier]",
+      "kind": "failed",
+      "fingerprint": "096a15e7a0c894579fec09d3747f14222dc307d6f0358218d35315734893969f",
+      "lines": [
+       "E       Failed: DID NOT RAISE BookError"
+      ]
+     }
+    ],
+    "skips": {}
+   }
+  }
+ }
+}

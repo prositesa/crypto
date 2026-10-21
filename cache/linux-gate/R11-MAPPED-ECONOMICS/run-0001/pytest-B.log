@@ -1,0 +1,240 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/risk/test_mapped_economics.py
+FFF.FFFFFF                                                               [100%]
+=================================== FAILURES ===================================
+____ test_mapped_rows_share_one_underlying_and_keep_native_dollar_economics ____
+
+    def test_mapped_rows_share_one_underlying_and_keep_native_dollar_economics() -> None:
+        inputs = _inputs(positions=True)
+>       rows = book_exposures(inputs, TERMS)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/risk/test_mapped_economics.py:113: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/trader_domain/risk_book.py:885: in book_exposures
+    rows.extend(
+src/trader_domain/risk_book.py:886: in <genexpr>
+    _row_exposure(inputs, _position_row(inputs, position, terms), terms)
+src/trader_domain/risk_book.py:698: in _row_exposure
+    move = terms.stress_move(coin, row.side)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = BookTerms(max_account_age_ns=10000000000, max_price_age_ns=10000000000, stress_moves=mappingproxy({('SHIB', <PositionD....LONG: 'LONG'>): Decimal('0.3'), ('SHIB', <PositionDirection.SHORT: 'SHORT'>): Decimal('0.3')}), clusters=(('SHIB',),))
+coin = '1000SHIB', side = <PositionDirection.LONG: 'LONG'>
+
+    def stress_move(self, coin: str, side: PositionDirection) -> Decimal:
+        """The stress move of ``coin`` on ``side``.
+    
+        Raises:
+            BookError: STATS_UNAVAILABLE when the terms hold none.
+        """
+        move = self.stress_moves.get((coin, side))
+        if move is None:
+>           raise _unavailable(f"no stress move for {coin} {side.value}")
+E           trader_domain.risk_book.BookError: RISK.STATS_UNAVAILABLE: no stress move for 1000SHIB LONG
+
+src/trader_domain/risk_book.py:354: BookError
+_____ test_wrapped_base_and_linear_contract_candidates_have_equal_dollars ______
+
+    def test_wrapped_base_and_linear_contract_candidates_have_equal_dollars() -> None:
+        inputs = _inputs()
+        wrapped = inputs.instruments[0]
+        valued = make_okx_spec(symbol="SHIB-USDT-SWAP", base_asset="SHIB", contract_value=D(1000))
+        inputs = inputs.model_copy(
+            update={
+                "instruments": (*inputs.instruments, valued),
+                "coin_mappings": (*inputs.coin_mappings, _mapping(valued, 1)),
+                "fees": (*inputs.fees, inputs.fees[0].model_copy(
+                    update={"venue": valued.venue, "symbol": valued.symbol}
+                )),
+            }
+        )
+>       first, second = (
+        ^^^^^^^^^^^^^
+            candidate_unit(
+                inputs, spec, TERMS, side=LONG, entry_price=price, unit_loss=D(1),
+                margin_type=MarginType.ISOLATED, leverage=2,
+            )
+            for spec, price in ((wrapped, D(100)), (valued, D(".1")))
+        )
+
+tests/unit/risk/test_mapped_economics.py:142: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/unit/risk/test_mapped_economics.py:143: in <genexpr>
+    candidate_unit(
+src/trader_domain/risk_book.py:935: in candidate_unit
+    move = Fraction(terms.stress_move(coin, side))
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = BookTerms(max_account_age_ns=10000000000, max_price_age_ns=10000000000, stress_moves=mappingproxy({('SHIB', <PositionD....LONG: 'LONG'>): Decimal('0.3'), ('SHIB', <PositionDirection.SHORT: 'SHORT'>): Decimal('0.3')}), clusters=(('SHIB',),))
+coin = '1000SHIB', side = <PositionDirection.LONG: 'LONG'>
+
+    def stress_move(self, coin: str, side: PositionDirection) -> Decimal:
+        """The stress move of ``coin`` on ``side``.
+    
+        Raises:
+            BookError: STATS_UNAVAILABLE when the terms hold none.
+        """
+        move = self.stress_moves.get((coin, side))
+        if move is None:
+>           raise _unavailable(f"no stress move for {coin} {side.value}")
+E           trader_domain.risk_book.BookError: RISK.STATS_UNAVAILABLE: no stress move for 1000SHIB LONG
+
+src/trader_domain/risk_book.py:354: BookError
+_______ test_coin_index_is_normalized_before_freshness_and_tie_selection _______
+
+    def test_coin_index_is_normalized_before_freshness_and_tie_selection() -> None:
+        inputs = _inputs()
+>       assert set(coin_prices(inputs)) == {"SHIB"}
+E       AssertionError: assert {'1000SHIB', 'SHIB'} == {'SHIB'}
+E         
+E         Extra items in the left set:
+E         '1000SHIB'
+E         
+E         Full diff:
+E           {
+E         +     '1000SHIB',
+E               'SHIB',
+E           }
+
+tests/unit/risk/test_mapped_economics.py:159: AssertionError
+_ test_public_wrapped_evaluation_and_independent_verifier_share_coin_cap[False] _
+
+held_plain = False
+
+    @pytest.mark.parametrize("held_plain", [False, True])
+    def test_public_wrapped_evaluation_and_independent_verifier_share_coin_cap(*, held_plain: bool) -> None:
+        case = _wrapped_case(held_plain=held_plain)
+        answer = evaluate(*case)
+>       assert answer.approval is not None, answer.verdict.reason_codes
+E       AssertionError: (<RiskCode.STATS_UNAVAILABLE: 'RISK.STATS_UNAVAILABLE'>,)
+E       assert None is not None
+E        +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_V3G2DYSSY753N1B2Y2Q4C6ZHQH', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.STATS_UNAVAILABLE: 'RISK.STATS_UNAVAILABLE'>,), binding_constraint=None, approved_quantity=None, approved_notional_usd=None, approved_notional_fraction=None, effective_leverage=None, margin_type=None, margin_asset=None, max_loss_fraction=None, worst_case_loss_r=None, risk_reward_net=None, liq_price_estimate=None, liq_distance_fraction=None, liq_required_fraction=None, cvar_contribution_fraction=None, utilization=(), limit_set_hash='b389a7b9c45a2c3108c2a80edce9585d1b30f8320709da47f1172238ad03e459', limit_set_status=<LimitSetStatus.REGISTRY_DEFAULT: 'REGISTRY_DEFAULT'>, valid_until_utc_ns=None, inputs_hash='a84a3feabd05e4caf416ae3a66c3f14e443a8cd594fbe12bf7f2a4346ebcb712', derived_hash='eb072bb1cee919984ebcf6bc56acc1a8a855d5f6ff2ebe3346968c9539e2842b', engine_version='p4-r10', dry_run=False, reservation_id=None, binding_scope=None, management_action=None, policy_hash='6fbe15b3d090dbdd22ed44ef8aafadb67f8be99fd5f7532924f273cf6a3414d9', gates=GateReport(codes=(), notes=('guard facts: PAPER', 'guard facts: PAPER (sbox unavailable)', 'market integrity: INACTIVE (explicit HUMAN policy)'))), approval=None, protection_approval=None).approval
+
+tests/unit/risk/test_mapped_economics.py:231: AssertionError
+_ test_public_wrapped_evaluation_and_independent_verifier_share_coin_cap[True] _
+
+held_plain = True
+
+    @pytest.mark.parametrize("held_plain", [False, True])
+    def test_public_wrapped_evaluation_and_independent_verifier_share_coin_cap(*, held_plain: bool) -> None:
+        case = _wrapped_case(held_plain=held_plain)
+        answer = evaluate(*case)
+>       assert answer.approval is not None, answer.verdict.reason_codes
+E       AssertionError: (<RiskCode.STATS_UNAVAILABLE: 'RISK.STATS_UNAVAILABLE'>,)
+E       assert None is not None
+E        +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_V3G2DYSSY753N1B2Y2Q4C6ZHQH', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.STATS_UNAVAILABLE: 'RISK.STATS_UNAVAILABLE'>,), binding_constraint=None, approved_quantity=None, approved_notional_usd=None, approved_notional_fraction=None, effective_leverage=None, margin_type=None, margin_asset=None, max_loss_fraction=None, worst_case_loss_r=None, risk_reward_net=None, liq_price_estimate=None, liq_distance_fraction=None, liq_required_fraction=None, cvar_contribution_fraction=None, utilization=(), limit_set_hash='b389a7b9c45a2c3108c2a80edce9585d1b30f8320709da47f1172238ad03e459', limit_set_status=<LimitSetStatus.REGISTRY_DEFAULT: 'REGISTRY_DEFAULT'>, valid_until_utc_ns=None, inputs_hash='28f322e67c6cae69cce0aabca45e2f178728b8697b84dbc02b6fb857fe747d28', derived_hash='f9470b8133ef0ce5fc8e054072148b7526d93dc9401c084ad441cb4bc88bc1df', engine_version='p4-r10', dry_run=False, reservation_id=None, binding_scope=None, management_action=None, policy_hash='c6a409325b78652dce2d7588e79ee19e1ca04339d9f5d7280d9c8261631e0347', gates=GateReport(codes=(), notes=('guard facts: PAPER', 'guard facts: PAPER (sbox unavailable)', 'market integrity: INACTIVE (explicit HUMAN policy)'))), approval=None, protection_approval=None).approval
+
+tests/unit/risk/test_mapped_economics.py:231: AssertionError
+_________ test_mapped_candidate_never_falls_back_to_raw_base[missing] __________
+
+bad = 'missing'
+
+    @pytest.mark.parametrize("bad", ["missing", "unmatched", "conflict", "invalid-multiplier"])
+    def test_mapped_candidate_never_falls_back_to_raw_base(bad: str) -> None:
+        inputs = _inputs()
+        mapping, other = inputs.coin_mappings
+        changed = {
+            "missing": None,
+            "unmatched": mapping.model_copy(update={"match": CoinMatch.UNMAPPED}),
+            "conflict": mapping.model_copy(update={"match": CoinMatch.CONFLICT}),
+            "invalid-multiplier": mapping.model_copy(update={"multiplier": D(2)}),
+        }[bad]
+        inputs = inputs.model_copy(update={"coin_mappings": (other,) if changed is None else (changed, other)})
+        # Include raw-name statistics too: a raw fallback would incorrectly pass.
+        raw_terms = replace(TERMS, stress_moves={
+            **TERMS.stress_moves, **{("1000SHIB", side): D(".3") for side in (LONG, SHORT)}
+        }, clusters=(("1000SHIB", "SHIB"),))
+>       with pytest.raises(BookError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE BookError
+
+tests/unit/risk/test_mapped_economics.py:255: Failed
+________ test_mapped_candidate_never_falls_back_to_raw_base[unmatched] _________
+
+bad = 'unmatched'
+
+    @pytest.mark.parametrize("bad", ["missing", "unmatched", "conflict", "invalid-multiplier"])
+    def test_mapped_candidate_never_falls_back_to_raw_base(bad: str) -> None:
+        inputs = _inputs()
+        mapping, other = inputs.coin_mappings
+        changed = {
+            "missing": None,
+            "unmatched": mapping.model_copy(update={"match": CoinMatch.UNMAPPED}),
+            "conflict": mapping.model_copy(update={"match": CoinMatch.CONFLICT}),
+            "invalid-multiplier": mapping.model_copy(update={"multiplier": D(2)}),
+        }[bad]
+        inputs = inputs.model_copy(update={"coin_mappings": (other,) if changed is None else (changed, other)})
+        # Include raw-name statistics too: a raw fallback would incorrectly pass.
+        raw_terms = replace(TERMS, stress_moves={
+            **TERMS.stress_moves, **{("1000SHIB", side): D(".3") for side in (LONG, SHORT)}
+        }, clusters=(("1000SHIB", "SHIB"),))
+>       with pytest.raises(BookError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE BookError
+
+tests/unit/risk/test_mapped_economics.py:255: Failed
+_________ test_mapped_candidate_never_falls_back_to_raw_base[conflict] _________
+
+bad = 'conflict'
+
+    @pytest.mark.parametrize("bad", ["missing", "unmatched", "conflict", "invalid-multiplier"])
+    def test_mapped_candidate_never_falls_back_to_raw_base(bad: str) -> None:
+        inputs = _inputs()
+        mapping, other = inputs.coin_mappings
+        changed = {
+            "missing": None,
+            "unmatched": mapping.model_copy(update={"match": CoinMatch.UNMAPPED}),
+            "conflict": mapping.model_copy(update={"match": CoinMatch.CONFLICT}),
+            "invalid-multiplier": mapping.model_copy(update={"multiplier": D(2)}),
+        }[bad]
+        inputs = inputs.model_copy(update={"coin_mappings": (other,) if changed is None else (changed, other)})
+        # Include raw-name statistics too: a raw fallback would incorrectly pass.
+        raw_terms = replace(TERMS, stress_moves={
+            **TERMS.stress_moves, **{("1000SHIB", side): D(".3") for side in (LONG, SHORT)}
+        }, clusters=(("1000SHIB", "SHIB"),))
+>       with pytest.raises(BookError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE BookError
+
+tests/unit/risk/test_mapped_economics.py:255: Failed
+____ test_mapped_candidate_never_falls_back_to_raw_base[invalid-multiplier] ____
+
+bad = 'invalid-multiplier'
+
+    @pytest.mark.parametrize("bad", ["missing", "unmatched", "conflict", "invalid-multiplier"])
+    def test_mapped_candidate_never_falls_back_to_raw_base(bad: str) -> None:
+        inputs = _inputs()
+        mapping, other = inputs.coin_mappings
+        changed = {
+            "missing": None,
+            "unmatched": mapping.model_copy(update={"match": CoinMatch.UNMAPPED}),
+            "conflict": mapping.model_copy(update={"match": CoinMatch.CONFLICT}),
+            "invalid-multiplier": mapping.model_copy(update={"multiplier": D(2)}),
+        }[bad]
+        inputs = inputs.model_copy(update={"coin_mappings": (other,) if changed is None else (changed, other)})
+        # Include raw-name statistics too: a raw fallback would incorrectly pass.
+        raw_terms = replace(TERMS, stress_moves={
+            **TERMS.stress_moves, **{("1000SHIB", side): D(".3") for side in (LONG, SHORT)}
+        }, clusters=(("1000SHIB", "SHIB"),))
+>       with pytest.raises(BookError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE BookError
+
+tests/unit/risk/test_mapped_economics.py:255: Failed
+=========================== short test summary info ============================
+FAILED tests/unit/risk/test_mapped_economics.py::test_mapped_rows_share_one_underlying_and_keep_native_dollar_economics
+FAILED tests/unit/risk/test_mapped_economics.py::test_wrapped_base_and_linear_contract_candidates_have_equal_dollars
+FAILED tests/unit/risk/test_mapped_economics.py::test_coin_index_is_normalized_before_freshness_and_tie_selection
+FAILED tests/unit/risk/test_mapped_economics.py::test_public_wrapped_evaluation_and_independent_verifier_share_coin_cap[False]
+FAILED tests/unit/risk/test_mapped_economics.py::test_public_wrapped_evaluation_and_independent_verifier_share_coin_cap[True]
+FAILED tests/unit/risk/test_mapped_economics.py::test_mapped_candidate_never_falls_back_to_raw_base[missing]
+FAILED tests/unit/risk/test_mapped_economics.py::test_mapped_candidate_never_falls_back_to_raw_base[unmatched]
+FAILED tests/unit/risk/test_mapped_economics.py::test_mapped_candidate_never_falls_back_to_raw_base[conflict]
+FAILED tests/unit/risk/test_mapped_economics.py::test_mapped_candidate_never_falls_back_to_raw_base[invalid-multiplier]
+9 failed, 1 passed in 0.67s
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-21T10:29:39.483977+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 91024, "steps": {"snapshot": {"exit": 0, "seconds": 9.3, "tail": "{\"files\": 962, \"directories\": 114, \"skipped\": 0}", "files": 962, "directories": 114, "skipped": 0}, "install": {"exit": 0, "seconds": 2.5, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 2.2, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 9, "passed": 1}, "deselected": 0, "failures": [{"id": "tests/unit/risk/test_mapped_economics.py::test_mapped_rows_share_one_underlying_and_keep_native_dollar_economics", "kind": "failed", "fingerprint": "8e6ce94a208246e6723f0c7d5edb4b6df3e5903eb4912a011f442be210be8024", "lines": ["E           trader_domain.risk_book.BookError: RISK.STATS_UNAVAILABLE: no stress move for 1000SHIB LONG"]}, {"id": "tests/unit/risk/test_mapped_economics.py::test_wrapped_base_and_linear_contract_candidates_have_equal_dollars", "kind": "failed", "fingerprint": "8e6ce94a208246e6723f0c7d5edb4b6df3e5903eb4912a011f442be210be8024", "lines": ["E           trader_domain.risk_book.BookError: RISK.STATS_UNAVAILABLE: no stress move for 1000SHIB LONG"]}, {"id": "tests/unit/risk/test_mapped_economics.py::test_coin_index_is_normalized_before_freshness_and_tie_selection", "kind": "failed", "fingerprint": "b15328107a62d8ad66516d13579d426419fd05f3dd56287216d47091ff4eba8d", "lines": ["E       AssertionError: assert {'1000SHIB', 'SHIB'} == {'SHIB'}", "E", "E         Extra items in the left set:", "E         '1000SHIB'", "E", "E         Full diff:", "E           {", "E         +     '1000SHIB',", "E               'SHIB',", "E           }"]}, {"id": "tests/unit/risk/test_mapped_economics.py::test_public_wrapped_evaluation_and_independent_verifier_share_coin_cap[False]", "kind": "failed", "fingerprint": "34700ce91ab7614264c4a62a546f0faf49de5dc4c8d4359e0d7b671e458bf660", "lines": ["E       AssertionError: (<RiskCode.STATS_UNAVAILABLE: 'RISK.STATS_UNAVAILABLE'>,)", "E       assert None is not None", "E        +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_V3G2DYSSY753N1B2Y2Q4C6ZHQH', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.STATS_UNAVAILABLE: 'RISK.STATS_UNAVAILABLE'>,), binding_constraint=None, approved_quantity=None, app"]}, {"id": "tests/unit/risk/test_mapped_economics.py::test_public_wrapped_evaluation_and_independent_verifier_share_coin_cap[True]", "kind": "failed", "fingerprint": "4b044dddf02a39906756b6b9ebcb17eaa2fef32635b6df2610a3b65cf51f4359", "lines": ["E       AssertionError: (<RiskCode.STATS_UNAVAILABLE: 'RISK.STATS_UNAVAILABLE'>,)", "E       assert None is not None", "E        +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_V3G2DYSSY753N1B2Y2Q4C6ZHQH', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.STATS_UNAVAILABLE: 'RISK.STATS_UNAVAILABLE'>,), binding_constraint=None, approved_quantity=None, app"]}, {"id": "tests/unit/risk/test_mapped_economics.py::test_mapped_candidate_never_falls_back_to_raw_base[missing]", "kind": "failed", "fingerprint": "096a15e7a0c894579fec09d3747f14222dc307d6f0358218d35315734893969f", "lines": ["E       Failed: DID NOT RAISE BookError"]}, {"id": "tests/unit/risk/test_mapped_economics.py::test_mapped_candidate_never_falls_back_to_raw_base[unmatched]", "kind": "failed", "fingerprint": "096a15e7a0c894579fec09d3747f14222dc307d6f0358218d35315734893969f", "lines": ["E       Failed: DID NOT RAISE BookError"]}, {"id": "tests/unit/risk/test_mapped_economics.py::test_mapped_candidate_never_falls_back_to_raw_base[conflict]", "kind": "failed", "fingerprint": "096a15e7a0c894579fec09d3747f14222dc307d6f0358218d35315734893969f", "lines": ["E       Failed: DID NOT RAISE BookError"]}, {"id": "tests/unit/risk/test_mapped_economics.py::test_mapped_candidate_never_falls_back_to_raw_base[invalid-multiplier]", "kind": "failed", "fingerprint": "096a15e7a0c894579fec09d3747f14222dc307d6f0358218d35315734893969f", "lines": ["E       Failed: DID NOT RAISE BookError"]}], "skips": {}}}}}

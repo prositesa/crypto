@@ -1,0 +1,29 @@
+SOURCE_PROOF {"path": "/tmp/V06-private-copy/src/trader_safebox/vault/entry_payload.py", "sha256": "2a69418058da91e7fa16bfa33e194d31cdba0981e8a8ef7140b36541bc4be4f0"}
+F                                                                        [100%]
+=================================== FAILURES ===================================
+_____________________ test_literal_golden_and_entry_domain _____________________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7cd298026fd0>
+
+    def test_literal_golden_and_entry_domain(monkeypatch: pytest.MonkeyPatch) -> None:
+        keys = bundle()
+        value = Secret(PUBLIC)
+        held = held_snapshot(monkeypatch)
+        result = seal_value(keys, NAMESPACE, NAME, value, nonce)
+        assert type(result) is SealedValue
+        assert result.nonce == NONCE
+        assert result.sealed == GOLDEN
+        assert keys.entry.decrypt(NONCE, GOLDEN, aad(keys)) == PUBLIC
+        with pytest.raises(InvalidTag):
+            keys.index.decrypt(NONCE, GOLDEN, aad(keys))
+        assert contents(open_value(keys, NAMESPACE, NAME, result)) == PUBLIC
+>       assert contents(value) == PUBLIC
+E       AssertionError: assert b'\x00\x00\x0...0\x00\x00\x00' == b'public entry canary'
+E         
+E         At index 0 diff: b'\x00' != b'p'
+E         Use -v to get more diff
+
+tests/safebox/vault/test_entry_payload.py:106: AssertionError
+=========================== short test summary info ============================
+FAILED ../../control::test_literal_golden_and_entry_domain - AssertionError: ...
+1 failed in 0.55s

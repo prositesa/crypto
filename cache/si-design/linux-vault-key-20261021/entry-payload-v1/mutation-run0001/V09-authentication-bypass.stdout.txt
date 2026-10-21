@@ -1,0 +1,28 @@
+SOURCE_PROOF {"path": "/tmp/V09-authentication-bypass/src/trader_safebox/vault/entry_payload.py", "sha256": "348f65bf3aac5eaaa0b722e65dc90d4b5aa440d36eec2e1275d18353f456b09d"}
+F                                                                        [100%]
+=================================== FAILURES ===================================
+_______ test_every_bit_of_nonce_cipher_and_tag_is_authenticated[sealed] ________
+
+field = 'sealed'
+
+    @pytest.mark.parametrize("field", ["nonce", "sealed"])
+    def test_every_bit_of_nonce_cipher_and_tag_is_authenticated(field: str) -> None:
+        keys = bundle()
+        original = SealedValue(NONCE, GOLDEN)
+        for offset in range(len(getattr(original, field))):
+            for bit in range(8):
+                changed = bytearray(getattr(original, field))
+                changed[offset] ^= 1 << bit
+                candidate = (
+                    SealedValue(bytes(changed), GOLDEN)
+                    if field == "nonce"
+                    else SealedValue(NONCE, bytes(changed))
+                )
+>               with pytest.raises(VaultFileCorruptError, match=r"^FILE_CORRUPT$"):
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E               Failed: DID NOT RAISE VaultFileCorruptError
+
+tests/safebox/vault/test_entry_payload.py:166: Failed
+=========================== short test summary info ============================
+FAILED ../../control::test_every_bit_of_nonce_cipher_and_tag_is_authenticated[sealed]
+1 failed in 0.55s

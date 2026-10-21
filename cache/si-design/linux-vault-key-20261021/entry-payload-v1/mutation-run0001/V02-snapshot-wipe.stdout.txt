@@ -1,0 +1,40 @@
+SOURCE_PROOF {"path": "/tmp/V02-snapshot-wipe/src/trader_safebox/vault/entry_payload.py", "sha256": "fd6e0144d2e2492a8f9dd8b0b9f69b3ec374bf30f3ffb99491a6ccc777d5aad1"}
+F                                                                        [100%]
+=================================== FAILURES ===================================
+_____________________ test_literal_golden_and_entry_domain _____________________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7832356c2fd0>
+
+    def test_literal_golden_and_entry_domain(monkeypatch: pytest.MonkeyPatch) -> None:
+        keys = bundle()
+        value = Secret(PUBLIC)
+        held = held_snapshot(monkeypatch)
+        result = seal_value(keys, NAMESPACE, NAME, value, nonce)
+        assert type(result) is SealedValue
+        assert result.nonce == NONCE
+        assert result.sealed == GOLDEN
+        assert keys.entry.decrypt(NONCE, GOLDEN, aad(keys)) == PUBLIC
+        with pytest.raises(InvalidTag):
+            keys.index.decrypt(NONCE, GOLDEN, aad(keys))
+        assert contents(open_value(keys, NAMESPACE, NAME, result)) == PUBLIC
+        assert contents(value) == PUBLIC
+>       assert_zeroed(held)
+
+tests/safebox/vault/test_entry_payload.py:107: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+held = [bytearray(b'public entry canary')], length = 19
+
+    def assert_zeroed(held: list[bytearray], length: int = len(PUBLIC)) -> None:
+        assert len(held) == 1
+        assert len(held[0]) == length
+>       assert held[0] == bytearray(length)
+E       AssertionError: assert bytearray(b'p...entry canary') == bytearray(b'\...\x00\x00\x00')
+E         
+E         At index 0 diff: 112 != 0
+E         Use -v to get more diff
+
+tests/safebox/vault/test_entry_payload.py:83: AssertionError
+=========================== short test summary info ============================
+FAILED ../../control::test_literal_golden_and_entry_domain - AssertionError: ...
+1 failed in 0.56s

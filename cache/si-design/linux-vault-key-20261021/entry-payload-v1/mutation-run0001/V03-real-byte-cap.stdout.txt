@@ -1,0 +1,31 @@
+SOURCE_PROOF {"path": "/tmp/V03-real-byte-cap/src/trader_safebox/vault/entry_payload.py", "sha256": "a6ae20aa2becdfdf7eca58bf751bd684d39bd0e69a6714d3c0d98639eaadeffd"}
+F                                                                        [100%]
+=================================== FAILURES ===================================
+______ test_real_byte_limit_precedes_nonce_even_with_hostile_owner_length ______
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x73e8f7282fd0>
+
+    def test_real_byte_limit_precedes_nonce_even_with_hostile_owner_length(
+        monkeypatch: pytest.MonkeyPatch,
+    ) -> None:
+        value = Secret(PUBLIC)
+        value._buffer = HostileLength(65537)
+        assert value.byte_length == 1
+        with value.view() as window:
+            assert window.nbytes == 65537
+        held = held_snapshot(monkeypatch)
+        calls: list[int] = []
+    
+        def forbidden(size: int) -> bytes:
+            calls.append(size)
+            return NONCE
+    
+>       with pytest.raises(
+            SecretTooLargeError, match=r"^vault value exceeds its byte limit$"
+        ) as caught:
+E       Failed: DID NOT RAISE SecretTooLargeError
+
+tests/safebox/vault/test_entry_payload.py:390: Failed
+=========================== short test summary info ============================
+FAILED ../../control::test_real_byte_limit_precedes_nonce_even_with_hostile_owner_length
+1 failed in 0.59s

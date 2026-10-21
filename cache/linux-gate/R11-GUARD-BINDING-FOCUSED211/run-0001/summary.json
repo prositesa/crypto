@@ -1,0 +1,32 @@
+{
+ "label": "R11-GUARD-BINDING-FOCUSED211",
+ "head": "d992815e0e42584877b8340641d2de131c0c9d38",
+ "verdict": "RED",
+ "findings": [
+  "step run failed with exit 1"
+ ],
+ "started_utc": "2026-10-21T23:24:15.513990+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 126072,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 7.1,
+   "tail": "{\"files\": 969, \"directories\": 114, \"skipped\": 0}",
+   "files": 969,
+   "directories": 114,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.5,
+   "tail": ""
+  },
+  "run": {
+   "exit": 1,
+   "seconds": 317.5,
+   "tail": ""
+  }
+ }
+}

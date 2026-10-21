@@ -1,0 +1,55 @@
+SOURCE_PROOF {"path": "/tmp/V05-callback-field-donation/src/trader_safebox/vault/entry_payload.py", "sha256": "de4fcb1a9643974e4c648687d3f43d0510db07890417ec61433959aae9dce0ed"}
+F                                                                        [100%]
+=================================== FAILURES ===================================
+_______ test_callback_cannot_donate_fields_or_change_selected_plaintext ________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x72adf19cafd0>
+
+    def test_callback_cannot_donate_fields_or_change_selected_plaintext(
+        monkeypatch: pytest.MonkeyPatch,
+    ) -> None:
+        keys = bundle()
+        original = Subkeys(keys.key_id, keys.index, keys.entry)
+        value = Secret(PUBLIC)
+        held = held_snapshot(monkeypatch)
+        borrows: list[memoryview] = []
+        old_view = Secret.view
+        donor_calls: list[bytes] = []
+        nonce_calls: list[int] = []
+    
+        @contextmanager
+        def watch_view(owner: Secret) -> Iterator[memoryview]:
+            with old_view(owner) as window:
+                borrows.append(window)
+                yield window
+    
+        class Donor:
+            def encrypt(self, n: bytes, plain: bytearray, associated: bytes) -> bytes:
+                donor_calls.append(bytes(plain))
+                return original.entry.encrypt(n, plain, associated)
+    
+        def callback(size: int) -> bytes:
+            nonce_calls.append(size)
+            assert len(borrows) == 1
+            with pytest.raises(ValueError, match="released memoryview"):
+                _ = borrows[0].nbytes
+            assert held[0] == bytearray(PUBLIC)
+            assert held[0] is not value._buffer
+            value.wipe()
+            object.__setattr__(keys, "key_id", bytes([81]) * 16)
+            object.__setattr__(keys, "entry", Donor())
+            return NONCE
+    
+        monkeypatch.setattr(Secret, "view", watch_view)
+        result = seal_value(keys, NAMESPACE, NAME, value, callback)
+        assert nonce_calls == [12]
+>       assert donor_calls == []
+E       AssertionError: assert [b'public entry canary'] == []
+E         
+E         Left contains one more item: b'public entry canary'
+E         Use -v to get more diff
+
+tests/safebox/vault/test_entry_payload.py:362: AssertionError
+=========================== short test summary info ============================
+FAILED ../../control::test_callback_cannot_donate_fields_or_change_selected_plaintext
+1 failed in 0.55s

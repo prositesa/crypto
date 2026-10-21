@@ -1,0 +1,36 @@
+SOURCE_PROOF {"path": "/tmp/V04-predecrypt-cap/src/trader_safebox/vault/entry_payload.py", "sha256": "52937a5f3dcb0e8e1dcb037ebddde0231dfd1ba32eb93fe73c72c3f9582beaa5"}
+F                                                                        [100%]
+=================================== FAILURES ===================================
+____________________ test_ciphertext_limit_precedes_decrypt ____________________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f0eb1b16fd0>
+
+    def test_ciphertext_limit_precedes_decrypt(monkeypatch: pytest.MonkeyPatch) -> None:
+        keys, fake = fake_entry(monkeypatch, "raise")
+        with pytest.raises(VaultFileCorruptError, match=r"^FILE_CORRUPT$"):
+>           open_value(keys, NAMESPACE, NAME, SealedValue(NONCE, bytes(65553)))
+
+tests/safebox/vault/test_entry_payload.py:240: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/trader_safebox/vault/entry_payload.py:179: in open_value
+    _refuse(problem)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+problem = 'UNAVAILABLE'
+
+    def _refuse(problem: str) -> NoReturn:
+        if problem == "NAME":
+            raise InvalidNameError("vault entry name or namespace refused")
+        if problem == "SIZE":
+            raise SecretTooLargeError("vault value exceeds its byte limit")
+        if problem == "WIPED":
+            raise SecretWipedError("the secret was wiped")
+        if problem == "CORRUPT":
+            raise VaultFileCorruptError
+>       raise VaultUnavailableError("vault entry operation refused")
+E       trader_safebox.vault.errors.VaultUnavailableError: vault entry operation refused
+
+src/trader_safebox/vault/entry_payload.py:90: VaultUnavailableError
+=========================== short test summary info ============================
+FAILED ../../control::test_ciphertext_limit_precedes_decrypt - trader_safebox...
+1 failed in 0.54s

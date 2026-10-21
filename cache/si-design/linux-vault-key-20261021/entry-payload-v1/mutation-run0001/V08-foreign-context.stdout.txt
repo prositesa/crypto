@@ -1,0 +1,44 @@
+SOURCE_PROOF {"path": "/tmp/V08-foreign-context/src/trader_safebox/vault/entry_payload.py", "sha256": "36e5ddaf862f5a7d0fcd8b94a92c4360e24595e290bb8c555f661621ff1b06bd"}
+F                                                                        [100%]
+=================================== FAILURES ===================================
+____ test_callback_exception_cannot_impersonate_input_refusal[RuntimeError] ____
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x70345e862fd0>
+error_type = <class 'RuntimeError'>
+
+    @pytest.mark.parametrize(
+        "error_type", [RuntimeError, InvalidNameError, SecretTooLargeError, SecretWipedError]
+    )
+    def test_callback_exception_cannot_impersonate_input_refusal(
+        monkeypatch: pytest.MonkeyPatch, error_type: type[Exception]
+    ) -> None:
+        held = held_snapshot(monkeypatch)
+        calls: list[int] = []
+        value = Secret(PUBLIC)
+    
+        def refusing(size: int) -> bytes:
+            calls.append(size)
+            raise error_type("foreign public canary")
+    
+        with pytest.raises(VaultUnavailableError, match=r"^vault entry operation refused$") as caught:
+            seal_value(bundle(), NAMESPACE, NAME, value, refusing)
+        assert type(caught.value) is VaultUnavailableError
+        assert calls == [12]
+        assert_zeroed(held)
+        assert contents(value) == PUBLIC
+>       assert_private(caught.value)
+
+tests/safebox/vault/test_entry_payload.py:321: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+error = VaultUnavailableError('vault entry operation refused')
+
+    def assert_private(error: BaseException) -> None:
+>       assert error.__context__ is None
+E       AssertionError: assert RuntimeError('foreign public canary') is None
+E        +  where RuntimeError('foreign public canary') = VaultUnavailableError('vault entry operation refused').__context__
+
+tests/safebox/vault/test_entry_payload.py:87: AssertionError
+=========================== short test summary info ============================
+FAILED ../../control::test_callback_exception_cannot_impersonate_input_refusal[RuntimeError]
+1 failed in 0.56s

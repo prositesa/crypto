@@ -1,0 +1,24 @@
+SOURCE_PROOF {"path": "/tmp/V10-index-key-misuse/src/trader_safebox/vault/entry_payload.py", "sha256": "559f9da0725dd1c7d538ec84ce17d530ccb07f1ba823512b782723a211d1d2e6"}
+F                                                                        [100%]
+=================================== FAILURES ===================================
+_____________________ test_literal_golden_and_entry_domain _____________________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x79f0910cafd0>
+
+    def test_literal_golden_and_entry_domain(monkeypatch: pytest.MonkeyPatch) -> None:
+        keys = bundle()
+        value = Secret(PUBLIC)
+        held = held_snapshot(monkeypatch)
+        result = seal_value(keys, NAMESPACE, NAME, value, nonce)
+        assert type(result) is SealedValue
+        assert result.nonce == NONCE
+>       assert result.sealed == GOLDEN
+E       AssertionError: assert b'\xa0\xf3g\x...06}$pQv\xf7b!' == b'wR\x1bq\xce...\x01\xeb\x95:'
+E         
+E         At index 0 diff: b'\xa0' != b'w'
+E         Use -v to get more diff
+
+tests/safebox/vault/test_entry_payload.py:101: AssertionError
+=========================== short test summary info ============================
+FAILED ../../control::test_literal_golden_and_entry_domain - AssertionError: ...
+1 failed in 0.60s

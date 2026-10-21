@@ -1,0 +1,43 @@
+--- a/src/trader/admin/ctl/virtual_account.py
++++ b/src/trader/admin/ctl/virtual_account.py
+@@ -1874,8 +1874,8 @@
+         (storage.storage, "_guard_profile", storage.storage["_guard_profile"]),
+         (storage.storage, "_guard_binding_record", _NATIVE_ABSENT),
+         (storage.storage, "validate_guard", _NATIVE_ABSENT),
+-        (storage.kind.__dict__, "_guard_binding", _NATIVE_ABSENT),
+-        (storage.kind.__dict__, "_guard_profile", _NATIVE_ABSENT),
++        (_NATIVE_GUARD_NAMESPACE, "_guard_binding", _NATIVE_ABSENT),
++        (_NATIVE_GUARD_NAMESPACE, "_guard_profile", _NATIVE_ABSENT),
+     )
+     for link, (owner, name, expected) in zip(binding.identity_links[-5:], suffix, strict=True):
+         if (
+@@ -2190,9 +2190,9 @@
+             ),
+             *tuple(
+                 _NativeIdentityLink(
+-                    storage=guard.kind.__dict__,
++                    storage=_NATIVE_GUARD_NAMESPACE,
+                     name=name,
+-                    expected=guard.kind.__dict__.get(name, _NATIVE_ABSENT),
++                    expected=_NATIVE_GUARD_NAMESPACE.get(name, _NATIVE_ABSENT),
+                 )
+                 for name in ("_guard_binding", "_guard_profile")
+             ),
+@@ -2307,6 +2307,9 @@
+     return bind
+ 
+ 
++_NATIVE_GUARD_NAMESPACE = _NativePaperConfiguration.__dict__
++
++
+ # Immutable trusted composition metadata; its identity belongs to this module.
+ _NATIVE_COMPOSITION = _make_native_composition(
+     _NativePaperConfiguration, _NativePaperConfiguration.__dict__["validate"]
+@@ -2365,6 +2368,7 @@
+     ("_fixed_guard_owner", _fixed_guard_owner),
+     ("_hold_guard_operation", _hold_guard_operation),
+     ("_NATIVE_GUARD_COMPOSITION", _NATIVE_GUARD_COMPOSITION),
++    ("_NATIVE_GUARD_NAMESPACE", _NATIVE_GUARD_NAMESPACE),
+     ("_validate_guard_links", _validate_guard_links),
+     ("_VALIDATE_GUARD_LINKS_NATIVE", _VALIDATE_GUARD_LINKS_NATIVE),
+     ("_BIND_GUARD_NATIVE", _BIND_GUARD_NATIVE),

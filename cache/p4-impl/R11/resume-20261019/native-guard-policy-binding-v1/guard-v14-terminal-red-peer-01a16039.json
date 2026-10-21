@@ -1,0 +1,134 @@
+{
+  "status": "CONFIRMED_TERMINAL_RED_FIXTURE_PREREQUISITE_AND_176_COLLECTION_NOT_211",
+  "reviewer": "worker_failure_review / 01a16039",
+  "scope": "Pure local stdlib source/raw/hash audit only; no candidate import, vendor/SSH/test/static/source/docs/memory/git/manifest action.",
+  "input_literal_raw_pins": {
+    ".cache\\linux-gate\\R11-GUARD-BINDING-FOCUSED211\\run-0001\\run.log": "17f6b9a24e695326720d696cfecaf8fbd860da1bec99da9c98103cfa506b934b",
+    ".cache\\linux-gate\\R11-GUARD-BINDING-FOCUSED211\\run-0001\\summary.json": "eae6e24c16c93626826755cd6dd5b00159d89a9cf6be52ad405bf5515ed41026",
+    ".cache\\p4-impl\\R11\\resume-20261019\\native-guard-policy-binding-v1\\focused211-host-start-v1.json": "f3141ae16f172d21e122c7dceaf4d7bd587292615677dacf6d7b17fe6deba67e",
+    ".cache\\p4-impl\\R11\\resume-20261019\\native-guard-policy-binding-v1\\focused211-host-result-v1.json": "15951048e74e380a49397f0a274d54093ea9182e2fd994423f54dbb8c77c4a4b",
+    ".cache\\p4-impl\\R11\\resume-20261019\\native-guard-policy-binding-v1\\candidate-bundle-v14-pinned.json": "ec981488d6bb7ff50ea5fdb3fc718f8c5334a64ea8d1358793600cb2c82c3300",
+    ".cache\\p4-impl\\R11\\resume-20261019\\native-guard-policy-binding-v1\\prototype-before-d992815e-v1.json": "00fa6a2f817240963ad1b19de03a869ae86045c70e401fdee78ef912bd163b46",
+    ".cache\\p4-impl\\R11\\resume-20261019\\native-guard-policy-binding-v1\\run_focused211_linux_v14.py": "2968858ce26ec01583c3072ecf62aebf29a5852261a0d2ec93052cdde3df57f8",
+    ".cache\\p4-impl\\R11\\resume-20261019\\native-guard-policy-binding-v1\\run_focused211_host_v14.py": "4e4b07c1b99403c0edeff55b369c93d31257bfceb4b417e649fd536eee2cc57e"
+  },
+  "candidate7_pins": {
+    "src/trader/risk/paper_guard.py": "fd117486a23379e6d7edf72644a6a5fc9c44fb411cf1f44c788dc4d7a2c868e5",
+    "src/trader/risk/memory_store.py": "3a4e5bbe18f9bef84b0d004f9e55c28763159559a06d60177570d223b8806b8e",
+    "src/trader/admin/ctl/virtual_account.py": "ab4c56d70ac6a2f387a851374c2019ba5afa7769c2d421b70d076ab4845122e7",
+    "tests/unit/ctl/test_native_risk_policy_binding.py": "ad5cb6ec0df4afa9d0a98ecf59cbe23a717bcf1a06795185901fca67930bd275",
+    "tests/unit/ctl/test_paper_fee_wiring.py": "9e3b0a8841d0c87adf9a7b88065ef98f14887c82e9cf0235daabf3a74ca7ab7b",
+    "tests/unit/ctl/test_stage_a_wiring.py": "dd2dde0b89c631c083b4a262597bdaddb0774204f060dd8ee1b2039a381f5c1b",
+    "tests/unit/ctl/test_native_guard_policy_binding.py": "bb201fc4202844bb3b445439727702525dc4dacf7a29a9f278e0a75893176da7"
+  },
+  "inner_canonical_sha256": "76cbd8a1256b38d5b0111fd6021ebed0aaebb5eac7ccfef3f8ed83da4cb5b5c8",
+  "inner_canonical_bytes": 2782,
+  "actual_report": {
+    "exit_status": 1,
+    "outcomes": {
+      "failed": 1,
+      "passed": 52
+    },
+    "deselected": 0,
+    "failures": [
+      {
+        "id": "tests/unit/ctl/test_native_guard_policy_binding.py::test_a_new_verified_positive_cannot_reuse_the_old_financial_anchor",
+        "kind": "failed",
+        "fingerprint": "c73d2c07d09dcadbbf9ad487da943d6ee80f4333c55711ad10805aaa426df5be",
+        "lines": [
+          "E   AssertionError: (<RiskCode.POSITION_CONFLICT: 'RISK.POSITION_CONFLICT'>,)"
+        ]
+      }
+    ],
+    "skips": {}
+  },
+  "actual_collected": 176,
+  "actual_executed_unique": 53,
+  "passed_unique": [
+    "tests/unit/ctl/test_native_guard_policy_binding.py::test_real_finalized_original_guard_publishes_exact_financial_positive[PAPER]",
+    "tests/unit/ctl/test_native_guard_policy_binding.py::test_real_finalized_original_guard_publishes_exact_financial_positive[SIMULATION]",
+    "tests/unit/ctl/test_native_guard_policy_binding.py::test_valid_math_cannot_donate_a_different_guard_operand[headroom-PAPER]",
+    "tests/unit/ctl/test_native_guard_policy_binding.py::test_valid_math_cannot_donate_a_different_guard_operand[headroom-SIMULATION]",
+    "tests/unit/ctl/test_native_guard_policy_binding.py::test_valid_math_cannot_donate_a_different_guard_operand[open-max-PAPER]",
+    "tests/unit/ctl/test_native_guard_policy_binding.py::test_valid_math_cannot_donate_a_different_guard_operand[open-max-SIMULATION]",
+    "tests/unit/ctl/test_native_guard_policy_binding.py::test_valid_math_cannot_donate_a_different_guard_operand[sequence-PAPER]",
+    "tests/unit/ctl/test_native_guard_policy_binding.py::test_valid_math_cannot_donate_a_different_guard_operand[sequence-SIMULATION]",
+    "tests/unit/ctl/test_native_guard_policy_binding.py::test_valid_math_cannot_donate_a_different_guard_operand[ceiling-version-PAPER]",
+    "tests/unit/ctl/test_native_guard_policy_binding.py::test_valid_math_cannot_donate_a_different_guard_operand[ceiling-version-SIMULATION]",
+    "tests/unit/ctl/test_native_guard_policy_binding.py::test_valid_math_cannot_donate_a_different_guard_operand[origin-hash-PAPER]",
+    "tests/unit/ctl/test_native_guard_policy_binding.py::test_valid_math_cannot_donate_a_different_guard_operand[origin-hash-SIMULATION]",
+    "tests/unit/ctl/test_native_guard_policy_binding.py::test_another_genuine_ended_guard_is_not_this_owner_original_source[False]",
+    "tests/unit/ctl/test_native_guard_policy_binding.py::test_another_genuine_ended_guard_is_not_this_owner_original_source[True]",
+    "tests/unit/ctl/test_native_guard_policy_binding.py::test_original_container_row_and_value_custody_survives_shared_mutation[values-False]",
+    "tests/unit/ctl/test_native_guard_policy_binding.py::test_original_container_row_and_value_custody_survives_shared_mutation[values-True]",
+    "tests/unit/ctl/test_native_guard_policy_binding.py::test_original_container_row_and_value_custody_survives_shared_mutation[links-False]",
+    "tests/unit/ctl/test_native_guard_policy_binding.py::test_original_container_row_and_value_custody_survives_shared_mutation[links-True]",
+    "tests/unit/ctl/test_native_guard_policy_binding.py::test_original_container_row_and_value_custody_survives_shared_mutation[storages-False]",
+    "tests/unit/ctl/test_native_guard_policy_binding.py::test_original_container_row_and_value_custody_survives_shared_mutation[storages-True]",
+    "tests/unit/ctl/test_native_guard_policy_binding.py::test_original_container_row_and_value_custody_survives_shared_mutation[private-facts-False]",
+    "tests/unit/ctl/test_native_guard_policy_binding.py::test_original_container_row_and_value_custody_survives_shared_mutation[private-facts-True]",
+    "tests/unit/ctl/test_native_guard_policy_binding.py::test_original_container_row_and_value_custody_survives_shared_mutation[origin-False]",
+    "tests/unit/ctl/test_native_guard_policy_binding.py::test_original_container_row_and_value_custody_survives_shared_mutation[origin-True]",
+    "tests/unit/ctl/test_native_guard_policy_binding.py::test_original_container_row_and_value_custody_survives_shared_mutation[backing-both-False]",
+    "tests/unit/ctl/test_native_guard_policy_binding.py::test_original_container_row_and_value_custody_survives_shared_mutation[backing-both-True]",
+    "tests/unit/ctl/test_native_guard_policy_binding.py::test_original_container_row_and_value_custody_survives_shared_mutation[association-tuple-False]",
+    "tests/unit/ctl/test_native_guard_policy_binding.py::test_original_container_row_and_value_custody_survives_shared_mutation[association-tuple-True]",
+    "tests/unit/ctl/test_native_guard_policy_binding.py::test_donated_operations_and_cells_are_never_called[_check_guard_model-False]",
+    "tests/unit/ctl/test_native_guard_policy_binding.py::test_donated_operations_and_cells_are_never_called[_check_guard_model-True]",
+    "tests/unit/ctl/test_native_guard_policy_binding.py::test_donated_operations_and_cells_are_never_called[_guard_current-False]",
+    "tests/unit/ctl/test_native_guard_policy_binding.py::test_donated_operations_and_cells_are_never_called[_guard_current-True]",
+    "tests/unit/ctl/test_native_guard_policy_binding.py::test_donated_operations_and_cells_are_never_called[_GUARD_COMMIT_SOURCE_CURRENT-False]",
+    "tests/unit/ctl/test_native_guard_policy_binding.py::test_donated_operations_and_cells_are_never_called[_GUARD_COMMIT_SOURCE_CURRENT-True]",
+    "tests/unit/ctl/test_native_guard_policy_binding.py::test_donated_operations_and_cells_are_never_called[_GUARD_COMMIT_READ_CELL-False]",
+    "tests/unit/ctl/test_native_guard_policy_binding.py::test_donated_operations_and_cells_are_never_called[_GUARD_COMMIT_READ_CELL-True]",
+    "tests/unit/ctl/test_native_guard_policy_binding.py::test_donated_operations_and_cells_are_never_called[_READ_GUARD_COMMIT_OPERATIONS-False]",
+    "tests/unit/ctl/test_native_guard_policy_binding.py::test_donated_operations_and_cells_are_never_called[_READ_GUARD_COMMIT_OPERATIONS-True]",
+    "tests/unit/ctl/test_native_guard_policy_binding.py::test_donated_operations_and_cells_are_never_called[owner-cell-False]",
+    "tests/unit/ctl/test_native_guard_policy_binding.py::test_donated_operations_and_cells_are_never_called[owner-cell-True]",
+    "tests/unit/ctl/test_native_guard_policy_binding.py::test_guard_current_descriptor_donation_is_rejected_before_get[False]",
+    "tests/unit/ctl/test_native_guard_policy_binding.py::test_guard_current_descriptor_donation_is_rejected_before_get[True]",
+    "tests/unit/ctl/test_native_guard_policy_binding.py::test_current_binding_link_proxy_donation_is_rejected_before_traversal[False]",
+    "tests/unit/ctl/test_native_guard_policy_binding.py::test_current_binding_link_proxy_donation_is_rejected_before_traversal[True]",
+    "tests/unit/ctl/test_native_guard_policy_binding.py::test_late_changed_native_links_refuse_before_donor_attributes[association-both]",
+    "tests/unit/ctl/test_native_guard_policy_binding.py::test_late_changed_native_links_refuse_before_donor_attributes[activation]",
+    "tests/unit/ctl/test_native_guard_policy_binding.py::test_late_changed_native_links_refuse_before_donor_attributes[owner-shells]",
+    "tests/unit/ctl/test_native_guard_policy_binding.py::test_original_owner_cell_cannot_be_bound_twice",
+    "tests/unit/ctl/test_native_guard_policy_binding.py::test_original_metadata_binder_cannot_be_bound_twice",
+    "tests/unit/ctl/test_native_guard_policy_binding.py::test_early_metadata_preseed_stops_real_module_before_donor_call",
+    "tests/unit/ctl/test_native_guard_policy_binding.py::test_real_guard_close_between_checks_retains_its_winning_root",
+    "tests/unit/ctl/test_native_guard_policy_binding.py::test_first_commit_closes_original_anchor_and_duplicate_does_not_renew_it"
+  ],
+  "failed_unique": [
+    "tests/unit/ctl/test_native_guard_policy_binding.py::test_a_new_verified_positive_cannot_reuse_the_old_financial_anchor"
+  ],
+  "harness_metadata_gap": "expected_cases and label211 were a stale intention. Actual command omitted the35 native_risk_config_source cases:56guard+38risk+28fee+47StageA+7selectedguard=176 collected. It stopped at first failure; no211-result or old selected-case execution is claimed.",
+  "failure_scope": "Second positive fixture attempts another ENTER against the first real BTC reservation and fails POSITION_CONFLICT in _unit/gate_support prerequisite before guard matching. The test does not yet establish second financial approval; do not weaken engine policy or product code to fix it.",
+  "observed_limits": {
+    "image": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+    "memory": "4g",
+    "network": "none",
+    "user": "1000:1000",
+    "python": "3.14.8",
+    "machine": "x86_64",
+    "max_rss_kib": 126072,
+    "run_seconds": 317.5,
+    "pytest_seconds": 303.19
+  },
+  "preservation": {
+    "independent_actual968_plus_named_extra_inventory969_exact_now": true,
+    "independent_same_existing_memory2_exact_now": true,
+    "independent_candidate7_exact_now": true,
+    "inner_work969_original_source968_before_after_attested": {
+      "work_overlay969_exact_after": true,
+      "readonly_source968_exact_after": true,
+      "hash_only_ignored_extra_stable": true,
+      "candidate7_exact_after": true
+    },
+    "all_inputs_unchanged_during_this_audit": true,
+    "container_work_files_directly_reinspected_after_teardown": false
+  },
+  "next_authorized_by_root": "Fixture-only change in one failed new test: first publish genuine existing source-free reducing audit without reservation, then retain independently derived/evaluated/verified positive identity2 and original guard refusal. Keep successful first-positive closure/duplicate test and other52 original passed IDs unchanged. Future159=repair1+appended3+affected148+old selected7, union52 may cover211 only if actual unique IDs and pins prove it.",
+  "no_acceptance_transfer": "52 observed passes are retained as this source/test epoch only until exact AST reuse and actual final complementary IDs are reconciled. No211PASS, full gate, adoption or actual source edit is accepted.",
+  "helper_sha256": "dba59afee8b0c74e1bfe8c5a9674e613b79653be720e3afc1f537b4e75d6b02b",
+  "runtime_or_adoption_clearance": false
+}

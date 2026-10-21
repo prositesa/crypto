@@ -1,0 +1,66 @@
+{
+  "schema": "guard-v15-one-fixture-static-delta",
+  "bundle_sha256": "948ce5a61c111437ce9281b29567fe28ca759ba0bf09e7b390919c2a2a5945ae",
+  "proof_sha256": "c8a418de3997787bf473ed0da4d7095d9493c89cdfed792525c13606688f3040",
+  "checks": [
+    {
+      "step": "format",
+      "exit": 0,
+      "stdout_sha256": "217012dc61e8204f792db1130a9406d0706d57c3d0cc1b4ac792d8310490820a",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "step": "check",
+      "exit": 0,
+      "stdout_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "step": "format-check",
+      "exit": 0,
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "step": "strict-one-affected-test-six-original-shadows",
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+        "-I",
+        "-B",
+        "-m",
+        "mypy",
+        "--strict",
+        "--follow-imports=silent",
+        "--cache-dir",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R11\\resume-20261019\\native-guard-policy-binding-v1\\statics-v15\\mypy-cache",
+        "--shadow-file",
+        "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\risk\\paper_guard.py",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R11\\resume-20261019\\native-guard-policy-binding-v1\\candidates-v15\\src\\trader\\risk\\paper_guard.py",
+        "--shadow-file",
+        "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\risk\\memory_store.py",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R11\\resume-20261019\\native-guard-policy-binding-v1\\candidates-v15\\src\\trader\\risk\\memory_store.py",
+        "--shadow-file",
+        "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\virtual_account.py",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R11\\resume-20261019\\native-guard-policy-binding-v1\\candidates-v15\\src\\trader\\admin\\ctl\\virtual_account.py",
+        "--shadow-file",
+        "C:\\Users\\NSDAA\\CRYPTO\\tests\\unit\\ctl\\test_native_risk_policy_binding.py",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R11\\resume-20261019\\native-guard-policy-binding-v1\\candidates-v15\\tests\\unit\\ctl\\test_native_risk_policy_binding.py",
+        "--shadow-file",
+        "C:\\Users\\NSDAA\\CRYPTO\\tests\\unit\\ctl\\test_paper_fee_wiring.py",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R11\\resume-20261019\\native-guard-policy-binding-v1\\candidates-v15\\tests\\unit\\ctl\\test_paper_fee_wiring.py",
+        "--shadow-file",
+        "C:\\Users\\NSDAA\\CRYPTO\\tests\\unit\\ctl\\test_stage_a_wiring.py",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R11\\resume-20261019\\native-guard-policy-binding-v1\\candidates-v15\\tests\\unit\\ctl\\test_stage_a_wiring.py",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R11\\resume-20261019\\native-guard-policy-binding-v1\\candidates-v15\\tests\\unit\\ctl\\test_native_guard_policy_binding.py"
+      ],
+      "exit": 0,
+      "stdout": "Success: no issues found in 1 source file\r\n",
+      "stderr": "",
+      "stdout_sha256": "8e63ae22e8213e327a5e9cbd584067681681bd8ef7f25c869877887ccdcfc4ff",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  ],
+  "all_pass": true,
+  "source3_other_test3_unchanged_v14_proofs_reused": true,
+  "runtime": false
+}

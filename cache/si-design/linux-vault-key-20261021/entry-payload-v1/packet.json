@@ -1,0 +1,2054 @@
+{
+  "status": "CACHE_ONLY_ENTRY_PRIMITIVE_FINAL82_FOCUSED_GREEN_PENDING_ROOT_INDEPENDENT_REVIEW",
+  "source": "src/trader_safebox/vault/entry_payload.py",
+  "tests": "tests/safebox/vault/test_entry_payload.py",
+  "source_pins": {
+    "pyproject.toml": "83454d8bf9d497d10379836d15e7c9fb6830444485edfba4b226fa7b01f87224",
+    "src/trader_safebox/__init__.py": "cba52b487eeeb203bee42e007264858c4cff0a49145f61d886c85acf4254eb58",
+    "src/trader_safebox/vault/__init__.py": "2a645a4bbb14be9efdc7029bc673712395a90f327d2f337ad60cf3fca0cf81f9",
+    "src/trader_safebox/vault/entry_payload.py": "1e4cebfc2fff2d00b84ca18da30ce8e0726b82406071aabea38b9ca35836176e",
+    "src/trader_safebox/vault/envelope.py": "32f1a87a4b3c07462907b8f48b0855dc3b283507a940f7fac6998bbfe108f63d",
+    "src/trader_safebox/vault/errors.py": "fc402d6da2df77b4bc0f755c4ad22d13f3a647ff626dce76f5011ec3ac5f8311",
+    "src/trader_safebox/vault/fileformat.py": "fe040d14f52f8afbd85cd132c5e23e3e328d4562505c1d83088d7250b2ca5454",
+    "src/trader_safebox/vault/memory.py": "bbb5faa68b24df5c1f45dfdce89217054801f01253cfb171c8d1d1fb1d95aab3",
+    "src/trader_safebox/vault/scrub.py": "01279e6bda285b8566031065562b89d72e8e5239f8ecdf1499b96b286788ebb3",
+    "src/trader_safebox/vault/secret.py": "9aee3139289811eb273410699ef8c050e6f1d3d1f40e8e61ab3d8d6787cc870b",
+    "src/trader_safebox/vault/secret_scan.py": "4349f01e4eb533c8c8638f1c76830387d7c603c3785db8ea4dd92dbc9f654134",
+    "src/trader_safebox/vault/subkeys.py": "bf2399072e619876de32a59ffc1deb76edbfe9345b2520a483a299cf7461f0ed",
+    "src/trader_safebox/vault/vault.py": "c2f02997325d0965aceb7d4c10cf2240cd4c9b989cd6b3abdfe6c865b770e175",
+    "src/trader_safebox/vault/vaultkey.py": "22f2c4e0937f440a5e20e496b0866a60ebc7495a1245193552618b1d2b858102",
+    "tests/__init__.py": "45870a507dc767166f9a8462031b8a059f9bf55fdb223f03d065a845a55f2c48",
+    "tests/safebox/__init__.py": "5baae021b955be96976fa9965c45e55f61f1c0ef100ab192bd424b06b71ba5ad",
+    "tests/safebox/vault/__init__.py": "cf06e29e0bb128300bc33c8fe6373fac18efbd77b38523dc4202c416503169eb",
+    "tests/safebox/vault/conftest.py": "0a643c46bf4587c8521f7e3a7d4b08ba0722efd4249b3069a7b663cd53457ef7",
+    "tests/safebox/vault/support.py": "6e28e5fcb8791e5bccbc3a2cd9f8bd9a30a7818c9f45d3b714177b9e586e36f7",
+    "tests/safebox/vault/test_authenticated_payload.py": "5ac2a83db4028a1438f4e8b336229e935f4ad8760f5aef61eb55258c8946d6e1",
+    "tests/safebox/vault/test_entry_payload.py": "811df09ab8b7509a66078f9afda081b593eef85d185a1f376e0a1d6793b0a74e",
+    "tests/safebox/vault/test_file_header.py": "5253b9275741396659fdba73bb33fb02460af289be01df8a8b0698ac3c234f9f",
+    "tests/safebox/vault/test_key_intake.py": "bbc36b62721857b13c78b00c06972550c9d19e5e3a7a072fb8c8c6e20a012456",
+    "tests/safebox/vault/test_masker_floor.py": "a818031cdfa3e53769b5dee358e161fabfe976b36c9fc41cf04b4fcaecce07be",
+    "tests/safebox/vault/test_names.py": "672a3114cdadf9adccce275120d38c20edc29562788c405411d821044ba81668",
+    "tests/safebox/vault/test_portable_contract.py": "26c8ff6da13246f7e951d1688315500048d60796eb05c5ada989bdcefe0f1381",
+    "tests/safebox/vault/test_scrub.py": "cef83b0cd6db7c64a5a2795e36a4dcfa836252a8ed38a9cfcc6edd74ffe03da2",
+    "tests/safebox/vault/test_secret.py": "1e99a80f5d881e93d90aae94370a7f07518ffe1b2899d77187eb216296987226",
+    "tests/safebox/vault/test_secret_scan.py": "291572d0b0da4969177f47e9034c7e0d6545c6e845ef8baf371a0a956d1ae82a",
+    "tests/safebox/vault/test_subkeys.py": "5d34e4869206284fdf044dac67e01ba6b8a8856f56f22c5bc2ec9f02aa85ac1a",
+    "tests/safebox/vault/test_vault_contract.py": "c477c0b00c655e69f08a8ba4da45b1e67177a2607f600a58dc0e2c92c2c4a715",
+    "tests/safebox/vault/test_vault_key.py": "2d06ff983ab216a932af499fce04c7f68b1eb23cd4af2c8bf2175f7674a8aa5b"
+  },
+  "scope": "Only SealedValue(nonce,sealed), seal_value and open_value. Accepted base30 byte exact, two files added. No actual source/docs/memory/git/MANIFEST/router/account/mail action.",
+  "runtime": [
+    {
+      "path": "runs/run0007/receipt.json",
+      "sha256": "adeadaed4775efcc1bd1603b238e1b687e2e99c16aff2ca34901ab8d71171912",
+      "platform": "linux/amd64",
+      "test_epoch": "final82",
+      "results": [
+        {
+          "label": "statics",
+          "exit": 0,
+          "cases": null
+        }
+      ]
+    },
+    {
+      "path": "runs/run0008/receipt.json",
+      "sha256": "e194d9092bd7dbd23ee721677f87b1ea3ab29fd7b03b2bd0c3e18e9d6b073618",
+      "platform": "linux/amd64",
+      "test_epoch": "final82",
+      "results": [
+        {
+          "label": "pytest-B",
+          "exit": 0,
+          "cases": 82
+        },
+        {
+          "label": "pytest-A",
+          "exit": 0,
+          "cases": 82
+        }
+      ]
+    },
+    {
+      "path": "runs/run0009/receipt.json",
+      "sha256": "5b215c810f30fbf7b41abbcc87a28bad3bfb5eb4b9bc022f278b8dc1ef750dc7",
+      "platform": "linux/arm64",
+      "test_epoch": "final82",
+      "results": [
+        {
+          "label": "pytest-B",
+          "exit": 0,
+          "cases": 82
+        },
+        {
+          "label": "pytest-A",
+          "exit": 0,
+          "cases": 82
+        }
+      ]
+    }
+  ],
+  "preceding80_runtime": [
+    {
+      "path": "runs/run0003/receipt.json",
+      "sha256": "88dc3abf8a36887857b096a552180a01bd1e844550eafbfeb4d5b61109fcf840",
+      "platform": "linux/amd64",
+      "test_epoch": "preceding80",
+      "results": [
+        {
+          "label": "statics",
+          "exit": 0,
+          "cases": null
+        }
+      ]
+    },
+    {
+      "path": "runs/run0004/receipt.json",
+      "sha256": "990139e3320f27ec592e84689534e08dffbd998be89e403010cb750f423c38a1",
+      "platform": "linux/amd64",
+      "test_epoch": "preceding80",
+      "results": [
+        {
+          "label": "pytest-B",
+          "exit": 0,
+          "cases": 80
+        },
+        {
+          "label": "pytest-A",
+          "exit": 0,
+          "cases": 80
+        }
+      ]
+    },
+    {
+      "path": "runs/run0005/receipt.json",
+      "sha256": "8b394424657e45cde8e37e018c756db21386a8814091ee105406264906141c5f",
+      "platform": "linux/arm64",
+      "test_epoch": "preceding80",
+      "results": [
+        {
+          "label": "pytest-B",
+          "exit": 0,
+          "cases": 80
+        },
+        {
+          "label": "pytest-A",
+          "exit": 0,
+          "cases": 80
+        }
+      ]
+    }
+  ],
+  "static_red_history": [
+    {
+      "path": "runs/run0001/receipt.json",
+      "sha256": "406bae9d295e4b028ce2dd91db3d51da712a7cce992224d5e4d4cf64c276ef87",
+      "status": "Static RED retained with exact own source/test snapshot; not transferred to final82."
+    },
+    {
+      "path": "runs/run0002/receipt.json",
+      "sha256": "d0dee8171d2e788d609b491b75ee7dd830299706532ed5592b48ecd97fa5af85",
+      "status": "Static RED retained with exact own source/test snapshot; not transferred to final82."
+    },
+    {
+      "path": "runs/run0006/receipt.json",
+      "sha256": "b56c435a93bdc8c968fb859c6154fe1bae8a3dcce034f909368238c792e82714",
+      "status": "Static RED retained with exact own source/test snapshot; not transferred to final82."
+    }
+  ],
+  "contract": {
+    "AAD": "Literal b'trader-vault/1/entry\\0' +16byte key_id+native validated ASCII namespace+b'\\0'+native validated ASCII entry name. Existing validators unchanged (namespace3..64, name2..41), existing K_entry nativeAESGCM, never K_index.",
+    "seal": "Exact nativeSecret with real view.nbytes1..65536. Copy to private native mutablebytearray and release borrowed view before external nonce callback. Capture key-id/native entryAEAD/AAD before callback; no callback reread/donation. Call source exactlyonce12; exactnativebytes12 required. All postallocation success/refusal paths wipe private snapshot; callerSecret stays caller-owned and may be wiped during callback while original selected plaintext is sealed.",
+    "open": "Exact nativeSealedValue fields; nativebytesnonce12 and sealed<=65552 checked before decrypt. Derived65536+16 bound, no additional parser minimum. InvalidTag/wrongcontext/malformedcipher/invalidsuccessfulempty-or-oversized/non-nativeplaintext => fixedFILE_CORRUPT. Return only newly caller-ownedSecret, no public rawplaintext API.",
+    "errors": "FixedInvalidNameError for input names, SecretTooLargeError for oversizeseal, SecretWipedError for wipedcallerSecret; closed FILE_CORRUPT for cipher/authentication refusals. Callback/othercrypto/shape refused with fixedVaultUnavailableError; callback cannot impersonate input-stage exceptions. Foreign exception context/cause cleared before final refusal.",
+    "privacy": "Held-reference snapshot wipe on success and every postallocation nonce/crypto refusal; explicit captured seal_value locals checked after nonce/crypto refusal: sensitive params removed, key/AAD/AEAD/cipher/snapshot refsNone. Own _refuse frame contains only closed reason. No caller/test frames audited. No Secret.reveal, I/O, JSON, clock, environment, logging or trader* imports.",
+    "limits": "Best-effort owned mutable snapshot wiping only. AESGCM/library/interpreter immutable copies and immutable plaintext returned by decrypt cannot be guaranteed erased. Captured references prevent callback field donation, not arbitrary same-process Python frame introspection or isolation. No nonce uniqueness/reuse policy, securememory claim, index/EntryRecord/schema/timestamp/storage/runtime claim."
+  },
+  "golden": {
+    "path": "literal-golden-run0001/receipt.json",
+    "sha256": "f6fbdde236e7647dd973cced040d0407507027f23a6dc4081f87bfd7d9104abf",
+    "construction": "Candidate-free stdlibHMAC extract/expand with public bytes(range32), exact entry/key-id domains and independently concatenatedAAD; public19byte plaintext and nonce(range12). Literal35byte cipher/tag in test. AESGCM uses the same pinned50.0.2 backend, NOT second independentAES implementation."
+  },
+  "mutation_controls": {
+    "path": "mutation-run0001/receipt.json",
+    "sha256": "acf6687ce25f02baadaae221c6ea38638f7ee6b0a3730d4c0a1712152068bb74",
+    "baseline": "6 selected controls PASS",
+    "results": "10/10 one causal functionalFAIL each, zero errors/skips; fresh imported final production source1e4 with prior80 testepoch. All tested functions/helpers and whole module except newlocals function AST exact in final82.",
+    "ids": [
+      "V01-entry-domain",
+      "V02-snapshot-wipe",
+      "V03-real-byte-cap",
+      "V04-predecrypt-cap",
+      "V05-callback-field-donation",
+      "V06-private-copy",
+      "V07-nonce-once",
+      "V08-foreign-context",
+      "V09-authentication-bypass",
+      "V10-index-key-misuse"
+    ],
+    "not_claimed": "No final82-local-assertions runtime claim for old80 mutations; final82 A/Bx64+ARM prove newlocals separately. No old foundation/mutant routine rerun or automatic evidence transfer."
+  },
+  "unresolved_index_decisions": [
+    "Pydantic/TW2 conflict",
+    "binary nonce/sealed JSON representation",
+    "canonical bytes and array ordering",
+    "duplicate and unknown-field rules",
+    "timestamp API gap",
+    "expected namespace binding layer",
+    "unknown index-schema error taxonomy",
+    "schema depth/size bounds"
+  ],
+  "remaining": [
+    "Parent independent review of this exact source/test/base/evidence packet.",
+    "Actual placement/import/grant reconciliation remains required before adoption; cache split does not amend userpolicy or SI3 grants.",
+    "VaultIndex/EntryRecord encoding/API; authenticated wholefile integration; permissions/flock/atomic writes/rotation/root FIFO/container lifecycle/fullSI3; mandatorymail/outside-router heartbeat remain incomplete."
+  ],
+  "external_pins": [
+    {
+      "path": "index-entry-next-scope-01a16039.json",
+      "sha256": "592850e3b9509a9098d9f742383553e48713c72dd41f866c54900beb3c433db8"
+    },
+    {
+      "path": "entry-payload-root-scope-01a16039.json",
+      "sha256": "39feba467aa4c38e7b1e684e892b023ce1b133b0de84c1463b72be80537f3b25"
+    },
+    {
+      "path": "authenticated-payload-v1/nonce-callback-v2/packet.json",
+      "sha256": "5b73876c11fe741d08f00bc34e72f83fbb96f3a6ece65356255c0c43838ac765"
+    },
+    {
+      "path": "authenticated-payload-v1/nonce-callback-v2/root-review-01a16039.json",
+      "sha256": "2328941f7e2a2874941d5c1c13086e025ad81cf0be913dde3a8030bfed14c0cc"
+    },
+    {
+      "path": "../../linux-design/result.json",
+      "sha256": "74670db1d2d8f1757701e8186343ede6cd394ed0999f3ae587f25d70f9e1e1ad"
+    }
+  ],
+  "evidence_pins": {
+    "base-pins.json": {
+      "sha256": "9ee4e020a5bcf05f3c672f47175c295f3067d2df8a00ae6cc455ca02b6235528",
+      "bytes": 3253
+    },
+    "build_packet_01a16039.py": {
+      "sha256": "8f345b194ee6929fa908541f0d9e1f5f2e7748a0d183672d0e3009de97c751b6",
+      "bytes": 11038
+    },
+    "format_new_01a16039.py": {
+      "sha256": "1a47d8a26680edfa23dbf8d14644d1e527f094be9c95fb13a93ecc812baa7edf",
+      "bytes": 1456
+    },
+    "literal-golden-run0001/construction.py": {
+      "sha256": "09908958a199505ddd04dbbda82a19e4481615724f155b86f6db338a7f5d6ded",
+      "bytes": 923
+    },
+    "literal-golden-run0001/receipt.json": {
+      "sha256": "f6fbdde236e7647dd973cced040d0407507027f23a6dc4081f87bfd7d9104abf",
+      "bytes": 2274
+    },
+    "literal-golden-run0001/stderr.txt": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    "literal-golden-run0001/stdout.txt": {
+      "sha256": "e3af954be98ec232e117c4bf61b27ef89a5fd510e79cd231c1cd7af718cb6294",
+      "bytes": 564
+    },
+    "make_public_golden_01a16039.py": {
+      "sha256": "68ca867ae493947f41ec5e9572a28edd942a41839fcaa222da97a1cfaa781a63",
+      "bytes": 2306
+    },
+    "mutation-run0001/BASELINE.stderr.txt": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    "mutation-run0001/BASELINE.stdout.txt": {
+      "sha256": "9975f41d2141f7db44c2dadb7e971b5c899b7c08cc79c1aa0d82854f9b6eca6b",
+      "bytes": 257
+    },
+    "mutation-run0001/pins.json": {
+      "sha256": "f399b774b6536ef03dc555d218a62a8634ecebfdd6c857f9dbd4f63cf22855ac",
+      "bytes": 3517
+    },
+    "mutation-run0001/plan.json": {
+      "sha256": "6e89e01ef2de80564d64f2a2d0932631e332c65dbf3ff492cd80937dbbdcbd11",
+      "bytes": 3486
+    },
+    "mutation-run0001/pytest.ini": {
+      "sha256": "1dac468dd93a169701c454eceadb34c9ebe60cdb8afa67a28ea85f0f0dfa5bba",
+      "bytes": 36
+    },
+    "mutation-run0001/receipt.json": {
+      "sha256": "acf6687ce25f02baadaae221c6ea38638f7ee6b0a3730d4c0a1712152068bb74",
+      "bytes": 40024
+    },
+    "mutation-run0001/run_mutations_inner.py": {
+      "sha256": "9d557a5ea4234ccf6c4f440411bbe5d3ded7b4c80c61d59f59f11688b4406f48",
+      "bytes": 3549
+    },
+    "mutation-run0001/source/pyproject.toml": {
+      "sha256": "83454d8bf9d497d10379836d15e7c9fb6830444485edfba4b226fa7b01f87224",
+      "bytes": 29079
+    },
+    "mutation-run0001/source/src/trader_safebox/__init__.py": {
+      "sha256": "cba52b487eeeb203bee42e007264858c4cff0a49145f61d886c85acf4254eb58",
+      "bytes": 1638
+    },
+    "mutation-run0001/source/src/trader_safebox/vault/__init__.py": {
+      "sha256": "2a645a4bbb14be9efdc7029bc673712395a90f327d2f337ad60cf3fca0cf81f9",
+      "bytes": 84
+    },
+    "mutation-run0001/source/src/trader_safebox/vault/entry_payload.py": {
+      "sha256": "1e4cebfc2fff2d00b84ca18da30ce8e0726b82406071aabea38b9ca35836176e",
+      "bytes": 6983
+    },
+    "mutation-run0001/source/src/trader_safebox/vault/envelope.py": {
+      "sha256": "32f1a87a4b3c07462907b8f48b0855dc3b283507a940f7fac6998bbfe108f63d",
+      "bytes": 6385
+    },
+    "mutation-run0001/source/src/trader_safebox/vault/errors.py": {
+      "sha256": "fc402d6da2df77b4bc0f755c4ad22d13f3a647ff626dce76f5011ec3ac5f8311",
+      "bytes": 3614
+    },
+    "mutation-run0001/source/src/trader_safebox/vault/fileformat.py": {
+      "sha256": "fe040d14f52f8afbd85cd132c5e23e3e328d4562505c1d83088d7250b2ca5454",
+      "bytes": 2259
+    },
+    "mutation-run0001/source/src/trader_safebox/vault/memory.py": {
+      "sha256": "bbb5faa68b24df5c1f45dfdce89217054801f01253cfb171c8d1d1fb1d95aab3",
+      "bytes": 3199
+    },
+    "mutation-run0001/source/src/trader_safebox/vault/scrub.py": {
+      "sha256": "01279e6bda285b8566031065562b89d72e8e5239f8ecdf1499b96b286788ebb3",
+      "bytes": 4950
+    },
+    "mutation-run0001/source/src/trader_safebox/vault/secret.py": {
+      "sha256": "9aee3139289811eb273410699ef8c050e6f1d3d1f40e8e61ab3d8d6787cc870b",
+      "bytes": 4886
+    },
+    "mutation-run0001/source/src/trader_safebox/vault/secret_scan.py": {
+      "sha256": "4349f01e4eb533c8c8638f1c76830387d7c603c3785db8ea4dd92dbc9f654134",
+      "bytes": 4979
+    },
+    "mutation-run0001/source/src/trader_safebox/vault/subkeys.py": {
+      "sha256": "bf2399072e619876de32a59ffc1deb76edbfe9345b2520a483a299cf7461f0ed",
+      "bytes": 4382
+    },
+    "mutation-run0001/source/src/trader_safebox/vault/vault.py": {
+      "sha256": "c2f02997325d0965aceb7d4c10cf2240cd4c9b989cd6b3abdfe6c865b770e175",
+      "bytes": 5558
+    },
+    "mutation-run0001/source/src/trader_safebox/vault/vaultkey.py": {
+      "sha256": "22f2c4e0937f440a5e20e496b0866a60ebc7495a1245193552618b1d2b858102",
+      "bytes": 11990
+    },
+    "mutation-run0001/source/tests/__init__.py": {
+      "sha256": "45870a507dc767166f9a8462031b8a059f9bf55fdb223f03d065a845a55f2c48",
+      "bytes": 39
+    },
+    "mutation-run0001/source/tests/safebox/__init__.py": {
+      "sha256": "5baae021b955be96976fa9965c45e55f61f1c0ef100ab192bd424b06b71ba5ad",
+      "bytes": 857
+    },
+    "mutation-run0001/source/tests/safebox/vault/__init__.py": {
+      "sha256": "cf06e29e0bb128300bc33c8fe6373fac18efbd77b38523dc4202c416503169eb",
+      "bytes": 79
+    },
+    "mutation-run0001/source/tests/safebox/vault/conftest.py": {
+      "sha256": "0a643c46bf4587c8521f7e3a7d4b08ba0722efd4249b3069a7b663cd53457ef7",
+      "bytes": 379
+    },
+    "mutation-run0001/source/tests/safebox/vault/support.py": {
+      "sha256": "6e28e5fcb8791e5bccbc3a2cd9f8bd9a30a7818c9f45d3b714177b9e586e36f7",
+      "bytes": 1666
+    },
+    "mutation-run0001/source/tests/safebox/vault/test_authenticated_payload.py": {
+      "sha256": "5ac2a83db4028a1438f4e8b336229e935f4ad8760f5aef61eb55258c8946d6e1",
+      "bytes": 15225
+    },
+    "mutation-run0001/source/tests/safebox/vault/test_entry_payload.py": {
+      "sha256": "0c19665da3776cd47dad046bfaf02059d68eeae6df44154bd284d29b9020179c",
+      "bytes": 19895
+    },
+    "mutation-run0001/source/tests/safebox/vault/test_file_header.py": {
+      "sha256": "5253b9275741396659fdba73bb33fb02460af289be01df8a8b0698ac3c234f9f",
+      "bytes": 8527
+    },
+    "mutation-run0001/source/tests/safebox/vault/test_key_intake.py": {
+      "sha256": "bbc36b62721857b13c78b00c06972550c9d19e5e3a7a072fb8c8c6e20a012456",
+      "bytes": 12898
+    },
+    "mutation-run0001/source/tests/safebox/vault/test_masker_floor.py": {
+      "sha256": "a818031cdfa3e53769b5dee358e161fabfe976b36c9fc41cf04b4fcaecce07be",
+      "bytes": 1682
+    },
+    "mutation-run0001/source/tests/safebox/vault/test_names.py": {
+      "sha256": "672a3114cdadf9adccce275120d38c20edc29562788c405411d821044ba81668",
+      "bytes": 3674
+    },
+    "mutation-run0001/source/tests/safebox/vault/test_portable_contract.py": {
+      "sha256": "26c8ff6da13246f7e951d1688315500048d60796eb05c5ada989bdcefe0f1381",
+      "bytes": 2536
+    },
+    "mutation-run0001/source/tests/safebox/vault/test_scrub.py": {
+      "sha256": "cef83b0cd6db7c64a5a2795e36a4dcfa836252a8ed38a9cfcc6edd74ffe03da2",
+      "bytes": 4407
+    },
+    "mutation-run0001/source/tests/safebox/vault/test_secret.py": {
+      "sha256": "1e99a80f5d881e93d90aae94370a7f07518ffe1b2899d77187eb216296987226",
+      "bytes": 7373
+    },
+    "mutation-run0001/source/tests/safebox/vault/test_secret_scan.py": {
+      "sha256": "291572d0b0da4969177f47e9034c7e0d6545c6e845ef8baf371a0a956d1ae82a",
+      "bytes": 4888
+    },
+    "mutation-run0001/source/tests/safebox/vault/test_subkeys.py": {
+      "sha256": "5d34e4869206284fdf044dac67e01ba6b8a8856f56f22c5bc2ec9f02aa85ac1a",
+      "bytes": 11768
+    },
+    "mutation-run0001/source/tests/safebox/vault/test_vault_contract.py": {
+      "sha256": "c477c0b00c655e69f08a8ba4da45b1e67177a2607f600a58dc0e2c92c2c4a715",
+      "bytes": 6723
+    },
+    "mutation-run0001/source/tests/safebox/vault/test_vault_key.py": {
+      "sha256": "2d06ff983ab216a932af499fce04c7f68b1eb23cd4af2c8bf2175f7674a8aa5b",
+      "bytes": 13835
+    },
+    "mutation-run0001/stderr.txt": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    "mutation-run0001/stdout.txt": {
+      "sha256": "dde91eed5f60c20d59a6d3709f5f67980946ebb72829929d4f513c386456eea3",
+      "bytes": 29612
+    },
+    "mutation-run0001/V01-entry-domain.stderr.txt": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    "mutation-run0001/V01-entry-domain.stdout.txt": {
+      "sha256": "c03f0af8a37133447db63f9c67722b876c102b1a41c413850c535efceb38016f",
+      "bytes": 1283
+    },
+    "mutation-run0001/V02-snapshot-wipe.stderr.txt": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    "mutation-run0001/V02-snapshot-wipe.stdout.txt": {
+      "sha256": "f539ebed2ae5b243a76fff757c9bb82edb65fce3ec8377f38afaded2fc40d426",
+      "bytes": 1966
+    },
+    "mutation-run0001/V03-real-byte-cap.stderr.txt": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    "mutation-run0001/V03-real-byte-cap.stdout.txt": {
+      "sha256": "f863f22917ac92e800e8397d12fe2a4aa3cef1e96e59a6209bba5f2b58ee509d",
+      "bytes": 1412
+    },
+    "mutation-run0001/V04-predecrypt-cap.stderr.txt": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    "mutation-run0001/V04-predecrypt-cap.stdout.txt": {
+      "sha256": "564d42f44a0fdbb97121e7e1cf839226258579c59b601e2a4d5947007da6f0f1",
+      "bytes": 1929
+    },
+    "mutation-run0001/V05-callback-field-donation.stderr.txt": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    "mutation-run0001/V05-callback-field-donation.stdout.txt": {
+      "sha256": "f5ecdef0b1b6f0ddced964853446304476b5f892ead8d22e6d349978a2c04faa",
+      "bytes": 2475
+    },
+    "mutation-run0001/V06-private-copy.stderr.txt": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    "mutation-run0001/V06-private-copy.stdout.txt": {
+      "sha256": "34dca0982d116925190269fa64e75806bf515f3d0458a9a3e49702c06d6f041f",
+      "bytes": 1556
+    },
+    "mutation-run0001/V07-nonce-once.stderr.txt": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    "mutation-run0001/V07-nonce-once.stdout.txt": {
+      "sha256": "b89c34411ffc0417e6c768f1522db579aca24714ab6e61ee4f1fce8f813bb571",
+      "bytes": 2379
+    },
+    "mutation-run0001/V08-foreign-context.stderr.txt": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    "mutation-run0001/V08-foreign-context.stdout.txt": {
+      "sha256": "b08a3331bcd81fdd4480ee0d126c96c9ccf1baa28f40c186b9e35ed7db1f3a33",
+      "bytes": 2153
+    },
+    "mutation-run0001/V09-authentication-bypass.stderr.txt": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    "mutation-run0001/V09-authentication-bypass.stdout.txt": {
+      "sha256": "ad77755ded76b77a92c4393fedea8df28efdd06a3ab9ad83606b13c0b0ba74ef",
+      "bytes": 1521
+    },
+    "mutation-run0001/V10-index-key-misuse.stderr.txt": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    "mutation-run0001/V10-index-key-misuse.stdout.txt": {
+      "sha256": "d15fb78a587b96a2c09204a08c4f0d1123e3219abf97cdd25a61cedadea444ff",
+      "bytes": 1283
+    },
+    "pytest.ini": {
+      "sha256": "1dac468dd93a169701c454eceadb34c9ebe60cdb8afa67a28ea85f0f0dfa5bba",
+      "bytes": 36
+    },
+    "reuse-proof.json": {
+      "sha256": "32963ead16f57f2245edc1d51c92e092b255a4557a66725a26c244ceb5c6d823",
+      "bytes": 4143
+    },
+    "run_inner.py": {
+      "sha256": "f7ff88dd114e0713b78d4f81f98f71c4f104bffcc94e073bfd41183cff169258",
+      "bytes": 4429
+    },
+    "run_linux.py": {
+      "sha256": "9c7a12182816e6038218662bd528b8a6e808c747fc5337aa193ed681a14aa2ea",
+      "bytes": 3681
+    },
+    "run_mutations_01a16039.py": {
+      "sha256": "2aad1141c35776d7c0fbb72179dcdc9ad10ab1262efb4272869ae9b4b9c96168",
+      "bytes": 5996
+    },
+    "runs/run0001/pins.json": {
+      "sha256": "f6a4eabffcc76cf50b9736a3167c4616ac74feff202ee7189edd12b7e3411458",
+      "bytes": 3517
+    },
+    "runs/run0001/pytest.ini": {
+      "sha256": "1dac468dd93a169701c454eceadb34c9ebe60cdb8afa67a28ea85f0f0dfa5bba",
+      "bytes": 36
+    },
+    "runs/run0001/receipt.json": {
+      "sha256": "406bae9d295e4b028ce2dd91db3d51da712a7cce992224d5e4d4cf64c276ef87",
+      "bytes": 15124
+    },
+    "runs/run0001/run_inner.py": {
+      "sha256": "fa3958b97195f85f450172880263c0260554a5d9503587ca25d03eadee65b414",
+      "bytes": 4503
+    },
+    "runs/run0001/source/pyproject.toml": {
+      "sha256": "83454d8bf9d497d10379836d15e7c9fb6830444485edfba4b226fa7b01f87224",
+      "bytes": 29079
+    },
+    "runs/run0001/source/src/trader_safebox/__init__.py": {
+      "sha256": "cba52b487eeeb203bee42e007264858c4cff0a49145f61d886c85acf4254eb58",
+      "bytes": 1638
+    },
+    "runs/run0001/source/src/trader_safebox/vault/__init__.py": {
+      "sha256": "2a645a4bbb14be9efdc7029bc673712395a90f327d2f337ad60cf3fca0cf81f9",
+      "bytes": 84
+    },
+    "runs/run0001/source/src/trader_safebox/vault/entry_payload.py": {
+      "sha256": "e766e28132cabd1e21f2205f5e51535cde00b3d9a6f3417c08745a50d5a9b882",
+      "bytes": 7113
+    },
+    "runs/run0001/source/src/trader_safebox/vault/envelope.py": {
+      "sha256": "32f1a87a4b3c07462907b8f48b0855dc3b283507a940f7fac6998bbfe108f63d",
+      "bytes": 6385
+    },
+    "runs/run0001/source/src/trader_safebox/vault/errors.py": {
+      "sha256": "fc402d6da2df77b4bc0f755c4ad22d13f3a647ff626dce76f5011ec3ac5f8311",
+      "bytes": 3614
+    },
+    "runs/run0001/source/src/trader_safebox/vault/fileformat.py": {
+      "sha256": "fe040d14f52f8afbd85cd132c5e23e3e328d4562505c1d83088d7250b2ca5454",
+      "bytes": 2259
+    },
+    "runs/run0001/source/src/trader_safebox/vault/memory.py": {
+      "sha256": "bbb5faa68b24df5c1f45dfdce89217054801f01253cfb171c8d1d1fb1d95aab3",
+      "bytes": 3199
+    },
+    "runs/run0001/source/src/trader_safebox/vault/scrub.py": {
+      "sha256": "01279e6bda285b8566031065562b89d72e8e5239f8ecdf1499b96b286788ebb3",
+      "bytes": 4950
+    },
+    "runs/run0001/source/src/trader_safebox/vault/secret.py": {
+      "sha256": "9aee3139289811eb273410699ef8c050e6f1d3d1f40e8e61ab3d8d6787cc870b",
+      "bytes": 4886
+    },
+    "runs/run0001/source/src/trader_safebox/vault/secret_scan.py": {
+      "sha256": "4349f01e4eb533c8c8638f1c76830387d7c603c3785db8ea4dd92dbc9f654134",
+      "bytes": 4979
+    },
+    "runs/run0001/source/src/trader_safebox/vault/subkeys.py": {
+      "sha256": "bf2399072e619876de32a59ffc1deb76edbfe9345b2520a483a299cf7461f0ed",
+      "bytes": 4382
+    },
+    "runs/run0001/source/src/trader_safebox/vault/vault.py": {
+      "sha256": "c2f02997325d0965aceb7d4c10cf2240cd4c9b989cd6b3abdfe6c865b770e175",
+      "bytes": 5558
+    },
+    "runs/run0001/source/src/trader_safebox/vault/vaultkey.py": {
+      "sha256": "22f2c4e0937f440a5e20e496b0866a60ebc7495a1245193552618b1d2b858102",
+      "bytes": 11990
+    },
+    "runs/run0001/source/tests/__init__.py": {
+      "sha256": "45870a507dc767166f9a8462031b8a059f9bf55fdb223f03d065a845a55f2c48",
+      "bytes": 39
+    },
+    "runs/run0001/source/tests/safebox/__init__.py": {
+      "sha256": "5baae021b955be96976fa9965c45e55f61f1c0ef100ab192bd424b06b71ba5ad",
+      "bytes": 857
+    },
+    "runs/run0001/source/tests/safebox/vault/__init__.py": {
+      "sha256": "cf06e29e0bb128300bc33c8fe6373fac18efbd77b38523dc4202c416503169eb",
+      "bytes": 79
+    },
+    "runs/run0001/source/tests/safebox/vault/conftest.py": {
+      "sha256": "0a643c46bf4587c8521f7e3a7d4b08ba0722efd4249b3069a7b663cd53457ef7",
+      "bytes": 379
+    },
+    "runs/run0001/source/tests/safebox/vault/support.py": {
+      "sha256": "6e28e5fcb8791e5bccbc3a2cd9f8bd9a30a7818c9f45d3b714177b9e586e36f7",
+      "bytes": 1666
+    },
+    "runs/run0001/source/tests/safebox/vault/test_authenticated_payload.py": {
+      "sha256": "5ac2a83db4028a1438f4e8b336229e935f4ad8760f5aef61eb55258c8946d6e1",
+      "bytes": 15225
+    },
+    "runs/run0001/source/tests/safebox/vault/test_entry_payload.py": {
+      "sha256": "53e22182adc12c63d1b3dc31d3b8aee9cf2bb4e4b9c034481db980256b95c301",
+      "bytes": 19870
+    },
+    "runs/run0001/source/tests/safebox/vault/test_file_header.py": {
+      "sha256": "5253b9275741396659fdba73bb33fb02460af289be01df8a8b0698ac3c234f9f",
+      "bytes": 8527
+    },
+    "runs/run0001/source/tests/safebox/vault/test_key_intake.py": {
+      "sha256": "bbc36b62721857b13c78b00c06972550c9d19e5e3a7a072fb8c8c6e20a012456",
+      "bytes": 12898
+    },
+    "runs/run0001/source/tests/safebox/vault/test_masker_floor.py": {
+      "sha256": "a818031cdfa3e53769b5dee358e161fabfe976b36c9fc41cf04b4fcaecce07be",
+      "bytes": 1682
+    },
+    "runs/run0001/source/tests/safebox/vault/test_names.py": {
+      "sha256": "672a3114cdadf9adccce275120d38c20edc29562788c405411d821044ba81668",
+      "bytes": 3674
+    },
+    "runs/run0001/source/tests/safebox/vault/test_portable_contract.py": {
+      "sha256": "26c8ff6da13246f7e951d1688315500048d60796eb05c5ada989bdcefe0f1381",
+      "bytes": 2536
+    },
+    "runs/run0001/source/tests/safebox/vault/test_scrub.py": {
+      "sha256": "cef83b0cd6db7c64a5a2795e36a4dcfa836252a8ed38a9cfcc6edd74ffe03da2",
+      "bytes": 4407
+    },
+    "runs/run0001/source/tests/safebox/vault/test_secret.py": {
+      "sha256": "1e99a80f5d881e93d90aae94370a7f07518ffe1b2899d77187eb216296987226",
+      "bytes": 7373
+    },
+    "runs/run0001/source/tests/safebox/vault/test_secret_scan.py": {
+      "sha256": "291572d0b0da4969177f47e9034c7e0d6545c6e845ef8baf371a0a956d1ae82a",
+      "bytes": 4888
+    },
+    "runs/run0001/source/tests/safebox/vault/test_subkeys.py": {
+      "sha256": "5d34e4869206284fdf044dac67e01ba6b8a8856f56f22c5bc2ec9f02aa85ac1a",
+      "bytes": 11768
+    },
+    "runs/run0001/source/tests/safebox/vault/test_vault_contract.py": {
+      "sha256": "c477c0b00c655e69f08a8ba4da45b1e67177a2607f600a58dc0e2c92c2c4a715",
+      "bytes": 6723
+    },
+    "runs/run0001/source/tests/safebox/vault/test_vault_key.py": {
+      "sha256": "2d06ff983ab216a932af499fce04c7f68b1eb23cd4af2c8bf2175f7674a8aa5b",
+      "bytes": 13835
+    },
+    "runs/run0001/statics.stderr.txt": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    "runs/run0001/statics.stdout.txt": {
+      "sha256": "e454a1876b91372cd6479601de6d64e66516b58509626edf76acfe9cf9bb45a5",
+      "bytes": 4821
+    },
+    "runs/run0002/pins.json": {
+      "sha256": "625a1d5f2a60b7ba602fcffb2d8996d3de643faaf3f578922ae3ccc99e6de4a0",
+      "bytes": 3517
+    },
+    "runs/run0002/pytest.ini": {
+      "sha256": "1dac468dd93a169701c454eceadb34c9ebe60cdb8afa67a28ea85f0f0dfa5bba",
+      "bytes": 36
+    },
+    "runs/run0002/receipt.json": {
+      "sha256": "d0dee8171d2e788d609b491b75ee7dd830299706532ed5592b48ecd97fa5af85",
+      "bytes": 15100
+    },
+    "runs/run0002/run_inner.py": {
+      "sha256": "fa3958b97195f85f450172880263c0260554a5d9503587ca25d03eadee65b414",
+      "bytes": 4503
+    },
+    "runs/run0002/source/pyproject.toml": {
+      "sha256": "83454d8bf9d497d10379836d15e7c9fb6830444485edfba4b226fa7b01f87224",
+      "bytes": 29079
+    },
+    "runs/run0002/source/src/trader_safebox/__init__.py": {
+      "sha256": "cba52b487eeeb203bee42e007264858c4cff0a49145f61d886c85acf4254eb58",
+      "bytes": 1638
+    },
+    "runs/run0002/source/src/trader_safebox/vault/__init__.py": {
+      "sha256": "2a645a4bbb14be9efdc7029bc673712395a90f327d2f337ad60cf3fca0cf81f9",
+      "bytes": 84
+    },
+    "runs/run0002/source/src/trader_safebox/vault/entry_payload.py": {
+      "sha256": "1e4cebfc2fff2d00b84ca18da30ce8e0726b82406071aabea38b9ca35836176e",
+      "bytes": 6983
+    },
+    "runs/run0002/source/src/trader_safebox/vault/envelope.py": {
+      "sha256": "32f1a87a4b3c07462907b8f48b0855dc3b283507a940f7fac6998bbfe108f63d",
+      "bytes": 6385
+    },
+    "runs/run0002/source/src/trader_safebox/vault/errors.py": {
+      "sha256": "fc402d6da2df77b4bc0f755c4ad22d13f3a647ff626dce76f5011ec3ac5f8311",
+      "bytes": 3614
+    },
+    "runs/run0002/source/src/trader_safebox/vault/fileformat.py": {
+      "sha256": "fe040d14f52f8afbd85cd132c5e23e3e328d4562505c1d83088d7250b2ca5454",
+      "bytes": 2259
+    },
+    "runs/run0002/source/src/trader_safebox/vault/memory.py": {
+      "sha256": "bbb5faa68b24df5c1f45dfdce89217054801f01253cfb171c8d1d1fb1d95aab3",
+      "bytes": 3199
+    },
+    "runs/run0002/source/src/trader_safebox/vault/scrub.py": {
+      "sha256": "01279e6bda285b8566031065562b89d72e8e5239f8ecdf1499b96b286788ebb3",
+      "bytes": 4950
+    },
+    "runs/run0002/source/src/trader_safebox/vault/secret.py": {
+      "sha256": "9aee3139289811eb273410699ef8c050e6f1d3d1f40e8e61ab3d8d6787cc870b",
+      "bytes": 4886
+    },
+    "runs/run0002/source/src/trader_safebox/vault/secret_scan.py": {
+      "sha256": "4349f01e4eb533c8c8638f1c76830387d7c603c3785db8ea4dd92dbc9f654134",
+      "bytes": 4979
+    },
+    "runs/run0002/source/src/trader_safebox/vault/subkeys.py": {
+      "sha256": "bf2399072e619876de32a59ffc1deb76edbfe9345b2520a483a299cf7461f0ed",
+      "bytes": 4382
+    },
+    "runs/run0002/source/src/trader_safebox/vault/vault.py": {
+      "sha256": "c2f02997325d0965aceb7d4c10cf2240cd4c9b989cd6b3abdfe6c865b770e175",
+      "bytes": 5558
+    },
+    "runs/run0002/source/src/trader_safebox/vault/vaultkey.py": {
+      "sha256": "22f2c4e0937f440a5e20e496b0866a60ebc7495a1245193552618b1d2b858102",
+      "bytes": 11990
+    },
+    "runs/run0002/source/tests/__init__.py": {
+      "sha256": "45870a507dc767166f9a8462031b8a059f9bf55fdb223f03d065a845a55f2c48",
+      "bytes": 39
+    },
+    "runs/run0002/source/tests/safebox/__init__.py": {
+      "sha256": "5baae021b955be96976fa9965c45e55f61f1c0ef100ab192bd424b06b71ba5ad",
+      "bytes": 857
+    },
+    "runs/run0002/source/tests/safebox/vault/__init__.py": {
+      "sha256": "cf06e29e0bb128300bc33c8fe6373fac18efbd77b38523dc4202c416503169eb",
+      "bytes": 79
+    },
+    "runs/run0002/source/tests/safebox/vault/conftest.py": {
+      "sha256": "0a643c46bf4587c8521f7e3a7d4b08ba0722efd4249b3069a7b663cd53457ef7",
+      "bytes": 379
+    },
+    "runs/run0002/source/tests/safebox/vault/support.py": {
+      "sha256": "6e28e5fcb8791e5bccbc3a2cd9f8bd9a30a7818c9f45d3b714177b9e586e36f7",
+      "bytes": 1666
+    },
+    "runs/run0002/source/tests/safebox/vault/test_authenticated_payload.py": {
+      "sha256": "5ac2a83db4028a1438f4e8b336229e935f4ad8760f5aef61eb55258c8946d6e1",
+      "bytes": 15225
+    },
+    "runs/run0002/source/tests/safebox/vault/test_entry_payload.py": {
+      "sha256": "b88fddb97c84d062fb486d139de93933e03549086727bb7fc693b6eb0db25f17",
+      "bytes": 19896
+    },
+    "runs/run0002/source/tests/safebox/vault/test_file_header.py": {
+      "sha256": "5253b9275741396659fdba73bb33fb02460af289be01df8a8b0698ac3c234f9f",
+      "bytes": 8527
+    },
+    "runs/run0002/source/tests/safebox/vault/test_key_intake.py": {
+      "sha256": "bbc36b62721857b13c78b00c06972550c9d19e5e3a7a072fb8c8c6e20a012456",
+      "bytes": 12898
+    },
+    "runs/run0002/source/tests/safebox/vault/test_masker_floor.py": {
+      "sha256": "a818031cdfa3e53769b5dee358e161fabfe976b36c9fc41cf04b4fcaecce07be",
+      "bytes": 1682
+    },
+    "runs/run0002/source/tests/safebox/vault/test_names.py": {
+      "sha256": "672a3114cdadf9adccce275120d38c20edc29562788c405411d821044ba81668",
+      "bytes": 3674
+    },
+    "runs/run0002/source/tests/safebox/vault/test_portable_contract.py": {
+      "sha256": "26c8ff6da13246f7e951d1688315500048d60796eb05c5ada989bdcefe0f1381",
+      "bytes": 2536
+    },
+    "runs/run0002/source/tests/safebox/vault/test_scrub.py": {
+      "sha256": "cef83b0cd6db7c64a5a2795e36a4dcfa836252a8ed38a9cfcc6edd74ffe03da2",
+      "bytes": 4407
+    },
+    "runs/run0002/source/tests/safebox/vault/test_secret.py": {
+      "sha256": "1e99a80f5d881e93d90aae94370a7f07518ffe1b2899d77187eb216296987226",
+      "bytes": 7373
+    },
+    "runs/run0002/source/tests/safebox/vault/test_secret_scan.py": {
+      "sha256": "291572d0b0da4969177f47e9034c7e0d6545c6e845ef8baf371a0a956d1ae82a",
+      "bytes": 4888
+    },
+    "runs/run0002/source/tests/safebox/vault/test_subkeys.py": {
+      "sha256": "5d34e4869206284fdf044dac67e01ba6b8a8856f56f22c5bc2ec9f02aa85ac1a",
+      "bytes": 11768
+    },
+    "runs/run0002/source/tests/safebox/vault/test_vault_contract.py": {
+      "sha256": "c477c0b00c655e69f08a8ba4da45b1e67177a2607f600a58dc0e2c92c2c4a715",
+      "bytes": 6723
+    },
+    "runs/run0002/source/tests/safebox/vault/test_vault_key.py": {
+      "sha256": "2d06ff983ab216a932af499fce04c7f68b1eb23cd4af2c8bf2175f7674a8aa5b",
+      "bytes": 13835
+    },
+    "runs/run0002/statics.stderr.txt": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    "runs/run0002/statics.stdout.txt": {
+      "sha256": "9ff7e68152a528c7bf155b4c769db5fca3b9f08ad5fca864e436d8cf948167b1",
+      "bytes": 4797
+    },
+    "runs/run0003/pins.json": {
+      "sha256": "f399b774b6536ef03dc555d218a62a8634ecebfdd6c857f9dbd4f63cf22855ac",
+      "bytes": 3517
+    },
+    "runs/run0003/pytest.ini": {
+      "sha256": "1dac468dd93a169701c454eceadb34c9ebe60cdb8afa67a28ea85f0f0dfa5bba",
+      "bytes": 36
+    },
+    "runs/run0003/receipt.json": {
+      "sha256": "88dc3abf8a36887857b096a552180a01bd1e844550eafbfeb4d5b61109fcf840",
+      "bytes": 14629
+    },
+    "runs/run0003/run_inner.py": {
+      "sha256": "fa3958b97195f85f450172880263c0260554a5d9503587ca25d03eadee65b414",
+      "bytes": 4503
+    },
+    "runs/run0003/source/pyproject.toml": {
+      "sha256": "83454d8bf9d497d10379836d15e7c9fb6830444485edfba4b226fa7b01f87224",
+      "bytes": 29079
+    },
+    "runs/run0003/source/src/trader_safebox/__init__.py": {
+      "sha256": "cba52b487eeeb203bee42e007264858c4cff0a49145f61d886c85acf4254eb58",
+      "bytes": 1638
+    },
+    "runs/run0003/source/src/trader_safebox/vault/__init__.py": {
+      "sha256": "2a645a4bbb14be9efdc7029bc673712395a90f327d2f337ad60cf3fca0cf81f9",
+      "bytes": 84
+    },
+    "runs/run0003/source/src/trader_safebox/vault/entry_payload.py": {
+      "sha256": "1e4cebfc2fff2d00b84ca18da30ce8e0726b82406071aabea38b9ca35836176e",
+      "bytes": 6983
+    },
+    "runs/run0003/source/src/trader_safebox/vault/envelope.py": {
+      "sha256": "32f1a87a4b3c07462907b8f48b0855dc3b283507a940f7fac6998bbfe108f63d",
+      "bytes": 6385
+    },
+    "runs/run0003/source/src/trader_safebox/vault/errors.py": {
+      "sha256": "fc402d6da2df77b4bc0f755c4ad22d13f3a647ff626dce76f5011ec3ac5f8311",
+      "bytes": 3614
+    },
+    "runs/run0003/source/src/trader_safebox/vault/fileformat.py": {
+      "sha256": "fe040d14f52f8afbd85cd132c5e23e3e328d4562505c1d83088d7250b2ca5454",
+      "bytes": 2259
+    },
+    "runs/run0003/source/src/trader_safebox/vault/memory.py": {
+      "sha256": "bbb5faa68b24df5c1f45dfdce89217054801f01253cfb171c8d1d1fb1d95aab3",
+      "bytes": 3199
+    },
+    "runs/run0003/source/src/trader_safebox/vault/scrub.py": {
+      "sha256": "01279e6bda285b8566031065562b89d72e8e5239f8ecdf1499b96b286788ebb3",
+      "bytes": 4950
+    },
+    "runs/run0003/source/src/trader_safebox/vault/secret.py": {
+      "sha256": "9aee3139289811eb273410699ef8c050e6f1d3d1f40e8e61ab3d8d6787cc870b",
+      "bytes": 4886
+    },
+    "runs/run0003/source/src/trader_safebox/vault/secret_scan.py": {
+      "sha256": "4349f01e4eb533c8c8638f1c76830387d7c603c3785db8ea4dd92dbc9f654134",
+      "bytes": 4979
+    },
+    "runs/run0003/source/src/trader_safebox/vault/subkeys.py": {
+      "sha256": "bf2399072e619876de32a59ffc1deb76edbfe9345b2520a483a299cf7461f0ed",
+      "bytes": 4382
+    },
+    "runs/run0003/source/src/trader_safebox/vault/vault.py": {
+      "sha256": "c2f02997325d0965aceb7d4c10cf2240cd4c9b989cd6b3abdfe6c865b770e175",
+      "bytes": 5558
+    },
+    "runs/run0003/source/src/trader_safebox/vault/vaultkey.py": {
+      "sha256": "22f2c4e0937f440a5e20e496b0866a60ebc7495a1245193552618b1d2b858102",
+      "bytes": 11990
+    },
+    "runs/run0003/source/tests/__init__.py": {
+      "sha256": "45870a507dc767166f9a8462031b8a059f9bf55fdb223f03d065a845a55f2c48",
+      "bytes": 39
+    },
+    "runs/run0003/source/tests/safebox/__init__.py": {
+      "sha256": "5baae021b955be96976fa9965c45e55f61f1c0ef100ab192bd424b06b71ba5ad",
+      "bytes": 857
+    },
+    "runs/run0003/source/tests/safebox/vault/__init__.py": {
+      "sha256": "cf06e29e0bb128300bc33c8fe6373fac18efbd77b38523dc4202c416503169eb",
+      "bytes": 79
+    },
+    "runs/run0003/source/tests/safebox/vault/conftest.py": {
+      "sha256": "0a643c46bf4587c8521f7e3a7d4b08ba0722efd4249b3069a7b663cd53457ef7",
+      "bytes": 379
+    },
+    "runs/run0003/source/tests/safebox/vault/support.py": {
+      "sha256": "6e28e5fcb8791e5bccbc3a2cd9f8bd9a30a7818c9f45d3b714177b9e586e36f7",
+      "bytes": 1666
+    },
+    "runs/run0003/source/tests/safebox/vault/test_authenticated_payload.py": {
+      "sha256": "5ac2a83db4028a1438f4e8b336229e935f4ad8760f5aef61eb55258c8946d6e1",
+      "bytes": 15225
+    },
+    "runs/run0003/source/tests/safebox/vault/test_entry_payload.py": {
+      "sha256": "0c19665da3776cd47dad046bfaf02059d68eeae6df44154bd284d29b9020179c",
+      "bytes": 19895
+    },
+    "runs/run0003/source/tests/safebox/vault/test_file_header.py": {
+      "sha256": "5253b9275741396659fdba73bb33fb02460af289be01df8a8b0698ac3c234f9f",
+      "bytes": 8527
+    },
+    "runs/run0003/source/tests/safebox/vault/test_key_intake.py": {
+      "sha256": "bbc36b62721857b13c78b00c06972550c9d19e5e3a7a072fb8c8c6e20a012456",
+      "bytes": 12898
+    },
+    "runs/run0003/source/tests/safebox/vault/test_masker_floor.py": {
+      "sha256": "a818031cdfa3e53769b5dee358e161fabfe976b36c9fc41cf04b4fcaecce07be",
+      "bytes": 1682
+    },
+    "runs/run0003/source/tests/safebox/vault/test_names.py": {
+      "sha256": "672a3114cdadf9adccce275120d38c20edc29562788c405411d821044ba81668",
+      "bytes": 3674
+    },
+    "runs/run0003/source/tests/safebox/vault/test_portable_contract.py": {
+      "sha256": "26c8ff6da13246f7e951d1688315500048d60796eb05c5ada989bdcefe0f1381",
+      "bytes": 2536
+    },
+    "runs/run0003/source/tests/safebox/vault/test_scrub.py": {
+      "sha256": "cef83b0cd6db7c64a5a2795e36a4dcfa836252a8ed38a9cfcc6edd74ffe03da2",
+      "bytes": 4407
+    },
+    "runs/run0003/source/tests/safebox/vault/test_secret.py": {
+      "sha256": "1e99a80f5d881e93d90aae94370a7f07518ffe1b2899d77187eb216296987226",
+      "bytes": 7373
+    },
+    "runs/run0003/source/tests/safebox/vault/test_secret_scan.py": {
+      "sha256": "291572d0b0da4969177f47e9034c7e0d6545c6e845ef8baf371a0a956d1ae82a",
+      "bytes": 4888
+    },
+    "runs/run0003/source/tests/safebox/vault/test_subkeys.py": {
+      "sha256": "5d34e4869206284fdf044dac67e01ba6b8a8856f56f22c5bc2ec9f02aa85ac1a",
+      "bytes": 11768
+    },
+    "runs/run0003/source/tests/safebox/vault/test_vault_contract.py": {
+      "sha256": "c477c0b00c655e69f08a8ba4da45b1e67177a2607f600a58dc0e2c92c2c4a715",
+      "bytes": 6723
+    },
+    "runs/run0003/source/tests/safebox/vault/test_vault_key.py": {
+      "sha256": "2d06ff983ab216a932af499fce04c7f68b1eb23cd4af2c8bf2175f7674a8aa5b",
+      "bytes": 13835
+    },
+    "runs/run0003/statics.stderr.txt": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    "runs/run0003/statics.stdout.txt": {
+      "sha256": "f18aec535674a75bcfc83336427b02155e2729f65d741f5446db52883080196a",
+      "bytes": 4326
+    },
+    "runs/run0004/pins.json": {
+      "sha256": "f399b774b6536ef03dc555d218a62a8634ecebfdd6c857f9dbd4f63cf22855ac",
+      "bytes": 3517
+    },
+    "runs/run0004/pytest-A.stderr.txt": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    "runs/run0004/pytest-A.stdout.txt": {
+      "sha256": "d8987c3fb422142ae3b8fdb75dd5533bad0634661846b9983734ed7fca45d8f3",
+      "bytes": 9432
+    },
+    "runs/run0004/pytest-B.stderr.txt": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    "runs/run0004/pytest-B.stdout.txt": {
+      "sha256": "881e4a1389bfb83f58d304e80869c3bb854e8221a8d465709eaad3316056b6be",
+      "bytes": 9432
+    },
+    "runs/run0004/pytest.ini": {
+      "sha256": "1dac468dd93a169701c454eceadb34c9ebe60cdb8afa67a28ea85f0f0dfa5bba",
+      "bytes": 36
+    },
+    "runs/run0004/receipt.json": {
+      "sha256": "990139e3320f27ec592e84689534e08dffbd998be89e403010cb750f423c38a1",
+      "bytes": 30769
+    },
+    "runs/run0004/run_inner.py": {
+      "sha256": "fa3958b97195f85f450172880263c0260554a5d9503587ca25d03eadee65b414",
+      "bytes": 4503
+    },
+    "runs/run0004/source/pyproject.toml": {
+      "sha256": "83454d8bf9d497d10379836d15e7c9fb6830444485edfba4b226fa7b01f87224",
+      "bytes": 29079
+    },
+    "runs/run0004/source/src/trader_safebox/__init__.py": {
+      "sha256": "cba52b487eeeb203bee42e007264858c4cff0a49145f61d886c85acf4254eb58",
+      "bytes": 1638
+    },
+    "runs/run0004/source/src/trader_safebox/vault/__init__.py": {
+      "sha256": "2a645a4bbb14be9efdc7029bc673712395a90f327d2f337ad60cf3fca0cf81f9",
+      "bytes": 84
+    },
+    "runs/run0004/source/src/trader_safebox/vault/entry_payload.py": {
+      "sha256": "1e4cebfc2fff2d00b84ca18da30ce8e0726b82406071aabea38b9ca35836176e",
+      "bytes": 6983
+    },
+    "runs/run0004/source/src/trader_safebox/vault/envelope.py": {
+      "sha256": "32f1a87a4b3c07462907b8f48b0855dc3b283507a940f7fac6998bbfe108f63d",
+      "bytes": 6385
+    },
+    "runs/run0004/source/src/trader_safebox/vault/errors.py": {
+      "sha256": "fc402d6da2df77b4bc0f755c4ad22d13f3a647ff626dce76f5011ec3ac5f8311",
+      "bytes": 3614
+    },
+    "runs/run0004/source/src/trader_safebox/vault/fileformat.py": {
+      "sha256": "fe040d14f52f8afbd85cd132c5e23e3e328d4562505c1d83088d7250b2ca5454",
+      "bytes": 2259
+    },
+    "runs/run0004/source/src/trader_safebox/vault/memory.py": {
+      "sha256": "bbb5faa68b24df5c1f45dfdce89217054801f01253cfb171c8d1d1fb1d95aab3",
+      "bytes": 3199
+    },
+    "runs/run0004/source/src/trader_safebox/vault/scrub.py": {
+      "sha256": "01279e6bda285b8566031065562b89d72e8e5239f8ecdf1499b96b286788ebb3",
+      "bytes": 4950
+    },
+    "runs/run0004/source/src/trader_safebox/vault/secret.py": {
+      "sha256": "9aee3139289811eb273410699ef8c050e6f1d3d1f40e8e61ab3d8d6787cc870b",
+      "bytes": 4886
+    },
+    "runs/run0004/source/src/trader_safebox/vault/secret_scan.py": {
+      "sha256": "4349f01e4eb533c8c8638f1c76830387d7c603c3785db8ea4dd92dbc9f654134",
+      "bytes": 4979
+    },
+    "runs/run0004/source/src/trader_safebox/vault/subkeys.py": {
+      "sha256": "bf2399072e619876de32a59ffc1deb76edbfe9345b2520a483a299cf7461f0ed",
+      "bytes": 4382
+    },
+    "runs/run0004/source/src/trader_safebox/vault/vault.py": {
+      "sha256": "c2f02997325d0965aceb7d4c10cf2240cd4c9b989cd6b3abdfe6c865b770e175",
+      "bytes": 5558
+    },
+    "runs/run0004/source/src/trader_safebox/vault/vaultkey.py": {
+      "sha256": "22f2c4e0937f440a5e20e496b0866a60ebc7495a1245193552618b1d2b858102",
+      "bytes": 11990
+    },
+    "runs/run0004/source/tests/__init__.py": {
+      "sha256": "45870a507dc767166f9a8462031b8a059f9bf55fdb223f03d065a845a55f2c48",
+      "bytes": 39
+    },
+    "runs/run0004/source/tests/safebox/__init__.py": {
+      "sha256": "5baae021b955be96976fa9965c45e55f61f1c0ef100ab192bd424b06b71ba5ad",
+      "bytes": 857
+    },
+    "runs/run0004/source/tests/safebox/vault/__init__.py": {
+      "sha256": "cf06e29e0bb128300bc33c8fe6373fac18efbd77b38523dc4202c416503169eb",
+      "bytes": 79
+    },
+    "runs/run0004/source/tests/safebox/vault/conftest.py": {
+      "sha256": "0a643c46bf4587c8521f7e3a7d4b08ba0722efd4249b3069a7b663cd53457ef7",
+      "bytes": 379
+    },
+    "runs/run0004/source/tests/safebox/vault/support.py": {
+      "sha256": "6e28e5fcb8791e5bccbc3a2cd9f8bd9a30a7818c9f45d3b714177b9e586e36f7",
+      "bytes": 1666
+    },
+    "runs/run0004/source/tests/safebox/vault/test_authenticated_payload.py": {
+      "sha256": "5ac2a83db4028a1438f4e8b336229e935f4ad8760f5aef61eb55258c8946d6e1",
+      "bytes": 15225
+    },
+    "runs/run0004/source/tests/safebox/vault/test_entry_payload.py": {
+      "sha256": "0c19665da3776cd47dad046bfaf02059d68eeae6df44154bd284d29b9020179c",
+      "bytes": 19895
+    },
+    "runs/run0004/source/tests/safebox/vault/test_file_header.py": {
+      "sha256": "5253b9275741396659fdba73bb33fb02460af289be01df8a8b0698ac3c234f9f",
+      "bytes": 8527
+    },
+    "runs/run0004/source/tests/safebox/vault/test_key_intake.py": {
+      "sha256": "bbc36b62721857b13c78b00c06972550c9d19e5e3a7a072fb8c8c6e20a012456",
+      "bytes": 12898
+    },
+    "runs/run0004/source/tests/safebox/vault/test_masker_floor.py": {
+      "sha256": "a818031cdfa3e53769b5dee358e161fabfe976b36c9fc41cf04b4fcaecce07be",
+      "bytes": 1682
+    },
+    "runs/run0004/source/tests/safebox/vault/test_names.py": {
+      "sha256": "672a3114cdadf9adccce275120d38c20edc29562788c405411d821044ba81668",
+      "bytes": 3674
+    },
+    "runs/run0004/source/tests/safebox/vault/test_portable_contract.py": {
+      "sha256": "26c8ff6da13246f7e951d1688315500048d60796eb05c5ada989bdcefe0f1381",
+      "bytes": 2536
+    },
+    "runs/run0004/source/tests/safebox/vault/test_scrub.py": {
+      "sha256": "cef83b0cd6db7c64a5a2795e36a4dcfa836252a8ed38a9cfcc6edd74ffe03da2",
+      "bytes": 4407
+    },
+    "runs/run0004/source/tests/safebox/vault/test_secret.py": {
+      "sha256": "1e99a80f5d881e93d90aae94370a7f07518ffe1b2899d77187eb216296987226",
+      "bytes": 7373
+    },
+    "runs/run0004/source/tests/safebox/vault/test_secret_scan.py": {
+      "sha256": "291572d0b0da4969177f47e9034c7e0d6545c6e845ef8baf371a0a956d1ae82a",
+      "bytes": 4888
+    },
+    "runs/run0004/source/tests/safebox/vault/test_subkeys.py": {
+      "sha256": "5d34e4869206284fdf044dac67e01ba6b8a8856f56f22c5bc2ec9f02aa85ac1a",
+      "bytes": 11768
+    },
+    "runs/run0004/source/tests/safebox/vault/test_vault_contract.py": {
+      "sha256": "c477c0b00c655e69f08a8ba4da45b1e67177a2607f600a58dc0e2c92c2c4a715",
+      "bytes": 6723
+    },
+    "runs/run0004/source/tests/safebox/vault/test_vault_key.py": {
+      "sha256": "2d06ff983ab216a932af499fce04c7f68b1eb23cd4af2c8bf2175f7674a8aa5b",
+      "bytes": 13835
+    },
+    "runs/run0005/pins.json": {
+      "sha256": "f399b774b6536ef03dc555d218a62a8634ecebfdd6c857f9dbd4f63cf22855ac",
+      "bytes": 3517
+    },
+    "runs/run0005/pytest-A.stderr.txt": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    "runs/run0005/pytest-A.stdout.txt": {
+      "sha256": "0346984dc4f32580bde39d713d20a4bc46bd0058d2d8f84ff663c7d9980544d5",
+      "bytes": 9433
+    },
+    "runs/run0005/pytest-B.stderr.txt": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    "runs/run0005/pytest-B.stdout.txt": {
+      "sha256": "e2b3e1a9974973a64962242cd8a62f1805b307412aa2de65111b3b847df00ecb",
+      "bytes": 9433
+    },
+    "runs/run0005/pytest.ini": {
+      "sha256": "1dac468dd93a169701c454eceadb34c9ebe60cdb8afa67a28ea85f0f0dfa5bba",
+      "bytes": 36
+    },
+    "runs/run0005/receipt.json": {
+      "sha256": "8b394424657e45cde8e37e018c756db21386a8814091ee105406264906141c5f",
+      "bytes": 30774
+    },
+    "runs/run0005/run_inner.py": {
+      "sha256": "5f24b1cf336795b4e0baaacce09cc95c38bd3a22e01429ec5e5dcb9005f4096e",
+      "bytes": 4504
+    },
+    "runs/run0005/source/pyproject.toml": {
+      "sha256": "83454d8bf9d497d10379836d15e7c9fb6830444485edfba4b226fa7b01f87224",
+      "bytes": 29079
+    },
+    "runs/run0005/source/src/trader_safebox/__init__.py": {
+      "sha256": "cba52b487eeeb203bee42e007264858c4cff0a49145f61d886c85acf4254eb58",
+      "bytes": 1638
+    },
+    "runs/run0005/source/src/trader_safebox/vault/__init__.py": {
+      "sha256": "2a645a4bbb14be9efdc7029bc673712395a90f327d2f337ad60cf3fca0cf81f9",
+      "bytes": 84
+    },
+    "runs/run0005/source/src/trader_safebox/vault/entry_payload.py": {
+      "sha256": "1e4cebfc2fff2d00b84ca18da30ce8e0726b82406071aabea38b9ca35836176e",
+      "bytes": 6983
+    },
+    "runs/run0005/source/src/trader_safebox/vault/envelope.py": {
+      "sha256": "32f1a87a4b3c07462907b8f48b0855dc3b283507a940f7fac6998bbfe108f63d",
+      "bytes": 6385
+    },
+    "runs/run0005/source/src/trader_safebox/vault/errors.py": {
+      "sha256": "fc402d6da2df77b4bc0f755c4ad22d13f3a647ff626dce76f5011ec3ac5f8311",
+      "bytes": 3614
+    },
+    "runs/run0005/source/src/trader_safebox/vault/fileformat.py": {
+      "sha256": "fe040d14f52f8afbd85cd132c5e23e3e328d4562505c1d83088d7250b2ca5454",
+      "bytes": 2259
+    },
+    "runs/run0005/source/src/trader_safebox/vault/memory.py": {
+      "sha256": "bbb5faa68b24df5c1f45dfdce89217054801f01253cfb171c8d1d1fb1d95aab3",
+      "bytes": 3199
+    },
+    "runs/run0005/source/src/trader_safebox/vault/scrub.py": {
+      "sha256": "01279e6bda285b8566031065562b89d72e8e5239f8ecdf1499b96b286788ebb3",
+      "bytes": 4950
+    },
+    "runs/run0005/source/src/trader_safebox/vault/secret.py": {
+      "sha256": "9aee3139289811eb273410699ef8c050e6f1d3d1f40e8e61ab3d8d6787cc870b",
+      "bytes": 4886
+    },
+    "runs/run0005/source/src/trader_safebox/vault/secret_scan.py": {
+      "sha256": "4349f01e4eb533c8c8638f1c76830387d7c603c3785db8ea4dd92dbc9f654134",
+      "bytes": 4979
+    },
+    "runs/run0005/source/src/trader_safebox/vault/subkeys.py": {
+      "sha256": "bf2399072e619876de32a59ffc1deb76edbfe9345b2520a483a299cf7461f0ed",
+      "bytes": 4382
+    },
+    "runs/run0005/source/src/trader_safebox/vault/vault.py": {
+      "sha256": "c2f02997325d0965aceb7d4c10cf2240cd4c9b989cd6b3abdfe6c865b770e175",
+      "bytes": 5558
+    },
+    "runs/run0005/source/src/trader_safebox/vault/vaultkey.py": {
+      "sha256": "22f2c4e0937f440a5e20e496b0866a60ebc7495a1245193552618b1d2b858102",
+      "bytes": 11990
+    },
+    "runs/run0005/source/tests/__init__.py": {
+      "sha256": "45870a507dc767166f9a8462031b8a059f9bf55fdb223f03d065a845a55f2c48",
+      "bytes": 39
+    },
+    "runs/run0005/source/tests/safebox/__init__.py": {
+      "sha256": "5baae021b955be96976fa9965c45e55f61f1c0ef100ab192bd424b06b71ba5ad",
+      "bytes": 857
+    },
+    "runs/run0005/source/tests/safebox/vault/__init__.py": {
+      "sha256": "cf06e29e0bb128300bc33c8fe6373fac18efbd77b38523dc4202c416503169eb",
+      "bytes": 79
+    },
+    "runs/run0005/source/tests/safebox/vault/conftest.py": {
+      "sha256": "0a643c46bf4587c8521f7e3a7d4b08ba0722efd4249b3069a7b663cd53457ef7",
+      "bytes": 379
+    },
+    "runs/run0005/source/tests/safebox/vault/support.py": {
+      "sha256": "6e28e5fcb8791e5bccbc3a2cd9f8bd9a30a7818c9f45d3b714177b9e586e36f7",
+      "bytes": 1666
+    },
+    "runs/run0005/source/tests/safebox/vault/test_authenticated_payload.py": {
+      "sha256": "5ac2a83db4028a1438f4e8b336229e935f4ad8760f5aef61eb55258c8946d6e1",
+      "bytes": 15225
+    },
+    "runs/run0005/source/tests/safebox/vault/test_entry_payload.py": {
+      "sha256": "0c19665da3776cd47dad046bfaf02059d68eeae6df44154bd284d29b9020179c",
+      "bytes": 19895
+    },
+    "runs/run0005/source/tests/safebox/vault/test_file_header.py": {
+      "sha256": "5253b9275741396659fdba73bb33fb02460af289be01df8a8b0698ac3c234f9f",
+      "bytes": 8527
+    },
+    "runs/run0005/source/tests/safebox/vault/test_key_intake.py": {
+      "sha256": "bbc36b62721857b13c78b00c06972550c9d19e5e3a7a072fb8c8c6e20a012456",
+      "bytes": 12898
+    },
+    "runs/run0005/source/tests/safebox/vault/test_masker_floor.py": {
+      "sha256": "a818031cdfa3e53769b5dee358e161fabfe976b36c9fc41cf04b4fcaecce07be",
+      "bytes": 1682
+    },
+    "runs/run0005/source/tests/safebox/vault/test_names.py": {
+      "sha256": "672a3114cdadf9adccce275120d38c20edc29562788c405411d821044ba81668",
+      "bytes": 3674
+    },
+    "runs/run0005/source/tests/safebox/vault/test_portable_contract.py": {
+      "sha256": "26c8ff6da13246f7e951d1688315500048d60796eb05c5ada989bdcefe0f1381",
+      "bytes": 2536
+    },
+    "runs/run0005/source/tests/safebox/vault/test_scrub.py": {
+      "sha256": "cef83b0cd6db7c64a5a2795e36a4dcfa836252a8ed38a9cfcc6edd74ffe03da2",
+      "bytes": 4407
+    },
+    "runs/run0005/source/tests/safebox/vault/test_secret.py": {
+      "sha256": "1e99a80f5d881e93d90aae94370a7f07518ffe1b2899d77187eb216296987226",
+      "bytes": 7373
+    },
+    "runs/run0005/source/tests/safebox/vault/test_secret_scan.py": {
+      "sha256": "291572d0b0da4969177f47e9034c7e0d6545c6e845ef8baf371a0a956d1ae82a",
+      "bytes": 4888
+    },
+    "runs/run0005/source/tests/safebox/vault/test_subkeys.py": {
+      "sha256": "5d34e4869206284fdf044dac67e01ba6b8a8856f56f22c5bc2ec9f02aa85ac1a",
+      "bytes": 11768
+    },
+    "runs/run0005/source/tests/safebox/vault/test_vault_contract.py": {
+      "sha256": "c477c0b00c655e69f08a8ba4da45b1e67177a2607f600a58dc0e2c92c2c4a715",
+      "bytes": 6723
+    },
+    "runs/run0005/source/tests/safebox/vault/test_vault_key.py": {
+      "sha256": "2d06ff983ab216a932af499fce04c7f68b1eb23cd4af2c8bf2175f7674a8aa5b",
+      "bytes": 13835
+    },
+    "runs/run0006/pins.json": {
+      "sha256": "d4a039358b4ec28df93f2adbd73b1daf0d9446ac04bbe6a0cd2f8c0c37219015",
+      "bytes": 3517
+    },
+    "runs/run0006/pytest.ini": {
+      "sha256": "1dac468dd93a169701c454eceadb34c9ebe60cdb8afa67a28ea85f0f0dfa5bba",
+      "bytes": 36
+    },
+    "runs/run0006/receipt.json": {
+      "sha256": "b56c435a93bdc8c968fb859c6154fe1bae8a3dcce034f909368238c792e82714",
+      "bytes": 14848
+    },
+    "runs/run0006/run_inner.py": {
+      "sha256": "fa3958b97195f85f450172880263c0260554a5d9503587ca25d03eadee65b414",
+      "bytes": 4503
+    },
+    "runs/run0006/source/pyproject.toml": {
+      "sha256": "83454d8bf9d497d10379836d15e7c9fb6830444485edfba4b226fa7b01f87224",
+      "bytes": 29079
+    },
+    "runs/run0006/source/src/trader_safebox/__init__.py": {
+      "sha256": "cba52b487eeeb203bee42e007264858c4cff0a49145f61d886c85acf4254eb58",
+      "bytes": 1638
+    },
+    "runs/run0006/source/src/trader_safebox/vault/__init__.py": {
+      "sha256": "2a645a4bbb14be9efdc7029bc673712395a90f327d2f337ad60cf3fca0cf81f9",
+      "bytes": 84
+    },
+    "runs/run0006/source/src/trader_safebox/vault/entry_payload.py": {
+      "sha256": "1e4cebfc2fff2d00b84ca18da30ce8e0726b82406071aabea38b9ca35836176e",
+      "bytes": 6983
+    },
+    "runs/run0006/source/src/trader_safebox/vault/envelope.py": {
+      "sha256": "32f1a87a4b3c07462907b8f48b0855dc3b283507a940f7fac6998bbfe108f63d",
+      "bytes": 6385
+    },
+    "runs/run0006/source/src/trader_safebox/vault/errors.py": {
+      "sha256": "fc402d6da2df77b4bc0f755c4ad22d13f3a647ff626dce76f5011ec3ac5f8311",
+      "bytes": 3614
+    },
+    "runs/run0006/source/src/trader_safebox/vault/fileformat.py": {
+      "sha256": "fe040d14f52f8afbd85cd132c5e23e3e328d4562505c1d83088d7250b2ca5454",
+      "bytes": 2259
+    },
+    "runs/run0006/source/src/trader_safebox/vault/memory.py": {
+      "sha256": "bbb5faa68b24df5c1f45dfdce89217054801f01253cfb171c8d1d1fb1d95aab3",
+      "bytes": 3199
+    },
+    "runs/run0006/source/src/trader_safebox/vault/scrub.py": {
+      "sha256": "01279e6bda285b8566031065562b89d72e8e5239f8ecdf1499b96b286788ebb3",
+      "bytes": 4950
+    },
+    "runs/run0006/source/src/trader_safebox/vault/secret.py": {
+      "sha256": "9aee3139289811eb273410699ef8c050e6f1d3d1f40e8e61ab3d8d6787cc870b",
+      "bytes": 4886
+    },
+    "runs/run0006/source/src/trader_safebox/vault/secret_scan.py": {
+      "sha256": "4349f01e4eb533c8c8638f1c76830387d7c603c3785db8ea4dd92dbc9f654134",
+      "bytes": 4979
+    },
+    "runs/run0006/source/src/trader_safebox/vault/subkeys.py": {
+      "sha256": "bf2399072e619876de32a59ffc1deb76edbfe9345b2520a483a299cf7461f0ed",
+      "bytes": 4382
+    },
+    "runs/run0006/source/src/trader_safebox/vault/vault.py": {
+      "sha256": "c2f02997325d0965aceb7d4c10cf2240cd4c9b989cd6b3abdfe6c865b770e175",
+      "bytes": 5558
+    },
+    "runs/run0006/source/src/trader_safebox/vault/vaultkey.py": {
+      "sha256": "22f2c4e0937f440a5e20e496b0866a60ebc7495a1245193552618b1d2b858102",
+      "bytes": 11990
+    },
+    "runs/run0006/source/tests/__init__.py": {
+      "sha256": "45870a507dc767166f9a8462031b8a059f9bf55fdb223f03d065a845a55f2c48",
+      "bytes": 39
+    },
+    "runs/run0006/source/tests/safebox/__init__.py": {
+      "sha256": "5baae021b955be96976fa9965c45e55f61f1c0ef100ab192bd424b06b71ba5ad",
+      "bytes": 857
+    },
+    "runs/run0006/source/tests/safebox/vault/__init__.py": {
+      "sha256": "cf06e29e0bb128300bc33c8fe6373fac18efbd77b38523dc4202c416503169eb",
+      "bytes": 79
+    },
+    "runs/run0006/source/tests/safebox/vault/conftest.py": {
+      "sha256": "0a643c46bf4587c8521f7e3a7d4b08ba0722efd4249b3069a7b663cd53457ef7",
+      "bytes": 379
+    },
+    "runs/run0006/source/tests/safebox/vault/support.py": {
+      "sha256": "6e28e5fcb8791e5bccbc3a2cd9f8bd9a30a7818c9f45d3b714177b9e586e36f7",
+      "bytes": 1666
+    },
+    "runs/run0006/source/tests/safebox/vault/test_authenticated_payload.py": {
+      "sha256": "5ac2a83db4028a1438f4e8b336229e935f4ad8760f5aef61eb55258c8946d6e1",
+      "bytes": 15225
+    },
+    "runs/run0006/source/tests/safebox/vault/test_entry_payload.py": {
+      "sha256": "7d351571c3849aea54d301fcb3f9e1c9893fee5c43e1e3cfa19c79d1a8c85447",
+      "bytes": 21953
+    },
+    "runs/run0006/source/tests/safebox/vault/test_file_header.py": {
+      "sha256": "5253b9275741396659fdba73bb33fb02460af289be01df8a8b0698ac3c234f9f",
+      "bytes": 8527
+    },
+    "runs/run0006/source/tests/safebox/vault/test_key_intake.py": {
+      "sha256": "bbc36b62721857b13c78b00c06972550c9d19e5e3a7a072fb8c8c6e20a012456",
+      "bytes": 12898
+    },
+    "runs/run0006/source/tests/safebox/vault/test_masker_floor.py": {
+      "sha256": "a818031cdfa3e53769b5dee358e161fabfe976b36c9fc41cf04b4fcaecce07be",
+      "bytes": 1682
+    },
+    "runs/run0006/source/tests/safebox/vault/test_names.py": {
+      "sha256": "672a3114cdadf9adccce275120d38c20edc29562788c405411d821044ba81668",
+      "bytes": 3674
+    },
+    "runs/run0006/source/tests/safebox/vault/test_portable_contract.py": {
+      "sha256": "26c8ff6da13246f7e951d1688315500048d60796eb05c5ada989bdcefe0f1381",
+      "bytes": 2536
+    },
+    "runs/run0006/source/tests/safebox/vault/test_scrub.py": {
+      "sha256": "cef83b0cd6db7c64a5a2795e36a4dcfa836252a8ed38a9cfcc6edd74ffe03da2",
+      "bytes": 4407
+    },
+    "runs/run0006/source/tests/safebox/vault/test_secret.py": {
+      "sha256": "1e99a80f5d881e93d90aae94370a7f07518ffe1b2899d77187eb216296987226",
+      "bytes": 7373
+    },
+    "runs/run0006/source/tests/safebox/vault/test_secret_scan.py": {
+      "sha256": "291572d0b0da4969177f47e9034c7e0d6545c6e845ef8baf371a0a956d1ae82a",
+      "bytes": 4888
+    },
+    "runs/run0006/source/tests/safebox/vault/test_subkeys.py": {
+      "sha256": "5d34e4869206284fdf044dac67e01ba6b8a8856f56f22c5bc2ec9f02aa85ac1a",
+      "bytes": 11768
+    },
+    "runs/run0006/source/tests/safebox/vault/test_vault_contract.py": {
+      "sha256": "c477c0b00c655e69f08a8ba4da45b1e67177a2607f600a58dc0e2c92c2c4a715",
+      "bytes": 6723
+    },
+    "runs/run0006/source/tests/safebox/vault/test_vault_key.py": {
+      "sha256": "2d06ff983ab216a932af499fce04c7f68b1eb23cd4af2c8bf2175f7674a8aa5b",
+      "bytes": 13835
+    },
+    "runs/run0006/statics.stderr.txt": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    "runs/run0006/statics.stdout.txt": {
+      "sha256": "1f720b391e07285d9452a4d60255e0f02854033bc623898b2e232aaa4fbc1696",
+      "bytes": 4545
+    },
+    "runs/run0007/pins.json": {
+      "sha256": "c53a318151a2477658cf2ece237c58d6ebee4fc43c3d73fbe132b5dc660946ce",
+      "bytes": 3517
+    },
+    "runs/run0007/pytest.ini": {
+      "sha256": "1dac468dd93a169701c454eceadb34c9ebe60cdb8afa67a28ea85f0f0dfa5bba",
+      "bytes": 36
+    },
+    "runs/run0007/receipt.json": {
+      "sha256": "adeadaed4775efcc1bd1603b238e1b687e2e99c16aff2ca34901ab8d71171912",
+      "bytes": 14629
+    },
+    "runs/run0007/run_inner.py": {
+      "sha256": "fa3958b97195f85f450172880263c0260554a5d9503587ca25d03eadee65b414",
+      "bytes": 4503
+    },
+    "runs/run0007/source/pyproject.toml": {
+      "sha256": "83454d8bf9d497d10379836d15e7c9fb6830444485edfba4b226fa7b01f87224",
+      "bytes": 29079
+    },
+    "runs/run0007/source/src/trader_safebox/__init__.py": {
+      "sha256": "cba52b487eeeb203bee42e007264858c4cff0a49145f61d886c85acf4254eb58",
+      "bytes": 1638
+    },
+    "runs/run0007/source/src/trader_safebox/vault/__init__.py": {
+      "sha256": "2a645a4bbb14be9efdc7029bc673712395a90f327d2f337ad60cf3fca0cf81f9",
+      "bytes": 84
+    },
+    "runs/run0007/source/src/trader_safebox/vault/entry_payload.py": {
+      "sha256": "1e4cebfc2fff2d00b84ca18da30ce8e0726b82406071aabea38b9ca35836176e",
+      "bytes": 6983
+    },
+    "runs/run0007/source/src/trader_safebox/vault/envelope.py": {
+      "sha256": "32f1a87a4b3c07462907b8f48b0855dc3b283507a940f7fac6998bbfe108f63d",
+      "bytes": 6385
+    },
+    "runs/run0007/source/src/trader_safebox/vault/errors.py": {
+      "sha256": "fc402d6da2df77b4bc0f755c4ad22d13f3a647ff626dce76f5011ec3ac5f8311",
+      "bytes": 3614
+    },
+    "runs/run0007/source/src/trader_safebox/vault/fileformat.py": {
+      "sha256": "fe040d14f52f8afbd85cd132c5e23e3e328d4562505c1d83088d7250b2ca5454",
+      "bytes": 2259
+    },
+    "runs/run0007/source/src/trader_safebox/vault/memory.py": {
+      "sha256": "bbb5faa68b24df5c1f45dfdce89217054801f01253cfb171c8d1d1fb1d95aab3",
+      "bytes": 3199
+    },
+    "runs/run0007/source/src/trader_safebox/vault/scrub.py": {
+      "sha256": "01279e6bda285b8566031065562b89d72e8e5239f8ecdf1499b96b286788ebb3",
+      "bytes": 4950
+    },
+    "runs/run0007/source/src/trader_safebox/vault/secret.py": {
+      "sha256": "9aee3139289811eb273410699ef8c050e6f1d3d1f40e8e61ab3d8d6787cc870b",
+      "bytes": 4886
+    },
+    "runs/run0007/source/src/trader_safebox/vault/secret_scan.py": {
+      "sha256": "4349f01e4eb533c8c8638f1c76830387d7c603c3785db8ea4dd92dbc9f654134",
+      "bytes": 4979
+    },
+    "runs/run0007/source/src/trader_safebox/vault/subkeys.py": {
+      "sha256": "bf2399072e619876de32a59ffc1deb76edbfe9345b2520a483a299cf7461f0ed",
+      "bytes": 4382
+    },
+    "runs/run0007/source/src/trader_safebox/vault/vault.py": {
+      "sha256": "c2f02997325d0965aceb7d4c10cf2240cd4c9b989cd6b3abdfe6c865b770e175",
+      "bytes": 5558
+    },
+    "runs/run0007/source/src/trader_safebox/vault/vaultkey.py": {
+      "sha256": "22f2c4e0937f440a5e20e496b0866a60ebc7495a1245193552618b1d2b858102",
+      "bytes": 11990
+    },
+    "runs/run0007/source/tests/__init__.py": {
+      "sha256": "45870a507dc767166f9a8462031b8a059f9bf55fdb223f03d065a845a55f2c48",
+      "bytes": 39
+    },
+    "runs/run0007/source/tests/safebox/__init__.py": {
+      "sha256": "5baae021b955be96976fa9965c45e55f61f1c0ef100ab192bd424b06b71ba5ad",
+      "bytes": 857
+    },
+    "runs/run0007/source/tests/safebox/vault/__init__.py": {
+      "sha256": "cf06e29e0bb128300bc33c8fe6373fac18efbd77b38523dc4202c416503169eb",
+      "bytes": 79
+    },
+    "runs/run0007/source/tests/safebox/vault/conftest.py": {
+      "sha256": "0a643c46bf4587c8521f7e3a7d4b08ba0722efd4249b3069a7b663cd53457ef7",
+      "bytes": 379
+    },
+    "runs/run0007/source/tests/safebox/vault/support.py": {
+      "sha256": "6e28e5fcb8791e5bccbc3a2cd9f8bd9a30a7818c9f45d3b714177b9e586e36f7",
+      "bytes": 1666
+    },
+    "runs/run0007/source/tests/safebox/vault/test_authenticated_payload.py": {
+      "sha256": "5ac2a83db4028a1438f4e8b336229e935f4ad8760f5aef61eb55258c8946d6e1",
+      "bytes": 15225
+    },
+    "runs/run0007/source/tests/safebox/vault/test_entry_payload.py": {
+      "sha256": "811df09ab8b7509a66078f9afda081b593eef85d185a1f376e0a1d6793b0a74e",
+      "bytes": 21977
+    },
+    "runs/run0007/source/tests/safebox/vault/test_file_header.py": {
+      "sha256": "5253b9275741396659fdba73bb33fb02460af289be01df8a8b0698ac3c234f9f",
+      "bytes": 8527
+    },
+    "runs/run0007/source/tests/safebox/vault/test_key_intake.py": {
+      "sha256": "bbc36b62721857b13c78b00c06972550c9d19e5e3a7a072fb8c8c6e20a012456",
+      "bytes": 12898
+    },
+    "runs/run0007/source/tests/safebox/vault/test_masker_floor.py": {
+      "sha256": "a818031cdfa3e53769b5dee358e161fabfe976b36c9fc41cf04b4fcaecce07be",
+      "bytes": 1682
+    },
+    "runs/run0007/source/tests/safebox/vault/test_names.py": {
+      "sha256": "672a3114cdadf9adccce275120d38c20edc29562788c405411d821044ba81668",
+      "bytes": 3674
+    },
+    "runs/run0007/source/tests/safebox/vault/test_portable_contract.py": {
+      "sha256": "26c8ff6da13246f7e951d1688315500048d60796eb05c5ada989bdcefe0f1381",
+      "bytes": 2536
+    },
+    "runs/run0007/source/tests/safebox/vault/test_scrub.py": {
+      "sha256": "cef83b0cd6db7c64a5a2795e36a4dcfa836252a8ed38a9cfcc6edd74ffe03da2",
+      "bytes": 4407
+    },
+    "runs/run0007/source/tests/safebox/vault/test_secret.py": {
+      "sha256": "1e99a80f5d881e93d90aae94370a7f07518ffe1b2899d77187eb216296987226",
+      "bytes": 7373
+    },
+    "runs/run0007/source/tests/safebox/vault/test_secret_scan.py": {
+      "sha256": "291572d0b0da4969177f47e9034c7e0d6545c6e845ef8baf371a0a956d1ae82a",
+      "bytes": 4888
+    },
+    "runs/run0007/source/tests/safebox/vault/test_subkeys.py": {
+      "sha256": "5d34e4869206284fdf044dac67e01ba6b8a8856f56f22c5bc2ec9f02aa85ac1a",
+      "bytes": 11768
+    },
+    "runs/run0007/source/tests/safebox/vault/test_vault_contract.py": {
+      "sha256": "c477c0b00c655e69f08a8ba4da45b1e67177a2607f600a58dc0e2c92c2c4a715",
+      "bytes": 6723
+    },
+    "runs/run0007/source/tests/safebox/vault/test_vault_key.py": {
+      "sha256": "2d06ff983ab216a932af499fce04c7f68b1eb23cd4af2c8bf2175f7674a8aa5b",
+      "bytes": 13835
+    },
+    "runs/run0007/statics.stderr.txt": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    "runs/run0007/statics.stdout.txt": {
+      "sha256": "59148c4214b70c6f3cb33d78e94098ab8dfbdadae88b9dc89873115e1153809b",
+      "bytes": 4326
+    },
+    "runs/run0008/pins.json": {
+      "sha256": "c53a318151a2477658cf2ece237c58d6ebee4fc43c3d73fbe132b5dc660946ce",
+      "bytes": 3517
+    },
+    "runs/run0008/pytest-A.stderr.txt": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    "runs/run0008/pytest-A.stdout.txt": {
+      "sha256": "a404399697ce39a09e9a5f0db1068132646f6073537d980e1a0209b1019b9ad7",
+      "bytes": 9571
+    },
+    "runs/run0008/pytest-B.stderr.txt": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    "runs/run0008/pytest-B.stdout.txt": {
+      "sha256": "42109e9dfbef36b4ba90985e13c0bcf925893b03f4feb5127bdb6ea3c4ee9928",
+      "bytes": 9571
+    },
+    "runs/run0008/pytest.ini": {
+      "sha256": "1dac468dd93a169701c454eceadb34c9ebe60cdb8afa67a28ea85f0f0dfa5bba",
+      "bytes": 36
+    },
+    "runs/run0008/receipt.json": {
+      "sha256": "e194d9092bd7dbd23ee721677f87b1ea3ab29fd7b03b2bd0c3e18e9d6b073618",
+      "bytes": 31091
+    },
+    "runs/run0008/run_inner.py": {
+      "sha256": "fa3958b97195f85f450172880263c0260554a5d9503587ca25d03eadee65b414",
+      "bytes": 4503
+    },
+    "runs/run0008/source/pyproject.toml": {
+      "sha256": "83454d8bf9d497d10379836d15e7c9fb6830444485edfba4b226fa7b01f87224",
+      "bytes": 29079
+    },
+    "runs/run0008/source/src/trader_safebox/__init__.py": {
+      "sha256": "cba52b487eeeb203bee42e007264858c4cff0a49145f61d886c85acf4254eb58",
+      "bytes": 1638
+    },
+    "runs/run0008/source/src/trader_safebox/vault/__init__.py": {
+      "sha256": "2a645a4bbb14be9efdc7029bc673712395a90f327d2f337ad60cf3fca0cf81f9",
+      "bytes": 84
+    },
+    "runs/run0008/source/src/trader_safebox/vault/entry_payload.py": {
+      "sha256": "1e4cebfc2fff2d00b84ca18da30ce8e0726b82406071aabea38b9ca35836176e",
+      "bytes": 6983
+    },
+    "runs/run0008/source/src/trader_safebox/vault/envelope.py": {
+      "sha256": "32f1a87a4b3c07462907b8f48b0855dc3b283507a940f7fac6998bbfe108f63d",
+      "bytes": 6385
+    },
+    "runs/run0008/source/src/trader_safebox/vault/errors.py": {
+      "sha256": "fc402d6da2df77b4bc0f755c4ad22d13f3a647ff626dce76f5011ec3ac5f8311",
+      "bytes": 3614
+    },
+    "runs/run0008/source/src/trader_safebox/vault/fileformat.py": {
+      "sha256": "fe040d14f52f8afbd85cd132c5e23e3e328d4562505c1d83088d7250b2ca5454",
+      "bytes": 2259
+    },
+    "runs/run0008/source/src/trader_safebox/vault/memory.py": {
+      "sha256": "bbb5faa68b24df5c1f45dfdce89217054801f01253cfb171c8d1d1fb1d95aab3",
+      "bytes": 3199
+    },
+    "runs/run0008/source/src/trader_safebox/vault/scrub.py": {
+      "sha256": "01279e6bda285b8566031065562b89d72e8e5239f8ecdf1499b96b286788ebb3",
+      "bytes": 4950
+    },
+    "runs/run0008/source/src/trader_safebox/vault/secret.py": {
+      "sha256": "9aee3139289811eb273410699ef8c050e6f1d3d1f40e8e61ab3d8d6787cc870b",
+      "bytes": 4886
+    },
+    "runs/run0008/source/src/trader_safebox/vault/secret_scan.py": {
+      "sha256": "4349f01e4eb533c8c8638f1c76830387d7c603c3785db8ea4dd92dbc9f654134",
+      "bytes": 4979
+    },
+    "runs/run0008/source/src/trader_safebox/vault/subkeys.py": {
+      "sha256": "bf2399072e619876de32a59ffc1deb76edbfe9345b2520a483a299cf7461f0ed",
+      "bytes": 4382
+    },
+    "runs/run0008/source/src/trader_safebox/vault/vault.py": {
+      "sha256": "c2f02997325d0965aceb7d4c10cf2240cd4c9b989cd6b3abdfe6c865b770e175",
+      "bytes": 5558
+    },
+    "runs/run0008/source/src/trader_safebox/vault/vaultkey.py": {
+      "sha256": "22f2c4e0937f440a5e20e496b0866a60ebc7495a1245193552618b1d2b858102",
+      "bytes": 11990
+    },
+    "runs/run0008/source/tests/__init__.py": {
+      "sha256": "45870a507dc767166f9a8462031b8a059f9bf55fdb223f03d065a845a55f2c48",
+      "bytes": 39
+    },
+    "runs/run0008/source/tests/safebox/__init__.py": {
+      "sha256": "5baae021b955be96976fa9965c45e55f61f1c0ef100ab192bd424b06b71ba5ad",
+      "bytes": 857
+    },
+    "runs/run0008/source/tests/safebox/vault/__init__.py": {
+      "sha256": "cf06e29e0bb128300bc33c8fe6373fac18efbd77b38523dc4202c416503169eb",
+      "bytes": 79
+    },
+    "runs/run0008/source/tests/safebox/vault/conftest.py": {
+      "sha256": "0a643c46bf4587c8521f7e3a7d4b08ba0722efd4249b3069a7b663cd53457ef7",
+      "bytes": 379
+    },
+    "runs/run0008/source/tests/safebox/vault/support.py": {
+      "sha256": "6e28e5fcb8791e5bccbc3a2cd9f8bd9a30a7818c9f45d3b714177b9e586e36f7",
+      "bytes": 1666
+    },
+    "runs/run0008/source/tests/safebox/vault/test_authenticated_payload.py": {
+      "sha256": "5ac2a83db4028a1438f4e8b336229e935f4ad8760f5aef61eb55258c8946d6e1",
+      "bytes": 15225
+    },
+    "runs/run0008/source/tests/safebox/vault/test_entry_payload.py": {
+      "sha256": "811df09ab8b7509a66078f9afda081b593eef85d185a1f376e0a1d6793b0a74e",
+      "bytes": 21977
+    },
+    "runs/run0008/source/tests/safebox/vault/test_file_header.py": {
+      "sha256": "5253b9275741396659fdba73bb33fb02460af289be01df8a8b0698ac3c234f9f",
+      "bytes": 8527
+    },
+    "runs/run0008/source/tests/safebox/vault/test_key_intake.py": {
+      "sha256": "bbc36b62721857b13c78b00c06972550c9d19e5e3a7a072fb8c8c6e20a012456",
+      "bytes": 12898
+    },
+    "runs/run0008/source/tests/safebox/vault/test_masker_floor.py": {
+      "sha256": "a818031cdfa3e53769b5dee358e161fabfe976b36c9fc41cf04b4fcaecce07be",
+      "bytes": 1682
+    },
+    "runs/run0008/source/tests/safebox/vault/test_names.py": {
+      "sha256": "672a3114cdadf9adccce275120d38c20edc29562788c405411d821044ba81668",
+      "bytes": 3674
+    },
+    "runs/run0008/source/tests/safebox/vault/test_portable_contract.py": {
+      "sha256": "26c8ff6da13246f7e951d1688315500048d60796eb05c5ada989bdcefe0f1381",
+      "bytes": 2536
+    },
+    "runs/run0008/source/tests/safebox/vault/test_scrub.py": {
+      "sha256": "cef83b0cd6db7c64a5a2795e36a4dcfa836252a8ed38a9cfcc6edd74ffe03da2",
+      "bytes": 4407
+    },
+    "runs/run0008/source/tests/safebox/vault/test_secret.py": {
+      "sha256": "1e99a80f5d881e93d90aae94370a7f07518ffe1b2899d77187eb216296987226",
+      "bytes": 7373
+    },
+    "runs/run0008/source/tests/safebox/vault/test_secret_scan.py": {
+      "sha256": "291572d0b0da4969177f47e9034c7e0d6545c6e845ef8baf371a0a956d1ae82a",
+      "bytes": 4888
+    },
+    "runs/run0008/source/tests/safebox/vault/test_subkeys.py": {
+      "sha256": "5d34e4869206284fdf044dac67e01ba6b8a8856f56f22c5bc2ec9f02aa85ac1a",
+      "bytes": 11768
+    },
+    "runs/run0008/source/tests/safebox/vault/test_vault_contract.py": {
+      "sha256": "c477c0b00c655e69f08a8ba4da45b1e67177a2607f600a58dc0e2c92c2c4a715",
+      "bytes": 6723
+    },
+    "runs/run0008/source/tests/safebox/vault/test_vault_key.py": {
+      "sha256": "2d06ff983ab216a932af499fce04c7f68b1eb23cd4af2c8bf2175f7674a8aa5b",
+      "bytes": 13835
+    },
+    "runs/run0009/pins.json": {
+      "sha256": "c53a318151a2477658cf2ece237c58d6ebee4fc43c3d73fbe132b5dc660946ce",
+      "bytes": 3517
+    },
+    "runs/run0009/pytest-A.stderr.txt": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    "runs/run0009/pytest-A.stdout.txt": {
+      "sha256": "1129e390338b9706cc2e221433a7e17b263c54357a26f1bb82f6d0cb4bb04f16",
+      "bytes": 9572
+    },
+    "runs/run0009/pytest-B.stderr.txt": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    "runs/run0009/pytest-B.stdout.txt": {
+      "sha256": "f7723d6537afe27eab9e2efc2ccd878b9c1cae6a5cc74c3464cd5bcb0e1e2b12",
+      "bytes": 9572
+    },
+    "runs/run0009/pytest.ini": {
+      "sha256": "1dac468dd93a169701c454eceadb34c9ebe60cdb8afa67a28ea85f0f0dfa5bba",
+      "bytes": 36
+    },
+    "runs/run0009/receipt.json": {
+      "sha256": "5b215c810f30fbf7b41abbcc87a28bad3bfb5eb4b9bc022f278b8dc1ef750dc7",
+      "bytes": 31095
+    },
+    "runs/run0009/run_inner.py": {
+      "sha256": "5f24b1cf336795b4e0baaacce09cc95c38bd3a22e01429ec5e5dcb9005f4096e",
+      "bytes": 4504
+    },
+    "runs/run0009/source/pyproject.toml": {
+      "sha256": "83454d8bf9d497d10379836d15e7c9fb6830444485edfba4b226fa7b01f87224",
+      "bytes": 29079
+    },
+    "runs/run0009/source/src/trader_safebox/__init__.py": {
+      "sha256": "cba52b487eeeb203bee42e007264858c4cff0a49145f61d886c85acf4254eb58",
+      "bytes": 1638
+    },
+    "runs/run0009/source/src/trader_safebox/vault/__init__.py": {
+      "sha256": "2a645a4bbb14be9efdc7029bc673712395a90f327d2f337ad60cf3fca0cf81f9",
+      "bytes": 84
+    },
+    "runs/run0009/source/src/trader_safebox/vault/entry_payload.py": {
+      "sha256": "1e4cebfc2fff2d00b84ca18da30ce8e0726b82406071aabea38b9ca35836176e",
+      "bytes": 6983
+    },
+    "runs/run0009/source/src/trader_safebox/vault/envelope.py": {
+      "sha256": "32f1a87a4b3c07462907b8f48b0855dc3b283507a940f7fac6998bbfe108f63d",
+      "bytes": 6385
+    },
+    "runs/run0009/source/src/trader_safebox/vault/errors.py": {
+      "sha256": "fc402d6da2df77b4bc0f755c4ad22d13f3a647ff626dce76f5011ec3ac5f8311",
+      "bytes": 3614
+    },
+    "runs/run0009/source/src/trader_safebox/vault/fileformat.py": {
+      "sha256": "fe040d14f52f8afbd85cd132c5e23e3e328d4562505c1d83088d7250b2ca5454",
+      "bytes": 2259
+    },
+    "runs/run0009/source/src/trader_safebox/vault/memory.py": {
+      "sha256": "bbb5faa68b24df5c1f45dfdce89217054801f01253cfb171c8d1d1fb1d95aab3",
+      "bytes": 3199
+    },
+    "runs/run0009/source/src/trader_safebox/vault/scrub.py": {
+      "sha256": "01279e6bda285b8566031065562b89d72e8e5239f8ecdf1499b96b286788ebb3",
+      "bytes": 4950
+    },
+    "runs/run0009/source/src/trader_safebox/vault/secret.py": {
+      "sha256": "9aee3139289811eb273410699ef8c050e6f1d3d1f40e8e61ab3d8d6787cc870b",
+      "bytes": 4886
+    },
+    "runs/run0009/source/src/trader_safebox/vault/secret_scan.py": {
+      "sha256": "4349f01e4eb533c8c8638f1c76830387d7c603c3785db8ea4dd92dbc9f654134",
+      "bytes": 4979
+    },
+    "runs/run0009/source/src/trader_safebox/vault/subkeys.py": {
+      "sha256": "bf2399072e619876de32a59ffc1deb76edbfe9345b2520a483a299cf7461f0ed",
+      "bytes": 4382
+    },
+    "runs/run0009/source/src/trader_safebox/vault/vault.py": {
+      "sha256": "c2f02997325d0965aceb7d4c10cf2240cd4c9b989cd6b3abdfe6c865b770e175",
+      "bytes": 5558
+    },
+    "runs/run0009/source/src/trader_safebox/vault/vaultkey.py": {
+      "sha256": "22f2c4e0937f440a5e20e496b0866a60ebc7495a1245193552618b1d2b858102",
+      "bytes": 11990
+    },
+    "runs/run0009/source/tests/__init__.py": {
+      "sha256": "45870a507dc767166f9a8462031b8a059f9bf55fdb223f03d065a845a55f2c48",
+      "bytes": 39
+    },
+    "runs/run0009/source/tests/safebox/__init__.py": {
+      "sha256": "5baae021b955be96976fa9965c45e55f61f1c0ef100ab192bd424b06b71ba5ad",
+      "bytes": 857
+    },
+    "runs/run0009/source/tests/safebox/vault/__init__.py": {
+      "sha256": "cf06e29e0bb128300bc33c8fe6373fac18efbd77b38523dc4202c416503169eb",
+      "bytes": 79
+    },
+    "runs/run0009/source/tests/safebox/vault/conftest.py": {
+      "sha256": "0a643c46bf4587c8521f7e3a7d4b08ba0722efd4249b3069a7b663cd53457ef7",
+      "bytes": 379
+    },
+    "runs/run0009/source/tests/safebox/vault/support.py": {
+      "sha256": "6e28e5fcb8791e5bccbc3a2cd9f8bd9a30a7818c9f45d3b714177b9e586e36f7",
+      "bytes": 1666
+    },
+    "runs/run0009/source/tests/safebox/vault/test_authenticated_payload.py": {
+      "sha256": "5ac2a83db4028a1438f4e8b336229e935f4ad8760f5aef61eb55258c8946d6e1",
+      "bytes": 15225
+    },
+    "runs/run0009/source/tests/safebox/vault/test_entry_payload.py": {
+      "sha256": "811df09ab8b7509a66078f9afda081b593eef85d185a1f376e0a1d6793b0a74e",
+      "bytes": 21977
+    },
+    "runs/run0009/source/tests/safebox/vault/test_file_header.py": {
+      "sha256": "5253b9275741396659fdba73bb33fb02460af289be01df8a8b0698ac3c234f9f",
+      "bytes": 8527
+    },
+    "runs/run0009/source/tests/safebox/vault/test_key_intake.py": {
+      "sha256": "bbc36b62721857b13c78b00c06972550c9d19e5e3a7a072fb8c8c6e20a012456",
+      "bytes": 12898
+    },
+    "runs/run0009/source/tests/safebox/vault/test_masker_floor.py": {
+      "sha256": "a818031cdfa3e53769b5dee358e161fabfe976b36c9fc41cf04b4fcaecce07be",
+      "bytes": 1682
+    },
+    "runs/run0009/source/tests/safebox/vault/test_names.py": {
+      "sha256": "672a3114cdadf9adccce275120d38c20edc29562788c405411d821044ba81668",
+      "bytes": 3674
+    },
+    "runs/run0009/source/tests/safebox/vault/test_portable_contract.py": {
+      "sha256": "26c8ff6da13246f7e951d1688315500048d60796eb05c5ada989bdcefe0f1381",
+      "bytes": 2536
+    },
+    "runs/run0009/source/tests/safebox/vault/test_scrub.py": {
+      "sha256": "cef83b0cd6db7c64a5a2795e36a4dcfa836252a8ed38a9cfcc6edd74ffe03da2",
+      "bytes": 4407
+    },
+    "runs/run0009/source/tests/safebox/vault/test_secret.py": {
+      "sha256": "1e99a80f5d881e93d90aae94370a7f07518ffe1b2899d77187eb216296987226",
+      "bytes": 7373
+    },
+    "runs/run0009/source/tests/safebox/vault/test_secret_scan.py": {
+      "sha256": "291572d0b0da4969177f47e9034c7e0d6545c6e845ef8baf371a0a956d1ae82a",
+      "bytes": 4888
+    },
+    "runs/run0009/source/tests/safebox/vault/test_subkeys.py": {
+      "sha256": "5d34e4869206284fdf044dac67e01ba6b8a8856f56f22c5bc2ec9f02aa85ac1a",
+      "bytes": 11768
+    },
+    "runs/run0009/source/tests/safebox/vault/test_vault_contract.py": {
+      "sha256": "c477c0b00c655e69f08a8ba4da45b1e67177a2607f600a58dc0e2c92c2c4a715",
+      "bytes": 6723
+    },
+    "runs/run0009/source/tests/safebox/vault/test_vault_key.py": {
+      "sha256": "2d06ff983ab216a932af499fce04c7f68b1eb23cd4af2c8bf2175f7674a8aa5b",
+      "bytes": 13835
+    },
+    "source/pyproject.toml": {
+      "sha256": "83454d8bf9d497d10379836d15e7c9fb6830444485edfba4b226fa7b01f87224",
+      "bytes": 29079
+    },
+    "source/src/trader_safebox/__init__.py": {
+      "sha256": "cba52b487eeeb203bee42e007264858c4cff0a49145f61d886c85acf4254eb58",
+      "bytes": 1638
+    },
+    "source/src/trader_safebox/vault/__init__.py": {
+      "sha256": "2a645a4bbb14be9efdc7029bc673712395a90f327d2f337ad60cf3fca0cf81f9",
+      "bytes": 84
+    },
+    "source/src/trader_safebox/vault/entry_payload.py": {
+      "sha256": "1e4cebfc2fff2d00b84ca18da30ce8e0726b82406071aabea38b9ca35836176e",
+      "bytes": 6983
+    },
+    "source/src/trader_safebox/vault/envelope.py": {
+      "sha256": "32f1a87a4b3c07462907b8f48b0855dc3b283507a940f7fac6998bbfe108f63d",
+      "bytes": 6385
+    },
+    "source/src/trader_safebox/vault/errors.py": {
+      "sha256": "fc402d6da2df77b4bc0f755c4ad22d13f3a647ff626dce76f5011ec3ac5f8311",
+      "bytes": 3614
+    },
+    "source/src/trader_safebox/vault/fileformat.py": {
+      "sha256": "fe040d14f52f8afbd85cd132c5e23e3e328d4562505c1d83088d7250b2ca5454",
+      "bytes": 2259
+    },
+    "source/src/trader_safebox/vault/memory.py": {
+      "sha256": "bbb5faa68b24df5c1f45dfdce89217054801f01253cfb171c8d1d1fb1d95aab3",
+      "bytes": 3199
+    },
+    "source/src/trader_safebox/vault/scrub.py": {
+      "sha256": "01279e6bda285b8566031065562b89d72e8e5239f8ecdf1499b96b286788ebb3",
+      "bytes": 4950
+    },
+    "source/src/trader_safebox/vault/secret.py": {
+      "sha256": "9aee3139289811eb273410699ef8c050e6f1d3d1f40e8e61ab3d8d6787cc870b",
+      "bytes": 4886
+    },
+    "source/src/trader_safebox/vault/secret_scan.py": {
+      "sha256": "4349f01e4eb533c8c8638f1c76830387d7c603c3785db8ea4dd92dbc9f654134",
+      "bytes": 4979
+    },
+    "source/src/trader_safebox/vault/subkeys.py": {
+      "sha256": "bf2399072e619876de32a59ffc1deb76edbfe9345b2520a483a299cf7461f0ed",
+      "bytes": 4382
+    },
+    "source/src/trader_safebox/vault/vault.py": {
+      "sha256": "c2f02997325d0965aceb7d4c10cf2240cd4c9b989cd6b3abdfe6c865b770e175",
+      "bytes": 5558
+    },
+    "source/src/trader_safebox/vault/vaultkey.py": {
+      "sha256": "22f2c4e0937f440a5e20e496b0866a60ebc7495a1245193552618b1d2b858102",
+      "bytes": 11990
+    },
+    "source/tests/__init__.py": {
+      "sha256": "45870a507dc767166f9a8462031b8a059f9bf55fdb223f03d065a845a55f2c48",
+      "bytes": 39
+    },
+    "source/tests/safebox/__init__.py": {
+      "sha256": "5baae021b955be96976fa9965c45e55f61f1c0ef100ab192bd424b06b71ba5ad",
+      "bytes": 857
+    },
+    "source/tests/safebox/vault/__init__.py": {
+      "sha256": "cf06e29e0bb128300bc33c8fe6373fac18efbd77b38523dc4202c416503169eb",
+      "bytes": 79
+    },
+    "source/tests/safebox/vault/conftest.py": {
+      "sha256": "0a643c46bf4587c8521f7e3a7d4b08ba0722efd4249b3069a7b663cd53457ef7",
+      "bytes": 379
+    },
+    "source/tests/safebox/vault/support.py": {
+      "sha256": "6e28e5fcb8791e5bccbc3a2cd9f8bd9a30a7818c9f45d3b714177b9e586e36f7",
+      "bytes": 1666
+    },
+    "source/tests/safebox/vault/test_authenticated_payload.py": {
+      "sha256": "5ac2a83db4028a1438f4e8b336229e935f4ad8760f5aef61eb55258c8946d6e1",
+      "bytes": 15225
+    },
+    "source/tests/safebox/vault/test_entry_payload.py": {
+      "sha256": "811df09ab8b7509a66078f9afda081b593eef85d185a1f376e0a1d6793b0a74e",
+      "bytes": 21977
+    },
+    "source/tests/safebox/vault/test_file_header.py": {
+      "sha256": "5253b9275741396659fdba73bb33fb02460af289be01df8a8b0698ac3c234f9f",
+      "bytes": 8527
+    },
+    "source/tests/safebox/vault/test_key_intake.py": {
+      "sha256": "bbc36b62721857b13c78b00c06972550c9d19e5e3a7a072fb8c8c6e20a012456",
+      "bytes": 12898
+    },
+    "source/tests/safebox/vault/test_masker_floor.py": {
+      "sha256": "a818031cdfa3e53769b5dee358e161fabfe976b36c9fc41cf04b4fcaecce07be",
+      "bytes": 1682
+    },
+    "source/tests/safebox/vault/test_names.py": {
+      "sha256": "672a3114cdadf9adccce275120d38c20edc29562788c405411d821044ba81668",
+      "bytes": 3674
+    },
+    "source/tests/safebox/vault/test_portable_contract.py": {
+      "sha256": "26c8ff6da13246f7e951d1688315500048d60796eb05c5ada989bdcefe0f1381",
+      "bytes": 2536
+    },
+    "source/tests/safebox/vault/test_scrub.py": {
+      "sha256": "cef83b0cd6db7c64a5a2795e36a4dcfa836252a8ed38a9cfcc6edd74ffe03da2",
+      "bytes": 4407
+    },
+    "source/tests/safebox/vault/test_secret.py": {
+      "sha256": "1e99a80f5d881e93d90aae94370a7f07518ffe1b2899d77187eb216296987226",
+      "bytes": 7373
+    },
+    "source/tests/safebox/vault/test_secret_scan.py": {
+      "sha256": "291572d0b0da4969177f47e9034c7e0d6545c6e845ef8baf371a0a956d1ae82a",
+      "bytes": 4888
+    },
+    "source/tests/safebox/vault/test_subkeys.py": {
+      "sha256": "5d34e4869206284fdf044dac67e01ba6b8a8856f56f22c5bc2ec9f02aa85ac1a",
+      "bytes": 11768
+    },
+    "source/tests/safebox/vault/test_vault_contract.py": {
+      "sha256": "c477c0b00c655e69f08a8ba4da45b1e67177a2607f600a58dc0e2c92c2c4a715",
+      "bytes": 6723
+    },
+    "source/tests/safebox/vault/test_vault_key.py": {
+      "sha256": "2d06ff983ab216a932af499fce04c7f68b1eb23cd4af2c8bf2175f7674a8aa5b",
+      "bytes": 13835
+    }
+  }
+}

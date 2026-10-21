@@ -1,0 +1,93 @@
+"""One test-function fixture repair; keep the original source/limits/assertions intact."""
+from collections import Counter
+from pathlib import Path
+import ast
+import copy
+import hashlib
+import json
+import subprocess
+
+ROOT = Path('C:/Users/NSDAA/CRYPTO')
+HERE = Path(__file__).resolve().parent
+sha = lambda p: hashlib.sha256(p.read_bytes()).hexdigest()
+dump = lambda node: ast.dump(node, include_attributes=False)
+previous = HERE / 'candidate-bundle-v14-pinned.json'
+assert sha(previous) == 'ec981488d6bb7ff50ea5fdb3fc718f8c5334a64ea8d1358793600cb2c82c3300'
+bundle = json.loads(previous.read_text())
+target_dir, out_dir = HERE / 'candidates-v15', HERE / 'statics-v15'
+assert not target_dir.exists() and not out_dir.exists()
+out_dir.mkdir()
+test_name = 'tests/unit/ctl/test_native_guard_policy_binding.py'
+function = 'test_a_new_verified_positive_cannot_reuse_the_old_financial_anchor'
+old_test = Path(bundle['paths'][test_name]['candidate']).read_text()
+new_test = old_test
+old = '''    first = repository.commit(_approved(runtime))
+    assert isinstance(first, Committed)
+    case = _bound_case(runtime)'''
+new = '''    before = repository._capture_root()
+    first = prior._publish_actual_reducing_audit(repository)
+    assert isinstance(first, Committed)
+    assert not first.duplicate
+    after = repository._capture_root()
+    assert after.head != before.head
+    assert after.books[RiskBook.PAPER].revision == before.books[RiskBook.PAPER].revision + 1
+    assert after.books[RiskBook.PAPER].states is before.books[RiskBook.PAPER].states
+    assert after.books[RiskBook.PAPER].ledger is before.books[RiskBook.PAPER].ledger
+    assert after.books[RiskBook.PAPER].cash_holds is before.books[RiskBook.PAPER].cash_holds
+    assert not first.receipt.ledger_after.items
+    assert first.receipt.cash is None
+    case = _bound_case(runtime)'''
+assert new_test.count(old) == 1
+new_test = new_test.replace(old, new)
+for name, row in bundle['paths'].items():
+    source = Path(row['candidate'])
+    assert sha(source) == row['candidate_sha256']
+    if row['actual_preimage_sha256']:
+        assert sha(ROOT / name) == row['actual_preimage_sha256']
+    target = target_dir / name
+    target.parent.mkdir(parents=True, exist_ok=True)
+    target.write_bytes(new_test.encode() if name == test_name else source.read_bytes())
+    row['candidate'], row['candidate_sha256'] = str(target), sha(target)
+checks = []
+target = target_dir / test_name
+for label, args in [('format', ['format']), ('check', ['check', '--no-cache', '--output-format', 'json']), ('format-check', ['format', '--check'])]:
+    command = [str(ROOT / '.venv/Scripts/ruff.exe'), *args, '--config', str(ROOT / 'pyproject.toml'), '--stdin-filename', str(ROOT / test_name), '-']
+    done = subprocess.run(command, input=target.read_bytes(), cwd=ROOT, capture_output=True, timeout=30)
+    (out_dir / (label + '.stdout')).write_bytes(done.stdout)
+    (out_dir / (label + '.stderr')).write_bytes(done.stderr)
+    if label == 'format':
+        assert done.returncode == 0 and done.stdout
+        target.write_bytes(done.stdout)
+    checks.append({'step': label, 'exit': done.returncode, 'stdout_sha256': sha(out_dir / (label + '.stdout')), 'stderr_sha256': sha(out_dir / (label + '.stderr'))})
+old_tree, new_tree = ast.parse(old_test), ast.parse(target.read_bytes())
+old_target = next(node for node in old_tree.body if isinstance(node, ast.FunctionDef) and node.name == function)
+new_target = next(node for node in new_tree.body if isinstance(node, ast.FunctionDef) and node.name == function)
+old_asserts = Counter(dump(node) for node in ast.walk(old_tree) if isinstance(node, ast.Assert))
+new_asserts = Counter(dump(node) for node in ast.walk(new_tree) if isinstance(node, ast.Assert))
+assert not (old_asserts - new_asserts)
+normal = copy.deepcopy(new_tree)
+normal.body[next(index for index, node in enumerate(normal.body) if isinstance(node, ast.FunctionDef) and node.name == function)] = copy.deepcopy(old_target)
+assert dump(old_tree) == dump(normal)
+bundle['paths'][test_name]['candidate_sha256'] = sha(target)
+bundle['schema'] = 'cache-guard-association-v15-one-anchor-fixture-repair'
+bundle['v14_bundle_sha256'] = sha(previous)
+bundle['runtime_for_v15'] = False
+bundle['helper_sha256'] = sha(Path(__file__))
+bundle_out = HERE / 'candidate-bundle-v15-pinned.json'
+assert not bundle_out.exists()
+bundle_out.write_text(json.dumps(bundle, indent=2) + '\n')
+proof_path = HERE / 'candidate-v15-one-fixture-AST-proof-v1.json'
+assert not proof_path.exists()
+proof_path.write_text(json.dumps({'schema': 'native-guard-v15-one-anchor-test-fixture-repair-proof', 'bundle_sha256': sha(bundle_out), 'previous_v14_bundle_sha256': sha(previous), 'production3_and_existing_fixtures3_bytes_exact_v14': True, 'whole_new_test_module_AST_exact_except_one_named_function': function, 'all_other_imports_helpers_test_functions_exact': True, 'old_function_AST_sha256': hashlib.sha256(dump(old_target).encode()).hexdigest(), 'new_function_AST_sha256': hashlib.sha256(dump(new_target).encode()).hexdigest(), 'all_prior_assertion_multiplicities_retained': True, 'assertions_before': sum(old_asserts.values()), 'assertions_after': sum(new_asserts.values()), 'financial_positive_prerequisite_derive_evaluate_verify_unchanged': True, 'prior_first_positive_anchor_and_duplicate_case_exact': True, 'new_static_case_count': 56, 'original_RED_receipt_sha256': sha(HERE / 'cache-v14-terminal-RED-preserved-v1.json'), 'helper_sha256': sha(Path(__file__))}, indent=2) + '\n')
+command = [str(ROOT / '.venv/Scripts/python.exe'), '-I', '-B', '-m', 'mypy', '--strict', '--follow-imports=silent', '--cache-dir', str(out_dir / 'mypy-cache')]
+for name, row in bundle['paths'].items():
+    if row['actual_preimage_sha256']:
+        command.extend(['--shadow-file', str(ROOT / name), row['candidate']])
+command.append(str(target))
+done = subprocess.run(command, cwd=ROOT, capture_output=True, timeout=300)
+(out_dir / 'mypy.stdout').write_bytes(done.stdout)
+(out_dir / 'mypy.stderr').write_bytes(done.stderr)
+checks.append({'step': 'strict-one-affected-test-six-original-shadows', 'command': command, 'exit': done.returncode, 'stdout': done.stdout.decode(), 'stderr': done.stderr.decode(), 'stdout_sha256': sha(out_dir / 'mypy.stdout'), 'stderr_sha256': sha(out_dir / 'mypy.stderr')})
+receipt = out_dir / 'receipt.json'
+receipt.write_text(json.dumps({'schema': 'guard-v15-one-fixture-static-delta', 'bundle_sha256': sha(bundle_out), 'proof_sha256': sha(proof_path), 'checks': checks, 'all_pass': all(row['exit'] == 0 for row in checks), 'source3_other_test3_unchanged_v14_proofs_reused': True, 'runtime': False}, indent=2) + '\n')
+print(json.dumps({'bundle_sha256': sha(bundle_out), 'proof_sha256': sha(proof_path), 'receipt_sha256': sha(receipt), 'all_pass': all(row['exit'] == 0 for row in checks), 'assertions_before': sum(old_asserts.values()), 'assertions_after': sum(new_asserts.values()), 'mypy_stdout': done.stdout.decode()}))

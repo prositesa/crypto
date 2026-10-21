@@ -1,0 +1,20 @@
+--- recovered/tests/unit/venues/coin_support.py
++++ actual/tests/unit/venues/coin_support.py
+@@ -177,7 +177,7 @@
+ 
+ def walk(seed: int, start: str, count: int = ALIAS_BARS) -> tuple[Decimal, ...]:
+     """A deterministic random walk of ``count`` closes (moves of at most 0.2% a minute)."""
+-    rng = random.Random(seed)
++    rng = random.Random(seed)  # noqa: S311 - deterministic synthetic test data
+     price = Decimal(start)
+     closes: list[Decimal] = []
+     quantum = Decimal(start).scaleb(-12)
+@@ -191,7 +191,7 @@
+ def shadow(closes: Iterable[Decimal], seed: int, ratio: str) -> tuple[Decimal, ...]:
+     """``closes`` times ``ratio`` with a tiny independent noise (at most 0.01%): the same token
+     under another ticker, the way an alias trades."""
+-    rng = random.Random(seed)
++    rng = random.Random(seed)  # noqa: S311 - deterministic synthetic test data
+     factor = Decimal(ratio)
+     found: list[Decimal] = []
+     for close in closes:

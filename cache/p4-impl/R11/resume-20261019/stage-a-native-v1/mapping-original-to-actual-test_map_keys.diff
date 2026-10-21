@@ -1,0 +1,13 @@
+--- recovered/tests/unit/config/test_map_keys.py
++++ actual/tests/unit/config/test_map_keys.py
+@@ -4,8 +4,8 @@
+ C with AI reach NEVER (the plan's section 5.1, law 3), their defaults are typed in here from the
+ plan's task MV2 (not read back from ``keys.py``), they carry the label of a proposed default, their
+ technical ranges hold at the edges, and their defaults build the L0 ``CoinMapPolicy``.
+-``test_defaults.py`` (coverage of every default) and ``test_properties.py`` (the Python type of every
+-key) take their rows from the table below.
++``test_defaults.py`` (coverage of every default) and ``test_properties.py`` (the Python type of
++every key) take their rows from the table below.
+ """
+ 
+ from collections.abc import Mapping

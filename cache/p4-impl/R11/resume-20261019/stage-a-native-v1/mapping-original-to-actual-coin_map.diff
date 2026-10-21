@@ -1,0 +1,96 @@
+--- recovered/src/trader_domain/coin_map.py
++++ actual/src/trader_domain/coin_map.py
+@@ -375,11 +375,17 @@
+ 
+     def __post_init__(self) -> None:
+         """Refuse a listing of the wrong types."""
+-        if not isinstance(self.key, InstrumentKey) or not isinstance(self.family, ContractFamily):
++        key: object = self.key
++        family: object = self.family
++        if not isinstance(key, InstrumentKey) or not isinstance(family, ContractFamily):
+             raise TypeError("a listing has an instrument key and a contract family")
+-        if not isinstance(self.coin_text, str) or not isinstance(self.quote, str):
++        coin_text: object = self.coin_text
++        quote: object = self.quote
++        if not isinstance(coin_text, str) or not isinstance(quote, str):
+             raise TypeError("a listing's coin field and quote are text")
+-        if not isinstance(self.trading, bool) or not isinstance(self.special_treatment, bool):
++        trading: object = self.trading
++        special_treatment: object = self.special_treatment
++        if not isinstance(trading, bool) or not isinstance(special_treatment, bool):
+             raise TypeError("a listing's trading and special-treatment flags are booleans")
+ 
+     @classmethod
+@@ -477,7 +483,11 @@
+             raise ValueError("the price deviation lies in (0, 0.5]")
+         if rho > 1:
+             raise ValueError("the alias correlation lies in (0, 1]")
+-        for value, least in ((self.confirm_reads, _MIN_CONFIRM_READS), (self.confirm_gap_s, 1)):
++        checks: tuple[tuple[object, int], ...] = (
++            (self.confirm_reads, _MIN_CONFIRM_READS),
++            (self.confirm_gap_s, 1),
++        )
++        for value, least in checks:
+             if not isinstance(value, int) or isinstance(value, bool) or value < least:
+                 raise ValueError("a confirmation needs two reads and a gap of a second at least")
+ 
+@@ -496,7 +506,7 @@
+         _EXACT.multiply(mark, other_multiplier), _EXACT.multiply(other, multiplier)
+     )
+     bound = _EXACT.multiply(_EXACT.multiply(dev, other), multiplier)
+-    return abs(gap) <= bound
++    return gap.copy_abs() <= bound
+ 
+ 
+ def near_power_of_ten(price: Decimal, other: Decimal, dev: Decimal) -> int | None:
+@@ -515,7 +525,7 @@
+     centre = price.adjusted() - other.adjusted()
+     for power in (centre - 1, centre, centre + 1):
+         scaled = other.scaleb(power, context=_EXACT)
+-        if abs(_EXACT.subtract(price, scaled)) <= _EXACT.multiply(dev, scaled):
++        if _EXACT.subtract(price, scaled).copy_abs() <= _EXACT.multiply(dev, scaled):
+             return power
+     return None
+ 
+@@ -629,7 +639,9 @@
+ 
+     def __post_init__(self) -> None:
+         """Refuse an entry whose fields contradict each other."""
+-        if not isinstance(self.key, InstrumentKey) or not isinstance(self.reason, MatchReason):
++        key: object = self.key
++        reason: object = self.reason
++        if not isinstance(key, InstrumentKey) or not isinstance(reason, MatchReason):
+             raise TypeError("an entry has an instrument key and a reason")
+         if self.match is not _STATE_OF_REASON[self.reason]:
+             raise ValueError("the state of an entry is the one its reason gives")
+@@ -637,8 +649,9 @@
+             raise ValueError("only an entry whose field names no coin has no coin")
+         if self.coin is not None:
+             coin_key(self.coin)
++        multiplier: object = self.multiplier
+         if (
+-            not isinstance(self.multiplier, Decimal)
++            not isinstance(multiplier, Decimal)
+             or not self.multiplier.is_finite()
+             or self.multiplier != self.multiplier.to_integral_value()
+             or int(self.multiplier) not in _MULTIPLIERS
+@@ -649,7 +662,9 @@
+                 raise ValueError("only an alias suspect names the coin it may be")
+             coin_key(self.alias_of)
+         _check_time(self.as_of_ms, "the moment of an entry")
+-        if not isinstance(self.special_treatment, bool) or not isinstance(self.tradfi, bool):
++        special_treatment: object = self.special_treatment
++        tradfi: object = self.tradfi
++        if not isinstance(special_treatment, bool) or not isinstance(tradfi, bool):
+             raise TypeError("special treatment and TradFi are booleans")
+ 
+     @property
+@@ -929,8 +944,6 @@
+             continue
+         price = _per_coin(mark, name.multiplier)
+         for other_coin, other_reference in comparators:
+-            if other_reference is None:
+-                continue
+             other_mark, other_name = latest.get(other_reference), names[other_reference]
+             if other_mark is None or other_name is None:
+                 unchecked.setdefault(group.coin, other_coin)

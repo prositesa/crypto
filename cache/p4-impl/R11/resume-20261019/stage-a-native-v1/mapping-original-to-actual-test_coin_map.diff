@@ -1,0 +1,175 @@
+--- recovered/tests/unit/venues/test_coin_map.py
++++ actual/tests/unit/venues/test_coin_map.py
+@@ -9,8 +9,9 @@
+ 
+ from collections import Counter
+ from dataclasses import replace
+-from decimal import Decimal
++from decimal import ROUND_DOWN, ROUND_HALF_EVEN, ROUND_UP, Decimal, localcontext
+ from fractions import Fraction
++from itertools import pairwise
+ from typing import Final
+ 
+ import pytest
+@@ -274,7 +275,8 @@
+         assert entry.reason is not MatchReason.PRICE_CONFIRMED
+         if entry.match is MatchState.MATCHED and entry.reason is not MatchReason.REFERENCE:
+             assert entry.reason is MatchReason.SAME_VENUE_FIELD
+-            assert venue_of(entry.key.segment) is reference_venue[group]
++            assert entry.coin is not None
++            assert venue_of(entry.key.segment) is reference_venue[(entry.coin, entry.tradfi)]
+         if entry.reason is MatchReason.NOT_CLASSIFIED:
+             continue
+         if group not in anchored:
+@@ -690,7 +692,14 @@
+ # --- unit translation -------------------------------------------------------------------------
+ 
+ 
+-def record(segment: ContractVenue, symbol: str, base: str, **sizes: Decimal) -> ContractRecord:
++def record(
++    segment: ContractVenue,
++    symbol: str,
++    base: str,
++    *,
++    contract_size: Decimal | None = None,
++    contract_value: Decimal | None = None,
++) -> ContractRecord:
+     return ContractRecord(
+         symbol=symbol,
+         pair=symbol,
+@@ -705,7 +714,8 @@
+         step_size=Decimal(1),
+         min_price=Decimal(0),
+         max_price=Decimal(0),
+-        **sizes,
++        contract_size=contract_size,
++        contract_value=contract_value,
+     )
+ 
+ 
+@@ -795,18 +805,18 @@
+ 
+ def test_near_power_of_ten_at_the_edges() -> None:
+     dev = Decimal("0.02")
+-    assert near_power_of_ten(Decimal("102"), Decimal(1), dev) == 2
++    assert near_power_of_ten(Decimal(102), Decimal(1), dev) == 2
+     assert near_power_of_ten(Decimal("102.0000001"), Decimal(1), dev) is None
+     assert near_power_of_ten(Decimal("0.0098"), Decimal(1), dev) == -2
+     assert near_power_of_ten(Decimal("0.0045873"), Decimal("0.00459"), dev) == 0
+     assert near_power_of_ten(Decimal("5.5"), Decimal(1), dev) is None
+-    with pytest.raises(ValueError, match="0.5"):
++    with pytest.raises(ValueError, match=r"0\.5"):
+         near_power_of_ten(Decimal(1), Decimal(1), Decimal("0.51"))
+ 
+ 
+ def oracle_correlated(first: list[Decimal], second: list[Decimal], t: Decimal) -> bool | None:
+-    xs = [Fraction(b) / Fraction(a) - 1 for a, b in zip(first, first[1:], strict=False)]
+-    ys = [Fraction(b) / Fraction(a) - 1 for a, b in zip(second, second[1:], strict=False)]
++    xs = [Fraction(b) / Fraction(a) - 1 for a, b in pairwise(first)]
++    ys = [Fraction(b) / Fraction(a) - 1 for a, b in pairwise(second)]
+     n = len(xs)
+     if n < 3:
+         return None
+@@ -843,8 +853,8 @@
+ def oracle_margin(first: list[Decimal], second: list[Decimal], t: Decimal) -> Fraction | None:
+     """How far, relative to the larger side, the exact decision is from a tie (None: no
+     variance in a series, which is decided exactly)."""
+-    xs = [Fraction(b) / Fraction(a) - 1 for a, b in zip(first, first[1:], strict=False)]
+-    ys = [Fraction(b) / Fraction(a) - 1 for a, b in zip(second, second[1:], strict=False)]
++    xs = [Fraction(b) / Fraction(a) - 1 for a, b in pairwise(first)]
++    ys = [Fraction(b) / Fraction(a) - 1 for a, b in pairwise(second)]
+     n = len(xs)
+     if n < 3:
+         return None
+@@ -913,7 +923,7 @@
+         {"as_of_ms": -1},
+     ):
+         with pytest.raises((ValueError, TypeError)):
+-            replace(base, **change)  # type: ignore[arg-type]
++            replace(base, **change)
+ 
+ 
+ def test_the_builder_refuses_inputs_that_cannot_be_right() -> None:
+@@ -936,7 +946,14 @@
+     with pytest.raises(TypeError):
+         MarkRead(1, {"AAA": Decimal(1)})  # type: ignore[dict-item]
+     with pytest.raises(TypeError):
+-        CoinListing(row.key, "AAA", "USDT", ContractFamily.CRYPTO_PERPETUAL, 1, False)  # type: ignore[arg-type]
++        CoinListing(
++            row.key,
++            "AAA",
++            "USDT",
++            ContractFamily.CRYPTO_PERPETUAL,
++            trading=1,  # type: ignore[arg-type]
++            special_treatment=False,
++        )
+ 
+ 
+ @pytest.mark.parametrize(
+@@ -952,7 +969,7 @@
+     ],
+ )
+ def test_a_policy_outside_its_ranges_is_refused(change: dict[str, object]) -> None:
+-    with pytest.raises(ValueError):
++    with pytest.raises(ValueError, match=r"deviation|correlation|confirmation|Decimal"):
+         replace(POLICY, **change)  # type: ignore[arg-type]
+ 
+ 
+@@ -972,3 +989,57 @@
+         special_treatment=False,
+     )
+     assert made == listing(OKX, "PEPE-USDT-SWAP", "PEPE")
++
++
++@pytest.mark.parametrize("precision", [2, 6, 28])
++@pytest.mark.parametrize("rounding", [ROUND_DOWN, ROUND_HALF_EVEN, ROUND_UP])
++@pytest.mark.parametrize(
++    ("mark", "other", "own", "reference", "deviation"),
++    [
++        ("1.02", "1", 1, 1, "0.02"),
++        ("1.020000000000000000000000000000000000001", "1", 1, 1, "0.02"),
++        ("0.979999999999999999999999999999999999999", "1", 1, 1, "0.02"),
++        ("1.0198", "1", 1, 1, "0.0199"),
++        ("10.20000000000000000000000000000000000001", "1", 10, 1, "0.02"),
++        ("0.10198", "1", 1, 10, "0.0199"),
++    ],
++)
++def test_price_confirmation_boundary_is_independent_of_decimal_context(
++    precision: int, rounding: str, mark: str, other: str, own: int, reference: int, deviation: str
++) -> None:
++    """A rounded absolute difference must not confirm a genuinely different coin price."""
++    price, anchor, dev = Decimal(mark), Decimal(other), Decimal(deviation)
++    exact = (
++        abs(Fraction(price) / own - Fraction(anchor) / reference)
++        <= Fraction(dev) * Fraction(anchor) / reference
++    )
++    with localcontext() as context:
++        context.prec, context.rounding = precision, rounding
++        assert coin_map._same_price(price, own, anchor, reference, dev) is exact
++
++
++@pytest.mark.parametrize("precision", [2, 6, 28])
++@pytest.mark.parametrize("rounding", [ROUND_DOWN, ROUND_HALF_EVEN, ROUND_UP])
++@pytest.mark.parametrize(
++    ("price_text", "deviation"),
++    [
++        ("1.02", "0.02"),
++        ("1.020000000000000000000000000000000000001", "0.02"),
++        ("0.979999999999999999999999999999999999999", "0.02"),
++        ("1.0198", "0.0199"),
++        ("102.0000000000000000000000000000000000001", "0.02"),
++    ],
++)
++def test_alias_price_boundary_is_independent_of_decimal_context(
++    precision: int, rounding: str, price_text: str, deviation: str
++) -> None:
++    """A price outside the alias ratio boundary stays outside in every ambient context."""
++    price, anchor, dev = Decimal(price_text), Decimal(1), Decimal(deviation)
++    exact = [
++        power
++        for power in range(-3, 4)
++        if abs(Fraction(price) - Fraction(10) ** power) <= Fraction(dev) * Fraction(10) ** power
++    ]
++    with localcontext() as context:
++        context.prec, context.rounding = precision, rounding
++        assert near_power_of_ten(price, anchor, dev) == (min(exact) if exact else None)

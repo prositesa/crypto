@@ -57,15 +57,36 @@ commit. History stays in git; this file says only what is true now.
 
 ## Now (2026-10-19; Codex laptop sequential continuation; earlier context preserved below)
 
-- 2026-10-21 SAME checkout, Codex01a15df5/win-naji: user explicitly requests a bounded
-  DeepSeek Harness account-login/router feasibility audit, without an AI API key, for a
-  future brain provider. Claim is evidence/docs only; inspect official sources, saved
-  ai-tools/brain evidence and read-only router facts. Evidence belongs in
-  `.cache/ai-tools/dsh-account-router-20261021/`. The R11 four-source-path claim below
-  stays untouched and on hold pending session ownership clarification (user: unsure,
-  wait). No production source, router file, account credential or LIVE action is claimed.
-  Initial ordinary sync was attempted but reported the existing live sync lock; retain
-  that condition and retry normally, never remove another process's lock.
+- 2026-10-21 SAME checkout/Codex01a15df5/win-naji: DeepSeek bounded account/router audit
+  checkpoint. User opts in ONLY to existing FREE account allowance/bonus, with official
+  sign-in and NO API key, top-up, purchase or paid-balance consumption. No free grant or
+  free-only billing switch is verified. Existing provider phase remains the integration
+  location; no production enable/adapter or R11 source change. Claim e4274ad5 was committed
+  and ordinary-synced before probes; initial live lock was left intact.
+  Official unmodified 0.2.1-rc.2 ARM64 wheel (17Oct, 96833408 bytes,71ed869e) has a bundled
+  AArch64 runtime441f5559. Actual LOCAL Docker ARM64 emulation (network none, read-only,
+  no account mounts) passed version/help/default-config; independent receipt de697245.
+  Explicit account profile/offline run0002 reaches ACCOUNT_SIGN_IN_REQUIRED, exit1,
+  no tool_call. Original run0001 is INFRA ENOENT vendor pkg cache, retained; only temporary
+  cache mount changed, no HOME/vendor patch. This is not authenticated model success.
+  Original overlay's nonexistent title row warning retained; separate v2 fixes ONLY the
+  actual session-title-llm id. Effective v2 dump0/empty stderr,17tool-prefix rows disabled;
+  no repeated model task and no full runtime-tool/auxiliary-model isolation claim.
+  Independent signed-out/INFRA addendum8cc53ad4 and separate static-v2 review retained.
+  Actual read-only trader-vps facts: aarch64/Debian13/glibc2.41; dsh known binary absent;
+  SSH DisableForwarding yes/AllowTcpForwarding no blocks documented loopback-browser login.
+  Direct remote/phone portal sign-in is not supported by this pinned release; the future
+  supported user-device route must not make the product depend on the laptop.
+  Later inventory hit85s then banner timeout; cause unknown, no reset/restart or deployment.
+  Current opt directories: agy1.3.5,codex0.162.1,copilot1.0.95,ollama0.40.3; direct saved15Oct
+  model successes only Claude/agy/Grok. No current account-health assertion for any brain.
+  Evidence: .cache/ai-tools/dsh-account-router-20261021/bounded-audit-result.json and raw
+  receipts; wheel/binary are local-only large downloadable artifacts, not blanket sync proof.
+  NEXT actual-router launch + isolated ai-dsh/trader-brain deployment via sync deploy,
+  narrow supported browser-login route, HUMAN sign-in, verified free grant/minimal request,
+  JSON/tool-schema/quota/cancellation/resource checks in the existing provider phase. Until
+  then DeepSeek stays technically PENDING/unavailable. R11 four-source-path claim remains
+  untouched/on hold per user ownership answer (unsure; wait); exact R11 next step below.
 
 - SAME R11 loopback repair FOCUSED GREEN; exact historical minimum-query CLAIM, 2026-10-21
   Codex01a15df5/win-naji/main SAME chunk-B/original checkout/existing Claude memory. ExactONEpathclaim f472f8e8 +ordinarysync +separate clean HEAD==origin/preimage check preceded actual test adoptionc824a4cd. Actual test_market_loopback_hub.py b129c438 is reviewed candidate: exactly one finite initial SUBSCRIBE expectation correction, plus two real ControlLedger startup ordering/LIST-echo controls. All33 other original assertions/helpers/constants and6s/.2s/30s limits retain full-module normalized AST9fed4919; independent source7c49377d closed. Actual Ruff/format/strictmypy all0 in1ec182de; original format cache-write-denied warning retained with exit0, no rerun or source formatting change.
@@ -3674,7 +3695,7 @@ also answers U-KR-4 and half of U-KR-1).
 
 | Task | Machine | State |
 |---|---|---|
-| DeepSeek official account login on router, future-brain feasibility audit (2026-10-21 user request) | laptop win-naji, Codex session 01a15df5-6257-7fc3-afe6-b80353d44d12 | ACTIVE evidence/docs/read-only router audit; SAME checkout/shared memory. Evidence `.cache/ai-tools/dsh-account-router-20261021/`; no R11 source edit, credential extraction, deployment or LIVE action. Initial sync lock held by existing background sync; ordinary retry pending. |
+| DeepSeek official account login on router, future-brain feasibility audit (2026-10-21 user request) | laptop win-naji, Codex session 01a15df5-6257-7fc3-afe6-b80353d44d12 | BOUNDED EVIDENCE CHECKPOINT: official ARM64 offline boot3 PASS + signed-out account refusal; original cache-INFRA retained. Actual router/account/free-grant/JSON/tool-isolation/adapter still PENDING; no install/login/paid spend. User opts in FREE-ONLY/NO API key. Evidence `.cache/ai-tools/dsh-account-router-20261021/`; R11 source claim untouched. |
 | three-way sync, handoff docs, merge check | laptop win-naji, Codex successor 01a15a21-a1e7-7a20-af71-fa75846e9445 | SAME-task bounded scanner continuity repair +5path R11 gate hygiene GREEN SYNC-OPENAI-BOUNDARY/run-0002;174Linux sync/16new Windows sync/139affected Windows PASS; filter3 full rescan and normalSYNC0 done; exact63/63 originalrisk +58/58 maintenanceSAFE selected publication COMPLETE incl6cache+SAME2; rawWindowsXML localblocked positivefixture names, exactoutcome derivativepublished; same-task continuity maintenance DONE. Original RED/INFRA preserved; no ledger edits. Earlier three-way work DONE. |
 | MERGE-1 reviews (both-sides, hazards, mutation) on `697b659` | cloud `cloud-funny-noether` | DONE (`d810992`) |
 | Phase 4 R5, R6, R7, then the chunk A reviews (A-limits, A-math, A-mutation) | laptop `win-naji` (claimed 2026-10-18: R7, then the reviews; router NOT touched, the Kraken deploy is with the user and the cloud) | R5 DONE (`64dbea0`, gate GREEN run-0003), R6 DONE (`620bfb3`, gate GREEN run-0001); R7 DONE (`43047c0`, `risk_book.py`, 63 tests, 16 of 16 mutants, gate GREEN P4-R7 run-0001); A-limits review DONE (1 major F1: L0 `RiskLimitSet` accepts contradictory sets; minors F2 status not covered by the record hash, F3 `RiskLimitSetRecord` hash field unchecked, F4 effectively unlimited values accepted = user's choice); F1-F3 FIXED (`c6356bf`, gate GREEN P4-AFIX); A-math (9 findings: F1 stop 1.5 x ATR and swing per AMENDMENT 6, F2 averaging down by a LIMIT ADD, F3 COIN-M exit fee, F4 FHS z floor dropped per plan, F5/F6 pool and total-stress rows leverage-free, F7/F8 two property tests red at random = real defects in liquidation_price and the CVaR bisection) and A-mutation (115 mutants, 23 survivors) DONE and all fixed (gate GREEN P4-AMFIX; 32 of 34 re-run mutants killed, 2 argued equivalent). CHUNK A DONE. Open for R9: choose_leverage's position-stress term leaves out the taker fee and an ADD's held stress (cap_headroom includes them); F6 chose leverage-free rows (conservative), the alternative is feeding stress/pool room into choose_leverage. Not done: arm64 leg (not required by the plan's laws for risk math) |

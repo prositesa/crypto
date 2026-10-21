@@ -2,6 +2,35 @@
 
 # AI providers for the router trader: decision matrix (facts as of 2026-10-15)
 
+## Recheck of Grok, Qwen and Mistral (2026-10-21)
+
+The user supplied three subscription/headless claims and asked to install the routes
+that meet his existing **no AI API keys** decision, leaving account sign-in to him later.
+This recheck supersedes conflicting older factual statements about these three routes
+below; current product decisions remain in `readme-answers.md` and `RULES-PRECEDENCE.md`.
+
+| Provider | Verified official route | Result under the user's rule |
+|---|---|---|
+| Grok Build | Official account sign-in, including `grok login --device-auth`; `grok -p` supports JSON and ACP. The launch announcement names SuperGrok and X Premium Plus; the current FAQ includes Build in a shared weekly plan allowance. Exact model entitlement is discovered from the account, not inferred from the label "Grok 3/4". | Matches. Already in the existing provider plan; executable files are present on the router. Preserve the existing approved install and defer human sign-in. |
+| Qwen Code | Headless/JSON and Linux ARM64 exist, but new account OAuth sign-in was discontinued on 2026-04-15. QwenCloud's monthly Token Plan uses its own API key; Alibaba Model Studio Coding Plan also requires a key and prohibits noninteractive scripts. | Does not match. Do not install or enable a key-based route. |
+| Mistral Vibe | Pro/Team browser sign-in and headless/JSON exist. Both reviewed Python and current Rust sign-in paths require the exchange response's `api_key`, then persist it to the credential backend. Not typing a key manually does not remove that key. | Does not match the existing refusal of automatically generated keys. Do not install or enable it. |
+
+Primary sources: [Grok announcement](https://x.ai/news/grok-build-cli),
+[Grok CLI](https://docs.x.ai/build/cli/reference),
+[headless/ACP](https://docs.x.ai/build/cli/headless-scripting),
+[Grok plan allowance](https://docs.x.ai/grok/faq),
+[Qwen authentication](https://qwenlm.github.io/qwen-code-docs/en/users/configuration/auth/),
+[QwenCloud Token Plan](https://docs.qwencloud.com/token-plan/overview),
+[Model Studio Coding Plan](https://www.alibabacloud.com/help/en/model-studio/coding-plan),
+[Mistral sign-in exchange, pinned 3.0.1](https://github.com/mistralai/mistral-vibe/blob/dd2c04ce717c417731ab89c333cd0a72541e33ba/vibe/cli-rust/src/setup/auth/sign_in_gateway.rs).
+Evidence and installer checks: `.cache/ai-tools/provider-subscription-audit-20261021/`.
+
+DeepSeek's separate 2026-10-21 decision allows ONLY an official account's existing free
+allowance/bonus, with no key, paid-balance spending or top-up. Its official ARM64 runtime
+passed isolated offline checks; authenticated router/account/free-quota acceptance remains
+separate from installing the tool. No account purchase, sign-in or model call is authorized
+by this installation checkpoint. Existing brain integration/validation tasks remain open.
+
 **Where this comes from:** eight research reports were merged here:
 - Anthropic
 - OpenAI

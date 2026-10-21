@@ -1,0 +1,52 @@
+{
+ "label": "R11-INITIAL-GUARD",
+ "head": "74ca5306b9d2d710dc1a954090de87a0fdf5f071",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "step pytest-B passed 0 tests, fewer than 1: the suite did not run through",
+  "failed: tests/unit/ctl/test_paper_guard_wiring.py::test_actual_native_guard_keeps_distinct_caps_steps_config_and_account_time[PAPER]"
+ ],
+ "started_utc": "2026-10-21T00:48:03.166565+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 119356,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 4.8,
+   "tail": "{\"files\": 949, \"directories\": 113, \"skipped\": 0}",
+   "files": 949,
+   "directories": 113,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.5,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 2.5,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 1
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/ctl/test_paper_guard_wiring.py::test_actual_native_guard_keeps_distinct_caps_steps_config_and_account_time[PAPER]",
+      "kind": "failed",
+      "fingerprint": "3fd70ec5948e8da9825bbe8c5b1d2bacbbe8f6c6b40be1bdd6e86b9739121922",
+      "lines": [
+       "E   trader.risk.paper_guard.PaperGuardUnavailable: native guard cutset fields changed"
+      ]
+     }
+    ],
+    "skips": {}
+   }
+  }
+ }
+}

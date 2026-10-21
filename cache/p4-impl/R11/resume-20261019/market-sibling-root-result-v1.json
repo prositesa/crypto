@@ -1,0 +1,64 @@
+{
+  "schema": "r11-genuine-market-sibling-root-proof-v1",
+  "at": "2026-10-21T08:10:14.635773+00:00",
+  "all948TrackedExactBeforeDocumentation": true,
+  "original18FunctionsASTAndSourceExact": true,
+  "newFunctions": [
+    "_assert_only_market_changed",
+    "_same_bundle_market",
+    "test_actual_market_only_publication_after_activation_keeps_guard_current",
+    "test_actual_market_only_publication_before_guard_cas_preserves_the_winner"
+  ],
+  "finalSourceSha256": "f6bd88baa2a60f82b1fe46de88d767314eb6980844c0fd39c7bd4a76363ffc1b",
+  "linux": {
+    "run": ".cache\\linux-gate\\R11-MARKET-SIBLING\\run-0002",
+    "passed": 38,
+    "deselected": 0,
+    "failed": 0,
+    "skipped": 0,
+    "pytestSeconds": 22.3,
+    "python": "3.14.8",
+    "maxRssKiB": 127956
+  },
+  "initialFocused": "run-0001: 2 passed, 36 deselected; before helper docstring-only adjustment",
+  "rawPins": {
+    ".cache\\linux-gate\\R11-MARKET-SIBLING\\run-0002\\summary.json": {
+      "bytes": 758,
+      "sha256": "bf228cad9b9ae38cc2c4df1e3621bf5ca71933043bf4b0fd2d848faf2050adec"
+    },
+    ".cache\\linux-gate\\R11-MARKET-SIBLING\\run-0002\\pytest-B.log": {
+      "bytes": 1027,
+      "sha256": "8674b38de68a4eff2ea6b102152200ae2796bf4f174ee3060aa70bfe9830d494"
+    },
+    ".cache\\linux-gate\\R11-MARKET-SIBLING\\run-0001\\summary.json": {
+      "bytes": 757,
+      "sha256": "b40b9ed41b63faf25e4511aa1a60c0df239bba084653ced6772d662fdc4fd301"
+    },
+    ".cache\\linux-gate\\R11-MARKET-SIBLING\\run-0001\\pytest-B.log": {
+      "bytes": 1061,
+      "sha256": "66cd5fb8a31f4298cf8e9ddd23f0aefb1387d930494835ccb93090c412f83a6e"
+    },
+    ".cache\\p4-impl\\R11\\resume-20261019\\market-sibling-before-linux-v3.json": {
+      "bytes": 109151,
+      "sha256": "48173d7742065e1be7d00e1096135fb35734d880258d98dc1e2a2fb3111c6f47"
+    }
+  },
+  "scope": "Test-only completion of genuine market sibling prepublication and currentness controls; no production changes or full-R11 acceptance",
+  "independentReview": {
+    "agent": "market_control_review",
+    "status": "CLOSED, no functional blocker; retire semantics checked; all18 original AST retained; docstring correction adopted"
+  },
+  "routineRechecksReused": [
+    "USER-RISK-DISSENT/run-0008",
+    "legacy 28 canonical bytes and 200 ordered IDs at recorded epoch"
+  ],
+  "remaining": [
+    "native Stage A same-bundle lifecycle bridge",
+    "real CoinMappingFacts producer and preserved MV2 review",
+    "genuine completeness observation time",
+    "nonflat owned book acquisition",
+    "effective18P/FeeSource/admission",
+    "durable orders/Linux vault/e-mail delivery",
+    "broader thread/ABA/signing/durability proof"
+  ]
+}

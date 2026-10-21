@@ -1,0 +1,26 @@
+{
+  "schema": "same-r11-native-configured-actual148-terminal-host-v1",
+  "exit": 0,
+  "seconds": 330.803,
+  "command": [
+    "C:/Python314/python.exe",
+    "-I",
+    "scripts/linux_gate.py",
+    "pytest",
+    "--label",
+    "R11-CONFIGURED-BINDING-ACTUAL148",
+    "--leg",
+    "B",
+    "--",
+    "tests/unit/ctl/test_native_risk_policy_binding.py",
+    "tests/unit/ctl/test_paper_fee_wiring.py",
+    "tests/unit/ctl/test_native_risk_config_source.py",
+    "tests/unit/ctl/test_stage_a_wiring.py"
+  ],
+  "freeze_sha256": "a8eca9a095d448ad5f47c7dccd930863a18543928e4250251a09724495c404af",
+  "source968_exact_before_after": true,
+  "same_existing_memory2_exact_before_after": true,
+  "head_origin_status_unchanged": true,
+  "raw_audit_required_before_acceptance": true,
+  "whole_gate_or_full_R11_acceptance": false
+}

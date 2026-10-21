@@ -1,0 +1,39 @@
+{
+ "label": "R11-CONFIGURED-BINDING-ACTUAL148",
+ "head": "f3470df1cbd4f9262952412d39e29b145544aa6e",
+ "verdict": "GREEN",
+ "findings": [],
+ "started_utc": "2026-10-21T22:12:13.647218+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 147824,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 9.5,
+   "tail": "{\"files\": 969, \"directories\": 114, \"skipped\": 0}",
+   "files": 969,
+   "directories": 114,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.1,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 0,
+   "seconds": 317.5,
+   "tail": "",
+   "report": {
+    "exit_status": 0,
+    "outcomes": {
+     "passed": 148
+    },
+    "deselected": 0,
+    "failures": [],
+    "skips": {}
+   }
+  }
+ }
+}

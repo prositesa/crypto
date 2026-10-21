@@ -1,0 +1,33 @@
+{
+  "schema": "same-r11-root-configured-risk-r10-focused-audit-v1",
+  "run": "R11-MODEL-FEES/run-0005",
+  "verdict": "GREEN",
+  "outcomes": {
+    "passed": 250
+  },
+  "selectors": [
+    "tests/unit/risk/test_r10_replay_context.py",
+    "tests/unit/ctl/test_native_risk_config_source.py",
+    "tests/unit/ctl/test_paper_fee_wiring.py",
+    "tests/unit/ctl/test_stage_a_wiring.py",
+    "tests/unit/ctl/test_paper_config_wiring.py"
+  ],
+  "source_freeze_sha256": "5d7d2ebb909bf04fb2def7043b8ee10a9253979712210bc95bc549d2716940c1",
+  "source_files": 966,
+  "all_source_bytes_and_pathset_exact_before_after": true,
+  "raw_marker_equals_summary": true,
+  "raw_sha256": {
+    "pytest-B.log": "128bf914dae1495354b313352d938dba8c1ffcf845f574dd5cfec7d001f8a78a",
+    "summary.json": "da56e7e537f2d6d5e1b312eb3b164fdc72ecdaecf595f50f32f8c36728d65499"
+  },
+  "case_counts": {
+    "R10": 42,
+    "native_risk": 35,
+    "prior_ctl_groups": 173
+  },
+  "deselected": 0,
+  "failures": [],
+  "skips": {},
+  "full_fee_run0004_remains_RED": true,
+  "full_R11_complete": false
+}

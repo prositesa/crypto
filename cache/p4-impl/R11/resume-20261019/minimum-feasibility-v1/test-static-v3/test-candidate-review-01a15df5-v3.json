@@ -1,0 +1,84 @@
+{
+  "scope": "Unadopted historical ENTER minimum-query test candidate only; full R11 incomplete",
+  "candidate_test": ".cache/p4-impl/R11/resume-20261019/minimum-feasibility-v1/test-candidates-v3/tests/unit/risk/test_engine_feasibility.py",
+  "candidate_sha256": "08305dcfc94f62788286e1555b45e1444c9bbbf4be1a7a62f6556771b2e453e1",
+  "test_definitions": 23,
+  "static_parameter_case_count": 56,
+  "cases": {
+    "test_tiny_original_request_is_preserved_but_minimum_uses_configured_risk": 4,
+    "test_minimum_keeps_selected_working_kelly_and_downward_risk_caps": 4,
+    "test_minimum_retains_independent_reentry_caps_and_original_window_end": 4,
+    "test_exact_positive_grid_ceiling_uses_mark_for_market_not_slippage_price": 6,
+    "test_limit_minimum_notional_uses_own_limit_instead_of_the_mark": 1,
+    "test_no_quantity_on_the_legal_joint_grid_means_infeasible": 3,
+    "test_inverse_minimum_is_one_native_contract_at_its_usd_face": 4,
+    "test_okx_minimum_keeps_contract_value_and_original_lot_size": 1,
+    "test_wrapped_minimum_uses_native_quantity_times_own_price_once": 1,
+    "test_minimum_checks_both_sides_of_net_even_when_a_larger_hedge_is_feasible": 1,
+    "test_direct_cvar_at_minimum_can_repair_a_book_above_budget_without_max_search": 1,
+    "test_independent_minimum_verifier_rejects_a_fully_consistent_larger_approval": 1,
+    "test_minimum_arithmetic_is_independent_of_hostile_decimal_context": 1,
+    "test_only_enter_actions_are_minimum_queries_and_ordinary_safety_paths_stay": 4,
+    "test_app_minimum_preserves_original_h1_even_if_expired_and_has_no_write_path": 2,
+    "test_app_minimum_and_original_dry_run_answer_different_size_questions": 1,
+    "test_app_minimum_uses_actual_repository_state_and_rejects_unrestored": 1,
+    "test_app_minimum_refuses_dispatched_or_conflicted_h1_before_kernel": 2,
+    "test_app_minimum_retains_real_root_winner_and_refuses_stale_answer": 2,
+    "test_app_minimum_cancellation_propagates_without_consuming_or_publishing": 1,
+    "test_app_minimum_refuses_unavailable_or_unassociated_packet": 3,
+    "test_app_minimum_refuses_unsupported_actions_before_collecting": 4,
+    "test_minimum_strips_caller_reservation_even_with_executable_policy_flags": 4
+  },
+  "candidate_source_pins": {
+    "src/trader/risk/engine.py": "73ed3390bc04c9dbac6602e1f6d6e5151b46e120871ff9e48369ab94cdc6c2d3",
+    "src/trader_domain/risk_evaluate.py": "8e8976c6832059879ac988cd1ca61a615741660320759edc036c77a12d216a52",
+    "src/trader_domain/risk_verify.py": "7ad35e6ff3fe2f84925247f302fede16ff81559349962662b2e724eb61c1feb2"
+  },
+  "actual_source_pins_at_receipt": {
+    "src/trader/risk/engine.py": "c06ff8b2ab5e89253960c7cac2f7b0e7fc49593f71620fed7458a0d16595cac5",
+    "src/trader_domain/risk_evaluate.py": "cedc2115362cd350673d09764bec44df57d3e279987062ff98c6ac7f1c8e8f39",
+    "src/trader_domain/risk_verify.py": "209bbb7ab4034dc92526143eedc36b216c5417713c5b5623750a38849a6ea775"
+  },
+  "actual_new_test_exists": false,
+  "observed_static_tool_outputs": {
+    "mypy": {
+      "status": "PASS",
+      "stdout": "Success: no issues found in 4 source files\n",
+      "origin": "Actual tool output; strict mypy static --shadow-file for three source candidates plus this test; no runtime monkeypatch/module preload/import/test execution"
+    },
+    "ruff_stdin": "All checks passed!\n",
+    "format": "1 file already formatted\n"
+  },
+  "financial_oracles": {
+    "base": "50USD min_notional / 100USD own price => native q=.5; 1USD stop/unit => .5USD / 10000 equity",
+    "market": "step .2 AND market_step .3 => least joint grid .6; separate .001 MARKET row distinguishes mark100 vs planned100.2 minimum filter",
+    "limit": "50/101 rounded UP to .001 gives .496, not mark-based .5",
+    "inverse": "q=1 native contract: BTC face100USD, ETH face10USD; no invented min_notional",
+    "okx": "captured minSz=lotSz=.01 native contracts, cv=.01BTC/contract, ownprice100 => .01USD",
+    "wrapped": "SHIB multiplier1000 identity, native q=.5 times ownprice100 =>50USD once",
+    "net": "held +200USD; min SHORT50 leaves150 > tightened cap100; ordinary SHORT100 independently verifies at100",
+    "cvar": "same BTC: coefficient .005*1.4*2.3378=.0163646; current200=>3.27292 > budget2.5, min hedged150=>2.45469 <2.5; max-add search forbidden in query"
+  },
+  "no_runtime_claim": true,
+  "no_actual_source_or_tests_edited": true,
+  "limitations": [
+    "Preview source remains explicit historical injected fixture; no native 69/18P/current ENTRY/commit authority claim",
+    "All expected economics are literal Fraction calculations or actual captured filter constants, not candidate calculator output",
+    "sys.setprofile only observes ORIGINAL verifier successful return and actual candidate; it does not replace output",
+    "No tests/imports/runtime executed; adoption requires root claim/sync, review and authoritative Linux verification"
+  ],
+  "preserved_v1": {
+    "sha256": "f0bca2bf4db15693abdece6eb2d6297cd69927579ffc2784bc3c2d622056effa",
+    "expected_sha256": "f0bca2bf4db15693abdece6eb2d6297cd69927579ffc2784bc3c2d622056effa",
+    "all_original_function_class_AST_exact": true,
+    "added_definitions": [
+      "test_minimum_strips_caller_reservation_even_with_executable_policy_flags"
+    ],
+    "new_controls": "Four caller dry_run False/True x genuine approved/rejected state cases. Public always stripped; internal policy/verdict/approval ID None follows actual source contract confirmed by root; no invented DRY or allocated ID.",
+    "initial_v2_before_correction": {
+      "path": "history-test-v2-before-policy-id-correction.py",
+      "sha256": "08305dcfc94f62788286e1555b45e1444c9bbbf4be1a7a62f6556771b2e453e1",
+      "note": "Unrun initial internal None assertions were temporarily changed to donor-ID inequality in v2 on root suggestion; root then read source and confirmed original None assertion correct. Final v3 restores stronger None assertions. v1/v2/initial bytes retained; no runtime failure or success claimed."
+    }
+  }
+}

@@ -1,0 +1,55 @@
+{
+  "scope": "AST and hashes only; no candidate import or test/runtime execution",
+  "pins": {
+    "candidates-v3/install_verified_dsh.py": {
+      "sha256": "b3e9398aa56b954a2d7563c6061f1c576f4f10618c75e385342dd5166b9079fa",
+      "size": 27332
+    },
+    "candidates-v3/test_install_verified_dsh.py": {
+      "sha256": "9cbf105ca107b86742ea9acf86c5a3debb81e4da46637b64d50bf8f205aec6f2",
+      "size": 28616
+    },
+    "candidates-v4/install_verified_dsh.py": {
+      "sha256": "9a205d9a028c8b427270244117a35dd9767c0246d967a92aa20f9036c1f057eb",
+      "size": 40882
+    },
+    "candidates-v4/test_install_verified_dsh.py": {
+      "sha256": "88fbc0d8a172ca6287aa0f7026137242d93925cfcc5c66a48c3d06846c6f8ede",
+      "size": 37484
+    },
+    "candidates-v4b/install_verified_dsh.py": {
+      "sha256": "48431cf38f44595aa3973aac819e4014d7040cd1dadbb2fb694fb8a90ab799a1",
+      "size": 41131
+    },
+    "candidates-v4b/test_install_verified_dsh.py": {
+      "sha256": "e0822e8cb1e4d58eb68f9cbb3c839e22741f1b64f2248284e8d58950c1db7857",
+      "size": 39264
+    },
+    "candidates-v4c/install_verified_dsh.py": {
+      "sha256": "48431cf38f44595aa3973aac819e4014d7040cd1dadbb2fb694fb8a90ab799a1",
+      "size": 41131
+    },
+    "candidates-v4c/test_install_verified_dsh.py": {
+      "sha256": "38413feaaa785e183691e4d0020ce612c0b8a61b81f81c311f1d101f80438951",
+      "size": 39363
+    }
+  },
+  "v3_to_v4c_changed_old_source_definitions": [
+    "main"
+  ],
+  "v4_to_v4c_changed_old_source_definitions": [
+    "main"
+  ],
+  "v3_to_v4c_changed_old_test_helper_definitions": [],
+  "v4_to_v4c_changed_old_test_helper_definitions": [],
+  "v4b_to_v4c_changed_old_test_helper_definitions": [
+    "AsyncJobTests.test_repeated_start_cli_preserves_historical_worker_diagnostics"
+  ],
+  "all_v3_ClassDef_nodes_exact": 4,
+  "all_v3_Assign_nodes_exact": 9,
+  "all_v3_AnnAssign_nodes_exact": 1,
+  "entire_v4c_source_ast_equals_first_v4_after_only_main_restore": true,
+  "v4b_v4c_source_byte_equal": true,
+  "final_test_cases": 53,
+  "all_eight_sources_unchanged_after_review": true
+}

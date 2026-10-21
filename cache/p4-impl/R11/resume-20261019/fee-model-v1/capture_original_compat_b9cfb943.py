@@ -36,8 +36,9 @@ def sha(value):
 
 
 def pin_original_sources(freeze):
-    pins = {path: sha((ROOT / path).read_bytes()) for path in SOURCES}
-    assert all(digest == freeze["pins"][path] for path, digest in pins.items())
+    assert all(path in freeze["pins"] for path in SOURCES)
+    pins = {path: sha((ROOT / path).read_bytes()) for path in freeze["pins"]}
+    assert pins == freeze["pins"]
     return pins
 
 
@@ -56,7 +57,7 @@ def main():
     from tests.unit.risk.test_r11_context_v2 import _RELEASE, _capture, _case as original_v2_case
     from trader_domain import risk_evaluate, risk_inputs, risk_replay
     from trader_domain.canonical_json import canonical_bytes
-    from trader_domain.risk_records import GENESIS_HASH, plain_object
+    from trader_domain.risk_records import GENESIS_HASH, plain
 
     for module in (risk_evaluate, risk_inputs, risk_replay):
         assert Path(module.__file__).resolve() == ROOT / "src/trader_domain" / (module.__name__.split(".")[-1] + ".py")
@@ -71,7 +72,7 @@ def main():
         outputs[name] = value
 
     def canonical(value):
-        return canonical_bytes(plain_object(value))
+        return canonical_bytes(plain(value))
 
     fees, inputs = make_fees(), make_inputs()
     save("original-feerates-model.json", fees.model_dump_json().encode("utf-8"))

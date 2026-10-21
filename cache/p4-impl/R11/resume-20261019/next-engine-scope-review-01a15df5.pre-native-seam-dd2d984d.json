@@ -1,0 +1,123 @@
+{
+  "schema": "same-r11-next-engine-scope-source-review-v1",
+  "status": "CACHE ONLY proposal, no code adoption or runtime claim",
+  "actual_public_contract": [
+    "src/trader_domain/risk_ports.py:368-390 RiskGate always answers a decision fault with CALC_FAILURE; evaluate audits BEFORE answer and reserves approved entries; dry_run has no reservation/ID/state effect; recheck returns prior only if still valid and unchanged; feasibility evaluates at minimum size.",
+    ".cache/p4-design/PLAN.md:1121-1160 requires one shared admission lock per book, full candidate/book inputs, real L0 evaluator, audit failure asymmetry, atomic H1 and concurrency/duplicate/recheck tests.",
+    ".cache/p4-design/PLAN.md:1771-1781 adds ceilings-hash and guard-steps changes as recheck triggers. RK-13 also names expiry, limit/lock and position changes. Native fee-model closure/currentness is now an additional source prerequisite, never a replacement for those triggers."
+  ],
+  "current_actual_component": [
+    "src/trader/risk/engine.py:157-164 implements ONLY historical dry_run, deliberately does not satisfy RiskGate. PreviewSource at48 is an injected declared-read-only provider, not authenticated current source custody.",
+    "Current dry_run preserves request copies, scalar stamp/root association and private state/H1; minimal reductions bypass full entry dependencies; optional NativeStageA is historical association only (inputs.py:1,20).",
+    "MemoryRiskRepository.admission at1111, lookup at1137 and commit at1175 are useful primitives. Its reserve-only publication is NOT recheck replacement (module line5), lifecycle/settlement or final fresh native admission.",
+    "risk_evaluate.py:750-764 prior reuse is a pure same-snapshot verified cache, not application idempotency or recheck replacement. Input now changes its hash, and the repository exact-request index will otherwise return the original receipt first."
+  ],
+  "recommended_smallest_coherent_next_scope": {
+    "name": "Actual minimum-size historical feasibility through the existing read-only preview component",
+    "reason": "It completes a bounded read-only RiskGate contribution while preserving the closed executable boundary. Native evaluate/recheck need missing whole source/temporal and replacement semantics; adding them onto unauthenticated PreviewSource would create misleading executable authority.",
+    "suggested_claim_paths": [
+      "src/trader/risk/engine.py",
+      "src/trader_domain/risk_evaluate.py",
+      "src/trader_domain/risk_verify.py",
+      "tests/unit/risk/test_engine_feasibility.py"
+    ],
+    "design_to_review_before_implementation": [
+      "RiskEngine.feasibility reuses the same detached coherent read-only packet/private H1 snapshot and cancellation/fault rules, then returns existing FeasibilityAnswer. No new DTO/cache authority.",
+      "Introduce an explicit pure minimum-size evaluation mode/helper at L0, rather than quietly changing public TradeIntent sizing semantics or approximating quantity with an arbitrary decimal fraction. Keep ordinary evaluate/dry_run behavior byte-compatible.",
+      "Determine actual minimum on the listing's own quantity grid: LOT versus MARKET_LOT min/step, min-notional at LIMIT entry price versus MARKET mark, linear contract scale or inverse contract_size, all existing filters and maximums. Use exact Fraction boundaries and the original native prices, including mapped wrapped units.",
+      "Evaluate/check THAT minimum quantity through the complete actual economics/caps/fences and existing independent verification, then strip payload as for dry_run. A successful larger size does not prove that minimum itself passes every portfolio cap.",
+      "Original stop/direction/listing/reference facts and all ordinary gates remain; a missing or unverifiable minimum/filter cannot become feasible by fallback. Do not change limits, price, fee T, source time or initial H1 to make the probe pass.",
+      "For non-entry actions explicitly define/refuse unsupported feasibility using existing failure vocabulary; RK-64 describes ENTER opportunities, not an invented minimum management position. Root should resolve this finite API boundary before claiming code."
+    ],
+    "meaningful_controls": [
+      "Original requested size below exchange minimum rejects ordinary dry_run, while the separately evaluated actual minimum can be feasible; proves feasibility is not FeasibilityAnswer.of(dry_run(original)).",
+      "Original request larger than risk cap is clipped/rejected, while the true minimum succeeds; its literal requested minimum and independent financial oracle must be checked.",
+      "Minimum quantity exactly at minQty/minNotional and one step below; MARKET and LIMIT different filter/price cases; aligned versus nonaligned minimums and maxQty below minimum.",
+      "Inverse contract unit/notional, linear contract value and mapped wrapped instrument native own-price economics; no extra multiplier on quantity*own-price.",
+      "A larger quantity can repair a net-exposure imbalance while the actual minimum still violates the net cap; do not infer minimum feasibility from existence of another passing size.",
+      "Missing inputs/mapping, blocked/corrupt H1, mid-await real publication, cancellation and injected fault all retain existing behavior; zero IDs, audit records, reservations, cash holds, clock refresh or private-root mutation.",
+      "Independent verifier rejects altered minimum candidate; maintain actual-source import origin and all existing preview tests."
+    ]
+  },
+  "evaluate_next_requires_one_complete_transaction": [
+    "Use the repository's shared admission(book) for ALL facades, exact duplicate lookup before source collection/ID use, one actual same-root source compiler over full candidate/book dependencies, actual original config/fee/guard/account/market association, and bounded final currentness/clock evidence.",
+    "Compute real StageA+B and independent verification, preserve V2 full-policy context/record anchors, derive actual reservation and opening cash; audit/state/context/H1/cash become visible atomically BEFORE returning any executable payload.",
+    "Handle stale races/failures honestly without unbounded retry or rebase; no reservation on audit failure, minimal reductions unaffected. Current memory sink remains non-durable and no LIVE claim follows.",
+    "Test20 concurrent intents across two facade instances sharing one repository, one remaining headroom, exact duplicate source-not-called, conflicting same-ID content, audit failure, cancelled collection and real root races."
+  ],
+  "recheck_next_requires_explicit_reservation_contract": [
+    "Cannot simply call evaluate(intent) again: exact-request lookup returns the original receipt, and adding a novel reservation counts the old order twice or conflicts. Define a separate transactional recheck revision/association without changing original idempotency semantics.",
+    "Unchanged still-valid prior can return only after actual current limit/lock/kill/position/ceilings/steps/source conditions are checked. Changed/expired prior must re-evaluate against current facts and reserve/replace atomically under the same book lease.",
+    "A dispatched/working/unknown order cannot have old H1 or cash removed merely because a new verdict is smaller or rejected. Actual terminal/reconciliation lifecycle and stable external order identity are prerequisites for releasing/replacing exposure.",
+    "Keep all original audit/context links and prevent stale prior/forged context from becoming a capability. Native nonflat held-source and whole69 source compiler remain explicit unfinished requirements."
+  ],
+  "acceptance_limit": "No complete RiskGate/evaluate/recheck/native ENTRY/current source/lifecycle/durability/full-R11 acceptance. Source-only bounded engineering recommendation; root must claim/review concrete implementation after fee fullgate.",
+  "minimum_query_refinement_v2": {
+    "status": "CACHE ONLY source-based design refinement; no product import, tests, tracked changes, implementation or acceptance.",
+    "supersedes": "The earlier provisional minimum-mode detail and path list in this same note. Normal evaluate/verify/public records remain the existing contract.",
+    "pre_refinement_note_sha256": "8468db417a0f9535d513870e7a4dd6cbe47b98bdfc30d955c53cdaa65a0c0d5f",
+    "source_epoch": {
+      "full_freeze": "risk-config-source-v1/fullgate-before.json",
+      "sha256": "bc4fd9aa3b379837bb9abe83ec64f15b4dab0a34ccb4acd7ee1b41672246f859",
+      "head": "91c4721918f74e818a59ed10969b4e19383a7a46",
+      "full_gate_status_when_design_written": "run0006 LIVE, no raw reads; this design does not anticipate its outcome"
+    },
+    "actual_dependencies": [
+      "risk_evaluate.py:1544-1588 constructs risk_quantity/request_quantity;2011 reads original intent.sizing;2799 compares candidate to original request_quantity for clipping. Merely overriding a quantity upper bound leaves the original requested-risk cap active.",
+      "risk_verify.py:1103-1160 independently caps budget by original sizing unless management. A new minimum query must explicitly use configured hard-risk request in its own verifier path, not ask ordinary verify_approval to accept excess original requested size.",
+      "risk_evaluate.py:1636 uses joint LOT/MARKET step;2750-2767 enforces minimum quantities and MARKET mark versus LIMIT own entry price. InstrumentRiskSpec452-544 owns segment/unit/filter consistency, including min_notional None on inverse and OKX.",
+      "risk_book.py:1362-1375 supplies only the upper end of a net-exposure interval. risk_verify.py:1293-1297 checks the actual abs(net+candidate) inequality. A larger valid hedge does not prove a smaller quantity satisfies it.",
+      "risk_stats.py:1294-1352 max_add_under_cvar immediately returns0 when the current book is over its CVaR budget. Its max-from-zero search is unsuitable as the oracle for an exact minimum that might itself repair exposure. Existing cvar_used1234 is the direct-point evaluator; verifier _cvar1212 is independent.",
+      "risk_ports.py:388-390 explicitly asks minimum-size feasibility; risk_verdict.py:651-667 FeasibilityAnswer.of is only a projection and does not establish that a verdict evaluated a minimum."
+    ],
+    "recommended_finite_api": {
+      "application": "Add only RiskEngine.feasibility(intent)->existing FeasibilityAnswer. Reuse the existing detached packet/private coherent state+all retained H1/root checks/cancellation/fault boundary. It remains a historical injected-provider query, not native source authority or a full RiskGate implementation.",
+      "supported_actions": "ENTER_LONG and ENTER_SHORT only for the first finite slice. Other actions answer feasible=False with existing CALC_FAILURE and no fabricated minimum management/reduction position; do not change ordinary dry_run minimal-reduction behavior.",
+      "pure_evaluator": "Separate evaluate_minimum(intent,inputs,limits,state,derived,policy)->existing GateAnswer public helper, always dry_run=True/reservation_id=None/approval=None/protection_approval=None. No prior parameter/cache reuse. Do not add a minimum flag to TradeIntent, EvaluationPolicy, policy_hash, replay contexts or wire records.",
+      "pure_verifier": "Separate verify_minimum_approval(...,internal_candidate)->bool entry point, used only before stripping an internal query candidate. Existing verify_approval signature and ordinary semantics stay unchanged; repository commit continues to call only ordinary verify_approval.",
+      "private_shape": "A private keyword-only minimum_query=False on the shared _EntryCase/_Check context is the smallest coherent option: two explicit public entry points select it, default ordinary paths do not. It changes only request-budget selection, exact minimum candidate enumeration and exact-q verification. Avoid duplicating a second ~whole _Check class or making ordinary verifier publicly selectable with a flag.",
+      "nonexecution": "The minimum helper must strip the internal candidate unconditionally even if supplied policy.dry_run=False or reservation_id is set. No returned executable payload, new proof/token, admission route, ID, audit record, H1 write, settlement, source refresh or currentness claim."
+    },
+    "request_and_candidate_semantics": [
+      "Keep the original TradeIntent and its price/side/stop/order_kind/strategy/authority/request hash untouched. Ignore only its sizing demand for this distinct query; never clone it with an arbitrary fraction, rounded synthetic sizing or changed limits.",
+      "For query risk allowance set requested=limits.max_risk_per_trade_fraction exactly, then apply the SAME Kelly/per-trade+working caps, volatility/day/drawdown/streak/resume/authority/session/downward brakes and reentry risk cap as normal. The verifier independently starts requested at that same configured hard limit, with its own Fraction arithmetic. This is not permission to bypass working limits, Kelly or original source gates.",
+      "For internal query reporting set request_quantity=q_min so no SIZE_CLIPPED label is inferred from the donated original size. risk_quantity remains the downward exact allowed-risk bound. A valid minimum still must fit that allowance and reentry quantity limits.",
+      "Enumerate only finite allowed leverage levels in existing lowest-leverage order, testing exactly q_min at each. Do not run ordinary largest-size search and do not replace q_min with any larger passing quantity.",
+      "Use existing cap_candidate/cap_headroom and per-point cost/liquidity/collateral/fence/liquidation rules at q_min with existing RiskCode vocabulary. Add the lower-side abs(net + q_min*unit_delta) <= net_limit check, not just q_min <= the upper net headroom.",
+      "Evaluate CVaR directly on the book AFTER exactly q_min using existing cvar_used, including exact canonical coin/delta/native quantity units and all original H1/working/collateral rows; compare to the unchanged actual CVaR cap. Do not use max_add_under_cvar/current-book-fits0 as query acceptance. A private point_quantity branch or small shared candidate-preparation helper may reuse ordinary cap setup; preserve the default ordinary search path.",
+      "Independent minimum verifier reconstructs q_min from raw originals, requires candidate.quantity == q_min exactly, then runs its existing raw gates, request-independent configured-hard-risk budget, independent pointwise portfolio/CVaR/pool/funding/fee/liquidation/fence checks. The evaluator must retain precise known cap refusal codes; an unexplained independent mismatch remains CALC_FAILURE."
+    ],
+    "exact_minimum_formula": {
+      "notation": "All quantities, steps, native prices and contract factors are exact Fractions of validated Decimal originals. No MONEY/RATIO quantum rounding or epsilon enters the exchange-minimum formula.",
+      "grid": "LIMIT: g=Fraction(spec.step). MARKET: g is the least positive common multiple of spec.step and spec.market_step; evaluator may use existing _joint_step. Independent verifier constructs g=lcm(a.numerator,b.numerator)/gcd(a.denominator,b.denominator) from reduced Fractions a,b, without importing evaluator sizing/grid helpers.",
+      "price": "P_min=original market.mark.mark_price for MARKET; P_min=original intent.entry_price for LIMIT. Keep normal tick-validated/slippage-bounded planned entry price separately for loss/margin/fences. Do not substitute MARKET worst entry for its mark-based minimum-notional filter.",
+      "unit_notional": "U=contract_size for CONTRACT_INVERSE; U=P_min*contract_value for CONTRACT_LINEAR (OKX); U=P_min for BASE (USD-M/Bybit). Respect exact quantity-unit/segment shape. Inverse and OKX normally have min_notional=None and must not be given an invented filter.",
+      "threshold": "L=max(0, spec.min_qty, spec.market_min_qty if MARKET else0, spec.min_notional/U if present else0). n=max(1,ceil(L/g)). q_min=n*g. The max(1,...) matters when native min_qty/min_notional are0: feasibility still concerns a positive quantity.",
+      "upper_bounds": "Require q_min <= spec.max_qty and additionally <= spec.market_max_qty for MARKET; an impossible joint grid/filter range yields existing SIZE_BELOW_MINIMUM. Both active grids/minima/maxima and notional inequalities are independently checked again. No clipping below q_min.",
+      "mapped_units": "Mapped multiplier listings retain native own q and own P; q*own-price (and actual contract factor) already gives correct economics. CoinKey normalization does not multiply native quantity again."
+    },
+    "meaningful_acceptance_controls": [
+      "Both tiny RISK_FRACTION and tiny NOTIONAL_FRACTION original requests: ordinary unchanged dry_run rejects below minimum while actual configured-risk minimum helper succeeds at literal q_min, proving no donated-budget cap or FeasibilityAnswer.of(original_dry_run) shortcut. Preserve original intent bytes/hash.",
+      "Oversized original demand, minimum fits configured hard/working/Kelly/braked budget: minimum query succeeds without search/clipping. Then reduce the actual configured allowance below q_min loss and prove refusal without changing the donated size.",
+      "Exact-grid boundaries: unaligned min_qty; zero minima still one positive step; MARKET step0.2 and0.3 requires joint0.6 (not max-step0.3); conflicting max_qty/market_max_qty and minimum-notional/step range; exact equality and one-step-below rejection.",
+      "MARKET mark-based min_notional versus different worst planned entry; LIMIT own entry; literal BASE, inverse USD face-size and OKX contract_value quantity/notional checks. Use only schema-authentic segment filter shapes. Include confirmed wrapped mapping without double multiplier.",
+      "Use a genuine independently verified larger passing hedge as control, then prove exact q_min still violates net exposure. Also cover direct-point CVaR behavior where applicable; never infer q_min acceptance from a larger candidate or max-from-zero result.",
+      "Independent verifier: a fully sealed ordinary candidate at q_min+g with its own consistent dependent fields passes ordinary verification under a sufficient original request, but minimum verification rejects solely on exact q. A valid internal minimum candidate above a tiny original request passes only minimum verification, never ordinary commit verification.",
+      "Every returned helper answer is dry_run with both payloads/reservation absent, even for input policy carrying executable flags. No prior larger answer can be returned. Unsupported actions fail explicitly and leave ordinary reduction paths intact.",
+      "App query retains genuine pending/conflict/expired/dispatched H1 rules, exact target scope, packet/request isolation, real-root race refusal, cancellation propagation and zero repository/ID/audit/cash/clock writes. Reuse existing kernel/independent verifier; do not replace them with fake positive outputs.",
+      "Existing ordinary38 preview tests, original kernel/verifier tests and frozen replay/original68 graphs remain required compatibility checks after actual adoption. No test/execution is requested or claimed in this cache refinement."
+    ],
+    "minimal_future_claim_paths": [
+      "src/trader/risk/engine.py",
+      "src/trader_domain/risk_evaluate.py",
+      "src/trader_domain/risk_verify.py",
+      "tests/unit/risk/test_engine_feasibility.py"
+    ],
+    "unmodified_regression_sources": [
+      "tests/unit/risk/test_engine_app.py",
+      "tests/unit/risk/test_verify_independence.py",
+      "tests/unit/risk/engine_support.py"
+    ],
+    "boundary": "A concrete read-only historical minimum-query contribution. Native whole input compiler, authority/fresh quality time, effective18P compilation, execute/recheck/atomic admission/lifecycle/durability and full R11 remain unfinished. Root must claim/sync exact production paths and review a candidate before any actual adoption."
+  }
+}

@@ -116,14 +116,12 @@ def _bound_case(runtime: VirtualAccountRuntime) -> FamilyCase:
     assert account is not None
     assert snapshot is not None
     original_t = activation.final_time.activation_utc_ns
-    guard_activation = None
-    if book is RiskBook.SIMULATION:
-        guard_owner = runtime.guard
-        assert guard_owner is not None
-        guard_activation = guard_owner.capture().activation
-        assert guard_activation is not None
-        assert guard_activation.payload.origin.book is book
-    guard_t = 0 if guard_activation is None else guard_activation.payload.facts.as_of_ns
+    guard_owner = runtime.guard
+    assert guard_owner is not None
+    guard_activation = guard_owner.capture().activation
+    assert guard_activation is not None
+    assert guard_activation.payload.origin.book is book
+    guard_t = guard_activation.payload.facts.as_of_ns
     now = -(-max(account.as_of_utc_ns, original_t, guard_t) // NS_PER_MS) * NS_PER_MS
     case = retimed_entry_case(_case(), now_utc_ns=now)
     state = next(s for s in snapshot.states if s.scope == case[3].scope)

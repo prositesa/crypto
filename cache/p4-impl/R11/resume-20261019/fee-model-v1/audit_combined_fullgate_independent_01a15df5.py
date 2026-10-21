@@ -8,6 +8,7 @@ import argparse
 import ast
 import copy
 from collections import Counter
+from datetime import datetime, timezone
 import hashlib
 import json
 from pathlib import Path
@@ -50,6 +51,15 @@ PROTECTED = (
 
 def sha(raw):
     return hashlib.sha256(raw).hexdigest()
+
+
+def utc_ns(value):
+    match = re.fullmatch(r"(\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d)(?:\.(\d{1,9}))?(?:Z|\+00:00)", value)
+    if match is None:
+        raise ValueError("exact explicit UTC timestamp required")
+    base = datetime.strptime(match[1], "%Y-%m-%dT%H:%M:%S").replace(tzinfo=timezone.utc)
+    delta = base - datetime(1970, 1, 1, tzinfo=timezone.utc)
+    return (delta.days * 86400 + delta.seconds) * 1_000_000_000 + int((match[2] or "").ljust(9, "0"))
 
 
 def git(*args):
@@ -114,6 +124,8 @@ def main():
     parser.add_argument("--out", required=True)
     parser.add_argument("--focused-freeze", required=True)
     parser.add_argument("--focused-freeze-sha256", required=True)
+    parser.add_argument("--chronology-observation", required=True)
+    parser.add_argument("--chronology-observation-sha256", required=True)
     args = parser.parse_args()
     if not re.fullmatch(r"run-\d{4}", args.run) or not re.fullmatch(r"R11-[A-Z0-9-]+", args.label) or args.expected_native_cases != 28:
         raise ValueError("explicit completed run and independent positive expected count required")
@@ -126,8 +138,10 @@ def main():
     freeze_path = (freeze_argument if freeze_argument.is_absolute() else HERE / freeze_argument).resolve()
     focused_argument = Path(args.focused_freeze)
     fresh_focused_path = (focused_argument if focused_argument.is_absolute() else HERE / focused_argument).resolve()
+    chronology_argument = Path(args.chronology_observation)
+    chronology_path = (chronology_argument if chronology_argument.is_absolute() else HERE / chronology_argument).resolve()
     cache_root = ROOT / ".cache"
-    if not output.is_relative_to(HERE) or output.exists() or not freeze_path.is_relative_to(cache_root) or not fresh_focused_path.is_relative_to(cache_root):
+    if not output.is_relative_to(HERE) or output.exists() or not freeze_path.is_relative_to(cache_root) or not fresh_focused_path.is_relative_to(cache_root) or not chronology_path.is_relative_to(cache_root):
         raise ValueError("use cache-only exact freeze and a new receipt; never overwrite evidence")
     errors = []
 
@@ -138,6 +152,22 @@ def main():
     freeze_bytes = freeze_path.read_bytes()
     freeze = json.loads(freeze_bytes)
     need(sha(freeze_bytes) == args.freeze_sha256, "full launch freeze hash")
+    chronology_bytes = chronology_path.read_bytes()
+    chronology = json.loads(chronology_bytes)
+    chronology_freeze = chronology["full_freeze"]
+    freeze_mtime_ns = chronology_freeze["independently_observed_windows_st_mtime_ns"]
+    need(sha(chronology_bytes) == args.chronology_observation_sha256
+         and chronology["schema"] == "same-r11-fullgate-freeze-chronology-independent-observation-v1",
+         "retained independent freeze chronology observation")
+    need(Path(chronology_freeze["path"]).resolve() == freeze_path
+         and chronology_freeze["sha256"] == args.freeze_sha256
+         and chronology_freeze["head"] == chronology_freeze["origin"] == freeze["head"]
+         and chronology_freeze["files"] == 966
+         and utc_ns(chronology_freeze["independently_observed_windows_last_write_utc"]) == freeze_mtime_ns
+         and freeze_path.stat().st_mtime_ns == freeze_mtime_ns,
+         "exact preserved freeze bytes/identity/independently observed Windows LastWriteTime")
+    need(chronology["root_reported_orchestration_exception"]["freeze_terminal_receipt_awaited_before_host_gate_launch"] is False,
+         "host launch overlap recorded honestly; no before-host-launch claim")
     pins = freeze["pins"]
     paths = set(filter(None, git("-c", "core.fsmonitor=false", "ls-files", "-z").decode().split("\0")))
     paths.update(NEW_TESTS)
@@ -159,6 +189,9 @@ def main():
         need(not exemptions, "no skip/xfail exemptions in new-case source:" + name, exemptions)
 
     run = ROOT / ".cache/linux-gate" / args.label / args.run
+    need(Path(chronology["run"]).resolve() == run.resolve()
+         and chronology["gate_source"]["sha256"] == pins["scripts/linux_gate.py"],
+         "chronology belongs to this actual run and exact unchanged pre-snapshot timing implementation")
     summary_bytes = (run / "summary.json").read_bytes()
     summary = json.loads(summary_bytes)
     need(summary["head"] == freeze["head"] and summary["label"] == args.label and summary["run"] == args.run, "full run identity")
@@ -184,7 +217,7 @@ def main():
     need(json.loads(git_ledger) == ledger and ledger_bytes.replace(b"\r\n", b"\n") == git_ledger, "existing Git LF/local CRLF ledger boundary only")
 
     raws = {"summary.json": sha(summary_bytes)}
-    reports, raw_text = {}, {}
+    reports, raw_text, child_chronology = {}, {}, {}
     for name in ("tools", "pytest-A", "pytest-B"):
         raw = (run / f"{name}.log").read_bytes()
         text = raw.decode("utf-8")
@@ -197,6 +230,11 @@ def main():
         report = reports[name] = json.loads(markers[0])
         need(report["python"] == "3.14.8" and report["machine"] == "x86_64", "actual Linux3.14.8/x86_64:" + name)
         need(report["started_utc"] == summary["containers"][name]["started_utc"], "raw/summary launch time:" + name)
+        started_ns = utc_ns(report["started_utc"])
+        child_chronology[name] = {"reported_pre_snapshot_started_utc": report["started_utc"],
+            "reported_UTC_minus_freeze_LastWriteTime_ns": started_ns - freeze_mtime_ns}
+        need(started_ns > freeze_mtime_ns, "independent freeze LastWriteTime precedes child pre-snapshot UTC:" + name,
+             child_chronology[name])
         need({k: v["seconds"] for k, v in report["steps"].items()} == summary["containers"][name]["durations"], "raw/summary complete durations:" + name)
         for setup in ("snapshot", "install"):
             need(report["steps"][setup]["exit"] == 0, "setup success:" + name + "/" + setup)
@@ -357,6 +395,8 @@ assert all(getattr(case[5], name) is None for name in v2_only_fields)
 
     after = {name: sha((ROOT / name).read_bytes()) for name in pins}
     need(after == before == pins, "all966 bytes AFTER independent audit", [n for n in pins if after[n] != pins[n]])
+    need(freeze_path.stat().st_mtime_ns == freeze_mtime_ns and sha(freeze_path.read_bytes()) == args.freeze_sha256,
+         "full freeze bytes and independently preserved LastWriteTime held throughout raw audit")
     after_paths = set(filter(None, git("-c", "core.fsmonitor=false", "ls-files", "-z").decode().split("\0"))) | set(NEW_TESTS)
     after_head = git("rev-parse", "HEAD").decode().strip()
     after_origin = git("rev-parse", "origin/main").decode().strip()
@@ -368,6 +408,14 @@ assert all(getattr(case[5], name) is None for name in v2_only_fields)
         "scope": "Read/hash/JSON/AST/git metadata only; no product imports, test or fixture execution, rerun, baseline regeneration, ledger/source/test edit.",
         "run": str(run), "head": freeze["head"], "observed_head": observed_head, "observed_origin": observed_origin,
         "source_freeze": {"path": str(freeze_path), "sha256": sha(freeze_bytes), "files": len(pins)},
+        "freeze_orchestration_chronology": {"observation_path": str(chronology_path), "observation_sha256": sha(chronology_bytes),
+            "recorded_root_host_launch_exception": chronology["root_reported_orchestration_exception"],
+            "independently_observed_windows_LastWriteTimeUtc": chronology_freeze["independently_observed_windows_last_write_utc"],
+            "independently_observed_windows_LastWriteTime_ns": freeze_mtime_ns,
+            "children": child_chronology, "freeze_precedes_every_reported_child_pre_snapshot_UTC": all(
+                row["reported_UTC_minus_freeze_LastWriteTime_ns"] > 0 for row in child_chronology.values()) and len(child_chronology) == 3,
+            "freeze_before_host_gate_launch_claimed": False,
+            "boundary": "Preserved Windows filesystem LastWriteTime compared with raw container software UTC timestamps recorded before snapshots, under the ordinary shared-host UTC clock assumption. No host-process wait barrier or Docker daemon start telemetry is claimed. Source epoch is also checked by all966 exact byte/path pins before/after and all13 focused-to-full protected pins."},
         "all966_source_paths_and_bytes_exact_before_after": before == after == pins and paths == after_paths == set(pins),
         "published_HEAD_origin_exact_before_after": after_head == after_origin == observed_head == observed_origin == freeze["head"],
         "snapshot_extra_ignored_bytes_not_claimed": True, "gate_verdict": summary["verdict"], "gate_findings": summary["findings"],

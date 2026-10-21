@@ -100,9 +100,9 @@ from trader_domain.risk_stats import BarClock, CoinSeries
 from trader_domain.venues import BINANCE_SEGMENTS, InstrumentKey, VenueId
 
 if TYPE_CHECKING:
-    from trader.risk.paper_config import _NativePaperConfigLoad
     from trader.risk.market_source import OwnedMarketController
     from trader.risk.memory_store import MemoryRiskRepository, _Root
+    from trader.risk.paper_config import _NativePaperConfigLoad
 
 
 _RISK_TERMINAL_ARITY: Final = 2  # Native terminal: invocation and parsed listing.
@@ -1098,6 +1098,7 @@ def _make_configured_owner_reader() -> Callable[
     PaperRiskSelection,
 ]:
     owner_kind, read_selection = PaperConfigurationOwner, PaperConfigurationOwner.risk_selection
+    selection_kind = PaperRiskSelection
     owner_storage = _native_dict_descriptor(owner_kind)
     unavailable = PaperConfigurationUnavailable
 
@@ -1133,7 +1134,7 @@ def _make_configured_owner_reader() -> Callable[
             or repository._paper_configurations is not registry  # noqa: SLF001 - retain actual index
         ):
             raise NativeStageAUnavailable("Stage A configuration changed during reading")
-        if selected is None or selected.book is not book:
+        if type(selected) is not selection_kind or selected.book is not book:
             raise NativeStageAUnavailable("native configured risk source is unavailable")
         return selected
 

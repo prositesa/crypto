@@ -22,7 +22,7 @@ source = edit_once(source, "from dataclasses import dataclass", "from collection
 source = edit_once(source, "from types import MappingProxyType, MethodType", "from types import GetSetDescriptorType, MappingProxyType, MemberDescriptorType, MethodType")
 source = edit_once(source, "from typing import TYPE_CHECKING, Final, Protocol, cast", "from typing import TYPE_CHECKING, Final, Protocol, cast\n\nfrom pydantic import BaseModel")
 source = edit_once(source, "if TYPE_CHECKING:\n    from collections.abc import Callable\n\n", "if TYPE_CHECKING:\n")
-source = edit_once(source, "if TYPE_CHECKING:\n", "if TYPE_CHECKING:\n    from trader.risk.paper_config import _NativePaperConfigLoad\n")
+source = edit_once(source, "    from trader.risk.memory_store import MemoryRiskRepository, _Root\n", "    from trader.risk.memory_store import MemoryRiskRepository, _Root\n    from trader.risk.paper_config import _NativePaperConfigLoad\n")
 source = edit_once(
     source,
     "from trader.risk.paper_config import _ConfigActive",

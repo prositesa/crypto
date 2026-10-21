@@ -1,6 +1,6 @@
 {
   "schema": "same-r11-stage-a-configured-risk-static-review-v2",
-  "status": "STATIC_ERRORS_RETAINED",
+  "status": "PASS",
   "python": "3.14.6 (tags/v3.14.6:c63aec6, Jun 10 2026, 10:26:10) [MSC v.1944 64 bit (AMD64)]",
   "ast_compile_only": true,
   "original_test_top_level_definitions_ast_exact": 14,
@@ -23,7 +23,7 @@
   },
   "added_case_count": 21,
   "candidate_sha256": {
-    "src/trader/admin/ctl/market_source.py": "91c915f372fe0e6d562b0254031e37575a974fc41ce046c6f5b4436653f36d2e",
+    "src/trader/admin/ctl/market_source.py": "b18469e87e836306a1a36aec369a7127a0b411eed597338294fe9e2b7b84516c",
     "tests/unit/ctl/test_stage_a_wiring.py": "186923fa5e51844b60210b7d4f8ffbe9e3554013aab504101b0aa95d76c3139b"
   },
   "actual_sources_before_after_exact": {
@@ -32,7 +32,7 @@
   },
   "checks": {
     "ruff_0": {
-      "returncode": 1,
+      "returncode": 0,
       "args": [
         "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
         "-I",
@@ -45,7 +45,7 @@
         "src/trader/admin/ctl/market_source.py",
         "-"
       ],
-      "stdout_sha256": "bf3a342b367835dacfc01329f25352b556a8c654f988ffd0e82a8cef36841b7d",
+      "stdout_sha256": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18",
       "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     "ruff_1": {
@@ -81,7 +81,7 @@
       "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     "mypy": {
-      "returncode": 1,
+      "returncode": 0,
       "args": [
         "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
         "-I",
@@ -92,7 +92,7 @@
         "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R11\\resume-20261019\\stage-a-configured-risk-v1\\candidates-v2\\src\\trader\\admin\\ctl\\market_source.py",
         "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R11\\resume-20261019\\stage-a-configured-risk-v1\\candidates-v2\\tests\\unit\\ctl\\test_stage_a_wiring.py"
       ],
-      "stdout_sha256": "b96786d59af384b10200fa7dcd8b9350b3fb5b32a5d7451fed0d4f0cff180e9c",
+      "stdout_sha256": "0c37c4158c91ef55c724ba017bf6465f26018199badb08e3ff13f98acdf056c2",
       "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     }
   },

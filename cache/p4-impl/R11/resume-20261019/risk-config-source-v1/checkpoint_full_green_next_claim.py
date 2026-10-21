@@ -5,7 +5,7 @@ r=Path('C:/Users/NSDAA/CRYPTO'); h=Path(__file__).resolve().parent;b=h.parent
 sha=lambda p:hashlib.sha256(p.read_bytes()).hexdigest()
 f=json.loads((h/'fullgate-before.json').read_text());assert len(f['pins'])==966
 assert all(sha(r/p)==s for p,s in f['pins'].items())
-root_audit=h/'full-gate-root-audit-run0006.json';peer_audit=h/'independent-fullgate-review-01a15df5-run0006.json'
+root_audit=h/'full-gate-root-audit-run0006.json';peer_audit=b/'fee-model-v1/independent-fullgate-review-01a15df5-run0006.json'
 assert sha(root_audit)==sys.argv[1] and sha(peer_audit)==sys.argv[2]
 ra,pa=json.loads(root_audit.read_text()),json.loads(peer_audit.read_text())
 assert ra['verdict']==pa['gate_verdict']=='GREEN' and pa['acceptance_eligible'] and not pa['audit_errors']

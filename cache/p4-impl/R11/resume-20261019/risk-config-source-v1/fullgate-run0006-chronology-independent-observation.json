@@ -1,0 +1,43 @@
+{
+  "schema": "same-r11-fullgate-freeze-chronology-independent-observation-v1",
+  "reviewer": "/root/r11_next_review",
+  "scope": "Read only source-freeze file bytes/stat and gate source. No live raw gate reads, product imports, tests, or source edits. This is a pre-completion observation, not gate acceptance.",
+  "run": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\linux-gate\\R11-MODEL-FEES\\run-0006",
+  "full_freeze": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R11\\resume-20261019\\risk-config-source-v1\\fullgate-before.json",
+    "sha256": "bc4fd9aa3b379837bb9abe83ec64f15b4dab0a34ccb4acd7ee1b41672246f859",
+    "bytes": 111352,
+    "files": 966,
+    "head": "91c4721918f74e818a59ed10969b4e19383a7a46",
+    "origin": "91c4721918f74e818a59ed10969b4e19383a7a46",
+    "independently_observed_windows_st_mtime_ns": 1792591811211013900,
+    "independently_observed_windows_last_write_utc": "2026-10-21T14:10:11.211013900Z"
+  },
+  "root_reported_orchestration_exception": {
+    "freeze_exec": "95936",
+    "gate_exec": "64505",
+    "freeze_terminal_receipt_awaited_before_host_gate_launch": false,
+    "host_gate_log_creation_utc_as_reported_not_independently_read": "2026-10-21T14:10:10Z",
+    "status": "Host launch overlapped freeze completion; no before-host-launch claim."
+  },
+  "gate_source": {
+    "path": "scripts/linux_gate.py",
+    "sha256": "314d7a54d0ac41793e4ded2a8e54b7527b389dfec9262c6a77f9f51da75fc4b8",
+    "pre_snapshot_timestamp_lines": [
+      1287,
+      1351,
+      1367,
+      1372,
+      1427,
+      1428
+    ],
+    "ordering": "inner_main constructs _InnerRun, which constructs _Stopwatch and records started_utc, then calls prepare and snapshot.",
+    "meaning": "Software UTC timestamp recorded before each child snapshot; not Docker daemon start telemetry or a host process synchronization barrier."
+  },
+  "pending_completed_run_checks": [
+    "Independently parse exactly one complete raw marker per child and its matching summary timestamp.",
+    "Compare all3 pre-snapshot software UTC timestamps against this independently observed freeze LastWriteTimeUtc.",
+    "Verify full966 pinned source bytes/path set and published HEAD/origin before and after raw audit, protected13 focused/full equality, no source epoch change."
+  ],
+  "acceptance_claimed": false
+}

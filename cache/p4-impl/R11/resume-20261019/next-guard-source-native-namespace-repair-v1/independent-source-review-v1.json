@@ -1,0 +1,67 @@
+{
+  "schema": "same-r11-native-guard-namespace-independent-source-review-v1",
+  "status": "CLEAR_SOURCE_ONLY_RUNTIME_PENDING",
+  "candidate": {
+    "path": ".cache/p4-impl/R11/resume-20261019/next-guard-source-native-namespace-repair-v1/candidate/src/trader/admin/ctl/virtual_account.py",
+    "bytes": 100203,
+    "sha256": "62508d11af72d04ef171a96eb9702122a0a6bb49b01b719d670bdcf0191ca84a"
+  },
+  "reviewedOldNativeSha256": "32582251198f94b4deea112cde590ab21fac3c45312bd3ad4504152cdf35f591",
+  "unchangedCoreSha256": "e4a4631a73313d0f6b2f946cea030cae3635e1092694d118db6094f51ffc9240",
+  "actualEvidence": {
+    "unjudgedOom": {
+      "summary": {
+        "path": ".cache/linux-gate/R11-INITIAL-GUARD/run-0002/summary.json",
+        "bytes": 767,
+        "sha256": "7e30201d31c14cac8e6f4442ebd2c55a62ec6164817b5b4aa7f8877ee288944a"
+      },
+      "raw": {
+        "path": ".cache/linux-gate/R11-INITIAL-GUARD/run-0002/pytest-B.log",
+        "bytes": 953,
+        "sha256": "a2ace3c756138da4582b8ebdf69f34d77a38538ab6a3b6f9e882738fc794788c"
+      },
+      "exit": -9,
+      "maxRssKiB": 4171008,
+      "seconds": 80.6,
+      "pytestReport": null
+    },
+    "boundedFailure": {
+      "summary": {
+        "path": ".cache/linux-gate/R11-INITIAL-GUARD/run-0003/summary.json",
+        "bytes": 1413,
+        "sha256": "bb2129e49e0d7b109577a09d1ea3a81edbc3e681c6b52590cd6e7da83dc035c1"
+      },
+      "raw": {
+        "path": ".cache/linux-gate/R11-INITIAL-GUARD/run-0003/pytest-B.log",
+        "bytes": 3402,
+        "sha256": "66aa80152664c13c16d1284d9132e00b1857a672c980e74bbfd5b68d8eb3d4da"
+      },
+      "exit": 1,
+      "maxRssKiB": 119356,
+      "seconds": 2.5,
+      "error": "native guard cutset fields changed",
+      "firstNode": "tests/unit/ctl/test_paper_guard_wiring.py::test_actual_native_guard_keeps_distinct_caps_steps_config_and_account_time[PAPER]"
+    }
+  },
+  "rootCause": "The two freshly evaluated type.__dict__ mappingproxy objects used by suffix construction and validation refer to the same class namespace but do not have the same object identity. The explicit link.storage is owner check therefore rejects the genuine binding.",
+  "delta": "Retain one original _NativePaperConfiguration.__dict__ proxy at module definition as _NATIVE_GUARD_NAMESPACE, reuse it in both last2 suffix rows and pin its global alias in the existing _LOCAL_FUNCTIONS table.",
+  "preserved": [
+    "Five suffix rows and every existing field/absence/currentness check.",
+    "Original configuration Load12 and separate guard Load13.",
+    "Named callback preflight and final source cutset; alias replacement remains detectable.",
+    "No new callback, default, retry, status reclassification or weakened guard."
+  ],
+  "oomAssessment": {
+    "status": "STRONGLY_SUPPORTED_REPORTING_HYPOTHESIS_NOT_PROVED_ROOT_CAUSE",
+    "reason": "Same first actual native test fails in bounded memory/time with plain assertions and short traceback, before healthy assertions. Public payload raw copier does not traverse native Load/Binding module-storage tables. Generated private dataclass traceback repr can reach those tables through load.configuration_load/identity_links/identity_storages and association/root state.",
+    "boundary": "Do not permanently change accepted pytest reporting flags or equality/slot/authority validation to hide failure. Any private bounded repr improvement needs separate parent disposition and exact source review."
+  },
+  "reviewExecution": {
+    "sourceReadOnly": true,
+    "helperExecution": false,
+    "productImports": false,
+    "testsOrRuntime": false,
+    "actualSourceOrSharedWrites": false,
+    "gitOrSync": false
+  }
+}

@@ -1,0 +1,623 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q -q --assert=plain --tb=short -o verbosity_assertions=0 -o faulthandler_timeout=30 tests/unit/ctl/test_paper_guard_wiring.py
+FFFF.......FFF.FFFFFFFFFFFFFFFFFF                                        [100%]
+=================================== FAILURES ===================================
+_ test_actual_native_guard_keeps_distinct_caps_steps_config_and_account_time[PAPER] _
+tests/unit/ctl/test_paper_guard_wiring.py:189: in test_actual_native_guard_keeps_distinct_caps_steps_config_and_account_time
+    runtime = asyncio.run(native.build_virtual_account_runtime(**args))
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+src/trader/admin/ctl/virtual_account.py:2549: in build_virtual_account_runtime
+    register_guard(guard_owner, guard_binding)
+src/trader/risk/paper_guard.py:1140: in invoke
+    return method(owner, original_core, *args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/risk/paper_guard.py:1206: in _register_native
+    binding = _checked_load(load)
+              ^^^^^^^^^^^^^^^^^^^
+src/trader/risk/paper_guard.py:892: in _checked_load
+    raise TypeError("guard storage requires its native dictionary descriptor")
+E   TypeError: guard storage requires its native dictionary descriptor
+_ test_actual_native_guard_keeps_distinct_caps_steps_config_and_account_time[SIMULATION] _
+tests/unit/ctl/test_paper_guard_wiring.py:189: in test_actual_native_guard_keeps_distinct_caps_steps_config_and_account_time
+    runtime = asyncio.run(native.build_virtual_account_runtime(**args))
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+src/trader/admin/ctl/virtual_account.py:2549: in build_virtual_account_runtime
+    register_guard(guard_owner, guard_binding)
+src/trader/risk/paper_guard.py:1140: in invoke
+    return method(owner, original_core, *args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/risk/paper_guard.py:1206: in _register_native
+    binding = _checked_load(load)
+              ^^^^^^^^^^^^^^^^^^^
+src/trader/risk/paper_guard.py:892: in _checked_load
+    raise TypeError("guard storage requires its native dictionary descriptor")
+E   TypeError: guard storage requires its native dictionary descriptor
+_ test_actual_local_hash_excludes_event_and_working_caps_but_includes_selected_liquidity _
+tests/unit/ctl/test_paper_guard_wiring.py:243: in test_actual_local_hash_excludes_event_and_working_caps_but_includes_selected_liquidity
+    runtime = asyncio.run(native.build_virtual_account_runtime(**args))
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+src/trader/admin/ctl/virtual_account.py:2549: in build_virtual_account_runtime
+    register_guard(guard_owner, guard_binding)
+src/trader/risk/paper_guard.py:1140: in invoke
+    return method(owner, original_core, *args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/risk/paper_guard.py:1206: in _register_native
+    binding = _checked_load(load)
+              ^^^^^^^^^^^^^^^^^^^
+src/trader/risk/paper_guard.py:892: in _checked_load
+    raise TypeError("guard storage requires its native dictionary descriptor")
+E   TypeError: guard storage requires its native dictionary descriptor
+_ test_old_runtime_signature_and_actual_manual_clock_do_not_fabricate_guard_time _
+tests/unit/ctl/test_paper_guard_wiring.py:261: in test_old_runtime_signature_and_actual_manual_clock_do_not_fabricate_guard_time
+    runtime = asyncio.run(
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+src/trader/admin/ctl/virtual_account.py:2549: in build_virtual_account_runtime
+    register_guard(guard_owner, guard_binding)
+src/trader/risk/paper_guard.py:1140: in invoke
+    return method(owner, original_core, *args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/risk/paper_guard.py:1206: in _register_native
+    binding = _checked_load(load)
+              ^^^^^^^^^^^^^^^^^^^
+src/trader/risk/paper_guard.py:892: in _checked_load
+    raise TypeError("guard storage requires its native dictionary descriptor")
+E   TypeError: guard storage requires its native dictionary descriptor
+_ test_actual_publication_after_guard_prepare_preserves_the_winner_and_refuses_rebase[clock] _
+tests/unit/ctl/test_paper_guard_wiring.py:367: in test_actual_publication_after_guard_prepare_preserves_the_winner_and_refuses_rebase
+    asyncio.run(native.build_virtual_account_runtime(**args))
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+src/trader/admin/ctl/virtual_account.py:2549: in build_virtual_account_runtime
+    register_guard(guard_owner, guard_binding)
+src/trader/risk/paper_guard.py:1140: in invoke
+    return method(owner, original_core, *args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/risk/paper_guard.py:1206: in _register_native
+    binding = _checked_load(load)
+              ^^^^^^^^^^^^^^^^^^^
+src/trader/risk/paper_guard.py:892: in _checked_load
+    raise TypeError("guard storage requires its native dictionary descriptor")
+E   TypeError: guard storage requires its native dictionary descriptor
+_ test_actual_publication_after_guard_prepare_preserves_the_winner_and_refuses_rebase[financial] _
+tests/unit/ctl/test_paper_guard_wiring.py:367: in test_actual_publication_after_guard_prepare_preserves_the_winner_and_refuses_rebase
+    asyncio.run(native.build_virtual_account_runtime(**args))
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+src/trader/admin/ctl/virtual_account.py:2549: in build_virtual_account_runtime
+    register_guard(guard_owner, guard_binding)
+src/trader/risk/paper_guard.py:1140: in invoke
+    return method(owner, original_core, *args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/risk/paper_guard.py:1206: in _register_native
+    binding = _checked_load(load)
+              ^^^^^^^^^^^^^^^^^^^
+src/trader/risk/paper_guard.py:892: in _checked_load
+    raise TypeError("guard storage requires its native dictionary descriptor")
+E   TypeError: guard storage requires its native dictionary descriptor
+_ test_actual_publication_after_guard_prepare_preserves_the_winner_and_refuses_rebase[config_close] _
+tests/unit/ctl/test_paper_guard_wiring.py:367: in test_actual_publication_after_guard_prepare_preserves_the_winner_and_refuses_rebase
+    asyncio.run(native.build_virtual_account_runtime(**args))
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+src/trader/admin/ctl/virtual_account.py:2549: in build_virtual_account_runtime
+    register_guard(guard_owner, guard_binding)
+src/trader/risk/paper_guard.py:1140: in invoke
+    return method(owner, original_core, *args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/risk/paper_guard.py:1206: in _register_native
+    binding = _checked_load(load)
+              ^^^^^^^^^^^^^^^^^^^
+src/trader/risk/paper_guard.py:892: in _checked_load
+    raise TypeError("guard storage requires its native dictionary descriptor")
+E   TypeError: guard storage requires its native dictionary descriptor
+_ test_current_financial_and_config_changes_fail_closed_without_erasing_history _
+tests/unit/ctl/test_paper_guard_wiring.py:421: in test_current_financial_and_config_changes_fail_closed_without_erasing_history
+    runtime = asyncio.run(native.build_virtual_account_runtime(**args))
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+src/trader/admin/ctl/virtual_account.py:2549: in build_virtual_account_runtime
+    register_guard(guard_owner, guard_binding)
+src/trader/risk/paper_guard.py:1140: in invoke
+    return method(owner, original_core, *args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/risk/paper_guard.py:1206: in _register_native
+    binding = _checked_load(load)
+              ^^^^^^^^^^^^^^^^^^^
+src/trader/risk/paper_guard.py:892: in _checked_load
+    raise TypeError("guard storage requires its native dictionary descriptor")
+E   TypeError: guard storage requires its native dictionary descriptor
+_ test_historical_duplicate_and_sticky_close_use_no_current_source_or_factory __
+tests/unit/ctl/test_paper_guard_wiring.py:448: in test_historical_duplicate_and_sticky_close_use_no_current_source_or_factory
+    runtime = asyncio.run(native.build_virtual_account_runtime(**args))
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+src/trader/admin/ctl/virtual_account.py:2549: in build_virtual_account_runtime
+    register_guard(guard_owner, guard_binding)
+src/trader/risk/paper_guard.py:1140: in invoke
+    return method(owner, original_core, *args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/risk/paper_guard.py:1206: in _register_native
+    binding = _checked_load(load)
+              ^^^^^^^^^^^^^^^^^^^
+src/trader/risk/paper_guard.py:892: in _checked_load
+    raise TypeError("guard storage requires its native dictionary descriptor")
+E   TypeError: guard storage requires its native dictionary descriptor
+_ test_original_guard_prepare_rejects_mutated_inner_evidence_without_donor_call[load_profile] _
+tests/unit/ctl/test_paper_guard_wiring.py:533: in test_original_guard_prepare_rejects_mutated_inner_evidence_without_donor_call
+    asyncio.run(native.build_virtual_account_runtime(**args))
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+src/trader/admin/ctl/virtual_account.py:2549: in build_virtual_account_runtime
+    register_guard(guard_owner, guard_binding)
+src/trader/risk/paper_guard.py:1140: in invoke
+    return method(owner, original_core, *args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/risk/paper_guard.py:1206: in _register_native
+    binding = _checked_load(load)
+              ^^^^^^^^^^^^^^^^^^^
+src/trader/risk/paper_guard.py:892: in _checked_load
+    raise TypeError("guard storage requires its native dictionary descriptor")
+E   TypeError: guard storage requires its native dictionary descriptor
+_ test_original_guard_prepare_rejects_mutated_inner_evidence_without_donor_call[load_cutset] _
+tests/unit/ctl/test_paper_guard_wiring.py:533: in test_original_guard_prepare_rejects_mutated_inner_evidence_without_donor_call
+    asyncio.run(native.build_virtual_account_runtime(**args))
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+src/trader/admin/ctl/virtual_account.py:2549: in build_virtual_account_runtime
+    register_guard(guard_owner, guard_binding)
+src/trader/risk/paper_guard.py:1140: in invoke
+    return method(owner, original_core, *args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/risk/paper_guard.py:1206: in _register_native
+    binding = _checked_load(load)
+              ^^^^^^^^^^^^^^^^^^^
+src/trader/risk/paper_guard.py:892: in _checked_load
+    raise TypeError("guard storage requires its native dictionary descriptor")
+E   TypeError: guard storage requires its native dictionary descriptor
+_ test_original_guard_prepare_rejects_mutated_inner_evidence_without_donor_call[profile_event] _
+tests/unit/ctl/test_paper_guard_wiring.py:533: in test_original_guard_prepare_rejects_mutated_inner_evidence_without_donor_call
+    asyncio.run(native.build_virtual_account_runtime(**args))
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+src/trader/admin/ctl/virtual_account.py:2549: in build_virtual_account_runtime
+    register_guard(guard_owner, guard_binding)
+src/trader/risk/paper_guard.py:1140: in invoke
+    return method(owner, original_core, *args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/risk/paper_guard.py:1206: in _register_native
+    binding = _checked_load(load)
+              ^^^^^^^^^^^^^^^^^^^
+src/trader/risk/paper_guard.py:892: in _checked_load
+    raise TypeError("guard storage requires its native dictionary descriptor")
+E   TypeError: guard storage requires its native dictionary descriptor
+_ test_original_guard_prepare_rejects_mutated_inner_evidence_without_donor_call[profile_map] _
+tests/unit/ctl/test_paper_guard_wiring.py:533: in test_original_guard_prepare_rejects_mutated_inner_evidence_without_donor_call
+    asyncio.run(native.build_virtual_account_runtime(**args))
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+src/trader/admin/ctl/virtual_account.py:2549: in build_virtual_account_runtime
+    register_guard(guard_owner, guard_binding)
+src/trader/risk/paper_guard.py:1140: in invoke
+    return method(owner, original_core, *args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/risk/paper_guard.py:1206: in _register_native
+    binding = _checked_load(load)
+              ^^^^^^^^^^^^^^^^^^^
+src/trader/risk/paper_guard.py:892: in _checked_load
+    raise TypeError("guard storage requires its native dictionary descriptor")
+E   TypeError: guard storage requires its native dictionary descriptor
+_ test_original_guard_prepare_rejects_mutated_inner_evidence_without_donor_call[owner_dispatch] _
+tests/unit/ctl/test_paper_guard_wiring.py:533: in test_original_guard_prepare_rejects_mutated_inner_evidence_without_donor_call
+    asyncio.run(native.build_virtual_account_runtime(**args))
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+src/trader/admin/ctl/virtual_account.py:2549: in build_virtual_account_runtime
+    register_guard(guard_owner, guard_binding)
+src/trader/risk/paper_guard.py:1140: in invoke
+    return method(owner, original_core, *args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/risk/paper_guard.py:1206: in _register_native
+    binding = _checked_load(load)
+              ^^^^^^^^^^^^^^^^^^^
+src/trader/risk/paper_guard.py:892: in _checked_load
+    raise TypeError("guard storage requires its native dictionary descriptor")
+E   TypeError: guard storage requires its native dictionary descriptor
+_ test_original_guard_prepare_rejects_mutated_inner_evidence_without_donor_call[owner_field] _
+tests/unit/ctl/test_paper_guard_wiring.py:533: in test_original_guard_prepare_rejects_mutated_inner_evidence_without_donor_call
+    asyncio.run(native.build_virtual_account_runtime(**args))
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+src/trader/admin/ctl/virtual_account.py:2549: in build_virtual_account_runtime
+    register_guard(guard_owner, guard_binding)
+src/trader/risk/paper_guard.py:1140: in invoke
+    return method(owner, original_core, *args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/risk/paper_guard.py:1206: in _register_native
+    binding = _checked_load(load)
+              ^^^^^^^^^^^^^^^^^^^
+src/trader/risk/paper_guard.py:892: in _checked_load
+    raise TypeError("guard storage requires its native dictionary descriptor")
+E   TypeError: guard storage requires its native dictionary descriptor
+__ test_fresh_active_guard_becomes_unavailable_when_only_configuration_closes __
+tests/unit/ctl/test_paper_guard_wiring.py:545: in test_fresh_active_guard_becomes_unavailable_when_only_configuration_closes
+    runtime = asyncio.run(native.build_virtual_account_runtime(**args))
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+src/trader/admin/ctl/virtual_account.py:2549: in build_virtual_account_runtime
+    register_guard(guard_owner, guard_binding)
+src/trader/risk/paper_guard.py:1140: in invoke
+    return method(owner, original_core, *args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/risk/paper_guard.py:1206: in _register_native
+    binding = _checked_load(load)
+              ^^^^^^^^^^^^^^^^^^^
+src/trader/risk/paper_guard.py:892: in _checked_load
+    raise TypeError("guard storage requires its native dictionary descriptor")
+E   TypeError: guard storage requires its native dictionary descriptor
+_ test_each_outward_owned_guard_graph_is_detached_from_source_and_historical_copies[event] _
+tests/unit/ctl/test_paper_guard_wiring.py:593: in test_each_outward_owned_guard_graph_is_detached_from_source_and_historical_copies
+    runtime = asyncio.run(native.build_virtual_account_runtime(**args))
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+src/trader/admin/ctl/virtual_account.py:2549: in build_virtual_account_runtime
+    register_guard(guard_owner, guard_binding)
+src/trader/risk/paper_guard.py:1140: in invoke
+    return method(owner, original_core, *args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/risk/paper_guard.py:1206: in _register_native
+    binding = _checked_load(load)
+              ^^^^^^^^^^^^^^^^^^^
+src/trader/risk/paper_guard.py:892: in _checked_load
+    raise TypeError("guard storage requires its native dictionary descriptor")
+E   TypeError: guard storage requires its native dictionary descriptor
+_ test_each_outward_owned_guard_graph_is_detached_from_source_and_historical_copies[band] _
+tests/unit/ctl/test_paper_guard_wiring.py:593: in test_each_outward_owned_guard_graph_is_detached_from_source_and_historical_copies
+    runtime = asyncio.run(native.build_virtual_account_runtime(**args))
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+src/trader/admin/ctl/virtual_account.py:2549: in build_virtual_account_runtime
+    register_guard(guard_owner, guard_binding)
+src/trader/risk/paper_guard.py:1140: in invoke
+    return method(owner, original_core, *args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/risk/paper_guard.py:1206: in _register_native
+    binding = _checked_load(load)
+              ^^^^^^^^^^^^^^^^^^^
+src/trader/risk/paper_guard.py:892: in _checked_load
+    raise TypeError("guard storage requires its native dictionary descriptor")
+E   TypeError: guard storage requires its native dictionary descriptor
+_ test_each_outward_owned_guard_graph_is_detached_from_source_and_historical_copies[ceiling_map] _
+tests/unit/ctl/test_paper_guard_wiring.py:593: in test_each_outward_owned_guard_graph_is_detached_from_source_and_historical_copies
+    runtime = asyncio.run(native.build_virtual_account_runtime(**args))
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+src/trader/admin/ctl/virtual_account.py:2549: in build_virtual_account_runtime
+    register_guard(guard_owner, guard_binding)
+src/trader/risk/paper_guard.py:1140: in invoke
+    return method(owner, original_core, *args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/risk/paper_guard.py:1206: in _register_native
+    binding = _checked_load(load)
+              ^^^^^^^^^^^^^^^^^^^
+src/trader/risk/paper_guard.py:892: in _checked_load
+    raise TypeError("guard storage requires its native dictionary descriptor")
+E   TypeError: guard storage requires its native dictionary descriptor
+_ test_each_outward_owned_guard_graph_is_detached_from_source_and_historical_copies[venue_step] _
+tests/unit/ctl/test_paper_guard_wiring.py:593: in test_each_outward_owned_guard_graph_is_detached_from_source_and_historical_copies
+    runtime = asyncio.run(native.build_virtual_account_runtime(**args))
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+src/trader/admin/ctl/virtual_account.py:2549: in build_virtual_account_runtime
+    register_guard(guard_owner, guard_binding)
+src/trader/risk/paper_guard.py:1140: in invoke
+    return method(owner, original_core, *args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/risk/paper_guard.py:1206: in _register_native
+    binding = _checked_load(load)
+              ^^^^^^^^^^^^^^^^^^^
+src/trader/risk/paper_guard.py:892: in _checked_load
+    raise TypeError("guard storage requires its native dictionary descriptor")
+E   TypeError: guard storage requires its native dictionary descriptor
+_ test_each_outward_owned_guard_graph_is_detached_from_source_and_historical_copies[fast_step] _
+tests/unit/ctl/test_paper_guard_wiring.py:593: in test_each_outward_owned_guard_graph_is_detached_from_source_and_historical_copies
+    runtime = asyncio.run(native.build_virtual_account_runtime(**args))
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+src/trader/admin/ctl/virtual_account.py:2549: in build_virtual_account_runtime
+    register_guard(guard_owner, guard_binding)
+src/trader/risk/paper_guard.py:1140: in invoke
+    return method(owner, original_core, *args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/risk/paper_guard.py:1206: in _register_native
+    binding = _checked_load(load)
+              ^^^^^^^^^^^^^^^^^^^
+src/trader/risk/paper_guard.py:892: in _checked_load
+    raise TypeError("guard storage requires its native dictionary descriptor")
+E   TypeError: guard storage requires its native dictionary descriptor
+_ test_each_outward_owned_guard_graph_is_detached_from_source_and_historical_copies[facts] _
+tests/unit/ctl/test_paper_guard_wiring.py:593: in test_each_outward_owned_guard_graph_is_detached_from_source_and_historical_copies
+    runtime = asyncio.run(native.build_virtual_account_runtime(**args))
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+src/trader/admin/ctl/virtual_account.py:2549: in build_virtual_account_runtime
+    register_guard(guard_owner, guard_binding)
+src/trader/risk/paper_guard.py:1140: in invoke
+    return method(owner, original_core, *args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/risk/paper_guard.py:1206: in _register_native
+    binding = _checked_load(load)
+              ^^^^^^^^^^^^^^^^^^^
+src/trader/risk/paper_guard.py:892: in _checked_load
+    raise TypeError("guard storage requires its native dictionary descriptor")
+E   TypeError: guard storage requires its native dictionary descriptor
+_ test_each_outward_owned_guard_graph_is_detached_from_source_and_historical_copies[configuration] _
+tests/unit/ctl/test_paper_guard_wiring.py:593: in test_each_outward_owned_guard_graph_is_detached_from_source_and_historical_copies
+    runtime = asyncio.run(native.build_virtual_account_runtime(**args))
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+src/trader/admin/ctl/virtual_account.py:2549: in build_virtual_account_runtime
+    register_guard(guard_owner, guard_binding)
+src/trader/risk/paper_guard.py:1140: in invoke
+    return method(owner, original_core, *args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/risk/paper_guard.py:1206: in _register_native
+    binding = _checked_load(load)
+              ^^^^^^^^^^^^^^^^^^^
+src/trader/risk/paper_guard.py:892: in _checked_load
+    raise TypeError("guard storage requires its native dictionary descriptor")
+E   TypeError: guard storage requires its native dictionary descriptor
+_ test_each_outward_owned_guard_graph_is_detached_from_source_and_historical_copies[genesis] _
+tests/unit/ctl/test_paper_guard_wiring.py:593: in test_each_outward_owned_guard_graph_is_detached_from_source_and_historical_copies
+    runtime = asyncio.run(native.build_virtual_account_runtime(**args))
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+src/trader/admin/ctl/virtual_account.py:2549: in build_virtual_account_runtime
+    register_guard(guard_owner, guard_binding)
+src/trader/risk/paper_guard.py:1140: in invoke
+    return method(owner, original_core, *args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/risk/paper_guard.py:1206: in _register_native
+    binding = _checked_load(load)
+              ^^^^^^^^^^^^^^^^^^^
+src/trader/risk/paper_guard.py:892: in _checked_load
+    raise TypeError("guard storage requires its native dictionary descriptor")
+E   TypeError: guard storage requires its native dictionary descriptor
+___ test_same_owner_reentrant_contender_does_not_retire_the_original_attempt ___
+tests/unit/ctl/test_paper_guard_wiring.py:642: in test_same_owner_reentrant_contender_does_not_retire_the_original_attempt
+    runtime = asyncio.run(native.build_virtual_account_runtime(**args))
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+src/trader/admin/ctl/virtual_account.py:2549: in build_virtual_account_runtime
+    register_guard(guard_owner, guard_binding)
+src/trader/risk/paper_guard.py:1140: in invoke
+    return method(owner, original_core, *args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/risk/paper_guard.py:1206: in _register_native
+    binding = _checked_load(load)
+              ^^^^^^^^^^^^^^^^^^^
+src/trader/risk/paper_guard.py:892: in _checked_load
+    raise TypeError("guard storage requires its native dictionary descriptor")
+E   TypeError: guard storage requires its native dictionary descriptor
+=========================== short test summary info ============================
+FAILED tests/unit/ctl/test_paper_guard_wiring.py::test_actual_native_guard_keeps_distinct_caps_steps_config_and_account_time[PAPER]
+FAILED tests/unit/ctl/test_paper_guard_wiring.py::test_actual_native_guard_keeps_distinct_caps_steps_config_and_account_time[SIMULATION]
+FAILED tests/unit/ctl/test_paper_guard_wiring.py::test_actual_local_hash_excludes_event_and_working_caps_but_includes_selected_liquidity
+FAILED tests/unit/ctl/test_paper_guard_wiring.py::test_old_runtime_signature_and_actual_manual_clock_do_not_fabricate_guard_time
+FAILED tests/unit/ctl/test_paper_guard_wiring.py::test_actual_publication_after_guard_prepare_preserves_the_winner_and_refuses_rebase[clock]
+FAILED tests/unit/ctl/test_paper_guard_wiring.py::test_actual_publication_after_guard_prepare_preserves_the_winner_and_refuses_rebase[financial]
+FAILED tests/unit/ctl/test_paper_guard_wiring.py::test_actual_publication_after_guard_prepare_preserves_the_winner_and_refuses_rebase[config_close]
+FAILED tests/unit/ctl/test_paper_guard_wiring.py::test_current_financial_and_config_changes_fail_closed_without_erasing_history
+FAILED tests/unit/ctl/test_paper_guard_wiring.py::test_historical_duplicate_and_sticky_close_use_no_current_source_or_factory
+FAILED tests/unit/ctl/test_paper_guard_wiring.py::test_original_guard_prepare_rejects_mutated_inner_evidence_without_donor_call[load_profile]
+FAILED tests/unit/ctl/test_paper_guard_wiring.py::test_original_guard_prepare_rejects_mutated_inner_evidence_without_donor_call[load_cutset]
+FAILED tests/unit/ctl/test_paper_guard_wiring.py::test_original_guard_prepare_rejects_mutated_inner_evidence_without_donor_call[profile_event]
+FAILED tests/unit/ctl/test_paper_guard_wiring.py::test_original_guard_prepare_rejects_mutated_inner_evidence_without_donor_call[profile_map]
+FAILED tests/unit/ctl/test_paper_guard_wiring.py::test_original_guard_prepare_rejects_mutated_inner_evidence_without_donor_call[owner_dispatch]
+FAILED tests/unit/ctl/test_paper_guard_wiring.py::test_original_guard_prepare_rejects_mutated_inner_evidence_without_donor_call[owner_field]
+FAILED tests/unit/ctl/test_paper_guard_wiring.py::test_fresh_active_guard_becomes_unavailable_when_only_configuration_closes
+FAILED tests/unit/ctl/test_paper_guard_wiring.py::test_each_outward_owned_guard_graph_is_detached_from_source_and_historical_copies[event]
+FAILED tests/unit/ctl/test_paper_guard_wiring.py::test_each_outward_owned_guard_graph_is_detached_from_source_and_historical_copies[band]
+FAILED tests/unit/ctl/test_paper_guard_wiring.py::test_each_outward_owned_guard_graph_is_detached_from_source_and_historical_copies[ceiling_map]
+FAILED tests/unit/ctl/test_paper_guard_wiring.py::test_each_outward_owned_guard_graph_is_detached_from_source_and_historical_copies[venue_step]
+FAILED tests/unit/ctl/test_paper_guard_wiring.py::test_each_outward_owned_guard_graph_is_detached_from_source_and_historical_copies[fast_step]
+FAILED tests/unit/ctl/test_paper_guard_wiring.py::test_each_outward_owned_guard_graph_is_detached_from_source_and_historical_copies[facts]
+FAILED tests/unit/ctl/test_paper_guard_wiring.py::test_each_outward_owned_guard_graph_is_detached_from_source_and_historical_copies[configuration]
+FAILED tests/unit/ctl/test_paper_guard_wiring.py::test_each_outward_owned_guard_graph_is_detached_from_source_and_historical_copies[genesis]
+FAILED tests/unit/ctl/test_paper_guard_wiring.py::test_same_owner_reentrant_contender_does_not_retire_the_original_attempt
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-21T00:52:43.112828+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 132460, "steps": {"snapshot": {"exit": 0, "seconds": 9.5, "tail": "{\"files\": 949, \"directories\": 113, \"skipped\": 0}", "files": 949, "directories": 113, "skipped": 0}, "install": {"exit": 0, "seconds": 2.1, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 17.1, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 25, "passed": 8}, "deselected": 0, "failures": [{"id": "tests/unit/ctl/test_paper_guard_wiring.py::test_actual_native_guard_keeps_distinct_caps_steps_config_and_account_time[PAPER]", "kind": "failed", "fingerprint": "af5666053602fa3428d51b33fd6b279bbba8e93373a86e1c37e1f704a80aa026", "lines": ["E   TypeError: guard storage requires its native dictionary descriptor"]}, {"id": "tests/unit/ctl/test_paper_guard_wiring.py::test_actual_native_guard_keeps_distinct_caps_steps_config_and_account_time[SIMULATION]", "kind": "failed", "fingerprint": "af5666053602fa3428d51b33fd6b279bbba8e93373a86e1c37e1f704a80aa026", "lines": ["E   TypeError: guard storage requires its native dictionary descriptor"]}, {"id": "tests/unit/ctl/test_paper_guard_wiring.py::test_actual_local_hash_excludes_event_and_working_caps_but_includes_selected_liquidity", "kind": "failed", "fingerprint": "af5666053602fa3428d51b33fd6b279bbba8e93373a86e1c37e1f704a80aa026", "lines": ["E   TypeError: guard storage requires its native dictionary descriptor"]}, {"id": "tests/unit/ctl/test_paper_guard_wiring.py::test_old_runtime_signature_and_actual_manual_clock_do_not_fabricate_guard_time", "kind": "failed", "fingerprint": "af5666053602fa3428d51b33fd6b279bbba8e93373a86e1c37e1f704a80aa026", "lines": ["E   TypeError: guard storage requires its native dictionary descriptor"]}, {"id": "tests/unit/ctl/test_paper_guard_wiring.py::test_actual_publication_after_guard_prepare_preserves_the_winner_and_refuses_rebase[clock]", "kind": "failed", "fingerprint": "af5666053602fa3428d51b33fd6b279bbba8e93373a86e1c37e1f704a80aa026", "lines": ["E   TypeError: guard storage requires its native dictionary descriptor"]}, {"id": "tests/unit/ctl/test_paper_guard_wiring.py::test_actual_publication_after_guard_prepare_preserves_the_winner_and_refuses_rebase[financial]", "kind": "failed", "fingerprint": "af5666053602fa3428d51b33fd6b279bbba8e93373a86e1c37e1f704a80aa026", "lines": ["E   TypeError: guard storage requires its native dictionary descriptor"]}, {"id": "tests/unit/ctl/test_paper_guard_wiring.py::test_actual_publication_after_guard_prepare_preserves_the_winner_and_refuses_rebase[config_close]", "kind": "failed", "fingerprint": "af5666053602fa3428d51b33fd6b279bbba8e93373a86e1c37e1f704a80aa026", "lines": ["E   TypeError: guard storage requires its native dictionary descriptor"]}, {"id": "tests/unit/ctl/test_paper_guard_wiring.py::test_current_financial_and_config_changes_fail_closed_without_erasing_history", "kind": "failed", "fingerprint": "af5666053602fa3428d51b33fd6b279bbba8e93373a86e1c37e1f704a80aa026", "lines": ["E   TypeError: guard storage requires its native dictionary descriptor"]}, {"id": "tests/unit/ctl/test_paper_guard_wiring.py::test_historical_duplicate_and_sticky_close_use_no_current_source_or_factory", "kind": "failed", "fingerprint": "af5666053602fa3428d51b33fd6b279bbba8e93373a86e1c37e1f704a80aa026", "lines": ["E   TypeError: guard storage requires its native dictionary descriptor"]}, {"id": "tests/unit/ctl/test_paper_guard_wiring.py::test_original_guard_prepare_rejects_mutated_inner_evidence_without_donor_call[load_profile]", "kind": "failed", "fingerprint": "af5666053602fa3428d51b33fd6b279bbba8e93373a86e1c37e1f704a80aa026", "lines": ["E   TypeError: guard storage requires its native dictionary descriptor"]}, {"id": "tests/unit/ctl/test_paper_guard_wiring.py::test_original_guard_prepare_rejects_mutated_inner_evidence_without_donor_call[load_cutset]", "kind": "failed", "fingerprint": "af5666053602fa3428d51b33fd6b279bbba8e93373a86e1c37e1f704a80aa026", "lines": ["E   TypeError: guard storage requires its native dictionary descriptor"]}, {"id": "tests/unit/ctl/test_paper_guard_wiring.py::test_original_guard_prepare_rejects_mutated_inner_evidence_without_donor_call[profile_event]", "kind": "failed", "fingerprint": "af5666053602fa3428d51b33fd6b279bbba8e93373a86e1c37e1f704a80aa026", "lines": ["E   TypeError: guard storage requires its native dictionary descriptor"]}, {"id": "tests/unit/ctl/test_paper_guard_wiring.py::test_original_guard_prepare_rejects_mutated_inner_evidence_without_donor_call[profile_map]", "kind": "failed", "fingerprint": "af5666053602fa3428d51b33fd6b279bbba8e93373a86e1c37e1f704a80aa026", "lines": ["E   TypeError: guard storage requires its native dictionary descriptor"]}, {"id": "tests/unit/ctl/test_paper_guard_wiring.py::test_original_guard_prepare_rejects_mutated_inner_evidence_without_donor_call[owner_dispatch]", "kind": "failed", "fingerprint": "af5666053602fa3428d51b33fd6b279bbba8e93373a86e1c37e1f704a80aa026", "lines": ["E   TypeError: guard storage requires its native dictionary descriptor"]}, {"id": "tests/unit/ctl/test_paper_guard_wiring.py::test_original_guard_prepare_rejects_mutated_inner_evidence_without_donor_call[owner_field]", "kind": "failed", "fingerprint": "af5666053602fa3428d51b33fd6b279bbba8e93373a86e1c37e1f704a80aa026", "lines": ["E   TypeError: guard storage requires its native dictionary descriptor"]}, {"id": "tests/unit/ctl/test_paper_guard_wiring.py::test_fresh_active_guard_becomes_unavailable_when_only_configuration_closes", "kind": "failed", "fingerprint": "af5666053602fa3428d51b33fd6b279bbba8e93373a86e1c37e1f704a80aa026", "lines": ["E   TypeError: guard storage requires its native dictionary descriptor"]}, {"id": "tests/unit/ctl/test_paper_guard_wiring.py::test_each_outward_owned_guard_graph_is_detached_from_source_and_historical_copies[event]", "kind": "failed", "fingerprint": "af5666053602fa3428d51b33fd6b279bbba8e93373a86e1c37e1f704a80aa026", "lines": ["E   TypeError: guard storage requires its native dictionary descriptor"]}, {"id": "tests/unit/ctl/test_paper_guard_wiring.py::test_each_outward_owned_guard_graph_is_detached_from_source_and_historical_copies[band]", "kind": "failed", "fingerprint": "af5666053602fa3428d51b33fd6b279bbba8e93373a86e1c37e1f704a80aa026", "lines": ["E   TypeError: guard storage requires its native dictionary descriptor"]}, {"id": "tests/unit/ctl/test_paper_guard_wiring.py::test_each_outward_owned_guard_graph_is_detached_from_source_and_historical_copies[ceiling_map]", "kind": "failed", "fingerprint": "af5666053602fa3428d51b33fd6b279bbba8e93373a86e1c37e1f704a80aa026", "lines": ["E   TypeError: guard storage requires its native dictionary descriptor"]}, {"id": "tests/unit/ctl/test_paper_guard_wiring.py::test_each_outward_owned_guard_graph_is_detached_from_source_and_historical_copies[venue_step]", "kind": "failed", "fingerprint": "af5666053602fa3428d51b33fd6b279bbba8e93373a86e1c37e1f704a80aa026", "lines": ["E   TypeError: guard storage requires its native dictionary descriptor"]}, {"id": "tests/unit/ctl/test_paper_guard_wiring.py::test_each_outward_owned_guard_graph_is_detached_from_source_and_historical_copies[fast_step]", "kind": "failed", "fingerprint": "af5666053602fa3428d51b33fd6b279bbba8e93373a86e1c37e1f704a80aa026", "lines": ["E   TypeError: guard storage requires its native dictionary descriptor"]}, {"id": "tests/unit/ctl/test_paper_guard_wiring.py::test_each_outward_owned_guard_graph_is_detached_from_source_and_historical_copies[facts]", "kind": "failed", "fingerprint": "af5666053602fa3428d51b33fd6b279bbba8e93373a86e1c37e1f704a80aa026", "lines": ["E   TypeError: guard storage requires its native dictionary descriptor"]}, {"id": "tests/unit/ctl/test_paper_guard_wiring.py::test_each_outward_owned_guard_graph_is_detached_from_source_and_historical_copies[configuration]", "kind": "failed", "fingerprint": "af5666053602fa3428d51b33fd6b279bbba8e93373a86e1c37e1f704a80aa026", "lines": ["E   TypeError: guard storage requires its native dictionary descriptor"]}, {"id": "tests/unit/ctl/test_paper_guard_wiring.py::test_each_outward_owned_guard_graph_is_detached_from_source_and_historical_copies[genesis]", "kind": "failed", "fingerprint": "af5666053602fa3428d51b33fd6b279bbba8e93373a86e1c37e1f704a80aa026", "lines": ["E   TypeError: guard storage requires its native dictionary descriptor"]}, {"id": "tests/unit/ctl/test_paper_guard_wiring.py::test_same_owner_reentrant_contender_does_not_retire_the_original_attempt", "kind": "failed", "fingerprint": "af5666053602fa3428d51b33fd6b279bbba8e93373a86e1c37e1f704a80aa026", "lines": ["E   TypeError: guard storage requires its native dictionary descriptor"]}], "skips": {}}}}}

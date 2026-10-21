@@ -1,0 +1,40 @@
+{
+  "schema": "same-r11-after-wire-helper-independent-source-review-v1",
+  "status": "CLEAR_SOURCE_AND_SCHEMA_ONLY_NO_EXECUTION",
+  "helper": {
+    "path": ".cache/p4-impl/R11/resume-20261019/next-guard-after-wire-compat-verifier-v1/verify_after_wire.py",
+    "bytes": 14066,
+    "sha256": "eeda52cde0a7b2525ceae0f964340a5a484e30f916ae19acd6c6b09eaad9874a"
+  },
+  "inputs": {
+    "path": ".cache/p4-impl/R11/resume-20261019/next-guard-after-wire-compat-verifier-v1/inputs-v1.json",
+    "bytes": 11171,
+    "sha256": "b811c77a54b36319d8b628ea6e13e717f003198941732a587cc58d2965f8e90c"
+  },
+  "commandPlan": {
+    "path": ".cache/p4-impl/R11/resume-20261019/next-guard-after-wire-compat-verifier-v1/command-plan-v1.json",
+    "bytes": 2195,
+    "sha256": "c861ebdf3161f773190678bbbf617fa26429ced2a24c53d7a3552afa57748bc4"
+  },
+  "checks": [
+    "Original801749 receipt fields match consumed schema; old IDs are unique200 and original golden index has28.",
+    "Each old golden must byte-match current wire encode and both nominal mirror decode/re-encode paths; original Decimal CeilingView branch is retained.",
+    "New distinct nominal BandToleranceRule5/2 roundtrips as a separate record and nested ceiling, without changing old baseline bytes.",
+    "Current actual source uses explicit948 metadata-map freeze, canonical cwd/module/test origin hashes and whole-map before/after exactness.",
+    "Collection uses only the two requested wire modules with collect-only/importlib/current pyproject; preserved old200 IDs must remain in order and all collected IDs unique. No pytest runtest report may occur.",
+    "All original baseline/input/freeze/helper bytes are checked again before bounded wireCompatibilityAccepted PASS; new cache output writes are exclusive and prior evidence is not replaced.",
+    "Failure records remain RED/nonzero; early input/schema/preflight failure cannot issue compatibility acceptance."
+  ],
+  "epochCaution": "The initial hint e26f4eaf is an old source epoch. Use an actual reviewed latest post-repair948 --freeze and SHA, and version the concrete command plan after final focused checks/source freeze. A source-clear helper is not proof of current compatibility or test acceptance.",
+  "limits": [
+    "No full R11/ENTRY acceptance or competitor/market-edge inference.",
+    "Collect-only proves absence of pytest runtime reports; it is not a full process/network activity audit. Explicit wire codecs are intentionally invoked by this helper when parent later executes it.",
+    "This review did not run the helper, import product modules, collect pytest, execute codecs/tests, edit source/shared files, or run Git/SYNC."
+  ],
+  "currentInitialHintSchema": {
+    "count": 948,
+    "fileCount": 948,
+    "valueShape": "bytes+sha256 metadata"
+  },
+  "sourceBlockers": []
+}

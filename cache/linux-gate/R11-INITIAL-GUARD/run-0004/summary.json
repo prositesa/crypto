@@ -1,0 +1,268 @@
+{
+ "label": "R11-INITIAL-GUARD",
+ "head": "74ca5306b9d2d710dc1a954090de87a0fdf5f071",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "failed: tests/unit/ctl/test_paper_guard_wiring.py::test_actual_native_guard_keeps_distinct_caps_steps_config_and_account_time[PAPER]",
+  "failed: tests/unit/ctl/test_paper_guard_wiring.py::test_actual_native_guard_keeps_distinct_caps_steps_config_and_account_time[SIMULATION]",
+  "failed: tests/unit/ctl/test_paper_guard_wiring.py::test_actual_local_hash_excludes_event_and_working_caps_but_includes_selected_liquidity",
+  "failed: tests/unit/ctl/test_paper_guard_wiring.py::test_old_runtime_signature_and_actual_manual_clock_do_not_fabricate_guard_time",
+  "failed: tests/unit/ctl/test_paper_guard_wiring.py::test_actual_publication_after_guard_prepare_preserves_the_winner_and_refuses_rebase[clock]",
+  "failed: tests/unit/ctl/test_paper_guard_wiring.py::test_actual_publication_after_guard_prepare_preserves_the_winner_and_refuses_rebase[financial]",
+  "failed: tests/unit/ctl/test_paper_guard_wiring.py::test_actual_publication_after_guard_prepare_preserves_the_winner_and_refuses_rebase[config_close]",
+  "failed: tests/unit/ctl/test_paper_guard_wiring.py::test_current_financial_and_config_changes_fail_closed_without_erasing_history",
+  "failed: tests/unit/ctl/test_paper_guard_wiring.py::test_historical_duplicate_and_sticky_close_use_no_current_source_or_factory",
+  "failed: tests/unit/ctl/test_paper_guard_wiring.py::test_original_guard_prepare_rejects_mutated_inner_evidence_without_donor_call[load_profile]",
+  "failed: tests/unit/ctl/test_paper_guard_wiring.py::test_original_guard_prepare_rejects_mutated_inner_evidence_without_donor_call[load_cutset]",
+  "failed: tests/unit/ctl/test_paper_guard_wiring.py::test_original_guard_prepare_rejects_mutated_inner_evidence_without_donor_call[profile_event]",
+  "failed: tests/unit/ctl/test_paper_guard_wiring.py::test_original_guard_prepare_rejects_mutated_inner_evidence_without_donor_call[profile_map]",
+  "failed: tests/unit/ctl/test_paper_guard_wiring.py::test_original_guard_prepare_rejects_mutated_inner_evidence_without_donor_call[owner_dispatch]",
+  "failed: tests/unit/ctl/test_paper_guard_wiring.py::test_original_guard_prepare_rejects_mutated_inner_evidence_without_donor_call[owner_field]",
+  "failed: tests/unit/ctl/test_paper_guard_wiring.py::test_fresh_active_guard_becomes_unavailable_when_only_configuration_closes",
+  "failed: tests/unit/ctl/test_paper_guard_wiring.py::test_each_outward_owned_guard_graph_is_detached_from_source_and_historical_copies[event]",
+  "failed: tests/unit/ctl/test_paper_guard_wiring.py::test_each_outward_owned_guard_graph_is_detached_from_source_and_historical_copies[band]",
+  "failed: tests/unit/ctl/test_paper_guard_wiring.py::test_each_outward_owned_guard_graph_is_detached_from_source_and_historical_copies[ceiling_map]",
+  "failed: tests/unit/ctl/test_paper_guard_wiring.py::test_each_outward_owned_guard_graph_is_detached_from_source_and_historical_copies[venue_step]",
+  "failed: tests/unit/ctl/test_paper_guard_wiring.py::test_each_outward_owned_guard_graph_is_detached_from_source_and_historical_copies[fast_step]",
+  "failed: tests/unit/ctl/test_paper_guard_wiring.py::test_each_outward_owned_guard_graph_is_detached_from_source_and_historical_copies[facts]",
+  "failed: tests/unit/ctl/test_paper_guard_wiring.py::test_each_outward_owned_guard_graph_is_detached_from_source_and_historical_copies[configuration]",
+  "failed: tests/unit/ctl/test_paper_guard_wiring.py::test_each_outward_owned_guard_graph_is_detached_from_source_and_historical_copies[genesis]",
+  "failed: tests/unit/ctl/test_paper_guard_wiring.py::test_same_owner_reentrant_contender_does_not_retire_the_original_attempt"
+ ],
+ "started_utc": "2026-10-21T00:52:43.112828+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 132460,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 9.5,
+   "tail": "{\"files\": 949, \"directories\": 113, \"skipped\": 0}",
+   "files": 949,
+   "directories": 113,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.1,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 17.1,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 25,
+     "passed": 8
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/ctl/test_paper_guard_wiring.py::test_actual_native_guard_keeps_distinct_caps_steps_config_and_account_time[PAPER]",
+      "kind": "failed",
+      "fingerprint": "af5666053602fa3428d51b33fd6b279bbba8e93373a86e1c37e1f704a80aa026",
+      "lines": [
+       "E   TypeError: guard storage requires its native dictionary descriptor"
+      ]
+     },
+     {
+      "id": "tests/unit/ctl/test_paper_guard_wiring.py::test_actual_native_guard_keeps_distinct_caps_steps_config_and_account_time[SIMULATION]",
+      "kind": "failed",
+      "fingerprint": "af5666053602fa3428d51b33fd6b279bbba8e93373a86e1c37e1f704a80aa026",
+      "lines": [
+       "E   TypeError: guard storage requires its native dictionary descriptor"
+      ]
+     },
+     {
+      "id": "tests/unit/ctl/test_paper_guard_wiring.py::test_actual_local_hash_excludes_event_and_working_caps_but_includes_selected_liquidity",
+      "kind": "failed",
+      "fingerprint": "af5666053602fa3428d51b33fd6b279bbba8e93373a86e1c37e1f704a80aa026",
+      "lines": [
+       "E   TypeError: guard storage requires its native dictionary descriptor"
+      ]
+     },
+     {
+      "id": "tests/unit/ctl/test_paper_guard_wiring.py::test_old_runtime_signature_and_actual_manual_clock_do_not_fabricate_guard_time",
+      "kind": "failed",
+      "fingerprint": "af5666053602fa3428d51b33fd6b279bbba8e93373a86e1c37e1f704a80aa026",
+      "lines": [
+       "E   TypeError: guard storage requires its native dictionary descriptor"
+      ]
+     },
+     {
+      "id": "tests/unit/ctl/test_paper_guard_wiring.py::test_actual_publication_after_guard_prepare_preserves_the_winner_and_refuses_rebase[clock]",
+      "kind": "failed",
+      "fingerprint": "af5666053602fa3428d51b33fd6b279bbba8e93373a86e1c37e1f704a80aa026",
+      "lines": [
+       "E   TypeError: guard storage requires its native dictionary descriptor"
+      ]
+     },
+     {
+      "id": "tests/unit/ctl/test_paper_guard_wiring.py::test_actual_publication_after_guard_prepare_preserves_the_winner_and_refuses_rebase[financial]",
+      "kind": "failed",
+      "fingerprint": "af5666053602fa3428d51b33fd6b279bbba8e93373a86e1c37e1f704a80aa026",
+      "lines": [
+       "E   TypeError: guard storage requires its native dictionary descriptor"
+      ]
+     },
+     {
+      "id": "tests/unit/ctl/test_paper_guard_wiring.py::test_actual_publication_after_guard_prepare_preserves_the_winner_and_refuses_rebase[config_close]",
+      "kind": "failed",
+      "fingerprint": "af5666053602fa3428d51b33fd6b279bbba8e93373a86e1c37e1f704a80aa026",
+      "lines": [
+       "E   TypeError: guard storage requires its native dictionary descriptor"
+      ]
+     },
+     {
+      "id": "tests/unit/ctl/test_paper_guard_wiring.py::test_current_financial_and_config_changes_fail_closed_without_erasing_history",
+      "kind": "failed",
+      "fingerprint": "af5666053602fa3428d51b33fd6b279bbba8e93373a86e1c37e1f704a80aa026",
+      "lines": [
+       "E   TypeError: guard storage requires its native dictionary descriptor"
+      ]
+     },
+     {
+      "id": "tests/unit/ctl/test_paper_guard_wiring.py::test_historical_duplicate_and_sticky_close_use_no_current_source_or_factory",
+      "kind": "failed",
+      "fingerprint": "af5666053602fa3428d51b33fd6b279bbba8e93373a86e1c37e1f704a80aa026",
+      "lines": [
+       "E   TypeError: guard storage requires its native dictionary descriptor"
+      ]
+     },
+     {
+      "id": "tests/unit/ctl/test_paper_guard_wiring.py::test_original_guard_prepare_rejects_mutated_inner_evidence_without_donor_call[load_profile]",
+      "kind": "failed",
+      "fingerprint": "af5666053602fa3428d51b33fd6b279bbba8e93373a86e1c37e1f704a80aa026",
+      "lines": [
+       "E   TypeError: guard storage requires its native dictionary descriptor"
+      ]
+     },
+     {
+      "id": "tests/unit/ctl/test_paper_guard_wiring.py::test_original_guard_prepare_rejects_mutated_inner_evidence_without_donor_call[load_cutset]",
+      "kind": "failed",
+      "fingerprint": "af5666053602fa3428d51b33fd6b279bbba8e93373a86e1c37e1f704a80aa026",
+      "lines": [
+       "E   TypeError: guard storage requires its native dictionary descriptor"
+      ]
+     },
+     {
+      "id": "tests/unit/ctl/test_paper_guard_wiring.py::test_original_guard_prepare_rejects_mutated_inner_evidence_without_donor_call[profile_event]",
+      "kind": "failed",
+      "fingerprint": "af5666053602fa3428d51b33fd6b279bbba8e93373a86e1c37e1f704a80aa026",
+      "lines": [
+       "E   TypeError: guard storage requires its native dictionary descriptor"
+      ]
+     },
+     {
+      "id": "tests/unit/ctl/test_paper_guard_wiring.py::test_original_guard_prepare_rejects_mutated_inner_evidence_without_donor_call[profile_map]",
+      "kind": "failed",
+      "fingerprint": "af5666053602fa3428d51b33fd6b279bbba8e93373a86e1c37e1f704a80aa026",
+      "lines": [
+       "E   TypeError: guard storage requires its native dictionary descriptor"
+      ]
+     },
+     {
+      "id": "tests/unit/ctl/test_paper_guard_wiring.py::test_original_guard_prepare_rejects_mutated_inner_evidence_without_donor_call[owner_dispatch]",
+      "kind": "failed",
+      "fingerprint": "af5666053602fa3428d51b33fd6b279bbba8e93373a86e1c37e1f704a80aa026",
+      "lines": [
+       "E   TypeError: guard storage requires its native dictionary descriptor"
+      ]
+     },
+     {
+      "id": "tests/unit/ctl/test_paper_guard_wiring.py::test_original_guard_prepare_rejects_mutated_inner_evidence_without_donor_call[owner_field]",
+      "kind": "failed",
+      "fingerprint": "af5666053602fa3428d51b33fd6b279bbba8e93373a86e1c37e1f704a80aa026",
+      "lines": [
+       "E   TypeError: guard storage requires its native dictionary descriptor"
+      ]
+     },
+     {
+      "id": "tests/unit/ctl/test_paper_guard_wiring.py::test_fresh_active_guard_becomes_unavailable_when_only_configuration_closes",
+      "kind": "failed",
+      "fingerprint": "af5666053602fa3428d51b33fd6b279bbba8e93373a86e1c37e1f704a80aa026",
+      "lines": [
+       "E   TypeError: guard storage requires its native dictionary descriptor"
+      ]
+     },
+     {
+      "id": "tests/unit/ctl/test_paper_guard_wiring.py::test_each_outward_owned_guard_graph_is_detached_from_source_and_historical_copies[event]",
+      "kind": "failed",
+      "fingerprint": "af5666053602fa3428d51b33fd6b279bbba8e93373a86e1c37e1f704a80aa026",
+      "lines": [
+       "E   TypeError: guard storage requires its native dictionary descriptor"
+      ]
+     },
+     {
+      "id": "tests/unit/ctl/test_paper_guard_wiring.py::test_each_outward_owned_guard_graph_is_detached_from_source_and_historical_copies[band]",
+      "kind": "failed",
+      "fingerprint": "af5666053602fa3428d51b33fd6b279bbba8e93373a86e1c37e1f704a80aa026",
+      "lines": [
+       "E   TypeError: guard storage requires its native dictionary descriptor"
+      ]
+     },
+     {
+      "id": "tests/unit/ctl/test_paper_guard_wiring.py::test_each_outward_owned_guard_graph_is_detached_from_source_and_historical_copies[ceiling_map]",
+      "kind": "failed",
+      "fingerprint": "af5666053602fa3428d51b33fd6b279bbba8e93373a86e1c37e1f704a80aa026",
+      "lines": [
+       "E   TypeError: guard storage requires its native dictionary descriptor"
+      ]
+     },
+     {
+      "id": "tests/unit/ctl/test_paper_guard_wiring.py::test_each_outward_owned_guard_graph_is_detached_from_source_and_historical_copies[venue_step]",
+      "kind": "failed",
+      "fingerprint": "af5666053602fa3428d51b33fd6b279bbba8e93373a86e1c37e1f704a80aa026",
+      "lines": [
+       "E   TypeError: guard storage requires its native dictionary descriptor"
+      ]
+     },
+     {
+      "id": "tests/unit/ctl/test_paper_guard_wiring.py::test_each_outward_owned_guard_graph_is_detached_from_source_and_historical_copies[fast_step]",
+      "kind": "failed",
+      "fingerprint": "af5666053602fa3428d51b33fd6b279bbba8e93373a86e1c37e1f704a80aa026",
+      "lines": [
+       "E   TypeError: guard storage requires its native dictionary descriptor"
+      ]
+     },
+     {
+      "id": "tests/unit/ctl/test_paper_guard_wiring.py::test_each_outward_owned_guard_graph_is_detached_from_source_and_historical_copies[facts]",
+      "kind": "failed",
+      "fingerprint": "af5666053602fa3428d51b33fd6b279bbba8e93373a86e1c37e1f704a80aa026",
+      "lines": [
+       "E   TypeError: guard storage requires its native dictionary descriptor"
+      ]
+     },
+     {
+      "id": "tests/unit/ctl/test_paper_guard_wiring.py::test_each_outward_owned_guard_graph_is_detached_from_source_and_historical_copies[configuration]",
+      "kind": "failed",
+      "fingerprint": "af5666053602fa3428d51b33fd6b279bbba8e93373a86e1c37e1f704a80aa026",
+      "lines": [
+       "E   TypeError: guard storage requires its native dictionary descriptor"
+      ]
+     },
+     {
+      "id": "tests/unit/ctl/test_paper_guard_wiring.py::test_each_outward_owned_guard_graph_is_detached_from_source_and_historical_copies[genesis]",
+      "kind": "failed",
+      "fingerprint": "af5666053602fa3428d51b33fd6b279bbba8e93373a86e1c37e1f704a80aa026",
+      "lines": [
+       "E   TypeError: guard storage requires its native dictionary descriptor"
+      ]
+     },
+     {
+      "id": "tests/unit/ctl/test_paper_guard_wiring.py::test_same_owner_reentrant_contender_does_not_retire_the_original_attempt",
+      "kind": "failed",
+      "fingerprint": "af5666053602fa3428d51b33fd6b279bbba8e93373a86e1c37e1f704a80aa026",
+      "lines": [
+       "E   TypeError: guard storage requires its native dictionary descriptor"
+      ]
+     }
+    ],
+    "skips": {}
+   }
+  }
+ }
+}

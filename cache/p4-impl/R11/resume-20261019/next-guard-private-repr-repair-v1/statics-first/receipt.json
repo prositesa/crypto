@@ -1,0 +1,122 @@
+{
+  "schema": "cache-only-private-repr-first-statics-v1",
+  "checks": [
+    {
+      "path": "src/trader/risk/paper_config.py",
+      "mode": "check",
+      "exitCode": 0,
+      "stdout": "[]",
+      "stderr": "",
+      "args": [
+        "-I",
+        "-m",
+        "ruff",
+        "check",
+        "--output-format",
+        "json",
+        "--config",
+        "C:/Users/NSDAA/CRYPTO/pyproject.toml",
+        "--stdin-filename",
+        "C:/Users/NSDAA/CRYPTO/src/trader/risk/paper_config.py",
+        "-"
+      ]
+    },
+    {
+      "path": "src/trader/risk/paper_config.py",
+      "mode": "format",
+      "exitCode": 0,
+      "stdout": "",
+      "stderr": "",
+      "args": [
+        "-I",
+        "-m",
+        "ruff",
+        "format",
+        "--check",
+        "--config",
+        "C:/Users/NSDAA/CRYPTO/pyproject.toml",
+        "--stdin-filename",
+        "C:/Users/NSDAA/CRYPTO/src/trader/risk/paper_config.py",
+        "-"
+      ]
+    },
+    {
+      "path": "src/trader/risk/paper_guard.py",
+      "mode": "check",
+      "exitCode": 0,
+      "stdout": "[]",
+      "stderr": "",
+      "args": [
+        "-I",
+        "-m",
+        "ruff",
+        "check",
+        "--output-format",
+        "json",
+        "--config",
+        "C:/Users/NSDAA/CRYPTO/pyproject.toml",
+        "--stdin-filename",
+        "C:/Users/NSDAA/CRYPTO/src/trader/risk/paper_guard.py",
+        "-"
+      ]
+    },
+    {
+      "path": "src/trader/risk/paper_guard.py",
+      "mode": "format",
+      "exitCode": 0,
+      "stdout": "",
+      "stderr": "",
+      "args": [
+        "-I",
+        "-m",
+        "ruff",
+        "format",
+        "--check",
+        "--config",
+        "C:/Users/NSDAA/CRYPTO/pyproject.toml",
+        "--stdin-filename",
+        "C:/Users/NSDAA/CRYPTO/src/trader/risk/paper_guard.py",
+        "-"
+      ]
+    },
+    {
+      "path": "tests/unit/risk/test_paper_guard_source.py",
+      "mode": "check",
+      "exitCode": 1,
+      "stdout": "[\n  {\n    \"cell\": null,\n    \"code\": \"PT007\",\n    \"end_location\": {\n      \"column\": 6,\n      \"row\": 321\n    },\n    \"filename\": \"C:/Users/NSDAA/CRYPTO/tests/unit/risk/test_paper_guard_source.py\",\n    \"fix\": {\n      \"applicability\": \"unsafe\",\n      \"edits\": [\n        {\n          \"content\": \"[\",\n          \"end_location\": {\n            \"column\": 6,\n            \"row\": 316\n          },\n          \"location\": {\n            \"column\": 5,\n            \"row\": 316\n          }\n        },\n        {\n          \"content\": \"]\",\n          \"end_location\": {\n            \"column\": 6,\n            \"row\": 321\n          },\n          \"location\": {\n            \"column\": 5,\n            \"row\": 321\n          }\n        }\n      ],\n      \"message\": \"Use `list` for parameter values\"\n    },\n    \"location\": {\n      \"column\": 5,\n      \"row\": 316\n    },\n    \"message\": \"Wrong values type in `pytest.mark.parametrize` expected `list`\",\n    \"name\": \"pytest-parametrize-values-wrong-type\",\n    \"noqa_row\": 316,\n    \"severity\": \"error\",\n    \"url\": \"https://docs.astral.sh/ruff/rules/pytest-parametrize-values-wrong-type\"\n  }\n]",
+      "stderr": "",
+      "args": [
+        "-I",
+        "-m",
+        "ruff",
+        "check",
+        "--output-format",
+        "json",
+        "--config",
+        "C:/Users/NSDAA/CRYPTO/pyproject.toml",
+        "--stdin-filename",
+        "C:/Users/NSDAA/CRYPTO/tests/unit/risk/test_paper_guard_source.py",
+        "-"
+      ]
+    },
+    {
+      "path": "tests/unit/risk/test_paper_guard_source.py",
+      "mode": "format",
+      "exitCode": 0,
+      "stdout": "",
+      "stderr": "",
+      "args": [
+        "-I",
+        "-m",
+        "ruff",
+        "format",
+        "--check",
+        "--config",
+        "C:/Users/NSDAA/CRYPTO/pyproject.toml",
+        "--stdin-filename",
+        "C:/Users/NSDAA/CRYPTO/tests/unit/risk/test_paper_guard_source.py",
+        "-"
+      ]
+    }
+  ]
+}

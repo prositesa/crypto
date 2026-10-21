@@ -1,0 +1,48 @@
+[
+  {
+    "cell": null,
+    "code": "PT007",
+    "end_location": {
+      "column": 6,
+      "row": 321
+    },
+    "filename": "C:/Users/NSDAA/CRYPTO/tests/unit/risk/test_paper_guard_source.py",
+    "fix": {
+      "applicability": "unsafe",
+      "edits": [
+        {
+          "content": "[",
+          "end_location": {
+            "column": 6,
+            "row": 316
+          },
+          "location": {
+            "column": 5,
+            "row": 316
+          }
+        },
+        {
+          "content": "]",
+          "end_location": {
+            "column": 6,
+            "row": 321
+          },
+          "location": {
+            "column": 5,
+            "row": 321
+          }
+        }
+      ],
+      "message": "Use `list` for parameter values"
+    },
+    "location": {
+      "column": 5,
+      "row": 316
+    },
+    "message": "Wrong values type in `pytest.mark.parametrize` expected `list`",
+    "name": "pytest-parametrize-values-wrong-type",
+    "noqa_row": 316,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/pytest-parametrize-values-wrong-type"
+  }
+]

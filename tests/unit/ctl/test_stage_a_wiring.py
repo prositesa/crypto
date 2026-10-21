@@ -9,7 +9,7 @@ import asyncio
 import json
 from dataclasses import dataclass, field, replace
 from decimal import Decimal
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
 import pytest
 
@@ -49,6 +49,9 @@ from trader_domain.risk_records import GENESIS_HASH
 from trader_domain.risk_replay import DecisionContextV2
 from trader_domain.risk_stats import VolQuality, clusters
 from trader_domain.venues import InstrumentKey, VenueId
+
+if TYPE_CHECKING:
+    from trader_domain.risk_inputs import FeeRates
 
 D = Decimal
 USD = ContractVenue.USD_M
@@ -398,15 +401,34 @@ def test_native_stage_a_collects_candidate_and_genuine_retained_reservation_keys
     assert account.working_entries == ()
     # Rebuild only the known synthetic evaluation fixture at this real genesis
     # epoch; no native market/clock observation is restamped or donated.
-    now = -(-account.as_of_utc_ns // NS_PER_MS) * NS_PER_MS
+    configuration = world.runtime.configuration
+    assert configuration is not None
+    activation = configuration.capture().activation
+    assert activation is not None
+    original_t = activation.final_time.activation_utc_ns
+    now = -(-max(account.as_of_utc_ns, original_t) // NS_PER_MS) * NS_PER_MS
     case = retimed_entry_case(_case(), now_utc_ns=now)
     state = next(item for item in snapshot.states if item.scope == case[3].scope)
+    fees: list[FeeRates] = []
+    for original in case[1].fees:
+        selected = configuration.fee_rates(original.key)
+        assert selected is not None
+        assert selected.as_of_utc_ns == original_t
+        fees.append(selected)
+    assert case[5].gate_policy is not None
+    policy = replace(
+        case[5],
+        paper_fee_selection=activation.payload.selection,
+        paper_fee_effective_at_utc_ns=original_t,
+        gate_policy=replace(case[5].gate_policy, fee_max_age_ns=None),
+    )
     bound = (
         case[0],
-        case[1].model_copy(update={"accounts": (account,)}),
+        case[1].model_copy(update={"accounts": (account,), "fees": tuple(fees)}),
         case[2],
         state,
-        *case[4:],
+        case[4],
+        policy,
     )
     committed = repository.commit(_unit(repository, bound))
     assert isinstance(committed, Committed)

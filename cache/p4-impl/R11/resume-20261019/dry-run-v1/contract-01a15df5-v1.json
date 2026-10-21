@@ -1,0 +1,31 @@
+{
+  "schema": "same-r11-preview-component-cache-candidate-v1",
+  "status": "CACHE_ONLY_UNADOPTED_UNTESTED_SOURCE_CANDIDATE",
+  "proposed_actual_paths": [
+    "src/trader/risk/engine.py",
+    "tests/unit/risk/test_engine_app.py",
+    "tests/architecture/rules/scope.py RiskEngine SCOPE-LATER row only",
+    "tests/architecture/test_tripwires.py corresponding actual delivered row pin only"
+  ],
+  "candidate": "engine.py",
+  "core_behavior": [
+    "Captures one repository root/read/root view before declared read-only async provider collection; packet binds original full intent, actual financial stamp and book, and root must remain identical after collection/result construction.",
+    "Provider packet contains no RiskState. Increasing path selects actual venue-scoped state from the supplied repository BookSnapshot; checks ALL retained H1 projection views with exact canonical content; pending/conflicts reject; no expiry filtering or writes.",
+    "Optional explicit DerivedInputs or retained NativeStageA graph are supplied as honest historical math inputs. Retained StageA time/timeframe/method/mappings are associated; disagreement between supplied derived graphs rejects. This component does not recompute bars or authenticate a supplied stage graph.",
+    "Unchanged Stage B forced policy dry_run=True/reservation_id=None, prior=None; kernel already independently verifies its own internal candidate. Every result is validated as public dry_run with neither executable payload. Minimal own-object reductions bypass entry operands and H1 checks.",
+    "Collection faults use exact original intent and stable internal stage for a labelled CALC_FAILURE identity hash. No invented clock, RiskInputs or successful source evidence. CancelledError/BaseException propagate; arbitrary exception text is never included.",
+    "No admission mutex, commit, audit/context/scenario persistence, lifecycle/prelude, clock refresh, source mutation, allocator or dispatch is called. Full RiskGate methods are intentionally absent."
+  ],
+  "adoption_risks_and_required_tests": [
+    "Read-only/detached provider is a declared trusted collaborator contract, not a process sandbox. A malicious callback can violate it; packet hashes do not authenticate native sources. No native positive collector is delivered by this component.",
+    "BookSnapshot is detached but its nested model objects are conventionally immutable, not a native security boundary. Provider must not mutate the supplied snapshot. Packet cannot provide a different state; root review may prefer retaining a private detached state copy before provider if ordinary accidental collaborator mutation must also be detected.",
+    "Same whole-root rejection is bounded snapshot consistency, not exchange simultaneity or continuously current time. A late answer remains a historical preview. No host clock/currentness certificate is fabricated.",
+    "API requires already schema-valid exact TradeIntent; programmer misuse/invalid intent revalidation fails before collection. Actual source/decision ordinary faults after that boundary always return a validated non-executable preview.",
+    "State projection/preludes/effective18P, native FeeSource and ages, durable recovery, entry/recheck/feasibility and native collector are not implemented. Missing policy/statistics/limits/state remain closed through unchanged kernel rules.",
+    "Meaningful adoption tests need positive economics vs original kernel; malformed/mismatch/fault packets; all reduction kinds without entry readers; retained H1/no TTL release/pending/conflicts; real root changes during provider/evaluation; cancellation propagation; zero allocations/audit/scenario/commit/state/source writes. Include unsupported StageA associations and conflicting derived graphs.",
+    "Candidate has not been imported, statically checked or tested. Root must first claim exact actual paths and sync after current gate, then independent review/static/meaningful runtime tests before any product adoption."
+  ],
+  "tracked_edits": 0,
+  "tests_run": 0,
+  "user_permission_or_product_rules_added": 0
+}

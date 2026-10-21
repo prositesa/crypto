@@ -19,7 +19,7 @@ import re
 import secrets
 import stat
 from collections.abc import Iterator
-from contextlib import contextmanager
+from contextlib import contextmanager, suppress
 from dataclasses import dataclass
 from enum import StrEnum
 from typing import Final, NoReturn, Self
@@ -34,6 +34,7 @@ ENCODED_CHECK_CHARS: Final = 6
 KEY_PREFIX: Final = "tvk1."
 CHECK_DOMAIN: Final = b"trader-vault/1/check"
 MAX_KEY_INTAKE_BYTES: Final = 1024  # LX-L6's documented 1 KiB pipe payload cap.
+_PAYLOAD_SPLIT_PARTS: Final = 3  # Two LF-terminated lines leave one final empty split part.
 _REDACTED: Final = "***"
 _NOT_COPYABLE: Final = "a VaultKey cannot be pickled or copied"
 _BASE64URL: Final = re.compile(r"[A-Za-z0-9_-]+", flags=re.ASCII)
@@ -275,7 +276,7 @@ def _parse_intake(payload: bytearray) -> KeyIntake:
         return _refused_intake(IntakeProblem.PAYLOAD_ASCII)
     lines = text.split("\n")
     if (
-        len(lines) != 3
+        len(lines) != _PAYLOAD_SPLIT_PARTS
         or lines[-1] != ""
         or not lines[0].startswith("current=")
         or not lines[1].startswith("next=")
@@ -328,7 +329,9 @@ def read_key_intake(fd: int) -> KeyIntake:
                 del chunk
         except OSError as error:
             problem = (
-                IntakeProblem.KEY_MISSING if error.errno == errno.EBADF else IntakeProblem.READ_FAILED
+                IntakeProblem.KEY_MISSING
+                if error.errno == errno.EBADF
+                else IntakeProblem.READ_FAILED
             )
             return _refused_intake(problem)
         if len(payload) == MAX_KEY_INTAKE_BYTES:
@@ -336,7 +339,5 @@ def read_key_intake(fd: int) -> KeyIntake:
         return _parse_intake(payload)
     finally:
         payload[:] = bytes(len(payload))
-        try:
+        with suppress(OSError, OverflowError, ValueError):
             os.close(fd)
-        except (OSError, OverflowError, ValueError):
-            pass

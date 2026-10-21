@@ -681,7 +681,6 @@ class InstallerTests(unittest.TestCase):
         self.assert_unpublished()
 
 
-
 def seed_previous_v1(home):
     """Explicit public historical fixture, never a claim of router ownership."""
     setup = home / "ai-setup"
@@ -696,7 +695,9 @@ def seed_previous_v1(home):
     records = json.loads(MODULE_PATH.with_name("previous-v1-records.json").read_text())
     for name, row in records.items():
         path = directory / name
-        path.write_bytes((json.dumps(row["value"], sort_keys=True, allow_nan=False) + "\n").encode())
+        path.write_bytes(
+            (json.dumps(row["value"], sort_keys=True, allow_nan=False) + "\n").encode()
+        )
         path.chmod(0o600)
     lock = directory / "lock"
     lock.write_bytes(b"")
@@ -1036,7 +1037,6 @@ class AsyncJobTests(unittest.TestCase):
         self.assertEqual(result["error"], "BlockingIOError")
         self.assertEqual(self.prepare()["status"], "JOB_FAILED")
 
-
     def test_known_process_identity_uses_exact_leader_task_metadata(self):
         pid = os.getpid()
         base = Path("/proc") / str(pid)
@@ -1077,7 +1077,6 @@ class AsyncJobTests(unittest.TestCase):
         with patch.object(Path, "read_text", read):
             with self.assertRaises(FileNotFoundError):
                 installer.process_identity(pid)
-
 
 
 @unittest.skipUnless(os.name == "posix", "fixed previous-job guards require Linux/POSIX")
@@ -1181,8 +1180,10 @@ class RecoveryDiagnosticTests(unittest.TestCase):
         self.assertEqual(self.launches, [])
 
     def test_either_existing_publication_is_preserved_and_refused(self):
-        for path in (self.home / ".local/opt" / installer.PREFIX_NAME,
-                     self.home / ".local/bin/dsh"):
+        for path in (
+            self.home / ".local/opt" / installer.PREFIX_NAME,
+            self.home / ".local/bin/dsh",
+        ):
             with self.subTest(path=path):
                 path.parent.mkdir(parents=True, exist_ok=True)
                 path.write_bytes(b"foreign publication")
@@ -1225,9 +1226,11 @@ class ProbeDiagnosticTests(unittest.TestCase):
         for mode in ("--install", "--install-staged"):
             with self.subTest(mode=mode):
                 output = io.StringIO()
-                with (patch.object(sys, "argv", ["installer", mode]),
-                      patch.object(sys, "stdout", output),
-                      patch.object(installer, "install") as install):
+                with (
+                    patch.object(sys, "argv", ["installer", mode]),
+                    patch.object(sys, "stdout", output),
+                    patch.object(installer, "install") as install,
+                ):
                     self.assertEqual(installer.main(), 1)
                 install.assert_not_called()
                 self.assertEqual(json.loads(output.getvalue())["status"], "failed")
@@ -1246,9 +1249,12 @@ class ProbeDiagnosticTests(unittest.TestCase):
                 if arguments[1:] == ["--version"]:
                     return 0, installer.VERSION.encode() + b"\n", b""
                 error = subprocess.TimeoutExpired([canary], kwargs["timeout"])
-                error._dsh_child_diagnostic = {"stage": "drain", "stdout_text": canary,
-                                               "stdout_bytes": 7,
-                                               "stdout_sha256": hashlib.sha256(b"public").hexdigest()}
+                error._dsh_child_diagnostic = {
+                    "stage": "drain",
+                    "stdout_text": canary,
+                    "stdout_bytes": 7,
+                    "stdout_sha256": hashlib.sha256(b"public").hexdigest(),
+                }
                 raise error
 
             with self.assertRaises(subprocess.TimeoutExpired):
@@ -1289,8 +1295,11 @@ class ProbeDiagnosticTests(unittest.TestCase):
         def expired(_kind):
             raise installer.DeadlineExpired("synthetic hard deadline")
 
-        fake = type("SyntheticResource", (), {"RUSAGE_SELF": 0, "RUSAGE_CHILDREN": 1,
-                                                "getrusage": staticmethod(expired)})()
+        fake = type(
+            "SyntheticResource",
+            (),
+            {"RUSAGE_SELF": 0, "RUSAGE_CHILDREN": 1, "getrusage": staticmethod(expired)},
+        )()
         with patch.dict(sys.modules, {"resource": fake}):
             with self.assertRaises(installer.DeadlineExpired):
                 installer.diagnostic_usage()
@@ -1324,9 +1333,17 @@ class ProbeDiagnosticTests(unittest.TestCase):
                 with patch.object(installer.subprocess, "Popen", ready_process):
                     with self.assertRaises(subprocess.TimeoutExpired) as caught:
                         installer.child_run(
-                            [sys.executable, "-I", "-S", "-c",
-                             "import os,time; os.close(1); os.close(2); time.sleep(10)"],
-                            cwd=Path(temporary), env={"PATH": "/usr/bin:/bin"}, timeout=0.08)
+                            [
+                                sys.executable,
+                                "-I",
+                                "-S",
+                                "-c",
+                                "import os,time; os.close(1); os.close(2); time.sleep(10)",
+                            ],
+                            cwd=Path(temporary),
+                            env={"PATH": "/usr/bin:/bin"},
+                            timeout=0.08,
+                        )
             diagnostic = caught.exception._dsh_child_diagnostic
             self.assertEqual(diagnostic["stage"], "wait")
             self.assertTrue(diagnostic["reaped"])
@@ -1340,8 +1357,12 @@ class ProbeDiagnosticTests(unittest.TestCase):
     def test_real_timeout_records_drain_origin_and_reaps_only_owned_child(self):
         with tempfile.TemporaryDirectory() as temporary:
             with self.assertRaises(subprocess.TimeoutExpired) as caught:
-                installer.child_run([sys.executable, "-I", "-S", "-c", "import time; time.sleep(10)"],
-                                    cwd=Path(temporary), env={"PATH": "/usr/bin:/bin"}, timeout=0.08)
+                installer.child_run(
+                    [sys.executable, "-I", "-S", "-c", "import time; time.sleep(10)"],
+                    cwd=Path(temporary),
+                    env={"PATH": "/usr/bin:/bin"},
+                    timeout=0.08,
+                )
         diagnostic = caught.exception._dsh_child_diagnostic
         self.assertEqual(diagnostic["stage"], "drain")
         self.assertEqual(diagnostic["timeout_seconds"], 0.08)
@@ -1354,10 +1375,14 @@ class ProbeDiagnosticTests(unittest.TestCase):
     @unittest.skipUnless(os.name == "posix", "actual owned process cleanup proof is POSIX-only")
     def test_cleanup_timeout_is_distinct_and_preserves_primary_failure_class(self):
         with tempfile.TemporaryDirectory() as temporary:
-            process = subprocess.Popen([sys.executable, "-I", "-S", "-c", "import time; time.sleep(10)"],
-                                       cwd=temporary, stdin=subprocess.DEVNULL,
-                                       stdout=subprocess.PIPE, stderr=subprocess.PIPE,
-                                       start_new_session=True)
+            process = subprocess.Popen(
+                [sys.executable, "-I", "-S", "-c", "import time; time.sleep(10)"],
+                cwd=temporary,
+                stdin=subprocess.DEVNULL,
+                stdout=subprocess.PIPE,
+                stderr=subprocess.PIPE,
+                start_new_session=True,
+            )
             original_wait = process.wait
             calls = []
 
@@ -1366,11 +1391,14 @@ class ProbeDiagnosticTests(unittest.TestCase):
                 raise subprocess.TimeoutExpired("synthetic owned cleanup", timeout)
 
             try:
-                with (patch.object(installer.subprocess, "Popen", return_value=process),
-                      patch.object(process, "wait", side_effect=cleanup_failure)):
+                with (
+                    patch.object(installer.subprocess, "Popen", return_value=process),
+                    patch.object(process, "wait", side_effect=cleanup_failure),
+                ):
                     with self.assertRaises(subprocess.TimeoutExpired) as caught:
-                        installer.child_run(["same-owned-process"], cwd=Path(temporary),
-                                            env={}, timeout=0.05)
+                        installer.child_run(
+                            ["same-owned-process"], cwd=Path(temporary), env={}, timeout=0.05
+                        )
                 diagnostic = caught.exception._dsh_child_diagnostic
                 self.assertEqual(diagnostic["stage"], "cleanup")
                 self.assertEqual(diagnostic["primary_error"], "TimeoutExpired")

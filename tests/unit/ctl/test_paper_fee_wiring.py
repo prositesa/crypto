@@ -74,16 +74,36 @@ def _configured_case(runtime: native.VirtualAccountRuntime) -> FamilyCase:
         assert selected.key == original.key
         assert selected.as_of_utc_ns == original_t
         fees.append(selected)
+    risk_selected = owner.risk_selection()
+    assert risk_selected is not None
+    # This fixture uses the original unchanged registry method. Retain its
+    # computed synthetic economics only after proving that exact prerequisite.
+    assert risk_selected.method == case[5].method
+    assert risk_selected.method.ewma_lambda.hex() == case[5].method.ewma_lambda.hex()
+    assert risk_selected.configured_limits == case[2]
     assert case[5].gate_policy is not None
+    controls = risk_selected.controls
     policy = replace(
         case[5],
+        book_terms=replace(case[5].book_terms, max_account_age_ns=controls.account_max_age_ns),
+        intent_ttl_ns=controls.intent_ttl_ns,
+        verdict_max_age_ns=controls.execution_verdict_max_age_ns,
+        max_guard_age_ns=controls.facts_max_age_ns,
+        authority_margin_ns=controls.authority_margin_ns,
+        fence_margin=controls.fence_margin,
+        funding_intervals=risk_selected.method.funding_intervals,
         paper_fee_selection=activation.payload.selection,
         paper_fee_effective_at_utc_ns=original_t,
-        gate_policy=replace(case[5].gate_policy, fee_max_age_ns=None),
+        gate_policy=replace(
+            case[5].gate_policy,
+            fee_max_age_ns=None,
+            instrument_max_age_ns=controls.instrument_max_age_ns,
+            depth_snapshot_max_age_ns=controls.depth_snapshot_max_age_ns,
+        ),
     )
     inputs = case[1].model_copy(update={"accounts": (account,), "fees": tuple(fees)})
     assert inputs.now_utc_ns >= original_t
-    return case[0], inputs, case[2], actual_state, case[4], policy
+    return case[0], inputs, risk_selected.configured_limits, actual_state, case[4], policy
 
 
 def _legacy(case: FamilyCase) -> FamilyCase:

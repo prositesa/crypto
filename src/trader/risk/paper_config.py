@@ -79,6 +79,8 @@ from trader_domain.paper_config import (
     paper_fee_model_record,
     same_paper_risk_selection,
 )
+from trader_domain.risk_book import BookTerms
+from trader_domain.risk_evaluate import EvaluationPolicy, GatePolicy
 from trader_domain.risk_inputs import FeeRates
 from trader_domain.risk_intent import RiskBook
 from trader_domain.risk_limits import LIMIT_FAMILIES, FamilyLimits, RiskLimitSet, RiskMethod
@@ -456,6 +458,9 @@ def _capture_core_guards(shells: _Shells, *, positive: bool) -> _CoreGuards:
             PaperConfigKeyOrigin,
             PaperConfigRowOrigin,
             FeeRates,
+            EvaluationPolicy,
+            GatePolicy,
+            BookTerms,
             InstrumentKey,
             ClockBracketRead,
             CompiledClockPlan,
@@ -514,6 +519,8 @@ def _capture_core_guards(shells: _Shells, *, positive: bool) -> _CoreGuards:
                     "_read_risk_selection",
                     "_check_fee_model",
                     "_fee_current",
+                    "_check_risk_model",
+                    "_risk_current",
                 )
         guards.extend((namespace, name, namespace.get(name, _NATIVE_ABSENT)) for name in names)
     module_namespace = globals()
@@ -565,6 +572,7 @@ def _capture_core_guards(shells: _Shells, *, positive: bool) -> _CoreGuards:
             "_LIMIT_MODEL_FIELDS",
             "_METHOD_MODEL_FIELDS",
             "_risk_read_model_storage",
+            "_same_context_risk_value",
             "_same_risk_native",
             "_NativeBinding",
             "_RiskSlotSnapshot",
@@ -583,6 +591,9 @@ def _capture_core_guards(shells: _Shells, *, positive: bool) -> _CoreGuards:
             "copy_paper_fee_selection",
             "paper_fee_model_record",
             "FeeRates",
+            "EvaluationPolicy",
+            "GatePolicy",
+            "BookTerms",
             "InstrumentKey",
             "require_binance_segment",
             "_RISK_CONTROL_FIELDS",
@@ -789,6 +800,28 @@ def _risk_read_model_storage(
     ):
         raise TypeError("retained risk model requires exact native field names")
     return cast("dict[str, object]", raw)
+
+
+def _same_context_risk_value(left: object, right: object) -> bool:
+    """Canonical replay preserves exact financial values, not Decimal scale.
+
+    This comparison is off-lock and limited to existing finite risk model fields.
+    Native source graph/storage/origin identity checks keep their stricter form.
+    """
+    if type(left) is not type(right):
+        return False
+    if type(left) is Decimal and type(right) is Decimal:
+        return left.is_finite() and right.is_finite() and left == right
+    for kind, names in _RISK_READ_MODEL_FIELDS:
+        if type(left) is kind:
+            mine = _risk_read_model_storage(left, kind, names)
+            theirs = _risk_read_model_storage(right, kind, names)
+            return all(_same_context_risk_value(mine[name], theirs[name]) for name in names)
+    if type(left) is tuple and type(right) is tuple:
+        return len(left) == len(right) and all(
+            _same_context_risk_value(a, b) for a, b in zip(left, right, strict=True)
+        )
+    return _same_risk_native(left, right)
 
 
 def _risk_read_model_guards(
@@ -1553,6 +1586,110 @@ class PaperConfigurationOwner:
         if not self._fee_current(root, active, slots):
             raise PaperConfigurationUnavailable("owned fee model changed during validation")
         return active, slots
+
+    @_hold_owner_core
+    def _risk_current(
+        self,
+        core_check: Callable[[_CoreGuards], bool],
+        root: _Root,
+        active: _ConfigActive,
+        slots: tuple[_RiskSlotSnapshot, ...],
+        storages: tuple[_NativeStorage, ...],
+        links: tuple[_NativeIdentityLink, ...],
+    ) -> bool:
+        """Recheck only held finite source fields and model leaves under final CAS."""
+        if not core_check(self._core_guards):
+            return False
+        try:
+            return self._fee_current(root, active, slots) and _risk_read_models_current(
+                storages, links
+            )
+        except (AttributeError, KeyError, TypeError, ValueError):
+            return False
+
+    @_hold_owner_core
+    def _check_risk_model(
+        self,
+        core_check: Callable[[_CoreGuards], bool],
+        root: _Root,
+        limits: RiskLimitSet,
+        policy: EvaluationPolicy,
+    ) -> tuple[
+        _ConfigActive,
+        tuple[_RiskSlotSnapshot, ...],
+        tuple[_NativeStorage, ...],
+        tuple[_NativeIdentityLink, ...],
+    ]:
+        """Match known configured operands; no complete native policy is produced."""
+        if not core_check(self._core_guards):
+            raise PaperConfigurationUnavailable("owned risk policy constructors changed")
+        if (
+            type(limits) is not RiskLimitSet
+            or type(policy) is not EvaluationPolicy
+            or type(policy.book_terms) is not BookTerms
+            or type(policy.gate_policy) is not GatePolicy
+        ):
+            raise PaperConfigurationUnavailable("configured policy has no exact known shape")
+        # The original getter checks both graphs and complete provenance off-lock.
+        owned = self._read_risk_selection()
+        if self._repository._capture_root() is not root:  # noqa: SLF001
+            raise PaperConfigurationUnavailable("configured risk predecessor changed")
+        current = root.books.get(self._book)
+        if current is None or type(current.virtual) is not self._shells.virtual_class:
+            raise PaperConfigurationUnavailable("configured risk book is absent")
+        active = _state(current.virtual)
+        binding = self._binding
+        if type(active) is not _ConfigActive or type(binding) is not _NativeBinding:
+            raise PaperConfigurationUnavailable("configured risk source is not active")
+        activation = active.activation
+        payload = activation.payload
+        selected = payload.risk_selection
+        slots = (
+            *_risk_slot_rows(current.virtual, self._shells.virtual_class, ("config",)),
+            *_risk_slot_rows(
+                active, _ConfigActive, ("registration", "activation", "prepared_association")
+            ),
+            *_risk_slot_rows(activation, PaperConfigActivation, ("payload",)),
+            *_risk_slot_rows(payload, PaperConfigActivationPayload, ("risk_selection",)),
+            *_risk_slot_rows(binding, _NativeBinding, ("risk_selection",)),
+            *_capture_risk_slots(selected),
+            *_capture_risk_slots(binding.risk_selection),
+        )
+        storages, links = _risk_read_model_guards(selected)
+        original_storages, original_links = _risk_read_model_guards(binding.risk_selection)
+        storages += original_storages
+        links += original_links
+        if not self._risk_current(root, active, slots, storages, links):
+            raise PaperConfigurationUnavailable("configured risk source changed")
+        if (
+            not _same_risk_native(selected, owned)
+            or not _same_risk_native(binding.risk_selection, owned)
+            or not _same_context_risk_value(limits, owned.configured_limits)
+            or not _same_context_risk_value(policy.method, owned.method)
+        ):
+            raise PaperConfigurationUnavailable(
+                "declared risk operands differ from owned configuration"
+            )
+        controls = owned.controls
+        gate_policy = policy.gate_policy
+        if gate_policy is None:
+            raise PaperConfigurationUnavailable("configured gate controls are absent")
+        pairs = (
+            (policy.intent_ttl_ns, controls.intent_ttl_ns),
+            (policy.verdict_max_age_ns, controls.execution_verdict_max_age_ns),
+            (policy.max_guard_age_ns, controls.facts_max_age_ns),
+            (policy.authority_margin_ns, controls.authority_margin_ns),
+            (policy.fence_margin, controls.fence_margin),
+            (policy.book_terms.max_account_age_ns, controls.account_max_age_ns),
+            (gate_policy.instrument_max_age_ns, controls.instrument_max_age_ns),
+            (gate_policy.depth_snapshot_max_age_ns, controls.depth_snapshot_max_age_ns),
+            (policy.funding_intervals, owned.method.funding_intervals),
+        )
+        if any(not _same_context_risk_value(actual, expected) for actual, expected in pairs):
+            raise PaperConfigurationUnavailable("declared controls differ from owned configuration")
+        if not self._risk_current(root, active, slots, storages, links):
+            raise PaperConfigurationUnavailable("configured risk source changed during matching")
+        return active, slots, storages, links
 
     @_hold_owner_core
     def fee_rates(

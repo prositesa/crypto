@@ -1,0 +1,39 @@
+{
+ "label": "R11-MODEL-FEES",
+ "head": "bcebac9d1dbd8756f92f0dba6415c750d2198fe3",
+ "verdict": "GREEN",
+ "findings": [],
+ "started_utc": "2026-10-21T13:01:09.220864+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 142940,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 10.3,
+   "tail": "{\"files\": 966, \"directories\": 114, \"skipped\": 0}",
+   "files": 966,
+   "directories": 114,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.5,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 0,
+   "seconds": 141.0,
+   "tail": "",
+   "report": {
+    "exit_status": 0,
+    "outcomes": {
+     "passed": 173
+    },
+    "deselected": 0,
+    "failures": [],
+    "skips": {}
+   }
+  }
+ }
+}

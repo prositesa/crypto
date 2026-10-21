@@ -1,0 +1,214 @@
+{
+  "schema": "same-r11-next-native-configured-policy-source-review-v1",
+  "status": "CACHE_ONLY_RECOMMENDATION_NOT_ADOPTED_NO_RUNTIME",
+  "reviewer": "/root/fee_source_review",
+  "evaluationPolicyFieldCount": 29,
+  "fieldMap": [
+    {
+      "field": "method",
+      "status": "DIRECT_SELECTED",
+      "actualSourceOrGap": "activation.payload.risk_selection.method; preserve original copied RiskMethod including canonical EWMA reconstruction semantics."
+    },
+    {
+      "field": "book_terms",
+      "status": "PARTIAL_ONLY",
+      "actualSourceOrGap": "max_account_age_ns=controls.account_max_age_ns. max_price_age_ns has registry data.max_age_ms.mark/mark_rest but is not in retained controls8. stress_moves and clusters require actual NativeStageA.derived + selected method; never fill empty graphs."
+    },
+    {
+      "field": "intent_ttl_ns",
+      "status": "DIRECT_SELECTED",
+      "actualSourceOrGap": "risk_selection.controls.intent_ttl_ns; original seconds conversion already captured."
+    },
+    {
+      "field": "verdict_max_age_ns",
+      "status": "DIRECT_SELECTED",
+      "actualSourceOrGap": "controls.execution_verdict_max_age_ns. This is distinct from method.verdict_max_age_ms used for market-quality age."
+    },
+    {
+      "field": "max_guard_age_ns",
+      "status": "DIRECT_SELECTED",
+      "actualSourceOrGap": "controls.facts_max_age_ns; documented guard-facts age only, not arbitrary operating/funding/bracket freshness."
+    },
+    {
+      "field": "authority_margin_ns",
+      "status": "DIRECT_SELECTED",
+      "actualSourceOrGap": "controls.authority_margin_ns."
+    },
+    {
+      "field": "stop_slippage_bps",
+      "status": "UNKNOWN_FROM_SELECTED_CONFIG",
+      "actualSourceOrGap": "No direct selected field/current native slippage operand. Method.slippage_k is a multiplier, not a substitute for stop slippage bps. Do not default zero."
+    },
+    {
+      "field": "entry_slippage_bps",
+      "status": "CONDITIONAL_NOT_DIRECT",
+      "actualSourceOrGap": "Selected family hard limits and native ceiling contain slippage caps, but resolving candidate family/current ceiling/cap composition is separate; do not invent a universal20bps from fixtures."
+    },
+    {
+      "field": "funding_intervals",
+      "status": "DIRECT_SELECTED",
+      "actualSourceOrGap": "risk_selection.method.funding_intervals; same method must bind StageA derived and policy."
+    },
+    {
+      "field": "funding",
+      "status": "MISSING_OBSERVED_SOURCE",
+      "actualSourceOrGap": "FundingSample requires separately observed predicted_rate+last_rate+originalT. Current mark.funding_rate alone cannot become both. Empty/zero is not a perpetual positive source."
+    },
+    {
+      "field": "live_stage",
+      "status": "NONLIVE_NOT_APPLIED",
+      "actualSourceOrGap": "PAPER/SIM base_equity ignores LIVE stage; any explicit nonlive API placeholder must be documented as nonapplicable, not an observed LIVE authorization. No LIVE policy projection here."
+    },
+    {
+      "field": "reference_equity",
+      "status": "DYNAMIC_SEPARATE",
+      "actualSourceOrGap": "Actual RiskState.ledger.reference_capital may supply R only where required; PAPER/SIM base_equity does not apply it. Never substitute initial capital for later current state."
+    },
+    {
+      "field": "gate_codes",
+      "status": "DYNAMIC_SEPARATE",
+      "actualSourceOrGap": "Additional actual closures, not a configured clear/PASS tuple. Preserve them; recompute raw gates from native observations."
+    },
+    {
+      "field": "downward_multipliers",
+      "status": "DYNAMIC_SEPARATE",
+      "actualSourceOrGap": "Kernel already computes volatility/drawdown/day/streak/resume/authority/session factors. Extra brake multiset needs its own source; empty or1 cannot certify no dynamic brakes."
+    },
+    {
+      "field": "ceiling",
+      "status": "EXISTING_NATIVE_GUARD_READ",
+      "actualSourceOrGap": "PaperGuardOwner.ceilings exists. It is unavailable after config close or a changed financial predecessor; retain original wire/hash/time. Existing capture exposes profile ceilings, so no second wrapper."
+    },
+    {
+      "field": "guard",
+      "status": "EXISTING_NATIVE_GUARD_READ",
+      "actualSourceOrGap": "PaperGuardOwner.facts exists with actual original facts/T. Do not retime or treat historical copy as current at later native admission."
+    },
+    {
+      "field": "guard_leverage",
+      "status": "MISSING_EXPLICIT_ANSWER",
+      "actualSourceOrGap": "GuardLeverageBound explicitly requires original guard.leverage_bound answer/key/bracket hash/time. No such current native owner read is delivered; exchange tier cannot stand in."
+    },
+    {
+      "field": "fence_margin",
+      "status": "DIRECT_SELECTED",
+      "actualSourceOrGap": "controls.fence_margin."
+    },
+    {
+      "field": "fast",
+      "status": "REQUEST_OPERATION_FACT",
+      "actualSourceOrGap": "Explicit collection/evaluation mode, not one of configured controls8. Must derive from actual caller operation contract; no source permission follows."
+    },
+    {
+      "field": "dry_run",
+      "status": "EXISTING_FACADE_FACT",
+      "actualSourceOrGap": "Existing RiskEngine.dry_run forces True on inputs/output, reservation_idNone and both payloadsNone, including faults/reductions."
+    },
+    {
+      "field": "reservation_id",
+      "status": "READONLY_NONAPPLICABLE",
+      "actualSourceOrGap": "Native preview must keep None and allocate zero IDs; execution allocation remains future native admission."
+    },
+    {
+      "field": "venue_terms",
+      "status": "VENUE_CONDITIONAL",
+      "actualSourceOrGap": "VenueMarginTerms are Bybit/OKX account fee/margin facts, not needed on bounded Binance preview. For other venues require actual original source; no inferred fee defaults."
+    },
+    {
+      "field": "engine_version",
+      "status": "RELEASE_METADATA",
+      "actualSourceOrGap": "Explicit build/release identity, not a config/fee fact or favorable source marker."
+    },
+    {
+      "field": "swing_price",
+      "status": "OPTIONAL_DERIVED_IF_PROVEN",
+      "actualSourceOrGap": "Closed native decision bars can produce original swing using existing algorithm when required; None remains explicit unknown, never fabricated price."
+    },
+    {
+      "field": "open_move",
+      "status": "CONDITIONAL_MISSING",
+      "actualSourceOrGap": "TradFi reopening move requires actual underlying closed/open observations; crypto can retain None under its actual conditional branch. Do not set zero for a missing required TradFi move."
+    },
+    {
+      "field": "gate_policy",
+      "status": "PARTIAL_ONLY",
+      "actualSourceOrGap": "Known instrument_max_age_ns and depth_snapshot_max_age_ns from controls; fee_max_age_ns explicitlyNone only with owned configured fee pair. operating/bracket/schedule/integrity ages are not selected by controls8; integrity_enabled has no None representation and must have an actual configured source before constructing a complete policy."
+    },
+    {
+      "field": "guard_origin",
+      "status": "EXISTING_NATIVE_GUARD_READ",
+      "actualSourceOrGap": "PaperGuardOwner.capture().activation.payload.origin retains own virtual-account hash, book and canary basis. Associate same root/financial predecessor; do not infer from public DTO equality."
+    },
+    {
+      "field": "paper_fee_selection",
+      "status": "DIRECT_SELECTED_AFTER_FEE_GATE",
+      "actualSourceOrGap": "activation.payload.selection with complete original metadata; actual fee source + final fixed-owner/same-root association, after current fee repair is independently accepted."
+    },
+    {
+      "field": "paper_fee_effective_at_utc_ns",
+      "status": "DIRECT_SELECTED_AFTER_FEE_GATE",
+      "actualSourceOrGap": "activation.final_time.activation_utc_ns original local model effect, nonfuture at evaluation; not exchange observation or numeric age renewal."
+    }
+  ],
+  "configuredLimitsAndWorkingState": {
+    "configured": "PaperRiskSelection.configured_limits is the actual original configured hard-limit operand, retaining REGISTRY_DEFAULT/USER_SET status. It is not the mutable working limit state or a completed effective policy.",
+    "working": "Current same-book RiskScope RiskState selected privately from repository; WorkingLimits risk_per_trade/daily_loss/drawdown/fast and ledger/day/trips/resume/previous losses remain actual state. Do not recreate via RiskState.start or overwrite from configured limits.",
+    "kernel": "Existing _state_codes takes min(configured daily/drawdown, state.working); _risk_budget combines selected hard caps, state working, computed brakes and guard bounds. Reuse actual kernel; no second effective-minimum arithmetic or declared allclear."
+  },
+  "gatePolicyMap": {
+    "instrument_max_age_ns": "selected.controls.instrument_max_age_ns",
+    "depth_snapshot_max_age_ns": "selected.controls.depth_snapshot_max_age_ns",
+    "fee_max_age_ns": "explicitNone MODEL SHAPE with owned selection+T; absent model/None remains closed",
+    "operating_max_age_ns": "unknown in retained8; cannot reuse guard age",
+    "bracket_max_age_ns": "unknown in retained8",
+    "schedule_max_age_ns": "unknown in retained8",
+    "integrity_enabled": "requires actual configuration/provider; False cannot be invented to bypass missing integrity",
+    "integrity_max_age_ns": "unknown in retained8"
+  },
+  "preciseSmallestNextSlice": {
+    "name": "Owned configured operands projected into existing preview composition, with explicit source closure; not another PaperConfigView or a complete RiskGate",
+    "firstBoundedDelivery": [
+      "Add an owner-private projection/check seam over the actual same-root _ConfigActive activation.payload.risk_selection plus selection/T. Reuse existing detached PaperConfigView for outward inspection; no new public currentness flag/token/DTO.",
+      "A projection may replace ONLY direct selected fields on an explicitly supplied math policy and return the existing configured RiskLimitSet separately; preserve the other explicit original operands and unknowns. This bounded projection is a config contribution, not a complete native EvaluationPolicy factory or executable source grant.",
+      "A real NativePreviewSource should compose original account/StageA/market/config facts through existing PreviewPacket/PreviewSource. If mandatory OperatingFacts/global quality/complete policy operands cannot be sourced with their original time, raise existing Unavailable and let dry_run produce its labelled collection fault; do not build a synthetic timestamped RiskInputs or fill favorable booleans/zeros.",
+      "Bind selected method consistently to StageA.method/derived.cvar_model.method and selected configured limits/known policy controls. If this component is allowed into novel native publication, extend the existing same-owner/sameRoot association to check those configured operands before finalCAS; public capture equality alone cannot mint native source authority.",
+      "Source matching/copy stays off-lock. Native final check must pin fixed original risk model storage/scalars as well as selection/control/origin pointers; reuse native model-dictionary guard machinery so a same-pointer Pydantic scalar mutation after validation cannot donate a new numeric policy. No arbitrary history traversal under lock."
+    ],
+    "candidatePaths": [
+      "src/trader/risk/paper_config.py (owned config projection/private matching, existing source seam)",
+      "src/trader/risk/memory_store.py (only if enforcing selected configured operands at same-root positive publication)",
+      "src/trader/admin/ctl/virtual_account.py (literal native guard inventories only if new helper operations need pins)",
+      "src/trader/admin/ctl/market_source.py (actual native composition root; reuse _configuration/_required_keys/_owned_map/collect_native_stage_a)",
+      "src/trader/risk/inputs.py (reuse NativeStageA; locate bounded NativePreviewSource here or existing native composition module after exact dependency review)",
+      "tests/unit/ctl/test_paper_config_wiring.py",
+      "tests/unit/ctl/test_stage_a_wiring.py",
+      "tests/unit/risk/test_engine_app.py",
+      "NEW tests/unit/ctl/test_native_preview_wiring.py if a concrete real collector is claimed"
+    ],
+    "scopeChoice": "Root should claim one cohesive config-projection/binding contribution first OR native read-only collector, after fee Linux acceptance. Do not claim both fully implemented from this memo. Domain evaluate/verify/replay, existing DTOs and full RiskGate need no speculative changes for a config-only projection."
+  },
+  "meaningfulTests": [
+    "Genuine native factory with actual nondefault configurable hard limit/control and supported method config: projected values equal actual retained originals; method.verdict age and exec.verdict age remain distinct; selected limits not WorkingLimits.",
+    "Native same-root source closes or root changes between actual capture and projection/final use: reject, no rebase, no loader/validator/clock refresh; same-book copy from another factory fails native association.",
+    "Public equal fee pair with changed method/hard limit/known control is financially re-evaluated/verified but cannot bypass actual selected-source match if native publication contribution is adopted. Preserve duplicate-first/reductions/rejections.",
+    "Late actual private selected scalar or copied model dictionary mutation must be caught by fixed native field/storage guards; all originals restored finally.",
+    "Full policy requires explicit unknown preservation: no operating age borrowed from guard facts age, no20bps/zero slippage or empty funding invented, no False integrity bypass. Missing required inputs returns labelled nonexecutable preview fault.",
+    "Native preview uses existing actual account/market/StageA/config owners and retains reservation keys from ledger; source now/T/mappings/method/derived/book terms association exact, actual private state/H1 selected by engine.",
+    "Known minimal reduction does not call entry policy/funding/guard readers; cancellation/source error/root race leave actual root, audit, H1, cash, IDs, clock refresh and observations unchanged.",
+    "Old V1 AST/old absent hashes and existing preview/fee/native oracle tests retained; no cache-path dependency in tracked tests."
+  ],
+  "notClosedByThisSlice": [
+    "18P denotes conditional preludes P01-P18, part of69=38T+4A+18P+9K actual source/temporal admission obligations; it is not18riskconfig keys and is not satisfied by projection.",
+    "Current owned account is original flat genesis plus real retained reservations, not a genuine current nonflat held-account/history producer.",
+    "PaperGuard read source intentionally becomes unavailable after financial predecessor changes; do not reopen or restamp initial guard to make a second novel reservation pass.",
+    "Funding predicted+last, operating/reconciliation/auth facts, actual guard.leverage_bound, conditional schedules/TradFi open move/integrity remain separate producer/policy gaps.",
+    "Durable RiskStore, executable evaluate/recheck/feasibility lifecycle, audit source authority and LIVE consent are not delivered by the current preview or configured model source."
+  ],
+  "historicalReconciliation": "Older engine-next-review memo predates actual dry_run/fee work and must not be reused as present absence evidence. Actual engine.py exists as read-only preview; FeeSource owner read is now implemented with Linux fee repair acceptance still pending. Existing PaperConfigView exposes selected method/limits/controls; current native quality/listing/clock owners also exist, per multiplier review. This memo maps policy operands, not an alternate whole-owner inventory.",
+  "currentFeeDependency": "Root full fee Linux acceptance first. This source-only next recommendation must not modify held current source or claim current repair/gate success.",
+  "execution": {
+    "sourceImports": false,
+    "testsRun": false,
+    "trackedWrites": false
+  }
+}

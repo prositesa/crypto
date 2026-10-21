@@ -1,0 +1,23 @@
+{
+  "schema": "same-r11-root-fee-focused-green-audit-v1",
+  "run": "R11-MODEL-FEES/run-0003",
+  "verdict": "GREEN",
+  "outcomes": {
+    "passed": 173
+  },
+  "source_freeze_sha256": "ff8eb35f12212aaa74b1fee4afa1b68818daf00fa7da57f2d0c0ce6694f3533b",
+  "source_files": 965,
+  "all_source_bytes_exact": true,
+  "raw_marker_equals_summary": true,
+  "raw": {
+    "summary.json": "fededefd7c47bb81841a213891549384e51b410e01ab0666a263521f1d1b6097",
+    "pytest-B.log": "4692685105f41def4a6e9f24e829fa9077cc3ff52b000ff804aba17ce86305eb"
+  },
+  "coverage": "3 complete ctl modules, including all28 new native controls. Retained257 successful risk cases including25 new model cases are historical union430, not single-run430. Full gate pending.",
+  "prior_red_evidence_preserved": [
+    "run-0001 257PASS/3collect",
+    "run-0002 146PASS/19FAIL"
+  ],
+  "legacy68": "Original comparison b20695e0 remains its domain-source epoch; only app/private-source+native tests delta; no repeat serializer claim.",
+  "full_R11_complete": false
+}

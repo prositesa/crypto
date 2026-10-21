@@ -1,0 +1,92 @@
+{
+  "status": "CONFIRMED_ROUTER_JOB_FAILED_BEFORE_PUBLICATION_SMOKE_CAUSE_UNRESOLVED",
+  "scope": "Independent local read-only receipt/source/timing audit; no router/provider command, retry, timeout increase, process or forwarding action by reviewer.",
+  "inputs": {
+    "install_verified_dsh.py": "fe6ef143bb4bc8df9f7eab175fa9b013b73e90b40caa0b6a2440bc0d5420bedf",
+    "router-ssh-phase-01a16039.json": "e18ecb2308196f735637a1e21684346463e19635af41f822f4dbb8e7d02430b7",
+    "observe_ssh_phase_01a16039.py": "ade3f42003bc47f5112435209d964309ed932387d21e104c03dc7b7d8a32dc14",
+    "router-v4f-post-terminal-resources-01a16039.json": "e9dbf38570e0eaa4f79e7e255a9e23f9977f9bea727db9c571d7c9e4d3e1bbfa"
+  },
+  "terminal": {
+    "error": "TimeoutExpired",
+    "install": null,
+    "install_budget_seconds": 900,
+    "job_id": "51bc48a6232e4cc1b2776b5346326a0e",
+    "operation": "install",
+    "owner": "verified-dsh-install-job-v1",
+    "phase": "vendor-version-help",
+    "phases": [
+      {
+        "elapsed_seconds": 0.0,
+        "phase": "platform"
+      },
+      {
+        "elapsed_seconds": 0.001,
+        "phase": "wheel-acquire"
+      },
+      {
+        "elapsed_seconds": 48.117,
+        "phase": "wheel-extract"
+      },
+      {
+        "elapsed_seconds": 470.791,
+        "phase": "vendor-version-help"
+      }
+    ],
+    "source_sha256": "fe6ef143bb4bc8df9f7eab175fa9b013b73e90b40caa0b6a2440bc0d5420bedf",
+    "status": "JOB_FAILED",
+    "verification": null,
+    "verification_budget_seconds": 90,
+    "wheel_sha256": "71ed869e3e9a0e3ea398521730889d2d7e154767834165f1553755818e3f2a78"
+  },
+  "proven": [
+    "Read-only status command completed over authenticated SSH. Observer32.311s is transport/status observation time, not worker install duration.",
+    "The owned terminal job binds reviewed sourcefe6ef143, pinned wheel71ed869e and job51bc48a6232e4cc1b2776b5346326a0e.",
+    "Worker passed identity/lock preflight and reached smoke. Under exact source ordering, staged copy/hash, all archive/member size/hash checks, safe extraction and ELF checks completed first.",
+    "This attempt did not return an installed receipt; independent verification never began. Source prefix/launcher publication follows successful smoke and was not reached."
+  ],
+  "phase_semantics": {
+    "phase_timestamps": "Start times, not durations or completion times.",
+    "staged_acquire_seconds": "48.116",
+    "wheel_hash_extract_ELF_seconds": "422.674",
+    "smoke_started_seconds": 470.791,
+    "version_cap_seconds": 15,
+    "headless_help_cap_seconds": 20,
+    "install_global_cap_seconds": 900,
+    "independent_check_cap_seconds": 90
+  },
+  "unresolved": [
+    "Combined phase omits partial smoke results, exception.timeout and timeout origin; cannot identify version versus headless-help.",
+    "TimeoutExpired can arise from live pipe draining, remaining-time wait or separate2s final cleanup wait; the receipt does not prove the15s version cap specifically expired.",
+    "Failure total worker elapsed time is not recorded;470.791 is not exhaustion of the900s global budget.",
+    "Source ordering is not independent filesystem absence proof. Exact prefix/launcher lstat can confirm later state without vendor execution.",
+    "Reaping/temporary-stage cleanup and resource state at failure are not directly observed."
+  ],
+  "post_terminal_resources": {
+    "receipt": "router-v4f-post-terminal-resources-01a16039.json",
+    "seconds": 0.473,
+    "first_mib_matches_local_public_wheel": true,
+    "sample_seconds": 0.002189,
+    "limit": "Post-failure load/free-space/cgroup metrics and a warm1MiB read do not measure cold executable faults, decompression/write or cleanup during failure. memory.high is cumulative without a before/after delta; no root cause is proved."
+  },
+  "minimal_next_information": {
+    "read_only_now": [
+      "Fixed job/worker/result metadata identities and exact prefix/launcher lstat; preserve existing terminal bytes.",
+      "Known worker PID state if present; fixed mount/cgroup counters with timestamp/delta where available."
+    ],
+    "future_reviewed_diagnostic_only": [
+      "Keep check label, actual cap and elapsed time, exit/signal if known, bounded output byte counts/hashes and timeout origin drain/wait/cleanup; no argv/env/account dump.",
+      "Never overwrite/relaunch the existing terminal job or infer retry permission from unchanged-file deploy skip."
+    ],
+    "reuse": "Existing post-terminal resource/mount/public sample need no repetition without a concrete new concern."
+  },
+  "not_claimed": [
+    "Router installation success",
+    "Authentication/model use",
+    "CPU/disk/network/memory root cause",
+    "Increased15/20/90/900 limits",
+    "Process kills or forwarding changes",
+    "Complete acceptance from local container success"
+  ],
+  "audit_preparation": "Initial read-only audit incorrectly selected the first smoke loop (cache directory list) for cap assertion, rejected before any report write; corrected selection to the tuple-target command loop. No candidate or remote execution occurred."
+}

@@ -511,7 +511,7 @@ def test_opaque_output_frozen_slots_and_redaction() -> None:
     assert repr(value) == str(value) == format(value, "anything") == "***"
     assert not hasattr(value, "__dict__")
     with pytest.raises(FrozenInstanceError):
-        value.nonce = b""
+        setattr(value, fields(value)[0].name, b"")
 
 
 def test_module_has_closed_imports_and_no_io_json_clock_reveal() -> None:

@@ -151,6 +151,7 @@ def open_value(subkeys: Subkeys, namespace: str, name: str, sealed: SealedValue)
             key_id, entry_aead = subkeys.key_id, subkeys.entry
             aad = _AAD_PREFIX + key_id + namespace_bytes + b"\0" + name_bytes
             stage = "CIPHERTEXT"
+            problem = "CORRUPT"
             if type(sealed) is SealedValue:
                 nonce, ciphertext = sealed.nonce, sealed.sealed
                 if (
@@ -166,13 +167,8 @@ def open_value(subkeys: Subkeys, namespace: str, name: str, sealed: SealedValue)
                     else:
                         if type(plaintext) is bytes and 1 <= len(plaintext) <= _MAX_VALUE_BYTES:
                             result = Secret(plaintext)
-                        else:
-                            problem = "CORRUPT"
-                else:
-                    problem = "CORRUPT"
-            else:
-                problem = "CORRUPT"
     except Exception as error:  # noqa: BLE001 -- No untrusted blob or foreign context escapes.
+        problem = "UNAVAILABLE"
         if stage == "NAMES" and isinstance(error, InvalidNameError):
             problem = "NAME"
     finally:

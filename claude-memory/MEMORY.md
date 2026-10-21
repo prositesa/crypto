@@ -1,4 +1,4 @@
-- [AI trader desktop app](project_ai-trader-desktop.md) - SAME parallel: combined R11 gate24071/leg GREEN/root+peer closed; native policy5 next; router DeepSeek FAILED/v5 local proof; vault cache foundations reviewed (2026-10-22)
+- [AI trader desktop app](project_ai-trader-desktop.md) - SAME parallel: combined R11 gate24071/leg GREEN/root+peer closed; native policy6 next; router DeepSeek FAILED/v5 local proof; vault cache foundations reviewed (2026-10-22)
 
 
 

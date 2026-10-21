@@ -117,8 +117,8 @@ task in parallel until usage exhaustion. Combined R11-STAGEA-MINIMUM/run0001 GRE
 at12f47ec5,24071PASS eachleg/original5failed3collect115skip+6mypy exact,zero deselect.
 Root7ee9fa89+peer1f56acb2 close all16raw fingerprints/source967/SAME2 before docs.
 Accept bounded combined nativeStageA/loopback/minimum only, not fullR11/ENTRY.
-NEXT exact5CLAIM in existingHF: paper_config.py,memory_store.py,virtual_account.py,
-test_paper_fee_wiring.py,NEWtest_native_risk_policy_binding.py. Candidate cache only;
+NEXT exact6CLAIM in existingHF: paper_config.py,memory_store.py,virtual_account.py,
+test_paper_fee_wiring.py,NEWtest_native_risk_policy_binding.py plus existing test_stage_a_wiring.py fixture. Candidate cache only;
 canonical Decimal scale mismatch caused firstRED/pytest repr OOM, financial values
 equal. Repair exactnumeric context comparison only/no tolerance/sourceguard change,
 focus/review then adopt after publishedclaim. Keep originalRED and no repeated checks.

@@ -1,11 +1,13 @@
 """Portable floor8 controls; original command-to-floor integration is deferred."""
 
 import pytest
+
 from tests.safebox.vault.support import canary
 from trader_safebox.vault.scrub import MIN_MASKED_BYTES, Masker
 from trader_safebox.vault.secret import Secret
 
 SENTENCE = "error: the value is shorter than 8 bytes; nothing was stored"
+
 
 @pytest.mark.parametrize("length", range(MIN_MASKED_BYTES))
 @pytest.mark.parametrize("character", ["e", " ", "7", "r"])

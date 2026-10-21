@@ -29,7 +29,8 @@ assert summary['label'] == freeze['label'] and summary['head'] == freeze['head']
 assert summary['image']['id'] == 'sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba'
 ledger = json.loads((root / 'scripts/linux_ledger.json').read_text())
 assert summary['ledger_sha256'] == freeze['pins']['scripts/linux_ledger.json']
-assert summary['baseline_sha256'] == freeze['pins']['scripts/linux_ledger_baseline.json']
+# The unchanged gate stores its frozen Baseline constant in linux_gate.py, not a file.
+assert summary['baseline_sha256'] == '41f3dfa99dda77dc2ccaedaa4a867903b062c316bddc6c01f3314d6caf733cdb'
 def normalized(line):
     for pattern, replacement in [(r'0x[0-9a-fA-F]+', '0x?'),
         (r'''(?:/scratch|/tmp|/var/tmp)/[^\s'"`,;:()\[\]{}]*''', '<tmp>'),

@@ -9,9 +9,11 @@ from urllib.parse import quote
 FRAGMENT_CHARS = 10
 _sequence = count()
 
+
 def canary(prefix: str = "CANARY") -> str:
     """A deterministic, synthetic value, distinct on every call; never a real credential."""
     return f"{prefix}-synthetic-{next(_sequence):032x}"
+
 
 def renderings(value: bytes | str) -> set[str]:
     """The textual forms of ``value`` that a careless message could contain."""

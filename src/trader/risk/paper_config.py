@@ -76,6 +76,7 @@ if TYPE_CHECKING:
     from typing import Concatenate
 
     from trader.risk.memory_store import MemoryRiskRepository, _Book, _OwnedClock, _Root
+    from trader.risk.paper_guard import _GuardState
     from trader.risk.virtual_account import VirtualGenesisReceipt, _OwnedVirtual
     from trader_domain.clock import Clock
 
@@ -185,14 +186,14 @@ class PaperConfigInitialResult:
     unavailable_reason: PaperConfigUnavailableReason | None
 
 
-@dataclass(frozen=True, slots=True, kw_only=True)
+@dataclass(frozen=True, slots=True, kw_only=True, repr=False)
 class _NativeIdentityLink:
     storage: dict[str, object] | MappingProxyType[str, object]
     name: str
     expected: object
 
 
-@dataclass(frozen=True, slots=True, kw_only=True)
+@dataclass(frozen=True, slots=True, kw_only=True, repr=False)
 class _NativeStorage:
     owner: object
     kind: type[object]
@@ -349,7 +350,7 @@ class _OwnerDispatch:
 class _Shells:
     root: type[_Root]
     book: type[_Book]
-    virtual: Callable[[VirtualGenesisReceipt, _ConfigState], _OwnedVirtual]
+    virtual: Callable[[VirtualGenesisReceipt, _ConfigState, _GuardState], _OwnedVirtual]
     virtual_class: type[_OwnedVirtual]
     copy_receipt: Callable[[VirtualGenesisReceipt], VirtualGenesisReceipt]
     dispatch: _OwnerDispatch
@@ -1009,7 +1010,7 @@ def _install_state(
 ) -> _Root:
     previous = root.books[book]
     virtual = cast("_OwnedVirtual", previous.virtual)
-    owned = shells.virtual(virtual.receipt, state)
+    owned = shells.virtual(virtual.receipt, state, virtual.guard)
     changed = shells.book(
         previous.revision, previous.states, previous.ledger, previous.cash_holds, owned
     )
@@ -1103,7 +1104,8 @@ class PaperConfigurationOwner:
         self._book = book
         # This explicit callable ABI is the sole planned required _OwnedVirtual extension.
         constructor = cast(
-            "Callable[[VirtualGenesisReceipt, _ConfigState], _OwnedVirtual]", _OwnedVirtual
+            "Callable[[VirtualGenesisReceipt, _ConfigState, _GuardState], _OwnedVirtual]",
+            _OwnedVirtual,
         )
         self._dispatch = _OWNER_DISPATCH_NATIVE
         self._shells = _Shells(

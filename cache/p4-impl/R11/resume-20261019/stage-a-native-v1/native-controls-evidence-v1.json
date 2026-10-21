@@ -1,0 +1,127 @@
+{
+  "before_epoch_comparison": {
+    "native-expanded-before-v4.json": [
+      "tests/unit/ctl/test_stage_a_wiring.py"
+    ],
+    "native-handler-before-v7.json": [
+      "tests/unit/ctl/test_stage_a_wiring.py"
+    ],
+    "native-positive-before-v3.json": [
+      "tests/unit/ctl/test_stage_a_wiring.py"
+    ],
+    "native-reservation-before-v5.json": [
+      "tests/unit/ctl/test_stage_a_wiring.py"
+    ]
+  },
+  "bounded_result": {
+    "basis": "run0004 passed24; sole failed reservation fixture repaired and passed run0005; added HANDLER case passed run0006",
+    "full_R11_or_ENTRY_accepted": false,
+    "single_fullgroup_26_green": false,
+    "unique_cases_covered": 26
+  },
+  "corrections": [
+    "Initial fixture omitted genuine public hub.watch(symbols), leaving native bootstrap untracked; originalrun0001and0002 RED retained.",
+    "Sole run0004 failure mixed original native account/state epoch with old synthetic decision fixture; existing retimed_entry_case builds only synthetic fixture at ceil(native genesis/ms), preserving actual native account/state/market/clock and unchanged limits.",
+    "Successful handler setter repairs its own fence. Genuine stale completion used original _close return observation plus original public SOURCE publication; proved only HANDLER closed, SOURCE/SERIES open, native series rows same identity."
+  ],
+  "executed_by": "market_control_review successor in same root claim; no git/board/source edits by this helper",
+  "latest_after_changed": [],
+  "latest_after_checked": 960,
+  "latest_before_receipt": "native-handler-before-v7.json",
+  "production_pins": {
+    "src/trader/admin/ctl/market_source.py": "3f6de276a399fd2563637d72e8bcd037c3b36ab8e2a0ef8aa16e5f2bce3793a6",
+    "src/trader/risk/inputs.py": "8ff927337d76b032a1311f9f176921b7bfa73c1b1bc7bf011654c973322a7d8e"
+  },
+  "runs": [
+    {
+      "deselected": 0,
+      "outcomes": {
+        "failed": 13,
+        "passed": 1
+      },
+      "raw": {
+        ".cache/linux-gate/R11-STAGE-A-NATIVE/run-0001/pytest-B.log": "faa518bb44bd30231669346cc2794907f1e76ab578050fef5c8a64335375f04a",
+        ".cache/linux-gate/R11-STAGE-A-NATIVE/run-0001/summary.json": "86e1c8fbf69382651bf57d7616b6e67c1f140da047a21dd2b631e5195b424414"
+      },
+      "run": "run-0001",
+      "seconds": 8.2,
+      "skips": {},
+      "verdict": "RED"
+    },
+    {
+      "deselected": 0,
+      "outcomes": {
+        "failed": 1
+      },
+      "raw": {
+        ".cache/linux-gate/R11-STAGE-A-NATIVE/run-0002/pytest-B.log": "5856d354b3de5d383d8d682d00b82a8f5b4c6602509eee33e68a42387a47bcb7",
+        ".cache/linux-gate/R11-STAGE-A-NATIVE/run-0002/summary.json": "36699bca028b45e7cff991ded3977ba3dba8782f1df6fb4b5cf232abb50c7882"
+      },
+      "run": "run-0002",
+      "seconds": 3.2,
+      "skips": {},
+      "verdict": "RED"
+    },
+    {
+      "deselected": 0,
+      "outcomes": {
+        "passed": 1
+      },
+      "raw": {
+        ".cache/linux-gate/R11-STAGE-A-NATIVE/run-0003/pytest-B.log": "2f609925583d040ad5a688df359b7bfa691850456755ac8aec794e224007dbf9",
+        ".cache/linux-gate/R11-STAGE-A-NATIVE/run-0003/summary.json": "80c6521b93cc2602575956dd90ac3d0b7f955132ff36e54b2959ee6dd6d19e87"
+      },
+      "run": "run-0003",
+      "seconds": 6.1,
+      "skips": {},
+      "verdict": "GREEN"
+    },
+    {
+      "deselected": 0,
+      "outcomes": {
+        "failed": 1,
+        "passed": 24
+      },
+      "raw": {
+        ".cache/linux-gate/R11-STAGE-A-NATIVE/run-0004/pytest-B.log": "732ee76ceb4f933c02d895a94a04eed3d7e6d790cec5b3d35ffe3dcf3da75fce",
+        ".cache/linux-gate/R11-STAGE-A-NATIVE/run-0004/summary.json": "0cfd56962c5be941b0501b16058f75385a04a2b5abffb3670908513e8b242831"
+      },
+      "run": "run-0004",
+      "seconds": 65.0,
+      "skips": {},
+      "verdict": "RED"
+    },
+    {
+      "deselected": 0,
+      "outcomes": {
+        "passed": 1
+      },
+      "raw": {
+        ".cache/linux-gate/R11-STAGE-A-NATIVE/run-0005/pytest-B.log": "eb4ba8f10cbbeba282c47df2f1550f141cf9f4101ee7a9e7359dfaf025fa6d52",
+        ".cache/linux-gate/R11-STAGE-A-NATIVE/run-0005/summary.json": "69a165ef514cb8389f9eea5787d2819f96e9b8ea3e3c4d21b808cbe13343d083"
+      },
+      "run": "run-0005",
+      "seconds": 6.4,
+      "skips": {},
+      "verdict": "GREEN"
+    },
+    {
+      "deselected": 0,
+      "outcomes": {
+        "passed": 1
+      },
+      "raw": {
+        ".cache/linux-gate/R11-STAGE-A-NATIVE/run-0006/pytest-B.log": "b9de8cb664e87e4c0d981a08d56ce9f8b286f975a8885ecc2b5da56fe4ff092d",
+        ".cache/linux-gate/R11-STAGE-A-NATIVE/run-0006/summary.json": "d4b804211d74f0ebcdfe4cc6b4617655d4e04ae37eb3009a4a07cb79d933d015"
+      },
+      "run": "run-0006",
+      "seconds": 5.6,
+      "skips": {},
+      "verdict": "GREEN"
+    }
+  ],
+  "schema": "same-r11-native-stage-a-controls-evidence-v1",
+  "source_epoch": "Exact compared BEFORE manifests for run0002/run0003/run0004/run0005/run0006: only assigned new test module differs; initial run0001 remains its own earlier production epoch.",
+  "test_path": "tests/unit/ctl/test_stage_a_wiring.py",
+  "test_sha256": "9f36bccb850ca4b8000b861cc50b55c0552e6295cc1bf2290906b7757377e98b"
+}

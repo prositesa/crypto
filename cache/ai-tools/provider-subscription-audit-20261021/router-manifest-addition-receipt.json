@@ -1,0 +1,29 @@
+{
+  "status": "one additive entry ready",
+  "name": "dsh_runtime_verified_rc2",
+  "preimage_sha256": "5801a9aa075ed7283c8f0b726e10c30a5e5be0712e7850480b6dae45ee96328a",
+  "after_sha256": "1c0c6ef72ed0f3e5dad4ec8f04b0635c8517ee6cb1327922b8d05d7e1d6f9a3f",
+  "all_existing_entries_and_settings_preserved": true,
+  "entry": {
+    "name": "dsh_runtime_verified_rc2",
+    "src": "cache/ai-tools/provider-subscription-audit-20261021/install_verified_dsh.py",
+    "dst": "/home/trader/ai-setup/install_verified_dsh.py",
+    "mode": "0644",
+    "test": {
+      "cwd": "cache/ai-tools/provider-subscription-audit-20261021",
+      "argv": [
+        "{python}",
+        "-I",
+        "-B",
+        "test_install_verified_dsh.py"
+      ]
+    },
+    "after": [
+      "/usr/local/bin/python3",
+      "-I",
+      "/home/trader/ai-setup/install_verified_dsh.py",
+      "--install"
+    ],
+    "restart": null
+  }
+}

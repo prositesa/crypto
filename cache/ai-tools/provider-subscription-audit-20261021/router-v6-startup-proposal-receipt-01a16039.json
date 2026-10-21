@@ -1,0 +1,51 @@
+{
+  "active_manifest_sha256_before_after": "4aecec18300089d89596e4a5dd37c8a2de621fb187d3d46471dadd87fd24a6a3",
+  "active_manifest_written": false,
+  "added_entry": {
+    "after": [
+      "/usr/local/bin/python3",
+      "-I",
+      "-S",
+      "-B",
+      "/home/trader/ai-setup/install_verified_dsh_v6_startup_diagnostic.py",
+      "--start-staged-install"
+    ],
+    "dst": "/home/trader/ai-setup/install_verified_dsh_v6_startup_diagnostic.py",
+    "mode": "0644",
+    "name": "dsh_runtime_verified_rc2_startup_diagnostic_v6",
+    "restart": null,
+    "src": "cache/ai-tools/provider-subscription-audit-20261021/candidates-v6-startup-v2/install_verified_dsh.py",
+    "test": {
+      "argv": [
+        "{python}",
+        "-I",
+        "-S",
+        "-B",
+        "validate_v6_startup_deploy_inputs_01a16039.py"
+      ],
+      "cwd": "cache/ai-tools/provider-subscription-audit-20261021"
+    }
+  },
+  "baseline15_sha256": "4aecec18300089d89596e4a5dd37c8a2de621fb187d3d46471dadd87fd24a6a3",
+  "evidence_pins": {
+    "count": 73,
+    "path": "v6-v2-deploy-evidence-pins-01a16039.json",
+    "sha256": "67f8316f7f06c9cd1236be9e3d68e31b7abdfea1d9b3d1a9b6a292be272ee38c"
+  },
+  "old15_and_all_settings_exact": true,
+  "precopy_suite_run_by_builder": false,
+  "proposal": {
+    "entries": 16,
+    "path": "router-v6-startup-proposed-manifest-01a16039.json",
+    "sha256": "34a623507a1b0ce13de0604f2c80d1f40b83d6093a19b95d1b66347c95b6b4d2"
+  },
+  "purpose": "version-only diagnostic; installed=false/install=null; no installed success or router cause/readiness claim",
+  "router_commands": 0,
+  "source_sha256": "6c8320e145e48349134ad668d6bce5e6c0f8708010fd55b80fa5c587a3dbce6f",
+  "statics": "Isolated E9,F/format only; no full lint/strict mypy",
+  "status": "INACTIVE_CACHE_PROPOSAL_ONLY",
+  "validator": {
+    "path": "validate_v6_startup_deploy_inputs_01a16039.py",
+    "sha256": "d9f9094fd78329d9635fcf0b5721f91c4e4790e0ccd0a7c1154da0931e8da4d8"
+  }
+}

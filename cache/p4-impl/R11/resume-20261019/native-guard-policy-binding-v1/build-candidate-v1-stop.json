@@ -1,0 +1,10 @@
+{
+  "schema": "cache-candidate-helper-stop",
+  "helper_sha256": "18cd6e664dc343ae08ae984699a6d6c67128c559cb7e44d09a4232cd11b6a41e",
+  "stage": "string precondition before any candidate writes",
+  "exception": "AssertionError: TYPE_CHECKING import prefix matched runtime __init__ import too (2)",
+  "source_changes": false,
+  "candidate_directory_created": false,
+  "fix": "match full TYPE_CHECKING import stanza only",
+  "successor": "build_candidate_v2.py"
+}

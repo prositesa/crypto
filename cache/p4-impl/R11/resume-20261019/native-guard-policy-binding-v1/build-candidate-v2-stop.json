@@ -1,0 +1,10 @@
+{
+  "schema": "cache-candidate-helper-stop",
+  "helper_sha256": "03157e4ef3ae3529a81c8158d1ed3e2251653cf9271b0266bfcbd39123f45e8c",
+  "stage": "native inventory string precondition before any candidate writes",
+  "exception": "AssertionError: _publish_initial inventory prefix matched config and guard (2)",
+  "source_changes": false,
+  "candidate_directory_created": false,
+  "fix": "match guard inventory adjacent to GuardOrigin only",
+  "successor": "build_candidate_v3.py"
+}

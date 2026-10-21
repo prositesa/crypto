@@ -1,0 +1,184 @@
+{
+  "schema": "mistral-vibe-independent-subscription-auth-audit-v1",
+  "reviewer": "/root/fee_source_review",
+  "as_of": "2026-10-21",
+  "scope": "Official public documentation and pinned official source only. No package download/install or CLI execution, account sign-in, credential/profile/transcript access, model request, router change, tracked-source or shared-doc/memory edits.",
+  "decision": {
+    "subscription_browser_login_supported": true,
+    "no_manual_API_key_typing_supported": true,
+    "no_API_key_credential_used_or_provisioned": false,
+    "strict_user_no_key_rule_satisfied": false,
+    "eligible_future_brain_under_current_rule": false,
+    "reason": "Browser sign-in exchanges the completed login for an API key and persists that key. Headless operation and ARM64 distribution do not remove this credential mechanism."
+  },
+  "pinned_release": {
+    "version": "3.0.1",
+    "tag": "v3.0.1",
+    "commit": "dd2c04ce717c417731ab89c333cd0a72541e33ba",
+    "published_at": "2026-10-20T13:55:39Z",
+    "prerelease": false,
+    "release_url": "https://github.com/mistralai/mistral-vibe/releases/tag/v3.0.1",
+    "release_metadata_url": "https://api.github.com/repos/mistralai/mistral-vibe/releases/tags/v3.0.1",
+    "note": "Official latest resolves to3.0.1 as reviewed;3.0.0 was published Oct19 and alone required Python3.14.3.0.1 restores GIL-enabled Python>=3.12."
+  },
+  "eligibility_and_billing": {
+    "historical_official_announcement": {
+      "date": "2026-01-27",
+      "url": "https://mistral.ai/news/mistral-vibe-2-0/",
+      "fact": "Vibe2.0 was explicitly offered through Le Chat Pro and Team, with included usage and optional pay-as-you-go beyond it."
+    },
+    "current_official_setup": {
+      "url": "https://docs.mistral.ai/vibe/code/cli/install-setup",
+      "fact": "Launch browser signs in with the Mistral account and uses its plan; usage/rate limits and pay-as-you-go depend on the plan. The wizard also accepts API keys."
+    },
+    "current_plan_semantics": {
+      "url": "https://docs.mistral.ai/admin/billing-usage/subscriptions",
+      "fact": "Current global plans include Free mode, Pro, Education, Team and Enterprise; monthly allowance is shared across Studio/API/Vibe Code and consumed first. With pay-as-you-go enabled, further usage draws prepaid credits; otherwise access can stop.",
+      "boundary": "No individual account, subscription, allowance, workspace eligibility or pay-as-you-go settings were checked. No exact quota or unlimited-use promise."
+    },
+    "naming": {
+      "url": "https://help.mistral.ai/en/articles/682992-le-chat-is-now-vibe",
+      "fact": "Official Aug12 notice says Le Chat became Vibe; existing account/plan moves with it."
+    }
+  },
+  "exact_auth_trace": [
+    {
+      "source": "https://github.com/mistralai/mistral-vibe/blob/dd2c04ce717c417731ab89c333cd0a72541e33ba/vibe/cli-rust/src/setup/auth/sign_in_gateway.rs#L172",
+      "fact": "Current Rust gateway creates a PKCE sign-in process, polls completion, then POSTs /vibe/sign-in/{process_id}/exchange with exchange token and verifier. Successful exchange requires payload.api_key; absence is MissingApiKey."
+    },
+    {
+      "source": "https://github.com/mistralai/mistral-vibe/blob/dd2c04ce717c417731ab89c333cd0a72541e33ba/vibe/cli-rust/src/setup/auth/sign_in_flow.rs#L56",
+      "fact": "Rust flow receives the API key from exchange and emits Completed containing api_key."
+    },
+    {
+      "source": "https://github.com/mistralai/mistral-vibe/blob/dd2c04ce717c417731ab89c333cd0a72541e33ba/vibe/cli-rust/src/setup/wizard/sign_in.rs#L47",
+      "fact": "Wizard turns Completed into SubmitApiKey."
+    },
+    {
+      "source": "https://github.com/mistralai/mistral-vibe/blob/dd2c04ce717c417731ab89c333cd0a72541e33ba/vibe/cli-rust/src/setup/wizard/actions.rs#L124",
+      "fact": "SubmitApiKey calls setup/store-credential through the app-server RPC."
+    },
+    {
+      "source": "https://github.com/mistralai/mistral-vibe/blob/dd2c04ce717c417731ab89c333cd0a72541e33ba/vibe/app_server/_setup.py#L112",
+      "fact": "App-server setup/store-credential passes the returned key to persist_api_key."
+    },
+    {
+      "source": "https://github.com/mistralai/mistral-vibe/blob/dd2c04ce717c417731ab89c333cd0a72541e33ba/vibe/setup/auth/api_key_persistence.py#L224",
+      "fact": "Persistence puts the key in the process provider environment, then OS keyring, falling back to an owner-only .vibe/.env file if keyring fails."
+    }
+  ],
+  "auth_qualification": "Public client code proves an API-key credential is required and persisted after browser exchange. Server implementation is not inspected, so fresh creation on every login versus reuse/provisioning is not asserted. Neither interpretation satisfies a rule prohibiting API keys, including automatically generated ones. No login endpoint was invoked by this review.",
+  "source_pins": [
+    {
+      "path": "vibe/cli-rust/src/setup/auth/sign_in_gateway.rs",
+      "git_blob_sha": "4ca18605aa98d0ab60e59dc46a463b4507befba6",
+      "url": "https://github.com/mistralai/mistral-vibe/blob/dd2c04ce717c417731ab89c333cd0a72541e33ba/vibe/cli-rust/src/setup/auth/sign_in_gateway.rs",
+      "relevant_lines": [
+        172,
+        202
+      ]
+    },
+    {
+      "path": "vibe/cli-rust/src/setup/auth/sign_in_flow.rs",
+      "git_blob_sha": "5704145f5f8753be0c42d1e39bf18b370f38a5b1",
+      "url": "https://github.com/mistralai/mistral-vibe/blob/dd2c04ce717c417731ab89c333cd0a72541e33ba/vibe/cli-rust/src/setup/auth/sign_in_flow.rs",
+      "relevant_lines": [
+        65
+      ]
+    },
+    {
+      "path": "vibe/cli-rust/src/setup/wizard/sign_in.rs",
+      "git_blob_sha": "2cd2222ca69c76fd7d874a2a897f597d6bdc529a",
+      "url": "https://github.com/mistralai/mistral-vibe/blob/dd2c04ce717c417731ab89c333cd0a72541e33ba/vibe/cli-rust/src/setup/wizard/sign_in.rs",
+      "relevant_lines": [
+        47
+      ]
+    },
+    {
+      "path": "vibe/cli-rust/src/setup/wizard/actions.rs",
+      "git_blob_sha": "d88784c5ad53c4e458fdab1d5ff08d32053e6a26",
+      "url": "https://github.com/mistralai/mistral-vibe/blob/dd2c04ce717c417731ab89c333cd0a72541e33ba/vibe/cli-rust/src/setup/wizard/actions.rs",
+      "relevant_lines": [
+        117,
+        124,
+        132
+      ]
+    },
+    {
+      "path": "vibe/app_server/_setup.py",
+      "git_blob_sha": "15937d1496962f1a5899aa5bc139cfd24c836ff8",
+      "url": "https://github.com/mistralai/mistral-vibe/blob/dd2c04ce717c417731ab89c333cd0a72541e33ba/vibe/app_server/_setup.py",
+      "relevant_lines": [
+        112
+      ]
+    },
+    {
+      "path": "vibe/setup/auth/api_key_persistence.py",
+      "git_blob_sha": "bafdc31384218c7b70254db728b61a8882f45bf6",
+      "url": "https://github.com/mistralai/mistral-vibe/blob/dd2c04ce717c417731ab89c333cd0a72541e33ba/vibe/setup/auth/api_key_persistence.py",
+      "relevant_lines": [
+        32,
+        224,
+        240,
+        243
+      ]
+    }
+  ],
+  "supplementary_auth_source": {
+    "url": "https://github.com/mistralai/mistral-vibe/blob/dd2c04ce717c417731ab89c333cd0a72541e33ba/vibe/setup/auth/http_browser_sign_in_gateway.py",
+    "git_blob_sha": "6a85afd2be17f601f234ffafcf010c2f949c9a30",
+    "fact": "Python gateway independently also requires exchange.api_key and recognizes workspace API-key-creation denial; this is supporting evidence rather than substitution for current Rust path."
+  },
+  "headless": {
+    "supported_by_official_docs": true,
+    "source": "https://github.com/mistralai/mistral-vibe/blob/dd2c04ce717c417731ab89c333cd0a72541e33ba/README.md#programmatic-mode",
+    "git_blob_sha": "acca4fc2c494b0ea809547216f4b1dcb9f7cdca1",
+    "prompt_flags": [
+      "-p",
+      "--prompt",
+      "--prompt-file"
+    ],
+    "stdin": "-p with no text reads the prompt from stdin.",
+    "outputs": {
+      "--output json": "All session messages at run end.",
+      "--output streaming": "Newline-delimited JSON messages.",
+      "--output-dir": "Exports export.json and a session journal."
+    },
+    "limits": [
+      "--max-turns",
+      "--max-tokens",
+      "--max-price",
+      "--time-limit"
+    ],
+    "boundary": "Programmatic mode consumes configured credentials; it is not a keyless alternate authentication route. No headless run was executed."
+  },
+  "linux_arm64": {
+    "published_official_artifact": true,
+    "source": "https://pypi.org/project/mistral-vibe/3.0.1/#files",
+    "filename": "mistral_vibe-3.0.1-cp312-abi3-manylinux_2_28_aarch64.whl",
+    "sha256": "aa4f42b44911b198555699e148f8e42c33703eee7f7af40f09d8e1f749486041",
+    "displayed_size": "64.5 MB",
+    "upload_date": "2026-10-20",
+    "tags": "CPython3.12 abi3; Linuxglibc2.28+ ARM64",
+    "python_requirement": "GIL-enabled Python3.12 or newer.",
+    "provenance": "PyPI Trusted Publishing attestation binds published wheel checksum to official repository commit dd2c04ce717c417731ab89c333cd0a72541e33ba.",
+    "boundary": "Published compatibility tags/provenance only. No wheel download, binary inspection, dependency install, router/runtime or authentication test."
+  },
+  "table_row_recommendation": {
+    "provider": "Mistral Vibe official CLI",
+    "account_subscription": "Yes: browser login with eligible account plan; Pro/Team officially documented.",
+    "headless": "Yes: -p/--prompt and JSON/NDJSON output.",
+    "linux_arm64": "Yes: official3.0.1 manylinux_2_28_aarch64 wheel exists.",
+    "strict_no_API_key": "No: browser sign-in returns and stores an API key.",
+    "future_brain": "Exclude under the present strict no-key rule; do not mark as an accepted subscription-only/keyless route."
+  },
+  "untested": [
+    "Any actual account entitlement/sign-in",
+    "Fresh key creation versus reuse on the private server",
+    "Actual free allowance or plan limits",
+    "Successful headless model response",
+    "Router binary/dependency execution",
+    "Future-brain integration"
+  ],
+  "conclusion": "Account/plan-based sign-in and headlessARM64 support are real; keyless authentication is not supported by this reviewed official route. No installation/account/router work performed."
+}

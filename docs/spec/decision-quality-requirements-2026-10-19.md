@@ -736,3 +736,28 @@ explains how ongoing costs reduce capital available to compound. The original
 models the tradeoff between impact, execution urgency and risk under explicit assumptions;
 it supports treating capacity separately, not a universal formula for crypto fills.
 Neither source validates this system's edge, a particular capital size or a future return.
+
+
+### 2026-10-21 — Condensed follow-up and mandatory e-mail
+
+The user's latest twelve-topic list reuses the existing remedies, with no new architecture:
+1→Cmp1/Cmp11;2→Cmp2; the unnumbered no-2FA/resting-entry/off-device-alert sentence→B2/A2/B3/Cmp3/Cmp9;
+4→Cmp2/Cmp3/C7;5→Cmp5/C1/C4;6→Cmp4/C2;7→Cmp6/C6;8→Cmp8;
+9→Cmp7/C5/Cmp12;10→Cmp9/A2;11→Cmp10/C8/D13;12→Cmp11/Cmp12.
+The unnumbered sentence is not silently assigned a missing number. Original Cmp12
+business viability remains; no guarantee, trade quota, arbitrary return target or new
+launch gate follows from this restatement.
+
+The user explicitly reaffirmed: «ايوه تنبيهات ايميل لابد منها». E-MAIL is mandatory
+in the completed Linux product and supersedes the earlier Telegram proposal and
+RD-Q-44 PC-only restriction. Current source has no SMTP/Telegram notification sender;
+safe-box egress allowance and deferred heartbeat/configuration keys are foundations,
+not delivery. Existing three notification-key source strings and SECURITY's old PC-only
+wording are stale provenance; correct them without turning on an unconfigured channel,
+changing key schemas/defaults, adding another consent gate or claiming a sender exists.
+The existing P17/safe-box path must verify configured critical notices, visible failure,
+bounded retry and independent off-router outage detection. Queued/provider-accepted/
+delivery-confirmed or unknown states stay distinct; never claim guaranteed inbox arrival.
+Email is not an external tamper-proof audit anchor. No secret enters a notification.
+Do not wait for e-mail success before urgent protective action. This audit sends no mail
+and creates no external account; actual setup/delivery remains explicit unfinished work.

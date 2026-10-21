@@ -505,3 +505,20 @@ counterfactual, not booked PnL; higher capital does not prove execution capacity
 GREEN does not promise positive growth. Exact twelve-item traceability and acceptance
 cases are added to the existing decision-quality file in the same commit. All future
 runtime work retains its actual owner and unaccepted status.
+
+
+## 2026-10-21 — E-mail alerts are mandatory
+
+المستخدم: «ايوه تنبيهات ايميل لابد منها».
+E-mail notification is mandatory in the completed Linux product. This reaffirms the
+later E-MAIL decision that replaced Telegram, superseding historical RD-Q-44 PC-only
+notification restrictions. It does not claim a working sender today. Finish the existing
+P17/safe-box notification path, configured destination and protected credentials, tested
+critical fault/stop/protection/recovery notices, visible send failures and bounded retry
+without leaking secrets. Queueing, provider acceptance and confirmed delivery are
+different states; no unsupported inbox-delivery guarantee. A stopped/offline router
+cannot send its own alert: the existing independent external heartbeat/outage path also
+needs configuration and verification. No extra second factor, manual launch approval,
+Paper wait or recurring operator confirmation is added. Keep protective actions working
+when notification fails. Disabled/unconfigured legacy notification defaults are not
+permission to omit this mandatory feature from the completed product.

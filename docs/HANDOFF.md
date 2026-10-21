@@ -64,6 +64,17 @@ commit. History stays in git; this file says only what is true now.
   `.cache/ai-tools/provider-subscription-audit-20261021/`. No credential/account action,
   router deployment or R11-source scope is claimed. Reuse existing providers and evidence,
   distinguish OAuth account grants from automatically generated API keys and paid-plan keys.
+  User then explicitly authorizes installing the VERIFIED official keyless tools on the
+  router now, leaving human sign-in for later, using the same normal tool/deploy mechanism.
+  Exact added implementation scope: cache install_verified_dsh.py and its focused tests/
+  evidence in the audit folder, ADDITIVE entries only in .cache/sync-router/manifest.json,
+  matching existing ai-tools launcher/setup paths, plus existing research/decision/handoff
+  and brain-plan notes. Preserve existing Grok install/account; verify before replacement.
+  DeepSeek0.2.1rc2 official runtime may be staged/tested without account or paid use; install
+  only through sync deploy with pinned public bytes, pre-copy tests and transactional
+  self-check/rollback. No root SSH-forwarding change, login/credential read, model call,
+  production brain enable, R11 edit or LIVE action. Qwen/Mistral fail the current no-key
+  condition unless a matching new official route is proved; do not install API-key routes.
 
 - 2026-10-21 SAME checkout/Codex01a15df5/win-naji: DeepSeek bounded account/router audit
   checkpoint. User opts in ONLY to existing FREE account allowance/bonus, with official
@@ -3703,7 +3714,7 @@ also answers U-KR-4 and half of U-KR-1).
 
 | Task | Machine | State |
 |---|---|---|
-| Official provider account/subscription login and future-brain audit (2026-10-21 user requests) | laptop win-naji, Codex session 01a15df5-6257-7fc3-afe6-b80353d44d12 | ACTIVE follow-up: verify Grok/Qwen/Mistral claims in `.cache/ai-tools/provider-subscription-audit-20261021/`, add only matching official no-key routes to existing future plan. DeepSeek bounded ARM64/offline/account-refusal evidence retained in `dsh-account-router-20261021/`; actual router/login/free grant still PENDING, FREE-ONLY/NO API key. No router deployment or R11 source claim change. |
+| Official provider account/subscription login and future-brain audit (2026-10-21 user requests) | laptop win-naji, Codex session 01a15df5-6257-7fc3-afe6-b80353d44d12 | ACTIVE authorized install follow-up: only verified official keyless tools, leave human sign-in later. Exact cache installer/tests/evidence + additive sync-router manifest entries + existing docs/plans claimed above. Preserve/reuse Grok; pinned DeepSeek install only via tested sync deploy/rollback, FREE-ONLY for future account use. Qwen/Mistral excluded if keys required. No login/root forwarding/model call/production enable/R11 source change. |
 | three-way sync, handoff docs, merge check | laptop win-naji, Codex successor 01a15a21-a1e7-7a20-af71-fa75846e9445 | SAME-task bounded scanner continuity repair +5path R11 gate hygiene GREEN SYNC-OPENAI-BOUNDARY/run-0002;174Linux sync/16new Windows sync/139affected Windows PASS; filter3 full rescan and normalSYNC0 done; exact63/63 originalrisk +58/58 maintenanceSAFE selected publication COMPLETE incl6cache+SAME2; rawWindowsXML localblocked positivefixture names, exactoutcome derivativepublished; same-task continuity maintenance DONE. Original RED/INFRA preserved; no ledger edits. Earlier three-way work DONE. |
 | MERGE-1 reviews (both-sides, hazards, mutation) on `697b659` | cloud `cloud-funny-noether` | DONE (`d810992`) |
 | Phase 4 R5, R6, R7, then the chunk A reviews (A-limits, A-math, A-mutation) | laptop `win-naji` (claimed 2026-10-18: R7, then the reviews; router NOT touched, the Kraken deploy is with the user and the cloud) | R5 DONE (`64dbea0`, gate GREEN run-0003), R6 DONE (`620bfb3`, gate GREEN run-0001); R7 DONE (`43047c0`, `risk_book.py`, 63 tests, 16 of 16 mutants, gate GREEN P4-R7 run-0001); A-limits review DONE (1 major F1: L0 `RiskLimitSet` accepts contradictory sets; minors F2 status not covered by the record hash, F3 `RiskLimitSetRecord` hash field unchecked, F4 effectively unlimited values accepted = user's choice); F1-F3 FIXED (`c6356bf`, gate GREEN P4-AFIX); A-math (9 findings: F1 stop 1.5 x ATR and swing per AMENDMENT 6, F2 averaging down by a LIMIT ADD, F3 COIN-M exit fee, F4 FHS z floor dropped per plan, F5/F6 pool and total-stress rows leverage-free, F7/F8 two property tests red at random = real defects in liquidation_price and the CVaR bisection) and A-mutation (115 mutants, 23 survivors) DONE and all fixed (gate GREEN P4-AMFIX; 32 of 34 re-run mutants killed, 2 argued equivalent). CHUNK A DONE. Open for R9: choose_leverage's position-stress term leaves out the taker fee and an ADD's held stress (cap_headroom includes them); F6 chose leverage-free rows (conservative), the alternative is feeding stress/pool room into choose_leverage. Not done: arm64 leg (not required by the plan's laws for risk math) |

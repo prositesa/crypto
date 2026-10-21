@@ -1,0 +1,22 @@
+{
+  "started_utc": "2026-10-21T18:48:00.156661+00:00",
+  "image": "trader-linux-test-arm64:844f8d0b8a3b",
+  "image_id": "sha256:6be338f89ab4a3dff7328ad516db6cceb970f0dbf5c1e407f4ddb125bf79445e",
+  "architecture": "arm64",
+  "execution": "local Docker ARM64 emulation; NOT actual router",
+  "network": "none",
+  "credentials_mounted": false,
+  "model_calls": 0,
+  "steps": [
+    {
+      "name": "version",
+      "args": [
+        "--version"
+      ],
+      "exit": 0,
+      "seconds": 13.598,
+      "stdout_file": "version.stdout.txt",
+      "stderr_file": "version.stderr.txt"
+    }
+  ]
+}

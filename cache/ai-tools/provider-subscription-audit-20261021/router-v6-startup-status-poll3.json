@@ -1,0 +1,461 @@
+{
+  "account_files_read": false,
+  "combined_capture_cap_bytes": 32768,
+  "exit": 0,
+  "job_launch_performed": false,
+  "model_calls": 0,
+  "overflow_sentinel_bytes": 1,
+  "purpose": "startup-diagnostic/version only; no installed success inferred",
+  "raw_stderr_saved": false,
+  "remote_timeout_seconds": 5,
+  "result": {
+    "diagnostic": null,
+    "error": "TimeoutExpired",
+    "install": null,
+    "install_budget_seconds": 900,
+    "installed": false,
+    "job_id": "afae0fdc9dc141bfa5d435dc7fc0333f",
+    "operation": "diagnostic",
+    "owner": "verified-dsh-startup-diagnostic-job-v6-v1",
+    "phase": "vendor-version",
+    "phases": [
+      {
+        "elapsed_seconds": 0.0,
+        "phase": "recovery-preconditions"
+      },
+      {
+        "elapsed_seconds": 0.003,
+        "phase": "platform"
+      },
+      {
+        "elapsed_seconds": 0.004,
+        "phase": "wheel-acquire"
+      },
+      {
+        "elapsed_seconds": 0.385,
+        "phase": "wheel-extract"
+      },
+      {
+        "elapsed_seconds": 442.774,
+        "phase": "vendor-version"
+      }
+    ],
+    "probe_diagnostics": [
+      {
+        "cap_seconds": 15,
+        "check": "version",
+        "child": {
+          "cleanup_error": null,
+          "elapsed_seconds": 15.005,
+          "primary_error": "TimeoutExpired",
+          "reaped": true,
+          "returncode": -9,
+          "stage": "drain",
+          "stderr_bytes": 0,
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "stdout_bytes": 0,
+          "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "timeout_seconds": 15
+        },
+        "effective_timeout_seconds": 15,
+        "elapsed_seconds": 15.005,
+        "error": "TimeoutExpired",
+        "resources_after": {
+          "available": true,
+          "counters": {
+            "children": {
+              "ru_inblock": 0,
+              "ru_majflt": 0,
+              "ru_maxrss": 41968,
+              "ru_minflt": 1764,
+              "ru_nivcsw": 9,
+              "ru_nvcsw": 21,
+              "ru_oublock": 0,
+              "ru_stime": 0.035636,
+              "ru_utime": 0.0
+            },
+            "self": {
+              "ru_inblock": 0,
+              "ru_majflt": 0,
+              "ru_maxrss": 41968,
+              "ru_minflt": 41115,
+              "ru_nivcsw": 340,
+              "ru_nvcsw": 524,
+              "ru_oublock": 0,
+              "ru_stime": 1.73675,
+              "ru_utime": 3.624018
+            }
+          }
+        },
+        "resources_before": {
+          "available": true,
+          "counters": {
+            "children": {
+              "ru_inblock": 0,
+              "ru_majflt": 0,
+              "ru_maxrss": 0,
+              "ru_minflt": 0,
+              "ru_nivcsw": 0,
+              "ru_nvcsw": 0,
+              "ru_oublock": 0,
+              "ru_stime": 0.0,
+              "ru_utime": 0.0
+            },
+            "self": {
+              "ru_inblock": 0,
+              "ru_majflt": 0,
+              "ru_maxrss": 41968,
+              "ru_minflt": 41114,
+              "ru_nivcsw": 340,
+              "ru_nvcsw": 221,
+              "ru_oublock": 0,
+              "ru_stime": 1.726455,
+              "ru_utime": 3.615128
+            }
+          }
+        },
+        "samples": [
+          {
+            "available": true,
+            "boot_id": "a7c0ecc6-ddde-46d3-a545-c2ca7c480ce9",
+            "clock_ticks_per_second": 100,
+            "counter_scope": "observed-thread-only",
+            "directory_entries_examined": 1,
+            "directory_partial": false,
+            "elapsed_seconds": 0.001,
+            "pid": 18781,
+            "reported_threads": 1,
+            "slot": 0,
+            "start_ticks": 42534648,
+            "threads": [
+              {
+                "major_faults": 0,
+                "minor_faults": 43,
+                "pgid": 18781,
+                "reported_threads": 1,
+                "sid": 18781,
+                "start_ticks": 42534648,
+                "state": "R",
+                "syscall": "RUNNING",
+                "system_ticks": 0,
+                "tid": 18781,
+                "user_ticks": 0,
+                "wchan": "ZERO"
+              }
+            ],
+            "threads_partial": false,
+            "uid": 1000
+          },
+          {
+            "available": true,
+            "boot_id": "a7c0ecc6-ddde-46d3-a545-c2ca7c480ce9",
+            "clock_ticks_per_second": 100,
+            "counter_scope": "observed-thread-only",
+            "directory_entries_examined": 5,
+            "directory_partial": true,
+            "elapsed_seconds": 1.004,
+            "pid": 18781,
+            "reported_threads": 6,
+            "slot": 1,
+            "start_ticks": 42534648,
+            "threads": [
+              {
+                "major_faults": 0,
+                "minor_faults": 1242,
+                "pgid": 18781,
+                "reported_threads": 6,
+                "sid": 18781,
+                "start_ticks": 42534648,
+                "state": "D",
+                "syscall": -1,
+                "system_ticks": 2,
+                "tid": 18781,
+                "user_ticks": 0,
+                "wchan": "OTHER"
+              },
+              {
+                "major_faults": 0,
+                "minor_faults": 3,
+                "pgid": 18781,
+                "reported_threads": 6,
+                "sid": 18781,
+                "start_ticks": 42534649,
+                "state": "S",
+                "syscall": 22,
+                "system_ticks": 0,
+                "tid": 18782,
+                "user_ticks": 0,
+                "wchan": "OTHER"
+              },
+              {
+                "major_faults": 0,
+                "minor_faults": 1,
+                "pgid": 18781,
+                "reported_threads": 6,
+                "sid": 18781,
+                "start_ticks": 42534649,
+                "state": "S",
+                "syscall": 98,
+                "system_ticks": 0,
+                "tid": 18783,
+                "user_ticks": 0,
+                "wchan": "OTHER"
+              },
+              {
+                "major_faults": 0,
+                "minor_faults": 1,
+                "pgid": 18781,
+                "reported_threads": 6,
+                "sid": 18781,
+                "start_ticks": 42534649,
+                "state": "S",
+                "syscall": 98,
+                "system_ticks": 0,
+                "tid": 18784,
+                "user_ticks": 0,
+                "wchan": "OTHER"
+              }
+            ],
+            "threads_partial": true,
+            "uid": 1000
+          },
+          {
+            "available": true,
+            "boot_id": "a7c0ecc6-ddde-46d3-a545-c2ca7c480ce9",
+            "clock_ticks_per_second": 100,
+            "counter_scope": "observed-thread-only",
+            "directory_entries_examined": 5,
+            "directory_partial": true,
+            "elapsed_seconds": 3.009,
+            "pid": 18781,
+            "reported_threads": 6,
+            "slot": 3,
+            "start_ticks": 42534648,
+            "threads": [
+              {
+                "major_faults": 0,
+                "minor_faults": 1339,
+                "pgid": 18781,
+                "reported_threads": 6,
+                "sid": 18781,
+                "start_ticks": 42534648,
+                "state": "D",
+                "syscall": -1,
+                "system_ticks": 2,
+                "tid": 18781,
+                "user_ticks": 0,
+                "wchan": "OTHER"
+              },
+              {
+                "major_faults": 0,
+                "minor_faults": 3,
+                "pgid": 18781,
+                "reported_threads": 6,
+                "sid": 18781,
+                "start_ticks": 42534649,
+                "state": "S",
+                "syscall": 22,
+                "system_ticks": 0,
+                "tid": 18782,
+                "user_ticks": 0,
+                "wchan": "OTHER"
+              },
+              {
+                "major_faults": 0,
+                "minor_faults": 1,
+                "pgid": 18781,
+                "reported_threads": 6,
+                "sid": 18781,
+                "start_ticks": 42534649,
+                "state": "S",
+                "syscall": 98,
+                "system_ticks": 0,
+                "tid": 18783,
+                "user_ticks": 0,
+                "wchan": "OTHER"
+              },
+              {
+                "major_faults": 0,
+                "minor_faults": 1,
+                "pgid": 18781,
+                "reported_threads": 6,
+                "sid": 18781,
+                "start_ticks": 42534649,
+                "state": "S",
+                "syscall": 98,
+                "system_ticks": 0,
+                "tid": 18784,
+                "user_ticks": 0,
+                "wchan": "OTHER"
+              }
+            ],
+            "threads_partial": true,
+            "uid": 1000
+          },
+          {
+            "available": true,
+            "boot_id": "a7c0ecc6-ddde-46d3-a545-c2ca7c480ce9",
+            "clock_ticks_per_second": 100,
+            "counter_scope": "observed-thread-only",
+            "directory_entries_examined": 5,
+            "directory_partial": true,
+            "elapsed_seconds": 7.017,
+            "pid": 18781,
+            "reported_threads": 6,
+            "slot": 7,
+            "start_ticks": 42534648,
+            "threads": [
+              {
+                "major_faults": 0,
+                "minor_faults": 1399,
+                "pgid": 18781,
+                "reported_threads": 6,
+                "sid": 18781,
+                "start_ticks": 42534648,
+                "state": "D",
+                "syscall": -1,
+                "system_ticks": 2,
+                "tid": 18781,
+                "user_ticks": 0,
+                "wchan": "OTHER"
+              },
+              {
+                "major_faults": 0,
+                "minor_faults": 3,
+                "pgid": 18781,
+                "reported_threads": 6,
+                "sid": 18781,
+                "start_ticks": 42534649,
+                "state": "S",
+                "syscall": 22,
+                "system_ticks": 0,
+                "tid": 18782,
+                "user_ticks": 0,
+                "wchan": "OTHER"
+              },
+              {
+                "major_faults": 0,
+                "minor_faults": 1,
+                "pgid": 18781,
+                "reported_threads": 6,
+                "sid": 18781,
+                "start_ticks": 42534649,
+                "state": "S",
+                "syscall": 98,
+                "system_ticks": 0,
+                "tid": 18783,
+                "user_ticks": 0,
+                "wchan": "OTHER"
+              },
+              {
+                "major_faults": 0,
+                "minor_faults": 1,
+                "pgid": 18781,
+                "reported_threads": 6,
+                "sid": 18781,
+                "start_ticks": 42534649,
+                "state": "S",
+                "syscall": 98,
+                "system_ticks": 0,
+                "tid": 18784,
+                "user_ticks": 0,
+                "wchan": "OTHER"
+              }
+            ],
+            "threads_partial": true,
+            "uid": 1000
+          },
+          {
+            "available": true,
+            "boot_id": "a7c0ecc6-ddde-46d3-a545-c2ca7c480ce9",
+            "clock_ticks_per_second": 100,
+            "counter_scope": "observed-thread-only",
+            "directory_entries_examined": 5,
+            "directory_partial": true,
+            "elapsed_seconds": 12.028,
+            "pid": 18781,
+            "reported_threads": 6,
+            "slot": 12,
+            "start_ticks": 42534648,
+            "threads": [
+              {
+                "major_faults": 0,
+                "minor_faults": 1464,
+                "pgid": 18781,
+                "reported_threads": 6,
+                "sid": 18781,
+                "start_ticks": 42534648,
+                "state": "D",
+                "syscall": -1,
+                "system_ticks": 2,
+                "tid": 18781,
+                "user_ticks": 0,
+                "wchan": "OTHER"
+              },
+              {
+                "major_faults": 0,
+                "minor_faults": 3,
+                "pgid": 18781,
+                "reported_threads": 6,
+                "sid": 18781,
+                "start_ticks": 42534649,
+                "state": "S",
+                "syscall": 22,
+                "system_ticks": 0,
+                "tid": 18782,
+                "user_ticks": 0,
+                "wchan": "OTHER"
+              },
+              {
+                "major_faults": 0,
+                "minor_faults": 1,
+                "pgid": 18781,
+                "reported_threads": 6,
+                "sid": 18781,
+                "start_ticks": 42534649,
+                "state": "S",
+                "syscall": 98,
+                "system_ticks": 0,
+                "tid": 18783,
+                "user_ticks": 0,
+                "wchan": "OTHER"
+              },
+              {
+                "major_faults": 0,
+                "minor_faults": 1,
+                "pgid": 18781,
+                "reported_threads": 6,
+                "sid": 18781,
+                "start_ticks": 42534649,
+                "state": "S",
+                "syscall": 98,
+                "system_ticks": 0,
+                "tid": 18784,
+                "user_ticks": 0,
+                "wchan": "OTHER"
+              }
+            ],
+            "threads_partial": true,
+            "uid": 1000
+          }
+        ],
+        "status": "failed"
+      }
+    ],
+    "purpose": "startup-diagnostic",
+    "source_sha256": "6c8320e145e48349134ad668d6bce5e6c0f8708010fd55b80fa5c587a3dbce6f",
+    "status": "JOB_FAILED",
+    "verification": null,
+    "verification_budget_seconds": 90,
+    "wheel_sha256": "71ed869e3e9a0e3ea398521730889d2d7e154767834165f1553755818e3f2a78"
+  },
+  "router_file_writes": false,
+  "seconds": 1.574,
+  "started_utc": "2026-10-21T23:03:51.728323+00:00",
+  "stderr_bytes_captured": 0,
+  "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "stdout_bytes_captured": 7635,
+  "stdout_sha256": "01858dfdc0704f5dc837c1373ecc54bfc5902cd746b37515d83ffa08ae674531",
+  "transport_timeout_seconds": 35,
+  "vendor_launches": 0
+}

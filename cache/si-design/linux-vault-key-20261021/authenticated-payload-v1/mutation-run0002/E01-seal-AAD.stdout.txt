@@ -1,0 +1,31 @@
+SOURCE_PROOF {"path": "/tmp/E01-seal-AAD/src/trader_safebox/vault/envelope.py", "sha256": "016bf6bcfe1ce2236a43ac3d711b8383b232aa33d7585735431afc4c8a0b6c6c"}
+F                                                                        [100%]
+=================================== FAILURES ===================================
+__________ test_independent_fixed_offset_header_and_ciphertext_golden __________
+
+    def test_independent_fixed_offset_header_and_ciphertext_golden() -> None:
+        key = bundle()
+        # Independent field offsets, never the producer Struct or dataclass serializer.
+        header = (
+            b"TRDVAULT"
+            + (1).to_bytes(2, "big") * 3
+            + bytes(2)
+            + key.key_id
+            + (7).to_bytes(8, "big")
+            + (9).to_bytes(8, "big")
+            + PUBLIC_NONCE
+            + (len(PUBLIC_PAYLOAD) + 16).to_bytes(4, "big")
+        )
+        assert len(header) == 64
+        expected = header + key.index.encrypt(PUBLIC_NONCE, PUBLIC_PAYLOAD, header)
+        actual = seal(key=key)
+>       assert actual == expected
+E       AssertionError: assert b'TRDVAULT\x0...b7Q\xe05\xa5I' == b'TRDVAULT\x0...\xbbW\xae\x0e'
+E         
+E         At index 94 diff: b'\xd2' != b'\r'
+E         Use -v to get more diff
+
+tests/safebox/vault/test_authenticated_payload.py:83: AssertionError
+=========================== short test summary info ============================
+FAILED ../../control::test_independent_fixed_offset_header_and_ciphertext_golden
+1 failed in 0.57s

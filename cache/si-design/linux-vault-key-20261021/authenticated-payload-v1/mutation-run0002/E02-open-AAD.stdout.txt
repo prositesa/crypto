@@ -1,0 +1,50 @@
+SOURCE_PROOF {"path": "/tmp/E02-open-AAD/src/trader_safebox/vault/envelope.py", "sha256": "3812efdb81461c2a16e489e3e9e6b141c3bdecea55f64ed730f504e65f9a9b84"}
+F                                                                        [100%]
+=================================== FAILURES ===================================
+__________ test_independent_fixed_offset_header_and_ciphertext_golden __________
+
+    def test_independent_fixed_offset_header_and_ciphertext_golden() -> None:
+        key = bundle()
+        # Independent field offsets, never the producer Struct or dataclass serializer.
+        header = (
+            b"TRDVAULT"
+            + (1).to_bytes(2, "big") * 3
+            + bytes(2)
+            + key.key_id
+            + (7).to_bytes(8, "big")
+            + (9).to_bytes(8, "big")
+            + PUBLIC_NONCE
+            + (len(PUBLIC_PAYLOAD) + 16).to_bytes(4, "big")
+        )
+        assert len(header) == 64
+        expected = header + key.index.encrypt(PUBLIC_NONCE, PUBLIC_PAYLOAD, header)
+        actual = seal(key=key)
+        assert actual == expected
+        assert actual == PUBLIC_GOLDEN
+>       parsed, payload, chosen = m.open_payload(actual, (key,))
+                                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/safebox/vault/test_authenticated_payload.py:85: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/trader_safebox/vault/envelope.py:173: in open_payload
+    _refuse_open(problem)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+problem = 'FILE_CORRUPT'
+
+    def _refuse_open(problem: str) -> NoReturn:
+        error = {
+            "KEY_MISSING": VaultKeyMissingError,
+            "KEY_WRONG": VaultKeyWrongError,
+            "FORMAT_UNSUPPORTED": VaultFormatError,
+            "FILE_CORRUPT": VaultFileCorruptError,
+        }.get(problem)
+        if error is None:
+            raise VaultUnavailableError("vault payload open refused")
+>       raise error
+E       trader_safebox.vault.errors.VaultFileCorruptError: FILE_CORRUPT
+
+src/trader_safebox/vault/envelope.py:75: VaultFileCorruptError
+=========================== short test summary info ============================
+FAILED ../../control::test_independent_fixed_offset_header_and_ciphertext_golden
+1 failed in 0.54s

@@ -11,6 +11,7 @@ canonical bytes for the same value, each way. A field added on one side only fai
 import types
 import typing
 from collections.abc import Mapping
+from dataclasses import replace
 from decimal import Decimal
 from enum import Enum
 
@@ -163,3 +164,17 @@ def test_the_risk_engine_names_are_the_mirror_types() -> None:
 def _mirror_type(sample: object) -> type:
     name = type(sample).__name__
     return next(record for record in guard_wire.RECORD_TYPES if record.__name__ == name)
+
+
+def test_symbolic_ceiling_view_has_symmetric_closed_rule_bytes() -> None:
+    original = samples.ceiling_view()
+    symbolic = replace(original, band_tol_bps=samples.band_tolerance_rule())
+    data = wire.encode(symbolic)
+    mirrored = guard_wire.decode(guard_wire.CeilingView, data)
+    assert type(mirrored.band_tol_bps) is guard_wire.BandToleranceRule
+    assert mirrored.band_tol_bps.min_bps == Decimal(5)
+    assert mirrored.band_tol_bps.min_ticks == 2
+    assert guard_wire.encode(mirrored) == data
+    assert wire.decode(wire.CeilingView, data) == symbolic
+    assert tuple(typing.get_type_hints(wire.BandToleranceRule)) == ("min_bps", "min_ticks")
+    assert _schema(wire)["BandToleranceRule"] == _schema(guard_wire)["BandToleranceRule"]

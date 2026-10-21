@@ -1,0 +1,26 @@
+{
+  "schema": "same-r11-loopback-batch-focused-root-raw-source-audit-v1",
+  "run": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\linux-gate\\R11-LOOPBACK-BATCH\\run-0001",
+  "head": "f472f8e87d28f28451146580b58699d55467ffc3",
+  "source_freeze_sha256": "62fcb0f838b011754e6b22f343e63ebcb7e6f69459b889141d22f4b2958c50e7",
+  "verdict": "GREEN",
+  "acceptance_eligible": true,
+  "actual_outcomes": {
+    "passed": 3
+  },
+  "expected_passes": 3,
+  "actual_failures": [],
+  "raw_failure_fingerprint_multiset_exact": true,
+  "raw_sha256": {
+    "pytest-B.log": "4a7388cce55c3b5456cb70971d4f27719baed2119d65932baab547c37180a320",
+    "summary.json": "4fd4c7f9dc9a263730710cf7aa7d80e2d6ac5374f71552c43b228e62cd06467d"
+  },
+  "all966_paths_and_bytes_exact_before_after": true,
+  "same_existing_two_memory_bytes_exact": true,
+  "command": "===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/ctl/test_market_loopback_hub.py",
+  "deselected": 0,
+  "skips": {},
+  "snapshot_files": 967,
+  "extra_ignored_snapshot_bytes_not_claimed": true,
+  "scope": "All3 actual loopback module cases after exact one-assertion correction plus2 original ControlLedger controls. Original StageA fullRED retained; full combined gate remains required, no StageA/minimum/R11 acceptance."
+}

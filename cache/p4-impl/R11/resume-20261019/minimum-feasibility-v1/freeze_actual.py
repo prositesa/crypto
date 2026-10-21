@@ -22,7 +22,10 @@ adoption = json.loads((HERE / 'actual-adoption-v1.json').read_text())
 assert all(pins[p] == row['after'] for p, row in adoption['paths'].items())
 out = HERE / name
 assert not out.exists()
+memory = Path('C:/Users/NSDAA/.claude/projects/C--Users-NSDAA-CRYPTO/memory')
+memory_pins = {str(memory / name): hashlib.sha256((memory / name).read_bytes()).hexdigest()
+               for name in ('MEMORY.md', 'project_ai-trader-desktop.md')}
 out.write_text(json.dumps({'schema': 'same-r11-minimum-query-actual-967-source-freeze-v1',
-    'head': head, 'origin': origin, 'status': status, 'pins': pins}, indent=2) + '\n')
+    'head': head, 'origin': origin, 'status': status, 'pins': pins, 'shared_memory_pins': memory_pins}, indent=2) + '\n')
 print(json.dumps({'path': str(out), 'sha256': hashlib.sha256(out.read_bytes()).hexdigest(),
     'files': len(pins), 'head': head, 'published_clean': not status and head == origin}))

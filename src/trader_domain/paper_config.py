@@ -27,6 +27,7 @@ from trader_domain.clock import (
 )
 from trader_domain.contract_family import ContractFamily
 from trader_domain.exchange_models import MarginType
+from trader_domain.market_models import MAX_INT64
 from trader_domain.risk_intent import RiskBook
 from trader_domain.risk_limits import (
     FAMILY_LIMIT_NAMES,
@@ -42,6 +43,7 @@ from trader_domain.risk_limits import (
     RiskMethod,
     family_key,
 )
+from trader_domain.risk_records import JsonObject, exact_decimal, plain_object
 from trader_domain.venues import VenueId
 from trader_domain.virtual_account import VirtualGenesis, VirtualSeedOrigin
 
@@ -531,6 +533,191 @@ def copy_paper_fee_selection(original: PaperFeeSelection) -> PaperFeeSelection:
         maker_origin=maker,
         taker_origin=taker,
     )
+
+
+_FEE_SELECTION_RECORD_FIELDS = (
+    "book",
+    "source_kind",
+    "maker_rate",
+    "taker_rate",
+    "maker_origin",
+    "taker_origin",
+)
+_FEE_ORIGIN_RECORD_FIELDS = (
+    "key",
+    "key_class",
+    "type_name",
+    "default_kind",
+    "default_value",
+    "registry_source",
+    "selected_version",
+    "source",
+    "history",
+    "selected_history_index",
+)
+_FEE_ROW_RECORD_FIELDS = (
+    "key",
+    "key_class",
+    "type_name",
+    "value_json",
+    "version",
+    "ts_utc_ns",
+    "actor_kind",
+    "actor_role",
+    "actor_episode_id",
+    "rationale",
+    "evidence_refs",
+)
+
+
+def _fee_record(value: object, names: tuple[str, ...]) -> dict[str, object]:
+    if type(value) is not dict or any(type(key) is not str for key in value):
+        raise TypeError("paper fee records require exact plain string-keyed objects")
+    raw = cast("dict[str, object]", value)
+    if set(raw) != set(names):
+        raise ValueError("paper fee record members must be exact and complete")
+    return raw
+
+
+def _fee_record_rows(value: object) -> list[object]:
+    if type(value) is not list:
+        raise TypeError("paper fee record arrays require their original JSON list")
+    return cast("list[object]", value)
+
+
+def _fee_record_rate(value: object) -> Decimal:
+    return _rate(exact_decimal(_text(value)))
+
+
+def _fee_row_record(row: PaperConfigRowOrigin) -> dict[str, object]:
+    return {
+        "key": row.key,
+        "key_class": row.key_class,
+        "type_name": row.type_name,
+        "value_json": row.value_json,
+        "version": row.version,
+        "ts_utc_ns": row.ts_utc_ns,
+        "actor_kind": row.actor_kind,
+        "actor_role": row.actor_role,
+        "actor_episode_id": row.actor_episode_id,
+        "rationale": row.rationale,
+        "evidence_refs": row.evidence_refs,
+    }
+
+
+def _fee_origin_record(origin: PaperConfigKeyOrigin) -> dict[str, object]:
+    return {
+        "key": origin.key,
+        "key_class": origin.key_class,
+        "type_name": origin.type_name,
+        "default_kind": origin.default_kind,
+        "default_value": origin.default_value,
+        "registry_source": origin.registry_source,
+        "selected_version": origin.selected_version,
+        "source": origin.source,
+        "history": [_fee_row_record(row) for row in origin.history],
+        "selected_history_index": origin.selected_history_index,
+    }
+
+
+def paper_fee_selection_record(selection: PaperFeeSelection) -> JsonObject:
+    """Encode the six existing members; this is historical evidence, not custody."""
+    selected = copy_paper_fee_selection(selection)
+    return plain_object(
+        {
+            "book": selected.book,
+            "source_kind": selected.source_kind,
+            "maker_rate": selected.maker_rate,
+            "taker_rate": selected.taker_rate,
+            "maker_origin": _fee_origin_record(selected.maker_origin),
+            "taker_origin": _fee_origin_record(selected.taker_origin),
+        }
+    )
+
+
+def _fee_row_from_record(value: object) -> PaperConfigRowOrigin:
+    raw = _fee_record(value, _FEE_ROW_RECORD_FIELDS)
+    _none(raw["actor_role"])
+    _none(raw["actor_episode_id"])
+    return PaperConfigRowOrigin(
+        key=_fee_key(raw["key"]),
+        key_class=_class_label(raw["key_class"]),
+        type_name=_type_name(raw["type_name"]),
+        value_json=_text(raw["value_json"]),
+        version=_integer(raw["version"], minimum=1),
+        ts_utc_ns=_integer(raw["ts_utc_ns"], minimum=0),
+        actor_kind=_actor_kind(raw["actor_kind"]),
+        actor_role=None,
+        actor_episode_id=None,
+        rationale=None if raw["rationale"] is None else _text(raw["rationale"]),
+        evidence_refs=tuple(
+            _text(item, nonempty=True) for item in _fee_record_rows(raw["evidence_refs"])
+        ),
+    )
+
+
+def _fee_origin_from_record(value: object) -> PaperConfigKeyOrigin:
+    raw = _fee_record(value, _FEE_ORIGIN_RECORD_FIELDS)
+    selected = raw["selected_history_index"]
+    return PaperConfigKeyOrigin(
+        key=_fee_key(raw["key"]),
+        key_class=_class_label(raw["key_class"]),
+        type_name=_type_name(raw["type_name"]),
+        default_kind=_default_kind(raw["default_kind"]),
+        default_value=_fee_record_rate(raw["default_value"]),
+        registry_source=_text(raw["registry_source"]),
+        selected_version=_integer(raw["selected_version"], minimum=0),
+        source=_origin_source(raw["source"]),
+        history=tuple(_fee_row_from_record(row) for row in _fee_record_rows(raw["history"])),
+        selected_history_index=None if selected is None else _integer(selected, minimum=0),
+    )
+
+
+def paper_fee_selection_from_record(record: Mapping[str, object]) -> PaperFeeSelection:
+    """Decode complete original metadata; never parse historical value_json or load config."""
+    raw = _fee_record(record, _FEE_SELECTION_RECORD_FIELDS)
+    if _text(raw["source_kind"]) != "PAPER_CONFIGURED_MODEL":
+        raise ValueError("paper fee record retains its configured model basis")
+    return copy_paper_fee_selection(
+        PaperFeeSelection(
+            book=RiskBook(_text(raw["book"])),
+            source_kind="PAPER_CONFIGURED_MODEL",
+            maker_rate=_fee_record_rate(raw["maker_rate"]),
+            taker_rate=_fee_record_rate(raw["taker_rate"]),
+            maker_origin=_fee_origin_from_record(raw["maker_origin"]),
+            taker_origin=_fee_origin_from_record(raw["taker_origin"]),
+        )
+    )
+
+
+def paper_fee_model_record(selection: PaperFeeSelection, effective_at_utc_ns: int) -> JsonObject:
+    """A finite local-model declaration; no ACTIVE status or exchange observation."""
+    selected = copy_paper_fee_selection(selection)
+    if selected.book not in (RiskBook.PAPER, RiskBook.SIMULATION):
+        raise ValueError("this local fee model supports PAPER and SIMULATION only")
+    at = _integer(effective_at_utc_ns, minimum=0)
+    if at > MAX_INT64:
+        raise ValueError("local fee effect must fit the existing FeeRates time type")
+    return plain_object(
+        {
+            "basis": "LOCAL_CONFIG_EFFECT",
+            "selection": paper_fee_selection_record(selected),
+            "effective_at_utc_ns": at,
+        }
+    )
+
+
+def paper_fee_model_from_record(record: Mapping[str, object]) -> tuple[PaperFeeSelection, int]:
+    """Restore a declared model only; ownership/current source needs its native owner."""
+    raw = _fee_record(record, ("basis", "selection", "effective_at_utc_ns"))
+    if _text(raw["basis"]) != "LOCAL_CONFIG_EFFECT":
+        raise ValueError("paper model effect is never an exchange fee observation")
+    selected = paper_fee_selection_from_record(
+        _fee_record(raw["selection"], _FEE_SELECTION_RECORD_FIELDS)
+    )
+    at = _integer(raw["effective_at_utc_ns"], minimum=0)
+    paper_fee_model_record(selected, at)
+    return selected, at
 
 
 def copy_paper_config_coordinate(original: PaperConfigCoordinate) -> PaperConfigCoordinate:

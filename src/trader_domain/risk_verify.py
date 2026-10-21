@@ -26,6 +26,7 @@ from trader_domain.guard_wire import (
 )
 from trader_domain.market_models import SessionType
 from trader_domain.market_quality import DataState, GlobalState
+from trader_domain.paper_config import PaperConfigKeyOrigin, PaperFeeSelection
 from trader_domain.risk_inputs import (
     AccountState,
     BracketBasis,
@@ -187,6 +188,42 @@ class _RawGates:
     def _fresh(self, at: int, age: int | None) -> bool:
         return age is not None and age >= 0 and 0 <= self.inputs.now_utc_ns - at <= age
 
+    def _model_fees(self) -> None:
+        """Independently check the declared model; no native source permission follows."""
+        selection, at = (
+            self.policy.paper_fee_selection,
+            self.policy.paper_fee_effective_at_utc_ns,
+        )
+        _require(type(selection) is PaperFeeSelection)
+        if selection is None:
+            raise ValueError("local fee selection is absent")
+        _require(type(selection.source_kind) is str)
+        _require(
+            str(selection.source_kind) == "PAPER_CONFIGURED_MODEL"
+            and selection.book in (RiskBook.PAPER, RiskBook.SIMULATION)
+            and selection.book is self.intent.book
+            and selection.book is self.inputs.book
+            and type(at) is int
+            and at >= 0
+            and at <= (1 << 63) - 1
+            and at <= self.inputs.now_utc_ns
+            and self.gates.fee_max_age_ns is None
+        )
+        _require(
+            type(selection.maker_origin) is PaperConfigKeyOrigin
+            and type(selection.taker_origin) is PaperConfigKeyOrigin
+            and selection.maker_origin.key == "paper.fee.maker_rate"
+            and selection.taker_origin.key == "paper.fee.taker_rate"
+        )
+        maker, taker = _f(selection.maker_rate), _f(selection.taker_rate)
+        _require(0 <= maker < 1 and 0 <= taker < 1)
+        for row in self.inputs.fees:
+            _require(
+                row.as_of_utc_ns == at
+                and _f(row.maker_rate) == maker
+                and _f(row.taker_rate) == taker
+            )
+
     def _operating(self) -> None:
         global_facts = self.inputs.operating
         _require(self._fresh(global_facts.as_of_utc_ns, self.gates.operating_max_age_ns))
@@ -337,7 +374,13 @@ class _RawGates:
                 > self.limits.min_time_to_delivery_s * 1_000_000_000
             )
         rates = _known(self.inputs.fee_rates(spec.key))
-        _require(self._fresh(rates.as_of_utc_ns, self.gates.fee_max_age_ns))
+        _require(
+            (
+                self.policy.paper_fee_selection is not None
+                or self.policy.paper_fee_effective_at_utc_ns is not None
+            )
+            or self._fresh(rates.as_of_utc_ns, self.gates.fee_max_age_ns)
+        )
         _f(rates.maker_rate)
         _f(rates.taker_rate)
         tables = [
@@ -468,6 +511,11 @@ class _RawGates:
             _require(all(not row.active or row.evidence_venue is self.venue for row in canaries))
 
     def run(self) -> None:
+        if (
+            self.policy.paper_fee_selection is not None
+            or self.policy.paper_fee_effective_at_utc_ns is not None
+        ):
+            self._model_fees()
         self._operating()
         self._extra_mappings()
         self._quality()

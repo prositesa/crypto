@@ -16,16 +16,24 @@ source=folder/'source';shutil.copytree(here/'source',source)
 pins={p.relative_to(source).as_posix():hashlib.sha256(p.read_bytes()).hexdigest()
       for p in sorted(source.rglob('*')) if p.is_file()}
 (folder/'pins.json').write_text(json.dumps(pins,indent=2)+'\n')
-shutil.copyfile(here/'run_inner.py',folder/'run_inner.py')
+inner=(here/'run_inner.py').read_text()
+arm64=sys.argv[1:]==['--arm64']
+if arm64:inner=inner.replace("platform.machine()=='x86_64'","platform.machine()=='aarch64'")
+(folder/'run_inner.py').write_text(inner)
 shutil.copyfile(here/'pytest.ini',folder/'pytest.ini')
 image='sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba'
+platform='linux/amd64'
 jobs=[('statics',['statics'],'1'),('pytest-B',['pytest','B'],'1'),('pytest-A',['pytest','A'],'0')]
 if sys.argv[1:]==['--statics-only']:jobs=jobs[:1]
+if arm64:
+    image='sha256:6be338f89ab4a3dff7328ad516db6cceb970f0dbf5c1e407f4ddb125bf79445e'
+    platform='linux/arm64'
+    jobs=jobs[1:]
 results=[]
 for label,args,utf8 in jobs:
     name='si3-secret-masker-'+uuid.uuid4().hex[:12]
     argv=['docker','run','--rm','--pull=never','--name',name,
-          '--label','codex.task=si3-secret-masker-01a16039','--platform','linux/amd64',
+          '--label','codex.task=si3-secret-masker-01a16039','--platform',platform,
           '--network','none','--read-only','--user','1000:1000','--memory','512m',
           '--cap-drop','ALL','--security-opt','no-new-privileges',
           '--tmpfs','/tmp:rw,exec,mode=1777,size=268435456',
@@ -49,6 +57,7 @@ after={p.relative_to(source).as_posix():hashlib.sha256(p.read_bytes()).hexdigest
        for p in sorted(source.rglob('*')) if p.is_file()}
 assert pins==after
 receipt={'image':image,'network':'none','root_repo_mount':False,'account_mounts':False,
+         'platform_requested':platform,
          'source_before':pins,'source_after':after,'results':results,
          'raw_hash_semantics':'actual subprocess stdout/stderr bytes written via write_bytes',
          'scope':'CACHE ONLY own Secret/Masker/errors/scanner foundation; no FIFO/runtime/full SI3 acceptance'}

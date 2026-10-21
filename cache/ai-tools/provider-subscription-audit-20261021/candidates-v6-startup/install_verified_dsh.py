@@ -151,7 +151,10 @@ class Deadline:
         self.remaining()
         self.phase_id = identifier
         self.phases.append(
-            {"phase": identifier, "elapsed_seconds": round(self.clock() - self.started, 3)}
+            {
+                "phase": identifier,
+                "elapsed_seconds": round(self.clock() - self.started, 3),
+            }
         )
 
     def remaining(self, cap=None):
@@ -180,7 +183,10 @@ def hard_deadline(seconds=90.0):
 
 
 def platform_check():
-    if platform.system() != "Linux" or platform.machine().lower() not in ("aarch64", "arm64"):
+    if platform.system() != "Linux" or platform.machine().lower() not in (
+        "aarch64",
+        "arm64",
+    ):
         raise InstallError("requires actual Linux ARM64")
     value = os.confstr("CS_GNU_LIBC_VERSION")
     if not value or not value.startswith("glibc "):
@@ -236,7 +242,8 @@ def copy_staged(home, spec, target, deadline):
     if not stat.S_ISREG(source.lstat().st_mode):
         raise InstallError("staged wheel must be a regular non-symlink file")
     descriptor = os.open(
-        source, os.O_RDONLY | getattr(os, "O_NOFOLLOW", 0) | getattr(os, "O_NONBLOCK", 0)
+        source,
+        os.O_RDONLY | getattr(os, "O_NOFOLLOW", 0) | getattr(os, "O_NONBLOCK", 0),
     )
     with os.fdopen(descriptor, "rb") as stream:
         before = os.fstat(stream.fileno())
@@ -267,7 +274,9 @@ def extract(spec, wheel, destination, deadline):
         raise InstallError("wheel size/hash mismatch")
     with zipfile.ZipFile(wheel) as archive:
         rows = archive.infolist()
-        if len(rows) != len(spec.files) or {row.filename for row in rows} != set(spec.files):
+        if len(rows) != len(spec.files) or {row.filename for row in rows} != set(
+            spec.files
+        ):
             raise InstallError("unexpected or duplicate wheel member")
         for row in rows:
             deadline.remaining()
@@ -324,9 +333,18 @@ OLD_JOB_ID = "51bc48a6232e4cc1b2776b5346326a0e"
 OLD_SOURCE_SHA = "fe6ef143bb4bc8df9f7eab175fa9b013b73e90b40caa0b6a2440bc0d5420bedf"
 OLD_SOURCE_SIZE = 41753
 OLD_RECORDS = {
-    "job.json": (389, "72eec43edc850e49704ab6175ae9597fa3455967d0f3ff732239bde918febc62"),
-    "result.json": (698, "485d134ffa88ddb5d34ca69ce8263f5d881b1f547f770c5c7344441683746b00"),
-    "worker.json": (193, "ee1ed31c649840c293434826971b00092ad3dd49853633618fa94de706903eda"),
+    "job.json": (
+        389,
+        "72eec43edc850e49704ab6175ae9597fa3455967d0f3ff732239bde918febc62",
+    ),
+    "result.json": (
+        698,
+        "485d134ffa88ddb5d34ca69ce8263f5d881b1f547f770c5c7344441683746b00",
+    ),
+    "worker.json": (
+        193,
+        "ee1ed31c649840c293434826971b00092ad3dd49853633618fa94de706903eda",
+    ),
 }
 
 
@@ -347,11 +365,15 @@ def diagnostic_usage():
             "ru_nivcsw",
         )
         result = {}
-        for name, kind in (("self", resource.RUSAGE_SELF), ("children", resource.RUSAGE_CHILDREN)):
+        for name, kind in (
+            ("self", resource.RUSAGE_SELF),
+            ("children", resource.RUSAGE_CHILDREN),
+        ):
             value = resource.getrusage(kind)
             row = {field: getattr(value, field) for field in fields}
             if any(
-                type(item) not in (int, float) or not math.isfinite(item) for item in row.values()
+                type(item) not in (int, float) or not math.isfinite(item)
+                for item in row.values()
             ):
                 return {"available": False, "error": "InvalidCounters"}
             result[name] = row
@@ -397,7 +419,11 @@ def safe_child_diagnostic(value):
             result[key] = item
     for key in ("stdout_sha256", "stderr_sha256"):
         item = value.get(key)
-        if type(item) is str and len(item) == 64 and all(c in "0123456789abcdef" for c in item):
+        if (
+            type(item) is str
+            and len(item) == 64
+            and all(c in "0123456789abcdef" for c in item)
+        ):
             result[key] = item
     for key in ("primary_error", "cleanup_error"):
         item = value.get(key)
@@ -425,7 +451,16 @@ def safe_child_diagnostic(value):
 
 
 def attach_child_diagnostic(
-    error, *, stage, started, timeout, counts, hashes, process, primary=None, cleanup=None
+    error,
+    *,
+    stage,
+    started,
+    timeout,
+    counts,
+    hashes,
+    process,
+    primary=None,
+    cleanup=None,
 ):
     """Diagnostics cannot replace the original exception or leak child text."""
     try:
@@ -480,7 +515,14 @@ def recovery_preconditions(home):
     setup = home / "ai-setup"
     require_directory(setup, create=False)
     groups = (
-        (OLD_JOB_NAME, OLD_WORKER_NAME, OLD_SOURCE_SIZE, OLD_SOURCE_SHA, OLD_RECORDS, OLD_JOB_ID),
+        (
+            OLD_JOB_NAME,
+            OLD_WORKER_NAME,
+            OLD_SOURCE_SIZE,
+            OLD_SOURCE_SHA,
+            OLD_RECORDS,
+            OLD_JOB_ID,
+        ),
         (
             "dsh-install-job-v5-diagnostic",
             "install_verified_dsh_v5_diagnostic.py",
@@ -583,7 +625,9 @@ def child_run(arguments, *, cwd, env, timeout):
                     if not block:
                         selector.unregister(key.fileobj)
                     elif len(buffer) + len(block) > 16384:
-                        raise InstallError("version/help output exceeds live 16 KiB cap")
+                        raise InstallError(
+                            "version/help output exceeds live 16 KiB cap"
+                        )
                     else:
                         buffer.extend(block)
             remaining = end - time.monotonic()
@@ -680,7 +724,9 @@ def smoke(prefix, scratch, deadline, runner):
             probe.update(
                 status="failed",
                 error=safe_error_class(error),
-                child=safe_child_diagnostic(getattr(error, "_dsh_child_diagnostic", None)),
+                child=safe_child_diagnostic(
+                    getattr(error, "_dsh_child_diagnostic", None)
+                ),
             )
             raise
         else:
@@ -727,7 +773,8 @@ def manifest(spec):
         "version": VERSION,
         "wheel_sha256": spec.sha256,
         "files": {
-            name: {"size": size, "sha256": sha} for name, (size, sha) in sorted(spec.files.items())
+            name: {"size": size, "sha256": sha}
+            for name, (size, sha) in sorted(spec.files.items())
         },
     }
 
@@ -753,9 +800,9 @@ def validate_tree(prefix, spec, deadline):
     if found != set(spec.files) | {MARKER}:
         raise InstallError("installation layout is foreign or changed")
     marker = prefix / MARKER
-    if marker.stat().st_size > 16384 or json.loads(marker.read_text(encoding="utf-8")) != manifest(
-        spec
-    ):
+    if marker.stat().st_size > 16384 or json.loads(
+        marker.read_text(encoding="utf-8")
+    ) != manifest(spec):
         raise InstallError("installation ownership marker mismatch")
     for name, (size, sha) in spec.files.items():
         target = prefix / name
@@ -795,7 +842,9 @@ def require_directory(path, *, create=True):
         path.mkdir(parents=True, exist_ok=True)
 
 
-def check_installed(home, *, spec, deadline, runner=child_run, host_check=platform_check):
+def check_installed(
+    home, *, spec, deadline, runner=child_run, host_check=platform_check
+):
     deadline.phase("platform")
     host = host_check()
     prefix = home / ".local/opt" / PREFIX_NAME
@@ -830,7 +879,11 @@ def readback(prefix, launcher, spec, deadline):
     """Read the actual installed tree and launcher at the final bounded boundary."""
     validate_tree(prefix, spec, deadline)
     expected = launcher_bytes(prefix)
-    if launcher.is_symlink() or not launcher.is_file() or launcher.stat().st_size != len(expected):
+    if (
+        launcher.is_symlink()
+        or not launcher.is_file()
+        or launcher.stat().st_size != len(expected)
+    ):
         raise InstallError("launcher is missing or foreign")
     actual = launcher.read_bytes()
     if actual != expected:
@@ -857,7 +910,12 @@ def install(
     require_directory(home)
     opt, bindir = home / ".local/opt", home / ".local/bin"
     prefix, launcher = opt / PREFIX_NAME, bindir / "dsh"
-    if prefix.exists() or prefix.is_symlink() or launcher.exists() or launcher.is_symlink():
+    if (
+        prefix.exists()
+        or prefix.is_symlink()
+        or launcher.exists()
+        or launcher.is_symlink()
+    ):
         return check_installed(
             home, spec=spec, deadline=deadline, runner=runner, host_check=host_check
         )
@@ -914,7 +972,11 @@ def install(
                 "model_calls": 0,
             }
     except BaseException:
-        if linked and launcher.exists() and os.path.samestat(launcher.lstat(), launcher_identity):
+        if (
+            linked
+            and launcher.exists()
+            and os.path.samestat(launcher.lstat(), launcher_identity)
+        ):
             launcher.unlink()
         if published and prefix.exists() and os.path.samestat(prefix.lstat(), identity):
             shutil.rmtree(prefix)
@@ -924,7 +986,11 @@ def install(
 def small_json(path):
     """Read one bounded regular metadata file without following a final symlink."""
     info = path.lstat()
-    if not stat.S_ISREG(info.st_mode) or info.st_size > JOB_LIMIT or info.st_uid != os.getuid():
+    if (
+        not stat.S_ISREG(info.st_mode)
+        or info.st_size > JOB_LIMIT
+        or info.st_uid != os.getuid()
+    ):
         raise InstallError("foreign job metadata")
     descriptor = os.open(path, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK)
     with os.fdopen(descriptor, "rb") as stream:
@@ -940,7 +1006,9 @@ def publish_json(path, value):
     if len(raw) > JOB_LIMIT:
         raise InstallError("job result too large")
     temporary = path.with_name(path.name + ".pending")
-    descriptor = os.open(temporary, os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW, 0o600)
+    descriptor = os.open(
+        temporary, os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW, 0o600
+    )
     try:
         with os.fdopen(descriptor, "wb") as stream:
             stream.write(raw)
@@ -964,7 +1032,9 @@ def process_identity(pid):
         "start_ticks": int(fields[19]),
         "pgid": int(fields[2]),
         "sid": int(fields[3]),
-        "boot_id": Path("/proc/sys/kernel/random/boot_id").read_text(encoding="ascii").strip(),
+        "boot_id": Path("/proc/sys/kernel/random/boot_id")
+        .read_text(encoding="ascii")
+        .strip(),
     }
 
 
@@ -975,7 +1045,11 @@ def job_lock(path):
     descriptor = os.open(path, os.O_RDWR | os.O_NOFOLLOW)
     try:
         info = os.fstat(descriptor)
-        if not stat.S_ISREG(info.st_mode) or info.st_size != 0 or info.st_uid != os.getuid():
+        if (
+            not stat.S_ISREG(info.st_mode)
+            or info.st_size != 0
+            or info.st_uid != os.getuid()
+        ):
             raise InstallError("foreign job lock")
         fcntl.flock(descriptor, fcntl.LOCK_EX | fcntl.LOCK_NB)
         yield
@@ -1032,7 +1106,9 @@ def owned_job(home):
         "worker.json.pending",
         "result.json.pending",
     }
-    if any(path.name not in allowed or path.is_symlink() for path in directory.iterdir()):
+    if any(
+        path.name not in allowed or path.is_symlink() for path in directory.iterdir()
+    ):
         raise InstallError("foreign job directory contents")
     record = small_json(directory / "job.json")
     expected = {
@@ -1082,6 +1158,7 @@ def terminal_valid(result, owner):
             and first.get("purpose") == PURPOSE_DIAGNOSTIC
             and first.get("installed") is False
             and first.get("binary_sha256") == FILES[BINARY][1]
+            and diagnostic_metadata_valid(first.get("probe_diagnostics"))
             and isinstance(last, dict)
             and last.get("status") == "diagnostic-verified"
             and last.get("purpose") == PURPOSE_DIAGNOSTIC
@@ -1199,7 +1276,9 @@ def start_staged_job(home, *, launcher=start_worker, identity_reader=process_ide
             or identity.get("sid") != pid
         ):
             raise InstallError("new worker identity unavailable")
-        publish_json(directory / "worker.json", {"job_id": owner["job_id"], "identity": identity})
+        publish_json(
+            directory / "worker.json", {"job_id": owner["job_id"], "identity": identity}
+        )
         return {
             "status": "JOB_STARTED",
             "purpose": PURPOSE_DIAGNOSTIC,
@@ -1270,7 +1349,11 @@ def run_staged_job(
             operation = "diagnostic-verification"
             with hard_deadline(check_budget) as deadline:
                 last = verify_action(home, diagnostic=first, deadline=deadline)
-            result = {"status": "JOB_SUCCEEDED", "diagnostic": first, "verification": last}
+            result = {
+                "status": "JOB_SUCCEEDED",
+                "diagnostic": first,
+                "verification": last,
+            }
         except BaseException as error:
             result = {
                 "status": "JOB_FAILED",
@@ -1294,7 +1377,9 @@ def run_staged_job(
             install=None,
         )
         if not terminal_valid(result, owner):
-            result.update(status="JOB_FAILED", error="InvalidReceipt", phase="terminal-validation")
+            result.update(
+                status="JOB_FAILED", error="InvalidReceipt", phase="terminal-validation"
+            )
         publish_json(directory / "result.json", result)
         return result
 
@@ -1310,9 +1395,18 @@ MAX_THREADS = 4
 MAX_TASK_ENTRIES = 5
 SAMPLE_BYTES = 16384
 V5_RECORDS = {
-    "job.json": (414, "653137f7c891a799929aebbbf4580d2fbdd333ff982499c4fd6448c9d8e50841"),
-    "worker.json": (193, "f486c8daf54386e9b4b7bab2bf1e3fe1f1082862caebb2afe35e25b4a32d96aa"),
-    "result.json": (2144, "38511301939072e7667f1b3739623f776149c37ffc50d55298b7aa4110eaecae"),
+    "job.json": (
+        414,
+        "653137f7c891a799929aebbbf4580d2fbdd333ff982499c4fd6448c9d8e50841",
+    ),
+    "worker.json": (
+        193,
+        "f486c8daf54386e9b4b7bab2bf1e3fe1f1082862caebb2afe35e25b4a32d96aa",
+    ),
+    "result.json": (
+        2144,
+        "38511301939072e7667f1b3739623f776149c37ffc50d55298b7aa4110eaecae",
+    ),
 }
 V5_SOURCE_SHA = "7188ab7141132a61a6e0c1341b84d608acc96ab46b43e737f742aa067cd97529"
 WCHAN_NAMES = frozenset(
@@ -1339,7 +1433,8 @@ WCHAN_NAMES = frozenset(
 _EXPIRED_CODE = next(
     value
     for value in hard_deadline.__wrapped__.__code__.co_consts
-    if isinstance(value, type(hard_deadline.__wrapped__.__code__)) and value.co_name == "expired"
+    if isinstance(value, type(hard_deadline.__wrapped__.__code__))
+    and value.co_name == "expired"
 )
 
 
@@ -1495,7 +1590,9 @@ def _thread_observation(task, tid):
         before = _thread_stat(directory, tid)
         try:
             raw = _proc_bytes(directory, "wchan", 64).strip().decode("ascii")
-            before["wchan"] = "ZERO" if raw == "0" else raw if raw in WCHAN_NAMES else "OTHER"
+            before["wchan"] = (
+                "ZERO" if raw == "0" else raw if raw in WCHAN_NAMES else "OTHER"
+            )
         except (OSError, UnicodeError, ValueError) as error:
             before["wchan"] = "UNAVAILABLE"
             before["wchan_reason"] = _metadata_reason(error)
@@ -1532,14 +1629,17 @@ class StartupSampler:
         self.anchor = None
         try:
             ticks = os.sysconf("SC_CLK_TCK")
-            self.clock_ticks = ticks if type(ticks) is int and 0 < ticks <= 100000 else None
+            self.clock_ticks = (
+                ticks if type(ticks) is int and 0 < ticks <= 100000 else None
+            )
         except (OSError, ValueError):
             self.clock_ticks = None
 
     def snapshot(self):
         pid = self.process.pid
         descriptor = os.open(
-            "/proc/sys/kernel/random/boot_id", os.O_RDONLY | os.O_NOFOLLOW | os.O_CLOEXEC
+            "/proc/sys/kernel/random/boot_id",
+            os.O_RDONLY | os.O_NOFOLLOW | os.O_CLOEXEC,
         )
         try:
             boot = os.read(descriptor, 65).strip().decode("ascii")
@@ -1582,7 +1682,9 @@ class StartupSampler:
                     try:
                         rows.append(_thread_observation(task, tid))
                     except (OSError, ValueError, UnicodeError, IndexError) as error:
-                        rows.append({"tid": tid, "unavailable": _metadata_reason(error)})
+                        rows.append(
+                            {"tid": tid, "unavailable": _metadata_reason(error)}
+                        )
                 with _proc_dir(str(pid), task) as leader:
                     last = _thread_stat(leader, pid)
                 if (last["start_ticks"], last["pgid"], last["sid"]) != (
@@ -1609,7 +1711,11 @@ class StartupSampler:
 
     def maybe(self):
         now = time.monotonic()
-        if self.slot >= len(SAMPLE_SLOTS) or now >= self.end or self.process.poll() is not None:
+        if (
+            self.slot >= len(SAMPLE_SLOTS)
+            or now >= self.end
+            or self.process.poll() is not None
+        ):
             return
         elapsed = now - self.started
         if elapsed < SAMPLE_SLOTS[self.slot]:
@@ -1619,13 +1725,18 @@ class StartupSampler:
             slot, self.slot = self.slot, self.slot + 1
         try:
             with sampling_slice(self.end) as state:
-                row = self.snapshot() if state == "ready" else {"available": False, "reason": state}
+                row = (
+                    self.snapshot()
+                    if state == "ready"
+                    else {"available": False, "reason": state}
+                )
         except SampleSliceExpired:
             row = {"available": False, "reason": "slice-expired"}
         except (OSError, ValueError, UnicodeError, IndexError) as error:
             row = {"available": False, "reason": _metadata_reason(error)}
         row.update(
-            slot=SAMPLE_SLOTS[slot], elapsed_seconds=round(time.monotonic() - self.started, 3)
+            slot=SAMPLE_SLOTS[slot],
+            elapsed_seconds=round(time.monotonic() - self.started, 3),
         )
         proposed = [*self.observations, row]
         if len(json.dumps(proposed, allow_nan=False).encode()) <= SAMPLE_BYTES:
@@ -1669,7 +1780,12 @@ def diagnostic_child_run(arguments, *, cwd, env, timeout, observations):
         raise
     end = time.monotonic() + timeout
     sampler = StartupSampler(process, end, timeout, observations)
-    buffers, primary, cleanup_error, stage = [bytearray(), bytearray()], None, None, "drain"
+    buffers, primary, cleanup_error, stage = (
+        [bytearray(), bytearray()],
+        None,
+        None,
+        "drain",
+    )
     try:
         with selectors.DefaultSelector() as selector:
             for index, stream in enumerate((process.stdout, process.stderr)):
@@ -1758,7 +1874,11 @@ def diagnose_startup(home, *, spec, deadline):
     require_directory(setup, create=False)
     with tempfile.TemporaryDirectory(prefix=".dsh-startup-", dir=setup) as temporary:
         stage = Path(temporary)
-        wheel, payload, scratch = stage / "runtime.whl", stage / "payload", stage / "probe"
+        wheel, payload, scratch = (
+            stage / "runtime.whl",
+            stage / "payload",
+            stage / "probe",
+        )
         payload.mkdir(mode=0o700)
         scratch.mkdir(mode=0o700)
         deadline.phase("wheel-acquire")
@@ -1784,7 +1904,14 @@ def diagnose_startup(home, *, spec, deadline):
             env[key] = str(scratch / "package-cache")
         if "HOME" in os.environ:
             env["HOME"] = os.environ["HOME"]
-        for name in ("dsh-home", "resource-cache", "cache", "tmp", "cwd", "package-cache"):
+        for name in (
+            "dsh-home",
+            "resource-cache",
+            "cache",
+            "tmp",
+            "cwd",
+            "package-cache",
+        ):
             (scratch / name).mkdir()
         deadline.phase("vendor-version")
         observations = []
@@ -1811,7 +1938,9 @@ def diagnose_startup(home, *, spec, deadline):
             probe.update(
                 status="failed",
                 error=safe_error_class(error),
-                child=safe_child_diagnostic(getattr(error, "_dsh_child_diagnostic", None)),
+                child=safe_child_diagnostic(
+                    getattr(error, "_dsh_child_diagnostic", None)
+                ),
             )
             raise
         else:
@@ -1861,35 +1990,63 @@ def verify_diagnostic(home, *, diagnostic, deadline):
     ):
         raise InstallError("diagnostic verification refused")
     deadline.remaining()
-    return {"status": "diagnostic-verified", "purpose": PURPOSE_DIAGNOSTIC, "installed": False}
+    return {
+        "status": "diagnostic-verified",
+        "purpose": PURPOSE_DIAGNOSTIC,
+        "installed": False,
+    }
 
 
 def diagnostic_metadata_valid(probes):
     """Check closed metadata from the single version probe; never rerun a vendor."""
+    try:
+        return _diagnostic_metadata_valid(probes)
+    except (ValueError, TypeError, OverflowError):
+        return False
+
+
+def _diagnostic_metadata_valid(probes):
     def number(value, maximum, integer=False):
         return (
             type(value) in ((int,) if integer else (int, float))
-            and math.isfinite(value)
             and 0 <= value <= maximum
+            and math.isfinite(value)
         )
 
     def sha(value):
-        return type(value) is str and len(value) == 64 and all(c in "0123456789abcdef" for c in value)
+        return (
+            type(value) is str
+            and len(value) == 64
+            and all(c in "0123456789abcdef" for c in value)
+        )
 
     def usage(value):
         if type(value) is not dict or type(value.get("available")) is not bool:
             return False
         if not value["available"]:
             return set(value) == {"available", "error"} and value["error"] in (
-                "CountersUnavailable", "InvalidCounters"
+                "CountersUnavailable",
+                "InvalidCounters",
             )
         counters = value.get("counters")
         return (
             set(value) == {"available", "counters"}
-            and type(counters) is dict and set(counters) == {"self", "children"}
+            and type(counters) is dict
+            and set(counters) == {"self", "children"}
             and all(
                 type(row) is dict
-                and set(row) == {"ru_utime", "ru_stime", "ru_maxrss", "ru_minflt", "ru_majflt", "ru_inblock", "ru_oublock", "ru_nvcsw", "ru_nivcsw"}
+                and set(row)
+                == {
+                    "ru_utime",
+                    "ru_stime",
+                    "ru_maxrss",
+                    "ru_minflt",
+                    "ru_majflt",
+                    "ru_inblock",
+                    "ru_oublock",
+                    "ru_nvcsw",
+                    "ru_nivcsw",
+                }
                 and all(number(item, 2**64 - 1) for item in row.values())
                 for row in counters.values()
             )
@@ -1899,13 +2056,34 @@ def diagnostic_metadata_valid(probes):
         return False
     probe = probes[0]
     if (
-        set(probe) != {"check", "cap_seconds", "effective_timeout_seconds", "samples", "resources_before", "status", "exit", "stdout_bytes", "stderr_bytes", "stdout_sha256", "stderr_sha256", "elapsed_seconds", "resources_after"}
-        or probe["check"] != "version" or probe["status"] != "passed"
-        or type(probe["exit"]) is not int or probe["exit"] != 0
-        or type(probe["cap_seconds"]) is not int or probe["cap_seconds"] != 15
-        or not number(probe["effective_timeout_seconds"], 15) or probe["effective_timeout_seconds"] == 0
+        set(probe)
+        != {
+            "check",
+            "cap_seconds",
+            "effective_timeout_seconds",
+            "samples",
+            "resources_before",
+            "status",
+            "exit",
+            "stdout_bytes",
+            "stderr_bytes",
+            "stdout_sha256",
+            "stderr_sha256",
+            "elapsed_seconds",
+            "resources_after",
+        }
+        or probe["check"] != "version"
+        or probe["status"] != "passed"
+        or type(probe["exit"]) is not int
+        or probe["exit"] != 0
+        or type(probe["cap_seconds"]) is not int
+        or probe["cap_seconds"] != 15
+        or not number(probe["effective_timeout_seconds"], 15)
+        or probe["effective_timeout_seconds"] == 0
         or not number(probe["elapsed_seconds"], 900)
-        or not all(number(probe[key], 16384, True) for key in ("stdout_bytes", "stderr_bytes"))
+        or not all(
+            number(probe[key], 16384, True) for key in ("stdout_bytes", "stderr_bytes")
+        )
         or not all(sha(probe[key]) for key in ("stdout_sha256", "stderr_sha256"))
         or not all(usage(probe[key]) for key in ("resources_before", "resources_after"))
     ):
@@ -1914,7 +2092,16 @@ def diagnostic_metadata_valid(probes):
     if type(samples) is not list or len(samples) > len(SAMPLE_SLOTS):
         return False
     previous_slot = -1
-    reasons = {"unsupported-thread", "unsupported-timer", "child-ended", "slice-expired", "denied", "vanished", "unavailable", "malformed"}
+    reasons = {
+        "unsupported-thread",
+        "unsupported-timer",
+        "child-ended",
+        "slice-expired",
+        "denied",
+        "vanished",
+        "unavailable",
+        "malformed",
+    }
     for index, row in enumerate(samples):
         if type(row) is not dict:
             return False
@@ -1924,44 +2111,120 @@ def diagnostic_metadata_valid(probes):
             continue
         if (
             type(row.get("available")) is not bool
-            or type(row.get("slot")) is not int or row["slot"] not in SAMPLE_SLOTS or row["slot"] <= previous_slot
+            or type(row.get("slot")) is not int
+            or row["slot"] not in SAMPLE_SLOTS
+            or row["slot"] <= previous_slot
             or not number(row.get("elapsed_seconds"), 900)
         ):
             return False
         previous_slot = row["slot"]
         if not row["available"]:
-            if set(row) != {"available", "reason", "slot", "elapsed_seconds"} or row["reason"] not in reasons:
+            if (
+                set(row) != {"available", "reason", "slot", "elapsed_seconds"}
+                or row["reason"] not in reasons
+            ):
                 return False
             continue
         if (
-            set(row) != {"available", "pid", "uid", "boot_id", "start_ticks", "reported_threads", "directory_entries_examined", "directory_partial", "threads_partial", "counter_scope", "threads", "clock_ticks_per_second", "slot", "elapsed_seconds"}
-            or not all(number(row[key], 2**64 - 1, True) for key in ("pid", "uid", "start_ticks", "reported_threads"))
-            or row["pid"] == 0 or not number(row["directory_entries_examined"], MAX_TASK_ENTRIES, True)
-            or type(row["directory_partial"]) is not bool or type(row["threads_partial"]) is not bool
+            set(row)
+            != {
+                "available",
+                "pid",
+                "uid",
+                "boot_id",
+                "start_ticks",
+                "reported_threads",
+                "directory_entries_examined",
+                "directory_partial",
+                "threads_partial",
+                "counter_scope",
+                "threads",
+                "clock_ticks_per_second",
+                "slot",
+                "elapsed_seconds",
+            }
+            or not all(
+                number(row[key], 2**64 - 1, True)
+                for key in ("pid", "uid", "start_ticks", "reported_threads")
+            )
+            or row["pid"] == 0
+            or not number(row["directory_entries_examined"], MAX_TASK_ENTRIES, True)
+            or type(row["directory_partial"]) is not bool
+            or type(row["threads_partial"]) is not bool
             or row["counter_scope"] != "observed-thread-only"
-            or type(row["boot_id"]) is not str or len(row["boot_id"]) != 36 or any(c not in "0123456789abcdef-" for c in row["boot_id"])
-            or (row["clock_ticks_per_second"] is not None and not (number(row["clock_ticks_per_second"], 100000, True) and row["clock_ticks_per_second"] > 0))
-            or type(row["threads"]) is not list or not 1 <= len(row["threads"]) <= MAX_THREADS
+            or type(row["boot_id"]) is not str
+            or len(row["boot_id"]) != 36
+            or any(c not in "0123456789abcdef-" for c in row["boot_id"])
+            or (
+                row["clock_ticks_per_second"] is not None
+                and not (
+                    number(row["clock_ticks_per_second"], 100000, True)
+                    and row["clock_ticks_per_second"] > 0
+                )
+            )
+            or type(row["threads"]) is not list
+            or not 1 <= len(row["threads"]) <= MAX_THREADS
         ):
             return False
         seen = set()
         for thread in row["threads"]:
-            if type(thread) is not dict or not number(thread.get("tid"), 2**31 - 1, True) or thread["tid"] == 0 or thread["tid"] in seen:
+            if (
+                type(thread) is not dict
+                or not number(thread.get("tid"), 2**31 - 1, True)
+                or thread["tid"] == 0
+                or thread["tid"] in seen
+            ):
                 return False
             seen.add(thread["tid"])
             if "unavailable" in thread:
-                if set(thread) != {"tid", "unavailable"} or thread["unavailable"] not in reasons:
+                if (
+                    set(thread) != {"tid", "unavailable"}
+                    or thread["unavailable"] not in reasons
+                ):
                     return False
                 continue
-            required = {"tid", "state", "minor_faults", "major_faults", "user_ticks", "system_ticks", "reported_threads", "start_ticks", "pgid", "sid", "wchan", "syscall"}
+            required = {
+                "tid",
+                "state",
+                "minor_faults",
+                "major_faults",
+                "user_ticks",
+                "system_ticks",
+                "reported_threads",
+                "start_ticks",
+                "pgid",
+                "sid",
+                "wchan",
+                "syscall",
+            }
             if (
-                not required <= set(thread) or not set(thread) <= required | {"wchan_reason", "syscall_reason"}
-                or not all(number(thread[key], 2**64 - 1, True) for key in required - {"state", "wchan", "syscall"})
+                not required <= set(thread)
+                or not set(thread) <= required | {"wchan_reason", "syscall_reason"}
+                or not all(
+                    number(thread[key], 2**64 - 1, True)
+                    for key in required - {"state", "wchan", "syscall"}
+                )
                 or thread["state"] not in {*"RSDZTtXxKWPI", "OTHER"}
                 or thread["wchan"] not in WCHAN_NAMES | {"ZERO", "OTHER", "UNAVAILABLE"}
-                or not ((type(thread["syscall"]) is int and -1 <= thread["syscall"] <= 2**31 - 1) or thread["syscall"] in ("RUNNING", "UNAVAILABLE"))
-                or any(thread[key] not in reasons for key in ("wchan_reason", "syscall_reason") if key in thread)
-                or any((field == "UNAVAILABLE") != (key in thread) for field, key in ((thread["wchan"], "wchan_reason"), (thread["syscall"], "syscall_reason")))
+                or not (
+                    (
+                        type(thread["syscall"]) is int
+                        and -1 <= thread["syscall"] <= 2**31 - 1
+                    )
+                    or thread["syscall"] in ("RUNNING", "UNAVAILABLE")
+                )
+                or any(
+                    thread[key] not in reasons
+                    for key in ("wchan_reason", "syscall_reason")
+                    if key in thread
+                )
+                or any(
+                    (field == "UNAVAILABLE") != (key in thread)
+                    for field, key in (
+                        (thread["wchan"], "wchan_reason"),
+                        (thread["syscall"], "syscall_reason"),
+                    )
+                )
             ):
                 return False
         if row["pid"] not in seen:
@@ -1979,7 +2242,9 @@ def main():
     options.add_argument("--install-staged", action="store_true")
     options.add_argument("--start-staged-install", action="store_true")
     options.add_argument("--staged-install-status", action="store_true")
-    options.add_argument("--run-staged-install-job", action="store_true", help=argparse.SUPPRESS)
+    options.add_argument(
+        "--run-staged-install-job", action="store_true", help=argparse.SUPPRESS
+    )
     options.add_argument("--check-installed", action="store_true")
     options.add_argument("--self-check", action="store_true")
     arguments = parser.parse_args()
@@ -2016,17 +2281,24 @@ def main():
                     def staged(spec, target, budget):
                         copy_staged(home, spec, target, budget)
 
-                    result = install(home, spec=spec, deadline=deadline, downloader=staged)
+                    result = install(
+                        home, spec=spec, deadline=deadline, downloader=staged
+                    )
                 else:
                     operation = install if arguments.install else check_installed
                     result = operation(home, spec=spec, deadline=deadline)
             if not arguments.start_staged_install:
                 result["phases"] = deadline.phases
-                result["elapsed_seconds"] = round(deadline.clock() - deadline.started, 3)
+                result["elapsed_seconds"] = round(
+                    deadline.clock() - deadline.started, 3
+                )
             print(json.dumps(result, sort_keys=True))
             if arguments.start_staged_install:
                 return (
-                    0 if result["status"] in ("JOB_STARTED", "JOB_RUNNING", "JOB_SUCCEEDED") else 1
+                    0
+                    if result["status"]
+                    in ("JOB_STARTED", "JOB_RUNNING", "JOB_SUCCEEDED")
+                    else 1
                 )
     except (
         InstallError,

@@ -1,0 +1,38 @@
+{
+  "argv": [
+    "docker",
+    "run",
+    "--rm",
+    "--platform",
+    "linux/arm64",
+    "--network",
+    "none",
+    "--read-only",
+    "--memory",
+    "512m",
+    "--cap-drop",
+    "ALL",
+    "--security-opt",
+    "no-new-privileges",
+    "--tmpfs",
+    "/tmp:rw,exec,size=268435456",
+    "--tmpfs",
+    "/home/tester:rw,exec,mode=0700,uid=1000,gid=1000,size=805306368",
+    "--mount",
+    "type=bind,source=C:\\Users\\NSDAA\\CRYPTO\\.cache\\ai-tools\\provider-subscription-audit-20261021,target=/work,readonly",
+    "--entrypoint",
+    "python3",
+    "sha256:6be338f89ab4a3dff7328ad516db6cceb970f0dbf5c1e407f4ddb125bf79445e",
+    "-I",
+    "-S",
+    "-B",
+    "/work/candidates-v6-startup/test_startup_diagnostic.py"
+  ],
+  "HOME_override": false,
+  "network": "none",
+  "source_pins": {
+    "install_verified_dsh.py": "c9e0322a28c4827987d5a4792cb5f749445eb03b02db4acc8de137dc35c6c7cd",
+    "previous-records.json": "496fc5ca470e8275b0559266aad1f99d22123e9ceaa616f22f87f540f9389c90",
+    "test_startup_diagnostic.py": "b6ddbc58a0273eaedcf6d22da03ccc5f1481c31cd307bc3870b9e07bc5f5a7d2"
+  }
+}

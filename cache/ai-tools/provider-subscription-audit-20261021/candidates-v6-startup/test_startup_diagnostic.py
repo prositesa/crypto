@@ -27,6 +27,25 @@ spec.loader.exec_module(module)
 m = module
 
 
+def unit_probe():
+    """An explicit protocol fixture; this is no evidence that a vendor was run."""
+    return {
+        "check": "version",
+        "cap_seconds": 15,
+        "effective_timeout_seconds": 15,
+        "samples": [],
+        "resources_before": {"available": False, "error": "CountersUnavailable"},
+        "status": "passed",
+        "exit": 0,
+        "stdout_bytes": 0,
+        "stderr_bytes": 0,
+        "stdout_sha256": hashlib.sha256(b"").hexdigest(),
+        "stderr_sha256": hashlib.sha256(b"").hexdigest(),
+        "elapsed_seconds": 0,
+        "resources_after": {"available": False, "error": "CountersUnavailable"},
+    }
+
+
 class BoundaryTests(unittest.TestCase):
     def test_original_v5_source_and_suite_remain_frozen(self):
         base = SOURCE.parent.parent / "candidates-v5-diagnostic"
@@ -35,13 +54,20 @@ class BoundaryTests(unittest.TestCase):
             m.V5_SOURCE_SHA,
         )
         self.assertEqual(
-            hashlib.sha256((base / "test_install_verified_dsh.py").read_bytes()).hexdigest(),
+            hashlib.sha256(
+                (base / "test_install_verified_dsh.py").read_bytes()
+            ).hexdigest(),
             "09f92109ce824ed8d0c844a016d35ad4d9d5c2aea89f12a252e0e567794c1e40",
         )
 
-    def test_unchanged_legacy_mechanisms_ast_are_reused_without_install_acceptance(self):
+    def test_unchanged_legacy_mechanisms_ast_are_reused_without_install_acceptance(
+        self,
+    ):
         old = ast.parse(
-            (SOURCE.parent.parent / "candidates-v5-diagnostic/install_verified_dsh.py").read_bytes()
+            (
+                SOURCE.parent.parent
+                / "candidates-v5-diagnostic/install_verified_dsh.py"
+            ).read_bytes()
         )
         new = ast.parse(SOURCE.read_bytes())
         old_defs = {n.name: n for n in old.body if isinstance(n, ast.FunctionDef)}
@@ -83,7 +109,9 @@ class BoundaryTests(unittest.TestCase):
                 check.assert_not_called()
 
 
-@unittest.skipUnless(os.name == "posix", "owned fd/process/timer protocol is POSIX-only")
+@unittest.skipUnless(
+    os.name == "posix", "owned fd/process/timer protocol is POSIX-only"
+)
 class ProtocolTests(unittest.TestCase):
     def setUp(self):
         self.temp = tempfile.TemporaryDirectory()
@@ -94,7 +122,11 @@ class ProtocolTests(unittest.TestCase):
         shutil.copyfile(SOURCE, self.setup / m.WORKER_NAME)
         for folder, source, fixture in (
             (m.OLD_JOB_NAME, m.OLD_WORKER_NAME, "v1"),
-            ("dsh-install-job-v5-diagnostic", "install_verified_dsh_v5_diagnostic.py", "v5"),
+            (
+                "dsh-install-job-v5-diagnostic",
+                "install_verified_dsh_v5_diagnostic.py",
+                "v5",
+            ),
         ):
             original = (
                 SOURCE.parent.parent
@@ -105,9 +137,13 @@ class ProtocolTests(unittest.TestCase):
             (self.setup / source).chmod(0o644)
             directory = self.setup / folder
             directory.mkdir(mode=0o700)
-            rows = json.loads(SOURCE.with_name("previous-records.json").read_text())[fixture]
+            rows = json.loads(SOURCE.with_name("previous-records.json").read_text())[
+                fixture
+            ]
             for name, row in rows.items():
-                raw = (json.dumps(row["value"], sort_keys=True, allow_nan=False) + "\n").encode()
+                raw = (
+                    json.dumps(row["value"], sort_keys=True, allow_nan=False) + "\n"
+                ).encode()
                 self.assertEqual(len(raw), row["size"])
                 self.assertEqual(hashlib.sha256(raw).hexdigest(), row["sha256"])
                 path = directory / name
@@ -134,22 +170,31 @@ class ProtocolTests(unittest.TestCase):
         return os.getpid()
 
     def start(self):
-        return m.start_staged_job(self.home, launcher=self.launch, identity_reader=self.identity)
+        return m.start_staged_job(
+            self.home, launcher=self.launch, identity_reader=self.identity
+        )
 
     @staticmethod
     def diagnostic_stub(_home, *, spec, deadline):
         # Unit protocol stub, never an installed result or vendor acceptance proof.
         deadline.phase("explicit-diagnostic-protocol-stub")
+        deadline.probes.append(unit_probe())
         return {
             "status": "version-passed",
             "purpose": m.PURPOSE_DIAGNOSTIC,
             "installed": False,
             "binary_sha256": spec.files[m.BINARY][1],
+            "wheel_sha256": spec.sha256,
+            "account_files_read": False,
+            "model_calls": 0,
         }
 
     def run_worker(self, **kwargs):
         return m.run_staged_job(
-            self.home, identity_reader=self.identity, diagnose_action=self.diagnostic_stub, **kwargs
+            self.home,
+            identity_reader=self.identity,
+            diagnose_action=self.diagnostic_stub,
+            **kwargs,
         )
 
     def old_bytes(self):
@@ -173,7 +218,10 @@ class ProtocolTests(unittest.TestCase):
                 path = self.setup / folder / name
                 before = path.read_bytes()
                 path.write_bytes(bytes([before[0] ^ 1]) + before[1:])
-                with self.subTest(folder=folder, name=name), self.assertRaises(m.InstallError):
+                with (
+                    self.subTest(folder=folder, name=name),
+                    self.assertRaises(m.InstallError),
+                ):
                     self.start()
                 self.assertFalse(self.job.exists())
                 self.assertEqual(self.launches, [])
@@ -227,7 +275,10 @@ class ProtocolTests(unittest.TestCase):
             self.assertEqual(self.launches, [])
 
     def test_existing_prefix_or_launcher_preserved_and_refused(self):
-        for path in (self.home / ".local/opt" / m.PREFIX_NAME, self.home / ".local/bin/dsh"):
+        for path in (
+            self.home / ".local/opt" / m.PREFIX_NAME,
+            self.home / ".local/bin/dsh",
+        ):
             path.parent.mkdir(parents=True, exist_ok=True)
             path.write_bytes(b"foreign-publication")
             with self.assertRaises(m.InstallError):
@@ -236,7 +287,9 @@ class ProtocolTests(unittest.TestCase):
             self.assertFalse(self.job.exists())
             path.unlink()
 
-    def test_diagnostic_protocol_success_is_never_installation_and_never_relaunches(self):
+    def test_diagnostic_protocol_success_is_never_installation_and_never_relaunches(
+        self,
+    ):
         old = self.old_bytes()
         self.assertEqual(self.start()["status"], "JOB_STARTED")
         result = self.run_worker()
@@ -282,10 +335,53 @@ class ProtocolTests(unittest.TestCase):
         }
         self.assertFalse(m.terminal_valid(result, owner))
 
+    def test_metadata_only_verify_rejects_extra_text_invalid_counts_and_missing_fields(
+        self,
+    ):
+        for mutate in (
+            lambda p: p.update(raw_path="PRIVATE-TEXT"),
+            lambda p: p.update(stdout_bytes=16385),
+            lambda p: p.update(effective_timeout_seconds=16),
+            lambda p: p.update(elapsed_seconds=float("nan")),
+            lambda p: p.update(stdout_bytes=2**10000),
+            lambda p: p.update(exit=False),
+            lambda p: p.pop("samples"),
+            lambda p: p.update(
+                samples=[
+                    {
+                        "available": False,
+                        "reason": ["RAW-TEXT"],
+                        "slot": 0,
+                        "elapsed_seconds": 0,
+                    }
+                ]
+            ),
+        ):
+            data = self.diagnostic_stub(
+                self.home,
+                spec=m.Spec(m.URL, m.WHEEL_SIZE, m.WHEEL_SHA, m.FILES),
+                deadline=m.Deadline(),
+            )
+            probe = unit_probe()
+            mutate(probe)
+            data["probe_diagnostics"] = [probe]
+            with self.subTest(mutation=mutate), self.assertRaises(m.InstallError):
+                m.verify_diagnostic(self.home, diagnostic=data, deadline=m.Deadline())
+        self.assertFalse((self.home / ".local").exists())
+
+    def test_verification_deadline_expiry_is_not_converted_to_unavailable(self):
+        with patch.object(
+            m, "recovery_preconditions", side_effect=m.DeadlineExpired("synthetic")
+        ):
+            with self.assertRaises(m.DeadlineExpired):
+                m.verify_diagnostic(self.home, diagnostic={}, deadline=m.Deadline())
+
 
 @unittest.skipUnless(os.name == "posix", "POSIX alarm sampling")
 class TimerTests(unittest.TestCase):
-    def test_handler_installation_delay_cannot_start_work_after_child_or_outer_end(self):
+    def test_handler_installation_delay_cannot_start_work_after_child_or_outer_end(
+        self,
+    ):
         for delay, expected in ((0.03, m.SampleSliceExpired), (3, m.DeadlineExpired)):
             with self.subTest(delay=delay), m.hard_deadline(2):
                 handler = signal.getsignal(signal.SIGALRM)
@@ -328,7 +424,9 @@ class TimerTests(unittest.TestCase):
                     return state
 
             with ThreadPoolExecutor(max_workers=1) as pool:
-                self.assertEqual(pool.submit(sample).result(timeout=1), "unsupported-thread")
+                self.assertEqual(
+                    pool.submit(sample).result(timeout=1), "unsupported-thread"
+                )
             self.assertIs(signal.getsignal(signal.SIGALRM), handler)
             self.assertGreater(signal.getitimer(signal.ITIMER_REAL)[0], 1)
 
@@ -389,7 +487,9 @@ class TimerTests(unittest.TestCase):
             self.assertLess(time.monotonic() - started, 0.1)
 
 
-@unittest.skipUnless(os.name == "posix", "real owned process and bounded procfs metadata")
+@unittest.skipUnless(
+    os.name == "posix", "real owned process and bounded procfs metadata"
+)
 class ObservationTests(unittest.TestCase):
     def child(self, code="import time; time.sleep(10)"):
         p = subprocess.Popen(
@@ -422,6 +522,128 @@ class ObservationTests(unittest.TestCase):
         self.assertEqual(row["pid"], p.pid)
         self.assertEqual(len(row["boot_id"]), 36)
         self.assertNotIn("comm", json.dumps(row))
+        self.assertTrue(
+            row["clock_ticks_per_second"] is None or row["clock_ticks_per_second"] > 0
+        )
+        probe = unit_probe()
+        probe["samples"] = [dict(row, slot=0, elapsed_seconds=0)]
+        self.assertTrue(m.diagnostic_metadata_valid([probe]))
+
+    def test_many_real_threads_keep_four_rows_and_five_directory_entries(self):
+        p = self.child(
+            "import os,threading,time; ts=[threading.Thread(target=time.sleep,args=(10,),daemon=True) for _ in range(6)]; [t.start() for t in ts]; os.write(1,b'R'); time.sleep(10)"
+        )
+        with m.hard_deadline(3):
+            self.assertEqual(p.stdout.read(1), b"R")
+            row = m.StartupSampler(p, time.monotonic() + 1, 1, []).snapshot()
+        self.assertGreaterEqual(row["reported_threads"], 7)
+        self.assertEqual(len(row["threads"]), 4)
+        self.assertEqual(row["directory_entries_examined"], 5)
+        self.assertTrue(row["directory_partial"])
+        self.assertTrue(row["threads_partial"])
+
+    def test_each_anchor_field_mismatch_refuses_without_metadata_donation(self):
+        p = self.child()
+        sampler = m.StartupSampler(p, time.monotonic() + 1, 1, [])
+        with m.hard_deadline(3):
+            sampler.snapshot()
+            original = sampler.anchor
+            for index in range(len(original)):
+                changed = list(original)
+                changed[index] = "foreign-boot" if index == 5 else changed[index] + 1
+                sampler.anchor = tuple(changed)
+                with self.subTest(field=index), self.assertRaises(ValueError):
+                    sampler.snapshot()
+            with (
+                patch.object(m.os, "getuid", return_value=os.getuid() + 1),
+                self.assertRaises(PermissionError),
+            ):
+                sampler.snapshot()
+
+    def test_fixed_metadata_reads_reject_overflow_and_foreign_file_kinds(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp)
+            (path / "stat").write_bytes(b"X" * 8193)
+            (path / "wchan").write_bytes(b"X" * 65)
+            (path / "syscall").write_bytes(b"1" * 24 + b" RAW-MUST-NOT-BE-READ")
+            (path / "directory").mkdir()
+            (path / "link").symlink_to(path / "stat")
+            with m._proc_dir(str(path)) as fd:
+                for name, cap, token in (
+                    ("stat", 8192, False),
+                    ("wchan", 64, False),
+                    ("syscall", 24, True),
+                    ("directory", 64, False),
+                ):
+                    with self.subTest(name=name), self.assertRaises(ValueError):
+                        m._proc_bytes(fd, name, cap, token=token)
+                with self.assertRaises(OSError):
+                    m._proc_bytes(fd, "link", 64)
+
+    def test_five_slots_and_sample_byte_cap_are_independent(self):
+        p = self.child()
+        rows = []
+        sampler = m.StartupSampler(p, 15, 15, rows)
+        with (
+            patch.object(
+                m, "sampling_slice", return_value=contextlib.nullcontext("ready")
+            ),
+            patch.object(
+                sampler,
+                "snapshot",
+                return_value={"available": False, "reason": "unavailable"},
+            ),
+        ):
+            for instant in (0, 1, 3, 7, 12, 13):
+                with patch.object(m.time, "monotonic", return_value=instant):
+                    sampler.maybe()
+        self.assertEqual(len(rows), 5)
+        self.assertEqual([r["slot"] for r in rows], list(m.SAMPLE_SLOTS))
+        rows = []
+        sampler = m.StartupSampler(p, 15, 15, rows)
+        with (
+            patch.object(
+                m, "sampling_slice", return_value=contextlib.nullcontext("ready")
+            ),
+            patch.object(
+                sampler,
+                "snapshot",
+                return_value={
+                    "available": False,
+                    "unsafe_donation": "X" * m.SAMPLE_BYTES,
+                },
+            ),
+            patch.object(m.time, "monotonic", return_value=0),
+        ):
+            sampler.maybe()
+        self.assertEqual(
+            rows, [{"available": False, "reason": "metadata-limit", "truncated": True}]
+        )
+        self.assertLessEqual(len(json.dumps(rows).encode()), m.SAMPLE_BYTES)
+        self.assertEqual(sampler.slot, len(m.SAMPLE_SLOTS))
+
+    def test_metadata_verify_rejects_thread_overflow_unknown_text_and_malformed_identity(
+        self,
+    ):
+        p = self.child()
+        with m.hard_deadline(3):
+            row = m.StartupSampler(p, time.monotonic() + 1, 1, []).snapshot()
+        row.update(slot=0, elapsed_seconds=0)
+        for mutate in (
+            lambda r: r.update(threads=r["threads"] * 5),
+            lambda r: r.update(directory_entries_examined=6),
+            lambda r: r.update(boot_id="RAW-PRIVATE-TEXT"),
+            lambda r: r["threads"][0].update(wchan="RAW-PRIVATE-TEXT"),
+            lambda r: r["threads"][0].update(syscall="202 RAW-PRIVATE-ARGS"),
+            lambda r: r["threads"][0].update(comm="RAW-PRIVATE-TEXT"),
+            lambda r: r["threads"][0].update(user_ticks=float("inf")),
+        ):
+            copy = json.loads(json.dumps(row))
+            mutate(copy)
+            probe = unit_probe()
+            probe["samples"] = [copy]
+            with self.subTest(mutation=mutate):
+                self.assertFalse(m.diagnostic_metadata_valid([probe]))
 
     def test_syscall_reader_never_reads_argument_bytes(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -456,7 +678,9 @@ class ObservationTests(unittest.TestCase):
                     raise PermissionError("RAW-TEXT-MUST-NOT-SURVIVE")
 
                 with (
-                    patch.object(m, "_thread_stat", side_effect=[dict(base), dict(base)]),
+                    patch.object(
+                        m, "_thread_stat", side_effect=[dict(base), dict(base)]
+                    ),
                     patch.object(m, "_proc_bytes", data),
                 ):
                     row = m._thread_observation(task, p.pid)
@@ -471,7 +695,9 @@ class ObservationTests(unittest.TestCase):
             with m._proc_dir("task", proc) as task:
                 with (
                     patch.object(
-                        m, "_thread_stat", side_effect=[dict(base), dict(base, start_ticks=2)]
+                        m,
+                        "_thread_stat",
+                        side_effect=[dict(base), dict(base, start_ticks=2)],
                     ),
                     patch.object(m, "_proc_bytes", return_value=b"0"),
                     self.assertRaises(ValueError),
@@ -484,7 +710,9 @@ class ObservationTests(unittest.TestCase):
         sampler = m.StartupSampler(p, 15, 15, rows)
         with (
             patch.object(m.time, "monotonic", return_value=10),
-            patch.object(m, "sampling_slice", return_value=contextlib.nullcontext("ready")),
+            patch.object(
+                m, "sampling_slice", return_value=contextlib.nullcontext("ready")
+            ),
             patch.object(sampler, "snapshot", return_value={"available": False}),
         ):
             sampler.maybe()
@@ -509,10 +737,18 @@ class ObservationTests(unittest.TestCase):
         observations = []
         with tempfile.TemporaryDirectory() as tmp, m.hard_deadline(2):
             started = time.monotonic()
-            with patch.object(m.StartupSampler, "snapshot", side_effect=lambda: time.sleep(0.5)):
+            with patch.object(
+                m.StartupSampler, "snapshot", side_effect=lambda: time.sleep(0.5)
+            ):
                 with self.assertRaises(subprocess.TimeoutExpired) as caught:
                     m.diagnostic_child_run(
-                        [sys.executable, "-I", "-S", "-c", "import time; time.sleep(10)"],
+                        [
+                            sys.executable,
+                            "-I",
+                            "-S",
+                            "-c",
+                            "import time; time.sleep(10)",
+                        ],
                         cwd=Path(tmp),
                         env={"PATH": "/usr/bin:/bin"},
                         timeout=0.08,
@@ -530,17 +766,26 @@ class ObservationTests(unittest.TestCase):
                 with (
                     patch.object(m.subprocess, "Popen", return_value=p),
                     patch.object(
-                        m.StartupSampler, "snapshot", side_effect=m.DeadlineExpired("synthetic")
+                        m.StartupSampler,
+                        "snapshot",
+                        side_effect=m.DeadlineExpired("synthetic"),
                     ),
-                    patch.object(p, "wait", side_effect=subprocess.TimeoutExpired("cleanup", 2)),
+                    patch.object(
+                        p, "wait", side_effect=subprocess.TimeoutExpired("cleanup", 2)
+                    ),
                 ):
                     with self.assertRaises(m.DeadlineExpired) as caught:
                         m.diagnostic_child_run(
-                            ["synthetic"], cwd=Path(tmp), env={}, timeout=1, observations=[]
+                            ["synthetic"],
+                            cwd=Path(tmp),
+                            env={},
+                            timeout=1,
+                            observations=[],
                         )
             self.assertEqual(caught.exception._dsh_child_diagnostic["stage"], "cleanup")
             self.assertEqual(
-                caught.exception._dsh_child_diagnostic["cleanup_error"], "TimeoutExpired"
+                caught.exception._dsh_child_diagnostic["cleanup_error"],
+                "TimeoutExpired",
             )
         finally:
             original_wait(timeout=2)
@@ -562,7 +807,9 @@ class ObservationTests(unittest.TestCase):
                     observations=[],
                 )
         self.assertTrue(caught.exception._dsh_child_diagnostic["reaped"])
-        self.assertLessEqual(caught.exception._dsh_child_diagnostic["stdout_bytes"], 16385)
+        self.assertLessEqual(
+            caught.exception._dsh_child_diagnostic["stdout_bytes"], 16385
+        )
 
 
 if __name__ == "__main__":

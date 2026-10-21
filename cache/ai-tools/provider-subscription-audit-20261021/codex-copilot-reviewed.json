@@ -1,0 +1,25 @@
+{
+  "as_of": "2026-10-21",
+  "reviewer": "Codex /root",
+  "scope": "Current official public technical docs only; no credential/profile reads, account requests, model calls, new installs or router mutations.",
+  "codex": {
+    "official_account_subscription_without_ai_api_key": true,
+    "remote_login": "codex login --device-auth, subject to enabled device-code permission",
+    "headless": "codex exec --json; supports --output-schema; reuses saved CLI authentication by default",
+    "sources": ["https://learn.chatgpt.com/docs/auth", "https://learn.chatgpt.com/docs/non-interactive-mode"],
+    "observations": "Fetched official auth page distinguishes ChatGPT subscription access from API-key usage billing. Noninteractive docs explicitly describe saved auth and advanced ChatGPT-managed CI. No credentials are copied or seeded by this task.",
+    "router": "Existing executable file stat confirmed; current account/model/sandbox/tool isolation not tested.",
+    "full_product_or_financial_use_acceptance": "Not established by technical documentation alone."
+  },
+  "copilot": {
+    "official_account_subscription_without_ai_api_key": true,
+    "remote_login": "Official OAuth device code; known remote/SSH/headless environments default to this flow",
+    "headless": "copilot -p/--prompt explicitly documented for scripts, CI/CD and automation",
+    "plans": "Available with all Copilot plans subject to organization policy, actual entitlement and quota",
+    "sources": ["https://docs.github.com/en/copilot/how-tos/copilot-cli/set-up-copilot-cli/authenticate-copilot-cli", "https://docs.github.com/en/copilot/how-tos/copilot-cli/automate-copilot-cli/run-cli-programmatically"],
+    "observations": "Official CLI remembers OAuth login and uses its token for subsequent requests. Environment PAT/BYOK modes are separate and were not selected. OAuth access tokens remain credentials, but are not AI API keys.",
+    "router": "Existing executable stat confirmed; current account/model/tool-isolation not tested."
+  },
+  "account_mounts": false,
+  "model_calls": 0
+}

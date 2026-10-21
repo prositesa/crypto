@@ -1,0 +1,104 @@
+{
+  "schema": "independent-verified-dsh-installer-source-review-v2",
+  "reviewer": "/root/fee_source_review",
+  "scope": "Independent read/hash/AST and complete source/test-delta review only; no candidate import, tests, child/vendor/native execution, download, account/profile/credential read, router contact or actual source/shared-doc/memory edit.",
+  "status": "CLEAR_SOURCE_ONLY",
+  "candidate": {
+    "source": "candidates-v2/install_verified_dsh.py",
+    "source_sha256": "d8add3cab479bcab78a43162c4b506b1b6eb00199aeffe8ea52b7a16e8c0984d",
+    "source_bytes": 24014,
+    "tests": "candidates-v2/test_install_verified_dsh.py",
+    "tests_sha256": "86dfe6c1581c8efa0f45faf71207b6b9704d071418387dcb7c135ed7e6993f8e",
+    "test_bytes": 25004
+  },
+  "preserved_v1": {
+    "source_sha256": "de943d2458be5c9c1a05d8718d80c38613fb72445dc7463bd76698529e5a8d6a",
+    "tests_sha256": "658730f23018548e5befddd90b4bb69b61df2bc012f59abd46677fe1e521999e",
+    "review": "independent-installer-review-v1.json",
+    "review_sha256": "ca6b27ad59b4c3d57e6d50ba8d25ae8d6d9b62138d807b2a721435623c017003",
+    "original_HOLD_preserved": true
+  },
+  "independent_AST_proof": {
+    "all_four_candidate_hashes_exact_before_after": true,
+    "whole_source_module_exact_after_restoring_only": [
+      "check_installed",
+      "child_run",
+      "install",
+      "remove new readback helper",
+      "remove selectors import"
+    ],
+    "original_remaining_source_and_all_pin_constants_exact": true,
+    "whole_test_module_exact_after_restoring_only": [
+      "Two former mocked child-run controls replaced with real POSIX subprocess controls",
+      "Remove six appended test methods",
+      "Remove time import",
+      "Restore Mock import"
+    ],
+    "original_unchanged_test_methods_AST_exact": 27,
+    "total_v2_test_methods": 35,
+    "runtime_execution_by_reviewer": false
+  },
+  "closed_findings": [
+    {
+      "id": "FINAL_READBACK",
+      "evidence": "New readback validates full actual prefix tree and launcher type/size/bytes/execute permission, returning SHA of actual launcher bytes. Install calls after link; check_installed calls before and after smoke. New controls mutate/replace launcher/resource/prefix late and require refusal while preserving foreign replacements.",
+      "limit": "Bounded final-readback checks do not prove a universal coordinated-race or power-loss transaction."
+    },
+    {
+      "id": "OUTPUT_CAP_IS_POSTHOC",
+      "evidence": "Selector-driven nonblocking stdout/stderr pipes collect at most16KiB per stream and detect an additional overflow byte. Overflow immediately raises and enters group-kill/reap cleanup. No output TemporaryFiles or communicate(). Real synthetic stdout/stderr emit20KB then sleep10s; tests require refusal before child exits naturally.",
+      "limit": "Only same-process-group descendants are targeted. Detached/escaped process trees are not claimed covered."
+    }
+  ],
+  "retained_artifact_proof": {
+    "v1_independent_streamed_wheel_audit_retained": true,
+    "wheel_sha256": "71ed869e3e9a0e3ea398521730889d2d7e154767834165f1553755818e3f2a78",
+    "wheel_bytes": 96833408,
+    "exact_member_names_sizes_sha256": 20,
+    "expanded_bytes": 324938460,
+    "native_binary_sha256": "441f55592f9b24dcc774b98a162a7fe8cf8864a7f0a753936dc9fb3c95bb8381",
+    "v2_pin_and_download_archive_functions_AST_exact_to_v1": true,
+    "no_repeat_artifact_hash_needed_after_exact_pin_AST_proof": true
+  },
+  "reviewed_transaction": {
+    "publication": "Fresh private stage -> hash/layout/ELF validation -> temporary-home/cwd version+help -> immutable version prefix via renameat2NOREPLACE -> no-replace hardlink launcher -> final exact readback.",
+    "rollback": "Catches failure/interruption, removes only launcher/prefix whose inode identities still match this attempt. Existing or concurrent foreign launcher/prefix is refused/preserved.",
+    "idempotent_check": "Known installed tree+launcher is validated, metadata smoke runs with disposable application/cache directories, then both are read back again; no redownload or profile inspection.",
+    "privacy": "No real .dsh profile lookup in installer. Child environment is explicitly constructed; HOME preserved, provider credentials not inherited, DSH_HOME/cache/cwd temporary. Only --version and headless --help are requested.",
+    "no_new_issue_found": true
+  },
+  "test_review": {
+    "meaningful_new_controls": [
+      "Actual bounded stdout and stderr overflow before natural exit",
+      "Actual hard SIGALRM interrupt of sleeping synthetic child",
+      "Real child timeout",
+      "Successful parent with forked same-group descendant retaining pipes",
+      "Late installed launcher replacement preserving foreign replacement",
+      "Late check resource mutation",
+      "Late check launcher replacement",
+      "Late check prefix replacement preserving foreign prefix"
+    ],
+    "retained_controls": "All former artifact/path/size/hash/ELF/smoke-failure/rollback/unknown-object/no-profile/platform/download oracles except explicitly replaced mocked process controls remain AST-exact.",
+    "execution_boundary": "Author reports Windows35:30PASS/5POSIXskip. Root plans LinuxARM64 suite and offline actual-wheel temporary install. No Linux result or router acceptance is asserted by this receipt.",
+    "remaining_runtime_questions": [
+      "Actual native renameat2 on target/sandbox Linux",
+      "Actual35Linux outcomes and child/deadline coverage",
+      "Unmodified official runtime version/help within chosen total90-second budget",
+      "Actual router CPU/storage/filesystem execution compatibility"
+    ]
+  },
+  "deployment_limits": {
+    "total_inner_alarm_seconds": 90,
+    "outer_sync_deploy_SSH_seconds": 120,
+    "child_caps_seconds": [
+      15,
+      20
+    ],
+    "bounded_reap_seconds": 2,
+    "generic_deploy_only_rolls_back_explicit_installer_file": true,
+    "transport_or_power_loss_status": "UNKNOWN until independent readback; no unconditional rollback proof.",
+    "routine_inventory_not_sufficient_for_native_hidden_prefix": true,
+    "no_account_signin_model_call_or_free_credit_proof": true
+  },
+  "conclusion": "Both identified v1 defects are closed in frozen v2 and no further concrete source blocker was found. CLEAR only the bounded reviewed source/test design; adoption remains dependent on root's Linux and actual-wheel evidence. Original v1, its HOLD and current router are untouched."
+}

@@ -1,0 +1,150 @@
+{
+  "schema_version": 1,
+  "observed_at_utc": "2026-10-21T19:33:55Z",
+  "reviewer": "Codex /root/multiplier_review",
+  "scope": "Public official vendor documentation, public release metadata and pinned changelog; historical capture README/version metadata only. No authentication files, model calls or router access.",
+  "summary": {
+    "claude": {
+      "account_subscription_without_api_key": true,
+      "official_headless": true,
+      "ordinary_official_cli_supported": true,
+      "general_unattended_application_wrapper_permission": "NOT_CERTIFIED",
+      "note": "Official account OAuth and CLI scripting do not establish blanket permission for an autonomous application or trading service."
+    },
+    "gemini_via_agy": {
+      "account_subscription_without_api_key": true,
+      "official_headless": true,
+      "direct_scripting_and_ci_supported": true,
+      "consumer_third_party_application_wrapper_supported": false,
+      "note": "The current official FAQ explicitly excludes wrapping agy inside third-party agents or applications under consumer plans."
+    }
+  },
+  "claude": {
+    "client": "Official Claude Code",
+    "account_authentication": {
+      "plans": [
+        "Pro",
+        "Max",
+        "Team",
+        "Enterprise"
+      ],
+      "route": "Vendor browser OAuth through the official CLI /login flow; remote SSH/container login can return a code for the terminal.",
+      "api_key_required": false,
+      "technical_oauth_is_not_api_key": true,
+      "ci_route": "The official setup-token flow can issue subscription OAuth credentials for CI/scripts. No token was generated, handled or read in this audit.",
+      "billing_boundary": "An explicitly configured API key has higher precedence in -p mode and uses API billing; Console OAuth profiles are also distinct from a monthly claude.ai subscription.",
+      "source": "https://code.claude.com/docs/en/authentication"
+    },
+    "subscription": {
+      "source": "https://support.claude.com/en/articles/11145838-use-claude-code-with-your-pro-or-max-plan",
+      "page_update_text": "Updated this week",
+      "exact_update_date": null,
+      "detail": "Pro/Max include Claude Code with account sign-in; five-hour and weekly limits are shared across Claude and Claude Code. An ordinary subscription is not unlimited usage."
+    },
+    "headless": {
+      "flag": "claude -p / --print",
+      "json": "--output-format json produces result/session metadata; --json-schema adds structured_output.",
+      "stream": "--output-format stream-json",
+      "supported_documented_examples": "Official docs explicitly show direct scripts, CI and a project linter/reviewer wrapper.",
+      "source": "https://code.claude.com/docs/en/headless"
+    },
+    "terms": {
+      "source": "https://code.claude.com/docs/en/legal-and-compliance",
+      "consumer_vs_commercial": "Free/Pro/Max use Consumer Terms; Team/Enterprise/API use Commercial Terms.",
+      "scope": "OAuth supports ordinary use of the official native applications. Product/service developers, including SDK users, are directed to API authentication or supported cloud providers; third parties must not collect/intermediate Claude account credentials or offer claude.ai login in their own applications.",
+      "exception": "The same page expressly permits an end user to sign into the unmodified official Claude Code binary with their own subscription, including a platform-hosted binary under its stated conditions.",
+      "verdict": "Do not equate all CLI scripting with prohibited access, or infer that every unattended application wrapper is approved. The proposed program requires its own use-case/terms disposition.",
+      "regional_terms_observation": {
+        "url": "https://www.anthropic.com/legal/consumer-terms",
+        "effective_date": "2025-10-08",
+        "rendered_scope": "Anthropic Ireland; consumers resident in EEA or Switzerland, explicitly stated on the fetched page.",
+        "observed_clauses": [
+          "Section 3.7 restricts automated/nonhuman access except API-key access or explicit permission.",
+          "Section 3.9 restricts reliance for financial-product transactions/advice."
+        ],
+        "boundary": "This regional text was not established as the Saudi user's governing agreement; do not present it as a universal account-specific determination."
+      }
+    },
+    "historical_pin": {
+      "version": "2.1.292",
+      "public_release_published_at_utc": "2026-10-06T18:59:30Z",
+      "public_commit": "fbe20e00e2851fc01506f54f98a8f0b875af3847",
+      "release_url": "https://github.com/anthropics/claude-code/releases/tag/v2.1.292",
+      "release_metadata_url": "https://api.github.com/repos/anthropics/claude-code/releases/tags/v2.1.292",
+      "historical_capture_date": "2026-10-15",
+      "capture_readme": ".cache/brain-design/captures/claude/README.md",
+      "boundary": "Saved historical Max/account-sign-in provenance is not a current account or quota check."
+    }
+  },
+  "agy": {
+    "client": "Google Antigravity CLI agy, distinct from legacy @google/gemini-cli",
+    "account_authentication": {
+      "api_key_required": false,
+      "technical_oauth_is_not_api_key": true,
+      "route": "Official personal Google-account OAuth; Free/Pro/Ultra accounts are documented. SSH flow supplies a vendor authorization URL and manual returned code.",
+      "cached_credentials": "Headless mode uses a prior interactive sign-in. Without cached authentication and without a terminal, it returns an authentication-required error.",
+      "alternative": "A Gemini API key or Google Cloud ADC is a separate route; neither should be silently substituted for consumer subscription OAuth.",
+      "source": "https://www.antigravity.google/docs/install?tab=cli"
+    },
+    "headless": {
+      "flag": "agy -p / --print / --prompt",
+      "json": "--output-format json returns one JSON envelope.",
+      "stream": "--output-format stream-json returns NDJSON events.",
+      "source": "https://www.antigravity.google/docs/cli/headless/"
+    },
+    "subscription": {
+      "source": "https://www.antigravity.google/docs/plans",
+      "detail": "Free accounts receive weekly baseline quota; Pro has higher five-hour/weekly limits and Ultra higher limits. Pro/Ultra can optionally spend purchased AI credits for overages. Model access and quotas vary by plan/capacity.",
+      "credit_controls": "Official CLI credits documentation describes subscription monitoring and credit-fallback settings; no setting was read or changed.",
+      "credits_source": "https://www.antigravity.google/docs/cli/credits/"
+    },
+    "terms": {
+      "faq_source": "https://www.antigravity.google/docs/faq/",
+      "faq_section": "Can I use Antigravity CLI headless mode in third-party coding agents or automate account switching?",
+      "explicit_boundary": "Direct scripts and CI are intended uses. Wrapping agy inside third-party coding agents or applications, and account rotation, are not supported under consumer plans.",
+      "additional_terms_source": "https://www.antigravity.google/terms",
+      "additional_terms_section": 6,
+      "detail": "The additional terms restrict third-party software/tool access to the service, including use of Antigravity OAuth in another client. Enterprise/Cloud access follows the separate applicable agreement.",
+      "consumer_application_brain_verdict": "UNSUPPORTED_UNDER_CURRENT_PUBLIC_CONSUMER_FAQ",
+      "direct_official_cli_verdict": "TECHNICALLY_AND_DOCUMENTARILY_SUPPORTED_WITH_ACCOUNT_SIGN_IN",
+      "effective_date": null,
+      "date_boundary": "No publication/effective date was visible on these Antigravity pages; observed date is recorded rather than invented."
+    },
+    "historical_pin": {
+      "version": "1.3.5",
+      "public_release_published_at_utc": "2026-10-14T03:16:53Z",
+      "public_commit": "89081f72e10a98c3689f34b1af7261f43136ab5d",
+      "release_url": "https://github.com/google-antigravity/antigravity-cli/releases/tag/1.3.5",
+      "release_metadata_url": "https://api.github.com/repos/google-antigravity/antigravity-cli/releases/tags/1.3.5",
+      "changelog_url": "https://github.com/google-antigravity/antigravity-cli/blob/89081f72e10a98c3689f34b1af7261f43136ab5d/CHANGELOG.md",
+      "changelog_git_blob_sha": "8443344a15c545e8779e59c0f1283e2d1a359c21",
+      "historical_capture_date": "2026-10-15",
+      "capture_readme": ".cache/brain-design/captures/agy/README.md",
+      "boundary": "Historical account/headless success is not current account, terms acceptance or model entitlement."
+    },
+    "latest_public_release_observed": {
+      "version": "1.4.4",
+      "published_at_utc": "2026-10-21T06:38:01Z",
+      "url": "https://github.com/google-antigravity/antigravity-cli/releases/tag/1.4.4",
+      "installed_or_downloaded": false
+    },
+    "version_drift": {
+      "detail": "Current docs describe a five-minute default print timeout, but the pinned 1.3.5 changelog records an earlier change to unlimited unless an explicit timeout is passed. Do not transplant current defaults onto the historical binary. Historical schema-failure evidence remains historical; current schema documentation does not erase it.",
+      "source_lines": [
+        232
+      ],
+      "runtime_rechecked": false
+    }
+  },
+  "limitations": {
+    "current_user_account_status": "UNKNOWN_NOT_QUERIED",
+    "current_user_quota": "UNKNOWN_NOT_QUERIED",
+    "app_specific_terms_approval": false,
+    "credentials_accessed": false,
+    "router_contacted": false,
+    "model_calls": 0,
+    "binaries_modified": false,
+    "binaries_downloaded": false,
+    "source_implementation_scope": "Official technical/terms documentation and release/changelog provenance were reviewed; no claim of a complete private binary authentication-source audit."
+  }
+}

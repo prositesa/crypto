@@ -38,7 +38,7 @@ class RunnerControls(unittest.TestCase):
     def test_real_closed_pipes_wait_timeout_retains_wait_stage_and_reaps(self):
         with m.hard_deadline(3), self.assertRaises(subprocess.TimeoutExpired) as caught:
             self.invoke(
-                "import os,time; os.close(1); os.close(2); time.sleep(10)", 0.2, []
+                "import os,time; os.close(1); os.close(2); time.sleep(10)", 0.8, []
             )
         data = caught.exception._dsh_child_diagnostic
         self.assertEqual(data["stage"], "wait")

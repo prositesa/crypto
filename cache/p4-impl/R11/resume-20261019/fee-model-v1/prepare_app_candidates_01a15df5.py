@@ -7,7 +7,7 @@ import json
 
 
 ROOT = Path(__file__).resolve().parents[5]
-TARGET = Path(__file__).resolve().parent / "app-candidates-v2"
+TARGET = Path(__file__).resolve().parent / "app-candidates-v3"
 PINS = {
     "src/trader/risk/paper_config.py": "861667cff9bb44c36bdfec56f1039972f95d7879520dc84589634c066636d911",
     "src/trader/risk/memory_store.py": "b001d96ca300ddda7427346b4326857bbc137c165a45bcc0f4e9d3ada357e34a",
@@ -96,6 +96,7 @@ addition = '''    @_hold_owner_core
             type(root) is not self._shells.root
             or type(active) is not _ConfigActive
             or self._repository._root is not root  # noqa: SLF001 - held same-root integration
+            or self._repository._paper_configurations.get(self._book) is not self  # noqa: SLF001 - actual fixed owner
             or self._dispatch is not self._shells.dispatch
             or binding is None
             or not _binding_current(binding)
@@ -281,7 +282,13 @@ text = change(text, '''        candidate, returned = self._prepare(base, unit, r
                 else:
                     # Pending/lost/closed/unavailable sources cannot fall back to legacy.
                     owner = self._paper_configurations.get(key[0])
-                    if owner is None or selection is None or effective is None:
+                    if (
+                        type(owner) is not PaperConfigurationOwner
+                        or owner._repository is not self  # noqa: SLF001 - exact fixed owner
+                        or owner._book is not key[0]  # noqa: SLF001 - exact fixed book
+                        or selection is None
+                        or effective is None
+                    ):
                         raise InvalidCommit("virtual risk increase needs its actual configured fees")
                     try:
                         active, slots = check_fees(
@@ -305,6 +312,7 @@ sources[name] = text
 
 name = "src/trader/admin/ctl/virtual_account.py"
 text = sources[name]
+text = change(text, "_GUARD_RECORD_KINDS = (\n", "_GUARD_RECORD_KINDS = (\n    PaperFeeSelection,\n    PaperConfigKeyOrigin,\n    PaperConfigRowOrigin,\n")
 text = change(text, '''        PaperConfigurationOwner,
         (
             "__init__",
@@ -333,6 +341,37 @@ text = change(text, '''            "_RISK_SELECTION_FIELDS",
             "InstrumentKey",
             "require_binance_segment",
             "_RISK_CONTROL_FIELDS",
+''')
+text = change(text, '''        _risk_records_module.__dict__,
+        (
+            "content_hash",
+''', '''        _risk_records_module.__dict__,
+        (
+            "content_hash",
+            "plain_object",
+''')
+text = change(text, '''        _paper_domain_module.__dict__,
+        (
+            "_storage",
+''', '''        _paper_domain_module.__dict__,
+        (
+            "PaperFeeSelection",
+            "PaperConfigKeyOrigin",
+            "PaperConfigRowOrigin",
+            "copy_paper_fee_selection",
+            "copy_paper_config_key_origin",
+            "copy_paper_config_row",
+            "_rate",
+            "_fee_key",
+            "_class_label",
+            "_type_name",
+            "paper_fee_selection_record",
+            "paper_fee_model_record",
+            "_fee_origin_record",
+            "_fee_row_record",
+            "plain_object",
+            "MAX_INT64",
+            "_storage",
 ''')
 sources[name] = text
 

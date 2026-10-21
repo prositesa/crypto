@@ -1,0 +1,82 @@
+{
+  "schema": "paper-fee-fixture-migration-cache-plan-v1",
+  "status": "CACHE ONLY: proposed scope and oracles, not adopted source or executed tests",
+  "original_epoch": "b9cfb94305854b3e3137b505a2b6f4b2ac2b3e99",
+  "baseline_manifest_sha256": "43d5c527421688ef574f4cd5cb31051d645305ff5a458a198e4317ed7525af8a",
+  "baseline_independent_receipt_sha256": "e07c594bbced333a9b84cd2f72278dcd04911706fde06ea27cc12d70109f8d6c",
+  "original_positive_migrations": [
+    {
+      "path": "tests/unit/risk/test_owned_account_source.py",
+      "test": "test_genuine_entry_uses_actual_genesis_states_and_does_not_double_debit_h1",
+      "original_line": 386,
+      "existing_world": "pending_world() intentionally supplies original clock and genuine genesis but NO registered configuration owner; preserve its existing source purpose",
+      "proposal": "Rename original honestly as genesis-without-config executable-entry refusal. Keep pending_world and config-absence controls unchanged. Move the COMPLETE original positive no-double-debit assertions to a genuine native factory test counterpart; never manufacture a PaperFeeSelection to preserve this generic-owned success.",
+      "negative_oracle": "Existing real evaluate/independent verify/V2/H1 unit remains financially valid legacy input, but novel commit must refuse without active fixed config owner. Retain exact root, projection, lookup absence and original account/genesis receipt.",
+      "positive_oracles_to_preserve": [
+        "Committed, nonduplicate; receipt.cash exists",
+        "prior_holds==(), held_native==0, total_native==requirement.native_amount",
+        "ledger.items count1, states count2, cash_holds count1",
+        "actual virtual available_balance remains10000; no H1 double debit",
+        "owner.capture equals original genesis receipt; genesis pending_entries remains()",
+        "same actual owned virtual child identity retained",
+        "later duplicate genesis does not renew/collect source or alter retained ledger"
+      ]
+    },
+    {
+      "path": "tests/unit/ctl/test_stage_a_wiring.py",
+      "test": "test_native_stage_a_collects_candidate_and_genuine_retained_reservation_keys",
+      "original_line": 390,
+      "existing_world": "_world() supplies actual native factory, fixed configuration owner, account and original market source",
+      "proposal": "Obtain activation=world.runtime.configuration.capture().activation; selection=activation.payload.selection and T=activation.final_time.activation_utc_ns. Set synthetic decision now to millisecond ceil(max(actual account.as_of_utc_ns,T)), source all synthetic inputs.fees rows via same owner.fee_rates(row.key), set policy pair and gate fee_max_age_ns=None. Rebuild genuine _unit evaluate/verify/context/H1; do not patch answer, record or verdict. All original source-series/reservation/account assertions stay exact.",
+      "time_boundary": "Only retime known synthetic financial fixture. Never restamp actual account, configuration activation, fee row, native clock/market frame or native series. Configuration T is immutable original LOCAL_CONFIG_EFFECT, not exchange fee observation."
+    }
+  ],
+  "proposed_minimum_new_native_test_path": "tests/unit/ctl/test_paper_fee_wiring.py",
+  "reuse_existing_original_helpers": [
+    "tests.unit.ctl.test_paper_config_wiring._args and genuine native.build_virtual_account_runtime",
+    "tests.unit.ctl.test_paper_config_wiring._configuration and _no_new_loader_or_clock_reads where applicable",
+    "tests.unit.risk.test_memory_store._case, _unit, _close and _close_case",
+    "tests.unit.risk.gate_support.retimed_entry_case",
+    "tests.unit.risk.family_support.FamilyCase; actual account plus both actual state slots, no fabricated repository roots"
+  ],
+  "planned_meaningful_native_controls": [
+    "Actual default configured PAPER/SIM entry: real evaluate APPROVED and independently verified, V2 full-policy/selection/T exact, actual commit; preserve every original no-double-debit oracle above",
+    "Actual configured zero maker/taker selected by real loader rows is supported if original product model allows zero; never counterfeit selection via public DTO",
+    "Genuine configuration close after original unit preparation refuses new executable increase and preserves root; genuine close operation itself may publish expected config-root change",
+    "A valid real native-world legacy pair-absent unit cannot omit model metadata to escape current active owner requirement",
+    "Public donation of copied activation/selection/T into generic virtualNone repository refuses, even if pure domain math independently verifies",
+    "Public donation of selection/T into generic OwnedVirtual genesis without registered owner refuses and cannot create fixed owner authority",
+    "Partial pair, wrong book, changed selected metadata, wrong original T or mixed fees-row T refuses; mutate and reconstruct actual answer/context where domain math permits, never patch approval to force success",
+    "Original fee T remains unchanged when observing owner.fee_rates repeatedly; no TTL is invented, no clock/source read or root publication",
+    "Active owner source race or real close during final same-root validation refuses and does not rebase/reacquire against newer root",
+    "Known duplicate committed unit returns original receipt before novel fee/config checks after genuine config close; no refreshed time/rates/source",
+    "Minimal pending/owned reducing commit and rejected audit remain pair-absent and source-free; do not weaken original tests",
+    "Increasing executable protection uses same model requirement; pure reduction/dry-run/no-payload semantics need independent before/after positive controls"
+  ],
+  "domain_replay_controls": [
+    "Use immutable original68bytefiles to compare after adoption: default/None policy hashes, FeeRates/RiskInputs raw and canonical bytes, V1/V2 original contexts, answers and records. Expected bytes are ORIGINAL pre-change evidence, never new-code regenerated goldens.",
+    "Optional outer V2.paper_fee_model absent must preserve exact legacy bytes; every original explicit null inside frozen _Policy stays present. New absent model field uses excludeIfNone only at new boundary.",
+    "All20 V1 definitions/_Policy AST aggregate d8c6d89af90519e887b922322b4bfbb31d84a45a9a6daf1d435ff1cb47104b34 remains exact. V1 new-model semantics are explicitly unsupported/failclosed.",
+    "New V2 model path captures legacy-shaped policy projection but full context.evaluation_policy() restores exact selection+original T for independent recomputation and externally anchored record replay.",
+    "Resealed changed outer model metadata/T still differs from external context anchor and/or expected answer/record; changing both projection and model must not silently restore success. All fees rows must match model, including currently unused rows.",
+    "Actual configured model older than legacy fee TTL remains valid only with fee_max_age_ns=None and original T<=decision now; future T and arbitrary max-age TTL refuse. Do not make freshness pass by rewriting T."
+  ],
+  "legacy_generic_virtual_none_controls_to_preserve": [
+    "tests/unit/risk/test_memory_store.py:_repo (default no pending_virtual)",
+    "tests/unit/risk/test_owned_clock_source.py:_financial",
+    "tests/unit/ctl/market_source_support.py:native_world (native market/clock only, no virtual declaration)",
+    "tests/unit/ctl/test_clock_service.py positive financial race fixture with states/ledgers only"
+  ],
+  "do_not_use_as_positive_source_authority": [
+    "test_paper_config_source._selection inspection DTO marked not authenticated loader authority",
+    "generic pending_world ManualClock/config inspection metadata",
+    "public copy of activation/hash/model object without actual fixed owner and same actual root"
+  ],
+  "unresolved_before_adoption": [
+    "Confirm candidate owner.fee_rates(key) exception and closed-source behavior with app peer",
+    "Confirm exact new test claim scope with root after preview authoritative gate completes",
+    "Existing _unit may need explicit model-aware policy extraction context.evaluation_policy() without editing support or weakening financial assertions",
+    "Exact configured-fee cost oracle must reflect true .0002 maker/.0005 taker rates; never retain fictional zero-fee economics"
+  ],
+  "scope_limit": "Fee contract test planning only. No claim of current native collection, complete RiskEngine/R11, actual code acceptance, Linux execution or publication."
+}

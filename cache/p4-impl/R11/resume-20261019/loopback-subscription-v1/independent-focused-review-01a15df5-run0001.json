@@ -1,0 +1,65 @@
+{
+  "schema": "same-r11-independent-loopback-repair-focused-audit-v1",
+  "reviewer": "/root/fee_source_review",
+  "scope": "Stdlib read/hash/JSON/AST/read-only git only; no test/product imports, test rerun, fixture execution, source/docs/memory edit or expected-output regeneration.",
+  "run": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\linux-gate\\R11-LOOPBACK-BATCH\\run-0001",
+  "head": "f472f8e87d28f28451146580b58699d55467ffc3",
+  "origin": "f472f8e87d28f28451146580b58699d55467ffc3",
+  "source_freeze_sha256": "62fcb0f838b011754e6b22f343e63ebcb7e6f69459b889141d22f4b2958c50e7",
+  "source_files": 966,
+  "all966_source_bytes_and_paths_exact_before_after": true,
+  "shared_memory_pins": {
+    "C:\\Users\\NSDAA\\.claude\\projects\\C--Users-NSDAA-CRYPTO\\memory\\MEMORY.md": "b8f26310589d5d781263a0c2f06ee75b0d1310c3f60a59279b27d38c2917a93f",
+    "C:\\Users\\NSDAA\\.claude\\projects\\C--Users-NSDAA-CRYPTO\\memory\\project_ai-trader-desktop.md": "a768149e265d147c82018f932f3ff5289fc98801a41a30561e92563b4a3a69a9"
+  },
+  "SAME2_exact_before_after": true,
+  "reviewed_actual_test_sha256": "b129c43830b30f50927e0f4a72ef8326962b3f21d6764401bf86e5d42078f2ef",
+  "independent_source_review_sha256": "7c49377d2cba09a9f57300e330c902dc22a1e0fd89ef365c6fdc2a24eead8eba",
+  "full_original_module_proof_sha256": "9fed491986a91c3fa06e975d1f7a261658ca137bdfd2955514bc41919c63f972",
+  "independent_entire_original_module_AST_normalization_exact": true,
+  "original_assertion_counts": {
+    "original": 33,
+    "actual": 33
+  },
+  "actual_test_definition_names": [
+    "test_a_watch_update_after_the_first_batch_keeps_the_original_list_echo",
+    "test_a_watch_update_before_the_first_batch_is_subscribed_together",
+    "test_the_whole_check_runs_on_the_real_stack_over_loopback_and_leaves_nothing_behind"
+  ],
+  "finite_actual_case_count": 3,
+  "skip_or_xfail_exemptions": [],
+  "raw_sha256": {
+    "summary.json": "4fd4c7f9dc9a263730710cf7aa7d80e2d6ac5374f71552c43b228e62cd06467d",
+    "pytest-B.log": "4a7388cce55c3b5456cb70971d4f27719baed2119d65932baab547c37180a320"
+  },
+  "runtime": {
+    "python": "3.14.8",
+    "machine": "x86_64"
+  },
+  "snapshot": {
+    "exit": 0,
+    "seconds": 7.9,
+    "tail": "{\"files\": 967, \"directories\": 114, \"skipped\": 0}",
+    "files": 967,
+    "directories": 114,
+    "skipped": 0
+  },
+  "extra_ignored_snapshot_bytes_not_claimed": true,
+  "command": "===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/ctl/test_market_loopback_hub.py",
+  "outcomes": {
+    "passed": 3
+  },
+  "exit_status": 0,
+  "deselected": 0,
+  "skips": {},
+  "failures": [],
+  "gate_verdict": "GREEN",
+  "gate_findings": [],
+  "audit_errors": [],
+  "evidence_consistent": true,
+  "focused_acceptance_eligible": true,
+  "prior_whole_RED_receipt_sha256": "e6e6124e46f6c8198f99185fe93fb65743dfa548a1262ec0aea847bb9cc5cbc0",
+  "prior_fullRED_all_raw_retained_exact": true,
+  "prior_fullRED_complete_failure_fingerprints": 18,
+  "full_StageA_or_R11_acceptance": "INCOMPLETE. Focused3 does not relabel prior fullRED or accept StageA/R11; later combined unfiltered full gate must independently pass the unchanged original ledger."
+}

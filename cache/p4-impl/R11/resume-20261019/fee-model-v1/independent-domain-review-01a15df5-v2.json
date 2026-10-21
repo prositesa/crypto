@@ -1,0 +1,34 @@
+{
+  "reviewer": "/root/r11_next_review",
+  "status": "CLEAR_WITHIN_DECLARED_CONFIGURED_MODEL_SCOPE",
+  "mode": "Read-only text/hash/AST review; no imports or tests",
+  "domain_candidates": "fee-model-v1/domain-candidates-v2/trader_domain",
+  "pins": {
+    "paper_config.py": "fb14301836ac729dfcd60b1acf05f04fc5b52af7c6295d53181b79244f166456",
+    "risk_evaluate.py": "cedc2115362cd350673d09764bec44df57d3e279987062ff98c6ac7f1c8e8f39",
+    "risk_verify.py": "209bbb7ab4034dc92526143eedc36b216c5417713c5b5623750a38849a6ea775",
+    "risk_replay.py": "c978c29cc8fa9306c99704ccdd382c4089a9b741c005b0b0d1cc746e0e1a5030"
+  },
+  "compatibility": {
+    "exact_existing_v1_ast_nodes": 20,
+    "aggregate_sha256": "d8c6d89af90519e887b922322b4bfbb31d84a45a9a6daf1d435ff1cb47104b34",
+    "pin_reproduction": "Read _V1_NAMES and _V1_AST from actual tests/unit/risk/test_r11_context_v2.py AST literals, not import/test execution.",
+    "legacy_policy_hash_mapping": "Original content_hash mapping AST equals candidate fields mapping AST; absent model adds no key.",
+    "unchanged": "Legacy _Policy and frozen v1 definitions untouched. FeeRates/RiskInputs/GatePolicy source unchanged. Actual old context byte equivalence still requires root behavioral baseline after adoption."
+  },
+  "findings": [],
+  "reviewed": [
+    "Finite codec has exact six existing selection members, complete original key/history metadata, exact plain JSON object/list decoding and native integer/Decimal semantics. Literal old value_json/history order remains untouched; no fake loader reconstruction.",
+    "Trailing optional pair is explicit. Pair absent preserves old age predicate including None closed; pair present requires original model/T and fee_max_age None, P/S matching book, nonfuture T and whole supplied fee-table values/T. Missing candidate fee still fails original presence gate; no synthesized row.",
+    "Verifier independently checks configured book/source/T bounds/nonfuture/whole-table Fraction rates and keeps original per-spec observed fee freshness in the legacy branch. It does not consume an evaluator eligibility result.",
+    "V2 stores one optional outer declaration and restores complete model policy via evaluation_policy(); _checked_answer and binding check use it. Legacy inner policy is deliberately projection only, V1 cannot reproduce model positives, no claim old binaries accept new branch.",
+    "Existing L0 modules remain the import seam. New paper_config->risk_records and evaluate->paper_config references do not require any core app or source-owner import.",
+    "Domain public codec/policy/context proves historical declared math only. Native source truth belongs to separately proposed app-v7 check on actual fixed owner, active private state and existing full-root CAS."
+  ],
+  "app_interface": "Use context.evaluation_policy(), existing PaperFeeSelection/T, and actual owner.fee_rates; raw decision.policy remains the frozen legacy projection.",
+  "authority_resolution": "Original v1 proposal model-only native condition was an omission bypass. Root disposition now covers every novel executable P/S base virtual IS NOT None and rejects model on virtualNone; duplicate-first/reductions/rejected audits preserved.",
+  "limits": [
+    "All review evidence is static; no prototype test, source import or actual adoption performed by this reviewer.",
+    "No native fee tiers, collector/current admission, 69/18P, dispatch, persistence, Portfolio or full R11 acceptance inferred."
+  ]
+}

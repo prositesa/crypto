@@ -1,7 +1,7 @@
 """Genuine native configured fees; no public DTO or rewritten clock grants custody.
 
-Synthetic financial inputs are retimed explicitly and evaluated/verified anew.
-The account, loader selection, local activation T and fee source stay original.
+Entry controls retime synthetic financial inputs and evaluate/verify anew.
+Their account, loader selection, local activation T and fee source stay original.
 """
 
 import asyncio
@@ -17,7 +17,7 @@ from tests.unit.risk.family_support import FamilyCase
 from tests.unit.risk.gate_support import retimed_entry_case
 from tests.unit.risk.test_memory_store import _case, _close, _close_case, _repo, _unit
 from trader.admin.ctl import virtual_account as native
-from trader.risk.memory_store import Committed, InvalidCommit, MemoryRiskRepository, PreparedDecision
+from trader.risk.memory_store import Committed, InvalidCommit, MemoryRiskRepository, PreparedDecision, Stale
 from trader.risk.virtual_account import VirtualGenesisCommitted
 from trader_domain.clock import NS_PER_MS
 from trader_domain.contract_family import ContractVenue
@@ -288,14 +288,16 @@ def test_real_close_during_prepare_preserves_winning_root_without_rebase() -> No
         owner.close(PaperConfigCloseReason.SOURCE_CHANGED)
         winners.append(repository._capture_root())
 
-    with _on_return(MemoryRiskRepository._prepare, close), pytest.raises(InvalidCommit):
-        repository.commit(unit)
+    with _on_return(MemoryRiskRepository._prepare, close):
+        result = repository.commit(unit)
+    assert isinstance(result, Stale)
     assert len(winners) == 1
     assert repository._capture_root() is winners[0]
     assert repository.lookup(unit.request) is None
 
 
 def test_real_closed_configuration_keeps_minimal_reduction_source_free() -> None:
+    """Synthetic minimal reduction contract, not genuine native held-account evidence."""
     runtime = _runtime()
     owner = runtime.configuration
     assert owner is not None

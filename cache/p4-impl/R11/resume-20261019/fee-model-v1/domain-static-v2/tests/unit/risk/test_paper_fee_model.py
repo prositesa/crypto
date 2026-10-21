@@ -11,7 +11,7 @@ from pydantic import ValidationError
 
 from tests.unit.risk.engine_support import management_case
 from tests.unit.risk.family_support import FamilyCase, family_case, family_spec
-from trader_domain import risk_evaluate
+from trader_domain import risk_evaluate, risk_verify
 from trader_domain.canonical_json import canonical_bytes
 from trader_domain.contract_family import ContractFamily
 from trader_domain.paper_config import (
@@ -268,10 +268,15 @@ def test_model_time_or_rate_mismatch_closes_evaluator_and_independent_verifier(
     def forged_accept(_run: object) -> bool:
         return True
 
-    # The verifier must reject its own raw mismatch, even if the first gate implementation
-    # falsely accepts and emits an internally consistent positive answer for those inputs.
-    monkeypatch.setattr(risk_evaluate._GateRun, "model_fees_match", forged_accept)
-    forged = evaluate(*case)
+    def forged_internal_verification(*_args: object, **_kwargs: object) -> bool:
+        return True
+
+    # Construct a compromised first-pass candidate by bypassing its gate and its internal
+    # verifier callback. Restore both before calling the independently retained verifier.
+    with monkeypatch.context() as broken:
+        broken.setattr(risk_evaluate._GateRun, "model_fees_match", forged_accept)
+        broken.setattr(risk_verify, "verify_approval", forged_internal_verification)
+        forged = evaluate(*case)
     assert forged.approval is not None
     assert not verify_approval(*case, forged)
 

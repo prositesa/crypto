@@ -1,0 +1,43 @@
+{
+  "status": "CACHE_TEST_SOURCE_ONLY_UNEXECUTED",
+  "intendedPath": "tests/unit/risk/test_paper_fee_model.py",
+  "sha256": "bc9124765d6abe852899e0fda4f98ac780cf14b923f8f59ceaf189df90b8c332",
+  "bytes": 15527,
+  "testFunctions": 13,
+  "names": [
+    "test_finite_codec_preserves_all_original_history_without_parsing_it",
+    "test_finite_model_codec_refuses_unknown_members_and_invalid_effect",
+    "test_rate_one_is_valid_model_evidence_but_cannot_be_a_usable_fee_row",
+    "test_policy_pair_is_explicit_and_cannot_mix_model_effect_with_observation_age",
+    "test_pair_absent_none_age_stays_closed_without_a_default_or_model_fallback",
+    "test_declared_local_model_uses_original_effect_without_an_invented_numeric_age",
+    "test_nonzero_declared_model_rates_remain_real_math_operands",
+    "test_model_time_or_rate_mismatch_closes_evaluator_and_independent_verifier",
+    "test_model_rule_binds_the_whole_declared_fee_table_including_an_extra_key",
+    "test_v2_replays_complete_model_policy_and_binds_original_metadata",
+    "test_new_model_semantics_cannot_be_silently_replayed_positive_by_frozen_v1",
+    "test_absent_model_retains_independently_captured_pre_feature_bytes",
+    "test_model_policy_hash_changes_for_effect_and_original_metadata"
+  ],
+  "static": "AST parse; Ruff/format check PASS under same existing project tests/** overrides in isolated CACHE mirror; strict mypy PASS1 with candidate domain overlay",
+  "testsRun": false,
+  "sourceImports": false,
+  "trackedWrites": false,
+  "originalByteConstants": "Read original b9cfb943 independently captured v2-entry/protection policy/H2/wire SHA256/size constants; eventual test contains no cache path reads. Original baseline remained untouched.",
+  "controls": [
+    "finite complete six-member codec and malformed historical value_json preservation",
+    "unknown/missing model members, basis and bool/negative/overflow effect rejected",
+    "rate1 valid configuration evidence but unusable FeeRates",
+    "explicit pair and model-vs-observed age shape",
+    "legacy None-age stays closed",
+    "model T0 and Tnow entry+protection positives without invented TTL",
+    "nonzero fees affect actual charged risk",
+    "mismatched maker/taker/rowT/futureT normal evaluator refusal; deliberately compromised first pass then original independent verifier refusal",
+    "whole model table binds extra fee key",
+    "complete V2 model replay and resealed metadata tamper answer-hash refusal",
+    "frozen V1 cannot replay model-positive",
+    "old absent model golden original policy/H2/fullwire hashes/length remain exact",
+    "model policy hash binds effect and original metadata"
+  ],
+  "runtimeLimits": "Positive fixture assumptions and monkeypatch controls are source reviewed/static only until actual-source adoption; no runtime claim."
+}

@@ -1,0 +1,39 @@
+{
+  "status": "INDEPENDENT_SOURCE_REVIEW_CLEAR_WITH_STATED_LIMITS_NOT_RUNTIME_ACCEPTANCE",
+  "reviewer": "/root/fee_source_review",
+  "candidates": {
+    "trader/risk/paper_config.py": "cd5df47482da22f09f555a77e3c3574cefeb44e29bef68e2f12eb1629f5e5639",
+    "trader/risk/memory_store.py": "3f438eacd28874c4848242946b1e9ed28afef331c31f9e8fbeebee748d39e022",
+    "trader/admin/ctl/virtual_account.py": "df25a0d0d6625d0fd29a98534a75c37242e52adb1571ca11c8a4c7742111bd35"
+  },
+  "actualSourcesStillExact": true,
+  "sourceImports": false,
+  "testsRun": false,
+  "findingsResolved": [
+    {
+      "draft": "v4",
+      "finding": "Foreign prepared-association/virtual lookalike attribute dispatch could reach final lock",
+      "resolution": "v7 exact native binding/load/association/virtual checks precede affected field reads; off-lock capture includes four fixed association identities; held original helper still used"
+    },
+    {
+      "draft": "v6/root review",
+      "finding": "Losing source/root while preparing should retain existing Stale/duplicate behavior",
+      "resolution": "v7 detects actual lost base before association and on source-check error, returns no publishable source association; existing SAME whole-root final CAS remains mandatory. Same-root malformed source refuses."
+    }
+  ],
+  "reviewed": [
+    "All virtual PAPER/SIM novel executable entry and widening protection require explicit model pair + actual owner + actual active source. Generic virtualNone with model pair refuses; pending is already refused earlier. No legacy fallback on unavailable/closed source.",
+    "Duplicate-first and nonexecutable/reducing/rejected/cash-rejected paths remain outside positive source requirement.",
+    "V2 complete policy accessor used; raw legacy decision policy is not accepted as configured-model authority.",
+    "Public fee_rates produces only detached historical keyed FeeRates with original effect T; no clock/loader refresh, no invented fee TTL. Rate1 row constructor remains unusable.",
+    "Original owner check/current + original off-lock association retained by commit wrapper; source slot table is generated internally rather than supplied by caller.",
+    "Heavy history copy/record comparison and fee-table traversal remain outside publication; final source check uses exact native field identities, same actual root/fixed owner and existing bounded class/helper/binding guards.",
+    "Admin extra path extends literal current native guard inventories only; no settings/clock operation altered."
+  ],
+  "limits": [
+    "Final slot loop deliberately does not traverse arbitrary history length. Full history is validated/copied off-lock; private row mutation without history tuple replacement during the final window is outside this fee-only source proof. No public read exposes the original private graph.",
+    "No native collector, final temporal/69/18P admission, source-tier accuracy, persistence, dispatch/recheck or full R11 completion claimed.",
+    "Earlier cache v1-v6 and failing static outputs remain historical drafts; v6 closes peer's foreign association type/attribute lock concern, v7 preserves original concurrent-root Stale semantics and documents public preflight unavailability."
+  ],
+  "remaining": "Composed static checking, actual-source adoption and meaningful runtime/native race controls remain root-owned. No full R11/native collector/effective18P source authority claimed."
+}

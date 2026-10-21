@@ -1,0 +1,484 @@
+"""Native Stage A acquisition on the real clock, HTTP parsers and owned producers.
+
+Synthetic HTTP replies cross the existing transport seam. No test donates a
+CoinSeries, BarClock, mapping, account observation or owned market frame.
+Reservation coverage means a real committed reservation, not held positions.
+"""
+
+import asyncio
+import json
+from dataclasses import dataclass, field, replace
+from decimal import Decimal
+from typing import Any
+
+import pytest
+
+from tests.contract.stream.fakes import FakeStreamTransport
+from tests.unit.binance_market.rest_support import raw_body
+from tests.unit.binance_read.scripted import query_of, response
+from tests.unit.config.support import valid_bootstrap
+from tests.unit.ctl import test_paper_config_wiring as prior
+from tests.unit.ctl.test_paper_guard_wiring import _on_return
+from tests.unit.marketdata.candlekit import make_history_settings
+from tests.unit.marketdata.hubkit import ORIGINS, FixedJitter, RecordingSink
+from tests.unit.marketdata.support import make_policy, make_settings
+from tests.unit.risk.family_support import family_case, family_spec
+from tests.unit.risk.test_memory_store import _case, _unit
+from trader.adapters.base.transport import Deadlines, HttpRequest, HttpResponse
+from trader.adapters.binance import BinanceReadSettings
+from trader.adapters.binance.adapter import default_budgets
+from trader.adapters.binance.parse_stream import BinanceStreamDecoder
+from trader.adapters.binance.stream_names import BinanceStreamCatalog
+from trader.admin.ctl import virtual_account as native
+from trader.admin.ctl.market_real_wiring import AsyncioWaiter
+from trader.admin.ctl.market_source import BinanceMarketSource, build_binance_market_source
+from trader.marketdata.session import HubConfig, HubParts, MarketHub
+from trader.risk.inputs import NativeStageA, NativeStageAUnavailable
+from trader.risk.memory_store import Committed
+from trader_domain.candles import HistoryFrame, HistoryTier, Timeframe, plan_history
+from trader_domain.clock import NS_PER_MS, SystemClock
+from trader_domain.contract_family import ContractFamily, ContractVenue
+from trader_domain.paper_config import PaperConfigCloseReason
+from trader_domain.risk_evaluate import derive_inputs, evaluate
+from trader_domain.risk_intent import RiskBook, TradeIntent
+from trader_domain.risk_records import GENESIS_HASH
+from trader_domain.risk_replay import DecisionContextV2
+from trader_domain.risk_stats import VolQuality, clusters
+from trader_domain.venues import InstrumentKey, VenueId
+
+D = Decimal
+USD = ContractVenue.USD_M
+BTC = InstrumentKey(USD, "BTCUSDT")
+ETH = InstrumentKey(USD, "ETHUSDT")
+COIN_BTC = InstrumentKey(ContractVenue.COIN_M, "BTCUSD_PERP")
+RELEASE = "a" * 64
+
+
+@dataclass
+class _NativeHttp:
+    """Script the wire only; all local time comes from the original SystemClock."""
+
+    clock: SystemClock
+    requests: list[HttpRequest] = field(default_factory=list)
+    closed: bool = False
+    short_history: bool = False
+    coin_m: bool = False
+
+    async def send(self, request: HttpRequest, _deadlines: Deadlines) -> HttpResponse:
+        assert not any(name.lower() == "x-mbx-apikey" for name, _ in request.headers)
+        self.requests.append(request)
+        if request.path == "/fapi/v1/time":
+            return response({"serverTime": self.clock.now_utc_ns() // NS_PER_MS})
+        if request.path in {"/fapi/v1/exchangeInfo", "/dapi/v1/exchangeInfo"}:
+            inverse = request.path.startswith("/dapi/")
+            label = "dapi" if inverse else "fapi"
+            document = json.loads(raw_body(f"exchange_info_{label}.json"))
+            wanted = {COIN_BTC.symbol} if inverse else {BTC.symbol, ETH.symbol}
+            document["symbols"] = [item for item in document["symbols"] if item["symbol"] in wanted]
+            assert len(document["symbols"]) == len(wanted)
+            return response(document)
+        if request.path in {"/fapi/v1/premiumIndex", "/dapi/v1/premiumIndex"}:
+            now_ms = self.clock.now_utc_ns() // NS_PER_MS
+            prices = (
+                ((COIN_BTC.symbol, "100"),)
+                if request.path.startswith("/dapi/")
+                else ((BTC.symbol, "100"), (ETH.symbol, "50"))
+            )
+            return response(
+                [
+                    {
+                        "symbol": symbol,
+                        "markPrice": price,
+                        "indexPrice": price,
+                        "estimatedSettlePrice": price,
+                        "lastFundingRate": "0.0001",
+                        "interestRate": "0.0001",
+                        "nextFundingTime": now_ms + 28_800_000,
+                        "time": now_ms,
+                    }
+                    for symbol, price in prices
+                ]
+            )
+        assert request.path in {"/fapi/v1/klines", "/dapi/v1/klines"}
+        query = query_of(request)
+        timeframe = Timeframe(query["interval"])
+        step = timeframe.milliseconds
+        end = int(query["endTime"])
+        last = (end + 1) // step * step - step
+        now_ms = self.clock.now_utc_ns() // NS_PER_MS
+        newest = now_ms // step * step - step
+        count = 25 if self.short_history else 400 if timeframe is Timeframe.D1 else 2160
+        oldest = newest - (count - 1) * step
+        first = max(oldest, last - (int(query["limit"]) - 1) * step)
+        price = D(50 if query["symbol"] == ETH.symbol else 100)
+        rows = []
+        for opened in range(first, last + step, step):
+            sequence = opened // step
+            close = price + D((0, 1, -1, 2)[sequence % 4]) / D(100)
+            opening = price + D((0, 1, -1, 2)[(sequence - 1) % 4]) / D(100)
+            rows.append(
+                [
+                    opened,
+                    str(opening),
+                    str(max(opening, close) + D(".01")),
+                    str(min(opening, close) - D(".01")),
+                    str(close),
+                    "1",
+                    opened + step - 1,
+                    str(price),
+                    2,
+                    "0.5",
+                    str(price / D(2)),
+                    "0",
+                ]
+            )
+        return response(rows)
+
+    async def aclose(self) -> None:
+        self.closed = True
+
+
+@dataclass
+class _World:
+    runtime: native.VirtualAccountRuntime
+    http: _NativeHttp
+    streams: FakeStreamTransport
+    source: BinanceMarketSource
+    hub: MarketHub
+
+    @property
+    def repository(self) -> Any:
+        return self.runtime.clock_bundle.repository
+
+    def intent(
+        self,
+        symbol: str = BTC.symbol,
+        *,
+        venue: ContractVenue = USD,
+        reference: str | None = None,
+    ) -> TradeIntent:
+        original = _case()[0]
+        return TradeIntent.model_validate(
+            {
+                **original.model_dump(mode="json"),
+                "symbol": symbol,
+                "venue": venue.value,
+                "reference_symbol": reference or symbol,
+                "created_utc_ns": self.runtime.clock_bundle._clock.now_utc_ns(),
+            }
+        )
+
+
+def _world(*, history: bool = True, short_history: bool = False, coin_m: bool = False) -> _World:
+    clock = SystemClock()
+    http = _NativeHttp(clock, short_history=short_history, coin_m=coin_m)
+    runtime = asyncio.run(
+        native.build_virtual_account_runtime(
+            bootstrap=valid_bootstrap(),
+            rows=(),
+            transport=http,
+            clock=clock,
+            budgets=default_budgets(
+                BinanceReadSettings(futures_origin="https://stage-a.example.invalid"), clock
+            ),
+            book=RiskBook.PAPER,
+        )
+    )
+    bundle = runtime.clock_bundle
+    source = build_binance_market_source(bundle)
+    streams = FakeStreamTransport(clock)
+    hub = MarketHub(
+        HubParts(
+            transport=streams,
+            catalog=BinanceStreamCatalog(),
+            decoder=BinanceStreamDecoder(),
+            rest=bundle.metered_rest,
+            clock_service=bundle.service,
+            source_writer=source.writer,
+            clock=clock,
+            waiter=AsyncioWaiter(clock),
+            jitter=FixedJitter(),
+            rate_sink=RecordingSink(),
+        ),
+        HubConfig(
+            settings=make_settings(),
+            policy=make_policy(),
+            origins=ORIGINS,
+            history=make_history_settings(min_days=90) if history else None,
+        ),
+    )
+    source.bind(hub)
+
+    async def load() -> None:
+        assert await hub._universe.read_once(USD)
+        assert await hub._fallback.poll_once(USD)
+        if coin_m:
+            assert await hub._universe.read_once(ContractVenue.COIN_M)
+            assert await hub._fallback.poll_once(ContractVenue.COIN_M)
+        if history:
+            assert hub._candle_store is not None
+            assert hub._candle_keeper is not None
+            estimate = bundle.service.estimate()
+            assert estimate.offset_ns is not None
+            assert estimate.uncertainty_ns is not None
+            observed = clock.read_bracket()
+            now_ms = (observed.host_utc_ns + estimate.offset_ns) // NS_PER_MS
+            uncertainty_ms = -(-estimate.uncertainty_ns // NS_PER_MS)
+            symbols = (BTC.symbol, ETH.symbol, *((COIN_BTC.symbol,) if coin_m else ()))
+            plan = plan_history(
+                (
+                    HistoryTier(
+                        "native Stage A test",
+                        symbols,
+                        (HistoryFrame(Timeframe.H1, 5), HistoryFrame(Timeframe.D1)),
+                    ),
+                ),
+                now_ms,
+                uncertainty_ms=uncertainty_ms,
+            )
+            venues = dict.fromkeys(symbols, USD)
+            if coin_m:
+                venues[COIN_BTC.symbol] = ContractVenue.COIN_M
+            report = await hub._candle_keeper._bootstrap.run(plan, venues)
+            assert report.complete
+            assert report.pages_fetched > 0
+            assert report.bars_rejected == report.beyond_end == 0
+
+    asyncio.run(load())
+    assert not hub.running
+    assert hub.live_tasks == 0
+    assert streams.connect_attempts == 0
+    assert not http.closed
+    return _World(runtime, http, streams, source, hub)
+
+
+def test_native_stage_a_uses_same_bundle_originals_and_fresh_coverage_observation() -> None:
+    world = _world()
+    repository = world.repository
+    before = repository._capture_root()
+    native_rows = before.market.observations.series
+    assert native_rows[BTC, Timeframe.H1].original_observed_mono_ns is None
+    readings = []
+
+    def observe(_frame: Any, reading: Any) -> None:
+        readings.append(reading)
+
+    with _on_return(SystemClock.read_bracket, observe):
+        sample = world.source.collect_stage_a(world.intent())
+    assert isinstance(sample, NativeStageA)
+    assert repository._capture_root() is before
+    assert tuple(item.key for item in sample.series) == (BTC,)
+    assert tuple(item.key for item in sample.decision_bars) == (BTC,)
+    assert sample.instrument_references == ((BTC, BTC),)
+    assert tuple(item.key for item in sample.mappings) == (BTC,)
+    assert sample.timeframe is Timeframe.H1
+    assert sample.now_utc_ns // NS_PER_MS == sample.bar_clock.exchange_now_ms
+    assert len(readings) == 3
+    # The first bracket compiles chronology. The second follows the actual
+    # coverage observation and supplies the clock consumed by the statistics.
+    initial = readings[1]
+    projected = before.clock.snapshot.project_bracket(
+        host_utc_ns=initial.host_utc_ns,
+        monotonic_before_ns=initial.monotonic_before_ns,
+        monotonic_after_ns=initial.monotonic_after_ns,
+    )
+    selected = projected.selected_sample_index
+    assert selected is not None
+    uncertainty = projected.after.estimate.uncertainty_ns
+    assert uncertainty is not None
+    offset = before.clock.snapshot.samples[selected].offset_ns
+    assert sample.now_utc_ns == initial.host_utc_ns + offset
+    assert sample.bar_clock.uncertainty_ms == -(-uncertainty // NS_PER_MS)
+    original = sample.series[0]
+    assert original.bars_1h == native_rows[BTC, Timeframe.H1].closed
+    assert original.bars_1d == native_rows[BTC, Timeframe.D1].closed
+    completeness = original.completeness_1h
+    assert completeness is not None
+    assert completeness.complete
+    assert completeness.as_of_utc_ns >= sample.now_utc_ns
+    assert len(original.bars_1h) == 2160
+    assert len(original.bars_1d) == 400
+    assert sample.derived == derive_inputs(
+        sample.series,
+        decision_bars={row.key: row.bars for row in sample.decision_bars},
+        timeframe=sample.timeframe,
+        clock=sample.bar_clock,
+        method=sample.method,
+    )
+    derived = sample.derived.instrument(BTC)
+    assert derived is not None
+    assert derived.volatility.quality is VolQuality.OK
+    assert derived.atr.quality is VolQuality.OK
+    configuration = world.runtime.configuration
+    assert configuration is not None
+    activation = configuration.capture().activation
+    assert activation is not None
+    assert sample.method == activation.payload.risk_selection.method
+    assert world.streams.sessions == []
+    assert {request.path for request in world.http.requests} == {
+        "/fapi/v1/time",
+        "/fapi/v1/exchangeInfo",
+        "/fapi/v1/premiumIndex",
+        "/fapi/v1/klines",
+    }
+
+
+@pytest.mark.parametrize("failure", ["clock", "config", "source", "unknown"])
+def test_native_stage_a_refuses_actual_unavailable_governing_sources(failure: str) -> None:
+    world = _world()
+    intent = world.intent()
+    if failure == "clock":
+        world.repository.clock_source().invalidate()
+    elif failure == "config":
+        assert world.runtime.configuration is not None
+        world.runtime.configuration.close(PaperConfigCloseReason.SOURCE_CHANGED)
+    elif failure == "source":
+        world.hub.set_candle_source(None)
+    else:
+        intent = world.intent("UNKNOWNUSDT")
+    root = world.repository._capture_root()
+    with pytest.raises(NativeStageAUnavailable):
+        world.source.collect_stage_a(intent)
+    assert world.repository._capture_root() is root
+    assert world.streams.connect_attempts == 0
+
+
+@pytest.mark.parametrize("short", [False, True], ids=("absent", "insufficient"))
+def test_native_stage_a_cannot_fill_absent_or_short_original_history(short: bool) -> None:
+    world = _world(history=short, short_history=short)
+    before = world.repository._capture_root()
+    with pytest.raises(NativeStageAUnavailable):
+        world.source.collect_stage_a(world.intent())
+    assert world.repository._capture_root() is before
+
+
+@pytest.mark.parametrize("race", ["clock", "market", "config", "financial"])
+def test_native_stage_a_rejects_real_publication_after_derivation(race: str) -> None:
+    world = _world()
+    winners = []
+
+    def publish(_frame: Any, _returned: Any) -> None:
+        if race == "clock":
+            world.repository.clock_source().invalidate()
+        elif race == "market":
+            world.hub.set_candle_source(None)
+        elif race == "config":
+            assert world.runtime.configuration is not None
+            world.runtime.configuration.close(PaperConfigCloseReason.SOURCE_CHANGED)
+        else:
+            prior._publish_actual_reducing_audit(world.repository)
+        winners.append(world.repository._capture_root())
+
+    with _on_return(derive_inputs, publish), pytest.raises(NativeStageAUnavailable):
+        world.source.collect_stage_a(world.intent())
+    assert len(winners) == 1
+    assert world.repository._capture_root() is winners[0]
+
+
+def test_native_stage_a_collects_candidate_and_genuine_retained_reservation_keys() -> None:
+    world = _world()
+    repository = world.repository
+    case = _case()
+    snapshot = repository.read(RiskBook.PAPER)
+    assert snapshot is not None
+    account = world.runtime.account.account(RiskBook.PAPER, VenueId.BINANCE)
+    assert account is not None
+    assert account.positions == ()
+    assert account.working_entries == ()
+    state = next(item for item in snapshot.states if item.scope == case[3].scope)
+    bound = (
+        case[0],
+        case[1].model_copy(update={"accounts": (account,)}),
+        case[2],
+        state,
+        *case[4:],
+    )
+    committed = repository.commit(_unit(repository, bound))
+    assert isinstance(committed, Committed)
+    assert not committed.duplicate
+    sample = world.source.collect_stage_a(world.intent(ETH.symbol))
+    assert {item.key for item in sample.series} == {BTC, ETH}
+    assert {item.key for item in sample.decision_bars} == {BTC, ETH}
+    assert set(sample.instrument_references) == {(BTC, BTC), (ETH, ETH)}
+    retained = repository.read(RiskBook.PAPER)
+    assert retained is not None
+    assert retained.ledger.items
+    assert world.runtime.account.account(RiskBook.PAPER, VenueId.BINANCE) == account
+
+
+def test_native_nonreference_instrument_keeps_own_decision_bars_and_one_coin_series() -> None:
+    world = _world(coin_m=True)
+    sample = world.source.collect_stage_a(
+        world.intent(COIN_BTC.symbol, venue=COIN_BTC.segment, reference=BTC.symbol)
+    )
+    assert tuple(item.key for item in sample.series) == (BTC,)
+    assert {item.key for item in sample.decision_bars} == {BTC, COIN_BTC}
+    assert sample.instrument_references == ((COIN_BTC, BTC),)
+    assert tuple(item.key for item in sample.mappings) == (COIN_BTC,)
+    assert sample.mappings[0].reference_symbol == BTC.symbol
+    assert sample.derived.cvar_model.scenarios.coins == ("BTC",)
+    actual, reference = sample.derived.instrument(COIN_BTC), sample.derived.instrument(BTC)
+    assert actual is not None
+    assert reference is not None
+    assert actual.volatility == reference.volatility
+    assert actual.atr.quality is VolQuality.OK
+    assert sample.derived == derive_inputs(
+        sample.series,
+        decision_bars={row.key: row.bars for row in sample.decision_bars},
+        timeframe=sample.timeframe,
+        clock=sample.bar_clock,
+        method=sample.method,
+        instrument_references=dict(sample.instrument_references),
+    )
+
+
+def _context(sample: NativeStageA) -> DecisionContextV2:
+    case = family_case(family_spec("BTC", ContractFamily.CRYPTO_PERPETUAL), price=D(100))
+    inputs = case[1].model_copy(
+        update={"now_utc_ns": sample.now_utc_ns, "coin_mappings": sample.mappings}
+    )
+    terms = replace(
+        case[5].book_terms,
+        stress_moves=sample.derived.stress_moves,
+        clusters=clusters(sample.derived.cvar_model.matrix, threshold=sample.method.cluster_rho),
+    )
+    policy = replace(case[5], method=sample.method, book_terms=terms)
+    values = (case[0], inputs, case[2], case[3], sample.derived, policy)
+    answer = evaluate(*values)
+    return DecisionContextV2.capture(
+        *values,
+        original_ceiling=policy.ceiling,
+        original_guard=policy.guard,
+        expected_answer=answer,
+        release_sha256=RELEASE,
+        record_prev_hash=GENESIS_HASH,
+        record_at_utc_ns=sample.now_utc_ns,
+    )
+
+
+def test_native_stage_a_retains_originals_for_anchored_historical_context_without_reads() -> None:
+    world = _world()
+    sample = world.source.collect_stage_a(world.intent())
+    context = _context(sample)
+    record = context.cited_record().to_json().encode("ascii")
+    before = world.repository._capture_root()
+    requests = tuple(world.http.requests)
+    with prior._no_new_loader_or_clock_reads():
+        captured = sample.capture_context(
+            context.to_bytes(),
+            expected_context_hash=context.context_hash,
+            expected_release_sha256=RELEASE,
+            expected_record_bytes=record,
+        )
+    assert captured.series == sample.series
+    assert captured.decision_bars == sample.decision_bars
+    assert captured.bar_clock == sample.bar_clock
+    assert world.repository._capture_root() is before
+    assert tuple(world.http.requests) == requests
+    with pytest.raises(ValueError, match="external context reference"):
+        sample.capture_context(
+            context.to_bytes(),
+            expected_context_hash="b" * 64,
+            expected_release_sha256=RELEASE,
+            expected_record_bytes=record,
+        )

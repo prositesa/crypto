@@ -1186,6 +1186,7 @@ _NATIVE_GLOBAL_NAMES = (
     (
         _paper_config_module.__dict__,
         (
+            "PaperConfigActivationPayload",
             "_OWNER_DISPATCH_NATIVE",
             "_OwnerDispatch",
             "PaperRiskSelection",

@@ -1,0 +1,45 @@
+{
+  "schema": "same-r11-exact-source-run-audit-v1",
+  "before": "verifier-before.json",
+  "run": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\linux-gate\\R11-MAPPED-ECONOMICS\\run-0003",
+  "trackedFiles": 961,
+  "allPinnedBytesUnchanged": true,
+  "snapshotExtraFilesNotByteClaimed": true,
+  "head": "1232a1b9f28c52a3db601e54ff8c5330dbdb9e27",
+  "rawSha256": {
+    "pytest-B.log": "792d223c536b8cdea560b1afe61dfb7efcb2e700c66a4c94e28e9e7788fc8ec7",
+    "summary.json": "5dfd1d959eb99c81a069d8adcda626e1dfde8582a9aae21ecc6f94189e612343"
+  },
+  "verdict": "GREEN",
+  "findings": [],
+  "steps": {
+    "snapshot": {
+      "exit": 0,
+      "seconds": 5.1,
+      "tail": "{\"files\": 962, \"directories\": 114, \"skipped\": 0}",
+      "files": 962,
+      "directories": 114,
+      "skipped": 0
+    },
+    "install": {
+      "exit": 0,
+      "seconds": 2.5,
+      "tail": ""
+    },
+    "pytest-B": {
+      "exit": 0,
+      "seconds": 2.4,
+      "tail": "",
+      "report": {
+        "exit_status": 0,
+        "outcomes": {
+          "passed": 14
+        },
+        "deselected": 0,
+        "failures": [],
+        "skips": {}
+      }
+    }
+  },
+  "ledgerSha256": "0e2b85488931d7e807baaccea0b5aee5a41385072fa241c0f6e15efbd2ef59aa"
+}

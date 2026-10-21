@@ -65,7 +65,8 @@ def count_cases(path):
 
 
 def raw_failure_lines(text, failure):
-    heading = re.compile(r"^_{3,} (.*?) _{3,}$")
+    # Pytest uses only one underscore for names longer than its terminal width.
+    heading = re.compile(r"^_+ (.*?) _+$")
     lines = text.splitlines()
     wanted = ("ERROR collecting " + failure["id"] if failure["kind"] == "collect"
               else failure["id"].split("::")[-1])

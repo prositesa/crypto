@@ -21,7 +21,7 @@
     "observed_gap": [
       "market_source.py:1075-1088 _configuration(root,book) reads active.activation.payload.risk_selection directly, compares active.registration.risk_selection with normal dataclass/Pydantic equality, and reconstructs only the method through _method. It never invokes the newly guarded actual owner reader.",
       "market_source.py:1038-1069 _native_graph checks actual market/clock/transport/budget/source links, but contains no original configured model scalar/owner check. clock_service.py:479 _require_ready only checks _ready.",
-      "Source-inferred counterexample, not runtime-reproduced: mutate BOTH actual registration and active copied RiskMethod.kelly_recent_trades dictionaries to the same valid larger integer. Equality remains true and _method typed validation can succeed, although the native loader-selected originals changed without publication. Equal-valued Decimal representation changes are another equality weakness. The new owner getter already refuses such original native changes.",
+      "Initially source-inferred counterexample, subsequently reproduced by root's separate completed offline original-source Linux diagnostic: mutate BOTH actual registration and active copied RiskMethod.kelly_recent_trades dictionaries to the same valid larger integer. Equality remains true and _method typed validation can succeed, although the native loader-selected originals changed without publication. Equal-valued Decimal representation changes are another equality weakness. The new owner getter already refuses such original native changes.",
       "The existing final root comparison at market_source.py:1340 catches real publications but cannot detect a same-pointer private scalar change that publishes no root. Rechecking the actual original owner after derivation closes this bounded consumer window."
     ],
     "minimum_contract": [
@@ -39,6 +39,13 @@
       "The actual original getter is called for the correct repository owner both before and after heavy derivation. No ended producer validate/finish, loader, new network request, stream connection or source publication is performed by configuration reads.",
       "Real config close, clock invalidation, market closure and source-free financial root publication during acquisition preserve existing original unavailable/root-winner assertions. Do not change current filters, method constants, financial thresholds or source timestamps."
     ]
+  },
+  "root_original_source_diagnostic": {
+    "receipt": "stage-a-configured-risk-v1/old-native-stage-a-diagnostic-0001/receipt.json",
+    "receipt_sha256": "8d408ac6c7965bca682a85699c24ef578344f7da44b0a0847a56586b2a1bcf1e",
+    "execution_owner": "Root; this reviewer only read the completed receipt and did not rerun it",
+    "actual_scope": "Linux3.14.8 offline original genuine native StageA fixture with synthetic HTTP and actual SystemClock, one jointly changed integer; new guarded getter refused while old StageA accepted the matching changed consumed/derived method. Root, requests and streams unchanged, original scalars restored, all966 source bytes before/after exact.",
+    "not_claimed": "No pytest RED, repaired runtime acceptance, financial threshold/approval evidence, full RiskGate/native ENTRY or whole R11. Separate fullgate and independent audit stay owned by root."
   },
   "working_limits_boundary": [
     "risk_state.py:267 WorkingLimits belongs to persisted/retained RiskState and can be tightened/reset by state algorithms; it is not PaperRiskSelection.configured_limits.",

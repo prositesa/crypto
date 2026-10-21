@@ -1,0 +1,54 @@
+{
+ "label": "R11-STAGE-A-NATIVE",
+ "head": "75d065e439df518f077b576268c1e02da1eaea71",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "step pytest-B passed 0 tests, fewer than 1: the suite did not run through",
+  "failed: tests/unit/ctl/test_stage_a_wiring.py::test_native_stage_a_uses_same_bundle_originals_and_fresh_coverage_observation"
+ ],
+ "started_utc": "2026-10-21T09:10:58.661076+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 123952,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 11.0,
+   "tail": "{\"files\": 961, \"directories\": 114, \"skipped\": 0}",
+   "files": 961,
+   "directories": 114,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.1,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 3.2,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 1
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/ctl/test_stage_a_wiring.py::test_native_stage_a_uses_same_bundle_originals_and_fresh_coverage_observation",
+      "kind": "failed",
+      "fingerprint": "d486a0a73cc481a30cde4f743d58f4861787dc7facefdc89b2fe384d7cb60554",
+      "lines": [
+       "E           AssertionError: (HistoryReport(pages_planned=12, weight_planned=24, pages_fetched=0, pages_skipped=12, weight_charged=8, peak_weight_per_min=8, series=(SeriesOutcome(symbol='BTCUSDT', timeframe=<Timeframe.H1: '1h'>, state=<SeriesState.FAILED: 'FAILED'>, pages=0, bars=0, first_open_ms=None, reason='ValueError'), SeriesOutcome(symbol='BTCUSDT', timeframe=<Timeframe.D1: '1d'>, state=<Seri",
+       "E           assert False",
+       "E            +  where False = HistoryReport(pages_planned=12, weight_planned=24, pages_fetched=0, pages_skipped=12, weight_charged=8, peak_weight_per_min=8, series=(SeriesOutcome(symbol='BTCUSDT', timeframe=<Timeframe.H1: '1h'>, state=<SeriesState.FAILED: 'FAILED'>, pages=0, bars=0, first_open_ms=None, reason='ValueError'), SeriesOutcome(symbol='BTCUSDT', timeframe=<Timeframe.D1: '1d'>, state=<Ser"
+      ]
+     }
+    ],
+    "skips": {}
+   }
+  }
+ }
+}

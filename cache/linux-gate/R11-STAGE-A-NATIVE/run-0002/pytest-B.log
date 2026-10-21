@@ -1,0 +1,85 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/ctl/test_stage_a_wiring.py::test_native_stage_a_uses_same_bundle_originals_and_fresh_coverage_observation
+F                                                                        [100%]
+=================================== FAILURES ===================================
+_ test_native_stage_a_uses_same_bundle_originals_and_fresh_coverage_observation _
+
+    def test_native_stage_a_uses_same_bundle_originals_and_fresh_coverage_observation() -> None:
+>       world = _world()
+                ^^^^^^^^
+
+tests/unit/ctl/test_stage_a_wiring.py:275: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/unit/ctl/test_stage_a_wiring.py:266: in _world
+    asyncio.run(load())
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    async def load() -> None:
+        assert await hub._universe.read_once(USD)
+        assert await hub._fallback.poll_once(USD)
+        if coin_m:
+            assert await hub._universe.read_once(ContractVenue.COIN_M)
+            assert await hub._fallback.poll_once(ContractVenue.COIN_M)
+        if history:
+            assert hub._candle_store is not None
+            assert hub._candle_keeper is not None
+            estimate = bundle.service.estimate()
+            assert estimate.offset_ns is not None
+            assert estimate.uncertainty_ns is not None
+            observed = clock.read_bracket()
+            now_ms = (observed.host_utc_ns + estimate.offset_ns) // NS_PER_MS
+            uncertainty_ms = -(-estimate.uncertainty_ns // NS_PER_MS)
+            symbols = (BTC.symbol, ETH.symbol, *((COIN_BTC.symbol,) if coin_m else ()))
+            plan = plan_history(
+                (
+                    HistoryTier(
+                        "native Stage A test",
+                        symbols,
+                        (HistoryFrame(Timeframe.H1, 5), HistoryFrame(Timeframe.D1)),
+                    ),
+                ),
+                now_ms,
+                uncertainty_ms=uncertainty_ms,
+            )
+            venues = dict.fromkeys(symbols, USD)
+            if coin_m:
+                venues[COIN_BTC.symbol] = ContractVenue.COIN_M
+            errors = []
+            previous = sys.gettrace()
+    
+            def record(_frame: Any, event: str, argument: Any) -> Any:
+                if event == "exception" and isinstance(argument[1], ValueError):
+                    errors.append(str(argument[1]))
+                return record
+    
+            def trace(frame: Any, event: str, _argument: Any) -> Any:
+                if event == "call" and frame.f_code is HistoryBootstrap._work.__code__:
+                    return record
+                return None
+    
+            sys.settrace(trace)
+            try:
+                report = await hub._candle_keeper._bootstrap.run(plan, venues)
+            finally:
+                sys.settrace(previous)
+>           assert report.complete, (report, errors)
+E           AssertionError: (HistoryReport(pages_planned=12, weight_planned=24, pages_fetched=0, pages_skipped=12, weight_charged=8, peak_weight_per_min=8, series=(SeriesOutcome(symbol='BTCUSDT', timeframe=<Timeframe.H1: '1h'>, state=<SeriesState.FAILED: 'FAILED'>, pages=0, bars=0, first_open_ms=None, reason='ValueError'), SeriesOutcome(symbol='BTCUSDT', timeframe=<Timeframe.D1: '1d'>, state=<SeriesState.FAILED: 'FAILED'>, pages=0, bars=0, first_open_ms=None, reason='ValueError'), SeriesOutcome(symbol='ETHUSDT', timeframe=<Timeframe.H1: '1h'>, state=<SeriesState.FAILED: 'FAILED'>, pages=0, bars=0, first_open_ms=None, reason='ValueError'), SeriesOutcome(symbol='ETHUSDT', timeframe=<Timeframe.D1: '1d'>, state=<SeriesState.FAILED: 'FAILED'>, pages=0, bars=0, first_open_ms=None, reason='ValueError')), stop=None, retry_after_ns=0, refusals_waited=0, retries=0, bars_added=0, bars_unchanged=0, bars_replaced=0, bars_refused=0, bars_rejected=0, beyond_end=0, progress_errors=0, max_in_flight=1, elapsed_ns=89410691, samples=('BTCUSDT 1h ValueError', 'BTCUSDT 1d ValueError', 'ETHUSDT 1h ValueError')), ['track the symbol before adding history', 'track the symbol before adding history', 'track the symbol before adding history', 'track the symbol before adding history'])
+E           assert False
+E            +  where False = HistoryReport(pages_planned=12, weight_planned=24, pages_fetched=0, pages_skipped=12, weight_charged=8, peak_weight_per_min=8, series=(SeriesOutcome(symbol='BTCUSDT', timeframe=<Timeframe.H1: '1h'>, state=<SeriesState.FAILED: 'FAILED'>, pages=0, bars=0, first_open_ms=None, reason='ValueError'), SeriesOutcome(symbol='BTCUSDT', timeframe=<Timeframe.D1: '1d'>, state=<SeriesState.FAILED: 'FAILED'>, pages=0, bars=0, first_open_ms=None, reason='ValueError'), SeriesOutcome(symbol='ETHUSDT', timeframe=<Timeframe.H1: '1h'>, state=<SeriesState.FAILED: 'FAILED'>, pages=0, bars=0, first_open_ms=None, reason='ValueError'), SeriesOutcome(symbol='ETHUSDT', timeframe=<Timeframe.D1: '1d'>, state=<SeriesState.FAILED: 'FAILED'>, pages=0, bars=0, first_open_ms=None, reason='ValueError')), stop=None, retry_after_ns=0, refusals_waited=0, retries=0, bars_added=0, bars_unchanged=0, bars_replaced=0, bars_refused=0, bars_rejected=0, beyond_end=0, progress_errors=0, max_in_flight=1, elapsed_ns=89410691, samples=('BTCUSDT 1h ValueError', 'BTCUSDT 1d ValueError', 'ETHUSDT 1h ValueError')).complete
+
+tests/unit/ctl/test_stage_a_wiring.py:262: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/ctl/test_stage_a_wiring.py::test_native_stage_a_uses_same_bundle_originals_and_fresh_coverage_observation
+1 failed in 1.76s
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-21T09:10:58.661076+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 123952, "steps": {"snapshot": {"exit": 0, "seconds": 11.0, "tail": "{\"files\": 961, \"directories\": 114, \"skipped\": 0}", "files": 961, "directories": 114, "skipped": 0}, "install": {"exit": 0, "seconds": 2.1, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 3.2, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 1}, "deselected": 0, "failures": [{"id": "tests/unit/ctl/test_stage_a_wiring.py::test_native_stage_a_uses_same_bundle_originals_and_fresh_coverage_observation", "kind": "failed", "fingerprint": "d486a0a73cc481a30cde4f743d58f4861787dc7facefdc89b2fe384d7cb60554", "lines": ["E           AssertionError: (HistoryReport(pages_planned=12, weight_planned=24, pages_fetched=0, pages_skipped=12, weight_charged=8, peak_weight_per_min=8, series=(SeriesOutcome(symbol='BTCUSDT', timeframe=<Timeframe.H1: '1h'>, state=<SeriesState.FAILED: 'FAILED'>, pages=0, bars=0, first_open_ms=None, reason='ValueError'), SeriesOutcome(symbol='BTCUSDT', timeframe=<Timeframe.D1: '1d'>, state=<Seri", "E           assert False", "E            +  where False = HistoryReport(pages_planned=12, weight_planned=24, pages_fetched=0, pages_skipped=12, weight_charged=8, peak_weight_per_min=8, series=(SeriesOutcome(symbol='BTCUSDT', timeframe=<Timeframe.H1: '1h'>, state=<SeriesState.FAILED: 'FAILED'>, pages=0, bars=0, first_open_ms=None, reason='ValueError'), SeriesOutcome(symbol='BTCUSDT', timeframe=<Timeframe.D1: '1d'>, state=<Ser"]}], "skips": {}}}}}

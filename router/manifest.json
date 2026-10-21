@@ -271,28 +271,6 @@
     "--selftest"
    ],
    "restart": null
-  },
-  {
-   "name": "dsh_runtime_verified_rc2",
-   "src": "cache/ai-tools/provider-subscription-audit-20261021/install_verified_dsh.py",
-   "dst": "/home/trader/ai-setup/install_verified_dsh.py",
-   "mode": "0644",
-   "test": {
-    "cwd": "cache/ai-tools/provider-subscription-audit-20261021",
-    "argv": [
-     "{python}",
-     "-I",
-     "-B",
-     "test_install_verified_dsh.py"
-    ]
-   },
-   "after": [
-    "/usr/local/bin/python3",
-    "-I",
-    "/home/trader/ai-setup/install_verified_dsh.py",
-    "--install"
-   ],
-   "restart": null
   }
  ],
  "format": 1,

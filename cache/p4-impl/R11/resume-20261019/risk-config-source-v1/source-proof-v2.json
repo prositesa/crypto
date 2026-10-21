@@ -1,0 +1,60 @@
+{
+  "src/trader/risk/paper_config.py": {
+    "changed_old_definition_asts": [
+      "_capture_core_guards"
+    ],
+    "new_definitions": [
+      "PaperConfigurationOwner._read_risk_selection",
+      "PaperConfigurationOwner.risk_selection",
+      "_risk_read_model_guards",
+      "_risk_read_model_storage",
+      "_risk_read_models_current",
+      "_risk_read_slots"
+    ],
+    "other_old_definition_asts_exact": true
+  },
+  "src/trader/admin/ctl/virtual_account.py": {
+    "changed_old_definition_asts": [],
+    "new_definitions": [],
+    "other_old_definition_asts_exact": true
+  },
+  "prototype_only": true,
+  "admin_only_module_changed": "_paper_config_module.__dict__",
+  "all_new_config_literals_statically_declared": true,
+  "new_config_module_pins": [
+    "PaperConfigActivationPayload",
+    "_risk_read_slots",
+    "_risk_read_model_guards",
+    "_risk_read_models_current",
+    "_RISK_READ_ROW_FIELDS",
+    "_RISK_READ_MODEL_FIELDS",
+    "BaseModel",
+    "RiskLimitSet",
+    "RiskMethod",
+    "FamilyLimits",
+    "LIMIT_FAMILIES",
+    "_BASE_MODEL_DICT_DESCRIPTOR",
+    "_BASE_MODEL_EXTRA_DESCRIPTOR",
+    "_BASE_MODEL_FIELDS_SET_DESCRIPTOR",
+    "_BASE_MODEL_PRIVATE_DESCRIPTOR",
+    "_FAMILY_MODEL_FIELDS",
+    "_LIMIT_MODEL_FIELDS",
+    "_METHOD_MODEL_FIELDS",
+    "_risk_read_model_storage",
+    "_same_risk_native"
+  ],
+  "admin_method_deltas": {
+    "_NATIVE_METHOD_NAMES": {
+      "PaperConfigurationOwner": [
+        "risk_selection",
+        "_read_risk_selection"
+      ]
+    },
+    "_GUARD_METHOD_NAMES": {}
+  },
+  "strict_exact_str_key_scan_before_set_or_binding": true,
+  "both_active_and_original_graph_getter_only_model_and_history_guards": true,
+  "old_initial_binding_and_fee_publication_asts_exact": true,
+  "all_965_actual_freeze_pins_exact": 965,
+  "product_runtime_imports_or_tests": false
+}

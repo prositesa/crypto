@@ -346,6 +346,8 @@ def test_actual_root_winner_during_original_copy_is_retained_without_read_public
     repository = runtime.clock_bundle.repository
     original = _private_selection(owner)
     assert owner.risk_selection() == original
+    historical = owner.capture().activation
+    assert historical is not None
     before = repository._capture_root()
     winners: list[Any] = []
 
@@ -369,6 +371,15 @@ def test_actual_root_winner_during_original_copy_is_retained_without_read_public
     assert selected is None
     assert len(winners) == 1
     assert winners[0] is not before
+    assert repository._capture_root() is winners[0]
+    with _no_new_source_calls():
+        fresh = owner.risk_selection()
+    if winner == "sticky-close":
+        assert fresh is None
+    else:
+        assert fresh is not None
+        _assert_detached(fresh, original)
+    assert owner.capture().activation == historical
     assert repository._capture_root() is winners[0]
 
 
@@ -557,6 +568,8 @@ def test_non_native_raw_model_key_refuses_before_hash_or_equality_callbacks(sour
     called: list[str] = []
 
     class ForeignKey(str):
+        __slots__ = ()
+
         def __hash__(self) -> int:
             called.append("hash")
             return str.__hash__(self)

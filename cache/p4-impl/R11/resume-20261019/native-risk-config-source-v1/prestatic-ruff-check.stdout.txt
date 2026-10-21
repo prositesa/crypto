@@ -1,0 +1,12 @@
+no-slots-in-str-subclass: Subclasses of `str` should define `__slots__`
+   --> tests\unit\ctl\test_native_risk_config_source.py:570:11
+    |
+568 |     called: list[str] = []
+569 |
+570 |     class ForeignKey(str):
+    |           ^^^^^^^^^^
+571 |         def __hash__(self) -> int:
+572 |             called.append("hash")
+    |
+
+Found 1 error.

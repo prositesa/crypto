@@ -376,6 +376,274 @@ class ProtocolTests(unittest.TestCase):
             with self.assertRaises(m.DeadlineExpired):
                 m.verify_diagnostic(self.home, diagnostic={}, deadline=m.Deadline())
 
+    def saved_failure(self):
+        self.assertEqual(self.start()["status"], "JOB_STARTED")
+
+        def fail(_home, *, spec, deadline):
+            deadline.phase("vendor-version")
+            raise m.InstallError("REJECTED-EXCEPTION-TEXT")
+
+        result = m.run_staged_job(
+            self.home, identity_reader=self.identity, diagnose_action=fail
+        )
+        self.assertEqual(result["status"], "JOB_FAILED")
+        self.assertEqual(m.staged_job_status(self.home), result)
+        return result
+
+    def status_with_record(self, value):
+        raw = (json.dumps(value, sort_keys=True, allow_nan=False) + "\n").encode()
+        (self.job / "result.json").write_bytes(raw)
+        return m.staged_job_status(self.home)
+
+    def test_all_four_closed_partial_failure_probe_states_read_back(self):
+        original = self.saved_failure()
+        for state in ("started", "failed", "returned", "passed"):
+            probe = unit_probe()
+            if state in ("started", "failed"):
+                for key in (
+                    "exit",
+                    "stdout_bytes",
+                    "stderr_bytes",
+                    "stdout_sha256",
+                    "stderr_sha256",
+                ):
+                    probe.pop(key)
+            if state == "started":
+                probe.pop("elapsed_seconds")
+                probe.pop("resources_after")
+            elif state == "failed":
+                probe.update(
+                    error="TimeoutExpired",
+                    child={
+                        "stage": "drain",
+                        "elapsed_seconds": 15,
+                        "timeout_seconds": 15,
+                        "stdout_bytes": 0,
+                        "stderr_bytes": 0,
+                        "stdout_sha256": hashlib.sha256(b"").hexdigest(),
+                        "stderr_sha256": hashlib.sha256(b"").hexdigest(),
+                        "primary_error": "TimeoutExpired",
+                        "cleanup_error": None,
+                        "returncode": -9,
+                        "reaped": True,
+                    },
+                )
+            elif state == "returned":
+                probe["exit"] = 17
+            probe["status"] = state
+            record = dict(original, probe_diagnostics=[probe])
+            with self.subTest(state=state):
+                self.assertEqual(self.status_with_record(record), record)
+                self.assertLessEqual(
+                    len((self.job / "result.json").read_bytes()), 32768
+                )
+
+    def test_failed_status_rejects_extra_text_bad_top_fields_and_large_records(self):
+        original = self.saved_failure()
+        for mutate in (
+            lambda r: r.update(raw_text="REJECTED-RAW-TEXT"),
+            lambda r: r.update(error="REJECTED-ERROR-TEXT"),
+            lambda r: r.update(operation="REJECTED-OPERATION-TEXT"),
+            lambda r: r.update(phase="REJECTED-PATH-TEXT"),
+            lambda r: r.update(
+                phases=[
+                    {
+                        "phase": "vendor-version",
+                        "elapsed_seconds": 0,
+                        "raw": "REJECTED-TEXT",
+                    }
+                ]
+            ),
+            lambda r: r.update(install_budget_seconds=901),
+            lambda r: r.update(verification_budget_seconds=True),
+            lambda r: r.update(install={"status": "installed"}),
+            lambda r: r.update(diagnostic={"raw": "REJECTED-TEXT"}),
+            lambda r: r.update(
+                verification={
+                    "status": "diagnostic-verified",
+                    "purpose": m.PURPOSE_DIAGNOSTIC,
+                    "installed": False,
+                    "raw": "REJECTED-TEXT",
+                }
+            ),
+        ):
+            record = json.loads(json.dumps(original))
+            mutate(record)
+            with self.subTest(mutation=mutate):
+                self.assertEqual(
+                    self.status_with_record(record)["status"], "JOB_UNKNOWN"
+                )
+                self.assertEqual(self.start()["status"], "JOB_UNKNOWN")
+                self.assertEqual(len(self.launches), 1)
+        (self.job / "result.json").write_bytes(b"X" * 32769)
+        self.assertEqual(m.staged_job_status(self.home)["status"], "JOB_UNKNOWN")
+        self.assertEqual(len(self.launches), 1)
+
+    def test_failed_probe_rejects_unknown_fields_bad_counts_and_malformed_child(self):
+        original = self.saved_failure()
+        probe = unit_probe()
+        for key in (
+            "exit",
+            "stdout_bytes",
+            "stderr_bytes",
+            "stdout_sha256",
+            "stderr_sha256",
+        ):
+            probe.pop(key)
+        probe.update(
+            status="failed",
+            error="TimeoutExpired",
+            child={
+                "stage": "cleanup",
+                "stdout_bytes": 16385,
+                "stderr_bytes": 0,
+                "primary_error": "TimeoutExpired",
+                "cleanup_error": "TimeoutExpired",
+                "reaped": False,
+            },
+        )
+        self.assertTrue(m.diagnostic_failure_metadata_valid([probe]))
+        for mutate in (
+            lambda p: p.update(raw_path="REJECTED-TEXT"),
+            lambda p: p.update(error="REJECTED-TEXT"),
+            lambda p: p.update(effective_timeout_seconds=16),
+            lambda p: p.update(elapsed_seconds=float("inf")),
+            lambda p: p["child"].update(raw_args="REJECTED-TEXT"),
+            lambda p: p["child"].update(stdout_bytes=16386),
+            lambda p: p["child"].update(returncode=False),
+            lambda p: p["child"].update(primary_error="REJECTED-TEXT"),
+            lambda p: p["child"].update(timeout_seconds=2**10000),
+            lambda p: p.pop("resources_before"),
+        ):
+            current = json.loads(json.dumps(probe))
+            mutate(current)
+            record = dict(original, probe_diagnostics=[current])
+            with self.subTest(mutation=mutate):
+                # JSON cannot encode nonfinite fields under the producer contract.
+                if current.get("elapsed_seconds") == float("inf"):
+                    raw = json.dumps(record).encode()
+                    (self.job / "result.json").write_bytes(raw)
+                    result = m.staged_job_status(self.home)
+                else:
+                    result = self.status_with_record(record)
+                self.assertEqual(result["status"], "JOB_UNKNOWN")
+
+    def test_failed_samples_use_shared_count_byte_and_closed_reason_checks(self):
+        original = self.saved_failure()
+        for samples in (
+            [
+                {
+                    "available": False,
+                    "reason": "unavailable",
+                    "slot": 0,
+                    "elapsed_seconds": 0,
+                }
+            ]
+            * 6,
+            [
+                {
+                    "available": False,
+                    "reason": "REJECTED-TEXT",
+                    "slot": 0,
+                    "elapsed_seconds": 0,
+                }
+            ],
+            [
+                {
+                    "available": False,
+                    "reason": "unavailable",
+                    "slot": 0,
+                    "elapsed_seconds": 0,
+                    "raw_comm": "REJECTED-TEXT",
+                }
+            ],
+            [
+                {
+                    "available": False,
+                    "reason": ["REJECTED-TEXT"],
+                    "slot": 0,
+                    "elapsed_seconds": 0,
+                }
+            ],
+            [
+                {
+                    "available": False,
+                    "reason": "unavailable",
+                    "slot": 0,
+                    "elapsed_seconds": 0,
+                }
+            ]
+            * 2,
+            [
+                {
+                    "available": False,
+                    "reason": "metadata-limit",
+                    "truncated": True,
+                    "raw": "X" * 16384,
+                }
+            ],
+        ):
+            probe = unit_probe()
+            probe["status"] = "returned"
+            probe["samples"] = samples
+            with self.subTest(samples=samples):
+                self.assertEqual(
+                    self.status_with_record(dict(original, probe_diagnostics=[probe]))[
+                        "status"
+                    ],
+                    "JOB_UNKNOWN",
+                )
+
+    def test_start_failure_error_is_closed_and_readback_rejects_extra_text(self):
+        class RejectedArbitraryTypeName(OSError):
+            pass
+
+        def fail(*_args, **_kwargs):
+            raise RejectedArbitraryTypeName("REJECTED-EXCEPTION-TEXT")
+
+        result = m.start_staged_job(
+            self.home, launcher=fail, identity_reader=self.identity
+        )
+        self.assertEqual(result["status"], "JOB_START_FAILED")
+        self.assertEqual(result["error"], "OtherError")
+        self.assertEqual(m.staged_job_status(self.home), result)
+        self.assertEqual(
+            self.status_with_record(dict(result, raw="REJECTED-TEXT"))["status"],
+            "JOB_UNKNOWN",
+        )
+
+    def test_invalid_diagnostic_result_is_replaced_with_closed_failure_without_raw_data(
+        self,
+    ):
+        self.start()
+
+        def donate(_home, *, spec, deadline):
+            result = self.diagnostic_stub(_home, spec=spec, deadline=deadline)
+            result["raw_text"] = "REJECTED-DONATED-TEXT"
+            return result
+
+        result = m.run_staged_job(
+            self.home, identity_reader=self.identity, diagnose_action=donate
+        )
+        self.assertEqual(result["status"], "JOB_FAILED")
+        self.assertEqual(result["error"], "InvalidReceipt")
+        self.assertIsNone(result["diagnostic"])
+        self.assertEqual(m.staged_job_status(self.home), result)
+        self.assertNotIn("REJECTED", (self.job / "result.json").read_text())
+
+    def test_status_cli_never_echoes_failed_record_extra_text(self):
+        original = self.saved_failure()
+        self.status_with_record(dict(original, raw="REJECTED-CLI-TEXT"))
+        output = io.StringIO()
+        with (
+            patch.object(sys, "argv", ["diagnostic", "--staged-install-status"]),
+            patch.object(m.Path, "home", return_value=self.home),
+            patch.object(sys, "stdout", output),
+        ):
+            self.assertEqual(m.main(), 0)
+        self.assertEqual(json.loads(output.getvalue())["status"], "JOB_UNKNOWN")
+        self.assertNotIn("REJECTED", output.getvalue())
+
 
 @unittest.skipUnless(os.name == "posix", "POSIX alarm sampling")
 class TimerTests(unittest.TestCase):

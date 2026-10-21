@@ -1,0 +1,45 @@
+{
+  "schema": "same-r11-independent-fixture-amendment-audit-v1",
+  "reviewer": "Codex multiplier_review subagent, session 01a15df5-6257-7fc3-afe6-b80353d44d12",
+  "scope": "Read-only git/AST/retained-evidence audit; no tracked edit, pytest, branch, router or account action.",
+  "claim_commit": "1232a1b9f28c52a3db601e54ff8c5330dbdb9e27",
+  "observed_head": "442ea3c98b2bd1d611af1dd9e35a7868c0a25e79",
+  "path": "tests/unit/risk/test_verify_independence.py",
+  "diff": {
+    "added_lines": 12,
+    "removed_lines": 0
+  },
+  "current_sha256": "b407bf8a074da0af7b5b26aee81b55656e873a5163e2c82fdbc154f0ebc826ea",
+  "claim_blob_sha256": "c5833bae0ca1513badf1d5d57d60d4912cee614946e9850c887db55b2413a73d",
+  "ast_equal_after_removing_exact_added_mapping_key": true,
+  "all_original_assertions_identical": true,
+  "assertions_count": 74,
+  "no_prior_gate_or_oracle_change": true,
+  "mapping_matches_actual_fixture": {
+    "fixture": "make_coin_m_spec() with no overrides; input_support.py:136-160",
+    "key": "COIN_M:BTCUSD_PERP (uses actual inverse.venue and inverse.symbol)",
+    "coin": "BTC; original spec_fields base_asset BTC; coin pool and reservation margin BTC",
+    "multiplier": "Decimal(1), the native supported inverse unit",
+    "reference": "intent.reference_symbol; original _case and support.make_intent reference BTCUSDT",
+    "observed_time": "NOW_UTC_NS // 1_000_000; same fixture observation instant as the rest of the inputs",
+    "existing_mappings": "Preserved by *inputs.coin_mappings; no replacement or fallback"
+  },
+  "regression_reason": "Existing inverse reservation introduced a new consumed instrument without its mapping. The tightened raw gate correctly rejected it. Adding the precise matching fixture fact restores required coverage and preserves the original K > 4000 oracle and expected True/False boundary.",
+  "retained_linux_evidence": {
+    "red": "run-0002: 2980 passed / 1 failed; original failure preserved",
+    "green": "run-0003: 14 passed / 0 deselected; Python 3.14.8",
+    "current_target_matches_green_before_launch_pin": true,
+    "raw_log_and_summary_hashes_rechecked": true,
+    "root_all961_pinned_bytes_stable": true,
+    "scope_limit": "This audit verifies retained log/receipt hashes and target pin, not an independent full-suite rerun."
+  },
+  "counterfactual_receipt_observed": {
+    "path": "independent-underlying-counterfactual-actual.json",
+    "baseline": true,
+    "one_grid_step_over_original_limit": false,
+    "same_candidate_with_only_underlying_limit_relieved": true,
+    "only_economic_limit_changed": "max_underlying_notional_fraction",
+    "scope": "Read the retained actual root-produced JSON; did not execute this helper or alter tracked tests/limits."
+  },
+  "conclusion": "CLOSED: additive fixture completeness repair only, no assertion, gate, threshold, independent verification or oracle weakening."
+}

@@ -1,0 +1,57 @@
+{
+  "schema": "same-r11-dry-run-independent-source-review-v1",
+  "status": "CHANGES_REQUIRED_CACHE_ONLY_NO_TRACKED_EDITS_NO_TESTS",
+  "reviewer": "/root/fee_source_review",
+  "date": "2026-10-21",
+  "candidate": "engine.py",
+  "candidate_sha256_observed": "79d6e85cf9b27826f71e97817f4056093e79066318d05c6fbed49acf7835288b",
+  "epoch_note": "Candidate changed once during initial read (inline snapshot/checks became _snapshot/_require); this report refers to the final observed hash. No claim is made about later author edits.",
+  "findings": [
+    {
+      "priority": "P1",
+      "title": "Valid typed intents fail direct Python dump revalidation before the fault boundary",
+      "candidate_lines": "165",
+      "trigger": "Any genuine entry SizingSpec.value, priced/protected intent or REDUCE.reduce_fraction already contains Decimal after its original parse.",
+      "evidence": ["TradeIntent.model_validate(intent.model_dump(...)) returns Python Decimal values to strict PriceText/ShareText/PartText input validators.", "src/trader_domain/risk_intent.py255-268 _decimal_of_text explicitly accepts only str; the strict input types are used by SizingSpec, StopSpec, TakeProfitSpec, TrailingSpec and TradeIntent itself. No model serializer was found.", "src/trader/risk/memory_store.py299-312 _model already documents this exact pitfall and uses canonical_json plus model_validate_json with original structural comparison."],
+      "impact": "Normal schema-valid requests raise ValidationError outside try; source never runs and no forced dry_run fault answer is produced.",
+      "smallest_fix": "Use the existing proven canonical JSON strict domain roundtrip semantics (preserving plain Decimal text and original structure) for the private request copy. Do not weaken the original PriceText grammar or use str(float)/raw model_copy to bypass validation.",
+      "verification": "Static source proof only; no runtime test executed by reviewer. A normal positive entry, REDUCE and tightening MOVE_PROTECTION must be first meaningful regressions."
+    },
+    {
+      "priority": "P1",
+      "title": "The provider receives the same mutable nested baseline later trusted as repository state/H1",
+      "candidate_lines": "171,190,199-205",
+      "trigger": "PreviewSource receives snapshot and modifies a Pydantic nested model's public __dict__, for example state.trips/day/working or ReservationItem.spec.original, then returns otherwise matching packet. This requires no write to the repository or arbitrary process-memory mutation.",
+      "evidence": ["BookSnapshot itself is frozen, but src/trader/risk/memory_store.py135 holds states tuple of Pydantic RiskState and ReservationLedger with Pydantic original ReservationView members.", "The engine passes this exact BookSnapshot to collect, then selects state/projection from that same object after await. Revalidation after await accepts a semantically valid altered graph.", "The actual repository root does not change, so all root identity/stamp checks still pass. There is no private pre-provider copy or frozen canonical fingerprint for these baselines."],
+      "impact": "A provider can donate changed working risk state or H1 projection despite packet having no explicit RiskState field. The output remains non-executable, but violates the proposed repository-original baseline/consistency guarantee.",
+      "smallest_fix": "Before invoking provider, retain a private detached baseline that is never shared. Give provider a separate detached view or minimal coordinate record. After collection use ONLY private state/H1; optionally reject if supplied provider view changed. The declared read-only collaborator contract is useful but does not prove the stronger cannot-donate property.",
+      "related_request_alias": "The same original TradeIntent object is also passed to provider and used as the later comparison/fault identity. A __dict__ edit can alter both sides of hash comparison. Preserve an unshared original/request bytes before callbacks and pass a separate provider request copy."
+    },
+    {
+      "priority": "P2",
+      "title": "Eager full BookSnapshot validation makes entry ledger/state a dependency of a minimal reduction",
+      "candidate_lines": "64-71,169,182-186",
+      "trigger": "A valid CLOSE/REDUCE/CANCEL_ENTRY/tightening MOVE_PROTECTION is collected from genuine own account facts, but repository.read cannot validate an unrelated entry state or H1 ledger, or these entry-only readers are deliberately unavailable.",
+      "evidence": ["_snapshot calls repository.read before provider and before classify_effect.", "src/trader/risk/memory_store.py1035-1050 read always revalidates/copies every RiskState through _state and the full ledger through _ledger.", "_ledger at391 validates all original events/witnesses; _state at325 validates state and memory durable status. Both can fault independently of the own account/held stop needed by a reduction.", "The unchanged pure kernel evaluate at663-677 deliberately classifies and completes reduction before canonicalizing entry inputs or reading limits/state/derived/policy."],
+      "impact": "The facade returns CALC_FAILURE before obtaining the valid reduction's account evidence solely because entry state/H1 cannot be read, contrary to the declared minimal-reduction independence. Merely bypassing reservation_views after classification does not remove the earlier dependency.",
+      "smallest_fix": "Design a minimal coherent root/stamp plus own account collection path first. Defer full private financial snapshot materialization to the increasing branch. Preserve the final same-root check. A packet/frame missing account evidence can still fault honestly; do not invent a zero or favorable account.",
+      "scope_note": "This is a contract/availability defect, not executable over-approval. Root may explicitly narrow component guarantees, but must not claim reductions have no H1/state dependency in current candidate."
+    }
+  ],
+  "reviewed_clear_or_bounded": [
+    "_public independently revalidates a forced dry_run verdict and clears reservation_id, approval and protection_approval. Hash remains computed from canonical record, not a copied stale seal.",
+    "Kernel increasing call forces policy.dry_run=True and reservation_id=None, passes prior=None and does not call public-preview verify_approval. Internal kernel verification remains unchanged.",
+    "except Exception intentionally propagates cancellation/BaseException; no exception text is leaked. Fault hash is explicitly labelled identity rather than invented source/time evidence.",
+    "No new fee timestamp, TTL, None-as-unlimited interpretation, source refresh, expiry/prelude, commit/audit/context/scenario/state write or allocator call appears in facade source.",
+    "Root-before/read/root-after and post-collection/post-result identical-pointer checks conservatively reject real whole-root publications and A-B-A. They certify a bounded historical view, not exchange simultaneity or continuous currentness.",
+    "Retained StageA association is explicitly historical and not recomputed/authenticated. Additional invented fee-currentness checks would be inappropriate for this bounded injected preview component."
+  ],
+  "tests_required_after_actual_root_claim": [
+    "Genuine valid positive entry and Decimal REDUCE/tightening protection reach provider and return public dry_run; original strict intent grammar remains unchanged.",
+    "Provider mutates its detached state/H1/request copies via __dict__; it cannot change engine's original request/private repository baseline or obtain a preview based on donated state.",
+    "Valid minimal reduction succeeds when entry state/H1/statistics/guard/policy readers fail if touched; reduction account evidence remains exact and final root coherence still required.",
+    "Real repository publication during collection/evaluation causes labelled rejection; no implicit retry/rebase/refresh.",
+    "Cancellation propagates and exact original intent/source state/root/cash/audit/scenarios/IDs stay unchanged; every success/fault lacks executable payloads."
+  ],
+  "verification": {"kind": "Independent static inspection", "tests_run": false, "tracked_edits": 0, "runtime_or_account_actions": "none"}
+}

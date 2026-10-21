@@ -1,0 +1,80 @@
+{
+  "schema": "independent-verified-dsh-installer-runtime-result-review-v1",
+  "reviewer": "/root/fee_source_review",
+  "reviewed_at_utc": "2026-10-21T19:37:29.002416+00:00",
+  "scope": "Read/hash/AST/retained raw-output audit only; no rerun, candidate import, vendor/native execution, download, model/login/account/profile/router action by reviewer.",
+  "status": "PASS_BOUNDED_LOCAL_ARM64_RUNTIME_EVIDENCE",
+  "safe_evidence_sha256": {
+    "candidates-v2/install_verified_dsh.py": "d8add3cab479bcab78a43162c4b506b1b6eb00199aeffe8ea52b7a16e8c0984d",
+    "candidates-v2/test_install_verified_dsh.py": "86dfe6c1581c8efa0f45faf71207b6b9704d071418387dcb7c135ed7e6993f8e",
+    "independent-installer-review-v1.json": "ca6b27ad59b4c3d57e6d50ba8d25ae8d6d9b62138d807b2a721435623c017003",
+    "independent-installer-review-v2.json": "b21af79b03bb8478b44a83ddb104a75cfbdbfde1bf62254d704bac8caa95a660",
+    "run_linux_installer_v2_tests.py": "8d818df82955342e75fee204da398821163cc46c7fe6497e0e089308c664961b",
+    "run_offline_v2_real_install.py": "afce5555b1fc3f9ef1c6d53140b55b102fad699d3a7a042714dfc59c403fa0d3",
+    "offline_v2_real_install.py": "13e26fb24e4a6320a1e9f0068d77cdb2a67b991ccdd7b829a8644f8591d73cfb",
+    "installer-v2-linux-tests-receipt.json": "9d22c5f8253cdd601cf54e931d33edb16c074cce924dc2f462d3d43afe7c801d",
+    "installer-v2-linux-tests.stdout.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "installer-v2-linux-tests.stderr.txt": "771404adb32c49dfeb84d251425b301d919764d78a7c7fd7d71ea68a365f1caf",
+    "installer-v2-offline-real-receipt.json": "d321ac58e076abe510b1e13c1ce54a5f050bf6b15192c4759d80ba3dbdc5ec9f",
+    "installer-v2-offline-real.stdout.txt": "bb42d8aeceb62fc23b9019a641436aa0027ec77538ac4120bed1f7f44da22056",
+    "installer-v2-offline-real.stderr.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "linux_suite": {
+    "reported_exit": 0,
+    "exact35expected_case_names_all_ok": true,
+    "failures": 0,
+    "errors": 0,
+    "skips": 0,
+    "raw_unittest_seconds": 4.111,
+    "outer_recorded_seconds": 25.5,
+    "stdout_empty": true,
+    "source_before_after_exact": true,
+    "real_POSIX_controls": "Current frozen tests include real bounded pipe overflow, child deadline/group cleanup, SIGALRM and Unix execute-bit controls."
+  },
+  "offline_real_wheel": {
+    "reported_exit": 0,
+    "recorded_outer_seconds": 49.358,
+    "actual_function_statuses": [
+      "installed",
+      "verified"
+    ],
+    "host": {
+      "libc": "glibc 2.41",
+      "machine": "aarch64",
+      "system": "Linux"
+    },
+    "all20reported_resource_pins_exact_to_reviewed_source": true,
+    "binary_sha256": "441f55592f9b24dcc774b98a162a7fe8cf8864a7f0a753936dc9fb3c95bb8381",
+    "actual_launcher_sha_matches_expected_for_reported_prefix": true,
+    "version_and_help_both_exit0_twice": true,
+    "all4metadata_stderr_empty_by_hash": true,
+    "no_created_dot_dsh_or_dot_config_under_test_home_asserted": true,
+    "native_publication": "Inner driver overrides only downloader with retained-wheel copy+hash; leaves publisher/no_replace, child_run and platform_check defaults, so successful install exercises libc renameat2NOREPLACE and actual official ARM64 metadata binaries.",
+    "important_substitution": "Actual HTTPS download is NOT exercised. Install/check functions use an explicit disposable home, not CLI main/Path.home default. Separate90-second alarms wrap install and check. No actual router execution."
+  },
+  "isolation": {
+    "network_flag": "none",
+    "platform_flag": "linux/arm64",
+    "rootfs_flag": "read-only",
+    "capabilities": "drop ALL",
+    "no_new_privileges": true,
+    "mounts": "Read-only frozen candidate directory for suite; read-only audit evidence and retained public wheel directories for actual-wheel driver. No real user account home/credential/profile mount.",
+    "children": "Version/help only; temporary application/cache/cwd with explicitly constructed environment.",
+    "account_model_boundary": "No account or task supplied, network disabled, no successful inference/sign-in. Receipt model_calls:0 is consistent with this bounded metadata scope; no claim of tracing every vendor syscall/network attempt."
+  },
+  "image": {
+    "recorded_tag": "trader-linux-test-arm64:844f8d0b8a3b",
+    "recorded_inspected_id": "sha256:6be338f89ab4a3dff7328ad516db6cceb970f0dbf5c1e407f4ddb125bf79445e",
+    "identity_limit": "Scripts inspect imageID but invoke mutable tag. Suite inspection is before run; offline-real inspection is after run. No removed-container image/environment telemetry independently observed. Recorded ID must not be described as immutable imageID-pinned invocation."
+  },
+  "remaining_not_proven": [
+    "Actual router CPU/filesystem/dependency execution",
+    "Real HTTPS download speed/reachability within90-second action budget",
+    "CLI --install/--check-installed entrypoint with real Path.home",
+    "Power-loss or severed-SSH rollback completion",
+    "Authenticated subscription/account/free-credit eligibility or model response",
+    "Future-brain integration"
+  ],
+  "conclusion": "PASS retained local LinuxARM64 synthetic35/35 and offline actual-wheel install+check evidence for frozenv2. Source acceptance and native sandbox validation are supported; router deployment/account/brain acceptance remains separate.",
+  "safe_evidence_exact_before_after": true
+}

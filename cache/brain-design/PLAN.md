@@ -1607,3 +1607,15 @@ placement and no-vault boundary. Trial tool installation beside the existing rou
 CLIs does not activate a brain or authorize model calls in this checkpoint. Current
 decision details are in `docs/spec/readme-answers.md`; source-linked audit evidence is
 `.cache/ai-tools/provider-subscription-audit-20261021/`.
+
+Additional current recheck (2026-10-21, same user request): Kimi Code managed OAuth is
+genuinely keyless at the client (access/refresh tokens), including the pinned2.1.1
+auth source; -p/stream-json exists. Its subscription guidelines separately restrict
+personal interactive use and exclude noninteractive automation. Keep this explicit
+technical YES/use-scope distinction. Current agy FAQ similarly excludes consumer
+application wrappers while documenting direct scripts/CI. Claude's unmodified own
+CLI account/headless path is documented, but general unattended application/trading
+permission is not established. Codex and Copilot official account/headless paths were
+also rechecked. Existing six router executables remain untouched; current signed-in
+entitlements and actual provider gates remain open. See the dated current research
+matrix; preserved 15Oct text does not override newer verified facts.

@@ -1,0 +1,216 @@
+{
+  "account_files_read": false,
+  "combined_capture_cap_bytes": 32768,
+  "exit": 0,
+  "job_launch_performed": false,
+  "model_calls": 0,
+  "overflow_sentinel_bytes": 1,
+  "purpose": "startup-diagnostic/version only; no installed success inferred",
+  "raw_stderr_saved": false,
+  "remote_timeout_seconds": 5,
+  "result": {
+    "account_files_read": false,
+    "file_writes": false,
+    "kernel_release": "5.6.3",
+    "machine": "aarch64",
+    "mount_source_options_ignored": true,
+    "pid_inspection": false,
+    "snapshots": [
+      {
+        "cpu": {
+          "nr_periods": 0,
+          "nr_throttled": 0,
+          "system_usec": 13421179768,
+          "throttled_usec": 0,
+          "usage_usec": 167779754139,
+          "user_usec": 154358574371
+        },
+        "filesystems": {
+          "/data": {
+            "available_bytes": 739923537920,
+            "block_bytes": 4096,
+            "device_major": 259,
+            "device_minor": 0,
+            "filesystem_type": "ext4",
+            "free_inodes": 60018732,
+            "total_bytes": 983351140352
+          },
+          "/home/trader": {
+            "available_bytes": 739923537920,
+            "block_bytes": 4096,
+            "device_major": 259,
+            "device_minor": 0,
+            "filesystem_type": "ext4",
+            "free_inodes": 60018732,
+            "total_bytes": 983351140352
+          },
+          "/home/trader/ai-setup": {
+            "available_bytes": 739923537920,
+            "block_bytes": 4096,
+            "device_major": 259,
+            "device_minor": 0,
+            "filesystem_type": "ext4",
+            "free_inodes": 60018732,
+            "total_bytes": 983351140352
+          }
+        },
+        "io": [
+          {
+            "dbytes": 0,
+            "device_id": "259:0",
+            "dios": 0,
+            "rbytes": 3097604096,
+            "rios": 421019,
+            "wbytes": 42843058176,
+            "wios": 3694433
+          }
+        ],
+        "memory": {
+          "events": {
+            "high": 23651,
+            "low": 0,
+            "max": 0,
+            "oom": 0,
+            "oom_kill": 0
+          },
+          "memory.current": 12480131072,
+          "memory.high": 12884901888,
+          "memory.max": 15032385536,
+          "memory.swap.current": 0,
+          "memory.swap.max": "max",
+          "pids.current": 53,
+          "pids.max": "max",
+          "stat": {
+            "anon": 1329590272,
+            "file": 10750885888,
+            "file_dirty": 135168,
+            "file_writeback": 0,
+            "pgfault": 14379024,
+            "pgmajfault": 165,
+            "pgscan": 1157608,
+            "pgsteal": 1156304,
+            "slab": 392704000
+          }
+        },
+        "monotonic_seconds": 425731.976073657,
+        "pressure": {
+          "/proc/pressure/io": {
+            "unavailable": "FileNotFoundError"
+          },
+          "/proc/pressure/memory": {
+            "unavailable": "FileNotFoundError"
+          },
+          "/sys/fs/cgroup/io.pressure": {
+            "unavailable": "FileNotFoundError"
+          },
+          "/sys/fs/cgroup/memory.pressure": {
+            "unavailable": "FileNotFoundError"
+          }
+        }
+      },
+      {
+        "cpu": {
+          "nr_periods": 0,
+          "nr_throttled": 0,
+          "system_usec": 13421262756,
+          "throttled_usec": 0,
+          "usage_usec": 167780307896,
+          "user_usec": 154359045139
+        },
+        "filesystems": {
+          "/data": {
+            "available_bytes": 739923480576,
+            "block_bytes": 4096,
+            "device_major": 259,
+            "device_minor": 0,
+            "filesystem_type": "ext4",
+            "free_inodes": 60018732,
+            "total_bytes": 983351140352
+          },
+          "/home/trader": {
+            "available_bytes": 739923480576,
+            "block_bytes": 4096,
+            "device_major": 259,
+            "device_minor": 0,
+            "filesystem_type": "ext4",
+            "free_inodes": 60018732,
+            "total_bytes": 983351140352
+          },
+          "/home/trader/ai-setup": {
+            "available_bytes": 739923480576,
+            "block_bytes": 4096,
+            "device_major": 259,
+            "device_minor": 0,
+            "filesystem_type": "ext4",
+            "free_inodes": 60018732,
+            "total_bytes": 983351140352
+          }
+        },
+        "io": [
+          {
+            "dbytes": 0,
+            "device_id": "259:0",
+            "dios": 0,
+            "rbytes": 3097604096,
+            "rios": 421019,
+            "wbytes": 42843217920,
+            "wios": 3694467
+          }
+        ],
+        "memory": {
+          "events": {
+            "high": 23651,
+            "low": 0,
+            "max": 0,
+            "oom": 0,
+            "oom_kill": 0
+          },
+          "memory.current": 12480253952,
+          "memory.high": 12884901888,
+          "memory.max": 15032385536,
+          "memory.swap.current": 0,
+          "memory.swap.max": "max",
+          "pids.current": 53,
+          "pids.max": "max",
+          "stat": {
+            "anon": 1329590272,
+            "file": 10750885888,
+            "file_dirty": 0,
+            "file_writeback": 0,
+            "pgfault": 14379024,
+            "pgmajfault": 165,
+            "pgscan": 1157608,
+            "pgsteal": 1156304,
+            "slab": 392704000
+          }
+        },
+        "monotonic_seconds": 425732.977836923,
+        "pressure": {
+          "/proc/pressure/io": {
+            "unavailable": "FileNotFoundError"
+          },
+          "/proc/pressure/memory": {
+            "unavailable": "FileNotFoundError"
+          },
+          "/sys/fs/cgroup/io.pressure": {
+            "unavailable": "FileNotFoundError"
+          },
+          "/sys/fs/cgroup/memory.pressure": {
+            "unavailable": "FileNotFoundError"
+          }
+        }
+      }
+    ],
+    "status": "POST_FAILURE_RESOURCE_OBSERVATIONS_ONLY",
+    "vendor_launches": 0
+  },
+  "router_file_writes": false,
+  "seconds": 1.448,
+  "started_utc": "2026-10-21T23:06:43.570241+00:00",
+  "stderr_bytes_captured": 0,
+  "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "stdout_bytes_captured": 3551,
+  "stdout_sha256": "518fb76da49831fed8148cedc1ff22a62211d2f54fee4df692e8b9cc03e48659",
+  "transport_timeout_seconds": 35,
+  "vendor_launches": 0
+}

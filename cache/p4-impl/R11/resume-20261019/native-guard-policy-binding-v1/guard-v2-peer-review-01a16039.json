@@ -1,0 +1,50 @@
+{
+  "status": "NON_CLEAR_THREE_SOURCE_INFERRED_CALLBACK_ORDER_FINDINGS",
+  "reviewer": "worker_failure_review / 01a16039",
+  "scope": "Independent read-only source/API review of frozen v2, no candidate imports/runtime or repeated tests/statics/AST checks; no candidate/tracked/docs/memory/git/manifest/router edits. This report alone is newly written cache evidence at root request.",
+  "bundle": {
+    "path": "candidate-bundle-v2-positive2.json",
+    "sha256": "081991e7b2d9a12cc838ceea49d5ed8a6bbfecf22540f842b3eb0ceebf42db9b"
+  },
+  "source_pins_verified_after_reading": {
+    "candidates-v2/src/trader/risk/paper_guard.py": "041cf4771d2b7825d5249622d7051fe6955c74bb0e6a35354cd22b69aa8d0929",
+    "candidates-v2/src/trader/risk/memory_store.py": "4952e9ffda715721c7d67a91d7747e90e365f9e6a183981bc95676242a033c22",
+    "candidates-v2/src/trader/admin/ctl/virtual_account.py": "d7a174c52b224e36f067655ebc7b949b54b1b8cba9b1cc500b16ffe41d76eabb"
+  },
+  "findings": [
+    {
+      "id": "G2-CALLBACK-1",
+      "path": "candidates-v2/src/trader/risk/paper_guard.py",
+      "lines": [1398, 1399, 1724],
+      "problem": "_check_guard_model calls read_cell before original source_current. read_cell iterates CURRENT binding.links and iterates a source merely because its exact type is MappingProxyType. Such a proxy may wrap a custom Mapping; donated current links can therefore invoke donor iteration before the original cutset proves links/container identity.",
+      "required_control": "Begin with a genuinely verified financial/source unit; replace current binding.links with a native row holding a proxy over a callback-counting custom Mapping. Refuse without __iter__/hash/equality/get callback and without financial publication.",
+      "minimal_direction": "Do not read current binding.links to recover the cell. Read exact owned native storage after string-key scan, recognize exact native cell-function code, and check exact tuple shape/actual owner-storage identity before traversing any returned cutset maps. Original source_current then checks held backups and original financial/source association.",
+      "runtime_reproduced_by_this_review": false
+    },
+    {
+      "id": "G2-CALLBACK-2",
+      "path": "candidates-v2/src/trader/risk/paper_guard.py",
+      "lines": [1626, 1627, 1628, 1629, 1630],
+      "problem": "Final _guard_current dereferences association fields and active.activation.payload before held header/descriptor checks. A single late active.activation replacement can call a donor attribute accessor. A coordinated replacement of both active.prepared_association and prepared.association can also pass the first pointer test and invoke donated association fields.",
+      "required_control": "After a genuine financially approved source association, perform each late mutation separately and assert donor never-called, no new publication, and actual winner retained where applicable.",
+      "minimal_direction": "Perform exact Prepared/association/activation/payload type and held C-slot identity checks before any nested field dereference. Hold the original association/activation references rather than observing donated nested values first.",
+      "runtime_reproduced_by_this_review": false
+    },
+    {
+      "id": "G2-CALLBACK-3",
+      "path": "candidates-v2/src/trader/risk/paper_guard.py",
+      "lines": [1699, 1708],
+      "problem": "_check_guard_model performs normal PaperGuardOwner._guard_current class attribute access before core validation. A donated descriptor can execute __get__ before the core inventory refuses it. The held original check function and unchanged _hold_owner_core preflight do not prevent this early lookup.",
+      "required_control": "Use a genuine verified unit and early/late class descriptor donation; assert __get__ is never called and commit fails closed without publication.",
+      "minimal_direction": "Read the raw native class namespace into a local reference before core validation, then let held original core metadata establish identity before any call. This avoids descriptor invocation and a late current-class lookup without changing public commit ABI or adding a business registry.",
+      "runtime_reproduced_by_this_review": false
+    }
+  ],
+  "other_read_findings": {
+    "financial_anchor": "No additional confirmed defect found in this limited source read: independent captured head/revision/states/ledger/cash-holds tuple is checked against the mutable anchor and actual current financial fields, with active/config/receipt links.",
+    "import_binding": "The once-only original operation metadata binder fails closed on early pre-seeding before construction of a normal native repository/source; it is not a source-authority registry.",
+    "python_boundary": "No arbitrary Python/closure or coordinated reconstruction of every private graph field isolation is claimed. Fresh function/closure fabrication cannot be relabelled original constructor history merely by matching code. Foreign genuine cells must fail actual-owner/cutset association checks before proxy iteration."
+  },
+  "coordination": "All three source-inferred findings were accepted by r11_feasibility; root requires never-called donor regressions and an independently reviewed frozen fix before CLEAR. v4 fix is not reviewed or accepted by this receipt.",
+  "runtime_or_source_adoption_clearance": false
+}

@@ -8,6 +8,8 @@ wiped after sealing, including failures. Read-only views alone are mutable-owner
 aliases, so the borrow is released before invoking any external nonce callback.
 AEAD/library immutable copies cannot be guaranteed wiped. Open returns only a
 new caller-owned Secret, never private plaintext bytes through the public API.
+Captured references prevent callback field donation, not same-process Python
+frame introspection or arbitrary code with access to this interpreter.
 """
 
 from collections.abc import Callable

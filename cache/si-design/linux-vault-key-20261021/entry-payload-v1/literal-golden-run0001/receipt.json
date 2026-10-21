@@ -1,0 +1,40 @@
+{
+  "command": [
+    "docker",
+    "run",
+    "--rm",
+    "--pull=never",
+    "--network",
+    "none",
+    "--read-only",
+    "--user",
+    "1000:1000",
+    "--cap-drop",
+    "ALL",
+    "--security-opt",
+    "no-new-privileges",
+    "--entrypoint",
+    "/opt/venv/bin/python",
+    "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+    "-I",
+    "-B",
+    "-c",
+    "import hashlib,hmac,json,cryptography\nfrom cryptography.hazmat.primitives.ciphers.aead import AESGCM\nassert cryptography.__version__==\"50.0.2\"\nprk=hmac.digest(bytes(32),bytes(range(32)),\"sha256\")\nentry=hmac.digest(prk,b\"trader-vault/1/entry\"+bytes([1]),\"sha256\")\nidentifier=hmac.digest(prk,b\"trader-vault/1/key-id\"+bytes([1]),\"sha256\")[:16]\nnonce=bytes(range(12));value=b\"public entry canary\"\naad=b\"trader-vault/1/entry\"+bytes([0])+identifier+b\"trader-test\"+bytes([0])+b\"alpha\"\nciphertext=AESGCM(entry).encrypt(nonce,value,aad)\nassert len(ciphertext)==len(value)+16\nprint(json.dumps({\"scope\":\"public deterministic vector; no candidate import; same AES backend not a second AES implementation\", \"cryptography\":cryptography.__version__,\"plaintext_bytes\":len(value),\"sealed_bytes\":len(ciphertext),\"sealed_sha256\":hashlib.sha256(ciphertext).hexdigest(),\"sealed_hex\":ciphertext.hex(\" \"),\"aad_hex\":aad.hex(\" \")},sort_keys=True))\n"
+  ],
+  "exit": 0,
+  "result": {
+    "aad_hex": "74 72 61 64 65 72 2d 76 61 75 6c 74 2f 31 2f 65 6e 74 72 79 00 db cc f2 d6 00 e4 c0 4f 13 31 7f 73 4c 82 57 56 74 72 61 64 65 72 2d 74 65 73 74 00 61 6c 70 68 61",
+    "cryptography": "50.0.2",
+    "plaintext_bytes": 19,
+    "scope": "public deterministic vector; no candidate import; same AES backend not a second AES implementation",
+    "sealed_bytes": 35,
+    "sealed_hex": "77 52 1b 71 ce a7 7e e6 98 6d dd 03 0b 6f 5a e5 86 32 4f e4 ef 2a 69 ab e9 4b 94 6d 3c f4 da 01 eb 95 3a",
+    "sealed_sha256": "d795da46b2b73b5797559e56f71fead5f934313325b636231143bb3dec847981"
+  },
+  "stdout_sha256": "e3af954be98ec232e117c4bf61b27ef89a5fd510e79cd231c1cd7af718cb6294",
+  "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "candidate_import": false,
+  "network": "none",
+  "account_mounts": false,
+  "root_repo_mount": false
+}

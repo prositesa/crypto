@@ -8,9 +8,9 @@ from typing import Any, Literal, cast
 
 import pytest
 from pydantic import ValidationError
+
 from tests.unit.risk.engine_support import management_case
 from tests.unit.risk.family_support import FamilyCase, family_case, family_spec
-
 from trader_domain import risk_evaluate
 from trader_domain.canonical_json import canonical_bytes
 from trader_domain.contract_family import ContractFamily
@@ -208,7 +208,8 @@ def test_pair_absent_none_age_stays_closed_without_a_default_or_model_fallback()
     answer = evaluate(*case[:5], absent)
     assert answer.verdict.decision is VerdictDecision.REJECTED
     assert RiskCode.CALC_FAILURE in answer.verdict.reason_codes
-    assert answer.approval is answer.protection_approval is None
+    assert answer.approval is None
+    assert answer.protection_approval is None
 
 
 @pytest.mark.parametrize("kind", ["entry", "protection"])
@@ -251,15 +252,17 @@ def test_model_time_or_rate_mismatch_closes_evaluator_and_independent_verifier(
         at = case[1].now_utc_ns + 1
         case = _model_case(at=at, nonzero=True)
     else:
-        updates = {
+        changes: dict[str, dict[str, object]] = {
             "maker": {"maker_rate": D("0.0003")},
             "taker": {"taker_rate": D("0.0006")},
             "row-time": {"as_of_utc_ns": 1},
-        }[change]
+        }
+        updates = changes[change]
         changed = original.model_copy(update=updates)
         case = case[0], case[1].model_copy(update={"fees": (changed, *case[1].fees[1:])}), *case[2:]
     answer = evaluate(*case)
-    assert answer.approval is answer.protection_approval is None
+    assert answer.approval is None
+    assert answer.protection_approval is None
     assert RiskCode.CALC_FAILURE in answer.verdict.reason_codes
 
     def forged_accept(_run: object) -> bool:
@@ -267,7 +270,7 @@ def test_model_time_or_rate_mismatch_closes_evaluator_and_independent_verifier(
 
     # The verifier must reject its own raw mismatch, even if the first gate implementation
     # falsely accepts and emits an internally consistent positive answer for those inputs.
-    monkeypatch.setattr(risk_evaluate._GateRun, "model_fees_match", forged_accept)  # noqa: SLF001
+    monkeypatch.setattr(risk_evaluate._GateRun, "model_fees_match", forged_accept)
     forged = evaluate(*case)
     assert forged.approval is not None
     assert not verify_approval(*case, forged)
@@ -329,7 +332,8 @@ def test_new_model_semantics_cannot_be_silently_replayed_positive_by_frozen_v1()
     assert "paper_fee_model" not in json.loads(legacy.to_bytes())["payload"]["policy"]
     replayed = legacy.replay().answer
     assert replayed.verdict.decision is VerdictDecision.REJECTED
-    assert replayed.approval is replayed.protection_approval is None
+    assert replayed.approval is None
+    assert replayed.protection_approval is None
     assert RiskCode.CALC_FAILURE in replayed.verdict.reason_codes
 
 

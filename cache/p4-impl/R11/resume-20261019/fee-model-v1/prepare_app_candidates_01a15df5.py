@@ -7,7 +7,7 @@ import json
 
 
 ROOT = Path(__file__).resolve().parents[5]
-TARGET = Path(__file__).resolve().parent / "app-candidates-v6"
+TARGET = Path(__file__).resolve().parent / "app-candidates-v7"
 PINS = {
     "src/trader/risk/paper_config.py": "861667cff9bb44c36bdfec56f1039972f95d7879520dc84589634c066636d911",
     "src/trader/risk/memory_store.py": "b001d96ca300ddda7427346b4326857bbc137c165a45bcc0f4e9d3ada357e34a",
@@ -198,6 +198,8 @@ addition = '''    @_hold_owner_core
 
         The returned detached values are historical. Only a held native
         operation and the same-root commit can bind them to a current source.
+        Changed native class/owner storage may raise the existing
+        PaperConfigurationUnavailable during decorator preflight.
         """
         if not core_check(self._core_guards) or type(key) is not InstrumentKey:
             return None
@@ -262,7 +264,7 @@ def _fee_association(
     check_fees: _FeeMatch,
 ) -> tuple[PaperConfigurationOwner, _ConfigActive, tuple[_RiskSlotSnapshot, ...]] | None:
     """After full context validation, bind every virtual positive to the actual source."""
-    if candidate is None:
+    if candidate is None or repository._capture_root() is not base:  # noqa: SLF001 - winner retained
         return None
     receipt = candidate.receipts[key]
     answer = receipt.answer
@@ -299,6 +301,8 @@ def _fee_association(
             owner, base, selection, effective, context.payload.decision.inputs.fees
         )
     except (ValueError, TypeError, RiskStoreError) as exc:
+        if repository._capture_root() is not base:  # noqa: SLF001 - existing final CAS decides Stale
+            return None
         raise InvalidCommit("configured fees are not this actual source") from exc
     return owner, active, slots
 

@@ -9,7 +9,7 @@ import json
 
 ROOT = Path(__file__).resolve().parents[5]
 CACHE = Path(__file__).resolve().parent
-CANDIDATES = CACHE / "app-candidates-v6"
+CANDIDATES = CACHE / "app-candidates-v7"
 PINS = {
     "src/trader/risk/paper_config.py": "861667cff9bb44c36bdfec56f1039972f95d7879520dc84589634c066636d911",
     "src/trader/risk/memory_store.py": "b001d96ca300ddda7427346b4326857bbc137c165a45bcc0f4e9d3ada357e34a",
@@ -25,7 +25,7 @@ receipt = {
         "Current synchronous existing-owner fee_rates returns detached historical FeeRates or None; original activation time retained, no clock/loader/validator refresh.",
         "Only actual ConfigActive/fixed repository owner can bind declared model math; context.evaluation_policy restores V2 outer metadata.",
         "Every novel executable PAPER/SIM increase with actual base virtual IS NOT None requires explicit pair and same-book current owner; model on generic virtualNone fails. Pending/closed/unavailable never fall back to legacy.",
-        "Duplicate-first, reductions/rejections and cash rejection do not demand positive model custody. Existing final whole-root CAS remains sole publication route.",
+        "Duplicate-first, reductions/rejections and cash rejection do not demand positive model custody. Lost actual base before/during source association skips only this now-unpublishable source candidate, preserving existing final CAS Stale/duplicate outcome and winner. Same-root source validation failure remains InvalidCommit.",
         "Commit wrapper retains ORIGINAL owner check/current operations and ORIGINAL off-lock association operation before callbacks; no injectable hook or public token.",
         "Source matching/copy/codec comparison stays off-lock; final held check uses native field identities and existing core/binding/slot guards only.",
         "Original load fee guard adds fixed 26 selection/origin slots; activation guard adds fixed 37 source/activation/selection/origin slots including original history tuple identities. No history row iteration under final publication lock."
@@ -37,7 +37,7 @@ receipt = {
     "limits": [
         "Final slot loop deliberately does not traverse arbitrary history length. Full history is validated/copied off-lock; private row mutation without history tuple replacement during the final window is outside this fee-only source proof. No public read exposes the original private graph.",
         "No native collector, final temporal/69/18P admission, source-tier accuracy, persistence, dispatch/recheck or full R11 completion claimed.",
-        "Earlier cache v1-v5 and failing static outputs remain historical drafts; v6 closes peer's foreign association type/attribute lock concern."
+        "Earlier cache v1-v6 and failing static outputs remain historical drafts; v6 closes peer's foreign association type/attribute lock concern, v7 preserves original concurrent-root Stale semantics and documents public preflight unavailability."
     ]
 }
 patch = []
@@ -57,6 +57,6 @@ for name, digest in PINS.items():
     if not original_path.exists():
         original_path.write_bytes(before)
     patch.extend(difflib.unified_diff(before.decode("utf-8").splitlines(), after.decode("utf-8").splitlines(), fromfile=name, tofile=name, lineterm=""))
-(CACHE / "app-candidates-v6.patch").write_text("\n".join(patch) + "\n", encoding="utf-8")
-(CACHE / "app-candidates-freeze-v6.json").write_text(json.dumps(receipt, indent=2) + "\n", encoding="utf-8")
+(CACHE / "app-candidates-v7.patch").write_text("\n".join(patch) + "\n", encoding="utf-8")
+(CACHE / "app-candidates-freeze-v7.json").write_text(json.dumps(receipt, indent=2) + "\n", encoding="utf-8")
 print(json.dumps(receipt, indent=2))

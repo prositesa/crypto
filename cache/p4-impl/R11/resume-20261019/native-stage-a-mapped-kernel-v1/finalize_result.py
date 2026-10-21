@@ -66,6 +66,7 @@ old_defaults = tomllib.loads(subprocess.run(
     check=True, capture_output=True, text=True
 ).stdout)
 new_defaults = tomllib.loads((ROOT / "config/settings/defaults.export.toml").read_text(encoding="utf-8"))
+old_defaults, new_defaults = old_defaults["config"], new_defaults["config"]
 assert all(new_defaults[key] == value and type(new_defaults[key]) is type(value) for key, value in old_defaults.items())
 new_settings = {key: value for key, value in new_defaults.items() if key not in old_defaults}
 assert new_settings == {"map.max_price_dev": "0.02", "map.confirm_reads": 2, "map.confirm_gap_s": 60, "map.alias_rho": "0.95"}

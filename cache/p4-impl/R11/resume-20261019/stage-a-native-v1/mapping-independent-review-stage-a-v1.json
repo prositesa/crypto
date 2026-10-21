@@ -1,0 +1,56 @@
+{
+  "schema": "same-r11-mapper-independent-source-review-v1",
+  "status": "CLEAR_WITH_BOUNDED_LIMITATIONS",
+  "reviewer": "stage_a_review",
+  "all15ClaimedPathsMatchReportedPins": true,
+  "pathChecks": {
+    "config/settings/defaults.export.toml": true,
+    "docs/GLOSSARY.md": true,
+    "src/trader/config/keys.py": true,
+    "src/trader/config/registry.py": true,
+    "src/trader_domain/coin_map.py": true,
+    "tests/unit/config/test_defaults.py": true,
+    "tests/unit/config/test_map_keys.py": true,
+    "tests/unit/config/test_properties.py": true,
+    "tests/unit/venues/coin_support.py": true,
+    "tests/unit/venues/data/README.md": true,
+    "tests/unit/venues/data/binance_instruments_mv2.json": true,
+    "tests/unit/venues/data/bybit_instruments_mv2.json": true,
+    "tests/unit/venues/data/okx_instruments_mv2.json": true,
+    "tests/unit/venues/data/tickers_mv2.json": true,
+    "tests/unit/venues/test_coin_map.py": true
+  },
+  "allRawRunPinsExact": true,
+  "rawChecks": {
+    ".cache/linux-gate/R11-COIN-MAP/run-0001/pytest-B.log": true,
+    ".cache/linux-gate/R11-COIN-MAP/run-0001/summary.json": true,
+    ".cache/linux-gate/R11-COIN-MAP/run-0002/pytest-B.log": true,
+    ".cache/linux-gate/R11-COIN-MAP/run-0002/summary.json": true
+  },
+  "linuxFinalPassed": 3135,
+  "originalRed": {
+    "failed": 42,
+    "passed": 57
+  },
+  "preservedOldTestNames": 45,
+  "originalConfiguredValuesAndTypesIndependentlyExact": 225,
+  "onlyAddedConfiguredValues": {
+    "map.max_price_dev": "0.02",
+    "map.confirm_reads": 2,
+    "map.confirm_gap_s": 60,
+    "map.alias_rho": "0.95"
+  },
+  "sourceReview": [
+    "Original restored mapper source otherwise retained; local object bindings only restore deliberate runtime type checks under strictmypy.",
+    "Both abs(Decimal) ambient-rounding defects replaced with Decimal.copy_abs; fixed explicit Context arithmetic and original thresholds preserved.",
+    "Removed unreachable other_reference=None check only after comparator comprehension already excludes None.",
+    "Original TradFi test reference dictionary lookup corrected to (entry.coin,entry.tradfi), retaining its intended assertion.",
+    "Existing old test functions retained in order; new independent Fraction/hostile-context boundary regressions append; no skip/limit relaxation.",
+    "Original recovered policy defaults/classC/Never retained; all original configured values and their TOML scalar types independently compared to claim75d065e4, with exactly the4 planned map additions."
+  ],
+  "limitations": [
+    "Pure CoinMap remains values, not native producer authority or freshness proof.",
+    "This review verifies the reported selected15-path and raw-run epoch, not other parallel StageA source files or a whole-tree gate.",
+    "Broader downstream mapped exposure/sizing remains separate from this pure mapper acceptance."
+  ]
+}

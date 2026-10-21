@@ -1,0 +1,31 @@
+{
+  "status": "CLEAR_LOCAL_DIAGNOSTIC_ONLY_FOR_NORMAL_DEPLOY_PROPOSAL",
+  "packet_sha256": "fbe679ac9087e99c1ba1eafb11fc09b25495f8695a34a1a2d6fc207258f1b0d7",
+  "source_sha256": "6c8320e145e48349134ad668d6bce5e6c0f8708010fd55b80fa5c587a3dbce6f",
+  "source_old36_and_runner3_AST_reuse_verified": true,
+  "changed_original_functions": [
+    "_diagnostic_metadata_valid",
+    "run_staged_job",
+    "start_staged_job",
+    "terminal_valid"
+  ],
+  "runtime": {
+    "v6-v2-actual-cli-full-01a16039": {
+      "status": "JOB_SUCCEEDED",
+      "bytes": 5557,
+      "rejection_controls": 2
+    },
+    "v6-v2-actual-cli-missing-01a16039": {
+      "status": "JOB_FAILED",
+      "bytes": 756,
+      "rejection_controls": 5
+    },
+    "v6-v2-development-linux-unit-01a16039": "Linux46PASS0skip",
+    "v6-v2-development-windows-unit-01a16039": "Windows3PASS43skip"
+  },
+  "each_source_raw_and_epoch_specific_harness_snapshot_exact": true,
+  "harness_epoch_addendum_sha256": "ba9be2a79c59480ae6c8ba58587f1d356672d65c80ee04e461bc6e2f8b5bd8f5",
+  "audit_helper_draft_stops": "Preserved initial-path-stop and initial-key-stop helpers: incorrect extra-test snapshot path and raw-summary key were corrected after inventory/key inspection, without changing source/tests/raw or repeating runtime.",
+  "review": "Read c9 timer/procfs/sampler/runner/lifecycle and complete v2 closed-terminal delta and seven new status tests. Main-thread absolute nested20ms timer restores reduced outer time; same newly owned PID identity; bounded4threads/5entries/5samples; no raw comm/syscall args or unknown wchan. Closed failure/success top fields, shared sample schemas, fixed errors and metadata-only verification. Every public install/check-installed path refused; version only.",
+  "limits": "No router change or readiness, no installed success, no cause established for prior router failures. Isolated syntax/import-name and format checks only; no strict full-repo lint/mypy claim. Private same-UID files are not a security isolation boundary. Independent final peer and normal tested deploy/rollback remain required."
+}

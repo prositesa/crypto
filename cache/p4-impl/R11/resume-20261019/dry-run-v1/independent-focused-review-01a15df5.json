@@ -1,0 +1,51 @@
+{
+  "schema": "same-r11-independent-actual-preview-focus-audit-v1",
+  "reviewer": "Codex multiplier_review subagent, session 01a15df5-6257-7fc3-afe6-b80353d44d12",
+  "scope": "Read-only completed raw-log/report/selection/actual-source audit. No pytest, fixture execution, module preload, tracked edit or rerun.",
+  "head": "ae24f5dd666603bd42c55be05183265b77530277",
+  "source_freeze": {
+    "path": "focused-before.json",
+    "sha256": "e39f67cf168822f8608e03b276f59393ca385102b458d07eef827d2e434e1708",
+    "files": 963,
+    "all_paths_and_raw_bytes_exact": true,
+    "actual_working_source_includes_declared_untracked_engine_and_test": true
+  },
+  "snapshot_files": 964,
+  "extra_ignored_snapshot_file_raw_bytes_not_claimed": true,
+  "run": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\linux-gate\\R11-DRY-RUN\\run-0001",
+  "runtime": {
+    "python": "3.14.8",
+    "machine": "x86_64"
+  },
+  "raw_command": "===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/risk/test_engine_app.py tests/architecture/test_tripwires.py tests/architecture/test_risk_static.py",
+  "selectors": [
+    "tests/unit/risk/test_engine_app.py",
+    "tests/architecture/test_tripwires.py",
+    "tests/architecture/test_risk_static.py"
+  ],
+  "raw_marker_exact_summary_steps": true,
+  "outcomes": {
+    "passed": 304
+  },
+  "deselected": 0,
+  "failures": [],
+  "skips": {},
+  "actual_pytest_text_duration_seconds": 35.87,
+  "preview_cases_counted_from_actual_AST": 38,
+  "new_historical_stage_a_cases_counted_from_actual_AST": 8,
+  "remaining_selected_architecture_cases": 266,
+  "actual_import_origin": "Actual source package trader.risk.engine and ordinary editable /work install followed by python -m pytest; test AST imports PreviewPacket/RiskEngine from that module and engine as app. No cache module preload or importlib/sys.modules replacement exists in the actual test.",
+  "actual_source_pins": {
+    "src/trader/risk/engine.py": "c06ff8b2ab5e89253960c7cac2f7b0e7fc49593f71620fed7458a0d16595cac5",
+    "tests/unit/risk/test_engine_app.py": "7f729a40cccdc827e707d946c1a53f95a91ac33c453c144a7325951683e572f2",
+    "tests/architecture/rules/scope.py": "0b271d39497bb9e557ee4e2f1254b6368c422b0391d76c58c788dc7976f9b043",
+    "tests/architecture/test_tripwires.py": "32e66d6d3d69b44812d3f2c9fa14938d2179350662f512f35af48256a5041e03"
+  },
+  "raw_sha256": {
+    "pytest-B.log": "7a4b4207cf9ec200f90ceb00294b5cfaf1ba514526e8876cc60350223bcd20db",
+    "summary.json": "2adc031e8a438cd617a47ed77681f7073c5a6c8b1e51470513550d8a61ea25c8"
+  },
+  "root_receipt_sha256": "37201e7e110f0032ba5764b8d5d5897959837c74b7ad7d93da28e16c49c08c58",
+  "acceptance_scope": "Finite historical read-only preview and new historical Stage A association controls only. Injected provider remains declared read-only, unauthenticated; no native currentness, complete RiskGate/evaluate/recheck/feasibility/admission/lifecycle/durable ownership or whole-R11 acceptance.",
+  "conclusion": "CLOSED focused run: actual-package Linux 304 passed, zero failure/error/skip/deselection, all 963 BEFORE-launch source pins unchanged. Authoritative full gate remains pending."
+}

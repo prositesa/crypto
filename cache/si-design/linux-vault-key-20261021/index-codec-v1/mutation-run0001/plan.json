@@ -1,0 +1,123 @@
+{
+  "baseline_tests": [
+    "test_513_entries_refuse_without_binary_encoding",
+    "test_closed_parser_hook_refusal_drops_own_payloads[pairs]",
+    "test_exact_overbudget_rejected_before_any_base64_or_json_output[one-over]",
+    "test_expected_namespace_mismatch_is_corrupt_and_not_key_routing",
+    "test_foreign_errors_never_escape_text_context_or_own_raw_refs[parser]",
+    "test_input_byte_and_graph_depth_caps_precede_json_parser[bytes]",
+    "test_input_byte_and_graph_depth_caps_precede_json_parser[depth4]",
+    "test_make_index_snapshots_original_records",
+    "test_name_sorted_tuple_and_entry_count_boundary[512]",
+    "test_native_guards_before_any_overridden_protocol",
+    "test_noncanonical_bytes_never_silently_normalized[ {\"entries\":[],\"namespace\":\"trader\",\"schema\":1}]",
+    "test_one_over_sealed_decoded_size_and_encoded_length_before_allocation",
+    "test_timestamp_native_domain[True-created_utc_ns]"
+  ],
+  "mutants": [
+    {
+      "id": "I01-physical-budget",
+      "before": "if expected <= _MAX_JSON_BYTES:",
+      "after": "if True:",
+      "tests": [
+        "test_exact_overbudget_rejected_before_any_base64_or_json_output[one-over]"
+      ]
+    },
+    {
+      "id": "I02-native-bool",
+      "before": "return type(value) is int and 0 <= value <= _UINT64_MAX",
+      "after": "return isinstance(value, int) and 0 <= value <= _UINT64_MAX",
+      "tests": [
+        "test_timestamp_native_domain[True-created_utc_ns]"
+      ]
+    },
+    {
+      "id": "I03-canonical-roundtrip",
+      "before": "if canonical == data:",
+      "after": "if True:",
+      "tests": [
+        "test_noncanonical_bytes_never_silently_normalized[ {\"entries\":[],\"namespace\":\"trader\",\"schema\":1}]"
+      ]
+    },
+    {
+      "id": "I04-namespace-context",
+      "before": "if model is not None and model.namespace == expected_namespace:",
+      "after": "if model is not None:",
+      "tests": [
+        "test_expected_namespace_mismatch_is_corrupt_and_not_key_routing"
+      ]
+    },
+    {
+      "id": "I05-array-sort",
+      "before": "captured.sort(key=lambda fields: fields[0])",
+      "after": "pass",
+      "tests": [
+        "test_name_sorted_tuple_and_entry_count_boundary[512]"
+      ]
+    },
+    {
+      "id": "I06-native-buffer",
+      "before": "and type(nonce) is bytes",
+      "after": "and isinstance(nonce, bytes)",
+      "tests": [
+        "test_native_guards_before_any_overridden_protocol"
+      ]
+    },
+    {
+      "id": "I07-encoded-size-predecode",
+      "before": "and len(value) <= _b64_size(maximum)",
+      "after": "and True",
+      "tests": [
+        "test_one_over_sealed_decoded_size_and_encoded_length_before_allocation"
+      ]
+    },
+    {
+      "id": "I08-graph-depth",
+      "before": "if _depth_ok(text):",
+      "after": "if True:",
+      "tests": [
+        "test_input_byte_and_graph_depth_caps_precede_json_parser[depth4]"
+      ]
+    },
+    {
+      "id": "I09-preparse-byte-budget",
+      "before": "if namespace_valid and type(data) is bytes and len(data) <= _MAX_JSON_BYTES:",
+      "after": "if namespace_valid and type(data) is bytes:",
+      "tests": [
+        "test_input_byte_and_graph_depth_caps_precede_json_parser[bytes]"
+      ]
+    },
+    {
+      "id": "I10-entry-count",
+      "before": "_MAX_ENTRIES = 512",
+      "after": "_MAX_ENTRIES = 513",
+      "tests": [
+        "test_513_entries_refuse_without_binary_encoding"
+      ]
+    },
+    {
+      "id": "I11-duplicate-hook",
+      "before": "if len(result) != len(pairs):",
+      "after": "if False:",
+      "tests": [
+        "test_closed_parser_hook_refusal_drops_own_payloads[pairs]"
+      ]
+    },
+    {
+      "id": "I12-captured-model-snapshot",
+      "before": "records = tuple(_EntryRecord(*fields) for fields in captured)",
+      "after": "records = entries",
+      "tests": [
+        "test_make_index_snapshots_original_records"
+      ]
+    },
+    {
+      "id": "I13-foreign-context",
+      "before": "except Exception:  # noqa: BLE001 -- Drop foreign parse/base64/validation context first.\n        result = None",
+      "after": "except Exception:  # Unsafe test mutant retains parser context.\n        raise VaultFileCorruptError",
+      "tests": [
+        "test_foreign_errors_never_escape_text_context_or_own_raw_refs[parser]"
+      ]
+    }
+  ]
+}

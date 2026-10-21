@@ -1,0 +1,122 @@
+{
+  "started_utc": "2026-10-21T21:56:19.244634+00:00",
+  "job_launch_performed": false,
+  "account_files_read": false,
+  "model_calls": 0,
+  "exit": 0,
+  "stderr": "",
+  "result": {
+    "error": "TimeoutExpired",
+    "install": null,
+    "install_budget_seconds": 900,
+    "job_id": "63fbbb710ec846dd93d32664aae68d6c",
+    "operation": "install",
+    "owner": "verified-dsh-install-job-v5-diagnostic-v1",
+    "phase": "vendor-version-help",
+    "phases": [
+      {
+        "elapsed_seconds": 0.0,
+        "phase": "recovery-preconditions"
+      },
+      {
+        "elapsed_seconds": 0.002,
+        "phase": "platform"
+      },
+      {
+        "elapsed_seconds": 0.003,
+        "phase": "wheel-acquire"
+      },
+      {
+        "elapsed_seconds": 0.381,
+        "phase": "wheel-extract"
+      },
+      {
+        "elapsed_seconds": 214.873,
+        "phase": "vendor-version-help"
+      }
+    ],
+    "probe_diagnostics": [
+      {
+        "cap_seconds": 15,
+        "check": "version",
+        "child": {
+          "cleanup_error": null,
+          "elapsed_seconds": 15.005,
+          "primary_error": "TimeoutExpired",
+          "reaped": true,
+          "returncode": -9,
+          "stage": "drain",
+          "stderr_bytes": 0,
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "stdout_bytes": 0,
+          "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "timeout_seconds": 15
+        },
+        "effective_timeout_seconds": 15,
+        "elapsed_seconds": 15.007,
+        "error": "TimeoutExpired",
+        "resources_after": {
+          "available": true,
+          "counters": {
+            "children": {
+              "ru_inblock": 0,
+              "ru_majflt": 0,
+              "ru_maxrss": 39624,
+              "ru_minflt": 1657,
+              "ru_nivcsw": 11,
+              "ru_nvcsw": 21,
+              "ru_oublock": 0,
+              "ru_stime": 0.010558999999999999,
+              "ru_utime": 0.021119
+            },
+            "self": {
+              "ru_inblock": 0,
+              "ru_majflt": 1,
+              "ru_maxrss": 39624,
+              "ru_minflt": 34360,
+              "ru_nivcsw": 120,
+              "ru_nvcsw": 411,
+              "ru_oublock": 0,
+              "ru_stime": 1.435756,
+              "ru_utime": 3.810692
+            }
+          }
+        },
+        "resources_before": {
+          "available": true,
+          "counters": {
+            "children": {
+              "ru_inblock": 0,
+              "ru_majflt": 0,
+              "ru_maxrss": 0,
+              "ru_minflt": 0,
+              "ru_nivcsw": 0,
+              "ru_nvcsw": 0,
+              "ru_oublock": 0,
+              "ru_stime": 0.0,
+              "ru_utime": 0.0
+            },
+            "self": {
+              "ru_inblock": 0,
+              "ru_majflt": 1,
+              "ru_maxrss": 39624,
+              "ru_minflt": 34358,
+              "ru_nivcsw": 120,
+              "ru_nvcsw": 108,
+              "ru_oublock": 0,
+              "ru_stime": 1.427698,
+              "ru_utime": 3.807195
+            }
+          }
+        },
+        "status": "failed"
+      }
+    ],
+    "source_sha256": "7188ab7141132a61a6e0c1341b84d608acc96ab46b43e737f742aa067cd97529",
+    "status": "JOB_FAILED",
+    "verification": null,
+    "verification_budget_seconds": 90,
+    "wheel_sha256": "71ed869e3e9a0e3ea398521730889d2d7e154767834165f1553755818e3f2a78"
+  },
+  "seconds": 1.309
+}

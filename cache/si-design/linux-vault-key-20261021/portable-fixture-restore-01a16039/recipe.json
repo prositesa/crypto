@@ -1,0 +1,261 @@
+{
+  "schema": 1,
+  "purpose": "Reconstruct exact public portable fixtures from pinned tracked original byte spans; no blocked material literals, encoding, filter changes or network.",
+  "git_commit": "ac2fe0ddff76126edbc7b5b12fb41f0059292cdc",
+  "origins": {
+    "tests/unit/vault/test_scrub.py": {
+      "sha256": "825ddef6e83a1bf4e732d1a6a5271497f9fc5a466e55471bcefb08dc824a5bb3",
+      "bytes": 7211
+    },
+    "tests/unit/config/test_export_and_scan.py": {
+      "sha256": "533f9ff8f8d421282d5d873be2ea7a9e511dafd04fb3dacd6344dcfac0310e04",
+      "bytes": 10931
+    },
+    "tests/unit/config/test_secret_names_and_depth.py": {
+      "sha256": "0366c6620f39122918055c56dea2dc2d3601a6e6c04c8ef19c95b35036df53af",
+      "bytes": 9010
+    }
+  },
+  "files": {
+    "secret-masker-v1/source/tests/safebox/vault/test_scrub.py": {
+      "sha256": "cef83b0cd6db7c64a5a2795e36a4dcfa836252a8ed38a9cfcc6edd74ffe03da2",
+      "bytes": 4407,
+      "operations": [
+        {
+          "literal_utf8": "\"\"\"Portable Masker/Emitter tests; command composition remains a separate debt.\"\"\"\n",
+          "kind": "new module docstring or namespace import only"
+        },
+        {
+          "copy": "tests/unit/vault/test_scrub.py",
+          "byte_start": 101,
+          "byte_end": 113,
+          "line_start": 2,
+          "line_end_inclusive": 4,
+          "span_sha256": "1cfb991e51757f96ca632d116a2c8c978bb6b75edb47fe77d349c647861cb47e"
+        },
+        {
+          "copy": "tests/unit/vault/test_scrub.py",
+          "byte_start": 127,
+          "byte_end": 197,
+          "line_start": 6,
+          "line_end_inclusive": 8,
+          "span_sha256": "57d02592514fb42ea448f3d8fd307d2a008261047409e77a68f523e6ea685a8a"
+        },
+        {
+          "literal_utf8": "from tests.safebox.vault.support import canary, leaked_fragments, renderings\n",
+          "kind": "new module docstring or namespace import only"
+        },
+        {
+          "literal_utf8": "from trader_safebox.vault.scrub import Emitter, Masker\n",
+          "kind": "new module docstring or namespace import only"
+        },
+        {
+          "literal_utf8": "from trader_safebox.vault.secret import Secret\n",
+          "kind": "new module docstring or namespace import only"
+        },
+        {
+          "copy": "tests/unit/vault/test_scrub.py",
+          "byte_start": 623,
+          "byte_end": 4270,
+          "line_start": 22,
+          "line_end_inclusive": 138,
+          "span_sha256": "3e7a0ee18713776f4b4b674e698389dc01f920e9873c32e7f08841f08cca5a05"
+        },
+        {
+          "copy": "tests/unit/vault/test_scrub.py",
+          "byte_start": 6794,
+          "byte_end": 7211,
+          "line_start": 202,
+          "line_end_inclusive": 210,
+          "span_sha256": "51cef6cb876b9e6f9f0dd9a7a953c6ded36229ddf069fbc238600bef385cc6cc"
+        }
+      ]
+    },
+    "secret-masker-v1/source/tests/safebox/vault/test_secret_scan.py": {
+      "sha256": "291572d0b0da4969177f47e9034c7e0d6545c6e845ef8baf371a0a956d1ae82a",
+      "bytes": 4888,
+      "operations": [
+        {
+          "literal_utf8": "\"\"\"Original portable scanner, name and iterative depth controls in the own package.\"\"\"\n",
+          "kind": "new module docstring or namespace import only"
+        },
+        {
+          "copy": "tests/unit/vault/test_scrub.py",
+          "byte_start": 112,
+          "byte_end": 197,
+          "line_start": 4,
+          "line_end_inclusive": 8,
+          "span_sha256": "803bc2da80249e5a14638473c6b7b6f6e14cb2f7b5c89e5c7c6d071baebc5483"
+        },
+        {
+          "literal_utf8": "from trader_safebox.vault.secret_scan import (\n",
+          "kind": "new module docstring or namespace import only"
+        },
+        {
+          "literal_utf8": "    LONG_TOKEN_MIN_CHARS,\n",
+          "kind": "new module docstring or namespace import only"
+        },
+        {
+          "copy": "tests/unit/config/test_secret_names_and_depth.py",
+          "byte_start": 830,
+          "byte_end": 1119,
+          "line_start": 28,
+          "line_end_inclusive": 44,
+          "span_sha256": "2c1f081c91d660854cfa3f595cc4e362908458690446bf5e289a795a4ead37db"
+        },
+        {
+          "copy": "tests/unit/vault/test_scrub.py",
+          "byte_start": 1157,
+          "byte_end": 1159,
+          "line_start": 38,
+          "line_end_inclusive": 39,
+          "span_sha256": "75a11da44c802486bc6f65640aa48a730f0f684c5c07a42ba3cd1735eb3fb070"
+        },
+        {
+          "copy": "tests/unit/config/test_export_and_scan.py",
+          "byte_start": 4522,
+          "byte_end": 6538,
+          "line_start": 121,
+          "line_end_inclusive": 183,
+          "span_sha256": "62126cd1cc036de5f5dccbc4ea16376584c74defedd388de39d8db7df269503a"
+        },
+        {
+          "copy": "tests/unit/config/test_secret_names_and_depth.py",
+          "byte_start": 1657,
+          "byte_end": 2848,
+          "line_start": 63,
+          "line_end_inclusive": 91,
+          "span_sha256": "22a31d90afbc80018eb200d9ca14682067c710f11907e8ce97233842abe3f58e"
+        },
+        {
+          "copy": "tests/unit/config/test_secret_names_and_depth.py",
+          "byte_start": 5880,
+          "byte_end": 7025,
+          "line_start": 160,
+          "line_end_inclusive": 190,
+          "span_sha256": "66ceb1940af85cdb3b0f88809f545ee2487b1e49b6a2fbda0913116dae997c8c"
+        }
+      ]
+    },
+    "keyintake-v1/source/tests/safebox/vault/test_scrub.py": {
+      "sha256": "cef83b0cd6db7c64a5a2795e36a4dcfa836252a8ed38a9cfcc6edd74ffe03da2",
+      "bytes": 4407,
+      "operations": [
+        {
+          "literal_utf8": "\"\"\"Portable Masker/Emitter tests; command composition remains a separate debt.\"\"\"\n",
+          "kind": "new module docstring or namespace import only"
+        },
+        {
+          "copy": "tests/unit/vault/test_scrub.py",
+          "byte_start": 101,
+          "byte_end": 113,
+          "line_start": 2,
+          "line_end_inclusive": 4,
+          "span_sha256": "1cfb991e51757f96ca632d116a2c8c978bb6b75edb47fe77d349c647861cb47e"
+        },
+        {
+          "copy": "tests/unit/vault/test_scrub.py",
+          "byte_start": 127,
+          "byte_end": 197,
+          "line_start": 6,
+          "line_end_inclusive": 8,
+          "span_sha256": "57d02592514fb42ea448f3d8fd307d2a008261047409e77a68f523e6ea685a8a"
+        },
+        {
+          "literal_utf8": "from tests.safebox.vault.support import canary, leaked_fragments, renderings\n",
+          "kind": "new module docstring or namespace import only"
+        },
+        {
+          "literal_utf8": "from trader_safebox.vault.scrub import Emitter, Masker\n",
+          "kind": "new module docstring or namespace import only"
+        },
+        {
+          "literal_utf8": "from trader_safebox.vault.secret import Secret\n",
+          "kind": "new module docstring or namespace import only"
+        },
+        {
+          "copy": "tests/unit/vault/test_scrub.py",
+          "byte_start": 623,
+          "byte_end": 4270,
+          "line_start": 22,
+          "line_end_inclusive": 138,
+          "span_sha256": "3e7a0ee18713776f4b4b674e698389dc01f920e9873c32e7f08841f08cca5a05"
+        },
+        {
+          "copy": "tests/unit/vault/test_scrub.py",
+          "byte_start": 6794,
+          "byte_end": 7211,
+          "line_start": 202,
+          "line_end_inclusive": 210,
+          "span_sha256": "51cef6cb876b9e6f9f0dd9a7a953c6ded36229ddf069fbc238600bef385cc6cc"
+        }
+      ]
+    },
+    "keyintake-v1/source/tests/safebox/vault/test_secret_scan.py": {
+      "sha256": "291572d0b0da4969177f47e9034c7e0d6545c6e845ef8baf371a0a956d1ae82a",
+      "bytes": 4888,
+      "operations": [
+        {
+          "literal_utf8": "\"\"\"Original portable scanner, name and iterative depth controls in the own package.\"\"\"\n",
+          "kind": "new module docstring or namespace import only"
+        },
+        {
+          "copy": "tests/unit/vault/test_scrub.py",
+          "byte_start": 112,
+          "byte_end": 197,
+          "line_start": 4,
+          "line_end_inclusive": 8,
+          "span_sha256": "803bc2da80249e5a14638473c6b7b6f6e14cb2f7b5c89e5c7c6d071baebc5483"
+        },
+        {
+          "literal_utf8": "from trader_safebox.vault.secret_scan import (\n",
+          "kind": "new module docstring or namespace import only"
+        },
+        {
+          "literal_utf8": "    LONG_TOKEN_MIN_CHARS,\n",
+          "kind": "new module docstring or namespace import only"
+        },
+        {
+          "copy": "tests/unit/config/test_secret_names_and_depth.py",
+          "byte_start": 830,
+          "byte_end": 1119,
+          "line_start": 28,
+          "line_end_inclusive": 44,
+          "span_sha256": "2c1f081c91d660854cfa3f595cc4e362908458690446bf5e289a795a4ead37db"
+        },
+        {
+          "copy": "tests/unit/vault/test_scrub.py",
+          "byte_start": 1157,
+          "byte_end": 1159,
+          "line_start": 38,
+          "line_end_inclusive": 39,
+          "span_sha256": "75a11da44c802486bc6f65640aa48a730f0f684c5c07a42ba3cd1735eb3fb070"
+        },
+        {
+          "copy": "tests/unit/config/test_export_and_scan.py",
+          "byte_start": 4522,
+          "byte_end": 6538,
+          "line_start": 121,
+          "line_end_inclusive": 183,
+          "span_sha256": "62126cd1cc036de5f5dccbc4ea16376584c74defedd388de39d8db7df269503a"
+        },
+        {
+          "copy": "tests/unit/config/test_secret_names_and_depth.py",
+          "byte_start": 1657,
+          "byte_end": 2848,
+          "line_start": 63,
+          "line_end_inclusive": 91,
+          "span_sha256": "22a31d90afbc80018eb200d9ca14682067c710f11907e8ce97233842abe3f58e"
+        },
+        {
+          "copy": "tests/unit/config/test_secret_names_and_depth.py",
+          "byte_start": 5880,
+          "byte_end": 7025,
+          "line_start": 160,
+          "line_end_inclusive": 190,
+          "span_sha256": "66ceb1940af85cdb3b0f88809f545ee2487b1e49b6a2fbda0913116dae997c8c"
+        }
+      ]
+    }
+  }
+}

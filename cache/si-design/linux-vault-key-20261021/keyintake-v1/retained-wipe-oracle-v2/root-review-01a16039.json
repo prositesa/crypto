@@ -1,0 +1,32 @@
+{
+  "status": "CLEAR_CACHE_CORRECTED_RETAINED_KEY_ORACLE_AND_EPOCH_REUSE",
+  "packet_sha256": "647b7e8590defd0a2bd97f0d1080c27668fd94295c774e38dac1c205ae284b23",
+  "all_final18_and_packet_evidence_pins_exact": true,
+  "production_unchanged_sha256": "22f2c4e0937f440a5e20e496b0866a60ebc7495a1245193552618b1d2b858102",
+  "all_other_test_functions_AST_exact": true,
+  "behavioral_vs_final_same_AST_except_equivalent_with_grouping": true,
+  "audit_repair": "First read-only pass stopped at a textual with-prefix assertion because final groups context managers. Auditor now checks the view expression; full normalized AST equality had already passed. No candidate or runtime changed.",
+  "review": "Read full corrected test and held-reference protocol. The retained parsed object remains externally alive, exactly one wipe capture must match its identity, is_wiped/zero32/view refusal are asserted; all prior captured-wiped/zero assertions retained. Unrelated destructor deliberately precedes parse, so list ordering cannot become an oracle. No destructor monkeypatch makes omission pass.",
+  "runtime_evidence": "Reviewed packet and pinned receipts: original ARM43/1 retained; behavioral29a epoch corrected AMD1 A/B and ARM44 A/B pass; both architecture explicit-wipe mutant baseline1PASS then1FAIL. Finalbbc has only LF and equivalent combined-with, final3statics0. No runtime re-execution performed by reviewer.",
+  "raw_markers": {
+    "amd64-A": {
+      "stdout_sha256": "ed1fea95363040bc7b5e03683cfc476c70221fbecd185079fc0e28938294a7b1"
+    },
+    "amd64-B": {
+      "stdout_sha256": "2034bfb88727e9d2c4f10db5a1b2d9c9676494d15feb2b99ad4d01c9a009c77a"
+    },
+    "arm64-A": {
+      "stdout_sha256": "3f69ab2e33bca52920ecde703357a5344b5fef58dcf77be0cd1c4533d3f83b3c"
+    },
+    "arm64-B": {
+      "stdout_sha256": "c66ae9bfdb31b222e5df3bcd3ac140a02a77193ac26cb3e9a3017a4cd57b8ad8"
+    },
+    "amd64-mutant": {
+      "stdout_sha256": "28f017f7835627041b87e239e4fff8e80d98ba62f80cd71e914dabc18e2fb0b5"
+    },
+    "arm64-mutant": {
+      "stdout_sha256": "1f204c7f3be4c179efd32f29dbe2773bf323a2fb0f741f5e2f33f1328c3ee126"
+    }
+  },
+  "limits": "Previous x86 unique553 proof reused only by explicit AST mapping, no final full553/current-byte runtime or SI3 acceptance. Key385/Secret125 are separate historical foundations; no actual source/MANIFEST/root/crypto/storage/mail adoption."
+}

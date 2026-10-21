@@ -1,0 +1,93 @@
+{
+  "status": "RED",
+  "inputs": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R11\\resume-20261019\\next-guard-source-native-v1\\combined-static-inputs-v1.json",
+  "inputsSha256": "6518ead57dd96a7f0425761447a4ca160a142d1ecd61c4253d45a5982f2e64b5",
+  "actualBefore": {
+    "src/trader/admin/ctl/virtual_account.py": "cc8f40951fb079cf381cf786ee890ce532e9e924a90f7c59457900f2429d0574",
+    "src/trader/risk/virtual_account.py": "7f5325100243a1b0b61c0f538132d8aaca27455d60770a71f675f463438e6b9f",
+    "src/trader/risk/memory_store.py": "6c230e11d8093ce163a34de7101fdd3296bf787d06015c8826e729b9a8200dcf",
+    "src/trader/risk/paper_config.py": "3e032f5b80d9d8744fb8f78d31b2b2a60270a2df8117160b7c274907e29684dd",
+    "src/trader_domain/guard_wire.py": "5fc3c896501c21ce3db2319ff019d51d9cc9436b2233a73d5a2f91e7079bdd44",
+    "src/trader_safebox/wire.py": "6fb8cdae487399c0a980c96c2a8a6de2805c702ebdf482de5eb312bab4116195"
+  },
+  "actualAfter": {
+    "src/trader/admin/ctl/virtual_account.py": "cc8f40951fb079cf381cf786ee890ce532e9e924a90f7c59457900f2429d0574",
+    "src/trader/risk/virtual_account.py": "7f5325100243a1b0b61c0f538132d8aaca27455d60770a71f675f463438e6b9f",
+    "src/trader/risk/memory_store.py": "6c230e11d8093ce163a34de7101fdd3296bf787d06015c8826e729b9a8200dcf",
+    "src/trader/risk/paper_config.py": "3e032f5b80d9d8744fb8f78d31b2b2a60270a2df8117160b7c274907e29684dd",
+    "src/trader_domain/guard_wire.py": "5fc3c896501c21ce3db2319ff019d51d9cc9436b2233a73d5a2f91e7079bdd44",
+    "src/trader_safebox/wire.py": "6fb8cdae487399c0a980c96c2a8a6de2805c702ebdf482de5eb312bab4116195"
+  },
+  "actualProtectedUnchanged": true,
+  "candidatesUnchanged": true,
+  "results": [
+    {
+      "argv": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+        "-I",
+        "-m",
+        "ruff",
+        "check",
+        "--config",
+        "pyproject.toml",
+        "src/trader/admin/ctl/virtual_account.py",
+        "src/trader/risk/paper_guard.py",
+        "src/trader/risk/virtual_account.py",
+        "src/trader/risk/memory_store.py",
+        "src/trader/risk/paper_config.py",
+        "tests/unit/risk/test_paper_guard_source.py"
+      ],
+      "exit": 0,
+      "stdout": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R11\\resume-20261019\\next-guard-source-native-v1\\combined-statics-20261021T000413356709Z\\0.stdout",
+      "stdoutSha256": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18",
+      "stderr": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R11\\resume-20261019\\next-guard-source-native-v1\\combined-statics-20261021T000413356709Z\\0.stderr",
+      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "argv": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+        "-I",
+        "-m",
+        "ruff",
+        "format",
+        "--check",
+        "--config",
+        "pyproject.toml",
+        "src/trader/admin/ctl/virtual_account.py",
+        "src/trader/risk/paper_guard.py",
+        "src/trader/risk/virtual_account.py",
+        "src/trader/risk/memory_store.py",
+        "src/trader/risk/paper_config.py",
+        "tests/unit/risk/test_paper_guard_source.py"
+      ],
+      "exit": 0,
+      "stdout": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R11\\resume-20261019\\next-guard-source-native-v1\\combined-statics-20261021T000413356709Z\\1.stdout",
+      "stdoutSha256": "ef7d13d02214e98ca902b05257cdbe6a8e84f3b4714508efdc19766460b54209",
+      "stderr": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R11\\resume-20261019\\next-guard-source-native-v1\\combined-statics-20261021T000413356709Z\\1.stderr",
+      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "argv": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+        "-I",
+        "-m",
+        "mypy",
+        "--strict",
+        "--follow-imports=silent",
+        "src/trader/admin/ctl/virtual_account.py",
+        "src/trader/risk/paper_guard.py",
+        "src/trader/risk/virtual_account.py",
+        "src/trader/risk/memory_store.py",
+        "src/trader/risk/paper_config.py",
+        "tests/unit/risk/test_paper_guard_source.py"
+      ],
+      "exit": 1,
+      "stdout": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R11\\resume-20261019\\next-guard-source-native-v1\\combined-statics-20261021T000413356709Z\\2.stdout",
+      "stdoutSha256": "ba12cc0da9e8b120c850f5da7e2cc632b4e93f649326dba41dc4bf8146a4e886",
+      "stderr": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R11\\resume-20261019\\next-guard-source-native-v1\\combined-statics-20261021T000413356709Z\\2.stderr",
+      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  ],
+  "productImports": false,
+  "functionalTests": false
+}

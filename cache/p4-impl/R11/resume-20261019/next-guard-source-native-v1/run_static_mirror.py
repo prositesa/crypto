@@ -35,10 +35,11 @@ def main() -> None:
     mirror = output / "mirror"
     mirror.mkdir()
     shutil.copy2(root / "pyproject.toml", mirror / "pyproject.toml")
-    for source in (root / "src").rglob("*.py"):
-        target = mirror / source.relative_to(root)
-        target.parent.mkdir(parents=True, exist_ok=True)
-        target.write_bytes(source.read_bytes())
+    for directory in ("src", "tests"):
+        for source in (root / directory).rglob("*.py"):
+            target = mirror / source.relative_to(root)
+            target.parent.mkdir(parents=True, exist_ok=True)
+            target.write_bytes(source.read_bytes())
     for row in rows:
         data = (root / row["candidate"]).read_bytes()
         assert hashlib.sha256(data).hexdigest() == row["sha256"]

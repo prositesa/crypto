@@ -1,0 +1,66 @@
+{
+  "schema": "same-r11-mv2-coin-map-recovery-source-review-v1",
+  "scope": "read-only tracked source review; cache-only writes; no imports or tests; root owns actual claim/adoption",
+  "minimalKernel": "src/trader_domain/coin_map.py only; imports existing contract_family/exchange_models/risk_intent.ReferenceSymbol/venues, plus pydantic. No need to adopt venue_keys or binance_keys from historical patch.",
+  "minimalRegistration": {
+    "src/trader/config/keys.py": "Add original MAP_MAX_PRICE_DEV (.02; decimal (0,.5]), MAP_CONFIRM_READS (2; int[2,100]), MAP_CONFIRM_GAP_S (60; int[1,86400]), MAP_ALIAS_RHO (.95; decimal(0,1]); all KeyClass.C. Preserve original named constants and MV_KEYS tuple; add *MV_KEYS once to REGISTERED_KEYS. Factory signatures currently compatible.",
+    "src/trader/config/registry.py": "Add original NamespaceRule(map.,KeyClass.C,AiReach.NEVER,MARKET_INTELLIGENCE,note=multi-venue coin map); no read/write grants.",
+    "docs/GLOSSARY.md": "Add original map.* namespace row + typed defaults paragraph.",
+    "config/settings/defaults.export.toml": "Regenerate via existing export utility against current source after adoption; DO NOT apply historical export wholesale.",
+    "tests/unit/config/test_map_keys.py": "Adopt preserved 101-line original test unchanged; tests verify C/NEVER/proposed provenance/default values/types/ranges/default policy/all actors refused.",
+    "tests/unit/config/test_defaults.py": "Add MAP_DEFAULTS import and coverage union only.",
+    "tests/unit/config/test_properties.py": "Add MAP_DEFAULTS import and original expected-type map expansion only."
+  },
+  "confirmedSourceReviewDefect": {
+    "severity": "boundary correctness blocker before adoption",
+    "locations": [
+      "recovered/src/trader_domain/coin_map.py:499",
+      "recovered/src/trader_domain/coin_map.py:518"
+    ],
+    "detail": "_same_price uses abs(gap) and near_power_of_ten uses abs(_EXACT.subtract(...)); Decimal.__abs__ rounds using ambient decimal context, invalidating claimed exact arithmetic on supported 40-digit prices. Current recovered Fraction generators use at most15 digits and do not deliberately cover 40-digit boundary context cases.",
+    "minimalRepair": "Use Decimal.copy_abs() for the existing exact intermediate, and add Fraction-oracle boundary regressions under default plus low precision and altered rounding contexts. No bound/threshold change."
+  },
+  "integrationConstraints": [
+    "CoinListing.of_record is the original production listing projection. It uses native ContractRecord.base_asset, family, quote_asset and is_trading; collector must obtain same-owner records and preserve their observation times. Not a symbol-string inference.",
+    "build_coin_map itself intentionally has no freshness check, I/O, or clock; as_of_ms is caller data. Rebuilding old listings with current time cannot authenticate mapping freshness.",
+    "Reference SAME_VENUE_FIELD matches are genuine per original MV2 rule only when exact coin_text and same venue; cross-venue/different multiplier require mark confirmation reads with original times.",
+    "All Binance anchored listing/reference coverage must be retained for external-only alias comparison; a reduced candidate-only listing set can silently omit alias comparators.",
+    "Use reference_of(entry.coin,tradfi=entry.tradfi).key for source bars; reference_symbol is authority identifier and synthetic COINUSDT for OKX.",
+    "CoinMap separates references and tradfi_references for identical text such as CAT; existing CoinMappingFacts/CoinSeries CoinKey alone does not encode that namespace. Do not collapse same-text crypto and TradFi inputs in one unique coin series table; collector must establish a domain-safe existing representation or fail closed until semantics are resolved.",
+    "CoinEntry.tradable only checks MATCHED and special_treatment. Current trading status remains independently enforced via actual InstrumentRiskSpec.is_trading; do not treat that property as listing health.",
+    "MarkRead is a snapshot value, not ownership/recency evidence; MinuteCloses requires consecutive full closed minute series, and ALIAS_BARS=1440. Do not reinterpret mixed-age scan/latest values as simultaneous fresh marks.",
+    "CoinMappingFacts projection should use original entry key/match/coin/multiplier/reference_symbol/as_of_ms. Unknown/nonmatched remain unavailable. This projection is still a value; native Stage A acquisition owns evidence and freshness.",
+    "Retain original fixture provenance: 2026-10-15 historical captures and explicitly synthetic Binance marks; these are unit tests, not current economic or production acquisition evidence.",
+    "Current ContractVenue/VenueId still have only MV0 Binance/Bybit/OKX segments; recovered total table matches current enums, but this bounded reuse does not implement the later Kraken requirement/KR3 FX-adjusted mapping. Preserve that wider debt rather than claiming four-venue completion."
+  ],
+  "currentPins": {
+    "src/trader/config/keys.py": {
+      "bytes": 82399,
+      "sha256": "ec9d3cc0a34350a2e2e36a817cccb531559823e50d518abb900c0683204c7664"
+    },
+    "src/trader/config/registry.py": {
+      "bytes": 22449,
+      "sha256": "45b8bcda5e545bacdbe85d550022a1e1f26d4aa9f81da76ec649e788b77f9238"
+    },
+    "docs/GLOSSARY.md": {
+      "bytes": 244075,
+      "sha256": "b0679845f3351138c2e0ae97f60713cb79e56c14a3428a679ea73a92120813f4"
+    },
+    "src/trader_domain/risk_inputs.py": {
+      "bytes": 81481,
+      "sha256": "0b5e2830522bff71186a935764773d39ad2736218f3c3e885d69a40066284bcb"
+    },
+    "src/trader_domain/risk_stats.py": {
+      "bytes": 60624,
+      "sha256": "7afa66fda748f4cf010b48905a071bb1ef31cfe21f522f12d3a89d33937ea8b6"
+    },
+    "src/trader_domain/venues.py": {
+      "bytes": 15768,
+      "sha256": "99bd0d70d436f4f3e3cc14ad3a078113e4c31cd93eca7efe8ebb947307beb0cc"
+    },
+    ".cache/mv-design/PLAN.md": {
+      "bytes": 148834,
+      "sha256": "99521d2a029fb9fa862dc1e9b0a813a5361094e8256125aa0d8d8f318a182089"
+    }
+  }
+}

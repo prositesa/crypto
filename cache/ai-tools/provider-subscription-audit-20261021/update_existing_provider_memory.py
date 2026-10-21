@@ -8,7 +8,9 @@ path = Path('C:/Users/NSDAA/.claude/projects/C--Users-NSDAA-CRYPTO/memory/projec
 data = path.read_bytes()
 marker = b'CURRENT 2026-10-21 ALL-PROVIDER RECHECK Codex01a15df5/win-naji:'
 assert marker not in data, 'Preserve prior checkpoint; inspect and update deliberately'
-receipt_path = root / 'router-install-readback-attempt2.json'
+receipt_path = root / 'router-install-readback-attempt3.json'
+if not receipt_path.exists():
+    receipt_path = root / 'router-install-readback-attempt2.json'
 status = 'Router selected deployment/readback still PENDING; inspect latest exact audit receipts.'
 if receipt_path.exists():
     result = json.loads(receipt_path.read_text())
@@ -54,6 +56,11 @@ withnormalfilesystemPASS41(35+6POSIXskip)1.560s. Twoadditiveentries: installer r
 check first, official97MBwheel second actual--install-staged, bothlocalarchive/source
 pin+suitechecks; allpriorentries/settings unchanged. Largepublicwheel deliberately
 not sync-state mirrored; pinnedURL/hash/size and recipes/receipts are mirrored.
+First stageddeploy copiedwheel butafterreportedgenericinstallerabsent; laterreadback
+foundexactb3script butnoacceptedprefix. Causeunproven. Ownscriptentry/destination
+andbothafterrefs thenchangedONLYtofixedinstall_verified_dsh_v3.py, preservingall
+priorentries/settings, sourcebytes/tests/limits; newmanifest34111e18. No genericold
+installer/profile removed. Need latestselectedstagedattempt2/raw and readbackattempt3.
 STATUS_PLACEHOLDER
 Future isolated trader-brain/perUID adapter, supported user-device login (current router
 forwarding disabled), entitlement/free-only billing, schema/tools/quota/cancellation/

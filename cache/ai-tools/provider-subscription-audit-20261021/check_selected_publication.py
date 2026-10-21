@@ -50,6 +50,9 @@ selected = [
     'installer-v3-offline-real-run2.stderr.txt', 'router-staged-two-entry-manifest.json',
     'staged-selected-deploy-receipt.json', 'staged-selected-deploy.stdout.txt',
     'validate_staged_deploy_inputs.py',
+    'router-staged-versioned-target-manifest.json', 'independent-staged-manifest-review.json',
+    'staged-selected-deploy-attempt2-receipt.json', 'staged-selected-deploy-attempt2.stdout.txt',
+    'router-install-readback-attempt3.json',
 ]
 for name in selected:
     local = root / name

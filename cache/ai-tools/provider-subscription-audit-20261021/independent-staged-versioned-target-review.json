@@ -1,0 +1,61 @@
+{
+  "status": "CLEAR_BOUNDED_VERSIONED_TARGET_DELTA",
+  "scope": "Local read/hash/JSON comparison only; no tests/router/deploy actions.",
+  "original_manifest_sha256": "5801a9aa075ed7283c8f0b726e10c30a5e5be0712e7850480b6dae45ee96328a",
+  "prior_3813_reconstructed_bytes_sha256": "3813e75bcf74b29513cbb99f36f5c71dbcf4fba043982b4cd2a28a6d3d11103d",
+  "actual_manifest_sha256": "34111e1852ef4cbab0406ed440a3e51c63c5f17c9467eb12797cd09d2a9ec772",
+  "exact_leaf_changes": [
+    {
+      "path": "/entries/12/name",
+      "before": "dsh_runtime_verified_rc2",
+      "after": "dsh_runtime_verified_rc2_installer_v3"
+    },
+    {
+      "path": "/entries/12/dst",
+      "before": "/home/trader/ai-setup/install_verified_dsh.py",
+      "after": "/home/trader/ai-setup/install_verified_dsh_v3.py"
+    },
+    {
+      "path": "/entries/12/after/3",
+      "before": "/home/trader/ai-setup/install_verified_dsh.py",
+      "after": "/home/trader/ai-setup/install_verified_dsh_v3.py"
+    },
+    {
+      "path": "/entries/13/after/3",
+      "before": "/home/trader/ai-setup/install_verified_dsh.py",
+      "after": "/home/trader/ai-setup/install_verified_dsh_v3.py"
+    }
+  ],
+  "all_other_manifest_fields_exact_to_prior3813": true,
+  "all_original12_entry_objects_and_settings_exact": true,
+  "script_wheel_dependency_order_preserved": true,
+  "both_modes_0644_unchanged": true,
+  "both_shared_precopy_tests_unchanged": true,
+  "after_flags_preserved": [
+    "-I",
+    "-S",
+    "--self-check",
+    "--install-staged"
+  ],
+  "source_test_validator_pins_unchanged": {
+    "install_verified_dsh.py": "b3e9398aa56b954a2d7563c6061f1c576f4f10618c75e385342dd5166b9079fa",
+    "test_install_verified_dsh.py": "9cbf105ca107b86742ea9acf86c5a3debb81e4da46637b64d50bf8f205aec6f2",
+    "validate_staged_deploy_inputs.py": "bfa5efc35a948774f848a916c3e834dc1e2fa59f5667a5acecdb782b9f9ae69c"
+  },
+  "limits_unchanged": {
+    "SSH_seconds": 120,
+    "installer_seconds": 90
+  },
+  "independent_prior_review_sha256": "6429ea0380a6e634f193882a9b49b75e50a2e43a32cea1c63503a24ca084fa4e",
+  "root_change_receipt_sha256": "0d0defcee5b990a8b1cda4ee040d44fcaccd8b59abed3184c9e92b65c379be10",
+  "boundaries": [
+    "This is a name/destination/reference change, not a vendor/source change or successful router execution proof.",
+    "Distinct script destination avoids reusing the generic script entry target; the cause of earlier absent/later-present observations is not established.",
+    "Unchanged-wheel after-command skipping, separate payload rollback and SSH unknown-status limits from the prior review still apply."
+  ],
+  "actions": {
+    "test_reruns": 0,
+    "router_calls": 0,
+    "source_or_manifest_edits": 0
+  }
+}

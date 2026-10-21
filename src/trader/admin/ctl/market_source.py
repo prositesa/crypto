@@ -12,6 +12,8 @@ from typing import TYPE_CHECKING, Final, Protocol, cast
 from trader.adapters.binance.client import ReadClient
 from trader.adapters.binance.market_client import BinanceMarketClient
 from trader.admin.ctl.clock_service import BinanceClockBundle
+from trader.config import keys
+from trader.config.settings import Settings
 from trader.marketdata.book_sync import BookSynchroniser
 from trader.marketdata.candle_keeper import CandleKeeper
 from trader.marketdata.candle_store import CandleStore
@@ -22,8 +24,22 @@ from trader.marketdata.session import MarketHub
 from trader.marketdata.state import MarketStateStore
 from trader.marketdata.supervisor import ConnectionSupervisor
 from trader.marketdata.universe import UniverseTracker
-from trader_domain.candles import TIMEFRAMES, Timeframe
-from trader_domain.contract_family import ContractVenue
+from trader.risk.inputs import NativeStageA, NativeStageAUnavailable
+from trader.risk.market_source import _market_blocked
+from trader.risk.paper_config import _ConfigActive
+from trader.risk.stage_a import _decision_rows, _method, _series
+from trader.risk.virtual_account import _OwnedVirtual
+from trader_domain.candles import TIMEFRAMES, Timeframe, parse_timeframe
+from trader_domain.clock import NS_PER_MS, ClockBracketRead, ClockOffsetState, SystemClock
+from trader_domain.clock_plan import (
+    ClockDependency,
+    ClockMismatch,
+    CompiledClockPlan,
+    check_clock_plan,
+    compile_clock_plan,
+)
+from trader_domain.coin_map import CoinListing, CoinMap, CoinMapPolicy, MatchState, build_coin_map
+from trader_domain.contract_family import ContractRecord, ContractVenue
 from trader_domain.market_models import DataSource
 from trader_domain.market_quality import LinkPhase
 from trader_domain.market_source import (
@@ -63,17 +79,28 @@ from trader_domain.market_source import (
 )
 from trader_domain.order_book import BookState
 from trader_domain.quality_publication import copy_quality_pass
-from trader_domain.risk_inputs import InstrumentRiskListing
+from trader_domain.risk_evaluate import derive_inputs
+from trader_domain.risk_inputs import (
+    CoinMappingFacts,
+    CoinMatch,
+    InstrumentRiskListing,
+    SeriesCompleteness,
+)
+from trader_domain.risk_intent import RiskBook, TradeIntent
+from trader_domain.risk_limits import RiskMethod
+from trader_domain.risk_stats import BarClock, CoinSeries
 from trader_domain.venues import BINANCE_SEGMENTS, InstrumentKey, VenueId
 
 if TYPE_CHECKING:
     from collections.abc import Callable
 
     from trader.risk.market_source import OwnedMarketController
-    from trader.risk.memory_store import _Root
+    from trader.risk.memory_store import MemoryRiskRepository, _Root
 
 
 _RISK_TERMINAL_ARITY: Final = 2  # Native terminal: invocation and parsed listing.
+_GET_SETTING = Settings.get
+_READ_BRACKET = SystemClock.read_bracket
 
 
 class _Producer(Protocol):
@@ -238,6 +265,10 @@ class _NativeQualityPass:
 
 class BinanceMarketSource:
     """One fixed native bridge; no transport ownership or donated source callback."""
+
+    def collect_stage_a(self, intent: "TradeIntent") -> "NativeStageA":
+        """Collect this owner's actual source/clock/config/book, without starting I/O."""
+        return collect_native_stage_a(self, intent)
 
     def __init__(self, bundle: BinanceClockBundle) -> None:
         if type(bundle) is not BinanceClockBundle:
@@ -989,3 +1020,288 @@ class BinanceMarketSource:
 def build_binance_market_source(bundle: BinanceClockBundle) -> BinanceMarketSource:
     """Construct a no-I/O binding for the SAME existing native repository."""
     return BinanceMarketSource(bundle)
+
+
+def _native_graph(
+    source: "BinanceMarketSource",
+) -> tuple["MemoryRiskRepository", "MarketHub", SystemClock, tuple["_SourceOperations", ...]]:
+    if type(source) is not BinanceMarketSource or not source._ready:  # noqa: SLF001
+        raise NativeStageAUnavailable("Stage A requires the original bound native market owner")
+    bundle, controller, hub = source._bundle, source._controller, source._hub_required()  # noqa: SLF001
+    bundle._require_ready()  # noqa: SLF001
+    clock = bundle._clock  # noqa: SLF001
+    if (
+        type(clock) is not SystemClock
+        or hub._clock is not clock  # noqa: SLF001
+        or hub._clock_service is not bundle.service  # noqa: SLF001
+        or hub._rest is not bundle.metered_rest  # noqa: SLF001
+        or controller is not bundle.repository.market_source()
+        or controller._owner is not source  # noqa: SLF001
+    ):
+        raise NativeStageAUnavailable("Stage A market/repository/clock world differs")
+    source._check_links(hub)  # noqa: SLF001
+    source._check_risk_client()  # noqa: SLF001
+    operations = source._operations  # noqa: SLF001
+    if (
+        not operations
+        or frozenset(operations) != controller._operations  # noqa: SLF001
+        or any(op._sink is not source or op._active for op in operations)  # noqa: SLF001
+        or source._series_source() is not MarketSeriesSource.NATIVE  # noqa: SLF001
+    ):
+        raise NativeStageAUnavailable("Stage A native source is absent or in progress")
+    return bundle.repository, hub, clock, operations
+
+
+def _clock_values(plan: CompiledClockPlan, reading: ClockBracketRead) -> tuple[int, BarClock]:
+    values = check_clock_plan(plan, reading=reading)
+    if isinstance(values, ClockMismatch) or values[0] < 0:
+        raise NativeStageAUnavailable("native Stage A clock component changed")
+    return values[0], BarClock(values[3], values[4])
+
+
+def _configuration(root: "_Root", book: RiskBook) -> tuple[RiskMethod, Settings]:
+    virtual = root.books[book].virtual
+    if type(virtual) is not _OwnedVirtual or type(virtual.config) is not _ConfigActive:
+        raise NativeStageAUnavailable("Stage A requires the actual active book configuration")
+    active = virtual.config
+    settings = active.registration.loader_result
+    if type(settings) is not Settings:
+        raise NativeStageAUnavailable("native configured values are absent")
+    # Do not invoke the ended loader/validator or another configuration constructor.
+    selection = active.activation.payload.risk_selection
+    if selection.book is not book or active.registration.risk_selection != selection:
+        raise NativeStageAUnavailable("native configured method association differs")
+    return _method(selection.method), settings
+
+
+def _required_keys(root: "_Root", intent: TradeIntent) -> tuple[InstrumentKey, ...]:
+    current = root.books[intent.book]
+    virtual = current.virtual
+    if type(virtual) is not _OwnedVirtual:
+        raise NativeStageAUnavailable("native account is not initialized")
+    account = virtual.receipt.genesis.account
+    result = {intent.instrument_key}
+    result.update(row.key for row in account.positions)
+    result.update(row.key for row in account.working_entries)
+    # Retain UNKNOWN/conflicted/filled exposure until the real reconciliation contract
+    # releases it. This proves reservation coverage, not a new account-position feed.
+    result.update(item.spec.original.key for item in current.ledger.items if item.retained_units)
+    if any(key.segment not in BINANCE_SEGMENTS for key in result):
+        raise NativeStageAUnavailable("this native source cannot cover another venue")
+    return tuple(sorted(result))
+
+
+def _owned_map(
+    root: "_Root", settings: Settings
+) -> tuple[CoinMap, dict[InstrumentKey, ContractRecord]]:
+    market = root.market
+    if market is None or not market.observations.listings:
+        raise NativeStageAUnavailable("native listings are missing")
+    records: dict[InstrumentKey, ContractRecord] = {}
+    times = []
+    for segment, owned in market.observations.listings.items():
+        if _market_blocked(market, _SourceFamily.LISTING, (segment.value,)):
+            raise NativeStageAUnavailable("native listing source is closed")
+        times.append(owned.listing.fetched_utc_ns // NS_PER_MS)
+        for record in owned.listing.records:
+            records[InstrumentKey(record.venue, record.symbol)] = record
+    policy = CoinMapPolicy(
+        max_price_dev=_GET_SETTING(settings, keys.MAP_MAX_PRICE_DEV),
+        confirm_reads=_GET_SETTING(settings, keys.MAP_CONFIRM_READS),
+        confirm_gap_s=_GET_SETTING(settings, keys.MAP_CONFIRM_GAP_S),
+        alias_rho=_GET_SETTING(settings, keys.MAP_ALIAS_RHO),
+    )
+    # Current native adapter is Binance only. Its same-venue fields need no
+    # invented cross-venue confirmation reads. Empty reads/alias series mean
+    # unavailable where the original mapping kernel actually requires them.
+    mapped = build_coin_map(
+        tuple(CoinListing.of_record(row, special_treatment=False) for row in records.values()),
+        reads=(),
+        series=(),
+        policy=policy,
+        as_of_ms=min(times),  # Original HOST_UTC_UNMAPPED listing time, never now.
+    )
+    return mapped, records
+
+
+def _observe_series(
+    source: "BinanceMarketSource", root: "_Root", key: InstrumentKey, frame: Timeframe
+) -> "OwnedSeries":
+    market = root.market
+    if (
+        market is None
+        or _market_blocked(market, _SourceFamily.CANDLE_BINDING, ("SOURCE",))
+        or _market_blocked(market, _SourceFamily.SERIES, (key.symbol, frame.value))
+    ):
+        raise NativeStageAUnavailable("native candle series is closed")
+    retained = market.observations.series.get((key, frame))
+    observed = source._series(key.symbol, frame)  # noqa: SLF001 - new actual coverage observation
+    if retained is None or observed is None or observed != retained or observed.key != key:
+        raise NativeStageAUnavailable("actual candle observation differs from owned publication")
+    return observed
+
+
+def _mapped_keys(
+    root: "_Root", settings: Settings, required: tuple[InstrumentKey, ...]
+) -> tuple[
+    dict[InstrumentKey, str],
+    dict[InstrumentKey, InstrumentKey],
+    tuple[CoinMappingFacts, ...],
+    dict[InstrumentKey, ContractRecord],
+]:
+    mapped, records = _owned_map(root, settings)
+    links: dict[InstrumentKey, InstrumentKey] = {}
+    coins: dict[InstrumentKey, str] = {}
+    names: dict[str, bool] = {}
+    facts: list[CoinMappingFacts] = []
+    for key in required:
+        entry = mapped.entries.get(key)
+        if entry is None or entry.match is not MatchState.MATCHED or entry.coin is None:
+            raise NativeStageAUnavailable("required book instrument has no original coin mapping")
+        reference = mapped.reference_of(entry.coin, tradfi=entry.tradfi)
+        if reference is None:
+            raise NativeStageAUnavailable("mapped coin has no original reference instrument")
+        if entry.coin in names and names[entry.coin] is not entry.tradfi:
+            raise NativeStageAUnavailable("crypto and TradFi coin namespaces collide")
+        names[entry.coin] = entry.tradfi
+        links[key], coins[reference.key] = reference.key, entry.coin
+        facts.append(
+            CoinMappingFacts(
+                venue=key.segment,
+                symbol=key.symbol,
+                match=CoinMatch(entry.match.value),
+                coin=entry.coin,
+                multiplier=entry.multiplier,
+                reference_symbol=mapped.reference_symbol(entry.coin, tradfi=entry.tradfi),
+                as_of_ms=entry.as_of_ms,
+            )
+        )
+    return coins, links, tuple(facts), records
+
+
+def _statistics_series(
+    observations: dict[tuple[InstrumentKey, Timeframe], OwnedSeries],
+    coins: dict[InstrumentKey, str],
+    records: dict[InstrumentKey, ContractRecord],
+    now: int,
+) -> tuple[CoinSeries, ...]:
+    series: list[CoinSeries] = []
+    for key, coin in sorted(coins.items()):
+        hourly, daily = observations[key, Timeframe.H1], observations[key, Timeframe.D1]
+        coverage = SeriesCompleteness(
+            symbol=key.symbol,
+            timeframe=Timeframe.H1,
+            bar_count=hourly.count,
+            first_open_ms=hourly.first_open_ms,
+            last_open_ms=hourly.last_open_ms,
+            gap_count=len(hourly.gaps),
+            incomplete=hourly.incomplete,
+            as_of_utc_ns=now,
+        )
+        record = records[key]
+        series.append(
+            CoinSeries(
+                coin=coin,
+                key=key,
+                family=record.family,
+                underlying=record.underlying,
+                bars_1h=hourly.closed,
+                bars_1d=daily.closed,
+                completeness_1h=coverage,
+            )
+        )
+    return _series(tuple(series))
+
+
+def _collect_native_stage_a(source: "BinanceMarketSource", intent: TradeIntent) -> NativeStageA:
+    """Acquire once, calculate outside the lock, then reject any mixed epoch."""
+    if type(intent) is not TradeIntent or intent.book not in (RiskBook.PAPER, RiskBook.SIMULATION):
+        raise NativeStageAUnavailable("native Stage A currently owns PAPER/SIMULATION books")
+    timeframe = parse_timeframe(intent.timeframe)
+    if timeframe is None:
+        raise NativeStageAUnavailable("Stage A requires the actual intent timeframe")
+    repository, hub, clock, operations = _native_graph(source)
+    root = repository._capture_root()  # noqa: SLF001
+    if intent.book not in root.books:
+        raise NativeStageAUnavailable("native book is absent")
+    revisions = tuple(op._revision for op in operations)  # noqa: SLF001
+    first = _READ_BRACKET(clock)
+    plan = compile_clock_plan(
+        root.clock.snapshot,
+        reference=first,
+        dependency=ClockDependency.SELECTED_BRANCH_AND_USABLE_SET,
+    )
+    if plan.reference_state not in (ClockOffsetState.OK, ClockOffsetState.DEGRADED):
+        raise NativeStageAUnavailable("native clock has no usable corrected time")
+    first_ns, initial_clock = _clock_values(plan, first)
+    method, settings = _configuration(root, intent.book)
+    required = _required_keys(root, intent)
+    coins, links, facts, records = _mapped_keys(root, settings, required)
+    required_frames = {timeframe, Timeframe.H1, Timeframe.D1}
+    observations = {
+        (key, frame): _observe_series(source, root, key, frame)
+        for key in sorted(set(required) | set(coins))
+        for frame in sorted(required_frames, key=lambda item: item.milliseconds)
+        if frame is timeframe or key in coins
+    }
+    observed_at = _READ_BRACKET(clock)
+    now, bar_clock = _clock_values(plan, observed_at)
+    if observed_at.monotonic_before_ns < first.monotonic_after_ns or now < first_ns:
+        raise NativeStageAUnavailable("native observation chronology reversed")
+    if any(
+        initial_clock.last_closed(frame) != bar_clock.last_closed(frame)
+        for frame in required_frames
+    ):
+        raise NativeStageAUnavailable("bar closure boundary changed during native observation")
+    owned_series = _statistics_series(observations, coins, records, now)
+    bars = _decision_rows(
+        {key: row.closed for (key, frame), row in observations.items() if frame is timeframe},
+        timeframe,
+    )
+    derived = derive_inputs(
+        owned_series,
+        decision_bars={row.key: row.bars for row in bars},
+        timeframe=timeframe,
+        clock=bar_clock,
+        method=method,
+        instrument_references=links,
+    )
+    final = _READ_BRACKET(clock)
+    final_ns, final_clock = _clock_values(plan, final)
+    if final.monotonic_before_ns < observed_at.monotonic_after_ns or final_ns < now:
+        raise NativeStageAUnavailable("native derivation chronology reversed")
+    if any(
+        final_clock.last_closed(frame) != bar_clock.last_closed(frame) for frame in required_frames
+    ):
+        raise NativeStageAUnavailable("bar closure boundary changed during derivation")
+    if _native_graph(source) != (repository, hub, clock, operations) or revisions != tuple(
+        op._revision for op in operations  # noqa: SLF001 - fixed native source epoch
+    ):
+        raise NativeStageAUnavailable("native producers changed during Stage A")
+    result = NativeStageA(
+        series=owned_series,
+        decision_bars=bars,
+        instrument_references=tuple(links.items()),
+        mappings=tuple(facts),
+        bar_clock=bar_clock,
+        timeframe=timeframe,
+        method=method,
+        derived=derived,
+        now_utc_ns=now,
+    )
+    with repository._publication:  # noqa: SLF001 - only actual identity check under lock
+        if repository._root is not root:  # noqa: SLF001
+            raise NativeStageAUnavailable(
+                "source/config/book/clock publication changed during Stage A"
+            )
+    return result
+
+
+def collect_native_stage_a(source: "BinanceMarketSource", intent: TradeIntent) -> NativeStageA:
+    """Normalize unavailable source failures without manufacturing NO_TRADE data."""
+    try:
+        return _collect_native_stage_a(source, intent)
+    except NativeStageAUnavailable:
+        raise
+    except (AttributeError, KeyError, TypeError, ValueError) as exc:
+        raise NativeStageAUnavailable(str(exc)) from exc

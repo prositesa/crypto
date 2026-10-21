@@ -11,7 +11,7 @@ It grants no runtime allocation, dispatch or durable restoration authority.
 """
 
 from asyncio import Lock as AdmissionLock
-from collections.abc import Mapping
+from collections.abc import Callable, Mapping
 from contextlib import AbstractAsyncContextManager
 from dataclasses import dataclass, fields, is_dataclass
 from decimal import Decimal
@@ -39,7 +39,7 @@ from trader.risk.clock_source import (
     _new_clock_snapshot,
 )
 from trader.risk.market_source import OwnedMarketController, _OwnedMarket
-from trader.risk.paper_config import PaperConfigurationOwner
+from trader.risk.paper_config import PaperConfigurationOwner, _ConfigActive, _RiskSlotSnapshot
 from trader.risk.reservations import reservation_spec_from_context
 from trader.risk.virtual_account import (
     VirtualAccount,
@@ -51,9 +51,10 @@ from trader_domain.canonical_json import canonical_bytes
 from trader_domain.clock import ClockOffsetEstimator, ClockOffsetSnapshot, OffsetEstimate
 from trader_domain.exchange_models import PositionDirection
 from trader_domain.exchange_models import Side as OrderSide
+from trader_domain.paper_config import PaperFeeSelection
 from trader_domain.risk_book import RiskScope
 from trader_domain.risk_codes import RiskCode
-from trader_domain.risk_inputs import Count, ReservationView
+from trader_domain.risk_inputs import Count, FeeRates, ReservationView
 from trader_domain.risk_intent import NEW_TRADE, IntentEffect, RiskBook, TradeIntent
 from trader_domain.risk_ports import AuditWriteError, GateAnswer, RiskStoreError
 from trader_domain.risk_records import (
@@ -907,6 +908,92 @@ def _cash_for(
     )
 
 
+type _FeeMatch = Callable[
+    [PaperConfigurationOwner, _Root, PaperFeeSelection, int, tuple[FeeRates, ...]],
+    tuple[_ConfigActive, tuple[_RiskSlotSnapshot, ...]],
+]
+type _FeeCurrent = Callable[
+    [PaperConfigurationOwner, _Root, _ConfigActive, tuple[_RiskSlotSnapshot, ...]], bool
+]
+type _FeeAssociate = Callable[
+    [MemoryRiskRepository, _Root, _Root | None, RequestKey],
+    tuple[PaperConfigurationOwner, _ConfigActive, tuple[_RiskSlotSnapshot, ...]] | None,
+]
+type _FeeOperation[Result] = Callable[
+    [MemoryRiskRepository, _FeeAssociate, _FeeCurrent, PreparedDecision], Result
+]
+
+
+def _fee_association(
+    repository: "MemoryRiskRepository",
+    base: _Root,
+    candidate: _Root | None,
+    key: RequestKey,
+    check_fees: _FeeMatch,
+) -> tuple[PaperConfigurationOwner, _ConfigActive, tuple[_RiskSlotSnapshot, ...]] | None:
+    """After full context validation, bind every virtual positive to the actual source."""
+    if candidate is None or repository._capture_root() is not base:  # noqa: SLF001 - winner retained
+        return None
+    receipt = candidate.receipts[key]
+    answer = receipt.answer
+    executable = answer.verdict.effect is IntentEffect.RISK_INCREASING and (
+        answer.approval is not None or answer.protection_approval is not None
+    )
+    if not executable:
+        return None
+    binding = receipt.context
+    if binding is None:
+        raise InvalidCommit("executable source binding requires its checked v2 context")
+    context = DecisionContextV2.from_bytes(
+        binding.context_bytes, expected_context_hash=binding.context_hash
+    )
+    policy = context.evaluation_policy()
+    selection, effective = policy.paper_fee_selection, policy.paper_fee_effective_at_utc_ns
+    book = base.books[key[0]]
+    if key[0] not in (RiskBook.PAPER, RiskBook.SIMULATION) or book.virtual is None:
+        if selection is not None or effective is not None:
+            raise InvalidCommit("public configured fees cannot supply a native source")
+        return None
+    # Pending/lost/closed/unavailable sources never fall back to legacy.
+    owner = repository._paper_configurations.get(key[0])  # noqa: SLF001 - fixed owner index
+    if (
+        type(owner) is not PaperConfigurationOwner
+        or owner._repository is not repository  # noqa: SLF001 - exact fixed owner
+        or owner._book is not key[0]  # noqa: SLF001 - exact fixed book
+        or selection is None
+        or effective is None
+    ):
+        raise InvalidCommit("virtual risk increase needs its actual configured fees")
+    try:
+        active, slots = check_fees(
+            owner, base, selection, effective, context.payload.decision.inputs.fees
+        )
+    except (ValueError, TypeError, RiskStoreError) as exc:
+        if repository._capture_root() is not base:  # noqa: SLF001 - existing final CAS decides Stale
+            return None
+        raise InvalidCommit("configured fees are not this actual source") from exc
+    return owner, active, slots
+
+
+def _hold_fee_operations[Result](
+    operation: _FeeOperation[Result],
+) -> "Callable[[MemoryRiskRepository, PreparedDecision], Result]":
+    """Retain original private operations before callbacks; public commit ABI stays one unit."""
+    check = PaperConfigurationOwner._check_fee_model  # noqa: SLF001 - original private operation
+    current = PaperConfigurationOwner._fee_current  # noqa: SLF001 - original bounded identity check
+    original_association = _fee_association
+
+    def associate(
+        repository: "MemoryRiskRepository", base: _Root, candidate: _Root | None, key: RequestKey
+    ) -> tuple[PaperConfigurationOwner, _ConfigActive, tuple[_RiskSlotSnapshot, ...]] | None:
+        return original_association(repository, base, candidate, key, check)
+
+    def invoke(repository: MemoryRiskRepository, unit: PreparedDecision) -> Result:
+        return operation(repository, associate, current, unit)
+
+    return invoke
+
+
 class MemoryRiskRepository:
     """Phase 4 memory sink, not durable RiskStore recovery or a complete engine."""
 
@@ -1084,7 +1171,10 @@ class MemoryRiskRepository:
             raise InvalidCommit("book is not configured")
         return AdmissionStamp(book, current.revision, root.head)
 
-    def commit(self, unit: PreparedDecision) -> Committed | Stale | CashBudgetRejected:
+    @_hold_fee_operations
+    def commit(
+        self, associate: _FeeAssociate, fees_current: _FeeCurrent, unit: PreparedDecision
+    ) -> Committed | Stale | CashBudgetRejected:
         """Validate outside the tiny lock, then publish one complete private root."""
         if type(unit) is not PreparedDecision:
             raise InvalidCommit("exact prepared decision required")
@@ -1105,6 +1195,7 @@ class MemoryRiskRepository:
         ):
             raise VirtualGenesisUnavailable("the virtual account has not been initialized")
         candidate, returned = self._prepare(base, unit, request, key, content, expected)
+        fee_association = associate(self, base, candidate, key)
         with self._publication:
             latest = self._root
             previous = latest.receipts.get(key)
@@ -1113,6 +1204,12 @@ class MemoryRiskRepository:
                 and previous is None
                 and latest.books[key[0]].revision == expected.revision
                 and latest.head == expected.audit_head
+                and (
+                    fee_association is None
+                    or fees_current(
+                        fee_association[0], base, fee_association[1], fee_association[2]
+                    )
+                )
             ):
                 if candidate is not None:
                     self._root = candidate

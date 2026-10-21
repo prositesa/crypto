@@ -5,6 +5,10 @@ Its hash binds the complete pre-decision state, policy, quantized statistics and
 audit coordinates. It does not alter legacy RiskCheckRecord bytes or seals.
 Guard/ceiling snapshots retain their existing canonical wire bytes. EWMA's
 derived float is reconstructed by RiskMethod's factory and is never serialized.
+
+The frozen v1 API represents its original legacy policy fields only. Configured
+paper fee models require the explicit outer v2 model declaration and complete
+evaluation_policy(); the inner decision.policy remains a legacy projection.
 """
 
 from contextlib import suppress
@@ -27,6 +31,7 @@ from pydantic import (
 from trader_domain.canonical_json import canonical_bytes, loads_strict
 from trader_domain.exchange_models import PositionDirection
 from trader_domain.guard_wire import CeilingView, GuardFacts, decode, encode
+from trader_domain.paper_config import paper_fee_model_from_record, paper_fee_model_record
 from trader_domain.risk_book import BookTerms
 from trader_domain.risk_codes import RiskCode
 from trader_domain.risk_evaluate import (
@@ -564,9 +569,12 @@ class _PayloadV2(_Stored):
     expected_payload_kind: _PayloadKindV2
     expected_payload_sha256: Sha256Hex | None
     release_sha256: Sha256Hex
+    paper_fee_model: JsonObject | None = Field(default=None, exclude_if=lambda value: value is None)
 
     @model_validator(mode="after")
     def _v2_metadata_matches(self) -> Self:
+        if self.paper_fee_model is not None:
+            paper_fee_model_from_record(self.paper_fee_model)
         _v2_wire(CeilingView, self.original_ceiling_wire)
         _v2_wire(GuardFacts, self.original_guard_wire)
         _v2_wire(CeilingView, self.decision.policy.ceiling_wire)
@@ -596,6 +604,15 @@ def _v2_references(data: _PayloadV2) -> tuple[str | None, str | None, int | None
     )
     sequence = None if guard is None or guard.facts_seq < 0 else guard.facts_seq
     return ceiling_hash, guard_hash, sequence
+
+
+def _v2_paper_fee_model(policy: EvaluationPolicy) -> JsonObject | None:
+    selected, at = policy.paper_fee_selection, policy.paper_fee_effective_at_utc_ns
+    if selected is None and at is None:
+        return None
+    if selected is None or at is None:
+        raise ValueError("v2 fee model needs its original selection and local effect together")
+    return paper_fee_model_record(selected, at)
 
 
 def _v2_check_bindings(
@@ -707,6 +724,7 @@ class DecisionContextV2(_Stored):
                     "expected_payload_kind": kind,
                     "expected_payload_sha256": digest,
                     "release_sha256": release_sha256,
+                    "paper_fee_model": _v2_paper_fee_model(policy),
                 }
             )
         )
@@ -730,10 +748,22 @@ class DecisionContextV2(_Stored):
             raise ValueError("v2 context bytes are not canonical")
         return context
 
+    def evaluation_policy(self) -> EvaluationPolicy:
+        """Restore complete v2 math operands; this grants no native source custody."""
+        policy = self.payload.decision.policy.restore()
+        if self.payload.paper_fee_model is None:
+            return policy
+        selected, at = paper_fee_model_from_record(self.payload.paper_fee_model)
+        return replace(
+            policy,
+            paper_fee_selection=selected,
+            paper_fee_effective_at_utc_ns=at,
+        )
+
     def _checked_answer(self) -> GateAnswer:
         data = self.payload
         originals = data.decision
-        derived, policy = originals.derived.restore(), originals.policy.restore()
+        derived, policy = originals.derived.restore(), self.evaluation_policy()
         answer = GateAnswer.model_validate(
             plain_object(
                 evaluate_stored(

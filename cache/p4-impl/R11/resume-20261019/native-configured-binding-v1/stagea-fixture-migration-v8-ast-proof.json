@@ -1,0 +1,36 @@
+{
+  "schema": "same-r11-native-configured-binding-stagea-one-fixture-migration-v8",
+  "actual_preimage_sha256": "186923fa5e51844b60210b7d4f8ffbe9e3554013aab504101b0aa95d76c3139b",
+  "candidate_sha256": "7f6c8744e0a43336795cd48788404818b6c6e47a5802aebd9246df899af14909",
+  "only_changed_definition": "test_native_stage_a_collects_candidate_and_genuine_retained_reservation_keys",
+  "all_original_module_AST_exact_after_precise_fixture_projection_normalization": true,
+  "all_original_assertions_retained_AST": true,
+  "original_assert_count": 189,
+  "final_assert_count": 193,
+  "added_precondition_and_source_read_statements": [
+    "risk_selected = configuration.risk_selection()",
+    "assert risk_selected is not None",
+    "assert risk_selected.method == case[5].method",
+    "assert risk_selected.method.ewma_lambda.hex() == case[5].method.ewma_lambda.hex()",
+    "assert risk_selected.configured_limits == case[2]",
+    "controls = risk_selected.controls"
+  ],
+  "known_projection_only": "Selected existing limits after equal-original-limits prerequisite; unchanged original method/derived economics only after exact selected method and EWMAhex prerequisite; selected eight direct controls and method fundingintervals. Original native account/fees/T/actual state/unit/commit/reservation and all collection assertions unchanged.",
+  "case_total_unchanged": 47,
+  "source_three_candidates_unchanged": {
+    "src/trader/risk/paper_config.py": "15b94bea74b9f4ec0d05a5d90031eefe72e0f70490e8d782e978c7ed27646461",
+    "src/trader/risk/memory_store.py": "4f6645af447193b840e2bee7949c7d248f8814cca1cdb749b1351a7e423d8339",
+    "src/trader/admin/ctl/virtual_account.py": "d6898116fc7f7dd31d27a8d573d1eae333e86d4467ac1c7525ca5323bca5ec48"
+  },
+  "v7_other_two_test_candidates_byte_exact": {
+    "tests/unit/ctl/test_paper_fee_wiring.py": "8bdf54ecfddcdc0ef88ef2ac1ef6e7858ab5b6176398d104d487f17adb2635d9",
+    "tests/unit/ctl/test_native_risk_policy_binding.py": "456101e54e3d6c7713ce3c57eda4b146c04ab855e294a2e4a120cb68373721e5"
+  },
+  "static_v8_receipt_sha256": "9d539aa3fc83aa05b1c03b4e587eedefa4514315d2a2e030d70df7e83e414e68",
+  "runtime_status": "UNEXECUTED_CACHE_ONLY; actual SIX-path claim required before any adoption",
+  "preserved_RED": {
+    "full146": "SIGKILL(-9) no pytest report; no146PASS claim",
+    "stagea47_diagnostic": "11passed/1failed then maxfailstop; original controls not configured source",
+    "fingerprint": "643fe5a51d1f3f8f95f622edf0e8ef199311a8c7f950aab9dc33b9bc11e2b5f5"
+  }
+}

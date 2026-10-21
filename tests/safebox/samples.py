@@ -300,6 +300,10 @@ def ladder_steps() -> tuple[wire.LadderStep, ...]:
     )
 
 
+def band_tolerance_rule() -> wire.BandToleranceRule:
+    return wire.BandToleranceRule(min_bps=Decimal(5), min_ticks=2)
+
+
 def every_sample() -> tuple[object, ...]:
     """At least one sample of every record type of ``wire.RECORD_TYPES``, top-level."""
     facts = guard_facts()
@@ -331,4 +335,5 @@ def every_sample() -> tuple[object, ...]:
         attest_frame(),
         *ladder_steps(),
         *nested,
+        band_tolerance_rule(),
     )

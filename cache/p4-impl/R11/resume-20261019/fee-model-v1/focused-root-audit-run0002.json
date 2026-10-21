@@ -1,0 +1,173 @@
+{
+  "schema": "same-r11-root-fee-focused-red-audit-v1",
+  "run": "R11-MODEL-FEES/run-0002",
+  "verdict": "RED",
+  "outcomes": {
+    "failed": 19,
+    "passed": 146
+  },
+  "source_freeze_sha256": "07e443f6fd6fa401c4b4cd7be2d8c10dce25386b7d9f2aff3e6344d1f55791ab",
+  "source_files": 965,
+  "all_source_bytes_exact": true,
+  "raw_marker_equals_summary": true,
+  "raw": {
+    "summary.json": "f223140162ba1fce7f59b59115030923e48ed5dddbecfc10b6c3cb224069f191",
+    "pytest-B.log": "b0000c0921c6c424d3c27b04d6cccf7598a6227ba183dff12ecbbf6e3d0346b3"
+  },
+  "failures": [
+    {
+      "id": "tests/unit/ctl/test_paper_fee_wiring.py::test_genuine_configured_entry_preserves_original_no_double_debit_oracles",
+      "kind": "failed",
+      "fingerprint": "98b0393325e054cb27f90658cc0ef131e4c2bf72dc23d04916c2fc84e15f8b65",
+      "lines": [
+        "E           assert None is not None"
+      ]
+    },
+    {
+      "id": "tests/unit/ctl/test_paper_fee_wiring.py::test_fee_source_retains_original_t_and_detached_values_without_clock_or_loader_reads",
+      "kind": "failed",
+      "fingerprint": "96b4444a9461a6a904be7c4edb3fd6173a90923ad5a9d8d4df835929d49dc736",
+      "lines": [
+        "E       assert None is not None"
+      ]
+    },
+    {
+      "id": "tests/unit/ctl/test_paper_fee_wiring.py::test_native_book_cannot_omit_pair_to_reenter_legacy_fee_semantics",
+      "kind": "failed",
+      "fingerprint": "98b0393325e054cb27f90658cc0ef131e4c2bf72dc23d04916c2fc84e15f8b65",
+      "lines": [
+        "E           assert None is not None"
+      ]
+    },
+    {
+      "id": "tests/unit/ctl/test_paper_fee_wiring.py::test_real_configuration_close_refuses_prepared_model_without_falling_back",
+      "kind": "failed",
+      "fingerprint": "98b0393325e054cb27f90658cc0ef131e4c2bf72dc23d04916c2fc84e15f8b65",
+      "lines": [
+        "E           assert None is not None"
+      ]
+    },
+    {
+      "id": "tests/unit/ctl/test_paper_fee_wiring.py::test_known_duplicate_is_returned_before_closed_model_checks",
+      "kind": "failed",
+      "fingerprint": "98b0393325e054cb27f90658cc0ef131e4c2bf72dc23d04916c2fc84e15f8b65",
+      "lines": [
+        "E           assert None is not None"
+      ]
+    },
+    {
+      "id": "tests/unit/ctl/test_paper_fee_wiring.py::test_public_copy_of_genuine_model_cannot_create_generic_repository_source",
+      "kind": "failed",
+      "fingerprint": "98b0393325e054cb27f90658cc0ef131e4c2bf72dc23d04916c2fc84e15f8b65",
+      "lines": [
+        "E           assert None is not None"
+      ]
+    },
+    {
+      "id": "tests/unit/ctl/test_paper_fee_wiring.py::test_financially_verified_public_model_must_match_complete_actual_active_source[original-time]",
+      "kind": "failed",
+      "fingerprint": "98b0393325e054cb27f90658cc0ef131e4c2bf72dc23d04916c2fc84e15f8b65",
+      "lines": [
+        "E           assert None is not None"
+      ]
+    },
+    {
+      "id": "tests/unit/ctl/test_paper_fee_wiring.py::test_financially_verified_public_model_must_match_complete_actual_active_source[selection-origin]",
+      "kind": "failed",
+      "fingerprint": "98b0393325e054cb27f90658cc0ef131e4c2bf72dc23d04916c2fc84e15f8b65",
+      "lines": [
+        "E           assert None is not None"
+      ]
+    },
+    {
+      "id": "tests/unit/ctl/test_paper_fee_wiring.py::test_real_close_during_prepare_preserves_winning_root_without_rebase",
+      "kind": "failed",
+      "fingerprint": "98b0393325e054cb27f90658cc0ef131e4c2bf72dc23d04916c2fc84e15f8b65",
+      "lines": [
+        "E           assert None is not None"
+      ]
+    },
+    {
+      "id": "tests/unit/ctl/test_paper_fee_wiring.py::test_actual_private_fee_original_mutation_cannot_publish[before-check-scalar]",
+      "kind": "failed",
+      "fingerprint": "98b0393325e054cb27f90658cc0ef131e4c2bf72dc23d04916c2fc84e15f8b65",
+      "lines": [
+        "E           assert None is not None"
+      ]
+    },
+    {
+      "id": "tests/unit/ctl/test_paper_fee_wiring.py::test_actual_private_fee_original_mutation_cannot_publish[before-check-association]",
+      "kind": "failed",
+      "fingerprint": "98b0393325e054cb27f90658cc0ef131e4c2bf72dc23d04916c2fc84e15f8b65",
+      "lines": [
+        "E           assert None is not None"
+      ]
+    },
+    {
+      "id": "tests/unit/ctl/test_paper_fee_wiring.py::test_actual_private_fee_original_mutation_cannot_publish[after-original-held-check-scalar]",
+      "kind": "failed",
+      "fingerprint": "98b0393325e054cb27f90658cc0ef131e4c2bf72dc23d04916c2fc84e15f8b65",
+      "lines": [
+        "E           assert None is not None"
+      ]
+    },
+    {
+      "id": "tests/unit/ctl/test_paper_fee_wiring.py::test_actual_private_fee_original_mutation_cannot_publish[after-original-held-check-association]",
+      "kind": "failed",
+      "fingerprint": "98b0393325e054cb27f90658cc0ef131e4c2bf72dc23d04916c2fc84e15f8b65",
+      "lines": [
+        "E           assert None is not None"
+      ]
+    },
+    {
+      "id": "tests/unit/ctl/test_paper_fee_wiring.py::test_held_fee_operations_ignore_no_class_or_classmethod_substitution[before-check-check-operation]",
+      "kind": "failed",
+      "fingerprint": "98b0393325e054cb27f90658cc0ef131e4c2bf72dc23d04916c2fc84e15f8b65",
+      "lines": [
+        "E           assert None is not None"
+      ]
+    },
+    {
+      "id": "tests/unit/ctl/test_paper_fee_wiring.py::test_held_fee_operations_ignore_no_class_or_classmethod_substitution[before-check-current-classmethod]",
+      "kind": "failed",
+      "fingerprint": "98b0393325e054cb27f90658cc0ef131e4c2bf72dc23d04916c2fc84e15f8b65",
+      "lines": [
+        "E           assert None is not None"
+      ]
+    },
+    {
+      "id": "tests/unit/ctl/test_paper_fee_wiring.py::test_held_fee_operations_ignore_no_class_or_classmethod_substitution[after-original-held-check-check-operation]",
+      "kind": "failed",
+      "fingerprint": "98b0393325e054cb27f90658cc0ef131e4c2bf72dc23d04916c2fc84e15f8b65",
+      "lines": [
+        "E           assert None is not None"
+      ]
+    },
+    {
+      "id": "tests/unit/ctl/test_paper_fee_wiring.py::test_held_fee_operations_ignore_no_class_or_classmethod_substitution[after-original-held-check-current-classmethod]",
+      "kind": "failed",
+      "fingerprint": "98b0393325e054cb27f90658cc0ef131e4c2bf72dc23d04916c2fc84e15f8b65",
+      "lines": [
+        "E           assert None is not None"
+      ]
+    },
+    {
+      "id": "tests/unit/ctl/test_paper_fee_wiring.py::test_explicitly_synthetic_protection_cannot_bypass_actual_native_fee_cutset[closed]",
+      "kind": "failed",
+      "fingerprint": "f08509710851d1572e2c0177ea858b58f6c142b7f45c42c9f63fd738e75ac5d9",
+      "lines": [
+        "E               assert None is not None"
+      ]
+    },
+    {
+      "id": "tests/unit/ctl/test_stage_a_wiring.py::test_native_stage_a_collects_candidate_and_genuine_retained_reservation_keys",
+      "kind": "failed",
+      "fingerprint": "98b0393325e054cb27f90658cc0ef131e4c2bf72dc23d04916c2fc84e15f8b65",
+      "lines": [
+        "E           assert None is not None"
+      ]
+    }
+  ],
+  "limitation": "Most new native fee controls and positive StageA cannot reach financial/source oracles because the genuine active owner fee_rates unexpectedly returns None. No native-positive claim.",
+  "acceptance_eligible": false
+}

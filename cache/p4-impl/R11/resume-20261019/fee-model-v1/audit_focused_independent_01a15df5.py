@@ -17,6 +17,10 @@ ROOT = Path("C:/Users/NSDAA/CRYPTO")
 HERE = Path(__file__).resolve().parent
 EXPECTED_COMPAT = "b20695e0733bd577d85d53a5bdd33fc19624ce9945786b7a958eb6dfe4df5c4b"
 EXPECTED_BASELINE = "43d5c527421688ef574f4cd5cb31051d645305ff5a458a198e4317ed7525af8a"
+INITIAL_FREEZE = "11f6c03ce70d73cd1e98134d5f755632463367a298673ca884227b70ac736f55"
+INITIAL_REVIEW = "cecd593dcbc8902c9a87fffa4d06091d8e43f0d196f732c259a085ed29ac70da"
+ADMIN = "src/trader/admin/ctl/virtual_account.py"
+REVIEWED_ADMIN = "df25a0d0d6625d0fd29a98534a75c37242e52adb1571ca11c8a4c7742111bd35"
 NEW_TESTS = {"tests/unit/risk/test_paper_fee_model.py": 25,
              "tests/unit/ctl/test_paper_fee_wiring.py": 20}
 SELECTORS = ["tests/unit/" + name for name in (
@@ -25,6 +29,9 @@ SELECTORS = ["tests/unit/" + name for name in (
     "risk/test_memory_store.py", "risk/test_r11_context_v2.py",
     "risk/test_paper_config_source.py", "ctl/test_paper_config_wiring.py",
     "risk/test_engine_app.py")]
+REPAIR_SELECTORS = ["tests/unit/" + name for name in (
+    "ctl/test_paper_fee_wiring.py", "ctl/test_stage_a_wiring.py",
+    "ctl/test_paper_config_wiring.py")]
 
 
 def sha(raw):
@@ -85,10 +92,12 @@ def raw_failure_lines(text, failure):
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--run", required=True)
+    parser.add_argument("--scope", choices=("initial", "ctl-repair"), default="initial")
     parser.add_argument("--freeze", default="focused-before.json")
     parser.add_argument("--freeze-sha256", default="11f6c03ce70d73cd1e98134d5f755632463367a298673ca884227b70ac736f55")
     parser.add_argument("--out", required=True)
     args = parser.parse_args()
+    selectors = REPAIR_SELECTORS if args.scope == "ctl-repair" else SELECTORS
     if not re.fullmatch(r"run-\d{4}", args.run):
         raise ValueError("explicit completed run-NNNN required; no polling/latest selection")
     output = (HERE / args.out).resolve()
@@ -142,7 +151,7 @@ def main():
     commands = [line for line in text.splitlines() if line.startswith("===== pytest-B:")]
     need(len(commands) == 1, "one exact pytest command")
     command = commands[0] if len(commands) == 1 else ""
-    need(command.endswith(" ".join(SELECTORS)), "all nine exact full-module selectors", command)
+    need(command.endswith(" ".join(selectors)), "exact scoped full-module selectors", command)
     need("/opt/venv/bin/python -m pytest -p scripts.linux_gate " in command, "actual-package pytest command")
     pytest_arguments = command.partition(" -m pytest ")[2]
     need(bool(pytest_arguments) and not re.search(
@@ -182,10 +191,36 @@ def main():
         need(good, "original file/observed receipt hash-and-size:" + name)
         compatibility_rows[name] = {"sha256": sha(data), "bytes": len(data), "retained_and_reported_hashes_exact": good}
     need(not compatibility["mismatches"] and compatibility["all_68_original_bytefiles_exact"] is True, "root comparison reports no mismatch")
-    need(compatibility["actual_source_freeze_sha256"] == "11f6c03ce70d73cd1e98134d5f755632463367a298673ca884227b70ac736f55", "original actual comparison execution source freeze")
+    need(compatibility["actual_source_freeze_sha256"] == INITIAL_FREEZE, "original actual comparison execution source freeze")
     comparison_pins = compatibility["all_actual_source_pin_bytes_before_after_exact"]
     compatibility_source_changes = [n for n in comparison_pins if pins.get(n) != comparison_pins[n]]
-    need(not compatibility_source_changes, "comparison execution source equals this launch freeze", compatibility_source_changes)
+    need(set(comparison_pins) == set(pins), "original comparison exact source path set")
+    prior_review = None
+    if args.scope == "ctl-repair":
+        need(compatibility_source_changes == [ADMIN], "sole repair source delta is admin literal relocation", compatibility_source_changes)
+        need(pins[ADMIN] == REVIEWED_ADMIN, "repaired admin exact reviewed app-v7 bytes")
+        need(sha((HERE / "app-candidates-v7/trader/admin/ctl/virtual_account.py").read_bytes()) == REVIEWED_ADMIN,
+             "retained reviewed admin candidate hash")
+        initial_freeze_bytes = (HERE / "focused-before.json").read_bytes()
+        initial_freeze = json.loads(initial_freeze_bytes)
+        need(sha(initial_freeze_bytes) == INITIAL_FREEZE and initial_freeze["pins"] == comparison_pins,
+             "prior comparison exact initial source freeze")
+        prior_bytes = (HERE / "independent-focused-review-01a15df5-run0001-corrected.json").read_bytes()
+        prior_review = json.loads(prior_bytes)
+        need(sha(prior_bytes) == INITIAL_REVIEW, "retained RED initial independent receipt hash")
+        need(prior_review["gate_verdict"] == "RED" and prior_review["outcomes"] == {"collect": 3, "passed": 257}
+             and prior_review["evidence_consistent"] is True and not prior_review["audit_errors"]
+             and prior_review["all_source_paths_and_bytes_exact_before_after"] is True
+             and prior_review["deselected"] == 0 and not prior_review["skips"], "retained257 risk cases honest prior RED shape")
+        need(prior_review["selectors"] == SELECTORS and prior_review["source_freeze_sha256"] == INITIAL_FREEZE,
+             "prior exact nine-module scope and source freeze")
+        need({(f["kind"], f["id"]) for f in prior_review["failures"]} == {("collect", n) for n in REPAIR_SELECTORS},
+             "repair scope exactly prior uncollected ctl modules")
+        prior_run = ROOT / ".cache/linux-gate/R11-MODEL-FEES/run-0001"
+        need(all(sha((prior_run / name).read_bytes()) == value for name, value in prior_review["raw_sha256"].items()),
+             "retained original RED raw evidence unchanged")
+    else:
+        need(not compatibility_source_changes, "comparison execution source equals this launch freeze", compatibility_source_changes)
 
     after = {name: sha((ROOT / name).read_bytes()) for name in pins}
     need(after == before == pins, "all965 source bytes exact AFTER audit", [n for n in pins if after[n] != pins[n]])
@@ -198,12 +233,18 @@ def main():
         "gate_verdict": summary["verdict"], "gate_findings": summary["findings"],
         "runtime": {"python": result["python"], "machine": result["machine"]},
         "snapshot_files": snapshot["files"], "extra_ignored_snapshot_raw_bytes_not_claimed": True,
-        "command": command, "selectors": SELECTORS, "outcomes": report["outcomes"], "exit_status": report["exit_status"],
+        "audit_scope": args.scope, "command": command, "selectors": selectors, "outcomes": report["outcomes"], "exit_status": report["exit_status"],
         "deselected": report["deselected"], "skips": report["skips"], "failures": failures,
         "new_cases_actual_source_AST": case_counts,
         "all_selected_modules_completed": complete, "new_native_module_collection_failed": native_collection_failed,
+        "prior257_reuse": None if prior_review is None else {
+            "independent_receipt_sha256": INITIAL_REVIEW, "retained_outcomes": prior_review["outcomes"],
+            "unchanged_risk_module_selectors": [n for n in SELECTORS if n not in REPAIR_SELECTORS],
+            "sole_source_delta": {ADMIN: {"prior": comparison_pins[ADMIN], "repair": pins[ADMIN]}},
+            "limitation": "257 successful risk cases are retained from the honest prior RED run, not rerun after admin-only guard-row relocation. This restricted repair is not a single nine-module run or full gate. No failed financial setup implies a passed financial oracle."},
         "original68": {"root_execution_receipt_sha256": sha(compatibility_bytes), "manifest_sha256": sha(manifest_bytes),
             "context_count": 8, "file_count": 68, "retained_files_and_reported_observed_hashes": compatibility_rows,
+            "execution_source_deltas_since_comparison": compatibility_source_changes,
             "limitation": "Root computed post-feature outputs in memory and retained their hashes/equality receipt. Reviewer rehashed the immutable original68 plus that execution receipt without independently rerunning pure math or claiming retained post-output bytes."},
         "audit_errors": errors, "evidence_consistent": not errors,
         "acceptance_eligible": summary["verdict"] == "GREEN" and complete and not errors,

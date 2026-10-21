@@ -626,7 +626,9 @@ def _original_configured_risk_read_body() -> FunctionType:
     return original
 
 
-def _actual_configured_methods(world: _World) -> "tuple[PaperConfigurationOwner, RiskMethod, RiskMethod]":
+def _actual_configured_methods(
+    world: _World,
+) -> "tuple[PaperConfigurationOwner, RiskMethod, RiskMethod]":
     owner = world.runtime.configuration
     assert owner is not None
     binding = owner._binding
@@ -669,7 +671,9 @@ def test_native_stage_a_consumes_two_original_class_reads_without_another_method
 
 
 @pytest.mark.parametrize("attack", ["integer", "decimal-representation"])
-def test_native_stage_a_cannot_accept_equally_changed_original_and_active_methods(attack: str) -> None:
+def test_native_stage_a_cannot_accept_equally_changed_original_and_active_methods(
+    attack: str,
+) -> None:
     world = _world()
     owner, registered, active = _actual_configured_methods(world)
     assert PaperConfigurationOwner.risk_selection(owner) is not None
@@ -700,7 +704,9 @@ def test_native_stage_a_cannot_accept_equally_changed_original_and_active_method
 
 @pytest.mark.parametrize("source", ["registered", "active"])
 @pytest.mark.parametrize("timing", ["after-configuration", "after-derive"])
-def test_native_stage_a_rechecks_private_configured_source_after_heavy_work(source: str, timing: str) -> None:
+def test_native_stage_a_rechecks_private_configured_source_after_heavy_work(
+    source: str, timing: str
+) -> None:
     world = _world()
     owner, registered, active = _actual_configured_methods(world)
     assert PaperConfigurationOwner.risk_selection(owner) is not None
@@ -780,7 +786,9 @@ def test_native_stage_a_rejects_actual_owner_instance_shadow_without_donor_call(
     assert PaperConfigurationOwner.risk_selection(owner) == outward
 
 
-def test_native_stage_a_refuses_changed_class_getter_without_donor_call(monkeypatch: pytest.MonkeyPatch) -> None:
+def test_native_stage_a_refuses_changed_class_getter_without_donor_call(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
     world = _world()
     owner, _registered, _active = _actual_configured_methods(world)
     outward = PaperConfigurationOwner.risk_selection(owner)
@@ -802,7 +810,9 @@ def test_native_stage_a_refuses_changed_class_getter_without_donor_call(monkeypa
 
 
 @pytest.mark.parametrize("association", ["fixed-owner-index", "owner-repository"])
-def test_native_stage_a_rejects_foreign_genuine_configuration_owner_before_read(association: str) -> None:
+def test_native_stage_a_rejects_foreign_genuine_configuration_owner_before_read(
+    association: str,
+) -> None:
     world = _world()
     owner, _registered, _active = _actual_configured_methods(world)
     args, _transport = prior._args()
@@ -823,7 +833,10 @@ def test_native_stage_a_rejects_foreign_genuine_configuration_owner_before_read(
             repository._paper_configurations = other.clock_bundle.repository._paper_configurations
         else:
             owner._repository = other.clock_bundle.repository
-        with _on_return(_original_configured_risk_read_body(), capture), pytest.raises(NativeStageAUnavailable):
+        with (
+            _on_return(_original_configured_risk_read_body(), capture),
+            pytest.raises(NativeStageAUnavailable),
+        ):
             world.source.collect_stage_a(world.intent())
         assert observed == []
         assert repository._capture_root() is root
@@ -833,7 +846,9 @@ def test_native_stage_a_rejects_foreign_genuine_configuration_owner_before_read(
     assert PaperConfigurationOwner.risk_selection(owner) is not None
 
 
-def test_native_stage_a_normalizes_existing_owner_storage_preflight_without_descriptor_call(monkeypatch: pytest.MonkeyPatch) -> None:
+def test_native_stage_a_normalizes_existing_owner_storage_preflight_without_descriptor_call(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
     world = _world()
     owner, _registered, _active = _actual_configured_methods(world)
     assert PaperConfigurationOwner.risk_selection(owner) is not None
@@ -853,7 +868,9 @@ def test_native_stage_a_normalizes_existing_owner_storage_preflight_without_desc
     assert PaperConfigurationOwner.risk_selection(owner) is not None
 
 
-def test_native_stage_a_keeps_original_final_reader_when_module_alias_changes(monkeypatch: pytest.MonkeyPatch) -> None:
+def test_native_stage_a_keeps_original_final_reader_when_module_alias_changes(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
     world = _world()
     owner, registered, _active = _actual_configured_methods(world)
     outward = PaperConfigurationOwner.risk_selection(owner)

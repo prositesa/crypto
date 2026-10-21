@@ -1,0 +1,48 @@
+[
+  {
+    "cell": null,
+    "code": "TC004",
+    "end_location": {
+      "column": 24,
+      "row": 96
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\risk\\memory_store.py",
+    "fix": {
+      "applicability": "unsafe",
+      "edits": [
+        {
+          "content": "from trader.risk.paper_guard import (\n        PaperGuardOwner,\n    )\n",
+          "end_location": {
+            "column": 1,
+            "row": 93
+          },
+          "location": {
+            "column": 1,
+            "row": 93
+          }
+        },
+        {
+          "content": "from trader.risk.paper_guard import (\n        _GuardActive,\n        _GuardCommitCutset,\n        _GuardCommitSlots,\n    )",
+          "end_location": {
+            "column": 6,
+            "row": 100
+          },
+          "location": {
+            "column": 5,
+            "row": 95
+          }
+        }
+      ],
+      "message": "Move out of type-checking block"
+    },
+    "location": {
+      "column": 9,
+      "row": 96
+    },
+    "message": "Move import `trader.risk.paper_guard.PaperGuardOwner` out of type-checking block. Import is used for more than type hinting.",
+    "name": "runtime-import-in-type-checking-block",
+    "noqa_row": 96,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/runtime-import-in-type-checking-block"
+  }
+]

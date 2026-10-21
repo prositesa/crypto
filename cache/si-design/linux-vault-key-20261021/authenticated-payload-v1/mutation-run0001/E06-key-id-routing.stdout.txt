@@ -1,0 +1,37 @@
+SOURCE_PROOF {"path": "/tmp/E06-key-id-routing/src/trader_safebox/vault/envelope.py", "sha256": "e118cceb2c52b877232558af62a9dbaf996024a18bc4030e7fc197c95b268d59"}
+F                                                                        [100%]
+=================================== FAILURES ===================================
+_ test_empty_candidates_missing_unmatched_id_wrong_and_neither_authenticates_a_cause _
+
+    def test_empty_candidates_missing_unmatched_id_wrong_and_neither_authenticates_a_cause() -> None:
+        data = seal()
+        with pytest.raises(VaultKeyMissingError, match="KEY_MISSING") as missing:
+            m.open_payload(data, ())
+        closed(missing.value)
+        with pytest.raises(VaultKeyWrongError, match="KEY_WRONG") as wrong:
+>           m.open_payload(data, (bundle(reverse=True),))
+
+tests/safebox/vault/test_authenticated_payload.py:120: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/trader_safebox/vault/envelope.py:173: in open_payload
+    _refuse_open(problem)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+problem = 'FILE_CORRUPT'
+
+    def _refuse_open(problem: str) -> NoReturn:
+        error = {
+            "KEY_MISSING": VaultKeyMissingError,
+            "KEY_WRONG": VaultKeyWrongError,
+            "FORMAT_UNSUPPORTED": VaultFormatError,
+            "FILE_CORRUPT": VaultFileCorruptError,
+        }.get(problem)
+        if error is None:
+            raise VaultUnavailableError("vault payload open refused")
+>       raise error
+E       trader_safebox.vault.errors.VaultFileCorruptError: FILE_CORRUPT
+
+src/trader_safebox/vault/envelope.py:75: VaultFileCorruptError
+=========================== short test summary info ============================
+FAILED ../../control::test_empty_candidates_missing_unmatched_id_wrong_and_neither_authenticates_a_cause
+1 failed in 0.53s

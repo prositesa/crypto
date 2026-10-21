@@ -1,0 +1,25 @@
+SOURCE_PROOF {"path": "/tmp/E04-physical-tag-cap/src/trader_safebox/vault/envelope.py", "sha256": "a1fc4c0cae8fe62b7fd4a37c11ad28bb4442417504e96de1012d24ecbaf94e99"}
+F                                                                        [100%]
+=================================== FAILURES ===================================
+___ test_documented_physical_mib_limit_includes_header_and_tag_before_nonce ____
+
+    def test_documented_physical_mib_limit_includes_header_and_tag_before_nonce() -> None:
+        key = bundle()
+        payload = b"P" * (MAX_FILE_BYTES - 64 - 16)
+        data = seal(payload, key)
+        assert len(data) == MAX_FILE_BYTES
+        assert m.open_payload(data, (key,))[1] == payload
+        calls = []
+    
+        def source(size: int) -> bytes:
+            calls.append(size)
+            return PUBLIC_NONCE
+    
+>       with pytest.raises(VaultUnavailableError, match="vault payload seal refused"):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE VaultUnavailableError
+
+tests/safebox/vault/test_authenticated_payload.py:319: Failed
+=========================== short test summary info ============================
+FAILED ../../control::test_documented_physical_mib_limit_includes_header_and_tag_before_nonce
+1 failed in 0.54s

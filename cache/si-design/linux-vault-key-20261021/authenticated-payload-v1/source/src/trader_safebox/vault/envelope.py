@@ -13,7 +13,7 @@ or wiping guarantee is made for those or caller-owned bytes.
 """
 
 from collections.abc import Callable
-from typing import TypeGuard
+from typing import NoReturn, TypeGuard
 
 from cryptography.exceptions import InvalidTag
 from cryptography.hazmat.primitives.ciphers.aead import AESGCM
@@ -26,6 +26,7 @@ from trader_safebox.vault.errors import (
     VaultUnavailableError,
 )
 from trader_safebox.vault.fileformat import (
+    _HEADER,
     AEAD_AES_256_GCM,
     FORMAT_VERSION,
     HEADER_BYTES,
@@ -33,13 +34,13 @@ from trader_safebox.vault.fileformat import (
     MAGIC,
     MAX_FILE_BYTES,
     VaultHeader,
-    _HEADER,
     read_header,
 )
 from trader_safebox.vault.subkeys import Subkeys
 
 _NONCE_BYTES = 12
 _TAG_BYTES = 16  # AESGCM's fixed authentication tag, not a new parser minimum.
+_KEY_ID_BYTES = 16
 _UINT64_MAX = 2**64 - 1
 
 
@@ -47,7 +48,7 @@ def _valid_subkeys(value: object) -> TypeGuard[Subkeys]:
     return (
         type(value) is Subkeys
         and type(value.key_id) is bytes
-        and len(value.key_id) == 16
+        and len(value.key_id) == _KEY_ID_BYTES
         and type(value.index) is AESGCM
         and type(value.entry) is AESGCM
         and value.index is not value.entry
@@ -56,6 +57,22 @@ def _valid_subkeys(value: object) -> TypeGuard[Subkeys]:
 
 def _uint64(value: object) -> TypeGuard[int]:
     return type(value) is int and 0 <= value <= _UINT64_MAX
+
+
+def _callable(value: object) -> bool:
+    return callable(value)
+
+
+def _refuse_open(problem: str) -> NoReturn:
+    error = {
+        "KEY_MISSING": VaultKeyMissingError,
+        "KEY_WRONG": VaultKeyWrongError,
+        "FORMAT_UNSUPPORTED": VaultFormatError,
+        "FILE_CORRUPT": VaultFileCorruptError,
+    }.get(problem)
+    if error is None:
+        raise VaultUnavailableError("vault payload open refused")
+    raise error
 
 
 def seal_payload(
@@ -79,7 +96,7 @@ def seal_payload(
             and type(payload) is bytes
             and _uint64(generation)
             and _uint64(now_ns)
-            and callable(nonce_source)
+            and _callable(nonce_source)
             and len(payload) <= MAX_FILE_BYTES - HEADER_BYTES - _TAG_BYTES
         ):
             nonce = nonce_source(_NONCE_BYTES)
@@ -153,12 +170,4 @@ def open_payload(
         plaintext = body = aad = None
     if result is not None:
         return result
-    if problem == "KEY_MISSING":
-        raise VaultKeyMissingError
-    if problem == "KEY_WRONG":
-        raise VaultKeyWrongError
-    if problem == "FORMAT_UNSUPPORTED":
-        raise VaultFormatError
-    if problem == "FILE_CORRUPT":
-        raise VaultFileCorruptError
-    raise VaultUnavailableError("vault payload open refused")
+    _refuse_open(problem)

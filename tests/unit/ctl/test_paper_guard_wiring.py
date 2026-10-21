@@ -16,20 +16,31 @@ import pytest
 
 import trader_domain.guard_wire as wire
 import trader_domain.risk_ceilings as gr1
+from tests.contract.stream.fakes import FakeStreamTransport
 from tests.unit.binance_read.scripted import ScriptedTransport
 from tests.unit.config.support import HUMAN, row, valid_bootstrap
 from tests.unit.ctl import test_paper_config_wiring as prior
 from tests.unit.ctl.virtual_account_support import GenesisClock
+from tests.unit.marketdata.candlekit import make_history_settings
+from tests.unit.marketdata.hubkit import ORIGINS, FixedJitter, RecordingSink
+from tests.unit.marketdata.support import make_policy, make_settings
 from trader.adapters.binance import BinanceReadSettings
 from trader.adapters.binance.adapter import default_budgets
+from trader.adapters.binance.parse_stream import BinanceStreamDecoder
+from trader.adapters.binance.stream_names import BinanceStreamCatalog
 from trader.admin.ctl import virtual_account as native
+from trader.admin.ctl.clock_service import BinanceClockBundle
+from trader.admin.ctl.market_real_wiring import AsyncioWaiter
+from trader.admin.ctl.market_source import BinanceMarketSource, build_binance_market_source
 from trader.config import keys
 from trader.config.settings import build_settings
+from trader.marketdata.session import HubConfig, HubParts, MarketHub
 from trader.risk import paper_guard as guard
 from trader.risk.paper_config import PaperConfigurationUnavailable
 from trader.risk.virtual_account import _OwnedVirtual
 from trader_domain.clock import SystemClock
 from trader_domain.contract_family import ContractFamily
+from trader_domain.market_source import MarketSeriesSource
 from trader_domain.paper_config import PaperConfigAvailability, PaperConfigCloseReason
 from trader_domain.risk_inputs import CanarySource, GuardOrigin, GuardSource
 from trader_domain.risk_inputs import _Input as _GuardInput
@@ -732,3 +743,151 @@ def test_real_loader_return_rejects_inherited_guard_initializer_shadow_before_us
     assert transport.requests == []
     assert transport.closed is False
     assert "__init__" not in kind.__dict__
+
+
+def _same_bundle_market(
+    bundle: BinanceClockBundle,
+) -> tuple[BinanceMarketSource, MarketHub, FakeStreamTransport]:
+    """Bind real native producers; no source operation, task or I/O is started."""
+    clock = bundle._clock
+    assert type(clock) is SystemClock
+    source = build_binance_market_source(bundle)
+    streams = FakeStreamTransport(clock)
+    parts = HubParts(
+        transport=streams,
+        catalog=BinanceStreamCatalog(),
+        decoder=BinanceStreamDecoder(),
+        rest=bundle.metered_rest,
+        clock_service=bundle.service,
+        clock=clock,
+        waiter=AsyncioWaiter(clock),
+        jitter=FixedJitter(1.0),
+        rate_sink=RecordingSink(),
+        candles=None,
+        source_writer=source.writer,
+    )
+    hub = MarketHub(
+        parts,
+        HubConfig(
+            settings=make_settings(),
+            policy=make_policy(),
+            origins=ORIGINS,
+            history=make_history_settings(),
+        ),
+    )
+    source.bind(hub)
+    assert hub.candles is not None
+    frame = source.reader.capture()
+    assert frame is not None
+    assert frame.series_source is MarketSeriesSource.NATIVE
+    assert frame.series == ()
+    assert frame.quality is None
+    assert streams.connect_attempts == 0
+    assert streams.sessions == []
+    return source, hub, streams
+
+
+def _assert_only_market_changed(before: Any, after: Any) -> None:
+    """Prove all seven Root fields: only the genuine market sibling changed."""
+    assert after is not before
+    assert after.market is not before.market
+    assert after.head == before.head
+    assert after.books is before.books
+    assert after.receipts is before.receipts
+    assert after.contexts is before.contexts
+    assert after.records is before.records
+    assert after.clock is before.clock
+
+
+def test_actual_market_only_publication_before_guard_cas_preserves_the_winner(
+    observed_bundles: list[Any],
+) -> None:
+    args, transport = prior._args()
+    worlds = []
+    winners = []
+
+    def attach(_frame: FrameType, bundle: Any) -> None:
+        assert type(bundle) is BinanceClockBundle
+        worlds.append(_same_bundle_market(bundle))
+
+    def publish(frame: FrameType, _prepared: Any) -> None:
+        repository = frame.f_locals["owner"]._repository
+        source, hub, _streams = worlds[0]
+        before = repository._capture_root()
+        hub.set_candle_source(None)
+        after = repository._capture_root()
+        _assert_only_market_changed(before, after)
+        market = source.reader.capture()
+        assert market is not None
+        assert market.series_source is MarketSeriesSource.ABSENT
+        assert market.series == ()
+        assert market.quality is None
+        winners.append(after)
+
+    with (
+        _on_return(native._NativePaperConfiguration._build_bundle, attach),
+        _on_return(guard._prepare_guard_activation, publish),
+        pytest.raises(guard.PaperGuardUnavailable),
+    ):
+        asyncio.run(native.build_virtual_account_runtime(**args))
+    assert len(worlds) == len(winners) == len(observed_bundles) == 1
+    repository = observed_bundles[0].repository
+    latest, winner = repository._capture_root(), winners[0]
+    # The original finally retires the failed attempt in its own guard slot.
+    # That control publication must retain the winning market and all finance.
+    assert latest is not winner
+    assert latest.market is winner.market
+    assert latest.head == winner.head
+    assert latest.receipts is winner.receipts
+    assert latest.contexts is winner.contexts
+    assert latest.records is winner.records
+    assert latest.clock is winner.clock
+    book, winning_book = latest.books[RiskBook.PAPER], winner.books[RiskBook.PAPER]
+    assert book.revision == winning_book.revision
+    assert book.states is winning_book.states
+    assert book.ledger is winning_book.ledger
+    assert book.cash_holds is winning_book.cash_holds
+    assert book.virtual.config is winning_book.virtual.config
+    owner = repository.paper_guard(RiskBook.PAPER)
+    assert owner is not None
+    current = owner.capture()
+    assert current.availability is guard.PaperGuardAvailability.UNAVAILABLE
+    assert current.reason is guard.PaperGuardUnavailableReason.ATTEMPT_FAILED
+    assert current.activation is None
+    with pytest.raises(guard.PaperGuardUnavailable):
+        owner.facts()
+    assert worlds[0][2].connect_attempts == 0
+    assert worlds[0][2].sessions == []
+    assert len(transport.requests) == 1
+    assert transport.closed is False
+
+
+def test_actual_market_only_publication_after_activation_keeps_guard_current() -> None:
+    args, transport = prior._args()
+    runtime = asyncio.run(native.build_virtual_account_runtime(**args))
+    repository, owner = runtime.clock_bundle.repository, _owner(runtime)
+    original = owner.capture()
+    assert original.availability is guard.PaperGuardAvailability.ACTIVE
+    assert original.activation is not None
+    source, hub, streams = _same_bundle_market(runtime.clock_bundle)
+    before = repository._capture_root()
+    with prior._no_new_loader_or_clock_reads():
+        hub.set_candle_source(None)
+        after = repository._capture_root()
+        _assert_only_market_changed(before, after)
+        market = source.reader.capture()
+        assert market is not None
+        assert market.series_source is MarketSeriesSource.ABSENT
+        assert market.series == ()
+        assert market.quality is None
+        current = owner.capture()
+        assert current.availability is guard.PaperGuardAvailability.ACTIVE
+        assert current.reason is None
+        assert current.activation == original.activation
+        assert owner.ceilings() == original.activation.payload.profile.ceilings
+        assert owner.facts() == original.activation.payload.facts
+        assert repository._capture_root() is after
+    assert streams.connect_attempts == 0
+    assert streams.sessions == []
+    assert len(transport.requests) == 1
+    assert transport.closed is False

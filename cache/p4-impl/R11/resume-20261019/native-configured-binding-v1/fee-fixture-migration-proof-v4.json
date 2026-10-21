@@ -1,0 +1,17 @@
+{
+  "schema": "configured-risk-fee-fixture-only-current-cache-migration-v4",
+  "preimage_sha256": "533face95a5c037b28d7e352fe655b7df9afc1f46675af506832d6c0333afdc7",
+  "candidate_sha256": "8bdf54ecfddcdc0ef88ef2ac1ef6e7858ab5b6176398d104d487f17adb2635d9",
+  "preserved_old_proof_sha256": "a0dc02549f38454926c9038bb553a9faf15f96c046586f831ba54c1906702f79",
+  "preserved_draft_candidate_sha256": "c4aa1c203e8744c2287709302d038e2957e12308570fcad4575d2ef32d3f7d08",
+  "changed_definitions": [
+    "_configured_case"
+  ],
+  "all_other_original_test_helper_ast_exact": true,
+  "all_original_assertions_retained_ast": true,
+  "original_assert_count": 187,
+  "final_assert_count": 191,
+  "draft_to_final_difference": "Only new risk-selection local alpha rename selected -> risk_selected; full module AST exact after this single scoped normalization. Original fee-loop selected is unchanged.",
+  "new_preconditions": "Actual selected registry method equals original fixture method, EWMAhex equal, limits equal before retaining original derived economics.",
+  "runtime_status": "UNEXECUTED_CACHE_ONLY"
+}

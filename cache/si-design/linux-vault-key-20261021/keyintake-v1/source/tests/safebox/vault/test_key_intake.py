@@ -288,7 +288,7 @@ def test_intake_is_frozen_and_implicit_secret_serialization_is_refused() -> None
     intake = read_key_intake(_pipe(_payload(_text(_CURRENT))))
     try:
         with pytest.raises(dataclasses.FrozenInstanceError):
-            intake.current = None  # type: ignore[misc] -- normal mutation must be refused.
+            intake.current = None  # type: ignore[misc]  # normal mutation must be refused.
         with pytest.raises(TypeError, match="cannot be pickled or copied"):
             pickle.dumps(intake)
         with pytest.raises(TypeError, match="cannot be pickled or copied"):

@@ -1,0 +1,54 @@
+{
+  "schema": "combined-final-gate-running-observation-v1",
+  "at": "2026-10-21T01:43:08.015Z",
+  "head": "dc7ac66c24f1238d181e81b265cd06bfb667ed39",
+  "label": "USER-RISK-DISSENT",
+  "run": "run-0006",
+  "execSession": 67728,
+  "status": "RUNNING_NOT_ACCEPTED",
+  "lastObservedProgress": "A77% at01:42UTC; Bnotreadsince72%; do not inferoutcome",
+  "freeze": {
+    "path": ".cache/p4-impl/R11/resume-20261019/guard-combined-final-fullgate-running-freeze-v1.json",
+    "bytes": 152046,
+    "sha256": "7df74873fbb68596000d859a9b60cf7d4c0d004fe3d017b3fb8b85fb346a4ade"
+  },
+  "actualRunnerReadback": {
+    "path": ".cache/p4-impl/R11/resume-20261019/guard-fullgate-runner-input-read-v1/actual-readback-v1.json",
+    "bytes": 5467,
+    "sha256": "9ba05c4cb5cb8b10a5165287d150b47f3a6006c63a5e569caa2c1c50203c7009"
+  },
+  "independentReadback": {
+    "path": ".cache/p4-impl/R11/resume-20261019/guard-fullgate-runner-input-read-v1/independent-actual-readback-review-v1.json",
+    "bytes": 3914,
+    "sha256": "851976b0b991c1443af1993849a90dca14a40c0b5c7847d97ee3d272277653ec"
+  },
+  "partialTools": {
+    "path": ".cache/p4-impl/R11/resume-20261019/guard-combined-final-tools-partial-review-v1.json",
+    "bytes": 7114,
+    "sha256": "7a9ae7fdb849d2aa26e86b31a6ef11f1dd164d5b8ad7336ccaf8c208e5cd4f1f"
+  },
+  "publicationPlan": {
+    "path": ".cache/p4-impl/R11/resume-20261019/guard-combined-final-selected-publication-prepared-v2.json",
+    "bytes": 15318,
+    "sha256": "7e0a3a5ebe0b023d41c8a701a96a4d6e08b905b181205b1bad777fbe2cd34d55"
+  },
+  "nextSliceProposal": {
+    "path": ".cache/p4-impl/R11/resume-20261019/next-guard-following-r11-slice-v1.json",
+    "bytes": 11288,
+    "sha256": "4a71b30e5d2b951610cf5f5f1685a57b0ac2876cf4de9e6bbb33fb72cecdbcc5"
+  },
+  "sharedBeforeGate": {
+    "path": ".cache/p4-impl/user-advice-20261021/guard-before-fullgate-checkpoint.json",
+    "bytes": 2715,
+    "sha256": "578c9715a913d7cc5b754addb3e0c1f0aaca881859229066a20a2f35c1d17209"
+  },
+  "pending": [
+    "Wait actualfullgate; parsebothrawLINUXmarkers+summary+observedledger; exactknownledgeronly orrecordNEWRED.",
+    "Rereadall948 hostfiles vs7dffreeze+HEADcleanbeforeanyHF/memorymutation; sourcegateheadedc7.",
+    "Createguard-combined-final-fullgate-root-verification-v1.jsoncache withhonestpoststart/twopytestonlyprovenance.",
+    "UpdateexistingHF+SAME2throughrecord_checkpoint.py048786 helper withnewguard-combined-after-fullgate-checkpoint-input.json/output; currentcleanexpectedDirtyPaths=[]; readsharedhashesfresh,never[emptystring].",
+    "CommitfinishedHF+sync; finalselected64entriesfromprepared-v2.entrieswriteactualJSONlist thenunchangedverify_checkpoint_publication.py233724 aftersync.",
+    "No sourcechanges/deploy/LIVE/mail/secret actions; fullR11/ENTRY/Linuxvault/emaildelivery/economicedge andmarket-onlycontrols remain incomplete."
+  ],
+  "wholeR11Accepted": false
+}

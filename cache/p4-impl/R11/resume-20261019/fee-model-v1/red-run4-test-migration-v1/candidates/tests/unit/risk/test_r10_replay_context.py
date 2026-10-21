@@ -108,6 +108,7 @@ def test_all_policy_and_quantized_derived_fields_survive_typed_reconstruction() 
     # V1 stays frozen; only V2's outer model object carries these two operands.
     assert legacy_fields == runtime_fields.keys() - model_only
     assert model_only.isdisjoint(legacy_fields)
+    assert model_only.isdisjoint(_document(stored)["payload"]["policy"])
     assert all(runtime_fields[name].default is None for name in model_only)
     assert policy.paper_fee_selection is None
     assert policy.paper_fee_effective_at_utc_ns is None

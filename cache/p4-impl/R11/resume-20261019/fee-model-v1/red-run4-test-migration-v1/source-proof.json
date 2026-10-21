@@ -1,7 +1,7 @@
 {
   "scope": "CACHE ONLY existing R10 test migration; no production change or test execution",
   "preimage_sha256": "5cd1fec1b22447a9cb0c2c771d5b7cc60a6b4a85922442b6dcc3f241ea6b84bf",
-  "candidate_sha256": "9d0ad6bfdf583cd9c066e07e2944590e6da5bf1e3552d2d8d195c1335808f5b0",
+  "candidate_sha256": "c8653dba0f7d429758b34e18d8f3e87b765243082c6917ec745eb85170d1f40c",
   "immutable_original_manifest_sha256": "43d5c527421688ef574f4cd5cb31051d645305ff5a458a198e4317ed7525af8a",
   "original_27_runtime_field_names": [
     "method",
@@ -75,7 +75,8 @@
     "runtime fields minus EXACT two model operands equals legacy wire fields",
     "both model operand names explicitly absent from legacy wire",
     "both runtime dataclass defaults None",
-    "both restored operands None"
+    "both restored operands None",
+    "both exact new operand names explicitly absent from actual serialized legacy JSON policy"
   ],
   "future_runtime_field_coverage": "Any future unrelated dataclass field remains in dynamic expected set and fails if absent from legacy wire; only exact named pair excluded",
   "new_fee_model_semantics": "V2 outer model metadata only; V1 frozen legacy unsupported for configured-model semantics",

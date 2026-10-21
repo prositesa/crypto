@@ -1,0 +1,345 @@
+{
+  "status": "LIMITED_SOURCE_AND_EVIDENCE_REVIEW_C9_EPOCH_NOT_FINAL_CLEAR",
+  "reviewer": "linux_mail_review / 01a16039",
+  "scope": "Cache-only independent read/AST/receipt review; no candidate import/execution, rerun, deployment, actual tracked edits, router or account action. New failure-boundary epoch is owned by worker; this review is historical c9 only.",
+  "source": {
+    "path": "candidates-v6-startup/install_verified_dsh.py",
+    "sha256": "c9e0322a28c4827987d5a4792cb5f749445eb03b02db4acc8de137dc35c6c7cd",
+    "bytes": 85315
+  },
+  "tests": {
+    "path": "candidates-v6-startup/test_startup_diagnostic.py",
+    "sha256": "b1e775fd896bfc575de6fb3bfe77f3523d74761b838e1136cee45ee81a6af44c",
+    "bytes": 33408
+  },
+  "design": {
+    "path": "v6-startup-diagnostic-design-01a16039.json",
+    "sha256": "6cf4142cfd4f578437980331e4498be1d8703649e64f317b6adbdbbb3fadc473",
+    "bytes": 9436
+  },
+  "early_review": {
+    "path": "v6-startup-early-peer-linux-mail-01a16039.json",
+    "sha256": "83d3da062002bbdf0597f10ecfd6e312176631bd049fd3c01c793856c8ca6255",
+    "bytes": 5161
+  },
+  "findings": [
+    {
+      "id": "FAILED_STATUS_READER_SCHEMA_GAP",
+      "status": "OPEN_REPLACEMENT_EPOCH_AUTHORIZED_BY_ROOT",
+      "locations": [
+        "terminal_valid:1136-1167",
+        "staged_job_status:1175-1179",
+        "run_staged_job:1357-1383"
+      ],
+      "evidence": "JOB_FAILED and JOB_START_FAILED pass after owner/purpose/installed/install guards; complete probe/sample schema applies only to successful terminal. small_json caps whole metadata at32768 but does not reject arbitrary additional raw text/keys inside failed probe data. No same-UID adversary is needed for the narrower claim that reader does not enforce failure schema.",
+      "generated_failure_scope": "Current producer constructs closed fixed samples and errors without raw child output; StartupSampler.maybe caps5slots and16384 sample bytes. safe_child_diagnostic and safe_error_class close child/error fields. publish_json caps32768 total bytes. This is producer evidence, not failed-reader schema validation or sameUID isolation.",
+      "runtime_scope": "Missing actual CLI fails before any probe. Stalled/overflow/deadline runner units test failure mechanics; no actual vendor-version failed terminal schema proof."
+    }
+  ],
+  "reviewed": {
+    "timers": "Absolute sample end min20ms/child/outer, main-thread preflight before signal mutation, exact FunctionType/code/globals plus no periodic foreign handler, elapsed-adjusted restoration and DeadlineExpired priority. Delayed-handler, non-main, foreign/periodic, expired-outer, stalled-read and cleanup tests checked.",
+    "metadata": "Only owned Popen PID/TIDs and fixed proc paths; regular/UID/directory checks, stat8193,wchan65, syscall single token<=24 with no arguments,4threads/5entries/5slots, no catchup, no raw comm/unknown wchan/exception text. Tick counters labeled observed-thread-only with CLK_TCK.",
+    "lifecycle": "Exact failed v1/v5 sources and six records/free locks/absence required before allocation and worker recheck. Exclusive namespace, owned-worker identity and historical receipt prevent relaunch. Version15 only in private ai-setup stage; no reachable install/check-installed/help/publication from allowed CLI; purpose startup-diagnostic, installed false, install null.",
+    "legacy_reuse_ast_exact": [
+      "hard_deadline",
+      "download",
+      "copy_staged",
+      "extract",
+      "child_run",
+      "process_identity",
+      "job_lock",
+      "worker_job_lock",
+      "source_identity",
+      "owned_job",
+      "publish_json",
+      "install",
+      "check_installed"
+    ],
+    "legacy_scope": "Original v5 source7188/test09f92109 remain frozen.13 exact mechanism functions do not imply unchanged lifecycle or acceptance by old76-case suite.",
+    "unit_results": "36 ARM64 PASS/0skip; Windows3PASS/33POSIXskip; supplemental3 ARM64 real runner controls PASS/0skip. No runtime rerun by reviewer.",
+    "epoch02_red": "36cases with1failure from Mock.return_value shared dictionary alias mutating all saved slots to12. Only change to03 is return_value dict -> side_effect lambda fresh dict; assertions unchanged. OldRED retained."
+  },
+  "actual_cli": [
+    {
+      "run": "v6-actual-cli-missing-03-01a16039",
+      "terminal_status": "JOB_FAILED",
+      "terminal_bytes": 756,
+      "terminal_sha256": "2f75b5330a39801a90e722fb736429a46b6182bb4baa440ead4101b836ced511",
+      "duplicate_start_preserves_terminal": true,
+      "historical_pins_equal": true,
+      "HOME": "/home/tester",
+      "uid": 1000,
+      "network": "none",
+      "source_import_or_identity_injection": false,
+      "local_absent_throughout_polling": true,
+      "scope": "sterile immutable ARM64 image only; not router readiness"
+    },
+    {
+      "run": "v6-actual-cli-full-01a16039",
+      "terminal_status": "JOB_SUCCEEDED",
+      "terminal_bytes": 5539,
+      "terminal_sha256": "869f898bfc3633d2b24e09225d1b3e89f66c97cbc45a73de26d777efc1161c03",
+      "duplicate_start_preserves_terminal": true,
+      "historical_pins_equal": true,
+      "HOME": "/home/tester",
+      "uid": 1000,
+      "network": "none",
+      "source_import_or_identity_injection": false,
+      "local_absent_throughout_polling": true,
+      "scope": "sterile immutable ARM64 image only; not router readiness"
+    }
+  ],
+  "limitations": [
+    "No final deployment clearance: failed terminal schema boundary is open and replacement epoch authorized.",
+    "No memory/seccomp/entropy/disk cause inference from local samples; router v5 stillFAILED and no retry performed.",
+    "No install/model/account/help/readiness proof.",
+    "Local immutableARM64 container execution is not real router execution."
+  ],
+  "evidence": [
+    {
+      "path": "v6-development-linux-unit-02-01a16039/invocation.json",
+      "sha256": "967f3d7b56c55815c8f93e7508b1e7225d589c9d5978e4bdcdc5ea943214b9ff",
+      "bytes": 1135
+    },
+    {
+      "path": "v6-development-linux-unit-02-01a16039/receipt.json",
+      "sha256": "710e4b481711369e9ec03615254d5911ff03b659659f81dbb6b0f638df11294b",
+      "bytes": 1157
+    },
+    {
+      "path": "v6-development-linux-unit-02-01a16039/source/install_verified_dsh.py",
+      "sha256": "c9e0322a28c4827987d5a4792cb5f749445eb03b02db4acc8de137dc35c6c7cd",
+      "bytes": 85315
+    },
+    {
+      "path": "v6-development-linux-unit-02-01a16039/source/previous-records.json",
+      "sha256": "496fc5ca470e8275b0559266aad1f99d22123e9ceaa616f22f87f540f9389c90",
+      "bytes": 7488
+    },
+    {
+      "path": "v6-development-linux-unit-02-01a16039/source/test_startup_diagnostic.py",
+      "sha256": "b6ddbc58a0273eaedcf6d22da03ccc5f1481c31cd307bc3870b9e07bc5f5a7d2",
+      "bytes": 33401
+    },
+    {
+      "path": "v6-development-linux-unit-02-01a16039/stderr.txt",
+      "sha256": "9d74596aca06ded6dc0d4ee26310106c7bf9411aa78b3ebbc46f0f8eb9b39dad",
+      "bytes": 6436
+    },
+    {
+      "path": "v6-development-linux-unit-02-01a16039/stdout.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": "v6-development-linux-unit-03-01a16039/invocation.json",
+      "sha256": "d48a6acd60f122f2df92fc92eb02adabb281eb993e243d78451211db9a1b0f43",
+      "bytes": 1135
+    },
+    {
+      "path": "v6-development-linux-unit-03-01a16039/receipt.json",
+      "sha256": "0eff20c87f574472577e80484be19f59b20bfebf9a93630a2c9fdf4ba95968d4",
+      "bytes": 1157
+    },
+    {
+      "path": "v6-development-linux-unit-03-01a16039/source/install_verified_dsh.py",
+      "sha256": "c9e0322a28c4827987d5a4792cb5f749445eb03b02db4acc8de137dc35c6c7cd",
+      "bytes": 85315
+    },
+    {
+      "path": "v6-development-linux-unit-03-01a16039/source/previous-records.json",
+      "sha256": "496fc5ca470e8275b0559266aad1f99d22123e9ceaa616f22f87f540f9389c90",
+      "bytes": 7488
+    },
+    {
+      "path": "v6-development-linux-unit-03-01a16039/source/test_startup_diagnostic.py",
+      "sha256": "b1e775fd896bfc575de6fb3bfe77f3523d74761b838e1136cee45ee81a6af44c",
+      "bytes": 33408
+    },
+    {
+      "path": "v6-development-linux-unit-03-01a16039/stderr.txt",
+      "sha256": "c3fc1af4099dfd52afbc387537c03f960d959261938a071e56baaa7c7faa8e25",
+      "bytes": 5684
+    },
+    {
+      "path": "v6-development-linux-unit-03-01a16039/stdout.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": "v6-development-windows-unit-01a16039/invocation.json",
+      "sha256": "6f877c6d54a998586f8637d3ee9042fc76942561b94560633816debc5423d2c8",
+      "bytes": 609
+    },
+    {
+      "path": "v6-development-windows-unit-01a16039/receipt.json",
+      "sha256": "2b1e2d29e39d4c6de7ff342c806b3e780176c346aee58048d1afbd3a25f9079f",
+      "bytes": 1090
+    },
+    {
+      "path": "v6-development-windows-unit-01a16039/source/install_verified_dsh.py",
+      "sha256": "c9e0322a28c4827987d5a4792cb5f749445eb03b02db4acc8de137dc35c6c7cd",
+      "bytes": 85315
+    },
+    {
+      "path": "v6-development-windows-unit-01a16039/source/previous-records.json",
+      "sha256": "496fc5ca470e8275b0559266aad1f99d22123e9ceaa616f22f87f540f9389c90",
+      "bytes": 7488
+    },
+    {
+      "path": "v6-development-windows-unit-01a16039/source/test_startup_diagnostic.py",
+      "sha256": "b1e775fd896bfc575de6fb3bfe77f3523d74761b838e1136cee45ee81a6af44c",
+      "bytes": 33408
+    },
+    {
+      "path": "v6-development-windows-unit-01a16039/stderr.txt",
+      "sha256": "50cc0d9d984b3d9c7b2a83510c5d5c7f29b07d1d53a28802e1433748bd269aa5",
+      "bytes": 7300
+    },
+    {
+      "path": "v6-development-windows-unit-01a16039/stdout.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": "v6-actual-cli-missing-03-01a16039/harness/run_v6_startup_local_01a16039.py",
+      "sha256": "5e5d7a1471949f6f5c6c1c90c50df91605c1b996d91a8a150c6e54475db4784b",
+      "bytes": 3401
+    },
+    {
+      "path": "v6-actual-cli-missing-03-01a16039/harness/v6_startup_actual_cli_01a16039.py",
+      "sha256": "5e69566a89d8b394dad1f924f5a352367e35546f1f1f81449beb49775681bab3",
+      "bytes": 6104
+    },
+    {
+      "path": "v6-actual-cli-missing-03-01a16039/invocation.json",
+      "sha256": "c9e0a0b639d68ba41ee468498357e2102200f130917570f3a01772d8f9070772",
+      "bytes": 1136
+    },
+    {
+      "path": "v6-actual-cli-missing-03-01a16039/receipt.json",
+      "sha256": "ad04bdbee8edc293c2f8b0f12edd651c0ec25bb708c80e3fcd8b8a4867831ac4",
+      "bytes": 1405
+    },
+    {
+      "path": "v6-actual-cli-missing-03-01a16039/source/install_verified_dsh.py",
+      "sha256": "c9e0322a28c4827987d5a4792cb5f749445eb03b02db4acc8de137dc35c6c7cd",
+      "bytes": 85315
+    },
+    {
+      "path": "v6-actual-cli-missing-03-01a16039/source/previous-records.json",
+      "sha256": "496fc5ca470e8275b0559266aad1f99d22123e9ceaa616f22f87f540f9389c90",
+      "bytes": 7488
+    },
+    {
+      "path": "v6-actual-cli-missing-03-01a16039/source/test_startup_diagnostic.py",
+      "sha256": "b1e775fd896bfc575de6fb3bfe77f3523d74761b838e1136cee45ee81a6af44c",
+      "bytes": 33408
+    },
+    {
+      "path": "v6-actual-cli-missing-03-01a16039/stderr.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": "v6-actual-cli-missing-03-01a16039/stdout.txt",
+      "sha256": "d299e47f7b4f5bdda5c6bf542d28f41889c6b13289019250fd5800cd77ecd342",
+      "bytes": 7059
+    },
+    {
+      "path": "v6-actual-cli-full-01a16039/harness/run_v6_startup_local_01a16039.py",
+      "sha256": "5e5d7a1471949f6f5c6c1c90c50df91605c1b996d91a8a150c6e54475db4784b",
+      "bytes": 3401
+    },
+    {
+      "path": "v6-actual-cli-full-01a16039/harness/v6_startup_actual_cli_01a16039.py",
+      "sha256": "5e69566a89d8b394dad1f924f5a352367e35546f1f1f81449beb49775681bab3",
+      "bytes": 6104
+    },
+    {
+      "path": "v6-actual-cli-full-01a16039/invocation.json",
+      "sha256": "08e77a2f682299f0c982e59629eae5307722402eb2928e8f9ff8f0d0b8bcff13",
+      "bytes": 1349
+    },
+    {
+      "path": "v6-actual-cli-full-01a16039/receipt.json",
+      "sha256": "720e07820f3f657ede14c816f3d72ef68549fe2ebcc1dc49d96caef223115e7e",
+      "bytes": 1402
+    },
+    {
+      "path": "v6-actual-cli-full-01a16039/source/install_verified_dsh.py",
+      "sha256": "c9e0322a28c4827987d5a4792cb5f749445eb03b02db4acc8de137dc35c6c7cd",
+      "bytes": 85315
+    },
+    {
+      "path": "v6-actual-cli-full-01a16039/source/previous-records.json",
+      "sha256": "496fc5ca470e8275b0559266aad1f99d22123e9ceaa616f22f87f540f9389c90",
+      "bytes": 7488
+    },
+    {
+      "path": "v6-actual-cli-full-01a16039/source/test_startup_diagnostic.py",
+      "sha256": "b1e775fd896bfc575de6fb3bfe77f3523d74761b838e1136cee45ee81a6af44c",
+      "bytes": 33408
+    },
+    {
+      "path": "v6-actual-cli-full-01a16039/stderr.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": "v6-actual-cli-full-01a16039/stdout.txt",
+      "sha256": "fe9cc14791807e649443b81111f33c658c1ed5ce3b1c8e3ad93539a54c55957c",
+      "bytes": 21406
+    },
+    {
+      "path": "v6-extra-runner-controls-01a16039/harness/run_v6_startup_local_01a16039.py",
+      "sha256": "b09b7d6fec14303bb927df08945a909afa83492a1efc293f099d2d5fae21dfe5",
+      "bytes": 3602
+    },
+    {
+      "path": "v6-extra-runner-controls-01a16039/harness/test_v6_startup_lifecycle_01a16039.py",
+      "sha256": "c33193b070dcbdd197271708bebf75ebd62b6abd76f455a910dd140b73fedee3",
+      "bytes": 2992
+    },
+    {
+      "path": "v6-extra-runner-controls-01a16039/harness/v6_startup_actual_cli_01a16039.py",
+      "sha256": "5e69566a89d8b394dad1f924f5a352367e35546f1f1f81449beb49775681bab3",
+      "bytes": 6104
+    },
+    {
+      "path": "v6-extra-runner-controls-01a16039/invocation.json",
+      "sha256": "4f33b79efc1494456d34a849e87936624b54a56284d4e689b86334d9a19441e9",
+      "bytes": 1124
+    },
+    {
+      "path": "v6-extra-runner-controls-01a16039/receipt.json",
+      "sha256": "d1844003f7ff25e624ba4badd327e01837546d57fc6fe4cd2eaec41af750dd65",
+      "bytes": 1516
+    },
+    {
+      "path": "v6-extra-runner-controls-01a16039/source/install_verified_dsh.py",
+      "sha256": "c9e0322a28c4827987d5a4792cb5f749445eb03b02db4acc8de137dc35c6c7cd",
+      "bytes": 85315
+    },
+    {
+      "path": "v6-extra-runner-controls-01a16039/source/previous-records.json",
+      "sha256": "496fc5ca470e8275b0559266aad1f99d22123e9ceaa616f22f87f540f9389c90",
+      "bytes": 7488
+    },
+    {
+      "path": "v6-extra-runner-controls-01a16039/source/test_startup_diagnostic.py",
+      "sha256": "b1e775fd896bfc575de6fb3bfe77f3523d74761b838e1136cee45ee81a6af44c",
+      "bytes": 33408
+    },
+    {
+      "path": "v6-extra-runner-controls-01a16039/stderr.txt",
+      "sha256": "be09dcf9726ee924d63757c357fd86bd774d118c8129c89675bdc522d7797928",
+      "bytes": 579
+    },
+    {
+      "path": "v6-extra-runner-controls-01a16039/stdout.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    }
+  ]
+}

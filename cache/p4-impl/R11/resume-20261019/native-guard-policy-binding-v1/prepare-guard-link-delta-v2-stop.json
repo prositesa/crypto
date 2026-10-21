@@ -1,0 +1,12 @@
+{
+  "schema": "cache-proposal-helper-stop",
+  "helper_sha256": "fb66bdab32ead0fb156d77f1fdf118ecfc5259aca4741aeba47480ef8945ab5f",
+  "stage": "constructing source-only JSON before output write",
+  "exception": "TypeError: can only concatenate tuple (not list) to tuple",
+  "line": 106,
+  "cause": "AST literal_eval returns tuple; source fields list serialization needs explicit list",
+  "output_receipt_created": false,
+  "product_import_or_runtime_check": false,
+  "source_edits": false,
+  "successor": "prepare_guard_link_delta_v3.py"
+}

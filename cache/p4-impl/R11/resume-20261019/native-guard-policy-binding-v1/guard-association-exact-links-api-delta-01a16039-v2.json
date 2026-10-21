@@ -1,0 +1,614 @@
+{
+  "schema": "same-r11-guard-association-exact-native-links-api-delta-v2",
+  "status": "ROOT_AUTHORIZED_CACHE_PROTOTYPE_PREPARATION_ONLY_ACTUAL_FROZEN",
+  "v1_proposal_sha256": "659502849173ca8768364a878e30b840bdf5bedb178f3ce012d9b164da028e3f",
+  "published_head_origin": "a8646444535fcdfc25b311216bf69f262e2c1163",
+  "source968_same_memory2_inventory969_exact_before_after": true,
+  "no_product_import_or_runtime_or_partial_gate_raw": true,
+  "root_review_resolution": "Only declared _prepare capture-only change and _PreparedAssociation layout/native inventories/new private operations are intended exceptions. Existing initial validator/control/current/read/finalizer function ASTs below remain exact. No wrapper or Boolean authority.",
+  "native_original_load_fields_13": [
+    "composition",
+    "producer",
+    "invocation",
+    "terminal",
+    "configuration_load",
+    "configuration_activation",
+    "genesis",
+    "risk_selection",
+    "profile",
+    "clock",
+    "validate",
+    "identity_links",
+    "identity_storages"
+  ],
+  "native_binding_fields_all_exact_container_rows_and_original_values": [
+    "load",
+    "values",
+    "composition",
+    "producer_type",
+    "validator",
+    "descriptor",
+    "producer",
+    "clock",
+    "profile",
+    "links",
+    "storages",
+    "profile_slots"
+  ],
+  "exact_graph_storage_fields_from_actual_AST": {
+    "_NativeClockGraph": [
+      "configuration_owner",
+      "guard_owner"
+    ],
+    "PaperConfigurationOwner": [
+      "_repository",
+      "_book",
+      "_shells",
+      "_core_guards",
+      "_control_guards",
+      "_core_check",
+      "_dispatch"
+    ],
+    "PaperGuardOwner": [
+      "_repository",
+      "_book",
+      "_shells",
+      "_core_guards",
+      "_control_guards",
+      "_dispatch"
+    ],
+    "BinanceClockBundle": [
+      "_ready",
+      "_repository",
+      "_service",
+      "_reader",
+      "_metered",
+      "_market",
+      "_raw_client",
+      "_cell",
+      "_handler",
+      "_settings",
+      "_transport",
+      "_budgets",
+      "_clock",
+      "_window"
+    ],
+    "MemoryRiskRepository": [
+      "_publication",
+      "_clock_controller",
+      "_virtual_accounts",
+      "_paper_configurations",
+      "_paper_guards"
+    ],
+    "OwnedClockController": [
+      "_repository",
+      "_source",
+      "_clock",
+      "_time_source",
+      "_policy",
+      "_prober"
+    ],
+    "ClockOffsetEstimator": [
+      "_clock",
+      "_policy"
+    ],
+    "_clock_service_module._BinanceClockService": [
+      "_owner",
+      "_provider",
+      "_reader",
+      "_settings",
+      "_transport",
+      "_client",
+      "_clock_refused",
+      "_measurement"
+    ],
+    "_clock_service_module._Provider": [
+      "_owner",
+      "_sync",
+      "_operation",
+      "_reading"
+    ],
+    "RestTimeSource": [
+      "_rest"
+    ],
+    "MeteredRest": [
+      "_inner",
+      "_clock",
+      "_window"
+    ],
+    "BinanceMarketClient": [
+      "_client",
+      "_budgets",
+      "_clock",
+      "_exchange_now"
+    ],
+    "ReadClient": [
+      "_settings",
+      "_transport",
+      "_budgets",
+      "_signer",
+      "_on_clock_refused",
+      "_deadlines"
+    ],
+    "_clock_service_module._OwnedExchangeTime": [
+      "_owner",
+      "_clock"
+    ],
+    "_clock_service_module._InvalidationCell": [
+      "_owner"
+    ],
+    "SystemClock": []
+  },
+  "same_producer_original_terminal_fields": [
+    "invocation",
+    "terminal",
+    "settings",
+    "rows",
+    "book",
+    "selection",
+    "risk_selection",
+    "graph",
+    "bundle",
+    "account",
+    "result",
+    "genesis",
+    "alive",
+    "stage"
+  ],
+  "same_producer_original_method_absence_rows": [
+    "_build_bundle",
+    "_materialize",
+    "_bind_terminal",
+    "_binding_record",
+    "validate",
+    "finish"
+  ],
+  "same_producer_original_class_absence_rows": [
+    "invocation",
+    "terminal",
+    "settings",
+    "rows",
+    "book",
+    "selection",
+    "risk_selection",
+    "graph",
+    "bundle",
+    "account",
+    "result",
+    "genesis",
+    "alive",
+    "stage",
+    "_binding"
+  ],
+  "original_guard_binding_suffix_5": [
+    {
+      "storage": "same original producer raw native dict",
+      "name": "_guard_profile",
+      "expected": "same original profile"
+    },
+    {
+      "storage": "same original producer raw native dict",
+      "name": "_guard_binding_record",
+      "expected": "original ABSENT sentinel"
+    },
+    {
+      "storage": "same original producer raw native dict",
+      "name": "validate_guard",
+      "expected": "original ABSENT sentinel"
+    },
+    {
+      "storage": "same original native producer class namespace",
+      "name": "_guard_binding",
+      "expected": "original ABSENT sentinel"
+    },
+    {
+      "storage": "same original native producer class namespace",
+      "name": "_guard_profile",
+      "expected": "original ABSENT sentinel"
+    }
+  ],
+  "global_and_class_function_links": {
+    "_NATIVE_GLOBALS": {
+      "definition_AST_sha256": "583fd4cf06949f1ec1d41b3f0f0c64f38e11624a7dc20bd67b4daeaa785b1966",
+      "expression": "Retain every original expanded tuple row; do not recalculate from current module/class graph or exempt entries"
+    },
+    "_NATIVE_METHODS": {
+      "definition_AST_sha256": "987f4e37cb517796221dc2f8b47d703bae8ed32d65946cda4402833043b01f30",
+      "expression": "Retain every original expanded tuple row; do not recalculate from current module/class graph or exempt entries"
+    },
+    "_NATIVE_DISPATCH": {
+      "definition_AST_sha256": "095d76068b0fe9757f403c18bf5ba772da3d28c7239f0e66b04677fa94ddb3fb",
+      "expression": "Retain every original expanded tuple row; do not recalculate from current module/class graph or exempt entries"
+    },
+    "_LOCAL_FUNCTIONS": {
+      "definition_AST_sha256": "80adb6c4ca5a9362bc9a2408d363ca69fb3cf2c2127f340c6db12a3b156d5b5d",
+      "expression": "Retain every original expanded tuple row; do not recalculate from current module/class graph or exempt entries"
+    },
+    "_LOCAL_METHODS": {
+      "definition_AST_sha256": "6af81df63f1aa5db9db80b56db4d3bb2671d486f6d6201d172d0c410f65453ac",
+      "expression": "tuple(((kind, name, kind.__dict__[name]) for kind, names in ((_NativeClockGraph, ('__init__', 'validate')), (_NativePaperConfiguration, ('__init__', '_build_bundle', '_materialize', '_bind_terminal', '_binding_record', 'validate', 'finish', '_guard_binding_record', 'validate_guard'))) for name in names))"
+    },
+    "_LOCAL_DISPATCH": {
+      "definition_AST_sha256": "686fa39cb5178540f2cf2aaee54cd45e22b4589c6bc32f6089c1dc538b0a453d",
+      "expression": "tuple(((kind, name, kind.__dict__.get(name, _NATIVE_ABSENT)) for kind in (_NativeClockGraph, _NativePaperConfiguration) for name in ('__getattribute__', '__getattr__', '__setattr__', '__delattr__', '__new__', *(('configuration_owner', 'guard_owner', '__dict__') if kind is _NativeClockGraph else ('alive', 'stage', 'risk_selection', '_guard_binding', '_guard_profile')))))"
+    }
+  },
+  "retained_completion_pair_recognition": {
+    "prerequisites_first": [
+      "actual repository._paper_guards[book] is this exact PaperGuardOwner, native owner storage and held import/class/helper checks current",
+      "same actual current root/book/OwnedVirtual receipt/config and _GuardActive registration originally installed; its prepared association is owner._prepared.association, same binding/load and owner attempt token",
+      "active.activation.payload is owner._prepared.private_payload; the private cutset was produced by original _prepare before successful _publish_initial, never reconstructed from current public/capture/foreign objects",
+      "cutset captures _NativeBinding dataclass every C slot including values, links, storages, profile_slots; preserve EACH container identity, tuple element, original row object and its individual fields/expected values independently, not just outer binding identity",
+      "all original source load13 descriptor fields and native seal/type/producer raw storage/validator/clock/profile/cutset schemas remain exact"
+    ],
+    "only_original_producer_storage_rows": {
+      "alive": {
+        "original_expected": true,
+        "actual_current": false,
+        "count": 1
+      },
+      "stage": {
+        "original_expected": "COMPLETE",
+        "actual_current": "ENDED",
+        "count": 1
+      }
+    },
+    "all_other_rows": "Exact original row object/storage/name/expected AND current storage value identity. Reject mutated row.expected together with current value; backups are individually held initial immutable tuple fields.",
+    "limitation": "This pair is a narrow observation of the existing finalizer on an already proven actual installed source, not proof of arbitrary private execution history. Fresh/foreign/copied/manually ended graphs never satisfy owner/active/prepared/cutset provenance."
+  },
+  "capture_only_prepare_delta": {
+    "original_prepare_AST_sha256": "e5cd2cfa1ea9041d02657c7178f47ba098eb36131113e4eb97b104d5077759d3",
+    "placement": "One new private cutset capture entirely off-lock after existing private/public payload copies, before final original core/_binding_current checks; carry tuple via one new _PreparedAssociation private field. Keep every original _prepare statement/evaluation and initial final check unchanged modulo this exact insertion/argument.",
+    "concrete_tuple_components": [
+      "Original native C-slot rows for load, binding, composition seal, original binding row objects/profile slot rows; every container and row original field is independently saved.",
+      "Existing full original source graph storage rows and identity link tuples, with separate immutable backups, plus same original owner native storage and fixed dictionary fields except _prepared (assigned only after return).",
+      "Original load.genesis receipt/genesis/PaperAccount flat graph and original source profile; private activation payload/profile/facts/origin graphs, each copied/inspected only off-lock through held exact native descriptors.",
+      "BaseModel GuardOrigin dictionary descriptor/storage/fixed fields and field-set/extras/private metadata; retained field-values individually, with exact native key scans.",
+      "Fixed typed immutable mapping/tuple structure and native leaves; mapping containers must be the known original MappingProxyType/native schema, and nested dataclass/model leaves have their own slot/storage rows. Capture immutable expected keys/lengths/value references off-lock. No arbitrary mapping instance enters the source cutset.",
+      "Original financial predecessor tuple independently saved from actual root/current book: audit head, book revision, states identity, ledger identity, cash-holds identity. This tuple is independent of mutable _FinancialAnchor dataclass fields."
+    ],
+    "no_new_DTO_or_source": "Use a private type alias/native tuples and existing private row shapes, no new public record/policy DTO, owner/store/token/clock/finalizer or source authority. Existing _PreparedAssociation carries the private tuple."
+  },
+  "exact_final_anchor_requirements": [
+    "current root is actual repository root being committed, exact same native book/receipt/config identity as active association; source capture old root identity itself is not required after legitimate clock/market-only publication",
+    "association.anchor has exact original fixed head/revision/states/ledger/cash-holds values from independent initial cutset; then current financial values match those same originals",
+    "Call the existing held _current_reason off-lock for original availability reason; final CAS repeats only its exact fixed field comparisons plus descriptor/source cutset checks, no live constructor or copier",
+    "First financial commit changes original head/revision/states/ledger/cash-holds and makes source unavailable; no reanchor/reset/reseed. Exact request duplicate occurs earlier and returns old receipt. Minimal valid reduction bypass remains unchanged."
+  ],
+  "callbacks_and_CAS_contract": {
+    "off_lock_only": [
+      "original payload copy/capture/validation",
+      "full wire encode/equality for ceiling and guard",
+      "fixed complete GuardOrigin comparison",
+      "model shape/metadata preparation",
+      "any class schema enumeration or allowed-container construction"
+    ],
+    "before_any_get_hash_equal_encode": "Exact native type/container/schema checks and native string-key scan BEFORE dictionary lookup. Source C-slot descriptor identities and relevant held original function/class inventories are checked before reading data. Under CAS use only held descriptor access, fixed bounded native dict/tuple reads and immutable value identities.",
+    "dict_key_scan": "For every BaseModel/native instance dictionary consumed at CAS: check exact dict, fixed expected length where complete-schema applies, and every key exact str before dict.get/lookup. Names and schemas are finite captured originals. No foreign key hash/equality or arbitrary descriptor dispatch.",
+    "prohibited_under_lock": [
+      "wire encoding/hashing",
+      "copy or Pydantic model factory/validation/dump",
+      "current class field/schema/history discovery",
+      "clock/loader/HTTP read",
+      "callback or donor method",
+      "GR1/profile regeneration",
+      "history-length walk or financial calculation"
+    ]
+  },
+  "specific_negative_controls": [
+    "genuine finalized PAPER and SIM pass first using original factory and independent financial verification; source capture proves original finalizer already ran without modifying source",
+    "fresh unavailable owner + copied genuine payload; separately genuine foreign finalized producer with False/ENDED; premature/mixed/changed original lifecycle row; all refused without donor call",
+    "replace binding.values/links/storages containers; replace their original row objects; mutate row storage/name/expected together with referenced value; expected initial backups must refuse each",
+    "replace _PreparedAssociation private cutset/public copied association or private payload; use different guard activation/receipt/config/owner; never reconstitute current donated graph as original",
+    "mutate original and private guard leaves equally after initialization; retained initial leaf identities must refuse before encoder, and final CAS catches mutations after matcher",
+    "class/instance/helper/descriptor donation early and late never called; complete valid financial unit before patches; own root unchanged or actual close/financial winner retained",
+    "actual guard/config close and first financial predecessor change; historical read records preserved; novel second independently verified increase denied, duplicate and reducing branches retained"
+  ],
+  "actual_schema_fields_from_AST": {
+    "src/trader/risk/paper_guard.py:_PreparedAssociation": [
+      "base",
+      "book",
+      "virtual",
+      "configuration",
+      "registration",
+      "binding",
+      "anchor"
+    ],
+    "src/trader/risk/paper_guard.py:_Prepared": [
+      "association",
+      "token",
+      "private_payload",
+      "public_payload",
+      "coordinate",
+      "slots"
+    ],
+    "src/trader/risk/paper_guard.py:_GuardActive": [
+      "registration",
+      "activation",
+      "prepared_association"
+    ],
+    "src/trader/risk/paper_guard.py:_FinancialAnchor": [
+      "head",
+      "revision",
+      "states",
+      "ledger",
+      "cash_holds"
+    ],
+    "src/trader/risk/paper_guard.py:_NativeBinding": [
+      "load",
+      "values",
+      "composition",
+      "producer_type",
+      "validator",
+      "descriptor",
+      "producer",
+      "clock",
+      "profile",
+      "links",
+      "storages",
+      "profile_slots"
+    ],
+    "src/trader/risk/paper_guard.py:_NativePaperGuardLoad": [
+      "composition",
+      "producer",
+      "invocation",
+      "terminal",
+      "configuration_load",
+      "configuration_activation",
+      "genesis",
+      "risk_selection",
+      "profile",
+      "clock",
+      "validate",
+      "identity_links",
+      "identity_storages"
+    ],
+    "src/trader/risk/paper_guard.py:PaperGuardActivation": [
+      "payload",
+      "coordinate"
+    ],
+    "src/trader/risk/paper_guard.py:PaperGuardActivationPayload": [
+      "genesis",
+      "configuration",
+      "profile",
+      "facts",
+      "origin"
+    ],
+    "src/trader/risk/paper_guard.py:PaperGuardProfile": [
+      "ceilings",
+      "steps",
+      "canary",
+      "canary_source",
+      "canary_other_venues",
+      "event",
+      "hash_domain"
+    ],
+    "src/trader/risk/paper_guard.py:PaperGuardEvent": [
+      "monotonic_before_ns",
+      "host_utc_ns",
+      "monotonic_after_ns",
+      "basis"
+    ],
+    "src/trader/risk/paper_config.py:_NativeStorage": [
+      "owner",
+      "kind",
+      "descriptor",
+      "storage"
+    ],
+    "src/trader/risk/paper_config.py:_NativeIdentityLink": [
+      "storage",
+      "name",
+      "expected"
+    ],
+    "src/trader/risk/paper_config.py:_RiskSlotSnapshot": [
+      "owner",
+      "kind",
+      "name",
+      "descriptor",
+      "expected"
+    ],
+    "src/trader/risk/virtual_account.py:VirtualGenesisReceipt": [
+      "book",
+      "seed_origin",
+      "before",
+      "after",
+      "genesis",
+      "clock_snapshot",
+      "clock_read",
+      "clock_projection"
+    ],
+    "src/trader/risk/virtual_account.py:_OwnedVirtual": [
+      "receipt",
+      "config",
+      "guard"
+    ],
+    "src/trader_domain/guard_wire.py:CeilingView": [
+      "values",
+      "liquidity",
+      "max_slippage_bps",
+      "allowed_families",
+      "gap_budget_on",
+      "f_v",
+      "slippage_allowance",
+      "m_min",
+      "band_tol_bps",
+      "version",
+      "sha256",
+      "as_of_ns"
+    ],
+    "src/trader_domain/guard_wire.py:GuardFacts": [
+      "venues",
+      "live_on",
+      "halt",
+      "total_latch",
+      "headroom_total_usd",
+      "fast_latch_total",
+      "headroom_fast_total_usd",
+      "sbox_unstable",
+      "open_count",
+      "open_count_max",
+      "steps",
+      "human_resumes",
+      "registered_authorities",
+      "gap_exposure_usd",
+      "headroom_gap_usd",
+      "gap_budget_on",
+      "release_suspect",
+      "ceiling_set_sha256",
+      "consent_id",
+      "facts_seq",
+      "as_of_ns"
+    ],
+    "src/trader_domain/guard_wire.py:VenueGuardFacts": [
+      "entry_blocked",
+      "block_reasons",
+      "unrestored",
+      "stale",
+      "equity_guard_usd",
+      "day_start_equity_usd",
+      "hwm_nav",
+      "nav_units",
+      "open_at_risk_usd",
+      "pending_entries",
+      "headroom_daily_usd",
+      "headroom_drawdown_usd",
+      "daily_latch",
+      "drawdown_rest_until_ns",
+      "fast_latch",
+      "headroom_fast_usd",
+      "withdrawal_permission",
+      "permission_read_at_ns",
+      "venue_switch",
+      "steps",
+      "steps_pending",
+      "b3_steps",
+      "positions",
+      "funding_reserve_usd",
+      "leverage_in_force",
+      "canary",
+      "state_age_ms"
+    ],
+    "src/trader_domain/guard_wire.py:LiquidityLimits": [
+      "min_quote_volume_24h",
+      "max_notional_share_of_volume_24h",
+      "new_listing_cooldown_hours",
+      "max_spread_bps"
+    ],
+    "src/trader_domain/guard_wire.py:BandToleranceRule": [
+      "min_bps",
+      "min_ticks"
+    ],
+    "src/trader_domain/guard_wire.py:VenueSteps": [
+      "risk_per_trade",
+      "daily_loss",
+      "drawdown",
+      "last_up_ns"
+    ],
+    "src/trader_domain/guard_wire.py:GlobalSteps": [
+      "fast",
+      "last_up_ns"
+    ],
+    "src/trader_domain/guard_wire.py:StepsPending": [
+      "daily",
+      "drawdown"
+    ],
+    "src/trader_domain/guard_wire.py:B3Steps": [
+      "daily_loss",
+      "drawdown"
+    ],
+    "src/trader_domain/risk_inputs.py:GuardOrigin": [
+      "book",
+      "source",
+      "virtual_account_hash",
+      "canary_source",
+      "canary_other_venues"
+    ],
+    "src/trader_domain/risk_ceilings.py:PaperAccount": [
+      "book",
+      "venues",
+      "as_of_ns",
+      "facts_seq",
+      "registered_authorities",
+      "total_latch",
+      "fast_latch_total"
+    ],
+    "src/trader_domain/risk_ceilings.py:PaperVenueAccount": [
+      "venue",
+      "pools",
+      "positions",
+      "pending_entries",
+      "day_start_equity_usd",
+      "hwm_nav",
+      "nav_units",
+      "reference_capital_usd",
+      "fast_realized_pnl_usd",
+      "daily_latch",
+      "fast_latch",
+      "drawdown_rest_until_ns"
+    ],
+    "src/trader_domain/risk_ceilings.py:PaperPool": [
+      "pool_id",
+      "wallet_balance",
+      "margin_balance",
+      "usd_price",
+      "coin_collateral"
+    ],
+    "src/trader_domain/risk_ceilings.py:PaperSteps": [
+      "venues",
+      "fast",
+      "pending",
+      "b3"
+    ],
+    "src/trader_domain/virtual_account.py:VirtualGenesis": [
+      "book",
+      "starting_equity_usd",
+      "as_of_utc_ns",
+      "account",
+      "paper_account",
+      "states"
+    ]
+  },
+  "preserve_complete_existing_function_AST_sha256": {
+    "paper_guard._binding_current": "13d5c11326d601429b366f8c7be88491fd90944e1a2187418ebf7e5193b2bd02",
+    "paper_guard._checked_load": "1e986fd95c2456ebb4f0f76001ea71cc90e36e541b500f4b3fec02f0ff2ebe17",
+    "paper_guard._native_validate": "adb4cc4accc44182837a701c671d5a4bd1992b1fb683b8a93ec35bd48ec213c0",
+    "paper_guard._current_reason": "63d07b79a97549db334748d7824a55e27f5e2ccbc3aae24596d92f3b6bf12510",
+    "paper_guard._initial_financial_current": "0371ccbbaed0a73a4206ebb2851ab248d7ef5d6143e92e01cc387d5ec5cc2815",
+    "paper_guard._financial_anchor": "fb9ee908161ee64c382819ba48af094cfec8ee8cd9e04db6894db38bda723e16",
+    "paper_guard._view": "bd70cf837bd80aeed6e40a8d9a78c360d8c2b717bf732b0cbeb40044ac924899",
+    "paper_guard._state": "fb2a93a357ebcd76e26ad399c6c74013d5ca85632d7492273dfc2bf406997247",
+    "paper_guard._install_state": "706a6e0299a0f64bed63d215bd2464e639559ca0bcaa2be94a5c7d7faec1737b",
+    "paper_guard._make_prepare_guard_activation": "37fc76c2e811bdd377f62e8d7740cda91c7eafd5bb11af80448bd6de70078b97",
+    "paper_guard._hold_owner_core": "19ab5e5cf41536daa83fe65133e761f3bc5420c91663940451c18eedc84f6768",
+    "PaperGuardOwner.__init__": "5d3b01bfea843607d8709532cced194491f6413fac14238ea5c314d466cd15be",
+    "PaperGuardOwner._registered_in": "999126cf90263fa5ff1ac8676c03fa1f667a2d9bc877d0a06e4584c1959ad70e",
+    "PaperGuardOwner._register_native": "fd0e063066d5725f5d5829c6d45c0c8d918a85e782171ce3befee0b0bd779a3d",
+    "PaperGuardOwner.capture": "e201f80cd93d63913aceecd0f2d350dac38056bad2238602b8a10c9423035ce8",
+    "PaperGuardOwner.ceilings": "8817d3b2ea36456a45bb3ee8205e0a6ce80507a0d874f02a37e51d1520abe58c",
+    "PaperGuardOwner.facts": "a1b768e9251976f7bc4fe2ee0f70333202b4cbcfe190a431afcd12486d125bea",
+    "PaperGuardOwner.close": "829a788b887ec11eb8a6c40f67708e6f6ec52e76e4fcafe13b5d519852371f0c",
+    "PaperGuardOwner.reload": "e17cbfbfbf50ac16c1ba17d676fd84e5997effbdae684b2a93dffc7f0ba9c39f",
+    "PaperGuardOwner._historical_result": "4cdd7b4bbbae32ff28a84195788ec7e1f7df0d0a29ea6891f69a1083e7bb2c86",
+    "PaperGuardOwner._retire": "0e2cebdf4854a10e2f10a217a4885cbb81262612d606e723bc66072e53deae4f",
+    "PaperGuardOwner._activate_initial_native": "0e8b7bf12e66c4b80bf625acaa2ca260cbe495cb3495633c141cc6b447673edd",
+    "PaperGuardOwner._publish_initial": "f7b919154fd439df76da3c46531d3b0bb8ece76cd9426f6a0de169f673dc2c13",
+    "_NativePaperConfiguration.validate_guard": "a18ea0ddfee4c37c0e1fbbd1458cb6fe7232ad6172f34d11782f7f04d5b0d58b",
+    "_NativePaperConfiguration.validate": "da1f82ef16a2a48c41676b9cbb0303025786a0445bf203fe970e2eda1c99e45c",
+    "_NativePaperConfiguration._guard_binding_record": "99017d3d57b6bd52ef74ada2dbbefa3564d39a0756e32c73f21c77dd689e37d1",
+    "_NativePaperConfiguration._bind_terminal": "290f526a4d6baa6c85e4bd08d58da4b0f960ff8a8f4ab750aaf88ed6b752a785",
+    "_NativePaperConfiguration.finish": "8df95bfa63824c301f2c6d796c206ba9b11a1ed772a58b10173c8685009ba04e",
+    "native._make_native_finalizer": "c1a3bb2b359c234e75766529c28fb80ecb64401d06c1c883263a7ece5bf7e680"
+  },
+  "read_source_sha256": {
+    "src/trader/risk/paper_guard.py": "54d1c915b887c8adf8b953cf49f0d9014abcef9d1c592c0c03dbb3cda015e3ec",
+    "src/trader/risk/paper_config.py": "15b94bea74b9f4ec0d05a5d90031eefe72e0f70490e8d782e978c7ed27646461",
+    "src/trader/risk/virtual_account.py": "89db143d0aef015e28f489f3e413fe41930bca0e618d582a06d8fd10bcf0161c",
+    "src/trader/admin/ctl/virtual_account.py": "d6898116fc7f7dd31d27a8d573d1eae333e86d4467ac1c7525ca5323bca5ec48",
+    "src/trader_domain/guard_wire.py": "91253faea36bb8fb932f2544567621fd92f2e418573cc6ef7fe828e276a9220e",
+    "src/trader_domain/risk_inputs.py": "0b5e2830522bff71186a935764773d39ad2736218f3c3e885d69a40066284bcb",
+    "src/trader_domain/risk_ceilings.py": "ccbf797a1f0fe0dfd28faf793eb31542624344f0039234fa53989fc83c413253",
+    "src/trader_domain/virtual_account.py": "2ad836de38c05b2a5317bfc332f82624db0dd881cde5e4f437d7e39d5e0e6a47"
+  },
+  "prototype_runtime_yet_executed": false,
+  "helper_sha256": "75b950e30dd1646f6d797545593c800e8787682a6692dbba3878f0aa325d1e1b"
+}

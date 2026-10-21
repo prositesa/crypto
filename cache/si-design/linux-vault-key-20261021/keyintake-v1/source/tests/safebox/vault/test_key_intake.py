@@ -129,6 +129,7 @@ def test_already_closed_fd_and_negative_fd_give_key_missing() -> None:
     for bad in (fd, -1):
         intake = read_key_intake(bad)
         assert intake == KeyIntake(None, None, (IntakeProblem.KEY_MISSING,))
+        assert intake.problems[0].value == "KEY_MISSING"
 
 
 @pytest.mark.parametrize("bad", [None, False, True, 1.5, "not a descriptor"])
@@ -168,20 +169,19 @@ def test_bad_content_returns_closed_problems_with_no_partial_keys(payload: bytes
     assert _text(_NEXT) not in repr(intake)
 
 
-@pytest.mark.parametrize(
-    "size", [MAX_KEY_INTAKE_BYTES, MAX_KEY_INTAKE_BYTES + 1, MAX_KEY_INTAKE_BYTES * 2]
-)
+@pytest.mark.parametrize("size", [1024, 1025, 2048])
 def test_cap_filling_or_overflow_payload_never_reads_more_than_one_kib(
     size: int,
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     fd = _pipe(b"x" * size)
+    assert MAX_KEY_INTAKE_BYTES == 1024
     real_read = os.read
     reads: list[int] = []
 
     def tracked_read(descriptor: int, count: int) -> bytes:
         assert descriptor == fd
-        assert 0 < count <= MAX_KEY_INTAKE_BYTES
+        assert 0 < count <= 1024
         data = real_read(descriptor, count)
         reads.append(len(data))
         return data
@@ -190,7 +190,7 @@ def test_cap_filling_or_overflow_payload_never_reads_more_than_one_kib(
         patch.setattr(os, "read", tracked_read)
         intake = read_key_intake(fd)
     _closed(fd)
-    assert sum(reads) == MAX_KEY_INTAKE_BYTES
+    assert sum(reads) == 1024
     assert intake == KeyIntake(None, None, (IntakeProblem.PAYLOAD_LIMIT,))
 
 
@@ -266,20 +266,30 @@ def test_a_valid_current_key_is_wiped_when_next_key_parse_fails(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     captured: list[VaultKey] = []
+    allocated: list[VaultKey] = []
     real_wipe = VaultKey.wipe
+    real_parse = VaultKey.parse
 
     def capture(key: VaultKey) -> None:
         real_wipe(key)
         captured.append(key)
 
+    def retained_parse(text: str) -> VaultKey:
+        key = real_parse(text)
+        allocated.append(key)  # Keep it alive: a destructor must not substitute for explicit wipe.
+        return key
+
     fd = _pipe(_payload(_text(_CURRENT), "bad-next"))
     with monkeypatch.context() as patch:
         patch.setattr(VaultKey, "wipe", capture)
+        patch.setattr(VaultKey, "parse", staticmethod(retained_parse))
         intake = read_key_intake(fd)
     _closed(fd)
     assert intake.current is intake.next is None
     assert intake.problems == (IntakeProblem.KEY_MALFORMED,)
     assert captured
+    assert len(allocated) == 1
+    assert captured[0] is allocated[0]
     assert all(key.is_wiped for key in captured)
     assert all(key._buffer == bytes(32) for key in captured)
 

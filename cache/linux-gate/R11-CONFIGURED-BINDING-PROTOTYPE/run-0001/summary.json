@@ -1,0 +1,32 @@
+{
+ "label": "R11-CONFIGURED-BINDING-PROTOTYPE",
+ "head": "12f47ec5d28930cd9a70e2d556e5ec8485021111",
+ "verdict": "RED",
+ "findings": [
+  "step run failed with exit 1"
+ ],
+ "started_utc": "2026-10-21T21:38:10.387027+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 4203064,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 13.3,
+   "tail": "{\"files\": 968, \"directories\": 114, \"skipped\": 0}",
+   "files": 968,
+   "directories": 114,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.4,
+   "tail": ""
+  },
+  "run": {
+   "exit": 1,
+   "seconds": 110.8,
+   "tail": ""
+  }
+ }
+}

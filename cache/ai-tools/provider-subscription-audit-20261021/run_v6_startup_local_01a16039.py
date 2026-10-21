@@ -20,6 +20,11 @@ for path in CANDIDATE.iterdir():
     assert path.is_file()
     shutil.copyfile(path, SNAPSHOT / path.name)
 pins = {p.name: hashlib.sha256(p.read_bytes()).hexdigest() for p in SNAPSHOT.iterdir()}
+harness_dir = OUT / "harness"
+harness_dir.mkdir()
+for script in (Path(__file__), ROOT / "v6_startup_actual_cli_01a16039.py"):
+    shutil.copyfile(script, harness_dir / script.name)
+harness_pins = {p.name: hashlib.sha256(p.read_bytes()).hexdigest() for p in harness_dir.iterdir()}
 common = ["docker", "run", "--rm", "--platform", "linux/arm64", "--network", "none", "--read-only", "--memory", "1536m" if MODE == "full" else "512m", "--cap-drop", "ALL", "--security-opt", "no-new-privileges", "--tmpfs", "/tmp:rw,exec,size=268435456", "--tmpfs", "/home/tester:rw,exec,mode=0700,uid=1000,gid=1000,size=805306368", "--mount", f"type=bind,source={ROOT},target=/work,readonly"]
 if MODE == "full":
     wheel = ROOT.parent / "dsh-account-router-20261021/deepseek_harness_runtime_bin-0.2.1rc2-py3-none-manylinux_2_28_aarch64.whl"
@@ -42,7 +47,7 @@ elapsed = time.monotonic()-started
 (OUT / "stdout.txt").write_bytes(stdout)
 (OUT / "stderr.txt").write_bytes(stderr)
 after = {p.name: hashlib.sha256(p.read_bytes()).hexdigest() for p in CANDIDATE.iterdir()}
-receipt = {"mode": MODE, "exit": code, "seconds": round(elapsed,3), "image": IMAGE if MODE != "windows" else None, "pins": pins, "pins_after": after, "source_unchanged": pins == after, "raw_sha256": {"stdout.txt": hashlib.sha256(stdout).hexdigest(), "stderr.txt": hashlib.sha256(stderr).hexdigest()}, "HOME_override": False, "scope": "Dedicated v6 diagnostic proof; never installation, router readiness or v5 lifecycle preservation"}
+receipt = {"mode": MODE, "exit": code, "seconds": round(elapsed,3), "image": IMAGE if MODE != "windows" else None, "pins": pins, "pins_after": after, "source_unchanged": pins == after, "harness_pins": harness_pins, "raw_sha256": {"stdout.txt": hashlib.sha256(stdout).hexdigest(), "stderr.txt": hashlib.sha256(stderr).hexdigest()}, "HOME_override": False, "scope": "Dedicated v6 diagnostic proof; never installation, router readiness or v5 lifecycle preservation"}
 (OUT / "receipt.json").write_text(json.dumps(receipt,indent=2)+"\n",encoding="utf-8")
 print(json.dumps(receipt,sort_keys=True))
 raise SystemExit(0 if code == 0 and pins == after else 1)

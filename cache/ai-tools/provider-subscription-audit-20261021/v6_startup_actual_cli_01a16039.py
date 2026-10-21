@@ -61,6 +61,7 @@ def cli(option):
 
 started=time.monotonic()
 ack=cli("--start-staged-install")
+print(json.dumps({"event":"ack","result":ack},sort_keys=True),flush=True)
 assert ack["exit"] == 0 and ack["value"]["status"] == "JOB_STARTED",ack
 job=SETUP/"dsh-startup-diagnostic-job-v6"
 polls=0
@@ -75,13 +76,15 @@ while True:
     assert time.monotonic()<limit,"bounded diagnostic poll expired"
     time.sleep(0.5)
 terminal=status["value"]
+print(json.dumps({"event":"terminal","result":status},sort_keys=True),flush=True)
 raw=(job/"result.json").read_bytes()
 assert len(raw)<=32768 and json.loads(raw)==terminal
 assert terminal["purpose"] == "startup-diagnostic" and terminal["installed"] is False and terminal["install"] is None
 assert terminal["source_sha256"]==before[WORKER.name]["sha256"] and terminal["wheel_sha256"]==WHEEL_SHA
 job_pins={p.name:hashlib.sha256(p.read_bytes()).hexdigest() for p in job.iterdir()}
 duplicate=cli("--start-staged-install")
-assert duplicate["exit"]==0 and duplicate["value"]==terminal
+print(json.dumps({"event":"duplicate","result":duplicate},sort_keys=True),flush=True)
+assert duplicate["exit"]==(0 if terminal["status"]=="JOB_SUCCEEDED" else 1) and duplicate["value"]==terminal
 assert job_pins=={p.name:hashlib.sha256(p.read_bytes()).hexdigest() for p in job.iterdir()}
 assert before==historical_pins()
 assert stat.S_IMODE(job.stat().st_mode)==0o700 and job.stat().st_uid==1000

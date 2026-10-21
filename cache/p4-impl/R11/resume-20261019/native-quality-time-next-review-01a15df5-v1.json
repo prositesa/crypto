@@ -1,0 +1,59 @@
+{
+  "schema": "same-r11-new-native-quality-time-source-review-v1",
+  "status": "CACHE ONLY source/design review; no adoption, source imports, tests, clock/network operations or tracked edits",
+  "reviewer": "/root/r11_next_review",
+  "answer": "A NEW native bounded original-time convention is coherent when raw operands are frozen first and the native mono/UTC/mono bracket plus actual owned clock sample are retained. It cannot establish that its UTC observation occurred exactly at the ending monotonic judgment M1. Adding a bracket around the current live-reading producer is insufficient.",
+  "current_source": [
+    {"path": "src/trader_domain/quality_publication.py", "line": 271, "finding": "LegacyQualityTime retains distinct original evaluation mono, later host UTC and later estimate/split-floor values. judgment_utc_ns at294 intentionally remainsNone. Preserve this entire legacy meaning and old graphs."},
+    {"path": "src/trader/marketdata/publisher.py", "line": 390, "finding": "Current run_pass reads now before context and then visits live sources. Context463 obtains estimate before a later host read. work_for/inputs later read tracker admission, links, book/candle/proof data, activity and hysteresis; global598 reads live lag/RTT/loop/reconnect/resume facts. These are not one frozen raw-fact evaluation."},
+    {"path": "src/trader/marketdata/state.py", "line": 261, "finding": "Existing writer already stages/copies one complete quality batch and rechecks actual predecessor; invalidated passes preserve legacy output while original publication becomesunavailable. Reuse this ownership/control mechanism rather than create another quality store or generic generation token."},
+    {"path": "src/trader/risk/memory_store.py", "line": 1286, "finding": "Existing fixed OwnedClockController publishes actual measured samples/invalidation through the same repository root. Its public capture is detached inspection; native production must retain actual private owned clock leaf/association. estimate() reads mono and UTC later and cannot be reused as proof for an earlier bracket."},
+    {"path": "src/trader_domain/clock.py", "line": 111, "finding": "Original SystemClock.read_bracket directly reads M0/U/M1 without overridable instance clock methods; it rejects reversed monotonic order."},
+    {"path": "src/trader_domain/clock_plan.py", "line": 174, "finding": "Existing compile_clock_plan uses full-bracket selected-sample/ordered-reason age components; check_clock_plan289 returns corrected observationT, uncertainty bounds, floor(T/ms) and membership stability. A public plan supplies arithmetic, not source chronology or ENTRY."},
+    {"path": "src/trader_domain/risk_inputs.py", "line": 1195, "finding": "Existing SymbolQuality/GlobalQuality of() methods take scalar caller-supplied as_of_utc_ns. They do not carry native bracket association or authenticate a judgment. A producer metadata addition alone does not close that consumer boundary."}
+  ],
+  "minimal_new_producer_contract": [
+    "Keep legacy run_pass/time values/wire unchanged. Add a separately adopted NEW native path rather than reinterpret old passes or default old None values.",
+    "Begin through the existing actual quality invocation/writer. Freeze complete actual raw operands with original per-input times and instrument identities before the bracket: snapshots, listings/admission, connections, book/candle/proof facts, activity/latency/RTT/loop/reconnect/resume operands, quality/book policy and a defined hysteresis predecessor. No later live getter may silently enter that frozen evaluation.",
+    "Bind the actual fixed SystemClock and the same repository's actual owned clock source leaf/snapshot to this invocation. A source read is not a new probe. Do not accept request-supplied estimator snapshots/plans or call estimator.estimate later and attach it to prior readings.",
+    "Take original native M0/U/M1 after freezing. Evaluate NEW monotonic age/hysteresis rules at M1 on the frozen graph. Retain that M1 is the evaluation reference and U was observed at an unknown monotonic point inside[M0,M1]; do not claim simultaneity.",
+    "Compile/project the actual owned snapshot off-lock over the entire original bracket. Retain exact selected sample/index/offset, source snapshot, reference state/reasons, uncertainty at both endpoints and required usable membership dependency. Use SELECTED_BRANCH_AND_USABLE_SET only where the actual consumer depends on usable membership/counts; otherwise preserve the declared selected-branch dependency explicitly.",
+    "Retain T_observation=originalU+originalSelectedOffset and delta=M1-M0 as association evidence. New arithmetic may use floor((U+offset)/ms) as existing clock_plan does; legacy split host_floor+offset_floor is left exact. Neither T_observation nor a later host/current offset reading is exact UTC atM1.",
+    "Publish only through the existing coherent actual native quality candidate. Recheck actual quality predecessor, governing invalidation/control source and the bound owned clock source; source/clock changes during preparation refuse the native association and preserve the winner. A-to-B-to-A publications change the actual predecessor. No callback, model copy, projection, loader or estimator operation belongs under final publication lock.",
+    "Keep original evaluation/as-of reference after a delayed computation/publication; never replace it with publication now. Hysteresis state computed for an invalidated candidate must not silently become an accepted good-since history for a later NEW pass; define/capture its predecessor and commit or discard it consistently with that pass."
+  ],
+  "representation_recommendation": {
+    "minimal_direction": "A NEW structural time variant on the existing quality pass can retain existing ClockBracketRead/ClockOffsetSnapshot/OffsetBracketObservation values and an explicit evaluation reference. Exact old LegacyQualityTime objects and old QualityPassPublication field graphs remain unchanged; copy dispatch can recognize the new exact variant without adding defaultNone fields into old serialized graphs. Verify actual old bytes before choosing the codec detail.",
+    "no_capability": "The new value is factual temporal evidence only. Native provenance remains the actual fixed writer/source/owned clock association, never a public native flag, opaque approval token or DTO equality.",
+    "scalar_boundary": "Do not automatically feed T_observation into existing SymbolQuality.as_of_utc_ns as exact judgment UTC. A later collector must explicitly adopt the observation-reference convention and enforce freshness with the original bracket/uncertainty/source bounds. If a consumer demands an exact M1 UTC point, it remains unavailable; one bracket cannot recover it."
+  },
+  "freshness_preemption_wall_step_controls": [
+    "Preemption before the bracket increases all frozen fact ages atM1; evaluate actual configured age predicates rather than restamp facts or invent a new timeout.",
+    "Preemption inside the bracket must preserve the selected sample and ordered health/reason component across the FULL closed bracket. Crossing an expiry/selection/membership boundary refuses the corresponding witness even if endpoint labels appear equal; use existing interval machinery rather than endpoint equality alone.",
+    "Retain uncertainty(M0), uncertainty(M1), bracket width and exact arithmetic/floor boundaries. Stable reason labels do not mean constant age or uncertainty.",
+    "A wall step visible in originalU relative to the owned sample/mono ages must fail the existing clock component checks. A wall step afterU is not magically observed by that bracket; a later final consumer needs its own original current bracket/source checks. No claim rules out arbitrary unobserved wall-clock A-B-A history.",
+    "Long work afterM1 leaves a historical old judgment. If producer publication is intended to assert current validity, it needs explicit quality predicate validity bounds and a final original read/check; otherwise keep historical publication and require the consumer's actual freshness check. Do not invent a favorable currentness bit.",
+    "Clock invalidation, accepted sample replacement, quality reset, disconnect/exclusion/resume and relevant governing source changes during capture/evaluation/publish invalidate the association. Equal values from another native producer invocation do not restore the predecessor.",
+    "Unavailable/unusable/unstable actual clock source remains unavailable original UTC association; no host-only/current offset/anchored-monotonic substitute. Existing closed/unknown quality semantics remain closed."
+  ],
+  "meaningful_required_controls": [
+    "Legacy old graph/bytes and judgment_utc_nsNone exact, including split-floor cases where negative/sub-ms offsets differ from new floor-of-sum arithmetic.",
+    "Actual new producer freezes all operands before its trusted bracket; callbacks afterfreeze cannot contribute fresher book/candle/link/proof facts under the old judgment. Instrument keys remain those of original producing records.",
+    "Delayed/preempted brackets at exact selected-sample, age, uncertainty, usable-set and state/reason boundaries; configured edge minus1/exact/plus1 tests with no new numerical threshold.",
+    "Wall steps beforeU/afterU, reversed bracket and missing source; verify explicitly what is detected and what remains an unknown association rather than force a successful scalar UTC.",
+    "Real owned clock probe/invalidation or quality governing closure during preparation, including A-B-A, preserves the winner and prevents native association. No new probe or clock refresh is performed by a read/copy.",
+    "Delayed publish keeps original T/M1 and no false renewal; aborted candidate does not advance accepted hysteresis history. Symbols/global/native publication stay one coherent batch.",
+    "Public forged/equal time records cannot publish as native source; old SymbolQuality.of caller UTC does not become trusted. Final consumer freshness remains a separate explicit proof."
+  ],
+  "candidate_paths_if_claimed_later": [
+    "src/trader_domain/quality_publication.py: factual new time variant/copy rules preserving legacy originals",
+    "src/trader/marketdata/publisher.py: genuine frozen-facts NEW producer path and evaluation reference",
+    "src/trader/marketdata/state.py: only necessary existing writer/type integration and hysteresis predecessor association",
+    "src/trader/admin/ctl/market_source.py: actual native owned clock/source binding and existing guard inventories/publication",
+    "tests/unit/marketdata/test_quality_publication.py",
+    "tests/unit/marketdata/test_publisher.py",
+    "tests/unit/clock/test_clock_plan.py: only new concrete unresolved interval regression",
+    "tests/unit/ctl/test_market_source_wiring.py"
+  ],
+  "scope_limit": "This is larger than adding one timestamp and should follow the bounded configured-risk getter. It does not supply missing funding/operating/last-price/liquidity/bracket producers, native nonflat ledger, full69/P01-P18/final admission, complete RiskGate or ENTRY. Current fee fullgate RED remains unaccepted and takes priority."
+}

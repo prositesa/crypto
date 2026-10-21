@@ -7,7 +7,7 @@ unmapped. No public frame/provider/sequence can be donated for installation.
 
 from collections.abc import Callable
 from dataclasses import dataclass
-from types import MappingProxyType, MethodType
+from types import GetSetDescriptorType, MappingProxyType, MethodType
 from typing import TYPE_CHECKING, Final, Protocol, cast
 
 from trader.adapters.binance.client import ReadClient
@@ -1082,6 +1082,8 @@ def _make_configuration_reader() -> Callable[
     """Hold the actual class entry and native storage, never donated instance methods."""
     owner_kind, read_selection = PaperConfigurationOwner, PaperConfigurationOwner.risk_selection
     owner_storage = vars(owner_kind)["__dict__"]
+    if type(owner_storage) is not GetSetDescriptorType:
+        raise TypeError("native configured risk owner requires its original dictionary descriptor")
     virtual_kind, active_kind, settings_kind = _OwnedVirtual, _ConfigActive, Settings
     same_method = _same_risk_native
     unavailable = PaperConfigurationUnavailable
@@ -1362,6 +1364,7 @@ def _collect_native_stage_a(source: "BinanceMarketSource", intent: TradeIntent) 
         method=method,
         instrument_references=links,
     )
+    configuration(repository, root, intent.book, method)
     final = _READ_BRACKET(clock)
     final_ns, final_clock = _clock_values(plan, final)
     if final.monotonic_before_ns < observed_at.monotonic_after_ns or final_ns < now:
@@ -1376,7 +1379,6 @@ def _collect_native_stage_a(source: "BinanceMarketSource", intent: TradeIntent) 
         or revisions != final_revisions
     ):
         raise NativeStageAUnavailable("native producers changed during Stage A")
-    configuration(repository, root, intent.book, method)
     result = NativeStageA(
         series=owned_series,
         decision_bars=bars,

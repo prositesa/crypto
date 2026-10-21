@@ -1,0 +1,102 @@
+{
+  "schema": "same-r11-stage-a-configured-risk-static-review-v1",
+  "status": "STATIC_ERRORS_RETAINED",
+  "python": "3.14.6 (tags/v3.14.6:c63aec6, Jun 10 2026, 10:26:10) [MSC v.1944 64 bit (AMD64)]",
+  "ast_compile_only": true,
+  "original_test_top_level_definitions_ast_exact": 14,
+  "other_original_source_definitions_ast_exact": 14,
+  "added_tests": {
+    "test_native_stage_a_consumes_two_original_class_reads_without_another_method_factory": 1,
+    "test_native_stage_a_cannot_accept_equally_changed_original_and_active_methods": 2,
+    "test_native_stage_a_rechecks_private_configured_source_after_heavy_work": 4,
+    "test_native_stage_a_final_method_comparison_keeps_decimal_representation": 1,
+    "test_native_stage_a_rejects_actual_owner_instance_shadow_without_donor_call": 3,
+    "test_native_stage_a_refuses_changed_class_getter_without_donor_call": 1,
+    "test_native_stage_a_rejects_foreign_genuine_configuration_owner_before_read": 2,
+    "test_native_stage_a_normalizes_existing_owner_storage_preflight_without_descriptor_call": 1,
+    "test_native_stage_a_keeps_original_final_reader_when_module_alias_changes": 1
+  },
+  "added_case_count": 16,
+  "candidate_sha256": {
+    "src/trader/admin/ctl/market_source.py": "09a2fb5060a5cf2a58cf2c8ba0f8d137aa2810366cc76f443c74a7915df313f8",
+    "tests/unit/ctl/test_stage_a_wiring.py": "657bf854e8e085303672c379ede87ffae00e8dd7a0e02bb3527bd07582ecb5ae"
+  },
+  "actual_sources_before_after_exact": {
+    "src/trader/admin/ctl/market_source.py": "3f6de276a399fd2563637d72e8bcd037c3b36ab8e2a0ef8aa16e5f2bce3793a6",
+    "tests/unit/ctl/test_stage_a_wiring.py": "55bce08d75627e8ccb7a0e8c3a7be7ad0b1be54c3932ec263feced4729f0f90c"
+  },
+  "checks": {
+    "ruff_0": {
+      "returncode": 0,
+      "args": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+        "-I",
+        "-m",
+        "ruff",
+        "check",
+        "--config",
+        "pyproject.toml",
+        "--stdin-filename",
+        "src/trader/admin/ctl/market_source.py",
+        "-"
+      ],
+      "stdout_sha256": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "ruff_1": {
+      "returncode": 0,
+      "args": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+        "-I",
+        "-m",
+        "ruff",
+        "check",
+        "--config",
+        "pyproject.toml",
+        "--stdin-filename",
+        "tests/unit/ctl/test_stage_a_wiring.py",
+        "-"
+      ],
+      "stdout_sha256": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "format": {
+      "returncode": 0,
+      "args": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+        "-I",
+        "-m",
+        "ruff",
+        "format",
+        "--check",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R11\\resume-20261019\\stage-a-configured-risk-v1\\candidates-v1\\src\\trader\\admin\\ctl\\market_source.py",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R11\\resume-20261019\\stage-a-configured-risk-v1\\candidates-v1\\tests\\unit\\ctl\\test_stage_a_wiring.py"
+      ],
+      "stdout_sha256": "3bc53bf3e981a98a34a852e175bf9b77af841edea74fca595d9aedcbaf9a4938",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "mypy": {
+      "returncode": 1,
+      "args": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+        "-I",
+        "-m",
+        "mypy",
+        "--cache-dir",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R11\\resume-20261019\\stage-a-configured-risk-v1\\mypy-cache",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R11\\resume-20261019\\stage-a-configured-risk-v1\\candidates-v1\\src\\trader\\admin\\ctl\\market_source.py",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R11\\resume-20261019\\stage-a-configured-risk-v1\\candidates-v1\\tests\\unit\\ctl\\test_stage_a_wiring.py"
+      ],
+      "stdout_sha256": "3a5e6690360dfa23fcec924ec4c9f8eca61ed4a8c8f2cd70bb801b4d90bb6353",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  },
+  "limitations": [
+    "No project imports or test execution.",
+    "Mypy checks candidate files against actual product imports, with no stubs, shadow-file overrides or API suppression.",
+    "Only these actual two source paths were byte-pinned here; root owns complete fullgate freezes/audits.",
+    "No runtime/source-origin/fullgate/native ENTRY acceptance claim.",
+    "Original financial oracle assertions and helpers remain AST-exact.",
+    "The primitive source method returns configured historical operands; no full policy, token, current ENTRY, 18P/69 or complete engine methods."
+  ]
+}

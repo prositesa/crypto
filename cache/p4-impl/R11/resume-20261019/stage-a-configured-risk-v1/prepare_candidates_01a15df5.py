@@ -19,6 +19,7 @@ def edit_once(text, before, after):
 
 source = (ROOT / SOURCE).read_text(encoding="utf-8")
 source = edit_once(source, "from dataclasses import dataclass", "from collections.abc import Callable\nfrom dataclasses import dataclass")
+source = edit_once(source, "from types import MappingProxyType, MethodType", "from types import GetSetDescriptorType, MappingProxyType, MethodType")
 source = edit_once(source, "if TYPE_CHECKING:\n    from collections.abc import Callable\n\n", "if TYPE_CHECKING:\n")
 source = edit_once(
     source,
@@ -35,6 +36,8 @@ source = source[:start] + '''def _make_configuration_reader() -> Callable[
     """Hold the actual class entry and native storage, never donated instance methods."""
     owner_kind, read_selection = PaperConfigurationOwner, PaperConfigurationOwner.risk_selection
     owner_storage = vars(owner_kind)["__dict__"]
+    if type(owner_storage) is not GetSetDescriptorType:
+        raise TypeError("native configured risk owner requires its original dictionary descriptor")
     virtual_kind, active_kind, settings_kind = _OwnedVirtual, _ConfigActive, Settings
     same_method = _same_risk_native
     unavailable = PaperConfigurationUnavailable
@@ -91,7 +94,7 @@ _configuration = _make_configuration_reader()
 
 ''' + source[stop:]
 source = edit_once(source, '    method, settings = _configuration(root, intent.book)', '    configuration = _configuration\n    method, settings = configuration(repository, root, intent.book, None)')
-source = edit_once(source, '    result = NativeStageA(\n', '    configuration(repository, root, intent.book, method)\n    result = NativeStageA(\n')
+source = edit_once(source, '    final = _READ_BRACKET(clock)\n', '    configuration(repository, root, intent.book, method)\n    final = _READ_BRACKET(clock)\n')
 
 tests = (ROOT / TEST).read_text(encoding="utf-8")
 tests = edit_once(tests, 'from decimal import Decimal\n', 'from decimal import Decimal\nfrom types import FunctionType\n')

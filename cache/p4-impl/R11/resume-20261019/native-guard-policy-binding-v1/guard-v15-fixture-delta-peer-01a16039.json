@@ -1,0 +1,24 @@
+{
+  "status": "SOURCE_REVIEW_AND_PRECISE_FIXTURE_ONLY_AST_CLEAR_RUNTIME_PENDING",
+  "bundle_sha256": "948ce5a61c111437ce9281b29567fe28ca759ba0bf09e7b390919c2a2a5945ae",
+  "test_sha256": "217012dc61e8204f792db1130a9406d0706d57c3d0cc1b4ac792d8310490820a",
+  "six_other_paths_raw_exact_v14": [
+    "src/trader/risk/paper_guard.py",
+    "src/trader/risk/memory_store.py",
+    "src/trader/admin/ctl/virtual_account.py",
+    "tests/unit/ctl/test_native_risk_policy_binding.py",
+    "tests/unit/ctl/test_paper_fee_wiring.py",
+    "tests/unit/ctl/test_stage_a_wiring.py"
+  ],
+  "whole_module_AST_exact_after_only_literal_first_commit_sequence_inverse": true,
+  "old_assertions": 89,
+  "new_assertions": 97,
+  "all_old_assertion_multiplicities_retained": true,
+  "changed_function": "test_a_new_verified_positive_cannot_reuse_the_old_financial_anchor",
+  "read_review": "Existing genuine reducing audit helper builds the real PAPER close unit, asserts no state updates/reservation, and commits it. New fixture asserts head/revision progress and exact state/ledger/cash-hold identity/no cash or reservations. Second native-derived/evaluated/independently-verified financial approval and guard refusal remain untouched. Successful first-positive closure/duplicate control and all other52 passed test IDs are unchanged. No product limit/source change.",
+  "preserved_red_peer": "guard-v14-terminal-red-peer-01a16039.json",
+  "preserved_red_peer_sha256": "b1cc41581cd5a11d666c1e191af96ee580ebb5805ff14b34dc3cd38295d3de71",
+  "runtime": "No tests, collection, static tools, product imports or vendor/router commands run by this audit.52 old passes remain v14 epoch until complementary final ID proof. Proposed159+52 union must be checked by exact IDs, not arithmetic alone.",
+  "adoption_clearance": false,
+  "helper_sha256": "39bc50c5e6ad0252ea879c76d2e6303aba0509c6f6c74b4d14a3606884dc1b77"
+}

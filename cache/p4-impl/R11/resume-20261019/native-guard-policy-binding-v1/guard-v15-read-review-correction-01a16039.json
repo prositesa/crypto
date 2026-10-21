@@ -1,0 +1,12 @@
+{
+  "status": "V15_NEW_CONTAINER_IDENTITY_ORACLES_INVALID_NO_RUNTIME",
+  "reviewer": "worker_failure_review / 01a16039",
+  "prior_receipt": "guard-v15-fixture-delta-peer-01a16039.json",
+  "prior_receipt_sha256": "859596f6d6d1bd4c04d7a012353e107f67552e7030bcaca12a1a1f74da1beaa0",
+  "retained_truth": "The precise one-function AST inverse, six unchanged raw files and89 original assertion multiplicities are correct. No v15 test was executed or passed.",
+  "correction": "The prior source read missed that source-free reducing audit rebuilds state tuple and ReservationLedger containers. Its judgment that the new identity assertions were acceptable is withdrawn; it must not be used to approve v15 runtime or adoption.",
+  "local_source_evidence": "Actual memory_store._states lines617-650 returns tuple(old.values()) even with no updates, preserving individual state leaves. _reserve_for lines662-704 selects old ledger when spec=None then calls _ledger; _ledger lines400-420 constructs a new ReservationLedger with the same semantic book/revision/items. Thus tuple/ledger is-identity are invalid oracles for this audit.",
+  "required_minimal_fix": "In the same new test function only, require exact original state leaf identities with zip(strict=True) and ledger semantic book/revision/empty items, retain cash-holds identity, genuine root head/revision progress and second independent financial approval/guard refusal. Do not alter product, limits or the89 original assertions.",
+  "historical_evidence_preserved": true,
+  "runtime_or_adoption_clearance": false
+}

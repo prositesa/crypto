@@ -1,0 +1,34 @@
+{
+  "status": "PREPARED UNEXECUTED; cache AST/read/hash only, no product imports or Docker/tests/runtime",
+  "helper": ".cache/p4-impl/R11/resume-20261019/minimum-feasibility-v1/compare_original_compat_after_minimum_linux_01a15df5.py",
+  "helper_sha256": "2f0492afca9c6005c2dde0cdc524b0e76e3a7ee0cbec3fc7530dbc47baffdd60",
+  "adapted_original_helper_sha256": "7dd9af069530d573fc4d49c9bf676a151bcfea220d80a6ef9a97c52d9ac5b410",
+  "original_context_generation_loop_AST_exact": true,
+  "baseline_original_68_read_hash_audit_only": true,
+  "baseline_manifest_sha256": "43d5c527421688ef574f4cd5cb31051d645305ff5a458a198e4317ed7525af8a",
+  "baseline_file_count": 68,
+  "future_command_template_not_executed": "C:/Python314/python.exe -I scripts/linux_gate.py run --label R11-MINIMUM-COMPAT -- /opt/venv/bin/python -I /src/.cache/p4-impl/R11/resume-20261019/minimum-feasibility-v1/compare_original_compat_after_minimum_linux_01a15df5.py --actual-source-freeze /src/.cache/p4-impl/R11/resume-20261019/minimum-feasibility-v1/compat-before.json --expected-freeze-sha256 REPLACE_WITH_ACTUAL_967_PIN_FREEZE_SHA256 --expected-host-head REPLACE_WITH_HOST_HEAD_FROM_SAME_FREEZE --expected-helper-sha256 2f0492afca9c6005c2dde0cdc524b0e76e3a7ee0cbec3fc7530dbc47baffdd60",
+  "preconditions": [
+    "Root explicitly adopts actual minimum source3 plus new test, then captures all967 host pin paths+bytes in compat-before.json; no cache/source clone.",
+    "Root reviews helper and pins its SHA; replace both freeze/head placeholders from actual same host freeze. Never claim future SHA/head now.",
+    "Root holds tracked source while actual run starts/completes and independently checks all967 host pins before/after; inner checks both /work and readonly /src before/after.",
+    "The existing runner snapshots to /work and installs offline normally; /src is its actual readonly mount, not /source. No runner patch/new image/alternate environment."
+  ],
+  "raw_evidence_after_future_run": {
+    "directory": ".cache/linux-gate/R11-MINIMUM-COMPAT/run-NNNN/",
+    "files": [
+      "run.log",
+      "summary.json"
+    ],
+    "markers": [
+      "MINIMUM-COMPAT-RESULT ",
+      "LINUX-GATE-RESULT "
+    ],
+    "require": "Outer exit0; snapshot/install/run each0; actual Linux Python3.14 runner, all967 /work and /src pins exact, /work origins, exactly8 original contexts and68 byte-equal files, baseline unchanged, empty mismatch list.",
+    "receipt_extraction": "Read sole MINIMUM-COMPAT-RESULT line from completed raw run.log; parse JSON; encode (json.dumps(envelope['receipt'],indent=2)+'\\n') ASCII and verify scratch_receipt_sha256 before saving to a NEW cache receipt. The /scratch file is ephemeral; full content survives in rawlog.",
+    "head": "Use helper receipt host_head_from_pinned_freeze, not runner host summary alone; /work has no Git metadata. Host status/origin copied honestly from freeze; no implicit clean/published claim."
+  },
+  "no_baseline_write_or_regeneration": true,
+  "network_limit": "linux_gate run uses bridge network; helper has no network/account/native/clock/repository calls. No isolation claim.",
+  "scope_limit": "68-file legacy byte compatibility only. Focused/full minimum gates, native69/18P/custody/ENTRY/evaluate/recheck/durability and wholeR11 acceptance remain separate."
+}

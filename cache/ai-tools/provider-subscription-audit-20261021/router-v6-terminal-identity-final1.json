@@ -1,0 +1,158 @@
+{
+  "account_files_read": false,
+  "combined_capture_cap_bytes": 32768,
+  "exit": 0,
+  "job_launch_performed": false,
+  "model_calls": 0,
+  "overflow_sentinel_bytes": 1,
+  "purpose": "startup-diagnostic/version only; no installed success inferred",
+  "raw_stderr_saved": false,
+  "remote_timeout_seconds": 5,
+  "result": {
+    "account_files_read": false,
+    "file_writes": false,
+    "full_result_schema_validation": "separate pinned --staged-install-status reader",
+    "historical": {
+      "v1": {
+        "exact_pinned_source_and_records_unchanged": true,
+        "records": {
+          "job.json": {
+            "mode": "0o600",
+            "sha256": "72eec43edc850e49704ab6175ae9597fa3455967d0f3ff732239bde918febc62",
+            "size": 389,
+            "uid": 1000
+          },
+          "result.json": {
+            "mode": "0o600",
+            "sha256": "485d134ffa88ddb5d34ca69ce8263f5d881b1f547f770c5c7344441683746b00",
+            "size": 698,
+            "uid": 1000
+          },
+          "worker.json": {
+            "mode": "0o600",
+            "sha256": "ee1ed31c649840c293434826971b00092ad3dd49853633618fa94de706903eda",
+            "size": 193,
+            "uid": 1000
+          }
+        }
+      },
+      "v5": {
+        "exact_pinned_source_and_records_unchanged": true,
+        "records": {
+          "job.json": {
+            "mode": "0o600",
+            "sha256": "653137f7c891a799929aebbbf4580d2fbdd333ff982499c4fd6448c9d8e50841",
+            "size": 414,
+            "uid": 1000
+          },
+          "result.json": {
+            "mode": "0o600",
+            "sha256": "38511301939072e7667f1b3739623f776149c37ffc50d55298b7aa4110eaecae",
+            "size": 2144,
+            "uid": 1000
+          },
+          "worker.json": {
+            "mode": "0o600",
+            "sha256": "f486c8daf54386e9b4b7bab2bf1e3fe1f1082862caebb2afe35e25b4a32d96aa",
+            "size": 193,
+            "uid": 1000
+          }
+        }
+      }
+    },
+    "launcher_absent": true,
+    "lock_free": {
+      "v1": true,
+      "v5": true,
+      "v6": true
+    },
+    "prefix_absent": true,
+    "records": {
+      "job.json": {
+        "mode": "0o600",
+        "sha256": "82b86e23d84ada6747233b81e1c4d59eac49ac6b029a6915b50a4054106748e7",
+        "size": 422,
+        "uid": 1000,
+        "value": {
+          "job_id": "afae0fdc9dc141bfa5d435dc7fc0333f",
+          "owner": "verified-dsh-startup-diagnostic-job-v6-v1",
+          "source_name": "install_verified_dsh_v6_startup_diagnostic.py",
+          "source_sha256": "6c8320e145e48349134ad668d6bce5e6c0f8708010fd55b80fa5c587a3dbce6f",
+          "started_monotonic": 424902.524605627,
+          "version": "0.2.1-rc.2",
+          "wheel_sha256": "71ed869e3e9a0e3ea398521730889d2d7e154767834165f1553755818e3f2a78",
+          "wheel_size": 96833408
+        }
+      },
+      "result.json": {
+        "identity_summary": {
+          "error": "TimeoutExpired",
+          "install": null,
+          "installed": false,
+          "job_id": "afae0fdc9dc141bfa5d435dc7fc0333f",
+          "operation": "diagnostic",
+          "owner": "verified-dsh-startup-diagnostic-job-v6-v1",
+          "phase": "vendor-version",
+          "purpose": "startup-diagnostic",
+          "source_sha256": "6c8320e145e48349134ad668d6bce5e6c0f8708010fd55b80fa5c587a3dbce6f",
+          "status": "JOB_FAILED",
+          "wheel_sha256": "71ed869e3e9a0e3ea398521730889d2d7e154767834165f1553755818e3f2a78"
+        },
+        "mode": "0o600",
+        "sha256": "01858dfdc0704f5dc837c1373ecc54bfc5902cd746b37515d83ffa08ae674531",
+        "size": 7635,
+        "uid": 1000
+      },
+      "worker.json": {
+        "mode": "0o600",
+        "sha256": "f8223cb17c04bc392b1cd46f7c6c251007f4990919a2e52bfd6ef741b8b0e84b",
+        "size": 193,
+        "uid": 1000,
+        "value": {
+          "identity": {
+            "boot_id": "a7c0ecc6-ddde-46d3-a545-c2ca7c480ce9",
+            "pgid": 18714,
+            "pid": 18714,
+            "sid": 18714,
+            "start_ticks": 42490252,
+            "uid": 1000
+          },
+          "job_id": "afae0fdc9dc141bfa5d435dc7fc0333f"
+        }
+      }
+    },
+    "sources": {
+      "v1": {
+        "mode": "0o644",
+        "sha256": "fe6ef143bb4bc8df9f7eab175fa9b013b73e90b40caa0b6a2440bc0d5420bedf",
+        "size": 41753,
+        "uid": 1000
+      },
+      "v5": {
+        "mode": "0o644",
+        "sha256": "7188ab7141132a61a6e0c1341b84d608acc96ab46b43e737f742aa067cd97529",
+        "size": 53244,
+        "uid": 1000
+      },
+      "v6": {
+        "mode": "0o644",
+        "sha256": "6c8320e145e48349134ad668d6bce5e6c0f8708010fd55b80fa5c587a3dbce6f",
+        "size": 95943,
+        "uid": 1000
+      }
+    },
+    "status": "TERMINAL_IDENTITY_OBSERVED",
+    "vendor_launches": 0,
+    "wheel_bytes_read": false,
+    "worker_identity_is_record_only_not_live_process_claim": true
+  },
+  "router_file_writes": false,
+  "seconds": 0.48,
+  "started_utc": "2026-10-21T23:04:23.749466+00:00",
+  "stderr_bytes_captured": 0,
+  "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "stdout_bytes_captured": 3301,
+  "stdout_sha256": "c61a6a5973d568f642108c5e6b904db8cce16ab7e35d0c745c2f05e3e87a8435",
+  "transport_timeout_seconds": 35,
+  "vendor_launches": 0
+}

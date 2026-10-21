@@ -1,0 +1,154 @@
+{
+  "status": "EXACT_TERMINAL_FAILURE_AND_BOUNDED_WAIT_OBSERVATIONS_CAUSE_NOT_ESTABLISHED",
+  "input_pins": {
+    "router-v6-startup-status-poll3.json": "b291ae877ea466558180ad1129e881886178f57509ba890f09c89c70a71be1f7",
+    "router-v6-terminal-identity-final1.json": "ac40ec350fa0179d944994c2dfa30b84dd7ba786a757763dcfc1bb8f0df900da"
+  },
+  "job_id": "afae0fdc9dc141bfa5d435dc7fc0333f",
+  "source_sha256": "6c8320e145e48349134ad668d6bce5e6c0f8708010fd55b80fa5c587a3dbce6f",
+  "result_sha256": "01858dfdc0704f5dc837c1373ecc54bfc5902cd746b37515d83ffa08ae674531",
+  "result_bytes": 7635,
+  "wheel_acquisition_seconds": 0.381,
+  "extraction_to_version_phase_seconds": 442.389,
+  "version_elapsed_seconds": 15.005,
+  "child_cleanup": {
+    "cleanup_error": null,
+    "elapsed_seconds": 15.005,
+    "primary_error": "TimeoutExpired",
+    "reaped": true,
+    "returncode": -9,
+    "stage": "drain",
+    "stderr_bytes": 0,
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stdout_bytes": 0,
+    "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "timeout_seconds": 15
+  },
+  "children_rusage_delta_seconds": {
+    "user": 0.0,
+    "system": 0.035636
+  },
+  "samples": [
+    {
+      "slot": 0,
+      "elapsed_seconds": 0.001,
+      "reported_threads": 1,
+      "directory_partial": false,
+      "threads_partial": false,
+      "observed_threads": 1,
+      "leader": {
+        "major_faults": 0,
+        "minor_faults": 43,
+        "pgid": 18781,
+        "reported_threads": 1,
+        "sid": 18781,
+        "start_ticks": 42534648,
+        "state": "R",
+        "syscall": "RUNNING",
+        "system_ticks": 0,
+        "tid": 18781,
+        "user_ticks": 0,
+        "wchan": "ZERO"
+      }
+    },
+    {
+      "slot": 1,
+      "elapsed_seconds": 1.004,
+      "reported_threads": 6,
+      "directory_partial": true,
+      "threads_partial": true,
+      "observed_threads": 4,
+      "leader": {
+        "major_faults": 0,
+        "minor_faults": 1242,
+        "pgid": 18781,
+        "reported_threads": 6,
+        "sid": 18781,
+        "start_ticks": 42534648,
+        "state": "D",
+        "syscall": -1,
+        "system_ticks": 2,
+        "tid": 18781,
+        "user_ticks": 0,
+        "wchan": "OTHER"
+      }
+    },
+    {
+      "slot": 3,
+      "elapsed_seconds": 3.009,
+      "reported_threads": 6,
+      "directory_partial": true,
+      "threads_partial": true,
+      "observed_threads": 4,
+      "leader": {
+        "major_faults": 0,
+        "minor_faults": 1339,
+        "pgid": 18781,
+        "reported_threads": 6,
+        "sid": 18781,
+        "start_ticks": 42534648,
+        "state": "D",
+        "syscall": -1,
+        "system_ticks": 2,
+        "tid": 18781,
+        "user_ticks": 0,
+        "wchan": "OTHER"
+      }
+    },
+    {
+      "slot": 7,
+      "elapsed_seconds": 7.017,
+      "reported_threads": 6,
+      "directory_partial": true,
+      "threads_partial": true,
+      "observed_threads": 4,
+      "leader": {
+        "major_faults": 0,
+        "minor_faults": 1399,
+        "pgid": 18781,
+        "reported_threads": 6,
+        "sid": 18781,
+        "start_ticks": 42534648,
+        "state": "D",
+        "syscall": -1,
+        "system_ticks": 2,
+        "tid": 18781,
+        "user_ticks": 0,
+        "wchan": "OTHER"
+      }
+    },
+    {
+      "slot": 12,
+      "elapsed_seconds": 12.028,
+      "reported_threads": 6,
+      "directory_partial": true,
+      "threads_partial": true,
+      "observed_threads": 4,
+      "leader": {
+        "major_faults": 0,
+        "minor_faults": 1464,
+        "pgid": 18781,
+        "reported_threads": 6,
+        "sid": 18781,
+        "start_ticks": 42534648,
+        "state": "D",
+        "syscall": -1,
+        "system_ticks": 2,
+        "tid": 18781,
+        "user_ticks": 0,
+        "wchan": "OTHER"
+      }
+    }
+  ],
+  "interpretation": "The known owned leader was sampled R at slot0 and D at slots1/3/7/12 with low observed CPU ticks; other threads are a partial observed subset. Kernel proc documentation defines D as an uninterruptible wait. These snapshots establish that wait state, not which resource/device or a cause of SSH interruptions. WCHAN OTHER intentionally preserves no unknown text. Syscall numbers remain uninterpreted without an explicit target ABI source.",
+  "primary_reference": "https://www.kernel.org/doc/html/latest/filesystems/proc.html",
+  "preservation": "Source6c/job/worker/result identity, mode/uid, all3 free locks, oldv1/v5 exact and publication absence closed. No live old PID read, vendor relaunch, account/model call, limit change or root tuning.",
+  "not_established": [
+    "exact wait channel",
+    "storage or memory-throttle cause",
+    "causal relation to SSH timeouts",
+    "installation/readiness",
+    "remedy"
+  ],
+  "next": "Read bounded post-failure known cgroup/filesystem/kernel metadata if needed; label it post-failure and do not turn it into causal proof or relaunch/tuning authority."
+}

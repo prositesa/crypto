@@ -529,3 +529,8 @@ permission to omit this mandatory feature from the completed product.
 | User instruction | Handling |
 |---|---|
 | Continue connecting Stage A to actual sources and coin mapping within R11, through completion | Continue SAME original checkout/main/claim/shared memory; reuse preserved MV2 core and existing proven statistics. Complete actual source ownership, mapping and validation without routine approval questions or claiming absent downstream execution. Product limits and existing launch decisions remain binding. |
+
+
+## Same R11 continuation until usage exhaustion (2026-10-21)
+
+The user requests continued work through completion or usage exhaustion without routine stops. Continue the SAME claim/main/checkout/shared memory from the saved next step; preserve accepted checks, original failures and exact handoffs. This changes workflow persistence only; product limits, source sufficiency, phase gates and existing LIVE authorization remain binding.

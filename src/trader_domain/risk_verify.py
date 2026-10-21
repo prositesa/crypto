@@ -555,6 +555,8 @@ class _RawRow:
 
 
 class _Check:
+    minimum_query: bool = False
+
     def __init__(
         self,
         intent: TradeIntent,
@@ -1103,7 +1105,7 @@ class _Check:
     def _budget(self, unit_loss: Fraction) -> Fraction:
         intent, state, limits, method = self.intent, self.state, self.limits, self.policy.method
         requested = _f(limits.max_risk_per_trade_fraction)
-        if not self.management:
+        if not self.management and not self.minimum_query:
             sizing = _known(intent.sizing)
             requested = _f(sizing.value)
             if sizing.basis.value == "NOTIONAL_FRACTION":
@@ -1565,8 +1567,26 @@ class _Check:
         self.declared = declared
         self._liquidity()
 
+    def _minimum_quantity(self) -> None:
+        """Independently require the least positive legal native quantity."""
+        spec, intent = self.spec, self.intent
+        step = _f(spec.step)
+        lower = _f(spec.min_qty)
+        if intent.order_kind is OrderKind.MARKET:
+            other = _f(spec.market_step)
+            numerator = step.numerator * other.numerator // gcd(step.numerator, other.numerator)
+            step = Fraction(numerator, gcd(step.denominator, other.denominator))
+            lower = max(lower, _f(spec.market_min_qty))
+        if spec.min_notional is not None:
+            price = self.mark if intent.order_kind is OrderKind.MARKET else self.price
+            unit = _native_notional(spec, Fraction(1), price)
+            lower = max(lower, _f(spec.min_notional) / unit)
+        _require(self.q == max(1, ceil(lower / step)) * step)
+
     def run(self) -> None:
         self._shape()
+        if self.minimum_query:
+            self._minimum_quantity()
         intent, approval, verdict, spec = self.intent, self.approval, self.answer.verdict, self.spec
         unit_loss, phi, next_payment = self._loss()
         loss = self.q * unit_loss
@@ -2230,6 +2250,12 @@ class _ProtectionCheck(_Check):
         self._fences(phi, next_payment)
 
 
+class _MinimumCheck(_Check):
+    """Independent query context; ordinary executable verification stays default."""
+
+    minimum_query = True
+
+
 def verify_approval(
     intent: TradeIntent,
     inputs: RiskInputs,
@@ -2255,6 +2281,35 @@ def verify_approval(
             _ProtectionCheck(intent, inputs, limits, state, derived, policy, answer).run()
         else:
             _Check(intent, inputs, limits, state, derived, policy, answer).run()
+    except (ArithmeticError, ValueError, TypeError, KeyError, AttributeError, StopIteration):
+        return False
+    return True
+
+
+def verify_minimum_approval(
+    intent: TradeIntent,
+    inputs: RiskInputs,
+    limits: RiskLimitSet,
+    state: RiskState,
+    derived: DerivedInputs,
+    policy: EvaluationPolicy,
+    answer: GateAnswer,
+) -> bool:
+    """Independently check an internal minimum-query candidate; not commit authority.
+
+    The caller must strip the candidate before returning a feasibility preview.
+    Ordinary executable verification deliberately retains original-request budgets.
+    """
+    try:
+        if intent.action not in {IntentAction.ENTER_LONG, IntentAction.ENTER_SHORT}:
+            return False
+        if answer.verdict.effect is not IntentEffect.RISK_INCREASING:
+            return False
+        inputs = inputs.canonical_snapshot()
+        _RawGates(intent, inputs, limits, policy).run()
+        report = _known(answer.verdict.gates)
+        _require(report.open and not report.codes and answer.protection_approval is None)
+        _MinimumCheck(intent, inputs, limits, state, derived, policy, answer).run()
     except (ArithmeticError, ValueError, TypeError, KeyError, AttributeError, StopIteration):
         return False
     return True

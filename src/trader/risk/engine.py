@@ -20,15 +20,16 @@ from trader_domain.risk_evaluate import (
     EvaluationPolicy,
     classify_effect,
     evaluate,
+    evaluate_minimum,
 )
 from trader_domain.risk_inputs import RiskInputs
-from trader_domain.risk_intent import IntentEffect, RiskBook, TradeIntent
+from trader_domain.risk_intent import IntentAction, IntentEffect, RiskBook, TradeIntent
 from trader_domain.risk_limits import RiskLimitSet
 from trader_domain.risk_ports import GateAnswer
 from trader_domain.risk_records import content_hash
 from trader_domain.risk_reservations import reservation_views
 from trader_domain.risk_state import RiskState
-from trader_domain.risk_verdict import GateReport, RiskVerdict, VerdictDecision
+from trader_domain.risk_verdict import FeasibilityAnswer, GateReport, RiskVerdict, VerdictDecision
 from trader_domain.venues import venue_of
 
 
@@ -155,13 +156,21 @@ def _derived(packet: PreviewPacket, inputs: RiskInputs) -> DerivedInputs | None:
 
 
 class RiskEngine:
-    """Preview facade only; evaluate/recheck/feasibility are not delivered here."""
+    """Historical dry-run/minimum previews; executable evaluate/recheck are not delivered."""
 
     def __init__(self, repository: MemoryRiskRepository, source: PreviewSource) -> None:
         self._repository = repository
         self._source = source
 
     async def dry_run(self, intent: TradeIntent) -> GateAnswer:
+        """Judge the original request without effects or an executable payload."""
+        return await self._preview(intent)
+
+    async def feasibility(self, intent: TradeIntent) -> FeasibilityAnswer:
+        """Check an ENTER opportunity at its exchange minimum, without effects."""
+        return FeasibilityAnswer.of((await self._preview(intent, minimum_query=True)).verdict)
+
+    async def _preview(self, intent: TradeIntent, *, minimum_query: bool = False) -> GateAnswer:
         """Read one coherent view, preserving minimal reductions and cancellation.
 
         Call with a schema-valid exact TradeIntent. A provider sees separate
@@ -175,6 +184,11 @@ class RiskEngine:
             # PriceText requires strings; this proven copier roundtrips canonical
             # JSON and verifies exact native shape instead of bypassing validation.
             original = _model(TradeIntent, intent)
+            if minimum_query and original.action not in {
+                IntentAction.ENTER_LONG,
+                IntentAction.ENTER_SHORT,
+            }:
+                return _fault(original, "minimum-action")
             request_hash = content_hash(original)
             repository = self._repository
             stage = "snapshot"
@@ -230,9 +244,20 @@ class RiskEngine:
                 stage = "evaluation"
                 # Stage B verifies its internal candidate, then strips it. Do
                 # not call verify_approval on the resulting public dry-run.
-                answer = evaluate(
-                    original, inputs, limits, state, _derived(packet, inputs), policy, prior=None
-                )
+                if minimum_query:
+                    answer = evaluate_minimum(
+                        original, inputs, limits, state, _derived(packet, inputs), policy
+                    )
+                else:
+                    answer = evaluate(
+                        original,
+                        inputs,
+                        limits,
+                        state,
+                        _derived(packet, inputs),
+                        policy,
+                        prior=None,
+                    )
             stage = "result"
             result = _public(answer)
             _require(repository._capture_root() is root)  # noqa: SLF001

@@ -7,7 +7,7 @@ hand-written statistics are replaced before any positive decision is evaluated.
 
 import socket
 import time
-from collections.abc import Mapping
+from collections.abc import Iterator, Mapping
 from dataclasses import dataclass, replace
 from decimal import Decimal
 from pathlib import Path
@@ -23,7 +23,7 @@ from trader.risk import stage_a
 from trader.risk.stage_a import StageACapture, capture_stage_a_from_context
 from trader_domain.candles import Candle, CandleKind, CandleSource, Timeframe
 from trader_domain.clock import SystemClock
-from trader_domain.contract_family import ContractFamily
+from trader_domain.contract_family import ContractFamily, ContractVenue
 from trader_domain.risk_evaluate import DerivedInputs, derive_inputs, evaluate
 from trader_domain.risk_inputs import SeriesCompleteness
 from trader_domain.risk_intent import IntentEffect
@@ -719,3 +719,126 @@ def test_actual_derivation_once_and_no_hidden_clock_file_or_network_reads(
     assert calls[0] == original.series
     assert calls[0] is not original.series
     assert capture.series == original.series
+
+
+def _mapped_original(
+    original: _Fixture,
+) -> tuple[_Fixture, dict[InstrumentKey, InstrumentKey]]:
+    """An actual new context whose extra instrument consumes reference volatility."""
+    reference = original.series[0].key
+    target = InstrumentKey(ContractVenue.COIN_M, "BTCUSD_PERP")
+    bars = dict(original.decision_bars)
+    bars[target] = _bars(
+        target.symbol, Timeframe.H1, _DECISION_BARS, D(100), original.bar_clock.exchange_now_ms
+    )
+    links = {target: reference}
+    actual = derive_inputs(
+        original.series,
+        decision_bars=bars,
+        timeframe=Timeframe.H1,
+        clock=original.bar_clock,
+        method=original.case[5].method,
+        instrument_references=links,
+    )
+    case = (*original.case[:4], actual, original.case[5])
+    return _seal(case, original.series, bars, original.bar_clock), links
+
+
+def test_mapped_actual_instrument_and_reference_originals_match_the_complete_context(
+    original: _Fixture,
+) -> None:
+    mapped, links = _mapped_original(original)
+    capture = _capture(mapped, instrument_references=links)
+    assert capture.instrument_references == tuple(links.items())
+    assert capture.context_hash == mapped.context.context_hash
+    assert capture.record_bytes == mapped.record_bytes
+    target, reference = next(iter(links.items()))
+    actual = mapped.case[4].instrument(target)
+    source = mapped.case[4].instrument(reference)
+    assert actual is not None
+    assert source is not None
+    assert actual.volatility == source.volatility
+    assert any(row.key == target for row in capture.decision_bars)
+    # The old reference-only call cannot authenticate a context with an extra row.
+    with pytest.raises(ValueError, match="complete stored derived inputs"):
+        _capture(mapped)
+
+
+def test_mapped_capture_retains_none_empty_identity_and_supplied_iteration_order(
+    original: _Fixture,
+) -> None:
+    assert _capture(original).instrument_references is None
+    assert _capture(original, instrument_references={}).instrument_references == ()
+    identities = {item.key: item.key for item in reversed(original.series)}
+    retained = _capture(original, instrument_references=identities)
+    assert retained.instrument_references == tuple(identities.items())
+    assert retained.context_bytes == original.context.to_bytes()
+    assert retained.context_hash == original.context.context_hash
+
+
+def test_wrong_mapped_reference_cannot_hide_behind_similar_derived_numbers(
+    original: _Fixture,
+) -> None:
+    mapped, links = _mapped_original(original)
+    target = next(iter(links))
+    wrong = {target: original.series[1].key}
+    with pytest.raises(ValueError, match="complete stored derived inputs"):
+        _capture(mapped, instrument_references=wrong)
+
+
+def test_mapped_capture_owns_each_key_and_preserves_two_independent_results(
+    original: _Fixture,
+) -> None:
+    mapped, actual_links = _mapped_original(original)
+    target, reference = next(iter(actual_links.items()))
+    caller_target, caller_reference = replace(target), replace(reference)
+    caller = {caller_target: caller_reference}
+    first = _capture(mapped, instrument_references=caller)
+    second = _capture(mapped, instrument_references=caller)
+    caller.clear()
+    object.__setattr__(caller_target, "symbol", "CHANGEDUSDT")
+    object.__setattr__(caller_reference, "symbol", "CHANGEDUSDT")
+    assert first.instrument_references == tuple(actual_links.items())
+    assert second.instrument_references == tuple(actual_links.items())
+    assert first.instrument_references is not None
+    object.__setattr__(first.instrument_references[0][0], "symbol", "FIRSTUSDT")
+    assert second.instrument_references == tuple(actual_links.items())
+    assert mapped.series[0].key == reference
+
+
+class _RepeatedReferences(Mapping[InstrumentKey, InstrumentKey]):
+    def __init__(self, values: Mapping[InstrumentKey, InstrumentKey]) -> None:
+        self._values = values
+
+    def __getitem__(self, key: InstrumentKey) -> InstrumentKey:
+        return self._values[key]
+
+    def __iter__(self) -> Iterator[InstrumentKey]:
+        return iter((*self._values, next(iter(self._values))))
+
+    def __len__(self) -> int:
+        return len(self._values) + 1
+
+
+def test_original_duplicate_instrument_associations_refuse_before_keyed_normalization(
+    original: _Fixture,
+) -> None:
+    mapped, links = _mapped_original(original)
+    with pytest.raises(ValueError, match="repeat an actual instrument"):
+        _capture(mapped, instrument_references=_RepeatedReferences(links))
+
+
+@pytest.mark.parametrize("fault", ["segment", "symbol", "missing-reference"])
+def test_mapped_capture_does_not_repair_forged_original_key_fields(
+    original: _Fixture, fault: str
+) -> None:
+    mapped, links = _mapped_original(original)
+    target, reference = (replace(key) for key in next(iter(links.items())))
+    if fault == "segment":
+        object.__setattr__(reference, "segment", reference.segment.value)
+    elif fault == "symbol":
+        object.__delattr__(reference, "symbol")
+    else:
+        reference = InstrumentKey(ContractVenue.USD_M, "MISSINGUSDT")
+    with pytest.raises(ValueError, match=r"."):
+        _capture(mapped, instrument_references={target: reference})

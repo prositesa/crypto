@@ -65,6 +65,47 @@ commit. History stays in git; this file says only what is true now.
 
 ## Now (2026-10-19; Codex laptop sequential continuation; earlier context preserved below)
 
+- 2026-10-21 SAME Codex01a15df5/win-naji, V3 verified locally / ROUTER STILL NOT ACCEPTED.
+  Actual current-status answer to user: historical direct model replies only Claude,
+  agy/Gemini and Grok; six executable clients are stat-confirmed, no fresh account/model
+  canary and no current100percent assertion. DeepSeek remains unaccepted, no account use.
+  V3b3e9398a/tests9cbf105c extends only fixed public staged-wheel mode + safe phases;
+  all35previous tests AST-exact +6staged controls. Source peer52ea080d, Linux41/41PASS
+  no skips4.449s/18.79outer, actual CLI install-staged+check-installed PASS50.904s on
+  immutable ARM64 image/networknone/HOMEunchanged/no downloader injection, rawpeerfb6154ba.
+  First actual CLI harness run1 failed BEFOREvendor due wrong default-home assertion;
+  retained, run2 only assertion/tmpfs corrected to /home/tester. Root adoption first
+  helper rejected a mismatched review-status spelling before writes; corrected helper,
+  actual root v3 then adopted exact. Restricted Windows pre-copy temp setup/cleanup
+  failed70errors/6skip (bounded truncated observation retained); identical authorized
+  normal-filesystem validation passed41(35+6POSIXskip)1.560s. No oracle/limit relaxation.
+  Two-entry manifest3813e75b: small script first ready-check, exact97MBofficialwheel
+  second install-staged; common artifact/source hash+suite precheck. Peer6429ea03 confirms
+  original12entries/nonentrysettings unchanged (formatCRLF->LF explicitly not raw identity).
+  Actual staged-selected attempt1 copiedwheel but after saw generic installer absent;
+  later readback found exactb3script but no accepted prefix. Cause unproved. Versioned
+  v3 destination changes ONLY4manifest leaves/name+dst+twoafter refs,34111e18/peercdc88db9.
+  Actual staged-selected attempt2 blocked by live watch lock. Watch207 deployedgeneric
+  script, wheel after DeadlineExpired phasewheel-acquire; watch208 deployedv3script,
+  wheel after DeadlineExpired phasewheel-extract. Both generic wheel rollbacks; latest
+  direct readback20:14:51 verifies deployedv3scriptSHA but InstallError at initialprefix
+  readback0.001s. No full install/current model success. Public1MiBdd later found staged
+  archive absent after rollback; it is not a disk-speed measurement. Causes beyond the
+  observed install phases remain UNPROVED; no process killed/root forwarding changed.
+  Withdrawn ONLY own two new entries again, restoring original manifest5801a9aa bytes.
+  Existing tools/accounts and versioned diagnostic scripts left untouched.
+  NEXT v4 cache candidate/review: bounded asynchronous INSTALLATION job, launched ONLY
+  by normal sync deploy after; launch acknowledgment is NOT install success. Fixed owned
+  private ~/ai-setup job directory, versioned install_verified_dsh_v4.py, exact vendor
+  bytes and existing transaction. Observed short90s INSTALL budget is replaced ONLY for
+  explicit background worker by900s install then normal90s independent check (sequential
+  alarms); ordinary modes/child15+20/output/isolation/risk/store/product limits unchanged.
+  Preserve partial install if latercheckfails, UNKNOWN on unprovedworker/no terminal,
+  no duplicate job/blind stale takeover. Need meaningful new job tests, immutable Linux,
+  actual sterile ARM64 job+status/terminal proof, source+raw reviews, then twoentry deploy
+  with --start-staged-install, bounded read-only status polling and actual VERIFIED
+  terminal receipt. Keep all prior failures; no account/model call or production enable.
+
 - 2026-10-21 Codex01a15df5/win-naji, actual router INSTALL NOT ACCEPTED / bounded follow-up.
   Selected deploy attempts1/2 never acquired background pythonw sync lock. Pure readback
   first confirmed deployed installer absent. Watch rounds199/200 independently attempted

@@ -250,7 +250,13 @@ class RiskEngine:
                     )
                 else:
                     answer = evaluate(
-                        original, inputs, limits, state, _derived(packet, inputs), policy, prior=None
+                        original,
+                        inputs,
+                        limits,
+                        state,
+                        _derived(packet, inputs),
+                        policy,
+                        prior=None,
                     )
             stage = "result"
             result = _public(answer)

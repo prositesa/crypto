@@ -2304,9 +2304,7 @@ def verify_minimum_approval(
         _RawGates(intent, inputs, limits, policy).run()
         report = _known(answer.verdict.gates)
         _require(report.open and not report.codes and answer.protection_approval is None)
-        _Check(
-            intent, inputs, limits, state, derived, policy, answer, minimum_query=True
-        ).run()
+        _Check(intent, inputs, limits, state, derived, policy, answer, minimum_query=True).run()
     except (ArithmeticError, ValueError, TypeError, KeyError, AttributeError, StopIteration):
         return False
     return True

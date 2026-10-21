@@ -732,8 +732,12 @@ def evaluate_minimum(
         if intent.action not in {IntentAction.ENTER_LONG, IntentAction.ENTER_SHORT}:
             answer = GateAnswer(
                 verdict=_verdict(
-                    intent, inputs, limits, effect=IntentEffect.RISK_INCREASING,
-                    codes=(RiskCode.CALC_FAILURE,), policy=policy,
+                    intent,
+                    inputs,
+                    limits,
+                    effect=IntentEffect.RISK_INCREASING,
+                    codes=(RiskCode.CALC_FAILURE,),
+                    policy=policy,
                 ),
                 approval=None,
             )
@@ -742,11 +746,13 @@ def evaluate_minimum(
                 intent, inputs, limits, state, derived, policy, prior=None, minimum_query=True
             )
     return GateAnswer(
-        verdict=RiskVerdict.model_validate({
-            **answer.verdict.model_dump(exclude_computed_fields=True),
-            "dry_run": True,
-            "reservation_id": None,
-        }),
+        verdict=RiskVerdict.model_validate(
+            {
+                **answer.verdict.model_dump(exclude_computed_fields=True),
+                "dry_run": True,
+                "reservation_id": None,
+            }
+        ),
         approval=None,
         protection_approval=None,
     )
@@ -2792,15 +2798,20 @@ class _EntryCase:
         self.request_quantity = quantity
         family = self.limits.family_limits(spec.family)
         top = min(
-            self.limits.max_leverage, family.max_leverage, self.bound.max_leverage,
-            self.intent.leverage_request or self.limits.max_leverage, 50,
+            self.limits.max_leverage,
+            family.max_leverage,
+            self.bound.max_leverage,
+            self.intent.leverage_request or self.limits.max_leverage,
+            50,
         )
         failure = RiskCode.SIZE_BELOW_MINIMUM
         for leverage in range(1, top + 1):
             try:
                 caps, _, _ = self._caps(leverage, point_quantity=quantity)
                 self._fences(quantity, leverage)
-                sized = _Sized(quantity, leverage, *self._liquidation(quantity, leverage), caps, None)
+                sized = _Sized(
+                    quantity, leverage, *self._liquidation(quantity, leverage), caps, None
+                )
                 self._check_minimum(sized)
             except _RefusedError as error:
                 failure = error.code

@@ -26,6 +26,8 @@ files=['official-wheel-receipt.json','router-readonly-facts.json',
        'account-effective-config.stdout.txt','account-effective-config.stderr.txt',
        'account-signed-out.stdout.txt','account-signed-out.stderr.txt',
        'account-signed-out-run0002.stdout.txt','account-signed-out-run0002.stderr.txt',
+       'offline-account-profile-v2.yml','account-effective-config-v2.stdout.txt',
+       'account-effective-config-v2.stderr.txt','account-effective-config-v2-receipt.json',
        'independent-offline-arm64-review-01a15df5.json']
 report={
  'schema':'dsh-account-router-feasibility-bounded-v1','date':'2026-10-21',
@@ -35,6 +37,8 @@ report={
              'local_offline_emulated_version_help_config':'PASS',
              'local_account_profile_signed_out_refusal':'ACCOUNT_SIGN_IN_REQUIRED',
              'first_account_probe':'INFRA ENOENT pkg cache; preserved, not auth proof',
+             'original_overlay_warning':'nonexistent session-title-first-prompt-llm row; retained, not auxiliary-model isolation proof',
+             'final_static_overlay':'v2 corrects only session-title-llm ID; effective dump exit0/stderr empty; 17 tool-prefix rows disabled; runtime schemas still unproven',
              'router_arch':'aarch64','router_os':'Debian13','router_glibc':'2.41',
              'router_dsh_known_bin_exists':False,
              'router_ssh_forwarding':'DisableForwarding yes; AllowTcpForwarding no',
@@ -84,6 +88,9 @@ def handoff(data,nl):
   Explicit account profile/offline run0002 reaches ACCOUNT_SIGN_IN_REQUIRED, exit1,
   no tool_call. Original run0001 is INFRA ENOENT vendor pkg cache, retained; only temporary
   cache mount changed, no HOME/vendor patch. This is not authenticated model success.
+  Original overlay's nonexistent title row warning retained; separate v2 fixes ONLY the
+  actual session-title-llm id. Effective v2 dump0/empty stderr,17tool-prefix rows disabled;
+  no repeated model task and no full runtime-tool/auxiliary-model isolation claim.
   Actual read-only trader-vps facts: aarch64/Debian13/glibc2.41; dsh known binary absent;
   SSH DisableForwarding yes/AllowTcpForwarding no blocks documented loopback-browser login.
   Later inventory hit85s then banner timeout; cause unknown, no reset/restart or deployment.

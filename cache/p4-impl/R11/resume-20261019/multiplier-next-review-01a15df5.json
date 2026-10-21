@@ -1,0 +1,75 @@
+{
+  "review": "R11 downstream CoinMappingFacts multiplier and identity review",
+  "reviewer": "Codex subagent multiplier_review, session 01a15df5-6257-7fc3-afe6-b80353d44d12",
+  "date": "2026-10-21",
+  "scope": "Read-only review; no tracked source/test edits, tests, branch, deploy, exchange, or account action.",
+  "source_sha256_before_repair": {
+    "src/trader_domain/risk_book.py": "b4491f117b53b0ea19cc1331c521201262464348a99305adb7540208ed5aaa2c",
+    "src/trader_domain/risk_evaluate.py": "3e940e8509793201eb052db1a502a072fda1aa8f0729309aa15e78548ce294dc",
+    "src/trader_domain/risk_inputs.py": "0b5e2830522bff71186a935764773d39ad2736218f3c3e885d69a40066284bcb",
+    "src/trader_domain/coin_map.py": "e0ba3885b8035b5c8b2ac9e17bf6dadbcd9749eb6cadca2a0722b507734db214"
+  },
+  "finding": {
+    "severity": "P1 future admission completeness and identity correctness; no current live-action claim",
+    "summary": "The entry gates authenticate CoinMappingFacts, but book economics and the independent approval verifier still use raw InstrumentRiskSpec.base_asset as the underlying identity.",
+    "concrete_example": "The captured Binance 1000SHIBUSDT has base_asset 1000SHIB; native CoinMap maps it to coin SHIB with multiplier 1000. Native Stage A emits correlation/scenario/stress terms for SHIB. candidate_unit and book_exposures look up 1000SHIB and fail STATS_UNAVAILABLE rather than use the original SHIB history. Duplicating raw and canonical coin histories to bypass this would split underlying-cap accounting and is not an acceptable repair.",
+    "source_locations_before_repair": [
+      "src/trader_domain/risk_inputs.py:330-346: mapping projection and required MATCHED fields",
+      "src/trader_domain/risk_evaluate.py:903-919: mapping freshness/match gate",
+      "src/trader_domain/risk_book.py:295-311: raw base_asset index table, with no multiplier normalization",
+      "src/trader_domain/risk_book.py:695: raw underlying in existing position/working/reservation rows",
+      "src/trader_domain/risk_book.py:932: raw underlying in candidate row",
+      "src/trader_domain/risk_evaluate.py:2023: raw collateral-price lookup",
+      "src/trader_domain/risk_evaluate.py:2225: raw collateral identity match",
+      "src/trader_domain/risk_evaluate.py:2243: raw CVaR candidate identity",
+      "src/trader_domain/risk_verify.py:614-616,671,694,697,1167-1168,1209,1232,1234,1548: independent verifier repeats raw identity assumption"
+    ],
+    "existing_test_evidence": [
+      "tests/unit/venues/test_coin_map.py:722-729 confirms 7 native 1000SHIB units become 7000 SHIB and separate OKX contract-value units",
+      "tests/unit/risk/engine_support.py:212-229 creates fixture-only identity mappings (coin==base_asset,multiplier==1); it therefore does not cover this defect",
+      "tests/unit/risk/test_book.py:381-417 covers one BTC bucket across listings with equal raw base names, not differing multiplier names",
+      "tests/unit/risk/test_verify_independence.py:419 checks no risk-calculation imports in the verifier"
+    ]
+  },
+  "unit_math_that_is_already_justified": {
+    "rule": "Preserve venue-native quantity and own instrument price. USD notional is q*p for BASE, q*CS for inverse, q*CV*p for linear contracts. Multiplier changes identity and per-coin index price, not this USD notional.",
+    "oracle": "7 * 0.005129 == 7000 * 0.000005129 == 0.035903 USD; multiplying the native notional by 1000 a second time is wrong.",
+    "source": "src/trader_domain/risk_book.py:633-642; src/trader_domain/risk_evaluate.py:1571-1581,1752-1763; src/trader_domain/coin_map.py:757-785"
+  },
+  "minimum_repair": {
+    "tracked_source_paths": [
+      "src/trader_domain/risk_book.py",
+      "src/trader_domain/risk_evaluate.py",
+      "src/trader_domain/risk_verify.py"
+    ],
+    "tracked_test_paths": [
+      "tests/unit/risk/test_book.py",
+      "tests/unit/risk/test_engine_book_caps.py",
+      "tests/unit/risk/test_verify_independence.py"
+    ],
+    "contract": [
+      "Resolve protected book/evaluate identities using exact InstrumentKey and the actual CoinMappingFacts; never parse raw symbols or overwrite native InstrumentRiskSpec.base_asset.",
+      "Retain explicitly legacy no-mapping book callers; if the mapping collection is nonempty, a consumed missing/unmatched/conflicting mapping has no raw-base fallback.",
+      "Use mapped coin for stress/cluster/underlying/CVaR/collateral matching, while preserving native q, price, stop and contract-value arithmetic.",
+      "Normalize a pricing instrument's own index by its confirmed multiplier before keying the price under the canonical coin.",
+      "Unused unmapped market universe rows should not make every book fail; skip unusable pricing sources and fail when a consumed coin asset has no valid canonical price source.",
+      "Keep exact Fraction or explicit Decimal context arithmetic; the original closed multiplier grammar is 1 or powers 10 through 1000000.",
+      "Independently reconstruct mapping/index semantics in risk_verify; do not share a risk_book calculation helper with the verifier."
+    ],
+    "meaningful_tests": [
+      "Matched wrapped BASE and unwrapped CONTRACT_LINEAR listings form one canonical SHIB underlying bucket for position, working-entry, reservation, candidate, stress and CVaR accounting.",
+      "Metamorphic equivalent native units produce equal USD notional/stop loss/exposure and native order quantity is not multiplied again.",
+      "Per-coin collateral valuation uses index/multiplier and freshest/lower-tie selection only after normalization.",
+      "Partial/nonmatched/conflicting mapping is rejected without raw fallback; legacy entirely-unmapped book callers retain documented behavior.",
+      "Wrapped aggregate-cap boundary still clips using combined same-coin exposure; one-grid-step over the boundary is rejected independently after resealing.",
+      "Verifier approves a valid wrapped case and rejects an economically oversized or mapping-tampered resealed case without importing core risk calculations."
+    ]
+  },
+  "original_design": [
+    ".cache/mv-design/PLAN.md:156: one bet per underlying across venues",
+    ".cache/mv-design/PLAN.md:261-273: native quantity units, coin identity and reference identity are distinct",
+    ".cache/mv-design/PLAN.md:956-962: confirmed multipliers only, alias splits can under-count exposure, names do not decide alone",
+    "src/trader_domain/coin_map.py:652-659: exact allowed multiplier grammar"
+  ],
+  "execution_note": "Default sandbox exec and node_repl failed with MXC CreateProcessSecurityEnvironment HRESULT 0x80070020. Read-only escalated exec succeeded. A temporary read of pinned GitHub commit 21ccbcd5 was used while the local launcher was unavailable; all reported locations and pre-repair SHA256 were subsequently read locally. No test was run and no GREEN conclusion is claimed."
+}

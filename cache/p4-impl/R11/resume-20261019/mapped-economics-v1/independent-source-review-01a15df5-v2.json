@@ -1,0 +1,33 @@
+{
+  "schema": "same-r11-mapped-economics-independent-source-review-v2",
+  "author": "/root/r11_next_review",
+  "status": "ACTUAL_SOURCE_V2_REVIEW_CLOSED_RUNTIME_TEST_PROOF_SEPARATE",
+  "tracked_source_edits": 0,
+  "tests_run": 0,
+  "actual_source_sha256": {
+    "src/trader_domain/risk_book.py": "f1d9a08a80f2911efdf41fd7c864e78d082fe2c3a77577f6b1e210ed4cbc2527",
+    "src/trader_domain/risk_evaluate.py": "161374ad58389bb9120c41c082c7069d41e8ed0dd947f20121c8adccd0faf03e",
+    "src/trader_domain/risk_verify.py": "b30c99578e5d50aa8df7a91d9446324ffae82ed2043488bc22224e9efd21676b"
+  },
+  "MAP-AGE-01": {
+    "status": "CLOSED_AT_SOURCE_FOR_EXECUTABLE_ENTRY",
+    "evaluator": "risk_evaluate.py904-934 expands mapping-only keys to original candidate/held keys plus working entries, retained reservations, and exact selected canonical index source for each nonstable pool asset. It applies unchanged GatePolicy.instrument_max_age_ns to original mapping.as_of_ms. Existing quality/depth key set is unchanged.",
+    "verifier": "risk_verify.py237-270 independently selects exact source with original index Fraction divided by original multiplier, same freshness/tie ordering and grammar/inverse eligibility, and calls its own original _mapping. It imports neither book helper nor evaluator selector.",
+    "price_selection": "risk_book.py326-361 shares a single internal selection algorithm for returned CoinPrice and selected InstrumentKey, so evaluator verifies the map of the price it actually consumes. Full actual inputs are canonicalized before increasing evaluation/verification; no refreshed timestamp or new age is introduced.",
+    "pure_api": "Pure book_exposures/equity_for_sizing still have no mapping-age policy argument and intentionally do not certify raw gate freshness. Runtime tests must exercise executable evaluator/verifier for MAP-AGE-01 rather than expect these pure helpers to raise BookError solely on map age."
+  },
+  "identity_and_units_audit": [
+    "All actual raw base_asset occurrences remaining in the three changed sources reduce to risk_book.py299 legacy empty-mapping standalone fallback. Increasing raw gates require actual maps and cannot use this compatibility path as permission.",
+    "Held/working/reservation row Exposure and candidate Exposure use confirmed canonical identity. Downstream book cap aggregation consumes Exposure.underlying; no stray raw-name stress/cluster/CVaR/collateral same-coin comparison remains in evaluator or verifier.",
+    "Native BASE quantity*own price, CONTRACT_LINEAR quantity*contract_value*own price, inverse contract face, stop-cost and notional/quantity/price rounding arithmetic is unchanged. No multiplier is applied a second time to order dollars.",
+    "Only collateral index currency is normalized: original index divided by confirmed grammar power, retaining original mark time. Book uses held fixed _EXACT Decimal.scaleb; independent verifier uses Fraction division.",
+    "Only original mapper grammar 1 through10^6 is admitted. Inverse multiplier>1 is explicitly unavailable because current settlement formulas do not translate that margin-coin unit. Existing unit1 inverse economics remain unchanged.",
+    "Raw wrapped-token wallet names do not inherit canonical coin-unit pricing. Unsupported/missing/nonmatched unused index sources are skipped; if an actual required asset cannot be priced, original sizing/pool paths fail closed."
+  ],
+  "test_review": {
+    "substantive_fixtures": "Read initial test_mapped_economics.py positive nonflat shared $2500 underlying boundary, exact native-dollar and canonical-index oracles, hostile Decimal context, independent resealed one-step over-cap rejection, legacy empty-map proof and inverse unit1/1000 boundary. No product run was performed by this reviewer.",
+    "required_correction_sent_to_root": "Initial working/reservation/index age tests incorrectly expected pure book BookError. Rewrite them as actual evaluate plus independent verifier fixtures with a genuine positive before mutation; preserve declared policy neutrality. This test correction is separate from source approval.",
+    "acceptance_limit": "No test count, original RED proof, static check or gate acceptance is claimed here. Test owner/root must retain actual raw results, verify current hashes and close runtime coverage."
+  },
+  "remaining_scope": "Native ENTRY/effective18P/FeeSource/complete application engine/durable order lifecycle remain incomplete; this source review only closes the mapped-economics correction. No tracked file mutation, router deployment, LIVE/account/mail action or test run by this reviewer."
+}

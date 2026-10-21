@@ -1,0 +1,46 @@
+{
+  "status": "CLEAR_OPAQUE_AUTHENTICATED_PRIMITIVE_CACHE_ONLY",
+  "packet_sha256": "5b73876c11fe741d08f00bc34e72f83fbb96f3a6ece65356255c0c43838ac765",
+  "source_sha256": "32f1a87a4b3c07462907b8f48b0855dc3b283507a940f7fac6998bbfe108f63d",
+  "source30_exact_base27_raw_exact_old_errors_ast_plus2": true,
+  "old19_test_functions_covering72_cases_and_old_module_except_seal_body_ast_exact": true,
+  "evidence_pins_checked": 208,
+  "history_pins_checked": 14,
+  "runtime": [
+    {
+      "machine": "x86_64",
+      "leg": "A",
+      "cases": 73
+    },
+    {
+      "machine": "x86_64",
+      "leg": "B",
+      "cases": 73
+    },
+    {
+      "machine": "aarch64",
+      "leg": "A",
+      "cases": 73
+    },
+    {
+      "machine": "aarch64",
+      "leg": "B",
+      "cases": 73
+    }
+  ],
+  "statics3_all0": true,
+  "fresh_functional_mutants": [
+    "E01-seal-AAD",
+    "E02-open-AAD",
+    "E03-authentication-bypass",
+    "E04-physical-tag-cap",
+    "E05-header-nonce",
+    "E06-key-id-routing",
+    "E07-foreign-context",
+    "E08-nonce-source-once",
+    "E09-exact-old8d7-callback-donation"
+  ],
+  "literal110_byte_golden_sha256": "5c9b81dcfdc3594f4750fbe2221fecc73c000c92ea7667d620c02952cee50504",
+  "source_review": "Read complete module and all tests. Seal retains validated immutable key id and native AEAD owner before external nonce callback, uses held references and clears them in finally. Physical cap includes header and tag before callback. Original parser precedence preserved; native candidate tuple and native Subkeys validated before authentication, full original header as AAD, body including tag authenticated, fixed safe refusals outside foreign handlers. Exact old source causally fails new donor-called regression; no production imports or tests repeated in this audit.",
+  "limits": "Opaque bytes only, cache only. Golden uses independently derived HMAC/header but same AESGCM backend. No nonce uniqueness, secure wiping of immutable/library copies, JSON/index/entry schema, signing authority, file I/O, atomic writer, rotation, runtime, mail, actual grants/MANIFEST adoption or full SI3 acceptance. Pydantic/TW2 and old fileformat-only placement/grants remain unresolved."
+}

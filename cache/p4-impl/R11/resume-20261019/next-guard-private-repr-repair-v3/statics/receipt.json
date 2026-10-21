@@ -1,0 +1,118 @@
+{
+  "schema": "cache-private-repr-statics-v3",
+  "inputs": [
+    {
+      "path": "src/trader/risk/paper_config.py",
+      "before": {
+        "path": "C:/Users/NSDAA/CRYPTO/.cache/p4-impl/R11/resume-20261019/next-guard-private-repr-repair-v3/before/src/trader/risk/paper_config.py",
+        "bytes": 65890,
+        "sha256": "fd60abb879c9ccc9c2d847d4288c344e9ddd836b30653718c07afce61597e4cb"
+      },
+      "candidate": {
+        "path": "C:/Users/NSDAA/CRYPTO/.cache/p4-impl/R11/resume-20261019/next-guard-private-repr-repair-v3/candidate/src/trader/risk/paper_config.py",
+        "bytes": 65914,
+        "sha256": "861667cff9bb44c36bdfec56f1039972f95d7879520dc84589634c066636d911"
+      }
+    },
+    {
+      "path": "src/trader/risk/paper_guard.py",
+      "before": {
+        "path": "C:/Users/NSDAA/CRYPTO/.cache/p4-impl/R11/resume-20261019/next-guard-private-repr-repair-v3/before/src/trader/risk/paper_guard.py",
+        "bytes": 63826,
+        "sha256": "f947ac6eb67f678a5bab863cd25eab9f1798bb4c8726c697b3cf1c248179fd36"
+      },
+      "candidate": {
+        "path": "C:/Users/NSDAA/CRYPTO/.cache/p4-impl/R11/resume-20261019/next-guard-private-repr-repair-v3/candidate/src/trader/risk/paper_guard.py",
+        "bytes": 63850,
+        "sha256": "54d1c915b887c8adf8b953cf49f0d9014abcef9d1c592c0c03dbb3cda015e3ec"
+      }
+    },
+    {
+      "path": "tests/unit/risk/test_paper_guard_source.py",
+      "before": {
+        "path": "C:/Users/NSDAA/CRYPTO/.cache/p4-impl/R11/resume-20261019/next-guard-private-repr-repair-v3/before/tests/unit/risk/test_paper_guard_source.py",
+        "bytes": 13150,
+        "sha256": "910e0d826a4f17a57bd895ff2a1537c524c63c053610e4dc39c1f5cff5b696c7"
+      },
+      "candidate": {
+        "path": "C:/Users/NSDAA/CRYPTO/.cache/p4-impl/R11/resume-20261019/next-guard-private-repr-repair-v3/candidate/tests/unit/risk/test_paper_guard_source.py",
+        "bytes": 14976,
+        "sha256": "9b580a750c52ae1c76baa927b3a01755c5a3f3a89e2f7585e84b11ec025965fd"
+      }
+    }
+  ],
+  "checks": [
+    {
+      "path": "tests/unit/risk/test_paper_guard_source.py",
+      "mode": "check",
+      "exitCode": 0,
+      "stdout": "[]",
+      "stderr": "",
+      "args": [
+        "-I",
+        "-m",
+        "ruff",
+        "check",
+        "--output-format",
+        "json",
+        "--config",
+        "C:/Users/NSDAA/CRYPTO/pyproject.toml",
+        "--stdin-filename",
+        "C:/Users/NSDAA/CRYPTO/tests/unit/risk/test_paper_guard_source.py",
+        "-"
+      ]
+    },
+    {
+      "path": "tests/unit/risk/test_paper_guard_source.py",
+      "mode": "format",
+      "exitCode": 0,
+      "stdout": "",
+      "stderr": "",
+      "args": [
+        "-I",
+        "-m",
+        "ruff",
+        "format",
+        "--check",
+        "--config",
+        "C:/Users/NSDAA/CRYPTO/pyproject.toml",
+        "--stdin-filename",
+        "C:/Users/NSDAA/CRYPTO/tests/unit/risk/test_paper_guard_source.py",
+        "-"
+      ]
+    }
+  ],
+  "mypy": {
+    "exitCode": 0,
+    "stdout": "Success: no issues found in 3 source files\r\n",
+    "stderr": "",
+    "args": [
+      "-I",
+      "-m",
+      "mypy",
+      "--strict",
+      "--follow-imports=silent",
+      "--no-incremental",
+      "--cache-dir",
+      "C:/Users/NSDAA/CRYPTO/.cache/p4-impl/R11/resume-20261019/next-guard-private-repr-repair-v3/mypy-cache",
+      "--shadow-file",
+      "C:/Users/NSDAA/CRYPTO/src/trader/risk/paper_config.py",
+      "C:/Users/NSDAA/CRYPTO/.cache/p4-impl/R11/resume-20261019/next-guard-private-repr-repair-v3/candidate/src/trader/risk/paper_config.py",
+      "--shadow-file",
+      "C:/Users/NSDAA/CRYPTO/src/trader/risk/paper_guard.py",
+      "C:/Users/NSDAA/CRYPTO/.cache/p4-impl/R11/resume-20261019/next-guard-private-repr-repair-v3/candidate/src/trader/risk/paper_guard.py",
+      "--shadow-file",
+      "C:/Users/NSDAA/CRYPTO/tests/unit/risk/test_paper_guard_source.py",
+      "C:/Users/NSDAA/CRYPTO/.cache/p4-impl/R11/resume-20261019/next-guard-private-repr-repair-v3/candidate/tests/unit/risk/test_paper_guard_source.py",
+      "src/trader/risk/paper_config.py",
+      "src/trader/risk/paper_guard.py",
+      "tests/unit/risk/test_paper_guard_source.py"
+    ]
+  },
+  "unchangedSourceTwoRuffAndFormatReusedFrom": {
+    "path": ".cache/p4-impl/R11/resume-20261019/next-guard-private-repr-repair-v2/statics/receipt.json",
+    "bytes": 6019,
+    "sha256": "069154ac3621b4c21e1f9be222b99c3ed5e6452edfb09bbc640639b537aa26d0"
+  },
+  "functionalTestsRun": false
+}

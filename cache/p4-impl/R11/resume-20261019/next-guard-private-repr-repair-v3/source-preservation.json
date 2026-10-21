@@ -1,0 +1,78 @@
+{
+  "schema": "private-repr-source-preservation-v3",
+  "rows": [
+    {
+      "path": "src/trader/risk/paper_config.py",
+      "details": {
+        "only_repr_false_decorators": [
+          "_NativeIdentityLink",
+          "_NativeStorage"
+        ],
+        "normalized_whole_module_ast_exact": true,
+        "field_names_unchanged": {
+          "_NativeIdentityLink": [
+            "storage",
+            "name",
+            "expected"
+          ],
+          "_NativeStorage": [
+            "owner",
+            "kind",
+            "descriptor",
+            "storage"
+          ]
+        },
+        "no_new_load_or_public_dto_fields": true
+      }
+    },
+    {
+      "path": "src/trader/risk/paper_guard.py",
+      "details": {
+        "only_repr_false_decorators": [
+          "_NativeBinding",
+          "_PreparedAssociation"
+        ],
+        "normalized_whole_module_ast_exact": true,
+        "field_names_unchanged": {
+          "_NativeBinding": [
+            "load",
+            "values",
+            "composition",
+            "producer_type",
+            "validator",
+            "descriptor",
+            "producer",
+            "clock",
+            "profile",
+            "links",
+            "storages",
+            "profile_slots"
+          ],
+          "_PreparedAssociation": [
+            "base",
+            "book",
+            "virtual",
+            "configuration",
+            "registration",
+            "binding",
+            "anchor"
+          ]
+        },
+        "no_new_load_or_public_dto_fields": true
+      }
+    },
+    {
+      "path": "tests/unit/risk/test_paper_guard_source.py",
+      "details": {
+        "all_old_bytes_exact_prefix": true,
+        "old_top_level_definitions_source_ast_exact": 9,
+        "added_top_level_definitions": [
+          "test_private_diagnostic_metadata_repr_never_traverses_opaque_payload"
+        ],
+        "old_assertions": 35,
+        "new_assertions": 46
+      }
+    }
+  ],
+  "auditMethod": "stdlib ast+difflib only; no product imports or runtime execution"
+}

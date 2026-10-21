@@ -1,0 +1,20 @@
+--- a/src/trader/risk/paper_guard.py
++++ b/src/trader/risk/paper_guard.py
+@@ -688,7 +688,7 @@
+     cash_holds: object
+ 
+ 
+-@dataclass(frozen=True, slots=True)
++@dataclass(frozen=True, slots=True, repr=False)
+ class _PreparedAssociation:
+     base: _Root
+     book: _Book
+@@ -720,7 +720,7 @@
+     return _GuardUnavailable(PaperGuardUnavailableReason.NOT_ACTIVATED, None)
+ 
+ 
+-@dataclass(frozen=True, slots=True)
++@dataclass(frozen=True, slots=True, repr=False)
+ class _NativeBinding:
+     load: _NativePaperGuardLoad
+     values: tuple[object, ...]

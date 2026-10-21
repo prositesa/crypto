@@ -1,0 +1,39 @@
+{
+ "label": "R11-INITIAL-GUARD",
+ "head": "6902b2c3b7ea236594b9d7c8e9af79af10773b07",
+ "verdict": "GREEN",
+ "findings": [],
+ "started_utc": "2026-10-21T00:59:02.467106+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 110496,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 5.8,
+   "tail": "{\"files\": 949, \"directories\": 113, \"skipped\": 0}",
+   "files": 949,
+   "directories": 113,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.4,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 0,
+   "seconds": 2.6,
+   "tail": "",
+   "report": {
+    "exit_status": 0,
+    "outcomes": {
+     "passed": 2
+    },
+    "deselected": 0,
+    "failures": [],
+    "skips": {}
+   }
+  }
+ }
+}

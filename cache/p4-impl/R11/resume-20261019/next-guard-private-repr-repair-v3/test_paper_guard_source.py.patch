@@ -1,0 +1,56 @@
+--- a/tests/unit/risk/test_paper_guard_source.py
++++ b/tests/unit/risk/test_paper_guard_source.py
+@@ -309,3 +309,53 @@
+         object.__delattr__(incomplete, field.name)
+         with pytest.raises(BAD_GRAPH):
+             guard._copy_guard_view(incomplete)
++
++
++@pytest.mark.parametrize(
++    "kind",
++    [
++        config_custody._NativeIdentityLink,
++        config_custody._NativeStorage,
++        guard._NativeBinding,
++        guard._PreparedAssociation,
++    ],
++    ids=("identity-link", "native-storage", "guard-binding", "guard-association"),
++)
++def test_private_diagnostic_metadata_repr_never_traverses_opaque_payload(
++    kind: type[Any],
++) -> None:
++    """Opaque diagnostic records grant no registration or positive source authority."""
++    called: list[str] = []
++
++    class OpaquePayload:
++        def __repr__(self) -> str:
++            called.append("payload")
++            raise RuntimeError("opaque payload repr must never run")
++
++    opaque = OpaquePayload()
++    original_fields = fields(kind)
++    original_signature = signature(kind)
++    original_slots = kind.__slots__
++    original_descriptors = tuple(vars(kind)[item.name] for item in original_fields)
++    values = {item.name: opaque for item in original_fields}
++    metadata = kind(**values)
++    duplicate = kind(**values)
++
++    rendered = repr(metadata)
++
++    # A bounded nominal diagnostic identifies its type without visiting a field
++    # value, retained root, module dictionary or caller representation.
++    assert len(rendered) < 512
++    assert kind.__name__ in rendered
++    assert called == []
++    assert fields(kind) == original_fields
++    assert signature(kind) == original_signature
++    assert kind.__slots__ == original_slots
++    assert all(
++        vars(kind)[item.name] is descriptor
++        for item, descriptor in zip(original_fields, original_descriptors, strict=True)
++    )
++    assert all(getattr(metadata, item.name) is opaque for item in original_fields)
++    assert all(getattr(duplicate, item.name) is opaque for item in original_fields)
++    assert metadata == duplicate
++    assert metadata is not duplicate

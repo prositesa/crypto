@@ -1,0 +1,19 @@
+--- a/src/trader/risk/paper_config.py
++++ b/src/trader/risk/paper_config.py
+@@ -186,14 +186,14 @@
+     unavailable_reason: PaperConfigUnavailableReason | None
+ 
+ 
+-@dataclass(frozen=True, slots=True, kw_only=True)
++@dataclass(frozen=True, slots=True, kw_only=True, repr=False)
+ class _NativeIdentityLink:
+     storage: dict[str, object] | MappingProxyType[str, object]
+     name: str
+     expected: object
+ 
+ 
+-@dataclass(frozen=True, slots=True, kw_only=True)
++@dataclass(frozen=True, slots=True, kw_only=True, repr=False)
+ class _NativeStorage:
+     owner: object
+     kind: type[object]

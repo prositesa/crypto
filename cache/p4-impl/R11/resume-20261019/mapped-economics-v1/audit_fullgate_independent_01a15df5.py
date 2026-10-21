@@ -30,6 +30,35 @@ def exact_rows(rows, fields):
     return {tuple(row[field] for field in fields): row for row in rows}
 
 
+def raw_failure_lines(raw_text, failure):
+    """Recover full E lines; report/failures.json deliberately cap each line at 400 chars."""
+    raw_lines = raw_text.splitlines()
+    wanted = ("ERROR collecting " + failure["id"] if failure["kind"] == "collect"
+              else failure["id"].split("::")[-1])
+    heading = re.compile(r"^_{3,} (.*?) _{3,}$")
+    starts = [i for i, line in enumerate(raw_lines)
+              if (match := heading.fullmatch(line)) and match[1] == wanted]
+    assert len(starts) == 1, (wanted, starts)
+    start = starts[0] + 1
+    end = next((i for i in range(start, len(raw_lines))
+                if heading.fullmatch(raw_lines[i]) or raw_lines[i].startswith("===")), len(raw_lines))
+    errors = [line for line in raw_lines[start:end] if line.startswith("E ")]
+    assert errors
+    normalisers = (
+        (re.compile(r"0x[0-9a-fA-F]+"), "0x?"),
+        (re.compile(r"(?:/scratch|/tmp|/var/tmp)/[^\s'\"`,;:()\[\]{}]*"), "<tmp>"),
+        (re.compile(r"\.py:\d+"), ".py:N"),
+        (re.compile(r"\bline \d+"), "line N"),
+        (re.compile(r"\bpid[=: ]+\d+"), "pid=N"),
+    )
+    result = []
+    for line in errors:
+        for pattern, placeholder in normalisers:
+            line = pattern.sub(placeholder, line)
+        result.append(line.rstrip())
+    return result
+
+
 assert not OUT.exists()
 freeze_bytes = BEFORE.read_bytes()
 assert digest(freeze_bytes).startswith("e785e0bf")
@@ -120,11 +149,13 @@ for leg in ("A", "B"):
                 for e in ledger["pytest"] if e["leg"] == leg}
     actual = {(e["id"], e["kind"]): e["fingerprint"] for e in failures}
     assert len(actual) == len(failures) and actual == expected
+    raw_text = (RUN / f"{name}.log").read_text()
     for failure in failures:
-        reconstructed = digest("\n".join(failure["lines"]).encode("utf-8", errors="backslashreplace"))
+        full_lines = raw_failure_lines(raw_text, failure)
+        assert [line[:400] for line in full_lines[:80]] == failure["lines"]
+        reconstructed = digest("\n".join(full_lines).encode("utf-8", errors="backslashreplace"))
         assert reconstructed == failure["fingerprint"]
         all_failures.append({**failure, "leg": leg})
-    raw_text = (RUN / f"{name}.log").read_text()
     assert "23866 passed" in raw_text and "115 skipped" in raw_text and "3 errors" in raw_text
     assert "test_mapped_economics.py" not in {e["id"].split("::")[0] for e in failures}
     per_leg[leg] = {"outcomes": report["outcomes"], "deselected": 0,
@@ -172,6 +203,7 @@ receipt = {
     "pytest": per_leg,
     "observed_ledger_exact_all_three_collections": True,
     "failures_json_exact_raw_reports": True,
+    "fingerprint_audit_method": "Reconstructed full E lines independently from each untruncated raw traceback section, applied the five documented normalisers, recomputed SHA256, and matched both the ledger fingerprint and the report's 80-line/400-character prefixes. Initial cache auditor incorrectly hashed the intentionally abbreviated report lines; it was corrected to read full console sections. No source, test, gate or ledger change or rerun.",
     "ledger_boundary": {"local_raw_sha256": digest(ledger_bytes), "git_blob_sha256": digest(git_ledger),
                         "local_CRLF_pairs": ledger_bytes.count(b"\r\n"), "local_LF_count": ledger_bytes.count(b"\n"),
                         "local_raw_exact_before_launch": True, "git_and_local_json_equal": True,

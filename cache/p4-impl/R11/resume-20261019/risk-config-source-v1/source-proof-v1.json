@@ -1,0 +1,57 @@
+{
+  "src/trader/risk/paper_config.py": {
+    "old_definitions_changed": [
+      "_capture_core_guards"
+    ],
+    "added_definitions": [
+      "PaperConfigurationOwner._read_risk_selection",
+      "PaperConfigurationOwner.risk_selection",
+      "_risk_read_model_guards",
+      "_risk_read_models_current",
+      "_risk_read_slots"
+    ],
+    "all_other_old_definition_asts_exact": true
+  },
+  "src/trader/admin/ctl/virtual_account.py": {
+    "old_definitions_changed": [],
+    "added_definitions": [],
+    "all_other_old_definition_asts_exact": true
+  },
+  "admin_module_rows_changed_only": "_paper_config_module.__dict__",
+  "new_global_pin_names": [
+    "PaperConfigActivationPayload",
+    "_risk_read_slots",
+    "_risk_read_model_guards",
+    "_risk_read_models_current",
+    "_RISK_READ_ROW_FIELDS",
+    "_RISK_READ_MODEL_FIELDS",
+    "BaseModel",
+    "RiskLimitSet",
+    "RiskMethod",
+    "FamilyLimits",
+    "LIMIT_FAMILIES",
+    "_BASE_MODEL_DICT_DESCRIPTOR",
+    "_BASE_MODEL_EXTRA_DESCRIPTOR",
+    "_BASE_MODEL_FIELDS_SET_DESCRIPTOR",
+    "_BASE_MODEL_PRIVATE_DESCRIPTOR",
+    "_FAMILY_MODEL_FIELDS",
+    "_LIMIT_MODEL_FIELDS",
+    "_METHOD_MODEL_FIELDS",
+    "_risk_model_storage",
+    "_same_risk_native"
+  ],
+  "all_config_module_pins_statically_declared": true,
+  "admin_method_row_changes": {
+    "_NATIVE_METHOD_NAMES": {
+      "PaperConfigurationOwner": [
+        "risk_selection",
+        "_read_risk_selection"
+      ]
+    },
+    "_GUARD_METHOD_NAMES": {}
+  },
+  "fixed_initial_binding_fee_publication_and_all_old_owner_methods_asts_exact": true,
+  "all_frozen_tracked_files_exact": 965,
+  "authoritative_freeze_sha256": "5828c8919dbcf0f028e4a2c9b2a22e15c6d7c186c3731cec6594d105dbd5ecd9",
+  "product_imports_tests_runtime_executed": false
+}

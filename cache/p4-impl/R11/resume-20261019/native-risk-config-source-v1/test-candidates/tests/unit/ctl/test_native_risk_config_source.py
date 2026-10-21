@@ -68,8 +68,8 @@ def _no_new_source_calls() -> Iterator[None]:
         native._NativePaperConfiguration.validate.__code__,
         native._NativePaperConfiguration.validate_guard.__code__,
         native._NativePaperConfiguration.finish.__code__,
-        RiskLimitSet.from_values.__func__.__code__,
-        RiskMethod.from_values.__func__.__code__,
+        RiskLimitSet.__dict__["from_values"].__func__.__code__,
+        RiskMethod.__dict__["from_values"].__func__.__code__,
         RiskLimitSet._one_entry_per_family.__code__,
         RiskLimitSet._no_contradiction.__code__,
         RiskMethod._lambda_of_the_half_life.__code__,
@@ -275,6 +275,7 @@ def test_foreign_genuine_source_association_cannot_be_read_as_this_owner(attack:
     root = repository._capture_root()
     assert owner.risk_selection() == _private_selection(owner)
     assert foreign.risk_selection() == _private_selection(foreign)
+    original_index = repository._paper_configurations
     virtual, other_virtual = (
         root.books[RiskBook.PAPER].virtual,
         other.clock_bundle.repository._capture_root().books[RiskBook.PAPER].virtual,
@@ -284,7 +285,7 @@ def test_foreign_genuine_source_association_cannot_be_read_as_this_owner(attack:
     previous_config = virtual.config
     try:
         if attack == "fixed-owner-index":
-            repository._paper_configurations[RiskBook.PAPER] = foreign
+            repository._paper_configurations = other.clock_bundle.repository._paper_configurations
         elif attack == "owner-repository":
             owner._repository = other.clock_bundle.repository
         else:
@@ -293,7 +294,7 @@ def test_foreign_genuine_source_association_cannot_be_read_as_this_owner(attack:
             assert owner.risk_selection() is None
         assert repository._capture_root() is root
     finally:
-        repository._paper_configurations[RiskBook.PAPER] = owner
+        repository._paper_configurations = original_index
         owner._repository = repository
         object.__setattr__(virtual, "config", previous_config)
     assert owner.risk_selection() == _private_selection(owner)

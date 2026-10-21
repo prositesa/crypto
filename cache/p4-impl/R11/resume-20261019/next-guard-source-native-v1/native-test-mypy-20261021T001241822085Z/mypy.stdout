@@ -1,0 +1,10 @@
+tests\unit\ctl\test_paper_guard_wiring.py:55: error: Argument 2 has incompatible type "str"; expected "Literal['call', 'return', 'c_call', 'c_return', 'c_exception']"  [arg-type]
+tests\unit\ctl\test_paper_guard_wiring.py:157: error: Non-overlapping identity check (left operand type: "CanaryFacts | None", right operand type: "CanaryOtherVenues | None")  [comparison-overlap]
+tests\unit\ctl\test_paper_guard_wiring.py:274: error: Non-overlapping identity check (left operand type: "PaperGuardActivation | None", right operand type: "PaperGuardClosure | None")  [comparison-overlap]
+tests\unit\ctl\test_paper_guard_wiring.py:323: error: Module "trader.admin.ctl.virtual_account" does not explicitly export attribute "build_settings"  [attr-defined]
+tests\unit\ctl\test_paper_guard_wiring.py:394: error: Item "None" of "BinanceClockBundle | None" has no attribute "repository"  [union-attr]
+tests\unit\ctl\test_paper_guard_wiring.py:430: error: Item "_PendingVirtual" of "_PendingVirtual | _OwnedVirtual | None" has no attribute "guard"  [union-attr]
+tests\unit\ctl\test_paper_guard_wiring.py:430: error: Item "None" of "_PendingVirtual | _OwnedVirtual | None" has no attribute "guard"  [union-attr]
+tests\unit\ctl\test_paper_guard_wiring.py:553: error: Item "_PendingVirtual" of "_PendingVirtual | _OwnedVirtual | None" has no attribute "guard"  [union-attr]
+tests\unit\ctl\test_paper_guard_wiring.py:553: error: Item "None" of "_PendingVirtual | _OwnedVirtual | None" has no attribute "guard"  [union-attr]
+Found 9 errors in 1 file (checked 1 source file)

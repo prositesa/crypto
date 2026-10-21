@@ -1,0 +1,93 @@
+{
+  "schema": "same-r11-guard-core-engineering-amendment-v3",
+  "status": "CACHE_ONLY_REVIEW_PENDING_PARENT_ADOPTION",
+  "api": {
+    "path": ".cache/p4-impl/R11/resume-20261019/next-guard-source-core-api-v1/api-contract-v2.json",
+    "bytes": 19522,
+    "sha256": "25a3d5d9040a39b7f5bf9046d127094a2f049daa9ee21df18fe641e8cbce4d3e"
+  },
+  "apiFreeze": {
+    "path": ".cache/p4-impl/R11/resume-20261019/next-guard-source-root-api-freeze-v1.json",
+    "bytes": 2581,
+    "sha256": "42456a81c0cd7c8e0ff199f611ddc3999170c7d1edcf45531bc85d61f3b91de1"
+  },
+  "priorEngineeringAmendment": {
+    "path": ".cache/p4-impl/R11/resume-20261019/next-guard-source-core-v2/approved-reduction-and-native-contract-v2.json",
+    "bytes": 13170,
+    "sha256": "9fab36f65122834d75813a62421d9ea50d7441cc30119abb00b2d1a47190fe12"
+  },
+  "candidates": [
+    {
+      "path": ".cache/p4-impl/R11/resume-20261019/next-guard-source-core-v3/candidate/src/trader/risk/paper_guard.py",
+      "bytes": 63822,
+      "sha256": "e4a4631a73313d0f6b2f946cea030cae3635e1092694d118db6094f51ffc9240"
+    },
+    {
+      "path": ".cache/p4-impl/R11/resume-20261019/next-guard-source-core-v3/candidate/src/trader/risk/virtual_account.py",
+      "bytes": 12798,
+      "sha256": "89db143d0aef015e28f489f3e413fe41930bca0e618d582a06d8fd10bcf0161c"
+    },
+    {
+      "path": ".cache/p4-impl/R11/resume-20261019/next-guard-source-core-v3/candidate/src/trader/risk/memory_store.py",
+      "bytes": 50636,
+      "sha256": "b001d96ca300ddda7427346b4326857bbc137c165a45bcc0f4e9d3ada357e34a"
+    },
+    {
+      "path": ".cache/p4-impl/R11/resume-20261019/next-guard-source-core-v3/candidate/src/trader/risk/paper_config.py",
+      "bytes": 65890,
+      "sha256": "fd60abb879c9ccc9c2d847d4288c344e9ddd836b30653718c07afce61597e4cb"
+    }
+  ],
+  "engineeringOnly": {
+    "newGuardStableFields": [
+      "_repository",
+      "_book",
+      "_shells",
+      "_core_guards",
+      "_control_guards",
+      "_dispatch"
+    ],
+    "existingPaperConfigurationOwnerStableFieldsUnchanged": 7,
+    "initialUnregisteredGuard": "VirtualAccount.__init__ constructs and retains _initial_guard before configuration copies/probe/genesis callbacks; _prepare captures this held object before work and never imports/calls a current guard constructor after callbacks.",
+    "absenceSentinel": "Existing paper_config._NATIVE_ABSENT is reused; no distinct sentinel.",
+    "rootShape": "Root7/Book5 unchanged; required OwnedVirtual.guard third child has no default; all configuration rewraps forward virtual.guard.",
+    "boundedRetirementClarification": "Root-carried ATTEMPT_FAILED retirement requires intact original owner storage and control primitives. If an ordinary owner-field class descriptor or control primitive remains substituted, cleanup fails closed without a root publication. Restoring the original primitive does not retry the terminal one-shot attempt; an unchanged NOT_ACTIVATED root child still truthfully reports no activation. This does not grant readiness, reopen, renewal or silent repair.",
+    "cleanupClarificationStatus": "PROPOSED_PRECISION_FOR_PARENT_REVIEW_NOT_NEW_IMPLEMENTATION"
+  },
+  "unchangedScope": {
+    "sourcePaths": 7,
+    "testPaths": 5,
+    "loadFields": 13,
+    "existingConfigurationLoadFields": 12,
+    "publicApiChanges": false,
+    "additionalPolicy": false,
+    "extraL0ReceiptFile": false
+  },
+  "limitations": [
+    "No actual source adoption or product/runtime test execution by this subagent.",
+    "Unfinished full R11, ENTRY, LIVE, FeeSource, complete effective18P, real canary/consent/authorization and current signing independence remain outside this finite local guard slice.",
+    "Private Enum internals, hierarchy/metaclass/function-code/process-memory rewriting and arbitrary private guard-record rewriting remain excluded."
+  ],
+  "actualProtectedSourceAtReview": [
+    {
+      "path": "src/trader/admin/ctl/virtual_account.py",
+      "bytes": 72329,
+      "sha256": "cc8f40951fb079cf381cf786ee890ce532e9e924a90f7c59457900f2429d0574"
+    },
+    {
+      "path": "src/trader/risk/virtual_account.py",
+      "bytes": 12508,
+      "sha256": "7f5325100243a1b0b61c0f538132d8aaca27455d60770a71f675f463438e6b9f"
+    },
+    {
+      "path": "src/trader/risk/memory_store.py",
+      "bytes": 49680,
+      "sha256": "6c230e11d8093ce163a34de7101fdd3296bf787d06015c8826e729b9a8200dcf"
+    },
+    {
+      "path": "src/trader/risk/paper_config.py",
+      "bytes": 65784,
+      "sha256": "3e032f5b80d9d8744fb8f78d31b2b2a60270a2df8117160b7c274907e29684dd"
+    }
+  ]
+}

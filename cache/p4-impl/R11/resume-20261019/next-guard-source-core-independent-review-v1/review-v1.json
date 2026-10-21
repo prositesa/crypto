@@ -1,0 +1,153 @@
+{
+  "schema": "next-guard-source-independent-source-review/v1",
+  "at": "2026-10-21T00:13:20.031Z",
+  "scope": "CACHE candidates source-only; same claimed work; no actual source/docs/memory/Git/sync, product imports or tests",
+  "status": "CLEAR_WITH_API_PRECISION",
+  "featureAccepted": false,
+  "pins": [
+    {
+      "role": "core",
+      "relative": "src/trader/risk/paper_guard.py",
+      "path": "C:/Users/NSDAA/CRYPTO/.cache/p4-impl/R11/resume-20261019/next-guard-source-core-v3/candidate/src/trader/risk/paper_guard.py",
+      "sha256": "e4a4631a73313d0f6b2f946cea030cae3635e1092694d118db6094f51ffc9240",
+      "bytes": 63822
+    },
+    {
+      "role": "core",
+      "relative": "src/trader/risk/virtual_account.py",
+      "path": "C:/Users/NSDAA/CRYPTO/.cache/p4-impl/R11/resume-20261019/next-guard-source-core-v3/candidate/src/trader/risk/virtual_account.py",
+      "sha256": "89db143d0aef015e28f489f3e413fe41930bca0e618d582a06d8fd10bcf0161c",
+      "bytes": 12798
+    },
+    {
+      "role": "core",
+      "relative": "src/trader/risk/memory_store.py",
+      "path": "C:/Users/NSDAA/CRYPTO/.cache/p4-impl/R11/resume-20261019/next-guard-source-core-v3/candidate/src/trader/risk/memory_store.py",
+      "sha256": "b001d96ca300ddda7427346b4326857bbc137c165a45bcc0f4e9d3ada357e34a",
+      "bytes": 50636
+    },
+    {
+      "role": "core",
+      "relative": "src/trader/risk/paper_config.py",
+      "path": "C:/Users/NSDAA/CRYPTO/.cache/p4-impl/R11/resume-20261019/next-guard-source-core-v3/candidate/src/trader/risk/paper_config.py",
+      "sha256": "fd60abb879c9ccc9c2d847d4288c344e9ddd836b30653718c07afce61597e4cb",
+      "bytes": 65890
+    },
+    {
+      "role": "native",
+      "relative": "src/trader/admin/ctl/virtual_account.py",
+      "path": "C:/Users/NSDAA/CRYPTO/.cache/p4-impl/R11/resume-20261019/next-guard-source-native-v1/candidate/src/trader/admin/ctl/virtual_account.py",
+      "sha256": "357edb4bf38f8a7724239931eeb68671b41be289555cabdf878d61d11d63c61c",
+      "bytes": 100094
+    },
+    {
+      "role": "common-test",
+      "relative": "tests/unit/risk/test_paper_guard_source.py",
+      "path": "C:/Users/NSDAA/CRYPTO/.cache/p4-impl/R11/resume-20261019/next-guard-source-common-tests-v1/candidate/tests/unit/risk/test_paper_guard_source.py",
+      "sha256": "910e0d826a4f17a57bd895ff2a1537c524c63c053610e4dc39c1f5cff5b696c7",
+      "bytes": 13150
+    },
+    {
+      "role": "api",
+      "path": "C:/Users/NSDAA/CRYPTO/.cache/p4-impl/R11/resume-20261019/next-guard-source-core-api-v1/api-contract-v2.json",
+      "sha256": "25a3d5d9040a39b7f5bf9046d127094a2f049daa9ee21df18fe641e8cbce4d3e",
+      "bytes": 19522
+    },
+    {
+      "role": "combined-static-receipt",
+      "path": "C:/Users/NSDAA/CRYPTO/.cache/p4-impl/R11/resume-20261019/next-guard-source-native-v1/combined-statics-20261021T000702456440Z/receipt.json",
+      "sha256": "a215232e12f1a1cf17ce10b016505f3f09f3af7084d2d177e3da0276b273ad73",
+      "bytes": 4865
+    }
+  ],
+  "reviewed": [
+    {
+      "area": "Integration and genesis custody",
+      "result": "Fixed pending-paper owner maps; generic/genesis DTOs never register authority. Required _OwnedVirtual guard child is preserved by configuration swaps. Virtual captures the original unregistered guard child before callbacks.",
+      "references": [
+        "memory_store.py:922",
+        "memory_store.py:978",
+        "memory_store.py:1010",
+        "virtual_account.py:162",
+        "virtual_account.py:177",
+        "virtual_account.py:219",
+        "virtual_account.py:255",
+        "paper_config.py:1013"
+      ]
+    },
+    {
+      "area": "Complete offline profile",
+      "result": "Held strict model copy and SystemClock bracket; original configured family order retained in complete hash; symbolic band rule exact5bps/2ticks; distinct absolute caps and configured controls; local original event, no invented live confirmation/fee as-of/canary.",
+      "references": [
+        "paper_guard.py:278",
+        "paper_guard.py:410",
+        "paper_guard.py:463"
+      ]
+    },
+    {
+      "area": "Original native ownership cutset",
+      "result": "Canonical composition seal and internally retained exact load; independent 13-field pointer snapshot, original storage/link tuples and profile slots. Native fixed graph pins stable6, profile builder, dispatch and _initial_guard absence before callbacks.",
+      "references": [
+        "paper_guard.py:792",
+        "paper_guard.py:969",
+        "virtual_account.py(native):727",
+        "virtual_account.py(native):2134",
+        "virtual_account.py(native):2221"
+      ]
+    },
+    {
+      "area": "Registration, preparation and publication",
+      "result": "Financial genesis head/revision checked before register and before flat GR1 preparation. Real configuration and private receipt remain associated. Single reserved attempt; two detached payloads before callback-free whole-Root CAS, no rebase or current facts relabel.",
+      "references": [
+        "paper_guard.py:1190",
+        "paper_guard.py:1209",
+        "paper_guard.py:1241",
+        "paper_guard.py:1310",
+        "paper_guard.py:1562"
+      ]
+    },
+    {
+      "area": "Current facts and retained history",
+      "result": "Current config close or financial predecessor changes refuse facts/ceilings. Later clock/market siblings do not restamp historical activation. Sticky close, original duplicate history and raw retained clone avoid source/factory/registry/time dependencies.",
+      "references": [
+        "paper_guard.py:466",
+        "paper_guard.py:674",
+        "paper_guard.py:1051",
+        "paper_guard.py:1130",
+        "paper_guard.py:1247",
+        "paper_guard.py:1308"
+      ]
+    },
+    {
+      "area": "Factory compatibility",
+      "result": "Exact SystemClock positive factory requires actual active config+guard. Manual/structural clock native success remains explicitly unavailable, borrowed transport remains caller-owned, producer ends after factory.",
+      "references": [
+        "virtual_account.py(native):2488"
+      ]
+    }
+  ],
+  "apiPrecision": {
+    "status": "SOURCE_ONLY_CONDITIONAL_RETIREMENT",
+    "coreReference": "paper_guard.py:1387-1405",
+    "finding": "A substituted original owner storage/control primitive can intentionally refuse the cleanup write. After restoration an unavailable child can remain NOT_ACTIVATED with attempted terminal, rather than ATTEMPT_FAILED. This is fail-closed, no ACTIVE and no retry; not a positive bypass.",
+    "recommendedWording": "Root-carried ATTEMPT_FAILED retirement is guaranteed while original owner storage/control primitives remain usable; substitution fails closed without publishing.",
+    "peer": "publication_review independently confirmed same source behavior; root notified",
+    "sourceChangeRequested": false
+  },
+  "staticEvidence": {
+    "source": "existing peer combined six-target canonical statics receipt pinned above",
+    "status": "PASS",
+    "exitCodes": [
+      0,
+      0,
+      0
+    ],
+    "reexecuted": false
+  },
+  "limitations": [
+    "No candidate runtime/pytest/import proof; actual adoption and authoritative verification remain parent-owned.",
+    "Finite named original project class/descriptor/field/dispatch and load custody scope; not arbitrary private Enum/Pydantic/stdlib internal state, function-code or process-memory rewriting.",
+    "Reentrant contender coverage is not thread-concurrency or exact ABA/signing-negative proof.",
+    "No full current18P/ENTRY/signing/venue confirmation or live deployment credit."
+  ]
+}

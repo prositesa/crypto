@@ -1,0 +1,141 @@
+{
+  "production": {
+    "src/trader_safebox/vault/errors.py": {
+      "origin": "src/trader/admin/vault/errors.py",
+      "origin_sha256": "ef412390d06e43cb4af8c6a652c9f89dca58d8d64ac487b582abb91dd99c1100",
+      "candidate_sha256": "15baeafdd4ea3fde335e3902dd3cb457dd5b663ea21b0ca59ac80e1b9c666a62",
+      "AST_exact_except_namespace_and_docstrings": true
+    },
+    "src/trader_safebox/vault/secret_scan.py": {
+      "origin": "src/trader/config/secret_scan.py",
+      "origin_sha256": "4349f01e4eb533c8c8638f1c76830387d7c603c3785db8ea4dd92dbc9f654134",
+      "candidate_sha256": "4349f01e4eb533c8c8638f1c76830387d7c603c3785db8ea4dd92dbc9f654134",
+      "AST_exact_except_namespace_and_docstrings": true
+    },
+    "src/trader_safebox/vault/secret.py": {
+      "origin": "src/trader/admin/vault/secret.py",
+      "origin_sha256": "d36c6dbf1865f06dad6dfb0fd6f88ecfbed3d1e7e3da3633dac5745c49684c4e",
+      "candidate_sha256": "9aee3139289811eb273410699ef8c050e6f1d3d1f40e8e61ab3d8d6787cc870b",
+      "AST_exact_except_namespace_and_docstrings": true
+    },
+    "src/trader_safebox/vault/scrub.py": {
+      "origin": "src/trader/admin/vault/scrub.py",
+      "origin_sha256": "a73beb637655a9f95dcbf6a3f2e12255c12fe86e46b4351fa0ae5cce1f074c63",
+      "candidate_sha256": "01279e6bda285b8566031065562b89d72e8e5239f8ecdf1499b96b286788ebb3",
+      "AST_exact_except_namespace_and_docstrings": true
+    }
+  },
+  "tests": {
+    "tests/safebox/vault/test_secret.py": {
+      "origin": "tests/unit/vault/test_secret.py",
+      "retained_functions": [
+        "test_a_secret_is_not_hashable",
+        "test_a_traceback_that_mentions_a_secret_does_not_contain_it",
+        "test_a_wiped_secret_refuses_use_and_equals_nothing",
+        "test_an_empty_value_is_refused",
+        "test_collection_wipes_the_buffer",
+        "test_equality_compares_values",
+        "test_equality_goes_through_the_constant_time_comparison",
+        "test_every_text_form_is_three_asterisks",
+        "test_it_cannot_be_turned_into_bytes_or_iterated_by_accident",
+        "test_it_has_no_instance_dictionary_that_could_be_dumped",
+        "test_logging_a_secret_logs_asterisks",
+        "test_no_form_of_any_value_contains_the_value",
+        "test_pickling_and_copying_are_refused",
+        "test_reveal_returns_the_value_and_a_copy",
+        "test_text_and_numbers_are_not_accepted_as_bytes",
+        "test_the_constructor_copies_its_input",
+        "test_the_error_for_bad_input_does_not_carry_the_input",
+        "test_the_with_block_wipes_on_exit_even_on_error",
+        "test_view_is_read_only_zero_copy_and_released",
+        "test_wipe_zeroises_the_buffer_in_place",
+        "test_wiping_while_a_view_is_open_still_zeroises"
+      ],
+      "omitted_functions": [],
+      "all_retained_function_AST_exact": true
+    },
+    "tests/safebox/vault/test_scrub.py": {
+      "origin": "tests/unit/vault/test_scrub.py",
+      "retained_functions": [
+        "test_a_fragment_of_the_masked_output_does_not_reveal_the_value",
+        "test_a_pem_private_key_is_never_let_through_even_if_nobody_registered_it",
+        "test_a_public_key_pem_is_not_touched",
+        "test_a_value_is_masked_whatever_type_it_was_registered_as",
+        "test_an_empty_value_is_ignored_instead_of_masking_everything",
+        "test_every_rendering_of_a_registered_binary_value_is_masked",
+        "test_every_rendering_of_a_registered_text_value_is_masked",
+        "test_text_that_holds_no_registered_value_is_returned_unchanged",
+        "test_the_emitter_writes_only_masked_lines_and_flushes",
+        "test_the_escaped_repr_of_binary_bytes_is_masked_too",
+        "test_the_wall_only_knows_what_it_was_told",
+        "test_two_emitters_share_one_masker_so_stdout_and_stderr_mask_alike"
+      ],
+      "omitted_functions": [
+        "leaky_context",
+        "test_a_command_that_prints_a_private_key_pem_is_blanked",
+        "test_a_command_that_prints_a_value_it_just_read_is_masked",
+        "test_an_unexpected_exception_is_reported_by_type_only"
+      ],
+      "all_retained_function_AST_exact": true
+    },
+    "tests/safebox/vault/test_masker_floor.py": {
+      "origin": "tests/unit/vault/test_masker_floor.py",
+      "retained_functions": [
+        "test_a_multi_byte_value_is_counted_in_bytes",
+        "test_a_short_value_does_not_hide_the_long_one_registered_next_to_it",
+        "test_a_value_at_the_floor_is_still_masked",
+        "test_a_value_below_the_floor_is_not_registered_whatever_its_type"
+      ],
+      "omitted_functions": [
+        "test_a_blank_entry_is_not_registered_so_padding_in_later_output_is_untouched",
+        "test_a_real_secret_typed_after_a_slip_is_still_masked",
+        "test_secret_set_refuses_a_blank_or_padded_entry_with_the_whole_sentence",
+        "test_secret_set_refuses_a_short_entry_with_the_whole_sentence",
+        "test_set_id_refuses_a_short_entry_with_the_whole_sentence",
+        "test_the_floor_of_the_masker_is_the_minimum_of_a_secret",
+        "test_the_trimmed_form_of_a_pasted_key_id_is_masked_too",
+        "test_two_different_short_entries_report_the_difference_in_whole_words"
+      ],
+      "all_retained_function_AST_exact": true
+    },
+    "tests/unit/config/test_export_and_scan.py": {
+      "retained_functions": [
+        "test_ordinary_values_are_not_flagged",
+        "test_secret_shapes_are_recognised",
+        "test_short_text_without_markers_is_never_flagged_by_the_length_rule",
+        "test_the_scanner_walks_nested_values"
+      ],
+      "all_retained_function_AST_exact": true
+    },
+    "tests/unit/config/test_secret_names_and_depth.py": {
+      "retained_functions": [
+        "nest",
+        "test_a_deep_tree_is_refused_without_a_recursion_error",
+        "test_a_pattern_that_spans_a_dot_is_redacted_as_a_whole",
+        "test_a_secret_shaped_name_is_redacted_whole_or_by_segment",
+        "test_a_secret_used_as_a_mapping_key_is_found",
+        "test_an_ordinary_name_is_returned_unchanged",
+        "test_depth_is_refused_even_when_a_secret_is_present",
+        "test_the_deepest_accepted_tree_has_exactly_the_limit_of_containers",
+        "test_the_redacted_name_never_looks_like_a_secret"
+      ],
+      "all_retained_function_AST_exact": true
+    }
+  },
+  "helpers": {
+    "renderings": {
+      "AST_exact": true,
+      "origin": "tests/unit/vault/support.py"
+    },
+    "leaked_fragments": {
+      "AST_exact": true,
+      "origin": "tests/unit/vault/support.py"
+    },
+    "canary": {
+      "synthetic_only": true,
+      "deterministic_distinct_counter": true,
+      "note": "Replaces helper CSPRNG randomness with unique counter-based public synthetic text; production randomness is unchanged. Same tests still require two canaries to differ."
+    }
+  },
+  "preparation_failure": "Initial generator comparator AssertionError before runtime; generated candidates preserved. This standalone deep-copy comparator verifies complete current AST independently; no candidate runtime was executed by comparison."
+}

@@ -5,6 +5,7 @@ import copy
 import hashlib
 import json
 from pathlib import Path
+import sys
 
 here=Path(__file__).resolve().parent
 repo=here.parents[3]
@@ -57,6 +58,6 @@ for name in ['renderings','leaked_fragments']:
     proof['helpers'][name]={'AST_exact':True,'origin':'tests/unit/vault/support.py'}
 proof['helpers']['canary']={'synthetic_only':True,'deterministic_distinct_counter':True,
  'note':'Replaces helper CSPRNG randomness with unique counter-based public synthetic text; production randomness is unchanged. Same tests still require two canaries to differ.'}
-output=here/'reuse-proof.json'
+output=here/('reuse-proof-final.json' if sys.argv[1:]==['--final'] else 'reuse-proof.json')
 with output.open('x',encoding='utf-8') as stream:json.dump(proof,stream,indent=2);stream.write('\n')
 print('AST_REUSE_CLEAR',hashlib.sha256(output.read_bytes()).hexdigest())

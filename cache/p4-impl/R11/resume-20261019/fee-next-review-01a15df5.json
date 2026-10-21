@@ -1,0 +1,41 @@
+{
+  "status": "READ_ONLY_REVIEW_COMPLETE_NO_TRACKED_EDITS_NO_TEST_RUN",
+  "task": "SAME R11 FeeSource next integration review",
+  "reviewer": "Codex fee_source_review subagent of 01a15df5",
+  "date": "2026-10-21",
+  "observed_existing_source": [
+    {"path": "src/trader_domain/risk_ports.py", "lines": "156-161", "finding": "FeeSource is only a keyed synchronous protocol; paper.fee.* or Phase5 venue account reads. No native executable implementation found; only FakeFeeSource in unit tests."},
+    {"path": "src/trader_domain/risk_inputs.py", "lines": "835-848", "finding": "FeeRates contains InstrumentKey components, maker/taker and required as_of_utc_ns; it does not encode source/provenance or local-model-vs-exchange time basis."},
+    {"path": "src/trader_domain/paper_config.py", "lines": "120-129,286-307", "finding": "Current PaperFeeSelection retains both rates and exact selected origins; activation payload explicitly labels PAPER_CONFIGURED_MODEL and LOCAL_CONFIG_EFFECT, with exchange_rate_observed_at_utc_ns=None."},
+    {"path": "src/trader/risk/paper_config.py", "lines": "307-320", "finding": "Actual owned _ConfigActive retains original native registration, activation and preparation association; unavailable/closed are distinct states. Historical capture must not reopen or refresh them."},
+    {"path": "src/trader/admin/ctl/virtual_account.py", "lines": "1468-1554,1939,2122", "finding": "Existing native original-loader fee projection/row origin implementation is reusable; avoid a second loader/Settings or donated fee selection."},
+    {"path": "src/trader/admin/ctl/market_source.py", "lines": "1075-1105", "finding": "Current StageA already consumes the same original active config/native Settings and actual original genesis plus retained reservations; it is not a current nonflat account producer or fee source."},
+    {"path": "src/trader_domain/risk_evaluate.py", "lines": "229-275,827-831,957-961", "finding": "GatePolicy explicitly treats None as unknown/closed; fee freshness requires both as_of and maximum, nonfuture and within actual maximum. There is no unlimited interpretation."},
+    {"path": "src/trader_domain/risk_verify.py", "lines": "304-307", "finding": "Independent verifier also requires fee freshness. Positive semantics change must be made independently in both kernels and reflected in replay/policy hashes."},
+    {"path": "src/trader/config/keys.py", "lines": "2008-2026", "finding": "Only PAPER maker/taker model values exist, defaults0.0002/0.0005 and original [0,1] configured constraints. No native fee freshness configuration key/policy found."},
+    {"path": "src/trader/adapters/binance/adapter.py", "lines": "553-562", "finding": "Signed USD-M commission_rate read exists for Phase5; current public market bundle does not own it. It must not be invoked as if a PAPER/public source or inferred for COIN-M."},
+    {"path": "src/trader/adapters/binance/models.py", "lines": "20-25", "finding": "CommissionRate has symbol and signed Decimal maker/taker only; no original as_of. FeeRates allows rebates; do not clamp live rates to PAPER config limits."}
+  ],
+  "adopted_or_preserved_contract": {
+    "path": ".cache/p4-impl/R11/resume-20261019/paper-config-fee-ownership-proposal-v2.md",
+    "finding": "This original custody proposal explicitly closes executable FeeSource pending a PAPER FeeRates time-semantics and actual freshness-policy contract. Activation T is local model effect, never exchange observation; no restamping or fee_max_age=None as unlimited. Actual custody implementation exists; proposal is historical and does not itself grant new authority."
+  },
+  "recommendation": {
+    "smallest_now": "Continue native private capture/composition from current same-root active configuration/guard/account/market originals. Preserve both actual configured fees, complete origins, original activation T and explicit LOCAL_CONFIG_EFFECT as historical model metadata. Keep unknown fee freshness and missing nonflat account support fail-closed in any composed evaluation. Do not add a superficial positive FeeSource that launders activation into an exchange observation.",
+    "positive_paper_fee_dependency": "A named explicit local-model provenance/validity contract is needed before positive PAPER FeeRates use. It can distinguish stable configured-model validity from actual exchange-observation freshness without inventing a numerical TTL, but this is an intentional kernel/independent verifier/replay semantics change, not a trivial adapter. Original current config identity and closure must remain mandatory at final same-root publication; historical DTO equality alone cannot supply validity. This review does not adopt that change.",
+    "positive_live_fee_dependency": "Phase5 actual venue/account signed fee producer, original request/response time association, explicit actual freshness policy and correct per-segment keyed coverage. No signed/account/credential action in this review.",
+    "suggested_source_scope_if_root_claims_capture": ["src/trader/risk/inputs.py", "src/trader/admin/ctl/market_source.py", "src/trader/risk/paper_config.py (reuse current owned state; modify only if a true missing capture seam is demonstrated)"],
+    "if_positive_semantics_later_claimed": ["src/trader_domain/risk_inputs.py", "src/trader_domain/risk_evaluate.py", "src/trader_domain/risk_verify.py", "src/trader_domain/risk_replay.py", "src/trader/risk/paper_config.py", "src/trader/admin/ctl/virtual_account.py", "src/trader/risk/inputs.py"],
+    "reuse_tests": ["tests/unit/risk/test_inputs.py", "tests/unit/risk/test_paper_config_source.py", "tests/unit/ctl/test_paper_config_wiring.py", "tests/unit/ctl/test_stage_a_wiring.py", "tests/unit/risk/test_engine_gates.py", "tests/unit/risk/test_engine_family_gates.py", "tests/unit/risk/gate_support.py"],
+    "meaningful_new_controls": ["Both default and supplied multi-version rates/complete origin history remain exact; capture never runs loader/network/clock", "Unknown fee policy and missing producer remain CALC_FAILURE in evaluator and independently unapprovable by verifier", "Native config close before capture or before eventual publication wins; old detached historical fee data remains unchanged", "Source changed A-B-A or sibling root during preparation cannot donate currentness or overwrite winner", "Candidate plus actual retained-reservation instruments covered by exact InstrumentKey; unsupported venue/segment yields unavailable", "Authentic minimal reductions remain allowed despite unavailable fees/config; no new increase uses that reduction path", "Configured local-model metadata never claims exchange observation; duplicate/history return never changes T"],
+    "avoid": ["freshness threshold invented from account/spec/clock/verdict TTL", "FeeRates.as_of=T presented as exchange observation", "as_of=now at every capture", "None fee max age treated unlimited", "signed commission read added to public PAPER source", "fabricated nonflat account DTO as native producer", "separate repository/clock/config load", "whole-gate rerun absent actual code changes"]
+  },
+  "verification": {
+    "kind": "Static source/design inspection only",
+    "tests_run": false,
+    "tracked_files_edited": false,
+    "source_hash_pins": "Not collected; final shell reads/writes were blocked before command by launcher HRESULT0x80070020. This report makes no unchanged-all-source or byte-pin claim.",
+    "runtime_actions": "none; no network/order/account/mail/deploy action",
+    "local_status_attempt": "sync_state.py status returned sync lock held; root handles synchronization"
+  }
+}

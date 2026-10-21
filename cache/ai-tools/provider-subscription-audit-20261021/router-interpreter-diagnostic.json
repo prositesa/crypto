@@ -1,0 +1,52 @@
+{
+  "started_utc": "2026-10-21T19:52:04.986702+00:00",
+  "scope": "existing interpreter --version only and exact install-path stat",
+  "checks": [
+    {
+      "command": [
+        "/usr/bin/timeout",
+        "-k",
+        "1",
+        "5",
+        "/usr/local/bin/python3",
+        "-I",
+        "-S",
+        "--version"
+      ],
+      "exit": 0,
+      "stdout": "Python 3.14.8\n",
+      "stderr": "",
+      "seconds": 0.136
+    },
+    {
+      "command": [
+        "/usr/bin/timeout",
+        "-k",
+        "1",
+        "5",
+        "/usr/bin/python3",
+        "-I",
+        "-S",
+        "--version"
+      ],
+      "exit": 0,
+      "stdout": "Python 3.13.5\n",
+      "stderr": "",
+      "seconds": 0.152
+    },
+    {
+      "command": [
+        "/usr/bin/stat",
+        "-c",
+        "%n %F %s",
+        "/home/trader/ai-setup/install_verified_dsh.py",
+        "/home/trader/.local/bin/dsh",
+        "/home/trader/.local/opt/dsh-0.2.1-rc.2"
+      ],
+      "exit": 1,
+      "stdout": "",
+      "stderr": "stat: cannot statx '/home/trader/ai-setup/install_verified_dsh.py': No such file or directory\nstat: cannot statx '/home/trader/.local/bin/dsh': No such file or directory\nstat: cannot statx '/home/trader/.local/opt/dsh-0.2.1-rc.2': No such file or directory\n",
+      "seconds": 0.14
+    }
+  ]
+}

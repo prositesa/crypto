@@ -1,0 +1,54 @@
+{
+  "schema": "combined-repaired-gate-running-observation-v2",
+  "at": "2026-10-21T02:03:59.260Z",
+  "head": "72cd73388b5e62567d435903a814b14b41c4ad87",
+  "execSession": 3142,
+  "label": "USER-RISK-DISSENT",
+  "run": "run-0008",
+  "status": "RUNNING_NOT_ACCEPTED",
+  "prelaunchFreeze": {
+    "path": ".cache/p4-impl/R11/resume-20261019/guard-combined-fullgate-repaired-prelaunch-freeze-v2.json",
+    "bytes": 152464,
+    "sha256": "778ac12fd56723b7a79fee6d8a66902b83685fb25a679643ffde79df320a04bd"
+  },
+  "prelaunchSucceededBeforeLaunch": true,
+  "priorRed": {
+    "path": ".cache/p4-impl/R11/resume-20261019/guard-combined-final-fullgate-root-verification-v1.json",
+    "bytes": 79677,
+    "sha256": "cda66a5f9222693048c0a9a0edd6b7f03125a6015d84906188d346586e3b942f"
+  },
+  "derivedRepair": {
+    "path": ".cache/p4-impl/R11/resume-20261019/guard-derived-assets-actual-adoption-v1.json",
+    "bytes": 2139,
+    "sha256": "f5e54e982ba236cf6b31f66ead522b6575dcb8c850a1ca0309b7044a7e04ef06"
+  },
+  "focused105": {
+    "path": ".cache/p4-impl/R11/resume-20261019/guard-derived-assets-focused-verification-v1.json",
+    "bytes": 1440,
+    "sha256": "cff3a7108279d2210569cd73050e070da01122797ee3ad07b17a22cf2820d25d"
+  },
+  "peerRepair": {
+    "path": ".cache/p4-impl/R11/resume-20261019/guard-derived-assets-independent-actual-review-v1.json",
+    "bytes": 6005,
+    "sha256": "cb18e9b226f182a89de2642f34ae3b3252e27a519dbdc65a979ed21028fc6732"
+  },
+  "sharedBeforeGate": {
+    "path": ".cache/p4-impl/user-advice-20261021/guard-derived-assets-before-rerun-checkpoint.json",
+    "bytes": 2632,
+    "sha256": "568b3fa2ba4b1c3e8c5b3ec62d0c579984230e94ef148ca5d5690a4eb4610ae9"
+  },
+  "nextRootVerification": ".cache/p4-impl/R11/resume-20261019/guard-combined-fullgate-repaired-root-verification-v2.json",
+  "nextSharedInput": ".cache/p4-impl/user-advice-20261021/guard-combined-after-fullgate-checkpoint-input.json",
+  "nextSharedOutput": ".cache/p4-impl/user-advice-20261021/guard-combined-after-fullgate-checkpoint.json",
+  "pending": [
+    "Waitactualrun8summary+rawbothlegs; noacceptanceinferredfrom105.",
+    "Verify948actualaftervs778freeze+HEAD72cd cleanBEFOREanyHF/DQ/SAME2mutation.",
+    "Peerreviewactualfullraw/ledger;expectonlyoriginalknown3collect5fail115skip6mypy,otherwiseactualREDrecord+fix.",
+    "OnlythenupdateexistingHF/SAME2 andnarrowDQlateststatus; codeunchangedsincefullrun6 except4FILEsha/3comments.",
+    "Finalcommit+SYNC; refreshedselectedpublicationmanifestmustinclude2derivedsourcepathsandrun8latestraw/rootproofswhilepreservingrun6RED. Existingprepared64v2isSTALEforlastgate;refreshanduseadditionalboundedmanifestasneeded.",
+    "Canonicalhelperrecord_checkpoint.py048786, publisherverify_checkpoint_publication.py233724; expectedDirtyPaths=[]atcleanmaynotsplitintoblankstring."
+  ],
+  "wholeR11Accepted": false,
+  "entryReady": false,
+  "emailDeliveryImplemented": false
+}

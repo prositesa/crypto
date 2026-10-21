@@ -1,0 +1,128 @@
+{
+  "schema": "same-r11-independent-minimum-query-cache-source-test-review-v1",
+  "reviewer": "/root/fee_source_review",
+  "conclusion": "SOURCE CLEAR within unadopted historical minimum-query scope; no new concrete source or fixture defect found",
+  "scope": "Read-only source/AST/hash review only; no source or test imports, runtime, test execution, actual edits or acceptance claim",
+  "source_freeze_sha256": "aa200d7dbb4f5a352a4525766baaf0afbb6f5e77f88dffe9848d5f4f2c663f24",
+  "source_AST_and_hash_proof": {
+    "src/trader/risk/engine.py": {
+      "candidate_sha256": "73ed3390bc04c9dbac6602e1f6d6e5151b46e120871ff9e48369ab94cdc6c2d3",
+      "preimage_sha256": "c06ff8b2ab5e89253960c7cac2f7b0e7fc49593f71620fed7458a0d16595cac5",
+      "changed_original_definitions": [
+        "RiskEngine"
+      ],
+      "added_definitions": [],
+      "removed_definitions": [],
+      "methods": {
+        "RiskEngine": {
+          "changed": [
+            "dry_run"
+          ],
+          "added": [
+            "_preview",
+            "feasibility"
+          ],
+          "removed": []
+        }
+      }
+    },
+    "src/trader_domain/risk_evaluate.py": {
+      "candidate_sha256": "8e8976c6832059879ac988cd1ca61a615741660320759edc036c77a12d216a52",
+      "preimage_sha256": "cedc2115362cd350673d09764bec44df57d3e279987062ff98c6ac7f1c8e8f39",
+      "changed_original_definitions": [
+        "_EntryCase"
+      ],
+      "added_definitions": [
+        "_MinimumEntryCase",
+        "_minimum_increasing",
+        "evaluate_minimum"
+      ],
+      "removed_definitions": [],
+      "methods": {
+        "_EntryCase": {
+          "changed": [
+            "__init__",
+            "_risk_fraction",
+            "_caps",
+            "answer"
+          ],
+          "added": [
+            "minimum"
+          ],
+          "removed": []
+        }
+      }
+    },
+    "src/trader_domain/risk_verify.py": {
+      "candidate_sha256": "7ad35e6ff3fe2f84925247f302fede16ff81559349962662b2e724eb61c1feb2",
+      "preimage_sha256": "209bbb7ab4034dc92526143eedc36b216c5417713c5b5623750a38849a6ea775",
+      "changed_original_definitions": [
+        "_Check"
+      ],
+      "added_definitions": [
+        "_MinimumCheck",
+        "verify_minimum_approval"
+      ],
+      "removed_definitions": [],
+      "methods": {
+        "_Check": {
+          "changed": [
+            "_budget",
+            "run"
+          ],
+          "added": [
+            "_minimum_quantity"
+          ],
+          "removed": []
+        }
+      }
+    }
+  },
+  "final_test_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R11\\resume-20261019\\minimum-feasibility-v1\\test-candidates-v3\\tests\\unit\\risk\\test_engine_feasibility.py",
+  "final_test_sha256": "08305dcfc94f62788286e1555b45e1444c9bbbf4be1a7a62f6556771b2e453e1",
+  "all_v1_definitions_AST_exact": true,
+  "test_definitions": 23,
+  "literal_cases": 56,
+  "case_counts": {
+    "test_tiny_original_request_is_preserved_but_minimum_uses_configured_risk": 4,
+    "test_minimum_keeps_selected_working_kelly_and_downward_risk_caps": 4,
+    "test_minimum_retains_independent_reentry_caps_and_original_window_end": 4,
+    "test_exact_positive_grid_ceiling_uses_mark_for_market_not_slippage_price": 6,
+    "test_limit_minimum_notional_uses_own_limit_instead_of_the_mark": 1,
+    "test_no_quantity_on_the_legal_joint_grid_means_infeasible": 3,
+    "test_inverse_minimum_is_one_native_contract_at_its_usd_face": 4,
+    "test_okx_minimum_keeps_contract_value_and_original_lot_size": 1,
+    "test_wrapped_minimum_uses_native_quantity_times_own_price_once": 1,
+    "test_minimum_checks_both_sides_of_net_even_when_a_larger_hedge_is_feasible": 1,
+    "test_direct_cvar_at_minimum_can_repair_a_book_above_budget_without_max_search": 1,
+    "test_independent_minimum_verifier_rejects_a_fully_consistent_larger_approval": 1,
+    "test_minimum_arithmetic_is_independent_of_hostile_decimal_context": 1,
+    "test_only_enter_actions_are_minimum_queries_and_ordinary_safety_paths_stay": 4,
+    "test_app_minimum_preserves_original_h1_even_if_expired_and_has_no_write_path": 2,
+    "test_app_minimum_and_original_dry_run_answer_different_size_questions": 1,
+    "test_app_minimum_uses_actual_repository_state_and_rejects_unrestored": 1,
+    "test_app_minimum_refuses_dispatched_or_conflicted_h1_before_kernel": 2,
+    "test_app_minimum_retains_real_root_winner_and_refuses_stale_answer": 2,
+    "test_app_minimum_cancellation_propagates_without_consuming_or_publishing": 1,
+    "test_app_minimum_refuses_unavailable_or_unassociated_packet": 3,
+    "test_app_minimum_refuses_unsupported_actions_before_collecting": 4,
+    "test_minimum_strips_caller_reservation_even_with_executable_policy_flags": 4
+  },
+  "skip_or_xfail_exemptions": [],
+  "reviewed_semantics": [
+    "Exact least positive native quantity uses ceil(lower/jointStep), market minima and mark for market notional, limit price for limit, inverse face and original linear scale; rational independent verifier separately reconstructs LCM and equality.",
+    "Configured hard risk request retains original Kelly, working, downward brakes, reentry risk and quantity caps. Minimum is checked at each allowed ascending leverage with existing fences, liquidation and independent lowest-leverage checks.",
+    "Pointwise net checks both sides of absolute exposure; pointwise direct CVaR checks the exact hedged book rather than max-add-from-zero. Ordinary default mode keeps the original maximum search path.",
+    "Independent minimum verifier cannot accept a larger fully consistent ordinary approval: dedicated quantity equality is in addition to original shape, authorization, loss/budget, portfolio, tier, liquidation and fence checks.",
+    "Public domain query strips dry_run, reservation id, entry and protection approval regardless of caller policy flags; final four tests also assert all actual internal reservation ids None, matching initial policy replace and existing answer logic.",
+    "App uses the existing detached request/stamp and private actual repository state/H1 path; unsupported management queries refuse before provider collection. Final root check, exception refusal and BaseException cancellation behavior remain.",
+    "Positive tests observe the ORIGINAL independent verifier True return through profiling; no verifier output is donated. Literal rational expected quantities and paired ordinary/minimum controls distinguish semantics. Real repository winner, H1 conflict, cancellation and no-write checks preserve actual state."
+  ],
+  "ordinary_path_proof_boundary": "Top-level and method AST deltas independently reproduced here. Author is separately preparing explicit False-branch normalization proof; this receipt does not substitute for that proof or actual gates.",
+  "tests_boundary": "Explicit financial/historical preview fixtures use generic existing worlds; they do not prove native source custody, full69/P01-P18, current ENTRY, executable evaluate/recheck or commit authority.",
+  "actual_whole_running_source_freeze_sha256": "733207bb761969425817241f1bcb2047aa00e8dfc66091ef491464637092291b",
+  "all966_actual_bytes_exact_before_after": true,
+  "actual_new_test_exists": false,
+  "source_tests_adopted_or_executed": false,
+  "remaining": "Root claim/sync and actual focused/full gates are required before adoption/acceptance. Current StageA fullrun0002 audit remains priority and unexecuted until completion."
+}

@@ -465,15 +465,15 @@ NOTIFY_TOAST_ENABLED: Final = bool_key(
     "notify.toast.enabled", default=True, source="DP section 6, GL D-38"
 )
 NOTIFY_TELEGRAM_ENABLED: Final = bool_key(
-    "notify.telegram.enabled", default=False, source="DP section 6; RD-Q-44: no off-PC alerts"
+    "notify.telegram.enabled", default=False, source="20261021: required e-mail replaces Telegram"
 )
 NOTIFY_EMAIL_ENABLED: Final = bool_key(
-    "notify.email.enabled", default=False, source="DP section 6; RD-Q-44: no off-PC alerts"
+    "notify.email.enabled", default=False, source="user20261021: e-mail required; P17 FN12 pending"
 )
 NOTIFY_OFFPC_ACCEPTED: Final = bool_key(
     "notify.offpc.accepted",
     default=False,
-    source="DP section 6: false until recorded in step DP-W9 (RD-Q-44: no off-PC alerts)",
+    source="legacy flag; required e-mail; no extra GO LIVE consent",
 )
 UI_LOCALE: Final[Key[str]] = Key(
     name="ui.locale",

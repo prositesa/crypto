@@ -38,7 +38,7 @@ Adversaries: X1 hostile text (news, exchange strings, tool data, AI-written text
 | SC-T11 | AS5 | Audit or database tampering | Hash chain, triggers, authorizer, anchors, verification (9); authority state in memory, hash-bound to the chain (SC-D09) | Rewrite after the last anchor by a writer with file access. USER DEPARTURE 2026-10-09 (RD-Q-44): every anchor stays on the PC, so a same-user writer can reach chain and anchor alike (9) |
 | SC-T12 | AS2, AS7 | Supply chain: malicious dependency, CLI auto-update, model weights | Policy in 11 | A malicious release that passes review |
 | SC-T13 | AS1 | Withdrawal or transfer of funds | No withdrawal or transfer code path (INV-15); key without withdraw or internal-transfer permission; `apiRestrictions` check at GO LIVE and periodically (BX-PROBE-15 is the only automated check that withdrawals are disabled: if it shows the endpoint is not callable by the trade key, or it was NOT RUN, GO LIVE is refused unless a `user_approval` row names the waiver, and the package then prints "permission check: manual attestation", EXECUTION EX-76; review finding DA-03); halt on `WITHDRAW` events [V: BX-SEC-05, BX-SEC-08] | Field semantics and callability by a futures key unverified [RV: SC-RV-02] |
-| SC-T14 | AS1 | Kill path unavailable (Core hung, harness down, dashboard dead, audit unwritable) | Three independent paths (7.3); `EmergencyJournal` when audit is unwritable (9.2); exchange-side protection | PC off: only exchange-side protective orders act. USER DEPARTURE 2026-10-09 (RD-Q-44): no off-PC alert exists, so a dead Core, a PC that is off or asleep and a missed heartbeat reach the user only when he is at the PC (SC-T22) |
+| SC-T14 | AS1 | Kill path unavailable (Core hung, harness down, dashboard dead, audit unwritable) | Three independent paths (7.3); `EmergencyJournal` when audit is unwritable (9.2); exchange-side protection | Runtime belongs on the Linux router; laptop sleep is not a product-runtime dependency. The historical RD-Q-44 no-off-PC-alert choice is superseded by mandatory e-mail, replacing Telegram. Delivery is UNIMPLEMENTED; the 2026-10-21 notification amendment below governs the existing P17/FN12 safe-box sender and external-heartbeat work. |
 | SC-T15 | AS6 | Personal financial data to providers or notification services | Data classes and sink rules (12); no notification service is contacted because no off-PC channel is configured (RD-Q-44); external providers get fractions of equity and R multiples only, the local model may see absolute equity (RD-Q-21) | Provider-side retention follows each provider's terms [RV: SC-RV-09] |
 | SC-T16 | AS2, AS6 | Lost or stolen laptop | Credential Manager and DPAPI bound to the Windows logon; disk-encryption health check requested of DEPLOYMENT_DESKTOP (SC-R06); revoke keys at the exchange; no auto-logon (RT-D12) | Encryption state unverified [RV: SC-RV-13] |
 | SC-T17 | AS1, AS3 | Social engineering: fake support, phishing for keys, fake GO LIVE prompt | No key request by message; keys entered only at the hidden prompt of `ctl secret set` (DP-03); GO LIVE only on local ADMIN with the typed string; notification channels output-only; no fake support (M§4) | User error |
@@ -540,3 +540,27 @@ Open conflicts left for the lead architect and the user (design decisions the an
 5. SC-C5, demo-based probes. CLOSED 2026-10-09 (review finding DA-08; the user accepted the classification on 2026-10-09 with README RD-Q-53, so it is DECIDED): EXECUTION as owner decided that BX-PROBE-14 and -15 are live read-only probes whose answer must be recorded (a waiver needs a `user_approval` row), BX-PROBE-18 (`order/test`) is accepted as a no-effect, optional probe that is not a gate and needs the trade key, BX-PROBE-16 is split (SIM plus NOT_APPLICABLE), the order-placing and trigger probes are NOT_APPLICABLE, and the armed-stop proof (EX-PRB-01) is NOT_APPLICABLE (EXECUTION RV preface).
 6. SC-C6, the printed-lines rule. That a package lacking an applicable line of 7.2 is refused (`SYS.POLICY_INCOMPLETE`) extends the existing missing-field rule; it was derived, not given by an answer.
 
+
+
+## 2026-10-21 — Mandatory e-mail and Linux outage notification
+
+The user explicitly requires e-mail alerts. This supersedes the historical RD-Q-44
+no-off-PC-alert choice and the earlier Telegram default; Telegram is not the adopted
+substitute. All product services run on the Linux router, independently of laptop
+sleep or developer sync. P17/FN12 and its SAFE BOX amendment own the sender, mailbox
+identity, outbox and notification delivery; that service remains UNIMPLEMENTED.
+
+E-mail is a required final-product feature. The existing disabled/unconfigured
+booleans do not waive it or add another GO LIVE acceptance. Complete sender setup
+and delivery verification belong to the existing build requirements. Keep queued,
+provider-accepted and delivery-unknown states distinct: queueing is not sending, and
+provider acceptance does not prove mailbox arrival or a phone notification. Delivery
+and queue failures must stay visible; do not report an alert as received without
+evidence. No new second factor, manual launch approval or setup prompt is added here.
+
+A stopped router or a router without network access cannot send its own outage
+mail. The existing external off-router heartbeat plan remains unfinished and off
+until configured and tested; it must detect the router power/network cases that
+local delivery cannot cover. Exchange-side protection remains necessary. No alert
+contains a secret, sign-in code or password, and e-mail is not a tamperproof external
+audit anchor. This amendment neither sends an e-mail nor claims operational delivery.

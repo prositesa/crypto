@@ -1,0 +1,114 @@
+{
+  "schema": "same-r11-independent-preview-fullgate-audit-v1",
+  "reviewer": "Codex multiplier_review subagent, session 01a15df5-6257-7fc3-afe6-b80353d44d12",
+  "scope": "Read-only independent reparse of completed raw tools/pytest-A/pytest-B reports, ledger, source freeze and prior RED artifacts; no test rerun or tracked mutation.",
+  "head": "b9cfb94305854b3e3137b505a2b6f4b2ac2b3e99",
+  "observed_head": "b9cfb94305854b3e3137b505a2b6f4b2ac2b3e99",
+  "before_launch_freeze": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R11\\resume-20261019\\dry-run-v1\\fullgate-before.json",
+    "sha256": "e0effcd2080a5245d3446c62a517cf10b88135e221fe825b919b7d40566bfef3",
+    "files": 963
+  },
+  "all963_worktree_bytes_and_path_set_still_exact": true,
+  "snapshot_extra_untracked_bytes_not_claimed": true,
+  "run": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\linux-gate\\R11-DRY-RUN\\run-0002",
+  "verdict": "GREEN",
+  "findings": [],
+  "actual_runtime": {
+    "python": "3.14.8",
+    "machine": "x86_64",
+    "containers": [
+      "tools",
+      "pytest-A",
+      "pytest-B"
+    ]
+  },
+  "tools": {
+    "ruff-check": 0,
+    "ruff-format": 0,
+    "lint-imports": 0,
+    "lock-verify": 0,
+    "mypy_exit": 1,
+    "mypy_exact_known_errors": 6,
+    "mypy_text_and_report_match": true,
+    "no_new_or_removed_known_mypy_failure": true
+  },
+  "pytest": {
+    "A": {
+      "outcomes": {
+        "collect": 3,
+        "failed": 5,
+        "passed": 23904,
+        "skipped": 115
+      },
+      "deselected": 0,
+      "failure_fingerprints_exact_ledger": true,
+      "failure_lines_sha256_recomputed": true,
+      "skips_exact_reasons_and_counts": {
+        "needs the Windows APIs": 113,
+        "the Windows Credential Manager exists on Windows only": 2
+      }
+    },
+    "B": {
+      "outcomes": {
+        "collect": 3,
+        "failed": 5,
+        "passed": 23904,
+        "skipped": 115
+      },
+      "deselected": 0,
+      "failure_fingerprints_exact_ledger": true,
+      "failure_lines_sha256_recomputed": true,
+      "skips_exact_reasons_and_counts": {
+        "needs the Windows APIs": 113,
+        "the Windows Credential Manager exists on Windows only": 2
+      }
+    }
+  },
+  "observed_ledger_exact_all_three_collections": true,
+  "failures_json_exact_raw_reports": true,
+  "fingerprint_audit_method": "Reconstructed full E lines independently from each untruncated raw traceback section, applied the five documented normalisers, recomputed SHA256, and matched both the ledger fingerprint and the report's 80-line/400-character prefixes. Initial cache auditor incorrectly hashed the intentionally abbreviated report lines; it was corrected to read full console sections. No source, test, gate or ledger change or rerun.",
+  "ledger_boundary": {
+    "local_raw_sha256": "0e2b85488931d7e807baaccea0b5aee5a41385072fa241c0f6e15efbd2ef59aa",
+    "git_blob_sha256": "9146129d23ce8505a2020150d89f97bc03df794c28f8f8144d00fe64f28ba566",
+    "local_CRLF_pairs": 204,
+    "local_LF_count": 204,
+    "local_raw_exact_before_launch": true,
+    "git_and_local_json_equal": true,
+    "local_CRLF_to_LF_equals_git_blob": true,
+    "local_and_git_raw_bytes_equal": false,
+    "remote_raw_ledger_byte_equality_not_asserted": true,
+    "ledger_edit_or_waiver": false
+  },
+  "raw_sha256": {
+    "tools.log": "ebbdac84dcec71e9574c115ecd818134d8fde26d4d5df690bcd2b39fbc021482",
+    "pytest-A.log": "729a6b7830a7f6681588ee441579d868deeaa4b81c6b86c7788c363b89df48b5",
+    "pytest-B.log": "a12d9b319436f7d7a151fb86384b2b7d8e3f4d4ad0dba3e21dfb5e7cddb6be96",
+    "summary.json": "942ba6d7a29ace91840e4893e9a7d0ced039db64a5041ea005f833b4a612b11c",
+    "observed-ledger.json": "79b8ed308a5eed73d05a083e33f44c03e62e50d7683b0d97723b2f8326ea4dc2",
+    "failures.json": "3ea445f87c114763121eb0cf9f5fd98016dab31b54942527352ef9531ee4b45d"
+  },
+  "prior_mapped_slice_red_preserved": {
+    "run-0001": {
+      "failed": 9,
+      "passed": 1
+    },
+    "run-0002": {
+      "failed": 1,
+      "passed": 2980
+    },
+    "initial_10_case_exact_recovery_sha256": "01668ceea318ea560c71efa741cf9a6a12030a4097a3d1a10ee89c31ef21df47"
+  },
+  "focused_actual_package_source4_exact_same": true,
+  "prior_preview_focused_green": {
+    "passed": 304,
+    "new_preview_cases": 38,
+    "deselected": 0
+  },
+  "baseline_sha256_from_gate": "41f3dfa99dda77dc2ccaedaa4a867903b062c316bddc6c01f3314d6caf733cdb",
+  "gate_notes": [
+    "owner order not checked: 'R11-DRY-RUN' is not a task label (L<n>)"
+  ],
+  "acceptance_scope": "Finite historical read-only preview, actual-package imports, H1/private-state coherence, reduction independence and optional historical Stage A association only. Injected provider remains declared read-only, unauthenticated. Native currentness/ENTRY, complete RiskGate/evaluate/recheck/feasibility/admission, lifecycle/durable authority, FeeSource/effective18P, Linux vault, mandatory mail and whole R11/project remain INCOMPLETE.",
+  "conclusion": "CLOSED for the historical preview slice: actual full Linux gate GREEN with 23904 passed per leg, zero deselections, unchanged exact known 5 failed/3 collection/115 skipped per leg and six mypy diagnostics; all 963 BEFORE-launch pinned bytes retained."
+}

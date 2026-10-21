@@ -1,0 +1,361 @@
+{
+  "schema": "same-r11-actual-preview-source-raw-audit-v1",
+  "source_freeze": "fullgate-before.json",
+  "allPinnedBytesUnchanged": true,
+  "sourceFiles": 963,
+  "head": "b9cfb94305854b3e3137b505a2b6f4b2ac2b3e99",
+  "run": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\linux-gate\\R11-DRY-RUN\\run-0002",
+  "verdict": "GREEN",
+  "findings": [],
+  "rawSha256": {
+    "failures.json": "3ea445f87c114763121eb0cf9f5fd98016dab31b54942527352ef9531ee4b45d",
+    "observed-ledger.json": "79b8ed308a5eed73d05a083e33f44c03e62e50d7683b0d97723b2f8326ea4dc2",
+    "pytest-A.log": "729a6b7830a7f6681588ee441579d868deeaa4b81c6b86c7788c363b89df48b5",
+    "pytest-B.log": "a12d9b319436f7d7a151fb86384b2b7d8e3f4d4ad0dba3e21dfb5e7cddb6be96",
+    "summary.json": "942ba6d7a29ace91840e4893e9a7d0ced039db64a5041ea005f833b4a612b11c",
+    "tools.log": "ebbdac84dcec71e9574c115ecd818134d8fde26d4d5df690bcd2b39fbc021482"
+  },
+  "reports": {
+    "pytest-A": {
+      "started_utc": "2026-10-21T11:41:39.727727+00:00",
+      "machine": "x86_64",
+      "python": "3.14.8",
+      "max_rss_kib": 796440,
+      "steps": {
+        "snapshot": {
+          "exit": 0,
+          "seconds": 7.8,
+          "tail": "{\"files\": 964, \"directories\": 114, \"skipped\": 0}",
+          "files": 964,
+          "directories": 114,
+          "skipped": 0
+        },
+        "install": {
+          "exit": 0,
+          "seconds": 2.2,
+          "tail": ""
+        },
+        "pytest-A": {
+          "exit": 1,
+          "seconds": 1814.5,
+          "tail": "",
+          "report": {
+            "exit_status": 1,
+            "outcomes": {
+              "collect": 3,
+              "failed": 5,
+              "passed": 23904,
+              "skipped": 115
+            },
+            "deselected": 0,
+            "failures": [
+              {
+                "id": "tests/unit/ctl/test_entry.py",
+                "kind": "collect",
+                "fingerprint": "4077f6eeaa6cbf2d719b48a06b56bf6d1cea648d223022391537badf6e0f73c1",
+                "lines": [
+                  "E   ModuleNotFoundError: No module named 'pywintypes'"
+                ]
+              },
+              {
+                "id": "tests/unit/ctl/test_key_model_wiring.py",
+                "kind": "collect",
+                "fingerprint": "4077f6eeaa6cbf2d719b48a06b56bf6d1cea648d223022391537badf6e0f73c1",
+                "lines": [
+                  "E   ModuleNotFoundError: No module named 'pywintypes'"
+                ]
+              },
+              {
+                "id": "tests/unit/ctl/test_market_entry.py",
+                "kind": "collect",
+                "fingerprint": "4077f6eeaa6cbf2d719b48a06b56bf6d1cea648d223022391537badf6e0f73c1",
+                "lines": [
+                  "E   ModuleNotFoundError: No module named 'pywintypes'"
+                ]
+              },
+              {
+                "id": "tests/architecture/test_process_boundaries.py::test_every_import_respects_the_process_boundaries",
+                "kind": "failed",
+                "fingerprint": "035b2369db979e3797d6801c5aa5b580e364a3614a25e266a84d92d2eb1e8e47",
+                "lines": [
+                  "E       AssertionError: assert ['src/trader/admin/vault/windows.py:N [IMP-3] pywintypes: no installed distribution provides it', 'src/trader/admin/vault/windows.py:N [IMP-3] win32cred: no installed distribution provides it', 'src/trader/admin/vault/windows.py:N [IMP-3] win32crypt: no installed distribution provides it'] == []",
+                  "E",
+                  "E         Left contains 3 more items, first extra item: 'src/trader/admin/vault/windows.py:N [IMP-3] pywintypes: no installed distribution provides it'",
+                  "E",
+                  "E         Full diff:",
+                  "E         - []",
+                  "E         + [",
+                  "E         +     'src/trader/admin/vault/windows.py:N [IMP-3] pywintypes: no installed '",
+                  "E         +     'distribution provides it',",
+                  "E         +     'src/trader/admin/vault/windows.py:N [IMP-3] win32cred: no installed '",
+                  "E         +     'distribution provides it',",
+                  "E         +     'src/trader/admin/vault/windows.py:N [IMP-3] win32crypt: no installed '",
+                  "E         +     'distribution provides it',",
+                  "E         + ]"
+                ]
+              },
+              {
+                "id": "tests/unit/vault/test_commands.py::test_python_dash_m_without_arguments_prints_usage_and_exits_2",
+                "kind": "failed",
+                "fingerprint": "b3f2e8145e9a733f7d83bbf17f02de6b7d985296c576a951be5545d60aa4015a",
+                "lines": [
+                  "E       assert 1 == 2",
+                  "E        +  where 1 = CompletedProcess(args=['/opt/venv/bin/python', '-m', 'trader.admin.vault'], returncode=1, stdout='', stderr='Traceback (most recent call last):\\n  File \"<frozen runpy>\", line N, in _run_module_as_main\\n  File \"<frozen runpy>\", line N, in _run_code\\n  File \"/work/src/trader/admin/vault/__main__.py\", line N, in <module>\\n    from trader.admin.vault.windows import WindowsVault\\n"
+                ]
+              },
+              {
+                "id": "tests/unit/vault/test_commands.py::test_python_dash_m_refuses_a_secret_from_a_pipe_and_stores_nothing",
+                "kind": "failed",
+                "fingerprint": "26afff6cfafc639ab2fc7dc5ff71460ac13a5f7cd7745b55f9d9a97588bf6b88",
+                "lines": [
+                  "E       assert 'interactive console' in 'Traceback (most recent call last):\\n  File \"<frozen runpy>\", line N, in _run_module_as_main\\n  File \"<frozen runpy>\", line N, in _run_code\\n  File \"/work/src/trader/admin/vault/__main__.py\", line N, in <module>\\n    from trader.admin.vault.windows import WindowsVault\\n  File \"/work/src/trader/admin/vault/windows.py\", line N, in <module>\\n    import pywintyp",
+                  "E        +  where 'Traceback (most recent call last):\\n  File \"<frozen runpy>\", line N, in _run_module_as_main\\n  File \"<frozen runpy>\", line N, in _run_code\\n  File \"/work/src/trader/admin/vault/__main__.py\", line N, in <module>\\n    from trader.admin.vault.windows import WindowsVault\\n  File \"/work/src/trader/admin/vault/windows.py\", line N, in <module>\\n    import pywintypes  # type: ignore[imp"
+                ]
+              },
+              {
+                "id": "tests/unit/vault/test_commands.py::test_main_runs_a_command_with_the_pieces_it_composes",
+                "kind": "failed",
+                "fingerprint": "4077f6eeaa6cbf2d719b48a06b56bf6d1cea648d223022391537badf6e0f73c1",
+                "lines": [
+                  "E   ModuleNotFoundError: No module named 'pywintypes'"
+                ]
+              },
+              {
+                "id": "tests/unit/vault/test_commands.py::test_main_without_a_terminal_stores_nothing",
+                "kind": "failed",
+                "fingerprint": "4077f6eeaa6cbf2d719b48a06b56bf6d1cea648d223022391537badf6e0f73c1",
+                "lines": [
+                  "E   ModuleNotFoundError: No module named 'pywintypes'"
+                ]
+              }
+            ],
+            "skips": {
+              "needs the Windows APIs": 113,
+              "the Windows Credential Manager exists on Windows only": 2
+            }
+          }
+        }
+      }
+    },
+    "pytest-B": {
+      "started_utc": "2026-10-21T11:41:39.444766+00:00",
+      "machine": "x86_64",
+      "python": "3.14.8",
+      "max_rss_kib": 795488,
+      "steps": {
+        "snapshot": {
+          "exit": 0,
+          "seconds": 3.2,
+          "tail": "{\"files\": 964, \"directories\": 114, \"skipped\": 0}",
+          "files": 964,
+          "directories": 114,
+          "skipped": 0
+        },
+        "install": {
+          "exit": 0,
+          "seconds": 2.6,
+          "tail": ""
+        },
+        "pytest-B": {
+          "exit": 1,
+          "seconds": 1813.7,
+          "tail": "",
+          "report": {
+            "exit_status": 1,
+            "outcomes": {
+              "collect": 3,
+              "failed": 5,
+              "passed": 23904,
+              "skipped": 115
+            },
+            "deselected": 0,
+            "failures": [
+              {
+                "id": "tests/unit/ctl/test_entry.py",
+                "kind": "collect",
+                "fingerprint": "4077f6eeaa6cbf2d719b48a06b56bf6d1cea648d223022391537badf6e0f73c1",
+                "lines": [
+                  "E   ModuleNotFoundError: No module named 'pywintypes'"
+                ]
+              },
+              {
+                "id": "tests/unit/ctl/test_key_model_wiring.py",
+                "kind": "collect",
+                "fingerprint": "4077f6eeaa6cbf2d719b48a06b56bf6d1cea648d223022391537badf6e0f73c1",
+                "lines": [
+                  "E   ModuleNotFoundError: No module named 'pywintypes'"
+                ]
+              },
+              {
+                "id": "tests/unit/ctl/test_market_entry.py",
+                "kind": "collect",
+                "fingerprint": "4077f6eeaa6cbf2d719b48a06b56bf6d1cea648d223022391537badf6e0f73c1",
+                "lines": [
+                  "E   ModuleNotFoundError: No module named 'pywintypes'"
+                ]
+              },
+              {
+                "id": "tests/architecture/test_process_boundaries.py::test_every_import_respects_the_process_boundaries",
+                "kind": "failed",
+                "fingerprint": "035b2369db979e3797d6801c5aa5b580e364a3614a25e266a84d92d2eb1e8e47",
+                "lines": [
+                  "E       AssertionError: assert ['src/trader/admin/vault/windows.py:N [IMP-3] pywintypes: no installed distribution provides it', 'src/trader/admin/vault/windows.py:N [IMP-3] win32cred: no installed distribution provides it', 'src/trader/admin/vault/windows.py:N [IMP-3] win32crypt: no installed distribution provides it'] == []",
+                  "E",
+                  "E         Left contains 3 more items, first extra item: 'src/trader/admin/vault/windows.py:N [IMP-3] pywintypes: no installed distribution provides it'",
+                  "E",
+                  "E         Full diff:",
+                  "E         - []",
+                  "E         + [",
+                  "E         +     'src/trader/admin/vault/windows.py:N [IMP-3] pywintypes: no installed '",
+                  "E         +     'distribution provides it',",
+                  "E         +     'src/trader/admin/vault/windows.py:N [IMP-3] win32cred: no installed '",
+                  "E         +     'distribution provides it',",
+                  "E         +     'src/trader/admin/vault/windows.py:N [IMP-3] win32crypt: no installed '",
+                  "E         +     'distribution provides it',",
+                  "E         + ]"
+                ]
+              },
+              {
+                "id": "tests/unit/vault/test_commands.py::test_python_dash_m_without_arguments_prints_usage_and_exits_2",
+                "kind": "failed",
+                "fingerprint": "b3f2e8145e9a733f7d83bbf17f02de6b7d985296c576a951be5545d60aa4015a",
+                "lines": [
+                  "E       assert 1 == 2",
+                  "E        +  where 1 = CompletedProcess(args=['/opt/venv/bin/python', '-m', 'trader.admin.vault'], returncode=1, stdout='', stderr='Traceback (most recent call last):\\n  File \"<frozen runpy>\", line N, in _run_module_as_main\\n  File \"<frozen runpy>\", line N, in _run_code\\n  File \"/work/src/trader/admin/vault/__main__.py\", line N, in <module>\\n    from trader.admin.vault.windows import WindowsVault\\n"
+                ]
+              },
+              {
+                "id": "tests/unit/vault/test_commands.py::test_python_dash_m_refuses_a_secret_from_a_pipe_and_stores_nothing",
+                "kind": "failed",
+                "fingerprint": "26afff6cfafc639ab2fc7dc5ff71460ac13a5f7cd7745b55f9d9a97588bf6b88",
+                "lines": [
+                  "E       assert 'interactive console' in 'Traceback (most recent call last):\\n  File \"<frozen runpy>\", line N, in _run_module_as_main\\n  File \"<frozen runpy>\", line N, in _run_code\\n  File \"/work/src/trader/admin/vault/__main__.py\", line N, in <module>\\n    from trader.admin.vault.windows import WindowsVault\\n  File \"/work/src/trader/admin/vault/windows.py\", line N, in <module>\\n    import pywintyp",
+                  "E        +  where 'Traceback (most recent call last):\\n  File \"<frozen runpy>\", line N, in _run_module_as_main\\n  File \"<frozen runpy>\", line N, in _run_code\\n  File \"/work/src/trader/admin/vault/__main__.py\", line N, in <module>\\n    from trader.admin.vault.windows import WindowsVault\\n  File \"/work/src/trader/admin/vault/windows.py\", line N, in <module>\\n    import pywintypes  # type: ignore[imp"
+                ]
+              },
+              {
+                "id": "tests/unit/vault/test_commands.py::test_main_runs_a_command_with_the_pieces_it_composes",
+                "kind": "failed",
+                "fingerprint": "4077f6eeaa6cbf2d719b48a06b56bf6d1cea648d223022391537badf6e0f73c1",
+                "lines": [
+                  "E   ModuleNotFoundError: No module named 'pywintypes'"
+                ]
+              },
+              {
+                "id": "tests/unit/vault/test_commands.py::test_main_without_a_terminal_stores_nothing",
+                "kind": "failed",
+                "fingerprint": "4077f6eeaa6cbf2d719b48a06b56bf6d1cea648d223022391537badf6e0f73c1",
+                "lines": [
+                  "E   ModuleNotFoundError: No module named 'pywintypes'"
+                ]
+              }
+            ],
+            "skips": {
+              "needs the Windows APIs": 113,
+              "the Windows Credential Manager exists on Windows only": 2
+            }
+          }
+        }
+      }
+    },
+    "tools": {
+      "started_utc": "2026-10-21T11:41:39.444926+00:00",
+      "machine": "x86_64",
+      "python": "3.14.8",
+      "max_rss_kib": 148344,
+      "steps": {
+        "snapshot": {
+          "exit": 0,
+          "seconds": 3.2,
+          "tail": "{\"files\": 964, \"directories\": 114, \"skipped\": 0}",
+          "files": 964,
+          "directories": 114,
+          "skipped": 0
+        },
+        "install": {
+          "exit": 0,
+          "seconds": 2.6,
+          "tail": ""
+        },
+        "ruff-check": {
+          "exit": 0,
+          "seconds": 0.1,
+          "tail": "All checks passed!"
+        },
+        "ruff-format": {
+          "exit": 0,
+          "seconds": 0.0,
+          "tail": "753 files already formatted"
+        },
+        "mypy": {
+          "exit": 1,
+          "seconds": 1.6,
+          "tail": "src/trader/admin/vault/console.py:78: error: Statement is unreachable  [unreachable]\nsrc/trader/admin/vault/console.py:79: error: Name \"msvcrt\" is not defined  [name-defined]\ntests/unit/vault/test_windows_real.py:23: error: Statement is unreachable  [unreachable]\ntests/unit/vault/test_windows_real.py:23: note: Error code \"unreachable\" not covered by \"type: ignore[import-untyped]\" comment\ntests/unit/vault/test_windows_real.py:67: error: Unused \"type: ignore\" comment  [unused-ignore]\ntests/unit/vault/test_windows_real.py:189: error: Unused \"type: ignore\" comment  [unused-ignore]\ntests/unit/vault/test_windows_real.py:211: error: Unused \"type: ignore\" comment  [unused-ignore]\nFound 6 errors in 2 files (checked 735 source files)",
+          "errors": [
+            {
+              "file": "src/trader/admin/vault/console.py",
+              "line": 78,
+              "code": "unreachable",
+              "message": "Statement is unreachable"
+            },
+            {
+              "file": "src/trader/admin/vault/console.py",
+              "line": 79,
+              "code": "name-defined",
+              "message": "Name \"msvcrt\" is not defined"
+            },
+            {
+              "file": "tests/unit/vault/test_windows_real.py",
+              "line": 23,
+              "code": "unreachable",
+              "message": "Statement is unreachable"
+            },
+            {
+              "file": "tests/unit/vault/test_windows_real.py",
+              "line": 67,
+              "code": "unused-ignore",
+              "message": "Unused \"type: ignore\" comment"
+            },
+            {
+              "file": "tests/unit/vault/test_windows_real.py",
+              "line": 189,
+              "code": "unused-ignore",
+              "message": "Unused \"type: ignore\" comment"
+            },
+            {
+              "file": "tests/unit/vault/test_windows_real.py",
+              "line": 211,
+              "code": "unused-ignore",
+              "message": "Unused \"type: ignore\" comment"
+            }
+          ]
+        },
+        "lint-imports": {
+          "exit": 0,
+          "seconds": 0.4,
+          "tail": "\n\u2554\u2550\u2550\u2557\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u25b6\u2554\u2557 \u2554\u2557      \u2554\u2557\u25c0\u2500\u2500\u2500\u2510\n\u255a\u2563\u2560\u255d\u25c0\u2500\u2500\u2500\u2500\u2500\u2510  \u2554\u255d\u255a\u2557\u2551\u2551\u2500\u2500\u2500\u2500\u25b6\u2554\u255d\u255a\u2557   \u2502\n \u2551\u2551   \u2554\u2550\u2550\u2566\u2550\u2550\u2566\u2569\u2557\u2554\u255d\u2551\u2551  \u2554\u2566\u2550\u2569\u2557\u2554\u255d\u2554\u2550\u2566\u2550\u2550\u2557\n \u2551\u2551\u2554\u2550\u2550\u2563\u2554\u2557\u2551\u2554\u2557\u2551\u2554\u2563\u2551 \u2551\u2551 \u2554\u256c\u2563\u2554\u2557\u2551\u2551 \u2551\u2502\u2551\u2554\u2550\u255d\n\u2554\u2563\u2560\u2563\u2551\u2551\u2551\u255a\u255d\u2551\u255a\u255d\u2551\u2551\u2551\u255a\u2557\u2551\u255a\u2550\u255d\u2551\u2551\u2551\u2551\u2551\u255a\u2557\u2551\u2550\u2563\u2551\n\u255a\u2550\u2550\u2569\u2569\u2569\u2563\u2554\u2550\u2569\u2550\u2550\u2569\u255d\u255a\u2550\u255d\u255a\u2550\u2550\u2550\u2569\u2569\u255d\u255a\u2569\u2550\u2569\u2569\u2550\u2569\u255d\n  \u2514\u2500\u2500\u25b6\u2551\u2551                    \u25b2 \n      \u255a\u255d\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2518\n\n\n---------\nContracts\n---------\n\nAnalyzed 300 files, 2246 dependencies.\n--------------------------------------\n\nAR-R-01: satellite processes never import the process core KEPT\nAR-R-01: satellite processes do not import each other KEPT\nAR-D-01: trader_domain (L0) imports no other project package KEPT\nSW-4: shim, harness, lab and the shared domain never import a database library KEPT\nAR-B-01: satellite processes and the shared domain hold no credentials KEPT\nAR-R-01: engines never import adapters KEPT\nAR-R-01: SQL lives in the store package only KEPT\nAR-B-01: only the admin package may reach the Credential Manager KEPT\nAR-D-01: core sub-packages form no import cycle KEPT\nAR-D-06: the Binance adapter reaches HTTP only through the HttpTransport seam KEPT\nAR-D-08: market data imports L0 ports, never adapters, admin or config KEPT\nAR-D-06: only the transport package speaks WebSocket KEPT\nAR-T-03: keyring is not used anywhere (CRED-04) KEPT\nAR-P-04: the risk engine imports no other core package and no satellite KEPT\nAR-D-06: the Bybit and OKX adapters reach HTTP only through the seam KEPT\nAR-D-06: the Bybit and OKX adapters do not speak WebSocket themselves KEPT\nAR-MV: the three venue adapters do not import each other KEPT\nAR-SB-01: the safe box imports no trader package KEPT\nAR-SB-02: no trader package imports the safe box KEPT\nAR-SB-03: outside the safe box nothing signs, seals or mails KEPT\n\nContracts: 20 kept, 0 broken."
+        },
+        "lock-verify": {
+          "exit": 0,
+          "seconds": 0.3,
+          "tail": "lock files: OK"
+        }
+      }
+    }
+  },
+  "counts": {
+    "pytest-B": {
+      "collect": 3,
+      "failed": 5,
+      "passed": 23904,
+      "skipped": 115
+    },
+    "pytest-A": {
+      "collect": 3,
+      "failed": 5,
+      "passed": 23904,
+      "skipped": 115
+    }
+  },
+  "extraIgnoredSnapshotBytesNotClaimed": true
+}

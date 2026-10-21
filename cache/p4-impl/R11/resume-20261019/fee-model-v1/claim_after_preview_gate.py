@@ -17,6 +17,8 @@ assert all(hashlib.sha256((root/p).read_bytes()).hexdigest()==s for p,s in freez
 root_audit=preview/'full-gate-root-audit.json'
 peer_audit=preview/'independent-fullgate-review-01a15df5.json'
 assert root_audit.is_file() and peer_audit.is_file()
+assert hashlib.sha256(root_audit.read_bytes()).hexdigest()=='1b4f8a765517cee28779de67079a59c75cadd211b26af44523b9f809eeac3d1d'
+assert hashlib.sha256(peer_audit.read_bytes()).hexdigest()=='c59cebb857bb40eda589bc5ed79be417c15dcd4596525351ce61d8b66d51eedf'
 paths=(
     'src/trader_domain/paper_config.py',
     'src/trader_domain/risk_evaluate.py',
@@ -60,7 +62,7 @@ entry='''
 assert text.count(marker)==1
 text=text.replace(marker,marker+entry,1)
 text=text.replace('  نجح 23,866 اختبارًا في كل مسار، والديون المعروفة بقيت كما هي بلا إخفاق جديد.',
-                  '  نجح 23,904 اختبارات في كل مسار، والديون المعروفة بقيت كما هي بلا إخفاق جديد.',1)
+                  '  نجح 23,904 اختبارًا في كل مسار، والديون المعروفة بقيت كما هي بلا إخفاق جديد.',1)
 text=text.replace('  نجح جزء المعاينة بـ304 فحوصات مركزة؛ بوابته الشاملة وبقية R11 ما زالت قيد العمل.',
                   '  اكتمل جزء المعاينة ببوابته الشاملة؛ ربط الرسوم وبقية R11 ما زال قيد العمل.',1)
 lines=text.splitlines(keepends=True)

@@ -56,7 +56,7 @@ def main():
                     assert isinstance(decorator.args[1], (ast.List, ast.Tuple))
                     count *= len(decorator.args[1].elts)
         cases[node.name] = count
-    assert sum(cases.values()) == 28
+    assert sum(cases.values()) == 31
     forbidden_imports = {"importlib", "runpy"}
     imports = [node for node in ast.walk(module) if isinstance(node, (ast.Import, ast.ImportFrom))]
     assert not any(

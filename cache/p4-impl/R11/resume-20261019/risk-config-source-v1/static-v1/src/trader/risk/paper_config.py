@@ -71,7 +71,6 @@ from trader_domain.paper_config import (
     PaperRiskRowOrigin,
     PaperRiskSelection,
     _copy_retained_paper_risk_selection,
-    _risk_model_storage,
     _same_risk_native,
     copy_paper_config_coordinate,
     copy_paper_config_final_time,
@@ -564,7 +563,7 @@ def _capture_core_guards(shells: _Shells, *, positive: bool) -> _CoreGuards:
             "_FAMILY_MODEL_FIELDS",
             "_LIMIT_MODEL_FIELDS",
             "_METHOD_MODEL_FIELDS",
-            "_risk_model_storage",
+            "_risk_read_model_storage",
             "_same_risk_native",
             "_NativeBinding",
             "_RiskSlotSnapshot",
@@ -768,13 +767,36 @@ def _risk_read_slots(selection: PaperRiskSelection) -> tuple[_RiskSlotSnapshot, 
     return tuple(rows)
 
 
+def _risk_read_model_storage(
+    original: object,
+    kind: type[BaseModel],
+    names: tuple[str, ...],
+) -> dict[str, object]:
+    """Reject foreign keys before hashing/equality or native binding lookups."""
+    descriptor = _BASE_MODEL_DICT_DESCRIPTOR
+    if (
+        not any(kind is expected for expected, _names in _RISK_READ_MODEL_FIELDS)
+        or type(original) is not kind
+        or type(descriptor) is not GetSetDescriptorType
+    ):
+        raise TypeError("retained risk model requires its original native storage")
+    raw: object = descriptor.__get__(original, kind)
+    if (
+        type(raw) is not dict
+        or any(type(name) is not str for name in raw)
+        or set(raw) != set(names)
+    ):
+        raise TypeError("retained risk model requires exact native field names")
+    return cast("dict[str, object]", raw)
+
+
 def _risk_read_model_guards(
     selection: PaperRiskSelection,
 ) -> tuple[tuple[_NativeStorage, ...], tuple[_NativeIdentityLink, ...]]:
     """Capture the active copy's fixed native model dictionaries off-lock."""
     selected = _risk_slot_rows(selection, PaperRiskSelection, _RISK_SELECTION_FIELDS)
     limits = selected[2].expected
-    raw = _risk_model_storage(limits, RiskLimitSet, _LIMIT_MODEL_FIELDS)
+    raw = _risk_read_model_storage(limits, RiskLimitSet, _LIMIT_MODEL_FIELDS)
     families = raw["families"]
     if type(families) is not tuple or len(families) != len(LIMIT_FAMILIES):
         raise TypeError("retained risk source requires every original family model")
@@ -783,7 +805,7 @@ def _risk_read_model_guards(
     storages = []
     links = []
     for model, (kind, names) in zip(models, shapes, strict=True):
-        storage = _risk_model_storage(model, kind, names)
+        storage = _risk_read_model_storage(model, kind, names)
         storages.append(
             _NativeStorage(
                 owner=model,
@@ -823,7 +845,7 @@ def _risk_read_models_current(
         if shape is None or row.descriptor is not _BASE_MODEL_DICT_DESCRIPTOR:
             return False
         kind, names = shape
-        if _risk_model_storage(row.owner, kind, names) is not row.storage:
+        if _risk_read_model_storage(row.owner, kind, names) is not row.storage:
             return False
         field_set: object = _BASE_MODEL_FIELDS_SET_DESCRIPTOR.__get__(row.owner, kind)
         if (
@@ -1626,21 +1648,33 @@ class PaperConfigurationOwner:
             *_risk_read_slots(selected),
         )
         storages, links = _risk_read_model_guards(selected)
+        binding = self._binding
+        if type(binding) is not _NativeBinding:
+            raise PaperConfigurationUnavailable("owned risk source native binding is absent")
+        binding_slots = _risk_slot_rows(binding, _NativeBinding, ("risk_selection",))
+        registered = cast("PaperRiskSelection", binding_slots[0].expected)
+        slots += (*binding_slots, *_risk_read_slots(registered))
+        original_storages, original_links = _risk_read_model_guards(registered)
+        storages += original_storages
+        links += original_links
+        # Exact-key scans precede every retained binding lookup. The private
+        # original graph and active copy are both checked again after copying.
         if (
             not core_check(self._core_guards)
-            or not source_current(root, active, slots)
+            or self._binding is not binding
             or not models_current(storages, links)
+            or not source_current(root, active, slots)
         ):
             raise PaperConfigurationUnavailable("owned risk source originals changed")
-        binding = cast("_NativeBinding", self._binding)
         result = copy_selection(selected)
-        original = copy_selection(binding.risk_selection)
+        original = copy_selection(registered)
         if result.book is not self._book or not same_selection(result, original):
             raise PaperConfigurationUnavailable(
                 "owned risk selection differs from native originals"
             )
         if (
             not core_check(self._core_guards)
+            or self._binding is not binding
             or not models_current(storages, links)
             or not source_current(root, active, slots)
         ):

@@ -1237,7 +1237,7 @@ _NATIVE_GLOBAL_NAMES = (
             "_FAMILY_MODEL_FIELDS",
             "_LIMIT_MODEL_FIELDS",
             "_METHOD_MODEL_FIELDS",
-            "_risk_model_storage",
+            "_risk_read_model_storage",
             "_same_risk_native",
         ),
     ),

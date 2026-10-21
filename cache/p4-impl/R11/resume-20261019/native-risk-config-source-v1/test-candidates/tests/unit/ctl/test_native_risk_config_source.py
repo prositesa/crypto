@@ -51,6 +51,16 @@ def _runtime(
     return asyncio.run(native.build_virtual_account_runtime(**args))
 
 
+def _historical_runtime() -> native.VirtualAccountRuntime:
+    key = keys.RISK_MAX_OPEN_POSITIONS
+    return _runtime(
+        rows=(
+            row(key, str(key.default.value), version=2, actor=HUMAN),
+            row(key, "not-json-historical-value", actor=HUMAN),
+        )
+    )
+
+
 def _private_selection(owner: PaperConfigurationOwner) -> PaperRiskSelection:
     root = owner._repository._capture_root()
     virtual = root.books[owner._book].virtual
@@ -441,13 +451,7 @@ def _mutate_actual_selection(
 def test_same_pointer_actual_active_operand_mutation_refuses_without_publishing(
     attack: str, timing: str
 ) -> None:
-    key = keys.RISK_MAX_OPEN_POSITIONS
-    runtime = _runtime(
-        rows=(
-            row(key, str(key.default.value), version=2, actor=HUMAN),
-            row(key, "not-json-historical-value", actor=HUMAN),
-        )
-    )
+    runtime = _historical_runtime()
     owner = prior._configuration(runtime)
     repository = runtime.clock_bundle.repository
     original = _private_selection(owner)
@@ -490,4 +494,88 @@ def test_same_pointer_actual_active_operand_mutation_refuses_without_publishing(
         restored = owner.risk_selection()
     assert restored is not None
     _assert_detached(restored, baseline)
+    assert repository._capture_root() is root
+
+
+def test_original_binding_history_mutation_after_second_real_copy_cannot_escape_recheck() -> None:
+    runtime = _historical_runtime()
+    owner = prior._configuration(runtime)
+    repository = runtime.clock_bundle.repository
+    binding = owner._binding
+    assert binding is not None
+    original = binding.risk_selection
+    active = _private_selection(owner)
+    assert active is not original
+    baseline = owner.risk_selection()
+    assert baseline is not None
+    root = repository._capture_root()
+    observed: list[str] = []
+    changed: list[tuple[object, str, object, bool]] = []
+
+    def mutate_original(frame: FrameType, result: Any) -> None:
+        source = frame.f_locals["original"]
+        assert isinstance(result, PaperRiskSelection)
+        if source is active:
+            assert observed == []
+            observed.append("active")
+        elif source is original:
+            assert observed == ["active"]
+            _assert_detached(result, baseline)
+            observed.append("binding")
+            changed.append(_mutate_actual_selection(original, "history-row-scalar"))
+
+    try:
+        with (
+            _no_new_source_calls(),
+            _on_return(paper_domain._copy_retained_paper_risk_selection, mutate_original),
+        ):
+            assert owner.risk_selection() is None
+        assert observed == ["active", "binding"]
+        assert len(changed) == 1
+        assert repository._capture_root() is root
+    finally:
+        for target, name, previous, dictionary_leaf in reversed(changed):
+            assert not dictionary_leaf
+            object.__setattr__(target, name, previous)
+    assert owner.risk_selection() == baseline
+    assert repository._capture_root() is root
+
+
+@pytest.mark.parametrize("source", ["active", "binding"])
+def test_non_native_raw_model_key_refuses_before_hash_or_equality_callbacks(source: str) -> None:
+    runtime = _runtime()
+    owner = prior._configuration(runtime)
+    repository = runtime.clock_bundle.repository
+    binding = owner._binding
+    assert binding is not None
+    selected = _private_selection(owner) if source == "active" else binding.risk_selection
+    baseline = owner.risk_selection()
+    assert baseline is not None
+    model = selected.configured_limits
+    original = vars(model)
+    root = repository._capture_root()
+    called: list[str] = []
+
+    class ForeignKey(str):
+        def __hash__(self) -> int:
+            called.append("hash")
+            return str.__hash__(self)
+
+        def __eq__(self, other: object) -> bool:
+            called.append("equality")
+            return str.__eq__(self, other) is True
+
+    changed = dict(original)
+    value = changed.pop("max_open_positions")
+    changed[ForeignKey("max_open_positions")] = value
+    called.clear()  # Setup hashed the key; the getter must reject before invoking it.
+    object.__setattr__(model, "__dict__", changed)
+    try:
+        with _no_new_source_calls():
+            assert owner.risk_selection() is None
+        assert called == []
+        assert repository._capture_root() is root
+    finally:
+        object.__setattr__(model, "__dict__", original)
+    assert owner.risk_selection() == baseline
     assert repository._capture_root() is root

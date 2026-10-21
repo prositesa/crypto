@@ -1,0 +1,30 @@
+{
+  "schema": "same-r11-historical-minimum-query-exact-four-path-claim-preimages-v2",
+  "scope": [
+    {
+      "path": "src/trader/risk/engine.py",
+      "actual_preimage_sha256": "c06ff8b2ab5e89253960c7cac2f7b0e7fc49593f71620fed7458a0d16595cac5",
+      "candidate_sha256": "73ed3390bc04c9dbac6602e1f6d6e5151b46e120871ff9e48369ab94cdc6c2d3"
+    },
+    {
+      "path": "src/trader_domain/risk_evaluate.py",
+      "actual_preimage_sha256": "cedc2115362cd350673d09764bec44df57d3e279987062ff98c6ac7f1c8e8f39",
+      "candidate_sha256": "8e8976c6832059879ac988cd1ca61a615741660320759edc036c77a12d216a52"
+    },
+    {
+      "path": "src/trader_domain/risk_verify.py",
+      "actual_preimage_sha256": "209bbb7ab4034dc92526143eedc36b216c5417713c5b5623750a38849a6ea775",
+      "candidate_sha256": "7ad35e6ff3fe2f84925247f302fede16ff81559349962662b2e724eb61c1feb2"
+    },
+    {
+      "path": "tests/unit/risk/test_engine_feasibility.py",
+      "actual_preimage": "ABSENT",
+      "candidate_sha256": "08305dcfc94f62788286e1555b45e1444c9bbbf4be1a7a62f6556771b2e453e1"
+    }
+  ],
+  "observed_head": "f472f8e87d28f28451146580b58699d55467ffc3",
+  "previous_scope": "Focused loopback3 GREEN; fullStageA stillRED, combined fullgate pending",
+  "loopback_focused_root_sha256": "b8971b6808c97a0977c50a3707ce8b245ecf44cd41e6622d64a498281f036c13",
+  "loopback_focused_peer_sha256": "de1c44e01f1b29545ea82a07ca2239f2d44db7d755d87e36777100d00d20f6c6",
+  "claim_authority": "HANDOFF claim must be committed and ordinarily synced BEFORE actual edits"
+}

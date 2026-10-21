@@ -1,0 +1,262 @@
+"""Read retained full-gate evidence only; no product imports, tests or reruns.
+
+An audit receipt preserves RED honestly. Exit zero means only that the evidence
+audit completed; acceptance_eligible is the separate acceptance outcome.
+"""
+
+import argparse
+import ast
+from collections import Counter
+import hashlib
+import json
+from pathlib import Path
+import re
+import subprocess
+
+
+ROOT = Path("C:/Users/NSDAA/CRYPTO")
+HERE = Path(__file__).resolve().parent
+LABEL = "R11-MODEL-FEES"
+BASELINE_SHA = "43d5c527421688ef574f4cd5cb31051d645305ff5a458a198e4317ed7525af8a"
+COMPAT_SHA = "b20695e0733bd577d85d53a5bdd33fc19624ce9945786b7a958eb6dfe4df5c4b"
+INITIAL_SHA = "11f6c03ce70d73cd1e98134d5f755632463367a298673ca884227b70ac736f55"
+PRIOR_AUDITS = {
+    "independent-focused-review-01a15df5-run0001-corrected.json": "cecd593dcbc8902c9a87fffa4d06091d8e43f0d196f732c259a085ed29ac70da",
+    "independent-focused-review-01a15df5-run0002.json": "347291c9a0a8499f27c964468fe56b1f1a00cbb70c9ebec10391d00378eb2c7d",
+}
+NEW_TESTS = {"tests/unit/risk/test_paper_fee_model.py": 25,
+             "tests/unit/ctl/test_paper_fee_wiring.py": 20}
+
+
+def sha(raw):
+    return hashlib.sha256(raw).hexdigest()
+
+
+def git(*args):
+    return subprocess.check_output(["git", *args], cwd=ROOT)
+
+
+def exact_rows(rows, fields):
+    return {tuple(row[field] for field in fields): row for row in rows}
+
+
+def raw_failure_lines(text, failure):
+    heading = re.compile(r"^_+ (.*?) _+$")
+    lines = text.splitlines()
+    wanted = ("ERROR collecting " + failure["id"] if failure["kind"] == "collect"
+              else failure["id"].split("::")[-1])
+    starts = [i for i, line in enumerate(lines) if (m := heading.fullmatch(line)) and m[1] == wanted]
+    if len(starts) != 1:
+        raise ValueError(f"unique complete raw failure section required: {wanted}")
+    start = starts[0] + 1
+    end = next((i for i in range(start, len(lines)) if heading.fullmatch(lines[i]) or lines[i].startswith("===")), len(lines))
+    errors = [line for line in lines[start:end] if line.startswith("E ")]
+    if not errors:
+        raise ValueError(f"full raw E lines absent: {wanted}")
+    normalisers = ((re.compile(r"0x[0-9a-fA-F]+"), "0x?"),
+        (re.compile(r"(?:/scratch|/tmp|/var/tmp)/[^\s'\"`,;:()\[\]{}]*"), "<tmp>"),
+        (re.compile(r"\.py:\d+"), ".py:N"), (re.compile(r"\bline \d+"), "line N"),
+        (re.compile(r"\bpid[=: ]+\d+"), "pid=N"))
+    result = []
+    for line in errors:
+        for pattern, replacement in normalisers:
+            line = pattern.sub(replacement, line)
+        result.append(line.rstrip())
+    return result
+
+
+def count_cases(path):
+    result = 0
+    for node in ast.parse(path.read_text(encoding="utf-8")).body:
+        if not isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)) or not node.name.startswith("test_"):
+            continue
+        count = 1
+        for dec in node.decorator_list:
+            if isinstance(dec, ast.Call) and isinstance(dec.func, ast.Attribute) and dec.func.attr == "parametrize":
+                if len(dec.args) < 2 or not isinstance(dec.args[1], (ast.List, ast.Tuple)):
+                    raise ValueError("explicit literal new-case parameter lists required")
+                count *= len(dec.args[1].elts)
+        result += count
+    return result
+
+
+def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--run", required=True)
+    parser.add_argument("--freeze", required=True)
+    parser.add_argument("--freeze-sha256", required=True)
+    parser.add_argument("--expected-passed", required=True, type=int)
+    parser.add_argument("--out", required=True)
+    args = parser.parse_args()
+    if not re.fullmatch(r"run-\d{4}", args.run) or args.expected_passed < 1:
+        raise ValueError("explicit completed run and independent positive expected count required")
+    output = (HERE / args.out).resolve()
+    freeze_path = (HERE / args.freeze).resolve()
+    if not output.is_relative_to(HERE) or output.exists() or not freeze_path.is_relative_to(HERE):
+        raise ValueError("use cache-only exact freeze and a new receipt; never overwrite evidence")
+    errors = []
+
+    def need(condition, label, detail=None):
+        if not condition:
+            errors.append({"check": label, "detail": detail})
+
+    freeze_bytes = freeze_path.read_bytes()
+    freeze = json.loads(freeze_bytes)
+    need(sha(freeze_bytes) == args.freeze_sha256, "full launch freeze hash")
+    pins = freeze["pins"]
+    paths = set(filter(None, git("-c", "core.fsmonitor=false", "ls-files", "-z").decode().split("\0")))
+    paths.update(NEW_TESTS)
+    need(len(pins) == 965 and paths == set(pins), "all965 exact source path set", sorted(paths ^ set(pins)))
+    before = {name: sha((ROOT / name).read_bytes()) for name in pins}
+    need(before == pins, "all965 bytes BEFORE independent audit", [n for n in pins if before[n] != pins[n]])
+    observed_head = git("rev-parse", "HEAD").decode().strip()
+    need(observed_head == freeze["head"] == freeze["origin"], "published full launch HEAD/origin")
+    cases = {name: count_cases(ROOT / name) for name in NEW_TESTS}
+    need(cases == NEW_TESTS, "actual new-case AST25+20", cases)
+
+    run = ROOT / ".cache/linux-gate" / LABEL / args.run
+    summary_bytes = (run / "summary.json").read_bytes()
+    summary = json.loads(summary_bytes)
+    need(summary["head"] == freeze["head"] and summary["label"] == LABEL and summary["run"] == args.run, "full run identity")
+    need(set(summary["containers"]) == {"tools", "pytest-A", "pytest-B"}, "three ordinary full containers")
+    need(summary["locks"] == {p: pins[p] for p in summary["locks"]}, "locked package files exact launch pins")
+    ledger_bytes = (ROOT / "scripts/linux_ledger.json").read_bytes()
+    ledger = json.loads(ledger_bytes)
+    need(sha(ledger_bytes) == pins["scripts/linux_ledger.json"] == summary["ledger_sha256"], "exact unchanged launch ledger raw bytes")
+    initial = json.loads((HERE / "focused-before.json").read_bytes())
+    need(sha((HERE / "focused-before.json").read_bytes()) == INITIAL_SHA, "original fee source freeze retained")
+    need(pins["scripts/linux_ledger.json"] == initial["pins"]["scripts/linux_ledger.json"], "no fee ledger edit or waiver")
+    git_ledger = git("show", f"{freeze['head']}:scripts/linux_ledger.json")
+    need(json.loads(git_ledger) == ledger and ledger_bytes.replace(b"\r\n", b"\n") == git_ledger, "existing Git LF/local CRLF ledger boundary only")
+
+    raws = {"summary.json": sha(summary_bytes)}
+    reports, raw_text = {}, {}
+    for name in ("tools", "pytest-A", "pytest-B"):
+        raw = (run / f"{name}.log").read_bytes()
+        text = raw.decode("utf-8")
+        raws[f"{name}.log"] = sha(raw)
+        raw_text[name] = text
+        markers = [line.removeprefix("LINUX-GATE-RESULT ") for line in text.splitlines() if line.startswith("LINUX-GATE-RESULT ")]
+        need(len(markers) == 1, "one full raw result marker:" + name, len(markers))
+        if len(markers) != 1:
+            raise ValueError("cannot audit unfinished or ambiguous raw full result")
+        report = reports[name] = json.loads(markers[0])
+        need(report["python"] == "3.14.8" and report["machine"] == "x86_64", "actual Linux3.14.8/x86_64:" + name)
+        need(report["started_utc"] == summary["containers"][name]["started_utc"], "raw/summary launch time:" + name)
+        need({k: v["seconds"] for k, v in report["steps"].items()} == summary["containers"][name]["durations"], "raw/summary complete durations:" + name)
+        for setup in ("snapshot", "install"):
+            need(report["steps"][setup]["exit"] == 0, "setup success:" + name + "/" + setup)
+        snapshot = report["steps"]["snapshot"]
+        need(snapshot["skipped"] == 0 and snapshot["files"] >= len(pins), "complete snapshot source minimum:" + name)
+        need("pip install --isolated --no-index --no-deps --no-build-isolation" in text and " -e /work" in text, "actual editable package install:" + name)
+
+    tools = reports["tools"]["steps"]
+    need(set(tools) == {"snapshot", "install", "ruff-check", "ruff-format", "mypy", "lint-imports", "lock-verify"}, "all ordinary full static tools")
+    need(all(v["exit"] == 0 for n, v in tools.items() if n != "mypy"), "all non-mypy tools pass")
+    expected_mypy = Counter({(e["file"], e["code"], e["message"]): e["count"] for e in ledger["mypy"]})
+    actual_mypy = Counter()
+    for error in tools["mypy"]["errors"]:
+        matches = [key for key in expected_mypy if error["file"] == key[0] and error["code"] == key[1] and error["message"].startswith(key[2])]
+        need(len(matches) == 1, "unique original mypy diagnostic", error)
+        if len(matches) == 1:
+            actual_mypy[matches[0]] += 1
+    need(tools["mypy"]["exit"] == 1 and actual_mypy == expected_mypy and sum(actual_mypy.values()) == 6, "exact six unchanged known mypy diagnostics")
+    pattern = re.compile(r"^(.+?):(\d+): error: (.+)  \[([^\]]+)\]$")
+    actual_text_mypy = Counter((m[1], int(m[2]), m[4], m[3]) for line in raw_text["tools"].splitlines() if (m := pattern.fullmatch(line)))
+    need(actual_text_mypy == Counter((e["file"], e["line"], e["code"], e["message"]) for e in tools["mypy"]["errors"]), "raw text mypy diagnostics exact report")
+
+    all_failures, per_leg = [], {}
+    expected_skips = {e["reason"]: e["ceiling"] for e in ledger["skips"]}
+    need(sum(expected_skips.values()) == 115, "unchanged known115 skip ceiling total")
+    for leg in ("A", "B"):
+        name = "pytest-" + leg
+        need(set(reports[name]["steps"]) == {"snapshot", "install", name}, "ordinary full pytest steps:" + name)
+        step = reports[name]["steps"][name]
+        report = step["report"]
+        expected_counts = {"collect": 3, "failed": 5, "passed": args.expected_passed, "skipped": 115}
+        need(step["exit"] == report["exit_status"] == 1, "known-ledger full process/report exit:" + name)
+        need(report["outcomes"] == summary["counts"][name] == expected_counts, "exact independently expected full counts:" + name, report["outcomes"])
+        need(report["deselected"] == 0 and report["skips"] == expected_skips, "zero deselections/exact skip reasons+counts:" + name)
+        command = f"===== {name}: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-{name}.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q"
+        commands = [line for line in raw_text[name].splitlines() if line.startswith(f"===== {name}:")]
+        need(commands == [command], "exact ordinary full command/no selectors or ignore flags:" + name, commands)
+        expected_failures = {(e["id"], e["kind"]): e["fingerprint"] for e in ledger["pytest"] if e["leg"] == leg}
+        failures = report["failures"]
+        need(len(failures) == 8 and len({(f["id"], f["kind"]) for f in failures}) == 8
+             and {(f["id"], f["kind"]): f["fingerprint"] for f in failures} == expected_failures, "exact unchanged eight known failure identities+fingerprints:" + name)
+        reconstructed = []
+        for failure in failures:
+            full = raw_failure_lines(raw_text[name], failure)
+            fingerprint = sha("\n".join(full).encode("utf-8", errors="backslashreplace"))
+            need(fingerprint == failure["fingerprint"], "independent FULL raw E fingerprint:" + name + "/" + failure["id"])
+            need([line[:400] for line in full[:80]] == failure["lines"], "raw/report abbreviated prefix:" + name + "/" + failure["id"])
+            reconstructed.append({"id": failure["id"], "kind": failure["kind"], "sha256": fingerprint, "full_E_lines": full})
+            all_failures.append({**failure, "leg": leg})
+        need(f"{args.expected_passed} passed" in raw_text[name] and "115 skipped" in raw_text[name] and "3 errors" in raw_text[name], "raw terminal count totals:" + name)
+        need(not any(f["id"].split("::")[0] in NEW_TESTS for f in failures), "new45 cases not hidden by failed collection:" + name)
+        per_leg[leg] = {"outcomes": report["outcomes"], "deselected": report["deselected"], "skips": report["skips"], "command": command, "raw_reconstructed_failures": reconstructed}
+
+    observed_bytes = (run / "observed-ledger.json").read_bytes()
+    failures_bytes = (run / "failures.json").read_bytes()
+    observed, failures_doc = json.loads(observed_bytes), json.loads(failures_bytes)
+    raws.update({"observed-ledger.json": sha(observed_bytes), "failures.json": sha(failures_bytes)})
+    for doc in (observed, failures_doc):
+        need(doc["head"] == freeze["head"] and doc["label"] == LABEL and doc["run"] == args.run, "ledger/failures document identity")
+    for collection, fields in (("pytest", ("id", "kind", "leg")), ("mypy", ("file", "code", "message")), ("skips", ("reason",))):
+        need(len(observed[collection]) == len(ledger[collection]) and exact_rows(observed[collection], fields) == exact_rows(ledger[collection], fields), "observed exact original ledger collection:" + collection)
+    need(len(failures_doc["failures"]) == len(all_failures) == 16
+         and exact_rows(failures_doc["failures"], ("id", "kind", "leg")) == exact_rows(all_failures, ("id", "kind", "leg")), "failures.json exact raw reports all16")
+
+    prior_receipts = {}
+    for name, expected_sha in PRIOR_AUDITS.items():
+        data = (HERE / name).read_bytes()
+        prior = json.loads(data)
+        need(sha(data) == expected_sha and prior["gate_verdict"] == "RED" and prior["evidence_consistent"] is True, "prior honest RED independent receipt:" + name)
+        prior_run = Path(prior["run"])
+        need(all(sha((prior_run / raw_name).read_bytes()) == raw_sha for raw_name, raw_sha in prior["raw_sha256"].items()), "prior RED raw evidence unchanged:" + name)
+        prior_receipts[name] = {"sha256": sha(data), "outcomes": prior["outcomes"], "source_freeze_sha256": prior["source_freeze_sha256"]}
+
+    compat_bytes = (HERE / "original-compat-after-fee-comparison-01a15df5.json").read_bytes()
+    compat = json.loads(compat_bytes)
+    manifest_bytes = (HERE / "original-compat-b9cfb943/manifest.json").read_bytes()
+    manifest = json.loads(manifest_bytes)
+    need(sha(compat_bytes) == COMPAT_SHA and sha(manifest_bytes) == BASELINE_SHA, "original68 execution+immutable manifest hashes")
+    need(len(manifest["files"]) == 68 and len(manifest["contexts"]) == 8 and set(manifest["files"]) == set(compat["comparisons"]), "complete68/eight original comparison set")
+    for name, original in manifest["files"].items():
+        data = (HERE / "original-compat-b9cfb943" / name).read_bytes()
+        compared = compat["comparisons"][name]
+        need(sha(data) == original["sha256"] == compared["expected_original_sha256"] == compared["observed_after_fee_sha256"]
+             and len(data) == original["bytes"] == compared["expected_original_bytes"] == compared["observed_after_fee_bytes"] and compared["byte_equal"] is True, "retained original file+reported observed hash/size:" + name)
+    need(not compat["mismatches"] and compat["all_68_original_bytefiles_exact"] is True, "retained completed comparison all68 exact")
+    old_pins = compat["all_actual_source_pin_bytes_before_after_exact"]
+    need(set(old_pins) == set(pins) and compat["actual_source_freeze_sha256"] == INITIAL_SHA, "original comparison launch shape/source epoch")
+    compat_deltas = {n: {"original_execution": old_pins[n], "full_launch": pins[n]} for n in old_pins if pins.get(n) != old_pins[n]}
+    need(not any(n.startswith(("src/trader_domain/", "tests/unit/risk/")) for n in compat_deltas), "pure domain+original risk helper sources unchanged since68 execution", list(compat_deltas))
+
+    after = {name: sha((ROOT / name).read_bytes()) for name in pins}
+    need(after == before == pins, "all965 bytes AFTER independent audit", [n for n in pins if after[n] != pins[n]])
+    acceptance = summary["verdict"] == "GREEN" and not summary["findings"] and not errors
+    receipt = {
+        "schema": "same-r11-independent-model-fee-fullgate-audit-v1", "reviewer": "/root/r11_next_review",
+        "scope": "Read/hash/JSON/AST/git metadata only; no product imports, test or fixture execution, rerun, baseline regeneration, ledger/source/test edit.",
+        "run": str(run), "head": freeze["head"], "observed_head": observed_head,
+        "source_freeze": {"path": str(freeze_path), "sha256": sha(freeze_bytes), "files": len(pins)},
+        "all965_source_paths_and_bytes_exact_before_after": before == after == pins and paths == set(pins),
+        "snapshot_extra_ignored_bytes_not_claimed": True, "gate_verdict": summary["verdict"], "gate_findings": summary["findings"],
+        "raw_sha256": raws, "new_case_actual_source_AST": cases, "independently_expected_passed_each_leg": args.expected_passed,
+        "pytest": per_leg, "tools": tools, "ledger_raw_sha256": sha(ledger_bytes),
+        "ledger_boundary": {"git_blob_sha256": sha(git_ledger), "local_CRLF_pairs": ledger_bytes.count(b"\r\n"), "local_LF_to_Git_conversion_only": ledger_bytes.replace(b"\r\n", b"\n") == git_ledger, "raw_Git_local_equality_claimed": False, "ledger_edit_or_waiver": False},
+        "prior_honest_RED_runs_retained": prior_receipts,
+        "original68": {"manifest_sha256": sha(manifest_bytes), "completed_execution_receipt_sha256": sha(compat_bytes), "file_count": 68, "contexts": 8,
+            "execution_source_deltas_to_full_launch": compat_deltas,
+            "limitation": "Reviewer rehashed immutable original68 and retained completed root comparison receipt. Post-feature bytes were computed in RAM; only their hashes/equality were retained. No independent pure-math rerun or final-native-state compatibility claim. Later source deltas are disclosed; pure domain and risk helper sources must remain exact."},
+        "audit_errors": errors, "evidence_consistent": not errors, "acceptance_eligible": acceptance,
+        "conclusion": "Finite configured-fee slice full Linux evidence consistent with exact known ledger" if acceptance else "RED/incomplete full evidence retained honestly; no slice acceptance",
+        "remaining": "This finite configured-model fee component does not complete full69/18P, final admission, complete RiskGate/Portfolio/lifecycle/durability/current exchange tiers, Linux vault, mandatory mail or whole R11."
+    }
+    output.write_text(json.dumps(receipt, indent=2) + "\n", encoding="utf-8")
+    print(json.dumps({"receipt": str(output), "sha256": sha(output.read_bytes()), "verdict": summary["verdict"], "source_files": len(pins), "all965_unchanged": receipt["all965_source_paths_and_bytes_exact_before_after"], "audit_errors": errors, "acceptance_eligible": acceptance}))
+
+
+if __name__ == "__main__":
+    main()

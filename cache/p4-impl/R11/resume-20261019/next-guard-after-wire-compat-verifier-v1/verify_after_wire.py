@@ -36,6 +36,21 @@ def snapshot(root, files):
     return result
 
 
+def module_origins(root, files):
+    result = {}
+    for name, module in tuple(sys.modules.items()):
+        if not name.startswith(("trader_domain.", "trader_safebox.", "tests.safebox.")):
+            continue
+        source = getattr(module, "__file__", None)
+        if source is None:
+            continue
+        path = Path(source).resolve(strict=True)
+        relative = path.relative_to(root).as_posix()
+        assert digest(path.read_bytes()) == files[relative]["sha256"]
+        result[name] = {"path": str(path), "sha256": digest(path.read_bytes())}
+    return result
+
+
 class Collection:
     def __init__(self, root, selectors):
         self.root, self.selectors = root, selectors
@@ -55,7 +70,8 @@ class Collection:
         for item in session.items:
             source = Path(item.module.__file__).resolve(strict=True)
             self.origins[source.relative_to(self.root).as_posix()] = {
-                "path": str(source), "sha256": digest(source.read_bytes())
+                "path": str(source),
+                "sha256": digest(source.read_bytes()),
             }
 
     def pytest_runtest_logreport(self, report):
@@ -84,6 +100,7 @@ def main():
         assert (root / name).resolve(strict=True).is_relative_to(root)
     baseline_paths = [inputs["baselineReceipt"], inputs["legacyIDs"], inputs["goldenIndex"]]
     baseline_paths.extend(inputs["goldens"])
+    baseline_paths.extend(inputs["additionalPreservedBaselineFiles"])
     baseline_before = {}
     for row in baseline_paths:
         path = root / row["path"]
@@ -112,14 +129,24 @@ def main():
     output.mkdir()
     before = snapshot(root, freeze["files"])
     receipt = {
-        "schema": "actual-after-wire-compatibility-v1", "accepted": False,
+        "schema": "actual-after-wire-compatibility-v1",
+        "wireCompatibilityAccepted": False,
+        "wholeR11Accepted": False,
+        "entryReady": False,
         "helperSha256": inputs["helper"]["sha256"],
-        "inputsSha256": args.inputs_sha256, "freezeSha256": args.freeze_sha256,
-        "freezeHead": freeze["head"], "sourceCount": 948,
+        "inputsSha256": args.inputs_sha256,
+        "freezeSha256": args.freeze_sha256,
+        "freezeHead": freeze["head"],
+        "sourceCount": 948,
         "legacyReceiptSha256": inputs["baselineReceipt"]["sha256"],
         "legacyIDsSha256": inputs["legacyIDs"]["sha256"],
-        "collectionExit": None, "pytestRuntimeReports": [],
-        "applicationRuntimeStarted": False, "candidateModulesImported": False,
+        "collectionExit": None,
+        "pytestRuntimeReports": [],
+        "applicationRuntimeStarted": False,
+        "candidateModulesImported": None,
+        "actual948BeforeAfterExact": False,
+        "originalBaselineFilesUnchanged": False,
+        "inputsFreezeAndHelperUnchanged": False,
     }
     stdout, stderr = StringIO(), StringIO()
     collector = Collection(root, inputs["selectors"])
@@ -132,6 +159,9 @@ def main():
         mirror = importlib.import_module("trader_domain.guard_wire")
         samples = importlib.import_module("tests.safebox.samples")
         pytest = importlib.import_module("pytest")
+        origins = module_origins(root, freeze["files"])
+        for name in ("trader_safebox.wire", "trader_domain.guard_wire", "tests.safebox.samples"):
+            assert origins[name]["path"] == str((root / inputs["requiredOrigins"][name]).resolve())
         legacy_samples = tuple(samples.every_sample())
         rows = []
         for index, golden in enumerate(inputs["goldens"]):
@@ -149,8 +179,15 @@ def main():
             if golden["record"] == "CeilingView":
                 assert type(sample.band_tol_bps) is type(wire_copy.band_tol_bps) is Decimal
                 assert type(mirror_copy.band_tol_bps) is Decimal
-            rows.append({"index": index, "record": golden["record"],
-                         "sha256": digest(encoded), "bytes": len(encoded), "exact": True})
+            rows.append(
+                {
+                    "index": index,
+                    "record": golden["record"],
+                    "sha256": digest(encoded),
+                    "bytes": len(encoded),
+                    "exact": True,
+                }
+            )
         assert type(samples.ceiling_view().band_tol_bps) is Decimal
         assert wire.BandToleranceRule is not mirror.BandToleranceRule
         for module in (wire, mirror):
@@ -171,11 +208,23 @@ def main():
         exclusive(output / "new-rule-record.json", standalone)
         exclusive(output / "new-rule-ceiling.json", modern)
         receipt["legacyGoldens"] = rows
-        receipt["newRule"] = {"distinctMirrorTypes": True, "legacyDecimalBranchPreserved": True,
-                              "recordSha256": digest(standalone), "ceilingSha256": digest(modern)}
+        receipt["newRule"] = {
+            "distinctMirrorTypes": True,
+            "legacyDecimalBranchPreserved": True,
+            "recordSha256": digest(standalone),
+            "ceilingSha256": digest(modern),
+        }
 
-        command = ["--collect-only", "-q", "-p", "no:cacheprovider", "-c",
-                   str(root / "pyproject.toml"), "--rootdir=" + str(root), *inputs["selectors"]]
+        command = [
+            "--collect-only",
+            "-q",
+            "-p",
+            "no:cacheprovider",
+            "-c",
+            str(root / "pyproject.toml"),
+            "--rootdir=" + str(root),
+            *inputs["selectors"],
+        ]
         with redirect_stdout(stdout), redirect_stderr(stderr):
             status = int(pytest.main(list(command), plugins=[collector]))
         receipt["collectionExit"] = status
@@ -189,17 +238,7 @@ def main():
         assert ids and len(ids) == len(set(ids))
         old_set = set(old_ids)
         assert [node for node in ids if node in old_set] == old_ids
-        origins = {}
-        for name, module in tuple(sys.modules.items()):
-            if not name.startswith(("trader_domain.", "trader_safebox.", "tests.safebox.")):
-                continue
-            source = getattr(module, "__file__", None)
-            if source is None:
-                continue
-            path = Path(source).resolve(strict=True)
-            relative = path.relative_to(root).as_posix()
-            assert digest(path.read_bytes()) == freeze["files"][relative]["sha256"]
-            origins[name] = {"path": str(path), "sha256": digest(path.read_bytes())}
+        origins = module_origins(root, freeze["files"])
         for name, relative in inputs["requiredOrigins"].items():
             assert origins[name]["path"] == str((root / relative).resolve())
             assert origins[name]["sha256"] == freeze["files"][relative]["sha256"]
@@ -208,11 +247,19 @@ def main():
             assert origin["sha256"] == freeze["files"][relative]["sha256"]
         ids_raw = (json.dumps(ids, indent=2) + "\n").encode()
         exclusive(output / "collected-nodeids.json", ids_raw)
-        receipt.update({"collected": len(ids), "collectedIDsSha256": digest(ids_raw),
-                        "legacyIDsPreservedInOrder": 200, "allCollectedIDsUnique": True,
-                        "newIDs": [node for node in ids if node not in old_set],
-                        "productionModuleOrigins": origins, "testOrigins": collector.origins,
-                        "collectionContext": collector.context})
+        receipt.update(
+            {
+                "collected": len(ids),
+                "collectedIDsSha256": digest(ids_raw),
+                "legacyIDsPreservedInOrder": 200,
+                "allCollectedIDsUnique": True,
+                "newIDs": [node for node in ids if node not in old_set],
+                "candidateModulesImported": False,
+                "productionModuleOrigins": origins,
+                "testOrigins": collector.origins,
+                "collectionContext": collector.context,
+            }
+        )
     except BaseException:
         failure = traceback.format_exc()
     finally:
@@ -222,23 +269,39 @@ def main():
         try:
             after = snapshot(root, freeze["files"])
             source_exact = before == after == freeze["files"]
-            baseline_exact = all((root / name).read_bytes() == raw for name, raw in baseline_before.items())
-            input_exact = inputs_path.read_bytes() == inputs_raw and freeze_path.read_bytes() == freeze_raw
+            baseline_exact = all(
+                (root / name).read_bytes() == raw for name, raw in baseline_before.items()
+            )
+            input_exact = (
+                inputs_path.read_bytes() == inputs_raw and freeze_path.read_bytes() == freeze_raw
+            )
             helper_exact = digest(helper.read_bytes()) == inputs["helper"]["sha256"]
-            receipt.update({"actual948BeforeAfterExact": source_exact,
-                            "originalBaselineFilesUnchanged": baseline_exact,
-                            "inputsFreezeAndHelperUnchanged": input_exact and helper_exact})
+            receipt.update(
+                {
+                    "actual948BeforeAfterExact": source_exact,
+                    "originalBaselineFilesUnchanged": baseline_exact,
+                    "inputsFreezeAndHelperUnchanged": input_exact and helper_exact,
+                }
+            )
             assert source_exact and baseline_exact and input_exact and helper_exact
         except BaseException:
             failure = (failure or "") + traceback.format_exc()
         receipt["status"] = "PASS" if failure is None else "RED"
-        receipt["accepted"] = failure is None
+        receipt["wireCompatibilityAccepted"] = failure is None
         if failure is not None:
             exclusive(output / "failure.txt", failure.encode())
         receipt_raw = (json.dumps(receipt, indent=2) + "\n").encode()
         exclusive(output / "receipt.json", receipt_raw)
-        print(json.dumps({"status": receipt["status"], "receipt": str(output / "receipt.json"),
-                          "sha256": digest(receipt_raw), "collectionOnly": True}))
+        print(
+            json.dumps(
+                {
+                    "status": receipt["status"],
+                    "receipt": str(output / "receipt.json"),
+                    "sha256": digest(receipt_raw),
+                    "collectionOnly": True,
+                }
+            )
+        )
     return 0 if failure is None else 1
 
 

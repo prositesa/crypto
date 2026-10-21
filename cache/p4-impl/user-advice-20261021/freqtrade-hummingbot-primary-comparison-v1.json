@@ -1,0 +1,155 @@
+{
+  "schema": "same-project-freqtrade-hummingbot-primary-source-review-v1",
+  "accessDateUtc": "2026-10-21",
+  "accessStartUtc": "2026-10-21 00:39:55 UTC",
+  "method": "Current official documentation and official GitHub pages opened through web browsing; capability verification, not software installation, execution, source audit or license clearance.",
+  "verdict": "The capability comparison is substantially supported; relative speed, best/more robust, enormous active community, superior guards and profitable edge are not established by these sources.",
+  "sources": [
+    {
+      "id": "F1",
+      "url": "https://www.freqtrade.io/en/stable/backtesting/",
+      "supports": "Historical-data backtesting, fees, strategy-list comparisons, exports, web results and detail timeframe are documented. The stated model assumes requested-price fills inside candle ranges with no slippage; current trading-limit history and intrabar paths have limitations."
+    },
+    {
+      "id": "F2",
+      "url": "https://www.freqtrade.io/en/stable/hyperopt/",
+      "supports": "Automated strategy-parameter optimization repeatedly evaluates backtests against a chosen loss; resource cost and reproducibility options are documented. This is search infrastructure, not proof its selected parameters generalize."
+    },
+    {
+      "id": "F3",
+      "url": "https://www.freqtrade.io/en/stable/lookahead-analysis/",
+      "supports": "Baseline/sliced backtests detect potential future-data leakage; untriggered signals and pairlist/limit-order effects limit conclusions. Passing the helper cannot certify every strategy path."
+    },
+    {
+      "id": "F4",
+      "url": "https://github.com/freqtrade/freqtrade",
+      "supports": "Published trading/research code, FreqAI adaptive modeling, supported venues and public contribution/support channels. Presence or popularity does not measure active-user competence, implementation quality or profitable strategies."
+    },
+    {
+      "id": "H1",
+      "url": "https://hummingbot.org/strategies/",
+      "supports": "V2 scripts/controllers and executors divide reusable strategy logic from order tasks; market data, orders/balances and multiple controllers are documented."
+    },
+    {
+      "id": "H2",
+      "url": "https://hummingbot.org/strategies/v2-strategies/executors/",
+      "supports": "Executor order initiation, refresh, cancellation and stopping, with position/grid/TWAP/arbitrage/XEMM workflows and performance reporting. Documentation does not prove every failure mode or venue implementation is reliable."
+    },
+    {
+      "id": "H3",
+      "url": "https://hummingbot.org/connectors/",
+      "supports": "Standardized REST/WebSocket exchange/data/order interfaces; continued API changes and connector maintenance are explicit operational obligations."
+    },
+    {
+      "id": "H4",
+      "url": "https://hummingbot.org/connectors/clob/",
+      "supports": "Both spot and perpetual connector standards with a per-exchange support table; support varies by connector/market and is not identical across exchanges."
+    },
+    {
+      "id": "H5",
+      "url": "https://hummingbot.org/strategies/v1-strategies/strategy-configs/inventory-skew/",
+      "supports": "Documented legacy PMM inventory targets adjust bid/ask amounts to reduce imbalance. Version/strategy-specific inventory behavior is not a universal guarantee or a ready-made futures portfolio-risk policy."
+    },
+    {
+      "id": "H6",
+      "url": "https://github.com/hummingbot/hummingbot",
+      "supports": "Official code/docs list market-making controllers, executors, connector types, public support/contribution channels and broader strategy tools. No code copied into this project."
+    }
+  ],
+  "claims": [
+    {
+      "claim": "Freqtrade has an established research workflow: backtest, optimize and inspect results.",
+      "assessment": "SUPPORTED_CAPABILITIES",
+      "refs": [
+        "F1",
+        "F2",
+        "F3"
+      ],
+      "limit": "Mature is qualitative; fast iteration relative to this project requires measured cycle time on comparable workloads. Optimize does not mean optimal future profit."
+    },
+    {
+      "claim": "Hummingbot emphasizes execution, market making, multiple venues and inventory handling.",
+      "assessment": "SUPPORTED_WITH_STRATEGY_AND_CONNECTOR_SCOPE",
+      "refs": [
+        "H1",
+        "H2",
+        "H3",
+        "H4",
+        "H5"
+      ],
+      "limit": "Not every inventory tool applies to every perp strategy. Order ownership, protection, maintenance and recovery still need concrete verification."
+    },
+    {
+      "claim": "Freqtrade is only research; Hummingbot is only execution; AI is unique to our design.",
+      "assessment": "OVERSTATED",
+      "refs": [
+        "F4",
+        "H1",
+        "H6"
+      ],
+      "limit": "Both have broader trading/strategy ecosystems; FreqAI and Hummingbot directional/controller tooling invalidate that simple partition."
+    },
+    {
+      "claim": "A huge community or popularity proves superior reliability/profit.",
+      "assessment": "NOT_ESTABLISHED",
+      "refs": [
+        "F4",
+        "H6"
+      ],
+      "limit": "Public repositories/support are observed; no active-user census, comparable reliability study or profitable-strategy sample was audited."
+    },
+    {
+      "claim": "Our decision/guard system is deeper, better or wins.",
+      "assessment": "UNPROVEN_COMPARATIVE_CLAIM",
+      "refs": [],
+      "limit": "Bespoke decision/provenance/guard requirements are design choices and finite component evidence, not a matched competitor audit or accepted end-to-end system. Current full guard/runtime work remains unaccepted; edge has not been demonstrated."
+    }
+  ],
+  "sameProjectImprovements": [
+    {
+      "area": "Research turnaround and reproducibility",
+      "owners": "Existing P12/P13/P15/P17",
+      "reuse": "Existing179 validation/lessons and25 remedies A1/A3/D12/D16, Cmp1/Cmp12",
+      "action": "Finish one repeatable frozen-data/strategy/config/result path with reusable data, inspectable entries/exits and cached results only when all relevant inputs match; measure setup-to-result time and retain failed hypotheses.",
+      "boundary": "No framework replacement, new dependency or copied optimizer is requested."
+    },
+    {
+      "area": "Optimization and benchmark honesty",
+      "owners": "Existing P12/P13/P15/P16",
+      "reuse": "B1/B6/C2/C5/D15/D16 and Cmp1/Cmp7/Cmp8",
+      "action": "Predeclare parameter/search budget, keep all trials, causal chronological train/validation/untouched out-of-sample and leakage controls; compare simple/no-trade baselines before accepting complexity. Preserve existing autonomous validated working-policy steps, human ceilings and rollback.",
+      "boundary": "Search results never directly activate LIVE or modify hard limits; no guessed numeric threshold or new manual gate."
+    },
+    {
+      "area": "Execution robustness and exposure",
+      "owners": "Existing P4/P5/Recon/P20",
+      "reuse": "B2/B3/C6/C7 and Cmp2/Cmp3/Cmp6/Cmp9",
+      "action": "Complete existing per-venue order lifecycle with idempotency, status/partial-fill/cancel races, confirmed protection, reconciled working/pending exposure, disconnect/restart and unknown-state tests. Use inventory pressure as an existing exposure scenario, not an imported spot/MM strategy.",
+      "boundary": "No DCA/martingale/spot/DEX expansion or assumption that a standardized connector guarantees venue behavior."
+    },
+    {
+      "area": "Objective comparison",
+      "owners": "Existing P12-17 scorecard",
+      "reuse": "D12/D15 and Cmp1/Cmp5/Cmp8/Cmp12",
+      "action": "Compare a common compatible task on identical point-in-time universe/data, periods/regimes, capital, risk ceilings, opportunity availability, fees/rebates/signed funding, latency, partial/nonfills, cancellation and impact assumptions. Report out-of-sample net return/drawdown/uncertainty, cost, reproducibility and research/runtime time separately.",
+      "boundary": "If strategy task, information or fill model cannot be aligned, report that limitation rather than rank systems. No head-to-head run was performed."
+    }
+  ],
+  "preservedUserDecisions": {
+    "sameExistingProject": true,
+    "linuxProductWindowsDevOnly": true,
+    "realMoneyFirstAuditedGoLiveAccepted": true,
+    "noAddedSecondFactorOrRoutineApproval": true,
+    "mandatoryEmailUnchanged": true,
+    "noTradingActivation": true
+  },
+  "execution": {
+    "installed": false,
+    "newDependency": false,
+    "thirdPartyCodeCopied": false,
+    "licensesAuditedOrCleared": false,
+    "sourceDocsSharedWrites": false,
+    "runtimeOrBenchmarkTests": false,
+    "gitOrSync": false
+  }
+}

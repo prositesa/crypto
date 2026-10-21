@@ -1,0 +1,40 @@
+{
+  "state": "UNEXECUTED_ROOT_REVIEW_REQUIRED_AFTER_FOCUSED_RUNS",
+  "helper": {
+    "path": ".cache/p4-impl/R11/resume-20261019/next-guard-after-wire-compat-verifier-v1/verify_after_wire.py",
+    "sha256": "eeda52cde0a7b2525ceae0f964340a5a484e30f916ae19acd6c6b09eaad9874a"
+  },
+  "inputs": {
+    "path": ".cache/p4-impl/R11/resume-20261019/next-guard-after-wire-compat-verifier-v1/inputs-v1.json",
+    "sha256": "b811c77a54b36319d8b628ea6e13e717f003198941732a587cc58d2965f8e90c"
+  },
+  "freeze": {
+    "path": ".cache/p4-impl/R11/resume-20261019/next-guard-actual-focused-input-freeze-v1.json",
+    "sha256": "e26f4eaf4d601526698326199183ad7cbd370cb192afec8fd0e5eb9772995aff"
+  },
+  "argv": [
+    "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+    "-I",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R11\\resume-20261019\\next-guard-after-wire-compat-verifier-v1\\verify_after_wire.py",
+    "--inputs",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R11\\resume-20261019\\next-guard-after-wire-compat-verifier-v1\\inputs-v1.json",
+    "--inputs-sha256",
+    "b811c77a54b36319d8b628ea6e13e717f003198941732a587cc58d2965f8e90c",
+    "--freeze",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R11\\resume-20261019\\next-guard-actual-focused-input-freeze-v1.json",
+    "--freeze-sha256",
+    "e26f4eaf4d601526698326199183ad7cbd370cb192afec8fd0e5eb9772995aff"
+  ],
+  "cwd": "C:\\Users\\NSDAA\\CRYPTO",
+  "outputParent": ".cache/p4-impl/R11/resume-20261019/next-guard-actual-focused-v1/wire-compat",
+  "outerSuccessRequires": [
+    "exit0",
+    "exact one printed JSON summary with receiptSHA",
+    "receipt.status PASS and wireCompatibilityAccepted true",
+    "actual948BeforeAfterExact/originalBaselineFilesUnchanged/inputsFreezeAndHelperUnchanged all true",
+    "collectionExit0 and no pytestRuntimeReports",
+    "legacyIDsPreservedInOrder200 + unique collectedIDs",
+    "originmap exactfreeze actual paths"
+  ],
+  "failureHandling": "Keep new RED outputs intact; never rerun old capture helper, never overwrite baseline. Invalid CLI/input preflight may fail before a run receipt exists; root must preserve raw outer stderr and nonzero exit."
+}

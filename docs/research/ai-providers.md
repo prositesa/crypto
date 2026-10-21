@@ -2,6 +2,68 @@
 
 # AI providers for the router trader: decision matrix (facts as of 2026-10-15)
 
+## Current account/headless recheck (2026-10-21)
+
+The user supplied three subscription/headless claims and asked to install the routes
+that meet his existing **no AI API keys** decision, leaving account sign-in to him later.
+The user then asked to recheck Qwen versus Kimi and every listed provider. This dated
+recheck supersedes conflicting older factual statements about the reviewed routes
+below; current product decisions remain in `readme-answers.md` and `RULES-PRECEDENCE.md`.
+
+| Provider | Verified official route | Result under the user's rule |
+|---|---|---|
+| Claude Code | Official subscription/account OAuth and `claude -p` with JSON are documented. Pro/Max/Team/Enterprise are distinct entitlements; an API key, if configured, is a separate billing route. | Matches the technical keyless condition; existing executable retained. Direct official CLI scripting is documented, but general unattended application/trading permission is not certified by this audit. |
+| Codex | Official ChatGPT subscription sign-in, remote `codex login --device-auth`, and `codex exec --json` reusing saved CLI authentication are documented. | Matches the technical condition; existing executable retained. Account entitlement and actual configured sandbox/tool isolation remain untested here. |
+| Gemini via Antigravity `agy` | Official Google-account OAuth and `agy -p`/JSON are documented. This is distinct from the old Gemini CLI. | Matches technically; existing executable retained. The current official FAQ explicitly excludes wrapping `agy` in third-party agents or applications under consumer plans, while supporting direct scripts/CI. |
+| Grok Build | Official account sign-in, including `grok login --device-auth`; `grok -p` supports JSON and ACP. The launch announcement names SuperGrok and X Premium Plus; the current FAQ includes Build in a shared weekly plan allowance. Exact model entitlement is discovered from the account, not inferred from the label "Grok 3/4". | Matches. Already in the existing provider plan; executable files are present on the router. Preserve the existing approved install and defer human sign-in. |
+| GitHub Copilot CLI | Official browser/device OAuth and `copilot -p` scripting are documented; CLI access is included across Copilot plans subject to organization policy and quota. | Matches technically; existing executable retained. No personal access token or provider API key is substituted. Current user entitlement/health is not queried. |
+| Kimi Code | Official managed account/device OAuth uses access and refresh tokens; reviewed source does not mint or exchange an API key. `kimi -p --output-format stream-json` and Linux ARM64 distribution exist. The installed 2.1.1 release's auth source has the same reviewed credential protocol as current 2.3.0. | Matches the technical no-key condition; the claim that Kimi cannot sign in this way is incorrect. Existing executable retained. Its published subscription guidelines explicitly restrict personal interactive use and exclude scripted noninteractive automation, so this does not certify an unrestricted unattended brain. |
+| Qwen Code | Headless/JSON and Linux ARM64 exist, but new account OAuth sign-in was discontinued on 2026-04-15. QwenCloud's monthly Token Plan uses its own API key; Alibaba Model Studio Coding Plan also requires a key and prohibits noninteractive scripts. | Does not match. Do not install or enable a key-based route. |
+| Mistral Vibe | Pro/Team browser sign-in and headless/JSON exist. Both reviewed Python and current Rust sign-in paths require the exchange response's `api_key`, then persist it to the credential backend. Not typing a key manually does not remove that key. | Does not match the existing refusal of automatically generated keys. Do not install or enable it. |
+| DeepSeek Harness | Official account OAuth and pinned Linux ARM64 runtime are verified. Signed-out offline account-profile execution reaches `ACCOUNT_SIGN_IN_REQUIRED`. | Install only without sign-in now. Existing free-account allowance/bonus and a free-only billing guard are UNVERIFIED; no model consumption until that separate user condition can be met. |
+| Local models | Do not require a cloud account or AI API key. | Router has an Ollama version directory but this audit did not find the ordinary launcher or verify a loaded model/server. Local runtime/model readiness remains unproved. |
+
+Primary sources: [Claude authentication](https://code.claude.com/docs/en/authentication),
+[Claude headless](https://code.claude.com/docs/en/headless),
+[Claude use boundaries](https://code.claude.com/docs/en/legal-and-compliance),
+[Codex authentication](https://learn.chatgpt.com/docs/auth),
+[Codex automation](https://learn.chatgpt.com/docs/non-interactive-mode),
+[Antigravity sign-in](https://www.antigravity.google/docs/install?tab=cli),
+[Antigravity headless](https://www.antigravity.google/docs/cli/headless/),
+[Antigravity FAQ](https://www.antigravity.google/docs/faq/),
+[Copilot authentication](https://docs.github.com/en/copilot/how-tos/copilot-cli/set-up-copilot-cli/authenticate-copilot-cli),
+[Copilot automation](https://docs.github.com/en/copilot/how-tos/copilot-cli/automate-copilot-cli/run-cli-programmatically),
+[Kimi login/headless](https://www.kimi.com/code/docs/en/kimi-code-cli/reference/kimi-command.html),
+[Kimi guidelines](https://www.kimi.com/code/docs/en/kimi-code/community-guidelines.html),
+[Grok announcement](https://x.ai/news/grok-build-cli),
+[Grok CLI](https://docs.x.ai/build/cli/reference),
+[headless/ACP](https://docs.x.ai/build/cli/headless-scripting),
+[Grok plan allowance](https://docs.x.ai/grok/faq),
+[Qwen authentication](https://qwenlm.github.io/qwen-code-docs/en/users/configuration/auth/),
+[QwenCloud Token Plan](https://docs.qwencloud.com/token-plan/overview),
+[Token Plan still requires an API key](https://docs.qwencloud.com/token-plan/personal/token-plan-personal-quickstart),
+[Model Studio Coding Plan](https://www.alibabacloud.com/help/en/model-studio/coding-plan),
+[Mistral sign-in exchange, pinned 3.0.1](https://github.com/mistralai/mistral-vibe/blob/dd2c04ce717c417731ab89c333cd0a72541e33ba/vibe/cli-rust/src/setup/auth/sign_in_gateway.rs).
+Evidence and installer checks: `.cache/ai-tools/provider-subscription-audit-20261021/`.
+
+Router file-presence inspection found six executable clients: Claude, agy, Codex, Grok,
+Copilot and Kimi. Presence is not current sign-in, working-model, schema/tool-isolation or
+quota acceptance. No existing client was removed or upgraded. Provider terms/scope are
+reported separately from technical feasibility; the user's existing terms-responsibility
+decision is unchanged. The regional Anthropic consumer agreement fetched in this recheck
+explicitly applies to EEA/Switzerland; it is not established as this Saudi user's agreement.
+
+DeepSeek's separate 2026-10-21 decision allows ONLY an official account's existing free
+allowance/bonus, with no key, paid-balance spending or top-up. Its official ARM64 runtime
+passed isolated offline checks; authenticated router/account/free-quota acceptance remains
+separate from installing the tool. No account purchase, sign-in or model call is authorized
+by this installation checkpoint. Existing brain integration/validation tasks remain open.
+
+## Historical research as of 2026-10-15
+
+The remainder is the preserved older report. Its dated assertions are not current proof;
+the 2026-10-21 recheck above and current product decisions take precedence where different.
+
 **Where this comes from:** eight research reports were merged here:
 - Anthropic
 - OpenAI

@@ -1,0 +1,87 @@
+{
+  "status": "CACHE_ONLY_REVIEWABLE_DESIGN_NO_CANDIDATE_ADOPTION_OR_LAUNCH",
+  "purpose": "One explicit startup observation attempt after exact v1 AND v5 terminal failures. Samples may narrow observable waiting states; no cause, correction, readiness or installation success is inferred.",
+  "baseline_source": {
+    "path": "candidates-v5-diagnostic/install_verified_dsh.py",
+    "sha256": "7188ab7141132a61a6e0c1341b84d608acc96ab46b43e737f742aa067cd97529",
+    "bytes": 53244
+  },
+  "namespace": {
+    "worker": "install_verified_dsh_v6_startup_diagnostic.py",
+    "directory": "dsh-startup-diagnostic-job-v6",
+    "owner": "verified-dsh-startup-diagnostic-job-v6-v1",
+    "one_explicit_attempt": true
+  },
+  "old_v1": {
+    "directory": "dsh-install-job-v1",
+    "job_id": "51bc48a6232e4cc1b2776b5346326a0e",
+    "source_name": "install_verified_dsh_v4.py",
+    "source_sha256": "fe6ef143bb4bc8df9f7eab175fa9b013b73e90b40caa0b6a2440bc0d5420bedf",
+    "source_bytes": 41753,
+    "records": {
+      "job.json": [389, "72eec43edc850e49704ab6175ae9597fa3455967d0f3ff732239bde918febc62"],
+      "worker.json": [193, "ee1ed31c649840c293434826971b00092ad3dd49853633618fa94de706903eda"],
+      "result.json": [698, "485d134ffa88ddb5d34ca69ce8263f5d881b1f547f770c5c7344441683746b00"]
+    }
+  },
+  "old_v5": {
+    "directory": "dsh-install-job-v5-diagnostic",
+    "job_id": "63fbbb710ec846dd93d32664aae68d6c",
+    "source_name": "install_verified_dsh_v5_diagnostic.py",
+    "source_sha256": "7188ab7141132a61a6e0c1341b84d608acc96ab46b43e737f742aa067cd97529",
+    "source_bytes": 53244,
+    "records": {
+      "job.json": [414, "653137f7c891a799929aebbbf4580d2fbdd333ff982499c4fd6448c9d8e50841"],
+      "worker.json": [193, "f486c8daf54386e9b4b7bab2bf1e3fe1f1082862caebb2afe35e25b4a32d96aa"],
+      "result.json": [2144, "38511301939072e7667f1b3739623f776149c37ffc50d55298b7aa4110eaecae"]
+    }
+  },
+  "pin_provenance": "Root pure-read router-v1-terminal-identity and router-v5-terminal-identity contain exact canonical values. v1 source size/hash/mode is in router-v4f-before-afterfailed; v5 source size/hash/mode/UID is in its new identity receipt. Before a future attempt, both sources and all six fixed records must be rechecked live. No status-only inference. First design builder stopped before any output because v1 receipt has no source key; this design names the distinct source provenance explicitly.",
+  "preconditions": [
+    "Before allocation and again inside worker900, require exact both source files at regular/currentUID/0644, old directories0700/currentUID, exact six records regular/currentUID/0600, exact terminalFAILED/null install/verification and no pending/foreign contents.",
+    "Acquire old locks nonblocking in fixed order v1 thenv5, holding both while reading their immutable evidence. Locks must be regular empty/currentUID/0600. Busy returns UNKNOWN before allocation. Never attach, signal or inspect old PIDs.",
+    "Require actual .local/opt/dsh-0.2.1-rc.2 and .local/bin/dsh absent. Existing v6 namespace returns historical status and never relaunches. Reuse v5 exclusive mkdir/source/known-worker identity(PID/UID/pgid/sid/startticks/boot)/own-lock protocol exactly."
+  ],
+  "operation": [
+    "One private0700 temporary directory under ai-setup only; fixed public wheel copy and unchanged exact20 member/hash/layout/ELF extraction. No .local staging, install marker, prefix/launcher creation, publisher/no_replace or install action.",
+    "One actual extracted official binary --version invocation only, cap15, exact expected version output check, disposable DSH_HOME/resource/package/cache/tmp/cwd and actual HOME unchanged. No help, model, login or accounts. Legacy help20 helper remains unchanged but unused.",
+    "Keep worker900 and independent90 skeleton. Independent90 only validates closed diagnostic metadata, both old source/record guards and continued publication absence; no vendor rerun or large installed-tree hash repetition.",
+    "All terminal records require purpose=startup-diagnostic, installed=false, install=null. Distinct owner/terminal validator: JOB_SUCCEEDED means version diagnostic completed plus diagnostic-only verification, never installed. Failed primary probe retains partial metadata. Refuse install/install-staged/check-installed CLI bypasses; allow self-check/start/status/private owned worker only.",
+    "Always clean only the new owned process group and owned staging; preserve old files/jobs/wheel. No automatic retry, old-job takeover, strace, ptrace, root or tuning."
+  ],
+  "sampling": {
+    "schedule_seconds": [0, 1, 3, 7, 12],
+    "maximum_samples": 5,
+    "maximum_observed_threads_including_leader": 4,
+    "maximum_task_directory_entries_examined": 5,
+    "deadline": "No sleeps or renewed allowance. Check the original child end before/after each sample. Skip missed slots rather than catch-up bursts; no samples after exit or the15-second end. Original selector/live16KiB drains and group kill/reap2 stay in place.",
+    "identity": "Anchor only freshly Popen-created child identity using /proc/PID/task/PID/stat; UID and pgid==sid==PID. Revalidate process identity before/after each sample. Threads come only from that PID task directory, retaining native UID/TID/startticks across each read. Changed/stale data is discarded; never scan global proc.",
+    "path_allowlist": "Known /proc/PID/task/TID/stat,wchan,syscall plus bounded task directory and existing boot identity only. Numeric components, O_NOFOLLOW|O_NONBLOCK descriptors, regular/dir checks. No cmdline/environ/fd/maps/stack/account/profile/path contents.",
+    "stat": "Read at most8193 bytes. Serialize only state, minor/major faults,user/system ticks,num_threads,startticks. Discard comm/rawstat. Label counts as observed leader/thread fields, never unsupported aggregate CPU. CLK_TCK is one local sysconf primitive.",
+    "wchan": "Read at most65 bytes. Fixed recognized kernel wait-symbol enum or OTHER/ZERO/UNAVAILABLE only; no unknown text, address or stack. Reviewed table can include futex,io_schedule,folio_wait,pipe_read,ep_poll,nanosleep,do_wait symbols. Zero does not prove running or a cause.",
+    "syscall": "Read first token one byte at a time up to24 bytes, stop at first whitespace; serialize only bounded syscall integer(-1 allowed),RUNNING,UNAVAILABLE. Do not read remaining arguments/pointers/registers. Permission denial stays unavailable; no escalation.",
+    "schema": "Closed keys/primitives/enums, uint64 counters and bounded identifiers. Fixed unavailable reasons denied/vanished/malformed/identity-changed. No exception text, raw output, argv/env or path strings. Samples at most16KiB, whole terminal32768 bytes with explicit truncation flags.",
+    "wall_bound_review_requirement": "O_NONBLOCK/byte caps alone do not prove procfs wall-clock cancellation. Proposed prototype uses a20ms sampling slice timer in the main worker only if it ends before both original child end and hard deadline. Preserve/restore previous SIGALRM handler and remaining timer reduced by elapsed time; propagate DeadlineExpired and never reset900. Slice expiry records unavailable. This stricter engineering bound needs nesting/clock/stalled-read tests and independent review before any deployment; no bounded-sampler proof is claimed yet."
+  },
+  "unchanged_limits": {
+    "worker": 900,
+    "independent_check": 90,
+    "version": 15,
+    "legacy_help_unused": 20,
+    "owned_child_cleanup_wait": 2,
+    "own_worker_lock_wait": 5,
+    "per_stream_output": 16384,
+    "overflow_byte": 1,
+    "job_metadata": 32768
+  },
+  "required_tests_before_adoption": [
+    "Whole-AST comparison of original mechanisms. Preserve all76 v5 assertions and explicitly document the additional exact-v5 historical fixture seed/new namespace/terminal semantics instead of claiming an unchanged whole test module.",
+    "Every v1/v5 source/record hash/shape/mode/UID mismatch, busy lock,pending/foreign contents or publication refuses before allocation; worker rechecks after launch; concurrent starts launch one and repeated start never relaunches.",
+    "PID/TID reuse/identity mismatch, bounded5samples/4threads/5entries/read lengths/number-only token parsing, forbidden paths/raw-text privacy, sample and whole-metadata caps.",
+    "Sampling slice never swallows/resets outer hard deadline or extends original child allowance; induced stalled reads cut off as unavailable. Permission/thread disappearance cannot replace primary timeout/cleanup error. Original drain/wait/cleanup controls remain.",
+    "Real sterile owned-child metadata/timeout/group cleanup; unavailable syscall/wchan is allowed without privilege. Actual CLI missing-wheel and exact-wheel version-only on immutable ARM64image6be338,networknone,readonly/defaultHOME/noaccounts,synthetic fixed old records,no source/identity injection.",
+    "Exact extraction/version acceptance, no help/publication calls, absence throughout, old source/records/wheel unchanged, terminal<=32KiB, frozen source/test/harness/raw pins and independent full review. Root alone owns adoption/normaldeploy."
+  ],
+  "interpretation": "Current zero-output/low-CPU timeout and later resource snapshots do not establish memory/seccomp/entropy/disk cause. Future bounded samples may narrow states only. Missing/denied information remains UNKNOWN and never authorizes tuning, limit changes or retry.",
+  "actual_source_manifest_router_writes_or_launches": false
+}

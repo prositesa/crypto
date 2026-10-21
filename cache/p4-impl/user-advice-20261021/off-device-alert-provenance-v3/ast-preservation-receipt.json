@@ -1,0 +1,27 @@
+{
+  "schema": "notify-provenance-static-ast/v1",
+  "status": "PASS",
+  "sha256_before": "e8475a46c6357efe7667e2d2a9d8b413eea55f994de52ca919c2fb9e8a076cbd",
+  "sha256_after": "ec9d3cc0a34350a2e2e36a817cccb531559823e50d518abb900c0683204c7664",
+  "source_literal_changes": [
+    {
+      "before": {
+        "NOTIFY_TELEGRAM_ENABLED": "DP section 6; RD-Q-44: no off-PC alerts",
+        "NOTIFY_EMAIL_ENABLED": "DP section 6; RD-Q-44: no off-PC alerts",
+        "NOTIFY_OFFPC_ACCEPTED": "DP section 6: false until recorded in step DP-W9 (RD-Q-44: no off-PC alerts)"
+      }
+    },
+    {
+      "after": {
+        "NOTIFY_TELEGRAM_ENABLED": "20261021: required e-mail replaces Telegram",
+        "NOTIFY_EMAIL_ENABLED": "user20261021: e-mail required; P17 FN12 pending",
+        "NOTIFY_OFFPC_ACCEPTED": "legacy flag; required e-mail; no extra GO LIVE consent"
+      }
+    }
+  ],
+  "normalized_module_ast_equal": true,
+  "all_old_definitions_source_equal": true,
+  "defaults_false_unchanged": true,
+  "product_imports": false,
+  "functional_tests": false
+}

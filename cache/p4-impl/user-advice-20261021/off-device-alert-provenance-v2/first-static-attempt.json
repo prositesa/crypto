@@ -1,0 +1,37 @@
+{
+  "schema": "notify-provenance-first-cache-static/v1",
+  "at": "2026-10-21T00:32:26.612Z",
+  "ast": {
+    "exit": 0,
+    "status": "PASS",
+    "receipt": "C:/Users/NSDAA/CRYPTO/.cache/p4-impl/user-advice-20261021/off-device-alert-provenance-v2/ast-preservation-receipt.json"
+  },
+  "firstRuffLaunch": {
+    "status": "SHELL_PATH_ERROR_BEFORE_RUFF",
+    "exit": 1,
+    "stderr": "'.venv' is not recognized as an internal or external command"
+  },
+  "ruff": {
+    "status": "RED_CACHE_PATH_AND_LINE_LENGTH",
+    "exit": 1,
+    "findings": [
+      {
+        "code": "INP001",
+        "cause": "Cache candidate lacks surrounding package context; canonical stdin filename will preserve actual context without suppression."
+      },
+      {
+        "code": "E501",
+        "line": 468,
+        "length": 102,
+        "limit": 100
+      }
+    ]
+  },
+  "format": {
+    "exit": 1,
+    "status": "WOULD_REFORMAT",
+    "line": 468
+  },
+  "productImports": false,
+  "functionalTests": false
+}

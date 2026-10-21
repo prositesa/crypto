@@ -1,4 +1,4 @@
-- [AI trader desktop app](project_ai-trader-desktop.md) — current project: Arabic-only, precedence/workflow; SAME R11 fees/riskreader full23992 GREEN, exact2path StageA consumer claim next, oldgap reproduced (2026-10-21)
+- [AI trader desktop app](project_ai-trader-desktop.md) — current project: Arabic-only, precedence/workflow; SAME R11 StageA integration actual2, focused613+oneknownRED, full24013 next; fees/getter23992accepted (2026-10-21)
 
 
 

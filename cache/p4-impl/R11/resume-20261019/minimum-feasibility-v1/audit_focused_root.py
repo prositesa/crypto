@@ -58,7 +58,7 @@ def normalized(line):
         line = re.sub(pattern, replacement, line)
     return line.rstrip()
 hashes = []
-for block in re.split(r'^_{4,}.*_{4,}\s*$', raw, flags=re.MULTILINE):
+for block in re.split(r'^_+ (?=[A-Za-z])[^\n]* _+\s*$', raw, flags=re.MULTILINE):
     lines = [normalized(line) for line in block.splitlines() if line.startswith('E ')]
     if lines:
         hashes.append(hashlib.sha256('\n'.join(lines).encode('utf-8', errors='backslashreplace')).hexdigest())

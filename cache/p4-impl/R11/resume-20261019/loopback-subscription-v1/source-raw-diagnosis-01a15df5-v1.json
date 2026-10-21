@@ -1,0 +1,131 @@
+{
+  "schema": "same-r11-loopback-initial-subscription-source-raw-diagnosis-v1",
+  "gate_verdict": "RED",
+  "gate_acceptance_claimed": false,
+  "source_freeze_sha256": "733207bb761969425817241f1bcb2047aa00e8dfc66091ef491464637092291b",
+  "accepted0006_freeze_sha256": "bc4fd9aa3b379837bb9abe83ec64f15b4dab0a34ccb4acd7ee1b41672246f859",
+  "all966_pathsets_equal": true,
+  "only_three_changed_paths_from_accepted0006": {
+    "docs/HANDOFF.md": {
+      "accepted0006": "43378370f1f30e5eece314888e6083e2447926d3b485d99a5bf4bf03dfb76a12",
+      "stage_a_run0002": "ba79df28429ce5877327853e2803708707d9e6bb104812d46c37c343781fd0d3"
+    },
+    "src/trader/admin/ctl/market_source.py": {
+      "accepted0006": "3f6de276a399fd2563637d72e8bcd037c3b36ab8e2a0ef8aa16e5f2bce3793a6",
+      "stage_a_run0002": "b18469e87e836306a1a36aec369a7127a0b411eed597338294fe9e2b7b84516c"
+    },
+    "tests/unit/ctl/test_stage_a_wiring.py": {
+      "accepted0006": "55bce08d75627e8ccb7a0e8c3a7be7ad0b1be54c3932ec263feced4729f0f90c",
+      "stage_a_run0002": "186923fa5e51844b60210b7d4f8ffbe9e3554013aab504101b0aa95d76c3139b"
+    }
+  },
+  "relevant_actual_sources_unchanged_from_both_freezes": {
+    "tests/unit/ctl/test_market_loopback_hub.py": "9b8dcf46727f3eff2d563b736ab05ae115867fb20eaf0df90b6aa84e83cb6f7c",
+    "tests/contract/stream/scripted_server.py": "c17e57d7f3aef598348707381aa2ad030c19e2357a494e540bbf9e3134fd52f7",
+    "src/trader/sys/marketcheck/runner.py": "20ecdcf30ee042aa7367bff43e51ec5106e2883e8fd21e7cfb4515354b256900",
+    "src/trader/marketdata/session.py": "f87f445fcddc70dfc9942331f98b09f8e6414d38c5a042f19091fc0cedb6efaf",
+    "src/trader/marketdata/supervisor.py": "7c8d0cc2fcfda052bed16fc65fcb5f38105ae1018d897f143efbd0bed45b9faf",
+    "src/trader/marketdata/subscriptions.py": "77f7c93a271e5cda051e1ff16a62d4e7286b3c8850e5968177398fc5a5ce1cd8",
+    "src/trader/admin/ctl/market.py": "4bd26184013adc82f08b0e3460071724f8cc77bfc03539006bda7059cc07a7fb",
+    "src/trader/admin/ctl/market_real_wiring.py": "8b5b1cc98577020ec052f7515def829e4c0546a1f7c6b36b2b675b9965eec3f8"
+  },
+  "raw": {
+    "pytest-A": {
+      "log_sha256": "a3c01cbbd2f880717fd8e441f27e8e061a354ea95144220dc37cf4247129a7c7",
+      "node": "tests/unit/ctl/test_market_loopback_hub.py::test_the_whole_check_runs_on_the_real_stack_over_loopback_and_leaves_nothing_behind",
+      "full_raw_E_lines_sha256": "439dcd3b8ab836ec49c0fa00b59dfa92b44ad5751068e9bef57e03c4e0c82584",
+      "full_raw_E_lines": [
+        "E       AssertionError: assert {'tradingSession', '!markPrice@arr@1s', 'btcusdt@kline_1m'} == {'tradingSession', '!markPrice@arr@1s'}",
+        "E",
+        "E         Extra items in the left set:",
+        "E         'btcusdt@kline_1m'",
+        "E",
+        "E         Full diff:",
+        "E           {",
+        "E               '!markPrice@arr@1s',",
+        "E         +     'btcusdt@kline_1m',",
+        "E               'tradingSession',",
+        "E           }"
+      ],
+      "complete_section": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R11\\resume-20261019\\loopback-subscription-v1\\pytest-A-novel-complete-section.txt",
+      "complete_section_sha256": "3bdab2caf4fb8294a7985e8c94950aa747b74ed1ad4daeed6eefb83717f3c413"
+    },
+    "pytest-B": {
+      "log_sha256": "00f9e47c8a523979798eacb7731f96aac917c4a7c41bd58b16d167a705849c98",
+      "node": "tests/unit/ctl/test_market_loopback_hub.py::test_the_whole_check_runs_on_the_real_stack_over_loopback_and_leaves_nothing_behind",
+      "full_raw_E_lines_sha256": "7f76cefe3d23c6643c12e053001e22c34fe6caa9f4ea2aba20f1e4a8be06ea62",
+      "full_raw_E_lines": [
+        "E       AssertionError: assert {'tradingSession', 'btcusdt@kline_1m', '!markPrice@arr@1s'} == {'tradingSession', '!markPrice@arr@1s'}",
+        "E",
+        "E         Extra items in the left set:",
+        "E         'btcusdt@kline_1m'",
+        "E",
+        "E         Full diff:",
+        "E           {",
+        "E               '!markPrice@arr@1s',",
+        "E         +     'btcusdt@kline_1m',",
+        "E               'tradingSession',",
+        "E           }"
+      ],
+      "complete_section": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R11\\resume-20261019\\loopback-subscription-v1\\pytest-B-novel-complete-section.txt",
+      "complete_section_sha256": "c83e44fa858200a3d3ae5e452b1c43825510986f6613dd94f8299e81a94cb9c5"
+    }
+  },
+  "finding": "The first fstream market SUBSCRIBE legitimately coalesces exactly the two base streams and the requested BTCUSDT 1m kline. The test incorrectly required only the first of two legal initial batches.",
+  "source_chain": [
+    {
+      "path": "src/trader/sys/marketcheck/runner.py",
+      "lines": "368-380,274-282,224-249",
+      "fact": "Hub starts, automatic watch is disabled, listing availability is polled, then the requested watch is applied. No await proves first control delivery before watch application."
+    },
+    {
+      "path": "src/trader/marketdata/session.py",
+      "lines": "364-377,424-432,1104-1121,852-863,1130-1135",
+      "fact": "Start returns when task group exists, not when data flows. Initial empty-watch plan is installed; supervisor starts runners. Later watch synchronously replans."
+    },
+    {
+      "path": "src/trader/marketdata/supervisor.py",
+      "lines": "1136-1144,422-428,503-515,692-705,810-821",
+      "fact": "Runner start spawns tasks. New connections use current plan; update_plan replaces current desired. Transport open is awaited before subscriber task creation; first ledger batch uses current desired."
+    },
+    {
+      "path": "src/trader/marketdata/subscriptions.py",
+      "lines": "25-35,191-205,228-241,264,379-408",
+      "fact": "Plans append watched kline to fstream universe market streams and keep canary first. Ledger batches all current additions, then LIST_SUBSCRIPTIONS. Contract requires no base-only startup handshake."
+    },
+    {
+      "path": "tests/unit/ctl/test_market_loopback_hub.py",
+      "lines": "229-230,280-290,312-321",
+      "fact": "controls_of reads received strings in wire order; messages[0] is asserted. LIVE and complete socket/thread cleanup assertions occur after failing line288 and were not reached."
+    },
+    {
+      "path": "src/trader/marketdata/session.py",
+      "lines": "709-728",
+      "fact": "Hub stop invokes session stop and supervisor stop; streaming metadata is cleared."
+    },
+    {
+      "path": "src/trader/marketdata/supervisor.py",
+      "lines": "588-609,644-650,708-711,1146-1159",
+      "fact": "Cancellation reaps connection children, aborts sessions, marks link down, cancels and waits bounded supervisor tasks. No raw failure implicates these shutdown paths."
+    },
+    {
+      "path": "src/trader/admin/ctl/market_real_wiring.py",
+      "lines": "351-358",
+      "fact": "Runtime finally stops hub then closes stream and HTTP transports."
+    }
+  ],
+  "repair_recommendation": {
+    "exact_future_claim_paths": [
+      "tests/unit/ctl/test_market_loopback_hub.py"
+    ],
+    "one_original_assertion_only": "Allow exactly base {mark array,tradingSession} OR that exact base plus requested btcusdt@kline_1m. No broad subset acceptance.",
+    "two_added_controls": "Actual ControlLedger tests show base batch in flight followed by kline-only delta with exact independent LIST wishes, and current expanded watch present before initial batch with one exact coalesced SUBSCRIBE+LIST. Assert methods, tuples, IDs, pending and settled behavior.",
+    "preserve": "All other original assertions, constants including 6s window/30s join, cleanup checks, timeouts, fake exchange behavior, production source, ledger and gate expectations remain unchanged."
+  },
+  "limits": [
+    "Source proves the observed first batch is legal under a permitted scheduling interleaving. Raw output contains no startup task trace proving its exact wall-clock scheduling order.",
+    "No evidence relates this failure to legacy quality judgment UTC, configured-risk source mutation, native ENTRY authority or shutdown leakage.",
+    "Fake serve_peer does not implement UNSUBSCRIBE semantics; this separate existing limitation did not generate the first-message assertion failure.",
+    "No imports, runtime experiment, tests or tracked edits were performed for this diagnosis. Full gate remains unaccepted until a later unfiltered GREEN run."
+  ]
+}

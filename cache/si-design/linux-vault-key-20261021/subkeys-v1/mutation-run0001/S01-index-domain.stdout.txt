@@ -1,0 +1,31 @@
+SOURCE_PROOF {"path": "/tmp/S01-index-domain/src/trader_safebox/vault/subkeys.py", "sha256": "e72433ae37de62c8533f998ed480e1e8f243253e1b9ab53fda8fc0f8a91116ec"}
+F                                                                        [100%]
+=================================== FAILURES ===================================
+_ test_domains_lengths_and_stability_match_independent_hmac_oracle[\x00\x01\x02\x03\x04\x05\x06\x07\x08\t\n\x0b\x0c\r\x0e\x0f\x10\x11\x12\x13\x14\x15\x16\x17\x18\x19\x1a\x1b\x1c\x1d\x1e\x1f] _
+
+master = b'\x00\x01\x02\x03\x04\x05\x06\x07\x08\t\n\x0b\x0c\r\x0e\x0f\x10\x11\x12\x13\x14\x15\x16\x17\x18\x19\x1a\x1b\x1c\x1d\x1e\x1f'
+
+    @pytest.mark.parametrize("master", [PUBLIC_MASTER, bytes(32), bytes(reversed(range(32)))])
+    def test_domains_lengths_and_stability_match_independent_hmac_oracle(master: bytes) -> None:
+        key = VaultKey(master)
+        first, second = m.derive(key), m.derive(key)
+        expected_index = oracle(master, b"trader-vault/1/index", 32)
+        expected_entry = oracle(master, b"trader-vault/1/entry", 32)
+        expected_id = oracle(master, b"trader-vault/1/key-id", 16)
+        assert len(first.key_id) == 16
+        assert first.key_id == expected_id == second.key_id
+        assert expected_index != expected_entry
+        assert expected_id != expected_index[:16]
+        for name, expected in (("index", expected_index), ("entry", expected_entry)):
+            aead = getattr(first, name)
+            sealed = aead.encrypt(PUBLIC_NONCE, PUBLIC_DATA, PUBLIC_AAD)
+>           assert sealed == AESGCM(expected).encrypt(PUBLIC_NONCE, PUBLIC_DATA, PUBLIC_AAD)
+E           AssertionError: assert b'wR\x1bq\xce...S\xd5\xe8\xe4' == b'\xa0\xf3g\x...G\xe8?%\xdfe{'
+E             
+E             At index 0 diff: b'w' != b'\xa0'
+E             Use -v to get more diff
+
+tests/safebox/vault/test_subkeys.py:53: AssertionError
+=========================== short test summary info ============================
+FAILED ../../control::test_domains_lengths_and_stability_match_independent_hmac_oracle[\x00\x01\x02\x03\x04\x05\x06\x07\x08\t\n\x0b\x0c\r\x0e\x0f\x10\x11\x12\x13\x14\x15\x16\x17\x18\x19\x1a\x1b\x1c\x1d\x1e\x1f]
+1 failed in 0.62s

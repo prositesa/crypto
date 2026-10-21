@@ -1,0 +1,25 @@
+SOURCE_PROOF {"path": "/tmp/S02-key-id-domain/src/trader_safebox/vault/subkeys.py", "sha256": "26d255ee9555f6fcdb3d77c75bb2f95cdde95b6350bd97003c8b2856a9c57bd7"}
+F                                                                        [100%]
+=================================== FAILURES ===================================
+_ test_domains_lengths_and_stability_match_independent_hmac_oracle[\x00\x01\x02\x03\x04\x05\x06\x07\x08\t\n\x0b\x0c\r\x0e\x0f\x10\x11\x12\x13\x14\x15\x16\x17\x18\x19\x1a\x1b\x1c\x1d\x1e\x1f] _
+
+master = b'\x00\x01\x02\x03\x04\x05\x06\x07\x08\t\n\x0b\x0c\r\x0e\x0f\x10\x11\x12\x13\x14\x15\x16\x17\x18\x19\x1a\x1b\x1c\x1d\x1e\x1f'
+
+    @pytest.mark.parametrize("master", [PUBLIC_MASTER, bytes(32), bytes(reversed(range(32)))])
+    def test_domains_lengths_and_stability_match_independent_hmac_oracle(master: bytes) -> None:
+        key = VaultKey(master)
+        first, second = m.derive(key), m.derive(key)
+        expected_index = oracle(master, b"trader-vault/1/index", 32)
+        expected_entry = oracle(master, b"trader-vault/1/entry", 32)
+        expected_id = oracle(master, b"trader-vault/1/key-id", 16)
+        assert len(first.key_id) == 16
+>       assert first.key_id == expected_id == second.key_id
+E       AssertionError: assert b'\xb0\xe9\x1...xef\xa0=(\xc7' == b'\xdb\xcc\xf...1\x7fsL\x82WV'
+E         
+E         At index 0 diff: b'\xb0' != b'\xdb'
+E         Use -v to get more diff
+
+tests/safebox/vault/test_subkeys.py:47: AssertionError
+=========================== short test summary info ============================
+FAILED ../../control::test_domains_lengths_and_stability_match_independent_hmac_oracle[\x00\x01\x02\x03\x04\x05\x06\x07\x08\t\n\x0b\x0c\r\x0e\x0f\x10\x11\x12\x13\x14\x15\x16\x17\x18\x19\x1a\x1b\x1c\x1d\x1e\x1f]
+1 failed in 0.63s

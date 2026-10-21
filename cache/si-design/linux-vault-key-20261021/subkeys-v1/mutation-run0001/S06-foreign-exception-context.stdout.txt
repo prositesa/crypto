@@ -1,0 +1,51 @@
+SOURCE_PROOF {"path": "/tmp/S06-foreign-exception-context/src/trader_safebox/vault/subkeys.py", "sha256": "4f66db3dedafb21806d60166d09992c4126ae749945933d3e661306929c6839c"}
+F                                                                        [100%]
+=================================== FAILURES ===================================
+_ test_held_derivation_buffers_are_wiped_and_foreign_error_context_is_dropped[1] _
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x75d9db9c08a0>
+failure_at = 1
+
+    @pytest.mark.parametrize("failure_at", [None, 1, 2, 3])
+    def test_held_derivation_buffers_are_wiped_and_foreign_error_context_is_dropped(
+        monkeypatch: pytest.MonkeyPatch, failure_at: int | None
+    ) -> None:
+        native_hkdf = HKDF
+        buffers: list[bytearray] = []
+        views: list[memoryview] = []
+        domains: list[tuple[int, object, object]] = []
+    
+        class WatchedHKDF:
+            def __init__(self, algorithm: Any, length: int, *, salt: Any, info: Any) -> None:
+                assert algorithm.name == "sha256"
+                domains.append((length, salt, info))
+                self.native = native_hkdf(algorithm, length, salt=salt, info=info)
+    
+            def derive_into(self, master: memoryview, target: bytearray) -> int:
+                assert master.readonly
+                assert master.nbytes == 32
+                views.append(master)
+                buffers.append(target)  # Held beyond derive; destructor cannot satisfy this.
+                result = self.native.derive_into(master, target)
+                if failure_at == len(buffers):
+                    raise RuntimeError(PUBLIC_MASTER.hex())
+                return result
+    
+        monkeypatch.setattr(m, "HKDF", WatchedHKDF)
+        key = VaultKey(PUBLIC_MASTER)
+        if failure_at is None:
+            result = m.derive(key)
+            assert type(result) is m.Subkeys
+        else:
+            with pytest.raises(VaultUnavailableError) as caught:
+                m.derive(key)
+            assert str(caught.value) == "vault key derivation refused"
+>           assert caught.value.__context__ is None
+E           AssertionError: assert RuntimeError('000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f') is None
+E            +  where RuntimeError('000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f') = VaultUnavailableError('vault key derivation refused').__context__
+E            +    where VaultUnavailableError('vault key derivation refused') = <ExceptionInfo VaultUnavailableError('vault key derivation refused') tblen=2>.value
+
+tests/safebox/vault/test_subkeys.py:178: AssertionError
+=========================== short test summary info ============================
+FAILED ../../control::test_held_derivation_buffers_are_wiped_and_foreign_error_context_is_dropped[1]
+1 failed in 0.63s

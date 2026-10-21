@@ -1,0 +1,71 @@
+SOURCE_PROOF {"path": "/tmp/S04-owned-buffer-wipe/src/trader_safebox/vault/subkeys.py", "sha256": "945dd381c7d8da696b82043198c72ab3a272cde5b0cafb32b9d6253a7ad1f320"}
+F                                                                        [100%]
+=================================== FAILURES ===================================
+_ test_held_derivation_buffers_are_wiped_and_foreign_error_context_is_dropped[None] _
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7a6fd61988a0>
+failure_at = None
+
+    @pytest.mark.parametrize("failure_at", [None, 1, 2, 3])
+    def test_held_derivation_buffers_are_wiped_and_foreign_error_context_is_dropped(
+        monkeypatch: pytest.MonkeyPatch, failure_at: int | None
+    ) -> None:
+        native_hkdf = HKDF
+        buffers: list[bytearray] = []
+        views: list[memoryview] = []
+        domains: list[tuple[int, object, object]] = []
+    
+        class WatchedHKDF:
+            def __init__(self, algorithm: Any, length: int, *, salt: Any, info: Any) -> None:
+                assert algorithm.name == "sha256"
+                domains.append((length, salt, info))
+                self.native = native_hkdf(algorithm, length, salt=salt, info=info)
+    
+            def derive_into(self, master: memoryview, target: bytearray) -> int:
+                assert master.readonly
+                assert master.nbytes == 32
+                views.append(master)
+                buffers.append(target)  # Held beyond derive; destructor cannot satisfy this.
+                result = self.native.derive_into(master, target)
+                if failure_at == len(buffers):
+                    raise RuntimeError(PUBLIC_MASTER.hex())
+                return result
+    
+        monkeypatch.setattr(m, "HKDF", WatchedHKDF)
+        key = VaultKey(PUBLIC_MASTER)
+        if failure_at is None:
+            result = m.derive(key)
+            assert type(result) is m.Subkeys
+        else:
+            with pytest.raises(VaultUnavailableError) as caught:
+                m.derive(key)
+            assert str(caught.value) == "vault key derivation refused"
+            assert caught.value.__context__ is None
+            assert caught.value.__cause__ is None
+            trace = caught.value.__traceback__
+            while trace is not None:
+                if trace.tb_frame.f_code.co_filename == m.__file__:
+                    values = trace.tb_frame.f_locals
+                    assert "key" not in values
+                    assert PUBLIC_MASTER.hex() not in repr(values)
+                    for name in ("index_material", "entry_material", "id_material"):
+                        if name in values:
+                            assert not any(values[name])
+                trace = trace.tb_next
+        assert (
+            domains
+            == [
+                (32, None, b"trader-vault/1/index"),
+                (32, None, b"trader-vault/1/entry"),
+                (16, None, b"trader-vault/1/key-id"),
+            ][: len(domains)]
+        )
+        assert len(buffers) == (3 if failure_at is None else failure_at)
+>       assert all(not any(buffer) for buffer in buffers)
+E       assert False
+E        +  where False = all(<generator object test_held_derivation_buffers_are_wiped_and_foreign_error_context_is_dropped.<locals>.<genexpr> at 0x7a6fd6061a80>)
+
+tests/safebox/vault/test_subkeys.py:199: AssertionError
+=========================== short test summary info ============================
+FAILED ../../control::test_held_derivation_buffers_are_wiped_and_foreign_error_context_is_dropped[None]
+1 failed in 0.62s

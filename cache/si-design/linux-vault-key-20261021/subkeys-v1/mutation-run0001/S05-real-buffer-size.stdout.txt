@@ -1,0 +1,23 @@
+SOURCE_PROOF {"path": "/tmp/S05-real-buffer-size/src/trader_safebox/vault/subkeys.py", "sha256": "dcb75c1020ff898567e0dea83156e6c9b191694a1492d2a8746c7383b97cad16"}
+F                                                                        [100%]
+=================================== FAILURES ===================================
+___ test_actual_buffer_size_is_rechecked_and_master_remains_caller_owned[64] ___
+
+size = 64
+
+    @pytest.mark.parametrize("size", [0, 16, 31, 33, 64])
+    def test_actual_buffer_size_is_rechecked_and_master_remains_caller_owned(size: int) -> None:
+        class HostileLength(bytearray):
+            def __len__(self) -> int:
+                return 32
+    
+        key = VaultKey(PUBLIC_MASTER)
+        key._buffer = HostileLength(size)
+>       with pytest.raises(VaultUnavailableError, match=r"^vault key derivation refused$"):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE VaultUnavailableError
+
+tests/safebox/vault/test_subkeys.py:126: Failed
+=========================== short test summary info ============================
+FAILED ../../control::test_actual_buffer_size_is_rechecked_and_master_remains_caller_owned[64]
+1 failed in 0.63s

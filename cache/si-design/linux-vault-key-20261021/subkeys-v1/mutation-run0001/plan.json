@@ -1,0 +1,66 @@
+{
+  "baseline_tests": [
+    "test_actual_buffer_size_is_rechecked_and_master_remains_caller_owned[64]",
+    "test_domains_lengths_and_stability_match_independent_hmac_oracle[\\x00\\x01\\x02\\x03\\x04\\x05\\x06\\x07\\x08\\t\\n\\x0b\\x0c\\r\\x0e\\x0f\\x10\\x11\\x12\\x13\\x14\\x15\\x16\\x17\\x18\\x19\\x1a\\x1b\\x1c\\x1d\\x1e\\x1f]",
+    "test_held_derivation_buffers_are_wiped_and_foreign_error_context_is_dropped[1]",
+    "test_held_derivation_buffers_are_wiped_and_foreign_error_context_is_dropped[None]"
+  ],
+  "mutants": [
+    {
+      "id": "S01-index-domain",
+      "before": "_INDEX_INFO = b\"trader-vault/1/index\"",
+      "after": "_INDEX_INFO = b\"trader-vault/1/entry\"",
+      "tests": [
+        "test_domains_lengths_and_stability_match_independent_hmac_oracle[\\x00\\x01\\x02\\x03\\x04\\x05\\x06\\x07\\x08\\t\\n\\x0b\\x0c\\r\\x0e\\x0f\\x10\\x11\\x12\\x13\\x14\\x15\\x16\\x17\\x18\\x19\\x1a\\x1b\\x1c\\x1d\\x1e\\x1f]"
+      ]
+    },
+    {
+      "id": "S02-key-id-domain",
+      "before": "_KEY_ID_INFO = b\"trader-vault/1/key-id\"",
+      "after": "_KEY_ID_INFO = b\"trader-vault/1/index\"",
+      "tests": [
+        "test_domains_lengths_and_stability_match_independent_hmac_oracle[\\x00\\x01\\x02\\x03\\x04\\x05\\x06\\x07\\x08\\t\\n\\x0b\\x0c\\r\\x0e\\x0f\\x10\\x11\\x12\\x13\\x14\\x15\\x16\\x17\\x18\\x19\\x1a\\x1b\\x1c\\x1d\\x1e\\x1f]"
+      ]
+    },
+    {
+      "id": "S03-nonempty-salt",
+      "before": "KEY_BYTES, salt=None, info=_INDEX_INFO",
+      "after": "KEY_BYTES, salt=b\"public salt\", info=_INDEX_INFO",
+      "tests": [
+        "test_domains_lengths_and_stability_match_independent_hmac_oracle[\\x00\\x01\\x02\\x03\\x04\\x05\\x06\\x07\\x08\\t\\n\\x0b\\x0c\\r\\x0e\\x0f\\x10\\x11\\x12\\x13\\x14\\x15\\x16\\x17\\x18\\x19\\x1a\\x1b\\x1c\\x1d\\x1e\\x1f]"
+      ]
+    },
+    {
+      "id": "S04-owned-buffer-wipe",
+      "before": "material[offset] = 0",
+      "after": "material[offset] = material[offset]",
+      "tests": [
+        "test_held_derivation_buffers_are_wiped_and_foreign_error_context_is_dropped[None]"
+      ]
+    },
+    {
+      "id": "S05-real-buffer-size",
+      "before": "if value.nbytes == KEY_BYTES:",
+      "after": "if value.nbytes >= KEY_BYTES:",
+      "tests": [
+        "test_actual_buffer_size_is_rechecked_and_master_remains_caller_owned[64]"
+      ]
+    },
+    {
+      "id": "S06-foreign-exception-context",
+      "before": "# Raise outside the foreign handler: no arbitrary exception context/text.\n        result = None",
+      "after": "# Unsafe regression: raise while foreign handler is active.\n        raise VaultUnavailableError(\"vault key derivation refused\")",
+      "tests": [
+        "test_held_derivation_buffers_are_wiped_and_foreign_error_context_is_dropped[1]"
+      ]
+    },
+    {
+      "id": "S07-caller-owned-master",
+      "before": "finally:\n        del key",
+      "after": "finally:\n        key.wipe()\n        del key",
+      "tests": [
+        "test_domains_lengths_and_stability_match_independent_hmac_oracle[\\x00\\x01\\x02\\x03\\x04\\x05\\x06\\x07\\x08\\t\\n\\x0b\\x0c\\r\\x0e\\x0f\\x10\\x11\\x12\\x13\\x14\\x15\\x16\\x17\\x18\\x19\\x1a\\x1b\\x1c\\x1d\\x1e\\x1f]"
+      ]
+    }
+  ]
+}

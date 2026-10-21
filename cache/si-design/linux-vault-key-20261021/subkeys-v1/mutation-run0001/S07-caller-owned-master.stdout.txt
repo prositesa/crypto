@@ -1,0 +1,35 @@
+SOURCE_PROOF {"path": "/tmp/S07-caller-owned-master/src/trader_safebox/vault/subkeys.py", "sha256": "5459a63f78b7ec0b480ae4fbdaed50a624fbdc10b3431066c24d0ffbb0a19900"}
+F                                                                        [100%]
+=================================== FAILURES ===================================
+_ test_domains_lengths_and_stability_match_independent_hmac_oracle[\x00\x01\x02\x03\x04\x05\x06\x07\x08\t\n\x0b\x0c\r\x0e\x0f\x10\x11\x12\x13\x14\x15\x16\x17\x18\x19\x1a\x1b\x1c\x1d\x1e\x1f] _
+
+master = b'\x00\x01\x02\x03\x04\x05\x06\x07\x08\t\n\x0b\x0c\r\x0e\x0f\x10\x11\x12\x13\x14\x15\x16\x17\x18\x19\x1a\x1b\x1c\x1d\x1e\x1f'
+
+    @pytest.mark.parametrize("master", [PUBLIC_MASTER, bytes(32), bytes(reversed(range(32)))])
+    def test_domains_lengths_and_stability_match_independent_hmac_oracle(master: bytes) -> None:
+        key = VaultKey(master)
+>       first, second = m.derive(key), m.derive(key)
+                                       ^^^^^^^^^^^^^
+
+tests/safebox/vault/test_subkeys.py:42: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def derive(key: VaultKey) -> Subkeys:
+        """Derive exact HKDF-SHA256 salt=None domains into independently owned AEADs.
+    
+        Cryptography50.0.2's derive_into avoids a Python immutable raw-subkey return.
+        Refusals carry fixed text and occur after buffers and foreign exceptions are
+        cleared. The caller may wipe its master after success; this never wipes it.
+        """
+        if type(key) is not VaultKey:
+            del key
+            raise TypeError("derive requires a VaultKey")
+        if key.is_wiped:
+            del key
+>           raise VaultKeyWipedError("the vault key was wiped")
+E           trader_safebox.vault.vaultkey.VaultKeyWipedError: the vault key was wiped
+
+src/trader_safebox/vault/subkeys.py:87: VaultKeyWipedError
+=========================== short test summary info ============================
+FAILED ../../control::test_domains_lengths_and_stability_match_independent_hmac_oracle[\x00\x01\x02\x03\x04\x05\x06\x07\x08\t\n\x0b\x0c\r\x0e\x0f\x10\x11\x12\x13\x14\x15\x16\x17\x18\x19\x1a\x1b\x1c\x1d\x1e\x1f]
+1 failed in 0.62s

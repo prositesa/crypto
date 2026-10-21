@@ -1,0 +1,43 @@
+{
+  "argv": [
+    "docker",
+    "run",
+    "--rm",
+    "--platform",
+    "linux/arm64",
+    "--network",
+    "none",
+    "--read-only",
+    "--memory",
+    "1536m",
+    "--cap-drop",
+    "ALL",
+    "--security-opt",
+    "no-new-privileges",
+    "--tmpfs",
+    "/tmp:rw,exec,size=268435456",
+    "--tmpfs",
+    "/home/tester:rw,exec,mode=0700,uid=1000,gid=1000,size=805306368",
+    "--mount",
+    "type=bind,source=C:\\Users\\NSDAA\\CRYPTO\\.cache\\ai-tools\\provider-subscription-audit-20261021,target=/work,readonly",
+    "--mount",
+    "type=bind,source=C:\\Users\\NSDAA\\CRYPTO\\.cache\\ai-tools\\dsh-account-router-20261021\\deepseek_harness_runtime_bin-0.2.1rc2-py3-none-manylinux_2_28_aarch64.whl,target=/wheel.whl,readonly",
+    "--entrypoint",
+    "python3",
+    "sha256:6be338f89ab4a3dff7328ad516db6cceb970f0dbf5c1e407f4ddb125bf79445e",
+    "-I",
+    "-S",
+    "-B",
+    "/work/v6_v2_startup_actual_cli_01a16039.py",
+    "full"
+  ],
+  "HOME_override": false,
+  "network": "none",
+  "source_pins": {
+    "install_verified_dsh.py": "6c8320e145e48349134ad668d6bce5e6c0f8708010fd55b80fa5c587a3dbce6f",
+    "previous-records.json": "496fc5ca470e8275b0559266aad1f99d22123e9ceaa616f22f87f540f9389c90",
+    "run_unit_suite.py": "9639bc605e9fae16ed87889d936c88dc98da4404cb0eb5cbc40ba4599d66b363",
+    "test_runner_controls.py": "f47eb2c552dd5ec330717e98b73670a58e89951277a94f59992d1ae16d994d47",
+    "test_startup_diagnostic.py": "1085342b8566bf7f584f38b819d7ab5cbe8261e9b5d13c894fba6688969a2013"
+  }
+}

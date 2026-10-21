@@ -177,7 +177,7 @@ class ProtocolTests(unittest.TestCase):
     @staticmethod
     def diagnostic_stub(_home, *, spec, deadline):
         # Unit protocol stub, never an installed result or vendor acceptance proof.
-        deadline.phase("explicit-diagnostic-protocol-stub")
+        deadline.phase("vendor-version")  # Unit schema fixture; no vendor is executed.
         deadline.probes.append(unit_probe())
         return {
             "status": "version-passed",

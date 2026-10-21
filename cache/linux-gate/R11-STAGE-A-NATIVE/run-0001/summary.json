@@ -1,0 +1,173 @@
+{
+ "label": "R11-STAGE-A-NATIVE",
+ "head": "75d065e439df518f077b576268c1e02da1eaea71",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "failed: tests/unit/ctl/test_stage_a_wiring.py::test_native_stage_a_uses_same_bundle_originals_and_fresh_coverage_observation",
+  "failed: tests/unit/ctl/test_stage_a_wiring.py::test_native_stage_a_refuses_actual_unavailable_governing_sources[clock]",
+  "failed: tests/unit/ctl/test_stage_a_wiring.py::test_native_stage_a_refuses_actual_unavailable_governing_sources[config]",
+  "failed: tests/unit/ctl/test_stage_a_wiring.py::test_native_stage_a_refuses_actual_unavailable_governing_sources[source]",
+  "failed: tests/unit/ctl/test_stage_a_wiring.py::test_native_stage_a_refuses_actual_unavailable_governing_sources[unknown]",
+  "failed: tests/unit/ctl/test_stage_a_wiring.py::test_native_stage_a_cannot_fill_absent_or_short_original_history[insufficient]",
+  "failed: tests/unit/ctl/test_stage_a_wiring.py::test_native_stage_a_rejects_real_publication_after_derivation[clock]",
+  "failed: tests/unit/ctl/test_stage_a_wiring.py::test_native_stage_a_rejects_real_publication_after_derivation[market]",
+  "failed: tests/unit/ctl/test_stage_a_wiring.py::test_native_stage_a_rejects_real_publication_after_derivation[config]",
+  "failed: tests/unit/ctl/test_stage_a_wiring.py::test_native_stage_a_rejects_real_publication_after_derivation[financial]",
+  "failed: tests/unit/ctl/test_stage_a_wiring.py::test_native_stage_a_collects_candidate_and_genuine_retained_reservation_keys",
+  "failed: tests/unit/ctl/test_stage_a_wiring.py::test_native_nonreference_instrument_keeps_own_decision_bars_and_one_coin_series",
+  "failed: tests/unit/ctl/test_stage_a_wiring.py::test_native_stage_a_retains_originals_for_anchored_historical_context_without_reads"
+ ],
+ "started_utc": "2026-10-21T09:06:56.847310+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 129684,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 7.2,
+   "tail": "{\"files\": 961, \"directories\": 114, \"skipped\": 0}",
+   "files": 961,
+   "directories": 114,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.2,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 8.2,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 13,
+     "passed": 1
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/ctl/test_stage_a_wiring.py::test_native_stage_a_uses_same_bundle_originals_and_fresh_coverage_observation",
+      "kind": "failed",
+      "fingerprint": "9ebbcc2e0033433d806e440c56bf106f0f4438a65fcad081a0fa54542cd08f37",
+      "lines": [
+       "E           AssertionError: assert False",
+       "E            +  where False = HistoryReport(pages_planned=12, weight_planned=24, pages_fetched=0, pages_skipped=12, weight_charged=8, peak_weight_per_min=8, series=(SeriesOutcome(symbol='BTCUSDT', timeframe=<Timeframe.H1: '1h'>, state=<SeriesState.FAILED: 'FAILED'>, pages=0, bars=0, first_open_ms=None, reason='ValueError'), SeriesOutcome(symbol='BTCUSDT', timeframe=<Timeframe.D1: '1d'>, state=<Ser"
+      ]
+     },
+     {
+      "id": "tests/unit/ctl/test_stage_a_wiring.py::test_native_stage_a_refuses_actual_unavailable_governing_sources[clock]",
+      "kind": "failed",
+      "fingerprint": "31a02baaf55a0582ba04690bf6aa96937c46a837bc340b446d4d22022973541f",
+      "lines": [
+       "E           AssertionError: assert False",
+       "E            +  where False = HistoryReport(pages_planned=12, weight_planned=24, pages_fetched=0, pages_skipped=12, weight_charged=8, peak_weight_per_min=8, series=(SeriesOutcome(symbol='BTCUSDT', timeframe=<Timeframe.H1: '1h'>, state=<SeriesState.FAILED: 'FAILED'>, pages=0, bars=0, first_open_ms=None, reason='ValueError'), SeriesOutcome(symbol='BTCUSDT', timeframe=<Timeframe.D1: '1d'>, state=<Ser"
+      ]
+     },
+     {
+      "id": "tests/unit/ctl/test_stage_a_wiring.py::test_native_stage_a_refuses_actual_unavailable_governing_sources[config]",
+      "kind": "failed",
+      "fingerprint": "b5a67b8107a9b6afbdafbae6792b1435a9db5e5ace5e3342e04e1d8f5d9f5bda",
+      "lines": [
+       "E           AssertionError: assert False",
+       "E            +  where False = HistoryReport(pages_planned=12, weight_planned=24, pages_fetched=0, pages_skipped=12, weight_charged=8, peak_weight_per_min=8, series=(SeriesOutcome(symbol='BTCUSDT', timeframe=<Timeframe.H1: '1h'>, state=<SeriesState.FAILED: 'FAILED'>, pages=0, bars=0, first_open_ms=None, reason='ValueError'), SeriesOutcome(symbol='BTCUSDT', timeframe=<Timeframe.D1: '1d'>, state=<Ser"
+      ]
+     },
+     {
+      "id": "tests/unit/ctl/test_stage_a_wiring.py::test_native_stage_a_refuses_actual_unavailable_governing_sources[source]",
+      "kind": "failed",
+      "fingerprint": "9e70dd1148dc7d8bf346bdcb6879c5fcd520d589d1923402fdb84e4fb2207534",
+      "lines": [
+       "E           AssertionError: assert False",
+       "E            +  where False = HistoryReport(pages_planned=12, weight_planned=24, pages_fetched=0, pages_skipped=12, weight_charged=8, peak_weight_per_min=8, series=(SeriesOutcome(symbol='BTCUSDT', timeframe=<Timeframe.H1: '1h'>, state=<SeriesState.FAILED: 'FAILED'>, pages=0, bars=0, first_open_ms=None, reason='ValueError'), SeriesOutcome(symbol='BTCUSDT', timeframe=<Timeframe.D1: '1d'>, state=<Ser"
+      ]
+     },
+     {
+      "id": "tests/unit/ctl/test_stage_a_wiring.py::test_native_stage_a_refuses_actual_unavailable_governing_sources[unknown]",
+      "kind": "failed",
+      "fingerprint": "8c769946685e44f399d9f98e3501e884a8810ca32995c7f2fadaa32ed09df3be",
+      "lines": [
+       "E           AssertionError: assert False",
+       "E            +  where False = HistoryReport(pages_planned=12, weight_planned=24, pages_fetched=0, pages_skipped=12, weight_charged=8, peak_weight_per_min=8, series=(SeriesOutcome(symbol='BTCUSDT', timeframe=<Timeframe.H1: '1h'>, state=<SeriesState.FAILED: 'FAILED'>, pages=0, bars=0, first_open_ms=None, reason='ValueError'), SeriesOutcome(symbol='BTCUSDT', timeframe=<Timeframe.D1: '1d'>, state=<Ser"
+      ]
+     },
+     {
+      "id": "tests/unit/ctl/test_stage_a_wiring.py::test_native_stage_a_cannot_fill_absent_or_short_original_history[insufficient]",
+      "kind": "failed",
+      "fingerprint": "6702f223e27d83631126544e8ec7ce5ede2970ee83d2bc37995fcaed448c9117",
+      "lines": [
+       "E           AssertionError: assert False",
+       "E            +  where False = HistoryReport(pages_planned=12, weight_planned=24, pages_fetched=0, pages_skipped=12, weight_charged=8, peak_weight_per_min=8, series=(SeriesOutcome(symbol='BTCUSDT', timeframe=<Timeframe.H1: '1h'>, state=<SeriesState.FAILED: 'FAILED'>, pages=0, bars=0, first_open_ms=None, reason='ValueError'), SeriesOutcome(symbol='BTCUSDT', timeframe=<Timeframe.D1: '1d'>, state=<Ser"
+      ]
+     },
+     {
+      "id": "tests/unit/ctl/test_stage_a_wiring.py::test_native_stage_a_rejects_real_publication_after_derivation[clock]",
+      "kind": "failed",
+      "fingerprint": "e8cdd9779a8eb3de6e94dabe3246c838f3d6666721ff26641e8569975e94b61a",
+      "lines": [
+       "E           AssertionError: assert False",
+       "E            +  where False = HistoryReport(pages_planned=12, weight_planned=24, pages_fetched=0, pages_skipped=12, weight_charged=8, peak_weight_per_min=8, series=(SeriesOutcome(symbol='BTCUSDT', timeframe=<Timeframe.H1: '1h'>, state=<SeriesState.FAILED: 'FAILED'>, pages=0, bars=0, first_open_ms=None, reason='ValueError'), SeriesOutcome(symbol='BTCUSDT', timeframe=<Timeframe.D1: '1d'>, state=<Ser"
+      ]
+     },
+     {
+      "id": "tests/unit/ctl/test_stage_a_wiring.py::test_native_stage_a_rejects_real_publication_after_derivation[market]",
+      "kind": "failed",
+      "fingerprint": "2d0908c18c6df0648f27c9dea3bf73c2bc4873302715b4149bb2020658c7abd1",
+      "lines": [
+       "E           AssertionError: assert False",
+       "E            +  where False = HistoryReport(pages_planned=12, weight_planned=24, pages_fetched=0, pages_skipped=12, weight_charged=8, peak_weight_per_min=8, series=(SeriesOutcome(symbol='BTCUSDT', timeframe=<Timeframe.H1: '1h'>, state=<SeriesState.FAILED: 'FAILED'>, pages=0, bars=0, first_open_ms=None, reason='ValueError'), SeriesOutcome(symbol='BTCUSDT', timeframe=<Timeframe.D1: '1d'>, state=<Ser"
+      ]
+     },
+     {
+      "id": "tests/unit/ctl/test_stage_a_wiring.py::test_native_stage_a_rejects_real_publication_after_derivation[config]",
+      "kind": "failed",
+      "fingerprint": "ab23f9bc04ecc4f71207806a97adf604fe36716891922217560cedfc1096aece",
+      "lines": [
+       "E           AssertionError: assert False",
+       "E            +  where False = HistoryReport(pages_planned=12, weight_planned=24, pages_fetched=0, pages_skipped=12, weight_charged=8, peak_weight_per_min=8, series=(SeriesOutcome(symbol='BTCUSDT', timeframe=<Timeframe.H1: '1h'>, state=<SeriesState.FAILED: 'FAILED'>, pages=0, bars=0, first_open_ms=None, reason='ValueError'), SeriesOutcome(symbol='BTCUSDT', timeframe=<Timeframe.D1: '1d'>, state=<Ser"
+      ]
+     },
+     {
+      "id": "tests/unit/ctl/test_stage_a_wiring.py::test_native_stage_a_rejects_real_publication_after_derivation[financial]",
+      "kind": "failed",
+      "fingerprint": "8ac65a12a9a08f9b98fb6e57e2014cd84f31ed04aa0a1908b5b31b725999b94a",
+      "lines": [
+       "E           AssertionError: assert False",
+       "E            +  where False = HistoryReport(pages_planned=12, weight_planned=24, pages_fetched=0, pages_skipped=12, weight_charged=8, peak_weight_per_min=8, series=(SeriesOutcome(symbol='BTCUSDT', timeframe=<Timeframe.H1: '1h'>, state=<SeriesState.FAILED: 'FAILED'>, pages=0, bars=0, first_open_ms=None, reason='ValueError'), SeriesOutcome(symbol='BTCUSDT', timeframe=<Timeframe.D1: '1d'>, state=<Ser"
+      ]
+     },
+     {
+      "id": "tests/unit/ctl/test_stage_a_wiring.py::test_native_stage_a_collects_candidate_and_genuine_retained_reservation_keys",
+      "kind": "failed",
+      "fingerprint": "b6a5053025901d10085f979af3514ddc0bf7e078b3dbf1a2ee00df94366ac684",
+      "lines": [
+       "E           AssertionError: assert False",
+       "E            +  where False = HistoryReport(pages_planned=12, weight_planned=24, pages_fetched=0, pages_skipped=12, weight_charged=8, peak_weight_per_min=8, series=(SeriesOutcome(symbol='BTCUSDT', timeframe=<Timeframe.H1: '1h'>, state=<SeriesState.FAILED: 'FAILED'>, pages=0, bars=0, first_open_ms=None, reason='ValueError'), SeriesOutcome(symbol='BTCUSDT', timeframe=<Timeframe.D1: '1d'>, state=<Ser"
+      ]
+     },
+     {
+      "id": "tests/unit/ctl/test_stage_a_wiring.py::test_native_nonreference_instrument_keeps_own_decision_bars_and_one_coin_series",
+      "kind": "failed",
+      "fingerprint": "7f8023bdf708ecd8748dac6cbf131740aad45310be14b43dfab0ce0416838507",
+      "lines": [
+       "E           AssertionError: assert False",
+       "E            +  where False = HistoryReport(pages_planned=18, weight_planned=36, pages_fetched=0, pages_skipped=18, weight_charged=12, peak_weight_per_min=12, series=(SeriesOutcome(symbol='BTCUSDT', timeframe=<Timeframe.H1: '1h'>, state=<SeriesState.FAILED: 'FAILED'>, pages=0, bars=0, first_open_ms=None, reason='ValueError'), SeriesOutcome(symbol='BTCUSDT', timeframe=<Timeframe.D1: '1d'>, state=<S"
+      ]
+     },
+     {
+      "id": "tests/unit/ctl/test_stage_a_wiring.py::test_native_stage_a_retains_originals_for_anchored_historical_context_without_reads",
+      "kind": "failed",
+      "fingerprint": "97cfcebeb839e4504cf75acb3b412f696c79e0fb9d4e7ef4c13498152d52d1c0",
+      "lines": [
+       "E           AssertionError: assert False",
+       "E            +  where False = HistoryReport(pages_planned=12, weight_planned=24, pages_fetched=0, pages_skipped=12, weight_charged=8, peak_weight_per_min=8, series=(SeriesOutcome(symbol='BTCUSDT', timeframe=<Timeframe.H1: '1h'>, state=<SeriesState.FAILED: 'FAILED'>, pages=0, bars=0, first_open_ms=None, reason='ValueError'), SeriesOutcome(symbol='BTCUSDT', timeframe=<Timeframe.D1: '1d'>, state=<Ser"
+      ]
+     }
+    ],
+    "skips": {}
+   }
+  }
+ }
+}

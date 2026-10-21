@@ -1,0 +1,130 @@
+{
+  "schema": "native-stage-a-mapped-kernel-result-v1",
+  "claim": "75d065e4",
+  "scope": "Only mapped derive_inputs and pure StageACapture association; no complete native collector, coin-map authority, whole R11 or whole-tree gate claim",
+  "allFourSourcePinsHeldExactFromCompatibilityComparisonThroughLinux": true,
+  "sourcePins": {
+    "src/trader_domain/risk_evaluate.py": {
+      "bytes": 126512,
+      "sha256": "3e940e8509793201eb052db1a502a072fda1aa8f0729309aa15e78548ce294dc"
+    },
+    "src/trader/risk/stage_a.py": {
+      "bytes": 13241,
+      "sha256": "f82407c3e5829073785ff984d5df3ec36be3261af67c4965ffc81075812daeb5"
+    },
+    "tests/unit/risk/test_derive_mapped.py": {
+      "bytes": 10915,
+      "sha256": "422ecf831b8cb7ff4df470906cebb3d1e5d9f7c4f392e86fc0325019cb2e8741"
+    },
+    "tests/unit/risk/test_stage_a.py": {
+      "bytes": 33010,
+      "sha256": "f1f7787bd605ef6257b2fd2603999c152ba569be2a5f039ffadbed5fefcff2af"
+    }
+  },
+  "linux": {
+    "label": "R11-STAGE-A-MAPPED",
+    "head": "75d065e439df518f077b576268c1e02da1eaea71",
+    "verdict": "GREEN",
+    "findings": [],
+    "started_utc": "2026-10-21T09:04:55.856983+00:00",
+    "machine": "x86_64",
+    "python": "3.14.8",
+    "max_rss_kib": 116352,
+    "steps": {
+      "snapshot": {
+        "exit": 0,
+        "seconds": 9.7,
+        "tail": "{\"files\": 961, \"directories\": 114, \"skipped\": 0}",
+        "files": 961,
+        "directories": 114,
+        "skipped": 0
+      },
+      "install": {
+        "exit": 0,
+        "seconds": 2.1,
+        "tail": ""
+      },
+      "pytest-B": {
+        "exit": 0,
+        "seconds": 21.5,
+        "tail": "",
+        "report": {
+          "exit_status": 0,
+          "outcomes": {
+            "passed": 80
+          },
+          "deselected": 0,
+          "failures": [],
+          "skips": {}
+        }
+      }
+    }
+  },
+  "rawPins": {
+    ".cache/linux-gate/R11-STAGE-A-MAPPED/run-0001/pytest-B.log": {
+      "bytes": 1134,
+      "sha256": "fc62eb993c34ed064c1f10330c0b827bf771d492f7fd9099ca2ef6dab3da7d09"
+    },
+    ".cache/linux-gate/R11-STAGE-A-MAPPED/run-0001/summary.json": {
+      "bytes": 757,
+      "sha256": "3c1e9053ad5006992db660c79bdd0f934781622cea8481aca2107581dd21df19"
+    }
+  },
+  "windowsDevelopmentOnly": {
+    "passed": 80,
+    "seconds": 19.77,
+    "raw": "windows-first.txt",
+    "xml": "windows-first.xml",
+    "epoch": "Before complexity-only extraction of mapped decision validation helper"
+  },
+  "compatibility": {
+    "receipt": "old-default-comparison.json",
+    "allExact": true,
+    "checkedCompleteGraphs": 5,
+    "originalTestFunctionNamesRetained": [
+      "test_genuine_default_method_statistics_and_complete_anchors_are_retained",
+      "test_each_external_anchor_is_required_independently",
+      "test_wrong_or_structurally_invalid_external_anchor_refuses",
+      "test_full_comparison_catches_fields_not_covered_by_derived_hash",
+      "test_supplied_full_method_cannot_be_replaced_even_when_statistics_match",
+      "test_stored_policy_method_must_also_match_full_stored_derived_method",
+      "test_uniformly_wrong_symbol_cannot_hide_behind_atr_numeric_equality",
+      "test_supplied_timeframe_must_match_context_even_when_full_statistics_match",
+      "test_missing_context_intent_timeframe_is_unsupported_not_defaulted",
+      "test_same_bar_numerical_results_do_not_allow_a_different_context_clock",
+      "test_welltyped_negative_quality_originals_are_not_repaired_or_blanket_rejected",
+      "test_missing_empty_and_unused_mapping_rows_are_retained_without_repair",
+      "test_original_graph_forgery_is_not_normalized_or_default_repaired",
+      "test_duplicate_reference_identity_refuses_before_keyed_normalization",
+      "test_unknown_completeness_is_not_replaced_by_synthetic_success",
+      "test_numeric_decimal_encoding_and_unused_metadata_do_not_fake_a_mismatch",
+      "test_caller_and_two_returned_original_graphs_are_independently_owned",
+      "test_actual_derivation_once_and_no_hidden_clock_file_or_network_reads"
+    ],
+    "newTestFunctionNames": [
+      "test_mapped_actual_instrument_and_reference_originals_match_the_complete_context",
+      "test_mapped_capture_retains_none_empty_identity_and_supplied_iteration_order",
+      "test_wrong_mapped_reference_cannot_hide_behind_similar_derived_numbers",
+      "test_mapped_capture_owns_each_key_and_preserves_two_independent_results",
+      "test_original_duplicate_instrument_associations_refuse_before_keyed_normalization",
+      "test_mapped_capture_does_not_repair_forged_original_key_fields"
+    ]
+  },
+  "statics": {
+    "ruffCheck": "Actual tool call a68c3d exit0; all checks passed",
+    "strictMypy": "Actual tool call ad5a5f exit0;4 source files",
+    "formatCheck": {
+      "exit": 0,
+      "stdout": "4 files already formatted\n",
+      "stderr": ""
+    }
+  },
+  "noChangeTo": [
+    "risk_stats.py",
+    "risk_book.py",
+    "risk_replay.py",
+    "wire",
+    "risk limits",
+    "known debt ledger"
+  ]
+}

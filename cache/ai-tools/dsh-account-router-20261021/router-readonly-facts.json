@@ -1,0 +1,90 @@
+{
+  "started_utc": "2026-10-21T18:40:30.684555+00:00",
+  "exit": 0,
+  "stderr": "",
+  "facts": {
+    "bins": {
+      "/home/trader/.local/bin/dsh": {
+        "executable": false,
+        "exists": false
+      },
+      "/home/trader/.local/bin/node": {
+        "executable": false,
+        "exists": false
+      },
+      "/home/trader/.local/opt/node-v24.21.0-linux-arm64/bin/node": {
+        "executable": false,
+        "exists": false
+      },
+      "/home/trader/.local/opt/node24/bin/node": {
+        "executable": false,
+        "exists": false
+      },
+      "/usr/bin/node": {
+        "executable": true,
+        "exists": true
+      },
+      "/usr/local/bin/node": {
+        "executable": false,
+        "exists": false
+      },
+      "node": {
+        "path": "/usr/bin/node",
+        "version": {
+          "error": "TimeoutExpired"
+        }
+      },
+      "npm": {
+        "path": "/usr/bin/npm",
+        "version": {
+          "error": "TimeoutExpired"
+        }
+      },
+      "python3": {
+        "path": "/usr/local/bin/python3",
+        "version": {
+          "exit": 0,
+          "stderr": "",
+          "stdout": "Python 3.14.8"
+        }
+      }
+    },
+    "cgroup": {
+      "cpu.max": "max 100000",
+      "memory.current": "12851503104",
+      "memory.max": "15032385536"
+    },
+    "glibc": [
+      "glibc",
+      "2.41"
+    ],
+    "home_disk": {
+      "free": 741090471936,
+      "total": 983351140352
+    },
+    "kernel": "5.6.3",
+    "local_opt_names": [
+      "agy-1.3.5",
+      "codex-0.162.1",
+      "copilot-1.0.95",
+      "ollama-0.40.3"
+    ],
+    "machine": "aarch64",
+    "memory": {
+      "MemAvailable": "14395472 kB",
+      "MemTotal": "16409828 kB",
+      "SwapTotal": "0 kB"
+    },
+    "os_release": {
+      "ID": "debian",
+      "PRETTY_NAME": "Debian GNU/Linux 13 (trixie)",
+      "VERSION_ID": "13"
+    },
+    "ssh_selected_nonsecret_options": [
+      "DisableForwarding yes",
+      "AllowTcpForwarding no",
+      "AllowStreamLocalForwarding no",
+      "GatewayPorts no"
+    ]
+  }
+}

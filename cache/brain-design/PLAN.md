@@ -1574,3 +1574,36 @@ Brain AMENDMENT 5 2026-10-16 (multi-venue: Binance + Bybit + OKX; source .cache/
   - New call kinds ENGINEERING and CODE_REVIEW, both in lockdown with no tools; their schemas are append-only extensions of the B2 output module, made by SI18 and SI20 in the main tree.
   - B7: CODING and REVIEW budget lanes below decisions; the CODING lane also has the weekly ledger and the vendor usage thresholds of si-design 4.16.
   - B11: the sign-in flows serve the trading CLIs; the workshop coder accounts sign in through the workshop's own signin ForceCommand account (si-design SI19).
+
+## Official account-route recheck and install request (2026-10-21)
+
+The user asked to verify Grok/Qwen/Mistral subscription/headless claims, add matching
+routes, and install verified tools on the router now while leaving human sign-in for
+later. This is tool preparation within the SAME project, not completion of B13/B15 or
+permission to enable a provider before its existing integration checks.
+
+- Grok Build matches: official account/device sign-in plus headless JSON/ACP; current
+  subscription allowance is shared with other Grok products. Already listed in B13 and
+  installed at the approved 1.0.52 paths; preserve its files and account. No duplicate
+  provider or forced upgrade; model availability comes from the signed-in catalog.
+- Qwen remains unavailable: new OAuth account login ended 2026-04-15; monthly QwenCloud
+  Token Plan and Model Studio Coding Plan use API keys. The latter also prohibits
+  noninteractive scripts. Neither matches the no-key decision.
+- Mistral remains unavailable under that decision: current Vibe3.0.1 browser sign-in
+  requires an API key returned by the official exchange, then stores it. A subscription
+  and the absence of manual key typing do not change the credential mechanism.
+- DeepSeek's blanket opt-in deferral is now conditionally superseded: ONLY an existing
+  FREE account allowance/bonus may be used, with official account login, no API key,
+  paid-balance spending or top-up. The user authorizes installation without sign-in.
+  Prepare pinned official unmodified0.2.1-rc.2 ARM64 runtime using the tested sync deploy
+  route. Prior local offline boot/account-refusal proof is not an authenticated canary.
+  Actual account entitlement/free-only use, supported user-device sign-in, final tool
+  schemas/lockdown, quotas/restart/cancellation and resource checks still belong to B15.
+  Direct remote portal login is unsupported by that release; use a documented user-device
+  route without adding a permanent laptop dependency. Do not open root SSH forwarding now.
+
+All cloud providers retain the existing separate trader-brain/per-UID production
+placement and no-vault boundary. Trial tool installation beside the existing router
+CLIs does not activate a brain or authorize model calls in this checkpoint. Current
+decision details are in `docs/spec/readme-answers.md`; source-linked audit evidence is
+`.cache/ai-tools/provider-subscription-audit-20261021/`.

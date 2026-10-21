@@ -380,14 +380,33 @@ class InstallerTests(unittest.TestCase):
         with (
             patch.object(installer.subprocess, "Popen", return_value=process) as start,
             patch.object(installer.os, "killpg", create=True) as kill,
+            patch.object(installer.signal, "SIGKILL", 9, create=True),
         ):
             with self.assertRaises(subprocess.TimeoutExpired):
                 installer.child_run(["synthetic-only"], cwd=self.root, env={}, timeout=0.1)
         self.assertTrue(start.call_args.kwargs["start_new_session"])
         self.assertIsNot(start.call_args.kwargs["stdout"], subprocess.PIPE)
         self.assertIsNot(start.call_args.kwargs["stderr"], subprocess.PIPE)
-        kill.assert_called_once_with(12345, installer.signal.SIGKILL)
+        kill.assert_called_once_with(12345, 9)
         self.assertEqual(process.wait.call_args_list[1].kwargs, {"timeout": 2})
+
+    def test_successful_child_also_cleans_own_descendants_and_bounds_output(self):
+        process = Mock()
+        process.pid = 12345
+        process.wait.return_value = 0
+
+        def started(*_args, **kwargs):
+            kwargs["stdout"].write(b"x" * 16385)
+            return process
+
+        with (
+            patch.object(installer.subprocess, "Popen", side_effect=started),
+            patch.object(installer.os, "killpg", create=True) as kill,
+            patch.object(installer.signal, "SIGKILL", 9, create=True),
+        ):
+            with self.assertRaises(installer.InstallError):
+                installer.child_run(["synthetic-only"], cwd=self.root, env={}, timeout=1)
+        kill.assert_called_once_with(12345, 9)
 
     def test_http_redirect_handler_refuses_without_following(self):
         with patch.object(installer.urllib.request, "build_opener") as build:

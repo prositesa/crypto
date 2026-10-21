@@ -287,6 +287,10 @@ def child_run(arguments, *, cwd, env, timeout):
                 os.killpg(process.pid, signal.SIGKILL)
             process.wait(timeout=2)
             raise
+        else:
+            # A successful parent may still have forked a helper holding output files.
+            with contextlib.suppress(ProcessLookupError):
+                os.killpg(process.pid, signal.SIGKILL)
         if output.tell() > 16384 or errors.tell() > 16384:
             raise InstallError("version/help output unexpectedly large")
         output.seek(0)
@@ -391,7 +395,7 @@ def validate_tree(prefix, spec, deadline):
         target = prefix / name
         if target.stat().st_size != size or digest(target, deadline) != sha:
             raise InstallError("installed member changed")
-        if name in (BINARY, RG) and not target.stat().st_mode & stat.S_IXUSR:
+        if name in (BINARY, RG) and not os.access(target, os.X_OK):
             raise InstallError("installed executable permission changed")
 
 
@@ -440,7 +444,7 @@ def check_installed(home, *, spec, deadline, runner=child_run, host_check=platfo
         raise InstallError("launcher is missing or foreign")
     if launcher.read_bytes() != expected:
         raise InstallError("launcher is foreign")
-    if not launcher.stat().st_mode & stat.S_IXUSR:
+    if not os.access(launcher, os.X_OK):
         raise InstallError("launcher is not executable")
     with tempfile.TemporaryDirectory(prefix="dsh-check-") as temporary:
         receipts = smoke(prefix, Path(temporary), deadline, runner)

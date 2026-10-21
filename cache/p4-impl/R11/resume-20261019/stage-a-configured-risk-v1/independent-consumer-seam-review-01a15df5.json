@@ -1,0 +1,38 @@
+{
+  "scope": "Independent CACHE-only existing StageA consumer source review; no actual edits/imports/test or runtime execution",
+  "source_pins": {
+    "src/trader/admin/ctl/market_source.py": "3f6de276a399fd2563637d72e8bcd037c3b36ab8e2a0ef8aa16e5f2bce3793a6",
+    "tests/unit/ctl/test_stage_a_wiring.py": "55bce08d75627e8ccb7a0e8c3a7be7ad0b1be54c3932ec263feced4729f0f90c",
+    "src/trader/risk/paper_config.py": "216e886dc2d2f8dcfa1c9324e9f296869b7f70a43a9ce3feb5c7a517d22720a9",
+    "src/trader/risk/stage_a.py": "f82407c3e5829073785ff984d5df3ec36be3261af67c4965ffc81075812daeb5",
+    "src/trader/risk/inputs.py": "8ff927337d76b032a1311f9f176921b7bfa73c1b1bc7bf011654c973322a7d8e"
+  },
+  "actual_seam": {
+    "configuration": "market_source.py1075-1087 takes captured Root; checks active virtual, then Pydantic equality registration.risk_selection != active selection and _method(selection.method)",
+    "initial": "_collect_native_stage_a1282 initial _configuration read before mapping/series/derive",
+    "final": "1322-1344 checks source graph/revisions and final Root identity; no second configuration read and no private-leaf recheck"
+  },
+  "concrete_gap": "Numerically equal changed Decimal representation or jointly mutated native method fields can survive Pydantic equality; Root identity alone does not detect private same-root mutation during derivation",
+  "small_bounded_slice": [
+    "Hold original CLASS PaperConfigurationOwner.risk_selection operation and original native owner __dict__ descriptor before collaborators; never invoke instance getter donor",
+    "Obtain actual repo fixed owner and require raw owner repository/book/_load to match actual captured active registration before trusting detached facts",
+    "Captured Root must still be actual before and after getter; getter own capture otherwise can belong to later epoch",
+    "Use getter already detached RiskMethod directly; existing stage_a._method does model_validate and would revalidate current model factories unnecessarily",
+    "Re-read same held actual source after derivation and compare exact consumed native method representation; Pydantic equality erases Decimal spelling",
+    "Retain original configuration reader across collaborator calls so replacing a module alias after derivation cannot bypass final source read",
+    "Keep existing final native graph/revision checks and final Root CAS; no getter/history traversal under publication lock"
+  ],
+  "exception_detail": "PaperConfigurationUnavailable -> RiskStoreError(Exception), outside current collect wrapper AttributeError/KeyError/TypeError/ValueError tuple; normalize exact unavailable exception explicitly",
+  "dependency_bounds": "PaperConfigurationOwner/PaperConfigurationUnavailable import from existing app paper_config is acyclic (module already imports _ConfigActive). No new DTO/token/MemoryRepository runtime import required.",
+  "meaningful_test_controls": [
+    "Genuine StageA world original positive keeps method/derived/source/hash assertions and no extra loader/validator/configured method factory call",
+    "Equal-Decimal representation active method mutation and jointly changed original+active scalar reject before deriving",
+    "Same-root actual private method mutation on ORIGINAL derive_inputs return must reject and leave Root unchanged",
+    "Consumed detached method representation changed after actual derivation must reject when final actual getter remains unchanged",
+    "Instance/class getter donor and foreign genuine config owner cannot supply positive selection; use held original operations and called[]",
+    "Real publication during getter/derive retains winning Root and rejects stale collection; existing tests already cover clock/market/config/financial winners"
+  ],
+  "reentrancy_limit": "Getter is synchronous read-only and performs no new I/O or callbacks. Existing producer active/revision guards remain. No new reentrancy token/flag needed for this historical read.",
+  "nonclaims": "No complete effective EvaluationPolicy/18P/69, account or fee source authority, current WorkingLimits or executable ENTRY/admission proof is added",
+  "next": "Read multiplier frozen two-path source/test candidate independently before any actual claim/adoption"
+}

@@ -1,0 +1,15 @@
+{
+  "baseline_tests": [
+    "test_a_valid_current_key_is_wiped_when_next_key_parse_fails"
+  ],
+  "mutants": [
+    {
+      "id": "I05-partial-key-wipe",
+      "before": "if current is not None:\n            current.wipe()",
+      "after": "if current is not None:\n            pass",
+      "tests": [
+        "test_a_valid_current_key_is_wiped_when_next_key_parse_fails"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,44 @@
+SOURCE_PROOF {"path": "/tmp/I05-partial-key-wipe/src/trader_safebox/vault/vaultkey.py", "sha256": "03c43f801ea2daf18262b5070764f8dce55c2bd1389492c83ddd1679280025e5"}
+F                                                                        [100%]
+=================================== FAILURES ===================================
+_________ test_a_valid_current_key_is_wiped_when_next_key_parse_fails __________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7843bef6e2c0>
+
+    def test_a_valid_current_key_is_wiped_when_next_key_parse_fails(
+        monkeypatch: pytest.MonkeyPatch,
+    ) -> None:
+        captured: list[VaultKey] = []
+        allocated: list[VaultKey] = []
+        real_wipe = VaultKey.wipe
+        real_parse = VaultKey.parse
+    
+        def capture(key: VaultKey) -> None:
+            real_wipe(key)
+            captured.append(key)
+    
+        def retained_parse(text: str) -> VaultKey:
+            key = real_parse(text)
+            allocated.append(key)  # Keep it alive: a destructor must not substitute for explicit wipe.
+            return key
+    
+        unrelated = VaultKey(_NEXT)
+        fd = _pipe(_payload(_text(_CURRENT), "bad-next"))
+        with monkeypatch.context() as patch:
+            patch.setattr(VaultKey, "wipe", capture)
+            patch.setattr(VaultKey, "parse", staticmethod(retained_parse))
+            del unrelated  # Global wipe capture may also see an unrelated destructor.
+            intake = read_key_intake(fd)
+        _closed(fd)
+        assert intake.current is intake.next is None
+        assert intake.problems == (IntakeProblem.KEY_MALFORMED,)
+        assert captured
+        assert len(allocated) == 1
+>       assert sum(key is allocated[0] for key in captured) == 1
+E       assert 0 == 1
+E        +  where 0 = sum(<generator object test_a_valid_current_key_is_wiped_when_next_key_parse_fails.<locals>.<genexpr> at 0x7843bef44ba0>)
+
+tests/safebox/vault/test_key_intake.py:294: AssertionError
+=========================== short test summary info ============================
+FAILED ../../control::test_a_valid_current_key_is_wiped_when_next_key_parse_fails
+1 failed in 11.17s

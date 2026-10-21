@@ -64,7 +64,7 @@ binding = repo / '.cache/p4-impl/R11/resume-20261019/native-configured-binding-v
 for name in ('actual-adoption-six-v1.json', 'actual148-before-v1.json',
              'actual148-root-audit-v1.json', 'actual148-independent-completed-audit-v1.json',
              'whole-before-01a16039.json', 'whole-host-01a16039-receipt.json',
-             'whole-root-audit-01a16039-v1.json'):
+             'whole-root-audit-01a16039-v1.json', 'whole-independent-completed-audit-01a16039-v1.json'):
     path = binding / name
     if path.is_file():
         cache(path)
@@ -89,6 +89,28 @@ for name in ('v6-startup-candidate-packet-01a16039.json',
         cache(path)
 for path in (here / 'candidates-v6-startup').iterdir():
     if path.is_file() and path.suffix in ('.py', '.json'):
+        cache(path)
+for name in ('v6-v2-local-packet-01a16039.json', 'v6-v2-frozen-pins-01a16039.json',
+             'v6-v2-source-test-reuse-proof-01a16039.json', 'v6-v2-harness-epoch-addendum-01a16039.json',
+             'v6-v2-root-review-01a16039.json', 'v6-v2-peer-review-linux-mail-01a16039.json',
+             'router-v6-startup-proposed-manifest-01a16039.json',
+             'validate_v6_startup_deploy_inputs_01a16039.py',
+             'router-v6-startup-root-proposal-review-01a16039.json',
+             'v6-v2-manifest-proposal-peer-linux-mail-01a16039.json',
+             'v6-startup-activation-01a16039.json', 'v6-startup-selected-deploy-attempt1.json'):
+    path = here / name
+    if path.is_file():
+        cache(path)
+for name in json.loads((here / 'v6-v2-deploy-evidence-pins-01a16039.json').read_text())['pins']:
+    cache(here / name)
+for name in ('packet.json', 'root-review-01a16039.json',
+             'source/src/trader_safebox/vault/subkeys.py', 'source/tests/safebox/vault/test_subkeys.py',
+             'api-run0001/receipt.json', 'mutation-run0001/receipt.json'):
+    cache(security / 'subkeys-v1' / name)
+for run in ('run0002', 'run0003', 'run0004'):
+    base = security / 'subkeys-v1/runs' / run
+    cache(base / 'receipt.json')
+    for path in base.glob('*.txt'):
         cache(path)
 
 rows = []

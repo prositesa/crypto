@@ -1,0 +1,20 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+GUARD-OVERLAY-ORIGIN {"exit": 0, "stdout": "{\"trader.risk.memory_store\": \"/work/src/trader/risk/memory_store.py\", \"trader.risk.paper_guard\": \"/work/src/trader/risk/paper_guard.py\", \"trader.admin.ctl.virtual_account\": \"/work/src/trader/admin/ctl/virtual_account.py\"}\n", "stderr": ""}
+GUARD-PYTEST-COMMAND ["/opt/venv/bin/python", "-m", "pytest", "-p", "scripts.linux_gate", "--linux-gate-report", "/scratch/report-guard-positive2.json", "--basetemp=/scratch/basetemp", "--continue-on-collection-errors", "-o", "verbosity_assertions=2", "-o", "faulthandler_timeout=30", "-vv", "-s", "--tb=line", "--maxfail=1", "tests/unit/ctl/test_native_guard_policy_binding.py"]
+============================= test session starts ==============================
+platform linux -- Python 3.14.8, pytest-9.1.1, pluggy-1.6.0 -- /opt/venv/bin/python
+cachedir: .pytest_cache
+hypothesis profile 'dev' -> deadline=None, suppress_health_check=(HealthCheck.too_slow,)
+rootdir: /work
+configfile: pyproject.toml
+plugins: cov-7.1.0, hypothesis-6.168.5, anyio-4.15.1
+collecting ... collected 2 items
+
+tests/unit/ctl/test_native_guard_policy_binding.py::test_real_finalized_original_guard_publishes_exact_financial_positive[PAPER] PASSED
+tests/unit/ctl/test_native_guard_policy_binding.py::test_real_finalized_original_guard_publishes_exact_financial_positive[SIMULATION] PASSED
+
+============================== 2 passed in 14.62s ==============================
+GUARD-POSITIVE2-RESULT {"receipt": {"schema": "native-guard-association-cache-normal-linux-positive2-v1", "freeze_sha256": "b240fa1107de7394322b0c99ba37510782e28d0d0eb0fcceec42e57082002336", "bundle_sha256": "081991e7b2d9a12cc838ceea49d5ed8a6bbfecf22540f842b3eb0ceebf42db9b", "expected_cases": 2, "source_stable": {"work_overlay969_exact_after": true, "readonly_source968_exact_after": true, "hash_only_ignored_extra_stable": true, "candidate7_exact_after": true}, "normal_package_origins": {"trader.risk.memory_store": "/work/src/trader/risk/memory_store.py", "trader.risk.paper_guard": "/work/src/trader/risk/paper_guard.py", "trader.admin.ctl.virtual_account": "/work/src/trader/admin/ctl/virtual_account.py"}, "pytest_command": ["/opt/venv/bin/python", "-m", "pytest", "-p", "scripts.linux_gate", "--linux-gate-report", "/scratch/report-guard-positive2.json", "--basetemp=/scratch/basetemp", "--continue-on-collection-errors", "-o", "verbosity_assertions=2", "-o", "faulthandler_timeout=30", "-vv", "-s", "--tb=line", "--maxfail=1", "tests/unit/ctl/test_native_guard_policy_binding.py"], "pytest_exit": 0, "pytest_report": {"exit_status": 0, "outcomes": {"passed": 2}, "deselected": 0, "failures": [], "skips": {}}, "actual_source_edits_or_adoption_or_gate_acceptance": false, "tb_line_rationale": "Preserve prior configured-binding repr OOM failures; unchanged4GiB cap. Do not use huge object repr for a first source-control diagnostic."}, "sha256": "2f891e0e03579e6687a64cfdf98bf96c22fcf6d6843d9dbdc57d8f118b0277d2"}
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-21T22:53:29.737445+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 120116, "steps": {"snapshot": {"exit": 0, "seconds": 8.8, "tail": "{\"files\": 969, \"directories\": 114, \"skipped\": 0}", "files": 969, "directories": 114, "skipped": 0}, "install": {"exit": 0, "seconds": 2.5, "tail": ""}, "run": {"exit": 0, "seconds": 28.3, "tail": ""}}}

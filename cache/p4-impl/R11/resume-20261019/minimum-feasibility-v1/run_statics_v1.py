@@ -1,5 +1,6 @@
 """Source-only static validation; shadow files avoid a copied project tree."""
 
+import argparse
 import ast
 import hashlib
 import json
@@ -9,7 +10,6 @@ import subprocess
 
 ROOT = Path("C:/Users/NSDAA/CRYPTO")
 HERE = Path(__file__).resolve().parent
-OUT = HERE / "static-v1"
 NAMES = (
     "src/trader/risk/engine.py",
     "src/trader_domain/risk_evaluate.py",
@@ -22,6 +22,12 @@ def sha(raw):
 
 
 def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--out", default="static-v1")
+    args = parser.parse_args()
+    if Path(args.out).name != args.out:
+        raise ValueError("one new cache-only output folder required")
+    OUT = HERE / args.out
     if OUT.exists():
         raise ValueError("preserve each static invocation")
     OUT.mkdir()

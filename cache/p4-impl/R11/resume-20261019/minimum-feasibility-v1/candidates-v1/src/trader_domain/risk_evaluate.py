@@ -2850,6 +2850,11 @@ class _EntryCase:
             )
             lower = max(lower, Fraction(spec.min_notional) / unit)
         quantity = _exact(max(1, (lower / Fraction(self.step)).__ceil__()) * Fraction(self.step))
+        _require(
+            quantity <= spec.max_qty
+            and (self.intent.order_kind is not OrderKind.MARKET or quantity <= spec.market_max_qty),
+            RiskCode.SIZE_BELOW_MINIMUM,
+        )
         self.request_quantity = quantity
         family = self.limits.family_limits(spec.family)
         top = min(

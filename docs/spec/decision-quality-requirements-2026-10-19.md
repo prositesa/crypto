@@ -620,7 +620,11 @@ counting and canonical ordering, with no new record, role, gate or authority lay
 Original-source regression:4 real failures. Repaired component:249 development tests
 on Windows and249 on the locked Linux/Python3.14.8 image; Ruff/format/strict typing on
 both changed files pass. Raw RED and results are retained under
-.cache/p4-impl/user-advice-20261021/; full current-tree gate is a separate pending step.
+.cache/p4-impl/user-advice-20261021/. Full current-tree run0002 at55cd8ce3 is RED:
+23451 pass in each leg, with an additional leg-A fake-server thread teardown error.
+The original3collect/5failed/115skipped/6mypy debt remains unchanged. An isolated retry
+of that original transport test passes; it does not erase RED. The concrete test-server
+shutdown race is being repaired in two existing test-only paths before the next gate.
 
 Quorum still requires FINAL+RISK+one BULL/BEAR under existing C22. PORTFOLIO cannot fill
 that missing side seat or grant/relieve a Risk veto; invalid/foreign/refused/abstaining
@@ -669,3 +673,66 @@ Pending-order constraints were checked against
 [Binance's current trade API](https://developers.binance.com/en/docs/catalog/core-trading-derivatives-trading-usd-s-m-futures/api/rest-api/trade).
 These sources support risk reduction and honest validation; none proves this system
 has profitable edge or that a particular threshold/cadence is optimal.
+
+
+## 2026-10-21 — Compounding risks and real-money-first clarification
+
+المستخدم أضاف البنود الاثني عشر عن المركّب، ثم أكد: «انسى موضوع الفلوس الحقيقيه
+قرارنا من البدايه go live بفلوس حقيقيه لكن البتقي عليه الكلام».
+GO LIVE بمال حقيقي من البداية قرار مقصود؛ وصفه في الرد السابق بأنه غير مطابق
+للقرارات كان خطأ. يستمر إصلاح بقية المخاطر على المبني وما سيُبنى في المسار نفسه.
+
+No new paper waiting period, mandatory small-capital pilot, second factor or extra
+manual launch approval is introduced. The existing one audited GO LIVE press, build
+completion/tests, displayed facts, human hard limits, bounded preauthorized automatic
+allocation policy and exchange-protection requirements remain under the established
+precedence. This clarification does not silently rewrite the existing allocation policy
+or authorize placing an order now. The existing small-account full-available-balance exception remains; this is the capital base under all risk limits, not an instruction to commit all equity to one position. Internal test modes and parallel shadow comparisons
+remain engineering tools; they are not a new paid or time-based launch prerequisite.
+
+### Twelve supplied risks, one existing implementation path
+
+These are additional acceptance cases for the existing179 requirements and the25
+remedy aliases above. They do not add another architecture, scoreboard or permissions
+system. Existing partial/planned status remains unless an actual component is accepted.
+
+| User item | Corrected response and measurable acceptance | Existing owning work |
+| --- | --- | --- |
+| Cmp1 — no proven compounded edge | Technical correctness cannot establish durable net growth. Keep chronological out-of-sample and distinct LIVE evidence, effective independent sample/uncertainty, trial history and same-cost benchmarks; negative or insufficient evidence stays visible. | P12/13 validation, P14 learning, P16 promotion, P17 reporting |
+| Cmp2 — deep drawdown | Finish reconciled aggregate/current/pending exposure and deterministic limits, gap/liquidation/depth/funding stress and recovery tests. Report drawdown, time underwater and loss tails; a stop or configured limit is not a guaranteed maximum fill loss. | P4 limits, P5 execution/recovery, P12 stress, P17 reporting |
+| Cmp3 — first real capital | First GO LIVE uses real money by the user's explicit choice. Do not turn this critique into a mandatory paper interval, new pilot allocation or second factor. Preserve existing authorization/allocation policy and verify owned entry/partial-fill protection, cancellation and reconciliation; disclose any unproven venue behavior. | Existing user decisions; P5 protection; P20 launch |
+| Cmp4 — decaying edge | Disable a failing strategy promptly using the existing deterministic policy; disabling does not depend on a ready replacement. A challenger can stay in shadow until validated; NO_TRADE is valid while none qualifies, with protection maintained. | P5 stop path, P12-16 validation/learning/promotion |
+| Cmp5 — all costs | Separate net trading PnL from fully loaded operating economics, with signed actual funding, fees/rebates and allocated AI/compute costs. Preserve realistic execution costs without double subtraction. Missed hypothetical gains are counterfactual evidence, not booked losses. | P5 ledger, P12/13 models, P14 attribution, P17 report |
+| Cmp6 — concentrated factors | Aggregate the same underlying bet across symbols and venues, gross as well as net exposure, pending orders and stressed co-movement. Missing/unstable factor evidence cannot be reported as diversification; correlation alone does not replace exposure limits. | P4 portfolio inputs/limits, P5 recon, P12 stress |
+| Cmp7 — protective paralysis | Compare accepted/rejected candidates under the same predeclared information, execution and cost assumptions, including avoided losses and nonfills. Review soft thresholds only with held-out evidence. No trade quota or hard-safety relaxation to create growth or a sample. | P11 decisions, P12/13 validation, P14 counterfactuals, P16 promotion |
+| Cmp8 — capacity at larger equity | Small-size edge and larger-size capacity are separate claims. Test proposed order size against contemporaneous depth, participation, impact, fill/latency/partial/cancel behavior and liquidation stress, then compare net results at each supported size. Increasing equity alone cannot force proportional order growth. Report capacity as unknown beyond observed/model-validated support; do not extrapolate fixed bps to a million. | P4 liquidity caps, P5 execution, P12 size stress, P16 allocation |
+| Cmp9 — years of operation | Demonstrate Linux-only health/recovery, durable owned order/position reconciliation, key/provider/API failure handling and restoration; distinguish laptop loss from router/venue outage. Exchange-side protection and external outage notification cover cases a stopped router cannot act on. Long runtime cannot prove absence of rare failures. | P5 persistence/recon, P6/7 providers, P17 health, P20 recovery |
+| Cmp10 — human decisions | Reuse versioned, audited human limits, existing freeze/stop/resume rules and evidence for changes. Winning streaks cannot authorize AI to loosen human limits; poor outcomes require diagnosis, not an automatic conclusion that the strategy is dead or sound. No extra recurring human launch step. | Existing human authority; P4 limits, P14 learning, P17 controls |
+| Cmp11 — the million | The million is a display/ambition benchmark, not an obligation, return promise or deadline. Funding, withdrawals and a goal display do not count as strategy profit or evidence of compounding. | P17 presentation and P12/16 economic evidence |
+| Cmp12 — economically slow technical success | Evaluate realized net growth, drawdown/capital-time and fully loaded costs against predeclared comparable simple/no-trade benchmarks and the operator's explicit business constraints. Continuation/reduction/redesign decisions use actual evidence; no invented minimum return, maximum waiting time or forced trade count. | P12/13 validation, P16 review, P17 economic scorecard |
+
+Capacity is already adopted in readme-answers (the strategy edge-versus-cost capacity estimate). Current risk_evaluate.py has fresh volume/depth and supplied linear-impact caps; those operands are not a measured size/regime capacity curve. Finish that existing requirement instead of adding a second capacity mechanism.
+
+### Compounding belongs in the same economic scorecard
+
+Keep trade expectancy, realized net equity growth and fully loaded economic profit
+separate. Cash-flow-adjusted period returns may be chained as product(1+r_t)-1;
+external funding/withdrawals are not trading return. State the time basis, valuation,
+fee/funding/operating-cost allocation and data gaps. Geometric growth requires valid
+positive wealth factors; ruin or nonpositive wealth is terminal/undefined for logarithmic
+growth, not an invitation to continue a fabricated growth curve. Do not annualize a
+short or unrepresentative sample as a promise or infer multi-year edge from a test gate.
+
+Arithmetic illustrations, not forecasts: +20% then -20% leaves -4%; a20% drawdown needs
+25% recovery, a50% drawdown needs100%, and an80% drawdown needs400% (d/(1-d)). This
+explains why positive average returns alone do not establish positive compound growth.
+Capacity evidence must retain size, regime and liquidity conditions; balances such as
+5,000,200,000 or1,000,000 are examples, not adopted thresholds. Continue the existing
+M49 reviews and bounded automatic allocation policy; this adds no arbitrary waiting gate.
+
+Primary evidence complements the sources above: [SEC Investor.gov's fee bulletin](https://www.investor.gov/introduction-investing/general-resources/news-alerts/alerts-bulletins/investor-bulletins/updated)
+explains how ongoing costs reduce capital available to compound. The original
+[Almgren–Chriss liquidation research](https://www.smallake.kr/wp-content/uploads/2016/03/optliq.pdf)
+models the tradeoff between impact, execution urgency and risk under explicit assumptions;
+it supports treating capacity separately, not a universal formula for crypto fills.
+Neither source validates this system's edge, a particular capital size or a future return.

@@ -1,0 +1,140 @@
+{
+  "schema": "fake-server-shutdown-race-two-test-preservation-v1",
+  "method": "Static AST/source only; no product import or runtime tests",
+  "definitions": [
+    {
+      "name": "fake_server.py",
+      "changed": [
+        "LoopbackServer",
+        "LoopbackServer.stop"
+      ],
+      "unchanged": [
+        "Conn",
+        "Conn.__init__",
+        "Conn.close",
+        "Conn.read_head",
+        "Conn.reset",
+        "Conn.send",
+        "Conn.wait_for_stop",
+        "LoopbackServer.__enter__",
+        "LoopbackServer.__exit__",
+        "LoopbackServer._accept_loop",
+        "LoopbackServer._serve",
+        "LoopbackServer.end_request",
+        "LoopbackServer.origin",
+        "LoopbackServer.record",
+        "LoopbackServer.scheme",
+        "LoopbackServer.start",
+        "RecordedRequest",
+        "RecordedRequest.header",
+        "RecordedRequest.header_names",
+        "by_connection",
+        "chunked",
+        "close_when_idle",
+        "closed_port",
+        "drop_after_connect",
+        "drop_mid_body",
+        "echo_head",
+        "garbage",
+        "hold_until_peer_closes",
+        "http_response",
+        "keep_alive",
+        "plaintext_to_tls_client",
+        "read_then_close",
+        "reset_after_read",
+        "respond",
+        "respond_raw",
+        "silence",
+        "slow_respond",
+        "trickle"
+      ],
+      "added": [],
+      "removed": []
+    },
+    {
+      "name": "test_lifecycle.py",
+      "changed": [],
+      "unchanged": [
+        "_httpx2",
+        "_stdlib",
+        "test_cancelling_the_caller_closes_the_connection_and_raises_cancelled",
+        "test_close_while_a_request_is_in_flight_ends_it_with_a_response_or_a_fault",
+        "test_concurrency_never_exceeds_the_configured_bound",
+        "test_httpx2_a_failed_connect_is_attempted_exactly_once",
+        "test_httpx2_a_swallowed_write_error_is_still_a_write_fault",
+        "test_httpx2_a_write_that_hangs_until_the_total_deadline_is_a_write_timeout",
+        "test_httpx2_tracker_moves_connect_write_read_in_order",
+        "test_stdlib_a_write_that_hangs_until_the_total_deadline_is_a_write_timeout",
+        "test_stdlib_an_abort_after_a_finished_connect_writes_not_one_byte",
+        "test_stdlib_connects_once_and_does_not_retry_a_failed_connect",
+        "test_stdlib_never_writes_after_the_caller_gave_up_during_connect",
+        "test_stdlib_write_failure_is_a_write_fault_and_the_server_sees_no_request",
+        "test_total_deadline_in_the_read_phase_reports_read"
+      ],
+      "added": [
+        "_cleanup_shutdown_race",
+        "test_loopback_stop_joins_worker_published_during_acceptor_shutdown"
+      ],
+      "removed": []
+    }
+  ],
+  "patches": [
+    {
+      "path": ".cache/p4-impl/user-advice-20261021/fake-server-shutdown-race-v3/patches/fake_server.py.patch",
+      "bytes": 689,
+      "sha256": "0b9d011346b4a53dc1676d4a88c63a2e8fcd69cbea2edac60303769eed80d450"
+    },
+    {
+      "path": ".cache/p4-impl/user-advice-20261021/fake-server-shutdown-race-v3/patches/test_lifecycle.py.patch",
+      "bytes": 3674,
+      "sha256": "e4203ad737df3e6f30c2d96aec49d690c285bbbf837d3daa046e89a4f747754b"
+    }
+  ],
+  "before": [
+    {
+      "path": ".cache/p4-impl/user-advice-20261021/fake-server-shutdown-race-v1/before/tests/contract/transport/fake_server.py",
+      "bytes": 16721,
+      "sha256": "fbbea6cb047ee156c77b4f7a624b2eb861871524c8558ecb4e0bdcf943511123"
+    },
+    {
+      "path": ".cache/p4-impl/user-advice-20261021/fake-server-shutdown-race-v1/before/tests/contract/transport/test_lifecycle.py",
+      "bytes": 13945,
+      "sha256": "40926ac940cc0d543c6309ec8182122ddf18c5b4a476a80fa61b7bd85bb8f34f"
+    }
+  ],
+  "candidates": [
+    {
+      "path": ".cache/p4-impl/user-advice-20261021/fake-server-shutdown-race-v3/candidate/tests/contract/transport/fake_server.py",
+      "bytes": 16952,
+      "sha256": "79ae5cbf5d1a1b0dbe43642178ac9d6919610d555c18c645e6e9a867774d110a"
+    },
+    {
+      "path": ".cache/p4-impl/user-advice-20261021/fake-server-shutdown-race-v3/candidate/tests/contract/transport/test_lifecycle.py",
+      "bytes": 17002,
+      "sha256": "97fe3a029643587cca144f439860b4a36091995fc1ed83a033d7dc414adb7c03"
+    }
+  ],
+  "actualAtFinalRead": [
+    {
+      "path": "tests/contract/transport/fake_server.py",
+      "bytes": 16721,
+      "sha256": "fbbea6cb047ee156c77b4f7a624b2eb861871524c8558ecb4e0bdcf943511123"
+    },
+    {
+      "path": "tests/contract/transport/test_lifecycle.py",
+      "bytes": 13945,
+      "sha256": "40926ac940cc0d543c6309ec8182122ddf18c5b4a476a80fa61b7bd85bb8f34f"
+    }
+  ],
+  "unchangedTimingConstants": {
+    "IO_TIMEOUT_S": 5,
+    "ACCEPT_POLL_S": 0.05,
+    "JOIN_TIMEOUT_S": 10,
+    "test_BOUNDED_WAIT_S": 5
+  },
+  "guarantees": [
+    "Only LoopbackServer.stop changes in original fake-server definitions.",
+    "Every original lifecycle function and assertion is preserved; only imports plus a bounded cleanup helper and one regression test are added.",
+    "No transport/product implementation, retry rule, ledger, skip, marker or configured timeout changes."
+  ]
+}

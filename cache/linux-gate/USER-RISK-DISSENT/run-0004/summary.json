@@ -1,0 +1,52 @@
+{
+ "label": "USER-RISK-DISSENT",
+ "head": "5f891bd905bede00b6951b6f487afb5f28eee6ea",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-A failed with exit 1",
+  "step pytest-A passed 0 tests, fewer than 1: the suite did not run through",
+  "failed: tests/contract/transport/test_lifecycle.py::test_loopback_stop_joins_worker_published_during_acceptor_shutdown"
+ ],
+ "started_utc": "2026-10-21T00:24:49.067833+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 91612,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 5.1,
+   "tail": "{\"files\": 946, \"directories\": 113, \"skipped\": 0}",
+   "files": 946,
+   "directories": 113,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.1,
+   "tail": ""
+  },
+  "pytest-A": {
+   "exit": 1,
+   "seconds": 1.8,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 1
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/contract/transport/test_lifecycle.py::test_loopback_stop_joins_worker_published_during_acceptor_shutdown",
+      "kind": "failed",
+      "fingerprint": "50bb9d5460d63edac45ac246d1f5187079eeb2bf924c6e2087e4cb9effc5b9e5",
+      "lines": [
+       "E       AssertionError: server threads still alive: ['fake-server-conn-1']"
+      ]
+     }
+    ],
+    "skips": {}
+   }
+  }
+ }
+}

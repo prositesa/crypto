@@ -1,0 +1,83 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-A: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-A.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q -q tests/contract/transport/test_lifecycle.py::test_loopback_stop_joins_worker_published_during_acceptor_shutdown
+F                                                                        [100%]
+=================================== FAILURES ===================================
+______ test_loopback_stop_joins_worker_published_during_acceptor_shutdown ______
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7ae5f72643e0>
+
+    def test_loopback_stop_joins_worker_published_during_acceptor_shutdown(
+        monkeypatch: pytest.MonkeyPatch,
+    ) -> None:
+        """A worker started before stop must be joined even if its registration is late."""
+        original_start, original_join = threading.Thread.start, threading.Thread.join
+        publish_worker = threading.Event()
+        worker_started = threading.Event()
+        worker_ready = threading.Event()
+        release_worker = threading.Event()
+        worker_joined = threading.Event()
+        workers: list[threading.Thread] = []
+    
+        def hold_worker(conn: Conn) -> None:
+            worker_ready.set()
+            try:
+                release_worker.wait()
+            finally:
+                conn.close()
+    
+        server = LoopbackServer(hold_worker)
+    
+        def start(thread: threading.Thread) -> None:
+            original_start(thread)
+            if thread.name == "fake-server-conn-1":
+                workers.append(thread)
+                worker_started.set()
+                assert publish_worker.wait(BOUNDED_WAIT_S), "acceptor was never joined"
+    
+        def join(thread: threading.Thread, timeout: float | None = None) -> None:
+            if thread.name == "fake-server-accept" and not publish_worker.is_set():
+                assert server.stopping.is_set()
+                assert worker_started.is_set()
+                assert workers[0] not in server._threads
+                publish_worker.set()
+            if workers and thread is workers[0]:
+                assert thread.is_alive()
+                worker_joined.set()
+                release_worker.set()
+            original_join(thread, timeout)
+    
+        monkeypatch.setattr(threading.Thread, "start", start)
+        monkeypatch.setattr(threading.Thread, "join", join)
+        peer: socket.socket | None = None
+        try:
+            server.start()
+            peer = socket.create_connection(("127.0.0.1", server.port), timeout=BOUNDED_WAIT_S)
+            assert worker_started.wait(BOUNDED_WAIT_S)
+            assert worker_ready.wait(BOUNDED_WAIT_S)
+            assert len(server._threads) == 1
+            assert workers[0].is_alive()
+>           server.stop()
+
+tests/contract/transport/test_lifecycle.py:471: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = LoopbackServer(behaviour=<function test_loopback_stop_joins_worker_published_during_acceptor_shutdown.<locals>.hold_wo...read(fake-server-accept, stopped 135128104117952)>, <Thread(fake-server-conn-1, stopped 135128095725248)>], port=51683)
+
+    def stop(self) -> None:
+        """Stop accepting, release silent connections, join every thread."""
+        self.stopping.set()
+        for thread in list(self._threads):
+            thread.join(JOIN_TIMEOUT_S)
+        if self._listener is not None:
+            self._listener.close()
+        alive = [thread.name for thread in self._threads if thread.is_alive()]
+>       assert alive == [], f"server threads still alive: {alive}"
+               ^^^^^^^^^^^
+E       AssertionError: server threads still alive: ['fake-server-conn-1']
+
+tests/contract/transport/fake_server.py:461: AssertionError
+=========================== short test summary info ============================
+FAILED tests/contract/transport/test_lifecycle.py::test_loopback_stop_joins_worker_published_during_acceptor_shutdown
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-21T00:24:49.067833+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 91612, "steps": {"snapshot": {"exit": 0, "seconds": 5.1, "tail": "{\"files\": 946, \"directories\": 113, \"skipped\": 0}", "files": 946, "directories": 113, "skipped": 0}, "install": {"exit": 0, "seconds": 2.1, "tail": ""}, "pytest-A": {"exit": 1, "seconds": 1.8, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 1}, "deselected": 0, "failures": [{"id": "tests/contract/transport/test_lifecycle.py::test_loopback_stop_joins_worker_published_during_acceptor_shutdown", "kind": "failed", "fingerprint": "50bb9d5460d63edac45ac246d1f5187079eeb2bf924c6e2087e4cb9effc5b9e5", "lines": ["E       AssertionError: server threads still alive: ['fake-server-conn-1']"]}], "skips": {}}}}}

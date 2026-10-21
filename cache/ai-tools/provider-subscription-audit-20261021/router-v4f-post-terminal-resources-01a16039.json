@@ -1,0 +1,89 @@
+{
+  "started_utc": "2026-10-21T21:16:25.411564+00:00",
+  "job_launch": false,
+  "exit": 0,
+  "seconds": 0.473,
+  "observations": [
+    {
+      "phase": "remote-shell"
+    },
+    {
+      "facts": {
+        "account_files_read": false,
+        "file_writes": false,
+        "filesystems": {
+          "/data": {
+            "device": 66304,
+            "flags": 4102,
+            "free_bytes": 740334284800,
+            "total_bytes": 983351140352
+          },
+          "/home/trader": {
+            "device": 66304,
+            "flags": 4102,
+            "free_bytes": 740334284800,
+            "total_bytes": 983351140352
+          }
+        },
+        "meminfo": [
+          "MemTotal:       16409828 kB",
+          "MemAvailable:   14402624 kB",
+          "SwapTotal:             0 kB",
+          "SwapFree:              0 kB",
+          "Dirty:               124 kB",
+          "Writeback:            12 kB"
+        ],
+        "provider_commands": 0,
+        "selected_mounts": [
+          {
+            "filesystem": "overlay",
+            "mount_options": "rw,nodev,relatime",
+            "mountpoint": "/",
+            "source": "overlay"
+          },
+          {
+            "filesystem": "ext4",
+            "mount_options": "rw,nosuid,nodev,relatime",
+            "mountpoint": "/home/trader",
+            "source": "/dev/nvme0n1"
+          },
+          {
+            "filesystem": "ext4",
+            "mount_options": "rw,nosuid,nodev,relatime",
+            "mountpoint": "/data",
+            "source": "/dev/nvme0n1"
+          }
+        ],
+        "system": {
+          "/proc/loadavg": "0.58 1.45 1.28 1/326 17249",
+          "/proc/pressure/cpu": {
+            "error": "FileNotFoundError"
+          },
+          "/proc/pressure/io": {
+            "error": "FileNotFoundError"
+          },
+          "/proc/pressure/memory": {
+            "error": "FileNotFoundError"
+          },
+          "/sys/fs/cgroup/cpu.max": "max 100000",
+          "/sys/fs/cgroup/cpu.stat": "usage_usec 164240995899\nuser_usec 151189773231\nsystem_usec 13051222667\nnr_periods 0\nnr_throttled 0\nthrottled_usec 0",
+          "/sys/fs/cgroup/memory.current": "12434067456",
+          "/sys/fs/cgroup/memory.events": "low 0\nhigh 22554\nmax 0\noom 0\noom_kill 0",
+          "/sys/fs/cgroup/memory.max": "15032385536"
+        }
+      },
+      "phase": "system-metadata"
+    },
+    {
+      "phase": "bounded-public-read",
+      "sample": {
+        "bytes": 1048576,
+        "maximum_bytes": 1048576,
+        "path": "/home/trader/ai-setup/deepseek_harness_runtime_bin-0.2.1rc2-py3-none-manylinux_2_28_aarch64.whl",
+        "seconds": 0.002189,
+        "sha256": "d26c4f9dd479bea551c1deb33233caa59d7a8c7c2288037c1730169a712f6302"
+      }
+    }
+  ],
+  "stderr": ""
+}

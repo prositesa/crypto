@@ -666,6 +666,7 @@ _NATIVE_METHOD_NAMES = (
             "__dict__",
             "fee_rates",
             "risk_selection",
+            "_read_risk_selection",
             "_check_fee_model",
             "_fee_current",
             "_registered_in",

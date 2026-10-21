@@ -23,7 +23,11 @@ assert set(filter(None,git('ls-files','-z').split('\0')))==set(pins)
 assert all(sha(root/p)==s for p,s in pins.items())
 summary=json.loads((run/'summary.json').read_text())
 assert summary['head']==before['head'] and summary['verdict']=='GREEN' and not summary['findings']
+previous=json.loads((root/'.cache/linux-gate/R11-DRY-RUN/run-0002/summary.json').read_text())
+assert summary['baseline_sha256']==previous['baseline_sha256']
+assert summary['image']==previous['image'] and summary['locks']==previous['locks']
 assert pins['scripts/linux_ledger.json']==sha(root/'scripts/linux_ledger.json')=='0e2b85488931d7e807baaccea0b5aee5a41385072fa241c0f6e15efbd2ef59aa'
+assert summary['ledger_sha256']==pins['scripts/linux_ledger.json']
 ledger=json.loads((root/'scripts/linux_ledger.json').read_text())
 reports={}; raw_text={}
 for name in ['tools','pytest-A','pytest-B']:
@@ -33,7 +37,11 @@ for name in ['tools','pytest-A','pytest-B']:
     report=json.loads(markers[0]); reports[name]=report; raw_text[name]=text
     assert report['python']=='3.14.8' and report['machine']=='x86_64'
     assert report['steps']['snapshot']['exit']==0 and report['steps']['snapshot']['files']==966
+    assert report['steps']['snapshot']['skipped']==0
     assert report['steps']['install']['exit']==0
+    metadata=summary['containers'][name]
+    assert all(metadata[key]==report[key] for key in ['started_utc','machine','python','max_rss_kib'])
+    assert metadata['durations']=={key:step['seconds'] for key,step in report['steps'].items()}
 normalisers=[(r'0x[0-9a-fA-F]+','0x?'),
              (r'''(?:/scratch|/tmp|/var/tmp)/[^\s'"`,;:()\[\]{}]*''','<tmp>'),
              (r'\.py:\d+','.py:N'),(r'\bline \d+','line N'),(r'\bpid[=: ]+\d+','pid=N')]
@@ -46,7 +54,7 @@ for name in ['pytest-A','pytest-B']:
     text=raw_text[name]; report=reports[name]['steps'][name]['report']; leg=name[-1]
     expected={'collect':3,'failed':5,'passed':23957,'skipped':115}
     assert summary['counts'][name]==report['outcomes']==expected
-    assert report['deselected']==0 and report['exit_status']==1
+    assert report['deselected']==0 and report['exit_status']==reports[name]['steps'][name]['exit']==1
     command=[x for x in text.splitlines() if x.startswith('===== '+name+': ')]
     assert len(command)==1 and command[0].endswith(' -q') and 'tests/' not in command[0]
     known={(x['id'],x['kind']):x['fingerprint'] for x in ledger['pytest'] if x['leg']==leg}
@@ -66,6 +74,7 @@ for name in ['pytest-A','pytest-B']:
         'all8_original_node_fingerprints_exact':True,'full_raw_traceback_fingerprint_multiset_exact':True,
         'skips_exact':True,'deselected':0}
 tools=reports['tools']['steps']
+assert set(tools)=={'snapshot','install','ruff-check','ruff-format','mypy','lint-imports','lock-verify'}
 assert all(step['exit']==(1 if name=='mypy' else 0) for name,step in tools.items())
 mypy=[]
 for line in raw_text['tools'].splitlines():
@@ -73,6 +82,7 @@ for line in raw_text['tools'].splitlines():
     if match:
         mypy.append((match[1].replace('\\','/'),match[4],match[3]))
 assert len(mypy)==len(tools['mypy']['errors'])==6
+assert Counter(mypy)==Counter((row['file'],row['code'],row['message']) for row in tools['mypy']['errors'])
 for entry in ledger['mypy']:
     assert sum(file==entry['file'] and code==entry['code'] and message.startswith(entry['message'])
                for file,code,message in mypy)==entry['count']

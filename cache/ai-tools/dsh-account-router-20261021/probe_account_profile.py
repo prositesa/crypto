@@ -21,6 +21,7 @@ image='trader-linux-test-arm64:844f8d0b8a3b'
 base=['docker','run','--rm','--platform','linux/arm64','--network','none','--read-only',
       '--memory','768m','--cpus','1','--pids-limit','64','--cap-drop','ALL',
       '--security-opt','no-new-privileges','--tmpfs','/tmp:rw,exec,size=536870912',
+      '--tmpfs','/home/tester/.cache:rw,exec,size=536870912',
       '--workdir','/tmp','--env','DSH_HOME=/tmp/dsh','--env','DSH_TELEMETRY_DISABLED=1',
       '--mount','type=bind,source='+str(ROOT/'runtime-0.2.1rc2-arm64')+',target=/probe,readonly',
       '--mount','type=bind,source='+str(ROOT/'offline-account-profile.yml')+',target=/account-profile.yml,readonly',
@@ -31,9 +32,10 @@ receipt={'started_utc':datetime.datetime.now(datetime.UTC).isoformat(),
          'network':'none','credentials_mounted':False,'real_model_calls':0,
          'disabled_dump_row_ids':sorted(set(disabled)),
          'scope':'static profile row observation + signed-out refusal only; not full tool isolation acceptance',
+         'run':'run-0002; add disposable vendor pkg cache only; original infrastructure error preserved',
+         'effective_config_reused':'account-effective-config.stdout.txt',
          'steps':[]}
-for name,args in [('account-effective-config',['--dump-config']),
-                  ('account-signed-out',['--json','Reply with exactly DSH_ACCOUNT_CHECK'])]:
+for name,args in [('account-signed-out-run0002',['--json','Reply with exactly DSH_ACCOUNT_CHECK'])]:
     start=time.monotonic()
     try:
         r=subprocess.run(base+args,capture_output=True,text=True,timeout=55)
@@ -44,6 +46,6 @@ for name,args in [('account-effective-config',['--dump-config']),
     except subprocess.TimeoutExpired:
         step={'name':name,'args':args,'error':'timeout55s','seconds':round(time.monotonic()-start,3)}
     receipt['steps'].append(step)
-    (ROOT/'offline-account-profile-probe.json').write_text(json.dumps(receipt,indent=2)+'\n')
+    (ROOT/'offline-account-profile-probe-run0002.json').write_text(json.dumps(receipt,indent=2)+'\n')
     print(json.dumps(step),flush=True)
     if name=='account-effective-config' and step.get('exit')!=0: break

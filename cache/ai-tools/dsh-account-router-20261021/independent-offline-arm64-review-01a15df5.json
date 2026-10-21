@@ -1,0 +1,109 @@
+{
+  "schema": "independent-dsh-offline-arm64-evidence-review-v1",
+  "reviewer": "/root/fee_source_review",
+  "scope": "Read/hash/JSON/AST of explicitly isolated smoke evidence and scripts, plus official-source web research; no vendor execution, package download/install, Docker invocation, account/credential/profile/transcript access or model calls by reviewer",
+  "safe_evidence_sha256": {
+    "official-wheel-receipt.json": "6fa959e4dcd4f0d5c45fce1c7d581d0f39ab2053008fee497a9b7bc63b2fa59a",
+    "offline-arm64-smoke.json": "a2b8996ed8e1635e2fdaff6561cf0c3b02c731e378defe69c54ba6909e4ddcde",
+    "prepare_official_runtime.py": "23b2e968091e4d8eb0ec52da2615a74be78087e7415cbea66fe3f27ddd5274d6",
+    "run_offline_smoke.py": "68116d861837d12b6136441f5cc318d14e2edffe18bea027d0c6dbfe94a76c0c",
+    "version.stdout.txt": "c9c5347af624ad7f50340fb7ff825c144b968cd6c8ff74d76d109f384e582e80",
+    "version.stderr.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "headless-help.stdout.txt": "da1f473833d453843b0bbd91c500368f295828f1248bbe2c3db317471a503763",
+    "headless-help.stderr.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "headless-default-config.stdout.txt": "ca0e88efe5d8343cc799339ca239a736dac187c9a022a9c4bca5e7f93355ba37",
+    "headless-default-config.stderr.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "safe_evidence_exact_before_after": true,
+  "official_wheel": {
+    "filename": "deepseek_harness_runtime_bin-0.2.1rc2-py3-none-manylinux_2_28_aarch64.whl",
+    "size": 96833408,
+    "sha256": "71ed869e3e9a0e3ea398521730889d2d7e154767834165f1553755818e3f2a78",
+    "official_pypi_expected_sha256": "71ed869e3e9a0e3ea398521730889d2d7e154767834165f1553755818e3f2a78",
+    "file_count": 20
+  },
+  "actual_extracted_binary": {
+    "relative_path": "deepseek_harness_runtime/runtime/deepseek-harness-sdk-runtime-linux-arm64",
+    "size": 320081024,
+    "sha256": "441f55592f9b24dcc774b98a162a7fe8cf8864a7f0a753936dc9fb3c95bb8381",
+    "packaged_binary_sha256": "441f55592f9b24dcc774b98a162a7fe8cf8864a7f0a753936dc9fb3c95bb8381",
+    "bytes_match_pinned_official_wheel": true,
+    "ELF": "64bit little-endian AArch64 (e_machine183)"
+  },
+  "retained_execution": {
+    "reported_image": "trader-linux-test-arm64:844f8d0b8a3b",
+    "reported_inspected_image_id": "sha256:6be338f89ab4a3dff7328ad516db6cceb970f0dbf5c1e407f4ddb125bf79445e",
+    "scope": "local Docker ARM64 emulation; NOT actual router",
+    "three_recorded_exits": [
+      0,
+      0,
+      0
+    ],
+    "version_stdout": "0.2.1-rc.2",
+    "all_three_stderr_empty": true,
+    "network_flag": "none",
+    "rootfs": "read-only",
+    "capabilities": "drop ALL",
+    "no_new_privileges": true,
+    "DSH_HOME": "ephemeral /tmp/dsh",
+    "credential_mounts_in_script": false,
+    "only_cli_metadata_actions": true,
+    "image_identity_boundary": "Retained script inspects imageID then invokes image tag; reviewer has not rerun Docker or retrospectively observed removed containers."
+  },
+  "actual_default_config": {
+    "credentials_disabled": true,
+    "authorization_disabled": true,
+    "deepseek_account_disabled": true,
+    "agent_default_provider": "deepseek-official",
+    "agent_default_model": "deepseek-flash",
+    "account_adapter_row_present": true,
+    "plugin_manager_tool_disabled": true,
+    "configuration_expressions_not_boot_evaluated": true,
+    "account_catalog_or_login_validated": false
+  },
+  "current_user_constraint": {
+    "free_account_credits_or_allowance_only": true,
+    "paid_balance_or_topup_authorized": false,
+    "API_key_authorized": false,
+    "inference_call_authorized_by_this_review": false
+  },
+  "free_bonus_assessment": {
+    "official_capability": "Account service separately exposes normal recharge wallets and promotional bonus wallets, plus bonus-notification records. This proves data-model support, not this account eligibility or a granted allowance.",
+    "not_proven": [
+      "Any free credit exists for this user",
+      "Amount, expiry, model restrictions or replenishment",
+      "A documented server-enforced free-only billing selector preventing fallback to paid funds",
+      "Zero-cost inference merely because login avoids API keys"
+    ],
+    "billing_terms": "Official Harness terms II.1(3) describe prepaid Open Platform balances. No free-only inference or topup was attempted."
+  },
+  "minimal_tool_constraints": {
+    "shipped_sdk_minimal_default": "Three model tools: platform shell,read_image,working_directory; managed account credentials absent and API-key route present. Not zero-tool by default.",
+    "plugin_manager": "The standalone sdk-minimal composition has no plugin-manager service/tool. Full base/headless compositions contain manager service with model tool disabled by default.",
+    "zero_tools_design_only": "Custom composition can disable actual tool rows/persistent-bash,persistent-pwsh,tool-fs,tool-working-directory; native presentation required to avoid PTC run_code surface. Final model-facing schema set has not been probed.",
+    "strict_one_MCP_design_only": "One MCP server can add many tools dynamically. The shipped mcp-resources provider automatically adds THREE resource tools for any configured server, even servers without resources. Disable that row and all built-ins; restrict and validate exact server tool schema. MCP client injects only tools. Scope masks do not cover same-scope registrations, so an allow mask alone is insufficient as a general composition guarantee.",
+    "runtime_qualification": false
+  },
+  "official_sources": {
+    "pinned_release": "https://github.com/deepseek-ai/deepseek-harness/releases/tag/dsh-v0.2.1-rc.2",
+    "wheel_files": "https://pypi.org/project/deepseek-harness-runtime-bin/0.2.1rc2/#files",
+    "headless_auth_patch": "https://github.com/deepseek-ai/deepseek-harness/blob/dsh-v0.2.1-rc.2/packages/bundle/headless/README.md#credentials",
+    "account_platform_bonus_and_login": "https://github.com/deepseek-ai/deepseek-harness/blob/dsh-v0.2.1-rc.2/packages/credentials/deepseek-account-platform/README.md",
+    "Harness_terms_II_1_3": "https://www.deepseek.com/en/harness/terms-of-use/",
+    "minimal_composition": "https://github.com/deepseek-ai/deepseek-harness/blob/dsh-v0.2.1-rc.2/packages/bundle/sdk-minimal/cordis.patch.yml",
+    "tool_registry_constraints": "https://github.com/deepseek-ai/deepseek-harness/blob/dsh-v0.2.1-rc.2/packages/core/tools/README.md#restrict-tools-per-agent",
+    "MCP_resource_extra3": "https://github.com/deepseek-ai/deepseek-harness/blob/dsh-v0.2.1-rc.2/packages/mcp/mcp-resources/README.md#server-configuration",
+    "MCP_client_dependency": "https://github.com/deepseek-ai/deepseek-harness/blob/dsh-v0.2.1-rc.2/packages/mcp/mcp-client/src/index.ts",
+    "plugin_manager_default": "https://github.com/deepseek-ai/deepseek-harness/blob/dsh-v0.2.1-rc.2/packages/boot/plugin-manager/README.md"
+  },
+  "not_tested": [
+    "Actual router installation or binary execution",
+    "Actual router account sign-in or balance/free-credit lookup",
+    "Network/API reachability",
+    "Inference/model/tool execution",
+    "A zero-tool or strict-one-tool composed runtime",
+    "Brain integration with the project"
+  ],
+  "router_facts_boundary": "Debian13/glibc2.41/ARM64 and SSH forwarding disabled are root-reported facts, not independently probed by this receipt. Documented SSH-local-forward account-login route currently conflicts with reported DisableForwarding=yes/AllowTcpForwarding=no. No SSH restriction was changed or bypassed.",
+  "conclusion": "PASS limited retained offline CLI metadata smoke and artifact provenance. Account auth, free-only eligibility/billing enforcement, actual router deployment and brain readiness remain UNPROVEN."
+}

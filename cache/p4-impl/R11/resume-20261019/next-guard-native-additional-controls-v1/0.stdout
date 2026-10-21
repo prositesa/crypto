@@ -1,0 +1,39 @@
+multiple-with-statements: [*] Use a single `with` statement with multiple contexts instead of nested `with` statements
+   --> tests\unit\ctl\test_paper_guard_wiring.py:720:5
+    |
+718 |           patch.setattr(kind, "__init__", donor, raising=False)
+719 |
+720 | /     with monkeypatch.context() as patch:
+721 | |         with (
+722 | |             _on_return(build_settings, inject),
+723 | |             pytest.raises(
+724 | |                 PaperConfigurationUnavailable, match="native configuration implementation changed"
+725 | |             ),
+726 | |         ):
+    | |__________^
+727 |               asyncio.run(native.build_virtual_account_runtime(**args))
+728 |       assert injected == [target]
+    |
+help: Combine `with` statements
+    |
+719 |
+    -     with monkeypatch.context() as patch:
+    -         with (
+    -             _on_return(build_settings, inject),
+    -             pytest.raises(
+    -                 PaperConfigurationUnavailable, match="native configuration implementation changed"
+    -             ),
+    -         ):
+    -             asyncio.run(native.build_virtual_account_runtime(**args))
+720 +     with (
+721 +         monkeypatch.context() as patch, _on_return(build_settings, inject),
+722 +         pytest.raises(
+723 +             PaperConfigurationUnavailable, match="native configuration implementation changed"
+724 +         ),
+725 +     ):
+726 +         asyncio.run(native.build_virtual_account_runtime(**args))
+727 |     assert injected == [target]
+    |
+
+Found 1 error.
+[*] 1 fixable with the `--fix` option.

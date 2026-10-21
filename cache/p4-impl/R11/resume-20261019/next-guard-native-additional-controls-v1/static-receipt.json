@@ -1,0 +1,67 @@
+{
+  "schema": "guard-additional-native-controls-static/v1",
+  "candidateSha256": "76509de250424d56ca72b215d644c4fd77df768165f6da1d1401a09a05071a23",
+  "beforeSha256": "20f9e202d804c370d73af440e2d4175ee4a064c688da0d33e78d2ba5db893da7",
+  "oldPrefixExact": true,
+  "oldDefinitionsPreserved": true,
+  "syntax": "PASS",
+  "productImports": false,
+  "functionalTests": false,
+  "results": [
+    {
+      "argv": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+        "-I",
+        "-m",
+        "ruff",
+        "check",
+        "--config",
+        "pyproject.toml",
+        "--stdin-filename",
+        "tests/unit/ctl/test_paper_guard_wiring.py",
+        "-"
+      ],
+      "exit": 1,
+      "stdoutSha256": "4e60932e3deb5175f062bb63985ed84b41ed88456a76f46554ff5fedadc3884d",
+      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "argv": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+        "-I",
+        "-m",
+        "ruff",
+        "format",
+        "--check",
+        "--config",
+        "pyproject.toml",
+        "--stdin-filename",
+        "tests/unit/ctl/test_paper_guard_wiring.py",
+        "-"
+      ],
+      "exit": 0,
+      "stdoutSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "argv": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+        "-I",
+        "-m",
+        "mypy",
+        "--strict",
+        "--follow-imports=silent",
+        "--cache-dir",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R11\\resume-20261019\\next-guard-native-additional-controls-v1\\mypy-cache",
+        "--shadow-file",
+        "tests/unit/ctl/test_paper_guard_wiring.py",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R11\\resume-20261019\\next-guard-native-additional-controls-v1\\candidate\\tests\\unit\\ctl\\test_paper_guard_wiring.py",
+        "tests/unit/ctl/test_paper_guard_wiring.py"
+      ],
+      "exit": 1,
+      "stdoutSha256": "795e3c56b531155248c7b14e40720e1c27bc24855c4f80885353969acf9447bb",
+      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  ],
+  "status": "FAIL"
+}

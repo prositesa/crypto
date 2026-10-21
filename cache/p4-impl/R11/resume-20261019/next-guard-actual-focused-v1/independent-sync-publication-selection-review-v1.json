@@ -1,0 +1,474 @@
+{
+  "schema": "next-guard-sync-publication-selection-independent-review-v1",
+  "utc": "2026-10-21T01:16:35.398Z",
+  "mode": "READ_ONLY_SOURCE_AND_EXPLICIT_CURRENT_FILE_OBSERVATIONS",
+  "status": "NO_SELECTED_GUARD_EVIDENCE_FILTER_BLOCKER_FOUND",
+  "inputs": {
+    "synchronizer": {
+      "path": "scripts/sync_state.py",
+      "sha256": "d622a2ed877910ebfcaac225b1e0a9e4fd054e7276e04402fa44be6048b8bbc7",
+      "filterVersion": 3
+    },
+    "verifier": {
+      "path": ".cache/p4-impl/R11/resume-20261019/verify_checkpoint_publication.py",
+      "sha256": "233724d49adc79d48ac02adb59d8b8a8c03fabc1a80668fa26e7ed26c92144e4",
+      "expectedSha256": "233724d49adc79d48ac02adb59d8b8a8c03fabc1a80668fa26e7ed26c92144e4"
+    },
+    "base": {
+      "path": ".git/sync-state/base.json",
+      "sha256Before": "e2c707458be690cd07af18e298ef9ce7e555426139abf33615315393a40e3d62",
+      "sha256After": "e2c707458be690cd07af18e298ef9ce7e555426139abf33615315393a40e3d62",
+      "unchanged": true,
+      "commit": "46ad55f8cf9396adfa9106a2464f0e9cf527bce6",
+      "filter": 3
+    },
+    "originTrackingSyncStateReadByFile": "46ad55f8cf9396adfa9106a2464f0e9cf527bce6",
+    "baseEqualsKnownOriginTrackingCommit": true
+  },
+  "boundedObservations": {
+    "count": 53,
+    "allPresentInBase": true,
+    "allCurrentGitBlobHashesEqualBase": true,
+    "files": [
+      {
+        "path": ".cache/p4-impl/R11/resume-20261019/next-guard-actual-focused-v1/focused-union-before-boundary.json",
+        "bytes": 1722,
+        "sha256": "4027d85b82246059a6807c8011520e0f711f8026b733be9dd3ee26baf62e1961",
+        "statePresent": true,
+        "baseBlobEqualsCurrent": true,
+        "baseBlob": "0a4e836ad82bc5154096cc24d65668ae67c56f68"
+      },
+      {
+        "path": ".cache/p4-impl/R11/resume-20261019/next-guard-actual-focused-v1/hash-fixture-repair.json",
+        "bytes": 757,
+        "sha256": "2d9fcf2f0ca768fd028d12377593fb9aa32439a7961293d36f3cefb8157aa807",
+        "statePresent": true,
+        "baseBlobEqualsCurrent": true,
+        "baseBlob": "0a606945b65b287263aac2f230d30ae05463a91a"
+      },
+      {
+        "path": ".cache/p4-impl/R11/resume-20261019/next-guard-actual-focused-v1/healthy-diagnostic-after-repairs.json",
+        "bytes": 1136,
+        "sha256": "34ff06b2944fa7a06620355b6d32a7f328527959f8efc315ce89313935c3c232",
+        "statePresent": true,
+        "baseBlobEqualsCurrent": true,
+        "baseBlob": "1765f3ca8cf20b4e2f5cb1b1152da17de2099643"
+      },
+      {
+        "path": ".cache/p4-impl/R11/resume-20261019/next-guard-actual-focused-v1/independent-current-repairs-source-review-v1.json",
+        "bytes": 4302,
+        "sha256": "bc81d1a98122efc881715b6ecc8ab38c7956cb3ede58ae733ca3b28f8ff2b45d",
+        "statePresent": true,
+        "baseBlobEqualsCurrent": true,
+        "baseBlob": "fa59b26b2696532db30d7f897fea032a20938176"
+      },
+      {
+        "path": ".cache/p4-impl/R11/resume-20261019/next-guard-actual-focused-v1/independent-focused-wire-review-v1.json",
+        "bytes": 8853,
+        "sha256": "01a9d9295ee1ca2e8bb642c55af1a9d650c7a9998991481b3a7b837452a9af91",
+        "statePresent": true,
+        "baseBlobEqualsCurrent": true,
+        "baseBlob": "7c8c2def85aa1176d59aa8ac1be505a972374097"
+      },
+      {
+        "path": ".cache/p4-impl/R11/resume-20261019/next-guard-actual-focused-v1/inspect_own_windows_dev.py",
+        "bytes": 1086,
+        "sha256": "ab572436e90504b07ec0d4f9dfaa8b107e42a65c974d26c9a4f90ee6541baf14",
+        "statePresent": true,
+        "baseBlobEqualsCurrent": true,
+        "baseBlob": "dbb5eb88af56c8d27eb7abdca6c67607aa1d2d85"
+      },
+      {
+        "path": ".cache/p4-impl/R11/resume-20261019/next-guard-actual-focused-v1/inspect_own_windows_dev_v2.py",
+        "bytes": 1089,
+        "sha256": "4a0877458624329342dd6953a7715bc58912f8fee3f17c8ce3b0363301d40b2c",
+        "statePresent": true,
+        "baseBlobEqualsCurrent": true,
+        "baseBlob": "ba44dfefc05a4070612f8a25a05bb3bebbf79776"
+      },
+      {
+        "path": ".cache/p4-impl/R11/resume-20261019/next-guard-actual-focused-v1/linux-first-red.json",
+        "bytes": 1042,
+        "sha256": "5bfff5e68173825c0a2de165f5b4d9d603972332fd61af64270ab724e350101a",
+        "statePresent": true,
+        "baseBlobEqualsCurrent": true,
+        "baseBlob": "4c1d19e7be49ed10e8e084dbeaa369e19d8c1386"
+      },
+      {
+        "path": ".cache/p4-impl/R11/resume-20261019/next-guard-actual-focused-v1/native-import-repair.json",
+        "bytes": 1062,
+        "sha256": "1eb0083ef29f14c51f4c12231af332c5362f884aef8fe44a99f767f69b1c17b1",
+        "statePresent": true,
+        "baseBlobEqualsCurrent": true,
+        "baseBlob": "53db4bca2be5d8be6d59cbb917913daa37bef739"
+      },
+      {
+        "path": ".cache/p4-impl/R11/resume-20261019/next-guard-actual-focused-v1/native-namespace-repair.json",
+        "bytes": 978,
+        "sha256": "d2b25a4f188a220aa171268660081827671219ddbb8e083749b185632f2797f1",
+        "statePresent": true,
+        "baseBlobEqualsCurrent": true,
+        "baseBlob": "5d584efbd3f08d039b8bed7221be37d68883dcec"
+      },
+      {
+        "path": ".cache/p4-impl/R11/resume-20261019/next-guard-actual-focused-v1/native-retry-unjudged-kill.json",
+        "bytes": 894,
+        "sha256": "102d9daf8e6333948f40ddc436123e8a6c323e0621751f908fb6a257997a4ea1",
+        "statePresent": true,
+        "baseBlobEqualsCurrent": true,
+        "baseBlob": "b387451ac2e8ad3696626645e8f7c2f93bf2388d"
+      },
+      {
+        "path": ".cache/p4-impl/R11/resume-20261019/next-guard-actual-focused-v1/normal-focused-after-repr-red.json",
+        "bytes": 2793,
+        "sha256": "23bd2069988784cee2e07360a715102bfcf482855f1356a99df688325352f784",
+        "statePresent": true,
+        "baseBlobEqualsCurrent": true,
+        "baseBlob": "f887543eea4d45747234a159dc3e17f727b2fd0c"
+      },
+      {
+        "path": ".cache/p4-impl/R11/resume-20261019/next-guard-actual-focused-v1/original-model-class-repair.json",
+        "bytes": 1216,
+        "sha256": "f5688c6b5929f06bb1ac54d0c7e7813e3be4973b68252d43606bb9e8451177ea",
+        "statePresent": true,
+        "baseBlobEqualsCurrent": true,
+        "baseBlob": "7ca3e785d257f56ef184aabf6de230cb7ae3426c"
+      },
+      {
+        "path": ".cache/p4-impl/R11/resume-20261019/next-guard-actual-focused-v1/own-windows-pair-stop-result.json",
+        "bytes": 189,
+        "sha256": "bc510a82d1aa37c3ec4564600aaf3fcb0253b80e9e133a70b257c393cdb6d2fd",
+        "statePresent": true,
+        "baseBlobEqualsCurrent": true,
+        "baseBlob": "7cdcddb311fed6508645b00a78efe9b7c8060bc2"
+      },
+      {
+        "path": ".cache/p4-impl/R11/resume-20261019/next-guard-actual-focused-v1/own-windows-process-metadata-v2.json",
+        "bytes": 295,
+        "sha256": "ecd1863d9cdde503568220719e7c082c6802c82c7b6a8f2b060b6d1dedbccf6a",
+        "statePresent": true,
+        "baseBlobEqualsCurrent": true,
+        "baseBlob": "ba28d8397793ab8ee86901644209c1409b282d13"
+      },
+      {
+        "path": ".cache/p4-impl/R11/resume-20261019/next-guard-actual-focused-v1/own-windows-process-metadata.json",
+        "bytes": 458,
+        "sha256": "3dd31bf59fb9e7cbd16ddf9acc59e0b97d4ab97e913c1695f3e7010236347f14",
+        "statePresent": true,
+        "baseBlobEqualsCurrent": true,
+        "baseBlob": "e1175a8c3b5c7cb8140d817cdfb2af328d0f8172"
+      },
+      {
+        "path": ".cache/p4-impl/R11/resume-20261019/next-guard-actual-focused-v1/own-windows-stop-escalated-result.json",
+        "bytes": 563,
+        "sha256": "75f6e31e4324d3202005362716d9c253c544c3ca5cfed38f6bb9e6bd10a72752",
+        "statePresent": true,
+        "baseBlobEqualsCurrent": true,
+        "baseBlob": "d6fd960e4aa02ef652494125f44556b038d5ced2"
+      },
+      {
+        "path": ".cache/p4-impl/R11/resume-20261019/next-guard-actual-focused-v1/private-repr-actual-repair.json",
+        "bytes": 1023,
+        "sha256": "69aa8a48d3096c62b0742bd834b1fab78132bf841de09b58fb09561fb3d33654",
+        "statePresent": true,
+        "baseBlobEqualsCurrent": true,
+        "baseBlob": "81d00ad008bd865292efb21dd461ebf6acea1409"
+      },
+      {
+        "path": ".cache/p4-impl/R11/resume-20261019/next-guard-actual-focused-v1/private-repr-old-source-red.json",
+        "bytes": 4427,
+        "sha256": "a05e39bdfbf57c7606bf4764623b9c3ed8eccddc8eb77736fbd37d2e7fdb545e",
+        "statePresent": true,
+        "baseBlobEqualsCurrent": true,
+        "baseBlob": "2c01bc9194601b71e9155e91fe2de2d3d9f34bca"
+      },
+      {
+        "path": ".cache/p4-impl/R11/resume-20261019/next-guard-actual-focused-v1/private-repr-test-first.json",
+        "bytes": 907,
+        "sha256": "dd5c6a1b14d3a6a1648302c1fc1bc8703fefb308abee157ea6b46f65b98d0ec6",
+        "statePresent": true,
+        "baseBlobEqualsCurrent": true,
+        "baseBlob": "3064ba336d97d14dcef81ddce374d9ccf4ceaec4"
+      },
+      {
+        "path": ".cache/p4-impl/R11/resume-20261019/next-guard-actual-focused-v1/stop-own-hung-windows-dev.ps1",
+        "bytes": 1038,
+        "sha256": "8a0102d76d1d5c48b1dad3e6799c7883f888303fd5be9b460ef27866bab09d45",
+        "statePresent": true,
+        "baseBlobEqualsCurrent": true,
+        "baseBlob": "696f787a62c11c1310e069ca73e313b38a73a5ca"
+      },
+      {
+        "path": ".cache/p4-impl/R11/resume-20261019/next-guard-actual-focused-v1/stop_own_windows_dev.py",
+        "bytes": 1029,
+        "sha256": "5c2f506c7beae320b5a6078af3e2c5e42200ed7d97d2bc6b61d4b89a0117d6e2",
+        "statePresent": true,
+        "baseBlobEqualsCurrent": true,
+        "baseBlob": "9106bbff82855d48e336a010197360df37726059"
+      },
+      {
+        "path": ".cache/p4-impl/R11/resume-20261019/next-guard-actual-focused-v1/stop_own_windows_pair_v3.py",
+        "bytes": 1865,
+        "sha256": "547a7849733ab914f67f2ef12f551ded0fba16a46541166c7657d82753fbd14d",
+        "statePresent": true,
+        "baseBlobEqualsCurrent": true,
+        "baseBlob": "839c1d0cdc2f3150b43d42e6a522c00345adc5dd"
+      },
+      {
+        "path": ".cache/p4-impl/R11/resume-20261019/next-guard-actual-focused-v1/windows-abort.json",
+        "bytes": 1331,
+        "sha256": "bf38f587f7a4a697a2f1514928e1d849b9ea0566c3c78408842ddb0818ef7515",
+        "statePresent": true,
+        "baseBlobEqualsCurrent": true,
+        "baseBlob": "d8eee81c7a9b2bd57b7043c6e02c0e3b5eca78a6"
+      },
+      {
+        "path": ".cache/p4-impl/R11/resume-20261019/next-guard-actual-focused-v1/windows.stderr",
+        "bytes": 4266,
+        "sha256": "74a98677d308ef5de79b8ea657966d30beb769d216008c2a6c8760fce3a6c44c",
+        "statePresent": true,
+        "baseBlobEqualsCurrent": true,
+        "baseBlob": "9978d63e7005c3b531510081a25a128f7868bdb3"
+      },
+      {
+        "path": ".cache/p4-impl/R11/resume-20261019/next-guard-actual-focused-v1/windows.stdout",
+        "bytes": 8,
+        "sha256": "d09f0ad06d6e59b908037317d6c044f7ababd3466cb46d5b901cf6f0855baf04",
+        "statePresent": true,
+        "baseBlobEqualsCurrent": true,
+        "baseBlob": "63498b26d5a8b59a04563034a5b1a513a9ce2110"
+      },
+      {
+        "path": ".cache/linux-gate/R11-INITIAL-GUARD/run-0001/pytest-B.log",
+        "bytes": 5085,
+        "sha256": "2bfda97bb090dda2b7ed9721113cd996fece412b1b6476f22dd8a16132c25f06",
+        "statePresent": true,
+        "baseBlobEqualsCurrent": true,
+        "baseBlob": "011840743a676b9bb30169fba611242cd044112f"
+      },
+      {
+        "path": ".cache/linux-gate/R11-INITIAL-GUARD/run-0001/summary.json",
+        "bytes": 1761,
+        "sha256": "eab4a364d89769a71646e7b62a1e79f7914b230d7d23905add05199d83569ab5",
+        "statePresent": true,
+        "baseBlobEqualsCurrent": true,
+        "baseBlob": "b9fb1fdb4c258659b6ad9aa3d544693d2b3b170a"
+      },
+      {
+        "path": ".cache/linux-gate/R11-INITIAL-GUARD/run-0002/pytest-B.log",
+        "bytes": 953,
+        "sha256": "a2ace3c756138da4582b8ebdf69f34d77a38538ab6a3b6f9e882738fc794788c",
+        "statePresent": true,
+        "baseBlobEqualsCurrent": true,
+        "baseBlob": "6b287fb6541a7e0f1d43a9af121773d0cb8563a9"
+      },
+      {
+        "path": ".cache/linux-gate/R11-INITIAL-GUARD/run-0002/summary.json",
+        "bytes": 767,
+        "sha256": "7e30201d31c14cac8e6f4442ebd2c55a62ec6164817b5b4aa7f8877ee288944a",
+        "statePresent": true,
+        "baseBlobEqualsCurrent": true,
+        "baseBlob": "a5145592c54e20e151cbd6aaa499e73ab55a128f"
+      },
+      {
+        "path": ".cache/linux-gate/R11-INITIAL-GUARD/run-0003/pytest-B.log",
+        "bytes": 3402,
+        "sha256": "66aa80152664c13c16d1284d9132e00b1857a672c980e74bbfd5b68d8eb3d4da",
+        "statePresent": true,
+        "baseBlobEqualsCurrent": true,
+        "baseBlob": "b608543baec81ffa652fff3d52e8c1799fcac8ad"
+      },
+      {
+        "path": ".cache/linux-gate/R11-INITIAL-GUARD/run-0003/summary.json",
+        "bytes": 1413,
+        "sha256": "bb2129e49e0d7b109577a09d1ea3a81edbc3e681c6b52590cd6e7da83dc035c1",
+        "statePresent": true,
+        "baseBlobEqualsCurrent": true,
+        "baseBlob": "8d95d33bb510dd3865322563968cfd87f43b5472"
+      },
+      {
+        "path": ".cache/linux-gate/R11-INITIAL-GUARD/run-0004/pytest-B.log",
+        "bytes": 46459,
+        "sha256": "205bed349605189b3a9f3907a6c0986ab9012dbd2ea0fdbf7c9c316a995513e3",
+        "statePresent": true,
+        "baseBlobEqualsCurrent": true,
+        "baseBlob": "80c7b3841ef3470ba0b5e97ed9854b3b279844b5"
+      },
+      {
+        "path": ".cache/linux-gate/R11-INITIAL-GUARD/run-0004/summary.json",
+        "bytes": 14137,
+        "sha256": "66e1916d947a0f103c477b6217224241faa541ff75dafb9614004308b20cc0a0",
+        "statePresent": true,
+        "baseBlobEqualsCurrent": true,
+        "baseBlob": "bc868a6e7ca6cdc3824af144140e43e9eda3be52"
+      },
+      {
+        "path": ".cache/linux-gate/R11-INITIAL-GUARD/run-0005/pytest-B.log",
+        "bytes": 1174,
+        "sha256": "7789c0706dcba17f6f9f5e7f8961df6eee98a4c4e5327d7b1c1aece5cff97251",
+        "statePresent": true,
+        "baseBlobEqualsCurrent": true,
+        "baseBlob": "cc2750833b1da042df5cc4ab458d5760084ac24a"
+      },
+      {
+        "path": ".cache/linux-gate/R11-INITIAL-GUARD/run-0005/summary.json",
+        "bytes": 754,
+        "sha256": "048dda56619b3112e0980f8b9028b161ef398334b7254a0c8018b28ff97d0e37",
+        "statePresent": true,
+        "baseBlobEqualsCurrent": true,
+        "baseBlob": "7dc29cdacfdfae178a60e2d1412a6b1416438d11"
+      },
+      {
+        "path": ".cache/linux-gate/R11-INITIAL-GUARD/run-0006/pytest-B.log",
+        "bytes": 11411,
+        "sha256": "de9b3a41c9d41afe9e0099c5cecc93048c248b8bdf318117b14e10b96b5f1ca5",
+        "statePresent": true,
+        "baseBlobEqualsCurrent": true,
+        "baseBlob": "db52d8f3648cee94807beeefbfc29cafa475ddd2"
+      },
+      {
+        "path": ".cache/linux-gate/R11-INITIAL-GUARD/run-0006/summary.json",
+        "bytes": 2936,
+        "sha256": "fa4366b22ec3e55999005135de9f425eb627ed93b33d6bc19ef5a4dbce748cf5",
+        "statePresent": true,
+        "baseBlobEqualsCurrent": true,
+        "baseBlob": "7cdcf8f073af9b23a6c862e29f0bdd29e2669d58"
+      },
+      {
+        "path": ".cache/linux-gate/R11-INITIAL-GUARD/run-0007/pytest-B.log",
+        "bytes": 7521,
+        "sha256": "6b536adb646ca8f898bb691c377d89ffe7ad2a1296e131d899d630f22a64a33a",
+        "statePresent": true,
+        "baseBlobEqualsCurrent": true,
+        "baseBlob": "0993f263b9248d5b3ddff249a8c2a629baf3c18f"
+      },
+      {
+        "path": ".cache/linux-gate/R11-INITIAL-GUARD/run-0007/summary.json",
+        "bytes": 1680,
+        "sha256": "d5d36b57b30f46225ffcc607e92242f94cc5887ccdce7cc7f18d3c95a973f8d4",
+        "statePresent": true,
+        "baseBlobEqualsCurrent": true,
+        "baseBlob": "5fb341f6333a99e98b6f731c4ccc4568634c5dfc"
+      },
+      {
+        "path": ".cache/p4-impl/R11/resume-20261019/next-guard-actual-focused-v1/actual-statics-before-boundary-v1/mypy.stderr",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "statePresent": true,
+        "baseBlobEqualsCurrent": true
+      },
+      {
+        "path": ".cache/p4-impl/R11/resume-20261019/next-guard-actual-focused-v1/actual-statics-before-boundary-v1/mypy.stdout",
+        "bytes": 45,
+        "sha256": "a3aaf5f81b19b41bca4db48201304558d1f7ca3800bae38ee86392e044969fad",
+        "statePresent": true,
+        "baseBlobEqualsCurrent": true
+      },
+      {
+        "path": ".cache/p4-impl/R11/resume-20261019/next-guard-actual-focused-v1/actual-statics-before-boundary-v1/receipt.json",
+        "bytes": 4852,
+        "sha256": "3edd7caaa88499f52312e746853d07138b07bcc66ff1963ee75d00c6151aa665",
+        "statePresent": true,
+        "baseBlobEqualsCurrent": true
+      },
+      {
+        "path": ".cache/p4-impl/R11/resume-20261019/next-guard-actual-focused-v1/actual-statics-before-boundary-v1/ruff-check.stderr",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "statePresent": true,
+        "baseBlobEqualsCurrent": true
+      },
+      {
+        "path": ".cache/p4-impl/R11/resume-20261019/next-guard-actual-focused-v1/actual-statics-before-boundary-v1/ruff-check.stdout",
+        "bytes": 19,
+        "sha256": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18",
+        "statePresent": true,
+        "baseBlobEqualsCurrent": true
+      },
+      {
+        "path": ".cache/p4-impl/R11/resume-20261019/next-guard-actual-focused-v1/actual-statics-before-boundary-v1/ruff-format.stderr",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "statePresent": true,
+        "baseBlobEqualsCurrent": true
+      },
+      {
+        "path": ".cache/p4-impl/R11/resume-20261019/next-guard-actual-focused-v1/actual-statics-before-boundary-v1/ruff-format.stdout",
+        "bytes": 27,
+        "sha256": "04eb0d6e6734823dcd2b2b704729e976f683df7a8f334da7216520ef1cb319bf",
+        "statePresent": true,
+        "baseBlobEqualsCurrent": true
+      },
+      {
+        "path": ".cache/p4-impl/R11/resume-20261019/next-guard-actual-focused-v1/wire-compat/run-20261021T010724575114Z/collected-nodeids.json",
+        "bytes": 31288,
+        "sha256": "d28434c1938b459b5fa0c7ca1e1ae68cecf4da6f50b9127a33048b39b25a8a1e",
+        "statePresent": true,
+        "baseBlobEqualsCurrent": true
+      },
+      {
+        "path": ".cache/p4-impl/R11/resume-20261019/next-guard-actual-focused-v1/wire-compat/run-20261021T010724575114Z/collection.stderr",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "statePresent": true,
+        "baseBlobEqualsCurrent": true
+      },
+      {
+        "path": ".cache/p4-impl/R11/resume-20261019/next-guard-actual-focused-v1/wire-compat/run-20261021T010724575114Z/collection.stdout",
+        "bytes": 29915,
+        "sha256": "c3726c1ef02291bc6dc4633398ddce791553f8e02d9c3a51ba6e48d6698bc889",
+        "statePresent": true,
+        "baseBlobEqualsCurrent": true
+      },
+      {
+        "path": ".cache/p4-impl/R11/resume-20261019/next-guard-actual-focused-v1/wire-compat/run-20261021T010724575114Z/new-rule-ceiling.json",
+        "bytes": 818,
+        "sha256": "e41478b10ab4d22992369d89be0b356a3dbc36759b69041b16279a2e1416159a",
+        "statePresent": true,
+        "baseBlobEqualsCurrent": true
+      },
+      {
+        "path": ".cache/p4-impl/R11/resume-20261019/next-guard-actual-focused-v1/wire-compat/run-20261021T010724575114Z/new-rule-record.json",
+        "bytes": 29,
+        "sha256": "4f536b91d20e38f3c70c377edee53ee45ccd30288bf90417d9ac99ffd8402c4b",
+        "statePresent": true,
+        "baseBlobEqualsCurrent": true
+      },
+      {
+        "path": ".cache/p4-impl/R11/resume-20261019/next-guard-actual-focused-v1/wire-compat/run-20261021T010724575114Z/receipt.json",
+        "bytes": 21949,
+        "sha256": "13c933c34b2e9940d97964c846988b06efbc0b7afaacc69d445a86189d098ce0",
+        "statePresent": true,
+        "baseBlobEqualsCurrent": true
+      }
+    ]
+  },
+  "findings": [
+    "All explicit finished focused run0001..0007 raw logs/summaries, 26 top-level focused receipts/scripts/stdout/stderr, seven statics files and six wire-compat files examined are selected and current at the captured base commit. No contents were emitted.",
+    "The watcher historical skipped5111 was not a list of missing guard evidence. Latest observed round177 reports5175, including3282 excluded suffix,873 possible private-key content,530 excluded directory,388 possible secret assignment,97 secret name,2 case collision and one each too-large/symlink/secret-directory. Counts alone cannot identify publication debt.",
+    "File name, directory,25MiB limit and content screening apply equally to normal cache mirror. No include/selected-publication/security-bypass option exists in the synchronizer CLI.",
+    "Verifier233724 accepts only explicit1..64 three-key objects with existing canonical original paths and supported main/sync-state mappings. It reads pinned local origin-tracking commit blobs and compares local before/after; it does not fetch, publish, push or bypass exclusions."
+  ],
+  "existingSafeMechanism": {
+    "steps": [
+      "After stable completed evidence, use normal existing synchronizer from canonical checkout; no manual sync-state checkout/merge, no direct Git-object publishing bypass.",
+      "Use exact existing files in explicit three-key manifests, maximum64 entries each. Map .cache/<relative> to referenceKind=sync-state and gitPath=cache/<relative>; preserve original paths and raw bytes. Partition only the manifests when needed.",
+      "After successful normal sync, root can execute unchanged verifier233724 per reviewed manifest with a fresh lowercase label. Preserve every per-row mismatch/error and immutable ref pins; only actual allExact receipts establish the selected publication claim."
+    ],
+    "excludedFileDisposition": "If a meaningful future artifact is absent, inspect its exact ordinary filter reason first. Do not evade secret/name/content/size rules by renamed copies, encoding or a direct Git write. No such bypass is needed for these53 observed files."
+  },
+  "limits": [
+    "This is a bounded source/base-ref audit, not execution of the verifier and not a new GitHub network observation. It does not independently read every remote blob.",
+    "New run0008 existed but was intentionally outside this finished-run observation set; it and later evidence need their own stable original-path selection/proof after completion.",
+    "The newly written review receipt itself needs the next ordinary sync; no automatic publication is claimed."
+  ],
+  "operations": {
+    "sourceWrites": 0,
+    "sharedMemoryWrites": 0,
+    "gitOperations": 0,
+    "syncInvocations": 0,
+    "routerActions": 0,
+    "processActions": 0,
+    "testsOrProductImports": 0
+  }
+}

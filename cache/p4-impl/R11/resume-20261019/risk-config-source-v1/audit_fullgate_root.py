@@ -26,6 +26,10 @@ assert all(sha(root/p)==s for p,s in pins.items())
 focused=json.loads((here/'focused-before.json').read_text())
 assert set(focused['pins'])==set(pins)
 assert {p for p in pins if focused['pins'][p]!=pins[p]}=={'docs/HANDOFF.md'}
+checkpoint=here/'focused-checkpoint-receipt.json'
+assert sha(checkpoint)=='5747f321b5898ad9c745881af683e838dab7b2062b647da04c30e3f5547beb24'
+memory_rows=json.loads(checkpoint.read_text())[1:]
+assert len(memory_rows)==2 and all(sha(Path(row['path']))==row['after'] for row in memory_rows)
 freeze_written_ns=freeze.stat().st_mtime_ns
 summary=json.loads((run/'summary.json').read_text())
 assert summary['head']==before['head'] and summary['verdict']=='GREEN' and not summary['findings']
@@ -95,12 +99,14 @@ for entry in ledger['mypy']:
                for file,code,message in mypy)==entry['count']
 assert 'Contracts: 20 kept, 0 broken.' in raw_text['tools']
 assert all(sha(root/p)==s for p,s in pins.items())
+assert all(sha(Path(row['path']))==row['after'] for row in memory_rows)
 receipt={'schema':'same-r11-root-configured-fee-risk-reader-r10-full-gate-audit-v1',
     'head':before['head'],'run':str(run),'verdict':summary['verdict'],
     'source_freeze_sha256':sha(freeze),'source_files':len(pins),'all966_bytes_and_pathset_unchanged':True,
     'raw_sha256':{p.name:sha(p) for p in run.iterdir() if p.is_file()},
     'leg_audits':leg_audits,'raw_mypy_errors':mypy,'original_mypy_count':6,
     'all_other_tools_exit0':True,'extra_ignored_snapshot_bytes_not_claimed':True,
+    'same_existing_two_memory_bytes_unchanged_since_pre_gate_checkpoint':True,
     'ledger_raw_local_sha256':pins['scripts/linux_ledger.json'],
     'ledger_remote_newline_proof_separate':True,
     'orchestration_exception':{'host_launch_waited_for_freeze_completion':False,

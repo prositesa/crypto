@@ -1104,7 +1104,7 @@ def _make_configuration_reader() -> Callable[
         if (
             type(owner) is not owner_kind
             or vars(owner_kind).get("risk_selection") is not read_selection
-            or vars(owner_kind).get("__dict__") is not owner_storage
+            or vars(owner_kind)["__dict__"] is not owner_storage
         ):
             raise NativeStageAUnavailable("Stage A original configured risk reader changed")
         # The held original descriptor bypasses changed instance field accessors.

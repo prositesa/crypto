@@ -1,6 +1,6 @@
 {
   "schema": "same-r11-stage-a-configured-risk-static-review-v1",
-  "status": "STATIC_ERRORS_RETAINED",
+  "status": "PASS",
   "python": "3.14.6 (tags/v3.14.6:c63aec6, Jun 10 2026, 10:26:10) [MSC v.1944 64 bit (AMD64)]",
   "ast_compile_only": true,
   "original_test_top_level_definitions_ast_exact": 14,
@@ -18,7 +18,7 @@
   },
   "added_case_count": 16,
   "candidate_sha256": {
-    "src/trader/admin/ctl/market_source.py": "09a2fb5060a5cf2a58cf2c8ba0f8d137aa2810366cc76f443c74a7915df313f8",
+    "src/trader/admin/ctl/market_source.py": "c48be813e376737850a757dfa0a8138bdc1c282910e10d9217709822a6c856d0",
     "tests/unit/ctl/test_stage_a_wiring.py": "657bf854e8e085303672c379ede87ffae00e8dd7a0e02bb3527bd07582ecb5ae"
   },
   "actual_sources_before_after_exact": {
@@ -76,7 +76,7 @@
       "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     "mypy": {
-      "returncode": 1,
+      "returncode": 0,
       "args": [
         "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
         "-I",
@@ -87,7 +87,7 @@
         "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R11\\resume-20261019\\stage-a-configured-risk-v1\\candidates-v1\\src\\trader\\admin\\ctl\\market_source.py",
         "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R11\\resume-20261019\\stage-a-configured-risk-v1\\candidates-v1\\tests\\unit\\ctl\\test_stage_a_wiring.py"
       ],
-      "stdout_sha256": "3a5e6690360dfa23fcec924ec4c9f8eca61ed4a8c8f2cd70bb801b4d90bb6353",
+      "stdout_sha256": "0c37c4158c91ef55c724ba017bf6465f26018199badb08e3ff13f98acdf056c2",
       "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     }
   },

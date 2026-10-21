@@ -1,0 +1,54 @@
+{
+  "schema": "actual-derived-assets-adoption-v1",
+  "at": "2026-10-21T01:54:37.051Z",
+  "claimHead": "f74a590ee8e2249ffd685b5bfa86f76a2520b4da",
+  "claimSyncObserved": true,
+  "claim": {
+    "path": ".cache/p4-impl/user-advice-20261021/guard-derived-assets-claim-checkpoint.json",
+    "bytes": 2631,
+    "sha256": "7dd60430714b0832030010ec93ac4398a778c7207f6725daed7cd89ff48f28dc"
+  },
+  "originalRed": {
+    "path": ".cache/p4-impl/R11/resume-20261019/guard-combined-final-fullgate-root-verification-v1.json",
+    "bytes": 79677,
+    "sha256": "cda66a5f9222693048c0a9a0edd6b7f03125a6015d84906188d346586e3b942f"
+  },
+  "policyAndManifestReview": {
+    "path": ".cache/p4-impl/R11/resume-20261019/guard-wire-manifest-sync-repair-v1/final-handoff.json",
+    "bytes": 9220,
+    "sha256": "0fae2c850a669002a17a30c8da7ea165c436dce2eba2370af285edb83ef35336"
+  },
+  "exportReview": {
+    "path": ".cache/p4-impl/R11/resume-20261019/defaults-export-email-provenance-repair-v1/receipt.json",
+    "bytes": 7211,
+    "sha256": "57a60958d2f2c9fc5ac5cbcfaf0dd8765fa7af5676539883249cce78f986c14e"
+  },
+  "seedRootCause": {
+    "path": ".cache/p4-impl/R11/resume-20261019/next-guard-fullgate-run0006-fixed-seed-review-v1.json",
+    "bytes": 23054,
+    "sha256": "e0baeb6a68d8b9df51187a9e7cca260c2f011ff4d0a26a3e4dcebf122e8f64d0"
+  },
+  "before": [
+    {
+      "path": "src/trader_safebox/data/MANIFEST.toml",
+      "sha256": "0f486362cd492f734f5ef9e2128c06771a317d9e521fa969f14902ec9958efd2"
+    },
+    {
+      "path": "config/settings/defaults.export.toml",
+      "sha256": "6e0ea4340dd2936c96a832ec30850711535b4152cdc39340a4e2f480da20c30e"
+    }
+  ],
+  "after": [
+    {
+      "path": "src/trader_safebox/data/MANIFEST.toml",
+      "bytes": 4062,
+      "sha256": "a939ffa1fa72391dc6b0b712fe592feacd7d77d3ca54dec8d974fdbdba5bf9fa"
+    },
+    {
+      "path": "config/settings/defaults.export.toml",
+      "bytes": 55821,
+      "sha256": "e85beb7947f135d094914fe5f4cefe1b512a50e2de614b9c3037818f00f6efdc"
+    }
+  ],
+  "scope": "FourFILEsha andthreegeneratedmetadata comments only; no runtimevalues/conditions/ledger/tests/locks/seeds/timeouts changed."
+}

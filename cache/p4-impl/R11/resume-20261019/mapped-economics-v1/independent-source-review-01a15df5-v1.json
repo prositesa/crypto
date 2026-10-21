@@ -1,0 +1,31 @@
+{
+  "schema": "same-r11-mapped-economics-independent-source-review-v1",
+  "author": "/root/r11_next_review",
+  "status": "SOURCE_REVIEW_WITH_OPEN_CONSUMED_MAPPING_FRESHNESS_FINDING",
+  "tracked_source_edits": 0,
+  "tests_run": 0,
+  "candidate_pins": {
+    "risk_book.py": "6e7f1dd953d0ed7ca1aef220a549f8b4c8106ea8a94eb5839bcea0b39614e4c6",
+    "risk_evaluate.py": "73a2ea3aaa9a2fcf512fcc2adf04c1d67a5d2cb2efc2ad64cee181f24402349f",
+    "risk_verify.py": "b7cdbf5dc9f8e7490c673fd459177a2c345e8d2f3fa811db671230bfc01e36eb"
+  },
+  "closed_source_observations": [
+    "Canonical mapped CoinKey is used for candidate, held, working and reservation Exposure grouping, stress/cluster identity, candidate CVaR and same-coin collateral tests; native q*own-price economics remain unchanged.",
+    "Index prices are divided by the confirmed original price-unit multiplier. The book uses existing _EXACT Decimal.scaleb; verifier independently divides exact Fractions and imports no evaluator/book identity helper.",
+    "Grammar {1,10,100,1000,10000,100000,1000000} agrees with actual CoinEntry.__post_init__ at original coin_map.py653-659 and MULTIPLIER_POWERS115. Supporting arbitrary positive multipliers would invent an unimplemented translator.",
+    "Explicit inverse multiplier>1 refusal is necessary: native inverse settlement/delta formulas assume own price unit equals margin-coin unit. InstrumentRiskSpec._segment_problems does not independently prove that settlement association. Original multiplier1 inverse behavior remains unchanged.",
+    "Canonical SHIB wallets may use per-SHIB normalized indexes; raw1000SHIB wallets do not inherit canonical SHIB pricing and remain unavailable without a real settlement-unit translator.",
+    "Unconfirmed unused index-only sources are skipped, while a consumed instrument identity is strict. Legacy standalone R7 empty mapping tuple retains its old raw names; entry mapping gates still close an actual increasing decision without required maps."
+  ],
+  "open_findings": [
+    {
+      "id": "MAP-AGE-01",
+      "priority": "P1",
+      "problem": "New identity/price helpers require MATCHED and grammar but do not enforce original mapping freshness. Raw mapping gates currently cover candidate and held positions only: evaluator _GateRun.__init__811-814 plus mappings903-919; verifier _RawGates._quality249-253 plus _mapping228-236. Working/reservation mappings and selected index-only sources for actual nonstable wallets can be consumed without that original source age check.",
+      "impact": "A fresh mark plus stale/future MATCHED mapping can supply a canonical collateral index, or stale/future working/reservation mapping can determine stress/cluster/CVaR grouping. Numeric grammar/type validity alone does not satisfy the existing original-source freshness policy.",
+      "required_fix": "Independently validate original mapping as_of_ms for every actually consumed working/reservation identity and actually selected demanded collateral index source using the existing GatePolicy.instrument_max_age_ns. Keep unrelated unused sources irrelevant. Do not invent an age, refresh timestamps, or broaden the quality/depth key set merely to add mapping-only checks.",
+      "test_controls": "Meaningful positive nonflat/coin-wallet cases plus stale-by-one/future-by-one mapping controls for working entry, retained reservation and selected collateral-index source; unused invalid source remains irrelevant."
+    }
+  ],
+  "review_limits": "Read source/diffs and original mapper/spec only. This receipt is not runtime proof, original-source RED, gate acceptance, native ENTRY authority, complete R11, or final approval of later candidate bytes."
+}

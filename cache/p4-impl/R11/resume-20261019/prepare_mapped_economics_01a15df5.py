@@ -70,11 +70,36 @@ def instrument_coin(inputs: RiskInputs, spec: InstrumentRiskSpec) -> str:
             continue
         index = market.mark.index_price.scaleb(-multiplier.adjusted(), context=_EXACT)
         price = CoinPrice(coin, index, market.mark.as_of_utc_ns)''')
+    text = sub(text, '    found: dict[str, CoinPrice] = {}', '    found: dict[str, tuple[CoinPrice, InstrumentKey]] = {}')
+    text = sub(text, '        held = found.get(price.coin)', '        selected = found.get(price.coin)\n        held = None if selected is None else selected[0]')
+    text = sub(text, '            found[price.coin] = price', '            found[price.coin] = (price, spec.key)')
+    text = sub(text, 'def coin_prices(inputs: RiskInputs) -> Mapping[str, CoinPrice]:', 'def _coin_price_rows(inputs: RiskInputs) -> Mapping[str, tuple[CoinPrice, InstrumentKey]]:')
+    marker = '\n\n@dataclass(frozen=True, slots=True, kw_only=True)\nclass BookTerms:'
+    text = sub(text, marker, '''
+
+def coin_prices(inputs: RiskInputs) -> Mapping[str, CoinPrice]:
+    """Selected canonical per-coin prices, retaining original mark timestamps."""
+    return MappingProxyType({coin: row[0] for coin, row in _coin_price_rows(inputs).items()})
+
+
+def coin_price_sources(inputs: RiskInputs) -> Mapping[str, InstrumentKey]:
+    """Exact sources selected by coin_prices; reading does not refresh their maps."""
+    return MappingProxyType({coin: row[1] for coin, row in _coin_price_rows(inputs).items()})
+'''+marker)
     text = sub(text, '    coin = _coin_of(spec.base_asset)', '    coin = instrument_coin(inputs, spec)', 2)
     return text
 
 def evaluate(text):
-    text = sub(text, '    cap_headroom,\n', '    cap_headroom,\n    coin_prices,\n    instrument_coin,\n')
+    text = sub(text, '    cap_headroom,\n', '    cap_headroom,\n    coin_price_sources,\n    coin_prices,\n    instrument_coin,\n')
+    text = sub(text, '''    def mappings(self) -> None:
+        for key in sorted(self.keys):''', '''    def mappings(self) -> None:
+        keys = self.keys | {row.key for row in self.inputs.reservations} | {
+            row.key for account in self.inputs.accounts for row in account.working_entries
+        }
+        assets = {pool.asset for account in self.inputs.accounts for pool in account.pools}
+        prices = coin_price_sources(self.inputs)
+        keys.update(prices[asset] for asset in assets - {"USDT", "USDC", "USD1", "U"} if asset in prices)
+        for key in sorted(keys):''')
     start = '''        rows = [
             (row.mark.as_of_utc_ns, row.mark.index_price)
             for row in self.inputs.markets
@@ -115,6 +140,37 @@ def verify(text):
 
 '''
     text = sub(text, marker, '        return account\n\n'+helper+'    def _fresh(self, at: int, age: int | None) -> bool:\n')
+    marker = '    def _quality(self) -> None:\n'
+    mapping_checks = '''    def _extra_mappings(self) -> None:
+        # Mapping-only dependencies must not become entry quality/depth gates.
+        keys = {row.key for row in self.inputs.reservations}
+        keys.update(row.key for account in self.inputs.accounts for row in account.working_entries)
+        assets = {pool.asset for account in self.inputs.accounts for pool in account.pools} - _STABLE
+        selected: dict[str, tuple[int, Fraction, InstrumentKey]] = {}
+        for market in self.inputs.markets:
+            spec = self.inputs.instrument(market.key)
+            mapping = self.inputs.coin_mapping(market.key)
+            if (
+                spec is None or market.mark is None or spec.quote_asset not in _STABLE | {"USD"}
+                or mapping is None or mapping.match is not CoinMatch.MATCHED
+                or mapping.coin is None or mapping.reference_symbol is None
+                or mapping.multiplier not in {Decimal(10**power) for power in range(7)}
+                or (spec.quantity_unit is QuantityUnit.CONTRACT_INVERSE and mapping.multiplier != 1)
+            ):
+                continue
+            coin = mapping.coin
+            at = market.mark.as_of_utc_ns
+            price = _f(market.mark.index_price) / _f(mapping.multiplier)
+            old = selected.get(coin)
+            if old is None or at > old[0] or (at == old[0] and price < old[1]):
+                selected[coin] = (at, price, market.key)
+        keys.update(selected[asset][2] for asset in assets if asset in selected)
+        for key in keys:
+            self._mapping(key)
+
+'''
+    text = sub(text, marker, mapping_checks+marker)
+    text = sub(text, '        self._operating()\n        self._quality()', '        self._operating()\n        self._extra_mappings()\n        self._quality()')
     text = sub(text, '''            at = market.mark.as_of_utc_ns
             price = _f(market.mark.index_price)
             old = self.indexes.get(spec.base_asset)

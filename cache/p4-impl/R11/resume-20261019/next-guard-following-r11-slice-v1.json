@@ -1,0 +1,192 @@
+{
+  "schema": "r11-following-initial-guard-next-slice-v1",
+  "at": "2026-10-21T01:35:15.378Z",
+  "status": "CACHE_ONLY_DESIGN_NOT_ADOPTED",
+  "sameTask": true,
+  "parentReportedGate": {
+    "headPrefix": "dc7ac66c",
+    "label": "USER-RISK-DISSENT",
+    "run": "run-0006",
+    "state": "RUNNING; not independently checked by this planning receipt"
+  },
+  "recommendation": {
+    "oneSlice": "Native Stage A acquisition and ownership in the already planned trader.risk.inputs collector",
+    "outcome": "Acquire and retain the actual reference-series H1/D1 bars, candidate/book decision bars, completeness, original configured RiskMethod and genuine exchange-corrected BarClock from the same existing native repository/market/clock composition; call the unchanged derive_inputs and retain the originals for later same-decision association.",
+    "whyNow": "The initial guard/profile prerequisite is implemented. The next missing R11 seam is the application input collector, not another configuration DTO or a copy of sizing arithmetic. This slice can establish a real source-to-existing-kernel path without filling unknown FeeSource or EvaluationPolicy fields.",
+    "orderingQualification": "PLAN requires collection before L0 evaluation and audit/reservation, but does not prescribe a total implementation order among every remaining source. Choosing Stage A first is a bounded engineering recommendation, not an added product prerequisite."
+  },
+  "originalReferences": [
+    {
+      "path": ".cache/p4-design/PLAN.md",
+      "lines": "1114,1121-1128",
+      "meaning": "Planned inputs.py and actual candidate plus every-book-symbol acquisition precede evaluate/audit/reserve."
+    },
+    {
+      "path": ".cache/p4-design/PLAN.md",
+      "lines": "1588",
+      "meaning": "Reference-instrument CoinKey statistics; original venue-only/short-history semantics remain."
+    },
+    {
+      "path": ".cache/p4-design/PLAN.md",
+      "lines": "1696-1706,1773-1777",
+      "meaning": "Existing L0 arithmetic and working/steps/ceiling composition remain; reducing requests must not acquire an added guard dependency."
+    },
+    {
+      "path": "src/trader/risk/stage_a.py",
+      "lines": "1-7,219-288",
+      "meaning": "Existing pure capture explicitly lacks native source/time authentication; its same-original/context replay is reused after a later decision exists."
+    },
+    {
+      "path": "src/trader_domain/risk_evaluate.py",
+      "lines": "400-434",
+      "meaning": "Call original derive_inputs over exact acquired originals; do not reimplement statistics."
+    }
+  ],
+  "actualPorts": [
+    {
+      "path": "src/trader/risk/market_source.py",
+      "lines": "98-103,277-347",
+      "meaning": "Existing same-root market controller and native producer registration are the source side; outward capture is historical and grants no current authority."
+    },
+    {
+      "path": "src/trader_domain/market_source.py",
+      "lines": "73-78,348-388,391-398",
+      "meaning": "Native versus diagnostic/absent bars and retained closed series are already represented; a detached historical frame must not become proof by itself."
+    },
+    {
+      "path": "src/trader/admin/ctl/market_source.py",
+      "lines": "239-277,449-478,544-568,966-974",
+      "meaning": "Use actual Binance bundle/MarketHub binding and original published series, not donated frame/quality/registry."
+    },
+    {
+      "path": "src/trader/admin/ctl/clock_service.py",
+      "lines": "382-514",
+      "meaning": "Use the same actual bundle/repository/time source composition, not a second clock or caller-supplied healthy snapshot."
+    },
+    {
+      "path": "src/trader_domain/clock_plan.py",
+      "lines": "3-7,175-245,290",
+      "meaning": "Existing compiled arithmetic is reusable but alone is not source authentication or chronology against an earlier read; the collector must own its actual bracket and source association."
+    },
+    {
+      "path": "src/trader_domain/risk_stats.py",
+      "lines": "309-318,331-365",
+      "meaning": "Existing BarClock and CoinSeries field/closure/completeness requirements remain exact."
+    }
+  ],
+  "minimumImplementationBoundary": {
+    "plannedApplicationFile": "src/trader/risk/inputs.py",
+    "existingConsumers": [
+      "src/trader_domain/risk_evaluate.py::derive_inputs",
+      "src/trader/risk/stage_a.py::capture_stage_a_from_context"
+    ],
+    "nativeComposition": "Only the existing same bundle/repository/real MarketHub owner may supply positive source association; any narrow bridge changes need an explicit exact path claim before code.",
+    "representation": "Prefer a private retained collection frame and existing typed inputs/output. No new public readiness certificate, authority flag, full RiskConfiguration wrapper or duplicated effective-limit algorithm.",
+    "readWindow": "Capture actual source/private root lineage before collection, retain the exact actual clock and source operands, perform source/currentness checks after all external reads and copies. A source swap/invalidation/financial predecessor change cannot be hidden by equal outward DTOs; no callback under a final repository lock. Do not count the current standalone clock arithmetic as a finished temporal compiler.",
+    "symbolSet": "Derive the candidate and all required existing book exposures/reference instruments from actual owned inputs and the existing mapping rules. Missing mapping/history remains unavailable; do not guess reference keys, trim other book symbols or fill synthetic completeness.",
+    "lifecycle": "No tasks, network loop or transport lifetime is silently added to VirtualAccountRuntime; the actual existing owner remains responsible. Initial flat fixture success cannot stand in for nonflat book coverage."
+  },
+  "finiteProofObligations": [
+    "Actual original native MarketHub publication with real bundle/SystemClock, same owner and genuine completed source operations reaches unchanged derive_inputs; a plain DTO or DIAGNOSTIC_ONLY source does not.",
+    "Independent comparison of the full derived typed graph to the exact original bars/series/method/BarClock; preserve empty/unused mapping rows and order distinctions already tested by StageACapture.",
+    "Original H1/D1 completeness, forming bars, missing/short history and reference mapping failures keep existing unavailable/NO_TRADE semantics without a new numeric threshold.",
+    "Source/clock/config/book publication between acquisition boundaries cannot produce a trusted mixed frame; historical captures and equal cloned graphs do not bypass current source ownership.",
+    "After later evaluation wiring exists, consume this same retained collection through capture_stage_a_from_context and original context hashes; do not reconstruct a stronger clock afterward."
+  ],
+  "explicitlyNotThisSlice": [
+    "Complete EvaluationPolicy or effective 18P invocation coverage",
+    "FeeSource activation/freshness/fee age or venue fee observation",
+    "RiskEngine admission, audit/reservation/cash publication or ENTRY approval",
+    "LIVE/safebox signing, real orders, durable account storage, new deployment or user launch gates",
+    "New guard numeric limits, new fixed cadence, new hard-limit/working-limit policy"
+  ],
+  "downstreamDebt": [
+    {
+      "item": "FeeSource",
+      "refs": "risk_ports.py:156-160; risk_inputs.py:835-843; risk_evaluate.py:229-240,858-860",
+      "boundary": "Existing FeeRates requires as_of_utc_ns and P08 requires a separately configured max age. LOCAL_CONFIG_EFFECT/exchange_rate_observed_at_utc_ns=None is not exchange-observed fee time; no invented age or freshness PASS. Clarify/adopt paper synthetic fee time semantics before wiring it."
+    },
+    {
+      "item": "Full policy assembly",
+      "refs": "risk_evaluate.py:278-323,1901-1907; PLAN.md:1774-1777",
+      "boundary": "Assemble genuinely available BookTerms/funding/venue/guard inputs later and reuse existing minima; current config/profile alone does not provide every required field."
+    },
+    {
+      "item": "Admission/cash",
+      "refs": "memory_store.py:155-167,1087-1154; cash.py:86-128,260",
+      "boundary": "PreparedDecision commits an already evaluated, original-context-bound proposal. Existing cash proof reads that same original context. Do not skip native acquisition/evaluation by constructing public proposal/context DTOs."
+    },
+    {
+      "item": "Outstanding current guard coverage",
+      "refs": "docs/HANDOFF.md:55-65",
+      "boundary": "Market-only sibling prepublish/currentness remains untested in the guard slice; this recommendation does not retroactively claim that test, thread/ABA/durability/signing or full R11 complete."
+    }
+  ],
+  "nonActions": {
+    "trackedWrites": false,
+    "handoffOrMemoryWrites": false,
+    "gitOrSync": false,
+    "productImports": false,
+    "pytestOrGate": false,
+    "networkOrRouterActions": false
+  },
+  "sourcePins": {
+    ".cache/p4-design/PLAN.md": {
+      "bytes": 133671,
+      "sha256": "d1f45747bcae2d9b73211983f8b0f1190d3dbaba6fc38404c6ffb63f2cb22ff6"
+    },
+    "docs/HANDOFF.md": {
+      "bytes": 296894,
+      "sha256": "de948448e8195f07d952f9e6e554ccc35b780633850d50ec605ba5f6af726532"
+    },
+    "src/trader/risk/stage_a.py": {
+      "bytes": 12115,
+      "sha256": "74292709ff7c65cd382823d1b490ff611da029895a77bd2e1b4738df8db342ae"
+    },
+    "src/trader/risk/memory_store.py": {
+      "bytes": 50636,
+      "sha256": "b001d96ca300ddda7427346b4326857bbc137c165a45bcc0f4e9d3ada357e34a"
+    },
+    "src/trader/risk/market_source.py": {
+      "bytes": 19721,
+      "sha256": "ed9fce7754720fb0992b5014c7bb9a4eba16e72ec4392202d3b99e1a8090fe3a"
+    },
+    "src/trader/admin/ctl/market_source.py": {
+      "bytes": 53830,
+      "sha256": "dc5cfc68c0619911b035b50dc39cc890a506600e5c219b92c7644b653ddd2837"
+    },
+    "src/trader/admin/ctl/clock_service.py": {
+      "bytes": 21597,
+      "sha256": "9de4f1dc0425213e5337e34b8726f0349df5a52897195484d701964b1939af55"
+    },
+    "src/trader/admin/ctl/virtual_account.py": {
+      "bytes": 100203,
+      "sha256": "62508d11af72d04ef171a96eb9702122a0a6bb49b01b719d670bdcf0191ca84a"
+    },
+    "src/trader_domain/clock_plan.py": {
+      "bytes": 12752,
+      "sha256": "684ceb15f48f52726df701d2b6c8418c7a32ddbcc9e95ea59a786eb7a347659e"
+    },
+    "src/trader_domain/risk_evaluate.py": {
+      "bytes": 122095,
+      "sha256": "147c1a539c2f4165104c25d96ac6e6bcce0f6e4b5f3a18daf89b2054ec827152"
+    },
+    "src/trader_domain/risk_inputs.py": {
+      "bytes": 81481,
+      "sha256": "0b5e2830522bff71186a935764773d39ad2736218f3c3e885d69a40066284bcb"
+    },
+    "src/trader_domain/risk_ports.py": {
+      "bytes": 16271,
+      "sha256": "fd4fa64428a7ead5bf363df196937dab7edad4b7b0704a9b357537de9bca1b95"
+    },
+    "src/trader_domain/risk_stats.py": {
+      "bytes": 60624,
+      "sha256": "7afa66fda748f4cf010b48905a071bb1ef31cfe21f522f12d3a89d33937ea8b6"
+    }
+  },
+  "priorProposal": {
+    "path": ".cache/p4-impl/R11/resume-20261019/post-risk-projection-next-integration-proposal-v1.json",
+    "sha256": "76af21e4ddee637c4c533520838fef7143819748e732214061580b37e71e1a55",
+    "status": "Its initial guard recommendation is now implemented; retained dependency distinctions are historical design context, not a fresh adopted next-code recipe."
+  }
+}

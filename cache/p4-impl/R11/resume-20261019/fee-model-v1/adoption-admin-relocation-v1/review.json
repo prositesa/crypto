@@ -1,0 +1,19 @@
+{
+  "schema": "actual-adoption-native-guard-literal-relocation-review-v1",
+  "status": "ROOT_CAUSE_CONFIRMED_SOURCE_ONLY_CORRECTION_CANDIDATE_NOT_APPLIED",
+  "actualBefore": "2e8dd6f0415e3e994e73858b702ea2499e19565dd7821f381ff162a54fa2cc67",
+  "candidateAfter": "df25a0d0d6625d0fd29a98534a75c37242e52adb1571ca11c8a4c7742111bd35",
+  "candidateExactReviewedAppV7": true,
+  "rootCause": "Actual adoption moved three added operation names into _GUARD_METHOD_NAMES PaperGuardOwner row instead of reviewed _NATIVE_METHOD_NAMES PaperConfigurationOwner row. Native module expands direct kind.__dict__[name], so first absent fee_rates causes actual import KeyError. Cache v7 already places names correctly.",
+  "minimalFix": "Remove exactly fee_rates/_check_fee_model/_fee_current from PaperGuardOwner tuple; add same three to PaperConfigurationOwner tuple. No runtime or source contract change beyond restoring reviewed v7.",
+  "contextWarning": "Use each literal class name as patch context; duplicate __init__/__dict__/_registered_in surrounding strings are ambiguous across the two tuples. n=9 diff preserves both class names.",
+  "files": [
+    "actual-before.py",
+    "candidate-reviewed-v7.py",
+    "relocate-three-method-names.patch"
+  ],
+  "sourceImports": false,
+  "testsRun": false,
+  "trackedWrites": false,
+  "rootEvidence": "Focused run0001 RED with three ctl collection KeyError per root; ordinary-source68 oldbyte comparison exact and pure25 passed per root. Do not label focused gate green."
+}

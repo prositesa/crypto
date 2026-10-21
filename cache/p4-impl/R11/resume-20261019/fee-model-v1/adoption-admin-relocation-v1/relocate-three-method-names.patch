@@ -1,0 +1,46 @@
+--- a/src/trader/admin/ctl/virtual_account.py
++++ b/src/trader/admin/ctl/virtual_account.py
+@@ -476,21 +476,18 @@
+         (kind, ("__init__", "__slots__", *kind.__dict__["__slots__"]))
+         for kind in _GUARD_RECORD_KINDS
+     ),
+     *tuple((kind, ()) for kind in _GUARD_ENUM_KINDS),
+     (
+         PaperGuardOwner,
+         (
+             "__init__",
+             "__dict__",
+-            "fee_rates",
+-            "_check_fee_model",
+-            "_fee_current",
+             "_registered_in",
+             "_register_native",
+             "capture",
+             "ceilings",
+             "facts",
+             "close",
+             "reload",
+             "_prepare",
+             "_historical_result",
+@@ -661,18 +658,21 @@
+     ),
+     (_clock_service_module._OwnedExchangeTime, ("__init__", "estimate")),  # noqa: SLF001 - fixed native custody binding
+     (_clock_service_module._InvalidationCell, ("__init__", "bind", "invalidate")),  # noqa: SLF001 - fixed native custody binding
+     (MemoryRiskRepository, ("__init__", "_capture_root", "clock_source", "virtual_account")),
+     (
+         PaperConfigurationOwner,
+         (
+             "__init__",
+             "__dict__",
++            "fee_rates",
++            "_check_fee_model",
++            "_fee_current",
+             "_registered_in",
+             "_register_native",
+             "capture",
+             "close",
+             "reload",
+             "_prepare",
+             "_historical_result",
+             "_retire",
+             "_activate_initial_native",

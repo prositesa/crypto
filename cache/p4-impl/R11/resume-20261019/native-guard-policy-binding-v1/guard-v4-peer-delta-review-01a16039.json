@@ -1,0 +1,82 @@
+{
+  "status": "NON_CLEAR_SOURCE_DELTA_ADDRESSES_THREE_V2_FINDINGS_BUT_OWNER_VALUE_CALLBACK_ORDER_REMAINS",
+  "reviewer": "worker_failure_review / 01a16039",
+  "scope": "Independent read-only frozen v4 source-delta/API review against formatted v3 and retained v2 findings. No candidate import, runtime, tests, statics, or repeated proof execution; no source, tracked, docs, memory, git, manifest, or router writes. Only this cache receipt is new.",
+  "bundle": {
+    "path": "candidate-bundle-v4-peerfix.json",
+    "sha256": "d537bd3a7b1e74d66808fb0f556038bf23df0e6c39d1d0b4e8f47d074b0fc798"
+  },
+  "retained_v2_review": {
+    "path": "guard-v2-peer-review-01a16039.json",
+    "sha256": "479eff67c3ffd7f61c261c10d201dba5d4f08dde53def6df491062ff261c665c",
+    "status": "NON_CLEAR_THREE_SOURCE_INFERRED_CALLBACK_ORDER_FINDINGS"
+  },
+  "candidate_pins_verified_by_raw_sha256": {
+    "src/trader/risk/paper_guard.py": "45af69407312aa73666fe0ba6ded5dc89ad6bda615cbe052a3ebe617ef2d901d",
+    "src/trader/risk/memory_store.py": "21f022cb1793aafcef6e1aee576352cb7d3be35608ca51407aeaca261abaec5d",
+    "src/trader/admin/ctl/virtual_account.py": "c84c61d7551b30ed0d69722ab49010878984220dad8996d472b180897343faf3",
+    "tests/unit/ctl/test_native_risk_policy_binding.py": "c6279daef1dd997f7e940e601bf437ca129f6e13cefeabd8ed51b53e57e0189a",
+    "tests/unit/ctl/test_paper_fee_wiring.py": "9e3b0a8841d0c87adf9a7b88065ef98f14887c82e9cf0235daabf3a74ca7ab7b",
+    "tests/unit/ctl/test_stage_a_wiring.py": "dd2dde0b89c631c083b4a262597bdaddb0774204f060dd8ee1b2039a381f5c1b",
+    "tests/unit/ctl/test_native_guard_policy_binding.py": "a8662862227947b40753500e8c3390cb32791f09658416b4a9a4c6f1af24e0d4"
+  },
+  "observed_repairs": [
+    {
+      "prior": "G2-CALLBACK-1",
+      "source_locations": [
+        1462,
+        1468,
+        1470,
+        1475,
+        1806,
+        1808
+      ],
+      "assessment": "The reader no longer traverses CURRENT binding.links. It reads an exact native owner dictionary after exact string-key scan, recognizes exact tuple/function code, then the caller checks returned cutset tuple shape and actual owner-storage identity before source traversal. A foreign genuine owner cell fails that actual raw-dictionary identity. This source read does not claim arbitrary coordinated FunctionType/closure/private-graph reconstruction isolation."
+    },
+    {
+      "prior": "G2-CALLBACK-2",
+      "source_locations": [
+        1688,
+        1705,
+        1712,
+        1715,
+        1815
+      ],
+      "assessment": "The final method now checks exact Prepared/active/binding/load types and held original header C-slots before reading changed association/activation/payload descendants. Header now also retains original Prepared association/private_payload/token slots. This addresses the two reported nested donor paths at source level, subject to new never-called negative controls."
+    },
+    {
+      "prior": "G2-CALLBACK-3",
+      "source_locations": [
+        1777,
+        1786,
+        1837
+      ],
+      "assessment": "_check_guard_model reads the raw class namespace entry into a local reference, then the original held core inventory establishes identity before that reference is called. Normal descriptor lookup is removed from this early access. No early/late descriptor runtime proof is claimed."
+    }
+  ],
+  "remaining_finding": {
+    "id": "G4-OWNER-ORDER-1",
+    "path": "candidates-v4/src/trader/risk/paper_guard.py",
+    "locations": [
+      1682,
+      1684,
+      1685,
+      1687,
+      1758,
+      1423,
+      1425
+    ],
+    "problem": "_guard_current still dereferences current self._shells.root/dispatch and repository._root before any independent comparison of original owner field values. source_current compares owner_values only at the end of its traversal. A late owner._shells donor can therefore receive .root at line 1684 before the original owner-field identity predicate refuses it; a donated repository has the analogous earlier _root access. Original held core metadata validates classes/functions, not the live owner field values.",
+    "basis": "Source-inferred only; no runtime reproduction by this reviewer. r11_feasibility independently acknowledged that v4 does not contain the early owner-value fix.",
+    "minimum_direction": "Before any nested live owner-field dereference, validate exact cutset/owner-storage shape and compare the original captured owner values through native dictionary identity reads; place this predicate before maps/links traversal in original source_current as well. Preserve the original held core guard and declared arbitrary Python rewrite boundary.",
+    "required_regression": "After genuine financial approval and source association, replace owner._shells and owner._repository separately at the late callback boundary with counter donors; require refusal with donor never called, no publication, and prior winner retained. Retain the three original never-called donor regressions too."
+  },
+  "limitations": {
+    "runtime_for_v4": false,
+    "new_negative_matrix_for_v4_proven": false,
+    "lint_or_typecheck_clearance": false,
+    "source_adoption_clearance": false,
+    "financial_math_or_CAS_changes_authorized": false,
+    "v7_or_v8": "Agent reports later versions with owner preflight; they are not inspected or accepted by this v4 receipt. No clearance transfer."
+  }
+}

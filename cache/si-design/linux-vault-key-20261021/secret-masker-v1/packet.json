@@ -1,0 +1,136 @@
+{
+  "format": 1,
+  "scope": "CACHE ONLY SI3 own Secret/Masker/errors/secret_scan portable foundation",
+  "status": "FOCUSED125_X64_A_B_ARM64_A_B_AND_FINAL_STATICS_GREEN_NOT_ADOPTED_NOT_FULL_SI3",
+  "no_tracked_docs_memory_MANIFEST_git_sync_router_account_mail_action": true,
+  "key_foundation_269d_3484_unchanged": true,
+  "candidate_pins": {
+    "src/trader_safebox/vault/errors.py": "15baeafdd4ea3fde335e3902dd3cb457dd5b663ea21b0ca59ac80e1b9c666a62",
+    "src/trader_safebox/vault/secret_scan.py": "4349f01e4eb533c8c8638f1c76830387d7c603c3785db8ea4dd92dbc9f654134",
+    "src/trader_safebox/vault/secret.py": "9aee3139289811eb273410699ef8c050e6f1d3d1f40e8e61ab3d8d6787cc870b",
+    "src/trader_safebox/vault/scrub.py": "01279e6bda285b8566031065562b89d72e8e5239f8ecdf1499b96b286788ebb3",
+    "tests/safebox/vault/support.py": "6e28e5fcb8791e5bccbc3a2cd9f8bd9a30a7818c9f45d3b714177b9e586e36f7",
+    "tests/safebox/vault/test_secret.py": "1e99a80f5d881e93d90aae94370a7f07518ffe1b2899d77187eb216296987226",
+    "tests/safebox/vault/test_scrub.py": "cef83b0cd6db7c64a5a2795e36a4dcfa836252a8ed38a9cfcc6edd74ffe03da2",
+    "tests/safebox/vault/test_masker_floor.py": "a818031cdfa3e53769b5dee358e161fabfe976b36c9fc41cf04b4fcaecce07be",
+    "tests/safebox/vault/test_secret_scan.py": "291572d0b0da4969177f47e9034c7e0d6545c6e845ef8baf371a0a956d1ae82a"
+  },
+  "implementation": "All4 production modules AST exact to legacy after own namespace/docstrings only. Own package imports only itself/stdlib. Existing bounds8/40/8, exceptions/class hierarchy, Secret lifetime/printing/reveal and Masker representation behavior preserved.",
+  "reuse_proof": "reuse-proof-final.json",
+  "tests": {
+    "cases_each_leg": 125,
+    "configured_hypothesis": {
+      "max_examples": 500,
+      "derandomize": true,
+      "database": null,
+      "deadline": null
+    },
+    "included": "Whole21 Secret test functions;12 portable Masker/Emitter functions;4 portable floor functions;13 scanner/name/depth functions and original independent renderings/leaked_fragments helpers. Parameterization expands to125 runtime cases.",
+    "omitted": "Command-context, KeyManager, config loader/registry integration require old runtime roots. They are not imported or claimed covered; omitted function names are explicit in reuse-proof-final.json.",
+    "canary": "Deterministic unique public synthetic counter value replaces random helper canary only. No production randomness change or actual credential.",
+    "final_format_reuse": "Only test/helper formatting and import order changed after runtime125. All production raw bytes, all test/helper function/class AST and import sets exact; runtime-reuse-final.json avoids redundant unchanged full module execution."
+  },
+  "linux_evidence": {
+    "amd64_run": "runs/run0001/receipt.json",
+    "amd64_image": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+    "final_statics_run": "runs/run0002/receipt.json",
+    "statics": [
+      {
+        "command": [
+          "/opt/venv/bin/ruff",
+          "check",
+          "--no-cache",
+          "--config",
+          "/tmp/source/pyproject.toml",
+          "src/trader_safebox/vault",
+          "tests/safebox/vault"
+        ],
+        "exit": 0,
+        "stderr": "",
+        "stdout": "All checks passed!\n"
+      },
+      {
+        "command": [
+          "/opt/venv/bin/ruff",
+          "format",
+          "--check",
+          "--no-cache",
+          "--config",
+          "/tmp/source/pyproject.toml",
+          "src/trader_safebox/vault",
+          "tests/safebox/vault"
+        ],
+        "exit": 0,
+        "stderr": "",
+        "stdout": "11 files already formatted\n"
+      },
+      {
+        "command": [
+          "/opt/venv/bin/mypy",
+          "--strict",
+          "--config-file",
+          "/tmp/source/pyproject.toml",
+          "--no-incremental",
+          "--cache-dir=/tmp/mypy",
+          "src/trader_safebox/vault",
+          "tests/safebox/vault"
+        ],
+        "exit": 0,
+        "stderr": "",
+        "stdout": "Success: no issues found in 11 source files\n"
+      }
+    ],
+    "arm64_run": "runs/run0003/receipt.json",
+    "arm64_image": "sha256:6be338f89ab4a3dff7328ad516db6cceb970f0dbf5c1e407f4ddb125bf79445e",
+    "arm64_machine": "aarch64",
+    "python": "3.14.8",
+    "network": "none",
+    "UID_GID": "1000:1000",
+    "HOME": "Image default /home/tester; no override",
+    "root_repo_mount": false,
+    "account_mounts": false,
+    "raw_hash_semantics": "Actual subprocess byte streams via write_bytes; receipt hashes match raw bytes."
+  },
+  "preserved_failures": [
+    "Initial preparation AST helper AssertionError before any runtime: independent deep-copy comparator now verifies all complete current AST. Cause of first helper assertion is not asserted; candidate and diagnostic helper retained.",
+    "run0001 staticsRED: import sorting/formatting in newly assembled tests; strictmypy alreadyGREEN; all125 tests pass each A/B. Original source snapshots/raws retained. run0002 finalstatics allGREEN."
+  ],
+  "proposed_exact_later_claim": {
+    "new_paths": [
+      "src/trader_safebox/vault/errors.py",
+      "src/trader_safebox/vault/secret_scan.py",
+      "src/trader_safebox/vault/secret.py",
+      "src/trader_safebox/vault/scrub.py",
+      "tests/safebox/vault/support.py",
+      "tests/safebox/vault/test_secret.py",
+      "tests/safebox/vault/test_scrub.py",
+      "tests/safebox/vault/test_masker_floor.py",
+      "tests/safebox/vault/test_secret_scan.py"
+    ],
+    "shared_existing_or_prior_foundation_dependencies": [
+      "src/trader_safebox/vault/__init__.py",
+      "tests/safebox/vault/__init__.py"
+    ],
+    "MANIFEST": "src/trader_safebox/data/MANIFEST.toml; ordinary FILE rows with candidate pins only after exact source claim/review",
+    "no_new_permission": "No TMP-SB-L6 ignore, frozen invariant edit, new dependency, getpass/ctypes, root shim or source967 change."
+  },
+  "limitations": [
+    "Not the encrypted vault, IO/FD intake, key registration, file format, AEAD, durability, roots, email sender, delivery queue or external heartbeat.",
+    "Masker only knows registered renderings and retains immutable needle strings; Secret wiping is best effort. No arbitrary transformation/caller-memory/caller-traceback isolation guarantee.",
+    "No full authoritative SI3 gate or actual adoption/frozen MANIFEST validation is claimed."
+  ],
+  "next": "Root authorized fresh keyintake-v1 cache prototype combining this immutable source snapshot and key269d; exact documented FIFO/1KiB/always-close/EBADF=>KEY_MISSING/register_with only, preserving both prior candidates.",
+  "evidence_raw_pins": {
+    "reuse-proof-final.json": "815c66db84cacc0b63741dcbc9f056fe32ae8e0988630e73035c9d760f77f5ab",
+    "runtime-reuse-final.json": "be882d63d507c42e6a4597c7592bb1c8d2c4dd9d5910820a20010bc625f2a13a",
+    "runs/run0001/receipt.json": "bd4c4893b67d6faef6fee6627cfec581ce0438cb02748f8bed353c5e3d6067e5",
+    "runs/run0001/statics.stdout.txt": "59438e6d7cdcd5fe14f2e561376e7bf23f8919fb96fbf8331366ccf8cddb4d35",
+    "runs/run0001/pytest-A.stdout.txt": "c6028b9800caa5cb14b8b5235d0edc19e245ee132c0986b76858f887868bcc21",
+    "runs/run0001/pytest-B.stdout.txt": "290b9963e0ebdabd9f2f03f60bfeb72d92f6fbf29c3c1fbea18f050c614e2a9e",
+    "runs/run0002/receipt.json": "44aef3f748a5a5e665a4f759dc0622be3156fa73c23cf1ebd6aa2f6b44c348a0",
+    "runs/run0002/statics.stdout.txt": "4b5f5c63a1dd7bbb0f5986e2b35b7e25749b0490ae45d82736cb0e86198fdb45",
+    "runs/run0003/receipt.json": "a1ba0f836d31c5dd5268e80db5dad1e84f362b3c9dcbc55abff259e4e815029e",
+    "runs/run0003/pytest-A.stdout.txt": "0defb2f547cb84d8bb85cfcf996793055ec78cf58c8bcbfd785c281ea1bf9171",
+    "runs/run0003/pytest-B.stdout.txt": "1f3ae2c73e2111f8270fd59413b1605f3dd447ba6fbb1b1a49bbda924f5d839a"
+  }
+}

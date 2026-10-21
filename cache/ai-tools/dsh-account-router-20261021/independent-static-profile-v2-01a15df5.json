@@ -1,0 +1,81 @@
+{
+  "schema": "independent-dsh-static-profile-v2-review-v1",
+  "reviewer": "/root/fee_source_review",
+  "reviewed_at_utc": "2026-10-21T19:00:34.308227+00:00",
+  "scope": "Read/hash/JSON/AST only of isolated profile overlay and retained --dump-config output. No probe/vendor/Docker execution, download/install, network/account/credential/router access or model call by reviewer.",
+  "prior_receipts_preserved": {
+    "independent-offline-arm64-review-01a15df5.json": "de697245964bd9718f188a2bfc13cca99e2f27167d67619c40b7fc34f84dff3e",
+    "independent-offline-account-addendum-01a15df5.json": "8cc53ad455f1f74a976ab07a3811cf7d166d80cdab0082ea0f4367da92cfdbc9"
+  },
+  "safe_evidence_sha256": {
+    "independent-offline-account-addendum-01a15df5.json": "8cc53ad455f1f74a976ab07a3811cf7d166d80cdab0082ea0f4367da92cfdbc9",
+    "independent-offline-arm64-review-01a15df5.json": "de697245964bd9718f188a2bfc13cca99e2f27167d67619c40b7fc34f84dff3e",
+    "offline-account-profile-probe.json": "6abd4900b1ba9eaee79d8ddeb266aae42513df0592801d843ca9899a659e8bfd",
+    "offline-account-profile-probe-run0002.json": "6e5820757dae1a1514290476ab97e1c8ec83302cfb8a3957bfbf54773626cf33",
+    "offline-account-profile.yml": "f76f46aa3e877d16f2838767aafd39111300400aa879d71d3161f615efe3745c",
+    "probe_account_profile.py": "3075ddd37f2f30a6757d178f08396e3853892c6fda2034da411834bdff46743b",
+    "account-effective-config.stdout.txt": "c956292f2e70088d751e289b9f66c3d47fb8f5869211a4a32f38be49f702f564",
+    "account-effective-config.stderr.txt": "67509eecd4df03fb9cec811ccbb55c0b5749ab5ffc24e5771c9660e553dbc9b1",
+    "account-signed-out.stdout.txt": "3cc43076f598f3458e89b334b816f0fbfc84ae4529fbf8cc8916777ccecee4b3",
+    "account-signed-out.stderr.txt": "e267ce3b5aa87b4476b8fc5a34203b36c97db140b9f796f6131d9e192d28465d",
+    "account-signed-out-run0002.stdout.txt": "cf65930798627cf3658d4c3c950006100c4261e6a9b74027b4dad102bda46da5",
+    "account-signed-out-run0002.stderr.txt": "4cb3cb86be89f118777ca34957aefaf53ebf912c2ab3550bffb958ca57ea6aee",
+    "official-wheel-receipt.json": "6fa959e4dcd4f0d5c45fce1c7d581d0f39ab2053008fee497a9b7bc63b2fa59a",
+    "offline-arm64-smoke.json": "a2b8996ed8e1635e2fdaff6561cf0c3b02c731e378defe69c54ba6909e4ddcde",
+    "prepare_official_runtime.py": "23b2e968091e4d8eb0ec52da2615a74be78087e7415cbea66fe3f27ddd5274d6",
+    "run_offline_smoke.py": "68116d861837d12b6136441f5cc318d14e2edffe18bea027d0c6dbfe94a76c0c",
+    "version.stdout.txt": "c9c5347af624ad7f50340fb7ff825c144b968cd6c8ff74d76d109f384e582e80",
+    "version.stderr.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "headless-help.stdout.txt": "da1f473833d453843b0bbd91c500368f295828f1248bbe2c3db317471a503763",
+    "headless-help.stderr.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "headless-default-config.stdout.txt": "ca0e88efe5d8343cc799339ca239a736dac187c9a022a9c4bca5e7f93355ba37",
+    "headless-default-config.stderr.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "offline-account-profile-v2.yml": "5eb2385c904ed895730a36e18c414a58f5f8ba4559cdc06155666d33859d2681",
+    "probe_final_config.py": "cd2a829dc711128ae319d96c9ceb48c500f2645c27351aedf2225c9a63e5824d",
+    "account-effective-config-v2.stdout.txt": "f3b30d2b40c4b47ecce3ac63b137cd899ecc66526f75060361d7ccea42f419a1",
+    "account-effective-config-v2.stderr.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "account-effective-config-v2-receipt.json": "cc67b89386992c1ad4284ac89b226f1ef169438f090b22b575e4c5bf4347d761"
+  },
+  "profile_delta": "Exactly one id replacement: nonexistent session-title-first-prompt-llm -> actual session-title-llm; all other overlay text exact after newline normalization.",
+  "effective_config_delta": {
+    "same_row_id_set": true,
+    "only_noncomment_row_change": "session-title-llm gained disabled:true",
+    "all_other_rows_exact_after_comment_and_blank_line_normalization": true
+  },
+  "retained_dump": {
+    "exit": 0,
+    "stderr_empty": true,
+    "patch_warning_count": 0,
+    "dumped_tool_prefixed_row_count": 17,
+    "enabled_dumped_tool_prefixed_row_count": 0,
+    "plugin_manager_service_and_tool_disabled": true,
+    "actual_session_title_llm_disabled": true,
+    "credentials_authorization_account_enabled": true,
+    "selected_provider": "deepseek-account",
+    "selected_model": "deepseek-flash",
+    "account_adapter_present": true,
+    "mcp_resources_row_present": true
+  },
+  "source_controls": {
+    "only_action": "--dump-config; no task/account-negative rerun",
+    "platform": "linux/arm64",
+    "network": "none",
+    "rootfs": "read-only",
+    "capabilities": "drop ALL",
+    "no_new_privileges": true,
+    "HOME_changed_by_script": false,
+    "DSH_HOME": "Disposable /tmp/dsh",
+    "mounts": "Only read-only extracted vendor runtime and disposable v2 overlay; no host credentials",
+    "image_identity_boundary": "Tag invoked, not immutable imageID; removed container/environment not retrospectively inspected."
+  },
+  "original_history": "Original first negative remains ENOENT infrastructure failure, successor run0002 remains bounded ACCOUNT_SIGN_IN_REQUIRED with empty final. Those artifacts and both prior independent receipts were preserved unchanged.",
+  "limits": [
+    "Dump retains unevaluated !!js and does not expose a verified final model-facing tool schema.",
+    "Seventeen disabled tool-prefixed rows are static composition evidence only; mcp-resources remains present.",
+    "No authenticated sign-in, model/catalog success, free account grant/amount/expiry or server-enforced free-only billing selector was tested.",
+    "No actual router install, execution, SSH login transport fix or brain integration was tested.",
+    "User permits free account credits/allowance only; no paid balance, topup or API key is authorized."
+  ],
+  "conclusion": "PASS limited static v2 profile correction and exact preserved evidence; no authenticated, zero-tool, free-only or router readiness acceptance.",
+  "safe_evidence_exact_before_after": true
+}

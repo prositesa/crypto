@@ -28,7 +28,9 @@ files=['official-wheel-receipt.json','router-readonly-facts.json',
        'account-signed-out-run0002.stdout.txt','account-signed-out-run0002.stderr.txt',
        'offline-account-profile-v2.yml','account-effective-config-v2.stdout.txt',
        'account-effective-config-v2.stderr.txt','account-effective-config-v2-receipt.json',
-       'independent-offline-arm64-review-01a15df5.json']
+       'independent-offline-arm64-review-01a15df5.json',
+       'independent-offline-account-addendum-01a15df5.json',
+       'independent-static-profile-v2-01a15df5.json']
 report={
  'schema':'dsh-account-router-feasibility-bounded-v1','date':'2026-10-21',
  'user_decision':{'official_account_only':True,'api_key':False,'free_allowance_or_bonus_only':True,
@@ -46,6 +48,7 @@ report={
              'current_installed_directory_names':['agy-1.3.5','codex-0.162.1','copilot-1.0.95','ollama-0.40.3'],
              'historical_direct_successful_model_output':['claude','agy','grok']},
  'unproven':['actual-router dsh executable launch','actual-router account sign-in',
+             'direct sign-in from remote phone portal; this release documents loopback/SSH-forward origins only',
              'user account free eligibility and balance','authenticated model JSON output',
              'restart/login/quota lifecycle','full runtime tool isolation','production brain adapter',
              'current account health for all existing providers'],
@@ -53,7 +56,7 @@ report={
  'actual_authenticated_calls':0,'router_files_changed':False,'provider_credentials_read':False,
  'next':['Stable read-only router access; do not infer cause of timeout.',
          'At the existing provider phase, deploy the pinned official tool through sync deploy into isolated trader-brain/ai-dsh.',
-         'Provide documented narrowly scoped loopback SSH forwarding for human browser sign-in; no password/token copying.',
+         'Provide documented narrowly scoped loopback SSH forwarding on the user device for human browser sign-in; direct remote portal origin is unsupported in this release; do not add a product dependency on the laptop or copy passwords/tokens.',
          'Verify an actual free grant and a vendor-supported free-only consumption route or an account with no paid funds; one minimal call; stop at missing/expired quota.',
          'Validate returned JSON and final tool schemas, cancellation, login loss, quota and resource use before enabling as a brain.'],
  'sources':[
@@ -91,8 +94,11 @@ def handoff(data,nl):
   Original overlay's nonexistent title row warning retained; separate v2 fixes ONLY the
   actual session-title-llm id. Effective v2 dump0/empty stderr,17tool-prefix rows disabled;
   no repeated model task and no full runtime-tool/auxiliary-model isolation claim.
+  Independent signed-out/INFRA addendum8cc53ad4 and separate static-v2 review retained.
   Actual read-only trader-vps facts: aarch64/Debian13/glibc2.41; dsh known binary absent;
   SSH DisableForwarding yes/AllowTcpForwarding no blocks documented loopback-browser login.
+  Direct remote/phone portal sign-in is not supported by this pinned release; the future
+  supported user-device route must not make the product depend on the laptop.
   Later inventory hit85s then banner timeout; cause unknown, no reset/restart or deployment.
   Current opt directories: agy1.3.5,codex0.162.1,copilot1.0.95,ollama0.40.3; direct saved15Oct
   model successes only Claude/agy/Grok. No current account-health assertion for any brain.

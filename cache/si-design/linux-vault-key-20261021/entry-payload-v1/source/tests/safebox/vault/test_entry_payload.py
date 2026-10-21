@@ -505,6 +505,64 @@ def test_no_secret_reveal_api_used(monkeypatch: pytest.MonkeyPatch) -> None:
     assert contents(open_value(keys, NAMESPACE, NAME, result)) == PUBLIC
 
 
+@pytest.mark.parametrize("failure", ["nonce", "crypto"])
+def test_refusal_traceback_own_frames_clear_sensitive_locals(
+    monkeypatch: pytest.MonkeyPatch, failure: str
+) -> None:
+    keys = bundle()
+    callback: Callable[[int], bytes] = nonce
+    if failure == "crypto":
+        keys, _fake = fake_entry(monkeypatch, "raise")
+    else:
+
+        def refuse(_size: int) -> bytes:
+            raise RuntimeError("foreign public canary")
+
+        callback = refuse
+    held = held_snapshot(monkeypatch)
+    value = Secret(PUBLIC)
+    with pytest.raises(VaultUnavailableError) as caught:
+        seal_value(keys, NAMESPACE, NAME, value, callback)
+    own_frames: list[str] = []
+    trace = caught.value.__traceback__
+    while trace is not None:
+        frame = trace.tb_frame
+        if frame.f_code.co_filename == subject.__file__:
+            own_frames.append(frame.f_code.co_name)
+            if frame.f_code.co_name == "seal_value":
+                # Only production frames are inspected: the caller still owns
+                # its Secret, key bundle and the held zeroed snapshot oracle.
+                local = frame.f_locals
+                assert not set(local) & {
+                    "subkeys",
+                    "namespace",
+                    "name",
+                    "value",
+                    "nonce_source",
+                    "error",
+                }
+                for sensitive in (
+                    "snapshot",
+                    "key_id",
+                    "entry_aead",
+                    "aad",
+                    "namespace_bytes",
+                    "name_bytes",
+                    "nonce",
+                    "ciphertext",
+                    "result",
+                ):
+                    assert local[sensitive] is None
+            else:
+                assert frame.f_code.co_name == "_refuse"
+                assert set(frame.f_locals) == {"problem"}
+        trace = trace.tb_next
+    assert own_frames == ["seal_value", "_refuse"]
+    assert_zeroed(held)
+    assert contents(value) == PUBLIC
+    assert_private(caught.value)
+
+
 def test_opaque_output_frozen_slots_and_redaction() -> None:
     value = SealedValue(NONCE, GOLDEN)
     assert [field.name for field in fields(value)] == ["nonce", "sealed"]

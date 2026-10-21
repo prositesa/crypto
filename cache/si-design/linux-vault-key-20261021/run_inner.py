@@ -6,11 +6,17 @@ import json
 import os
 from pathlib import Path
 import platform
+import shutil
 import subprocess
 import sys
 import xml.etree.ElementTree as ET
 
-root = Path('/prototype')
+root = Path('/tmp/source')
+shutil.copytree('/prototype', root)
+for path in root.rglob('*'):
+    path.chmod(0o755 if path.is_dir() else 0o644)
+root.chmod(0o755)
+os.chdir(root)
 src = root / 'src'
 sys.path.insert(0, str(src))
 assert platform.python_version() == '3.14.8'
@@ -33,7 +39,7 @@ if mode == 'pytest':
             for item in session.items:
                 assert Path(item.module.__file__).resolve() == root / 'tests/safebox/vault/test_vault_key.py'
     code = pytest.main([
-        '-c', '/control/pytest.ini', '--confcutdir=/prototype/tests/safebox/vault',
+        '-c', '/control/pytest.ini', '--confcutdir=/tmp/source/tests/safebox/vault',
         '--import-mode=importlib', '-p', 'no:cacheprovider', '-q',
         '--basetemp=/tmp/pytest-' + leg, '--junitxml=' + str(report),
         'tests/safebox/vault/test_vault_key.py',
@@ -48,11 +54,11 @@ if mode == 'pytest':
     print('SI3-KEY-PROTOTYPE-RESULT ' + json.dumps(proof, sort_keys=True))
 else:
     commands = [
-        ['/opt/venv/bin/ruff', 'check', '--no-cache', '--config', '/prototype/pyproject.toml',
+        ['/opt/venv/bin/ruff', 'check', '--no-cache', '--config', str(root / 'pyproject.toml'),
          'src/trader_safebox/vault', 'tests/safebox/vault'],
-        ['/opt/venv/bin/ruff', 'format', '--check', '--no-cache', '--config', '/prototype/pyproject.toml',
+        ['/opt/venv/bin/ruff', 'format', '--check', '--no-cache', '--config', str(root / 'pyproject.toml'),
          'src/trader_safebox/vault', 'tests/safebox/vault'],
-        ['/opt/venv/bin/mypy', '--strict', '--config-file', '/prototype/pyproject.toml',
+        ['/opt/venv/bin/mypy', '--strict', '--config-file', str(root / 'pyproject.toml'),
          '--no-incremental', '--cache-dir=/tmp/mypy',
          'src/trader_safebox/vault', 'tests/safebox/vault'],
     ]

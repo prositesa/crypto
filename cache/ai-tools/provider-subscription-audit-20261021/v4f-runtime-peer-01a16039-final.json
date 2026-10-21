@@ -1,0 +1,166 @@
+{
+  "status": "PASS_LOCAL_STERILE_REAL_ASYNC_LIFECYCLE",
+  "scope": "Independent read-only audit of source58Linux tests, unchanged actual missing-wheel CLI and full official-wheel CLI raw/receipts, plus corrected-publication-target supplemental refusal. Reviewer did not rerun candidate/tests/vendor for this runtime audit.",
+  "pins": {
+    "install_verified_dsh.py": "fe6ef143bb4bc8df9f7eab175fa9b013b73e90b40caa0b6a2440bc0d5420bedf",
+    "test_install_verified_dsh.py": "e5fbb9733fade0e44c0be576da3ee17af70beed2f91907dd90f4eaf7b3a22eda"
+  },
+  "image_id": "sha256:6be338f89ab4a3dff7328ad516db6cceb970f0dbf5c1e407f4ddb125bf79445e",
+  "audited": {
+    "tests": {
+      "receipt": "installer-v4f-tests-receipt.json",
+      "receipt_sha256": "b89820ba64fb7b2fefadefd524ae8871c04d26b0372f8ade6c57dabafd99557e",
+      "raw_hashes_match_receipt": true,
+      "exit": 0
+    },
+    "missing": {
+      "receipt": "installer-v4f-missing-receipt.json",
+      "receipt_sha256": "2bd037f6eb08633694dfb7acf138d13b5861de3690f6541c26830a58f7ca9b91",
+      "raw_hashes_match_receipt": true,
+      "exit": 0
+    },
+    "full": {
+      "receipt": "installer-v4f-full-receipt.json",
+      "receipt_sha256": "51f60cc49fb460b3cd3d7f8c7a89581a57330db4681ec773a3132481c9978a30",
+      "raw_hashes_match_receipt": true,
+      "exit": 0,
+      "seconds": 61.026
+    },
+    "missing-v2": {
+      "receipt": "installer-v4f-missing-v2-receipt.json",
+      "receipt_sha256": "5d331bd372ac1b43d2f5dfafdd0f1a7b7403e40824a32a1b1aa85f11b90fb7fd",
+      "raw_hashes_match_receipt": true,
+      "exit": 0,
+      "seconds": 18.396
+    }
+  },
+  "units": {
+    "passed": 58,
+    "skipped": 0,
+    "empty_stdout": true
+  },
+  "missing_wheel": {
+    "real_unchanged_CLI": true,
+    "terminal": {
+      "error": "FileNotFoundError",
+      "install": null,
+      "install_budget_seconds": 900,
+      "job_id": "6cbc2c8556f94dddb55d23ea5c988b25",
+      "operation": "install",
+      "owner": "verified-dsh-install-job-v1",
+      "phase": "wheel-acquire",
+      "phases": [
+        {
+          "elapsed_seconds": 0.0,
+          "phase": "platform"
+        },
+        {
+          "elapsed_seconds": 0.008,
+          "phase": "wheel-acquire"
+        }
+      ],
+      "source_sha256": "fe6ef143bb4bc8df9f7eab175fa9b013b73e90b40caa0b6a2440bc0d5420bedf",
+      "status": "JOB_FAILED",
+      "verification": null,
+      "verification_budget_seconds": 90,
+      "wheel_sha256": "71ed869e3e9a0e3ea398521730889d2d7e154767834165f1553755818e3f2a78"
+    },
+    "launch_not_success": true,
+    "repeated_start_same_historical_receipt_and_worker_bytes": "Harness asserts exit one, identical terminal dictionary, and identical worker bytes before reporting passed.",
+    "HOME_unchanged": true,
+    "vendor_executed": false
+  },
+  "harnesses": {
+    "run_v4f_validation_01a16039.py": "1e1d34cad7120b349e5c7967b85322f17f3a590252e9a84730c7558bf1b728b7",
+    "offline_v4f_real_job_cli.py": "4d4497e004f3a0d62c25814c795093b9cd7ebc6ad7d24119600b32a4b8632e91"
+  },
+  "harness_review": "Runner uses immutable image ID, Linux ARM64, no network, read-only root/mounts, default HOME, disposable UID1000 home; directly executes fixed test path or exact copied candidate via normal CLI. No monkey patch, source transformation, custom downloader or identity reader in actual lifecycle driver. Full mode alone mounts the public-wheel fixture folder read-only; no user home or credential directory is mounted.",
+  "nonblocking_harness_issue": {
+    "path": "offline_v4f_real_job_cli.py",
+    "finding": "Missing-wheel absence assertion names historical home/ai-runtime/dsh-0.2.1-rc.2 instead of actual home/.local/opt/dsh-0.2.1-rc.2. It is not evidence about the actual prefix.",
+    "impact": "Terminal FileNotFoundError in wheel-acquire with install/verification null independently demonstrates the existing refusal before extraction/publication; terminal and duplicate-start claims remain supported.",
+    "recommendation": "Preserve historical harness/raw; correct actual prefix assertion in a fresh supplemental refusal harness if stronger file-absence evidence is desired.",
+    "resolution": "Original harness/raw preserved; missing-v2 driver differs only by correcting actual prefix absence and adding actual launcher absence; real supplemental refusal passed. No unit/full-job repetition."
+  },
+  "full_run": {
+    "status": "JOB_SUCCEEDED",
+    "outer_seconds": 61.026,
+    "job_id": "6d5bde343071401bad0e4382adbab9cb",
+    "install_seconds": 24.779,
+    "independent_verification_seconds": 18.129,
+    "all20_pinned_resource_files_exact": true,
+    "native_binary_hash_exact": true,
+    "version_stdout_hash_verified_from_expected_bytes": true,
+    "checks_exit_zero_and_empty_stderr": true,
+    "launcher_hashes_match": true,
+    "HOME_unchanged": true,
+    "observations": [
+      {
+        "seconds": 10.8,
+        "status": "JOB_RUNNING"
+      },
+      {
+        "seconds": 19.019,
+        "status": "JOB_RUNNING"
+      },
+      {
+        "seconds": 27.207,
+        "status": "JOB_RUNNING"
+      },
+      {
+        "seconds": 34.772,
+        "status": "JOB_RUNNING"
+      },
+      {
+        "seconds": 42.269,
+        "status": "JOB_RUNNING"
+      },
+      {
+        "seconds": 49.757,
+        "status": "JOB_RUNNING"
+      },
+      {
+        "seconds": 57.228,
+        "status": "JOB_SUCCEEDED"
+      }
+    ]
+  },
+  "not_claimed": [
+    "Router installation",
+    "Account authentication",
+    "Available allowance",
+    "Model success",
+    "Complete R11 gate acceptance"
+  ],
+  "supplemental_missing_v2": {
+    "harness": "offline_v4f_missing_v2_real_job_cli.py",
+    "driver_exact_except_two_absence_assertions": true,
+    "status": "passed",
+    "actual_prefix_and_launcher_absent": true,
+    "duplicate_start_historical_failure_and_worker_bytes_preserved": true,
+    "terminal": {
+      "error": "FileNotFoundError",
+      "install": null,
+      "install_budget_seconds": 900,
+      "job_id": "7af241dea0874ac0a69fa422ce9d4774",
+      "operation": "install",
+      "owner": "verified-dsh-install-job-v1",
+      "phase": "wheel-acquire",
+      "phases": [
+        {
+          "elapsed_seconds": 0.0,
+          "phase": "platform"
+        },
+        {
+          "elapsed_seconds": 0.007,
+          "phase": "wheel-acquire"
+        }
+      ],
+      "source_sha256": "fe6ef143bb4bc8df9f7eab175fa9b013b73e90b40caa0b6a2440bc0d5420bedf",
+      "status": "JOB_FAILED",
+      "verification": null,
+      "verification_budget_seconds": 90,
+      "wheel_sha256": "71ed869e3e9a0e3ea398521730889d2d7e154767834165f1553755818e3f2a78"
+    }
+  }
+}

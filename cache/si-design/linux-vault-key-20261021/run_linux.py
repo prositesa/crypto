@@ -5,6 +5,7 @@ import json
 from pathlib import Path
 import shutil
 import subprocess
+import sys
 import time
 import uuid
 
@@ -32,9 +33,12 @@ pins = {p.relative_to(snapshot).as_posix(): hashlib.sha256(p.read_bytes()).hexdi
 shutil.copyfile(here / 'run_inner.py', run / 'run_inner.py')
 shutil.copyfile(here / 'pytest.ini', run / 'pytest.ini')
 results = []
-for label, arguments, utf8 in [('statics', ['statics'], '1'),
-                               ('pytest-B', ['pytest', 'B'], '1'),
-                               ('pytest-A', ['pytest', 'A'], '0')]:
+jobs = [('statics', ['statics'], '1'),
+        ('pytest-B', ['pytest', 'B'], '1'),
+        ('pytest-A', ['pytest', 'A'], '0')]
+if sys.argv[1:] == ['--statics-only']:
+    jobs = jobs[:1]
+for label, arguments, utf8 in jobs:
     name = 'si3-key-prototype-' + uuid.uuid4().hex[:12]
     argv = ['docker', 'run', '--rm', '--pull=never', '--name', name,
             '--label', 'codex.task=si3-key-prototype-01a16039',

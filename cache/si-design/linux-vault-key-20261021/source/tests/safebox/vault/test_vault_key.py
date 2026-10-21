@@ -6,6 +6,7 @@ import copy
 import hashlib
 import logging
 import pickle
+import secrets
 from array import array
 from pathlib import Path
 from typing import cast
@@ -28,14 +29,14 @@ _ALPHABET = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_"
 
 def _text(body: str = _KEY_BODY, check: str = _CHECK_BODY) -> str:
     # No real key is used; the vector is the public sequence 0..31.
-    return ".".join(("tvk1", body, check))
+    return f"tvk1.{body}.{check}"
 
 
 def _oracle(raw: bytes) -> str:
     encoded = base64.urlsafe_b64encode(raw).decode("ascii").rstrip("=")
     checksum = hashlib.sha256(b"trader-vault/1/check" + raw).digest()[:4]
     check = base64.urlsafe_b64encode(checksum).decode("ascii").rstrip("=")
-    return ".".join(("tvk1", encoded, check))
+    return f"tvk1.{encoded}.{check}"
 
 
 def test_the_documented_independent_known_answer_vector() -> None:
@@ -67,7 +68,7 @@ def test_generate_uses_the_documented_csprng_exact_byte_count(
         calls.append(count)
         return _RAW
 
-    monkeypatch.setattr(vaultkey.secrets, "token_bytes", fake_token_bytes)
+    monkeypatch.setattr(secrets, "token_bytes", fake_token_bytes)
     with VaultKey.generate() as key:
         assert key.render_text() == _text()
     assert calls == [32]
@@ -110,7 +111,7 @@ def test_a_single_character_change_anywhere_is_refused(position: int) -> None:
         VaultKey.parse(changed)
 
 
-@pytest.mark.parametrize("last", ("9", "-", "_"))
+@pytest.mark.parametrize("last", ["9", "-", "_"])
 def test_noncanonical_key_padding_bits_do_not_name_the_same_key(last: str) -> None:
     changed = _KEY_BODY[:-1] + last
     assert base64.urlsafe_b64decode(changed + "=") == _RAW
@@ -122,9 +123,7 @@ def test_noncanonical_key_padding_bits_do_not_name_the_same_key(last: str) -> No
 @pytest.mark.parametrize("last", _ALPHABET[1:16])
 def test_noncanonical_checksum_padding_bits_are_refused(last: str) -> None:
     changed = _CHECK_BODY[:-1] + last
-    assert base64.urlsafe_b64decode(changed + "==") == base64.urlsafe_b64decode(
-        _CHECK_BODY + "=="
-    )
+    assert base64.urlsafe_b64decode(changed + "==") == base64.urlsafe_b64decode(_CHECK_BODY + "==")
     with pytest.raises(VaultKeyMalformedError) as caught:
         VaultKey.parse(_text(check=changed))
     assert caught.value.reason is KeyMalformedReason.CHECK
@@ -162,6 +161,8 @@ def test_parse_refuses_nontext_without_echo(bad: object) -> None:
 
 def test_parse_refuses_string_subclasses_without_calling_their_methods() -> None:
     class HostileText(str):
+        __slots__ = ()
+
         def __len__(self) -> int:
             raise AssertionError("not reached")
 
@@ -182,8 +183,14 @@ def test_the_constructor_copies_mutable_input_without_consuming_it() -> None:
 def test_every_printable_form_is_redacted_and_has_no_instance_dictionary() -> None:
     with VaultKey(_RAW) as key:
         forms = [
-            repr(key), str(key), format(key), format(key, ">200"), f"{key!r}",
-            "%s" % key, "%r" % key, "{}".format(key),
+            repr(key),
+            str(key),
+            format(key),
+            format(key, ">200"),
+            f"{key!r}",
+            "%s" % key,  # noqa: UP031 -- legacy formatting is tested.
+            "%r" % key,  # noqa: UP031 -- legacy formatting is tested.
+            "{}".format(key),  # noqa: UP032 -- legacy formatting is tested.
         ]
         assert forms == ["***"] * len(forms)
         assert repr([key]) == "[***]"
@@ -247,12 +254,12 @@ def test_a_borrowed_view_is_released_when_its_context_exits() -> None:
 @pytest.mark.parametrize("exceptional", [False, True])
 def test_key_context_exit_wipes_on_success_and_failure(exceptional: bool) -> None:
     key = VaultKey(_RAW)
-    try:
+    if exceptional:
+        with pytest.raises(LookupError), key:
+            raise LookupError("synthetic failure")
+    else:
         with key:
-            if exceptional:
-                raise LookupError("synthetic failure")
-    except LookupError:
-        assert exceptional
+            pass
     assert key.is_wiped
     assert key._buffer == bytes(32)
 
@@ -276,7 +283,7 @@ def test_equality_matches_bytes_and_wiped_keys_equal_nothing() -> None:
         assert left.__eq__(object()) is NotImplemented
         same.wipe()
         assert left != same
-        assert same != same
+        assert not same.__eq__(same)
 
 
 def test_malformed_parser_owned_traceback_locals_do_not_retain_the_input() -> None:
@@ -312,11 +319,20 @@ def test_foundation_imports_only_the_closed_stdlib_set_and_has_no_io() -> None:
         if isinstance(node, ast.ImportFrom)
     }
     assert roots == {
-        "base64", "binascii", "hashlib", "hmac", "re", "secrets", "collections",
-        "contextlib", "enum", "typing",
+        "base64",
+        "binascii",
+        "hashlib",
+        "hmac",
+        "re",
+        "secrets",
+        "collections",
+        "contextlib",
+        "enum",
+        "typing",
     }
     called = {
-        node.func.id for node in ast.walk(tree)
+        node.func.id
+        for node in ast.walk(tree)
         if isinstance(node, ast.Call) and isinstance(node.func, ast.Name)
     }
     assert not called & {"open", "print", "exec", "eval", "__import__", "getenv"}

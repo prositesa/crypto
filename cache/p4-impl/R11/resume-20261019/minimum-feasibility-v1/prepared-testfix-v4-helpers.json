@@ -1,0 +1,47 @@
+{
+  "schema": "minimum-v4-test-fixture-repair-cache-helper-preparation-v1",
+  "helpers": [
+    {
+      "preserved_original": "check_actual_v1.py",
+      "new_helper": "check_actual_v2.py",
+      "sha256": "8d0c7c7292cc310cf70f990da263898d7f45c538a978620450d871931c9ee0b3",
+      "replacements": [
+        [
+          "actual-adoption-v1.json",
+          "actual-adoption-v4-testfix.json"
+        ],
+        [
+          "actual-statics-v1",
+          "actual-statics-v2"
+        ]
+      ],
+      "executed": false
+    },
+    {
+      "preserved_original": "freeze_actual.py",
+      "new_helper": "freeze_actual_v2.py",
+      "sha256": "f74d17fee3534de8cd2ea24110599e079e8684542a27ddc6639b78961d17b087",
+      "replacements": [
+        [
+          "actual-adoption-v1.json",
+          "actual-adoption-v4-testfix.json"
+        ]
+      ],
+      "executed": false
+    },
+    {
+      "preserved_original": "audit_focused_root.py",
+      "new_helper": "audit_focused_root_v2.py",
+      "sha256": "c77f5e42f3959da86ec3c8b0f7dfc1cd33fade3cb57cdb74640347a7a16f512f",
+      "replacements": [
+        [
+          "focused-before.json",
+          "focused-before-v2.json"
+        ]
+      ],
+      "executed": false
+    }
+  ],
+  "actual_source_and_test_unmodified": true,
+  "purpose": "Newreceipt/newstaticsdirectory/newfocusfreeze only; keep original source/statics/freeze/audits/raw receipts unchanged. Whole-risk retry after56 and rootrelease."
+}

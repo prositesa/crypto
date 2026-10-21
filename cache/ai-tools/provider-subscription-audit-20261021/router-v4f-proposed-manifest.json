@@ -1,0 +1,336 @@
+{
+ "auto_deploy": true,
+ "entries": [
+  {
+   "after": [
+    "/data/recorder/venv/bin/python",
+    "-I",
+    "/home/trader/kraken_key_check.py",
+    "--selftest"
+   ],
+   "dst": "/home/trader/kraken_key_check.py",
+   "mode": "0644",
+   "name": "kraken_key_check",
+   "restart": null,
+   "src": "cache/okx-check/kraken_key_check.py",
+   "test": {
+    "argv": [
+     "{python}",
+     "-I",
+     "-B",
+     "-m",
+     "unittest",
+     "discover",
+     "-s",
+     "tests",
+     "-t",
+     "."
+    ],
+    "cwd": "cache/okx-check"
+   }
+  },
+  {
+   "name": "restart_venues",
+   "src": "cache/venues/restart-venues.sh",
+   "dst": "/data/archive/restart-venues.sh",
+   "mode": "0755",
+   "test": {
+    "argv": [
+     "{python}",
+     "-I",
+     "../sync-router/docker_unittest.py"
+    ],
+    "cwd": "cache/venues"
+   },
+   "after": [
+    "sh",
+    "-n",
+    "/data/archive/restart-venues.sh"
+   ],
+   "restart": null
+  },
+  {
+   "name": "start_venues",
+   "src": "cache/venues/start-venues.sh",
+   "dst": "/data/archive/start-venues.sh",
+   "mode": "0755",
+   "test": {
+    "argv": [
+     "{python}",
+     "-I",
+     "../sync-router/docker_unittest.py"
+    ],
+    "cwd": "cache/venues"
+   },
+   "after": [
+    "sh",
+    "-n",
+    "/data/archive/start-venues.sh"
+   ],
+   "restart": [
+    "sh",
+    "/data/archive/restart-venues.sh"
+   ]
+  },
+  {
+   "name": "venues_enabled",
+   "src": "cache/venues/venues.enabled",
+   "dst": "/data/archive/venues.enabled",
+   "mode": "0644",
+   "test": {
+    "argv": [
+     "{python}",
+     "-I",
+     "../sync-router/docker_unittest.py"
+    ],
+    "cwd": "cache/venues"
+   },
+   "after": null,
+   "restart": [
+    "sh",
+    "/data/archive/restart-venues.sh"
+   ]
+  },
+  {
+   "name": "venues",
+   "src": "cache/venues/venues.py",
+   "dst": "/data/archive/venues.py",
+   "mode": "0644",
+   "test": {
+    "argv": [
+     "{python}",
+     "-I",
+     "../sync-router/docker_unittest.py"
+    ],
+    "cwd": "cache/venues"
+   },
+   "after": [
+    "/data/recorder/venv/bin/python",
+    "-I",
+    "/data/archive/venues.py",
+    "--selftest"
+   ],
+   "restart": [
+    "sh",
+    "/data/archive/restart-venues.sh"
+   ]
+  },
+  {
+   "name": "restart_recorder",
+   "src": "cache/recorder/restart-recorder.sh",
+   "dst": "/data/recorder/restart-recorder.sh",
+   "mode": "0755",
+   "test": {
+    "argv": [
+     "{python}",
+     "-I",
+     "../sync-router/docker_unittest.py"
+    ],
+    "cwd": "cache/recorder"
+   },
+   "after": [
+    "sh",
+    "-n",
+    "/data/recorder/restart-recorder.sh"
+   ],
+   "restart": null
+  },
+  {
+   "name": "start_recorder",
+   "src": "cache/recorder/start-recorder.sh",
+   "dst": "/data/recorder/start-recorder.sh",
+   "mode": "0755",
+   "test": {
+    "argv": [
+     "{python}",
+     "-I",
+     "../sync-router/docker_unittest.py"
+    ],
+    "cwd": "cache/recorder"
+   },
+   "after": [
+    "sh",
+    "-n",
+    "/data/recorder/start-recorder.sh"
+   ],
+   "restart": [
+    "sh",
+    "/data/recorder/restart-recorder.sh"
+   ]
+  },
+  {
+   "name": "tape_recorder",
+   "src": "cache/recorder/tape_recorder.py",
+   "dst": "/data/recorder/tape_recorder.py",
+   "mode": "0644",
+   "test": {
+    "argv": [
+     "{python}",
+     "-I",
+     "../sync-router/docker_unittest.py"
+    ],
+    "cwd": "cache/recorder"
+   },
+   "after": [
+    "/data/recorder/venv/bin/python",
+    "-I",
+    "/data/recorder/tape_recorder.py",
+    "--selftest"
+   ],
+   "restart": [
+    "sh",
+    "/data/recorder/restart-recorder.sh"
+   ]
+  },
+  {
+   "name": "xv_tops",
+   "src": "cache/recorder/xv_tops.py",
+   "dst": "/data/recorder/xv_tops.py",
+   "mode": "0644",
+   "test": {
+    "argv": [
+     "{python}",
+     "-I",
+     "../sync-router/docker_unittest.py"
+    ],
+    "cwd": "cache/recorder"
+   },
+   "after": [
+    "/data/recorder/venv/bin/python",
+    "-I",
+    "/data/recorder/xv_tops.py",
+    "--selftest"
+   ],
+   "restart": [
+    "sh",
+    "/data/recorder/restart-recorder.sh"
+   ]
+  },
+  {
+   "name": "xv_replay_frames",
+   "src": "cache/recorder/xv_replay_frames.json",
+   "dst": "/data/recorder/xv_replay_frames.json",
+   "mode": "0644",
+   "test": {
+    "argv": [
+     "{python}",
+     "-I",
+     "../sync-router/docker_replay_unittest.py"
+    ],
+    "cwd": "cache/recorder"
+   },
+   "after": [
+    "/data/recorder/venv/bin/python",
+    "-I",
+    "-c",
+    "import hashlib,json,sys; from pathlib import Path; p=Path(sys.argv[1]); assert hashlib.sha256(p.read_bytes()).hexdigest()==sys.argv[2]; b=json.loads(p.read_bytes()); assert b['schema']==2; assert set(b['venues'])=={'binance','bybit','okx','kraken'}; print('SELFTEST: PASS xv_replay_frames SHA256/JSON')",
+    "/data/recorder/xv_replay_frames.json",
+    "00b256ff8626431c1b7fac00c90cef3513b10e6d16d3e31bac5cb7a3ce1e8c7f"
+   ],
+   "restart": null
+  },
+  {
+   "name": "xv_replay",
+   "src": "cache/recorder/xv_replay.py",
+   "dst": "/data/recorder/xv_replay.py",
+   "mode": "0644",
+   "test": {
+    "argv": [
+     "{python}",
+     "-I",
+     "../sync-router/docker_replay_unittest.py"
+    ],
+    "cwd": "cache/recorder"
+   },
+   "after": [
+    "/data/recorder/venv/bin/python",
+    "-I",
+    "/data/recorder/xv_replay.py",
+    "--selftest"
+   ],
+   "restart": null
+  },
+  {
+   "name": "xv_split_replay",
+   "src": "cache/recorder/xv_split_replay.py",
+   "dst": "/data/recorder/xv_split_replay.py",
+   "mode": "0644",
+   "test": {
+    "argv": [
+     "{python}",
+     "-I",
+     "../sync-router/docker_split_replay_unittest.py"
+    ],
+    "cwd": "cache/recorder"
+   },
+   "after": [
+    "/data/recorder/venv/bin/python",
+    "-I",
+    "-B",
+    "/data/recorder/xv_split_replay.py",
+    "--selftest"
+   ],
+   "restart": null
+  },
+  {
+   "name": "dsh_runtime_verified_rc2_wheel",
+   "src": "cache/ai-tools/dsh-account-router-20261021/deepseek_harness_runtime_bin-0.2.1rc2-py3-none-manylinux_2_28_aarch64.whl",
+   "dst": "/home/trader/ai-setup/deepseek_harness_runtime_bin-0.2.1rc2-py3-none-manylinux_2_28_aarch64.whl",
+   "mode": "0644",
+   "test": {
+    "cwd": "cache/ai-tools/provider-subscription-audit-20261021",
+    "argv": [
+     "{python}",
+     "-I",
+     "-S",
+     "-B",
+     "validate_v4f_deploy_inputs_01a16039.py"
+    ]
+   },
+   "after": [
+    "/usr/bin/timeout",
+    "90",
+    "/bin/sh",
+    "-c",
+    "printf '%s  %s\\n' \"$1\" \"$2\" | /usr/bin/sha256sum -c -",
+    "dsh-public-wheel-check",
+    "71ed869e3e9a0e3ea398521730889d2d7e154767834165f1553755818e3f2a78",
+    "/home/trader/ai-setup/deepseek_harness_runtime_bin-0.2.1rc2-py3-none-manylinux_2_28_aarch64.whl"
+   ],
+   "restart": null
+  },
+  {
+   "name": "dsh_runtime_verified_rc2_installer_v4",
+   "src": "cache/ai-tools/provider-subscription-audit-20261021/install_verified_dsh.py",
+   "dst": "/home/trader/ai-setup/install_verified_dsh_v4.py",
+   "mode": "0644",
+   "test": {
+    "cwd": "cache/ai-tools/provider-subscription-audit-20261021",
+    "argv": [
+     "{python}",
+     "-I",
+     "-S",
+     "-B",
+     "validate_v4f_deploy_inputs_01a16039.py"
+    ]
+   },
+   "after": [
+    "/usr/local/bin/python3",
+    "-I",
+    "-S",
+    "-B",
+    "/home/trader/ai-setup/install_verified_dsh_v4.py",
+    "--start-staged-install"
+   ],
+   "restart": null
+  }
+ ],
+ "format": 1,
+ "host": "trader@172.31.0.2",
+ "identity": "~/.ssh/trader_vps_ed25519",
+ "inventory_roots": [
+  "/home/trader",
+  "/data"
+ ],
+ "port": 22
+}

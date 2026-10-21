@@ -1,0 +1,38 @@
+{
+  "schema": "same-r11-minimum-query-focused-root-raw-source-audit-v1",
+  "run": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\linux-gate\\R11-MINIMUM-FEASIBILITY\\run-0001",
+  "head": "54ea5db4ce17b84b04dad1ace275ea90a4469858",
+  "source_freeze_sha256": "47d2d63d7ec4fba917b9886ffd09c415e06bec543fb0a026086884f2f38189c8",
+  "verdict": "RED",
+  "acceptance_eligible": false,
+  "actual_outcomes": {
+    "failed": 1,
+    "passed": 3099
+  },
+  "expected_passes": 3100,
+  "actual_failures": [
+    {
+      "id": "tests/unit/risk/test_engine_feasibility.py::test_direct_cvar_at_minimum_can_repair_a_book_above_budget_without_max_search",
+      "kind": "failed",
+      "fingerprint": "6fe468625ae13fc3f0891466414fb3408aa5fe7bc2c15a39b5a01530a72f94c4",
+      "lines": [
+        "E       pydantic_core._pydantic_core.ValidationError: 1 validation error for RiskLimitSet",
+        "E         Value error, rule 6 of the hard limits: risk.limits.max_risk_per_trade_fraction must not exceed risk.limits.max_portfolio_cvar_fraction [type=value_error, input_value={'max_risk_per_trade_frac...LT: 'REGISTRY_DEFAULT'>}, input_type=dict]",
+        "E           For further information visit https://errors.pydantic.dev/2.13/v/value_error"
+      ]
+    }
+  ],
+  "raw_failure_fingerprint_multiset_exact": true,
+  "raw_sha256": {
+    "pytest-B.log": "2d858cd1b556a9cd4523e0ccb0f329c4015234fc33333c5a9522f1c916a4cd49",
+    "summary.json": "9e8cd0626f8fc46c04c46860badd0fa68f8ce56df27e9d11fca10c139771eb70"
+  },
+  "all967_paths_and_bytes_exact_before_after": true,
+  "same_existing_two_memory_bytes_exact": true,
+  "command": "===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/risk",
+  "deselected": 0,
+  "skips": {},
+  "snapshot_files": 968,
+  "extra_ignored_snapshot_bytes_not_claimed": true,
+  "scope": "All risk unit cases after exact minimum source3/test56 adoption; original full StageA gate retained separately. No full R11 or executable source/admission acceptance."
+}

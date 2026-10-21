@@ -63,20 +63,28 @@ def _check(value: bytes | bytearray | memoryview) -> str:
     return _encode(digest.digest()[:CHECK_BYTES])
 
 
+def _shape(text: str) -> KeyMalformedReason | None:
+    """Validate the fixed shape without performing a coercion or raising."""
+    if len(text) != KEY_TEXT_CHARS:
+        return KeyMalformedReason.LENGTH
+    if not text.startswith(KEY_PREFIX):
+        return KeyMalformedReason.PREFIX
+    encoded, separator, check = text[len(KEY_PREFIX) :].partition(".")
+    if not separator or "." in check:
+        return KeyMalformedReason.CHARSET
+    if len(encoded) != ENCODED_KEY_CHARS or len(check) != ENCODED_CHECK_CHARS:
+        return KeyMalformedReason.LENGTH
+    if _BASE64URL.fullmatch(encoded) is None or _BASE64URL.fullmatch(check) is None:
+        return KeyMalformedReason.CHARSET
+    return None
+
+
 def _decode(text: str) -> tuple[bytearray | None, KeyMalformedReason | None]:
     """Return refusals, so a malformed input frame is absent from its traceback."""
-    if len(text) != KEY_TEXT_CHARS:
-        return None, KeyMalformedReason.LENGTH
-    if not text.startswith(KEY_PREFIX):
-        return None, KeyMalformedReason.PREFIX
-    parts = text[len(KEY_PREFIX) :].split(".")
-    if len(parts) != 2:
-        return None, KeyMalformedReason.CHARSET
-    encoded, check = parts
-    if len(encoded) != ENCODED_KEY_CHARS or len(check) != ENCODED_CHECK_CHARS:
-        return None, KeyMalformedReason.LENGTH
-    if _BASE64URL.fullmatch(encoded) is None or _BASE64URL.fullmatch(check) is None:
-        return None, KeyMalformedReason.CHARSET
+    problem = _shape(text)
+    if problem is not None:
+        return None, problem
+    encoded, _, check = text[len(KEY_PREFIX) :].partition(".")
     try:
         decoded = bytearray(base64.b64decode(encoded + "=", altchars=b"-_", validate=True))
     except binascii.Error:
@@ -97,7 +105,7 @@ class VaultKey:
 
     __slots__ = ("_buffer", "_wiped")
 
-    def __init__(self, value: bytes | bytearray | memoryview) -> None:
+    def __init__(self, value: object) -> None:
         """Copy exactly 32 bytes; no integer, text or implicit conversion is accepted."""
         if not isinstance(value, bytes | bytearray | memoryview):
             del value
@@ -197,7 +205,7 @@ class VaultKey:
     def __reduce__(self) -> NoReturn:
         raise TypeError(_NOT_COPYABLE)
 
-    def __reduce_ex__(self, protocol: int) -> NoReturn:
+    def __reduce_ex__(self, protocol: object) -> NoReturn:
         del protocol
         raise TypeError(_NOT_COPYABLE)
 

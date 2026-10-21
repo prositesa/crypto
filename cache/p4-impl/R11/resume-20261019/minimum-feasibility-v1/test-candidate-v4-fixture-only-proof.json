@@ -1,0 +1,27 @@
+{
+  "schema": "minimum-v4-hard-limit-consistent-fixture-only-ast-proof-v1",
+  "preimage_sha256": "08305dcfc94f62788286e1555b45e1444c9bbbf4be1a7a62f6556771b2e453e1",
+  "candidate": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R11\\resume-20261019\\minimum-feasibility-v1\\test-candidates-v4\\tests\\unit\\risk\\test_engine_feasibility.py",
+  "candidate_sha256": "4c98cddd7b546324a95971f158a5d8b1fbe9e424a7cad16ab108615a87e5f1b3",
+  "changed_definition": [
+    "_hedge_case"
+  ],
+  "all_other_original_definitions_ast_exact": true,
+  "all_assertion_ast_exact": true,
+  "existing_family_case_call_ast_exact": true,
+  "changed_fixture_operands": [
+    "risk.limits.max_risk_per_trade_fraction",
+    "risk.limits.initial_risk_fraction",
+    "risk.limits.probe_risk_fraction"
+  ],
+  "all_three_values": ".00025",
+  "existing_portfolio_cvar_fraction_unchanged": ".00025",
+  "literal_cvar_budget_unchanged": "5/2 USD",
+  "runtime_status": "UNEXECUTED CACHE ONLY; original actual3source/newtest freeze remains",
+  "source3_unchanged": {
+    "src/trader/risk/engine.py": "73ed3390bc04c9dbac6602e1f6d6e5151b46e120871ff9e48369ab94cdc6c2d3",
+    "src/trader_domain/risk_evaluate.py": "8e8976c6832059879ac988cd1ca61a615741660320759edc036c77a12d216a52",
+    "src/trader_domain/risk_verify.py": "7ad35e6ff3fe2f84925247f302fede16ff81559349962662b2e724eb61c1feb2"
+  },
+  "preserved_actual_red": "R11-MINIMUM-FEASIBILITY/run-0001 3099passed/1failed; hard-limit rule6 at fixture construction"
+}

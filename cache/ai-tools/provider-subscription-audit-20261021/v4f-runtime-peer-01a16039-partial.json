@@ -1,0 +1,78 @@
+{
+  "status": "PASS_FIRST_TWO_ACTUAL_RESULTS_FULL_PENDING",
+  "scope": "Read-only independent runtime evidence/harness audit; reviewer did not rerun candidate, tests or vendor.",
+  "pins": {
+    "install_verified_dsh.py": "fe6ef143bb4bc8df9f7eab175fa9b013b73e90b40caa0b6a2440bc0d5420bedf",
+    "test_install_verified_dsh.py": "e5fbb9733fade0e44c0be576da3ee17af70beed2f91907dd90f4eaf7b3a22eda"
+  },
+  "image_id": "sha256:6be338f89ab4a3dff7328ad516db6cceb970f0dbf5c1e407f4ddb125bf79445e",
+  "audited": {
+    "tests": {
+      "receipt": "installer-v4f-tests-receipt.json",
+      "receipt_sha256": "b89820ba64fb7b2fefadefd524ae8871c04d26b0372f8ade6c57dabafd99557e",
+      "raw_hashes_match_receipt": true,
+      "exit": 0
+    },
+    "missing": {
+      "receipt": "installer-v4f-missing-receipt.json",
+      "receipt_sha256": "2bd037f6eb08633694dfb7acf138d13b5861de3690f6541c26830a58f7ca9b91",
+      "raw_hashes_match_receipt": true,
+      "exit": 0
+    }
+  },
+  "units": {
+    "passed": 58,
+    "skipped": 0,
+    "empty_stdout": true
+  },
+  "missing_wheel": {
+    "real_unchanged_CLI": true,
+    "terminal": {
+      "error": "FileNotFoundError",
+      "install": null,
+      "install_budget_seconds": 900,
+      "job_id": "6cbc2c8556f94dddb55d23ea5c988b25",
+      "operation": "install",
+      "owner": "verified-dsh-install-job-v1",
+      "phase": "wheel-acquire",
+      "phases": [
+        {
+          "elapsed_seconds": 0.0,
+          "phase": "platform"
+        },
+        {
+          "elapsed_seconds": 0.008,
+          "phase": "wheel-acquire"
+        }
+      ],
+      "source_sha256": "fe6ef143bb4bc8df9f7eab175fa9b013b73e90b40caa0b6a2440bc0d5420bedf",
+      "status": "JOB_FAILED",
+      "verification": null,
+      "verification_budget_seconds": 90,
+      "wheel_sha256": "71ed869e3e9a0e3ea398521730889d2d7e154767834165f1553755818e3f2a78"
+    },
+    "launch_not_success": true,
+    "repeated_start_same_historical_receipt_and_worker_bytes": "Harness asserts exit one, identical terminal dictionary, and identical worker bytes before reporting passed.",
+    "HOME_unchanged": true,
+    "vendor_executed": false
+  },
+  "harnesses": {
+    "run_v4f_validation_01a16039.py": "1e1d34cad7120b349e5c7967b85322f17f3a590252e9a84730c7558bf1b728b7",
+    "offline_v4f_real_job_cli.py": "4d4497e004f3a0d62c25814c795093b9cd7ebc6ad7d24119600b32a4b8632e91"
+  },
+  "harness_review": "Runner uses immutable image ID, Linux ARM64, no network, read-only root/mounts, default HOME, disposable UID1000 home; directly executes fixed test path or exact copied candidate via normal CLI. No monkey patch, source transformation, custom downloader or identity reader in actual lifecycle driver. Full mode alone mounts the public-wheel fixture folder read-only; no user home or credential directory is mounted.",
+  "nonblocking_harness_issue": {
+    "path": "offline_v4f_real_job_cli.py",
+    "finding": "Missing-wheel absence assertion names historical home/ai-runtime/dsh-0.2.1-rc.2 instead of actual home/.local/opt/dsh-0.2.1-rc.2. It is not evidence about the actual prefix.",
+    "impact": "Terminal FileNotFoundError in wheel-acquire with install/verification null independently demonstrates the existing refusal before extraction/publication; terminal and duplicate-start claims remain supported.",
+    "recommendation": "Preserve historical harness/raw; correct actual prefix assertion in a fresh supplemental refusal harness if stronger file-absence evidence is desired."
+  },
+  "full_run": "Pending final receipt; live JOB_RUNNING is not success.",
+  "not_claimed": [
+    "Router installation",
+    "Account authentication",
+    "Available allowance",
+    "Model success",
+    "Global acceptance from these controls alone"
+  ]
+}

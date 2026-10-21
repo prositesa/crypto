@@ -32,7 +32,7 @@ for epoch, name in (("v1", "dsh-install-job-v1"), ("v5", "dsh-install-job-v5-dia
     directory = SETUP/name
     directory.mkdir(mode=0o700)
     for filename, record in fixture[epoch].items():
-        raw = (json.dumps(record["value"], sort_keys=True, separators=(",", ":"))+"\n").encode()
+        raw = (json.dumps(record["value"], sort_keys=True, allow_nan=False)+"\n").encode()
         assert len(raw) == record["size"] and hashlib.sha256(raw).hexdigest() == record["sha256"]
         path=directory/filename
         path.write_bytes(raw)
@@ -66,6 +66,7 @@ job=SETUP/"dsh-startup-diagnostic-job-v6"
 polls=0
 limit=time.monotonic()+(1005 if MODE == "full" else 50)
 while True:
+    assert not (HOME/".local").exists()
     status=cli("--staged-install-status")
     polls+=1
     if status["value"]["status"] in ("JOB_SUCCEEDED","JOB_FAILED","JOB_START_FAILED"):

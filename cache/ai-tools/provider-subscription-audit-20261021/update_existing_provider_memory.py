@@ -42,6 +42,18 @@ all original manifest bytes. Later exact stat confirmed installer/launcher/prefi
 ABSENT; shell resource read worked0.118s. Exact source readiness with Python3.14.8
 -I -S passed on router; all20 imports independently confirmed stdlib-only. Rearmed
 same source/limits with only -S added; cause of earlier timeouts remains UNPROVED.
+That actual -S deployment reached DeadlineExpired90s/111.43souter and rolledback;
+ownentrywithdrawnagain. Minimal v3 adds FIXED official publicwheel localstagedmode,
+same90s/limits/pins/transaction and safephaseIDs. Sourceb3e939/tests9cbf105 peer52ea;
+all35oldtestASTexact+6newstagedcontrols, actualLinux41/41PASS/no skips. RealstagedCLI
+run1 INFRA incorrect testdefault-homeassert BEFOREvendor retained; run2 onlyharness
+homeassert/tmpfsmount corrected to image/home/tester, HOMEunchanged, actualCLI staged
+install+readbackPASS50.904s/no downloaderinjection/networknone; peerauditfb6154.
+Root v3adoptedexact; restrictedWindows temp setUpINFRA preserved, sameprecopycheck
+withnormalfilesystemPASS41(35+6POSIXskip)1.560s. Twoadditiveentries: installer ready
+check first, official97MBwheel second actual--install-staged, bothlocalarchive/source
+pin+suitechecks; allpriorentries/settings unchanged. Largepublicwheel deliberately
+not sync-state mirrored; pinnedURL/hash/size and recipes/receipts are mirrored.
 STATUS_PLACEHOLDER
 Future isolated trader-brain/perUID adapter, supported user-device login (current router
 forwarding disabled), entitlement/free-only billing, schema/tools/quota/cancellation/

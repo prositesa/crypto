@@ -43,6 +43,13 @@ selected = [
     'router-install-readback-attempt2.json', 'own-autodeploy-withdrawal.json',
     'router-manifest-no-site-rearm.json', 'router-no-site-ready-check.json',
     'router-interpreter-diagnostic.json', 'router-minimal-readiness.json',
+    'adoption-v3-receipt.json', 'independent-installer-review-v3.json',
+    'independent-v3-runtime-result-review.json', 'installer-v3-linux-tests-receipt.json',
+    'installer-v3-linux-tests.stderr.txt', 'installer-v3-offline-real-receipt.json',
+    'installer-v3-offline-real-run2-receipt.json', 'installer-v3-offline-real-run2.stdout.txt',
+    'installer-v3-offline-real-run2.stderr.txt', 'router-staged-two-entry-manifest.json',
+    'staged-selected-deploy-receipt.json', 'staged-selected-deploy.stdout.txt',
+    'validate_staged_deploy_inputs.py',
 ]
 for name in selected:
     local = root / name

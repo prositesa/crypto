@@ -1,0 +1,49 @@
+{
+  "head": "12f47ec5d28930cd9a70e2d556e5ec8485021111",
+  "run": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\linux-gate\\R11-STAGEA-MINIMUM\\run-0001",
+  "source_freeze_sha256": "ee7781d09cf576601634c0b5f044bee22199bad8e96310d669d959106b794afd",
+  "acceptance_eligible": true,
+  "verdict": "GREEN",
+  "findings": [],
+  "details": {
+    "tools": {
+      "mypy_ledger_exact": true,
+      "mypy_errors": 6
+    },
+    "pytest-A": {
+      "outcomes": {
+        "collect": 3,
+        "failed": 5,
+        "passed": 24071,
+        "skipped": 115
+      },
+      "deselected": 0,
+      "all8_raw_failure_fingerprints_and_ids_exact": true,
+      "seconds": 1935.1,
+      "command": "===== pytest-A: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-A.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q"
+    },
+    "pytest-B": {
+      "outcomes": {
+        "collect": 3,
+        "failed": 5,
+        "passed": 24071,
+        "skipped": 115
+      },
+      "deselected": 0,
+      "all8_raw_failure_fingerprints_and_ids_exact": true,
+      "seconds": 1932.4,
+      "command": "===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q"
+    }
+  },
+  "all967_tracked_paths_and_bytes_exact": true,
+  "same_existing_memory2_exact": true,
+  "raw_sha256": {
+    "failures.json": "49cee30965a8faa9a36d28ce617f6d67f37f515520f4f2c6e5342d4fa8495617",
+    "observed-ledger.json": "2bddcba77c40d634631b19be0ed733f8facbd2e22fcab5229d7387fcbaadc85f",
+    "pytest-A.log": "da77fcfe19f58ed7cde9c299872e820980897763538fbeb3f29f48a529ee4146",
+    "pytest-B.log": "c8202f6b7f20f164597228822e4f4e5b5d6e451eaf53f0a97ee3c05b8575a2ad",
+    "summary.json": "a3824dbe6149a32772d7b8eccbb2eae72f0512f45b63e1a11c28244697db9ad2",
+    "tools.log": "0ed07f58282f27baea52d72e711862b8e7db54ea1b8ab179f5bd9e523f17f883"
+  },
+  "scope": "Combined native StageA, loopback batch correction and minimum feasibility source epoch; not full R11, ENTRY, Linux vault/mail or economic acceptance."
+}

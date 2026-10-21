@@ -57,6 +57,31 @@ commit. History stays in git; this file says only what is true now.
 
 ## Now (2026-10-19; Codex laptop sequential continuation; earlier context preserved below)
 
+- 2026-10-21 Codex01a15df5/win-naji, provider recheck / READY FOR SELECTED DEPLOY.
+  User's latest Qwen-versus-Kimi question was independently checked against current
+  official docs and pinned sources: Kimi Code HAS real account/device OAuth (access+
+  refresh tokens, no API-key exchange), including installed2.1.1 auth source; headless
+  stream-json exists. Its guidelines separately exclude personal-subscription unattended
+  automation. Qwen supports headless technically but current new OAuth is discontinued;
+  Token Plan still requires sk-sp API keys. Mistral3.0.1 subscription exchange returns
+  api_key. Do not install these key routes. Claude/Codex/agy/Grok/Copilot keyless account+
+  headless support rechecked; agy consumer FAQ explicitly excludes application wrappers.
+  Do not turn terms findings into false technical negatives or claim general trading
+  permission. Six existing executable clients confirmed by PURE STAT on router; no
+  current account/model-health claim and no existing client removed/upgraded.
+  Frozen installer v2 d8add3ca/tests86dfe6c1 adopted into existing audit cache after
+  independent source CLEAR b21af79b; v1 HOLD/raw preserved. Actual isolated ARM64 Linux
+  suite35/35 PASS/no skips (25.5s outer); actual retained official wheel offline install
+  plus check-installed PASS49.358s, native renameat2 and real vendor version/help used,
+  network none/account mounts none/model calls0. No profile or HOME repointing.
+  Evidence: provider-subscription-audit-20261021/*v2*receipts and source-linked provider
+  receipts; existing research matrix now has a dated current section and preserved old
+  report. NEXT add ONE fully ready tested manifest entry and selected sync deploy;
+  after argv must use --install (not ready-only --self-check), followed by explicit
+  --check-installed readback. Deployment and human login are NOT claimed completed yet.
+  Router SSH120s timeout remains UNKNOWN status until readback; inner installer90s
+  rollback only its owned creations. No forwarding/root/account/model/R11 action.
+
 - 2026-10-21 Codex01a15df5/win-naji, SAME provider audit extended by explicit user request:
   verify official subscription/account + headless claims for Grok Build, Qwen Code
   (Token Plan/Coding Plan), and Mistral Vibe (Le Chat Pro/Team); add only proven routes

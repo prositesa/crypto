@@ -1,0 +1,93 @@
+{
+  "schema": "same-r11-root-stage-a-configured-source-full-gate-RED-audit-v1",
+  "head": "80d20e10204942ec4958613e7b39e5907bbd1a4f",
+  "run": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\linux-gate\\R11-STAGE-A-CONFIG\\run-0002",
+  "verdict": "RED",
+  "acceptance_eligible": false,
+  "novel_failed_node_each_leg": "tests/unit/ctl/test_market_loopback_hub.py::test_the_whole_check_runs_on_the_real_stack_over_loopback_and_leaves_nothing_behind",
+  "source_freeze_sha256": "733207bb761969425817241f1bcb2047aa00e8dfc66091ef491464637092291b",
+  "source_files": 966,
+  "all966_bytes_and_pathset_unchanged": true,
+  "raw_sha256": {
+    "failures.json": "009842a62c6979b712f96a6199f2640d2a28f9080680e10c9b01cdaaccf5e847",
+    "observed-ledger.json": "2b2688a61ea2d2b2b0882bd428449edcebf9fc5f18511c25d6d65db2c0d7c543",
+    "pytest-A.log": "a3c01cbbd2f880717fd8e441f27e8e061a354ea95144220dc37cf4247129a7c7",
+    "pytest-B.log": "00f9e47c8a523979798eacb7731f96aac917c4a7c41bd58b16d167a705849c98",
+    "summary.json": "924064f8a8c208c9f3ff5e1d669feff66ebf916eb129ee6afae8ba8fe0f66a45",
+    "tools.log": "2f11f8e1f5d5ed70f300b937b29d10a60be4e83f01d16d3713e4f0b9cf29ccae"
+  },
+  "leg_audits": {
+    "pytest-A": {
+      "outcomes": {
+        "collect": 3,
+        "failed": 6,
+        "passed": 24012,
+        "skipped": 115
+      },
+      "command": "===== pytest-A: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-A.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q",
+      "all8_original_node_fingerprints_exact": true,
+      "full_raw_traceback_fingerprint_multiset_exact": true,
+      "skips_exact": true,
+      "deselected": 0
+    },
+    "pytest-B": {
+      "outcomes": {
+        "collect": 3,
+        "failed": 6,
+        "passed": 24012,
+        "skipped": 115
+      },
+      "command": "===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q",
+      "all8_original_node_fingerprints_exact": true,
+      "full_raw_traceback_fingerprint_multiset_exact": true,
+      "skips_exact": true,
+      "deselected": 0
+    }
+  },
+  "raw_mypy_errors": [
+    [
+      "src/trader/admin/vault/console.py",
+      "unreachable",
+      "Statement is unreachable"
+    ],
+    [
+      "src/trader/admin/vault/console.py",
+      "name-defined",
+      "Name \"msvcrt\" is not defined"
+    ],
+    [
+      "tests/unit/vault/test_windows_real.py",
+      "unreachable",
+      "Statement is unreachable"
+    ],
+    [
+      "tests/unit/vault/test_windows_real.py",
+      "unused-ignore",
+      "Unused \"type: ignore\" comment"
+    ],
+    [
+      "tests/unit/vault/test_windows_real.py",
+      "unused-ignore",
+      "Unused \"type: ignore\" comment"
+    ],
+    [
+      "tests/unit/vault/test_windows_real.py",
+      "unused-ignore",
+      "Unused \"type: ignore\" comment"
+    ]
+  ],
+  "original_mypy_count": 6,
+  "all_other_tools_exit0": true,
+  "extra_ignored_snapshot_bytes_not_claimed": true,
+  "same_existing_two_memory_bytes_unchanged_since_pre_gate_checkpoint": true,
+  "ledger_raw_local_sha256": "0e2b85488931d7e807baaccea0b5aee5a41385072fa241c0f6e15efbd2ef59aa",
+  "ledger_remote_newline_proof_separate": true,
+  "source_freeze_order": {
+    "host_launch_waited_for_freeze_terminal_exit0": true,
+    "freeze_completed_mtime_ns": 1792595114131035300,
+    "all_three_inner_snapshot_starts_after_completed_freeze": true,
+    "all966_bytes_and_only_HF_delta_from_focused_freeze_proven": true
+  },
+  "raw_fingerprint_scope": "Root checks full raw E-line hash multiset; independent auditor ties each full traceback to its exact node.",
+  "component_only": "Native StageA consumes guarded configured source before/after derivation; not fullR11/69/P01-P18/ENTRY/durability/economic acceptance"
+}

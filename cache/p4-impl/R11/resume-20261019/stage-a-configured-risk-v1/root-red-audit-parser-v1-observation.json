@@ -1,0 +1,7 @@
+{
+  "schema": "root-raw-audit-parser-correction-v1",
+  "initial_auditor_sha256": "f59df296770497de96e921455f164d25b3992829a482c9d3722fdf07899877e1",
+  "initial_invocation": "failed before receipt at raw fingerprint multiset assertion; actual source/gate/ledger untouched",
+  "cause": "pytest uses a single underscore either side for the long new loopback test header; initial root regex required4 and merged it into prior architecture block",
+  "correction": "Recognize observed pytest heading lines starting underscore plus ASCII letter; nested underscore-space traceback separators excluded. No expected fingerprint regeneration, test rerun or waiver."
+}

@@ -456,6 +456,19 @@
       "expression": "list(product(FLAGS, FLAGS, FLAGS))"
     }
   ],
+  "nonliteral_count_dependency_pins_unchanged": {
+    "src/trader_domain/risk_inputs.py": "0b5e2830522bff71186a935764773d39ad2736218f3c3e885d69a40066284bcb",
+    "src/trader_domain/risk_codes.py": "91dc0a6ba7b930a4439284601d765784c129d77bd43561fa43f066115f7ead9f",
+    "src/trader_domain/risk_intent.py": "e68b736ea0afe48e5f0c3f187690608582021dbbd807579daea2e721e155b2f7",
+    "src/trader_domain/risk_limits.py": "67ffd669c24d352152420513623a8b2ff74fc5a54d23ab6b6ad69f562e8a83d7",
+    "src/trader_domain/contract_family.py": "6f920a9a4d0e296a0e27cf690de972c36b547a6500a85abaf0f3703795866e8c",
+    "src/trader_domain/venues.py": "99bd0d70d436f4f3e3cc14ad3a078113e4c31cd93eca7efe8ebb947307beb0cc",
+    "src/trader_domain/market_source.py": "877df310602574f7644753b92c93a0ecd8d59974e72ae169107d46c9a9d06f9a",
+    "src/trader_domain/risk_money.py": "566c2a0559d8a98b383cf0ae3e8da2726c2af0e366ed9aa19afefe799109a832",
+    "src/trader/config/keys.py": "5f01a4b467798ba4a997120c76cb1d65e606b4002a62442e3983ffcf5c7f630d",
+    "tests/unit/brain/test_ids.py": "5f58b9a10133d7b39e2575d5e744f125f26d6f27d20e103a5a926f93b2dcc7bd"
+  },
+  "nonliteral_review": "All45 expressions are in byte-unchanged risk test modules. Local tuple/dict/golden domains stay identical; enum/registry domains come from the listed byte-unchanged sources. The only dataclass field enumeration is MarketSourceFrame, whose defining domain source is unchanged. No EvaluationPolicy field enumeration appears in a parametrization expression. External brain golden constants defining fixed tuple members are also pinned unchanged.",
   "derivation": "2980 passed +1 known failed =2981 old whole-risk cases; +38 engine_app +25 paper_fee_model =3044 current expected; +56 exact frozen minimum candidate =3100 future expected.",
   "expected_current_whole_risk_cases": 3044,
   "expected_future_whole_risk_cases_after_exact_minimum56_adoption": 3100,

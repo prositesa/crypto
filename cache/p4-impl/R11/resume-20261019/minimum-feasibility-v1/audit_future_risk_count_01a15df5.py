@@ -166,6 +166,17 @@ def main():
                 value = dec.args[1]
                 if not isinstance(value, (ast.List, ast.Tuple)):
                     nonliteral.append({"file": name, "test": node.name, "expression": ast.unparse(value)})
+    nonliteral_dependencies = (
+        "src/trader_domain/risk_inputs.py", "src/trader_domain/risk_codes.py",
+        "src/trader_domain/risk_intent.py", "src/trader_domain/risk_limits.py",
+        "src/trader_domain/contract_family.py", "src/trader_domain/venues.py",
+        "src/trader_domain/market_source.py", "src/trader_domain/risk_money.py",
+        "src/trader/config/keys.py", "tests/unit/brain/test_ids.py",
+    )
+    assert all(anchor["pins"][name] == current["pins"][name] for name in nonliteral_dependencies)
+    assert all(sha((ROOT / name).read_bytes()) == current["pins"][name] for name in nonliteral_dependencies)
+    assert all(anchor["pins"][item["file"]] == current["pins"][item["file"]] for item in nonliteral)
+    assert not any("EvaluationPolicy" in item["expression"] for item in nonliteral)
 
     expected_current = old_report["outcomes"]["passed"] + old_report["outcomes"]["failed"] + sum(row["literal_parametrized_cases"] for row in added.values())
     expected_future = expected_current + candidate["literal_parametrized_cases"]
@@ -185,6 +196,8 @@ def main():
         "candidate_minimum": {"path": str(candidate_path.relative_to(ROOT)).replace("\\", "/"), "sha256": sha(candidate_bytes), **candidate, "not_adopted": True},
         "completed_global_summaries_crosscheck": completed,
         "existing_nonliteral_parametrize_expressions_static_only": nonliteral,
+        "nonliteral_count_dependency_pins_unchanged": {name: current["pins"][name] for name in nonliteral_dependencies},
+        "nonliteral_review": "All45 expressions are in byte-unchanged risk test modules. Local tuple/dict/golden domains stay identical; enum/registry domains come from the listed byte-unchanged sources. The only dataclass field enumeration is MarketSourceFrame, whose defining domain source is unchanged. No EvaluationPolicy field enumeration appears in a parametrization expression. External brain golden constants defining fixed tuple members are also pinned unchanged.",
         "derivation": "2980 passed +1 known failed =2981 old whole-risk cases; +38 engine_app +25 paper_fee_model =3044 current expected; +56 exact frozen minimum candidate =3100 future expected.",
         "expected_current_whole_risk_cases": expected_current,
         "expected_future_whole_risk_cases_after_exact_minimum56_adoption": expected_future,

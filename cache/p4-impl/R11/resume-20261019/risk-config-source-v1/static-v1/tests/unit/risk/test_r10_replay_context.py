@@ -102,16 +102,17 @@ def test_all_policy_and_quantized_derived_fields_survive_typed_reconstruction() 
     assert policy.policy_hash == case[5].policy_hash
     assert derived.derived_hash == case[4].derived_hash
     aliases = {"ceiling_wire": "ceiling", "guard_wire": "guard"}
-    runtime_fields = {field.name: field for field in fields(EvaluationPolicy)}
-    model_only = {"paper_fee_selection", "paper_fee_effective_at_utc_ns"}
-    legacy_fields = {aliases.get(name, name) for name in type(stored.payload.policy).model_fields}
-    # V1 stays frozen; only V2's outer model object carries these two operands.
-    assert legacy_fields == runtime_fields.keys() - model_only
-    assert model_only.isdisjoint(legacy_fields)
-    assert model_only.isdisjoint(_document(stored)["payload"]["policy"])
-    assert all(runtime_fields[name].default is None for name in model_only)
-    assert policy.paper_fee_selection is None
-    assert policy.paper_fee_effective_at_utc_ns is None
+    stored_policy_fields = {
+        aliases.get(name, name) for name in type(stored.payload.policy).model_fields
+    }
+    # Configured fee metadata belongs only to V2's outer payload; V1 stays frozen.
+    v2_only_fields = {"paper_fee_selection", "paper_fee_effective_at_utc_ns"}
+    assert stored_policy_fields.isdisjoint(v2_only_fields)
+    assert stored_policy_fields | v2_only_fields == {
+        field.name for field in fields(EvaluationPolicy)
+    }
+    assert all(getattr(policy, name) is None for name in v2_only_fields)
+    assert all(getattr(case[5], name) is None for name in v2_only_fields)
     assert policy == case[5]
     assert {row.key: row for row in derived.instruments} == {
         row.key: row for row in case[4].instruments

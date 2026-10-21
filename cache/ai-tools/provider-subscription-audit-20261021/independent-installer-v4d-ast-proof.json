@@ -1,0 +1,75 @@
+{
+  "scope": "Hash and AST only; no candidate import, runtime, tests or router contact",
+  "pins": {
+    "candidates-v3/install_verified_dsh.py": {
+      "sha256": "b3e9398aa56b954a2d7563c6061f1c576f4f10618c75e385342dd5166b9079fa",
+      "size": 27332
+    },
+    "candidates-v3/test_install_verified_dsh.py": {
+      "sha256": "9cbf105ca107b86742ea9acf86c5a3debb81e4da46637b64d50bf8f205aec6f2",
+      "size": 28616
+    },
+    "candidates-v4/install_verified_dsh.py": {
+      "sha256": "9a205d9a028c8b427270244117a35dd9767c0246d967a92aa20f9036c1f057eb",
+      "size": 40882
+    },
+    "candidates-v4/test_install_verified_dsh.py": {
+      "sha256": "88fbc0d8a172ca6287aa0f7026137242d93925cfcc5c66a48c3d06846c6f8ede",
+      "size": 37484
+    },
+    "candidates-v4b/install_verified_dsh.py": {
+      "sha256": "48431cf38f44595aa3973aac819e4014d7040cd1dadbb2fb694fb8a90ab799a1",
+      "size": 41131
+    },
+    "candidates-v4b/test_install_verified_dsh.py": {
+      "sha256": "e0822e8cb1e4d58eb68f9cbb3c839e22741f1b64f2248284e8d58950c1db7857",
+      "size": 39264
+    },
+    "candidates-v4c/install_verified_dsh.py": {
+      "sha256": "48431cf38f44595aa3973aac819e4014d7040cd1dadbb2fb694fb8a90ab799a1",
+      "size": 41131
+    },
+    "candidates-v4c/test_install_verified_dsh.py": {
+      "sha256": "38413feaaa785e183691e4d0020ce612c0b8a61b81f81c311f1d101f80438951",
+      "size": 39363
+    },
+    "candidates-v4d/install_verified_dsh.py": {
+      "sha256": "720c6c31fb07131bbada7b5b75c0d77b080bd4f452bdd6e752b9d24e615a08cf",
+      "size": 41733
+    },
+    "candidates-v4d/test_install_verified_dsh.py": {
+      "sha256": "07aa103fe33daf6d55690bcd3be75c5ea569d235ee1e1702d039046921b7586b",
+      "size": 43005
+    }
+  },
+  "entire_source_ast_equals_v4c_after_only_new_lock_helper_removal_and_one_worker_lock_call_restore": true,
+  "entire_test_ast_equals_v4c_after_only_three_named_new_controls_and_exact_contextlib_threading_import_removal": true,
+  "prior_test_and_helper_comparison": {
+    "candidates-v3": {
+      "definitions_compared": 53,
+      "differences": []
+    },
+    "candidates-v4": {
+      "definitions_compared": 70,
+      "differences": []
+    },
+    "candidates-v4b": {
+      "definitions_compared": 72,
+      "differences": [
+        "AsyncJobTests.test_repeated_start_cli_preserves_historical_worker_diagnostics"
+      ]
+    },
+    "candidates-v4c": {
+      "definitions_compared": 72,
+      "differences": []
+    }
+  },
+  "final_test_cases": 56,
+  "new_tests": [
+    "test_blocking_io_error_inside_install_is_terminal_and_not_retried",
+    "test_real_status_lock_contention_waits_then_installs_and_checks_exactly_once",
+    "test_worker_status_contention_wait_has_fixed_five_second_bound"
+  ],
+  "audit_preparation_note": "Initial AST normalization attempt assumed only a new threading import and stopped at the whole-test comparison. Actual source diff showed an additional contextlib import used by the new real-lock test. This proof removes exactly those two named new imports, with no candidate/source edit or test execution.",
+  "all_ten_candidate_files_unchanged_after_review": true
+}

@@ -1,0 +1,61 @@
+{
+  "schema": "same-r11-exact-source-run-audit-v1",
+  "before": "focused-before.json",
+  "run": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\linux-gate\\R11-MAPPED-ECONOMICS\\run-0002",
+  "trackedFiles": 961,
+  "allPinnedBytesUnchanged": true,
+  "snapshotExtraFilesNotByteClaimed": true,
+  "head": "d3caddced16a4d182a00a42a2ac0a0290a4ed963",
+  "rawSha256": {
+    "pytest-B.log": "f1b83656c5dc5f76e03b172f3109037f433b60760a46c3133d65f9cfc0b31924",
+    "summary.json": "6c75453734ca4cf860f28e3c71c32407bdadb2582329fd594643eff3cb32e28d"
+  },
+  "verdict": "RED",
+  "findings": [
+    "step pytest-B failed with exit 1",
+    "failed: tests/unit/risk/test_verify_independence.py::test_coin_wallet_k_consumes_account_headroom_without_reducing_trade_budget"
+  ],
+  "steps": {
+    "snapshot": {
+      "exit": 0,
+      "seconds": 9.4,
+      "tail": "{\"files\": 962, \"directories\": 114, \"skipped\": 0}",
+      "files": 962,
+      "directories": 114,
+      "skipped": 0
+    },
+    "install": {
+      "exit": 0,
+      "seconds": 2.5,
+      "tail": ""
+    },
+    "pytest-B": {
+      "exit": 1,
+      "seconds": 190.6,
+      "tail": "",
+      "report": {
+        "exit_status": 1,
+        "outcomes": {
+          "failed": 1,
+          "passed": 2980
+        },
+        "deselected": 0,
+        "failures": [
+          {
+            "id": "tests/unit/risk/test_verify_independence.py::test_coin_wallet_k_consumes_account_headroom_without_reducing_trade_budget",
+            "kind": "failed",
+            "fingerprint": "f464245b5f91c12be062f53e2181d608b0f7cb99b5be0cb5e89e2758a87cf408",
+            "lines": [
+              "E           pydantic_core._pydantic_core.ValidationError: 1 validation error for GateAnswer",
+              "E           verdict",
+              "E             Value error, the verdict retains every raw gate refusal; an approval requires open raw gates [type=value_error, input_value=RiskVerdict(intent_id='ti...plicit HUMAN policy)'))), input_type=RiskVerdict]",
+              "E               For further information visit https://errors.pydantic.dev/2.13/v/value_error"
+            ]
+          }
+        ],
+        "skips": {}
+      }
+    }
+  },
+  "ledgerSha256": "0e2b85488931d7e807baaccea0b5aee5a41385072fa241c0f6e15efbd2ef59aa"
+}

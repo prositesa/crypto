@@ -17,7 +17,8 @@ assert actual_paths == set(before['pins'])
 changed = [p for p, sha in before['pins'].items() if hashlib.sha256((root/p).read_bytes()).hexdigest() != sha]
 assert not changed, changed
 summary = json.loads((run/'summary.json').read_text())
-assert summary['verdict'] == 'GREEN', summary['findings']
+expected_verdict = sys.argv[4] if len(sys.argv) > 4 else 'GREEN'
+assert summary['verdict'] == expected_verdict, summary['findings']
 assert summary['head'] == before['head']
 raws = {p.name: hashlib.sha256(p.read_bytes()).hexdigest() for p in run.iterdir() if p.is_file()}
 receipt = {'schema':'same-r11-exact-source-run-audit-v1', 'before':sys.argv[1],

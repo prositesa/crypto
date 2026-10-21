@@ -1,0 +1,48 @@
+{
+  "schema": "existing-gate-runner-input-reader-source-plan-v1",
+  "createdUtc": "2026-10-21T01:27:20.683Z",
+  "helper": {
+    "path": ".cache/p4-impl/R11/resume-20261019/guard-fullgate-runner-input-read-v1/read_runner_inputs.py",
+    "bytes": 7928,
+    "sha256": "906426c61bb2d91274eaaf4437b79e01a94ff55bb0f6e03ec446f297f7e909f6"
+  },
+  "staticAudit": {
+    "host_ast_valid": true,
+    "inner_ast_valid": true,
+    "inner_imports": [
+      "hashlib"
+    ],
+    "inner_no_write_or_inventory_attributes": true,
+    "literal_null_and_newline_valid": true
+  },
+  "execution": {
+    "performed": false,
+    "executable": "C:/Python314/python.exe",
+    "argv": [
+      "-I",
+      ".cache/p4-impl/R11/resume-20261019/guard-fullgate-runner-input-read-v1/read_runner_inputs.py",
+      "--output",
+      "C:/Users/NSDAA/CRYPTO/.cache/p4-impl/R11/resume-20261019/guard-fullgate-runner-input-read-v1/actual-readback-v1.json"
+    ],
+    "needsParentElevatedDocker": true
+  },
+  "freeze": {
+    "path": ".cache/p4-impl/R11/resume-20261019/guard-combined-final-fullgate-running-freeze-v1.json",
+    "sha256": "7df74873fbb68596000d859a9b60cf7d4c0d004fe3d017b3fb8b85fb346a4ade",
+    "timing": "Captured during early gate run0006, not before launch. Initial prelaunch freeze assertion stopped while origin/main still awaited normal sync; root tool orchestration nevertheless launched gate. Sync subsequently completed push with integratednothing/WIP0, no source writes occurred since commit. Do not label this prelaunch freeze."
+  },
+  "boundedSourceFindings": [
+    "scripts/linux_gate.py:snapshot only writes file/directory counts, not a per-file hash manifest.",
+    "Exact original source mount is readonly /src; regular files copied into container-owned /work.",
+    "Known exact slot names0..2 and gate label/step identify only existing current gate containers.",
+    "The helper does not create/kill/stop/remove containers or run product code/tests. It reads948 explicit files; it never enumerates container files.",
+    "Host evidence is an exclusively created cache receipt. Docker Environment is neither requested nor recorded."
+  ],
+  "limitations": [
+    "Default Docker inspect attempt was permission denied on dockerDesktopLinuxEngine; no escalation/retry/exec was attempted by this subagent.",
+    "Already removed tools container cannot be recovered; actual tools snapshot hash equality remains unproven if it is absent.",
+    "Reading /work while running proves those currently stored bytes at observation time, not a retroactive prelaunch hash manifest or immutability since snapshot creation.",
+    "The948 freeze covers tracked paths; runner snapshot count949 includes one additional copied regular file outside this specific map. No all949-byte claim.",
+    "No final gate outcome/wholeR11/ENTRY acceptance is inferred."
+  ]
+}

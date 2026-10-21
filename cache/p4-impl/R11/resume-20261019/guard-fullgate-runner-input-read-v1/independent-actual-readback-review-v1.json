@@ -1,0 +1,85 @@
+{
+  "schema": "existing-runner-input-independent-raw-review-v1",
+  "createdUtc": "2026-10-21T01:28:14.715Z",
+  "verdict": "CLEAR_FOR_TWO_EXISTING_PYTEST_SNAPSHOTS_ONLY",
+  "helper": {
+    "path": ".cache/p4-impl/R11/resume-20261019/guard-fullgate-runner-input-read-v1/read_runner_inputs.py",
+    "bytes": 7928,
+    "sha256": "906426c61bb2d91274eaaf4437b79e01a94ff55bb0f6e03ec446f297f7e909f6"
+  },
+  "actualReceipt": {
+    "path": ".cache/p4-impl/R11/resume-20261019/guard-fullgate-runner-input-read-v1/actual-readback-v1.json",
+    "bytes": 5467,
+    "sha256": "9ba05c4cb5cb8b10a5165287d150b47f3a6006c63a5e569caa2c1c50203c7009"
+  },
+  "freeze": {
+    "path": ".cache/p4-impl/R11/resume-20261019/guard-combined-final-fullgate-running-freeze-v1.json",
+    "bytes": 152046,
+    "sha256": "7df74873fbb68596000d859a9b60cf7d4c0d004fe3d017b3fb8b85fb346a4ade",
+    "head": "dc7ac66c24f1238d181e81b265cd06bfb667ed39",
+    "originMain": "dc7ac66c24f1238d181e81b265cd06bfb667ed39",
+    "count": 948,
+    "at": "2026-10-21T01:21:49.120Z",
+    "prelaunch": false
+  },
+  "checks": {
+    "actualReceiptStatusMatches": true,
+    "helperBytesExactReviewed": true,
+    "expectedCombinedHashIndependentlyRecomputed": "4457e55e1ce796773bb4604932cba32db36a274a564b434362ca1d474efb1729",
+    "actualCurrentHostCleanCommitted948CheckedByPinnedHelper": true,
+    "bothLegsAndUniqueIDs": true,
+    "exactOriginalFullGateCommands": true,
+    "exactLabelReadonlyCanonicalSourceMounts": true,
+    "sameContainerMetadataBeforeAfterAssertedByPinnedHelper": true
+  },
+  "containers": [
+    {
+      "step": "pytest-A",
+      "id": "ec95d811fa89e6b4d82500a51f84fa22a7b143a4ef49927cdbe0a93eec0e4ec8",
+      "name": "/trader-linux-slot-2",
+      "startedAt": "2026-10-21T01:20:43.150771457Z",
+      "readCount": 948,
+      "combinedSha256": "4457e55e1ce796773bb4604932cba32db36a274a564b434362ca1d474efb1729",
+      "canonicalSourceReadOnly": true,
+      "workContainerOwned": true
+    },
+    {
+      "step": "pytest-B",
+      "id": "4f54fc5fd734c3c0eb8927a2de61a4e7c32b09fd6952eb7906d69956616309ea",
+      "name": "/trader-linux-slot-0",
+      "startedAt": "2026-10-21T01:20:42.495017102Z",
+      "readCount": 948,
+      "combinedSha256": "4457e55e1ce796773bb4604932cba32db36a274a564b434362ca1d474efb1729",
+      "canonicalSourceReadOnly": true,
+      "workContainerOwned": true
+    }
+  ],
+  "coverage": {
+    "availableSnapshotsExact": 2,
+    "missingSteps": [
+      "tools"
+    ],
+    "allThreeRunnerSnapshotsProven": false,
+    "totalTrackedPathsPerAvailableSnapshot": 948
+  },
+  "timing": {
+    "gateContainerStartsBeforePoststartFreeze": true,
+    "observationStartedAt": "2026-10-21T01:26:49.174326+00:00",
+    "observationFinishedAt": "2026-10-21T01:26:50.859399+00:00",
+    "freezeTimingRetained": "Captured during early gate run0006, not before launch. Initial prelaunch freeze assertion stopped while origin/main still awaited normal sync; root tool orchestration nevertheless launched gate. Sync subsequently completed push with integratednothing/WIP0, no source writes occurred since commit. Do not label this prelaunch freeze."
+  },
+  "limits": [
+    "No prelaunch hash manifest exists;7df was captured after launch and is explicitly labelled so.",
+    "This verifies currently stored /work948 bytes in the two still-running original leg containers at the observation time, not an immutable historical trace since snapshot creation.",
+    "The already removed tools container is not recovered/proven by this readback; its raw tool log/counts do not substitute for a per-file hash manifest.",
+    "No claim covers the additional949th regular snapshot file outside the948 tracked map.",
+    "Final gate verdict, wholeR11 and ENTRY acceptance are not inferred."
+  ],
+  "activity": {
+    "subagentDockerExecution": false,
+    "productImports": false,
+    "tests": false,
+    "sharedOrSourceWrites": false,
+    "cacheReviewOnly": true
+  }
+}

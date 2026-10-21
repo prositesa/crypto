@@ -1,0 +1,149 @@
+{
+  "schema": "existing-gate-runner-input-read-v1",
+  "startedAt": "2026-10-21T01:26:49.174326+00:00",
+  "label": "USER-RISK-DISSENT",
+  "run": "run-0006",
+  "head": "dc7ac66c24f1238d181e81b265cd06bfb667ed39",
+  "containers": [
+    {
+      "metadata": {
+        "id": "ec95d811fa89e6b4d82500a51f84fa22a7b143a4ef49927cdbe0a93eec0e4ec8",
+        "name": "/trader-linux-slot-2",
+        "labels": {
+          "trader.linux-gate": "1",
+          "trader.linux-gate.key": "c4c2f8cdce5c",
+          "trader.linux-gate.label": "USER-RISK-DISSENT",
+          "trader.linux-gate.step": "pytest-A"
+        },
+        "command": [
+          "/opt/venv/bin/python",
+          "-I",
+          "/src/scripts/linux_gate.py",
+          "inner",
+          "--leg=A",
+          "pytest",
+          "--"
+        ],
+        "status": "running",
+        "startedAt": "2026-10-21T01:20:43.150771457Z",
+        "mounts": [
+          {
+            "Destination": "/scratch",
+            "Driver": "local",
+            "Mode": "z",
+            "Name": "ddd707b6aee55705d0d8dc44719e76e034bd69f256604693234925e91941b901",
+            "Propagation": "",
+            "RW": true,
+            "Source": "/var/lib/docker/volumes/ddd707b6aee55705d0d8dc44719e76e034bd69f256604693234925e91941b901/_data",
+            "Type": "volume"
+          },
+          {
+            "Destination": "/src",
+            "Mode": "",
+            "Propagation": "rprivate",
+            "RW": false,
+            "Source": "C:\\Users\\NSDAA\\CRYPTO",
+            "Type": "bind"
+          },
+          {
+            "Destination": "/work/.cache/hypothesis",
+            "Driver": "local",
+            "Mode": "z",
+            "Name": "trader-linux-hyp-A",
+            "Propagation": "",
+            "RW": true,
+            "Source": "/var/lib/docker/volumes/trader-linux-hyp-A/_data",
+            "Type": "volume"
+          }
+        ]
+      },
+      "readback": {
+        "actualCombinedSha256": "4457e55e1ce796773bb4604932cba32db36a274a564b434362ca1d474efb1729",
+        "allExact": true,
+        "expectedCombinedSha256": "4457e55e1ce796773bb4604932cba32db36a274a564b434362ca1d474efb1729",
+        "expectedCount": 948,
+        "mismatches": [],
+        "readCount": 948
+      },
+      "sameContainerMetadataBeforeAfter": true
+    },
+    {
+      "metadata": {
+        "id": "4f54fc5fd734c3c0eb8927a2de61a4e7c32b09fd6952eb7906d69956616309ea",
+        "name": "/trader-linux-slot-0",
+        "labels": {
+          "trader.linux-gate": "1",
+          "trader.linux-gate.key": "c4c2f8cdce5c",
+          "trader.linux-gate.label": "USER-RISK-DISSENT",
+          "trader.linux-gate.step": "pytest-B"
+        },
+        "command": [
+          "/opt/venv/bin/python",
+          "-I",
+          "/src/scripts/linux_gate.py",
+          "inner",
+          "--leg=B",
+          "pytest",
+          "--"
+        ],
+        "status": "running",
+        "startedAt": "2026-10-21T01:20:42.495017102Z",
+        "mounts": [
+          {
+            "Destination": "/scratch",
+            "Driver": "local",
+            "Mode": "z",
+            "Name": "c2c6ffcd496a63ee630fcc9c698c8405a281c0ece9c44c8c22cd687cfa9cc87b",
+            "Propagation": "",
+            "RW": true,
+            "Source": "/var/lib/docker/volumes/c2c6ffcd496a63ee630fcc9c698c8405a281c0ece9c44c8c22cd687cfa9cc87b/_data",
+            "Type": "volume"
+          },
+          {
+            "Destination": "/src",
+            "Mode": "",
+            "Propagation": "rprivate",
+            "RW": false,
+            "Source": "C:\\Users\\NSDAA\\CRYPTO",
+            "Type": "bind"
+          },
+          {
+            "Destination": "/work/.cache/hypothesis",
+            "Driver": "local",
+            "Mode": "z",
+            "Name": "trader-linux-hyp-B",
+            "Propagation": "",
+            "RW": true,
+            "Source": "/var/lib/docker/volumes/trader-linux-hyp-B/_data",
+            "Type": "volume"
+          }
+        ]
+      },
+      "readback": {
+        "actualCombinedSha256": "4457e55e1ce796773bb4604932cba32db36a274a564b434362ca1d474efb1729",
+        "allExact": true,
+        "expectedCombinedSha256": "4457e55e1ce796773bb4604932cba32db36a274a564b434362ca1d474efb1729",
+        "expectedCount": 948,
+        "mismatches": [],
+        "readCount": 948
+      },
+      "sameContainerMetadataBeforeAfter": true
+    }
+  ],
+  "status": "AVAILABLE_RUNNER_SNAPSHOTS_EXACT",
+  "prelaunchFreezeClaim": false,
+  "wholeR11Accepted": false,
+  "host948ExactCleanCommittedHead": true,
+  "freeze": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R11\\resume-20261019\\guard-combined-final-fullgate-running-freeze-v1.json",
+    "sha256": "7df74873fbb68596000d859a9b60cf7d4c0d004fe3d017b3fb8b85fb346a4ade",
+    "at": "2026-10-21T01:21:49.120Z",
+    "timing": "Captured during early gate run0006, not before launch. Initial prelaunch freeze assertion stopped while origin/main still awaited normal sync; root tool orchestration nevertheless launched gate. Sync subsequently completed push with integratednothing/WIP0, no source writes occurred since commit. Do not label this prelaunch freeze."
+  },
+  "missingSteps": [
+    "tools"
+  ],
+  "allThreeRunnerSnapshotsProven": false,
+  "limitation": "This reads existing /work files during the run, not a prelaunch hash manifest. An already removed tools container cannot be recovered by this readback. No tool result or final gate acceptance is minted.",
+  "finishedAt": "2026-10-21T01:26:50.859399+00:00"
+}

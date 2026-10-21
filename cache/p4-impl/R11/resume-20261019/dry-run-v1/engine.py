@@ -9,7 +9,7 @@ from dataclasses import dataclass, replace
 from typing import Protocol
 
 from trader.risk.inputs import NativeStageA
-from trader.risk.memory_store import AdmissionStamp, BookSnapshot, MemoryRiskRepository
+from trader.risk.memory_store import AdmissionStamp, BookSnapshot, MemoryRiskRepository, _model
 from trader_domain.candles import parse_timeframe
 from trader_domain.risk_book import RiskScope
 from trader_domain.risk_codes import RiskCode
@@ -20,7 +20,7 @@ from trader_domain.risk_evaluate import (
     evaluate,
 )
 from trader_domain.risk_inputs import RiskInputs
-from trader_domain.risk_intent import IntentEffect, TradeIntent
+from trader_domain.risk_intent import IntentEffect, RiskBook, TradeIntent
 from trader_domain.risk_limits import RiskLimitSet
 from trader_domain.risk_ports import GateAnswer
 from trader_domain.risk_records import content_hash
@@ -54,6 +54,19 @@ class PreviewSource(Protocol):
     async def collect(self, intent: TradeIntent, snapshot: BookSnapshot) -> PreviewPacket:
         """Bind the exact request and supplied view; do not alter either object."""
         ...
+
+
+def _require(condition: bool) -> None:
+    if not condition:
+        raise ValueError("preview association or repository view is unavailable")
+
+
+def _snapshot(repository: MemoryRiskRepository, book: RiskBook) -> tuple[object, BookSnapshot]:
+    root = repository._capture_root()  # noqa: SLF001 - same repository snapshot boundary
+    snapshot = repository.read(book)
+    if snapshot is None or repository._capture_root() is not root:  # noqa: SLF001
+        raise ValueError("book snapshot changed or unavailable")
+    return root, snapshot
 
 
 def _public(answer: GateAnswer) -> GateAnswer:
@@ -127,10 +140,7 @@ def _derived(packet: PreviewPacket, inputs: RiskInputs) -> DerivedInputs | None:
         or retained.method != policy.method
     ):
         raise ValueError("retained Stage A association differs")
-    if any(
-        content_hash(inputs.coin_mapping(row.key)) != content_hash(row)
-        for row in retained.mappings
-    ):
+    if any(content_hash(inputs.coin_mapping(row.key)) != content_hash(row) for row in retained.mappings):
         raise ValueError("retained Stage A mapping differs")
     if result is not None and result.derived_hash != retained.derived.derived_hash:
         raise ValueError("two supplied derived graphs disagree")
@@ -152,27 +162,27 @@ class RiskEngine:
         """
         if type(intent) is not TradeIntent:
             raise TypeError("dry_run requires a schema-valid TradeIntent")
-        original = TradeIntent.model_validate(intent.model_dump(exclude_computed_fields=True))
-        stage = "snapshot"
+        original = intent
+        stage = "request"
         try:
+            # Reuse the repository's proven canonical JSON roundtrip and exact
+            # native-shape check; PriceText inputs require decimal strings.
+            original = _model(TradeIntent, intent)
+            stage = "snapshot"
             repository = self._repository
-            root = repository._capture_root()  # noqa: SLF001 - same repository snapshot boundary
-            snapshot = repository.read(original.book)
-            if snapshot is None or repository._capture_root() is not root:  # noqa: SLF001
-                raise ValueError("book snapshot changed or unavailable")
+            root, snapshot = _snapshot(repository, original.book)
             stage = "collection"
             packet = await self._source.collect(original, snapshot)
             stage = "binding"
-            if (
-                type(packet) is not PreviewPacket
-                or packet.expected != snapshot.stamp
-                or type(packet.intent) is not TradeIntent
-                or content_hash(packet.intent) != content_hash(original)
-                or type(packet.inputs) is not RiskInputs
-                or packet.inputs.book is not original.book
-                or repository._capture_root() is not root  # noqa: SLF001
-            ):
-                raise ValueError("preview packet does not bind the collected view")
+            _require(
+                type(packet) is PreviewPacket
+                and packet.expected == snapshot.stamp
+                and type(packet.intent) is TradeIntent
+                and content_hash(packet.intent) == content_hash(original)
+                and type(packet.inputs) is RiskInputs
+                and packet.inputs.book is original.book
+                and repository._capture_root() is root  # noqa: SLF001
+            )
             # Classification and the reducing kernel path read own account/stop
             # facts only. Missing entry policy, statistics and H1 are irrelevant.
             if classify_effect(original, packet.inputs) is IntentEffect.RISK_REDUCING:
@@ -182,11 +192,10 @@ class RiskEngine:
                 stage = "increasing-inputs"
                 inputs = packet.inputs.canonical_snapshot()
                 projection = reservation_views(snapshot.ledger)
-                if (
-                    projection.blocks_new_increases
-                    or content_hash(inputs.reservations) != content_hash(projection.views)
-                ):
-                    raise ValueError("retained H1 obligations differ or need reconciliation")
+                _require(
+                    not projection.blocks_new_increases
+                    and content_hash(inputs.reservations) == content_hash(projection.views)
+                )
                 scope = RiskScope.of_venue(venue_of(original.venue))
                 state = next(
                     (
@@ -197,10 +206,10 @@ class RiskEngine:
                     None,
                 )
                 if state is not None:
-                    state = RiskState.model_validate(state.model_dump())
+                    state = _model(RiskState, state)
                 limits = packet.limits
                 if limits is not None:
-                    limits = RiskLimitSet.model_validate(limits.model_dump())
+                    limits = _model(RiskLimitSet, limits)
                 policy = packet.policy
                 if policy is not None:
                     policy = replace(policy, dry_run=True, reservation_id=None)
@@ -212,8 +221,8 @@ class RiskEngine:
                 )
             stage = "result"
             result = _public(answer)
-            if repository._capture_root() is not root:  # noqa: SLF001
-                raise ValueError("repository changed before preview return")
-            return result
-        except Exception:  # Cancellation/BaseException are intentionally not caught.
+            _require(repository._capture_root() is root)  # noqa: SLF001
+        except Exception:  # noqa: BLE001 - decision boundary; BaseException/cancellation propagate
             return _fault(original, stage)
+        else:
+            return result

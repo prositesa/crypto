@@ -1,0 +1,34 @@
+{
+  "schema": "same-si-core-mail-budget-independent-draft-business-review-v1",
+  "reviewer": "/root/r11_feasibility",
+  "status": "NO_SOURCE_LOGIC_BLOCKER_IN_READ_DRAFT_FINAL_STATICS_RUNTIME_AND_EXACT_FINAL_TEST_REVIEW_PENDING",
+  "source_sha256": "aa5984761d4f8db03a89b4545b8ebd01032ba7e0b23d14a37542e2ef643fe44d",
+  "basis": {
+    "plan": ".cache/si-design/PLAN.md",
+    "plan_sha256": "dac4bb442b5ac9d98c37393ccf5857a6c7c8825a6f8dd0c1fcbf7b2405c88c2d",
+    "section": "4.17 budget lines1478-1483; source pure subset only"
+  },
+  "reviewed_business_semantics": [
+    "One supplied mailbox history combines CORE and SICTL; both normal and urgent consume the common10/hour and100/day bucket.",
+    "At most70 normal sends per rolling24h preserves30 urgent slots; urgent may borrow unused normal capacity up to common100, not capped at30.",
+    "Only urgent matching(template_id,condition_key) is suppressed before6h across both actors; template or condition change differs.",
+    "All three rolling windows use(now-window,now], so exact expiry restores capacity. Native u64 time validation precedes filtering, including expired rows; future rows refuse.",
+    "Pure result does not authenticate actor/urgency/template, bind a mailbox, persist history, reserve capacity, queue, batch or send. Trusted classification/history/time and atomic future queue transaction remain required; separate150/24/48 allowances and exhaustion events are not implemented."
+  ],
+  "oracle_gaps_recommended_before_final_packet": [
+    {
+      "name": "Expired native row with invalid metadata",
+      "example": "A timestamp0 row at NOW30h with empty template or malformed actor/urgent/condition must still raise fixed MailBudgetInputError. Current invalid-time tests and invalid-attempt tests do not independently establish expired history metadata validation.",
+      "source_bug_found": false
+    },
+    {
+      "name": "Normal pair is not urgent dedup",
+      "example": "One recent normal row with the same normal template and conditionNone leaves capacity and next NORMAL must ALLOW; this prevents inadvertently applying urgent6h suppression to normal templates.",
+      "source_bug_found": false
+    }
+  ],
+  "fixed_refusal_and_redaction": "Exact native scalar/container checks avoid offered iteration/formatting; fixed error and redacted repr contain no offered IDs. No arbitrary Python class/closure rewriting isolation claim.",
+  "test_review_boundary": "Read initial complete draft behavioral tests and updated keyword-only/boundary/refusal portion while parent was still editing. This is not an exact final whole-test AST/runtime clearance; parent owns formatting/statics/runtime and may append recommended controls.",
+  "mutations_or_product_imports_or_tests_or_accounts_or_network": false,
+  "actual_guard_whole_gate": "Independent guard whole24165 audit remains terminal priority. No partial whole logs read."
+}

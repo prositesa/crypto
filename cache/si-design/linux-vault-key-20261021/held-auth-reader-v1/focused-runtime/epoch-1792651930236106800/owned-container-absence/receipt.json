@@ -1,0 +1,75 @@
+{
+  "status": "OWNED_FOUR_ABSENT",
+  "terminal_sha256": "d79c030eb92e6ae74c82d4de6e4a8c28ff12dea7bf77e0874309c98b4eea84d8",
+  "queries": [
+    {
+      "leg": "amd64-A",
+      "owned_name": "held-auth98-amd64-a-695580ae536e",
+      "read_only_query": [
+        "docker",
+        "ps",
+        "-a",
+        "--filter",
+        "name=^/held-auth98-amd64-a-695580ae536e$",
+        "--format",
+        "{{.ID}} {{.Names}}"
+      ],
+      "exit": 0,
+      "absent": true,
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "leg": "amd64-B",
+      "owned_name": "held-auth98-amd64-b-2594d870c80b",
+      "read_only_query": [
+        "docker",
+        "ps",
+        "-a",
+        "--filter",
+        "name=^/held-auth98-amd64-b-2594d870c80b$",
+        "--format",
+        "{{.ID}} {{.Names}}"
+      ],
+      "exit": 0,
+      "absent": true,
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "leg": "arm64-A",
+      "owned_name": "held-auth98-arm64-a-379bd9960f28",
+      "read_only_query": [
+        "docker",
+        "ps",
+        "-a",
+        "--filter",
+        "name=^/held-auth98-arm64-a-379bd9960f28$",
+        "--format",
+        "{{.ID}} {{.Names}}"
+      ],
+      "exit": 0,
+      "absent": true,
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "leg": "arm64-B",
+      "owned_name": "held-auth98-arm64-b-88cf86690f02",
+      "read_only_query": [
+        "docker",
+        "ps",
+        "-a",
+        "--filter",
+        "name=^/held-auth98-arm64-b-88cf86690f02$",
+        "--format",
+        "{{.ID}} {{.Names}}"
+      ],
+      "exit": 0,
+      "absent": true,
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  ],
+  "no_new_container_started_or_external_container_modified": true
+}

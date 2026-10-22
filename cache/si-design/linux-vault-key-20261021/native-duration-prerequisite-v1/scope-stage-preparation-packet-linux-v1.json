@@ -1,0 +1,37 @@
+{
+  "status": "PREPARED_TWO_ARM_SCOPE_STAGE_FENCES_ONLY_PENDING_ROOT_REVIEW_AND_RUNTIME_RELEASE",
+  "preparation": "scope-stage-harness-preparation-linux-v1.json",
+  "preparation_sha256": "dded9c2e4e212e2561f38cda550936beb50aad822a84934df38b852d3d0947f7",
+  "host_sha256": "c722e57c66ec94a455b6678f56966ff3a12c19438d8a10acf0ef11c955eb9ac8",
+  "inner_sha256": "6b2994d1a3fb1c1b2c07afd4d78276a049bfe97fb7fe99b85a90233f051fc051",
+  "plan_sha256": "6375c5f84a461d52ef9078215eeba0db54d313c7c52613f91bfe412782f07f56",
+  "source981_manifest_sha256": "d24576138f7d85165e9d344aed57ab9717ae1b65d3eb9c60dcb47d0c7243a399",
+  "candidate6_pins": {
+    "src/trader_safebox/_duration.py": "44b848be6a4e517e7df5d58e7cebf8256d575af86285313f8eb63da9c7a1a092",
+    "tests/safebox/test_duration.py": "0787173860e7a9be061fed67a01439a7f5efa15468ff97553f6fa453e3233e25",
+    "tests/architecture/rules/clock.py": "03b596d45eaf1cf8d9bcef6697dacb88f657c846610a93a06cf0482c368f56a3",
+    "tests/architecture/test_tripwires.py": "483d06ebe2bd324c2e9c7196257f816d2938c5dd7683383a2b7b5b03bc2451f4",
+    "tests/unit/boundary/test_clock_rule.py": "c10d6af4731f06a73a592a2ee5834385e3938eae392a3ddd62eaad8439addd4b",
+    "pyproject.toml": "8c13bb0e612533ceccfc0bb9df58be91dec32dc5ae301157c910b943af0dca0d"
+  },
+  "host_loop_inverse_sha256": "fcf30ac39edd43b4cf6fe1dd7dd759dc76cbfa81d00172792376f79aaa8cddd3",
+  "inner_whole_module_inverse_sha256": "29198620bb2974b1c610d645e8e3a3e59556920265b04732ddc4e7b6bb495599",
+  "evidence_pins_sha256": "b12b39146b56b0f1115c047c1b58faa1e78e3572fad97be67a399aa7f390cc7e",
+  "evidence_pins_count": 20,
+  "scope": "Only exact SCOPE node A/B, 1 each forecast until runtime. Retain old complete46each, no baseline or partial donation.",
+  "source_hash_passes": "Unchanged original runtime pass counts and short-circuit order. Preparation reused source981 manifest entries instead of rehashing all981 source files.",
+  "metadata_STOP_history": [
+    "metadata-stop-v1: old evidence pointer schema fixed in preservation helper",
+    "metadata-stop-v2: inverse checker adapted to 3.14 AST dump omission using parsed templates"
+  ],
+  "old3RED_all_registered_pins_preserved": true,
+  "actual_guard_HEAD_SAME2_not_read_or_frozen_here": true,
+  "cause": "UNPROVEN; fences diagnose last observed reached boundary only, not CPU/teardown/latency causation.",
+  "limits": [
+    "No product source/policy/config/images/product5s/hard300 changes",
+    "Control-tool monotonic stamps are not product Clock or probes",
+    "No actual/HF/SAME2/git/sync/router/network/accounts/models/source adoption or functional execution",
+    "B8v2continuation harness/source immutable",
+    "Separate exact root review + fresh guard/runtime release required"
+  ]
+}

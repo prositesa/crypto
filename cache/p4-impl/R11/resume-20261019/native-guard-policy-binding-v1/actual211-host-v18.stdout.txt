@@ -1,3 +1,10 @@
 ===== snapshot
 ===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
 ===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q --tb=line tests/unit/ctl/test_native_guard_policy_binding.py tests/unit/ctl/test_native_risk_policy_binding.py tests/unit/ctl/test_paper_fee_wiring.py tests/unit/ctl/test_native_risk_config_source.py tests/unit/ctl/test_stage_a_wiring.py tests/unit/ctl/test_paper_guard_wiring.py::test_actual_publication_after_guard_prepare_preserves_the_winner_and_refuses_rebase tests/unit/ctl/test_paper_guard_wiring.py::test_actual_market_only_publication_before_guard_cas_preserves_the_winner tests/unit/ctl/test_paper_guard_wiring.py::test_actual_market_only_publication_after_activation_keeps_guard_current tests/unit/ctl/test_paper_guard_wiring.py::test_current_financial_and_config_changes_fail_closed_without_erasing_history tests/unit/ctl/test_paper_guard_wiring.py::test_historical_duplicate_and_sticky_close_use_no_current_source_or_factory
+........................................................................ [ 34%]
+........................................................................ [ 68%]
+...................................................................      [100%]
+211 passed in 635.24s (0:10:35)
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-21T23:54:29.681109+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 150496, "steps": {"snapshot": {"exit": 0, "seconds": 10.8, "tail": "{\"files\": 970, \"directories\": 114, \"skipped\": 0}", "files": 970, "directories": 114, "skipped": 0}, "install": {"exit": 0, "seconds": 2.1, "tail": ""}, "pytest-B": {"exit": 0, "seconds": 636.7, "tail": "", "report": {"exit_status": 0, "outcomes": {"passed": 211}, "deselected": 0, "failures": [], "skips": {}}}}}
+GREEN R11-GUARD-BINDING-ACTUAL211: pytest-B

@@ -1,4 +1,4 @@
-- [AI trader desktop app](project_ai-trader-desktop.md) - SAME: configured whole GREEN24109; guard7 claimed/cache pending; v6 actual FAILED/version15/cause UNKNOWN; opaque vault73 per arch/leg root CLEAR cache only (2026-10-22)
+- [AI trader desktop app](project_ai-trader-desktop.md) - SAME: configured whole24109 accepted; actualguard211GREEN/statics3, whole24165 expected pending; vault82+codec171 root/peer CLEAR cache, composition active; v6 FAILED/no retry/causeUNKNOWN (2026-10-22)
 
 
 

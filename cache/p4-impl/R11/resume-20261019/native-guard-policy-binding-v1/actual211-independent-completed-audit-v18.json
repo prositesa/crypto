@@ -1,0 +1,42 @@
+{
+  "schema": "same-r11-native-guard-actual211-independent-terminal-audit-v18",
+  "reviewer": "/root/r11_feasibility",
+  "actual211_pass": true,
+  "actual969_memory2_snapshot970_hashonly_extra_exact_before_after": true,
+  "actual7_exact_pinned_candidates_and_other962_original_files_exact": true,
+  "actual6modified_one_new_only": true,
+  "candidate_bundle_sha256": "4542605c6c5399f638c8f5d4dc8f15a47f9344a6dd24f45c8da039cee2299328",
+  "source_freeze_sha256": "362762f5f18545cea212284b3b927e17b54e20ca44884b67f3c75adc7b7d6adc",
+  "adoption_sha256": "3da46e9b931818c848b8f44e36c802bb7ec158b47181f7ba45fd203ba3e99c2b",
+  "head_origin": "d992815e0e42584877b8340641d2de131c0c9d38",
+  "status": "M src/trader/admin/ctl/virtual_account.py\n M src/trader/risk/memory_store.py\n M src/trader/risk/paper_guard.py\n M tests/unit/ctl/test_native_risk_policy_binding.py\n M tests/unit/ctl/test_paper_fee_wiring.py\n M tests/unit/ctl/test_stage_a_wiring.py\n?? tests/unit/ctl/test_native_guard_policy_binding.py",
+  "raw_pins": {
+    "pytest-B.log": "5aa434a5c5ecb6fbf4289dd5f2473d51e9e09cf6c60f7e1781eb5d4b8b505620",
+    "summary.json": "e381fa597caf69a0333b26474aaaead9f59c0b5287b8e26612420f5b5eb91ad4"
+  },
+  "host_receipt_sha256": "4f2a7cc9ab00e6d635da7d1bffc5de8115d3d333f3296261c3129c1f44c9d04f",
+  "cache_union_audit_sha256": "ea4de7c50cd01594761e4830d11471589bbc966e68df2859bac2883dc9f538e2",
+  "causal_expected_RED_audit_sha256": "6bcb3b4e7ef3b90c0688d86be185bbdcfcae6a4dbfd81580ad1ca10ba84c0d62",
+  "actual_statics_sha256": "38ae770f4d50d2cb0825bcd5af96f64ee3f0b809fb3330c5accc004025d35804",
+  "pytest_report": {
+    "exit_status": 0,
+    "outcomes": {
+      "passed": 211
+    },
+    "deselected": 0,
+    "failures": [],
+    "skips": {}
+  },
+  "normal_command": "===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q --tb=line tests/unit/ctl/test_native_guard_policy_binding.py tests/unit/ctl/test_native_risk_policy_binding.py tests/unit/ctl/test_paper_fee_wiring.py tests/unit/ctl/test_native_risk_config_source.py tests/unit/ctl/test_stage_a_wiring.py tests/unit/ctl/test_paper_guard_wiring.py::test_actual_publication_after_guard_prepare_preserves_the_winner_and_refuses_rebase tests/unit/ctl/test_paper_guard_wiring.py::test_actual_market_only_publication_before_guard_cas_preserves_the_winner tests/unit/ctl/test_paper_guard_wiring.py::test_actual_market_only_publication_after_activation_keeps_guard_current tests/unit/ctl/test_paper_guard_wiring.py::test_current_financial_and_config_changes_fail_closed_without_erasing_history tests/unit/ctl/test_paper_guard_wiring.py::test_historical_duplicate_and_sticky_close_use_no_current_source_or_factory",
+  "runtime": {
+    "python": "3.14.8",
+    "machine": "x86_64",
+    "max_rss_kib": 150496,
+    "seconds": 636.7
+  },
+  "image_id_current_accepted_tag": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+  "image_evidence_boundary": "Normal frozen CLI, pinned unchanged tool/lock path; driver inspected immutable image before run and current accepted tag ID rechecked. No independent daemon attestation claimed.",
+  "whole_gate_or_full_R11_acceptance": false,
+  "scope": "Focused actual211 only; source checkpoint/sync and authoritative whole24165 each leg remain required. No tests/product imports/source edits/reruns/clock or ledger waiver.",
+  "auditor_sha256": "69e345d4c43580041b9690403c8a2586c4c586e626754c73ec23577cb7692e5f"
+}

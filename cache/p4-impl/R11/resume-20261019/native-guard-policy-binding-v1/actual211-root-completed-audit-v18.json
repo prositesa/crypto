@@ -1,0 +1,29 @@
+{
+  "status": "CLEAR_FOCUSED_ACTUAL211_ONLY",
+  "actual211_pass": true,
+  "whole_gate_or_full_R11_acceptance": false,
+  "head_origin": "d992815e0e42584877b8340641d2de131c0c9d38",
+  "source_freeze_sha256": "362762f5f18545cea212284b3b927e17b54e20ca44884b67f3c75adc7b7d6adc",
+  "host_sha256": "4f2a7cc9ab00e6d635da7d1bffc5de8115d3d333f3296261c3129c1f44c9d04f",
+  "actual969_same2_snapshot970_and_ignored_extra_unchanged": true,
+  "actual7_pinned_and_other962_bytes_exact": true,
+  "actual_statics3_all0": true,
+  "report": {
+    "exit_status": 0,
+    "outcomes": {
+      "passed": 211
+    },
+    "deselected": 0,
+    "failures": [],
+    "skips": {}
+  },
+  "raw_sha256": {
+    "pytest-B.log": "5aa434a5c5ecb6fbf4289dd5f2473d51e9e09cf6c60f7e1781eb5d4b8b505620",
+    "summary.json": "e381fa597caf69a0333b26474aaaead9f59c0b5287b8e26612420f5b5eb91ad4"
+  },
+  "normal_command": "===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q --tb=line tests/unit/ctl/test_native_guard_policy_binding.py tests/unit/ctl/test_native_risk_policy_binding.py tests/unit/ctl/test_paper_fee_wiring.py tests/unit/ctl/test_native_risk_config_source.py tests/unit/ctl/test_stage_a_wiring.py tests/unit/ctl/test_paper_guard_wiring.py::test_actual_publication_after_guard_prepare_preserves_the_winner_and_refuses_rebase tests/unit/ctl/test_paper_guard_wiring.py::test_actual_market_only_publication_before_guard_cas_preserves_the_winner tests/unit/ctl/test_paper_guard_wiring.py::test_actual_market_only_publication_after_activation_keeps_guard_current tests/unit/ctl/test_paper_guard_wiring.py::test_current_financial_and_config_changes_fail_closed_without_erasing_history tests/unit/ctl/test_paper_guard_wiring.py::test_historical_duplicate_and_sticky_close_use_no_current_source_or_factory",
+  "seconds": 636.7,
+  "max_rss_kib": 150496,
+  "review": "Root final source/fixtures/newtest and cache epochs already reviewed. This audit reads actual normal CLI raw JSON and report, source/metadata/hash inventory, preserving original ledger. No assertions, test filters, resource limits, clock/financial/owner semantics changed. All211pass on final adopted18, separate from prior cache14/17+fullAST/bytecode LF proof.",
+  "next": "Checkpoint actual7 with HF/SAME2, sync clean published main, fresh969/970 freeze then one authoritative wholeR11-GUARD-BINDING. Expected24165 each A/B; no whole/component acceptance inferred."
+}

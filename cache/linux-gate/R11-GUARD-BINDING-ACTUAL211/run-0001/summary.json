@@ -1,0 +1,39 @@
+{
+ "label": "R11-GUARD-BINDING-ACTUAL211",
+ "head": "d992815e0e42584877b8340641d2de131c0c9d38",
+ "verdict": "GREEN",
+ "findings": [],
+ "started_utc": "2026-10-21T23:54:29.681109+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 150496,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 10.8,
+   "tail": "{\"files\": 970, \"directories\": 114, \"skipped\": 0}",
+   "files": 970,
+   "directories": 114,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.1,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 0,
+   "seconds": 636.7,
+   "tail": "",
+   "report": {
+    "exit_status": 0,
+    "outcomes": {
+     "passed": 211
+    },
+    "deselected": 0,
+    "failures": [],
+    "skips": {}
+   }
+  }
+ }
+}

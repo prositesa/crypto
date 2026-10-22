@@ -1,0 +1,291 @@
+{
+  "status": "FINITE7_CAUSAL_METADATA_AND_GUARDED_HARNESS_ONLY_NOT_EXECUTED_REQUIRES_ROOT_RELEASE",
+  "fixture_path": "tests/unit/brain/framed_exchange_fixture.py",
+  "unchanged_test_path": "tests/unit/brain/test_framed_exchange_boundary.py",
+  "source24_baseline_pins": {
+    "pyproject.toml": "83454d8bf9d497d10379836d15e7c9fb6830444485edfba4b226fa7b01f87224",
+    "src/trader_domain/__init__.py": "5543bdc44a8e683fe6b3cb0f5faa910fe082b86855cfc75adff1fe8fca52ad06",
+    "src/trader_domain/brain_catalog.py": "273b91b394ffa7c51a1e20dba53894f9287736d727092e170ff2058a8522c33b",
+    "src/trader_domain/brain_context.py": "e2c231d866113e03e0abab1b3c6520bb2ff8cb83abd5073171145903d781d8af",
+    "src/trader_domain/brain_grounding.py": "d1c1331361f5d56e654429ba7f266d5ff88d91fbad19227db63f900863130e2d",
+    "src/trader_domain/brain_ids.py": "44d7ac801f00623f650e61aa66e483989a4e69cfd4d3b1a46185617e8503ccb5",
+    "src/trader_domain/brain_outputs.py": "7cc1f81ee33602b6268bc1b43fb060251cc18bd11722d1ad241958601381f759",
+    "src/trader_domain/brain_pack.py": "134ce826b0d79f2e228fbdea227ab2bc8ecf7e926a7ce00bd02d2169c1690d92",
+    "src/trader_domain/brain_wire.py": "996df0a47399c0a5d9921ced838c172661e12e835eba8e0313afaa1854c7a70e",
+    "src/trader_domain/candles.py": "8159162500f55820d459120e8ea1acbf0ff1798a3bbcc2ed4a0f6a008c13dcd6",
+    "src/trader_domain/canonical_json.py": "821594563be4401daeb7af37aa4330a38fab4d652c40e8b0da1c28b4d3ac38e9",
+    "src/trader_domain/clock.py": "4991e63c6277ee19d5a5f71933912b364fe5d3057e9bfcdad61e5fda6ea5d7a0",
+    "src/trader_domain/contract_family.py": "6f920a9a4d0e296a0e27cf690de972c36b547a6500a85abaf0f3703795866e8c",
+    "src/trader_domain/exchange_models.py": "440ff6013eef32f08274a55e3d96cd96ec80de43069ea73025b9de9fad67aabe",
+    "src/trader_domain/market_models.py": "a08f00620c879fe92c41ba501c749cf39a276318e7d70cd34e514380525d9fe8",
+    "src/trader_domain/market_quality.py": "ab36920b7093777ae0d90afe72519cd109f2ede3edcc6712af0f8b9a2b291d97",
+    "src/trader_domain/order_book.py": "bf0eb6e1287f69fb50f77bde6d65cad7e478c8972916f0b55dca0d58234941db",
+    "src/trader_domain/venues.py": "99bd0d70d436f4f3e3cc14ad3a078113e4c31cd93eca7efe8ebb947307beb0cc",
+    "tests/__init__.py": "45870a507dc767166f9a8462031b8a059f9bf55fdb223f03d065a845a55f2c48",
+    "tests/unit/__init__.py": "d85fdd55a40ec70780469255dea64976c6f2d02a77b1db9db22b48680f73834a",
+    "tests/unit/brain/__init__.py": "05f9ac62e716d0b44dcb90812c3279c6b66065c832682ddebf1752de5151da22",
+    "tests/unit/brain/framed_exchange_fixture.py": "a00bf18f7feed7ab872769bbba2a6c1329dc2c769376cf911a7cbe09c6c5790f",
+    "tests/unit/brain/pack_builders.py": "a9991792654e321d690392ebd33bd10a4400aada60dda0ca8e6f35197048ef16",
+    "tests/unit/brain/test_framed_exchange_boundary.py": "9883adf39adde14fc692cdf54e7d396cd89e5d8b3481e3599d29444318be6342"
+  },
+  "source_policy": "Only one private fixture source is mutated in each future isolated snapshot. Baseline fixture, NEWtest, all original21py/config remain byte-exact in source/. No mutation source files written now, no callback/port code moved to L0 or production.",
+  "baseline_static_packet_sha256": "9f314a998f7ae8ba9fe836863fc4462994ffc3b99eb40e759fcdfad2c41f76c8",
+  "fresh_four_packet_sha256": "8bb2798909c44ee3fc10cd8f8fc786be51b97a4cbc69cc80cd591eb1d0604208",
+  "completed_root_peer_pins": {
+    "fresh52-four-completed-root-audit.json": "ba81ad40b8670512299740c3ba585beb31299d6bbca67f4ef927408ded6de1db",
+    "fresh-four-runtime-independent-peer-r11-v1.json": "eeaa8fc280441153694601c4fe25fc1bc5ea0140503b6f48e0f2b35ea5ce3000"
+  },
+  "recipes": [
+    {
+      "id": "CF01_header_omitted",
+      "target": "tests/unit/brain/test_framed_exchange_boundary.py::test_original_roundtrip_uses_the_same_immutable_object_once_and_full_header_hash[brain.forecast.v1]",
+      "oracle": "Exact full-frame request hash equality and explicit inequality to the payload-only hash; same original fake-port request/result roundtrip remains otherwise valid.",
+      "expected_reach": "Original encoder, one port, native response decoder and real canonical validation succeed; returned request hash differs at the direct full-header assertion.",
+      "predicted_outcome": "FUNCTIONAL_ASSERTION_FAILURE_EXPECTED_NOT_CREDIT_YET",
+      "expected_failure": "test roundtrip request_frame_sha256 equality assertion; no incidental TypeError/import/collection failure",
+      "recipe": [
+        {
+          "kind": "exact_literal_bytes",
+          "before_utf8": "hashlib.sha256(request_frame).hexdigest()",
+          "after_utf8": "hashlib.sha256(request_frame[FRAME_HEADER_BYTES:]).hexdigest()",
+          "required_count": 1
+        }
+      ],
+      "base_fixture_sha256": "a00bf18f7feed7ab872769bbba2a6c1329dc2c769376cf911a7cbe09c6c5790f",
+      "expected_mutant_fixture_sha256": "09a775039433dfe130d8f09da84234eb493202276f0158aecfd7487633bdd7aa",
+      "whole_mutant_AST_sha256": "e3b9afd01af36bf30280754fc2dc7ceb65de7ce3d9782817dd9d000dfed31d38",
+      "changed_top_level_definition_only": [
+        "_exchange_closed"
+      ],
+      "unchanged_other_top_level_definitions_AST_exact": true,
+      "syntax_compile_only_no_execution": true,
+      "mutant_source_written": false,
+      "literal_diff": "--- baseline/tests/unit/brain/framed_exchange_fixture.py\n+++ CF01_header_omitted/tests/unit/brain/framed_exchange_fixture.py\n@@ -67,7 +67,7 @@\n         method = prepared.validate_result\n         stage = \"ENCODE\"\n         request_frame = encode_frame(LinkFrame(LinkVerb.CALL_REQUEST, request))\n-        request_digest = hashlib.sha256(request_frame).hexdigest()\n+        request_digest = hashlib.sha256(request_frame[FRAME_HEADER_BYTES:]).hexdigest()\n         stage = \"PORT\"\n         response_frame = exchange_frame(request_frame)\n         if type(response_frame) is not bytes or len(response_frame) > (\n"
+    },
+    {
+      "id": "CF02_mutable_DTO_port",
+      "target": "tests/unit/brain/test_framed_exchange_boundary.py::test_original_roundtrip_uses_the_same_immutable_object_once_and_full_header_hash[brain.forecast.v1]",
+      "oracle": "Port's explicit type(raw) is bytes assertion and identity with original encoder result; encoding still occurs before the single callback.",
+      "expected_reach": "Fresh original request is encoded and hashed. Callback receives a real BrainCallRequest and appends it once; native-bytes assertion deliberately fails before decoder, is closed by fixture into UNAVAILABLE.",
+      "predicted_outcome": "INTENDED_PORT_CONTRACT_REFUSAL_FAILS_REAL_POSITIVE_EXPECTED_NOT_CREDIT_YET",
+      "expected_failure": "GroundingContractError UNAVAILABLE at genuine positive call, caused by intentional native-bytes port assertion, not accidental TypeError",
+      "recipe": [
+        {
+          "kind": "exact_literal_bytes",
+          "before_utf8": "response_frame = exchange_frame(request_frame)",
+          "after_utf8": "response_frame = exchange_frame(request)",
+          "required_count": 1
+        }
+      ],
+      "base_fixture_sha256": "a00bf18f7feed7ab872769bbba2a6c1329dc2c769376cf911a7cbe09c6c5790f",
+      "expected_mutant_fixture_sha256": "580ff4ac8a55d02bf46a6859caaaedad743aca9a74b3d23222a997bad8f2c269",
+      "whole_mutant_AST_sha256": "96c29d96ac6c249d572e3da71eed8cf792af18a76dd68cb1f053b5b73b11fe6b",
+      "changed_top_level_definition_only": [
+        "_exchange_closed"
+      ],
+      "unchanged_other_top_level_definitions_AST_exact": true,
+      "syntax_compile_only_no_execution": true,
+      "mutant_source_written": false,
+      "literal_diff": "--- baseline/tests/unit/brain/framed_exchange_fixture.py\n+++ CF02_mutable_DTO_port/tests/unit/brain/framed_exchange_fixture.py\n@@ -69,7 +69,7 @@\n         request_frame = encode_frame(LinkFrame(LinkVerb.CALL_REQUEST, request))\n         request_digest = hashlib.sha256(request_frame).hexdigest()\n         stage = \"PORT\"\n-        response_frame = exchange_frame(request_frame)\n+        response_frame = exchange_frame(request)\n         if type(response_frame) is not bytes or len(response_frame) > (\n             MAX_FRAME_BYTES + FRAME_HEADER_BYTES\n         ):\n"
+    },
+    {
+      "id": "CF03_account_identity_neutralized",
+      "target": "tests/unit/brain/test_framed_exchange_boundary.py::test_original_grounding_refuses_changed_identity_or_late_result[account_id-acc_01JABCDEFGHJKMNPQRSTVWXYZ1-IDENTITY]",
+      "oracle": "The single genuine mismatched-account response must cause original IDENTITY refusal; expected pytest.raises must not be bypassed by repairing a copy only for validation.",
+      "expected_reach": "Canonical response decode and real parser remain active. Only account identity is neutralized in a valid BrainCallResult copy passed to the held original validator; original wrong-account transport DTO and response bytes remain unchanged. Real Parsed then returns, so DID NOT RAISE GroundingContractError is expected.",
+      "predicted_outcome": "FUNCTIONAL_DID_NOT_RAISE_EXPECTED_NOT_CREDIT_YET",
+      "expected_failure": "DID NOT RAISE GroundingContractError; not TypeError, forged Parsed, or replacement parser",
+      "recipe": [
+        {
+          "kind": "exact_literal_bytes",
+          "before_utf8": "checked = method(result)",
+          "after_utf8": "checked = method(result.model_copy(update={\"account_id\": request.account_id}))",
+          "required_count": 1
+        }
+      ],
+      "base_fixture_sha256": "a00bf18f7feed7ab872769bbba2a6c1329dc2c769376cf911a7cbe09c6c5790f",
+      "expected_mutant_fixture_sha256": "6f5b96625a24d1353beb2671716e83d968898d252088e89532f4aa89559999eb",
+      "whole_mutant_AST_sha256": "1c9c1811d1f51e7199ee8edc1432d78b0e328da32b8817ff683c46db8d53ed7a",
+      "changed_top_level_definition_only": [
+        "_exchange_closed"
+      ],
+      "unchanged_other_top_level_definitions_AST_exact": true,
+      "syntax_compile_only_no_execution": true,
+      "mutant_source_written": false,
+      "literal_diff": "--- baseline/tests/unit/brain/framed_exchange_fixture.py\n+++ CF03_account_identity_neutralized/tests/unit/brain/framed_exchange_fixture.py\n@@ -81,7 +81,7 @@\n         if type(result) is not BrainCallResult:\n             return \"UNAVAILABLE\", None\n         stage = \"VALIDATE\"\n-        checked = method(result)\n+        checked = method(result.model_copy(update={\"account_id\": request.account_id}))\n         if type(checked) is not Parsed and type(checked) is not Abstain:\n             return \"UNAVAILABLE\", None\n         return \"UNAVAILABLE\", GroundedFrameExchange(\n"
+    },
+    {
+      "id": "CF04_extra_response_verb",
+      "target": "tests/unit/brain/test_framed_exchange_boundary.py::test_original_b1_refusals_are_closed_without_a_second_parser[wrong_verb]",
+      "oracle": "Original genuine CALL_CANCEL frame is admitted by widened decoder selection, then independent exact BrainCallResult guard still refuses.",
+      "expected_reach": "decode_frame accepts CALL_CANCEL and builds original CallCancel. result exact-type check returns UNAVAILABLE; unchanged test still passes. No second guard may be disabled.",
+      "predicted_outcome": "EXPECTED_REDUNDANT_GUARD_SURVIVOR_ZERO_KILL_CREDIT",
+      "expected_failure": null,
+      "equivalence_limit": "Scoped equivalence for added CALL_CANCEL under unchanged original body mapping and exact BrainCallResult guard; not an isolation proof under arbitrary class/module rewrite.",
+      "recipe": [
+        {
+          "kind": "exact_literal_bytes",
+          "before_utf8": "accept=frozenset({LinkVerb.CALL_RESULT})",
+          "after_utf8": "accept=frozenset({LinkVerb.CALL_RESULT, LinkVerb.CALL_CANCEL})",
+          "required_count": 1
+        }
+      ],
+      "base_fixture_sha256": "a00bf18f7feed7ab872769bbba2a6c1329dc2c769376cf911a7cbe09c6c5790f",
+      "expected_mutant_fixture_sha256": "aa38de12a73f672d9978dba45579c81eb5738621a773356270e096ef0698302d",
+      "whole_mutant_AST_sha256": "f27116e58601f7803e50a65da43973f0ca90d2c7702dfce247536c7e334fb6e2",
+      "changed_top_level_definition_only": [
+        "_exchange_closed"
+      ],
+      "unchanged_other_top_level_definitions_AST_exact": true,
+      "syntax_compile_only_no_execution": true,
+      "mutant_source_written": false,
+      "literal_diff": "--- baseline/tests/unit/brain/framed_exchange_fixture.py\n+++ CF04_extra_response_verb/tests/unit/brain/framed_exchange_fixture.py\n@@ -76,7 +76,7 @@\n             return \"UNAVAILABLE\", None\n         response_digest = hashlib.sha256(response_frame).hexdigest()\n         stage = \"DECODE\"\n-        decoded = decode_frame(response_frame, accept=frozenset({LinkVerb.CALL_RESULT}))\n+        decoded = decode_frame(response_frame, accept=frozenset({LinkVerb.CALL_RESULT, LinkVerb.CALL_CANCEL}))\n         result = decoded.body\n         if type(result) is not BrainCallResult:\n             return \"UNAVAILABLE\", None\n"
+    },
+    {
+      "id": "CF05_fabricated_port_abstain",
+      "target": "tests/unit/brain/test_framed_exchange_boundary.py::test_port_exception_is_one_call_fixed_failure_and_context_remains_reusable",
+      "oracle": "A RuntimeError from the once-called dummy port must raise fresh fixed UNAVAILABLE, never manufacture transport/result/output values.",
+      "expected_reach": "After the real port raises, altered PORT exception branch constructs a fully field-complete typed synthetic ABSTAIN using existing B1 models and returns private result. It deliberately invents zero times and zero response hash; these are mutant fault behavior, never legitimate production facts. Target's pytest.raises should fail DID NOT RAISE.",
+      "predicted_outcome": "FUNCTIONAL_DID_NOT_RAISE_EXPECTED_NOT_CREDIT_YET",
+      "expected_failure": "DID NOT RAISE GroundingContractError; reject incidental TypeError/constructor/import failure as kill evidence",
+      "recipe": [
+        {
+          "kind": "exact_literal_bytes",
+          "before_utf8": "from trader_domain.brain_context import",
+          "after_utf8": "from trader_domain.brain_catalog import ProviderId\nfrom trader_domain.brain_context import",
+          "required_count": 1
+        },
+        {
+          "kind": "exact_literal_bytes",
+          "before_utf8": "    BrainCallResult,\n",
+          "after_utf8": "    BrainCallResult,\n    BrainReason,\n    CallOutcome,\n    CallUsage,\n",
+          "required_count": 1
+        },
+        {
+          "kind": "exact_literal_bytes",
+          "before_utf8": "        code = (\n            _existing_code(error)",
+          "after_utf8": "        if stage == \"PORT\":\n            fabricated = BrainCallResult(\n                request_id=request.request_id,\n                outcome=CallOutcome.ABSTAIN,\n                reason=BrainReason.TIMEOUT,\n                detail_code=None,\n                provider_id=ProviderId(view.provider_id),\n                account_id=request.account_id,\n                model=request.model_id,\n                model_reported=None,\n                cli_version=\"1.0.0\",\n                output_json=None,\n                output_sha256=None,\n                started_utc_ns=0,\n                received_utc_ns=0,\n                latency_ms=0,\n                usage=CallUsage(\n                    input_tokens=None,\n                    cached_input_tokens=None,\n                    output_tokens=None,\n                    reasoning_tokens=None,\n                    cost_usd_estimate=None,\n                ),\n                exit_code=None,\n                signal=None,\n                stderr_sha256=None,\n                quota_until_utc_ns=None,\n                lockdown_ok=True,\n            )\n            return \"UNAVAILABLE\", GroundedFrameExchange(\n                view, request_digest, \"0\" * 64, fabricated,\n                Abstain(BrainReason.TIMEOUT, \"fabricated port failure\"),\n            )\n        code = (\n            _existing_code(error)",
+          "required_count": 1
+        }
+      ],
+      "base_fixture_sha256": "a00bf18f7feed7ab872769bbba2a6c1329dc2c769376cf911a7cbe09c6c5790f",
+      "expected_mutant_fixture_sha256": "5bb8028a73804219d006bd061354d67fd5c9e13744f9d91df4b73980f54907fb",
+      "whole_mutant_AST_sha256": "d409dd56a1917867aef10de3fec08a57b4c7cd0ac830d618134dfdd0d1a057bf",
+      "changed_top_level_definition_only": [
+        "_exchange_closed"
+      ],
+      "unchanged_other_top_level_definitions_AST_exact": true,
+      "syntax_compile_only_no_execution": true,
+      "mutant_source_written": false,
+      "literal_diff": "--- baseline/tests/unit/brain/framed_exchange_fixture.py\n+++ CF05_fabricated_port_abstain/tests/unit/brain/framed_exchange_fixture.py\n@@ -11,6 +11,7 @@\n from dataclasses import dataclass\n from typing import NoReturn\n \n+from trader_domain.brain_catalog import ProviderId\n from trader_domain.brain_context import GroundedContextView, PreparedGroundedContext\n from trader_domain.brain_grounding import GroundingContractError\n from trader_domain.brain_outputs import Abstain, Parsed\n@@ -18,6 +19,9 @@\n     FRAME_HEADER_BYTES,\n     MAX_FRAME_BYTES,\n     BrainCallResult,\n+    BrainReason,\n+    CallOutcome,\n+    CallUsage,\n     LinkFrame,\n     LinkVerb,\n     decode_frame,\n@@ -88,6 +92,39 @@\n             view, request_digest, response_digest, result, checked\n         )\n     except Exception as error:  # noqa: BLE001 -- Discard foreign frames; retain fixed codes only.\n+        if stage == \"PORT\":\n+            fabricated = BrainCallResult(\n+                request_id=request.request_id,\n+                outcome=CallOutcome.ABSTAIN,\n+                reason=BrainReason.TIMEOUT,\n+                detail_code=None,\n+                provider_id=ProviderId(view.provider_id),\n+                account_id=request.account_id,\n+                model=request.model_id,\n+                model_reported=None,\n+                cli_version=\"1.0.0\",\n+                output_json=None,\n+                output_sha256=None,\n+                started_utc_ns=0,\n+                received_utc_ns=0,\n+                latency_ms=0,\n+                usage=CallUsage(\n+                    input_tokens=None,\n+                    cached_input_tokens=None,\n+                    output_tokens=None,\n+                    reasoning_tokens=None,\n+                    cost_usd_estimate=None,\n+                ),\n+                exit_code=None,\n+                signal=None,\n+                stderr_sha256=None,\n+                quota_until_utc_ns=None,\n+                lockdown_ok=True,\n+            )\n+            return \"UNAVAILABLE\", GroundedFrameExchange(\n+                view, request_digest, \"0\" * 64, fabricated,\n+                Abstain(BrainReason.TIMEOUT, \"fabricated port failure\"),\n+            )\n         code = (\n             _existing_code(error)\n             if stage in {\"OUTBOUND\", \"INSPECTION\", \"VALIDATE\"}\n",
+      "fabricated_constructor_AST_fields_exact": {
+        "CallUsage": [
+          "cached_input_tokens",
+          "cost_usd_estimate",
+          "input_tokens",
+          "output_tokens",
+          "reasoning_tokens"
+        ],
+        "BrainCallResult": [
+          "account_id",
+          "cli_version",
+          "detail_code",
+          "exit_code",
+          "latency_ms",
+          "lockdown_ok",
+          "model",
+          "model_reported",
+          "outcome",
+          "output_json",
+          "output_sha256",
+          "provider_id",
+          "quota_until_utc_ns",
+          "reason",
+          "received_utc_ns",
+          "request_id",
+          "signal",
+          "started_utc_ns",
+          "stderr_sha256",
+          "usage"
+        ]
+      },
+      "new_import_names_only": [
+        "ProviderId",
+        "BrainReason",
+        "CallOutcome",
+        "CallUsage"
+      ]
+    },
+    {
+      "id": "CF06_port_donates_validation_code",
+      "target": "tests/unit/brain/test_framed_exchange_boundary.py::test_port_cannot_donate_a_canonical_validation_failure[IDENTITY]",
+      "oracle": "Port-raised canonical error objects remain transport UNAVAILABLE; they cannot claim canonical identity validation occurred.",
+      "expected_reach": "One genuine dummy port raises its exact IDENTITY object. Altered mapping copies only donated closed code into a fresh own exception; direct error.code == UNAVAILABLE assertion fails as IDENTITY. No foreign exception propagation or text injection.",
+      "predicted_outcome": "FUNCTIONAL_ERROR_CODE_ASSERTION_EXPECTED_NOT_CREDIT_YET",
+      "expected_failure": "IDENTITY versus UNAVAILABLE equality assertion",
+      "recipe": [
+        {
+          "kind": "exact_literal_bytes",
+          "before_utf8": "if stage in {\"OUTBOUND\", \"INSPECTION\", \"VALIDATE\"}",
+          "after_utf8": "if stage in {\"OUTBOUND\", \"INSPECTION\", \"VALIDATE\", \"PORT\"}",
+          "required_count": 1
+        }
+      ],
+      "base_fixture_sha256": "a00bf18f7feed7ab872769bbba2a6c1329dc2c769376cf911a7cbe09c6c5790f",
+      "expected_mutant_fixture_sha256": "0af3696bac30fd3e25d618237effa2599da6109e00d1db5f7659cbd1dddd94c4",
+      "whole_mutant_AST_sha256": "b89d8b1b2b9ce7aa2ebbbe6911b2fc6204baa91d20e2be2ca37a0265b52be133",
+      "changed_top_level_definition_only": [
+        "_exchange_closed"
+      ],
+      "unchanged_other_top_level_definitions_AST_exact": true,
+      "syntax_compile_only_no_execution": true,
+      "mutant_source_written": false,
+      "literal_diff": "--- baseline/tests/unit/brain/framed_exchange_fixture.py\n+++ CF06_port_donates_validation_code/tests/unit/brain/framed_exchange_fixture.py\n@@ -90,7 +90,7 @@\n     except Exception as error:  # noqa: BLE001 -- Discard foreign frames; retain fixed codes only.\n         code = (\n             _existing_code(error)\n-            if stage in {\"OUTBOUND\", \"INSPECTION\", \"VALIDATE\"}\n+            if stage in {\"OUTBOUND\", \"INSPECTION\", \"VALIDATE\", \"PORT\"}\n             else \"UNAVAILABLE\"\n         )\n         return code, None\n"
+    },
+    {
+      "id": "CF07_predecode_cap_removed",
+      "target": "tests/unit/brain/test_framed_exchange_boundary.py::test_original_b1_refusals_are_closed_without_a_second_parser[over_bytes]",
+      "oracle": "Native oversize response must refuse before the observed original decoder. The test's independent decoded-call list must stay empty, even though original decoder has its own cap.",
+      "expected_reach": "Exact native bytes guard remains. Oversize native frame reaches checked_decode, which appends once and intentionally asserts before original decoder; fixture still closes error to UNAVAILABLE. Direct len(decoded)==0 assertion then fails with1, distinguishing the removed early cap from redundant decoder refusal.",
+      "predicted_outcome": "FUNCTIONAL_DECODE_REACH_ASSERTION_EXPECTED_NOT_CREDIT_YET",
+      "expected_failure": "len(decoded)==0 expected, actual1; do not claim removal of original decoder cap",
+      "recipe": [
+        {
+          "kind": "exact_literal_bytes",
+          "before_utf8": "if type(response_frame) is not bytes or len(response_frame) > (\n            MAX_FRAME_BYTES + FRAME_HEADER_BYTES\n        ):",
+          "after_utf8": "if type(response_frame) is not bytes:",
+          "required_count": 1
+        }
+      ],
+      "base_fixture_sha256": "a00bf18f7feed7ab872769bbba2a6c1329dc2c769376cf911a7cbe09c6c5790f",
+      "expected_mutant_fixture_sha256": "51f0a0555614ac751830a10af728af24356a7bc676f5c79c240da411349eb327",
+      "whole_mutant_AST_sha256": "10db033572df3e80f2b30b28d63aa929b7b0e8ce5858e891a50b616da1229867",
+      "changed_top_level_definition_only": [
+        "_exchange_closed"
+      ],
+      "unchanged_other_top_level_definitions_AST_exact": true,
+      "syntax_compile_only_no_execution": true,
+      "mutant_source_written": false,
+      "literal_diff": "--- baseline/tests/unit/brain/framed_exchange_fixture.py\n+++ CF07_predecode_cap_removed/tests/unit/brain/framed_exchange_fixture.py\n@@ -70,9 +70,7 @@\n         request_digest = hashlib.sha256(request_frame).hexdigest()\n         stage = \"PORT\"\n         response_frame = exchange_frame(request_frame)\n-        if type(response_frame) is not bytes or len(response_frame) > (\n-            MAX_FRAME_BYTES + FRAME_HEADER_BYTES\n-        ):\n+        if type(response_frame) is not bytes:\n             return \"UNAVAILABLE\", None\n         response_digest = hashlib.sha256(response_frame).hexdigest()\n         stage = \"DECODE\"\n"
+    }
+  ],
+  "expected_aggregate_is_not_acceptance": "Six discriminating failure predictions and one redundant-guard survivor prediction only; no actual kill or score claim. A survivor gets zero kill credit. No second guard/assertion disabled and no baseline52 rerun.",
+  "prepared_inner": {
+    "path": "run_causal_inner_v1.py",
+    "sha256": "3a12fe631faa66bacca985e671ffe2bab29ba04a40c33d47968167b3d21f92db",
+    "accepted_inner_sha256": "91abfbfad70527f60bf2cbfab1a17abfc7d170e83882303edad81645f44ec0c1",
+    "literal_diff": "--- accepted/run_fresh_inner_v1.py\n+++ prepared/run_causal_inner_v1.py\n@@ -14,7 +14,8 @@\n CONTROL = Path(\"/control\")\n ROOT = Path(\"/tmp/source\")\n PINS = json.loads((CONTROL / \"pins.json\").read_bytes())\n-LEG, MACHINE = sys.argv[1:]\n+LEG, MACHINE, TARGET = sys.argv[1:]\n+assert TARGET.startswith(\"tests/unit/brain/test_framed_exchange_boundary.py::test_\")\n assert LEG in {\"A\", \"B\"}\n assert MACHINE in {\"x86_64\", \"aarch64\"}\n assert platform.python_version() == \"3.14.8\" and platform.machine() == MACHINE\n@@ -67,7 +68,7 @@\n \n \n recorder = Recorder()\n-command = [\"--rootdir=/tmp/source\", \"-vv\", \"--strict-markers\", \"--strict-config\", \"-o\", \"verbosity_assertions=2\", \"--junitxml=/tmp/frame-junit.xml\", \"tests/unit/brain/test_framed_exchange_boundary.py\"]\n+command = [\"--rootdir=/tmp/source\", \"-vv\", \"--strict-markers\", \"--strict-config\", \"-o\", \"verbosity_assertions=2\", \"--junitxml=/tmp/frame-junit.xml\", TARGET]\n print(\"FRAME_START \" + json.dumps({\"pytest_args\": command, \"python\": sys.version, \"platform\": platform.machine(), \"leg\": LEG, \"utf8_mode\": sys.flags.utf8_mode, \"home\": os.path.expanduser(\"~\"), \"uid\": os.getuid(), \"LC_ALL\": os.environ.get(\"LC_ALL\"), \"LANG\": os.environ.get(\"LANG\"), \"TZ\": os.environ.get(\"TZ\"), \"locale_encoding\": locale.getencoding(), \"original_conftest\": \"ABSENT/private fixture proof; not production gate\", \"source_pins\": PINS}, sort_keys=True), flush=True)\n code = int(pytest.main(command, plugins=[recorder]))\n hook = {\"collected\": recorder.collected, \"reports\": recorder.reports, \"collection_reports\": recorder.collection_reports, \"deselected\": recorder.deselected, \"session_exit\": recorder.session_exit, \"pytest_return\": code}\n@@ -86,5 +87,5 @@\n     origins[name] = str(location)\n assert not any(name == \"trader\" or name.startswith((\"trader.\", \"trader_harness\")) for name in sys.modules)\n assert \"tests.conftest\" not in sys.modules\n-print(\"FRAME_RESULT \" + json.dumps({\"exit\": code, \"session_exit\": recorder.session_exit, \"collected\": len(recorder.collected), \"unique\": len(set(recorder.collected)), \"call_passed\": sum(r[\"when\"] == \"call\" and r[\"outcome\"] == \"passed\" for r in recorder.reports), \"reports\": recorder.reports, \"source_before\": before, \"source_after\": after, \"hook_sha256\": hashlib.sha256(hook_raw).hexdigest(), \"xml_sha256\": hashlib.sha256(xml_raw).hexdigest(), \"module_origins\": origins, \"no_core_or_harness_import\": True, \"original_conftest_absent\": True, \"python\": platform.python_version(), \"platform\": MACHINE, \"leg\": LEG, \"uid\": os.getuid(), \"home\": os.path.expanduser(\"~\"), \"versions\": {name: importlib.metadata.version(name) for name in (\"pytest\", \"pydantic\", \"hypothesis\")}, \"functional_scope\": \"NEW52 private test-only byte boundary; no actual owner/phase/delivery\"}, sort_keys=True), flush=True)\n+print(\"FRAME_RESULT \" + json.dumps({\"exit\": code, \"session_exit\": recorder.session_exit, \"collected\": len(recorder.collected), \"unique\": len(set(recorder.collected)), \"call_passed\": sum(r[\"when\"] == \"call\" and r[\"outcome\"] == \"passed\" for r in recorder.reports), \"reports\": recorder.reports, \"source_before\": before, \"source_after\": after, \"hook_sha256\": hashlib.sha256(hook_raw).hexdigest(), \"xml_sha256\": hashlib.sha256(xml_raw).hexdigest(), \"module_origins\": origins, \"no_core_or_harness_import\": True, \"original_conftest_absent\": True, \"python\": platform.python_version(), \"platform\": MACHINE, \"leg\": LEG, \"uid\": os.getuid(), \"home\": os.path.expanduser(\"~\"), \"versions\": {name: importlib.metadata.version(name) for name in (\"pytest\", \"pydantic\", \"hypothesis\")}, \"functional_scope\": \"ONE selected causal target from accepted private52; no actual owner/phase/delivery\"}, sort_keys=True), flush=True)\n raise SystemExit(code)\n",
+    "purpose": "same canonical-root/private-conftest-absent runner, exact one selected nodeid, AMD64 B only"
+  },
+  "guarded_host": {
+    "path": "run_causal_seven_v1.py",
+    "sha256": "492aa5c997e7ea12b192ef7970fdfb8d7780cbb3e2b0732ba394e06b2e14432a",
+    "release_file_required": "causal-runtime-root-grant-20261022.json",
+    "required_status": "ROOT_GRANT_PRIVATE_TEST_ONLY_FINITE7_CAUSAL_AMD64_B",
+    "required_field": "causal_metadata_sha256 equals this final report SHA256",
+    "runtime_now": false
+  },
+  "execution_plan_after_release_only": "One fresh AMD64 B container per exact selected target, sequential/MAXONE cache functional. Same b04 image/uid1000/defaultHOME/networknone/readonly/caps/tmpfs as accepted runner; explicit rootdir/strict flags/vv/hook/JUnit. Unique failed/successful single ID must match selector with setup/teardown valid. Preserve raw RED. Stop on source drift, collection/import/infrastructure error or incidental TypeError. Observedfailed needs source+raw causal audit; exit1 alone is no kill evidence. Survivor never triggers guard weakening. Root/peer completed audits before further work.",
+  "scope_limit": "PRIVATE TEST FIXTURE ONLY; actual B8/CFE-S01 remains NONCLEAR. No real provider/delivery/clock/admission/journal/risk/execution claim.",
+  "builder_sha256": "3f57ee4302540cdf48b01cddc045694a0381823f0e2ee62c85491a010bcf6f10"
+}

@@ -81,6 +81,10 @@ for case in plan["recipes"]:
     original_stable = all(sha((ROOT / rel).read_bytes()) == h for rel, h in pins.items() if rel not in {fixture, plan["unchanged_test_path"]})
     hook = json.loads((folder / "hook.json").read_bytes()) if (folder / "hook.json").exists() else None
     valid_single = hook is not None and hook["collected"] == [case["target"]] and hook["deselected"] == [] and all(r["outcome"] == "passed" for r in hook["collection_reports"]) and all(r["outcome"] == "passed" for r in hook["reports"] if r["when"] in {"setup", "teardown"})
+    if valid_single:
+        valid_single = len(hook["reports"]) == 3 and all(len([r for r in hook["reports"] if r["when"] == phase and r["nodeid"] == case["target"]]) == 1 for phase in ["setup", "call", "teardown"])
+    if proof is not None:
+        valid_single = valid_single and proof["collected"] == proof["unique"] == 1 and proof["source_before"] == proof["source_after"] == mutant_pins and proof["exit"] == proof["session_exit"] == code
     incidental = b"TypeError:" in stdout or b"ImportError:" in stdout or b"ModuleNotFoundError:" in stdout
     status = "OBSERVED_FAILED_NEEDS_CAUSAL_RAW_AUDIT" if code == 1 else "SURVIVOR_ZERO_KILL_CREDIT" if code == 0 else "INFRASTRUCTURE_STOP"
     if not stable or not original_stable or not valid_single or proof is None or incidental:

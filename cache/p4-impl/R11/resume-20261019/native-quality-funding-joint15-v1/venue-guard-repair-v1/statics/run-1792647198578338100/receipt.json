@@ -1,0 +1,127 @@
+{
+  "command": [
+    "docker",
+    "run",
+    "--rm",
+    "--pull=never",
+    "--name",
+    "venue-static-957a49949129",
+    "--platform",
+    "linux/amd64",
+    "--network",
+    "none",
+    "--read-only",
+    "--user",
+    "1000:1000",
+    "--memory",
+    "1g",
+    "--cap-drop",
+    "ALL",
+    "--security-opt",
+    "no-new-privileges",
+    "--tmpfs",
+    "/tmp:rw,exec,mode=1777,size=536870912",
+    "--mount",
+    "type=bind,source=C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R11\\resume-20261019\\native-quality-funding-joint15-v1\\venue-guard-repair-v1\\statics\\run-1792647198578338100\\source,target=/source,readonly",
+    "--mount",
+    "type=bind,source=C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R11\\resume-20261019\\native-quality-funding-joint15-v1\\venue-guard-repair-v1\\statics\\run-1792647198578338100,target=/control,readonly",
+    "--workdir",
+    "/source",
+    "--env",
+    "LC_ALL=C.UTF-8",
+    "--entrypoint",
+    "/opt/venv/bin/python",
+    "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+    "-I",
+    "-B",
+    "-X",
+    "utf8=1",
+    "/control/run_inner.py"
+  ],
+  "image": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+  "exit": 1,
+  "seconds": 13.838,
+  "candidate_pins": {
+    "src/trader_domain/funding_history.py": "0097d68c1330e1d59ce514867baee841adb2858c31840718126da09a2e3e9344",
+    "tests/architecture/test_venue_static.py": "53bbd3c6e9d7b9ff35d316d3f0bf81296eb8286f404f667af7cb8c619797fdf0",
+    "tests/unit/domain/test_funding_history.py": "097a2c8822fc318a20bc52ba9f09e1ed6148c9dccf452da98cad27eb53a78175"
+  },
+  "preimages": {
+    "src/trader_domain/funding_history.py": "44fc38aa3cae333aa7662d15b52f1e88d01b277aa1dfc979c54e1d44bc1b045c",
+    "tests/architecture/test_venue_static.py": "f6260340fd5413acd9999bf08dbc58873d68268a3f20802c9daed7be0eebb368",
+    "tests/unit/domain/test_funding_history.py": "f9c8658d4c09717c26fe5420f03025e829c1700fb06c2de06e87f80d30146550"
+  },
+  "closure_files": 36,
+  "closure_pins_sha256": "ae15f5abb104c2c76b6998e418e89ad4297775a1d0ca78d0225ee8f5ced98880",
+  "proof": {
+    "HOME": "/home/tester",
+    "machine": "x86_64",
+    "original_HYG_scope_findings": [],
+    "product_imports_test_collection_or_functional_runs": 0,
+    "python": "3.14.8 (main, Oct  6 2026, 01:59:23) [GCC 14.2.0]",
+    "tools": [
+      {
+        "command": [
+          "/opt/venv/bin/ruff",
+          "check",
+          "--no-cache",
+          "--config",
+          "/tmp/source/pyproject.toml",
+          "src/trader_domain/funding_history.py",
+          "tests/architecture/test_venue_static.py",
+          "tests/unit/domain/test_funding_history.py"
+        ],
+        "exit": 1,
+        "stderr": "",
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stdout": "line-too-long: Line too long (104 > 100)\n  --> tests/unit/domain/test_funding_history.py:68:101\n   |\n66 | @pytest.mark.parametrize(\n67 |     \"value\",\n68 |     [ContractVenue.USD_M, ContractVenue.BYBIT_LINEAR, ContractVenue.OKX_SWAP, \"coin_m\", None, object()],\n   |                                                                                                     ^^^^\n69 | )\n70 | def test_only_the_explicit_native_coin_m_venue_is_accepted(value: object) -> None:\n   |\n\nFound 1 error.\n",
+        "stdout_sha256": "5613b8eb7c357e8239e67190da0fb0c92a5ff87ef90aa7547b4b39de39d9cfea"
+      },
+      {
+        "command": [
+          "/opt/venv/bin/ruff",
+          "format",
+          "--check",
+          "--no-cache",
+          "--config",
+          "/tmp/source/pyproject.toml",
+          "src/trader_domain/funding_history.py",
+          "tests/architecture/test_venue_static.py",
+          "tests/unit/domain/test_funding_history.py"
+        ],
+        "exit": 1,
+        "stderr": "",
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stdout": "unformatted: File would be reformatted\n  --> tests/unit/domain/test_funding_history.py:68:6\n   |\n67 |     \"value\",\n   -     [ContractVenue.USD_M, ContractVenue.BYBIT_LINEAR, ContractVenue.OKX_SWAP, \"coin_m\", None, object()],\n68 +     [\n69 +         ContractVenue.USD_M,\n70 +         ContractVenue.BYBIT_LINEAR,\n71 +         ContractVenue.OKX_SWAP,\n72 +         \"coin_m\",\n73 +         None,\n74 +         object(),\n75 +     ],\n76 | )\n   |\n\n1 file would be reformatted, 2 files already formatted\n",
+        "stdout_sha256": "4213080707a41b99a9b90c972fdd9a3f9114ee5973567fdc1cacc7405f0500a0"
+      },
+      {
+        "command": [
+          "/opt/venv/bin/mypy",
+          "--strict",
+          "--follow-imports=silent",
+          "--no-incremental",
+          "--cache-dir=/tmp/mypy",
+          "--config-file",
+          "/tmp/source/pyproject.toml",
+          "src/trader_domain/funding_history.py",
+          "tests/architecture/test_venue_static.py",
+          "tests/unit/domain/test_funding_history.py"
+        ],
+        "exit": 0,
+        "stderr": "",
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stdout": "Success: no issues found in 3 source files\n",
+        "stdout_sha256": "8228fcc5ce46d42d01caf3cd941f4e9c5f2bcc372bb5b147a2f0572d2dd675a8"
+      }
+    ],
+    "uid": 1000,
+    "waivers": []
+  },
+  "stdout_sha256": "139551ee7e9f00719e3040a1f443288af1e44b9fac75e128635c33f2b560bb25",
+  "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "raw_hash_semantics": "actual subprocess bytes",
+  "source_actual_preimages_before_after_exact": true,
+  "functional_runs_collection_or_product_imports": 0,
+  "root_repo_or_account_mounts": false
+}

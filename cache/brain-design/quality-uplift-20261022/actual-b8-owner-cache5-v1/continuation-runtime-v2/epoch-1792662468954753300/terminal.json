@@ -1,0 +1,47 @@
+{
+  "status": "ALL_FOUR_CONTINUATION_COHORTS_GREEN_AMD_A_CROSS_EPOCH_UNION66",
+  "legs": [
+    {
+      "directory": "amd64-A",
+      "receipt_sha256": "f8d2ebc3b92096db06cfecdbf04bbd1fd113215ad8a95080393256bf72c79ba4",
+      "status": "GREEN_NEW_MODULES_ONLY",
+      "exit": 0,
+      "observed_unique_vv": 3
+    },
+    {
+      "directory": "amd64-B",
+      "receipt_sha256": "98299d82c94b3f932fc3b01ea8251aebff716ebe4237dfb9cd1842bf06a9d970",
+      "status": "GREEN_NEW_MODULES_ONLY",
+      "exit": 0,
+      "observed_unique_vv": 66
+    },
+    {
+      "directory": "arm64-A",
+      "receipt_sha256": "335d0047c6e5c44c412742eded580e6ce5a0fdaa22fd2e6b84c32533c437fb46",
+      "status": "GREEN_NEW_MODULES_ONLY",
+      "exit": 0,
+      "observed_unique_vv": 66
+    },
+    {
+      "directory": "arm64-B",
+      "receipt_sha256": "d365d7bc602e8faa53f54f072b94a182e0395f2cf0daf44ae629c8d7b1875924",
+      "status": "GREEN_NEW_MODULES_ONLY",
+      "exit": 0,
+      "observed_unique_vv": 66
+    }
+  ],
+  "root_release_sha256": "95e34ecdc716015db6406ced8d45b2e7854d1016373f26a0d16ed7605a5eaea5",
+  "actual_guard_sha256": "7e6ac44cda1d47c7dd919ea7af55a119884825b17b4e71ea0c697f68ad4b6dab",
+  "runtime_input_pins_sha256": "abeebcf67b4520e6030cdb57fa530f5f0b847938a346130a855b8e9bccadb377",
+  "all_owned_names_absent_confirmed": true,
+  "cache_slot_free_claim": true,
+  "actual_adoption_or_phase_acceptance": false,
+  "AMD_A_cross_epoch_union": {
+    "old_completed_passing_cases_from_RED": 63,
+    "fresh_repaired_cases": 3,
+    "disjoint_total": 66,
+    "single66_run": false,
+    "reuse_projection_proof_sha256": "bc9f60ddf6aadaf9207ac1448453561ea20cae8dbab0903a868aff9fbf773596"
+  },
+  "no_single66_AMD_A_claim": true
+}

@@ -1,0 +1,1848 @@
+{
+  "status": "GREEN_NEW_MODULES_ONLY",
+  "architecture": "arm64",
+  "leg": "B",
+  "command": [
+    "docker",
+    "run",
+    "--rm",
+    "--pull=never",
+    "--name",
+    "b8-owner-private-5bcc9d5b8c6a",
+    "--label",
+    "codex.task=b8-owner-private-new-modules",
+    "--platform",
+    "linux/arm64",
+    "--network",
+    "none",
+    "--read-only",
+    "--user",
+    "1000:1000",
+    "--memory",
+    "512m",
+    "--cap-drop",
+    "ALL",
+    "--security-opt",
+    "no-new-privileges",
+    "--tmpfs",
+    "/tmp:rw,exec,mode=1777,size=536870912",
+    "--mount",
+    "type=bind,source=C:\\Users\\NSDAA\\CRYPTO\\.cache\\brain-design\\quality-uplift-20261022\\actual-b8-owner-cache5-v1\\runtime-source-v2,target=/prototype,readonly",
+    "--mount",
+    "type=bind,source=C:\\Users\\NSDAA\\CRYPTO\\.cache\\brain-design\\quality-uplift-20261022\\actual-b8-owner-cache5-v1\\continuation-runtime-v2\\epoch-1792662468954753300\\control,target=/control,readonly",
+    "--workdir",
+    "/prototype",
+    "--env",
+    "HYPOTHESIS_PROFILE=gate",
+    "--env",
+    "LC_ALL=C.UTF-8",
+    "--env",
+    "PYTHONUTF8=1",
+    "--env",
+    "LANG=C.UTF-8",
+    "--env",
+    "TZ=UTC",
+    "--entrypoint",
+    "/opt/venv/bin/python",
+    "sha256:6be338f89ab4a3dff7328ad516db6cceb970f0dbf5c1e407f4ddb125bf79445e",
+    "-I",
+    "-B",
+    "-X",
+    "utf8=1",
+    "/control/run_inner.py",
+    "B",
+    "arm64"
+  ],
+  "image": "sha256:6be338f89ab4a3dff7328ad516db6cceb970f0dbf5c1e407f4ddb125bf79445e",
+  "exit": 0,
+  "timed_out": false,
+  "seconds": 95.292,
+  "proof": {
+    "HOME": "/home/tester",
+    "LANG": "C.UTF-8",
+    "LC_ALL": "C.UTF-8",
+    "PROJECT_ROOT": "/tmp/source",
+    "PYTHONUTF8": "1",
+    "TZ": "UTC",
+    "all_selected_passed_no_skips_errors": true,
+    "architecture": "arm64",
+    "candidate29_raw_exact": true,
+    "cohort": "FULL66",
+    "collected_unique_nodeids": [
+      "tests/unit/brain/test_prompt_binding.py::test_original_context_receives_exact_embedded_fullpack_and_original_binding[brain.forecast.v1]",
+      "tests/unit/brain/test_prompt_binding.py::test_original_context_receives_exact_embedded_fullpack_and_original_binding[brain.advisor.v1]",
+      "tests/unit/brain/test_prompt_binding.py::test_original_context_receives_exact_embedded_fullpack_and_original_binding[brain.decision.v1]",
+      "tests/unit/brain/test_prompt_binding.py::test_self_review_only_change_changes_fullpack_text_pair_frame_but_not_market_sha",
+      "tests/unit/brain/test_prompt_binding.py::test_caller_mutation_after_factory_cannot_change_captured_pack_request_or_policy",
+      "tests/unit/brain/test_prompt_binding.py::test_bad_template_context_is_not_silently_repaired_by_rendering[pack_sha256]",
+      "tests/unit/brain/test_prompt_binding.py::test_bad_template_context_is_not_silently_repaired_by_rendering[pack_ref]",
+      "tests/unit/brain/test_prompt_binding.py::test_bad_template_context_is_not_silently_repaired_by_rendering[purpose]",
+      "tests/unit/brain/test_prompt_binding.py::test_card_version_text_hash_and_exact_native_shape_are_required[card0]",
+      "tests/unit/brain/test_prompt_binding.py::test_card_version_text_hash_and_exact_native_shape_are_required[card1]",
+      "tests/unit/brain/test_prompt_binding.py::test_card_version_text_hash_and_exact_native_shape_are_required[card2]",
+      "tests/unit/brain/test_prompt_binding.py::test_card_version_text_hash_and_exact_native_shape_are_required[card3]",
+      "tests/unit/brain/test_prompt_binding.py::test_card_version_text_hash_and_exact_native_shape_are_required[card4]",
+      "tests/unit/brain/test_prompt_binding.py::test_foreign_card_subclass_is_rejected_before_offered_len_or_hash",
+      "tests/unit/brain/test_prompt_binding.py::test_exact_original_types_are_required[request]",
+      "tests/unit/brain/test_prompt_binding.py::test_exact_original_types_are_required[pack]",
+      "tests/unit/brain/test_prompt_binding.py::test_exact_original_types_are_required[provider]",
+      "tests/unit/brain/test_prompt_binding.py::test_exact_original_types_are_required[policy]",
+      "tests/unit/brain/test_prompt_binding.py::test_exact_original_types_are_required[mode]",
+      "tests/unit/brain/test_prompt_binding.py::test_request_caps_and_nonforecast_explicit_symbol_use_original_contracts",
+      "tests/unit/brain/test_prompt_binding.py::test_unexpected_original_context_fault_does_not_escape_private_factory",
+      "tests/unit/brain/test_prompt_binding.py::test_wire_valid_wrong_pack_pair_reaches_context_refusal_before_rendering",
+      "tests/unit/brain/test_output_check_owner.py::test_real_b1_and_b2_roundtrip_releases_only_after_truthful_terminal_sink[brain.forecast.v1]",
+      "tests/unit/brain/test_output_check_owner.py::test_real_b1_and_b2_roundtrip_releases_only_after_truthful_terminal_sink[brain.decision.v1]",
+      "tests/unit/brain/test_output_check_owner.py::test_callback_cannot_replace_captured_bytes_or_selected_canonical_validator",
+      "tests/unit/brain/test_output_check_owner.py::test_transport_abstain_parser_abstain_and_parsed_no_trade_are_distinct[transport_abstain]",
+      "tests/unit/brain/test_output_check_owner.py::test_transport_abstain_parser_abstain_and_parsed_no_trade_are_distinct[parser_abstain]",
+      "tests/unit/brain/test_output_check_owner.py::test_transport_abstain_parser_abstain_and_parsed_no_trade_are_distinct[no_trade]",
+      "tests/unit/brain/test_output_check_owner.py::test_deadline_exhaustion_never_invents_a_transport_result[pre_begin]",
+      "tests/unit/brain/test_output_check_owner.py::test_deadline_exhaustion_never_invents_a_transport_result[after_begin]",
+      "tests/unit/brain/test_output_check_owner.py::test_deadline_exhaustion_never_invents_a_transport_result[after_exchange]",
+      "tests/unit/brain/test_output_check_owner.py::test_begin_time_is_subtracted_again_at_handoff_without_renewing_budget",
+      "tests/unit/brain/test_output_check_owner.py::test_canonical_identity_and_received_deadline_refusal_remain_distinct_from_local_timeout[request_id-req_00000000000000000000000000-IDENTITY]",
+      "tests/unit/brain/test_output_check_owner.py::test_canonical_identity_and_received_deadline_refusal_remain_distinct_from_local_timeout[account_id-acc_01JABCDEFGHJKMNPQRSTVWXYZ1-IDENTITY]",
+      "tests/unit/brain/test_output_check_owner.py::test_canonical_identity_and_received_deadline_refusal_remain_distinct_from_local_timeout[received_utc_ns-201-CHRONOLOGY]",
+      "tests/unit/brain/test_output_check_owner.py::test_timeout_is_one_ambiguous_attempt_original_cancel_once_and_finish_once",
+      "tests/unit/brain/test_output_check_owner.py::test_success_cannot_be_reopened_by_a_duplicate_call_on_the_same_owner",
+      "tests/unit/brain/test_output_check_owner.py::test_distinct_id_reentry_cannot_overlap_pending_but_next_ordinary_call_is_allowed[begin]",
+      "tests/unit/brain/test_output_check_owner.py::test_distinct_id_reentry_cannot_overlap_pending_but_next_ordinary_call_is_allowed[exchange]",
+      "tests/unit/brain/test_output_check_owner.py::test_ordinary_journal_or_cleanup_failure_never_releases_checked_call_facts[begin]",
+      "tests/unit/brain/test_output_check_owner.py::test_ordinary_journal_or_cleanup_failure_never_releases_checked_call_facts[completed]",
+      "tests/unit/brain/test_output_check_owner.py::test_ordinary_journal_or_cleanup_failure_never_releases_checked_call_facts[finish]",
+      "tests/unit/brain/test_output_check_owner.py::test_ordinary_journal_or_cleanup_failure_never_releases_checked_call_facts[refusal]",
+      "tests/unit/brain/test_output_check_owner.py::test_active_control_identity_survives_cleanup_and_no_checked_facts_are_released[exchange-KeyboardInterrupt]",
+      "tests/unit/brain/test_output_check_owner.py::test_active_control_identity_survives_cleanup_and_no_checked_facts_are_released[exchange-SystemExit]",
+      "tests/unit/brain/test_output_check_owner.py::test_active_control_identity_survives_cleanup_and_no_checked_facts_are_released[begin-KeyboardInterrupt]",
+      "tests/unit/brain/test_output_check_owner.py::test_active_control_identity_survives_cleanup_and_no_checked_facts_are_released[begin-SystemExit]",
+      "tests/unit/brain/test_output_check_owner.py::test_active_control_identity_survives_cleanup_and_no_checked_facts_are_released[completed-KeyboardInterrupt]",
+      "tests/unit/brain/test_output_check_owner.py::test_active_control_identity_survives_cleanup_and_no_checked_facts_are_released[completed-SystemExit]",
+      "tests/unit/brain/test_output_check_owner.py::test_first_cleanup_control_is_preserved_and_later_cleanup_is_still_attempted",
+      "tests/unit/brain/test_output_check_owner.py::test_external_ports_cannot_donate_canonical_error_codes[exchange]",
+      "tests/unit/brain/test_output_check_owner.py::test_external_ports_cannot_donate_canonical_error_codes[deadline]",
+      "tests/unit/brain/test_output_check_owner.py::test_external_ports_cannot_donate_canonical_error_codes[begin]",
+      "tests/unit/brain/test_output_check_owner.py::test_external_ports_cannot_donate_canonical_error_codes[completed]",
+      "tests/unit/brain/test_output_check_owner.py::test_response_shape_caps_and_original_codec_are_fail_closed[bytes_subclass]",
+      "tests/unit/brain/test_output_check_owner.py::test_response_shape_caps_and_original_codec_are_fail_closed[bytearray]",
+      "tests/unit/brain/test_output_check_owner.py::test_response_shape_caps_and_original_codec_are_fail_closed[over_cap]",
+      "tests/unit/brain/test_output_check_owner.py::test_response_shape_caps_and_original_codec_are_fail_closed[wrong_verb]",
+      "tests/unit/brain/test_output_check_owner.py::test_response_shape_caps_and_original_codec_are_fail_closed[bad_frame]",
+      "tests/unit/brain/test_output_check_owner.py::test_invalid_supplied_timing_is_rejected_before_begin_or_handoff[timing0]",
+      "tests/unit/brain/test_output_check_owner.py::test_invalid_supplied_timing_is_rejected_before_begin_or_handoff[timing1]",
+      "tests/unit/brain/test_output_check_owner.py::test_invalid_supplied_timing_is_rejected_before_begin_or_handoff[timing2]",
+      "tests/unit/brain/test_output_check_owner.py::test_invalid_supplied_timing_is_rejected_before_begin_or_handoff[timing3]",
+      "tests/unit/brain/test_output_check_owner.py::test_wrong_plan_is_refused_without_any_port_method_call",
+      "tests/unit/brain/test_output_check_owner.py::test_supplied_cloud_and_local_c9_budgets_are_used_without_a_new_default[claude_cli-150-150]",
+      "tests/unit/brain/test_output_check_owner.py::test_supplied_cloud_and_local_c9_budgets_are_used_without_a_new_default[ollama-600-600]"
+    ],
+    "collection_errors": [],
+    "deselected": [],
+    "gid": 1000,
+    "hypothesis_database": null,
+    "hypothesis_derandomized": true,
+    "hypothesis_max_examples": 500,
+    "hypothesis_profile": "gate",
+    "junit_raw_sha256": "dfb0372dc72334c6f01292d96f387a1c2a49f89bb5b38fcea3c2fd206fc5a7a5",
+    "leg": "B",
+    "machine": "aarch64",
+    "markers": {
+      "tests/unit/brain/test_output_check_owner.py::test_active_control_identity_survives_cleanup_and_no_checked_facts_are_released[begin-KeyboardInterrupt]": [
+        "parametrize",
+        "parametrize",
+        "unit"
+      ],
+      "tests/unit/brain/test_output_check_owner.py::test_active_control_identity_survives_cleanup_and_no_checked_facts_are_released[begin-SystemExit]": [
+        "parametrize",
+        "parametrize",
+        "unit"
+      ],
+      "tests/unit/brain/test_output_check_owner.py::test_active_control_identity_survives_cleanup_and_no_checked_facts_are_released[completed-KeyboardInterrupt]": [
+        "parametrize",
+        "parametrize",
+        "unit"
+      ],
+      "tests/unit/brain/test_output_check_owner.py::test_active_control_identity_survives_cleanup_and_no_checked_facts_are_released[completed-SystemExit]": [
+        "parametrize",
+        "parametrize",
+        "unit"
+      ],
+      "tests/unit/brain/test_output_check_owner.py::test_active_control_identity_survives_cleanup_and_no_checked_facts_are_released[exchange-KeyboardInterrupt]": [
+        "parametrize",
+        "parametrize",
+        "unit"
+      ],
+      "tests/unit/brain/test_output_check_owner.py::test_active_control_identity_survives_cleanup_and_no_checked_facts_are_released[exchange-SystemExit]": [
+        "parametrize",
+        "parametrize",
+        "unit"
+      ],
+      "tests/unit/brain/test_output_check_owner.py::test_begin_time_is_subtracted_again_at_handoff_without_renewing_budget": [
+        "unit"
+      ],
+      "tests/unit/brain/test_output_check_owner.py::test_callback_cannot_replace_captured_bytes_or_selected_canonical_validator": [
+        "unit"
+      ],
+      "tests/unit/brain/test_output_check_owner.py::test_canonical_identity_and_received_deadline_refusal_remain_distinct_from_local_timeout[account_id-acc_01JABCDEFGHJKMNPQRSTVWXYZ1-IDENTITY]": [
+        "parametrize",
+        "unit"
+      ],
+      "tests/unit/brain/test_output_check_owner.py::test_canonical_identity_and_received_deadline_refusal_remain_distinct_from_local_timeout[received_utc_ns-201-CHRONOLOGY]": [
+        "parametrize",
+        "unit"
+      ],
+      "tests/unit/brain/test_output_check_owner.py::test_canonical_identity_and_received_deadline_refusal_remain_distinct_from_local_timeout[request_id-req_00000000000000000000000000-IDENTITY]": [
+        "parametrize",
+        "unit"
+      ],
+      "tests/unit/brain/test_output_check_owner.py::test_deadline_exhaustion_never_invents_a_transport_result[after_begin]": [
+        "parametrize",
+        "unit"
+      ],
+      "tests/unit/brain/test_output_check_owner.py::test_deadline_exhaustion_never_invents_a_transport_result[after_exchange]": [
+        "parametrize",
+        "unit"
+      ],
+      "tests/unit/brain/test_output_check_owner.py::test_deadline_exhaustion_never_invents_a_transport_result[pre_begin]": [
+        "parametrize",
+        "unit"
+      ],
+      "tests/unit/brain/test_output_check_owner.py::test_distinct_id_reentry_cannot_overlap_pending_but_next_ordinary_call_is_allowed[begin]": [
+        "parametrize",
+        "unit"
+      ],
+      "tests/unit/brain/test_output_check_owner.py::test_distinct_id_reentry_cannot_overlap_pending_but_next_ordinary_call_is_allowed[exchange]": [
+        "parametrize",
+        "unit"
+      ],
+      "tests/unit/brain/test_output_check_owner.py::test_external_ports_cannot_donate_canonical_error_codes[begin]": [
+        "parametrize",
+        "unit"
+      ],
+      "tests/unit/brain/test_output_check_owner.py::test_external_ports_cannot_donate_canonical_error_codes[completed]": [
+        "parametrize",
+        "unit"
+      ],
+      "tests/unit/brain/test_output_check_owner.py::test_external_ports_cannot_donate_canonical_error_codes[deadline]": [
+        "parametrize",
+        "unit"
+      ],
+      "tests/unit/brain/test_output_check_owner.py::test_external_ports_cannot_donate_canonical_error_codes[exchange]": [
+        "parametrize",
+        "unit"
+      ],
+      "tests/unit/brain/test_output_check_owner.py::test_first_cleanup_control_is_preserved_and_later_cleanup_is_still_attempted": [
+        "unit"
+      ],
+      "tests/unit/brain/test_output_check_owner.py::test_invalid_supplied_timing_is_rejected_before_begin_or_handoff[timing0]": [
+        "parametrize",
+        "unit"
+      ],
+      "tests/unit/brain/test_output_check_owner.py::test_invalid_supplied_timing_is_rejected_before_begin_or_handoff[timing1]": [
+        "parametrize",
+        "unit"
+      ],
+      "tests/unit/brain/test_output_check_owner.py::test_invalid_supplied_timing_is_rejected_before_begin_or_handoff[timing2]": [
+        "parametrize",
+        "unit"
+      ],
+      "tests/unit/brain/test_output_check_owner.py::test_invalid_supplied_timing_is_rejected_before_begin_or_handoff[timing3]": [
+        "parametrize",
+        "unit"
+      ],
+      "tests/unit/brain/test_output_check_owner.py::test_ordinary_journal_or_cleanup_failure_never_releases_checked_call_facts[begin]": [
+        "parametrize",
+        "unit"
+      ],
+      "tests/unit/brain/test_output_check_owner.py::test_ordinary_journal_or_cleanup_failure_never_releases_checked_call_facts[completed]": [
+        "parametrize",
+        "unit"
+      ],
+      "tests/unit/brain/test_output_check_owner.py::test_ordinary_journal_or_cleanup_failure_never_releases_checked_call_facts[finish]": [
+        "parametrize",
+        "unit"
+      ],
+      "tests/unit/brain/test_output_check_owner.py::test_ordinary_journal_or_cleanup_failure_never_releases_checked_call_facts[refusal]": [
+        "parametrize",
+        "unit"
+      ],
+      "tests/unit/brain/test_output_check_owner.py::test_real_b1_and_b2_roundtrip_releases_only_after_truthful_terminal_sink[brain.decision.v1]": [
+        "parametrize",
+        "unit"
+      ],
+      "tests/unit/brain/test_output_check_owner.py::test_real_b1_and_b2_roundtrip_releases_only_after_truthful_terminal_sink[brain.forecast.v1]": [
+        "parametrize",
+        "unit"
+      ],
+      "tests/unit/brain/test_output_check_owner.py::test_response_shape_caps_and_original_codec_are_fail_closed[bad_frame]": [
+        "parametrize",
+        "unit"
+      ],
+      "tests/unit/brain/test_output_check_owner.py::test_response_shape_caps_and_original_codec_are_fail_closed[bytearray]": [
+        "parametrize",
+        "unit"
+      ],
+      "tests/unit/brain/test_output_check_owner.py::test_response_shape_caps_and_original_codec_are_fail_closed[bytes_subclass]": [
+        "parametrize",
+        "unit"
+      ],
+      "tests/unit/brain/test_output_check_owner.py::test_response_shape_caps_and_original_codec_are_fail_closed[over_cap]": [
+        "parametrize",
+        "unit"
+      ],
+      "tests/unit/brain/test_output_check_owner.py::test_response_shape_caps_and_original_codec_are_fail_closed[wrong_verb]": [
+        "parametrize",
+        "unit"
+      ],
+      "tests/unit/brain/test_output_check_owner.py::test_success_cannot_be_reopened_by_a_duplicate_call_on_the_same_owner": [
+        "unit"
+      ],
+      "tests/unit/brain/test_output_check_owner.py::test_supplied_cloud_and_local_c9_budgets_are_used_without_a_new_default[claude_cli-150-150]": [
+        "parametrize",
+        "unit"
+      ],
+      "tests/unit/brain/test_output_check_owner.py::test_supplied_cloud_and_local_c9_budgets_are_used_without_a_new_default[ollama-600-600]": [
+        "parametrize",
+        "unit"
+      ],
+      "tests/unit/brain/test_output_check_owner.py::test_timeout_is_one_ambiguous_attempt_original_cancel_once_and_finish_once": [
+        "unit"
+      ],
+      "tests/unit/brain/test_output_check_owner.py::test_transport_abstain_parser_abstain_and_parsed_no_trade_are_distinct[no_trade]": [
+        "parametrize",
+        "unit"
+      ],
+      "tests/unit/brain/test_output_check_owner.py::test_transport_abstain_parser_abstain_and_parsed_no_trade_are_distinct[parser_abstain]": [
+        "parametrize",
+        "unit"
+      ],
+      "tests/unit/brain/test_output_check_owner.py::test_transport_abstain_parser_abstain_and_parsed_no_trade_are_distinct[transport_abstain]": [
+        "parametrize",
+        "unit"
+      ],
+      "tests/unit/brain/test_output_check_owner.py::test_wrong_plan_is_refused_without_any_port_method_call": [
+        "unit"
+      ],
+      "tests/unit/brain/test_prompt_binding.py::test_bad_template_context_is_not_silently_repaired_by_rendering[pack_ref]": [
+        "parametrize",
+        "unit"
+      ],
+      "tests/unit/brain/test_prompt_binding.py::test_bad_template_context_is_not_silently_repaired_by_rendering[pack_sha256]": [
+        "parametrize",
+        "unit"
+      ],
+      "tests/unit/brain/test_prompt_binding.py::test_bad_template_context_is_not_silently_repaired_by_rendering[purpose]": [
+        "parametrize",
+        "unit"
+      ],
+      "tests/unit/brain/test_prompt_binding.py::test_caller_mutation_after_factory_cannot_change_captured_pack_request_or_policy": [
+        "unit"
+      ],
+      "tests/unit/brain/test_prompt_binding.py::test_card_version_text_hash_and_exact_native_shape_are_required[card0]": [
+        "parametrize",
+        "unit"
+      ],
+      "tests/unit/brain/test_prompt_binding.py::test_card_version_text_hash_and_exact_native_shape_are_required[card1]": [
+        "parametrize",
+        "unit"
+      ],
+      "tests/unit/brain/test_prompt_binding.py::test_card_version_text_hash_and_exact_native_shape_are_required[card2]": [
+        "parametrize",
+        "unit"
+      ],
+      "tests/unit/brain/test_prompt_binding.py::test_card_version_text_hash_and_exact_native_shape_are_required[card3]": [
+        "parametrize",
+        "unit"
+      ],
+      "tests/unit/brain/test_prompt_binding.py::test_card_version_text_hash_and_exact_native_shape_are_required[card4]": [
+        "parametrize",
+        "unit"
+      ],
+      "tests/unit/brain/test_prompt_binding.py::test_exact_original_types_are_required[mode]": [
+        "parametrize",
+        "unit"
+      ],
+      "tests/unit/brain/test_prompt_binding.py::test_exact_original_types_are_required[pack]": [
+        "parametrize",
+        "unit"
+      ],
+      "tests/unit/brain/test_prompt_binding.py::test_exact_original_types_are_required[policy]": [
+        "parametrize",
+        "unit"
+      ],
+      "tests/unit/brain/test_prompt_binding.py::test_exact_original_types_are_required[provider]": [
+        "parametrize",
+        "unit"
+      ],
+      "tests/unit/brain/test_prompt_binding.py::test_exact_original_types_are_required[request]": [
+        "parametrize",
+        "unit"
+      ],
+      "tests/unit/brain/test_prompt_binding.py::test_foreign_card_subclass_is_rejected_before_offered_len_or_hash": [
+        "unit"
+      ],
+      "tests/unit/brain/test_prompt_binding.py::test_original_context_receives_exact_embedded_fullpack_and_original_binding[brain.advisor.v1]": [
+        "parametrize",
+        "unit"
+      ],
+      "tests/unit/brain/test_prompt_binding.py::test_original_context_receives_exact_embedded_fullpack_and_original_binding[brain.decision.v1]": [
+        "parametrize",
+        "unit"
+      ],
+      "tests/unit/brain/test_prompt_binding.py::test_original_context_receives_exact_embedded_fullpack_and_original_binding[brain.forecast.v1]": [
+        "parametrize",
+        "unit"
+      ],
+      "tests/unit/brain/test_prompt_binding.py::test_request_caps_and_nonforecast_explicit_symbol_use_original_contracts": [
+        "unit"
+      ],
+      "tests/unit/brain/test_prompt_binding.py::test_self_review_only_change_changes_fullpack_text_pair_frame_but_not_market_sha": [
+        "unit"
+      ],
+      "tests/unit/brain/test_prompt_binding.py::test_unexpected_original_context_fault_does_not_escape_private_factory": [
+        "unit"
+      ],
+      "tests/unit/brain/test_prompt_binding.py::test_wire_valid_wrong_pack_pair_reaches_context_refusal_before_rendering": [
+        "unit"
+      ]
+    },
+    "mountinfo_relevant": [
+      "568 384 0:86 / / ro,relatime - overlay overlay rw,lowerdir=/var/lib/desktop-containerd/daemon/io.containerd.snapshotter.v1.overlayfs/snapshots/5333/fs:/var/lib/desktop-containerd/daemon/io.containerd.snapshotter.v1.overlayfs/snapshots/1121/fs:/var/lib/desktop-containerd/daemon/io.containerd.snapshotter.v1.overlayfs/snapshots/1120/fs:/var/lib/desktop-containerd/daemon/io.containerd.snapshotter.v1.overlayfs/snapshots/1119/fs:/var/lib/desktop-containerd/daemon/io.containerd.snapshotter.v1.overlayfs/snapshots/1118/fs:/var/lib/desktop-containerd/daemon/io.containerd.snapshotter.v1.overlayfs/snapshots/1117/fs:/var/lib/desktop-containerd/daemon/io.containerd.snapshotter.v1.overlayfs/snapshots/4/fs:/var/lib/desktop-containerd/daemon/io.containerd.snapshotter.v1.overlayfs/snapshots/3/fs:/var/lib/desktop-containerd/daemon/io.containerd.snapshotter.v1.overlayfs/snapshots/2/fs:/var/lib/desktop-containerd/daemon/io.containerd.snapshotter.v1.overlayfs/snapshots/1/fs,upperdir=/var/lib/desktop-containerd/daemon/io.containerd.snapshotter.v1.overlayfs/snapshots/5334/fs,workdir=/var/lib/desktop-containerd/daemon/io.containerd.snapshotter.v1.overlayfs/snapshots/5334/work",
+      "577 568 0:67 /Users/NSDAA/CRYPTO/.cache/brain-design/quality-uplift-20261022/actual-b8-owner-cache5-v1/continuation-runtime-v2/epoch-1792662468954753300/control /control ro,noatime - 9p C:\\134 rw,aname=drvfs;path=C:\\;uid=0;gid=0;metadata;symlinkroot=/mnt/host/,cache=5,access=client,msize=65536,trans=fd,rfd=5,wfd=5",
+      "578 568 0:67 /Users/NSDAA/CRYPTO/.cache/brain-design/quality-uplift-20261022/actual-b8-owner-cache5-v1/runtime-source-v2 /prototype ro,noatime - 9p C:\\134 rw,aname=drvfs;path=C:\\;uid=0;gid=0;metadata;symlinkroot=/mnt/host/,cache=5,access=client,msize=65536,trans=fd,rfd=5,wfd=5",
+      "579 568 0:110 / /tmp rw,nosuid,nodev,relatime - tmpfs tmpfs rw,size=524288k"
+    ],
+    "network_interfaces": [
+      "lo"
+    ],
+    "observed_family_case_counts": {
+      "tests/unit/brain/test_output_check_owner.py::test_active_control_identity_survives_cleanup_and_no_checked_facts_are_released": 6,
+      "tests/unit/brain/test_output_check_owner.py::test_begin_time_is_subtracted_again_at_handoff_without_renewing_budget": 1,
+      "tests/unit/brain/test_output_check_owner.py::test_callback_cannot_replace_captured_bytes_or_selected_canonical_validator": 1,
+      "tests/unit/brain/test_output_check_owner.py::test_canonical_identity_and_received_deadline_refusal_remain_distinct_from_local_timeout": 3,
+      "tests/unit/brain/test_output_check_owner.py::test_deadline_exhaustion_never_invents_a_transport_result": 3,
+      "tests/unit/brain/test_output_check_owner.py::test_distinct_id_reentry_cannot_overlap_pending_but_next_ordinary_call_is_allowed": 2,
+      "tests/unit/brain/test_output_check_owner.py::test_external_ports_cannot_donate_canonical_error_codes": 4,
+      "tests/unit/brain/test_output_check_owner.py::test_first_cleanup_control_is_preserved_and_later_cleanup_is_still_attempted": 1,
+      "tests/unit/brain/test_output_check_owner.py::test_invalid_supplied_timing_is_rejected_before_begin_or_handoff": 4,
+      "tests/unit/brain/test_output_check_owner.py::test_ordinary_journal_or_cleanup_failure_never_releases_checked_call_facts": 4,
+      "tests/unit/brain/test_output_check_owner.py::test_real_b1_and_b2_roundtrip_releases_only_after_truthful_terminal_sink": 2,
+      "tests/unit/brain/test_output_check_owner.py::test_response_shape_caps_and_original_codec_are_fail_closed": 5,
+      "tests/unit/brain/test_output_check_owner.py::test_success_cannot_be_reopened_by_a_duplicate_call_on_the_same_owner": 1,
+      "tests/unit/brain/test_output_check_owner.py::test_supplied_cloud_and_local_c9_budgets_are_used_without_a_new_default": 2,
+      "tests/unit/brain/test_output_check_owner.py::test_timeout_is_one_ambiguous_attempt_original_cancel_once_and_finish_once": 1,
+      "tests/unit/brain/test_output_check_owner.py::test_transport_abstain_parser_abstain_and_parsed_no_trade_are_distinct": 3,
+      "tests/unit/brain/test_output_check_owner.py::test_wrong_plan_is_refused_without_any_port_method_call": 1,
+      "tests/unit/brain/test_prompt_binding.py::test_bad_template_context_is_not_silently_repaired_by_rendering": 3,
+      "tests/unit/brain/test_prompt_binding.py::test_caller_mutation_after_factory_cannot_change_captured_pack_request_or_policy": 1,
+      "tests/unit/brain/test_prompt_binding.py::test_card_version_text_hash_and_exact_native_shape_are_required": 5,
+      "tests/unit/brain/test_prompt_binding.py::test_exact_original_types_are_required": 5,
+      "tests/unit/brain/test_prompt_binding.py::test_foreign_card_subclass_is_rejected_before_offered_len_or_hash": 1,
+      "tests/unit/brain/test_prompt_binding.py::test_original_context_receives_exact_embedded_fullpack_and_original_binding": 3,
+      "tests/unit/brain/test_prompt_binding.py::test_request_caps_and_nonforecast_explicit_symbol_use_original_contracts": 1,
+      "tests/unit/brain/test_prompt_binding.py::test_self_review_only_change_changes_fullpack_text_pair_frame_but_not_market_sha": 1,
+      "tests/unit/brain/test_prompt_binding.py::test_unexpected_original_context_fault_does_not_escape_private_factory": 1,
+      "tests/unit/brain/test_prompt_binding.py::test_wire_valid_wrong_pack_pair_reaches_context_refusal_before_rendering": 1
+    },
+    "observed_module_case_counts": {
+      "tests/unit/brain/test_output_check_owner.py": 44,
+      "tests/unit/brain/test_prompt_binding.py": 22
+    },
+    "original_52_139_87_suites_rerun": false,
+    "original_conftest_sha256": "a7b7a5db4160da44cd671c712ba77508f0726dfc67760fc85f4c3f437a8ac55f",
+    "original_full_conftest_without_stub": true,
+    "phase_reports": [
+      {
+        "longrepr": null,
+        "nodeid": "tests/unit/brain/test_prompt_binding.py::test_original_context_receives_exact_embedded_fullpack_and_original_binding[brain.forecast.v1]",
+        "outcome": "passed",
+        "when": "setup"
+      },
+      {
+        "longrepr": null,
+        "nodeid": "tests/unit/brain/test_prompt_binding.py::test_original_context_receives_exact_embedded_fullpack_and_original_binding[brain.forecast.v1]",
+        "outcome": "passed",
+        "when": "call"
+      },
+      {
+        "longrepr": null,
+        "nodeid": "tests/unit/brain/test_prompt_binding.py::test_original_context_receives_exact_embedded_fullpack_and_original_binding[brain.forecast.v1]",
+        "outcome": "passed",
+        "when": "teardown"
+      },
+      {
+        "longrepr": null,
+        "nodeid": "tests/unit/brain/test_prompt_binding.py::test_original_context_receives_exact_embedded_fullpack_and_original_binding[brain.advisor.v1]",
+        "outcome": "passed",
+        "when": "setup"
+      },
+      {
+        "longrepr": null,
+        "nodeid": "tests/unit/brain/test_prompt_binding.py::test_original_context_receives_exact_embedded_fullpack_and_original_binding[brain.advisor.v1]",
+        "outcome": "passed",
+        "when": "call"
+      },
+      {
+        "longrepr": null,
+        "nodeid": "tests/unit/brain/test_prompt_binding.py::test_original_context_receives_exact_embedded_fullpack_and_original_binding[brain.advisor.v1]",
+        "outcome": "passed",
+        "when": "teardown"
+      },
+      {
+        "longrepr": null,
+        "nodeid": "tests/unit/brain/test_prompt_binding.py::test_original_context_receives_exact_embedded_fullpack_and_original_binding[brain.decision.v1]",
+        "outcome": "passed",
+        "when": "setup"
+      },
+      {
+        "longrepr": null,
+        "nodeid": "tests/unit/brain/test_prompt_binding.py::test_original_context_receives_exact_embedded_fullpack_and_original_binding[brain.decision.v1]",
+        "outcome": "passed",
+        "when": "call"
+      },
+      {
+        "longrepr": null,
+        "nodeid": "tests/unit/brain/test_prompt_binding.py::test_original_context_receives_exact_embedded_fullpack_and_original_binding[brain.decision.v1]",
+        "outcome": "passed",
+        "when": "teardown"
+      },
+      {
+        "longrepr": null,
+        "nodeid": "tests/unit/brain/test_prompt_binding.py::test_self_review_only_change_changes_fullpack_text_pair_frame_but_not_market_sha",
+        "outcome": "passed",
+        "when": "setup"
+      },
+      {
+        "longrepr": null,
+        "nodeid": "tests/unit/brain/test_prompt_binding.py::test_self_review_only_change_changes_fullpack_text_pair_frame_but_not_market_sha",
+        "outcome": "passed",
+        "when": "call"
+      },
+      {
+        "longrepr": null,
+        "nodeid": "tests/unit/brain/test_prompt_binding.py::test_self_review_only_change_changes_fullpack_text_pair_frame_but_not_market_sha",
+        "outcome": "passed",
+        "when": "teardown"
+      },
+      {
+        "longrepr": null,
+        "nodeid": "tests/unit/brain/test_prompt_binding.py::test_caller_mutation_after_factory_cannot_change_captured_pack_request_or_policy",
+        "outcome": "passed",
+        "when": "setup"
+      },
+      {
+        "longrepr": null,
+        "nodeid": "tests/unit/brain/test_prompt_binding.py::test_caller_mutation_after_factory_cannot_change_captured_pack_request_or_policy",
+        "outcome": "passed",
+        "when": "call"
+      },
+      {
+        "longrepr": null,
+        "nodeid": "tests/unit/brain/test_prompt_binding.py::test_caller_mutation_after_factory_cannot_change_captured_pack_request_or_policy",
+        "outcome": "passed",
+        "when": "teardown"
+      },
+      {
+        "longrepr": null,
+        "nodeid": "tests/unit/brain/test_prompt_binding.py::test_bad_template_context_is_not_silently_repaired_by_rendering[pack_sha256]",
+        "outcome": "passed",
+        "when": "setup"
+      },
+      {
+        "longrepr": null,
+        "nodeid": "tests/unit/brain/test_prompt_binding.py::test_bad_template_context_is_not_silently_repaired_by_rendering[pack_sha256]",
+        "outcome": "passed",
+        "when": "call"
+      },
+      {
+        "longrepr": null,
+        "nodeid": "tests/unit/brain/test_prompt_binding.py::test_bad_template_context_is_not_silently_repaired_by_rendering[pack_sha256]",
+        "outcome": "passed",
+        "when": "teardown"
+      },
+      {
+        "longrepr": null,
+        "nodeid": "tests/unit/brain/test_prompt_binding.py::test_bad_template_context_is_not_silently_repaired_by_rendering[pack_ref]",
+        "outcome": "passed",
+        "when": "setup"
+      },
+      {
+        "longrepr": null,
+        "nodeid": "tests/unit/brain/test_prompt_binding.py::test_bad_template_context_is_not_silently_repaired_by_rendering[pack_ref]",
+        "outcome": "passed",
+        "when": "call"
+      },
+      {
+        "longrepr": null,
+        "nodeid": "tests/unit/brain/test_prompt_binding.py::test_bad_template_context_is_not_silently_repaired_by_rendering[pack_ref]",
+        "outcome": "passed",
+        "when": "teardown"
+      },
+      {
+        "longrepr": null,
+        "nodeid": "tests/unit/brain/test_prompt_binding.py::test_bad_template_context_is_not_silently_repaired_by_rendering[purpose]",
+        "outcome": "passed",
+        "when": "setup"
+      },
+      {
+        "longrepr": null,
+        "nodeid": "tests/unit/brain/test_prompt_binding.py::test_bad_template_context_is_not_silently_repaired_by_rendering[purpose]",
+        "outcome": "passed",
+        "when": "call"
+      },
+      {
+        "longrepr": null,
+        "nodeid": "tests/unit/brain/test_prompt_binding.py::test_bad_template_context_is_not_silently_repaired_by_rendering[purpose]",
+        "outcome": "passed",
+        "when": "teardown"
+      },
+      {
+        "longrepr": null,
+        "nodeid": "tests/unit/brain/test_prompt_binding.py::test_card_version_text_hash_and_exact_native_shape_are_required[card0]",
+        "outcome": "passed",
+        "when": "setup"
+      },
+      {
+        "longrepr": null,
+        "nodeid": "tests/unit/brain/test_prompt_binding.py::test_card_version_text_hash_and_exact_native_shape_are_required[card0]",
+        "outcome": "passed",
+        "when": "call"
+      },
+      {
+        "longrepr": null,
+        "nodeid": "tests/unit/brain/test_prompt_binding.py::test_card_version_text_hash_and_exact_native_shape_are_required[card0]",
+        "outcome": "passed",
+        "when": "teardown"
+      },
+      {
+        "longrepr": null,
+        "nodeid": "tests/unit/brain/test_prompt_binding.py::test_card_version_text_hash_and_exact_native_shape_are_required[card1]",
+        "outcome": "passed",
+        "when": "setup"
+      },
+      {
+        "longrepr": null,
+        "nodeid": "tests/unit/brain/test_prompt_binding.py::test_card_version_text_hash_and_exact_native_shape_are_required[card1]",
+        "outcome": "passed",
+        "when": "call"
+      },
+      {
+        "longrepr": null,
+        "nodeid": "tests/unit/brain/test_prompt_binding.py::test_card_version_text_hash_and_exact_native_shape_are_required[card1]",
+        "outcome": "passed",
+        "when": "teardown"
+      },
+      {
+        "longrepr": null,
+        "nodeid": "tests/unit/brain/test_prompt_binding.py::test_card_version_text_hash_and_exact_native_shape_are_required[card2]",
+        "outcome": "passed",
+        "when": "setup"
+      },
+      {
+        "longrepr": null,
+        "nodeid": "tests/unit/brain/test_prompt_binding.py::test_card_version_text_hash_and_exact_native_shape_are_required[card2]",
+        "outcome": "passed",
+        "when": "call"
+      },
+      {
+        "longrepr": null,
+        "nodeid": "tests/unit/brain/test_prompt_binding.py::test_card_version_text_hash_and_exact_native_shape_are_required[card2]",
+        "outcome": "passed",
+        "when": "teardown"
+      },
+      {
+        "longrepr": null,
+        "nodeid": "tests/unit/brain/test_prompt_binding.py::test_card_version_text_hash_and_exact_native_shape_are_required[card3]",
+        "outcome": "passed",
+        "when": "setup"
+      },
+      {
+        "longrepr": null,
+        "nodeid": "tests/unit/brain/test_prompt_binding.py::test_card_version_text_hash_and_exact_native_shape_are_required[card3]",
+        "outcome": "passed",
+        "when": "call"
+      },
+      {
+        "longrepr": null,
+        "nodeid": "tests/unit/brain/test_prompt_binding.py::test_card_version_text_hash_and_exact_native_shape_are_required[card3]",
+        "outcome": "passed",
+        "when": "teardown"
+      },
+      {
+        "longrepr": null,
+        "nodeid": "tests/unit/brain/test_prompt_binding.py::test_card_version_text_hash_and_exact_native_shape_are_required[card4]",
+        "outcome": "passed",
+        "when": "setup"
+      },
+      {
+        "longrepr": null,
+        "nodeid": "tests/unit/brain/test_prompt_binding.py::test_card_version_text_hash_and_exact_native_shape_are_required[card4]",
+        "outcome": "passed",
+        "when": "call"
+      },
+      {
+        "longrepr": null,
+        "nodeid": "tests/unit/brain/test_prompt_binding.py::test_card_version_text_hash_and_exact_native_shape_are_required[card4]",
+        "outcome": "passed",
+        "when": "teardown"
+      },
+      {
+        "longrepr": null,
+        "nodeid": "tests/unit/brain/test_prompt_binding.py::test_foreign_card_subclass_is_rejected_before_offered_len_or_hash",
+        "outcome": "passed",
+        "when": "setup"
+      },
+      {
+        "longrepr": null,
+        "nodeid": "tests/unit/brain/test_prompt_binding.py::test_foreign_card_subclass_is_rejected_before_offered_len_or_hash",
+        "outcome": "passed",
+        "when": "call"
+      },
+      {
+        "longrepr": null,
+        "nodeid": "tests/unit/brain/test_prompt_binding.py::test_foreign_card_subclass_is_rejected_before_offered_len_or_hash",
+        "outcome": "passed",
+        "when": "teardown"
+      },
+      {
+        "longrepr": null,
+        "nodeid": "tests/unit/brain/test_prompt_binding.py::test_exact_original_types_are_required[request]",
+        "outcome": "passed",
+        "when": "setup"
+      },
+      {
+        "longrepr": null,
+        "nodeid": "tests/unit/brain/test_prompt_binding.py::test_exact_original_types_are_required[request]",
+        "outcome": "passed",
+        "when": "call"
+      },
+      {
+        "longrepr": null,
+        "nodeid": "tests/unit/brain/test_prompt_binding.py::test_exact_original_types_are_required[request]",
+        "outcome": "passed",
+        "when": "teardown"
+      },
+      {
+        "longrepr": null,
+        "nodeid": "tests/unit/brain/test_prompt_binding.py::test_exact_original_types_are_required[pack]",
+        "outcome": "passed",
+        "when": "setup"
+      },
+      {
+        "longrepr": null,
+        "nodeid": "tests/unit/brain/test_prompt_binding.py::test_exact_original_types_are_required[pack]",
+        "outcome": "passed",
+        "when": "call"
+      },
+      {
+        "longrepr": null,
+        "nodeid": "tests/unit/brain/test_prompt_binding.py::test_exact_original_types_are_required[pack]",
+        "outcome": "passed",
+        "when": "teardown"
+      },
+      {
+        "longrepr": null,
+        "nodeid": "tests/unit/brain/test_prompt_binding.py::test_exact_original_types_are_required[provider]",
+        "outcome": "passed",
+        "when": "setup"
+      },
+      {
+        "longrepr": null,
+        "nodeid": "tests/unit/brain/test_prompt_binding.py::test_exact_original_types_are_required[provider]",
+        "outcome": "passed",
+        "when": "call"
+      },
+      {
+        "longrepr": null,
+        "nodeid": "tests/unit/brain/test_prompt_binding.py::test_exact_original_types_are_required[provider]",
+        "outcome": "passed",
+        "when": "teardown"
+      },
+      {
+        "longrepr": null,
+        "nodeid": "tests/unit/brain/test_prompt_binding.py::test_exact_original_types_are_required[policy]",
+        "outcome": "passed",
+        "when": "setup"
+      },
+      {
+        "longrepr": null,
+        "nodeid": "tests/unit/brain/test_prompt_binding.py::test_exact_original_types_are_required[policy]",
+        "outcome": "passed",
+        "when": "call"
+      },
+      {
+        "longrepr": null,
+        "nodeid": "tests/unit/brain/test_prompt_binding.py::test_exact_original_types_are_required[policy]",
+        "outcome": "passed",
+        "when": "teardown"
+      },
+      {
+        "longrepr": null,
+        "nodeid": "tests/unit/brain/test_prompt_binding.py::test_exact_original_types_are_required[mode]",
+        "outcome": "passed",
+        "when": "setup"
+      },
+      {
+        "longrepr": null,
+        "nodeid": "tests/unit/brain/test_prompt_binding.py::test_exact_original_types_are_required[mode]",
+        "outcome": "passed",
+        "when": "call"
+      },
+      {
+        "longrepr": null,
+        "nodeid": "tests/unit/brain/test_prompt_binding.py::test_exact_original_types_are_required[mode]",
+        "outcome": "passed",
+        "when": "teardown"
+      },
+      {
+        "longrepr": null,
+        "nodeid": "tests/unit/brain/test_prompt_binding.py::test_request_caps_and_nonforecast_explicit_symbol_use_original_contracts",
+        "outcome": "passed",
+        "when": "setup"
+      },
+      {
+        "longrepr": null,
+        "nodeid": "tests/unit/brain/test_prompt_binding.py::test_request_caps_and_nonforecast_explicit_symbol_use_original_contracts",
+        "outcome": "passed",
+        "when": "call"
+      },
+      {
+        "longrepr": null,
+        "nodeid": "tests/unit/brain/test_prompt_binding.py::test_request_caps_and_nonforecast_explicit_symbol_use_original_contracts",
+        "outcome": "passed",
+        "when": "teardown"
+      },
+      {
+        "longrepr": null,
+        "nodeid": "tests/unit/brain/test_prompt_binding.py::test_unexpected_original_context_fault_does_not_escape_private_factory",
+        "outcome": "passed",
+        "when": "setup"
+      },
+      {
+        "longrepr": null,
+        "nodeid": "tests/unit/brain/test_prompt_binding.py::test_unexpected_original_context_fault_does_not_escape_private_factory",
+        "outcome": "passed",
+        "when": "call"
+      },
+      {
+        "longrepr": null,
+        "nodeid": "tests/unit/brain/test_prompt_binding.py::test_unexpected_original_context_fault_does_not_escape_private_factory",
+        "outcome": "passed",
+        "when": "teardown"
+      },
+      {
+        "longrepr": null,
+        "nodeid": "tests/unit/brain/test_prompt_binding.py::test_wire_valid_wrong_pack_pair_reaches_context_refusal_before_rendering",
+        "outcome": "passed",
+        "when": "setup"
+      },
+      {
+        "longrepr": null,
+        "nodeid": "tests/unit/brain/test_prompt_binding.py::test_wire_valid_wrong_pack_pair_reaches_context_refusal_before_rendering",
+        "outcome": "passed",
+        "when": "call"
+      },
+      {
+        "longrepr": null,
+        "nodeid": "tests/unit/brain/test_prompt_binding.py::test_wire_valid_wrong_pack_pair_reaches_context_refusal_before_rendering",
+        "outcome": "passed",
+        "when": "teardown"
+      },
+      {
+        "longrepr": null,
+        "nodeid": "tests/unit/brain/test_output_check_owner.py::test_real_b1_and_b2_roundtrip_releases_only_after_truthful_terminal_sink[brain.forecast.v1]",
+        "outcome": "passed",
+        "when": "setup"
+      },
+      {
+        "longrepr": null,
+        "nodeid": "tests/unit/brain/test_output_check_owner.py::test_real_b1_and_b2_roundtrip_releases_only_after_truthful_terminal_sink[brain.forecast.v1]",
+        "outcome": "passed",
+        "when": "call"
+      },
+      {
+        "longrepr": null,
+        "nodeid": "tests/unit/brain/test_output_check_owner.py::test_real_b1_and_b2_roundtrip_releases_only_after_truthful_terminal_sink[brain.forecast.v1]",
+        "outcome": "passed",
+        "when": "teardown"
+      },
+      {
+        "longrepr": null,
+        "nodeid": "tests/unit/brain/test_output_check_owner.py::test_real_b1_and_b2_roundtrip_releases_only_after_truthful_terminal_sink[brain.decision.v1]",
+        "outcome": "passed",
+        "when": "setup"
+      },
+      {
+        "longrepr": null,
+        "nodeid": "tests/unit/brain/test_output_check_owner.py::test_real_b1_and_b2_roundtrip_releases_only_after_truthful_terminal_sink[brain.decision.v1]",
+        "outcome": "passed",
+        "when": "call"
+      },
+      {
+        "longrepr": null,
+        "nodeid": "tests/unit/brain/test_output_check_owner.py::test_real_b1_and_b2_roundtrip_releases_only_after_truthful_terminal_sink[brain.decision.v1]",
+        "outcome": "passed",
+        "when": "teardown"
+      },
+      {
+        "longrepr": null,
+        "nodeid": "tests/unit/brain/test_output_check_owner.py::test_callback_cannot_replace_captured_bytes_or_selected_canonical_validator",
+        "outcome": "passed",
+        "when": "setup"
+      },
+      {
+        "longrepr": null,
+        "nodeid": "tests/unit/brain/test_output_check_owner.py::test_callback_cannot_replace_captured_bytes_or_selected_canonical_validator",
+        "outcome": "passed",
+        "when": "call"
+      },
+      {
+        "longrepr": null,
+        "nodeid": "tests/unit/brain/test_output_check_owner.py::test_callback_cannot_replace_captured_bytes_or_selected_canonical_validator",
+        "outcome": "passed",
+        "when": "teardown"
+      },
+      {
+        "longrepr": null,
+        "nodeid": "tests/unit/brain/test_output_check_owner.py::test_transport_abstain_parser_abstain_and_parsed_no_trade_are_distinct[transport_abstain]",
+        "outcome": "passed",
+        "when": "setup"
+      },
+      {
+        "longrepr": null,
+        "nodeid": "tests/unit/brain/test_output_check_owner.py::test_transport_abstain_parser_abstain_and_parsed_no_trade_are_distinct[transport_abstain]",
+        "outcome": "passed",
+        "when": "call"
+      },
+      {
+        "longrepr": null,
+        "nodeid": "tests/unit/brain/test_output_check_owner.py::test_transport_abstain_parser_abstain_and_parsed_no_trade_are_distinct[transport_abstain]",
+        "outcome": "passed",
+        "when": "teardown"
+      },
+      {
+        "longrepr": null,
+        "nodeid": "tests/unit/brain/test_output_check_owner.py::test_transport_abstain_parser_abstain_and_parsed_no_trade_are_distinct[parser_abstain]",
+        "outcome": "passed",
+        "when": "setup"
+      },
+      {
+        "longrepr": null,
+        "nodeid": "tests/unit/brain/test_output_check_owner.py::test_transport_abstain_parser_abstain_and_parsed_no_trade_are_distinct[parser_abstain]",
+        "outcome": "passed",
+        "when": "call"
+      },
+      {
+        "longrepr": null,
+        "nodeid": "tests/unit/brain/test_output_check_owner.py::test_transport_abstain_parser_abstain_and_parsed_no_trade_are_distinct[parser_abstain]",
+        "outcome": "passed",
+        "when": "teardown"
+      },
+      {
+        "longrepr": null,
+        "nodeid": "tests/unit/brain/test_output_check_owner.py::test_transport_abstain_parser_abstain_and_parsed_no_trade_are_distinct[no_trade]",
+        "outcome": "passed",
+        "when": "setup"
+      },
+      {
+        "longrepr": null,
+        "nodeid": "tests/unit/brain/test_output_check_owner.py::test_transport_abstain_parser_abstain_and_parsed_no_trade_are_distinct[no_trade]",
+        "outcome": "passed",
+        "when": "call"
+      },
+      {
+        "longrepr": null,
+        "nodeid": "tests/unit/brain/test_output_check_owner.py::test_transport_abstain_parser_abstain_and_parsed_no_trade_are_distinct[no_trade]",
+        "outcome": "passed",
+        "when": "teardown"
+      },
+      {
+        "longrepr": null,
+        "nodeid": "tests/unit/brain/test_output_check_owner.py::test_deadline_exhaustion_never_invents_a_transport_result[pre_begin]",
+        "outcome": "passed",
+        "when": "setup"
+      },
+      {
+        "longrepr": null,
+        "nodeid": "tests/unit/brain/test_output_check_owner.py::test_deadline_exhaustion_never_invents_a_transport_result[pre_begin]",
+        "outcome": "passed",
+        "when": "call"
+      },
+      {
+        "longrepr": null,
+        "nodeid": "tests/unit/brain/test_output_check_owner.py::test_deadline_exhaustion_never_invents_a_transport_result[pre_begin]",
+        "outcome": "passed",
+        "when": "teardown"
+      },
+      {
+        "longrepr": null,
+        "nodeid": "tests/unit/brain/test_output_check_owner.py::test_deadline_exhaustion_never_invents_a_transport_result[after_begin]",
+        "outcome": "passed",
+        "when": "setup"
+      },
+      {
+        "longrepr": null,
+        "nodeid": "tests/unit/brain/test_output_check_owner.py::test_deadline_exhaustion_never_invents_a_transport_result[after_begin]",
+        "outcome": "passed",
+        "when": "call"
+      },
+      {
+        "longrepr": null,
+        "nodeid": "tests/unit/brain/test_output_check_owner.py::test_deadline_exhaustion_never_invents_a_transport_result[after_begin]",
+        "outcome": "passed",
+        "when": "teardown"
+      },
+      {
+        "longrepr": null,
+        "nodeid": "tests/unit/brain/test_output_check_owner.py::test_deadline_exhaustion_never_invents_a_transport_result[after_exchange]",
+        "outcome": "passed",
+        "when": "setup"
+      },
+      {
+        "longrepr": null,
+        "nodeid": "tests/unit/brain/test_output_check_owner.py::test_deadline_exhaustion_never_invents_a_transport_result[after_exchange]",
+        "outcome": "passed",
+        "when": "call"
+      },
+      {
+        "longrepr": null,
+        "nodeid": "tests/unit/brain/test_output_check_owner.py::test_deadline_exhaustion_never_invents_a_transport_result[after_exchange]",
+        "outcome": "passed",
+        "when": "teardown"
+      },
+      {
+        "longrepr": null,
+        "nodeid": "tests/unit/brain/test_output_check_owner.py::test_begin_time_is_subtracted_again_at_handoff_without_renewing_budget",
+        "outcome": "passed",
+        "when": "setup"
+      },
+      {
+        "longrepr": null,
+        "nodeid": "tests/unit/brain/test_output_check_owner.py::test_begin_time_is_subtracted_again_at_handoff_without_renewing_budget",
+        "outcome": "passed",
+        "when": "call"
+      },
+      {
+        "longrepr": null,
+        "nodeid": "tests/unit/brain/test_output_check_owner.py::test_begin_time_is_subtracted_again_at_handoff_without_renewing_budget",
+        "outcome": "passed",
+        "when": "teardown"
+      },
+      {
+        "longrepr": null,
+        "nodeid": "tests/unit/brain/test_output_check_owner.py::test_canonical_identity_and_received_deadline_refusal_remain_distinct_from_local_timeout[request_id-req_00000000000000000000000000-IDENTITY]",
+        "outcome": "passed",
+        "when": "setup"
+      },
+      {
+        "longrepr": null,
+        "nodeid": "tests/unit/brain/test_output_check_owner.py::test_canonical_identity_and_received_deadline_refusal_remain_distinct_from_local_timeout[request_id-req_00000000000000000000000000-IDENTITY]",
+        "outcome": "passed",
+        "when": "call"
+      },
+      {
+        "longrepr": null,
+        "nodeid": "tests/unit/brain/test_output_check_owner.py::test_canonical_identity_and_received_deadline_refusal_remain_distinct_from_local_timeout[request_id-req_00000000000000000000000000-IDENTITY]",
+        "outcome": "passed",
+        "when": "teardown"
+      },
+      {
+        "longrepr": null,
+        "nodeid": "tests/unit/brain/test_output_check_owner.py::test_canonical_identity_and_received_deadline_refusal_remain_distinct_from_local_timeout[account_id-acc_01JABCDEFGHJKMNPQRSTVWXYZ1-IDENTITY]",
+        "outcome": "passed",
+        "when": "setup"
+      },
+      {
+        "longrepr": null,
+        "nodeid": "tests/unit/brain/test_output_check_owner.py::test_canonical_identity_and_received_deadline_refusal_remain_distinct_from_local_timeout[account_id-acc_01JABCDEFGHJKMNPQRSTVWXYZ1-IDENTITY]",
+        "outcome": "passed",
+        "when": "call"
+      },
+      {
+        "longrepr": null,
+        "nodeid": "tests/unit/brain/test_output_check_owner.py::test_canonical_identity_and_received_deadline_refusal_remain_distinct_from_local_timeout[account_id-acc_01JABCDEFGHJKMNPQRSTVWXYZ1-IDENTITY]",
+        "outcome": "passed",
+        "when": "teardown"
+      },
+      {
+        "longrepr": null,
+        "nodeid": "tests/unit/brain/test_output_check_owner.py::test_canonical_identity_and_received_deadline_refusal_remain_distinct_from_local_timeout[received_utc_ns-201-CHRONOLOGY]",
+        "outcome": "passed",
+        "when": "setup"
+      },
+      {
+        "longrepr": null,
+        "nodeid": "tests/unit/brain/test_output_check_owner.py::test_canonical_identity_and_received_deadline_refusal_remain_distinct_from_local_timeout[received_utc_ns-201-CHRONOLOGY]",
+        "outcome": "passed",
+        "when": "call"
+      },
+      {
+        "longrepr": null,
+        "nodeid": "tests/unit/brain/test_output_check_owner.py::test_canonical_identity_and_received_deadline_refusal_remain_distinct_from_local_timeout[received_utc_ns-201-CHRONOLOGY]",
+        "outcome": "passed",
+        "when": "teardown"
+      },
+      {
+        "longrepr": null,
+        "nodeid": "tests/unit/brain/test_output_check_owner.py::test_timeout_is_one_ambiguous_attempt_original_cancel_once_and_finish_once",
+        "outcome": "passed",
+        "when": "setup"
+      },
+      {
+        "longrepr": null,
+        "nodeid": "tests/unit/brain/test_output_check_owner.py::test_timeout_is_one_ambiguous_attempt_original_cancel_once_and_finish_once",
+        "outcome": "passed",
+        "when": "call"
+      },
+      {
+        "longrepr": null,
+        "nodeid": "tests/unit/brain/test_output_check_owner.py::test_timeout_is_one_ambiguous_attempt_original_cancel_once_and_finish_once",
+        "outcome": "passed",
+        "when": "teardown"
+      },
+      {
+        "longrepr": null,
+        "nodeid": "tests/unit/brain/test_output_check_owner.py::test_success_cannot_be_reopened_by_a_duplicate_call_on_the_same_owner",
+        "outcome": "passed",
+        "when": "setup"
+      },
+      {
+        "longrepr": null,
+        "nodeid": "tests/unit/brain/test_output_check_owner.py::test_success_cannot_be_reopened_by_a_duplicate_call_on_the_same_owner",
+        "outcome": "passed",
+        "when": "call"
+      },
+      {
+        "longrepr": null,
+        "nodeid": "tests/unit/brain/test_output_check_owner.py::test_success_cannot_be_reopened_by_a_duplicate_call_on_the_same_owner",
+        "outcome": "passed",
+        "when": "teardown"
+      },
+      {
+        "longrepr": null,
+        "nodeid": "tests/unit/brain/test_output_check_owner.py::test_distinct_id_reentry_cannot_overlap_pending_but_next_ordinary_call_is_allowed[begin]",
+        "outcome": "passed",
+        "when": "setup"
+      },
+      {
+        "longrepr": null,
+        "nodeid": "tests/unit/brain/test_output_check_owner.py::test_distinct_id_reentry_cannot_overlap_pending_but_next_ordinary_call_is_allowed[begin]",
+        "outcome": "passed",
+        "when": "call"
+      },
+      {
+        "longrepr": null,
+        "nodeid": "tests/unit/brain/test_output_check_owner.py::test_distinct_id_reentry_cannot_overlap_pending_but_next_ordinary_call_is_allowed[begin]",
+        "outcome": "passed",
+        "when": "teardown"
+      },
+      {
+        "longrepr": null,
+        "nodeid": "tests/unit/brain/test_output_check_owner.py::test_distinct_id_reentry_cannot_overlap_pending_but_next_ordinary_call_is_allowed[exchange]",
+        "outcome": "passed",
+        "when": "setup"
+      },
+      {
+        "longrepr": null,
+        "nodeid": "tests/unit/brain/test_output_check_owner.py::test_distinct_id_reentry_cannot_overlap_pending_but_next_ordinary_call_is_allowed[exchange]",
+        "outcome": "passed",
+        "when": "call"
+      },
+      {
+        "longrepr": null,
+        "nodeid": "tests/unit/brain/test_output_check_owner.py::test_distinct_id_reentry_cannot_overlap_pending_but_next_ordinary_call_is_allowed[exchange]",
+        "outcome": "passed",
+        "when": "teardown"
+      },
+      {
+        "longrepr": null,
+        "nodeid": "tests/unit/brain/test_output_check_owner.py::test_ordinary_journal_or_cleanup_failure_never_releases_checked_call_facts[begin]",
+        "outcome": "passed",
+        "when": "setup"
+      },
+      {
+        "longrepr": null,
+        "nodeid": "tests/unit/brain/test_output_check_owner.py::test_ordinary_journal_or_cleanup_failure_never_releases_checked_call_facts[begin]",
+        "outcome": "passed",
+        "when": "call"
+      },
+      {
+        "longrepr": null,
+        "nodeid": "tests/unit/brain/test_output_check_owner.py::test_ordinary_journal_or_cleanup_failure_never_releases_checked_call_facts[begin]",
+        "outcome": "passed",
+        "when": "teardown"
+      },
+      {
+        "longrepr": null,
+        "nodeid": "tests/unit/brain/test_output_check_owner.py::test_ordinary_journal_or_cleanup_failure_never_releases_checked_call_facts[completed]",
+        "outcome": "passed",
+        "when": "setup"
+      },
+      {
+        "longrepr": null,
+        "nodeid": "tests/unit/brain/test_output_check_owner.py::test_ordinary_journal_or_cleanup_failure_never_releases_checked_call_facts[completed]",
+        "outcome": "passed",
+        "when": "call"
+      },
+      {
+        "longrepr": null,
+        "nodeid": "tests/unit/brain/test_output_check_owner.py::test_ordinary_journal_or_cleanup_failure_never_releases_checked_call_facts[completed]",
+        "outcome": "passed",
+        "when": "teardown"
+      },
+      {
+        "longrepr": null,
+        "nodeid": "tests/unit/brain/test_output_check_owner.py::test_ordinary_journal_or_cleanup_failure_never_releases_checked_call_facts[finish]",
+        "outcome": "passed",
+        "when": "setup"
+      },
+      {
+        "longrepr": null,
+        "nodeid": "tests/unit/brain/test_output_check_owner.py::test_ordinary_journal_or_cleanup_failure_never_releases_checked_call_facts[finish]",
+        "outcome": "passed",
+        "when": "call"
+      },
+      {
+        "longrepr": null,
+        "nodeid": "tests/unit/brain/test_output_check_owner.py::test_ordinary_journal_or_cleanup_failure_never_releases_checked_call_facts[finish]",
+        "outcome": "passed",
+        "when": "teardown"
+      },
+      {
+        "longrepr": null,
+        "nodeid": "tests/unit/brain/test_output_check_owner.py::test_ordinary_journal_or_cleanup_failure_never_releases_checked_call_facts[refusal]",
+        "outcome": "passed",
+        "when": "setup"
+      },
+      {
+        "longrepr": null,
+        "nodeid": "tests/unit/brain/test_output_check_owner.py::test_ordinary_journal_or_cleanup_failure_never_releases_checked_call_facts[refusal]",
+        "outcome": "passed",
+        "when": "call"
+      },
+      {
+        "longrepr": null,
+        "nodeid": "tests/unit/brain/test_output_check_owner.py::test_ordinary_journal_or_cleanup_failure_never_releases_checked_call_facts[refusal]",
+        "outcome": "passed",
+        "when": "teardown"
+      },
+      {
+        "longrepr": null,
+        "nodeid": "tests/unit/brain/test_output_check_owner.py::test_active_control_identity_survives_cleanup_and_no_checked_facts_are_released[exchange-KeyboardInterrupt]",
+        "outcome": "passed",
+        "when": "setup"
+      },
+      {
+        "longrepr": null,
+        "nodeid": "tests/unit/brain/test_output_check_owner.py::test_active_control_identity_survives_cleanup_and_no_checked_facts_are_released[exchange-KeyboardInterrupt]",
+        "outcome": "passed",
+        "when": "call"
+      },
+      {
+        "longrepr": null,
+        "nodeid": "tests/unit/brain/test_output_check_owner.py::test_active_control_identity_survives_cleanup_and_no_checked_facts_are_released[exchange-KeyboardInterrupt]",
+        "outcome": "passed",
+        "when": "teardown"
+      },
+      {
+        "longrepr": null,
+        "nodeid": "tests/unit/brain/test_output_check_owner.py::test_active_control_identity_survives_cleanup_and_no_checked_facts_are_released[exchange-SystemExit]",
+        "outcome": "passed",
+        "when": "setup"
+      },
+      {
+        "longrepr": null,
+        "nodeid": "tests/unit/brain/test_output_check_owner.py::test_active_control_identity_survives_cleanup_and_no_checked_facts_are_released[exchange-SystemExit]",
+        "outcome": "passed",
+        "when": "call"
+      },
+      {
+        "longrepr": null,
+        "nodeid": "tests/unit/brain/test_output_check_owner.py::test_active_control_identity_survives_cleanup_and_no_checked_facts_are_released[exchange-SystemExit]",
+        "outcome": "passed",
+        "when": "teardown"
+      },
+      {
+        "longrepr": null,
+        "nodeid": "tests/unit/brain/test_output_check_owner.py::test_active_control_identity_survives_cleanup_and_no_checked_facts_are_released[begin-KeyboardInterrupt]",
+        "outcome": "passed",
+        "when": "setup"
+      },
+      {
+        "longrepr": null,
+        "nodeid": "tests/unit/brain/test_output_check_owner.py::test_active_control_identity_survives_cleanup_and_no_checked_facts_are_released[begin-KeyboardInterrupt]",
+        "outcome": "passed",
+        "when": "call"
+      },
+      {
+        "longrepr": null,
+        "nodeid": "tests/unit/brain/test_output_check_owner.py::test_active_control_identity_survives_cleanup_and_no_checked_facts_are_released[begin-KeyboardInterrupt]",
+        "outcome": "passed",
+        "when": "teardown"
+      },
+      {
+        "longrepr": null,
+        "nodeid": "tests/unit/brain/test_output_check_owner.py::test_active_control_identity_survives_cleanup_and_no_checked_facts_are_released[begin-SystemExit]",
+        "outcome": "passed",
+        "when": "setup"
+      },
+      {
+        "longrepr": null,
+        "nodeid": "tests/unit/brain/test_output_check_owner.py::test_active_control_identity_survives_cleanup_and_no_checked_facts_are_released[begin-SystemExit]",
+        "outcome": "passed",
+        "when": "call"
+      },
+      {
+        "longrepr": null,
+        "nodeid": "tests/unit/brain/test_output_check_owner.py::test_active_control_identity_survives_cleanup_and_no_checked_facts_are_released[begin-SystemExit]",
+        "outcome": "passed",
+        "when": "teardown"
+      },
+      {
+        "longrepr": null,
+        "nodeid": "tests/unit/brain/test_output_check_owner.py::test_active_control_identity_survives_cleanup_and_no_checked_facts_are_released[completed-KeyboardInterrupt]",
+        "outcome": "passed",
+        "when": "setup"
+      },
+      {
+        "longrepr": null,
+        "nodeid": "tests/unit/brain/test_output_check_owner.py::test_active_control_identity_survives_cleanup_and_no_checked_facts_are_released[completed-KeyboardInterrupt]",
+        "outcome": "passed",
+        "when": "call"
+      },
+      {
+        "longrepr": null,
+        "nodeid": "tests/unit/brain/test_output_check_owner.py::test_active_control_identity_survives_cleanup_and_no_checked_facts_are_released[completed-KeyboardInterrupt]",
+        "outcome": "passed",
+        "when": "teardown"
+      },
+      {
+        "longrepr": null,
+        "nodeid": "tests/unit/brain/test_output_check_owner.py::test_active_control_identity_survives_cleanup_and_no_checked_facts_are_released[completed-SystemExit]",
+        "outcome": "passed",
+        "when": "setup"
+      },
+      {
+        "longrepr": null,
+        "nodeid": "tests/unit/brain/test_output_check_owner.py::test_active_control_identity_survives_cleanup_and_no_checked_facts_are_released[completed-SystemExit]",
+        "outcome": "passed",
+        "when": "call"
+      },
+      {
+        "longrepr": null,
+        "nodeid": "tests/unit/brain/test_output_check_owner.py::test_active_control_identity_survives_cleanup_and_no_checked_facts_are_released[completed-SystemExit]",
+        "outcome": "passed",
+        "when": "teardown"
+      },
+      {
+        "longrepr": null,
+        "nodeid": "tests/unit/brain/test_output_check_owner.py::test_first_cleanup_control_is_preserved_and_later_cleanup_is_still_attempted",
+        "outcome": "passed",
+        "when": "setup"
+      },
+      {
+        "longrepr": null,
+        "nodeid": "tests/unit/brain/test_output_check_owner.py::test_first_cleanup_control_is_preserved_and_later_cleanup_is_still_attempted",
+        "outcome": "passed",
+        "when": "call"
+      },
+      {
+        "longrepr": null,
+        "nodeid": "tests/unit/brain/test_output_check_owner.py::test_first_cleanup_control_is_preserved_and_later_cleanup_is_still_attempted",
+        "outcome": "passed",
+        "when": "teardown"
+      },
+      {
+        "longrepr": null,
+        "nodeid": "tests/unit/brain/test_output_check_owner.py::test_external_ports_cannot_donate_canonical_error_codes[exchange]",
+        "outcome": "passed",
+        "when": "setup"
+      },
+      {
+        "longrepr": null,
+        "nodeid": "tests/unit/brain/test_output_check_owner.py::test_external_ports_cannot_donate_canonical_error_codes[exchange]",
+        "outcome": "passed",
+        "when": "call"
+      },
+      {
+        "longrepr": null,
+        "nodeid": "tests/unit/brain/test_output_check_owner.py::test_external_ports_cannot_donate_canonical_error_codes[exchange]",
+        "outcome": "passed",
+        "when": "teardown"
+      },
+      {
+        "longrepr": null,
+        "nodeid": "tests/unit/brain/test_output_check_owner.py::test_external_ports_cannot_donate_canonical_error_codes[deadline]",
+        "outcome": "passed",
+        "when": "setup"
+      },
+      {
+        "longrepr": null,
+        "nodeid": "tests/unit/brain/test_output_check_owner.py::test_external_ports_cannot_donate_canonical_error_codes[deadline]",
+        "outcome": "passed",
+        "when": "call"
+      },
+      {
+        "longrepr": null,
+        "nodeid": "tests/unit/brain/test_output_check_owner.py::test_external_ports_cannot_donate_canonical_error_codes[deadline]",
+        "outcome": "passed",
+        "when": "teardown"
+      },
+      {
+        "longrepr": null,
+        "nodeid": "tests/unit/brain/test_output_check_owner.py::test_external_ports_cannot_donate_canonical_error_codes[begin]",
+        "outcome": "passed",
+        "when": "setup"
+      },
+      {
+        "longrepr": null,
+        "nodeid": "tests/unit/brain/test_output_check_owner.py::test_external_ports_cannot_donate_canonical_error_codes[begin]",
+        "outcome": "passed",
+        "when": "call"
+      },
+      {
+        "longrepr": null,
+        "nodeid": "tests/unit/brain/test_output_check_owner.py::test_external_ports_cannot_donate_canonical_error_codes[begin]",
+        "outcome": "passed",
+        "when": "teardown"
+      },
+      {
+        "longrepr": null,
+        "nodeid": "tests/unit/brain/test_output_check_owner.py::test_external_ports_cannot_donate_canonical_error_codes[completed]",
+        "outcome": "passed",
+        "when": "setup"
+      },
+      {
+        "longrepr": null,
+        "nodeid": "tests/unit/brain/test_output_check_owner.py::test_external_ports_cannot_donate_canonical_error_codes[completed]",
+        "outcome": "passed",
+        "when": "call"
+      },
+      {
+        "longrepr": null,
+        "nodeid": "tests/unit/brain/test_output_check_owner.py::test_external_ports_cannot_donate_canonical_error_codes[completed]",
+        "outcome": "passed",
+        "when": "teardown"
+      },
+      {
+        "longrepr": null,
+        "nodeid": "tests/unit/brain/test_output_check_owner.py::test_response_shape_caps_and_original_codec_are_fail_closed[bytes_subclass]",
+        "outcome": "passed",
+        "when": "setup"
+      },
+      {
+        "longrepr": null,
+        "nodeid": "tests/unit/brain/test_output_check_owner.py::test_response_shape_caps_and_original_codec_are_fail_closed[bytes_subclass]",
+        "outcome": "passed",
+        "when": "call"
+      },
+      {
+        "longrepr": null,
+        "nodeid": "tests/unit/brain/test_output_check_owner.py::test_response_shape_caps_and_original_codec_are_fail_closed[bytes_subclass]",
+        "outcome": "passed",
+        "when": "teardown"
+      },
+      {
+        "longrepr": null,
+        "nodeid": "tests/unit/brain/test_output_check_owner.py::test_response_shape_caps_and_original_codec_are_fail_closed[bytearray]",
+        "outcome": "passed",
+        "when": "setup"
+      },
+      {
+        "longrepr": null,
+        "nodeid": "tests/unit/brain/test_output_check_owner.py::test_response_shape_caps_and_original_codec_are_fail_closed[bytearray]",
+        "outcome": "passed",
+        "when": "call"
+      },
+      {
+        "longrepr": null,
+        "nodeid": "tests/unit/brain/test_output_check_owner.py::test_response_shape_caps_and_original_codec_are_fail_closed[bytearray]",
+        "outcome": "passed",
+        "when": "teardown"
+      },
+      {
+        "longrepr": null,
+        "nodeid": "tests/unit/brain/test_output_check_owner.py::test_response_shape_caps_and_original_codec_are_fail_closed[over_cap]",
+        "outcome": "passed",
+        "when": "setup"
+      },
+      {
+        "longrepr": null,
+        "nodeid": "tests/unit/brain/test_output_check_owner.py::test_response_shape_caps_and_original_codec_are_fail_closed[over_cap]",
+        "outcome": "passed",
+        "when": "call"
+      },
+      {
+        "longrepr": null,
+        "nodeid": "tests/unit/brain/test_output_check_owner.py::test_response_shape_caps_and_original_codec_are_fail_closed[over_cap]",
+        "outcome": "passed",
+        "when": "teardown"
+      },
+      {
+        "longrepr": null,
+        "nodeid": "tests/unit/brain/test_output_check_owner.py::test_response_shape_caps_and_original_codec_are_fail_closed[wrong_verb]",
+        "outcome": "passed",
+        "when": "setup"
+      },
+      {
+        "longrepr": null,
+        "nodeid": "tests/unit/brain/test_output_check_owner.py::test_response_shape_caps_and_original_codec_are_fail_closed[wrong_verb]",
+        "outcome": "passed",
+        "when": "call"
+      },
+      {
+        "longrepr": null,
+        "nodeid": "tests/unit/brain/test_output_check_owner.py::test_response_shape_caps_and_original_codec_are_fail_closed[wrong_verb]",
+        "outcome": "passed",
+        "when": "teardown"
+      },
+      {
+        "longrepr": null,
+        "nodeid": "tests/unit/brain/test_output_check_owner.py::test_response_shape_caps_and_original_codec_are_fail_closed[bad_frame]",
+        "outcome": "passed",
+        "when": "setup"
+      },
+      {
+        "longrepr": null,
+        "nodeid": "tests/unit/brain/test_output_check_owner.py::test_response_shape_caps_and_original_codec_are_fail_closed[bad_frame]",
+        "outcome": "passed",
+        "when": "call"
+      },
+      {
+        "longrepr": null,
+        "nodeid": "tests/unit/brain/test_output_check_owner.py::test_response_shape_caps_and_original_codec_are_fail_closed[bad_frame]",
+        "outcome": "passed",
+        "when": "teardown"
+      },
+      {
+        "longrepr": null,
+        "nodeid": "tests/unit/brain/test_output_check_owner.py::test_invalid_supplied_timing_is_rejected_before_begin_or_handoff[timing0]",
+        "outcome": "passed",
+        "when": "setup"
+      },
+      {
+        "longrepr": null,
+        "nodeid": "tests/unit/brain/test_output_check_owner.py::test_invalid_supplied_timing_is_rejected_before_begin_or_handoff[timing0]",
+        "outcome": "passed",
+        "when": "call"
+      },
+      {
+        "longrepr": null,
+        "nodeid": "tests/unit/brain/test_output_check_owner.py::test_invalid_supplied_timing_is_rejected_before_begin_or_handoff[timing0]",
+        "outcome": "passed",
+        "when": "teardown"
+      },
+      {
+        "longrepr": null,
+        "nodeid": "tests/unit/brain/test_output_check_owner.py::test_invalid_supplied_timing_is_rejected_before_begin_or_handoff[timing1]",
+        "outcome": "passed",
+        "when": "setup"
+      },
+      {
+        "longrepr": null,
+        "nodeid": "tests/unit/brain/test_output_check_owner.py::test_invalid_supplied_timing_is_rejected_before_begin_or_handoff[timing1]",
+        "outcome": "passed",
+        "when": "call"
+      },
+      {
+        "longrepr": null,
+        "nodeid": "tests/unit/brain/test_output_check_owner.py::test_invalid_supplied_timing_is_rejected_before_begin_or_handoff[timing1]",
+        "outcome": "passed",
+        "when": "teardown"
+      },
+      {
+        "longrepr": null,
+        "nodeid": "tests/unit/brain/test_output_check_owner.py::test_invalid_supplied_timing_is_rejected_before_begin_or_handoff[timing2]",
+        "outcome": "passed",
+        "when": "setup"
+      },
+      {
+        "longrepr": null,
+        "nodeid": "tests/unit/brain/test_output_check_owner.py::test_invalid_supplied_timing_is_rejected_before_begin_or_handoff[timing2]",
+        "outcome": "passed",
+        "when": "call"
+      },
+      {
+        "longrepr": null,
+        "nodeid": "tests/unit/brain/test_output_check_owner.py::test_invalid_supplied_timing_is_rejected_before_begin_or_handoff[timing2]",
+        "outcome": "passed",
+        "when": "teardown"
+      },
+      {
+        "longrepr": null,
+        "nodeid": "tests/unit/brain/test_output_check_owner.py::test_invalid_supplied_timing_is_rejected_before_begin_or_handoff[timing3]",
+        "outcome": "passed",
+        "when": "setup"
+      },
+      {
+        "longrepr": null,
+        "nodeid": "tests/unit/brain/test_output_check_owner.py::test_invalid_supplied_timing_is_rejected_before_begin_or_handoff[timing3]",
+        "outcome": "passed",
+        "when": "call"
+      },
+      {
+        "longrepr": null,
+        "nodeid": "tests/unit/brain/test_output_check_owner.py::test_invalid_supplied_timing_is_rejected_before_begin_or_handoff[timing3]",
+        "outcome": "passed",
+        "when": "teardown"
+      },
+      {
+        "longrepr": null,
+        "nodeid": "tests/unit/brain/test_output_check_owner.py::test_wrong_plan_is_refused_without_any_port_method_call",
+        "outcome": "passed",
+        "when": "setup"
+      },
+      {
+        "longrepr": null,
+        "nodeid": "tests/unit/brain/test_output_check_owner.py::test_wrong_plan_is_refused_without_any_port_method_call",
+        "outcome": "passed",
+        "when": "call"
+      },
+      {
+        "longrepr": null,
+        "nodeid": "tests/unit/brain/test_output_check_owner.py::test_wrong_plan_is_refused_without_any_port_method_call",
+        "outcome": "passed",
+        "when": "teardown"
+      },
+      {
+        "longrepr": null,
+        "nodeid": "tests/unit/brain/test_output_check_owner.py::test_supplied_cloud_and_local_c9_budgets_are_used_without_a_new_default[claude_cli-150-150]",
+        "outcome": "passed",
+        "when": "setup"
+      },
+      {
+        "longrepr": null,
+        "nodeid": "tests/unit/brain/test_output_check_owner.py::test_supplied_cloud_and_local_c9_budgets_are_used_without_a_new_default[claude_cli-150-150]",
+        "outcome": "passed",
+        "when": "call"
+      },
+      {
+        "longrepr": null,
+        "nodeid": "tests/unit/brain/test_output_check_owner.py::test_supplied_cloud_and_local_c9_budgets_are_used_without_a_new_default[claude_cli-150-150]",
+        "outcome": "passed",
+        "when": "teardown"
+      },
+      {
+        "longrepr": null,
+        "nodeid": "tests/unit/brain/test_output_check_owner.py::test_supplied_cloud_and_local_c9_budgets_are_used_without_a_new_default[ollama-600-600]",
+        "outcome": "passed",
+        "when": "setup"
+      },
+      {
+        "longrepr": null,
+        "nodeid": "tests/unit/brain/test_output_check_owner.py::test_supplied_cloud_and_local_c9_budgets_are_used_without_a_new_default[ollama-600-600]",
+        "outcome": "passed",
+        "when": "call"
+      },
+      {
+        "longrepr": null,
+        "nodeid": "tests/unit/brain/test_output_check_owner.py::test_supplied_cloud_and_local_c9_budgets_are_used_without_a_new_default[ollama-600-600]",
+        "outcome": "passed",
+        "when": "teardown"
+      }
+    ],
+    "private_generated_paths": [
+      ".pytest_cache/.gitignore",
+      ".pytest_cache/CACHEDIR.TAG",
+      ".pytest_cache/README.md",
+      ".pytest_cache/v/cache/nodeids"
+    ],
+    "property_examples_claimed": false,
+    "pytest_arguments_after_config": [
+      "-ra",
+      "--strict-markers",
+      "--strict-config",
+      "--import-mode=importlib",
+      "-m",
+      "not probes and not soak",
+      "--rootdir=/tmp/source",
+      "-c",
+      "/tmp/source/pyproject.toml",
+      "--confcutdir=/tmp/source",
+      "-vv",
+      "--tb=short",
+      "--junitxml=/tmp/report.xml",
+      "tests/unit/brain/test_prompt_binding.py",
+      "tests/unit/brain/test_output_check_owner.py"
+    ],
+    "pytest_config": {
+      "configured_addopts": [
+        "-ra",
+        "--strict-markers",
+        "--strict-config",
+        "--import-mode=importlib",
+        "-m",
+        "not probes and not soak"
+      ],
+      "inipath": "/tmp/source/pyproject.toml",
+      "rootpath": "/tmp/source"
+    },
+    "pytest_exit": 0,
+    "pytest_requested_before_config": [
+      "--rootdir=/tmp/source",
+      "-c",
+      "/tmp/source/pyproject.toml",
+      "--confcutdir=/tmp/source",
+      "-vv",
+      "--tb=short",
+      "--junitxml=/tmp/report.xml",
+      "tests/unit/brain/test_prompt_binding.py",
+      "tests/unit/brain/test_output_check_owner.py"
+    ],
+    "python": "3.14.8 (main, Oct  6 2026, 02:02:59) [GCC 14.2.0]",
+    "security_status": {
+      "CapEff": "0000000000000000",
+      "NoNewPrivs": "1"
+    },
+    "source30_before_after_exact": true,
+    "uid": 1000,
+    "utf8_mode": 1
+  },
+  "metadata_errors": [],
+  "successful_unique_vv_nodeids": [
+    "tests/unit/brain/test_prompt_binding.py::test_original_context_receives_exact_embedded_fullpack_and_original_binding[brain.forecast.v1]",
+    "tests/unit/brain/test_prompt_binding.py::test_original_context_receives_exact_embedded_fullpack_and_original_binding[brain.advisor.v1]",
+    "tests/unit/brain/test_prompt_binding.py::test_original_context_receives_exact_embedded_fullpack_and_original_binding[brain.decision.v1]",
+    "tests/unit/brain/test_prompt_binding.py::test_self_review_only_change_changes_fullpack_text_pair_frame_but_not_market_sha",
+    "tests/unit/brain/test_prompt_binding.py::test_caller_mutation_after_factory_cannot_change_captured_pack_request_or_policy",
+    "tests/unit/brain/test_prompt_binding.py::test_bad_template_context_is_not_silently_repaired_by_rendering[pack_sha256]",
+    "tests/unit/brain/test_prompt_binding.py::test_bad_template_context_is_not_silently_repaired_by_rendering[pack_ref]",
+    "tests/unit/brain/test_prompt_binding.py::test_bad_template_context_is_not_silently_repaired_by_rendering[purpose]",
+    "tests/unit/brain/test_prompt_binding.py::test_card_version_text_hash_and_exact_native_shape_are_required[card0]",
+    "tests/unit/brain/test_prompt_binding.py::test_card_version_text_hash_and_exact_native_shape_are_required[card1]",
+    "tests/unit/brain/test_prompt_binding.py::test_card_version_text_hash_and_exact_native_shape_are_required[card2]",
+    "tests/unit/brain/test_prompt_binding.py::test_card_version_text_hash_and_exact_native_shape_are_required[card3]",
+    "tests/unit/brain/test_prompt_binding.py::test_card_version_text_hash_and_exact_native_shape_are_required[card4]",
+    "tests/unit/brain/test_prompt_binding.py::test_foreign_card_subclass_is_rejected_before_offered_len_or_hash",
+    "tests/unit/brain/test_prompt_binding.py::test_exact_original_types_are_required[request]",
+    "tests/unit/brain/test_prompt_binding.py::test_exact_original_types_are_required[pack]",
+    "tests/unit/brain/test_prompt_binding.py::test_exact_original_types_are_required[provider]",
+    "tests/unit/brain/test_prompt_binding.py::test_exact_original_types_are_required[policy]",
+    "tests/unit/brain/test_prompt_binding.py::test_exact_original_types_are_required[mode]",
+    "tests/unit/brain/test_prompt_binding.py::test_request_caps_and_nonforecast_explicit_symbol_use_original_contracts",
+    "tests/unit/brain/test_prompt_binding.py::test_unexpected_original_context_fault_does_not_escape_private_factory",
+    "tests/unit/brain/test_prompt_binding.py::test_wire_valid_wrong_pack_pair_reaches_context_refusal_before_rendering",
+    "tests/unit/brain/test_output_check_owner.py::test_real_b1_and_b2_roundtrip_releases_only_after_truthful_terminal_sink[brain.forecast.v1]",
+    "tests/unit/brain/test_output_check_owner.py::test_real_b1_and_b2_roundtrip_releases_only_after_truthful_terminal_sink[brain.decision.v1]",
+    "tests/unit/brain/test_output_check_owner.py::test_callback_cannot_replace_captured_bytes_or_selected_canonical_validator",
+    "tests/unit/brain/test_output_check_owner.py::test_transport_abstain_parser_abstain_and_parsed_no_trade_are_distinct[transport_abstain]",
+    "tests/unit/brain/test_output_check_owner.py::test_transport_abstain_parser_abstain_and_parsed_no_trade_are_distinct[parser_abstain]",
+    "tests/unit/brain/test_output_check_owner.py::test_transport_abstain_parser_abstain_and_parsed_no_trade_are_distinct[no_trade]",
+    "tests/unit/brain/test_output_check_owner.py::test_deadline_exhaustion_never_invents_a_transport_result[pre_begin]",
+    "tests/unit/brain/test_output_check_owner.py::test_deadline_exhaustion_never_invents_a_transport_result[after_begin]",
+    "tests/unit/brain/test_output_check_owner.py::test_deadline_exhaustion_never_invents_a_transport_result[after_exchange]",
+    "tests/unit/brain/test_output_check_owner.py::test_begin_time_is_subtracted_again_at_handoff_without_renewing_budget",
+    "tests/unit/brain/test_output_check_owner.py::test_canonical_identity_and_received_deadline_refusal_remain_distinct_from_local_timeout[request_id-req_00000000000000000000000000-IDENTITY]",
+    "tests/unit/brain/test_output_check_owner.py::test_canonical_identity_and_received_deadline_refusal_remain_distinct_from_local_timeout[account_id-acc_01JABCDEFGHJKMNPQRSTVWXYZ1-IDENTITY]",
+    "tests/unit/brain/test_output_check_owner.py::test_canonical_identity_and_received_deadline_refusal_remain_distinct_from_local_timeout[received_utc_ns-201-CHRONOLOGY]",
+    "tests/unit/brain/test_output_check_owner.py::test_timeout_is_one_ambiguous_attempt_original_cancel_once_and_finish_once",
+    "tests/unit/brain/test_output_check_owner.py::test_success_cannot_be_reopened_by_a_duplicate_call_on_the_same_owner",
+    "tests/unit/brain/test_output_check_owner.py::test_distinct_id_reentry_cannot_overlap_pending_but_next_ordinary_call_is_allowed[begin]",
+    "tests/unit/brain/test_output_check_owner.py::test_distinct_id_reentry_cannot_overlap_pending_but_next_ordinary_call_is_allowed[exchange]",
+    "tests/unit/brain/test_output_check_owner.py::test_ordinary_journal_or_cleanup_failure_never_releases_checked_call_facts[begin]",
+    "tests/unit/brain/test_output_check_owner.py::test_ordinary_journal_or_cleanup_failure_never_releases_checked_call_facts[completed]",
+    "tests/unit/brain/test_output_check_owner.py::test_ordinary_journal_or_cleanup_failure_never_releases_checked_call_facts[finish]",
+    "tests/unit/brain/test_output_check_owner.py::test_ordinary_journal_or_cleanup_failure_never_releases_checked_call_facts[refusal]",
+    "tests/unit/brain/test_output_check_owner.py::test_active_control_identity_survives_cleanup_and_no_checked_facts_are_released[exchange-KeyboardInterrupt]",
+    "tests/unit/brain/test_output_check_owner.py::test_active_control_identity_survives_cleanup_and_no_checked_facts_are_released[exchange-SystemExit]",
+    "tests/unit/brain/test_output_check_owner.py::test_active_control_identity_survives_cleanup_and_no_checked_facts_are_released[begin-KeyboardInterrupt]",
+    "tests/unit/brain/test_output_check_owner.py::test_active_control_identity_survives_cleanup_and_no_checked_facts_are_released[begin-SystemExit]",
+    "tests/unit/brain/test_output_check_owner.py::test_active_control_identity_survives_cleanup_and_no_checked_facts_are_released[completed-KeyboardInterrupt]",
+    "tests/unit/brain/test_output_check_owner.py::test_active_control_identity_survives_cleanup_and_no_checked_facts_are_released[completed-SystemExit]",
+    "tests/unit/brain/test_output_check_owner.py::test_first_cleanup_control_is_preserved_and_later_cleanup_is_still_attempted",
+    "tests/unit/brain/test_output_check_owner.py::test_external_ports_cannot_donate_canonical_error_codes[exchange]",
+    "tests/unit/brain/test_output_check_owner.py::test_external_ports_cannot_donate_canonical_error_codes[deadline]",
+    "tests/unit/brain/test_output_check_owner.py::test_external_ports_cannot_donate_canonical_error_codes[begin]",
+    "tests/unit/brain/test_output_check_owner.py::test_external_ports_cannot_donate_canonical_error_codes[completed]",
+    "tests/unit/brain/test_output_check_owner.py::test_response_shape_caps_and_original_codec_are_fail_closed[bytes_subclass]",
+    "tests/unit/brain/test_output_check_owner.py::test_response_shape_caps_and_original_codec_are_fail_closed[bytearray]",
+    "tests/unit/brain/test_output_check_owner.py::test_response_shape_caps_and_original_codec_are_fail_closed[over_cap]",
+    "tests/unit/brain/test_output_check_owner.py::test_response_shape_caps_and_original_codec_are_fail_closed[wrong_verb]",
+    "tests/unit/brain/test_output_check_owner.py::test_response_shape_caps_and_original_codec_are_fail_closed[bad_frame]",
+    "tests/unit/brain/test_output_check_owner.py::test_invalid_supplied_timing_is_rejected_before_begin_or_handoff[timing0]",
+    "tests/unit/brain/test_output_check_owner.py::test_invalid_supplied_timing_is_rejected_before_begin_or_handoff[timing1]",
+    "tests/unit/brain/test_output_check_owner.py::test_invalid_supplied_timing_is_rejected_before_begin_or_handoff[timing2]",
+    "tests/unit/brain/test_output_check_owner.py::test_invalid_supplied_timing_is_rejected_before_begin_or_handoff[timing3]",
+    "tests/unit/brain/test_output_check_owner.py::test_wrong_plan_is_refused_without_any_port_method_call",
+    "tests/unit/brain/test_output_check_owner.py::test_supplied_cloud_and_local_c9_budgets_are_used_without_a_new_default[claude_cli-150-150]",
+    "tests/unit/brain/test_output_check_owner.py::test_supplied_cloud_and_local_c9_budgets_are_used_without_a_new_default[ollama-600-600]"
+  ],
+  "xml_nodeids": [
+    "tests/unit/brain/test_prompt_binding.py::test_original_context_receives_exact_embedded_fullpack_and_original_binding[brain.forecast.v1]",
+    "tests/unit/brain/test_prompt_binding.py::test_original_context_receives_exact_embedded_fullpack_and_original_binding[brain.advisor.v1]",
+    "tests/unit/brain/test_prompt_binding.py::test_original_context_receives_exact_embedded_fullpack_and_original_binding[brain.decision.v1]",
+    "tests/unit/brain/test_prompt_binding.py::test_self_review_only_change_changes_fullpack_text_pair_frame_but_not_market_sha",
+    "tests/unit/brain/test_prompt_binding.py::test_caller_mutation_after_factory_cannot_change_captured_pack_request_or_policy",
+    "tests/unit/brain/test_prompt_binding.py::test_bad_template_context_is_not_silently_repaired_by_rendering[pack_sha256]",
+    "tests/unit/brain/test_prompt_binding.py::test_bad_template_context_is_not_silently_repaired_by_rendering[pack_ref]",
+    "tests/unit/brain/test_prompt_binding.py::test_bad_template_context_is_not_silently_repaired_by_rendering[purpose]",
+    "tests/unit/brain/test_prompt_binding.py::test_card_version_text_hash_and_exact_native_shape_are_required[card0]",
+    "tests/unit/brain/test_prompt_binding.py::test_card_version_text_hash_and_exact_native_shape_are_required[card1]",
+    "tests/unit/brain/test_prompt_binding.py::test_card_version_text_hash_and_exact_native_shape_are_required[card2]",
+    "tests/unit/brain/test_prompt_binding.py::test_card_version_text_hash_and_exact_native_shape_are_required[card3]",
+    "tests/unit/brain/test_prompt_binding.py::test_card_version_text_hash_and_exact_native_shape_are_required[card4]",
+    "tests/unit/brain/test_prompt_binding.py::test_foreign_card_subclass_is_rejected_before_offered_len_or_hash",
+    "tests/unit/brain/test_prompt_binding.py::test_exact_original_types_are_required[request]",
+    "tests/unit/brain/test_prompt_binding.py::test_exact_original_types_are_required[pack]",
+    "tests/unit/brain/test_prompt_binding.py::test_exact_original_types_are_required[provider]",
+    "tests/unit/brain/test_prompt_binding.py::test_exact_original_types_are_required[policy]",
+    "tests/unit/brain/test_prompt_binding.py::test_exact_original_types_are_required[mode]",
+    "tests/unit/brain/test_prompt_binding.py::test_request_caps_and_nonforecast_explicit_symbol_use_original_contracts",
+    "tests/unit/brain/test_prompt_binding.py::test_unexpected_original_context_fault_does_not_escape_private_factory",
+    "tests/unit/brain/test_prompt_binding.py::test_wire_valid_wrong_pack_pair_reaches_context_refusal_before_rendering",
+    "tests/unit/brain/test_output_check_owner.py::test_real_b1_and_b2_roundtrip_releases_only_after_truthful_terminal_sink[brain.forecast.v1]",
+    "tests/unit/brain/test_output_check_owner.py::test_real_b1_and_b2_roundtrip_releases_only_after_truthful_terminal_sink[brain.decision.v1]",
+    "tests/unit/brain/test_output_check_owner.py::test_callback_cannot_replace_captured_bytes_or_selected_canonical_validator",
+    "tests/unit/brain/test_output_check_owner.py::test_transport_abstain_parser_abstain_and_parsed_no_trade_are_distinct[transport_abstain]",
+    "tests/unit/brain/test_output_check_owner.py::test_transport_abstain_parser_abstain_and_parsed_no_trade_are_distinct[parser_abstain]",
+    "tests/unit/brain/test_output_check_owner.py::test_transport_abstain_parser_abstain_and_parsed_no_trade_are_distinct[no_trade]",
+    "tests/unit/brain/test_output_check_owner.py::test_deadline_exhaustion_never_invents_a_transport_result[pre_begin]",
+    "tests/unit/brain/test_output_check_owner.py::test_deadline_exhaustion_never_invents_a_transport_result[after_begin]",
+    "tests/unit/brain/test_output_check_owner.py::test_deadline_exhaustion_never_invents_a_transport_result[after_exchange]",
+    "tests/unit/brain/test_output_check_owner.py::test_begin_time_is_subtracted_again_at_handoff_without_renewing_budget",
+    "tests/unit/brain/test_output_check_owner.py::test_canonical_identity_and_received_deadline_refusal_remain_distinct_from_local_timeout[request_id-req_00000000000000000000000000-IDENTITY]",
+    "tests/unit/brain/test_output_check_owner.py::test_canonical_identity_and_received_deadline_refusal_remain_distinct_from_local_timeout[account_id-acc_01JABCDEFGHJKMNPQRSTVWXYZ1-IDENTITY]",
+    "tests/unit/brain/test_output_check_owner.py::test_canonical_identity_and_received_deadline_refusal_remain_distinct_from_local_timeout[received_utc_ns-201-CHRONOLOGY]",
+    "tests/unit/brain/test_output_check_owner.py::test_timeout_is_one_ambiguous_attempt_original_cancel_once_and_finish_once",
+    "tests/unit/brain/test_output_check_owner.py::test_success_cannot_be_reopened_by_a_duplicate_call_on_the_same_owner",
+    "tests/unit/brain/test_output_check_owner.py::test_distinct_id_reentry_cannot_overlap_pending_but_next_ordinary_call_is_allowed[begin]",
+    "tests/unit/brain/test_output_check_owner.py::test_distinct_id_reentry_cannot_overlap_pending_but_next_ordinary_call_is_allowed[exchange]",
+    "tests/unit/brain/test_output_check_owner.py::test_ordinary_journal_or_cleanup_failure_never_releases_checked_call_facts[begin]",
+    "tests/unit/brain/test_output_check_owner.py::test_ordinary_journal_or_cleanup_failure_never_releases_checked_call_facts[completed]",
+    "tests/unit/brain/test_output_check_owner.py::test_ordinary_journal_or_cleanup_failure_never_releases_checked_call_facts[finish]",
+    "tests/unit/brain/test_output_check_owner.py::test_ordinary_journal_or_cleanup_failure_never_releases_checked_call_facts[refusal]",
+    "tests/unit/brain/test_output_check_owner.py::test_active_control_identity_survives_cleanup_and_no_checked_facts_are_released[exchange-KeyboardInterrupt]",
+    "tests/unit/brain/test_output_check_owner.py::test_active_control_identity_survives_cleanup_and_no_checked_facts_are_released[exchange-SystemExit]",
+    "tests/unit/brain/test_output_check_owner.py::test_active_control_identity_survives_cleanup_and_no_checked_facts_are_released[begin-KeyboardInterrupt]",
+    "tests/unit/brain/test_output_check_owner.py::test_active_control_identity_survives_cleanup_and_no_checked_facts_are_released[begin-SystemExit]",
+    "tests/unit/brain/test_output_check_owner.py::test_active_control_identity_survives_cleanup_and_no_checked_facts_are_released[completed-KeyboardInterrupt]",
+    "tests/unit/brain/test_output_check_owner.py::test_active_control_identity_survives_cleanup_and_no_checked_facts_are_released[completed-SystemExit]",
+    "tests/unit/brain/test_output_check_owner.py::test_first_cleanup_control_is_preserved_and_later_cleanup_is_still_attempted",
+    "tests/unit/brain/test_output_check_owner.py::test_external_ports_cannot_donate_canonical_error_codes[exchange]",
+    "tests/unit/brain/test_output_check_owner.py::test_external_ports_cannot_donate_canonical_error_codes[deadline]",
+    "tests/unit/brain/test_output_check_owner.py::test_external_ports_cannot_donate_canonical_error_codes[begin]",
+    "tests/unit/brain/test_output_check_owner.py::test_external_ports_cannot_donate_canonical_error_codes[completed]",
+    "tests/unit/brain/test_output_check_owner.py::test_response_shape_caps_and_original_codec_are_fail_closed[bytes_subclass]",
+    "tests/unit/brain/test_output_check_owner.py::test_response_shape_caps_and_original_codec_are_fail_closed[bytearray]",
+    "tests/unit/brain/test_output_check_owner.py::test_response_shape_caps_and_original_codec_are_fail_closed[over_cap]",
+    "tests/unit/brain/test_output_check_owner.py::test_response_shape_caps_and_original_codec_are_fail_closed[wrong_verb]",
+    "tests/unit/brain/test_output_check_owner.py::test_response_shape_caps_and_original_codec_are_fail_closed[bad_frame]",
+    "tests/unit/brain/test_output_check_owner.py::test_invalid_supplied_timing_is_rejected_before_begin_or_handoff[timing0]",
+    "tests/unit/brain/test_output_check_owner.py::test_invalid_supplied_timing_is_rejected_before_begin_or_handoff[timing1]",
+    "tests/unit/brain/test_output_check_owner.py::test_invalid_supplied_timing_is_rejected_before_begin_or_handoff[timing2]",
+    "tests/unit/brain/test_output_check_owner.py::test_invalid_supplied_timing_is_rejected_before_begin_or_handoff[timing3]",
+    "tests/unit/brain/test_output_check_owner.py::test_wrong_plan_is_refused_without_any_port_method_call",
+    "tests/unit/brain/test_output_check_owner.py::test_supplied_cloud_and_local_c9_budgets_are_used_without_a_new_default[claude_cli-150-150]",
+    "tests/unit/brain/test_output_check_owner.py::test_supplied_cloud_and_local_c9_budgets_are_used_without_a_new_default[ollama-600-600]"
+  ],
+  "owned_absence_confirmed": true,
+  "owned_cleanup_sha256": "0cd7c2ddaec06eeb005d02e881eb06d7803e8208e8da0c7de133ce1d4c8b6379",
+  "private_source30_before_after_exact": true,
+  "actual_guard_before_after_exact": true,
+  "actual_guard_sha256": "7e6ac44cda1d47c7dd919ea7af55a119884825b17b4e71ea0c697f68ad4b6dab",
+  "runtime_input_pins_sha256": "abeebcf67b4520e6030cdb57fa530f5f0b847938a346130a855b8e9bccadb377",
+  "stdout_sha256": "46c0876b212d310dd052d015a1a9c23b2a3bfcfd560dbef487c845748517039b",
+  "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "old_52_139_87_rerun_or_partial_donation": false,
+  "actual_source_or_memory_modified": false
+}

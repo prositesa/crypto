@@ -8,7 +8,8 @@ Owner document: GLOSSARY.md 0.5 (decimal strings for money, canonical JSON), 2.1
     symbol of an intent, the intent id v2).
 Filled in: Phase 4 (AR-P-04), task R2; multi-venue task MV1 added ``venue`` (the listing segment)
     and ``reference_symbol`` to the intent, ``venue`` to the id (version 2) and
-    ``TradeIntent.authority_covers``.
+    ``TradeIntent.authority_covers``; the chunk-B residual of hand-off H-5 (Phase 4 plan,
+    amendment 4) added ``AuthorityKind.LAB_ASSUMED_ARMED`` and ``REGISTERED_KIND``.
 
 A ``TradeIntent`` is what reaches the engine: the AI's body, completed by Core (book, ids, the
 trigger reference and the leg of GLOSSARY 2.13, the brains' authority, and, after the routing step
@@ -211,16 +212,40 @@ class WorkingType(StrEnum):
 
 
 class AuthorityKind(StrEnum):
-    """The kind of brain decision that covers an entry (plan amendment 3)."""
+    """The kind of brain decision that covers an entry (plan amendment 3).
+
+    ``LAB_ASSUMED_ARMED`` (hand-off H-5 and conflict C4 of the Phase 12-13 plan): the lab assumes
+    that the brains armed a code rule, because past brain decisions cannot be replayed on history
+    (its reports label such a run ASSUMES_ARMING). It is admissible only in BACKTEST and SIMULATION
+    (``risk_inputs.authority_admissible``); in PAPER and LIVE nothing trades without the brains.
+    """
 
     PLAN = "PLAN"
     ARMING = "ARMING"
+    LAB_ASSUMED_ARMED = "LAB_ASSUMED_ARMED"
 
 
 AUTHORITY_PREFIX: Final = MappingProxyType(
-    {AuthorityKind.PLAN: "dec_", AuthorityKind.ARMING: "arm_"}
+    {
+        AuthorityKind.PLAN: "dec_",
+        AuthorityKind.ARMING: "arm_",
+        AuthorityKind.LAB_ASSUMED_ARMED: "arm_",
+    }
 )
-"""The id prefix of each authority kind: a conditional plan ``dec_``, an arming ``arm_``."""
+"""The id prefix of each authority kind: a conditional plan ``dec_``, an arming ``arm_``; the lab's
+assumed arming stands for an arming and carries its prefix."""
+
+REGISTERED_KIND: Final = MappingProxyType(
+    {
+        AuthorityKind.PLAN: "PLAN",
+        AuthorityKind.ARMING: "ARMING",
+        AuthorityKind.LAB_ASSUMED_ARMED: "ARMING",
+    }
+)
+"""The kind (a ``guard_wire.AuthorityKind`` value) of the registered authority that covers each
+authority kind. The guard's registry has no kind for the lab's assumption (hand-off H-5): the
+arming it assumes is registered as an ARMING, and only BACKTEST and SIMULATION admit it
+(``risk_inputs.authority_admissible``)."""
 
 NEW_TRADE_ACTIONS: Final = frozenset({IntentAction.ENTER_LONG, IntentAction.ENTER_SHORT})
 """The actions that open a new trade (``trade_ref`` NEW, ``leg`` 0)."""
@@ -649,7 +674,9 @@ def authority_ref_valid(ref: str | None, kind: AuthorityKind | None) -> bool:
     """True when ``ref`` is a well-formed id of the brain decision kind ``kind``.
 
     A conditional plan is ``dec_`` + ULID, an arming ``arm_`` + ULID (GLOSSARY 2.13; brain plan
-    amendment 4). Whether the decision exists is checked by Core before the engine (plan task R11).
+    amendment 4), the lab's assumed arming too. Whether the decision exists is checked by Core
+    before the engine (plan task R11); whether the book admits the kind is
+    ``risk_inputs.authority_admissible``.
     """
     if ref is None or kind is None:
         return False

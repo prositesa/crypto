@@ -4,6 +4,7 @@ No fake loader, clock observation or DTO grants positive producer authority.
 """
 
 import asyncio
+import dataclasses
 import inspect
 import sys
 from collections.abc import Callable, Iterator
@@ -235,7 +236,10 @@ def test_actual_native_guard_keeps_distinct_caps_steps_config_and_account_time(
     assert payload.origin.canary_source is CanarySource.UNAVAILABLE
     assert payload.origin.virtual_account_hash is not None
     assert owner.ceilings() == ceilings
-    assert owner.facts() == facts
+    # Follows D3 (R11-C3): facts are re-derived per read, stamped at the owned clock's time.
+    current_facts = owner.facts()
+    assert current_facts.as_of_ns >= facts.as_of_ns
+    assert current_facts == dataclasses.replace(facts, as_of_ns=current_facts.as_of_ns)
     assert runtime.guard_view == current
     assert len(transport.requests) == 1
     assert transport.closed is False

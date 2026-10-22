@@ -20,8 +20,19 @@ from trader_domain.contract_family import ContractVenue
 from trader_domain.exchange_models import MarginType, Side
 from trader_domain.risk_book import ScopeKind
 from trader_domain.risk_codes import RiskCode
-from trader_domain.risk_inputs import FundingSample, GuardLeverageBound
-from trader_domain.risk_intent import AuthorityKind, IntentEffect, IntentOrigin, OrderKind
+from trader_domain.risk_inputs import (
+    ASSUMED_AUTHORITY_BOOKS,
+    FundingSample,
+    GuardLeverageBound,
+    authority_admissible,
+)
+from trader_domain.risk_intent import (
+    AuthorityKind,
+    IntentEffect,
+    IntentOrigin,
+    OrderKind,
+    RiskBook,
+)
 from trader_domain.risk_records import (
     GENESIS_HASH,
     RecordIntegrityError,
@@ -116,6 +127,7 @@ def test_guard_bound_requires_an_observed_positive_maintenance_ratio() -> None:
         {"authority_ref": None},
         {"authority_kind": None},
         {"authority_kind": AuthorityKind.ARMING},
+        {"authority_kind": AuthorityKind.LAB_ASSUMED_ARMED},
         {"authority_ref": "not-a-registered-authority-id"},
         {"origin": IntentOrigin.MANUAL},
         {"origin": IntentOrigin.MANUAL, "authority_ref": None},
@@ -137,6 +149,22 @@ def test_manual_provenance_has_no_brain_authority_and_arming_has_its_own_prefix(
         authority_kind=AuthorityKind.ARMING,
     )
     assert armed.authority_kind is AuthorityKind.ARMING
+
+
+@pytest.mark.parametrize("book", list(RiskBook))
+@pytest.mark.parametrize("kind", [*AuthorityKind, None])
+def test_only_backtest_and_simulation_admit_the_lab_assumed_arming(
+    book: RiskBook, kind: AuthorityKind | None
+) -> None:
+    """Hand-off H-5 (P4 amendment 4): PAPER and LIVE refuse it, a brain's own kind passes
+    everywhere, and a missing kind is left to ``authority_ref_valid``."""
+    lab = book in {RiskBook.BACKTEST, RiskBook.SIMULATION}
+    expected = lab or kind is not AuthorityKind.LAB_ASSUMED_ARMED
+    assert authority_admissible(book, kind) is expected
+
+
+def test_the_lab_books_are_exactly_backtest_and_simulation() -> None:
+    assert frozenset({RiskBook.BACKTEST, RiskBook.SIMULATION}) == ASSUMED_AUTHORITY_BOOKS
 
 
 def test_legacy_approval_remains_readable_but_new_provenance_is_sealed() -> None:

@@ -1,0 +1,32 @@
+SOURCE_PROOF {"path": "/tmp/M03-urgent-reserve/src/trader_safebox/mail/core_budget.py", "sha256": "28f028406785b1bf32dbd9c65d8ea0ac294dc515789579e30ed0da4b3f7ea8a7"}
+F                                                                        [100%]
+=================================== FAILURES ===================================
+_ test_thirty_daily_slots_remain_reserved_for_urgent[70-0-CoreMailDecision.DEFER_RESERVED] _
+
+normal = 70, urgent = 0
+expected = <CoreMailDecision.DEFER_RESERVED: 'DEFER_RESERVED'>
+
+    @pytest.mark.parametrize(
+        ("normal", "urgent", "expected"),
+        [
+            (69, 0, Decision.ALLOW),
+            (70, 0, Decision.DEFER_RESERVED),
+            (70, 29, Decision.DEFER_RESERVED),
+            (69, 30, Decision.ALLOW),
+            (69, 31, Decision.DEFER_DAY),
+        ],
+    )
+    def test_thirty_daily_slots_remain_reserved_for_urgent(
+        normal: int, urgent: int, expected: Decision
+    ) -> None:
+        history = tuple(row(NOW - 2 * HOUR, i) for i in range(normal)) + tuple(
+            row(NOW - 2 * HOUR, 100 + i, urgent=True) for i in range(urgent)
+        )
+>       assert core_mail_decision(history, NORMAL, now_utc_ns=NOW) is expected
+E       AssertionError: assert <CoreMailDecision.ALLOW: 'ALLOW'> is <CoreMailDecision.DEFER_RESERVED: 'DEFER_RESERVED'>
+E        +  where <CoreMailDecision.ALLOW: 'ALLOW'> = core_mail_decision((<CoreMailSent>, <CoreMailSent>, <CoreMailSent>, <CoreMailSent>, <CoreMailSent>, <CoreMailSent>, ...), <CoreMailAttempt>, now_utc_ns=108000000000000)
+
+tests/safebox/mail/test_core_budget.py:99: AssertionError
+=========================== short test summary info ============================
+FAILED ../../control::test_thirty_daily_slots_remain_reserved_for_urgent[70-0-CoreMailDecision.DEFER_RESERVED]
+1 failed in 0.59s

@@ -1,0 +1,24 @@
+SOURCE_PROOF {"path": "/tmp/M07-future-history/src/trader_safebox/mail/core_budget.py", "sha256": "95a4dfa1b81768e0559efa353d93c2eb6541d2cf3c48aad06e5d6d94cd7be35e"}
+F                                                                        [100%]
+=================================== FAILURES ===================================
+______ test_even_expired_or_future_history_must_be_valid[108000000000001] ______
+
+when = 108000000000001
+
+    @pytest.mark.parametrize("when", [-1, True, 1.0, "1", 2**64, NOW + 1])
+    def test_even_expired_or_future_history_must_be_valid(when: object) -> None:
+        prior = Sent(
+            sent_utc_ns=when,  # type: ignore[arg-type]
+            actor=Actor.CORE,
+            urgent=False,
+            template_id="NORMAL",
+            condition_key=None,
+        )
+>       with pytest.raises(MailBudgetInputError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE MailBudgetInputError
+
+tests/safebox/mail/test_core_budget.py:171: Failed
+=========================== short test summary info ============================
+FAILED ../../control::test_even_expired_or_future_history_must_be_valid[108000000000001]
+1 failed in 0.60s

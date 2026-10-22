@@ -1,0 +1,20 @@
+SOURCE_PROOF {"path": "/tmp/M06-hour-boundary/src/trader_safebox/mail/core_budget.py", "sha256": "bd249caf90b628ebbcf62addd5d75ca55b6607891285fbddd1141d1338ae5a22"}
+F                                                                        [100%]
+=================================== FAILURES ===================================
+_________ test_hour_boundary_is_open_on_left[0-CoreMailDecision.ALLOW] _________
+
+delta = 0, expected = <CoreMailDecision.ALLOW: 'ALLOW'>
+
+    @pytest.mark.parametrize(
+        ("delta", "expected"), [(-1, Decision.ALLOW), (0, Decision.ALLOW), (1, Decision.DEFER_HOUR)]
+    )
+    def test_hour_boundary_is_open_on_left(delta: int, expected: Decision) -> None:
+        history = tuple(row(NOW - HOUR + delta, i) for i in range(10))
+>       assert core_mail_decision(history, NORMAL, now_utc_ns=NOW) is expected
+E       AssertionError: assert <CoreMailDecision.DEFER_HOUR: 'DEFER_HOUR'> is <CoreMailDecision.ALLOW: 'ALLOW'>
+E        +  where <CoreMailDecision.DEFER_HOUR: 'DEFER_HOUR'> = core_mail_decision((<CoreMailSent>, <CoreMailSent>, <CoreMailSent>, <CoreMailSent>, <CoreMailSent>, <CoreMailSent>, ...), <CoreMailAttempt>, now_utc_ns=108000000000000)
+
+tests/safebox/mail/test_core_budget.py:63: AssertionError
+=========================== short test summary info ============================
+FAILED ../../control::test_hour_boundary_is_open_on_left[0-CoreMailDecision.ALLOW]
+1 failed in 0.59s

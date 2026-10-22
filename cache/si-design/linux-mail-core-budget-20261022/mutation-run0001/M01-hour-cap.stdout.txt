@@ -1,0 +1,25 @@
+SOURCE_PROOF {"path": "/tmp/M01-hour-cap/src/trader_safebox/mail/core_budget.py", "sha256": "c70808f4404175610537782d0e0eee1047cb06a3fb8c9301957cde7c870e29ae"}
+F                                                                        [100%]
+=================================== FAILURES ===================================
+_ test_core_and_sictl_share_hourly_capacity[attempt0-10-CoreMailDecision.DEFER_HOUR] _
+
+count = 10, expected = <CoreMailDecision.DEFER_HOUR: 'DEFER_HOUR'>
+attempt = <CoreMailAttempt>
+
+    @pytest.mark.parametrize(
+        ("count", "expected"),
+        [(9, Decision.ALLOW), (10, Decision.DEFER_HOUR), (11, Decision.DEFER_HOUR)],
+    )
+    @pytest.mark.parametrize("attempt", [NORMAL, URGENT])
+    def test_core_and_sictl_share_hourly_capacity(
+        count: int, expected: Decision, attempt: Attempt
+    ) -> None:
+        history = tuple(row(NOW - 1, i, urgent=i % 2 == 0) for i in range(count))
+>       assert core_mail_decision(history, attempt, now_utc_ns=NOW) is expected
+E       AssertionError: assert <CoreMailDecision.ALLOW: 'ALLOW'> is <CoreMailDecision.DEFER_HOUR: 'DEFER_HOUR'>
+E        +  where <CoreMailDecision.ALLOW: 'ALLOW'> = core_mail_decision((<CoreMailSent>, <CoreMailSent>, <CoreMailSent>, <CoreMailSent>, <CoreMailSent>, <CoreMailSent>, ...), <CoreMailAttempt>, now_utc_ns=108000000000000)
+
+tests/safebox/mail/test_core_budget.py:55: AssertionError
+=========================== short test summary info ============================
+FAILED ../../control::test_core_and_sictl_share_hourly_capacity[attempt0-10-CoreMailDecision.DEFER_HOUR]
+1 failed in 0.61s

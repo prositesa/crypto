@@ -1,0 +1,21 @@
+SOURCE_PROOF {"path": "/tmp/M08-expired-metadata/src/trader_safebox/mail/core_budget.py", "sha256": "8552e764a9cf98b9af3c593f7f547d0611eef8c1cb17d22948782c39567e9dca"}
+F                                                                        [100%]
+=================================== FAILURES ===================================
+___________ test_expired_metadata_is_checked_before_window_filtering ___________
+
+    def test_expired_metadata_is_checked_before_window_filtering() -> None:
+        prior = Sent(
+            sent_utc_ns=0,
+            actor="CORE",  # type: ignore[arg-type]
+            urgent=False,
+            template_id="NORMAL",
+            condition_key=None,
+        )
+>       with pytest.raises(MailBudgetInputError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE MailBudgetInputError
+
+tests/safebox/mail/test_core_budget.py:227: Failed
+=========================== short test summary info ============================
+FAILED ../../control::test_expired_metadata_is_checked_before_window_filtering
+1 failed in 0.63s

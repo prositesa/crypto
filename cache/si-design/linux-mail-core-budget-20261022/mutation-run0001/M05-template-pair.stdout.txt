@@ -1,0 +1,27 @@
+SOURCE_PROOF {"path": "/tmp/M05-template-pair/src/trader_safebox/mail/core_budget.py", "sha256": "99b7c18cd549c4021aaf974511420b3cebbf422424acc17309cc24db0b8b3ea4"}
+F                                                                        [100%]
+=================================== FAILURES ===================================
+_____ test_urgent_dedup_uses_both_template_and_condition[OTHER-condition] ______
+
+template = 'OTHER', condition = 'condition'
+
+    @pytest.mark.parametrize(
+        ("template", "condition"), [("OTHER", "condition"), ("URGENT", "different")]
+    )
+    def test_urgent_dedup_uses_both_template_and_condition(template: str, condition: str) -> None:
+        prior = Sent(
+            sent_utc_ns=NOW - 1,
+            actor=Actor.CORE,
+            urgent=True,
+            template_id=template,
+            condition_key=condition,
+        )
+>       assert core_mail_decision((prior,), URGENT, now_utc_ns=NOW) is Decision.ALLOW
+E       AssertionError: assert <CoreMailDecision.SUPPRESS_REPEAT: 'SUPPRESS_REPEAT'> is <CoreMailDecision.ALLOW: 'ALLOW'>
+E        +  where <CoreMailDecision.SUPPRESS_REPEAT: 'SUPPRESS_REPEAT'> = core_mail_decision((<CoreMailSent>,), <CoreMailAttempt>, now_utc_ns=108000000000000)
+E        +  and   <CoreMailDecision.ALLOW: 'ALLOW'> = Decision.ALLOW
+
+tests/safebox/mail/test_core_budget.py:131: AssertionError
+=========================== short test summary info ============================
+FAILED ../../control::test_urgent_dedup_uses_both_template_and_condition[OTHER-condition]
+1 failed in 0.59s

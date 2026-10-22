@@ -1,0 +1,21 @@
+SOURCE_PROOF {"path": "/tmp/M02-day-cap/src/trader_safebox/mail/core_budget.py", "sha256": "3b3d5405a5066204b178dccee19be421bf6f7614f712348aa8e37793e7171e1b"}
+F                                                                        [100%]
+=================================== FAILURES ===================================
+_ test_urgent_may_use_all_unspent_daily_capacity[100-CoreMailDecision.DEFER_DAY] _
+
+count = 100, expected = <CoreMailDecision.DEFER_DAY: 'DEFER_DAY'>
+
+    @pytest.mark.parametrize(
+        ("count", "expected"),
+        [(99, Decision.ALLOW), (100, Decision.DEFER_DAY), (101, Decision.DEFER_DAY)],
+    )
+    def test_urgent_may_use_all_unspent_daily_capacity(count: int, expected: Decision) -> None:
+        history = tuple(row(NOW - 2 * HOUR, i, urgent=True) for i in range(count))
+>       assert core_mail_decision(history, URGENT, now_utc_ns=NOW) is expected
+E       AssertionError: assert <CoreMailDecision.ALLOW: 'ALLOW'> is <CoreMailDecision.DEFER_DAY: 'DEFER_DAY'>
+E        +  where <CoreMailDecision.ALLOW: 'ALLOW'> = core_mail_decision((<CoreMailSent>, <CoreMailSent>, <CoreMailSent>, <CoreMailSent>, <CoreMailSent>, <CoreMailSent>, ...), <CoreMailAttempt>, now_utc_ns=108000000000000)
+
+tests/safebox/mail/test_core_budget.py:72: AssertionError
+=========================== short test summary info ============================
+FAILED ../../control::test_urgent_may_use_all_unspent_daily_capacity[100-CoreMailDecision.DEFER_DAY]
+1 failed in 0.65s

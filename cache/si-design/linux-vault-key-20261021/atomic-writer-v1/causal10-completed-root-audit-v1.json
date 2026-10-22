@@ -1,0 +1,106 @@
+{
+  "status": "CLOSED_ROOT_COMPLETED_FINITE10_RAW_ORACLE_AUDIT",
+  "packet_sha256": "bea15bec4e874bcc0aedec72020f193322a4e47f7b0cd0cbfe16ffd997ea0fde",
+  "evidence322_source21_and_frozen21_exact": true,
+  "functional_first_oracle_kills": 10,
+  "survivors_or_equivalent": 0,
+  "infrastructure_no_credit": 0,
+  "new_single_case_mutant_executions": 10,
+  "baseline_reruns": 0,
+  "rows": [
+    {
+      "id": "AW01-nofollow-entry",
+      "target": "tests/safebox/vault/test_atomic_file_replace.py::test_unsafe_metadata_refuses_before_temporary_creation[primary-symlink]",
+      "exception": "AssertionError",
+      "credited_only_first_reached_oracle": "assert outcome.reason == \"PERMISSIONS\"",
+      "unreached_assertions_credited": false,
+      "limit": "Later called==[] and other post-failure test assertions were not reached in mutant run.",
+      "receipt_sha256": "b0b826ddf0e441d4fb52b3fb4818dd7c7e0c2b46494079e11fe131dfea40a36f"
+    },
+    {
+      "id": "AW02-write-all",
+      "target": "tests/safebox/vault/test_atomic_file_replace.py::test_short_native_writes_reconstruct_the_complete_file",
+      "exception": "AssertionError",
+      "credited_only_first_reached_oracle": "assert len(counts) > 1",
+      "unreached_assertions_credited": false,
+      "limit": "Later total-count/complete-byte/previous assertions were not reached in mutant run; baseline reached and passed them.",
+      "receipt_sha256": "6f1a935713fd184fedbd0a49e3cb9a55f1d61dc24e693322aa780dbc66c42988"
+    },
+    {
+      "id": "AW03-file-barrier",
+      "target": "tests/safebox/vault/test_atomic_file_replace.py::test_complete_authenticated_replacement_has_ordered_barriers_and_preserves_old_inode",
+      "exception": "AssertionError",
+      "credited_only_first_reached_oracle": "assert trace.events == [",
+      "unreached_assertions_credited": false,
+      "limit": "Assertions after event order were not reached in mutant run.",
+      "receipt_sha256": "06f8f9f6007a71524c81e0557bf60d9be43033501438ef782d285784d8c9b08e"
+    },
+    {
+      "id": "AW04-previous-barrier",
+      "target": "tests/safebox/vault/test_atomic_file_replace.py::test_complete_authenticated_replacement_has_ordered_barriers_and_preserves_old_inode",
+      "exception": "AssertionError",
+      "credited_only_first_reached_oracle": "assert trace.events == [",
+      "unreached_assertions_credited": false,
+      "limit": "Assertions after event order were not reached in mutant run.",
+      "receipt_sha256": "6f6e7a6367ac8815c0c9a5b006775eccf1522f90a077d1ca18a8a38bef47ee84"
+    },
+    {
+      "id": "AW05-primary-attempt-fact",
+      "target": "tests/safebox/vault/test_atomic_file_replace.py::test_replace_completed_then_raised_stays_unknown_without_rollback[primary]",
+      "exception": "AssertionError",
+      "credited_only_first_reached_oracle": "assert outcome.primary == \"ATTEMPTED_UNKNOWN\"",
+      "unreached_assertions_credited": false,
+      "limit": "Later previous/barrier/byte and no-replay assertions were not reached in this mutant branch.",
+      "receipt_sha256": "9a27b1619f2ed9dbf73cdf47fe9d4f686f46264d55f9a009847544db793d787b"
+    },
+    {
+      "id": "AW06-collision-ownership",
+      "target": "tests/safebox/vault/test_atomic_file_replace.py::test_exclusive_collision_is_never_owned_even_with_matching_old_inode[.vault.tv1.0123456789abcdef.prev.tmp-True]",
+      "exception": "FileNotFoundError",
+      "credited_only_first_reached_oracle": "assert path.stat().st_ino == identity",
+      "unreached_assertions_credited": false,
+      "limit": "Later collision-byte/primary/previous assertions were not reached after missing expected collision path.",
+      "receipt_sha256": "93eae67add6f3e04ffb24a39e1feca9c34a3e6d74530983567e132e95833c351"
+    },
+    {
+      "id": "AW07-commit-facts-cleanup",
+      "target": "tests/safebox/vault/test_atomic_file_replace.py::test_every_stage_failure_retains_truthful_commit_facts_without_replay[close:previous-REPLACE_RETURNED-REPLACE_RETURNED-PRIMARY_FSYNC_RETURNED]",
+      "exception": "AssertionError",
+      "credited_only_first_reached_oracle": "assert (outcome.primary, outcome.previous, outcome.barrier) == (primary, previous, barrier)",
+      "unreached_assertions_credited": false,
+      "limit": "Later reason/byte/cleanup and final-barrier assertions were not reached in mutant run.",
+      "receipt_sha256": "a45819120f28c2d36007de93e356b56905f65628ce35df3befe035ec291ae21f"
+    },
+    {
+      "id": "AW08-control-handler-regression",
+      "target": "tests/safebox/vault/test_atomic_file_replace.py::test_control_from_errno_handler_survives_a_distinct_cleanup_control",
+      "exception": "SystemExit",
+      "credited_only_first_reached_oracle": "SystemExit: different-cleanup-control",
+      "unreached_assertions_credited": false,
+      "limit": "Assertions after the raises context were not reached in mutant run; the baseline reached exact-object and cleanup-order assertions.",
+      "receipt_sha256": "a2d8dd6d66d4f81eca819f2b5b0898b6de522024776cc0aafd7f6fc95d4b65ca"
+    },
+    {
+      "id": "AW09-owned-identity-cleanup",
+      "target": "tests/safebox/vault/test_atomic_file_replace.py::test_foreign_substitution_before_cleanup_identity_check_is_preserved",
+      "exception": "AssertionError",
+      "credited_only_first_reached_oracle": "assert outcome.cleanup_failed",
+      "unreached_assertions_credited": false,
+      "limit": "Later possible_orphan/foreign-payload-preservation assertions were not reached in mutant run; no direct runtime credit is assigned to those later assertions.",
+      "receipt_sha256": "a3c80b47bcea6847a8b1d5f909e5ec4f3a311bc2c01c931cab000c46520acdc6"
+    },
+    {
+      "id": "AW10-registration-close",
+      "target": "tests/safebox/vault/test_atomic_file_replace.py::test_registration_failure_closes_unregistered_fd_once_but_leaves_unowned_name",
+      "exception": "AssertionError",
+      "credited_only_first_reached_oracle": "assert closed == registered",
+      "unreached_assertions_credited": false,
+      "limit": "Later EBADF/orphan/data assertions were not reached in mutant run; no mutant-run EBADF claim is made.",
+      "receipt_sha256": "4c42a80912d4370f109c7629b391ca5d57bb7f83fa04333e72dd3ad521a4e2a8"
+    }
+  ],
+  "AW01_limit": "First failure detects refusal-reason contract (STORAGE vs PERMISSIONS), not proof of unsafe write or later open-spy assertions.",
+  "full_writer_owner_5s_nonce_generation_powerloss_antirollback_actualSI3_accepted": false,
+  "source_or_tests_changed_or_runtime_executed_by_auditor": false,
+  "next": "Independent completed raw audit before bounded causal evidence acceptance; no further runtime granted."
+}

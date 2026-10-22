@@ -1,28 +1,63 @@
-"""Independent flat-genesis arithmetic and strict original graph boundaries."""
+"""Independent flat-genesis arithmetic and strict original graph boundaries.
 
-from dataclasses import fields
+R11 (C3): the optional static book, the account read at a caller's time and the
+GR-1 PaperAccount of the current virtual state, each with an independent oracle.
+"""
+
+from dataclasses import fields, replace
 from decimal import Decimal, localcontext
 from fractions import Fraction
 from typing import Any
 
 import pytest
 
-from tests.unit.ctl.virtual_account_support import config
-from trader_domain.risk_book import RiskScope
+from tests.unit.ctl.virtual_account_support import SECOND, config, pending_world
+from tests.unit.risk.book_support import book_inputs, make_terms
+from tests.unit.risk.input_support import (
+    BTC_USD_M,
+    NOW_UTC_NS,
+    make_position,
+    make_reservation,
+    make_spec,
+)
+from tests.unit.risk.test_ceilings import _ceiling, _steps
+from trader.risk.virtual_account import VirtualAccount
+from trader_domain.exchange_models import MarginType, PositionDirection
+from trader_domain.guard_wire import GuardFacts
+from trader_domain.risk_book import ExposureKind, RiskScope, book_exposures
+from trader_domain.risk_ceilings import PaperAccount, paper_guard_snapshot
+from trader_domain.risk_inputs import CanarySource, GuardOrigin
 from trader_domain.risk_intent import RiskBook
+from trader_domain.risk_reservations import (
+    OrderBinding,
+    ReservationEvent,
+    ReservationEventKind,
+    ReservationLedger,
+    ReservationSpec,
+    confirm_terminal,
+    empty_ledger,
+    mark_dispatched,
+    reserve,
+)
 from trader_domain.risk_state import StateStatus
 from trader_domain.venues import ContractVenue, VenueId
 from trader_domain.virtual_account import (
     VirtualAccountConfig,
     VirtualGenesis,
     VirtualSeedOrigin,
+    VirtualStaticPosition,
     build_flat_virtual_genesis,
     copy_virtual_account_config,
     copy_virtual_genesis,
+    paper_account_of,
+    virtual_account_state,
 )
 
 D = Decimal
 DAY = 86_400_000_000_000
+CAPITAL = D(10_000)
+FEE = Fraction(6, 10_000)  # _ceiling() f_v, independent of the engine's helpers
+SLIP = Fraction(2, 1_000)  # _ceiling() slippage allowance
 
 
 @pytest.mark.parametrize("book", [RiskBook.PAPER, RiskBook.SIMULATION, RiskBook.BACKTEST])
@@ -226,7 +261,9 @@ def test_copies_detach_both_bases_and_config_without_claiming_dto_authority() ->
         "book",
         "starting_equity_usd",
         "origin",
+        "static_positions",
     }
+    assert copied.static_positions == ()
     assert {field.name for field in fields(VirtualSeedOrigin)} == {
         "key",
         "version",

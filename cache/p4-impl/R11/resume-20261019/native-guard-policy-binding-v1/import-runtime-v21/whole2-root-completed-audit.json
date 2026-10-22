@@ -1,0 +1,50 @@
+{
+  "head": "57f7c99cee7425ad0397b92484672bc0c7a89b58",
+  "run": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\linux-gate\\R11-GUARD-BINDING\\run-0002",
+  "source_freeze_sha256": "629af01ea57081f818a6890e1a5ccbfae7dd3a7f501412e58da4ef9ce82800ed",
+  "acceptance_eligible": true,
+  "verdict": "GREEN",
+  "findings": [],
+  "details": {
+    "tools": {
+      "mypy_ledger_exact": true,
+      "mypy_errors": 6
+    },
+    "pytest-A": {
+      "outcomes": {
+        "collect": 3,
+        "failed": 5,
+        "passed": 24169,
+        "skipped": 115
+      },
+      "deselected": 0,
+      "all8_raw_failure_fingerprints_and_ids_exact": true,
+      "seconds": 2415.0,
+      "command": "===== pytest-A: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-A.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q"
+    },
+    "pytest-B": {
+      "outcomes": {
+        "collect": 3,
+        "failed": 5,
+        "passed": 24169,
+        "skipped": 115
+      },
+      "deselected": 0,
+      "all8_raw_failure_fingerprints_and_ids_exact": true,
+      "seconds": 2407.1,
+      "command": "===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q"
+    }
+  },
+  "all969_tracked_paths_and_bytes_exact": true,
+  "same_existing_memory2_exact": true,
+  "known_ignored_app_setting_extra_hash_only_exact": true,
+  "raw_sha256": {
+    "failures.json": "2e8335ad561ff78de1561756d0e195d94482f5801a60feb21564efd11d1d60c9",
+    "observed-ledger.json": "72f31d8450aab003e80d3e65f0b6dcfccf329a0e55559c24700d7df1a515f7c3",
+    "pytest-A.log": "9be7dbd350adb56383dec0b279819e1491394f021874f9b61e914e03f3f5d837",
+    "pytest-B.log": "c384577dce0c64f15f2d7ab7c9631bf146fd75a305fe04b2972d9e66cdc98137",
+    "summary.json": "88497129a4b6663828f1479c96aacd4b5bff0e0c6950490c8db632d8afe30720",
+    "tools.log": "570245696b4863f774d6d4cecd7d8976a55facbaaff87d18a971cbecf38b29ed"
+  },
+  "scope": "Guard import-purity/runtime metadata repair component source epoch; not full R11/ENTRY/native quality/vault/mail/economic acceptance. Original RED run0001 retained."
+}

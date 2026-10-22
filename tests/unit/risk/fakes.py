@@ -6,18 +6,31 @@ as the ports are. The memory store
 and the audit sink can be told to fail, so the engine's fault paths can be driven (plan tasks R8
 and R11). ``tests/unit/risk/test_inputs.py`` proves that each fake satisfies its Protocol, both
 for mypy (a typed assignment) and at run time (``isinstance`` and the parameter names).
+
+The guard doubles of task R11-C4 (``StaticGuard``, ``StaticVirtualGuard``, ``StaticLeverage``,
+``StaticAuthorities``) are proven against their Protocols in ``test_guard_selection.py``.
+``StaticGuard`` is the R11 stand-in for SI6's frozen FakeGuard (decision D2): it answers from a
+fixed view and snapshot, by default the quiet SI0 builders of ``state_support.guard`` and
+``test_ceilings._ceiling``, which cite the same ceiling set.
 """
 
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass, field
 
+from tests.unit.risk.state_support import guard as quiet_guard
+from tests.unit.risk.test_ceilings import _ceiling as quiet_ceiling
 from trader_domain.candles import Candle, Timeframe
 from trader_domain.contract_family import SessionGroup
+from trader_domain.guard_wire import CanaryFacts, CeilingView, GuardFacts, RegisteredAuthority
+from trader_domain.risk_ceilings import PaperAccount, PaperSteps, paper_guard_snapshot
 from trader_domain.risk_inputs import (
     AccountState,
     BracketTable,
+    CanarySource,
     DepthSample,
     FeeRates,
+    GuardLeverageBound,
+    GuardOrigin,
     InstrumentRiskSpec,
     IntegrityFact,
     SeriesCompleteness,
@@ -25,7 +38,7 @@ from trader_domain.risk_inputs import (
     TradeOutcome,
 )
 from trader_domain.risk_intent import RiskBook, TradeIntent
-from trader_domain.risk_ports import AuditWriteError, GateAnswer, RiskStoreError
+from trader_domain.risk_ports import AuditWriteError, GateAnswer, GuardUnavailable, RiskStoreError
 from trader_domain.risk_records import GENESIS_HASH, ChainedRecord, JsonObject, ScenarioSetRecord
 from trader_domain.risk_verdict import FeasibilityAnswer
 from trader_domain.venues import InstrumentKey, VenueId
@@ -240,3 +253,96 @@ class FakeRiskGate:
         """The given feasibility answer."""
         self.seen.append(f"feasibility {intent.intent_id}")
         return self.feasible
+
+
+@dataclass
+class StaticGuard:
+    """``CeilingSource`` and ``GuardFactsSource`` over one view and one snapshot (decision D2).
+
+    A field set to None makes its read raise ``GuardUnavailable``; every read is counted, so a
+    test can prove which books read the safe box at all.
+    """
+
+    view: CeilingView | None = field(default_factory=quiet_ceiling)
+    snapshot: GuardFacts | None = field(default_factory=quiet_guard)
+    ceiling_reads: int = 0
+    facts_reads: int = 0
+
+    def ceilings(self) -> CeilingView:
+        """The given view, or GuardUnavailable."""
+        self.ceiling_reads += 1
+        if self.view is None:
+            raise GuardUnavailable("the static guard has no ceiling view")
+        return self.view
+
+    def facts(self) -> GuardFacts:
+        """The given snapshot, or GuardUnavailable."""
+        self.facts_reads += 1
+        if self.snapshot is None:
+            raise GuardUnavailable("the static guard has no facts")
+        return self.snapshot
+
+
+@dataclass
+class StaticVirtualGuard:
+    """``VirtualGuardSource`` over one virtual account, view and steps.
+
+    Each snapshot is derived with the L0 ``paper_guard_snapshot``; the canary blocks it was
+    given are recorded in order. ``available`` False makes every read raise.
+    """
+
+    account: PaperAccount
+    view: CeilingView
+    steps: PaperSteps
+    available: bool = True
+    canaries: list[Mapping[VenueId, CanaryFacts] | None] = field(default_factory=list)
+
+    def ceilings(self) -> CeilingView:
+        """The view the facts are derived with, or GuardUnavailable."""
+        if not self.available:
+            raise GuardUnavailable("the static virtual guard is unavailable")
+        return self.view
+
+    def guard_snapshot(
+        self, canary: Mapping[VenueId, CanaryFacts] | None
+    ) -> tuple[GuardFacts, GuardOrigin]:
+        """The facts of the account with ``canary``, and their origin."""
+        self.canaries.append(canary)
+        if not self.available:
+            raise GuardUnavailable("the static virtual guard is unavailable")
+        return paper_guard_snapshot(
+            self.account,
+            self.view,
+            self.steps,
+            canary,
+            canary_source=CanarySource.UNAVAILABLE if canary is None else CanarySource.SBOX_LAST,
+            canary_other_venues=None,
+        )
+
+
+@dataclass
+class StaticLeverage:
+    """``LeverageBoundSource`` over bounds keyed by instrument; a missing key raises
+    ``GuardUnavailable``. It counts the reads."""
+
+    bounds: Mapping[InstrumentKey, GuardLeverageBound] = field(default_factory=dict)
+    reads: int = 0
+
+    def leverage_bound(self, key: InstrumentKey) -> GuardLeverageBound:
+        """The bound given for ``key``, or GuardUnavailable."""
+        self.reads += 1
+        bound = self.bounds.get(key)
+        if bound is None:
+            raise GuardUnavailable("no leverage bound for this instrument")
+        return bound
+
+
+@dataclass
+class StaticAuthorities:
+    """``AuthoritySource`` over a mapping of reference to registered authority."""
+
+    authorities: Mapping[str, RegisteredAuthority] = field(default_factory=dict)
+
+    def registered_authorities(self) -> Mapping[str, RegisteredAuthority]:
+        """The given authorities."""
+        return self.authorities

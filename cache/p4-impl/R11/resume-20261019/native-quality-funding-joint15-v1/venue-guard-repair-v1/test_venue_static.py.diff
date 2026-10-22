@@ -1,0 +1,65 @@
+--- actual/tests/architecture/test_venue_static.py
++++ candidate/tests/architecture/test_venue_static.py
+@@ -83,7 +83,7 @@
+ _FACTS = "src/trader/sys/marketcheck/facts.py"
+ _RISK_INPUTS = "src/trader_domain/risk_inputs.py"
+ 
+-# VEN-1: the fourteen binary branches of plan check K1, as (file, function), each guarded first.
++# VEN-1: original14 plan K1 sites plus funding-history's explicit COIN-M restriction, guarded first.
+ GUARDED_BRANCHES: Final = frozenset(
+     {
+         (_MARKET_ENDPOINTS, "_host_of"),
+@@ -100,6 +100,7 @@
+         (_FACTS, "MarketFacts.listing_of"),
+         (_FACTS, "MarketFacts.book_of"),
+         ("src/trader_domain/market_models.py", "stream_host_for"),
++        ("src/trader_domain/funding_history.py", "_instrument"),
+     }
+ )
+ # VEN-2: the vocabulary modules, where a total table may be built by iterating the enum.
+@@ -477,6 +478,21 @@
+ _ENDPOINTS_LABEL = _MARKET_ENDPOINTS
+ VIOLATING: list[tuple[str, str, str, str]] = [
+     (
++        "funding-history listed site without its guard",
++        "src/trader_domain/funding_history.py",
++        "def _instrument(venue, symbol):\n    return venue is not ContractVenue.COIN_M\n",
++        "VEN-1",
++    ),
++    (
++        "funding-history guard on the wrong operand",
++        "src/trader_domain/funding_history.py",
++        (
++            "def _instrument(venue, symbol):\n    require_binance_segment(symbol)\n"
++            "    return venue is not ContractVenue.COIN_M\n"
++        ),
++        "VEN-1",
++    ),
++    (
+         "an unguarded branch in a scratch file (mutation M0-8)",
+         "src/trader/marketdata/scratch_mv0.py",
+         "def f(v):\n    return 1 if v is ContractVenue.USD_M else 2\n",
+@@ -658,6 +674,14 @@
+ 
+ 
+ CLEAN: list[tuple[str, str, str]] = [
++    (
++        "funding-history exact operand is guarded before its branch",
++        "src/trader_domain/funding_history.py",
++        (
++            "def _instrument(venue, symbol):\n    require_binance_segment(venue)\n"
++            "    return venue is not ContractVenue.COIN_M\n"
++        ),
++    ),
+     (
+         "a guarded listed site",
+         _ENDPOINTS_LABEL,
+@@ -760,7 +784,7 @@
+         tree = ast.parse(path.read_bytes())
+         seen.update((label, scope) for scope, _, _ in _branches(tree))
+     assert GUARDED_BRANCHES - seen == set()
+-    assert len(GUARDED_BRANCHES) == 14  # plan check K1
++    assert len(GUARDED_BRANCHES) == 15  # original14 K1 sites + funding-history guard
+ 
+ 
+ def test_the_risk_inputs_branch_on_no_segment() -> None:

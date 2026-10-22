@@ -1,0 +1,25 @@
+{
+  "status": "SAME_OWNER_CLAIM_BEFORE_ACTUAL_VENUE_GUARD_REPAIR",
+  "machine": "win-naji",
+  "session": "01a16039-a535-7ca0-9f5f-3036fa31388a",
+  "head_before_claim": "354b3dbfcb4e97f192039cc430084387ddc533c2",
+  "paths_preimages": {
+    "src/trader_domain/funding_history.py": "44fc38aa3cae333aa7662d15b52f1e88d01b277aa1dfc979c54e1d44bc1b045c",
+    "tests/architecture/test_venue_static.py": "f6260340fd5413acd9999bf08dbc58873d68268a3f20802c9daed7be0eebb368",
+    "tests/unit/domain/test_funding_history.py": "f9c8658d4c09717c26fe5420f03025e829c1700fb06c2de06e87f80d30146550"
+  },
+  "closed_original_whole_RED_audits": {
+    "combined-whole-completed-root-audit.json": "eb55880e607e36ce7f9ab6d45869595fc8009e1e62b09cd07e3f937672a34d69",
+    "combined-whole-RED-independent-completed-peer-r11-v3.json": "516aaf9db310ff7254eb82a18de4ab9eaf1a654561ba61982cd47f21b52f7173"
+  },
+  "scope": "Native type refusal first; call existing require_binance_segment on same venue before explicit COIN_M restriction. Register exactly one guarded site; original scanner remains intact and its inventory count explicitly becomes original14 plus new1. Extend native foreign-venue and scanner negative controls, retain all old assertions. No venue admission beyond COIN_M.",
+  "forbidden_changes": [
+    "ledger",
+    "baseline",
+    "gate",
+    "locks",
+    "financial limits",
+    "provider or router actions"
+  ],
+  "next": "Commit and normal sync claim BEFORE actual candidate adoption. Source/static dual review then focused original Linux gate plus causal guard removal control; new whole justified after actual source repair."
+}

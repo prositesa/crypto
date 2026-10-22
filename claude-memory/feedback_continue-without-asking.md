@@ -5,7 +5,7 @@ metadata:
   node_type: memory
   type: feedback
   originSessionId: 4dacd28e-6ae5-461e-8ef4-26ff2367b9c7
-  modified: 2026-10-15T04:58:17.025Z
+  modified: 2026-10-22T14:03:34.597Z
 ---
 
 On 2026-10-15 the user said "كمل لاتسالني او توقف" (continue, don't ask me or stop) and then "المراحل كملها" (complete the phases).
@@ -30,3 +30,8 @@ step in the SAME HANDOFF before stopping so the next assistant does not repeat d
 through the existing sync; continue the same project files and same shared memory. Always
 record completed/unfinished work, saved results, blockers and exact next step in the existing
 HANDOFF before every pause. He explicitly says not to ask him again for routine approvals.
+
+2026-10-22: he objected when Claude re-mapped code that HANDOFF and the existing plan already
+described ("everything is on GitHub and local"), and said Claude must do exactly what Codex does:
+after EVERY step write in HANDOFF what was finished and the exact next step, then commit and sync.
+Start from HANDOFF's NEXT line and the existing plan files; read only the files a step changes.

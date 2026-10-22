@@ -1,0 +1,39 @@
+{
+  "status": "WHOLE_ORIGINAL_MODULE_INVERSE_AST_EXACT_ONE_ASSERT_RHS_ONLY",
+  "original_sha256": "d62509a5851efaff4d700c64fe55a5bcff9737a086feed23bc3e35ac4bf40a5f",
+  "candidate_sha256": "ae9f1204917e1c5e99e2409ba5bd7240eecb7639e226baec58b34be875dd2d72",
+  "original_function_count": 35,
+  "other_original_functions_AST_exact": 34,
+  "original_all_imports_constants_decorators_scanners_and_statements_preserved": true,
+  "ALLOWED_IMPORT_ROOTS_byte_and_AST_exact": true,
+  "ALLOWED_IMPORT_ROOTS_source_segment_sha256": "4999b6f31d3c41d5bd8dddb985c0b6938d5e8f5821f0ebafd83a02a3f0b16b9a",
+  "imported_roots_whole_AST_exact": true,
+  "single_declared_original_assert_RHS": {
+    "function": "test_the_package_imports_nothing_outside_its_allow_list",
+    "before": "ALLOWED_IMPORT_ROOTS",
+    "after": "allowed_import_roots_for_source(path, source)"
+  },
+  "whole_module_reconstruction_steps": [
+    "Remove exact helper and five new test functions",
+    "Restore the one comparison RHS to original ALLOWED_IMPORT_ROOTS"
+  ],
+  "all_original_assertions_exact_after_only_declared_RHS_inverse": true,
+  "original_assert_nodes": 44,
+  "candidate_assert_nodes": 58,
+  "new_families_forecast_only": {
+    "test_only_the_exact_client_digest_import_gets_the_one_root_grant": 2,
+    "test_the_actual_client_uses_the_one_exact_digest_grant_and_no_other_root": 1,
+    "test_the_digest_grant_is_not_a_package_or_basename_exception": 2,
+    "test_the_digest_grant_rejects_every_wider_import_form": 12,
+    "test_the_exact_digest_grant_does_not_hide_an_unrelated_forbidden_import": 1
+  },
+  "new_case_forecast_not_collected": 18,
+  "actual_client_source_AST_nonvacuity": {
+    "sha256": "02a34d5fb883c427f2a08d61d4a340a6ef52efb79e9c963c1db01b364575c448",
+    "outside_original_roots": [
+      "hashlib"
+    ],
+    "one_root_import_exactly_from_hashlib_import_sha256": true
+  },
+  "no_candidate_import_collection_functional_runtime": true
+}

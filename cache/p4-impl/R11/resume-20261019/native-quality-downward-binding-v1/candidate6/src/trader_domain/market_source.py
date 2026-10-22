@@ -14,8 +14,8 @@ from math import isfinite
 from threading import Lock
 from types import FunctionType, UnionType
 from typing import (
-    Any,
     Annotated,
+    Any,
     Final,
     Literal,
     Protocol,
@@ -783,13 +783,17 @@ def _make_native_quality_operation_binding() -> tuple[
                 or type(validate) is not FunctionType
                 or type(lease) is not FunctionType
             ):
-                raise TypeError("native quality operation metadata needs original class and functions")
+                raise TypeError(
+                    "native quality operation metadata needs original class and functions"
+                )
             operations = kind, run, validate, lease
 
     def read() -> _NativeQualityOperations:
         with binding_lock:
             if operations is None:
-                raise NativeQualityUnavailableError("native quality operation metadata is not installed")
+                raise NativeQualityUnavailableError(
+                    "native quality operation metadata is not installed"
+                )
             return operations
 
     return bind, read

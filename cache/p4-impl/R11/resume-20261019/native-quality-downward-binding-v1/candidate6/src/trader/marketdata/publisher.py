@@ -92,10 +92,10 @@ from trader_domain.market_quality import (
     evaluate_resume,
 )
 from trader_domain.market_source import (
+    _READ_NATIVE_QUALITY_OPERATIONS,
     MarketControlKind,
     _NativeQualityUpdate,
     _ProducerInvocation,
-    _READ_NATIVE_QUALITY_OPERATIONS,
     _SourceFamily,
     _SourceOperations,
 )
@@ -409,9 +409,7 @@ class VerdictPublisher:
 
     # -- the pass -----------------------------------------------------------------------------
 
-    def _produce_native_quality(
-        self, bridge: object
-    ) -> NativeQualityPassPublication | None:
+    def _produce_native_quality(self, bridge: object) -> NativeQualityPassPublication | None:
         kind, run, validate, _lease = _READ_NATIVE_QUALITY_OPERATIONS()
         if (
             type(bridge) is not kind
@@ -736,7 +734,6 @@ class _NativeFrozenPorts:
     """Pure adapters over the already frozen graph, never a source backend."""
 
     def __init__(self, raw: _NativeQualityRaw) -> None:
-
         """Rebuild detached mathematical windows from the frozen raw graph."""
         if type(raw) is not _NativeQualityRaw:
             raise TypeError("exact native raw quality is required")
@@ -770,7 +767,6 @@ class _NativeFrozenPorts:
         )
 
     def links(self, symbol: str) -> SymbolLinks:
-
         """Return the captured top, mark and depth links for one symbol."""
         item = self.rows[symbol]
         return SymbolLinks(top=item.top_link, mark=item.mark_link, book=item.depth_link)

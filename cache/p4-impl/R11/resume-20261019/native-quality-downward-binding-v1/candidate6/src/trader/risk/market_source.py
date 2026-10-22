@@ -14,6 +14,8 @@ from trader_domain.candles import Timeframe
 from trader_domain.contract_family import ContractVenue
 from trader_domain.market_quality import BookPolicy, GlobalVerdict, QualityPolicy, SymbolVerdict
 from trader_domain.market_source import (
+    _NATIVE_QUALITY_LEASE_DISCARD,
+    _READ_NATIVE_QUALITY_OPERATIONS,
     MarketControlKind,
     MarketSeriesSource,
     MarketSourceFrame,
@@ -34,11 +36,9 @@ from trader_domain.market_source import (
     _ListingUpdate,
     _MarketDelta,
     _MarketUpdate,
-    _NativeQualityUpdate,
     _NativeOperationLease,
     _NativeQualityOperations,
-    _NATIVE_QUALITY_LEASE_DISCARD,
-    _READ_NATIVE_QUALITY_OPERATIONS,
+    _NativeQualityUpdate,
     _ProducerCompletion,
     _ProducerInvocation,
     _QualityUpdate,
@@ -557,7 +557,9 @@ class OwnedMarketController:
             return MarketSourcePublishStatus.STALE
         native_update = updates[0]
         native_metadata = _READ_NATIVE_QUALITY_OPERATIONS()
-        native_lease = _native_completion_lease(owner, invocation, completed, updates, native_metadata)
+        native_lease = _native_completion_lease(
+            owner, invocation, completed, updates, native_metadata
+        )
         if (
             native_lease is None
             or not native_lease[1]()
@@ -586,7 +588,9 @@ class OwnedMarketController:
         history = _copy_native_history(native_update.post_history)
         native = _NativeQualityState(_AcceptedNativeQuality(publication, history), history)
         native_ready = native_validate(owner, invocation, native_update)
-        native_final = _native_completion_lease(owner, invocation, completed, updates, native_metadata)
+        native_final = _native_completion_lease(
+            owner, invocation, completed, updates, native_metadata
+        )
         native_ready = native_ready and native_final is not None
         native_check = native_lease[1]
         # An ordinary row tick needs no new fence-history node. Only genuine

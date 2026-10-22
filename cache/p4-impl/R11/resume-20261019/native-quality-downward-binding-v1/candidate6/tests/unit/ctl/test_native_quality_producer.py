@@ -246,10 +246,13 @@ def test_cleanup_exception_after_cas_keeps_atomic_winner_and_history(
 
     with monkeypatch.context() as patch:
         if stage == "discard":
+
             def action(slot: Any, completed: Any) -> Callable[[], None]:
                 def discard() -> None:
                     fail((slot, completed))
+
                 return discard
+
             patch.setattr(bridge, "_nq_discard_action", action)
         else:
             patch.setattr(bridge, "_NQ_END", fail)

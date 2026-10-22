@@ -1,0 +1,42 @@
+{
+  "status": "FORMAT_ONLY_V1_TO_V2_PLUS_EXACT_FIVE_MATCH_CONSTANT_INVERSE",
+  "original_sha256": "7109a7b4952a83848cc111fe9493efe2ecb1622de17692b8955cb1931e4693eb",
+  "v1_sha256": "b037cacc0fea32a542ec89cd9ea838e0cf122cdf5322809c49d94c7df4edce33",
+  "v2_sha256": "04c8f6beff39fd3c0dd46c63bca5f62b79f8d6362c46612c5e88aef565df0945",
+  "v1_to_v2_whole_AST_exact": true,
+  "five_constant_inverse_whole_AST_to_original_exact": true,
+  "all_assertions_decorators_parameter_cases_exact": true,
+  "changes": [
+    {
+      "function": "test_oversize_body_is_refused_before_any_offered_row_access",
+      "line": 191,
+      "old": "exceeds requested limit",
+      "new": "^funding_history:response\\?exceeds\\?requested\\?limit$"
+    },
+    {
+      "function": "test_native_key_scan_precedes_lookup_hash_or_equality",
+      "line": 210,
+      "old": "native text keys",
+      "new": "^funding_history\\.row:expected\\?native\\?text\\?keys$"
+    },
+    {
+      "function": "test_native_subclasses_are_refused_before_their_protocols",
+      "line": 271,
+      "old": "native text keys",
+      "new": "^funding_history\\.row:expected\\?native\\?text\\?keys$"
+    },
+    {
+      "function": "test_inclusive_window_edges_and_outside_refusal",
+      "line": 288,
+      "old": "differ from request",
+      "new": "^funding_history:rows\\?differ\\?from\\?request$"
+    },
+    {
+      "function": "test_requested_limit_accepts_exactly_that_many_rows",
+      "line": 297,
+      "old": "exceeds requested limit",
+      "new": "^funding_history:response\\?exceeds\\?requested\\?limit$"
+    }
+  ],
+  "v1_proof_sha256": "cfba8fb1bf0c013a2a3521c127dc530cbf0f89c889f8eaa59808abf4065c374f"
+}

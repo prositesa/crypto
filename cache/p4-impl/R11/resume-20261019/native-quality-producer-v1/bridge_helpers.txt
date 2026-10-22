@@ -46,6 +46,26 @@ def _nq_plain_values(value):
     return _nq_values(value, type(value))
 
 
+def _nq_active_entry(sync, symbol):
+    target = _nq_dict(sync["_targets"]).get(symbol)
+    if target is None:
+        return None
+    link = _nq_values(target, _NQTarget)["link"]
+    if type(link) is not str:
+        raise NativeQualityUnavailable("native book link differs")
+    number = _nq_dict(sync["_active"]).get(link)
+    if number is None:
+        return None
+    _nq_int(number)
+    generation = _nq_dict(sync["_generations"]).get((link, number))
+    if generation is None:
+        return None
+    entry = _nq_dict(_nq_values(generation, _NQGeneration)["entries"]).get(symbol)
+    if entry is not None:
+        _nq_values(entry, _NQEntry)
+    return entry
+
+
 def _nq_dict(value):
     if type(value) is not dict:
         raise NativeQualityUnavailable("native backing dictionary differs")

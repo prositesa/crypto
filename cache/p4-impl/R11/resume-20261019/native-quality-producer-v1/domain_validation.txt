@@ -1,0 +1,102 @@
+
+
+def _native_quality_number(value: object) -> float:
+    from math import isfinite  # noqa: PLC0415 - exact finite scalar validator
+    number = _native(value, float)
+    if not isfinite(number):
+        raise ValueError("native quality sample is not finite")
+    return number
+
+
+def _native_quality_stamp(value: object) -> int:
+    number = _int(value)
+    if number < 0:
+        raise ValueError("native quality timestamp/counter is negative")
+    return number
+
+
+def _native_quality_samples(value: object) -> tuple[tuple[int, float], ...]:
+    result = []
+    for pair in _native(value, tuple):
+        if type(pair) is not tuple or len(pair) != 2:
+            raise ValueError("native quality sample shape")
+        result.append((_native_quality_stamp(pair[0]), _native_quality_number(pair[1])))
+    return tuple(result)
+
+
+def _validate_native_quality_raw(value: _NativeQualityRaw) -> None:
+    _native(value.policy, QualityPolicy)
+    _native(value.book_policy, BookPolicy)
+    for window in (value.lag_window, value.loop_window):
+        _original(window, _NativeWindow)
+        _native_quality_stamp(window.span_ns)
+        _native_quality_stamp(window.maximum)
+        if window.span_ns <= 0 or not 0 < window.maximum <= 50_000:
+            raise ValueError("native quality window bound")
+        samples = _native_quality_samples(window.samples)
+        if len(samples) > window.maximum:
+            raise ValueError("native quality sample bound")
+    _native_quality_stamp(value.lag_baseline_ns)
+    _native_quality_samples(value.lag_baseline_points)
+    if value.lag_uncertainty_ms is not None:
+        _native_quality_number(value.lag_uncertainty_ms)
+    _native_quality_stamp(value.listing_max_age_ns)
+    _native_quality_stamp(value.store_epoch)
+    _native(value.streaming, bool)
+    for item in _native(value.symbols, tuple):
+        _original(item, _NativeSymbolRaw)
+        _snapshot(item.snapshot)
+        _native(item.top_link, str)
+        _native(item.mark_link, str)
+        _optional(item.depth_link, lambda data: _native(data, str))
+        _optional(item.tracked_since_ns, _native_quality_stamp)
+        _optional(item.listing_fetched_mono_ns, _native_quality_stamp)
+        activity = _native(item.activity, tuple)
+        if len(activity) != 3:
+            raise ValueError("native quality activity shape")
+        _native_quality_stamp(activity[0])
+        _native_quality_number(activity[1])
+        _optional(activity[2], _native_quality_stamp)
+        for stamp in _native(item.resync_times, tuple):
+            _native_quality_stamp(stamp)
+        for proof in _native(item.proofs, tuple):
+            _original(proof, RestProof)
+            _native_quality_stamp(proof.verified_at_mono_ns)
+            _native_quality_stamp(proof.rest_update_id)
+            _native(proof.top_matches, bool)
+        if item.book is not None:
+            book = _original(item.book, BookFacts)
+            _native(book.state, BookState)
+            _optional(book.last_verified_mono_ns, _native_quality_stamp)
+            _native_quality_stamp(book.top_mismatch_streak)
+            _native_quality_stamp(book.resyncs_in_window)
+    for name in _native(value.watched, tuple):
+        _native(name, str)
+    for pair in _native(value.connections, tuple):
+        if type(pair) is not tuple or len(pair) != 2:
+            raise ValueError("native quality connection shape")
+        _native(pair[0], str)
+        facts = _original(pair[1], ConnectionFacts)
+        _native(facts.phase, LinkPhase)
+        _native(facts.ever_live, bool)
+        _optional(facts.last_frame_mono_ns, _native_quality_stamp)
+        _optional(facts.acked_mono_ns, _native_quality_stamp)
+    for pair in _native(value.rtt, tuple):
+        if type(pair) is not tuple or len(pair) != 2:
+            raise ValueError("native quality RTT shape")
+        _native(pair[0], str)
+        _native_quality_samples(pair[1])
+    for stamp in _native(value.reconnects, tuple):
+        _native_quality_stamp(stamp)
+    for pair in _native(value.proof_success, tuple):
+        if type(pair) is not tuple or len(pair) != 2:
+            raise ValueError("native quality proof-success shape")
+        _native(pair[0], ContractVenue)
+        _optional(pair[1], _native_quality_stamp)
+    for state in _native(value.book_states, tuple):
+        _native(state, BookState)
+    for pair in _native(value.asked, tuple):
+        if type(pair) is not tuple or len(pair) != 2:
+            raise ValueError("native quality asked shape")
+        _native(pair[0], ContractVenue)
+        _native_quality_stamp(pair[1])

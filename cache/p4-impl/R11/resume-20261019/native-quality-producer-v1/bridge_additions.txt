@@ -134,16 +134,19 @@
             proofs = hub._reconciler.proofs(symbol)
             links = hub._store.links(symbol)
             depth = _nq_dict(_nq_plain_values(hub._books)["links"]).get(symbol) if symbol in watched else None
-            entry = hub._sync._active_entry(symbol) if symbol in watched else None
-            book = None if entry is None else entry.reported()
+            entry = _nq_active_entry(sync, symbol) if symbol in watched else None
+            entry_values = None if entry is None else _nq_plain_values(entry)
+            book = None if entry_values is None else entry_values["serving"]
+            if book is None and entry_values is not None and entry_values["build"] is not None:
+                book = _nq_plain_values(entry_values["build"])["book"]
             facts = None
             resync = ()
             if symbol in watched:
                 facts = BookFacts(
-                    state=BookState.EMPTY if book is None else book.state,
-                    last_verified_mono_ns=None if entry is None else entry.verified_ns,
-                    top_mismatch_streak=0 if entry is None or entry.topcheck is None
-                    else entry.topcheck.streak, resyncs_in_window=0,
+                    state=BookState.EMPTY if book is None else _nq_plain_values(book)["_state"],
+                    last_verified_mono_ns=None if entry_values is None else entry_values["verified_ns"],
+                    top_mismatch_streak=0 if entry_values is None or entry_values["topcheck"] is None
+                    else _nq_plain_values(entry_values["topcheck"])["_streak"], resyncs_in_window=0,
                 )
                 resync_values = _nq_plain_values(sync["_resync"])
                 window = _nq_dict(resync_values["_windows"]).get(symbol)

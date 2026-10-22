@@ -1,0 +1,155 @@
+{
+  "status": "COMPLETED_BC02_PLANNED_RAISES_ORACLE_REACHED_REQUIRED_MESSAGE_STYLE_FALSE_NEGATIVE_RECORDED_RED_ZERO_UNCHANGED",
+  "author": "worker_failure_review / SAME R11 /01a16039",
+  "disclosure": "I authored the continuation-v2 prepared host/classifier. This source/raw diagnosis is not a different execution-artifact audit; Linux and root close those separately.",
+  "terminal": {
+    "path": "finite-causal6-v1/continuation-runtime-v2/epoch-1792663879690590200/terminal.json",
+    "sha256": "d302aa4a48af7a8e54f3e7c8666c347c51a8abac538ca3e8f178b9de11a27d0e",
+    "bytes": 876
+  },
+  "recorded_facts": {
+    "only_BC02_executed": true,
+    "BC03_to_BC06_not_run": true,
+    "BC01_not_rerun": true,
+    "exit": 1,
+    "timed_out": false,
+    "metadata_errors": [],
+    "setup": "passed",
+    "call": "failed",
+    "teardown": "passed",
+    "recorded_classification": "UNEXPECTED_CALL_FAILURE_ZERO_KILL_STOP",
+    "recorded_official_kills": 0,
+    "original_BC01_official_kills_unchanged": 0,
+    "owned_absence_confirmed": true
+  },
+  "first_observed_failure": {
+    "last_actual_frame": {
+      "path": "tests/unit/brain/test_output_check_owner.py",
+      "line": 207,
+      "function": "refused"
+    },
+    "statement": "with pytest.raises(GroundingContractError) as caught:",
+    "last_native_line": "E   Failed: DID NOT RAISE GroundingContractError",
+    "XML_message_exact": "Failed: DID NOT RAISE GroundingContractError",
+    "XML_text_matches_hook_longrepr": true,
+    "XML_type_attribute_present": false,
+    "original_declared_fragment_matches": {
+      "class_fragment": true,
+      "source_location_fragment": true,
+      "statement_fragment": true,
+      "required_message_fragment": false
+    },
+    "absent_original_fragment": "DID NOT RAISE <class 'trader_domain.brain_grounding.GroundingContractError'>",
+    "frozen_with_AST_sha256": "9e86b0af4f379c3ffd7475d0ef94b02aa67c313855ca6c985b1a805b834ebcc0",
+    "frozen_test_sha256": "598a5abf776ef842b316208b296db0f643b5bb800b455e36a5274c42dad45203"
+  },
+  "source_explanation": [
+    "The single BC02 edit makes the pending gate unconditional while preserving the seen-ID fence. The selected test uses a genuine distinct second request ID and reenters during first journal.begin.",
+    "The actual stack ends inside the nested refused helper at line207 with pytest's DID NOT RAISE message: the nested action returned without the required GroundingContractError. That is the planned first missing-refusal statement, not a type error or a later sent/events/assert-Parsed failure.",
+    "The first class/location/statement fragments all match. Only the legacy expected class-repr message style is absent: native output names GroundingContractError directly rather than <class 'trader_domain.brain_grounding.GroundingContractError'>. The unmodified DIDNOTRAISE branch therefore fails closed and records UNEXPECTED/zero.",
+    "Do not infer that outer first_facts or the later ordinary second call completed, nor donate their later assertions/events or a six/five-case causal result. No new official kill classification is supplied here."
+  ],
+  "bounded_future_four_design_only_not_authorized_or_prepared": {
+    "only_if_new_root_scope_after_dual_RED_closure": [
+      "BC03",
+      "BC04",
+      "BC05",
+      "BC06"
+    ],
+    "no_BC01_BC02_or_baseline_rerun_or_relabel": true,
+    "raises_cases_BC04_BC05": "Require original frozen selected test file SHA and pytest.raises With AST207 (including GroundingContractError argument), last actual frame fullpath:207/refused and exact source statement, identical XML failure text, exact native XML message Failed: DID NOT RAISE GroundingContractError and exact terminal traceback error line. Keep existing one-ID vv/hook/XML/exit1/callFAIL/other phasesPASS and all class/location checks. No blanket ignore of a missing message.",
+    "assert_cases_BC03_BC06": "Existing frozen-assert-source/lastframe/XML assertion matcher remains unchanged unless a separately approved concrete finding requires more.",
+    "limits": "Design only: no new harness/plan/mutant/classifier change, execution grant or automatic credit transfer. Actual raw/first oracle still needs different completed review."
+  },
+  "no_classifier_source_fixture_or_actual_edits": true,
+  "new_product_imports_collection_or_runtime": 0,
+  "no_whole_partial_reads_git_sync_HF_SAME2_router_action": true,
+  "pins": [
+    {
+      "path": "finite-causal6-v1/continuation-runtime-v2/epoch-1792663879690590200/terminal.json",
+      "sha256": "d302aa4a48af7a8e54f3e7c8666c347c51a8abac538ca3e8f178b9de11a27d0e",
+      "bytes": 876
+    },
+    {
+      "path": "finite-causal6-v1/continuation-runtime-v2/epoch-1792663879690590200/BC02/receipt.json",
+      "sha256": "59715bd8da391ab3a70e98c4c4775767f4ae7d0e0304b0992fefd17624dc8fb0",
+      "bytes": 10087
+    },
+    {
+      "path": "finite-causal6-v1/continuation-runtime-v2/epoch-1792663879690590200/BC02/proof.json",
+      "sha256": "91394ccc99aa8fe96e1e1459524e74fc87aef9b56c79acd644bc041f6b45af42",
+      "bytes": 6655
+    },
+    {
+      "path": "finite-causal6-v1/continuation-runtime-v2/epoch-1792663879690590200/BC02/stdout.txt",
+      "sha256": "8856e06773e6afd7c5255df9acc8e13700e8d4ced8ff5ac65ac44e4c4709690a",
+      "bytes": 10721
+    },
+    {
+      "path": "finite-causal6-v1/continuation-runtime-v2/epoch-1792663879690590200/BC02/stderr.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": "finite-causal6-v1/continuation-runtime-v2/epoch-1792663879690590200/BC02/junit.xml",
+      "sha256": "3625530fb5340adf70ca928adf8b08199f7c7b4f3cc9933686cc19c30b1859d2",
+      "bytes": 1595
+    },
+    {
+      "path": "finite-causal6-v1/continuation-runtime-v2/epoch-1792663879690590200/host_runner.py",
+      "sha256": "103ed0298e0bd9caa8d5fa2c2860cb4e96582a01e831b8003ac8143484437ade",
+      "bytes": 18386
+    },
+    {
+      "path": "finite-causal6-v1/continuation-runtime-v2/epoch-1792663879690590200/root-release.json",
+      "sha256": "b75d51e9f53164a95518a148af6c8ce5f0059e99cd0b3166893b780ebe90d98a",
+      "bytes": 2237
+    },
+    {
+      "path": "finite-causal6-v1/continuation-runtime-v2/epoch-1792663879690590200/BC02/control/run_inner.py",
+      "sha256": "629fbffe127acfeef6c638e54a55f448ab77bf0a77f4283cd509e083484ac0d4",
+      "bytes": 5710
+    },
+    {
+      "path": "finite-causal6-v1/mutants/BC02/case.json",
+      "sha256": "cbb72d231b1f8079ab6fbe485f5faa360012925f665b174e7265bdaf28eab967",
+      "bytes": 2553
+    },
+    {
+      "path": "finite-causal6-v1/run_causal5_continuation_host_worker_v2.py",
+      "sha256": "103ed0298e0bd9caa8d5fa2c2860cb4e96582a01e831b8003ac8143484437ade",
+      "bytes": 18386
+    },
+    {
+      "path": "finite-causal6-v1/runtime-continuation-plan-v2.json",
+      "sha256": "1e223d1fd7b2981416873fc98de7a5e3653089297987851aa69cdbd3b62d8125",
+      "bytes": 21227
+    },
+    {
+      "path": "source/src/trader/agent/brain/check.py",
+      "sha256": "ea5df39e27ccf29165425973e630ebf0e76a987a9996c0d82069efe0395ba7bd",
+      "bytes": 11595
+    },
+    {
+      "path": "finite-causal6-v1/mutants/BC02/source/src/trader/agent/brain/check.py",
+      "sha256": "570833c0c313e60d2b7913945e80fda55af67a2ef262fa09a7ad7a1f9fa797ce",
+      "bytes": 11582
+    },
+    {
+      "path": "source/tests/unit/brain/test_output_check_owner.py",
+      "sha256": "598a5abf776ef842b316208b296db0f643b5bb800b455e36a5274c42dad45203",
+      "bytes": 23194
+    },
+    {
+      "path": "finite-causal6-v1/mutants/BC02/source/tests/unit/brain/test_output_check_owner.py",
+      "sha256": "598a5abf776ef842b316208b296db0f643b5bb800b455e36a5274c42dad45203",
+      "bytes": 23194
+    },
+    {
+      "path": "finite-causal6-v1/runtime/epoch-1792662809654163700/terminal.json",
+      "sha256": "07bd6170755401577819834e974efabd46c788c09aefa99e1ce8929239cdd6d2",
+      "bytes": 719
+    }
+  ],
+  "next": "Wait for root and different execution-peer closure and a new explicit preparation grant. Both official0 epochs and four unrun cases remain immutable."
+}

@@ -1,0 +1,24 @@
+SOURCE_PROOF {"path": "/tmp/J07-orphan-drop/src/trader_domain/brain_calibration_cohort.py", "sha256": "e0fa506cef70405ddc94d0d4e1fc2fc2e8511055f20434cc3b18f51735f4b0cb"}
+F                                                                        [100%]
+=================================== FAILURES ===================================
+______ test_orphan_technical_attempts_and_conflicting_labels_stay_visible ______
+
+    def test_orphan_technical_attempts_and_conflicting_labels_stay_visible() -> None:
+        pack, records = repair_attempts()
+        label = cast("OutcomeLabelRecord", records[-1])
+        result = audit((records[0], records[1], label, barrier(label)), (pack,))
+        assert result.observations == ()
+        assert len(result.call_attempts) == 1
+        assert {"TECHNICAL_OR_REJECTED_ATTEMPT", "UNREFERENCED_CALL_ATTEMPT"} <= set(
+            result.call_attempts[0].flags
+        )
+>       assert {"AMBIGUOUS_RECORD", "ORPHAN_LABEL"} <= set(result.labels[0].flags)
+E       AssertionError: assert {'AMBIGUOUS_R...ORPHAN_LABEL'} <= {'AMBIGUOUS_R...ICTION_LABEL'}
+E         
+E         Extra items in the left set:
+E         'ORPHAN_LABEL'
+
+tests/unit/brain/test_calibration_cohort.py:637: AssertionError
+=========================== short test summary info ============================
+FAILED ../../control::test_orphan_technical_attempts_and_conflicting_labels_stay_visible
+1 failed in 0.70s

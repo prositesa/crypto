@@ -1,0 +1,30 @@
+SOURCE_PROOF {"path": "/tmp/J13-ambiguous-horizon-flag-drop/src/trader_domain/brain_calibration_cohort.py", "sha256": "d561a27d98b6deaf10f90746bf37d5ec53ca2b8a0eb4ff164b89a3cf5c1fe940"}
+F                                                                        [100%]
+=================================== FAILURES ===================================
+_ test_known_cell_scope_flags_survive_ambiguous_prediction[declared0-UNSUPPORTED_FORECAST_HORIZON] _
+
+declared = ScoreCell(provider=<ProviderId.CLAUDE_CLI: 'claude_cli'>, model_id='public-model', cli_major=2, role=<Role.FORECASTER: 'FORECASTER'>, target_version=1, horizon_s=900)
+flag = 'UNSUPPORTED_FORECAST_HORIZON'
+
+    @pytest.mark.parametrize(
+        ("declared", "flag"),
+        [
+            (cell(horizon=900), "UNSUPPORTED_FORECAST_HORIZON"),
+            (cell(target=2), "UNSUPPORTED_TARGET_VERSION"),
+        ],
+    )
+    def test_known_cell_scope_flags_survive_ambiguous_prediction(
+        declared: ScoreCell, flag: str
+    ) -> None:
+        pack, records = source_records()
+        conflict = records[2].model_copy(update={"account_id": OTHER_ACCOUNT})
+        obs = audit((*records, conflict), (pack,), declared=declared).observations[0]
+        assert "AMBIGUOUS_PREDICTION" in obs.flags
+>       assert flag in obs.flags
+E       AssertionError: assert 'UNSUPPORTED_FORECAST_HORIZON' in ('AMBIGUOUS_PREDICTION', 'CLI_MAJOR_UNQUALIFIED', 'TIMING_UNQUALIFIED', 'UTC_BACKSTEP')
+E        +  where ('AMBIGUOUS_PREDICTION', 'CLI_MAJOR_UNQUALIFIED', 'TIMING_UNQUALIFIED', 'UTC_BACKSTEP') = _Observation(prediction_id='prd_VXNFP76YHQ1TM3KVVY0H2CRHDF', flags=('AMBIGUOUS_PREDICTION', 'CLI_MAJOR_UNQUALIFIED', '..._ns=1792000800000000003, flags=('UTC_BACKSTEP',))), cycle_refs=(), call_refs=(), label_refs=(), pack_variant_hashes=()).flags
+
+tests/unit/brain/test_calibration_cohort.py:973: AssertionError
+=========================== short test summary info ============================
+FAILED ../../control::test_known_cell_scope_flags_survive_ambiguous_prediction[declared0-UNSUPPORTED_FORECAST_HORIZON]
+1 failed in 0.71s

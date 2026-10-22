@@ -1,0 +1,16 @@
+SOURCE_PROOF {"path": "/tmp/J04-900-flag-erasure/src/trader_domain/brain_calibration_cohort.py", "sha256": "7d7a8ffb2fdbc7fb311c64b2406b09d79e47ad930586a0b55c49bea973dde447"}
+F                                                                        [100%]
+=================================== FAILURES ===================================
+_____________ test_900_has_no_forecast_or_climatology_substitution _____________
+
+    def test_900_has_no_forecast_or_climatology_substitution() -> None:
+        pack, records = source_records()
+        obs = audit(records, (pack,), declared=cell(horizon=900)).observations[0]
+>       assert "UNSUPPORTED_FORECAST_HORIZON" in obs.flags
+E       AssertionError: assert 'UNSUPPORTED_FORECAST_HORIZON' in ('CLI_MAJOR_UNQUALIFIED', 'MISSING_LABEL', 'OTHER_LABEL_HORIZON', 'ROLE_VISIBLE_INPUT_UNQUALIFIED', 'TIMING_UNQUALIFIED')
+E        +  where ('CLI_MAJOR_UNQUALIFIED', 'MISSING_LABEL', 'OTHER_LABEL_HORIZON', 'ROLE_VISIBLE_INPUT_UNQUALIFIED', 'TIMING_UNQUALIFIED') = _Observation(prediction_id='prd_VXNFP76YHQ1TM3KVVY0H2CRHDF', flags=('CLI_MAJOR_UNQUALIFIED', 'MISSING_LABEL', 'OTHER_L...00800000000004, flags=()),), pack_variant_hashes=('d6cbdbf78b366f16d62831016813e1eedb58bb73c7093d1a9e6db09861946021',)).flags
+
+tests/unit/brain/test_calibration_cohort.py:314: AssertionError
+=========================== short test summary info ============================
+FAILED ../../control::test_900_has_no_forecast_or_climatology_substitution - ...
+1 failed in 0.71s

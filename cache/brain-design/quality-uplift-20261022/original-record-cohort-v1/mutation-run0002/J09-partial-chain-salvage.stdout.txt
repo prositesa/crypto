@@ -1,0 +1,48 @@
+SOURCE_PROOF {"path": "/tmp/J09-partial-chain-salvage/src/trader_domain/brain_calibration_cohort.py", "sha256": "64a1ec6d3239caa1b6f46a2738b5817809bc419d9dfb34c734971aaff1ba728a"}
+F                                                                        [100%]
+=================================== FAILURES ===================================
+____ test_full_chain_refused_before_any_cutoff_salvage[malformed-aftercut] _____
+
+case = 'malformed-aftercut'
+
+    @pytest.mark.parametrize(
+        "case", ["noncanonical", "broken-link", "wrong-order", "malformed-aftercut"]
+    )
+    def test_full_chain_refused_before_any_cutoff_salvage(case: str) -> None:
+        pack, records = source_records()
+        lines, head = chained(records)
+        if case == "noncanonical":
+            lines = (lines[0] + b" ", *lines[1:])
+        elif case == "broken-link":
+            lines = (lines[0], *lines[2:])
+        elif case == "wrong-order":
+            lines = (lines[1], lines[0], *lines[2:])
+        else:
+            lines = (*lines[:3], CANARY.encode())
+>       error = private_refusal(
+            lambda: reduce_original_calibration_records(
+                lines, (pack,), expected_head_sha256=head, cell=cell(), cutoff_utc_ns=0
+            ),
+            "CHAIN",
+        )
+
+tests/unit/brain/test_calibration_cohort.py:708: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+action = <function test_full_chain_refused_before_any_cutoff_salvage.<locals>.<lambda> at 0x76438aac9bc0>
+code = 'CHAIN'
+
+    def private_refusal(action: Callable[[], object], code: str) -> CohortContractError:
+        with pytest.raises(CohortContractError) as caught:
+            action()
+        error = caught.value
+>       assert error.code == code
+E       AssertionError: assert 'HEAD' == 'CHAIN'
+E         
+E         - CHAIN
+E         + HEAD
+
+tests/unit/brain/test_calibration_cohort.py:221: AssertionError
+=========================== short test summary info ============================
+FAILED ../../control::test_full_chain_refused_before_any_cutoff_salvage[malformed-aftercut]
+1 failed in 0.72s

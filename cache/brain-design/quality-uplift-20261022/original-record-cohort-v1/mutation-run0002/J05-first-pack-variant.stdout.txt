@@ -1,0 +1,35 @@
+SOURCE_PROOF {"path": "/tmp/J05-first-pack-variant/src/trader_domain/brain_calibration_cohort.py", "sha256": "bf403c64d86dba5c2cc9b2b89243c95afab26dcfcdde3fc91d3fc512693f0dcb"}
+F                                                                        [100%]
+=================================== FAILURES ===================================
+___ test_all_same_market_full_pack_variants_are_preserved_under_permutation ____
+
+    def test_all_same_market_full_pack_variants_are_preserved_under_permutation() -> None:
+        pack, records = source_records()
+        review = SelfReview(
+            invalid_outputs="INSUFFICIENT_DATA",
+            late_answers="INSUFFICIENT_DATA",
+            calibration="INSUFFICIENT_DATA",
+            confident_misses="INSUFFICIENT_DATA",
+            lessons="INSUFFICIENT_DATA",
+        )
+        other = EvidencePack.seal(
+            as_of_exch_ms=pack.as_of_exch_ms, symbols=pack.symbols, self_review=review
+        )
+        assert other.content_sha256() == pack.content_sha256()
+        assert other.pack_ref == pack.pack_ref
+        first, second = audit(records, (pack, other, pack)), audit(records, (other, pack, pack))
+        assert first == second
+        assert first.sha256() == second.sha256()
+        assert len(first.packs) == 2
+        assert count(first, "pack_inputs", "submitted") == 3
+>       assert set(first.observations[0].pack_variant_hashes) == {p.full_sha256 for p in first.packs}
+E       AssertionError: assert {'d6cbdbf78b3...b09861946021'} == {'092433cf2d3...b09861946021'}
+E         
+E         Extra items in the right set:
+E         '092433cf2d32e0e7c1859fe5676257aeee8012e44eba2e6a3c3ea73089879531'
+E         Use -v to get more diff
+
+tests/unit/brain/test_calibration_cohort.py:355: AssertionError
+=========================== short test summary info ============================
+FAILED ../../control::test_all_same_market_full_pack_variants_are_preserved_under_permutation
+1 failed in 0.72s

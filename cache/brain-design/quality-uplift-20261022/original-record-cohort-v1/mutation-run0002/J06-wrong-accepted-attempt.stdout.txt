@@ -1,0 +1,16 @@
+SOURCE_PROOF {"path": "/tmp/J06-wrong-accepted-attempt/src/trader_domain/brain_calibration_cohort.py", "sha256": "e6679d40c238072bfee0b84b226b7163b095ef8633fbac7e8e2d25072bf72b16"}
+F                                                                        [100%]
+=================================== FAILURES ===================================
+_________ test_actual_prediction_selects_accepted_repair_attempt_only __________
+
+    def test_actual_prediction_selects_accepted_repair_attempt_only() -> None:
+        pack, records = repair_attempts()
+        result = audit(records, (pack,))
+        obs = result.observations[0]
+>       assert dict(obs.facts)["call_attempt"] == 1
+E       assert 0 == 1
+
+tests/unit/brain/test_calibration_cohort.py:487: AssertionError
+=========================== short test summary info ============================
+FAILED ../../control::test_actual_prediction_selects_accepted_repair_attempt_only
+1 failed in 0.70s

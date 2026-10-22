@@ -1,0 +1,25 @@
+SOURCE_PROOF {"path": "/tmp/J02-CLI-qualification/src/trader_domain/brain_calibration_cohort.py", "sha256": "5dc033d8bd2a2fe2449b3f53d252d4481f646aea7b68b1062aa247cf37a0b000"}
+F                                                                        [100%]
+=================================== FAILURES ===================================
+__________ test_generic_recorded_version_is_never_qualified_major[0] ___________
+
+version = '0'
+
+    @pytest.mark.parametrize("version", ["0", "v2.1.292", "unknown_version", "2.1.292", "2026.10.22"])
+    def test_generic_recorded_version_is_never_qualified_major(version: str) -> None:
+        pack, records = source_records()
+        call = cast("AiCallRecord", records[1])
+        changed_call = call.model_copy(
+            update={"result": call.result.model_copy(update={"cli_version": version})}
+        )
+        result = audit((records[0], changed_call, *records[2:]), (pack,), declared=cell(major=999))
+        obs = result.observations[0]
+        assert dict(obs.facts)["cli_version"] == version
+>       assert "CLI_MAJOR_UNQUALIFIED" in obs.flags
+E       AssertionError: assert 'CLI_MAJOR_UNQUALIFIED' in ('LABEL_RESOLVED', 'ROLE_VISIBLE_INPUT_UNQUALIFIED', 'TIMING_UNQUALIFIED')
+E        +  where ('LABEL_RESOLVED', 'ROLE_VISIBLE_INPUT_UNQUALIFIED', 'TIMING_UNQUALIFIED') = _Observation(prediction_id='prd_VXNFP76YHQ1TM3KVVY0H2CRHDF', flags=('LABEL_RESOLVED', 'ROLE_VISIBLE_INPUT_UNQUALIFIED'...00800000000004, flags=()),), pack_variant_hashes=('d6cbdbf78b366f16d62831016813e1eedb58bb73c7093d1a9e6db09861946021',)).flags
+
+tests/unit/brain/test_calibration_cohort.py:331: AssertionError
+=========================== short test summary info ============================
+FAILED ../../control::test_generic_recorded_version_is_never_qualified_major[0]
+1 failed in 0.72s

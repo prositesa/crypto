@@ -1,0 +1,229 @@
+{
+  "schema": "same-r11-native-quality-native-cas-history-independent-design-challenge-v1",
+  "reviewer": "/root/r11_feasibility",
+  "status": "READ_ONLY_DESIGN_CHALLENGE_NO_SOURCE_CANDIDATE_OR_RUNTIME_CLAIM",
+  "basis": {
+    "worker_plan_sha256": "34d3988eecb9f8f0aa85eee69dde9615de5fdea6eb169f6aa148119667d18462",
+    "guard_whole_freeze_sha256": "dcd5cdd634bab806f55234b897441a01c94212f370bacc6fe3e8cd14e56650fd",
+    "published_head": "2c60f302057233557032ed53651d1e42e0efdd94",
+    "quality_source_pins_from_current_guard_epoch": {
+      "src/trader/risk/market_source.py": "ed9fce7754720fb0992b5014c7bb9a4eba16e72ec4392202d3b99e1a8090fe3a",
+      "src/trader_domain/market_source.py": "877df310602574f7644753b92c93a0ecd8d59974e72ae169107d46c9a9d06f9a",
+      "src/trader/marketdata/state.py": "7966079827596d7912e1c37d3ef061696b18f291d41ad6af80d82af963d78782",
+      "src/trader/admin/ctl/market_source.py": "b18469e87e836306a1a36aec369a7127a0b411eed597338294fe9e2b7b84516c",
+      "src/trader/marketdata/publisher.py": "11d86b896372e44f36ad6d19702cb5afad2252b9d4347a890797e40894733ec1",
+      "src/trader_domain/market_quality.py": "ab36920b7093777ae0d90afe72519cd109f2ede3edcc6712af0f8b9a2b291d97",
+      "src/trader/risk/memory_store.py": "2af36487c4dfd88b51927f394e3f93f4e57d082faea7c3c723729563130fe9bf"
+    }
+  },
+  "agreed_boundary": [
+    "A new private immutable native-quality child of existing _OwnedMarket can carry native historical publication and accepted native scratch history in one prebuilt _Root assignment, preserving _Root layout, _MarketRows/public frame and legacy publisher/store paths.",
+    "All three current _OwnedMarket constructor sites must preserve the child on ordinary row publication and governing close unless an explicitly reviewed native history control changes its eligibility. Root/source and clock A-B-A remain changes even when leaf/value equality survives.",
+    "First slice is explicit original fixed-bridge producer API only; original session routing, full policy compiler/current temporal/ENTRY remain pending. No legacy ASSOCIATED or public graph equality certifies a native winner."
+  ],
+  "design_obligations": [
+    {
+      "id": "CAS01",
+      "fact": "OwnedMarketController._publish checks full repository._root is expected_root and operations._valid inside publication lock. Clock/financial changes can preserve market child identity while replacing the complete root.",
+      "required": "Preserve full-root CAS and original invocation/control/predecessor checks. A same native-quality leaf/history identity alone is insufficient; do not rebase or refresh against a newer root.",
+      "control": "During frozen evaluation/copy, publish original clock-only or financial-only sibling without changing Store._quality.control; native attempt must be STALE and leave current winner/history exact."
+    },
+    {
+      "id": "CAS02",
+      "fact": "_publish assigns repository._root before off-lock operations._discard. _SourceOperations._complete then updates slot.closed; writer outer cleanup may also run/raise or close a new descendant.",
+      "required": "Accepted native history must already be inside the same winning root, never installed after return PUBLISHED. A later cleanup error cannot retrospectively mark the root unpublished or roll history back. State an honest post-publication error boundary rather than promising arbitrary Python cleanup cannot fail.",
+      "control": "Deterministic post-CAS cleanup failure/reentrant close preserves the actual published native leaf and history in the latest descendant; no second native pass/retry/default reseed. Raw result must distinguish failure after publication."
+    },
+    {
+      "id": "CAS03",
+      "fact": "_QualityPassWriter.publish stages Store._quality_candidate and returns ASSOCIATED by legacy control; it ignores native publication status and swaps a separate Store shell after native CAS.",
+      "required": "Do not use legacy writer.publish as the acceptance/atomic dual-store bridge. First native producer API should leave legacy output/event counters/hysteresis untouched, or explicitly redesign readers/linearization before claiming paired legacy/native state.",
+      "control": "Legacy complete ASSOCIATED with native root STALE must not install native scratch. Reentrant later legacy publication remains latest according to its preserved legacy contract, without copying old native or old shell over it."
+    },
+    {
+      "id": "CAS04",
+      "fact": "VerdictPublisher.reset, forget and MarketStateStore._begin_quality_pass all close QUALITY/PASS with QUALITY_CLOSED. _source_begin sees callsite/owner but forget symbols are not in invocation.key or arguments.",
+      "required": "Define native reset/forget lineage explicitly. Generic QUALITY_CLOSED cannot mean clear history because every ordinary pass closes too; silently preserving native history after legacy reset/forget also violates those operations. Either narrowly wire original typed controls/actual gone set or make native follow-up unavailable after those controls until an original explicit native control repairs its own history.",
+      "control": "Real reset and selective forget between capture/evaluation/CAS, including equal-value rows and nested pass, must reject/discard old scratch. A next allowed native pass must derive from the explicitly controlled native predecessor rather than current mutable legacy history."
+    },
+    {
+      "id": "CAS05",
+      "fact": "VerdictHysteresis and _Track, publisher._seen and ResumeTracker mutate in place. Old failed legacy passes intentionally have no rollback guarantee.",
+      "required": "Store immutable detached accepted-native history in the native root leaf and evaluate only detached scratch. Do not alias _Track, dict/set, ResumeTracker or legacy hyst state into accepted history. Declare initial native history versus invalidated/closed history; None cannot silently mean both permission to initialize and permission to reseed after a failure.",
+      "control": "Abort after enter/clear/resume progression, then genuine next pass; only last actual native accepted history is used, with identical prior leaf untouched. If counters such as backward_steps are excluded from first API, state that boundary rather than silently claiming full legacy history equivalence."
+    },
+    {
+      "id": "CAS06",
+      "fact": "_SourceOperations is per owner/family/key bookkeeping, explicitly not thread synchronization. Nested same-key invocation increments revision and invalidates currentness; native _publish consumes the attempt once.",
+      "required": "History capture and final publication must bind actual same-original invocation/control and retained history predecessor. Do not add callback execution under publication lock, skip ordinary native invocation closure, or use a business generation token/default flag as replacement source authority.",
+      "control": "Nested genuine native/legacy begin, reset, forget and governing source close during all off-lock phases retain the later actual root; final CAS rejects before foreign getter/descriptor/callback and never retries."
+    }
+  ],
+  "nonduplicated_scope": "This review challenges winner/history mechanics only. It does not repeat worker raw inventory, arithmetic plan, source candidate, static or pytest runs.",
+  "source_method_anchors": [
+    {
+      "path": "src/trader/risk/market_source.py",
+      "name": "_OwnedMarket",
+      "line": 99,
+      "end_line": 102,
+      "ast_sha256": "24422ed6bc0c1e74456876a910d7da4588a28ca27260440202d8805df2d44073"
+    },
+    {
+      "path": "src/trader/risk/market_source.py",
+      "name": "OwnedMarketController._close",
+      "line": 349,
+      "end_line": 425,
+      "ast_sha256": "1ae41ba1b4d600e44504533d12ad2f09c9872eb99d4618923b3760a17e88fd84"
+    },
+    {
+      "path": "src/trader/risk/market_source.py",
+      "name": "OwnedMarketController._publish",
+      "line": 427,
+      "end_line": 500,
+      "ast_sha256": "ee23379b246c6d1c098b2c03737c35cd6caa5e2dd09893212411e3c2f7ec01a8"
+    },
+    {
+      "path": "src/trader_domain/market_source.py",
+      "name": "_ProducerInvocation",
+      "line": 441,
+      "end_line": 450,
+      "ast_sha256": "31d59da1e617e8dbcf28691fb7d17e97aeb17f4b3888c492e31974eeb7649d64"
+    },
+    {
+      "path": "src/trader_domain/market_source.py",
+      "name": "_SourceOperations._begin",
+      "line": 582,
+      "end_line": 615,
+      "ast_sha256": "0ba122cbb4bde090964e38dc6341cc8975ef63fe9216d2a26bf9055bc7b54645"
+    },
+    {
+      "path": "src/trader_domain/market_source.py",
+      "name": "_SourceOperations._current",
+      "line": 617,
+      "end_line": 628,
+      "ast_sha256": "ce39d8a1742055d73edbcea93d4caec2af2478ef482c4432468d65b7625b591a"
+    },
+    {
+      "path": "src/trader_domain/market_source.py",
+      "name": "_SourceOperations._complete",
+      "line": 678,
+      "end_line": 693,
+      "ast_sha256": "07466c9269d29c6a2fa3d8a7f270f128810de15e56d99832db898b6577e357f1"
+    },
+    {
+      "path": "src/trader_domain/market_source.py",
+      "name": "_SourceOperations._abort",
+      "line": 695,
+      "end_line": 703,
+      "ast_sha256": "448631dd5a06b766768c1b3d7894385ba885c571dc9c87315fb10b8e164b3c96"
+    },
+    {
+      "path": "src/trader_domain/market_source.py",
+      "name": "_SourceOperations._end",
+      "line": 705,
+      "end_line": 714,
+      "ast_sha256": "b46b5e11de5b7ecc8da8a1887115664979e45ff86c4f0746cc7e4e64e9ec10c9"
+    },
+    {
+      "path": "src/trader/marketdata/state.py",
+      "name": "_QualityPassWriter.publish",
+      "line": 269,
+      "end_line": 300,
+      "ast_sha256": "fdfe96ea1d64cc6e12696951389d214f2e7e98d1723cdd2642f0af6c12afc51e"
+    },
+    {
+      "path": "src/trader/marketdata/state.py",
+      "name": "MarketStateStore._begin_quality_pass",
+      "line": 949,
+      "end_line": 965,
+      "ast_sha256": "003309e5a8f1e2bae787c844d87d2f798c9eb7e84804855aea8aea7c20f8e75a"
+    },
+    {
+      "path": "src/trader/admin/ctl/market_source.py",
+      "name": "_NativeQualityPass.publish",
+      "line": 266,
+      "end_line": 270,
+      "ast_sha256": "ab126ff2270e2ff77c055d7d8eae87de0aaeaa02fc52036916faf8f3485cd309"
+    },
+    {
+      "path": "src/trader/admin/ctl/market_source.py",
+      "name": "BinanceMarketSource._source_begin",
+      "line": 731,
+      "end_line": 762,
+      "ast_sha256": "49119e3e5cf3a250da47b3d4ed24e650af76e4dbbb46b6d3a9566698b04f6fe7"
+    },
+    {
+      "path": "src/trader/admin/ctl/market_source.py",
+      "name": "BinanceMarketSource._source_abort",
+      "line": 764,
+      "end_line": 769,
+      "ast_sha256": "0502c4dfac8dffc7f220bd29d846b54a494651b65c52804d88eaf3cbee6e3fe1"
+    },
+    {
+      "path": "src/trader/admin/ctl/market_source.py",
+      "name": "BinanceMarketSource._quality_updates",
+      "line": 884,
+      "end_line": 912,
+      "ast_sha256": "45e63142d60e7e3b418fc1d9736015118961895eb60b188c9547523b2bdf66ae"
+    },
+    {
+      "path": "src/trader/admin/ctl/market_source.py",
+      "name": "BinanceMarketSource._source_complete",
+      "line": 954,
+      "end_line": 963,
+      "ast_sha256": "4df5f50ad8cfe4ff644dbeab42d88461af73ab51f97b1624eea0c97601ea8052"
+    },
+    {
+      "path": "src/trader/marketdata/publisher.py",
+      "name": "VerdictPublisher.reset",
+      "line": 321,
+      "end_line": 343,
+      "ast_sha256": "3adf033e58295e9653fdb85f48883965d9fade2f5cc79338c636a7bd33802177"
+    },
+    {
+      "path": "src/trader/marketdata/publisher.py",
+      "name": "VerdictPublisher.forget",
+      "line": 345,
+      "end_line": 363,
+      "ast_sha256": "546f3ed602053d7b26db351f75221508ab86d6b7712335c6d250ca59cef2a20a"
+    },
+    {
+      "path": "src/trader/marketdata/publisher.py",
+      "name": "VerdictPublisher.run_pass",
+      "line": 390,
+      "end_line": 461,
+      "ast_sha256": "f8ae12d8c18b4923057fcab9962381a66899a322203fb610c6a6b119058daf7c"
+    },
+    {
+      "path": "src/trader/marketdata/publisher.py",
+      "name": "ResumeTracker.update",
+      "line": 690,
+      "end_line": 698,
+      "ast_sha256": "82b07a61397b77eaf54cbe90382a9583cad201a371f9665d8fa8f699ffcd53c7"
+    },
+    {
+      "path": "src/trader_domain/market_quality.py",
+      "name": "_Track",
+      "line": 2431,
+      "end_line": 2440,
+      "ast_sha256": "f660ce00ddd8212202ccaf3b534a78292b67a175bcf8da338c994687081f159c"
+    },
+    {
+      "path": "src/trader_domain/market_quality.py",
+      "name": "VerdictHysteresis.apply",
+      "line": 2494,
+      "end_line": 2510,
+      "ast_sha256": "b5c887bbf951f3edcd6660dfd91b765505f0ea4262f604aaac15937d1456b3c9"
+    },
+    {
+      "path": "src/trader/risk/memory_store.py",
+      "name": "_Root",
+      "line": 280,
+      "end_line": 287,
+      "ast_sha256": "3dee2e098d40bfee98262a01131ab65621007e944b61a8b0d3ef1981d55d8566"
+    }
+  ],
+  "tests_or_product_imports_or_live_clock_or_network_calls": false,
+  "tracked_docs_memory_git_router_or_manifest_writes": false,
+  "whole_gate_audit_priority": "Guard full24165 remains RUNNING; this review reads no partial gate raw and conveys no acceptance."
+}

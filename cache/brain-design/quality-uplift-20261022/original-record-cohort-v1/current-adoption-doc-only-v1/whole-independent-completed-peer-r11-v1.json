@@ -1,0 +1,53 @@
+{
+  "status": "COMPLETED_COHORT_NORMAL_WHOLE_INDEPENDENT_REVIEW",
+  "gate_verdict": "GREEN",
+  "gate_findings": [],
+  "audit_findings": [],
+  "acceptance_eligible": true,
+  "focused_pass": true,
+  "freeze_sha256": "3cb39869d4e6745c509991cd7203fa27ce65282c8eb88887aaa2ae91acd75567",
+  "host_sha256": "3745a0d6c2a358fcfc4249be0697d133ec5188f5825f033ccd0f0817b6074f5a",
+  "published_claim_sha256": "c06e8847187fb5835026dd193c086aa9f7edf990163340cc8ee6051ed9208502",
+  "actual984_SAME2_whole985_hashonly_HEAD_origin_status_before_after_exact": true,
+  "new_actual_source_and_test_exact": {
+    "src/trader_domain/brain_calibration_cohort.py": "69c9237f7f0c6721b86a4ed19845555f4b03e05ee56241c36df3216e6457f399",
+    "tests/unit/brain/test_calibration_cohort.py": "2d5f3186e9a4356de800424530aa2d911d975d3831d3975da6244cf4f866f177"
+  },
+  "evidence": {
+    "observed_counts": {
+      "pytest-A": {
+        "collect": 3,
+        "failed": 5,
+        "passed": 24699,
+        "skipped": 115
+      },
+      "pytest-B": {
+        "collect": 3,
+        "failed": 5,
+        "passed": 24699,
+        "skipped": 115
+      }
+    },
+    "known8_debt_perleg_and6mypy_compared_to_prior": true,
+    "raw_pins": {
+      "tools.log": "32cb7b0ce03e1f98275a3576e78b54b426aa2afd3b9ccd012e1bfac6610b07db",
+      "pytest-A.log": "ef287de41c1aca0ae9dc46eb575933537887d40973c938606f1de23e345c1163",
+      "pytest-B.log": "63f04993c4b781b9b7fd75c88463dabcc8f5133009d4e0db7a5741297d8039a9",
+      "observed-ledger.json": "828eeeaf3942c4e107bc3a61878a8c08edbb0658241f180b6daf44d41f9a17c2",
+      "failures.json": "bd4789ee52038086c74e1484ea3eb99cb24e5a900275914f3a825390ab10a5b0",
+      "summary.json": "a8a14fc484f4b2ed3a9d5d1641e9061995c9de0cb2e3847f60e1e7287e861aee"
+    },
+    "prior24625_perleg_is_historical_only": true,
+    "normal_schema_limits": "Nonverbose whole retains failure IDs/fingerprints and aggregate outcomes, not successful individual nodeIDs, successful phase maps or JUnit. Counts are current raw observations, no forecast or old74 transfer.",
+    "focused_pass": true
+  },
+  "summary_sha256": "a8a14fc484f4b2ed3a9d5d1641e9061995c9de0cb2e3847f60e1e7287e861aee",
+  "host_stdout_sha256": "f4a670923fd313b527c44f45b491882d96b59ef4d8c2005a6fd25502123fcf3c",
+  "host_stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "image_evidence_limit": "_single has no image field; whole has normal summary image/locks/ledger. No extra daemon/process attestation is invented.",
+  "old74_transfer_or_runtime_credit_before_this_completed_actual_epoch": false,
+  "scope": "Pure L0 original-record recorded-facts audit only; every observation timing/CLI-major unqualified, no source truth/UTC/knowledge availability, fit, effective-n, learning/LE opening, B8 package/provider/risk/financial authority.",
+  "whole_or_full_R11_acceptance": false,
+  "reviewer_import_collection_test_runtime_actual_HF_SAME2_git_sync_edits": false,
+  "helper_sha256": "5c6ef86fe17f92aba0dde0a3f62134d9a73e4f235f65ea0597fd2c178f28c04d"
+}

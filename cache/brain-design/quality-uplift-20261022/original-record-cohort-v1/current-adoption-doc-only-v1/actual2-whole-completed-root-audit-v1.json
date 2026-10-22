@@ -1,0 +1,245 @@
+{
+  "status": "CLOSED_ROOT_COMPLETED_COMBINED_WHOLE_ARTIFACT_AUDIT",
+  "gate_verdict": "GREEN",
+  "host_exit": 0,
+  "findings": [],
+  "whole_green_component_acceptance_eligible": true,
+  "source984_SAME2_inventory985_hashonly_HEAD_origin_cleanstatus_exact": true,
+  "raw_three_reports_match_host_and_summary": true,
+  "original_image_locks_gate_ledger_baseline_unchanged": true,
+  "comparisons": {
+    "pytest-A": {
+      "exact_original_failure_ids_kinds_fingerprints": true,
+      "exact_original_skip_reasons_counts": true,
+      "actual_outcomes": {
+        "collect": 3,
+        "failed": 5,
+        "passed": 24699,
+        "skipped": 115
+      },
+      "deselected": 0,
+      "expected_original_failures": [
+        [
+          "tests/architecture/test_process_boundaries.py::test_every_import_respects_the_process_boundaries",
+          "failed",
+          "035b2369db979e3797d6801c5aa5b580e364a3614a25e266a84d92d2eb1e8e47"
+        ],
+        [
+          "tests/unit/ctl/test_entry.py",
+          "collect",
+          "4077f6eeaa6cbf2d719b48a06b56bf6d1cea648d223022391537badf6e0f73c1"
+        ],
+        [
+          "tests/unit/ctl/test_key_model_wiring.py",
+          "collect",
+          "4077f6eeaa6cbf2d719b48a06b56bf6d1cea648d223022391537badf6e0f73c1"
+        ],
+        [
+          "tests/unit/ctl/test_market_entry.py",
+          "collect",
+          "4077f6eeaa6cbf2d719b48a06b56bf6d1cea648d223022391537badf6e0f73c1"
+        ],
+        [
+          "tests/unit/vault/test_commands.py::test_main_runs_a_command_with_the_pieces_it_composes",
+          "failed",
+          "4077f6eeaa6cbf2d719b48a06b56bf6d1cea648d223022391537badf6e0f73c1"
+        ],
+        [
+          "tests/unit/vault/test_commands.py::test_main_without_a_terminal_stores_nothing",
+          "failed",
+          "4077f6eeaa6cbf2d719b48a06b56bf6d1cea648d223022391537badf6e0f73c1"
+        ],
+        [
+          "tests/unit/vault/test_commands.py::test_python_dash_m_refuses_a_secret_from_a_pipe_and_stores_nothing",
+          "failed",
+          "26afff6cfafc639ab2fc7dc5ff71460ac13a5f7cd7745b55f9d9a97588bf6b88"
+        ],
+        [
+          "tests/unit/vault/test_commands.py::test_python_dash_m_without_arguments_prints_usage_and_exits_2",
+          "failed",
+          "b3f2e8145e9a733f7d83bbf17f02de6b7d985296c576a951be5545d60aa4015a"
+        ]
+      ],
+      "actual_failures": [
+        [
+          "tests/architecture/test_process_boundaries.py::test_every_import_respects_the_process_boundaries",
+          "failed",
+          "035b2369db979e3797d6801c5aa5b580e364a3614a25e266a84d92d2eb1e8e47"
+        ],
+        [
+          "tests/unit/ctl/test_entry.py",
+          "collect",
+          "4077f6eeaa6cbf2d719b48a06b56bf6d1cea648d223022391537badf6e0f73c1"
+        ],
+        [
+          "tests/unit/ctl/test_key_model_wiring.py",
+          "collect",
+          "4077f6eeaa6cbf2d719b48a06b56bf6d1cea648d223022391537badf6e0f73c1"
+        ],
+        [
+          "tests/unit/ctl/test_market_entry.py",
+          "collect",
+          "4077f6eeaa6cbf2d719b48a06b56bf6d1cea648d223022391537badf6e0f73c1"
+        ],
+        [
+          "tests/unit/vault/test_commands.py::test_main_runs_a_command_with_the_pieces_it_composes",
+          "failed",
+          "4077f6eeaa6cbf2d719b48a06b56bf6d1cea648d223022391537badf6e0f73c1"
+        ],
+        [
+          "tests/unit/vault/test_commands.py::test_main_without_a_terminal_stores_nothing",
+          "failed",
+          "4077f6eeaa6cbf2d719b48a06b56bf6d1cea648d223022391537badf6e0f73c1"
+        ],
+        [
+          "tests/unit/vault/test_commands.py::test_python_dash_m_refuses_a_secret_from_a_pipe_and_stores_nothing",
+          "failed",
+          "26afff6cfafc639ab2fc7dc5ff71460ac13a5f7cd7745b55f9d9a97588bf6b88"
+        ],
+        [
+          "tests/unit/vault/test_commands.py::test_python_dash_m_without_arguments_prints_usage_and_exits_2",
+          "failed",
+          "b3f2e8145e9a733f7d83bbf17f02de6b7d985296c576a951be5545d60aa4015a"
+        ]
+      ]
+    },
+    "pytest-B": {
+      "exact_original_failure_ids_kinds_fingerprints": true,
+      "exact_original_skip_reasons_counts": true,
+      "actual_outcomes": {
+        "collect": 3,
+        "failed": 5,
+        "passed": 24699,
+        "skipped": 115
+      },
+      "deselected": 0,
+      "expected_original_failures": [
+        [
+          "tests/architecture/test_process_boundaries.py::test_every_import_respects_the_process_boundaries",
+          "failed",
+          "035b2369db979e3797d6801c5aa5b580e364a3614a25e266a84d92d2eb1e8e47"
+        ],
+        [
+          "tests/unit/ctl/test_entry.py",
+          "collect",
+          "4077f6eeaa6cbf2d719b48a06b56bf6d1cea648d223022391537badf6e0f73c1"
+        ],
+        [
+          "tests/unit/ctl/test_key_model_wiring.py",
+          "collect",
+          "4077f6eeaa6cbf2d719b48a06b56bf6d1cea648d223022391537badf6e0f73c1"
+        ],
+        [
+          "tests/unit/ctl/test_market_entry.py",
+          "collect",
+          "4077f6eeaa6cbf2d719b48a06b56bf6d1cea648d223022391537badf6e0f73c1"
+        ],
+        [
+          "tests/unit/vault/test_commands.py::test_main_runs_a_command_with_the_pieces_it_composes",
+          "failed",
+          "4077f6eeaa6cbf2d719b48a06b56bf6d1cea648d223022391537badf6e0f73c1"
+        ],
+        [
+          "tests/unit/vault/test_commands.py::test_main_without_a_terminal_stores_nothing",
+          "failed",
+          "4077f6eeaa6cbf2d719b48a06b56bf6d1cea648d223022391537badf6e0f73c1"
+        ],
+        [
+          "tests/unit/vault/test_commands.py::test_python_dash_m_refuses_a_secret_from_a_pipe_and_stores_nothing",
+          "failed",
+          "26afff6cfafc639ab2fc7dc5ff71460ac13a5f7cd7745b55f9d9a97588bf6b88"
+        ],
+        [
+          "tests/unit/vault/test_commands.py::test_python_dash_m_without_arguments_prints_usage_and_exits_2",
+          "failed",
+          "b3f2e8145e9a733f7d83bbf17f02de6b7d985296c576a951be5545d60aa4015a"
+        ]
+      ],
+      "actual_failures": [
+        [
+          "tests/architecture/test_process_boundaries.py::test_every_import_respects_the_process_boundaries",
+          "failed",
+          "035b2369db979e3797d6801c5aa5b580e364a3614a25e266a84d92d2eb1e8e47"
+        ],
+        [
+          "tests/unit/ctl/test_entry.py",
+          "collect",
+          "4077f6eeaa6cbf2d719b48a06b56bf6d1cea648d223022391537badf6e0f73c1"
+        ],
+        [
+          "tests/unit/ctl/test_key_model_wiring.py",
+          "collect",
+          "4077f6eeaa6cbf2d719b48a06b56bf6d1cea648d223022391537badf6e0f73c1"
+        ],
+        [
+          "tests/unit/ctl/test_market_entry.py",
+          "collect",
+          "4077f6eeaa6cbf2d719b48a06b56bf6d1cea648d223022391537badf6e0f73c1"
+        ],
+        [
+          "tests/unit/vault/test_commands.py::test_main_runs_a_command_with_the_pieces_it_composes",
+          "failed",
+          "4077f6eeaa6cbf2d719b48a06b56bf6d1cea648d223022391537badf6e0f73c1"
+        ],
+        [
+          "tests/unit/vault/test_commands.py::test_main_without_a_terminal_stores_nothing",
+          "failed",
+          "4077f6eeaa6cbf2d719b48a06b56bf6d1cea648d223022391537badf6e0f73c1"
+        ],
+        [
+          "tests/unit/vault/test_commands.py::test_python_dash_m_refuses_a_secret_from_a_pipe_and_stores_nothing",
+          "failed",
+          "26afff6cfafc639ab2fc7dc5ff71460ac13a5f7cd7745b55f9d9a97588bf6b88"
+        ],
+        [
+          "tests/unit/vault/test_commands.py::test_python_dash_m_without_arguments_prints_usage_and_exits_2",
+          "failed",
+          "b3f2e8145e9a733f7d83bbf17f02de6b7d985296c576a951be5545d60aa4015a"
+        ]
+      ]
+    },
+    "tools": {
+      "ordinary_tool_exits": {
+        "snapshot": 0,
+        "install": 0,
+        "ruff-check": 0,
+        "ruff-format": 0,
+        "mypy": 1,
+        "lint-imports": 0,
+        "lock-verify": 0
+      },
+      "original_mypy_errors_exact": true,
+      "original_mypy_count": 6,
+      "actual_mypy_count": 6
+    }
+  },
+  "observed_counts": {
+    "pytest-A": {
+      "collect": 3,
+      "failed": 5,
+      "passed": 24699,
+      "skipped": 115
+    },
+    "pytest-B": {
+      "collect": 3,
+      "failed": 5,
+      "passed": 24699,
+      "skipped": 115
+    }
+  },
+  "evidence_pins": {
+    ".cache\\brain-design\\quality-uplift-20261022\\original-record-cohort-v1\\current-adoption-doc-only-v1\\actual2-whole-before-root-v1.json": "3cb39869d4e6745c509991cd7203fa27ce65282c8eb88887aaa2ae91acd75567",
+    ".cache\\brain-design\\quality-uplift-20261022\\original-record-cohort-v1\\current-adoption-doc-only-v1\\actual2-whole-host-result-root-v1.json": "3745a0d6c2a358fcfc4249be0697d133ec5188f5825f033ccd0f0817b6074f5a",
+    ".cache\\brain-design\\quality-uplift-20261022\\original-record-cohort-v1\\current-adoption-doc-only-v1\\actual2-whole-host.stdout.txt": "f4a670923fd313b527c44f45b491882d96b59ef4d8c2005a6fd25502123fcf3c",
+    ".cache\\brain-design\\quality-uplift-20261022\\original-record-cohort-v1\\current-adoption-doc-only-v1\\actual2-whole-host.stderr.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    ".cache\\linux-gate\\R11-RECORDED-COHORT-CANONICAL\\run-0001\\summary.json": "a8a14fc484f4b2ed3a9d5d1641e9061995c9de0cb2e3847f60e1e7287e861aee",
+    ".cache\\linux-gate\\R11-RECORDED-COHORT-CANONICAL\\run-0001\\tools.log": "32cb7b0ce03e1f98275a3576e78b54b426aa2afd3b9ccd012e1bfac6610b07db",
+    ".cache\\linux-gate\\R11-RECORDED-COHORT-CANONICAL\\run-0001\\pytest-A.log": "ef287de41c1aca0ae9dc46eb575933537887d40973c938606f1de23e345c1163",
+    ".cache\\linux-gate\\R11-RECORDED-COHORT-CANONICAL\\run-0001\\pytest-B.log": "63f04993c4b781b9b7fd75c88463dabcc8f5133009d4e0db7a5741297d8039a9",
+    ".cache\\linux-gate\\R11-FUNDING-KNOWLEDGE-CANONICAL\\run-0001\\summary.json": "d0178067b3721768f88f6d42475d40b6c7074f88463740842199137446a2efdb"
+  },
+  "successful_individual_node_IDs_claimed_from_nonverbose_whole": false,
+  "original_quality_whole_RED_and_funding449_RED_immutable": true,
+  "full_R11_69_18P_ENTRY_UTC_nonflat_durableorders_protection_providers_learning_economics_accepted": false,
+  "next": "Independent completed raw audit before any source/HF/SAME2 edits; only dual-GREEN accepts these bounded components."
+}

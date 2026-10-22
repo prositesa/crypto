@@ -12,7 +12,8 @@ Filled in: Phase 4 (AR-P-04), task R3; multi-venue task MV1 keyed every per-inst
     ``venues.InstrumentKey`` (listing segment and symbol), made the instrument rules one TOTAL
     per-segment table, split the account and the operating facts per venue (``AccountState`` per
     ``VenueId`` with its ``AccountModes``, ``VenueOperatingFacts``), and added
-    ``VenueAuthorization`` and ``venue_binding_code``.
+    ``VenueAuthorization`` and ``venue_binding_code``; the chunk-B residual of hand-off H-5 added
+    ``authority_admissible`` beside ``liquidity_input_admissible``.
 
 THE KEY (multi-venue task MV1): the USD-M segment and Bybit both list ``BTCUSDT``, so a symbol alone
 names no instrument. Every per-instrument input carries its listing segment (the field ``venue``,
@@ -112,6 +113,7 @@ from trader_domain.risk_codes import RiskCode
 from trader_domain.risk_intent import (
     ENTRY_ACTIONS,
     NEW_TRADE,
+    AuthorityKind,
     LiveStage,
     MarginPreference,
     ReferenceSymbol,
@@ -1522,6 +1524,24 @@ def liquidity_input_admissible(book: RiskBook, source: LiquiditySource) -> bool:
     """
     if source is LiquiditySource.LIQUIDITY_PROXY:
         return book in PROXY_LIQUIDITY_BOOKS
+    return True
+
+
+ASSUMED_AUTHORITY_BOOKS: Final = frozenset({RiskBook.BACKTEST, RiskBook.SIMULATION})
+"""The books that may decide on a ``LAB_ASSUMED_ARMED`` authority (hand-off H-5): never PAPER or
+LIVE, where nothing trades without the brains (plan amendment 3)."""
+
+
+def authority_admissible(book: RiskBook, kind: AuthorityKind | None) -> bool:
+    """True when ``book`` may decide on a brain authority of ``kind`` (hand-off H-5).
+
+    A plan or an arming of the brains is admissible everywhere; the lab's assumption that the
+    brains armed a code rule only in BACKTEST and SIMULATION. On PAPER and LIVE an entry under it is
+    refused with ``RISK.NO_BRAIN_AUTHORITY``; a reduction never asks. A missing kind is not judged
+    here: ``authority_ref_valid`` refuses it.
+    """
+    if kind is AuthorityKind.LAB_ASSUMED_ARMED:
+        return book in ASSUMED_AUTHORITY_BOOKS
     return True
 
 

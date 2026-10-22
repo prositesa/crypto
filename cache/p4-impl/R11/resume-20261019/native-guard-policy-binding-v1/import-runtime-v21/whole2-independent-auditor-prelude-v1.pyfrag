@@ -1,0 +1,102 @@
+"""Prepared independent terminal-only whole2 audit; product code is never imported."""
+from pathlib import Path
+from collections import Counter
+import hashlib
+import json
+import re
+import runpy
+import subprocess
+
+ROOT = Path('C:/Users/NSDAA/CRYPTO')
+WORK = Path(__file__).resolve().parent
+HERE = WORK.parent
+OLD = HERE.parent / 'minimum-feasibility-v1'
+CONFIG = HERE.parent / 'native-configured-binding-v1'
+RUN = ROOT / '.cache/linux-gate/R11-GUARD-BINDING/run-0002'
+PRIOR = ROOT / '.cache/linux-gate/R11-CONFIGURED-BINDING/run-0001'
+sha = lambda p: hashlib.sha256(p.read_bytes()).hexdigest()
+digest = lambda b: hashlib.sha256(b).hexdigest()
+load_json = lambda p: json.loads(p.read_text(encoding='utf-8'))
+git = lambda *a: subprocess.check_output(['git','-c','core.fsmonitor=false',*a],cwd=ROOT)
+
+
+def main():
+    output = WORK / 'whole2-independent-completed-audit-r11-v1.json'
+    assert not output.exists()
+    # Require terminal host completion before opening any gate raw or summary.
+    host_path = WORK / 'whole2-host-result.json'
+    host = load_json(host_path)
+    assert host['exit'] in (0,1) and host['raw_audits_required_before_acceptance']
+    freeze_path = WORK / 'whole2-before.json'
+    assert sha(freeze_path) == host['freeze_sha256'] == '629af01ea57081f818a6890e1a5ccbfae7dd3a7f501412e58da4ef9ce82800ed'
+    freeze = load_json(freeze_path)
+    pins, head = freeze['pins'], freeze['head']
+    assert len(pins) == 969 and len(freeze['shared_memory_pins']) == 2
+    assert head == '57f7c99cee7425ad0397b92484672bc0c7a89b58'
+    assert freeze['label'] == 'R11-GUARD-BINDING' and freeze['expected_run'] == 'run-0002'
+    assert freeze['expected_snapshot_regular_files'] == 970 and freeze['expected_passes_per_leg'] == 24169
+    assert host['all969_same2_snapshot970_hashonly_head_status_exact']
+    assert host['command'] == ['C:/Python314/python.exe','-I','scripts/linux_gate.py','gate','--label','R11-GUARD-BINDING']
+    observation_path = WORK / 'whole2-independent-preterminal-observation-v1.json'
+    assert sha(observation_path) == '3a3c64de518bd7831e110197cd7149251c5c88ffc43e8249f5bd248ea5b18c7e'
+    observation = load_json(observation_path)
+    assert observation['freeze_sha256'] == sha(freeze_path) and observation['freeze_mtime_ns'] == freeze_path.stat().st_mtime_ns
+    assert observation['source969_SAME2_inventory970_hash_only_exact_now'] and not observation['partial_raw_or_config_content_read']
+    assert observation['host_driver_sha256'] == sha(WORK/'run_whole2_root.py')
+    observer_path = HERE / 'observe_whole_guard_freeze_v18.py'
+    assert sha(observer_path) == observation['inventory_helper_sha256'] == 'd842f5b4c3f1929618dd590eb8e87e8a398bac7993f0f45069bdcbd2709de07f'
+    inventory = runpy.run_path(str(observer_path),run_name='inventory_only')['inventory']
+    extra = freeze['ignored_extra_file_pins_hash_only_no_config_content']
+    assert set(extra) == {'.claude/settings.local.json'}
+    def stable():
+        assert all(sha(ROOT/p) == v for p,v in pins.items())
+        assert all(sha(Path(p)) == v for p,v in freeze['shared_memory_pins'].items())
+        assert all(sha(ROOT/p) == v for p,v in extra.items())
+        assert inventory() == set(pins)|set(extra)
+        assert set(git('ls-files','-z').decode().split('\0')) - {''} == set(pins)
+        assert git('rev-parse','HEAD').decode().strip() == git('rev-parse','origin/main').decode().strip() == head
+        assert git('status','--porcelain').decode().strip() == ''
+    stable()
+    utility = OLD/'audit_combined_full_01a16039.py'
+    assert sha(utility) == '58fb83307bca1b3b88114d7e4a06b097da2b22f26cf7ed24c658e6edd8ed3814'
+    util = runpy.run_path(str(utility),run_name='raw_audit_utilities_only')
+    rows,count_cases,raw_failure,utc_ns = [util[n] for n in ('rows','count_cases','raw_failure','utc_ns')]
+    actual_path = WORK/'actual216-independent-completed-peer-r11-v1.json'
+    assert sha(actual_path) == freeze['actual216_peer_sha256'] == '4bc745da28c76a43b66d1b43bcce2e744e83c41d478034d3484949a6c270791e'
+    assert Path(freeze['actual216_peer_path']) == actual_path
+    actual = load_json(actual_path)
+    assert actual['actual216_pass'] and not actual['whole_or_full_R11_acceptance']
+    focus_path = WORK/'actual216-before.json'
+    assert sha(focus_path) == actual['freeze_sha256']
+    focus = load_json(focus_path)
+    focus_run = ROOT/'.cache/linux-gate/R11-GUARD-IMPORT-RUNTIME-ACTUAL216/run-0001'
+    assert all(sha(focus_run/p) == value for p,value in actual['raw_pins'].items())
+    root_actual_path = WORK/'actual216-root-completed-audit.json'
+    assert sha(root_actual_path) == freeze['actual216_root_sha256']
+    root_actual = load_json(root_actual_path)
+    assert root_actual['actual216_pass'] and not root_actual['whole_or_full_R11_acceptance']
+    focus_delta = sorted(p for p in pins if pins[p] != focus['actual_expected969_pins'].get(p))
+    assert set(pins) == set(focus['actual_expected969_pins']) and focus_delta == ['docs/HANDOFF.md']
+    candidate_path = WORK/'candidate.json'
+    assert sha(candidate_path) == 'da46278d4aff1aeeb3c5255ecf9838afcdac753c281dab37bf990b1b4c7a6591'
+    candidate = load_json(candidate_path)
+    assert all(pins[p] == r['candidate_sha256'] == sha(WORK/'source'/p) for p,r in candidate['paths'].items())
+    red_path = HERE/'whole-independent-completed-red-audit-01a16039-v20.json'
+    assert sha(red_path) == '45f054beb78a56f3f88d1710895707b699e88ba9214400dd1c90e4f380acf800'
+    red = load_json(red_path)
+    assert red['gate_verdict'] == 'RED' and not red['acceptance_eligible'] and not red['audit_findings']
+    assert all(sha(ROOT/'.cache/linux-gate/R11-GUARD-BINDING/run-0001'/p) == v for p,v in red['raw_pins'].items())
+    red_freeze = load_json(HERE/'whole-before-01a16039.json')
+    changed_since_red = sorted(p for p in pins if pins[p] != red_freeze['pins'][p])
+    assert {p for p in changed_since_red if not p.startswith('docs/')} == set(candidate['paths'])
+    assert {p for p in changed_since_red if p.startswith('docs/')} <= {'docs/HANDOFF.md','docs/spec/readme-answers.md','docs/spec/decision-quality-requirements-2026-10-19.md'}
+    assert pins['tests/architecture/test_tripwires.py'] == red_freeze['pins']['tests/architecture/test_tripwires.py']
+    previous_pins = load_json(CONFIG/'whole-before-01a16039.json')['pins']
+    prior_audit_path = CONFIG/'whole-independent-completed-audit-01a16039-v1.json'
+    assert sha(prior_audit_path) == '373b157bb2908c6f5e2f54e48ac6b090208ddf377e4f958e9f6f6def7196718e'
+    prior_audit = load_json(prior_audit_path)
+    assert prior_audit['acceptance_eligible'] and all(sha(PRIOR/p) == v for p,v in prior_audit['raw_pins'].items())
+    case_expectations = {'tests/unit/ctl/test_native_guard_policy_binding.py':60,'tests/unit/ctl/test_native_risk_policy_binding.py':38,'tests/unit/ctl/test_paper_fee_wiring.py':28,'tests/unit/ctl/test_native_risk_config_source.py':35,'tests/unit/ctl/test_stage_a_wiring.py':47}
+    cases = {p:count_cases(ROOT/p) for p in case_expectations}
+    assert all(value == (case_expectations[p],[]) for p,value in cases.items())
+    assert sum(n for n,_ in cases.values()) == 208 and 24109+60 == 24169

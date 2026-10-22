@@ -954,3 +954,22 @@ def test_no_trade_is_decision_metadata_never_calibration_prediction() -> None:
     assert "NON_PREDICTION_LABEL" in result.labels[0].flags
     assert "ORPHAN_LABEL" not in result.labels[0].flags
     assert count(result, "raw_lines_by_kind", "DECISION") == 1
+
+
+@pytest.mark.parametrize(
+    ("declared", "flag"),
+    [
+        (cell(horizon=900), "UNSUPPORTED_FORECAST_HORIZON"),
+        (cell(target=2), "UNSUPPORTED_TARGET_VERSION"),
+    ],
+)
+def test_known_cell_scope_flags_survive_ambiguous_prediction(
+    declared: ScoreCell, flag: str
+) -> None:
+    pack, records = source_records()
+    conflict = records[2].model_copy(update={"account_id": OTHER_ACCOUNT})
+    obs = audit((*records, conflict), (pack,), declared=declared).observations[0]
+    assert "AMBIGUOUS_PREDICTION" in obs.flags
+    assert flag in obs.flags
+    assert {"TIMING_UNQUALIFIED", "CLI_MAJOR_UNQUALIFIED"} <= set(obs.flags)
+    assert obs.facts == ()

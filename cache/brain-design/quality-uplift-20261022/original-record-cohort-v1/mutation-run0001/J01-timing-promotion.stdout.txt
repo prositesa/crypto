@@ -1,0 +1,18 @@
+SOURCE_PROOF {"path": "/tmp/J01-timing-promotion/src/trader_domain/brain_calibration_cohort.py", "sha256": "a7804b9f738ce2eefe78fc9aab6e3180cf6a491a55a1b698eea857c1e679d8a9"}
+F                                                                        [100%]
+=================================== FAILURES ===================================
+____ test_every_original_time_axis_is_unqualified_even_aligned_and_aftercut ____
+
+    def test_every_original_time_axis_is_unqualified_even_aligned_and_aftercut() -> None:
+        pack, records = source_records()
+        cutoff = AT + 3
+        result = audit(records, (pack,), cutoff=cutoff)
+        obs = result.observations[0]
+>       assert "TIMING_UNQUALIFIED" in obs.flags
+E       AssertionError: assert 'TIMING_UNQUALIFIED' in ('AFTER_CUTOFF', 'CLI_MAJOR_UNQUALIFIED', 'LABEL_RESOLVED', 'ROLE_VISIBLE_INPUT_UNQUALIFIED')
+E        +  where ('AFTER_CUTOFF', 'CLI_MAJOR_UNQUALIFIED', 'LABEL_RESOLVED', 'ROLE_VISIBLE_INPUT_UNQUALIFIED') = _Observation(prediction_id='prd_VXNFP76YHQ1TM3KVVY0H2CRHDF', flags=('AFTER_CUTOFF', 'CLI_MAJOR_UNQUALIFIED', 'LABEL_RE... flags=('AFTER_CUTOFF',)),), pack_variant_hashes=('d6cbdbf78b366f16d62831016813e1eedb58bb73c7093d1a9e6db09861946021',)).flags
+
+tests/unit/brain/test_calibration_cohort.py:647: AssertionError
+=========================== short test summary info ============================
+FAILED ../../control::test_every_original_time_axis_is_unqualified_even_aligned_and_aftercut
+1 failed in 0.69s

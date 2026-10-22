@@ -257,13 +257,22 @@ def _prediction_facts(record: PredictionRecord) -> list[tuple[str, Fact]]:
     ]
 
 
+def _known_cell_flags(cell: ScoreCell) -> set[str]:
+    flags = set(_BASE)
+    if cell.target_version != TARGET_VERSION:
+        flags.add("UNSUPPORTED_TARGET_VERSION")
+    if cell.horizon_s not in (_H1, _H4):
+        flags.add("UNSUPPORTED_FORECAST_HORIZON")
+    return flags
+
+
 class _Join:
     """Ephemeral mutable work only; never retained by the frozen returned report."""
 
     __slots__ = ("call_refs", "cycle_refs", "facts", "flags", "label_refs", "pack_hashes")
 
-    def __init__(self, record: PredictionRecord, refs: tuple[_Ref, ...]) -> None:
-        self.flags = set(_BASE) | _flags(refs)
+    def __init__(self, record: PredictionRecord, refs: tuple[_Ref, ...], cell: ScoreCell) -> None:
+        self.flags = _known_cell_flags(cell) | _flags(refs)
         self.facts = _prediction_facts(record)
         self.call_refs: tuple[_Ref, ...] = ()
         self.cycle_refs: tuple[_Ref, ...] = ()
@@ -448,7 +457,7 @@ def _observation(
     if type(record) is not PredictionRecord:
         return _Observation(
             group.logical_id,
-            tuple(sorted(_BASE | _flags(group.refs) | {"AMBIGUOUS_PREDICTION"})),
+            tuple(sorted(_known_cell_flags(cell) | _flags(group.refs) | {"AMBIGUOUS_PREDICTION"})),
             (),
             group.refs,
             (),
@@ -456,7 +465,7 @@ def _observation(
             (),
             (),
         )
-    work = _Join(record, group.refs)
+    work = _Join(record, group.refs, cell)
     for field, actual, wanted in (
         ("PROVIDER", record.provider, cell.provider),
         ("MODEL", record.model_id, cell.model_id),
@@ -464,11 +473,7 @@ def _observation(
     ):
         if actual != wanted:
             work.flags.add("OTHER_CELL_" + field)
-    if cell.target_version != TARGET_VERSION:
-        work.flags.add("UNSUPPORTED_TARGET_VERSION")
-    if cell.horizon_s not in (_H1, _H4):
-        work.flags.add("UNSUPPORTED_FORECAST_HORIZON")
-    else:
+    if cell.horizon_s in (_H1, _H4):
         triplet = record.h1 if cell.horizon_s == _H1 else record.h4
         if triplet is not None:
             work.facts.append(

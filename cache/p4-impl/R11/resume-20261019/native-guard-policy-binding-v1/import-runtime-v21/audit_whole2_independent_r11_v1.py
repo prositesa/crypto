@@ -1,0 +1,208 @@
+"""Prepared independent terminal-only whole2 audit; product code is never imported."""
+from pathlib import Path
+from collections import Counter
+import hashlib
+import json
+import re
+import runpy
+import subprocess
+
+ROOT = Path('C:/Users/NSDAA/CRYPTO')
+WORK = Path(__file__).resolve().parent
+HERE = WORK.parent
+OLD = HERE.parent / 'minimum-feasibility-v1'
+CONFIG = HERE.parent / 'native-configured-binding-v1'
+RUN = ROOT / '.cache/linux-gate/R11-GUARD-BINDING/run-0002'
+PRIOR = ROOT / '.cache/linux-gate/R11-CONFIGURED-BINDING/run-0001'
+sha = lambda p: hashlib.sha256(p.read_bytes()).hexdigest()
+digest = lambda b: hashlib.sha256(b).hexdigest()
+load_json = lambda p: json.loads(p.read_text(encoding='utf-8'))
+git = lambda *a: subprocess.check_output(['git','-c','core.fsmonitor=false',*a],cwd=ROOT)
+
+
+def main():
+    output = WORK / 'whole2-independent-completed-audit-r11-v1.json'
+    assert not output.exists()
+    # Require terminal host completion before opening any gate raw or summary.
+    host_path = WORK / 'whole2-host-result.json'
+    host = load_json(host_path)
+    assert host['exit'] in (0,1) and host['raw_audits_required_before_acceptance']
+    freeze_path = WORK / 'whole2-before.json'
+    assert sha(freeze_path) == host['freeze_sha256'] == '629af01ea57081f818a6890e1a5ccbfae7dd3a7f501412e58da4ef9ce82800ed'
+    freeze = load_json(freeze_path)
+    pins, head = freeze['pins'], freeze['head']
+    assert len(pins) == 969 and len(freeze['shared_memory_pins']) == 2
+    assert head == '57f7c99cee7425ad0397b92484672bc0c7a89b58'
+    assert freeze['label'] == 'R11-GUARD-BINDING' and freeze['expected_run'] == 'run-0002'
+    assert freeze['expected_snapshot_regular_files'] == 970 and freeze['expected_passes_per_leg'] == 24169
+    assert host['all969_same2_snapshot970_hashonly_head_status_exact']
+    assert host['command'] == ['C:/Python314/python.exe','-I','scripts/linux_gate.py','gate','--label','R11-GUARD-BINDING']
+    observation_path = WORK / 'whole2-independent-preterminal-observation-v1.json'
+    assert sha(observation_path) == '3a3c64de518bd7831e110197cd7149251c5c88ffc43e8249f5bd248ea5b18c7e'
+    observation = load_json(observation_path)
+    assert observation['freeze_sha256'] == sha(freeze_path) and observation['freeze_mtime_ns'] == freeze_path.stat().st_mtime_ns
+    assert observation['source969_SAME2_inventory970_hash_only_exact_now'] and not observation['partial_raw_or_config_content_read']
+    assert observation['host_driver_sha256'] == sha(WORK/'run_whole2_root.py')
+    observer_path = HERE / 'observe_whole_guard_freeze_v18.py'
+    assert sha(observer_path) == observation['inventory_helper_sha256'] == 'd842f5b4c3f1929618dd590eb8e87e8a398bac7993f0f45069bdcbd2709de07f'
+    inventory = runpy.run_path(str(observer_path),run_name='inventory_only')['inventory']
+    extra = freeze['ignored_extra_file_pins_hash_only_no_config_content']
+    assert set(extra) == {'.claude/settings.local.json'}
+    def stable():
+        assert all(sha(ROOT/p) == v for p,v in pins.items())
+        assert all(sha(Path(p)) == v for p,v in freeze['shared_memory_pins'].items())
+        assert all(sha(ROOT/p) == v for p,v in extra.items())
+        assert inventory() == set(pins)|set(extra)
+        assert set(git('ls-files','-z').decode().split('\0')) - {''} == set(pins)
+        assert git('rev-parse','HEAD').decode().strip() == git('rev-parse','origin/main').decode().strip() == head
+        assert git('status','--porcelain').decode().strip() == ''
+    stable()
+    utility = OLD/'audit_combined_full_01a16039.py'
+    assert sha(utility) == '58fb83307bca1b3b88114d7e4a06b097da2b22f26cf7ed24c658e6edd8ed3814'
+    util = runpy.run_path(str(utility),run_name='raw_audit_utilities_only')
+    rows,count_cases,raw_failure,utc_ns = [util[n] for n in ('rows','count_cases','raw_failure','utc_ns')]
+    actual_path = WORK/'actual216-independent-completed-peer-r11-v1.json'
+    assert sha(actual_path) == freeze['actual216_peer_sha256'] == '4bc745da28c76a43b66d1b43bcce2e744e83c41d478034d3484949a6c270791e'
+    assert Path(freeze['actual216_peer_path']) == actual_path
+    actual = load_json(actual_path)
+    assert actual['actual216_pass'] and not actual['whole_or_full_R11_acceptance']
+    focus_path = WORK/'actual216-before.json'
+    assert sha(focus_path) == actual['freeze_sha256']
+    focus = load_json(focus_path)
+    focus_run = ROOT/'.cache/linux-gate/R11-GUARD-IMPORT-RUNTIME-ACTUAL216/run-0001'
+    assert all(sha(focus_run/p) == value for p,value in actual['raw_pins'].items())
+    root_actual_path = WORK/'actual216-root-completed-audit.json'
+    assert sha(root_actual_path) == freeze['actual216_root_sha256']
+    root_actual = load_json(root_actual_path)
+    assert root_actual['actual216_pass'] and not root_actual['whole_or_full_R11_acceptance']
+    focus_delta = sorted(p for p in pins if pins[p] != focus['actual_expected969_pins'].get(p))
+    assert set(pins) == set(focus['actual_expected969_pins']) and focus_delta == ['docs/HANDOFF.md']
+    candidate_path = WORK/'candidate.json'
+    assert sha(candidate_path) == 'da46278d4aff1aeeb3c5255ecf9838afcdac753c281dab37bf990b1b4c7a6591'
+    candidate = load_json(candidate_path)
+    assert all(pins[p] == r['candidate_sha256'] == sha(WORK/'source'/p) for p,r in candidate['paths'].items())
+    red_path = HERE/'whole-independent-completed-red-audit-01a16039-v20.json'
+    assert sha(red_path) == '45f054beb78a56f3f88d1710895707b699e88ba9214400dd1c90e4f380acf800'
+    red = load_json(red_path)
+    assert red['gate_verdict'] == 'RED' and not red['acceptance_eligible'] and not red['audit_findings']
+    assert all(sha(ROOT/'.cache/linux-gate/R11-GUARD-BINDING/run-0001'/p) == v for p,v in red['raw_pins'].items())
+    red_freeze = load_json(HERE/'whole-before-01a16039.json')
+    changed_since_red = sorted(p for p in pins if pins[p] != red_freeze['pins'][p])
+    assert {p for p in changed_since_red if not p.startswith('docs/')} == set(candidate['paths'])
+    assert {p for p in changed_since_red if p.startswith('docs/')} <= {'docs/HANDOFF.md','docs/spec/readme-answers.md','docs/spec/decision-quality-requirements-2026-10-19.md'}
+    assert pins['tests/architecture/test_tripwires.py'] == red_freeze['pins']['tests/architecture/test_tripwires.py']
+    previous_pins = load_json(CONFIG/'whole-before-01a16039.json')['pins']
+    prior_audit_path = CONFIG/'whole-independent-completed-audit-01a16039-v1.json'
+    assert sha(prior_audit_path) == '373b157bb2908c6f5e2f54e48ac6b090208ddf377e4f958e9f6f6def7196718e'
+    prior_audit = load_json(prior_audit_path)
+    assert prior_audit['acceptance_eligible'] and all(sha(PRIOR/p) == v for p,v in prior_audit['raw_pins'].items())
+    case_expectations = {'tests/unit/ctl/test_native_guard_policy_binding.py':60,'tests/unit/ctl/test_native_risk_policy_binding.py':38,'tests/unit/ctl/test_paper_fee_wiring.py':28,'tests/unit/ctl/test_native_risk_config_source.py':35,'tests/unit/ctl/test_stage_a_wiring.py':47}
+    cases = {p:count_cases(ROOT/p) for p in case_expectations}
+    assert all(value == (case_expectations[p],[]) for p,value in cases.items())
+    assert sum(n for n,_ in cases.values()) == 208 and 24109+60 == 24169
+    summary = json.loads((RUN / 'summary.json').read_text())
+    assert summary['label'] == 'R11-GUARD-BINDING' and summary['run'] == 'run-0002' and summary['head'] == head
+    prior_summary = json.loads((PRIOR / 'summary.json').read_text())
+    assert summary['image'] == prior_summary['image'] and summary['image']['id'] == freeze['image'] == 'sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba'
+    assert summary['locks'] == prior_summary['locks'] == {p: pins[p] for p in summary['locks']}
+    ledger_path = ROOT / 'scripts/linux_ledger.json'
+    ledger_bytes, ledger = ledger_path.read_bytes(), json.loads(ledger_path.read_text())
+    assert digest(ledger_bytes) == pins['scripts/linux_ledger.json'] == previous_pins['scripts/linux_ledger.json'] == summary['ledger_sha256'] == '0e2b85488931d7e807baaccea0b5aee5a41385072fa241c0f6e15efbd2ef59aa'
+    assert summary['baseline_sha256'] == prior_summary['baseline_sha256'] and pins['scripts/linux_gate.py'] == previous_pins['scripts/linux_gate.py']
+    assert ledger_bytes.replace(b'\r\n', b'\n') == git('show', head + ':scripts/linux_ledger.json')
+    assert set(summary['containers']) == {'tools', 'pytest-A', 'pytest-B'}
+    install = '===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work'
+    raw_pins, texts, reports, chronology = {}, {}, {}, {}
+    findings = []
+    def need(condition, message, detail=None):
+        if not condition:
+            findings.append({'check': message, 'detail': detail})
+    for name in ('tools', 'pytest-A', 'pytest-B'):
+        path = RUN / (name + '.log')
+        text = texts[name] = path.read_text(encoding='utf-8')
+        raw_pins[path.name] = sha(path)
+        markers = [json.loads(line.removeprefix('LINUX-GATE-RESULT ')) for line in text.splitlines() if line.startswith('LINUX-GATE-RESULT ')]
+        assert len(markers) == 1, 'Terminal sole raw result required:' + name
+        report = reports[name] = markers[0]
+        container = summary['containers'][name]
+        assert report['python'] == container['python'] == '3.14.8' and report['machine'] == container['machine'] == 'x86_64'
+        assert report['started_utc'] == container['started_utc'] and report['max_rss_kib'] == container['max_rss_kib']
+        assert {n: r['seconds'] for n, r in report['steps'].items()} == container['durations']
+        assert report['steps']['snapshot']['exit'] == report['steps']['install']['exit'] == 0
+        assert report['steps']['snapshot']['files'] == 970 and report['steps']['snapshot']['skipped'] == 0
+        assert [line for line in text.splitlines() if line.startswith('===== install:')] == [install]
+        chronology[name] = utc_ns(report['started_utc']) - observation['freeze_mtime_ns']
+        assert chronology[name] > 0
+    tools = reports['tools']['steps']
+    assert set(tools) == {'snapshot', 'install', 'ruff-check', 'ruff-format', 'mypy', 'lint-imports', 'lock-verify'}
+    need(all(r['exit'] == 0 for n, r in tools.items() if n != 'mypy'), 'all ordinary non-mypy whole static tools pass')
+    assert [line for line in texts['tools'].splitlines() if line.startswith('===== ') and line not in {'===== snapshot', install}] == ['===== ruff-check: ruff check .', '===== ruff-format: ruff format --check .', '===== mypy: mypy --strict', '===== lint-imports: lint-imports --cache-dir .cache/import-linter-linux', '===== lock-verify: python -I scripts/lock.py verify']
+    expected_mypy = Counter({(r['file'], r['code'], r['message']): r['count'] for r in ledger['mypy']})
+    actual_mypy = Counter()
+    for error in tools['mypy']['errors']:
+        matches = [k for k in expected_mypy if error['file'] == k[0] and error['code'] == k[1] and error['message'].startswith(k[2])]
+        need(len(matches) == 1, 'unique known mypy diagnostic', error)
+        if len(matches) == 1:
+            actual_mypy[matches[0]] += 1
+    need(tools['mypy']['exit'] == 1 and actual_mypy == expected_mypy and sum(actual_mypy.values()) == 6, 'exact6 original mypy diagnostics')
+    pattern = re.compile(r'^(.+?):(\d+): error: (.+)  \[([^\]]+)\]$')
+    raw_mypy = Counter((m[1], int(m[2]), m[4], m[3]) for line in texts['tools'].splitlines() if (m := pattern.fullmatch(line)))
+    assert raw_mypy == Counter((r['file'], r['line'], r['code'], r['message']) for r in tools['mypy']['errors'])
+    skips = {r['reason']: r['ceiling'] for r in ledger['skips']}
+    assert sum(skips.values()) == 115
+    per_leg, all_failures = {}, []
+    expected_counts = {'collect': 3, 'failed': 5, 'passed': 24169, 'skipped': 115}
+    for leg in ('A', 'B'):
+        name = 'pytest-' + leg
+        assert set(reports[name]['steps']) == {'snapshot', 'install', name}
+        step, report = reports[name]['steps'][name], reports[name]['steps'][name]['report']
+        command = f'===== {name}: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-{name}.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q'
+        assert [line for line in texts[name].splitlines() if line.startswith('===== ' + name + ':')] == [command]
+        need(step['exit'] == report['exit_status'] == 1 and report['outcomes'] == summary['counts'][name] == expected_counts, 'full24169 plus exact known ledger totals:' + name, report['outcomes'])
+        need(report['deselected'] == 0 and report['skips'] == skips, 'zero deselect/exact115 skip reasons:' + name)
+        expected_failures = {(r['id'], r['kind']): r['fingerprint'] for r in ledger['pytest'] if r['leg'] == leg}
+        actual = {(r['id'], r['kind']): r['fingerprint'] for r in report['failures']}
+        need(len(report['failures']) == len(actual) == 8 and actual == expected_failures, 'all8 original failure IDs/fingerprints exact:' + name)
+        reconstructed = []
+        for failure in report['failures']:
+            full = raw_failure(texts[name], failure)
+            fingerprint = digest('\n'.join(full).encode('utf-8', errors='backslashreplace'))
+            assert fingerprint == failure['fingerprint'] and [line[:400] for line in full[:80]] == failure['lines']
+            reconstructed.append({'id': failure['id'], 'kind': failure['kind'], 'fingerprint': fingerprint, 'full_E_lines': full})
+            all_failures.append({**failure, 'leg': leg})
+        need('24169 passed' in texts[name] and '115 skipped' in texts[name] and '3 errors' in texts[name], 'raw terminal expected totals:' + name)
+        need(not any(r['id'].split('::')[0] in cases for r in report['failures']), 'new/retained five module cases not concealed by failure:' + name)
+        per_leg[leg] = {'outcomes': report['outcomes'], 'skips': report['skips'], 'deselected': report['deselected'], 'command': command, 'full_raw_failure_reconstructions': reconstructed}
+    observed = json.loads((RUN / 'observed-ledger.json').read_text())
+    failures = json.loads((RUN / 'failures.json').read_text())
+    for doc in (observed, failures):
+        assert doc['head'] == head and doc['label'] == freeze['label'] and doc['run'] == 'run-0002'
+    for name, keys in (('pytest', ('id', 'kind', 'leg')), ('mypy', ('file', 'code', 'message')), ('skips', ('reason',))):
+        need(rows(observed[name], keys) == rows(ledger[name], keys), 'complete observed original ledger exact:' + name)
+    assert rows(failures['failures'], ('id', 'kind', 'leg')) == rows(all_failures, ('id', 'kind', 'leg'))
+    for p in ('summary.json', 'observed-ledger.json', 'failures.json'):
+        raw_pins[p] = sha(RUN / p)
+    # No pure domain/preview serializer changed since accepted configured whole.
+    assert all(pins[p] == value for p, value in previous_pins.items() if p.startswith('src/trader_domain/'))
+    assert pins['src/trader/risk/engine.py'] == previous_pins['src/trader/risk/engine.py']
+    compatibility_path = OLD / 'original-compat-after-minimum-linux-run0001.json'
+    assert sha(compatibility_path) == 'b8ee5b5e6f376d6f91219f4ba9492d40d4d7985239df7566f9b6deb09840cde3'
+    assert sha(OLD / 'compat-root-audit-run0001.json') == '75231e50f489b0a0aa318970a6eaf18dc6cc3232389fdafa6a48622c1373b932'
+    compatibility_root = json.loads((OLD / 'compat-root-audit-run0001.json').read_text())
+    assert all(sha(ROOT / '.cache/linux-gate/R11-MINIMUM-COMPAT/run-0001' / p) == value for p, value in compatibility_root['raw_pins'].items())
+    manifest_dir = HERE.parent / 'fee-model-v1/original-compat-b9cfb943'
+    assert sha(manifest_dir / 'manifest.json') == '43d5c527421688ef574f4cd5cb31051d645305ff5a458a198e4317ed7525af8a'
+    manifest = json.loads((manifest_dir / 'manifest.json').read_text())
+    assert len(manifest['files']) == 68 and len(manifest['contexts']) == 8
+    assert all(sha(manifest_dir / p) == r['sha256'] and (manifest_dir / p).stat().st_size == r['bytes'] for p, r in manifest['files'].items())
+    stable()
+    assert observation['freeze_mtime_ns'] == freeze_path.stat().st_mtime_ns
+    assert sha(freeze_path) == '629af01ea57081f818a6890e1a5ccbfae7dd3a7f501412e58da4ef9ce82800ed'
+    acceptance = summary['verdict'] == 'GREEN' and not summary['findings'] and host['exit'] == 0 and not findings
+    result = {'schema':'same-r11-runtime-binding-independent-whole2-completed-audit-v1','reviewer':'/root/r11_feasibility','head_origin':head,'source969_SAME2_inventory970_hash_only_exact_before_after':True,'freeze_sha256':sha(freeze_path),'observation_sha256':sha(observation_path),'host_receipt_sha256':sha(host_path),'actual216_peer_sha256':sha(actual_path),'candidate21_sha256':sha(candidate_path),'prior_whole_RED_preserved_sha256':sha(red_path),'focus_to_whole_delta':focus_delta,'changed_since_old_whole_RED':changed_since_red,'raw_pins':raw_pins,'pytest':per_leg,'tools':tools,'actual_five_module_AST_case_counts':cases,'software_pre_snapshot_UTC_minus_independent_freeze_mtime_ns':chronology,'chronology_boundary':'Same-host software UTC/freeze mtime only, no daemon attestation; one metadata observation read no partial raw or ignored config contents.','original_failure8_mypy6_skips115_ledger_or_baseline_waiver':False,'ledger_sha256':digest(ledger_bytes),'original68_baseline_receipts_retained_no_rerun':True,'gate_verdict':summary['verdict'],'gate_findings':summary['findings'],'audit_findings':findings,'acceptance_eligible':acceptance,'scope':'Only original native guard runtime metadata/import-purity component. Full R11/ENTRY/quality/vault/mail/durable/economic completion remains separate.','auditor_sha256':sha(Path(__file__))}
+    output.write_text(json.dumps(result,indent=2)+'\n',encoding='utf-8',newline='\n')
+    print(json.dumps({'receipt':str(output),'sha256':sha(output),'acceptance_eligible':acceptance,'gate_verdict':summary['verdict'],'audit_findings':findings}))
+
+
+if __name__ == '__main__':
+    main()

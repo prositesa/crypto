@@ -1,0 +1,20 @@
+SOURCE_PROOF {"path": "/tmp/J03-filter-before-conflict/src/trader_domain/brain_calibration_cohort.py", "sha256": "fd348ff3f52ac10ed51e05427fb8cf7e3474f62cd78dd408f3e8b7e3d0a83987"}
+F                                                                        [100%]
+=================================== FAILURES ===================================
+___________ test_label_kind_conflict_before_kind_and_cutoff_filters ____________
+
+    def test_label_kind_conflict_before_kind_and_cutoff_filters() -> None:
+        pack, records = source_records()
+        label = cast("OutcomeLabelRecord", records[3])
+        clash = barrier(label).model_copy(update={"at_utc_ns": AT + 1000})
+        assert clash.label_id == label.label_id
+        result = audit((*records, clash), (pack,), cutoff=AT + 100)
+        obs = result.observations[0]
+>       assert "AMBIGUOUS_LABEL" in obs.flags
+E       AssertionError: assert 'AMBIGUOUS_LABEL' in ('CLI_MAJOR_UNQUALIFIED', 'LABEL_RESOLVED', 'ROLE_VISIBLE_INPUT_UNQUALIFIED', 'TIMING_UNQUALIFIED')
+E        +  where ('CLI_MAJOR_UNQUALIFIED', 'LABEL_RESOLVED', 'ROLE_VISIBLE_INPUT_UNQUALIFIED', 'TIMING_UNQUALIFIED') = _Observation(prediction_id='prd_VXNFP76YHQ1TM3KVVY0H2CRHDF', flags=('CLI_MAJOR_UNQUALIFIED', 'LABEL_RESOLVED', 'ROLE_V...00800000000004, flags=()),), pack_variant_hashes=('d6cbdbf78b366f16d62831016813e1eedb58bb73c7093d1a9e6db09861946021',)).flags
+
+tests/unit/brain/test_calibration_cohort.py:557: AssertionError
+=========================== short test summary info ============================
+FAILED ../../control::test_label_kind_conflict_before_kind_and_cutoff_filters
+1 failed in 0.69s

@@ -1,0 +1,36 @@
+SOURCE_PROOF {"path": "/tmp/J11-uniform-missing-clim/src/trader_domain/brain_calibration_cohort.py", "sha256": "26444627234b7abe6d6ad2fb4aa223deb3b61de62e26a2482c9e72420e835893"}
+F                                                                        [100%]
+=================================== FAILURES ===================================
+_____ test_missing_climatology_never_gets_uniform_or_current_data[missing] _____
+
+case = 'missing'
+
+    @pytest.mark.parametrize("case", ["missing", "wrong-market", "missing-stats"])
+    def test_missing_climatology_never_gets_uniform_or_current_data(case: str) -> None:
+        packs: tuple[EvidencePack, ...]
+        if case == "missing-stats":
+            pack = evidence_pack(
+                symbol_facts(with_stats=False), symbol_facts("ETHUSDT", "2500", with_stats=False)
+            )
+            pack, records = source_records(pack)
+            packs = (pack,)
+            expected = "MISSING_CLIMATOLOGY"
+        else:
+            pack, records = source_records()
+            packs = (
+                ()
+                if case == "missing"
+                else (EvidencePack.seal(as_of_exch_ms=AS_OF_MS + 1, symbols=pack.symbols),)
+            )
+            expected = "MISSING_PACK"
+        obs = audit(records, packs).observations[0]
+        assert expected in obs.flags
+>       assert "climatology_counts" not in dict(obs.facts)
+E       AssertionError: assert 'climatology_counts' not in {'account_id': 'acc_01JABCDEFGHJKMNPQRSTVWXYZ0', 'as_of_exch_ms': 1792000800000, 'boundary_exch_ms': 1792000800000, 'call_at_utc_ns': 1792000800000000002, ...}
+E        +  where {'account_id': 'acc_01JABCDEFGHJKMNPQRSTVWXYZ0', 'as_of_exch_ms': 1792000800000, 'boundary_exch_ms': 1792000800000, 'call_at_utc_ns': 1792000800000000002, ...} = dict((('account_id', 'acc_01JABCDEFGHJKMNPQRSTVWXYZ0'), ('as_of_exch_ms', 1792000800000), ('boundary_exch_ms', 1792000800000), ('call_at_utc_ns', 1792000800000000002), ('call_attempt', 0), ('call_received_utc_ns', 1792000800000000001), ...))
+E        +    where (('account_id', 'acc_01JABCDEFGHJKMNPQRSTVWXYZ0'), ('as_of_exch_ms', 1792000800000), ('boundary_exch_ms', 1792000800000), ('call_at_utc_ns', 1792000800000000002), ('call_attempt', 0), ('call_received_utc_ns', 1792000800000000001), ...) = _Observation(prediction_id='prd_VXNFP76YHQ1TM3KVVY0H2CRHDF', flags=('CLI_MAJOR_UNQUALIFIED', 'LABEL_RESOLVED', 'MISSIN...01865d162120e66487bced99d7a', kind='OUTCOME_LABEL', at_utc_ns=1792000800000000004, flags=()),), pack_variant_hashes=()).facts
+
+tests/unit/brain/test_calibration_cohort.py:379: AssertionError
+=========================== short test summary info ============================
+FAILED ../../control::test_missing_climatology_never_gets_uniform_or_current_data[missing]
+1 failed in 0.62s

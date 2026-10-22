@@ -18,7 +18,7 @@ pins={p.relative_to(source).as_posix():hashlib.sha256(p.read_bytes()).hexdigest(
 (folder/'pins.json').write_text(json.dumps(pins,indent=2)+'\n')
 inner=(here/'run_inner.py').read_text()
 if sys.argv[1:]==['--guards-red']:
-    inner=inner.replace("'tests/unit/brain/test_calibration_cohort.py'],plugins=","'tests/unit/brain/test_calibration_cohort.py','-k','foreign_type_hash'],plugins=")
+    inner=inner.replace("'tests/unit/brain/test_calibration_cohort.py'],plugins=","'tests/unit/brain/test_calibration_cohort.py','-k','known_cell_scope_flags_survive_ambiguous_prediction'],plugins=")
 arm64=sys.argv[1:]==['--arm64']
 if arm64:inner=inner.replace("platform.machine()=='x86_64'","platform.machine()=='aarch64'")
 (folder/'run_inner.py').write_text(inner)

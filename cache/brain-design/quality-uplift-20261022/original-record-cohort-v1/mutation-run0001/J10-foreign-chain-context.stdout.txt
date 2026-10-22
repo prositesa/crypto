@@ -1,0 +1,48 @@
+SOURCE_PROOF {"path": "/tmp/J10-foreign-chain-context/src/trader_domain/brain_calibration_cohort.py", "sha256": "1a587492941bf0a594a09e544d16ae8fbea57d5ef8c7e106b2ae39d9fe839dba"}
+F                                                                        [100%]
+=================================== FAILURES ===================================
+____ test_full_chain_refused_before_any_cutoff_salvage[malformed-aftercut] _____
+
+case = 'malformed-aftercut'
+
+    @pytest.mark.parametrize(
+        "case", ["noncanonical", "broken-link", "wrong-order", "malformed-aftercut"]
+    )
+    def test_full_chain_refused_before_any_cutoff_salvage(case: str) -> None:
+        pack, records = source_records()
+        lines, head = chained(records)
+        if case == "noncanonical":
+            lines = (lines[0] + b" ", *lines[1:])
+        elif case == "broken-link":
+            lines = (lines[0], *lines[2:])
+        elif case == "wrong-order":
+            lines = (lines[1], lines[0], *lines[2:])
+        else:
+            lines = (*lines[:3], CANARY.encode())
+>       error = private_refusal(
+            lambda: reduce_original_calibration_records(
+                lines, (pack,), expected_head_sha256=head, cell=cell(), cutoff_utc_ns=0
+            ),
+            "CHAIN",
+        )
+
+tests/unit/brain/test_calibration_cohort.py:708: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+action = <function test_full_chain_refused_before_any_cutoff_salvage.<locals>.<lambda> at 0x7755167c5640>
+code = 'CHAIN'
+
+    def private_refusal(action: Callable[[], object], code: str) -> CohortContractError:
+        with pytest.raises(CohortContractError) as caught:
+            action()
+        error = caught.value
+        assert error.code == code
+        assert str(error) == "cohort audit refused: " + code
+>       assert error.__context__ is None
+E       AssertionError: assert ChainError('line 3: NOT_JSON: not JSON: JSONDecodeError') is None
+E        +  where ChainError('line 3: NOT_JSON: not JSON: JSONDecodeError') = CohortContractError('cohort audit refused: CHAIN').__context__
+
+tests/unit/brain/test_calibration_cohort.py:223: AssertionError
+=========================== short test summary info ============================
+FAILED ../../control::test_full_chain_refused_before_any_cutoff_salvage[malformed-aftercut]
+1 failed in 0.64s

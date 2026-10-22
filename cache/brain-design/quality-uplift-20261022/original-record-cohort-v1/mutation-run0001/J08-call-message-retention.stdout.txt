@@ -1,0 +1,36 @@
+SOURCE_PROOF {"path": "/tmp/J08-call-message-retention/src/trader_domain/brain_calibration_cohort.py", "sha256": "16ac15e9bc211e46bf46348a5299f526879157b0370b408ad656475fff5e63d6"}
+F                                                                        [100%]
+=================================== FAILURES ===================================
+____________ test_report_never_retains_call_output_or_check_message ____________
+
+    def test_report_never_retains_call_output_or_check_message() -> None:
+        pack, records = source_records()
+        call = cast("AiCallRecord", records[1])
+        changed = call.model_copy(
+            update={
+                "result": call.result.model_copy(
+                    update={
+                        "output_json": CANARY,
+                        "output_sha256": hashlib.sha256(CANARY.encode()).hexdigest(),
+                    }
+                ),
+                "check": CheckStatus.ABSTAIN,
+                "check_reason": BrainReason.INVALID_OUTPUT,
+                "check_message": CANARY,
+            }
+        )
+        result = audit((records[0], changed, *records[2:]), (pack,))
+        assert "CALL_NOT_PARSED_DECISION" in result.observations[0].flags
+>       assert CANARY not in repr(result)
+E       assert 'PUBLIC_SYNT...ARY_01a16039' not in "CohortAudit..., count=1)))"
+E         
+E         'PUBLIC_SYNTHETIC_COHORT_CANARY_01a16039' is contained here:
+E         ?           ^^^
+E           essage', 'PUBLIC_SYNTHETIC_COHORT_CANARY_01a16039'), ('cli_version', '2.1.292'), ('cycle_id', 'cyc_FKMEK42F3KGJT9RWC5GW9T5YKC'), ('outcome', 'OK'), ('provider', 'claude_cli'), ('role', 'FORECASTER')), refs=(_Ref(position=1, record_hash='47a3baf68e946d84da00edc3909e54953763a1daa36eac3b39ead270db5d1b30', kind='AI_CALL', at_utc_ns=1792000800000000002, flags=()),)),), labels=(_Diagnostic(logical_id='lbl_7BF25B2DWXY5WKJV5AKY7DRHQ8', flags=(), facts=(('recorded_variants', ((('at_utc_ns', 179200080000...
+E         
+E         ...Full output truncated (2 lines hidden), use '-vv' to show
+
+tests/unit/brain/test_calibration_cohort.py:805: AssertionError
+=========================== short test summary info ============================
+FAILED ../../control::test_report_never_retains_call_output_or_check_message
+1 failed in 0.65s

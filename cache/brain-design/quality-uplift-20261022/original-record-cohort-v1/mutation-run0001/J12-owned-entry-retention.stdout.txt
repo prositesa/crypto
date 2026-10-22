@@ -1,0 +1,54 @@
+SOURCE_PROOF {"path": "/tmp/J12-owned-entry-retention/src/trader_domain/brain_calibration_cohort.py", "sha256": "2828d90774a017afd995fbb1d73739509e20aeb73bb9247f7412ae31c2ddb235"}
+F                                                                        [100%]
+=================================== FAILURES ===================================
+________________ test_expected_head_and_empty_genesis_contract _________________
+
+    def test_expected_head_and_empty_genesis_contract() -> None:
+        pack, records = source_records()
+        lines, _ = chained(records)
+>       private_refusal(
+            lambda: reduce_original_calibration_records(
+                lines, (pack,), expected_head_sha256=GENESIS_HASH, cell=cell(), cutoff_utc_ns=0
+            ),
+            "HEAD",
+        )
+
+tests/unit/brain/test_calibration_cohort.py:721: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+action = <function test_expected_head_and_empty_genesis_contract.<locals>.<lambda> at 0x7d6c767f5590>
+code = 'HEAD'
+
+    def private_refusal(action: Callable[[], object], code: str) -> CohortContractError:
+        with pytest.raises(CohortContractError) as caught:
+            action()
+        error = caught.value
+        assert error.code == code
+        assert str(error) == "cohort audit refused: " + code
+        assert error.__context__ is None
+        assert error.__cause__ is None
+        assert CANARY not in "".join(traceback.format_exception(error))
+        tb, found = error.__traceback__, False
+        while tb is not None:
+            if tb.tb_frame.f_code.co_filename == cohort.__file__:
+                found = True
+                local = tb.tb_frame.f_locals
+                for name in (
+                    "lines",
+                    "packs",
+                    "expected_head_sha256",
+                    "cell",
+                    "cutoff_utc_ns",
+                    "entries",
+                    "held_cell",
+                    "cutoff",
+                    "head",
+                    "error",
+                ):
+>                   assert name not in local or local[name] is None
+E                   AssertionError: assert ('entries' not in {'result': None, 'entries': (JournalEntry(prev_hash='0000000000000000000000000000000000000000000000000000000000000000'...20e66487bced99d7a')), 'held_cell': None, 'cutoff': None, 'head': None, 'code': 'HEAD', 'position': None, 'fault': None} or (JournalEntry(prev_hash='0000000000000000000000000000000000000000000000000000000000000000', record=CycleStartedRecord(... end_ms=1792004460000), barrier=None), record_hash='d705c8409c19bc4a51f21b0eb5c6ad3ddd44b01865d162120e66487bced99d7a')) is None)
+
+tests/unit/brain/test_calibration_cohort.py:243: AssertionError
+=========================== short test summary info ============================
+FAILED ../../control::test_expected_head_and_empty_genesis_contract - Asserti...
+1 failed in 0.61s

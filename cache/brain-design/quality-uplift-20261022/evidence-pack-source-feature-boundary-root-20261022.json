@@ -1,0 +1,55 @@
+{
+  "status": "READ_ONLY_TOP_DOWN_INTEGRATION_BOUNDARY_NO_SCHEMA_OR_LIMIT_CHANGE",
+  "source_pins": {
+    "src/trader_domain/brain_pack.py": "134ce826b0d79f2e228fbdea227ab2bc8ecf7e926a7ce00bd02d2169c1690d92",
+    "src/trader_domain/brain_context.py": "e2c231d866113e03e0abab1b3c6520bb2ff8cb83abd5073171145903d781d8af",
+    "src/trader_domain/brain_grounding.py": "d1c1331361f5d56e654429ba7f266d5ff88d91fbad19227db63f900863130e2d"
+  },
+  "source_AST_fields": {
+    "FundingSection": [
+      "rate",
+      "next_funding_ms"
+    ],
+    "SymbolFacts": [
+      "symbol",
+      "family",
+      "venue",
+      "session",
+      "book",
+      "mark",
+      "funding",
+      "quality",
+      "bars",
+      "stats",
+      "regime"
+    ],
+    "EvidencePack": [
+      "schema_id",
+      "as_of_exch_ms",
+      "pack_ref",
+      "symbols",
+      "account",
+      "self_review",
+      "sections"
+    ]
+  },
+  "observed": [
+    "brain.pack.v1 is closed typed/capped: at most8symbols/64KiB/200bars per timeframe; existing symbol2..32 uppercaseASCII, sectionids40; fullpackselfreviewcap2KiB and MARKET hash excludes per-brainSelfReview.",
+    "FundingSection carries currentrate+nextfundingtime only, existing MAX_FUNDING_RATE=Decimal(1). History-only signedDecimal observation suchas1.25 is not a permission to widen/cap/normalize this B2 bound or to call settlement history currentprediction.",
+    "New fundinghistory request/row/page is an acquisition foundation with64charsymbol nativevalidation and up to1000explicitrequested rows. Neither its domain nor decoded public data gives native knowledge/current-time authority or B2 representability. No raw history dump into the capped prompt.",
+    "Actualcanonical grounding/context now exist with139focusedPASS, but production B6/B7/B8 promptowner/journal/CallBudget/ProviderBook remain absent per accepted integrationproposal. Pure contracts do not prove model delivery or trading-quality gain.",
+    "Raw free text from exchange/news is excluded by current EvidencePack contract. Current SymbolFacts fields contain no separate orderflow/open-interest/macro/news feature schema. Those require deliberate typed/source-grounded/versioned feature design and replay, rather than ad-hoc unknown fields."
+  ],
+  "next": [
+    "Complete nativequality architecture gate first; retain nativeUTC consumer refusal and exact old product limits.",
+    "For funding integration prove original source semantics, knowledge/exchange-time chronology and Regular/Special interpretation before compiling bounded grounded features; missing pieces remain unavailable.",
+    "For richerfeatures define typed versioned inputs with source references/availability time, role visibility and bounded payload; compare promptvariants on same as-of data when actual replay/knowledge owner exists. Do not infer measuredquality from mock/runtimecontracttests."
+  ],
+  "not_claimed": [
+    "No newfinancialrecommendation",
+    "No wire/prediction/last-settledsemantic authority",
+    "No sourcecode/schema/test/limit change",
+    "No productfeature acceptance or model call"
+  ],
+  "user_decision": false
+}

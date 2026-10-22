@@ -1,0 +1,69 @@
+--- preserved-arm-single
++++ scope-stage-diagnostic
+@@ -8,6 +8,7 @@
+ import shutil
+ import socket
+ import sys
++import time
+ from pathlib import Path
+ 
+ leg, architecture, cohort = sys.argv[1:]
+@@ -94,11 +95,23 @@
+                              "longrepr": None if report.passed else str(report.longrepr)})
+ 
+ 
++def _stage(name, pytest_exit=None):
++    assert name in ("PYTEST_ENTER", "PYTEST_RETURNED", "CONFIG_CHECKS_ENTER", "CONFIG_CHECKS_DONE",
++        "WRITABLE_981_HASH_ENTER", "WRITABLE_981_HASH_DONE", "READONLY_981_HASH_ENTER", "READONLY_981_HASH_DONE",
++        "XML_READ_ENTER", "XML_READ_DONE", "RESULT_BUILD_ENTER", "RESULT_BUILD_DONE", "RESULT_EMITTED")
++    print("DURATION_SCOPE_STAGE_FENCE " + json.dumps({"stage": name,
++        "tool_monotonic_ns": time.monotonic_ns(), "architecture": architecture,
++        "leg": leg, "pytest_exit": pytest_exit}, sort_keys=True), flush=True)
++
++
+ proof = Proof()
+ requested = ["--rootdir=/tmp/source", "-c", "/tmp/source/pyproject.toml", "-vv", "--tb=short",
+              "--junitxml=/tmp/report.xml", *group["selectors"]]
+ requested_before = list(requested)
++_stage("PYTEST_ENTER")
+ exit_code = int(pytest.main(requested, plugins=[proof]))
++_stage("PYTEST_RETURNED", exit_code)
++_stage("CONFIG_CHECKS_ENTER")
+ conftest = sys.modules.get("tests.conftest")
+ assert conftest is not None
+ assert Path(conftest.__file__).resolve() == root / "tests/conftest.py"
+@@ -110,8 +123,14 @@
+ assert settings.default.derandomize is True and settings.default.database is None
+ assert proof.pytest_config["rootpath"] == str(root)
+ assert proof.pytest_config["inipath"] == str(root / "pyproject.toml")
+-assert expected_files(root) == pins and expected_files(snapshot) == pins
++_stage("CONFIG_CHECKS_DONE")
++_stage("WRITABLE_981_HASH_ENTER")
++assert expected_files(root) == pins
++_stage("WRITABLE_981_HASH_DONE")
++_stage("READONLY_981_HASH_ENTER")
++assert expected_files(snapshot) == pins
+ assert {p.relative_to(snapshot).as_posix() for p in snapshot.rglob("*") if p.is_file()} == set(pins)
++_stage("READONLY_981_HASH_DONE")
+ calls = [row for row in proof.reports if row["when"] == "call"]
+ families = {node.split("[", 1)[0] for node in proof.ids}
+ selected_families = set(group["expected_families"])
+@@ -125,7 +144,10 @@
+ for node in proof.ids:
+     path = node.split("::", 1)[0]
+     groups[path] = groups.get(path, 0) + 1
++_stage("XML_READ_ENTER")
+ report = Path("/tmp/report.xml").read_bytes()
++_stage("XML_READ_DONE")
++_stage("RESULT_BUILD_ENTER")
+ generated = sorted(p.relative_to(root).as_posix() for p in root.rglob("*")
+                    if p.is_file() and p.relative_to(root).as_posix() not in pins)
+ result = {"leg": leg, "architecture": architecture, "cohort": cohort, "python": sys.version,
+@@ -149,5 +171,7 @@
+     "old37_clock_cases_executed": False,
+     "junit_raw_base64": base64.b64encode(report).decode("ascii"),
+     "junit_raw_sha256": hashlib.sha256(report).hexdigest()}
++_stage("RESULT_BUILD_DONE")
+ print("DURATION_ARM_COHORT_RESULT " + json.dumps(result, sort_keys=True))
++_stage("RESULT_EMITTED")
+ raise SystemExit(exit_code if exit_code else (0 if sound else 92))

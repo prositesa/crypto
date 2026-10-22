@@ -5,6 +5,7 @@ import copy
 import difflib
 import hashlib
 import json
+from collections import Counter
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -19,6 +20,7 @@ old_plan = read(HERE / "arm-single-plan-r11-v1.json")
 original_manifest_sha = "d24576138f7d85165e9d344aed57ab9717ae1b65d3eb9c60dcb47d0c7243a399"
 assert sha((HERE / "runtime-source981-pins.json").read_bytes()) == original_manifest_sha
 assert len(read(HERE / "runtime-source981-pins.json")) == 981
+source_manifest = read(HERE / "runtime-source981-pins.json")
 candidate = old_plan["candidate6_pins"]
 assert len(candidate) == 6
 for relative, expected in candidate.items():
@@ -30,10 +32,18 @@ registered_old_pins = {}
 for name in previous_names:
     packet = read(HERE / name)
     for section in ("evidence", "external_pins", "artifacts", "external_basis", "reused_complete_A_NEW43_artifact_pins"):
-        for relative, expected in packet.get(section, {}).items():
+        section_pins = packet.get(section, {})
+        if section == "evidence" and "path" in section_pins:
+            pin_path = HERE / section_pins["path"]
+            assert sha(pin_path.read_bytes()) == section_pins["sha256"]
+            section_pins = read(pin_path)
+        for relative, expected in section_pins.items():
             path = (HERE / relative).resolve()
             assert path.is_relative_to(HERE)
-            assert sha(path.read_bytes()) == expected, relative
+            if relative.startswith("runtime-source/"):
+                assert source_manifest[relative.removeprefix("runtime-source/")] == expected
+            else:
+                assert sha(path.read_bytes()) == expected, relative
             registered_old_pins[relative] = expected
 old_preserved = {"old_packets": previous, "registered_artifact_pins": registered_old_pins,
     "no_old_runner_receipt_source_changes": True, "no_new_981_runtime_hash_pass": True}
@@ -106,8 +116,10 @@ inner = replace(inner, 'assert {p.relative_to(snapshot).as_posix() for p in snap
 inner = replace(inner, 'report = Path("/tmp/report.xml").read_bytes()', '_stage("XML_READ_ENTER")\nreport = Path("/tmp/report.xml").read_bytes()\n_stage("XML_READ_DONE")\n_stage("RESULT_BUILD_ENTER")', "inner XML/result fences")
 inner = replace(inner, 'print("DURATION_ARM_COHORT_RESULT " + json.dumps(result, sort_keys=True))', '_stage("RESULT_BUILD_DONE")\nprint("DURATION_ARM_COHORT_RESULT " + json.dumps(result, sort_keys=True))\n_stage("RESULT_EMITTED")', "inner result emit fences")
 inner_path = HERE / "scope_stage_inner_linux_01a16039_v1.py"
-assert not inner_path.exists()
-inner_path.write_bytes(inner.encode())
+if inner_path.exists():
+    assert inner_path.read_bytes() == inner.encode()
+else:
+    inner_path.write_bytes(inner.encode())
 
 # Exact inverse: remove only time import/helper/fence expressions and recombine
 # the two original hash comparisons into their original short-circuit assertion.
@@ -115,8 +127,13 @@ inverse = ast.parse(inner)
 inverse.body = [node for node in inverse.body if not (isinstance(node, ast.Import) and len(node.names) == 1 and node.names[0].name == "time")
     and not (isinstance(node, ast.FunctionDef) and node.name == "_stage")
     and not (isinstance(node, ast.Expr) and isinstance(node.value, ast.Call) and isinstance(node.value.func, ast.Name) and node.value.func.id == "_stage")]
-for index, node in enumerate(inverse.body):
-    if isinstance(node, ast.Assert) and ast.dump(node.test, include_attributes=False) == "Compare(left=Call(func=Name(id='expected_files', ctx=Load()), args=[Name(id='root', ctx=Load())], keywords=[]), ops=[Eq()], comparators=[Name(id='pins', ctx=Load())])":
+root_comparison = ast.parse("expected_files(root) == pins", mode="eval").body
+snapshot_comparison = ast.parse("expected_files(snapshot) == pins", mode="eval").body
+for index, node in enumerate(inverse.body[:-1]):
+    following = inverse.body[index + 1]
+    if (isinstance(node, ast.Assert) and isinstance(following, ast.Assert)
+            and ast.dump(node.test, include_attributes=False) == ast.dump(root_comparison, include_attributes=False)
+            and ast.dump(following.test, include_attributes=False) == ast.dump(snapshot_comparison, include_attributes=False)):
         following = inverse.body[index + 1]
         assert isinstance(following, ast.Assert) and "snapshot" in ast.dump(following.test)
         inverse.body[index:index + 2] = [ast.Assert(test=ast.BoolOp(op=ast.And(), values=[node.test, following.test]), msg=None)]
@@ -126,7 +143,7 @@ else:
 assert ast.dump(inverse, include_attributes=False) == ast.dump(ast.parse(old_inner), include_attributes=False)
 hash_calls = lambda tree: [ast.dump(node, include_attributes=False) for node in ast.walk(tree)
     if isinstance(node, ast.Call) and isinstance(node.func, ast.Name) and node.func.id in {"expected_files", "sha"}]
-assert hash_calls(ast.parse(inner)) == hash_calls(ast.parse(old_inner))
+assert Counter(hash_calls(ast.parse(inner))) == Counter(hash_calls(ast.parse(old_inner)))
 assert len([node for node in ast.walk(ast.parse(inner)) if isinstance(node, ast.Call)
     and isinstance(node.func, ast.Attribute) and isinstance(node.func.value, ast.Name) and node.func.value.id == "pytest" and node.func.attr == "main"]) == 1
 
@@ -222,7 +239,7 @@ for name in ("write", "git", "check_actual_guard"):
 proof = {"status": "SOURCE_ONLY_SCOPE_FENCE_INNER_WHOLE_AST_INVERSE_EXACT",
     "inner_inverse": "Remove only control-tool time import, _stage function and thirteen _stage expression calls; recombine the separated original posttest two-hash assertion with original short-circuit and. Entire original inner AST exact thereafter.",
     "whole_original_inner_AST_exact_after_inverse": True,
-    "existing_expected_files_and_sha_calls_AST_sequence_exact": True,
+    "existing_expected_files_and_sha_call_AST_multiset_exact_original_order_from_inverse": True,
     "no_added_runtime_hash_pass": True, "original_pytest_main_call_AST_unchanged": True,
     "host_write_git_actual_guard_functions_AST_exact": True,
     "no_product_source_policy_config_images_5s_changes": True,
@@ -265,7 +282,10 @@ prep = {"status": "SCOPE_STAGE_TWO_ARM_COHORTS_PREPARATION_ONLY_NO_EXECUTION",
     "helper_sha256": sha(Path(__file__).read_bytes()), "imports_collection_runtime": 0}
 write(HERE / "scope-stage-harness-preparation-linux-v1.json", prep)
 for relative, expected in registered_old_pins.items():
-    assert sha((HERE / relative).read_bytes()) == expected, relative
+    if relative.startswith("runtime-source/"):
+        assert source_manifest[relative.removeprefix("runtime-source/")] == expected
+    else:
+        assert sha((HERE / relative).read_bytes()) == expected, relative
 assert sha(old_host_path.read_bytes()) == "d43f5e62aa30d2f4e0269054a80d9befa13aaff96f1b5629dc2ed3c76c99cc8e"
 assert sha(old_inner_path.read_bytes()) == "c92dbe1c48f26aad2967bd73283fe71b7d9b331c04a309a87d37418d76c9d5f1"
 print(json.dumps({"preparation_sha256": sha((HERE / "scope-stage-harness-preparation-linux-v1.json").read_bytes()),

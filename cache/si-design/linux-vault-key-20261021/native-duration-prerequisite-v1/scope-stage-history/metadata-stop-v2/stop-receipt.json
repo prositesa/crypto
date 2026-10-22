@@ -1,0 +1,9 @@
+{
+  "status": "PREPARATION_METADATA_INVERSE_STOP_NOT_EXECUTED",
+  "observed_exit": 1,
+  "error": "AssertionError: original paired posttest hash assertion not found",
+  "cause": "Python3.14 ast.dump omits an empty keywords field while the inverse checker compared against a hand-written dump including it.",
+  "correction": "Compare parsed AST templates for the consecutive existing root/snapshot comparisons, then restore original short-circuit assertion. No product, runner or test execution occurred.",
+  "preserved": ["prepare_scope_stage_harness_linux_01a16039_v1.py", "scope-stage-plan-linux-v1.json", "scope_stage_inner_linux_01a16039_v1.py"],
+  "source_or_original_runtime_modified": false
+}

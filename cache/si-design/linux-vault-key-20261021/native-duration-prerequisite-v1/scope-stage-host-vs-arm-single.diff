@@ -1,0 +1,138 @@
+--- preserved-arm-single
++++ scope-stage-diagnostic
+@@ -50,10 +50,10 @@
+ args_parser.add_argument("--root-release",type=Path,required=True)
+ args=args_parser.parse_args()
+ release=read(args.root_release)
+-assert release["status"]=="ROOT_RELEASE_DURATION_ARM_SINGLE_GLOBALS_NINE_COHORTS"
++assert release["status"]=="ROOT_RELEASE_DURATION_ARM_SCOPE_STAGE_FENCES_TWO_COHORTS"
+ for key,rel in {
+- "host_runner_sha256":"arm_single_host_r11_v1.py","inner_runner_sha256":"arm_single_inner_r11_v1.py",
+- "plan_sha256":"arm-single-plan-r11-v1.json","runtime_source981_pins_sha256":"runtime-source981-pins.json",
++ "host_runner_sha256":"scope_stage_host_linux_01a16039_v1.py","inner_runner_sha256":"scope_stage_inner_linux_01a16039_v1.py",
++ "plan_sha256":"scope-stage-plan-linux-v1.json","runtime_source981_pins_sha256":"runtime-source981-pins.json",
+  "source_static_packet_sha256":"packet.json","root_source_static_review_sha256":"source-static-completed-root-review-v1.json",
+  "independent_source_static_review_sha256":"source-static-completed-independent-peer-r11-v1.json",
+  "independent_RED_peer_sha256":"runtime-stopped-RED-independent-peer-r11-v2.json",
+@@ -63,35 +63,41 @@
+ assert actual_guard_path.is_relative_to(HERE) and sha(actual_guard_path)==release["actual_guard_sha256"]
+ actual_guard=read(actual_guard_path)
+ check_actual_guard(actual_guard)
+-# Root must close and pin the previous RED with a different execution-artifact reviewer.
+-for label in ("prior_split_root_review", "prior_split_independent_execution_review"):
++# The latest terminal RED must be dual-closed before a new diagnostic release.
++for label in ("prior_single_root_review", "prior_single_independent_execution_review"):
+  path=Path(release[label+"_path"]).resolve()
+  assert path.is_relative_to(HERE) and sha(path)==release[label+"_sha256"]
+-assert release["prior_split_author_packet_sha256"]==sha(HERE/"arm-split-runtime-completed-author-packet-r11-v1.json")=="74a0b7ebc885d7e928b2b15c45fbee3b0930813566fed12b276ea2c1d12f8217"
+-assert release["prior_split_RED_diagnosis_sha256"]==sha(HERE/"arm-split-runtime-RED-diagnosis-author-r11-v1.json")=="fc51f90103748dadaa2e6f5de87b520b346a0acd68159f0041bd70f78de8cd71"
+-plan=read(HERE/"arm-single-plan-r11-v1.json")
++assert release["prior_single_author_packet_sha256"]==sha(HERE/"arm-single-runtime-completed-author-packet-r11-v1.json")=="04cca835caee230da830f97dcc318c30a8dcef8c6e324c442c681fe9b88f70cc"
++plan=read(HERE/"scope-stage-plan-linux-v1.json")
+ expected=read(HERE/"runtime-source981-pins.json")
+ assert len(expected)==981 and pins(HERE/"runtime-source")==expected
+ assert all(sha(HERE/"candidate"/p)==sha(HERE/"frozen-candidate6"/p)==h for p,h in plan["candidate6_pins"].items())
+-def check_reused_A43():
+- reuse=plan["reused_complete_A_NEW43"]
+- assert all(sha(HERE/p)==h for p,h in reuse["artifact_pins"].items())
+- prior=read(HERE/reuse["receipt_path"])
+- assert prior["status"]=="GREEN_SELECTED_COHORT_ONLY" and prior["exit"]==0 and not prior["timed_out"]
+- assert prior["proof"]["all_selected_passed_no_skips_errors"] and prior["private_source981_pins_sha256"]==sha(HERE/"runtime-source981-pins.json")
+- assert prior["proof"]["collected_unique_nodeids"]==reuse["expected_nodeids"] and len(set(reuse["expected_nodeids"]))==43
+- return reuse["expected_nodeids"]
+-check_reused_A43()
++def check_reused46():
++ retained={}
++ for leg,reuse in plan["retained_complete46_per_leg"].items():
++  assert all(sha(HERE/p)==h for p,h in reuse["artifact_pins"].items())
++  ids=[]
++  for contribution in reuse["contributions"]:
++   prior=read(HERE/contribution["receipt_path"])
++   proof=read(HERE/contribution["proof_path"])
++   assert prior["status"]=="GREEN_SELECTED_COHORT_ONLY" and prior["exit"]==0 and not prior["timed_out"]
++   assert proof["all_selected_passed_no_skips_errors"] and prior["private_source981_pins_sha256"]==sha(HERE/"runtime-source981-pins.json")
++   assert proof["reports"]==[{"nodeid":n,"when":w,"outcome":"passed","longrepr":None} for n in proof["collected_unique_nodeids"] for w in ("setup","call","teardown")]
++   ids.extend(proof["collected_unique_nodeids"])
++  assert ids==reuse["complete_ids"] and len(ids)==len(set(ids))==46
++  retained[leg]=ids
++ return retained
++check_reused46()
+ cohorts=plan["cohorts"]
+-assert [(g["leg"],g["cohort"],g["expected_cases"]) for g in cohorts]==[("B","NEW43",43),("A","CLOCK",1),("B","CLOCK",1),("A","HYG",1),("B","HYG",1),("A","SUPPRESS",1),("B","SUPPRESS",1),("A","SCOPE",1),("B","SCOPE",1)]
++assert [(g["leg"],g["cohort"],g["expected_cases"]) for g in cohorts]==[("A","SCOPE",1),("B","SCOPE",1)]
+ assert all(g["architecture"]=="arm64" and g["hard_timeout_seconds"]==300 for g in cohorts)
+-outbase=HERE/"arm-single-runtime"/("epoch-"+str(time.time_ns()))
++outbase=HERE/"scope-stage-runtime"/("epoch-"+str(time.time_ns()))
+ outbase.mkdir(parents=True)
+ control=outbase/"control";control.mkdir()
+-for source,dest in (("arm_single_inner_r11_v1.py","run_inner.py"),("arm-single-plan-r11-v1.json","runtime-plan.json"),("runtime-source981-pins.json","runtime-source981-pins.json")):
++for source,dest in (("scope_stage_inner_linux_01a16039_v1.py","run_inner.py"),("scope-stage-plan-linux-v1.json","runtime-plan.json"),("runtime-source981-pins.json","runtime-source981-pins.json")):
+  shutil.copyfile(HERE/source,control/dest)
+ shutil.copyfile(Path(__file__),outbase/"host_runner.py")
+-write(outbase/"start.json",{"root_release_path":str(args.root_release),"root_release_sha256":sha(args.root_release),"actual_guard_path":str(actual_guard_path),"actual_guard_sha256":sha(actual_guard_path),"old_private_source981_pins_sha256":sha(HERE/"runtime-source981-pins.json"),"status":"NINE_FRESH_ARM_COHORTS_ONE_REUSED_COMPLETE_A43_SEQUENTIAL_MAXONE_NO_AMD_RERUN_NO_PARTIAL_CREDIT","cohorts":cohorts})
++write(outbase/"start.json",{"root_release_path":str(args.root_release),"root_release_sha256":sha(args.root_release),"actual_guard_path":str(actual_guard_path),"actual_guard_sha256":sha(actual_guard_path),"old_private_source981_pins_sha256":sha(HERE/"runtime-source981-pins.json"),"status":"TWO_SCOPE_ONLY_STAGE_FENCE_COHORTS_RETAIN_46EACH_SEQUENTIAL_MAXONE_NO_BASELINE_REPEAT","cohorts":cohorts})
+ print(json.dumps({"event":"START","directory":str(outbase)}),flush=True)
+ rows=[]
+ for group in cohorts:
+@@ -170,6 +176,20 @@
+   vv=[m.group(1).decode("utf-8") for m in re.finditer(rb"^(tests/[^\r\n]+?::[^\r\n]+?) PASSED(?: \[\s*\d+%\])?\r?$",stdout,re.MULTILINE)]
+  except Exception as vv_error:
+   metadata_errors.append("vv-"+type(vv_error).__name__)
++ fences=[]
++ try:
++  for line in stdout.splitlines():
++   if not line.startswith(b"DURATION_SCOPE_STAGE_FENCE "):continue
++   item=json.loads(line.split(b" ",1)[1])
++   assert type(item) is dict and set(item)=={"stage","tool_monotonic_ns","architecture","leg","pytest_exit"}
++   assert type(item["stage"]) is str and item["stage"]==plan["stage_order"][len(fences)]
++   assert type(item["tool_monotonic_ns"]) is int and item["tool_monotonic_ns"]>=0
++   assert not fences or item["tool_monotonic_ns"]>=fences[-1]["tool_monotonic_ns"]
++   assert item["architecture"]=="arm64" and item["leg"]==leg
++   assert item["pytest_exit"] is None if item["stage"]!="PYTEST_RETURNED" else type(item["pytest_exit"]) is int
++   fences.append(item)
++ except Exception as stage_error:
++  metadata_errors.append("stage-"+type(stage_error).__name__)
+  source_exact=False
+  actual_exact=False
+  try:
+@@ -178,30 +198,31 @@
+  except Exception as source_error:
+   metadata_errors.append("source-guard-"+type(source_error).__name__)
+  try:
+-  green=(code==0 and not timed_out and cleanup["owned_absence_confirmed"] and not metadata_errors and proof is not None and proof["all_selected_passed_no_skips_errors"] and proof["cohort"]==cohort and proof["leg"]==leg and vv==proof["collected_unique_nodeids"]==xml_ids and set(vv)==set(group["expected_nodeids"]) and len(vv)==len(set(vv))==group["expected_cases"] and source_exact and actual_exact)
++  green=(len(fences)==len(plan["stage_order"]) and fences[1]["pytest_exit"]==0 and code==0 and not timed_out and cleanup["owned_absence_confirmed"] and not metadata_errors and proof is not None and proof["all_selected_passed_no_skips_errors"] and proof["cohort"]==cohort and proof["leg"]==leg and vv==proof["collected_unique_nodeids"]==xml_ids and set(vv)==set(group["expected_nodeids"]) and len(vv)==len(set(vv))==group["expected_cases"] and source_exact and actual_exact)
+  except Exception as metadata_error:
+   metadata_errors.append("result-"+type(metadata_error).__name__);green=False
+- receipt={"status":"GREEN_SELECTED_COHORT_ONLY" if green else "RED_STOP_REMAINING_COHORTS","architecture":"arm64","leg":leg,"cohort":cohort,"command":command,"image":image,"exit":code,"timed_out":timed_out,"seconds":round(time.monotonic()-started,3),"proof":proof,"metadata_errors":metadata_errors,"xml_nodeids":xml_ids,"owned_absence_confirmed":cleanup["owned_absence_confirmed"],"owned_cleanup_sha256":sha(out/"owned-container-cleanup.json"),"private_source981_before_after_exact":source_exact,"actual_guard_before_after_exact":actual_exact,"actual_guard_sha256":sha(actual_guard_path),"private_source981_pins_sha256":sha(HERE/"runtime-source981-pins.json"),"successful_unique_vv_nodeids":vv,"stdout_sha256":sha(out/"stdout.txt"),"stderr_sha256":sha(out/"stderr.txt"),"old_AMD_or_ARM45_partial_credit_donated":False,"old37_or_unrelated_suites_run":False,"actual_source_or_memory_modified":False}
++ receipt={"status":"GREEN_SELECTED_COHORT_ONLY" if green else "RED_STOP_REMAINING_COHORTS","architecture":"arm64","leg":leg,"cohort":cohort,"command":command,"image":image,"exit":code,"timed_out":timed_out,"seconds":round(time.monotonic()-started,3),"proof":proof,"metadata_errors":metadata_errors,"xml_nodeids":xml_ids,"owned_absence_confirmed":cleanup["owned_absence_confirmed"],"owned_cleanup_sha256":sha(out/"owned-container-cleanup.json"),"private_source981_before_after_exact":source_exact,"actual_guard_before_after_exact":actual_exact,"actual_guard_sha256":sha(actual_guard_path),"private_source981_pins_sha256":sha(HERE/"runtime-source981-pins.json"),"successful_unique_vv_nodeids":vv,"stdout_sha256":sha(out/"stdout.txt"),"stderr_sha256":sha(out/"stderr.txt"),"old_AMD_or_ARM45_partial_credit_donated":False,"old37_or_unrelated_suites_run":False,"actual_source_or_memory_modified":False,"stage_fences":fences,"last_completed_stage":fences[-1]["stage"] if fences else None,"fences_are_control_tool_only":True,"latency_cause_proven":False}
+  write(out/"receipt.json",receipt)
+  rows.append({"directory":out.name,"receipt_sha256":sha(out/"receipt.json"),"status":receipt["status"],"exit":code,"observed_unique_vv":len(vv)})
+  print(json.dumps({"event":"COHORT_TERMINAL",**rows[-1]}),flush=True)
+  if not green:break
+-complete=len(rows)==9 and all(r["status"]=="GREEN_SELECTED_COHORT_ONLY" for r in rows)
++complete=len(rows)==2 and all(r["status"]=="GREEN_SELECTED_COHORT_ONLY" for r in rows)
+ unions={}
+ if complete:
++ retained=check_reused46()
+  for leg in ("A","B"):
+-  one=check_reused_A43() if leg=="A" else read(outbase/"arm64-B-NEW43"/"proof.json")["collected_unique_nodeids"]
+-  two=[node for label in ("CLOCK","HYG","SCOPE","SUPPRESS") for node in read(outbase/("arm64-"+leg+"-"+label)/"proof.json")["collected_unique_nodeids"]]
+-  assert not(set(one)&set(two)) and set(one)|set(two)==set(plan["original47_expected_nodeids"])
+-  unions[leg]={"new":len(one),"global":len(two),"disjoint_union":len(set(one)|set(two)),"same_original47_IDset":True}
++  fresh=read(outbase/("arm64-"+leg+"-SCOPE")/"proof.json")["collected_unique_nodeids"]
++  assert len(fresh)==1 and not set(fresh)&set(retained[leg])
++  assert set(fresh)|set(retained[leg])==set(plan["original47_expected_nodeids"])
++  unions[leg]={"old_completed_cases_retained":46,"fresh_SCOPE":1,"cross_epoch_disjoint_union":47,"single47_run":False}
+ final_source_guard=True
+ try:
+  check_actual_guard(actual_guard)
+  assert pins(HERE/"runtime-source")==expected
+- check_reused_A43()
++ check_reused46()
+ except Exception:
+  final_source_guard=False;complete=False
+ slot_free=bool(rows) and all(read(outbase/r["directory"]/"owned-container-cleanup.json")["owned_absence_confirmed"] for r in rows)
+-write(outbase/"terminal.json",{"status":"ALL_NINE_FRESH_ARM_COHORTS_GREEN_WITH_REUSED_COMPLETE_A43_DISJOINT_UNION47_PER_LEG" if complete else "RED_STOPPED","cohorts":rows,"unions":unions,"root_release_sha256":sha(args.root_release),"actual_guard_sha256":sha(actual_guard_path),"private_source981_pins_sha256":sha(HERE/"runtime-source981-pins.json"),"final_source_guard_exact":final_source_guard,"all_started_owned_names_absent_confirmed":slot_free,"cache_slot_free_claim":slot_free,"not_a_single47_run_or_four_new_47_legs":True,"AMD_rerun_or_old_ARM45_donation":False})
++write(outbase/"terminal.json",{"status":"BOTH_SCOPE_STAGE_COHORTS_GREEN_RETAINED46_PLUS1_CROSS_EPOCH47_PER_LEG" if complete else "RED_STOPPED","cohorts":rows,"unions":unions,"root_release_sha256":sha(args.root_release),"actual_guard_sha256":sha(actual_guard_path),"private_source981_pins_sha256":sha(HERE/"runtime-source981-pins.json"),"final_source_guard_exact":final_source_guard,"all_started_owned_names_absent_confirmed":slot_free,"cache_slot_free_claim":slot_free,"not_a_single47_run_or_four_new_47_legs":True,"AMD_rerun_or_old_ARM45_donation":False})
+ print(json.dumps({"event":"TERMINAL","directory":str(outbase),"complete":complete,"terminal_sha256":sha(outbase/"terminal.json")}),flush=True)
+ raise SystemExit(0 if complete else 1)

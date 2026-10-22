@@ -1,0 +1,66 @@
+{
+  "status": "SCOPE_STAGE_TWO_ARM_COHORTS_PREPARATION_ONLY_NO_EXECUTION",
+  "host": "scope_stage_host_linux_01a16039_v1.py",
+  "host_sha256": "c722e57c66ec94a455b6678f56966ff3a12c19438d8a10acf0ef11c955eb9ac8",
+  "inner": "scope_stage_inner_linux_01a16039_v1.py",
+  "inner_sha256": "6b2994d1a3fb1c1b2c07afd4d78276a049bfe97fb7fe99b85a90233f051fc051",
+  "plan": "scope-stage-plan-linux-v1.json",
+  "plan_sha256": "6375c5f84a461d52ef9078215eeba0db54d313c7c52613f91bfe412782f07f56",
+  "inverse_proof_sha256": "29198620bb2974b1c610d645e8e3a3e59556920265b04732ddc4e7b6bb495599",
+  "source981_manifest_sha256": "d24576138f7d85165e9d344aed57ab9717ae1b65d3eb9c60dcb47d0c7243a399",
+  "candidate6_pins": {
+    "src/trader_safebox/_duration.py": "44b848be6a4e517e7df5d58e7cebf8256d575af86285313f8eb63da9c7a1a092",
+    "tests/safebox/test_duration.py": "0787173860e7a9be061fed67a01439a7f5efa15468ff97553f6fa453e3233e25",
+    "tests/architecture/rules/clock.py": "03b596d45eaf1cf8d9bcef6697dacb88f657c846610a93a06cf0482c368f56a3",
+    "tests/architecture/test_tripwires.py": "483d06ebe2bd324c2e9c7196257f816d2938c5dd7683383a2b7b5b03bc2451f4",
+    "tests/unit/boundary/test_clock_rule.py": "c10d6af4731f06a73a592a2ee5834385e3938eae392a3ddd62eaad8439addd4b",
+    "pyproject.toml": "8c13bb0e612533ceccfc0bb9df58be91dec32dc5ae301157c910b943af0dca0d"
+  },
+  "only_future_selectors": {
+    "A": [
+      "tests/architecture/test_tripwires.py::test_step_1b_scope_law_holds_in_src"
+    ],
+    "B": [
+      "tests/architecture/test_tripwires.py::test_step_1b_scope_law_holds_in_src"
+    ]
+  },
+  "retained_complete_per_leg": {
+    "A": 46,
+    "B": 46
+  },
+  "old3RED_packets_preserved": {
+    "runtime-red-completed-packet-linux-01a16039.json": "604aec56895638d2f4e6e2e45bca3bdb34d43676f8185a27e1f67a700630846d",
+    "arm-split-runtime-completed-author-packet-r11-v1.json": "74a0b7ebc885d7e928b2b15c45fbee3b0930813566fed12b276ea2c1d12f8217",
+    "arm-single-runtime-completed-author-packet-r11-v1.json": "04cca835caee230da830f97dcc318c30a8dcef8c6e324c442c681fe9b88f70cc"
+  },
+  "prior_preservation_pins_sha256": "52d5f6b4fa645f1a4b35688ff5a1c3c3e4db83e46aedc46a9802f9e275dfbbb7",
+  "13_flush_fence_stages": [
+    "PYTEST_ENTER",
+    "PYTEST_RETURNED",
+    "CONFIG_CHECKS_ENTER",
+    "CONFIG_CHECKS_DONE",
+    "WRITABLE_981_HASH_ENTER",
+    "WRITABLE_981_HASH_DONE",
+    "READONLY_981_HASH_ENTER",
+    "READONLY_981_HASH_DONE",
+    "XML_READ_ENTER",
+    "XML_READ_DONE",
+    "RESULT_BUILD_ENTER",
+    "RESULT_BUILD_DONE",
+    "RESULT_EMITTED"
+  ],
+  "no_extra_runtime_source_hash_passes": true,
+  "actual_guard_HEAD_SAME2_not_read_or_frozen_here": true,
+  "harness_diff_pins": {
+    "scope-stage-host-vs-arm-single.diff": "d5b7efdf61f7bffbe8f482cb049ae0a0cea25df40d3f5c45855ac1590ce53104",
+    "scope-stage-inner-vs-arm-single.diff": "ce52469628029e30288b3a1a50e5d80947cf2986d2fd6a98886f4bff2602a338",
+    "scope-stage-plan-vs-arm-single.diff": "8a03b6476fecbef054471f49cd051f62102859e6c2571233464393e7b923752a"
+  },
+  "production_clock_or_probe_or_timeout_raise": false,
+  "full_source_config_images_product5s_hard300_unchanged": true,
+  "no47_or_AMD_or_old37_reader_kernel_frame_baseline_repeat": true,
+  "cause": "UNPROVEN; later stamps identify last observed reached boundary only",
+  "release_needed": "Root review + separate exact release/fresh actual guard required before guarded host --execute.",
+  "helper_sha256": "d300678d8bf67c4491faabba2ae85011853edbca3ac33c8345c6b0741b593b9b",
+  "imports_collection_runtime": 0
+}

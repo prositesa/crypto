@@ -1,0 +1,9 @@
+{
+  "status": "PREPARATION_METADATA_STOP_NOT_EXECUTED",
+  "observed_exit": 1,
+  "error": "FileNotFoundError for cache path ending native-duration-prerequisite-v1/path",
+  "cause": "The old first RED packet's evidence field is a pointer {path,sha256,entries}, while newer packets directly store pin maps. Initial preservation helper treated this pointer as the map.",
+  "correction": "Resolve and verify the original evidence-pins pointer before iterating. Original source981 entries are verified against the preserved manifest rather than adding another source-file hash pass. No runner or product execution occurred.",
+  "source_harness_or_old_packet_modified": false,
+  "raw_helper_preserved": "prepare_scope_stage_harness_linux_01a16039_v1.py"
+}

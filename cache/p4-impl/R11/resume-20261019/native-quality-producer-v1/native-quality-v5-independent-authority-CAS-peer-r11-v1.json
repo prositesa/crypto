@@ -1,0 +1,116 @@
+{
+  "schema": "same-r11-native-quality-v5-independent-authority-and-CAS-source-peer-v1",
+  "reviewer": "/root/r11_feasibility",
+  "bundle_sha256": "7eb45eac698fc4582e9e03f6ee01edd39ce1ecd3bb578ed501e53f13046a79ad",
+  "candidate_pins": {
+    "src/trader/admin/ctl/market_source.py": "3bb1567346b39a988756cff410fd8761ae279984f998605c770706a398040ed4",
+    "src/trader/marketdata/publisher.py": "b5a11ee88972b3f8d9d00a0ad896477784122e71362d180253a8ff22ec08ade7",
+    "src/trader/risk/market_source.py": "f1dde5dd6c60fc354cd0c8cfe7527cf36c4150abe111b01f7d25e7506799e31b",
+    "src/trader_domain/market_source.py": "47acfeeba1941e952772536406be13417e33e57f2d73fb747eabfe566668ea2c",
+    "src/trader_domain/quality_publication.py": "388ac3fc474ba047cdeb9a13c8212d1922c0de72c4dd87bb145722b2435a9ff7",
+    "tests/unit/ctl/test_native_quality_producer.py": "6685eaea99a1ef9329830604d428640cdc0d8f0ae40d1ceca5d0724b6e93bffe",
+    "tests/unit/marketdata/test_native_quality_inputs.py": "4f8d6c78fa84355d166ca951f0a3fded3a90a58fcd8e9224459bbbf479c53c7f"
+  },
+  "independent_AST_anchors": {
+    "src/trader/risk/market_source.py::OwnedMarketController._publish": {
+      "line": 453,
+      "end_line": 551,
+      "AST_sha256": "1abde762b3b94fa7db6df6ecd1cf74eeb32481c34e32204a158424022661f909"
+    },
+    "src/trader/risk/market_source.py::OwnedMarketController._close": {
+      "line": 369,
+      "end_line": 451,
+      "AST_sha256": "1f8ed54084cc92d8a7ba62ca3937a92ae1f5da6b11dec124eb8d68def3618bcc"
+    },
+    "src/trader/admin/ctl/market_source.py::BinanceMarketSource.produce_native_quality": {
+      "line": 1109,
+      "end_line": 1127,
+      "AST_sha256": "290971d8e9fda7bacdf966c26b015a007dda0e47522240ab19ce81e0313ceff9"
+    },
+    "src/trader/admin/ctl/market_source.py::BinanceMarketSource._validate_native_quality_update": {
+      "line": 1137,
+      "end_line": 1164,
+      "AST_sha256": "af6af19aeb5b14e88e94e91f0d162790cc08030d0d965655eb8f4906c28076ed"
+    },
+    "src/trader/admin/ctl/market_source.py::BinanceMarketSource._native_quality_prepared": {
+      "line": 1180,
+      "end_line": 1216,
+      "AST_sha256": "a2290b48c302a520af1eb50da10c79491649dd1cac8a21d4b2987a6a2f3d913d"
+    },
+    "src/trader/admin/ctl/market_source.py::BinanceMarketSource._run_native_quality": {
+      "line": 1218,
+      "end_line": 1255,
+      "AST_sha256": "1095532e2c0c329393207b1ef995aa352b52272c0393b3ed2ecf91797ce3428d"
+    },
+    "src/trader/admin/ctl/market_source.py::BinanceMarketSource._complete_native_quality": {
+      "line": 1166,
+      "end_line": 1178,
+      "AST_sha256": "00270d7f8a706ba35429f2a0d2f934ca0ba555189fc257e98a71d8bc453c3335"
+    },
+    "src/trader/admin/ctl/market_source.py::BinanceMarketSource._source_abort": {
+      "line": 851,
+      "end_line": 856,
+      "AST_sha256": "0502c4dfac8dffc7f220bd29d846b54a494651b65c52804d88eaf3cbee6e3fe1"
+    },
+    "src/trader_domain/market_source.py::_SourceOperations": {
+      "line": 577,
+      "end_line": 724,
+      "AST_sha256": "f9244e40895fe6a1df49c3400cc234533b743c2831dce9b5212a0598dbaee860"
+    },
+    "src/trader/marketdata/publisher.py::VerdictPublisher.run_pass": {
+      "line": 423,
+      "end_line": 494,
+      "AST_sha256": "f8ae12d8c18b4923057fcab9962381a66899a322203fb610c6a6b119058daf7c"
+    },
+    "src/trader/marketdata/publisher.py::VerdictPublisher.reset": {
+      "line": 345,
+      "end_line": 367,
+      "AST_sha256": "3adf033e58295e9653fdb85f48883965d9fade2f5cc79338c636a7bd33802177"
+    },
+    "src/trader/marketdata/publisher.py::VerdictPublisher.forget": {
+      "line": 369,
+      "end_line": 387,
+      "AST_sha256": "546f3ed602053d7b26db351f75221508ab86d6b7712335c6d250ca59cef2a20a"
+    },
+    "src/trader/marketdata/publisher.py::_evaluate_native_quality": {
+      "line": 831,
+      "end_line": 951,
+      "AST_sha256": "114c894cb46032aef221ad9ef3f359da1b0334bd572055bd51a9049116a39cb3"
+    }
+  },
+  "checks": [
+    {
+      "name": "Authority before update copying",
+      "result": "PASS_SOURCE_ONLY",
+      "basis": "Controller _publish requires original owner/root, exact private completion, registered operations, operations._valid claimed-current completion, same original expected root and updates tuple before detecting nativeupdate. Native branch then checks fixed native owner type/method link, current actual invocation/callsite/family/key/publisher operations and exact transient candidate(invocation,update), plus predecessor_history is captured continuation before copy_native_quality_pass/_copy_native_history."
+    },
+    {
+      "name": "Atomic accepted history and publication",
+      "result": "PASS_SOURCE_ONLY",
+      "basis": "Copied publication and copied post-history share one _AcceptedNativeQuality and one _NativeQualityState(history,continuation); one prebuilt _Root installs both through repository._root is expected_root under publication lock. No graft/rebase/second history store occurs. Clock/financial-only sibling root changes cannot pass full identity CAS even if market child remains same."
+    },
+    {
+      "name": "Pre/post CAS and cleanup failures",
+      "result": "PASS_SOURCE_ONLY",
+      "basis": "Raw capture/history detach/math/outward detach/controller detach all happen before root assignment. Controller revalidates current actual candidate after final detach. _discard runs off lock after assignment; _SourceOperations._complete may then abort/raise, but _close preserves latest native winner/history rather than rollback. Finally clears transient slot only when it is still own candidate; _end remains original. Reviewed tests cover copy failure, discard/end failure and nested newer candidate, without claiming runtime pass."
+    },
+    {
+      "name": "Legacy/native history separation",
+      "result": "PASS_SOURCE_ONLY",
+      "basis": "_SourceOperations and VerdictPublisher.run_pass/reset/forget full AST independently match original source. Native private key QUALITY/NATIVE_PASS is fixed original callsite; native begin/abort preserve legacy observations.quality; successful native pass resolves only its key, never PASS or wildcard fences. Reset/forget begin sets continuation=None while preserving last winner; close/ordinary publication preserve native leaf and never reseed. History genesis only original controller bind."
+    },
+    {
+      "name": "Frozen/time source boundary",
+      "result": "PASS_SOURCE_ONLY_LIMITED_REVIEW",
+      "basis": "_NQ_CAPTURE and original history detach precede original SystemClock bracket; root/current checks follow capture. Evaluation consumes only frozen raw/history and explicit selected-branch+usable-set plan. NativeQualityTime explicitly calls M1 monotonic evaluation and retains T as observation association, not UTC(M1); first slice refuses live candle/session UTC-dependent inputs. This review did not duplicate finite raw operand inventory or all45 test oracles."
+    }
+  ],
+  "source_findings": [],
+  "verdict": "CLEAR_BOUNDED_AUTHORITY_FULLROOT_CAS_SOURCE_ONLY_RUNTIME_PENDING",
+  "scope_limits": [
+    "No45-case or probe runtime audit, no full independent AST proof for all5 modules, no native quality acceptance/adoption/full R11 completion. Probe2 belongs to v3 only.",
+    "Actual source routing/session use, current ENTRY authority, UTC-dependent predicates, native reset/forget recovery remain separate debts. capture_native_quality and a PUBLISHED historical pass do not waive still-closed PASS/wildcard fences.",
+    "Does not promise isolation from arbitrary private Python graph/function/closure rewriting. Public producer has no caller operands; original current invocation/completion/candidate/history is the supported custody boundary."
+  ],
+  "actual_source_writes_or_product_execution_by_peer": false
+}

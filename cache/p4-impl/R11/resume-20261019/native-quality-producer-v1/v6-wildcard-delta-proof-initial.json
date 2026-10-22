@@ -1,0 +1,41 @@
+{
+  "scope": "two native guards plus the proven wildcard regression oracle; all other44 cases AST exact",
+  "legacy_index_blocked_covers_and_source_operations_unchanged": true,
+  "paths": {
+    "src/trader/admin/ctl/market_source.py": {
+      "v5_sha256": "3bb1567346b39a988756cff410fd8761ae279984f998605c770706a398040ed4",
+      "v6_sha256": "91e96ee80a7a1a7f0d65d14d1b3f6a675cc795affdc7b5a40acd7fc53661a5ca",
+      "whole_AST_exact": false
+    },
+    "src/trader/marketdata/publisher.py": {
+      "v5_sha256": "b5a11ee88972b3f8d9d00a0ad896477784122e71362d180253a8ff22ec08ade7",
+      "v6_sha256": "b5a11ee88972b3f8d9d00a0ad896477784122e71362d180253a8ff22ec08ade7",
+      "whole_AST_exact": true
+    },
+    "src/trader/risk/market_source.py": {
+      "v5_sha256": "f1dde5dd6c60fc354cd0c8cfe7527cf36c4150abe111b01f7d25e7506799e31b",
+      "v6_sha256": "bd90c69d8fbd1252538df36aa7d0a2a29f7ae0a15042ae88fbf464c96d905c13",
+      "whole_AST_exact": false
+    },
+    "src/trader_domain/market_source.py": {
+      "v5_sha256": "47acfeeba1941e952772536406be13417e33e57f2d73fb747eabfe566668ea2c",
+      "v6_sha256": "47acfeeba1941e952772536406be13417e33e57f2d73fb747eabfe566668ea2c",
+      "whole_AST_exact": true
+    },
+    "src/trader_domain/quality_publication.py": {
+      "v5_sha256": "388ac3fc474ba047cdeb9a13c8212d1922c0de72c4dd87bb145722b2435a9ff7",
+      "v6_sha256": "388ac3fc474ba047cdeb9a13c8212d1922c0de72c4dd87bb145722b2435a9ff7",
+      "whole_AST_exact": true
+    },
+    "tests/unit/ctl/test_native_quality_producer.py": {
+      "v5_sha256": "6685eaea99a1ef9329830604d428640cdc0d8f0ae40d1ceca5d0724b6e93bffe",
+      "v6_sha256": "00d4310b40136af3249a6be7d6bbb72ad7a6460c97646076dce3e17d2fe0c1c7",
+      "whole_AST_exact": true
+    },
+    "tests/unit/marketdata/test_native_quality_inputs.py": {
+      "v5_sha256": "4f8d6c78fa84355d166ca951f0a3fded3a90a58fcd8e9224459bbbf479c53c7f",
+      "v6_sha256": "4f8d6c78fa84355d166ca951f0a3fded3a90a58fcd8e9224459bbbf479c53c7f",
+      "whole_AST_exact": true
+    }
+  }
+}

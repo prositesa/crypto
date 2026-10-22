@@ -1,0 +1,29 @@
+{
+  "schema": "same-native-quality-v5-independent-review-correction-v1",
+  "reviewer": "/root/r11_feasibility",
+  "preserved_original_peer_sha256": "039f1463b4d7b48026c7cc1441107707edb6c73f8f0f71afa82e1bcee5ec908a",
+  "status": "NON_CLEAR_WILDCARD_SOURCE_AND_RUNTIME_FINDING_PENDING_EPOCH6",
+  "correction": "Withdraw original statement that successful native pass can resolve only NATIVE_PASS and never wildcard. Existing _index_blocked considers newer narrower repair sufficient for older wildcard because _covers(wildcard,narrower) is true. Retaining a wildcard closed point does not keep queried NATIVE_PASS blocked. This was missed by first source review; original receipt is preserved, not overwritten.",
+  "actual_source_anchors": {
+    "_covers": {
+      "line": 250,
+      "end_line": 253,
+      "AST_sha256": "c6e1faed063534b4f0f05425f652e9da2935f3526f955c998e26d5a7a77312ea"
+    },
+    "_index_blocked": {
+      "line": 256,
+      "end_line": 269,
+      "AST_sha256": "332ed35bfa43e7b7544307495f3943933c9652cfc1c8968316fdec95d30de2e4"
+    },
+    "_market_blocked": {
+      "line": 272,
+      "end_line": 274,
+      "AST_sha256": "cd4f142dc5117bf0bd393b742335ba34f22c8f11e3be38ea1f230d21467bcc9d"
+    }
+  },
+  "confirmed_case": "tests/unit/ctl/test_native_quality_producer.py::test_native_pass_never_opens_an_existing_quality_wildcard",
+  "runtime_boundary": "Worker reported terminal44PASS/1FAIL on frozenv5. Peer inspected final failure marker and source helper; no independent full raw/harness audit or runtime pass clearance claimed.",
+  "repair_scope": "Reject original expected root QUALITY wildcard before raw/M0 and before controller copy/CAS; preserve old fence helper semantics, existing native accepted winner/history and legacy code. Native attempt refusal may close its own NATIVE_PASS fence but must not clear old wildcard or burn continuation.",
+  "remaining_bounded_review": "Prior fullRootCAS/one-store accepted-history/offlockcopy observations remain source facts only; adoption/45 acceptance remains false.",
+  "actual_edits_or_runtime_execution_by_peer": false
+}

@@ -1,0 +1,33 @@
+--- original4b68/src/trader_domain/brain_calibration_cohort.py
++++ doc-only-v1/src/trader_domain/brain_calibration_cohort.py
+@@ -1,10 +1,11 @@
+-"""Cache-only original journal lineage audit; no scoring or qualified rows.
++"""Pure L0 original-journal recorded-facts audit; no scoring or qualified rows.
+ 
+ Every observation remains TIMING_UNQUALIFIED and CLI_MAJOR_UNQUALIFIED. A verified
+ GENESIS chain binds submitted content/order, not source truth, time availability,
+ anchor continuity or exact role-visible input. Cutoff compares recorded UTC only.
+-All native typed pack graphs remain caller-owned trust inputs; serialization
+-warnings are suppressed, without an arbitrary-object isolation/allocation claim.
++Native typed pack graphs remain owner-trusted inputs. Serialization uses
++warnings="error" before strict revalidation and refuses serialization warnings;
++this is not arbitrary-object isolation or an unbounded-allocation guarantee.
+ """
+ 
+ from collections import Counter
+@@ -63,6 +64,7 @@
+ 
+     @property
+     def ambiguous(self) -> bool:
++        """Whether the group has other than one distinct body hash."""
+         return len(self.body_hashes) != 1
+ 
+ 
+@@ -124,6 +126,7 @@
+         return asdict(self)
+ 
+     def sha256(self) -> str:
++        """Hash a fresh canonical report view, without source-truth attestation."""
+         return canonical_sha256(self.view())
+ 
+ 

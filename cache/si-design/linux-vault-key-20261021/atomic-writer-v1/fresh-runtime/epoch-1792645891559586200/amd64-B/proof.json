@@ -1,0 +1,926 @@
+{
+  "HOME": "/home/tester",
+  "LC_ALL": "C.UTF-8",
+  "PYTHONUTF8": "1",
+  "TZ": "UTC",
+  "all53_passed_no_skips_errors": true,
+  "architecture": "amd64",
+  "collected_unique_nodeids": [
+    "tests/safebox/vault/test_atomic_file_replace.py::test_complete_authenticated_replacement_has_ordered_barriers_and_preserves_old_inode",
+    "tests/safebox/vault/test_atomic_file_replace.py::test_native_shape_refusal_has_no_filesystem_effect[changes0]",
+    "tests/safebox/vault/test_atomic_file_replace.py::test_native_shape_refusal_has_no_filesystem_effect[changes1]",
+    "tests/safebox/vault/test_atomic_file_replace.py::test_native_shape_refusal_has_no_filesystem_effect[changes2]",
+    "tests/safebox/vault/test_atomic_file_replace.py::test_native_shape_refusal_has_no_filesystem_effect[changes3]",
+    "tests/safebox/vault/test_atomic_file_replace.py::test_native_shape_refusal_has_no_filesystem_effect[changes4]",
+    "tests/safebox/vault/test_atomic_file_replace.py::test_native_shape_refusal_has_no_filesystem_effect[changes5]",
+    "tests/safebox/vault/test_atomic_file_replace.py::test_native_shape_refusal_has_no_filesystem_effect[changes6]",
+    "tests/safebox/vault/test_atomic_file_replace.py::test_native_shape_refusal_has_no_filesystem_effect[changes7]",
+    "tests/safebox/vault/test_atomic_file_replace.py::test_foreign_native_subclasses_are_refused_without_their_protocols",
+    "tests/safebox/vault/test_atomic_file_replace.py::test_unsafe_metadata_refuses_before_temporary_creation[primary-symlink]",
+    "tests/safebox/vault/test_atomic_file_replace.py::test_unsafe_metadata_refuses_before_temporary_creation[primary-fifo]",
+    "tests/safebox/vault/test_atomic_file_replace.py::test_unsafe_metadata_refuses_before_temporary_creation[previous-symlink]",
+    "tests/safebox/vault/test_atomic_file_replace.py::test_unsafe_metadata_refuses_before_temporary_creation[previous-directory]",
+    "tests/safebox/vault/test_atomic_file_replace.py::test_unsafe_metadata_refuses_before_temporary_creation[primary-mode]",
+    "tests/safebox/vault/test_atomic_file_replace.py::test_unsafe_metadata_refuses_before_temporary_creation[directory-mode]",
+    "tests/safebox/vault/test_atomic_file_replace.py::test_temporary_mode_is_exact_independent_of_umask[0]",
+    "tests/safebox/vault/test_atomic_file_replace.py::test_temporary_mode_is_exact_independent_of_umask[511]",
+    "tests/safebox/vault/test_atomic_file_replace.py::test_short_native_writes_reconstruct_the_complete_file",
+    "tests/safebox/vault/test_atomic_file_replace.py::test_invalid_write_count_never_reaches_primary_or_previous[0]",
+    "tests/safebox/vault/test_atomic_file_replace.py::test_invalid_write_count_never_reaches_primary_or_previous[-1]",
+    "tests/safebox/vault/test_atomic_file_replace.py::test_invalid_write_count_never_reaches_primary_or_previous[True]",
+    "tests/safebox/vault/test_atomic_file_replace.py::test_invalid_write_count_never_reaches_primary_or_previous[9223372036854775808]",
+    "tests/safebox/vault/test_atomic_file_replace.py::test_every_stage_failure_retains_truthful_commit_facts_without_replay[open:new-NOT_ATTEMPTED-UNCHANGED-NONE]",
+    "tests/safebox/vault/test_atomic_file_replace.py::test_every_stage_failure_retains_truthful_commit_facts_without_replay[chmod-NOT_ATTEMPTED-UNCHANGED-NONE]",
+    "tests/safebox/vault/test_atomic_file_replace.py::test_every_stage_failure_retains_truthful_commit_facts_without_replay[write-NOT_ATTEMPTED-UNCHANGED-NONE]",
+    "tests/safebox/vault/test_atomic_file_replace.py::test_every_stage_failure_retains_truthful_commit_facts_without_replay[file-sync-NOT_ATTEMPTED-UNCHANGED-NONE]",
+    "tests/safebox/vault/test_atomic_file_replace.py::test_every_stage_failure_retains_truthful_commit_facts_without_replay[close:new-NOT_ATTEMPTED-UNCHANGED-NONE]",
+    "tests/safebox/vault/test_atomic_file_replace.py::test_every_stage_failure_retains_truthful_commit_facts_without_replay[link-NOT_ATTEMPTED-UNCHANGED-NONE]",
+    "tests/safebox/vault/test_atomic_file_replace.py::test_every_stage_failure_retains_truthful_commit_facts_without_replay[open:previous-NOT_ATTEMPTED-UNCHANGED-NONE]",
+    "tests/safebox/vault/test_atomic_file_replace.py::test_every_stage_failure_retains_truthful_commit_facts_without_replay[replace:previous-NOT_ATTEMPTED-ATTEMPTED_UNKNOWN-NONE]",
+    "tests/safebox/vault/test_atomic_file_replace.py::test_every_stage_failure_retains_truthful_commit_facts_without_replay[previous-sync-NOT_ATTEMPTED-REPLACE_RETURNED-NONE]",
+    "tests/safebox/vault/test_atomic_file_replace.py::test_every_stage_failure_retains_truthful_commit_facts_without_replay[replace:primary-ATTEMPTED_UNKNOWN-REPLACE_RETURNED-PREVIOUS_FSYNC_RETURNED]",
+    "tests/safebox/vault/test_atomic_file_replace.py::test_every_stage_failure_retains_truthful_commit_facts_without_replay[primary-sync-REPLACE_RETURNED-REPLACE_RETURNED-PREVIOUS_FSYNC_RETURNED]",
+    "tests/safebox/vault/test_atomic_file_replace.py::test_every_stage_failure_retains_truthful_commit_facts_without_replay[close:previous-REPLACE_RETURNED-REPLACE_RETURNED-PRIMARY_FSYNC_RETURNED]",
+    "tests/safebox/vault/test_atomic_file_replace.py::test_replace_completed_then_raised_stays_unknown_without_rollback[previous]",
+    "tests/safebox/vault/test_atomic_file_replace.py::test_replace_completed_then_raised_stays_unknown_without_rollback[primary]",
+    "tests/safebox/vault/test_atomic_file_replace.py::test_exclusive_collision_is_never_owned_even_with_matching_old_inode[.vault.tv1.0123456789abcdef.tmp-False]",
+    "tests/safebox/vault/test_atomic_file_replace.py::test_exclusive_collision_is_never_owned_even_with_matching_old_inode[.vault.tv1.0123456789abcdef.prev.tmp-False]",
+    "tests/safebox/vault/test_atomic_file_replace.py::test_exclusive_collision_is_never_owned_even_with_matching_old_inode[.vault.tv1.0123456789abcdef.prev.tmp-True]",
+    "tests/safebox/vault/test_atomic_file_replace.py::test_completed_then_raised_creation_leaves_unregistered_orphan[open]",
+    "tests/safebox/vault/test_atomic_file_replace.py::test_completed_then_raised_creation_leaves_unregistered_orphan[link]",
+    "tests/safebox/vault/test_atomic_file_replace.py::test_registration_failure_closes_unregistered_fd_once_but_leaves_unowned_name",
+    "tests/safebox/vault/test_atomic_file_replace.py::test_foreign_substitution_before_cleanup_identity_check_is_preserved",
+    "tests/safebox/vault/test_atomic_file_replace.py::test_cleanup_unlink_failure_leaves_artifact_without_erasing_failure_stage",
+    "tests/safebox/vault/test_atomic_file_replace.py::test_held_parent_rename_uses_the_original_directory",
+    "tests/safebox/vault/test_atomic_file_replace.py::test_active_process_control_wins_and_remaining_owned_cleanup_is_attempted",
+    "tests/safebox/vault/test_atomic_file_replace.py::test_outcome_retains_only_closed_scalar_facts_and_no_foreign_text",
+    "tests/safebox/vault/test_atomic_file_replace.py::test_control_from_errno_handler_survives_a_distinct_cleanup_control",
+    "tests/safebox/vault/test_atomic_file_replace.py::test_first_cleanup_control_propagates_after_remaining_owned_names_are_attempted",
+    "tests/safebox/vault/test_atomic_file_replace.py::test_wrong_explicit_expected_uid_refuses_before_creating_a_name",
+    "tests/safebox/vault/test_atomic_file_replace.py::test_different_regular_primary_inode_refuses_the_stale_borrowed_old_fd",
+    "tests/safebox/vault/test_atomic_file_replace.py::test_substituted_temp_before_primary_guard_is_preserved_without_publication"
+  ],
+  "collection_errors": [],
+  "families": [
+    "tests/safebox/vault/test_atomic_file_replace.py::test_active_process_control_wins_and_remaining_owned_cleanup_is_attempted",
+    "tests/safebox/vault/test_atomic_file_replace.py::test_cleanup_unlink_failure_leaves_artifact_without_erasing_failure_stage",
+    "tests/safebox/vault/test_atomic_file_replace.py::test_complete_authenticated_replacement_has_ordered_barriers_and_preserves_old_inode",
+    "tests/safebox/vault/test_atomic_file_replace.py::test_completed_then_raised_creation_leaves_unregistered_orphan",
+    "tests/safebox/vault/test_atomic_file_replace.py::test_control_from_errno_handler_survives_a_distinct_cleanup_control",
+    "tests/safebox/vault/test_atomic_file_replace.py::test_different_regular_primary_inode_refuses_the_stale_borrowed_old_fd",
+    "tests/safebox/vault/test_atomic_file_replace.py::test_every_stage_failure_retains_truthful_commit_facts_without_replay",
+    "tests/safebox/vault/test_atomic_file_replace.py::test_exclusive_collision_is_never_owned_even_with_matching_old_inode",
+    "tests/safebox/vault/test_atomic_file_replace.py::test_first_cleanup_control_propagates_after_remaining_owned_names_are_attempted",
+    "tests/safebox/vault/test_atomic_file_replace.py::test_foreign_native_subclasses_are_refused_without_their_protocols",
+    "tests/safebox/vault/test_atomic_file_replace.py::test_foreign_substitution_before_cleanup_identity_check_is_preserved",
+    "tests/safebox/vault/test_atomic_file_replace.py::test_held_parent_rename_uses_the_original_directory",
+    "tests/safebox/vault/test_atomic_file_replace.py::test_invalid_write_count_never_reaches_primary_or_previous",
+    "tests/safebox/vault/test_atomic_file_replace.py::test_native_shape_refusal_has_no_filesystem_effect",
+    "tests/safebox/vault/test_atomic_file_replace.py::test_outcome_retains_only_closed_scalar_facts_and_no_foreign_text",
+    "tests/safebox/vault/test_atomic_file_replace.py::test_registration_failure_closes_unregistered_fd_once_but_leaves_unowned_name",
+    "tests/safebox/vault/test_atomic_file_replace.py::test_replace_completed_then_raised_stays_unknown_without_rollback",
+    "tests/safebox/vault/test_atomic_file_replace.py::test_short_native_writes_reconstruct_the_complete_file",
+    "tests/safebox/vault/test_atomic_file_replace.py::test_substituted_temp_before_primary_guard_is_preserved_without_publication",
+    "tests/safebox/vault/test_atomic_file_replace.py::test_temporary_mode_is_exact_independent_of_umask",
+    "tests/safebox/vault/test_atomic_file_replace.py::test_unsafe_metadata_refuses_before_temporary_creation",
+    "tests/safebox/vault/test_atomic_file_replace.py::test_wrong_explicit_expected_uid_refuses_before_creating_a_name"
+  ],
+  "gid": 1000,
+  "junit_raw_sha256": "bdcc6f41092bcde1a8d8ab2aeb2edaa28982c208e1529643ab8dbb2398afbf99",
+  "leg": "B",
+  "locale": "LC_CTYPE=C.UTF-8;LC_NUMERIC=C;LC_TIME=C;LC_COLLATE=C;LC_MONETARY=C;LC_MESSAGES=C;LC_PAPER=C;LC_NAME=C;LC_ADDRESS=C;LC_TELEPHONE=C;LC_MEASUREMENT=C;LC_IDENTIFICATION=C",
+  "machine": "x86_64",
+  "mountinfo_relevant": [
+    "568 336 0:84 / / ro,relatime - overlay overlay rw,lowerdir=/var/lib/desktop-containerd/daemon/io.containerd.snapshotter.v1.overlayfs/snapshots/5189/fs:/var/lib/desktop-containerd/daemon/io.containerd.snapshotter.v1.overlayfs/snapshots/1096/fs:/var/lib/desktop-containerd/daemon/io.containerd.snapshotter.v1.overlayfs/snapshots/1095/fs:/var/lib/desktop-containerd/daemon/io.containerd.snapshotter.v1.overlayfs/snapshots/1094/fs:/var/lib/desktop-containerd/daemon/io.containerd.snapshotter.v1.overlayfs/snapshots/1093/fs:/var/lib/desktop-containerd/daemon/io.containerd.snapshotter.v1.overlayfs/snapshots/1065/fs:/var/lib/desktop-containerd/daemon/io.containerd.snapshotter.v1.overlayfs/snapshots/1044/fs:/var/lib/desktop-containerd/daemon/io.containerd.snapshotter.v1.overlayfs/snapshots/1043/fs:/var/lib/desktop-containerd/daemon/io.containerd.snapshotter.v1.overlayfs/snapshots/1042/fs:/var/lib/desktop-containerd/daemon/io.containerd.snapshotter.v1.overlayfs/snapshots/1041/fs,upperdir=/var/lib/desktop-containerd/daemon/io.containerd.snapshotter.v1.overlayfs/snapshots/5190/fs,workdir=/var/lib/desktop-containerd/daemon/io.containerd.snapshotter.v1.overlayfs/snapshots/5190/work",
+    "577 568 0:67 /Users/NSDAA/CRYPTO/.cache/si-design/linux-vault-key-20261021/atomic-writer-v1/fresh-runtime/epoch-1792645891559586200/control /control ro,noatime - 9p C:\\134 rw,aname=drvfs;path=C:\\;uid=0;gid=0;metadata;symlinkroot=/mnt/host/,cache=5,access=client,msize=65536,trans=fd,rfd=5,wfd=5",
+    "578 568 0:67 /Users/NSDAA/CRYPTO/.cache/si-design/linux-vault-key-20261021/atomic-writer-v1/fresh-runtime/epoch-1792645891559586200/source /prototype ro,noatime - 9p C:\\134 rw,aname=drvfs;path=C:\\;uid=0;gid=0;metadata;symlinkroot=/mnt/host/,cache=5,access=client,msize=65536,trans=fd,rfd=5,wfd=5",
+    "579 568 0:110 / /tmp rw,nosuid,nodev,relatime - tmpfs tmpfs rw,size=262144k",
+    "580 568 0:117 / /vault-test rw,nosuid,nodev,noexec,relatime - tmpfs tmpfs rw,size=16384k,mode=700,uid=1000,gid=1000"
+  ],
+  "network_interfaces": [
+    "lo"
+  ],
+  "pytest_command": [
+    "--strict-markers",
+    "--rootdir=/tmp/source",
+    "-c",
+    "/control/pytest.ini",
+    "--confcutdir=/tmp/source/tests/safebox/vault",
+    "--import-mode=importlib",
+    "-p",
+    "no:cacheprovider",
+    "--basetemp=/tmp/pytest",
+    "-vv",
+    "--tb=short",
+    "--junitxml=/tmp/report.xml",
+    "tests/safebox/vault/test_atomic_file_replace.py"
+  ],
+  "pytest_exit": 0,
+  "python": "3.14.8 (main, Oct  6 2026, 01:59:23) [GCC 14.2.0]",
+  "reports": [
+    {
+      "nodeid": "tests/safebox/vault/test_atomic_file_replace.py::test_complete_authenticated_replacement_has_ordered_barriers_and_preserves_old_inode",
+      "outcome": "passed",
+      "when": "setup"
+    },
+    {
+      "nodeid": "tests/safebox/vault/test_atomic_file_replace.py::test_complete_authenticated_replacement_has_ordered_barriers_and_preserves_old_inode",
+      "outcome": "passed",
+      "when": "call"
+    },
+    {
+      "nodeid": "tests/safebox/vault/test_atomic_file_replace.py::test_complete_authenticated_replacement_has_ordered_barriers_and_preserves_old_inode",
+      "outcome": "passed",
+      "when": "teardown"
+    },
+    {
+      "nodeid": "tests/safebox/vault/test_atomic_file_replace.py::test_native_shape_refusal_has_no_filesystem_effect[changes0]",
+      "outcome": "passed",
+      "when": "setup"
+    },
+    {
+      "nodeid": "tests/safebox/vault/test_atomic_file_replace.py::test_native_shape_refusal_has_no_filesystem_effect[changes0]",
+      "outcome": "passed",
+      "when": "call"
+    },
+    {
+      "nodeid": "tests/safebox/vault/test_atomic_file_replace.py::test_native_shape_refusal_has_no_filesystem_effect[changes0]",
+      "outcome": "passed",
+      "when": "teardown"
+    },
+    {
+      "nodeid": "tests/safebox/vault/test_atomic_file_replace.py::test_native_shape_refusal_has_no_filesystem_effect[changes1]",
+      "outcome": "passed",
+      "when": "setup"
+    },
+    {
+      "nodeid": "tests/safebox/vault/test_atomic_file_replace.py::test_native_shape_refusal_has_no_filesystem_effect[changes1]",
+      "outcome": "passed",
+      "when": "call"
+    },
+    {
+      "nodeid": "tests/safebox/vault/test_atomic_file_replace.py::test_native_shape_refusal_has_no_filesystem_effect[changes1]",
+      "outcome": "passed",
+      "when": "teardown"
+    },
+    {
+      "nodeid": "tests/safebox/vault/test_atomic_file_replace.py::test_native_shape_refusal_has_no_filesystem_effect[changes2]",
+      "outcome": "passed",
+      "when": "setup"
+    },
+    {
+      "nodeid": "tests/safebox/vault/test_atomic_file_replace.py::test_native_shape_refusal_has_no_filesystem_effect[changes2]",
+      "outcome": "passed",
+      "when": "call"
+    },
+    {
+      "nodeid": "tests/safebox/vault/test_atomic_file_replace.py::test_native_shape_refusal_has_no_filesystem_effect[changes2]",
+      "outcome": "passed",
+      "when": "teardown"
+    },
+    {
+      "nodeid": "tests/safebox/vault/test_atomic_file_replace.py::test_native_shape_refusal_has_no_filesystem_effect[changes3]",
+      "outcome": "passed",
+      "when": "setup"
+    },
+    {
+      "nodeid": "tests/safebox/vault/test_atomic_file_replace.py::test_native_shape_refusal_has_no_filesystem_effect[changes3]",
+      "outcome": "passed",
+      "when": "call"
+    },
+    {
+      "nodeid": "tests/safebox/vault/test_atomic_file_replace.py::test_native_shape_refusal_has_no_filesystem_effect[changes3]",
+      "outcome": "passed",
+      "when": "teardown"
+    },
+    {
+      "nodeid": "tests/safebox/vault/test_atomic_file_replace.py::test_native_shape_refusal_has_no_filesystem_effect[changes4]",
+      "outcome": "passed",
+      "when": "setup"
+    },
+    {
+      "nodeid": "tests/safebox/vault/test_atomic_file_replace.py::test_native_shape_refusal_has_no_filesystem_effect[changes4]",
+      "outcome": "passed",
+      "when": "call"
+    },
+    {
+      "nodeid": "tests/safebox/vault/test_atomic_file_replace.py::test_native_shape_refusal_has_no_filesystem_effect[changes4]",
+      "outcome": "passed",
+      "when": "teardown"
+    },
+    {
+      "nodeid": "tests/safebox/vault/test_atomic_file_replace.py::test_native_shape_refusal_has_no_filesystem_effect[changes5]",
+      "outcome": "passed",
+      "when": "setup"
+    },
+    {
+      "nodeid": "tests/safebox/vault/test_atomic_file_replace.py::test_native_shape_refusal_has_no_filesystem_effect[changes5]",
+      "outcome": "passed",
+      "when": "call"
+    },
+    {
+      "nodeid": "tests/safebox/vault/test_atomic_file_replace.py::test_native_shape_refusal_has_no_filesystem_effect[changes5]",
+      "outcome": "passed",
+      "when": "teardown"
+    },
+    {
+      "nodeid": "tests/safebox/vault/test_atomic_file_replace.py::test_native_shape_refusal_has_no_filesystem_effect[changes6]",
+      "outcome": "passed",
+      "when": "setup"
+    },
+    {
+      "nodeid": "tests/safebox/vault/test_atomic_file_replace.py::test_native_shape_refusal_has_no_filesystem_effect[changes6]",
+      "outcome": "passed",
+      "when": "call"
+    },
+    {
+      "nodeid": "tests/safebox/vault/test_atomic_file_replace.py::test_native_shape_refusal_has_no_filesystem_effect[changes6]",
+      "outcome": "passed",
+      "when": "teardown"
+    },
+    {
+      "nodeid": "tests/safebox/vault/test_atomic_file_replace.py::test_native_shape_refusal_has_no_filesystem_effect[changes7]",
+      "outcome": "passed",
+      "when": "setup"
+    },
+    {
+      "nodeid": "tests/safebox/vault/test_atomic_file_replace.py::test_native_shape_refusal_has_no_filesystem_effect[changes7]",
+      "outcome": "passed",
+      "when": "call"
+    },
+    {
+      "nodeid": "tests/safebox/vault/test_atomic_file_replace.py::test_native_shape_refusal_has_no_filesystem_effect[changes7]",
+      "outcome": "passed",
+      "when": "teardown"
+    },
+    {
+      "nodeid": "tests/safebox/vault/test_atomic_file_replace.py::test_foreign_native_subclasses_are_refused_without_their_protocols",
+      "outcome": "passed",
+      "when": "setup"
+    },
+    {
+      "nodeid": "tests/safebox/vault/test_atomic_file_replace.py::test_foreign_native_subclasses_are_refused_without_their_protocols",
+      "outcome": "passed",
+      "when": "call"
+    },
+    {
+      "nodeid": "tests/safebox/vault/test_atomic_file_replace.py::test_foreign_native_subclasses_are_refused_without_their_protocols",
+      "outcome": "passed",
+      "when": "teardown"
+    },
+    {
+      "nodeid": "tests/safebox/vault/test_atomic_file_replace.py::test_unsafe_metadata_refuses_before_temporary_creation[primary-symlink]",
+      "outcome": "passed",
+      "when": "setup"
+    },
+    {
+      "nodeid": "tests/safebox/vault/test_atomic_file_replace.py::test_unsafe_metadata_refuses_before_temporary_creation[primary-symlink]",
+      "outcome": "passed",
+      "when": "call"
+    },
+    {
+      "nodeid": "tests/safebox/vault/test_atomic_file_replace.py::test_unsafe_metadata_refuses_before_temporary_creation[primary-symlink]",
+      "outcome": "passed",
+      "when": "teardown"
+    },
+    {
+      "nodeid": "tests/safebox/vault/test_atomic_file_replace.py::test_unsafe_metadata_refuses_before_temporary_creation[primary-fifo]",
+      "outcome": "passed",
+      "when": "setup"
+    },
+    {
+      "nodeid": "tests/safebox/vault/test_atomic_file_replace.py::test_unsafe_metadata_refuses_before_temporary_creation[primary-fifo]",
+      "outcome": "passed",
+      "when": "call"
+    },
+    {
+      "nodeid": "tests/safebox/vault/test_atomic_file_replace.py::test_unsafe_metadata_refuses_before_temporary_creation[primary-fifo]",
+      "outcome": "passed",
+      "when": "teardown"
+    },
+    {
+      "nodeid": "tests/safebox/vault/test_atomic_file_replace.py::test_unsafe_metadata_refuses_before_temporary_creation[previous-symlink]",
+      "outcome": "passed",
+      "when": "setup"
+    },
+    {
+      "nodeid": "tests/safebox/vault/test_atomic_file_replace.py::test_unsafe_metadata_refuses_before_temporary_creation[previous-symlink]",
+      "outcome": "passed",
+      "when": "call"
+    },
+    {
+      "nodeid": "tests/safebox/vault/test_atomic_file_replace.py::test_unsafe_metadata_refuses_before_temporary_creation[previous-symlink]",
+      "outcome": "passed",
+      "when": "teardown"
+    },
+    {
+      "nodeid": "tests/safebox/vault/test_atomic_file_replace.py::test_unsafe_metadata_refuses_before_temporary_creation[previous-directory]",
+      "outcome": "passed",
+      "when": "setup"
+    },
+    {
+      "nodeid": "tests/safebox/vault/test_atomic_file_replace.py::test_unsafe_metadata_refuses_before_temporary_creation[previous-directory]",
+      "outcome": "passed",
+      "when": "call"
+    },
+    {
+      "nodeid": "tests/safebox/vault/test_atomic_file_replace.py::test_unsafe_metadata_refuses_before_temporary_creation[previous-directory]",
+      "outcome": "passed",
+      "when": "teardown"
+    },
+    {
+      "nodeid": "tests/safebox/vault/test_atomic_file_replace.py::test_unsafe_metadata_refuses_before_temporary_creation[primary-mode]",
+      "outcome": "passed",
+      "when": "setup"
+    },
+    {
+      "nodeid": "tests/safebox/vault/test_atomic_file_replace.py::test_unsafe_metadata_refuses_before_temporary_creation[primary-mode]",
+      "outcome": "passed",
+      "when": "call"
+    },
+    {
+      "nodeid": "tests/safebox/vault/test_atomic_file_replace.py::test_unsafe_metadata_refuses_before_temporary_creation[primary-mode]",
+      "outcome": "passed",
+      "when": "teardown"
+    },
+    {
+      "nodeid": "tests/safebox/vault/test_atomic_file_replace.py::test_unsafe_metadata_refuses_before_temporary_creation[directory-mode]",
+      "outcome": "passed",
+      "when": "setup"
+    },
+    {
+      "nodeid": "tests/safebox/vault/test_atomic_file_replace.py::test_unsafe_metadata_refuses_before_temporary_creation[directory-mode]",
+      "outcome": "passed",
+      "when": "call"
+    },
+    {
+      "nodeid": "tests/safebox/vault/test_atomic_file_replace.py::test_unsafe_metadata_refuses_before_temporary_creation[directory-mode]",
+      "outcome": "passed",
+      "when": "teardown"
+    },
+    {
+      "nodeid": "tests/safebox/vault/test_atomic_file_replace.py::test_temporary_mode_is_exact_independent_of_umask[0]",
+      "outcome": "passed",
+      "when": "setup"
+    },
+    {
+      "nodeid": "tests/safebox/vault/test_atomic_file_replace.py::test_temporary_mode_is_exact_independent_of_umask[0]",
+      "outcome": "passed",
+      "when": "call"
+    },
+    {
+      "nodeid": "tests/safebox/vault/test_atomic_file_replace.py::test_temporary_mode_is_exact_independent_of_umask[0]",
+      "outcome": "passed",
+      "when": "teardown"
+    },
+    {
+      "nodeid": "tests/safebox/vault/test_atomic_file_replace.py::test_temporary_mode_is_exact_independent_of_umask[511]",
+      "outcome": "passed",
+      "when": "setup"
+    },
+    {
+      "nodeid": "tests/safebox/vault/test_atomic_file_replace.py::test_temporary_mode_is_exact_independent_of_umask[511]",
+      "outcome": "passed",
+      "when": "call"
+    },
+    {
+      "nodeid": "tests/safebox/vault/test_atomic_file_replace.py::test_temporary_mode_is_exact_independent_of_umask[511]",
+      "outcome": "passed",
+      "when": "teardown"
+    },
+    {
+      "nodeid": "tests/safebox/vault/test_atomic_file_replace.py::test_short_native_writes_reconstruct_the_complete_file",
+      "outcome": "passed",
+      "when": "setup"
+    },
+    {
+      "nodeid": "tests/safebox/vault/test_atomic_file_replace.py::test_short_native_writes_reconstruct_the_complete_file",
+      "outcome": "passed",
+      "when": "call"
+    },
+    {
+      "nodeid": "tests/safebox/vault/test_atomic_file_replace.py::test_short_native_writes_reconstruct_the_complete_file",
+      "outcome": "passed",
+      "when": "teardown"
+    },
+    {
+      "nodeid": "tests/safebox/vault/test_atomic_file_replace.py::test_invalid_write_count_never_reaches_primary_or_previous[0]",
+      "outcome": "passed",
+      "when": "setup"
+    },
+    {
+      "nodeid": "tests/safebox/vault/test_atomic_file_replace.py::test_invalid_write_count_never_reaches_primary_or_previous[0]",
+      "outcome": "passed",
+      "when": "call"
+    },
+    {
+      "nodeid": "tests/safebox/vault/test_atomic_file_replace.py::test_invalid_write_count_never_reaches_primary_or_previous[0]",
+      "outcome": "passed",
+      "when": "teardown"
+    },
+    {
+      "nodeid": "tests/safebox/vault/test_atomic_file_replace.py::test_invalid_write_count_never_reaches_primary_or_previous[-1]",
+      "outcome": "passed",
+      "when": "setup"
+    },
+    {
+      "nodeid": "tests/safebox/vault/test_atomic_file_replace.py::test_invalid_write_count_never_reaches_primary_or_previous[-1]",
+      "outcome": "passed",
+      "when": "call"
+    },
+    {
+      "nodeid": "tests/safebox/vault/test_atomic_file_replace.py::test_invalid_write_count_never_reaches_primary_or_previous[-1]",
+      "outcome": "passed",
+      "when": "teardown"
+    },
+    {
+      "nodeid": "tests/safebox/vault/test_atomic_file_replace.py::test_invalid_write_count_never_reaches_primary_or_previous[True]",
+      "outcome": "passed",
+      "when": "setup"
+    },
+    {
+      "nodeid": "tests/safebox/vault/test_atomic_file_replace.py::test_invalid_write_count_never_reaches_primary_or_previous[True]",
+      "outcome": "passed",
+      "when": "call"
+    },
+    {
+      "nodeid": "tests/safebox/vault/test_atomic_file_replace.py::test_invalid_write_count_never_reaches_primary_or_previous[True]",
+      "outcome": "passed",
+      "when": "teardown"
+    },
+    {
+      "nodeid": "tests/safebox/vault/test_atomic_file_replace.py::test_invalid_write_count_never_reaches_primary_or_previous[9223372036854775808]",
+      "outcome": "passed",
+      "when": "setup"
+    },
+    {
+      "nodeid": "tests/safebox/vault/test_atomic_file_replace.py::test_invalid_write_count_never_reaches_primary_or_previous[9223372036854775808]",
+      "outcome": "passed",
+      "when": "call"
+    },
+    {
+      "nodeid": "tests/safebox/vault/test_atomic_file_replace.py::test_invalid_write_count_never_reaches_primary_or_previous[9223372036854775808]",
+      "outcome": "passed",
+      "when": "teardown"
+    },
+    {
+      "nodeid": "tests/safebox/vault/test_atomic_file_replace.py::test_every_stage_failure_retains_truthful_commit_facts_without_replay[open:new-NOT_ATTEMPTED-UNCHANGED-NONE]",
+      "outcome": "passed",
+      "when": "setup"
+    },
+    {
+      "nodeid": "tests/safebox/vault/test_atomic_file_replace.py::test_every_stage_failure_retains_truthful_commit_facts_without_replay[open:new-NOT_ATTEMPTED-UNCHANGED-NONE]",
+      "outcome": "passed",
+      "when": "call"
+    },
+    {
+      "nodeid": "tests/safebox/vault/test_atomic_file_replace.py::test_every_stage_failure_retains_truthful_commit_facts_without_replay[open:new-NOT_ATTEMPTED-UNCHANGED-NONE]",
+      "outcome": "passed",
+      "when": "teardown"
+    },
+    {
+      "nodeid": "tests/safebox/vault/test_atomic_file_replace.py::test_every_stage_failure_retains_truthful_commit_facts_without_replay[chmod-NOT_ATTEMPTED-UNCHANGED-NONE]",
+      "outcome": "passed",
+      "when": "setup"
+    },
+    {
+      "nodeid": "tests/safebox/vault/test_atomic_file_replace.py::test_every_stage_failure_retains_truthful_commit_facts_without_replay[chmod-NOT_ATTEMPTED-UNCHANGED-NONE]",
+      "outcome": "passed",
+      "when": "call"
+    },
+    {
+      "nodeid": "tests/safebox/vault/test_atomic_file_replace.py::test_every_stage_failure_retains_truthful_commit_facts_without_replay[chmod-NOT_ATTEMPTED-UNCHANGED-NONE]",
+      "outcome": "passed",
+      "when": "teardown"
+    },
+    {
+      "nodeid": "tests/safebox/vault/test_atomic_file_replace.py::test_every_stage_failure_retains_truthful_commit_facts_without_replay[write-NOT_ATTEMPTED-UNCHANGED-NONE]",
+      "outcome": "passed",
+      "when": "setup"
+    },
+    {
+      "nodeid": "tests/safebox/vault/test_atomic_file_replace.py::test_every_stage_failure_retains_truthful_commit_facts_without_replay[write-NOT_ATTEMPTED-UNCHANGED-NONE]",
+      "outcome": "passed",
+      "when": "call"
+    },
+    {
+      "nodeid": "tests/safebox/vault/test_atomic_file_replace.py::test_every_stage_failure_retains_truthful_commit_facts_without_replay[write-NOT_ATTEMPTED-UNCHANGED-NONE]",
+      "outcome": "passed",
+      "when": "teardown"
+    },
+    {
+      "nodeid": "tests/safebox/vault/test_atomic_file_replace.py::test_every_stage_failure_retains_truthful_commit_facts_without_replay[file-sync-NOT_ATTEMPTED-UNCHANGED-NONE]",
+      "outcome": "passed",
+      "when": "setup"
+    },
+    {
+      "nodeid": "tests/safebox/vault/test_atomic_file_replace.py::test_every_stage_failure_retains_truthful_commit_facts_without_replay[file-sync-NOT_ATTEMPTED-UNCHANGED-NONE]",
+      "outcome": "passed",
+      "when": "call"
+    },
+    {
+      "nodeid": "tests/safebox/vault/test_atomic_file_replace.py::test_every_stage_failure_retains_truthful_commit_facts_without_replay[file-sync-NOT_ATTEMPTED-UNCHANGED-NONE]",
+      "outcome": "passed",
+      "when": "teardown"
+    },
+    {
+      "nodeid": "tests/safebox/vault/test_atomic_file_replace.py::test_every_stage_failure_retains_truthful_commit_facts_without_replay[close:new-NOT_ATTEMPTED-UNCHANGED-NONE]",
+      "outcome": "passed",
+      "when": "setup"
+    },
+    {
+      "nodeid": "tests/safebox/vault/test_atomic_file_replace.py::test_every_stage_failure_retains_truthful_commit_facts_without_replay[close:new-NOT_ATTEMPTED-UNCHANGED-NONE]",
+      "outcome": "passed",
+      "when": "call"
+    },
+    {
+      "nodeid": "tests/safebox/vault/test_atomic_file_replace.py::test_every_stage_failure_retains_truthful_commit_facts_without_replay[close:new-NOT_ATTEMPTED-UNCHANGED-NONE]",
+      "outcome": "passed",
+      "when": "teardown"
+    },
+    {
+      "nodeid": "tests/safebox/vault/test_atomic_file_replace.py::test_every_stage_failure_retains_truthful_commit_facts_without_replay[link-NOT_ATTEMPTED-UNCHANGED-NONE]",
+      "outcome": "passed",
+      "when": "setup"
+    },
+    {
+      "nodeid": "tests/safebox/vault/test_atomic_file_replace.py::test_every_stage_failure_retains_truthful_commit_facts_without_replay[link-NOT_ATTEMPTED-UNCHANGED-NONE]",
+      "outcome": "passed",
+      "when": "call"
+    },
+    {
+      "nodeid": "tests/safebox/vault/test_atomic_file_replace.py::test_every_stage_failure_retains_truthful_commit_facts_without_replay[link-NOT_ATTEMPTED-UNCHANGED-NONE]",
+      "outcome": "passed",
+      "when": "teardown"
+    },
+    {
+      "nodeid": "tests/safebox/vault/test_atomic_file_replace.py::test_every_stage_failure_retains_truthful_commit_facts_without_replay[open:previous-NOT_ATTEMPTED-UNCHANGED-NONE]",
+      "outcome": "passed",
+      "when": "setup"
+    },
+    {
+      "nodeid": "tests/safebox/vault/test_atomic_file_replace.py::test_every_stage_failure_retains_truthful_commit_facts_without_replay[open:previous-NOT_ATTEMPTED-UNCHANGED-NONE]",
+      "outcome": "passed",
+      "when": "call"
+    },
+    {
+      "nodeid": "tests/safebox/vault/test_atomic_file_replace.py::test_every_stage_failure_retains_truthful_commit_facts_without_replay[open:previous-NOT_ATTEMPTED-UNCHANGED-NONE]",
+      "outcome": "passed",
+      "when": "teardown"
+    },
+    {
+      "nodeid": "tests/safebox/vault/test_atomic_file_replace.py::test_every_stage_failure_retains_truthful_commit_facts_without_replay[replace:previous-NOT_ATTEMPTED-ATTEMPTED_UNKNOWN-NONE]",
+      "outcome": "passed",
+      "when": "setup"
+    },
+    {
+      "nodeid": "tests/safebox/vault/test_atomic_file_replace.py::test_every_stage_failure_retains_truthful_commit_facts_without_replay[replace:previous-NOT_ATTEMPTED-ATTEMPTED_UNKNOWN-NONE]",
+      "outcome": "passed",
+      "when": "call"
+    },
+    {
+      "nodeid": "tests/safebox/vault/test_atomic_file_replace.py::test_every_stage_failure_retains_truthful_commit_facts_without_replay[replace:previous-NOT_ATTEMPTED-ATTEMPTED_UNKNOWN-NONE]",
+      "outcome": "passed",
+      "when": "teardown"
+    },
+    {
+      "nodeid": "tests/safebox/vault/test_atomic_file_replace.py::test_every_stage_failure_retains_truthful_commit_facts_without_replay[previous-sync-NOT_ATTEMPTED-REPLACE_RETURNED-NONE]",
+      "outcome": "passed",
+      "when": "setup"
+    },
+    {
+      "nodeid": "tests/safebox/vault/test_atomic_file_replace.py::test_every_stage_failure_retains_truthful_commit_facts_without_replay[previous-sync-NOT_ATTEMPTED-REPLACE_RETURNED-NONE]",
+      "outcome": "passed",
+      "when": "call"
+    },
+    {
+      "nodeid": "tests/safebox/vault/test_atomic_file_replace.py::test_every_stage_failure_retains_truthful_commit_facts_without_replay[previous-sync-NOT_ATTEMPTED-REPLACE_RETURNED-NONE]",
+      "outcome": "passed",
+      "when": "teardown"
+    },
+    {
+      "nodeid": "tests/safebox/vault/test_atomic_file_replace.py::test_every_stage_failure_retains_truthful_commit_facts_without_replay[replace:primary-ATTEMPTED_UNKNOWN-REPLACE_RETURNED-PREVIOUS_FSYNC_RETURNED]",
+      "outcome": "passed",
+      "when": "setup"
+    },
+    {
+      "nodeid": "tests/safebox/vault/test_atomic_file_replace.py::test_every_stage_failure_retains_truthful_commit_facts_without_replay[replace:primary-ATTEMPTED_UNKNOWN-REPLACE_RETURNED-PREVIOUS_FSYNC_RETURNED]",
+      "outcome": "passed",
+      "when": "call"
+    },
+    {
+      "nodeid": "tests/safebox/vault/test_atomic_file_replace.py::test_every_stage_failure_retains_truthful_commit_facts_without_replay[replace:primary-ATTEMPTED_UNKNOWN-REPLACE_RETURNED-PREVIOUS_FSYNC_RETURNED]",
+      "outcome": "passed",
+      "when": "teardown"
+    },
+    {
+      "nodeid": "tests/safebox/vault/test_atomic_file_replace.py::test_every_stage_failure_retains_truthful_commit_facts_without_replay[primary-sync-REPLACE_RETURNED-REPLACE_RETURNED-PREVIOUS_FSYNC_RETURNED]",
+      "outcome": "passed",
+      "when": "setup"
+    },
+    {
+      "nodeid": "tests/safebox/vault/test_atomic_file_replace.py::test_every_stage_failure_retains_truthful_commit_facts_without_replay[primary-sync-REPLACE_RETURNED-REPLACE_RETURNED-PREVIOUS_FSYNC_RETURNED]",
+      "outcome": "passed",
+      "when": "call"
+    },
+    {
+      "nodeid": "tests/safebox/vault/test_atomic_file_replace.py::test_every_stage_failure_retains_truthful_commit_facts_without_replay[primary-sync-REPLACE_RETURNED-REPLACE_RETURNED-PREVIOUS_FSYNC_RETURNED]",
+      "outcome": "passed",
+      "when": "teardown"
+    },
+    {
+      "nodeid": "tests/safebox/vault/test_atomic_file_replace.py::test_every_stage_failure_retains_truthful_commit_facts_without_replay[close:previous-REPLACE_RETURNED-REPLACE_RETURNED-PRIMARY_FSYNC_RETURNED]",
+      "outcome": "passed",
+      "when": "setup"
+    },
+    {
+      "nodeid": "tests/safebox/vault/test_atomic_file_replace.py::test_every_stage_failure_retains_truthful_commit_facts_without_replay[close:previous-REPLACE_RETURNED-REPLACE_RETURNED-PRIMARY_FSYNC_RETURNED]",
+      "outcome": "passed",
+      "when": "call"
+    },
+    {
+      "nodeid": "tests/safebox/vault/test_atomic_file_replace.py::test_every_stage_failure_retains_truthful_commit_facts_without_replay[close:previous-REPLACE_RETURNED-REPLACE_RETURNED-PRIMARY_FSYNC_RETURNED]",
+      "outcome": "passed",
+      "when": "teardown"
+    },
+    {
+      "nodeid": "tests/safebox/vault/test_atomic_file_replace.py::test_replace_completed_then_raised_stays_unknown_without_rollback[previous]",
+      "outcome": "passed",
+      "when": "setup"
+    },
+    {
+      "nodeid": "tests/safebox/vault/test_atomic_file_replace.py::test_replace_completed_then_raised_stays_unknown_without_rollback[previous]",
+      "outcome": "passed",
+      "when": "call"
+    },
+    {
+      "nodeid": "tests/safebox/vault/test_atomic_file_replace.py::test_replace_completed_then_raised_stays_unknown_without_rollback[previous]",
+      "outcome": "passed",
+      "when": "teardown"
+    },
+    {
+      "nodeid": "tests/safebox/vault/test_atomic_file_replace.py::test_replace_completed_then_raised_stays_unknown_without_rollback[primary]",
+      "outcome": "passed",
+      "when": "setup"
+    },
+    {
+      "nodeid": "tests/safebox/vault/test_atomic_file_replace.py::test_replace_completed_then_raised_stays_unknown_without_rollback[primary]",
+      "outcome": "passed",
+      "when": "call"
+    },
+    {
+      "nodeid": "tests/safebox/vault/test_atomic_file_replace.py::test_replace_completed_then_raised_stays_unknown_without_rollback[primary]",
+      "outcome": "passed",
+      "when": "teardown"
+    },
+    {
+      "nodeid": "tests/safebox/vault/test_atomic_file_replace.py::test_exclusive_collision_is_never_owned_even_with_matching_old_inode[.vault.tv1.0123456789abcdef.tmp-False]",
+      "outcome": "passed",
+      "when": "setup"
+    },
+    {
+      "nodeid": "tests/safebox/vault/test_atomic_file_replace.py::test_exclusive_collision_is_never_owned_even_with_matching_old_inode[.vault.tv1.0123456789abcdef.tmp-False]",
+      "outcome": "passed",
+      "when": "call"
+    },
+    {
+      "nodeid": "tests/safebox/vault/test_atomic_file_replace.py::test_exclusive_collision_is_never_owned_even_with_matching_old_inode[.vault.tv1.0123456789abcdef.tmp-False]",
+      "outcome": "passed",
+      "when": "teardown"
+    },
+    {
+      "nodeid": "tests/safebox/vault/test_atomic_file_replace.py::test_exclusive_collision_is_never_owned_even_with_matching_old_inode[.vault.tv1.0123456789abcdef.prev.tmp-False]",
+      "outcome": "passed",
+      "when": "setup"
+    },
+    {
+      "nodeid": "tests/safebox/vault/test_atomic_file_replace.py::test_exclusive_collision_is_never_owned_even_with_matching_old_inode[.vault.tv1.0123456789abcdef.prev.tmp-False]",
+      "outcome": "passed",
+      "when": "call"
+    },
+    {
+      "nodeid": "tests/safebox/vault/test_atomic_file_replace.py::test_exclusive_collision_is_never_owned_even_with_matching_old_inode[.vault.tv1.0123456789abcdef.prev.tmp-False]",
+      "outcome": "passed",
+      "when": "teardown"
+    },
+    {
+      "nodeid": "tests/safebox/vault/test_atomic_file_replace.py::test_exclusive_collision_is_never_owned_even_with_matching_old_inode[.vault.tv1.0123456789abcdef.prev.tmp-True]",
+      "outcome": "passed",
+      "when": "setup"
+    },
+    {
+      "nodeid": "tests/safebox/vault/test_atomic_file_replace.py::test_exclusive_collision_is_never_owned_even_with_matching_old_inode[.vault.tv1.0123456789abcdef.prev.tmp-True]",
+      "outcome": "passed",
+      "when": "call"
+    },
+    {
+      "nodeid": "tests/safebox/vault/test_atomic_file_replace.py::test_exclusive_collision_is_never_owned_even_with_matching_old_inode[.vault.tv1.0123456789abcdef.prev.tmp-True]",
+      "outcome": "passed",
+      "when": "teardown"
+    },
+    {
+      "nodeid": "tests/safebox/vault/test_atomic_file_replace.py::test_completed_then_raised_creation_leaves_unregistered_orphan[open]",
+      "outcome": "passed",
+      "when": "setup"
+    },
+    {
+      "nodeid": "tests/safebox/vault/test_atomic_file_replace.py::test_completed_then_raised_creation_leaves_unregistered_orphan[open]",
+      "outcome": "passed",
+      "when": "call"
+    },
+    {
+      "nodeid": "tests/safebox/vault/test_atomic_file_replace.py::test_completed_then_raised_creation_leaves_unregistered_orphan[open]",
+      "outcome": "passed",
+      "when": "teardown"
+    },
+    {
+      "nodeid": "tests/safebox/vault/test_atomic_file_replace.py::test_completed_then_raised_creation_leaves_unregistered_orphan[link]",
+      "outcome": "passed",
+      "when": "setup"
+    },
+    {
+      "nodeid": "tests/safebox/vault/test_atomic_file_replace.py::test_completed_then_raised_creation_leaves_unregistered_orphan[link]",
+      "outcome": "passed",
+      "when": "call"
+    },
+    {
+      "nodeid": "tests/safebox/vault/test_atomic_file_replace.py::test_completed_then_raised_creation_leaves_unregistered_orphan[link]",
+      "outcome": "passed",
+      "when": "teardown"
+    },
+    {
+      "nodeid": "tests/safebox/vault/test_atomic_file_replace.py::test_registration_failure_closes_unregistered_fd_once_but_leaves_unowned_name",
+      "outcome": "passed",
+      "when": "setup"
+    },
+    {
+      "nodeid": "tests/safebox/vault/test_atomic_file_replace.py::test_registration_failure_closes_unregistered_fd_once_but_leaves_unowned_name",
+      "outcome": "passed",
+      "when": "call"
+    },
+    {
+      "nodeid": "tests/safebox/vault/test_atomic_file_replace.py::test_registration_failure_closes_unregistered_fd_once_but_leaves_unowned_name",
+      "outcome": "passed",
+      "when": "teardown"
+    },
+    {
+      "nodeid": "tests/safebox/vault/test_atomic_file_replace.py::test_foreign_substitution_before_cleanup_identity_check_is_preserved",
+      "outcome": "passed",
+      "when": "setup"
+    },
+    {
+      "nodeid": "tests/safebox/vault/test_atomic_file_replace.py::test_foreign_substitution_before_cleanup_identity_check_is_preserved",
+      "outcome": "passed",
+      "when": "call"
+    },
+    {
+      "nodeid": "tests/safebox/vault/test_atomic_file_replace.py::test_foreign_substitution_before_cleanup_identity_check_is_preserved",
+      "outcome": "passed",
+      "when": "teardown"
+    },
+    {
+      "nodeid": "tests/safebox/vault/test_atomic_file_replace.py::test_cleanup_unlink_failure_leaves_artifact_without_erasing_failure_stage",
+      "outcome": "passed",
+      "when": "setup"
+    },
+    {
+      "nodeid": "tests/safebox/vault/test_atomic_file_replace.py::test_cleanup_unlink_failure_leaves_artifact_without_erasing_failure_stage",
+      "outcome": "passed",
+      "when": "call"
+    },
+    {
+      "nodeid": "tests/safebox/vault/test_atomic_file_replace.py::test_cleanup_unlink_failure_leaves_artifact_without_erasing_failure_stage",
+      "outcome": "passed",
+      "when": "teardown"
+    },
+    {
+      "nodeid": "tests/safebox/vault/test_atomic_file_replace.py::test_held_parent_rename_uses_the_original_directory",
+      "outcome": "passed",
+      "when": "setup"
+    },
+    {
+      "nodeid": "tests/safebox/vault/test_atomic_file_replace.py::test_held_parent_rename_uses_the_original_directory",
+      "outcome": "passed",
+      "when": "call"
+    },
+    {
+      "nodeid": "tests/safebox/vault/test_atomic_file_replace.py::test_held_parent_rename_uses_the_original_directory",
+      "outcome": "passed",
+      "when": "teardown"
+    },
+    {
+      "nodeid": "tests/safebox/vault/test_atomic_file_replace.py::test_active_process_control_wins_and_remaining_owned_cleanup_is_attempted",
+      "outcome": "passed",
+      "when": "setup"
+    },
+    {
+      "nodeid": "tests/safebox/vault/test_atomic_file_replace.py::test_active_process_control_wins_and_remaining_owned_cleanup_is_attempted",
+      "outcome": "passed",
+      "when": "call"
+    },
+    {
+      "nodeid": "tests/safebox/vault/test_atomic_file_replace.py::test_active_process_control_wins_and_remaining_owned_cleanup_is_attempted",
+      "outcome": "passed",
+      "when": "teardown"
+    },
+    {
+      "nodeid": "tests/safebox/vault/test_atomic_file_replace.py::test_outcome_retains_only_closed_scalar_facts_and_no_foreign_text",
+      "outcome": "passed",
+      "when": "setup"
+    },
+    {
+      "nodeid": "tests/safebox/vault/test_atomic_file_replace.py::test_outcome_retains_only_closed_scalar_facts_and_no_foreign_text",
+      "outcome": "passed",
+      "when": "call"
+    },
+    {
+      "nodeid": "tests/safebox/vault/test_atomic_file_replace.py::test_outcome_retains_only_closed_scalar_facts_and_no_foreign_text",
+      "outcome": "passed",
+      "when": "teardown"
+    },
+    {
+      "nodeid": "tests/safebox/vault/test_atomic_file_replace.py::test_control_from_errno_handler_survives_a_distinct_cleanup_control",
+      "outcome": "passed",
+      "when": "setup"
+    },
+    {
+      "nodeid": "tests/safebox/vault/test_atomic_file_replace.py::test_control_from_errno_handler_survives_a_distinct_cleanup_control",
+      "outcome": "passed",
+      "when": "call"
+    },
+    {
+      "nodeid": "tests/safebox/vault/test_atomic_file_replace.py::test_control_from_errno_handler_survives_a_distinct_cleanup_control",
+      "outcome": "passed",
+      "when": "teardown"
+    },
+    {
+      "nodeid": "tests/safebox/vault/test_atomic_file_replace.py::test_first_cleanup_control_propagates_after_remaining_owned_names_are_attempted",
+      "outcome": "passed",
+      "when": "setup"
+    },
+    {
+      "nodeid": "tests/safebox/vault/test_atomic_file_replace.py::test_first_cleanup_control_propagates_after_remaining_owned_names_are_attempted",
+      "outcome": "passed",
+      "when": "call"
+    },
+    {
+      "nodeid": "tests/safebox/vault/test_atomic_file_replace.py::test_first_cleanup_control_propagates_after_remaining_owned_names_are_attempted",
+      "outcome": "passed",
+      "when": "teardown"
+    },
+    {
+      "nodeid": "tests/safebox/vault/test_atomic_file_replace.py::test_wrong_explicit_expected_uid_refuses_before_creating_a_name",
+      "outcome": "passed",
+      "when": "setup"
+    },
+    {
+      "nodeid": "tests/safebox/vault/test_atomic_file_replace.py::test_wrong_explicit_expected_uid_refuses_before_creating_a_name",
+      "outcome": "passed",
+      "when": "call"
+    },
+    {
+      "nodeid": "tests/safebox/vault/test_atomic_file_replace.py::test_wrong_explicit_expected_uid_refuses_before_creating_a_name",
+      "outcome": "passed",
+      "when": "teardown"
+    },
+    {
+      "nodeid": "tests/safebox/vault/test_atomic_file_replace.py::test_different_regular_primary_inode_refuses_the_stale_borrowed_old_fd",
+      "outcome": "passed",
+      "when": "setup"
+    },
+    {
+      "nodeid": "tests/safebox/vault/test_atomic_file_replace.py::test_different_regular_primary_inode_refuses_the_stale_borrowed_old_fd",
+      "outcome": "passed",
+      "when": "call"
+    },
+    {
+      "nodeid": "tests/safebox/vault/test_atomic_file_replace.py::test_different_regular_primary_inode_refuses_the_stale_borrowed_old_fd",
+      "outcome": "passed",
+      "when": "teardown"
+    },
+    {
+      "nodeid": "tests/safebox/vault/test_atomic_file_replace.py::test_substituted_temp_before_primary_guard_is_preserved_without_publication",
+      "outcome": "passed",
+      "when": "setup"
+    },
+    {
+      "nodeid": "tests/safebox/vault/test_atomic_file_replace.py::test_substituted_temp_before_primary_guard_is_preserved_without_publication",
+      "outcome": "passed",
+      "when": "call"
+    },
+    {
+      "nodeid": "tests/safebox/vault/test_atomic_file_replace.py::test_substituted_temp_before_primary_guard_is_preserved_without_publication",
+      "outcome": "passed",
+      "when": "teardown"
+    }
+  ],
+  "security_status": {
+    "CapEff": "0000000000000000",
+    "NoNewPrivs": "1"
+  },
+  "source21_before_after_exact": true,
+  "uid": 1000,
+  "unexpected_product_or_old_test_modules": [],
+  "utf8_mode": 1,
+  "vault_test_mode": "0o700"
+}

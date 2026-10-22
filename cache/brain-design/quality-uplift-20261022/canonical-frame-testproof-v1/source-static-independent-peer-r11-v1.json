@@ -1,0 +1,47 @@
+{
+  "status": "CLEAR_CACHE_PRIVATE_TEST_FIXTURE2_SOURCE_STATIC_PREPARATION_ONLY",
+  "reviewer": "/root/r11_feasibility",
+  "packet_sha256": "9f314a998f7ae8ba9fe836863fc4462994ffc3b99eb40e759fcdfad2c41f76c8",
+  "raw90_evidence_external3_exact": true,
+  "source24_original21py_plus_config_raw_exact_NEW2_only": true,
+  "NEW2_pins": {
+    "tests/unit/brain/framed_exchange_fixture.py": "a00bf18f7feed7ab872769bbba2a6c1329dc2c769376cf911a7cbe09c6c5790f",
+    "tests/unit/brain/test_framed_exchange_boundary.py": "9883adf39adde14fc692cdf54e7d396cd89e5d8b3481e3599d29444318be6342"
+  },
+  "read_full_fixture_and_all_new_tests": true,
+  "static_forecast": {
+    "families": 19,
+    "asserts": 74,
+    "cases": 52,
+    "collected_or_executed": 0
+  },
+  "source_findings": [],
+  "source_review": [
+    "Pure private test fixture uses original canonical context outbound_request once, captures inspection and original bound validate_result before the trusted fake port, encodes one original CALL_REQUEST frame and hands the same immutable bytes object to the port once.",
+    "Exact native response bytes and original MAX_FRAME_BYTES+header bound precede original decode_frame accepting CALL_RESULT only; no second wire/output parser or placeholder transport result is fabricated. Original checked Parsed/Abstain remains separate from transport result.",
+    "Canonical GCE preservation is limited to actual outbound/inspection/validation stages. Port/codec errors, including donated canonical errors, map fixed UNAVAILABLE; unexpected validator return type is refused. Ordinary failures unwind through cleared helper frames before a new fixed own error, while BaseException identity is retained through finally.",
+    "Whole frame header+payload hashes are exact fake-port byte facts, distinct from full/market pack hashes. Fixed repr does not sanitize nested INTERNAL output; no delivery/readiness/journal/clock/provider authority or malicious same-process callback isolation is claimed."
+  ],
+  "test_oracle_review": "Read all19 families: real original FORECAST/ADVISOR/DECISION roundtrips/identity of encoded bytes, caller-DTO mutation detachment, transport-vs-parser abstentions, original identity/chronology/pack/probe and B1 malformed/oversize/foreign-type failures, source-stage donated-error controls, bound-method/frame cleanup, process-control identity, full-pack versus market/frame hash distinctions and real B2 numeric range failure. All remain unexecuted source oracles.",
+  "statics": {
+    "platform": "Windows host tools",
+    "Ruff2": 0,
+    "format2": 0,
+    "strict_NEW2_follow_imports_silent": 0,
+    "original_helper7_projection_findings": 0,
+    "receipt_sha256": "f35123a1573d328386e1d971fb08452fd33d9d2dd9678291a3b4cdb5be9dbfa3"
+  },
+  "existing_CFE_S01_actual_scope": "NONCLEAR unchanged; no production namespace/module/init/API opened or actual source adopted.",
+  "review_operations": "Stdlib artifact/AST/hash inspection only; no test/tool/product import/runtime/network/model calls or actual/source/shared docs/Git edits.",
+  "historical_static_RED_preserved": [
+    "history/draft1: first unexecuted text before None-identity oracle correction",
+    "history/pre-format2 +statics-draft1: literal Ruff/format RED inputs; all raw preserved",
+    "history/source-v2 +statics-v2: Ruff/format PASS; strict comparison-overlap RED preserved; source-inferred donated-error classification corrected in v3",
+    "format3: AST-exact formatting inputs/outputs",
+    "source +statics-v3: final static PASS only; no functional execution"
+  ],
+  "functional_or_actual_acceptance": false,
+  "whole_or_full_R11_acceptance": false,
+  "limits": "Private fake-byte-port mechanics only. Trusted callback/context conventions retained; external/caller frames and immutable copies cannot be erased. Runtime harness, four fresh legs and any causal controls need separate root grants; no old139 or prior source tests credited as new runtime.",
+  "auditor_sha256": "4fcf3713431bab3125a67d85225fc0fe4913fe122b97f78aec749168d6d19e4f"
+}

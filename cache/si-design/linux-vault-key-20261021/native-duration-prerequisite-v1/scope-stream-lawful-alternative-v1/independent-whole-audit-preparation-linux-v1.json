@@ -1,0 +1,284 @@
+{
+  "kind": "INDEPENDENT_COMPLETED_WHOLE_AUDIT_INPUT_SCHEMA_PREPARED_NOT_EXECUTED",
+  "status": "WAIT_ROOT_TERMINAL_ANNOUNCEMENT_NO_RUNNING_LOG_READS",
+  "root_exec_session_id": 98701,
+  "normal_gate": {
+    "label": "R11-SCOPE-NATIVE-EMPTY-CANONICAL",
+    "directory": ".cache/linux-gate/R11-SCOPE-NATIVE-EMPTY-CANONICAL/run-0001",
+    "head": "3ece447405ec987e265d75997cbc553ccbd02abd",
+    "image_id": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+    "ledger_sha256": "0e2b85488931d7e807baaccea0b5aee5a41385072fa241c0f6e15efbd2ef59aa",
+    "baseline_digest": "41f3dfa99dda77dc2ccaedaa4a867903b062c316bddc6c01f3314d6caf733cdb",
+    "normal_CLI_unchanged": true,
+    "retry_or_functional_execution_authorized_to_auditor": false
+  },
+  "freeze_scope": {
+    "tracked_source_pins": 984,
+    "same_shared_memory_hash_only_pins": 2,
+    "ignored_extra_hash_only": 1,
+    "snapshot_regular_files": 985,
+    "settings_and_memory_contents_not_read_or_copied": true,
+    "final_terminal_actual_hash_pass_pending": true
+  },
+  "future_terminal_receipt": {
+    "path": ".cache/si-design/linux-vault-key-20261021/native-duration-prerequisite-v1/scope-stream-lawful-alternative-v1/actual-whole-host-result-root-v1.json",
+    "required_status": "HOST_COMPLETED_RESULT_REQUIRES_ROOT_AND_PEER_AUDIT",
+    "required_label": "R11-SCOPE-NATIVE-EMPTY-CANONICAL",
+    "required_freeze_sha256": "7581bc52739b1cf0facfbccd3ad1e72d84f9d5878b9d0ec3aceb79d043668cea",
+    "required_head": "3ece447405ec987e265d75997cbc553ccbd02abd",
+    "normal_cli_exit_must_be_zero_for_acceptance": true,
+    "before_and_after_guards_all_exact_native_true": [
+      "source_exact",
+      "source_inventory_exact",
+      "shared_memory_exact",
+      "ignored_extras_hash_only_exact",
+      "head_exact",
+      "working_tree_clean"
+    ],
+    "no_after_guard_exception_type_or_exception_type": true,
+    "host_stdout_stderr_hashes_must_match_raw": true
+  },
+  "future_raw_artifacts_exact_paths": [
+    ".cache/linux-gate/R11-SCOPE-NATIVE-EMPTY-CANONICAL/run-0001/summary.json",
+    ".cache/linux-gate/R11-SCOPE-NATIVE-EMPTY-CANONICAL/run-0001/observed-ledger.json",
+    ".cache/linux-gate/R11-SCOPE-NATIVE-EMPTY-CANONICAL/run-0001/failures.json",
+    ".cache/linux-gate/R11-SCOPE-NATIVE-EMPTY-CANONICAL/run-0001/tools.log",
+    ".cache/linux-gate/R11-SCOPE-NATIVE-EMPTY-CANONICAL/run-0001/pytest-A.log",
+    ".cache/linux-gate/R11-SCOPE-NATIVE-EMPTY-CANONICAL/run-0001/pytest-B.log",
+    ".cache/si-design/linux-vault-key-20261021/native-duration-prerequisite-v1/scope-stream-lawful-alternative-v1/actual-whole-host-stdout-root-v1.txt",
+    ".cache/si-design/linux-vault-key-20261021/native-duration-prerequisite-v1/scope-stream-lawful-alternative-v1/actual-whole-host-stderr-root-v1.txt"
+  ],
+  "future_checks": [
+    "After root announces terminal only: inspect host completion receipt, all eight completed raw artifacts and summary verdict/findings/notes.",
+    "Parse each log single terminal LINUX-GATE-RESULT; compare corresponding summary container metadata, counts and durations rather than trusting summary alone.",
+    "Verify all three jobs use locked Python3.14.8/image and original install; each snapshot985/skipped0; A/B locale modes follow unchanged scripts/linux_gate.py.",
+    "Verify five tool steps Ruff check/format, mypy strict, import-linter and lock verify. All exit0 except mypy permitted1 only with exactly six ledger diagnostics by file/code/prefix/count.",
+    "Compare observed-ledger and failures.json to original ledger exact node/kind/leg/fingerprint; expected eight entries per leg means three collection+five failure, no changed baseline/owner/ceiling.",
+    "Verify exact two skip reasons and ceilings113+2; actual outcomes/counts must come from completed reports. The forecast24712 each is not credit before observation.",
+    "Rehash984 source files/compare tracked inventory, two existing memory files and one ignored extra by hash only against immutable freeze; verify head/origin/current worktree as context before root checkpoint.",
+    "Preserve original focus831/1RED and repairedORACLE1 result as separate historical epochs. Do not infer13 new test individual IDs from nonverbose output.",
+    "Record every new infrastructure/unlisted diagnostic/source drift as nonclear. Gate ledger-exact GREEN does not complete R11/SI3/B8/provider/runtime/mailer or eliminate existing L6/L7 debt."
+  ],
+  "forecast_only_each_leg": {
+    "passed": 24712,
+    "failed": 5,
+    "collect": 3,
+    "skipped": 115
+  },
+  "ledger_expected": {
+    "pytest_rows": [
+      {
+        "id": "tests/unit/ctl/test_entry.py",
+        "kind": "collect",
+        "leg": "A",
+        "owner": "L6",
+        "reason": "the ctl entry imports the Windows vault at module level (entry.py:28; L6 adds a lazy factory)",
+        "fingerprint": "4077f6eeaa6cbf2d719b48a06b56bf6d1cea648d223022391537badf6e0f73c1"
+      },
+      {
+        "id": "tests/unit/ctl/test_entry.py",
+        "kind": "collect",
+        "leg": "B",
+        "owner": "L6",
+        "reason": "the ctl entry imports the Windows vault at module level (entry.py:28; L6 adds a lazy factory)",
+        "fingerprint": "4077f6eeaa6cbf2d719b48a06b56bf6d1cea648d223022391537badf6e0f73c1"
+      },
+      {
+        "id": "tests/unit/ctl/test_key_model_wiring.py",
+        "kind": "collect",
+        "leg": "A",
+        "owner": "L6",
+        "reason": "the ctl entry imports the Windows vault at module level (entry.py:28; L6 adds a lazy factory)",
+        "fingerprint": "4077f6eeaa6cbf2d719b48a06b56bf6d1cea648d223022391537badf6e0f73c1"
+      },
+      {
+        "id": "tests/unit/ctl/test_key_model_wiring.py",
+        "kind": "collect",
+        "leg": "B",
+        "owner": "L6",
+        "reason": "the ctl entry imports the Windows vault at module level (entry.py:28; L6 adds a lazy factory)",
+        "fingerprint": "4077f6eeaa6cbf2d719b48a06b56bf6d1cea648d223022391537badf6e0f73c1"
+      },
+      {
+        "id": "tests/unit/ctl/test_market_entry.py",
+        "kind": "collect",
+        "leg": "A",
+        "owner": "L6",
+        "reason": "the ctl entry imports the Windows vault at module level (entry.py:28; L6 adds a lazy factory)",
+        "fingerprint": "4077f6eeaa6cbf2d719b48a06b56bf6d1cea648d223022391537badf6e0f73c1"
+      },
+      {
+        "id": "tests/unit/ctl/test_market_entry.py",
+        "kind": "collect",
+        "leg": "B",
+        "owner": "L6",
+        "reason": "the ctl entry imports the Windows vault at module level (entry.py:28; L6 adds a lazy factory)",
+        "fingerprint": "4077f6eeaa6cbf2d719b48a06b56bf6d1cea648d223022391537badf6e0f73c1"
+      },
+      {
+        "id": "tests/unit/vault/test_commands.py::test_main_runs_a_command_with_the_pieces_it_composes",
+        "kind": "failed",
+        "leg": "A",
+        "owner": "L6",
+        "reason": "python -m trader.admin.vault imports the Windows vault (pywintypes) at start (L6: the composition root builds the file vault lazily)",
+        "fingerprint": "4077f6eeaa6cbf2d719b48a06b56bf6d1cea648d223022391537badf6e0f73c1"
+      },
+      {
+        "id": "tests/unit/vault/test_commands.py::test_main_runs_a_command_with_the_pieces_it_composes",
+        "kind": "failed",
+        "leg": "B",
+        "owner": "L6",
+        "reason": "python -m trader.admin.vault imports the Windows vault (pywintypes) at start (L6: the composition root builds the file vault lazily)",
+        "fingerprint": "4077f6eeaa6cbf2d719b48a06b56bf6d1cea648d223022391537badf6e0f73c1"
+      },
+      {
+        "id": "tests/unit/vault/test_commands.py::test_main_without_a_terminal_stores_nothing",
+        "kind": "failed",
+        "leg": "A",
+        "owner": "L6",
+        "reason": "python -m trader.admin.vault imports the Windows vault (pywintypes) at start (L6: the composition root builds the file vault lazily)",
+        "fingerprint": "4077f6eeaa6cbf2d719b48a06b56bf6d1cea648d223022391537badf6e0f73c1"
+      },
+      {
+        "id": "tests/unit/vault/test_commands.py::test_main_without_a_terminal_stores_nothing",
+        "kind": "failed",
+        "leg": "B",
+        "owner": "L6",
+        "reason": "python -m trader.admin.vault imports the Windows vault (pywintypes) at start (L6: the composition root builds the file vault lazily)",
+        "fingerprint": "4077f6eeaa6cbf2d719b48a06b56bf6d1cea648d223022391537badf6e0f73c1"
+      },
+      {
+        "id": "tests/unit/vault/test_commands.py::test_python_dash_m_refuses_a_secret_from_a_pipe_and_stores_nothing",
+        "kind": "failed",
+        "leg": "A",
+        "owner": "L6",
+        "reason": "python -m trader.admin.vault imports the Windows vault (pywintypes) at start (L6: the composition root builds the file vault lazily)",
+        "fingerprint": "26afff6cfafc639ab2fc7dc5ff71460ac13a5f7cd7745b55f9d9a97588bf6b88"
+      },
+      {
+        "id": "tests/unit/vault/test_commands.py::test_python_dash_m_refuses_a_secret_from_a_pipe_and_stores_nothing",
+        "kind": "failed",
+        "leg": "B",
+        "owner": "L6",
+        "reason": "python -m trader.admin.vault imports the Windows vault (pywintypes) at start (L6: the composition root builds the file vault lazily)",
+        "fingerprint": "26afff6cfafc639ab2fc7dc5ff71460ac13a5f7cd7745b55f9d9a97588bf6b88"
+      },
+      {
+        "id": "tests/unit/vault/test_commands.py::test_python_dash_m_without_arguments_prints_usage_and_exits_2",
+        "kind": "failed",
+        "leg": "A",
+        "owner": "L6",
+        "reason": "python -m trader.admin.vault imports the Windows vault (pywintypes) at start (L6: the composition root builds the file vault lazily)",
+        "fingerprint": "b3f2e8145e9a733f7d83bbf17f02de6b7d985296c576a951be5545d60aa4015a"
+      },
+      {
+        "id": "tests/unit/vault/test_commands.py::test_python_dash_m_without_arguments_prints_usage_and_exits_2",
+        "kind": "failed",
+        "leg": "B",
+        "owner": "L6",
+        "reason": "python -m trader.admin.vault imports the Windows vault (pywintypes) at start (L6: the composition root builds the file vault lazily)",
+        "fingerprint": "b3f2e8145e9a733f7d83bbf17f02de6b7d985296c576a951be5545d60aa4015a"
+      },
+      {
+        "id": "tests/architecture/test_process_boundaries.py::test_every_import_respects_the_process_boundaries",
+        "kind": "failed",
+        "leg": "A",
+        "owner": "L7",
+        "reason": "IMP-3: src/trader/admin/vault/windows.py imports pywintypes, win32cred and win32crypt, which no Linux lock provides (L7 removes windows.py)",
+        "fingerprint": "035b2369db979e3797d6801c5aa5b580e364a3614a25e266a84d92d2eb1e8e47"
+      },
+      {
+        "id": "tests/architecture/test_process_boundaries.py::test_every_import_respects_the_process_boundaries",
+        "kind": "failed",
+        "leg": "B",
+        "owner": "L7",
+        "reason": "IMP-3: src/trader/admin/vault/windows.py imports pywintypes, win32cred and win32crypt, which no Linux lock provides (L7 removes windows.py)",
+        "fingerprint": "035b2369db979e3797d6801c5aa5b580e364a3614a25e266a84d92d2eb1e8e47"
+      }
+    ],
+    "mypy_rows": [
+      {
+        "file": "src/trader/admin/vault/console.py",
+        "code": "name-defined",
+        "message": "Name \"msvcrt\" is not defined",
+        "count": 1,
+        "owner": "L6",
+        "reason": "the console guard uses msvcrt (L6: os.isatty only)"
+      },
+      {
+        "file": "src/trader/admin/vault/console.py",
+        "code": "unreachable",
+        "message": "Statement is unreachable",
+        "count": 1,
+        "owner": "L6",
+        "reason": "the console guard uses msvcrt (L6: os.isatty only)"
+      },
+      {
+        "file": "tests/unit/vault/test_windows_real.py",
+        "code": "unreachable",
+        "message": "Statement is unreachable",
+        "count": 1,
+        "owner": "L7",
+        "reason": "the Windows Credential Manager vault and its tests (L7 removes them)"
+      },
+      {
+        "file": "tests/unit/vault/test_windows_real.py",
+        "code": "unused-ignore",
+        "message": "Unused \"type: ignore\" comment",
+        "count": 3,
+        "owner": "L7",
+        "reason": "the Windows Credential Manager vault and its tests (L7 removes them)"
+      }
+    ],
+    "skip_rows": [
+      {
+        "reason": "needs the Windows APIs",
+        "ceiling": 113,
+        "owner": "L7",
+        "why": "Windows-only vault and wiring tests (test_keypairs_rsa windows_only, the windows_credman and Credential Manager tests, ctl test_real_wiring; L6 rewrites test_real_wiring, L7 deletes the Windows vault tests)"
+      },
+      {
+        "reason": "the Windows Credential Manager exists on Windows only",
+        "ceiling": 2,
+        "owner": "L7",
+        "why": "the real Credential Manager tests (L7 deletes them with windows.py)"
+      }
+    ],
+    "mypy_total_error_count": 6,
+    "frozen_ledger_unchanged": true
+  },
+  "preserved_focus_RED_review": {
+    "path": ".cache/si-design/linux-vault-key-20261021/native-duration-prerequisite-v1/scope-stream-lawful-alternative-v1/independent-focus-RED-oracle-review-linux-v1.json",
+    "sha256": "cfa949bbb092d4fd6e2bd8ea7721922a68103f2ec31d5080a71bf26ef29d1c9a"
+  },
+  "evidence": [
+    {
+      "path": ".cache/si-design/linux-vault-key-20261021/native-duration-prerequisite-v1/scope-stream-lawful-alternative-v1/actual-whole-before-root-v1.json",
+      "sha256": "7581bc52739b1cf0facfbccd3ad1e72d84f9d5878b9d0ec3aceb79d043668cea",
+      "bytes": 113697
+    },
+    {
+      "path": ".cache/si-design/linux-vault-key-20261021/native-duration-prerequisite-v1/scope-stream-lawful-alternative-v1/actual-whole-launch-root-v1.json",
+      "sha256": "0219fcb0ead1b80c978084e84d11ee9b3195ceeb839377fdc1c4e79d1afe3dca",
+      "bytes": 1215
+    },
+    {
+      "path": ".cache/si-design/linux-vault-key-20261021/native-duration-prerequisite-v1/scope-stream-lawful-alternative-v1/run_actual_whole_root_v1.py",
+      "sha256": "e02c23dd8c17bf7ac3fb63abbe4f9fadc4a8a171d1f50658b52aa75e9e22b8b9",
+      "bytes": 3477
+    },
+    {
+      "path": "scripts/linux_gate.py",
+      "sha256": "314d7a54d0ac41793e4ded2a8e54b7527b389dfec9262c6a77f9f51da75fc4b8",
+      "bytes": 86220
+    },
+    {
+      "path": "scripts/linux_ledger.json",
+      "sha256": "0e2b85488931d7e807baaccea0b5aee5a41385072fa241c0f6e15efbd2ef59aa",
+      "bytes": 13172
+    }
+  ],
+  "no_completed_acceptance_yet": true,
+  "partial_testlogs_or_terminal_file_reads": 0,
+  "new_product_imports_test_runs_git_mutations": 0
+}

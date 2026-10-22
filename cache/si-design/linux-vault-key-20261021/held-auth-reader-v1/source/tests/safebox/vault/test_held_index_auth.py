@@ -31,7 +31,9 @@ NAMESPACE = "trader"
 
 
 def synthetic_keys(label: int = 1) -> Subkeys:
-    return Subkeys(bytes([label]) * 16, AESGCM(bytes(range(32))), AESGCM(bytes(reversed(range(32)))))
+    return Subkeys(
+        bytes([label]) * 16, AESGCM(bytes(range(32))), AESGCM(bytes(reversed(range(32))))
+    )
 
 
 def frame(keys: Subkeys, generation: int = 7) -> bytes:
@@ -166,9 +168,12 @@ def test_relative_open_retains_the_original_parent_after_ancestor_rename(held: H
     assert assert_open(fd).st_ino == (renamed / "vault.tv1").stat().st_ino
     assert assert_open(fd).st_ino != replacement.stat().st_ino
     assert os.pread(fd, len(held.data) + 1, 0) == held.data
-    assert open_index_file(replacement.read_bytes(), held.keys, expected_namespace=NAMESPACE)[
-        0
-    ].generation == 8
+    assert (
+        open_index_file(replacement.read_bytes(), held.keys, expected_namespace=NAMESPACE)[
+            0
+        ].generation
+        == 8
+    )
 
 
 def test_post_snapshot_primary_rename_may_return_historical_same_fd_facts(
@@ -194,9 +199,12 @@ def test_post_snapshot_primary_rename_may_return_historical_same_fd_facts(
     assert opened[0].generation == 7
     assert assert_open(fd).st_ino != (held.directory / "vault.tv1").stat().st_ino
     assert os.pread(fd, len(held.data) + 1, 0) == held.data
-    assert open_index_file(
-        (held.directory / "vault.tv1").read_bytes(), held.keys, expected_namespace=NAMESPACE
-    )[0].generation == 8
+    assert (
+        open_index_file(
+            (held.directory / "vault.tv1").read_bytes(), held.keys, expected_namespace=NAMESPACE
+        )[0].generation
+        == 8
+    )
 
 
 def test_short_reads_join_once_for_original_authentication(
@@ -273,8 +281,14 @@ def test_bounds_and_snapshot_refusals_precede_authentication_and_keep_owned_fd(
 
 @pytest.mark.parametrize(
     ("case", "reason"),
-    [("format", "FORMAT"), ("empty", "MISSING"), ("wrong", "WRONG"), ("auth", "CORRUPT"),
-     ("namespace", "NAME"), ("invalid-keys", "UNAVAILABLE")],
+    [
+        ("format", "FORMAT"),
+        ("empty", "MISSING"),
+        ("wrong", "WRONG"),
+        ("auth", "CORRUPT"),
+        ("namespace", "NAME"),
+        ("invalid-keys", "UNAVAILABLE"),
+    ],
 )
 def test_original_framing_key_auth_namespace_precedence_retains_the_same_fd(
     held: Held, case: str, reason: str
@@ -302,8 +316,12 @@ def test_original_framing_key_auth_namespace_precedence_retains_the_same_fd(
     assert os.pread(fd, len(data) + 1, 0) == data
 
 
-@pytest.mark.parametrize("case", ["absent", "symlink", "fifo", "directory", "wrong-uid", "bad-parent"])
-def test_primary_open_metadata_and_absence_keep_exact_owned_fd_status(held: Held, case: str) -> None:
+@pytest.mark.parametrize(
+    "case", ["absent", "symlink", "fifo", "directory", "wrong-uid", "bad-parent"]
+)
+def test_primary_open_metadata_and_absence_keep_exact_owned_fd_status(
+    held: Held, case: str
+) -> None:
     primary = held.directory / "vault.tv1"
     changes: dict[str, Any] = {}
     if case in {"absent", "symlink", "fifo", "directory"}:
@@ -322,7 +340,9 @@ def test_primary_open_metadata_and_absence_keep_exact_owned_fd_status(held: Held
     elif case == "bad-parent":
         changes["parent_fd"] = -1
     reason, opened, fd = held.open(**changes)
-    expected = "ABSENT" if case == "absent" else "STORAGE" if case == "bad-parent" else "PERMISSIONS"
+    expected = (
+        "ABSENT" if case == "absent" else "STORAGE" if case == "bad-parent" else "PERMISSIONS"
+    )
     assert reason == expected and opened is None
     if case in {"fifo", "directory", "wrong-uid"}:
         assert fd is not None and held.owned == [fd]
@@ -332,7 +352,9 @@ def test_primary_open_metadata_and_absence_keep_exact_owned_fd_status(held: Held
     assert os.fstat(held.parent).st_ino == held.directory.stat().st_ino
 
 
-@pytest.mark.parametrize(("code", "reason"), [(errno.ENOENT, "STORAGE"), (errno.EACCES, "PERMISSIONS")])
+@pytest.mark.parametrize(
+    ("code", "reason"), [(errno.ENOENT, "STORAGE"), (errno.EACCES, "PERMISSIONS")]
+)
 def test_after_open_enoent_is_not_absent_and_fd_cleanup_remains_callers(
     held: Held, code: int, reason: str, monkeypatch: pytest.MonkeyPatch
 ) -> None:
@@ -417,7 +439,10 @@ def test_public_reader_still_closes_all_retained_descriptors_once(
     closed: list[int] = []
 
     def opened(
-        parent_fd: int, uid: int, keys: tuple[Subkeys, ...] | None, namespace: str | None,
+        parent_fd: int,
+        uid: int,
+        keys: tuple[Subkeys, ...] | None,
+        namespace: str | None,
         fds: list[int],
     ) -> tuple[str, reader._Opened | None, int | None]:
         result = original(parent_fd, uid, keys, namespace, fds)

@@ -1,0 +1,104 @@
+--- audit_combined_whole_independent_r11_v2.py
++++ audit_combined_whole2_independent_r11_v1.py
+@@ -19,13 +19,13 @@
+ def main():
+     # Only invoke after root's explicit terminal notice; require its receipt hash.
+     expected_host_sha,=sys.argv[1:]
+-    host_path=HERE/"combined-whole-host-result.json"
++    host_path=HERE/"combined-whole2-host-result.json"
+     assert sha(host_path)==expected_host_sha
+     host=load(host_path)
+-    freeze_path=HERE/"combined-whole-before.json"
+-    assert sha(freeze_path)==host["freeze_sha256"]=="58be854910cec3741664edb41a4619621b1fb3ddd56367606f5528f4eefb1cbd"
++    freeze_path=HERE/"combined-whole2-before.json"
++    assert sha(freeze_path)==host["freeze_sha256"]=="994a06110781dfc8c65a50fb5c095b777c56630fb0ab56cda2029fb2655480af"
+     freeze=load(freeze_path);pins=freeze["pins"]
+-    assert len(pins)==980 and freeze["head"]=="354b3dbfcb4e97f192039cc430084387ddc533c2"
++    assert len(pins)==980 and freeze["head"]=="ab15454a1b8ee8cf7cf2718aa0108f1792333c20"
+     assert freeze["label"]=="R11-QUALITY-FUNDING-CANONICAL" and freeze["expected_snapshot_regular_files"]==981
+     assert host["all980_SAME2_inventory981_hashonly_HEAD_origin_cleanstatus_exact"] and host["exit"] in (0,1)
+     assert host["command"]==["C:/Python314/python.exe","-I","scripts/linux_gate.py","gate","--label",freeze["label"]]
+@@ -59,14 +59,33 @@
+         ("oracle7-independent-completed-peer-r11-v1.json","peer7_sha256","dc0d76771c15029481edd9c07ccbf87f08f1f4a70c4b6df6257bd104693a355e"),
+         ("oracle7-completed-root-audit.json","root7_sha256","51338a150a85e0033c50b43d76114142163ee86c6e5ec470378e5ccecb32e5dd"),
+         ("joint-focused-completed-root-audit.json","focused_native_root_sha256","86eaa13dfb45c870d39e60e60bc5a8efbb8c5a2e6044c337532f10b1abc3456c")]:
+-        assert sha(HERE/n)==freeze[key]==expected
++        assert sha(HERE/n)==expected  # Historical focused ancestors; current freeze binds245 below.
+     assert load(HERE/"oracle7-independent-completed-peer-r11-v1.json")["fresh7_pass"]
+     native_peer=HERE/"native172-independent-completed-peer-r11-v1.json"
+     assert sha(native_peer)=="950461cdcdc0868df41ff9a1e4e2179e7fc760fafe15e186687ed931c2fb7bfd"
+     assert load(native_peer)["native172_pass"]
+-    run=ROOT/".cache/linux-gate"/freeze["label"]/"run-0001"
++    repair=HERE/"venue-guard-repair-v1"
++    root245=repair/"actual245-completed-root-audit-v1.json"
++    peer245=repair/"actual-focused-independent-completed-peer-r11-v1.json"
++    assert sha(root245)==freeze["focused245_root_sha256"]=="80d8e3444e5d317f7e1fc45f66a74b1c4c40696c2732529a2c2519aeb120e8ef"
++    assert sha(peer245)==freeze["focused245_peer_sha256"]=="29a3159bb3457b3520dc8906d40bff1fff4fe93e5bef1da60191d695e6d8809f"
++    assert load(peer245)["actual245_pass"] and not load(peer245)["whole_or_full_R11_acceptance"]
++    packet3=repair/"packet.json"
++    assert sha(packet3)=="f9eb9110cb077b1c36ff8b6e19c3ba53a0be8132a249b4bd475b4647f5965a6f"
++    assert all(pins[n]==sha(ROOT/n)==h for n,h in load(packet3)["candidate_pins"].items())
++    old_combined=ROOT/".cache/linux-gate/R11-QUALITY-FUNDING-CANONICAL/run-0001"
++    old_red_peer=HERE/"combined-whole-RED-independent-completed-peer-r11-v3.json"
++    old_raw_peer=HERE/"combined-whole-independent-completed-peer-r11-v2.json"
++    assert sha(old_red_peer)=="516aaf9db310ff7254eb82a18de4ab9eaf1a654561ba61982cd47f21b52f7173"
++    assert sha(old_raw_peer)=="fc106567a80f42fe418fdcd6f6b110c7eaa21e3be89abf0b84a45e07887ffd1e"
++    assert load(old_red_peer)["gate_verdict"]=="RED" and not load(old_red_peer)["acceptance_eligible"]
++    assert all(sha(old_combined/n)==h for n,h in load(old_raw_peer)["raw_pins"].items())
++    assert sha(old_combined/"summary.json")==freeze["original_combined_RED_summary_sha256"]=="bcb8564ed3957dc321adc3ac15d20352b3086deee01557675fe94d3a013ca0d2"
++    assert freeze["run"]=="run-0002"
++
++    run=ROOT/".cache/linux-gate"/freeze["label"]/"run-0002"
+     summary=load(run/"summary.json")
+-    assert summary["head"]==freeze["head"] and summary["label"]==freeze["label"] and summary["run"]=="run-0001"
++    assert summary["head"]==freeze["head"] and summary["label"]==freeze["label"] and summary["run"]=="run-0002"
+     assert summary["image"]==prior_summary["image"] and summary["image"]["id"]==freeze["image"]=="sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba"
+     assert summary["locks"]==prior_summary["locks"] and all(sha(ROOT/n)==d for n,d in summary["locks"].items())
+     assert summary["ledger_sha256"]==freeze["ledger_sha256"]==sha(ROOT/"scripts/linux_ledger.json")=="0e2b85488931d7e807baaccea0b5aee5a41385072fa241c0f6e15efbd2ef59aa"
+@@ -94,18 +113,23 @@
+         assert [line for line in text.splitlines() if line.startswith("===== install:")]==[install]
+         chronology[name]=utc_ns(report["started_utc"])-freeze_path.stat().st_mtime_ns
+         assert chronology[name]>0
+-    host_stdout=HERE/"combined-whole-host.stdout.txt";host_stderr=HERE/"combined-whole-host.stderr.txt"
++    host_stdout=HERE/"combined-whole2-host.stdout.txt";host_stderr=HERE/"combined-whole2-host.stderr.txt"
+     assert host_stderr.read_bytes()==b""
+     printed=[json.loads(line.removeprefix("LINUX-GATE-RESULT ")) for line in host_stdout.read_text().splitlines() if line.startswith("LINUX-GATE-RESULT ")]
+     assert printed==[]  # Normal host wrapper prints statuses; raw3 retain original payloads.
+     host_text=host_stdout.read_text(encoding="utf-8")
+-    assert host_text.splitlines()[0]==f"gate {freeze['label']}: image {summary['image']['tag']}, logs .cache/linux-gate/{freeze['label']}/run-0001"
++    assert host_text.splitlines()[0]==f"gate {freeze['label']}: image {summary['image']['tag']}, logs .cache/linux-gate/{freeze['label']}/run-0002"
+     assert {line for line in host_text.splitlines() if line.startswith("started ")}=={"started tools","started pytest-A","started pytest-B"}
+     for finding in summary["findings"]:
+         assert host_text.count("  - "+finding)==1
+     for note in summary["notes"]:
+         assert host_text.count("  note: "+note)==1
+-    expected_status=f"{summary['verdict']} {freeze['label']}: {len(summary['findings'])} finding(s) against the ledger; pytest-B {summary['counts']['pytest-B']}; pytest-A {summary['counts']['pytest-A']}; .cache/linux-gate/{freeze['label']}/run-0001"
++    legs_text="; ".join(f"{name} {dict(counts)}" for name,counts in summary["counts"].items())
++    where=f".cache/linux-gate/{freeze['label']}/run-0002"
++    if summary["verdict"]=="GREEN":
++        expected_status=f"GREEN {freeze['label']}: ledger-exact ({len(ledger['pytest'])} pytest, {len(ledger['mypy'])} mypy, {len(ledger['skips'])} skip entries); {legs_text}; {where}"
++    else:
++        expected_status=f"RED {freeze['label']}: {len(summary['findings'])} finding(s) against the ledger; {legs_text}; {where}"
+     assert host_text.splitlines()[-1]==expected_status
+     tools=reports["tools"]["steps"]
+     assert set(tools)=={"snapshot","install","ruff-check","ruff-format","mypy","lint-imports","lock-verify"}
+@@ -148,7 +172,7 @@
+     need(summary["counts"]["pytest-A"]==summary["counts"]["pytest-B"],"observed A/B outcomes equal")
+     observed=load(run/"observed-ledger.json");failure_doc=load(run/"failures.json")
+     for doc in (observed,failure_doc):
+-        assert doc["head"]==freeze["head"] and doc["label"]==freeze["label"] and doc["run"]=="run-0001"
++        assert doc["head"]==freeze["head"] and doc["label"]==freeze["label"] and doc["run"]=="run-0002"
+     prior_observed=load(prior/"observed-ledger.json")
+     for field in ("mypy","skips","pytest"):
+         need(Counter(map(canon,observed[field]))==Counter(map(canon,prior_observed[field])),"complete original observed ledger exact:"+field)
+@@ -158,8 +182,8 @@
+     stable()
+     eligible=not findings
+     rawpins={n:sha(run/n) for n in ("summary.json","tools.log","pytest-A.log","pytest-B.log","observed-ledger.json","failures.json")}
+-    out={"status":"COMPLETED_COMBINED_WHOLE_INDEPENDENT_RAW_SOURCE_AUDIT","reviewer":"/root/r11_feasibility","gate_verdict":summary["verdict"],"gate_findings":summary["findings"],"audit_findings":findings,"acceptance_eligible":eligible,"whole_green_component_acceptance_eligible":eligible,"source980_SAME2_inventory981_hashonly_HEAD_origin_clean_exact_before_after":True,"freeze_sha256":sha(freeze_path),"host_receipt_sha256":sha(host_path),"head_origin":freeze["head"],"raw_pins":rawpins,"host_raw_pins":{"stdout":sha(host_stdout),"stderr":sha(host_stderr)},"observed_counts":summary["counts"],"count_boundary":"Actual whole raw outcomes observed; no successful IDs inferred from nonverbose whole, no fabricated additive exact count. Focused native172 and funding449 union remain separate evidence.","pytest":per_leg,"original_mypy6_exact":actual_mypy==known_mypy,"original_image_locks_ledger_baseline_exact":True,"original_known_failure8_each_leg_and_skip115_preserved":all(x["original_debt_exact"] for x in per_leg.values()),"prior_guard2_peer_and_raws_retained":True,"software_pre_snapshot_UTC_minus_freeze_mtime_ns":chronology,"chronology_limit":"Software same-host UTC/mtime comparison, not independent daemon/process timing attestation.","prior_quality_whole_RED_and_funding449_RED_preserved":True,"review_operations":"Completed raw/JSON/hash and read-only git only; no product import/tool/test rerun, actual/HF/SAME2 edits or ignored config-content inspection.","full_R11_69_18P_ENTRY_UTC_nonflat_durableorders_protection_providers_learning_economics_accepted":False,"whole_or_full_R11_acceptance":False,"auditor_sha256":sha(Path(__file__))}
+-    target=HERE/"combined-whole-independent-completed-peer-r11-v2.json"
++    out={"status":"COMPLETED_COMBINED_WHOLE2_INDEPENDENT_RAW_SOURCE_AUDIT","reviewer":"/root/r11_feasibility","gate_verdict":summary["verdict"],"gate_findings":summary["findings"],"audit_findings":findings,"acceptance_eligible":eligible,"whole_green_component_acceptance_eligible":eligible,"source980_SAME2_inventory981_hashonly_HEAD_origin_clean_exact_before_after":True,"freeze_sha256":sha(freeze_path),"host_receipt_sha256":sha(host_path),"head_origin":freeze["head"],"raw_pins":rawpins,"host_raw_pins":{"stdout":sha(host_stdout),"stderr":sha(host_stderr)},"observed_counts":summary["counts"],"count_boundary":"Actual whole raw outcomes observed; no successful IDs inferred from nonverbose whole, no fabricated additive exact count. Focused native172 and funding449 union remain separate evidence.","pytest":per_leg,"original_mypy6_exact":actual_mypy==known_mypy,"original_image_locks_ledger_baseline_exact":True,"original_known_failure8_each_leg_and_skip115_preserved":all(x["original_debt_exact"] for x in per_leg.values()),"prior_guard2_peer_and_raws_retained":True,"software_pre_snapshot_UTC_minus_freeze_mtime_ns":chronology,"chronology_limit":"Software same-host UTC/mtime comparison, not independent daemon/process timing attestation.","prior_quality_whole_RED_and_funding449_RED_preserved":True,"review_operations":"Completed raw/JSON/hash and read-only git only; no product import/tool/test rerun, actual/HF/SAME2 edits or ignored config-content inspection.","full_R11_69_18P_ENTRY_UTC_nonflat_durableorders_protection_providers_learning_economics_accepted":False,"whole_or_full_R11_acceptance":False,"auditor_sha256":sha(Path(__file__))}
++    target=HERE/"combined-whole2-independent-completed-peer-r11-v1.json"
+     assert not target.exists()
+     target.write_text(json.dumps(out,indent=2)+"\n",encoding="utf-8")
+     print(json.dumps({"path":str(target),"sha256":sha(target),"gate_verdict":summary["verdict"],"acceptance_eligible":eligible,"audit_findings":findings,"counts":summary["counts"]}))

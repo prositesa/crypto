@@ -1,0 +1,4471 @@
+{
+  "status": "INDEPENDENT_READ_ONLY_DESIGN_REVIEW_FEASIBLE_CONDITIONAL_NO_IMPLEMENTATION_GRANT",
+  "reviewer": "/root/linux_mail_review",
+  "scope": {
+    "only_written_file": "this review JSON",
+    "read_claim_first": "docs/HANDOFF.md Now and current SAME Codex01a16039 board read; root owns actual native-quality gate/source971 freeze",
+    "no_product_import_or_execution": true,
+    "no_test_execution": true,
+    "no_candidate_source_or_test_created": true,
+    "no_actual_HF_SAME2_git_sync_router_network_account_model_actions": true,
+    "static_method": "stdlib byte reads, hashes and ast.parse only; in-memory namespace transforms are not an executable candidate"
+  },
+  "conclusion": {
+    "prefer": "Canonical L0 placement before a third framed exchange API. The two pure owners fit trader_domain.brain_grounding and trader_domain.brain_context with no new policy, registry, parser, transport or process boundary.",
+    "production_minimum_delta": [
+      "brain_grounding.py: raw exact accepted grounding75 source at its new path; its cache-only docstring remains truthful",
+      "brain_context.py: accepted context63 with exactly one absolute import edge trader_harness.providers.grounding -> trader_domain.brain_grounding"
+    ],
+    "legacy_test_namespace_delta": [
+      "Retain both test module bodies, parametrizations, assertions, helper aliases and fixture semantics; only the explicit listed import rewrites are allowed. Files may retain their test basenames in the new cache closure.",
+      "Keep existing local names grounding and context via explicit aliases, so monkeypatch targets, inspect.getsource and __file__ traceback selectors still refer to the actual canonical modules.",
+      "dispatch87 stays byte-exact in test-only cache fixture closure because both existing test modules use it for fake orchestration; neither production module imports it. No dispatch production admission/READY dependency is authorized."
+    ],
+    "must_not": [
+      "No old harness module shim, re-export, sys.modules alias, dynamic loader, root __init__ re-export, class duplication or API extraction.",
+      "No change to _checked_call, parse_output, GroundingPolicy, B1 models, schemas, error codes, lifetime, full-pack/text hash meanings or currentness/risk authority.",
+      "Do not retain historical old grounding/context module files in the active canonical candidate src tree merely as base copies; leave original immutable accepted snapshots at their old historical paths."
+    ]
+  },
+  "identity_and_API_edges": [
+    {
+      "edge": "One canonical GroundingContractError class",
+      "why": "brain_context._existing_code uses type(error) is GroundingContractError. A second class loaded from an old module is a distinct identity even if its source/name/text are identical. brain_context must import the class and validate_transport_output from canonical brain_grounding.",
+      "anchors": [
+        ".cache/brain-design/quality-uplift-20261022/precall-grounded-context-v1/source/src/trader_harness/providers/context.py:33",
+        ".cache/brain-design/quality-uplift-20261022/precall-grounded-context-v1/source/src/trader_harness/providers/context.py:132",
+        ".cache/ai-tools/provider-subscription-audit-20261021/grounded-transport-v1/source/src/trader_harness/providers/grounding.py:33"
+      ]
+    },
+    {
+      "edge": "PreparedGroundedContext and GroundedContextView identity intentionally has a new __module__",
+      "why": "The move creates a new canonical public import path. No compatibility with old cached instances, pickles or simultaneous old/new class identity is promised; no persistence/serialization contract for these private owners exists in the accepted scope. Exact native owner guards remain intact."
+    },
+    {
+      "edge": "Existing B1/B2 type identities must remain shared",
+      "why": "Both moved modules must import the exact existing trader_domain.brain_wire, brain_outputs and brain_pack modules, not copied/private module names. Native type checks for ProviderId, BrainCallRequest, BrainCallResult, CallUsage, EvidencePack, SchemaMode, GroundingPolicy, Decimal, Parsed and Abstain must see those same singleton module definitions. DEFAULT_GROUNDING remains the one existing imported object."
+    },
+    {
+      "edge": "Context imports binding, not live module attribute",
+      "why": "context.validate_transport_output is bound when brain_context imports. Tests must patch the canonical context alias for that call and canonical grounding.parse_output for the downstream parser; patching only a historical module would be a false test. Preserve original selected tests under namespace aliases."
+    },
+    {
+      "edge": "Private _checked_call remains an explicitly accepted internal dependency",
+      "why": "Moving within trader_domain reduces the boundary; it does not authorize exposing a new public helper or changing source brain_outputs."
+    }
+  ],
+  "architecture_review": {
+    "actual_rule_id": "AR-D-01-L0 (not a separate actual AR-L0 identifier)",
+    "AR_D_01_L0": "Actual pyproject and pinned contract forbid trader_domain reaching trader, trader_harness and all other satellite/safebox packages. Old context import copied unchanged into L0 would violate it; the one canonical import rewrite removes that edge. Static transitive project graph contains only trader_domain.",
+    "AR_B10": "AR-B-10-AGENT remains a planned B7 contract, not an installed actual contract. Its agent -> trader_harness prohibition, including indirect edges, would be respected by these two L0 modules. This review does not add or claim the contract is running.",
+    "AR_R01": "Satellite -> L0 is permitted. Core B8 -> L0 is permitted. No L0 -> satellite/core edge and no new indirect cycle introduced. brain_context -> brain_grounding -> existing brain_outputs/pack/wire; no reverse edge.",
+    "SCOPE": "trader_domain is already Phase1 filled and can own later pure vocabulary; no package opening or SCOPE row is needed for this cache placement. Actual adoption remains separately granted/gated. Do not use test-only dispatch dependency to widen an actual production graph.",
+    "HYG": "Read rule family implementation directly. grounding has immutable _CODES frozenset, no mutable registry/import-time statements; context only imports/classes/functions with its existing dataclass declaration. Existing narrow SLF001 module comment and BLE001/TRY300 annotations are not protected HYG4 clock/encoding/magic-number suppressions. Namespace-only placement requires no noqa or rule exemption. No new __all__ mutation or import-time re-export call.",
+    "static_transitive_domain_graph": {
+      "trader_domain.brain_grounding": [
+        {
+          "module": "decimal",
+          "level": 0,
+          "names": [
+            {
+              "name": "Decimal",
+              "asname": null
+            }
+          ],
+          "line": 14
+        },
+        {
+          "module": "typing",
+          "level": 0,
+          "names": [
+            {
+              "name": "NoReturn",
+              "asname": null
+            }
+          ],
+          "line": 15
+        },
+        {
+          "module": "trader_domain.brain_catalog",
+          "level": 0,
+          "names": [
+            {
+              "name": "ProviderId",
+              "asname": null
+            }
+          ],
+          "line": 17
+        },
+        {
+          "module": "trader_domain.brain_outputs",
+          "level": 0,
+          "names": [
+            {
+              "name": "DEFAULT_GROUNDING",
+              "asname": null
+            },
+            {
+              "name": "Abstain",
+              "asname": null
+            },
+            {
+              "name": "GroundingPolicy",
+              "asname": null
+            },
+            {
+              "name": "OutputSchemaId",
+              "asname": null
+            },
+            {
+              "name": "Parsed",
+              "asname": null
+            },
+            {
+              "name": "SchemaMode",
+              "asname": null
+            },
+            {
+              "name": "parse_output",
+              "asname": null
+            }
+          ],
+          "line": 18
+        },
+        {
+          "module": "trader_domain.brain_pack",
+          "level": 0,
+          "names": [
+            {
+              "name": "EvidencePack",
+              "asname": null
+            }
+          ],
+          "line": 27
+        },
+        {
+          "module": "trader_domain.brain_wire",
+          "level": 0,
+          "names": [
+            {
+              "name": "BrainCallRequest",
+              "asname": null
+            },
+            {
+              "name": "BrainCallResult",
+              "asname": null
+            },
+            {
+              "name": "CallOutcome",
+              "asname": null
+            },
+            {
+              "name": "CallUsage",
+              "asname": null
+            }
+          ],
+          "line": 28
+        }
+      ],
+      "trader_domain.brain_wire": [
+        {
+          "module": "hashlib",
+          "asname": null,
+          "line": 49
+        },
+        {
+          "module": "collections.abc",
+          "level": 0,
+          "names": [
+            {
+              "name": "Callable",
+              "asname": null
+            },
+            {
+              "name": "Mapping",
+              "asname": null
+            }
+          ],
+          "line": 50
+        },
+        {
+          "module": "dataclasses",
+          "level": 0,
+          "names": [
+            {
+              "name": "dataclass",
+              "asname": null
+            }
+          ],
+          "line": 51
+        },
+        {
+          "module": "decimal",
+          "level": 0,
+          "names": [
+            {
+              "name": "Decimal",
+              "asname": null
+            }
+          ],
+          "line": 52
+        },
+        {
+          "module": "enum",
+          "level": 0,
+          "names": [
+            {
+              "name": "StrEnum",
+              "asname": null
+            }
+          ],
+          "line": 53
+        },
+        {
+          "module": "types",
+          "level": 0,
+          "names": [
+            {
+              "name": "MappingProxyType",
+              "asname": null
+            }
+          ],
+          "line": 54
+        },
+        {
+          "module": "typing",
+          "level": 0,
+          "names": [
+            {
+              "name": "Annotated",
+              "asname": null
+            },
+            {
+              "name": "Final",
+              "asname": null
+            },
+            {
+              "name": "Self",
+              "asname": null
+            }
+          ],
+          "line": 55
+        },
+        {
+          "module": "urllib.parse",
+          "level": 0,
+          "names": [
+            {
+              "name": "urlsplit",
+              "asname": null
+            }
+          ],
+          "line": 56
+        },
+        {
+          "module": "pydantic",
+          "level": 0,
+          "names": [
+            {
+              "name": "AfterValidator",
+              "asname": null
+            },
+            {
+              "name": "BaseModel",
+              "asname": null
+            },
+            {
+              "name": "BeforeValidator",
+              "asname": null
+            },
+            {
+              "name": "ConfigDict",
+              "asname": null
+            },
+            {
+              "name": "Field",
+              "asname": null
+            },
+            {
+              "name": "StrictBool",
+              "asname": null
+            },
+            {
+              "name": "StrictInt",
+              "asname": null
+            },
+            {
+              "name": "StrictStr",
+              "asname": null
+            },
+            {
+              "name": "ValidationError",
+              "asname": null
+            },
+            {
+              "name": "model_validator",
+              "asname": null
+            }
+          ],
+          "line": 58
+        },
+        {
+          "module": "pydantic_core",
+          "level": 0,
+          "names": [
+            {
+              "name": "PydanticCustomError",
+              "asname": null
+            }
+          ],
+          "line": 70
+        },
+        {
+          "module": "trader_domain.brain_catalog",
+          "level": 0,
+          "names": [
+            {
+              "name": "ProviderId",
+              "asname": null
+            },
+            {
+              "name": "Role",
+              "asname": null
+            }
+          ],
+          "line": 72
+        },
+        {
+          "module": "trader_domain.brain_ids",
+          "level": 0,
+          "names": [
+            {
+              "name": "MAX_INT64",
+              "asname": null
+            },
+            {
+              "name": "AccountId",
+              "asname": null
+            },
+            {
+              "name": "CycleId",
+              "asname": null
+            },
+            {
+              "name": "ModelId",
+              "asname": null
+            },
+            {
+              "name": "PackRef",
+              "asname": null
+            },
+            {
+              "name": "RequestId",
+              "asname": null
+            },
+            {
+              "name": "Sha256Hex",
+              "asname": null
+            },
+            {
+              "name": "SignInSessionId",
+              "asname": null
+            },
+            {
+              "name": "pack_ref_of",
+              "asname": null
+            }
+          ],
+          "line": 73
+        },
+        {
+          "module": "trader_domain.canonical_json",
+          "level": 0,
+          "names": [
+            {
+              "name": "CanonicalJsonError",
+              "asname": null
+            },
+            {
+              "name": "canonical_bytes",
+              "asname": null
+            },
+            {
+              "name": "loads_strict",
+              "asname": null
+            }
+          ],
+          "line": 84
+        },
+        {
+          "module": "trader_domain.exchange_models",
+          "level": 0,
+          "names": [
+            {
+              "name": "to_decimal",
+              "asname": null
+            }
+          ],
+          "line": 85
+        }
+      ],
+      "trader_domain.exchange_models": [
+        {
+          "module": "re",
+          "asname": null,
+          "line": 30
+        },
+        {
+          "module": "collections.abc",
+          "level": 0,
+          "names": [
+            {
+              "name": "Callable",
+              "asname": null
+            }
+          ],
+          "line": 31
+        },
+        {
+          "module": "decimal",
+          "level": 0,
+          "names": [
+            {
+              "name": "Decimal",
+              "asname": null
+            },
+            {
+              "name": "InvalidOperation",
+              "asname": null
+            }
+          ],
+          "line": 32
+        },
+        {
+          "module": "enum",
+          "level": 0,
+          "names": [
+            {
+              "name": "StrEnum",
+              "asname": null
+            }
+          ],
+          "line": 33
+        },
+        {
+          "module": "typing",
+          "level": 0,
+          "names": [
+            {
+              "name": "Annotated",
+              "asname": null
+            },
+            {
+              "name": "Final",
+              "asname": null
+            },
+            {
+              "name": "Literal",
+              "asname": null
+            }
+          ],
+          "line": 34
+        },
+        {
+          "module": "pydantic",
+          "level": 0,
+          "names": [
+            {
+              "name": "AfterValidator",
+              "asname": null
+            },
+            {
+              "name": "BaseModel",
+              "asname": null
+            },
+            {
+              "name": "BeforeValidator",
+              "asname": null
+            },
+            {
+              "name": "ConfigDict",
+              "asname": null
+            },
+            {
+              "name": "Field",
+              "asname": null
+            },
+            {
+              "name": "StrictBool",
+              "asname": null
+            },
+            {
+              "name": "StrictInt",
+              "asname": null
+            },
+            {
+              "name": "StrictStr",
+              "asname": null
+            },
+            {
+              "name": "model_validator",
+              "asname": null
+            }
+          ],
+          "line": 36
+        },
+        {
+          "module": "pydantic_core",
+          "level": 0,
+          "names": [
+            {
+              "name": "PydanticCustomError",
+              "asname": null
+            }
+          ],
+          "line": 47
+        },
+        {
+          "module": "trader_domain.clock",
+          "level": 0,
+          "names": [
+            {
+              "name": "NS_PER_MS",
+              "asname": null
+            }
+          ],
+          "line": 49
+        }
+      ],
+      "trader_domain.clock": [
+        {
+          "module": "time",
+          "asname": null,
+          "line": 24
+        },
+        {
+          "module": "collections",
+          "level": 0,
+          "names": [
+            {
+              "name": "deque",
+              "asname": null
+            }
+          ],
+          "line": 25
+        },
+        {
+          "module": "collections.abc",
+          "level": 0,
+          "names": [
+            {
+              "name": "Sequence",
+              "asname": null
+            }
+          ],
+          "line": 26
+        },
+        {
+          "module": "dataclasses",
+          "level": 0,
+          "names": [
+            {
+              "name": "dataclass",
+              "asname": null
+            }
+          ],
+          "line": 27
+        },
+        {
+          "module": "datetime",
+          "level": 0,
+          "names": [
+            {
+              "name": "UTC",
+              "asname": null
+            },
+            {
+              "name": "datetime",
+              "asname": null
+            },
+            {
+              "name": "timedelta",
+              "asname": null
+            }
+          ],
+          "line": 28
+        },
+        {
+          "module": "enum",
+          "level": 0,
+          "names": [
+            {
+              "name": "StrEnum",
+              "asname": null
+            }
+          ],
+          "line": 29
+        },
+        {
+          "module": "typing",
+          "level": 0,
+          "names": [
+            {
+              "name": "Final",
+              "asname": null
+            },
+            {
+              "name": "Protocol",
+              "asname": null
+            }
+          ],
+          "line": 30
+        },
+        {
+          "module": "pydantic",
+          "level": 0,
+          "names": [
+            {
+              "name": "BaseModel",
+              "asname": null
+            },
+            {
+              "name": "ConfigDict",
+              "asname": null
+            },
+            {
+              "name": "Field",
+              "asname": null
+            },
+            {
+              "name": "model_validator",
+              "asname": null
+            }
+          ],
+          "line": 32
+        }
+      ],
+      "trader_domain.canonical_json": [
+        {
+          "module": "hashlib",
+          "asname": null,
+          "line": 39
+        },
+        {
+          "module": "json",
+          "asname": null,
+          "line": 40
+        },
+        {
+          "module": "re",
+          "asname": null,
+          "line": 41
+        },
+        {
+          "module": "collections.abc",
+          "level": 0,
+          "names": [
+            {
+              "name": "Mapping",
+              "asname": null
+            }
+          ],
+          "line": 42
+        },
+        {
+          "module": "decimal",
+          "level": 0,
+          "names": [
+            {
+              "name": "Decimal",
+              "asname": null
+            }
+          ],
+          "line": 43
+        },
+        {
+          "module": "itertools",
+          "level": 0,
+          "names": [
+            {
+              "name": "accumulate",
+              "asname": null
+            }
+          ],
+          "line": 44
+        },
+        {
+          "module": "typing",
+          "level": 0,
+          "names": [
+            {
+              "name": "Final",
+              "asname": null
+            }
+          ],
+          "line": 45
+        },
+        {
+          "module": "trader_domain.contract_family",
+          "level": 0,
+          "names": [
+            {
+              "name": "decimal_text",
+              "asname": null
+            }
+          ],
+          "line": 47
+        },
+        {
+          "module": "trader_domain.exchange_models",
+          "level": 0,
+          "names": [
+            {
+              "name": "DECIMAL_MAX_DIGITS",
+              "asname": null
+            },
+            {
+              "name": "DECIMAL_MAX_EXPONENT",
+              "asname": null
+            }
+          ],
+          "line": 48
+        }
+      ],
+      "trader_domain.contract_family": [
+        {
+          "module": "dataclasses",
+          "level": 0,
+          "names": [
+            {
+              "name": "dataclass",
+              "asname": null
+            }
+          ],
+          "line": 48
+        },
+        {
+          "module": "decimal",
+          "level": 0,
+          "names": [
+            {
+              "name": "ROUND_DOWN",
+              "asname": null
+            },
+            {
+              "name": "Context",
+              "asname": null
+            },
+            {
+              "name": "Decimal",
+              "asname": null
+            }
+          ],
+          "line": 49
+        },
+        {
+          "module": "enum",
+          "level": 0,
+          "names": [
+            {
+              "name": "StrEnum",
+              "asname": null
+            }
+          ],
+          "line": 50
+        },
+        {
+          "module": "types",
+          "level": 0,
+          "names": [
+            {
+              "name": "MappingProxyType",
+              "asname": null
+            }
+          ],
+          "line": 51
+        },
+        {
+          "module": "typing",
+          "level": 0,
+          "names": [
+            {
+              "name": "Annotated",
+              "asname": null
+            },
+            {
+              "name": "Final",
+              "asname": null
+            }
+          ],
+          "line": 52
+        },
+        {
+          "module": "pydantic",
+          "level": 0,
+          "names": [
+            {
+              "name": "AfterValidator",
+              "asname": null
+            },
+            {
+              "name": "BeforeValidator",
+              "asname": null
+            },
+            {
+              "name": "Field",
+              "asname": null
+            },
+            {
+              "name": "model_validator",
+              "asname": null
+            }
+          ],
+          "line": 54
+        },
+        {
+          "module": "trader_domain.exchange_models",
+          "level": 0,
+          "names": [
+            {
+              "name": "DECIMAL_MAX_DIGITS",
+              "asname": null
+            },
+            {
+              "name": "DECIMAL_MAX_EXPONENT",
+              "asname": null
+            },
+            {
+              "name": "Asset",
+              "asname": null
+            },
+            {
+              "name": "ContractType",
+              "asname": null
+            },
+            {
+              "name": "ExchangeModel",
+              "asname": null
+            },
+            {
+              "name": "NonNegative",
+              "asname": null
+            },
+            {
+              "name": "RawText",
+              "asname": null
+            },
+            {
+              "name": "Symbol",
+              "asname": null
+            },
+            {
+              "name": "SymbolStatus",
+              "asname": null
+            },
+            {
+              "name": "TimeMs",
+              "asname": null
+            },
+            {
+              "name": "to_decimal",
+              "asname": null
+            }
+          ],
+          "line": 56
+        }
+      ],
+      "trader_domain.brain_ids": [
+        {
+          "module": "re",
+          "asname": null,
+          "line": 40
+        },
+        {
+          "module": "typing",
+          "level": 0,
+          "names": [
+            {
+              "name": "Annotated",
+              "asname": null
+            },
+            {
+              "name": "Final",
+              "asname": null
+            }
+          ],
+          "line": 41
+        },
+        {
+          "module": "pydantic",
+          "level": 0,
+          "names": [
+            {
+              "name": "Field",
+              "asname": null
+            },
+            {
+              "name": "StrictStr",
+              "asname": null
+            },
+            {
+              "name": "TypeAdapter",
+              "asname": null
+            },
+            {
+              "name": "ValidationError",
+              "asname": null
+            }
+          ],
+          "line": 43
+        },
+        {
+          "module": "trader_domain.brain_catalog",
+          "level": 0,
+          "names": [
+            {
+              "name": "ProviderId",
+              "asname": null
+            },
+            {
+              "name": "Role",
+              "asname": null
+            }
+          ],
+          "line": 45
+        },
+        {
+          "module": "trader_domain.canonical_json",
+          "level": 0,
+          "names": [
+            {
+              "name": "CONTENT_ID_CHARS",
+              "asname": null
+            },
+            {
+              "name": "content_id",
+              "asname": null
+            }
+          ],
+          "line": 46
+        },
+        {
+          "module": "trader_domain.exchange_models",
+          "level": 0,
+          "names": [
+            {
+              "name": "Symbol",
+              "asname": null
+            }
+          ],
+          "line": 47
+        }
+      ],
+      "trader_domain.brain_catalog": [
+        {
+          "module": "collections.abc",
+          "level": 0,
+          "names": [
+            {
+              "name": "Mapping",
+              "asname": null
+            }
+          ],
+          "line": 26
+        },
+        {
+          "module": "dataclasses",
+          "level": 0,
+          "names": [
+            {
+              "name": "dataclass",
+              "asname": null
+            }
+          ],
+          "line": 27
+        },
+        {
+          "module": "datetime",
+          "level": 0,
+          "names": [
+            {
+              "name": "date",
+              "asname": null
+            }
+          ],
+          "line": 28
+        },
+        {
+          "module": "enum",
+          "level": 0,
+          "names": [
+            {
+              "name": "StrEnum",
+              "asname": null
+            }
+          ],
+          "line": 29
+        },
+        {
+          "module": "types",
+          "level": 0,
+          "names": [
+            {
+              "name": "MappingProxyType",
+              "asname": null
+            }
+          ],
+          "line": 30
+        },
+        {
+          "module": "typing",
+          "level": 0,
+          "names": [
+            {
+              "name": "Final",
+              "asname": null
+            }
+          ],
+          "line": 31
+        }
+      ],
+      "trader_domain.brain_pack": [
+        {
+          "module": "hashlib",
+          "asname": null,
+          "line": 51
+        },
+        {
+          "module": "collections.abc",
+          "level": 0,
+          "names": [
+            {
+              "name": "Sequence",
+              "asname": null
+            }
+          ],
+          "line": 52
+        },
+        {
+          "module": "decimal",
+          "level": 0,
+          "names": [
+            {
+              "name": "ROUND_HALF_EVEN",
+              "asname": null
+            },
+            {
+              "name": "Context",
+              "asname": null
+            },
+            {
+              "name": "Decimal",
+              "asname": null
+            }
+          ],
+          "line": 53
+        },
+        {
+          "module": "enum",
+          "level": 0,
+          "names": [
+            {
+              "name": "StrEnum",
+              "asname": null
+            }
+          ],
+          "line": 54
+        },
+        {
+          "module": "itertools",
+          "level": 0,
+          "names": [
+            {
+              "name": "pairwise",
+              "asname": null
+            }
+          ],
+          "line": 55
+        },
+        {
+          "module": "typing",
+          "level": 0,
+          "names": [
+            {
+              "name": "Annotated",
+              "asname": null
+            },
+            {
+              "name": "Final",
+              "asname": null
+            },
+            {
+              "name": "Literal",
+              "asname": null
+            },
+            {
+              "name": "Protocol",
+              "asname": null
+            },
+            {
+              "name": "Self",
+              "asname": null
+            }
+          ],
+          "line": 56
+        },
+        {
+          "module": "pydantic",
+          "level": 0,
+          "names": [
+            {
+              "name": "AfterValidator",
+              "asname": null
+            },
+            {
+              "name": "BaseModel",
+              "asname": null
+            },
+            {
+              "name": "BeforeValidator",
+              "asname": null
+            },
+            {
+              "name": "ConfigDict",
+              "asname": null
+            },
+            {
+              "name": "Field",
+              "asname": null
+            },
+            {
+              "name": "StrictInt",
+              "asname": null
+            },
+            {
+              "name": "StrictStr",
+              "asname": null
+            },
+            {
+              "name": "model_validator",
+              "asname": null
+            }
+          ],
+          "line": 58
+        },
+        {
+          "module": "trader_domain.brain_ids",
+          "level": 0,
+          "names": [
+            {
+              "name": "MAX_INT64",
+              "asname": null
+            },
+            {
+              "name": "PredictionId",
+              "asname": null
+            },
+            {
+              "name": "pack_ref_of",
+              "asname": null
+            }
+          ],
+          "line": 69
+        },
+        {
+          "module": "trader_domain.candles",
+          "level": 0,
+          "names": [
+            {
+              "name": "Candle",
+              "asname": null
+            },
+            {
+              "name": "Timeframe",
+              "asname": null
+            }
+          ],
+          "line": 70
+        },
+        {
+          "module": "trader_domain.canonical_json",
+          "level": 0,
+          "names": [
+            {
+              "name": "canonical_bytes",
+              "asname": null
+            }
+          ],
+          "line": 71
+        },
+        {
+          "module": "trader_domain.contract_family",
+          "level": 0,
+          "names": [
+            {
+              "name": "ContractFamily",
+              "asname": null
+            },
+            {
+              "name": "ContractVenue",
+              "asname": null
+            }
+          ],
+          "line": 72
+        },
+        {
+          "module": "trader_domain.exchange_models",
+          "level": 0,
+          "names": [
+            {
+              "name": "DECIMAL_MAX_DIGITS",
+              "asname": null
+            },
+            {
+              "name": "to_decimal",
+              "asname": null
+            }
+          ],
+          "line": 73
+        },
+        {
+          "module": "trader_domain.market_models",
+          "level": 0,
+          "names": [
+            {
+              "name": "SymbolSnapshot",
+              "asname": null
+            }
+          ],
+          "line": 74
+        },
+        {
+          "module": "trader_domain.market_quality",
+          "level": 0,
+          "names": [
+            {
+              "name": "Reason",
+              "asname": null
+            },
+            {
+              "name": "SymbolVerdict",
+              "asname": null
+            },
+            {
+              "name": "VerdictStatus",
+              "asname": null
+            }
+          ],
+          "line": 75
+        }
+      ],
+      "trader_domain.market_quality": [
+        {
+          "module": "math",
+          "asname": null,
+          "line": 64
+        },
+        {
+          "module": "collections",
+          "level": 0,
+          "names": [
+            {
+              "name": "deque",
+              "asname": null
+            }
+          ],
+          "line": 65
+        },
+        {
+          "module": "collections.abc",
+          "level": 0,
+          "names": [
+            {
+              "name": "Iterable",
+              "asname": null
+            },
+            {
+              "name": "Mapping",
+              "asname": null
+            },
+            {
+              "name": "Sequence",
+              "asname": null
+            }
+          ],
+          "line": 66
+        },
+        {
+          "module": "dataclasses",
+          "level": 0,
+          "names": [
+            {
+              "name": "dataclass",
+              "asname": null
+            },
+            {
+              "name": "replace",
+              "asname": null
+            }
+          ],
+          "line": 67
+        },
+        {
+          "module": "decimal",
+          "level": 0,
+          "names": [
+            {
+              "name": "Context",
+              "asname": null
+            },
+            {
+              "name": "Decimal",
+              "asname": null
+            },
+            {
+              "name": "InvalidOperation",
+              "asname": null
+            }
+          ],
+          "line": 68
+        },
+        {
+          "module": "enum",
+          "level": 0,
+          "names": [
+            {
+              "name": "StrEnum",
+              "asname": null
+            }
+          ],
+          "line": 69
+        },
+        {
+          "module": "types",
+          "level": 0,
+          "names": [
+            {
+              "name": "MappingProxyType",
+              "asname": null
+            }
+          ],
+          "line": 70
+        },
+        {
+          "module": "typing",
+          "level": 0,
+          "names": [
+            {
+              "name": "Annotated",
+              "asname": null
+            },
+            {
+              "name": "Final",
+              "asname": null
+            },
+            {
+              "name": "Self",
+              "asname": null
+            }
+          ],
+          "line": 71
+        },
+        {
+          "module": "pydantic",
+          "level": 0,
+          "names": [
+            {
+              "name": "BaseModel",
+              "asname": null
+            },
+            {
+              "name": "ConfigDict",
+              "asname": null
+            },
+            {
+              "name": "Field",
+              "asname": null
+            },
+            {
+              "name": "model_validator",
+              "asname": null
+            }
+          ],
+          "line": 73
+        },
+        {
+          "module": "trader_domain.candles",
+          "level": 0,
+          "names": [
+            {
+              "name": "Timeframe",
+              "asname": null
+            },
+            {
+              "name": "last_closed_open_ms",
+              "asname": null
+            }
+          ],
+          "line": 75
+        },
+        {
+          "module": "trader_domain.clock",
+          "level": 0,
+          "names": [
+            {
+              "name": "DEFAULT_DRIFT_BOUND_PPM",
+              "asname": null
+            },
+            {
+              "name": "NS_PER_MS",
+              "asname": null
+            },
+            {
+              "name": "NS_PER_S",
+              "asname": null
+            },
+            {
+              "name": "PPM_DIVISOR",
+              "asname": null
+            },
+            {
+              "name": "WALL_CLOCK_ALLOWANCE_NS",
+              "asname": null
+            },
+            {
+              "name": "ClockOffsetState",
+              "asname": null
+            },
+            {
+              "name": "OffsetEstimate",
+              "asname": null
+            },
+            {
+              "name": "OffsetReason",
+              "asname": null
+            }
+          ],
+          "line": 76
+        },
+        {
+          "module": "trader_domain.contract_family",
+          "level": 0,
+          "names": [
+            {
+              "name": "ContractFamily",
+              "asname": null
+            },
+            {
+              "name": "ContractRecord",
+              "asname": null
+            },
+            {
+              "name": "SessionGroup",
+              "asname": null
+            }
+          ],
+          "line": 86
+        },
+        {
+          "module": "trader_domain.exchange_models",
+          "level": 0,
+          "names": [
+            {
+              "name": "DECIMAL_MAX_DIGITS",
+              "asname": null
+            }
+          ],
+          "line": 87
+        },
+        {
+          "module": "trader_domain.market_models",
+          "level": 0,
+          "names": [
+            {
+              "name": "BookTop",
+              "asname": null
+            },
+            {
+              "name": "MarkPriceTick",
+              "asname": null
+            }
+          ],
+          "line": 88
+        },
+        {
+          "module": "trader_domain.order_book",
+          "level": 0,
+          "names": [
+            {
+              "name": "BookState",
+              "asname": null
+            }
+          ],
+          "line": 89
+        }
+      ],
+      "trader_domain.order_book": [
+        {
+          "module": "bisect",
+          "asname": null,
+          "line": 66
+        },
+        {
+          "module": "dataclasses",
+          "asname": null,
+          "line": 67
+        },
+        {
+          "module": "collections",
+          "level": 0,
+          "names": [
+            {
+              "name": "deque",
+              "asname": null
+            }
+          ],
+          "line": 68
+        },
+        {
+          "module": "dataclasses",
+          "level": 0,
+          "names": [
+            {
+              "name": "dataclass",
+              "asname": null
+            },
+            {
+              "name": "replace",
+              "asname": null
+            }
+          ],
+          "line": 69
+        },
+        {
+          "module": "decimal",
+          "level": 0,
+          "names": [
+            {
+              "name": "ROUND_HALF_EVEN",
+              "asname": null
+            },
+            {
+              "name": "Context",
+              "asname": null
+            },
+            {
+              "name": "Decimal",
+              "asname": null
+            },
+            {
+              "name": "localcontext",
+              "asname": null
+            }
+          ],
+          "line": 70
+        },
+        {
+          "module": "enum",
+          "level": 0,
+          "names": [
+            {
+              "name": "StrEnum",
+              "asname": null
+            }
+          ],
+          "line": 71
+        },
+        {
+          "module": "typing",
+          "level": 0,
+          "names": [
+            {
+              "name": "Final",
+              "asname": null
+            }
+          ],
+          "line": 72
+        },
+        {
+          "module": "trader_domain.exchange_models",
+          "level": 0,
+          "names": [
+            {
+              "name": "DECIMAL_MAX_EXPONENT",
+              "asname": null
+            },
+            {
+              "name": "SYMBOL_MAX_LENGTH",
+              "asname": null
+            }
+          ],
+          "line": 74
+        }
+      ],
+      "trader_domain.market_models": [
+        {
+          "module": "collections.abc",
+          "level": 0,
+          "names": [
+            {
+              "name": "Mapping",
+              "asname": null
+            }
+          ],
+          "line": 41
+        },
+        {
+          "module": "dataclasses",
+          "level": 0,
+          "names": [
+            {
+              "name": "dataclass",
+              "asname": null
+            }
+          ],
+          "line": 42
+        },
+        {
+          "module": "decimal",
+          "level": 0,
+          "names": [
+            {
+              "name": "Context",
+              "asname": null
+            },
+            {
+              "name": "Decimal",
+              "asname": null
+            }
+          ],
+          "line": 43
+        },
+        {
+          "module": "enum",
+          "level": 0,
+          "names": [
+            {
+              "name": "StrEnum",
+              "asname": null
+            }
+          ],
+          "line": 44
+        },
+        {
+          "module": "functools",
+          "level": 0,
+          "names": [
+            {
+              "name": "cached_property",
+              "asname": null
+            }
+          ],
+          "line": 45
+        },
+        {
+          "module": "itertools",
+          "level": 0,
+          "names": [
+            {
+              "name": "pairwise",
+              "asname": null
+            }
+          ],
+          "line": 46
+        },
+        {
+          "module": "typing",
+          "level": 0,
+          "names": [
+            {
+              "name": "Final",
+              "asname": null
+            }
+          ],
+          "line": 47
+        },
+        {
+          "module": "pydantic",
+          "level": 0,
+          "names": [
+            {
+              "name": "model_validator",
+              "asname": null
+            }
+          ],
+          "line": 49
+        },
+        {
+          "module": "trader_domain.contract_family",
+          "level": 0,
+          "names": [
+            {
+              "name": "ContractFamily",
+              "asname": null
+            },
+            {
+              "name": "ContractRecord",
+              "asname": null
+            },
+            {
+              "name": "ContractVenue",
+              "asname": null
+            },
+            {
+              "name": "SessionGroup",
+              "asname": null
+            },
+            {
+              "name": "decimal_text",
+              "asname": null
+            }
+          ],
+          "line": 51
+        },
+        {
+          "module": "trader_domain.exchange_models",
+          "level": 0,
+          "names": [
+            {
+              "name": "DECIMAL_MAX_DIGITS",
+              "asname": null
+            },
+            {
+              "name": "DECIMAL_MAX_EXPONENT",
+              "asname": null
+            },
+            {
+              "name": "SYMBOL_MAX_LENGTH",
+              "asname": null
+            },
+            {
+              "name": "ExchangeModel",
+              "asname": null
+            },
+            {
+              "name": "PositiveInt",
+              "asname": null
+            },
+            {
+              "name": "RawText",
+              "asname": null
+            }
+          ],
+          "line": 58
+        },
+        {
+          "module": "trader_domain.order_book",
+          "level": 0,
+          "names": [
+            {
+              "name": "BookState",
+              "asname": null
+            }
+          ],
+          "line": 66
+        },
+        {
+          "module": "trader_domain.venues",
+          "level": 0,
+          "names": [
+            {
+              "name": "require_binance_segment",
+              "asname": null
+            }
+          ],
+          "line": 67
+        }
+      ],
+      "trader_domain.venues": [
+        {
+          "module": "re",
+          "asname": null,
+          "line": 46
+        },
+        {
+          "module": "collections.abc",
+          "level": 0,
+          "names": [
+            {
+              "name": "Mapping",
+              "asname": null
+            }
+          ],
+          "line": 47
+        },
+        {
+          "module": "dataclasses",
+          "level": 0,
+          "names": [
+            {
+              "name": "dataclass",
+              "asname": null
+            }
+          ],
+          "line": 48
+        },
+        {
+          "module": "enum",
+          "level": 0,
+          "names": [
+            {
+              "name": "StrEnum",
+              "asname": null
+            }
+          ],
+          "line": 49
+        },
+        {
+          "module": "types",
+          "level": 0,
+          "names": [
+            {
+              "name": "MappingProxyType",
+              "asname": null
+            }
+          ],
+          "line": 50
+        },
+        {
+          "module": "typing",
+          "level": 0,
+          "names": [
+            {
+              "name": "Annotated",
+              "asname": null
+            },
+            {
+              "name": "Final",
+              "asname": null
+            }
+          ],
+          "line": 51
+        },
+        {
+          "module": "pydantic",
+          "level": 0,
+          "names": [
+            {
+              "name": "AfterValidator",
+              "asname": null
+            },
+            {
+              "name": "StrictStr",
+              "asname": null
+            },
+            {
+              "name": "TypeAdapter",
+              "asname": null
+            },
+            {
+              "name": "ValidationError",
+              "asname": null
+            }
+          ],
+          "line": 53
+        },
+        {
+          "module": "trader_domain.contract_family",
+          "level": 0,
+          "names": [
+            {
+              "name": "ContractVenue",
+              "asname": null
+            },
+            {
+              "name": "QuantityUnit",
+              "asname": null
+            },
+            {
+              "name": "quantity_unit_of",
+              "asname": null
+            }
+          ],
+          "line": 55
+        },
+        {
+          "module": "trader_domain.exchange_models",
+          "level": 0,
+          "names": [
+            {
+              "name": "Symbol",
+              "asname": null
+            }
+          ],
+          "line": 56
+        }
+      ],
+      "trader_domain.candles": [
+        {
+          "module": "collections.abc",
+          "level": 0,
+          "names": [
+            {
+              "name": "Iterable",
+              "asname": null
+            },
+            {
+              "name": "Mapping",
+              "asname": null
+            },
+            {
+              "name": "Sequence",
+              "asname": null
+            }
+          ],
+          "line": 51
+        },
+        {
+          "module": "dataclasses",
+          "level": 0,
+          "names": [
+            {
+              "name": "dataclass",
+              "asname": null
+            }
+          ],
+          "line": 52
+        },
+        {
+          "module": "decimal",
+          "level": 0,
+          "names": [
+            {
+              "name": "Context",
+              "asname": null
+            },
+            {
+              "name": "Decimal",
+              "asname": null
+            }
+          ],
+          "line": 53
+        },
+        {
+          "module": "enum",
+          "level": 0,
+          "names": [
+            {
+              "name": "StrEnum",
+              "asname": null
+            }
+          ],
+          "line": 54
+        },
+        {
+          "module": "types",
+          "level": 0,
+          "names": [
+            {
+              "name": "MappingProxyType",
+              "asname": null
+            }
+          ],
+          "line": 55
+        },
+        {
+          "module": "typing",
+          "level": 0,
+          "names": [
+            {
+              "name": "Final",
+              "asname": null
+            },
+            {
+              "name": "Self",
+              "asname": null
+            }
+          ],
+          "line": 56
+        },
+        {
+          "module": "trader_domain.contract_family",
+          "level": 0,
+          "names": [
+            {
+              "name": "decimal_text",
+              "asname": null
+            }
+          ],
+          "line": 58
+        },
+        {
+          "module": "trader_domain.exchange_models",
+          "level": 0,
+          "names": [
+            {
+              "name": "DECIMAL_MAX_DIGITS",
+              "asname": null
+            },
+            {
+              "name": "DECIMAL_MAX_EXPONENT",
+              "asname": null
+            },
+            {
+              "name": "SYMBOL_MAX_LENGTH",
+              "asname": null
+            }
+          ],
+          "line": 59
+        },
+        {
+          "module": "trader_domain.market_models",
+          "level": 0,
+          "names": [
+            {
+              "name": "MAX_INT64",
+              "asname": null
+            },
+            {
+              "name": "KlineBar",
+              "asname": null
+            },
+            {
+              "name": "KlinePage",
+              "asname": null
+            }
+          ],
+          "line": 64
+        }
+      ],
+      "trader_domain.brain_outputs": [
+        {
+          "module": "json",
+          "asname": null,
+          "line": 56
+        },
+        {
+          "module": "re",
+          "asname": null,
+          "line": 57
+        },
+        {
+          "module": "unicodedata",
+          "asname": null,
+          "line": 58
+        },
+        {
+          "module": "collections.abc",
+          "level": 0,
+          "names": [
+            {
+              "name": "Callable",
+              "asname": null
+            },
+            {
+              "name": "Mapping",
+              "asname": null
+            },
+            {
+              "name": "Sequence",
+              "asname": null
+            }
+          ],
+          "line": 59
+        },
+        {
+          "module": "dataclasses",
+          "level": 0,
+          "names": [
+            {
+              "name": "dataclass",
+              "asname": null
+            }
+          ],
+          "line": 60
+        },
+        {
+          "module": "decimal",
+          "level": 0,
+          "names": [
+            {
+              "name": "Context",
+              "asname": null
+            },
+            {
+              "name": "Decimal",
+              "asname": null
+            }
+          ],
+          "line": 61
+        },
+        {
+          "module": "enum",
+          "level": 0,
+          "names": [
+            {
+              "name": "StrEnum",
+              "asname": null
+            }
+          ],
+          "line": 62
+        },
+        {
+          "module": "fractions",
+          "level": 0,
+          "names": [
+            {
+              "name": "Fraction",
+              "asname": null
+            }
+          ],
+          "line": 63
+        },
+        {
+          "module": "itertools",
+          "level": 0,
+          "names": [
+            {
+              "name": "pairwise",
+              "asname": null
+            }
+          ],
+          "line": 64
+        },
+        {
+          "module": "types",
+          "level": 0,
+          "names": [
+            {
+              "name": "MappingProxyType",
+              "asname": null
+            }
+          ],
+          "line": 65
+        },
+        {
+          "module": "typing",
+          "level": 0,
+          "names": [
+            {
+              "name": "Annotated",
+              "asname": null
+            },
+            {
+              "name": "ClassVar",
+              "asname": null
+            },
+            {
+              "name": "Final",
+              "asname": null
+            },
+            {
+              "name": "Literal",
+              "asname": null
+            },
+            {
+              "name": "Self",
+              "asname": null
+            }
+          ],
+          "line": 66
+        },
+        {
+          "module": "pydantic",
+          "level": 0,
+          "names": [
+            {
+              "name": "AfterValidator",
+              "asname": null
+            },
+            {
+              "name": "BaseModel",
+              "asname": null
+            },
+            {
+              "name": "BeforeValidator",
+              "asname": null
+            },
+            {
+              "name": "ConfigDict",
+              "asname": null
+            },
+            {
+              "name": "Field",
+              "asname": null
+            },
+            {
+              "name": "StrictBool",
+              "asname": null
+            },
+            {
+              "name": "StrictInt",
+              "asname": null
+            },
+            {
+              "name": "StrictStr",
+              "asname": null
+            },
+            {
+              "name": "ValidationError",
+              "asname": null
+            },
+            {
+              "name": "model_validator",
+              "asname": null
+            }
+          ],
+          "line": 68
+        },
+        {
+          "module": "pydantic_core",
+          "level": 0,
+          "names": [
+            {
+              "name": "PydanticCustomError",
+              "asname": null
+            }
+          ],
+          "line": 80
+        },
+        {
+          "module": "trader_domain.brain_catalog",
+          "level": 0,
+          "names": [
+            {
+              "name": "Role",
+              "asname": null
+            }
+          ],
+          "line": 82
+        },
+        {
+          "module": "trader_domain.brain_pack",
+          "level": 0,
+          "names": [
+            {
+              "name": "MAX_MESSAGE_CHARS",
+              "asname": null
+            },
+            {
+              "name": "EvidencePack",
+              "asname": null
+            },
+            {
+              "name": "SymbolFacts",
+              "asname": null
+            }
+          ],
+          "line": 83
+        },
+        {
+          "module": "trader_domain.brain_wire",
+          "level": 0,
+          "names": [
+            {
+              "name": "MAX_OUTPUT_JSON_BYTES",
+              "asname": null
+            },
+            {
+              "name": "BrainCallRequest",
+              "asname": null
+            },
+            {
+              "name": "BrainReason",
+              "asname": null
+            },
+            {
+              "name": "CallPurpose",
+              "asname": null
+            }
+          ],
+          "line": 84
+        },
+        {
+          "module": "trader_domain.canonical_json",
+          "level": 0,
+          "names": [
+            {
+              "name": "canonical_bytes",
+              "asname": null
+            },
+            {
+              "name": "nesting_depth",
+              "asname": null
+            }
+          ],
+          "line": 90
+        },
+        {
+          "module": "trader_domain.contract_family",
+          "level": 0,
+          "names": [
+            {
+              "name": "decimal_text",
+              "asname": null
+            }
+          ],
+          "line": 91
+        },
+        {
+          "module": "trader_domain.exchange_models",
+          "level": 0,
+          "names": [
+            {
+              "name": "DECIMAL_MAX_DIGITS",
+              "asname": null
+            }
+          ],
+          "line": 92
+        }
+      ],
+      "trader_domain.brain_context": [
+        {
+          "module": "hashlib",
+          "asname": null,
+          "line": 15
+        },
+        {
+          "module": "dataclasses",
+          "level": 0,
+          "names": [
+            {
+              "name": "dataclass",
+              "asname": null
+            },
+            {
+              "name": "replace",
+              "asname": null
+            }
+          ],
+          "line": 16
+        },
+        {
+          "module": "decimal",
+          "level": 0,
+          "names": [
+            {
+              "name": "Decimal",
+              "asname": null
+            }
+          ],
+          "line": 17
+        },
+        {
+          "module": "typing",
+          "level": 0,
+          "names": [
+            {
+              "name": "NoReturn",
+              "asname": null
+            }
+          ],
+          "line": 18
+        },
+        {
+          "module": "trader_domain.brain_catalog",
+          "level": 0,
+          "names": [
+            {
+              "name": "ProviderId",
+              "asname": null
+            }
+          ],
+          "line": 20
+        },
+        {
+          "module": "trader_domain.brain_outputs",
+          "level": 0,
+          "names": [
+            {
+              "name": "DEFAULT_GROUNDING",
+              "asname": null
+            },
+            {
+              "name": "Abstain",
+              "asname": null
+            },
+            {
+              "name": "GroundingPolicy",
+              "asname": null
+            },
+            {
+              "name": "OutputSchemaId",
+              "asname": null
+            },
+            {
+              "name": "Parsed",
+              "asname": null
+            },
+            {
+              "name": "SchemaMode",
+              "asname": null
+            },
+            {
+              "name": "_checked_call",
+              "asname": null
+            }
+          ],
+          "line": 21
+        },
+        {
+          "module": "trader_domain.brain_pack",
+          "level": 0,
+          "names": [
+            {
+              "name": "EvidencePack",
+              "asname": null
+            },
+            {
+              "name": "pack_bytes",
+              "asname": null
+            }
+          ],
+          "line": 30
+        },
+        {
+          "module": "trader_domain.brain_wire",
+          "level": 0,
+          "names": [
+            {
+              "name": "BrainCallRequest",
+              "asname": null
+            },
+            {
+              "name": "BrainCallResult",
+              "asname": null
+            }
+          ],
+          "line": 31
+        },
+        {
+          "module": "trader_domain.contract_family",
+          "level": 0,
+          "names": [
+            {
+              "name": "decimal_text",
+              "asname": null
+            }
+          ],
+          "line": 32
+        },
+        {
+          "module": "trader_domain.brain_grounding",
+          "level": 0,
+          "names": [
+            {
+              "name": "GroundingContractError",
+              "asname": null
+            },
+            {
+              "name": "validate_transport_output",
+              "asname": null
+            }
+          ],
+          "line": 33
+        }
+      ]
+    },
+    "foreign_project_edges": [],
+    "accepted_parent_domain_vs_current_actual": [
+      {
+        "path": "src/trader_domain/__init__.py",
+        "accepted_parent_equals_actual_bytes": true
+      },
+      {
+        "path": "src/trader_domain/brain_calibration.py",
+        "accepted_parent_equals_actual_bytes": true
+      },
+      {
+        "path": "src/trader_domain/brain_catalog.py",
+        "accepted_parent_equals_actual_bytes": true
+      },
+      {
+        "path": "src/trader_domain/brain_ensemble.py",
+        "accepted_parent_equals_actual_bytes": true
+      },
+      {
+        "path": "src/trader_domain/brain_ids.py",
+        "accepted_parent_equals_actual_bytes": true
+      },
+      {
+        "path": "src/trader_domain/brain_outputs.py",
+        "accepted_parent_equals_actual_bytes": true
+      },
+      {
+        "path": "src/trader_domain/brain_pack.py",
+        "accepted_parent_equals_actual_bytes": true
+      },
+      {
+        "path": "src/trader_domain/brain_scoring.py",
+        "accepted_parent_equals_actual_bytes": true
+      },
+      {
+        "path": "src/trader_domain/brain_targets.py",
+        "accepted_parent_equals_actual_bytes": true
+      },
+      {
+        "path": "src/trader_domain/brain_weights.py",
+        "accepted_parent_equals_actual_bytes": true
+      },
+      {
+        "path": "src/trader_domain/brain_wire.py",
+        "accepted_parent_equals_actual_bytes": true
+      },
+      {
+        "path": "src/trader_domain/candles.py",
+        "accepted_parent_equals_actual_bytes": true
+      },
+      {
+        "path": "src/trader_domain/canonical_json.py",
+        "accepted_parent_equals_actual_bytes": true
+      },
+      {
+        "path": "src/trader_domain/clock.py",
+        "accepted_parent_equals_actual_bytes": true
+      },
+      {
+        "path": "src/trader_domain/contract_family.py",
+        "accepted_parent_equals_actual_bytes": true
+      },
+      {
+        "path": "src/trader_domain/exchange_models.py",
+        "accepted_parent_equals_actual_bytes": true
+      },
+      {
+        "path": "src/trader_domain/market_models.py",
+        "accepted_parent_equals_actual_bytes": true
+      },
+      {
+        "path": "src/trader_domain/market_quality.py",
+        "accepted_parent_equals_actual_bytes": true
+      },
+      {
+        "path": "src/trader_domain/order_book.py",
+        "accepted_parent_equals_actual_bytes": true
+      },
+      {
+        "path": "src/trader_domain/venues.py",
+        "accepted_parent_equals_actual_bytes": true
+      }
+    ]
+  },
+  "namespace_transform_read_only_proof": [
+    {
+      "source": ".cache/ai-tools/provider-subscription-audit-20261021/grounded-transport-v1/source/src/trader_harness/providers/grounding.py",
+      "performed_in_memory_only": true,
+      "candidate_file_written": false,
+      "replacement_pairs": [],
+      "reverse_exact_utf8_bytes": true,
+      "reverse_whole_AST_exact": true,
+      "stats": {
+        "test_functions": 0,
+        "assert_nodes": 0
+      }
+    },
+    {
+      "source": ".cache/brain-design/quality-uplift-20261022/precall-grounded-context-v1/source/src/trader_harness/providers/context.py",
+      "performed_in_memory_only": true,
+      "candidate_file_written": false,
+      "replacement_pairs": [
+        [
+          "from trader_harness.providers.grounding import (",
+          "from trader_domain.brain_grounding import ("
+        ]
+      ],
+      "reverse_exact_utf8_bytes": true,
+      "reverse_whole_AST_exact": true,
+      "stats": {
+        "test_functions": 0,
+        "assert_nodes": 0
+      }
+    },
+    {
+      "source": ".cache/ai-tools/provider-subscription-audit-20261021/grounded-transport-v1/source/tests/test_grounded_transport.py",
+      "performed_in_memory_only": true,
+      "candidate_file_written": false,
+      "replacement_pairs": [
+        [
+          "from trader_harness.providers import grounding",
+          "from trader_domain import brain_grounding as grounding"
+        ],
+        [
+          "from trader_harness.providers.grounding import ",
+          "from trader_domain.brain_grounding import "
+        ]
+      ],
+      "reverse_exact_utf8_bytes": true,
+      "reverse_whole_AST_exact": true,
+      "stats": {
+        "test_functions": 24,
+        "assert_nodes": 66
+      }
+    },
+    {
+      "source": ".cache/brain-design/quality-uplift-20261022/precall-grounded-context-v1/source/tests/test_grounded_context.py",
+      "performed_in_memory_only": true,
+      "candidate_file_written": false,
+      "replacement_pairs": [
+        [
+          "from trader_harness.providers import context, grounding",
+          "from trader_domain import brain_context as context, brain_grounding as grounding"
+        ],
+        [
+          "from trader_harness.providers.context import (",
+          "from trader_domain.brain_context import ("
+        ],
+        [
+          "from trader_harness.providers.grounding import ",
+          "from trader_domain.brain_grounding import "
+        ]
+      ],
+      "reverse_exact_utf8_bytes": true,
+      "reverse_whole_AST_exact": true,
+      "stats": {
+        "test_functions": 22,
+        "assert_nodes": 80
+      }
+    }
+  ],
+  "smallest_meaningful_verification_recommendation": {
+    "answer_to_old138": "A full fresh 75+63 runtime matrix is not necessary merely to establish a namespace-only cache placement when complete reverse-normalized source and test AST/bytes proofs succeed and a fresh focused canonical binding/identity/lifetime proof is run. Existing 138 runtime cases remain historical evidence on their accepted old namespace; never relabel them as canonical138 runtime. Any behavioral or non-namespace test change invalidates this narrow reuse premise.",
+    "static_required_after_future_candidate": [
+      "Pin minimal parent closure and all changed/new files. Prove brain_grounding raw bytes exact, brain_context whole AST exact after reversing its sole import rewrite, and both complete test modules exact after reversing listed imports (including every decorator/assertion).",
+      "Run canonical Ruff check/format and strict mypy on the changed canonical modules and selected/new tests using the accepted closure.",
+      "Apply existing HYG/scope scans to both new modules without grants, and statically prove complete transitive project graph stays L0. For actual adoption use authoritative existing import-linter/normal gate; do not pretend an ad-hoc cache scanner equals that gate."
+    ],
+    "focused_new_runtime_proposed_only": [
+      {
+        "case": "Canonical imports and class binding in a fresh interpreter",
+        "assertions": [
+          "Import brain_grounding and brain_context under their canonical names with no old grounding/context source files available. Assert context.GroundingContractError is grounding.GroundingContractError and context.validate_transport_output is grounding.validate_transport_output.",
+          "Assert canonical class __module__ values, public function provenance and shared existing B1/B2 classes/default policy. Assert production import did not load trader_harness; perform this before legacy fixture tests, whose dispatch import intentionally loads trader_harness.",
+          "Assert no live old harness grounding/context modules. No wrapper compatibility claim with old instances."
+        ]
+      },
+      {
+        "case": "Actual B2 composed success and closed refusal",
+        "assertions": [
+          "Use existing synthetic typed pack/request fixtures and real existing parse_output; prepare -> fresh outbound copy -> validate native grounded Parsed and transport Abstain. No fabricated parser replacement as the success oracle.",
+          "Trigger a canonical grounding refusal through PreparedGroundedContext.validate_result and catch the one canonical error class, checking its exact code. Reuse owner after refusal."
+        ]
+      },
+      {
+        "case": "Namespace-sensitive privacy and patch binding",
+        "assertions": [
+          "Select the existing renamed test_parser_foreign_error_has_fixed_context_and_cleared_own_refs (all3 paramcases) to exercise canonical parser patch and new grounding.__file__ traceback matching.",
+          "Select the existing renamed context all-public-copy failures (all2), outer-shell checker failures (all3), factory failure, unexpected result validator, and no-private-freevars tests. Preserve their existing assertions and names; they verify canonical __file__ selectors, correct patch aliases, no retained owned refs and owner reuse.",
+          "Record actual selected/collected counts and deselections, never claim 138 full tests from this selection. This is proposed only; no tests executed in this review."
+        ]
+      }
+    ],
+    "architecture_matrix": "One fresh Linux namespace/identity-focused execution is sufficient for this bounded cache import-placement proof when no native/platform code changes. Repeating 138 A/B on x64 and ARM is optional broader assurance, not a prerequisite inferred here; parent may choose the ordinary full 138 once because renamed imports/traceback selectors changed. No architecture runtime was performed by this review.",
+    "when_full138_is_justified": [
+      "Any body/constant/default/helper/typecheck/cleanup/error/schema change beyond approved imports; a normalized AST mismatch; an unexplained new import or circular dependency; a selected runtime failure requiring source/test repair.",
+      "If root wants to label the moved artifact itself 138-runtime-green, run both complete relocated modules on final canonical pins and record that new epoch.",
+      "Actual adoption must run the task-appropriate authoritative normal gate after the freeze is released, independently of bounded cache reuse."
+    ],
+    "no_new_frame_API": "Keep B1 encode/decode or in-memory transport demonstrations in tests only if later granted; no third production framed_exchange helper for the placement slice."
+  },
+  "blocking_gaps": [
+    {
+      "blocking_for": "actual B8 wiring/adoption",
+      "gap": "Actual agent.brain/B7/B8 and BrainLink/journal/PackBuilder/prompt/time ownership remain absent. Canonical pure placement fixes imports only."
+    },
+    {
+      "blocking_for": "new candidate closure",
+      "gap": "Root must explicitly grant canonical file names/closure removal of old harness versions and decide whether to include the two namespace-only legacy test copies plus a small identity test. This design review issues no grant."
+    },
+    {
+      "blocking_for": "canonical runtime claim",
+      "gap": "There is no canonical candidate or new runtime in this review. Historic accepted75/63 proofs do not attest the new __module__/import execution until focused fresh verification."
+    }
+  ],
+  "source_anchors": {
+    ".cache/ai-tools/provider-subscription-audit-20261021/grounded-transport-v1/source/src/trader_harness/providers/grounding.py": [
+      {
+        "name": "GroundingContractError",
+        "kind": "ClassDef",
+        "start": 33,
+        "end": 40
+      },
+      {
+        "name": "_refuse",
+        "kind": "FunctionDef",
+        "start": 43,
+        "end": 44
+      },
+      {
+        "name": "_symbol",
+        "kind": "FunctionDef",
+        "start": 47,
+        "end": 48
+      },
+      {
+        "name": "_decimal",
+        "kind": "FunctionDef",
+        "start": 51,
+        "end": 52
+      },
+      {
+        "name": "_request",
+        "kind": "FunctionDef",
+        "start": 55,
+        "end": 58
+      },
+      {
+        "name": "_result",
+        "kind": "FunctionDef",
+        "start": 61,
+        "end": 66
+      },
+      {
+        "name": "validate_transport_output",
+        "kind": "FunctionDef",
+        "start": 69,
+        "end": 148
+      },
+      {
+        "name": "__init__",
+        "kind": "FunctionDef",
+        "start": 38,
+        "end": 40
+      }
+    ],
+    ".cache/brain-design/quality-uplift-20261022/precall-grounded-context-v1/source/src/trader_harness/providers/context.py": [
+      {
+        "name": "GroundedContextView",
+        "kind": "ClassDef",
+        "start": 40,
+        "end": 62
+      },
+      {
+        "name": "PreparedGroundedContext",
+        "kind": "ClassDef",
+        "start": 65,
+        "end": 119
+      },
+      {
+        "name": "_refuse",
+        "kind": "FunctionDef",
+        "start": 122,
+        "end": 123
+      },
+      {
+        "name": "_copy_request",
+        "kind": "FunctionDef",
+        "start": 126,
+        "end": 129
+      },
+      {
+        "name": "_existing_code",
+        "kind": "FunctionDef",
+        "start": 132,
+        "end": 137
+      },
+      {
+        "name": "_outbound_closed",
+        "kind": "FunctionDef",
+        "start": 140,
+        "end": 146
+      },
+      {
+        "name": "_inspection_closed",
+        "kind": "FunctionDef",
+        "start": 149,
+        "end": 155
+      },
+      {
+        "name": "_validate_closed",
+        "kind": "FunctionDef",
+        "start": 158,
+        "end": 177
+      },
+      {
+        "name": "_view",
+        "kind": "FunctionDef",
+        "start": 180,
+        "end": 205
+      },
+      {
+        "name": "_prepare_closed",
+        "kind": "FunctionDef",
+        "start": 208,
+        "end": 247
+      },
+      {
+        "name": "prepare_grounded_context",
+        "kind": "FunctionDef",
+        "start": 250,
+        "end": 269
+      },
+      {
+        "name": "__repr__",
+        "kind": "FunctionDef",
+        "start": 60,
+        "end": 62
+      },
+      {
+        "name": "__repr__",
+        "kind": "FunctionDef",
+        "start": 81,
+        "end": 83
+      },
+      {
+        "name": "outbound_request",
+        "kind": "FunctionDef",
+        "start": 85,
+        "end": 95
+      },
+      {
+        "name": "validate_result",
+        "kind": "FunctionDef",
+        "start": 97,
+        "end": 107
+      },
+      {
+        "name": "inspection",
+        "kind": "FunctionDef",
+        "start": 109,
+        "end": 119
+      }
+    ],
+    ".cache/ai-tools/provider-subscription-audit-20261021/grounded-transport-v1/source/tests/test_grounded_transport.py": [
+      {
+        "name": "native_type",
+        "kind": "FunctionDef",
+        "start": 65,
+        "end": 66
+      },
+      {
+        "name": "answer",
+        "kind": "FunctionDef",
+        "start": 69,
+        "end": 97
+      },
+      {
+        "name": "prepared",
+        "kind": "FunctionDef",
+        "start": 100,
+        "end": 103
+      },
+      {
+        "name": "checked",
+        "kind": "FunctionDef",
+        "start": 106,
+        "end": 118
+      },
+      {
+        "name": "private_refusal",
+        "kind": "FunctionDef",
+        "start": 121,
+        "end": 156
+      },
+      {
+        "name": "test_actual_original_schema_valid_grounded_fixtures",
+        "kind": "FunctionDef",
+        "start": 161,
+        "end": 171
+      },
+      {
+        "name": "test_b1_ok_does_not_mean_b2_valid",
+        "kind": "FunctionDef",
+        "start": 185,
+        "end": 191
+      },
+      {
+        "name": "test_no_trade_is_valid_output_without_execution_authority",
+        "kind": "FunctionDef",
+        "start": 194,
+        "end": 199
+      },
+      {
+        "name": "test_real_b2_grounding_is_used",
+        "kind": "FunctionDef",
+        "start": 215,
+        "end": 226
+      },
+      {
+        "name": "test_wrong_advisor_role_remains_existing_invalid_output",
+        "kind": "FunctionDef",
+        "start": 229,
+        "end": 234
+      },
+      {
+        "name": "test_nonforecast_requires_explicit_candidate",
+        "kind": "FunctionDef",
+        "start": 238,
+        "end": 243
+      },
+      {
+        "name": "test_original_context_errors_are_closed_caller_errors",
+        "kind": "FunctionDef",
+        "start": 249,
+        "end": 268
+      },
+      {
+        "name": "test_identity_checked_before_parser",
+        "kind": "FunctionDef",
+        "start": 283,
+        "end": 291
+      },
+      {
+        "name": "test_full_b1_revalidation_precedes_parser",
+        "kind": "FunctionDef",
+        "start": 305,
+        "end": 312
+      },
+      {
+        "name": "test_nested_usage_revalidation_before_parse",
+        "kind": "FunctionDef",
+        "start": 315,
+        "end": 321
+      },
+      {
+        "name": "test_held_deadline_is_not_extended",
+        "kind": "FunctionDef",
+        "start": 325,
+        "end": 331
+      },
+      {
+        "name": "test_transport_abstain_keeps_reason_without_parse",
+        "kind": "FunctionDef",
+        "start": 343,
+        "end": 362
+      },
+      {
+        "name": "test_actual_mutated_nested_pack_refuses_before_parse",
+        "kind": "FunctionDef",
+        "start": 366,
+        "end": 378
+      },
+      {
+        "name": "test_exact_native_inputs",
+        "kind": "FunctionDef",
+        "start": 384,
+        "end": 408
+      },
+      {
+        "name": "test_only_inherited_policy_domain",
+        "kind": "FunctionDef",
+        "start": 414,
+        "end": 418
+      },
+      {
+        "name": "test_snapshots_and_explicit_context_are_passed_once",
+        "kind": "FunctionDef",
+        "start": 421,
+        "end": 455
+      },
+      {
+        "name": "test_same_pack_market_hash_does_not_attest_role_visible_self_review",
+        "kind": "FunctionDef",
+        "start": 458,
+        "end": 473
+      },
+      {
+        "name": "test_owner_captured_original_context_before_fake_transport",
+        "kind": "FunctionDef",
+        "start": 476,
+        "end": 512
+      },
+      {
+        "name": "test_parser_foreign_error_has_fixed_context_and_cleared_own_refs",
+        "kind": "FunctionDef",
+        "start": 519,
+        "end": 528
+      },
+      {
+        "name": "test_parser_unexpected_return_is_unavailable",
+        "kind": "FunctionDef",
+        "start": 531,
+        "end": 534
+      },
+      {
+        "name": "test_returned_parser_message_is_internal_repair_data",
+        "kind": "FunctionDef",
+        "start": 537,
+        "end": 545
+      },
+      {
+        "name": "test_free_text_injection_does_not_change_structured_grounding_result",
+        "kind": "FunctionDef",
+        "start": 548,
+        "end": 559
+      },
+      {
+        "name": "test_new_composition_has_no_packbuilder_parser_or_risk_authority",
+        "kind": "FunctionDef",
+        "start": 562,
+        "end": 577
+      },
+      {
+        "name": "test_closed_own_error_codes",
+        "kind": "FunctionDef",
+        "start": 581,
+        "end": 584
+      },
+      {
+        "name": "spy",
+        "kind": "FunctionDef",
+        "start": 426,
+        "end": 450
+      },
+      {
+        "name": "FakeTransport",
+        "kind": "ClassDef",
+        "start": 486,
+        "end": 498
+      },
+      {
+        "name": "refuse",
+        "kind": "FunctionDef",
+        "start": 524,
+        "end": 525
+      },
+      {
+        "name": "status",
+        "kind": "FunctionDef",
+        "start": 489,
+        "end": 490
+      },
+      {
+        "name": "call",
+        "kind": "FunctionDef",
+        "start": 492,
+        "end": 498
+      }
+    ],
+    ".cache/brain-design/quality-uplift-20261022/precall-grounded-context-v1/source/tests/test_grounded_context.py": [
+      {
+        "name": "original",
+        "kind": "FunctionDef",
+        "start": 64,
+        "end": 73
+      },
+      {
+        "name": "result_for",
+        "kind": "FunctionDef",
+        "start": 76,
+        "end": 104
+      },
+      {
+        "name": "prepare",
+        "kind": "FunctionDef",
+        "start": 107,
+        "end": 117
+      },
+      {
+        "name": "private_refusal",
+        "kind": "FunctionDef",
+        "start": 120,
+        "end": 163
+      },
+      {
+        "name": "test_real_context_seam_and_existing_grounding",
+        "kind": "FunctionDef",
+        "start": 168,
+        "end": 175
+      },
+      {
+        "name": "test_true_precall_owner_survives_caller_and_transport_mutation",
+        "kind": "FunctionDef",
+        "start": 178,
+        "end": 219
+      },
+      {
+        "name": "test_every_outbound_and_inspection_is_a_fresh_detached_value",
+        "kind": "FunctionDef",
+        "start": 222,
+        "end": 242
+      },
+      {
+        "name": "review_pack",
+        "kind": "FunctionDef",
+        "start": 245,
+        "end": 256
+      },
+      {
+        "name": "test_fullpack_hash_does_not_collapse_selfreview_into_market_hash",
+        "kind": "FunctionDef",
+        "start": 259,
+        "end": 270
+      },
+      {
+        "name": "test_exact_utf8_text_hashes_without_normalization",
+        "kind": "FunctionDef",
+        "start": 275,
+        "end": 288
+      },
+      {
+        "name": "test_explicit_policy_keeps_inherited_range_and_canonical_view",
+        "kind": "FunctionDef",
+        "start": 292,
+        "end": 299
+      },
+      {
+        "name": "test_invalid_context_refuses_before_any_parser_or_transport",
+        "kind": "FunctionDef",
+        "start": 314,
+        "end": 345
+      },
+      {
+        "name": "test_valid_preparation_reuses_original_context_checker_only",
+        "kind": "FunctionDef",
+        "start": 348,
+        "end": 367
+      },
+      {
+        "name": "test_exact_native_input_guards",
+        "kind": "FunctionDef",
+        "start": 381,
+        "end": 403
+      },
+      {
+        "name": "test_forged_policy_is_strictly_revalidated",
+        "kind": "FunctionDef",
+        "start": 407,
+        "end": 411
+      },
+      {
+        "name": "test_constructed_domain_refusal_has_no_warnings_or_raw_context",
+        "kind": "FunctionDef",
+        "start": 417,
+        "end": 430
+      },
+      {
+        "name": "test_supplied_result_cannot_rebind_original_context",
+        "kind": "FunctionDef",
+        "start": 442,
+        "end": 452
+      },
+      {
+        "name": "test_transport_ok_is_not_schema_valid_output",
+        "kind": "FunctionDef",
+        "start": 459,
+        "end": 463
+      },
+      {
+        "name": "test_real_ungrounded_and_internal_repair_message_remain_unchanged",
+        "kind": "FunctionDef",
+        "start": 466,
+        "end": 473
+      },
+      {
+        "name": "test_real_no_trade_is_parsed_without_entry_authority",
+        "kind": "FunctionDef",
+        "start": 476,
+        "end": 482
+      },
+      {
+        "name": "test_transport_abstain_remains_closed_without_parse",
+        "kind": "FunctionDef",
+        "start": 485,
+        "end": 501
+      },
+      {
+        "name": "test_all_public_copy_failures_clear_owned_frames_and_keep_owner_usable",
+        "kind": "FunctionDef",
+        "start": 507,
+        "end": 527
+      },
+      {
+        "name": "test_outer_shell_even_discards_checker_failure_without_private_freevars",
+        "kind": "FunctionDef",
+        "start": 538,
+        "end": 558
+      },
+      {
+        "name": "test_factory_outer_shell_discards_unexpected_checker_failure",
+        "kind": "FunctionDef",
+        "start": 561,
+        "end": 570
+      },
+      {
+        "name": "test_result_validator_unexpected_return_and_foreign_error_are_closed",
+        "kind": "FunctionDef",
+        "start": 573,
+        "end": 589
+      },
+      {
+        "name": "test_wrong_native_owner_refuses_without_foreign_protocol",
+        "kind": "FunctionDef",
+        "start": 592,
+        "end": 608
+      },
+      {
+        "name": "test_public_shells_no_private_freevars_no_transport_clock_registry_or_parser",
+        "kind": "FunctionDef",
+        "start": 611,
+        "end": 632
+      },
+      {
+        "name": "Fake",
+        "kind": "ClassDef",
+        "start": 186,
+        "end": 203
+      },
+      {
+        "name": "forbidden",
+        "kind": "FunctionDef",
+        "start": 338,
+        "end": 340
+      },
+      {
+        "name": "check",
+        "kind": "FunctionDef",
+        "start": 354,
+        "end": 358
+      },
+      {
+        "name": "forbidden",
+        "kind": "FunctionDef",
+        "start": 360,
+        "end": 361
+      },
+      {
+        "name": "refuse",
+        "kind": "FunctionDef",
+        "start": 515,
+        "end": 516
+      },
+      {
+        "name": "refuse",
+        "kind": "FunctionDef",
+        "start": 545,
+        "end": 546
+      },
+      {
+        "name": "refuse",
+        "kind": "FunctionDef",
+        "start": 566,
+        "end": 567
+      },
+      {
+        "name": "Foreign",
+        "kind": "ClassDef",
+        "start": 595,
+        "end": 598
+      },
+      {
+        "name": "status",
+        "kind": "FunctionDef",
+        "start": 189,
+        "end": 190
+      },
+      {
+        "name": "call",
+        "kind": "FunctionDef",
+        "start": 192,
+        "end": 203
+      },
+      {
+        "name": "foreign",
+        "kind": "FunctionDef",
+        "start": 584,
+        "end": 585
+      },
+      {
+        "name": "__getattribute__",
+        "kind": "FunctionDef",
+        "start": 596,
+        "end": 598
+      }
+    ],
+    "src/trader_domain/brain_outputs.py": [
+      {
+        "name": "OutputSchemaId",
+        "kind": "ClassDef",
+        "start": 177,
+        "end": 182
+      },
+      {
+        "name": "SchemaMode",
+        "kind": "ClassDef",
+        "start": 185,
+        "end": 189
+      },
+      {
+        "name": "ForecastStatus",
+        "kind": "ClassDef",
+        "start": 192,
+        "end": 196
+      },
+      {
+        "name": "AbstainReason",
+        "kind": "ClassDef",
+        "start": 199,
+        "end": 207
+      },
+      {
+        "name": "RegimeView",
+        "kind": "ClassDef",
+        "start": 210,
+        "end": 221
+      },
+      {
+        "name": "PlanSide",
+        "kind": "ClassDef",
+        "start": 224,
+        "end": 229
+      },
+      {
+        "name": "EntryKind",
+        "kind": "ClassDef",
+        "start": 232,
+        "end": 237
+      },
+      {
+        "name": "HorizonFrame",
+        "kind": "ClassDef",
+        "start": 240,
+        "end": 245
+      },
+      {
+        "name": "AdvisorRole",
+        "kind": "ClassDef",
+        "start": 248,
+        "end": 254
+      },
+      {
+        "name": "Stance",
+        "kind": "ClassDef",
+        "start": 257,
+        "end": 264
+      },
+      {
+        "name": "ObjectionLevel",
+        "kind": "ClassDef",
+        "start": 267,
+        "end": 273
+      },
+      {
+        "name": "Scenario",
+        "kind": "ClassDef",
+        "start": 276,
+        "end": 285
+      },
+      {
+        "name": "PortfolioEffect",
+        "kind": "ClassDef",
+        "start": 288,
+        "end": 295
+      },
+      {
+        "name": "DecisionAction",
+        "kind": "ClassDef",
+        "start": 298,
+        "end": 303
+      },
+      {
+        "name": "NoTradeReason",
+        "kind": "ClassDef",
+        "start": 306,
+        "end": 316
+      },
+      {
+        "name": "EntryTimeInForce",
+        "kind": "ClassDef",
+        "start": 319,
+        "end": 326
+      },
+      {
+        "name": "StopWorking",
+        "kind": "ClassDef",
+        "start": 329,
+        "end": 334
+      },
+      {
+        "name": "SizingBasis",
+        "kind": "ClassDef",
+        "start": 337,
+        "end": 342
+      },
+      {
+        "name": "TriggerKind",
+        "kind": "ClassDef",
+        "start": 345,
+        "end": 352
+      },
+      {
+        "name": "CrossDirection",
+        "kind": "ClassDef",
+        "start": 355,
+        "end": 360
+      },
+      {
+        "name": "PriceSource",
+        "kind": "ClassDef",
+        "start": 363,
+        "end": 368
+      },
+      {
+        "name": "CrossConfirm",
+        "kind": "ClassDef",
+        "start": 371,
+        "end": 378
+      },
+      {
+        "name": "VolumeFrame",
+        "kind": "ClassDef",
+        "start": 381,
+        "end": 388
+      },
+      {
+        "name": "BtcState",
+        "kind": "ClassDef",
+        "start": 391,
+        "end": 398
+      },
+      {
+        "name": "_clean_text",
+        "kind": "FunctionDef",
+        "start": 404,
+        "end": 418
+      },
+      {
+        "name": "_decimal_text_only",
+        "kind": "FunctionDef",
+        "start": 421,
+        "end": 428
+      },
+      {
+        "name": "_price_or_empty",
+        "kind": "FunctionDef",
+        "start": 431,
+        "end": 434
+      },
+      {
+        "name": "_ratio_or_empty",
+        "kind": "FunctionDef",
+        "start": 437,
+        "end": 440
+      },
+      {
+        "name": "price_value",
+        "kind": "FunctionDef",
+        "start": 470,
+        "end": 472
+      },
+      {
+        "name": "_price",
+        "kind": "FunctionDef",
+        "start": 475,
+        "end": 477
+      },
+      {
+        "name": "_text_of_number",
+        "kind": "FunctionDef",
+        "start": 480,
+        "end": 481
+      },
+      {
+        "name": "OutputModel",
+        "kind": "ClassDef",
+        "start": 484,
+        "end": 493
+      },
+      {
+        "name": "Triplet",
+        "kind": "ClassDef",
+        "start": 499,
+        "end": 523
+      },
+      {
+        "name": "Invalidation",
+        "kind": "ClassDef",
+        "start": 526,
+        "end": 532
+      },
+      {
+        "name": "Claim",
+        "kind": "ClassDef",
+        "start": 535,
+        "end": 541
+      },
+      {
+        "name": "Factor",
+        "kind": "ClassDef",
+        "start": 544,
+        "end": 550
+      },
+      {
+        "name": "_side_fault",
+        "kind": "FunctionDef",
+        "start": 553,
+        "end": 564
+      },
+      {
+        "name": "ForecastPlan",
+        "kind": "ClassDef",
+        "start": 570,
+        "end": 603
+      },
+      {
+        "name": "SymbolForecast",
+        "kind": "ClassDef",
+        "start": 606,
+        "end": 641
+      },
+      {
+        "name": "ForecastV1",
+        "kind": "ClassDef",
+        "start": 644,
+        "end": 658
+      },
+      {
+        "name": "AdvisorV1",
+        "kind": "ClassDef",
+        "start": 664,
+        "end": 693
+      },
+      {
+        "name": "Entry",
+        "kind": "ClassDef",
+        "start": 699,
+        "end": 707
+      },
+      {
+        "name": "Stop",
+        "kind": "ClassDef",
+        "start": 710,
+        "end": 714
+      },
+      {
+        "name": "TakeProfit",
+        "kind": "ClassDef",
+        "start": 717,
+        "end": 721
+      },
+      {
+        "name": "Horizon",
+        "kind": "ClassDef",
+        "start": 724,
+        "end": 728
+      },
+      {
+        "name": "Sizing",
+        "kind": "ClassDef",
+        "start": 731,
+        "end": 735
+      },
+      {
+        "name": "AdvisorUse",
+        "kind": "ClassDef",
+        "start": 738,
+        "end": 746
+      },
+      {
+        "name": "SelfCritique",
+        "kind": "ClassDef",
+        "start": 749,
+        "end": 763
+      },
+      {
+        "name": "Trigger",
+        "kind": "ClassDef",
+        "start": 795,
+        "end": 829
+      },
+      {
+        "name": "_trigger_value_fault",
+        "kind": "FunctionDef",
+        "start": 832,
+        "end": 846
+      },
+      {
+        "name": "DecisionV1",
+        "kind": "ClassDef",
+        "start": 849,
+        "end": 906
+      },
+      {
+        "name": "_first_fault",
+        "kind": "FunctionDef",
+        "start": 909,
+        "end": 911
+      },
+      {
+        "name": "_no_trade_fault",
+        "kind": "FunctionDef",
+        "start": 914,
+        "end": 941
+      },
+      {
+        "name": "_entry_fault",
+        "kind": "FunctionDef",
+        "start": 944,
+        "end": 983
+      },
+      {
+        "name": "_geometry_fault",
+        "kind": "FunctionDef",
+        "start": 986,
+        "end": 1010
+      },
+      {
+        "name": "_numbers_fault",
+        "kind": "FunctionDef",
+        "start": 1013,
+        "end": 1025
+      },
+      {
+        "name": "_text",
+        "kind": "FunctionDef",
+        "start": 1031,
+        "end": 1032
+      },
+      {
+        "name": "_integer",
+        "kind": "FunctionDef",
+        "start": 1035,
+        "end": 1036
+      },
+      {
+        "name": "_choice",
+        "kind": "FunctionDef",
+        "start": 1039,
+        "end": 1040
+      },
+      {
+        "name": "_boolean",
+        "kind": "FunctionDef",
+        "start": 1043,
+        "end": 1044
+      },
+      {
+        "name": "_array",
+        "kind": "FunctionDef",
+        "start": 1047,
+        "end": 1051
+      },
+      {
+        "name": "_closed",
+        "kind": "FunctionDef",
+        "start": 1054,
+        "end": 1060
+      },
+      {
+        "name": "_root",
+        "kind": "FunctionDef",
+        "start": 1063,
+        "end": 1064
+      },
+      {
+        "name": "_triplet",
+        "kind": "FunctionDef",
+        "start": 1067,
+        "end": 1068
+      },
+      {
+        "name": "_invalidation",
+        "kind": "FunctionDef",
+        "start": 1071,
+        "end": 1072
+      },
+      {
+        "name": "_forecast_schema",
+        "kind": "FunctionDef",
+        "start": 1075,
+        "end": 1125
+      },
+      {
+        "name": "_advisor_schema",
+        "kind": "FunctionDef",
+        "start": 1128,
+        "end": 1166
+      },
+      {
+        "name": "_trigger_schema",
+        "kind": "FunctionDef",
+        "start": 1169,
+        "end": 1183
+      },
+      {
+        "name": "_decision_schema",
+        "kind": "FunctionDef",
+        "start": 1186,
+        "end": 1262
+      },
+      {
+        "name": "_frozen",
+        "kind": "FunctionDef",
+        "start": 1265,
+        "end": 1271
+      },
+      {
+        "name": "_frozen_schema",
+        "kind": "FunctionDef",
+        "start": 1274,
+        "end": 1278
+      },
+      {
+        "name": "schema_bytes",
+        "kind": "FunctionDef",
+        "start": 1291,
+        "end": 1297
+      },
+      {
+        "name": "GroundingPolicy",
+        "kind": "ClassDef",
+        "start": 1324,
+        "end": 1340
+      },
+      {
+        "name": "Parsed",
+        "kind": "ClassDef",
+        "start": 1347,
+        "end": 1351
+      },
+      {
+        "name": "Abstain",
+        "kind": "ClassDef",
+        "start": 1355,
+        "end": 1360
+      },
+      {
+        "name": "_StrictJsonError",
+        "kind": "ClassDef",
+        "start": 1363,
+        "end": 1364
+      },
+      {
+        "name": "_refuse_constant",
+        "kind": "FunctionDef",
+        "start": 1367,
+        "end": 1368
+      },
+      {
+        "name": "_unique_pairs",
+        "kind": "FunctionDef",
+        "start": 1371,
+        "end": 1375
+      },
+      {
+        "name": "_ascii",
+        "kind": "FunctionDef",
+        "start": 1378,
+        "end": 1385
+      },
+      {
+        "name": "_sample",
+        "kind": "FunctionDef",
+        "start": 1388,
+        "end": 1394
+      },
+      {
+        "name": "_abstain",
+        "kind": "FunctionDef",
+        "start": 1397,
+        "end": 1398
+      },
+      {
+        "name": "_location",
+        "kind": "FunctionDef",
+        "start": 1401,
+        "end": 1405
+      },
+      {
+        "name": "_message",
+        "kind": "FunctionDef",
+        "start": 1411,
+        "end": 1421
+      },
+      {
+        "name": "_decoded",
+        "kind": "FunctionDef",
+        "start": 1424,
+        "end": 1433
+      },
+      {
+        "name": "_sized",
+        "kind": "FunctionDef",
+        "start": 1436,
+        "end": 1442
+      },
+      {
+        "name": "_text_of",
+        "kind": "FunctionDef",
+        "start": 1445,
+        "end": 1459
+      },
+      {
+        "name": "_too_large",
+        "kind": "FunctionDef",
+        "start": 1462,
+        "end": 1465
+      },
+      {
+        "name": "_unfenced",
+        "kind": "FunctionDef",
+        "start": 1468,
+        "end": 1474
+      },
+      {
+        "name": "_extracted",
+        "kind": "FunctionDef",
+        "start": 1477,
+        "end": 1495
+      },
+      {
+        "name": "_strict_json",
+        "kind": "FunctionDef",
+        "start": 1498,
+        "end": 1519
+      },
+      {
+        "name": "_checked_call",
+        "kind": "FunctionDef",
+        "start": 1522,
+        "end": 1546
+      },
+      {
+        "name": "parse_output",
+        "kind": "FunctionDef",
+        "start": 1549,
+        "end": 1587
+      },
+      {
+        "name": "_grounding_fault",
+        "kind": "FunctionDef",
+        "start": 1593,
+        "end": 1609
+      },
+      {
+        "name": "_refs_fault",
+        "kind": "FunctionDef",
+        "start": 1612,
+        "end": 1620
+      },
+      {
+        "name": "_price_fault",
+        "kind": "FunctionDef",
+        "start": 1623,
+        "end": 1638
+      },
+      {
+        "name": "_prices_fault",
+        "kind": "FunctionDef",
+        "start": 1641,
+        "end": 1648
+      },
+      {
+        "name": "_forecast_fault",
+        "kind": "FunctionDef",
+        "start": 1651,
+        "end": 1671
+      },
+      {
+        "name": "_subject_fault",
+        "kind": "FunctionDef",
+        "start": 1674,
+        "end": 1681
+      },
+      {
+        "name": "_advisor_fault",
+        "kind": "FunctionDef",
+        "start": 1684,
+        "end": 1713
+      },
+      {
+        "name": "_decision_fault",
+        "kind": "FunctionDef",
+        "start": 1716,
+        "end": 1736
+      },
+      {
+        "name": "_structured",
+        "kind": "FunctionDef",
+        "start": 1742,
+        "end": 1749
+      },
+      {
+        "name": "structured_view",
+        "kind": "FunctionDef",
+        "start": 1752,
+        "end": 1763
+      },
+      {
+        "name": "_sums_to_100",
+        "kind": "FunctionDef",
+        "start": 507,
+        "end": 514
+      },
+      {
+        "name": "probabilities",
+        "kind": "FunctionDef",
+        "start": 516,
+        "end": 523
+      },
+      {
+        "name": "_consistent",
+        "kind": "FunctionDef",
+        "start": 583,
+        "end": 603
+      },
+      {
+        "name": "_consistent",
+        "kind": "FunctionDef",
+        "start": 624,
+        "end": 641
+      },
+      {
+        "name": "_one_row_per_symbol",
+        "kind": "FunctionDef",
+        "start": 654,
+        "end": 658
+      },
+      {
+        "name": "_consistent",
+        "kind": "FunctionDef",
+        "start": 687,
+        "end": 693
+      },
+      {
+        "name": "_closed_vocabulary",
+        "kind": "FunctionDef",
+        "start": 817,
+        "end": 829
+      },
+      {
+        "name": "_consistent",
+        "kind": "FunctionDef",
+        "start": 894,
+        "end": 901
+      },
+      {
+        "name": "is_entry",
+        "kind": "FunctionDef",
+        "start": 904,
+        "end": 906
+      },
+      {
+        "name": "__post_init__",
+        "kind": "FunctionDef",
+        "start": 1333,
+        "end": 1340
+      }
+    ],
+    "tests/architecture/rules/hygiene.py": [
+      {
+        "name": "_is_main_guard",
+        "kind": "FunctionDef",
+        "start": 61,
+        "end": 69
+      },
+      {
+        "name": "_is_container_display",
+        "kind": "FunctionDef",
+        "start": 72,
+        "end": 73
+      },
+      {
+        "name": "_is_empty_or_constructed",
+        "kind": "FunctionDef",
+        "start": 76,
+        "end": 86
+      },
+      {
+        "name": "_bound_names",
+        "kind": "FunctionDef",
+        "start": 89,
+        "end": 91
+      },
+      {
+        "name": "_module_containers",
+        "kind": "FunctionDef",
+        "start": 94,
+        "end": 110
+      },
+      {
+        "name": "_locally_bound",
+        "kind": "FunctionDef",
+        "start": 113,
+        "end": 123
+      },
+      {
+        "name": "_mutated_names",
+        "kind": "FunctionDef",
+        "start": 126,
+        "end": 137
+      },
+      {
+        "name": "_mutated_name",
+        "kind": "FunctionDef",
+        "start": 140,
+        "end": 158
+      },
+      {
+        "name": "_statement_findings",
+        "kind": "FunctionDef",
+        "start": 161,
+        "end": 180
+      },
+      {
+        "name": "scan_import_time_state",
+        "kind": "FunctionDef",
+        "start": 183,
+        "end": 202
+      },
+      {
+        "name": "scan_suppressions",
+        "kind": "FunctionDef",
+        "start": 205,
+        "end": 223
+      }
+    ],
+    "tests/architecture/rules/scope.py": [
+      {
+        "name": "venue_path_denied",
+        "kind": "FunctionDef",
+        "start": 288,
+        "end": 306
+      },
+      {
+        "name": "Grant",
+        "kind": "ClassDef",
+        "start": 353,
+        "end": 372
+      },
+      {
+        "name": "apply_grants",
+        "kind": "FunctionDef",
+        "start": 559,
+        "end": 561
+      },
+      {
+        "name": "unused_grants",
+        "kind": "FunctionDef",
+        "start": 564,
+        "end": 566
+      },
+      {
+        "name": "new_restricted_grants",
+        "kind": "FunctionDef",
+        "start": 578,
+        "end": 587
+      },
+      {
+        "name": "_matches",
+        "kind": "FunctionDef",
+        "start": 590,
+        "end": 596
+      },
+      {
+        "name": "_import_findings",
+        "kind": "FunctionDef",
+        "start": 599,
+        "end": 618
+      },
+      {
+        "name": "_dynamic_project_findings",
+        "kind": "FunctionDef",
+        "start": 621,
+        "end": 643
+      },
+      {
+        "name": "_docstring_ids",
+        "kind": "FunctionDef",
+        "start": 646,
+        "end": 653
+      },
+      {
+        "name": "_literal_findings",
+        "kind": "FunctionDef",
+        "start": 656,
+        "end": 679
+      },
+      {
+        "name": "_words",
+        "kind": "FunctionDef",
+        "start": 682,
+        "end": 685
+      },
+      {
+        "name": "_verb_then_noun",
+        "kind": "FunctionDef",
+        "start": 688,
+        "end": 694
+      },
+      {
+        "name": "_noun_then_verb",
+        "kind": "FunctionDef",
+        "start": 697,
+        "end": 703
+      },
+      {
+        "name": "_bulk_write",
+        "kind": "FunctionDef",
+        "start": 706,
+        "end": 708
+      },
+      {
+        "name": "_setting_write",
+        "kind": "FunctionDef",
+        "start": 711,
+        "end": 721
+      },
+      {
+        "name": "_is_trade_name",
+        "kind": "FunctionDef",
+        "start": 724,
+        "end": 732
+      },
+      {
+        "name": "_name_findings",
+        "kind": "FunctionDef",
+        "start": 735,
+        "end": 756
+      },
+      {
+        "name": "_call_findings",
+        "kind": "FunctionDef",
+        "start": 759,
+        "end": 789
+      },
+      {
+        "name": "_environment_subscripts",
+        "kind": "FunctionDef",
+        "start": 792,
+        "end": 805
+      },
+      {
+        "name": "_identifiers",
+        "kind": "FunctionDef",
+        "start": 808,
+        "end": 819
+      },
+      {
+        "name": "_joined",
+        "kind": "FunctionDef",
+        "start": 822,
+        "end": 827
+      },
+      {
+        "name": "_folded",
+        "kind": "FunctionDef",
+        "start": 830,
+        "end": 840
+      },
+      {
+        "name": "_stream_literal_hit",
+        "kind": "FunctionDef",
+        "start": 843,
+        "end": 852
+      },
+      {
+        "name": "_receiver_words",
+        "kind": "FunctionDef",
+        "start": 855,
+        "end": 863
+      },
+      {
+        "name": "_http_call_findings",
+        "kind": "FunctionDef",
+        "start": 866,
+        "end": 890
+      },
+      {
+        "name": "_stream_findings",
+        "kind": "FunctionDef",
+        "start": 893,
+        "end": 923
+      },
+      {
+        "name": "scan_scope_law",
+        "kind": "FunctionDef",
+        "start": 926,
+        "end": 936
+      },
+      {
+        "name": "names_phase",
+        "kind": "FunctionDef",
+        "start": 939,
+        "end": 952
+      },
+      {
+        "name": "names_phase_one",
+        "kind": "FunctionDef",
+        "start": 955,
+        "end": 957
+      },
+      {
+        "name": "package_content_findings",
+        "kind": "FunctionDef",
+        "start": 960,
+        "end": 980
+      },
+      {
+        "name": "matches",
+        "kind": "FunctionDef",
+        "start": 370,
+        "end": 372
+      }
+    ]
+  },
+  "document_line_anchors": {
+    "pyproject.toml": [
+      {
+        "needle": "id = \"AR-D-01-L0\"",
+        "lines": [
+          329
+        ]
+      },
+      {
+        "needle": "id = \"AR-R-01\"",
+        "lines": [
+          314
+        ]
+      },
+      {
+        "needle": "id = \"AR-B-01-NOCRED\"",
+        "lines": [
+          345
+        ]
+      }
+    ],
+    ".cache/brain-design/PLAN.md": [
+      {
+        "needle": "**L0 `trader_domain`**",
+        "lines": [
+          381
+        ]
+      },
+      {
+        "needle": "AR-B-10-AGENT: source",
+        "lines": [
+          979
+        ]
+      },
+      {
+        "needle": "### B6:",
+        "lines": [
+          855
+        ]
+      },
+      {
+        "needle": "### B7:",
+        "lines": [
+          946
+        ]
+      },
+      {
+        "needle": "### B8:",
+        "lines": [
+          1003
+        ]
+      }
+    ],
+    "docs/ARCHITECTURE.md": [
+      {
+        "needle": "AR-D-01 (",
+        "lines": [
+          68
+        ]
+      },
+      {
+        "needle": "src/trader_domain/",
+        "lines": [
+          210,
+          226,
+          228,
+          230
+        ]
+      },
+      {
+        "needle": "AR-R-01",
+        "lines": [
+          224,
+          226,
+          228,
+          232,
+          458
+        ]
+      }
+    ]
+  },
+  "raw_source_and_dependency_pins": [
+    {
+      "path": ".cache/ai-tools/provider-subscription-audit-20261021/grounded-transport-v1/source/src/trader_harness/providers/grounding.py",
+      "bytes": 6104,
+      "sha256": "bb382cd398a6f7d32b4da8a34e6307f384b0753dfd897dc98d6efdca853feeb0"
+    },
+    {
+      "path": ".cache/brain-design/quality-uplift-20261022/precall-grounded-context-v1/source/src/trader_harness/providers/context.py",
+      "bytes": 9272,
+      "sha256": "61c74b7ccd2092b5fb5aa407e0a09f4c6de8db83516f8d0e18f4d7482f8ea262"
+    },
+    {
+      "path": ".cache/ai-tools/provider-subscription-audit-20261021/grounded-transport-v1/source/tests/test_grounded_transport.py",
+      "bytes": 20422,
+      "sha256": "eec1fc334c09cd440fbee8d2990b3ec93f8d43db6e5629c47f308b2f6701ee0b"
+    },
+    {
+      "path": ".cache/brain-design/quality-uplift-20261022/precall-grounded-context-v1/source/tests/test_grounded_context.py",
+      "bytes": 23209,
+      "sha256": "8b9c75f351d82127cedb58167cc12d649e38c16789cdc430c1f8d2df38e652e4"
+    },
+    {
+      "path": ".cache/ai-tools/provider-subscription-audit-20261021/grounded-transport-v1/packet.json",
+      "bytes": 74401,
+      "sha256": "342fde3059dbc4fe2dbb905ea1283839b76a822e5070608e72519ebbf8b1f2d2"
+    },
+    {
+      "path": ".cache/ai-tools/provider-subscription-audit-20261021/grounded-transport-v1/root-review-01a16039.json",
+      "bytes": 2465,
+      "sha256": "a317525b4ddacaa18c821e7326c7d4f341f2851aa8a9343253f8acd7b9e0943b"
+    },
+    {
+      "path": ".cache/brain-design/quality-uplift-20261022/precall-grounded-context-v1/packet.json",
+      "bytes": 84410,
+      "sha256": "a8ce59d72f8930d28cc6eceaa682526fd43fb8357dc3e49d13203cc19f965306"
+    },
+    {
+      "path": ".cache/brain-design/quality-uplift-20261022/precall-grounded-context-v1/root-review-01a16039.json",
+      "bytes": 2731,
+      "sha256": "87e6bae229b5b0bb68906d9877145ea8ec25a43f82f014ae647e69847d91095d"
+    },
+    {
+      "path": ".cache/ai-tools/provider-subscription-audit-20261021/provider-dispatch-v2/source/src/trader_harness/providers/dispatch.py",
+      "bytes": 8662,
+      "sha256": "8fa028aa3d14f52f8e0d6819f1ea70a79216a60c5891b1e49b7edc5426d3d168"
+    },
+    {
+      "path": ".cache/ai-tools/provider-subscription-audit-20261021/provider-dispatch-v2/root-review-01a16039.json",
+      "bytes": 1606,
+      "sha256": "7a67c7aa6669f5df3dd938aff49c0f57cfed4c5deae19fb333d877238e694c92"
+    },
+    {
+      "path": ".cache/brain-design/PLAN.md",
+      "bytes": 146865,
+      "sha256": "2443198632f676715952b98a1b3f7f0f76818793b78d3a5a12a4e2f9f7e8a557"
+    },
+    {
+      "path": "docs/ARCHITECTURE.md",
+      "bytes": 110377,
+      "sha256": "7b7525653b0a9fd6f38238376212a778ecf98ef325668d93e6a5e8fee3dd322f"
+    },
+    {
+      "path": "src/trader_domain/__init__.py",
+      "bytes": 443,
+      "sha256": "5543bdc44a8e683fe6b3cb0f5faa910fe082b86855cfc75adff1fe8fca52ad06"
+    },
+    {
+      "path": "pyproject.toml",
+      "bytes": 29079,
+      "sha256": "83454d8bf9d497d10379836d15e7c9fb6830444485edfba4b226fa7b01f87224"
+    },
+    {
+      "path": "tests/architecture/rules/contracts.py",
+      "bytes": 23232,
+      "sha256": "c618a4a5bf1f58827c77fe4c6d176f613dbd67e85f9e6dcd96a6f82dbabd3d96"
+    },
+    {
+      "path": "tests/architecture/test_import_contracts.py",
+      "bytes": 11846,
+      "sha256": "cf0434ec9dc9a4f4bc06a6890029c54319ef48331a9ee12f05522e7bed107e5f"
+    },
+    {
+      "path": "tests/architecture/rules/imports.py",
+      "bytes": 7318,
+      "sha256": "21b0e4cc1eca56f72fe524084c60208f36cbf4089482824f6ba28700e6f0beab"
+    },
+    {
+      "path": "tests/architecture/rules/hygiene.py",
+      "bytes": 9460,
+      "sha256": "9076bebae76b39916294ae4e817b99cfd6893d8841c45d6b56b1348bd2250faa"
+    },
+    {
+      "path": "tests/architecture/rules/scope.py",
+      "bytes": 48889,
+      "sha256": "0b271d39497bb9e557ee4e2f1254b6368c422b0391d76c58c788dc7976f9b043"
+    },
+    {
+      "path": "tests/architecture/test_tripwires.py",
+      "bytes": 18091,
+      "sha256": "32e66d6d3d69b44812d3f2c9fa14938d2179350662f512f35af48256a5041e03"
+    },
+    {
+      "path": "src/trader/agent/__init__.py",
+      "bytes": 232,
+      "sha256": "b3e312001898a795db793d83cab0803f822e098da823d4827835404e48d35256"
+    },
+    {
+      "path": "src/trader_harness/__init__.py",
+      "bytes": 261,
+      "sha256": "73ae2e2e0234aeca19ebe3650fbfcc3322f67e6d349f339a5e001c22689e4819"
+    },
+    {
+      "path": "src/trader_harness/providers/__init__.py",
+      "bytes": 215,
+      "sha256": "df1c74b91d4257006502629f3749be667358e364f875cb9f1e95755db72008ad"
+    },
+    {
+      "path": "src/trader_domain/brain_wire.py",
+      "bytes": 30278,
+      "sha256": "996df0a47399c0a5d9921ced838c172661e12e835eba8e0313afaa1854c7a70e"
+    },
+    {
+      "path": "src/trader_domain/exchange_models.py",
+      "bytes": 29605,
+      "sha256": "440ff6013eef32f08274a55e3d96cd96ec80de43069ea73025b9de9fad67aabe"
+    },
+    {
+      "path": "src/trader_domain/clock.py",
+      "bytes": 47659,
+      "sha256": "4991e63c6277ee19d5a5f71933912b364fe5d3057e9bfcdad61e5fda6ea5d7a0"
+    },
+    {
+      "path": "src/trader_domain/canonical_json.py",
+      "bytes": 10416,
+      "sha256": "821594563be4401daeb7af37aa4330a38fab4d652c40e8b0da1c28b4d3ac38e9"
+    },
+    {
+      "path": "src/trader_domain/contract_family.py",
+      "bytes": 28780,
+      "sha256": "6f920a9a4d0e296a0e27cf690de972c36b547a6500a85abaf0f3703795866e8c"
+    },
+    {
+      "path": "src/trader_domain/brain_ids.py",
+      "bytes": 11176,
+      "sha256": "44d7ac801f00623f650e61aa66e483989a4e69cfd4d3b1a46185617e8503ccb5"
+    },
+    {
+      "path": "src/trader_domain/brain_catalog.py",
+      "bytes": 18728,
+      "sha256": "273b91b394ffa7c51a1e20dba53894f9287736d727092e170ff2058a8522c33b"
+    },
+    {
+      "path": "src/trader_domain/brain_pack.py",
+      "bytes": 28827,
+      "sha256": "134ce826b0d79f2e228fbdea227ab2bc8ecf7e926a7ce00bd02d2169c1690d92"
+    },
+    {
+      "path": "src/trader_domain/market_quality.py",
+      "bytes": 114026,
+      "sha256": "ab36920b7093777ae0d90afe72519cd109f2ede3edcc6712af0f8b9a2b291d97"
+    },
+    {
+      "path": "src/trader_domain/order_book.py",
+      "bytes": 51426,
+      "sha256": "bf0eb6e1287f69fb50f77bde6d65cad7e478c8972916f0b55dca0d58234941db"
+    },
+    {
+      "path": "src/trader_domain/market_models.py",
+      "bytes": 32489,
+      "sha256": "a08f00620c879fe92c41ba501c749cf39a276318e7d70cd34e514380525d9fe8"
+    },
+    {
+      "path": "src/trader_domain/venues.py",
+      "bytes": 15768,
+      "sha256": "99bd0d70d436f4f3e3cc14ad3a078113e4c31cd93eca7efe8ebb947307beb0cc"
+    },
+    {
+      "path": "src/trader_domain/candles.py",
+      "bytes": 46179,
+      "sha256": "8159162500f55820d459120e8ea1acbf0ff1798a3bbcc2ed4a0f6a008c13dcd6"
+    },
+    {
+      "path": "src/trader_domain/brain_outputs.py",
+      "bytes": 65761,
+      "sha256": "7cc1f81ee33602b6268bc1b43fb060251cc18bd11722d1ad241958601381f759"
+    }
+  ],
+  "scope_truth": {
+    "source_execution": false,
+    "tests_execution": false,
+    "runtime_CLEAR": false,
+    "actual_adoption": false,
+    "new_READY_or_STRONG_or_time_authority": false,
+    "HF_SAME2_not_hashed_or_edited": true
+  }
+}

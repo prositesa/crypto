@@ -1,0 +1,21 @@
+{
+  "schema": "same-precall-canonical-placement-independent-review-closure-correction-v1",
+  "reviewer": "/root/r11_feasibility",
+  "preserved_first_review_sha256": "f331da11e3c98f4c5abd5f59a515d3a0edb8378f1940acca0fb780ffd5d68a13",
+  "status": "CORRECTED_NEW4_TEST_CLOSURE_DESIGN_CLEAR_NO_IMPLEMENTATION_GRANT",
+  "withdrawn_clause": "The first review said no old harness source present in the entire candidate closure. Both accepted test modules actually import trader_harness.providers.dispatch. That absolute fixture-closure statement was incorrect; it is withdrawn. The pure production-graph recommendation remains valid.",
+  "source_pins": {
+    ".cache/ai-tools/provider-subscription-audit-20261021/grounded-transport-v1/source/tests/test_grounded_transport.py": "eec1fc334c09cd440fbee8d2990b3ec93f8d43db6e5629c47f308b2f6701ee0b",
+    ".cache/brain-design/quality-uplift-20261022/precall-grounded-context-v1/source/tests/test_grounded_context.py": "8b9c75f351d82127cedb58167cc12d649e38c16789cdc430c1f8d2df38e652e4",
+    ".cache/ai-tools/provider-subscription-audit-20261021/provider-dispatch-v2/source/src/trader_harness/providers/dispatch.py": "8fa028aa3d14f52f8e0d6819f1ea70a79216a60c5891b1e49b7edc5426d3d168"
+  },
+  "corrected_closure": [
+    "Exactly NEW4 changed files remain: canonical L0 grounding/context and namespace-only copies of both existing test modules. No fifth production API, dispatch implementation change, compatibility shim, scope/grant/spec change, or actual adoption.",
+    "Copy dispatch87 byte-for-byte as an explicitly declared immutable TEST fixture dependency, alongside already needed original package initializers/domain/pack_builders closure. Keeping this fixture does not move dispatch to L0 or give it production admission/account authority.",
+    "Do not include old harness grounding.py or context.py in the candidate runtime closure. Rewrite only their imports to canonical L0 paths, preserving local aliases grounding/context. The test import of dispatch_role_once stays unchanged and all dispatch integration assertions remain.",
+    "First, in a fresh process before loading test modules/fixtures, import only canonical production modules and assert no trader_harness import. Independently check their exact AST/import graph and existing L0 dependencies. Fixture dispatch files may be present but must not load during the pure production import.",
+    "Then load the migrated tests with the exact dispatch fixture and run the declared canonical focused cohort. Distinguish production imports from test fixture imports; never delete integration tests/assertions to manufacture no-harness collection.",
+    "Preserve full original test body/decorator/parameter/assertion AST modulo exact namespace imports/aliases only. Minimal fresh namespace runtime still suffices for cache review if this stronger closure proof passes; full138 is not inferred from old evidence."
+  ],
+  "no_source_tests_product_import_runtime_actual_docs_memory_git_router_changes": true
+}

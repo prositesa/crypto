@@ -1,0 +1,8 @@
+{
+  "status": "AUDITOR_EXPECTED_HOST_NEWLINE_STOP_NOT_PRODUCT_FAILURE",
+  "auditor_sha256": "fc89960db30511afbf0a97cadcc1fe902f169a082cb8cf78a8b337fe98ef9f4b",
+  "exit": 1,
+  "assertion": "host stdout endswith Linux newline on final GREEN line",
+  "actual_raw_suffix": "GREEN R11-CANONICAL-GROUNDING-CONTEXT139: pytest-B\\r\\n",
+  "cause": "Windows host CLI emits CRLF for its final GREEN line, while embedded container raw remains LF. v1 already proved exact embedded raw bytes and normal report139. Preserve v1; use exact CRLF suffix in derivative v2, not raw normalization/hash substitution. No gate rerun or actual/source edit."
+}

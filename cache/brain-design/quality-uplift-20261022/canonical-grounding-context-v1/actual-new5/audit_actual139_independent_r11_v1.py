@@ -109,7 +109,7 @@ assert set(record["steps"]) == {"snapshot", "install", "pytest-B"}
 assert all(step["exit"] == 0 for step in record["steps"].values())
 assert record["steps"]["snapshot"]["files"] == 977 and record["steps"]["snapshot"]["skipped"] == 0
 assert '===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work' in raw
-pytest_command = "===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q --tb=line " + " ".join(expected_command[11:])
+pytest_command = "===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q --tb=line " + " ".join(expected_command[10:])
 assert [line for line in raw.splitlines() if line.startswith("===== pytest-B:")] == [pytest_command]
 report = record["steps"]["pytest-B"]["report"]
 assert report == {"exit_status": 0, "outcomes": {"passed": 139}, "deselected": 0, "failures": [], "skips": {}}

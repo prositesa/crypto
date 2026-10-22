@@ -5,14 +5,20 @@ wiring on a usage error, must refuse to run (exit 4) when the key is not ready, 
 secret, and must map every report to an exit code that is zero only when every check passed.
 """
 
+from decimal import Decimal
+from typing import cast
+
 import pytest
+from pydantic import ValidationError
 
 from tests.unit.ctl.support import (
     LABEL,
     LEVERAGE_CHECK,
     NO_READ_IN_PHASE_2,
+    CtlResult,
     ScenarioAdapter,
     ScenarioWiring,
+    clean_facts,
     clean_wiring,
     not_ready,
     run_ctl,
@@ -20,7 +26,9 @@ from tests.unit.ctl.support import (
     unknown_check_ids,
 )
 from tests.unit.exchange_core.support import (
+    AS_OF_NS,
     make_algo,
+    make_instrument,
     make_order,
     make_position,
     restrictions_fields,
@@ -37,11 +45,26 @@ from trader.admin.ctl.exit_codes import (
     EXIT_UNVERIFIED,
     EXIT_USAGE,
 )
+from trader.admin.ctl.real_wiring import RegistryDefaults
 from trader.admin.vault.commands import UsageError
 from trader.admin.vault.errors import VaultUnavailableError
+from trader.config.registry import Key
 from trader.store.grade import SqliteGrade
-from trader_domain.exchange_models import ApiRestrictions, SymbolConfig
+from trader.sys.preflight import CheckStatus, StatusOptions
+from trader.sys.preflight.checks import LeverageCaps
+from trader.sys.preflight.report import (
+    ConfiguredStatusOptions,
+    evaluate_exchange_status,
+    leverage_caps_in_force,
+)
+from trader_domain.clock import SystemClock
+from trader_domain.contract_family import ContractFamily
+from trader_domain.exchange_models import ApiRestrictions, ExchangeInfo, SymbolConfig
+from trader_domain.guard_wire import CeilingKey, CeilingView, LiquidityLimits, MarginMode
+from trader_domain.key_model import ExchangeKeyModel
 from trader_domain.outcomes import ExchangeReadError, classify_read_outcome
+from trader_domain.risk_intent import RiskBook
+from trader_domain.risk_ports import GuardUnavailable
 
 STATUS = ["exchange", "status", "--symbols", "BTCUSDT,ETHUSDT"]
 
@@ -151,7 +174,7 @@ def test_ping_that_cannot_read_the_exchange_is_not_zero() -> None:
 def test_status_checks_the_key_first_then_builds_the_adapter_then_grades_sqlite() -> None:
     wiring = _wiring()
     result = run_ctl(STATUS, wiring)
-    assert result.code == EXIT_UNVERIFIED, result.stdout
+    assert result.code == EXIT_OK, result.stdout
     assert wiring.events == [f"read_key:{LABEL}", f"read_adapter:{LABEL}", "sqlite_grade"]
     assert result.stderr == ""
     assert "RESULT" in result.stdout
@@ -180,7 +203,7 @@ def test_status_wraps_the_adapter_in_the_read_only_view(monkeypatch: pytest.Monk
 
     monkeypatch.setattr("trader.admin.ctl.exchange.ReadOnlyAdapterView", Spy)
     wiring = _wiring()
-    assert run_ctl(STATUS, wiring).code == EXIT_UNVERIFIED
+    assert run_ctl(STATUS, wiring).code == EXIT_OK
     assert seen == [wiring.adapter]
     public = _wiring()
     run_ctl(["exchange", "ping"], public)
@@ -197,25 +220,25 @@ def test_the_api_key_id_is_registered_with_the_output_masker() -> None:
 # --- status: exit codes --------------------------------------------------------------------------
 
 
-def test_a_clean_account_is_not_exit_zero_while_a_mandatory_check_cannot_be_made() -> None:
-    """F2: BX-DC-13 also asks for the leverage cap.
+def test_a_clean_account_is_exit_zero_because_every_mandatory_check_is_judged() -> None:
+    """F2: BX-DC-13 also asks for the leverage cap; R13 takes it from the limit set.
 
-    Nobody has configured a cap (RK-L09 is a Risk limit that does not exist yet), so that check is
-    UNKNOWN and the command cannot say PASSED (apiTradingStatus and the COIN-M side are read and
-    judged, so they pass here). A wrapper that tests only the exit code is therefore safe: it
-    gets 3, not 0, however clean the account is.
+    With the caps of the limit set the leverage is judged without a flag (apiTradingStatus and
+    the COIN-M side are read and judged too), so a clean account passes. A wrapper that tests only
+    the exit code still gets 0 only when no check is UNKNOWN or FAIL: one open position above its
+    cap gives 1 (``test_without_the_flag_the_caps_come_from_the_limit_set``).
     """
     result = run_ctl(STATUS, _wiring())
-    assert result.code == EXIT_UNVERIFIED
-    assert unknown_check_ids(result.stdout) == NO_READ_IN_PHASE_2 | {LEVERAGE_CHECK}
+    assert result.code == EXIT_OK
+    assert unknown_check_ids(result.stdout) == NO_READ_IN_PHASE_2 == frozenset()
     assert "[FAIL]" not in result.stdout
-    assert "PASSED" not in result.stdout
+    assert "[PASS]    BX-DC-13.leverage_cap" in result.stdout
     assert "[PASS]    BX-DC-13.coinm_flat" in result.stdout
-    assert "NOT VERIFIED: nothing failed, but 1 of 16 checks" in result.stdout
+    assert "NOT VERIFIED: nothing failed" not in result.stdout
 
 
 def test_with_a_leverage_cap_nothing_is_unknown_on_a_clean_account() -> None:
-    """Every mandatory check can be made now: a cap, the COIN-M side and the lock are all read."""
+    """Every mandatory check can be made: a cap, the COIN-M side and the lock are all read."""
     result = run_ctl([*STATUS, "--max-leverage", "3"], _wiring())
     assert result.code == EXIT_OK
     assert unknown_check_ids(result.stdout) == NO_READ_IN_PHASE_2 == frozenset()
@@ -259,7 +282,7 @@ def test_a_crossed_symbol_is_information_and_not_a_failure() -> None:
     wiring = _wiring()
     wiring.adapter.symbol_rows = (SymbolConfig(**symbol_config_fields(margin_type="CROSSED")),)
     result = run_ctl(["exchange", "status", "--symbols", "BTCUSDT"], wiring)
-    assert result.code == EXIT_UNVERIFIED  # the unreadable mandatory checks, not the margin type
+    assert result.code == EXIT_OK  # every mandatory check is judged; the margin type passes
     assert "[FAIL]" not in result.stdout
     assert "[PASS]    BX-DC-13.margin_type" in result.stdout
     assert "BX-DC-13.margin_type" not in unknown_check_ids(result.stdout)
@@ -325,24 +348,317 @@ def test_a_refused_signature_stops_the_run_and_is_reported_as_the_probe_answer()
     assert "code -2015" in result.stdout
 
 
-def test_the_leverage_cap_is_judged_only_when_given() -> None:
-    unjudged = run_ctl(STATUS, _wiring())
-    assert LEVERAGE_CHECK in unknown_check_ids(unjudged.stdout)
-    assert "Pass --max-leverage N" in " ".join(unjudged.stdout.split())
-    over = run_ctl([*STATUS, "--max-leverage", "2"], _wiring())
+# --- status: the leverage cap (BX-DC-13; P4 R13, decision D11) -----------------------------------
+
+
+def _flat(text: str) -> str:
+    return " ".join(text.split())
+
+
+def _holding(symbol: str, leverage: int, *, contract_type: str = "PERPETUAL") -> ScenarioWiring:
+    """A wiring whose account holds one open position on ``symbol`` at ``leverage``."""
+    wiring = _wiring()
+    wiring.adapter.position_rows = (make_position(symbol=symbol),)
+    wiring.adapter.symbol_rows = (
+        SymbolConfig(**symbol_config_fields(symbol=symbol, leverage=leverage)),
+    )
+    wiring.adapter.info = ExchangeInfo(
+        symbols=(make_instrument(symbol=symbol, pair=symbol, contract_type=contract_type),),
+        as_of_utc_ns=AS_OF_NS,
+    )
+    return wiring
+
+
+def _leverage_line(result: CtlResult) -> str:
+    """The verdict line of the leverage check, without its indent."""
+    return next(line.strip() for line in result.stdout.splitlines() if LEVERAGE_CHECK in line)
+
+
+def _leverage_text(result: CtlResult) -> str:
+    """Every printed line of the leverage check, up to the next check's verdict line."""
+    lines = result.stdout.splitlines()
+    start = next(index for index, line in enumerate(lines) if LEVERAGE_CHECK in line)
+    end = next(
+        (i for i in range(start + 1, len(lines)) if lines[i].strip().startswith("[")), len(lines)
+    )
+    return _flat("\n".join(lines[start:end]))
+
+
+def test_without_the_flag_the_caps_come_from_the_limit_set() -> None:
+    """Crypto perpetuals have 5x (risk.limits.family.crypto_perpetual.max_leverage)."""
+    over = run_ctl(["exchange", "status", "--symbols", "BTCUSDT"], _holding("BTCUSDT", 6))
     assert over.code == EXIT_CHECK_FAILED
-    assert "[FAIL]    BX-DC-13.leverage_cap" in over.stdout
-    within = run_ctl([*STATUS, "--max-leverage", "3"], _wiring())
-    assert within.code == EXIT_OK  # a cap, the lock and the COIN-M side were all read
-    assert "[PASS]    BX-DC-13.leverage_cap" in within.stdout
-    assert LEVERAGE_CHECK not in unknown_check_ids(within.stdout)
+    assert _leverage_line(over).startswith("[FAIL]")
+    text = _leverage_text(over)
+    assert "open above the cap: BTCUSDT 6x (cap 5x)" in text
+    assert f"({exchange.LIMIT_SET_SOURCE}): CRYPTO_PERPETUAL 5x" in text
+    assert "Binance app" not in text
+    assert "Lower the leverage" not in over.stdout
+    at_cap = run_ctl(["exchange", "status", "--symbols", "BTCUSDT"], _holding("BTCUSDT", 5))
+    assert _leverage_line(at_cap).startswith("[PASS]")
+    assert "open within the cap: BTCUSDT 5x (cap 5x)" in _leverage_text(at_cap)
+
+
+def test_the_family_cap_of_the_limit_set_binds_an_open_position() -> None:
+    """TradFi perpetuals have 3x: 4x is within the crypto cap and above the TradFi one."""
+    args = ["exchange", "status", "--symbols", "TSLAUSDT"]
+    tradfi = run_ctl(args, _holding("TSLAUSDT", 4, contract_type="TRADIFI_PERPETUAL"))
+    assert _leverage_line(tradfi).startswith("[FAIL]")
+    assert "open above the cap: TSLAUSDT 4x (cap 3x)" in _leverage_text(tradfi)
+    crypto = run_ctl(args, _holding("TSLAUSDT", 4))
+    assert _leverage_line(crypto).startswith("[PASS]")
+    assert "open within the cap: TSLAUSDT 4x (cap 5x)" in _leverage_text(crypto)
+
+
+def test_a_flat_symbol_is_information_and_never_fails_the_command() -> None:
+    wiring = _wiring()
+    wiring.adapter.symbol_rows = (
+        SymbolConfig(**symbol_config_fields(symbol="BTCUSDT", leverage=125)),
+        SymbolConfig(**symbol_config_fields(symbol="ETHUSDT", leverage=20)),
+    )
+    result = run_ctl(STATUS, wiring)
+    assert result.code == EXIT_OK
+    assert _leverage_line(result).startswith("[PASS]")
+    text = _leverage_text(result)
+    assert "no open position; flat (information): BTCUSDT 125x, ETHUSDT 20x" in text
+    assert "Binance app" not in text
+
+
+def test_a_position_row_with_no_quantity_never_fails_the_command() -> None:
+    """Binance answers positionRisk with a zero row for a symbol that has only an order."""
+    wiring = _holding("BTCUSDT", 125)
+    wiring.adapter.position_rows = (make_position(symbol="BTCUSDT", position_amount="0"),)
+    result = run_ctl(["exchange", "status", "--symbols", "BTCUSDT"], wiring)
+    assert result.code == EXIT_OK, result.stdout
+    assert _leverage_line(result).startswith("[PASS]")
+    assert "no open position; flat (information): BTCUSDT 125x" in _leverage_text(result)
+
+
+def test_the_flag_still_wins_over_the_limit_set() -> None:
+    looser = run_ctl(
+        ["exchange", "status", "--symbols", "BTCUSDT", "--max-leverage", "10"],
+        _holding("BTCUSDT", 6),
+    )
+    assert _leverage_line(looser).startswith("[PASS]")
+    assert "open within the cap: BTCUSDT 6x (cap 10x)" in _leverage_text(looser)
+    tighter = run_ctl(
+        ["exchange", "status", "--symbols", "BTCUSDT", "--max-leverage", "2"],
+        _holding("BTCUSDT", 3),
+    )
+    assert _leverage_line(tighter).startswith("[FAIL]")
+    text = _leverage_text(tighter)
+    assert "open above the cap: BTCUSDT 3x (cap 2x)" in text
+    assert exchange.LIMIT_SET_SOURCE not in text
+
+
+def test_the_limit_set_is_read_only_when_the_flag_is_absent(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    def refused(*_config: object) -> LeverageCaps:
+        raise RuntimeError("the limit set was read")
+
+    monkeypatch.setattr(exchange, "effective_leverage_caps", refused)
+    assert run_ctl([*STATUS, "--max-leverage", "3"], _wiring()).code == EXIT_OK
+    without = run_ctl(STATUS, _wiring())
+    assert without.code == EXIT_NOT_RUN
+    assert "unexpected RuntimeError" in without.stderr
+
+
+class _Values:
+    """A configuration with some keys changed; every other key at its registry default."""
+
+    def __init__(self, **changed: int) -> None:
+        self.changed = {name.replace("__", "."): value for name, value in changed.items()}
+
+    def get[T](self, key: Key[T]) -> T:
+        if key.name in self.changed:
+            return cast("T", self.changed[key.name])
+        return RegistryDefaults().get(key)
+
+
+def test_the_caps_of_the_limit_set_are_the_registry_leverage_keys() -> None:
+    caps = exchange.effective_leverage_caps()
+    assert caps.source == exchange.LIMIT_SET_SOURCE
+    assert caps.global_cap == 5
+    assert dict(caps.family_caps) == {
+        ContractFamily.CRYPTO_PERPETUAL: 5,
+        ContractFamily.QUARTERLY_DELIVERY: 5,
+        ContractFamily.TRADIFI_PERPETUAL: 3,
+        ContractFamily.COIN_M_PERPETUAL: 3,
+        ContractFamily.COIN_M_DELIVERY: 3,
+    }
+
+
+def test_each_family_key_and_the_global_key_reach_the_caps() -> None:
+    tradfi = "risk__limits__family__tradifi_perpetual__max_leverage"
+    caps = exchange.effective_leverage_caps(_Values(**{tradfi: 2}))
+    assert caps.bounds(ContractFamily.TRADIFI_PERPETUAL) == (2, 2)
+    assert caps.bounds(ContractFamily.CRYPTO_PERPETUAL) == (5, 5)
+    tighter = exchange.effective_leverage_caps(_Values(risk__limits__max_leverage=4))
+    assert tighter.global_cap == 4
+    assert tighter.bounds(ContractFamily.CRYPTO_PERPETUAL) == (4, 4)  # min(family, global)
+
+
+def test_his_leverage_ceiling_bounds_every_cap_and_never_raises_one() -> None:
+    """Decision D11: effective = min(family max_leverage, LEVERAGE ceiling)."""
+    crypto = "risk__limits__family__crypto_perpetual__max_leverage"
+    loose = exchange.effective_leverage_caps(
+        _Values(risk__limits__max_leverage=100, **{crypto: 80})
+    )
+    assert loose.global_cap == exchange.OFFLINE_CEILING_LEVERAGE == 50
+    assert loose.bounds(ContractFamily.CRYPTO_PERPETUAL) == (50, 50)
+    assert loose.bounds(ContractFamily.TRADIFI_PERPETUAL) == (3, 3)  # below the ceiling: kept
+    assert "CRYPTO_PERPETUAL 50x" in loose.text()  # the cap in force is printed, not the key
+    assert "80x" not in loose.text()
+
+
+def _view(leverage: object, *, version: int = 7) -> CeilingView:
+    """His ceilings as the mirror of his safe box holds them, LEVERAGE ``leverage`` (SYNTHETIC)."""
+    values: dict[CeilingKey, Decimal | MarginMode] = {key: Decimal(1) for key in CeilingKey}
+    values[CeilingKey.MARGIN_MODE] = MarginMode.ISOLATED
+    values[CeilingKey.LEVERAGE] = cast("Decimal", leverage)
+    return CeilingView(
+        values=values,
+        liquidity=LiquidityLimits(
+            min_quote_volume_24h=Decimal(1),
+            max_notional_share_of_volume_24h=Decimal("0.01"),
+            new_listing_cooldown_hours=1,
+            max_spread_bps={},
+        ),
+        max_slippage_bps={},
+        allowed_families=(ContractFamily.CRYPTO_PERPETUAL,),
+        gap_budget_on=True,
+        f_v={},
+        slippage_allowance=Decimal("0.002"),
+        m_min=Decimal("0.005"),
+        band_tol_bps=Decimal(5),
+        version=version,
+        sha256="a" * 64,
+        as_of_ns=AS_OF_NS,
+    )
+
+
+class _Mirror:
+    """A ``CeilingSource`` with one answer: a view to return or an exception to raise."""
+
+    def __init__(self, answer: object) -> None:
+        self.answer = answer
+        self.reads = 0
+
+    def ceilings(self) -> CeilingView:
+        self.reads += 1
+        if isinstance(self.answer, Exception):
+            raise self.answer
+        return cast("CeilingView", self.answer)
+
+
+def test_his_mirrored_leverage_ceiling_bounds_the_caps_and_never_raises_one() -> None:
+    """P4 line 1784: the leverage ceiling value comes from the mirror of his safe box (D11)."""
+    tight = exchange.mirrored_leverage_caps(_Mirror(_view(Decimal(3))))
+    assert tight is not None
+    assert tight.source == "the limit set, safe-box ceiling version 7"
+    assert tight.global_cap == 3
+    assert tight.bounds(ContractFamily.CRYPTO_PERPETUAL) == (3, 3)
+    assert tight.bounds(ContractFamily.TRADIFI_PERPETUAL) == (3, 3)
+    loose = exchange.mirrored_leverage_caps(_Mirror(_view(Decimal(125), version=9)))
+    assert loose is not None
+    assert loose.source == "the limit set, safe-box ceiling version 9"
+    assert (loose.global_cap, dict(loose.family_caps)) == (
+        exchange.effective_leverage_caps().global_cap,
+        dict(exchange.effective_leverage_caps().family_caps),
+    )
+    tradfi = "risk__limits__family__tradifi_perpetual__max_leverage"
+    configured = exchange.mirrored_leverage_caps(_Mirror(_view(Decimal(4))), _Values(**{tradfi: 2}))
+    assert configured is not None
+    assert configured.bounds(ContractFamily.TRADIFI_PERPETUAL) == (2, 2)
+    assert configured.bounds(ContractFamily.CRYPTO_PERPETUAL) == (4, 4)
+
+
+@pytest.mark.parametrize(
+    "answer",
+    [
+        GuardUnavailable("the mirror has no view"),
+        "not a view",
+        _view(Decimal("2.5")),
+        _view(Decimal(0)),
+        _view(Decimal("Infinity")),
+        _view(Decimal("NaN")),
+        _view(3),
+    ],
+    ids=["unavailable", "not-a-view", "fraction", "zero", "infinite", "nan", "not-a-decimal"],
+)
+def test_a_mirror_that_cannot_be_read_gives_no_caps_never_the_offline_copy(answer: object) -> None:
+    """M1: the offline copy never stands in for his mirror on the real account; UNKNOWN instead."""
+    mirror = _Mirror(answer)
+    assert exchange.mirrored_leverage_caps(mirror) is None
+    assert mirror.reads == 1
+
+
+def test_the_offline_ceiling_leverage_is_that_of_the_offline_ceiling_view() -> None:
+    """The pinned copy equals the LEVERAGE of the profile ``trader.risk.paper_guard`` builds."""
+    from tests.unit.risk.test_paper_config_source import _risk_selection  # noqa: PLC0415
+    from trader.risk import paper_guard  # noqa: PLC0415
+
+    profile = paper_guard._build_initial_profile(_risk_selection(), RiskBook.PAPER, SystemClock())
+    leverage = profile.ceilings.values[CeilingKey.LEVERAGE]
+    assert leverage == Decimal(exchange.OFFLINE_CEILING_LEVERAGE)
+
+
+def test_the_report_judges_an_open_position_against_his_mirrored_ceiling() -> None:
+    """4x on a crypto perpetual is within the offline 5x and above his mirrored 3x."""
+    facts = clean_facts(
+        positions=(make_position(symbol="BTCUSDT"),),
+        symbol_configs=(SymbolConfig(**symbol_config_fields(symbol="BTCUSDT", leverage=4)),),
+        margin_scope=("BTCUSDT",),
+        exchange_info=ExchangeInfo(
+            symbols=(make_instrument(symbol="BTCUSDT", pair="BTCUSDT", contract_type="PERPETUAL"),),
+            as_of_utc_ns=AS_OF_NS,
+        ),
+    )
+
+    def judged(caps: LeverageCaps) -> CheckStatus:
+        options = ConfiguredStatusOptions(symbols=("BTCUSDT",), leverage_caps=caps)
+        report = evaluate_exchange_status(
+            facts, options, sqlite_record(), None, AS_OF_NS, ExchangeKeyModel.SEPARATE_READ_TRADE
+        )
+        return next(c.status for c in report.checks if c.check_id == LEVERAGE_CHECK)
+
+    mirrored = exchange.mirrored_leverage_caps(_Mirror(_view(Decimal(3))))
+    assert mirrored is not None
+    assert judged(exchange.effective_leverage_caps()) is CheckStatus.PASS
+    assert judged(mirrored) is CheckStatus.FAIL
+
+
+def test_the_report_takes_the_flag_first_then_the_limit_set_then_nothing() -> None:
+    caps = exchange.effective_leverage_caps()
+    facts = clean_facts(
+        positions=(make_position(symbol="BTCUSDT"),),
+        symbol_configs=(SymbolConfig(**symbol_config_fields(symbol="BTCUSDT", leverage=8)),),
+        margin_scope=("BTCUSDT",),
+    )
+
+    def judged(options: StatusOptions) -> CheckStatus:
+        report = evaluate_exchange_status(
+            facts, options, sqlite_record(), None, AS_OF_NS, ExchangeKeyModel.SEPARATE_READ_TRADE
+        )
+        return next(c.status for c in report.checks if c.check_id == LEVERAGE_CHECK)
+
+    flagged = ConfiguredStatusOptions(symbols=("BTCUSDT",), max_leverage=10, leverage_caps=caps)
+    assert judged(flagged) is CheckStatus.PASS  # the flag wins over the limit set's 5x
+    assert judged(ConfiguredStatusOptions(symbols=("BTCUSDT",), leverage_caps=caps)) is (
+        CheckStatus.FAIL
+    )
+    assert judged(StatusOptions(symbols=("BTCUSDT",))) is CheckStatus.UNKNOWN
+    assert leverage_caps_in_force(flagged) == LeverageCaps.flag(10)
+    with pytest.raises(ValidationError):
+        ConfiguredStatusOptions(symbols=("BTCUSDT",))  # type: ignore[call-arg]
 
 
 @pytest.mark.parametrize(
     ("grade", "code", "tag"),
     [
-        (SqliteGrade.PASS, EXIT_UNVERIFIED, "[PASS]   "),
-        (SqliteGrade.WARN, EXIT_UNVERIFIED, "[WARN]   "),
+        (SqliteGrade.PASS, EXIT_OK, "[PASS]   "),
+        (SqliteGrade.WARN, EXIT_OK, "[WARN]   "),
         (SqliteGrade.BLOCKER, EXIT_CHECK_FAILED, "[FAIL]   "),
     ],
 )
@@ -429,7 +745,7 @@ def test_status_refuses_without_an_interactive_console_before_it_touches_anythin
 
 def test_status_asks_the_console_exactly_once_and_then_runs() -> None:
     result = run_ctl(STATUS, _wiring())
-    assert result.code == EXIT_UNVERIFIED
+    assert result.code == EXIT_OK
     assert result.console.interactive_checks == [exchange.STATUS_ACTION]
 
 

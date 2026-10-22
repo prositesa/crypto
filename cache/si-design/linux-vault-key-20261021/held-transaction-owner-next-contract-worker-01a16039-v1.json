@@ -1,0 +1,307 @@
+{
+  "kind": "CACHE_SOURCE_PINNED_HELD_TRANSACTION_OWNER_CONTRACT_DRAFT",
+  "status": "DESIGN_ONLY_DURATION_COMPOSITION_PREREQUISITE_UNRESOLVED_NO_OWNER_CANDIDATE_GRANT",
+  "author": "worker_failure_review / SAME root claim / 01a16039",
+  "basis": "d57f3936 bounded mechanics design accepted by root. The separate Linux CACHE2 mechanics/statics work is in progress and supplies no completed kernel pins to this report. Reader70/composition133 evidence is reused as closed history, not rerun or transferred to any new source.",
+  "recommendation": "One synchronous internal transaction owner must construct the complete descriptor/lock/authentication/transform/publication lifetime itself. It may call the private replacement kernel only inside that graph. Do not make a generic public borrowed-FD commit API, authenticate a path via read_index then reopen it, or use a constructed proof token. Settle the duration-clock composition seam before claiming an actual5-second owner or granting its full implementation.",
+  "source_graph": [
+    {
+      "edge": "future trusted safebox composition -> internal mutation entry",
+      "inputs": "Explicit directory, expected_uid, expected_namespace, original captured key candidates, a trusted internal transform, explicit nativeu64 written_utc_ns, original index nonce source and a trusted duration/wait port. No incoming FD, prepared snapshot, header generation, authenticated bool, filename/token or current-time claim from a request."
+    },
+    {
+      "edge": "internal owner -> shared parent-open helper",
+      "effect": "Use the accepted components/ancestor/final-directory rules once; register every directory FD immediately in this owner. Retain one final parent FD. No second ancestor resolution after it is acquired."
+    },
+    {
+      "edge": "owner -> fresh lock inode/open-file-description",
+      "effect": "Open/create fixed vault.lock under that parent, validate it, acquire nonblocking flock under the original5s contention budget and verify current name/devino after acquisition. Keep that same owned descriptor until all namespace work has ended."
+    },
+    {
+      "edge": "owner -> primary FD -> shared bounded authenticated-read helper",
+      "effect": "Open the fixed primary once under the held parent, using accepted no-follow/nonblock flags. Authenticate exactly those stable bounded bytes while retaining their actual FD. No prev fallback or implicit primary creation."
+    },
+    {
+      "edge": "owner -> trusted detached transform -> accepted composition",
+      "effect": "Capture authenticated generation and selected native opaque key holders, check generation exhaustion, invoke transform exactly once on a detached current index, capture/validate returned exact index and seal generation+1 once. No filename or root authority comes from the returned value."
+    },
+    {
+      "edge": "owner -> frozen private mechanics kernel",
+      "effect": "Pass the same held parent/old descriptors and complete owned prepared bytes only while this owner still holds the cooperative lock and owns their lifetime. Interpret stage facts, then close owned resources once and clear references."
+    },
+    {
+      "edge": "private closed transaction result -> future public facade",
+      "effect": "Expose only fixed stage/reason/commit and cleanup facts plus explicitly allowed generation metadata. A later facade maps them to fixed own errors or a committed receipt; no raw FD/path/blob/key/index/callback/foreign exception is an outward result."
+    }
+  ],
+  "reader_integration_selected_default": {
+    "choice": "Extract two shared private helpers from the accepted _perform rather than call read_index from a writer or keep a second subtly different bounded/authenticated reader.",
+    "parent_helper": "A private open-parent-at-parts helper owns no lifetime of its own: it uses the caller-owned descriptor list and the exact accepted root/component flags, _directory_ok checks, expected UID/final mode policy and immediate _acquire registration. It returns the final parent FD or fixed refusal, never a transferable authority object.",
+    "held_read_helper": "A private bounded-authenticated-read-at helper borrows one freshly opened primary FD at offset0 for this synchronous call; it does not close it. Its body is the accepted before-fstat/_file_ok/cap/read-toEOF/post-fstat/_snapshot/exact-length/_authenticate block. It retains original MAX_FILE_BYTES and remaining-cap+1 reads, original parse/key/auth/index/namespace precedence and original _fstat/_read aliases. It does not cache, seek/retry onto another inode, decrypt an entry or return data as an authentication token.",
+    "read_index_behavior": "Existing _perform invokes those helpers inside its same original OSError/Exception handling and primary-ENOENT tracking. _io_closed/_close_once/read_index still own and close every read descriptor before returning the same _Opened tuple. read_index does NOT begin exporting descriptors or participate in a writer transaction.",
+    "owner_behavior": "The new owner invokes the same helpers with its own FD list, keeps the opened primary FD after authentication, and then passes that exact FD to the mechanics kernel. The authenticated values and FD association exist only in its lexical control flow.",
+    "declared_AST_exception": "Only _perform needs an explicit extraction rewrite; no claim that its raw/whole AST stayed exact. A precise inverse that inlines the two extracted blocks must recover the whole accepted _perform AST, including all fixed failure returns/order and primary flag handling. Every other accepted reader function and constant remains exact outside declared imports/new helpers.",
+    "test_preservation": "Keep accepted reader70 test bytes/assertions exact. No existing test edit is currently shown necessary. A later changed reader extraction justifies a fresh affected70 execution then; this design performs none now. The current70 evidence remains its original epoch."
+  },
+  "full_transaction_state_machine": [
+    {
+      "phase": "O0_CAPTURE",
+      "invariant": "Capture exact typed key holders and namespace using accepted helpers before I/O, retaining invalid sentinels where original reader parser precedence requires. Hold callback/explicit timestamp references without invoking them. Validate path/UID shape. No nonce, transform or crypto write is performed."
+    },
+    {
+      "phase": "O1_PARENT",
+      "invariant": "Open and register the accepted directory chain once. Final held parent is expected UID/exact0700; ancestors obey original trusted-owner/nonwritable rules. No auto-mkdir/fallback path."
+    },
+    {
+      "phase": "O2_LOCK",
+      "invariant": "Open/create fixed lock, validate safe metadata, acquire fresh independent flock once under deadline retries, then match fixed lock name to held inode. No primary authentication/mutation before exclusive acquisition."
+    },
+    {
+      "phase": "O3_READ_AUTH",
+      "invariant": "Open primary once under parent; run shared bounded read/auth helper exactly once. Capture old generation and selected original subkeys only after successful full authentication/index/namespace checking. The original old FD remains held."
+    },
+    {
+      "phase": "O4_PREPARE",
+      "invariant": "If generation==u64max, refuse before transform, nonce or file creation. Validate explicit new metadata and callback contract. Capture independent native key holder fields, invoke trusted transform once, capture returned exact same-namespace index, seal generation+1 once through original composition. All transforms/nonce code finish before kernel namespace mutation."
+    },
+    {
+      "phase": "O5_REPLACE",
+      "invariant": "Call only the frozen private mechanics kernel on same parent/old descriptors, prepared native bytes and owner-generated transient token. Keep lock alive throughout its writes/prev/new-primary and owned-temp cleanup. No transaction retry, rollback or donor callback is added around it."
+    },
+    {
+      "phase": "O6_CLOSE_MAP",
+      "invariant": "Preserve kernel phase facts, finish owner cleanup exactly once, clear path/key/index/prepared/callback references and return a closed result. Any future fixed own error is built only from that result after reference-bearing frames ended. Cleanup never converts a committed or uncertain attempt into definitely-unpublished."
+    }
+  ],
+  "flock_contract": {
+    "name_and_lifetime": "vault.lock is a separate empty regular expected-UID exact0600 inode, nlink1, under held final parent. Never link/replace/unlink it, including a newly created lock on later refusal. Each transaction opens a fresh open-file-description; no borrowed lock FD or duplicated/inherited lock OFD is used as the ownership mechanism.",
+    "create_vs_open": "Create with O_CREAT|O_EXCL|O_NOFOLLOW|O_CLOEXEC|O_NONBLOCK and0600 to distinguish a new inode, register FD immediately, then fchmod/fstat. On EEXIST, open without creation/truncation and check existing mode/UID/type/size/nlink without silently chmod-repairing it. Other failures are fixed storage/permission refusals, not a new lock name.",
+    "acquisition": "Use LOCK_EX|LOCK_NB on that actual descriptor. Only documented contention errors enter the retry loop; recheck the one original monotonic deadline on contention/interruption. Verify the fixed name still points to the held lock inode after lock success and before reading the primary. No code in this owner deliberately replaces a lock.",
+    "duration": "Original5seconds is contention budget starting before the first flock attempt after lock FD validation, not a new total-I/O/transform/crypto transaction deadline. The deadline is never restarted after spurious wakes or EINTR. No sleeps, wallUTC deadline, number-of-retries approximation or indefinite blocking flock substitutes for it.",
+    "wait": "A trusted internal duration/wait port waits on an event/deadline for at most the remaining allowance; every return rechecks the same deadline. Nonnative/backward duration readings refuse safely. This is a duration source only, not UTC provenance.",
+    "release": "Finish all name/temp work while locked. Then close old FD, the sole owned lock FD and directory FDs in the documented reverse order, one close attempt each. With no dup/fork and normal syscall semantics, closing the lock OFD releases its lock; ambiguous close is a cleanup failure, never a retry on the same FD number. No post-unlock namespace sweep.",
+    "reentrancy": "The trusted transform may not recursively mutate the vault, spawn/fork/duplicate lock FDs or perform arbitrary file/network effects. If an accidental recursive owner call occurs through a separately opened lock, it must take its own bounded Busy path before its transform; no process-local RLock can silently make it succeed.",
+    "threat": "Cooperative same-UID writer serialization, not malicious same-UID/root isolation. Name identity checks do not atomically guard every later syscall. A caller outside this trusted owner cannot establish the premises merely by constructing matching integers/models."
+  },
+  "blocking_duration_source_composition_gap": {
+    "finding": "The current original CLK scanner and Ruff banned APIs allow host timer reads only in trader_domain.clock. AR-SB-01 forbids trader_safebox importing trader_domain or another trader* package. No already approved safebox duration-clock source was found in the focused current sources; linux_mail_review independently confirms none in its accepted reader/composition/kernel scope.",
+    "consequence": "The algorithm can be specified with a private internally bound duration port, but a fake/injected test clock is not production evidence for the original5s deadline. This report does not call that port implemented or imply an external core clock is trusted by safebox.",
+    "prohibited_workarounds": [
+      "time.monotonic/perf_counter aliases, os.times/clock_gettime/ctypes or dynamic-import disguises to evade CLK",
+      "A request-supplied now/deadline, wallUTC timestamp, retry-count budget, immediate Busy replacing the5s rule, or unbounded blocking flock",
+      "A new noqa/grant/architecture change hidden in the filevault candidate"
+    ],
+    "required_before_owner_implementation_grant": "Root must select/review the safebox-owned duration composition/placement and exact rule integration (or point to an existing approved seam) before granting a full owner candidate. That may add precisely scoped source/architecture paths; this report cannot honestly freeze a complete real5s production scope at2paths while the dependency is unresolved."
+  },
+  "transform_key_nonce_time_ownership": {
+    "trusted_transform": "The mutation is a private bounded trusted function supplied by internal vault operations, not a serialized request/plugin/provider callable. Invoke it exactly once after under-lock authenticated read and generation-max refusal. Its only permitted effect is producing the detached index (and, where needed, original entry sealing); no filesystem/network/clock or owner lifecycle effects. Python callable() is a shape check, not proof of this trusted origin.",
+    "key_context": "If an internal entry mutation needs crypto, give it a detached opaque selected-key holder from the authenticated file route, not a guessed CURRENT key or raw master. Retain a distinct private captured original key holder/generation outside what the transform can mutate. Transform returns an index only and cannot select a different header key/generation/namespace. Rotation is separate.",
+    "key_and_namespace_precedence": "Under-lock old read keeps original file framing -> key presence/routing -> authentication -> index/configured namespace ordering. New write metadata/transform-result errors do not masquerade as old KEY_WRONG or integrity faults. No nonce/transform runs on corrupt, wrong-key or missing primary.",
+    "generation": "Only the authenticated old header determines g_new=g_old+1. Refuse maxu64 before transform/nonce; never order by hosttime, supplied generation or newest filename. Both g_old and attempted g_new are factual per-attempt metadata, not antirollback/current-generation authority.",
+    "timestamp": "written_utc_ns is an explicitly supplied exact nativeu64 authenticated metadata value, validated before the nonce callback by accepted composition. No owner time read, restamp or UTC freshness claim. Backward/equal metadata timestamps remain valid; generation orders writes. Entry created/updated metadata follows original codec semantics without new ordering.",
+    "nonce": "Original seal_index_file captures context before its original12-byte nonce callback; the owner invokes that seal once per attempted new file. Preserve callback donation protection and no raw-key copies. A consumed nonce is not undone on storage failure; no automatic reseal/retry. Uniqueness is the trusted source contract, not proven by a generation or temporary filename.",
+    "temporary_name": "The owner generates the public16lowerhex transient-name component internally, through a separately explicit native randomness source policy. It is not an AEAD nonce, auth token or caller-provided destination. Never reuse the12-byte index nonce callback for an extra8-byte naming call; collision gives a fixed prepublication failure without overwrite or automatic transform replay."
+  },
+  "closed_transaction_outcome_mapping": {
+    "chosen_internal_form": "A private immutable closed result retains original read/prepare reason, replacement/previous/barrier facts, whether the transform was invoked, generation metadata when authenticated, and independent kernel/owner cleanup flags. It contains no FD/path/token/data/index/keys/callback/exception. No result type is accepted as authentication input on a later call.",
+    "REFUSED": "Primary NOT_ATTEMPTED. Report the actual original safe reason (Busy/Absent/Permissions/Format/KeyMissing/KeyWrong/Corrupt/Generation/Transform/Seal/Storage) and any previous side effects already recorded. Do not assert global filesystem unchanged; do not automatically reapply the transform.",
+    "COMMIT_UNCERTAIN": "Any primary attempt with unknown completion or a returned primary replace without final returned directory barrier. Preserve stage facts, do not roll back/read-fallback/retry/reseal or declare old remains primary. A later reconciliation is a NEW under-lock authenticated transaction.",
+    "COMMITTED": "Primary replace and all required barriers returned; no kernel or owner cleanup failures. This is syscall-level commit evidence under the model, not media power-loss or latest-at-return authority.",
+    "COMMITTED_CLEANUP_FAILED": "Final returned commit/barrier facts plus any kernel/owner resource-close failure. Keep the committed file fact and cleanup warning separate; never map it to an ordinary precommit failure or safe-to-retry hint.",
+    "future_public_mapping": "A future facade must use fresh fixed own errors/receipts after reference clearing: e.g. fixed Busy and CommitUncertain classes for their closed states and an explicit committed-cleanup result/refusal that preserves committed status. Existing VaultStorageError alone is too coarse after possible publication. Exact errors.py/API additions belong that later facade scope, not a hidden reinterpretation of current reader errors."
+  },
+  "smallest_later_source_scope": {
+    "baseline": "Wait for root+peer closure of an immutable mechanics-kernel epoch. Record its source/test pins and accepted reader/composition raw closure; do not build a candidate on a moving kernel draft.",
+    "conditional_private_owner_two_paths": [
+      "transaction-owner-v1/source/src/trader_safebox/vault/filevault.py: declared _perform shared-helper extraction plus appended internal transaction owner/duration-port/outcome code; all other accepted source functions/constants raw/AST retained according to exact declared inverse.",
+      "transaction-owner-v1/source/tests/safebox/vault/test_held_mutation_transaction.py: NEW owner integration/oracles only; existing reader70 and kernel tests unchanged."
+    ],
+    "not_a_full_production_count": "These2paths cover a private owner algorithm only once the trusted duration seam is settled. Any safebox clock source/rule integration must be separately enumerated in the actual candidate grant. Public fixed-error/facade additions may require errors.py as a third path later; no public FileVault API or protocol conformance is claimed by the private owner alone.",
+    "unchanged": "composition/index/envelope/key/Secret primitives remain raw exact. No entry-decrypt-for-index-read, plaintext cache, current-time source, import/grant/manifest/deployment/network implementation."
+  },
+  "future_test_matrix_not_executed": [
+    "Shared helper extraction: exact inverse AST; accepted70 old assertions/testbytes retained, fresh affected70 only after the source really changes. Old read path still closes all FDs; held owner path authenticates and writes the same original FD/parent graph even if ancestor names are renamed.",
+    "Real cooperative processes each open their own lock OFD after fork/start. Orchestrated two increments from a genuine index produce two serialized transformations and g+2, no pre-read snapshot replacement or lost update. Never count shared inherited flock FD as two independent writers.",
+    "Original5s acquisition under the reviewed real duration source, not wallclock. Deterministic port tests cover deadline no-reset/spurious wake/EINTR/native type/backward refusal; real acquisition/Busy evidence remains separate. No arbitrary retry count.",
+    "Lock creation under hostile umask, safe existing inode, symlink/FIFO/mode/UID/size/nlink refusal, current-name replacement after flock, no lock unlink/replace or silent chmod repair, borrowed resources absent from public API.",
+    "Corrupt/unsupported/wrong/missing key/index/namespace order; read once after lock; no transform or nonce before authenticated current. Descriptor registration/close-once and active BaseException precedence.",
+    "u64max refuses before transform/nonce; ordinary valid mutation called once, second winner sees first current; explicit zero/max/backward/equal written timestamps retained without chronology invention; actual selected key route used, no implicit rotation.",
+    "Transform returns malformed/donated/wrong-namespace graph or raises foreign text; no primary publication; original composition captures context before nonce and ignored donor changes cannot alter retained generation/key/index.",
+    "Real kernel failure-stage reuse plus owner-level failures: pre-primary refusal, performed-then-raised primary, final-dir fsync failure, cleanup after committed barrier, ambiguous lock close and fixed safe result retention. No rollback/retry/reapply/fallback.",
+    "Ordinary error outer-frame privacy and closed outcomes: no path/key/index/prepared/callback/foreign exception retained in own raised facade frames. No asynchronous caller-frame/introspection/immutable-erasure claim.",
+    "Backups10/prune/create-no-replace/rotation/restore/service readiness/actual imports/keydelivery/antirollback/powerloss remain outside; no pass credit from this source-only draft."
+  ],
+  "source_pins_and_ast_anchors": [
+    {
+      "path": ".cache/si-design/linux-vault-key-20261021/authenticated-reader-v1/source/src/trader_safebox/vault/filevault.py",
+      "sha256": "6f565b048f1b230664037a5da646942ec02ceefb5a970b60236b0486229302de",
+      "anchors": [
+        {
+          "name": "_components",
+          "line": 62,
+          "end_line": 75,
+          "ast_sha256": "852079cdb0f18338e7abbfc7d86ed5e3899ee9e07cb0f80fb0a904965f3b5205"
+        },
+        {
+          "name": "_directory_ok",
+          "line": 88,
+          "end_line": 93,
+          "ast_sha256": "10332901dd7c375be418bbaf2abf8e3bd0c69afd59656c0b376060c19fd6a776"
+        },
+        {
+          "name": "_file_ok",
+          "line": 96,
+          "end_line": 101,
+          "ast_sha256": "f29b0baae28e4ce2ef40862f330abee2479aafd3831c349eb6451d835495c257"
+        },
+        {
+          "name": "_snapshot",
+          "line": 104,
+          "end_line": 115,
+          "ast_sha256": "13ae8b851a8acb63bbcdb91c71c07f9d9d7373d1069a9a806fc98509dafd0205"
+        },
+        {
+          "name": "_authenticate",
+          "line": 132,
+          "end_line": 141,
+          "ast_sha256": "21896736aa92759611f6afdd9c0b43fc4f34d44d5eedf5eba9cb53d241b56627"
+        },
+        {
+          "name": "_acquire",
+          "line": 144,
+          "end_line": 156,
+          "ast_sha256": "91ff30b1813ace8b48ca9e79facc95eb3171ef7d6ddac2eec303cec364dc83b7"
+        },
+        {
+          "name": "_perform",
+          "line": 159,
+          "end_line": 200,
+          "ast_sha256": "3104867112882ffa125f0b3ecb544103493c8931bb5623916daf4ef04a181771"
+        },
+        {
+          "name": "_close_once",
+          "line": 203,
+          "end_line": 217,
+          "ast_sha256": "f81f9b5a03e832f761b79abc76dc64c4f7f29467e57ddc68c5631cf19128c1b1"
+        },
+        {
+          "name": "_io_closed",
+          "line": 220,
+          "end_line": 234,
+          "ast_sha256": "2bd8c0026c3834fa80ec93e82f30f051b51f182162e709c7ee636e071990dfd6"
+        },
+        {
+          "name": "read_index",
+          "line": 247,
+          "end_line": 271,
+          "ast_sha256": "ba28908bead826cefff1e86ac1e9e5574dacff0df6e30bfeb8df8c203473ba62"
+        }
+      ]
+    },
+    {
+      "path": ".cache/si-design/linux-vault-key-20261021/authenticated-reader-v1/source/src/trader_safebox/vault/composition.py",
+      "sha256": "b0f6b910d44c6a8d5b5796dc650b8ae71f8afc3f12987b91fbe5f46dc150660a",
+      "anchors": [
+        {
+          "name": "_held_keys",
+          "line": 84,
+          "end_line": 87,
+          "ast_sha256": "75791d62b81a2d56de89e8cb3a3364f75de46a32f36cc801e993a1398c0a1cd4"
+        },
+        {
+          "name": "_held_index",
+          "line": 90,
+          "end_line": 94,
+          "ast_sha256": "600c3bfe47be7c94767f7664526f88c8ad272cdfbb9496903a75c397d66fef83"
+        },
+        {
+          "name": "seal_index_file",
+          "line": 97,
+          "end_line": 136,
+          "ast_sha256": "8219ccd865eec6fbd4a507e841dc35ff137a63e967a5c03fa4a7dbb242426b1e"
+        },
+        {
+          "name": "open_index_file",
+          "line": 139,
+          "end_line": 157,
+          "ast_sha256": "a99ff48eded3138dd0116f753d826410fa3ee1be917818b41ea9146e7fcdb82e"
+        }
+      ]
+    },
+    {
+      "path": ".cache/si-design/linux-vault-key-20261021/authenticated-reader-v1/source/src/trader_safebox/vault/envelope.py",
+      "sha256": "32f1a87a4b3c07462907b8f48b0855dc3b283507a940f7fac6998bbfe108f63d",
+      "anchors": [
+        {
+          "name": "_valid_subkeys",
+          "line": 47,
+          "end_line": 55,
+          "ast_sha256": "a3e09370dafafac14e4960676886e868b3b9a8a5c3bbb4686db6b3cf5ce7c4cb"
+        },
+        {
+          "name": "seal_payload",
+          "line": 78,
+          "end_line": 132,
+          "ast_sha256": "98ae1af941ecd805bdcc0306772e96983097311c1f90a99db8f57125e3f9e08d"
+        }
+      ]
+    },
+    {
+      "path": ".cache/si-design/linux-vault-key-20261021/authenticated-reader-v1/source/src/trader_safebox/vault/index_codec.py",
+      "sha256": "24c47ac3aadab1de438ba984a36d4ed7cf93abf783a03df3249733d23174785e",
+      "anchors": [
+        {
+          "name": "_uint64",
+          "line": 127,
+          "end_line": 128,
+          "ast_sha256": "a4492f5b7c1a87f510b7d181bfa9febf6fae5a7e67a9a2eeb6d07561d9f30430"
+        },
+        {
+          "name": "_capture_index",
+          "line": 174,
+          "end_line": 183,
+          "ast_sha256": "7afb5f023bb7ce072ba2cd0ceb2fdc046cae4817768d30a4653965a4a39ac355"
+        },
+        {
+          "name": "make_index",
+          "line": 210,
+          "end_line": 226,
+          "ast_sha256": "89a2e5e385dc0d5ea5489c2aa66df25cdf679ec52a087bdac0df328139d2ca70"
+        }
+      ]
+    },
+    {
+      "path": "tests/architecture/rules/clock.py",
+      "sha256": "cc0a016f39094340c3983c883ba0fb8fc66a7e437eb891f716fe515a95193f60",
+      "anchors": [
+        {
+          "name": "scan_host_clock",
+          "line": 77,
+          "end_line": 101,
+          "ast_sha256": "e6dae99d5b3b9904816905d34a84e8b1a31158a50f15fbaec5cd4f3e5cdb588c"
+        }
+      ]
+    }
+  ],
+  "reference_pins": {
+    ".cache/si-design/linux-vault-key-20261021/atomic-writer-next-scope-linux-01a16039-v1.json": "d5af6247e7c6c7ec87790b5814cd4475a20c280c61e4da5d946e9d026ed140fd",
+    ".cache/si-design/linux-vault-key-20261021/atomic-writer-independent-kernel-scope-review-worker-01a16039-v1.json": "d57f3936ab6b8ce7a80c3fe871cfc26008acfa825f4bd25ba4e74e6327772617",
+    ".cache/si-design/linux-vault-key-20261021/authenticated-reader-v1/packet.json": "4b72cd96d1bea464fc2f4c0d94cb49f55fa04f0f0eb5f34a7135fb70e5c3a17e",
+    ".cache/si-design/linux-vault-key-20261021/authenticated-reader-v1/root-review-01a16039.json": "b60ebbf4011e4e7364e380aabdff288526007b2af2ea1559861ff783b212169d",
+    ".cache/si-design/linux-vault-key-20261021/composition-v1/packet.json": "1452ef2c1f98a49c515ce3f7b7faf18d1c8fd6bfa6997c8e2b4bd35f91a02adf",
+    ".cache/si-design/linux-vault-key-20261021/composition-v1/root-review-01a16039.json": "bbb0e939b8449875634edb2db665458c091c5df66164327e3b62373476daa4e5",
+    ".cache/si-design/linux-vault-key-20261021/file-io-next-scope-r11-01a16039-v1.json": "5d7311d8e675cbd038b5a3ab27cdbafd1cf98e5f0a7b5ca6fc618467e179337d",
+    "src/trader_safebox/__init__.py": "cba52b487eeeb203bee42e007264858c4cff0a49145f61d886c85acf4254eb58",
+    "pyproject.toml": "83454d8bf9d497d10379836d15e7c9fb6830444485edfba4b226fa7b01f87224",
+    "tests/architecture/rules/scope_sb.py": "0a7fdd5a277421b30a9098c46f34104c1ae5460cec968cb6b3f0d7afebea35de",
+    ".cache/linux-design/result.json": "74670db1d2d8f1757701e8186343ede6cd394ed0999f3ae587f25d70f9e1e1ad"
+  },
+  "actions": {
+    "source_design_and_cache_report_only": true,
+    "product_imports": false,
+    "tests_static_tools_or_IO_trials": false,
+    "actual_source_docs_memory_git_sync_router": false,
+    "network_accounts_models": false
+  },
+  "next": "Root review the shared-helper extraction and duration-source composition prerequisite. Only after exact frozen kernel pins and a complete source/clock scope are selected can a later bounded cache implementation be granted. No current UTC or FileVault readiness follows."
+}

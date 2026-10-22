@@ -1,4 +1,4 @@
-- [AI trader desktop app](project_ai-trader-desktop.md) - SAME joint15 actual native172GREEN/funding442PASS-7regexFAIL audited; exact single-test fix claimed then7rerun/combinedwhole; canonical139GREEN; fullR11 incomplete (2026-10-22)
+- [AI trader desktop app](project_ai-trader-desktop.md) - SAME native172GREEN/canonical139GREEN/funding7fresh+442unchanged449union dualaudited; ONEcombinedwhole frozen980/SAME2/981 next; originalRED/fullR11 incomplete (2026-10-22)
 
 
 

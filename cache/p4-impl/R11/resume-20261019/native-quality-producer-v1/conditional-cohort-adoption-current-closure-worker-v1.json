@@ -1,0 +1,1156 @@
+{
+  "schema": "r11.cohort.conditional_actual_adoption_current_closure.v1",
+  "status": "CONDITIONALLY_FEASIBLE_PURE_L0_RECORDED_FACTS_ONLY_DOC_DECLARATION_REVIEW_REQUIRED_NO_ACTUAL_GRANT",
+  "author": "worker_failure_review / SAME R11 /01a16039",
+  "basis": {
+    "closed_source": {
+      "path": ".cache/brain-design/quality-uplift-20261022/original-record-cohort-v1/source/src/trader_domain/brain_calibration_cohort.py",
+      "sha256": "4b68cf9bbb6e94bb8338ead592ab479d2b474337ce5554a6fd44b10d7e529a1c",
+      "bytes": 28333
+    },
+    "closed_test": {
+      "path": ".cache/brain-design/quality-uplift-20261022/original-record-cohort-v1/source/tests/unit/brain/test_calibration_cohort.py",
+      "sha256": "2d5f3186e9a4356de800424530aa2d911d975d3831d3975da6244cf4f866f177",
+      "bytes": 34694
+    },
+    "closed_packet": {
+      "path": ".cache/brain-design/quality-uplift-20261022/original-record-cohort-v1/packet.json",
+      "sha256": "5841a01d9b6d2cf2796161b3e3d03d0eaa20993c629fb82efd362f442cf93ded",
+      "bytes": 117464
+    },
+    "closed_root_review": {
+      "path": ".cache/brain-design/quality-uplift-20261022/original-record-cohort-v1/root-review-01a16039.json",
+      "sha256": "274b3c7fc8fc7ef4b901d8361a3699f95b8bd0658b3ebc05b607514dc468a41b",
+      "bytes": 2697
+    },
+    "closed_base27": {
+      "path": ".cache/brain-design/quality-uplift-20261022/original-record-cohort-v1/base-pins.json",
+      "sha256": "b17b857ceb4dbc3ee29be7800a3d782fb332c798ca0a95d939c09a2a93b022f3",
+      "bytes": 2827
+    }
+  },
+  "exact_proposed_actual_two_paths": [
+    {
+      "path": "src/trader_domain/brain_calibration_cohort.py",
+      "new": true,
+      "role": "Pure L0 deterministic audit of a caller-supplied complete original GENESIS record stream/head and typed pack inputs. Detached immutable CohortAudit of recorded chain/join/conflicts/coverage. No IO/Clock read/process/callback-owning application service, qualification/scored row or activation.",
+      "canonical_entry": "reduce_original_calibration_records(lines:tuple[bytes,...],packs:tuple[EvidencePack,...],*,expected_head_sha256:str,cell:ScoreCell,cutoff_utc_ns:int)->CohortAudit",
+      "scope_label": "Existing B3/B4 record/calibration evidence audit prerequisite; NOT Learn/LE4/LE11/LE13 engine or source truth owner."
+    },
+    {
+      "path": "tests/unit/brain/test_calibration_cohort.py",
+      "new": true,
+      "role": "Original meaningful typed-record/pack chain/join/coverage/adverse/immutability/privacy tests for that pure utility. Preserve the complete closed test bodies/assertions/parameters; no fixture/threshold/selector weakening.",
+      "evidence": "Past closed cache74 A/B x64 and A/B ARM source4b68/test2d5f only. No actual collection/runtime is claimed or repeated in this report."
+    }
+  ],
+  "current_closure_comparison": {
+    "base_paths": 27,
+    "raw_equal": 27,
+    "python_AST_paths": 25,
+    "whole_AST_including_locations_equal": 25,
+    "all_project_imports_resolved_with_base_plus_NEW2": true,
+    "project_import_edges": 109,
+    "unresolved": [],
+    "per_path": [
+      {
+        "path": "pyproject.toml",
+        "expected_closed_sha256": "83454d8bf9d497d10379836d15e7c9fb6830444485edfba4b226fa7b01f87224",
+        "current": {
+          "sha256": "83454d8bf9d497d10379836d15e7c9fb6830444485edfba4b226fa7b01f87224",
+          "bytes": 29079
+        },
+        "closed_copy": {
+          "sha256": "83454d8bf9d497d10379836d15e7c9fb6830444485edfba4b226fa7b01f87224",
+          "bytes": 29079
+        },
+        "raw_exact": true
+      },
+      {
+        "path": "src/trader_domain/__init__.py",
+        "expected_closed_sha256": "5543bdc44a8e683fe6b3cb0f5faa910fe082b86855cfc75adff1fe8fca52ad06",
+        "current": {
+          "sha256": "5543bdc44a8e683fe6b3cb0f5faa910fe082b86855cfc75adff1fe8fca52ad06",
+          "bytes": 443
+        },
+        "closed_copy": {
+          "sha256": "5543bdc44a8e683fe6b3cb0f5faa910fe082b86855cfc75adff1fe8fca52ad06",
+          "bytes": 443
+        },
+        "raw_exact": true,
+        "whole_AST_including_locations_exact": true,
+        "whole_AST_sha256": "e8c5796b302792de3ad84e336560eff2b4b292d6284efb0a846e9885f8659584"
+      },
+      {
+        "path": "src/trader_domain/brain_calibration.py",
+        "expected_closed_sha256": "4ad95a86260125bc19adabf0f557eee8184fb3d66c11ddae754fe9e33af88dc7",
+        "current": {
+          "sha256": "4ad95a86260125bc19adabf0f557eee8184fb3d66c11ddae754fe9e33af88dc7",
+          "bytes": 13664
+        },
+        "closed_copy": {
+          "sha256": "4ad95a86260125bc19adabf0f557eee8184fb3d66c11ddae754fe9e33af88dc7",
+          "bytes": 13664
+        },
+        "raw_exact": true,
+        "whole_AST_including_locations_exact": true,
+        "whole_AST_sha256": "17b6482a41e2960e3e33e6dd5ca7025e577ec6cf8c1fcf0d4aa2b9465d06617a"
+      },
+      {
+        "path": "src/trader_domain/brain_catalog.py",
+        "expected_closed_sha256": "273b91b394ffa7c51a1e20dba53894f9287736d727092e170ff2058a8522c33b",
+        "current": {
+          "sha256": "273b91b394ffa7c51a1e20dba53894f9287736d727092e170ff2058a8522c33b",
+          "bytes": 18728
+        },
+        "closed_copy": {
+          "sha256": "273b91b394ffa7c51a1e20dba53894f9287736d727092e170ff2058a8522c33b",
+          "bytes": 18728
+        },
+        "raw_exact": true,
+        "whole_AST_including_locations_exact": true,
+        "whole_AST_sha256": "25b88761a4f827eeb862e8d813411ddcea7b197a05720d375bc68d087a61664c"
+      },
+      {
+        "path": "src/trader_domain/brain_ensemble.py",
+        "expected_closed_sha256": "9585dc10f8bae94ede799378556a6fb9f312d1b2a086252701cd00071b1279f5",
+        "current": {
+          "sha256": "9585dc10f8bae94ede799378556a6fb9f312d1b2a086252701cd00071b1279f5",
+          "bytes": 55976
+        },
+        "closed_copy": {
+          "sha256": "9585dc10f8bae94ede799378556a6fb9f312d1b2a086252701cd00071b1279f5",
+          "bytes": 55976
+        },
+        "raw_exact": true,
+        "whole_AST_including_locations_exact": true,
+        "whole_AST_sha256": "f7a5b3311a0635e7b45f8fcd2985a586192d4319d7a090032b24847355ef7bf3"
+      },
+      {
+        "path": "src/trader_domain/brain_ids.py",
+        "expected_closed_sha256": "44d7ac801f00623f650e61aa66e483989a4e69cfd4d3b1a46185617e8503ccb5",
+        "current": {
+          "sha256": "44d7ac801f00623f650e61aa66e483989a4e69cfd4d3b1a46185617e8503ccb5",
+          "bytes": 11176
+        },
+        "closed_copy": {
+          "sha256": "44d7ac801f00623f650e61aa66e483989a4e69cfd4d3b1a46185617e8503ccb5",
+          "bytes": 11176
+        },
+        "raw_exact": true,
+        "whole_AST_including_locations_exact": true,
+        "whole_AST_sha256": "bd82dc9ea6f62888b47c61d645561829dc66492a377fad09fb420448f98ceec7"
+      },
+      {
+        "path": "src/trader_domain/brain_outputs.py",
+        "expected_closed_sha256": "7cc1f81ee33602b6268bc1b43fb060251cc18bd11722d1ad241958601381f759",
+        "current": {
+          "sha256": "7cc1f81ee33602b6268bc1b43fb060251cc18bd11722d1ad241958601381f759",
+          "bytes": 65761
+        },
+        "closed_copy": {
+          "sha256": "7cc1f81ee33602b6268bc1b43fb060251cc18bd11722d1ad241958601381f759",
+          "bytes": 65761
+        },
+        "raw_exact": true,
+        "whole_AST_including_locations_exact": true,
+        "whole_AST_sha256": "ee175c2e0204aecfb88e3547ba75b0a08b6bb1b96ed1e8bd8b35aa2d21798626"
+      },
+      {
+        "path": "src/trader_domain/brain_pack.py",
+        "expected_closed_sha256": "134ce826b0d79f2e228fbdea227ab2bc8ecf7e926a7ce00bd02d2169c1690d92",
+        "current": {
+          "sha256": "134ce826b0d79f2e228fbdea227ab2bc8ecf7e926a7ce00bd02d2169c1690d92",
+          "bytes": 28827
+        },
+        "closed_copy": {
+          "sha256": "134ce826b0d79f2e228fbdea227ab2bc8ecf7e926a7ce00bd02d2169c1690d92",
+          "bytes": 28827
+        },
+        "raw_exact": true,
+        "whole_AST_including_locations_exact": true,
+        "whole_AST_sha256": "1a93deafd39d4ccb74b36f4cbb2bc88a771a953066d116ae404f2d677247e895"
+      },
+      {
+        "path": "src/trader_domain/brain_records.py",
+        "expected_closed_sha256": "17d0314b03bf8a93e4ea6152ad8dacbe64dc72a0f6ee23e0bd24a1fd04be355b",
+        "current": {
+          "sha256": "17d0314b03bf8a93e4ea6152ad8dacbe64dc72a0f6ee23e0bd24a1fd04be355b",
+          "bytes": 48979
+        },
+        "closed_copy": {
+          "sha256": "17d0314b03bf8a93e4ea6152ad8dacbe64dc72a0f6ee23e0bd24a1fd04be355b",
+          "bytes": 48979
+        },
+        "raw_exact": true,
+        "whole_AST_including_locations_exact": true,
+        "whole_AST_sha256": "6ad0689dfe75be70cb25ed3a6695745dbb9f95dcd9291cedda4af44cc2a2378c"
+      },
+      {
+        "path": "src/trader_domain/brain_scoring.py",
+        "expected_closed_sha256": "855ce7844e62acd0866125ea84093c82624faaecf25206aa91114a9fc14bbea6",
+        "current": {
+          "sha256": "855ce7844e62acd0866125ea84093c82624faaecf25206aa91114a9fc14bbea6",
+          "bytes": 33016
+        },
+        "closed_copy": {
+          "sha256": "855ce7844e62acd0866125ea84093c82624faaecf25206aa91114a9fc14bbea6",
+          "bytes": 33016
+        },
+        "raw_exact": true,
+        "whole_AST_including_locations_exact": true,
+        "whole_AST_sha256": "853563ba08f00a145c7d1ee1fe3a5502b0f236075af2cb441c17055d80435d93"
+      },
+      {
+        "path": "src/trader_domain/brain_targets.py",
+        "expected_closed_sha256": "cba0fb2eff339a586f8ec28b2e046086014851d222bb2458aa7a6894b73719bc",
+        "current": {
+          "sha256": "cba0fb2eff339a586f8ec28b2e046086014851d222bb2458aa7a6894b73719bc",
+          "bytes": 38601
+        },
+        "closed_copy": {
+          "sha256": "cba0fb2eff339a586f8ec28b2e046086014851d222bb2458aa7a6894b73719bc",
+          "bytes": 38601
+        },
+        "raw_exact": true,
+        "whole_AST_including_locations_exact": true,
+        "whole_AST_sha256": "b2b1b2a325df7ec21f055f5e38403999974290b33653e439a8ddfcc844ca2a6c"
+      },
+      {
+        "path": "src/trader_domain/brain_weights.py",
+        "expected_closed_sha256": "8d5f8019a02ec413691909ae0342c71ce1d1827dfbfb2b6dfbe58fc4ae6a3663",
+        "current": {
+          "sha256": "8d5f8019a02ec413691909ae0342c71ce1d1827dfbfb2b6dfbe58fc4ae6a3663",
+          "bytes": 21670
+        },
+        "closed_copy": {
+          "sha256": "8d5f8019a02ec413691909ae0342c71ce1d1827dfbfb2b6dfbe58fc4ae6a3663",
+          "bytes": 21670
+        },
+        "raw_exact": true,
+        "whole_AST_including_locations_exact": true,
+        "whole_AST_sha256": "152256d621b85b44ce80085248a285d3b07a9db4de58738d4627bc78dc215151"
+      },
+      {
+        "path": "src/trader_domain/brain_wire.py",
+        "expected_closed_sha256": "996df0a47399c0a5d9921ced838c172661e12e835eba8e0313afaa1854c7a70e",
+        "current": {
+          "sha256": "996df0a47399c0a5d9921ced838c172661e12e835eba8e0313afaa1854c7a70e",
+          "bytes": 30278
+        },
+        "closed_copy": {
+          "sha256": "996df0a47399c0a5d9921ced838c172661e12e835eba8e0313afaa1854c7a70e",
+          "bytes": 30278
+        },
+        "raw_exact": true,
+        "whole_AST_including_locations_exact": true,
+        "whole_AST_sha256": "ab474b398f615af2cf0985960c4c067b49993cb56894a8fe7d7e1375168888de"
+      },
+      {
+        "path": "src/trader_domain/candles.py",
+        "expected_closed_sha256": "8159162500f55820d459120e8ea1acbf0ff1798a3bbcc2ed4a0f6a008c13dcd6",
+        "current": {
+          "sha256": "8159162500f55820d459120e8ea1acbf0ff1798a3bbcc2ed4a0f6a008c13dcd6",
+          "bytes": 46179
+        },
+        "closed_copy": {
+          "sha256": "8159162500f55820d459120e8ea1acbf0ff1798a3bbcc2ed4a0f6a008c13dcd6",
+          "bytes": 46179
+        },
+        "raw_exact": true,
+        "whole_AST_including_locations_exact": true,
+        "whole_AST_sha256": "a9d568519cfa9623f2e1f52b769c8f0d3f7460b507b844e9255164e2936b2b7b"
+      },
+      {
+        "path": "src/trader_domain/canonical_json.py",
+        "expected_closed_sha256": "821594563be4401daeb7af37aa4330a38fab4d652c40e8b0da1c28b4d3ac38e9",
+        "current": {
+          "sha256": "821594563be4401daeb7af37aa4330a38fab4d652c40e8b0da1c28b4d3ac38e9",
+          "bytes": 10416
+        },
+        "closed_copy": {
+          "sha256": "821594563be4401daeb7af37aa4330a38fab4d652c40e8b0da1c28b4d3ac38e9",
+          "bytes": 10416
+        },
+        "raw_exact": true,
+        "whole_AST_including_locations_exact": true,
+        "whole_AST_sha256": "d3a364e8469956cf196a3a46f0a8cc36ff5dfcae6d7a77b2096c3c64863eb3c6"
+      },
+      {
+        "path": "src/trader_domain/clock.py",
+        "expected_closed_sha256": "4991e63c6277ee19d5a5f71933912b364fe5d3057e9bfcdad61e5fda6ea5d7a0",
+        "current": {
+          "sha256": "4991e63c6277ee19d5a5f71933912b364fe5d3057e9bfcdad61e5fda6ea5d7a0",
+          "bytes": 47659
+        },
+        "closed_copy": {
+          "sha256": "4991e63c6277ee19d5a5f71933912b364fe5d3057e9bfcdad61e5fda6ea5d7a0",
+          "bytes": 47659
+        },
+        "raw_exact": true,
+        "whole_AST_including_locations_exact": true,
+        "whole_AST_sha256": "3da72c13d32cbbc731824346b9b3acf512a5f26adf8e1f165f5fb6d644b18468"
+      },
+      {
+        "path": "src/trader_domain/contract_family.py",
+        "expected_closed_sha256": "6f920a9a4d0e296a0e27cf690de972c36b547a6500a85abaf0f3703795866e8c",
+        "current": {
+          "sha256": "6f920a9a4d0e296a0e27cf690de972c36b547a6500a85abaf0f3703795866e8c",
+          "bytes": 28780
+        },
+        "closed_copy": {
+          "sha256": "6f920a9a4d0e296a0e27cf690de972c36b547a6500a85abaf0f3703795866e8c",
+          "bytes": 28780
+        },
+        "raw_exact": true,
+        "whole_AST_including_locations_exact": true,
+        "whole_AST_sha256": "426798f76dad9ac439ba4c94d147d9349dc4deedd19cd29954777f7874e698b7"
+      },
+      {
+        "path": "src/trader_domain/exchange_models.py",
+        "expected_closed_sha256": "440ff6013eef32f08274a55e3d96cd96ec80de43069ea73025b9de9fad67aabe",
+        "current": {
+          "sha256": "440ff6013eef32f08274a55e3d96cd96ec80de43069ea73025b9de9fad67aabe",
+          "bytes": 29605
+        },
+        "closed_copy": {
+          "sha256": "440ff6013eef32f08274a55e3d96cd96ec80de43069ea73025b9de9fad67aabe",
+          "bytes": 29605
+        },
+        "raw_exact": true,
+        "whole_AST_including_locations_exact": true,
+        "whole_AST_sha256": "3fd6cdab915a58d145264ffb9be6d7e9c349e6a92988b774c29e8666e2fe9be9"
+      },
+      {
+        "path": "src/trader_domain/market_models.py",
+        "expected_closed_sha256": "a08f00620c879fe92c41ba501c749cf39a276318e7d70cd34e514380525d9fe8",
+        "current": {
+          "sha256": "a08f00620c879fe92c41ba501c749cf39a276318e7d70cd34e514380525d9fe8",
+          "bytes": 32489
+        },
+        "closed_copy": {
+          "sha256": "a08f00620c879fe92c41ba501c749cf39a276318e7d70cd34e514380525d9fe8",
+          "bytes": 32489
+        },
+        "raw_exact": true,
+        "whole_AST_including_locations_exact": true,
+        "whole_AST_sha256": "ad0fba5934cd5aacf0bba64a44d89b8ae53b4a90d75b73a4752263080215298a"
+      },
+      {
+        "path": "src/trader_domain/market_quality.py",
+        "expected_closed_sha256": "ab36920b7093777ae0d90afe72519cd109f2ede3edcc6712af0f8b9a2b291d97",
+        "current": {
+          "sha256": "ab36920b7093777ae0d90afe72519cd109f2ede3edcc6712af0f8b9a2b291d97",
+          "bytes": 114026
+        },
+        "closed_copy": {
+          "sha256": "ab36920b7093777ae0d90afe72519cd109f2ede3edcc6712af0f8b9a2b291d97",
+          "bytes": 114026
+        },
+        "raw_exact": true,
+        "whole_AST_including_locations_exact": true,
+        "whole_AST_sha256": "9f2d96f7d39c69de58020c16dfc591f794ad03f1b53b350ecfd265323d2016ec"
+      },
+      {
+        "path": "src/trader_domain/order_book.py",
+        "expected_closed_sha256": "bf0eb6e1287f69fb50f77bde6d65cad7e478c8972916f0b55dca0d58234941db",
+        "current": {
+          "sha256": "bf0eb6e1287f69fb50f77bde6d65cad7e478c8972916f0b55dca0d58234941db",
+          "bytes": 51426
+        },
+        "closed_copy": {
+          "sha256": "bf0eb6e1287f69fb50f77bde6d65cad7e478c8972916f0b55dca0d58234941db",
+          "bytes": 51426
+        },
+        "raw_exact": true,
+        "whole_AST_including_locations_exact": true,
+        "whole_AST_sha256": "3b24634d80b340cd4d17f5f936e9b1bbbfa895942050935ed1a1fa2c0c34fbf4"
+      },
+      {
+        "path": "src/trader_domain/py.typed",
+        "expected_closed_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "current": {
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "bytes": 0
+        },
+        "closed_copy": {
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "bytes": 0
+        },
+        "raw_exact": true
+      },
+      {
+        "path": "src/trader_domain/venues.py",
+        "expected_closed_sha256": "99bd0d70d436f4f3e3cc14ad3a078113e4c31cd93eca7efe8ebb947307beb0cc",
+        "current": {
+          "sha256": "99bd0d70d436f4f3e3cc14ad3a078113e4c31cd93eca7efe8ebb947307beb0cc",
+          "bytes": 15768
+        },
+        "closed_copy": {
+          "sha256": "99bd0d70d436f4f3e3cc14ad3a078113e4c31cd93eca7efe8ebb947307beb0cc",
+          "bytes": 15768
+        },
+        "raw_exact": true,
+        "whole_AST_including_locations_exact": true,
+        "whole_AST_sha256": "4ee47753594e974eb5cb0f44ad2166c263f03bd4165393b1b999e6157630d459"
+      },
+      {
+        "path": "tests/__init__.py",
+        "expected_closed_sha256": "45870a507dc767166f9a8462031b8a059f9bf55fdb223f03d065a845a55f2c48",
+        "current": {
+          "sha256": "45870a507dc767166f9a8462031b8a059f9bf55fdb223f03d065a845a55f2c48",
+          "bytes": 39
+        },
+        "closed_copy": {
+          "sha256": "45870a507dc767166f9a8462031b8a059f9bf55fdb223f03d065a845a55f2c48",
+          "bytes": 39
+        },
+        "raw_exact": true,
+        "whole_AST_including_locations_exact": true,
+        "whole_AST_sha256": "25fa39b9a0b1c3e464a653f2ce4bf56b44e2978f332cb432f770e88b77e19054"
+      },
+      {
+        "path": "tests/unit/__init__.py",
+        "expected_closed_sha256": "d85fdd55a40ec70780469255dea64976c6f2d02a77b1db9db22b48680f73834a",
+        "current": {
+          "sha256": "d85fdd55a40ec70780469255dea64976c6f2d02a77b1db9db22b48680f73834a",
+          "bytes": 44
+        },
+        "closed_copy": {
+          "sha256": "d85fdd55a40ec70780469255dea64976c6f2d02a77b1db9db22b48680f73834a",
+          "bytes": 44
+        },
+        "raw_exact": true,
+        "whole_AST_including_locations_exact": true,
+        "whole_AST_sha256": "26093733b515dae05b5ce5564b449b4f1bcfb93ededd5ab8ea0ff4599c094015"
+      },
+      {
+        "path": "tests/unit/brain/__init__.py",
+        "expected_closed_sha256": "05f9ac62e716d0b44dcb90812c3279c6b66065c832682ddebf1752de5151da22",
+        "current": {
+          "sha256": "05f9ac62e716d0b44dcb90812c3279c6b66065c832682ddebf1752de5151da22",
+          "bytes": 87
+        },
+        "closed_copy": {
+          "sha256": "05f9ac62e716d0b44dcb90812c3279c6b66065c832682ddebf1752de5151da22",
+          "bytes": 87
+        },
+        "raw_exact": true,
+        "whole_AST_including_locations_exact": true,
+        "whole_AST_sha256": "c7f8c2d7da9cc09b8f083245d53f8281952e495ac4b03e0002f51b691172343e"
+      },
+      {
+        "path": "tests/unit/brain/pack_builders.py",
+        "expected_closed_sha256": "a9991792654e321d690392ebd33bd10a4400aada60dda0ca8e6f35197048ef16",
+        "current": {
+          "sha256": "a9991792654e321d690392ebd33bd10a4400aada60dda0ca8e6f35197048ef16",
+          "bytes": 14078
+        },
+        "closed_copy": {
+          "sha256": "a9991792654e321d690392ebd33bd10a4400aada60dda0ca8e6f35197048ef16",
+          "bytes": 14078
+        },
+        "raw_exact": true,
+        "whole_AST_including_locations_exact": true,
+        "whole_AST_sha256": "5edf9b50bfb8eb649306c7738ace44dd7cbd43ff981816a3897791dcd4f11ae6"
+      }
+    ],
+    "project_edges": [
+      {
+        "from": "src/trader_domain/brain_calibration.py",
+        "module": "trader_domain.brain_ids",
+        "to": "src/trader_domain/brain_ids.py"
+      },
+      {
+        "from": "src/trader_domain/brain_calibration.py",
+        "module": "trader_domain.brain_pack",
+        "to": "src/trader_domain/brain_pack.py"
+      },
+      {
+        "from": "src/trader_domain/brain_calibration.py",
+        "module": "trader_domain.brain_scoring",
+        "to": "src/trader_domain/brain_scoring.py"
+      },
+      {
+        "from": "src/trader_domain/brain_calibration.py",
+        "module": "trader_domain.brain_targets",
+        "to": "src/trader_domain/brain_targets.py"
+      },
+      {
+        "from": "src/trader_domain/brain_calibration.py",
+        "module": "trader_domain.canonical_json",
+        "to": "src/trader_domain/canonical_json.py"
+      },
+      {
+        "from": "src/trader_domain/brain_calibration_cohort.py",
+        "module": "trader_domain.brain_outputs",
+        "to": "src/trader_domain/brain_outputs.py"
+      },
+      {
+        "from": "src/trader_domain/brain_calibration_cohort.py",
+        "module": "trader_domain.brain_pack",
+        "to": "src/trader_domain/brain_pack.py"
+      },
+      {
+        "from": "src/trader_domain/brain_calibration_cohort.py",
+        "module": "trader_domain.brain_records",
+        "to": "src/trader_domain/brain_records.py"
+      },
+      {
+        "from": "src/trader_domain/brain_calibration_cohort.py",
+        "module": "trader_domain.brain_scoring",
+        "to": "src/trader_domain/brain_scoring.py"
+      },
+      {
+        "from": "src/trader_domain/brain_calibration_cohort.py",
+        "module": "trader_domain.brain_targets",
+        "to": "src/trader_domain/brain_targets.py"
+      },
+      {
+        "from": "src/trader_domain/brain_calibration_cohort.py",
+        "module": "trader_domain.brain_wire",
+        "to": "src/trader_domain/brain_wire.py"
+      },
+      {
+        "from": "src/trader_domain/brain_calibration_cohort.py",
+        "module": "trader_domain.canonical_json",
+        "to": "src/trader_domain/canonical_json.py"
+      },
+      {
+        "from": "src/trader_domain/brain_ensemble.py",
+        "module": "trader_domain.brain_calibration",
+        "to": "src/trader_domain/brain_calibration.py"
+      },
+      {
+        "from": "src/trader_domain/brain_ensemble.py",
+        "module": "trader_domain.brain_catalog",
+        "to": "src/trader_domain/brain_catalog.py"
+      },
+      {
+        "from": "src/trader_domain/brain_ensemble.py",
+        "module": "trader_domain.brain_ids",
+        "to": "src/trader_domain/brain_ids.py"
+      },
+      {
+        "from": "src/trader_domain/brain_ensemble.py",
+        "module": "trader_domain.brain_outputs",
+        "to": "src/trader_domain/brain_outputs.py"
+      },
+      {
+        "from": "src/trader_domain/brain_ensemble.py",
+        "module": "trader_domain.brain_pack",
+        "to": "src/trader_domain/brain_pack.py"
+      },
+      {
+        "from": "src/trader_domain/brain_ensemble.py",
+        "module": "trader_domain.brain_scoring",
+        "to": "src/trader_domain/brain_scoring.py"
+      },
+      {
+        "from": "src/trader_domain/brain_ensemble.py",
+        "module": "trader_domain.brain_weights",
+        "to": "src/trader_domain/brain_weights.py"
+      },
+      {
+        "from": "src/trader_domain/brain_ensemble.py",
+        "module": "trader_domain.brain_wire",
+        "to": "src/trader_domain/brain_wire.py"
+      },
+      {
+        "from": "src/trader_domain/brain_ensemble.py",
+        "module": "trader_domain.canonical_json",
+        "to": "src/trader_domain/canonical_json.py"
+      },
+      {
+        "from": "src/trader_domain/brain_ensemble.py",
+        "module": "trader_domain.market_quality",
+        "to": "src/trader_domain/market_quality.py"
+      },
+      {
+        "from": "src/trader_domain/brain_ids.py",
+        "module": "trader_domain.brain_catalog",
+        "to": "src/trader_domain/brain_catalog.py"
+      },
+      {
+        "from": "src/trader_domain/brain_ids.py",
+        "module": "trader_domain.canonical_json",
+        "to": "src/trader_domain/canonical_json.py"
+      },
+      {
+        "from": "src/trader_domain/brain_ids.py",
+        "module": "trader_domain.exchange_models",
+        "to": "src/trader_domain/exchange_models.py"
+      },
+      {
+        "from": "src/trader_domain/brain_outputs.py",
+        "module": "trader_domain.brain_catalog",
+        "to": "src/trader_domain/brain_catalog.py"
+      },
+      {
+        "from": "src/trader_domain/brain_outputs.py",
+        "module": "trader_domain.brain_pack",
+        "to": "src/trader_domain/brain_pack.py"
+      },
+      {
+        "from": "src/trader_domain/brain_outputs.py",
+        "module": "trader_domain.brain_wire",
+        "to": "src/trader_domain/brain_wire.py"
+      },
+      {
+        "from": "src/trader_domain/brain_outputs.py",
+        "module": "trader_domain.canonical_json",
+        "to": "src/trader_domain/canonical_json.py"
+      },
+      {
+        "from": "src/trader_domain/brain_outputs.py",
+        "module": "trader_domain.contract_family",
+        "to": "src/trader_domain/contract_family.py"
+      },
+      {
+        "from": "src/trader_domain/brain_outputs.py",
+        "module": "trader_domain.exchange_models",
+        "to": "src/trader_domain/exchange_models.py"
+      },
+      {
+        "from": "src/trader_domain/brain_pack.py",
+        "module": "trader_domain.brain_ids",
+        "to": "src/trader_domain/brain_ids.py"
+      },
+      {
+        "from": "src/trader_domain/brain_pack.py",
+        "module": "trader_domain.candles",
+        "to": "src/trader_domain/candles.py"
+      },
+      {
+        "from": "src/trader_domain/brain_pack.py",
+        "module": "trader_domain.canonical_json",
+        "to": "src/trader_domain/canonical_json.py"
+      },
+      {
+        "from": "src/trader_domain/brain_pack.py",
+        "module": "trader_domain.contract_family",
+        "to": "src/trader_domain/contract_family.py"
+      },
+      {
+        "from": "src/trader_domain/brain_pack.py",
+        "module": "trader_domain.exchange_models",
+        "to": "src/trader_domain/exchange_models.py"
+      },
+      {
+        "from": "src/trader_domain/brain_pack.py",
+        "module": "trader_domain.market_models",
+        "to": "src/trader_domain/market_models.py"
+      },
+      {
+        "from": "src/trader_domain/brain_pack.py",
+        "module": "trader_domain.market_quality",
+        "to": "src/trader_domain/market_quality.py"
+      },
+      {
+        "from": "src/trader_domain/brain_records.py",
+        "module": "trader_domain.brain_calibration",
+        "to": "src/trader_domain/brain_calibration.py"
+      },
+      {
+        "from": "src/trader_domain/brain_records.py",
+        "module": "trader_domain.brain_catalog",
+        "to": "src/trader_domain/brain_catalog.py"
+      },
+      {
+        "from": "src/trader_domain/brain_records.py",
+        "module": "trader_domain.brain_ensemble",
+        "to": "src/trader_domain/brain_ensemble.py"
+      },
+      {
+        "from": "src/trader_domain/brain_records.py",
+        "module": "trader_domain.brain_ids",
+        "to": "src/trader_domain/brain_ids.py"
+      },
+      {
+        "from": "src/trader_domain/brain_records.py",
+        "module": "trader_domain.brain_outputs",
+        "to": "src/trader_domain/brain_outputs.py"
+      },
+      {
+        "from": "src/trader_domain/brain_records.py",
+        "module": "trader_domain.brain_pack",
+        "to": "src/trader_domain/brain_pack.py"
+      },
+      {
+        "from": "src/trader_domain/brain_records.py",
+        "module": "trader_domain.brain_scoring",
+        "to": "src/trader_domain/brain_scoring.py"
+      },
+      {
+        "from": "src/trader_domain/brain_records.py",
+        "module": "trader_domain.brain_targets",
+        "to": "src/trader_domain/brain_targets.py"
+      },
+      {
+        "from": "src/trader_domain/brain_records.py",
+        "module": "trader_domain.brain_weights",
+        "to": "src/trader_domain/brain_weights.py"
+      },
+      {
+        "from": "src/trader_domain/brain_records.py",
+        "module": "trader_domain.brain_wire",
+        "to": "src/trader_domain/brain_wire.py"
+      },
+      {
+        "from": "src/trader_domain/brain_records.py",
+        "module": "trader_domain.canonical_json",
+        "to": "src/trader_domain/canonical_json.py"
+      },
+      {
+        "from": "src/trader_domain/brain_scoring.py",
+        "module": "trader_domain.brain_catalog",
+        "to": "src/trader_domain/brain_catalog.py"
+      },
+      {
+        "from": "src/trader_domain/brain_scoring.py",
+        "module": "trader_domain.brain_ids",
+        "to": "src/trader_domain/brain_ids.py"
+      },
+      {
+        "from": "src/trader_domain/brain_scoring.py",
+        "module": "trader_domain.brain_pack",
+        "to": "src/trader_domain/brain_pack.py"
+      },
+      {
+        "from": "src/trader_domain/brain_scoring.py",
+        "module": "trader_domain.brain_targets",
+        "to": "src/trader_domain/brain_targets.py"
+      },
+      {
+        "from": "src/trader_domain/brain_scoring.py",
+        "module": "trader_domain.canonical_json",
+        "to": "src/trader_domain/canonical_json.py"
+      },
+      {
+        "from": "src/trader_domain/brain_targets.py",
+        "module": "trader_domain.brain_ids",
+        "to": "src/trader_domain/brain_ids.py"
+      },
+      {
+        "from": "src/trader_domain/brain_targets.py",
+        "module": "trader_domain.brain_outputs",
+        "to": "src/trader_domain/brain_outputs.py"
+      },
+      {
+        "from": "src/trader_domain/brain_targets.py",
+        "module": "trader_domain.brain_pack",
+        "to": "src/trader_domain/brain_pack.py"
+      },
+      {
+        "from": "src/trader_domain/brain_targets.py",
+        "module": "trader_domain.candles",
+        "to": "src/trader_domain/candles.py"
+      },
+      {
+        "from": "src/trader_domain/brain_weights.py",
+        "module": "trader_domain.brain_catalog",
+        "to": "src/trader_domain/brain_catalog.py"
+      },
+      {
+        "from": "src/trader_domain/brain_weights.py",
+        "module": "trader_domain.brain_ids",
+        "to": "src/trader_domain/brain_ids.py"
+      },
+      {
+        "from": "src/trader_domain/brain_weights.py",
+        "module": "trader_domain.brain_pack",
+        "to": "src/trader_domain/brain_pack.py"
+      },
+      {
+        "from": "src/trader_domain/brain_weights.py",
+        "module": "trader_domain.brain_scoring",
+        "to": "src/trader_domain/brain_scoring.py"
+      },
+      {
+        "from": "src/trader_domain/brain_weights.py",
+        "module": "trader_domain.brain_targets",
+        "to": "src/trader_domain/brain_targets.py"
+      },
+      {
+        "from": "src/trader_domain/brain_weights.py",
+        "module": "trader_domain.canonical_json",
+        "to": "src/trader_domain/canonical_json.py"
+      },
+      {
+        "from": "src/trader_domain/brain_wire.py",
+        "module": "trader_domain.brain_catalog",
+        "to": "src/trader_domain/brain_catalog.py"
+      },
+      {
+        "from": "src/trader_domain/brain_wire.py",
+        "module": "trader_domain.brain_ids",
+        "to": "src/trader_domain/brain_ids.py"
+      },
+      {
+        "from": "src/trader_domain/brain_wire.py",
+        "module": "trader_domain.canonical_json",
+        "to": "src/trader_domain/canonical_json.py"
+      },
+      {
+        "from": "src/trader_domain/brain_wire.py",
+        "module": "trader_domain.exchange_models",
+        "to": "src/trader_domain/exchange_models.py"
+      },
+      {
+        "from": "src/trader_domain/candles.py",
+        "module": "trader_domain.contract_family",
+        "to": "src/trader_domain/contract_family.py"
+      },
+      {
+        "from": "src/trader_domain/candles.py",
+        "module": "trader_domain.exchange_models",
+        "to": "src/trader_domain/exchange_models.py"
+      },
+      {
+        "from": "src/trader_domain/candles.py",
+        "module": "trader_domain.market_models",
+        "to": "src/trader_domain/market_models.py"
+      },
+      {
+        "from": "src/trader_domain/canonical_json.py",
+        "module": "trader_domain.contract_family",
+        "to": "src/trader_domain/contract_family.py"
+      },
+      {
+        "from": "src/trader_domain/canonical_json.py",
+        "module": "trader_domain.exchange_models",
+        "to": "src/trader_domain/exchange_models.py"
+      },
+      {
+        "from": "src/trader_domain/contract_family.py",
+        "module": "trader_domain.exchange_models",
+        "to": "src/trader_domain/exchange_models.py"
+      },
+      {
+        "from": "src/trader_domain/exchange_models.py",
+        "module": "trader_domain.clock",
+        "to": "src/trader_domain/clock.py"
+      },
+      {
+        "from": "src/trader_domain/market_models.py",
+        "module": "trader_domain.contract_family",
+        "to": "src/trader_domain/contract_family.py"
+      },
+      {
+        "from": "src/trader_domain/market_models.py",
+        "module": "trader_domain.exchange_models",
+        "to": "src/trader_domain/exchange_models.py"
+      },
+      {
+        "from": "src/trader_domain/market_models.py",
+        "module": "trader_domain.order_book",
+        "to": "src/trader_domain/order_book.py"
+      },
+      {
+        "from": "src/trader_domain/market_models.py",
+        "module": "trader_domain.venues",
+        "to": "src/trader_domain/venues.py"
+      },
+      {
+        "from": "src/trader_domain/market_quality.py",
+        "module": "trader_domain.candles",
+        "to": "src/trader_domain/candles.py"
+      },
+      {
+        "from": "src/trader_domain/market_quality.py",
+        "module": "trader_domain.clock",
+        "to": "src/trader_domain/clock.py"
+      },
+      {
+        "from": "src/trader_domain/market_quality.py",
+        "module": "trader_domain.contract_family",
+        "to": "src/trader_domain/contract_family.py"
+      },
+      {
+        "from": "src/trader_domain/market_quality.py",
+        "module": "trader_domain.exchange_models",
+        "to": "src/trader_domain/exchange_models.py"
+      },
+      {
+        "from": "src/trader_domain/market_quality.py",
+        "module": "trader_domain.market_models",
+        "to": "src/trader_domain/market_models.py"
+      },
+      {
+        "from": "src/trader_domain/market_quality.py",
+        "module": "trader_domain.order_book",
+        "to": "src/trader_domain/order_book.py"
+      },
+      {
+        "from": "src/trader_domain/order_book.py",
+        "module": "trader_domain.exchange_models",
+        "to": "src/trader_domain/exchange_models.py"
+      },
+      {
+        "from": "src/trader_domain/venues.py",
+        "module": "trader_domain.contract_family",
+        "to": "src/trader_domain/contract_family.py"
+      },
+      {
+        "from": "src/trader_domain/venues.py",
+        "module": "trader_domain.exchange_models",
+        "to": "src/trader_domain/exchange_models.py"
+      },
+      {
+        "from": "tests/unit/brain/pack_builders.py",
+        "module": "trader_domain.brain_catalog",
+        "to": "src/trader_domain/brain_catalog.py"
+      },
+      {
+        "from": "tests/unit/brain/pack_builders.py",
+        "module": "trader_domain.brain_ids",
+        "to": "src/trader_domain/brain_ids.py"
+      },
+      {
+        "from": "tests/unit/brain/pack_builders.py",
+        "module": "trader_domain.brain_pack",
+        "to": "src/trader_domain/brain_pack.py"
+      },
+      {
+        "from": "tests/unit/brain/pack_builders.py",
+        "module": "trader_domain.brain_wire",
+        "to": "src/trader_domain/brain_wire.py"
+      },
+      {
+        "from": "tests/unit/brain/pack_builders.py",
+        "module": "trader_domain.candles",
+        "to": "src/trader_domain/candles.py"
+      },
+      {
+        "from": "tests/unit/brain/pack_builders.py",
+        "module": "trader_domain.contract_family",
+        "to": "src/trader_domain/contract_family.py"
+      },
+      {
+        "from": "tests/unit/brain/pack_builders.py",
+        "module": "trader_domain.market_quality",
+        "to": "src/trader_domain/market_quality.py"
+      },
+      {
+        "from": "tests/unit/brain/test_calibration_cohort.py",
+        "module": "tests.unit.brain.pack_builders",
+        "to": "tests/unit/brain/pack_builders.py"
+      },
+      {
+        "from": "tests/unit/brain/test_calibration_cohort.py",
+        "module": "trader_domain",
+        "to": "src/trader_domain/__init__.py"
+      },
+      {
+        "from": "tests/unit/brain/test_calibration_cohort.py",
+        "module": "trader_domain.brain_calibration_cohort",
+        "to": "src/trader_domain/brain_calibration_cohort.py"
+      },
+      {
+        "from": "tests/unit/brain/test_calibration_cohort.py",
+        "module": "trader_domain.brain_calibration_cohort",
+        "to": "src/trader_domain/brain_calibration_cohort.py"
+      },
+      {
+        "from": "tests/unit/brain/test_calibration_cohort.py",
+        "module": "trader_domain.brain_catalog",
+        "to": "src/trader_domain/brain_catalog.py"
+      },
+      {
+        "from": "tests/unit/brain/test_calibration_cohort.py",
+        "module": "trader_domain.brain_ensemble",
+        "to": "src/trader_domain/brain_ensemble.py"
+      },
+      {
+        "from": "tests/unit/brain/test_calibration_cohort.py",
+        "module": "trader_domain.brain_ids",
+        "to": "src/trader_domain/brain_ids.py"
+      },
+      {
+        "from": "tests/unit/brain/test_calibration_cohort.py",
+        "module": "trader_domain.brain_outputs",
+        "to": "src/trader_domain/brain_outputs.py"
+      },
+      {
+        "from": "tests/unit/brain/test_calibration_cohort.py",
+        "module": "trader_domain.brain_pack",
+        "to": "src/trader_domain/brain_pack.py"
+      },
+      {
+        "from": "tests/unit/brain/test_calibration_cohort.py",
+        "module": "trader_domain.brain_records",
+        "to": "src/trader_domain/brain_records.py"
+      },
+      {
+        "from": "tests/unit/brain/test_calibration_cohort.py",
+        "module": "trader_domain.brain_scoring",
+        "to": "src/trader_domain/brain_scoring.py"
+      },
+      {
+        "from": "tests/unit/brain/test_calibration_cohort.py",
+        "module": "trader_domain.brain_targets",
+        "to": "src/trader_domain/brain_targets.py"
+      },
+      {
+        "from": "tests/unit/brain/test_calibration_cohort.py",
+        "module": "trader_domain.brain_wire",
+        "to": "src/trader_domain/brain_wire.py"
+      },
+      {
+        "from": "tests/unit/brain/test_calibration_cohort.py",
+        "module": "trader_domain.canonical_json",
+        "to": "src/trader_domain/canonical_json.py"
+      }
+    ],
+    "limit": "Static import source closure only. Third-party CPython/Pydantic runtime and original actual conftest are NOT executed or runtime-qualified by this comparison. No broad source freeze/inventory count or current whole acceptance asserted."
+  },
+  "new_module_source_anchors": {
+    "CohortAudit": {
+      "line": 106,
+      "end_line": 127,
+      "whole_AST_sha256": "9c63534d40bd464b23212155f8f2a8c02c4f5639e4935a9c25c2c41bca4499ca"
+    },
+    "CohortAudit.view": {
+      "line": 122,
+      "end_line": 124,
+      "whole_AST_sha256": "68d78b484f132943d79a9f7d0f5b97311ae18a8c985bfc7aa517f6c1722e13be"
+    },
+    "CohortAudit.sha256": {
+      "line": 126,
+      "end_line": 127,
+      "whole_AST_sha256": "1f23e32f00c2837663a22a6940982b471662047d0a7b8ef075c694a124c4bd07"
+    },
+    "CohortContractError": {
+      "line": 130,
+      "end_line": 141,
+      "whole_AST_sha256": "4a28ae6ec3d67ea60b5c6b138ccf87f124dc981da4bdd22fc90224b68abe0122"
+    },
+    "_pack_lookup": {
+      "line": 212,
+      "end_line": 232,
+      "whole_AST_sha256": "c7b78430fa4cf52b7a5b3f976f4b8e76ae70cbc2f76448bff3d04587ab1651fe"
+    },
+    "reduce_original_calibration_records": {
+      "line": 757,
+      "end_line": 803,
+      "whole_AST_sha256": "08bc293f64c4e90b1f51e721a0955bd13330153c2c54c4fe7a783abf946e5522"
+    }
+  },
+  "literal_imports": [
+    "from collections import Counter",
+    "from dataclasses import asdict, dataclass",
+    "from typing import NoReturn",
+    "from pydantic import TypeAdapter",
+    "from trader_domain.brain_outputs import ForecastStatus, OutputSchemaId",
+    "from trader_domain.brain_pack import EvidencePack",
+    "from trader_domain.brain_records import GENESIS_HASH, AiCallRecord, BrainRecord, ChainError, ChainFault, CheckpointRecord, CheckStatus, CycleStartedRecord, DayAnchorRecord, DecisionRecord, JournalEntry, LabelKind, OutcomeLabelRecord, PredictionRecord, verify_chain",
+    "from trader_domain.brain_scoring import ScoreCell",
+    "from trader_domain.brain_targets import TARGET_VERSION",
+    "from trader_domain.brain_wire import CallOutcome, CallPurpose, UtcNs",
+    "from trader_domain.canonical_json import canonical_bytes, canonical_sha256"
+  ],
+  "architecture_feasibility": {
+    "L0_placement": "src/trader_domain/__init__.py already declares Phase1 pure L0 extended by later phase vocabulary. Brain plan line64 and section381 explicitly allow pure modules here now; B3/B4 own math/records. No trader.agent or trader.learn package is opened by these two paths.",
+    "imports": "New module imports only stdlib,pydantic and existing trader_domain modules. Current AR-D-01-L0 forbids other project roots; no trader/admin/adapter/learn/harness/store import appears. The test uses normal tests.unit.brain builders and canonical actual namespace, no module alias/preloader/private production fake.",
+    "scope": "CohortAudit/CohortContractError and reducer are audit/value names; no Learn/LabCtl/Promo/Autopsy/PromotionDesk later-phase component is introduced. No newnetwork/order/credentials/IO/Clock/process/config-write owner or grant was found necessary by this source reading.",
+    "HYG": "Module has definitions, type aliases, immutable frozenset/tuple/int metadata and existing Pydantic TypeAdapter construction; runtime Counter/dicts are local. No module bare IO/call statement or mutable global business registry is introduced. This is source assessment, not an executed scannerPASS.",
+    "no_needed_scope_expansion_observed": "No current-source dependency drift or direct import/phase barrier comparable to B8 SCOPE-EMPTY was found for these exact2 pure-L0 paths. A root exact owner declaration/claim+differentpeer review remains necessary before adoption; no grant or completed gate follows from this feasibility."
+  },
+  "declaration_and_doc_blockers": [
+    {
+      "id": "COHORT-DOC01",
+      "kind": "ADOPTION_DOC_CORRECTION_REQUIRED_BEFORE_CALLING_THIS_PRODUCTION",
+      "location": "new module docstring line1",
+      "finding": "Frozen source says Cache-only original journal lineage audit. Direct actual adoption should name its real pure L0 B3/B4 recorded-fact owner/limitations, not continue to present production source as a cache-only artifact. This is an ownership/declaration correction inside the SAME proposed production path, not a new phase/consumer/grant."
+    },
+    {
+      "id": "COHORT-DOC02",
+      "kind": "CONCRETE_DOCUMENTATION_MISMATCH",
+      "location": "module docstring lines6-7 vs _pack_lookup lines217-220",
+      "finding": "Header says serialization warnings are suppressed. Actual reviewed source uses model_dump(mode=python,warnings=error) twice before strict revalidation. Fix prose to describe refusal-on-warning and owner-trusted graphs accurately; do not change warning policy/algorithm/tests to make old prose true."
+    },
+    {
+      "id": "COHORT-DOC03",
+      "kind": "NO_CONFIRMED_CURRENT_DOC_TEST_BARRIER",
+      "location": "CohortAudit.sha256 line126 and _Group.ambiguous line65 lack method docs",
+      "finding": "The inspected current public-docstring test scans trader/marketdata/*.py only, so it does not establish a new failure on this L0 module. Public API/module docs should be reviewed during any doc-only adoption epoch; do not call this an observed gate failure or mutate cache source unasked."
+    },
+    {
+      "id": "COHORT-PROVENANCE",
+      "kind": "DOC_ONLY_TRANSFER_MUST_BE_EXPLICIT",
+      "finding": "Any approved module/method docstring-only correction changes source4b68 raw hash. Preserve frozen4b68/test2d5f and all old RED/GREEN/causal evidence. New candidate epoch must independently show exact non-docstring AST/test preservation, new raw pin and root/peer transfer scope. Never silently attach old74 raw evidence to a new source hash; fresh actual validation later is separate."
+    }
+  ],
+  "consumer_and_timing_barriers_intentionally_not_closed": [
+    "No actual runtime consumer/ScoreBook/durable recorder is supplied. A source importable utility can be useful without wiring it into learning, but cannot be advertised as operating Autopsy/Lessons/calibration activation.",
+    "The genesis/head chain binds submitted content/order only. cutoff_utc_ns compares supplied recorded UTC, not proven native/historical observation availability or label-known-at. Every observation remains TIMING_UNQUALIFIED and CLI_MAJOR_UNQUALIFIED.",
+    "Generic CLI/model version strings remain recorded facts; unsupported target/horizon and incomplete/conflicting scope remain diagnostics. Audit counts/joins must not be recast as qualified CalibrationRows, ScoredForecast, n_eff or usable fitted map.",
+    "Market pack SHA does not recover which exact SelfReview/sections variant was actually sent. All variants stay explicit, no favorable first/latest selection.",
+    "Owner-trusted native Pydantic graph serialization is part of accepted input trust. No arbitrary callback-free/unbounded forged graph isolation or public untrusted-input resource admission guarantee is added by L0 adoption.",
+    "No callback-owning external/model/provider/kernel/Clock consumer should be added to this pure L0 file to make it operational. Any original recorder/source/time/LE activation owner requires a separately reviewed actual scope."
+  ],
+  "existing_test_and_runtime_evidence_limit": {
+    "reuse": "Closed packet5841/root274b retain74x4 and causal history; read metadata/source only here. No old raw artifacts re-audited and no74rerun.",
+    "original_cache_harness": "Closed cohort run_inner used a private29file closure, private pytest.ini and --confcutdir. Actual repository conftest/architecture/normal editable package integration was not demonstrated by those cache-only runs.",
+    "later_actual_requirement": "Only after root+differentpeer source/scope closure, exact same-task actual claim and source freeze release: use normal original actual image/config/conftest/namespace and justified focused/architecture checks, preserving expected outcomes/count honesty. No execution permitted by this report.",
+    "source_shape_test": "Existing test_source_has_no_fitting_scoring_clock_or_version_qualification_api checks imports ONLY ScoreCell and TARGET_VERSION plus a public reducer-only function set. Documentation-only owner correction need not change this contract; adding consumer/evaluator APIs would break the intended scope and is not authorized."
+  },
+  "policy_and_harness_pins": {
+    "src/trader_domain/__init__.py": {
+      "sha256": "5543bdc44a8e683fe6b3cb0f5faa910fe082b86855cfc75adff1fe8fca52ad06",
+      "bytes": 443
+    },
+    "tests/architecture/rules/scope.py": {
+      "sha256": "0b271d39497bb9e557ee4e2f1254b6368c422b0391d76c58c788dc7976f9b043",
+      "bytes": 48889
+    },
+    "tests/architecture/rules/hygiene.py": {
+      "sha256": "9076bebae76b39916294ae4e817b99cfd6893d8841c45d6b56b1348bd2250faa",
+      "bytes": 9460
+    },
+    "tests/architecture/test_tripwires.py": {
+      "sha256": "32e66d6d3d69b44812d3f2c9fa14938d2179350662f512f35af48256a5041e03",
+      "bytes": 18091
+    },
+    "tests/architecture/test_import_contracts.py": {
+      "sha256": "cf0434ec9dc9a4f4bc06a6890029c54319ef48331a9ee12f05522e7bed107e5f",
+      "bytes": 11846
+    },
+    "tests/unit/marketdata/test_static_rules.py": {
+      "sha256": "98442717afd472dbf5f17b577c3fbbe158bed77f1b30e7aa33b72a53ad62fd02",
+      "bytes": 7207
+    },
+    "pyproject.toml": {
+      "sha256": "83454d8bf9d497d10379836d15e7c9fb6830444485edfba4b226fa7b01f87224",
+      "bytes": 29079
+    },
+    ".cache/brain-design/PLAN.md": {
+      "sha256": "2443198632f676715952b98a1b3f7f0f76818793b78d3a5a12a4e2f9f7e8a557",
+      "bytes": 146865
+    },
+    ".cache/learning-design/PLAN.md": {
+      "sha256": "1e97ab975e2588ba07a428e921bd63b2a3345929c46dc5be596d889d0070b38d",
+      "bytes": 117292
+    },
+    "docs/ARCHITECTURE.md": {
+      "sha256": "7b7525653b0a9fd6f38238376212a778ecf98ef325668d93e6a5e8fee3dd322f",
+      "bytes": 110377
+    },
+    ".cache/brain-design/quality-uplift-20261022/original-record-cohort-v1/run_inner.py": {
+      "sha256": "99726880edd4414cb14f20d32f315d413d4ffb2fa76ae09f83c2da32b588e25d",
+      "bytes": 3514
+    },
+    ".cache/brain-design/quality-uplift-20261022/original-record-cohort-v1/run_linux.py": {
+      "sha256": "841b88f9242810ade20ae4517febb8182e6a7c6c14cc5dd13f406d625af51fcb",
+      "bytes": 3959
+    },
+    ".cache/brain-design/quality-uplift-20261022/original-record-cohort-v1/pytest.ini": {
+      "sha256": "8b1dc190bfb20d60208800428d0669a05b57c3cc55376f784c97758d13658b96",
+      "bytes": 75
+    }
+  },
+  "recommendation": "Root may consider an exact2path pure-recorded-facts adoption scope AFTER doc-only declaration corrections are separately reviewed/pinned (or explicitly recorded as required before adoption) and differentpeer closure. Existing dependencies are raw/AST exact; no LE phase opening/Clock truth/confidence policy is needed for this narrow audit utility. No approval/adoption/runtime/source grant is issued here.",
+  "performed": "Local text/AST/hash and new cache JSON only. No candidate/test/actual/HANDOFF/SAME2 edits, product imports/compile/collection, scanner/static rerun, pytest/runtime/profile, baseline74 rerun, model/provider/API/network/account/router/Git/sync action.",
+  "actual_two_target_paths_still_absent": true,
+  "full_Autopsy_Lessons_ChampionChallenger_or_calibration_activation_acceptance": false
+}

@@ -1,0 +1,83 @@
+{
+  "status": "ROOT_CLEAR_EXACT_FINITE10_IN_MEMORY_RECIPES_FOR_SEPARATE_EXECUTION_RELEASE",
+  "metadata_sha256": "9a0bc6377b385456978c1c4ab21f68d09203dc1d9869b265aec26c2d4ae1eda1",
+  "source_sha256": "ecaa37a9387399d533733e5d88c644c36144858f0f87b45c146f5adc9874cca1",
+  "test_sha256": "ddadc7db2e8c1fb412204946e1d7dc11c9d301c17047cb8924760fa798e6ad88",
+  "rows": [
+    {
+      "id": "AW01-nofollow-entry",
+      "only_function": "_write_named_file",
+      "mutant_sha256": "c8c34601989b95a98606c06fa18426517fd4b2d2195ae11c66fdbcb64b41fba5",
+      "unchanged_passed_target": "tests/safebox/vault/test_atomic_file_replace.py::test_unsafe_metadata_refuses_before_temporary_creation[primary-symlink]",
+      "whole_other_AST_and_old15_exact": true
+    },
+    {
+      "id": "AW02-write-all",
+      "only_function": "_write_all",
+      "mutant_sha256": "10e1bbb1131be7f564abca9e7231e53974953d3dfbc9b92f0c1e5fa8902d9969",
+      "unchanged_passed_target": "tests/safebox/vault/test_atomic_file_replace.py::test_short_native_writes_reconstruct_the_complete_file",
+      "whole_other_AST_and_old15_exact": true
+    },
+    {
+      "id": "AW03-file-barrier",
+      "only_function": "_perform_write_at",
+      "mutant_sha256": "20acba1e616fc193e494f78d5c093b6e81653aa89d12be7c65837b7e36d5d94a",
+      "unchanged_passed_target": "tests/safebox/vault/test_atomic_file_replace.py::test_complete_authenticated_replacement_has_ordered_barriers_and_preserves_old_inode",
+      "whole_other_AST_and_old15_exact": true
+    },
+    {
+      "id": "AW04-previous-barrier",
+      "only_function": "_perform_write_at",
+      "mutant_sha256": "423b34e7d56c11444a55f30fc2efd0459d74400fb0883b49a2c59c29e092db06",
+      "unchanged_passed_target": "tests/safebox/vault/test_atomic_file_replace.py::test_complete_authenticated_replacement_has_ordered_barriers_and_preserves_old_inode",
+      "whole_other_AST_and_old15_exact": true
+    },
+    {
+      "id": "AW05-primary-attempt-fact",
+      "only_function": "_perform_write_at",
+      "mutant_sha256": "01094424dde8b548944f1226ec4c7f5356c9176c965ff128534591f71b072623",
+      "unchanged_passed_target": "tests/safebox/vault/test_atomic_file_replace.py::test_replace_completed_then_raised_stays_unknown_without_rollback[primary]",
+      "whole_other_AST_and_old15_exact": true
+    },
+    {
+      "id": "AW06-collision-ownership",
+      "only_function": "_link_write_previous",
+      "mutant_sha256": "6a3c058aa3fe96d0bbfe763b48a734102e6f35dd5d4f13dcf341b3c8b8a42a2f",
+      "unchanged_passed_target": "tests/safebox/vault/test_atomic_file_replace.py::test_exclusive_collision_is_never_owned_even_with_matching_old_inode[.vault.tv1.0123456789abcdef.prev.tmp-True]",
+      "whole_other_AST_and_old15_exact": true
+    },
+    {
+      "id": "AW07-commit-facts-cleanup",
+      "only_function": "_replace_complete_at",
+      "mutant_sha256": "e79173532a75efbd74fcd3323587df88d79ff259f13f0e3d38c3a45047b5cad6",
+      "unchanged_passed_target": "tests/safebox/vault/test_atomic_file_replace.py::test_every_stage_failure_retains_truthful_commit_facts_without_replay[close:previous-REPLACE_RETURNED-REPLACE_RETURNED-PRIMARY_FSYNC_RETURNED]",
+      "whole_other_AST_and_old15_exact": true
+    },
+    {
+      "id": "AW08-control-handler-regression",
+      "only_function": "_replace_complete_at",
+      "mutant_sha256": "07112e2b176856155677b458c6305ca8539def7a463d8b9428eefbcf9a889a81",
+      "unchanged_passed_target": "tests/safebox/vault/test_atomic_file_replace.py::test_control_from_errno_handler_survives_a_distinct_cleanup_control",
+      "whole_other_AST_and_old15_exact": true
+    },
+    {
+      "id": "AW09-owned-identity-cleanup",
+      "only_function": "_cleanup_write_at",
+      "mutant_sha256": "ae722798da7ff39ed16a7b88a4e564c3667897b81cf2517963b73ef0d7dc16ef",
+      "unchanged_passed_target": "tests/safebox/vault/test_atomic_file_replace.py::test_foreign_substitution_before_cleanup_identity_check_is_preserved",
+      "whole_other_AST_and_old15_exact": true
+    },
+    {
+      "id": "AW10-registration-close",
+      "only_function": "_register_write_fd",
+      "mutant_sha256": "691eb62ad3cc27d7b0d057d02d66321400a948e8c5c6efb791a8854ba83e8ed1",
+      "unchanged_passed_target": "tests/safebox/vault/test_atomic_file_replace.py::test_registration_failure_closes_unregistered_fd_once_but_leaves_unowned_name",
+      "whole_other_AST_and_old15_exact": true
+    }
+  ],
+  "mutant_source_files_written": 0,
+  "functional_or_collection_execution": 0,
+  "baseline_reruns_required": 0,
+  "credit": "Only exact selected actual target call-phase functional FAILED with setup/teardown passed and no import/collection error. All source/test/dependency bytes exact except declared mutant function. Surviving/equivalent variant gets no credit; no test relaxation or arbitrary additional mutants.",
+  "next": "After frame4 terminal, root may release finite10 AMD64-B only sequential/MAXONE; existing target PASS witnesses reused from closed53x4. No original baseline or old suites rerun, no publicwriter/actualSI3 adoption."
+}

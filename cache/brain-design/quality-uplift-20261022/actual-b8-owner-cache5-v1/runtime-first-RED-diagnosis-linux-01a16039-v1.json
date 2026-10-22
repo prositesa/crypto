@@ -1,0 +1,18 @@
+{
+  "status": "TERMINAL_FIRST_LEG_RED_NO_FIX_OR_RETRY",
+  "failure_ids": [
+    "tests/unit/brain/test_prompt_binding.py::test_bad_template_context_is_not_silently_repaired_by_rendering[pack_sha256]",
+    "tests/unit/brain/test_prompt_binding.py::test_bad_template_context_is_not_silently_repaired_by_rendering[pack_ref]"
+  ],
+  "observed": "Both fixtures independently alter one of pack_sha256/pack_ref via unchecked model_copy. Original BrainCallRequest._consistent requires the pair to match, so strict snapshot INPUT precedes context grounding. Expected CONTEXT in this fixture is unsupported.",
+  "source_anchors": [
+    "src/trader_domain/brain_wire.py:574-585 BrainCallRequest._consistent",
+    "src/trader_domain/brain_ids.py pack_ref_of",
+    "src/trader/agent/brain/prompts.py _make_plan strict request snapshot before stage CONTEXT"
+  ],
+  "original_wire_sha256": "996df0a47399c0a5d9921ced838c172661e12e835eba8e0313afaa1854c7a70e",
+  "production_failure_proven": false,
+  "fixture_precondition_gap_proven": true,
+  "correction_proposal_only": "Preserve this RED/source29. Separate root scope may keep invalid-pair INPUT negative controls and establish wire-valid wrong paired hash/reference with original pack_ref_of before testing CONTEXT, retaining all other assertions. No production relaxation or parser change warranted by this evidence.",
+  "no_changes_or_rerun": true
+}

@@ -56,7 +56,11 @@ for cls, name in (("_Group", "ambiguous"), ("CohortAudit", "sha256")):
     assert isdoc(method(norm_new, cls, name).body[0])
     del method(norm_new, cls, name).body[0]
 assert dump(norm_old) == dump(norm_new)
-assert hashlib.sha256(dump(norm_new).encode()).hexdigest() == read(H / "inverse-doc-only-proof.json")["nondoc_AST_sha256"]
+all_docs_removed = copy.deepcopy(new_tree)
+for node in ast.walk(all_docs_removed):
+    if isinstance(node, (ast.Module, ast.ClassDef, ast.FunctionDef, ast.AsyncFunctionDef)) and node.body and isdoc(node.body[0]):
+        del node.body[0]
+assert hashlib.sha256(dump(all_docs_removed).encode()).hexdigest() == read(H / "inverse-doc-only-proof.json")["nondoc_AST_sha256"]
 text = new_raw.decode("utf-8")
 lines = text.splitlines(keepends=True)
 offsets = [0]
@@ -99,7 +103,7 @@ assert {n.module for n in imports} == {"collections", "dataclasses", "typing", "
 base_assignment = next(n for n in new_tree.body if isinstance(n, ast.Assign) and any(isinstance(t, ast.Name) and t.id == "_BASE" for t in n.targets))
 assert ast.unparse(base_assignment.value) == "frozenset({'TIMING_UNQUALIFIED', 'CLI_MAJOR_UNQUALIFIED'})"
 assert 'warnings="error"' in text and "def reduce_original_calibration_records(" in text
-assert "verify_chain(lines)" in text and "cutoff compares recorded UTC only" in ast.get_docstring(new_tree).lower()
+assert "verify_chain(lines)" in text and "cutoff compares recorded utc only" in ast.get_docstring(new_tree).lower()
 for forbidden in ("time.time", "monotonic_ns(", "fit_power(", "walk_forward(", "calibrate_cell(", "ScoreBook("):
     assert forbidden not in text
 receipt = read(ROOT / p["changed_source_statics"]["receipt"]["path"])

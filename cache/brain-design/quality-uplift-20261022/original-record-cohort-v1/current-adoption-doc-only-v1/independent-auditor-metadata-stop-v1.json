@@ -1,0 +1,7 @@
+{
+  "status": "AUDITOR_METADATA_HASH_DEFINITION_STOP_NO_RUNTIME",
+  "helper_sha256": "2ba73fbef1adcafab3afde1018a6da9719780ee80182eeba5a15ade6765ba249",
+  "line": 59,
+  "reason": "Independent normalized only named3 docs, author hash normalizes ALL docstrings. Exact named3 wholeAST equality already passes; no product/source failure.",
+  "correction": "Retain stricter named3 comparison and independently recompute all-docstrings hash for author field."
+}

@@ -37,18 +37,20 @@ calls it once per second (never faster) is in ``session``. Not thread safe: one 
 loop of the hub.
 """
 
+from collections import deque
 from collections.abc import Callable, Collection, Iterable, Mapping, Sequence
 from dataclasses import dataclass, replace
-from typing import Final, Protocol
+from typing import TYPE_CHECKING, Final, Protocol, cast
 
 from trader.marketdata.loopmon import LagMonitor, LoopLagMonitor
-from trader.marketdata.state import MarketStateStore
+from trader.marketdata.state import MarketStateStore, SymbolLinks
 from trader.marketdata.subscriptions import ConnectionKey
 from trader.marketdata.universe import UniverseTracker
 from trader_domain.clock import NS_PER_MS, NS_PER_S, Clock, OffsetEstimate
-from trader_domain.contract_family import ContractVenue
+from trader_domain.contract_family import ContractRecord, ContractVenue
 from trader_domain.market_models import DataSource, MarkPriceTick, StreamHost, SymbolSnapshot
 from trader_domain.market_quality import (
+    ActivityRate,
     Admission,
     BookFacts,
     BookPolicy,
@@ -59,18 +61,21 @@ from trader_domain.market_quality import (
     GlobalVerdict,
     InputKind,
     InputVerdict,
+    LatencyTracker,
     LinkPhase,
     MarkFacts,
     QualityPolicy,
     Reason,
     RestProof,
     RestRttWindow,
+    SampleWindow,
     SeriesFacts,
     SymbolRequirements,
     SymbolVerdict,
     TopFacts,
     VerdictHysteresis,
     VerdictStatus,
+    _Track,
     aggregate_global,
     aggregate_symbol,
     evaluate_book,
@@ -86,14 +91,30 @@ from trader_domain.market_quality import (
     evaluate_rest_rtt,
     evaluate_resume,
 )
-from trader_domain.market_source import MarketControlKind, _SourceFamily, _SourceOperations
+from trader_domain.market_source import (
+    MarketControlKind,
+    _NativeQualityUpdate,
+    _ProducerInvocation,
+    _SourceFamily,
+    _SourceOperations,
+)
 from trader_domain.order_book import BookState
 from trader_domain.quality_publication import (
     LegacyQualityTime,
+    NativeQualityPassPublication,
+    NativeQualityTime,
+    NativeQualityUnavailableError,
     QualityPassPublication,
     QualityPassRow,
+    _copy_native_history,
+    _NativeQualityHistory,
+    _NativeQualityRaw,
+    _NativeTrack,
 )
 from trader_domain.stream_seam import StreamRoute
+
+if TYPE_CHECKING:
+    from trader.admin.ctl.market_source import BinanceMarketSource
 
 PUBLISH_PERIOD_NS: Final = NS_PER_S
 """Phase 3 task T13: the verdicts are published once per second, never faster."""
@@ -307,6 +328,9 @@ class VerdictPublisher:
         self._seen: set[tuple[str, InputKind]] = set()
         self._last_global: tuple[GlobalState, bool] | None = None
         self._passes = 0
+        self._native_quality_candidate: tuple[_ProducerInvocation, _NativeQualityUpdate] | None = (
+            None
+        )
 
     @property
     def passes(self) -> int:
@@ -386,6 +410,15 @@ class VerdictPublisher:
         return tuple(self._show(subject, verdict, now) for verdict in verdicts)
 
     # -- the pass -----------------------------------------------------------------------------
+
+    def _produce_native_quality(
+        self, bridge: "BinanceMarketSource"
+    ) -> NativeQualityPassPublication | None:
+        from trader.admin.ctl.market_source import _NQ_RUN, BinanceMarketSource  # noqa: PLC0415 - cyclic original bridge
+
+        if type(bridge) is not BinanceMarketSource:
+            raise NativeQualityUnavailableError("original native bridge required")
+        return _NQ_RUN(bridge, self)
 
     def run_pass(self) -> PassResult:
         """Evaluate every symbol and the feed, store the verdicts, return what changed."""
@@ -696,3 +729,223 @@ class ResumeTracker:
         if since is not None and repaired_since(since):
             self._since = None
         return self._since is not None
+
+
+class _NativeFrozenPorts:
+    """Pure adapters over the already frozen graph, never a source backend."""
+
+    def __init__(self, raw: _NativeQualityRaw) -> None:
+
+        if type(raw) is not _NativeQualityRaw:
+            raise TypeError("exact native raw quality is required")
+        self.raw = raw
+        self.rows = {item.snapshot.record.symbol: item for item in raw.symbols}
+        self.resume = ResumeTracker()
+        self.latency = LatencyTracker(raw.lag_window.span_ns, raw.lag_baseline_ns)
+        self.latency._window = SampleWindow(raw.lag_window.span_ns, raw.lag_window.maximum)  # noqa: SLF001 - fixed native capture or detached mathematical scratch
+        self.latency._window._samples = deque(raw.lag_window.samples)  # noqa: SLF001 - fixed native capture or detached mathematical scratch
+        self.latency._points = deque(raw.lag_baseline_points)  # noqa: SLF001 - fixed native capture or detached mathematical scratch
+        self.loop = SampleWindow(raw.loop_window.span_ns, raw.loop_window.maximum)
+        self.loop._samples = deque(raw.loop_window.samples)  # noqa: SLF001 - fixed native capture or detached mathematical scratch
+        self.rtt = RestRttWindow()
+        self.rtt._hosts = {host: deque(samples) for host, samples in raw.rtt}  # noqa: SLF001 - fixed native capture or detached mathematical scratch
+        self.activity = {}
+        for item in raw.symbols:
+            tau, weight, last = item.activity
+            activity = ActivityRate(raw.policy.activity_window_s)
+            activity._tau_ns, activity._weight, activity._last_ns = tau, weight, last  # noqa: SLF001 - fixed native capture or detached mathematical scratch
+            self.activity[item.snapshot.record.symbol] = activity
+
+    def admission(self, record: ContractRecord, now: int) -> Admission:
+        from trader_domain.market_quality import evaluate_admission  # noqa: PLC0415
+
+        item = self.rows[record.symbol]
+        fetched = item.listing_fetched_mono_ns
+        age = None if fetched is None else max(0, now - fetched)
+        return evaluate_admission(
+            record, listing_age_ns=age, listing_max_age_ns=self.raw.listing_max_age_ns
+        )
+
+    def links(self, symbol: str) -> SymbolLinks:
+
+        item = self.rows[symbol]
+        return SymbolLinks(top=item.top_link, mark=item.mark_link, book=item.depth_link)
+
+    def tracked_since_mono_ns(self, symbol: str) -> int | None:
+        return self.rows[symbol].tracked_since_ns
+
+    def activity_rate(self, symbol: str, now: int) -> float:
+        return self.activity[symbol].rate_per_s(now)
+
+    def proofs(self, symbol: str) -> tuple[RestProof, ...]:
+        return self.rows[symbol].proofs
+
+    def link_of(self, symbol: str) -> str | None:
+        return self.rows[symbol].depth_link
+
+    def facts(self, symbol: str, now: int) -> BookFacts | None:
+        item = self.rows[symbol]
+        facts = item.book
+        if facts is None:
+            return None
+        return replace(
+            facts, resyncs_in_window=sum(t > now - 3600 * NS_PER_S for t in item.resync_times)
+        )
+
+    def repaired(self, since: int) -> bool:
+        raw = self.raw
+        if not raw.streaming or not raw.connections:
+            return False
+        if any(
+            facts.phase is not LinkPhase.LIVE
+            or facts.last_frame_mono_ns is None
+            or facts.last_frame_mono_ns < since
+            for _name, facts in raw.connections
+        ):
+            return False
+        if any(stamp is None or stamp < since for _venue, stamp in raw.proof_success):
+            return False
+        return all(state in {BookState.SEEDED, BookState.SYNCED} for state in raw.book_states)
+
+    def resume_pending(self, now: int) -> bool:
+        return self.resume.update(self.raw.store_epoch, now, self.repaired)
+
+    def pending_proof(self, venue: ContractVenue, now: int) -> bool:
+        from trader.marketdata.reconcile import EARLY_PROOF_WAIT_NS  # noqa: PLC0415
+
+        asked = dict(self.raw.asked).get(venue)
+        return asked is not None and now - asked <= EARLY_PROOF_WAIT_NS
+
+
+class _NativeEvaluation:
+    """Private mathematical scratch; never used as a producer or authority."""
+
+    _show = VerdictPublisher._show  # noqa: SLF001 - fixed native capture or detached mathematical scratch
+    _show_all = VerdictPublisher._show_all  # noqa: SLF001 - fixed native capture or detached mathematical scratch
+    _work_for = VerdictPublisher._work_for  # noqa: SLF001 - fixed native capture or detached mathematical scratch
+    _inputs = VerdictPublisher._inputs  # noqa: SLF001 - fixed native capture or detached mathematical scratch
+    _top_facts = VerdictPublisher._top_facts  # noqa: SLF001 - fixed native capture or detached mathematical scratch
+    _breadth = VerdictPublisher._breadth  # noqa: SLF001 - fixed native capture or detached mathematical scratch
+
+
+def _evaluate_native_quality(
+    raw: _NativeQualityRaw,
+    original: _NativeQualityHistory,
+    time: NativeQualityTime,
+) -> tuple[NativeQualityPassPublication, _NativeQualityHistory]:
+
+    if type(raw) is not _NativeQualityRaw or type(time) is not NativeQualityTime:
+        raise TypeError("exact native inputs/time required")
+    history = _copy_native_history(original)
+    ports = _NativeFrozenPorts(raw)
+    ports.resume._epoch, ports.resume._since = history.resume_epoch, history.resume_since_ns  # noqa: SLF001 - fixed native capture or detached mathematical scratch
+    work = cast("VerdictPublisher", _NativeEvaluation())
+    work._policy, work._book_policy = raw.policy, raw.book_policy  # noqa: SLF001 - fixed native capture or detached mathematical scratch
+    work._store = cast("MarketStateStore", ports)  # noqa: SLF001 - fixed native capture or detached mathematical scratch
+    work._tracker = cast("UniverseTracker", ports)  # noqa: SLF001 - fixed native capture or detached mathematical scratch
+    work._books = ports  # noqa: SLF001 - fixed native capture or detached mathematical scratch
+    work._proofs = ports.proofs  # noqa: SLF001 - fixed native capture or detached mathematical scratch
+    work._ask_proof = ports.pending_proof  # noqa: SLF001 - fixed native capture or detached mathematical scratch
+    work._seen = set(history.seen)  # noqa: SLF001 - fixed native capture or detached mathematical scratch
+    work._hysteresis = VerdictHysteresis(raw.policy)  # noqa: SLF001 - fixed native capture or detached mathematical scratch
+    work._hysteresis.backward_steps = history.backward_steps  # noqa: SLF001 - fixed native capture or detached mathematical scratch
+    for subject, kind, track in history.tracks:
+        work._hysteresis._tracks[subject, kind] = _Track(  # noqa: SLF001 - fixed native capture or detached mathematical scratch
+            track.effective,
+            track.last_ns,
+            track.pending_since_ns,
+            track.clearing_since_ns,
+            track.clearing_worst,
+            track.long_clear,
+            track.transitions,
+        )
+    now = time.evaluation_mono_ns
+    estimate = time.estimate
+    connections = {
+        name: evaluate_connection(facts, raw.policy, now) for name, facts in raw.connections
+    }
+    context = _Context(
+        now,
+        connections,
+        evaluate_connection(_MISSING_LINK, raw.policy, now),
+        estimate,
+        None,
+        0,
+        time.observation_utc_ns,
+    )
+    provisional = {}
+    items = []
+    for row in raw.symbols:
+        item = work._work_for(row.snapshot, context, frozenset(raw.watched), None)  # noqa: SLF001 - fixed native capture or detached mathematical scratch
+        items.append(item)
+        provisional[row.snapshot.record.symbol] = aggregate_symbol(
+            row.snapshot.record, item.admission, item.inputs, item.requirements, None, now
+        )
+    shown = work._show_all(  # noqa: SLF001 - fixed native capture or detached mathematical scratch
+        GLOBAL_SUBJECT,
+        (
+            evaluate_latency(ports.latency.stats(now), raw.lag_uncertainty_ms, raw.policy),
+            evaluate_rest_rtt(ports.rtt, raw.policy, now),
+            evaluate_loop_lag(ports.loop.stats(now), raw.policy),
+            evaluate_reconnects(
+                tuple(stamp for stamp in raw.reconnects if stamp > now - 3600 * NS_PER_S),
+                raw.policy,
+                now,
+            ),
+            evaluate_resume(
+                resync_pending=ports.resume_pending(now), estimator=estimate, step_detected=False
+            ),
+            work._breadth(tuple(provisional.values())),  # noqa: SLF001 - fixed native capture or detached mathematical scratch
+        ),
+        now,
+    )
+    connection_rows = tuple(
+        ConnectionVerdict(
+            connection_id=name,
+            verdict=work._show(LINK_SUBJECT_PREFIX + name, v, now),  # noqa: SLF001 - fixed native capture or detached mathematical scratch
+        )
+        for name, v in connections.items()
+    )
+    global_verdict = aggregate_global(shown, connection_rows, estimate.state, now)
+    rows = tuple(
+        QualityPassRow(
+            snapshot=item.snapshot,
+            admission=item.admission,
+            requirements=item.requirements,
+            inputs=item.inputs,
+            provisional=provisional[item.snapshot.record.symbol],
+            final=aggregate_symbol(
+                item.snapshot.record,
+                item.admission,
+                item.inputs,
+                item.requirements,
+                global_verdict,
+                now,
+            ),
+        )
+        for item in items
+    )
+    after = _NativeQualityHistory(
+        tuple(
+            (
+                subject,
+                kind,
+                _NativeTrack(
+                    track.effective,
+                    track.last_ns,
+                    track.pending_since_ns,
+                    track.clearing_since_ns,
+                    track.clearing_worst,
+                    track.long_clear,
+                    track.transitions,
+                ),
+            )
+            for (subject, kind), track in sorted(work._hysteresis._tracks.items())  # noqa: SLF001 - fixed native capture or detached mathematical scratch
+        ),
+        tuple(sorted(work._seen)),  # noqa: SLF001 - fixed native capture or detached mathematical scratch
+        work._hysteresis.backward_steps,  # noqa: SLF001 - fixed native capture or detached mathematical scratch
+        ports.resume._epoch,  # noqa: SLF001 - fixed native capture or detached mathematical scratch
+        ports.resume._since,  # noqa: SLF001 - fixed native capture or detached mathematical scratch
+        tuple(row.snapshot.record.symbol for row in raw.symbols),
+    )
+    return NativeQualityPassPublication(time, rows, global_verdict), _copy_native_history(after)

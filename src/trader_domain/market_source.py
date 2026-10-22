@@ -49,7 +49,9 @@ from trader_domain.market_quality import (
 )
 from trader_domain.order_book import BookView
 from trader_domain.quality_publication import (
+    NativeQualityPassPublication,
     QualityPassPublication,
+    _NativeQualityHistory,
     copy_global_verdict,
     copy_quality_pass,
     copy_symbol_verdict,
@@ -508,6 +510,13 @@ class _QualityUpdate:
 
 
 @dataclass(frozen=True, slots=True)
+class _NativeQualityUpdate:
+    publication: NativeQualityPassPublication
+    post_history: _NativeQualityHistory
+    predecessor_history: _NativeQualityHistory
+
+
+@dataclass(frozen=True, slots=True)
 class _InvalidationUpdate:
     value: OwnedInvalidation
     store_epoch: int
@@ -524,6 +533,7 @@ type _MarketUpdate = (
     | _WatchUpdate
     | _SeriesBindingUpdate
     | _QualityUpdate
+    | _NativeQualityUpdate
     | _InvalidationUpdate
 )
 

@@ -9,9 +9,16 @@ from collections.abc import Callable
 from dataclasses import dataclass, fields, is_dataclass
 from decimal import Decimal
 from enum import StrEnum
+from math import isfinite
 from typing import Final
 
 from trader_domain.clock import NS_PER_MS, ClockOffsetState, OffsetEstimate, OffsetReason
+from trader_domain.clock_plan import (
+    ClockDependency,
+    CompiledClockPlan,
+    check_clock_plan,
+    compile_clock_plan,
+)
 from trader_domain.contract_family import (
     ContractFamily,
     ContractRecord,
@@ -27,15 +34,22 @@ from trader_domain.market_models import (
     SymbolSnapshot,
 )
 from trader_domain.market_quality import (
+    MAX_LAG_SAMPLES,
     Admission,
+    BookFacts,
+    BookPolicy,
+    ConnectionFacts,
     ConnectionVerdict,
     DataState,
     GlobalState,
     GlobalVerdict,
     InputKind,
     InputVerdict,
+    LinkPhase,
     NoTradeCode,
+    QualityPolicy,
     Reason,
+    RestProof,
     SymbolRequirements,
     SymbolVerdict,
     VerdictStatus,
@@ -45,6 +59,7 @@ from trader_domain.market_quality import (
 from trader_domain.order_book import BookState
 
 _PAIR_LENGTH: Final = 2
+_NATIVE_ACTIVITY_ARITY: Final = 3
 
 
 def _native[T](value: object, kind: type[T]) -> T:
@@ -407,3 +422,342 @@ class QualityPublicationStatus(StrEnum):
 
     ASSOCIATED = "ASSOCIATED"
     INVALIDATED_DURING_PASS = "INVALIDATED_DURING_PASS"  # noqa: S105 - public outcome, not a credential
+
+
+# Native producer-only factual values. None of these values supplies source authority.
+class NativeQualityUnavailableError(RuntimeError):
+    """The original native producer cannot establish this bounded pass."""
+
+
+@dataclass(frozen=True, slots=True)
+class _NativeTrack:
+    effective: InputVerdict | None
+    last_ns: int
+    pending_since_ns: int | None
+    clearing_since_ns: int | None
+    clearing_worst: InputVerdict | None
+    long_clear: bool
+    transitions: int
+
+
+@dataclass(frozen=True, slots=True)
+class _NativeQualityHistory:
+    tracks: tuple[tuple[str, InputKind, _NativeTrack], ...] = ()
+    seen: tuple[tuple[str, InputKind], ...] = ()
+    backward_steps: int = 0
+    resume_epoch: int = 0
+    resume_since_ns: int | None = None
+    symbols: tuple[str, ...] = ()
+
+
+def _copy_native_history(value: object) -> _NativeQualityHistory:
+    row = _original(value, _NativeQualityHistory)
+    tracks = []
+    for item in _native(row.tracks, tuple):
+        if type(item) is not tuple or len(item) != _NATIVE_ACTIVITY_ARITY:
+            raise ValueError("native history track shape")
+        subject, kind, original = item
+        track = _original(original, _NativeTrack)
+        tracks.append(
+            (
+                _native(subject, str),
+                _native(kind, InputKind),
+                _NativeTrack(
+                    _optional(track.effective, _input),
+                    _int(track.last_ns),
+                    _optional(track.pending_since_ns, _int),
+                    _optional(track.clearing_since_ns, _int),
+                    _optional(track.clearing_worst, _input),
+                    _native(track.long_clear, bool),
+                    _int(track.transitions),
+                ),
+            )
+        )
+    seen_rows = []
+    for pair in _native(row.seen, tuple):
+        if type(pair) is not tuple or len(pair) != _PAIR_LENGTH:
+            raise ValueError("native history seen shape")
+        seen_rows.append((_native(pair[0], str), _native(pair[1], InputKind)))
+    seen = tuple(seen_rows)
+    keys = tuple((subject, kind) for subject, kind, _track in tracks)
+    if len(set(keys)) != len(keys) or len(set(seen)) != len(seen):
+        raise ValueError("native history repeats")
+    return _NativeQualityHistory(
+        tuple(tracks),
+        seen,
+        _int(row.backward_steps),
+        _int(row.resume_epoch),
+        _optional(row.resume_since_ns, _int),
+        _tuple(row.symbols, lambda item: _native(item, str)),
+    )
+
+
+@dataclass(frozen=True, slots=True)
+class _NativeWindow:
+    span_ns: int
+    maximum: int
+    samples: tuple[tuple[int, float], ...]
+
+
+@dataclass(frozen=True, slots=True)
+class _NativeSymbolRaw:
+    snapshot: SymbolSnapshot
+    top_link: str
+    mark_link: str
+    depth_link: str | None
+    book: BookFacts | None
+    resync_times: tuple[int, ...]
+    tracked_since_ns: int | None
+    activity: tuple[int, float, int | None]
+    proofs: tuple[RestProof, ...]
+    listing_fetched_mono_ns: int | None
+
+
+@dataclass(frozen=True, slots=True)
+class _NativeQualityRaw:
+    policy: QualityPolicy
+    book_policy: BookPolicy
+    symbols: tuple[_NativeSymbolRaw, ...]
+    watched: tuple[str, ...]
+    connections: tuple[tuple[str, ConnectionFacts], ...]
+    listing_max_age_ns: int
+    lag_window: _NativeWindow
+    lag_baseline_ns: int
+    lag_baseline_points: tuple[tuple[int, float], ...]
+    lag_uncertainty_ms: float | None
+    loop_window: _NativeWindow
+    rtt: tuple[tuple[str, tuple[tuple[int, float], ...]], ...]
+    reconnects: tuple[int, ...]
+    store_epoch: int
+    streaming: bool
+    proof_success: tuple[tuple[ContractVenue, int | None], ...]
+    book_states: tuple[BookState, ...]
+    asked: tuple[tuple[ContractVenue, int], ...]
+
+    def __post_init__(self) -> None:
+        _validate_native_quality_raw(self)
+
+
+@dataclass(frozen=True, slots=True)
+class NativeQualityTime:
+    """An original observation association, never exact UTC at evaluation M1."""
+
+    plan: CompiledClockPlan
+    observation_utc_ns: int
+    uncertainty_before_ns: int
+    uncertainty_after_ns: int
+
+    def __post_init__(self) -> None:
+        plan = _native(self.plan, CompiledClockPlan)
+        if plan.dependency is not ClockDependency.SELECTED_BRANCH_AND_USABLE_SET:
+            raise ValueError("native quality retains the original usable set")
+        matched = check_clock_plan(plan, reading=plan.reference)
+        if type(matched) is not tuple or matched[:3] != (
+            self.observation_utc_ns,
+            self.uncertainty_before_ns,
+            self.uncertainty_after_ns,
+        ):
+            raise ValueError("native quality original observation disagrees")
+        for item in (
+            self.observation_utc_ns,
+            self.uncertainty_before_ns,
+            self.uncertainty_after_ns,
+        ):
+            _int(item)
+
+    @property
+    def evaluation_mono_ns(self) -> int:
+        return _native(self.plan, CompiledClockPlan).reference.monotonic_after_ns
+
+    @property
+    def estimate(self) -> OffsetEstimate:
+        plan = _native(self.plan, CompiledClockPlan)
+        ref = plan.reference
+        return plan.source_snapshot.project_bracket(
+            host_utc_ns=ref.host_utc_ns,
+            monotonic_before_ns=ref.monotonic_before_ns,
+            monotonic_after_ns=ref.monotonic_after_ns,
+        ).after.estimate
+
+
+@dataclass(frozen=True, slots=True)
+class NativeQualityPassPublication:
+    """Detached factual native pass; construction is not publication authority."""
+
+    time: NativeQualityTime
+    rows: tuple[QualityPassRow, ...]
+    global_verdict: GlobalVerdict
+
+    def __post_init__(self) -> None:
+        time = _original(self.time, NativeQualityTime)
+        time.__post_init__()
+        rows = _tuple(self.rows, _row)
+        global_verdict = copy_global_verdict(self.global_verdict)
+        now = time.evaluation_mono_ns
+        if (
+            global_verdict.as_of_mono_ns != now
+            or global_verdict.clock_state is not time.estimate.state
+        ):
+            raise ValueError("native quality original evaluation differs")
+        if (
+            aggregate_global(
+                global_verdict.inputs, global_verdict.connections, global_verdict.clock_state, now
+            )
+            != global_verdict
+        ):
+            raise ValueError("native global aggregate differs")
+        keys = tuple((item.snapshot.record.venue, item.snapshot.record.symbol) for item in rows)
+        if len(set(keys)) != len(keys):
+            raise ValueError("native quality instrument repeats")
+        for item in rows:
+            if (
+                aggregate_symbol(
+                    item.snapshot.record, item.admission, item.inputs, item.requirements, None, now
+                )
+                != item.provisional
+                or aggregate_symbol(
+                    item.snapshot.record,
+                    item.admission,
+                    item.inputs,
+                    item.requirements,
+                    global_verdict,
+                    now,
+                )
+                != item.final
+            ):
+                raise ValueError("native quality aggregate differs")
+        object.__setattr__(self, "rows", rows)
+        object.__setattr__(self, "global_verdict", global_verdict)
+
+
+def copy_native_quality_pass(value: object) -> NativeQualityPassPublication:
+    row = _original(value, NativeQualityPassPublication)
+    time = _original(row.time, NativeQualityTime)
+    original = _native(time.plan, CompiledClockPlan)
+    plan = compile_clock_plan(
+        original.source_snapshot, reference=original.reference, dependency=original.dependency
+    )
+    return NativeQualityPassPublication(
+        NativeQualityTime(
+            plan, time.observation_utc_ns, time.uncertainty_before_ns, time.uncertainty_after_ns
+        ),
+        row.rows,
+        row.global_verdict,
+    )
+
+
+def _native_quality_number(value: object) -> float:
+    number = _native(value, float)
+    if not isfinite(number):
+        raise ValueError("native quality sample is not finite")
+    return number
+
+
+def _native_quality_stamp(value: object) -> int:
+    number = _int(value)
+    if number < 0:
+        raise ValueError("native quality timestamp/counter is negative")
+    return number
+
+
+def _native_quality_samples(value: object) -> tuple[tuple[int, float], ...]:
+    result = []
+    for pair in _native(value, tuple):
+        if type(pair) is not tuple or len(pair) != _PAIR_LENGTH:
+            raise ValueError("native quality sample shape")
+        result.append((_native_quality_stamp(pair[0]), _native_quality_number(pair[1])))
+    return tuple(result)
+
+
+def _native_quality_activity(value: object) -> None:
+    activity = _native(value, tuple)
+    if len(activity) != _NATIVE_ACTIVITY_ARITY:
+        raise ValueError("native quality activity shape")
+    if _native_quality_stamp(activity[0]) == 0:
+        raise ValueError("native quality activity span is zero")
+    _native_quality_number(activity[1])
+    _optional(activity[2], _native_quality_stamp)
+
+
+def _native_quality_symbol(value: object) -> None:
+    item = _original(value, _NativeSymbolRaw)
+    _snapshot(item.snapshot)
+    _native(item.top_link, str)
+    _native(item.mark_link, str)
+    _optional(item.depth_link, lambda data: _native(data, str))
+    _optional(item.tracked_since_ns, _native_quality_stamp)
+    _optional(item.listing_fetched_mono_ns, _native_quality_stamp)
+    _native_quality_activity(item.activity)
+    for stamp in _native(item.resync_times, tuple):
+        _native_quality_stamp(stamp)
+    for proof in _native(item.proofs, tuple):
+        _original(proof, RestProof)
+        _native_quality_stamp(proof.verified_at_mono_ns)
+        _native_quality_stamp(proof.rest_update_id)
+        _native(proof.top_matches, bool)
+    if item.book is not None:
+        book = _original(item.book, BookFacts)
+        _native(book.state, BookState)
+        _optional(book.last_verified_mono_ns, _native_quality_stamp)
+        _native_quality_stamp(book.top_mismatch_streak)
+        _native_quality_stamp(book.resyncs_in_window)
+
+
+def _native_quality_windows(value: _NativeQualityRaw) -> None:
+    for window in (value.lag_window, value.loop_window):
+        _original(window, _NativeWindow)
+        _native_quality_stamp(window.span_ns)
+        _native_quality_stamp(window.maximum)
+        if window.span_ns <= 0 or not 0 < window.maximum <= MAX_LAG_SAMPLES:
+            raise ValueError("native quality window bound")
+        if len(_native_quality_samples(window.samples)) > window.maximum:
+            raise ValueError("native quality sample bound")
+    _native_quality_stamp(value.lag_baseline_ns)
+    _native_quality_samples(value.lag_baseline_points)
+    if value.lag_uncertainty_ms is not None:
+        _native_quality_number(value.lag_uncertainty_ms)
+    for pair in _native(value.rtt, tuple):
+        if type(pair) is not tuple or len(pair) != _PAIR_LENGTH:
+            raise ValueError("native quality RTT shape")
+        _native(pair[0], str)
+        _native_quality_samples(pair[1])
+
+
+def _native_quality_controls(value: _NativeQualityRaw) -> None:
+    for pair in _native(value.connections, tuple):
+        if type(pair) is not tuple or len(pair) != _PAIR_LENGTH:
+            raise ValueError("native quality connection shape")
+        _native(pair[0], str)
+        facts = _original(pair[1], ConnectionFacts)
+        _native(facts.phase, LinkPhase)
+        _native(facts.ever_live, bool)
+        _optional(facts.last_frame_mono_ns, _native_quality_stamp)
+        _optional(facts.acked_mono_ns, _native_quality_stamp)
+    for pair in _native(value.proof_success, tuple):
+        if type(pair) is not tuple or len(pair) != _PAIR_LENGTH:
+            raise ValueError("native quality proof-success shape")
+        _native(pair[0], ContractVenue)
+        _optional(pair[1], _native_quality_stamp)
+    for state in _native(value.book_states, tuple):
+        _native(state, BookState)
+    for pair in _native(value.asked, tuple):
+        if type(pair) is not tuple or len(pair) != _PAIR_LENGTH:
+            raise ValueError("native quality asked shape")
+        _native(pair[0], ContractVenue)
+        _native_quality_stamp(pair[1])
+
+
+def _validate_native_quality_raw(value: _NativeQualityRaw) -> None:
+    _native(value.policy, QualityPolicy)
+    _native(value.book_policy, BookPolicy)
+    _native_quality_stamp(value.listing_max_age_ns)
+    _native_quality_stamp(value.store_epoch)
+    _native(value.streaming, bool)
+    _native_quality_windows(value)
+    _native_quality_controls(value)
+    for item in _native(value.symbols, tuple):
+        _native_quality_symbol(item)
+    for name in _native(value.watched, tuple):
+        _native(name, str)
+    for stamp in _native(value.reconnects, tuple):
+        _native_quality_stamp(stamp)

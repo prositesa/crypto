@@ -1,0 +1,129 @@
+[
+  {
+    "cell": null,
+    "code": "F401",
+    "end_location": {
+      "column": 61,
+      "row": 26
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\tests\\unit\\binance_market\\test_coin_m_funding_history.py",
+    "fix": {
+      "applicability": "safe",
+      "edits": [
+        {
+          "content": "from trader_domain.funding_history import FundingHistoryRequest",
+          "end_location": {
+            "column": 84,
+            "row": 26
+          },
+          "location": {
+            "column": 1,
+            "row": 26
+          }
+        }
+      ],
+      "message": "Remove unused import: `trader_domain.funding_history.FundingHistoryPage`"
+    },
+    "location": {
+      "column": 43,
+      "row": 26
+    },
+    "message": "`trader_domain.funding_history.FundingHistoryPage` imported but unused",
+    "name": "unused-import",
+    "noqa_row": 26,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/unused-import"
+  },
+  {
+    "cell": null,
+    "code": "FURB157",
+    "end_location": {
+      "column": 36,
+      "row": 135
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\tests\\unit\\binance_market\\test_coin_m_funding_history.py",
+    "fix": {
+      "applicability": "safe",
+      "edits": [
+        {
+          "content": "1",
+          "end_location": {
+            "column": 36,
+            "row": 135
+          },
+          "location": {
+            "column": 33,
+            "row": 135
+          }
+        }
+      ],
+      "message": "Replace with `1`"
+    },
+    "location": {
+      "column": 33,
+      "row": 135
+    },
+    "message": "Verbose expression in `Decimal` constructor",
+    "name": "verbose-decimal-constructor",
+    "noqa_row": 135,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/verbose-decimal-constructor"
+  },
+  {
+    "cell": null,
+    "code": "RUF001",
+    "end_location": {
+      "column": 27,
+      "row": 140
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\tests\\unit\\binance_market\\test_coin_m_funding_history.py",
+    "fix": null,
+    "location": {
+      "column": 26,
+      "row": 140
+    },
+    "message": "String contains ambiguous `١` (ARABIC-INDIC DIGIT ONE). Did you mean `l` (LATIN SMALL LETTER L)?",
+    "name": "ambiguous-unicode-character-string",
+    "noqa_row": 140,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/ambiguous-unicode-character-string"
+  },
+  {
+    "cell": null,
+    "code": "PLR0124",
+    "end_location": {
+      "column": 16,
+      "row": 240
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\tests\\unit\\binance_market\\test_coin_m_funding_history.py",
+    "fix": null,
+    "location": {
+      "column": 12,
+      "row": 240
+    },
+    "message": "Name compared with itself, consider replacing `held is held`",
+    "name": "comparison-with-itself",
+    "noqa_row": 240,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/comparison-with-itself"
+  },
+  {
+    "cell": null,
+    "code": "SLOT000",
+    "end_location": {
+      "column": 15,
+      "row": 256
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\tests\\unit\\binance_market\\test_coin_m_funding_history.py",
+    "fix": null,
+    "location": {
+      "column": 11,
+      "row": 256
+    },
+    "message": "Subclasses of `str` should define `__slots__`",
+    "name": "no-slots-in-str-subclass",
+    "noqa_row": 256,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/no-slots-in-str-subclass"
+  }
+]

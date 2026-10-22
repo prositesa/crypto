@@ -1,0 +1,37 @@
+[
+  {
+    "cell": null,
+    "code": "FURB157",
+    "end_location": {
+      "column": 47,
+      "row": 117
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\tests\\unit\\domain\\test_funding_history.py",
+    "fix": {
+      "applicability": "safe",
+      "edits": [
+        {
+          "content": "0",
+          "end_location": {
+            "column": 47,
+            "row": 117
+          },
+          "location": {
+            "column": 44,
+            "row": 117
+          }
+        }
+      ],
+      "message": "Replace with `0`"
+    },
+    "location": {
+      "column": 44,
+      "row": 117
+    },
+    "message": "Verbose expression in `Decimal` constructor",
+    "name": "verbose-decimal-constructor",
+    "noqa_row": 117,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/verbose-decimal-constructor"
+  }
+]

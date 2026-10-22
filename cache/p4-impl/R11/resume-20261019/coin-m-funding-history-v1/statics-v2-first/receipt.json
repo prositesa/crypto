@@ -1,0 +1,510 @@
+[
+  {
+    "path": "src/trader/adapters/binance/market_client.py",
+    "preformat_sha256": "6ee2f2f6ec73a3e565f75a1740681591baba9e109e9705c2cde3b13742993e52",
+    "sha256": "04a858eda3a8d911e10483cb6cb0a695cbbd99e9c535333f31d3684de339fb66",
+    "exit": 0,
+    "problems": []
+  },
+  {
+    "path": "src/trader/adapters/binance/market_endpoints.py",
+    "preformat_sha256": "2efbe78eb59b0efa07304cfe1d8794ad3bb9e8de4059c71afe027586f9d9ab22",
+    "sha256": "2efbe78eb59b0efa07304cfe1d8794ad3bb9e8de4059c71afe027586f9d9ab22",
+    "exit": 1,
+    "problems": [
+      {
+        "cell": null,
+        "code": "RUF022",
+        "end_location": {
+          "column": 2,
+          "row": 358
+        },
+        "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\adapters\\binance\\market_endpoints.py",
+        "fix": {
+          "applicability": "safe",
+          "edits": [
+            {
+              "content": "[\n    \"COIN_M_BOOK_TICKER\",\n    \"COIN_M_EXCHANGE_INFO\",\n    \"COIN_M_FUNDING_HISTORY\",\n    \"COIN_M_PREMIUM_INDEX\",\n    \"DEPTH_LIMITS\",\n    \"DEPTH_ROWS\",\n    \"DEPTH_WEIGHTS\",\n    \"DEPTH_WEIGHT_BY_LIMIT\",\n    \"END_TIME_PARAM\",\n    \"INTERVAL_PARAM\",\n    \"KLINES_ROWS\",\n    \"KLINE_MAX_LIMIT\",\n    \"KLINE_WEIGHTS\",\n    \"LIMIT_PARAM\",\n    \"MARKET_ENDPOINTS\",\n    \"MARKET_PATHS\",\n    \"PREMIUM_INDEX\",\n    \"START_TIME_PARAM\",\n    \"SYMBOL_PARAM\",\n    \"TRADING_SCHEDULE\",\n    \"book_ticker_endpoint\",\n    \"depth_endpoint\",\n    \"depth_weight\",\n    \"exchange_info_endpoint\",\n    \"klines_endpoint\",\n    \"premium_index_endpoint\",\n]",
+              "end_location": {
+                "column": 2,
+                "row": 358
+              },
+              "location": {
+                "column": 11,
+                "row": 331
+              }
+            }
+          ],
+          "message": "Apply an isort-style sorting to `__all__`"
+        },
+        "location": {
+          "column": 11,
+          "row": 331
+        },
+        "message": "`__all__` is not sorted",
+        "name": "unsorted-dunder-all",
+        "noqa_row": 331,
+        "severity": "error",
+        "url": "https://docs.astral.sh/ruff/rules/unsorted-dunder-all"
+      }
+    ]
+  },
+  {
+    "path": "src/trader/adapters/binance/parse_market_rest.py",
+    "preformat_sha256": "6f544db90d9a1d75ed61a81c3f6063eeaaff017e387f81792c26c7f36c30444b",
+    "sha256": "a6b5cf133475323da373d19dd280fdc8473452708ebb63f8a53d8079e4f6868a",
+    "exit": 1,
+    "problems": [
+      {
+        "cell": null,
+        "code": "SIM401",
+        "end_location": {
+          "column": 63,
+          "row": 637
+        },
+        "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\adapters\\binance\\parse_market_rest.py",
+        "fix": {
+          "applicability": "unsafe",
+          "edits": [
+            {
+              "content": "row.get(\"rateType\", None)",
+              "end_location": {
+                "column": 63,
+                "row": 637
+              },
+              "location": {
+                "column": 17,
+                "row": 637
+              }
+            }
+          ],
+          "message": "Replace with `row.get(\"rateType\", None)`"
+        },
+        "location": {
+          "column": 17,
+          "row": 637
+        },
+        "message": "Use `row.get(\"rateType\", None)` instead of an `if` block",
+        "name": "if-else-block-instead-of-dict-get",
+        "noqa_row": 637,
+        "severity": "error",
+        "url": "https://docs.astral.sh/ruff/rules/if-else-block-instead-of-dict-get"
+      }
+    ]
+  },
+  {
+    "path": "src/trader_domain/funding_history.py",
+    "preformat_sha256": "bcb7db9162389da96b14c410c88af1ea13020cff8c5f9097b6abd55bd3cdf0b9",
+    "sha256": "44fc38aa3cae333aa7662d15b52f1e88d01b277aa1dfc979c54e1d44bc1b045c",
+    "exit": 0,
+    "problems": []
+  },
+  {
+    "path": "tests/unit/binance_market/test_coin_m_funding_history.py",
+    "preformat_sha256": "c2447e4768a0c481050d6172ee10dda9d5f03fd8406cda624035efc2653d29aa",
+    "sha256": "7fba116e181aecc7f0e7f9c5592aa72dc9b76ec69945aa5d05800d87e75f25a3",
+    "exit": 1,
+    "problems": [
+      {
+        "cell": null,
+        "code": "F401",
+        "end_location": {
+          "column": 61,
+          "row": 26
+        },
+        "filename": "C:\\Users\\NSDAA\\CRYPTO\\tests\\unit\\binance_market\\test_coin_m_funding_history.py",
+        "fix": {
+          "applicability": "safe",
+          "edits": [
+            {
+              "content": "from trader_domain.funding_history import FundingHistoryRequest",
+              "end_location": {
+                "column": 84,
+                "row": 26
+              },
+              "location": {
+                "column": 1,
+                "row": 26
+              }
+            }
+          ],
+          "message": "Remove unused import: `trader_domain.funding_history.FundingHistoryPage`"
+        },
+        "location": {
+          "column": 43,
+          "row": 26
+        },
+        "message": "`trader_domain.funding_history.FundingHistoryPage` imported but unused",
+        "name": "unused-import",
+        "noqa_row": 26,
+        "severity": "error",
+        "url": "https://docs.astral.sh/ruff/rules/unused-import"
+      },
+      {
+        "cell": null,
+        "code": "FURB157",
+        "end_location": {
+          "column": 36,
+          "row": 135
+        },
+        "filename": "C:\\Users\\NSDAA\\CRYPTO\\tests\\unit\\binance_market\\test_coin_m_funding_history.py",
+        "fix": {
+          "applicability": "safe",
+          "edits": [
+            {
+              "content": "1",
+              "end_location": {
+                "column": 36,
+                "row": 135
+              },
+              "location": {
+                "column": 33,
+                "row": 135
+              }
+            }
+          ],
+          "message": "Replace with `1`"
+        },
+        "location": {
+          "column": 33,
+          "row": 135
+        },
+        "message": "Verbose expression in `Decimal` constructor",
+        "name": "verbose-decimal-constructor",
+        "noqa_row": 135,
+        "severity": "error",
+        "url": "https://docs.astral.sh/ruff/rules/verbose-decimal-constructor"
+      },
+      {
+        "cell": null,
+        "code": "RUF001",
+        "end_location": {
+          "column": 27,
+          "row": 140
+        },
+        "filename": "C:\\Users\\NSDAA\\CRYPTO\\tests\\unit\\binance_market\\test_coin_m_funding_history.py",
+        "fix": null,
+        "location": {
+          "column": 26,
+          "row": 140
+        },
+        "message": "String contains ambiguous `\u0661` (ARABIC-INDIC DIGIT ONE). Did you mean `l` (LATIN SMALL LETTER L)?",
+        "name": "ambiguous-unicode-character-string",
+        "noqa_row": 140,
+        "severity": "error",
+        "url": "https://docs.astral.sh/ruff/rules/ambiguous-unicode-character-string"
+      },
+      {
+        "cell": null,
+        "code": "PLR0124",
+        "end_location": {
+          "column": 16,
+          "row": 240
+        },
+        "filename": "C:\\Users\\NSDAA\\CRYPTO\\tests\\unit\\binance_market\\test_coin_m_funding_history.py",
+        "fix": null,
+        "location": {
+          "column": 12,
+          "row": 240
+        },
+        "message": "Name compared with itself, consider replacing `held is held`",
+        "name": "comparison-with-itself",
+        "noqa_row": 240,
+        "severity": "error",
+        "url": "https://docs.astral.sh/ruff/rules/comparison-with-itself"
+      },
+      {
+        "cell": null,
+        "code": "SLOT000",
+        "end_location": {
+          "column": 15,
+          "row": 256
+        },
+        "filename": "C:\\Users\\NSDAA\\CRYPTO\\tests\\unit\\binance_market\\test_coin_m_funding_history.py",
+        "fix": null,
+        "location": {
+          "column": 11,
+          "row": 256
+        },
+        "message": "Subclasses of `str` should define `__slots__`",
+        "name": "no-slots-in-str-subclass",
+        "noqa_row": 256,
+        "severity": "error",
+        "url": "https://docs.astral.sh/ruff/rules/no-slots-in-str-subclass"
+      }
+    ]
+  },
+  {
+    "path": "tests/unit/binance_market/test_market_client.py",
+    "preformat_sha256": "a932a9121366a754b290027c25686d3dbf0c6cfc20ad17c6a2684c6cf4a6f3ac",
+    "sha256": "a932a9121366a754b290027c25686d3dbf0c6cfc20ad17c6a2684c6cf4a6f3ac",
+    "exit": 0,
+    "problems": []
+  },
+  {
+    "path": "tests/unit/binance_market/test_market_endpoints.py",
+    "preformat_sha256": "c972290b45706f0e66f45d298799c35373b14294b8ae3f730709cb4fab14ae9c",
+    "sha256": "c972290b45706f0e66f45d298799c35373b14294b8ae3f730709cb4fab14ae9c",
+    "exit": 0,
+    "problems": []
+  },
+  {
+    "path": "tests/unit/binance_read/test_scope_law.py",
+    "preformat_sha256": "da41733e24fc360f8d3c2e9dfaebad8b5e1369545246174a64984330a6e52edd",
+    "sha256": "d62509a5851efaff4d700c64fe55a5bcff9737a086feed23bc3e35ac4bf40a5f",
+    "exit": 0,
+    "problems": []
+  },
+  {
+    "path": "tests/unit/domain/test_funding_history.py",
+    "preformat_sha256": "1099a50662d563793eaa60fc4bff6806e7ad339caf442269dc6523c3810531b4",
+    "sha256": "f26e5fadb9b1795ad5d8216dcd19a2564838d77989e7a769e9d044eed07c15f7",
+    "exit": 1,
+    "problems": [
+      {
+        "cell": null,
+        "code": "RUF043",
+        "end_location": {
+          "column": 66,
+          "row": 48
+        },
+        "filename": "C:\\Users\\NSDAA\\CRYPTO\\tests\\unit\\domain\\test_funding_history.py",
+        "fix": null,
+        "location": {
+          "column": 42,
+          "row": 48
+        },
+        "message": "Pattern passed to `match=` contains metacharacters but is neither escaped nor raw",
+        "name": "pytest-raises-ambiguous-pattern",
+        "noqa_row": 48,
+        "severity": "error",
+        "url": "https://docs.astral.sh/ruff/rules/pytest-raises-ambiguous-pattern"
+      },
+      {
+        "cell": null,
+        "code": "RUF043",
+        "end_location": {
+          "column": 65,
+          "row": 55
+        },
+        "filename": "C:\\Users\\NSDAA\\CRYPTO\\tests\\unit\\domain\\test_funding_history.py",
+        "fix": null,
+        "location": {
+          "column": 42,
+          "row": 55
+        },
+        "message": "Pattern passed to `match=` contains metacharacters but is neither escaped nor raw",
+        "name": "pytest-raises-ambiguous-pattern",
+        "noqa_row": 55,
+        "severity": "error",
+        "url": "https://docs.astral.sh/ruff/rules/pytest-raises-ambiguous-pattern"
+      },
+      {
+        "cell": null,
+        "code": "RUF043",
+        "end_location": {
+          "column": 67,
+          "row": 76
+        },
+        "filename": "C:\\Users\\NSDAA\\CRYPTO\\tests\\unit\\domain\\test_funding_history.py",
+        "fix": null,
+        "location": {
+          "column": 42,
+          "row": 76
+        },
+        "message": "Pattern passed to `match=` contains metacharacters but is neither escaped nor raw",
+        "name": "pytest-raises-ambiguous-pattern",
+        "noqa_row": 76,
+        "severity": "error",
+        "url": "https://docs.astral.sh/ruff/rules/pytest-raises-ambiguous-pattern"
+      },
+      {
+        "cell": null,
+        "code": "RUF043",
+        "end_location": {
+          "column": 67,
+          "row": 78
+        },
+        "filename": "C:\\Users\\NSDAA\\CRYPTO\\tests\\unit\\domain\\test_funding_history.py",
+        "fix": null,
+        "location": {
+          "column": 42,
+          "row": 78
+        },
+        "message": "Pattern passed to `match=` contains metacharacters but is neither escaped nor raw",
+        "name": "pytest-raises-ambiguous-pattern",
+        "noqa_row": 78,
+        "severity": "error",
+        "url": "https://docs.astral.sh/ruff/rules/pytest-raises-ambiguous-pattern"
+      },
+      {
+        "cell": null,
+        "code": "RUF043",
+        "end_location": {
+          "column": 67,
+          "row": 107
+        },
+        "filename": "C:\\Users\\NSDAA\\CRYPTO\\tests\\unit\\domain\\test_funding_history.py",
+        "fix": null,
+        "location": {
+          "column": 42,
+          "row": 107
+        },
+        "message": "Pattern passed to `match=` contains metacharacters but is neither escaped nor raw",
+        "name": "pytest-raises-ambiguous-pattern",
+        "noqa_row": 107,
+        "severity": "error",
+        "url": "https://docs.astral.sh/ruff/rules/pytest-raises-ambiguous-pattern"
+      },
+      {
+        "cell": null,
+        "code": "FURB157",
+        "end_location": {
+          "column": 47,
+          "row": 117
+        },
+        "filename": "C:\\Users\\NSDAA\\CRYPTO\\tests\\unit\\domain\\test_funding_history.py",
+        "fix": {
+          "applicability": "safe",
+          "edits": [
+            {
+              "content": "0",
+              "end_location": {
+                "column": 47,
+                "row": 117
+              },
+              "location": {
+                "column": 44,
+                "row": 117
+              }
+            }
+          ],
+          "message": "Replace with `0`"
+        },
+        "location": {
+          "column": 44,
+          "row": 117
+        },
+        "message": "Verbose expression in `Decimal` constructor",
+        "name": "verbose-decimal-constructor",
+        "noqa_row": 117,
+        "severity": "error",
+        "url": "https://docs.astral.sh/ruff/rules/verbose-decimal-constructor"
+      },
+      {
+        "cell": null,
+        "code": "RUF043",
+        "end_location": {
+          "column": 67,
+          "row": 124
+        },
+        "filename": "C:\\Users\\NSDAA\\CRYPTO\\tests\\unit\\domain\\test_funding_history.py",
+        "fix": null,
+        "location": {
+          "column": 42,
+          "row": 124
+        },
+        "message": "Pattern passed to `match=` contains metacharacters but is neither escaped nor raw",
+        "name": "pytest-raises-ambiguous-pattern",
+        "noqa_row": 124,
+        "severity": "error",
+        "url": "https://docs.astral.sh/ruff/rules/pytest-raises-ambiguous-pattern"
+      },
+      {
+        "cell": null,
+        "code": "RUF043",
+        "end_location": {
+          "column": 64,
+          "row": 155
+        },
+        "filename": "C:\\Users\\NSDAA\\CRYPTO\\tests\\unit\\domain\\test_funding_history.py",
+        "fix": null,
+        "location": {
+          "column": 42,
+          "row": 155
+        },
+        "message": "Pattern passed to `match=` contains metacharacters but is neither escaped nor raw",
+        "name": "pytest-raises-ambiguous-pattern",
+        "noqa_row": 155,
+        "severity": "error",
+        "url": "https://docs.astral.sh/ruff/rules/pytest-raises-ambiguous-pattern"
+      },
+      {
+        "cell": null,
+        "code": "SLOT000",
+        "end_location": {
+          "column": 15,
+          "row": 178
+        },
+        "filename": "C:\\Users\\NSDAA\\CRYPTO\\tests\\unit\\domain\\test_funding_history.py",
+        "fix": null,
+        "location": {
+          "column": 11,
+          "row": 178
+        },
+        "message": "Subclasses of `str` should define `__slots__`",
+        "name": "no-slots-in-str-subclass",
+        "noqa_row": 178,
+        "severity": "error",
+        "url": "https://docs.astral.sh/ruff/rules/no-slots-in-str-subclass"
+      },
+      {
+        "cell": null,
+        "code": "SLOT001",
+        "end_location": {
+          "column": 15,
+          "row": 197
+        },
+        "filename": "C:\\Users\\NSDAA\\CRYPTO\\tests\\unit\\domain\\test_funding_history.py",
+        "fix": null,
+        "location": {
+          "column": 11,
+          "row": 197
+        },
+        "message": "Subclasses of `tuple` should define `__slots__`",
+        "name": "no-slots-in-tuple-subclass",
+        "noqa_row": 197,
+        "severity": "error",
+        "url": "https://docs.astral.sh/ruff/rules/no-slots-in-tuple-subclass"
+      },
+      {
+        "cell": null,
+        "code": "PT011",
+        "end_location": {
+          "column": 38,
+          "row": 213
+        },
+        "filename": "C:\\Users\\NSDAA\\CRYPTO\\tests\\unit\\domain\\test_funding_history.py",
+        "fix": null,
+        "location": {
+          "column": 28,
+          "row": 213
+        },
+        "message": "`pytest.raises(ValueError)` is too broad, set the `match` parameter or use a more specific exception",
+        "name": "pytest-raises-too-broad",
+        "noqa_row": 213,
+        "severity": "error",
+        "url": "https://docs.astral.sh/ruff/rules/pytest-raises-too-broad"
+      },
+      {
+        "cell": null,
+        "code": "PT011",
+        "end_location": {
+          "column": 38,
+          "row": 216
+        },
+        "filename": "C:\\Users\\NSDAA\\CRYPTO\\tests\\unit\\domain\\test_funding_history.py",
+        "fix": null,
+        "location": {
+          "column": 28,
+          "row": 216
+        },
+        "message": "`pytest.raises(ValueError)` is too broad, set the `match` parameter or use a more specific exception",
+        "name": "pytest-raises-too-broad",
+        "noqa_row": 216,
+        "severity": "error",
+        "url": "https://docs.astral.sh/ruff/rules/pytest-raises-too-broad"
+      }
+    ]
+  }
+]

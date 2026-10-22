@@ -69,7 +69,7 @@ def test_conflicting_preseed_never_invokes_functions(position: int) -> None:
     assert read() is retained
 
 
-@pytest.mark.parametrize("position", [1, 2, 3])
+@pytest.mark.parametrize("position", [0, 1, 2, 3])
 def test_nonfunction_metadata_refuses_without_call_protocol(position: int) -> None:
     bind, read = _make_native_quality_operation_binding()
     called: list[object] = []
@@ -135,6 +135,38 @@ def test_lower_native_dispatch_refuses_changed_class_before_donor(
         raise AssertionError("changed original class must not dispatch")
 
     monkeypatch.setattr(bridge.BinanceMarketSource, method, donor)
+    with pytest.raises(NativeQualityUnavailableError, match="original native bridge required"):
+        world.hub._publisher._produce_native_quality(world.source)
+    assert (
+        controller._native_completion_lease(
+            world.source,
+            cast("_ProducerInvocation", object()),
+            cast("_ProducerCompletion", object()),
+            object(),
+            _originals(),
+        )
+        is None
+    )
+    assert called == []
+    assert world.repository._capture_root() is before
+
+
+@pytest.mark.parametrize("method", ["_run_native_quality", "_validate_native_quality_update"])
+def test_lower_native_dispatch_refuses_descriptor_without_get(
+    method: str,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    world = prior._world(history=False)
+    assert type(world.source.produce_native_quality()) is NativeQualityPassPublication
+    before = world.repository._capture_root()
+    called: list[object] = []
+
+    class DonorDescriptor:
+        def __get__(self, instance: object, owner: type[object] | None = None) -> object:
+            called.append((instance, owner))
+            raise AssertionError("changed class descriptor must not be resolved")
+
+    monkeypatch.setattr(bridge.BinanceMarketSource, method, DonorDescriptor())
     with pytest.raises(NativeQualityUnavailableError, match="original native bridge required"):
         world.hub._publisher._produce_native_quality(world.source)
     assert (

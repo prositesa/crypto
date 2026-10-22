@@ -1,0 +1,37 @@
+[
+  {
+    "cell": null,
+    "code": "SIM401",
+    "end_location": {
+      "column": 63,
+      "row": 637
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\adapters\\binance\\parse_market_rest.py",
+    "fix": {
+      "applicability": "unsafe",
+      "edits": [
+        {
+          "content": "row.get(\"rateType\", None)",
+          "end_location": {
+            "column": 63,
+            "row": 637
+          },
+          "location": {
+            "column": 17,
+            "row": 637
+          }
+        }
+      ],
+      "message": "Replace with `row.get(\"rateType\", None)`"
+    },
+    "location": {
+      "column": 17,
+      "row": 637
+    },
+    "message": "Use `row.get(\"rateType\", None)` instead of an `if` block",
+    "name": "if-else-block-instead-of-dict-get",
+    "noqa_row": 637,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/if-else-block-instead-of-dict-get"
+  }
+]

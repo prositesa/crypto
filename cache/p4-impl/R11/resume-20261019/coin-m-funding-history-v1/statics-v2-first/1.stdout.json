@@ -1,0 +1,37 @@
+[
+  {
+    "cell": null,
+    "code": "RUF022",
+    "end_location": {
+      "column": 2,
+      "row": 358
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\adapters\\binance\\market_endpoints.py",
+    "fix": {
+      "applicability": "safe",
+      "edits": [
+        {
+          "content": "[\n    \"COIN_M_BOOK_TICKER\",\n    \"COIN_M_EXCHANGE_INFO\",\n    \"COIN_M_FUNDING_HISTORY\",\n    \"COIN_M_PREMIUM_INDEX\",\n    \"DEPTH_LIMITS\",\n    \"DEPTH_ROWS\",\n    \"DEPTH_WEIGHTS\",\n    \"DEPTH_WEIGHT_BY_LIMIT\",\n    \"END_TIME_PARAM\",\n    \"INTERVAL_PARAM\",\n    \"KLINES_ROWS\",\n    \"KLINE_MAX_LIMIT\",\n    \"KLINE_WEIGHTS\",\n    \"LIMIT_PARAM\",\n    \"MARKET_ENDPOINTS\",\n    \"MARKET_PATHS\",\n    \"PREMIUM_INDEX\",\n    \"START_TIME_PARAM\",\n    \"SYMBOL_PARAM\",\n    \"TRADING_SCHEDULE\",\n    \"book_ticker_endpoint\",\n    \"depth_endpoint\",\n    \"depth_weight\",\n    \"exchange_info_endpoint\",\n    \"klines_endpoint\",\n    \"premium_index_endpoint\",\n]",
+          "end_location": {
+            "column": 2,
+            "row": 358
+          },
+          "location": {
+            "column": 11,
+            "row": 331
+          }
+        }
+      ],
+      "message": "Apply an isort-style sorting to `__all__`"
+    },
+    "location": {
+      "column": 11,
+      "row": 331
+    },
+    "message": "`__all__` is not sorted",
+    "name": "unsorted-dunder-all",
+    "noqa_row": 331,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/unsorted-dunder-all"
+  }
+]

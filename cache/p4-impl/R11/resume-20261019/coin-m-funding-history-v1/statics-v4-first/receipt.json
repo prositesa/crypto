@@ -1,0 +1,101 @@
+[
+  {
+    "path": "src/trader/adapters/binance/market_client.py",
+    "preformat_sha256": "04a858eda3a8d911e10483cb6cb0a695cbbd99e9c535333f31d3684de339fb66",
+    "sha256": "04a858eda3a8d911e10483cb6cb0a695cbbd99e9c535333f31d3684de339fb66",
+    "exit": 0,
+    "problems": []
+  },
+  {
+    "path": "src/trader/adapters/binance/market_endpoints.py",
+    "preformat_sha256": "e612b9164a8121b0c7023ed0f2002371c7dddeb9a72d36664a8778c76e4c582c",
+    "sha256": "e612b9164a8121b0c7023ed0f2002371c7dddeb9a72d36664a8778c76e4c582c",
+    "exit": 0,
+    "problems": []
+  },
+  {
+    "path": "src/trader/adapters/binance/parse_market_rest.py",
+    "preformat_sha256": "0561c549535f73b1ce2ccd83f439fdeb68f0f404c7074f4e9737e53279a01bb2",
+    "sha256": "0561c549535f73b1ce2ccd83f439fdeb68f0f404c7074f4e9737e53279a01bb2",
+    "exit": 0,
+    "problems": []
+  },
+  {
+    "path": "src/trader_domain/funding_history.py",
+    "preformat_sha256": "44fc38aa3cae333aa7662d15b52f1e88d01b277aa1dfc979c54e1d44bc1b045c",
+    "sha256": "44fc38aa3cae333aa7662d15b52f1e88d01b277aa1dfc979c54e1d44bc1b045c",
+    "exit": 0,
+    "problems": []
+  },
+  {
+    "path": "tests/unit/binance_market/test_coin_m_funding_history.py",
+    "preformat_sha256": "f879dbcc49a3a9b8f0d555ff52a769221c033d132d5e368bcc08217110de6865",
+    "sha256": "f879dbcc49a3a9b8f0d555ff52a769221c033d132d5e368bcc08217110de6865",
+    "exit": 0,
+    "problems": []
+  },
+  {
+    "path": "tests/unit/binance_market/test_market_client.py",
+    "preformat_sha256": "a932a9121366a754b290027c25686d3dbf0c6cfc20ad17c6a2684c6cf4a6f3ac",
+    "sha256": "a932a9121366a754b290027c25686d3dbf0c6cfc20ad17c6a2684c6cf4a6f3ac",
+    "exit": 0,
+    "problems": []
+  },
+  {
+    "path": "tests/unit/binance_market/test_market_endpoints.py",
+    "preformat_sha256": "c972290b45706f0e66f45d298799c35373b14294b8ae3f730709cb4fab14ae9c",
+    "sha256": "c972290b45706f0e66f45d298799c35373b14294b8ae3f730709cb4fab14ae9c",
+    "exit": 0,
+    "problems": []
+  },
+  {
+    "path": "tests/unit/binance_read/test_scope_law.py",
+    "preformat_sha256": "d62509a5851efaff4d700c64fe55a5bcff9737a086feed23bc3e35ac4bf40a5f",
+    "sha256": "d62509a5851efaff4d700c64fe55a5bcff9737a086feed23bc3e35ac4bf40a5f",
+    "exit": 0,
+    "problems": []
+  },
+  {
+    "path": "tests/unit/domain/test_funding_history.py",
+    "preformat_sha256": "e00e745a13b3af159ea52956e5205cc763e7cafbbd70608d825a32cb3f1a2e61",
+    "sha256": "e00e745a13b3af159ea52956e5205cc763e7cafbbd70608d825a32cb3f1a2e61",
+    "exit": 1,
+    "problems": [
+      {
+        "cell": null,
+        "code": "FURB157",
+        "end_location": {
+          "column": 47,
+          "row": 117
+        },
+        "filename": "C:\\Users\\NSDAA\\CRYPTO\\tests\\unit\\domain\\test_funding_history.py",
+        "fix": {
+          "applicability": "safe",
+          "edits": [
+            {
+              "content": "0",
+              "end_location": {
+                "column": 47,
+                "row": 117
+              },
+              "location": {
+                "column": 44,
+                "row": 117
+              }
+            }
+          ],
+          "message": "Replace with `0`"
+        },
+        "location": {
+          "column": 44,
+          "row": 117
+        },
+        "message": "Verbose expression in `Decimal` constructor",
+        "name": "verbose-decimal-constructor",
+        "noqa_row": 117,
+        "severity": "error",
+        "url": "https://docs.astral.sh/ruff/rules/verbose-decimal-constructor"
+      }
+    ]
+  }
+]

@@ -1,0 +1,8 @@
+{
+  "issue": "Initial helper treated every local named index as a caller input; open_index_file uses index as an output/intermediate and clears it toNone, exactly as grant requires.",
+  "fix": "For every sensitive parameter-name present in ownframe require identityNone; absent also safe. All remaining ownheld refs still requiredNone. This preserves rejection of any retained caller/model/blob/Secret reference.",
+  "source_changed": false,
+  "whole_remaining_test_module_AST_exact": true,
+  "preserved_red": "runs/run0005 A/B133 and test/source snapshots",
+  "new_tests_or_relaxed_source_policy": false
+}

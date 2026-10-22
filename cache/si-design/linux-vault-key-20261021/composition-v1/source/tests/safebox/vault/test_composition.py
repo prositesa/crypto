@@ -96,7 +96,7 @@ def assert_private(error: BaseException) -> None:
         if frame.f_code.co_filename == subject.__file__:
             own.append(frame.f_code.co_name)
             local = frame.f_locals
-            assert not set(local) & {
+            for parameter in {
                 "subkeys",
                 "data",
                 "candidates",
@@ -112,7 +112,8 @@ def assert_private(error: BaseException) -> None:
                 "updated_utc_ns",
                 "record",
                 "error",
-            }
+            } & set(local):
+                assert local[parameter] is None
             for held in {
                 "result",
                 "held_keys",

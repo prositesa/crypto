@@ -12,8 +12,8 @@ the subject ``global``, the global aggregate, and then each symbol again with th
 (its floor, its codes, its entry gate).
 
 Owner document: MARKET_INTELLIGENCE.md section 11 (MI-Q01 to MI-Q09 and rules MD-01 to MD-54);
-    master-prompt.md M§55 (stale market data, invalid price, missing order book and abnormal
-    latency mean no trade) and M§66 (never assume what happened while disconnected); the Phase 3
+    master-prompt.md Mآ§55 (stale market data, invalid price, missing order book and abnormal
+    latency mean no trade) and Mآ§66 (never assume what happened while disconnected); the Phase 3
     design of 2026-10-10 (decisions D9 to D18, task T13 and the user's amendment of the same day).
 Filled in: Phase 3 (AR-P-03), READ SIDE ONLY.
 
@@ -307,6 +307,7 @@ class VerdictPublisher:
         self._seen: set[tuple[str, InputKind]] = set()
         self._last_global: tuple[GlobalState, bool] | None = None
         self._passes = 0
+        self._native_quality_candidate = None
 
     @property
     def passes(self) -> int:
@@ -386,6 +387,13 @@ class VerdictPublisher:
         return tuple(self._show(subject, verdict, now) for verdict in verdicts)
 
     # -- the pass -----------------------------------------------------------------------------
+
+    def _produce_native_quality(self, bridge):
+        from trader.admin.ctl.market_source import BinanceMarketSource, _NQ_RUN
+        from trader_domain.quality_publication import NativeQualityUnavailable
+        if type(bridge) is not BinanceMarketSource:
+            raise NativeQualityUnavailable("original native bridge required")
+        return _NQ_RUN(bridge, self)
 
     def run_pass(self) -> PassResult:
         """Evaluate every symbol and the feed, store the verdicts, return what changed."""
@@ -696,3 +704,164 @@ class ResumeTracker:
         if since is not None and repaired_since(since):
             self._since = None
         return self._since is not None
+
+
+class _NativeFrozenPorts:
+    """Pure adapters over the already frozen graph, never a source backend."""
+
+    def __init__(self, raw: object) -> None:
+        from trader_domain.quality_publication import _NativeQualityRaw  # noqa: PLC0415
+        from trader_domain.market_quality import (  # noqa: PLC0415
+            ActivityRate, LatencyTracker, SampleWindow,
+        )
+        from collections import deque  # noqa: PLC0415
+        if type(raw) is not _NativeQualityRaw:
+            raise TypeError("exact native raw quality is required")
+        self.raw = raw
+        self.rows = {item.snapshot.record.symbol: item for item in raw.symbols}
+        self.resume = ResumeTracker()
+        self.latency = LatencyTracker(raw.lag_window.span_ns, raw.lag_baseline_ns)
+        self.latency._window = SampleWindow(raw.lag_window.span_ns, raw.lag_window.maximum)
+        self.latency._window._samples = deque(raw.lag_window.samples)
+        self.latency._points = deque(raw.lag_baseline_points)
+        self.loop = SampleWindow(raw.loop_window.span_ns, raw.loop_window.maximum)
+        self.loop._samples = deque(raw.loop_window.samples)
+        self.rtt = RestRttWindow()
+        self.rtt._hosts = {host: deque(samples) for host, samples in raw.rtt}
+        self.activity = {}
+        for item in raw.symbols:
+            tau, weight, last = item.activity
+            activity = ActivityRate(raw.policy.activity_window_s)
+            activity._tau_ns, activity._weight, activity._last_ns = tau, weight, last
+            self.activity[item.snapshot.record.symbol] = activity
+
+    def admission(self, record: object, now: int) -> Admission:
+        from trader_domain.market_quality import evaluate_admission  # noqa: PLC0415
+        item = self.rows[record.symbol]
+        fetched = item.listing_fetched_mono_ns
+        age = None if fetched is None else max(0, now - fetched)
+        return evaluate_admission(record, listing_age_ns=age,
+                                  listing_max_age_ns=self.raw.listing_max_age_ns)
+
+    def links(self, symbol: str) -> object:
+        from trader.marketdata.state import SymbolLinks  # noqa: PLC0415
+        item = self.rows[symbol]
+        return SymbolLinks(top=item.top_link, mark=item.mark_link, book=item.depth_link)
+
+    def tracked_since_mono_ns(self, symbol: str) -> int | None:
+        return self.rows[symbol].tracked_since_ns
+
+    def activity_rate(self, symbol: str, now: int) -> float:
+        return self.activity[symbol].rate_per_s(now)
+
+    def proofs(self, symbol: str) -> tuple[RestProof, ...]:
+        return self.rows[symbol].proofs
+
+    def link_of(self, symbol: str) -> str | None:
+        return self.rows[symbol].depth_link
+
+    def facts(self, symbol: str, now: int) -> BookFacts | None:
+        item = self.rows[symbol]
+        facts = item.book
+        if facts is None:
+            return None
+        return replace(facts, resyncs_in_window=sum(t > now - 3600 * NS_PER_S
+                                                   for t in item.resync_times))
+
+    def repaired(self, since: int) -> bool:
+        raw = self.raw
+        if not raw.streaming or not raw.connections:
+            return False
+        if any(facts.phase is not LinkPhase.LIVE or facts.last_frame_mono_ns is None
+               or facts.last_frame_mono_ns < since for _name, facts in raw.connections):
+            return False
+        if any(stamp is None or stamp < since for _venue, stamp in raw.proof_success):
+            return False
+        return all(state in {BookState.SEEDED, BookState.SYNCED} for state in raw.book_states)
+
+    def resume_pending(self, now: int) -> bool:
+        return self.resume.update(self.raw.store_epoch, now, self.repaired)
+
+    def pending_proof(self, venue: ContractVenue, now: int) -> bool:
+        from trader.marketdata.reconcile import EARLY_PROOF_WAIT_NS  # noqa: PLC0415
+        asked = dict(self.raw.asked).get(venue)
+        return asked is not None and now - asked <= EARLY_PROOF_WAIT_NS
+
+
+class _NativeEvaluation:
+    """Private mathematical scratch; never used as a producer or authority."""
+
+    _show = VerdictPublisher._show
+    _show_all = VerdictPublisher._show_all
+    _work_for = VerdictPublisher._work_for
+    _inputs = VerdictPublisher._inputs
+    _top_facts = VerdictPublisher._top_facts
+    _breadth = VerdictPublisher._breadth
+
+
+def _evaluate_native_quality(raw: object, original: object, time: object) -> tuple[object, object]:
+    from trader_domain.quality_publication import (  # noqa: PLC0415
+        NativeQualityPassPublication, NativeQualityTime, _NativeQualityHistory,
+        _NativeQualityRaw, _NativeTrack, _copy_native_history,
+    )
+    from trader_domain.market_quality import _Track  # noqa: PLC0415
+    if type(raw) is not _NativeQualityRaw or type(time) is not NativeQualityTime:
+        raise TypeError("exact native inputs/time required")
+    history = _copy_native_history(original)
+    ports = _NativeFrozenPorts(raw)
+    ports.resume._epoch, ports.resume._since = history.resume_epoch, history.resume_since_ns
+    work = _NativeEvaluation()
+    work._policy, work._book_policy = raw.policy, raw.book_policy
+    work._store = work._tracker = work._books = ports
+    work._proofs = ports.proofs
+    work._ask_proof = ports.pending_proof
+    work._seen = set(history.seen)
+    work._hysteresis = VerdictHysteresis(raw.policy)
+    work._hysteresis.backward_steps = history.backward_steps
+    for subject, kind, track in history.tracks:
+        work._hysteresis._tracks[subject, kind] = _Track(
+            track.effective, track.last_ns, track.pending_since_ns, track.clearing_since_ns,
+            track.clearing_worst, track.long_clear, track.transitions,
+        )
+    now = time.evaluation_mono_ns
+    estimate = time.estimate
+    connections = {name: evaluate_connection(facts, raw.policy, now)
+                   for name, facts in raw.connections}
+    context = _Context(now, connections, evaluate_connection(_MISSING_LINK, raw.policy, now),
+                       estimate, None, 0, time.observation_utc_ns)
+    provisional = {}
+    items = []
+    for row in raw.symbols:
+        item = work._work_for(row.snapshot, context, frozenset(raw.watched), None)
+        items.append(item)
+        provisional[row.snapshot.record.symbol] = aggregate_symbol(
+            row.snapshot.record, item.admission, item.inputs, item.requirements, None, now)
+    shown = work._show_all(GLOBAL_SUBJECT, (
+        evaluate_latency(ports.latency.stats(now), raw.lag_uncertainty_ms, raw.policy),
+        evaluate_rest_rtt(ports.rtt, raw.policy, now),
+        evaluate_loop_lag(ports.loop.stats(now), raw.policy),
+        evaluate_reconnects(tuple(stamp for stamp in raw.reconnects
+                                  if stamp > now - 3600 * NS_PER_S), raw.policy, now),
+        evaluate_resume(resync_pending=ports.resume_pending(now), estimator=estimate,
+                        step_detected=False),
+        work._breadth(tuple(provisional.values())),
+    ), now)
+    connection_rows = tuple(ConnectionVerdict(connection_id=name, verdict=work._show(LINK_SUBJECT_PREFIX + name, v, now))
+                            for name, v in connections.items())
+    global_verdict = aggregate_global(shown, connection_rows, estimate.state, now)
+    rows = tuple(QualityPassRow(
+        snapshot=item.snapshot, admission=item.admission, requirements=item.requirements,
+        inputs=item.inputs, provisional=provisional[item.snapshot.record.symbol],
+        final=aggregate_symbol(item.snapshot.record, item.admission, item.inputs,
+                               item.requirements, global_verdict, now),
+    ) for item in items)
+    after = _NativeQualityHistory(
+        tuple((subject, kind, _NativeTrack(
+            track.effective, track.last_ns, track.pending_since_ns, track.clearing_since_ns,
+            track.clearing_worst, track.long_clear, track.transitions))
+            for (subject, kind), track in sorted(work._hysteresis._tracks.items())),
+        tuple(sorted(work._seen)), work._hysteresis.backward_steps,
+        ports.resume._epoch, ports.resume._since,
+        tuple(row.snapshot.record.symbol for row in raw.symbols),
+    )
+    return NativeQualityPassPublication(time, rows, global_verdict), _copy_native_history(after)

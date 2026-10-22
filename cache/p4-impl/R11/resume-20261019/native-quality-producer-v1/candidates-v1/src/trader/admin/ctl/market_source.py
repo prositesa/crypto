@@ -37,7 +37,7 @@ from trader.risk.paper_config import (
 from trader.risk.stage_a import _decision_rows, _series
 from trader.risk.virtual_account import _OwnedVirtual
 from trader_domain.candles import TIMEFRAMES, Timeframe, parse_timeframe
-from trader_domain.clock import NS_PER_MS, ClockBracketRead, ClockOffsetState, SystemClock
+from trader_domain.clock import NS_PER_S, NS_PER_MS, ClockBracketRead, ClockOffsetState, SystemClock
 from trader_domain.clock_plan import (
     ClockDependency,
     ClockMismatch,
@@ -48,7 +48,7 @@ from trader_domain.clock_plan import (
 from trader_domain.coin_map import CoinListing, CoinMap, CoinMapPolicy, MatchState, build_coin_map
 from trader_domain.contract_family import ContractRecord, ContractVenue
 from trader_domain.market_models import DataSource
-from trader_domain.market_quality import LinkPhase
+from trader_domain.market_quality import LinkPhase, QualityPolicy, BookPolicy
 from trader_domain.market_source import (
     MarketControlKind,
     MarketQualityPass,
@@ -76,6 +76,8 @@ from trader_domain.market_source import (
     _MarketUpdate,
     _ProducerInvocation,
     _QualityUpdate,
+    _NativeQualityUpdate,
+    _copy_market_value,
     _RiskListingUpdate,
     _ScheduleUpdate,
     _SeriesBindingUpdate,
@@ -86,7 +88,7 @@ from trader_domain.market_source import (
 )
 from trader_domain.order_book import BookState
 from trader_domain.paper_config import PaperRiskSelection, _same_risk_native
-from trader_domain.quality_publication import copy_quality_pass
+from trader_domain.quality_publication import (copy_quality_pass, copy_native_quality_pass, _copy_native_history, NativeQualityTime, NativeQualityUnavailable)
 from trader_domain.risk_evaluate import derive_inputs
 from trader_domain.risk_inputs import (
     CoinMappingFacts,
@@ -180,6 +182,7 @@ _CALLSITES = MappingProxyType(
             "pass",
             False,
         ),
+        "VerdictPublisher._produce_native_quality": (VerdictPublisher, _SourceFamily.QUALITY, "native_pass", True),
         "VerdictPublisher.reset": (VerdictPublisher, _SourceFamily.QUALITY, "pass", False),
         "VerdictPublisher.forget": (VerdictPublisher, _SourceFamily.QUALITY, "pass", False),
         "MarketHub.set_candle_source": (MarketHub, _SourceFamily.CANDLE_BINDING, "source", True),
@@ -250,6 +253,7 @@ def _scope_valid(shape: str, key: tuple[str, ...]) -> bool:
         "session": len(key) == 1,
         "symbol_frames": pair and key[1] == "*",
         "listing": pair and key[0] == "LISTING_READ" and key[1] in venues,
+        "native_pass": key == ("NATIVE_PASS",),
         "host": pair and key[0] in venues and key[1] == "*",
         "proof": pair and key[0] in venues and key[1] != "*",
         "series": pair and key[1] in {tf.value for tf in TIMEFRAMES},
@@ -755,7 +759,7 @@ class BinanceMarketSource:
         self._invocations.append(invocation)
         self._controls[id(invocation)] = control
         if control is not None:
-            expected = self._controller._close(self, invocation.family, invocation.key, control)  # noqa: SLF001 - fixed native producer/controller private protocol
+            expected = self._controller._close(self, invocation.family, invocation.key, control, native_history_block=invocation.callsite in {"VerdictPublisher.reset", "VerdictPublisher.forget"})  # noqa: SLF001 - fixed native producer/controller private protocol
             if invocation.family is _SourceFamily.RISK_LISTING:
                 self._check_risk_client()
             return expected
@@ -955,6 +959,8 @@ class BinanceMarketSource:
         if not self._ready:
             return MarketSourcePublishStatus.STALE
         self._registered(invocation)
+        if invocation.callsite == "VerdictPublisher._produce_native_quality":
+            return self._complete_native_quality(invocation)
         if invocation.family is _SourceFamily.RISK_LISTING:
             return self._complete_risk_listing(invocation)
         updates = self._updates(invocation)
@@ -1016,6 +1022,199 @@ class BinanceMarketSource:
         if invocation is None:
             raise RuntimeError("only the actual Store can begin native quality publication")
         return _NativeQualityPass(self, invocation)
+
+    def produce_native_quality(self):
+        """Produce one historical native pass; no session routing or proof request."""
+        self._check_links(self._hub_required())
+        if any(vars(kind).get(name) is not method for kind, name, method in _NQ_METHODS):
+            raise NativeQualityUnavailable("native quality original methods changed")
+        return _NQ_ENTRY(self._hub_required()._publisher, self)
+
+    def capture_native_quality(self):
+        root = self._controller._capture()
+        native = None if root.market is None else root.market.native_quality
+        if native is None or native.last_winner is None:
+            return None
+        return copy_native_quality_pass(native.last_winner.publication)
+
+    def _validate_native_quality_update(self, invocation, update):
+        publisher = self._hub_required()._publisher
+        candidate = _nq_values(publisher, VerdictPublisher).get("_native_quality_candidate")
+        return (
+            invocation.callsite == "VerdictPublisher._produce_native_quality"
+            and invocation.key == ("NATIVE_PASS",)
+            and invocation.family is _SourceFamily.QUALITY
+            and invocation.owner is publisher
+            and invocation.operations is publisher._source_operations
+            and invocation.operations._current(invocation)
+            and type(candidate) is tuple and len(candidate) == 2
+            and candidate[0] is invocation and candidate[1] is update
+        )
+
+    def _complete_native_quality(self, invocation):
+        publisher = self._hub_required()._publisher
+        candidate = _nq_values(publisher, VerdictPublisher).get("_native_quality_candidate")
+        if type(candidate) is not tuple or len(candidate) != 2:
+            return MarketSourcePublishStatus.STALE
+        update = candidate[1]
+        if type(update) is not _NativeQualityUpdate or not _NQ_VALIDATE(self, invocation, update):
+            return MarketSourcePublishStatus.STALE
+        if invocation.operations._stage(invocation, (update,)) is None:
+            return MarketSourcePublishStatus.STALE
+        return self._consume(invocation.operations, invocation.family, invocation.key)
+
+    def _run_native_quality(self, publisher):
+        from trader.marketdata.publisher import _evaluate_native_quality
+        if type(publisher) is not VerdictPublisher or publisher is not self._hub_required()._publisher:
+            raise NativeQualityUnavailable("native publisher differs")
+        if type(self._bundle._clock) is not SystemClock:
+            raise NativeQualityUnavailable("native SystemClock is required")
+        invocation = publisher._source_operations._begin(
+            _SourceFamily.QUALITY, ("NATIVE_PASS",), "VerdictPublisher._produce_native_quality",
+            control=MarketControlKind.QUALITY_CLOSED,
+        )
+        candidate = None
+        try:
+            expected = invocation.expected_root
+            if expected is None or expected.market is None:
+                raise NativeQualityUnavailable("native root unavailable")
+            native = expected.market.native_quality
+            if native is None or native.continuation is None:
+                raise NativeQualityUnavailable("native continuation unavailable")
+            raw = _NQ_CAPTURE(self)
+            history = _copy_native_history(native.continuation)
+            if set(history.symbols) - {row.snapshot.record.symbol for row in raw.symbols}:
+                raise NativeQualityUnavailable("native selective control unsupported")
+            if (self._controller._capture() is not expected
+                    or not invocation.operations._current(invocation)):
+                return None
+            reading = _READ_BRACKET(self._bundle._clock)
+            plan = compile_clock_plan(expected.clock.snapshot, reference=reading,
+                                      dependency=ClockDependency.SELECTED_BRANCH_AND_USABLE_SET)
+            matched = check_clock_plan(plan, reading=reading)
+            if type(matched) is not tuple:
+                raise NativeQualityUnavailable("native clock unavailable")
+            time = NativeQualityTime(plan, *matched[:3])
+            publication, after = _evaluate_native_quality(raw, history, time)
+            update = _NativeQualityUpdate(publication, after, native.continuation)
+            outward = copy_native_quality_pass(publication)
+            candidate = (invocation, update)
+            publisher._native_quality_candidate = candidate
+            result = invocation.operations._complete(invocation)
+            return outward if result is MarketSourcePublishStatus.PUBLISHED else None
+        except BaseException:
+            invocation.operations._abort(invocation)
+            raise
+        finally:
+            if publisher._native_quality_candidate is candidate:
+                publisher._native_quality_candidate = None
+            invocation.operations._end(invocation)
+
+    def _capture_native_quality_raw(self):
+        from collections import deque
+        from trader.marketdata.loopmon import LagMonitor, LoopLagMonitor
+        from trader.marketdata.publisher import UNIVERSE_TOP_LINK, UNIVERSE_MARK_LINK
+        from trader_domain.market_quality import (
+            ActivityRate, BookFacts, ConnectionFacts, LatencyTracker, MAX_LAG_SAMPLES,
+            MAX_REST_HOSTS, REST_RTT_SAMPLES, RestRttWindow, SampleWindow,
+        )
+        from trader_domain.quality_publication import (
+            _NativeQualityRaw, _NativeSymbolRaw, _NativeWindow, _snapshot, _input,
+        )
+        hub = self._hub_required()
+        self._check_links(hub)
+        store = _nq_values(hub._store, MarketStateStore)
+        publisher = _nq_values(hub._publisher, VerdictPublisher)
+        tracker = _nq_values(hub._tracker, UniverseTracker)
+        sync = _nq_values(hub._sync, BookSynchroniser)
+        reconciler = _nq_values(hub._reconciler, Reconciler)
+        snapshots = _nq_dict(store["_snapshots"])
+        metadata = _nq_dict(store["_meta"])
+        fetched = _nq_dict(tracker["_fetched_mono"])
+        policy = _copy_market_value(publisher["_policy"], QualityPolicy)
+        book_policy = _copy_market_value(publisher["_book_policy"], BookPolicy)
+        watched = tuple(hub._tracker.watched)
+        source = hub._candles
+        symbols = []
+        for symbol, original in snapshots.items():
+            snapshot = _snapshot(original)
+            if symbol != snapshot.record.symbol or snapshot.session is not None:
+                raise NativeQualityUnavailable("native UTC/session predicate not adopted")
+            if source is not None and source.series_facts(symbol) is not None:
+                raise NativeQualityUnavailable("native UTC/candle predicate not adopted")
+            meta = metadata[symbol]
+            values = _nq_plain_values(meta)
+            activity = _nq_values(values["activity"], ActivityRate)
+            proofs = hub._reconciler.proofs(symbol)
+            links = hub._store.links(symbol)
+            depth = hub._books.link_of(symbol) if symbol in watched else None
+            entry = hub._sync._active_entry(symbol) if symbol in watched else None
+            book = None if entry is None else entry.reported()
+            facts = None
+            resync = ()
+            if symbol in watched:
+                facts = BookFacts(
+                    state=BookState.EMPTY if book is None else book.state,
+                    last_verified_mono_ns=None if entry is None else entry.verified_ns,
+                    top_mismatch_streak=0 if entry is None or entry.topcheck is None
+                    else entry.topcheck.streak, resyncs_in_window=0,
+                )
+                resync_values = _nq_plain_values(sync["_resync"])
+                window = _nq_dict(resync_values["_windows"]).get(symbol)
+                if window is not None:
+                    if type(window) is not deque or len(window) > resync_values["_settings"].max_per_hour:
+                        raise NativeQualityUnavailable("native resync bound differs")
+                    resync = _nq_ints(window)
+            symbols.append(_NativeSymbolRaw(
+                snapshot, UNIVERSE_TOP_LINK if links is None or links.top is None else links.top,
+                UNIVERSE_MARK_LINK if links is None or links.mark is None else links.mark,
+                depth, facts, resync, values["tracked_since_ns"],
+                (activity["_tau_ns"], activity["_weight"], activity["_last_ns"]),
+                tuple(proofs), fetched.get(snapshot.record.venue),
+            ))
+        links = tuple(hub._supervisor.link_facts().items())
+        for name, facts in links:
+            if type(name) is not str or type(facts) is not ConnectionFacts:
+                raise NativeQualityUnavailable("native connection shape differs")
+        lag = _nq_values(hub._lag, LagMonitor)
+        latency = _nq_values(lag["_tracker"], LatencyTracker)
+        loop = _nq_values(hub._loop_lag, LoopLagMonitor)
+        def frozen_window(value):
+            values = _nq_values(value, SampleWindow)
+            maximum = values["_max_samples"]
+            if type(maximum) is not int or not 0 < maximum <= MAX_LAG_SAMPLES:
+                raise NativeQualityUnavailable("native window bound differs")
+            return _NativeWindow(values["_window_ns"], maximum,
+                                 _nq_samples(values["_samples"], maximum))
+        points = latency["_points"]
+        if type(points) is not deque or points.maxlen != latency["_baseline_ns"] // NS_PER_S + 2:
+            raise NativeQualityUnavailable("native baseline bound differs")
+        rtt = _nq_values(hub._publisher._rtt, RestRttWindow)
+        hosts = _nq_dict(rtt["_hosts"])
+        if len(hosts) > MAX_REST_HOSTS:
+            raise NativeQualityUnavailable("native RTT host bound differs")
+        rtts = tuple((host, _nq_samples(samples, REST_RTT_SAMPLES))
+                     for host, samples in hosts.items())
+        runners = _nq_dict(_nq_values(hub._supervisor, ConnectionSupervisor)["_runners"])
+        reconnects = []
+        for runner in runners.values():
+            policy_values = _nq_plain_values(_nq_plain_values(runner)["policy"])
+            times = policy_values["_reconnects"]
+            if type(times) is not deque or times.maxlen != 512:
+                raise NativeQualityUnavailable("native reconnect bound differs")
+            reconnects.extend(_nq_ints(times))
+        asked = _nq_dict(reconciler["_asked_at"])
+        last_success = _nq_dict(reconciler["_last_success"])
+        listed = tuple(venue for venue in fetched if hub._tracker.listing(venue) is not None)
+        return _NativeQualityRaw(
+            policy, book_policy, tuple(symbols), watched, links,
+            hub._tracker.listing_max_age_ns, frozen_window(latency["_window"]),
+            latency["_baseline_ns"], _nq_samples(points, points.maxlen),
+            lag["_uncertainty_ms"], frozen_window(loop["_window"]), rtts,
+            tuple(sorted(reconnects)), store["_epoch"], hub._streaming,
+            tuple((venue, last_success.get(venue)) for venue in listed),
+            tuple(hub._sync.book_states().values()), tuple(asked.items()),
+        )
 
     def close_control(self, kind: MarketControlKind, *, symbols: tuple[str, ...]) -> None:
         if not self._ready:
@@ -1477,3 +1676,101 @@ def collect_native_stage_a(source: "BinanceMarketSource", intent: TradeIntent) -
         raise
     except (AttributeError, KeyError, TypeError, ValueError) as exc:
         raise NativeStageAUnavailable(str(exc)) from exc
+
+
+# Closed native field access uses held C descriptors, never a donated __dict__ getter.
+from collections import deque as _NQDeque
+from math import isfinite as _nq_isfinite
+from trader.marketdata.state import _Meta as _NQMeta
+from trader.marketdata.resync import ResyncPolicy as _NQResync
+from trader.marketdata.supervisor import _LinkRunner as _NQRunner
+from trader.marketdata.link import LinkPolicy as _NQLinkPolicy, ConnectionWatch as _NQWatch
+from trader.marketdata.book_sync import _Entry as _NQEntry, _Build as _NQBuild, _Generation as _NQGeneration, BookTarget as _NQTarget
+from trader.marketdata.session import _Books as _NQBooks
+from trader.marketdata.topcheck import TopCrossCheck as _NQTopCheck
+from trader.marketdata.loopmon import LagMonitor as _NQLag, LoopLagMonitor as _NQLoop
+from trader.marketdata.subscriptions import ConnectionKey as _NQKey
+from trader_domain.order_book import LocalOrderBook as _NQBook
+from trader_domain.market_quality import SampleWindow as _NQWindow, ActivityRate as _NQActivity, RestRttWindow as _NQRtt, LatencyTracker as _NQLatency
+
+_NQ_TYPES = (VerdictPublisher, MarketStateStore, UniverseTracker, BookSynchroniser,
+             Reconciler, ConnectionSupervisor, _NQMeta, _NQResync, _NQRunner,
+             _NQLinkPolicy, _NQWatch, _NQEntry, _NQBuild, _NQGeneration, _NQTarget,
+             _NQBooks, _NQTopCheck, _NQBook, _NQLag, _NQLoop, _NQWindow,
+             _NQActivity, _NQRtt, _NQLatency)
+_NQ_ACCESS = {kind: tuple((name, value) for name, value in vars(kind).items()
+                         if type(value) in (GetSetDescriptorType, MemberDescriptorType))
+              for kind in _NQ_TYPES}
+
+
+def _nq_values(value, kind):
+    if type(value) is not kind or kind not in _NQ_ACCESS:
+        raise NativeQualityUnavailable("native owner shape differs")
+    result = {}
+    for name, descriptor in _NQ_ACCESS[kind]:
+        if vars(kind).get(name) is not descriptor:
+            raise NativeQualityUnavailable("native field descriptor differs")
+        if name == "__dict__":
+            raw = descriptor.__get__(value, kind)
+            if type(raw) is not dict or any(type(key) is not str for key in raw):
+                raise NativeQualityUnavailable("native field keys differ")
+            result.update(raw)
+        elif type(descriptor) is MemberDescriptorType:
+            result[name] = descriptor.__get__(value, kind)
+    return result
+
+
+def _nq_plain_values(value):
+    return _nq_values(value, type(value))
+
+
+def _nq_dict(value):
+    if type(value) is not dict:
+        raise NativeQualityUnavailable("native backing dictionary differs")
+    for key in value:
+        if type(key) not in (str, ContractVenue, _NQKey, tuple):
+            raise NativeQualityUnavailable("native dictionary key differs")
+        if type(key) is tuple and any(type(item) not in (str, int) for item in key):
+            raise NativeQualityUnavailable("native tuple key differs")
+    return value
+
+
+def _nq_int(value, nullable=False):
+    if nullable and value is None:
+        return None
+    if type(value) is not int or value < 0:
+        raise NativeQualityUnavailable("native timestamp/counter differs")
+    return value
+
+
+def _nq_ints(value):
+    return tuple(_nq_int(item) for item in value)
+
+
+def _nq_samples(value, maximum):
+    if (type(value) is not _NQDeque or type(maximum) is not int
+            or maximum <= 0 or len(value) > maximum):
+        raise NativeQualityUnavailable("native sample window differs")
+    rows = []
+    for pair in value:
+        if type(pair) is not tuple or len(pair) != 2:
+            raise NativeQualityUnavailable("native sample pair differs")
+        stamp, number = pair
+        if type(number) is not float or not _nq_isfinite(number):
+            raise NativeQualityUnavailable("native sample number differs")
+        rows.append((_nq_int(stamp), number))
+    return tuple(rows)
+
+
+_NQ_ENTRY = VerdictPublisher._produce_native_quality
+_NQ_RUN = BinanceMarketSource._run_native_quality
+_NQ_CAPTURE = BinanceMarketSource._capture_native_quality_raw
+_NQ_VALIDATE = BinanceMarketSource._validate_native_quality_update
+_NQ_METHODS = tuple((kind, name, vars(kind)[name]) for kind, names in (
+    (BinanceMarketSource, ("produce_native_quality", "_run_native_quality", "_capture_native_quality_raw", "_complete_native_quality", "_validate_native_quality_update")),
+    (VerdictPublisher, ("_produce_native_quality", "_show", "_show_all", "_inputs", "_top_facts", "_work_for", "_breadth")),
+    (UniverseTracker, ("admission", "listing", "watched", "listing_max_age_ns")),
+    (MarketStateStore, ("snapshots", "links", "tracked_since_mono_ns")),
+    (Reconciler, ("proofs",)), (BookSynchroniser, ("_active_entry", "book_states")),
+    (ConnectionSupervisor, ("link_facts",)),
+) for name in names)

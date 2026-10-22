@@ -1,0 +1,98 @@
+
+
+# Closed native field access uses held C descriptors, never a donated __dict__ getter.
+from collections import deque as _NQDeque
+from math import isfinite as _nq_isfinite
+from trader.marketdata.state import _Meta as _NQMeta
+from trader.marketdata.resync import ResyncPolicy as _NQResync
+from trader.marketdata.supervisor import _LinkRunner as _NQRunner
+from trader.marketdata.link import LinkPolicy as _NQLinkPolicy, ConnectionWatch as _NQWatch
+from trader.marketdata.book_sync import _Entry as _NQEntry, _Build as _NQBuild, _Generation as _NQGeneration, BookTarget as _NQTarget
+from trader.marketdata.session import _Books as _NQBooks
+from trader.marketdata.topcheck import TopCrossCheck as _NQTopCheck
+from trader.marketdata.loopmon import LagMonitor as _NQLag, LoopLagMonitor as _NQLoop
+from trader.marketdata.subscriptions import ConnectionKey as _NQKey
+from trader_domain.order_book import LocalOrderBook as _NQBook
+from trader_domain.market_quality import SampleWindow as _NQWindow, ActivityRate as _NQActivity, RestRttWindow as _NQRtt, LatencyTracker as _NQLatency
+
+_NQ_TYPES = (VerdictPublisher, MarketStateStore, UniverseTracker, BookSynchroniser,
+             Reconciler, ConnectionSupervisor, _NQMeta, _NQResync, _NQRunner,
+             _NQLinkPolicy, _NQWatch, _NQEntry, _NQBuild, _NQGeneration, _NQTarget,
+             _NQBooks, _NQTopCheck, _NQBook, _NQLag, _NQLoop, _NQWindow,
+             _NQActivity, _NQRtt, _NQLatency)
+_NQ_ACCESS = {kind: tuple((name, value) for name, value in vars(kind).items()
+                         if type(value) in (GetSetDescriptorType, MemberDescriptorType))
+              for kind in _NQ_TYPES}
+
+
+def _nq_values(value, kind):
+    if type(value) is not kind or kind not in _NQ_ACCESS:
+        raise NativeQualityUnavailable("native owner shape differs")
+    result = {}
+    for name, descriptor in _NQ_ACCESS[kind]:
+        if vars(kind).get(name) is not descriptor:
+            raise NativeQualityUnavailable("native field descriptor differs")
+        if name == "__dict__":
+            raw = descriptor.__get__(value, kind)
+            if type(raw) is not dict or any(type(key) is not str for key in raw):
+                raise NativeQualityUnavailable("native field keys differ")
+            result.update(raw)
+        elif type(descriptor) is MemberDescriptorType:
+            result[name] = descriptor.__get__(value, kind)
+    return result
+
+
+def _nq_plain_values(value):
+    return _nq_values(value, type(value))
+
+
+def _nq_dict(value):
+    if type(value) is not dict:
+        raise NativeQualityUnavailable("native backing dictionary differs")
+    for key in value:
+        if type(key) not in (str, ContractVenue, _NQKey, tuple):
+            raise NativeQualityUnavailable("native dictionary key differs")
+        if type(key) is tuple and any(type(item) not in (str, int) for item in key):
+            raise NativeQualityUnavailable("native tuple key differs")
+    return value
+
+
+def _nq_int(value, nullable=False):
+    if nullable and value is None:
+        return None
+    if type(value) is not int or value < 0:
+        raise NativeQualityUnavailable("native timestamp/counter differs")
+    return value
+
+
+def _nq_ints(value):
+    return tuple(_nq_int(item) for item in value)
+
+
+def _nq_samples(value, maximum):
+    if (type(value) is not _NQDeque or type(maximum) is not int
+            or maximum <= 0 or len(value) > maximum):
+        raise NativeQualityUnavailable("native sample window differs")
+    rows = []
+    for pair in value:
+        if type(pair) is not tuple or len(pair) != 2:
+            raise NativeQualityUnavailable("native sample pair differs")
+        stamp, number = pair
+        if type(number) is not float or not _nq_isfinite(number):
+            raise NativeQualityUnavailable("native sample number differs")
+        rows.append((_nq_int(stamp), number))
+    return tuple(rows)
+
+
+_NQ_ENTRY = VerdictPublisher._produce_native_quality
+_NQ_RUN = BinanceMarketSource._run_native_quality
+_NQ_CAPTURE = BinanceMarketSource._capture_native_quality_raw
+_NQ_VALIDATE = BinanceMarketSource._validate_native_quality_update
+_NQ_METHODS = tuple((kind, name, vars(kind)[name]) for kind, names in (
+    (BinanceMarketSource, ("produce_native_quality", "_run_native_quality", "_capture_native_quality_raw", "_complete_native_quality", "_validate_native_quality_update")),
+    (VerdictPublisher, ("_produce_native_quality", "_show", "_show_all", "_inputs", "_top_facts", "_work_for", "_breadth")),
+    (UniverseTracker, ("admission", "listing", "watched", "listing_max_age_ns")),
+    (MarketStateStore, ("snapshots", "links", "tracked_since_mono_ns")),
+    (Reconciler, ("proofs",)), (BookSynchroniser, ("_active_entry", "book_states")),
+    (ConnectionSupervisor, ("link_facts",)),
+) for name in names)

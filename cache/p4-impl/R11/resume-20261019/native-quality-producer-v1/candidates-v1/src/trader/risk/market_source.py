@@ -36,6 +36,7 @@ from trader_domain.market_source import (
     _MarketUpdate,
     _ProducerCompletion,
     _QualityUpdate,
+    _NativeQualityUpdate,
     _RiskListingUpdate,
     _ScheduleUpdate,
     _SeriesBindingUpdate,
@@ -44,7 +45,7 @@ from trader_domain.market_source import (
     _SourceOperations,
     _WatchUpdate,
 )
-from trader_domain.quality_publication import QualityPassPublication
+from trader_domain.quality_publication import (QualityPassPublication, NativeQualityPassPublication, _NativeQualityHistory, _copy_native_history, copy_native_quality_pass)
 from trader_domain.venues import InstrumentKey, VenueId, require_binance_segment
 
 if TYPE_CHECKING:
@@ -96,10 +97,23 @@ class _FenceIndex:
 
 
 @dataclass(frozen=True, slots=True)
+class _AcceptedNativeQuality:
+    publication: NativeQualityPassPublication
+    history: _NativeQualityHistory
+
+
+@dataclass(frozen=True, slots=True)
+class _NativeQualityState:
+    last_winner: _AcceptedNativeQuality | None
+    continuation: _NativeQualityHistory | None
+
+
+@dataclass(frozen=True, slots=True)
 class _OwnedMarket:
     governing: object
     observations: _MarketRows
     fences: _MarketFence | _FenceIndex | None
+    native_quality: _NativeQualityState | None
 
 
 def _key(row: OwnedInstrument) -> InstrumentKey:
@@ -333,7 +347,7 @@ class OwnedMarketController:
             expected_root.contexts,
             expected_root.records,
             expected_root.clock,
-            _OwnedMarket(object(), rows, None),
+            _OwnedMarket(object(), rows, None, _NativeQualityState(None, _NativeQualityHistory())),
         )
         repository = self._repository
         with repository._publication:  # noqa: SLF001
@@ -352,6 +366,7 @@ class OwnedMarketController:
         family: _SourceFamily,
         key: tuple[str, ...],
         kind: MarketControlKind,
+        *, native_history_block: bool = False,
     ) -> "_Root":
         from trader.risk.memory_store import _Root  # noqa: PLC0415 - same-root type cycle
 
@@ -372,6 +387,7 @@ class OwnedMarketController:
             if market is None:
                 raise RuntimeError("bound native source child disappeared")
             old = market.observations
+            native_scope = family is _SourceFamily.QUALITY and key == ("NATIVE_PASS",)
             # Only fixed field shells and one lineage node are allocated here.
             # No getters, graph work, codecs, projectors or provider callbacks.
             rows = _MarketRows(
@@ -385,7 +401,7 @@ class OwnedMarketController:
                 old.books,
                 old.series,
                 old.watched,
-                None,
+                old.quality if native_scope else None,
                 old.legacy_verdicts,
                 old.legacy_global,
                 old.last_invalidation,
@@ -411,7 +427,10 @@ class OwnedMarketController:
                 )
             # Repeated identical head closure shares its unresolved cause, but
             # still gets a new governing identity and Root, including ABA.
-            closed = _OwnedMarket(object(), rows, fences)
+            native = market.native_quality
+            if native_history_block and native is not None:
+                native = _NativeQualityState(native.last_winner, None)
+            closed = _OwnedMarket(object(), rows, fences, native)
             result = _Root(
                 latest.head,
                 latest.books,
@@ -450,8 +469,23 @@ class OwnedMarketController:
         market = expected_root.market
         if market is None:
             return MarketSourcePublishStatus.STALE
+        native = market.native_quality
+        native_update = next((item for item in delta.updates if type(item) is _NativeQualityUpdate), None)
         rows = market.observations
+        if native_update is not None:
+            from trader.admin.ctl.market_source import BinanceMarketSource, _NQ_VALIDATE
+            if (len(delta.updates) != 1 or type(owner) is not BinanceMarketSource
+                    or vars(BinanceMarketSource).get("_validate_native_quality_update") is not _NQ_VALIDATE
+                    or not _NQ_VALIDATE(owner, invocation, native_update)
+                    or native is None or native.continuation is None
+                    or native_update.predecessor_history is not native.continuation):
+                return MarketSourcePublishStatus.STALE
+            publication = copy_native_quality_pass(native_update.publication)
+            history = _copy_native_history(native_update.post_history)
+            native = _NativeQualityState(_AcceptedNativeQuality(publication, history), history)
         for patch in delta.updates:
+            if type(patch) is _NativeQualityUpdate:
+                continue
             owned = _copy_market_value(patch, type(patch))
             rows = _changed(rows, owned)
         # An ordinary row tick needs no new fence-history node. Only genuine
@@ -480,7 +514,7 @@ class OwnedMarketController:
             expected_root.contexts,
             expected_root.records,
             expected_root.clock,
-            _OwnedMarket(governing, rows, fences),
+            _OwnedMarket(governing, rows, fences, native),
         )
         repository = self._repository
         if invocation.family is _SourceFamily.RISK_LISTING:

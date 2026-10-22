@@ -31,8 +31,9 @@ from trader_domain.brain_calibration_cohort import (
     reduce_original_calibration_records,
 )
 from trader_domain.brain_catalog import ProviderId, Role
-from trader_domain.brain_ids import label_id_of, request_id_of
-from trader_domain.brain_outputs import ForecastV1
+from trader_domain.brain_ensemble import DecisionSource, OutcomeKind
+from trader_domain.brain_ids import decision_id_of, episode_id_of, label_id_of, request_id_of
+from trader_domain.brain_outputs import AbstainReason, DecisionAction, ForecastStatus, ForecastV1
 from trader_domain.brain_pack import EvidencePack, OutcomeClass, SelfReview
 from trader_domain.brain_records import (
     GENESIS_HASH,
@@ -43,14 +44,18 @@ from trader_domain.brain_records import (
     CheckStatus,
     CycleStartedRecord,
     DayAnchorRecord,
+    DecisionMode,
+    DecisionRecord,
     DirectionPart,
     ForecastCall,
     JournalEntry,
     KindCount,
     LabelKind,
     OutcomeLabelRecord,
+    OutcomeView,
     PredictionRecord,
     RecordKind,
+    VoteView,
 )
 from trader_domain.brain_scoring import ScoreCell
 from trader_domain.brain_targets import LabelStatus, VoidReason
@@ -855,3 +860,97 @@ def test_closed_own_error_codes(code: object) -> None:
     error = CohortContractError(cast("str", code))
     assert error.code == "INPUT"
     assert str(error) == "cohort audit refused: INPUT"
+
+
+def test_original_ai_abstain_has_no_probability_or_direction_donation() -> None:
+    pack, records = source_records()
+    row = records[2].model_copy(
+        update={
+            "status": ForecastStatus.ABSTAIN,
+            "abstain_reason": AbstainReason.INSUFFICIENT_DATA,
+            "h1": None,
+            "h4": None,
+            "confidence_pct": None,
+            "regime_view": None,
+            "plan": None,
+        }
+    )
+    result = audit((records[0], records[1], row, records[3]), (pack,))
+    obs = result.observations[0]
+    assert {"AI_ABSTAIN", "TIMING_UNQUALIFIED", "CLI_MAJOR_UNQUALIFIED"} <= set(obs.flags)
+    assert "probability_percentages" not in dict(obs.facts)
+    assert dict(obs.facts)["climatology_counts"] == (200, 300, 220)
+    assert count(result, "prediction_groups", "observations") == 1
+
+
+def test_pending_is_refused_by_original_record_schema_not_invented() -> None:
+    pack, records = source_records()
+    invalid = records[3].model_copy(update={"status": LabelStatus.PENDING})
+    private_refusal(lambda: audit((*records[:3], invalid), (pack,)), "CHAIN")
+
+
+@pytest.mark.parametrize(
+    ("field", "value", "flag"),
+    [
+        ("provider", ProviderId.AGY_CLI, "OTHER_CELL_PROVIDER"),
+        ("model_id", "other-model", "OTHER_CELL_MODEL"),
+        ("role", Role.BULL, "OTHER_CELL_ROLE"),
+        ("target_version", 2, "UNSUPPORTED_TARGET_VERSION"),
+    ],
+)
+def test_other_declared_cell_dimensions_remain_diagnostics(
+    field: str, value: object, flag: str
+) -> None:
+    pack, records = source_records()
+    result = audit(records, (pack,), declared=cell().model_copy(update={field: value}))
+    assert flag in result.observations[0].flags
+    assert "TIMING_UNQUALIFIED" in result.observations[0].flags
+    assert count(result, "prediction_groups", "observations") == 1
+
+
+def test_no_trade_is_decision_metadata_never_calibration_prediction() -> None:
+    pack, records = source_records()
+    episode = episode_id_of(CYCLE, "BTCUSDT")
+    vote = VoteView(
+        role=Role.FINAL,
+        provider=PROVIDER,
+        account_id=ACCOUNT,
+        request_id=request_id_of(episode, Role.FINAL, PROVIDER, 0, round_no=3),
+        stance=None,
+        objection_level=None,
+        structured_sha256="c" * 64,
+    )
+    outcome = OutcomeView(
+        pack_ref=pack.pack_ref,
+        symbol="BTCUSDT",
+        kind=OutcomeKind.DECIDED,
+        action=DecisionAction.NO_TRADE,
+        source=DecisionSource.FINAL,
+        reason=None,
+        final=vote,
+        votes=(),
+        blocking=(),
+        relieved_by=None,
+    )
+    decision = DecisionRecord(
+        at_utc_ns=AT + 10,
+        decision_id=decision_id_of(episode),
+        episode_id=episode,
+        cycle_id=CYCLE,
+        mode=DecisionMode.EARLY,
+        outcome=outcome,
+        outcome_sha256=canonical_sha256(outcome.model_dump(mode="python")),
+    )
+    label = barrier(cast("OutcomeLabelRecord", records[3])).model_copy(
+        update={
+            "subject_id": decision.decision_id,
+            "label_id": label_id_of(decision.decision_id, 3600, 1),
+        }
+    )
+    result = audit((decision, label), (pack,))
+    assert result.observations == ()
+    assert result.call_attempts == ()
+    assert dict(result.markers[0].facts)["recorded_action"] == "NO_TRADE"
+    assert "NON_PREDICTION_LABEL" in result.labels[0].flags
+    assert "ORPHAN_LABEL" not in result.labels[0].flags
+    assert count(result, "raw_lines_by_kind", "DECISION") == 1

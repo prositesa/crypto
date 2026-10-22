@@ -1,0 +1,23 @@
+{
+  "exit": 0,
+  "seconds": 45.23,
+  "freeze_sha256": "dd0a06e89d5a11d5748ef800270633fd350133746cd5169c0f7d51c74a779062",
+  "command": [
+    "C:/Python314/python.exe",
+    "-I",
+    "scripts/linux_gate.py",
+    "pytest",
+    "--label",
+    "R11-NATIVE-QUALITY-ACTUAL77",
+    "--leg",
+    "B",
+    "--",
+    "--tb=line",
+    "tests/unit/ctl/test_native_quality_producer.py",
+    "tests/unit/marketdata/test_native_quality_inputs.py",
+    "tests/architecture/test_tripwires.py::test_no_import_time_side_effect_and_no_mutable_global_in_src"
+  ],
+  "all971_same2_inventory972_hashonly_head_status_exact": true,
+  "raw_audits_required": true,
+  "whole_or_full_R11_acceptance": false
+}

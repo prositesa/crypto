@@ -1,0 +1,77 @@
+{
+  "rows": [
+    {
+      "label": "ruff-check",
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+        "-I",
+        "-B",
+        "-m",
+        "ruff",
+        "check",
+        "--no-cache",
+        "--output-format",
+        "json",
+        "src/trader/admin/ctl/market_source.py",
+        "src/trader/marketdata/publisher.py",
+        "src/trader/risk/market_source.py",
+        "src/trader_domain/market_source.py",
+        "src/trader_domain/quality_publication.py",
+        "tests/unit/ctl/test_native_quality_producer.py",
+        "tests/unit/marketdata/test_native_quality_inputs.py"
+      ],
+      "exit": 0,
+      "stdout_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "label": "ruff-format",
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+        "-I",
+        "-B",
+        "-m",
+        "ruff",
+        "format",
+        "--check",
+        "--no-cache",
+        "src/trader/admin/ctl/market_source.py",
+        "src/trader/marketdata/publisher.py",
+        "src/trader/risk/market_source.py",
+        "src/trader_domain/market_source.py",
+        "src/trader_domain/quality_publication.py",
+        "tests/unit/ctl/test_native_quality_producer.py",
+        "tests/unit/marketdata/test_native_quality_inputs.py"
+      ],
+      "exit": 0,
+      "stdout_sha256": "0321fffcb91606a42c0a19d8c1121d5c544379d663821fce616c71a7bb62f6b5",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "label": "mypy-strict7",
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+        "-I",
+        "-B",
+        "-m",
+        "mypy",
+        "--strict",
+        "--follow-imports=silent",
+        "--cache-dir",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R11\\resume-20261019\\native-quality-producer-v1\\actual-statics-run0001\\cache",
+        "src/trader/admin/ctl/market_source.py",
+        "src/trader/marketdata/publisher.py",
+        "src/trader/risk/market_source.py",
+        "src/trader_domain/market_source.py",
+        "src/trader_domain/quality_publication.py",
+        "tests/unit/ctl/test_native_quality_producer.py",
+        "tests/unit/marketdata/test_native_quality_inputs.py"
+      ],
+      "exit": 0,
+      "stdout_sha256": "e2702f9afc4c0f80ff1e8624f77af7a7d2689ca184512114aae5967a76229ba8",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  ],
+  "adoption_sha256": "63968226ff1681f5cd7c8f340eb8cbd05f1ffba2c22c9e564adba9dfa10f23ec",
+  "all971_same2_inventory972_head_status_exact": true
+}

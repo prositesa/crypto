@@ -1,0 +1,45 @@
+--- actual/tests/architecture/test_tripwires.py
++++ cache/tests/architecture/test_tripwires.py
+@@ -8,7 +8,12 @@
+ 
+ from pathlib import Path
+ 
+-from tests.architecture.rules.clock import CLOCK_MODULE, scan_host_clock
++from tests.architecture.rules.clock import (
++    CLOCK_MODULE,
++    NATIVE_DURATION_MODULE,
++    scan_host_clock,
++    scan_host_clock_with_duration_policy,
++)
+ from tests.architecture.rules.encoding import open_call_count, scan_encodings
+ from tests.architecture.rules.hygiene import scan_import_time_state, scan_suppressions
+ from tests.architecture.rules.money import scan_money_floats
+@@ -102,7 +107,9 @@
+ 
+ 
+ def test_no_host_clock_read_outside_the_clock_module() -> None:
+-    findings = scan_files(scan_host_clock, ALL_CODE, exempt=frozenset({CLOCK_MODULE}))
++    findings = scan_files(
++        scan_host_clock_with_duration_policy, ALL_CODE, exempt=frozenset({CLOCK_MODULE})
++    )
+     assert _render(findings) == []
+ 
+ 
+@@ -403,3 +410,17 @@
+     for path in SRC_CODE:
+         findings += scan_suppressions(path.read_text(encoding="utf-8"), label_of(path))
+     assert _render(findings) == []
++
++
++def test_the_native_safebox_duration_exception_is_present_and_nonvacuous() -> None:
++    """No missing module or broad path exemption can hide this one declared read."""
++    path = PROJECT_ROOT / NATIVE_DURATION_MODULE
++    assert path in ALL_CODE
++    source = path.read_bytes()
++    tree = parse_source(source, NATIVE_DURATION_MODULE)
++    findings = scan_host_clock(tree, NATIVE_DURATION_MODULE)
++    assert len(findings) == 1
++    assert findings[0].rule == "CLK-1"
++    assert findings[0].detail == "time.monotonic_ns reads the host clock"
++    assert scan_host_clock_with_duration_policy(tree, NATIVE_DURATION_MODULE) == []
++    assert scan_host_clock_with_duration_policy(tree, "src/trader_safebox/other.py")

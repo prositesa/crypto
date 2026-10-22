@@ -1,0 +1,76 @@
+{
+  "status": "CACHE6_SOURCE_STATIC_PREPARATION_COMPLETE_EXPLICIT_POLICY_PROPOSAL_NOT_ACCEPTED",
+  "candidate6_pins": {
+    "src/trader_safebox/_duration.py": "44b848be6a4e517e7df5d58e7cebf8256d575af86285313f8eb63da9c7a1a092",
+    "tests/safebox/test_duration.py": "0787173860e7a9be061fed67a01439a7f5efa15468ff97553f6fa453e3233e25",
+    "tests/architecture/rules/clock.py": "03b596d45eaf1cf8d9bcef6697dacb88f657c846610a93a06cf0482c368f56a3",
+    "tests/architecture/test_tripwires.py": "483d06ebe2bd324c2e9c7196257f816d2938c5dd7683383a2b7b5b03bc2451f4",
+    "tests/unit/boundary/test_clock_rule.py": "c10d6af4731f06a73a592a2ee5834385e3938eae392a3ddd62eaad8439addd4b",
+    "pyproject.toml": "8c13bb0e612533ceccfc0bb9df58be91dec32dc5ae301157c910b943af0dca0d"
+  },
+  "actual4_preimages": {
+    "tests/architecture/rules/clock.py": "cc0a016f39094340c3983c883ba0fb8fc66a7e437eb891f716fe515a95193f60",
+    "tests/architecture/test_tripwires.py": "32e66d6d3d69b44812d3f2c9fa14938d2179350662f512f35af48256a5041e03",
+    "tests/unit/boundary/test_clock_rule.py": "f28d29c34797abca2c9f9b23dab5d0b7bf794267245e5622bcce1c2aa889c50c",
+    "pyproject.toml": "83454d8bf9d497d10379836d15e7c9fb6830444485edfba4b226fa7b01f87224"
+  },
+  "actual_new2_absent": true,
+  "frozen_snapshot": "frozen-candidate6",
+  "external_grant_design_pins": {
+    "native-duration-cache-candidate-root-grant-v1.json": "33c50d97d23f7f3d326dc5a3f3c0c1a0798b03cb9cc32736ec6ae66401b9f405",
+    "native-duration-composition-prerequisite-design-r11-v1.json": "4fbcd44381a2b9038d4dec286c184d69941457dcc7c85ea4bb78838d19e07b9c"
+  },
+  "proof": {
+    "path": "source-policy-conservation-proof.json",
+    "sha256": "b72ee5c3416096b25eba0deb528741b3ad51b908c4b9f57a8420486db060a3ec"
+  },
+  "evidence": {
+    "path": "evidence-pins.json",
+    "sha256": "7bd254e3e735dbcfc143610d4f9a51c407debd82b76a6e75349dfccb432a01b7",
+    "entries": 141
+  },
+  "final_statics": {
+    "path": "statics/run-1792647883769681200/receipt.json",
+    "sha256": "571abf5f1924b521705c7b71828af57cec6e1c2a69a1e0a8bdc60a111a932e22",
+    "Ruff_format_strict5_exits": [
+      0,
+      0,
+      0
+    ],
+    "original_HYG_scope": [],
+    "source_closure_files": 24,
+    "image": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+    "python": "3.14.8 (main, Oct  6 2026, 01:59:23) [GCC 14.2.0]",
+    "uid": 1000,
+    "HOME": "/home/tester",
+    "network": "none",
+    "seconds": 4.359
+  },
+  "original_source_tests_conserved": "RawCLKfile byte-exact prefix, raw function bodies/oldtests assertions+decorators exact; one declared tripwire scanner argument/explicit newimports only. Core Clock exception, frozen boundary/RSK4/AR-SB/locks/MANIFEST not changed.",
+  "new_tests_forecast_only": {
+    "tests/architecture/test_tripwires.py": {
+      "new_families": 1,
+      "new_static_case_forecast": 1,
+      "collected_or_executed": 0
+    },
+    "tests/unit/boundary/test_clock_rule.py": {
+      "new_families": 4,
+      "new_static_case_forecast": 26,
+      "collected_or_executed": 0
+    },
+    "tests/safebox/test_duration.py": {
+      "new_families": 6,
+      "new_static_case_forecast": 16,
+      "collected_or_executed": 0
+    }
+  },
+  "new_static_case_forecast": 43,
+  "history": "Static1 RED801a57be Ruff9/format3/mypy7 all NEW source spelling/test typing; HYG[]. Static2 RED4fe63dd9 one typing-only Callable import, format+strict0. All snapshots/raw/pins retained. Static3 all0 on final6. Production native44b848 behavior/raw unchanged throughout; shape literal valueASTexact and testformat/type-only fixes explicit.",
+  "native_contract": "Only own-package monotonic origin plus bounded one local Event wait0..original5s. No caller clock, wallUTC/order/currentness/signing, cadence or transaction deadline. Future owner must recheck one unchanged elapsed deadline after all waits; native scheduling may return late.",
+  "proposed_policy": "Exact path TID251 allowance is broad at Ruff level and compensated by mandatory whole-native-module closed AST policy, one direct zeroarg returnread/one raw CLKfinding only, plus missing/stale/foreignlabel/nonvacuity tests. This is a visible implementation-policy amendment proposal, not an exemption currently accepted by spec/currentsource.",
+  "current_policy_exception_or_actual_implementation_accepted": false,
+  "functional_product_imports_pytest_collection_or_tests_run": 0,
+  "owner_acquisition_cadence_deadline_transforms_runtime_or_old_reader_kernel_baseline_run": false,
+  "next": "Root+independent source/static review before any functional runtime or actual adoption. Root must later document any adopted implementation policy openly in ARCHITECTURE/HANDOFF and complete existing safebox approval/MANIFEST path; no invented human readme decision. No full owner grant follows from this prerequisite.",
+  "actual_source_docs_HF_SAME2_memory_git_sync_router_accounts_models_network_modified": false
+}

@@ -1,0 +1,72 @@
+--- actual/tests/architecture/rules/clock.py
++++ cache/tests/architecture/rules/clock.py
+@@ -99,3 +99,69 @@
+             elif name in SLEEPS:
+                 findings.append(Violation(label, node.lineno, "CLK-3", f"{name} is a sleep"))
+     return sorted(findings)
++
++
++# Proposed exact isolated-process duration exception; raw CLK scanning stays intact.
++NATIVE_DURATION_MODULE = "src/trader_safebox/_duration.py"
++_NATIVE_DURATION_SOURCE = """import threading
++import time
++
++VAULT_LOCK_WAIT_NS = 5_000_000_000
++_NS_PER_SECOND = 1_000_000_000
++
++
++def _monotonic_ns() -> int:
++    return time.monotonic_ns()
++
++
++def _wait_ns(duration_ns: int) -> None:
++    if type(duration_ns) is not int or not 0 <= duration_ns <= VAULT_LOCK_WAIT_NS:
++        raise ValueError("vault duration must be native nanoseconds within five seconds")
++    if duration_ns == 0:
++        return
++    waiter = threading.Event()
++    waiter.wait(duration_ns / _NS_PER_SECOND)
++"""
++
++
++def _native_duration_shape(tree: ast.Module) -> bool:
++    """Closed native module shape; no namespace rebinding or hidden host-clock route."""
++    body = tree.body
++    if (
++        body
++        and isinstance(body[0], ast.Expr)
++        and isinstance(body[0].value, ast.Constant)
++        and isinstance(body[0].value.value, str)
++    ):
++        body = body[1:]
++    actual = ast.Module(body=body, type_ignores=[])
++    expected = ast.parse(_NATIVE_DURATION_SOURCE)
++    return ast.dump(actual, include_attributes=False) == ast.dump(
++        expected, include_attributes=False
++    )
++
++
++def scan_host_clock_with_duration_policy(tree: ast.Module, label: str) -> list[Violation]:
++    """Discharge only the one direct native monotonic read at one exact file."""
++    findings = scan_host_clock(tree, label)
++    if label != NATIVE_DURATION_MODULE:
++        return findings
++    if not _native_duration_shape(tree):
++        return [
++            *findings,
++            Violation(label, 1, "CLK-1", "native safebox duration shape missing or changed"),
++        ]
++    native = next(
++        node
++        for node in tree.body
++        if isinstance(node, ast.FunctionDef) and node.name == "_monotonic_ns"
++    )
++    expected = Violation(
++        label, native.body[0].lineno, "CLK-1", "time.monotonic_ns reads the host clock"
++    )
++    if findings != [expected]:
++        return [
++            *findings,
++            Violation(label, 1, "CLK-1", "native safebox duration read missing or duplicated"),
++        ]
++    return []

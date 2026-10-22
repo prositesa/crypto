@@ -1,0 +1,11 @@
+--- actual/pyproject.toml
++++ cache/pyproject.toml
+@@ -179,6 +179,8 @@
+ 
+ [tool.ruff.lint.per-file-ignores]
+ "src/trader_domain/clock.py" = ["TID251"]
++# Proposed isolated native duration only; mandatory exact AST policy in rules/clock.py.
++"src/trader_safebox/_duration.py" = ["TID251"]
+ "tests/**" = [
+   "S101",     # assert is the test idiom
+   "S105", "S106",  # fake literal values in fixtures (no real secret exists anywhere)

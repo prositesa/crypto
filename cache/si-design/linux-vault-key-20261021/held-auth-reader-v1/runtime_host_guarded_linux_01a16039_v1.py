@@ -55,6 +55,7 @@ def verify(plan):
         assert digest(HERE / item["path"]) == item["sha256"]
     assert plan["host_sha256"] == digest(Path(__file__)) and plan["inner_sha256"] == digest(INNER)
     assert plan["source22_pins_sha256"] == digest(HERE / "source22-pins.json")
+    assert plan["pytest_ini_sha256"] == digest(HERE / "runtime-pytest.ini")
     assert plan["module_selectors"] == ["tests/safebox/vault/test_held_index_auth.py", "tests/safebox/vault/test_file_vault_read.py"]
     assert plan["leg_order"] == ["amd64-A", "amd64-B", "arm64-A", "arm64-B"]
     assert plan["case_forecast_not_executed"] == 98 and plan["family_forecast_not_collected"] == 39
@@ -80,7 +81,7 @@ control = run / "control"
 control.mkdir()
 shutil.copyfile(INNER, control / "run_inner.py")
 shutil.copyfile(HERE / "source22-pins.json", control / "source22-pins.json")
-(control / "pytest.ini").write_bytes(b"[pytest]\naddopts = --strict-markers\n")
+shutil.copyfile(HERE / "runtime-pytest.ini", control / "pytest.ini")
 write_json(run / "harness-pins.json", {"host": digest(Path(__file__)), "plan": digest(PLAN),
     "root_release": digest(args.root_release), "source22_pins": digest(HERE / "source22-pins.json"),
     "control": pins(control)})

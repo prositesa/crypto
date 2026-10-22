@@ -1,0 +1,179 @@
+{
+  "status": "PREPARED_NOT_EXECUTED_ROOT_HARNESS_REVIEW_AND_NEW_RELEASE_REQUIRED",
+  "same_task": "SAME SI3 / 01a16039; cache-only standalone private22, no actual source/HF/SAME2 baseline assertions",
+  "source_static_packet": {
+    "path": "source-static-preparation-packet-r11-v1.json",
+    "sha256": "5539fd98c128b44a2d3383296d61272e629b55959f2b13c1e2ea9f20712de8aa"
+  },
+  "root_source_static_review": {
+    "path": "source-static-completed-root-review-v1.json",
+    "sha256": "0936292065906ab3cde4f36447341600edd6115db4fdf5fc3ac902d32411c7bd"
+  },
+  "independent_source_static_review": {
+    "path": "source-static-independent-peer-linux-01a16039-v2.json",
+    "sha256": "df1a2837f54d183eb67b70448cfc7d517c7a0ae554b96523ac07106b3b004af7"
+  },
+  "host_path": "runtime_host_guarded_linux_01a16039_v1.py",
+  "host_sha256": "a6c78dd9e256f666ee6f35d2d699a2e1dca2b3fd96fac7f6804bcea7c51c5523",
+  "inner_path": "runtime_inner_linux_01a16039_v1.py",
+  "inner_sha256": "6d5359d06537a63f0286bed7c49ef08d0b945f7669be411487cb2b7c74064f7c",
+  "source22_pins_path": "source22-pins.json",
+  "source22_pins_sha256": "30118ad7a608a01524df3f525991ae77e10347faf2bcd92fd9c39b9ef0eff83c",
+  "runtime_source": "runtime-source22",
+  "runtime_source_count": 22,
+  "source_frozen_runtime22_rawexact": true,
+  "pytest_ini_path": "runtime-pytest.ini",
+  "pytest_ini_sha256": "1dac468dd93a169701c454eceadb34c9ebe60cdb8afa67a28ea85f0f0dfa5bba",
+  "pytest_ini_original_source": "authenticated-reader-v1/pytest.ini",
+  "conftest": "No stub. Original isolated reader strict INI/confcutdir reused; accepted minimal22 contains no conftest, actual project runtime is never imported.",
+  "module_selectors": [
+    "tests/safebox/vault/test_held_index_auth.py",
+    "tests/safebox/vault/test_file_vault_read.py"
+  ],
+  "module_forecasts_from_AST_only": {
+    "tests/safebox/vault/test_held_index_auth.py": {
+      "families": {
+        "test_open_authenticates_the_actual_retained_descriptor_without_closing_it": 1,
+        "test_borrowed_read_neither_registers_closes_seeks_nor_reopens": 1,
+        "test_relative_open_retains_the_original_parent_after_ancestor_rename": 1,
+        "test_post_snapshot_primary_rename_may_return_historical_same_fd_facts": 1,
+        "test_short_reads_join_once_for_original_authentication": 1,
+        "test_bounds_and_snapshot_refusals_precede_authentication_and_keep_owned_fd": 4,
+        "test_original_framing_key_auth_namespace_precedence_retains_the_same_fd": 6,
+        "test_primary_open_metadata_and_absence_keep_exact_owned_fd_status": 6,
+        "test_after_open_enoent_is_not_absent_and_fd_cleanup_remains_callers": 2,
+        "test_registration_failure_closes_unregistered_fd_once_without_closing_parent": 2,
+        "test_active_read_control_survives_caller_cleanup_with_a_distinct_control": 1,
+        "test_public_reader_still_closes_all_retained_descriptors_once": 1,
+        "test_handler_failure_is_not_reclassified_by_a_second_perform_handler": 1
+      },
+      "case_forecast_not_collection": 28,
+      "family_forecast_not_collection": 13,
+      "module_sha256": "713e401e45b9b6d432335b26f48413c2a562f76c644c9512b0599cafb437a28d"
+    },
+    "tests/safebox/vault/test_file_vault_read.py": {
+      "families": {
+        "test_real_authenticated_read_no_files_created_or_entry_plaintext": 1,
+        "test_absent_primary_is_not_missing_ancestor_or_prev_fallback": 1,
+        "test_nonempty_native_authenticated_index_does_not_decrypt_entry": 1,
+        "test_reader_ignores_umask_and_uses_later_matching_detached_key": 1,
+        "test_lexical_path_rejected_before_io": 8,
+        "test_native_linux_uid_domain_before_io": 5,
+        "test_pathlike_protocol_is_not_called": 1,
+        "test_real_final_directory_mode_and_special_bits": 4,
+        "test_real_writable_ancestor_and_final_symlink_refused": 1,
+        "test_real_primary_exact_mode_and_special_bits": 5,
+        "test_real_primary_symlink_fifo_and_directory_refuse_without_read": 3,
+        "test_real_hardlinked_ciphertext_is_allowed": 1,
+        "test_controlled_stat_owner_device_faults_are_not_native_privilege_claims": 4,
+        "test_all_bounded_complete_bad_files_reach_original_parser_once": 4,
+        "test_pre_stat_oversize_refuses_before_read_or_composition": 1,
+        "test_real_repeated_short_reads_and_requested_cap": 3,
+        "test_controlled_read_and_stat_changes_refuse_before_auth": 5,
+        "test_real_inplace_mutation_between_read_and_poststat_is_corrupt": 1,
+        "test_real_atomic_rename_may_refuse_or_return_historical_generation": 2,
+        "test_exact_existing_crypto_and_namespace_precedence": 6,
+        "test_all_original_key_and_namespace_refs_deleted_before_first_io_and_selected_is_detached": 1,
+        "test_constructor_failure_deferred_not_empty_tuple": 1,
+        "test_foreign_oserror_path_never_escapes_owned_error": 3,
+        "test_real_fd_stability_on_success_and_refusals": 1,
+        "test_close_once_reverse_order_failure_precedence_and_process_control": 5,
+        "test_registration_failure_closes_new_untracked_native_fd_once": 1
+      },
+      "case_forecast_not_collection": 70,
+      "family_forecast_not_collection": 26,
+      "module_sha256": "4cecca266135c118dfa614163cca2b6c08ed6d081f905d5916e8d1b1a4f5e2de"
+    }
+  },
+  "case_forecast_not_executed": 98,
+  "family_forecast_not_collected": 39,
+  "new_cases_forecast": 28,
+  "affected_original_reader_cases_forecast": 70,
+  "why_original_reader70_repeated": "Declared extraction changes _perform control flow; affected original full module is necessary. Original kernel53 source/functions/test bytes remain exact and are not selected/imported.",
+  "leg_order": [
+    "amd64-A",
+    "amd64-B",
+    "arm64-A",
+    "arm64-B"
+  ],
+  "images": {
+    "amd64": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+    "arm64": "sha256:6be338f89ab4a3dff7328ad516db6cceb970f0dbf5c1e407f4ddb125bf79445e"
+  },
+  "execution_when_released": "Four fresh containers sequentially, MAXONE cache functional total under root scheduling. Duration ARM continuation owns the slot first. No automatic startup or root approval inferred by preparation.",
+  "security": {
+    "network": "none",
+    "root_readonly": true,
+    "uid_gid": "1000:1000",
+    "HOME": "image default /home/tester",
+    "cap_drop": "ALL",
+    "no_new_privileges": true,
+    "memory": "512m",
+    "tmpfs_tmp": "rw,exec,mode=1777,size=268435456",
+    "tmpfs_vault_test": "rw,noexec,mode=0700,uid=1000,gid=1000,size=16777216",
+    "bind_mounts": [
+      "private source22 RO -> /prototype",
+      "own control RO -> /control"
+    ],
+    "actual_repo_account_env_or_Claude_config_mounts": false
+  },
+  "test_mechanics": {
+    "flags": [
+      "-I",
+      "-B",
+      "--rootdir=/tmp/source",
+      "--import-mode=importlib",
+      "-vv",
+      "--tb=short",
+      "-p no:cacheprovider",
+      "--strict-markers from original INI"
+    ],
+    "A": {
+      "LC_ALL": "C",
+      "PYTHONUTF8": "0",
+      "utf8_mode": 0
+    },
+    "B": {
+      "LC_ALL": "C.UTF-8",
+      "PYTHONUTF8": "1",
+      "utf8_mode": 1,
+      "TZ": "UTC"
+    },
+    "hypothesis": "same original reader nominal max_examples500/derandomize/databaseNone/deadlineNone; no property example count claim",
+    "proofs": [
+      "all source22 RO/private before+after",
+      "vv successful unique IDs",
+      "collection IDs and every setup/call/teardown hook",
+      "raw JUnit bytes+SHA and IDs",
+      "per-module observed counts/no skips/errors/deselections",
+      "no kernel53 or trader/trader_domain import"
+    ],
+    "expected_success_hook_reports_forecast": 294,
+    "timeout_seconds_per_container": 300,
+    "on_any_RED_drift_or_infrastructure_issue": "Preserve raw/epoch; stop remaining legs; no retry, timeout increase, source edit, selector reduction or baseline donation without root review."
+  },
+  "root_release_required": {
+    "path": "runtime-root-release-four-v1.json",
+    "status": "ROOT_RELEASE_HELD_AUTH_READER98_RUNTIME_FOUR_LEGS",
+    "exact_hash_fields": [
+      "host_runner_sha256",
+      "inner_runner_sha256",
+      "runtime_plan_sha256",
+      "runtime_source22_pins_sha256",
+      "source_static_packet_sha256",
+      "root_source_static_review_sha256",
+      "independent_source_static_review_sha256",
+      "root_harness_review_sha256"
+    ],
+    "functional_slot_released": true,
+    "harness_review_path": "runtime-harness-completed-root-review-v1.json",
+    "command_requires": "--execute --root-release <exact own release file>"
+  },
+  "functional_runs_or_collection_during_preparation": 0,
+  "candidate_or_actual_source_changes": false,
+  "limits": [
+    "Private held/auth facts only, no owner/flock/writer/nonce/duration/antirollback/currentness authority",
+    "No causal tests in this release; a separate root decision would be needed",
+    "No actual SI3, mail, fullowner, policy or runtime acceptance"
+  ]
+}

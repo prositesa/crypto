@@ -1,0 +1,31 @@
+{
+  "exit": 0,
+  "seconds": 673.879,
+  "freeze_sha256": "bdc45dbe58218ab85537f376c80f06825da2c08c6513e3a2054cc50d6834f973",
+  "command": [
+    "C:/Python314/python.exe",
+    "-I",
+    "scripts/linux_gate.py",
+    "pytest",
+    "--label",
+    "R11-GUARD-IMPORT-RUNTIME-ACTUAL216",
+    "--leg",
+    "B",
+    "--",
+    "--tb=line",
+    "tests/unit/ctl/test_native_guard_policy_binding.py",
+    "tests/unit/ctl/test_native_risk_policy_binding.py",
+    "tests/unit/ctl/test_paper_fee_wiring.py",
+    "tests/unit/ctl/test_native_risk_config_source.py",
+    "tests/unit/ctl/test_stage_a_wiring.py",
+    "tests/unit/ctl/test_paper_guard_wiring.py::test_actual_publication_after_guard_prepare_preserves_the_winner_and_refuses_rebase",
+    "tests/unit/ctl/test_paper_guard_wiring.py::test_actual_market_only_publication_before_guard_cas_preserves_the_winner",
+    "tests/unit/ctl/test_paper_guard_wiring.py::test_actual_market_only_publication_after_activation_keeps_guard_current",
+    "tests/unit/ctl/test_paper_guard_wiring.py::test_current_financial_and_config_changes_fail_closed_without_erasing_history",
+    "tests/unit/ctl/test_paper_guard_wiring.py::test_historical_duplicate_and_sticky_close_use_no_current_source_or_factory",
+    "tests/architecture/test_tripwires.py::test_no_import_time_side_effect_and_no_mutable_global_in_src"
+  ],
+  "all969_same2_inventory970_hashonly_and_head_status_exact": true,
+  "raw_audits_required": true,
+  "whole_or_full_R11_acceptance": false
+}

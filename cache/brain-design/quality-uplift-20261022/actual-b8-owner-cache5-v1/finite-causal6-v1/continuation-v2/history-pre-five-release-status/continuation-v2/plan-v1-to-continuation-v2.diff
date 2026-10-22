@@ -1,0 +1,168 @@
+--- original-causal6-plan
++++ five-unstarted-continuation-v2-plan
+@@ -1,5 +1,5 @@
+ {
+-  "status": "PREPARED_ONLY_SIX_ISOLATED_ONE_CASE_AMD_A_JOBS_NO_RUNTIME_RELEASE",
++  "status": "PREPARED_ONLY_FIVE_UNSTARTED_CONTINUATION_CASES_NO_BC01_OR_BASELINE_RERUN",
+   "architecture": "amd64",
+   "leg": "A",
+   "hard_timeout_seconds": 300,
+@@ -10,73 +10,6 @@
+   "source_input_count_each": 30,
+   "cases": [
+     {
+-      "id": "BC01",
+-      "nodeid": "tests/unit/brain/test_prompt_binding.py::test_self_review_only_change_changes_fullpack_text_pair_frame_but_not_market_sha",
+-      "source_relative": "mutants/BC01/source",
+-      "pins_relative": "mutants/BC01/source-pins.json",
+-      "pins_sha256": "7ca8453f26d1f9c4f76bc3d5334b6442dea2a932d1cd305782c1aa5e6b6455d3",
+-      "changed_path": "src/trader/agent/brain/prompts.py",
+-      "old_sha256": "ab4fbe1ec51614e28a13562e85b75222424081bb7ee47d5ff00b4f56211c17f2",
+-      "new_sha256": "d7a45b24dcab768b310d4e9b87bd93f61548fc2e704ad6788ca6122d7cd0cbc7",
+-      "original_node_AST_sha256": "4729e27f0aace384fe5288136c6b703b02845dce5769ff9a09947bf58b72f3bd",
+-      "original_function_AST_sha256": "f1c418b0330caa4730c43019512394881684fd45678e854f6df71a84260d4eea",
+-      "selected_test_AST_sha256": "782666b07eabb8cdbca012d15130f31fad1dd19f57428f9362847b9c2cd52bac",
+-      "AST_path": [
+-        [
+-          "body",
+-          20
+-        ],
+-        [
+-          "body",
+-          5
+-        ],
+-        [
+-          "body",
+-          12
+-        ],
+-        [
+-          "value",
+-          null
+-        ],
+-        [
+-          "func",
+-          null
+-        ],
+-        [
+-          "value",
+-          null
+-        ],
+-        [
+-          "args",
+-          0
+-        ],
+-        [
+-          "values",
+-          0
+-        ],
+-        [
+-          "args",
+-          0
+-        ]
+-      ],
+-      "exact_one_edit_AST_proof": true,
+-      "whole_module_inverse_AST_exact": true,
+-      "inverse_bytes_exact": true,
+-      "other29_raw_exact_including_all_tests_config_conftest": true,
+-      "baseline_selected_actual_PASS": true,
+-      "expected_first_oracle": "assert first.binding.core_text_pair_v1_sha256 != second.binding.core_text_pair_v1_sha256",
+-      "first_oracle_rules": {
+-        "source_location_fragment": "test_prompt_binding.py:154:",
+-        "statement_fragment": "assert first.binding.core_text_pair_v1_sha256 != second.binding.core_text_pair_v1_sha256",
+-        "class_fragment": "AssertionError"
+-      },
+-      "genuine_positive_prerequisite": "Original evidence_pack defaults to no SelfReview; the test seals a second genuine EvidencePack with SelfReview using the same as_of/symbols. Both original plan captures must return non-None, with equal market SHA and different full-pack SHA. Fresh unchanged baseline case must PASS before any causal execution.",
+-      "guard_interactions_and_limits": "Merely model_copy(self_review=None) is NOT selected: retained self_review section membership can keep text/frame unequal and survive this oracle. No invalid-pack/constructor refusal is accepted as a functional kill. No later user-text/frame inequality credit if the first text-pair assertion already fails.",
+-      "later_assertions_credit": false,
+-      "kill_or_survival_observed": null,
+-      "case_metadata_sha256": "0025e1ecdfdf51eb4a779242eb0febe12aecb86c1cdff8204bd84a7268e0eac5"
+-    },
+-    {
+       "id": "BC02",
+       "nodeid": "tests/unit/brain/test_output_check_owner.py::test_distinct_id_reentry_cannot_overlap_pending_but_next_ordinary_call_is_allowed[begin]",
+       "source_relative": "mutants/BC02/source",
+@@ -177,7 +110,14 @@
+       "guard_interactions_and_limits": "No C9 threshold/default/financial limit is altered. A timeout/early refusal before the Parsed prerequisite is not this causal result; report it separately. Supplied fake durations do not prove real Clock ownership.",
+       "later_assertions_credit": false,
+       "kill_or_survival_observed": null,
+-      "case_metadata_sha256": "e1b2b5cd9b0185553f2279d21ee35f3397820373eed4c5ac7f83af077dcc33d5"
++      "case_metadata_sha256": "e1b2b5cd9b0185553f2279d21ee35f3397820373eed4c5ac7f83af077dcc33d5",
++      "assertion_source_contract": {
++        "path": "tests/unit/brain/test_output_check_owner.py",
++        "sha256": "598a5abf776ef842b316208b296db0f643b5bb800b455e36a5274c42dad45203",
++        "line": 337,
++        "assert_AST_sha256": "b556fe935732220a13ffa8c615ebd2de17e82df5eedb61d96d05f435d1b22ab3",
++        "statement": "assert link.sent[0][1] == 5 * NS"
++      }
+     },
+     {
+       "id": "BC04",
+@@ -324,7 +264,14 @@
+       "guard_interactions_and_limits": "No body control or no cleanup control would be equivalent/surviving for this edit and is not selected. Choosing the same class isolates identity rather than counting an unexpected exception type/runner termination as a kill. No later traceback/cleanup-count credit after identity failure.",
+       "later_assertions_credit": false,
+       "kill_or_survival_observed": null,
+-      "case_metadata_sha256": "201710a42d47f670b47d70fca8b843ba9c5fed802846e5c06a5c322d43dc16d3"
++      "case_metadata_sha256": "201710a42d47f670b47d70fca8b843ba9c5fed802846e5c06a5c322d43dc16d3",
++      "assertion_source_contract": {
++        "path": "tests/unit/brain/test_output_check_owner.py",
++        "sha256": "598a5abf776ef842b316208b296db0f643b5bb800b455e36a5274c42dad45203",
++        "line": 485,
++        "assert_AST_sha256": "9a814fa1659f8c727e223e1161f49d72db2a704fcd94fe169ca632d2bc258d2c",
++        "statement": "assert caught.value is original"
++      }
+     }
+   ],
+   "immutable_basis": {
+@@ -339,10 +286,28 @@
+     "fresh-runtime/epoch-1792657970823371700/amd64-A/proof.json": "cae2c842db1ebb88da2bfbd18f35e1d3c10e90dab3413c6c8adeee451f9d7d93",
+     "fresh-runtime/epoch-1792657970823371700/amd64-A/stdout.txt": "1efb6b2065ceb4f987880c02ca68f290a9043423327301b6ac1dc456c00f620e",
+     "fresh-runtime/epoch-1792657970823371700/amd64-A/report.xml": "9b3a23f2cf9e23352a92e497ca543c3a2c2f20b239cef0822244f9250209fd22",
+-    "prepare_finite_causal6_snapshots_r11_v1.py": "2d2796f0d0b636489f0b24621a2e088ecf8a5924dc7e7886f49a478dfde4dc8d"
++    "prepare_finite_causal6_snapshots_r11_v1.py": "2d2796f0d0b636489f0b24621a2e088ecf8a5924dc7e7886f49a478dfde4dc8d",
++    "finite-causal6-v1/runtime/epoch-1792662809654163700/terminal.json": "07bd6170755401577819834e974efabd46c788c09aefa99e1ce8929239cdd6d2",
++    "finite-causal6-v1/runtime/epoch-1792662809654163700/root-release.json": "c5c9dd9e40d82dac51da3ac35c55288b72d6184ffd2e26d64a5d10f0c9b6d0ce",
++    "finite-causal6-v1/runtime/epoch-1792662809654163700/host_runner.py": "765e86729d74c86ea39a66318a87aeb04d2cfcf0d2afbf32e2990fcbff173088",
++    "finite-causal6-v1/runtime/epoch-1792662809654163700/BC01/receipt.json": "9b125f11825e3d126c18b3eba686d281a46c29fb794782acd14c0da3a0593179",
++    "finite-causal6-v1/runtime/epoch-1792662809654163700/BC01/proof.json": "2d83c6c71948e6c7495b4f94fee74557ac0b8ff40043cc2d9fdc67bc2f63eddc",
++    "finite-causal6-v1/runtime/epoch-1792662809654163700/BC01/stdout.txt": "2a90d2f601d40102a018aacb4890847be11c605200e451f8e9e653000c2a0755",
++    "finite-causal6-v1/runtime/epoch-1792662809654163700/BC01/stderr.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
++    "finite-causal6-v1/runtime/epoch-1792662809654163700/BC01/junit.xml": "2c9cab6b1410fe962b8137436e5a39dec88de8571338ad723ed4b30b2da13018",
++    "finite-causal6-v1/runtime/epoch-1792662809654163700/BC01/owned-container-cleanup.json": "00ed25753b890e61fbe19bfed855d7a2c155e39db4e841c20e1c7034c5ff4b69",
++    "finite-causal6-v1/runtime/epoch-1792662809654163700/BC01/owned-query-stdout.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
++    "finite-causal6-v1/runtime/epoch-1792662809654163700/BC01/owned-query-stderr.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
++    "finite-causal6-v1/runtime/epoch-1792662809654163700/BC01/start.json": "52036914ac31a4a7838ab260ab640eb5e0f069e6279347e335b0bc1f07669fbb",
++    "finite-causal6-v1/first-runtime-RED-completed-root-review-v1.json": "54840d7b95f85f0c8c563d0d7c9d9858febbb2c78de69de5e99509dc5b558159",
++    "finite-causal6-v1/completed-execution-independent-peer-linux-01a16039-v1.json": "829a425cb3a1df8b031a696ddf41fca1d661332f27aebc4ef5210108c603880c",
++    "finite-causal6-v1/completed-execution-metadata-diagnosis-independent-peer-linux-01a16039-v1.json": "448ea09a169ea384196529967da5e263d8507b1d48f23e38f8db487b69113151",
++    "finite-causal6-v1/BC01-first-oracle-diagnosis-worker-v1.json": "0491f85ec23427fb3b4bd0ac1dac3a05b0f02ed04e8049de597c3728cd782394",
++    "finite-causal6-v1/evidence-pins-v1.json": "2287a95bd3267c9e69eadbec37cf0bb1c70a62585ffac22f6bb48619f0db22c7",
++    "finite-causal6-v1/preparation-packet-v1.json": "71be71105c319454ebb18e3c66e258106d49deb5c307d3189c1da176fec3c10d"
+   },
+   "baseline": "Observed original65 RED63PASS2FAIL/195reports; actual selected6 IDs and genuine positive roundtrip2 are among63PASS. No65GREEN, no repeated baseline.",
+-  "first_oracle_policy": "Target credit requires selected baselinePASS, exact one-case vv/hook/XML, setup+teardownPASS, callFAIL at exact declared class/location/statement. Only actual first failure gets credit. Survivor/otherguard/equivalence is zero; unexpected call failure or infra/metadata/source/absence failure stops. Intended target failure or survivor may proceed to the next independent case only.",
++  "first_oracle_policy": "Only BC02..BC06, one original selected actual-PASS case each. AssertionError controls BC03/BC06 require the frozen selected ast.Assert hash/line/source, last actual short-traceback frame+statement, identical XML failure text, and XML message starting 'assert '. Exit1/callFAIL/setup+teardownPASS/one vv-hook-XML ID are still mandatory. Failed:DIDNOTRAISE cases retain every original literal check. Survivor zero; unexpected/infra/source/absence failure stops. Old BC01 remains recorded0/no rerun/no transfer.",
+   "security": "Original locked3.14.8/defaultHOME/UIDGID1000/networknone/rootRO/sourceRO/controlRO/capsnone/noNewPrivs/tmpfs512MiB/memory512MiB/isolatedutf8off/fulloriginalconftest+pyproject/hypothesisgate",
+   "future_release_required": {
+     "status": "ROOT_RELEASE_B8_FINITE_CAUSAL6_AMD_A",
+@@ -365,5 +330,20 @@
+     "No B8v2 source/test or actual files changed",
+     "No invented later-assertion credit, financial/nativeClock/READY/STRONG/phase authority",
+     "Root review and separate release mandatory before any container/test runtime"
+-  ]
++  ],
++  "prior_BC01": {
++    "terminal_path": "runtime/epoch-1792662809654163700/terminal.json",
++    "terminal_sha256": "07bd6170755401577819834e974efabd46c788c09aefa99e1ce8929239cdd6d2",
++    "recorded_classification": "UNEXPECTED_CALL_FAILURE_ZERO_KILL_STOP",
++    "recorded_credited_kills": 0,
++    "observed_statement": "test_prompt_binding.py:154 text-pair inequality",
++    "no_automatic_kill_transfer": true,
++    "BC01_or_baseline_rerun": false,
++    "completed_root_and_different_peer_pins": {
++      "first-runtime-RED-completed-root-review-v1.json": "54840d7b95f85f0c8c563d0d7c9d9858febbb2c78de69de5e99509dc5b558159",
++      "completed-execution-independent-peer-linux-01a16039-v1.json": "829a425cb3a1df8b031a696ddf41fca1d661332f27aebc4ef5210108c603880c",
++      "completed-execution-metadata-diagnosis-independent-peer-linux-01a16039-v1.json": "448ea09a169ea384196529967da5e263d8507b1d48f23e38f8db487b69113151",
++      "BC01-first-oracle-diagnosis-worker-v1.json": "0491f85ec23427fb3b4bd0ac1dac3a05b0f02ed04e8049de597c3728cd782394"
++    }
++  }
+ }

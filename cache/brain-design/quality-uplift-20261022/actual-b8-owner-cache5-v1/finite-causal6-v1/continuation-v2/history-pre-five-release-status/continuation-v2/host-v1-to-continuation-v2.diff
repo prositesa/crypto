@@ -1,0 +1,145 @@
+--- original-causal6-host
++++ five-unstarted-continuation-v2-host
+@@ -1,5 +1,6 @@
+-"""Prepared only; fresh root guard/review/release required to execute six cases."""
++"""Prepared only; fresh root guard/review/release required for five unstarted continuation cases."""
+ import argparse
++import ast
+ import base64
+ import hashlib
+ import json
+@@ -52,6 +53,39 @@
+     assert all(sha(Path(path)) == digest for path, digest in guard["shared_memory_pins"].items())
+ 
+ 
++def _matches_declared_assertion(case, longrepr, failure):
++    """Match only a frozen selected assert at the final actual traceback frame."""
++    expected = case["first_oracle_rules"]
++    assert set(expected) == {"source_location_fragment", "statement_fragment", "class_fragment"}
++    assert expected["class_fragment"] == "AssertionError"
++    contract = case["assertion_source_contract"]
++    assert set(contract) == {"path", "sha256", "line", "assert_AST_sha256", "statement"}
++    test_path = contract["path"]
++    assert test_path == case["nodeid"].split("::", 1)[0]
++    assert type(contract["line"]) is int and contract["line"] > 0
++    raw = (HERE / case["source_relative"] / test_path).read_bytes()
++    assert hashlib.sha256(raw).hexdigest() == contract["sha256"]
++    tree = ast.parse(raw)
++    nodes = [n for n in ast.walk(tree) if isinstance(n, ast.Assert) and n.lineno == contract["line"]]
++    assert len(nodes) == 1
++    assert hashlib.sha256(ast.dump(nodes[0], include_attributes=False).encode()).hexdigest() == contract["assert_AST_sha256"]
++    assert ast.get_source_segment(raw.decode("utf-8"), nodes[0]) == contract["statement"] == expected["statement_fragment"]
++    assert expected["source_location_fragment"] == Path(test_path).name + ":" + str(contract["line"]) + ":"
++    assert type(longrepr) is str
++    if failure.text != longrepr or type(failure.attrib.get("message")) is not str:
++        return False
++    if not failure.attrib["message"].startswith("assert "):
++        return False
++    frames = list(re.finditer(r"^([^:\r\n]+\.py):([0-9]+):(?: in [^\r\n]+)?$", longrepr, re.MULTILINE))
++    if not frames:
++        return False
++    last = frames[-1]
++    if (last.group(1), int(last.group(2))) != (test_path, contract["line"]):
++        return False
++    following = longrepr[last.end():].lstrip("\r\n").splitlines()
++    return bool(following) and following[0].strip() == contract["statement"]
++
++
+ parser = argparse.ArgumentParser()
+ parser.add_argument("--execute", action="store_true", required=True)
+ parser.add_argument("--root-release", type=Path, required=True)
+@@ -59,17 +93,17 @@
+ release_path = args.root_release.resolve()
+ assert release_path.is_relative_to(HERE)
+ release = read(release_path)
+-assert release["status"] == "ROOT_RELEASE_B8_FINITE_CAUSAL6_AMD_A"
+-for field, relative in {"host_sha256": Path(__file__).name, "inner_sha256": "run_causal6_inner_r11_v1.py",
+-    "plan_sha256": "runtime-plan-v1.json", "preparation_packet_sha256": "preparation-packet-v1.json"}.items():
++assert release["status"] == "ROOT_RELEASE_B8_FINITE_CAUSAL5_CONTINUATION_AMD_A"
++for field, relative in {"host_sha256": Path(__file__).name, "inner_sha256": "run_causal5_continuation_inner_worker_v2.py",
++    "plan_sha256": "runtime-continuation-plan-v2.json", "preparation_packet_sha256": "continuation-v2/preparation-packet-v2.json"}.items():
+     assert sha(HERE / relative) == release[field]
+ review_path = Path(release["root_review_path"]).resolve()
+ assert review_path.is_relative_to(HERE) and sha(review_path) == release["root_review_sha256"]
+ guard_path = Path(release["actual_guard_path"]).resolve()
+ assert guard_path.is_relative_to(B8) and sha(guard_path) == release["actual_guard_sha256"]
+ guard = read(guard_path)
+-plan = read(HERE / "runtime-plan-v1.json")
+-assert [case["id"] for case in plan["cases"]] == ["BC01", "BC02", "BC03", "BC04", "BC05", "BC06"]
++plan = read(HERE / "runtime-continuation-plan-v2.json")
++assert [case["id"] for case in plan["cases"]] == ["BC02", "BC03", "BC04", "BC05", "BC06"]
+ assert plan["hard_timeout_seconds"] == 300 and plan["architecture"] == "amd64" and plan["leg"] == "A"
+ pins = {case["id"]: read(HERE / case["pins_relative"]) for case in plan["cases"]}
+ 
+@@ -85,12 +119,12 @@
+ 
+ check_actual(guard)
+ check_private()
+-epoch = HERE / "runtime" / ("epoch-" + str(time.time_ns()))
++epoch = HERE / "continuation-runtime-v2" / ("epoch-" + str(time.time_ns()))
+ epoch.mkdir(parents=True)
+ shutil.copyfile(Path(__file__), epoch / "host_runner.py")
+ shutil.copyfile(release_path, epoch / "root-release.json")
+-shutil.copyfile(HERE / "runtime-plan-v1.json", epoch / "runtime-plan.json")
+-write(epoch / "start.json", {"status": "ROOT_RELEASED_SIX_SEQUENTIAL_MAXONE_NO_BASELINE_RERUN",
++shutil.copyfile(HERE / "runtime-continuation-plan-v2.json", epoch / "runtime-plan.json")
++write(epoch / "start.json", {"status": "ROOT_RELEASED_FIVE_UNSTARTED_SEQUENTIAL_MAXONE_NO_BC01_OR_BASELINE_RERUN",
+     "root_release_sha256": sha(release_path), "actual_guard_sha256": sha(guard_path)})
+ print(json.dumps({"event": "START", "directory": str(epoch)}), flush=True)
+ rows = []
+@@ -108,12 +142,12 @@
+         break
+     control = out / "control"
+     control.mkdir(parents=True)
+-    for source, destination in ((HERE / "run_causal6_inner_r11_v1.py", "run_inner.py"),
++    for source, destination in ((HERE / "run_causal5_continuation_inner_worker_v2.py", "run_inner.py"),
+         (HERE / "mutants" / case["id"] / "case.json", "case.json"),
+         (HERE / case["pins_relative"], "source-pins.json")):
+         shutil.copyfile(source, control / destination)
+-    owned = "b8-causal6-" + case["id"].lower() + "-" + uuid.uuid4().hex[:12]
+-    command = ["docker", "run", "--rm", "--pull=never", "--name", owned, "--label", "codex.task=b8-finite-causal6",
++    owned = "b8-causal5-continuation-" + case["id"].lower() + "-" + uuid.uuid4().hex[:12]
++    command = ["docker", "run", "--rm", "--pull=never", "--name", owned, "--label", "codex.task=b8-finite-causal5-continuation",
+         "--platform", "linux/amd64", "--network", "none", "--read-only", "--user", "1000:1000",
+         "--memory", "512m", "--cap-drop", "ALL", "--security-opt", "no-new-privileges",
+         "--tmpfs", "/tmp:rw,exec,mode=1777,size=536870912",
+@@ -213,7 +247,9 @@
+             first_oracle = phases[1]["longrepr"]
+             assert type(first_oracle) is str
+             expected = case["first_oracle_rules"]
+-            if all(fragment in first_oracle for fragment in expected.values()):
++            if (_matches_declared_assertion(case, first_oracle, next(xml.iter("failure")))
++                    if expected["class_fragment"] == "AssertionError"
++                    else all(fragment in first_oracle for fragment in expected.values())):
+                 classification, kill = "INTENDED_FIRST_ORACLE_FUNCTIONAL_FAILURE", True
+             else:
+                 classification = "UNEXPECTED_CALL_FAILURE_ZERO_KILL_STOP"
+@@ -234,7 +270,7 @@
+         "seconds": round(time.monotonic() - started, 3), "command": command, "proof": proof,
+         "first_oracle_longrepr": first_oracle, "first_oracle_functional_kill": kill,
+         "later_assertions_credit": False, "metadata_errors": metadata_errors, "continue_next_independent_case": may_continue,
+-        "owned_absence_confirmed": cleanup["owned_absence_confirmed"], "source30_and_all_six_before_after_exact": source_exact,
++        "owned_absence_confirmed": cleanup["owned_absence_confirmed"], "source30_and_selected_five_before_after_exact": source_exact,
+         "actual_guard_before_after_exact": actual_exact, "stdout_sha256": sha(out / "stdout.txt"),
+         "stderr_sha256": sha(out / "stderr.txt"), "cleanup_sha256": sha(out / "owned-container-cleanup.json"),
+         "baseline_original65_green_claim": False, "actual_phase_acceptance": False}
+@@ -244,14 +280,15 @@
+     print(json.dumps({"event": "CASE_TERMINAL", **rows[-1]}), flush=True)
+     if not may_continue:
+         break
+-completed = len(rows) == 6 and all(r["continue_next"] for r in rows)
++completed = len(rows) == 5 and all(r["continue_next"] for r in rows)
+ executed = [row for row in rows if row["executed"]]
+ absent = bool(executed) and all(read(epoch / r["case_id"] / "owned-container-cleanup.json")["owned_absence_confirmed"] for r in executed)
+-write(epoch / "terminal.json", {"status": "ALL_SIX_CLASSIFIED_NO_BASELINE_RERUN" if completed else "STOPPED_NOT_ALL_SIX_CLASSIFIED",
++write(epoch / "terminal.json", {"status": "ALL_FIVE_CONTINUATION_CASES_CLASSIFIED_NO_BC01_OR_BASELINE_RERUN" if completed else "STOPPED_NOT_ALL_FIVE_CONTINUATION_CASES_CLASSIFIED",
+     "cases": rows, "root_release_sha256": sha(release_path), "actual_guard_sha256": sha(guard_path),
+     "all_owned_names_absent_confirmed": absent, "cache_slot_free_claim": absent,
+     "observed_first_oracle_kills": sum(r["kill"] for r in rows), "no_later_assertion_credit": True,
+-    "actual_or_full_B8_phase_acceptance": False})
+-print(json.dumps({"event": "TERMINAL", "directory": str(epoch), "all_six_classified": completed,
++    "actual_or_full_B8_phase_acceptance": False, "prior_BC01_original_credited_kills": 0,
++    "prior_BC01_classification_unchanged_no_transfer": True, "BC01_or_baseline_rerun": False})
++print(json.dumps({"event": "TERMINAL", "directory": str(epoch), "all_five_continuation_classified": completed,
+     "terminal_sha256": sha(epoch / "terminal.json")}), flush=True)
+ raise SystemExit(0 if completed else 1)

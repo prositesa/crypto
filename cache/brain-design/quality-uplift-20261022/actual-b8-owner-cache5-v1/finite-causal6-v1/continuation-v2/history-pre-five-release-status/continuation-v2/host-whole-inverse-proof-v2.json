@@ -1,0 +1,161 @@
+{
+  "status": "PREPARED_FIVE_CONTINUATION_HOST_WHOLE_ORIGINAL_RAW_AND_AST_INVERSE_EXACT",
+  "original_host": {
+    "path": "run_causal6_host_r11_v1.py",
+    "sha256": "765e86729d74c86ea39a66318a87aeb04d2cfcf0d2afbf32e2990fcbff173088",
+    "bytes": 15925
+  },
+  "new_host": {
+    "path": "run_causal5_continuation_host_worker_v2.py",
+    "sha256": "103ed0298e0bd9caa8d5fa2c2860cb4e96582a01e831b8003ac8143484437ade",
+    "bytes": 18386
+  },
+  "whole_inverse_raw_exact": true,
+  "whole_inverse_AST_including_locations_exact": true,
+  "inner_new_raw_exact_original": true,
+  "new_inner": {
+    "path": "run_causal5_continuation_inner_worker_v2.py",
+    "sha256": "629fbffe127acfeef6c638e54a55f448ab77bf0a77f4283cd509e083484ac0d4",
+    "bytes": 5710
+  },
+  "only_classifier_selection_namespaces_and_prior_zero_metadata_changed": true,
+  "transforms": [
+    {
+      "label": "metadata-only host docstring",
+      "count": 1,
+      "before": "Prepared only; fresh root guard/review/release required to execute six cases.",
+      "after": "Prepared only; fresh root guard/review/release required for five unstarted continuation cases."
+    },
+    {
+      "label": "stdlib AST for frozen assertion metadata only",
+      "count": 1,
+      "before": "import argparse\n",
+      "after": "import argparse\nimport ast\n"
+    },
+    {
+      "label": "finite trusted assertion matcher insertion",
+      "count": 1,
+      "before": "parser = argparse.ArgumentParser()\n",
+      "after": "def _matches_declared_assertion(case, longrepr, failure):\n    \"\"\"Match only a frozen selected assert at the final actual traceback frame.\"\"\"\n    expected = case[\"first_oracle_rules\"]\n    assert set(expected) == {\"source_location_fragment\", \"statement_fragment\", \"class_fragment\"}\n    assert expected[\"class_fragment\"] == \"AssertionError\"\n    contract = case[\"assertion_source_contract\"]\n    assert set(contract) == {\"path\", \"sha256\", \"line\", \"assert_AST_sha256\", \"statement\"}\n    test_path = contract[\"path\"]\n    assert test_path == case[\"nodeid\"].split(\"::\", 1)[0]\n    assert type(contract[\"line\"]) is int and contract[\"line\"] > 0\n    raw = (HERE / case[\"source_relative\"] / test_path).read_bytes()\n    assert hashlib.sha256(raw).hexdigest() == contract[\"sha256\"]\n    tree = ast.parse(raw)\n    nodes = [n for n in ast.walk(tree) if isinstance(n, ast.Assert) and n.lineno == contract[\"line\"]]\n    assert len(nodes) == 1\n    assert hashlib.sha256(ast.dump(nodes[0], include_attributes=False).encode()).hexdigest() == contract[\"assert_AST_sha256\"]\n    assert ast.get_source_segment(raw.decode(\"utf-8\"), nodes[0]) == contract[\"statement\"] == expected[\"statement_fragment\"]\n    assert expected[\"source_location_fragment\"] == Path(test_path).name + \":\" + str(contract[\"line\"]) + \":\"\n    assert type(longrepr) is str\n    if failure.text != longrepr or type(failure.attrib.get(\"message\")) is not str:\n        return False\n    if not failure.attrib[\"message\"].startswith(\"assert \"):\n        return False\n    frames = list(re.finditer(r\"^([^:\\r\\n]+\\.py):([0-9]+):(?: in [^\\r\\n]+)?$\", longrepr, re.MULTILINE))\n    if not frames:\n        return False\n    last = frames[-1]\n    if (last.group(1), int(last.group(2))) != (test_path, contract[\"line\"]):\n        return False\n    following = longrepr[last.end():].lstrip(\"\\r\\n\").splitlines()\n    return bool(following) and following[0].strip() == contract[\"statement\"]\n\n\nparser = argparse.ArgumentParser()\n"
+    },
+    {
+      "label": "separate root release namespace",
+      "count": 1,
+      "before": "ROOT_RELEASE_B8_FINITE_CAUSAL6_AMD_A",
+      "after": "ROOT_RELEASE_B8_FINITE_CAUSAL5_CONTINUATION_AMD_A"
+    },
+    {
+      "label": "copied immutable inner filename",
+      "count": 2,
+      "before": "run_causal6_inner_r11_v1.py",
+      "after": "run_causal5_continuation_inner_worker_v2.py"
+    },
+    {
+      "label": "new plan filename",
+      "count": 3,
+      "before": "runtime-plan-v1.json",
+      "after": "runtime-continuation-plan-v2.json"
+    },
+    {
+      "label": "new preparation carrier",
+      "count": 1,
+      "before": "\"preparation-packet-v1.json\"",
+      "after": "\"continuation-v2/preparation-packet-v2.json\""
+    },
+    {
+      "label": "exact unstarted five selection",
+      "count": 1,
+      "before": "[\"BC01\", \"BC02\", \"BC03\", \"BC04\", \"BC05\", \"BC06\"]",
+      "after": "[\"BC02\", \"BC03\", \"BC04\", \"BC05\", \"BC06\"]"
+    },
+    {
+      "label": "separate output epoch namespace",
+      "count": 1,
+      "before": "epoch = HERE / \"runtime\" /",
+      "after": "epoch = HERE / \"continuation-runtime-v2\" /"
+    },
+    {
+      "label": "clear five-case start status",
+      "count": 1,
+      "before": "ROOT_RELEASED_SIX_SEQUENTIAL_MAXONE_NO_BASELINE_RERUN",
+      "after": "ROOT_RELEASED_FIVE_UNSTARTED_SEQUENTIAL_MAXONE_NO_BC01_OR_BASELINE_RERUN"
+    },
+    {
+      "label": "distinct owned name prefix",
+      "count": 1,
+      "before": "owned = \"b8-causal6-\"",
+      "after": "owned = \"b8-causal5-continuation-\""
+    },
+    {
+      "label": "distinct owned label",
+      "count": 1,
+      "before": "codex.task=b8-finite-causal6",
+      "after": "codex.task=b8-finite-causal5-continuation"
+    },
+    {
+      "label": "only declared assert branch changes class matching",
+      "count": 1,
+      "before": "if all(fragment in first_oracle for fragment in expected.values()):",
+      "after": "if (_matches_declared_assertion(case, first_oracle, next(xml.iter(\"failure\")))\n                    if expected[\"class_fragment\"] == \"AssertionError\"\n                    else all(fragment in first_oracle for fragment in expected.values())):"
+    },
+    {
+      "label": "five expected completions only",
+      "count": 1,
+      "before": "completed = len(rows) == 6",
+      "after": "completed = len(rows) == 5"
+    },
+    {
+      "label": "five complete terminal status",
+      "count": 1,
+      "before": "ALL_SIX_CLASSIFIED_NO_BASELINE_RERUN",
+      "after": "ALL_FIVE_CONTINUATION_CASES_CLASSIFIED_NO_BC01_OR_BASELINE_RERUN"
+    },
+    {
+      "label": "five incomplete terminal status",
+      "count": 1,
+      "before": "STOPPED_NOT_ALL_SIX_CLASSIFIED",
+      "after": "STOPPED_NOT_ALL_FIVE_CONTINUATION_CASES_CLASSIFIED"
+    },
+    {
+      "label": "explicit preserved original zero without transfer",
+      "count": 1,
+      "before": "\"actual_or_full_B8_phase_acceptance\": False})",
+      "after": "\"actual_or_full_B8_phase_acceptance\": False, \"prior_BC01_original_credited_kills\": 0,\n    \"prior_BC01_classification_unchanged_no_transfer\": True, \"BC01_or_baseline_rerun\": False})"
+    },
+    {
+      "label": "five label only",
+      "count": 1,
+      "before": "\"all_six_classified\": completed",
+      "after": "\"all_five_continuation_classified\": completed"
+    },
+    {
+      "label": "accurate selected-five receipt key only",
+      "count": 1,
+      "before": "\"source30_and_all_six_before_after_exact\"",
+      "after": "\"source30_and_selected_five_before_after_exact\""
+    }
+  ],
+  "assertion_contracts": [
+    {
+      "id": "BC03",
+      "path": "tests/unit/brain/test_output_check_owner.py",
+      "sha256": "598a5abf776ef842b316208b296db0f643b5bb800b455e36a5274c42dad45203",
+      "line": 337,
+      "assert_AST_sha256": "b556fe935732220a13ffa8c615ebd2de17e82df5eedb61d96d05f435d1b22ab3",
+      "statement": "assert link.sent[0][1] == 5 * NS"
+    },
+    {
+      "id": "BC06",
+      "path": "tests/unit/brain/test_output_check_owner.py",
+      "sha256": "598a5abf776ef842b316208b296db0f643b5bb800b455e36a5274c42dad45203",
+      "line": 485,
+      "assert_AST_sha256": "9a814fa1659f8c727e223e1161f49d72db2a704fcd94fe169ca632d2bc258d2c",
+      "statement": "assert caught.value is original"
+    }
+  ],
+  "DID_NOT_RAISE_original_all_fragment_branch_preserved": true,
+  "all_original_kill_survivor_infra_cleanup_and_phase_ID_XML_checks_retained": true,
+  "new_product_imports_collection_or_execution": 0,
+  "pre_final_label_history": "continuation-v2/history-pre-final-selected-label",
+  "finalizer_sha256": "cd3bffce85c444bb4be97fa72ddc644db4a72ff6e3bed015ab17a840f8a35bcb"
+}

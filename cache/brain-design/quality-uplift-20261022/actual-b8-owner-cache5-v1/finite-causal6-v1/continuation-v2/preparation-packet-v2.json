@@ -14,8 +14,8 @@
   },
   "plan": {
     "path": "runtime-continuation-plan-v2.json",
-    "sha256": "76c3ad9678c013d2d4aba464684a1daf04d746f8d99c52c9a7446a75d00a4682",
-    "bytes": 21214
+    "sha256": "1e223d1fd7b2981416873fc98de7a5e3653089297987851aa69cdbd3b62d8125",
+    "bytes": 21227
   },
   "cases_only": [
     "BC02",
@@ -58,10 +58,10 @@
   ],
   "evidence_manifest": {
     "path": "continuation-v2/evidence-pins-v2.json",
-    "sha256": "6fa91c53564d7951bdfe280279cfc8838df98c0601a4d9351b827935fe765e28",
-    "bytes": 2931
+    "sha256": "65f69aa03fa8ee476f9f1fb61886fcaf49fb0145c51168fcff7dab6af181e6f4",
+    "bytes": 7768
   },
-  "evidence_count": 17,
+  "evidence_count": 40,
   "executions": 0,
   "observed_new_kills_or_survivors": null,
   "pre_final_metadata_epoch_preserved": {
@@ -70,5 +70,15 @@
     "old_packet_sha256": "b2bc498072810387b80ac121653bfcf86ddae132b7467093b8fa5392d2e4e7f4",
     "delta": "Only inherited receipt key renamed from all_six to selected_five. It now describes check_private's actual selected5 snapshot checks; no source, test, fixture or control flow change."
   },
-  "finalizer_sha256": "cd3bffce85c444bb4be97fa72ddc644db4a72ff6e3bed015ab17a840f8a35bcb"
+  "finalizer_sha256": "cd3bffce85c444bb4be97fa72ddc644db4a72ff6e3bed015ab17a840f8a35bcb",
+  "future_release_status_metadata_correction": {
+    "proof_path": "continuation-v2/future-release-status-only-proof-v2.json",
+    "proof_sha256": "05b5ca6a02cc9581a79ccf17c4f3007294dd63459bfc5ae5ea37aada30c25823",
+    "history_path": "continuation-v2/history-pre-five-release-status",
+    "old_packet_sha256": "6c0d915d08ed2df80401a7defe15bab64859ead8ee35d2c00cdd583e80f661ac",
+    "old_evidence_sha256": "6fa91c53564d7951bdfe280279cfc8838df98c0601a4d9351b827935fe765e28",
+    "old_prepared_evidence_count_preserved": 17,
+    "only_one_plan_field_and_dependent_pins_changed": true,
+    "host103e_inner629f_all_sources_diff_inverse_code_unchanged": true
+  }
 }

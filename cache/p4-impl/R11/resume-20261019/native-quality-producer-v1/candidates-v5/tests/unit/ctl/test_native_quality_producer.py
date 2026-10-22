@@ -379,6 +379,23 @@ def test_native_repair_preserves_legacy_rows_and_does_not_open_legacy_pass_fence
     assert not _market_blocked(after, _SourceFamily.QUALITY, ("NATIVE_PASS",))
 
 
+def test_native_pass_never_opens_an_existing_quality_wildcard() -> None:
+    world = prior._world(history=False)
+    world.source._controller._close(
+        world.source,
+        _SourceFamily.QUALITY,
+        ("*",),
+        MarketControlKind.QUALITY_CLOSED,
+    )
+    assert _market_blocked(
+        world.repository._capture_root().market, _SourceFamily.QUALITY, ("NATIVE_PASS",)
+    )
+    assert world.source.produce_native_quality() is not None
+    owned = world.repository._capture_root().market
+    assert _market_blocked(owned, _SourceFamily.QUALITY, ("NATIVE_PASS",))
+    assert _market_blocked(owned, _SourceFamily.QUALITY, ("PASS",))
+
+
 def test_real_candle_series_is_unavailable_without_inventing_evaluation_utc() -> None:
     world = prior._world(history=True)
     assert world.hub._candle_store is not None

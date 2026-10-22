@@ -2043,7 +2043,12 @@ def _nq_rtts(value: object) -> tuple[tuple[str, tuple[tuple[int, float], ...]], 
     hosts = _nq_dict(_nq_values(value, _NQRtt)["_hosts"])
     if len(hosts) > MAX_REST_HOSTS or any(type(host) is not str for host in hosts):
         raise NativeQualityUnavailableError("native RTT host bound differs")
-    return tuple((host, _nq_samples(samples, REST_RTT_SAMPLES)) for host, samples in hosts.items())
+    result = []
+    for host, samples in hosts.items():
+        if type(samples) is not _nq_deque or samples.maxlen != REST_RTT_SAMPLES:
+            raise NativeQualityUnavailableError("native RTT window bound differs")
+        result.append((host, _nq_samples(samples, REST_RTT_SAMPLES)))
+    return tuple(result)
 
 
 _NQ_ENTRY = VerdictPublisher._produce_native_quality  # noqa: SLF001 - fixed native capture or detached mathematical scratch

@@ -5,7 +5,7 @@ import subprocess
 import sys
 from collections.abc import Callable, Iterator, Mapping
 from contextlib import ExitStack
-from dataclasses import replace
+from dataclasses import dataclass, replace
 from decimal import Decimal
 from pathlib import Path
 from types import FrameType, MappingProxyType
@@ -15,26 +15,48 @@ import pytest
 
 from tests.unit.ctl import test_native_risk_config_source as native_risk
 from tests.unit.ctl import test_paper_config_wiring as prior
-from tests.unit.ctl.test_native_risk_policy_binding import _bound_case
+from tests.unit.ctl.test_native_risk_policy_binding import (
+    DAY_COUNT,
+    DECISION_COUNT,
+    HOUR_COUNT,
+    PATTERN,
+    _bound_case,
+)
 from tests.unit.ctl.test_paper_fee_wiring import _original_fee_check_body
 from tests.unit.ctl.test_paper_guard_wiring import (
     _assert_only_market_changed,
     _on_return,
     _same_bundle_market,
 )
-from tests.unit.risk.family_support import FamilyCase
+from tests.unit.risk.family_support import FamilyCase, family_case, family_spec
 from tests.unit.risk.gate_support import retimed_entry_case
-from tests.unit.risk.test_memory_store import _case, _ordinary, _unit
+from tests.unit.risk.input_support import make_position
+from tests.unit.risk.stats_support import completeness_of, synthetic_bars
+from tests.unit.risk.test_memory_store import _ordinary, _unit
 from trader.admin.ctl.virtual_account import VirtualAccountRuntime
 from trader.risk import memory_store as memory
 from trader.risk import paper_guard as guard
 from trader.risk.memory_store import Committed, InvalidCommit, PreparedDecision, Stale
 from trader.risk.virtual_account import _OwnedVirtual
-from trader_domain.guard_wire import CeilingKey
-from trader_domain.risk_intent import RiskBook
-from trader_domain.risk_reservations import reservation_views
+from trader_domain.candles import Timeframe
+from trader_domain.canonical_json import canonical_sha256
+from trader_domain.clock import NS_PER_MS
+from trader_domain.contract_family import ContractFamily
+from trader_domain.guard_wire import CeilingKey, GuardFacts
+from trader_domain.paper_config import PaperConfigCloseReason
+from trader_domain.risk_ceilings import paper_guard_snapshot
+from trader_domain.risk_evaluate import DerivedInputs, derive_inputs
+from trader_domain.risk_inputs import GuardLeverageBound, GuardOrigin
+from trader_domain.risk_intent import RiskBook, TradeIntent
+from trader_domain.risk_limits import RiskMethod
+from trader_domain.risk_reservations import ReservationLedger, empty_ledger, reservation_views
+from trader_domain.risk_stats import BarClock, CoinSeries, clusters
 from trader_domain.risk_verdict import VerdictDecision
 from trader_domain.risk_verify import verify_approval
+from trader_domain.venues import VenueId
+from trader_domain.virtual_account import VirtualStaticPosition, paper_account_of
+
+D = Decimal
 
 
 @pytest.mark.parametrize("book", [RiskBook.PAPER, RiskBook.SIMULATION])
@@ -281,6 +303,36 @@ def test_donated_operations_and_cells_are_never_called(
 
 
 @pytest.mark.parametrize("late", [False, True])
+@pytest.mark.parametrize(
+    "name",
+    [
+        "_derive_facts",
+        "_PAPER_ACCOUNT_OF",
+        "_PAPER_GUARD_SNAPSHOT",
+        "_guard_now",
+        "_corrected_point",
+        "_READ_BRACKET",
+    ],
+)
+def test_donated_derivation_is_never_called_by_commit_or_current_reads(
+    name: str, late: bool, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    runtime = native_risk._runtime()
+    unit, owner = _approved(runtime), _owner(runtime)
+    calls: list[str] = []
+
+    def donated(*_args: Any, **_kwargs: Any) -> Any:
+        calls.append(name)
+        raise AssertionError("a donor cannot derive or stamp guard facts")
+
+    with monkeypatch.context() as mutation:
+        _refused(runtime, unit, lambda: mutation.setattr(guard, name, donated), late=late)
+        with pytest.raises(guard.PaperGuardUnavailable):
+            owner.snapshot()
+        assert calls == []
+
+
+@pytest.mark.parametrize("late", [False, True])
 def test_guard_current_descriptor_donation_is_rejected_before_get(
     late: bool, monkeypatch: pytest.MonkeyPatch
 ) -> None:
@@ -442,26 +494,244 @@ def test_real_guard_close_between_checks_retains_its_winning_root() -> None:
     assert repository.lookup(unit.request) is None
 
 
-def test_first_commit_closes_original_anchor_and_duplicate_does_not_renew_it(
-    monkeypatch: pytest.MonkeyPatch,
+def _derived(
+    runtime: VirtualAccountRuntime,
+    as_of_ns: int,
+    *,
+    ledger: ReservationLedger | None = None,
+    static: tuple[VirtualStaticPosition, ...] = (),
+) -> tuple[GuardFacts, GuardOrigin]:
+    """Independent L0 derivation: the activated profile over one ledger at one time."""
+    activation = _owner(runtime).capture().activation
+    assert activation is not None
+    snapshot = runtime.clock_bundle.repository.read(runtime.genesis.book)
+    assert snapshot is not None
+    profile = activation.payload.profile
+    account = paper_account_of(
+        runtime.genesis.genesis, static, snapshot.ledger if ledger is None else ledger, as_of_ns
+    )
+    return paper_guard_snapshot(
+        account,
+        profile.ceilings,
+        profile.steps,
+        profile.canary,
+        canary_source=profile.canary_source,
+        canary_other_venues=profile.canary_other_venues,
+    )
+
+
+_COINS = ("BTC", "ETH", "SOL", "XRP", "AVAX")
+
+
+def _derive_all(case: FamilyCase, method: RiskMethod) -> DerivedInputs:
+    """native_policy._derive over EVERY instrument of one shared financial epoch."""
+    clock = BarClock(exchange_now_ms=case[1].now_utc_ns // NS_PER_MS, uncertainty_ms=0)
+    last_hour, last_day = clock.last_closed(Timeframe.H1), clock.last_closed(Timeframe.D1)
+    assert last_hour is not None
+    assert last_day is not None
+    series: list[CoinSeries] = []
+    decisions = {}
+    for spec in case[1].instruments:
+        assert spec.underlying_type is not None
+        hourly = synthetic_bars(
+            spec.symbol,
+            Timeframe.H1,
+            tuple(D(100) + D(".05") * PATTERN[i % len(PATTERN)] for i in range(HOUR_COUNT)),
+            last_open_ms=last_hour,
+        )
+        daily = synthetic_bars(
+            spec.symbol,
+            Timeframe.D1,
+            tuple(D(100) + D(".05") * PATTERN[i % len(PATTERN)] for i in range(DAY_COUNT)),
+            last_open_ms=last_day,
+        )
+        decisions[spec.key] = tuple(
+            replace(bar, high=bar.close + D(".1"), low=bar.close - D(".1"))
+            for bar in synthetic_bars(
+                spec.symbol, Timeframe.H1, (D(100),) * DECISION_COUNT, last_open_ms=last_hour
+            )
+        )
+        series.append(
+            CoinSeries(
+                coin=spec.base_asset,
+                key=spec.key,
+                family=spec.family,
+                underlying=spec.underlying_type,
+                bars_1h=hourly,
+                bars_1d=daily,
+                completeness_1h=completeness_of(hourly),
+            )
+        )
+    return derive_inputs(
+        tuple(series),
+        decision_bars=decisions,
+        timeframe=Timeframe.H1,
+        clock=clock,
+        method=method,
+        instrument_references={key: key for key in decisions},
+    )
+
+
+@dataclass(frozen=True)
+class _Epoch:
+    """One shared financial epoch (the cash rule binds every hold to one account read)."""
+
+    case: FamilyCase
+    intents: tuple[TradeIntent, ...]
+    bounds: tuple[GuardLeverageBound, ...]
+
+
+def _epoch(runtime: VirtualAccountRuntime, coins: tuple[str, ...] = _COINS) -> _Epoch:
+    """_bound_case's native binding over one entry per coin; one ENTER per instrument.
+
+    The decision time follows the FRESH guard read (D3), so its facts are current.
+    """
+    owner, repository = runtime.configuration, runtime.clock_bundle.repository
+    assert owner is not None
+    activation, selected = owner.capture().activation, owner.risk_selection()
+    assert activation is not None
+    assert selected is not None
+    book = runtime.genesis.book
+    account = runtime.account.account(book, VenueId.BINANCE)
+    snapshot = repository.read(book)
+    assert account is not None
+    assert snapshot is not None
+    original_t = activation.final_time.activation_utc_ns
+    fresh, _origin = _owner(runtime).snapshot()
+    now = -(-max(account.as_of_utc_ns, original_t, fresh.as_of_ns) // NS_PER_MS) * NS_PER_MS
+    specs = tuple(family_spec(coin, ContractFamily.CRYPTO_PERPETUAL) for coin in coins)
+    base = family_case(
+        specs[0], price=D(100), extra_specs=specs[1:], prices=dict.fromkeys(coins, D(100))
+    )
+    retimed = retimed_entry_case(base, now_utc_ns=now)
+    delta = now - base[1].now_utc_ns
+    intents = tuple(
+        TradeIntent.model_validate(
+            {
+                **family_case(spec, price=D(100))[0].model_dump(mode="json"),
+                "book": book.value,
+                "created_utc_ns": base[0].created_utc_ns + delta,
+            }
+        )
+        for spec in specs
+    )
+    bound = retimed[5].guard_leverage
+    assert bound is not None
+    bounds = tuple(
+        bound.model_copy(
+            update={
+                "symbol": spec.symbol,
+                "venue": spec.venue,
+                "bracket_sha256": canonical_sha256(
+                    next(row for row in retimed[1].brackets if row.key == spec.key).model_dump()
+                ),
+            }
+        )
+        for spec in specs
+    )
+    fees = tuple(owner.fee_rates(row.key) for row in retimed[1].fees)
+    assert all(fee is not None for fee in fees)
+    inputs = retimed[1].model_copy(update={"book": book, "accounts": (account,), "fees": fees})
+    state = next(item for item in snapshot.states if item.scope == retimed[3].scope)
+    controls, gate_policy = selected.controls, retimed[5].gate_policy
+    assert gate_policy is not None
+    policy = replace(
+        retimed[5],
+        book_terms=replace(retimed[5].book_terms, max_account_age_ns=controls.account_max_age_ns),
+        intent_ttl_ns=controls.intent_ttl_ns,
+        verdict_max_age_ns=controls.execution_verdict_max_age_ns,
+        max_guard_age_ns=controls.facts_max_age_ns,
+        authority_margin_ns=controls.authority_margin_ns,
+        fence_margin=controls.fence_margin,
+        paper_fee_selection=activation.payload.selection,
+        paper_fee_effective_at_utc_ns=original_t,
+        gate_policy=replace(
+            gate_policy,
+            fee_max_age_ns=None,
+            instrument_max_age_ns=controls.instrument_max_age_ns,
+            depth_snapshot_max_age_ns=controls.depth_snapshot_max_age_ns,
+        ),
+        ceiling=_owner(runtime).ceilings(),
+    )
+    method = selected.method
+    derived = _derive_all((intents[0], inputs, *retimed[2:]), method)
+    policy = replace(
+        policy,
+        method=method,
+        funding_intervals=method.funding_intervals,
+        book_terms=replace(
+            policy.book_terms,
+            stress_moves=derived.stress_moves,
+            # The same synthetic bars correlate fully: one derived cluster, as L0 requires.
+            clusters=clusters(derived.cvar_model.matrix, threshold=method.cluster_rho),
+        ),
+    )
+    case: FamilyCase = intents[0], inputs, selected.configured_limits, state, derived, policy
+    return _Epoch(case, intents, bounds)
+
+
+def _entry(
+    runtime: VirtualAccountRuntime,
+    epoch: _Epoch,
+    index: int,
+    source: tuple[GuardFacts, GuardOrigin],
+) -> FamilyCase:
+    """Entry ``index`` of the epoch at its one decision time, with the stored ledger now.
+
+    Only the intent, the stored reservations, the reservation id, the instrument's
+    leverage bound and the guard operands differ between entries.
+    """
+    book = runtime.genesis.book
+    snapshot = runtime.clock_bundle.repository.read(book)
+    assert snapshot is not None
+    case = epoch.case
+    inputs = case[1].model_copy(update={"reservations": reservation_views(snapshot.ledger).views})
+    state = next(item for item in snapshot.states if item.scope == case[3].scope)
+    policy = replace(
+        case[5],
+        reservation_id=f"guard-root-{index}",
+        guard=source[0],
+        guard_origin=source[1],
+        guard_leverage=epoch.bounds[index],
+    )
+    return epoch.intents[index], inputs, case[2], state, case[4], policy
+
+
+@pytest.mark.parametrize("book", [RiskBook.PAPER, RiskBook.SIMULATION])
+def test_a_commit_keeps_the_guard_active_and_its_facts_follow_the_new_root(
+    book: RiskBook, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    runtime = native_risk._runtime()
+    """R11 C3 replaces FINANCIAL_PREDECESSOR_CHANGED: facts are re-derived from each root."""
+    runtime = native_risk._runtime(book=book)
     unit, owner = _approved(runtime), _owner(runtime)
     repository = runtime.clock_bundle.repository
     original = owner.capture().activation
+    assert original is not None
     with prior._no_new_loader_or_clock_reads():
         first = repository.commit(unit)
+        view = owner.capture()
     assert isinstance(first, Committed)
-    view = owner.capture()
     assert view.activation == original
-    assert view.availability is guard.PaperGuardAvailability.UNAVAILABLE
-    assert view.reason is guard.PaperGuardUnavailableReason.FINANCIAL_PREDECESSOR_CHANGED
+    assert view.availability is guard.PaperGuardAvailability.ACTIVE
+    assert view.reason is None
+    earliest = runtime.account.account(book, VenueId.BINANCE)
+    facts, origin = owner.snapshot()
+    latest = runtime.account.account(book, VenueId.BINANCE)
+    assert earliest is not None
+    assert latest is not None
+    # Stamped by the same owned exchange-corrected clock as the account read.
+    assert earliest.as_of_utc_ns <= facts.as_of_ns <= latest.as_of_utc_ns
+    assert facts.facts_seq == first.receipt.ledger_after.revision == 1
+    assert (facts, origin) == _derived(runtime, facts.as_of_ns)
+    assert facts != original.payload.facts
+    assert origin.virtual_account_hash != original.payload.origin.virtual_account_hash
+    assert owner.facts().facts_seq == 1
     before = repository._capture_root()
     calls: list[str] = []
 
     def donated(*_args: Any, **_kwargs: Any) -> Any:
         calls.append("duplicate")
-        raise AssertionError("duplicate does not reopen initial guard source")
+        raise AssertionError("duplicate does not consult the guard source again")
 
     with monkeypatch.context() as mutation:
         mutation.setattr(guard.PaperGuardOwner, "_check_guard_model", donated)
@@ -473,7 +743,43 @@ def test_first_commit_closes_original_anchor_and_duplicate_does_not_renew_it(
     assert calls == []
 
 
-def test_a_new_verified_positive_cannot_reuse_the_old_financial_anchor() -> None:
+@pytest.mark.parametrize("donor", ["previous-root", "foreign-static", "other-time"])
+def test_facts_not_derived_from_the_current_root_are_refused(donor: str) -> None:
+    """Anti-forgery purpose of the old anchor test, kept: only this root's facts bind.
+
+    previous-root is the activation's own facts (empty ledger) at this decision's time.
+    """
+    runtime = native_risk._runtime()
+    repository = runtime.clock_bundle.repository
+    epoch = _epoch(runtime, _COINS[:2])
+    now = epoch.case[1].now_utc_ns
+    first = repository.commit(_approved(runtime, _entry(runtime, epoch, 0, _derived(runtime, now))))
+    assert isinstance(first, Committed)
+    if donor == "previous-root":
+        source = _derived(runtime, now, ledger=empty_ledger(runtime.genesis.book))
+    elif donor == "foreign-static":
+        row = VirtualStaticPosition(
+            held=make_position(),
+            contract_size=None,
+            margin_usd_price=Decimal(1),
+            predicted_funding_rate=Decimal(0),
+            last_funding_rate=Decimal(0),
+        )
+        source = _derived(runtime, now, static=(row,))
+    else:
+        # This root's own facts, re-labelled to another moment: the hash no longer matches.
+        facts, origin = _derived(runtime, now)
+        source = replace(facts, as_of_ns=now - 1), origin
+    stale = _approved(runtime, _entry(runtime, epoch, 1, source))
+    _refused(runtime, stale, lambda: None, late=False)
+    current = _approved(runtime, _entry(runtime, epoch, 1, _derived(runtime, now)))
+    second = repository.commit(current)
+    assert isinstance(second, Committed)
+    assert not second.duplicate
+    assert len(second.receipt.ledger_after.items) == 2
+
+
+def test_a_reducing_audit_leaves_the_derived_facts_and_their_binding_unchanged() -> None:
     runtime = native_risk._runtime()
     repository = runtime.clock_bundle.repository
     before = repository._capture_root()
@@ -483,28 +789,72 @@ def test_a_new_verified_positive_cannot_reuse_the_old_financial_anchor() -> None
     after = repository._capture_root()
     assert after.head != before.head
     assert after.books[RiskBook.PAPER].revision == before.books[RiskBook.PAPER].revision + 1
-    assert all(
-        actual is original
-        for actual, original in zip(
-            after.books[RiskBook.PAPER].states, before.books[RiskBook.PAPER].states, strict=True
-        )
-    )
     assert after.books[RiskBook.PAPER].ledger == before.books[RiskBook.PAPER].ledger
-    assert (
-        after.books[RiskBook.PAPER].ledger.revision == before.books[RiskBook.PAPER].ledger.revision
-    )
     assert after.books[RiskBook.PAPER].cash_holds is before.books[RiskBook.PAPER].cash_holds
     assert not first.receipt.ledger_after.items
     assert first.receipt.cash is None
+    assert _owner(runtime).capture().availability is guard.PaperGuardAvailability.ACTIVE
+    # The virtual state did not change, so the activation facts are still this root's.
     case = _bound_case(runtime)
-    request = retimed_entry_case(_case(identity=2), now_utc_ns=case[1].now_utc_ns)[0]
-    snapshot = repository.read(RiskBook.PAPER)
-    assert snapshot is not None
-    inputs = case[1].model_copy(update={"reservations": reservation_views(snapshot.ledger).views})
-    policy = replace(case[5], reservation_id="guard-anchor-second")
-    chosen: FamilyCase = request, inputs, case[2], case[3], case[4], policy
-    second = _approved(runtime, chosen)
-    _refused(runtime, second, lambda: None, late=False)
+    facts, origin = case[5].guard, case[5].guard_origin
+    assert facts is not None
+    assert origin is not None
+    assert (facts, origin) == _derived(runtime, facts.as_of_ns)
+    result = repository.commit(_approved(runtime, case))
+    assert isinstance(result, Committed)
+    assert not result.duplicate
+    assert len(result.receipt.ledger_after.items) == 1
+
+
+@pytest.mark.parametrize("count", [2, 5])
+def test_sequential_simulation_commits_all_bind_on_facts_of_each_new_root(count: int) -> None:
+    runtime = native_risk._runtime(book=RiskBook.SIMULATION)
+    repository, owner = runtime.clock_bundle.repository, _owner(runtime)
+    epoch = _epoch(runtime, _COINS[:count])
+    now = epoch.case[1].now_utc_ns
+    flat = _derived(runtime, now)[0]
+    for index in range(count):
+        source = _derived(runtime, now)
+        assert source[0].facts_seq == index
+        # Undispatched reservations stay in R9's reserved terms, as for the live
+        # guard; the paper facts never charge them a second time.
+        assert source[0].open_count == flat.open_count == 0
+        assert source[0].headroom_gap_usd == flat.headroom_gap_usd
+        assert not source[0].venues[VenueId.BINANCE].canary.active
+        chosen = _entry(runtime, epoch, index, source)
+        assert len(chosen[1].reservations) == index
+        unit = _approved(runtime, chosen)
+        # No sbox facts exist: the canary is inactive and the verdict says so (P4:1766).
+        gates = unit.answer.verdict.gates
+        assert gates is not None
+        assert "guard facts: SIMULATION (sbox unavailable)" in gates.notes
+        result = repository.commit(unit)
+        assert isinstance(result, Committed)
+        assert not result.duplicate
+        assert len(result.receipt.ledger_after.items) == index + 1
+        assert owner.capture().availability is guard.PaperGuardAvailability.ACTIVE
+    assert owner.snapshot()[0].facts_seq == count
+
+
+@pytest.mark.parametrize("failure", ["invalidated", "config-closed"])
+def test_current_facts_need_a_usable_owned_clock_and_active_configuration(failure: str) -> None:
+    runtime = native_risk._runtime()
+    owner, repository = _owner(runtime), runtime.clock_bundle.repository
+    if failure == "invalidated":
+        repository.clock_source().invalidate()
+        expected = guard.PaperGuardAvailability.ACTIVE
+    else:
+        configuration = runtime.configuration
+        assert configuration is not None
+        configuration.close(PaperConfigCloseReason.SOURCE_CHANGED)
+        expected = guard.PaperGuardAvailability.UNAVAILABLE
+    root = repository._capture_root()
+    assert owner.capture().availability is expected
+    with pytest.raises(guard.PaperGuardUnavailable):
+        owner.snapshot()
+    with pytest.raises(guard.PaperGuardUnavailable):
+        owner.facts()
+    assert repository._capture_root() is root
 
 
 @pytest.mark.parametrize("sibling", ["clock", "market"])
@@ -513,6 +863,9 @@ def test_real_control_sibling_keeps_original_guard_financial_positive(sibling: s
     owner, repository = _owner(runtime), runtime.clock_bundle.repository
     original = owner.capture().activation
     assert original is not None
+    # Decide while the owned clock is usable: an invalidated clock makes the
+    # ephemeral account unreadable (D3). Commit itself reads no clock.
+    unit = _approved(runtime)
     if sibling == "market":
         _source, hub, _streams = _same_bundle_market(runtime.clock_bundle)
         before = repository._capture_root()
@@ -532,7 +885,6 @@ def test_real_control_sibling_keeps_original_guard_financial_positive(sibling: s
             for name in ("books", "receipts", "contexts", "records", "market")
         )
         assert after.head == before.head
-    unit = _approved(runtime)
     assert owner.capture().activation == original
     with prior._no_new_loader_or_clock_reads():
         result = repository.commit(unit)

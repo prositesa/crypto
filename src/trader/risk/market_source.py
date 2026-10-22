@@ -5,7 +5,7 @@ Inspection keeps historical originals; private closure lineage determines their
 association. This component does not implement the complete source ENTRY fence.
 """
 
-from collections.abc import Mapping
+from collections.abc import Callable, Mapping
 from dataclasses import dataclass, replace
 from types import MappingProxyType
 from typing import TYPE_CHECKING
@@ -34,7 +34,9 @@ from trader_domain.market_source import (
     _ListingUpdate,
     _MarketDelta,
     _MarketUpdate,
+    _NativeQualityUpdate,
     _ProducerCompletion,
+    _ProducerInvocation,
     _QualityUpdate,
     _RiskListingUpdate,
     _ScheduleUpdate,
@@ -44,10 +46,17 @@ from trader_domain.market_source import (
     _SourceOperations,
     _WatchUpdate,
 )
-from trader_domain.quality_publication import QualityPassPublication
+from trader_domain.quality_publication import (
+    NativeQualityPassPublication,
+    QualityPassPublication,
+    _copy_native_history,
+    _NativeQualityHistory,
+    copy_native_quality_pass,
+)
 from trader_domain.venues import InstrumentKey, VenueId, require_binance_segment
 
 if TYPE_CHECKING:
+    from trader.admin.ctl.market_source import _NativeOperationLease
     from trader.risk.memory_store import MemoryRiskRepository, _Root
 
 
@@ -96,10 +105,23 @@ class _FenceIndex:
 
 
 @dataclass(frozen=True, slots=True)
+class _AcceptedNativeQuality:
+    publication: NativeQualityPassPublication
+    history: _NativeQualityHistory
+
+
+@dataclass(frozen=True, slots=True)
+class _NativeQualityState:
+    last_winner: _AcceptedNativeQuality | None
+    continuation: _NativeQualityHistory | None
+
+
+@dataclass(frozen=True, slots=True)
 class _OwnedMarket:
     governing: object
     observations: _MarketRows
     fences: _MarketFence | _FenceIndex | None
+    native_quality: _NativeQualityState | None
 
 
 def _key(row: OwnedInstrument) -> InstrumentKey:
@@ -333,7 +355,7 @@ class OwnedMarketController:
             expected_root.contexts,
             expected_root.records,
             expected_root.clock,
-            _OwnedMarket(object(), rows, None),
+            _OwnedMarket(object(), rows, None, _NativeQualityState(None, _NativeQualityHistory())),
         )
         repository = self._repository
         with repository._publication:  # noqa: SLF001
@@ -352,6 +374,8 @@ class OwnedMarketController:
         family: _SourceFamily,
         key: tuple[str, ...],
         kind: MarketControlKind,
+        *,
+        native_history_block: bool = False,
     ) -> "_Root":
         from trader.risk.memory_store import _Root  # noqa: PLC0415 - same-root type cycle
 
@@ -372,6 +396,7 @@ class OwnedMarketController:
             if market is None:
                 raise RuntimeError("bound native source child disappeared")
             old = market.observations
+            native_scope = family is _SourceFamily.QUALITY and key == ("NATIVE_PASS",)
             # Only fixed field shells and one lineage node are allocated here.
             # No getters, graph work, codecs, projectors or provider callbacks.
             rows = _MarketRows(
@@ -385,7 +410,7 @@ class OwnedMarketController:
                 old.books,
                 old.series,
                 old.watched,
-                None,
+                old.quality if native_scope else None,
                 old.legacy_verdicts,
                 old.legacy_global,
                 old.last_invalidation,
@@ -411,7 +436,10 @@ class OwnedMarketController:
                 )
             # Repeated identical head closure shares its unresolved cause, but
             # still gets a new governing identity and Root, including ABA.
-            closed = _OwnedMarket(object(), rows, fences)
+            native = market.native_quality
+            if native_history_block and native is not None:
+                native = _NativeQualityState(native.last_winner, None)
+            closed = _OwnedMarket(object(), rows, fences, native)
             result = _Root(
                 latest.head,
                 latest.books,
@@ -436,6 +464,10 @@ class OwnedMarketController:
             raise TypeError("the fixed native owner and original root are required")
         if type(delta) is not _MarketDelta or type(delta.completion) is not _ProducerCompletion:
             raise TypeError("an exact private native completion is required")
+        if type(delta.updates) is tuple and any(
+            type(item) is _NativeQualityUpdate for item in delta.updates
+        ):
+            return _NQ_NATIVE_PUBLISH(self, owner, expected_root, delta)
         completed = delta.completion
         invocation = completed.invocation
         operations = invocation.operations
@@ -480,7 +512,7 @@ class OwnedMarketController:
             expected_root.contexts,
             expected_root.records,
             expected_root.clock,
-            _OwnedMarket(governing, rows, fences),
+            _OwnedMarket(governing, rows, fences, market.native_quality),
         )
         repository = self._repository
         if invocation.family is _SourceFamily.RISK_LISTING:
@@ -498,3 +530,129 @@ class OwnedMarketController:
                 result = MarketSourcePublishStatus.STALE
         operations._discard(completed)  # noqa: SLF001 - one consumed attempt, no retry
         return result
+
+    def _publish_native(
+        self,
+        owner: object,
+        expected_root: object,
+        delta: _MarketDelta,
+    ) -> MarketSourcePublishStatus:
+        from trader.risk.memory_store import _Root  # noqa: PLC0415 - same-root type cycle
+
+        if owner is not self._owner or self._owner is None or type(expected_root) is not _Root:
+            raise TypeError("the fixed native owner and original root are required")
+        if type(delta) is not _MarketDelta or type(delta.completion) is not _ProducerCompletion:
+            raise TypeError("an exact private native completion is required")
+        completed = delta.completion
+        updates = delta.updates
+        invocation = completed.invocation
+        if (
+            type(updates) is not tuple
+            or len(updates) != 1
+            or type(updates[0]) is not _NativeQualityUpdate
+        ):
+            return MarketSourcePublishStatus.STALE
+        native_update = updates[0]
+        native_lease = _native_completion_lease(owner, invocation, completed, updates)
+        if (
+            native_lease is None
+            or not native_lease[1]()
+            or invocation.expected_root is not expected_root
+        ):
+            return MarketSourcePublishStatus.STALE
+        family, key = invocation.family, invocation.key
+        market = expected_root.market
+        if market is None:
+            return MarketSourcePublishStatus.STALE
+        native = market.native_quality
+        rows = market.observations
+        from trader.admin.ctl.market_source import _NQ_VALIDATE, BinanceMarketSource  # noqa: PLC0415 - cyclic native bridge validator
+
+        if (
+            _market_blocked(market, _SourceFamily.QUALITY, ("*",))
+            or type(owner) is not BinanceMarketSource
+            or vars(BinanceMarketSource).get("_validate_native_quality_update") is not _NQ_VALIDATE
+            or not _NQ_VALIDATE(owner, invocation, native_update)
+            or native is None
+            or native.continuation is None
+            or native_update.predecessor_history is not native.continuation
+        ):
+            return MarketSourcePublishStatus.STALE
+        publication = copy_native_quality_pass(native_update.publication)
+        history = _copy_native_history(native_update.post_history)
+        native = _NativeQualityState(_AcceptedNativeQuality(publication, history), history)
+        native_ready = _NQ_VALIDATE(owner, invocation, native_update)
+        native_final = _native_completion_lease(owner, invocation, completed, updates)
+        native_ready = native_ready and native_final is not None
+        native_check = native_lease[1]
+        # An ordinary row tick needs no new fence-history node. Only genuine
+        # repair resolves its own matching previously closed association.
+        fences = _compact_fences(market.fences)
+        blocked = _index_blocked(fences, family, key)
+        if blocked:
+            fences = _fence_step(
+                fences,
+                _MarketFence(
+                    family,
+                    key,
+                    None,
+                    closed=False,
+                    sequence=fences.sequence + 1,
+                    predecessor=None,
+                ),
+            )
+        governing = market.governing
+        if blocked or family is _SourceFamily.QUALITY:
+            governing = object()
+        candidate = _Root(
+            expected_root.head,
+            expected_root.books,
+            expected_root.receipts,
+            expected_root.contexts,
+            expected_root.records,
+            expected_root.clock,
+            _OwnedMarket(governing, rows, fences, native),
+        )
+        result = _store_native_candidate(
+            native_lease, expected_root, candidate, (native_ready, native_check)
+        )
+        _discard_native_attempt(native_lease)
+        return result
+
+
+def _store_native_candidate(
+    lease: "_NativeOperationLease",
+    expected_root: "_Root",
+    candidate: "_Root",
+    final: tuple[bool, Callable[[], bool]],
+) -> MarketSourcePublishStatus:
+    native_ready, native_check = final
+    store, publication = lease[6], lease[7]
+    with publication:
+        # First establish original storage and native string keys. The lookup
+        # and store below do not call a live descriptor/hash/equality protocol.
+        if native_ready and native_check() and store.get("_root") is expected_root:
+            store["_root"] = candidate
+            return MarketSourcePublishStatus.PUBLISHED
+        return MarketSourcePublishStatus.STALE
+
+
+def _native_completion_lease(
+    owner: object, invocation: _ProducerInvocation, completed: _ProducerCompletion, updates: object
+) -> "_NativeOperationLease | None":
+    from trader.admin.ctl.market_source import _NQ_LEASE, BinanceMarketSource  # noqa: PLC0415 - fixed cyclic native lease
+
+    if type(owner) is not BinanceMarketSource:
+        return None
+    return _NQ_LEASE(owner, invocation, completed, updates)
+
+
+def _discard_native_attempt(lease: "_NativeOperationLease") -> None:
+    from trader.admin.ctl.market_source import _NQ_DISCARD  # noqa: PLC0415 - fixed cyclic native cleanup
+
+    _NQ_DISCARD(lease)
+
+
+_NQ_NATIVE_PUBLISH: Callable[
+    [OwnedMarketController, object, object, _MarketDelta], MarketSourcePublishStatus
+] = vars(OwnedMarketController)["_publish_native"]

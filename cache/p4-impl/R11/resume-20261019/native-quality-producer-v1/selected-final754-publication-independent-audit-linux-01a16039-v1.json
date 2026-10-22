@@ -1,0 +1,86 @@
+{
+  "status": "SELECTED_FINAL754_PUBLISHED_IMMUTABLE_SNAPSHOT_ALL_EXACT_OR_EXACTLY_RAW_RECONSTRUCTABLE",
+  "selected_manifest_path": ".cache/p4-impl/R11/resume-20261019/native-quality-producer-v1/selected-completed-final-checkpoint-linux-01a16039-v3-manifest.json",
+  "selected_manifest_sha256": "330f6224149f6ac87a70105786d19c9d209c1f066eb09ba02231eec8c92c0553",
+  "root_normal_SYNC0_receipt_sha256": "7db7af447da343c46bf11f366d46d10470d58f8c59f61b6447f288a265880b4f",
+  "published_immutable_refs_audited": {
+    "refs/heads/main": "0729a0bf7c3498be3a2df227fe931a7a50222115",
+    "refs/heads/sync-state": "4e96ca2297b49c3c2b5bbd1731526cee9a992bb5"
+  },
+  "independent_preflight_newer_refs_context_only": {
+    "refs/heads/main": "0729a0bf7c3498be3a2df227fe931a7a50222115",
+    "refs/heads/sync-state": "8a32fa750f0074c1b5d801e4eb6021041632d5b4"
+  },
+  "published_state4e96_is_ancestor_of_observed_state8a32": true,
+  "ancestry_context": {
+    "command": [
+      "git",
+      "--no-optional-locks",
+      "merge-base",
+      "--is-ancestor",
+      "4e96ca2297b49c3c2b5bbd1731526cee9a992bb5",
+      "8a32fa750f0074c1b5d801e4eb6021041632d5b4"
+    ],
+    "exit": 0,
+    "published_snapshot_is_ancestor_of_independently_observed_newer_state": true,
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "fallback_if_unavailable": "Root verified publication of immutable4e96 immediately after normalSYNC0; audit is not a latest-pointer claim."
+  },
+  "selected_count": 754,
+  "raw_exact": 753,
+  "canonical_only_without_raw_proof": 0,
+  "canonical_LF_exact_and_raw_exactly_reconstructable": 1,
+  "unavailable": 0,
+  "raw_mismatch": 0,
+  "current_HF": "Remote main canonical LF matches a66f3659...; selected recipe3408 reconstructs exact local raw SHA4ec212cb... and raw481340 bytes. Remote HF is not called raw-identical.",
+  "historical_HF_proofs_additional_to754": [
+    {
+      "spec": "95036b519ccce4138cc5ffbb2607b0bd227012b3:docs/HANDOFF.md",
+      "commit": "95036b519ccce4138cc5ffbb2607b0bd227012b3",
+      "oid": "ef8fd6b1120275a08e1c6e5713c3d6ce8a7186c1",
+      "canonical_LF_sha256": "0ee2147ce24db1c66d4c7746b60204269c0869a3e0e1433fd85a97f45cc72f2e",
+      "recipe_path": ".cache/p4-impl/R11/resume-20261019/native-quality-producer-v1/cohort-whole-epoch95036-HF-raw-recovery-root-v1.json",
+      "recipe_sha256": "3d311cab743053c840c6c151c55b07be5c9e929544295655e2b3a565b7fbaf2b",
+      "reconstructed_raw_sha256": "ce554e68d37610cd8926f8a51c10c2ad87471425afe52772bb080b209760251f",
+      "reconstructed_raw_bytes": 476555,
+      "recipe_commit_field": "95036b519ccce4138cc5ffbb2607b0bd227012b3",
+      "join": "Explicit recipe main_commit95036",
+      "status": "HISTORICAL_CANONICAL_EXACT_RAW_RECONSTRUCTION_VERIFIED"
+    },
+    {
+      "spec": "abac79a1468cd6814b31877ebfc161a104794862:docs/HANDOFF.md",
+      "commit": "abac79a1468cd6814b31877ebfc161a104794862",
+      "oid": "9f39ba3edd763dba49cd3d53f82f0a706c8e4712",
+      "canonical_LF_sha256": "eae5f41d27d42dd52debc227c8ce208dfa8f6af40bd79afa40b10bd38250f7e6",
+      "recipe_path": ".cache/p4-impl/R11/resume-20261019/native-quality-producer-v1/cohort-final-HF-raw-recovery-root-v1.json",
+      "recipe_sha256": "39154406cef4f1650d9f11a633318b88a129716ffa47a2236361d908e833bd08",
+      "reconstructed_raw_sha256": "54886448451d3e817e0482900bb669c2ff7dad2fdeaa91c24afa006dbf79a573",
+      "reconstructed_raw_bytes": 481098,
+      "recipe_commit_field": "PENDING_FINAL_COMMIT",
+      "join": "Explicit root-announced parent abac plus matching immutable canonical blob",
+      "status": "HISTORICAL_CANONICAL_EXACT_RAW_RECONSTRUCTION_VERIFIED"
+    }
+  ],
+  "SAME2": "Both existing memory files match sync-state:claude-memory/name raw hashes; contents were not copied to evidence, alternate memory or tool output.",
+  "local754_raw_unchanged_before_after": true,
+  "evidence_path": ".cache/p4-impl/R11/resume-20261019/native-quality-producer-v1/selected-final754-publication-independent-audit-linux-01a16039-v1-evidence.json",
+  "evidence_sha256": "83dbbb86a80fac6956abdc13bfc04eda1f1bc029b389082729aed37f681a6207",
+  "preserved_metadata_STOPS": [
+    {
+      "path": "audit-final754-publication-history/ref-advanced-stop-v1/stop-receipt.json",
+      "sha256": "4f2d84b1ddb4078cdc8fe6a55f9055bdb1bed2a34b21ba1bc9ba8c9c2038d6fa",
+      "blob_reads": 0,
+      "resolution": "Root explicitly authorized its already verified published4e96 snapshot; fresh pointer8a32 is context, not a latest-state claim or reason to stop background sync."
+    },
+    {
+      "path": "audit-final754-publication-history/report-helper-hash-type-stop-v2/stop-receipt.json",
+      "sha256": "2c6bf0745a4c03e9ffd13ab10da298fd6e013e6dfc3623a324ac007c0982ddc5",
+      "resolution": "All754+2 blob reads and local after-checks had completed before final report helper-hash TypeError. Only report metadata was repaired from exact evidence; no second blob batch or network query."
+    }
+  ],
+  "actual_audit_helper_used_sha256": "6123f04cc38de249938bc618b925f567cb68089a5451bd56826b45c42dcbfe30",
+  "metadata_corrected_helper_sha256_not_rerun": "ae8c252672ee2f35cb8b6a8a6d34f127fa4bafd053aabfd439f501c635aee5a2",
+  "operations": "One ls-remote preflight; one read-only ancestor query; one cat-file batch for754 selected blobs plus2 historical HF proof blobs. No fetch, sync, refs/index/config/source/HF/SAME2 mutations, product import, collection, tests, containers, account/provider/model/router actions. This closing helper performs JSON/hash/metadata operations only.",
+  "limits": "Publication of this selected754 snapshot only; not latest/full-cache completeness, scanner candidate acceptance, six official causal kills, source/readiness/Clock/financial authority. Official causal credits remain three and scanner remains STOP.",
+  "closing_helper_sha256": "11c0363b04b3c74c967480eee93b22aee04f04285487e5bdf982aa08bcdac42c"
+}

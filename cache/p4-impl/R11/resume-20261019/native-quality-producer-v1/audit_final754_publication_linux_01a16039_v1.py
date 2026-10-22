@@ -156,7 +156,7 @@ report = {
     "memory_note": "SAME2 remote mappings are sync-state:claude-memory/name; local and remote memory data were hashed only, without persistent copies or content output.",
     "authority_limits": "Selected publication preservation only. No full-cache completeness, scanner candidate acceptance, six official causal kills, new product/source authority, runtime rerun or readiness/financial claim.",
     "operations": "The single ls-remote preflight stopped before any blobs because a background cache sync advanced state; STOP preserved. Root explicitly authorized audit of its already verified published4e96 snapshot, with one read-only ancestry proof and one streamed cat-file batch over exact754 selected specs plus2 historical HF proofs. No second ls-remote/fetch/checkout/ref/index/config/source/HF/SAME2 mutation/sync/tests/imports/provider/account/model/router actions.",
-    "helper_sha256": sha(Path(__file__)),
+    "helper_sha256": sha(Path(__file__).read_bytes()),
 }
 OUT.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
 print(json.dumps({"path": str(OUT), "sha256": sha(OUT), "counts": dict(counts), "evidence_sha256": sha(EVIDENCE.read_bytes()), "historical_proofs": len(historical_results)}))

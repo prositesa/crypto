@@ -1,5 +1,5 @@
 {
-  "status": "SOURCE_PREPARATION_INCOMPLETE_NOT_REVIEWABLE_NOT_EXECUTED",
+  "status": "DRAFT_SOURCE3_AST_PARSE_ONLY_TESTS_AND_CUSTODY_AUDIT_PENDING",
   "source3_preimages": {
     "src/trader/marketdata/publisher.py": "c71dae3eaee5c3ab659758811c28467aa222652f0851576279f919590fab8369",
     "src/trader/admin/ctl/market_source.py": "e7014c4dffbab170e8f3daad178fd9633badc8910779ec10ade43e08841771db",
@@ -28,5 +28,10 @@
       "No static/functional/product imports/collection executed"
     ]
   },
-  "exact_next_step": "Implement and inspect source3 changes plus new meaningful real-owner tests, then independent peer and explicit root release before any statics/runtime. This preparation is not adoption-ready."
+  "exact_next_step": "Review and fix finite native candidate/claimed lease custody and exception cleanup, write NEW real-owner tests; this draft has not been imported, type checked, collected, or run and is not review/adoption-ready.",
+  "source3_draft_sha256": {
+    "src/trader/risk/market_source.py": "4193f0031f198f1dc64c74addb9f9fd9070dcd06d9e827912411e7b00056a6f6",
+    "src/trader/marketdata/publisher.py": "750826499766573d0b16d5f9b97176e61bccfea1f46991bde6ba0ddedd0325dd",
+    "src/trader/admin/ctl/market_source.py": "5e82da3a6842d3e9abd46b8c6e731ba5ffc00e201251f48feb87fc65ea167747"
+  }
 }

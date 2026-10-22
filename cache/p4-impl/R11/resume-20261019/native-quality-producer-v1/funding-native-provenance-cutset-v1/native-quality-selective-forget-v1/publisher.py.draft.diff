@@ -1,0 +1,78 @@
+--- preimage/src/trader/marketdata/publisher.py
++++ source/src/trader/marketdata/publisher.py
+@@ -12,8 +12,8 @@
+ (its floor, its codes, its entry gate).
+ 
+ Owner document: MARKET_INTELLIGENCE.md section 11 (MI-Q01 to MI-Q09 and rules MD-01 to MD-54);
+-    master-prompt.md M§55 (stale market data, invalid price, missing order book and abnormal
+-    latency mean no trade) and M§66 (never assume what happened while disconnected); the Phase 3
++    master-prompt.md Mآ§55 (stale market data, invalid price, missing order book and abnormal
++    latency mean no trade) and Mآ§66 (never assume what happened while disconnected); the Phase 3
+     design of 2026-10-10 (decisions D9 to D18, task T13 and the user's amendment of the same day).
+ Filled in: Phase 3 (AR-P-03), READ SIDE ONLY.
+ 
+@@ -94,6 +94,7 @@
+ from trader_domain.market_source import (
+     _READ_NATIVE_QUALITY_OPERATIONS,
+     MarketControlKind,
++    MarketSourcePublishStatus,
+     _NativeQualityUpdate,
+     _ProducerInvocation,
+     _SourceFamily,
+@@ -326,6 +327,7 @@
+         self._seen: set[tuple[str, InputKind]] = set()
+         self._last_global: tuple[GlobalState, bool] | None = None
+         self._passes = 0
++        self._native_forget_candidate: tuple[object, ...] | None = None
+         self._native_quality_candidate: tuple[_ProducerInvocation, _NativeQualityUpdate] | None = (
+             None
+         )
+@@ -378,6 +380,39 @@
+                 self._hysteresis.forget(symbol)
+                 self._shown.pop(symbol, None)
+             self._seen = {key for key in self._seen if key[0] not in gone}
++            # Only after all original local work succeeded. The bound lease is
++            # the witness for the retained dispatch pointer, never current aliases.
++            try:
++                native = _READ_NATIVE_QUALITY_OPERATIONS()
++            except NativeQualityUnavailableError:
++                native = None
++            if (
++                native is not None
++                and vars(_ProducerInvocation).get("operations") is _FORGET_INV_OPERATIONS
++                and vars(_SourceOperations).get("__dict__") is _FORGET_OPERATION_DICT
++                and vars(VerdictPublisher).get("__dict__") is _FORGET_PUBLISHER_DICT
++            ):
++                operations = _FORGET_INV_OPERATIONS.__get__(source_operation, _ProducerInvocation)
++                if type(operations) is _SourceOperations:
++                    raw = _FORGET_OPERATION_DICT.__get__(operations, _SourceOperations)
++                    if type(raw) is dict and all(type(key) is str for key in raw):
++                        sink = raw.get("_sink")
++                        if type(sink) is native[0]:
++                            handler = vars(native[0]).get("_complete_native_forget")
++                            own = _FORGET_PUBLISHER_DICT.__get__(self, VerdictPublisher)
++                            candidate = (source_operation, tuple(gone), handler)
++                            own["_native_forget_candidate"] = candidate
++                            try:
++                                lease = native[3](sink, source_operation, None, candidate)
++                                if lease is not None and lease[0]():
++                                    dispatch = cast(
++                                        "Callable[[object, _ProducerInvocation, tuple[str, ...]], MarketSourcePublishStatus]",
++                                        handler,
++                                    )
++                                    dispatch(sink, source_operation, candidate[1])
++                            finally:
++                                if own.get("_native_forget_candidate") is candidate:
++                                    own["_native_forget_candidate"] = None
+         except BaseException:
+             self._source_operations._abort(source_operation)  # noqa: SLF001 - fixed native producer/controller private protocol
+             raise
+@@ -958,3 +993,8 @@
+         tuple(row.snapshot.record.symbol for row in raw.symbols),
+     )
+     return NativeQualityPassPublication(time, rows, global_verdict), _copy_native_history(after)
++
++
++_FORGET_INV_OPERATIONS = vars(_ProducerInvocation)["operations"]
++_FORGET_OPERATION_DICT = vars(_SourceOperations)["__dict__"]
++_FORGET_PUBLISHER_DICT = vars(VerdictPublisher)["__dict__"]

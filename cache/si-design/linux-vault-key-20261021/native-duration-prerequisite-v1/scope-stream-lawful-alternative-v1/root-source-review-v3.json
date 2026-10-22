@@ -1,0 +1,19 @@
+{
+  "status": "ROOT_SOURCE_REVIEW_CLEAR_FOR_EXACT2_ADOPTION_AFTER_DIFFERENT_PEER",
+  "packet_sha256": "889193306956d1b89c4d1a67db7631b1d7b225ce8ac2180b5010998fcaa06885",
+  "actual_source_preimages": {
+    "tests/architecture/rules/scope.py": "0b271d39497bb9e557ee4e2f1254b6368c422b0391d76c58c788dc7976f9b043",
+    "tests/unit/boundary/test_scope_rule.py": "1b2af9b715554f3add9ccf09a6d0eb194350d8a23cf6251ccaa76071a4afbed3"
+  },
+  "candidate_sha256": {
+    "tests/architecture/rules/scope.py": "55a36c95ac7e5b0125eda58d5be931e061a4df612359d7f08862995f955d1ff9",
+    "tests/unit/boundary/test_scope_rule.py": "67290397aab868d489d84a9190519ce4cf42ee8b47d1e756a9d81d939655fc16"
+  },
+  "raw_scope_inverse_exact": true,
+  "original_test_definitions_AST_exact": true,
+  "literal_reference_original_AST_exact": true,
+  "mechanism": "Native empty-list-only bypass; native types derived from private built-in findings list, no foreign class/truth operation. Nonempty/foreign generator and PEP479 plus payload lifetime retained. All AST/type/fold work remains.",
+  "functional_cases_observed": 0,
+  "performance_observation": false,
+  "actual_adoption": false
+}

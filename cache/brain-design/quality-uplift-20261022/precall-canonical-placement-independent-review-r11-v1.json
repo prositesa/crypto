@@ -16,7 +16,9 @@
     "src/trader_domain/brain_records.py": "17d0314b03bf8a93e4ea6152ad8dacbe64dc72a0f6ee23e0bd24a1fd04be355b",
     ".cache/brain-design/quality-uplift-20261022/precall-grounded-context-v1/root-review-01a16039.json": "87e6bae229b5b0bb68906d9877145ea8ec25a43f82f014ae647e69847d91095d",
     ".cache/ai-tools/provider-subscription-audit-20261021/grounded-transport-v1/root-review-01a16039.json": "a317525b4ddacaa18c821e7326c7d4f341f2851aa8a9343253f8acd7b9e0943b",
-    ".cache/ai-tools/provider-subscription-audit-20261021/provider-dispatch-v2/root-review-01a16039.json": "7a67c7aa6669f5df3dd938aff49c0f57cfed4c5deae19fb333d877238e694c92"
+    ".cache/ai-tools/provider-subscription-audit-20261021/provider-dispatch-v2/root-review-01a16039.json": "7a67c7aa6669f5df3dd938aff49c0f57cfed4c5deae19fb333d877238e694c92",
+    ".cache/ai-tools/provider-subscription-audit-20261021/grounded-transport-v1/source/tests/test_grounded_transport.py": "eec1fc334c09cd440fbee8d2990b3ec93f8d43db6e5629c47f308b2f6701ee0b",
+    ".cache/brain-design/quality-uplift-20261022/precall-grounded-context-v1/source/tests/test_grounded_context.py": "8b9c75f351d82127cedb58167cc12d649e38c16789cdc430c1f8d2df38e652e4"
   },
   "source_imports_read": {
     "context.py": [
@@ -58,17 +60,18 @@
   ],
   "smallest_proposed_cache_scope": {
     "exact_delta": [
-      "NEW cache source/src/trader_domain/brain_grounding.py, copied from exact accepted grounding75",
-      "NEW cache source/src/trader_domain/brain_context.py, copied from exact accepted context63 with its single grounding import changed to trader_domain.brain_grounding",
-      "NEW cache tests/unit/brain/test_grounded_context_placement.py for the canonical boundary only"
+      "NEW cache source/src/trader_domain/brain_grounding.py: accepted75 source with no function change",
+      "NEW cache source/src/trader_domain/brain_context.py: accepted63 source with only grounding import edge changed to trader_domain.brain_grounding",
+      "NEW cache tests/unit/brain/test_brain_grounding.py: accepted grounding75 tests, only canonical namespace/import references changed",
+      "NEW cache tests/unit/brain/test_brain_context.py: accepted context63 tests, only canonical namespace/import references changed"
     ],
     "preservation": "Retain accepted cache source/packets/runs unchanged as historical evidence. In the proposed canonical candidate there is one GroundingContractError definition and one PreparedGroundedContext implementation; do not maintain a second active harness copy, add re-export compatibility aliases, or clone parse_output/dispatch logic. No existing actual harness API has been adopted, so no public compatibility shim is required.",
     "ast_proof": "Whole grounding AST exact and whole context AST exact after the one importedge normalization. If docstrings stop saying cache-only for later actual placement, declare only that prose change explicitly. No error codes, fields, signatures, ownership/lifetime behavior, policies, parser implementation or thresholds change.",
     "closure": "Existing domain dependencies and pack_builders fixtures may be copied as pinned read-only test closure. Dispatch87 stays separate in its accepted cache; no new package dependency, __init__ registration, AR/grant exception, config/router/account/model/network I/O or actual adoption.",
-    "namespace_tests": "Use new canonical imports in a fresh process/normal isolated package installation. Verify original domain parser delegation, exact canonical GroundingContractError class and PreparedGroundedContext type, owned refusal-frame clearing/context reuse, and representative positive/identity/chronology/context failure paths. Old63/75 tests importing the old harness namespace cannot by themselves prove the canonical import path.",
-    "fake_frame_test": "At most a direct composition test: prepare canonical context; obtain one outbound DTO; encode existing CALL_REQUEST before invoking an injected fake bytes port; decode a valid CALL_RESULT through existing B1; validate against the same captured context. Mutate offered request/pack/outbound during that test to verify the ownership boundary. Keep this flow in TEST code initially; no exchange_prepared_frame_once production API is necessary.",
-    "causal_controls": "Fresh narrow controls should fail functionally for retaining the old harness import, using a duplicate error class, validating against donated outbound state, or bypassing the existing B2 parser. Do not claim an ImportError alone proves original financial/semantic behavior; pair the namespace test with valid real parser fixtures.",
-    "verification_if_granted": "Source2+new test statics and strict typing, independent import/AST closure audit, and only the new namespace/composition cohort on Linux A/B x64+ARM. Do not automatically rerun accepted63+75+87 behavioral suites; namespace change is a new concern with targeted validation. Actual adoption later still needs its own published claim, actual checks and normal authoritative gate."
+    "namespace_tests": "Use canonical imports from the two namespace-only migrated test modules in a fresh normal isolated package closure with no old harness source present. Retain every existing test body/assertion/decorator/parameter apart from precisely declared import/namespace literals. Verify original parser/checker delegation, canonical GroundingContractError type flow, private owner reuse and owned refusal frames; static import/AST closure proves no hidden harness edge.",
+    "fake_frame_test": "Defer a new fake-frame production API. If a later scope needs byte-port proof, implement the direct prepare->existing B1 encode/decode->validate composition as TEST code first. It is not required for the immediate four-file namespace-only relocation; do not expand this scope with a fifth source or extra test behavior.",
+    "causal_controls": "A fresh direct test run in a closure lacking harness code is the practical namespace causal boundary: a stale harness import must fail before the canonical positive/control tests. Do not count that ImportError as proof of semantic grounding. The selected real valid fixtures, original parser delegation and canonical closed-error/reusable-owner oracles supply the semantic controls. No new source mutant implementation is required for this namespace-only scope; original functional mutant evidence remains attached to its old epoch.",
+    "verification_if_granted": "Source2 plus migrated tests2 statics/strict typing, independent whole-module AST proof modulo exact namespace references, and a declared focused canonical runtime cohort on Linux A/B x64+ARM. The fresh namespace is a real new concern, so at least this runtime must execute; old63/75 PASS is not canonical runtime evidence. Full138 is allowed if root elects it, but is not logically required when source AST is exact, both import/error-class edges are exercised, and complete actual adoption will run the authoritative gate later. Report only the executed subset and actual IDs, never canonical138 PASS from old receipts."
   },
   "boundaries": [
     "Prepared context is an ownership convention over private Python slots, not an unforgeable authority token or arbitrary interpreter isolation.",
@@ -78,5 +81,26 @@
     "Existing B4 journal/PREDICTION timing and CLI-major qualification remain unresolved; UTCns must not become exchange_ms by division. No B6/B7/B8 completion, source quality, quorum, economic edge, STRONG availability, risk or ENTRY claim follows.",
     "The current R11-NATIVE-QUALITY whole gate remains independent and frozen; this review makes no actual source/docs/MEM/HF changes."
   ],
-  "no_tests_imports_processes_network_models_accounts_actual_source_docs_memory_git_or_router_writes": true
+  "no_tests_imports_processes_network_models_accounts_actual_source_docs_memory_git_or_router_writes": true,
+  "runtime_choice": {
+    "recommendation": "Minimal focused new-namespace cohort suffices for CACHE relocation review; do not automatically repeat all138 behavioral cases. Scope NEW4 still preserves the full old test corpus for later actual gates.",
+    "selected_existing_test_families": {
+      "test_brain_grounding.py": [
+        "test_actual_original_schema_valid_grounded_fixtures",
+        "test_identity_checked_before_parser",
+        "test_transport_abstain_keeps_reason_without_parse",
+        "test_parser_foreign_error_has_fixed_context_and_cleared_own_refs"
+      ],
+      "test_brain_context.py": [
+        "test_real_context_seam_and_existing_grounding",
+        "test_true_precall_owner_survives_caller_and_transport_mutation",
+        "test_valid_preparation_reuses_original_context_checker_only",
+        "test_all_public_copy_failures_clear_owned_frames_and_keep_owner_usable",
+        "test_outer_shell_even_discards_checker_failure_without_private_freevars",
+        "test_result_validator_unexpected_return_and_foreign_error_are_closed"
+      ]
+    },
+    "exact_case_count": "Determine statically and confirm actual collection after root grant; no guessed count or test execution in this review.",
+    "reason_not_old_rerun": "These execute new canonical module/class/error identities and rewritten test imports in a new minimal closure. They address the concrete namespace concern while reusing the exact old AST/semantic evidence for unchanged behavior."
+  }
 }

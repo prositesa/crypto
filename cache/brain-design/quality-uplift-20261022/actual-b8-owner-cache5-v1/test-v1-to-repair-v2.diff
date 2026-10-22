@@ -1,0 +1,48 @@
+--- original
++++ continuation
+@@ -14,6 +14,7 @@
+ from trader_domain.brain_catalog import ProviderId
+ from trader_domain.brain_context import PreparedGroundedContext
+ from trader_domain.brain_grounding import GroundingContractError
++from trader_domain.brain_ids import pack_ref_of
+ from trader_domain.brain_outputs import GroundingPolicy, SchemaMode
+ from trader_domain.brain_pack import EvidencePack, SelfReview, pack_bytes
+ from trader_domain.brain_wire import BrainCallRequest, LinkVerb, decode_frame
+@@ -181,7 +182,7 @@
+         "purpose": "PROBE",
+     }
+     bad = request.model_copy(update={field: changes[field]})
+-    error = refused(lambda: plan_for(bad, pack), "INPUT" if field == "purpose" else "CONTEXT")
++    error = refused(lambda: plan_for(bad, pack), "INPUT")
+     assert type(error) is GroundingContractError
+ 
+ 
+@@ -302,3 +303,28 @@
+ 
+     monkeypatch.setattr(prompts, "prepare_grounded_context", fail)
+     refused(lambda: plan_for(request, pack), "UNAVAILABLE")
++
++
++def test_wire_valid_wrong_pack_pair_reaches_context_refusal_before_rendering(
++    monkeypatch: pytest.MonkeyPatch,
++) -> None:
++    request, pack = originals()
++    wrong_sha = "0" * 64
++    assert wrong_sha != pack.content_sha256()
++    tree = request.model_dump(mode="python", warnings="error")
++    tree["pack_sha256"] = wrong_sha
++    tree["pack_ref"] = pack_ref_of(wrong_sha)
++    bad = BrainCallRequest.model_validate(tree, strict=True)
++    assert type(bad) is BrainCallRequest
++    assert bad.pack_sha256 == wrong_sha
++    assert bad.pack_ref == pack_ref_of(wrong_sha)
++    assert bad.pack_ref != pack.pack_ref
++    rendered: list[EvidencePack] = []
++
++    def forbidden_render(value: EvidencePack) -> bytes:
++        rendered.append(value)
++        raise AssertionError("a refused context must not reach the core renderer")
++
++    monkeypatch.setattr(prompts, "pack_bytes", forbidden_render)
++    refused(lambda: plan_for(bad, pack), "CONTEXT")
++    assert rendered == []

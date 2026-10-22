@@ -1,0 +1,97 @@
+{
+  "status": "INDEPENDENT_CACHE_FACTS9_SOURCE_STATIC_CLEAR_READY_FOR_ROOT_ACTUAL_REVIEW_NOT_RUNTIME_ACCEPTANCE",
+  "reviewer": "r11_feasibility / SAME root claim / 01a16039",
+  "packet_sha256": "9a8b3acee6141dbc11e20866baa6a4c7df82b20aa3d9ea531b8ff372365d4de9",
+  "evidence541_and_external3_recomputed_exact": true,
+  "actual7_source_test_preimages_exact_now": true,
+  "candidate9_raw_pins_exact": {
+    "src/trader/adapters/base/transport/httpx2_transport.py": "19399053a7696a277539b1d590e68f25ad68bc6bf63050a40259dbc973778156",
+    "src/trader/adapters/base/transport/model.py": "a4e8fb0c18e52211d457f16732429b03c098100804d51836a063347b75aed46e",
+    "src/trader/adapters/base/transport/stdlib_transport.py": "8c9db3df0ef956a35ae4af9e0bb06856d40aff3d5b2e4ffb83de477eff4ada9d",
+    "src/trader/adapters/binance/client.py": "02a34d5fb883c427f2a08d61d4a340a6ef52efb79e9c963c1db01b364575c448",
+    "src/trader/adapters/binance/market_client.py": "1b635d452aa17cb8a0ae04c19bed3b5867fb7af0e47768c25cf678e7dba4b7ed",
+    "src/trader_domain/funding_history.py": "86bafb45aceaed70e3a843e315244a4d8b9b82b26b88f527baee51e2af8416b0",
+    "tests/contract/transport/test_response_observation.py": "d3789e604a5544b695719c71990753128dcc1bb354feb8cf325984f53c414e6c",
+    "tests/unit/binance_market/test_funding_history_observation.py": "bb10d86d050b1c12c093623f47e99eee1108a750fd7b1dafb836dcb0accca8b0",
+    "tests/unit/binance_market/test_market_client.py": "bba23886e83f47849fd7bfadd2419ab94e4efb8542af51d877604c8b6406a58a"
+  },
+  "independent_inverse7": [
+    {
+      "path": "src/trader/adapters/base/transport/model.py",
+      "whole_original_module_AST_exact_after_declared_inverse": true,
+      "original_assert_nodes": 0,
+      "candidate_sha256": "a4e8fb0c18e52211d457f16732429b03c098100804d51836a063347b75aed46e"
+    },
+    {
+      "path": "src/trader/adapters/base/transport/httpx2_transport.py",
+      "whole_original_module_AST_exact_after_declared_inverse": true,
+      "original_assert_nodes": 0,
+      "candidate_sha256": "19399053a7696a277539b1d590e68f25ad68bc6bf63050a40259dbc973778156"
+    },
+    {
+      "path": "src/trader/adapters/base/transport/stdlib_transport.py",
+      "whole_original_module_AST_exact_after_declared_inverse": true,
+      "original_assert_nodes": 0,
+      "candidate_sha256": "8c9db3df0ef956a35ae4af9e0bb06856d40aff3d5b2e4ffb83de477eff4ada9d"
+    },
+    {
+      "path": "src/trader/adapters/binance/client.py",
+      "whole_original_module_AST_exact_after_declared_inverse": true,
+      "original_assert_nodes": 0,
+      "candidate_sha256": "02a34d5fb883c427f2a08d61d4a340a6ef52efb79e9c963c1db01b364575c448"
+    },
+    {
+      "path": "src/trader/adapters/binance/market_client.py",
+      "whole_original_module_AST_exact_after_declared_inverse": true,
+      "original_assert_nodes": 0,
+      "candidate_sha256": "1b635d452aa17cb8a0ae04c19bed3b5867fb7af0e47768c25cf678e7dba4b7ed"
+    },
+    {
+      "path": "src/trader_domain/funding_history.py",
+      "whole_original_module_AST_exact_after_declared_inverse": true,
+      "original_assert_nodes": 0,
+      "candidate_sha256": "86bafb45aceaed70e3a843e315244a4d8b9b82b26b88f527baee51e2af8416b0"
+    },
+    {
+      "path": "tests/unit/binance_market/test_market_client.py",
+      "whole_original_module_AST_exact_after_declared_inverse": true,
+      "original_assert_nodes": 94,
+      "candidate_sha256": "bba23886e83f47849fd7bfadd2419ab94e4efb8542af51d877604c8b6406a58a"
+    }
+  ],
+  "new_tests": [
+    {
+      "path": "tests/contract/transport/test_response_observation.py",
+      "families": 4,
+      "static_case_forecast_not_collected": 12,
+      "assert_nodes": 19
+    },
+    {
+      "path": "tests/unit/binance_market/test_funding_history_observation.py",
+      "families": 13,
+      "static_case_forecast_not_collected": 28,
+      "assert_nodes": 60
+    }
+  ],
+  "final_Ruff_check9_and_format9_raw_all_exit0": true,
+  "strict9_original_closure128_raw_exit0": true,
+  "strict_tool_environment": "Original host Windows .venv static run; no claim this was an immutable Linux runtime/gate or full-repository mypy.",
+  "original_HYG_scope_helpers7_raw_exact": true,
+  "original_raw_HYG_scope_findings3_new0": true,
+  "all_new_source_and_test_bodies_read": true,
+  "findings": [],
+  "bounded_source_conclusions": [
+    "Original body/head/cap/length operations precede one immutable bytes freeze and one reused existing end sample in both collectors.",
+    "Unsigned get_observed performs one original request/admission/send/interpret; private shallow response snapshot and local immutable body are held before budget/status/header callbacks, so the declared offered-response mutation cannot change decoded bytes/hash association.",
+    "Status/ban/header effects precede missing metadata refusal. Existing get/history/risk/quality/source lifecycle and original parser functions remain exact.",
+    "K_page is read after complete page parse, without UTC. New frozen records validate only exact supplied shapes/numeric order/digest and hide values in repr.",
+    "NEWtests meaningfully cover real loopback bounds, one collector end reading, oversize refusal before freeze, signed/absent/backwards metadata, original status effects, delayed parse, raw-byte SHA, response mutation, one GET and concurrent invocation-local association.",
+    "Optional None serialization exclusion preserves old default dump/repr while the optional schema property is explicitly additive. This does not supply native/source authority."
+  ],
+  "unresolved_KCF01": true,
+  "qualification": "Body/page readings and SHA remain supplied UNQUALIFIED facts. Original native transport/Clock coordinate/UTC/freshness/currentness/admin/rootCAS/financial ingestion authority are not established by these DTOs, shallow copy, numeric order or these tests.",
+  "preserved_RED": "Earlier Ruff/strict/style epochs remain in the pinned541; only final v4 checks are accepted here. No product runtime epoch exists.",
+  "functional_import_collection_rerun_or_network_by_this_reviewer": 0,
+  "actual_source_docs_memory_git_sync_changed": false,
+  "actual_or_full_R11_acceptance": false
+}

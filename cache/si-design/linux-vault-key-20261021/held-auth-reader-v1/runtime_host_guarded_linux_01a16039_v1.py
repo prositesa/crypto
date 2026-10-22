@@ -132,18 +132,27 @@ for leg_id in plan["leg_order"]:
             (out / "timeout-kill-stdout.txt").write_bytes(kill_error.stdout or b"")
             (out / "timeout-kill-stderr.txt").write_bytes(kill_error.stderr or b"")
             cleanup_ok = False
-        queried = subprocess.run(["docker", "ps", "-a", "--filter", "name=^/" + name + "$",
-            "--format", "{{.ID}}"], capture_output=True, timeout=30, check=False)
-        (out / "timeout-owned-container-stdout.txt").write_bytes(queried.stdout)
-        (out / "timeout-owned-container-stderr.txt").write_bytes(queried.stderr)
-        cleanup_ok = cleanup_ok and queried.returncode == 0 and queried.stdout.strip() == b""
+        try:
+            queried = subprocess.run(["docker", "ps", "-a", "--filter", "name=^/" + name + "$",
+                "--format", "{{.ID}}"], capture_output=True, timeout=30, check=False)
+            (out / "timeout-owned-container-stdout.txt").write_bytes(queried.stdout)
+            (out / "timeout-owned-container-stderr.txt").write_bytes(queried.stderr)
+            cleanup_ok = cleanup_ok and queried.returncode == 0 and queried.stdout.strip() == b""
+        except subprocess.TimeoutExpired as query_error:
+            (out / "timeout-owned-container-stdout.txt").write_bytes(query_error.stdout or b"")
+            (out / "timeout-owned-container-stderr.txt").write_bytes(query_error.stderr or b"")
+            cleanup_ok = False
     (out / "stdout.txt").write_bytes(stdout)
     (out / "stderr.txt").write_bytes(stderr)
     matches = [line.removeprefix(b"HELD_AUTH_RUNTIME_RESULT ") for line in stdout.splitlines()
                if line.startswith(b"HELD_AUTH_RUNTIME_RESULT ")]
-    proof = json.loads(matches[0]) if len(matches) == 1 else None
+    proof = None
     xml_ids = []
-    if proof is not None:
+    xml_clean = False
+    metadata_errors = []
+    try:
+        assert len(matches) == 1
+        proof = json.loads(matches[0])
         raw_report = base64.b64decode(proof["junit_raw_base64"], validate=True)
         (out / "report.xml").write_bytes(raw_report)
         assert digest(out / "report.xml") == proof["junit_raw_sha256"]
@@ -151,11 +160,18 @@ for leg_id in plan["leg_order"]:
         xml = ET.fromstring(raw_report)
         xml_ids = [case.attrib["classname"].replace(".", "/") + ".py::" + case.attrib["name"]
                    for case in xml.iter("testcase")]
-        assert not list(xml.iter("failure")) and not list(xml.iter("error")) and not list(xml.iter("skipped")) or code != 0
+        xml_clean = not any(list(xml.iter(tag)) for tag in ("failure", "error", "skipped"))
+    except Exception as metadata_error:
+        metadata_errors.append(type(metadata_error).__name__)
     vv_ids = [match.group(1).decode("utf-8") for match in re.finditer(
         rb"^(tests/[^\r\n]+?::[^\r\n]+?) PASSED(?: \[\s*\d+%\])?\r?$", stdout, re.MULTILINE)]
-    source_exact = verify(plan) == expected and pins(snapshot) == expected
+    try:
+        source_exact = verify(plan) == expected and pins(snapshot) == expected
+    except Exception as source_error:
+        source_exact = False
+        metadata_errors.append("source-check-" + type(source_error).__name__)
     green = (code == 0 and not timed_out and cleanup_ok and source_exact and proof is not None
+        and not metadata_errors and xml_clean
         and proof["all98_passed_no_skips_errors_deselections"]
         and len(vv_ids) == len(set(vv_ids)) == 98
         and vv_ids == proof["collected_unique_nodeids"] == xml_ids)
@@ -165,6 +181,7 @@ for leg_id in plan["leg_order"]:
         "timeout_owned_container_cleanup_confirmed": cleanup_ok if timed_out else None,
         "stdout_sha256": digest(out / "stdout.txt"), "stderr_sha256": digest(out / "stderr.txt"),
         "source22_pins": expected, "host_source22_before_after_exact": source_exact,
+        "metadata_errors": metadata_errors, "xml_without_failures_errors_skips": xml_clean,
         "successful_unique_vv_nodeids": vv_ids, "xml_nodeids": xml_ids,
         "proof": None if proof is None else {k: v for k, v in proof.items() if k != "junit_raw_base64"},
         "raw_hash_semantics": "actual subprocess bytes with write_bytes; no text normalization",

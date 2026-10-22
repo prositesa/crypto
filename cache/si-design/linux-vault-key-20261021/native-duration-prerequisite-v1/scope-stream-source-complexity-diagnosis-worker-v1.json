@@ -1,0 +1,445 @@
+{
+  "status": "SOURCE_ONLY_REPEATED_WORK_AND_BOUNDED_OPTIMIZATION_DIRECTION_NOT_LATENCY_CAUSE_OR_IMPLEMENTATION_GRANT",
+  "author": "worker_failure_review / SAME R11 /01a16039",
+  "completed_sample_basis": {
+    "terminal": {
+      "path": ".cache/si-design/linux-vault-key-20261021/native-duration-prerequisite-v1/scope-stage-runtime/epoch-1792664267269334200/terminal.json",
+      "sha256": "675b06d07f9c6b66b8ff344e2b8e8076ea6847d203196bfb9e7e29dfbd105e4b",
+      "bytes": 805
+    },
+    "receipt": {
+      "path": ".cache/si-design/linux-vault-key-20261021/native-duration-prerequisite-v1/scope-stage-runtime/epoch-1792664267269334200/arm64-A-SCOPE/receipt.json",
+      "sha256": "eb5906cf7dfe9b7c5ecc76fb15f42ec69e1c7155f416ab999d5f84f5d883d564",
+      "bytes": 2661
+    },
+    "stderr": {
+      "path": ".cache/si-design/linux-vault-key-20261021/native-duration-prerequisite-v1/scope-stage-runtime/epoch-1792664267269334200/arm64-A-SCOPE/stderr.txt",
+      "sha256": "5df11195b78c9dcb3fd218956ffa9a187bbbc5f54237573285cda82a33dec705",
+      "bytes": 3136
+    },
+    "execution_peer": {
+      "path": ".cache/si-design/linux-vault-key-20261021/native-duration-prerequisite-v1/scope-stage-runtime-completed-independent-execution-peer-r11-v1.json",
+      "sha256": "0064f8c5958a048bf99f6ce2fa5008a8e755fe3a564b3e5a748f023349e16db8",
+      "bytes": 3266
+    },
+    "observed": "Only ARM-A SCOPE attempted; hard300 timeout124,0 successful vv, only PYTEST_ENTER fence. One120s faulthandler stack sampled _stream_findings920 -> scan_scope_law935 -> scan_files69 -> private tripwire157. B unstarted; no PASS or latency-cause inference.",
+    "sample_limits": "Stack lacks current node/module/iteration count or time distribution. It does not prove that this line, type dispatch, constant folding, emulation, filesystem or any other factor exhausted300s. Metadata receipt error after absent result is not a second independent product failure."
+  },
+  "source_current_private_comparison": [
+    {
+      "path": "tests/architecture/rules/scope.py",
+      "actual": {
+        "path": "tests/architecture/rules/scope.py",
+        "sha256": "0b271d39497bb9e557ee4e2f1254b6368c422b0391d76c58c788dc7976f9b043",
+        "bytes": 48889
+      },
+      "private": {
+        "path": ".cache/si-design/linux-vault-key-20261021/native-duration-prerequisite-v1/runtime-source/tests/architecture/rules/scope.py",
+        "sha256": "0b271d39497bb9e557ee4e2f1254b6368c422b0391d76c58c788dc7976f9b043",
+        "bytes": 48889
+      },
+      "raw_exact": true,
+      "whole_AST_including_locations_exact": true
+    },
+    {
+      "path": "tests/architecture/rules/sources.py",
+      "actual": {
+        "path": "tests/architecture/rules/sources.py",
+        "sha256": "d17c58ffa55b0eb9a729f76ba91276b137a2b9c72875d19974ee991343e2e83d",
+        "bytes": 5656
+      },
+      "private": {
+        "path": ".cache/si-design/linux-vault-key-20261021/native-duration-prerequisite-v1/runtime-source/tests/architecture/rules/sources.py",
+        "sha256": "d17c58ffa55b0eb9a729f76ba91276b137a2b9c72875d19974ee991343e2e83d",
+        "bytes": 5656
+      },
+      "raw_exact": true,
+      "whole_AST_including_locations_exact": true
+    },
+    {
+      "path": "tests/architecture/test_tripwires.py",
+      "actual": {
+        "path": "tests/architecture/test_tripwires.py",
+        "sha256": "32e66d6d3d69b44812d3f2c9fa14938d2179350662f512f35af48256a5041e03",
+        "bytes": 18091
+      },
+      "private": {
+        "path": ".cache/si-design/linux-vault-key-20261021/native-duration-prerequisite-v1/runtime-source/tests/architecture/test_tripwires.py",
+        "sha256": "483d06ebe2bd324c2e9c7196257f816d2938c5dd7683383a2b7b5b03bc2451f4",
+        "bytes": 18917
+      },
+      "raw_exact": false,
+      "whole_AST_including_locations_exact": false
+    },
+    {
+      "path": "tests/unit/boundary/test_scope_rule.py",
+      "actual": {
+        "path": "tests/unit/boundary/test_scope_rule.py",
+        "sha256": "1b2af9b715554f3add9ccf09a6d0eb194350d8a23cf6251ccaa76071a4afbed3",
+        "bytes": 49509
+      },
+      "private": {
+        "path": ".cache/si-design/linux-vault-key-20261021/native-duration-prerequisite-v1/runtime-source/tests/unit/boundary/test_scope_rule.py",
+        "sha256": "1b2af9b715554f3add9ccf09a6d0eb194350d8a23cf6251ccaa76071a4afbed3",
+        "bytes": 49509
+      },
+      "raw_exact": true,
+      "whole_AST_including_locations_exact": true
+    },
+    {
+      "path": "tests/unit/boundary/test_scope_mv_rule.py",
+      "actual": {
+        "path": "tests/unit/boundary/test_scope_mv_rule.py",
+        "sha256": "6d55e3e27ea6d191cf327ab3eb0f7e0eaa8558572b706fc0d643fc60f73e1f3b",
+        "bytes": 11405
+      },
+      "private": {
+        "path": ".cache/si-design/linux-vault-key-20261021/native-duration-prerequisite-v1/runtime-source/tests/unit/boundary/test_scope_mv_rule.py",
+        "sha256": "6d55e3e27ea6d191cf327ab3eb0f7e0eaa8558572b706fc0d643fc60f73e1f3b",
+        "bytes": 11405
+      },
+      "raw_exact": true,
+      "whole_AST_including_locations_exact": true
+    }
+  ],
+  "specific_SCOPE_entry": {
+    "whole_function_AST_without_locations_exact": true,
+    "actual_lines": [
+      142,
+      151
+    ],
+    "private_lines": [
+      149,
+      158
+    ],
+    "tripwires_whole_file_raw_or_location_AST_not_claimed_exact": true,
+    "meaning": "scope.py, sources.py and both relevant boundary modules are current/private raw+locationAST exact. Entire tripwires differs under duration overlay, but this SCOPE function body/docstring/decorators/arguments are identical excluding shifted locations."
+  },
+  "call_graph": [
+    "Selected tripwire invokes scan_files(scan_scope_law,SRC_CODE) once, then apply_grants and render.",
+    "scan_files reads/parses each selected source file and calls scan_scope_law once for that tree; returns globally sorted findings.",
+    "scan_scope_law runs existing import/dynamic/literal/name/environment stages, then _stream_findings, then sorted(set(findings)). No policy/grant change is needed to optimize an internal calculation.",
+    "Two other whole-suite tripwires also call scan_scope_law, but they are not selected in this one-case diagnostic. Their repeated corpus scans are not claimed as work performed by this attempt."
+  ],
+  "concrete_repeated_work": [
+    {
+      "site": "scope.py808-819,893-923",
+      "fact": "Every node yielded by the main ast.walk invokes _identifiers. It always tests all16 _IDENTIFIER_FIELDS kinds without break, then tests Global/Nonlocal and MatchClass, including operator/context/constant nodes that have no identifier.",
+      "complexity": "For N yielded nodes,16N table isinstance checks plus2N special-kind checks, live field extraction and string matching. Linear for fixed16, with avoidable repeated classification by node type; no measured fraction or speedup is asserted."
+    },
+    {
+      "site": "scope.py895-909,646-653",
+      "fact": "_stream_findings performs a docstring ast.walk, a second walk for folded_children, and its main walk. The earlier literal stage separately discovers the same docstring IDs and performs its own walks. All are finite linear passes, separate from recursive folding.",
+      "complexity": "Three AST traversals inside _stream_findings before fold/expression work; avoid calling this an infinite loop. Sharing traversals/cross-stage results would broaden the change and is not the recommended first slice."
+    },
+    {
+      "site": "scope.py830-840,896-900,882",
+      "fact": "The folded_children comprehension calls recursive _folded on every BinOp, only to test non-None; nested Add subtrees are repeatedly re-evaluated. Main top-level folds and HTTP method arguments may evaluate overlapping expressions again.",
+      "complexity": "A left-deep k-term Add chain can cause Theta(k^2) recursive node visits across all BinOp fold probes; constant string/bytes concatenation additionally copies intermediate prefixes (up to cubic total copied characters for unit-length terms across those repeated full folds). This is a mathematical worst-case construction, not a finding that such a chain caused this sample.",
+      "defer": "Memoizing full folded strings may retain quadratic text and change memory behavior. A future separate foldability/type-only analysis needs its own proof. Do not combine it blindly with the first type-dispatch optimization."
+    }
+  ],
+  "recommended_future_minimal_scope_not_granted": {
+    "paths_exactly": [
+      "tests/architecture/rules/scope.py",
+      "tests/unit/boundary/test_scope_rule.py"
+    ],
+    "direction": "First bounded cache prototype: per-_stream_findings invocation, cache only the ordered applicable _IDENTIFIER_FIELDS field-name groups for exact stock parser-produced AST classes, rather than redoing16 class tests for every node. Extract current identifier values afresh for every node and retain Global/Nonlocal/MatchClass append order. Use the original uncached isinstance loop for foreign AST subclasses/nonstock types; never treat a class name or __module__ string alone as native origin.",
+    "touch_only": "Private _identifiers/_stream_findings plumbing and a finite private type-classification helper if genuinely needed, plus appended meaningful controls in the existing boundary module. Root must review exact helper/API delta before implementation. No global scanner result cache or business/Clock state.",
+    "complexity_target": "For native parsed nodes, at most16K type-classification checks per invocation plus O(N) cache access/live extraction, with K distinct native node types and O(K) metadata memory. Foreign fallback retains old behavior. This is a structural work bound, not a runtime/300s or performance guarantee.",
+    "must_preserve": [
+      "Every matching field row and its original table order; alias.name before alias.asname, filtered str values, names/rest captures/MatchClass kwd_attrs and duplicates.",
+      "_stream_findings raw finding order, details and lines; scan_scope_law sorted dedup output, all other rules and grant matching unchanged.",
+      "Regex patterns, identifier/verb tables, docstring/prose behavior, folded_children suppression, _folded semantics, f-string treatment, HTTP write detection and venue default-deny tables byte/AST exact.",
+      "No source-code exemptions, allowlist/grant widening, budget changes, file skipping, new Clock/profiler probes or changing SCOPE's selected source set."
+    ],
+    "semantic_guard": "If exact stock-type caching cannot retain foreign/subclass behavior with a small explicit fallback, stop for root review; do not silently replace isinstance with type equality. Do not cache returned identifier strings by type, which would donate one node's names to another."
+  },
+  "existing_controls_to_reuse_without_running_now": {
+    "fixture_rows_source_count_only_not_collected_or_executed": {
+      "STREAM_VIOLATING": 120,
+      "STREAM_CLEAN": 41
+    },
+    "roles": [
+      "STREAM_VIOLATING includes all named identifier forms, Global/Nonlocal, exception/import aliases, MatchClass keywords, type parameters, split/bytes/f-string tokens, and direct/indirect HTTP write calls.",
+      "STREAM_CLEAN protects docstrings/prose/whitespace, lower-case harmless lookalikes, folded harmless strings, read methods and nonHTTP receivers.",
+      "Manual line/detail/truncation and grant-order/negative-grant tests protect more than rule-set equality; preserve every original assertion and parameter.",
+      "Multi-venue negative/default-deny fixtures including142 OKX POST paths and traversal/unlisted variants remain unchanged regression dependencies; no new exemptions."
+    ],
+    "anchors": [
+      {
+        "path": "tests/unit/boundary/test_scope_rule.py",
+        "name": "test_a_stream_snippet_is_flagged_by_the_stream_rule_alone",
+        "line": 625,
+        "whole_AST_sha256": "249d50f68856c6dad6b4b95a4fc96f74c613a45c6123ea589142bad9f1c4e9c5"
+      },
+      {
+        "path": "tests/unit/boundary/test_scope_rule.py",
+        "name": "test_a_stream_look_alike_is_not_flagged",
+        "line": 632,
+        "whole_AST_sha256": "bd503c2d657a513a93988af9e98157be4831e6a356f3710c7a6a9e6b2409a478"
+      },
+      {
+        "path": "tests/unit/boundary/test_scope_rule.py",
+        "name": "test_a_stream_finding_names_the_token_and_the_line",
+        "line": 636,
+        "whole_AST_sha256": "907225febf478c08ba7b9b64057d7c54c67da3a45aa03bbd7fd2fab9eeb9387e"
+      },
+      {
+        "path": "tests/unit/boundary/test_scope_rule.py",
+        "name": "test_a_stream_literal_is_shortened_in_the_finding",
+        "line": 644,
+        "whole_AST_sha256": "9b5181d463938df967c80721cf3bd59a76c533188ed2cc66e8bb65fb4f1fb550"
+      },
+      {
+        "path": "tests/unit/boundary/test_scope_rule.py",
+        "name": "test_a_nested_docstring_is_prose_but_the_same_token_in_code_is_not",
+        "line": 649,
+        "whole_AST_sha256": "78d32b90cc18a9232537364278ec5a44769dcea5453108575d1434ed423792a1"
+      },
+      {
+        "path": "tests/unit/boundary/test_scope_rule.py",
+        "name": "test_a_string_statement_that_is_not_a_docstring_is_scanned",
+        "line": 655,
+        "whole_AST_sha256": "3fa1e4c92cd96cf3feef36a2d8d5cf12ce830f56f8bd84e5941eaf95bc561d7e"
+      },
+      {
+        "path": "tests/unit/boundary/test_scope_rule.py",
+        "name": "test_the_stream_rule_leaves_the_network_url_and_trade_tables_alone",
+        "line": 660,
+        "whole_AST_sha256": "411d634b19ddfa96e77c913eea246963602b6a2021e3046a1fcfbc9e7b0f9892"
+      },
+      {
+        "path": "tests/unit/boundary/test_scope_rule.py",
+        "name": "test_a_grant_does_not_cover_a_different_file_rule_or_text",
+        "line": 826,
+        "whole_AST_sha256": "442f35c17ad379182c7183ae67b94407c116f2f6465b592c9ff7e619fe807c0e"
+      },
+      {
+        "path": "tests/unit/boundary/test_scope_rule.py",
+        "name": "test_a_breach_in_a_granted_file_is_still_a_finding",
+        "line": 830,
+        "whole_AST_sha256": "33f8f63ce9e4203fde956a38d6655bf41bbf617d5953a2e5a58a6a97dc23b02c"
+      },
+      {
+        "path": "tests/unit/boundary/test_scope_rule.py",
+        "name": "test_the_grants_apply_in_order_and_keep_the_order_of_the_findings",
+        "line": 844,
+        "whole_AST_sha256": "1b99223d04ec7383799f167d815d406fb10b22b85fc0575c291891c88c8aa08a"
+      },
+      {
+        "path": "tests/unit/boundary/test_scope_mv_rule.py",
+        "name": "test_every_venue_write_path_and_every_read_on_a_write_path_is_a_stream_finding",
+        "line": 150,
+        "whole_AST_sha256": "f1804ab66bc9936df19a362d2f1cde35eca7b97df64d3fb4b43ccf48a1028f80"
+      },
+      {
+        "path": "tests/unit/boundary/test_scope_mv_rule.py",
+        "name": "test_every_trade_websocket_method_is_a_stream_finding",
+        "line": 161,
+        "whole_AST_sha256": "30f3348714c508dd17c00143836e0189b227473d312198d2e74093e87bce4fd6"
+      },
+      {
+        "path": "tests/unit/boundary/test_scope_mv_rule.py",
+        "name": "test_every_bulk_or_batch_write_name_is_a_stream_finding",
+        "line": 166,
+        "whole_AST_sha256": "b99c93af241989037c2189a184ddca638e162f80c0e84c1c750a6c91ad809f10"
+      },
+      {
+        "path": "tests/unit/boundary/test_scope_mv_rule.py",
+        "name": "test_the_reads_of_the_two_venues_stay_clean",
+        "line": 171,
+        "whole_AST_sha256": "8043e80af1112638681b4b4f5c162361f2156f30d1cce873d9337534c0e2d88a"
+      },
+      {
+        "path": "tests/unit/boundary/test_scope_mv_rule.py",
+        "name": "test_every_post_path_of_the_okx_doc_copy_is_a_stream_finding",
+        "line": 225,
+        "whole_AST_sha256": "6b65cdccb2796ed39be7376c0acc9144e9cdcbc65453ac8a977306afdff4bec8"
+      },
+      {
+        "path": "tests/unit/boundary/test_scope_mv_rule.py",
+        "name": "test_a_base_path_a_traversal_and_any_unlisted_path_are_stream_findings",
+        "line": 257,
+        "whole_AST_sha256": "c0418e6efcacf3c3e6b4ef31b4f0360f9a8aa186baeacbede5efd581047af503"
+      }
+    ]
+  },
+  "new_controls_to_propose_only": [
+    "Exact ordered _identifiers outputs for every native table kind and special Global/Nonlocal/MatchClass, including empty/None alias fields, repeated names and multiple live instances of the same type with different names.",
+    "Differential ordered raw Violation tuples against a frozen original reference across the existing stream positive/negative corpus; keep manual expected line/detail cases as an independent oracle rather than relying only on a copied implementation.",
+    "Native-only type-classification counter bound once per distinct type, and fresh independent invocation cache; no wall-time threshold or benchmark masquerading as correctness.",
+    "Foreign/subclass AST fallback, including combined matching fields if representable, preserves original isinstance behavior rather than skipping a donated type merely for an optimization.",
+    "Mixed nested/folded/f-string/docstring/HTTP samples retain exact raw order and final dedup/sorting; this first slice must not change folding or path-deny behavior."
+  ],
+  "anchors": [
+    {
+      "path": "tests/architecture/rules/scope.py",
+      "name": "_docstring_ids",
+      "line": 646,
+      "end_line": 653,
+      "whole_AST_sha256": "88b2ec236d3a5e6fccf4605f98329f189b71b014ba6264481d761ad62ab51fd5"
+    },
+    {
+      "path": "tests/architecture/rules/scope.py",
+      "name": "_identifiers",
+      "line": 808,
+      "end_line": 819,
+      "whole_AST_sha256": "b13bd37ef14b57510c7bb7bfbc193231fc34c92df99752c32e97f6fd3fcf0702"
+    },
+    {
+      "path": "tests/architecture/rules/scope.py",
+      "name": "_joined",
+      "line": 822,
+      "end_line": 827,
+      "whole_AST_sha256": "aede7f74c4efb531ba00dce6edfb1eae0bd0af179123d44d6302c43909e1950c"
+    },
+    {
+      "path": "tests/architecture/rules/scope.py",
+      "name": "_folded",
+      "line": 830,
+      "end_line": 840,
+      "whole_AST_sha256": "463ef73ae394cc1b7b90359b0beb82d217c320e605cb23326267c5280a625940"
+    },
+    {
+      "path": "tests/architecture/rules/scope.py",
+      "name": "_stream_literal_hit",
+      "line": 843,
+      "end_line": 852,
+      "whole_AST_sha256": "93450a583105cb5297e10106f900d9e521204ce3bd9b2f97f071ef9c8b163220"
+    },
+    {
+      "path": "tests/architecture/rules/scope.py",
+      "name": "_receiver_words",
+      "line": 855,
+      "end_line": 863,
+      "whole_AST_sha256": "7b44ee5189c7488d248a90f68e25d1f93e8070d89ebc2dd86f56a535c8b2e3a5"
+    },
+    {
+      "path": "tests/architecture/rules/scope.py",
+      "name": "_http_call_findings",
+      "line": 866,
+      "end_line": 890,
+      "whole_AST_sha256": "d231395c2e54dd4adafe4e2cebe830db4d36c40b63ba7aaf07c21e1abc0e1056"
+    },
+    {
+      "path": "tests/architecture/rules/scope.py",
+      "name": "_stream_findings",
+      "line": 893,
+      "end_line": 923,
+      "whole_AST_sha256": "c585914cb43d3487cdbd4314a2728bb7f9b54e77b86b9b0cc47db3968eda6ed8"
+    },
+    {
+      "path": "tests/architecture/rules/scope.py",
+      "name": "scan_scope_law",
+      "line": 926,
+      "end_line": 936,
+      "whole_AST_sha256": "9421fccfc3c2ded05ef8772afad09b78b2e4908979444f1b36a6a7cb38fb64f3"
+    },
+    {
+      "path": "tests/architecture/rules/scope.py",
+      "name": "apply_grants",
+      "line": 559,
+      "end_line": 561,
+      "whole_AST_sha256": "9389d0c2a2d3a96d6b538793c632affbba3e8d81f2dc7ab7b50f210842c1c79e"
+    },
+    {
+      "path": "tests/architecture/rules/scope.py",
+      "name": "unused_grants",
+      "line": 564,
+      "end_line": 566,
+      "whole_AST_sha256": "292fca5fc9c87178b6df4eea31db1b5a9aca9d8d39f6c0fa6b8924c52eb1f298"
+    },
+    {
+      "path": "tests/architecture/rules/sources.py",
+      "name": "scan_files",
+      "line": 57,
+      "end_line": 70,
+      "whole_AST_sha256": "4bb5c9c42467737e697deb794ece3cce8ac6737eb210c72fd1386ecde629df64"
+    },
+    {
+      "path": "tests/architecture/rules/sources.py",
+      "name": "scan_text",
+      "line": 73,
+      "end_line": 75,
+      "whole_AST_sha256": "e85b32abf560a416e65fa2497a43ebd5e861ec6200cb54a5f8f67d02b0981605"
+    },
+    {
+      "path": "tests/architecture/rules/sources.py",
+      "name": "Violation",
+      "line": 17,
+      "end_line": 27,
+      "whole_AST_sha256": "8670b835f0858efcb0f0d7527f9fddf4d130402323eb5c02d14ed3669c87e2cc"
+    },
+    {
+      "path": "tests/architecture/test_tripwires.py",
+      "name": "test_step_1b_scope_law_holds_in_src",
+      "line": 142,
+      "end_line": 151,
+      "whole_AST_sha256": "b5c9ff9c0da081c2e1438d98ebcf19ee8f5429eb7ebb269025985f857eb5511a"
+    },
+    {
+      "path": "tests/architecture/test_tripwires.py",
+      "name": "test_every_phase_2_grant_is_used_so_that_none_can_hide_a_later_breach",
+      "line": 154,
+      "end_line": 161,
+      "whole_AST_sha256": "38546758936a58be0ff88b096bf68539189ba13b79103330286957c7fc6a197f"
+    },
+    {
+      "path": "tests/architecture/test_tripwires.py",
+      "name": "test_src_never_names_the_private_side_of_the_exchange_and_no_grant_could_hide_it",
+      "line": 171,
+      "end_line": 179,
+      "whole_AST_sha256": "d87c38ead8c60911ed5b80301aab8ef5b4777916b24a3ca4322efd6c7ff053dc"
+    },
+    {
+      "path": "tests/architecture/rules/scope.py",
+      "name": "_IDENTIFIER_FIELDS",
+      "line": 332,
+      "end_line": 349,
+      "whole_AST_sha256": "3507f0bf9bb2fa8fc113bbdd43a77765df7bf4cf150bd7346581694f2ab09e07"
+    },
+    {
+      "path": "tests/architecture/rules/scope.py",
+      "name": "_STREAM_IDENTIFIER",
+      "line": 234,
+      "end_line": 234,
+      "whole_AST_sha256": "1489afc4d33e0bdcbeda98d1c640404665be363fb8b0dad1c3765760e29d8024"
+    },
+    {
+      "path": "tests/architecture/rules/scope.py",
+      "name": "_STREAM_STRING",
+      "line": 227,
+      "end_line": 232,
+      "whole_AST_sha256": "16b9bba9d74f62c697b7089c836780a40f3131475f09395550386ca27a5af4f2"
+    },
+    {
+      "path": "tests/architecture/rules/scope.py",
+      "name": "_STREAM_WRITE_PATH",
+      "line": 239,
+      "end_line": 242,
+      "whole_AST_sha256": "9b35f03d2d8227c2c653194741b5b188e5a94d59ed18e8191a7073e62e4d88bf"
+    },
+    {
+      "path": "tests/architecture/rules/scope.py",
+      "name": "_STREAM_WRITE_NAME",
+      "line": 309,
+      "end_line": 313,
+      "whole_AST_sha256": "e6791be3adc345329c34aaa6a61d54b6b09de72658a942361dcf084720aebf3f"
+    },
+    {
+      "path": "tests/architecture/rules/scope.py",
+      "name": "_STREAM_WRITE_VERBS",
+      "line": 233,
+      "end_line": 233,
+      "whole_AST_sha256": "79d277b6d6bf5fb3bfcda404b8da1de89ef2954b9f01ce6de3a7a9116aaf8219"
+    }
+  ],
+  "not_done": [
+    "No scanner/rule/product import",
+    "No scanner invocation, collection, tests, static rerun, benchmark or profiler",
+    "No candidate, source/test/actual/HANDOFF/SAME2/Git/sync/router edits",
+    "No current whole partial log read or new private job"
+  ],
+  "next": "Root review this source-only direction. Any optimization needs a separate bounded cache claim/grant, exact source/test delta, independent semantic/negative controls and later ordinary unchanged-budget execution. Current timeout cause and future speed remain UNKNOWN."
+}

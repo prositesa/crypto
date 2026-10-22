@@ -4,6 +4,7 @@ No fake loader, clock observation or DTO grants positive producer authority.
 """
 
 import asyncio
+import dataclasses
 import inspect
 import sys
 from collections.abc import Callable, Iterator
@@ -235,7 +236,10 @@ def test_actual_native_guard_keeps_distinct_caps_steps_config_and_account_time(
     assert payload.origin.canary_source is CanarySource.UNAVAILABLE
     assert payload.origin.virtual_account_hash is not None
     assert owner.ceilings() == ceilings
-    assert owner.facts() == facts
+    # Follows D3 (R11-C3): facts are re-derived per read, stamped at the owned clock's time.
+    current_facts = owner.facts()
+    assert current_facts.as_of_ns >= facts.as_of_ns
+    assert current_facts == dataclasses.replace(facts, as_of_ns=current_facts.as_of_ns)
     assert runtime.guard_view == current
     assert len(transport.requests) == 1
     assert transport.closed is False
@@ -439,15 +443,21 @@ def test_current_financial_and_config_changes_fail_closed_without_erasing_histor
         assert owner.capture().availability is guard.PaperGuardAvailability.ACTIVE
         prior._publish_actual_reducing_audit(repository)
         current = owner.capture()
-        assert current.availability is guard.PaperGuardAvailability.UNAVAILABLE
-        assert current.reason is guard.PaperGuardUnavailableReason.FINANCIAL_PREDECESSOR_CHANGED
+        # Follows D3 (R11-C3): a financial commit no longer closes the guard (facts per root).
+        assert current.availability is guard.PaperGuardAvailability.ACTIVE
+        assert current.reason is None
         assert current.activation == original
-        with pytest.raises(guard.PaperGuardUnavailable):
-            owner.facts()
+    # Follows D3 (R11-C3): facts() reads the owned clock, invalidated above, so it fails closed.
+    with pytest.raises(guard.PaperGuardUnavailable, match="no usable owned clock"):
+        owner.facts()
+    with prior._no_new_loader_or_clock_reads():
         configuration = runtime.configuration
         assert configuration is not None
         configuration.close(PaperConfigCloseReason.SOURCE_CHANGED)
-        assert owner.capture().activation == original
+        closed = owner.capture()
+        assert closed.availability is guard.PaperGuardAvailability.UNAVAILABLE
+        assert closed.reason is guard.PaperGuardUnavailableReason.CONFIG_CLOSED
+        assert closed.activation == original
         virtual = repository._capture_root().books[RiskBook.PAPER].virtual
         assert type(virtual) is _OwnedVirtual
         assert virtual.guard is not None
@@ -885,8 +895,13 @@ def test_actual_market_only_publication_after_activation_keeps_guard_current() -
         assert current.reason is None
         assert current.activation == original.activation
         assert owner.ceilings() == original.activation.payload.profile.ceilings
-        assert owner.facts() == original.activation.payload.facts
         assert repository._capture_root() is after
+    # Follows D3 (R11-C3): facts() reads the owned clock, so it is checked outside the block.
+    original_facts = original.activation.payload.facts
+    current_facts = owner.facts()
+    assert current_facts.as_of_ns >= original_facts.as_of_ns
+    assert current_facts == dataclasses.replace(original_facts, as_of_ns=current_facts.as_of_ns)
+    assert repository._capture_root() is after
     assert streams.connect_attempts == 0
     assert streams.sessions == []
     assert len(transport.requests) == 1

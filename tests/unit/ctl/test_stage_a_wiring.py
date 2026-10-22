@@ -400,6 +400,11 @@ def test_native_stage_a_collects_candidate_and_genuine_retained_reservation_keys
     repository = world.repository
     snapshot = repository.read(RiskBook.PAPER)
     assert snapshot is not None
+    guard_owner = world.runtime.guard
+    assert guard_owner is not None
+    # Follows D3 (R11-C3): the current root's guard facts are read before the account.
+    facts, origin = guard_owner.snapshot()
+    assert origin.book is RiskBook.PAPER
     account = world.runtime.account.account(RiskBook.PAPER, VenueId.BINANCE)
     assert account is not None
     assert account.positions == ()
@@ -410,17 +415,12 @@ def test_native_stage_a_collects_candidate_and_genuine_retained_reservation_keys
     assert configuration is not None
     activation = configuration.capture().activation
     assert activation is not None
-    guard_owner = world.runtime.guard
-    assert guard_owner is not None
     guard_activation = guard_owner.capture().activation
     assert guard_activation is not None
     assert guard_activation.payload.origin.book is RiskBook.PAPER
     guard_payload = guard_activation.payload
     original_t = activation.final_time.activation_utc_ns
-    now = (
-        -(-max(account.as_of_utc_ns, original_t, guard_payload.facts.as_of_ns) // NS_PER_MS)
-        * NS_PER_MS
-    )
+    now = -(-max(account.as_of_utc_ns, original_t, facts.as_of_ns) // NS_PER_MS) * NS_PER_MS
     case = retimed_entry_case(_case(), now_utc_ns=now)
     state = next(item for item in snapshot.states if item.scope == case[3].scope)
     fees: list[FeeRates] = []
@@ -448,8 +448,8 @@ def test_native_stage_a_collects_candidate_and_genuine_retained_reservation_keys
         fence_margin=controls.fence_margin,
         funding_intervals=risk_selected.method.funding_intervals,
         ceiling=guard_payload.profile.ceilings,
-        guard=guard_payload.facts,
-        guard_origin=guard_payload.origin,
+        guard=facts,
+        guard_origin=origin,
         paper_fee_selection=activation.payload.selection,
         paper_fee_effective_at_utc_ns=original_t,
         gate_policy=replace(
@@ -477,7 +477,11 @@ def test_native_stage_a_collects_candidate_and_genuine_retained_reservation_keys
     retained = repository.read(RiskBook.PAPER)
     assert retained is not None
     assert retained.ledger.items
-    assert world.runtime.account.account(RiskBook.PAPER, VenueId.BINANCE) == account
+    # Follows D3 (R11-C3): a later read is restamped; everything else is unchanged.
+    later = world.runtime.account.account(RiskBook.PAPER, VenueId.BINANCE)
+    assert later is not None
+    assert later.as_of_utc_ns >= account.as_of_utc_ns
+    assert later.model_copy(update={"as_of_utc_ns": account.as_of_utc_ns}) == account
 
 
 def test_native_nonreference_instrument_keeps_own_decision_bars_and_one_coin_series() -> None:

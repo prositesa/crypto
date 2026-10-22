@@ -1,0 +1,654 @@
+{
+  "status": "CLEAR_CACHE_NEW5_PREPARATION_ONLY_STATICS5_AND_FRESH_PRODUCTION_IMPORT_ZERO_TESTS",
+  "reviewer": "/root/r11_feasibility",
+  "packet_sha256": "ceb56b9db2a48224cd46bbb17f88032ffda5c9f9586ea143c4cd2749ab7a0ffe",
+  "evidence_pins_checked": 151,
+  "external_pins_checked": 37,
+  "candidate5": {
+    "src/trader_domain/brain_grounding.py": "d1c1331361f5d56e654429ba7f266d5ff88d91fbad19227db63f900863130e2d",
+    "src/trader_domain/brain_context.py": "e2c231d866113e03e0abab1b3c6520bb2ff8cb83abd5073171145903d781d8af",
+    "tests/unit/brain/test_brain_grounding.py": "b149b7a0a39f25fdacf2814ab3cef57ab41c8cb1bddb10afaac2211d38530227",
+    "tests/unit/brain/test_brain_context.py": "174ffdc1fb902acdfe9fafa8ea2ee68c9363c37a4785f53c0378f9c5ddf42bdb",
+    "tests/unit/brain/provider_dispatch_fixture.py": "8fa028aa3d14f52f8e0d6819f1ea70a79216a60c5891b1e49b7edc5426d3d168"
+  },
+  "source31_and_both_run_snapshots_exact": true,
+  "base26_original_and_actual_exact_now": true,
+  "independent_inverse_AST": {
+    "src/trader_domain/brain_grounding.py": {
+      "whole_AST_inverse_docstring_exact": true,
+      "raw_exact_except_first_prefix": true
+    },
+    "src/trader_domain/brain_context.py": {
+      "whole_AST_inverse_docstring_exact": true,
+      "raw_exact_except_first_prefix": true
+    },
+    "tests/unit/brain/test_brain_grounding.py": {
+      "whole_AST_reverse_import_and_sort_exact": true,
+      "test_functions": 24,
+      "asserts": 66,
+      "all_decorators_helpers_parameters_bodies_exact": true
+    },
+    "tests/unit/brain/test_brain_context.py": {
+      "whole_AST_reverse_import_and_sort_exact": true,
+      "test_functions": 22,
+      "asserts": 80,
+      "all_decorators_helpers_parameters_bodies_exact": true
+    },
+    "tests/unit/brain/provider_dispatch_fixture.py": {
+      "raw_exact_dispatch87": true,
+      "standalone_test_functions": 0
+    }
+  },
+  "all_original_test_functions": 46,
+  "all_original_assertions": 146,
+  "literal_project_imports_resolved": [
+    [
+      "src/trader_domain/brain_calibration.py",
+      43,
+      "trader_domain.brain_ids"
+    ],
+    [
+      "src/trader_domain/brain_calibration.py",
+      44,
+      "trader_domain.brain_pack"
+    ],
+    [
+      "src/trader_domain/brain_calibration.py",
+      45,
+      "trader_domain.brain_scoring"
+    ],
+    [
+      "src/trader_domain/brain_calibration.py",
+      56,
+      "trader_domain.brain_targets"
+    ],
+    [
+      "src/trader_domain/brain_calibration.py",
+      57,
+      "trader_domain.canonical_json"
+    ],
+    [
+      "src/trader_domain/brain_context.py",
+      20,
+      "trader_domain.brain_catalog"
+    ],
+    [
+      "src/trader_domain/brain_context.py",
+      21,
+      "trader_domain.brain_grounding"
+    ],
+    [
+      "src/trader_domain/brain_context.py",
+      25,
+      "trader_domain.brain_outputs"
+    ],
+    [
+      "src/trader_domain/brain_context.py",
+      34,
+      "trader_domain.brain_pack"
+    ],
+    [
+      "src/trader_domain/brain_context.py",
+      35,
+      "trader_domain.brain_wire"
+    ],
+    [
+      "src/trader_domain/brain_context.py",
+      36,
+      "trader_domain.contract_family"
+    ],
+    [
+      "src/trader_domain/brain_ensemble.py",
+      76,
+      "trader_domain.brain_calibration"
+    ],
+    [
+      "src/trader_domain/brain_ensemble.py",
+      77,
+      "trader_domain.brain_catalog"
+    ],
+    [
+      "src/trader_domain/brain_ensemble.py",
+      87,
+      "trader_domain.brain_ids"
+    ],
+    [
+      "src/trader_domain/brain_ensemble.py",
+      94,
+      "trader_domain.brain_outputs"
+    ],
+    [
+      "src/trader_domain/brain_ensemble.py",
+      105,
+      "trader_domain.brain_pack"
+    ],
+    [
+      "src/trader_domain/brain_ensemble.py",
+      106,
+      "trader_domain.brain_scoring"
+    ],
+    [
+      "src/trader_domain/brain_ensemble.py",
+      107,
+      "trader_domain.brain_weights"
+    ],
+    [
+      "src/trader_domain/brain_ensemble.py",
+      113,
+      "trader_domain.brain_wire"
+    ],
+    [
+      "src/trader_domain/brain_ensemble.py",
+      114,
+      "trader_domain.canonical_json"
+    ],
+    [
+      "src/trader_domain/brain_ensemble.py",
+      115,
+      "trader_domain.market_quality"
+    ],
+    [
+      "src/trader_domain/brain_grounding.py",
+      17,
+      "trader_domain.brain_catalog"
+    ],
+    [
+      "src/trader_domain/brain_grounding.py",
+      18,
+      "trader_domain.brain_outputs"
+    ],
+    [
+      "src/trader_domain/brain_grounding.py",
+      27,
+      "trader_domain.brain_pack"
+    ],
+    [
+      "src/trader_domain/brain_grounding.py",
+      28,
+      "trader_domain.brain_wire"
+    ],
+    [
+      "src/trader_domain/brain_ids.py",
+      45,
+      "trader_domain.brain_catalog"
+    ],
+    [
+      "src/trader_domain/brain_ids.py",
+      46,
+      "trader_domain.canonical_json"
+    ],
+    [
+      "src/trader_domain/brain_ids.py",
+      47,
+      "trader_domain.exchange_models"
+    ],
+    [
+      "src/trader_domain/brain_outputs.py",
+      82,
+      "trader_domain.brain_catalog"
+    ],
+    [
+      "src/trader_domain/brain_outputs.py",
+      83,
+      "trader_domain.brain_pack"
+    ],
+    [
+      "src/trader_domain/brain_outputs.py",
+      84,
+      "trader_domain.brain_wire"
+    ],
+    [
+      "src/trader_domain/brain_outputs.py",
+      90,
+      "trader_domain.canonical_json"
+    ],
+    [
+      "src/trader_domain/brain_outputs.py",
+      91,
+      "trader_domain.contract_family"
+    ],
+    [
+      "src/trader_domain/brain_outputs.py",
+      92,
+      "trader_domain.exchange_models"
+    ],
+    [
+      "src/trader_domain/brain_pack.py",
+      69,
+      "trader_domain.brain_ids"
+    ],
+    [
+      "src/trader_domain/brain_pack.py",
+      70,
+      "trader_domain.candles"
+    ],
+    [
+      "src/trader_domain/brain_pack.py",
+      71,
+      "trader_domain.canonical_json"
+    ],
+    [
+      "src/trader_domain/brain_pack.py",
+      72,
+      "trader_domain.contract_family"
+    ],
+    [
+      "src/trader_domain/brain_pack.py",
+      73,
+      "trader_domain.exchange_models"
+    ],
+    [
+      "src/trader_domain/brain_pack.py",
+      74,
+      "trader_domain.market_models"
+    ],
+    [
+      "src/trader_domain/brain_pack.py",
+      75,
+      "trader_domain.market_quality"
+    ],
+    [
+      "src/trader_domain/brain_scoring.py",
+      56,
+      "trader_domain.brain_catalog"
+    ],
+    [
+      "src/trader_domain/brain_scoring.py",
+      57,
+      "trader_domain.brain_ids"
+    ],
+    [
+      "src/trader_domain/brain_scoring.py",
+      58,
+      "trader_domain.brain_pack"
+    ],
+    [
+      "src/trader_domain/brain_scoring.py",
+      68,
+      "trader_domain.brain_targets"
+    ],
+    [
+      "src/trader_domain/brain_scoring.py",
+      69,
+      "trader_domain.canonical_json"
+    ],
+    [
+      "src/trader_domain/brain_targets.py",
+      63,
+      "trader_domain.brain_ids"
+    ],
+    [
+      "src/trader_domain/brain_targets.py",
+      64,
+      "trader_domain.brain_outputs"
+    ],
+    [
+      "src/trader_domain/brain_targets.py",
+      65,
+      "trader_domain.brain_pack"
+    ],
+    [
+      "src/trader_domain/brain_targets.py",
+      74,
+      "trader_domain.candles"
+    ],
+    [
+      "src/trader_domain/brain_weights.py",
+      60,
+      "trader_domain.brain_catalog"
+    ],
+    [
+      "src/trader_domain/brain_weights.py",
+      61,
+      "trader_domain.brain_ids"
+    ],
+    [
+      "src/trader_domain/brain_weights.py",
+      62,
+      "trader_domain.brain_pack"
+    ],
+    [
+      "src/trader_domain/brain_weights.py",
+      63,
+      "trader_domain.brain_scoring"
+    ],
+    [
+      "src/trader_domain/brain_weights.py",
+      76,
+      "trader_domain.brain_targets"
+    ],
+    [
+      "src/trader_domain/brain_weights.py",
+      77,
+      "trader_domain.canonical_json"
+    ],
+    [
+      "src/trader_domain/brain_wire.py",
+      72,
+      "trader_domain.brain_catalog"
+    ],
+    [
+      "src/trader_domain/brain_wire.py",
+      73,
+      "trader_domain.brain_ids"
+    ],
+    [
+      "src/trader_domain/brain_wire.py",
+      84,
+      "trader_domain.canonical_json"
+    ],
+    [
+      "src/trader_domain/brain_wire.py",
+      85,
+      "trader_domain.exchange_models"
+    ],
+    [
+      "src/trader_domain/candles.py",
+      58,
+      "trader_domain.contract_family"
+    ],
+    [
+      "src/trader_domain/candles.py",
+      59,
+      "trader_domain.exchange_models"
+    ],
+    [
+      "src/trader_domain/candles.py",
+      64,
+      "trader_domain.market_models"
+    ],
+    [
+      "src/trader_domain/canonical_json.py",
+      47,
+      "trader_domain.contract_family"
+    ],
+    [
+      "src/trader_domain/canonical_json.py",
+      48,
+      "trader_domain.exchange_models"
+    ],
+    [
+      "src/trader_domain/contract_family.py",
+      56,
+      "trader_domain.exchange_models"
+    ],
+    [
+      "src/trader_domain/exchange_models.py",
+      49,
+      "trader_domain.clock"
+    ],
+    [
+      "src/trader_domain/market_models.py",
+      51,
+      "trader_domain.contract_family"
+    ],
+    [
+      "src/trader_domain/market_models.py",
+      58,
+      "trader_domain.exchange_models"
+    ],
+    [
+      "src/trader_domain/market_models.py",
+      66,
+      "trader_domain.order_book"
+    ],
+    [
+      "src/trader_domain/market_models.py",
+      67,
+      "trader_domain.venues"
+    ],
+    [
+      "src/trader_domain/market_quality.py",
+      75,
+      "trader_domain.candles"
+    ],
+    [
+      "src/trader_domain/market_quality.py",
+      76,
+      "trader_domain.clock"
+    ],
+    [
+      "src/trader_domain/market_quality.py",
+      86,
+      "trader_domain.contract_family"
+    ],
+    [
+      "src/trader_domain/market_quality.py",
+      87,
+      "trader_domain.exchange_models"
+    ],
+    [
+      "src/trader_domain/market_quality.py",
+      88,
+      "trader_domain.market_models"
+    ],
+    [
+      "src/trader_domain/market_quality.py",
+      89,
+      "trader_domain.order_book"
+    ],
+    [
+      "src/trader_domain/order_book.py",
+      74,
+      "trader_domain.exchange_models"
+    ],
+    [
+      "src/trader_domain/venues.py",
+      55,
+      "trader_domain.contract_family"
+    ],
+    [
+      "src/trader_domain/venues.py",
+      56,
+      "trader_domain.exchange_models"
+    ],
+    [
+      "tests/unit/brain/pack_builders.py",
+      14,
+      "trader_domain.brain_catalog"
+    ],
+    [
+      "tests/unit/brain/pack_builders.py",
+      15,
+      "trader_domain.brain_ids"
+    ],
+    [
+      "tests/unit/brain/pack_builders.py",
+      16,
+      "trader_domain.brain_pack"
+    ],
+    [
+      "tests/unit/brain/pack_builders.py",
+      33,
+      "trader_domain.brain_wire"
+    ],
+    [
+      "tests/unit/brain/pack_builders.py",
+      34,
+      "trader_domain.candles"
+    ],
+    [
+      "tests/unit/brain/pack_builders.py",
+      35,
+      "trader_domain.contract_family"
+    ],
+    [
+      "tests/unit/brain/pack_builders.py",
+      36,
+      "trader_domain.market_quality"
+    ],
+    [
+      "tests/unit/brain/provider_dispatch_fixture.py",
+      19,
+      "trader_domain.brain_catalog"
+    ],
+    [
+      "tests/unit/brain/provider_dispatch_fixture.py",
+      20,
+      "trader_domain.brain_ensemble"
+    ],
+    [
+      "tests/unit/brain/provider_dispatch_fixture.py",
+      21,
+      "trader_domain.brain_wire"
+    ],
+    [
+      "tests/unit/brain/test_brain_context.py",
+      15,
+      "tests.unit.brain.pack_builders"
+    ],
+    [
+      "tests/unit/brain/test_brain_context.py",
+      26,
+      "tests.unit.brain.provider_dispatch_fixture"
+    ],
+    [
+      "tests/unit/brain/test_brain_context.py",
+      27,
+      "trader_domain"
+    ],
+    [
+      "tests/unit/brain/test_brain_context.py",
+      28,
+      "trader_domain"
+    ],
+    [
+      "tests/unit/brain/test_brain_context.py",
+      29,
+      "trader_domain.brain_catalog"
+    ],
+    [
+      "tests/unit/brain/test_brain_context.py",
+      30,
+      "trader_domain.brain_context"
+    ],
+    [
+      "tests/unit/brain/test_brain_context.py",
+      35,
+      "trader_domain.brain_ensemble"
+    ],
+    [
+      "tests/unit/brain/test_brain_context.py",
+      36,
+      "trader_domain.brain_grounding"
+    ],
+    [
+      "tests/unit/brain/test_brain_context.py",
+      37,
+      "trader_domain.brain_outputs"
+    ],
+    [
+      "tests/unit/brain/test_brain_context.py",
+      46,
+      "trader_domain.brain_outputs"
+    ],
+    [
+      "tests/unit/brain/test_brain_context.py",
+      47,
+      "trader_domain.brain_pack"
+    ],
+    [
+      "tests/unit/brain/test_brain_context.py",
+      48,
+      "trader_domain.brain_wire"
+    ],
+    [
+      "tests/unit/brain/test_brain_context.py",
+      57,
+      "trader_domain.canonical_json"
+    ],
+    [
+      "tests/unit/brain/test_brain_grounding.py",
+      17,
+      "tests.unit.brain.pack_builders"
+    ],
+    [
+      "tests/unit/brain/test_brain_grounding.py",
+      28,
+      "tests.unit.brain.provider_dispatch_fixture"
+    ],
+    [
+      "tests/unit/brain/test_brain_grounding.py",
+      29,
+      "trader_domain"
+    ],
+    [
+      "tests/unit/brain/test_brain_grounding.py",
+      30,
+      "trader_domain.brain_catalog"
+    ],
+    [
+      "tests/unit/brain/test_brain_grounding.py",
+      31,
+      "trader_domain.brain_ensemble"
+    ],
+    [
+      "tests/unit/brain/test_brain_grounding.py",
+      32,
+      "trader_domain.brain_grounding"
+    ],
+    [
+      "tests/unit/brain/test_brain_grounding.py",
+      33,
+      "trader_domain.brain_ids"
+    ],
+    [
+      "tests/unit/brain/test_brain_grounding.py",
+      34,
+      "trader_domain.brain_outputs"
+    ],
+    [
+      "tests/unit/brain/test_brain_grounding.py",
+      45,
+      "trader_domain.brain_outputs"
+    ],
+    [
+      "tests/unit/brain/test_brain_grounding.py",
+      48,
+      "trader_domain.brain_pack"
+    ],
+    [
+      "tests/unit/brain/test_brain_grounding.py",
+      49,
+      "trader_domain.brain_wire"
+    ]
+  ],
+  "harness_modules_in_candidate_closure": [],
+  "statics": {
+    "receipt_sha256": "c3639679ec2aae94d43da5cf3df740f4c2c21b12d3654551afae5ebd1c6c1cff",
+    "ruff_check": 0,
+    "ruff_format_check": 0,
+    "strict_mypy5": 0,
+    "original_HYG_scope_findings": [],
+    "exemptions": []
+  },
+  "production_import_only": {
+    "receipt_sha256": "bfea86aad3a4c62a4f1364654b7dc6d8da1ec1c02f9f01b25dd0d824ea2a2804",
+    "platform": "linux/amd64",
+    "python": "3.14.8",
+    "leg": "B",
+    "cases": 0,
+    "tests_executed": 0,
+    "test_modules_or_fixture_loaded": false,
+    "canonical_classes_functions_defaults_shared_originals": true
+  },
+  "raw_hashes": {
+    "run0001": {
+      "stdout": "2cb825c7b1e6385616ef4d5f43d74b506bd1d7740137955159498406575d7d17",
+      "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "run0002": {
+      "stdout": "56ee8f3e3f34222b8a410a5c1742494e4bc1b2c95f23b8f61a7427a88cfffb15",
+      "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  },
+  "harness_review": "Complete host and frozen inner read; isolated immutable image, two cache read-only mounts, no root/account/network mounts. Parent test/JUnit branch removed entirely; no pytest import or execution remains. Original pinned HYG/scope helpers use only PROJECT_ROOT metadata projection. No actual conftest executed.",
+  "findings": [],
+  "review_operations": "Read-only candidate/source/raw review and stdlib hash/AST/metadata comparisons. No product import, tool/Docker/test/model/network rerun, actual source or shared document/memory edit.",
+  "actual_adoption": false,
+  "actual138_pass": false,
+  "canonical_cache33_transferred_to_new5": false,
+  "old87_runtime_reexecution": false,
+  "whole_or_full_R11_acceptance": false,
+  "boundary": "Root must separately claim/adopt and observe the actual complete test modules and normal whole gate. This cache zero-test import proof establishes namespace closure, not behavior, B6/B7/B8 application/READY/STRONG/clock/journal/risk/ENTRY authority. Current native-quality whole RED remains RED."
+}

@@ -9,7 +9,7 @@ import time
 import uuid
 
 here = Path(__file__).resolve().parent
-folder = here / "mutation-run0001"
+folder = here / "mutation-run0002"
 folder.mkdir()
 source = folder / "source"
 shutil.copytree(here / "source", source)
@@ -21,6 +21,7 @@ inner = innerpath.read_bytes().decode()
 inner = inner.replace("trader_safebox/vault/vaultkey.py", "trader_harness/providers/dispatch.py")
 inner = inner.replace("trader_safebox.vault.vaultkey", "trader_harness.providers.dispatch")
 inner = inner.replace("tests/safebox/vault", "tests").replace("test_key_intake.py", "test_provider_dispatch.py")
+inner = inner.replace("    rows.append(proof)", "    rows.append(proof)\n    print('CONTROL_FINISHED '+json.dumps(proof,sort_keys=True),flush=True)")
 (folder / "run_mutations_inner.py").write_bytes(inner.encode())
 shutil.copyfile(here / "pytest.ini", folder / "pytest.ini")
 mutants = [
@@ -32,7 +33,7 @@ mutants = [
     {"id": "D06-b1-validation-bypass", "before": "checked = _result(offered)", "after": "checked = offered", "tests": ["test_result_revalidates_full_b1_invariants[output_sha256-" + "0" * 64 + "]"]},
     {"id": "D07-provider-rebind", "before": "checked.provider_id is provider", "after": "True", "tests": ["test_result_identity[provider_id-codex_cli]"]},
     {"id": "D08-chronology-bypass", "before": "if now <= checked.started_utc_ns <= checked.received_utc_ns <= deadline:", "after": "if True:", "tests": ["test_supplied_chronology_rejects_outside_window[100-201]"]},
-    {"id": "D09-status-reference-retention", "before": "method = offered = snapshot = None", "after": "method = snapshot = None", "tests": ["test_status_strict_validation[installed-1-STATUS]"]},
+    {"id": "D09-status-reference-retention", "before": "        method = offered = snapshot = None", "after": "        method = snapshot = None", "tests": ["test_status_strict_validation[installed-1-STATUS]"]},
     {"id": "D10-foreign-error-context", "before": "except Exception:  # noqa: BLE001 -- Refuse transport text and validation context safely.\n        result = None", "after": "except Exception:\n        raise ProviderContractError(code)", "tests": ["test_foreign_refusal_no_context_or_owned_locals[call]"]},
     {"id": "D11-status-provider-rebind", "before": "if snapshot.provider_id is provider:", "after": "if True:", "tests": ["test_status_strict_validation[provider_id-codex_cli-IDENTITY]"]},
     {"id": "D12-role-bypass", "before": "if prepared.role is role:", "after": "if True:", "tests": ["test_strict_request_refusal_precedes_external_call[role-BEAR]"]},

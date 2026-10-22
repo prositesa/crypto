@@ -1,0 +1,39 @@
+SOURCE_PROOF {"path": "/tmp/D12-role-bypass/src/trader_harness/providers/dispatch.py", "sha256": "e6d7275e0a82299ffd7fd55281f8ebdd4ce1d06a299af060dcea43626819adb4"}
+F                                                                        [100%]
+=================================== FAILURES ===================================
+________ test_strict_request_refusal_precedes_external_call[role-BEAR] _________
+
+field = 'role', value = <Role.BEAR: 'BEAR'>
+
+    @pytest.mark.parametrize(
+        ("field", "value"),
+        [
+            ("role", "FORECASTER"),
+            ("purpose", "DECISION"),
+            ("pack_ref", "pk_0000000000000000"),
+            ("deadline_utc_ns", True),
+            ("user_text", CANARY + "\x00"),
+            ("model_id", "bad model"),
+            ("role", Role.BEAR),
+        ],
+    )
+    def test_strict_request_refusal_precedes_external_call(field: str, value: object) -> None:
+        fake = Fake()
+        req = request().model_copy(update={field: value})
+>       private_refusal(lambda: run(fake, req), "REQUEST")
+
+tests/test_provider_dispatch.py:404: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+action = <function test_strict_request_refusal_precedes_external_call.<locals>.<lambda> at 0x7367ef56a820>
+code = 'REQUEST'
+
+    def private_refusal(action: Callable[[], object], code: str) -> ProviderContractError:
+>       with pytest.raises(ProviderContractError) as caught:
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE ProviderContractError
+
+tests/test_provider_dispatch.py:158: Failed
+=========================== short test summary info ============================
+FAILED ../../control::test_strict_request_refusal_precedes_external_call[role-BEAR]
+1 failed in 0.63s

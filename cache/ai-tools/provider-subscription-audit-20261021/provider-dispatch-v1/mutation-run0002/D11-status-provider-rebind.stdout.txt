@@ -1,0 +1,37 @@
+SOURCE_PROOF {"path": "/tmp/D11-status-provider-rebind/src/trader_harness/providers/dispatch.py", "sha256": "607a1f14e6279ceed19dab0858595644636a14f16b585d6afcb3579e783ece4d"}
+F                                                                        [100%]
+=================================== FAILURES ===================================
+________ test_status_strict_validation[provider_id-codex_cli-IDENTITY] _________
+
+field = 'provider_id', value = <ProviderId.CODEX_CLI: 'codex_cli'>
+code = 'IDENTITY'
+
+    @pytest.mark.parametrize(
+        ("field", "value", "code"),
+        [
+            ("provider_id", ProviderId.CODEX_CLI, "IDENTITY"),
+            ("installed", 1, "STATUS"),
+            ("tree_sha256", None, "STATUS"),
+            ("observed_utc_ns", True, "STATUS"),
+        ],
+    )
+    def test_status_strict_validation(field: str, value: object, code: str) -> None:
+        fake = Fake()
+        fake.report = fake.report.model_copy(update={field: value})
+>       private_refusal(lambda: observe(fake.provider, fake), code)
+
+tests/test_provider_dispatch.py:549: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+action = <function test_status_strict_validation.<locals>.<lambda> at 0x76bdd14be820>
+code = 'IDENTITY'
+
+    def private_refusal(action: Callable[[], object], code: str) -> ProviderContractError:
+>       with pytest.raises(ProviderContractError) as caught:
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE ProviderContractError
+
+tests/test_provider_dispatch.py:158: Failed
+=========================== short test summary info ============================
+FAILED ../../control::test_status_strict_validation[provider_id-codex_cli-IDENTITY]
+1 failed in 0.64s

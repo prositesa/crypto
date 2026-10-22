@@ -1,0 +1,32 @@
+SOURCE_PROOF {"path": "/tmp/D05-deadline-equality/src/trader_harness/providers/dispatch.py", "sha256": "06c6b16fc349ac2ada12c63e598fbb01368be3ec1090a46d31def470fc5942aa"}
+F                                                                        [100%]
+=================================== FAILURES ===================================
+________________ test_deadline_equality_is_already_closed[200] _________________
+
+now = 200
+
+    @pytest.mark.parametrize("now", [DEADLINE, DEADLINE + 1])
+    def test_deadline_equality_is_already_closed(now: int) -> None:
+        fake = Fake()
+>       private_refusal(lambda: run(fake, now=now), "DEADLINE")
+
+tests/test_provider_dispatch.py:418: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+action = <function test_deadline_equality_is_already_closed.<locals>.<lambda> at 0x752f96bba820>
+code = 'DEADLINE'
+
+    def private_refusal(action: Callable[[], object], code: str) -> ProviderContractError:
+        with pytest.raises(ProviderContractError) as caught:
+            action()
+        error = caught.value
+>       assert error.code == code
+E       AssertionError: assert 'CHRONOLOGY' == 'DEADLINE'
+E         
+E         - DEADLINE
+E         + CHRONOLOGY
+
+tests/test_provider_dispatch.py:161: AssertionError
+=========================== short test summary info ============================
+FAILED ../../control::test_deadline_equality_is_already_closed[200] - Asserti...
+1 failed in 0.64s

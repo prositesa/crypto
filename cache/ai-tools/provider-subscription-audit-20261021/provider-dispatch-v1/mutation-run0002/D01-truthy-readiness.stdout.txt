@@ -1,0 +1,38 @@
+SOURCE_PROOF {"path": "/tmp/D01-truthy-readiness/src/trader_harness/providers/dispatch.py", "sha256": "5edf6dde07c5f9664f510bf12adc2d74df1e98b2eccab595a0ab0d02ae984a02"}
+F                                                                        [100%]
+=================================== FAILURES ===================================
+__________________ test_non_bool_readiness_never_delegates[1] __________________
+
+ready = 1
+
+    @pytest.mark.parametrize("ready", [1, 0, "true", "false", None, [], object()])
+    def test_non_bool_readiness_never_delegates(ready: object) -> None:
+        state, fake = SeatState(ready=False), Fake()
+        object.__setattr__(state, "ready", ready)
+>       private_refusal(
+            lambda: dispatch_role_once(
+                Role.FORECASTER,
+                RoleRouting(),
+                {fake.provider: state},
+                {fake.provider: fake},
+                {fake.provider: request()},
+                now_utc_ns=NOW,
+            ),
+            "INPUT",
+        )
+
+tests/test_provider_dispatch.py:273: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+action = <function test_non_bool_readiness_never_delegates.<locals>.<lambda> at 0x746e7f6da820>
+code = 'INPUT'
+
+    def private_refusal(action: Callable[[], object], code: str) -> ProviderContractError:
+>       with pytest.raises(ProviderContractError) as caught:
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE ProviderContractError
+
+tests/test_provider_dispatch.py:158: Failed
+=========================== short test summary info ============================
+FAILED ../../control::test_non_bool_readiness_never_delegates[1] - Failed: DI...
+1 failed in 0.63s

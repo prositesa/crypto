@@ -1,0 +1,38 @@
+SOURCE_PROOF {"path": "/tmp/D10-foreign-error-context/src/trader_harness/providers/dispatch.py", "sha256": "0f48124f02690d3eed922afae14f671106f27c78ab9c00220e84f83892d6e490"}
+F                                                                        [100%]
+=================================== FAILURES ===================================
+____________ test_foreign_refusal_no_context_or_owned_locals[call] _____________
+
+method = 'call'
+capsys = <_pytest.capture.CaptureFixture object at 0x7b633aed0980>
+
+    @pytest.mark.parametrize("method", ["status", "call"])
+    def test_foreign_refusal_no_context_or_owned_locals(
+        method: str, capsys: pytest.CaptureFixture[str]
+    ) -> None:
+        fake = Fake()
+        fake.status_error = fake.call_error = True
+>       private_refusal(
+            lambda: observe(fake.provider, fake) if method == "status" else run(fake), "ADAPTER"
+        )
+
+tests/test_provider_dispatch.py:531: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+action = <function test_foreign_refusal_no_context_or_owned_locals.<locals>.<lambda> at 0x7b633aece820>
+code = 'ADAPTER'
+
+    def private_refusal(action: Callable[[], object], code: str) -> ProviderContractError:
+        with pytest.raises(ProviderContractError) as caught:
+            action()
+        error = caught.value
+        assert error.code == code
+        assert str(error) == "provider contract refused: " + code
+>       assert error.__context__ is None
+E       AssertionError: assert RuntimeError('PUBLIC_SYNTHETIC_UNTRUSTED_TEXT_01a16039') is None
+E        +  where RuntimeError('PUBLIC_SYNTHETIC_UNTRUSTED_TEXT_01a16039') = ProviderContractError('provider contract refused: ADAPTER').__context__
+
+tests/test_provider_dispatch.py:163: AssertionError
+=========================== short test summary info ============================
+FAILED ../../control::test_foreign_refusal_no_context_or_owned_locals[call]
+1 failed in 0.65s

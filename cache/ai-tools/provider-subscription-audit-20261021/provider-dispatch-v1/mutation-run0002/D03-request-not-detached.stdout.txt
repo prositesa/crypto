@@ -1,0 +1,42 @@
+SOURCE_PROOF {"path": "/tmp/D03-request-not-detached/src/trader_harness/providers/dispatch.py", "sha256": "94479813e2a37a61f290d530d1cf7dcbd6b6de079a4b071793872a601bd1eaad"}
+F                                                                        [100%]
+=================================== FAILURES ===================================
+_______________ test_detached_selection_survives_caller_mutation _______________
+
+    def test_detached_selection_survives_caller_mutation() -> None:
+        fake, original = Fake(), request()
+        states = {fake.provider: SeatState(ready=True)}
+        requests = {fake.provider: original}
+        bindings: dict[ProviderId, ProviderAdapter] = {fake.provider: fake}
+        expected = answer(original)
+    
+        def mutate(prepared: BrainCallRequest) -> None:
+            assert prepared is not original
+            assert prepared == original
+            object.__setattr__(original, "account_id", OTHER_ACCOUNT)
+            object.__setattr__(original, "deadline_utc_ns", 0)
+            states.clear()
+            requests.clear()
+            bindings.clear()
+    
+        fake.callback, fake.offered = mutate, expected
+>       result = dispatch_role_once(
+            Role.FORECASTER, RoleRouting(), states, bindings, requests, now_utc_ns=NOW
+        )
+
+tests/test_provider_dispatch.py:506: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/trader_harness/providers/dispatch.py:234: in dispatch_role_once
+    _refuse(code)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+code = 'ADAPTER'
+
+    def _refuse(code: str) -> NoReturn:
+>       raise ProviderContractError(code)
+E       trader_harness.providers.dispatch.ProviderContractError: provider contract refused: ADAPTER
+
+src/trader_harness/providers/dispatch.py:64: ProviderContractError
+=========================== short test summary info ============================
+FAILED ../../control::test_detached_selection_survives_caller_mutation - trad...
+1 failed in 0.66s

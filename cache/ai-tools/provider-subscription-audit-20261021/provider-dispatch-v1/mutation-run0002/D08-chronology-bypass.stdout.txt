@@ -1,0 +1,30 @@
+SOURCE_PROOF {"path": "/tmp/D08-chronology-bypass/src/trader_harness/providers/dispatch.py", "sha256": "58c2b7a03452174bd32dbf2c14354e4027745690f4348850bb3867050a1dacac"}
+F                                                                        [100%]
+=================================== FAILURES ===================================
+___________ test_supplied_chronology_rejects_outside_window[100-201] ___________
+
+started = 100, received = 201
+
+    @pytest.mark.parametrize(("started", "received"), [(NOW - 1, NOW), (NOW, DEADLINE + 1)])
+    def test_supplied_chronology_rejects_outside_window(started: int, received: int) -> None:
+        fake = Fake()
+        fake.offered = answer(request()).model_copy(
+            update={"started_utc_ns": started, "received_utc_ns": received}
+        )
+>       private_refusal(lambda: run(fake), "CHRONOLOGY")
+
+tests/test_provider_dispatch.py:475: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+action = <function test_supplied_chronology_rejects_outside_window.<locals>.<lambda> at 0x79f6786c68d0>
+code = 'CHRONOLOGY'
+
+    def private_refusal(action: Callable[[], object], code: str) -> ProviderContractError:
+>       with pytest.raises(ProviderContractError) as caught:
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE ProviderContractError
+
+tests/test_provider_dispatch.py:158: Failed
+=========================== short test summary info ============================
+FAILED ../../control::test_supplied_chronology_rejects_outside_window[100-201]
+1 failed in 0.65s

@@ -1,0 +1,76 @@
+{
+  "schema": "same-si3-filevault-next-io-contract-readonly-scope-r11-v1",
+  "author": "/root/r11_feasibility",
+  "status": "CACHE_DESIGN_ONLY_NO_IO_IMPLEMENTATION_TEST_RERUN_OR_ACTUAL_CLAIM",
+  "basis": {
+    "linux_research_sha256": "74670db1d2d8f1757701e8186343ede6cd394ed0999f3ae587f25d70f9e1e1ad",
+    "sections_read": [
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      13
+    ],
+    "si_retarget_plan_sha256": "dac4bb442b5ac9d98c37393ccf5857a6c7c8825a6f8dd0c1fcbf7b2405c88c2d",
+    "composition36_packet_sha256": "1452ef2c1f98a49c515ce3f7b7faf18d1c8fd6bfa6997c8e2b4bd35f91a02adf",
+    "accepted_composition_api": "open_index_file/seal_index_file and entry wrappers; no FileVault or signing state yet"
+  },
+  "recommendation": "Smallest useful next filesystem slice: checked authenticated index read plus explicit create and one flock-serialized read-transform-atomic-replace transaction. Put these in safe-box vault/filevault.py as an I/O foundation, not an implementation of the complete Vault protocol or service assess/signing authority.",
+  "later_exact_source_scope": [
+    "NEW src/trader_safebox/vault/filevault.py",
+    "APPEND fixed IO refusal classes in src/trader_safebox/vault/errors.py only",
+    "NEW tests/safebox/vault/test_file_vault_io.py"
+  ],
+  "retarget_and_dependency_boundary": "Original LX paths/traderd/env instructions are historical. SI3 targets trader_safebox/vault and /data/sb/state deployment ownership, after P4-V and root import/grant reconciliation. This library takes an explicit directory/expected_uid/expected_namespace; it selects no default path, namespace, uid, key intake, env or router service policy. No current adoption, manifest/grant or deployment action.",
+  "proposed_low_level_api": [
+    "read_index(directory, candidates, *, expected_uid, expected_namespace) -> (authenticated VaultHeader, validated native index, selected original Subkeys). Existing secure directory required; fixed planned sibling names vault.tv1/vault.lock/vault.tv1.prev. Do not create a directory or file while reading.",
+    "create_index(directory, subkeys, index, *, expected_uid, expected_namespace, written_utc_ns, nonce_source) -> durable write receipt. Explicit initialization only. No overwrite of any existing primary name, including a dangling symlink.",
+    "mutate_index(directory, candidates, mutator, *, expected_uid, expected_namespace, written_utc_ns, nonce_source) -> durable write receipt. Acquire actual lock, re-read/authenticate latest file, invoke trusted transform exactly once on detached validated index, seal generation+1 under selected file key, then publish. No public pre-read snapshot replacement API; no automatic retry/rebase. Current/NEXT selection stays existing authenticated key routing, not implicit rotation."
+  ],
+  "descriptor_and_path_contract": [
+    "Open explicit absolute directory path component-by-component using held directory descriptors, O_DIRECTORY|O_NOFOLLOW|O_CLOEXEC; forbid empty/dot/dotdot/NUL/foreign path coercion. Pin/fstat each opened directory. All subsequent names use dir_fd-relative opens/link/replace/unlink/fsync on that held vault directory; do not concatenate a path and later re-resolve its ancestors.",
+    "Do not infer trusted parent ownership from a guessed uid. Validate existing ancestor policy from the future supervised composition: no group/other writable parent, trusted root/service-owned ancestors; final private vault directory expected_uid and0700. If that complete anchor policy cannot be established, refuse rather than follow a symlink or auto-mkdir.",
+    "Created vault/prev/tmp/lock artifacts0600 and private directory0700 independent of umask via fchmod. For opened artifacts choose and document strict0600 regular files/0700 vault directory, no special bits. This resolves original prose minimum-no077 versus named-exact-mode ambiguity before code, rather than accidentally allowing execute/setid bits.",
+    "Ciphertext nlink>1 is allowed for prev/backups; lock must be separate regular empty0600 inode, owner expected_uid, nlink1, never unlinked/replaced by our code. fstat lock after open and compare current directory entry identity after flock. Same-UID malicious replacement remains outside advisory-lock protection.",
+    "Use O_NOFOLLOW and O_NONBLOCK on final regular-file read/lock opens; fstat type/uid/mode before reading so a substituted FIFO/device cannot hang or get parsed. Close every acquired descriptor on all paths; no borrowed fd lifetime/number reuse assumption."
+  ],
+  "reader_contract": [
+    "Enforce existing MAX_FILE_BYTES before allocation and during bounded reads (cap+1 detects growth); exact type/owner/mode checks precede parse. Handle short reads untilEOF, reject oversize or changed-in-place metadata; use existing full-header/exact-length/authenticated open_index_file exactly once for a valid bounded byte stream, with existing parser/key/auth/index precedence. Never decrypt an entry to read/list the index.",
+    "Each read authenticates the complete file. NO inode/size/mtime cache in this first slice and no plaintext/Secret cache. A future cache needs a separately reviewed key/namespace/invalidation/rollback contract; metadata equality is not integrity and inode numbers can be reused.",
+    "Lock-free readers may return the old complete authenticated generation if rename races after their open. That is a historical read, not proof of latest-at-return/OPEN/current signing permission. Do not retry onto a new generation silently.",
+    "Only primary ENOENT under an already validated vault directory maps ABSENT. Missing/unavailable directory/mount maps STORAGE_UNAVAILABLE. No implicit prev/backup fallback, file creation, namespace substitute, key fetch, hostclock or current-offset fallback."
+  ],
+  "writer_linearization_and_durability": [
+    "Use the original5-second nonblocking flock retry budget with a monotonic deadline and fixed safe Busy refusal; no indefinite blocking. Lock serializes cooperative separate processes, not malicious same-UID processes. Re-read/authenticate under the lock before applying any mutation, so two cooperative writers cannot lose updates.",
+    "Build complete sealed new bytes before publication and use a unique O_EXCL|O_NOFOLLOW|O_CLOEXEC tmp0600 in the held same directory. Write-all with short-write handling, fsync tmp, close. Never edit an existing primary/prev/backup inode in place.",
+    "CREATE cannot use os.replace: publish the complete fsynced tmp via an atomic no-replace hard link to the primary name, then unlink own tmp and fsync directory. O_EXCL opening the primary then writing it would expose a partial vault to lock-free readers; replacing it would violate create-refuses-existing.",
+    "UPDATE: link the authenticated current primary to an exclusive own prev-temp and check that link inode matches the authenticated fd; replace prev-temp->vault.tv1.prev and fsync directory BEFORE replacing primary if promising a durable previous generation. Then replace own new tmp->primary and fsync directory. All parent/name checks and lock inode remain pinned.",
+    "Visibility linearizes at primary link/replace; durable success is only after required file+directory fsyncs complete. An exception from an attempted publish syscall, or after rename but before directory fsync, may mean published-but-durability-unknown. Return/raise a distinct fixed COMMIT_UNCERTAIN storage refusal; never describe it as definitely unchanged, roll back a later actual winner or retry the mutation automatically.",
+    "Generation increments from authenticated current header, not time. At nativeu64 maximum refuse a mutation as storage/unavailable without calling nonce or modifying valid old file. Explicit written_utc_ns is validated by accepted composition; no new time authority.",
+    "Do not glob-delete stale tmp files in this first slice. Clean only exact temporary names created and still owned by this attempt, by descriptor-relative identity checks. Recovery sweep, backup10/pruning, rotation/export/restore and init--replace archival are separate subsequent scopes."
+  ],
+  "safe_error_and_state_contract": {
+    "existing_crypto_errors": "Preserve existing VaultFileCorruptError/Format/KeyMissing/KeyWrong and accepted composition stage precedence after successful filesystem checks; do not relabel authentication failure as I/O or key wrong.",
+    "new_fixed_errors": [
+      "VaultFileAbsentError(ABSENT)",
+      "VaultPermissionError(PERMISSIONS)",
+      "VaultExistsError(EXISTS)",
+      "VaultBusyError(BUSY)",
+      "VaultStorageError(STORAGE_UNAVAILABLE)",
+      "VaultCommitUncertainError(COMMIT_UNCERTAIN), subclass of storage unavailable"
+    ],
+    "mapping": "Unsafe type/link/uid/mode/ancestor ->PERMISSIONS; bounded malformed/oversize/short authenticated file ->FILE_CORRUPT; storage read/write/link/fsync failures ->STORAGE_UNAVAILABLE, except attempted/visible publish failure ->COMMIT_UNCERTAIN. Section6 calls every size failure PERMISSIONS while7/accepted parser call bad length FILE_CORRUPT: choose FILE_CORRUPT for physical ciphertext shape explicitly.",
+    "privacy": "Raise fresh fixed own refusals without foreign OSError text/path/blob/key/index/Secret retention in own traceback frames. Preserve process-control exceptions as control flow, while cleaning only own handles/temp resources; do not mask a completed publication as unpublished.",
+    "deferred": "No VaultState.OPEN/OPEN_UNDER_NEXT_KEY/assess/signing/GO LIVE/log/portal/event authority in this foundation. A valid authenticated read alone is not a service readiness result."
+  },
+  "threat_and_oracle_limits": [
+    "flock and0700 isolate cooperative service/admin writers from other uids; they do not defend against malicious same-UID/root code, which already can read keys/replace files/unlink lock or in-place mutate a hardlinked backup. Hardlinks are cheap previous generations only because OUR code replaces instead of mutating. Do not call them immutable against same UID.",
+    "AEAD authenticates bytes/namespace and generation values but does not detect rollback to an older valid ciphertext without an external trusted monotonic anchor. Header generation ordering is not anti-replay proof; no such new anchor is introduced here.",
+    "Original crash oracle .prev==n is stage-dependent: failure before creating previous link legitimately leaves oldprev n-1; only after prev update/durability barrier can .prev==n be required. Primary must remain one complete authenticated n or n+1, never a torn stream; uncertain durability is reported honestly.",
+    "Future meaningful tests: symlink/parent/type/uid/mode/umask/FIFO/oversize/short reads; full auth/parse/key precedence; create no-replace; real flock two writers/no lost update; reentrant mutator bounded Busy; inject every write/fsync/link/replace step including perform-rename-then-raise; fd leak/temp ownership; generationmax; no entrydecrypt. These are proposed, not executed.",
+    "Linux tmpfs/overlay kill tests prove syscall/visibility behavior only. Router power-loss durability, USB/media behavior, actual uid/mount isolation, no-swap/key delivery/container acceptance remain separate real-platform evidence; no R8 durability debt is relabelled."
+  ],
+  "implementation_or_runtime_or_actual_io_or_docs_memory_git_router_grants_manifest_action": false
+}

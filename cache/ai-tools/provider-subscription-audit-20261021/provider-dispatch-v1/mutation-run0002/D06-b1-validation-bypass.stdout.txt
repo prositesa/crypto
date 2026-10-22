@@ -1,0 +1,43 @@
+SOURCE_PROOF {"path": "/tmp/D06-b1-validation-bypass/src/trader_harness/providers/dispatch.py", "sha256": "7a9eb66ce94a91429d5ae5772e700a63359fc231e779bb95afc41daccbe9d2ef"}
+F                                                                        [100%]
+=================================== FAILURES ===================================
+_ test_result_revalidates_full_b1_invariants[output_sha256-0000000000000000000000000000000000000000000000000000000000000000] _
+
+field = 'output_sha256'
+value = '0000000000000000000000000000000000000000000000000000000000000000'
+
+    @pytest.mark.parametrize(
+        ("field", "value"),
+        [
+            ("output_sha256", "0" * 64),
+            ("lockdown_ok", False),
+            ("outcome", "OK"),
+            ("reason", BrainReason.TIMEOUT),
+            ("signal", 1),
+            ("latency_ms", True),
+            ("received_utc_ns", NOW - 1),
+            ("quota_until_utc_ns", NOW + 1),
+            ("usage", {"input_tokens": 1}),
+            ("output_json", CANARY + "\x00"),
+        ],
+    )
+    def test_result_revalidates_full_b1_invariants(field: str, value: object) -> None:
+        fake = Fake()
+        fake.offered = answer(request()).model_copy(update={field: value})
+>       private_refusal(lambda: run(fake), "RESULT")
+
+tests/test_provider_dispatch.py:456: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+action = <function test_result_revalidates_full_b1_invariants.<locals>.<lambda> at 0x776ef218ea30>
+code = 'RESULT'
+
+    def private_refusal(action: Callable[[], object], code: str) -> ProviderContractError:
+>       with pytest.raises(ProviderContractError) as caught:
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE ProviderContractError
+
+tests/test_provider_dispatch.py:158: Failed
+=========================== short test summary info ============================
+FAILED ../../control::test_result_revalidates_full_b1_invariants[output_sha256-0000000000000000000000000000000000000000000000000000000000000000]
+1 failed in 0.81s

@@ -172,10 +172,14 @@ class NativeQualityPassPublication:
 
 
 def copy_native_quality_pass(value: object) -> NativeQualityPassPublication:
+    from trader_domain.clock_plan import CompiledClockPlan, compile_clock_plan  # noqa: PLC0415
     row = _original(value, NativeQualityPassPublication)
     time = _original(row.time, NativeQualityTime)
+    original = _native(time.plan, CompiledClockPlan)
+    plan = compile_clock_plan(original.source_snapshot, reference=original.reference,
+                              dependency=original.dependency)
     return NativeQualityPassPublication(
-        NativeQualityTime(time.plan, time.observation_utc_ns,
+        NativeQualityTime(plan, time.observation_utc_ns,
                           time.uncertainty_before_ns, time.uncertainty_after_ns),
         row.rows, row.global_verdict,
     )

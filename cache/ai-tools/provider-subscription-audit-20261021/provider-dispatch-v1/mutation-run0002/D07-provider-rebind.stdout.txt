@@ -1,0 +1,36 @@
+SOURCE_PROOF {"path": "/tmp/D07-provider-rebind/src/trader_harness/providers/dispatch.py", "sha256": "485c5534cf65dced3ce0d1f234c98ecfedd430ea612389e2155c531d6f89a7dc"}
+F                                                                        [100%]
+=================================== FAILURES ===================================
+_________________ test_result_identity[provider_id-codex_cli] __________________
+
+field = 'provider_id', value = <ProviderId.CODEX_CLI: 'codex_cli'>
+
+    @pytest.mark.parametrize(
+        ("field", "value"),
+        [
+            ("provider_id", ProviderId.CODEX_CLI),
+            ("account_id", OTHER_ACCOUNT),
+            ("model", "different-model"),
+            ("request_id", request_id_of(CYCLE, Role.FORECASTER, ProviderId.CODEX_CLI, 0)),
+        ],
+    )
+    def test_result_identity(field: str, value: object) -> None:
+        fake = Fake()
+        fake.offered = answer(request()).model_copy(update={field: value})
+>       private_refusal(lambda: run(fake), "IDENTITY")
+
+tests/test_provider_dispatch.py:434: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+action = <function test_result_identity.<locals>.<lambda> at 0x7ec26c9de820>
+code = 'IDENTITY'
+
+    def private_refusal(action: Callable[[], object], code: str) -> ProviderContractError:
+>       with pytest.raises(ProviderContractError) as caught:
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE ProviderContractError
+
+tests/test_provider_dispatch.py:158: Failed
+=========================== short test summary info ============================
+FAILED ../../control::test_result_identity[provider_id-codex_cli] - Failed: D...
+1 failed in 0.62s

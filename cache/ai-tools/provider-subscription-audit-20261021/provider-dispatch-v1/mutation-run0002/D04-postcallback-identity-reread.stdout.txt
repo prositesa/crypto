@@ -1,0 +1,30 @@
+SOURCE_PROOF {"path": "/tmp/D04-postcallback-identity-reread/src/trader_harness/providers/dispatch.py", "sha256": "f824ee6176227a1b6c1aeb740086d7032e5964b7aee7cf1714315cc57fce2f95"}
+F                                                                        [100%]
+=================================== FAILURES ===================================
+_ test_external_mutation_of_detached_request_cannot_rebind_identity_or_deadline _
+
+    def test_external_mutation_of_detached_request_cannot_rebind_identity_or_deadline() -> None:
+        fake = Fake()
+    
+        def mutate(prepared: BrainCallRequest) -> None:
+            object.__setattr__(prepared, "account_id", OTHER_ACCOUNT)
+            object.__setattr__(prepared, "deadline_utc_ns", MAX_INT64)
+    
+        fake.callback = mutate
+>       private_refusal(lambda: run(fake), "IDENTITY")
+
+tests/test_provider_dispatch.py:521: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+action = <function test_external_mutation_of_detached_request_cannot_rebind_identity_or_deadline.<locals>.<lambda> at 0x7196242af530>
+code = 'IDENTITY'
+
+    def private_refusal(action: Callable[[], object], code: str) -> ProviderContractError:
+>       with pytest.raises(ProviderContractError) as caught:
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE ProviderContractError
+
+tests/test_provider_dispatch.py:158: Failed
+=========================== short test summary info ============================
+FAILED ../../control::test_external_mutation_of_detached_request_cannot_rebind_identity_or_deadline
+1 failed in 0.64s

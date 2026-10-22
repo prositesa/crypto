@@ -1,0 +1,49 @@
+SOURCE_PROOF {"path": "/tmp/D02-wrong-seat/src/trader_harness/providers/dispatch.py", "sha256": "0a91113d343d69ae9d4a3908865f0d69f66ac59ec8838dc35686db6147c4ecc1"}
+F                                                                        [100%]
+=================================== FAILURES ===================================
+__________________ test_first_seat_missing_never_skips[both] ___________________
+
+missing = 'both'
+
+    @pytest.mark.parametrize("missing", ["binding", "request", "both"])
+    def test_first_seat_missing_never_skips(missing: str) -> None:
+        first, second = ProviderId.AGY_CLI, ProviderId.GROK_CLI
+        fake = Fake(second)
+        bindings: dict[ProviderId, ProviderAdapter] = {second: fake}
+        requests = {second: request(second)}
+        if missing == "binding":
+            requests[first] = request(first)
+        if missing == "request":
+            bindings[first] = Fake(first)
+>       private_refusal(
+            lambda: dispatch_role_once(
+                Role.BULL,
+                RoleRouting(),
+                {first: SeatState(ready=True), second: SeatState(ready=True)},
+                bindings,
+                requests,
+                now_utc_ns=NOW,
+            ),
+            "NOT_BOUND",
+        )
+
+tests/test_provider_dispatch.py:349: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+action = <function test_first_seat_missing_never_skips.<locals>.<lambda> at 0x7b7f9b10a820>
+code = 'NOT_BOUND'
+
+    def private_refusal(action: Callable[[], object], code: str) -> ProviderContractError:
+        with pytest.raises(ProviderContractError) as caught:
+            action()
+        error = caught.value
+>       assert error.code == code
+E       AssertionError: assert 'REQUEST' == 'NOT_BOUND'
+E         
+E         - NOT_BOUND
+E         + REQUEST
+
+tests/test_provider_dispatch.py:161: AssertionError
+=========================== short test summary info ============================
+FAILED ../../control::test_first_seat_missing_never_skips[both] - AssertionEr...
+1 failed in 0.62s

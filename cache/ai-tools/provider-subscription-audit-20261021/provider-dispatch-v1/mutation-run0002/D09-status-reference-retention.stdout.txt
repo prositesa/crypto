@@ -1,0 +1,77 @@
+SOURCE_PROOF {"path": "/tmp/D09-status-reference-retention/src/trader_harness/providers/dispatch.py", "sha256": "52a599854ea32706c7b00da02ac1b9fc8a71964e6a58b12fcad29744d478ab0f"}
+F                                                                        [100%]
+=================================== FAILURES ===================================
+______________ test_status_strict_validation[installed-1-STATUS] _______________
+
+field = 'installed', value = 1, code = 'STATUS'
+
+    @pytest.mark.parametrize(
+        ("field", "value", "code"),
+        [
+            ("provider_id", ProviderId.CODEX_CLI, "IDENTITY"),
+            ("installed", 1, "STATUS"),
+            ("tree_sha256", None, "STATUS"),
+            ("observed_utc_ns", True, "STATUS"),
+        ],
+    )
+    def test_status_strict_validation(field: str, value: object, code: str) -> None:
+        fake = Fake()
+        fake.report = fake.report.model_copy(update={field: value})
+>       private_refusal(lambda: observe(fake.provider, fake), code)
+
+tests/test_provider_dispatch.py:549: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+action = <function test_status_strict_validation.<locals>.<lambda> at 0x78c19f872820>
+code = 'STATUS'
+
+    def private_refusal(action: Callable[[], object], code: str) -> ProviderContractError:
+        with pytest.raises(ProviderContractError) as caught:
+            action()
+        error = caught.value
+        assert error.code == code
+        assert str(error) == "provider contract refused: " + code
+        assert error.__context__ is None
+        assert error.__cause__ is None
+        assert CANARY not in "".join(traceback.format_exception(error))
+        params = {
+            "provider",
+            "adapter",
+            "role",
+            "routing",
+            "states",
+            "bindings",
+            "requests",
+            "now_utc_ns",
+        }
+        cleared = {
+            "chain",
+            "provider",
+            "adapter",
+            "prepared",
+            "offered",
+            "method",
+            "checked",
+            "snapshot",
+            "expected_request",
+            "expected_account",
+            "expected_model",
+            "deadline",
+            "now",
+            "policy",
+            "ready",
+        }
+        tb, found = error.__traceback__, False
+        while tb is not None:
+            frame = tb.tb_frame
+            if frame.f_code.co_filename == dispatch.__file__:
+                found = True
+                local = frame.f_locals
+>               assert all(name not in local or local[name] is None for name in params | cleared)
+E               assert False
+E                +  where False = all(<generator object private_refusal.<locals>.<genexpr> at 0x78c19f6c8580>)
+
+tests/test_provider_dispatch.py:199: AssertionError
+=========================== short test summary info ============================
+FAILED ../../control::test_status_strict_validation[installed-1-STATUS] - ass...
+1 failed in 0.62s

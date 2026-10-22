@@ -1,0 +1,357 @@
+{
+  "status": "STATIC_PREPARATION_ONLY_READY_FOR_ROOT_AND_PEER_REVIEW_NOT_RUNTIME_ACCEPTANCE",
+  "scope": "Exactly NEW private test fixture2; no production owner/module/init/API/phase opening; no actual source/docs/HF/memory/Git/sync/router changes.",
+  "source_pins": {
+    "pyproject.toml": "83454d8bf9d497d10379836d15e7c9fb6830444485edfba4b226fa7b01f87224",
+    "src/trader_domain/__init__.py": "5543bdc44a8e683fe6b3cb0f5faa910fe082b86855cfc75adff1fe8fca52ad06",
+    "src/trader_domain/brain_catalog.py": "273b91b394ffa7c51a1e20dba53894f9287736d727092e170ff2058a8522c33b",
+    "src/trader_domain/brain_context.py": "e2c231d866113e03e0abab1b3c6520bb2ff8cb83abd5073171145903d781d8af",
+    "src/trader_domain/brain_grounding.py": "d1c1331361f5d56e654429ba7f266d5ff88d91fbad19227db63f900863130e2d",
+    "src/trader_domain/brain_ids.py": "44d7ac801f00623f650e61aa66e483989a4e69cfd4d3b1a46185617e8503ccb5",
+    "src/trader_domain/brain_outputs.py": "7cc1f81ee33602b6268bc1b43fb060251cc18bd11722d1ad241958601381f759",
+    "src/trader_domain/brain_pack.py": "134ce826b0d79f2e228fbdea227ab2bc8ecf7e926a7ce00bd02d2169c1690d92",
+    "src/trader_domain/brain_wire.py": "996df0a47399c0a5d9921ced838c172661e12e835eba8e0313afaa1854c7a70e",
+    "src/trader_domain/candles.py": "8159162500f55820d459120e8ea1acbf0ff1798a3bbcc2ed4a0f6a008c13dcd6",
+    "src/trader_domain/canonical_json.py": "821594563be4401daeb7af37aa4330a38fab4d652c40e8b0da1c28b4d3ac38e9",
+    "src/trader_domain/clock.py": "4991e63c6277ee19d5a5f71933912b364fe5d3057e9bfcdad61e5fda6ea5d7a0",
+    "src/trader_domain/contract_family.py": "6f920a9a4d0e296a0e27cf690de972c36b547a6500a85abaf0f3703795866e8c",
+    "src/trader_domain/exchange_models.py": "440ff6013eef32f08274a55e3d96cd96ec80de43069ea73025b9de9fad67aabe",
+    "src/trader_domain/market_models.py": "a08f00620c879fe92c41ba501c749cf39a276318e7d70cd34e514380525d9fe8",
+    "src/trader_domain/market_quality.py": "ab36920b7093777ae0d90afe72519cd109f2ede3edcc6712af0f8b9a2b291d97",
+    "src/trader_domain/order_book.py": "bf0eb6e1287f69fb50f77bde6d65cad7e478c8972916f0b55dca0d58234941db",
+    "src/trader_domain/venues.py": "99bd0d70d436f4f3e3cc14ad3a078113e4c31cd93eca7efe8ebb947307beb0cc",
+    "tests/__init__.py": "45870a507dc767166f9a8462031b8a059f9bf55fdb223f03d065a845a55f2c48",
+    "tests/unit/__init__.py": "d85fdd55a40ec70780469255dea64976c6f2d02a77b1db9db22b48680f73834a",
+    "tests/unit/brain/__init__.py": "05f9ac62e716d0b44dcb90812c3279c6b66065c832682ddebf1752de5151da22",
+    "tests/unit/brain/framed_exchange_fixture.py": "a00bf18f7feed7ab872769bbba2a6c1329dc2c769376cf911a7cbe09c6c5790f",
+    "tests/unit/brain/pack_builders.py": "a9991792654e321d690392ebd33bd10a4400aada60dda0ca8e6f35197048ef16",
+    "tests/unit/brain/test_framed_exchange_boundary.py": "9883adf39adde14fc692cdf54e7d396cd89e5d8b3481e3599d29444318be6342"
+  },
+  "original_dependency_count": {
+    "py": 21,
+    "config": 1
+  },
+  "new2": {
+    "tests/unit/brain/framed_exchange_fixture.py": {
+      "sha256": "a00bf18f7feed7ab872769bbba2a6c1329dc2c769376cf911a7cbe09c6c5790f",
+      "whole_AST_sha256": "bffa7ac2f3e201385acccb38e9a13b49f20a50fdc1ac84cada3575f375fa1467",
+      "test_functions": [],
+      "static_case_count": 0,
+      "assertions": 0
+    },
+    "tests/unit/brain/test_framed_exchange_boundary.py": {
+      "sha256": "9883adf39adde14fc692cdf54e7d396cd89e5d8b3481e3599d29444318be6342",
+      "whole_AST_sha256": "c033afa9578ebaa2728c69cb0e99d628c11ffd67d80dd529836f50d8c0fb5d58",
+      "test_functions": [
+        {
+          "name": "test_original_roundtrip_uses_the_same_immutable_object_once_and_full_header_hash",
+          "line": 151,
+          "end_line": 195,
+          "static_case_count": 3,
+          "ast_sha256": "77f516fc6a40ef8154cf9e5ad917339365b17e285652bffdf7c28612997082ca",
+          "assertions": 16
+        },
+        {
+          "name": "test_mutating_original_caller_dtos_cannot_redirect_held_context",
+          "line": 199,
+          "end_line": 225,
+          "static_case_count": 2,
+          "ast_sha256": "a8a7f55050c4d73bc98d096fa7a9a90a01bce162d7a69ea81f8e3934ef10cf74",
+          "assertions": 5
+        },
+        {
+          "name": "test_transport_and_parser_results_remain_distinct",
+          "line": 229,
+          "end_line": 253,
+          "static_case_count": 3,
+          "ast_sha256": "e55184e9a0365dc9f1a1cc8998a7a94f5392fe697e685dcdd898ff9f19605a91",
+          "assertions": 5
+        },
+        {
+          "name": "test_original_grounding_refuses_changed_identity_or_late_result",
+          "line": 266,
+          "end_line": 284,
+          "static_case_count": 5,
+          "ast_sha256": "cb7331fc7e90f476407b4fe91595e5fc19a328ea3a36c15cbc5b44e7933157e5",
+          "assertions": 2
+        },
+        {
+          "name": "test_wrong_pack_reference_remains_a_real_parser_abstention",
+          "line": 287,
+          "end_line": 294,
+          "static_case_count": 1,
+          "ast_sha256": "dfd6f1e1004ca1f352c3f0ac9ba5a38db7edc9aff8191b4afc5857a05d593c45",
+          "assertions": 3
+        },
+        {
+          "name": "test_probe_is_refused_by_original_preparation_with_no_port_call",
+          "line": 297,
+          "end_line": 310,
+          "static_case_count": 1,
+          "ast_sha256": "758717d8fea1121f1ad71323e3463f0639c2a08826ac9e523050ca7b8a39bba0",
+          "assertions": 1
+        },
+        {
+          "name": "test_probe_outbound_fault_injection_is_refused_before_port",
+          "line": 313,
+          "end_line": 329,
+          "static_case_count": 1,
+          "ast_sha256": "c44cb3275818bd9327693bf00db38ab956cebe0a2d8447795399893a1b0c15fc",
+          "assertions": 1
+        },
+        {
+          "name": "test_original_b1_refusals_are_closed_without_a_second_parser",
+          "line": 359,
+          "end_line": 403,
+          "static_case_count": 11,
+          "ast_sha256": "1d7661587633ff9247380a9f937b718ea6239c35fe77a5c151aff610317620c4",
+          "assertions": 3
+        },
+        {
+          "name": "test_response_types_are_refused_before_offered_protocols",
+          "line": 407,
+          "end_line": 431,
+          "static_case_count": 4,
+          "ast_sha256": "d7e247cffb6b8b4df68e6dd3be95a9d1525e9e161a6abc3687bda457331572d8",
+          "assertions": 2
+        },
+        {
+          "name": "test_invalid_port_shape_refuses_before_outbound_copy",
+          "line": 435,
+          "end_line": 453,
+          "static_case_count": 3,
+          "ast_sha256": "fb2f94de1b36435b1dedbf91b4fe403dfa737cce5813eb61d47b4c652a653314",
+          "assertions": 1
+        },
+        {
+          "name": "test_wrong_owner_type_never_calls_port",
+          "line": 456,
+          "end_line": 470,
+          "static_case_count": 1,
+          "ast_sha256": "596646d1fd1eaa7a962dd0b59e1fd5c0172cae041e8b721ff9d7e031a7d6d17b",
+          "assertions": 1
+        },
+        {
+          "name": "test_port_exception_is_one_call_fixed_failure_and_context_remains_reusable",
+          "line": 473,
+          "end_line": 492,
+          "static_case_count": 1,
+          "ast_sha256": "ed327b3ea715f7b83f53fb63b9b52fc7cccf09ee83e16d2dd6b50827b24d4067",
+          "assertions": 3
+        },
+        {
+          "name": "test_process_control_identity_is_preserved_after_owned_cleanup",
+          "line": 496,
+          "end_line": 513,
+          "static_case_count": 2,
+          "ast_sha256": "102605f097bb5537f43681d8f70f5e8ce682199cd31f8771d878ee95e24a75b7",
+          "assertions": 3
+        },
+        {
+          "name": "test_unexpected_owned_helper_failure_is_closed",
+          "line": 517,
+          "end_line": 534,
+          "static_case_count": 3,
+          "ast_sha256": "73cd4e33b578e8fe7750c4a8f5d4825423df104c405f1b4a9962fbf59240d506",
+          "assertions": 1
+        },
+        {
+          "name": "test_canonical_method_failure_keeps_no_bound_method_alias",
+          "line": 538,
+          "end_line": 559,
+          "static_case_count": 3,
+          "ast_sha256": "f1cda13685b8d31777446381d5c7c3261b76170ca532683b397aae83b0e066c8",
+          "assertions": 2
+        },
+        {
+          "name": "test_fullpack_and_frame_hashes_are_distinct_facts_not_market_delivery",
+          "line": 562,
+          "end_line": 596,
+          "static_case_count": 1,
+          "ast_sha256": "7a4457ed47d2a5b17603514b581c09bfc78857276fb3c46645efc4c82a4840b6",
+          "assertions": 8
+        },
+        {
+          "name": "test_port_cannot_donate_a_canonical_validation_failure",
+          "line": 600,
+          "end_line": 614,
+          "static_case_count": 4,
+          "ast_sha256": "aae9838f42d19d37fdf2597ea48ae6acc3271a2781dd94559181bd77b629dfcd",
+          "assertions": 2
+        },
+        {
+          "name": "test_unexpected_canonical_validation_return_is_not_a_checked_output",
+          "line": 618,
+          "end_line": 632,
+          "static_case_count": 2,
+          "ast_sha256": "a984b18d5cd07d56df9b44297208dc941dd018ad7132bc5f042a9bc59635d5bd",
+          "assertions": 1
+        },
+        {
+          "name": "test_real_b2_range_failure_is_not_upgraded_to_parsed",
+          "line": 635,
+          "end_line": 642,
+          "static_case_count": 1,
+          "ast_sha256": "433b7163ed8ad296a2c9c8ed104601af1a3089084cada676e0d1673cf82f7733",
+          "assertions": 3
+        }
+      ],
+      "static_case_count": 52,
+      "assertions": 74
+    }
+  },
+  "static_case_count_forecast_only": 52,
+  "functional_tests_executed": 0,
+  "static_receipt": {
+    "path": "statics-v3/receipt.json",
+    "sha256": "f35123a1573d328386e1d971fb08452fd33d9d2dd9678291a3b4cdb5be9dbfa3",
+    "Ruff_commands": 2,
+    "format_commands": 2,
+    "strict_NEW2_commands": 1,
+    "original_scanner_projection_findings": 0
+  },
+  "static_limits": "Host Windows static analysis, original helper7 metadata-only conftest PROJECT_ROOT projection. No pytest collection/product runtime imports; no full lint/mypy/import-linter/actual architecture or Linux gate claim.",
+  "epoch_history": [
+    "history/draft1: first unexecuted text before None-identity oracle correction",
+    "history/pre-format2 +statics-draft1: literal Ruff/format RED inputs; all raw preserved",
+    "history/source-v2 +statics-v2: Ruff/format PASS; strict comparison-overlap RED preserved; source-inferred donated-error classification corrected in v3",
+    "format3: AST-exact formatting inputs/outputs",
+    "source +statics-v3: final static PASS only; no functional execution"
+  ],
+  "semantic_delta_v3": "Canonical code preservation is restricted to original outbound/inspection/validation stages. Port/codec failures map UNAVAILABLE, including donated canonical error objects. Reject unexpected validator return types; retain exact codecs and originals. Added7 static cases and an independent predecoder oversize oracle; no old runtime claim transferred.",
+  "CFE_S01": "Actual B8/core ownership remains NONCLEAR under original SCOPE-EMPTY. This private test mechanism creates no production owner or exemption.",
+  "privacy_and_authority_limits": "Ordinary own error frames clear offered references after helper return; BaseException identity passes through owned finally cleanup. No caller/foreign frame erasure, immutable-memory erasure, private-introspection or arbitrary same-process callback/module rewrite isolation. Returned DTOs may carry INTERNAL answer/repair text. Frame hashes prove exact fake-port bytes only, not delivery/provider READY/model receipt/journal prompt formula/clock/risk/execution authority.",
+  "future_functional_causal_plan": {
+    "status": "PLAN_ONLY_SEPARATE_ROOT_AND_PEER_SOURCE_STATIC_REVIEW_AND_RUNTIME_GRANT_REQUIRED",
+    "baseline": "Fresh fake-only 52 actual collected IDs, each A/B on x64 and ARM using existing immutable reviewed images, default HOME, no network/accounts/models/process port. This is a forecast, no collected/executed/PASS count yet.",
+    "harness_prerequisite": "A separately pinned harness must use canonical module names and unchanged project config/conftest conventions. No module aliases, reverse harness/core import, scanner omission, package opening, original tests execution credit, or old139 donation. Root must review exact image/source/init/test closure and current freeze before execution.",
+    "finite_causal_variants": [
+      {
+        "mutation": "request hash omits four-byte header",
+        "oracle": "positive roundtrip explicitly compares full-frame hash and rejects payload-only hash"
+      },
+      {
+        "mutation": "send offered DTO or placeholder before canonical encoding",
+        "oracle": "port exact-native-bytes, object-identity with encoder output and original CALL_REQUEST decode assertions"
+      },
+      {
+        "mutation": "post-port identity validation bypass",
+        "oracle": "five identity/chronology cases require fixed original refusal and exactly one call"
+      },
+      {
+        "mutation": "accept an extra response verb",
+        "oracle": "genuine original CALL_CANCEL frame must be refused; no synthetic parser clone"
+      },
+      {
+        "mutation": "convert port failure to fabricated ABSTAIN",
+        "oracle": "foreign RuntimeError case requires a fresh fixed exception, no returned result, exactly one call, reusable original context"
+      },
+      {
+        "mutation": "preserve donated port GroundingContractError code",
+        "oracle": "four donated closed codes still require UNAVAILABLE; genuine canonical identity failures remain IDENTITY"
+      },
+      {
+        "mutation": "remove exact native response-type or predecode-cap check",
+        "oracle": "hostile bytes subclass has forbidden len and callback count; oversize native frame is refused before the observed original decoder"
+      }
+    ],
+    "execution_limits": "Only one selected discriminating case per variant after a GREEN fresh baseline; preserve every raw RED and restore exact baseline pins. Not arbitrary mutation score. No variant prepared or executed now."
+  },
+  "external_pins": {
+    ".cache/brain-design/quality-uplift-20261022/canonical-frame-testproof-cache2-root-grant-20261022.json": "91fec30a62825093eea2a126e517f1ac7b6e97123b0b28d695f1ab08eed9bec9",
+    ".cache/brain-design/quality-uplift-20261022/canonical-frame-exchange-next-contract-root-20261022.json": "edb00320178ebd7ed1c5a1c51f950ad6e3a8476261a675284f1aaef32394c4af",
+    ".cache/brain-design/quality-uplift-20261022/canonical-frame-exchange-independent-design-review-worker-01a16039-v1.json": "febc17fd0913d1dc526246c86d003f25e6a9972821c466f5a78762d46fbd3e1c"
+  },
+  "evidence_pins": {
+    "architecture-helper-pins.json": "ae04b5dcd51edf222ddc286c45f1cbfc3a2ba6f726f208a215e1c13947e5e85d",
+    "architecture-helpers/tests/__init__.py": "45870a507dc767166f9a8462031b8a059f9bf55fdb223f03d065a845a55f2c48",
+    "architecture-helpers/tests/architecture/__init__.py": "1dbdc8f998d37a067446d11524d218ef83a0339031b24bc795d18899991ca927",
+    "architecture-helpers/tests/architecture/rules/__init__.py": "0e16fc343ab4094791ffb751a4ece72ec5d2b572e32045fb924ade8d914834f0",
+    "architecture-helpers/tests/architecture/rules/hygiene.py": "9076bebae76b39916294ae4e817b99cfd6893d8841c45d6b56b1348bd2250faa",
+    "architecture-helpers/tests/architecture/rules/imports.py": "21b0e4cc1eca56f72fe524084c60208f36cbf4089482824f6ba28700e6f0beab",
+    "architecture-helpers/tests/architecture/rules/scope.py": "0b271d39497bb9e557ee4e2f1254b6368c422b0391d76c58c788dc7976f9b043",
+    "architecture-helpers/tests/architecture/rules/sources.py": "d17c58ffa55b0eb9a729f76ba91276b137a2b9c72875d19974ee991343e2e83d",
+    "build_packet_v3.py": "942960c378808773698c3df694bdd3b83faa7e67a0c8b71e80be0448a4951d6d",
+    "closure-preparation.json": "8ea7856f88f029fce3e9ae9bf79f6c2b29b8264f13b2967275e5bd8b4862a860",
+    "format2/0-format.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "format2/0-format.stdout": "c13afe34d8f49eb51d33eb3ec979cb1519dec99b9284f6fc7935191b3227ba68",
+    "format2/0-imports.stderr": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18",
+    "format2/0-imports.stdout": "c13afe34d8f49eb51d33eb3ec979cb1519dec99b9284f6fc7935191b3227ba68",
+    "format2/1-format.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "format2/1-format.stdout": "3018e6e4beb858c0fc4dbc9d86774b81b18a33a9ea57b7de6934a5882fd0dd0e",
+    "format2/1-imports.stderr": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18",
+    "format2/1-imports.stdout": "8ae1995bcab9c62b9a3cf55eda59b4e4beab03977490d4357e6e566b79b81cbb",
+    "format2/receipt.json": "a035cb0f5533a3ab97cea97122bbb0fa7e5b5a291b5835c2a0ad5137fcf0bf44",
+    "format3/0.before.py": "36e6902cc0c6b8e898b3a01d137137be1420eb74c73154d8fb2f65c4b28d4209",
+    "format3/0.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "format3/0.stdout": "a00bf18f7feed7ab872769bbba2a6c1329dc2c769376cf911a7cbe09c6c5790f",
+    "format3/1.before.py": "ff83a8ff26ead7f965b125747f5cc0170977d163df02404cd98b15f22a7a82dc",
+    "format3/1.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "format3/1.stdout": "9883adf39adde14fc692cdf54e7d396cd89e5d8b3481e3599d29444318be6342",
+    "format3/receipt.json": "854366bbe028299b658aba70e9c8295f1e8608bcb1d37f8fff16f05a64233230",
+    "history/draft1/tests/unit/brain/framed_exchange_fixture.py": "0a18a39c7b30186d24140e5244d785035ec0f0288d77ba488e5c719dbc15398b",
+    "history/draft1/tests/unit/brain/test_framed_exchange_boundary.py": "b20d4a359b350fc0634cedb0359c5a783cefeafe89b069e9766f8369713046f5",
+    "history/pre-format2/tests/unit/brain/framed_exchange_fixture.py": "0a18a39c7b30186d24140e5244d785035ec0f0288d77ba488e5c719dbc15398b",
+    "history/pre-format2/tests/unit/brain/test_framed_exchange_boundary.py": "13bd57986dc9fd6b851eb9b759480b71f6cd305bca2db4480167f214b1471006",
+    "history/source-v2/tests/unit/brain/framed_exchange_fixture.py": "c13afe34d8f49eb51d33eb3ec979cb1519dec99b9284f6fc7935191b3227ba68",
+    "history/source-v2/tests/unit/brain/test_framed_exchange_boundary.py": "3018e6e4beb858c0fc4dbc9d86774b81b18a33a9ea57b7de6934a5882fd0dd0e",
+    "run_statics_v2.py": "7877e09a6c16014ce752726478123c8cf3a786bf527d86dcf74b4d959aa6f5c6",
+    "run_statics_v3.py": "5ea90e88a3ae969bb6c81c062314d3ff0a3d586f743d99a5ef7c544254bc2091",
+    "source/pyproject.toml": "83454d8bf9d497d10379836d15e7c9fb6830444485edfba4b226fa7b01f87224",
+    "source/src/trader_domain/__init__.py": "5543bdc44a8e683fe6b3cb0f5faa910fe082b86855cfc75adff1fe8fca52ad06",
+    "source/src/trader_domain/brain_catalog.py": "273b91b394ffa7c51a1e20dba53894f9287736d727092e170ff2058a8522c33b",
+    "source/src/trader_domain/brain_context.py": "e2c231d866113e03e0abab1b3c6520bb2ff8cb83abd5073171145903d781d8af",
+    "source/src/trader_domain/brain_grounding.py": "d1c1331361f5d56e654429ba7f266d5ff88d91fbad19227db63f900863130e2d",
+    "source/src/trader_domain/brain_ids.py": "44d7ac801f00623f650e61aa66e483989a4e69cfd4d3b1a46185617e8503ccb5",
+    "source/src/trader_domain/brain_outputs.py": "7cc1f81ee33602b6268bc1b43fb060251cc18bd11722d1ad241958601381f759",
+    "source/src/trader_domain/brain_pack.py": "134ce826b0d79f2e228fbdea227ab2bc8ecf7e926a7ce00bd02d2169c1690d92",
+    "source/src/trader_domain/brain_wire.py": "996df0a47399c0a5d9921ced838c172661e12e835eba8e0313afaa1854c7a70e",
+    "source/src/trader_domain/candles.py": "8159162500f55820d459120e8ea1acbf0ff1798a3bbcc2ed4a0f6a008c13dcd6",
+    "source/src/trader_domain/canonical_json.py": "821594563be4401daeb7af37aa4330a38fab4d652c40e8b0da1c28b4d3ac38e9",
+    "source/src/trader_domain/clock.py": "4991e63c6277ee19d5a5f71933912b364fe5d3057e9bfcdad61e5fda6ea5d7a0",
+    "source/src/trader_domain/contract_family.py": "6f920a9a4d0e296a0e27cf690de972c36b547a6500a85abaf0f3703795866e8c",
+    "source/src/trader_domain/exchange_models.py": "440ff6013eef32f08274a55e3d96cd96ec80de43069ea73025b9de9fad67aabe",
+    "source/src/trader_domain/market_models.py": "a08f00620c879fe92c41ba501c749cf39a276318e7d70cd34e514380525d9fe8",
+    "source/src/trader_domain/market_quality.py": "ab36920b7093777ae0d90afe72519cd109f2ede3edcc6712af0f8b9a2b291d97",
+    "source/src/trader_domain/order_book.py": "bf0eb6e1287f69fb50f77bde6d65cad7e478c8972916f0b55dca0d58234941db",
+    "source/src/trader_domain/venues.py": "99bd0d70d436f4f3e3cc14ad3a078113e4c31cd93eca7efe8ebb947307beb0cc",
+    "source/tests/__init__.py": "45870a507dc767166f9a8462031b8a059f9bf55fdb223f03d065a845a55f2c48",
+    "source/tests/unit/__init__.py": "d85fdd55a40ec70780469255dea64976c6f2d02a77b1db9db22b48680f73834a",
+    "source/tests/unit/brain/__init__.py": "05f9ac62e716d0b44dcb90812c3279c6b66065c832682ddebf1752de5151da22",
+    "source/tests/unit/brain/framed_exchange_fixture.py": "a00bf18f7feed7ab872769bbba2a6c1329dc2c769376cf911a7cbe09c6c5790f",
+    "source/tests/unit/brain/pack_builders.py": "a9991792654e321d690392ebd33bd10a4400aada60dda0ca8e6f35197048ef16",
+    "source/tests/unit/brain/test_framed_exchange_boundary.py": "9883adf39adde14fc692cdf54e7d396cd89e5d8b3481e3599d29444318be6342",
+    "source-closure-AST-proof-v3.json": "6f0f600c2e4ca2c312cb082ed3ea3fcce7179c9086607ec79e884a96b32f8734",
+    "statics-draft1/0-check.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "statics-draft1/0-check.stdout": "ae43a027c94c853548bf35772775032f5c7a9df5c27f522e71658e00083f0851",
+    "statics-draft1/0-format.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "statics-draft1/0-format.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "statics-draft1/1-check.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "statics-draft1/1-check.stdout": "0b5582513750c2527d1e54f1b22b468f4659c9f26b6c039c5e7e85f8b23cfa09",
+    "statics-draft1/1-format.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "statics-draft1/1-format.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "statics-draft1/receipt.json": "1f3a1d07b2d015dd0f2a56af0af67a3bffe05cc95a5543a3d0ee060bb05cc437",
+    "statics-v2/0-format.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "statics-v2/0-format.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "statics-v2/0-ruff.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "statics-v2/0-ruff.stdout": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18",
+    "statics-v2/1-format.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "statics-v2/1-format.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "statics-v2/1-ruff.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "statics-v2/1-ruff.stdout": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18",
+    "statics-v2/mypy.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "statics-v2/mypy.stdout": "37b847dcd83dca18c1ef23e0e7247308374c2c665bc86aab174c602d3d0d4609",
+    "statics-v2/receipt.json": "ccc58c1c87f860de89c98b6911a58254fe080b1e879e4065902af812e5ae3dad",
+    "statics-v3/0-format.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "statics-v3/0-format.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "statics-v3/0-ruff.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "statics-v3/0-ruff.stdout": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18",
+    "statics-v3/1-format.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "statics-v3/1-format.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "statics-v3/1-ruff.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "statics-v3/1-ruff.stdout": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18",
+    "statics-v3/mypy.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "statics-v3/mypy.stdout": "0c37c4158c91ef55c724ba017bf6465f26018199badb08e3ff13f98acdf056c2",
+    "statics-v3/receipt.json": "f35123a1573d328386e1d971fb08452fd33d9d2dd9678291a3b4cdb5be9dbfa3"
+  }
+}

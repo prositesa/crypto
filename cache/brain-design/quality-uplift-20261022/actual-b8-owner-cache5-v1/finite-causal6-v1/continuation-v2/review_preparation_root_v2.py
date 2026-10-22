@@ -14,7 +14,7 @@ p = load(H / 'preparation-packet-v2.json')
 evidence = load(F / p['evidence_manifest']['path'])
 assert len(evidence) == p['evidence_count'] == 40
 assert sha(F / p['evidence_manifest']['path']) == p['evidence_manifest']['sha256']
-assert all(sha(F / n) == d for n, d in evidence.items()), [(n, d, sha(F / n)) for n, d in evidence.items() if sha(F / n) != d]
+assert all(sha(F / n) == d['sha256'] and (F / n).stat().st_size == d['bytes'] for n, d in evidence.items())
 assert sha(F / 'run_causal5_continuation_host_worker_v2.py') == '103ed0298e0bd9caa8d5fa2c2860cb4e96582a01e831b8003ac8143484437ade'
 assert sha(F / 'run_causal5_continuation_inner_worker_v2.py') == sha(F / 'run_causal6_inner_r11_v1.py') == '629fbffe127acfeef6c638e54a55f448ab77bf0a77f4283cd509e083484ac0d4'
 proof = load(H / 'host-whole-inverse-proof-v2.json')
@@ -52,6 +52,7 @@ result = {'status': 'ROOT_FIVE_UNSTARTED_CONTINUATION_METADATA_CLEAR_PENDING_PEE
  'root_review': 'Full host diff and frozen assert contracts read. BC03/06 require exact original test SHA and ast.Assert hash/line/statement, final actual traceback frame and following source statement, matching XML failure text/message beginning assert, while prior outer phases/exit/vv/XML/absence guards remain. BC02/04/05 retain literal DIDNOTRAISE fragment matcher. This is a finite trusted fixture rule, not observed exception-class telemetry or hostile traceback authentication.',
  'metadata_fix': 'Stale future-release SIX status corrected to FIVE only; original17/packet6c0d/evidence and one-literal inverse retained in history. Host103e/inner629f unchanged.',
  'runtime_or_actual_guard_freeze': False,
+ 'root_metadata_STOP_preserved': 'review_preparation_root_pins_STOP_v2.py assumed string pin values; actual manifest40 stores sha256 and bytes objects. Corrected reviewer schema only, candidate untouched; no product/static/runtime rerun.',
  'limits': 'Prospective five outcomes only. Original BC01 official0 stays0, no baseline or actual B8/Clock/CFE/phase acceptance. Separate peer and exact root release required; private MAXONE scheduling remains root responsibility.'}
 out.write_bytes((json.dumps(result, indent=2) + '\n').encode())
 print(json.dumps({'receipt': str(out), 'sha256': sha(out), 'status': result['status']}))

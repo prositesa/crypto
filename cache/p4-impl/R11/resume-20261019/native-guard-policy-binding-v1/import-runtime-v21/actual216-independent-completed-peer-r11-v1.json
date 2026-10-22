@@ -1,0 +1,58 @@
+{
+  "schema": "same-r11-runtime-binding-actual216-independent-terminal-peer-v1",
+  "reviewer": "/root/r11_feasibility",
+  "actual216_pass": true,
+  "whole_or_full_R11_acceptance": false,
+  "source969_SAME2_inventory970_hashonly_head_status_exact_before_after": true,
+  "actual3_candidate21_and_other966_exact": true,
+  "candidate_sha256": "da46278d4aff1aeeb3c5255ecf9838afcdac753c281dab37bf990b1b4c7a6591",
+  "freeze_sha256": "bdc45dbe58218ab85537f376c80f06825da2c08c6513e3a2054cc50d6834f973",
+  "host_receipt_sha256": "79086039b085f998fed18602487df8e9b97ed5f5bb1e7c0fe3e939db357391ea",
+  "adoption_sha256": "812022b684194b05111c6f05a526a941c44a6b71ecfbf3ed91a266425a36f347",
+  "raw_pins": {
+    "pytest-B.log": "5daa363b57ead9985b3e3f22075cdd54e6a104a998007f9cb07fde0587fcb602",
+    "summary.json": "75d86d20d99d281804763bfac9d334f2da6e4cc093a80b2d8df801b7ded7718d"
+  },
+  "actual_statics_sha256": "ac2591ef71acfbc2cbf9014339590d0afb1e93291fc97ca457c86e87ec9cdcb6",
+  "static_raw_pins": {
+    "ruff-check.stdout": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+    "ruff-check.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "ruff-format.stdout": "eee76f865de5a9f2456950f710ae5d5f9b5bd0ea02aa54f614c5eed6642a0bfd",
+    "ruff-format.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "mypy-strict3.stdout": "281a094c39385b4d7b53e5db635f52158036861433c2a4975b9039e77a627a24",
+    "mypy-strict3.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "selected_case_counts": {
+    "tests/unit/ctl/test_native_guard_policy_binding.py": 60,
+    "tests/unit/ctl/test_native_risk_policy_binding.py": 38,
+    "tests/unit/ctl/test_paper_fee_wiring.py": 28,
+    "tests/unit/ctl/test_native_risk_config_source.py": 35,
+    "tests/unit/ctl/test_stage_a_wiring.py": 47,
+    "tests/unit/ctl/test_paper_guard_wiring.py::test_actual_publication_after_guard_prepare_preserves_the_winner_and_refuses_rebase": 3,
+    "tests/unit/ctl/test_paper_guard_wiring.py::test_actual_market_only_publication_before_guard_cas_preserves_the_winner": 1,
+    "tests/unit/ctl/test_paper_guard_wiring.py::test_actual_market_only_publication_after_activation_keeps_guard_current": 1,
+    "tests/unit/ctl/test_paper_guard_wiring.py::test_current_financial_and_config_changes_fail_closed_without_erasing_history": 1,
+    "tests/unit/ctl/test_paper_guard_wiring.py::test_historical_duplicate_and_sticky_close_use_no_current_source_or_factory": 1,
+    "tests/architecture/test_tripwires.py::test_no_import_time_side_effect_and_no_mutable_global_in_src": 1
+  },
+  "pytest_report": {
+    "exit_status": 0,
+    "outcomes": {
+      "passed": 216
+    },
+    "deselected": 0,
+    "failures": [],
+    "skips": {}
+  },
+  "runtime": {
+    "python": "3.14.8",
+    "machine": "x86_64",
+    "max_rss_kib": 152708,
+    "seconds": 649.7
+  },
+  "image_current_accepted_tag": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+  "old_whole_RED_preserved_sha256": "45f054beb78a56f3f88d1710895707b699e88ba9214400dd1c90e4f380acf800",
+  "next_required": "Source checkpoint/sync, normal authoritative whole24169 both legs and terminal audits; no acceptance carried from old whole RED.",
+  "auditor_sha256": "57b118c7c0aa0fca8b502edf6a71d4ebd2783d6f70f27ee0968af680598460c0",
+  "tests_product_imports_reruns_or_actual_source_writes_by_peer": false
+}

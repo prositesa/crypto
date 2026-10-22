@@ -1,11 +1,16 @@
-"""Verified entry evidence to one native initial-margin reservation (R11).
+"""Verified entry evidence to one native reservation, and the ledger shell (R11).
 
-This pure producer grants no audit, store, dispatch or LIVE authority. The
+The pure producer grants no audit, store, dispatch or LIVE authority. The
 application calls it only for admitted entries; reductions and minimal safety
 paths must not collect entry dependencies for it. Opening cash and entry-fee
 holds remain separate integration debt: ReservationView.margin is initial margin.
+
+The lifecycle events are the ledger shell of P4 R11 (H-1): each names exactly
+one pure L0 transition and carries its original arguments. Producing them from
+real order facts, and auditing them, is Phase 5 (E8, H5-08); nothing here sends.
 """
 
+from dataclasses import dataclass
 from decimal import Decimal
 
 from trader_domain.contract_family import QuantityUnit
@@ -15,9 +20,83 @@ from trader_domain.risk_inputs import InstrumentRiskSpec, ReservationView
 from trader_domain.risk_intent import ENTRY_ACTIONS, NEW_TRADE, IntentEffect
 from trader_domain.risk_money import contract_linear_notional, initial_margin
 from trader_domain.risk_replay import DecisionContextV2
-from trader_domain.risk_reservations import ReservationInputError, ReservationSpec
+from trader_domain.risk_reservations import (
+    ReservationEvent,
+    ReservationInputError,
+    ReservationLedger,
+    ReservationSpec,
+    ReservationTransition,
+    apply_fill,
+    confirm_terminal,
+    mark_dispatched,
+    mark_unknown,
+    revoke,
+)
 from trader_domain.risk_verdict import ApprovedOrderIntent, VerdictDecision
 from trader_domain.venues import venue_of
+
+
+@dataclass(frozen=True, slots=True)
+class Dispatch:
+    """L0 mark_dispatched: fix the possible-send identity BEFORE a write; sends nothing."""
+
+    reservation_id: str
+    event: ReservationEvent
+
+
+@dataclass(frozen=True, slots=True)
+class Fill:
+    """L0 apply_fill: one unique native fill delta, never a reconciled book transfer."""
+
+    reservation_id: str
+    event: ReservationEvent
+
+
+@dataclass(frozen=True, slots=True)
+class Unknown:
+    """L0 mark_unknown: an unknown outcome keeps the whole reservation."""
+
+    reservation_id: str
+    event: ReservationEvent
+
+
+@dataclass(frozen=True, slots=True)
+class Terminal:
+    """L0 confirm_terminal: final cumulative units; zero releases, filled units stay."""
+
+    reservation_id: str
+    event: ReservationEvent
+
+
+@dataclass(frozen=True, slots=True)
+class Revoke:
+    """L0 revoke: tombstone one never-dispatched RESERVED approval at the owned time."""
+
+    reservation_id: str
+    now_utc_ns: int
+
+
+type LifecycleEvent = Dispatch | Fill | Unknown | Terminal | Revoke
+
+
+def lifecycle_transition(ledger: ReservationLedger, event: LifecycleEvent) -> ReservationTransition:
+    """Propose the one L0 transition an exact event names; no audit, clock or store.
+
+    Raises:
+        ValueError: the event is not one of the exact lifecycle types, or L0
+            refuses it (malformed, foreign, unknown identity, refused revoke).
+    """
+    if type(event) is Dispatch:
+        return mark_dispatched(ledger, event.reservation_id, event.event)
+    if type(event) is Fill:
+        return apply_fill(ledger, event.reservation_id, event.event)
+    if type(event) is Unknown:
+        return mark_unknown(ledger, event.reservation_id, event.event)
+    if type(event) is Terminal:
+        return confirm_terminal(ledger, event.reservation_id, event.event)
+    if type(event) is Revoke:
+        return revoke(ledger, event.reservation_id, event.now_utc_ns)
+    raise ReservationInputError("exact lifecycle event required")
 
 
 def _native_margin(spec: InstrumentRiskSpec, approval: ApprovedOrderIntent) -> Decimal:

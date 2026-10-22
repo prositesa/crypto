@@ -1,0 +1,79 @@
+{
+  "schema": "same-brain-precall-grounded-context-independent-design-peer-r11-v1",
+  "reviewer": "/root/r11_feasibility",
+  "proposal_sha256": "f81b640e8506d44ec3a5f406225548e6c40b0d3e54948da81f23636d3f7e1647",
+  "source_pins": {
+    "src\\trader_domain\\brain_outputs.py": "7cc1f81ee33602b6268bc1b43fb060251cc18bd11722d1ad241958601381f759",
+    "src\\trader_domain\\brain_pack.py": "134ce826b0d79f2e228fbdea227ab2bc8ecf7e926a7ce00bd02d2169c1690d92",
+    "src\\trader_domain\\brain_wire.py": "996df0a47399c0a5d9921ced838c172661e12e835eba8e0313afaa1854c7a70e",
+    "src\\trader_domain\\canonical_json.py": "821594563be4401daeb7af37aa4330a38fab4d652c40e8b0da1c28b4d3ac38e9",
+    ".cache\\ai-tools\\provider-subscription-audit-20261021\\grounded-transport-v1\\source\\src\\trader_harness\\providers\\grounding.py": "bb382cd398a6f7d32b4da8a34e6307f384b0753dfd897dc98d6efdca853feeb0",
+    ".cache\\ai-tools\\provider-subscription-audit-20261021\\provider-dispatch-v2\\source\\src\\trader_harness\\providers\\dispatch.py": "8fa028aa3d14f52f8e0d6819f1ea70a79216a60c5891b1e49b7edc5426d3d168"
+  },
+  "source_AST_anchors": {
+    "src\\trader_domain\\brain_outputs.py::_checked_call": {
+      "line": 1522,
+      "end_line": 1546,
+      "AST_sha256": "8c85aaaf1dc21570b445b8b34b19a6ed40ef7f94badce01644979ff36f40a137"
+    },
+    "src\\trader_domain\\brain_outputs.py::parse_output": {
+      "line": 1549,
+      "end_line": 1587,
+      "AST_sha256": "abf3cdc8282e60f59aecbce91630d4a00e0569790ae43468741b47081c7bb562"
+    },
+    "src\\trader_domain\\brain_outputs.py::GroundingPolicy": {
+      "line": 1324,
+      "end_line": 1340,
+      "AST_sha256": "af7a94518d5ec47478ced6b768b2499216894fc13f5dbf70b069f7b21b52e6cd"
+    },
+    "src\\trader_domain\\brain_pack.py::EvidencePack": {
+      "line": 590,
+      "end_line": 661,
+      "AST_sha256": "d546aedcf457e645e8d8108825e972fec3bc9b6150b80c4d66b54da60acfed14"
+    },
+    ".cache\\ai-tools\\provider-subscription-audit-20261021\\grounded-transport-v1\\source\\src\\trader_harness\\providers\\grounding.py::_request": {
+      "line": 55,
+      "end_line": 58,
+      "AST_sha256": "c78bd65ce62cfa361d10d7d60f5a8a5c849ec10037827800ef17790a017a0c63"
+    },
+    ".cache\\ai-tools\\provider-subscription-audit-20261021\\grounded-transport-v1\\source\\src\\trader_harness\\providers\\grounding.py::validate_transport_output": {
+      "line": 69,
+      "end_line": 148,
+      "AST_sha256": "0423198f096a0571ab0aecd9bf9a5a0e83e4205b03e39c78c2fe2fb53af49832"
+    }
+  },
+  "minimal_context_API": {
+    "existing": "trader_domain.brain_outputs._checked_call(request.output_schema_id, held_request, held_pack, symbol) returns actual OutputSchemaId before any parse/text/output work. It checks supported schema, DECISION purpose, market digest/ref, allowed role and explicit candidate membership/FORECAST prohibition.",
+    "small_wrapper_rule": "Accepted grounding.validate_transport_output additionally requires symbol is not None for ADVISOR/DECISION. Reuse _checked_call then add this explicit nonFORECAST-candidate condition, exact native mode/provider/policy checks and inherited GroundingPolicy Decimal constructor validation. No fabricated BrainCallResult/answer, parse_output dry-run, copied grounding arithmetic or new output schema is necessary.",
+    "scope": "Importing an existing private L0 consistency checker is an explicit pinned internal dependency. No existing source modification is required for this two-NEW-file scope; a later public API extraction would require a separately declared source delta."
+  },
+  "required_design_clauses": [
+    {
+      "id": "PC01-error-frame-lifetime",
+      "clause": "Prepared shell public methods must not be closures directly capturing private request/pack/policy. Use a private checker whose foreign/contract exceptions are caught and discarded; return only own closed status/code to an outer class method without private freevars. Before any fixed own raise clear self, any bound checker/method/local aliases, offered result, temporary owned snapshots and original exception. Raise outside except with no cause/context. Keep reusable private context alive only through the caller-held prepared object; do not erase or invalidate it on refusal.",
+      "test": "Walk every owned traceback frame and own error attributes/args/cause/context for raw canaries and private self/checker/pack/request references, then validate a genuine subsequent result with the same prepared object. Exclude caller frames/arbitrary Python introspection/immutable-memory erasure from the claim. Explicitly scope fixed-own contract errors rather than promising all asynchronous BaseException termination frames are secret-free."
+    },
+    {
+      "id": "PC02-hash-meaning",
+      "clause": "Expose three separate facts: existing pack.content_sha256()/pack_ref market identity; canonical_bytes(strict detached full supplied pack.model_dump(mode=python,warnings=error)) digest including SelfReview/sections; exact system_text/user_text UTF8 digests. A canonical request-model digest may additionally use existing canonical_json on strict known fields, labelled as such. It is not the actual encoded LinkFrame/wire/delivered bytes digest. Record selected provider/request/cycle/account/model/deadline and explicit mode/candidate/policy as local context identity, without a new B1 format or native-source claim.",
+      "test": "Same marketSHA with different valid SelfReview must change fullpack digest; prompt newline/UTF8 changes must change exact text digest; original/outbound mutation after prepare leaves private view stable. No claim model received supplied pack, nor that supplied user_text encoded it, follows from these hashes."
+    },
+    {
+      "id": "PC03-no-result-to-prepare",
+      "clause": "Preparation consumes only original typed request/pack and declared context. It must refuse schema/role/pack/purpose/candidate incompatibility before returning a context, without creating a fake result or parsing any answer. bound_provider is an explicit owner binding; do not invent a provider ID field/request-ID derivation beyond inherited B1/B2 semantics."
+    },
+    {
+      "id": "PC04-ownership-and-return-boundary",
+      "clause": "Return fresh known-field BrainCallRequest on every outbound_request call, and only a frozen primitive/hash inspection view. No original private Pydantic snapshots escape. validate_result delegates actual accepted validate_transport_output against private originals. Returned Parsed/Abstain semantics and bounded INTERNAL repair message remain unchanged and are not public-log-safe. No transport, retry/quota counting, READY/STRONG/quorum, B8 integration, native time/source or ENTRY authority is granted."
+    }
+  ],
+  "meaningful_fresh_controls": [
+    "Prepare genuine typed synthetic context, mutate original caller request/pack and every outbound copy during fake dispatch; correct original-context result remains parsed while retimed/account/model/request/role/candidate substitutions refuse against held context.",
+    "Monkeypatch parser/transport to fail if called during prepare; invalid schema/role/pack/PROBE/candidate contexts refuse through fixed error path. This tests preparation independently of model output validity.",
+    "Fresh mutant retaining caller alias, returning original outbound snapshot, omitting candidate requirement, collapsing fullpack into market digest, or retaining self/private checker in fixed-error frame should fail a direct public-oracle new test.",
+    "Only new module tests and required statics/x64ARM; accepted75/87/domain suites need no rerun absent a concrete new failure/change."
+  ],
+  "verdict": "CLEAR_BOUNDED_DESIGN_WITH_PC01_PC04_REQUIRED_BEFORE_IMPLEMENTATION_GRANT",
+  "implementation_or_runtime_or_actual_adoption_grant": false,
+  "tests_model_calls_product_imports_source_or_docs_edits_by_peer": false
+}

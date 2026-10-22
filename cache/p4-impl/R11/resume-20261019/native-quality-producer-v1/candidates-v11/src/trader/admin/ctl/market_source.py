@@ -1827,6 +1827,7 @@ _NQ_TYPES = (
     _ProducerInvocation,
     _ProducerSlot,
     _ProducerCompletion,
+    _NativeQualityUpdate, OwnedMarketController,
 )
 _NQ_ACCESS = tuple(
     (
@@ -2133,6 +2134,9 @@ _NQ_METHODS = tuple(
 _NQ_OPERATION_FIELDS = frozenset({"_owner", "_sink", "_slots", "_revision", "_active"})
 _NQ_OPERATION_NAMESPACE = tuple(vars(_SourceOperations).items())
 _NQ_OPERATION_CLASS = vars(_SourceOperations)
+_NQ_CONTROLLER_CLASS = vars(OwnedMarketController)
+_NQ_CONTROLLER_NAMESPACE = tuple(_NQ_CONTROLLER_CLASS.items())
+_NQ_CONTROLLER_DICT = vars(OwnedMarketController)["__dict__"]
 _NQ_OPERATION_DICT = vars(_SourceOperations)["__dict__"]
 _NQ_BEGIN = vars(_SourceOperations)["_begin"]
 _NQ_STAGE = vars(_SourceOperations)["_stage"]
@@ -2158,7 +2162,46 @@ def _nq_operation_data(operations: object) -> dict[str, Any] | None:
         or any(key not in raw for key in _NQ_OPERATION_FIELDS)
     ):
         return None
+    if (type(raw["_revision"]) is not int or raw["_revision"] < 0
+            or type(raw["_active"]) is not int or raw["_active"] < 0
+            or type(raw["_owner"]) is not VerdictPublisher or type(raw["_sink"]) is not BinanceMarketSource
+            or _nq_scope_slots(raw["_slots"]) is None):
+        return None
     return raw
+
+
+def _nq_root_context(source: "BinanceMarketSource", operations: _SourceOperations) -> tuple[object, Callable[[], bool]] | None:
+    if not _nq_controller_original():
+        return None
+    controller = _nq_values(source, BinanceMarketSource)["_controller"]
+    if type(controller) is not OwnedMarketController:
+        return None
+    raw = _NQ_CONTROLLER_DICT.__get__(controller, OwnedMarketController)
+    if (type(raw) is not dict or len(raw) != _NQ_ROOT_FIELD_COUNT
+            or any(type(key) is not str for key in raw)
+            or any(key not in raw for key in ("_repository", "_owner", "_operations"))):
+        return None
+    repository, registry = raw["_repository"], raw["_operations"]
+    if raw["_owner"] is not source or type(registry) is not frozenset or not any(item is operations for item in registry):
+        return None
+    get_storage = _NQ_CONTROLLER_DICT.__get__
+
+    def current() -> bool:
+        return bool(
+            _nq_controller_original() and get_storage(controller, OwnedMarketController) is raw
+            and len(raw) == _NQ_ROOT_FIELD_COUNT and all(type(key) is str for key in raw)
+            and all(key in raw for key in ("_repository", "_owner", "_operations"))
+            and raw["_owner"] is source and raw["_repository"] is repository
+            and raw["_operations"] is registry
+        )
+
+    return repository, current
+
+
+def _nq_controller_original() -> bool:
+    return len(_NQ_CONTROLLER_CLASS) == len(_NQ_CONTROLLER_NAMESPACE) and all(
+        _NQ_CONTROLLER_CLASS.get(name) is value for name, value in _NQ_CONTROLLER_NAMESPACE
+    )
 
 
 def _nq_scope_slots(value: object) -> dict[Any, Any] | None:
@@ -2257,13 +2300,20 @@ def _nq_current_predicate(
 def _nq_claimed_predicate(
     current: Callable[[], bool], invocation: _ProducerInvocation,
     slot: _ProducerSlot, completed: _ProducerCompletion | None, updates: object,
+    root_current: Callable[[], bool],
 ) -> Callable[[], bool]:
     cell, complete = _nq_readers(_ProducerSlot), _nq_readers(_ProducerCompletion)
     shape = _nq_descriptors(_ProducerCompletion)
+    update = updates[0] if type(updates) is tuple and len(updates) == 1 else None
+    original = _nq_values(update, _NativeQualityUpdate) if type(update) is _NativeQualityUpdate else None
+    update_fields = _nq_readers(_NativeQualityUpdate)
+    update_shape = _nq_descriptors(_NativeQualityUpdate)
 
     def claimed() -> bool:
         return bool(
-            completed is not None and current() and _nq_descriptors_current(shape)
+            completed is not None and current() and root_current() and _nq_descriptors_current(shape)
+            and original is not None and _nq_descriptors_current(update_shape)
+            and all(update_fields[name](update, _NativeQualityUpdate) is value for name, value in original.items())
             and cell["pending"](slot, _ProducerSlot) is completed
             and complete["invocation"](completed, _ProducerCompletion) is invocation
             and complete["updates"](completed, _ProducerCompletion) is updates
@@ -2325,6 +2375,7 @@ def _nq_abort_action(
     cell, put_cell = _nq_readers(_ProducerSlot), _nq_writers(_ProducerSlot)
     complete = _nq_readers(_ProducerCompletion)
     controller = _nq_values(source, BinanceMarketSource)["_controller"]
+    root_context = _nq_root_context(source, inv["operations"](invocation, _ProducerInvocation))
 
     def abort() -> None:
         if (
@@ -2341,6 +2392,8 @@ def _nq_abort_action(
                 and complete["invocation"](pending, _ProducerCompletion) is invocation
             ):
                 put_cell["pending"](slot, None)
+        if root_context is None or not root_context[1]():
+            return
         _NQ_CONTROLLER_CLOSE(
             controller,
             source,
@@ -2380,7 +2433,10 @@ type _NativeOperationLease = tuple[
     Callable[[], None],
     Callable[[], None],
     Callable[[], None],
+    object,
 ]
+_NQ_ROOT_FIELD_COUNT: Final = 3
+_NQ_L_REPOSITORY: Final = 6
 _NQ_L_CURRENT: Final = 0
 _NQ_L_CLAIMED: Final = 1
 _NQ_L_ABORT: Final = 2
@@ -2412,6 +2468,9 @@ def _nq_lease(
         or fields["callsite"] != "VerdictPublisher._produce_native_quality"
     ):
         return None
+    context = _nq_root_context(source, operations)
+    if context is None:
+        return None
     slots = _nq_scope_slots(raw["_slots"])
     if slots is None:
         return None
@@ -2426,11 +2485,12 @@ def _nq_lease(
     current = _nq_current_predicate(operations, raw, slots, invocation, slot, revision)
     return (
         current,
-        _nq_claimed_predicate(current, invocation, slot, completed, updates),
+        _nq_claimed_predicate(current, invocation, slot, completed, updates, context[1]),
         _nq_abort_action(source, raw, slots, invocation, slot),
         _nq_end_action(raw, slots, invocation, slot),
         _nq_discard_action(slot, completed),
         _nq_success_action(slot),
+        context[0],
     )
 
 

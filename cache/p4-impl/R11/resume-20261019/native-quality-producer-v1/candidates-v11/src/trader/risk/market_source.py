@@ -511,7 +511,7 @@ class OwnedMarketController:
             native_ready = _NQ_VALIDATE(owner, invocation, native_update)
             native_final = _native_completion_lease(owner, invocation, completed, delta.updates)
             native_ready = native_ready and native_final is not None
-            native_check = (lambda: False) if native_final is None else native_final[1]
+            native_check = (lambda: False) if native_lease is None else native_lease[1]
         ordinary = () if native_update is not None else delta.updates
         for patch in ordinary:
             owned = _copy_market_value(patch, type(patch))
@@ -544,16 +544,16 @@ class OwnedMarketController:
             expected_root.clock,
             _OwnedMarket(governing, rows, fences, native),
         )
-        repository = self._repository
+        repository = cast("MemoryRiskRepository", native_lease[6]) if native_lease is not None else self._repository
         if invocation.family is _SourceFamily.RISK_LISTING:
             operations._validate_risk_listing(invocation)  # noqa: SLF001 - final fixed native check outside lock
         with repository._publication:  # noqa: SLF001
             if (
                 native_ready
                 and repository._root is expected_root  # noqa: SLF001
-                and self._owner is owner
-                and any(item is operations for item in self._operations)
-                and (native_check() if native_update is not None else operations._valid(completed))  # noqa: SLF001 - legacy path only; native predicate is already fixed
+                and (native_check() if native_update is not None else (
+                    self._owner is owner and operations in self._operations
+                    and operations._valid(completed)))  # noqa: SLF001 - dynamic dispatch belongs to the unchanged legacy path only
             ):
                 repository._root = candidate  # noqa: SLF001
                 result = MarketSourcePublishStatus.PUBLISHED

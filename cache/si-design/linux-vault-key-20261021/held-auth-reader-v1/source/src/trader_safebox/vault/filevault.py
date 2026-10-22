@@ -210,11 +210,12 @@ def _open_authenticated_at(
         fd = _acquire("vault.tv1", _FILE_FLAGS, fds, dir_fd=parent_fd)
         primary = False
         reason, answer = _read_authenticated_fd(fd, uid, keys, namespace)
-        return reason, answer, fd
     except OSError as error:
         return _fs_reason(error, primary=primary), None, fd
     except Exception:  # noqa: BLE001 -- Original fixed storage refusal, without foreign detail.
         return "STORAGE", None, fd
+    else:
+        return reason, answer, fd
 
 
 def _perform(

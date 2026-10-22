@@ -1,0 +1,15 @@
+{
+  "status": "AUTHOR_FINITE_TEST_STYLE_INVERSE_WHOLE_MODULE_AST_EXACT",
+  "before_sha256": "842dcc496556acbf3732d7e729842ade1a31ebca203d721e2240e59c9a9a2a06",
+  "after_sha256": "713e401e45b9b6d432335b26f48413c2a562f76c644c9512b0599cafb437a28d",
+  "normalizations": [
+    "Flatten only AND-composite assert into same ordered independent assert atoms; failure short-circuits unchanged",
+    "os.replace(path,target) becomes the same stdlib Path.replace(target) in the single genuine rename fixture",
+    "Extract the exact existing try/finally into nested run_with_owned_cleanup; pytest.raises body becomes one call; inline recovers whole original body"
+  ],
+  "whole_module_AST_exact_after_only_declared_normalization": true,
+  "all_original_assertion_atoms_decorators_parameters_oracles_preserved": true,
+  "original_assert_nodes": 75,
+  "final_assert_nodes": 94,
+  "case_count_runtime_collection_or_product_imports": 0
+}

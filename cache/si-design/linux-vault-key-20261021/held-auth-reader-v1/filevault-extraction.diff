@@ -1,6 +1,6 @@
 --- baseline/src/trader_safebox/vault/filevault.py
 +++ candidate/src/trader_safebox/vault/filevault.py
-@@ -157,7 +157,67 @@
+@@ -157,7 +157,68 @@
      return fd
  
  
@@ -58,18 +58,19 @@
 +        fd = _acquire("vault.tv1", _FILE_FLAGS, fds, dir_fd=parent_fd)
 +        primary = False
 +        reason, answer = _read_authenticated_fd(fd, uid, keys, namespace)
-+        return reason, answer, fd
 +    except OSError as error:
 +        return _fs_reason(error, primary=primary), None, fd
 +    except Exception:  # noqa: BLE001 -- Original fixed storage refusal, without foreign detail.
 +        return "STORAGE", None, fd
++    else:
++        return reason, answer, fd
 +
 +
 +def _perform(
      parts: tuple[str, ...],
      uid: int,
      keys: tuple[Subkeys, ...] | None,
-@@ -173,32 +233,12 @@
+@@ -173,32 +234,12 @@
              parent = _acquire(part, _DIR_FLAGS, fds, dir_fd=parent)
              if not _directory_ok(_fstat(parent), uid, final=position == len(parts) - 1):
                  return "PERMISSIONS", None

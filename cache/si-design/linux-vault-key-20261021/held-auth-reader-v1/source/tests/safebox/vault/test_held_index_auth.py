@@ -115,7 +115,8 @@ def test_open_authenticates_the_actual_retained_descriptor_without_closing_it(he
     original = (held.directory / "vault.tv1").stat()
     reason, opened, fd = held.open()
     assert reason == "UNAVAILABLE"  # Original success reason is not an authorization token.
-    assert opened is not None and fd is not None
+    assert opened is not None
+    assert fd is not None
     assert held.owned == [fd]
     assert opened[0].generation == 7
     assert opened[1].namespace == NAMESPACE
@@ -143,7 +144,8 @@ def test_borrowed_read_neither_registers_closes_seeks_nor_reopens(
     monkeypatch.setattr(reader, "_open", forbidden)
     monkeypatch.setattr(reader, "_close", forbidden)
     reason, opened = reader._read_authenticated_fd(fd, UID, held.keys, NAMESPACE)
-    assert opened is not None and reason == "UNAVAILABLE"
+    assert opened is not None
+    assert reason == "UNAVAILABLE"
     assert opened[0].generation == 7
     assert held.owned == owned
     assert called == []
@@ -163,7 +165,8 @@ def test_relative_open_retains_the_original_parent_after_ancestor_rename(held: H
     replacement.write_bytes(frame(held.key, 8))
     replacement.chmod(0o600)
     _, opened, fd = held.open()
-    assert opened is not None and fd is not None
+    assert opened is not None
+    assert fd is not None
     assert opened[0].generation == 7
     assert assert_open(fd).st_ino == (renamed / "vault.tv1").stat().st_ino
     assert assert_open(fd).st_ino != replacement.stat().st_ino
@@ -189,12 +192,13 @@ def test_post_snapshot_primary_rename_may_return_historical_same_fd_facts(
         path = held.directory / "new-primary"
         path.write_bytes(frame(held.key, 8))
         path.chmod(0o600)
-        os.replace(path, held.directory / "vault.tv1")
+        path.replace(held.directory / "vault.tv1")
         return authenticate(data, keys, namespace)
 
     monkeypatch.setattr(reader, "_authenticate", replace_then_authenticate)
     _, opened, fd = held.open()
-    assert opened is not None and fd is not None
+    assert opened is not None
+    assert fd is not None
     assert seen == [held.data]
     assert opened[0].generation == 7
     assert assert_open(fd).st_ino != (held.directory / "vault.tv1").stat().st_ino
@@ -227,7 +231,8 @@ def test_short_reads_join_once_for_original_authentication(
     monkeypatch.setattr(reader, "_read", short)
     monkeypatch.setattr(reader, "_authenticate", checked)
     _, opened, fd = held.open()
-    assert opened is not None and fd is not None
+    assert opened is not None
+    assert fd is not None
     assert opened[0].generation == 7
     assert len(requests) > 2
     assert max(requests) == MAX_FILE_BYTES + 1
@@ -267,7 +272,9 @@ def test_bounds_and_snapshot_refusals_precede_authentication_and_keep_owned_fd(
     monkeypatch.setattr(reader, "_read", altered)
     monkeypatch.setattr(reader, "_authenticate", forbidden)
     reason, opened, fd = held.open()
-    assert reason == "CORRUPT" and opened is None and fd is not None
+    assert reason == "CORRUPT"
+    assert opened is None
+    assert fd is not None
     assert held.owned == [fd]
     assert_open(fd)
     assert authenticated == []
@@ -310,7 +317,9 @@ def test_original_framing_key_auth_namespace_precedence_retains_the_same_fd(
         keys = None
     (held.directory / "vault.tv1").write_bytes(data)
     actual, opened, fd = held.open(keys=keys, namespace=namespace)
-    assert actual == reason and opened is None and fd is not None
+    assert actual == reason
+    assert opened is None
+    assert fd is not None
     assert held.owned == [fd]
     assert_open(fd)
     assert os.pread(fd, len(data) + 1, 0) == data
@@ -343,12 +352,15 @@ def test_primary_open_metadata_and_absence_keep_exact_owned_fd_status(
     expected = (
         "ABSENT" if case == "absent" else "STORAGE" if case == "bad-parent" else "PERMISSIONS"
     )
-    assert reason == expected and opened is None
+    assert reason == expected
+    assert opened is None
     if case in {"fifo", "directory", "wrong-uid"}:
-        assert fd is not None and held.owned == [fd]
+        assert fd is not None
+        assert held.owned == [fd]
         os.fstat(fd)
     else:
-        assert fd is None and held.owned == []
+        assert fd is None
+        assert held.owned == []
     assert os.fstat(held.parent).st_ino == held.directory.stat().st_ino
 
 
@@ -363,7 +375,9 @@ def test_after_open_enoent_is_not_absent_and_fd_cleanup_remains_callers(
 
     monkeypatch.setattr(reader, "_read", fail)
     actual, opened, fd = held.open()
-    assert actual == reason and opened is None and fd is not None
+    assert actual == reason
+    assert opened is None
+    assert fd is not None
     assert held.owned == [fd]
     assert_open(fd)
     assert reader._close_once(held.owned, unwinding=False) is False
@@ -396,7 +410,9 @@ def test_registration_failure_closes_unregistered_fd_once_without_closing_parent
         assert caught.value is original
     else:
         assert held.open(fds=offered) == ("STORAGE", None, None)
-    assert len(closed) == 1 and offered == [] and held.owned == []
+    assert len(closed) == 1
+    assert offered == []
+    assert held.owned == []
     with pytest.raises(OSError, match=rf"\[Errno {errno.EBADF}\]"):
         os.fstat(closed[0])
     assert os.fstat(held.parent).st_ino == held.directory.stat().st_ino
@@ -418,13 +434,18 @@ def test_active_read_control_survives_caller_cleanup_with_a_distinct_control(
 
     monkeypatch.setattr(reader, "_read", read)
     monkeypatch.setattr(reader, "_close", close)
-    with pytest.raises(KeyboardInterrupt) as caught:
+
+    def run_with_owned_cleanup() -> None:
         try:
             held.open()
         finally:
             reader._close_once(held.owned, unwinding=True)
+
+    with pytest.raises(KeyboardInterrupt) as caught:
+        run_with_owned_cleanup()
     assert caught.value is original
-    assert len(closed) == 1 and held.owned == []
+    assert len(closed) == 1
+    assert held.owned == []
     with pytest.raises(OSError, match=rf"\[Errno {errno.EBADF}\]"):
         os.fstat(closed[0])
     assert os.fstat(held.parent).st_ino == held.directory.stat().st_ino
@@ -461,7 +482,8 @@ def test_public_reader_still_closes_all_retained_descriptors_once(
     )
     assert answer[0].generation == 7
     assert len(returned) == 1
-    assert closed.count(returned[0]) == 1 and len(set(closed)) == len(closed)
+    assert closed.count(returned[0]) == 1
+    assert len(set(closed)) == len(closed)
     with pytest.raises(OSError, match=rf"\[Errno {errno.EBADF}\]"):
         os.fstat(returned[0])
     assert_open(held.borrow())
@@ -485,6 +507,7 @@ def test_handler_failure_is_not_reclassified_by_a_second_perform_handler(
         reader.read_index(
             str(held.directory), (held.key,), expected_uid=UID, expected_namespace=NAMESPACE
         )
-    assert caught.value.__context__ is None and caught.value.__cause__ is None
+    assert caught.value.__context__ is None
+    assert caught.value.__cause__ is None
     assert set(Path("/proc/self/fd").iterdir()) == before
     assert os.fstat(held.parent).st_ino == held.directory.stat().st_ino

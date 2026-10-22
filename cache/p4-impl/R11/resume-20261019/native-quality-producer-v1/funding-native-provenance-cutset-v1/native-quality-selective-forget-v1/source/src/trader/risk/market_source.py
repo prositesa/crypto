@@ -381,6 +381,7 @@ class OwnedMarketController:
         *,
         native_history_block: bool = False,
         native_forget: _ProducerInvocation | None = None,
+        native_forget_abort: _ProducerInvocation | None = None,
     ) -> "_Root":
         from trader.risk.memory_store import _Root  # noqa: PLC0415 - same-root type cycle
 
@@ -443,10 +444,16 @@ class OwnedMarketController:
             # still gets a new governing identity and Root, including ABA.
             native = market.native_quality
             if native_history_block and native is not None:
-                pending = None
-                if native_forget is not None and native.continuation is not None:
-                    pending = (native_forget, native.continuation)
-                native = _NativeQualityState(native.last_winner, None, pending)
+                if native_forget_abort is not None:
+                    pending = native.pending_forget
+                    # An obsolete control cannot erase a newer accepted history.
+                    if type(pending) is tuple and pending[0] is native_forget_abort:
+                        native = _NativeQualityState(native.last_winner, None)
+                else:
+                    pending = None
+                    if native_forget is not None and native.continuation is not None:
+                        pending = (native_forget, native.continuation)
+                    native = _NativeQualityState(native.last_winner, None, pending)
             closed = _OwnedMarket(object(), rows, fences, native)
             result = _Root(
                 latest.head,

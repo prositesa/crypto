@@ -12,8 +12,8 @@ the subject ``global``, the global aggregate, and then each symbol again with th
 (its floor, its codes, its entry gate).
 
 Owner document: MARKET_INTELLIGENCE.md section 11 (MI-Q01 to MI-Q09 and rules MD-01 to MD-54);
-    master-prompt.md M§55 (stale market data, invalid price, missing order book and abnormal
-    latency mean no trade) and M§66 (never assume what happened while disconnected); the Phase 3
+    master-prompt.md Mآ§55 (stale market data, invalid price, missing order book and abnormal
+    latency mean no trade) and Mآ§66 (never assume what happened while disconnected); the Phase 3
     design of 2026-10-10 (decisions D9 to D18, task T13 and the user's amendment of the same day).
 Filled in: Phase 3 (AR-P-03), READ SIDE ONLY.
 
@@ -368,6 +368,7 @@ class VerdictPublisher:
 
     def forget(self, symbols: Iterable[str]) -> None:
         """Drop what is remembered about symbols that left the universe."""
+        native_reader = _READ_NATIVE_QUALITY_OPERATIONS
         source_operation = self._source_operations._begin(  # noqa: SLF001 - fixed native producer/controller private protocol
             _SourceFamily.QUALITY,
             ("PASS",),
@@ -383,7 +384,7 @@ class VerdictPublisher:
             # Only after all original local work succeeded. The bound lease is
             # the witness for the retained dispatch pointer, never current aliases.
             try:
-                native = _READ_NATIVE_QUALITY_OPERATIONS()
+                native = native_reader()
             except NativeQualityUnavailableError:
                 native = None
             if (

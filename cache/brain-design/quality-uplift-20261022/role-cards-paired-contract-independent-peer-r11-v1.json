@@ -1,0 +1,76 @@
+{
+  "schema": "same-brain-quality-rolecards-paired-contract-independent-peer-v1",
+  "reviewer": "/root/r11_feasibility",
+  "status": "TWO_NARROW_REVISIONS_REQUESTED_NO_ACTUAL_SOURCE_OR_PERFORMANCE_CLAIM",
+  "candidate_sha256": "4eaeaaec86af1c6d818dc8507b58377ab0f778dd84314fc6e81487f4d64ac39a",
+  "paired_contract_sha256": "749efcf5ba53755feb8f799eb93fe50bd6a6a02d49c26717e746dbaa7060cd3e",
+  "source_pins": {
+    "src/trader_domain/brain_outputs.py": "7cc1f81ee33602b6268bc1b43fb060251cc18bd11722d1ad241958601381f759",
+    "src/trader_domain/brain_pack.py": "134ce826b0d79f2e228fbdea227ab2bc8ecf7e926a7ce00bd02d2169c1690d92",
+    "src/trader_domain/brain_ensemble.py": "9585dc10f8bae94ede799378556a6fb9f312d1b2a086252701cd00071b1279f5",
+    "src/trader_domain/brain_catalog.py": "273b91b394ffa7c51a1e20dba53894f9287736d727092e170ff2058a8522c33b"
+  },
+  "verified": [
+    "Six role cards+common recomputed exact hashes/bytes, each combined<=4KiB. Existing DecisionV1 data_used/decisive_factors Factor.ref/rationale/advisors/SelfCritique and AdvisorV1 Claim.ref/supporting/contradicting names match actual schemas; Forecast schema has its own per-symbol rationale/data_used.",
+    "FINAL explicitly separates entry-vs-NO_TRADE and neutral NO_TRADE fields; no forced positive edge or invented plan. Structured Risk opinions remain distinct from independent deterministic Risk Engine. No new hard ceiling, confidence threshold, veto waiver or execution permission.",
+    "BULL/BEAR avoid artificial disagreement and vendor prestige; missing facts stay missing. Fenced data/instructions and no tools/actions boundaries remain explicit. Prompt semantics are requests, not proof of semantic/economic quality.",
+    "Contract retains paired eligible cases, label chronology, bad outcomes/NO_TRADE/ABSTAIN/provider failures, calibration, net costs, uncertainty and historical-model-memory leakage limitations. No completed benchmark/model call/capability claim.",
+    "STRONG is correctly labelled missing from current catalog, not inferred from provider name/readiness. Existing mandatory roles/family separation/local restrictions and quorum must remain enforced in code. Card set covers6 roles only; a later integrator must not silently delete any separately configured PORTFOLIO role."
+  ],
+  "findings": [
+    {
+      "id": "QP01",
+      "severity": "required prompt clarification",
+      "artifact": "role_cards.BEAR",
+      "problem": "Identify the bull decisive assumption is unconditional although first advisor round may not contain any Bull answer. This can encourage attribution of an inference to an unseen peer.",
+      "proposed_fixed_clause": "If no bull answer is visible in this round, label a plausible long-case assumption as your own inference; never attribute it to an unseen answer. Use only actually supplied prior-round opinions."
+    },
+    {
+      "id": "QP02",
+      "severity": "required evaluation provenance binding",
+      "artifact": "paired-prompt-evaluation-contract.record_fields/comparison_controls",
+      "source": "brain_pack.py _CONTENT_FIELDS and _content_bytes intentionally omit sections and self_review from pack_sha256.",
+      "problem": "The contract correctly asks identical self-review/context but its pack hash alone does not bind those role-visible values. A comparison can silently vary self-review/sections while retaining equal pack_sha256.",
+      "proposed_fixed_clause": "Record a hash of the exact final role-visible request payload bytes, including visible section membership, SelfReview, prior-round answers and project context, alongside the common pack_sha256; baseline and candidate must match all allowed input bytes except the registered role-card variant. This is an offline evidence-contract field, not an unreviewed change to existing product wire schemas."
+    }
+  ],
+  "optional_clarifications": [
+    "Common ref wording can say use data_used and the citation fields present in your supplied schema; do not add Claim/Factor fields to a Forecast output.",
+    "Missing required role opinions are unavailability, not consent; never invent them. Runtime retains the existing quorum/NO_DECISION rules rather than asking a model for a new unsupported output field.",
+    "Required plan prices may be grounded derivations/inferences from cited data; do not imply every recommendation must be a verbatim observed pack number. Current common observation/inference distinction mostly addresses this."
+  ],
+  "combined_texts": {
+    "FORECASTER": {
+      "separator": "\n\n",
+      "bytes": 1632,
+      "sha256": "7d66d4c49e666cadc745706e9354159c2f0a141e7bf5c0a21d969b1c3d0283f5"
+    },
+    "BULL": {
+      "separator": "\n\n",
+      "bytes": 1633,
+      "sha256": "fc79ccdd8803c8eab28d6715e2cdc8776646736892932ea687518c8c8e65c389"
+    },
+    "BEAR": {
+      "separator": "\n\n",
+      "bytes": 1598,
+      "sha256": "0bb8b5c2501cd93865c2e7f48cef8eadc4458430c98e053a22ad61238d3f752e"
+    },
+    "RISK": {
+      "separator": "\n\n",
+      "bytes": 1844,
+      "sha256": "e8f34abd06a91f70c3c32b21e7669bc4f5d68427feb7dbb371f71016e8d2ca57"
+    },
+    "FINAL": {
+      "separator": "\n\n",
+      "bytes": 2322,
+      "sha256": "670cb199e8e08d30eba2560a1b2be4a37f22fdb908fa466985b088e5011a0b3a"
+    },
+    "SCREENER": {
+      "separator": "\n\n",
+      "bytes": 1540,
+      "sha256": "20c880376175be3c133098c08bcc44fe3ab91851457bca74c9fdb0740a7007ca"
+    }
+  },
+  "tests_or_modelcalls_or_actual_source_docs_memory_actions": false,
+  "review_limit": "Prose/contract read only. No implementation-mirror tests, old runtime rerun, new schema field, charter change or performance claim. Whole guard terminal audit remains independent priority."
+}

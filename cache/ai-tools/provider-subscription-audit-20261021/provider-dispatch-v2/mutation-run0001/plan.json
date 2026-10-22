@@ -1,0 +1,42 @@
+{
+  "baseline_tests": [
+    "test_foreign_type_hash_never_runs_before_native_rejection[bindings]",
+    "test_foreign_type_hash_never_runs_before_native_rejection[chains]",
+    "test_foreign_type_hash_never_runs_before_native_rejection[requests]",
+    "test_foreign_type_hash_never_runs_before_native_rejection[states]"
+  ],
+  "mutants": [
+    {
+      "id": "MAPPING-states",
+      "before": "return type(value) is dict or type(value) is MappingProxyType",
+      "after": "return type(value) in {dict, MappingProxyType}",
+      "tests": [
+        "test_foreign_type_hash_never_runs_before_native_rejection[states]"
+      ]
+    },
+    {
+      "id": "MAPPING-chains",
+      "before": "return type(value) is dict or type(value) is MappingProxyType",
+      "after": "return type(value) in {dict, MappingProxyType}",
+      "tests": [
+        "test_foreign_type_hash_never_runs_before_native_rejection[chains]"
+      ]
+    },
+    {
+      "id": "MAPPING-bindings",
+      "before": "return type(value) is dict or type(value) is MappingProxyType",
+      "after": "return type(value) in {dict, MappingProxyType}",
+      "tests": [
+        "test_foreign_type_hash_never_runs_before_native_rejection[bindings]"
+      ]
+    },
+    {
+      "id": "MAPPING-requests",
+      "before": "return type(value) is dict or type(value) is MappingProxyType",
+      "after": "return type(value) in {dict, MappingProxyType}",
+      "tests": [
+        "test_foreign_type_hash_never_runs_before_native_rejection[requests]"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,50 @@
+SOURCE_PROOF {"path": "/tmp/MAPPING-bindings/src/trader_harness/providers/dispatch.py", "sha256": "b39e84aad01f3c54fb277daaee1e84f7b7ea72291206b2f8e3cbd778ba613503"}
+F                                                                        [100%]
+=================================== FAILURES ===================================
+_____ test_foreign_type_hash_never_runs_before_native_rejection[bindings] ______
+
+placement = 'bindings'
+
+    @pytest.mark.parametrize("placement", ["states", "chains", "bindings", "requests"])
+    def test_foreign_type_hash_never_runs_before_native_rejection(placement: str) -> None:
+        effects: list[str] = []
+    
+        class HashMeta(type):
+            def __hash__(cls) -> int:
+                effects.append("foreign-type-hash")
+                return type.__hash__(cls)
+    
+        class Foreign(metaclass=HashMeta):
+            pass
+    
+        foreign = Foreign()
+        fake = Fake()
+        routing = RoleRouting()
+        states: Mapping[ProviderId, SeatState] = {fake.provider: SeatState(ready=True)}
+        bindings: Mapping[ProviderId, ProviderAdapter] = {fake.provider: fake}
+        requests: Mapping[ProviderId, BrainCallRequest] = {fake.provider: request()}
+        if placement == "states":
+            states = cast("Mapping[ProviderId, SeatState]", foreign)
+        elif placement == "chains":
+            object.__setattr__(routing, "chains", foreign)
+        elif placement == "bindings":
+            bindings = cast("Mapping[ProviderId, ProviderAdapter]", foreign)
+        else:
+            requests = cast("Mapping[ProviderId, BrainCallRequest]", foreign)
+        assert effects == []
+        private_refusal(
+            lambda: dispatch_role_once(
+                Role.FORECASTER, routing, states, bindings, requests, now_utc_ns=NOW
+            ),
+            "INPUT",
+        )
+>       assert effects == []
+E       AssertionError: assert ['foreign-type-hash'] == []
+E         
+E         Left contains one more item: 'foreign-type-hash'
+E         Use -v to get more diff
+
+tests/test_provider_dispatch.py:630: AssertionError
+=========================== short test summary info ============================
+FAILED ../../control::test_foreign_type_hash_never_runs_before_native_rejection[bindings]
+1 failed in 0.68s

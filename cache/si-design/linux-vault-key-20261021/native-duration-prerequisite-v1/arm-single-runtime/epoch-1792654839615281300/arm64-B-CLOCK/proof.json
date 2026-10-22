@@ -1,0 +1,120 @@
+{
+  "HOME": "/home/tester",
+  "LANG": "C.UTF-8",
+  "LC_ALL": "C.UTF-8",
+  "PROJECT_ROOT": "/tmp/source",
+  "PYTHONUTF8": "1",
+  "TZ": "UTC",
+  "all_selected_passed_no_skips_errors": true,
+  "architecture": "arm64",
+  "cohort": "CLOCK",
+  "collected_unique_nodeids": [
+    "tests/architecture/test_tripwires.py::test_no_host_clock_read_outside_the_clock_module"
+  ],
+  "collection_errors": [],
+  "deselected": [],
+  "gid": 1000,
+  "hypothesis_database": null,
+  "hypothesis_derandomized": true,
+  "hypothesis_max_examples": 500,
+  "hypothesis_profile": "gate",
+  "item_markers": {
+    "tests/architecture/test_tripwires.py::test_no_host_clock_read_outside_the_clock_module": [
+      "architecture"
+    ]
+  },
+  "junit_raw_sha256": "3378444bb844d6cef26b1b0de786a56d202b1c322b5b6aa970e53b00854b3fc4",
+  "leg": "B",
+  "locale": "LC_CTYPE=C.UTF-8;LC_NUMERIC=C;LC_TIME=C;LC_COLLATE=C;LC_MONETARY=C;LC_MESSAGES=C;LC_PAPER=C;LC_NAME=C;LC_ADDRESS=C;LC_TELEPHONE=C;LC_MEASUREMENT=C;LC_IDENTIFICATION=C",
+  "machine": "aarch64",
+  "mountinfo_relevant": [
+    "568 336 0:84 / / ro,relatime - overlay overlay rw,lowerdir=/var/lib/desktop-containerd/daemon/io.containerd.snapshotter.v1.overlayfs/snapshots/5297/fs:/var/lib/desktop-containerd/daemon/io.containerd.snapshotter.v1.overlayfs/snapshots/1121/fs:/var/lib/desktop-containerd/daemon/io.containerd.snapshotter.v1.overlayfs/snapshots/1120/fs:/var/lib/desktop-containerd/daemon/io.containerd.snapshotter.v1.overlayfs/snapshots/1119/fs:/var/lib/desktop-containerd/daemon/io.containerd.snapshotter.v1.overlayfs/snapshots/1118/fs:/var/lib/desktop-containerd/daemon/io.containerd.snapshotter.v1.overlayfs/snapshots/1117/fs:/var/lib/desktop-containerd/daemon/io.containerd.snapshotter.v1.overlayfs/snapshots/4/fs:/var/lib/desktop-containerd/daemon/io.containerd.snapshotter.v1.overlayfs/snapshots/3/fs:/var/lib/desktop-containerd/daemon/io.containerd.snapshotter.v1.overlayfs/snapshots/2/fs:/var/lib/desktop-containerd/daemon/io.containerd.snapshotter.v1.overlayfs/snapshots/1/fs,upperdir=/var/lib/desktop-containerd/daemon/io.containerd.snapshotter.v1.overlayfs/snapshots/5298/fs,workdir=/var/lib/desktop-containerd/daemon/io.containerd.snapshotter.v1.overlayfs/snapshots/5298/work",
+    "577 568 0:67 /Users/NSDAA/CRYPTO/.cache/si-design/linux-vault-key-20261021/native-duration-prerequisite-v1/arm-single-runtime/epoch-1792654839615281300/control /control ro,noatime - 9p C:\\134 rw,aname=drvfs;path=C:\\;uid=0;gid=0;metadata;symlinkroot=/mnt/host/,cache=5,access=client,msize=65536,trans=fd,rfd=5,wfd=5",
+    "578 568 0:67 /Users/NSDAA/CRYPTO/.cache/si-design/linux-vault-key-20261021/native-duration-prerequisite-v1/runtime-source /prototype ro,noatime - 9p C:\\134 rw,aname=drvfs;path=C:\\;uid=0;gid=0;metadata;symlinkroot=/mnt/host/,cache=5,access=client,msize=65536,trans=fd,rfd=5,wfd=5",
+    "579 568 0:110 / /tmp rw,nosuid,nodev,relatime - tmpfs tmpfs rw,size=524288k"
+  ],
+  "network_interfaces": [
+    "lo"
+  ],
+  "observed_cases_by_module": {
+    "tests/architecture/test_tripwires.py": 1
+  },
+  "observed_families": [
+    "tests/architecture/test_tripwires.py::test_no_host_clock_read_outside_the_clock_module"
+  ],
+  "old37_clock_cases_executed": false,
+  "original_conftest_loaded_without_stub": true,
+  "original_conftest_sha256": "a7b7a5db4160da44cd671c712ba77508f0726dfc67760fc85f4c3f437a8ac55f",
+  "private_generated_paths": [
+    ".pytest_cache/.gitignore",
+    ".pytest_cache/CACHEDIR.TAG",
+    ".pytest_cache/README.md",
+    ".pytest_cache/v/cache/nodeids"
+  ],
+  "property_examples_claimed": false,
+  "pytest_argument_list_after_original_config": [
+    "-ra",
+    "--strict-markers",
+    "--strict-config",
+    "--import-mode=importlib",
+    "-m",
+    "not probes and not soak",
+    "--rootdir=/tmp/source",
+    "-c",
+    "/tmp/source/pyproject.toml",
+    "-vv",
+    "--tb=short",
+    "--junitxml=/tmp/report.xml",
+    "tests/architecture/test_tripwires.py::test_no_host_clock_read_outside_the_clock_module"
+  ],
+  "pytest_config": {
+    "configured_addopts": [
+      "-ra",
+      "--strict-markers",
+      "--strict-config",
+      "--import-mode=importlib",
+      "-m",
+      "not probes and not soak"
+    ],
+    "inipath": "/tmp/source/pyproject.toml",
+    "rootpath": "/tmp/source"
+  },
+  "pytest_exit": 0,
+  "python": "3.14.8 (main, Oct  6 2026, 02:02:59) [GCC 14.2.0]",
+  "reports": [
+    {
+      "longrepr": null,
+      "nodeid": "tests/architecture/test_tripwires.py::test_no_host_clock_read_outside_the_clock_module",
+      "outcome": "passed",
+      "when": "setup"
+    },
+    {
+      "longrepr": null,
+      "nodeid": "tests/architecture/test_tripwires.py::test_no_host_clock_read_outside_the_clock_module",
+      "outcome": "passed",
+      "when": "call"
+    },
+    {
+      "longrepr": null,
+      "nodeid": "tests/architecture/test_tripwires.py::test_no_host_clock_read_outside_the_clock_module",
+      "outcome": "passed",
+      "when": "teardown"
+    }
+  ],
+  "requested_pytest_command_before_pytest": [
+    "--rootdir=/tmp/source",
+    "-c",
+    "/tmp/source/pyproject.toml",
+    "-vv",
+    "--tb=short",
+    "--junitxml=/tmp/report.xml",
+    "tests/architecture/test_tripwires.py::test_no_host_clock_read_outside_the_clock_module"
+  ],
+  "security_status": {
+    "CapEff": "0000000000000000",
+    "NoNewPrivs": "1"
+  },
+  "source981_before_after_exact": true,
+  "uid": 1000,
+  "utf8_mode": 1
+}

@@ -1,0 +1,38 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+QUALITY-OVERLAY-ORIGIN {"exit": 0, "stdout": "{\"trader.risk.market_source\": \"/work/src/trader/risk/market_source.py\", \"trader.admin.ctl.market_source\": \"/work/src/trader/admin/ctl/market_source.py\", \"trader_domain.quality_publication\": \"/work/src/trader_domain/quality_publication.py\"}\n", "stderr": ""}
+QUALITY-PYTEST-COMMAND ["/opt/venv/bin/python", "-m", "pytest", "-p", "scripts.linux_gate", "--linux-gate-report", "/scratch/report-quality-final20.json", "--basetemp=/scratch/basetemp", "-o", "verbosity_assertions=2", "-o", "faulthandler_timeout=30", "-vv", "-s", "--tb=line", "tests/unit/ctl/test_native_quality_producer.py::test_late_original_metadata_change_is_refused_by_the_initial_cas_predicate"]
+============================= test session starts ==============================
+platform linux -- Python 3.14.8, pytest-9.1.1, pluggy-1.6.0 -- /opt/venv/bin/python
+cachedir: .pytest_cache
+hypothesis profile 'dev' -> deadline=None, suppress_health_check=(HealthCheck.too_slow,)
+rootdir: /work
+configfile: pyproject.toml
+plugins: cov-7.1.0, hypothesis-6.168.5, anyio-4.15.1
+collecting ... collected 20 items
+
+tests/unit/ctl/test_native_quality_producer.py::test_late_original_metadata_change_is_refused_by_the_initial_cas_predicate[slot-map] PASSED
+tests/unit/ctl/test_native_quality_producer.py::test_late_original_metadata_change_is_refused_by_the_initial_cas_predicate[revision] PASSED
+tests/unit/ctl/test_native_quality_producer.py::test_late_original_metadata_change_is_refused_by_the_initial_cas_predicate[key] PASSED
+tests/unit/ctl/test_native_quality_producer.py::test_late_original_metadata_change_is_refused_by_the_initial_cas_predicate[family] PASSED
+tests/unit/ctl/test_native_quality_producer.py::test_late_original_metadata_change_is_refused_by_the_initial_cas_predicate[callsite] PASSED
+tests/unit/ctl/test_native_quality_producer.py::test_late_original_metadata_change_is_refused_by_the_initial_cas_predicate[expected-root] PASSED
+tests/unit/ctl/test_native_quality_producer.py::test_late_original_metadata_change_is_refused_by_the_initial_cas_predicate[completion-updates] PASSED
+tests/unit/ctl/test_native_quality_producer.py::test_late_original_metadata_change_is_refused_by_the_initial_cas_predicate[operations-storage] PASSED
+tests/unit/ctl/test_native_quality_producer.py::test_late_original_metadata_change_is_refused_by_the_initial_cas_predicate[controller-storage] PASSED
+tests/unit/ctl/test_native_quality_producer.py::test_late_original_metadata_change_is_refused_by_the_initial_cas_predicate[controller-registry] PASSED
+tests/unit/ctl/test_native_quality_producer.py::test_late_original_metadata_change_is_refused_by_the_initial_cas_predicate[repository-storage] PASSED
+tests/unit/ctl/test_native_quality_producer.py::test_late_original_metadata_change_is_refused_by_the_initial_cas_predicate[completion-descriptor] PASSED
+tests/unit/ctl/test_native_quality_producer.py::test_late_original_metadata_change_is_refused_by_the_initial_cas_predicate[invocation-descriptor] PASSED
+tests/unit/ctl/test_native_quality_producer.py::test_late_original_metadata_change_is_refused_by_the_initial_cas_predicate[slot-descriptor] PASSED
+tests/unit/ctl/test_native_quality_producer.py::test_late_original_metadata_change_is_refused_by_the_initial_cas_predicate[controller-descriptor] PASSED
+tests/unit/ctl/test_native_quality_producer.py::test_late_original_metadata_change_is_refused_by_the_initial_cas_predicate[repository-descriptor] PASSED
+tests/unit/ctl/test_native_quality_producer.py::test_late_original_metadata_change_is_refused_by_the_initial_cas_predicate[source-storage] PASSED
+tests/unit/ctl/test_native_quality_producer.py::test_late_original_metadata_change_is_refused_by_the_initial_cas_predicate[source-controller] PASSED
+tests/unit/ctl/test_native_quality_producer.py::test_late_original_metadata_change_is_refused_by_the_initial_cas_predicate[source-hub] PASSED
+tests/unit/ctl/test_native_quality_producer.py::test_late_original_metadata_change_is_refused_by_the_initial_cas_predicate[source-bundle] PASSED
+
+============================== 20 passed in 7.40s ==============================
+QUALITY-FINAL20-RESULT {"receipt": {"schema": "native-quality-producer-cache-normal-linux-final20-source20-test24", "freeze_sha256": "eb5ef382bbba60dbc639538bab30dbd0101e72e416a7c0c75fc66764e57b1dd6", "bundle_sha256": "f19ca78a34276e74da4c98de9bbbc258f404a8be88c2c450b9f98590d6d1225e", "expected_cases": 20, "source_stable": {"work_overlay971_exact_after": true, "readonly_source969_exact_after": true, "hash_only_ignored_extra_stable": true, "candidate7_exact_after": true}, "normal_package_origins": {"trader.risk.market_source": "/work/src/trader/risk/market_source.py", "trader.admin.ctl.market_source": "/work/src/trader/admin/ctl/market_source.py", "trader_domain.quality_publication": "/work/src/trader_domain/quality_publication.py"}, "pytest_command": ["/opt/venv/bin/python", "-m", "pytest", "-p", "scripts.linux_gate", "--linux-gate-report", "/scratch/report-quality-final20.json", "--basetemp=/scratch/basetemp", "-o", "verbosity_assertions=2", "-o", "faulthandler_timeout=30", "-vv", "-s", "--tb=line", "tests/unit/ctl/test_native_quality_producer.py::test_late_original_metadata_change_is_refused_by_the_initial_cas_predicate"], "pytest_exit": 0, "pytest_report": {"exit_status": 0, "outcomes": {"passed": 20}, "deselected": 0, "failures": [], "skips": {}}, "actual_source_edits_or_adoption_or_gate_acceptance": false, "tb_line_rationale": "Preserve prior configured-binding repr OOM failures; unchanged4GiB cap. Do not use huge object repr for a first source-control diagnostic."}, "sha256": "022f0be643aca8808fdff5f08ed85100babe3bae472d47af0d16a645bd25913c"}
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-22T02:29:06.266011+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 135712, "steps": {"snapshot": {"exit": 0, "seconds": 6.6, "tail": "{\"files\": 970, \"directories\": 114, \"skipped\": 0}", "files": 970, "directories": 114, "skipped": 0}, "install": {"exit": 0, "seconds": 2.5, "tail": ""}, "run": {"exit": 0, "seconds": 16.8, "tail": ""}}}

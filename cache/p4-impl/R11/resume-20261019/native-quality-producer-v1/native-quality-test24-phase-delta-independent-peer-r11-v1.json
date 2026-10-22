@@ -1,0 +1,21 @@
+{
+  "schema": "same-native-quality-source20-test24-phase-fixture-independent-peer-v1",
+  "reviewer": "/root/r11_feasibility",
+  "status": "CLEAR_TEST_PHASE_ONLY_REQUIRES_FRESH_ALL20",
+  "old_bundle_sha256": "a9c04e7071015402aded64a5cac0aaaf46d7fc876453b457d91294078746af48",
+  "final_bundle_sha256": "f19ca78a34276e74da4c98de9bbbc258f404a8be88c2c450b9f98590d6d1225e",
+  "source5_other_test_rawexact22": true,
+  "whole_changed_test_module_AST_exact_after_closed_phase_wrapper_guard_assertions_and_two_annotations_normalized": true,
+  "all_old_assertions_imports_helpers_parameters_other56_preserved": true,
+  "new_positive_oracles": [
+    "held controller copier is original imported history copier",
+    "copied == [True]"
+  ],
+  "phase_reason": "Wrapper arms only after original controller history copier returns. Early close and wildcard compaction remain unarmed; once guard avoids cleanup/re-patch calls. Attack executes after original final validator/lease capture and before native CAS; mutated==[attack], donor==[], no result, winner/history unchanged all remain.",
+  "fresh20_required_because_common_phase_semantics_changed": true,
+  "prior56_reuse_only_on_exact_unchanged_AST_and_source": true,
+  "prior_RED76_peer_sha256": "b7a27cfb73587885dae531f2d53e66b826979068e1b15001cf444520a112c552",
+  "prior_RED20_peer_sha256": "d1cdd07180acde29eaab1fb420a01bba4008e55430110d4feafb7b63150b8e57",
+  "runtime_or_actual_adoption_or_full_R11_acceptance": false,
+  "no_source_edit_or_test_execution_by_peer": true
+}

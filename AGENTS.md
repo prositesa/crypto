@@ -76,6 +76,15 @@ or relax the store/ledger/product limits to pass. No new routine approval questi
 
 All assistants use the EXISTING project memory, not a new provider-specific memory file.
 
+User 2026-10-22, "ادخلو جوا ذواكر بعض": Claude and Codex read each other's working memory too.
+Codex's own memory DB (`~/.codex/memories_1.sqlite`) is empty; its working context is its
+transcripts `~/.codex/sessions/YYYY/MM/DD/rollout-*-<thread-id>.jsonl` (names in
+`~/.codex/session_index.jsonl`). Claude's are `~/.claude/projects/C--Users-NSDAA-CRYPTO*/<session>.jsonl`.
+On taking over, read the LAST few assistant messages of the other's latest session for this task
+and compare them with HANDOFF's NEXT line; read nothing else there, copy no transcript text into
+tracked files (transcripts can hold pasted secrets) and never open credential files. Details and
+the safe reading recipe: memory note `reference_codex-claude-cross-memory.md`.
+
 Loose-file follow-up, user 2026-10-19: project research, evidence, exports and unfinished
 work belong INSIDE the original CRYPTO folder, at their existing logical paths and names.
 Do not scatter them under the user profile. App-global Claude/Git configuration is not

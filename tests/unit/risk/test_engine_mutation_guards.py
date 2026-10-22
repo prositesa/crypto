@@ -5,18 +5,24 @@ private live implementation is never monkeypatched or used to supply an oracle.
 M02-027 is equivalent on the public domain: created<=now<deadline already
 implies created<deadline. M02-063 is equivalent because at buffered=1 both
 branches return zero (floor(0/(1+m_eff))=0 and m_eff>0).
+
+The AMENDMENT 3 / AMD8 M2 goldens pin the whole decide() verdict, as literals,
+at the valid_until boundary and for an id that registered_authorities lacks.
 """
 
 from dataclasses import replace
 from decimal import Decimal
 from fractions import Fraction
+from typing import Any, Final
 
 import pytest
 
+from tests.unit.risk.engine_support import registered_for
 from tests.unit.risk.family_support import LONG, FamilyCase, family_case, family_spec
-from tests.unit.risk.input_support import make_position
-from tests.unit.risk.support import TRADE_ID, make_intent
+from tests.unit.risk.input_support import NOW_UTC_NS, make_position
+from tests.unit.risk.support import ARMING_ID, DECISION_ID, TRADE_ID, make_intent
 from trader_domain.canonical_json import canonical_sha256
+from trader_domain.clock import NS_PER_S
 from trader_domain.contract_family import ContractFamily
 from trader_domain.guard_wire import AuthorityKind, AuthoritySide, RegisteredAuthority
 from trader_domain.risk_ceilings import (
@@ -31,8 +37,9 @@ from trader_domain.risk_ceilings import (
     fence_risk,
 )
 from trader_domain.risk_codes import RiskCode
-from trader_domain.risk_evaluate import evaluate
+from trader_domain.risk_evaluate import decide, evaluate
 from trader_domain.risk_inputs import BracketTier
+from trader_domain.risk_intent import AuthorityKind as IntentAuthorityKind
 from trader_domain.risk_intent import TradeIntent
 from trader_domain.risk_ports import GateAnswer
 from trader_domain.risk_verdict import VerdictDecision
@@ -413,3 +420,183 @@ def test_g9_loss_credit_and_next_funding_are_clamped_separately(
         assert answer.verdict.binding_constraint is RiskCode.CEILING_HEADROOM
         assert verify_approval(intent, inputs, limits, state, derived, policy, answer)
         _resealed_quantity((intent, inputs, limits, state, derived, policy), answer, q + STEP)
+
+
+# --- AMENDMENT 3 with AMD8 M2: decide() goldens -------------------------------------------------
+
+MARGIN_NS: Final = 2_000_000_000
+"""risk.guard.authority_margin_ms of the fixture policy (2,000 ms), in nanoseconds."""
+HOUR_NS: Final = 3600 * NS_PER_S
+NO_AUTHORITY_VERDICT: Final[dict[str, Any]] = {
+    "book": "PAPER",
+    "venue": "USD_M",
+    "effect": "RISK_INCREASING",
+    "decision": "REJECTED",
+    "reason_codes": ["RISK.NO_BRAIN_AUTHORITY"],
+    "binding_constraint": None,
+    "approved_quantity": None,
+    "approved_notional_usd": None,
+    "approved_notional_fraction": None,
+    "effective_leverage": None,
+    "margin_type": None,
+    "margin_asset": None,
+    "max_loss_fraction": None,
+    "worst_case_loss_r": None,
+    "risk_reward_net": None,
+    "liq_price_estimate": None,
+    "liq_distance_fraction": None,
+    "liq_required_fraction": None,
+    "cvar_contribution_fraction": None,
+    "utilization": [],
+    "limit_set_status": "REGISTRY_DEFAULT",
+    "valid_until_utc_ns": None,
+    "engine_version": "p4-r10",
+    "dry_run": False,
+    "reservation_id": None,
+    "binding_scope": None,
+    "gates": {
+        "codes": [],
+        "notes": [
+            "guard facts: PAPER",
+            "guard facts: PAPER (sbox unavailable)",
+            "market integrity: INACTIVE (explicit HUMAN policy)",
+        ],
+    },
+}
+"""The whole refusal but its identity and hashes: every gate open, nothing sized or reserved, and
+RISK.NO_BRAIN_AUTHORITY the only code."""
+APPROVED_ENTRY: Final[dict[str, Any]] = {
+    "decision": "APPROVED",
+    "reason_codes": [],
+    "binding_constraint": None,
+    "approved_quantity": "1.000",
+    "approved_notional_usd": "100.00000000",
+    "approved_notional_fraction": "0.010000000000",
+    "effective_leverage": 1,
+    "max_loss_fraction": "0.000100000000",
+}
+"""One unit at 100 with its stop at 99: 1 USD at risk, .0001 of the 10,000 USD account."""
+SNAPSHOT: Final = ("intent_id", "limit_set_hash", "inputs_hash", "derived_hash")
+
+
+def _authority_case(
+    until: int,
+    *,
+    registered_until: int | None = None,
+    keys: tuple[str, ...] | None = None,
+    margin_ns: int = MARGIN_NS,
+) -> FamilyCase:
+    """The 1-unit BTC entry at 100 as an AI plan valid until ``until``. The guard registers the
+    matching row, valid until ``registered_until`` (default ``until``), under ``keys`` (default:
+    the intent's own id); the policy's authority margin is ``margin_ns``."""
+    _, inputs, limits, state, derived, policy = _case("none", D(100))
+    assert inputs.now_utc_ns == NOW_UTC_NS
+    assert policy.guard is not None
+    assert policy.authority_margin_ns == MARGIN_NS
+    intent = make_intent(
+        entry_price="100",
+        invalidation_price=None,
+        sizing={"basis": "NOTIONAL_FRACTION", "value": "0.01"},
+        authority_valid_until_utc_ns=until,
+        protection={
+            "stop": {"trigger_price": "99", "working_type": "MARK_PRICE"},
+            "take_profits": [],
+            "trailing": None,
+        },
+    )
+    assert intent.authority_ref == DECISION_ID
+    row = registered_for(
+        intent, valid_until_utc_ns=until if registered_until is None else registered_until
+    )
+    registry = dict.fromkeys((DECISION_ID,) if keys is None else keys, row)
+    policy = replace(
+        policy,
+        guard=replace(policy.guard, registered_authorities=registry),
+        authority_margin_ns=margin_ns,
+    )
+    return intent, inputs, limits, state, derived, policy
+
+
+def _assert_approved(case: FamilyCase, answer: GateAnswer) -> None:
+    dump = answer.verdict.model_dump(mode="json")
+    assert {name: dump[name] for name in APPROVED_ENTRY} == APPROVED_ENTRY
+    assert answer.approval is not None
+    assert answer.approval.provenance is not None
+    assert answer.approval.provenance.authority_ref == DECISION_ID
+    assert answer.approval.provenance.authority_kind is IntentAuthorityKind.PLAN
+    assert verify_approval(*case, answer)
+
+
+def _assert_refused(case: FamilyCase, answer: GateAnswer) -> None:
+    """``answer`` is exactly the golden refusal. Its identity and snapshot hashes are those of the
+    same entry approved under a registered authority valid for another hour."""
+    control = decide(*_authority_case(NOW_UTC_NS + HOUR_NS))
+    assert control.approval is not None
+    dump = answer.verdict.model_dump(mode="json")
+    approved = control.verdict.model_dump(mode="json")
+    assert {name: dump.pop(name) for name in SNAPSHOT} == {
+        name: approved[name] for name in SNAPSHOT
+    }
+    assert dump.pop("policy_hash") == case[5].policy_hash
+    assert dump == NO_AUTHORITY_VERDICT
+    assert answer.approval is None
+    assert answer.protection_approval is None
+
+
+@pytest.mark.parametrize(
+    ("margin_ns", "ahead_ns", "approved"),
+    [
+        (0, 1, True),
+        (0, 0, False),
+        (0, -1, False),
+        (MARGIN_NS, MARGIN_NS + 1, True),
+        (MARGIN_NS, MARGIN_NS, False),
+        (MARGIN_NS, MARGIN_NS - 1, False),
+        (MARGIN_NS, 0, False),
+        (MARGIN_NS, -1, False),
+    ],
+)
+def test_decide_golden_at_the_authority_valid_until_boundary(
+    margin_ns: int, ahead_ns: int, *, approved: bool
+) -> None:
+    """AMENDMENT 3 and AMD8 M2: an AI entry is REJECTED when the intent time is at or after
+    authority_valid_until minus risk.guard.authority_margin_ms. ``ahead_ns`` is valid_until (on the
+    intent and in the registry alike) minus the evaluation time."""
+    case = _authority_case(NOW_UTC_NS + ahead_ns, margin_ns=margin_ns)
+    answer = decide(*case)
+    if approved:
+        _assert_approved(case, answer)
+    else:
+        _assert_refused(case, answer)
+
+
+@pytest.mark.parametrize("shift_ns", [-1, 1])
+def test_decide_golden_refuses_a_deadline_other_than_the_registered_one(shift_ns: int) -> None:
+    """AMD8 M2: the intent's valid_until must be the registered one; a nanosecond either way, an
+    hour ahead of the evaluation time, is the golden refusal."""
+    until = NOW_UTC_NS + HOUR_NS
+    case = _authority_case(until, registered_until=until + shift_ns)
+    _assert_refused(case, decide(*case))
+
+
+@pytest.mark.parametrize(
+    "keys",
+    [
+        (),
+        (ARMING_ID,),
+        ("arm_" + DECISION_ID.removeprefix("dec_"),),
+        ("dec_01JB0000000000000000000000",),
+        (DECISION_ID.lower(), " " + DECISION_ID, DECISION_ID[:-1]),
+    ],
+    ids=["empty", "an-arming", "its-ulid-as-an-arming", "another-plan", "near-spellings"],
+)
+def test_decide_golden_refuses_an_authority_ref_absent_from_registered_authorities(
+    keys: tuple[str, ...],
+) -> None:
+    """AMD8 M2: decide() learns that the decision of the brains exists from
+    GuardFacts.registered_authorities. The matching row registered under any other id covers
+    nothing: the verdict is the golden refusal. Under the intent's own id it approves."""
+    case = _authority_case(NOW_UTC_NS + HOUR_NS, keys=keys)
+    _assert_refused(case, decide(*case))
+    registered = _authority_case(NOW_UTC_NS + HOUR_NS, keys=(*keys, DECISION_ID))
+    _assert_approved(registered, decide(*registered))

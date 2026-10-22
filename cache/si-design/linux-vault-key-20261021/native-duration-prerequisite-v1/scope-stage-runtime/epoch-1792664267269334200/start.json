@@ -1,0 +1,42 @@
+{
+  "root_release_path": ".cache\\si-design\\linux-vault-key-20261021\\native-duration-prerequisite-v1\\scope-stage-runtime-root-release-v1.json",
+  "root_release_sha256": "23c38fd591414ee101216480b1a26334d5d8b8e6127a9082050518d2c3dd0124",
+  "actual_guard_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\si-design\\linux-vault-key-20261021\\native-duration-prerequisite-v1\\actual-guard-scope-stage-root-v1.json",
+  "actual_guard_sha256": "64750d5c353fa927fff9737686f3430cc3bd7d13dd937c18965b337c37aae53f",
+  "old_private_source981_pins_sha256": "d24576138f7d85165e9d344aed57ab9717ae1b65d3eb9c60dcb47d0c7243a399",
+  "status": "TWO_SCOPE_ONLY_STAGE_FENCE_COHORTS_RETAIN_46EACH_SEQUENTIAL_MAXONE_NO_BASELINE_REPEAT",
+  "cohorts": [
+    {
+      "architecture": "arm64",
+      "leg": "A",
+      "cohort": "SCOPE",
+      "selectors": [
+        "tests/architecture/test_tripwires.py::test_step_1b_scope_law_holds_in_src"
+      ],
+      "expected_cases": 1,
+      "expected_nodeids": [
+        "tests/architecture/test_tripwires.py::test_step_1b_scope_law_holds_in_src"
+      ],
+      "expected_families": [
+        "tests/architecture/test_tripwires.py::test_step_1b_scope_law_holds_in_src"
+      ],
+      "hard_timeout_seconds": 300
+    },
+    {
+      "architecture": "arm64",
+      "leg": "B",
+      "cohort": "SCOPE",
+      "selectors": [
+        "tests/architecture/test_tripwires.py::test_step_1b_scope_law_holds_in_src"
+      ],
+      "expected_cases": 1,
+      "expected_nodeids": [
+        "tests/architecture/test_tripwires.py::test_step_1b_scope_law_holds_in_src"
+      ],
+      "expected_families": [
+        "tests/architecture/test_tripwires.py::test_step_1b_scope_law_holds_in_src"
+      ],
+      "hard_timeout_seconds": 300
+    }
+  ]
+}

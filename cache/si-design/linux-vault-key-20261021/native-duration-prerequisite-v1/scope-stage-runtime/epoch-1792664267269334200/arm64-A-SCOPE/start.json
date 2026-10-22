@@ -1,0 +1,69 @@
+{
+  "command": [
+    "docker",
+    "run",
+    "--rm",
+    "--pull=never",
+    "--name",
+    "duration-arm-single-80f6aac7345c",
+    "--label",
+    "codex.task=duration-arm-single-cache47",
+    "--platform",
+    "linux/arm64",
+    "--network",
+    "none",
+    "--read-only",
+    "--user",
+    "1000:1000",
+    "--memory",
+    "512m",
+    "--cap-drop",
+    "ALL",
+    "--security-opt",
+    "no-new-privileges",
+    "--tmpfs",
+    "/tmp:rw,exec,mode=1777,size=536870912",
+    "--mount",
+    "type=bind,source=C:\\Users\\NSDAA\\CRYPTO\\.cache\\si-design\\linux-vault-key-20261021\\native-duration-prerequisite-v1\\runtime-source,target=/prototype,readonly",
+    "--mount",
+    "type=bind,source=C:\\Users\\NSDAA\\CRYPTO\\.cache\\si-design\\linux-vault-key-20261021\\native-duration-prerequisite-v1\\scope-stage-runtime\\epoch-1792664267269334200\\control,target=/control,readonly",
+    "--workdir",
+    "/prototype",
+    "--env",
+    "HYPOTHESIS_PROFILE=gate",
+    "--env",
+    "LC_ALL=C",
+    "--env",
+    "PYTHONUTF8=0",
+    "--entrypoint",
+    "/opt/venv/bin/python",
+    "sha256:6be338f89ab4a3dff7328ad516db6cceb970f0dbf5c1e407f4ddb125bf79445e",
+    "-I",
+    "-B",
+    "-X",
+    "utf8=0",
+    "/control/run_inner.py",
+    "A",
+    "arm64",
+    "SCOPE"
+  ],
+  "image": "sha256:6be338f89ab4a3dff7328ad516db6cceb970f0dbf5c1e407f4ddb125bf79445e",
+  "cohort": {
+    "architecture": "arm64",
+    "leg": "A",
+    "cohort": "SCOPE",
+    "selectors": [
+      "tests/architecture/test_tripwires.py::test_step_1b_scope_law_holds_in_src"
+    ],
+    "expected_cases": 1,
+    "expected_nodeids": [
+      "tests/architecture/test_tripwires.py::test_step_1b_scope_law_holds_in_src"
+    ],
+    "expected_families": [
+      "tests/architecture/test_tripwires.py::test_step_1b_scope_law_holds_in_src"
+    ],
+    "hard_timeout_seconds": 300
+  },
+  "actual_guard_sha256": "64750d5c353fa927fff9737686f3430cc3bd7d13dd937c18965b337c37aae53f",
+  "private_source981_pins_sha256": "d24576138f7d85165e9d344aed57ab9717ae1b65d3eb9c60dcb47d0c7243a399"
+}

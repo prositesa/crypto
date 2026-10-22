@@ -95,17 +95,20 @@ a report, copy it from the terminal window.
 
 Exit codes (``trader.admin.ctl.exit_codes``): 0 only when every check is PASS or WARN; 1 a check
 FAILED; 2 usage; 3 nothing failed but a check is UNKNOWN; 4 the command could not run (key not
-ready, Vault unavailable, adapter not buildable, no interactive console). In Phase 2 the status
-report cannot reach 0 until ``--max-leverage`` names a cap: the leverage cap is UNKNOWN without one
-(F2). ``apiTradingStatus`` is read and judged: a lock or a planned recovery time ahead is a FAIL
-(exit 1), an unreadable answer is UNKNOWN. So is the COIN-M side (``BX-DC-13.coinm_flat``): two
-signed reads on the COIN-M host, PASS when it holds no position and no working order, FAIL (exit 1)
-when it holds either, UNKNOWN when the host refuses the key or the read fails; the probe
-BX-PROBE-23 records whether that host answered a signed read made with your key (that your key may
-read COIN-M is answered by this very read). A WARN passes (it does not change the exit code), and
-the result names every WARN. The margin type is information: a CROSSED account
-does not produce exit 1 by itself (``BX-DC-13.margin_type`` is UNKNOWN, exit 3, only when a type
-was not read).
+ready, Vault unavailable, adapter not buildable, no interactive console). The leverage cap
+(``BX-DC-13.leverage_cap``, Phase 4 plan R13) judges OPEN positions only, against the caps of the
+limit set (``effective_leverage_caps``): a FAIL (exit 1) only for an open position above the cap of
+its family; the leverage of a flat symbol is information, never a verdict, and nothing asks you to
+change it (the program sets it itself, Phase 5). ``--max-leverage N`` replaces the limit set's
+caps with one cap for every family. ``apiTradingStatus`` is read and judged: a lock or a planned
+recovery time ahead is a FAIL (exit 1), an unreadable answer is UNKNOWN. So is the COIN-M side
+(``BX-DC-13.coinm_flat``): two signed reads on the COIN-M host, PASS when it holds no position and
+no working order, FAIL (exit 1) when it holds either, UNKNOWN when the host refuses the key or the
+read fails; the probe BX-PROBE-23 records whether that host answered a signed read made with your
+key (that your key may read COIN-M is answered by this very read). A WARN passes (it does not
+change the exit code), and the result names every WARN. The margin type is information: a CROSSED
+account does not produce exit 1 by itself (``BX-DC-13.margin_type`` is UNKNOWN, exit 3, only when
+a type was not read).
 
 The commands are written against ``ExchangeWiring`` and the ``ExchangeAdapter`` Protocol only; the
 adapter they use is wrapped in ``ReadOnlyAdapterView``, which has no method that writes.
@@ -115,19 +118,31 @@ import asyncio
 import re
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass
+from decimal import Decimal
 from typing import Final
 
 from pydantic import ValidationError
 
 from trader.adapters.base.readonly import ReadOnlyAdapterView
 from trader.admin.ctl.exit_codes import EXIT_NOT_RUN, EXIT_USAGE, exit_code_for
+from trader.admin.ctl.real_wiring import ConfigValues, RegistryDefaults
 from trader.admin.ctl.render import ping_report_lines, safe_text, status_report_lines
 from trader.admin.ctl.wiring import ExchangeWiring, KeyNotReadyError
 from trader.admin.vault.commands import CommandContext, UsageError
 from trader.admin.vault.errors import VaultError
 from trader.admin.vault.keypairs import validate_label
+from trader.config.keys import (
+    FAMILY_MAX_LEVERAGE_KEYS,
+    RISK_FAMILIES,
+    RISK_MAX_LEVERAGE,
+    family_limit_name,
+)
 from trader.sys.preflight import StatusOptions, run_exchange_status, run_public_probe
+from trader.sys.preflight.checks import LeverageCaps
+from trader.sys.preflight.report import ConfiguredStatusOptions
 from trader_domain.clock import MAX_SAMPLE_COUNT
+from trader_domain.guard_wire import CeilingKey, CeilingView
+from trader_domain.risk_ports import CeilingSource, GuardUnavailable
 
 GROUP: Final = "exchange"
 COMMAND_PING: Final = "ping"
@@ -153,6 +168,17 @@ _SYMBOL_PATTERN: Final = r"[A-Z0-9_\u3400-\u4DBF\u4E00-\u9FFF]{2,40}"
 _LEVERAGE_PATTERN: Final = r"[0-9]{1,4}"
 _SYMBOL_SEPARATOR: Final = ","
 USAGE_COLUMN: Final = 28
+OFFLINE_CEILING_LEVERAGE: Final = 50
+"""His LEVERAGE ceiling as the core's offline copy holds it: the value of the offline ceiling view
+of ``trader.risk.paper_guard``. ``exchange status`` judges with it while no mirror of the safe box
+can be read (SI9 builds that client); ``mirrored_leverage_caps`` reads the mirror (Phase 4 plan R13
+under AMENDMENT 8: "the leverage ceiling value comes from the mirror"). A test pins it to that
+view."""
+LIMIT_SET_SOURCE: Final = "the limit set, offline ceiling copy"
+"""How the report names the caps of ``effective_leverage_caps``."""
+MIRROR_SOURCE: Final = "the limit set, safe-box ceiling version {version}"
+"""How the report names the caps of ``mirrored_leverage_caps``, with the version of the view."""
+_FAMILY_LEVERAGE_LIMIT: Final = "max_leverage"
 
 
 @dataclass(frozen=True, slots=True)
@@ -182,8 +208,8 @@ def usage_lines() -> tuple[str, ...]:
         pad + "public server time, clock offset, exchange info against the live book (no key)",
         status,
         pad + "read-only status with the stored key (it only reads); needs an interactive console;",
-        pad
-        + "exit 0 only if every check passes (Phase 2: UNKNOWN until --max-leverage names a cap)",
+        pad + "exit 0 only if every check passes; open positions are judged against the limit",
+        pad + "set's leverage caps, or against N for every family with --max-leverage N",
     )
 
 
@@ -217,6 +243,68 @@ def _leverage(text: str) -> int:
     if re.fullmatch(_LEVERAGE_PATTERN, text.strip()) is None:
         raise UsageError
     return int(text.strip())
+
+
+def _leverage_caps(config: ConfigValues | None, ceiling: int, source: str) -> LeverageCaps:
+    values = RegistryDefaults() if config is None else config
+    by_name = {key.name: key for key in FAMILY_MAX_LEVERAGE_KEYS}
+    return LeverageCaps(
+        global_cap=min(values.get(RISK_MAX_LEVERAGE), ceiling),
+        family_caps={
+            family: values.get(by_name[family_limit_name(family, _FAMILY_LEVERAGE_LIMIT)])
+            for family in RISK_FAMILIES
+        },
+        source=source,
+    )
+
+
+def effective_leverage_caps(config: ConfigValues | None = None) -> LeverageCaps:
+    """The leverage caps of the effective limit set (Phase 4 plan R13; lead decision D11).
+
+    A family's cap is min(``risk.limits.family.<family>.max_leverage``, the global cap), and the
+    global cap is min(``risk.limits.max_leverage``, his LEVERAGE ceiling): a ceiling only bounds,
+    it never raises a core number. The numbers come from ``config`` (default: the registry, the
+    values in force until Phase 5 stores rows) and the offline ceiling copy
+    (``OFFLINE_CEILING_LEVERAGE``), labelled ``LIMIT_SET_SOURCE``.
+
+    Raises:
+        ConfigError: a key has no value.
+    """
+    return _leverage_caps(config, OFFLINE_CEILING_LEVERAGE, LIMIT_SET_SOURCE)
+
+
+def mirrored_leverage_caps(
+    ceilings: CeilingSource, config: ConfigValues | None = None
+) -> LeverageCaps | None:
+    """The caps of ``effective_leverage_caps`` with his LEVERAGE ceiling read from the mirror.
+
+    Phase 4 plan R13 under AMENDMENT 8 (M1): the leverage ceiling value comes from the mirror of
+    his safe box, read through ``CeilingSource``, the port the risk engine reads LIVE ceilings
+    with. None when the mirror cannot be read (``GuardUnavailable``, an answer that is not a
+    ``CeilingView``, a LEVERAGE that is not a whole number of at least 1): the cap is then not
+    known, the caller hands no caps and the check is UNKNOWN, because M1 keeps the offline copy
+    for BACKTEST, SIMULATION, dry runs, fixtures and PAPER, never for the real account.
+    ``exchange status`` has no mirror to hand in before SI9's client exists, so it judges with
+    ``effective_leverage_caps``.
+
+    Raises:
+        ConfigError: a key has no value.
+    """
+    try:
+        view = ceilings.ceilings()
+    except GuardUnavailable:
+        return None
+    if type(view) is not CeilingView:
+        return None
+    leverage = view.values[CeilingKey.LEVERAGE]
+    if (
+        type(leverage) is not Decimal
+        or not leverage.is_finite()
+        or leverage != leverage.to_integral_value()
+        or leverage < 1
+    ):
+        return None
+    return _leverage_caps(config, int(leverage), MIRROR_SOURCE.format(version=view.version))
 
 
 def parse_ping_arguments(args: Sequence[str]) -> PingArguments:
@@ -274,12 +362,16 @@ def _status(ctx: CommandContext, wiring: ExchangeWiring, arguments: StatusArgume
     key = wiring.read_key(arguments.label)
     ctx.masker.add(key.api_key_id)
     key_model = wiring.key_model()
+    options = arguments.options
+    if options.max_leverage is None:
+        # Without the flag the caps come from the effective limit set (R13); the flag still wins.
+        options = ConfiguredStatusOptions(
+            symbols=options.symbols, leverage_caps=effective_leverage_caps()
+        )
 
     async def go() -> int:
         adapter = ReadOnlyAdapterView(wiring.read_adapter(arguments.label))
-        run = await run_exchange_status(
-            adapter, ctx.clock, arguments.options, wiring.sqlite_grade, key_model
-        )
+        run = await run_exchange_status(adapter, ctx.clock, options, wiring.sqlite_grade, key_model)
         code = exit_code_for(run.report)
         for line in status_report_lines(run, key):
             ctx.out.line(line)

@@ -29,11 +29,13 @@ from tests.unit.risk.test_engine_execution_caps import _live_stage_case
 from trader.risk.inputs import (
     OFFLINE_GUARD_NOTE,
     AuthoritySource,
+    GuardRead,
     GuardSelection,
     LeverageBoundSource,
     VirtualGuardSource,
     assemble_limits,
     offline_guard_selection,
+    read_guard,
     registered_authorities_of,
     select_guard,
 )
@@ -48,6 +50,7 @@ from trader_domain.guard_wire import (
     CeilingView,
     GlobalSteps,
     GuardFacts,
+    MarginMode,
     RegisteredAuthority,
     VenueSteps,
 )
@@ -755,8 +758,36 @@ def _other_offline() -> RiskLimitSet:
     )
 
 
+def _loose_offline() -> RiskLimitSet:
+    """A valid offline copy looser than ``_composable``'s view on every M1 key."""
+    return make_limits(
+        {
+            LIMIT_PREFIX + "max_risk_per_trade_fraction": D("0.006"),
+            family_key(ContractFamily.QUARTERLY_DELIVERY, "max_risk_fraction"): D("0.006"),
+            family_key(ContractFamily.COIN_M_DELIVERY, "max_risk_fraction"): D("0.006"),
+            LIMIT_PREFIX + "daily_loss_fraction": D("0.3"),
+            LIMIT_PREFIX + "max_drawdown_fraction": D("0.3"),
+            LIMIT_PREFIX + "max_leverage": 10,
+            **{family_key(family, "max_leverage"): 10 for family in LIMIT_FAMILIES},
+            LIMIT_PREFIX + "max_open_positions": 9,
+            LIMIT_PREFIX + "min_liq_buffer_ratio": D("3.0"),
+            LIMIT_PREFIX + "allowed_margin_types": (MarginType.ISOLATED, MarginType.CROSSED),
+            LIMIT_PREFIX + "min_quote_volume_24h": D(1),
+            LIMIT_PREFIX + "max_notional_share_of_volume_24h": D("0.5"),
+            LIMIT_PREFIX + "new_listing_cooldown_hours": 1,
+            family_key(CRYPTO, "max_spread_bps"): D(99),
+            family_key(COIN_M, "max_spread_bps"): D(98),
+        }
+    )
+
+
 def _family_leverage(limits: RiskLimitSet) -> dict[ContractFamily, int]:
     return {family: limits.family_limits(family).max_leverage for family in LIMIT_FAMILIES}
+
+
+def _leverage_of(*values: int) -> dict[ContractFamily, int]:
+    """Family leverage caps stated in LIMIT_FAMILIES order."""
+    return dict(zip(LIMIT_FAMILIES, values, strict=True))
 
 
 def _fixed(view: CeilingView) -> GuardSelection:
@@ -766,15 +797,68 @@ def _fixed(view: CeilingView) -> GuardSelection:
     )
 
 
-@pytest.mark.parametrize("offline", ["registry", "other"])
-def test_live_limit_set_takes_every_m1_value_from_the_view_whatever_the_offline_copy(
+_M1_NAMES = (
+    "max_risk_per_trade_fraction",
+    "daily_loss_fraction",
+    "max_drawdown_fraction",
+    "max_leverage",
+    "max_open_positions",
+    "min_liq_buffer_ratio",
+    "allowed_margin_types",
+    "allowed_families",
+    "min_quote_volume_24h",
+    "max_notional_share_of_volume_24h",
+    "new_listing_cooldown_hours",
+)
+_HIS = (
+    D("0.005"), D("0.2"), D("0.25"), 7, 8, D("3.5"), (MarginType.ISOLATED,), (CRYPTO, COIN_M),
+    D(6_000_000), D("0.002"), 48,
+)  # fmt: skip
+"""``_composable``'s view in ``_M1_NAMES`` order (his spreads: CRYPTO 12, COIN_M 14)."""
+
+
+@pytest.mark.parametrize(
+    ("offline", "expected", "spreads", "families"),
+    [
+        (
+            "registry",
+            # Core tighter: daily, drawdown, leverage, open positions, volume share, cooldown.
+            (
+                D("0.005"), D("0.02"), D("0.10"), 5, 6, D("3.5"), (MarginType.ISOLATED,),
+                (CRYPTO, COIN_M), D(6_000_000), D("0.001"), 72,
+            ),
+            (D(12), D(14)),
+            _leverage_of(5, 5, 3, 3, 3),
+        ),
+        (
+            "other",
+            # Core tighter: per trade, daily, drawdown, leverage, positions, buffer, families.
+            (
+                D("0.004"), D("0.03"), D("0.12"), 6, 5, D("4.0"), (MarginType.ISOLATED,),
+                (CRYPTO,), D(6_000_000), D("0.002"), 48,
+            ),
+            (D(12), D(14)),
+            _leverage_of(4, 5, 2, 3, 3),
+        ),
+        ("loose", _HIS, (D(12), D(14)), _leverage_of(7, 7, 7, 7, 7)),
+    ],
+)  # fmt: skip
+def test_live_limit_set_is_the_tighter_of_the_view_and_the_offline_copy_on_every_m1_key(
     offline: str,
+    expected: tuple[object, ...],
+    spreads: tuple[Decimal, Decimal],
+    families: dict[ContractFamily, int],
 ) -> None:
+    """D12 (lead default, 2026-10-22): his ceiling bounds every M1 key and a ceiling above a
+    core cap keeps the core cap, so each effective value is the tighter of the two (the lower
+    cap, the higher floor, the common allowed list). D11: each family's leverage cap is
+    min(core family cap, his LEVERAGE 7). A core number can only tighten his ceiling: the
+    ``loose`` copy gives his view on every key, the other two copies each win some keys."""
     _intent, inputs, _limits, state, _derived, policy = _live()
     view, snapshot = policy.ceiling, policy.guard
     assert view is not None
     assert snapshot is not None
-    copy = make_limits() if offline == "registry" else _other_offline()
+    copy = {"registry": make_limits, "other": _other_offline, "loose": _loose_offline}[offline]()
     live = StaticGuard(view=view, snapshot=snapshot)
     selection = select_guard(
         LIVE,
@@ -786,34 +870,18 @@ def test_live_limit_set_takes_every_m1_value_from_the_view_whatever_the_offline_
     )
     limits = assemble_limits(LIVE, copy, selection, state)
     assert type(limits) is RiskLimitSet
-    stated = {
-        "max_risk_per_trade_fraction": D("0.005"),
-        "daily_loss_fraction": D("0.2"),
-        "max_drawdown_fraction": D("0.25"),
-        "max_leverage": 7,
-        "max_open_positions": 8,
-        "min_liq_buffer_ratio": D("3.5"),
-        "allowed_margin_types": (MarginType.ISOLATED,),
-        "allowed_families": (CRYPTO, COIN_M),
-        "min_quote_volume_24h": D(6_000_000),
-        "max_notional_share_of_volume_24h": D("0.002"),
-        "new_listing_cooldown_hours": 48,
-    }
-    assert {name: getattr(limits, name) for name in stated} == stated
-    assert limits.family_limits(CRYPTO).max_spread_bps == D(12)
-    assert limits.family_limits(COIN_M).max_spread_bps == D(14)
-    # A7 gives one leverage ceiling for every family: no core per-family cap on LIVE.
-    assert _family_leverage(limits) == dict.fromkeys(LIMIT_FAMILIES, 7)
+    assert {name: getattr(limits, name) for name in _M1_NAMES} == dict(
+        zip(_M1_NAMES, expected, strict=True)
+    )
+    assert (
+        limits.family_limits(CRYPTO).max_spread_bps,
+        limits.family_limits(COIN_M).max_spread_bps,
+    ) == spreads
+    assert _family_leverage(limits) == families
     # The numbers decide() keeps (R9 step 8 caps) stay the core's, and so does the status.
     for name in ("max_cluster_risk_fraction", "max_open_risk_fraction", "initial_risk_fraction"):
         assert getattr(limits, name) == getattr(copy, name)
     assert limits.status is copy.status
-    other = assemble_limits(
-        LIVE, _other_offline() if offline == "registry" else make_limits(), selection, state
-    )
-    assert type(other) is RiskLimitSet
-    assert {name: getattr(other, name) for name in stated} == stated
-    assert _family_leverage(other) == dict.fromkeys(LIMIT_FAMILIES, 7)
 
 
 @pytest.mark.parametrize("offline", ["registry", "other"])
@@ -832,23 +900,28 @@ def test_live_depth_share_stays_the_offline_copy_until_the_view_carries_it(offli
 
 
 @pytest.mark.parametrize(
-    ("leverage", "gross", "net"),
+    ("leverage", "effective", "families", "gross", "net"),
     [
-        (50, D("1.5"), D("1.0")),
-        (5, D("1.5"), D("1.0")),
-        (4, D("1.5"), D("1.0")),
-        (3, D("1.5"), D("1.0")),
-        (2, D("1.20"), D("1.0")),
-        (1, D("0.60"), D("0.60")),
+        (50, 5, _leverage_of(5, 5, 3, 3, 3), D("1.5"), D("1.0")),
+        (5, 5, _leverage_of(5, 5, 3, 3, 3), D("1.5"), D("1.0")),
+        (4, 4, _leverage_of(4, 4, 3, 3, 3), D("1.5"), D("1.0")),
+        (3, 3, _leverage_of(3, 3, 3, 3, 3), D("1.5"), D("1.0")),
+        (2, 2, _leverage_of(2, 2, 2, 2, 2), D("1.20"), D("1.0")),
+        (1, 1, _leverage_of(1, 1, 1, 1, 1), D("0.60"), D("0.60")),
     ],
 )
 def test_a_tighter_live_leverage_ceiling_lowers_the_leverage_instead_of_closing_live(
-    leverage: int, gross: Decimal, net: Decimal
+    leverage: int,
+    effective: int,
+    families: dict[ContractFamily, int],
+    gross: Decimal,
+    net: Decimal,
 ) -> None:
     """His LEVERAGE below the core family leverage (5 and 3) or below the R1 rule-8 bound
     (gross 1.5 <= leverage x margin 0.6, so below 2.5) tightens the set; it is not refused.
-    Every family takes his number, and the gross, position and net caps fall to what the margin
-    budget lets that leverage use. The LIVE entry is still APPROVED within it."""
+    Above the core cap 5 (his A7 50) the core cap stays (D12). Each family takes
+    min(core family cap, his LEVERAGE) (D11), and the gross, position and net caps fall to what
+    the margin budget lets that leverage use. The LIVE entry is still APPROVED within it."""
     intent, inputs, offline, state, derived, policy = _live()
     assert policy.ceiling is not None
     view = replace(
@@ -866,8 +939,8 @@ def test_a_tighter_live_leverage_ceiling_lowers_the_leverage_instead_of_closing_
     )
     limits = assemble_limits(LIVE, offline, selection, state)
     assert type(limits) is RiskLimitSet
-    assert limits.max_leverage == leverage
-    assert _family_leverage(limits) == dict.fromkeys(LIMIT_FAMILIES, leverage)
+    assert limits.max_leverage == effective
+    assert _family_leverage(limits) == families
     assert (
         limits.max_gross_exposure_fraction,
         limits.max_net_exposure_fraction,
@@ -924,36 +997,99 @@ def test_non_live_limit_set_is_the_offline_copy_itself() -> None:
 
 
 @pytest.mark.parametrize(
+    ("case", "expected", "crypto_spread"),
+    [
+        (
+            "a7-per-trade",
+            (
+                D("0.005"), D("0.02"), D("0.10"), 5, 6, D("3.5"), (MarginType.ISOLATED,),
+                (CRYPTO, COIN_M), D(6_000_000), D("0.001"), 72,
+            ),
+            D(12),
+        ),
+        (
+            "a7-defaults",
+            (
+                D("0.005"), D("0.02"), D("0.10"), 5, 6, D(3), (MarginType.ISOLATED,), (CRYPTO,),
+                D(5_000_000), D("0.001"), 72,
+            ),
+            D(10),
+        ),
+    ],
+)  # fmt: skip
+def test_his_a7_view_above_the_core_caps_keeps_them_and_admits_live_entries(
+    case: str, expected: tuple[object, ...], crypto_spread: Decimal
+) -> None:
+    """D12 (lead default, 2026-10-22), formerly open issue A: a ceiling ABOVE a core cap keeps
+    the core cap and never gives CALC_FAILURE. His A7 per-trade 0.10 lies above the 0.010
+    cluster cap and the 0.005 family risk; with his whole A7 default view
+    (``test_ceilings._ceiling``: 0.10 per trade, 0.20 daily, leverage 50, ...) the set composes
+    to the core caps, and a LIVE entry is APPROVED within them."""
+    intent, inputs, offline, state, derived, policy = _live()
+    assert policy.ceiling is not None
+    if case == "a7-per-trade":
+        values = {**policy.ceiling.values, CeilingKey.RISK_PER_TRADE: D("0.1")}
+        view = replace(policy.ceiling, values=values)
+    else:
+        view = quiet_ceiling()
+        assert (view.values[CeilingKey.RISK_PER_TRADE], view.values[CeilingKey.LEVERAGE]) == (
+            D("0.10"),
+            D(50),
+        )
+    live = StaticGuard(view=view, snapshot=policy.guard)
+    selection = select_guard(
+        LIVE,
+        live_ceilings=live,
+        live_facts=live,
+        virtual_guard=_Forbidden(),
+        now_utc_ns=inputs.now_utc_ns,
+        max_age_ns=MAX_AGE_NS,
+        live_leverage=_bounds(policy),
+    )
+    limits = assemble_limits(LIVE, offline, selection, state)
+    assert type(limits) is RiskLimitSet
+    assert {name: getattr(limits, name) for name in _M1_NAMES} == dict(
+        zip(_M1_NAMES, expected, strict=True)
+    )
+    assert limits.family_limits(CRYPTO).max_spread_bps == crypto_spread
+    assert _family_leverage(limits) == _leverage_of(5, 5, 3, 3, 3)
+    applied = _applied(policy, selection, intent.instrument_key, inputs.now_utc_ns)
+    answer = evaluate(intent, inputs, limits, state, derived, applied)
+    assert answer.approval is not None, answer.verdict.reason_codes
+    assert answer.verdict.limit_set_hash == limits.content_hash
+    assert answer.approval.target_leverage <= limits.max_leverage
+
+
+@pytest.mark.parametrize(
     "fault",
     [
-        "known-limitation-a7-per-trade",
-        "known-limitation-a7-defaults",
         "per-trade-above-his-daily",
         "family-without-spread",
         "half-leverage",
+        "no-common-family",
+        "no-common-margin-type",
     ],
 )
 def test_live_view_that_cannot_compose_with_the_core_numbers_gives_no_limit_set(
     fault: str,
 ) -> None:
-    """A malformed view, or one that contradicts itself, gives no limit set: CALC_FAILURE.
-
-    KNOWN LIMITATION (open issue A, awaiting the lead's or the user's decision before task
-    R11-C5 wires LIVE): a ceiling ABOVE a core cap decide() keeps also breaks an R1 rule. His
-    A7 per-trade ceiling 0.10 is above the 0.010 cluster cap (rule 2) and the 0.005 family risk
-    (rule 4), so his A7 default view (``test_ceilings._ceiling``) closes every LIVE entry. The
-    two ``known-limitation`` cases pin that, so changing it is a recorded decision; the target
-    is an effective min(), not this refusal.
-    """
+    """A malformed view, one that contradicts itself, or one with nothing in common with the
+    core's allowed lists gives no limit set: CALC_FAILURE. (A ceiling ABOVE a core cap is not
+    such a case: D12 keeps the core cap, see the test above.)"""
     _intent, inputs, offline, state, _derived, policy = _live()
     view = policy.ceiling
     assert view is not None
     loaded: RiskState | None = state
-    if fault == "known-limitation-a7-per-trade":
-        view = replace(view, values={**view.values, CeilingKey.RISK_PER_TRADE: D("0.1")})
-    elif fault == "known-limitation-a7-defaults":
-        view = quiet_ceiling()
-        assert view.values[CeilingKey.RISK_PER_TRADE] == D("0.10")
+    if fault == "no-common-family":
+        offline = make_limits({LIMIT_PREFIX + "allowed_families": (CRYPTO,)})
+        view = replace(
+            view,
+            allowed_families=(COIN_M,),
+            liquidity=replace(view.liquidity, max_spread_bps={COIN_M: D(14)}),
+        )
+    elif fault == "no-common-margin-type":
+        view = replace(view, values={**view.values, CeilingKey.MARGIN_MODE: MarginMode.CROSSED})
+        assert offline.allowed_margin_types == (MarginType.ISOLATED,)
     elif fault == "per-trade-above-his-daily":
         # His own view contradicts itself (R1 rule 3): never tightened into a set. No state:
         # his 0.004 daily is below the working 0.10, which is refused first (CLASS_VIOLATION).
@@ -1257,3 +1393,65 @@ def test_offline_guard_is_pinned_open_labelled_and_approves_the_dry_run_case() -
             ceilings=policy.ceiling,
             steps=STEPS.venues,  # type: ignore[arg-type]
         )
+
+
+# --- the guard read before the pinned moment (R11-C5) ----------------------------------------
+
+
+@pytest.mark.parametrize(
+    ("offset", "note"),
+    [(0, None), (MAX_AGE_NS, None), (MAX_AGE_NS + 1, "stale"), (-1, "stale")],
+    ids=["same-moment", "max-age", "one-ns-old", "future-facts"],
+)
+@pytest.mark.parametrize("book", [LIVE, PAPER])
+def test_select_guard_is_the_guard_read_selected_at_the_moment(
+    book: RiskBook, offset: int, note: str | None
+) -> None:
+    """The collector reads the guard first and pins its moment after every read (a virtual
+    guard derives its facts at its own clock read); ``read_guard`` then ``GuardRead.select``
+    is exactly ``select_guard`` at that moment, the same age rule included."""
+    live = StaticGuard()
+    sources: dict[str, Any] = {
+        "live_ceilings": live,
+        "live_facts": live,
+        "virtual_guard": StaticVirtualGuard(account=_account(), view=quiet_ceiling(), steps=STEPS),
+    }
+    read = read_guard(book, **sources)
+    assert type(read) is GuardRead
+    assert read.reason == ""
+    assert read.facts is not None
+    moment = read.facts.as_of_ns + offset
+    reads = (live.ceiling_reads, live.facts_reads)
+    selected = read.select(now_utc_ns=moment, max_age_ns=MAX_AGE_NS)
+    # Selecting reads nothing again: the facts are the ones read before the moment.
+    assert (live.ceiling_reads, live.facts_reads) == reads
+    assert selected == select_guard(book, now_utc_ns=moment, max_age_ns=MAX_AGE_NS, **sources)
+    if note is None:
+        assert selected.guard is read.facts
+    else:
+        unavailable = f"guard facts: {book.value} unavailable ({note})"
+        assert (selected.guard, selected.note) == (None, unavailable)
+    with pytest.raises(ValueError, match="nonnegative integers"):
+        read.select(now_utc_ns=-1, max_age_ns=MAX_AGE_NS)
+
+
+def test_a_guard_read_binds_its_facts_origin_and_reason() -> None:
+    read = read_guard(
+        PAPER,
+        live_ceilings=None,
+        live_facts=None,
+        virtual_guard=StaticVirtualGuard(account=_account(), view=quiet_ceiling(), steps=STEPS),
+    )
+    with pytest.raises(ValueError, match="their origin"):
+        replace(read, origin=None)
+    with pytest.raises(ValueError, match="their origin"):
+        replace(read, reason="facts")
+    with pytest.raises(ValueError, match="their origin"):
+        replace(read, facts=None, origin=None)
+    with pytest.raises(TypeError, match="names its book"):
+        replace(read, book="PAPER")  # type: ignore[arg-type]
+    unknown = read_guard(PAPER, live_ceilings=None, live_facts=None, virtual_guard=None)
+    assert (unknown.facts, unknown.reason) == (None, "ceilings")
+    selected = unknown.select(now_utc_ns=NOW_UTC_NS, max_age_ns=MAX_AGE_NS)
+    assert (selected.ceiling, selected.guard) == (None, None)
+    assert selected.note == "guard facts: PAPER unavailable (ceilings)"

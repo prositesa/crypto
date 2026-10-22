@@ -1,7 +1,10 @@
 """One owned flat virtual genesis on the existing nondurable financial root.
 
 This is initial configuration, not settlement, a guard producer, the complete
-source collector or ENTRY authority. Reads retain the original creation time.
+source collector or ENTRY authority. capture() retains the original creation
+time; account() is the EPHEMERAL account read (P4 PLAN:1141, DECISION D3): the
+genesis scalar plus the optional static book, stamped with the owned
+exchange-corrected clock at the read, or unavailable when that clock is unusable.
 """
 
 from __future__ import annotations
@@ -24,15 +27,18 @@ from trader_domain.virtual_account import (
     VirtualAccountConfig,
     VirtualGenesis,
     VirtualSeedOrigin,
+    VirtualStaticPosition,
     build_flat_virtual_genesis,
     copy_virtual_account_config,
     copy_virtual_genesis,
+    virtual_account_state,
 )
 
 if TYPE_CHECKING:
     from trader.risk.memory_store import AdmissionStamp, MemoryRiskRepository, _Book, _Root
     from trader.risk.paper_config import _ConfigState
     from trader.risk.paper_guard import _GuardState
+    from trader_domain.clock import Clock
     from trader_domain.risk_inputs import AccountState
 
 
@@ -112,8 +118,45 @@ def _project(snapshot: ClockOffsetSnapshot, reading: ClockBracketRead) -> Offset
         or not observed.before.estimate.usable_for_signing
         or not observed.after.estimate.usable_for_signing
     ):
-        raise VirtualGenesisUnavailable("no stable original corrected creation observation")
+        raise VirtualGenesisUnavailable("no stable original corrected observation")
     return observed
+
+
+def _corrected_point(
+    base: _Root, original: ClockBracketRead
+) -> tuple[ClockOffsetSnapshot, ClockBracketRead, OffsetBracketObservation, int]:
+    """Project one bracket read through the root's own Binance offsets.
+
+    Raises VirtualGenesisUnavailable without any host-time fallback.
+    """
+    if base.clock.source is not VenueId.BINANCE:
+        raise VirtualGenesisUnavailable("virtual time needs its actual Binance clock")
+    snapshot = _copy_clock_snapshot(base.clock.snapshot)
+    reading = _copy_read(original)
+    observed = _project(snapshot, reading)
+    selected = observed.selected_sample_index
+    if selected is None:
+        raise VirtualGenesisUnavailable("no selected original offset")
+    return snapshot, reading, observed, reading.host_utc_ns + snapshot.samples[selected].offset_ns
+
+
+def _owned_reading(
+    base: _Root, clock: Clock
+) -> tuple[ClockOffsetSnapshot, ClockBracketRead, OffsetBracketObservation, int]:
+    """One owned exchange-corrected point: one bracket read of the repository clock."""
+    if base.clock.source is not VenueId.BINANCE:
+        raise VirtualGenesisUnavailable("virtual time needs its actual Binance clock")
+    native_read = getattr(clock, "read_bracket", None)
+    return _corrected_point(
+        base,
+        native_read()
+        if callable(native_read)
+        else ClockBracketRead(
+            monotonic_before_ns=clock.monotonic_ns(),
+            host_utc_ns=clock.now_utc_ns(),
+            monotonic_after_ns=clock.monotonic_ns(),
+        ),
+    )
 
 
 def _copy_receipt(original: VirtualGenesisReceipt) -> VirtualGenesisReceipt:
@@ -188,14 +231,33 @@ class VirtualAccount:
             else None
         )
 
+    def static_positions(self) -> tuple[VirtualStaticPosition, ...]:
+        """A detached copy of this owner's fixed static book (empty when none)."""
+        return copy_virtual_account_config(self._config).static_positions
+
     def account(self, book: RiskBook, venue: VenueId) -> AccountState | None:
-        """Return only this actual book's original Binance account, or unavailable."""
+        """This actual book's Binance account now, or unavailable (None).
+
+        The ephemeral account is its own truth, so the read is current and
+        reconciled at the owned clock's exchange-corrected time (DECISION D3).
+        A pending genesis or an unusable clock gives None, never a past or host time.
+        """
         if type(book) is not RiskBook or type(venue) is not VenueId:
             raise TypeError("account identities require native book and venue values")
         if book is not self._book or venue is not VenueId.BINANCE:
             return None
-        receipt = self.capture()
-        return None if receipt is None else receipt.genesis.account
+        base = self._repository._capture_root()  # noqa: SLF001 - same-root owner
+        virtual = base.books[self._book].virtual
+        if type(virtual) is not _OwnedVirtual:
+            return None
+        genesis = virtual.receipt.genesis
+        try:
+            now = _owned_reading(base, self._clock)[3]
+        except VirtualGenesisUnavailable:
+            return None
+        if now < genesis.as_of_utc_ns:
+            return None
+        return virtual_account_state(genesis, self._config.static_positions, now)
 
     def _pristine(self, base: _Root, current: _Book) -> None:
         """Inspect the full immutable graph/index outside the publication lock."""
@@ -217,24 +279,7 @@ class VirtualAccount:
         from trader.risk.memory_store import _Book, _Root  # noqa: PLC0415 - same-root shells
 
         initial_guard = self._initial_guard
-        if base.clock.source is not VenueId.BINANCE:
-            raise VirtualGenesisUnavailable("virtual genesis needs its actual Binance clock")
-        snapshot = _copy_clock_snapshot(base.clock.snapshot)
-        native_read = getattr(self._clock, "read_bracket", None)
-        reading = _copy_read(
-            native_read()
-            if callable(native_read)
-            else ClockBracketRead(
-                monotonic_before_ns=self._clock.monotonic_ns(),
-                host_utc_ns=self._clock.now_utc_ns(),
-                monotonic_after_ns=self._clock.monotonic_ns(),
-            )
-        )
-        observed = _project(snapshot, reading)
-        selected = observed.selected_sample_index
-        if selected is None:
-            raise VirtualGenesisUnavailable("creation has no selected original offset")
-        now_ns = reading.host_utc_ns + snapshot.samples[selected].offset_ns
+        snapshot, reading, observed, now_ns = _owned_reading(base, self._clock)
         genesis = build_flat_virtual_genesis(
             book=self._book,
             starting_equity_usd=self._config.starting_equity_usd,
@@ -274,11 +319,13 @@ class VirtualAccount:
         current = base.books[self._book]
         if type(current.virtual) is _OwnedVirtual:
             receipt = current.virtual.receipt
+            # The receipt retains no static book; this owner's fixed copy is its only original.
             original = copy_virtual_account_config(
                 VirtualAccountConfig(
                     book=receipt.book,
                     starting_equity_usd=receipt.genesis.starting_equity_usd,
                     origin=receipt.seed_origin,
+                    static_positions=self._config.static_positions,
                 )
             )
             if original != self._config:

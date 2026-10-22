@@ -938,26 +938,32 @@ def _make_guard_operation_binding() -> tuple[
     Callable[[type["PaperGuardOwner"], _GuardMatch, _GuardCurrent], None],
     Callable[[], _GuardOperations],
 ]:
-    """Resolve the existing import cycle once, before any repository/source callback.
+    """Resolve original metadata at runtime owner construction, before source callbacks.
 
-    This holds original function metadata, never guard data or source authority.
-    Early pre-seeding makes the real guard module's one installation fail before
-    any repository exists; it cannot turn donor operations into a native source.
+    Imports construct only this empty private cell. Actual guard owners install
+    the same original tuple; repeated identical identities are harmless. A
+    different pre-seeded tuple blocks native owner construction without invoking
+    donor functions. This holds metadata, never guard data or source authority.
     """
+    binding_lock = Lock()
     operations: _GuardOperations | None = None
 
     def bind(kind: type["PaperGuardOwner"], check: _GuardMatch, current: _GuardCurrent) -> None:
         nonlocal operations
-        if operations is not None:
-            raise TypeError("original guard operation metadata is already installed")
-        if type(check) is not FunctionType or type(current) is not FunctionType:
-            raise TypeError("guard operation metadata needs original functions")
-        operations = kind, check, current
+        with binding_lock:
+            if operations is not None:
+                if operations[0] is kind and operations[1] is check and operations[2] is current:
+                    return
+                raise TypeError("original guard operation metadata is already installed")
+            if type(check) is not FunctionType or type(current) is not FunctionType:
+                raise TypeError("guard operation metadata needs original functions")
+            operations = kind, check, current
 
     def read() -> _GuardOperations:
-        if operations is None:
-            raise InvalidCommit("original guard operation metadata is not installed")
-        return operations
+        with binding_lock:
+            if operations is None:
+                raise InvalidCommit("original guard operation metadata is not installed")
+            return operations
 
     return bind, read
 

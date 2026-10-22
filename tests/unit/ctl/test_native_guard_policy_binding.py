@@ -7,6 +7,7 @@ from collections.abc import Callable, Iterator, Mapping
 from contextlib import ExitStack
 from dataclasses import replace
 from decimal import Decimal
+from pathlib import Path
 from types import FrameType, MappingProxyType
 from typing import Any, cast
 
@@ -391,7 +392,7 @@ def test_original_metadata_binder_cannot_be_bound_twice() -> None:
     assert calls == []
 
 
-def test_early_metadata_preseed_stops_real_module_before_donor_call() -> None:
+def test_early_metadata_preseed_stops_real_owner_before_donor_call() -> None:
     code = """
 from trader.risk import memory_store as memory
 calls = []
@@ -399,14 +400,23 @@ def donated(*args, **kwargs):
     calls.append('donor')
     raise AssertionError('donor must never run')
 memory._BIND_GUARD_COMMIT_OPERATIONS(object, donated, donated)
+from trader.risk import paper_guard
+from tests.unit.ctl import test_native_risk_config_source as native_risk
+assert memory._READ_GUARD_COMMIT_OPERATIONS() == (object, donated, donated)
 try:
-    from trader.risk import paper_guard
+    native_risk._runtime()
 except TypeError:
     pass
 else:
-    raise AssertionError('preseed must reject real source import')
+    raise AssertionError('preseed must reject actual native owner construction')
 assert calls == []
 """
+    code = (
+        "import sys\nsys.path.insert(0, "
+        + repr(str(Path(__file__).resolve().parents[3]))
+        + ")\n"
+        + code
+    )
     result = subprocess.run(
         [sys.executable, "-I", "-c", code], capture_output=True, timeout=30, check=False
     )
@@ -567,3 +577,84 @@ def test_original_rejected_audit_stays_source_free_after_guard_close(
     assert result.receipt.context is None
     assert not result.receipt.ledger_after.items
     assert calls == []
+
+
+def test_importing_guard_does_not_install_operation_metadata() -> None:
+    code = """
+from trader.risk import memory_store as memory
+from trader.risk import paper_guard
+try:
+    memory._READ_GUARD_COMMIT_OPERATIONS()
+except memory.InvalidCommit:
+    pass
+else:
+    raise AssertionError('import must not install runtime owner metadata')
+"""
+    result = subprocess.run(
+        [sys.executable, "-I", "-c", code], capture_output=True, timeout=30, check=False
+    )
+    assert result.returncode == 0, result.stderr.decode()
+    assert result.stdout == b""
+
+
+@pytest.mark.parametrize("book", [RiskBook.PAPER, RiskBook.SIMULATION])
+def test_repeated_actual_owner_construction_keeps_same_metadata(book: RiskBook) -> None:
+    first = native_risk._runtime(book=book)
+    original = memory._READ_GUARD_COMMIT_OPERATIONS()
+    assert first.guard is not None
+    second = native_risk._runtime(book=book)
+    assert second.guard is not None
+    assert second.guard is not first.guard
+    assert memory._READ_GUARD_COMMIT_OPERATIONS() is original
+    memory._BIND_GUARD_COMMIT_OPERATIONS(*original)
+    assert memory._READ_GUARD_COMMIT_OPERATIONS() is original
+
+
+def test_first_concurrent_paper_and_simulation_owners_share_original_metadata() -> None:
+    code = """
+from threading import Barrier, Thread
+from trader.risk import memory_store as memory
+from trader.risk import paper_guard
+from trader_domain.risk_intent import RiskBook
+from tests.unit.ctl import test_native_risk_config_source as native_risk
+try:
+    memory._READ_GUARD_COMMIT_OPERATIONS()
+except memory.InvalidCommit:
+    pass
+else:
+    raise AssertionError('fresh process has no constructed guard owner yet')
+start = Barrier(3)
+answers, errors = [], []
+def build(book):
+    try:
+        start.wait(timeout=15)
+        runtime = native_risk._runtime(book=book)
+        assert runtime.guard is not None
+        answers.append((runtime, memory._READ_GUARD_COMMIT_OPERATIONS()))
+    except BaseException as error:
+        errors.append(type(error).__name__)
+threads = [Thread(target=build, args=(book,), daemon=True)
+           for book in (RiskBook.PAPER, RiskBook.SIMULATION)]
+for thread in threads:
+    thread.start()
+start.wait(timeout=15)
+for thread in threads:
+    thread.join(timeout=15)
+assert not any(thread.is_alive() for thread in threads)
+assert errors == [], errors
+assert len(answers) == 2
+original = memory._READ_GUARD_COMMIT_OPERATIONS()
+assert all(answer[1] is original for answer in answers)
+assert {answer[0].genesis.book for answer in answers} == {RiskBook.PAPER, RiskBook.SIMULATION}
+"""
+    code = (
+        "import sys\nsys.path.insert(0, "
+        + repr(str(Path(__file__).resolve().parents[3]))
+        + ")\n"
+        + code
+    )
+    result = subprocess.run(
+        [sys.executable, "-I", "-c", code], capture_output=True, timeout=60, check=False
+    )
+    assert result.returncode == 0, result.stderr.decode()
+    assert result.stdout == b""

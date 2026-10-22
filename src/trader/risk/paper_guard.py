@@ -1670,6 +1670,13 @@ class PaperGuardOwner:
             raise TypeError("initial guard requires the actual configured virtual owner")
         if not _core_current(_POSITIVE_IMPORT_GUARDS):
             raise PaperGuardUnavailable("initial guard original composition changed")
+        # Runtime owner construction resolves metadata before source callbacks.
+        # Importing this module alone must not install cross-module state.
+        _BIND_GUARD_COMMIT_OPERATIONS(
+            PaperGuardOwner,
+            vars(PaperGuardOwner)["_check_guard_model"],
+            vars(PaperGuardOwner)["_guard_current"],
+        )
         self._repository = repository
         self._book = book
         self._dispatch = _GUARD_DISPATCH_NATIVE
@@ -2457,9 +2464,3 @@ def _capture_import_guards(*, positive: bool) -> _CoreGuards:
 
 _CONTROL_IMPORT_GUARDS = _capture_import_guards(positive=False)
 _POSITIVE_IMPORT_GUARDS = _capture_import_guards(positive=True)
-
-_BIND_GUARD_COMMIT_OPERATIONS(
-    PaperGuardOwner,
-    vars(PaperGuardOwner)["_check_guard_model"],
-    vars(PaperGuardOwner)["_guard_current"],
-)

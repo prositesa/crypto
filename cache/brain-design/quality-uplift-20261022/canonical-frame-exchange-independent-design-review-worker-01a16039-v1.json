@@ -1,0 +1,297 @@
+{
+  "status": "DESIGN_REVIEW_CLOSED_CONDITIONAL_CACHE_MECHANICS_ONLY_ACTUAL_ADOPTION_NONCLEAR",
+  "reviewer": "worker_failure_review / same root R11 continuation / 01a16039",
+  "proposal": {
+    "path": ".cache/brain-design/quality-uplift-20261022/canonical-frame-exchange-next-contract-root-20261022.json",
+    "sha256": "edb00320178ebd7ed1c5a1c51f950ad6e3a8476261a675284f1aaef32394c4af"
+  },
+  "scope": "Independent read-only source/design review; no product imports, tests, scanner execution, runtime, network, actual source, docs, memory, Git or router changes.",
+  "independent_checks": {
+    "proposal_raw_sha256_exact": true,
+    "source_pins_checked": 17,
+    "source_pins_exact": true,
+    "proposal_AST_anchors_checked": 11,
+    "proposal_AST_anchors_exact": true,
+    "proposed_brain_package_currently_absent": true
+  },
+  "confirmed_design": [
+    "The callback-owning exchange belongs to core application trader.agent.brain, using canonical L0 context/grounding/wire. It must not be moved into pure L0 or import a harness to bypass a package rule.",
+    "Original context preparation snapshots request/pack/policy before transport. A fresh outbound copy and inspection before the fake port, followed by unchanged CALL_REQUEST encoding, can bind the exact immutable native frame object handed once to that port.",
+    "Original LinkFrame enforces DECISION for CALL_REQUEST; original decode_frame enforces accepted verb, model validation, header/cap and byte-exact canonical re-encoding. Exact native bytes and cap checks before decoder avoid calling offered subclass protocols. A second parser or permissive decoder is unnecessary.",
+    "The same prepared context validates the decoded result with existing IDENTITY/CHRONOLOGY/CONTEXT semantics. This proves supplied-context validation and the upper deadline check only; provider delivery, dispatch lower bound and complete application call chronology remain unproven.",
+    "Frame hashes include the original four-byte header and are independent of market/full-pack/per-text/charter hashes. They are facts about bytes offered to and returned from the injected port, not a journal prompt formula or a model receipt.",
+    "Preserving transport ABSTAIN, parser Abstain and Parsed separately is sound. Returned nested DTOs and INTERNAL repair text are caller-owned data; a fixed repr or frozen result shell does not make arbitrary inspection/logging safe."
+  ],
+  "findings": [
+    {
+      "id": "CFE-S01",
+      "kind": "mandatory_actual_adoption_scope_blocker",
+      "status": "CONFIRMED_SOURCE_ONLY_NO_RUNTIME_CLAIM",
+      "evidence": [
+        "tests/architecture/test_tripwires.py:47-78 CODE_PACKAGES has Phase1/2/3/4/MV/SB, with no trader.agent.brain",
+        "tests/architecture/test_tripwires.py:239-241 _may_hold_code",
+        "tests/architecture/test_tripwires.py:386-391 test_packages_that_a_later_phase_owns_are_empty",
+        "tests/architecture/rules/scope.py:961-980 package_content_findings",
+        "src/trader/agent/__init__.py declares Phases6-10 and remains docstring-only",
+        ".cache/brain-design/PLAN.md:382 and 979-983 specify future exact subpackage and AR-B-10-AGENT, not current enforcement"
+      ],
+      "consequence": "NEW brain/__init__.py by itself does not authorize framed_exchange.py: the existing later-phase package test will find a module in an empty package. Omitting the initializer to evade package enumeration, falsely naming Phase1, widening trader.agent, changing L0 ownership, or suppressing the rule is not an acceptable resolution.",
+      "required_disposition": "Any cache candidate is mechanics-only prospective namespace work, with SCOPE-EMPTY and actual-adoption readiness explicitly NONCLEAR. Actual adoption requires a separately approved exact subpackage/owner-phase plus boundary-contract/test scope from the existing plan; this review grants none and changes no rule."
+    }
+  ],
+  "precise_options_before_implementation_grant": [
+    {
+      "option": "Prospective core cache mechanics",
+      "paths": "framed_exchange.py + its new test + separately declared NEW docstring-only brain/__init__.py, if package policy requires it",
+      "conditions": "No actual owner adoption or full architecture PASS claim; retain and report current SCOPE-EMPTY refusal. Later exact subpackage and AR-B-10-style boundary opening requires its own root scope and acceptance. Do not silently fold boundary edits into two files."
+    },
+    {
+      "option": "Smallest legal test-only mechanics proof",
+      "paths": "One private test fixture/helper under tests using original L0 owners/wire",
+      "conditions": "No new production owner implementation or pipeline integration claim; actual package and lifecycle work remain pending."
+    }
+  ],
+  "mandatory_candidate_review_points": [
+    "Exactly one fresh outbound copy and inspection before port; no caller snapshot or prepared private-state recapture after port. Hash the same immutable request frame object sent once, and the exact returned native response frame.",
+    "A real prepared PROBE is already refused during canonical preparation. A probe-purpose fault-injection test at exchange must be described as such, retain zero port calls and must not weaken canonical preparation to manufacture a valid PROBE owner.",
+    "Trusted injected port is the premise. No same-process hostile callback/private-attribute/class/global rewriting isolation is claimed; method alias capture cannot confer that general isolation.",
+    "Ordinary exception privacy checks inspect owned exchange traceback frames and fixed own errors without caller/foreign frames or arbitrary immutable-string erasure claims. Process-control BaseException must retain identity and run owned cleanup, but foreign/caller traceback erasure is not implied.",
+    "No new timeout, current UTC, admission, READY/PASS/provider state, account selection, retry, quota, journal formula, risk or execution authority is created by this fake port proof.",
+    "Causal variants need actual discriminating assertions, including pre-port validation, exact request object/hash/header, post-port original context, strict response type/verb/cap and no fabricated ABSTAIN. Old focused63/75/87/139 evidence is reused only for unchanged dependencies, never relabeled as fresh exchange proof."
+  ],
+  "root_concurrence": "Root message accepted CFE-S01 and directed conditional cache mechanics or test-only proof, no actual phase/package opening and no L0 workaround.",
+  "source_pins": {
+    "src/trader_domain/brain_context.py": {
+      "sha256": "e2c231d866113e03e0abab1b3c6520bb2ff8cb83abd5073171145903d781d8af",
+      "matches_proposal": true
+    },
+    "src/trader_domain/brain_grounding.py": {
+      "sha256": "d1c1331361f5d56e654429ba7f266d5ff88d91fbad19227db63f900863130e2d",
+      "matches_proposal": true
+    },
+    "src/trader_domain/brain_wire.py": {
+      "sha256": "996df0a47399c0a5d9921ced838c172661e12e835eba8e0313afaa1854c7a70e",
+      "matches_proposal": true
+    },
+    "src/trader_domain/brain_pack.py": {
+      "sha256": "134ce826b0d79f2e228fbdea227ab2bc8ecf7e926a7ce00bd02d2169c1690d92",
+      "matches_proposal": true
+    },
+    "src/trader_domain/brain_outputs.py": {
+      "sha256": "7cc1f81ee33602b6268bc1b43fb060251cc18bd11722d1ad241958601381f759",
+      "matches_proposal": true
+    },
+    "src/trader_domain/brain_records.py": {
+      "sha256": "17d0314b03bf8a93e4ea6152ad8dacbe64dc72a0f6ee23e0bd24a1fd04be355b",
+      "matches_proposal": true
+    },
+    "src/trader/agent/__init__.py": {
+      "sha256": "b3e312001898a795db793d83cab0803f822e098da823d4827835404e48d35256",
+      "matches_proposal": true
+    },
+    "tests/unit/brain/test_brain_context.py": {
+      "sha256": "174ffdc1fb902acdfe9fafa8ea2ee68c9363c37a4785f53c0378f9c5ddf42bdb",
+      "matches_proposal": true
+    },
+    "tests/unit/brain/test_brain_grounding.py": {
+      "sha256": "b149b7a0a39f25fdacf2814ab3cef57ab41c8cb1bddb10afaac2211d38530227",
+      "matches_proposal": true
+    },
+    "tests/unit/brain/test_wire.py": {
+      "sha256": "9492cd3285d8ef430464a8c9a21dce91c0c947588e2b4ab7d7272ea5d5e38a97",
+      "matches_proposal": true
+    },
+    "tests/unit/brain/pack_builders.py": {
+      "sha256": "a9991792654e321d690392ebd33bd10a4400aada60dda0ca8e6f35197048ef16",
+      "matches_proposal": true
+    },
+    "tests/architecture/rules/contracts.py": {
+      "sha256": "c618a4a5bf1f58827c77fe4c6d176f613dbd67e85f9e6dcd96a6f82dbabd3d96",
+      "matches_proposal": true
+    },
+    "tests/architecture/rules/scope.py": {
+      "sha256": "0b271d39497bb9e557ee4e2f1254b6368c422b0391d76c58c788dc7976f9b043",
+      "matches_proposal": true
+    },
+    ".cache/brain-design/quality-uplift-20261022/precall-b6-b8-integration-next-scope-linux-01a16039.json": {
+      "sha256": "56b91377579429b159d2f55bf3d308f5fc439196345ad682d46ab9d555a67f99",
+      "matches_proposal": true
+    },
+    ".cache/brain-design/quality-uplift-20261022/role-cards-bp2-quality-candidate.json": {
+      "sha256": "b2c7140afd5612ec983a2efad4d819c45804e7d4effcaa7442f9d6d5ff94b92f",
+      "matches_proposal": true
+    },
+    ".cache/brain-design/quality-uplift-20261022/paired-prompt-evaluation-contract.json": {
+      "sha256": "2862d8965fd74312a2afbc18d40b95e1666729259a560bbec482bcafc1deffb4",
+      "matches_proposal": true
+    },
+    ".cache/brain-design/PLAN.md": {
+      "sha256": "2443198632f676715952b98a1b3f7f0f76818793b78d3a5a12a4e2f9f7e8a557",
+      "matches_proposal": true
+    }
+  },
+  "proposal_AST_anchors": {
+    "src/trader_domain/brain_context.py::prepare_grounded_context": {
+      "line": 250,
+      "end_line": 269,
+      "ast_sha256": "01f2066255e2ef48579771518db95979798873782ba1c0833cd79a6c1fe55629",
+      "matches_proposal": true
+    },
+    "src/trader_domain/brain_context.py::outbound_request": {
+      "line": 85,
+      "end_line": 95,
+      "ast_sha256": "15379420897005584c4756e3eda6dd0c97d42a0b05f8dac79993e54caca612c3",
+      "matches_proposal": true
+    },
+    "src/trader_domain/brain_context.py::validate_result": {
+      "line": 97,
+      "end_line": 107,
+      "ast_sha256": "483ab948b708cdbcbddbda2e30e4cee8ecdae054da80f49483eb95aa364a643b",
+      "matches_proposal": true
+    },
+    "src/trader_domain/brain_context.py::inspection": {
+      "line": 109,
+      "end_line": 119,
+      "ast_sha256": "ba9c4e4f0e29be15e8291268d22a7791fb5686f2d54ce01cc22a4b62bb2b2e34",
+      "matches_proposal": true
+    },
+    "src/trader_domain/brain_grounding.py::validate_transport_output": {
+      "line": 69,
+      "end_line": 148,
+      "ast_sha256": "0423198f096a0571ab0aecd9bf9a5a0e83e4205b03e39c78c2fe2fb53af49832",
+      "matches_proposal": true
+    },
+    "src/trader_domain/brain_wire.py::LinkFrame": {
+      "line": 681,
+      "end_line": 693,
+      "ast_sha256": "0e002502b6e6767beb626b370e27a1413a69e17b01c3a47e1daacf230dd6676e",
+      "matches_proposal": true
+    },
+    "src/trader_domain/brain_wire.py::encode_frame": {
+      "line": 696,
+      "end_line": 710,
+      "ast_sha256": "3a9a6b3a7567fc89fc11f346cea400fd1b11a1f4a1ebdb219cda13080d53738c",
+      "matches_proposal": true
+    },
+    "src/trader_domain/brain_wire.py::frame_length": {
+      "line": 713,
+      "end_line": 726,
+      "ast_sha256": "7a7b82b5deba60a2d198dc05786b95a1367a4fd52cff65d2803d95afbcbe1b93",
+      "matches_proposal": true
+    },
+    "src/trader_domain/brain_wire.py::decode_frame": {
+      "line": 763,
+      "end_line": 786,
+      "ast_sha256": "3e0e961fe746eb83abdfc0cdf23899ab4918c8110d8a57ab1606f5f2a3258f65",
+      "matches_proposal": true
+    },
+    "src/trader_domain/brain_outputs.py::_checked_call": {
+      "line": 1522,
+      "end_line": 1546,
+      "ast_sha256": "8c85aaaf1dc21570b445b8b34b19a6ed40ef7f94badce01644979ff36f40a137",
+      "matches_proposal": true
+    },
+    "src/trader_domain/brain_records.py::AiCallRecord": {
+      "line": 448,
+      "end_line": 514,
+      "ast_sha256": "b138777228483cc5b96f4c543a5e52b38d605defe8e95a2d4fa2f7daf1b5ad3c",
+      "matches_proposal": true
+    }
+  },
+  "additional_source_pins_and_anchors": {
+    "tests/architecture/test_tripwires.py": {
+      "sha256": "32e66d6d3d69b44812d3f2c9fa14938d2179350662f512f35af48256a5041e03",
+      "AST_anchors": {
+        "_may_hold_code": {
+          "line": 239,
+          "end_line": 241,
+          "ast_sha256": "8b71a5dff190ec1eac159e37b6d1c619f8a4b2dd82075ac1f37eb3a20006fd77"
+        },
+        "test_package_docstrings_name_the_owner_phase_that_the_scope_table_uses": {
+          "line": 244,
+          "end_line": 259,
+          "ast_sha256": "ff2e013838ea8611e14943a4fbeea10d19b5be94e293931669c4c22e440416a2"
+        },
+        "test_packages_that_a_later_phase_owns_are_empty": {
+          "line": 386,
+          "end_line": 391,
+          "ast_sha256": "b498e1a3951cb683399c5907c36657699503025df04b591715506c330361f5bd"
+        }
+      }
+    },
+    "tests/architecture/rules/scope.py": {
+      "sha256": "0b271d39497bb9e557ee4e2f1254b6368c422b0391d76c58c788dc7976f9b043",
+      "AST_anchors": {
+        "package_content_findings": {
+          "line": 960,
+          "end_line": 980,
+          "ast_sha256": "9e7ad373dd7e2eac528aad01694f75c0cd6aeb835ca5ac6c59bcf5668c361619"
+        }
+      }
+    },
+    "src/trader_domain/brain_wire.py": {
+      "sha256": "996df0a47399c0a5d9921ced838c172661e12e835eba8e0313afaa1854c7a70e",
+      "AST_anchors": {
+        "LinkFrame": {
+          "line": 681,
+          "end_line": 693,
+          "ast_sha256": "0e002502b6e6767beb626b370e27a1413a69e17b01c3a47e1daacf230dd6676e"
+        },
+        "encode_frame": {
+          "line": 696,
+          "end_line": 710,
+          "ast_sha256": "3a9a6b3a7567fc89fc11f346cea400fd1b11a1f4a1ebdb219cda13080d53738c"
+        },
+        "decode_frame": {
+          "line": 763,
+          "end_line": 786,
+          "ast_sha256": "3e0e961fe746eb83abdfc0cdf23899ab4918c8110d8a57ab1606f5f2a3258f65"
+        }
+      }
+    },
+    "src/trader_domain/brain_context.py": {
+      "sha256": "e2c231d866113e03e0abab1b3c6520bb2ff8cb83abd5073171145903d781d8af",
+      "AST_anchors": {
+        "PreparedGroundedContext": {
+          "line": 65,
+          "end_line": 119,
+          "ast_sha256": "111c1b899197b9b9efd8f0aca2f99e2efc485ea2cdf562d29e54d8381532d57c"
+        },
+        "_prepare_closed": {
+          "line": 208,
+          "end_line": 247,
+          "ast_sha256": "caefd7b8d4594f881d6e944d12c4885cd6a155e427677c752bf441aff803bd2b"
+        }
+      }
+    },
+    "src/trader_domain/brain_grounding.py": {
+      "sha256": "d1c1331361f5d56e654429ba7f266d5ff88d91fbad19227db63f900863130e2d",
+      "AST_anchors": {
+        "GroundingContractError": {
+          "line": 33,
+          "end_line": 40,
+          "ast_sha256": "a147cef141f40d0672f4064a2531bf6be03a1d000d5faf0d2daffb21a9ccfed9"
+        },
+        "validate_transport_output": {
+          "line": 69,
+          "end_line": 148,
+          "ast_sha256": "0423198f096a0571ab0aecd9bf9a5a0e83e4205b03e39c78c2fe2fb53af49832"
+        }
+      }
+    },
+    "pyproject.toml": {
+      "sha256": "83454d8bf9d497d10379836d15e7c9fb6830444485edfba4b226fa7b01f87224"
+    },
+    "docs/ARCHITECTURE.md": {
+      "sha256": "7b7525653b0a9fd6f38238376212a778ecf98ef325668d93e6a5e8fee3dd322f"
+    }
+  },
+  "limits": {
+    "implementation_review": false,
+    "functional_execution": false,
+    "actual_architecture_acceptance": false,
+    "combined_whole_acceptance": false,
+    "accounts_or_delivery": false,
+    "authorization_from_this_report": false
+  }
+}

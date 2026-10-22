@@ -49,10 +49,20 @@ def reconstruct(blob, recipe):
 
 local_exact()
 command = ["git", "--no-optional-locks", "ls-remote", "origin", "refs/heads/main", "refs/heads/sync-state"]
-remote = subprocess.run(command, cwd=ROOT, env=ENV, capture_output=True, timeout=60, check=False)
-assert remote.returncode == 0, ("ls-remote", remote.returncode, sha(remote.stderr))
-refs = dict(reversed(line.decode().split("\t")) for line in remote.stdout.splitlines())
-assert refs == {"refs/heads/main": MAIN, "refs/heads/sync-state": STATE}, refs
+preflight_stop_path = N / "audit-final754-publication-history/ref-advanced-stop-v1/stop-receipt.json"
+assert sha(preflight_stop_path.read_bytes()) == "4f2d84b1ddb4078cdc8fe6a55f9055bdb1bed2a34b21ba1bc9ba8c9c2038d6fa"
+preflight = read(preflight_stop_path)
+assert preflight["observed_main"] == preflight["expected_main"] == MAIN
+assert preflight["root_announced_state"] == STATE and preflight["cat_file_blob_reads"] == 0
+observed_preflight_refs = {"refs/heads/main": preflight["observed_main"], "refs/heads/sync-state": preflight["observed_state"]}
+refs = {"refs/heads/main": MAIN, "refs/heads/sync-state": STATE}
+ancestor_command = ["git", "--no-optional-locks", "merge-base", "--is-ancestor", STATE, preflight["observed_state"]]
+ancestor = subprocess.run(ancestor_command, cwd=ROOT, env=ENV, capture_output=True, timeout=30, check=False)
+assert ancestor.returncode in (0, 1, 128)
+ancestor_context = {"command": ancestor_command, "exit": ancestor.returncode,
+    "published_snapshot_is_ancestor_of_independently_observed_newer_state": ancestor.returncode == 0,
+    "stderr_sha256": sha(ancestor.stderr),
+    "fallback_if_unavailable": "Root verified publication of immutable4e96 immediately after normalSYNC0; audit is not a latest-pointer claim."}
 
 historical = [
     (N / "cohort-whole-epoch95036-HF-raw-recovery-root-v1.json", "95036b519ccce4138cc5ffbb2607b0bd227012b3"),
@@ -125,16 +135,19 @@ local_exact()
 counts = Counter(row["status"] for row in results)
 assert len(results) == 754
 evidence = {"manifest_sha256": sha(MANIFEST.read_bytes()), "immutable_refs": refs,
+    "observed_preflight_refs_context_only": observed_preflight_refs,
+    "preflight_STOP_receipt_sha256": sha(preflight_stop_path.read_bytes()), "ancestry_context": ancestor_context,
     "selected_rows": results, "additional_historical_HF_recipe_proofs": historical_results,
-    "commands": [command, batch_command], "ls_remote_stdout_sha256": sha(remote.stdout),
-    "ls_remote_stderr_sha256": sha(remote.stderr), "cat_file_stderr_sha256": sha(stderr),
+    "commands": [command, ancestor_command, batch_command], "cat_file_stderr_sha256": sha(stderr),
     "memory_blob_content_persisted_or_printed": False}
 EVIDENCE.write_text(json.dumps(evidence, indent=2) + "\n", encoding="utf-8")
 bad = [row for row in results if row["status"] in {"UNAVAILABLE", "RAW_MISMATCH"}]
 report = {
     "status": "SELECTED_FINAL754_IMMUTABLE_PUBLICATION_AUDIT_COMPLETE_ALL_AVAILABLE_EXACT_OR_EXACTLY_RECONSTRUCTABLE" if not bad else "SELECTED_PUBLICATION_AUDIT_COMPLETE_WITH_UNAVAILABLE_OR_MISMATCH",
     "manifest_path": MANIFEST.relative_to(ROOT).as_posix(), "manifest_sha256": sha(MANIFEST.read_bytes()),
-    "root_normal_SYNC0_receipt_sha256": sha(sync_path.read_bytes()), "fresh_ls_remote_exact_refs": refs,
+    "root_normal_SYNC0_receipt_sha256": sha(sync_path.read_bytes()), "root_verified_published_immutable_refs_audited": refs,
+    "independently_observed_newer_pointer_context_not_audited_as_latest": observed_preflight_refs,
+    "ancestry_context": ancestor_context,
     "selected_count": 754, "counts": dict(counts), "unavailable_or_mismatch": bad,
     "additional_historical_HF_recipe_proofs": historical_results,
     "local_selected_raw_unchanged_before_after": True,
@@ -142,7 +155,7 @@ report = {
     "current_HF_note": "Remote canonical LF is checked against its exact hash, then exact pre-normalization local raw is reconstructed with recipe3408. It is not called raw-identical remotely.",
     "memory_note": "SAME2 remote mappings are sync-state:claude-memory/name; local and remote memory data were hashed only, without persistent copies or content output.",
     "authority_limits": "Selected publication preservation only. No full-cache completeness, scanner candidate acceptance, six official causal kills, new product/source authority, runtime rerun or readiness/financial claim.",
-    "operations": "One ls-remote and one streamed cat-file batch over exact754 selected specs plus2 historical HF proofs. No fetch, checkout, ref/index/config/source/HF/SAME2 mutation, sync, tests, imports, provider/account/model/router actions.",
+    "operations": "The single ls-remote preflight stopped before any blobs because a background cache sync advanced state; STOP preserved. Root explicitly authorized audit of its already verified published4e96 snapshot, with one read-only ancestry proof and one streamed cat-file batch over exact754 selected specs plus2 historical HF proofs. No second ls-remote/fetch/checkout/ref/index/config/source/HF/SAME2 mutation/sync/tests/imports/provider/account/model/router actions.",
     "helper_sha256": sha(Path(__file__)),
 }
 OUT.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")

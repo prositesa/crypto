@@ -672,7 +672,7 @@ def _coin_m_requests(w: World) -> list[fakes.Recorded]:
 def test_over_sockets_the_flat_side_is_read_signed_and_passes(kind: TransportKind) -> None:
     with world(kind=kind) as w:
         result = w.run(*STATUS)
-        assert result.code == EXIT_UNVERIFIED, result.stdout + result.stderr
+        assert result.code == EXIT_OK, result.stdout + result.stderr  # the cap is judged (R13)
         assert PASS_LINE in result.stdout
         assert "BX-PROBE-23 [ANSWERED]" in result.stdout
         assert "ACCEPTED: the COIN-M host answered signed reads" in " ".join(result.stdout.split())

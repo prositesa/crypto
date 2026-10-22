@@ -20,8 +20,9 @@ Code      Meaning
 
 A script that wants "everything is fine" tests for 0 and nothing else. That is safe because every
 mandatory item of BX-DC-13 and BX-DC-14 is a check: one that cannot be read (the COIN-M side, when
-its read is refused or fails; the leverage cap, until one is named) is UNKNOWN, so ``exchange
-status`` ends in 3 at best (F2). WARN passes by
+its read is refused or fails) is UNKNOWN, so ``exchange status`` ends in 3 at best then (F2); the
+leverage cap is judged against the limit set's caps or ``--max-leverage`` (Phase 4 plan R13). WARN
+passes by
 design (DEPLOYMENT_DESKTOP 8.3: WARN lines allow), so the result names every
 WARN check. Under SEPARATE_READ_TRADE the READ key's futures permission is a FAIL, not a WARN
 (SAFE-05, F4). Under the single-key models (answer "Key model 2026-10-10") a held trading

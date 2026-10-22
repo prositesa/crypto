@@ -17,6 +17,7 @@ from tests.unit.exchange_core.support import (
     AS_OF_NS,
     account_config_fields,
     make_algo,
+    make_instrument,
     make_order,
     make_position,
     restrictions_fields,
@@ -24,7 +25,7 @@ from tests.unit.exchange_core.support import (
 )
 from trader.store.grade import SqliteGrade
 from trader.sys.preflight import checks
-from trader.sys.preflight.facts import REFUSAL_HINTS, PublicFacts, StatusOptions
+from trader.sys.preflight.facts import REFUSAL_HINTS, ExchangeFacts, PublicFacts, StatusOptions
 from trader.sys.preflight.model import MAX_TEXT_CHARS, PASSING_STATUSES, CheckResult, CheckStatus
 from trader_domain.clock import (
     NS_PER_MS,
@@ -37,9 +38,11 @@ from trader_domain.clock import (
     ManualClock,
     OffsetReason,
 )
+from trader_domain.contract_family import ContractFamily
 from trader_domain.exchange_models import (
     AccountConfig,
     ApiRestrictions,
+    ExchangeInfo,
     SymbolConfig,
     WorkingOrders,
 )
@@ -496,29 +499,267 @@ def test_an_empty_scope_is_unknown_and_names_the_remedy() -> None:
     assert "--symbols" in result.detail
 
 
-def test_unread_symbol_config_is_unknown_for_all_three_symbol_checks() -> None:
-    facts = clean_facts(
-        symbol_configs=None, failures={"symbol_config": read_failure("symbol_config")}
-    )
+def test_unread_symbol_config_is_unknown_for_the_symbol_checks_that_must_read_it() -> None:
+    unread = {"failures": {"symbol_config": read_failure("symbol_config")}}
+    facts = clean_facts(symbol_configs=None, **unread)
     assert checks.check_margin_type(facts).status is CheckStatus.UNKNOWN
-    assert checks.check_leverage_cap(facts, 5).status is CheckStatus.UNKNOWN
     assert checks.check_auto_add_margin(facts).status is CheckStatus.UNKNOWN
-
-
-def test_leverage_at_the_cap_passes_and_above_fails() -> None:
-    configs = _configs(BTCUSDT={"leverage": 5}, ETHUSDT={"leverage": 3})
-    assert checks.check_leverage_cap(clean_facts(symbol_configs=configs), 5).status is (
-        CheckStatus.PASS
-    )
-    over = checks.check_leverage_cap(clean_facts(symbol_configs=configs), 4)
-    assert over.status is CheckStatus.FAIL
-    assert "BTCUSDT" in over.observed
-
-
-def test_leverage_of_an_unlisted_symbol_is_unknown() -> None:
-    configs = _configs(BTCUSDT={"leverage": 3})
-    result = checks.check_leverage_cap(clean_facts(symbol_configs=configs), 5)
+    # The leverage cap judges open positions only (R13): an open one whose leverage was not read
+    # is UNKNOWN with the reason; with every symbol flat nothing is judged and it passes.
+    held = clean_facts(symbol_configs=None, positions=(make_position(symbol="BTCUSDT"),), **unread)
+    result = checks.check_leverage_cap(held, LIMIT_CAPS)
     assert result.status is CheckStatus.UNKNOWN
+    assert "BTCUSDT leverage not read" in result.observed
+    assert UNREAD in result.detail
+    flat = checks.check_leverage_cap(facts, LIMIT_CAPS)
+    assert flat.status is CheckStatus.PASS
+    assert "flat (information): BTCUSDT leverage not read" in flat.observed
+
+
+# --- the leverage cap (BX-DC-13; P4 R13, decision D11) -------------------------------------------
+
+LIMIT_CAPS = checks.LeverageCaps(
+    global_cap=5,
+    family_caps={
+        ContractFamily.CRYPTO_PERPETUAL: 5,
+        ContractFamily.QUARTERLY_DELIVERY: 5,
+        ContractFamily.TRADIFI_PERPETUAL: 3,
+        ContractFamily.COIN_M_PERPETUAL: 3,
+        ContractFamily.COIN_M_DELIVERY: 3,
+    },
+    source="the limit set (test)",
+)
+"""The registry's leverage keys: 5x global, 5x crypto and quarterly, 3x TradFi and COIN-M."""
+
+
+def _listing(**types: str) -> ExchangeInfo:
+    """A listing with one instrument per symbol, of the given ``contractType``."""
+    return ExchangeInfo(
+        symbols=tuple(
+            make_instrument(symbol=symbol, pair=symbol, contract_type=kind)
+            for symbol, kind in types.items()
+        ),
+        as_of_utc_ns=AS_OF_NS,
+    )
+
+
+def _leverages(**by_symbol: int) -> tuple[SymbolConfig, ...]:
+    """Symbol configurations with the given leverage per symbol."""
+    return tuple(
+        SymbolConfig(**symbol_config_fields(symbol=symbol, leverage=leverage))
+        for symbol, leverage in by_symbol.items()
+    )
+
+
+def _held(*symbols: str, **leverage: int) -> ExchangeFacts:
+    """Clean facts with an open position on ``symbols`` and the given leverage per symbol."""
+    return clean_facts(
+        positions=tuple(make_position(symbol=symbol) for symbol in symbols),
+        symbol_configs=_leverages(**leverage),
+        exchange_info=_listing(BTCUSDT="PERPETUAL", ETHUSDT="PERPETUAL"),
+    )
+
+
+def test_an_open_position_at_its_cap_passes_and_one_above_fails() -> None:
+    at_cap = checks.check_leverage_cap(_held("BTCUSDT", BTCUSDT=5, ETHUSDT=3), LIMIT_CAPS)
+    assert at_cap.status is CheckStatus.PASS
+    assert "open within the cap: BTCUSDT 5x (cap 5x)" in at_cap.observed
+    over = checks.check_leverage_cap(_held("BTCUSDT", BTCUSDT=6, ETHUSDT=3), LIMIT_CAPS)
+    assert over.status is CheckStatus.FAIL
+    assert over.observed.startswith("open above the cap: BTCUSDT 6x (cap 5x)")
+    assert "CRYPTO_PERPETUAL 5x" in over.required
+    assert "the limit set (test)" in over.required
+
+
+def test_a_flat_symbol_above_the_cap_is_information_and_never_a_verdict() -> None:
+    """R13: flat symbols' settings are shown as information; only an OPEN position can fail."""
+    flat = checks.check_leverage_cap(_held("ETHUSDT", BTCUSDT=125, ETHUSDT=3), LIMIT_CAPS)
+    assert flat.status is CheckStatus.PASS
+    assert "flat (information): BTCUSDT 125x" in flat.observed
+    assert "open within the cap: ETHUSDT 3x (cap 5x)" in flat.observed
+    nothing_open = checks.check_leverage_cap(_held(BTCUSDT=125, ETHUSDT=125), LIMIT_CAPS)
+    assert nothing_open.status is CheckStatus.PASS
+    assert nothing_open.observed == (
+        "no open position; flat (information): BTCUSDT 125x, ETHUSDT 125x"
+    )
+    # the same setting on an open position is judged
+    held = checks.check_leverage_cap(_held("BTCUSDT", BTCUSDT=125, ETHUSDT=3), LIMIT_CAPS)
+    assert held.status is CheckStatus.FAIL
+    assert "flat (information): ETHUSDT 3x" in held.observed
+
+
+def test_the_cap_of_an_open_position_is_the_cap_of_its_family() -> None:
+    """min(global cap, family cap): a TradFi position at 4x is above its 3x even under a 5x cap."""
+    listing = _listing(BTCUSDT="PERPETUAL", TSLAUSDT="TRADIFI_PERPETUAL")
+    scope = ("BTCUSDT", "TSLAUSDT")
+
+    def judged(symbol: str, leverage: int) -> CheckResult:
+        facts = clean_facts(
+            positions=(make_position(symbol=symbol),),
+            symbol_configs=_leverages(**{s: leverage if s == symbol else 1 for s in scope}),
+            margin_scope=scope,
+            exchange_info=listing,
+        )
+        return checks.check_leverage_cap(facts, LIMIT_CAPS)
+
+    assert judged("BTCUSDT", 4).status is CheckStatus.PASS
+    tradfi = judged("TSLAUSDT", 4)
+    assert tradfi.status is CheckStatus.FAIL
+    assert "TSLAUSDT 4x (cap 3x)" in tradfi.observed
+    assert judged("TSLAUSDT", 3).status is CheckStatus.PASS
+    # a family cap above the global cap does not raise it
+    loose = checks.LeverageCaps(
+        global_cap=5, family_caps={ContractFamily.CRYPTO_PERPETUAL: 20}, source="test"
+    )
+    facts = _held("BTCUSDT", BTCUSDT=6, ETHUSDT=1)
+    assert checks.check_leverage_cap(facts, loose).status is CheckStatus.FAIL
+    assert loose.bounds(ContractFamily.CRYPTO_PERPETUAL) == (5, 5)
+    assert loose.bounds(ContractFamily.TRADIFI_PERPETUAL) == (5, 5)  # no entry: the global cap
+
+
+@pytest.mark.parametrize(
+    ("kind", "family"),
+    [
+        ("PERPETUAL", ContractFamily.CRYPTO_PERPETUAL),
+        ("TRADIFI_PERPETUAL", ContractFamily.TRADIFI_PERPETUAL),
+        ("CURRENT_QUARTER", ContractFamily.QUARTERLY_DELIVERY),
+        ("NEXT_QUARTER", ContractFamily.QUARTERLY_DELIVERY),
+        ("CURRENT_MONTH", ContractFamily.UNKNOWN),
+        ("PERPETUAL_DELIVERING", ContractFamily.UNKNOWN),
+    ],
+)
+def test_the_family_comes_from_the_contract_type_of_the_listing(
+    kind: str, family: ContractFamily
+) -> None:
+    """Only the named family has the 7x cap; an unmapped type is UNKNOWN (7x to 50x)."""
+    tight = family if family.is_known else ContractFamily.CRYPTO_PERPETUAL
+    caps = checks.LeverageCaps(
+        global_cap=50,
+        family_caps={f: 7 if f is tight else 50 for f in ContractFamily if f.is_known},
+        source="test",
+    )
+    facts = clean_facts(
+        positions=(make_position(symbol="BTCUSDT"),),
+        symbol_configs=_configs(BTCUSDT={"leverage": 8}, ETHUSDT={"leverage": 1}),
+        exchange_info=_listing(BTCUSDT=kind),
+    )
+    result = checks.check_leverage_cap(facts, caps)
+    if family.is_known:
+        assert result.status is CheckStatus.FAIL
+        assert "BTCUSDT 8x (cap 7x)" in result.observed
+    else:
+        assert result.status is CheckStatus.UNKNOWN
+        assert "BTCUSDT 8x, family not known (cap 7x to 50x)" in result.observed
+
+
+def test_an_open_position_of_an_unknown_family_is_judged_only_when_every_family_agrees() -> None:
+    """Not listed: within the tightest cap passes, above the global cap fails, else UNKNOWN."""
+
+    def judged(leverage: int, listing: ExchangeInfo | None) -> CheckResult:
+        failure = read_failure("exchange_info", UNREAD)
+        facts = clean_facts(
+            positions=(make_position(symbol="ETHUSDT"),),
+            symbol_configs=_configs(BTCUSDT={"leverage": 1}, ETHUSDT={"leverage": leverage}),
+            exchange_info=listing,
+            failures={} if listing is not None else {"exchange_info": failure},
+        )
+        return checks.check_leverage_cap(facts, LIMIT_CAPS)
+
+    unlisted = _listing(BTCUSDT="PERPETUAL")
+    assert judged(3, unlisted).status is CheckStatus.PASS
+    assert judged(6, unlisted).status is CheckStatus.FAIL
+    between = judged(4, unlisted)
+    assert between.status is CheckStatus.UNKNOWN
+    assert "ETHUSDT 4x, family not known (cap 3x to 5x)" in between.observed
+    unread = judged(4, None)
+    assert unread.status is CheckStatus.UNKNOWN
+    assert f"exchange_info: {UNREAD}" in unread.detail
+
+
+def test_positions_that_were_not_read_are_never_judged_flat() -> None:
+    unread = {"positions": None, "failures": {"positions": read_failure("positions")}}
+    configs = _configs(BTCUSDT={"leverage": 20}, ETHUSDT={"leverage": 3})
+    above = checks.check_leverage_cap(clean_facts(symbol_configs=configs, **unread), LIMIT_CAPS)
+    assert above.status is CheckStatus.UNKNOWN  # it may be open: never a pass, never a FAIL
+    assert "BTCUSDT 20x above the cap 5x, open or flat not read" in above.observed
+    assert f"positions: {UNREAD}" in above.detail
+    within = checks.check_leverage_cap(clean_facts(**unread), LIMIT_CAPS)
+    assert within.status is CheckStatus.PASS  # no setting is above any cap, open or flat
+    assert within.observed.startswith("open or flat not read, within the cap: BTCUSDT 3x")
+
+
+def test_leverage_of_an_unlisted_symbol_is_unknown_only_when_it_is_open() -> None:
+    configs = _configs(BTCUSDT={"leverage": 3})
+    flat = checks.check_leverage_cap(clean_facts(symbol_configs=configs), LIMIT_CAPS)
+    assert flat.status is CheckStatus.PASS
+    assert "ETHUSDT leverage not reported" in flat.observed
+    held = clean_facts(symbol_configs=configs, positions=(make_position(symbol="ETHUSDT"),))
+    result = checks.check_leverage_cap(held, LIMIT_CAPS)
+    assert result.status is CheckStatus.UNKNOWN
+    assert "not judged: ETHUSDT leverage not reported" in result.observed
+
+
+def test_no_leverage_text_asks_the_user_to_change_a_setting() -> None:
+    """R13 removes the app instruction: the program sets the leverage itself (Phase 5)."""
+    results = [
+        checks.check_leverage_cap(_held("BTCUSDT", BTCUSDT=125, ETHUSDT=125), LIMIT_CAPS),
+        checks.check_leverage_cap(_held(BTCUSDT=125, ETHUSDT=125), LIMIT_CAPS),
+        checks.check_leverage_cap(_held("BTCUSDT", BTCUSDT=1, ETHUSDT=1), LIMIT_CAPS),
+        checks.check_leverage_cap(clean_facts(), None),
+    ]
+    assert [r.status for r in results][:3] == [
+        CheckStatus.FAIL,
+        CheckStatus.PASS,
+        CheckStatus.PASS,
+    ]
+    for result in results:
+        text = f"{result.observed} {result.required} {result.detail}"
+        assert "Binance app" not in text
+        assert "Lower the leverage" not in text
+        assert checks.ANSWER_ACCOUNT_SETUP in result.sources
+    assert "never touched" in results[0].detail
+    assert "information" in results[1].detail
+
+
+def test_a_long_scope_stays_within_the_text_bound() -> None:
+    names = [f"{'X' * 30}{n:02d}USDT" for n in range(64)]
+    for open_every_symbol in (True, False):
+        facts = clean_facts(
+            positions=tuple(make_position(symbol=s) for s in names) if open_every_symbol else (),
+            symbol_configs=tuple(
+                SymbolConfig(**symbol_config_fields(symbol=s, leverage=125)) for s in names
+            ),
+            margin_scope=tuple(names),
+        )
+        result = checks.check_leverage_cap(facts, LIMIT_CAPS)
+        assert result.status is (CheckStatus.FAIL if open_every_symbol else CheckStatus.PASS)
+        assert len(result.observed) <= MAX_TEXT_CHARS
+        assert "more" in result.observed
+        assert len(result.required) <= MAX_TEXT_CHARS
+
+
+def test_leverage_caps_are_whole_numbers_for_known_families() -> None:
+    assert checks.LeverageCaps.flag(7).family_caps == {}
+    assert checks.LeverageCaps.flag(7).source == checks.LEVERAGE_FLAG_SOURCE
+    assert checks.LeverageCaps.flag(7).bounds(ContractFamily.UNKNOWN) == (7, 7)
+    assert LIMIT_CAPS.bounds(ContractFamily.UNKNOWN) == (3, 5)
+    families = {ContractFamily.CRYPTO_PERPETUAL: 5}
+    frozen = checks.LeverageCaps(global_cap=5, family_caps=families, source="test")
+    families[ContractFamily.CRYPTO_PERPETUAL] = 50
+    assert frozen.bounds(ContractFamily.CRYPTO_PERPETUAL) == (5, 5)
+    with pytest.raises(TypeError):
+        frozen.family_caps[ContractFamily.CRYPTO_PERPETUAL] = 50  # type: ignore[index]
+    for bad in (
+        {"global_cap": 0, "family_caps": {}, "source": "x"},
+        {"global_cap": True, "family_caps": {}, "source": "x"},
+        {"global_cap": 5, "family_caps": {}, "source": ""},
+        {"global_cap": 5, "family_caps": {ContractFamily.UNKNOWN: 3}, "source": "x"},
+        {"global_cap": 5, "family_caps": {"CRYPTO_PERPETUAL": 3}, "source": "x"},
+        {"global_cap": 5, "family_caps": {ContractFamily.CRYPTO_PERPETUAL: 0}, "source": "x"},
+        {"global_cap": 5, "family_caps": {ContractFamily.CRYPTO_PERPETUAL: 2.0}, "source": "x"},
+    ):
+        with pytest.raises(ValueError, match="leverage caps"):
+            checks.LeverageCaps(**bad)  # type: ignore[arg-type]
 
 
 def test_auto_add_margin_on_fails_and_unsaid_is_unknown() -> None:
@@ -729,8 +970,10 @@ def test_the_leverage_check_without_a_cap_is_unknown_and_names_the_flag() -> Non
     assert result.status is CheckStatus.UNKNOWN
     assert "--max-leverage" in result.detail
     assert "RK-L09" in result.required
-    # a cap that exists is judged as before
-    assert checks.check_leverage_cap(clean_facts(), 5).status is CheckStatus.PASS
+    # a cap that exists is judged
+    flagged = checks.check_leverage_cap(clean_facts(), checks.LeverageCaps.flag(5))
+    assert flagged.status is CheckStatus.PASS
+    assert flagged.required == "every open position at most its cap (--max-leverage): 5x"
 
 
 def test_the_leverage_check_without_a_cap_is_unknown_even_with_nothing_in_scope() -> None:

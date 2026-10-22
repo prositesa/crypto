@@ -1,4 +1,4 @@
-- [AI trader desktop app](project_ai-trader-desktop.md) - SAME non-router R11 resumed10e9b9ed; actualwhole24699each retained; cache scanner empty-list/finite offline receipt/selectiveforget source-only preparation; HFNow exact continuation (2026-10-22)
+- [AI trader desktop app](project_ai-trader-desktop.md) - SAME actual scanner55a3/test1841; firstfocus831/1RED + freshORACLE1PASS; normalwhole PENDING exactHF; offlineformatter16units/6semantic/official3 CLOSED; selectiveforget cache3+11draft (2026-10-22)
 
 
 

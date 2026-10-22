@@ -1,0 +1,69 @@
+{
+  "status": "DRAFT_SOURCE_ONLY_READY_FOR_INDEPENDENT_REVIEW_NO_CLEARANCE",
+  "scope": "3 existing production paths plus NEW tests/unit/ctl/test_native_quality_selective_forget.py; cache copies only",
+  "author": "r11_feasibility",
+  "epoch": 3,
+  "candidate4": [
+    {
+      "path": "src/trader/marketdata/publisher.py",
+      "sha256": "a3f07acb6fd0f9ca93f0af7b4bdd1d0dda504567a82a4dbcb157710b00141f90",
+      "bytes": 45217
+    },
+    {
+      "path": "src/trader/admin/ctl/market_source.py",
+      "sha256": "aaa213e649fcffb69ae543de15bc470cbfd8ae6718ba9e01a5c892e24a5e3402",
+      "bytes": 133399
+    },
+    {
+      "path": "src/trader/risk/market_source.py",
+      "sha256": "8835e95f4547b1f99c9a83cdb60830ce5cd0c886c44bf350de23dcfcf4e5d9e8",
+      "bytes": 30244
+    },
+    {
+      "path": "tests/unit/ctl/test_native_quality_selective_forget.py",
+      "sha256": "5d75c4c5d9586c9576aa1325a98f11b4c8ef674b6e93f3c160b5c82eee85a7d5",
+      "bytes": 8432
+    }
+  ],
+  "source_original_preimages": {
+    "src/trader/marketdata/publisher.py": "c71dae3eaee5c3ab659758811c28467aa222652f0851576279f919590fab8369",
+    "src/trader/admin/ctl/market_source.py": "e7014c4dffbab170e8f3daad178fd9633badc8910779ec10ade43e08841771db",
+    "src/trader/risk/market_source.py": "1efbf77070e2b1d80aacd2375ced8061f153ba3b6cb6336428628a90ee7272ef"
+  },
+  "frozen": "frozen-source4-epoch3",
+  "proof": "draft-epoch3-original-function-AST-proof.json",
+  "whole_original_functions_AST_exact_except_declared": 174,
+  "declared_existing_function_changes": [
+    "VerdictPublisher.__init__",
+    "VerdictPublisher.forget",
+    "BinanceMarketSource._source_begin",
+    "BinanceMarketSource._source_abort",
+    "_nq_lease",
+    "OwnedMarketController._close"
+  ],
+  "other_declared_changes": [
+    "Private _NativeQualityState.pending_forget optional field",
+    "New original-controller _publish_native_forget and native handler/lease factory functions",
+    "New native metadata inventory entries and original callback retention by existing bound lease closure",
+    "Publisher native C descriptor constants, local pre-callback reader capture and private candidate field",
+    "No L0 metadata4 shape/API/export/limits/Clock/quality math change"
+  ],
+  "design": "Original forget closes visible continuation while retaining original non-null predecessor only for that invocation. Success consumes a private candidate and claimed empty completion once. Only actual absent raw snapshot symbols can be forgotten under full Root CAS; historical winner/global/link/resume history preserved. Reset/abort/stale cannot revive from winner or erase a newer successful history.",
+  "initial_reader_premise": "Uses existing approved original native runtime binding and captures its reader before Iterable callbacks; this does not close KCF BIRTH-HANDOFF01 or claim arbitrary pre-call module/global/default/cell rewriting isolation. Independent review must confirm this precise premise is sufficient for the new fixed dispatch.",
+  "test_forecast_only": 11,
+  "test_families": 10,
+  "all_existing_tests_unchanged": true,
+  "actual_source3_preimages_rechecked_exact": true,
+  "statics_import_collection_functional_execution": 0,
+  "adoption_or_R11_acceptance": false,
+  "evidence_manifest_sha256": "d1919822a4f2a92e8646b8922bb88473213975a29bafcad3b43320d64107e078",
+  "evidence_count": 26,
+  "review_next": "Root/worker review the epoch3 diff and draft 11-case test source, especially initial retained-reader premise and payload custody. Correct findings in a preserved epoch. Then declared whole-module inverse proof and requested statics/private focused runtime under separate root release.",
+  "not_claimed": [
+    "No source/statics peer clearance yet",
+    "No Ruff/mypy pass or runtime case result",
+    "No UTC/current-source/69/18P/ENTRY authority",
+    "No direct session producer routing",
+    "No universal Python mutation isolation"
+  ]
+}

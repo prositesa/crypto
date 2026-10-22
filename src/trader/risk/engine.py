@@ -1,20 +1,45 @@
-"""Read-only risk previews (Phase 4; ARCHITECTURE AR-P-04, task R11).
+"""The risk gate of the application layer (Phase 4; ARCHITECTURE AR-P-04, task R11).
 
-This component is not a complete RiskGate.
+RiskEngine.evaluate is the executable path (P4:1121-1128, RK-12, INV-20): one admission
+lock per book for risk increases, the SAME collector as the preview, the L0 evaluate, an
+independent verify_approval, the RiskCheckRecord committed BEFORE the answer returns and,
+on an approved entry, the reservation in the same memory unit. dry_run and feasibility
+preview with no effect. recheck (RK-13) is not delivered here (task R11-C8).
 
 The injected provider is declared read-only, not authenticated or isolated.
 Packets and previews establish no native ENTRY, current fee/source evidence,
-temporal admission, lifecycle execution or durable authority.
+temporal admission, lifecycle execution or durable authority. The repository and
+the EmergencyJournal default are Phase 4 memory sinks; the durable store is Phase 5.
+Nothing here sends, dispatches or reads a host clock, id or random source.
 """
 
+from contextlib import suppress
 from dataclasses import dataclass, replace
-from typing import Protocol
+from hashlib import sha256
+from typing import Annotated, Final, Protocol, runtime_checkable
+
+from pydantic import Field, StrictStr, TypeAdapter
 
 from trader.risk.inputs import NativeStageA
-from trader.risk.memory_store import AdmissionStamp, BookSnapshot, MemoryRiskRepository, _model
+from trader.risk.memory_store import (
+    AdmissionStamp,
+    BookSnapshot,
+    CashBudgetRejected,
+    Committed,
+    ContextBinding,
+    EvaluationRequest,
+    InvalidCommit,
+    MemoryRiskRepository,
+    PreparedDecision,
+    RequestConflict,
+    Stale,
+    _model,
+)
+from trader.risk.reservations import reservation_spec_from_context
 from trader_domain.candles import parse_timeframe
+from trader_domain.guard_wire import encode
 from trader_domain.risk_book import RiskScope
-from trader_domain.risk_codes import RiskCode
+from trader_domain.risk_codes import RiskCode, catalogue_order
 from trader_domain.risk_evaluate import (
     DerivedInputs,
     EvaluationPolicy,
@@ -23,14 +48,78 @@ from trader_domain.risk_evaluate import (
     evaluate_minimum,
 )
 from trader_domain.risk_inputs import RiskInputs
-from trader_domain.risk_intent import IntentAction, IntentEffect, RiskBook, TradeIntent
+from trader_domain.risk_intent import (
+    ENTRY_ACTIONS,
+    IntentAction,
+    IntentEffect,
+    RiskBook,
+    TradeIntent,
+)
 from trader_domain.risk_limits import RiskLimitSet
-from trader_domain.risk_ports import GateAnswer
-from trader_domain.risk_records import content_hash
-from trader_domain.risk_reservations import reservation_views
+from trader_domain.risk_ports import AuditWriteError, GateAnswer
+from trader_domain.risk_records import RiskCheckRecord, Sha256Hex, content_hash
+from trader_domain.risk_replay import DecisionContextV2
+from trader_domain.risk_reservations import reservation_views, reserve
 from trader_domain.risk_state import RiskState
-from trader_domain.risk_verdict import FeasibilityAnswer, GateReport, RiskVerdict, VerdictDecision
+from trader_domain.risk_verdict import (
+    FeasibilityAnswer,
+    GateReport,
+    RiskVerdict,
+    VerdictDecision,
+    check_record,
+)
+from trader_domain.risk_verify import verify_approval
 from trader_domain.venues import venue_of
+
+ENGINE_VERSION: Final = "p4-r11"
+"""The label of the verdicts this engine makes itself (faults, duplicates); L0 labels its own."""
+
+_ATTEMPTS: Final = 4
+"""Engineering work bound on lost publication races of one evaluation (a moved book or audit
+head, a root replaced during collection, an expiry at the decision moment): not a risk limit
+or a time (precedent risk_reservations.py:41-42). Exhaustion answers RISK.CALC_FAILURE."""
+
+_UNREAD_MOMENT: Final = 0
+"""The record time of a verdict made before any decision moment was read (a request or
+collection fault): the collector's own unread moment (inputs.py), never a host clock."""
+
+_MAY_REDUCE: Final = frozenset(
+    {
+        IntentAction.REDUCE,
+        IntentAction.CLOSE,
+        IntentAction.CANCEL_ENTRY,
+        IntentAction.MOVE_PROTECTION,
+    }
+)
+"""The actions classify_effect can call reducing; every other action increases risk."""
+
+_SIZE_FIELDS: Final = (
+    "binding_constraint",
+    "binding_scope",
+    "approved_quantity",
+    "approved_notional_usd",
+    "approved_notional_fraction",
+    "effective_leverage",
+    "margin_type",
+    "margin_asset",
+    "max_loss_fraction",
+    "worst_case_loss_r",
+    "risk_reward_net",
+    "liq_price_estimate",
+    "liq_distance_fraction",
+    "liq_required_fraction",
+    "cvar_contribution_fraction",
+    "valid_until_utc_ns",
+    "reservation_id",
+)
+"""The verdict fields an approval fills and a refusal empties (risk_verdict.py _SIZE_FIELDS
+with the binding constraint, the validity and the reservation)."""
+
+_HASH: Final = TypeAdapter(Sha256Hex)
+_ENGINE_LABEL: Final[TypeAdapter[str]] = TypeAdapter(
+    Annotated[StrictStr, Field(pattern=r"^[0-9A-Za-z][0-9A-Za-z.+_-]{0,31}$")]
+)
+"""RiskVerdict.engine_version's own grammar (risk_verdict.py _EngineVersion)."""
 
 
 @dataclass(frozen=True, slots=True, kw_only=True)
@@ -58,6 +147,143 @@ class PreviewSource(Protocol):
         ...
 
 
+@runtime_checkable
+class ReservationIds(Protocol):
+    """Name the reservation of one approved entry; called once per decision, after collection,
+    under the book's admission lock, and never by a preview."""
+
+    def next_id(self, intent: TradeIntent, stamp: AdmissionStamp) -> str:
+        """A reservation id (1-128 printable ASCII) for ``intent`` decided at ``stamp``."""
+        ...
+
+
+@dataclass(frozen=True, slots=True)
+class DerivedReservationIds:
+    """Reservation ids derived from the book, the intent id and the admission stamp.
+
+    No uuid, random source or clock (test_risk_static): the same intent at the same stamp is
+    the same id, two intents never share one, and an intent commits once (its receipt key),
+    so a committed id is never derived again.
+    """
+
+    def next_id(self, intent: TradeIntent, stamp: AdmissionStamp) -> str:
+        """``rsv_`` + the first 40 hex digits of the SHA-256 of the canonical coordinates."""
+        if type(intent) is not TradeIntent or type(stamp) is not AdmissionStamp:
+            raise TypeError("a reservation id needs an exact TradeIntent and AdmissionStamp")
+        if stamp.book is not intent.book:
+            raise ValueError("the stamp belongs to another book")
+        digest = content_hash(
+            {
+                "kind": "RESERVATION_ID",
+                "book": intent.book.value,
+                "intent_id": intent.intent_id,
+                "revision": stamp.revision,
+                "audit_head": stamp.audit_head,
+            }
+        )
+        return f"rsv_{digest[:40]}"
+
+
+@dataclass(frozen=True, slots=True, kw_only=True)
+class AuditFailure:
+    """One verdict whose record could not be written (INV-20).
+
+    ``record`` is the sealed RiskCheckRecord the repository refused (linked to the head it saw),
+    for Audit to merge later; ``error`` names the failure (its type and short message, which the
+    ports keep free of record content).
+    """
+
+    intent: TradeIntent
+    answer: GateAnswer
+    record: RiskCheckRecord | None
+    error: str
+
+
+@runtime_checkable
+class EmergencyJournalSink(Protocol):
+    """The port to the EmergencyJournal: where a risk-reducing verdict whose record could not
+    be written goes (INV-20, SECURITY 9.2). The component itself is Phase 5's (AR-P-05), so
+    this phase names only its port (tests/architecture/rules/scope.py LATER_PHASE_CLASSES)."""
+
+    def append(self, failure: AuditFailure) -> None:
+        """Keep ``failure``; may raise, and the reduction is still returned."""
+        ...
+
+
+class MemoryEmergencyJournal:
+    """Phase 4 memory sink; the durable store is Phase 5.
+
+    Keeps each failure in order for the process lifetime, unlike the fsynced, hash-chained
+    file of SECURITY 9.2 (P4:1143; GLOSSARY ``EmergencyJournal``).
+    """
+
+    def __init__(self) -> None:
+        self._failures: list[AuditFailure] = []
+
+    def append(self, failure: AuditFailure) -> None:
+        """Keep ``failure``."""
+        if type(failure) is not AuditFailure:
+            raise TypeError("the journal keeps exact AuditFailure values")
+        self._failures.append(failure)
+
+    @property
+    def failures(self) -> tuple[AuditFailure, ...]:
+        """Every failure kept, oldest first."""
+        return tuple(self._failures)
+
+
+@dataclass(frozen=True, slots=True)
+class _Citations:
+    """The evidence references of a record (RiskCheckRecord ceiling, guard and sequence)."""
+
+    ceiling_set_sha256: str | None = None
+    guard_facts_sha256: str | None = None
+    facts_seq: int | None = None
+
+
+@dataclass(frozen=True, slots=True)
+class _View:
+    """The operands of one increase, bound to the private book at the decision's stamp."""
+
+    snapshot: BookSnapshot
+    inputs: RiskInputs
+    limits: RiskLimitSet | None
+    state: RiskState | None
+    policy: EvaluationPolicy | None
+
+
+@dataclass(frozen=True, slots=True)
+class _Retry:
+    """The book or the root moved during this attempt; the decision is collected again."""
+
+
+@dataclass(frozen=True, slots=True)
+class _Plain:
+    """A verdict without payload (a fault or a refusal) to record with a plain record."""
+
+    answer: GateAnswer
+    at_utc_ns: int
+    citations: _Citations
+
+
+@dataclass(frozen=True, slots=True)
+class _Unit:
+    """A complete decision unit for the repository's one atomic commit."""
+
+    answer: GateAnswer
+    unit: PreparedDecision
+    citations: _Citations
+    reducing: bool
+
+
+_RETRY: Final = _Retry()
+
+
+def _serves(value: object, port: type) -> bool:
+    """True when ``value`` has every method of the runtime-checkable Protocol ``port``."""
+    return isinstance(value, port)
+
+
 def _require(condition: object) -> None:
     if not condition:
         raise ValueError("preview association or repository view is unavailable")
@@ -75,6 +301,58 @@ def _increasing_view(repository: MemoryRiskRepository, book: RiskBook) -> BookSn
     return snapshot
 
 
+def _copied_stamp(stamp: AdmissionStamp) -> AdmissionStamp:
+    """A separate copy for a provider; it never sees the engine's own stamp object."""
+    return AdmissionStamp(stamp.book, stamp.revision, stamp.audit_head)
+
+
+def _bind(
+    packet: PreviewPacket, request_hash: str, expected: AdmissionStamp, book: RiskBook
+) -> None:
+    """The packet answers exactly this request at exactly this stamp and book."""
+    _require(
+        type(packet) is PreviewPacket
+        and packet.expected == expected
+        and type(packet.intent) is TradeIntent
+        and content_hash(packet.intent) == request_hash
+        and type(packet.inputs) is RiskInputs
+        and packet.inputs.book is book
+    )
+
+
+def _increase_view(
+    repository: MemoryRiskRepository,
+    original: TradeIntent,
+    packet: PreviewPacket,
+    expected: AdmissionStamp,
+) -> _View:
+    """Bind the operands of an increase to the private book (dry_run and evaluate alike).
+
+    Every stored reservation is counted: the packet must carry exactly the ledger's own
+    projection, and an unresolved commitment blocks a new increase. The state is the
+    repository's own slot of the intent's venue scope (a detached copy), never the provider's.
+    """
+    # This separate detached copy was never exposed to the provider.
+    snapshot = _increasing_view(repository, original.book)
+    _require(snapshot.stamp == expected)
+    inputs = packet.inputs.canonical_snapshot()
+    projection = reservation_views(snapshot.ledger)
+    _require(
+        not projection.blocks_new_increases
+        and content_hash(inputs.reservations) == content_hash(projection.views)
+    )
+    scope = RiskScope.of_venue(venue_of(original.venue))
+    # The repository's own detached slot (read() copies each state), never the provider's.
+    state = next(
+        (item for item in snapshot.states if item.book is original.book and item.scope == scope),
+        None,
+    )
+    limits = packet.limits
+    if limits is not None:
+        limits = _model(RiskLimitSet, limits)
+    return _View(snapshot, inputs, limits, state, packet.policy)
+
+
 def _public(answer: GateAnswer) -> GateAnswer:
     """Normalize reductions and early faults too, preserving calculated economics."""
     verdict = RiskVerdict.model_validate(
@@ -87,9 +365,17 @@ def _public(answer: GateAnswer) -> GateAnswer:
     return GateAnswer(verdict=verdict, approval=None, protection_approval=None)
 
 
-def _fault(intent: TradeIntent, stage: str) -> GateAnswer:
+def _identity_answer(
+    intent: TradeIntent,
+    codes: tuple[RiskCode, ...],
+    *,
+    kind: str,
+    label: str,
+    stage: str,
+    engine_version: str,
+    dry_run: bool,
+) -> GateAnswer:
     """A labelled request identity; no fabricated RiskInputs or clock reading."""
-    code = RiskCode.CALC_FAILURE
     return GateAnswer(
         verdict=RiskVerdict(
             intent_id=intent.intent_id,
@@ -97,7 +383,7 @@ def _fault(intent: TradeIntent, stage: str) -> GateAnswer:
             venue=intent.venue,
             effect=IntentEffect.RISK_INCREASING,
             decision=VerdictDecision.REJECTED,
-            reason_codes=(code,),
+            reason_codes=catalogue_order(codes),
             binding_constraint=None,
             approved_quantity=None,
             approved_notional_usd=None,
@@ -116,20 +402,82 @@ def _fault(intent: TradeIntent, stage: str) -> GateAnswer:
             limit_set_hash=None,
             limit_set_status=None,
             valid_until_utc_ns=None,
-            inputs_hash=content_hash(
-                {"kind": "DRY_RUN_COLLECTION_FAULT", "stage": stage, "intent": intent}
-            ),
+            inputs_hash=content_hash({"kind": kind, "stage": stage, "intent": intent}),
             derived_hash=None,
-            engine_version="p4-r11-preview",
-            dry_run=True,
+            engine_version=engine_version,
+            dry_run=dry_run,
             reservation_id=None,
             gates=GateReport(
-                codes=(code,),
-                notes=(f"DRY_RUN_FAULT/{stage}: fault identity hash, not source evidence",),
+                codes=catalogue_order(codes),
+                notes=(f"{label}/{stage}: fault identity hash, not source evidence",),
             ),
         ),
         approval=None,
     )
+
+
+def _fault(intent: TradeIntent, stage: str) -> GateAnswer:
+    """A labelled request identity; no fabricated RiskInputs or clock reading."""
+    return _identity_answer(
+        intent,
+        (RiskCode.CALC_FAILURE,),
+        kind="DRY_RUN_COLLECTION_FAULT",
+        label="DRY_RUN_FAULT",
+        stage=stage,
+        engine_version="p4-r11-preview",
+        dry_run=True,
+    )
+
+
+def _refused(answer: GateAnswer, code: RiskCode) -> GateAnswer:
+    """``answer`` REJECTED with ``code``: no size, payload or reservation; its identity and
+    evidence hashes stay. A rejection keeps its own codes; an approval keeps none."""
+    verdict = answer.verdict
+    kept = verdict.reason_codes if verdict.decision is VerdictDecision.REJECTED else ()
+    fields = verdict.model_dump(exclude_computed_fields=True)
+    fields.update(dict.fromkeys(_SIZE_FIELDS))
+    fields.update(
+        {
+            "decision": VerdictDecision.REJECTED,
+            "reason_codes": catalogue_order({*kept, code}),
+            "utilization": (),
+        }
+    )
+    return GateAnswer(
+        verdict=RiskVerdict.model_validate(fields), approval=None, protection_approval=None
+    )
+
+
+def _citations(policy: EvaluationPolicy | None) -> _Citations:
+    """The references a v2 context cites for the same policy (risk_replay _v2_references):
+    the ceiling set's own hash, the hash of the guard facts' wire bytes and their sequence."""
+    if policy is None:
+        return _Citations()
+    ceiling, guard = policy.ceiling, policy.guard
+    ceiling_hash = None
+    if ceiling is not None:
+        try:
+            ceiling_hash = _HASH.validate_python(ceiling.sha256, strict=True)
+        except ValueError:
+            ceiling_hash = None  # a malformed claim is not a typed citation
+    if guard is None:
+        return _Citations(ceiling_hash)
+    return _Citations(
+        ceiling_hash,
+        sha256(encode(guard)).hexdigest(),
+        None if guard.facts_seq < 0 else guard.facts_seq,
+    )
+
+
+def _error(exc: BaseException) -> str:
+    """The type and short message of a port error (the ports keep record content out)."""
+    return f"{type(exc).__name__}: {exc}"
+
+
+def _final(step: _Unit) -> RiskCheckRecord | None:
+    """The check record that ends ``step``'s unit."""
+    record = step.unit.records[-1]
+    return record if type(record) is RiskCheckRecord else None
 
 
 def _derived(packet: PreviewPacket, inputs: RiskInputs) -> DerivedInputs | None:
@@ -156,11 +504,85 @@ def _derived(packet: PreviewPacket, inputs: RiskInputs) -> DerivedInputs | None:
 
 
 class RiskEngine:
-    """Historical dry-run/minimum previews; executable evaluate/recheck are not delivered."""
+    """The RiskGate of Phase 4: evaluate (executable), dry_run and feasibility (previews).
 
-    def __init__(self, repository: MemoryRiskRepository, source: PreviewSource) -> None:
+    recheck (RK-13) is task R11-C8 and is not delivered yet.
+    """
+
+    def __init__(
+        self,
+        repository: MemoryRiskRepository,
+        source: PreviewSource,
+        *,
+        reservation_ids: ReservationIds | None = None,
+        journal: EmergencyJournalSink | None = None,
+        release_sha256: str | None = None,
+        engine_version: str = ENGINE_VERSION,
+    ) -> None:
+        """Without ``release_sha256`` no decision context can be bound, so evaluate refuses
+        every executable answer (CALC_FAILURE); previews never need it."""
+        ids = DerivedReservationIds() if reservation_ids is None else reservation_ids
+        sink = MemoryEmergencyJournal() if journal is None else journal
+        if not (_serves(ids, ReservationIds) and _serves(sink, EmergencyJournalSink)):
+            raise TypeError("reservation_ids and journal are the ports their slots name")
+        try:
+            release = None if release_sha256 is None else _HASH.validate_python(release_sha256)
+            label = _ENGINE_LABEL.validate_python(engine_version)
+        except ValueError as exc:
+            raise ValueError("release_sha256 or engine_version is malformed") from exc
         self._repository = repository
         self._source = source
+        self._ids = ids
+        self._journal = sink
+        self._release = release
+        self._engine_version = label
+        self._audit_failures = 0
+
+    @property
+    def audit_failures(self) -> int:
+        """How many verdicts this engine returned without a written record (INV-20)."""
+        return self._audit_failures
+
+    async def evaluate(self, intent: TradeIntent) -> GateAnswer:
+        """Judge ``intent``, commit its record BEFORE answering, and reserve an approved entry.
+
+        1. A request already committed under its intent id answers with that original answer
+           (never renewed). Another request under the same id is REJECTED
+           RISK.DUPLICATE_INTENT (with CALC_FAILURE: DUPLICATE_INTENT alone only informs) and
+           nothing new is committed.
+        2. A reduction takes no lock and reads no entry fact (INV-20). If its record cannot be
+           written, its verdict is returned anyway, appended to the EmergencyJournal and
+           counted (decision D9).
+        3. An increase holds the book's admission lock (RK-12): collect with the SAME source
+           as dry_run, tombstone the reservations due at the decision's own moment, take the
+           state from the repository, name the reservation only now, run the L0 evaluate,
+           verify an approval independently, capture the v2 context and commit the record
+           and the reservation as one unit. A lost race is collected again, at most _ATTEMPTS
+           times. A cash refusal is committed as a REJECTED verdict. A record that cannot be
+           written gives REJECTED SYS.AUDIT_WRITE_FAILED with no payload, counted.
+
+        Every other answer, approved or rejected, is committed before this returns.
+
+        Raises:
+            TypeError: ``intent`` is not an exact, schema-valid TradeIntent.
+        """
+        if type(intent) is not TradeIntent:
+            raise TypeError("evaluate requires a schema-valid TradeIntent")
+        try:
+            original = _model(TradeIntent, intent)
+        except InvalidCommit as exc:
+            raise TypeError("evaluate requires a schema-valid TradeIntent") from exc
+        try:
+            known = self._repository.lookup(EvaluationRequest(original))
+        except RequestConflict:
+            return self._duplicate(original)
+        if known is not None:
+            return known.answer
+        if original.action in _MAY_REDUCE:
+            reduced = await self._reduction(original)
+            if reduced is not None:
+                return reduced
+        return await self._increase(original)
 
     async def dry_run(self, intent: TradeIntent) -> GateAnswer:
         """Judge the original request without effects or an executable payload."""
@@ -169,6 +591,384 @@ class RiskEngine:
     async def feasibility(self, intent: TradeIntent) -> FeasibilityAnswer:
         """Check an ENTER opportunity at its exchange minimum, without effects."""
         return FeasibilityAnswer.of((await self._preview(intent, minimum_query=True)).verdict)
+
+    # --- evaluate ---------------------------------------------------------------------------
+
+    def _evaluate_fault(self, intent: TradeIntent, stage: str) -> GateAnswer:
+        """A fault at ``stage``: REJECTED CALC_FAILURE with a labelled identity hash."""
+        return _identity_answer(
+            intent,
+            (RiskCode.CALC_FAILURE,),
+            kind="EVALUATE_FAULT",
+            label="EVALUATE_FAULT",
+            stage=stage,
+            engine_version=self._engine_version,
+            dry_run=False,
+        )
+
+    def _duplicate(self, intent: TradeIntent) -> GateAnswer:
+        """Another request already holds this intent id; nothing is committed for this one."""
+        return _identity_answer(
+            intent,
+            (RiskCode.DUPLICATE_INTENT, RiskCode.CALC_FAILURE),
+            kind="EVALUATE_DUPLICATE",
+            label="EVALUATE_DUPLICATE",
+            stage="request",
+            engine_version=self._engine_version,
+            dry_run=False,
+        )
+
+    def _unwritten(self, answer: GateAnswer) -> GateAnswer:
+        """INV-20 for an increase: no record, so no approval, payload or reservation."""
+        self._audit_failures += 1
+        return _refused(answer, RiskCode.AUDIT_WRITE_FAILED)
+
+    def _journaled(
+        self,
+        intent: TradeIntent,
+        answer: GateAnswer,
+        record: RiskCheckRecord | None,
+        error: str,
+    ) -> GateAnswer:
+        """INV-20 for a reduction (decision D9): returned, journaled and counted."""
+        self._audit_failures += 1
+        failure = AuditFailure(intent=intent, answer=answer, record=record, error=error)
+        with suppress(Exception):  # a failing journal never refuses a reduction
+            self._journal.append(failure)
+        return answer
+
+    def _record(self, intent: TradeIntent, plain: _Plain) -> GateAnswer:
+        """Commit a verdict without payload with a plain record at the current stamp."""
+        repository = self._repository
+        for _attempt in range(_ATTEMPTS):
+            try:
+                snapshot = _increasing_view(repository, intent.book)
+                cited = plain.citations
+                record = check_record(
+                    intent,
+                    plain.answer.verdict,
+                    prev_hash=snapshot.stamp.audit_head,
+                    at_utc_ns=plain.at_utc_ns,
+                    ceiling_set_sha256=cited.ceiling_set_sha256,
+                    guard_facts_sha256=cited.guard_facts_sha256,
+                    facts_seq=cited.facts_seq,
+                )
+                outcome = repository.commit(
+                    PreparedDecision(
+                        EvaluationRequest(intent),
+                        snapshot.stamp,
+                        plain.answer,
+                        (),
+                        (record,),
+                        None,
+                        None,
+                        snapshot.ledger,
+                    )
+                )
+            except RequestConflict:
+                return self._duplicate(intent)
+            except Exception:  # noqa: BLE001 - an unwritable record refuses, never raises
+                return self._unwritten(plain.answer)
+            if isinstance(outcome, Committed):
+                return outcome.receipt.answer
+            if not isinstance(outcome, Stale):
+                return self._unwritten(plain.answer)
+        return self._unwritten(plain.answer)
+
+    def _publish_reduction(self, intent: TradeIntent, step: _Unit) -> GateAnswer | None:
+        """Commit a reducing verdict; None when the book moved (collect again)."""
+        try:
+            outcome = self._repository.commit(step.unit)
+        except RequestConflict:
+            return self._duplicate(intent)
+        except Exception as exc:  # noqa: BLE001 - INV-20: a failed record never refuses it
+            return self._journaled(intent, step.answer, _final(step), _error(exc))
+        if isinstance(outcome, Committed):
+            return outcome.receipt.answer
+        if isinstance(outcome, Stale):
+            return None
+        return self._journaled(intent, step.answer, _final(step), "the repository refused it")
+
+    def _reducing_unit(
+        self, original: TradeIntent, packet: PreviewPacket, snapshot: BookSnapshot
+    ) -> _Unit:
+        """The verdict of a reduction from the position alone (no limits, state, market,
+        guard or statistics), recorded at the packet's moment against ``snapshot``."""
+        answer = evaluate(original, packet.inputs, None, None, None, None)
+        record = check_record(
+            original,
+            answer.verdict,
+            prev_hash=snapshot.stamp.audit_head,
+            at_utc_ns=packet.inputs.now_utc_ns,
+        )
+        unit = PreparedDecision(
+            EvaluationRequest(original),
+            snapshot.stamp,
+            answer,
+            (),
+            (record,),
+            None,
+            None,
+            snapshot.ledger,
+        )
+        return _Unit(answer, unit, _Citations(), reducing=True)
+
+    async def _reduction(self, original: TradeIntent) -> GateAnswer | None:
+        """INV-20: no lock and no entry fact. None when the collected position makes the
+        intent an increase (a widening MOVE_PROTECTION), which the caller then admits."""
+        repository = self._repository
+        request_hash = content_hash(original)
+        attempt = 0
+        while True:
+            attempt += 1
+            stage = "snapshot"
+            try:
+                snapshot = _increasing_view(repository, original.book)
+                stage = "collection"
+                packet = await self._source.collect(
+                    _model(TradeIntent, original), _copied_stamp(snapshot.stamp)
+                )
+                stage = "binding"
+                _bind(packet, request_hash, snapshot.stamp, original.book)
+                if classify_effect(original, packet.inputs) is not IntentEffect.RISK_REDUCING:
+                    return None
+                stage = "reduction"
+                step = self._reducing_unit(original, packet, snapshot)
+            except Exception:  # noqa: BLE001 - decision boundary; BaseException/cancellation propagate
+                fault = self._evaluate_fault(original, stage)
+                return self._record(original, _Plain(fault, _UNREAD_MOMENT, _Citations()))
+            published = self._publish_reduction(original, step)
+            if published is not None:
+                return published
+            if attempt >= _ATTEMPTS:
+                return self._journaled(
+                    original, step.answer, _final(step), "the publication lost every bounded race"
+                )
+
+    async def _increase(self, original: TradeIntent) -> GateAnswer:
+        """RK-12: one risk increase of this book at a time, decided and committed in turn."""
+        try:
+            lease = self._repository.admission(original.book)
+        except InvalidCommit:
+            return self._unwritten(self._evaluate_fault(original, "book"))
+        async with lease:
+            last: _Unit | None = None
+            for _attempt in range(_ATTEMPTS):
+                step = await self._decide(original)
+                if isinstance(step, _Plain):
+                    return self._record(original, step)
+                last = step if isinstance(step, _Unit) else None
+                if last is not None:
+                    settled = (
+                        self._publish_reduction(original, last)
+                        if last.reducing
+                        else self._settle(original, last)
+                    )
+                    if settled is not None:
+                        return settled
+                # Moved or Stale: the book, the root or the audit head moved; decide again.
+            if last is not None and last.reducing:
+                # INV-20: a reduction (a tightening seen under the lock) is never refused.
+                lost = "the publication lost every bounded race"
+                return self._journaled(original, last.answer, _final(last), lost)
+            fault = self._evaluate_fault(original, "publication-attempts")
+            return self._record(original, _Plain(fault, _UNREAD_MOMENT, _Citations()))
+
+    def _settle(self, original: TradeIntent, step: _Unit) -> GateAnswer | None:
+        """Commit one decision unit; None when the book or the audit head moved (Stale)."""
+        at = step.unit.records[-1].at_utc_ns
+        try:
+            outcome = self._repository.commit(step.unit)
+        except AuditWriteError:
+            return self._unwritten(step.answer)
+        except RequestConflict:
+            return self._duplicate(original)
+        except Exception:  # noqa: BLE001 - a refused unit is a recorded fault
+            fault = self._evaluate_fault(original, "publication")
+            return self._record(original, _Plain(fault, at, step.citations))
+        if isinstance(outcome, Committed):
+            return outcome.receipt.answer
+        if isinstance(outcome, CashBudgetRejected):
+            reason = outcome.reason
+            code = reason if isinstance(reason, RiskCode) else RiskCode.CALC_FAILURE
+            refusal = _refused(step.answer, code)
+            return self._record(original, _Plain(refusal, at, step.citations))
+        return None
+
+    async def _decide(self, original: TradeIntent) -> _Retry | _Plain | _Unit:
+        """One attempt under the lock: collect, expire, evaluate, verify, bind and reserve."""
+        repository = self._repository
+        book = original.book
+        stage = "snapshot"
+        at = _UNREAD_MOMENT
+        policy: EvaluationPolicy | None = None
+        root: object = None
+        try:
+            root, expected = _stamp(repository, book)
+            stage = "collection"
+            packet = await self._source.collect(
+                _model(TradeIntent, original), _copied_stamp(expected)
+            )
+            stage = "binding"
+            _bind(packet, content_hash(original), expected, book)
+            at = packet.inputs.now_utc_ns
+            if repository._capture_root() is not root:  # noqa: SLF001 - pointer identity only
+                return _RETRY
+            if classify_effect(original, packet.inputs) is IntentEffect.RISK_REDUCING:
+                stage = "reduction"
+                snapshot = _increasing_view(repository, book)
+                _require(snapshot.stamp == expected)
+                return self._reducing_unit(original, packet, snapshot)
+            stage = "expiry"
+            # Reservations due at the decision's own moment are tombstoned first; the book
+            # then moved, so the view is collected again without them.
+            if repository.expire_due(book, at) is not None:
+                return _RETRY
+            stage = "increasing-view"
+            view = _increase_view(repository, original, packet, expected)
+            stage = "evaluation"
+            derived = _derived(packet, view.inputs)
+            if view.policy is not None:
+                policy = replace(
+                    view.policy,
+                    dry_run=False,
+                    reservation_id=self._reservation_id(original, expected),
+                )
+            answer = evaluate(
+                original, view.inputs, view.limits, view.state, derived, policy, prior=None
+            )
+            stage = "record"
+            unit = self._unit(original, view, derived, policy, answer, expected)
+            if repository._capture_root() is not root:  # noqa: SLF001 - pointer identity only
+                return _RETRY
+        except Exception:  # noqa: BLE001 - decision boundary; BaseException/cancellation propagate
+            if stage in {"collection", "binding"} and repository._capture_root() is not root:  # noqa: SLF001
+                return _RETRY  # the view moved under the provider (a moved book): collect again
+            return _Plain(self._evaluate_fault(original, stage), at, _citations(policy))
+        else:
+            return unit
+
+    def _reservation_id(self, original: TradeIntent, expected: AdmissionStamp) -> str | None:
+        """Named only for an entry, after collection and under the lock; previews never do."""
+        if original.action not in ENTRY_ACTIONS:
+            return None
+        named = self._ids.next_id(_model(TradeIntent, original), _copied_stamp(expected))
+        if type(named) is not str:
+            raise TypeError("a reservation id is a string")
+        return named
+
+    def _unit(
+        self,
+        original: TradeIntent,
+        view: _View,
+        derived: DerivedInputs | None,
+        policy: EvaluationPolicy | None,
+        answer: GateAnswer,
+        expected: AdmissionStamp,
+    ) -> _Plain | _Unit:
+        """Verify, bind the record (and the v2 context) and the reservation of one decision."""
+        at = view.inputs.now_utc_ns
+        cited = _citations(policy)
+        limits, state = view.limits, view.state
+        if answer.approval is not None or answer.protection_approval is not None:
+            # Independent of the kernel's own check; a failure leaves no payload.
+            checked = (
+                policy
+                if policy is None or answer.protection_approval is None
+                else replace(policy, reservation_id=None)
+            )
+            if (
+                limits is None
+                or state is None
+                or derived is None
+                or checked is None
+                or not verify_approval(
+                    original, view.inputs, limits, state, derived, checked, answer
+                )
+            ):
+                return _Plain(_refused(answer, RiskCode.CALC_FAILURE), at, cited)
+        final, binding = self._record_of(original, view, derived, policy, answer, expected)
+        spec = None
+        ledger = view.snapshot.ledger
+        if answer.approval is not None:
+            if binding is None:
+                raise ValueError("an approved entry needs its bound v2 context")
+            spec = reservation_spec_from_context(
+                binding.context_bytes,
+                expected_context_hash=binding.context_hash,
+                expected_release_sha256=binding.release_sha256,
+                expected_record_bytes=final.to_json().encode("ascii"),
+            )
+            transition = reserve(ledger, spec)
+            if transition.duplicate or transition.faults or not transition.changed:
+                raise ValueError("an approved entry needs one novel, unfaulted reservation")
+            ledger = transition.ledger
+        unit = PreparedDecision(
+            EvaluationRequest(original), expected, answer, (), (final,), binding, spec, ledger
+        )
+        return _Unit(answer, unit, cited, reducing=False)
+
+    def _record_of(
+        self,
+        original: TradeIntent,
+        view: _View,
+        derived: DerivedInputs | None,
+        policy: EvaluationPolicy | None,
+        answer: GateAnswer,
+        expected: AdmissionStamp,
+    ) -> tuple[RiskCheckRecord, ContextBinding | None]:
+        """The check record of one full decision and, with complete originals and a release,
+        its v2 context binding (replayable, citing the context's references). An executable
+        answer needs both; a rejection falls back to a plain record with the same citations."""
+        limits, state, release = view.limits, view.state, self._release
+        executable = answer.approval is not None or answer.protection_approval is not None
+        at = view.inputs.now_utc_ns
+        if (
+            limits is not None
+            and state is not None
+            and derived is not None
+            and policy is not None
+            and release is not None
+        ):
+            try:
+                context = DecisionContextV2.capture(
+                    original,
+                    view.inputs,
+                    limits,
+                    state,
+                    derived,
+                    policy,
+                    original_ceiling=policy.ceiling,
+                    original_guard=policy.guard,
+                    expected_answer=answer,
+                    release_sha256=release,
+                    record_prev_hash=expected.audit_head,
+                    record_at_utc_ns=at,
+                )
+                final = context.cited_record()
+                binding = ContextBinding(
+                    context.to_bytes(), context.context_hash, release, final.record_hash
+                )
+            except (ValueError, TypeError):
+                if executable:
+                    raise
+            else:
+                return final, binding
+        if executable:
+            raise ValueError("an executable answer needs its complete v2 context and release")
+        cited = _citations(policy)
+        plain = check_record(
+            original,
+            answer.verdict,
+            prev_hash=expected.audit_head,
+            at_utc_ns=at,
+            ceiling_set_sha256=cited.ceiling_set_sha256,
+            guard_facts_sha256=cited.guard_facts_sha256,
+            facts_seq=cited.facts_seq,
+        )
+        return plain, None
+
+    # --- previews ---------------------------------------------------------------------------
 
     async def _preview(self, intent: TradeIntent, *, minimum_query: bool = False) -> GateAnswer:
         """Read one coherent view, preserving minimal reductions and cancellation.
@@ -194,51 +994,24 @@ class RiskEngine:
             stage = "snapshot"
             root, expected = _stamp(repository, original.book)
             supplied_intent = _model(TradeIntent, original)
-            supplied_stamp = AdmissionStamp(expected.book, expected.revision, expected.audit_head)
+            supplied_stamp = _copied_stamp(expected)
             stage = "collection"
             packet = await self._source.collect(supplied_intent, supplied_stamp)
             stage = "binding"
-            _require(
-                type(packet) is PreviewPacket
-                and packet.expected == expected
-                and type(packet.intent) is TradeIntent
-                and content_hash(packet.intent) == request_hash
-                and type(packet.inputs) is RiskInputs
-                and packet.inputs.book is original.book
-                and repository._capture_root() is root  # noqa: SLF001
-            )
+            _bind(packet, request_hash, expected, original.book)
+            _require(repository._capture_root() is root)  # noqa: SLF001
             if classify_effect(original, packet.inputs) is IntentEffect.RISK_REDUCING:
                 # Do not read full state/H1, limits, market, guard or statistics.
                 stage = "reduction"
                 answer = evaluate(original, packet.inputs, None, None, None, None)
             else:
                 stage = "increasing-view"
-                # This separate detached copy was never exposed to the provider.
-                snapshot = _increasing_view(repository, original.book)
-                _require(
-                    snapshot.stamp == expected and repository._capture_root() is root  # noqa: SLF001
-                )
-                inputs = packet.inputs.canonical_snapshot()
-                projection = reservation_views(snapshot.ledger)
-                _require(
-                    not projection.blocks_new_increases
-                    and content_hash(inputs.reservations) == content_hash(projection.views)
-                )
-                scope = RiskScope.of_venue(venue_of(original.venue))
-                state = next(
-                    (
-                        item
-                        for item in snapshot.states
-                        if item.book is original.book and item.scope == scope
-                    ),
-                    None,
-                )
+                view = _increase_view(repository, original, packet, expected)
+                _require(repository._capture_root() is root)  # noqa: SLF001
+                state = view.state
                 if state is not None:
                     state = _model(RiskState, state)
-                limits = packet.limits
-                if limits is not None:
-                    limits = _model(RiskLimitSet, limits)
-                policy = packet.policy
+                policy = view.policy
                 if policy is not None:
                     policy = replace(policy, dry_run=True, reservation_id=None)
                 stage = "evaluation"
@@ -246,15 +1019,20 @@ class RiskEngine:
                 # not call verify_approval on the resulting public dry-run.
                 if minimum_query:
                     answer = evaluate_minimum(
-                        original, inputs, limits, state, _derived(packet, inputs), policy
+                        original,
+                        view.inputs,
+                        view.limits,
+                        state,
+                        _derived(packet, view.inputs),
+                        policy,
                     )
                 else:
                     answer = evaluate(
                         original,
-                        inputs,
-                        limits,
+                        view.inputs,
+                        view.limits,
                         state,
-                        _derived(packet, inputs),
+                        _derived(packet, view.inputs),
                         policy,
                         prior=None,
                     )

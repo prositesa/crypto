@@ -1,0 +1,20 @@
+SOURCE_PROOF {"path": "/tmp/C11-selected-key-identity/src/trader_safebox/vault/composition.py", "sha256": "87cf41d1470bfae088729e08d56d9bc2d35e497448775584c0f8c07d898470de"}
+F                                                                        [100%]
+=================================== FAILURES ===================================
+________ test_independent_literal_file_golden_and_selected_key_identity ________
+
+    def test_independent_literal_file_golden_and_selected_key_identity() -> None:
+        owner = keys()
+        actual = seal_file(owner)
+        assert actual == GOLDEN
+        assert len(actual) == 126
+        header, index, selected = subject.open_index_file(
+            GOLDEN, (keys(1), owner), expected_namespace="trader"
+        )
+>       assert selected is owner
+E       assert *** is ***
+
+tests/safebox/vault/test_composition.py:152: AssertionError
+=========================== short test summary info ============================
+FAILED ../../control::test_independent_literal_file_golden_and_selected_key_identity
+1 failed in 0.60s

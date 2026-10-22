@@ -1,0 +1,22 @@
+SOURCE_PROOF {"path": "/tmp/C02-namespace-default/src/trader_safebox/vault/composition.py", "sha256": "52e1d863b64d521000e2f1979465587fa558249fb0642dc616cacb3a4c6a6403"}
+F                                                                        [100%]
+=================================== FAILURES ===================================
+_ test_expected_namespace_only_after_successful_auth[other-VaultFileCorruptError] _
+
+expected_namespace = 'other'
+expected = <class 'trader_safebox.vault.errors.VaultFileCorruptError'>
+
+    @pytest.mark.parametrize(
+        ("expected_namespace", "expected"), [(None, InvalidNameError), ("other", VaultFileCorruptError)]
+    )
+    def test_expected_namespace_only_after_successful_auth(
+        expected_namespace: object, expected: type[Exception]
+    ) -> None:
+>       with pytest.raises(expected) as caught:
+             ^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE VaultFileCorruptError
+
+tests/safebox/vault/test_composition.py:373: Failed
+=========================== short test summary info ============================
+FAILED ../../control::test_expected_namespace_only_after_successful_auth[other-VaultFileCorruptError]
+1 failed in 0.64s

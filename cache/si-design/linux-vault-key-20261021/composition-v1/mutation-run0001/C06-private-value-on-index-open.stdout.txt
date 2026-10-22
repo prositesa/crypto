@@ -1,0 +1,49 @@
+SOURCE_PROOF {"path": "/tmp/C06-private-value-on-index-open/src/trader_safebox/vault/composition.py", "sha256": "07487d295140274ed803f40a8cd5689f46353fb3a1c2e57e028ff01a7f7822e9"}
+F                                                                        [100%]
+=================================== FAILURES ===================================
+____ test_index_open_calls_auth_before_decode_and_never_opens_private_value ____
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7ef9b05e3360>
+
+    def test_index_open_calls_auth_before_decode_and_never_opens_private_value(
+        monkeypatch: pytest.MonkeyPatch,
+    ) -> None:
+        owner = keys()
+        data = seal_file(owner, codec.make_index("trader", (seal_record(owner),)))
+        calls: list[str] = []
+        opened, decoded = envelope.open_payload, codec.decode_index
+    
+        def auth(raw: bytes, candidates: tuple[Subkeys, ...]) -> tuple[Any, bytes, Subkeys]:
+            calls.append("auth")
+            return opened(raw, candidates)
+    
+        def decode(raw: bytes, *, expected_namespace: str) -> codec._VaultIndex:
+            calls.append("decode")
+            return decoded(raw, expected_namespace=expected_namespace)
+    
+        def forbidden(*_args: Any, **_kwargs: Any) -> Any:
+            pytest.fail("index open touched private entry or Secret constructor")
+    
+        monkeypatch.setattr(envelope, "open_payload", auth)
+        monkeypatch.setattr(codec, "decode_index", decode)
+        monkeypatch.setattr(entry, "open_value", forbidden)
+        monkeypatch.setattr(Secret, "__init__", forbidden)
+>       _header, index, selected = subject.open_index_file(data, (owner,), expected_namespace="trader")
+                                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/safebox/vault/test_composition.py:315: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/trader_safebox/vault/composition.py:151: in open_index_file
+    _entry.open_value(selected, index.namespace, item.name, _entry.SealedValue(item.nonce, item.sealed))
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+_args = (***, 'trader', 'alpha', ***), _kwargs = {}
+
+    def forbidden(*_args: Any, **_kwargs: Any) -> Any:
+>       pytest.fail("index open touched private entry or Secret constructor")
+E       Failed: index open touched private entry or Secret constructor
+
+tests/safebox/vault/test_composition.py:309: Failed
+=========================== short test summary info ============================
+FAILED ../../control::test_index_open_calls_auth_before_decode_and_never_opens_private_value
+1 failed in 0.66s

@@ -1,0 +1,69 @@
+SOURCE_PROOF {"path": "/tmp/C04-metadata-before-nonce/src/trader_safebox/vault/composition.py", "sha256": "e0b31bf9126de46c65c968978ac0aebc11dbe6580868fab8d09aa9c947595d88"}
+F                                                                        [100%]
+=================================== FAILURES ===================================
+___ test_invalid_explicit_time_never_reaches_nonce_or_value_seal[-1-created] ___
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7b8a17f1b360>
+field = 'created', bad = -1
+
+    @pytest.mark.parametrize("field", ["generation", "written", "created", "updated"])
+    @pytest.mark.parametrize("bad", [-1, 1 << 64, True, 1.0, "1", None])
+    def test_invalid_explicit_time_never_reaches_nonce_or_value_seal(
+        monkeypatch: pytest.MonkeyPatch, field: str, bad: object
+    ) -> None:
+        calls: list[int] = []
+        value_calls: list[bool] = []
+    
+        def selected(size: int) -> bytes:
+            calls.append(size)
+            return NONCE
+    
+        def forbidden(*_args: Any, **_kwargs: Any) -> Any:
+            value_calls.append(True)
+            pytest.fail("invalid metadata reached private value operation")
+    
+        if field in {"created", "updated"}:
+            monkeypatch.setattr(entry, "seal_value", forbidden)
+            args: dict[str, Any] = {"created_utc_ns": 0, "updated_utc_ns": 0}
+            args["created_utc_ns" if field == "created" else "updated_utc_ns"] = bad
+    
+            def invoke() -> object:
+                return subject.seal_entry_record(
+                    keys(), "trader", "alpha", Secret(PUBLIC), selected, **args
+                )
+        else:
+    
+            def invoke() -> object:
+                return subject.seal_index_file(
+                    keys(),
+                    empty(),
+                    cast("int", bad) if field == "generation" else 0,
+                    cast("int", bad) if field == "written" else 0,
+                    selected,
+                    expected_namespace="trader",
+                )
+    
+        with pytest.raises(VaultUnavailableError) as caught:
+>           invoke()
+
+tests/safebox/vault/test_composition.py:442: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/safebox/vault/test_composition.py:426: in invoke
+    return subject.seal_entry_record(
+src/trader_safebox/vault/composition.py:182: in seal_entry_record
+    sealed = _entry.seal_value(held_keys, namespace, name, value, nonce_source)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+_args = (***, 'trader', 'alpha', ***, <function test_invalid_explicit_time_never_reaches_nonce_or_value_seal.<locals>.selected at 0x7b8a17cc1220>)
+_kwargs = {}
+
+    def forbidden(*_args: Any, **_kwargs: Any) -> Any:
+        value_calls.append(True)
+>       pytest.fail("invalid metadata reached private value operation")
+E       Failed: invalid metadata reached private value operation
+
+tests/safebox/vault/test_composition.py:418: Failed
+=========================== short test summary info ============================
+FAILED ../../control::test_invalid_explicit_time_never_reaches_nonce_or_value_seal[-1-created]
+1 failed in 0.70s

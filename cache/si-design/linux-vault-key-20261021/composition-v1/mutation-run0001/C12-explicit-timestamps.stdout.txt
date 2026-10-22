@@ -1,0 +1,20 @@
+SOURCE_PROOF {"path": "/tmp/C12-explicit-timestamps/src/trader_safebox/vault/composition.py", "sha256": "9c71e9a0bf100872dfd60a6b475a45b3da3193710fee2531485030b0e408356a"}
+F                                                                        [100%]
+=================================== FAILURES ===================================
+_____________ test_full_index_and_explicit_entry_record_roundtrip ______________
+
+    def test_full_index_and_explicit_entry_record_roundtrip() -> None:
+        owner = keys()
+        original = Secret(PUBLIC)
+        item = seal_record(owner, original)
+        assert item.name == "alpha"
+>       assert (item.created_utc_ns, item.updated_utc_ns) == (MAX_U64, 0)
+E       assert (0, 0) == (18446744073709551615, 0)
+E         
+E         At index 0 diff: 0 != 18446744073709551615
+E         Use -v to get more diff
+
+tests/safebox/vault/test_composition.py:164: AssertionError
+=========================== short test summary info ============================
+FAILED ../../control::test_full_index_and_explicit_entry_record_roundtrip - a...
+1 failed in 0.57s

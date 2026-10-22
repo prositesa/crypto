@@ -1,0 +1,35 @@
+SOURCE_PROOF {"path": "/tmp/C01-no-index-validation/src/trader_safebox/vault/composition.py", "sha256": "6324c3d5ad286dfc9c4abc32c3356eb7a18f32934a272b4675691c186ec7b4b7"}
+F                                                                        [100%]
+=================================== FAILURES ===================================
+_____ test_authenticated_bad_index_is_corrupt_without_entry_open[not JSON] _____
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x70bee5782fd0>
+payload = b'not JSON'
+
+    @pytest.mark.parametrize(
+        "payload",
+        [
+            b"not JSON",
+            EMPTY + b"\n",
+            EMPTY.replace(b'"schema":1', b'"schema":2'),
+            EMPTY.replace(b'"trader"', b'"other"'),
+        ],
+    )
+    def test_authenticated_bad_index_is_corrupt_without_entry_open(
+        monkeypatch: pytest.MonkeyPatch, payload: bytes
+    ) -> None:
+        owner = keys()
+        data = envelope.seal_payload(owner, payload, 0, 0, nonce)
+    
+        def forbidden(*_args: Any, **_kwargs: Any) -> Any:
+            pytest.fail("bad index attempted private entry open")
+    
+        monkeypatch.setattr(entry, "open_value", forbidden)
+>       with pytest.raises(VaultFileCorruptError) as caught:
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE VaultFileCorruptError
+
+tests/safebox/vault/test_composition.py:399: Failed
+=========================== short test summary info ============================
+FAILED ../../control::test_authenticated_bad_index_is_corrupt_without_entry_open[not JSON]
+1 failed in 0.64s

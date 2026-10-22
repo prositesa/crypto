@@ -1,0 +1,69 @@
+SOURCE_PROOF {"path": "/tmp/C10-foreign-context/src/trader_safebox/vault/composition.py", "sha256": "3fb6ad0b8d3a3ae29a1952cb31e45359fb07737f8bf6d917bd25bfd86ecad18a"}
+F                                                                        [100%]
+=================================== FAILURES ===================================
+_ test_parser_key_auth_precede_even_invalid_namespace[short-VaultFileCorruptError] _
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x75c402d2b360>
+kind = 'short'
+expected = <class 'trader_safebox.vault.errors.VaultFileCorruptError'>
+
+    @pytest.mark.parametrize(
+        ("kind", "expected"),
+        [
+            ("short", VaultFileCorruptError),
+            ("badlength-magic", VaultFileCorruptError),
+            ("unknownmagic", VaultFormatError),
+            ("empty", VaultKeyMissingError),
+            ("wrong", VaultKeyWrongError),
+            ("malformedkeys", VaultUnavailableError),
+            ("badauth", VaultFileCorruptError),
+        ],
+    )
+    def test_parser_key_auth_precede_even_invalid_namespace(
+        monkeypatch: pytest.MonkeyPatch, kind: str, expected: type[Exception]
+    ) -> None:
+        owner = keys()
+        data = GOLDEN
+        offered: Any = (owner,)
+        if kind == "short":
+            data = b"x"
+        elif kind == "badlength-magic":
+            data = b"X" + GOLDEN[1:] + b"x"
+        elif kind == "unknownmagic":
+            data = b"X" + GOLDEN[1:]
+        elif kind == "empty":
+            offered = ()
+        elif kind == "wrong":
+            offered = (keys(1),)
+        elif kind == "malformedkeys":
+            offered = [owner]
+        else:
+            data = GOLDEN[:-1] + bytes([GOLDEN[-1] ^ 1])
+        decode_calls: list[bool] = []
+    
+        def forbidden(*_args: Any, **_kwargs: Any) -> Any:
+            decode_calls.append(True)
+            pytest.fail("index parser called before envelope success")
+    
+        monkeypatch.setattr(codec, "decode_index", forbidden)
+        with pytest.raises(expected) as caught:
+            subject.open_index_file(data, offered, expected_namespace=cast("str", None))
+        assert type(caught.value) is expected
+        assert decode_calls == []
+>       assert_private(caught.value)
+
+tests/safebox/vault/test_composition.py:364: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+error = VaultFileCorruptError('FILE_CORRUPT')
+
+    def assert_private(error: BaseException) -> None:
+>       assert error.__context__ is error.__cause__ is None
+E       AssertionError: assert VaultFileCorruptError('FILE_CORRUPT') is None
+E        +  where VaultFileCorruptError('FILE_CORRUPT') = VaultFileCorruptError('FILE_CORRUPT').__context__
+E        +  and   None = VaultFileCorruptError('FILE_CORRUPT').__cause__
+
+tests/safebox/vault/test_composition.py:89: AssertionError
+=========================== short test summary info ============================
+FAILED ../../control::test_parser_key_auth_precede_even_invalid_namespace[short-VaultFileCorruptError]
+1 failed in 0.62s

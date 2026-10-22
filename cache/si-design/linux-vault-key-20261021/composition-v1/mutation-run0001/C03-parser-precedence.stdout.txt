@@ -1,0 +1,81 @@
+SOURCE_PROOF {"path": "/tmp/C03-parser-precedence/src/trader_safebox/vault/composition.py", "sha256": "79199c918149f9a49ebe33571f9f83820b2bc04ea1c41b17c412614e0508e64e"}
+F                                                                        [100%]
+=================================== FAILURES ===================================
+_ test_parser_key_auth_precede_even_invalid_namespace[short-VaultFileCorruptError] _
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7072149defd0>
+kind = 'short'
+expected = <class 'trader_safebox.vault.errors.VaultFileCorruptError'>
+
+    @pytest.mark.parametrize(
+        ("kind", "expected"),
+        [
+            ("short", VaultFileCorruptError),
+            ("badlength-magic", VaultFileCorruptError),
+            ("unknownmagic", VaultFormatError),
+            ("empty", VaultKeyMissingError),
+            ("wrong", VaultKeyWrongError),
+            ("malformedkeys", VaultUnavailableError),
+            ("badauth", VaultFileCorruptError),
+        ],
+    )
+    def test_parser_key_auth_precede_even_invalid_namespace(
+        monkeypatch: pytest.MonkeyPatch, kind: str, expected: type[Exception]
+    ) -> None:
+        owner = keys()
+        data = GOLDEN
+        offered: Any = (owner,)
+        if kind == "short":
+            data = b"x"
+        elif kind == "badlength-magic":
+            data = b"X" + GOLDEN[1:] + b"x"
+        elif kind == "unknownmagic":
+            data = b"X" + GOLDEN[1:]
+        elif kind == "empty":
+            offered = ()
+        elif kind == "wrong":
+            offered = (keys(1),)
+        elif kind == "malformedkeys":
+            offered = [owner]
+        else:
+            data = GOLDEN[:-1] + bytes([GOLDEN[-1] ^ 1])
+        decode_calls: list[bool] = []
+    
+        def forbidden(*_args: Any, **_kwargs: Any) -> Any:
+            decode_calls.append(True)
+            pytest.fail("index parser called before envelope success")
+    
+        monkeypatch.setattr(codec, "decode_index", forbidden)
+        with pytest.raises(expected) as caught:
+>           subject.open_index_file(data, offered, expected_namespace=cast("str", None))
+
+tests/safebox/vault/test_composition.py:361: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/trader_safebox/vault/composition.py:158: in open_index_file
+    _refuse(reason)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+reason = 'UNAVAILABLE'
+
+    def _refuse(reason: str) -> NoReturn:
+        closed = {
+            "CORRUPT": VaultFileCorruptError,
+            "FORMAT": VaultFormatError,
+            "MISSING": VaultKeyMissingError,
+            "WRONG": VaultKeyWrongError,
+        }.get(reason)
+        if closed is not None:
+            raise closed
+        if reason == "NAME":
+            raise InvalidNameError("vault name or namespace refused")
+        if reason == "SIZE":
+            raise SecretTooLargeError("vault value exceeds its byte limit")
+        if reason == "WIPED":
+            raise SecretWipedError("the secret was wiped")
+>       raise VaultUnavailableError("vault composition operation refused")
+E       trader_safebox.vault.errors.VaultUnavailableError: vault composition operation refused
+
+src/trader_safebox/vault/composition.py:77: VaultUnavailableError
+=========================== short test summary info ============================
+FAILED ../../control::test_parser_key_auth_precede_even_invalid_namespace[short-VaultFileCorruptError]
+1 failed in 0.65s

@@ -1,0 +1,39 @@
+SOURCE_PROOF {"path": "/tmp/C07-stored-name-routing/src/trader_safebox/vault/composition.py", "sha256": "2b9022a0c3282fc081a8051a7d693a6fe4b88bb87401383903bbf59b1b746de7"}
+F                                                                        [100%]
+=================================== FAILURES ===================================
+_____________ test_full_index_and_explicit_entry_record_roundtrip ______________
+
+    def test_full_index_and_explicit_entry_record_roundtrip() -> None:
+        owner = keys()
+        original = Secret(PUBLIC)
+        item = seal_record(owner, original)
+        assert item.name == "alpha"
+        assert (item.created_utc_ns, item.updated_utc_ns) == (MAX_U64, 0)
+        data = seal_file(owner, codec.make_index("trader", (item,)))
+        _header, index, selected = subject.open_index_file(data, (owner,), expected_namespace="trader")
+>       opened = subject.open_entry_record(selected, "trader", index.entries[0])
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/safebox/vault/test_composition.py:167: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/trader_safebox/vault/composition.py:225: in open_entry_record
+    _refuse(reason)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+reason = 'CORRUPT'
+
+    def _refuse(reason: str) -> NoReturn:
+        closed = {
+            "CORRUPT": VaultFileCorruptError,
+            "FORMAT": VaultFormatError,
+            "MISSING": VaultKeyMissingError,
+            "WRONG": VaultKeyWrongError,
+        }.get(reason)
+        if closed is not None:
+>           raise closed
+E           trader_safebox.vault.errors.VaultFileCorruptError: FILE_CORRUPT
+
+src/trader_safebox/vault/composition.py:70: VaultFileCorruptError
+=========================== short test summary info ============================
+FAILED ../../control::test_full_index_and_explicit_entry_record_roundtrip - t...
+1 failed in 0.68s

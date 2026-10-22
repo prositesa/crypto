@@ -1,0 +1,71 @@
+SOURCE_PROOF {"path": "/tmp/C09-own-payload-retention/src/trader_safebox/vault/composition.py", "sha256": "40d892c359ae274086f794bf539244d2237ba96f6d3a5262450fd25c32ba0eeb"}
+F                                                                        [100%]
+=================================== FAILURES ===================================
+_ test_expected_namespace_only_after_successful_auth[other-VaultFileCorruptError] _
+
+expected_namespace = 'other'
+expected = <class 'trader_safebox.vault.errors.VaultFileCorruptError'>
+
+    @pytest.mark.parametrize(
+        ("expected_namespace", "expected"), [(None, InvalidNameError), ("other", VaultFileCorruptError)]
+    )
+    def test_expected_namespace_only_after_successful_auth(
+        expected_namespace: object, expected: type[Exception]
+    ) -> None:
+        with pytest.raises(expected) as caught:
+            subject.open_index_file(
+                GOLDEN, (keys(),), expected_namespace=cast("str", expected_namespace)
+            )
+>       assert_private(caught.value)
+
+tests/safebox/vault/test_composition.py:377: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+error = VaultFileCorruptError('FILE_CORRUPT')
+
+    def assert_private(error: BaseException) -> None:
+        assert error.__context__ is error.__cause__ is None
+        assert PUBLIC.decode() not in "".join(traceback.format_exception(error))
+        assert "foreign wrapper canary" not in "".join(traceback.format_exception(error))
+        trace = error.__traceback__
+        own = []
+        while trace is not None:
+            frame = trace.tb_frame
+            if frame.f_code.co_filename == subject.__file__:
+                own.append(frame.f_code.co_name)
+                local = frame.f_locals
+                for parameter in {
+                    "subkeys",
+                    "data",
+                    "candidates",
+                    "expected_namespace",
+                    "index",
+                    "namespace",
+                    "name",
+                    "value",
+                    "nonce_source",
+                    "generation",
+                    "written_utc_ns",
+                    "created_utc_ns",
+                    "updated_utc_ns",
+                    "record",
+                    "error",
+                } & set(local):
+                    assert local[parameter] is None
+                for held in {
+                    "result",
+                    "held_keys",
+                    "held_index",
+                    "payload",
+                    "header",
+                    "selected",
+                    "fields",
+                    "sealed",
+                } & set(local):
+>                   assert local[held] is None
+E                   assert b'{"entries":[],"namespace":"trader","schema":1}' is None
+
+tests/safebox/vault/test_composition.py:127: AssertionError
+=========================== short test summary info ============================
+FAILED ../../control::test_expected_namespace_only_after_successful_auth[other-VaultFileCorruptError]
+1 failed in 0.62s

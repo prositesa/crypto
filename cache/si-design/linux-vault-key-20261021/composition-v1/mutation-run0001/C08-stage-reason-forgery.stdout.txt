@@ -1,0 +1,76 @@
+SOURCE_PROOF {"path": "/tmp/C08-stage-reason-forgery/src/trader_safebox/vault/composition.py", "sha256": "71420d3676c029e62fc8e2be4a6c76bdf4baf636bbfdb2ff84cbc6b8769a7668"}
+F                                                                        [100%]
+=================================== FAILURES ===================================
+_ test_stage_closed_error_table_and_wrapper_own_local_privacy[VaultFormatError-decode] _
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x75348b1b7490>
+stage = 'decode'
+offered_error = <class 'trader_safebox.vault.errors.VaultFormatError'>
+
+    @pytest.mark.parametrize(
+        "stage",
+        ["file-open", "decode", "value-seal", "value-open", "encode", "file-seal", "record-factory"],
+    )
+    @pytest.mark.parametrize("offered_error", ERRORS)
+    def test_stage_closed_error_table_and_wrapper_own_local_privacy(
+        monkeypatch: pytest.MonkeyPatch, stage: str, offered_error: type[Exception]
+    ) -> None:
+        # Explicit protocol exception injection. Actual successful crypto paths are
+        # proved separately; this is not native-AEAD acceptance evidence.
+        owner = keys()
+        item = seal_record(owner)
+        where, attribute = {
+            "file-open": (envelope, "open_payload"),
+            "decode": (codec, "decode_index"),
+            "value-seal": (entry, "seal_value"),
+            "value-open": (entry, "open_value"),
+            "encode": (codec, "encode_index"),
+            "file-seal": (envelope, "seal_payload"),
+            "record-factory": (codec, "make_record"),
+        }[stage]
+        allowed_by_stage: dict[str, set[type[Exception]]] = {
+            "file-open": {
+                VaultFileCorruptError,
+                VaultFormatError,
+                VaultKeyMissingError,
+                VaultKeyWrongError,
+                VaultUnavailableError,
+            },
+            "decode": {VaultFileCorruptError, InvalidNameError, VaultUnavailableError},
+            "value-seal": {SecretTooLargeError, SecretWipedError, VaultUnavailableError},
+            "value-open": {VaultFileCorruptError, VaultUnavailableError},
+        }
+        allowed = allowed_by_stage.get(stage, {VaultUnavailableError})
+        expected = offered_error if offered_error in allowed else VaultUnavailableError
+    
+        def fail(*_args: Any, **_kwargs: Any) -> Any:
+            if offered_error in {
+                VaultFileCorruptError,
+                VaultFormatError,
+                VaultKeyMissingError,
+                VaultKeyWrongError,
+            }:
+                raise offered_error
+            raise offered_error("foreign wrapper canary")
+    
+        def invoke() -> object:
+            if stage in {"file-open", "decode"}:
+                return subject.open_index_file(GOLDEN, (owner,), expected_namespace="trader")
+            if stage in {"value-seal", "record-factory"}:
+                return seal_record(owner)
+            if stage == "value-open":
+                return subject.open_entry_record(owner, "trader", item)
+            return seal_file(owner)
+    
+        monkeypatch.setattr(where, attribute, fail)
+        with pytest.raises(expected) as caught:
+            invoke()
+>       assert type(caught.value) is expected
+E       AssertionError: assert <class 'trader_safebox.vault.errors.VaultFormatError'> is <class 'trader_safebox.vault.errors.VaultUnavailableError'>
+E        +  where <class 'trader_safebox.vault.errors.VaultFormatError'> = type(VaultFormatError('FORMAT_UNSUPPORTED'))
+E        +    where VaultFormatError('FORMAT_UNSUPPORTED') = <ExceptionInfo VaultFormatError('FORMAT_UNSUPPORTED') tblen=4>.value
+
+tests/safebox/vault/test_composition.py:675: AssertionError
+=========================== short test summary info ============================
+FAILED ../../control::test_stage_closed_error_table_and_wrapper_own_local_privacy[VaultFormatError-decode]
+1 failed in 0.61s

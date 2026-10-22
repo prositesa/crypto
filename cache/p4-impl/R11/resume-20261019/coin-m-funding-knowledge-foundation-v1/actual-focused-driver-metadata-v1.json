@@ -1,0 +1,107 @@
+{
+  "status": "METADATA_ONLY_NOT_EXECUTABLE_NO_RUNTIME_RELEASE",
+  "schema": "r11.actual_funding_knowledge_focus.driver_metadata.v1",
+  "source_packet": {
+    "path": ".cache/p4-impl/R11/resume-20261019/coin-m-funding-knowledge-foundation-v1/source-static-packet-v4.json",
+    "sha256": "9a8b3acee6141dbc11e20866baa6a4c7df82b20aa3d9ea531b8ff372365d4de9"
+  },
+  "execution_order": [
+    {
+      "name": "actual-focused-B",
+      "argv": [
+        "C:/Python314/python.exe",
+        "-I",
+        "scripts/linux_gate.py",
+        "pytest",
+        "--leg",
+        "B",
+        "--label",
+        "R11-FUNDING-KNOWLEDGE-FOCUS-B",
+        "--",
+        "-vv",
+        "--tb=line",
+        "tests/unit/transport",
+        "tests/contract/transport",
+        "tests/unit/binance_read",
+        "tests/unit/binance_market/test_funding_history_observation.py",
+        "tests/unit/binance_market/test_market_client.py",
+        "tests/unit/binance_market/test_market_client_failures.py",
+        "tests/unit/binance_market/test_market_client_loopback.py",
+        "tests/unit/binance_market/test_shared_budgets.py",
+        "tests/unit/binance_market/test_exchange_now.py",
+        "tests/unit/binance_market/test_market_endpoints.py",
+        "tests/unit/binance_market/test_coin_m_funding_history.py",
+        "tests/unit/domain/test_funding_history.py",
+        "tests/unit/domain/test_venues.py",
+        "tests/unit/domain/test_contract_segments.py",
+        "tests/unit/domain/test_contract_family.py",
+        "tests/architecture/test_import_contracts.py",
+        "tests/architecture/test_import_contracts_mv.py",
+        "tests/architecture/test_import_contracts_sb.py",
+        "tests/architecture/test_venue_static.py",
+        "tests/architecture/test_tripwires.py"
+      ]
+    },
+    {
+      "name": "actual-focused-A",
+      "argv": [
+        "C:/Python314/python.exe",
+        "-I",
+        "scripts/linux_gate.py",
+        "pytest",
+        "--leg",
+        "A",
+        "--label",
+        "R11-FUNDING-KNOWLEDGE-FOCUS-A",
+        "--",
+        "-vv",
+        "--tb=line",
+        "tests/unit/transport",
+        "tests/contract/transport",
+        "tests/unit/binance_read",
+        "tests/unit/binance_market/test_funding_history_observation.py",
+        "tests/unit/binance_market/test_market_client.py",
+        "tests/unit/binance_market/test_market_client_failures.py",
+        "tests/unit/binance_market/test_market_client_loopback.py",
+        "tests/unit/binance_market/test_shared_budgets.py",
+        "tests/unit/binance_market/test_exchange_now.py",
+        "tests/unit/binance_market/test_market_endpoints.py",
+        "tests/unit/binance_market/test_coin_m_funding_history.py",
+        "tests/unit/domain/test_funding_history.py",
+        "tests/unit/domain/test_venues.py",
+        "tests/unit/domain/test_contract_segments.py",
+        "tests/unit/domain/test_contract_family.py",
+        "tests/architecture/test_import_contracts.py",
+        "tests/architecture/test_import_contracts_mv.py",
+        "tests/architecture/test_import_contracts_sb.py",
+        "tests/architecture/test_venue_static.py",
+        "tests/architecture/test_tripwires.py"
+      ]
+    }
+  ],
+  "preconditions": [
+    "Parent explicit actual exact9 adoption/claim plus new full-source/SAME2/hash-only inventory freeze; current cache grant does NOT authorize adoption or runtime.",
+    "Parent root plus different peer source/static reviews CLOSED, exact v4 source/test pins retained.",
+    "Parent supplies/resolves current immutable runner image ID from accepted normal image lineage and checks existing tag/base/lock/build inputs before launch. This metadata performs no Docker inspection/build/import.",
+    "No other source/docs/memory mutation through terminal plus dual audits. Parent checks normal gate slot/resource policy; no timeout/memory/cap increase."
+  ],
+  "stop_rules": [
+    "Do not execute either argv until an explicit root runtime release.",
+    "Stop remaining steps on source drift, collection/infra error or functional RED; preserve full raw before changing any source/test.",
+    "No retry, xfail, test filtering, source aliases, private conftest projection, maxfail shortcut or reporter substitution in actual focus."
+  ],
+  "normal_runner_contract": {
+    "script_pin": "314d7a54d0ac41793e4ded2a8e54b7527b389dfec9262c6a77f9f51da75fc4b8",
+    "command_type": "original linux_gate.py pytest single leg, not a whole GATE verdict",
+    "source": "original normal readonly snapshot/editable install",
+    "config": "original pyproject/full actual conftest and Linux-gate recorder; no aliases or metadata-only conftest",
+    "memory": "original 4g",
+    "outer_timeout_seconds": 3600,
+    "home": "/home/tester original",
+    "network": "original pytest network policy; test fixtures may use loopback only; no real endpoint/account/provider calls",
+    "report": "normal LINUX-GATE-RESULT + summary/phase IDs, complete raw/vv and per-node outcomes; audit unique IDs and no unexpected skips/deselects/collection errors.",
+    "assertion_detail": "Original verbosity_assertions=2 remains; --tb=line bounds diagnostic traceback, no outcome suppression."
+  },
+  "image_binding_pending": "Runtime blocked until parent binds a fresh actual image ID/freeze. AMD64/ARM64 base manifests remain the original linux_gate source literals; no invented image digest copied from historical receipt.",
+  "not_a_whole_gate": "Focused A/B alone does not close the authoritative full gate or give native provenance/UTC/financial authority."
+}

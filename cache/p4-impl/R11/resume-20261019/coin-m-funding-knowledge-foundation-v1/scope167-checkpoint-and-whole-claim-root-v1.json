@@ -1,0 +1,23 @@
+{
+  "status": "ROOT_SCOPE167_DUAL_CLOSED_FIXED_TEST_CHECKPOINT_AND_NORMAL_WHOLE_CLAIM",
+  "root_scope_union_sha256": "ccf5a1845422b9ac44815c4ea915c5f69f35041f6995d77b904c0268208e6238",
+  "peer_scope_union_sha256": "a6a6a6778c39962d3726be5ce96e738b324f4560c9f50cfc37c93b5057fa5fbf",
+  "candidate9_unchanged": true,
+  "actual_policy_test_sha256": "ae9f1204917e1c5e99e2409ba5bd7240eecb7639e226baec58b34be875dd2d72",
+  "next_label": "R11-FUNDING-KNOWLEDGE-CANONICAL",
+  "whole_source_files": 982,
+  "whole_inventory": 983,
+  "fullR11_acceptance": false,
+  "router_tool_observation": {
+    "evidence_kind": "Observed terminal tool-return; no separate original raw stdout file was persisted",
+    "read_only_commands": [
+      "C:/Python314/python.exe -I scripts/sync_state.py status",
+      "C:/Python314/python.exe -I scripts/sync_state.py deploy --dry-run"
+    ],
+    "status_result": "ahead0 behind0 stateup0 down0 conflicts0 routerreachable drift6",
+    "deploy_result": "exit0 deploy: nothing to deploy",
+    "manifest_entries": 16,
+    "router_writes_or_runtime_readiness_claimed": false
+  },
+  "next": "Commit fixedtest+HF/SAME2 and normal sync; one original whole on fresh published freeze, root+peer completed audit before any edits."
+}

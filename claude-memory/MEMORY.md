@@ -1,4 +1,4 @@
-- [AI trader desktop app](project_ai-trader-desktop.md) - SAME actualFACTS9 focused3368P+1scopeFAIL, NEW40PASS, dualclosed RED. Exact one-test hash policy claim before fix; heldauth98x4 audits pending, durationARM harness correction (2026-10-22)
+- [AI trader desktop app](project_ai-trader-desktop.md) - SAME exact hash-policy167GREEN dualclosed/union3387; commit then normal funding-knowledge whole982/SAME2/983. Heldauth98x4 closed/durationARMv3 pending release; router dryrun nothing to deploy (2026-10-22)
 
 
 

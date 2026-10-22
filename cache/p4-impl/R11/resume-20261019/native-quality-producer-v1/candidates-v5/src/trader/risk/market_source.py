@@ -531,11 +531,13 @@ class OwnedMarketController:
             _OwnedMarket(governing, rows, fences, native),
         )
         repository = self._repository
+        native_ready = native_update is None or _NQ_VALIDATE(owner, invocation, native_update)
         if invocation.family is _SourceFamily.RISK_LISTING:
             operations._validate_risk_listing(invocation)  # noqa: SLF001 - final fixed native check outside lock
         with repository._publication:  # noqa: SLF001
             if (
-                repository._root is expected_root  # noqa: SLF001
+                native_ready
+                and repository._root is expected_root  # noqa: SLF001
                 and self._owner is owner
                 and operations in self._operations
                 and operations._valid(completed)  # noqa: SLF001 - fixed pure private identity checks

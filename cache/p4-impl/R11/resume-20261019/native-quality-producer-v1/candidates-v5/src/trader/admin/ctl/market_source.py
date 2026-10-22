@@ -1233,6 +1233,9 @@ class BinanceMarketSource:
             if prepared is None:
                 return None
             outward, update = prepared
+            if (self._controller._capture() is not invocation.expected_root
+                    or not invocation.operations._current(invocation)):
+                return None
             candidate = (invocation, update)
             publisher._native_quality_candidate = candidate  # noqa: SLF001 - fixed native capture or detached mathematical scratch
             result = invocation.operations._complete(invocation)  # noqa: SLF001 - fixed native capture or detached mathematical scratch

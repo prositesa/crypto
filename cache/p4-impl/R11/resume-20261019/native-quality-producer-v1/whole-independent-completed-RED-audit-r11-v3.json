@@ -1,0 +1,797 @@
+{
+  "schema": "same-r11-native-quality-independent-whole-completed-RED-audit-v3",
+  "reviewer": "/root/r11_feasibility",
+  "head_origin": "64699be8a93ebf2b090de93055d6c87b86ef900b",
+  "source971_SAME2_inventory972_hashonly_exact_before_after": true,
+  "freeze_sha256": "6a648a6b5902348dedb68fdef774ca2e115e934d30f4995e7c377205091c3368",
+  "observation_sha256": "6441fd9fb088d8f49c2928e433e46fd73dcff1acb26ff475553fced5dde32b6c",
+  "host_receipt_sha256": "d19bdee5ee542c45281eecc93923846e0e278814a77bf70093574d02841bbe6e",
+  "actual77_peer_sha256": "b0b23fe767be9ba4b4d0baf5ef7806c0aed0ba94cfcb4264fc3753e1d3b50c35",
+  "candidate_source20_test24_sha256": "f19ca78a34276e74da4c98de9bbbc258f404a8be88c2c450b9f98590d6d1225e",
+  "prior_guard_whole2_sha256": "a19bd21dad1755565deb2bc613b4e4a9272bb9497792ac75bce446e3c119b45c",
+  "focus_to_whole_delta": [
+    "docs/HANDOFF.md"
+  ],
+  "changed_since_prior_whole": [
+    "docs/HANDOFF.md",
+    "src/trader/admin/ctl/market_source.py",
+    "src/trader/marketdata/publisher.py",
+    "src/trader/risk/market_source.py",
+    "src/trader_domain/market_source.py",
+    "src/trader_domain/quality_publication.py",
+    "tests/unit/ctl/test_native_quality_producer.py",
+    "tests/unit/marketdata/test_native_quality_inputs.py"
+  ],
+  "raw_pins": {
+    "tools.log": "4b8144f8adba68377a0d1aad2a658840cc433fe7020ba3bbeb212ed1b3992bd7",
+    "pytest-A.log": "1de893f9907e6c6f80cf3bc6c53453bbc68ddb84070b96bfcc2cbd70570f7a66",
+    "pytest-B.log": "bf7f755f79ba40561f86e16c95922c3634a853f255030b6cd6d1edd1508b8cad",
+    "summary.json": "2707ebf9fcbaa231e3eef7e4fc2cbb2d193bb45dca244af8b31bb35ae047ff73",
+    "observed-ledger.json": "74bed17d2fbd681cd8f73ec383727baf3908f25780a29ff386a7a42914bb0082",
+    "failures.json": "33267236922090f6c7c260d3d2cb98fc6a3cb7b2e545c66031068c77ca8bcd46"
+  },
+  "pytest": {
+    "A": {
+      "outcomes": {
+        "collect": 3,
+        "failed": 9,
+        "passed": 24241,
+        "skipped": 115
+      },
+      "skips": {
+        "needs the Windows APIs": 113,
+        "the Windows Credential Manager exists on Windows only": 2
+      },
+      "deselected": 0,
+      "command": "===== pytest-A: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-A.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q",
+      "full_raw_failure_reconstructions": [
+        {
+          "id": "tests/unit/ctl/test_entry.py",
+          "kind": "collect",
+          "fingerprint": "4077f6eeaa6cbf2d719b48a06b56bf6d1cea648d223022391537badf6e0f73c1",
+          "full_E_lines": [
+            "E   ModuleNotFoundError: No module named 'pywintypes'"
+          ]
+        },
+        {
+          "id": "tests/unit/ctl/test_key_model_wiring.py",
+          "kind": "collect",
+          "fingerprint": "4077f6eeaa6cbf2d719b48a06b56bf6d1cea648d223022391537badf6e0f73c1",
+          "full_E_lines": [
+            "E   ModuleNotFoundError: No module named 'pywintypes'"
+          ]
+        },
+        {
+          "id": "tests/unit/ctl/test_market_entry.py",
+          "kind": "collect",
+          "fingerprint": "4077f6eeaa6cbf2d719b48a06b56bf6d1cea648d223022391537badf6e0f73c1",
+          "full_E_lines": [
+            "E   ModuleNotFoundError: No module named 'pywintypes'"
+          ]
+        },
+        {
+          "id": "tests/architecture/test_import_contracts.py::test_the_real_tree_keeps_every_contract",
+          "kind": "failed",
+          "fingerprint": "91313a5283b667090c5479f820746dc4547fae0411dbf6d03962041ec57fc53e",
+          "full_E_lines": [
+            "E       AssertionError:",
+            "E         ---------",
+            "E         Contracts",
+            "E         ---------",
+            "E",
+            "E         Analyzed 301 files, 2275 dependencies.",
+            "E         --------------------------------------",
+            "E",
+            "E         AR-R-01: satellite processes never import the process core KEPT",
+            "E         AR-R-01: satellite processes do not import each other KEPT",
+            "E         AR-D-01: trader_domain (L0) imports no other project package KEPT",
+            "E         SW-4: shim, harness, lab and the shared domain never import a database library KEPT",
+            "E         AR-B-01: satellite processes and the shared domain hold no credentials KEPT",
+            "E         AR-R-01: engines never import adapters BROKEN",
+            "E         AR-R-01: SQL lives in the store package only KEPT",
+            "E         AR-B-01: only the admin package may reach the Credential Manager KEPT",
+            "E         AR-D-01: core sub-packages form no import cycle BROKEN",
+            "E         AR-D-06: the Binance adapter reaches HTTP only through the HttpTransport seam KEPT",
+            "E         AR-D-08: market data imports L0 ports, never adapters, admin or config BROKEN",
+            "E         AR-D-06: only the transport package speaks WebSocket KEPT",
+            "E         AR-T-03: keyring is not used anywhere (CRED-04) KEPT",
+            "E         AR-P-04: the risk engine imports no other core package and no satellite BROKEN",
+            "E         AR-D-06: the Bybit and OKX adapters reach HTTP only through the seam KEPT",
+            "E         AR-D-06: the Bybit and OKX adapters do not speak WebSocket themselves KEPT",
+            "E         AR-MV: the three venue adapters do not import each other KEPT",
+            "E         AR-SB-01: the safe box imports no trader package KEPT",
+            "E         AR-SB-02: no trader package imports the safe box KEPT",
+            "E         AR-SB-03: outside the safe box nothing signs, seals or mails KEPT",
+            "E",
+            "E         Contracts: 16 kept, 4 broken.",
+            "E",
+            "E",
+            "E         ----------------",
+            "E         Broken contracts",
+            "E         ----------------",
+            "E",
+            "E         AR-R-01: engines never import adapters",
+            "E         --------------------------------------",
+            "E",
+            "E         trader.risk is not allowed to import trader.adapters:",
+            "E",
+            "E         -   trader.risk.market_source -> trader.admin.ctl.market_source (l.59, l.569, l.643, l.651)",
+            "E             trader.admin.ctl.market_source -> trader.adapters.binance.client (l.18)",
+            "E",
+            "E",
+            "E         AR-R-01 (spec item M18): exchange specifics live only under trader.adapters behind ExchangeAdapter; RiskEngine, ExecEngine, OMS, Guard and Recon never import that package (they take an adapter by injection).",
+            "E",
+            "E         AR-D-01: core sub-packages form no import cycle",
+            "E         -----------------------------------------------",
+            "E",
+            "E         No cycles are allowed in trader.",
+            "E         It could be made acyclic by removing 2 dependencies:",
+            "E",
+            "E         - .marketdata -> .admin (1 import)",
+            "E         - .risk -> .admin (1 import)",
+            "E",
+            "E         AR-D-01: layers import downwards only, so no two sibling packages of trader (or of trader.adapters) may import each other, directly or indirectly. The documents do not yet map packages to layers (see NOT_YET_ENFORCED, tests/architecture/rules/contracts.py).",
+            "E",
+            "E         AR-D-08: market data imports L0 ports, never adapters, admin or config",
+            "E         ----------------------------------------------------------------------",
+            "E",
+            "E         trader.marketdata is not allowed to import trader.adapters:",
+            "E",
+            "E         -   trader.marketdata.publisher -> trader.admin.ctl.market_source (l.117, l.417)",
+            "E             trader.admin.ctl.market_source -> trader.adapters.binance.client (l.18)",
+            "E",
+            "E",
+            "E         trader.marketdata is not allowed to import trader.admin:",
+            "E",
+            "E         -   trader.marketdata.publisher -> trader.admin.ctl.market_source (l.117, l.417)",
+            "E",
+            "E",
+            "E         trader.marketdata is not allowed to import trader.config:",
+            "E",
+            "E         -   trader.marketdata.publisher -> trader.admin.ctl.market_source (l.117, l.417)",
+            "E             trader.admin.ctl.market_source -> trader.config.settings (l.22)",
+            "E",
+            "E",
+            "E         trader.marketdata is not allowed to import trader.risk:",
+            "E",
+            "E         -   trader.marketdata.publisher -> trader.admin.ctl.market_source (l.117, l.417)",
+            "E             trader.admin.ctl.market_source -> trader.risk.market_source (l.66)",
+            "E",
+            "E",
+            "E         AR-L-01 / MI: trader.marketdata depends on the L0 ports of trader_domain (stream seam, market ports, order book, quality model) and on no other package of the process core (adapters, admin, config, store, bus, sys, intel, the engines, agent, tools, learn). The composition root (trader.admin.ctl) builds the Binance codec, REST client and WebSocket transport and hands them in; the settings are passed in as values, never read from the registry here.",
+            "E",
+            "E         AR-P-04: the risk engine imports no other core package and no satellite",
+            "E         -----------------------------------------------------------------------",
+            "E",
+            "E         trader.risk is not allowed to import trader.adapters:",
+            "E",
+            "E         -   trader.risk.market_source -> trader.admin.ctl.market_source (l.59, l.569, l.643, l.651)",
+            "E             trader.admin.ctl.market_source -> trader.adapters.binance.client (l.18)",
+            "E",
+            "E",
+            "E         trader.risk is not allowed to import trader.admin:",
+            "E",
+            "E         -   trader.risk.market_source -> trader.admin.ctl.market_source (l.59, l.569, l.643, l.651)",
+            "E",
+            "E",
+            "E         trader.risk is not allowed to import trader.config:",
+            "E",
+            "E         -   trader.risk.market_source -> trader.admin.ctl.market_source (l.59, l.569, l.643, l.651)",
+            "E             trader.admin.ctl.market_source -> trader.config.settings (l.22)",
+            "E",
+            "E",
+            "E         trader.risk is not allowed to import trader.marketdata:",
+            "E",
+            "E         -   trader.risk.market_source -> trader.admin.ctl.market_source (l.59, l.569, l.643, l.651)",
+            "E             trader.admin.ctl.market_source -> trader.marketdata.topcheck (l.63)",
+            "E",
+            "E",
+            "E         AR-P-04 (Phase 4 plan section 2): trader.risk is a thin application layer over the pure L0 risk modules of trader_domain (risk_*.py), which trader_lab and PaperBroker import too (AR-R-01). Of the project it imports trader_domain only, never another package of the process core (config, store, bus, sys, marketdata, intel, execution, recon, adapters, agent, tools, learn, admin) or a satellite. The composition root (trader.admin.ctl now, the core service later) reads the settings, the market data and the account and hands them in as L0 values and ports.",
+            "E",
+            "E",
+            "E       assert 1 == 0",
+            "E        +  where 1 = LinterRun(returncode=1, verdicts={'AR-R-01: satellite processes never import the process core': 'KEPT', 'AR-R-01: satellite processes do not import each other': 'KEPT', 'AR-D-01: trader_domain (L0) imports no other project package': 'KEPT', 'SW-4: shim, harness, lab and the shared domain never import a database library': 'KEPT', 'AR-B-01: satellite processes and the shared domain hold no credentials': 'KEPT', 'AR-R-01: engines never import adapters': 'BROKEN', 'AR-R-01: SQL lives in the store package only': 'KEPT', 'AR-B-01: only the admin package may reach the Credential Manager': 'KEPT', 'AR-D-01: core sub-packages form no import cycle': 'BROKEN', 'AR-D-06: the Binance adapter reaches HTTP only through the HttpTransport seam': 'KEPT', 'AR-D-08: market data imports L0 ports, never adapters, admin or config': 'BROKEN', 'AR-D-06: only the transport package speaks WebSocket': 'KEPT', 'AR-T-03: keyring is not used anywhere (CRED-04)': 'KEPT', 'AR-P-04: the risk engine imports no other core package and no satellite': 'BROKEN', 'AR-D-06: the Bybit and OKX adapters reach HTTP only through the seam': 'KEPT', 'AR-D-06: the Bybit and OKX adapters do not speak WebSocket themselves': 'KEPT', 'AR-MV: the three venue adapters do not import each other': 'KEPT', 'AR-SB-01: the safe box imports no trader package': 'KEPT', 'AR-SB-02: no trader package imports the safe box': 'KEPT', 'AR-SB-03: outside the safe box nothing signs, seals or mails': 'KEPT'}, files=301, edges=2275, output='\\n---------\\nContracts\\n---------\\n\\nAnalyzed 301 files, 2275 dependencies.\\n--------------------------------------\\n\\nAR-R-01: satellite processes never import the process core KEPT\\nAR-R-01: satellite processes do not import each other KEPT\\nAR-D-01: trader_domain (L0) imports no other project package KEPT\\nSW-4: shim, harness, lab and the shared domain never import a database library KEPT\\nAR-B-01: satellite processes and the shared domain hold no credentials KEPT\\nAR-R-01: engines never import adapters BROKEN\\nAR-R-01: SQL lives in the store package only KEPT\\nAR-B-01: only the admin package may reach the Credential Manager KEPT\\nAR-D-01: core sub-packages form no import cycle BROKEN\\nAR-D-06: the Binance adapter reaches HTTP only through the HttpTransport seam KEPT\\nAR-D-08: market data imports L0 ports, never adapters, admin or config BROKEN\\nAR-D-06: only the transport package speaks WebSocket KEPT\\nAR-T-03: keyring is not used anywhere (CRED-04) KEPT\\nAR-P-04: the risk engine imports no other core package and no satellite BROKEN\\nAR-D-06: the Bybit and OKX adapters reach HTTP only through the seam KEPT\\nAR-D-06: the Bybit and OKX adapters do not speak WebSocket themselves KEPT\\nAR-MV: the three venue adapters do not import each other KEPT\\nAR-SB-01: the safe box imports no trader package KEPT\\nAR-SB-02: no trader package imports the safe box KEPT\\nAR-SB-03: outside the safe box nothing signs, seals or mails KEPT\\n\\nContracts: 16 kept, 4 broken.\\n\\n\\n----------------\\nBroken contracts\\n----------------\\n\\nAR-R-01: engines never import adapters\\n--------------------------------------\\n\\ntrader.risk is not allowed to import trader.adapters:\\n\\n-   trader.risk.market_source -> trader.admin.ctl.market_source (l.59, l.569, l.643, l.651)\\n    trader.admin.ctl.market_source -> trader.adapters.binance.client (l.18)\\n\\n\\nAR-R-01 (spec item M18): exchange specifics live only under trader.adapters behind ExchangeAdapter; RiskEngine, ExecEngine, OMS, Guard and Recon never import that package (they take an adapter by injection).\\n\\nAR-D-01: core sub-packages form no import cycle\\n-----------------------------------------------\\n\\nNo cycles are allowed in trader.\\nIt could be made acyclic by removing 2 dependencies:\\n\\n- .marketdata -> .admin (1 import)\\n- .risk -> .admin (1 import)\\n\\nAR-D-01: layers import downwards only, so no two sibling packages of trader (or of trader.adapters) may import each other, directly or indirectly. The documents do not yet map packages to layers (see NOT_YET_ENFORCED, tests/architecture/rules/contracts.py).\\n\\nAR-D-08: market data imports L0 ports, never adapters, admin or config\\n----------------------------------------------------------------------\\n\\ntrader.marketdata is not allowed to import trader.adapters:\\n\\n-   trader.marketdata.publisher -> trader.admin.ctl.market_source (l.117, l.417)\\n    trader.admin.ctl.market_source -> trader.adapters.binance.client (l.18)\\n\\n\\ntrader.marketdata is not allowed to import trader.admin:\\n\\n-   trader.marketdata.publisher -> trader.admin.ctl.market_source (l.117, l.417)\\n\\n\\ntrader.marketdata is not allowed to import trader.config:\\n\\n-   trader.marketdata.publisher -> trader.admin.ctl.market_source (l.117, l.417)\\n    trader.admin.ctl.market_source -> trader.config.settings (l.22)\\n\\n\\ntrader.marketdata is not allowed to import trader.risk:\\n\\n-   trader.marketdata.publisher -> trader.admin.ctl.market_source (l.117, l.417)\\n    trader.admin.ctl.market_source -> trader.risk.market_source (l.66)\\n\\n\\nAR-L-01 / MI: trader.marketdata depends on the L0 ports of trader_domain (stream seam, market ports, order book, quality model) and on no other package of the process core (adapters, admin, config, store, bus, sys, intel, the engines, agent, tools, learn). The composition root (trader.admin.ctl) builds the Binance codec, REST client and WebSocket transport and hands them in; the settings are passed in as values, never read from the registry here.\\n\\nAR-P-04: the risk engine imports no other core package and no satellite\\n-----------------------------------------------------------------------\\n\\ntrader.risk is not allowed to import trader.adapters:\\n\\n-   trader.risk.market_source -> trader.admin.ctl.market_source (l.59, l.569, l.643, l.651)\\n    trader.admin.ctl.market_source -> trader.adapters.binance.client (l.18)\\n\\n\\ntrader.risk is not allowed to import trader.admin:\\n\\n-   trader.risk.market_source -> trader.admin.ctl.market_source (l.59, l.569, l.643, l.651)\\n\\n\\ntrader.risk is not allowed to import trader.config:\\n\\n-   trader.risk.market_source -> trader.admin.ctl.market_source (l.59, l.569, l.643, l.651)\\n    trader.admin.ctl.market_source -> trader.config.settings (l.22)\\n\\n\\ntrader.risk is not allowed to import trader.marketdata:\\n\\n-   trader.risk.market_source -> trader.admin.ctl.market_source (l.59, l.569, l.643, l.651)\\n    trader.admin.ctl.market_source -> trader.marketdata.topcheck (l.63)\\n\\n\\nAR-P-04 (Phase 4 plan section 2): trader.risk is a thin application layer over the pure L0 risk modules of trader_domain (risk_*.py), which trader_lab and PaperBroker import too (AR-R-01). Of the project it imports trader_domain only, never another package of the process core (config, store, bus, sys, marketdata, intel, execution, recon, adapters, agent, tools, learn, admin) or a satellite. The composition root (trader.admin.ctl now, the core service later) reads the settings, the market data and the account and hands them in as L0 values and ports.\\n\\n').returncode"
+          ]
+        },
+        {
+          "id": "tests/architecture/test_process_boundaries.py::test_every_import_respects_the_process_boundaries",
+          "kind": "failed",
+          "fingerprint": "035b2369db979e3797d6801c5aa5b580e364a3614a25e266a84d92d2eb1e8e47",
+          "full_E_lines": [
+            "E       AssertionError: assert ['src/trader/admin/vault/windows.py:N [IMP-3] pywintypes: no installed distribution provides it', 'src/trader/admin/vault/windows.py:N [IMP-3] win32cred: no installed distribution provides it', 'src/trader/admin/vault/windows.py:N [IMP-3] win32crypt: no installed distribution provides it'] == []",
+            "E",
+            "E         Left contains 3 more items, first extra item: 'src/trader/admin/vault/windows.py:N [IMP-3] pywintypes: no installed distribution provides it'",
+            "E",
+            "E         Full diff:",
+            "E         - []",
+            "E         + [",
+            "E         +     'src/trader/admin/vault/windows.py:N [IMP-3] pywintypes: no installed '",
+            "E         +     'distribution provides it',",
+            "E         +     'src/trader/admin/vault/windows.py:N [IMP-3] win32cred: no installed '",
+            "E         +     'distribution provides it',",
+            "E         +     'src/trader/admin/vault/windows.py:N [IMP-3] win32crypt: no installed '",
+            "E         +     'distribution provides it',",
+            "E         + ]"
+          ]
+        },
+        {
+          "id": "tests/unit/marketdata/test_static_rules.py::test_a_module_imports_only_the_standard_library_pydantic_and_the_layers_below[publisher]",
+          "kind": "failed",
+          "fingerprint": "ad8d18c611e84917891caa7f859fe3b76b307dab503d4b70a466f2a836415599",
+          "full_E_lines": [
+            "E           AssertionError: publisher imports trader.admin.ctl.market_source",
+            "E           assert not True",
+            "E            +  where True = <built-in method startswith of str object at 0x?>(('trader.adapters', 'trader.admin', 'trader.config', 'trader.store', 'trader.sys', 'websockets', 'socket', 'ssl', 'httpx2', 'time', 'datetime', 'random', 'os', 'sys', 'subprocess'))",
+            "E            +    where <built-in method startswith of str object at 0x?> = 'trader.admin.ctl.market_source'.startswith"
+          ]
+        },
+        {
+          "id": "tests/unit/marketdata/test_static_rules.py::test_the_hub_never_imports_the_adapters_the_ctl_or_the_registry",
+          "kind": "failed",
+          "fingerprint": "8294172b28c4655f20d0a80e428f2e3f65a0d491bb361458c27017e7102be5d2",
+          "full_E_lines": [
+            "E       assert not True",
+            "E        +  where True = any(<generator object test_the_hub_never_imports_the_adapters_the_ctl_or_the_registry.<locals>.<genexpr> at 0x?>)"
+          ]
+        },
+        {
+          "id": "tests/unit/marketdata/test_static_rules.py::test_every_public_class_and_function_has_a_docstring",
+          "kind": "failed",
+          "fingerprint": "2c0eb3a4871b317b6c2f6c021a2a0764e1bccab9eb12d0d51a06cc95a4e8bc08",
+          "full_E_lines": [
+            "E       AssertionError: assert ['publisher.__init__', 'publisher.admission', 'publisher.links', 'publisher.tracked_since_mono_ns', 'publisher.activity_rate', 'publisher.proofs', 'publisher.link_of', 'publisher.facts', 'publisher.repaired', 'publisher.resume_pending', 'publisher.pending_proof'] == []",
+            "E",
+            "E         Left contains 11 more items, first extra item: 'publisher.__init__'",
+            "E",
+            "E         Full diff:",
+            "E         - []",
+            "E         + [",
+            "E         +     'publisher.__init__',",
+            "E         +     'publisher.admission',",
+            "E         +     'publisher.links',",
+            "E         +     'publisher.tracked_since_mono_ns',",
+            "E         +     'publisher.activity_rate',",
+            "E         +     'publisher.proofs',",
+            "E         +     'publisher.link_of',",
+            "E         +     'publisher.facts',",
+            "E         +     'publisher.repaired',",
+            "E         +     'publisher.resume_pending',",
+            "E         +     'publisher.pending_proof',",
+            "E         + ]"
+          ]
+        },
+        {
+          "id": "tests/unit/vault/test_commands.py::test_python_dash_m_without_arguments_prints_usage_and_exits_2",
+          "kind": "failed",
+          "fingerprint": "b3f2e8145e9a733f7d83bbf17f02de6b7d985296c576a951be5545d60aa4015a",
+          "full_E_lines": [
+            "E       assert 1 == 2",
+            "E        +  where 1 = CompletedProcess(args=['/opt/venv/bin/python', '-m', 'trader.admin.vault'], returncode=1, stdout='', stderr='Traceback (most recent call last):\\n  File \"<frozen runpy>\", line N, in _run_module_as_main\\n  File \"<frozen runpy>\", line N, in _run_code\\n  File \"/work/src/trader/admin/vault/__main__.py\", line N, in <module>\\n    from trader.admin.vault.windows import WindowsVault\\n  File \"/work/src/trader/admin/vault/windows.py\", line N, in <module>\\n    import pywintypes  # type: ignore[import-untyped]\\n    ^^^^^^^^^^^^^^^^^\\nModuleNotFoundError: No module named \\'pywintypes\\'\\n').returncode"
+          ]
+        },
+        {
+          "id": "tests/unit/vault/test_commands.py::test_python_dash_m_refuses_a_secret_from_a_pipe_and_stores_nothing",
+          "kind": "failed",
+          "fingerprint": "26afff6cfafc639ab2fc7dc5ff71460ac13a5f7cd7745b55f9d9a97588bf6b88",
+          "full_E_lines": [
+            "E       assert 'interactive console' in 'Traceback (most recent call last):\\n  File \"<frozen runpy>\", line N, in _run_module_as_main\\n  File \"<frozen runpy>\", line N, in _run_code\\n  File \"/work/src/trader/admin/vault/__main__.py\", line N, in <module>\\n    from trader.admin.vault.windows import WindowsVault\\n  File \"/work/src/trader/admin/vault/windows.py\", line N, in <module>\\n    import pywintypes  # type: ignore[import-untyped]\\n    ^^^^^^^^^^^^^^^^^\\nModuleNotFoundError: No module named \\'pywintypes\\'\\n'",
+            "E        +  where 'Traceback (most recent call last):\\n  File \"<frozen runpy>\", line N, in _run_module_as_main\\n  File \"<frozen runpy>\", line N, in _run_code\\n  File \"/work/src/trader/admin/vault/__main__.py\", line N, in <module>\\n    from trader.admin.vault.windows import WindowsVault\\n  File \"/work/src/trader/admin/vault/windows.py\", line N, in <module>\\n    import pywintypes  # type: ignore[import-untyped]\\n    ^^^^^^^^^^^^^^^^^\\nModuleNotFoundError: No module named \\'pywintypes\\'\\n' = CompletedProcess(args=['/opt/venv/bin/python', '-m', 'trader.admin.vault', 'secret', 'set', 'pipe_refusal_probe'], returncode=1, stdout='', stderr='Traceback (most recent call last):\\n  File \"<frozen runpy>\", line N, in _run_module_as_main\\n  File \"<frozen runpy>\", line N, in _run_code\\n  File \"/work/src/trader/admin/vault/__main__.py\", line N, in <module>\\n    from trader.admin.vault.windows import WindowsVault\\n  File \"/work/src/trader/admin/vault/windows.py\", line N, in <module>\\n    import pywintypes  # type: ignore[import-untyped]\\n    ^^^^^^^^^^^^^^^^^\\nModuleNotFoundError: No module named \\'pywintypes\\'\\n').stderr"
+          ]
+        },
+        {
+          "id": "tests/unit/vault/test_commands.py::test_main_runs_a_command_with_the_pieces_it_composes",
+          "kind": "failed",
+          "fingerprint": "4077f6eeaa6cbf2d719b48a06b56bf6d1cea648d223022391537badf6e0f73c1",
+          "full_E_lines": [
+            "E   ModuleNotFoundError: No module named 'pywintypes'"
+          ]
+        },
+        {
+          "id": "tests/unit/vault/test_commands.py::test_main_without_a_terminal_stores_nothing",
+          "kind": "failed",
+          "fingerprint": "4077f6eeaa6cbf2d719b48a06b56bf6d1cea648d223022391537badf6e0f73c1",
+          "full_E_lines": [
+            "E   ModuleNotFoundError: No module named 'pywintypes'"
+          ]
+        }
+      ]
+    },
+    "B": {
+      "outcomes": {
+        "collect": 3,
+        "failed": 9,
+        "passed": 24241,
+        "skipped": 115
+      },
+      "skips": {
+        "needs the Windows APIs": 113,
+        "the Windows Credential Manager exists on Windows only": 2
+      },
+      "deselected": 0,
+      "command": "===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q",
+      "full_raw_failure_reconstructions": [
+        {
+          "id": "tests/unit/ctl/test_entry.py",
+          "kind": "collect",
+          "fingerprint": "4077f6eeaa6cbf2d719b48a06b56bf6d1cea648d223022391537badf6e0f73c1",
+          "full_E_lines": [
+            "E   ModuleNotFoundError: No module named 'pywintypes'"
+          ]
+        },
+        {
+          "id": "tests/unit/ctl/test_key_model_wiring.py",
+          "kind": "collect",
+          "fingerprint": "4077f6eeaa6cbf2d719b48a06b56bf6d1cea648d223022391537badf6e0f73c1",
+          "full_E_lines": [
+            "E   ModuleNotFoundError: No module named 'pywintypes'"
+          ]
+        },
+        {
+          "id": "tests/unit/ctl/test_market_entry.py",
+          "kind": "collect",
+          "fingerprint": "4077f6eeaa6cbf2d719b48a06b56bf6d1cea648d223022391537badf6e0f73c1",
+          "full_E_lines": [
+            "E   ModuleNotFoundError: No module named 'pywintypes'"
+          ]
+        },
+        {
+          "id": "tests/architecture/test_import_contracts.py::test_the_real_tree_keeps_every_contract",
+          "kind": "failed",
+          "fingerprint": "1656657adcd9ac4c748d21b71f852f1207ab2df44e6fc8631e3e64337c0c2741",
+          "full_E_lines": [
+            "E       AssertionError:",
+            "E         ---------",
+            "E         Contracts",
+            "E         ---------",
+            "E",
+            "E         Analyzed 301 files, 2275 dependencies.",
+            "E         --------------------------------------",
+            "E",
+            "E         AR-R-01: satellite processes never import the process core KEPT",
+            "E         AR-R-01: satellite processes do not import each other KEPT",
+            "E         AR-D-01: trader_domain (L0) imports no other project package KEPT",
+            "E         SW-4: shim, harness, lab and the shared domain never import a database library KEPT",
+            "E         AR-B-01: satellite processes and the shared domain hold no credentials KEPT",
+            "E         AR-R-01: engines never import adapters BROKEN",
+            "E         AR-R-01: SQL lives in the store package only KEPT",
+            "E         AR-B-01: only the admin package may reach the Credential Manager KEPT",
+            "E         AR-D-01: core sub-packages form no import cycle BROKEN",
+            "E         AR-D-06: the Binance adapter reaches HTTP only through the HttpTransport seam KEPT",
+            "E         AR-D-08: market data imports L0 ports, never adapters, admin or config BROKEN",
+            "E         AR-D-06: only the transport package speaks WebSocket KEPT",
+            "E         AR-T-03: keyring is not used anywhere (CRED-04) KEPT",
+            "E         AR-P-04: the risk engine imports no other core package and no satellite BROKEN",
+            "E         AR-D-06: the Bybit and OKX adapters reach HTTP only through the seam KEPT",
+            "E         AR-D-06: the Bybit and OKX adapters do not speak WebSocket themselves KEPT",
+            "E         AR-MV: the three venue adapters do not import each other KEPT",
+            "E         AR-SB-01: the safe box imports no trader package KEPT",
+            "E         AR-SB-02: no trader package imports the safe box KEPT",
+            "E         AR-SB-03: outside the safe box nothing signs, seals or mails KEPT",
+            "E",
+            "E         Contracts: 16 kept, 4 broken.",
+            "E",
+            "E",
+            "E         ----------------",
+            "E         Broken contracts",
+            "E         ----------------",
+            "E",
+            "E         AR-R-01: engines never import adapters",
+            "E         --------------------------------------",
+            "E",
+            "E         trader.risk is not allowed to import trader.adapters:",
+            "E",
+            "E         -   trader.risk.market_source -> trader.admin.ctl.market_source (l.59, l.569, l.643, l.651)",
+            "E             trader.admin.ctl.market_source -> trader.adapters.binance.client (l.18)",
+            "E",
+            "E",
+            "E         AR-R-01 (spec item M18): exchange specifics live only under trader.adapters behind ExchangeAdapter; RiskEngine, ExecEngine, OMS, Guard and Recon never import that package (they take an adapter by injection).",
+            "E",
+            "E         AR-D-01: core sub-packages form no import cycle",
+            "E         -----------------------------------------------",
+            "E",
+            "E         No cycles are allowed in trader.",
+            "E         It could be made acyclic by removing 2 dependencies:",
+            "E",
+            "E         - .marketdata -> .admin (1 import)",
+            "E         - .risk -> .admin (1 import)",
+            "E",
+            "E         AR-D-01: layers import downwards only, so no two sibling packages of trader (or of trader.adapters) may import each other, directly or indirectly. The documents do not yet map packages to layers (see NOT_YET_ENFORCED, tests/architecture/rules/contracts.py).",
+            "E",
+            "E         AR-D-08: market data imports L0 ports, never adapters, admin or config",
+            "E         ----------------------------------------------------------------------",
+            "E",
+            "E         trader.marketdata is not allowed to import trader.adapters:",
+            "E",
+            "E         -   trader.marketdata.publisher -> trader.admin.ctl.market_source (l.117, l.417)",
+            "E             trader.admin.ctl.market_source -> trader.adapters.binance.client (l.18)",
+            "E",
+            "E",
+            "E         trader.marketdata is not allowed to import trader.admin:",
+            "E",
+            "E         -   trader.marketdata.publisher -> trader.admin.ctl.market_source (l.117, l.417)",
+            "E",
+            "E",
+            "E         trader.marketdata is not allowed to import trader.config:",
+            "E",
+            "E         -   trader.marketdata.publisher -> trader.admin.ctl.market_source (l.117, l.417)",
+            "E             trader.admin.ctl.market_source -> trader.config.settings (l.22)",
+            "E",
+            "E",
+            "E         trader.marketdata is not allowed to import trader.risk:",
+            "E",
+            "E         -   trader.marketdata.publisher -> trader.admin.ctl.market_source (l.117, l.417)",
+            "E             trader.admin.ctl.market_source -> trader.risk.paper_config (l.68, l.181)",
+            "E",
+            "E",
+            "E         AR-L-01 / MI: trader.marketdata depends on the L0 ports of trader_domain (stream seam, market ports, order book, quality model) and on no other package of the process core (adapters, admin, config, store, bus, sys, intel, the engines, agent, tools, learn). The composition root (trader.admin.ctl) builds the Binance codec, REST client and WebSocket transport and hands them in; the settings are passed in as values, never read from the registry here.",
+            "E",
+            "E         AR-P-04: the risk engine imports no other core package and no satellite",
+            "E         -----------------------------------------------------------------------",
+            "E",
+            "E         trader.risk is not allowed to import trader.adapters:",
+            "E",
+            "E         -   trader.risk.market_source -> trader.admin.ctl.market_source (l.59, l.569, l.643, l.651)",
+            "E             trader.admin.ctl.market_source -> trader.adapters.binance.client (l.18)",
+            "E",
+            "E",
+            "E         trader.risk is not allowed to import trader.admin:",
+            "E",
+            "E         -   trader.risk.market_source -> trader.admin.ctl.market_source (l.59, l.569, l.643, l.651)",
+            "E",
+            "E",
+            "E         trader.risk is not allowed to import trader.config:",
+            "E",
+            "E         -   trader.risk.market_source -> trader.admin.ctl.market_source (l.59, l.569, l.643, l.651)",
+            "E             trader.admin.ctl.market_source -> trader.config.settings (l.22)",
+            "E",
+            "E",
+            "E         trader.risk is not allowed to import trader.marketdata:",
+            "E",
+            "E         -   trader.risk.market_source -> trader.admin.ctl.market_source (l.59, l.569, l.643, l.651)",
+            "E             trader.admin.ctl.market_source -> trader.marketdata.reconcile (l.50, l.51, l.52)",
+            "E",
+            "E",
+            "E         AR-P-04 (Phase 4 plan section 2): trader.risk is a thin application layer over the pure L0 risk modules of trader_domain (risk_*.py), which trader_lab and PaperBroker import too (AR-R-01). Of the project it imports trader_domain only, never another package of the process core (config, store, bus, sys, marketdata, intel, execution, recon, adapters, agent, tools, learn, admin) or a satellite. The composition root (trader.admin.ctl now, the core service later) reads the settings, the market data and the account and hands them in as L0 values and ports.",
+            "E",
+            "E",
+            "E       assert 1 == 0",
+            "E        +  where 1 = LinterRun(returncode=1, verdicts={'AR-R-01: satellite processes never import the process core': 'KEPT', 'AR-R-01: satellite processes do not import each other': 'KEPT', 'AR-D-01: trader_domain (L0) imports no other project package': 'KEPT', 'SW-4: shim, harness, lab and the shared domain never import a database library': 'KEPT', 'AR-B-01: satellite processes and the shared domain hold no credentials': 'KEPT', 'AR-R-01: engines never import adapters': 'BROKEN', 'AR-R-01: SQL lives in the store package only': 'KEPT', 'AR-B-01: only the admin package may reach the Credential Manager': 'KEPT', 'AR-D-01: core sub-packages form no import cycle': 'BROKEN', 'AR-D-06: the Binance adapter reaches HTTP only through the HttpTransport seam': 'KEPT', 'AR-D-08: market data imports L0 ports, never adapters, admin or config': 'BROKEN', 'AR-D-06: only the transport package speaks WebSocket': 'KEPT', 'AR-T-03: keyring is not used anywhere (CRED-04)': 'KEPT', 'AR-P-04: the risk engine imports no other core package and no satellite': 'BROKEN', 'AR-D-06: the Bybit and OKX adapters reach HTTP only through the seam': 'KEPT', 'AR-D-06: the Bybit and OKX adapters do not speak WebSocket themselves': 'KEPT', 'AR-MV: the three venue adapters do not import each other': 'KEPT', 'AR-SB-01: the safe box imports no trader package': 'KEPT', 'AR-SB-02: no trader package imports the safe box': 'KEPT', 'AR-SB-03: outside the safe box nothing signs, seals or mails': 'KEPT'}, files=301, edges=2275, output='\\n---------\\nContracts\\n---------\\n\\nAnalyzed 301 files, 2275 dependencies.\\n--------------------------------------\\n\\nAR-R-01: satellite processes never import the process core KEPT\\nAR-R-01: satellite processes do not import each other KEPT\\nAR-D-01: trader_domain (L0) imports no other project package KEPT\\nSW-4: shim, harness, lab and the shared domain never import a database library KEPT\\nAR-B-01: satellite processes and the shared domain hold no credentials KEPT\\nAR-R-01: engines never import adapters BROKEN\\nAR-R-01: SQL lives in the store package only KEPT\\nAR-B-01: only the admin package may reach the Credential Manager KEPT\\nAR-D-01: core sub-packages form no import cycle BROKEN\\nAR-D-06: the Binance adapter reaches HTTP only through the HttpTransport seam KEPT\\nAR-D-08: market data imports L0 ports, never adapters, admin or config BROKEN\\nAR-D-06: only the transport package speaks WebSocket KEPT\\nAR-T-03: keyring is not used anywhere (CRED-04) KEPT\\nAR-P-04: the risk engine imports no other core package and no satellite BROKEN\\nAR-D-06: the Bybit and OKX adapters reach HTTP only through the seam KEPT\\nAR-D-06: the Bybit and OKX adapters do not speak WebSocket themselves KEPT\\nAR-MV: the three venue adapters do not import each other KEPT\\nAR-SB-01: the safe box imports no trader package KEPT\\nAR-SB-02: no trader package imports the safe box KEPT\\nAR-SB-03: outside the safe box nothing signs, seals or mails KEPT\\n\\nContracts: 16 kept, 4 broken.\\n\\n\\n----------------\\nBroken contracts\\n----------------\\n\\nAR-R-01: engines never import adapters\\n--------------------------------------\\n\\ntrader.risk is not allowed to import trader.adapters:\\n\\n-   trader.risk.market_source -> trader.admin.ctl.market_source (l.59, l.569, l.643, l.651)\\n    trader.admin.ctl.market_source -> trader.adapters.binance.client (l.18)\\n\\n\\nAR-R-01 (spec item M18): exchange specifics live only under trader.adapters behind ExchangeAdapter; RiskEngine, ExecEngine, OMS, Guard and Recon never import that package (they take an adapter by injection).\\n\\nAR-D-01: core sub-packages form no import cycle\\n-----------------------------------------------\\n\\nNo cycles are allowed in trader.\\nIt could be made acyclic by removing 2 dependencies:\\n\\n- .marketdata -> .admin (1 import)\\n- .risk -> .admin (1 import)\\n\\nAR-D-01: layers import downwards only, so no two sibling packages of trader (or of trader.adapters) may import each other, directly or indirectly. The documents do not yet map packages to layers (see NOT_YET_ENFORCED, tests/architecture/rules/contracts.py).\\n\\nAR-D-08: market data imports L0 ports, never adapters, admin or config\\n----------------------------------------------------------------------\\n\\ntrader.marketdata is not allowed to import trader.adapters:\\n\\n-   trader.marketdata.publisher -> trader.admin.ctl.market_source (l.117, l.417)\\n    trader.admin.ctl.market_source -> trader.adapters.binance.client (l.18)\\n\\n\\ntrader.marketdata is not allowed to import trader.admin:\\n\\n-   trader.marketdata.publisher -> trader.admin.ctl.market_source (l.117, l.417)\\n\\n\\ntrader.marketdata is not allowed to import trader.config:\\n\\n-   trader.marketdata.publisher -> trader.admin.ctl.market_source (l.117, l.417)\\n    trader.admin.ctl.market_source -> trader.config.settings (l.22)\\n\\n\\ntrader.marketdata is not allowed to import trader.risk:\\n\\n-   trader.marketdata.publisher -> trader.admin.ctl.market_source (l.117, l.417)\\n    trader.admin.ctl.market_source -> trader.risk.paper_config (l.68, l.181)\\n\\n\\nAR-L-01 / MI: trader.marketdata depends on the L0 ports of trader_domain (stream seam, market ports, order book, quality model) and on no other package of the process core (adapters, admin, config, store, bus, sys, intel, the engines, agent, tools, learn). The composition root (trader.admin.ctl) builds the Binance codec, REST client and WebSocket transport and hands them in; the settings are passed in as values, never read from the registry here.\\n\\nAR-P-04: the risk engine imports no other core package and no satellite\\n-----------------------------------------------------------------------\\n\\ntrader.risk is not allowed to import trader.adapters:\\n\\n-   trader.risk.market_source -> trader.admin.ctl.market_source (l.59, l.569, l.643, l.651)\\n    trader.admin.ctl.market_source -> trader.adapters.binance.client (l.18)\\n\\n\\ntrader.risk is not allowed to import trader.admin:\\n\\n-   trader.risk.market_source -> trader.admin.ctl.market_source (l.59, l.569, l.643, l.651)\\n\\n\\ntrader.risk is not allowed to import trader.config:\\n\\n-   trader.risk.market_source -> trader.admin.ctl.market_source (l.59, l.569, l.643, l.651)\\n    trader.admin.ctl.market_source -> trader.config.settings (l.22)\\n\\n\\ntrader.risk is not allowed to import trader.marketdata:\\n\\n-   trader.risk.market_source -> trader.admin.ctl.market_source (l.59, l.569, l.643, l.651)\\n    trader.admin.ctl.market_source -> trader.marketdata.reconcile (l.50, l.51, l.52)\\n\\n\\nAR-P-04 (Phase 4 plan section 2): trader.risk is a thin application layer over the pure L0 risk modules of trader_domain (risk_*.py), which trader_lab and PaperBroker import too (AR-R-01). Of the project it imports trader_domain only, never another package of the process core (config, store, bus, sys, marketdata, intel, execution, recon, adapters, agent, tools, learn, admin) or a satellite. The composition root (trader.admin.ctl now, the core service later) reads the settings, the market data and the account and hands them in as L0 values and ports.\\n\\n').returncode"
+          ]
+        },
+        {
+          "id": "tests/architecture/test_process_boundaries.py::test_every_import_respects_the_process_boundaries",
+          "kind": "failed",
+          "fingerprint": "035b2369db979e3797d6801c5aa5b580e364a3614a25e266a84d92d2eb1e8e47",
+          "full_E_lines": [
+            "E       AssertionError: assert ['src/trader/admin/vault/windows.py:N [IMP-3] pywintypes: no installed distribution provides it', 'src/trader/admin/vault/windows.py:N [IMP-3] win32cred: no installed distribution provides it', 'src/trader/admin/vault/windows.py:N [IMP-3] win32crypt: no installed distribution provides it'] == []",
+            "E",
+            "E         Left contains 3 more items, first extra item: 'src/trader/admin/vault/windows.py:N [IMP-3] pywintypes: no installed distribution provides it'",
+            "E",
+            "E         Full diff:",
+            "E         - []",
+            "E         + [",
+            "E         +     'src/trader/admin/vault/windows.py:N [IMP-3] pywintypes: no installed '",
+            "E         +     'distribution provides it',",
+            "E         +     'src/trader/admin/vault/windows.py:N [IMP-3] win32cred: no installed '",
+            "E         +     'distribution provides it',",
+            "E         +     'src/trader/admin/vault/windows.py:N [IMP-3] win32crypt: no installed '",
+            "E         +     'distribution provides it',",
+            "E         + ]"
+          ]
+        },
+        {
+          "id": "tests/unit/marketdata/test_static_rules.py::test_a_module_imports_only_the_standard_library_pydantic_and_the_layers_below[publisher]",
+          "kind": "failed",
+          "fingerprint": "ad8d18c611e84917891caa7f859fe3b76b307dab503d4b70a466f2a836415599",
+          "full_E_lines": [
+            "E           AssertionError: publisher imports trader.admin.ctl.market_source",
+            "E           assert not True",
+            "E            +  where True = <built-in method startswith of str object at 0x?>(('trader.adapters', 'trader.admin', 'trader.config', 'trader.store', 'trader.sys', 'websockets', 'socket', 'ssl', 'httpx2', 'time', 'datetime', 'random', 'os', 'sys', 'subprocess'))",
+            "E            +    where <built-in method startswith of str object at 0x?> = 'trader.admin.ctl.market_source'.startswith"
+          ]
+        },
+        {
+          "id": "tests/unit/marketdata/test_static_rules.py::test_the_hub_never_imports_the_adapters_the_ctl_or_the_registry",
+          "kind": "failed",
+          "fingerprint": "8294172b28c4655f20d0a80e428f2e3f65a0d491bb361458c27017e7102be5d2",
+          "full_E_lines": [
+            "E       assert not True",
+            "E        +  where True = any(<generator object test_the_hub_never_imports_the_adapters_the_ctl_or_the_registry.<locals>.<genexpr> at 0x?>)"
+          ]
+        },
+        {
+          "id": "tests/unit/marketdata/test_static_rules.py::test_every_public_class_and_function_has_a_docstring",
+          "kind": "failed",
+          "fingerprint": "2c0eb3a4871b317b6c2f6c021a2a0764e1bccab9eb12d0d51a06cc95a4e8bc08",
+          "full_E_lines": [
+            "E       AssertionError: assert ['publisher.__init__', 'publisher.admission', 'publisher.links', 'publisher.tracked_since_mono_ns', 'publisher.activity_rate', 'publisher.proofs', 'publisher.link_of', 'publisher.facts', 'publisher.repaired', 'publisher.resume_pending', 'publisher.pending_proof'] == []",
+            "E",
+            "E         Left contains 11 more items, first extra item: 'publisher.__init__'",
+            "E",
+            "E         Full diff:",
+            "E         - []",
+            "E         + [",
+            "E         +     'publisher.__init__',",
+            "E         +     'publisher.admission',",
+            "E         +     'publisher.links',",
+            "E         +     'publisher.tracked_since_mono_ns',",
+            "E         +     'publisher.activity_rate',",
+            "E         +     'publisher.proofs',",
+            "E         +     'publisher.link_of',",
+            "E         +     'publisher.facts',",
+            "E         +     'publisher.repaired',",
+            "E         +     'publisher.resume_pending',",
+            "E         +     'publisher.pending_proof',",
+            "E         + ]"
+          ]
+        },
+        {
+          "id": "tests/unit/vault/test_commands.py::test_python_dash_m_without_arguments_prints_usage_and_exits_2",
+          "kind": "failed",
+          "fingerprint": "b3f2e8145e9a733f7d83bbf17f02de6b7d985296c576a951be5545d60aa4015a",
+          "full_E_lines": [
+            "E       assert 1 == 2",
+            "E        +  where 1 = CompletedProcess(args=['/opt/venv/bin/python', '-m', 'trader.admin.vault'], returncode=1, stdout='', stderr='Traceback (most recent call last):\\n  File \"<frozen runpy>\", line N, in _run_module_as_main\\n  File \"<frozen runpy>\", line N, in _run_code\\n  File \"/work/src/trader/admin/vault/__main__.py\", line N, in <module>\\n    from trader.admin.vault.windows import WindowsVault\\n  File \"/work/src/trader/admin/vault/windows.py\", line N, in <module>\\n    import pywintypes  # type: ignore[import-untyped]\\n    ^^^^^^^^^^^^^^^^^\\nModuleNotFoundError: No module named \\'pywintypes\\'\\n').returncode"
+          ]
+        },
+        {
+          "id": "tests/unit/vault/test_commands.py::test_python_dash_m_refuses_a_secret_from_a_pipe_and_stores_nothing",
+          "kind": "failed",
+          "fingerprint": "26afff6cfafc639ab2fc7dc5ff71460ac13a5f7cd7745b55f9d9a97588bf6b88",
+          "full_E_lines": [
+            "E       assert 'interactive console' in 'Traceback (most recent call last):\\n  File \"<frozen runpy>\", line N, in _run_module_as_main\\n  File \"<frozen runpy>\", line N, in _run_code\\n  File \"/work/src/trader/admin/vault/__main__.py\", line N, in <module>\\n    from trader.admin.vault.windows import WindowsVault\\n  File \"/work/src/trader/admin/vault/windows.py\", line N, in <module>\\n    import pywintypes  # type: ignore[import-untyped]\\n    ^^^^^^^^^^^^^^^^^\\nModuleNotFoundError: No module named \\'pywintypes\\'\\n'",
+            "E        +  where 'Traceback (most recent call last):\\n  File \"<frozen runpy>\", line N, in _run_module_as_main\\n  File \"<frozen runpy>\", line N, in _run_code\\n  File \"/work/src/trader/admin/vault/__main__.py\", line N, in <module>\\n    from trader.admin.vault.windows import WindowsVault\\n  File \"/work/src/trader/admin/vault/windows.py\", line N, in <module>\\n    import pywintypes  # type: ignore[import-untyped]\\n    ^^^^^^^^^^^^^^^^^\\nModuleNotFoundError: No module named \\'pywintypes\\'\\n' = CompletedProcess(args=['/opt/venv/bin/python', '-m', 'trader.admin.vault', 'secret', 'set', 'pipe_refusal_probe'], returncode=1, stdout='', stderr='Traceback (most recent call last):\\n  File \"<frozen runpy>\", line N, in _run_module_as_main\\n  File \"<frozen runpy>\", line N, in _run_code\\n  File \"/work/src/trader/admin/vault/__main__.py\", line N, in <module>\\n    from trader.admin.vault.windows import WindowsVault\\n  File \"/work/src/trader/admin/vault/windows.py\", line N, in <module>\\n    import pywintypes  # type: ignore[import-untyped]\\n    ^^^^^^^^^^^^^^^^^\\nModuleNotFoundError: No module named \\'pywintypes\\'\\n').stderr"
+          ]
+        },
+        {
+          "id": "tests/unit/vault/test_commands.py::test_main_runs_a_command_with_the_pieces_it_composes",
+          "kind": "failed",
+          "fingerprint": "4077f6eeaa6cbf2d719b48a06b56bf6d1cea648d223022391537badf6e0f73c1",
+          "full_E_lines": [
+            "E   ModuleNotFoundError: No module named 'pywintypes'"
+          ]
+        },
+        {
+          "id": "tests/unit/vault/test_commands.py::test_main_without_a_terminal_stores_nothing",
+          "kind": "failed",
+          "fingerprint": "4077f6eeaa6cbf2d719b48a06b56bf6d1cea648d223022391537badf6e0f73c1",
+          "full_E_lines": [
+            "E   ModuleNotFoundError: No module named 'pywintypes'"
+          ]
+        }
+      ]
+    }
+  },
+  "tools": {
+    "snapshot": {
+      "exit": 0,
+      "seconds": 4.5,
+      "tail": "{\"files\": 972, \"directories\": 114, \"skipped\": 0}",
+      "files": 972,
+      "directories": 114,
+      "skipped": 0
+    },
+    "install": {
+      "exit": 0,
+      "seconds": 2.5,
+      "tail": ""
+    },
+    "ruff-check": {
+      "exit": 0,
+      "seconds": 0.1,
+      "tail": "All checks passed!"
+    },
+    "ruff-format": {
+      "exit": 0,
+      "seconds": 0.0,
+      "tail": "761 files already formatted"
+    },
+    "mypy": {
+      "exit": 1,
+      "seconds": 3.0,
+      "tail": "src/trader/admin/vault/console.py:78: error: Statement is unreachable  [unreachable]\nsrc/trader/admin/vault/console.py:79: error: Name \"msvcrt\" is not defined  [name-defined]\ntests/unit/vault/test_windows_real.py:23: error: Statement is unreachable  [unreachable]\ntests/unit/vault/test_windows_real.py:23: note: Error code \"unreachable\" not covered by \"type: ignore[import-untyped]\" comment\ntests/unit/vault/test_windows_real.py:67: error: Unused \"type: ignore\" comment  [unused-ignore]\ntests/unit/vault/test_windows_real.py:189: error: Unused \"type: ignore\" comment  [unused-ignore]\ntests/unit/vault/test_windows_real.py:211: error: Unused \"type: ignore\" comment  [unused-ignore]\nFound 6 errors in 2 files (checked 743 source files)",
+      "errors": [
+        {
+          "file": "src/trader/admin/vault/console.py",
+          "line": 78,
+          "code": "unreachable",
+          "message": "Statement is unreachable"
+        },
+        {
+          "file": "src/trader/admin/vault/console.py",
+          "line": 79,
+          "code": "name-defined",
+          "message": "Name \"msvcrt\" is not defined"
+        },
+        {
+          "file": "tests/unit/vault/test_windows_real.py",
+          "line": 23,
+          "code": "unreachable",
+          "message": "Statement is unreachable"
+        },
+        {
+          "file": "tests/unit/vault/test_windows_real.py",
+          "line": 67,
+          "code": "unused-ignore",
+          "message": "Unused \"type: ignore\" comment"
+        },
+        {
+          "file": "tests/unit/vault/test_windows_real.py",
+          "line": 189,
+          "code": "unused-ignore",
+          "message": "Unused \"type: ignore\" comment"
+        },
+        {
+          "file": "tests/unit/vault/test_windows_real.py",
+          "line": 211,
+          "code": "unused-ignore",
+          "message": "Unused \"type: ignore\" comment"
+        }
+      ]
+    },
+    "lint-imports": {
+      "exit": 1,
+      "seconds": 0.5,
+      "tail": "\nAR-P-04: the risk engine imports no other core package and no satellite\n-----------------------------------------------------------------------\n\ntrader.risk is not allowed to import trader.adapters:\n\n-   trader.risk.market_source -> trader.admin.ctl.market_source (l.59, l.569, \nl.643, l.651)\n    trader.admin.ctl.market_source -> trader.adapters.binance.client (l.18)\n\n\ntrader.risk is not allowed to import trader.admin:\n\n-   trader.risk.market_source -> trader.admin.ctl.market_source (l.59, l.569, \nl.643, l.651)\n\n\ntrader.risk is not allowed to import trader.config:\n\n-   trader.risk.market_source -> trader.admin.ctl.market_source (l.59, l.569, \nl.643, l.651)\n    trader.admin.ctl.market_source -> trader.config.keys (l.21)\n\n\ntrader.risk is not allowed to import trader.marketdata:\n\n-   trader.risk.market_source -> trader.admin.ctl.market_source (l.59, l.569, \nl.643, l.651)\n    trader.admin.ctl.market_source -> trader.marketdata.session (l.56, l.57)\n\n\nAR-P-04 (Phase 4 plan section 2): trader.risk is a thin application layer over \nthe pure L0 risk modules of trader_domain (risk_*.py), which trader_lab and \nPaperBroker import too (AR-R-01). Of the project it imports trader_domain only, \nnever another package of the process core (config, store, bus, sys, marketdata, \nintel, execution, recon, adapters, agent, tools, learn, admin) or a satellite. \nThe composition root (trader.admin.ctl now, the core service later) reads the \nsettings, the market data and the account and hands them in as L0 values and \nports.\n"
+    },
+    "lock-verify": {
+      "exit": 0,
+      "seconds": 0.3,
+      "tail": "lock files: OK"
+    }
+  },
+  "actual_selected_module_AST_counts": {
+    "tests/unit/ctl/test_native_guard_policy_binding.py": [
+      60,
+      []
+    ],
+    "tests/unit/ctl/test_native_risk_policy_binding.py": [
+      38,
+      []
+    ],
+    "tests/unit/ctl/test_paper_fee_wiring.py": [
+      28,
+      []
+    ],
+    "tests/unit/ctl/test_native_risk_config_source.py": [
+      35,
+      []
+    ],
+    "tests/unit/ctl/test_stage_a_wiring.py": [
+      47,
+      []
+    ],
+    "tests/unit/ctl/test_native_quality_producer.py": [
+      69,
+      []
+    ],
+    "tests/unit/marketdata/test_native_quality_inputs.py": [
+      7,
+      []
+    ]
+  },
+  "software_pre_snapshot_UTC_minus_freeze_mtime_ns": {
+    "tools": 7996128400,
+    "pytest-A": 8286164400,
+    "pytest-B": 7995906400
+  },
+  "chronology_boundary": "Same-host software UTC/freeze mtime only; one metadata observation, no raw partial read or daemon attestation.",
+  "original_failure8_mypy6_skips115_ledger_or_baseline_waiver": false,
+  "ledger_sha256": "0e2b85488931d7e807baaccea0b5aee5a41385072fa241c0f6e15efbd2ef59aa",
+  "original68_baseline_receipts_retained_no_rerun": true,
+  "gate_verdict": "RED",
+  "gate_findings": [
+    "step lint-imports failed with exit 1: ports.",
+    "new pytest failed in leg A: tests/architecture/test_import_contracts.py::test_the_real_tree_keeps_every_contract",
+    "new pytest failed in leg B: tests/architecture/test_import_contracts.py::test_the_real_tree_keeps_every_contract",
+    "new pytest failed in leg A: tests/unit/marketdata/test_static_rules.py::test_a_module_imports_only_the_standard_library_pydantic_and_the_layers_below[publisher]",
+    "new pytest failed in leg B: tests/unit/marketdata/test_static_rules.py::test_a_module_imports_only_the_standard_library_pydantic_and_the_layers_below[publisher]",
+    "new pytest failed in leg A: tests/unit/marketdata/test_static_rules.py::test_every_public_class_and_function_has_a_docstring",
+    "new pytest failed in leg B: tests/unit/marketdata/test_static_rules.py::test_every_public_class_and_function_has_a_docstring",
+    "new pytest failed in leg A: tests/unit/marketdata/test_static_rules.py::test_the_hub_never_imports_the_adapters_the_ctl_or_the_registry",
+    "new pytest failed in leg B: tests/unit/marketdata/test_static_rules.py::test_the_hub_never_imports_the_adapters_the_ctl_or_the_registry"
+  ],
+  "audit_findings": [],
+  "acceptance_eligible": false,
+  "RED_expected_evidence_complete": true,
+  "forecast_passes_per_leg": 24245,
+  "observed_passes_per_leg": 24241,
+  "new_failures_per_leg": {
+    "A": {
+      "tests/unit/marketdata/test_static_rules.py::test_a_module_imports_only_the_standard_library_pydantic_and_the_layers_below[publisher]": "ad8d18c611e84917891caa7f859fe3b76b307dab503d4b70a466f2a836415599",
+      "tests/unit/marketdata/test_static_rules.py::test_the_hub_never_imports_the_adapters_the_ctl_or_the_registry": "8294172b28c4655f20d0a80e428f2e3f65a0d491bb361458c27017e7102be5d2",
+      "tests/unit/marketdata/test_static_rules.py::test_every_public_class_and_function_has_a_docstring": "2c0eb3a4871b317b6c2f6c021a2a0764e1bccab9eb12d0d51a06cc95a4e8bc08",
+      "tests/architecture/test_import_contracts.py::test_the_real_tree_keeps_every_contract": "91313a5283b667090c5479f820746dc4547fae0411dbf6d03962041ec57fc53e"
+    },
+    "B": {
+      "tests/unit/marketdata/test_static_rules.py::test_a_module_imports_only_the_standard_library_pydantic_and_the_layers_below[publisher]": "ad8d18c611e84917891caa7f859fe3b76b307dab503d4b70a466f2a836415599",
+      "tests/unit/marketdata/test_static_rules.py::test_the_hub_never_imports_the_adapters_the_ctl_or_the_registry": "8294172b28c4655f20d0a80e428f2e3f65a0d491bb361458c27017e7102be5d2",
+      "tests/unit/marketdata/test_static_rules.py::test_every_public_class_and_function_has_a_docstring": "2c0eb3a4871b317b6c2f6c021a2a0764e1bccab9eb12d0d51a06cc95a4e8bc08",
+      "tests/architecture/test_import_contracts.py::test_the_real_tree_keeps_every_contract": "1656657adcd9ac4c748d21b71f852f1207ab2df44e6fc8631e3e64337c0c2741"
+    }
+  },
+  "broken_import_contracts": [
+    "AR-R-01: engines never import adapters",
+    "AR-D-01: core sub-packages form no import cycle",
+    "AR-D-08: market data imports L0 ports, never adapters, admin or config",
+    "AR-P-04: the risk engine imports no other core package and no satellite"
+  ],
+  "lint_imports_complete_raw": " lint-imports --cache-dir .cache/import-linter-linux\n\n\u2554\u2550\u2550\u2557\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u25b6\u2554\u2557 \u2554\u2557      \u2554\u2557\u25c0\u2500\u2500\u2500\u2510\n\u255a\u2563\u2560\u255d\u25c0\u2500\u2500\u2500\u2500\u2500\u2510  \u2554\u255d\u255a\u2557\u2551\u2551\u2500\u2500\u2500\u2500\u25b6\u2554\u255d\u255a\u2557   \u2502\n \u2551\u2551   \u2554\u2550\u2550\u2566\u2550\u2550\u2566\u2569\u2557\u2554\u255d\u2551\u2551  \u2554\u2566\u2550\u2569\u2557\u2554\u255d\u2554\u2550\u2566\u2550\u2550\u2557\n \u2551\u2551\u2554\u2550\u2550\u2563\u2554\u2557\u2551\u2554\u2557\u2551\u2554\u2563\u2551 \u2551\u2551 \u2554\u256c\u2563\u2554\u2557\u2551\u2551 \u2551\u2502\u2551\u2554\u2550\u255d\n\u2554\u2563\u2560\u2563\u2551\u2551\u2551\u255a\u255d\u2551\u255a\u255d\u2551\u2551\u2551\u255a\u2557\u2551\u255a\u2550\u255d\u2551\u2551\u2551\u2551\u2551\u255a\u2557\u2551\u2550\u2563\u2551\n\u255a\u2550\u2550\u2569\u2569\u2569\u2563\u2554\u2550\u2569\u2550\u2550\u2569\u255d\u255a\u2550\u255d\u255a\u2550\u2550\u2550\u2569\u2569\u255d\u255a\u2569\u2550\u2569\u2569\u2550\u2569\u255d\n  \u2514\u2500\u2500\u25b6\u2551\u2551                    \u25b2 \n      \u255a\u255d\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2518\n\n\n---------\nContracts\n---------\n\nAnalyzed 301 files, 2275 dependencies.\n--------------------------------------\n\nAR-R-01: satellite processes never import the process core KEPT\nAR-R-01: satellite processes do not import each other KEPT\nAR-D-01: trader_domain (L0) imports no other project package KEPT\nSW-4: shim, harness, lab and the shared domain never import a database library KEPT\nAR-B-01: satellite processes and the shared domain hold no credentials KEPT\nAR-R-01: engines never import adapters BROKEN\nAR-R-01: SQL lives in the store package only KEPT\nAR-B-01: only the admin package may reach the Credential Manager KEPT\nAR-D-01: core sub-packages form no import cycle BROKEN\nAR-D-06: the Binance adapter reaches HTTP only through the HttpTransport seam KEPT\nAR-D-08: market data imports L0 ports, never adapters, admin or config BROKEN\nAR-D-06: only the transport package speaks WebSocket KEPT\nAR-T-03: keyring is not used anywhere (CRED-04) KEPT\nAR-P-04: the risk engine imports no other core package and no satellite BROKEN\nAR-D-06: the Bybit and OKX adapters reach HTTP only through the seam KEPT\nAR-D-06: the Bybit and OKX adapters do not speak WebSocket themselves KEPT\nAR-MV: the three venue adapters do not import each other KEPT\nAR-SB-01: the safe box imports no trader package KEPT\nAR-SB-02: no trader package imports the safe box KEPT\nAR-SB-03: outside the safe box nothing signs, seals or mails KEPT\n\nContracts: 16 kept, 4 broken.\n\n\n----------------\nBroken contracts\n----------------\n\nAR-R-01: engines never import adapters\n--------------------------------------\n\ntrader.risk is not allowed to import trader.adapters:\n\n-   trader.risk.market_source -> trader.admin.ctl.market_source (l.59, l.569, \nl.643, l.651)\n    trader.admin.ctl.market_source -> trader.adapters.binance.client (l.18)\n\n\nAR-R-01 (spec item M18): exchange specifics live only under trader.adapters \nbehind ExchangeAdapter; RiskEngine, ExecEngine, OMS, Guard and Recon never \nimport that package (they take an adapter by injection).\n\nAR-D-01: core sub-packages form no import cycle\n-----------------------------------------------\n\nNo cycles are allowed in trader.\nIt could be made acyclic by removing 2 dependencies:\n\n- .marketdata -> .admin (1 import)\n- .risk -> .admin (1 import)\n\nAR-D-01: layers import downwards only, so no two sibling packages of trader (or \nof trader.adapters) may import each other, directly or indirectly. The documents\ndo not yet map packages to layers (see NOT_YET_ENFORCED, \ntests/architecture/rules/contracts.py).\n\nAR-D-08: market data imports L0 ports, never adapters, admin or config\n----------------------------------------------------------------------\n\ntrader.marketdata is not allowed to import trader.adapters:\n\n-   trader.marketdata.publisher -> trader.admin.ctl.market_source (l.117, l.417)\n    trader.admin.ctl.market_source -> trader.adapters.binance.client (l.18)\n\n\ntrader.marketdata is not allowed to import trader.admin:\n\n-   trader.marketdata.publisher -> trader.admin.ctl.market_source (l.117, l.417)\n\n\ntrader.marketdata is not allowed to import trader.config:\n\n-   trader.marketdata.publisher -> trader.admin.ctl.market_source (l.117, l.417)\n    trader.admin.ctl.market_source -> trader.config.keys (l.21)\n\n\ntrader.marketdata is not allowed to import trader.risk:\n\n-   trader.marketdata.publisher -> trader.admin.ctl.market_source (l.117, l.417)\n    trader.admin.ctl.market_source -> trader.risk.memory_store (l.67, l.180)\n\n\nAR-L-01 / MI: trader.marketdata depends on the L0 ports of trader_domain (stream\nseam, market ports, order book, quality model) and on no other package of the \nprocess core (adapters, admin, config, store, bus, sys, intel, the engines, \nagent, tools, learn). The composition root (trader.admin.ctl) builds the Binance\ncodec, REST client and WebSocket transport and hands them in; the settings are \npassed in as values, never read from the registry here.\n\nAR-P-04: the risk engine imports no other core package and no satellite\n-----------------------------------------------------------------------\n\ntrader.risk is not allowed to import trader.adapters:\n\n-   trader.risk.market_source -> trader.admin.ctl.market_source (l.59, l.569, \nl.643, l.651)\n    trader.admin.ctl.market_source -> trader.adapters.binance.client (l.18)\n\n\ntrader.risk is not allowed to import trader.admin:\n\n-   trader.risk.market_source -> trader.admin.ctl.market_source (l.59, l.569, \nl.643, l.651)\n\n\ntrader.risk is not allowed to import trader.config:\n\n-   trader.risk.market_source -> trader.admin.ctl.market_source (l.59, l.569, \nl.643, l.651)\n    trader.admin.ctl.market_source -> trader.config.keys (l.21)\n\n\ntrader.risk is not allowed to import trader.marketdata:\n\n-   trader.risk.market_source -> trader.admin.ctl.market_source (l.59, l.569, \nl.643, l.651)\n    trader.admin.ctl.market_source -> trader.marketdata.session (l.56, l.57)\n\n\nAR-P-04 (Phase 4 plan section 2): trader.risk is a thin application layer over \nthe pure L0 risk modules of trader_domain (risk_*.py), which trader_lab and \nPaperBroker import too (AR-R-01). Of the project it imports trader_domain only, \nnever another package of the process core (config, store, bus, sys, marketdata, \nintel, execution, recon, adapters, agent, tools, learn, admin) or a satellite. \nThe composition root (trader.admin.ctl now, the core service later) reads the \nsettings, the market data and the account and hands them in as L0 values and \nports.\n\n",
+  "source_boundary_evidence": {
+    "src/trader/marketdata/publisher.py": {
+      "sha256": "b5a11ee88972b3f8d9d00a0ad896477784122e71362d180253a8ff22ec08ade7",
+      "upward_admin_imports": [
+        {
+          "line": 117,
+          "module": "trader.admin.ctl.market_source",
+          "names": [
+            "BinanceMarketSource"
+          ]
+        },
+        {
+          "line": 417,
+          "module": "trader.admin.ctl.market_source",
+          "names": [
+            "_NQ_RUN",
+            "BinanceMarketSource"
+          ]
+        }
+      ]
+    },
+    "src/trader/risk/market_source.py": {
+      "sha256": "c3cb90ca5164ba4b1f7fa2a4ac0e888002a1308d4003bc667ca922ac8dd71777",
+      "upward_admin_imports": [
+        {
+          "line": 59,
+          "module": "trader.admin.ctl.market_source",
+          "names": [
+            "_NativeOperationLease"
+          ]
+        },
+        {
+          "line": 643,
+          "module": "trader.admin.ctl.market_source",
+          "names": [
+            "_NQ_LEASE",
+            "BinanceMarketSource"
+          ]
+        },
+        {
+          "line": 651,
+          "module": "trader.admin.ctl.market_source",
+          "names": [
+            "_NQ_DISCARD"
+          ]
+        },
+        {
+          "line": 569,
+          "module": "trader.admin.ctl.market_source",
+          "names": [
+            "_NQ_VALIDATE",
+            "BinanceMarketSource"
+          ]
+        }
+      ]
+    }
+  },
+  "missing_public_docstrings": [
+    "publisher.__init__",
+    "publisher.admission",
+    "publisher.links",
+    "publisher.tracked_since_mono_ns",
+    "publisher.activity_rate",
+    "publisher.proofs",
+    "publisher.link_of",
+    "publisher.facts",
+    "publisher.repaired",
+    "publisher.resume_pending",
+    "publisher.pending_proof"
+  ],
+  "prepared_GREEN_auditor_preserved_unexecuted": {
+    "path": "audit_whole_native_quality_independent_r11_v1.py",
+    "sha256": "09cb28d762207aa4ac783284ef4eb327a37198ac1e4fb7eb393b7368c552dae5"
+  },
+  "source_finding": "Nativequality source introduced upward imports from publisher/risk.market_source to admin.ctl.market_source, including TYPE_CHECKING and local fixed-operation imports. Existing contracts detect actual adapter/core cycles. The private frozen-input helper has11 publicly named methods without docstrings; original static scanner traverses private class bodies. These are source regressions, not new ledger exceptions.",
+  "scope": "Native monotonic quality producer/history/fullrootCAS only. FullR11/69/18P/evaluate-recheck/nativeUTCconsumers/sessionrouting/nonflat/durableorders/protection/economic acceptance remain incomplete.",
+  "auditor_sha256": "d3d06998c2991ba3aec9b55b5069ec915e24ba6051b05e4b1dd680fcccbec810"
+}

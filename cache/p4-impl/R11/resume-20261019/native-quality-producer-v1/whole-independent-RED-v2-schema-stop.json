@@ -1,0 +1,8 @@
+{
+  "status": "AUDITOR_SCHEMA_COMPARISON_STOP_NOT_GATE_CHANGE",
+  "auditor_sha256": "4e0b402852723eb9116fe8cd705e0101d8b6d160fcb7a0b12e922be0b8600498",
+  "exit": 1,
+  "assertion": "observed pytest ledger has only exact8 original plus4 new each leg",
+  "cause": "rows() compares whole records, not only keys. Expected new failure records omitted original observed-ledger owner=UNOWNED and reason=empty string. All24 IDs and fingerprints were independently matched; add the exact two metadata fields only. Original v2 helper retained unchanged; no receipt created, no gate rerun or actual write.",
+  "not_runtime_or_gate_failure": true
+}

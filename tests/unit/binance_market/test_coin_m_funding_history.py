@@ -188,7 +188,9 @@ def test_oversize_body_is_refused_before_any_offered_row_access() -> None:
             raise AssertionError("row inspected before count")
 
     offered = [Donor(), Donor()]
-    with pytest.raises(ParseFailure, match="exceeds requested limit"):
+    with pytest.raises(
+        ParseFailure, match=r"^funding_history:response\?exceeds\?requested\?limit$"
+    ):
         parse_coin_m_funding_history(offered, request=request(limit=1))
 
 
@@ -207,7 +209,9 @@ def test_native_key_scan_precedes_lookup_hash_or_equality() -> None:
     key = Key()
     offered = {key: "OFFERED_SECRET_TEXT"}
     calls.clear()  # Construction hashes the key; parsing must not.
-    with pytest.raises(ParseFailure, match="native text keys") as caught:
+    with pytest.raises(
+        ParseFailure, match=r"^funding_history\.row:expected\?native\?text\?keys$"
+    ) as caught:
         parse_coin_m_funding_history([offered], request=request())
     assert calls == []
     assert "OFFERED_SECRET_TEXT" not in str(caught.value)
@@ -268,7 +272,7 @@ def test_native_subclasses_are_refused_before_their_protocols() -> None:
         parse_coin_m_funding_history(Rows(), request=request())
     with pytest.raises(ParseFailure):
         parse_coin_m_funding_history([Row()], request=request())
-    with pytest.raises(ParseFailure, match="native text keys"):
+    with pytest.raises(ParseFailure, match=r"^funding_history\.row:expected\?native\?text\?keys$"):
         parse_coin_m_funding_history([{Text("symbol"): SYMBOL}], request=request())
     for change in ({"fundingRate": Text("1")}, {"rateType": Text("X")}, {"symbol": Text(SYMBOL)}):
         with pytest.raises(ParseFailure):
@@ -285,7 +289,7 @@ def test_inclusive_window_edges_and_outside_refusal(time: int) -> None:
         .funding_time_ms
         == time
     )
-    with pytest.raises(ParseFailure, match="differ from request"):
+    with pytest.raises(ParseFailure, match=r"^funding_history:rows\?differ\?from\?request$"):
         parse_coin_m_funding_history([wire(fundingTime=3)], request=value)
 
 
@@ -294,7 +298,9 @@ def test_requested_limit_accepts_exactly_that_many_rows(limit: int) -> None:
     rows = [wire()] * limit
     result = parse_coin_m_funding_history(rows, request=request(limit=limit))
     assert len(result.rows) == limit
-    with pytest.raises(ParseFailure, match="exceeds requested limit"):
+    with pytest.raises(
+        ParseFailure, match=r"^funding_history:response\?exceeds\?requested\?limit$"
+    ):
         parse_coin_m_funding_history([*rows, wire()], request=request(limit=limit))
 
 

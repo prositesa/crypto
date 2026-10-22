@@ -1,0 +1,1479 @@
+"""Native market originals on the existing financial root.
+
+This bridge authenticates its actual in-process producer composition, not exchange
+payloads or ENTRY permission. Legacy judgment UTC and REST host times remain
+unmapped. No public frame/provider/sequence can be donated for installation.
+"""
+
+from collections.abc import Callable, Mapping
+from dataclasses import dataclass
+from types import GetSetDescriptorType, MappingProxyType, MemberDescriptorType, MethodType
+from typing import TYPE_CHECKING, Final, Protocol, cast
+
+from pydantic import BaseModel
+
+from trader.adapters.binance.client import ReadClient
+from trader.adapters.binance.market_client import BinanceMarketClient
+from trader.admin.ctl.clock_service import BinanceClockBundle
+from trader.config import keys
+from trader.config.settings import Settings
+from trader.marketdata.book_sync import BookSynchroniser
+from trader.marketdata.candle_keeper import CandleKeeper
+from trader.marketdata.candle_store import CandleStore
+from trader.marketdata.publisher import VerdictPublisher
+from trader.marketdata.reconcile import Reconciler
+from trader.marketdata.refresh import SCHEDULE_STREAM, ScheduleKeeper, UniverseRefresher
+from trader.marketdata.session import MarketHub
+from trader.marketdata.state import MarketStateStore
+from trader.marketdata.supervisor import ConnectionSupervisor
+from trader.marketdata.universe import UniverseTracker
+from trader.risk.inputs import NativeStageA, NativeStageAUnavailable
+from trader.risk.market_source import _market_blocked
+from trader.risk.paper_config import (
+    PaperConfigurationOwner,
+    PaperConfigurationUnavailable,
+    _ConfigActive,
+)
+from trader.risk.stage_a import _decision_rows, _series
+from trader.risk.virtual_account import _OwnedVirtual
+from trader_domain.candles import TIMEFRAMES, Timeframe, parse_timeframe
+from trader_domain.clock import NS_PER_MS, ClockBracketRead, ClockOffsetState, SystemClock
+from trader_domain.clock_plan import (
+    ClockDependency,
+    ClockMismatch,
+    CompiledClockPlan,
+    check_clock_plan,
+    compile_clock_plan,
+)
+from trader_domain.coin_map import CoinListing, CoinMap, CoinMapPolicy, MatchState, build_coin_map
+from trader_domain.contract_family import ContractRecord, ContractVenue
+from trader_domain.market_models import DataSource
+from trader_domain.market_quality import LinkPhase
+from trader_domain.market_source import (
+    MarketControlKind,
+    MarketQualityPass,
+    MarketSeriesSource,
+    MarketSourceFrame,
+    MarketSourcePublishStatus,
+    MarketSourceRead,
+    MarketSourceWriter,
+    OriginalTimeBasis,
+    OwnedBook,
+    OwnedConnection,
+    OwnedInstrument,
+    OwnedInvalidation,
+    OwnedListing,
+    OwnedRiskListing,
+    OwnedSchedule,
+    OwnedSeries,
+    OwnedSession,
+    _BookUpdate,
+    _ConnectionUpdate,
+    _InstrumentUpdate,
+    _InvalidationUpdate,
+    _ListingUpdate,
+    _MarketDelta,
+    _MarketUpdate,
+    _ProducerInvocation,
+    _QualityUpdate,
+    _RiskListingUpdate,
+    _ScheduleUpdate,
+    _SeriesBindingUpdate,
+    _SeriesUpdate,
+    _SourceFamily,
+    _SourceOperations,
+    _WatchUpdate,
+)
+from trader_domain.order_book import BookState
+from trader_domain.paper_config import PaperRiskSelection, _same_risk_native
+from trader_domain.quality_publication import copy_quality_pass
+from trader_domain.risk_evaluate import derive_inputs
+from trader_domain.risk_inputs import (
+    CoinMappingFacts,
+    CoinMatch,
+    InstrumentRiskListing,
+    SeriesCompleteness,
+)
+from trader_domain.risk_intent import RiskBook, TradeIntent
+from trader_domain.risk_limits import RiskMethod
+from trader_domain.risk_stats import BarClock, CoinSeries
+from trader_domain.venues import BINANCE_SEGMENTS, InstrumentKey, VenueId
+
+if TYPE_CHECKING:
+    from trader.risk.market_source import OwnedMarketController
+    from trader.risk.memory_store import MemoryRiskRepository, _Root
+    from trader.risk.paper_config import _NativePaperConfigLoad
+
+
+_RISK_TERMINAL_ARITY: Final = 2  # Native terminal: invocation and parsed listing.
+_GET_SETTING = Settings.get
+_READ_BRACKET = SystemClock.read_bracket
+
+
+class _Producer(Protocol):
+    _source_operations: _SourceOperations
+
+
+def _bound(value: object, owner: object, function: object) -> bool:
+    return type(value) is MethodType and value.__self__ is owner and value.__func__ is function
+
+
+# Only genuine synchronous parent/child transitions of the SAME scope coalesce.
+# Neither a later latest Root nor an unrelated family can replace the predecessor.
+_COMPOSITE_CHILDREN = (
+    ("UniverseRefresher.read_once", "MarketStateStore.set_listing"),
+    ("UniverseRefresher.read_once", "UniverseTracker.update"),
+    ("BookSynchroniser._finish_build", "MarketStateStore.attach_book"),
+)
+
+# Exact native operation registry: owner type, family, key-shape, positive terminal.
+_CALLSITES = MappingProxyType(
+    {
+        "MarketStateStore.set_listing": (MarketStateStore, _SourceFamily.LISTING, "listing", False),
+        "MarketStateStore.apply_book_top": (
+            MarketStateStore,
+            _SourceFamily.INSTRUMENT,
+            "symbol",
+            True,
+        ),
+        "MarketStateStore._apply_one_mark": (
+            MarketStateStore,
+            _SourceFamily.INSTRUMENT,
+            "symbol",
+            True,
+        ),
+        "MarketStateStore.apply_session": (
+            MarketStateStore,
+            _SourceFamily.SESSION,
+            "session",
+            True,
+        ),
+        "MarketStateStore.set_kline_handler": (
+            MarketStateStore,
+            _SourceFamily.CANDLE_BINDING,
+            "handler",
+            True,
+        ),
+        "MarketStateStore.attach_book": (MarketStateStore, _SourceFamily.BOOK, "symbol", False),
+        "MarketStateStore.detach_book": (MarketStateStore, _SourceFamily.BOOK, "symbol", False),
+        "MarketStateStore.mark_connection_down": (
+            MarketStateStore,
+            _SourceFamily.CONNECTION,
+            "symbol",
+            False,
+        ),
+        "MarketStateStore.invalidate_all": (
+            MarketStateStore,
+            _SourceFamily.INSTRUMENT,
+            "all",
+            False,
+        ),
+        "MarketStateStore._begin_quality_pass": (
+            MarketStateStore,
+            _SourceFamily.QUALITY,
+            "pass",
+            True,
+        ),
+        "MarketStateStore.publish_verdicts": (
+            MarketStateStore,
+            _SourceFamily.QUALITY,
+            "pass",
+            False,
+        ),
+        "VerdictPublisher.reset": (VerdictPublisher, _SourceFamily.QUALITY, "pass", False),
+        "VerdictPublisher.forget": (VerdictPublisher, _SourceFamily.QUALITY, "pass", False),
+        "MarketHub.set_candle_source": (MarketHub, _SourceFamily.CANDLE_BINDING, "source", True),
+        "UniverseTracker.update": (UniverseTracker, _SourceFamily.LISTING, "listing", False),
+        "UniverseTracker.watch": (UniverseTracker, _SourceFamily.LISTING, "watch", True),
+        "UniverseTracker.unwatch": (UniverseTracker, _SourceFamily.LISTING, "watch", True),
+        "UniverseRefresher.read_once": (UniverseRefresher, _SourceFamily.LISTING, "listing", True),
+        "ScheduleKeeper.read_once": (ScheduleKeeper, _SourceFamily.SCHEDULE, "schedule", True),
+        "_LinkRunner._after_failure": (
+            ConnectionSupervisor,
+            _SourceFamily.CONNECTION,
+            "symbol",
+            False,
+        ),
+        "_LinkRunner._shutdown": (ConnectionSupervisor, _SourceFamily.CONNECTION, "symbol", False),
+        "_LinkRunner._on_listed": (ConnectionSupervisor, _SourceFamily.CONNECTION, "symbol", True),
+        "_LinkRunner._hand_over": (ConnectionSupervisor, _SourceFamily.CONNECTION, "symbol", True),
+        "_LinkRunner._read_frame": (ConnectionSupervisor, _SourceFamily.CONNECTION, "symbol", True),
+        "BookSynchroniser._remove_symbol": (BookSynchroniser, _SourceFamily.BOOK, "symbol", False),
+        "BookSynchroniser.commit_generation": (BookSynchroniser, _SourceFamily.BOOK, "all", False),
+        "BookSynchroniser._drop_link": (BookSynchroniser, _SourceFamily.BOOK, "all", False),
+        "BookSynchroniser._finish_build": (BookSynchroniser, _SourceFamily.BOOK, "symbol", True),
+        "BookSynchroniser._schedule_rebuild": (
+            BookSynchroniser,
+            _SourceFamily.BOOK,
+            "symbol",
+            False,
+        ),
+        "BookSynchroniser._pull_book": (BookSynchroniser, _SourceFamily.BOOK, "symbol", False),
+        "BookSynchroniser._apply_serving": (BookSynchroniser, _SourceFamily.BOOK, "symbol", True),
+        "Reconciler.forget": (Reconciler, _SourceFamily.PROOF, "all", False),
+        "Reconciler.reset": (Reconciler, _SourceFamily.PROOF, "all", False),
+        "Reconciler.ask_proof": (Reconciler, _SourceFamily.PROOF, "host", False),
+        "Reconciler._take_row": (Reconciler, _SourceFamily.PROOF, "proof", True),
+        "CandleStore.track": (CandleStore, _SourceFamily.SERIES, "symbol_frames", False),
+        "CandleStore.untrack": (CandleStore, _SourceFamily.SERIES, "symbol_frames", False),
+        "CandleStore._take_closed": (CandleStore, _SourceFamily.SERIES, "series", True),
+        "CandleStore.add_history": (CandleStore, _SourceFamily.SERIES, "series", True),
+        "CandleStore.request_recheck": (CandleStore, _SourceFamily.SERIES, "all", False),
+        "CandleStore.complete": (CandleStore, _SourceFamily.SERIES, "series", True),
+        "CandleStore.fail": (CandleStore, _SourceFamily.SERIES, "series", False),
+        "CandleStore.abandon": (CandleStore, _SourceFamily.SERIES, "series", False),
+        "BinanceMarketClient.fetch_instrument_risk": (
+            BinanceMarketClient,
+            _SourceFamily.RISK_LISTING,
+            "risk_listing",
+            True,
+        ),
+    }
+)
+
+
+def _scope_valid(shape: str, key: tuple[str, ...]) -> bool:
+    fixed = {
+        "handler": ("HANDLER",),
+        "source": ("SOURCE",),
+        "pass": ("PASS",),
+        "watch": ("TRACKER_WATCH_ADMISSION",),
+        "schedule": ("SCHEDULE",),
+        "all": ("*",),
+    }
+    if shape in fixed:
+        return key == fixed[shape]
+    pair = len(key) == len(("scope", "row"))
+    venues = {v.value for v in BINANCE_SEGMENTS}
+    dynamic = {
+        "symbol": len(key) == 1 and key[0] != "*",
+        "session": len(key) == 1,
+        "symbol_frames": pair and key[1] == "*",
+        "listing": pair and key[0] == "LISTING_READ" and key[1] in venues,
+        "host": pair and key[0] in venues and key[1] == "*",
+        "proof": pair and key[0] in venues and key[1] != "*",
+        "series": pair and key[1] in {tf.value for tf in TIMEFRAMES},
+        "risk_listing": len(key) == 1 and key[0] in venues,
+    }
+    return dynamic.get(shape, False)
+
+
+@dataclass(frozen=True, slots=True)
+class _NativeQualityPass:
+    bridge: "BinanceMarketSource"
+    invocation: _ProducerInvocation
+
+    def publish(self) -> MarketSourcePublishStatus:
+        store = self.bridge._store()  # noqa: SLF001 - fixed native producer/controller private protocol
+        if store._quality_source_invocation is not self.invocation:  # noqa: SLF001 - fixed native producer/controller private protocol
+            return MarketSourcePublishStatus.STALE
+        return self.invocation.operations._complete(self.invocation)  # noqa: SLF001 - fixed native producer/controller private protocol
+
+
+class BinanceMarketSource:
+    """One fixed native bridge; no transport ownership or donated source callback."""
+
+    def collect_stage_a(self, intent: "TradeIntent") -> "NativeStageA":
+        """Collect this owner's actual source/clock/config/book, without starting I/O."""
+        return collect_native_stage_a(self, intent)
+
+    def __init__(self, bundle: BinanceClockBundle) -> None:
+        if type(bundle) is not BinanceClockBundle:
+            raise TypeError("an exact ready BinanceClockBundle is required")
+        bundle._require_ready()  # noqa: SLF001 - fixed native producer/controller private protocol
+        self._bundle = bundle
+        self._controller: OwnedMarketController = bundle.repository.market_source()
+        self._hub: MarketHub | None = None
+        self._ready = False
+        self._attempted = False
+        self._operations: tuple[_SourceOperations, ...] = ()
+        self._invocations: list[_ProducerInvocation] = []
+        self._controls: dict[int, MarketControlKind | None] = {}
+        self._risk_client = bundle.market
+        self._risk_operations = self._risk_client._source_operations  # noqa: SLF001 - fixed native producer/controller private protocol
+        self._risk_exchange_now = self._risk_client._exchange_now  # noqa: SLF001 - fixed native producer/controller private protocol
+        self._risk_methods: tuple[tuple[str, object], ...] = (
+            ("fetch_instrument_risk", BinanceMarketClient.fetch_instrument_risk),
+            ("_get", BinanceMarketClient._get),  # noqa: SLF001 - fixed native producer/controller private protocol
+            ("_rows", BinanceMarketClient._rows),  # noqa: SLF001 - fixed native producer/controller private protocol
+            ("_whole", BinanceMarketClient._whole),  # noqa: SLF001 - fixed native producer/controller private protocol
+        )
+        self._risk_raw_get = ReadClient.get
+        self._risk_clock_binding = ReadClient.require_clock_binding
+        self._risk_validation_slots: dict[
+            _ProducerInvocation, tuple[_ProducerInvocation, InstrumentRiskListing]
+        ] = {}
+
+    @property
+    def writer(self) -> MarketSourceWriter:
+        return self
+
+    @property
+    def reader(self) -> MarketSourceRead:
+        return self._controller
+
+    def _store(self) -> MarketStateStore:
+        if self._hub is None:
+            raise RuntimeError("native market producer is not bound")
+        return self._hub._store  # noqa: SLF001 - fixed native producer/controller private protocol
+
+    def _check_risk_client(self) -> None:
+        """Inspect the fixed actual native read path, without invoking a read."""
+        client, bundle = self._risk_client, self._bundle
+        raw = bundle._raw_client  # noqa: SLF001 - fixed native producer/controller private protocol
+        if (
+            type(client) is not BinanceMarketClient
+            or client is not bundle.market
+            or type(raw) is not ReadClient
+            or client._client is not raw  # noqa: SLF001 - fixed native producer/controller private protocol
+            or client._clock is not bundle._clock  # noqa: SLF001 - fixed native producer/controller private protocol
+            or client._exchange_now is not self._risk_exchange_now  # noqa: SLF001 - fixed native producer/controller private protocol
+            or client._source_operations is not self._risk_operations  # noqa: SLF001 - fixed native producer/controller private protocol
+            or self._risk_operations._owner is not client  # noqa: SLF001 - fixed native producer/controller private protocol
+            or self._risk_operations._sink is not self  # noqa: SLF001 - fixed native producer/controller private protocol
+            or raw._signer is not None  # noqa: SLF001 - fixed native producer/controller private protocol
+        ):
+            raise ValueError("the actual native risk read graph was replaced")
+        expected_budgets = bundle._budgets  # noqa: SLF001 - fixed native producer/controller private protocol
+        for budgets in (client._budgets, raw.budgets):  # noqa: SLF001 - fixed native producer/controller private protocol
+            if set(budgets) != set(expected_budgets) or any(
+                budgets[host] is not expected_budgets[host] for host in expected_budgets
+            ):
+                raise ValueError("risk reads must charge the actual native budget objects")
+        self._risk_clock_binding(
+            raw,
+            settings=bundle._settings,  # noqa: SLF001 - fixed native producer/controller private protocol
+            transport=bundle._transport,  # noqa: SLF001 - fixed native producer/controller private protocol
+            on_clock_refused=bundle._handler,  # noqa: SLF001 - fixed native producer/controller private protocol
+            time_source=bundle.exchange_time,
+        )
+        methods = (
+            *((getattr(client, name), client, function) for name, function in self._risk_methods),
+            (raw.get, raw, self._risk_raw_get),
+        )
+        if any(not _bound(actual, owner, function) for actual, owner, function in methods):
+            raise ValueError("the actual native risk producer method was replaced")
+
+    def _check_risk_terminal(
+        self,
+        invocation: _ProducerInvocation,
+        terminal: object,
+    ) -> tuple[_ProducerInvocation, InstrumentRiskListing]:
+        self._registered(invocation)
+        self._check_risk_client()
+        if (
+            invocation.family is not _SourceFamily.RISK_LISTING
+            or invocation.operations is not self._risk_operations
+            or not self._risk_operations._current(invocation)  # noqa: SLF001 - fixed native producer/controller private protocol
+            or type(terminal) is not tuple
+            or len(terminal) != _RISK_TERMINAL_ARITY
+            or terminal[0] is not invocation
+            or type(terminal[1]) is not InstrumentRiskListing
+            or type(vars(terminal[1]).get("venue")) is not ContractVenue
+            or terminal[1].venue not in BINANCE_SEGMENTS
+            or invocation.key != (terminal[1].venue.value,)
+            or self._risk_client._risk_source_terminal is not terminal  # noqa: SLF001 - fixed native producer/controller private protocol
+        ):
+            raise ValueError("the actual parsed risk terminal is no longer current")
+        return cast("tuple[_ProducerInvocation, InstrumentRiskListing]", terminal)
+
+    def _source_validate(self, invocation: _ProducerInvocation) -> None:
+        """Final fixed native check after the controller's last graph preparation."""
+        terminal = self._risk_validation_slots.get(invocation)
+        self._check_risk_terminal(invocation, terminal)
+
+    def _check_links(self, hub: MarketHub) -> None:
+        """Validate native collaborator identities, never a copied equality/token."""
+        store, tracker, sync = hub._store, hub._tracker, hub._sync  # noqa: SLF001 - fixed native producer/controller private protocol
+        refresher, schedule, reconciler = hub._universe, hub._schedule, hub._reconciler  # noqa: SLF001 - fixed native producer/controller private protocol
+        publisher, parts = hub._publisher, hub._supervisor._parts  # noqa: SLF001 - fixed native producer/controller private protocol
+        direct = (
+            (refresher._store, store),  # noqa: SLF001 - fixed native producer/controller private protocol
+            (refresher._tracker, tracker),  # noqa: SLF001 - fixed native producer/controller private protocol
+            (refresher._clock, hub._clock),  # noqa: SLF001 - fixed native producer/controller private protocol
+            (refresher._rest, hub._rest),  # noqa: SLF001 - fixed native producer/controller private protocol
+            (schedule._store, store),  # noqa: SLF001 - fixed native producer/controller private protocol
+            (schedule._clock, hub._clock),  # noqa: SLF001 - fixed native producer/controller private protocol
+            (schedule._rest, hub._rest),  # noqa: SLF001 - fixed native producer/controller private protocol
+            (sync._store, store),  # noqa: SLF001 - fixed native producer/controller private protocol
+            (sync._clock, hub._clock),  # noqa: SLF001 - fixed native producer/controller private protocol
+            (reconciler._store, store),  # noqa: SLF001 - fixed native producer/controller private protocol
+            (reconciler._listings, tracker),  # noqa: SLF001 - fixed native producer/controller private protocol
+            (reconciler._books, sync),  # noqa: SLF001 - fixed native producer/controller private protocol
+            (reconciler._clock, hub._clock),  # noqa: SLF001 - fixed native producer/controller private protocol
+            (reconciler._rest, hub._rest),  # noqa: SLF001 - fixed native producer/controller private protocol
+            (publisher._store, store),  # noqa: SLF001 - fixed native producer/controller private protocol
+            (publisher._tracker, tracker),  # noqa: SLF001 - fixed native producer/controller private protocol
+            (publisher._clock, hub._clock),  # noqa: SLF001 - fixed native producer/controller private protocol
+            (publisher._policy, hub._policy),  # noqa: SLF001 - fixed native producer/controller private protocol
+            (publisher._books, hub._books),  # noqa: SLF001 - fixed native producer/controller private protocol
+            (publisher._links, hub._supervisor),  # noqa: SLF001 - fixed native producer/controller private protocol
+            (publisher._rtt, self._bundle.metered_rest.window),  # noqa: SLF001 - fixed native producer/controller private protocol
+            (publisher._lag, hub._lag),  # noqa: SLF001 - fixed native producer/controller private protocol
+            (publisher._loop_lag, hub._loop_lag),  # noqa: SLF001 - fixed native producer/controller private protocol
+            (parts.store, store),
+            (parts.clock, hub._clock),  # noqa: SLF001 - fixed native producer/controller private protocol
+            (parts.catalog, hub._catalog),  # noqa: SLF001 - fixed native producer/controller private protocol
+            (parts.listener, hub._link_listeners),  # noqa: SLF001 - fixed native producer/controller private protocol
+            (hub._books._sync, sync),  # noqa: SLF001 - fixed native producer/controller private protocol
+        )
+        methods = (
+            (refresher._hook, hub, MarketHub._on_listing),  # noqa: SLF001 - fixed native producer/controller private protocol
+            (schedule._estimate, hub, MarketHub._estimate),  # noqa: SLF001 - fixed native producer/controller private protocol
+            (publisher._proofs, reconciler, Reconciler.proofs),  # noqa: SLF001 - fixed native producer/controller private protocol
+            (publisher._ask_proof, reconciler, Reconciler.ask_proof),  # noqa: SLF001 - fixed native producer/controller private protocol
+            (publisher._estimate, hub, MarketHub._estimate),  # noqa: SLF001 - fixed native producer/controller private protocol
+            (publisher._resume, hub, MarketHub._resume_pending),  # noqa: SLF001 - fixed native producer/controller private protocol
+            (publisher._watched, hub, MarketHub._watched_source),  # noqa: SLF001 - fixed native producer/controller private protocol
+            (publisher._candles, hub, MarketHub._candle_source),  # noqa: SLF001 - fixed native producer/controller private protocol
+            (parts.depth_sink, sync, BookSynchroniser.on_depth),
+            (parts.book_top_sink, sync, BookSynchroniser.on_book_top),
+            (parts.sink_failure, sync, BookSynchroniser.on_sink_failure),
+            (parts.malformed_sink, sync, BookSynchroniser.on_malformed),
+        )
+        if any(actual is not expected for actual, expected in direct) or any(
+            not _bound(actual, owner, function) for actual, owner, function in methods
+        ):
+            raise ValueError("native market collaborator graph was replaced")
+
+    def _registry(self, hub: MarketHub) -> tuple[_SourceOperations, ...]:
+        producers: tuple[object, ...] = (
+            hub,
+            hub._store,  # noqa: SLF001 - fixed native producer/controller private protocol
+            hub._tracker,  # noqa: SLF001 - fixed native producer/controller private protocol
+            hub._universe,  # noqa: SLF001 - fixed native producer/controller private protocol
+            hub._schedule,  # noqa: SLF001 - fixed native producer/controller private protocol
+            hub._supervisor,  # noqa: SLF001 - fixed native producer/controller private protocol
+            hub._sync,  # noqa: SLF001 - fixed native producer/controller private protocol
+            hub._reconciler,  # noqa: SLF001 - fixed native producer/controller private protocol
+            hub._publisher,  # noqa: SLF001 - fixed native producer/controller private protocol
+            self._risk_client,
+        )
+        kinds = (
+            MarketHub,
+            MarketStateStore,
+            UniverseTracker,
+            UniverseRefresher,
+            ScheduleKeeper,
+            ConnectionSupervisor,
+            BookSynchroniser,
+            Reconciler,
+            VerdictPublisher,
+            BinanceMarketClient,
+        )
+        if any(type(value) is not kind for value, kind in zip(producers, kinds, strict=True)):
+            raise TypeError("native market producer classes must be exact")
+        if hub._candle_store is not None:  # noqa: SLF001 - fixed native producer/controller private protocol
+            if (
+                type(hub._candle_store) is not CandleStore  # noqa: SLF001 - fixed native producer/controller private protocol
+                or type(hub._candle_keeper) is not CandleKeeper  # noqa: SLF001 - fixed native producer/controller private protocol
+            ):
+                raise TypeError("native candles require their actual store and keeper")
+            producers += (hub._candle_store, hub._candle_keeper)  # noqa: SLF001 - fixed native producer/controller private protocol
+        elif hub._candle_keeper is not None:  # noqa: SLF001 - fixed native producer/controller private protocol
+            raise ValueError("a native keeper has an actual native candle store")
+        operations = tuple(cast("_Producer", producer)._source_operations for producer in producers)  # noqa: SLF001 - fixed native producer/controller private protocol
+        for producer, operation in zip(producers, operations, strict=True):
+            if type(operation) is not _SourceOperations or operation._owner is not producer:  # noqa: SLF001 - fixed native producer/controller private protocol
+                raise TypeError("actual producer operations must belong to that producer")
+            if operation._sink is None:  # noqa: SLF001 - fixed native producer/controller private protocol
+                operation._bind(self)  # noqa: SLF001 - fixed native producer/controller private protocol
+            elif operation._sink is not self:  # noqa: SLF001 - fixed native producer/controller private protocol
+                raise ValueError("native producer already belongs to another source world")
+        if len({id(value) for value in operations}) != len(operations):
+            raise ValueError("native producer registry has no duplicate operations")
+        return operations
+
+    def bind(self, hub: MarketHub) -> None:
+        """Bind the exact native world once, before exposure or source I/O."""
+        if self._attempted:
+            raise RuntimeError("native market binding was already attempted")
+        if type(hub) is not MarketHub:
+            raise TypeError("an exact MarketHub is required")
+        if (
+            hub._clock_service is not self._bundle.service  # noqa: SLF001 - fixed native producer/controller private protocol
+            or hub._rest is not self._bundle.metered_rest  # noqa: SLF001 - fixed native producer/controller private protocol
+            or hub._clock is not self._bundle._clock  # noqa: SLF001 - fixed native producer/controller private protocol
+            or hub._store._source_writer is not self  # noqa: SLF001 - fixed native producer/controller private protocol
+        ):
+            raise ValueError("native market and clock must share their actual world")
+        operations = self._registry(hub)
+        self._check_risk_client()
+        self._check_links(hub)
+        self._attempted = True
+        self._hub = hub
+        self._operations = tuple(operations)
+        expected = self._controller._capture()  # noqa: SLF001 - fixed native producer/controller private protocol
+        revisions = tuple(operation._revision for operation in operations)  # noqa: SLF001 - fixed native producer/controller private protocol
+        if any(operation._active for operation in operations):  # noqa: SLF001 - fixed native producer/controller private protocol
+            raise RuntimeError("native source bind cannot capture an active producer")
+        frame = self._frame()
+        if revisions != tuple(operation._revision for operation in operations) or any(  # noqa: SLF001 - fixed native producer/controller private protocol
+            operation._active  # noqa: SLF001 - fixed native producer/controller private protocol
+            for operation in operations
+        ):
+            raise RuntimeError("native source changed during original graph capture")
+        self._controller._bind(self, expected, frame, operations=self._operations)  # noqa: SLF001 - fixed native producer/controller private protocol
+        self._ready = True
+
+    def _hub_required(self) -> MarketHub:
+        if self._hub is None:
+            raise RuntimeError("native market source is not assembled")
+        return self._hub
+
+    def _series_source(self) -> MarketSeriesSource:
+        hub = self._hub_required()
+        if hub._candles is None:  # noqa: SLF001 - fixed native producer/controller private protocol
+            return MarketSeriesSource.ABSENT
+        if hub._candle_store is None or hub._candles is not hub._candle_store:  # noqa: SLF001 - fixed native producer/controller private protocol
+            return MarketSeriesSource.DIAGNOSTIC_ONLY
+        store, keeper = hub._candle_store, hub._candle_keeper  # noqa: SLF001 - fixed native producer/controller private protocol
+        if (
+            type(store) is not CandleStore
+            or type(keeper) is not CandleKeeper
+            or keeper._store is not store  # noqa: SLF001 - fixed native producer/controller private protocol
+            or store._clock is not hub._clock  # noqa: SLF001 - fixed native producer/controller private protocol
+            or keeper._clock is not hub._clock  # noqa: SLF001 - fixed native producer/controller private protocol
+            or keeper._rest is not hub._rest  # noqa: SLF001 - fixed native producer/controller private protocol
+            or not _bound(store._exchange, hub, MarketHub._exchange_now)  # noqa: SLF001 - fixed native producer/controller private protocol
+            or not _bound(keeper._exchange, hub, MarketHub._exchange_now)  # noqa: SLF001 - fixed native producer/controller private protocol
+            or hub._owned_kline_handler is None  # noqa: SLF001 - fixed native producer/controller private protocol
+            or hub._store._kline_handler is not hub._owned_kline_handler  # noqa: SLF001 - fixed native producer/controller private protocol
+        ):
+            return MarketSeriesSource.DIAGNOSTIC_ONLY
+        return MarketSeriesSource.NATIVE
+
+    def _instrument(self, symbol: str) -> OwnedInstrument | None:
+        store = self._store()
+        snapshot, links = store.snapshot(symbol), store.links(symbol)
+        tracked = store.tracked_since_mono_ns(symbol)
+        if snapshot is None or links is None or tracked is None:
+            return None
+        observed = store._source_points.get(symbol, tracked)  # noqa: SLF001 - fixed native producer/controller private protocol
+        return OwnedInstrument(
+            snapshot,
+            links.top,
+            links.mark,
+            links.book,
+            tracked,
+            store.activity_rate(symbol, observed),
+            observed,
+        )
+
+    def _book(self, symbol: str) -> OwnedBook | None:
+        hub, store = self._hub_required(), self._store()
+        record = store.record(symbol)
+        if record is None:
+            return None
+        entry = hub._sync._active_entry(symbol)  # noqa: SLF001 - fixed native producer/controller private protocol
+        observed = None if entry is None else entry.source_facts_ns
+        generation = None if entry is None else entry.generation.number
+        links = store.links(symbol)
+        return OwnedBook(
+            InstrumentKey(record.venue, symbol),
+            store.book_view(symbol, None),
+            None if observed is None else hub._sync.facts(symbol, observed),  # noqa: SLF001 - fixed native producer/controller private protocol
+            hub._reconciler.proofs(symbol),  # noqa: SLF001 - fixed native producer/controller private protocol
+            None if links is None else links.book,
+            generation,
+            None if entry is None else entry.source_receipt_ns,
+        )
+
+    def _series(self, symbol: str, timeframe: Timeframe) -> OwnedSeries | None:
+        hub = self._hub_required()
+        if self._series_source() is not MarketSeriesSource.NATIVE:
+            return None
+        store = hub._candle_store  # noqa: SLF001 - fixed native producer/controller private protocol
+        if store is None:
+            return None
+        segment, coverage = store.venue_of(symbol), store.coverage(symbol, timeframe)
+        facts = store.series_facts(symbol)
+        if segment is None or coverage is None or facts is None:
+            return None
+        fact = next(row for row in facts if row.timeframe is timeframe)
+        return OwnedSeries(
+            InstrumentKey(segment, symbol),
+            timeframe,
+            store.closed(symbol, timeframe),
+            coverage.count,
+            coverage.first_open_ms,
+            coverage.last_open_ms,
+            coverage.gaps,
+            coverage.incomplete,
+            fact,
+            None,
+        )
+
+    def _connections(self) -> tuple[OwnedConnection, ...]:
+        supervisor = self._hub_required()._supervisor  # noqa: SLF001 - fixed native producer/controller private protocol
+        facts = supervisor.link_facts()
+        rows: list[OwnedConnection] = []
+        for runner in supervisor._runners.values():  # noqa: SLF001 - fixed native producer/controller private protocol
+            current = runner._current  # noqa: SLF001 - fixed native producer/controller private protocol
+            rows.append(
+                OwnedConnection(
+                    runner.name, None if current is None else current.generation, facts[runner.name]
+                )
+            )
+        return tuple(sorted(rows, key=lambda row: row.name))
+
+    def _sessions(self) -> tuple[OwnedSession, ...]:
+        store = self._store()
+        return tuple(
+            OwnedSession(
+                state,
+                receipt.mono_ns,
+                receipt.utc_ns,
+                DataSource.REST
+                if store._source_session_streams[group] == SCHEDULE_STREAM  # noqa: SLF001 - fixed native producer/controller private protocol
+                else DataSource.STREAM,
+            )
+            for group, (state, receipt) in sorted(store._source_sessions.items())  # noqa: SLF001 - fixed native producer/controller private protocol
+        )
+
+    def _schedule(self) -> OwnedSchedule | None:
+        keeper = self._hub_required()._schedule  # noqa: SLF001 - fixed native producer/controller private protocol
+        schedule, mono = keeper._source_schedule, keeper._source_schedule_mono  # noqa: SLF001 - fixed native producer/controller private protocol
+        if schedule is None or mono is None:
+            return None
+        return OwnedSchedule(schedule, mono, OriginalTimeBasis.HOST_UTC_UNMAPPED, self._sessions())
+
+    def _listing(self, venue: ContractVenue) -> OwnedListing | None:
+        tracker = self._hub_required()._tracker  # noqa: SLF001 - fixed native producer/controller private protocol
+        listing, mono = tracker.listing(venue), tracker._fetched_mono.get(venue)  # noqa: SLF001 - fixed native producer/controller private protocol
+        if listing is None or mono is None:
+            return None
+        records = {row.symbol: row for row in listing.records}
+        actual = {
+            symbol: row
+            for symbol, row in self._store()._records.items()  # noqa: SLF001 - fixed native producer/controller private protocol
+            if row.venue is venue
+        }
+        if records != actual:
+            raise RuntimeError("listing Store/Tracker composite is incomplete")
+        return OwnedListing(listing, mono, OriginalTimeBasis.HOST_UTC_UNMAPPED)
+
+    def _frame(self) -> MarketSourceFrame:
+        hub, store = self._hub_required(), self._store()
+        listings = tuple(
+            row for venue in BINANCE_SEGMENTS if (row := self._listing(venue)) is not None
+        )
+        symbols = tuple(snapshot.record.symbol for snapshot in store.snapshots())
+        instruments = tuple(
+            point for symbol in symbols if (point := self._instrument(symbol)) is not None
+        )
+        books = tuple(book for symbol in symbols if (book := self._book(symbol)) is not None)
+        series: tuple[OwnedSeries, ...] = ()
+        if self._series_source() is MarketSeriesSource.NATIVE and hub._candle_store is not None:  # noqa: SLF001 - fixed native producer/controller private protocol
+            series = tuple(
+                bar
+                for symbol in hub._candle_store.tracked  # noqa: SLF001 - fixed native producer/controller private protocol
+                for frame in TIMEFRAMES
+                if (bar := self._series(symbol, frame)) is not None
+            )
+        current = store._quality  # noqa: SLF001 - fixed native producer/controller private protocol
+        invalidation = store.last_invalidation
+        last = (
+            None
+            if invalidation is None
+            else OwnedInvalidation(
+                invalidation.reason,
+                invalidation.at_mono_ns,
+                invalidation.symbols,
+                invalidation.epoch,
+            )
+        )
+        return MarketSourceFrame(
+            VenueId.BINANCE,
+            hub._policy,  # noqa: SLF001 - fixed native producer/controller private protocol
+            hub._publisher._book_policy,  # noqa: SLF001 - fixed native producer/controller private protocol
+            listings,
+            self._schedule(),
+            instruments,
+            self._connections(),
+            books,
+            series,
+            hub._tracker.watched,  # noqa: SLF001 - fixed native producer/controller private protocol
+            store.capture_quality_pass(),
+            tuple(current.verdicts.items()),
+            current.global_verdict,
+            last,
+            store.epoch,
+            self._series_source(),
+        )
+
+    def _registered(self, invocation: _ProducerInvocation) -> None:
+        if (
+            invocation.operations not in self._operations
+            or invocation.owner is not invocation.operations._owner  # noqa: SLF001 - fixed native producer/controller private protocol
+        ):
+            raise ValueError("source invocation is not an actual registered producer")
+        row = _CALLSITES.get(invocation.callsite)
+        if (
+            row is None
+            or type(invocation.owner) is not row[0]
+            or invocation.family is not row[1]
+            or not _scope_valid(row[2], invocation.key)
+        ):
+            raise ValueError("source callsite does not belong to its actual producer")
+        if invocation.family is _SourceFamily.RISK_LISTING:
+            slot = self._risk_operations._slots.get((invocation.family, invocation.key))  # noqa: SLF001 - fixed native producer/controller private protocol
+            if (
+                type(invocation) is not _ProducerInvocation
+                or invocation.operations is not self._risk_operations
+                or invocation.owner is not self._risk_client
+                or invocation.ended
+                or slot is None
+                or not any(active is invocation for active in slot.active)
+            ):
+                raise ValueError("only an actual active native risk invocation is registered")
+
+    def _source_begin(
+        self, invocation: _ProducerInvocation, control: MarketControlKind | None
+    ) -> object | None:
+        if not self._ready:
+            return None
+        self._registered(invocation)
+        if (
+            invocation.family is _SourceFamily.RISK_LISTING
+            and control is not MarketControlKind.RISK_LISTING_REFRESH
+        ):
+            raise ValueError("an actual risk read begins with its fixed refresh close")
+        self._invocations = [row for row in self._invocations if not row.ended and not row.aborted]
+        self._controls = {id(row): self._controls[id(row)] for row in self._invocations}
+        for parent in reversed(self._invocations):
+            if (
+                (parent.callsite, invocation.callsite) in _COMPOSITE_CHILDREN
+                and parent.family is invocation.family
+                and parent.key == invocation.key
+                and self._controls.get(id(parent)) is not None
+                and parent.operations._current(parent)  # noqa: SLF001 - fixed native producer/controller private protocol
+            ):
+                self._invocations.append(invocation)
+                self._controls[id(invocation)] = control
+                return parent.expected_root
+        self._invocations.append(invocation)
+        self._controls[id(invocation)] = control
+        if control is not None:
+            expected = self._controller._close(self, invocation.family, invocation.key, control)  # noqa: SLF001 - fixed native producer/controller private protocol
+            if invocation.family is _SourceFamily.RISK_LISTING:
+                self._check_risk_client()
+            return expected
+        return self._controller._capture()  # noqa: SLF001 - fixed native producer/controller private protocol
+
+    def _source_abort(self, invocation: _ProducerInvocation) -> None:
+        if not self._ready:
+            return
+        self._registered(invocation)
+        kind = self._controls.get(id(invocation)) or MarketControlKind.SOURCE_REPLACED
+        self._controller._close(self, invocation.family, invocation.key, kind)  # noqa: SLF001 - fixed native producer/controller private protocol
+
+    def _listing_updates(self, invocation: _ProducerInvocation) -> tuple[_MarketUpdate, ...]:
+        if type(invocation.owner) is UniverseTracker:
+            return (_WatchUpdate(self._hub_required()._tracker.watched),)  # noqa: SLF001 - fixed native producer/controller private protocol
+        listing = self._listing(ContractVenue(invocation.key[1]))
+        if listing is None or invocation.expected_root is None:
+            return ()
+        current = {InstrumentKey(row.venue, row.symbol) for row in listing.listing.records}
+        rows: list[_MarketUpdate] = [_ListingUpdate(listing)]
+        rows.extend(_InstrumentUpdate(key, self._instrument(key.symbol)) for key in current)
+        # Only removed keys in this actual listing segment are deleted. All other
+        # immutable rows are shared, and deletion grants no unrelated repair.
+        market = cast("_Root", invocation.expected_root).market
+        if market is not None:
+            previous = market.observations
+            venue = listing.listing.venue
+            rows.extend(
+                _InstrumentUpdate(key, None)
+                for key in previous.instruments
+                if key.segment is venue and key not in current
+            )
+            rows.extend(
+                _BookUpdate(key, None)
+                for key in previous.books
+                if key.segment is venue and key not in current
+            )
+            rows.extend(
+                _SeriesUpdate(key, frame, None)
+                for key, frame in previous.series
+                if key.segment is venue and key not in current
+            )
+        return tuple(rows)
+
+    def _instrument_updates(self, invocation: _ProducerInvocation) -> tuple[_MarketUpdate, ...]:
+        point = self._instrument(invocation.key[0])
+        if point is None:
+            return ()
+        return (
+            _InstrumentUpdate(InstrumentKey(point.snapshot.record.venue, invocation.key[0]), point),
+        )
+
+    def _schedule_updates(self, _invocation: _ProducerInvocation) -> tuple[_MarketUpdate, ...]:
+        return (_ScheduleUpdate(self._schedule()),)
+
+    def _connection_updates(self, invocation: _ProducerInvocation) -> tuple[_MarketUpdate, ...]:
+        supervisor = self._hub_required()._supervisor  # noqa: SLF001 - fixed native producer/controller private protocol
+        terminal = supervisor._source_connection  # noqa: SLF001 - fixed native producer/controller private protocol
+        if terminal is None:
+            return ()
+        runner, connection = terminal
+        if (
+            runner.name != invocation.key[0]
+            or supervisor._runners.get(runner.key) is not runner  # noqa: SLF001 - exact native runner registry identity
+            or runner._current is not connection  # noqa: SLF001 - fixed native producer/controller private protocol
+        ):
+            return ()
+        points = tuple(row for row in self._connections() if row.name == runner.name)
+        if (
+            supervisor._runners.get(runner.key) is not runner  # noqa: SLF001 - exact native runner registry identity
+            or runner._current is not connection  # noqa: SLF001 - fixed native producer/controller private protocol
+            or supervisor._source_connection is not terminal  # noqa: SLF001 - fixed native producer/controller private protocol
+        ):
+            return ()
+        # A frame during subscription cannot repair a loss/stop fence.
+        return tuple(
+            _ConnectionUpdate(row.name, row)
+            for row in points
+            if row.generation == connection.generation and row.facts.phase is LinkPhase.LIVE
+        )
+
+    def _book_updates(self, invocation: _ProducerInvocation) -> tuple[_MarketUpdate, ...]:
+        sync = self._hub_required()._sync  # noqa: SLF001 - fixed native producer/controller private protocol
+        entry = sync._source_entry  # noqa: SLF001 - fixed native producer/controller private protocol
+        symbol = invocation.key[0]
+        if (
+            entry is None
+            or entry.target.symbol != symbol
+            or sync._active_entry(symbol) is not entry  # noqa: SLF001 - fixed native producer/controller private protocol
+        ):
+            return ()
+        point = self._book(symbol)
+        if sync._source_entry is not entry or sync._active_entry(symbol) is not entry:  # noqa: SLF001 - fixed native producer/controller private protocol
+            return ()
+        if (
+            point is None
+            or point.view is None
+            or point.view.state not in (BookState.SEEDED, BookState.SYNCED)
+        ):
+            return ()
+        return (_BookUpdate(point.key, point),)
+
+    def _proof_updates(self, invocation: _ProducerInvocation) -> tuple[_MarketUpdate, ...]:
+        point = self._book(invocation.key[1])
+        if point is None or point.key.segment.value != invocation.key[0]:
+            return ()
+        return (_BookUpdate(point.key, point),)
+
+    def _series_updates(self, invocation: _ProducerInvocation) -> tuple[_MarketUpdate, ...]:
+        store = self._hub_required()._candle_store  # noqa: SLF001 - fixed native producer/controller private protocol
+        terminal = None if store is None else store._source_series_terminal  # noqa: SLF001 - fixed native producer/controller private protocol
+        if terminal is None or terminal[0] is not invocation:
+            return ()
+        rows: list[_MarketUpdate] = []
+        for frame in terminal[1]:
+            point = self._series(invocation.key[0], frame)
+            if point is not None:
+                rows.append(_SeriesUpdate(point.key, frame, point))
+        if store is None or store._source_series_terminal is not terminal:  # noqa: SLF001 - fixed native producer/controller private protocol
+            return ()
+        return tuple(rows)
+
+    def _binding_updates(self, _invocation: _ProducerInvocation) -> tuple[_MarketUpdate, ...]:
+        return (_SeriesBindingUpdate(self._series_source()),)
+
+    def _quality_updates(self, invocation: _ProducerInvocation) -> tuple[_MarketUpdate, ...]:
+        store = self._store()
+        candidate = store._quality_candidate  # noqa: SLF001 - fixed native producer/controller private protocol
+        if candidate is None or store._quality_source_invocation is not invocation:  # noqa: SLF001 - fixed native producer/controller private protocol
+            return ()
+        copied = copy_quality_pass(candidate)
+        rows: list[_MarketUpdate] = [
+            _QualityUpdate(
+                copied,
+                tuple(
+                    (row.final.symbol, row.final) for row in copied.rows if not row.final.excluded
+                ),
+                copied.global_verdict,
+            )
+        ]
+        invalidation = store.last_invalidation
+        if invalidation is not None:
+            rows.append(
+                _InvalidationUpdate(
+                    OwnedInvalidation(
+                        invalidation.reason,
+                        invalidation.at_mono_ns,
+                        invalidation.symbols,
+                        invalidation.epoch,
+                    ),
+                    store.epoch,
+                )
+            )
+        return tuple(rows)
+
+    def _risk_listing_updates(self, invocation: _ProducerInvocation) -> tuple[_MarketUpdate, ...]:
+        terminal = self._risk_validation_slots.get(invocation)
+        terminal = self._check_risk_terminal(invocation, terminal)
+        value = OwnedRiskListing(
+            listing=terminal[1], read_time_basis=OriginalTimeBasis.HOST_UTC_UNMAPPED
+        )
+        self._check_risk_terminal(invocation, terminal)
+        return (_RiskListingUpdate(value),)
+
+    def _complete_risk_listing(self, invocation: _ProducerInvocation) -> MarketSourcePublishStatus:
+        terminal = self._check_risk_terminal(invocation, self._risk_client._risk_source_terminal)  # noqa: SLF001 - fixed native producer/controller private protocol
+        if invocation in self._risk_validation_slots:
+            raise ValueError("an actual risk terminal is already being consumed")
+        self._risk_validation_slots[invocation] = terminal
+        try:
+            updates = self._updates(invocation)
+            if invocation.operations._stage(invocation, updates) is None:  # noqa: SLF001 - fixed native producer/controller private protocol
+                return MarketSourcePublishStatus.STALE
+            return self._consume(invocation.operations, invocation.family, invocation.key)
+        finally:
+            self._risk_validation_slots.pop(invocation, None)
+
+    def _updates(self, invocation: _ProducerInvocation) -> tuple[_MarketUpdate, ...]:
+        if not _CALLSITES[invocation.callsite][3]:
+            return ()
+        capture: dict[_SourceFamily, Callable[[_ProducerInvocation], tuple[_MarketUpdate, ...]]] = {
+            _SourceFamily.LISTING: self._listing_updates,
+            _SourceFamily.INSTRUMENT: self._instrument_updates,
+            _SourceFamily.SCHEDULE: self._schedule_updates,
+            _SourceFamily.SESSION: self._schedule_updates,
+            _SourceFamily.CONNECTION: self._connection_updates,
+            _SourceFamily.BOOK: self._book_updates,
+            _SourceFamily.PROOF: self._proof_updates,
+            _SourceFamily.SERIES: self._series_updates,
+            _SourceFamily.CANDLE_BINDING: self._binding_updates,
+            _SourceFamily.QUALITY: self._quality_updates,
+            _SourceFamily.RISK_LISTING: self._risk_listing_updates,
+        }
+        return capture[invocation.family](invocation)
+
+    def _source_complete(self, invocation: _ProducerInvocation) -> MarketSourcePublishStatus:
+        if not self._ready:
+            return MarketSourcePublishStatus.STALE
+        self._registered(invocation)
+        if invocation.family is _SourceFamily.RISK_LISTING:
+            return self._complete_risk_listing(invocation)
+        updates = self._updates(invocation)
+        if not updates or invocation.operations._stage(invocation, updates) is None:  # noqa: SLF001 - fixed native producer/controller private protocol
+            return MarketSourcePublishStatus.STALE
+        return self._consume(invocation.operations, invocation.family, invocation.key)
+
+    def _consume(
+        self, operations: _SourceOperations, family: _SourceFamily, key: tuple[str, ...]
+    ) -> MarketSourcePublishStatus:
+        completed = operations._claim(family, key)  # noqa: SLF001 - fixed native producer/controller private protocol
+        if completed is None or completed.invocation.expected_root is None:
+            return MarketSourcePublishStatus.STALE
+        return self._controller._publish(  # noqa: SLF001 - fixed native producer/controller private protocol
+            self, completed.invocation.expected_root, _MarketDelta(completed, completed.updates)
+        )
+
+    def _select(self, family: _SourceFamily, key: tuple[str, ...]) -> MarketSourcePublishStatus:
+        if not self._ready:
+            return MarketSourcePublishStatus.STALE
+        for operations in self._operations:
+            result = self._consume(operations, family, key)
+            if result is MarketSourcePublishStatus.PUBLISHED:
+                return result
+        return MarketSourcePublishStatus.STALE
+
+    def publish_listing(self, venue: ContractVenue) -> MarketSourcePublishStatus:
+        return self._select(_SourceFamily.LISTING, ("LISTING_READ", venue.value))
+
+    def publish_schedule(self) -> MarketSourcePublishStatus:
+        return self._select(_SourceFamily.SCHEDULE, ("SCHEDULE",))
+
+    def publish_instrument(self, symbol: str) -> MarketSourcePublishStatus:
+        return self._select(_SourceFamily.INSTRUMENT, (symbol,))
+
+    def publish_book(self, symbol: str) -> MarketSourcePublishStatus:
+        return self._select(_SourceFamily.BOOK, (symbol,))
+
+    def publish_connections(self) -> MarketSourcePublishStatus:
+        for invocation in reversed(self._invocations):
+            if invocation.family is _SourceFamily.CONNECTION:
+                result = self._select(invocation.family, invocation.key)
+                if result is MarketSourcePublishStatus.PUBLISHED:
+                    return result
+        return MarketSourcePublishStatus.STALE
+
+    def publish_series(self, symbol: str, timeframe: Timeframe) -> MarketSourcePublishStatus:
+        return self._select(_SourceFamily.SERIES, (symbol, timeframe.value))
+
+    def publish_candle_binding(self) -> MarketSourcePublishStatus:
+        for key in (("SOURCE",), ("HANDLER",)):
+            result = self._select(_SourceFamily.CANDLE_BINDING, key)
+            if result is MarketSourcePublishStatus.PUBLISHED:
+                return result
+        return MarketSourcePublishStatus.STALE
+
+    def begin_quality_pass(self) -> MarketQualityPass:
+        invocation = self._store()._quality_source_invocation  # noqa: SLF001 - fixed native producer/controller private protocol
+        if invocation is None:
+            raise RuntimeError("only the actual Store can begin native quality publication")
+        return _NativeQualityPass(self, invocation)
+
+    def close_control(self, kind: MarketControlKind, *, symbols: tuple[str, ...]) -> None:
+        if not self._ready:
+            return
+        for symbol in symbols or ("*",):
+            self._controller._close(self, _SourceFamily.INSTRUMENT, (symbol,), kind)  # noqa: SLF001 - fixed native producer/controller private protocol
+
+
+def build_binance_market_source(bundle: BinanceClockBundle) -> BinanceMarketSource:
+    """Construct a no-I/O binding for the SAME existing native repository."""
+    return BinanceMarketSource(bundle)
+
+
+_STAGE_A_SERIES_NATIVE = BinanceMarketSource._series  # noqa: SLF001
+_STAGE_A_VENUE_NATIVE = CandleStore.venue_of
+_STAGE_A_COVERAGE_NATIVE = CandleStore.coverage
+_STAGE_A_FACTS_NATIVE = CandleStore.series_facts
+_STAGE_A_CLOSED_NATIVE = CandleStore.closed
+_STAGE_A_CANDLE_READS = (
+    ("venue_of", _STAGE_A_VENUE_NATIVE),
+    ("coverage", _STAGE_A_COVERAGE_NATIVE),
+    ("series_facts", _STAGE_A_FACTS_NATIVE),
+    ("closed", _STAGE_A_CLOSED_NATIVE),
+)
+
+
+def _native_graph(
+    source: "BinanceMarketSource",
+) -> tuple["MemoryRiskRepository", "MarketHub", SystemClock, tuple["_SourceOperations", ...]]:
+    if type(source) is not BinanceMarketSource or not source._ready:  # noqa: SLF001
+        raise NativeStageAUnavailable("Stage A requires the original bound native market owner")
+    bundle, controller, hub = source._bundle, source._controller, source._hub_required()  # noqa: SLF001
+    bundle._require_ready()  # noqa: SLF001
+    clock = bundle._clock  # noqa: SLF001
+    if (
+        type(clock) is not SystemClock
+        or hub._clock is not clock  # noqa: SLF001
+        or hub._clock_service is not bundle.service  # noqa: SLF001
+        or hub._rest is not bundle.metered_rest  # noqa: SLF001
+        or controller is not bundle.repository.market_source()
+        or controller._owner is not source  # noqa: SLF001
+    ):
+        raise NativeStageAUnavailable("Stage A market/repository/clock world differs")
+    source._check_links(hub)  # noqa: SLF001
+    source._check_risk_client()  # noqa: SLF001
+    operations = source._operations  # noqa: SLF001
+    if (
+        not operations
+        or frozenset(operations) != controller._operations  # noqa: SLF001
+        or any(op._sink is not source or op._active for op in operations)  # noqa: SLF001
+        or source._series_source() is not MarketSeriesSource.NATIVE  # noqa: SLF001
+    ):
+        raise NativeStageAUnavailable("Stage A native source is absent or in progress")
+    return bundle.repository, hub, clock, operations
+
+
+def _clock_values(plan: CompiledClockPlan, reading: ClockBracketRead) -> tuple[int, BarClock]:
+    values = check_clock_plan(plan, reading=reading)
+    if isinstance(values, ClockMismatch) or values[0] < 0:
+        raise NativeStageAUnavailable("native Stage A clock component changed")
+    return values[0], BarClock(values[3], values[4])
+
+
+def _native_dict_descriptor(kind: type[object]) -> GetSetDescriptorType:
+    descriptor = vars(kind)["__dict__"]
+    if type(descriptor) is not GetSetDescriptorType:
+        raise TypeError("native configured risk requires its original dictionary descriptor")
+    return descriptor
+
+
+def _native_member_descriptor(kind: type[object], name: str) -> MemberDescriptorType:
+    descriptor = vars(kind)[name]
+    if type(descriptor) is not MemberDescriptorType:
+        raise TypeError("native configured risk requires its original association slots")
+    return descriptor
+
+
+def _make_configured_owner_reader() -> Callable[
+    ["MemoryRiskRepository", "_Root", RiskBook, Mapping[RiskBook, PaperConfigurationOwner], object],
+    PaperRiskSelection,
+]:
+    owner_kind, read_selection = PaperConfigurationOwner, PaperConfigurationOwner.risk_selection
+    selection_kind = PaperRiskSelection
+    owner_storage = _native_dict_descriptor(owner_kind)
+    unavailable = PaperConfigurationUnavailable
+
+    def read_owner(
+        repository: "MemoryRiskRepository",
+        root: "_Root",
+        book: RiskBook,
+        registry: Mapping[RiskBook, PaperConfigurationOwner],
+        registration: object,
+    ) -> PaperRiskSelection:
+        owner = registry.get(book)
+        if (
+            type(owner) is not owner_kind
+            or vars(owner_kind).get("risk_selection") is not read_selection
+            or vars(owner_kind)["__dict__"] is not owner_storage
+        ):
+            raise NativeStageAUnavailable("Stage A original configured risk reader changed")
+        raw: object = owner_storage.__get__(owner, owner_kind)
+        if type(raw) is not dict or any(type(name) is not str for name in raw):
+            raise NativeStageAUnavailable("Stage A configured owner keys changed")
+        if (
+            raw.get("_repository") is not repository
+            or raw.get("_book") is not book
+            or raw.get("_load") is not registration
+        ):
+            raise NativeStageAUnavailable("Stage A configuration belongs to another source")
+        try:
+            selected = read_selection(owner)
+        except unavailable as exc:
+            raise NativeStageAUnavailable("Stage A configured risk reader is unavailable") from exc
+        if (
+            repository._capture_root() is not root  # noqa: SLF001 - getter captures its own root
+            or repository._paper_configurations is not registry  # noqa: SLF001 - retain actual index
+        ):
+            raise NativeStageAUnavailable("Stage A configuration changed during reading")
+        if type(selected) is not selection_kind or selected.book is not book:
+            raise NativeStageAUnavailable("native configured risk source is unavailable")
+        return selected
+
+    return read_owner
+
+
+def _make_native_method_check() -> Callable[[object], None]:
+    model_owner, method_kind = BaseModel, RiskMethod
+    model_storage = _native_dict_descriptor(model_owner)
+
+    def require_native_method(value: object) -> None:
+        if type(value) is not method_kind or vars(model_owner)["__dict__"] is not model_storage:
+            raise NativeStageAUnavailable("native configured method storage changed")
+        raw: object = model_storage.__get__(value, method_kind)
+        if type(raw) is not dict or any(type(name) is not str for name in raw):
+            raise NativeStageAUnavailable("native configured method keys changed")
+
+    return require_native_method
+
+
+def _make_configuration_reader() -> Callable[
+    ["MemoryRiskRepository", "_Root", RiskBook, RiskMethod | None], tuple[RiskMethod, Settings]
+]:
+    """Hold actual class operations/native storage; accept no donated read method."""
+    virtual_kind, active_kind, settings_kind = _OwnedVirtual, _ConfigActive, Settings
+    virtual_config = _native_member_descriptor(virtual_kind, "config")
+    active_registration = _native_member_descriptor(active_kind, "registration")
+    book_kind, registry_kind = RiskBook, MappingProxyType
+    read_owner = _make_configured_owner_reader()
+    require_native_method = _make_native_method_check()
+    same_method = _same_risk_native
+
+    def configuration(
+        repository: "MemoryRiskRepository",
+        root: "_Root",
+        book: RiskBook,
+        expected_method: RiskMethod | None,
+    ) -> tuple[RiskMethod, Settings]:
+        if repository._capture_root() is not root:  # noqa: SLF001 - same captured predecessor
+            raise NativeStageAUnavailable("Stage A configuration predecessor changed")
+        virtual = root.books[book].virtual
+        if type(virtual) is not virtual_kind or vars(virtual_kind)["config"] is not virtual_config:
+            raise NativeStageAUnavailable("Stage A requires the actual active book configuration")
+        active: object = virtual_config.__get__(virtual, virtual_kind)
+        if (
+            type(active) is not active_kind
+            or vars(active_kind)["registration"] is not active_registration
+        ):
+            raise NativeStageAUnavailable("Stage A active registration changed")
+        registration: object = active_registration.__get__(active, active_kind)
+        registry = repository._paper_configurations  # noqa: SLF001 - actual fixed native registry
+        if type(registry) is not registry_kind or any(
+            type(key) is not book_kind for key in registry
+        ):
+            raise NativeStageAUnavailable("Stage A configured owner registry changed")
+        selected = read_owner(repository, root, book, registry, registration)
+        # A successful original owner read validated this exact registration.
+        settings = cast("_NativePaperConfigLoad", registration).loader_result
+        if type(settings) is not settings_kind:
+            raise NativeStageAUnavailable("native configured values are absent")
+        require_native_method(selected.method)
+        if expected_method is not None:
+            require_native_method(expected_method)
+            if not same_method(selected.method, expected_method):
+                raise NativeStageAUnavailable("native configured method changed during Stage A")
+        # The owner already detached its exact validated originals. No ended
+        # loader/validator or current RiskMethod factory is invoked here.
+        return selected.method, settings
+
+    return configuration
+
+
+_configuration = _make_configuration_reader()
+
+
+def _required_keys(root: "_Root", intent: TradeIntent) -> tuple[InstrumentKey, ...]:
+    current = root.books[intent.book]
+    virtual = current.virtual
+    if type(virtual) is not _OwnedVirtual:
+        raise NativeStageAUnavailable("native account is not initialized")
+    account = virtual.receipt.genesis.account
+    result = {intent.instrument_key}
+    result.update(row.key for row in account.positions)
+    result.update(row.key for row in account.working_entries)
+    # Retain UNKNOWN/conflicted/filled exposure until the real reconciliation contract
+    # releases it. This proves reservation coverage, not a new account-position feed.
+    result.update(item.spec.original.key for item in current.ledger.items if item.retained_units)
+    if any(key.segment not in BINANCE_SEGMENTS for key in result):
+        raise NativeStageAUnavailable("this native source cannot cover another venue")
+    return tuple(sorted(result))
+
+
+def _owned_map(
+    root: "_Root", settings: Settings
+) -> tuple[CoinMap, dict[InstrumentKey, ContractRecord]]:
+    market = root.market
+    if market is None or not market.observations.listings:
+        raise NativeStageAUnavailable("native listings are missing")
+    records: dict[InstrumentKey, ContractRecord] = {}
+    times = []
+    for segment, owned in market.observations.listings.items():
+        if _market_blocked(market, _SourceFamily.LISTING, ("LISTING_READ", segment.value)):
+            raise NativeStageAUnavailable("native listing source is closed")
+        times.append(owned.listing.fetched_utc_ns // NS_PER_MS)
+        for record in owned.listing.records:
+            records[InstrumentKey(record.venue, record.symbol)] = record
+    policy = CoinMapPolicy(
+        max_price_dev=_GET_SETTING(settings, keys.MAP_MAX_PRICE_DEV),
+        confirm_reads=_GET_SETTING(settings, keys.MAP_CONFIRM_READS),
+        confirm_gap_s=_GET_SETTING(settings, keys.MAP_CONFIRM_GAP_S),
+        alias_rho=_GET_SETTING(settings, keys.MAP_ALIAS_RHO),
+    )
+    # Current native adapter is Binance only. Its same-venue fields need no
+    # invented cross-venue confirmation reads. Empty reads/alias series mean
+    # unavailable where the original mapping kernel actually requires them.
+    mapped = build_coin_map(
+        tuple(CoinListing.of_record(row, special_treatment=False) for row in records.values()),
+        reads=(),
+        series=(),
+        policy=policy,
+        as_of_ms=min(times),  # Original HOST_UTC_UNMAPPED listing time, never now.
+    )
+    return mapped, records
+
+
+def _observe_series(
+    source: "BinanceMarketSource", root: "_Root", key: InstrumentKey, frame: Timeframe
+) -> "OwnedSeries":
+    market = root.market
+    if (
+        market is None
+        or _market_blocked(market, _SourceFamily.CANDLE_BINDING, ("SOURCE",))
+        or _market_blocked(market, _SourceFamily.CANDLE_BINDING, ("HANDLER",))
+        or _market_blocked(market, _SourceFamily.SERIES, (key.symbol, frame.value))
+    ):
+        raise NativeStageAUnavailable("native candle series is closed")
+    retained = market.observations.series.get((key, frame))
+    store = source._hub_required()._candle_store  # noqa: SLF001
+    if type(store) is not CandleStore or not _bound(
+        source._series,  # noqa: SLF001
+        source,
+        _STAGE_A_SERIES_NATIVE,
+    ):
+        raise NativeStageAUnavailable("native series reader changed")
+    if any(
+        not _bound(getattr(store, name), store, function)
+        for name, function in _STAGE_A_CANDLE_READS
+    ):
+        raise NativeStageAUnavailable("native coverage reader changed")
+    # Call held original functions, not replaceable instance dispatch. These are
+    # a genuinely new observation of the actual store inside the clock window.
+    segment = _STAGE_A_VENUE_NATIVE(store, key.symbol)
+    coverage = _STAGE_A_COVERAGE_NATIVE(store, key.symbol, frame)
+    series_facts = _STAGE_A_FACTS_NATIVE(store, key.symbol)
+    if segment is None or coverage is None or series_facts is None:
+        raise NativeStageAUnavailable("native series observation is absent")
+    fact = next(row for row in series_facts if row.timeframe is frame)
+    observed = OwnedSeries(
+        InstrumentKey(segment, key.symbol),
+        frame,
+        _STAGE_A_CLOSED_NATIVE(store, key.symbol, frame),
+        coverage.count,
+        coverage.first_open_ms,
+        coverage.last_open_ms,
+        coverage.gaps,
+        coverage.incomplete,
+        fact,
+        None,
+    )
+    if retained is None or observed != retained or observed.key != key:
+        raise NativeStageAUnavailable("actual candle observation differs from owned publication")
+    return observed
+
+
+def _mapped_keys(
+    root: "_Root", settings: Settings, required: tuple[InstrumentKey, ...]
+) -> tuple[
+    dict[InstrumentKey, str],
+    dict[InstrumentKey, InstrumentKey],
+    tuple[CoinMappingFacts, ...],
+    dict[InstrumentKey, ContractRecord],
+]:
+    mapped, records = _owned_map(root, settings)
+    links: dict[InstrumentKey, InstrumentKey] = {}
+    coins: dict[InstrumentKey, str] = {}
+    names: dict[str, bool] = {}
+    facts: list[CoinMappingFacts] = []
+    for key in required:
+        entry = mapped.entries.get(key)
+        if entry is None or entry.match is not MatchState.MATCHED or entry.coin is None:
+            raise NativeStageAUnavailable("required book instrument has no original coin mapping")
+        reference = mapped.reference_of(entry.coin, tradfi=entry.tradfi)
+        if reference is None:
+            raise NativeStageAUnavailable("mapped coin has no original reference instrument")
+        if entry.coin in names and names[entry.coin] is not entry.tradfi:
+            raise NativeStageAUnavailable("crypto and TradFi coin namespaces collide")
+        names[entry.coin] = entry.tradfi
+        links[key], coins[reference.key] = reference.key, entry.coin
+        facts.append(
+            CoinMappingFacts(
+                venue=key.segment,
+                symbol=key.symbol,
+                match=CoinMatch(entry.match.value),
+                coin=entry.coin,
+                multiplier=entry.multiplier,
+                reference_symbol=mapped.reference_symbol(entry.coin, tradfi=entry.tradfi),
+                as_of_ms=entry.as_of_ms,
+            )
+        )
+    return coins, links, tuple(facts), records
+
+
+def _statistics_series(
+    observations: dict[tuple[InstrumentKey, Timeframe], OwnedSeries],
+    coins: dict[InstrumentKey, str],
+    records: dict[InstrumentKey, ContractRecord],
+    now: int,
+) -> tuple[CoinSeries, ...]:
+    series: list[CoinSeries] = []
+    for key, coin in sorted(coins.items()):
+        hourly, daily = observations[key, Timeframe.H1], observations[key, Timeframe.D1]
+        coverage = SeriesCompleteness(
+            symbol=key.symbol,
+            timeframe=Timeframe.H1,
+            bar_count=hourly.count,
+            first_open_ms=hourly.first_open_ms,
+            last_open_ms=hourly.last_open_ms,
+            gap_count=len(hourly.gaps),
+            incomplete=hourly.incomplete,
+            as_of_utc_ns=now,
+        )
+        record = records[key]
+        series.append(
+            CoinSeries(
+                coin=coin,
+                key=key,
+                family=record.family,
+                underlying=record.underlying,
+                bars_1h=hourly.closed,
+                bars_1d=daily.closed,
+                completeness_1h=coverage,
+            )
+        )
+    return _series(tuple(series))
+
+
+def _collect_native_stage_a(source: "BinanceMarketSource", intent: TradeIntent) -> NativeStageA:
+    """Acquire once, calculate outside the lock, then reject any mixed epoch."""
+    if type(intent) is not TradeIntent or intent.book not in (RiskBook.PAPER, RiskBook.SIMULATION):
+        raise NativeStageAUnavailable("native Stage A currently owns PAPER/SIMULATION books")
+    timeframe = parse_timeframe(intent.timeframe)
+    if timeframe is None:
+        raise NativeStageAUnavailable("Stage A requires the actual intent timeframe")
+    repository, hub, clock, operations = _native_graph(source)
+    root = repository._capture_root()  # noqa: SLF001
+    if intent.book not in root.books:
+        raise NativeStageAUnavailable("native book is absent")
+    revisions = tuple(op._revision for op in operations)  # noqa: SLF001
+    first = _READ_BRACKET(clock)
+    plan = compile_clock_plan(
+        root.clock.snapshot,
+        reference=first,
+        dependency=ClockDependency.SELECTED_BRANCH_AND_USABLE_SET,
+    )
+    if plan.reference_state not in (ClockOffsetState.OK, ClockOffsetState.DEGRADED):
+        raise NativeStageAUnavailable("native clock has no usable corrected time")
+    first_ns, initial_clock = _clock_values(plan, first)
+    configuration = _configuration
+    method, settings = configuration(repository, root, intent.book, None)
+    required = _required_keys(root, intent)
+    coins, links, facts, records = _mapped_keys(root, settings, required)
+    required_frames = {timeframe, Timeframe.H1, Timeframe.D1}
+    observations = {
+        (key, frame): _observe_series(source, root, key, frame)
+        for key in sorted(set(required) | set(coins))
+        for frame in sorted(required_frames, key=lambda item: item.milliseconds)
+        if frame is timeframe or key in coins
+    }
+    observed_at = _READ_BRACKET(clock)
+    now, bar_clock = _clock_values(plan, observed_at)
+    if observed_at.monotonic_before_ns < first.monotonic_after_ns or now < first_ns:
+        raise NativeStageAUnavailable("native observation chronology reversed")
+    if any(
+        initial_clock.last_closed(frame) != bar_clock.last_closed(frame)
+        for frame in required_frames
+    ):
+        raise NativeStageAUnavailable("bar closure boundary changed during native observation")
+    owned_series = _statistics_series(observations, coins, records, now)
+    bars = _decision_rows(
+        {key: row.closed for (key, frame), row in observations.items() if frame is timeframe},
+        timeframe,
+    )
+    derived = derive_inputs(
+        owned_series,
+        decision_bars={row.key: row.bars for row in bars},
+        timeframe=timeframe,
+        clock=bar_clock,
+        method=method,
+        instrument_references=links,
+    )
+    configuration(repository, root, intent.book, method)
+    final = _READ_BRACKET(clock)
+    final_ns, final_clock = _clock_values(plan, final)
+    if final.monotonic_before_ns < observed_at.monotonic_after_ns or final_ns < now:
+        raise NativeStageAUnavailable("native derivation chronology reversed")
+    if any(
+        final_clock.last_closed(frame) != bar_clock.last_closed(frame) for frame in required_frames
+    ):
+        raise NativeStageAUnavailable("bar closure boundary changed during derivation")
+    final_revisions = tuple(op._revision for op in operations)  # noqa: SLF001
+    if (
+        _native_graph(source) != (repository, hub, clock, operations)
+        or revisions != final_revisions
+    ):
+        raise NativeStageAUnavailable("native producers changed during Stage A")
+    result = NativeStageA(
+        series=owned_series,
+        decision_bars=bars,
+        instrument_references=tuple(links.items()),
+        mappings=tuple(facts),
+        bar_clock=bar_clock,
+        timeframe=timeframe,
+        method=method,
+        derived=derived,
+        now_utc_ns=now,
+    )
+    with repository._publication:  # noqa: SLF001 - only actual identity check under lock
+        if repository._root is not root:  # noqa: SLF001
+            raise NativeStageAUnavailable(
+                "source/config/book/clock publication changed during Stage A"
+            )
+    return result
+
+
+def collect_native_stage_a(source: "BinanceMarketSource", intent: TradeIntent) -> NativeStageA:
+    """Normalize unavailable source failures without manufacturing NO_TRADE data."""
+    try:
+        return _collect_native_stage_a(source, intent)
+    except NativeStageAUnavailable:
+        raise
+    except (AttributeError, KeyError, TypeError, ValueError) as exc:
+        raise NativeStageAUnavailable(str(exc)) from exc

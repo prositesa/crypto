@@ -1,0 +1,739 @@
+{
+  "status": "ROOT_AUTHORED_CACHE_CORE_MAIL_BUDGET55_UNIQUE_GREEN_PENDING_INDEPENDENT_PEER",
+  "source": "src/trader_safebox/mail/core_budget.py",
+  "tests": "tests/safebox/mail/test_core_budget.py",
+  "source_pins": {
+    "pyproject.toml": "83454d8bf9d497d10379836d15e7c9fb6830444485edfba4b226fa7b01f87224",
+    "tests/__init__.py": "45870a507dc767166f9a8462031b8a059f9bf55fdb223f03d065a845a55f2c48",
+    "tests/safebox/__init__.py": "5baae021b955be96976fa9965c45e55f61f1c0ef100ab192bd424b06b71ba5ad",
+    "tests/safebox/mail/test_core_budget.py": "a54ae0aa863e0a79948fadad245937413dc6a1750cc5a5237cdce40c1e153f2e",
+    "tests/safebox/mail/__init__.py": "094f4834f63dec2e6c4c8c65041b13ade29c5c98566352a164d15bd0eb387728",
+    "src/trader_safebox/__init__.py": "cba52b487eeeb203bee42e007264858c4cff0a49145f61d886c85acf4254eb58",
+    "src/trader_safebox/mail/core_budget.py": "aa5984761d4f8db03a89b4545b8ebd01032ba7e0b23d14a37542e2ef643fe44d",
+    "src/trader_safebox/mail/__init__.py": "bf4a96d5b9059be682a689b6f7a8b74b2b4288083f1aad63bce3f34c68b5f79b"
+  },
+  "root_scope_sha256": "817967e1a1508f4a8438f7346f5d3b49d5e02a7dd5c5aba68d08d7d8ed4f2389",
+  "contract": "Core+sictl share10/hour100/day; normal70max preserves30urgentreserve,urgentcanborrowunusednormal. Urgent(template,condition)6h acrossactors. Rolling(now-window,now],0/maxu64/invalidfuturefactrefusal. PuredecisionALLOWhasnosend/reservation/READY/templateauthority.",
+  "runtime": [
+    {
+      "run": "run0003",
+      "machine": "x86_64",
+      "leg": "A",
+      "cases": 53,
+      "receipt_sha256": "15f04944537c499c71520a91f5c768a3a024eef9c73b5f6ce6c68f9877f0de67"
+    },
+    {
+      "run": "run0003",
+      "machine": "x86_64",
+      "leg": "B",
+      "cases": 53,
+      "receipt_sha256": "15f04944537c499c71520a91f5c768a3a024eef9c73b5f6ce6c68f9877f0de67"
+    },
+    {
+      "run": "run0004",
+      "machine": "aarch64",
+      "leg": "A",
+      "cases": 53,
+      "receipt_sha256": "20da81ef4184aed0ab31ae42bbe1978e50459b8471a902b4f2ef672bf4b47cbf"
+    },
+    {
+      "run": "run0004",
+      "machine": "aarch64",
+      "leg": "B",
+      "cases": 53,
+      "receipt_sha256": "20da81ef4184aed0ab31ae42bbe1978e50459b8471a902b4f2ef672bf4b47cbf"
+    },
+    {
+      "run": "run0005",
+      "machine": "x86_64",
+      "leg": "A",
+      "cases": 2,
+      "receipt_sha256": "1fa886369ee981ef5e12345502b2b841aafb3a37bb03dc9347a1d5654bc1733d"
+    },
+    {
+      "run": "run0005",
+      "machine": "x86_64",
+      "leg": "B",
+      "cases": 2,
+      "receipt_sha256": "1fa886369ee981ef5e12345502b2b841aafb3a37bb03dc9347a1d5654bc1733d"
+    },
+    {
+      "run": "run0006",
+      "machine": "aarch64",
+      "leg": "A",
+      "cases": 2,
+      "receipt_sha256": "495dd1a67f4ea911c091db416b81cc44e882d51a7522042ffcfa928e4645b30b"
+    },
+    {
+      "run": "run0006",
+      "machine": "aarch64",
+      "leg": "B",
+      "cases": 2,
+      "receipt_sha256": "495dd1a67f4ea911c091db416b81cc44e882d51a7522042ffcfa928e4645b30b"
+    }
+  ],
+  "unique_each_arch_leg": 55,
+  "no_full55_run_claim": "53case epoch+2 appendedcontrols finalepoch; allother testmoduleAST/source7exact, all4 unions disjoint55. No old53 rerun. Fresh finalfile strictstatics3all0.",
+  "AST_proof_sha256": "b2aeb4925f5843f39e7cad8cb080c4c04dd0d6e6d7a5e49488e9a17c79525bdc",
+  "statics_final": "runs/run0005/receipt.json",
+  "mutations": {
+    "path": "mutation-run0001/receipt.json",
+    "sha256": "f57a2752afab0bd9811c52b8308552242a6e6de06fb8f206da8de95d41ac2236",
+    "baseline8_pass": true,
+    "functional_failures8": [
+      "M01-hour-cap",
+      "M02-day-cap",
+      "M03-urgent-reserve",
+      "M04-condition-pair",
+      "M05-template-pair",
+      "M06-hour-boundary",
+      "M07-future-history",
+      "M08-expired-metadata"
+    ],
+    "final_test55_and_source8_exact": true
+  },
+  "history": "Initial statics run0001 RED24ruff+2mypy; format/nativekwonlyfactconstruction/namedconstant/oracleannotation placement fixes,run0002 RED2mypy ignorelocation. Preserved allraw snapshots. Source aa598 unchanged throughout runtime53/new2 andmutation8; no budget/limit/assertion weakened.",
+  "limits": "Cacheonly newpolicyprimitive. No actualsource/docs/memory/grants/MANIFEST/SI7/queue/SMTP/network/mail/account/senderidentity/clock/atomicreservation/batch24/own150/RouterOS48/sanitizer/template/delivery/outageheartbeat completion. IDsopaque native text,not futurefullschema. Trusted per-mailboxhistory/classification/UTC/transaction supplied by futureowner, neverderivedhere. No arbitrarysameprocess privategraph isolation promise.",
+  "evidence_pins": {
+    "build_packet_root.py": {
+      "sha256": "765723991f6e763194b4e1aaa2f584fc5479208ea4ff875e448ee50bb9d6d58a",
+      "bytes": 6736
+    },
+    "initial-source-before-statics/pyproject.toml": {
+      "sha256": "83454d8bf9d497d10379836d15e7c9fb6830444485edfba4b226fa7b01f87224",
+      "bytes": 29079
+    },
+    "initial-source-before-statics/src/trader_safebox/__init__.py": {
+      "sha256": "cba52b487eeeb203bee42e007264858c4cff0a49145f61d886c85acf4254eb58",
+      "bytes": 1638
+    },
+    "initial-source-before-statics/src/trader_safebox/mail/__init__.py": {
+      "sha256": "bf4a96d5b9059be682a689b6f7a8b74b2b4288083f1aad63bce3f34c68b5f79b",
+      "bytes": 75
+    },
+    "initial-source-before-statics/src/trader_safebox/mail/core_budget.py": {
+      "sha256": "8955646b7ddd7742522d197cfa1beea8db641224e84e5d89e0b389fded6bb5d8",
+      "bytes": 4470
+    },
+    "initial-source-before-statics/tests/__init__.py": {
+      "sha256": "45870a507dc767166f9a8462031b8a059f9bf55fdb223f03d065a845a55f2c48",
+      "bytes": 39
+    },
+    "initial-source-before-statics/tests/safebox/__init__.py": {
+      "sha256": "5baae021b955be96976fa9965c45e55f61f1c0ef100ab192bd424b06b71ba5ad",
+      "bytes": 857
+    },
+    "initial-source-before-statics/tests/safebox/mail/__init__.py": {
+      "sha256": "8d80829a513162b9fbaf19b871c510c3f6a73406e15fafbdd1fee62f1a06bda3",
+      "bytes": 42
+    },
+    "initial-source-before-statics/tests/safebox/mail/test_core_budget.py": {
+      "sha256": "67288f8c4241d5b81ea6e3ff2ac117d263f18c5c5e1aa83bd53fab54e04cea2d",
+      "bytes": 6285
+    },
+    "mutation-run0001/BASELINE.stderr.txt": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    "mutation-run0001/BASELINE.stdout.txt": {
+      "sha256": "94854b794379c0837c0d7e734f48ad17bdee100e2fa97bef77d2eece03b103dd",
+      "bytes": 254
+    },
+    "mutation-run0001/M01-hour-cap.stderr.txt": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    "mutation-run0001/M01-hour-cap.stdout.txt": {
+      "sha256": "dfb3490e10ac4916ccc636ff6e3d8b8456143157de71b0a21a650f651f564ccb",
+      "bytes": 1598
+    },
+    "mutation-run0001/M02-day-cap.stderr.txt": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    "mutation-run0001/M02-day-cap.stdout.txt": {
+      "sha256": "72a39d7245f09a74a5e9283e14108ad1e00e001bfd5aee557ca722d252bf5c5f",
+      "bytes": 1474
+    },
+    "mutation-run0001/M03-urgent-reserve.stderr.txt": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    "mutation-run0001/M03-urgent-reserve.stdout.txt": {
+      "sha256": "cbc1359d6cc8e771628d76be3235e783c3024ac0c46c3373986ffa25915c1492",
+      "bytes": 1804
+    },
+    "mutation-run0001/M04-condition-pair.stderr.txt": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    "mutation-run0001/M04-condition-pair.stdout.txt": {
+      "sha256": "184d25ffcd26f0d07498e18240474afeb6469f687795f8fcbaedf8762c05b03a",
+      "bytes": 1552
+    },
+    "mutation-run0001/M05-template-pair.stderr.txt": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    "mutation-run0001/M05-template-pair.stdout.txt": {
+      "sha256": "6bf8d11716f4ac7e7870e3ebca1a0f84039ec5393308efb25698821f7df5b717",
+      "bytes": 1549
+    },
+    "mutation-run0001/M06-hour-boundary.stderr.txt": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    "mutation-run0001/M06-hour-boundary.stdout.txt": {
+      "sha256": "8fe07ba390b730834fc85cbe4d1c6ef08c0c122615a1e41bee4412ed0c7a4f55",
+      "bytes": 1422
+    },
+    "mutation-run0001/M07-future-history.stderr.txt": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    "mutation-run0001/M07-future-history.stdout.txt": {
+      "sha256": "9b588cd6b34070e775fc3bda0f8adcda4ccc0360ee6b0f644e06ccb2c8d33d07",
+      "bytes": 1189
+    },
+    "mutation-run0001/M08-expired-metadata.stderr.txt": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    "mutation-run0001/M08-expired-metadata.stdout.txt": {
+      "sha256": "3c7e114d9ceb6bd3c4b217663db8f0a2fc6f90e8ab3bf1c8760b4e71271b3fe7",
+      "bytes": 1070
+    },
+    "mutation-run0001/pins.json": {
+      "sha256": "11ea7f69af2cf67ab69c42f2c98fc76e02516d6dd21a8fc8e16ad07dc541f861",
+      "bytes": 832
+    },
+    "mutation-run0001/plan.json": {
+      "sha256": "d45cc94bf43f51e256f388990927210abe51d0da3a118a3beaf3501121a44bfb",
+      "bytes": 2681
+    },
+    "mutation-run0001/pytest.ini": {
+      "sha256": "1dac468dd93a169701c454eceadb34c9ebe60cdb8afa67a28ea85f0f0dfa5bba",
+      "bytes": 36
+    },
+    "mutation-run0001/receipt.json": {
+      "sha256": "f57a2752afab0bd9811c52b8308552242a6e6de06fb8f206da8de95d41ac2236",
+      "bytes": 25343
+    },
+    "mutation-run0001/run_mutations_inner.py": {
+      "sha256": "bf817e9dafc5fefded9c21c475a1ede7edb0ca0657999faf53a6ab6f85975113",
+      "bytes": 3535
+    },
+    "mutation-run0001/source/pyproject.toml": {
+      "sha256": "83454d8bf9d497d10379836d15e7c9fb6830444485edfba4b226fa7b01f87224",
+      "bytes": 29079
+    },
+    "mutation-run0001/source/src/trader_safebox/__init__.py": {
+      "sha256": "cba52b487eeeb203bee42e007264858c4cff0a49145f61d886c85acf4254eb58",
+      "bytes": 1638
+    },
+    "mutation-run0001/source/src/trader_safebox/mail/__init__.py": {
+      "sha256": "bf4a96d5b9059be682a689b6f7a8b74b2b4288083f1aad63bce3f34c68b5f79b",
+      "bytes": 75
+    },
+    "mutation-run0001/source/src/trader_safebox/mail/core_budget.py": {
+      "sha256": "aa5984761d4f8db03a89b4545b8ebd01032ba7e0b23d14a37542e2ef643fe44d",
+      "bytes": 4644
+    },
+    "mutation-run0001/source/tests/__init__.py": {
+      "sha256": "45870a507dc767166f9a8462031b8a059f9bf55fdb223f03d065a845a55f2c48",
+      "bytes": 39
+    },
+    "mutation-run0001/source/tests/safebox/__init__.py": {
+      "sha256": "5baae021b955be96976fa9965c45e55f61f1c0ef100ab192bd424b06b71ba5ad",
+      "bytes": 857
+    },
+    "mutation-run0001/source/tests/safebox/mail/__init__.py": {
+      "sha256": "094f4834f63dec2e6c4c8c65041b13ade29c5c98566352a164d15bd0eb387728",
+      "bytes": 41
+    },
+    "mutation-run0001/source/tests/safebox/mail/test_core_budget.py": {
+      "sha256": "a54ae0aa863e0a79948fadad245937413dc6a1750cc5a5237cdce40c1e153f2e",
+      "bytes": 8401
+    },
+    "mutation-run0001/stderr.txt": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    "mutation-run0001/stdout.txt": {
+      "sha256": "58094bc1f6064bb0021006fcd1bf69ef2a3e2aa33ce48d777df9797caf7a8e86",
+      "bytes": 20696
+    },
+    "new2-old53-entire-module-AST-proof.json": {
+      "sha256": "b2aeb4925f5843f39e7cad8cb080c4c04dd0d6e6d7a5e49488e9a17c79525bdc",
+      "bytes": 629
+    },
+    "peer-business-review-r11-01a16039-v1.json": {
+      "sha256": "5066b788d17d48b1c8b8a8162c13a05c1a778ddeeebda03baae7a4b86e4ad695",
+      "bytes": 2906
+    },
+    "prepare_mutations_root.py": {
+      "sha256": "7ff246097d9bd97b7fc72b2096d06800a18166da020962841eebf924cb9cfd94",
+      "bytes": 3131
+    },
+    "prepare_new_controls.py": {
+      "sha256": "48f8f3b60432579f02e3e220315f565cf72b16d49bbbc5cb3b94e0b5f0e4cf1d",
+      "bytes": 2036
+    },
+    "prepare_root.py": {
+      "sha256": "338f1674c98e3cebcc7cdc70da38163ef252c8ccff3aa17b23622f4bd6f45be4",
+      "bytes": 3906
+    },
+    "pytest.ini": {
+      "sha256": "1dac468dd93a169701c454eceadb34c9ebe60cdb8afa67a28ea85f0f0dfa5bba",
+      "bytes": 36
+    },
+    "repair_initial_statics_root.py": {
+      "sha256": "1b28a0376da42fd6e3f7a0790499d43c3f263f86e561e8b8be45b2a2b3b56308",
+      "bytes": 1815
+    },
+    "root-scope.json": {
+      "sha256": "817967e1a1508f4a8438f7346f5d3b49d5e02a7dd5c5aba68d08d7d8ed4f2389",
+      "bytes": 2112
+    },
+    "run_inner.py": {
+      "sha256": "1dc405b8a395aa0de4b248578ce5b9a2023abab8c99f42e6a02316681e166688",
+      "bytes": 4281
+    },
+    "run_inner_new_controls.py": {
+      "sha256": "0ab1595740f2f56987a1dafc37a1da4b1046e986aa416237023840e83b8c2960",
+      "bytes": 4439
+    },
+    "run_linux.py": {
+      "sha256": "bd347bbcd89e7e3aa8fddf0a53572ee3fbcd003106b5c29214724a003c5c7e05",
+      "bytes": 3673
+    },
+    "run_mutations_inner.py": {
+      "sha256": "bf817e9dafc5fefded9c21c475a1ede7edb0ca0657999faf53a6ab6f85975113",
+      "bytes": 3535
+    },
+    "run_mutations_root.py": {
+      "sha256": "6e555f4aca502996323994d28d8965c3c610842040676f6dadd97c97057b0451",
+      "bytes": 4945
+    },
+    "run_new_controls.py": {
+      "sha256": "4cb6d6f310d225015f389b312e97fe717f9ddab4ea710260ebd8aeeb6c719ed5",
+      "bytes": 3686
+    },
+    "runs/run0001/pins.json": {
+      "sha256": "cb7f621c97937845e2240e108b0528cbdfa210e82d81084f11ab2e3ebf0e2cc4",
+      "bytes": 832
+    },
+    "runs/run0001/pytest.ini": {
+      "sha256": "1dac468dd93a169701c454eceadb34c9ebe60cdb8afa67a28ea85f0f0dfa5bba",
+      "bytes": 36
+    },
+    "runs/run0001/receipt.json": {
+      "sha256": "2f2fd588a6e4c8dee383e1c6ff0dc181aa60adcfe83d6455fb08cfd6569fa71c",
+      "bytes": 18744
+    },
+    "runs/run0001/run_inner.py": {
+      "sha256": "711bd69dee99bc00de8706d76a0a925b8a268196b271b6c212b6edb4bf3c3b7d",
+      "bytes": 4354
+    },
+    "runs/run0001/source/pyproject.toml": {
+      "sha256": "83454d8bf9d497d10379836d15e7c9fb6830444485edfba4b226fa7b01f87224",
+      "bytes": 29079
+    },
+    "runs/run0001/source/src/trader_safebox/__init__.py": {
+      "sha256": "cba52b487eeeb203bee42e007264858c4cff0a49145f61d886c85acf4254eb58",
+      "bytes": 1638
+    },
+    "runs/run0001/source/src/trader_safebox/mail/__init__.py": {
+      "sha256": "bf4a96d5b9059be682a689b6f7a8b74b2b4288083f1aad63bce3f34c68b5f79b",
+      "bytes": 75
+    },
+    "runs/run0001/source/src/trader_safebox/mail/core_budget.py": {
+      "sha256": "769a7acc3f69f2fd8331493a567c4b8f9f6c230bbf99b197afc6b4344f939097",
+      "bytes": 4464
+    },
+    "runs/run0001/source/tests/__init__.py": {
+      "sha256": "45870a507dc767166f9a8462031b8a059f9bf55fdb223f03d065a845a55f2c48",
+      "bytes": 39
+    },
+    "runs/run0001/source/tests/safebox/__init__.py": {
+      "sha256": "5baae021b955be96976fa9965c45e55f61f1c0ef100ab192bd424b06b71ba5ad",
+      "bytes": 857
+    },
+    "runs/run0001/source/tests/safebox/mail/__init__.py": {
+      "sha256": "094f4834f63dec2e6c4c8c65041b13ade29c5c98566352a164d15bd0eb387728",
+      "bytes": 41
+    },
+    "runs/run0001/source/tests/safebox/mail/test_core_budget.py": {
+      "sha256": "c551a0469e6f1c3d247ef2d95100dbd66400ba37b0788e02da0165d56a2f9aa7",
+      "bytes": 6485
+    },
+    "runs/run0001/statics.stderr.txt": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    "runs/run0001/statics.stdout.txt": {
+      "sha256": "38364c0128eac16d982395f6371b5751920cdec3d6373d119afa52e6386ad298",
+      "bytes": 14197
+    },
+    "runs/run0002/pins.json": {
+      "sha256": "70b12bfceacc2db25ac1cde6ef96c4236a3bc9e2f47fb149e53b1e494f296e23",
+      "bytes": 832
+    },
+    "runs/run0002/pytest.ini": {
+      "sha256": "1dac468dd93a169701c454eceadb34c9ebe60cdb8afa67a28ea85f0f0dfa5bba",
+      "bytes": 36
+    },
+    "runs/run0002/receipt.json": {
+      "sha256": "5d7e1eac521d1fe52937306bc235d54a2c99ba55b0c20ed36ac2f27d0eb24141",
+      "bytes": 6518
+    },
+    "runs/run0002/run_inner.py": {
+      "sha256": "711bd69dee99bc00de8706d76a0a925b8a268196b271b6c212b6edb4bf3c3b7d",
+      "bytes": 4354
+    },
+    "runs/run0002/source/pyproject.toml": {
+      "sha256": "83454d8bf9d497d10379836d15e7c9fb6830444485edfba4b226fa7b01f87224",
+      "bytes": 29079
+    },
+    "runs/run0002/source/src/trader_safebox/__init__.py": {
+      "sha256": "cba52b487eeeb203bee42e007264858c4cff0a49145f61d886c85acf4254eb58",
+      "bytes": 1638
+    },
+    "runs/run0002/source/src/trader_safebox/mail/__init__.py": {
+      "sha256": "bf4a96d5b9059be682a689b6f7a8b74b2b4288083f1aad63bce3f34c68b5f79b",
+      "bytes": 75
+    },
+    "runs/run0002/source/src/trader_safebox/mail/core_budget.py": {
+      "sha256": "aa5984761d4f8db03a89b4545b8ebd01032ba7e0b23d14a37542e2ef643fe44d",
+      "bytes": 4644
+    },
+    "runs/run0002/source/tests/__init__.py": {
+      "sha256": "45870a507dc767166f9a8462031b8a059f9bf55fdb223f03d065a845a55f2c48",
+      "bytes": 39
+    },
+    "runs/run0002/source/tests/safebox/__init__.py": {
+      "sha256": "5baae021b955be96976fa9965c45e55f61f1c0ef100ab192bd424b06b71ba5ad",
+      "bytes": 857
+    },
+    "runs/run0002/source/tests/safebox/mail/__init__.py": {
+      "sha256": "094f4834f63dec2e6c4c8c65041b13ade29c5c98566352a164d15bd0eb387728",
+      "bytes": 41
+    },
+    "runs/run0002/source/tests/safebox/mail/test_core_budget.py": {
+      "sha256": "75edb09465febb0beccf163afe049a0a0105bcdaa0182abfeb5e5c2a0ed08622",
+      "bytes": 7688
+    },
+    "runs/run0002/statics.stderr.txt": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    "runs/run0002/statics.stdout.txt": {
+      "sha256": "911f44483b69c34bbddbd0d1c9d3ad67c3bd20fbe4b300b7cc02afc75c08fa63",
+      "bytes": 1971
+    },
+    "runs/run0003/pins.json": {
+      "sha256": "987098a487c652ec3ace2b2094d35a255465725f93b70a76c87f7b03302bbf82",
+      "bytes": 832
+    },
+    "runs/run0003/pytest-A.stderr.txt": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    "runs/run0003/pytest-A.stdout.txt": {
+      "sha256": "f084ea06fac0d0e6e600b0bdcfdf7bb6c8d2ac4a325614c0f9cd133872e9c7f8",
+      "bytes": 5866
+    },
+    "runs/run0003/pytest-B.stderr.txt": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    "runs/run0003/pytest-B.stdout.txt": {
+      "sha256": "bfffdd82e9bc3e815a3d5092b022cb2ad3a14686f3299d62bee5b3f139620246",
+      "bytes": 5866
+    },
+    "runs/run0003/pytest.ini": {
+      "sha256": "1dac468dd93a169701c454eceadb34c9ebe60cdb8afa67a28ea85f0f0dfa5bba",
+      "bytes": 36
+    },
+    "runs/run0003/receipt.json": {
+      "sha256": "15f04944537c499c71520a91f5c768a3a024eef9c73b5f6ce6c68f9877f0de67",
+      "bytes": 21214
+    },
+    "runs/run0003/run_inner.py": {
+      "sha256": "711bd69dee99bc00de8706d76a0a925b8a268196b271b6c212b6edb4bf3c3b7d",
+      "bytes": 4354
+    },
+    "runs/run0003/source/pyproject.toml": {
+      "sha256": "83454d8bf9d497d10379836d15e7c9fb6830444485edfba4b226fa7b01f87224",
+      "bytes": 29079
+    },
+    "runs/run0003/source/src/trader_safebox/__init__.py": {
+      "sha256": "cba52b487eeeb203bee42e007264858c4cff0a49145f61d886c85acf4254eb58",
+      "bytes": 1638
+    },
+    "runs/run0003/source/src/trader_safebox/mail/__init__.py": {
+      "sha256": "bf4a96d5b9059be682a689b6f7a8b74b2b4288083f1aad63bce3f34c68b5f79b",
+      "bytes": 75
+    },
+    "runs/run0003/source/src/trader_safebox/mail/core_budget.py": {
+      "sha256": "aa5984761d4f8db03a89b4545b8ebd01032ba7e0b23d14a37542e2ef643fe44d",
+      "bytes": 4644
+    },
+    "runs/run0003/source/tests/__init__.py": {
+      "sha256": "45870a507dc767166f9a8462031b8a059f9bf55fdb223f03d065a845a55f2c48",
+      "bytes": 39
+    },
+    "runs/run0003/source/tests/safebox/__init__.py": {
+      "sha256": "5baae021b955be96976fa9965c45e55f61f1c0ef100ab192bd424b06b71ba5ad",
+      "bytes": 857
+    },
+    "runs/run0003/source/tests/safebox/mail/__init__.py": {
+      "sha256": "094f4834f63dec2e6c4c8c65041b13ade29c5c98566352a164d15bd0eb387728",
+      "bytes": 41
+    },
+    "runs/run0003/source/tests/safebox/mail/test_core_budget.py": {
+      "sha256": "8198c898ead61f0f3dca30e45f9f2afff4cb071b59573475ea97a76b6b0b2561",
+      "bytes": 7721
+    },
+    "runs/run0003/statics.stderr.txt": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    "runs/run0003/statics.stdout.txt": {
+      "sha256": "06c16e45509bcd497cb9e63d30718455f9dfde70ecbf7168103d9738e5e03cbd",
+      "bytes": 1703
+    },
+    "runs/run0004/pins.json": {
+      "sha256": "987098a487c652ec3ace2b2094d35a255465725f93b70a76c87f7b03302bbf82",
+      "bytes": 832
+    },
+    "runs/run0004/pytest-A.stderr.txt": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    "runs/run0004/pytest-A.stdout.txt": {
+      "sha256": "d1622dd6f581fee14cc5dbce54ad5437dd973ad94e7e4ed6d5f734c78436e9fc",
+      "bytes": 5867
+    },
+    "runs/run0004/pytest-B.stderr.txt": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    "runs/run0004/pytest-B.stdout.txt": {
+      "sha256": "b72c1e0eb9e8ebe359292e82a4d4df4d4cac7ba9a971e38dd75d729d906bb72f",
+      "bytes": 5867
+    },
+    "runs/run0004/pytest.ini": {
+      "sha256": "1dac468dd93a169701c454eceadb34c9ebe60cdb8afa67a28ea85f0f0dfa5bba",
+      "bytes": 36
+    },
+    "runs/run0004/receipt.json": {
+      "sha256": "20da81ef4184aed0ab31ae42bbe1978e50459b8471a902b4f2ef672bf4b47cbf",
+      "bytes": 17166
+    },
+    "runs/run0004/run_inner.py": {
+      "sha256": "1fb650ed2f084107092ea508b23dd8b1f095d40ab54bc1811ec93c36401eea9c",
+      "bytes": 4355
+    },
+    "runs/run0004/source/pyproject.toml": {
+      "sha256": "83454d8bf9d497d10379836d15e7c9fb6830444485edfba4b226fa7b01f87224",
+      "bytes": 29079
+    },
+    "runs/run0004/source/src/trader_safebox/__init__.py": {
+      "sha256": "cba52b487eeeb203bee42e007264858c4cff0a49145f61d886c85acf4254eb58",
+      "bytes": 1638
+    },
+    "runs/run0004/source/src/trader_safebox/mail/__init__.py": {
+      "sha256": "bf4a96d5b9059be682a689b6f7a8b74b2b4288083f1aad63bce3f34c68b5f79b",
+      "bytes": 75
+    },
+    "runs/run0004/source/src/trader_safebox/mail/core_budget.py": {
+      "sha256": "aa5984761d4f8db03a89b4545b8ebd01032ba7e0b23d14a37542e2ef643fe44d",
+      "bytes": 4644
+    },
+    "runs/run0004/source/tests/__init__.py": {
+      "sha256": "45870a507dc767166f9a8462031b8a059f9bf55fdb223f03d065a845a55f2c48",
+      "bytes": 39
+    },
+    "runs/run0004/source/tests/safebox/__init__.py": {
+      "sha256": "5baae021b955be96976fa9965c45e55f61f1c0ef100ab192bd424b06b71ba5ad",
+      "bytes": 857
+    },
+    "runs/run0004/source/tests/safebox/mail/__init__.py": {
+      "sha256": "094f4834f63dec2e6c4c8c65041b13ade29c5c98566352a164d15bd0eb387728",
+      "bytes": 41
+    },
+    "runs/run0004/source/tests/safebox/mail/test_core_budget.py": {
+      "sha256": "8198c898ead61f0f3dca30e45f9f2afff4cb071b59573475ea97a76b6b0b2561",
+      "bytes": 7721
+    },
+    "runs/run0005/pins.json": {
+      "sha256": "11ea7f69af2cf67ab69c42f2c98fc76e02516d6dd21a8fc8e16ad07dc541f861",
+      "bytes": 832
+    },
+    "runs/run0005/pytest-A.stderr.txt": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    "runs/run0005/pytest-A.stdout.txt": {
+      "sha256": "17c462bbb672cb7d576eab4bd56b0982d90fcf5b065d57e132f58f3ebaea173e",
+      "bytes": 2215
+    },
+    "runs/run0005/pytest-B.stderr.txt": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    "runs/run0005/pytest-B.stdout.txt": {
+      "sha256": "4e689892652b1397d8839652178b58f0ada90c221eae2a610b5fb039ab4f0041",
+      "bytes": 2215
+    },
+    "runs/run0005/pytest.ini": {
+      "sha256": "1dac468dd93a169701c454eceadb34c9ebe60cdb8afa67a28ea85f0f0dfa5bba",
+      "bytes": 36
+    },
+    "runs/run0005/receipt.json": {
+      "sha256": "1fa886369ee981ef5e12345502b2b841aafb3a37bb03dc9347a1d5654bc1733d",
+      "bytes": 12791
+    },
+    "runs/run0005/run_inner.py": {
+      "sha256": "92f5f32f5c2de842372ce6457845183edde894b13a1d72835a404cff9aac4b38",
+      "bytes": 4512
+    },
+    "runs/run0005/source/pyproject.toml": {
+      "sha256": "83454d8bf9d497d10379836d15e7c9fb6830444485edfba4b226fa7b01f87224",
+      "bytes": 29079
+    },
+    "runs/run0005/source/src/trader_safebox/__init__.py": {
+      "sha256": "cba52b487eeeb203bee42e007264858c4cff0a49145f61d886c85acf4254eb58",
+      "bytes": 1638
+    },
+    "runs/run0005/source/src/trader_safebox/mail/__init__.py": {
+      "sha256": "bf4a96d5b9059be682a689b6f7a8b74b2b4288083f1aad63bce3f34c68b5f79b",
+      "bytes": 75
+    },
+    "runs/run0005/source/src/trader_safebox/mail/core_budget.py": {
+      "sha256": "aa5984761d4f8db03a89b4545b8ebd01032ba7e0b23d14a37542e2ef643fe44d",
+      "bytes": 4644
+    },
+    "runs/run0005/source/tests/__init__.py": {
+      "sha256": "45870a507dc767166f9a8462031b8a059f9bf55fdb223f03d065a845a55f2c48",
+      "bytes": 39
+    },
+    "runs/run0005/source/tests/safebox/__init__.py": {
+      "sha256": "5baae021b955be96976fa9965c45e55f61f1c0ef100ab192bd424b06b71ba5ad",
+      "bytes": 857
+    },
+    "runs/run0005/source/tests/safebox/mail/__init__.py": {
+      "sha256": "094f4834f63dec2e6c4c8c65041b13ade29c5c98566352a164d15bd0eb387728",
+      "bytes": 41
+    },
+    "runs/run0005/source/tests/safebox/mail/test_core_budget.py": {
+      "sha256": "a54ae0aa863e0a79948fadad245937413dc6a1750cc5a5237cdce40c1e153f2e",
+      "bytes": 8401
+    },
+    "runs/run0005/statics.stderr.txt": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    "runs/run0005/statics.stdout.txt": {
+      "sha256": "3c6b10bbf3112e102f2dbfa458bcb82adde34c253ba140b771b071677aa273f4",
+      "bytes": 1703
+    },
+    "runs/run0006/pins.json": {
+      "sha256": "11ea7f69af2cf67ab69c42f2c98fc76e02516d6dd21a8fc8e16ad07dc541f861",
+      "bytes": 832
+    },
+    "runs/run0006/pytest-A.stderr.txt": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    "runs/run0006/pytest-A.stdout.txt": {
+      "sha256": "059ad37d69bde2056848862324e07c03a3c09a5e7f476dbb1bfc969906324a89",
+      "bytes": 2216
+    },
+    "runs/run0006/pytest-B.stderr.txt": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    "runs/run0006/pytest-B.stdout.txt": {
+      "sha256": "fbb97e640c5d0e946c84a515d756b5d7ec884d405eaf9da70da8a42a5f68fb94",
+      "bytes": 2216
+    },
+    "runs/run0006/pytest.ini": {
+      "sha256": "1dac468dd93a169701c454eceadb34c9ebe60cdb8afa67a28ea85f0f0dfa5bba",
+      "bytes": 36
+    },
+    "runs/run0006/receipt.json": {
+      "sha256": "495dd1a67f4ea911c091db416b81cc44e882d51a7522042ffcfa928e4645b30b",
+      "bytes": 8744
+    },
+    "runs/run0006/run_inner.py": {
+      "sha256": "ef437745bebdf7e520843efa724419bb625fb13c8d3711bc4503f7d8d19c5b24",
+      "bytes": 4513
+    },
+    "runs/run0006/source/pyproject.toml": {
+      "sha256": "83454d8bf9d497d10379836d15e7c9fb6830444485edfba4b226fa7b01f87224",
+      "bytes": 29079
+    },
+    "runs/run0006/source/src/trader_safebox/__init__.py": {
+      "sha256": "cba52b487eeeb203bee42e007264858c4cff0a49145f61d886c85acf4254eb58",
+      "bytes": 1638
+    },
+    "runs/run0006/source/src/trader_safebox/mail/__init__.py": {
+      "sha256": "bf4a96d5b9059be682a689b6f7a8b74b2b4288083f1aad63bce3f34c68b5f79b",
+      "bytes": 75
+    },
+    "runs/run0006/source/src/trader_safebox/mail/core_budget.py": {
+      "sha256": "aa5984761d4f8db03a89b4545b8ebd01032ba7e0b23d14a37542e2ef643fe44d",
+      "bytes": 4644
+    },
+    "runs/run0006/source/tests/__init__.py": {
+      "sha256": "45870a507dc767166f9a8462031b8a059f9bf55fdb223f03d065a845a55f2c48",
+      "bytes": 39
+    },
+    "runs/run0006/source/tests/safebox/__init__.py": {
+      "sha256": "5baae021b955be96976fa9965c45e55f61f1c0ef100ab192bd424b06b71ba5ad",
+      "bytes": 857
+    },
+    "runs/run0006/source/tests/safebox/mail/__init__.py": {
+      "sha256": "094f4834f63dec2e6c4c8c65041b13ade29c5c98566352a164d15bd0eb387728",
+      "bytes": 41
+    },
+    "runs/run0006/source/tests/safebox/mail/test_core_budget.py": {
+      "sha256": "a54ae0aa863e0a79948fadad245937413dc6a1750cc5a5237cdce40c1e153f2e",
+      "bytes": 8401
+    },
+    "source/pyproject.toml": {
+      "sha256": "83454d8bf9d497d10379836d15e7c9fb6830444485edfba4b226fa7b01f87224",
+      "bytes": 29079
+    },
+    "source/src/trader_safebox/__init__.py": {
+      "sha256": "cba52b487eeeb203bee42e007264858c4cff0a49145f61d886c85acf4254eb58",
+      "bytes": 1638
+    },
+    "source/src/trader_safebox/mail/__init__.py": {
+      "sha256": "bf4a96d5b9059be682a689b6f7a8b74b2b4288083f1aad63bce3f34c68b5f79b",
+      "bytes": 75
+    },
+    "source/src/trader_safebox/mail/core_budget.py": {
+      "sha256": "aa5984761d4f8db03a89b4545b8ebd01032ba7e0b23d14a37542e2ef643fe44d",
+      "bytes": 4644
+    },
+    "source/tests/__init__.py": {
+      "sha256": "45870a507dc767166f9a8462031b8a059f9bf55fdb223f03d065a845a55f2c48",
+      "bytes": 39
+    },
+    "source/tests/safebox/__init__.py": {
+      "sha256": "5baae021b955be96976fa9965c45e55f61f1c0ef100ab192bd424b06b71ba5ad",
+      "bytes": 857
+    },
+    "source/tests/safebox/mail/__init__.py": {
+      "sha256": "094f4834f63dec2e6c4c8c65041b13ade29c5c98566352a164d15bd0eb387728",
+      "bytes": 41
+    },
+    "source/tests/safebox/mail/test_core_budget.py": {
+      "sha256": "a54ae0aa863e0a79948fadad245937413dc6a1750cc5a5237cdce40c1e153f2e",
+      "bytes": 8401
+    }
+  }
+}

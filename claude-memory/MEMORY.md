@@ -1,4 +1,4 @@
-- [AI trader desktop app](project_ai-trader-desktop.md) - SAME funding-knowledge whole GREEN24625 each dualclosed; ARM46each partial/SCOPEtimeout RED; B8NEW5 source/static review, router nothing to deploy (2026-10-22)
+- [AI trader desktop app](project_ai-trader-desktop.md) - SAME exactactual2cohort CLAIM69c/2d5f pair44f8/ad42; commit+SYNC beforecopy/focused+whole. B8testfixpaired66forecast/runtimepending, routeraway/GitSYNC0 (2026-10-22)
 
 
 

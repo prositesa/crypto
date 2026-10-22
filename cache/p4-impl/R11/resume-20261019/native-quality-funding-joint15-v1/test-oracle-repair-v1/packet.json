@@ -1,0 +1,55 @@
+{
+  "status": "CACHE_ONLY_EXACT_FIVE_DIAGNOSTIC_ORACLE_LITERALS_READY_FOR_ROOT_REVIEW",
+  "author": "/root/r11_feasibility",
+  "target": "tests/unit/binance_market/test_coin_m_funding_history.py",
+  "candidate": ".cache/p4-impl/R11/resume-20261019/native-quality-funding-joint15-v1/test-oracle-repair-v1/candidate/tests/unit/binance_market/test_coin_m_funding_history.py",
+  "candidate_sha256": "b037cacc0fea32a542ec89cd9ea838e0cf122cdf5322809c49d94c7df4edce33",
+  "preimage_sha256": "7109a7b4952a83848cc111fe9493efe2ecb1622de17692b8955cb1931e4693eb",
+  "exact_failed_cases7": [
+    "tests/unit/binance_market/test_coin_m_funding_history.py::test_oversize_body_is_refused_before_any_offered_row_access",
+    "tests/unit/binance_market/test_coin_m_funding_history.py::test_native_key_scan_precedes_lookup_hash_or_equality",
+    "tests/unit/binance_market/test_coin_m_funding_history.py::test_native_subclasses_are_refused_before_their_protocols",
+    "tests/unit/binance_market/test_coin_m_funding_history.py::test_inclusive_window_edges_and_outside_refusal[1]",
+    "tests/unit/binance_market/test_coin_m_funding_history.py::test_inclusive_window_edges_and_outside_refusal[2]",
+    "tests/unit/binance_market/test_coin_m_funding_history.py::test_requested_limit_accepts_exactly_that_many_rows[1]",
+    "tests/unit/binance_market/test_coin_m_funding_history.py::test_requested_limit_accepts_exactly_that_many_rows[1000]"
+  ],
+  "source14_unchanged_selective_pins_now": {
+    "src/trader/admin/ctl/market_source.py": "e7014c4dffbab170e8f3daad178fd9633badc8910779ec10ade43e08841771db",
+    "src/trader/marketdata/publisher.py": "c71dae3eaee5c3ab659758811c28467aa222652f0851576279f919590fab8369",
+    "src/trader/risk/market_source.py": "1efbf77070e2b1d80aacd2375ced8061f153ba3b6cb6336428628a90ee7272ef",
+    "src/trader_domain/market_source.py": "347589cf82e35a2c18e75064168a4afdb95fc3d571329e1966d0963376111c6b",
+    "tests/unit/ctl/test_native_quality_producer.py": "c353af9b16c821da7531561b9c05db3f7f805ea89fd62734fe98a198d00d711c",
+    "tests/unit/ctl/test_native_quality_operation_binding.py": "d2423ba87fa5d7b041f3ca213941b76b522a0fffb026ca3bd7eba68d35cc764f",
+    "src/trader_domain/funding_history.py": "44fc38aa3cae333aa7662d15b52f1e88d01b277aa1dfc979c54e1d44bc1b045c",
+    "src/trader/adapters/binance/market_endpoints.py": "e612b9164a8121b0c7023ed0f2002371c7dddeb9a72d36664a8778c76e4c582c",
+    "src/trader/adapters/binance/parse_market_rest.py": "0561c549535f73b1ce2ccd83f439fdeb68f0f404c7074f4e9737e53279a01bb2",
+    "src/trader/adapters/binance/market_client.py": "04a858eda3a8d911e10483cb6cb0a695cbbd99e9c535333f31d3684de339fb66",
+    "tests/unit/domain/test_funding_history.py": "f9c8658d4c09717c26fe5420f03025e829c1700fb06c2de06e87f80d30146550",
+    "tests/unit/binance_market/test_market_endpoints.py": "c972290b45706f0e66f45d298799c35373b14294b8ae3f730709cb4fab14ae9c",
+    "tests/unit/binance_read/test_scope_law.py": "d62509a5851efaff4d700c64fe55a5bcff9737a086feed23bc3e35ac4bf40a5f",
+    "tests/unit/binance_market/test_market_client.py": "a932a9121366a754b290027c25686d3dbf0c6cfc20ad17c6a2684c6cf4a6f3ac"
+  },
+  "raw_RED_pins": {
+    ".cache/linux-gate/R11-FUNDING-HISTORY-FOCUSED/run-0001/pytest-B.log": "232ca70e09e8ef62042a855457d45f08151308080ced59dacf805d491a890ef8",
+    ".cache/p4-impl/R11/resume-20261019/native-quality-funding-joint15-v1/funding-focused-independent-completed-audit-linux-01a16039-v1.json": "9bfe670161b73992e601d5bf2490d9d0faea59403170cf0a562f921fa42039b5"
+  },
+  "sanitizer_and_parser_pins": {
+    "src/trader/adapters/binance/parsing.py": "cca7814bf41bc11c8cb6a48ad297249f7220309712bcb1b538f960d5e80003c1",
+    "src/trader/adapters/binance/parse_market_rest.py": "0561c549535f73b1ce2ccd83f439fdeb68f0f404c7074f4e9737e53279a01bb2"
+  },
+  "evidence": {
+    "exact-seven-failed-node-selectors.json": "3067b2614769faa966776482898a2141bd10705b83442fa29f433e5e868383dd",
+    "exact-seven-failed-node-selectors.txt": "dc3ac5cf714665cdbb38473c08a8b77604cc5bbd0dc6d3ff8085beffbe0e0d8a",
+    "five-match-literals.diff": "8feff447a966fb0c7fb1206cc849ef13a40d7c18242af1423513b19dff9b9aa1",
+    "inverse-ast-and-byte-proof.json": "cfba8fb1bf0c013a2a3521c127dc530cbf0f89c889f8eaa59808abf4065c374f",
+    "original-test.py": "7109a7b4952a83848cc111fe9493efe2ecb1622de17692b8955cb1931e4693eb",
+    "candidate/tests/unit/binance_market/test_coin_m_funding_history.py": "b037cacc0fea32a542ec89cd9ea838e0cf122cdf5322809c49d94c7df4edce33"
+  },
+  "functional_tests_or_tools_run": false,
+  "actual_write": false,
+  "RED_reclassified": false,
+  "whole_or_component_acceptance": false,
+  "helper_sha256": "b7e14b99b672312f2ea486a20ea22e6b2068ada0800f8e8f55188676cb6975bb",
+  "next": "Root reviews cache candidate/proof; publishes exact test-only claim before actual write, statics for changed test and only failed7 meaningful rerun. Original442 passed untouched; no duplicate original native172 or funding449 suite is credited here."
+}

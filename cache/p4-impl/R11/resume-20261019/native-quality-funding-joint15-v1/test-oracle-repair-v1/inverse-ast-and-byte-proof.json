@@ -1,0 +1,66 @@
+{
+  "status": "EXACT_FIVE_MATCH_CONSTANTS_ONLY_INVERSE_WHOLE_AST_AND_BYTES",
+  "original_sha256": "7109a7b4952a83848cc111fe9493efe2ecb1622de17692b8955cb1931e4693eb",
+  "candidate_sha256": "b037cacc0fea32a542ec89cd9ea838e0cf122cdf5322809c49d94c7df4edce33",
+  "changes": [
+    {
+      "function": "test_oversize_body_is_refused_before_any_offered_row_access",
+      "line": 191,
+      "old": "exceeds requested limit",
+      "new": "^funding_history:response\\?exceeds\\?requested\\?limit$"
+    },
+    {
+      "function": "test_native_key_scan_precedes_lookup_hash_or_equality",
+      "line": 210,
+      "old": "native text keys",
+      "new": "^funding_history\\.row:expected\\?native\\?text\\?keys$"
+    },
+    {
+      "function": "test_native_subclasses_are_refused_before_their_protocols",
+      "line": 271,
+      "old": "native text keys",
+      "new": "^funding_history\\.row:expected\\?native\\?text\\?keys$"
+    },
+    {
+      "function": "test_inclusive_window_edges_and_outside_refusal",
+      "line": 288,
+      "old": "differ from request",
+      "new": "^funding_history:rows\\?differ\\?from\\?request$"
+    },
+    {
+      "function": "test_requested_limit_accepts_exactly_that_many_rows",
+      "line": 297,
+      "old": "exceeds requested limit",
+      "new": "^funding_history:response\\?exceeds\\?requested\\?limit$"
+    }
+  ],
+  "inverse_whole_module_AST_exact": true,
+  "reverse_only_five_replacements_recovers_original_bytes_exact": true,
+  "all_assertions_and_decorators_and_parameter_cases_exact": true,
+  "original_assertions": 76,
+  "top_level_test_families_unchanged": 25,
+  "sanitizer_original_file_sha256": "cca7814bf41bc11c8cb6a48ad297249f7220309712bcb1b538f960d5e80003c1",
+  "sanitizer_original_init_AST_sha256": "e00add110baa54a6a120ee45c3a7c411d7af00963801ca9b8db7a2616fe79bd7",
+  "original_parser_sha256": "0561c549535f73b1ce2ccd83f439fdeb68f0f404c7074f4e9737e53279a01bb2",
+  "derived_sanitized_messages_and_anchored_regexes": {
+    "exceeds requested limit": {
+      "actual_sanitized_message": "funding_history:response?exceeds?requested?limit",
+      "exact_anchored_regex": "^funding_history:response\\?exceeds\\?requested\\?limit$",
+      "literal_sites": 2,
+      "parser_raise_line": 665
+    },
+    "native text keys": {
+      "actual_sanitized_message": "funding_history.row:expected?native?text?keys",
+      "exact_anchored_regex": "^funding_history\\.row:expected\\?native\\?text\\?keys$",
+      "literal_sites": 2,
+      "parser_raise_line": 631
+    },
+    "differ from request": {
+      "actual_sanitized_message": "funding_history:rows?differ?from?request",
+      "exact_anchored_regex": "^funding_history:rows\\?differ\\?from\\?request$",
+      "literal_sites": 1,
+      "parser_raise_line": 670
+    }
+  },
+  "semantic_limit": "Only pytest.raises diagnostic matches change to exact anchored escaped messages already emitted by original sanitizer. Production refusal predicates/errors and test assertions/parameters remain exact. No execution or positive result is inferred."
+}

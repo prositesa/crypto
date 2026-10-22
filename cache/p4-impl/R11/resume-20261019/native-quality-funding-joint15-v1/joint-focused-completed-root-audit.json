@@ -1,0 +1,69 @@
+{
+  "status": "CLOSED_ROOT_AND_TWO_INDEPENDENT_FOCUSED_AUDITS_NATIVE_GREEN_FUNDING_RED",
+  "all980_SAME2_inventory981_hashonly_HEAD_origin_status_exact_before_after": true,
+  "actual15_candidates_and_11_preimages_exact": true,
+  "native_focused_pass": true,
+  "funding_focused_pass": false,
+  "observed": {
+    "native": {
+      "unique_ids": 172,
+      "passed": 172,
+      "failed": 0,
+      "errors": 0,
+      "skips": 0,
+      "deselected": 0,
+      "per_module": {
+        "tests/unit/ctl/test_native_quality_producer.py": 69,
+        "tests/unit/marketdata/test_native_quality_inputs.py": 7,
+        "tests/unit/ctl/test_native_quality_operation_binding.py": 16,
+        "tests/unit/marketdata/test_static_rules.py": 77,
+        "tests/architecture/test_import_contracts.py": 1,
+        "tests/architecture/test_tripwires.py": 2
+      },
+      "failed_ids": []
+    },
+    "funding": {
+      "unique_ids": 449,
+      "passed": 442,
+      "failed": 7,
+      "errors": 0,
+      "skips": 0,
+      "deselected": 0,
+      "per_module": {
+        "tests/unit/domain/test_funding_history.py": 84,
+        "tests/unit/binance_market/test_coin_m_funding_history.py": 77,
+        "tests/unit/binance_market/test_market_endpoints.py": 81,
+        "tests/unit/binance_read/test_scope_law.py": 149,
+        "tests/unit/binance_market/test_market_client.py": 58
+      },
+      "failed_ids": [
+        "tests/unit/binance_market/test_coin_m_funding_history.py::test_oversize_body_is_refused_before_any_offered_row_access",
+        "tests/unit/binance_market/test_coin_m_funding_history.py::test_native_key_scan_precedes_lookup_hash_or_equality",
+        "tests/unit/binance_market/test_coin_m_funding_history.py::test_native_subclasses_are_refused_before_their_protocols",
+        "tests/unit/binance_market/test_coin_m_funding_history.py::test_inclusive_window_edges_and_outside_refusal[1]",
+        "tests/unit/binance_market/test_coin_m_funding_history.py::test_inclusive_window_edges_and_outside_refusal[2]",
+        "tests/unit/binance_market/test_coin_m_funding_history.py::test_requested_limit_accepts_exactly_that_many_rows[1]",
+        "tests/unit/binance_market/test_coin_m_funding_history.py::test_requested_limit_accepts_exactly_that_many_rows[1000]"
+      ]
+    }
+  },
+  "evidence_pins": {
+    ".cache\\p4-impl\\R11\\resume-20261019\\native-quality-funding-joint15-v1\\actual15-adoption-and-freeze.json": "ecee7d05ce6079970964ff168b4e1aa54fc8344887eff4955a63dec210ecfcbb",
+    ".cache\\p4-impl\\R11\\resume-20261019\\native-quality-funding-joint15-v1\\native-focused-host-result.json": "17e3ccc469f6cd9362325350c735059bb7f8b740a90c183ce250570e15edd409",
+    ".cache\\linux-gate\\R11-DOWNWARD-NATIVE-FOCUSED\\run-0001\\summary.json": "0331bb0856c62ecd1b755295b47ce07c278405cd94c496914b8bd867e65a8b0f",
+    ".cache\\linux-gate\\R11-DOWNWARD-NATIVE-FOCUSED\\run-0001\\pytest-B.log": "40e58f96fcdfc1a5a1fa1998ab2f86fa5e6dec22202ebf4e450e3e9bd070db29",
+    ".cache\\p4-impl\\R11\\resume-20261019\\native-quality-funding-joint15-v1\\native-focused-host.stdout.txt": "ae0e8d7c15f9a11a207012f25ff7a435373deb024d3a8133d62ed688061a6112",
+    ".cache\\p4-impl\\R11\\resume-20261019\\native-quality-funding-joint15-v1\\native-focused-host.stderr.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    ".cache\\p4-impl\\R11\\resume-20261019\\native-quality-funding-joint15-v1\\funding-focused-host-result.json": "ff53f62379be9d1bbce55891fafe3e21e7164b15c2b7856d97875aedb4d4237a",
+    ".cache\\linux-gate\\R11-FUNDING-HISTORY-FOCUSED\\run-0001\\summary.json": "73d03d50ce10b547f0d51b55fa35f592b65a390ca88c1930dce98b4654c5a14c",
+    ".cache\\linux-gate\\R11-FUNDING-HISTORY-FOCUSED\\run-0001\\pytest-B.log": "232ca70e09e8ef62042a855457d45f08151308080ced59dacf805d491a890ef8",
+    ".cache\\p4-impl\\R11\\resume-20261019\\native-quality-funding-joint15-v1\\funding-focused-host.stdout.txt": "ec955f95e5c760bd93dd2bad29e5f936aa6e9ddf56b1ac7d93c0de817c0e6b59",
+    ".cache\\p4-impl\\R11\\resume-20261019\\native-quality-funding-joint15-v1\\funding-focused-host.stderr.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    ".cache\\p4-impl\\R11\\resume-20261019\\native-quality-funding-joint15-v1\\native172-independent-completed-peer-r11-v1.json": "950461cdcdc0868df41ff9a1e4e2179e7fc760fafe15e186687ed931c2fb7bfd",
+    ".cache\\p4-impl\\R11\\resume-20261019\\native-quality-funding-joint15-v1\\funding-focused-independent-completed-audit-linux-01a16039-v1.json": "9bfe670161b73992e601d5bf2490d9d0faea59403170cf0a562f921fa42039b5"
+  },
+  "acceptance_eligible": false,
+  "component_or_combined_whole_acceptance": false,
+  "credit_limit": "Seven failed match contexts do not credit assertions after those contexts; source-reason diagnosis uses original ParseFailure sanitizer and reviewed parser paths, not unrecorded raw Input text. Preserve RED; only exact NEW five match literals may change under separate reviewed claim; unaffected442 can be reused by disjoint IDs plus inverse-AST proof.",
+  "freeze_closed_for_root_controlled_checkpoint_only": true
+}

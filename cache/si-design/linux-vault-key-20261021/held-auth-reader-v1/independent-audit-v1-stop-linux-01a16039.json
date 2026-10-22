@@ -1,0 +1,10 @@
+{
+  "status": "INDEPENDENT_AUDIT_HELPER_STOP_NO_CANDIDATE_FINDING",
+  "helper": "audit_source_static_independent_linux_01a16039_v1.py",
+  "helper_sha256": "d9c0b553cb84b9fcfbe272df78ade8f0ec73f17aa3f41f1ac8d34519e5d47162",
+  "exit": 1,
+  "line": 195,
+  "expression": "snapshot == stage_pins == before == after for every run",
+  "cause": "Audit assertion incorrectly required formatting receipt source-after equal pre-format immutable snapshot; two format epochs correctly carry changed formatted bytes. Check epochs still require exact before=after. No candidate source/test/static rerun or changes.",
+  "correction": "v2 validates format returned-hex sha+wholeAST for declared targets, unchanged all other bytes, and exact before/after for check runs."
+}

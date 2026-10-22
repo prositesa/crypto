@@ -1,0 +1,171 @@
+{
+  "kind": "INDEPENDENT_CACHE_HELD_AUTH_SOURCE_STATIC_COMPLETED_PEER",
+  "status": "CLEAR_SOURCE_STATIC_ONLY_NO_RUNTIME_OR_ADOPTION_CLEARANCE",
+  "reviewer": "linux_mail_review / 01a16039 / different author from r11_feasibility",
+  "packet": {
+    "path": "source-static-preparation-packet-r11-v1.json",
+    "sha256": "5539fd98c128b44a2d3383296d61272e629b55959f2b13c1e2ea9f20712de8aa"
+  },
+  "candidate2": {
+    "src/trader_safebox/vault/filevault.py": "333ecd0ca6f3ae08f86a02894ff002abfffd3a09d6131bb686f6ab1aad9f0396",
+    "tests/safebox/vault/test_held_index_auth.py": "713e401e45b9b6d432335b26f48413c2a562f76c644c9512b0599cafb437a28d"
+  },
+  "verified_evidence_pins": {
+    "count": 296,
+    "sha256": "525749c783c5a833730f6f9d9c23bd6b4a3fdd7dd727ddfbe41804181b197656"
+  },
+  "external4": {
+    "root_grant": {
+      "path": ".cache/si-design/linux-vault-key-20261021/held-auth-reader-cache2-root-grant-v1.json",
+      "sha256": "f9e2762b9830b2f81ffdc7aa09dbda5548c44ae262fb5734afbdf152191b50ab"
+    },
+    "original_full_owner_design": {
+      "path": ".cache/si-design/linux-vault-key-20261021/held-transaction-owner-next-contract-worker-01a16039-v1.json",
+      "sha256": "f1027fe926b800c6a0800515d1a1cd2cdcffb832c136199a5c27e4c0602a4ed9"
+    },
+    "accepted_kernel_runtime_union": {
+      "path": ".cache/si-design/linux-vault-key-20261021/atomic-writer-v1/fresh-runtime-union-packet-01a16039.json",
+      "sha256": "fa3583e9e79cf95bade7095ee7271f8dbf7f524958fc7d1e59b0423bf16cbe12"
+    },
+    "accepted_kernel_source_static_packet": {
+      "path": ".cache/si-design/linux-vault-key-20261021/atomic-writer-v1/source-static-preparation-packet-01a16039.json",
+      "sha256": "2d145530d6f466c4dd586c46b9441f64be77ade9233ebf9ba0f89208ae21f4ca"
+    }
+  },
+  "snapshots": {
+    "source22": 22,
+    "frozen22": 22,
+    "baseline21": 21,
+    "accepted_kernel21_rawexact": true,
+    "unchanged20_rawexact": true,
+    "new_test_only": "tests/safebox/vault/test_held_index_auth.py",
+    "only_changed_original": "src/trader_safebox/vault/filevault.py"
+  },
+  "independent_AST": {
+    "whole_module_inverse_exact": true,
+    "original_other_functions_exact": 27,
+    "public_read_index_exact": true,
+    "kernel_declarations_exact": true,
+    "read_tail_matches_original_exact": true,
+    "primary_acquire_handlers_exact_except_returned_fd_extension": true,
+    "delegate_outside_path_try_prevents_secondary_errno_reclassification": true,
+    "test_style_whole_module_inverse_exact": true,
+    "early_asserts": 75,
+    "final_asserts": 94,
+    "same_ordered_assertion_atoms_preserved": true,
+    "single_stdlib_replace_fixture_normalization": true,
+    "exact_try_finally_helper_inlined": true
+  },
+  "test_families_forecast_only": {
+    "test_open_authenticates_the_actual_retained_descriptor_without_closing_it": 1,
+    "test_borrowed_read_neither_registers_closes_seeks_nor_reopens": 1,
+    "test_relative_open_retains_the_original_parent_after_ancestor_rename": 1,
+    "test_post_snapshot_primary_rename_may_return_historical_same_fd_facts": 1,
+    "test_short_reads_join_once_for_original_authentication": 1,
+    "test_bounds_and_snapshot_refusals_precede_authentication_and_keep_owned_fd": 4,
+    "test_original_framing_key_auth_namespace_precedence_retains_the_same_fd": 6,
+    "test_primary_open_metadata_and_absence_keep_exact_owned_fd_status": 6,
+    "test_after_open_enoent_is_not_absent_and_fd_cleanup_remains_callers": 2,
+    "test_registration_failure_closes_unregistered_fd_once_without_closing_parent": 2,
+    "test_active_read_control_survives_caller_cleanup_with_a_distinct_control": 1,
+    "test_public_reader_still_closes_all_retained_descriptors_once": 1,
+    "test_handler_failure_is_not_reclassified_by_a_second_perform_handler": 1
+  },
+  "forecast_cases_not_collection": 28,
+  "static_runs_verified_including_preserved_RED": [
+    {
+      "path": "statics/run-1792649517555426400-format/receipt.json",
+      "sha256": "0d5bc286b3357112486ed9cdd66f641702715c8cdc3469f862751a8d0eb0b77a",
+      "mode": "format",
+      "exit": 0,
+      "tool_exits": [
+        0
+      ],
+      "HYG_scope": []
+    },
+    {
+      "path": "statics/run-1792649524712011500-check/receipt.json",
+      "sha256": "d221646edfa1b343466e0032ef35d5d786a37f36a96525e9af8f5427ccd95715",
+      "mode": "check",
+      "exit": 1,
+      "tool_exits": [
+        1,
+        0,
+        0
+      ],
+      "HYG_scope": []
+    },
+    {
+      "path": "statics/run-1792649570811262800-check/receipt.json",
+      "sha256": "410e957753bfe25babe583860ccab7a0334ab21a1390a79615db40f257cbef13",
+      "mode": "check",
+      "exit": 1,
+      "tool_exits": [
+        0,
+        1,
+        0
+      ],
+      "HYG_scope": []
+    },
+    {
+      "path": "statics/run-1792649583238811500-format/receipt.json",
+      "sha256": "40625ed9c698165128a44c0ba9435ed8489923370a7f090690d39610f4ebae1b",
+      "mode": "format",
+      "exit": 0,
+      "tool_exits": [
+        0
+      ],
+      "HYG_scope": []
+    },
+    {
+      "path": "statics/run-1792649585443352900-check/receipt.json",
+      "sha256": "f22761737710233115746ea31b324519ee19e22bcd9224a78ed645fe26fbcf4d",
+      "mode": "check",
+      "exit": 0,
+      "tool_exits": [
+        0,
+        0,
+        0
+      ],
+      "HYG_scope": []
+    }
+  ],
+  "final_statics": {
+    "exit": 0,
+    "tools": [
+      0,
+      0,
+      0
+    ],
+    "original_HYG_scope": [],
+    "metadata_only_conftest": true,
+    "original_scanner13_rawexact": true,
+    "source22_before_after_exact": true,
+    "raw_marker_matches_receipt_proof": true,
+    "stdout_stderr_and_tool_stream_hashes_verified": true
+  },
+  "source_read_conclusions": [
+    "Same checked parent-relative fixed primary and same opened FD are retained on success and post-open refusal; helpers do not close borrowed descriptors.",
+    "Original no-follow/type/uid/mode/cap+1/pre-post-stat/authentication ordering and error precedence are preserved by exact subtree extraction.",
+    "Registration failures retain original exception/control and attempt one close of the unregistered descriptor; old caller cleanup remains whole-AST exact.",
+    "Delegate is outside path error handler; a secondary errno getter failure reaches existing public STORAGE boundary after cleanup rather than being reclassified twice.",
+    "Fresh offset-zero descriptor and checked parent are private caller preconditions. Tuples, raw FD integers, and the original UNAVAILABLE success-reason label confer no authentication/lock/publication authority."
+  ],
+  "limits": [
+    "No candidate product import, pytest collection, functional run, or statics rerun by this reviewer.",
+    "28 is AST forecast only; original reader70 needs separate runtime release because _perform changed. Unchanged kernel53 is not repeated.",
+    "No full transaction owner, flock, duration, transform, nonce, write/entry API, latestness, rollback, malicious same-UID isolation, or powerloss guarantee.",
+    "Source/static review does not transfer old reader/kernel runtime evidence to the new source SHA or permit actual adoption."
+  ],
+  "findings": [],
+  "preserved_reviewer_helper_stop": {
+    "path": "independent-audit-v1-stop-linux-01a16039.json",
+    "sha256": "9db3ee089a787f459deb831f9a58f25f849736eca0b243a6144e5c1673d413f3",
+    "meaning": "v1 assumed format before==after; v2 checks formatted returned bytes and AST. No candidate changes or reruns."
+  },
+  "review_helper": {
+    "path": "audit_source_static_independent_linux_01a16039_v2.py",
+    "sha256": "483ad5b7e6ebd5d044db619fa2cb6eb420fd0064f3487ae2280cc2c1b82754d7"
+  },
+  "actual_source_docs_memory_git_sync_or_policy_changes": false
+}

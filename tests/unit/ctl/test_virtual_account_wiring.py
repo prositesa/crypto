@@ -30,6 +30,7 @@ from trader.risk.virtual_account import VirtualAccount, VirtualGenesisUnavailabl
 from trader_domain.clock import TimeSourceError
 from trader_domain.risk_intent import RiskBook
 from trader_domain.venues import VenueId
+from trader_domain.virtual_account import virtual_account_state
 
 D = Decimal
 TIME = "/fapi/v1/time"
@@ -108,7 +109,14 @@ def test_native_registered_default_is_one_scalar_one_bundle_and_actual_clock(
     snapshot = bundle.repository.read(book)
     assert snapshot is not None
     assert snapshot.states == receipt.genesis.states
-    assert result.account.account(book, VenueId.BINANCE) == receipt.genesis.account
+    # The ephemeral read is the flat genesis restamped at the owned clock (D3).
+    account = result.account.account(book, VenueId.BINANCE)
+    assert account is not None
+    assert account.as_of_utc_ns >= receipt.genesis.as_of_utc_ns
+    assert account == virtual_account_state(receipt.genesis, (), account.as_of_utc_ns)
+    assert account.model_copy(update={"as_of_utc_ns": receipt.genesis.as_of_utc_ns}) == (
+        receipt.genesis.account
+    )
     assert args["transport"].paths() == [TIME]
     assert not args["transport"].closed
     assert len(receipt.clock_snapshot.samples) == 1

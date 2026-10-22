@@ -1,0 +1,679 @@
+{
+ "slice": "P4-03",
+ "key": "C4-guard-selection",
+ "impl": {
+  "status": "DONE",
+  "files_changed": [
+   "C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f/src/trader/risk/inputs.py",
+   "C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f/tests/unit/risk/fakes.py",
+   "C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f/tests/unit/risk/test_engine_app.py",
+   "C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f/tests/unit/risk/test_guard_selection.py (NEW)"
+  ],
+  "tests_added": [
+   "tests/unit/risk/test_guard_selection.py: 23 test functions, 54 cases. They cover: protocol conformance of the 4 doubles; StaticGuard on its quiet builders; LIVE reads only the safe-box sources (the virtual guard and virtual leverage are never read); LIVE facts that are unavailable, 1 ns stale, in the future or carry a ceiling-hash mismatch give NTC.GUARD_UNAVAILABLE through the real L0 evaluate/evaluate_gates; unrestored and stale-flag facts give NTC.GUARD_BLOCKED; facts at exactly max age and current facts APPROVE qty 10; LIVE without a CeilingView reads no facts and assemble_limits returns GUARD_UNAVAILABLE; PAPER/SIM never call live ceilings, PAPER reads live facts once and copies only the canary, SIM reads nothing, the selected facts are the virtual paper_guard_snapshot and the note is 'guard facts: PAPER' or '(sbox unavailable)'; virtual facts that are unavailable, of another book, claim an sbox canary, are stale or carry a hash mismatch are not selected; PAPER/SIM/BACKTEST without a virtual guard never fall back to LIVE; the LIVE limit set takes every M1 value from the view whatever the offline copy holds (2 offline variants), and the R9 step-8 caps and status stay the core's; non-LIVE returns the offline copy itself; uncomposable LIVE views (A7 0.10 per trade vs 0.010 cluster, an allowed family without a spread, leverage 7.5) give CALC_FAILURE; working == ceiling passes and one Decimal step above gives SYS.CLASS_VIOLATION (6 working fields x LIVE/PAPER); NaN/Infinity ceiling or a wrong working type gives CALC_FAILURE; selection/state of another book is refused; entry_cap_bps comes from each book's selected view; leverage_bound is unknown unless current and for that instrument; registered_authorities_of (None gives empty per D7, injected rows are copied read-only, malformed rows TypeError); GuardSelection binding checks; select_guard argument checks; the OFFLINE guard is pinned, open, labelled 'guard facts: OFFLINE (dry run)', equals entry_case's facts and origin, APPROVES through L0, and refuses LIVE",
+   "tests/unit/risk/test_engine_app.py::test_ai_origin_paper_entry_needs_an_authority_registered_in_its_own_virtual_guard[none-injected|injected] (via RiskEngine.dry_run with a new SelectingSource PreviewSource fake: with no AuthoritySource the result is REJECTED (RISK.NO_BRAIN_AUTHORITY,); with a registered authority it is APPROVED, qty 1)",
+   "tests/unit/risk/test_engine_app.py::test_a_reduction_never_selects_a_guard_and_an_entry_selects_one (a select_guard spy is not called for a CLOSE reduction even with an unavailable virtual guard, and the reduction is APPROVED; a positive control shows the same spy called once for an entry)"
+  ],
+  "windows_result": "Focused (venv Python, PYTHONPATH=worktree src): test_guard_selection.py + test_engine_app.py + test_inputs.py + tests/architecture/test_working_limits_writers.py + test_risk_static.py + test_import_contracts.py -> 662 passed, 0 failed (66 s). test_guard_selection.py alone -> 54 passed. Broad run `pytest -q -p no:cacheprovider tests/architecture tests/unit/risk` (started before my last 4 test cases were added) -> 6 failed, 3839 passed in 664.76 s. None of the 6 is in my files: test_process_boundaries (fcntl missing on Windows); 2x test_venue_static (one is fcntl; the other is VEN-1 unlisted branches in src/trader_domain/virtual_account.py, P4-02's in-progress edit); test_owned_account_source::test_duplicate_and_historical_reads_do_not_reseed_renew_or_collect_clock (virtual_account.account now reads the clock, P4-02); test_r11_context_v2 child pycache_prefix (Windows environment); test_virtual_account::test_copies_detach... (new static_positions field, P4-02).",
+  "linux_result": "Authoritative x86_64 Python 3.14.8 leg B. (1) `C:/Python314/python.exe -I scripts/linux_gate.py pytest --leg B -- tests/architecture tests/unit/risk -q` -> adhoc run-0006: 3888 passed, 3 failed, verdict RED. The 3 failures are not in my files: test_process_boundaries (pywintypes/win32cred/win32crypt in src/trader/admin/vault/windows.py, which is not installable on Linux); test_venue_static::test_every_binary_branch_over_the_segments_is_listed_and_guarded (VEN-1 in src/trader_domain/virtual_account.py lines 208/218 etc., P4-02 mid-edit); test_owned_account_source::test_duplicate_and_historical_reads_do_not_reseed_renew_or_collect_clock (src/trader/risk/virtual_account.py:255 account() now reads the clock, P4-02 mid-edit). (2) Focused: `linux_gate.py pytest --leg B -- tests/unit/risk/test_guard_selection.py tests/unit/risk/test_engine_app.py tests/unit/risk/test_inputs.py -q` -> 253 passed, 0 failed, GREEN (started 2026-10-22T14:34:28Z, includes all final tests).",
+  "lint_types": "On all 4 touched files: `ruff check` reports All checks passed; `ruff format --check` reports 4 files already formatted; `mypy --strict` (PYTHONPATH=worktree src) reports Success: no issues found in 4 source files.",
+  "deviations_from_plan": "1) select_guard keeps the plan's parameters and adds two keyword-only parameters, live_leverage and virtual_leverage (LeverageBoundSource | None = None). GuardSelection's 'leverage bound' has no producer port, and select_guard has no instrument, so the selection carries the book-selected LeverageBoundSource (new Protocol leverage_bound(key) -> GuardLeverageBound, raises GuardUnavailable). GuardSelection.leverage_bound(key, now_utc_ns, max_age_ns) returns the bound, or None when there are no facts or the bound is unreadable, of another instrument or stale. 2) GuardSelection has an extra 'book' field, plus entry_cap_bps(family): CeilingView.max_slippage_bps of the selected view. 3) The virtual guard is injected as a new Protocol VirtualGuardSource with ceilings() and guard_snapshot(canary: Mapping[VenueId, CanaryFacts] | None) -> (GuardFacts, GuardOrigin). PAPER passes the canary block copied from the last live facts; SIM/BACKTEST pass None. P4-02's PaperGuardOwner does not implement this yet; C5 or the lead needs an adapter or a matching method. 4) Unrestored or stale-flagged LIVE venue facts are kept, and L0 closes that venue with NTC.GUARD_BLOCKED (per venue, A7: each exchange stops alone). Missing, stale, future or hash-mismatched facts are dropped, giving NTC.GUARD_UNAVAILABLE. slices.json's parenthesis said GUARD_UNAVAILABLE for all of them; PLAN.md:206 says only 'no open guard', which both codes satisfy. 5) The working-limit CLASS_VIOLATION check compares against his CeilingView (RISK_PER_TRADE, DAILY_LOSS, DRAWDOWN_FLATTEN, FAST_DAILY_LOSS, plus daily_pending/drawdown_pending), not the R1 RiskLimitSet. Comparing with R1 would refuse every default book (working daily 0.10 > R1 daily 0.02). 6) assemble_limits codes: no view gives GUARD_UNAVAILABLE on LIVE and CALC_FAILURE otherwise (as L0 risk_evaluate.py:1298 does); a LIVE composition that breaks the R1 ordering rules, or a non-integral LEVERAGE/OPEN_POSITIONS, or an allowed family with no spread ceiling, gives CALC_FAILURE. Non-LIVE returns the offline set unchanged (P4:1689). M1 keys with no R1 field (TOTAL_LOSS, DRAWDOWN_REST_S, FAST_DAILY_LOSS) are not mapped into RiskLimitSet. A family he does not allow keeps its offline spread only to fill the schema. 7) Extra public names: OFFLINE_GUARD_NOTE; offline_guard_selection(account, *, ceilings, steps, leverage=None), which derives the facts once with paper_guard_snapshot and refuses LIVE via PaperAccount; registered_authorities_of(source) (D7: None gives empty). 8) The plan lists no mutations for C4. I drafted 16 (C4-M01..M16) on my own code and checked each against a scratch copy of src (the shared tree was never mutated); all 16 were killed on Windows by the listed tests, and the unmutated baseline passed. 9) The dry-run tests (AI authority, reduction) are in test_engine_app.py with a new SelectingSource fake. _preview's parameter type was widened from Source to PreviewSource.",
+  "open_issues": "A) Spec conflict that affects LIVE: with the A7 ceilings (RISK_PER_TRADE 0.10) and the current core defaults (cluster 0.010, open risk 0.015, family risk 0.005), the composed LIVE RiskLimitSet breaks R1 ordering rules 2/4/5/6, so assemble_limits returns CALC_FAILURE for every LIVE entry. Pinned by test ...[a7-per-trade]. This needs a lead/user decision before LIVE; it is not reachable in Phase 4. B) Integration with P4-02: if the offline CeilingView is built from the current risk.limits defaults (daily 0.02, drawdown 0.10), the default A7 working starts (daily 0.10, drawdown 0.15) exceed it, and assemble_limits returns SYS.CLASS_VIOLATION for every default PAPER/SIM book. The paper profile currently holds the A7 constants, so this passes today. C) PaperGuardOwner must implement or be adapted to VirtualGuardSource (ceilings() and guard_snapshot(canary)). No non-LIVE LeverageBoundSource producer exists yet; without one L0 refuses non-LIVE entries with CALC_FAILURE. C5 has to provide one (a derivation from the bracket table plus m_min). D) C5 must route an assemble_limits RiskCode (CLASS_VIOLATION, GUARD_UNAVAILABLE) into the verdict, for example via EvaluationPolicy.gate_codes: PreviewPacket.limits=None alone makes L0 answer CALC_FAILURE (checked: _present(limits) raises, see test_missing_entry_dependency_stays_closed...[limits]). E) GuardOrigin.canary_other_venues is None on LIVE, so an active canary closes entries (fail-closed); the policy value has no source yet. F) Failures outside my slice, seen on both platforms: test_venue_static VEN-1 and test_owned_account_source in P4-02's virtual_account changes, test_virtual_account static_positions on Windows. Windows-only: fcntl, pycache_prefix. Linux: the vault windows.py imports. G) The draft mutations are kept at C:/Users/NSDAA/AppData/Local/Temp/claude/C--Users-NSDAA-CRYPTO--claude-worktrees-project-status-remaining-dd262f/85437152-55c0-479b-ac80-6607b16cd72c/scratchpad/p4-03/mutations.json. They have not been run through .cache/p4-impl/mutate.py on Linux; that is the lead's job.",
+  "needs_other_files": "None required for this slice. For integration: src/trader/risk/paper_guard.py (P4-02) or the C5 collector needs a VirtualGuardSource adapter (ceilings() and guard_snapshot(canary) returning paper_guard_snapshot's (facts, origin)) and a non-LIVE LeverageBoundSource. The C5 collector (inputs.py, a later slice) must call select_guard and assemble_limits only for a risk-increasing intent, and must route a RiskCode from assemble_limits into EvaluationPolicy.gate_codes.",
+  "mutations": [
+   {
+    "id": "C4-M01",
+    "edit": "guard facts age not checked (stale or future facts selected)",
+    "path": "src/trader/risk/inputs.py",
+    "old": "    if not 0 <= now_utc_ns - facts.as_of_ns <= max_age_ns:\n        return \"stale\"\n",
+    "new": "    if False:\n        return \"stale\"\n",
+    "tests": [
+     "tests/unit/risk/test_guard_selection.py::test_live_facts_missing_stale_mismatched_or_flagged_never_open_the_guard[one-ns-stale-NTC.GUARD_UNAVAILABLE]",
+     "tests/unit/risk/test_guard_selection.py::test_live_facts_missing_stale_mismatched_or_flagged_never_open_the_guard[future-NTC.GUARD_UNAVAILABLE]",
+     "tests/unit/risk/test_guard_selection.py::test_virtual_facts_that_are_not_this_books_current_ones_are_not_selected[stale]"
+    ]
+   },
+   {
+    "id": "C4-M02",
+    "edit": "CeilingView.sha256 not compared with GuardFacts.ceiling_set_sha256",
+    "path": "src/trader/risk/inputs.py",
+    "old": "    if facts.ceiling_set_sha256 != ceiling.sha256:\n",
+    "new": "    if False:\n",
+    "tests": [
+     "tests/unit/risk/test_guard_selection.py::test_live_facts_missing_stale_mismatched_or_flagged_never_open_the_guard[ceiling-hash-NTC.GUARD_UNAVAILABLE]",
+     "tests/unit/risk/test_guard_selection.py::test_virtual_facts_that_are_not_this_books_current_ones_are_not_selected[ceiling-hash]"
+    ]
+   },
+   {
+    "id": "C4-M03",
+    "edit": "a LIVE book is served by the virtual guard instead of the safe-box sources",
+    "path": "src/trader/risk/inputs.py",
+    "old": "    if book is RiskBook.LIVE:\n        return _select_live(",
+    "new": "    if False:\n        return _select_live(",
+    "tests": [
+     "tests/unit/risk/test_guard_selection.py::test_live_reads_only_the_safe_box_sources_and_never_its_virtual_guard",
+     "tests/unit/risk/test_guard_selection.py::test_live_facts_missing_stale_mismatched_or_flagged_never_open_the_guard[current-None]"
+    ]
+   },
+   {
+    "id": "C4-M04",
+    "edit": "the canary of the last safe-box facts is ignored on PAPER",
+    "path": "src/trader/risk/inputs.py",
+    "old": "    if book is RiskBook.PAPER and live_facts is not None:\n",
+    "new": "    if False:\n",
+    "tests": [
+     "tests/unit/risk/test_guard_selection.py::test_virtual_books_read_the_safe_box_for_the_paper_canary_only[sbox-facts-PAPER]"
+    ]
+   },
+   {
+    "id": "C4-M05",
+    "edit": "SIMULATION also reads the live safe-box facts",
+    "path": "src/trader/risk/inputs.py",
+    "old": "    if book is RiskBook.PAPER and live_facts is not None:\n",
+    "new": "    if live_facts is not None:\n",
+    "tests": [
+     "tests/unit/risk/test_guard_selection.py::test_virtual_books_read_the_safe_box_for_the_paper_canary_only[sbox-facts-SIMULATION]"
+    ]
+   },
+   {
+    "id": "C4-M06",
+    "edit": "LIVE keeps the core offline copy for the M1 keys (overlay skipped)",
+    "path": "src/trader/risk/inputs.py",
+    "old": "    if book is not RiskBook.LIVE:\n        return offline\n",
+    "new": "    return offline\n",
+    "tests": [
+     "tests/unit/risk/test_guard_selection.py::test_live_limit_set_takes_every_m1_value_from_the_view_whatever_the_offline_copy[registry]",
+     "tests/unit/risk/test_guard_selection.py::test_live_limit_set_takes_every_m1_value_from_the_view_whatever_the_offline_copy[other]",
+     "tests/unit/risk/test_guard_selection.py::test_live_view_that_cannot_compose_with_the_core_numbers_gives_no_limit_set[a7-per-trade]"
+    ]
+   },
+   {
+    "id": "C4-M07",
+    "edit": "a working value above its ceiling is accepted (no CLASS_VIOLATION)",
+    "path": "src/trader/risk/inputs.py",
+    "old": "            code = RiskCode.CLASS_VIOLATION\n",
+    "new": "            code = None\n",
+    "tests": [
+     "tests/unit/risk/test_guard_selection.py::test_a_working_value_above_its_ceiling_is_a_class_violation_at_load[LIVE-risk_per_trade]",
+     "tests/unit/risk/test_guard_selection.py::test_a_working_value_above_its_ceiling_is_a_class_violation_at_load[PAPER-daily_loss]"
+    ]
+   },
+   {
+    "id": "C4-M08",
+    "edit": "a working value equal to its ceiling is refused (> becomes >=)",
+    "path": "src/trader/risk/inputs.py",
+    "old": "Fraction(value) > Fraction(cap)",
+    "new": "Fraction(value) >= Fraction(cap)",
+    "tests": [
+     "tests/unit/risk/test_guard_selection.py::test_a_working_value_above_its_ceiling_is_a_class_violation_at_load[PAPER-risk_per_trade]",
+     "tests/unit/risk/test_guard_selection.py::test_a_working_value_above_its_ceiling_is_a_class_violation_at_load[LIVE-drawdown]"
+    ]
+   },
+   {
+    "id": "C4-M09",
+    "edit": "the working reset floors (daily_pending, drawdown_pending) are not checked",
+    "path": "src/trader/risk/inputs.py",
+    "old": "        (working.daily_pending, CeilingKey.DAILY_LOSS),\n        (working.drawdown_pending, CeilingKey.DRAWDOWN_FLATTEN),\n",
+    "new": "",
+    "tests": [
+     "tests/unit/risk/test_guard_selection.py::test_a_working_value_above_its_ceiling_is_a_class_violation_at_load[LIVE-daily_pending]",
+     "tests/unit/risk/test_guard_selection.py::test_a_working_value_above_its_ceiling_is_a_class_violation_at_load[PAPER-drawdown_pending]"
+    ]
+   },
+   {
+    "id": "C4-M10",
+    "edit": "a book without a ceiling view gets the core offline copy",
+    "path": "src/trader/risk/inputs.py",
+    "old": "        return RiskCode.GUARD_UNAVAILABLE if book is RiskBook.LIVE else RiskCode.CALC_FAILURE\n",
+    "new": "        return offline\n",
+    "tests": [
+     "tests/unit/risk/test_guard_selection.py::test_live_without_a_ceiling_view_reads_no_facts_and_builds_no_limit_set",
+     "tests/unit/risk/test_guard_selection.py::test_virtual_facts_that_are_not_this_books_current_ones_are_not_selected[unavailable]"
+    ]
+   },
+   {
+    "id": "C4-M11",
+    "edit": "entry_cap_bps not taken from the selected CeilingView",
+    "path": "src/trader/risk/inputs.py",
+    "old": "        return self.ceiling.max_slippage_bps.get(family)\n",
+    "new": "        return None\n",
+    "tests": [
+     "tests/unit/risk/test_guard_selection.py::test_entry_cap_comes_from_the_selected_view_of_each_book"
+    ]
+   },
+   {
+    "id": "C4-M12",
+    "edit": "a stale or future leverage bound is accepted",
+    "path": "src/trader/risk/inputs.py",
+    "old": "            or not 0 <= now_utc_ns - bound.as_of_utc_ns <= max_age_ns\n",
+    "new": "",
+    "tests": [
+     "tests/unit/risk/test_guard_selection.py::test_leverage_bound_is_unknown_unless_current_for_that_instrument"
+    ]
+   },
+   {
+    "id": "C4-M13",
+    "edit": "virtual facts of another book are accepted",
+    "path": "src/trader/risk/inputs.py",
+    "old": "        or origin.book is not book\n",
+    "new": "",
+    "tests": [
+     "tests/unit/risk/test_guard_selection.py::test_virtual_facts_that_are_not_this_books_current_ones_are_not_selected[other-book]"
+    ]
+   },
+   {
+    "id": "C4-M14",
+    "edit": "virtual facts claiming a safe-box canary that was never given are accepted",
+    "path": "src/trader/risk/inputs.py",
+    "old": "        or (origin.canary_source is CanarySource.SBOX_LAST) != (canary is not None)\n",
+    "new": "",
+    "tests": [
+     "tests/unit/risk/test_guard_selection.py::test_virtual_facts_that_are_not_this_books_current_ones_are_not_selected[claims-sbox-canary]"
+    ]
+   },
+   {
+    "id": "C4-M15",
+    "edit": "the LIVE selection drops the safe-box leverage bound",
+    "path": "src/trader/risk/inputs.py",
+    "old": "        leverage=live_leverage,\n",
+    "new": "        leverage=None,\n",
+    "tests": [
+     "tests/unit/risk/test_guard_selection.py::test_live_reads_only_the_safe_box_sources_and_never_its_virtual_guard",
+     "tests/unit/risk/test_guard_selection.py::test_live_facts_missing_stale_mismatched_or_flagged_never_open_the_guard[current-None]"
+    ]
+   },
+   {
+    "id": "C4-M16",
+    "edit": "a malformed registered authority row is accepted from the AuthoritySource",
+    "path": "src/trader/risk/inputs.py",
+    "old": "        if type(ref) is not str or not ref or type(authority) is not RegisteredAuthority:\n",
+    "new": "        if False:\n",
+    "tests": [
+     "tests/unit/risk/test_guard_selection.py::test_registered_authorities_come_only_from_an_injected_source"
+    ]
+   }
+  ]
+ },
+ "reviews": [
+  {
+   "verdict": "CHANGES NEEDED (no blocker for Phase 4, because LIVE cannot be reached yet). The slice delivers what the plan names. That covers GuardSelection, select_guard, assemble_limits, AuthoritySource, the StaticGuard family of doubles, the CLASS_VIOLATION check at the exact boundary, offline_guard_selection labelled 'guard facts: OFFLINE (dry run)', the D7 dry_run test and the reduction dry_run test. The changes stay inside the four owned files. No existing assertion was removed. inputs.py adds no host clock, uuid, random or trader_safebox import, and it leaves L0 arithmetic alone. The 57 focused tests pass on Windows. I checked all 16 drafted mutations independently on a scratch copy of src: each old string occurs exactly once in the final inputs.py, every listed test fails under its mutation, and the unmutated baseline passes 54 tests. Two problems remain in the LIVE limit set. First, two class-H R1 values still come from the core offline copy on LIVE, which breaks the C4 Must-NOT rule and P4:1793 V. Second, re-checking the R1 ordering rules after the overlay makes realistic ceilings answer CALC_FAILURE for every LIVE entry. There are also minor issues: the canary of a PAPER book, a code that differs from slices.json, and a reduction test that only proves the fake.",
+   "findings": [
+    {
+     "severity": "major",
+     "file": "src/trader/risk/inputs.py",
+     "line": "474-505",
+     "problem": "The LIVE limit set still takes two of his class-H values from core configuration. _live_values overlays only max_risk_per_trade, daily_loss, max_drawdown, min_liq_buffer_ratio, max_leverage, max_open_positions, margin types, allowed families, three liquidity keys and the per-family spread. The per-family risk.limits.family.<f>.max_leverage keys and risk.limits.max_notional_share_of_depth keep the core offline values on LIVE. This breaks the C4 Must-NOT rule 'read a ceiling value from core config on LIVE' (PLAN.md:214), the slices.json acceptance 'No core config ceiling is read on LIVE', and V at P4:1793. The engineer did not report this. Deviation 6 lists only the CeilingKeys that have no R1 field, not the R1 keys that have no CeilingView field.",
+     "evidence": "L0 caps leverage at min(limits.max_leverage, family.max_leverage, ...) at risk_evaluate.py:2873-2879 and 3308. A probe of assemble_limits(LIVE, offline, view with LEVERAGE 50) gave max_leverage 50 but family leverage 5 for CRYPTO and 3 for TRADIFI and COIN_M, because those are the core defaults (keys.py:1470-1477). So his A7 ceiling 'leverage at most 50 on every family' (P4:1620) is silently replaced by core numbers. test_guard_selection.py:581 pins this: `assert limits.family_limits(CRYPTO).max_leverage == copy.family_limits(CRYPTO).max_leverage`. max_notional_share_of_depth is an AMENDMENT 1 liquidity key (keys.py:1663-1670). M1 at P4:1687 says those keys come from CeilingSource, but guard_wire.LiquidityLimits (guard_wire.py:369-375) has no such field, and the probe returned the core 0.10 on LIVE.",
+     "fix": "On LIVE, set every family_key(f, 'max_leverage') from CeilingView LEVERAGE (A7 gives one leverage ceiling for every family). If the lead rules instead that the family caps stay core caps, clamp them to min(offline, LEVERAGE) and record that exception to V in HF. Replace the assertion at test_guard_selection.py:581 with one of equal strength that matches the decision. Report max_notional_share_of_depth as a spec gap, since CeilingView has no field for it: ask the lead or SI for a decision, record it in HF, and pin the current behaviour with a named test."
+    },
+    {
+     "severity": "major",
+     "file": "src/trader/risk/inputs.py",
+     "line": "538-544",
+     "problem": "After overlaying the ceilings, assemble_limits re-checks the R1 cross-key ordering rules (RiskLimitSet.from_values, then _no_contradiction). Those rules compare his ceilings with core caps that decide() keeps. Any ceiling looser than a core cap, or tighter than a core number, therefore turns every LIVE entry into CALC_FAILURE instead of an effective min(). Open issue A reports this for the A7 per-trade value. It is not reported for leverage: his own act of tightening the LEVERAGE ceiling on the safe-box page disables LIVE instead of lowering leverage, and no test covers that.",
+     "evidence": "Probe with the _live() fixture: a LEVERAGE ceiling of 50, 7 or 5 composes; a ceiling of 4 or 2 returns RISK.CALC_FAILURE. Rule 9 at risk_limits.py:491 requires family max_leverage (core 5) to be at most max_leverage. Rule 8 at risk_limits.py:547 requires gross (1.5) to be at most leverage x margin (0.6), so any leverage below 2.5 fails. The quiet A7 view in test_ceilings._ceiling (RISK_PER_TRADE 0.10, DAILY 0.20, LEVERAGE 50) also returns CALC_FAILURE, because 0.10 per trade is above the core cluster cap of 0.010 and breaks rule 2. test_guard_selection.py:597-614 ([a7-per-trade]) pins that failure as the expected answer, so the suite now accepts a LIVE composition that cannot work with his actual default ceilings.",
+     "fix": "Get the lead or user decision on open issue A before C5 wires LIVE, and record it in HF. Compose so that a ceiling tighter than a core number tightens the effective value; for example, clamp the family leverage and the gross/margin product to his LEVERAGE instead of rejecting the set. Add boundary tests for a LEVERAGE ceiling below the core family leverage and below the rule-8 bound. Keep the [a7-per-trade] case only as a documented known limitation until the decision lands."
+    },
+    {
+     "severity": "minor",
+     "file": "src/trader/risk/inputs.py",
+     "line": "157-161, 289-295",
+     "problem": "The VirtualGuardSource protocol that this slice defines passes only the canary mapping to guard_snapshot. There is no slot for canary_other_venues, and _select_live hard-codes None. While a copied canary is active, L0 therefore blocks every entry on the book, the evidence venue included. P4:1766 asks that the copied canary scope PAPER entries 'the way G16 scopes live ones', which lets the evidence venue trade at the canary cap. Open issue E reports this for LIVE only.",
+     "evidence": "risk_evaluate.py:1338-1343 requires `mode is not None and (...)` whenever facts.canary.active. StaticVirtualGuard passes canary_other_venues=None (fakes.py:319). Probe with entry_case on PAPER, BINANCE, and a copied canary {active=True, evidence_venue=BINANCE}: the answer is REJECTED (NTC.GUARD_BLOCKED,). Without the sbox canary the same entry is APPROVED.",
+     "fix": "Add a canary_other_venues argument, with its source named, to VirtualGuardSource.guard_snapshot and to the live origin, or have C5 supply the policy value. Add a test in which the evidence venue is APPROVED at the canary cap while a canary is active. Until then, record the fail-closed behaviour for PAPER in HF next to open issue E."
+    },
+    {
+     "severity": "minor",
+     "file": "tests/unit/risk/test_guard_selection.py",
+     "line": "309-310",
+     "problem": "LIVE facts with unrestored or stale flags give NTC.GUARD_BLOCKED, through L0 for each venue. The slices.json P4-03 test text says they give 'no open guard (NTC.GUARD_UNAVAILABLE)'. GUARD_BLOCKED is defensible: P4:1765 defines GUARD_UNAVAILABLE only for missing or old facts, and A7 makes each exchange stop on its own. It still contradicts the slice's acceptance text and needs an explicit sign-off.",
+     "evidence": "slices.json P4-03 tests: 'LIVE with missing, stale, sha-mismatched, UNRESTORED or stale-flagged facts gives no open guard (NTC.GUARD_UNAVAILABLE)'. inputs.py:363-366 keeps flagged facts. The test expects RiskCode.GUARD_BLOCKED for 'unrestored' and 'stale-flag'. L0 closes them at risk_evaluate.py:1323-1332 and 2073-2085.",
+     "fix": "No code change needed if the lead accepts it. Record the per-venue GUARD_BLOCKED reading (deviation 4) in HF and amend the slice acceptance text, so the gate reviewer does not treat it as a miss."
+    },
+    {
+     "severity": "minor",
+     "file": "tests/unit/risk/test_engine_app.py",
+     "line": "109-157, 873-916",
+     "problem": "test_a_reduction_never_selects_a_guard_and_an_entry_selects_one checks only the branch inside the test fake SelectingSource (`if classify_effect(...) is RISK_INCREASING`). No production code calls select_guard yet, so the claim 'a reduction never calls select_guard' is true of the fake by construction. The test does prove one real thing: RiskEngine.dry_run approves a reduction with limits=None and policy=None. The plan prescribes this fake, so this is not a slice failure, but the property is still unproven for production.",
+     "evidence": "SelectingSource.collect decides by itself whether to call guard_inputs.select_guard. Removing that branch from production cannot affect the test, because nothing in src calls select_guard.",
+     "fix": "Keep the test. Record in HF that C5 must re-prove the property against the real RiskCollector, with a spy on select_guard and assemble_limits for CLOSE and REDUCE reductions on every book while the guard is unavailable."
+    }
+   ]
+  },
+  {
+   "verdict": "The tests are strong, with gaps. On Windows the 57 focused tests pass (test_guard_selection.py plus the 2 new test_engine_app.py tests). All 16 drafted `old` strings occur exactly once in the final inputs.py. I spot-checked two drafted mutants and both are killed by their listed tests: C4-M01 (the facts-age check removed) and C4-M08 (`>` changed to `>=`). I also ran four mutants the engineer did not draft. All four SURVIVE the full focused set (57 passed each time): E1, the selection accepts a virtual guard that dropped the safe-box canary it was given (a fail-open on PAPER, major); E2, BACKTEST reads the live safe-box facts (major); E5, LIVE with ceilings but no facts source crashes instead of giving \"unknown\" (minor); E6, the origin.source check removed (minor). The plan line \"a reduction never calls select_guard\" is tested only against the test's own SelectingSource fake, so no production change can fail it. The OFFLINE guard has no golden pin, and its leverage path is not tested. inputs.py was restored after every experiment. Its sha256 is e837858a9cb486f6b48d1a3a93ff0ef67ad950c7cff5c6b1273b70aade78327c, the same before and after. The backups are in C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f/.cache/claude-85437152/mutbak/inputs.py.{C4-M01,C4-M08,R-E1,R-E2,R-E5,R-E6}. The runner script and mutation specs are in C:/Users/NSDAA/AppData/Local/Temp/claude/C--Users-NSDAA-CRYPTO--claude-worktrees-project-status-remaining-dd262f/85437152-55c0-479b-ac80-6607b16cd72c/scratchpad/review-p4-03/. I edited no tracked file. The L0 behaviour with limits=None was confirmed in two ways: a reduction with PreviewPacket.limits=None and policy=None is APPROVED by dry_run, and L0's guard() at risk_evaluate.py:1297-1302 answers CALC_FAILURE (not GUARD_UNAVAILABLE) when a non-LIVE guard is missing.",
+   "findings": [
+    {
+     "severity": "major",
+     "file": "src/trader/risk/inputs.py",
+     "line": "331",
+     "problem": "Surviving mutant E1: the selection accepts a virtual guard that ignored the safe-box canary it was given. Only one direction of the bidirectional canary check is tested: 'origin claims SBOX_LAST but no canary was given'. No test covers 'a canary was given but the guard returned UNAVAILABLE facts without it'. L0 (risk_evaluate.py:1309-1314) only blocks an UNAVAILABLE origin when some canary is active, so canary-free facts pass and a PAPER entry is APPROVED while the live canary is active. This is the P4 AMENDMENT 8 R9 mutation 'the canary ignored on PAPER', applied at the selection layer.",
+     "evidence": "I replaced `        or (origin.canary_source is CanarySource.SBOX_LAST) != (canary is not None)\\n` with `        or (origin.canary_source is CanarySource.SBOX_LAST and canary is None)\\n` and ran test_guard_selection.py plus both new test_engine_app tests: 57 passed, rc 0. In test_virtual_facts_that_are_not_this_books_current_ones_are_not_selected, Offered.guard_snapshot asserts `canary is None` and the test passes live_facts=None, so the other direction is never exercised. M14 deletes the whole line and is killed, but this one-direction weakening is not.",
+     "fix": "Add the fault 'drops-sbox-canary' (it needs its own test, because Offered asserts canary is None). Select PAPER with live_facts=StaticGuard(snapshot=quiet_guard with an active CanaryFacts on BINANCE) and a virtual guard whose guard_snapshot receives the non-None canary but returns paper_guard_snapshot(_account(), view, STEPS, None, canary_source=CanarySource.UNAVAILABLE, canary_other_venues=None). Assert (selection.guard, selection.origin) == (None, None), that selection.note starts with 'guard facts: PAPER unavailable (', and, through _applied plus evaluate on a PAPER entry, that the answer is not APPROVED. Record the mutant as C4-M17 in mutations.json, using the old/new pair above and this test as the killer."
+    },
+    {
+     "severity": "major",
+     "file": "tests/unit/risk/test_guard_selection.py",
+     "line": "500",
+     "problem": "Surviving mutant E2: BACKTEST reads the live safe-box facts and passes the canary to its virtual guard. This breaks the documented contract in select_guard's docstring ('PAPER reads the live facts for their canary block only, the other books not at all'). It also breaks P4:1774 (BACKTEST and SIMULATION use their own account; the twins take the canary from the CIJ), and it makes backtests depend on live state. test_virtual_books_never_read_a_live_ceiling_and_paper_reads_facts_only_for_canary names BACKTEST but passes virtual_guard=None, so _select_virtual returns at the ceiling read before the canary branch is reached. Its 'never read' claim is vacuous for facts. The parametrized canary test covers only PAPER and SIMULATION.",
+     "evidence": "I replaced `    if book is RiskBook.PAPER and live_facts is not None:\\n` with `    if book is not RiskBook.SIMULATION and live_facts is not None:\\n` (inputs.py:319) and ran the same 57 tests: all passed, rc 0. RiskBook has 4 members (BACKTEST, SIMULATION, PAPER, LIVE) and BACKTEST never reaches the canary branch in any test.",
+     "fix": "Add RiskBook.BACKTEST to the book parametrization of test_virtual_books_read_the_safe_box_for_the_paper_canary_only (PaperAccount accepts BACKTEST) and expect live.facts_reads == 0 and virtual.canaries == [None] for it. Alternatively, in test_virtual_books_never_read_..., pass a real StaticVirtualGuard and live_facts=_Forbidden() for SIMULATION and BACKTEST so the canary branch is reached. Record the mutant as C4-M18 with the old/new pair above."
+    },
+    {
+     "severity": "minor",
+     "file": "tests/unit/risk/test_engine_app.py",
+     "line": "878",
+     "problem": "test_a_reduction_never_selects_a_guard_and_an_entry_selects_one checks the test's own fake, not production code. The classify_effect branch that decides whether select_guard is called is in SelectingSource.collect (test_engine_app.py:123), so no change to any owned src file can make the 'calls == []' assertion fail. The test still has value: it shows that RiskEngine.dry_run APPROVES a reduction with limits=None and policy=None, which settles PLAN section 7's unknown. But it must not be counted as coverage of the plan line 'a reduction never calls select_guard'.",
+     "evidence": "SelectingSource.collect: `if classify_effect(intent, inputs) is IntentEffect.RISK_INCREASING:` and then guard_inputs.select_guard(...). Nothing in src/trader/risk calls select_guard (RiskEngine does not), so the spy can only see calls from the fake.",
+     "fix": "Record this as verification debt for P4-10 (C5). tests/unit/risk/test_collector.py must repeat the assertion against the production RiskCollector.collect: spy on trader.risk.inputs.select_guard and assemble_limits, collect a CLOSE reduction with every guard source _Forbidden(), and assert zero calls and an APPROVED dry_run. Say so in the C4 test's docstring and in HANDOFF, so the C4 gate is not read as covering it."
+    },
+    {
+     "severity": "minor",
+     "file": "src/trader/risk/inputs.py",
+     "line": "278",
+     "problem": "Surviving mutant E5: no test covers LIVE with a readable ceiling source and no facts source. With the `live_facts is None` guard deleted, select_guard raises AttributeError ('NoneType' has no attribute 'facts') instead of returning an unknown selection with the note 'guard facts: LIVE unavailable (facts)'. The C5 collector would then crash the whole preview instead of letting L0 answer NTC.GUARD_UNAVAILABLE.",
+     "evidence": "I removed `    if live_facts is None:\\n        return _unknown(book, ceiling, \"facts\")\\n` and ran the same 57 tests: all passed, rc 0. Every LIVE test passes either both sources or neither.",
+     "fix": "Add a test: select_guard(LIVE, live_ceilings=StaticGuard(), live_facts=None, virtual_guard=_Forbidden(), now_utc_ns=NOW_UTC_NS, max_age_ns=MAX_AGE_NS). Assert selection.ceiling == quiet_ceiling(), (selection.guard, selection.origin, selection.leverage) == (None, None, None) and note == 'guard facts: LIVE unavailable (facts)'."
+    },
+    {
+     "severity": "minor",
+     "file": "src/trader/risk/inputs.py",
+     "line": "330",
+     "problem": "Surviving mutant E6: the `origin.source is not GuardSource.VIRTUAL_ACCOUNT` check is never exercised. GuardOrigin's validator makes this mutant equivalent for validated origins. However, the test file itself forges origins with model_copy, which skips validation ('claims-sbox-canary'), so a forged PAPER origin with source SBOX_CLIENT is in scope and goes untested.",
+     "evidence": "I removed `        or origin.source is not GuardSource.VIRTUAL_ACCOUNT\\n` and ran the same 57 tests: all passed, rc 0.",
+     "fix": "Add a fault 'sbox-source' to test_virtual_facts_that_are_not_this_books_current_ones_are_not_selected: return origin.model_copy(update={'source': GuardSource.SBOX_CLIENT}) and expect the selection to be unknown."
+    },
+    {
+     "severity": "minor",
+     "file": "tests/unit/risk/test_guard_selection.py",
+     "line": "835",
+     "problem": "The OFFLINE guard is not pinned by any golden value, and its leverage path is not tested. The test compares the facts with entry_case's policy.guard, which engine_support.py:104 builds with the same paper_guard_snapshot on equal inputs, so a change in derivation or encoding moves both sides together. offline_guard_selection is never called with `leverage`, and selection.leverage_bound is never read, so mutating `        leverage=leverage,\\n` (inputs.py:426, unique) to `leverage=None` cannot be killed. R12's `ctl risk check` (P4-21) depends on both. The facts are also stamped at the account's as_of, and no test shows what happens when the dry run's now is later than that (L0 then answers CALC_FAILURE on staleness).",
+     "evidence": "A grep of tests and src finds offline_guard_selection called only at test_guard_selection.py:838 and :864/:866, never with leverage=. The 'applied' policy at :860 keeps entry_case's own guard_leverage.",
+     "fix": "Pin the OFFLINE facts with a literal hash: assert hashlib.sha256(wire.encode(selection.guard)).hexdigest() == '<literal>' (or content_hash of the facts). Pass leverage=StaticLeverage({key: bound}), assert selection.leverage_bound(key, now_utc_ns=NOW_UTC_NS, max_age_ns=MAX_AGE_NS) == bound, and build `applied` from that call rather than from entry_case's policy.guard_leverage."
+    },
+    {
+     "severity": "minor",
+     "file": "src/trader/risk/inputs.py",
+     "line": "214",
+     "problem": "GuardSelection.leverage_bound's `type(bound) is not GuardLeverageBound` branch is never exercised. A source that answers another type (a dict, say) is accepted, and the error appears later, or not at all, depending on how L0 reads it.",
+     "evidence": "No StaticLeverage in the tests returns a value of another type. By inspection, deleting the `type(bound) is not GuardLeverageBound` condition is not killed by any listed test (not run; I used my six experiment slots on the higher-value mutants).",
+     "fix": "In test_leverage_bound_is_unknown_unless_current_for_that_instrument, add StaticLeverage({key: bound.model_dump()}) (bypassing typing) and assert that leverage_bound returns None."
+    },
+    {
+     "severity": "minor",
+     "file": "tests/unit/risk/test_guard_selection.py",
+     "line": "154",
+     "problem": "The _composable docstring says every M1 number differs from the registry default, including the liquidity numbers. They do not. The view's min_quote_volume_24h (5000000), max_notional_share_of_volume_24h (0.001), new_listing_cooldown_hours (72) and allowed_margin_types (ISOLATED) all equal make_limits(). Against the registry offline copy alone, a dropped liquidity or margin-type overlay is not detected; only the _other_offline leg kills it. The test is still strong, because each parametrization runs both offline copies, but the comment overstates the coverage.",
+     "evidence": "I printed the view's liquidity values and make_limits(): 5000000 0.001 72 for both; _other_offline has 1, 0.5, 1 and (ISOLATED, CROSSED).",
+     "fix": "Correct the docstring, or change the liquidity numbers in _composable (for example min_quote_volume_24h 6000000, cooldown 48) so that each offline leg can kill an overlay mutant on its own."
+    }
+   ]
+  }
+ ],
+ "fix": {
+  "status": "DONE",
+  "files_changed": [
+   "C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f/src/trader/risk/inputs.py",
+   "C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f/tests/unit/risk/fakes.py",
+   "C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f/tests/unit/risk/test_engine_app.py",
+   "C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f/tests/unit/risk/test_guard_selection.py"
+  ],
+  "tests_added": [
+   "test_guard_selection.py::test_live_with_ceilings_but_no_facts_source_is_unknown_not_a_crash (E5)",
+   "test_guard_selection.py::test_virtual_books_read_the_safe_box_for_the_paper_canary_only: BACKTEST added to the book parametrization (now 6 cases), plus a check that the canary.other_venues policy is passed only with a copied canary (E2)",
+   "test_guard_selection.py::test_virtual_books_never_read_a_live_ceiling_and_paper_reads_facts_only_for_canary: second loop with a real StaticVirtualGuard and _Forbidden live sources for SIMULATION and BACKTEST, so the canary branch is reached (E2; this test no longer passes vacuously)",
+   "test_guard_selection.py::test_virtual_facts_that_are_not_this_books_current_ones_are_not_selected[sbox-source] (E6)",
+   "test_guard_selection.py::test_virtual_facts_must_carry_the_copied_canary_and_its_scope_as_given[drops-sbox-canary|rescoped|scope-without-canary] (E1, plus the new scope check; drives L0 evaluate to REJECTED CALC_FAILURE)",
+   "test_guard_selection.py::test_an_active_canary_is_scoped_by_its_policy_on_paper_as_on_live[PAPER|LIVE x evidence-pause|evidence-trade|other-trade|other-pause|no-policy] (finding 3: the evidence venue is APPROVED, a non-evidence venue under PAUSE is GUARD_BLOCKED, no policy gives GUARD_BLOCKED)",
+   "test_guard_selection.py::test_live_depth_share_stays_the_offline_copy_until_the_view_carries_it[registry|other] (finding 1 spec-gap pin)",
+   "test_guard_selection.py::test_a_tighter_live_leverage_ceiling_lowers_the_leverage_instead_of_closing_live[50|5|4|3|2|1] (findings 1 and 2: every family takes his LEVERAGE; gross, net and position caps fall to leverage x margin; the LIVE entry is APPROVED with target_leverage <= LEVERAGE)",
+   "test_guard_selection.py::test_a_tighter_live_per_trade_ceiling_lowers_the_bootstrap_and_probe_sizes[5 cases] (finding 2, R1 rule 1; also shows CLASS_VIOLATION with the start state when the ceiling is below the working 0.005)",
+   "test_guard_selection.py::test_live_view_that_cannot_compose_with_the_core_numbers_gives_no_limit_set: cases renamed known-limitation-a7-per-trade and known-limitation-a7-defaults (open issue A pinned and documented), new case per-trade-above-his-daily",
+   "test_guard_selection.py::test_live_limit_set_takes_every_m1_value_from_the_view_whatever_the_offline_copy: the old line-581 assertion (family leverage == core) is replaced by 'every LIMIT_FAMILIES max_leverage == the view's 7' on both offline legs; liquidity expectations are now literals",
+   "test_guard_selection.py::_composable: liquidity numbers changed (6,000,000 / 0.002 / 48) and the docstring corrected, so each offline leg kills an overlay mutant on its own (finding 13)",
+   "test_guard_selection.py::test_offline_guard_is_pinned_open_labelled_and_approves_the_dry_run_case: literal sha256 of wire.encode(facts) 9b627e8c... and the virtual_account_hash f21ab09d..., the leverage= path through selection.leverage_bound, and a stale-account case giving REJECTED CALC_FAILURE (finding 11)",
+   "test_guard_selection.py::test_leverage_bound_is_unknown_unless_current_for_that_instrument: a bound of another type (model_dump) gives None (finding 12)",
+   "test_guard_selection.py::test_a_guard_selection_binds_its_facts_origin_book_and_view: a canary_other_venues of another type raises TypeError",
+   "test_guard_selection.py::test_live_facts_missing_stale_mismatched_or_flagged_never_open_the_guard: docstring records the per-venue GUARD_BLOCKED reading (finding 4)",
+   "test_engine_app.py::test_a_reduction_never_selects_a_guard_and_an_entry_selects_one: docstring states what it proves and the C5 verification debt (findings 5 and 8)"
+  ],
+  "windows_result": "Final state, cd worktree && PYTHONPATH=<worktree>\\src C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe -m pytest -q -p no:cacheprovider tests/unit/risk/test_guard_selection.py tests/unit/risk/test_engine_app.py gives 127 passed, 0 failed (it was 95 passed before this round). Informational: tests/architecture on Windows gave 3 failures, none naming my files. test_process_boundaries flags src/trader/admin/vault/windows.py:54-56 (IMP-3, pywin32). test_venue_static flags src/trader_domain/virtual_account.py:208/218/274/394 (VEN-1, another slice's file mid-edit). test_venue_static also fails on market_render_observe.py _REST_HOST, which is untouched and does not fail on Linux.",
+  "linux_result": "Run 1: C:/Python314/python.exe -I scripts/linux_gate.py pytest --leg B -- tests/unit/risk/test_guard_selection.py tests/unit/risk/test_engine_app.py tests/architecture tests/unit/risk -q on x86_64 Python 3.14.8 gave 4,077 passed and 3 failed ('RED adhoc: pytest-B'). All my tests passed. The 3 failures are not in my files: (1) tests/architecture/test_process_boundaries.py::test_every_import_respects_the_process_boundaries, from src/trader/admin/vault/windows.py IMP-3 (pywintypes/win32cred/win32crypt: no installed distribution); (2) tests/architecture/test_venue_static.py::test_every_binary_branch_over_the_segments_is_listed_and_guarded, from VEN-1 in src/trader_domain/virtual_account.py (another slice); (3) tests/unit/risk/test_owned_account_source.py::test_duplicate_and_historical_reads_do_not_reseed_renew_or_collect_clock, from src/trader/risk/virtual_account.py:255 account() reading the owned clock (another slice's C3 change). Run 1 snapshotted the final inputs.py and fakes.py (same hashes as now), but an earlier text of test_guard_selection.py. After that I changed one test double (the C4-M17 fix). Run 2 on the final text: linux_gate.py pytest --leg B -- tests/unit/risk/test_guard_selection.py tests/unit/risk/test_engine_app.py -q gave 127 passed, 'GREEN adhoc: pytest-B'.",
+  "lint_types": "ruff check on the 4 owned files: All checks passed. ruff format --check: 4 files already formatted. mypy --strict (PYTHONPATH=<worktree>\\src) on the same 4 files: Success, no issues found in 4 source files.",
+  "deviations_from_plan": "1. VirtualGuardSource.guard_snapshot now takes (canary, canary_other_venues), and select_guard has a new optional keyword canary_other_venues (default None). Both are additive. They answer finding 3: SI28's canary.other_venues policy now scopes an active canary on LIVE, and the canary PAPER copies. _select_virtual passes the policy only when a canary was copied, and refuses facts whose origin.canary_other_venues is not exactly what it passed. None keeps the old fail-closed behaviour: an active canary blocks every venue. StaticVirtualGuard echoes the policy and records it in .scopes.\n2. Finding 1 is fixed as the reviewer's primary option (a). On LIVE every family's max_leverage is his CeilingView LEVERAGE (A7: one leverage ceiling for every family), never the core 5/3. Under his A7 default of 50 this raises the LIVE per-family cap from 5/3 to 50. The leverage L0 actually uses is still the lowest that fits, and the guard's leverage_bound and the 3x liquidation buffer still apply. If the lead rules option (b) instead, min(offline family leverage, LEVERAGE), it is a one-line change in _live_values plus the two family-leverage assertions.\n3. Finding 2: the new _tightened() in inputs.py (LIVE only) lowers, and never raises, the core numbers his tighter ceilings bound: initial = min(initial, per_trade), probe = min(probe, initial), gross = min(gross, LEVERAGE x margin) (exact Context with prec 400 and Inexact/InvalidOperation/Overflow trapped, the house style of risk_ceilings), and position = min(position, gross), net = min(net, gross). These are R1 rules 1, 7 and 8. Each lowered value is one decide() already implies: risk_sizing.py:357 and 406, and the margin cap. Registry values and key classes are unchanged, and L0 arithmetic is untouched.\n4. Observed while testing, per spec: with the start RiskState, a per-trade or daily ceiling tightened below the current working value is refused at load with SYS.CLASS_VIOLATION (A6) until governance lowers the working value. The tighter-ceiling composition tests therefore pass state=None, and one case shows the CLASS_VIOLATION.\n5. Mutation runner: the venv Python may not write into the scratchpad (PermissionError), so mutations ran through a bash driver (scratchpad/p4-03-r2/drive.sh plus a read-only emit.py) on a scratch copy of src. The shared tree was never mutated, and the scratch copy was verified restored with cmp.",
+  "open_issues": "For the lead (I cannot edit HANDOFF; each of these needs an HF entry):\n(A) Open issue A, unchanged and now pinned: a ceiling ABOVE a core cap that decide() keeps still gives CALC_FAILURE. His A7 per-trade 0.10 is above the 0.010 cluster cap (R1 rule 2) and the 0.005 family risk (rule 4), so his actual A7 default view (test_ceilings._ceiling) closes every LIVE entry. The cases [known-limitation-a7-per-trade] and [known-limitation-a7-defaults] pin this as a documented limitation. The lead or the user must decide before C5 wires LIVE.\n(B) Spec gap: risk.limits.max_notional_share_of_depth is an AMENDMENT 1 liquidity key that M1 (P4:1687) gives to CeilingSource, but guard_wire.LiquidityLimits has no field for it, so LIVE keeps the offline copy's number, one exception to V (P4:1793). Pinned by test_live_depth_share_stays_the_offline_copy_until_the_view_carries_it. Needs a lead or SI decision.\n(C) Finding 1, option (a) implemented: the per-family LIVE leverage is his LEVERAGE. The lead may overrule with option (b); see deviation 2.\n(D) Finding 4 needs sign-off: unrestored and stale-flagged LIVE facts give per-venue NTC.GUARD_BLOCKED (P4:1765, A7 at P4:1621), not the GUARD_UNAVAILABLE of the slices.json P4-03 text. Amend the slice acceptance text.\n(E) Findings 5 and 8, verification debt for C5 (P4-10): tests/unit/risk/test_collector.py must re-prove 'a reduction never calls select_guard/assemble_limits' against the production RiskCollector (spy, every source forbidden, CLOSE and REDUCE on every book). The C4 test proves only that dry_run approves a reduction with limits=None and policy=None. This is now written in its docstring.\n(F) Finding 3 hand-off: C5 must supply SI28's canary.other_venues policy to select_guard. Until it does, an active canary blocks every venue on LIVE and PAPER (fail closed). The P4-02 PaperGuardOwner adapter must implement guard_snapshot(canary, canary_other_venues) and echo both into its GuardOrigin. PaperGuardProfile currently carries its own canary_other_venues; the C5 adapter must reconcile the two, or the selection refuses the facts.\nMutations: 31 entries are in C:/Users/NSDAA/AppData/Local/Temp/claude/C--Users-NSDAA-CRYPTO--claude-worktrees-project-status-remaining-dd262f/85437152-55c0-479b-ac80-6607b16cd72c/scratchpad/p4-03-r2/mutations.json. Earlier entries C4-M01..M16 are unchanged, except that C4-M06's killer id was renamed to [known-limitation-a7-per-trade]; new entries are C4-M17..M31. Run log at the same folder's mutations-run.log: 30 KILLED on the first pass. C4-M17 SURVIVED 0/1 at first: my new scope check masked it, because the drops-sbox-canary double also dropped the scope. I fixed the double to echo the scope; re-run of C4-M17: the killer fails under the mutant (killed).\nReviewer-leftover check: at start src/trader/risk/inputs.py (sha256 e837858a...) equalled all six mutbak backups (C4-M01, C4-M08, R-E1, R-E2, R-E5, R-E6), and reservations.py equals its backup. memory_store.py and risk_reservations.py differ from their backups only by coherent multi-line reworks with matching docstrings (the other slice's _raised() fix for R-X4 and the EXPIRED-phase check), not one-line mutations, and they are not my files, so nothing was restored. git status --porcelain shows the same modified list as at start. New untracked tmp* folders at the worktree root are not mine.\nFinal sha256: inputs.py c900be89..., fakes.py 5aa2b0d8..., test_engine_app.py b19038a4..., test_guard_selection.py 1b79c604....",
+  "findings_resolution": "1 (major, family leverage and depth share on LIVE): REAL, confirmed by probe (LIVE family leverage stayed 5/5/3/3/3, depth 0.10). Fixed: every family max_leverage on LIVE = his LEVERAGE. The line-581 assertion is replaced by an equal-strength check that every family equals the view's 7 on both offline legs; mutation C4-M21. Depth share reported as a spec gap and pinned by a named test.\n2 (major, composition rejects tighter ceilings): REAL, confirmed (LEVERAGE 4 and 2 gave CALC_FAILURE; the quiet A7 view too). Fixed for the tighter side via _tightened(), with boundary tests at LEVERAGE 50/5/4/3/2/1 (rule-8 boundary between 3 and 2) and per-trade 0.005/0.0025/0.002/0.001/0.0005; mutations C4-M22..M25. The looser side (open issue A) is kept as a documented known limitation in two named cases.\n3 (minor, canary_other_venues): REAL, confirmed (PAPER with an evidence-venue canary was REJECTED GUARD_BLOCKED). Fixed with the policy argument on select_guard and the Protocol. Test: the evidence venue is APPROVED on PAPER and LIVE; PAUSE blocks another venue; None blocks all. Mutations C4-M26..M28 and M31.\n4 (minor, GUARD_BLOCKED vs UNAVAILABLE): reading kept; it is consistent with P4:1764-1765. Documented in the test docstring; needs lead sign-off and an HF and slice-text amendment.\n5 and 8 (minor, reduction test checks the fake): TRUE as stated. The test is kept, and its docstring now says what it proves and records the C5 verification debt.\n6 (major, E1): REAL. Added the drops-sbox-canary test (it also drives L0 to REJECTED CALC_FAILURE). After fixing the double to echo the scope, C4-M17 is killed.\n7 (major, E2): REAL. BACKTEST added to the parametrization, and a real virtual guard with _Forbidden live facts for SIMULATION and BACKTEST; C4-M18 killed 2/2.\n9 (minor, E5): REAL. New test; C4-M19 killed.\n10 (minor, E6): REAL. sbox-source fault; C4-M20 killed.\n11 (minor, OFFLINE golden and leverage): REAL. Literal facts hash and account hash pinned, leverage path asserted, stale-account behaviour shown; C4-M29 killed.\n12 (minor, bound type check): REAL. model_dump case added; C4-M30 killed.\n13 (minor, _composable docstring): REAL. Liquidity numbers changed so each leg kills alone, and the docstring corrected.",
+  "mutations": [
+   {
+    "id": "C4-M01",
+    "edit": "guard facts age not checked (stale or future facts selected)",
+    "path": "src/trader/risk/inputs.py",
+    "old": "    if not 0 <= now_utc_ns - facts.as_of_ns <= max_age_ns:\n        return \"stale\"\n",
+    "new": "    if False:\n        return \"stale\"\n",
+    "tests": [
+     "tests/unit/risk/test_guard_selection.py::test_live_facts_missing_stale_mismatched_or_flagged_never_open_the_guard[one-ns-stale-NTC.GUARD_UNAVAILABLE]",
+     "tests/unit/risk/test_guard_selection.py::test_live_facts_missing_stale_mismatched_or_flagged_never_open_the_guard[future-NTC.GUARD_UNAVAILABLE]",
+     "tests/unit/risk/test_guard_selection.py::test_virtual_facts_that_are_not_this_books_current_ones_are_not_selected[stale]"
+    ]
+   },
+   {
+    "id": "C4-M02",
+    "edit": "CeilingView.sha256 not compared with GuardFacts.ceiling_set_sha256",
+    "path": "src/trader/risk/inputs.py",
+    "old": "    if facts.ceiling_set_sha256 != ceiling.sha256:\n",
+    "new": "    if False:\n",
+    "tests": [
+     "tests/unit/risk/test_guard_selection.py::test_live_facts_missing_stale_mismatched_or_flagged_never_open_the_guard[ceiling-hash-NTC.GUARD_UNAVAILABLE]",
+     "tests/unit/risk/test_guard_selection.py::test_virtual_facts_that_are_not_this_books_current_ones_are_not_selected[ceiling-hash]"
+    ]
+   },
+   {
+    "id": "C4-M03",
+    "edit": "a LIVE book is served by the virtual guard instead of the safe-box sources",
+    "path": "src/trader/risk/inputs.py",
+    "old": "    if book is RiskBook.LIVE:\n        return _select_live(",
+    "new": "    if False:\n        return _select_live(",
+    "tests": [
+     "tests/unit/risk/test_guard_selection.py::test_live_reads_only_the_safe_box_sources_and_never_its_virtual_guard",
+     "tests/unit/risk/test_guard_selection.py::test_live_facts_missing_stale_mismatched_or_flagged_never_open_the_guard[current-None]"
+    ]
+   },
+   {
+    "id": "C4-M04",
+    "edit": "the canary of the last safe-box facts is ignored on PAPER",
+    "path": "src/trader/risk/inputs.py",
+    "old": "    if book is RiskBook.PAPER and live_facts is not None:\n",
+    "new": "    if False:\n",
+    "tests": [
+     "tests/unit/risk/test_guard_selection.py::test_virtual_books_read_the_safe_box_for_the_paper_canary_only[sbox-facts-PAPER]"
+    ]
+   },
+   {
+    "id": "C4-M05",
+    "edit": "SIMULATION also reads the live safe-box facts",
+    "path": "src/trader/risk/inputs.py",
+    "old": "    if book is RiskBook.PAPER and live_facts is not None:\n",
+    "new": "    if live_facts is not None:\n",
+    "tests": [
+     "tests/unit/risk/test_guard_selection.py::test_virtual_books_read_the_safe_box_for_the_paper_canary_only[sbox-facts-SIMULATION]"
+    ]
+   },
+   {
+    "id": "C4-M06",
+    "edit": "LIVE keeps the core offline copy for the M1 keys (overlay skipped)",
+    "path": "src/trader/risk/inputs.py",
+    "old": "    if book is not RiskBook.LIVE:\n        return offline\n",
+    "new": "    return offline\n",
+    "tests": [
+     "tests/unit/risk/test_guard_selection.py::test_live_limit_set_takes_every_m1_value_from_the_view_whatever_the_offline_copy[registry]",
+     "tests/unit/risk/test_guard_selection.py::test_live_limit_set_takes_every_m1_value_from_the_view_whatever_the_offline_copy[other]",
+     "tests/unit/risk/test_guard_selection.py::test_live_view_that_cannot_compose_with_the_core_numbers_gives_no_limit_set[known-limitation-a7-per-trade]"
+    ]
+   },
+   {
+    "id": "C4-M07",
+    "edit": "a working value above its ceiling is accepted (no CLASS_VIOLATION)",
+    "path": "src/trader/risk/inputs.py",
+    "old": "            code = RiskCode.CLASS_VIOLATION\n",
+    "new": "            code = None\n",
+    "tests": [
+     "tests/unit/risk/test_guard_selection.py::test_a_working_value_above_its_ceiling_is_a_class_violation_at_load[LIVE-risk_per_trade]",
+     "tests/unit/risk/test_guard_selection.py::test_a_working_value_above_its_ceiling_is_a_class_violation_at_load[PAPER-daily_loss]"
+    ]
+   },
+   {
+    "id": "C4-M08",
+    "edit": "a working value equal to its ceiling is refused (> becomes >=)",
+    "path": "src/trader/risk/inputs.py",
+    "old": "Fraction(value) > Fraction(cap)",
+    "new": "Fraction(value) >= Fraction(cap)",
+    "tests": [
+     "tests/unit/risk/test_guard_selection.py::test_a_working_value_above_its_ceiling_is_a_class_violation_at_load[PAPER-risk_per_trade]",
+     "tests/unit/risk/test_guard_selection.py::test_a_working_value_above_its_ceiling_is_a_class_violation_at_load[LIVE-drawdown]"
+    ]
+   },
+   {
+    "id": "C4-M09",
+    "edit": "the working reset floors (daily_pending, drawdown_pending) are not checked",
+    "path": "src/trader/risk/inputs.py",
+    "old": "        (working.daily_pending, CeilingKey.DAILY_LOSS),\n        (working.drawdown_pending, CeilingKey.DRAWDOWN_FLATTEN),\n",
+    "new": "",
+    "tests": [
+     "tests/unit/risk/test_guard_selection.py::test_a_working_value_above_its_ceiling_is_a_class_violation_at_load[LIVE-daily_pending]",
+     "tests/unit/risk/test_guard_selection.py::test_a_working_value_above_its_ceiling_is_a_class_violation_at_load[PAPER-drawdown_pending]"
+    ]
+   },
+   {
+    "id": "C4-M10",
+    "edit": "a book without a ceiling view gets the core offline copy",
+    "path": "src/trader/risk/inputs.py",
+    "old": "        return RiskCode.GUARD_UNAVAILABLE if book is RiskBook.LIVE else RiskCode.CALC_FAILURE\n",
+    "new": "        return offline\n",
+    "tests": [
+     "tests/unit/risk/test_guard_selection.py::test_live_without_a_ceiling_view_reads_no_facts_and_builds_no_limit_set",
+     "tests/unit/risk/test_guard_selection.py::test_virtual_facts_that_are_not_this_books_current_ones_are_not_selected[unavailable]"
+    ]
+   },
+   {
+    "id": "C4-M11",
+    "edit": "entry_cap_bps not taken from the selected CeilingView",
+    "path": "src/trader/risk/inputs.py",
+    "old": "        return self.ceiling.max_slippage_bps.get(family)\n",
+    "new": "        return None\n",
+    "tests": [
+     "tests/unit/risk/test_guard_selection.py::test_entry_cap_comes_from_the_selected_view_of_each_book"
+    ]
+   },
+   {
+    "id": "C4-M12",
+    "edit": "a stale or future leverage bound is accepted",
+    "path": "src/trader/risk/inputs.py",
+    "old": "            or not 0 <= now_utc_ns - bound.as_of_utc_ns <= max_age_ns\n",
+    "new": "",
+    "tests": [
+     "tests/unit/risk/test_guard_selection.py::test_leverage_bound_is_unknown_unless_current_for_that_instrument"
+    ]
+   },
+   {
+    "id": "C4-M13",
+    "edit": "virtual facts of another book are accepted",
+    "path": "src/trader/risk/inputs.py",
+    "old": "        or origin.book is not book\n",
+    "new": "",
+    "tests": [
+     "tests/unit/risk/test_guard_selection.py::test_virtual_facts_that_are_not_this_books_current_ones_are_not_selected[other-book]"
+    ]
+   },
+   {
+    "id": "C4-M14",
+    "edit": "virtual facts claiming a safe-box canary that was never given are accepted",
+    "path": "src/trader/risk/inputs.py",
+    "old": "        or (origin.canary_source is CanarySource.SBOX_LAST) != (canary is not None)\n",
+    "new": "",
+    "tests": [
+     "tests/unit/risk/test_guard_selection.py::test_virtual_facts_that_are_not_this_books_current_ones_are_not_selected[claims-sbox-canary]"
+    ]
+   },
+   {
+    "id": "C4-M15",
+    "edit": "the LIVE selection drops the safe-box leverage bound",
+    "path": "src/trader/risk/inputs.py",
+    "old": "        leverage=live_leverage,\n",
+    "new": "        leverage=None,\n",
+    "tests": [
+     "tests/unit/risk/test_guard_selection.py::test_live_reads_only_the_safe_box_sources_and_never_its_virtual_guard",
+     "tests/unit/risk/test_guard_selection.py::test_live_facts_missing_stale_mismatched_or_flagged_never_open_the_guard[current-None]"
+    ]
+   },
+   {
+    "id": "C4-M16",
+    "edit": "a malformed registered authority row is accepted from the AuthoritySource",
+    "path": "src/trader/risk/inputs.py",
+    "old": "        if type(ref) is not str or not ref or type(authority) is not RegisteredAuthority:\n",
+    "new": "        if False:\n",
+    "tests": [
+     "tests/unit/risk/test_guard_selection.py::test_registered_authorities_come_only_from_an_injected_source"
+    ]
+   },
+   {
+    "id": "C4-M17",
+    "edit": "the selection accepts virtual facts that ignored the safe-box canary it was given (reviewer E1)",
+    "path": "src/trader/risk/inputs.py",
+    "old": "        or (origin.canary_source is CanarySource.SBOX_LAST) != (canary is not None)\n",
+    "new": "        or (origin.canary_source is CanarySource.SBOX_LAST and canary is None)\n",
+    "tests": [
+     "tests/unit/risk/test_guard_selection.py::test_virtual_facts_must_carry_the_copied_canary_and_its_scope_as_given[drops-sbox-canary]"
+    ]
+   },
+   {
+    "id": "C4-M18",
+    "edit": "BACKTEST reads the live safe-box facts for a canary (reviewer E2)",
+    "path": "src/trader/risk/inputs.py",
+    "old": "    if book is RiskBook.PAPER and live_facts is not None:\n",
+    "new": "    if book is not RiskBook.SIMULATION and live_facts is not None:\n",
+    "tests": [
+     "tests/unit/risk/test_guard_selection.py::test_virtual_books_read_the_safe_box_for_the_paper_canary_only[sbox-facts-BACKTEST]",
+     "tests/unit/risk/test_guard_selection.py::test_virtual_books_never_read_a_live_ceiling_and_paper_reads_facts_only_for_canary"
+    ]
+   },
+   {
+    "id": "C4-M19",
+    "edit": "LIVE with a ceiling source and no facts source is not caught (reviewer E5)",
+    "path": "src/trader/risk/inputs.py",
+    "old": "    if live_facts is None:\n        return _unknown(book, ceiling, \"facts\")\n",
+    "new": "",
+    "tests": [
+     "tests/unit/risk/test_guard_selection.py::test_live_with_ceilings_but_no_facts_source_is_unknown_not_a_crash"
+    ]
+   },
+   {
+    "id": "C4-M20",
+    "edit": "virtual facts whose origin names the safe-box client are accepted (reviewer E6)",
+    "path": "src/trader/risk/inputs.py",
+    "old": "        or origin.source is not GuardSource.VIRTUAL_ACCOUNT\n",
+    "new": "",
+    "tests": [
+     "tests/unit/risk/test_guard_selection.py::test_virtual_facts_that_are_not_this_books_current_ones_are_not_selected[sbox-source]"
+    ]
+   },
+   {
+    "id": "C4-M21",
+    "edit": "LIVE keeps the core per-family leverage caps instead of his LEVERAGE (finding 1)",
+    "path": "src/trader/risk/inputs.py",
+    "old": "    for family in LIMIT_FAMILIES:\n        values[family_key(family, \"max_leverage\")] = values[LIMIT_PREFIX + \"max_leverage\"]\n",
+    "new": "",
+    "tests": [
+     "tests/unit/risk/test_guard_selection.py::test_live_limit_set_takes_every_m1_value_from_the_view_whatever_the_offline_copy[registry]",
+     "tests/unit/risk/test_guard_selection.py::test_live_limit_set_takes_every_m1_value_from_the_view_whatever_the_offline_copy[other]",
+     "tests/unit/risk/test_guard_selection.py::test_a_tighter_live_leverage_ceiling_lowers_the_leverage_instead_of_closing_live[4-gross2-net2]",
+     "tests/unit/risk/test_guard_selection.py::test_a_tighter_live_leverage_ceiling_lowers_the_leverage_instead_of_closing_live[50-gross0-net0]"
+    ]
+   },
+   {
+    "id": "C4-M22",
+    "edit": "a LEVERAGE below the rule-8 bound does not lower the gross cap (LIVE closes instead)",
+    "path": "src/trader/risk/inputs.py",
+    "old": "    gross = min(gross, usable)\n",
+    "new": "",
+    "tests": [
+     "tests/unit/risk/test_guard_selection.py::test_a_tighter_live_leverage_ceiling_lowers_the_leverage_instead_of_closing_live[2-gross4-net4]",
+     "tests/unit/risk/test_guard_selection.py::test_a_tighter_live_leverage_ceiling_lowers_the_leverage_instead_of_closing_live[1-gross5-net5]"
+    ]
+   },
+   {
+    "id": "C4-M23",
+    "edit": "a per-trade ceiling below the bootstrap size does not lower it (LIVE closes instead)",
+    "path": "src/trader/risk/inputs.py",
+    "old": "    initial = min(initial, per_trade)\n",
+    "new": "",
+    "tests": [
+     "tests/unit/risk/test_guard_selection.py::test_a_tighter_live_per_trade_ceiling_lowers_the_bootstrap_and_probe_sizes[per_trade2-initial2-probe2]"
+    ]
+   },
+   {
+    "id": "C4-M24",
+    "edit": "the net exposure cap is not lowered to the lowered gross cap",
+    "path": "src/trader/risk/inputs.py",
+    "old": "LIMIT_PREFIX + \"max_net_exposure_fraction\": min(net, gross),",
+    "new": "LIMIT_PREFIX + \"max_net_exposure_fraction\": net,",
+    "tests": [
+     "tests/unit/risk/test_guard_selection.py::test_a_tighter_live_leverage_ceiling_lowers_the_leverage_instead_of_closing_live[1-gross5-net5]"
+    ]
+   },
+   {
+    "id": "C4-M25",
+    "edit": "the probe size is not lowered to the lowered bootstrap size",
+    "path": "src/trader/risk/inputs.py",
+    "old": "LIMIT_PREFIX + \"probe_risk_fraction\": min(probe, initial),",
+    "new": "LIMIT_PREFIX + \"probe_risk_fraction\": probe,",
+    "tests": [
+     "tests/unit/risk/test_guard_selection.py::test_a_tighter_live_per_trade_ceiling_lowers_the_bootstrap_and_probe_sizes[per_trade4-initial4-probe4]"
+    ]
+   },
+   {
+    "id": "C4-M26",
+    "edit": "the LIVE origin drops the canary.other_venues policy (finding 3)",
+    "path": "src/trader/risk/inputs.py",
+    "old": "        canary_source=CanarySource.SBOX_LAST,\n        canary_other_venues=canary_other_venues,\n",
+    "new": "        canary_source=CanarySource.SBOX_LAST,\n        canary_other_venues=None,\n",
+    "tests": [
+     "tests/unit/risk/test_guard_selection.py::test_an_active_canary_is_scoped_by_its_policy_on_paper_as_on_live[LIVE-evidence-pause]",
+     "tests/unit/risk/test_guard_selection.py::test_an_active_canary_is_scoped_by_its_policy_on_paper_as_on_live[LIVE-other-trade]"
+    ]
+   },
+   {
+    "id": "C4-M27",
+    "edit": "PAPER copies the canary without the policy that scopes it (finding 3)",
+    "path": "src/trader/risk/inputs.py",
+    "old": "    scope = None if canary is None else canary_other_venues\n",
+    "new": "    scope = None\n",
+    "tests": [
+     "tests/unit/risk/test_guard_selection.py::test_an_active_canary_is_scoped_by_its_policy_on_paper_as_on_live[PAPER-evidence-pause]",
+     "tests/unit/risk/test_guard_selection.py::test_virtual_books_read_the_safe_box_for_the_paper_canary_only[sbox-facts-PAPER]"
+    ]
+   },
+   {
+    "id": "C4-M28",
+    "edit": "virtual facts that change or invent the canary scope are accepted",
+    "path": "src/trader/risk/inputs.py",
+    "old": "        or origin.canary_other_venues is not scope\n",
+    "new": "",
+    "tests": [
+     "tests/unit/risk/test_guard_selection.py::test_virtual_facts_must_carry_the_copied_canary_and_its_scope_as_given[rescoped]",
+     "tests/unit/risk/test_guard_selection.py::test_virtual_facts_must_carry_the_copied_canary_and_its_scope_as_given[scope-without-canary]"
+    ]
+   },
+   {
+    "id": "C4-M29",
+    "edit": "the OFFLINE selection drops its leverage-bound source (finding 11)",
+    "path": "src/trader/risk/inputs.py",
+    "old": "        leverage=leverage,\n        note=OFFLINE_GUARD_NOTE,\n",
+    "new": "        leverage=None,\n        note=OFFLINE_GUARD_NOTE,\n",
+    "tests": [
+     "tests/unit/risk/test_guard_selection.py::test_offline_guard_is_pinned_open_labelled_and_approves_the_dry_run_case"
+    ]
+   },
+   {
+    "id": "C4-M30",
+    "edit": "a leverage bound of another type is accepted (finding 12)",
+    "path": "src/trader/risk/inputs.py",
+    "old": "            type(bound) is not GuardLeverageBound\n            or bound.key != key\n",
+    "new": "            bound.key != key\n",
+    "tests": [
+     "tests/unit/risk/test_guard_selection.py::test_leverage_bound_is_unknown_unless_current_for_that_instrument"
+    ]
+   },
+   {
+    "id": "C4-M31",
+    "edit": "a canary.other_venues policy of another type is accepted",
+    "path": "src/trader/risk/inputs.py",
+    "old": "    if canary_other_venues is not None and type(canary_other_venues) is not CanaryOtherVenues:\n",
+    "new": "    if False:\n",
+    "tests": [
+     "tests/unit/risk/test_guard_selection.py::test_a_guard_selection_binds_its_facts_origin_book_and_view"
+    ]
+   }
+  ],
+  "needs_other_files": "No edit outside my four files was needed. Follow-ups for other owners: (1) P4-02 (paper_guard.py) and C5: the adapter over PaperGuardOwner must implement VirtualGuardSource.guard_snapshot(canary, canary_other_venues) and echo both into its GuardOrigin, and C5 must pass SI28's canary.other_venues policy to select_guard. (2) The lead must record in docs/HANDOFF.md: open issue A (pinned known limitation), the depth-share spec gap, the finding-1 option (a) choice, the finding-4 GUARD_BLOCKED reading (and amend the slices.json P4-03 text), and the C5 verification debt for the reduction property. (3) Other slices' Linux failures, not mine: src/trader_domain/virtual_account.py VEN-1 (test_venue_static) and src/trader/risk/virtual_account.py:255 reading the clock in test_owned_account_source; the vault pywin32 IMP-3 failure looks environmental."
+ }
+}

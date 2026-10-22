@@ -1,0 +1,1491 @@
+[
+ {
+  "id": "C2-M11",
+  "edit": "a duplicate lifecycle answer aliases the stored ledger",
+  "path": "src/trader/risk/memory_store.py",
+  "old": "                before,\n                _ledger(stored),\n",
+  "new": "                before,\n                stored,\n",
+  "tests": [
+   "tests/unit/risk/test_memory_store.py::test_duplicate_lifecycle_answer_never_aliases_the_stored_ledger"
+  ],
+  "slice": "P4-01"
+ },
+ {
+  "id": "C2-M12",
+  "edit": "a supplied Dispatch is stored without detaching (still validated)",
+  "path": "src/trader/risk/memory_store.py",
+  "old": "        return Dispatch(value.reservation_id, _fact(value.event))\n",
+  "new": "        return Dispatch(value.reservation_id, (_fact(value.event), value.event)[1])\n",
+  "tests": [
+   "tests/unit/risk/test_memory_store.py::test_lifecycle_inputs_and_answers_never_alias_the_stored_ledger[dispatch]"
+  ],
+  "slice": "P4-01"
+ },
+ {
+  "id": "C2-M13",
+  "edit": "a supplied Terminal is stored without detaching",
+  "path": "src/trader/risk/memory_store.py",
+  "old": "        return Terminal(value.reservation_id, _fact(value.event))\n",
+  "new": "        return Terminal(value.reservation_id, value.event)\n",
+  "tests": [
+   "tests/unit/risk/test_memory_store.py::test_lifecycle_inputs_and_answers_never_alias_the_stored_ledger[terminal]"
+  ],
+  "slice": "P4-01"
+ },
+ {
+  "id": "C2-M14",
+  "edit": "the lifecycle faults answer aliases the stored conflicts",
+  "path": "src/trader/risk/memory_store.py",
+  "old": "\n        faults=tuple(_conflict(fault) for fault in transition.faults),\n",
+  "new": "\n        faults=transition.faults,\n",
+  "tests": [
+   "tests/unit/risk/test_memory_store.py::test_contradictory_fact_is_published_as_a_fault_that_keeps_blocking"
+  ],
+  "slice": "P4-01"
+ },
+ {
+  "id": "C2-M15",
+  "edit": "a lost lifecycle race reports the pre-race stamp",
+  "path": "src/trader/risk/memory_store.py",
+  "old": "        return applied if published else Stale(self._current(latest, book))\n",
+  "new": "        return applied if published else Stale(before)\n",
+  "tests": [
+   "tests/unit/risk/test_memory_store.py::test_lifecycle_cas_reports_the_root_that_won_the_race"
+  ],
+  "slice": "P4-01"
+ },
+ {
+  "id": "C2-M16",
+  "edit": "revoke skips its own time check",
+  "path": "src/trader_domain/risk_reservations.py",
+  "old": "    _integer(now_utc_ns, _TIME)\n    item = _find(ledger, reservation_id)\n    if item.phase is ReservationPhase.EXPIRED:\n",
+  "new": "    item = _find(ledger, reservation_id)\n    if item.phase is ReservationPhase.EXPIRED:\n",
+  "tests": [
+   "tests/unit/risk/test_reservations.py::test_revoke_rejects_bool_or_out_of_range_time[True-True]",
+   "tests/unit/risk/test_reservations.py::test_revoke_rejects_bool_or_out_of_range_time[-1-True]"
+  ],
+  "slice": "P4-01"
+ },
+ {
+  "id": "C2-M17",
+  "edit": "a lifecycle publication prunes released cash holds",
+  "path": "src/trader/risk/memory_store.py",
+  "old": "        after.revision, current.states, transition.ledger, current.cash_holds, current.virtual\n",
+  "new": "        after.revision, current.states, transition.ledger, tuple(h for h in current.cash_holds if h.requirement.reservation_spec.original.reservation_id in {i.spec.original.reservation_id for i in transition.ledger.items if i.retained_units > 0}), current.virtual\n",
+  "tests": [
+   "tests/unit/risk/test_memory_store.py::test_late_dispatch_after_a_tombstone_restores_the_whole_hold_and_keeps_its_fault[expired]",
+   "tests/unit/risk/test_memory_store.py::test_late_dispatch_after_a_tombstone_restores_the_whole_hold_and_keeps_its_fault[revoked]"
+  ],
+  "slice": "P4-01"
+ },
+ {
+  "id": "C2-M18",
+  "edit": "a supplied Unknown is stored without detaching",
+  "path": "src/trader/risk/memory_store.py",
+  "old": "        return Unknown(value.reservation_id, _fact(value.event))\n",
+  "new": "        return Unknown(value.reservation_id, value.event)\n",
+  "tests": [
+   "tests/unit/risk/test_memory_store.py::test_lifecycle_inputs_and_answers_never_alias_the_stored_ledger[unknown]"
+  ],
+  "slice": "P4-01"
+ },
+ {
+  "id": "C2-M19",
+  "edit": "an exact retry of a contradictory fact answers no fault",
+  "path": "src/trader/risk/memory_store.py",
+  "old": "                faults=_raised(stored, copied),\n",
+  "new": "                faults=(),\n",
+  "tests": [
+   "tests/unit/risk/test_memory_store.py::test_contradictory_fact_is_published_as_a_fault_that_keeps_blocking",
+   "tests/unit/risk/test_memory_store.py::test_late_dispatch_after_a_tombstone_restores_the_whole_hold_and_keeps_its_fault[expired]",
+   "tests/unit/risk/test_memory_store.py::test_late_dispatch_after_a_tombstone_restores_the_whole_hold_and_keeps_its_fault[revoked]"
+  ],
+  "slice": "P4-01"
+ },
+ {
+  "id": "C2-M20",
+  "edit": "revoke answers a tombstone revived by a late fact as a duplicate",
+  "path": "src/trader_domain/risk_reservations.py",
+  "old": "    if item.phase is ReservationPhase.EXPIRED:\n",
+  "new": "    if item.expired_at_ns is not None:\n",
+  "tests": [
+   "tests/unit/risk/test_reservations.py::test_late_fact_after_revoke_holds_the_whole_commitment_again[DISPATCH]",
+   "tests/unit/risk/test_reservations.py::test_late_fact_after_revoke_holds_the_whole_commitment_again[FILL]",
+   "tests/unit/risk/test_memory_store.py::test_late_dispatch_after_a_tombstone_restores_the_whole_hold_and_keeps_its_fault[expired]",
+   "tests/unit/risk/test_memory_store.py::test_late_dispatch_after_a_tombstone_restores_the_whole_hold_and_keeps_its_fault[revoked]"
+  ],
+  "slice": "P4-01"
+ },
+ {
+  "id": "C2-M21",
+  "edit": "the retry faults answer aliases the stored conflicts",
+  "path": "src/trader/risk/memory_store.py",
+  "old": "        _conflict(fault)\n        for item in ledger.items\n",
+  "new": "        fault\n        for item in ledger.items\n",
+  "tests": [
+   "tests/unit/risk/test_memory_store.py::test_contradictory_fact_is_published_as_a_fault_that_keeps_blocking"
+  ],
+  "slice": "P4-01"
+ },
+ {
+  "id": "C3-M1",
+  "edit": "the commit binds the activation facts again, not facts re-derived from the replaced root",
+  "path": "src/trader/risk/paper_guard.py",
+  "old": "            or declared != encode(owned_facts)\n",
+  "new": "            or declared != encode(payload.facts)\n",
+  "tests": [
+   "tests/unit/ctl/test_native_guard_policy_binding.py::test_sequential_simulation_commits_all_bind_on_facts_of_each_new_root[2]",
+   "tests/unit/ctl/test_native_guard_policy_binding.py::test_facts_not_derived_from_the_current_root_are_refused[previous-root]"
+  ],
+  "slice": "P4-02"
+ },
+ {
+  "id": "C3-M2",
+  "edit": "paper facts ignore the ledger revision (facts of another root would match)",
+  "path": "src/trader_domain/virtual_account.py",
+  "old": "    return _paper_account(book, capital, rows, ledger.revision, now)\n",
+  "new": "    return _paper_account(book, capital, rows, 0, now)\n",
+  "tests": [
+   "tests/unit/risk/test_virtual_account.py::test_facts_name_their_ledger_revision_and_leave_undispatched_reserves_to_r9",
+   "tests/unit/risk/test_paper_guard_source.py::test_derivation_follows_the_root_ledger_and_refuses_an_unprojectable_one"
+  ],
+  "slice": "P4-02"
+ },
+ {
+  "id": "C3-M3",
+  "edit": "a dispatched reservation is silently dropped from the paper account instead of refused",
+  "path": "src/trader_domain/virtual_account.py",
+  "old": "    if any(view.dispatched for view in reservation_views(ledger).views):\n",
+  "new": "    if False and any(view.dispatched for view in reservation_views(ledger).views):\n",
+  "tests": [
+   "tests/unit/risk/test_virtual_account.py::test_a_dispatched_reservation_has_no_phase4_projection_until_it_ends",
+   "tests/unit/risk/test_paper_guard_source.py::test_derivation_follows_the_root_ledger_and_refuses_an_unprojectable_one"
+  ],
+  "slice": "P4-02"
+ },
+ {
+  "id": "C3-M4",
+  "edit": "account() keeps the genesis creation time (the stale account D3 fixes)",
+  "path": "src/trader/risk/virtual_account.py",
+  "old": "        return virtual_account_state(genesis, self._config.static_positions, now)\n",
+  "new": "        return virtual_account_state(genesis, self._config.static_positions, genesis.as_of_utc_ns)\n",
+  "tests": [
+   "tests/unit/risk/test_virtual_account.py::test_owned_account_is_stamped_by_the_owned_corrected_clock_with_its_static_book",
+   "tests/unit/ctl/test_native_guard_policy_binding.py::test_a_commit_keeps_the_guard_active_and_its_facts_follow_the_new_root[PAPER]"
+  ],
+  "slice": "P4-02"
+ },
+ {
+  "id": "C3-M5",
+  "edit": "account() falls back to host time when the owned clock is unusable",
+  "path": "src/trader/risk/virtual_account.py",
+  "old": "            now = _owned_reading(base, self._clock)[3]\n",
+  "new": "            now = self._clock.now_utc_ns()\n",
+  "tests": [
+   "tests/unit/risk/test_virtual_account.py::test_unusable_owned_clock_makes_the_account_unavailable",
+   "tests/unit/risk/test_virtual_account.py::test_owned_account_is_stamped_by_the_owned_corrected_clock_with_its_static_book"
+  ],
+  "slice": "P4-02"
+ },
+ {
+  "id": "C3-M6",
+  "edit": "account() drops the static book",
+  "path": "src/trader/risk/virtual_account.py",
+  "old": "        return virtual_account_state(genesis, self._config.static_positions, now)\n",
+  "new": "        return virtual_account_state(genesis, (), now)\n",
+  "tests": [
+   "tests/unit/risk/test_virtual_account.py::test_owned_account_is_stamped_by_the_owned_corrected_clock_with_its_static_book"
+  ],
+  "slice": "P4-02"
+ },
+ {
+  "id": "C3-M7",
+  "edit": "the guard owner keeps no static book (every derivation drops it)",
+  "path": "src/trader/risk/paper_guard.py",
+  "old": "        ].static_positions()\n",
+  "new": "        ].static_positions()[:0]\n",
+  "tests": [
+   "tests/unit/ctl/test_native_guard_policy_binding.py::test_static_book_guard_facts_carry_the_static_rows_and_bind",
+   "tests/unit/risk/test_paper_guard_source.py::test_the_owner_static_book_reaches_the_derived_facts"
+  ],
+  "slice": "P4-02"
+ },
+ {
+  "id": "C3-M8",
+  "edit": "guard_snapshot stamps facts with the activation time instead of the owned clock now",
+  "path": "src/trader/risk/paper_guard.py",
+  "old": "            _guard_now(root, binding.clock),\n",
+  "new": "            view.activation.payload.facts.as_of_ns,\n",
+  "tests": [
+   "tests/unit/ctl/test_native_guard_policy_binding.py::test_a_commit_keeps_the_guard_active_and_its_facts_follow_the_new_root[PAPER]",
+   "tests/unit/ctl/test_native_guard_policy_binding.py::test_current_facts_need_a_usable_owned_clock_and_active_configuration[invalidated]"
+  ],
+  "slice": "P4-02"
+ },
+ {
+  "id": "C3-M9",
+  "edit": "the static book may post more than the starting equity",
+  "path": "src/trader_domain/virtual_account.py",
+  "old": "    if available < 0:\n",
+  "new": "    if False:\n",
+  "tests": [
+   "tests/unit/risk/test_virtual_account.py::test_the_static_book_is_one_funded_exact_tuple[overspend]"
+  ],
+  "slice": "P4-02"
+ },
+ {
+  "id": "C3-M10",
+  "edit": "a static row is granted whole-cover credit instead of its whole posted margin",
+  "path": "src/trader_domain/virtual_account.py",
+  "old": "        whole_cover=False,\n",
+  "new": "        whole_cover=True,\n",
+  "tests": [
+   "tests/unit/risk/test_virtual_account.py::test_static_usd_m_row_appears_in_account_guard_facts_and_book_exposures",
+   "tests/unit/risk/test_virtual_account.py::test_static_coin_m_row_buys_its_coin_pool_from_the_one_scalar"
+  ],
+  "slice": "P4-02"
+ },
+ {
+  "id": "C3-M11",
+  "edit": "guard_snapshot derives facts without the static book",
+  "path": "src/trader/risk/paper_guard.py",
+  "old": "            self._static_positions,\n            _guard_now(root, binding.clock),\n",
+  "new": "            (),\n            _guard_now(root, binding.clock),\n",
+  "tests": [
+   "tests/unit/ctl/test_native_guard_policy_binding.py::test_static_book_guard_facts_carry_the_static_rows_and_bind"
+  ],
+  "slice": "P4-02"
+ },
+ {
+  "id": "C3-M12",
+  "edit": "the commit re-derives without the static book",
+  "path": "src/trader/risk/paper_guard.py",
+  "old": "            self._static_positions,\n            facts.as_of_ns,\n",
+  "new": "            (),\n            facts.as_of_ns,\n",
+  "tests": [
+   "tests/unit/ctl/test_native_guard_policy_binding.py::test_static_book_guard_facts_carry_the_static_rows_and_bind"
+  ],
+  "slice": "P4-02"
+ },
+ {
+  "id": "C3-M13",
+  "edit": "a corrected read before genesis raises instead of being unavailable",
+  "path": "src/trader/risk/virtual_account.py",
+  "old": "        if now < genesis.as_of_utc_ns:\n            return None\n",
+  "new": "",
+  "tests": [
+   "tests/unit/risk/test_virtual_account.py::test_unusable_owned_clock_makes_the_account_unavailable[stepped-back-within-tolerance]"
+  ],
+  "slice": "P4-02"
+ },
+ {
+  "id": "C3-M14",
+  "edit": "the USDT pool margin keeps the scalar after buying the coin pool",
+  "path": "src/trader_domain/virtual_account.py",
+  "old": "                margin_balance=pools.wallet,\n                available_balance=pools.available,\n",
+  "new": "                margin_balance=capital,\n                available_balance=pools.available,\n",
+  "tests": [
+   "tests/unit/risk/test_virtual_account.py::test_static_coin_m_row_buys_its_coin_pool_from_the_one_scalar",
+   "tests/unit/risk/test_virtual_account.py::test_one_scalar_funds_a_mixed_static_book_exactly"
+  ],
+  "slice": "P4-02"
+ },
+ {
+  "id": "C3-M15",
+  "edit": "the static row's predicted funding rate is dropped",
+  "path": "src/trader_domain/virtual_account.py",
+  "old": "        predicted_rate=row.predicted_funding_rate,\n",
+  "new": "        predicted_rate=row.last_funding_rate,\n",
+  "tests": [
+   "tests/unit/risk/test_virtual_account.py::test_static_row_funding_reserve_takes_the_larger_signed_rate"
+  ],
+  "slice": "P4-02"
+ },
+ {
+  "id": "C3-M16",
+  "edit": "every static row is treated as long",
+  "path": "src/trader_domain/virtual_account.py",
+  "old": "        long = held.direction is PositionDirection.LONG\n",
+  "new": "        long = True\n",
+  "tests": [
+   "tests/unit/risk/test_virtual_account.py::test_a_short_static_row_is_accepted_and_its_profit_side_stop_refused"
+  ],
+  "slice": "P4-02"
+ },
+ {
+  "id": "C3-M17",
+  "edit": "an ISOLATED static row may post zero or negative margin",
+  "path": "src/trader_domain/virtual_account.py",
+  "old": "        if held.margin_type is not MarginType.ISOLATED or margin is None or margin <= 0:\n",
+  "new": "        if held.margin_type is not MarginType.ISOLATED or margin is None:\n",
+  "tests": [
+   "tests/unit/risk/test_virtual_account.py::test_static_rows_refuse_unsound_declarations[isolated-zero]",
+   "tests/unit/risk/test_virtual_account.py::test_static_rows_refuse_unsound_declarations[isolated-negative]"
+  ],
+  "slice": "P4-02"
+ },
+ {
+  "id": "C3-M18",
+  "edit": "the published s_star is the entry, not the declared stop",
+  "path": "src/trader_domain/virtual_account.py",
+  "old": "        s_star=cast(\"Decimal\", held.stop_price),\n",
+  "new": "        s_star=held.entry_price,\n",
+  "tests": [
+   "tests/unit/risk/test_virtual_account.py::test_static_usd_m_row_appears_in_account_guard_facts_and_book_exposures",
+   "tests/unit/risk/test_virtual_account.py::test_a_short_static_row_is_accepted_and_its_profit_side_stop_refused"
+  ],
+  "slice": "P4-02"
+ },
+ {
+  "id": "C3-M19",
+  "edit": "a COIN-M static row may post another coin than its contract's",
+  "path": "src/trader_domain/virtual_account.py",
+  "old": "            if not held.symbol.startswith(f\"{held.margin_asset}USD_\"):\n                raise ValueError(\"a COIN-M static row posts its own contract's coin\")\n",
+  "new": "",
+  "tests": [
+   "tests/unit/risk/test_virtual_account.py::test_static_rows_refuse_unsound_declarations[coin-m-foreign-margin]"
+  ],
+  "slice": "P4-02"
+ },
+ {
+  "id": "C3-M20",
+  "edit": "the projections accept a LIVE or forged genesis",
+  "path": "src/trader_domain/virtual_account.py",
+  "old": "    return _book(book), _capital(capital), _time(created)\n",
+  "new": "    return book, capital, created\n",
+  "tests": [
+   "tests/unit/risk/test_virtual_account.py::test_projections_refuse_a_forged_or_live_genesis[live]",
+   "tests/unit/risk/test_virtual_account.py::test_projections_refuse_a_forged_or_live_genesis[negative-capital]"
+  ],
+  "slice": "P4-02"
+ },
+ {
+  "id": "C3-M21",
+  "edit": "the activation derives its facts without the static book",
+  "path": "src/trader/risk/paper_guard.py",
+  "old": "            self._static_positions,\n            virtual.receipt.genesis.as_of_utc_ns,\n",
+  "new": "            (),\n            virtual.receipt.genesis.as_of_utc_ns,\n",
+  "tests": [
+   "tests/unit/ctl/test_native_guard_policy_binding.py::test_static_book_guard_facts_carry_the_static_rows_and_bind"
+  ],
+  "slice": "P4-02"
+ },
+ {
+  "id": "C3-M22",
+  "edit": "the commit ignores the declared copied canary",
+  "path": "src/trader/risk/paper_guard.py",
+  "old": "            _declared_canary(facts, origin),\n",
+  "new": "            None,\n",
+  "tests": [
+   "tests/unit/ctl/test_native_guard_policy_binding.py::test_paper_selects_and_binds_the_copied_safe_box_canary"
+  ],
+  "slice": "P4-02"
+ },
+ {
+  "id": "C3-M23",
+  "edit": "guard_snapshot drops the copied canary",
+  "path": "src/trader/risk/paper_guard.py",
+  "old": "            canary,\n            canary_other_venues,\n        )\n        copy = self._shells.copies.raw\n",
+  "new": "            None,\n            None,\n        )\n        copy = self._shells.copies.raw\n",
+  "tests": [
+   "tests/unit/ctl/test_native_guard_policy_binding.py::test_paper_selects_and_binds_the_copied_safe_box_canary",
+   "tests/unit/ctl/test_native_guard_policy_binding.py::test_simulation_takes_no_safe_box_canary"
+  ],
+  "slice": "P4-02"
+ },
+ {
+  "id": "C3-M24",
+  "edit": "a non-PAPER book copies the safe-box canary",
+  "path": "src/trader/risk/paper_guard.py",
+  "old": "    if book is not RiskBook.PAPER:\n        raise ValueError(\"only PAPER copies the safe-box canary block\")\n",
+  "new": "",
+  "tests": [
+   "tests/unit/risk/test_paper_guard_source.py::test_only_paper_copies_the_safe_box_canary",
+   "tests/unit/ctl/test_native_guard_policy_binding.py::test_simulation_takes_no_safe_box_canary"
+  ],
+  "slice": "P4-02"
+ },
+ {
+  "id": "C3-M25",
+  "edit": "a declared CIJ canary is bound like the safe box's",
+  "path": "src/trader/risk/paper_guard.py",
+  "old": "    if origin.canary_source is not CanarySource.SBOX_LAST:\n        raise PaperGuardUnavailable(\"a virtual guard copies no canary but the safe box's last\")\n",
+  "new": "",
+  "tests": [
+   "tests/unit/risk/test_paper_guard_source.py::test_a_declared_canary_source_other_than_the_safe_box_is_refused"
+  ],
+  "slice": "P4-02"
+ },
+ {
+  "id": "C3-M26",
+  "edit": "a canary scope without a copied canary is accepted",
+  "path": "src/trader/risk/paper_guard.py",
+  "old": "        if scope is not None:\n            raise ValueError(\"a canary scope needs a copied canary\")\n",
+  "new": "",
+  "tests": [
+   "tests/unit/risk/test_paper_guard_source.py::test_a_copied_canary_is_an_exact_venue_map_with_its_exact_scope[scope-without-canary]",
+   "tests/unit/ctl/test_native_guard_policy_binding.py::test_simulation_takes_no_safe_box_canary"
+  ],
+  "slice": "P4-02"
+ },
+ {
+  "id": "C3-M27",
+  "edit": "current guard facts are stamped with the host clock",
+  "path": "src/trader/risk/paper_guard.py",
+  "old": "        return _corrected_point(root, _READ_BRACKET(clock))[3]\n",
+  "new": "        return clock.now_utc_ns()\n",
+  "tests": [
+   "tests/unit/risk/test_paper_guard_source.py::test_current_guard_time_comes_only_from_the_original_supported_clock"
+  ],
+  "slice": "P4-02"
+ },
+ {
+  "id": "C3-M28",
+  "edit": "a projection may be read before its genesis",
+  "path": "src/trader_domain/virtual_account.py",
+  "old": "    if now < created:\n        raise ValueError(\"a virtual read cannot precede its genesis\")\n",
+  "new": "",
+  "tests": [
+   "tests/unit/risk/test_virtual_account.py::test_a_read_is_stamped_at_its_own_time_and_never_before_genesis"
+  ],
+  "slice": "P4-02"
+ },
+ {
+  "id": "C3-M29",
+  "edit": "the coin pool is not bought from the one scalar",
+  "path": "src/trader_domain/virtual_account.py",
+  "old": "    wallet = _EXACT.subtract(capital, bought) if coins else capital\n",
+  "new": "    wallet = capital\n",
+  "tests": [
+   "tests/unit/risk/test_virtual_account.py::test_static_coin_m_row_buys_its_coin_pool_from_the_one_scalar",
+   "tests/unit/risk/test_virtual_account.py::test_one_scalar_funds_a_mixed_static_book_exactly"
+  ],
+  "slice": "P4-02"
+ },
+ {
+  "id": "C3-M30",
+  "edit": "static rows stay out of the ephemeral account",
+  "path": "src/trader_domain/virtual_account.py",
+  "old": "        positions=tuple(_held(row.held) for row in rows),\n",
+  "new": "        positions=(),\n",
+  "tests": [
+   "tests/unit/risk/test_virtual_account.py::test_static_usd_m_row_appears_in_account_guard_facts_and_book_exposures",
+   "tests/unit/risk/test_virtual_account.py::test_a_short_static_row_is_accepted_and_its_profit_side_stop_refused"
+  ],
+  "slice": "P4-02"
+ },
+ {
+  "id": "C3-M31",
+  "edit": "static rows stay out of the paper account the guard derives from",
+  "path": "src/trader_domain/virtual_account.py",
+  "old": "                positions=tuple(_paper_position(row) for row in rows),\n",
+  "new": "                positions=(),\n",
+  "tests": [
+   "tests/unit/risk/test_virtual_account.py::test_static_usd_m_row_appears_in_account_guard_facts_and_book_exposures",
+   "tests/unit/risk/test_paper_guard_source.py::test_the_owner_static_book_reaches_the_derived_facts"
+  ],
+  "slice": "P4-02"
+ },
+ {
+  "id": "C4-M01",
+  "edit": "guard facts age not checked (stale or future facts selected)",
+  "path": "src/trader/risk/inputs.py",
+  "old": "    if not 0 <= now_utc_ns - facts.as_of_ns <= max_age_ns:\n        return \"stale\"\n",
+  "new": "    if False:\n        return \"stale\"\n",
+  "tests": [
+   "tests/unit/risk/test_guard_selection.py::test_live_facts_missing_stale_mismatched_or_flagged_never_open_the_guard[one-ns-stale-NTC.GUARD_UNAVAILABLE]",
+   "tests/unit/risk/test_guard_selection.py::test_live_facts_missing_stale_mismatched_or_flagged_never_open_the_guard[future-NTC.GUARD_UNAVAILABLE]",
+   "tests/unit/risk/test_guard_selection.py::test_virtual_facts_that_are_not_this_books_current_ones_are_not_selected[stale]"
+  ],
+  "slice": "P4-03"
+ },
+ {
+  "id": "C4-M02",
+  "edit": "CeilingView.sha256 not compared with GuardFacts.ceiling_set_sha256",
+  "path": "src/trader/risk/inputs.py",
+  "old": "    if facts.ceiling_set_sha256 != ceiling.sha256:\n",
+  "new": "    if False:\n",
+  "tests": [
+   "tests/unit/risk/test_guard_selection.py::test_live_facts_missing_stale_mismatched_or_flagged_never_open_the_guard[ceiling-hash-NTC.GUARD_UNAVAILABLE]",
+   "tests/unit/risk/test_guard_selection.py::test_virtual_facts_that_are_not_this_books_current_ones_are_not_selected[ceiling-hash]"
+  ],
+  "slice": "P4-03"
+ },
+ {
+  "id": "C4-M03",
+  "edit": "a LIVE book is served by the virtual guard instead of the safe-box sources",
+  "path": "src/trader/risk/inputs.py",
+  "old": "    if book is RiskBook.LIVE:\n        return _select_live(",
+  "new": "    if False:\n        return _select_live(",
+  "tests": [
+   "tests/unit/risk/test_guard_selection.py::test_live_reads_only_the_safe_box_sources_and_never_its_virtual_guard",
+   "tests/unit/risk/test_guard_selection.py::test_live_facts_missing_stale_mismatched_or_flagged_never_open_the_guard[current-None]"
+  ],
+  "slice": "P4-03"
+ },
+ {
+  "id": "C4-M04",
+  "edit": "the canary of the last safe-box facts is ignored on PAPER",
+  "path": "src/trader/risk/inputs.py",
+  "old": "    if book is RiskBook.PAPER and live_facts is not None:\n",
+  "new": "    if False:\n",
+  "tests": [
+   "tests/unit/risk/test_guard_selection.py::test_virtual_books_read_the_safe_box_for_the_paper_canary_only[sbox-facts-PAPER]"
+  ],
+  "slice": "P4-03"
+ },
+ {
+  "id": "C4-M05",
+  "edit": "SIMULATION also reads the live safe-box facts",
+  "path": "src/trader/risk/inputs.py",
+  "old": "    if book is RiskBook.PAPER and live_facts is not None:\n",
+  "new": "    if live_facts is not None:\n",
+  "tests": [
+   "tests/unit/risk/test_guard_selection.py::test_virtual_books_read_the_safe_box_for_the_paper_canary_only[sbox-facts-SIMULATION]"
+  ],
+  "slice": "P4-03"
+ },
+ {
+  "id": "C4-M06",
+  "edit": "LIVE keeps the core offline copy for the M1 keys (overlay skipped)",
+  "path": "src/trader/risk/inputs.py",
+  "old": "    if book is not RiskBook.LIVE:\n        return offline\n",
+  "new": "    return offline\n",
+  "tests": [
+   "tests/unit/risk/test_guard_selection.py::test_live_limit_set_takes_every_m1_value_from_the_view_whatever_the_offline_copy[registry]",
+   "tests/unit/risk/test_guard_selection.py::test_live_limit_set_takes_every_m1_value_from_the_view_whatever_the_offline_copy[other]",
+   "tests/unit/risk/test_guard_selection.py::test_live_view_that_cannot_compose_with_the_core_numbers_gives_no_limit_set[known-limitation-a7-per-trade]"
+  ],
+  "slice": "P4-03"
+ },
+ {
+  "id": "C4-M07",
+  "edit": "a working value above its ceiling is accepted (no CLASS_VIOLATION)",
+  "path": "src/trader/risk/inputs.py",
+  "old": "            code = RiskCode.CLASS_VIOLATION\n",
+  "new": "            code = None\n",
+  "tests": [
+   "tests/unit/risk/test_guard_selection.py::test_a_working_value_above_its_ceiling_is_a_class_violation_at_load[LIVE-risk_per_trade]",
+   "tests/unit/risk/test_guard_selection.py::test_a_working_value_above_its_ceiling_is_a_class_violation_at_load[PAPER-daily_loss]"
+  ],
+  "slice": "P4-03"
+ },
+ {
+  "id": "C4-M08",
+  "edit": "a working value equal to its ceiling is refused (> becomes >=)",
+  "path": "src/trader/risk/inputs.py",
+  "old": "Fraction(value) > Fraction(cap)",
+  "new": "Fraction(value) >= Fraction(cap)",
+  "tests": [
+   "tests/unit/risk/test_guard_selection.py::test_a_working_value_above_its_ceiling_is_a_class_violation_at_load[PAPER-risk_per_trade]",
+   "tests/unit/risk/test_guard_selection.py::test_a_working_value_above_its_ceiling_is_a_class_violation_at_load[LIVE-drawdown]"
+  ],
+  "slice": "P4-03"
+ },
+ {
+  "id": "C4-M09",
+  "edit": "the working reset floors (daily_pending, drawdown_pending) are not checked",
+  "path": "src/trader/risk/inputs.py",
+  "old": "        (working.daily_pending, CeilingKey.DAILY_LOSS),\n        (working.drawdown_pending, CeilingKey.DRAWDOWN_FLATTEN),\n",
+  "new": "",
+  "tests": [
+   "tests/unit/risk/test_guard_selection.py::test_a_working_value_above_its_ceiling_is_a_class_violation_at_load[LIVE-daily_pending]",
+   "tests/unit/risk/test_guard_selection.py::test_a_working_value_above_its_ceiling_is_a_class_violation_at_load[PAPER-drawdown_pending]"
+  ],
+  "slice": "P4-03"
+ },
+ {
+  "id": "C4-M10",
+  "edit": "a book without a ceiling view gets the core offline copy",
+  "path": "src/trader/risk/inputs.py",
+  "old": "        return RiskCode.GUARD_UNAVAILABLE if book is RiskBook.LIVE else RiskCode.CALC_FAILURE\n",
+  "new": "        return offline\n",
+  "tests": [
+   "tests/unit/risk/test_guard_selection.py::test_live_without_a_ceiling_view_reads_no_facts_and_builds_no_limit_set",
+   "tests/unit/risk/test_guard_selection.py::test_virtual_facts_that_are_not_this_books_current_ones_are_not_selected[unavailable]"
+  ],
+  "slice": "P4-03"
+ },
+ {
+  "id": "C4-M11",
+  "edit": "entry_cap_bps not taken from the selected CeilingView",
+  "path": "src/trader/risk/inputs.py",
+  "old": "        return self.ceiling.max_slippage_bps.get(family)\n",
+  "new": "        return None\n",
+  "tests": [
+   "tests/unit/risk/test_guard_selection.py::test_entry_cap_comes_from_the_selected_view_of_each_book"
+  ],
+  "slice": "P4-03"
+ },
+ {
+  "id": "C4-M12",
+  "edit": "a stale or future leverage bound is accepted",
+  "path": "src/trader/risk/inputs.py",
+  "old": "            or not 0 <= now_utc_ns - bound.as_of_utc_ns <= max_age_ns\n",
+  "new": "",
+  "tests": [
+   "tests/unit/risk/test_guard_selection.py::test_leverage_bound_is_unknown_unless_current_for_that_instrument"
+  ],
+  "slice": "P4-03"
+ },
+ {
+  "id": "C4-M13",
+  "edit": "virtual facts of another book are accepted",
+  "path": "src/trader/risk/inputs.py",
+  "old": "        or origin.book is not book\n",
+  "new": "",
+  "tests": [
+   "tests/unit/risk/test_guard_selection.py::test_virtual_facts_that_are_not_this_books_current_ones_are_not_selected[other-book]"
+  ],
+  "slice": "P4-03"
+ },
+ {
+  "id": "C4-M14",
+  "edit": "virtual facts claiming a safe-box canary that was never given are accepted",
+  "path": "src/trader/risk/inputs.py",
+  "old": "        or (origin.canary_source is CanarySource.SBOX_LAST) != (canary is not None)\n",
+  "new": "",
+  "tests": [
+   "tests/unit/risk/test_guard_selection.py::test_virtual_facts_that_are_not_this_books_current_ones_are_not_selected[claims-sbox-canary]"
+  ],
+  "slice": "P4-03"
+ },
+ {
+  "id": "C4-M15",
+  "edit": "the LIVE selection drops the safe-box leverage bound",
+  "path": "src/trader/risk/inputs.py",
+  "old": "        leverage=live_leverage,\n",
+  "new": "        leverage=None,\n",
+  "tests": [
+   "tests/unit/risk/test_guard_selection.py::test_live_reads_only_the_safe_box_sources_and_never_its_virtual_guard",
+   "tests/unit/risk/test_guard_selection.py::test_live_facts_missing_stale_mismatched_or_flagged_never_open_the_guard[current-None]"
+  ],
+  "slice": "P4-03"
+ },
+ {
+  "id": "C4-M16",
+  "edit": "a malformed registered authority row is accepted from the AuthoritySource",
+  "path": "src/trader/risk/inputs.py",
+  "old": "        if type(ref) is not str or not ref or type(authority) is not RegisteredAuthority:\n",
+  "new": "        if False:\n",
+  "tests": [
+   "tests/unit/risk/test_guard_selection.py::test_registered_authorities_come_only_from_an_injected_source"
+  ],
+  "slice": "P4-03"
+ },
+ {
+  "id": "C4-M17",
+  "edit": "the selection accepts virtual facts that ignored the safe-box canary it was given (reviewer E1)",
+  "path": "src/trader/risk/inputs.py",
+  "old": "        or (origin.canary_source is CanarySource.SBOX_LAST) != (canary is not None)\n",
+  "new": "        or (origin.canary_source is CanarySource.SBOX_LAST and canary is None)\n",
+  "tests": [
+   "tests/unit/risk/test_guard_selection.py::test_virtual_facts_must_carry_the_copied_canary_and_its_scope_as_given[drops-sbox-canary]"
+  ],
+  "slice": "P4-03"
+ },
+ {
+  "id": "C4-M18",
+  "edit": "BACKTEST reads the live safe-box facts for a canary (reviewer E2)",
+  "path": "src/trader/risk/inputs.py",
+  "old": "    if book is RiskBook.PAPER and live_facts is not None:\n",
+  "new": "    if book is not RiskBook.SIMULATION and live_facts is not None:\n",
+  "tests": [
+   "tests/unit/risk/test_guard_selection.py::test_virtual_books_read_the_safe_box_for_the_paper_canary_only[sbox-facts-BACKTEST]",
+   "tests/unit/risk/test_guard_selection.py::test_virtual_books_never_read_a_live_ceiling_and_paper_reads_facts_only_for_canary"
+  ],
+  "slice": "P4-03"
+ },
+ {
+  "id": "C4-M19",
+  "edit": "LIVE with a ceiling source and no facts source is not caught (reviewer E5)",
+  "path": "src/trader/risk/inputs.py",
+  "old": "    if live_facts is None:\n        return _unknown(book, ceiling, \"facts\")\n",
+  "new": "",
+  "tests": [
+   "tests/unit/risk/test_guard_selection.py::test_live_with_ceilings_but_no_facts_source_is_unknown_not_a_crash"
+  ],
+  "slice": "P4-03"
+ },
+ {
+  "id": "C4-M20",
+  "edit": "virtual facts whose origin names the safe-box client are accepted (reviewer E6)",
+  "path": "src/trader/risk/inputs.py",
+  "old": "        or origin.source is not GuardSource.VIRTUAL_ACCOUNT\n",
+  "new": "",
+  "tests": [
+   "tests/unit/risk/test_guard_selection.py::test_virtual_facts_that_are_not_this_books_current_ones_are_not_selected[sbox-source]"
+  ],
+  "slice": "P4-03"
+ },
+ {
+  "id": "C4-M21",
+  "edit": "LIVE keeps the core per-family leverage caps instead of his LEVERAGE (finding 1)",
+  "path": "src/trader/risk/inputs.py",
+  "old": "    for family in LIMIT_FAMILIES:\n        values[family_key(family, \"max_leverage\")] = values[LIMIT_PREFIX + \"max_leverage\"]\n",
+  "new": "",
+  "tests": [
+   "tests/unit/risk/test_guard_selection.py::test_live_limit_set_takes_every_m1_value_from_the_view_whatever_the_offline_copy[registry]",
+   "tests/unit/risk/test_guard_selection.py::test_live_limit_set_takes_every_m1_value_from_the_view_whatever_the_offline_copy[other]",
+   "tests/unit/risk/test_guard_selection.py::test_a_tighter_live_leverage_ceiling_lowers_the_leverage_instead_of_closing_live[4-gross2-net2]",
+   "tests/unit/risk/test_guard_selection.py::test_a_tighter_live_leverage_ceiling_lowers_the_leverage_instead_of_closing_live[50-gross0-net0]"
+  ],
+  "slice": "P4-03"
+ },
+ {
+  "id": "C4-M22",
+  "edit": "a LEVERAGE below the rule-8 bound does not lower the gross cap (LIVE closes instead)",
+  "path": "src/trader/risk/inputs.py",
+  "old": "    gross = min(gross, usable)\n",
+  "new": "",
+  "tests": [
+   "tests/unit/risk/test_guard_selection.py::test_a_tighter_live_leverage_ceiling_lowers_the_leverage_instead_of_closing_live[2-gross4-net4]",
+   "tests/unit/risk/test_guard_selection.py::test_a_tighter_live_leverage_ceiling_lowers_the_leverage_instead_of_closing_live[1-gross5-net5]"
+  ],
+  "slice": "P4-03"
+ },
+ {
+  "id": "C4-M23",
+  "edit": "a per-trade ceiling below the bootstrap size does not lower it (LIVE closes instead)",
+  "path": "src/trader/risk/inputs.py",
+  "old": "    initial = min(initial, per_trade)\n",
+  "new": "",
+  "tests": [
+   "tests/unit/risk/test_guard_selection.py::test_a_tighter_live_per_trade_ceiling_lowers_the_bootstrap_and_probe_sizes[per_trade2-initial2-probe2]"
+  ],
+  "slice": "P4-03"
+ },
+ {
+  "id": "C4-M24",
+  "edit": "the net exposure cap is not lowered to the lowered gross cap",
+  "path": "src/trader/risk/inputs.py",
+  "old": "LIMIT_PREFIX + \"max_net_exposure_fraction\": min(net, gross),",
+  "new": "LIMIT_PREFIX + \"max_net_exposure_fraction\": net,",
+  "tests": [
+   "tests/unit/risk/test_guard_selection.py::test_a_tighter_live_leverage_ceiling_lowers_the_leverage_instead_of_closing_live[1-gross5-net5]"
+  ],
+  "slice": "P4-03"
+ },
+ {
+  "id": "C4-M25",
+  "edit": "the probe size is not lowered to the lowered bootstrap size",
+  "path": "src/trader/risk/inputs.py",
+  "old": "LIMIT_PREFIX + \"probe_risk_fraction\": min(probe, initial),",
+  "new": "LIMIT_PREFIX + \"probe_risk_fraction\": probe,",
+  "tests": [
+   "tests/unit/risk/test_guard_selection.py::test_a_tighter_live_per_trade_ceiling_lowers_the_bootstrap_and_probe_sizes[per_trade4-initial4-probe4]"
+  ],
+  "slice": "P4-03"
+ },
+ {
+  "id": "C4-M26",
+  "edit": "the LIVE origin drops the canary.other_venues policy (finding 3)",
+  "path": "src/trader/risk/inputs.py",
+  "old": "        canary_source=CanarySource.SBOX_LAST,\n        canary_other_venues=canary_other_venues,\n",
+  "new": "        canary_source=CanarySource.SBOX_LAST,\n        canary_other_venues=None,\n",
+  "tests": [
+   "tests/unit/risk/test_guard_selection.py::test_an_active_canary_is_scoped_by_its_policy_on_paper_as_on_live[LIVE-evidence-pause]",
+   "tests/unit/risk/test_guard_selection.py::test_an_active_canary_is_scoped_by_its_policy_on_paper_as_on_live[LIVE-other-trade]"
+  ],
+  "slice": "P4-03"
+ },
+ {
+  "id": "C4-M27",
+  "edit": "PAPER copies the canary without the policy that scopes it (finding 3)",
+  "path": "src/trader/risk/inputs.py",
+  "old": "    scope = None if canary is None else canary_other_venues\n",
+  "new": "    scope = None\n",
+  "tests": [
+   "tests/unit/risk/test_guard_selection.py::test_an_active_canary_is_scoped_by_its_policy_on_paper_as_on_live[PAPER-evidence-pause]",
+   "tests/unit/risk/test_guard_selection.py::test_virtual_books_read_the_safe_box_for_the_paper_canary_only[sbox-facts-PAPER]"
+  ],
+  "slice": "P4-03"
+ },
+ {
+  "id": "C4-M28",
+  "edit": "virtual facts that change or invent the canary scope are accepted",
+  "path": "src/trader/risk/inputs.py",
+  "old": "        or origin.canary_other_venues is not scope\n",
+  "new": "",
+  "tests": [
+   "tests/unit/risk/test_guard_selection.py::test_virtual_facts_must_carry_the_copied_canary_and_its_scope_as_given[rescoped]",
+   "tests/unit/risk/test_guard_selection.py::test_virtual_facts_must_carry_the_copied_canary_and_its_scope_as_given[scope-without-canary]"
+  ],
+  "slice": "P4-03"
+ },
+ {
+  "id": "C4-M29",
+  "edit": "the OFFLINE selection drops its leverage-bound source (finding 11)",
+  "path": "src/trader/risk/inputs.py",
+  "old": "        leverage=leverage,\n        note=OFFLINE_GUARD_NOTE,\n",
+  "new": "        leverage=None,\n        note=OFFLINE_GUARD_NOTE,\n",
+  "tests": [
+   "tests/unit/risk/test_guard_selection.py::test_offline_guard_is_pinned_open_labelled_and_approves_the_dry_run_case"
+  ],
+  "slice": "P4-03"
+ },
+ {
+  "id": "C4-M30",
+  "edit": "a leverage bound of another type is accepted (finding 12)",
+  "path": "src/trader/risk/inputs.py",
+  "old": "            type(bound) is not GuardLeverageBound\n            or bound.key != key\n",
+  "new": "            bound.key != key\n",
+  "tests": [
+   "tests/unit/risk/test_guard_selection.py::test_leverage_bound_is_unknown_unless_current_for_that_instrument"
+  ],
+  "slice": "P4-03"
+ },
+ {
+  "id": "C4-M31",
+  "edit": "a canary.other_venues policy of another type is accepted",
+  "path": "src/trader/risk/inputs.py",
+  "old": "    if canary_other_venues is not None and type(canary_other_venues) is not CanaryOtherVenues:\n",
+  "new": "    if False:\n",
+  "tests": [
+   "tests/unit/risk/test_guard_selection.py::test_a_guard_selection_binds_its_facts_origin_book_and_view"
+  ],
+  "slice": "P4-03"
+ },
+ {
+  "id": "H5A-M1",
+  "edit": "assumed authority on PAPER (hand-off H-5, P4 amendment 4)",
+  "path": "src/trader_domain/risk_inputs.py",
+  "old": "ASSUMED_AUTHORITY_BOOKS: Final = frozenset({RiskBook.BACKTEST, RiskBook.SIMULATION})\n",
+  "new": "ASSUMED_AUTHORITY_BOOKS: Final = frozenset({RiskBook.BACKTEST, RiskBook.SIMULATION, RiskBook.PAPER})\n",
+  "tests": [
+   "tests/unit/risk/test_r9_contracts.py::test_only_backtest_and_simulation_admit_the_lab_assumed_arming",
+   "tests/unit/risk/test_r9_contracts.py::test_the_lab_books_are_exactly_backtest_and_simulation",
+   "tests/unit/risk/test_verify_independence.py::test_the_entry_gate_refuses_the_lab_assumed_arming_on_paper_and_live",
+   "tests/unit/risk/test_verify_independence.py::test_every_entry_action_under_the_lab_kind_is_gated_by_its_book"
+  ],
+  "slice": "P4-04"
+ },
+ {
+  "id": "H5A-M2",
+  "edit": "the L0 entry gate skips the assumed-authority check",
+  "path": "src/trader_domain/risk_evaluate.py",
+  "old": "        self.guard()\n        self.authority()\n",
+  "new": "        self.guard()\n",
+  "tests": [
+   "tests/unit/risk/test_verify_independence.py::test_the_entry_gate_refuses_the_lab_assumed_arming_on_paper_and_live",
+   "tests/unit/risk/test_verify_independence.py::test_every_entry_action_under_the_lab_kind_is_gated_by_its_book"
+  ],
+  "slice": "P4-04"
+ },
+ {
+  "id": "H5A-M3",
+  "edit": "authority_admissible admits the assumed arming on every book",
+  "path": "src/trader_domain/risk_inputs.py",
+  "old": "    if kind is AuthorityKind.LAB_ASSUMED_ARMED:\n        return book in ASSUMED_AUTHORITY_BOOKS\n    return True\n",
+  "new": "    return True\n",
+  "tests": [
+   "tests/unit/risk/test_r9_contracts.py::test_only_backtest_and_simulation_admit_the_lab_assumed_arming",
+   "tests/unit/risk/test_intent_schema.py::test_the_lab_assumed_arming_reaches_the_engine_which_judges_its_book",
+   "tests/unit/risk/test_verify_independence.py::test_the_entry_gate_refuses_the_lab_assumed_arming_on_paper_and_live",
+   "tests/unit/risk/test_verify_independence.py::test_every_entry_action_under_the_lab_kind_is_gated_by_its_book"
+  ],
+  "slice": "P4-04"
+ },
+ {
+  "id": "H5A-M4",
+  "edit": "the verifier skips its independent assumed-authority re-check",
+  "path": "src/trader_domain/risk_verify.py",
+  "old": "            # Hand-off H-5, re-read here: the lab's assumed arming only in BACKTEST and SIMULATION.\n            _require(\n                self.intent.authority_kind is not None\n                and (\n                    self.intent.authority_kind.value != \"LAB_ASSUMED_ARMED\"\n                    or self.intent.book in {RiskBook.BACKTEST, RiskBook.SIMULATION}\n                )\n            )\n",
+  "new": "",
+  "tests": [
+   "tests/unit/risk/test_verify_independence.py::test_the_verifier_refuses_a_resealed_lab_approval_on_paper_and_live",
+   "tests/unit/risk/test_verify_independence.py::test_the_verifier_rereads_the_lab_books_without_the_engine_helper"
+  ],
+  "slice": "P4-04"
+ },
+ {
+  "id": "H5A-M5",
+  "edit": "assumed authority on PAPER in the verifier",
+  "path": "src/trader_domain/risk_verify.py",
+  "old": "                    or self.intent.book in {RiskBook.BACKTEST, RiskBook.SIMULATION}\n",
+  "new": "                    or self.intent.book in {RiskBook.BACKTEST, RiskBook.SIMULATION, RiskBook.PAPER}\n",
+  "tests": [
+   "tests/unit/risk/test_verify_independence.py::test_the_verifier_refuses_a_resealed_lab_approval_on_paper_and_live",
+   "tests/unit/risk/test_verify_independence.py::test_the_verifier_rereads_the_lab_books_without_the_engine_helper"
+  ],
+  "slice": "P4-04"
+ },
+ {
+  "id": "H5A-M6",
+  "edit": "the entry gate also judges the user's MANUAL orders",
+  "path": "src/trader_domain/risk_evaluate.py",
+  "old": "        if self.intent.origin is IntentOrigin.AI:\n            self.require(\n                authority_admissible(",
+  "new": "        if True:\n            self.require(\n                authority_admissible(",
+  "tests": [
+   "tests/unit/risk/test_verify_independence.py::test_the_entry_gate_refuses_the_lab_assumed_arming_on_paper_and_live"
+  ],
+  "slice": "P4-04"
+ },
+ {
+  "id": "H5A-M7",
+  "edit": "the assumed arming carries the plan prefix",
+  "path": "src/trader_domain/risk_intent.py",
+  "old": "        AuthorityKind.LAB_ASSUMED_ARMED: \"arm_\",\n",
+  "new": "        AuthorityKind.LAB_ASSUMED_ARMED: \"dec_\",\n",
+  "tests": [
+   "tests/unit/risk/test_intent_schema.py::test_authority_ref_valid",
+   "tests/unit/risk/test_intent_schema.py::test_the_lab_assumed_arming_reaches_the_engine_which_judges_its_book"
+  ],
+  "slice": "P4-04"
+ },
+ {
+  "id": "H5A-M8",
+  "edit": "the verifier's H-5 re-check runs only on the fast path",
+  "path": "src/trader_domain/risk_verify.py",
+  "old": "            # Hand-off H-5, re-read here: the lab's assumed arming only in BACKTEST and SIMULATION.\n            _require(\n",
+  "new": "            # Hand-off H-5, re-read here: the lab's assumed arming only in BACKTEST and SIMULATION.\n            if self.policy.fast:\n                _require(\n",
+  "tests": [
+   "tests/unit/risk/test_verify_independence.py::test_the_verifier_refuses_a_resealed_lab_approval_on_paper_and_live",
+   "tests/unit/risk/test_verify_independence.py::test_the_verifier_rereads_the_lab_books_without_the_engine_helper"
+  ],
+  "slice": "P4-04"
+ },
+ {
+  "id": "H5A-TSV1",
+  "edit": "the verifier's H-5 re-check made dead code",
+  "path": "src/trader_domain/risk_verify.py",
+  "old": "            # Hand-off H-5, re-read here: the lab's assumed arming only in BACKTEST and SIMULATION.\n            _require(\n",
+  "new": "            # Hand-off H-5, re-read here: the lab's assumed arming only in BACKTEST and SIMULATION.\n            if False:\n                _require(\n",
+  "tests": [
+   "tests/unit/risk/test_verify_independence.py::test_the_verifier_refuses_a_resealed_lab_approval_on_paper_and_live",
+   "tests/unit/risk/test_verify_independence.py::test_the_verifier_rereads_the_lab_books_without_the_engine_helper"
+  ],
+  "slice": "P4-04"
+ },
+ {
+  "id": "H5A-TSE1",
+  "edit": "the H-5 gate skips ADD",
+  "path": "src/trader_domain/risk_evaluate.py",
+  "old": "        if self.intent.origin is IntentOrigin.AI:\n            self.require(\n                authority_admissible(",
+  "new": "        if self.intent.origin is IntentOrigin.AI and self.intent.action is not IntentAction.ADD:\n            self.require(\n                authority_admissible(",
+  "tests": [
+   "tests/unit/risk/test_verify_independence.py::test_every_entry_action_under_the_lab_kind_is_gated_by_its_book"
+  ],
+  "slice": "P4-04"
+ },
+ {
+  "id": "H5A-M9",
+  "edit": "the entry case matches the assumption to its own kind (no lab entry approved)",
+  "path": "src/trader_domain/risk_evaluate.py",
+  "old": "                authority.kind.value == REGISTERED_KIND[intent.authority_kind]\n",
+  "new": "                authority.kind.value == intent.authority_kind.value\n",
+  "tests": [
+   "tests/unit/risk/test_verify_independence.py::test_the_lab_assumed_arming_is_approved_and_verified_on_backtest_and_simulation"
+  ],
+  "slice": "P4-04"
+ },
+ {
+  "id": "H5A-M10",
+  "edit": "the assumed arming is covered by a registered plan",
+  "path": "src/trader_domain/risk_intent.py",
+  "old": "        AuthorityKind.LAB_ASSUMED_ARMED: \"ARMING\",\n",
+  "new": "        AuthorityKind.LAB_ASSUMED_ARMED: \"PLAN\",\n",
+  "tests": [
+   "tests/unit/risk/test_intent_schema.py::test_the_lab_assumed_arming_reaches_the_engine_which_judges_its_book",
+   "tests/unit/risk/test_verify_independence.py::test_the_lab_assumed_arming_is_approved_and_verified_on_backtest_and_simulation",
+   "tests/unit/risk/test_verify_independence.py::test_the_lab_assumed_arming_is_covered_only_by_a_registered_arming"
+  ],
+  "slice": "P4-04"
+ },
+ {
+  "id": "H5A-M11",
+  "edit": "the entry case covers the assumption by any registered kind",
+  "path": "src/trader_domain/risk_evaluate.py",
+  "old": "                authority.kind.value == REGISTERED_KIND[intent.authority_kind]\n",
+  "new": "                (authority.kind.value == REGISTERED_KIND[intent.authority_kind] or intent.authority_kind.value == \"LAB_ASSUMED_ARMED\")\n",
+  "tests": [
+   "tests/unit/risk/test_verify_independence.py::test_the_lab_assumed_arming_is_covered_only_by_a_registered_arming"
+  ],
+  "slice": "P4-04"
+ },
+ {
+  "id": "H5A-M12",
+  "edit": "the verifier matches the assumption to its own kind (no lab approval verifies)",
+  "path": "src/trader_domain/risk_verify.py",
+  "old": "                    \"ARMING\"\n                    if self.intent.authority_kind.value == \"LAB_ASSUMED_ARMED\"\n",
+  "new": "                    self.intent.authority_kind.value\n                    if self.intent.authority_kind.value == \"LAB_ASSUMED_ARMED\"\n",
+  "tests": [
+   "tests/unit/risk/test_verify_independence.py::test_the_lab_assumed_arming_is_approved_and_verified_on_backtest_and_simulation",
+   "tests/unit/risk/test_verify_independence.py::test_the_verifier_matches_the_lab_assumption_only_to_a_registered_arming"
+  ],
+  "slice": "P4-04"
+ },
+ {
+  "id": "H5A-M13",
+  "edit": "the verifier covers the assumption by any registered kind",
+  "path": "src/trader_domain/risk_verify.py",
+  "old": "                    \"ARMING\"\n                    if self.intent.authority_kind.value == \"LAB_ASSUMED_ARMED\"\n",
+  "new": "                    authority.kind.value\n                    if self.intent.authority_kind.value == \"LAB_ASSUMED_ARMED\"\n",
+  "tests": [
+   "tests/unit/risk/test_verify_independence.py::test_the_verifier_matches_the_lab_assumption_only_to_a_registered_arming"
+  ],
+  "slice": "P4-04"
+ },
+ {
+  "id": "AMD6-T1",
+  "edit": "STRING_RULES without the field name 'working'",
+  "path": "tests/architecture/test_working_limits_writers.py",
+  "old": "STRING_RULES = {CLASS: \"WLW-1\", \"reset_working\": \"WLW-1\", FIELD: \"WLW-2\"}",
+  "new": "STRING_RULES = {CLASS: \"WLW-1\", \"reset_working\": \"WLW-1\"}",
+  "tests": [
+   "test_a_seeded_write_is_flagged_by_its_rule_alone",
+   "test_every_writer_row_matches_a_write",
+   "test_a_seeded_writer_anywhere_but_r8_survives_the_allow_list"
+  ],
+  "slice": "P4-05"
+ },
+ {
+  "id": "AMD6-T2",
+  "edit": "every finding gets the <module> scope (file-wide rows)",
+  "path": "tests/architecture/test_working_limits_writers.py",
+  "old": "_scoped yields the innermost def/class name",
+  "new": "_scoped yields MODULE_SCOPE for every node",
+  "tests": [
+   "test_a_loosening_appended_to_risk_state_is_caught",
+   "test_a_finding_names_the_def_or_class_around_it",
+   "test_only_r8_writes_the_working_limits"
+  ],
+  "slice": "P4-05"
+ },
+ {
+  "id": "AMD6-T3",
+  "edit": "a file-wide grant for the seeded loosen() function",
+  "path": "tests/architecture/test_working_limits_writers.py",
+  "old": "WRITER_GRANTS (13 R8 rows)",
+  "new": "WRITER_GRANTS + loosen rows",
+  "tests": [
+   "test_a_loosening_appended_to_risk_state_is_caught",
+   "test_every_writer_row_matches_a_write",
+   "test_the_writer_rows_are_the_r8_resets_and_tightenings"
+  ],
+  "slice": "P4-05"
+ },
+ {
+  "id": "AMD6-T4",
+  "edit": "an allow-list row for an AI tool module",
+  "path": "tests/architecture/test_working_limits_writers.py",
+  "old": "WRITER_GRANTS (13 R8 rows)",
+  "new": "WRITER_GRANTS + Grant('src/trader/tools/gateway.py', ...)",
+  "tests": [
+   "test_a_writer_row_names_r8_or_the_learning_path_and_never_a_tool",
+   "test_the_writer_rows_are_the_r8_resets_and_tightenings",
+   "test_a_seeded_writer_anywhere_but_r8_survives_the_allow_list"
+  ],
+  "slice": "P4-05"
+ },
+ {
+  "id": "AMD6-T5",
+  "edit": "drop one R8 row",
+  "path": "tests/architecture/test_working_limits_writers.py",
+  "old": "WRITER_GRANTS",
+  "new": "WRITER_GRANTS[1:]",
+  "tests": [
+   "test_only_r8_writes_the_working_limits",
+   "test_the_writer_rows_are_the_r8_resets_and_tightenings"
+  ],
+  "slice": "P4-05"
+ },
+ {
+  "id": "AMD6-T6",
+  "edit": "keyword working= no longer detected",
+  "path": "tests/architecture/test_working_limits_writers.py",
+  "old": "FIELD = \"working\"",
+  "new": "FIELD = \"working_x\"",
+  "tests": [
+   "test_a_seeded_write_is_flagged_by_its_rule_alone",
+   "test_every_writer_row_matches_a_write",
+   "test_a_loosening_appended_to_risk_state_is_caught"
+  ],
+  "slice": "P4-05"
+ },
+ {
+  "id": "AMD6-T7",
+  "edit": "attribute stores/deletes ignored; CONSTRUCTORS/DERIVING/MUTATING/MUTATING_CALLS/COPY_CALLS emptied; reset_working dropped from BUILDERS; type(x.working)() ignored; local working name ignored",
+  "path": "tests/architecture/test_working_limits_writers.py",
+  "old": "the rule tables and branches as written",
+  "new": "each emptied or disabled one at a time (9 mutants)",
+  "tests": [
+   "test_a_seeded_write_is_flagged_by_its_rule_alone",
+   "test_every_writer_row_matches_a_write"
+  ],
+  "slice": "P4-05"
+ },
+ {
+  "id": "CTX_AMBIENT",
+  "edit": "the decision Context follows the ambient decimal context",
+  "path": "src/trader_domain/risk_evaluate.py",
+  "old": "_CTX = Context(prec=400)",
+  "new": "class _Ambient: __getattr__ -> getattr(decimal.getcontext(), name); _CTX = _Ambient()",
+  "tests": [
+   "test_a_trapping_low_precision_context_changes_no_decision_check_or_record_byte[golden-1]",
+   "[golden-3]",
+   "[golden-6]",
+   "[two_venues-1]",
+   "[two_venues-3]",
+   "[two_venues-6] (6 failed, 71 passed; the old build-inside D4 test survives)"
+  ],
+  "slice": "P4-06"
+ },
+ {
+  "id": "ACCOUNT_SORT",
+  "edit": "accounts/venue_* serializer keeps insertion order",
+  "path": "src/trader_domain/risk_inputs.py",
+  "old": "\"object\", handler(tuple(sorted(venues, key=lambda row: row.venue_id.value)))",
+  "new": "\"object\", handler(tuple(venues))",
+  "tests": [
+   "test_every_order_of_each_set_like_tuple_and_mapping_gives_the_pinned_bytes[two_venues-accounts]",
+   "[two_venues-venue_operating]",
+   "test_seeded_shuffles_of_every_tuple_and_mapping_at_once_give_the_pinned_bytes[two_venues-1,3,6,7] (6 failed, 71 passed)"
+  ],
+  "slice": "P4-06"
+ },
+ {
+  "id": "SEGMENT_KEY",
+  "edit": "listing-row sort key drops the segment",
+  "path": "src/trader_domain/risk_inputs.py",
+  "old": "handler(tuple(sorted(instruments, key=lambda row: (row.venue.value, row.symbol)))),",
+  "new": "handler(tuple(sorted(instruments, key=lambda row: row.symbol))),",
+  "tests": [
+   "test_each_pinned_answer_and_record_match_every_pinned_sha256[two_venues]",
+   "all 23 two_venues per-slot tests",
+   "all 8 two_venues seeded shuffles",
+   "test_fresh_interpreters_with_three_hash_seeds_give_the_pinned_bytes",
+   "both two_venues D4 test families (40 failed, 37 passed)"
+  ],
+  "slice": "P4-06"
+ },
+ {
+  "id": "OUTCOME_TIE",
+  "edit": "outcome serializer sort drops the trade_ref tie-break",
+  "path": "src/trader_domain/risk_inputs.py",
+  "old": "handler(tuple(sorted(outcomes, key=lambda row: (row.closed_utc_ns, row.trade_ref)))),",
+  "new": "handler(tuple(sorted(outcomes, key=lambda row: row.closed_utc_ns))),",
+  "tests": [
+   "test_every_order_of_each_set_like_tuple_and_mapping_gives_the_pinned_bytes[two_venues-outcomes]",
+   "test_seeded_shuffles_of_every_tuple_and_mapping_at_once_give_the_pinned_bytes[two_venues-0,1,2,6] (5 failed, 72 passed)"
+  ],
+  "slice": "P4-06"
+ },
+ {
+  "id": "ENTRY_KEY",
+  "edit": "working-entry sort key drops client_order_id",
+  "path": "src/trader_domain/risk_inputs.py",
+  "old": "entries, key=lambda row: (row.venue.value, row.symbol, row.client_order_id)",
+  "new": "entries, key=lambda row: (row.venue.value, row.symbol)",
+  "tests": [
+   "test_every_order_of_each_set_like_tuple_and_mapping_gives_the_pinned_bytes[two_venues-working_entries]",
+   "test_seeded_shuffles_of_every_tuple_and_mapping_at_once_give_the_pinned_bytes[two_venues-3,6] (3 failed, 74 passed)"
+  ],
+  "slice": "P4-06"
+ },
+ {
+  "id": "BOUND_CLOCK",
+  "edit": "a host clock bound by name at import, called in evaluate (bytes unchanged)",
+  "path": "src/trader_domain/risk_evaluate.py (+ risk_codes.py: from time import time_ns as _host_now)",
+  "old": "    \"\"\"Stage B; every entry exception fails closed while reductions need no entry facts.\"\"\"",
+  "new": "same docstring + from trader_domain.risk_codes import _host_now; _host_now()",
+  "tests": [
+   "test_fresh_interpreters_with_three_hash_seeds_give_the_pinned_bytes (1 failed; the pinned-bytes tests passed)"
+  ],
+  "slice": "P4-06"
+ },
+ {
+  "id": "MODULE_DATETIME",
+  "edit": "datetime.datetime.now() read in evaluate (bytes unchanged)",
+  "path": "src/trader_domain/risk_evaluate.py",
+  "old": "    \"\"\"Stage B; every entry exception fails closed while reductions need no entry facts.\"\"\"",
+  "new": "same docstring + import datetime; datetime.datetime.now()",
+  "tests": [
+   "test_fresh_interpreters_with_three_hash_seeds_give_the_pinned_bytes (1 failed)"
+  ],
+  "slice": "P4-06"
+ },
+ {
+  "id": "PRIOR_RNG",
+  "edit": "a random.Random instance made at import, drawn in evaluate (bytes unchanged)",
+  "path": "src/trader_domain/risk_evaluate.py (+ risk_codes.py: _RNG = random.Random(7))",
+  "old": "    \"\"\"Stage B; every entry exception fails closed while reductions need no entry facts.\"\"\"",
+  "new": "same docstring + from trader_domain.risk_codes import _RNG; _RNG.random()",
+  "tests": [
+   "test_fresh_interpreters_with_three_hash_seeds_give_the_pinned_bytes (1 failed)"
+  ],
+  "slice": "P4-06"
+ },
+ {
+  "id": "R-M1a",
+  "edit": "evaluate's per-trade cap reads only the working value",
+  "path": "src/trader_domain/risk_evaluate.py",
+  "old": "per_trade_cap=min(limits.max_risk_per_trade_fraction, state.working.risk_per_trade),",
+  "new": "per_trade_cap=state.working.risk_per_trade,",
+  "tests": [
+   "KILLED: test_amd6_every_approval_obeys_min_of_working_guard_step_and_ceiling",
+   "test_amd6_a_working_value_above_its_ceiling_changes_no_answer",
+   "test_amd6_an_entry_is_approved_inside_whichever_bound_is_lowest[m1-copy-lowest-with-working-above-it]",
+   "test_amd6_the_m1_copy_decides_the_size_under_a_kelly_bucket_saved_above_it"
+  ],
+  "slice": "P4-07"
+ },
+ {
+  "id": "R-M1b",
+  "edit": "R-M1a plus verify drops the M1 copy from its cap min",
+  "path": "src/trader_domain/risk_evaluate.py + src/trader_domain/risk_verify.py",
+  "old": "per_trade_cap=min(limits.max_risk_per_trade_fraction, state.working.risk_per_trade), | _f(limits.max_risk_per_trade_fraction),\\n_f(state.working.risk_per_trade),",
+  "new": "per_trade_cap=state.working.risk_per_trade, | _f(state.working.risk_per_trade),",
+  "tests": [
+   "KILLED: the same 4 tests as R-M1a"
+  ],
+  "slice": "P4-07"
+ },
+ {
+  "id": "R-DDLATCH",
+  "edit": "evaluate's drawdown latch ignores working.drawdown",
+  "path": "src/trader_domain/risk_evaluate.py",
+  "old": "Fraction(min(limits.max_drawdown_fraction, state.working.drawdown))",
+  "new": "Fraction(limits.max_drawdown_fraction)",
+  "tests": [
+   "KILLED: test_amd6_every_approval_obeys_min_of_working_guard_step_and_ceiling",
+   "test_amd6_a_working_value_above_its_ceiling_changes_no_answer",
+   "test_amd6_a_working_loss_limit_below_its_copy_refuses_with_its_own_code[drawdown]"
+  ],
+  "slice": "P4-07"
+ },
+ {
+  "id": "R-DDBRAKE",
+  "edit": "evaluate's drawdown brake ignores working.drawdown",
+  "path": "src/trader_domain/risk_evaluate.py",
+  "old": "limit=min(limits.max_drawdown_fraction, state.working.drawdown),",
+  "new": "limit=limits.max_drawdown_fraction,",
+  "tests": [
+   "KILLED: test_amd6_a_working_value_above_its_ceiling_changes_no_answer",
+   "test_amd6_the_drawdown_brake_reads_the_working_drawdown (now test_amd6_each_brake_reads_its_working_limit[drawdown])"
+  ],
+  "slice": "P4-07"
+ },
+ {
+  "id": "R-DAYLATCH",
+  "edit": "evaluate's daily latch reads only the copy",
+  "path": "src/trader_domain/risk_evaluate.py",
+  "old": "Fraction(min(limits.daily_loss_fraction, state.working.daily_loss))",
+  "new": "Fraction(limits.daily_loss_fraction)",
+  "tests": [
+   "KILLED: test_amd6_every_approval_obeys_min_of_working_guard_step_and_ceiling",
+   "test_amd6_a_working_value_above_its_ceiling_changes_no_answer",
+   "test_amd6_a_working_loss_limit_below_its_copy_refuses_with_its_own_code[day]"
+  ],
+  "slice": "P4-07"
+ },
+ {
+  "id": "R-DAYBRAKE",
+  "edit": "evaluate's day brake reads only the copy",
+  "path": "src/trader_domain/risk_evaluate.py",
+  "old": "daily_limit=min(limits.daily_loss_fraction, state.working.daily_loss),",
+  "new": "daily_limit=limits.daily_loss_fraction,",
+  "tests": [
+   "KILLED: test_amd6_every_approval_obeys_min_of_working_guard_step_and_ceiling (pinned day-brake example; run before the [day] brake case was added)"
+  ],
+  "slice": "P4-07"
+ },
+ {
+  "id": "R-DDBRAKE-both",
+  "edit": "evaluate's drawdown brake and latch plus verify's dd_limit read only the copy",
+  "path": "src/trader_domain/risk_evaluate.py + src/trader_domain/risk_verify.py",
+  "old": "limit=min(...drawdown), Fraction(min(...drawdown)), dd_limit = min(_f(limits.max_drawdown_fraction), _f(state.working.drawdown))",
+  "new": "the copy only in all three",
+  "tests": [
+   "KILLED: every_approval",
+   "a_working_value_above_its_ceiling",
+   "a_working_loss_limit_below_its_copy[drawdown]",
+   "drawdown brake test"
+  ],
+  "slice": "P4-07"
+ },
+ {
+  "id": "R-DAYBRAKE-both",
+  "edit": "evaluate's day brake and latch plus verify's daily_limit read only the copy",
+  "path": "src/trader_domain/risk_evaluate.py + src/trader_domain/risk_verify.py",
+  "old": "daily_limit=min(...), Fraction(min(...daily_loss)), daily_limit = min(_f(limits.daily_loss_fraction), _f(state.working.daily_loss))",
+  "new": "the copy only in all three",
+  "tests": [
+   "KILLED: every_approval",
+   "a_working_value_above_its_ceiling",
+   "a_working_loss_limit_below_its_copy[day]",
+   "test_amd6_each_brake_reads_its_working_limit[day]"
+  ],
+  "slice": "P4-07"
+ },
+ {
+  "id": "R-DDBRAKE-both-brakes-only",
+  "edit": "both drawdown brakes read only the copy, latches untouched",
+  "path": "src/trader_domain/risk_evaluate.py + src/trader_domain/risk_verify.py",
+  "old": "limit=min(limits.max_drawdown_fraction, state.working.drawdown), | (depth - start) / (dd_limit - start)",
+  "new": "limit=limits.max_drawdown_fraction, | (depth - start) / (_f(limits.max_drawdown_fraction) - start)",
+  "tests": [
+   "KILLED: test_amd6_each_brake_reads_its_working_limit[drawdown]"
+  ],
+  "slice": "P4-07"
+ },
+ {
+  "id": "R-DAYBRAKE-both-brakes-only",
+  "edit": "both day brakes read only the copy, latches untouched",
+  "path": "src/trader_domain/risk_evaluate.py + src/trader_domain/risk_verify.py",
+  "old": "daily_limit=min(limits.daily_loss_fraction, state.working.daily_loss), | if day_loss >= _f(method.brake_day_trigger_share) * daily_limit",
+  "new": "daily_limit=limits.daily_loss_fraction, | if day_loss >= _f(method.brake_day_trigger_share) * _f(limits.daily_loss_fraction)",
+  "tests": [
+   "KILLED: test_amd6_each_brake_reads_its_working_limit[day]"
+  ],
+  "slice": "P4-07"
+ },
+ {
+  "id": "MA",
+  "edit": "both sides drop working.risk_per_trade",
+  "path": "risk_evaluate.py + risk_verify.py",
+  "old": "per_trade_cap=min(...); _f(state.working.risk_per_trade),",
+  "new": "per_trade_cap=limits.max_risk_per_trade_fraction; (line removed)",
+  "tests": [
+   "KILLED: every_approval",
+   "an_entry_is_approved_inside_whichever_bound_is_lowest[working-lowest]"
+  ],
+  "slice": "P4-07"
+ },
+ {
+  "id": "MB",
+  "edit": "evaluate drops working.risk_per_trade",
+  "path": "risk_evaluate.py",
+  "old": "per_trade_cap=min(...)",
+  "new": "per_trade_cap=limits.max_risk_per_trade_fraction,",
+  "tests": [
+   "KILLED: every_approval",
+   "a_working_value_above_its_ceiling",
+   "[working-lowest]"
+  ],
+  "slice": "P4-07"
+ },
+ {
+  "id": "MB2",
+  "edit": "evaluate uses max instead of min",
+  "path": "risk_evaluate.py",
+  "old": "per_trade_cap=min(",
+  "new": "per_trade_cap=max(",
+  "tests": [
+   "KILLED: 5 tests incl. [m1-copy-lowest-with-working-above-it] and m1_copy_decides"
+  ],
+  "slice": "P4-07"
+ },
+ {
+  "id": "MC",
+  "edit": "daily latch min->max",
+  "path": "risk_evaluate.py",
+  "old": "min(limits.daily_loss_fraction, state.working.daily_loss)",
+  "new": "max(...)",
+  "tests": [
+   "KILLED: every_approval",
+   "a_working_value_above_its_ceiling",
+   "a_working_loss_limit_below_its_copy[day]"
+  ],
+  "slice": "P4-07"
+ },
+ {
+  "id": "MC2",
+  "edit": "daily latch reads working only",
+  "path": "risk_evaluate.py",
+  "old": "min(limits.daily_loss_fraction, state.working.daily_loss)",
+  "new": "state.working.daily_loss",
+  "tests": [
+   "KILLED: every_approval",
+   "a_working_value_above_its_ceiling"
+  ],
+  "slice": "P4-07"
+ },
+ {
+  "id": "MD",
+  "edit": "both sides daily latch drop working",
+  "path": "risk_evaluate.py + risk_verify.py",
+  "old": "min(...daily_loss) | daily_limit = min(...)",
+  "new": "copy only",
+  "tests": [
+   "KILLED: every_approval",
+   "a_working_value_above_its_ceiling",
+   "a_working_loss_limit_below_its_copy[day]"
+  ],
+  "slice": "P4-07"
+ },
+ {
+  "id": "ME",
+  "edit": "both sides drawdown latch drop working",
+  "path": "risk_evaluate.py + risk_verify.py",
+  "old": "Fraction(min(...drawdown)) | dd_limit = min(...)",
+  "new": "copy only",
+  "tests": [
+   "KILLED: every_approval",
+   "a_working_value_above_its_ceiling",
+   "a_working_loss_limit_below_its_copy[drawdown]"
+  ],
+  "slice": "P4-07"
+ },
+ {
+  "id": "ME2",
+  "edit": "drawdown latch min->max",
+  "path": "risk_evaluate.py",
+  "old": "Fraction(min(limits.max_drawdown_fraction, state.working.drawdown))",
+  "new": "Fraction(max(...))",
+  "tests": [
+   "KILLED: 3 failed, 11 passed"
+  ],
+  "slice": "P4-07"
+ },
+ {
+  "id": "MF",
+  "edit": "both sides drop the guard step from the fence",
+  "path": "risk_ceilings.py + risk_verify.py",
+  "old": "fractions = [Fraction(case.ceiling_fraction), Fraction(case.guard_step_fraction)] | r = min(r, _f(facts.steps.risk_per_trade))",
+  "new": "fractions = [Fraction(case.ceiling_fraction)] | r = r",
+  "tests": [
+   "KILLED: every_approval",
+   "the_fence_refuses...[guard-step]"
+  ],
+  "slice": "P4-07"
+ },
+ {
+  "id": "MF2",
+  "edit": "fence drops the guard step (evaluate side)",
+  "path": "risk_ceilings.py",
+  "old": "fractions = [Fraction(case.ceiling_fraction), Fraction(case.guard_step_fraction)]",
+  "new": "fractions = [Fraction(case.ceiling_fraction)]",
+  "tests": [
+   "KILLED: every_approval",
+   "a_working_value_above_its_ceiling",
+   "the_fence_refuses...[guard-step]"
+  ],
+  "slice": "P4-07"
+ },
+ {
+  "id": "MG",
+  "edit": "both sides replace the ceiling with the guard step",
+  "path": "risk_evaluate.py + risk_verify.py",
+  "old": "ceiling_fraction=value, | r = _f(r_value)",
+  "new": "ceiling_fraction=self.facts.steps.risk_per_trade, | r = _f(facts.steps.risk_per_trade)",
+  "tests": [
+   "KILLED: every_approval",
+   "the_fence_refuses...[ceiling]"
+  ],
+  "slice": "P4-07"
+ },
+ {
+  "id": "MG2",
+  "edit": "evaluate replaces the ceiling with the guard step",
+  "path": "risk_evaluate.py",
+  "old": "ceiling_fraction=value,",
+  "new": "ceiling_fraction=self.facts.steps.risk_per_trade,",
+  "tests": [
+   "KILLED: every_approval",
+   "a_working_value_above_its_ceiling",
+   "the_fence_refuses...[ceiling]"
+  ],
+  "slice": "P4-07"
+ }
+]

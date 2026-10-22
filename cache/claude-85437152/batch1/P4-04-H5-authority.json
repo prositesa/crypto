@@ -1,0 +1,389 @@
+{
+ "slice": "P4-04",
+ "key": "H5-authority",
+ "impl": {
+  "status": "DONE",
+  "files_changed": [
+   "C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f/src/trader_domain/risk_intent.py",
+   "C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f/src/trader_domain/risk_inputs.py",
+   "C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f/src/trader_domain/risk_evaluate.py",
+   "C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f/src/trader_domain/risk_verify.py",
+   "C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f/tests/unit/risk/test_intent_schema.py",
+   "C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f/tests/unit/risk/test_r9_contracts.py",
+   "C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f/tests/unit/risk/test_verify_independence.py"
+  ],
+  "tests_added": [
+   "tests/unit/risk/test_intent_schema.py::test_authority_ref_valid (2 new rows: arm_ id valid under LAB_ASSUMED_ARMED, dec_ id invalid)",
+   "tests/unit/risk/test_intent_schema.py::test_the_lab_assumed_arming_reaches_the_engine_which_judges_its_book[4 books]",
+   "tests/unit/risk/test_r9_contracts.py::test_provenance_refuses_contradictory_origin_or_authority (new row: LAB_ASSUMED_ARMED with a dec_ ref is refused)",
+   "tests/unit/risk/test_r9_contracts.py::test_only_backtest_and_simulation_admit_the_lab_assumed_arming[4 books x (PLAN, ARMING, LAB_ASSUMED_ARMED, None)]",
+   "tests/unit/risk/test_verify_independence.py::test_a_registered_brain_plan_approves_the_same_entry_on_every_virtual_book[BACKTEST, SIMULATION, PAPER] (control: approved and verify_approval True)",
+   "tests/unit/risk/test_verify_independence.py::test_the_lab_assumed_arming_passes_the_entry_gate_on_backtest_and_simulation[BACKTEST, SIMULATION]",
+   "tests/unit/risk/test_verify_independence.py::test_the_entry_gate_refuses_the_lab_assumed_arming_on_paper_and_live[live=False, live=True] (gate report exactly (RISK.NO_BRAIN_AUTHORITY,), verdict REJECTED, PLAN control open, MANUAL left alone)",
+   "tests/unit/risk/test_verify_independence.py::test_a_reduction_under_the_lab_assumed_arming_is_never_blocked[CLOSE, REDUCE, tightening MOVE_PROTECTION x PAPER, LIVE]",
+   "tests/unit/risk/test_verify_independence.py::test_the_verifier_rereads_the_lab_books_without_the_engine_helper (AST pin of the verifier's own re-check)"
+  ],
+  "windows_result": "Windows (from the worktree, PYTHONPATH=worktree src, venv python): my 3 test files `python -m pytest -q -p no:cacheprovider tests/unit/risk/test_intent_schema.py tests/unit/risk/test_r9_contracts.py tests/unit/risk/test_verify_independence.py` -> 218 passed (was 181 before the slice). Full run `pytest -q -p no:cacheprovider tests/unit/risk tests/architecture` -> 6 failed, 3786 passed (598.75 s). None of the 6 is in my files. Two are Windows-only: test_r11_context_v2 (pycache_prefix; it also failed in my pre-change baseline of tests/unit/risk, which gave 1 failed, 3099 passed) and test_venue_static[market_render_observe.py-_REST_HOST] (fcntl). test_process_boundaries (IMP-3 pywin32) is a known ledger entry. The other three come from P4-02's in-progress files: test_virtual_account (static_positions field), test_venue_static VEN-1 at src/trader_domain/virtual_account.py:208/218/274/394, and test_owned_account_source (src/trader/risk/virtual_account.py _owned_reading collects a clock). Mutations: I ran all 7 drafted mutations on a scratch copy of src+tests (not in the shared tree), using each one's listed tests. All 7 were killed: M1 17 failed/1 passed, M2 2 failed, M3 4 failed/14 passed, M4 1 failed, M5 1 failed, M6 2 failed, M7 6 failed/9 passed. The unmutated copy was green first.",
+  "linux_result": "`C:/Python314/python.exe -I scripts/linux_gate.py pytest --leg B -- tests/unit/risk/test_intent_schema.py tests/unit/risk/test_r9_contracts.py tests/unit/risk/test_verify_independence.py tests/architecture tests/unit/risk -q` (x86_64, Python 3.14.8) gave outcomes failed 3, passed 3886, skipped 0, deselected 0, so the ad hoc verdict is RED with 4 findings. None of the 3 failures is in my files. (1) tests/architecture/test_process_boundaries.py::test_every_import_respects_the_process_boundaries (IMP-3 pywin32 in src/trader/admin/vault/windows.py) is a known entry in scripts/linux_ledger.json. (2) tests/architecture/test_venue_static.py::test_every_binary_branch_over_the_segments_is_listed_and_guarded flags VEN-1 at src/trader_domain/virtual_account.py:208, 218, 274 and 394, which is P4-02's in-progress code. (3) tests/unit/risk/test_owned_account_source.py::test_duplicate_and_historical_reads_do_not_reseed_renew_or_collect_clock fails in src/trader/risk/virtual_account.py:155 _owned_reading, also P4-02's in-progress code. All tests in my 3 files and the rest of tests/unit/risk and tests/architecture passed. The existing R9/R10 goldens are unchanged (no existing golden or engine test failed).",
+  "lint_types": "ruff check on all 7 touched files: All checks passed. ruff format --check: 7 files already formatted. mypy --strict on all 7 (PYTHONPATH=worktree src): Success, no issues found in 7 source files.",
+  "deviations_from_plan": "1) The evaluate check sits in the L0 gate stage: the new `_GateRun.authority()` is called from `_GateRun.run()` after `guard()`, using the same pattern as the liquidity half in `_GateRun.liquidity()`. It is not inside `_EntryCase._guard_inputs`. Reason: `_guard_inputs` already compares the intent kind with the registered guard kind by value, and no guard kind can be LAB_ASSUMED_ARMED, so a check there would be dead and impossible to observe. At the gate stage the refusal appears in verdict.gates as exactly (RISK.NO_BRAIN_AUTHORITY,) before any sizing. This is an additive reject-only gate, so no existing arithmetic or verdict changed. 2) The gate applies only to AI-origin intents. MANUAL orders are exempt from brain authority under amendment 3, and the test asserts this. 3) No plan text names an id prefix for LAB_ASSUMED_ARMED. I mapped it to \"arm_\" in AUTHORITY_PREFIX because it stands for an arming and _DECISION_RE allows only dec_/arm_. Without a mapping, authority_ref_valid would raise KeyError. 4) `authority_admissible(book, kind)` accepts `kind: AuthorityKind | None`. None returns True: a missing kind is left to authority_ref_valid, so the gate stage does not change the existing outcome for intents without a kind. 5) The verifier re-check compares strings (`authority_kind.value != \"LAB_ASSUMED_ARMED\" or book in {BACKTEST, SIMULATION}`) inside `_Check._authority`, before the registry lookup. This follows the verifier's import-independence rule; it does not call authority_admissible. 6) Test-helper refactor in test_verify_independence.py: the inline paper_guard_snapshot block of `_case()` became `_virtual_guard(book, ceiling, registered=None)`. `_case()` behaves the same; all previously existing tests still pass. 7) The mutation table is returned below, not written to .cache/p4-impl/H5AUTH/mutations.json, because that file is outside my owned files. The mutations were checked on a Windows scratch copy, not through .cache/p4-impl/mutate.py on Linux.",
+  "open_issues": "1) A LAB_ASSUMED_ARMED entry cannot be APPROVED on any book yet. Both the engine (`_guard_inputs`) and the verifier (`_authority`) compare `authority.kind.value == intent.authority_kind.value` against guard_wire.AuthorityKind (PLAN, ARMING, TWO_LEG, DRILL), which I did not touch as instructed. On BACKTEST/SIMULATION the entry therefore passes the new H-5 gate (gates open) and is then refused NO_BRAIN_AUTHORITY by the registry kind comparison; a test pins this and explains it. Making lab backtests approvable needs a decision by the P12 lab producer (IP12-02, D7) and the guard-wire owner: either add LAB_ASSUMED_ARMED to guard_wire.AuthorityKind and the safebox wire, or define a mapping. 2) For the same reason, no verify_approval answer can isolate the verifier's new re-check, because every forged answer also fails the kind comparison. It is covered by an AST pin test (mutations M4 and M5 are killed). Replace the pin with a behavioural test once a registry kind exists. 3) Suggested hardening outside my files (src/trader_domain/risk_verdict.py): ApprovalProvenance and ApprovedOrderIntent accept a LAB_ASSUMED_ARMED + arm_ provenance on any book; `_provenance_problems` could refuse it on PAPER/LIVE. 4) The lead must record the mutation table in .cache/p4-impl/H5AUTH/mutations.json and run it with mutate.py on Linux. Gate P4-CB-H5 has not been run (whole gate is the lead's job). 5) Failures from other slices seen in my runs: VEN-1 in src/trader_domain/virtual_account.py and test_owned_account_source in src/trader/risk/virtual_account.py (P4-02 in progress), and test_virtual_account static_positions. 6) The sandbox cannot write to %TEMP% from Python, so tempfile falls back to the current directory. Stray tmp* files and pytest-of-NSDAA/ appear in the worktree root during test runs (by 17:19 they were being created by other runs; mine had ended). I left them because they may be in use. My scratch files are under C:/Users/NSDAA/AppData/Local/Temp/claude/C--Users-NSDAA-CRYPTO--claude-worktrees-project-status-remaining-dd262f/85437152-55c0-479b-ac80-6607b16cd72c/scratchpad/p4-04 (mutations.json draft, linux_b.log).",
+  "mutations": [
+   {
+    "id": "H5A-M1",
+    "edit": "assumed authority on PAPER (hand-off H-5, P4 amendment 4)",
+    "path": "src/trader_domain/risk_inputs.py",
+    "old": "ASSUMED_AUTHORITY_BOOKS: Final = frozenset({RiskBook.BACKTEST, RiskBook.SIMULATION})\n",
+    "new": "ASSUMED_AUTHORITY_BOOKS: Final = frozenset({RiskBook.BACKTEST, RiskBook.SIMULATION, RiskBook.PAPER})\n",
+    "tests": [
+     "tests/unit/risk/test_r9_contracts.py::test_only_backtest_and_simulation_admit_the_lab_assumed_arming",
+     "tests/unit/risk/test_verify_independence.py::test_the_entry_gate_refuses_the_lab_assumed_arming_on_paper_and_live"
+    ]
+   },
+   {
+    "id": "H5A-M2",
+    "edit": "the L0 entry gate skips the assumed-authority check",
+    "path": "src/trader_domain/risk_evaluate.py",
+    "old": "        self.guard()\n        self.authority()\n",
+    "new": "        self.guard()\n",
+    "tests": [
+     "tests/unit/risk/test_verify_independence.py::test_the_entry_gate_refuses_the_lab_assumed_arming_on_paper_and_live"
+    ]
+   },
+   {
+    "id": "H5A-M3",
+    "edit": "authority_admissible admits the assumed arming on every book",
+    "path": "src/trader_domain/risk_inputs.py",
+    "old": "    if kind is AuthorityKind.LAB_ASSUMED_ARMED:\n        return book in ASSUMED_AUTHORITY_BOOKS\n    return True\n",
+    "new": "    return True\n",
+    "tests": [
+     "tests/unit/risk/test_r9_contracts.py::test_only_backtest_and_simulation_admit_the_lab_assumed_arming",
+     "tests/unit/risk/test_verify_independence.py::test_the_entry_gate_refuses_the_lab_assumed_arming_on_paper_and_live"
+    ]
+   },
+   {
+    "id": "H5A-M4",
+    "edit": "the verifier skips its independent assumed-authority re-check",
+    "path": "src/trader_domain/risk_verify.py",
+    "old": "            # Hand-off H-5, re-read here: the lab's assumed arming only in BACKTEST and SIMULATION.\n            _require(\n                self.intent.authority_kind is not None\n                and (\n                    self.intent.authority_kind.value != \"LAB_ASSUMED_ARMED\"\n                    or self.intent.book in {RiskBook.BACKTEST, RiskBook.SIMULATION}\n                )\n            )\n",
+    "new": "",
+    "tests": [
+     "tests/unit/risk/test_verify_independence.py::test_the_verifier_rereads_the_lab_books_without_the_engine_helper"
+    ]
+   },
+   {
+    "id": "H5A-M5",
+    "edit": "assumed authority on PAPER in the verifier",
+    "path": "src/trader_domain/risk_verify.py",
+    "old": "                    or self.intent.book in {RiskBook.BACKTEST, RiskBook.SIMULATION}\n",
+    "new": "                    or self.intent.book in {RiskBook.BACKTEST, RiskBook.SIMULATION, RiskBook.PAPER}\n",
+    "tests": [
+     "tests/unit/risk/test_verify_independence.py::test_the_verifier_rereads_the_lab_books_without_the_engine_helper"
+    ]
+   },
+   {
+    "id": "H5A-M6",
+    "edit": "the entry gate also judges the user's MANUAL orders",
+    "path": "src/trader_domain/risk_evaluate.py",
+    "old": "        if self.intent.origin is IntentOrigin.AI:\n            self.require(\n                authority_admissible(",
+    "new": "        if True:\n            self.require(\n                authority_admissible(",
+    "tests": [
+     "tests/unit/risk/test_verify_independence.py::test_the_entry_gate_refuses_the_lab_assumed_arming_on_paper_and_live"
+    ]
+   },
+   {
+    "id": "H5A-M7",
+    "edit": "the assumed arming carries the plan prefix",
+    "path": "src/trader_domain/risk_intent.py",
+    "old": "        AuthorityKind.LAB_ASSUMED_ARMED: \"arm_\",\n",
+    "new": "        AuthorityKind.LAB_ASSUMED_ARMED: \"dec_\",\n",
+    "tests": [
+     "tests/unit/risk/test_intent_schema.py::test_authority_ref_valid",
+     "tests/unit/risk/test_intent_schema.py::test_the_lab_assumed_arming_reaches_the_engine_which_judges_its_book"
+    ]
+   }
+  ],
+  "needs_other_files": "None needed for this slice. Optional follow-ups owned by others: (a) guard_wire.AuthorityKind and trader_safebox wire, plus the lab producer (P12 IP12-02, D7), so that a LAB_ASSUMED_ARMED authority can be registered and an entry under it approved on BACKTEST/SIMULATION; (b) src/trader_domain/risk_verdict.py ApprovedOrderIntent._provenance_problems, which could refuse LAB_ASSUMED_ARMED provenance on PAPER/LIVE; (c) the lead writes .cache/p4-impl/H5AUTH/mutations.json from the table above."
+ },
+ "reviews": [
+  {
+   "findings": [
+    {
+     "severity": "major",
+     "file": "src/trader_domain/risk_evaluate.py",
+     "line": "2098-2111 (also risk_verify.py:1836-1840; tests/unit/risk/test_verify_independence.py:1383-1398)",
+     "problem": "The point of H-5's authority half is not delivered: a LAB_ASSUMED_ARMED entry cannot be APPROVED on BACKTEST or SIMULATION either. P12 PLAN:150-156 (C4) says that without a resolution every historical entry would be rejected; the resolution is that LAB_ASSUMED_ARMED is admissible on BACKTEST/SIMULATION, so a code rule is backtested under the assumption that the brains armed it. After this slice the new gate opens on the lab books, but the entry case still refuses with the same RISK.NO_BRAIN_AUTHORITY. The new test pins that refusal as the expected outcome.",
+     "evidence": "_guard_inputs requires `authority.kind.value == intent.authority_kind.value` (risk_evaluate.py:2099). The registry kind is guard_wire.AuthorityKind, which has only PLAN, ARMING, TWO_LEG and DRILL (guard_wire.py:252-258), and the slice must not touch it. The verifier repeats the same comparison (risk_verify.py:1837-1840). test_the_lab_assumed_arming_passes_the_entry_gate_on_backtest_and_simulation asserts `answer.verdict.reason_codes == (RiskCode.NO_BRAIN_AUTHORITY,)` and `answer.approval is None` on BACKTEST and SIMULATION (test_verify_independence.py:1397-1398). The engineer reported this as open issue 1, so it is disclosed, but the slice is reported DONE. No test shows an approved lab entry with verify_approval True.",
+     "fix": "Choose one. (a) Inside the owned files, without touching guard_wire: in both _guard_inputs and the verifier's _authority, let an intent kind of LAB_ASSUMED_ARMED match a registered ARMING, but only on BACKTEST/SIMULATION (re-check the book next to the match, do not rely on the gate). Then add a positive test: an approved lab entry on BACKTEST and SIMULATION with verify_approval True, and the same intent on PAPER/LIVE still REJECTED. (b) If the mapping needs the guard-wire owner or P12 (D7), have the lead record that decision and its owner in HANDOFF, report the slice as partial (H-5 refusal half only), and mark the pinned REJECTED test as a known gap."
+    },
+    {
+     "severity": "minor",
+     "file": "tests/unit/risk/test_verify_independence.py",
+     "line": "1473-1504 (pins risk_verify.py:1828-1835)",
+     "problem": "The verifier's independent H-5 re-check is protected only by an AST pin. The pin checks that a `_require` call with that text exists somewhere inside `_authority`, not that it runs unconditionally. Mutations that keep the call but disable it survive every slice test, so a slice requirement ('re-checked independently in risk_verify') can be switched off silently.",
+     "evidence": "On a scratch copy of src+tests (not the shared tree) I wrapped the re-check in `if self.policy.fast:`. The module was confirmed to load from the scratch copy. Result: `pytest tests/unit/risk/test_verify_independence.py tests/unit/risk/test_r9_contracts.py tests/unit/risk/test_intent_schema.py` gave 218 passed, so the mutation SURVIVED. The test collects calls with `ast.walk(method)` and compares only `ast.unparse(node.args[0])` (lines 1485-1503), so where the call sits in the tree is never checked.",
+     "fix": "Strengthen the pin. Require the `_require` Expr to be a direct statement of the body of the `if self.intent.origin is IntentOrigin.AI:` node in `_authority`, not nested under any other If/While/Try. Also require it to come before the statement that subscripts `guard.registered_authorities`. Add this survivor to .cache/p4-impl/H5AUTH/mutations.json: {\"id\":\"H5A-M8\",\"edit\":\"the verifier's H-5 re-check runs only on the fast path\",\"path\":\"src/trader_domain/risk_verify.py\",\"old\":\"            # Hand-off H-5, re-read here: the lab's assumed arming only in BACKTEST and SIMULATION.\\n            _require(\\n\",\"new\":\"            # Hand-off H-5, re-read here: the lab's assumed arming only in BACKTEST and SIMULATION.\\n            if self.policy.fast:\\n                _require(\\n\",\"tests\":[\"tests/unit/risk/test_verify_independence.py::test_the_verifier_rereads_the_lab_books_without_the_engine_helper\"]}. The old text occurs exactly once."
+    },
+    {
+     "severity": "minor",
+     "file": "tests/unit/risk/test_verify_independence.py",
+     "line": "1444-1470",
+     "problem": "The LIVE rows of test_a_reduction_under_the_lab_assumed_arming_is_never_blocked do not build a LIVE reduction. The intent is book=LIVE, but the inputs, state and guard come from _management_case(), which is the PAPER case from _case() (_virtual_guard(RiskBook.PAPER, ...)). The rows pass only because the reduction branch never looks at the book. The report's claim 'x PAPER, LIVE' therefore overstates what is covered.",
+     "evidence": "_management_case() unpacks _case() (line 349), and _case() builds the PAPER virtual guard (`snapshot, origin = _virtual_guard(RiskBook.PAPER, ceiling)`). The test then calls `make_intent(book=book.value, ...)` with LIVE and never moves the inputs or state to LIVE. evaluate() returns for RISK_REDUCING before any book or gate check (risk_evaluate.py:696-702). The behaviour is correct by construction, so this is about test realism only.",
+     "fix": "For the LIVE rows, build the reduction over a LIVE context: reuse _on_live() or set the inputs, state and guard origin book to LIVE, in the same way as test_the_entry_gate_refuses_the_lab_assumed_arming_on_paper_and_live. Otherwise limit the parametrisation to the books the fixture really models."
+    }
+   ],
+   "verdict": "CHANGES REQUESTED (no blocker). The refusal half of H-5 is correct and conforms to the plan.\n\n- **What it adds:** AuthorityKind.LAB_ASSUMED_ARMED is appended last. `authority_admissible(book, kind)` sits next to liquidity_input_admissible (risk_inputs.py:1530-1545). It is called from the L0 gate stage (_GateRun.authority, after guard(), risk_evaluate.py:1351-1358, 1393) and re-read string-wise in the verifier's _authority (risk_verify.py:1828-1835), which covers both _Check and _ProtectionCheck through _fences.\n- **Refusal on PAPER/LIVE:** an AI-origin entry, including a widening MOVE_PROTECTION, gets exactly RISK.NO_BRAIN_AUTHORITY at the gate. MANUAL orders are exempt, as amendment 3 requires.\n- **Reductions:** CLOSE, REDUCE, CANCEL_ENTRY and a tightening MOVE_PROTECTION return before any gate (risk_evaluate.py:696-702, 1405-1406), so they cannot be blocked.\n- **No regressions:** for PLAN, ARMING or no kind the new gate is a no-op. No L0 arithmetic, verdict field, note, limit or golden changed.\n- **Fences and files:** no host clock, uuid or random. No exact-type fence is weakened. guard_wire and trader_safebox are untouched. No existing assertion was weakened: the _case() refactor into _virtual_guard is equivalent, because PaperAccount.registered_authorities defaults to {}. No slice code was found in files outside the owned list; the other modified files belong to P4-02 and P4-03.\n\n**Checks I ran on Windows:** the 3 focused files gave 218 passed. The golden, gate and verify files gave 713 passed: test_ceilings, test_engine_gates, test_engine_family_gates, test_engine_gate_properties, test_one_encoder, test_r10_gate_contracts, test_r10_record_golden, test_risk_math_golden, test_sizing, test_venue_inputs, test_verify_gates and test_verify_independence.\n\n**Mutations:** the plan-listed mutation 'assumed authority on PAPER' is the engineer's H5A-M1 (ASSUMED_AUTHORITY_BOOKS gains RiskBook.PAPER). Its listed tests kill it behaviourally through test_the_entry_gate_refuses_the_lab_assumed_arming_on_paper_and_live. All 7 drafted `old` strings occur exactly once in the final files. I am adding one survivor, H5A-M8 (finding 2).\n\n**Open items for the lead:**\n- The mutation table is not yet in .cache/p4-impl/H5AUTH/mutations.json.\n- .cache/p4-impl/mutate.py resolves ROOT to C:/Users/NSDAA/CRYPTO (parents[2]), not this worktree. The table can only run after these edits reach that checkout.\n- Gate P4-CB-H5 has not run. The ad hoc Linux leg B was RED, but only from failures outside these files: P4-02 VEN-1 and owned_account_source, plus the known IMP-3.\n\n**Main issue:** finding 1. Lab entries under LAB_ASSUMED_ARMED are still refused on BACKTEST/SIMULATION because the registry kind comparison fails, so the purpose of P12 C4 is not met. It needs either a mapping inside the owned files or a recorded lead decision."
+  },
+  {
+   "findings": [
+    {
+     "severity": "major",
+     "file": "src/trader_domain/risk_verify.py",
+     "line": "1828-1835 (test pin: tests/unit/risk/test_verify_independence.py:1473)",
+     "problem": "The spec requires the verifier to re-check H-5 independently, but the only test for that re-check is an AST text pin. A mutant that keeps the same text but makes the check dead code survives all 218 slice tests. The engineer's open issue 2 says no verify_approval answer can isolate the check. That is wrong: a behavioural test is possible without touching guard_wire.",
+     "evidence": "Mutant TS-V1 (run on Windows, file restored, sha256 8ab90712... matches the baseline): it replaces '            # Hand-off H-5, re-read here: the lab's assumed arming only in BACKTEST and SIMULATION.\\n            _require(\\n' with the same comment line followed by '            if False:\\n                _require(\\n'. Result: SURVIVED, 218 passed, the AST pin test included, because ast.walk still finds the nested _require. I wrote a scratch probe, C:\\Users\\NSDAA\\AppData\\Local\\Temp\\claude\\C--Users-NSDAA-CRYPTO--claude-worktrees-project-status-remaining-dd262f\\85437152-55c0-479b-ac80-6607b16cd72c\\scratchpad\\h5auth_ts\\test_h5_verifier_probe.py. It builds a pseudo-member of guard_wire.AuthorityKind (str.__new__(GuardKind, 'LAB_ASSUMED_ARMED') with _value_ and _name_ set). This passes the wire _fits/isinstance check and the verifier's kind comparison. The probe takes a real PAPER ARMING approval and reseals it for a PAPER LAB_ASSUMED_ARMED intent: verify_approval returns False on the unmutated code, and the ARMING control returns True. Under TS-V1 the probe fails with 'assert True is not True', so the mutant is KILLED.",
+     "fix": "Add test_the_verifier_refuses_a_resealed_lab_approval_on_paper[lab=False|True] to tests/unit/risk/test_verify_independence.py, using the probe's _pseudo_lab_registry_kind and _with_registry_kind and the reseal pattern of test_current_authority_deadline_is_checked_independently_of_creation_time. Keep the AST pin but tighten it: assert the _require is a direct statement of the body of 'if self.intent.origin is IntentOrigin.AI:' and comes before the guard.registered_authorities[...] subscript. Add to mutations.json: {\"id\":\"H5A-TSV1\",\"edit\":\"verifier H-5 re-check made dead code\",\"path\":\"src/trader_domain/risk_verify.py\",\"old\":\"            # Hand-off H-5, re-read here: the lab's assumed arming only in BACKTEST and SIMULATION.\\n            _require(\\n\",\"new\":\"            # Hand-off H-5, re-read here: the lab's assumed arming only in BACKTEST and SIMULATION.\\n            if False:\\n                _require(\\n\",\"tests\":[\"tests/unit/risk/test_verify_independence.py::test_the_verifier_refuses_a_resealed_lab_approval_on_paper\"]}. Point H5A-M4 and H5A-M5 at this behavioural test as well."
+    },
+    {
+     "severity": "major",
+     "file": "tests/unit/risk/test_verify_independence.py",
+     "line": "1383-1399",
+     "problem": "The spec says LAB_ASSUMED_ARMED is admissible on BACKTEST and SIMULATION. The tests only show that the gate stays open there. test_the_lab_assumed_arming_passes_the_entry_gate_on_backtest_and_simulation pins verdict REJECTED with (NO_BRAIN_AUTHORITY,) and approval None on BACKTEST and SIMULATION. That fixes in place the C4 outcome H-5 was meant to remove (every historical entry rejected), and no test shows the end-to-end admissible path.",
+     "evidence": "In the same probe, test_lab_entry_is_approved_and_verified_once_a_registry_can_hold_the_kind[BACKTEST|SIMULATION] passes on the current code: with a registry entry whose kind value is LAB_ASSUMED_ARMED, evaluate() returns an approval and verify_approval returns True. The engine and the verifier are ready; only guard_wire.AuthorityKind (out of scope here) blocks the path. A reader of the current test sees rejection on the lab books as the intended behaviour.",
+     "fix": "Add the positive test (pseudo registry kind: APPROVED and verify_approval True on BACKTEST and SIMULATION) so the admissible path is pinned now. Rewrite the docstring of the REJECTED test as an explicit tripwire for the guard_wire gap, or mark it xfail(strict) with a reference to IP12-02/D7. The lead should record this as open debt in HANDOFF, because the lab producer still cannot get an approval."
+    },
+    {
+     "severity": "minor",
+     "file": "src/trader_domain/risk_evaluate.py",
+     "line": "1351-1358",
+     "problem": "ENTRY_ACTIONS includes ADD and REPLACE_ENTRY, but only ENTER_LONG under LAB_ASSUMED_ARMED is tested at the gate. A mutant that exempts ADD from the H-5 gate survives every slice test. Today it is masked at verdict level only by the registry kind mismatch, which goes away once a registry kind exists.",
+     "evidence": "Mutant TS-E1 (run, file restored, sha256 62bd6593... matches the baseline): it replaces '        if self.intent.origin is IntentOrigin.AI:\\n            self.require(\\n                authority_admissible(' with the same text plus ' and self.intent.action is not IntentAction.ADD' in the condition. All 218 slice tests passed. It was killed only by my scratch probe, C:\\Users\\NSDAA\\AppData\\Local\\Temp\\claude\\C--Users-NSDAA-CRYPTO--claude-worktrees-project-status-remaining-dd262f\\85437152-55c0-479b-ac80-6607b16cd72c\\scratchpad\\h5auth_ts\\test_h5_scratch.py, which failed 2 cases (ADD on PAPER and on LIVE). On the unmutated code that probe passes 8/8: ADD and REPLACE_ENTRY on PAPER and LIVE gain exactly {NO_BRAIN_AUTHORITY} over the ARMING control, and on BACKTEST and SIMULATION the codes are equal.",
+     "fix": "Add test_every_entry_action_under_the_lab_kind_is_gated_on_paper_and_live[ADD|REPLACE_ENTRY x live False|True] and the matching lab-book equality test, taken from test_h5_scratch.py, to tests/unit/risk/test_verify_independence.py. Add to mutations.json: {\"id\":\"H5A-TSE1\",\"edit\":\"the H-5 gate skips ADD\",\"path\":\"src/trader_domain/risk_evaluate.py\",\"old\":\"        if self.intent.origin is IntentOrigin.AI:\\n            self.require(\\n                authority_admissible(\",\"new\":\"        if self.intent.origin is IntentOrigin.AI and self.intent.action is not IntentAction.ADD:\\n            self.require(\\n                authority_admissible(\",\"tests\":[\"tests/unit/risk/test_verify_independence.py::test_every_entry_action_under_the_lab_kind_is_gated_on_paper_and_live\"]}."
+    },
+    {
+     "severity": "minor",
+     "file": ".cache/p4-impl/H5AUTH/mutations.json",
+     "line": "n/a",
+     "problem": "The slice acceptance requires the mutation 'assumed authority on PAPER' to be recorded in .cache/p4-impl/H5AUTH/mutations.json. The directory does not exist; the table is only in the engineer's report and scratchpad.",
+     "evidence": "'ls .cache/p4-impl/H5AUTH' gives 'No such file or directory'. I confirmed the engineer's mutations empirically (files restored, sha256 verified each time). H5A-M1: KILLED, 17 failed and 1 passed, through test_only_backtest_and_simulation_admit_the_lab_assumed_arming and test_the_entry_gate_refuses_the_lab_assumed_arming_on_paper_and_live[False]. H5A-M2: KILLED, 2 failed. H5A-M6: KILLED, 2 failed. H5A-M4 and H5A-M5 are killed only by the textual AST pin (see the first finding).",
+     "fix": "The lead writes .cache/p4-impl/H5AUTH/mutations.json with the engineer's H5A-M1..M7 as drafted (the old strings are exact and unique in the final files), plus H5A-TSV1 and H5A-TSE1 from the findings above, and runs them through mutate.py on Linux as part of gate P4-CB-H5."
+    },
+    {
+     "severity": "minor",
+     "file": "tests/unit/risk/test_r9_contracts.py",
+     "line": "154-164",
+     "problem": "The exhaustive table test repeats the constant pin ASSUMED_AUTHORITY_BOOKS == {BACKTEST, SIMULATION} in each of its 16 rows. Under H5A-M1 every row fails, the PLAN, ARMING and None rows included, so the failure report hides the one behavioural row (LAB_ASSUMED_ARMED-PAPER) that matters.",
+     "evidence": "The H5A-M1 run lists 16 failing rows, among them [PLAN-BACKTEST] and [None-LIVE], whose behavioural expectation is unchanged by the mutant.",
+     "fix": "Move the frozenset equality into a separate non-parametrized test. Keep only 'authority_admissible(book, kind) is expected' in the table."
+    },
+    {
+     "severity": "minor",
+     "file": "tests/unit/risk/test_intent_schema.py",
+     "line": "408-418",
+     "problem": "test_the_lab_assumed_arming_reaches_the_engine_which_judges_its_book runs over 4 books but asserts nothing that depends on the book: it is the same parse check four times. Its name says the book is judged, and it is not.",
+     "evidence": "The body checks the enum order, the AUTHORITY_PREFIX key set, parse_intent_json and authority_ref_valid. None of these uses 'book' beyond the JSON input.",
+     "fix": "Either drop the parametrization and rename the test (for example test_the_schema_accepts_the_lab_assumed_arming_on_every_book), or add 'assert authority_admissible(book, intent.authority_kind) is (book in {BACKTEST, SIMULATION})' so the name holds."
+    }
+   ],
+   "verdict": "CHANGES REQUESTED (not a blocker). The core H-5 behaviour is well tested. The required mutation 'assumed authority on PAPER' (H5A-M1) is killed, and so are H5A-M2 and H5A-M6, all confirmed by running them on Windows with every owned file restored and checked by sha256. The authority_admissible table covers all 4 books x 4 kinds, PAPER and LIVE entries get exactly (NO_BRAIN_AUTHORITY,) at the gate with a PLAN control, and the MANUAL exemption is checked. The 3 slice files pass, 218 tests. Weak spots: (1) the verifier's independent re-check is covered only by a text pin, and a dead-code mutant (TS-V1) survives. A behavioural test is possible today with a pseudo guard_wire.AuthorityKind member; my probe kills TS-V1. (2) No test shows a LAB_ASSUMED_ARMED entry being approved on BACKTEST or SIMULATION, and one test pins it as REJECTED, although my probe shows the engine and verifier approve it once a registry kind exists. (3) ADD and REPLACE_ENTRY under the lab kind are not gated by any test, and mutant TS-E1 survives. (4) .cache/p4-impl/H5AUTH/mutations.json has not been written yet. Minor test-hygiene points are listed above. Scratch probes are in C:\\Users\\NSDAA\\AppData\\Local\\Temp\\claude\\C--Users-NSDAA-CRYPTO--claude-worktrees-project-status-remaining-dd262f\\85437152-55c0-479b-ac80-6607b16cd72c\\scratchpad\\h5auth_ts\\ (test_h5_verifier_probe.py, test_h5_scratch.py, run_mut.py). No tracked file was left modified, and my backups under .cache/claude-85437152/mutbak were removed."
+  }
+ ],
+ "fix": {
+  "status": "DONE",
+  "files_changed": [
+   "src/trader_domain/risk_intent.py",
+   "src/trader_domain/risk_inputs.py",
+   "src/trader_domain/risk_evaluate.py",
+   "src/trader_domain/risk_verify.py",
+   "tests/unit/risk/test_intent_schema.py",
+   "tests/unit/risk/test_r9_contracts.py",
+   "tests/unit/risk/test_verify_independence.py"
+  ],
+  "tests_added": [
+   "tests/unit/risk/test_verify_independence.py::test_the_lab_assumed_arming_is_approved_and_verified_on_backtest_and_simulation[BACKTEST|SIMULATION] (replaces the old test that expected REJECTED on the lab books)",
+   "tests/unit/risk/test_verify_independence.py::test_the_lab_assumed_arming_is_covered_only_by_a_registered_arming[PLAN|TWO_LEG|DRILL x BACKTEST|SIMULATION]",
+   "tests/unit/risk/test_verify_independence.py::test_every_entry_action_under_the_lab_kind_is_gated_by_its_book[ADD|REPLACE_ENTRY x BACKTEST|SIMULATION|PAPER|LIVE]",
+   "tests/unit/risk/test_verify_independence.py::test_the_verifier_refuses_a_resealed_lab_approval_on_paper_and_live[ARMING|LAB_ASSUMED_ARMED x live False|True]",
+   "tests/unit/risk/test_verify_independence.py::test_the_verifier_matches_the_lab_assumption_only_to_a_registered_arming[ARMING|PLAN x BACKTEST|SIMULATION]",
+   "tests/unit/risk/test_verify_independence.py::test_a_reduction_under_the_lab_assumed_arming_is_never_blocked (changed: LIVE rows now run in a real LIVE context built with _on_live)",
+   "tests/unit/risk/test_verify_independence.py::test_the_verifier_rereads_the_lab_books_without_the_engine_helper (changed: tighter structural check)",
+   "tests/unit/risk/test_r9_contracts.py::test_the_lab_books_are_exactly_backtest_and_simulation (split out of the parametrized table)",
+   "tests/unit/risk/test_intent_schema.py::test_the_lab_assumed_arming_reaches_the_engine_which_judges_its_book (changed: now checks authority_admissible per book and pins the REGISTERED_KIND table)"
+  ],
+  "windows_result": "Focused, final bytes. Command: PYTHONPATH=<worktree>\\src C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe -m pytest -q -p no:cacheprovider tests/unit/risk/test_intent_schema.py tests/unit/risk/test_r9_contracts.py tests/unit/risk/test_verify_independence.py. Result: 241 passed in 11.09s.\n\nWider run. Same interpreter on tests/unit/risk tests/architecture. Result: 5 failed, 3909 passed in 734.58s. None of the 5 failures are in my files:\n- test_owned_account_source::test_duplicate_and_historical_reads_do_not_reseed_renew_or_collect_clock: \"historical observation must not collect a new clock\" (another slice).\n- test_r11_context_v2::test_fresh_child_executes_stored_only_context_with_private_bytecode_and_code_proof: pycache_prefix assertion, a known Windows-only failure.\n- test_process_boundaries::test_every_import_respects_the_process_boundaries: pywin32 IMP-3 in src/trader/admin/vault/windows.py.\n- test_venue_static::test_every_binary_branch_over_the_segments_is_listed_and_guarded: VEN-1 in src/trader_domain/virtual_account.py (another slice).\n- test_venue_static::test_a_binance_scoped_mapping_has_exactly_the_binance_segments[market_render_observe.py-_REST_HOST]: \"No module named 'fcntl'\", Windows-only.\n\nMutations. All 15 drafted mutations were run on a scratch copy of src and tests, never on the shared tree. Runner: C:\\Users\\NSDAA\\AppData\\Local\\Temp\\claude\\C--Users-NSDAA-CRYPTO--claude-worktrees-project-status-remaining-dd262f\\85437152-55c0-479b-ac80-6607b16cd72c\\scratchpad\\p4-04\\run_mutations_r2.py, using pytest -s because the venv python cannot create temp files in the scratchpad under the sandbox. Baseline on the unmutated copy: 59 passed. All 15 KILLED:\n- H5A-M1: 5 failed\n- H5A-M2: 6 failed\n- H5A-M3: 10 failed\n- H5A-M4: 3 failed\n- H5A-M5: 2 failed\n- H5A-M6: 2 failed\n- H5A-M7: 6 failed\n- H5A-M8: 3 failed\n- H5A-TSV1: 3 failed\n- H5A-TSE1: 2 failed\n- H5A-M9: 2 failed\n- H5A-M10: 8 failed\n- H5A-M11: 6 failed\n- H5A-M12: 6 failed\n- H5A-M13: 2 failed\n\nFor M4, M8 and TSV1, two rows of the new behavioural reseal test fail in addition to the structural check.",
+  "linux_result": "Run 1. Command: C:/Python314/python.exe -I scripts/linux_gate.py pytest --leg B -- tests/architecture tests/unit/risk -q (x86_64, Python 3.14.8, started 14:42:14 UTC). pytest-B exit 1: 3 failed, 3911 passed in 715.8 s, reported as \"RED adhoc: pytest-B: 4 finding(s)\". The 3 failures are the same set as the previous round's Linux run and none are in my files:\n- test_process_boundaries: pywin32 IMP-3 in vault/windows.py.\n- test_venue_static::test_every_binary_branch...: VEN-1 in virtual_account.py, another slice.\n- test_owned_account_source::test_duplicate_and_historical_reads...: another slice.\n\nMy last edit (renaming a local variable in the reduction test) was saved at 17:42:19 local, 5 seconds after this snapshot started, so this run may not include it.\n\nRun 2, after the final edit. Command: C:/Python314/python.exe -I scripts/linux_gate.py pytest --leg B -- tests/unit/risk/test_intent_schema.py tests/unit/risk/test_r9_contracts.py tests/unit/risk/test_verify_independence.py -q. Result: outcomes {\"passed\": 241}, \"GREEN adhoc: pytest-B\", exit 0. It ran on test_verify_independence.py sha256 4c0c9a86b65adb9cb7361d8c96527471dc02e8526a715706ccc6f7bdf76a8f42.",
+  "lint_types": "On all 7 owned files:\n- C:/Users/NSDAA/CRYPTO/.venv/Scripts/ruff.exe check: \"All checks passed!\"\n- ruff.exe format --check: \"7 files already formatted\". I ran ruff format on test_verify_independence.py once.\n- PYTHONPATH=<worktree>\\src C:/Users/NSDAA/CRYPTO/.venv/Scripts/mypy.exe --strict: \"Success: no issues found in 7 source files\".",
+  "deviations_from_plan": "1. For finding 1 I took the reviewer's option (a), inside my own files. guard_wire.AuthorityKind is unchanged.\n- New: risk_intent.REGISTERED_KIND = {PLAN: \"PLAN\", ARMING: \"ARMING\", LAB_ASSUMED_ARMED: \"ARMING\"}. The lab's assumed arming is covered by a registered ARMING.\n- risk_evaluate._EntryCase._guard_inputs now compares `authority.kind.value == REGISTERED_KIND[intent.authority_kind]` instead of `== intent.authority_kind.value`.\n- risk_verify._Check._authority maps LAB_ASSUMED_ARMED to the literal \"ARMING\" in its own comparison. It does not import REGISTERED_KIND, which keeps it independent.\n- For PLAN and ARMING both comparisons give exactly the same result as before. This is a kind-equality gate, not decision arithmetic. All R9/R10 goldens pass: the full tests/unit/risk run is green apart from the known failures outside the slice.\n\n2. The reviewer asked for a book re-check right next to the match in the engine as well. I did not add one, on purpose. The entry case only runs behind open gates (risk_evaluate.py:836-850), so a second book check there would be dead code that no test could kill, against the rule that every behaviour needs a failing test. The book is checked twice instead:\n- in the engine gate, _GateRun.authority();\n- in the verifier, as an unconditional statement placed directly before the registry lookup and the kind match.\n\nThe verifier runs on every approval: evaluate calls it itself at risk_evaluate.py:3117-3121, and risk_replay.py:650 calls it too. Because of the LAB-to-ARMING mapping, the verifier's book re-check is now the only thing that refuses a resealed PAPER/LIVE lab approval, so it is tested by behaviour. No pseudo enum member is needed.\n\n3. I did not write .cache/p4-impl/H5AUTH/mutations.json. It is outside my files and outside the worktree. The table is in the `mutations` field and at C:\\Users\\NSDAA\\AppData\\Local\\Temp\\claude\\C--Users-NSDAA-CRYPTO--claude-worktrees-project-status-remaining-dd262f\\85437152-55c0-479b-ac80-6607b16cd72c\\scratchpad\\p4-04\\mutations-r2.json for the lead to file.",
+  "open_issues": "1. Producer decision for the lead to record in HANDOFF (owner: lab / brain phases, D7). The lab entry can now be approved, but only once someone registers an authority. The lab's AuthoritySource must register each assumed arming in the virtual guard as a guard_wire ARMING under an arm_ id, whose scope and valid_until match the intent (risk_intent.REGISTERED_KIND). Until that injected source exists (D7), lab books have an empty registry and still refuse AI entries with RISK.NO_BRAIN_AUTHORITY.\n\n2. The lead files .cache/p4-impl/H5AUTH/mutations.json from the `mutations` field and runs it through mutate.py on Linux as part of gate P4-CB-H5. H5A-M1 is the plan's named mutation, \"assumed authority on PAPER\". I killed all 15 only on a Windows scratch copy, not on Linux.\n\n3. Leftover-mutation check:\n- My 4 source files matched the reviewers' recorded baseline sha256 (risk_intent 819ece6c..., risk_inputs 0bd55551..., risk_evaluate 62bd6593..., risk_verify 8ab90712...) before this round's edits. git diff shows only the intended H-5 changes.\n- Final sha256: risk_intent 87d4b45a..., risk_inputs 0bd55551... (unchanged this round), risk_evaluate 9015f734..., risk_verify ffc5104f..., test_intent_schema 696d1830..., test_r9_contracts dba11304..., test_verify_independence 4c0c9a86....\n- In mutbak, memory_store.py and risk_reservations.py differ from the current files. Both are another engineer's deliberate edits (docstrings plus a _raised helper; a revoke-phase fix), not one-line mutations, so I restored nothing. reservations.py and all inputs.py.* backups match the current files.\n\n4. Untracked tmp* files keep appearing in the worktree root. Pytest's capture falls back to the working directory because the venv python cannot use the system temp directory under the sandbox; my Windows runs added some. I left them alone: they are not my files and concurrent runs may hold them open.\n\n5. Failures outside the slice, unchanged from the previous round: test_owned_account_source, test_venue_static VEN-1 in virtual_account.py, and test_process_boundaries pywin32 IMP-3. On Windows only, also the r11_context pycache_prefix test and the fcntl failure in test_venue_static.",
+  "findings_resolution": "1. MAJOR, lab entry never approved: real, fixed (option a). LAB_ASSUMED_ARMED now matches a registered ARMING through REGISTERED_KIND in the engine, and through the verifier's own literal mapping.\n- New test_the_lab_assumed_arming_is_approved_and_verified_on_backtest_and_simulation: APPROVED, provenance.authority_kind LAB, verify_approval True on BACKTEST and SIMULATION.\n- The old test that expected REJECTED on the lab books is replaced.\n- test_the_lab_assumed_arming_is_covered_only_by_a_registered_arming: a PLAN, TWO_LEG or DRILL registry entry under the same id gives NO_BRAIN_AUTHORITY.\n- PAPER/LIVE stay REJECTED (test_the_entry_gate_refuses...). The gate is now the only thing that refuses there at verdict level, so that test isolates it.\n- Killing mutations: M9, M10, M11.\n\n2. MINOR, the structural check could not tell a dead re-check from a live one: real, fixed. The check now requires the exact _require as a direct statement of the body of `if self.intent.origin is IntentOrigin.AI:` in _authority, placed before the `guard.registered_authorities[...]` statement. It is matched with statements.index, so wrapping it in any `if` fails. H5A-M8 killed: 3 failed.\n\n3. MINOR, the LIVE reduction rows were not really LIVE: real, fixed. The LIVE rows now apply _on_live to the management case. The test asserts that inputs.book, state.book and guard_origin.book all equal the book, and that the position is held. 6/6 rows pass.\n\n4. MAJOR, no behavioural test for the verifier re-check: real, fixed without a pseudo enum member. test_the_verifier_refuses_a_resealed_lab_approval_on_paper_and_live[ARMING|LAB x live] takes a real ARMING approval on PAPER and on LIVE and reseals it (helper _resealed) for the same entry under LAB. The registered ARMING still matches LAB, so only the H-5 re-check refuses it. The resealed ARMING control verifies True. TSV1, M4 and M8 are killed by 2 behavioural rows each, plus the structural check. M5 is killed by the PAPER row plus the structural check. test_the_verifier_matches_the_lab_assumption_only_to_a_registered_arming kills M12 and M13.\n\n5. MAJOR, no positive admissible path: same fix as 1. The positive path is pinned with real types; no pseudo registry kind is needed.\n\n6. MINOR, ADD and REPLACE_ENTRY not tested: real, fixed. test_every_entry_action_under_the_lab_kind_is_gated_by_its_book covers ADD and REPLACE_ENTRY on all 4 books. On PAPER and LIVE the gate codes are exactly the ARMING control's plus {NO_BRAIN_AUTHORITY}; on the lab books they equal the control's. H5A-TSE1 killed: 2 failed.\n\n7. MINOR, mutations.json missing: real. I drafted all 15 entries (H5A-M1..M13, H5A-TSV1, H5A-TSE1). Every old string is exact and unique in the final files, and every mutation was killed on a scratch copy. Filing the file under .cache/p4-impl/H5AUTH is for the lead (outside my files and the worktree).\n\n8. MINOR, the r9 table repeated the constant check: real, fixed. The frozenset equality moved to test_the_lab_books_are_exactly_backtest_and_simulation; the table checks only behaviour. Under H5A-M1 only the LAB-PAPER row and the constant test fail in this file.\n\n9. MINOR, the intent-schema test did not judge the book: real, fixed. It now checks intent.book is book, authority_admissible(intent.book, kind) is (book in {BACKTEST, SIMULATION}), and the exact REGISTERED_KIND table, so its name holds. Killed by M3, M7 and M10.",
+  "mutations": [
+   {
+    "id": "H5A-M1",
+    "edit": "assumed authority on PAPER (hand-off H-5, P4 amendment 4)",
+    "path": "src/trader_domain/risk_inputs.py",
+    "old": "ASSUMED_AUTHORITY_BOOKS: Final = frozenset({RiskBook.BACKTEST, RiskBook.SIMULATION})\n",
+    "new": "ASSUMED_AUTHORITY_BOOKS: Final = frozenset({RiskBook.BACKTEST, RiskBook.SIMULATION, RiskBook.PAPER})\n",
+    "tests": [
+     "tests/unit/risk/test_r9_contracts.py::test_only_backtest_and_simulation_admit_the_lab_assumed_arming",
+     "tests/unit/risk/test_r9_contracts.py::test_the_lab_books_are_exactly_backtest_and_simulation",
+     "tests/unit/risk/test_verify_independence.py::test_the_entry_gate_refuses_the_lab_assumed_arming_on_paper_and_live",
+     "tests/unit/risk/test_verify_independence.py::test_every_entry_action_under_the_lab_kind_is_gated_by_its_book"
+    ]
+   },
+   {
+    "id": "H5A-M2",
+    "edit": "the L0 entry gate skips the assumed-authority check",
+    "path": "src/trader_domain/risk_evaluate.py",
+    "old": "        self.guard()\n        self.authority()\n",
+    "new": "        self.guard()\n",
+    "tests": [
+     "tests/unit/risk/test_verify_independence.py::test_the_entry_gate_refuses_the_lab_assumed_arming_on_paper_and_live",
+     "tests/unit/risk/test_verify_independence.py::test_every_entry_action_under_the_lab_kind_is_gated_by_its_book"
+    ]
+   },
+   {
+    "id": "H5A-M3",
+    "edit": "authority_admissible admits the assumed arming on every book",
+    "path": "src/trader_domain/risk_inputs.py",
+    "old": "    if kind is AuthorityKind.LAB_ASSUMED_ARMED:\n        return book in ASSUMED_AUTHORITY_BOOKS\n    return True\n",
+    "new": "    return True\n",
+    "tests": [
+     "tests/unit/risk/test_r9_contracts.py::test_only_backtest_and_simulation_admit_the_lab_assumed_arming",
+     "tests/unit/risk/test_intent_schema.py::test_the_lab_assumed_arming_reaches_the_engine_which_judges_its_book",
+     "tests/unit/risk/test_verify_independence.py::test_the_entry_gate_refuses_the_lab_assumed_arming_on_paper_and_live",
+     "tests/unit/risk/test_verify_independence.py::test_every_entry_action_under_the_lab_kind_is_gated_by_its_book"
+    ]
+   },
+   {
+    "id": "H5A-M4",
+    "edit": "the verifier skips its independent assumed-authority re-check",
+    "path": "src/trader_domain/risk_verify.py",
+    "old": "            # Hand-off H-5, re-read here: the lab's assumed arming only in BACKTEST and SIMULATION.\n            _require(\n                self.intent.authority_kind is not None\n                and (\n                    self.intent.authority_kind.value != \"LAB_ASSUMED_ARMED\"\n                    or self.intent.book in {RiskBook.BACKTEST, RiskBook.SIMULATION}\n                )\n            )\n",
+    "new": "",
+    "tests": [
+     "tests/unit/risk/test_verify_independence.py::test_the_verifier_refuses_a_resealed_lab_approval_on_paper_and_live",
+     "tests/unit/risk/test_verify_independence.py::test_the_verifier_rereads_the_lab_books_without_the_engine_helper"
+    ]
+   },
+   {
+    "id": "H5A-M5",
+    "edit": "assumed authority on PAPER in the verifier",
+    "path": "src/trader_domain/risk_verify.py",
+    "old": "                    or self.intent.book in {RiskBook.BACKTEST, RiskBook.SIMULATION}\n",
+    "new": "                    or self.intent.book in {RiskBook.BACKTEST, RiskBook.SIMULATION, RiskBook.PAPER}\n",
+    "tests": [
+     "tests/unit/risk/test_verify_independence.py::test_the_verifier_refuses_a_resealed_lab_approval_on_paper_and_live",
+     "tests/unit/risk/test_verify_independence.py::test_the_verifier_rereads_the_lab_books_without_the_engine_helper"
+    ]
+   },
+   {
+    "id": "H5A-M6",
+    "edit": "the entry gate also judges the user's MANUAL orders",
+    "path": "src/trader_domain/risk_evaluate.py",
+    "old": "        if self.intent.origin is IntentOrigin.AI:\n            self.require(\n                authority_admissible(",
+    "new": "        if True:\n            self.require(\n                authority_admissible(",
+    "tests": [
+     "tests/unit/risk/test_verify_independence.py::test_the_entry_gate_refuses_the_lab_assumed_arming_on_paper_and_live"
+    ]
+   },
+   {
+    "id": "H5A-M7",
+    "edit": "the assumed arming carries the plan prefix",
+    "path": "src/trader_domain/risk_intent.py",
+    "old": "        AuthorityKind.LAB_ASSUMED_ARMED: \"arm_\",\n",
+    "new": "        AuthorityKind.LAB_ASSUMED_ARMED: \"dec_\",\n",
+    "tests": [
+     "tests/unit/risk/test_intent_schema.py::test_authority_ref_valid",
+     "tests/unit/risk/test_intent_schema.py::test_the_lab_assumed_arming_reaches_the_engine_which_judges_its_book"
+    ]
+   },
+   {
+    "id": "H5A-M8",
+    "edit": "the verifier's H-5 re-check runs only on the fast path",
+    "path": "src/trader_domain/risk_verify.py",
+    "old": "            # Hand-off H-5, re-read here: the lab's assumed arming only in BACKTEST and SIMULATION.\n            _require(\n",
+    "new": "            # Hand-off H-5, re-read here: the lab's assumed arming only in BACKTEST and SIMULATION.\n            if self.policy.fast:\n                _require(\n",
+    "tests": [
+     "tests/unit/risk/test_verify_independence.py::test_the_verifier_refuses_a_resealed_lab_approval_on_paper_and_live",
+     "tests/unit/risk/test_verify_independence.py::test_the_verifier_rereads_the_lab_books_without_the_engine_helper"
+    ]
+   },
+   {
+    "id": "H5A-TSV1",
+    "edit": "the verifier's H-5 re-check made dead code",
+    "path": "src/trader_domain/risk_verify.py",
+    "old": "            # Hand-off H-5, re-read here: the lab's assumed arming only in BACKTEST and SIMULATION.\n            _require(\n",
+    "new": "            # Hand-off H-5, re-read here: the lab's assumed arming only in BACKTEST and SIMULATION.\n            if False:\n                _require(\n",
+    "tests": [
+     "tests/unit/risk/test_verify_independence.py::test_the_verifier_refuses_a_resealed_lab_approval_on_paper_and_live",
+     "tests/unit/risk/test_verify_independence.py::test_the_verifier_rereads_the_lab_books_without_the_engine_helper"
+    ]
+   },
+   {
+    "id": "H5A-TSE1",
+    "edit": "the H-5 gate skips ADD",
+    "path": "src/trader_domain/risk_evaluate.py",
+    "old": "        if self.intent.origin is IntentOrigin.AI:\n            self.require(\n                authority_admissible(",
+    "new": "        if self.intent.origin is IntentOrigin.AI and self.intent.action is not IntentAction.ADD:\n            self.require(\n                authority_admissible(",
+    "tests": [
+     "tests/unit/risk/test_verify_independence.py::test_every_entry_action_under_the_lab_kind_is_gated_by_its_book"
+    ]
+   },
+   {
+    "id": "H5A-M9",
+    "edit": "the entry case matches the assumption to its own kind (no lab entry approved)",
+    "path": "src/trader_domain/risk_evaluate.py",
+    "old": "                authority.kind.value == REGISTERED_KIND[intent.authority_kind]\n",
+    "new": "                authority.kind.value == intent.authority_kind.value\n",
+    "tests": [
+     "tests/unit/risk/test_verify_independence.py::test_the_lab_assumed_arming_is_approved_and_verified_on_backtest_and_simulation"
+    ]
+   },
+   {
+    "id": "H5A-M10",
+    "edit": "the assumed arming is covered by a registered plan",
+    "path": "src/trader_domain/risk_intent.py",
+    "old": "        AuthorityKind.LAB_ASSUMED_ARMED: \"ARMING\",\n",
+    "new": "        AuthorityKind.LAB_ASSUMED_ARMED: \"PLAN\",\n",
+    "tests": [
+     "tests/unit/risk/test_intent_schema.py::test_the_lab_assumed_arming_reaches_the_engine_which_judges_its_book",
+     "tests/unit/risk/test_verify_independence.py::test_the_lab_assumed_arming_is_approved_and_verified_on_backtest_and_simulation",
+     "tests/unit/risk/test_verify_independence.py::test_the_lab_assumed_arming_is_covered_only_by_a_registered_arming"
+    ]
+   },
+   {
+    "id": "H5A-M11",
+    "edit": "the entry case covers the assumption by any registered kind",
+    "path": "src/trader_domain/risk_evaluate.py",
+    "old": "                authority.kind.value == REGISTERED_KIND[intent.authority_kind]\n",
+    "new": "                (authority.kind.value == REGISTERED_KIND[intent.authority_kind] or intent.authority_kind.value == \"LAB_ASSUMED_ARMED\")\n",
+    "tests": [
+     "tests/unit/risk/test_verify_independence.py::test_the_lab_assumed_arming_is_covered_only_by_a_registered_arming"
+    ]
+   },
+   {
+    "id": "H5A-M12",
+    "edit": "the verifier matches the assumption to its own kind (no lab approval verifies)",
+    "path": "src/trader_domain/risk_verify.py",
+    "old": "                    \"ARMING\"\n                    if self.intent.authority_kind.value == \"LAB_ASSUMED_ARMED\"\n",
+    "new": "                    self.intent.authority_kind.value\n                    if self.intent.authority_kind.value == \"LAB_ASSUMED_ARMED\"\n",
+    "tests": [
+     "tests/unit/risk/test_verify_independence.py::test_the_lab_assumed_arming_is_approved_and_verified_on_backtest_and_simulation",
+     "tests/unit/risk/test_verify_independence.py::test_the_verifier_matches_the_lab_assumption_only_to_a_registered_arming"
+    ]
+   },
+   {
+    "id": "H5A-M13",
+    "edit": "the verifier covers the assumption by any registered kind",
+    "path": "src/trader_domain/risk_verify.py",
+    "old": "                    \"ARMING\"\n                    if self.intent.authority_kind.value == \"LAB_ASSUMED_ARMED\"\n",
+    "new": "                    authority.kind.value\n                    if self.intent.authority_kind.value == \"LAB_ASSUMED_ARMED\"\n",
+    "tests": [
+     "tests/unit/risk/test_verify_independence.py::test_the_verifier_matches_the_lab_assumption_only_to_a_registered_arming"
+    ]
+   }
+  ],
+  "needs_other_files": "None for this slice. Two things outside my files are left to the lead:\n- Write .cache/p4-impl/H5AUTH/mutations.json from the `mutations` field. A copy is at C:\\Users\\NSDAA\\AppData\\Local\\Temp\\claude\\C--Users-NSDAA-CRYPTO--claude-worktrees-project-status-remaining-dd262f\\85437152-55c0-479b-ac80-6607b16cd72c\\scratchpad\\p4-04\\mutations-r2.json.\n- Record in docs/HANDOFF.md the producer decision: the lab registers its assumed armings as a guard_wire ARMING in the virtual guard (D7)."
+ }
+}

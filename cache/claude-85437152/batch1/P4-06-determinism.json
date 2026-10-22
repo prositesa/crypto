@@ -1,0 +1,231 @@
+{
+ "slice": "P4-06",
+ "key": "determinism",
+ "impl": {
+  "status": "DONE",
+  "files_changed": [
+   "C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f/tests/unit/risk/test_determinism.py"
+  ],
+  "tests_added": [
+   "test_the_golden_answer_and_record_match_every_pinned_sha256 (D6: pins 8 SHA-256 values for the arm64 comparison: canonical GateAnswer text, record text, verdict_hash, approval_hash, record_hash, inputs_hash, policy_hash, derived_hash; the record body and verdict hashes are also recomputed with stdlib json+hashlib)",
+   "test_repeated_evaluations_of_one_case_and_of_fresh_cases_give_identical_bytes (D1)",
+   "test_the_compared_bytes_follow_the_inputs_and_the_chain_coordinates (non-vacuity: one changed reservation moves inputs/verdict/approval/record; prev_hash and at_utc_ns move only the record)",
+   "test_every_order_of_each_set_like_tuple_and_mapping_gives_the_pinned_bytes[20 slots] (D2: every order of instruments, markets, fees, brackets, coin_mappings, reservations, pools, positions, funding, terms.stress_moves, terms.clusters, cluster members, ceiling.values/max_slippage_bps/f_v insertion order, derived.instruments, derived.stress_moves, matrix.values, matrix.groups, scenarios.sigmas; all permutations up to 4 rows, rotations forwards and backwards above that; each also checked by verify_approval, with the guard object unchanged and the ceiling wire bytes unchanged)",
+   "test_seeded_shuffles_of_every_tuple_and_mapping_at_once_give_the_pinned_bytes[0..7] (D2 combined)",
+   "test_fresh_interpreters_with_three_hash_seeds_give_the_pinned_bytes (D3: children with PYTHONHASHSEED 0/1/4242 match the parent's full texts and the pinned values; also checks sys.flags.hash_randomization per seed, three different str hashes and the same risk_evaluate module path; in the child the host clock, uuid1/uuid4, the random functions and os.urandom are replaced with functions that raise)",
+   "test_a_hostile_global_decimal_context_changes_no_pinned_byte (D4: prec=6, ROUND_UP, Emin=-9, Emax=9)"
+  ],
+  "windows_result": "33 passed in 17.09s (C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe -m pytest -q -p no:cacheprovider tests/unit/risk/test_determinism.py, PYTHONPATH=<worktree>/src). The same 33 tests also passed against clean HEAD e52cc89e sources: I extracted them with git archive into the scratchpad and called each test function directly, so the pinned hashes do not depend on the other slices' uncommitted edits. Windows tests/architecture: 570 passed, 2 failed, neither in my file: test_process_boundaries (fcntl import, Windows only) and test_venue_static[src/trader/admin/ctl/market_render_observe.py-_REST_HOST].",
+  "linux_result": "Run with only my file: GREEN, 33 passed, 0 failed, 18.1 s, x86_64, Python 3.14.8 (.cache/linux-gate/adhoc/run-0010 in the worktree; command: C:/Python314/python.exe -I scripts/linux_gate.py pytest --leg B -- tests/unit/risk/test_determinism.py -q -rA). Requested combined run (pytest --leg B -- tests/unit/risk/test_determinism.py tests/architecture tests/unit/risk -q; adhoc/run-0003): RED, 3842 passed and 3 failed, none in test_determinism.py. (1) tests/architecture/test_process_boundaries.py::test_every_import_respects_the_process_boundaries: a known ledger entry (pywin32 modules imported by src/trader/admin/vault/windows.py are not installed on Linux). (2) tests/architecture/test_venue_static.py::test_every_binary_branch_over_the_segments_is_listed_and_guarded: VEN-1 unlisted branches at src/trader_domain/virtual_account.py:208, 218, 274 and 396, a file another slice (P4-02) is editing. (3) tests/unit/risk/test_owned_account_source.py::test_duplicate_and_historical_reads_do_not_reseed_renew_or_collect_clock: AssertionError 'historical observation must not collect a new clock'. Cause not investigated; it is outside my slice and probably a side effect of the uncommitted P4-02 edits.",
+  "lint_types": "ruff check: All checks passed. ruff format --check: already formatted. mypy --strict (PYTHONPATH=<worktree>/src): Success, no issues found in 1 source file. All three ran on the one file touched, after the last edit.",
+  "deviations_from_plan": "1) The D3 children run with `sys.executable -s -P -B`, not `-I`. `-I` implies `-E`, which discards PYTHONHASHSEED, and the plan (P4 PLAN R10 D3) explicitly says 'without -I'. I checked this: with -I and PYTHONHASHSEED=0, two runs gave hash_randomization=1 and two different hash values; with -s -P -B they gave 0 and the same value. Isolation comes instead from -s -P -B and an environment copied from os.environ with every PYTHON* variable removed, then only PYTHONHASHSEED and PYTHONPATH (the parent's imported source root plus the project root) set. This follows the existing tests/unit/brain/test_ensemble_determinism.py. 2) I added D4 (hostile decimal context) and an in-child D5 check (clock, uuid, random and urandom replaced with functions that raise), so that R14's arm64 run of this one file covers them. Both are cheap. 3) The golden is my own MANUAL family_case composition, built from the support modules (family_case, family_spec, make_position, make_reservation, make_pool): 3 USD-M perpetuals, 2 pools, 2 held legs, 2 reservations, an asymmetric rho matrix and asymmetric stress moves. It is approved but clipped by LIMIT_STRESS_LOSS, so the pinned bytes include a binding constraint. I did not reuse the entry_case golden, which tests/unit/risk/test_r10_record_golden.py already pins. No source file was changed.",
+  "open_issues": "1) I checked by hand that the tests can fail, using in-memory patches only (no source edit). Removing the reservation sort in the risk_inputs serializer and the stress-move sort in risk_evaluate failed exactly the matching order tests plus all 8 shuffle tests, and nothing else. In the children, making reservation, instrument and fee order follow set iteration gave three different inputs hashes for the three seeds, and the seed test failed. Calling time.time_ns, uuid.uuid4, random.random or os.urandom in the child made it fail. These checks are not recorded through .cache/p4-impl/mutate.py (no mutations are listed for this slice). 2) The pinned literals were computed on x86_64. The arm64 comparison stays open until R14 adds this file to ARM64_SPOT_TESTS in linux_gate.py, which I may not edit. 3) For the lead: two Linux failures outside my slice (test_venue_static VEN-1 in src/trader_domain/virtual_account.py and test_owned_account_source) are probably from P4-02's uncommitted edits. 4) When two adhoc linux_gate runs overlapped, my stdout echo showed another run's pytest command line (P4-05's), although adhoc/run-0003/pytest-B.log and summary.json record my own command. This looks like a cosmetic interleaving in linux_gate.py; I did not investigate it because I may not edit that file. 5) Pytest left stray temp files in the worktree root (tmp*, pytest-of-NSDAA). They appear while runs execute in that folder and do not come from my test file.",
+  "needs_other_files": "None for this slice. R14 later appends tests/unit/risk/test_determinism.py to ARM64_SPOT_TESTS in scripts/linux_gate.py (the lead's file).",
+  "mutations": [
+   {
+    "id": "DET-M1",
+    "edit": "in memory: risk_inputs.sorted made a no-op for ReservationView rows, and risk_evaluate.sorted for (coin, PositionDirection) stress-move items",
+    "path": "src/trader_domain/risk_inputs.py; src/trader_domain/risk_evaluate.py",
+    "old": "sorted(reservations, key=lambda row: row.reservation_id) / sorted(self.book_terms.stress_moves.items())",
+    "new": "list(rows) (insertion order kept)",
+    "tests": [
+     "test_every_order_of_each_set_like_tuple_and_mapping_gives_the_pinned_bytes[reservations]",
+     "test_every_order_of_each_set_like_tuple_and_mapping_gives_the_pinned_bytes[terms.stress_moves]",
+     "test_every_order_of_each_set_like_tuple_and_mapping_gives_the_pinned_bytes[derived.stress_moves]",
+     "test_seeded_shuffles_of_every_tuple_and_mapping_at_once_give_the_pinned_bytes[0-7]"
+    ]
+   },
+   {
+    "id": "DET-M2",
+    "edit": "in the child processes only: reservation, instrument and fee order follows set iteration over their keys (depends on the hash seed)",
+    "path": "src/trader_domain/risk_inputs.py",
+    "old": "sorted(rows, key=...)",
+    "new": "[row for k in {key(r) for r in rows} for row in rows if key(row) == k]",
+    "tests": [
+     "test_fresh_interpreters_with_three_hash_seeds_give_the_pinned_bytes"
+    ]
+   },
+   {
+    "id": "DET-M3",
+    "edit": "in the child processes only: evaluate wrapped to call time.time_ns(), uuid.uuid4(), random.random() or os.urandom(8) first (one run each)",
+    "path": "src/trader_domain/risk_evaluate.py",
+    "old": "evaluate(*args)",
+    "new": "<host entropy call>; evaluate(*args)",
+    "tests": [
+     "test_fresh_interpreters_with_three_hash_seeds_give_the_pinned_bytes"
+    ]
+   }
+  ]
+ },
+ "reviews": [
+  {
+   "findings": [
+    {
+     "severity": "minor",
+     "file": "tests/unit/risk/test_determinism.py",
+     "line": "349-351, 380",
+     "problem": "The D2 order coverage leaves out one mapping in the golden, although the SLOTS docstring says it covers every set-like tuple and mapping. The missing mapping is policy.ceiling.liquidity.max_spread_bps, which has 2 entries (COIN_M_PERPETUAL and CRYPTO_PERPETUAL). The ceiling slots only cover values, max_slippage_bps and f_v. Neither the per-slot test nor the seeded shuffle test ever reorders it, so on R14/H2 arm64 the file does not check that map's insertion order. The plan's D2 covers 'positions, reservations and maps'.",
+     "evidence": "Line 350 builds ceiling slots only for (\"values\", \"max_slippage_bps\", \"f_v\"). Line 380 says \"Every set-like tuple and mapping of the golden; not the guard facts nor an ordered series.\" I walked golden_case() in a scratchpad script: it lists 'MAP len=2 policy.ceiling.liquidity.max_spread_bps mappingproxy'. A probe with replace(liq, max_spread_bps=dict(reversed(items))) gave the same ceiling wire bytes, all 8 digests equal to GOLDEN, and verify_approval True. So production behaves correctly today; only the coverage is missing.",
+     "fix": "Add a slot such as \"ceiling.liquidity.max_spread_bps\": rows = tuple(case[5].ceiling.liquidity.max_spread_bps.items()), put = _with_policy(case, ceiling=replace(ceiling, liquidity=replace(ceiling.liquidity, max_spread_bps=dict(items)))). The probe shows it passes with the pinned bytes. Alternatively, narrow the docstring at line 380 and name the exclusion."
+    },
+    {
+     "severity": "minor",
+     "file": "tests/unit/risk/test_determinism.py",
+     "line": "21-24, 444-457",
+     "problem": "The in-child D5 trap covers less than the module docstring and the engineer's report claim ('the host clock, the uuid and random generators and os.urandom raise in them'). The trap replaces a few module attributes only after the code under test has been imported. Four gaps follow. (1) A name bound at import time (from time import time_ns, from uuid import uuid4) keeps the original function. (2) datetime.datetime.now/utcnow, date.today, time.gmtime/localtime/ctime, process_time and clock_gettime are not replaced. (3) random.Random() instances, random.sample/uniform/choices, random.SystemRandom and secrets.* are not replaced; SystemRandom uses random._urandom, bound when random is imported, so it escapes the os.urandom replacement. (4) R14 is told that this one file covers D5 on arm64.",
+     "evidence": "_CHILD line 444 imports test_determinism, and through it trader_domain.risk_evaluate, before the setattr loop at lines 449-456. That loop replaces only time.{time,time_ns,monotonic,monotonic_ns,perf_counter,perf_counter_ns}, uuid.{uuid1,uuid4}, random.{random,getrandbits,randbytes,randrange,randint,choice,shuffle} and os.urandom. Mitigations: a host read that changes any byte is still caught, because the child's fingerprint is compared with the parent's and the pinned values (line 500). tests/architecture/test_risk_static.py already forbids these imports in the risk modules. A grep of src/trader_domain finds time/datetime only in clock.py, brain_cli.py and brain_catalog.py.",
+     "fix": "Narrow the docstring and report wording to 'module-level time/uuid/random functions and os.urandom'. Or extend the trap: replace datetime.datetime/date with subclasses whose now/utcnow/today raise, replace random._urandom and secrets, and say that names bound at import time are covered by test_risk_static, not by this test."
+    }
+   ],
+   "verdict": "ACCEPT with two minor findings. Both are coverage or wording gaps, not wrong behaviour.\n\n**Scope and the golden**\n- The slice touches only the new file tests/unit/risk/test_determinism.py and changes no source.\n- The golden is a MANUAL-origin case (authority_kind None) and is approved but clipped, with LIMIT_STRESS_LOSS as the binding constraint.\n- All 33 tests pass on Windows against the current worktree, which already contains P4-04's AI-only authority gate in risk_evaluate. They also pass against a clean `git archive HEAD` copy of src and tests run from the scratchpad. So the pinned hashes do not depend on the other slices' uncommitted edits.\n- ruff check and ruff format --check are clean.\n\n**Plan conformance (P4 PLAN R10 lines 1078-1085)**\n- D1 is met: repeated evaluations of one case and of fresh cases give identical bytes.\n- D2 is met: 20 slots, every order for up to 4 rows and rotations both ways above that, plus 8 seeded shuffles of everything at once. Each run is also checked with verify_approval, and the guard facts stay the same object.\n- D3 is met: children with PYTHONHASHSEED 0, 1 and 4242. It checks hash_randomization, three different str hashes and the same module path, and compares the full texts with the pinned values.\n- D4 is an extra test with a hostile decimal context; the case is built inside that context.\n- D6: 8 SHA-256 literals are pinned. The record hash and the verdict hash are recomputed independently with the standard library's json and hashlib.\n\n**Deviation from the slice text**\n- The children run with `-s -P -B` instead of `-I`. This is correct: PLAN:1080 says \"without -I\", and `-I` implies `-E`, which discards PYTHONHASHSEED. The existing test_r10_gate_contracts.py:808 and tests/unit/brain/test_ensemble_determinism.py do the same.\n- The child environment drops every PYTHON* variable but keeps SYSTEMROOT and the rest, so it also works on Windows.\n\n**Full record text (D6)**\n- This file pins only the SHA-256 of the record text, not the text itself. The full-text golden already exists in tests/fixtures/risk/r10-approved-check-v1.json, pinned by test_r10_record_golden.py.\n- A SHA match on arm64 implies identical bytes, so this is enough for the arm64 comparison. A mismatch there would show only differing hashes, not which field differs.\n\n**Two accounts and the same symbol on two segments**\n- The design note asks for both; they are tested in test_r10_gate_contracts.py:388/557/570, not here. Those sort keys are enum-string based and do not depend on the architecture.\n\n**Not run yet (not defects in the file)**\n- Linux leg A (LC_ALL=C, PYTHONUTF8=0) has not been run. The engineer ran only an ad hoc leg B.\n- The arm64 run and adding the file to ARM64_SPOT_TESTS stay with R14 and the lead.\n- One hash-seed child takes about 3.3 s on x86 against a 180 s timeout, so the margin under qemu arm64 emulation looks adequate but has not been measured.\n\n**Linux failures in the combined run**\n- The three failures in the combined Linux run are outside this file."
+  },
+  {
+   "verdict": "ACCEPT WITH ONE MAJOR TEST GAP. tests/unit/risk/test_determinism.py is strong for D1, D2, D3 and D6 on its golden case. The 8 pinned SHA-256 literals, the stdlib recomputation of record_hash and verdict_hash, and the non-vacuity test catch any byte change on the golden path. The 20 order slots plus the 8 combined shuffles killed every sort-removal mutant I tried beyond the engineer's DET-M1: instruments/fees/markets/coin_mappings at risk_inputs.py:1840 (12 failures), policy funding at risk_evaluate.py:346 (6 failures) and cluster members at risk_evaluate.py:337 (4 failures). A seed probe showed that PYTHONHASHSEED 0, 1 and 4242 give different iteration orders for {'BTC','ETH'} and for the three symbols, so a set-order mutant (M90) on the golden path is killed every time. The engineer was right to run the D3 children with -s -P -B instead of -I: -I implies -E, which drops PYTHONHASHSEED, and PLAN R10 D3 says \"without -I\". The MANUAL golden does not depend on P4-04. Its authority gate landed in risk_evaluate.py during my review (another session wrote the file at 17:29:03, +11 lines), and the file still gives 33 passed. The weakness is D4: the hostile context (prec=6, no Inexact/Rounded traps, fixture built inside it) does not kill the ambient-context mutant (finding 1). Two smaller coverage gaps exist only in this file (findings 2 and 3). I edited no file; every mutation was applied in memory through a pytest plugin (scratchpad: C:/Users/NSDAA/AppData/Local/Temp/claude/C--Users-NSDAA-CRYPTO--claude-worktrees-project-status-remaining-dd262f/85437152-55c0-479b-ac80-6607b16cd72c/scratchpad/rev06/revmut.py). The SHA-256 of risk_inputs.py and test_determinism.py is unchanged. risk_evaluate.py changed only through that other session's edit. Minor note, not a finding: the in-child clock/uuid/random bombs are installed only after the modules are imported, so they miss `from time import ...` bindings, datetime.now and secrets. Any host-clock value that reaches the bytes is still caught by the literal pins. Untracked tmp* folders and pytest-of-NSDAA in the worktree root are not from my runs; I used a scratchpad --basetemp.",
+   "findings": [
+    {
+     "severity": "major",
+     "file": "tests/unit/risk/test_determinism.py",
+     "line": "508-514",
+     "problem": "D4 (hostile global decimal context) does not kill the mutant it exists to catch: decision arithmetic that follows the ambient context. The test builds the golden inside Context(prec=6, ROUND_UP, Emin=-9, Emax=9) with no Inexact/Rounded traps. Every number in the golden has at most 6 significant digits (quantity 15, notional 1500, 134.847, 0.1959, 80.41). The canonical Decimal text is normalized, so ambient rounding at prec 6 changes no byte.",
+     "evidence": "In-memory mutant CTX_AMBIENT: risk_evaluate._CTX (Context(prec=400), used by _down/_up/_exact/_joint_step) was replaced by a proxy to decimal.getcontext(). Result: `pytest tests/unit/risk/test_determinism.py` gave 33 passed in 19.45s (survives). In a probe with the fixture built under the normal context and only the evaluation in the hostile context: at prec=3 the mutant changes answer, record, verdict_hash, approval_hash and record_hash; at prec=1, or prec=6 with traps=[Inexact, Rounded, ...], it gives no approval. Clean code passes evaluate + verify_approval + fingerprint inside Context(prec=1|3|6, rounding=ROUND_UP, Emin=-9, Emax=9, traps=[Inexact, Rounded, InvalidOperation, DivisionByZero, Overflow]) at all three precisions; the mutant fails at all three (scratchpad rev06/d4strict.py). Building the fixture inside a trapped or prec-3 context fails for test-side reasons: input_support.make_depth computes `top.bid - Decimal(1000)` in the ambient context (Rounded at input_support.py:411).",
+     "fix": "Add a test parametrized over prec in (1, 3, 6). Build `case = golden_case()` under the ordinary context. Then, inside `localcontext(Context(prec=prec, rounding=ROUND_UP, Emin=-9, Emax=9, traps=[Inexact, Rounded, InvalidOperation, DivisionByZero, Overflow]))`, run `answer = evaluate(*case)`, assert `verify_approval(*case, answer)`, and take `observed = digests(fingerprint(case, answer))`. After the block, assert `observed == GOLDEN` and that the ambient context is restored. Keep the existing build-inside prec=6 test as the constructor check. Record this as a D4 mutant (risk_evaluate._CTX -> ambient) in the slice's mutation list."
+    },
+    {
+     "severity": "minor",
+     "file": "tests/unit/risk/test_determinism.py",
+     "line": "100-157, 322-380",
+     "problem": "Only this file runs on arm64 (R14 spot list) and in the D3 hash-seed children, but its D2 coverage is narrow. The golden has one account, one venue_operating row, one segment (USD_M), and no outcomes, working_entries or venue_authorizations/activations. So the accounts/venue sort and the venue part of every (venue, symbol) sort key are never exercised here. The R10 determinism design's D2 row asks for at least two accounts and the same bare symbol on different segments.",
+     "evidence": "In-memory mutant ACCOUNT_SORT (risk_inputs.py:1832, accounts/venue_* sort keeps insertion order): test_determinism.py 33 passed (survives); test_r10_gate_contracts.py 4 failed (killed there). In-memory mutant SEGMENT_KEY (risk_inputs.py:1840 key (venue.value, symbol) -> symbol only): test_determinism.py 33 passed (survives); test_r10_gate_contracts.py 6 failed. The golden-shape dump shows inputs.accounts len=1, venue_operating len=1, and outcomes/working_entries len=0.",
+     "fix": "Add a second MANUAL-origin pinned case (or extend the golden): a Binance and a Bybit account with BTCUSDT on both USD_M and BYBIT_LINEAR, two working entries, and two outcomes with the same closed_utc_ns (one loss, one breakeven, different trade_ref). Reuse the builders behind test_r10_gate_contracts._multi_account_case / _rich_inputs by moving them to a support module. Add slots for 'accounts', 'venue_operating', 'outcomes' and 'account.working_entries'. Pin the case's 8 SHA-256 values and include its fingerprint in the D3 child output. ACCOUNT_SORT and SEGMENT_KEY must then fail in this file too."
+    },
+    {
+     "severity": "minor",
+     "file": "tests/unit/risk/test_determinism.py",
+     "line": "322-380",
+     "problem": "SLOTS leaves out policy.ceiling.liquidity.max_spread_bps, a 2-entry mapping in the golden. The SLOTS docstring ('Every set-like tuple and mapping of the golden') and module docstring item D2 ('every mapping of ... the policy') say it is covered.",
+     "evidence": "The golden-shape dump lists policy.ceiling.liquidity.max_spread_bps: mapping len=2. The SLOTS keys cover ceiling.values, ceiling.max_slippage_bps and ceiling.f_v only. No surviving mutant was shown: guard_wire.encode's key sorting is already covered through ceiling.values, and the evaluator reads the mapping by key.",
+     "fix": "Add a slot 'ceiling.liquidity.max_spread_bps' whose put is `_with_policy(case, ceiling=replace(ceiling, liquidity=replace(ceiling.liquidity, max_spread_bps=dict(rows))))`, with the same guard-identity and ceiling-wire-bytes assertions. Or narrow the docstrings to the slots actually listed."
+    }
+   ]
+  }
+ ],
+ "fix": {
+  "status": "DONE",
+  "files_changed": [
+   "C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f/tests/unit/risk/test_determinism.py"
+  ],
+  "tests_added": [
+   "test_each_pinned_answer_and_record_match_every_pinned_sha256[golden|two_venues] (was the golden-only pinned test; now runs over both pinned MANUAL cases with stdlib json/hashlib recomputation)",
+   "test_the_two_venue_case_holds_what_its_orders_test (BINANCE+BYBIT accounts and venue facts; BTCUSDT on USD_M and BYBIT_LINEAR; two ETHUSDT working entries that differ only by client_order_id; loss and breakeven closed at the same ns on the intent key)",
+   "test_the_trade_ref_order_of_a_closing_tie_decides_the_reentry_clip (shows the outcome order is not vacuous: when the trade_refs are swapped the loss sorts last, the re-entry clip applies and the approved quantity goes from 15 to 10; texts and inputs_hash change)",
+   "test_repeated_evaluations_of_one_case_and_of_fresh_cases_give_identical_bytes (now covers both cases)",
+   "test_every_order_of_each_set_like_tuple_and_mapping_gives_the_pinned_bytes[case-slot]: new slot ceiling.liquidity.max_spread_bps for both cases; new slots accounts, venue_operating, outcomes and working_entries for two_venues; every older slot also runs on two_venues (19 golden + 23 two_venues params)",
+   "test_seeded_shuffles_of_every_tuple_and_mapping_at_once_give_the_pinned_bytes[case-seed] (8 seeds x 2 cases)",
+   "test_fresh_interpreters_with_three_hash_seeds_give_the_pinned_bytes (children now pin both cases and must prove all 12 trap probes raise)",
+   "test_cases_built_inside_a_hostile_global_decimal_context_give_the_pinned_bytes[golden|two_venues] (the old build-inside prec 6 test, kept as the constructor check)",
+   "test_a_trapping_low_precision_context_changes_no_decision_check_or_record_byte[case-1|3|6] (NEW D4: case built under the ordinary context; inside Context(prec=1/3/6, ROUND_UP, Emin=-9, Emax=9, traps=[Inexact, Rounded, InvalidOperation, DivisionByZero, Overflow]) the intent and inputs are revalidated from canonical JSON, then evaluated, checked with verify_approval and fingerprinted; the context must be restored afterwards)"
+  ],
+  "windows_result": "Final file (sha256 7b76da71342aa7e54665f21f038db8b9c0c0bbcc81071bddd8ddfb2b68addfd2). Command: cd worktree && PYTHONPATH=<worktree>\\src C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe -m pytest -q -p no:cacheprovider tests/unit/risk/test_determinism.py gave 77 passed. That run took 97.43s while a mutant run was going in parallel; an earlier standalone run of the same 77 tests took 40.99s. Before the fixes the file had 33 tests.",
+  "linux_result": "Broad run, same file sha: C:/Python314/python.exe -I scripts/linux_gate.py pytest --leg B -- tests/architecture tests/unit/risk -q -p no:cacheprovider. Result: x86_64, Python 3.14.8, 4037 passed, 9 failed. None of the 9 is in test_determinism.py; all belong to other slices' in-flight files: test_process_boundaries (IMP-3 pywintypes/win32cred/win32crypt in src/trader/admin/vault/windows.py), test_venue_static (VEN-1 unlisted branches in src/trader_domain/virtual_account.py), test_guard_selection x6 (Offered.guard_snapshot() takes 2 positional args but 3 were given; max_leverage 7 == 5), test_owned_account_source x1 (historical observation must not collect a new clock). Focused run: linux_gate.py pytest --leg B -- tests/unit/risk/test_determinism.py -q -p no:cacheprovider gave exit 0 and outcomes {passed: 77}, pytest 23.7s, x86_64, Python 3.14.8.",
+  "lint_types": "ruff check tests/unit/risk/test_determinism.py: All checks passed. ruff format --check: 1 file already formatted. mypy --strict tests/unit/risk/test_determinism.py (PYTHONPATH=worktree src): Success, no issues found in 1 source file.",
+  "deviations_from_plan": "1) Finding 4 suggested moving the test_r10_gate_contracts builders into a support module. I own only test_determinism.py, so I built the second case, two_venue_case(), inside this file instead. It shares the golden builder through _three_coins(*extra). golden_case() is now _three_coins() and its pinned GOLDEN literals are unchanged. The second case keeps the family_case Binance-only paper guard; the evaluator approves it, so no paper_guard_snapshot rebuild was needed. 2) I pinned a second set of SHA-256 literals, TWO_VENUES. They were computed once on Windows x86_64 CPython 3.14 and confirmed equal on Linux x86_64 3.14.8. I re-pinned once during this session after changing the working entries to one symbol (see the ENTRY_KEY mutation). 3) Finding 2: I extended the D3 child trap rather than only narrowing the docstring. The child now also traps time process/thread/clock_gettime/gmtime/localtime/ctime/asctime/strftime; datetime.datetime and datetime.date (replaced by subclasses whose now/utcnow/today raise); uuid getnode/uuid1/4/6/7/8; every name in random.__all__ plus random._urandom; the random.Random methods random, getrandbits and randbytes; secrets.__all__ except compare_digest; and os.urandom/getrandom. It also rebinds any of these originals that a trader or trader_domain module bound by name at import time. The child reports 12 probes (a planted trader_domain module holding the pre-trap time_ns, and Random/SystemRandom instances made before the traps), and the parent asserts all of them raised. The docstring now says plainly that names bound at import by other modules are not rebound, and that test_risk_static forbids those imports statically. 4) The module docstring, the SLOTS docstring and a new SLOTS_OF mapping list the exclusions by name: guard facts, the ceiling's allowed_families (I probed that its order is part of the ceiling wire bytes), the limit set family tuples, and ordered series.",
+  "open_issues": "Observations outside my slice (I changed nothing for them): (a) Both pinned verdicts carry a LIMIT_OPEN_POSITIONS utilization row reading used 17, limit 6, headroom_after -11, from 2 held positions plus 1 new. The row seems to add count + per-entry unit x quantity (risk_book.py ~1509-1520, CapHeadroom with unit after-count=1, multiplied by quantity 15). It looks like a reporting defect. If it is fixed, both GOLDEN and TWO_VENUES must be re-pinned on purpose. (b) In the swapped-tie variant the re-entry clip sets quantity 10 (risk_evaluate.py:2414 sets binding INV_LOSS_CHASING), but the verdict still reports reason_codes (SIZE_CLIPPED, LIMIT_STRESS_LOSS) and binding_constraint LIMIT_STRESS_LOSS. This may be a binding-label overwrite in the leverage stage; the lead may want to check it. (c) Empty 0-byte tmpXXXXXXXX files keep appearing in the worktree root (14 at the last check, 17:58-18:00). They look like left-over tempfile probes from sandboxed Python processes, mine and probably other engineers'. They are untracked and I did not delete them. The pytest-of-NSDAA/ directory was already there before I started. (d) Workspace check: git status shows only the expected slice files. mutbak comparison: reservations.py is identical to its backup. memory_store.py (28 changed lines: new _raised helper plus docstrings), risk_reservations.py (7 lines: an EXPIRED-phase condition with a matching docstring) and src/trader/risk/inputs.py (109 lines: the canary_other_venues/_EXACT feature, modified 18:09:40) all differ from their backups, but each change is coherent in-progress slice work, not an unexplained one-line mutation, so I restored nothing. (e) No production mutant exists for the max_spread_bps slot: the evaluator reads the map by key and guard_wire.encode sorts it. The slot is coverage for R14/H2 only, as the reviewer also noted.",
+  "findings_resolution": "F1 and F5 (max_spread_bps missing from SLOTS), REAL: I confirmed the golden has policy.ceiling.liquidity.max_spread_bps with 2 entries and that no slot covered it. Fixed by adding slot 'ceiling.liquidity.max_spread_bps' (_spreads/_put_spreads, which replace ceiling.liquidity). It runs on both cases with the guard-identity and ceiling-wire-bytes asserts, and the docstrings now name what is excluded. F2 (D5 trap narrower than claimed), REAL: the trap was installed after import and missed import-time bound names, datetime, Random instances, SystemRandom/_urandom and secrets. Fixed by extending the trap and its self-proving probes (see deviations), and the wording now matches what is trapped. Three byte-neutral mutants are now killed, each only by the D3 test (the pinned-bytes tests still pass, so the bytes did not move): BOUND_CLOCK (from time import time_ns bound at import in risk_codes and called in evaluate), MODULE_DATETIME (datetime.datetime.now() in evaluate) and PRIOR_RNG (a random.Random(7) made at import, .random() in evaluate). Each failed with 'the decision read a host clock, an id or a random source'. F3 (D4 does not kill the ambient-context mutant), REAL and MAJOR: a probe confirmed that clean code passes evaluate, verify_approval and the fingerprint inside trapped prec 1/3/6 contexts, including revalidation from canonical JSON, while the CTX_AMBIENT mutant fails all of them. Fixed with the new parametrized trapping test; the old build-inside prec 6 test is kept. CTX_AMBIENT: 6 failed, 71 passed, failing only the 6 new trapping tests, so the old D4 test alone survives it, as the reviewer reported. F4 (single account, segment, no outcomes or working entries), REAL: added the pinned MANUAL two_venues case and the slots accounts, venue_operating, outcomes and working_entries. Results: ACCOUNT_SORT 6 failed; SEGMENT_KEY 40 failed (the pinned two_venues bytes also move); OUTCOME_TIE 5 failed; ENTRY_KEY 3 failed after both working entries were put on ETHUSDT, so that client_order_id is the only tie-break. ENTRY_KEY survived (77 passed) while the entries were on different symbols, which is why I made that change.",
+  "mutations": [
+   {
+    "id": "CTX_AMBIENT",
+    "edit": "the decision Context follows the ambient decimal context",
+    "path": "src/trader_domain/risk_evaluate.py",
+    "old": "_CTX = Context(prec=400)",
+    "new": "class _Ambient: __getattr__ -> getattr(decimal.getcontext(), name); _CTX = _Ambient()",
+    "tests": [
+     "test_a_trapping_low_precision_context_changes_no_decision_check_or_record_byte[golden-1]",
+     "[golden-3]",
+     "[golden-6]",
+     "[two_venues-1]",
+     "[two_venues-3]",
+     "[two_venues-6] (6 failed, 71 passed; the old build-inside D4 test survives)"
+    ]
+   },
+   {
+    "id": "ACCOUNT_SORT",
+    "edit": "accounts/venue_* serializer keeps insertion order",
+    "path": "src/trader_domain/risk_inputs.py",
+    "old": "\"object\", handler(tuple(sorted(venues, key=lambda row: row.venue_id.value)))",
+    "new": "\"object\", handler(tuple(venues))",
+    "tests": [
+     "test_every_order_of_each_set_like_tuple_and_mapping_gives_the_pinned_bytes[two_venues-accounts]",
+     "[two_venues-venue_operating]",
+     "test_seeded_shuffles_of_every_tuple_and_mapping_at_once_give_the_pinned_bytes[two_venues-1,3,6,7] (6 failed, 71 passed)"
+    ]
+   },
+   {
+    "id": "SEGMENT_KEY",
+    "edit": "listing-row sort key drops the segment",
+    "path": "src/trader_domain/risk_inputs.py",
+    "old": "handler(tuple(sorted(instruments, key=lambda row: (row.venue.value, row.symbol)))),",
+    "new": "handler(tuple(sorted(instruments, key=lambda row: row.symbol))),",
+    "tests": [
+     "test_each_pinned_answer_and_record_match_every_pinned_sha256[two_venues]",
+     "all 23 two_venues per-slot tests",
+     "all 8 two_venues seeded shuffles",
+     "test_fresh_interpreters_with_three_hash_seeds_give_the_pinned_bytes",
+     "both two_venues D4 test families (40 failed, 37 passed)"
+    ]
+   },
+   {
+    "id": "OUTCOME_TIE",
+    "edit": "outcome serializer sort drops the trade_ref tie-break",
+    "path": "src/trader_domain/risk_inputs.py",
+    "old": "handler(tuple(sorted(outcomes, key=lambda row: (row.closed_utc_ns, row.trade_ref)))),",
+    "new": "handler(tuple(sorted(outcomes, key=lambda row: row.closed_utc_ns))),",
+    "tests": [
+     "test_every_order_of_each_set_like_tuple_and_mapping_gives_the_pinned_bytes[two_venues-outcomes]",
+     "test_seeded_shuffles_of_every_tuple_and_mapping_at_once_give_the_pinned_bytes[two_venues-0,1,2,6] (5 failed, 72 passed)"
+    ]
+   },
+   {
+    "id": "ENTRY_KEY",
+    "edit": "working-entry sort key drops client_order_id",
+    "path": "src/trader_domain/risk_inputs.py",
+    "old": "entries, key=lambda row: (row.venue.value, row.symbol, row.client_order_id)",
+    "new": "entries, key=lambda row: (row.venue.value, row.symbol)",
+    "tests": [
+     "test_every_order_of_each_set_like_tuple_and_mapping_gives_the_pinned_bytes[two_venues-working_entries]",
+     "test_seeded_shuffles_of_every_tuple_and_mapping_at_once_give_the_pinned_bytes[two_venues-3,6] (3 failed, 74 passed)"
+    ]
+   },
+   {
+    "id": "BOUND_CLOCK",
+    "edit": "a host clock bound by name at import, called in evaluate (bytes unchanged)",
+    "path": "src/trader_domain/risk_evaluate.py (+ risk_codes.py: from time import time_ns as _host_now)",
+    "old": "    \"\"\"Stage B; every entry exception fails closed while reductions need no entry facts.\"\"\"",
+    "new": "same docstring + from trader_domain.risk_codes import _host_now; _host_now()",
+    "tests": [
+     "test_fresh_interpreters_with_three_hash_seeds_give_the_pinned_bytes (1 failed; the pinned-bytes tests passed)"
+    ]
+   },
+   {
+    "id": "MODULE_DATETIME",
+    "edit": "datetime.datetime.now() read in evaluate (bytes unchanged)",
+    "path": "src/trader_domain/risk_evaluate.py",
+    "old": "    \"\"\"Stage B; every entry exception fails closed while reductions need no entry facts.\"\"\"",
+    "new": "same docstring + import datetime; datetime.datetime.now()",
+    "tests": [
+     "test_fresh_interpreters_with_three_hash_seeds_give_the_pinned_bytes (1 failed)"
+    ]
+   },
+   {
+    "id": "PRIOR_RNG",
+    "edit": "a random.Random instance made at import, drawn in evaluate (bytes unchanged)",
+    "path": "src/trader_domain/risk_evaluate.py (+ risk_codes.py: _RNG = random.Random(7))",
+    "old": "    \"\"\"Stage B; every entry exception fails closed while reductions need no entry facts.\"\"\"",
+    "new": "same docstring + from trader_domain.risk_codes import _RNG; _RNG.random()",
+    "tests": [
+     "test_fresh_interpreters_with_three_hash_seeds_give_the_pinned_bytes (1 failed)"
+    ]
+   }
+  ],
+  "needs_other_files": "None. All fixes live in tests/unit/risk/test_determinism.py. I applied mutants only to copies of src under my scratchpad (C:/Users/NSDAA/AppData/Local/Temp/claude/C--Users-NSDAA-CRYPTO--claude-worktrees-project-status-remaining-dd262f/85437152-55c0-479b-ac80-6607b16cd72c/scratchpad/p406/mut/<ID>/src, driven by scratchpad/p406/mutate.py and runmut.sh) and never to the worktree."
+ }
+}

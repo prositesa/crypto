@@ -1,0 +1,231 @@
+{
+ "slice": "P4-05",
+ "key": "AMD6-tripwire",
+ "impl": {
+  "status": "DONE",
+  "files_changed": [
+   "C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f/tests/architecture/test_working_limits_writers.py"
+  ],
+  "tests_added": [
+   "tests/architecture/test_working_limits_writers.py::test_a_seeded_write_is_flagged_by_its_rule_alone (41 parametrized in-memory seeded writes: 20 WLW-1, 21 WLW-2)",
+   "tests/architecture/test_working_limits_writers.py::test_every_rule_has_a_seeded_write",
+   "tests/architecture/test_working_limits_writers.py::test_the_clean_reader_is_not_flagged",
+   "tests/architecture/test_working_limits_writers.py::test_a_finding_names_the_def_or_class_around_it",
+   "tests/architecture/test_working_limits_writers.py::test_a_seeded_writer_anywhere_but_r8_survives_the_allow_list (9 labels: trader/tools, trader/agent, trader_harness, trader_shim, trader/config, trader_ctl, trader/risk/engine.py, trader/learn without a row, trader_domain/risk_evaluate.py)",
+   "tests/architecture/test_working_limits_writers.py::test_a_loosening_appended_to_risk_state_is_caught",
+   "tests/architecture/test_working_limits_writers.py::test_a_row_admits_its_own_finding_only (2 cases)",
+   "tests/architecture/test_working_limits_writers.py::test_a_named_row_admits_the_learning_writer_and_nothing_else",
+   "tests/architecture/test_working_limits_writers.py::test_the_scan_covers_the_engine_the_ai_tools_and_the_setting_tools",
+   "tests/architecture/test_working_limits_writers.py::test_the_scan_sees_the_real_r8_writes",
+   "tests/architecture/test_working_limits_writers.py::test_the_real_readers_read_the_working_limits_and_are_not_flagged (risk_evaluate.py, risk_verify.py)",
+   "tests/architecture/test_working_limits_writers.py::test_only_r8_writes_the_working_limits",
+   "tests/architecture/test_working_limits_writers.py::test_every_writer_row_matches_a_write",
+   "tests/architecture/test_working_limits_writers.py::test_the_writer_rows_are_the_r8_resets_and_tightenings",
+   "tests/architecture/test_working_limits_writers.py::test_a_writer_row_names_r8_or_the_learning_path_and_never_a_tool"
+  ],
+  "windows_result": "Final Windows run, with PYTHONPATH set to the worktree src: `C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe -m pytest -q -p no:cacheprovider tests/architecture/test_working_limits_writers.py` gave 65 passed in 5.68s. Before that I ran the whole of tests/architecture once on Windows: 568 passed, 4 failed, and none of the 4 is in my file. Those 4 were test_process_boundaries::test_every_import_respects_the_process_boundaries, test_venue_static::test_a_binance_scoped_mapping_has_exactly_the_binance_segments[market_render_observe.py-_REST_HOST] (`ModuleNotFoundError: fcntl`, which only exists on Linux), and test_tripwires::test_the_encoding_scan_recognises_real_opens plus test_tripwires::test_no_code_rule_is_silenced_with_noqa_in_src. When I re-ran those two tripwire tests on their own, both passed; the full run probably caught other engineers' files or temporary folders mid-edit.",
+  "linux_result": "Two runs on Linux, both x86_64 with Python 3.14.8.\n(1) `C:/Python314/python.exe -I scripts/linux_gate.py pytest --leg B -- tests/architecture/test_working_limits_writers.py -q` gave GREEN: 65 passed, 0 failed.\n(2) `C:/Python314/python.exe -I scripts/linux_gate.py pytest --leg B -- tests/architecture/test_working_limits_writers.py tests/architecture tests/unit/risk -q -p no:cacheprovider` gave RED adhoc: 3842 passed, 3 failed. None of the 3 is in my file:\n- tests/architecture/test_process_boundaries.py::test_every_import_respects_the_process_boundaries: IMP-3 findings for pywintypes, win32cred and win32crypt in src/trader/admin/vault/windows.py. These look like the known ledger failures but I did not check that against the ledger.\n- tests/architecture/test_venue_static.py::test_every_binary_branch_over_the_segments_is_listed_and_guarded: VEN-1 'unlisted branch' findings in src/trader_domain/virtual_account.py (VirtualStaticPosition.__post_init__, _static_pools, _paper_position). That is P4-02's uncommitted work in progress, not my file.\n- tests/unit/risk/test_owned_account_source.py::test_duplicate_and_historical_reads_do_not_reseed_renew_or_collect_clock ('historical observation must not collect a new clock'). This is not in my slice; another slice is probably mid-edit, but I did not confirm whether it is a known failure.",
+  "lint_types": "On tests/architecture/test_working_limits_writers.py: ruff check passes ('All checks passed!'), ruff format --check passes ('1 file already formatted'), and mypy --strict with PYTHONPATH set to the worktree src passes ('Success: no issues found in 1 source file').",
+  "deviations_from_plan": "None in scope. A few design choices worth knowing:\n(a) The scanner lives inside the test file, the same way test_risk_static does it. It reuses Grant, apply_grants and unused_grants from tests/architecture/rules/scope.py, so the allow-list rows match on (path, rule, detail) exactly, like the scope-law grants.\n(b) Each finding's detail names the function or class around it, for example 'resume: passes working='. So WRITER_GRANTS has one row per R8 function: 13 rows covering RiskState (the field default), reset_working, _engage, _pending_working, release_daily_latch and resume. It is not one row for the whole file, which means a new function in risk_state.py that writes the limits is caught.\n(c) The scan covers all of src (248 files), not just src/trader. That includes the AI tools, agent, harness and shim, the setting tools (config, admin, trader_ctl, trader_dash) and the L0 modules.\n(d) The field name 'working' is now reserved. A keyword or string key named exactly 'working' is a finding anywhere in src. Today it appears only in risk_state.py; other code uses working_orders and working_entries. The module docstring explains this.\n(e) Restoring a stored state verbatim (from_record, restore_state) and calling R8 transitions such as resume from outside are deliberately not counted as writes.\n(f) I checked that the tests can fail by running 16 throwaway mutants of the scanner and allow-list, in memory, from a scratchpad script. Every one was killed. I did not create a mutations.json file, because none is listed for this slice.",
+  "open_issues": "1. When the learning governance writer lands under src/trader/learn/, that task must add its own named row to WRITER_GRANTS and, in the same commit, update the R8_WRITERS pin and test_the_writer_rows_are_the_r8_resets_and_tightenings. A comment above WRITER_GRANTS says this.\n2. The 3 Linux failures in the broad run come from other slices' uncommitted edits (virtual_account.py VEN-1) or are things I could not confirm (IMP-3 win32 imports, test_owned_account_source). Whoever runs the gate should look at them.\n3. This slice's acceptance is the gate P4-AMD6-TRIP (can be folded into the next whole gate). I did not run it because that belongs to the lead.\n4. There are untracked tmp*/ and pytest-of-NSDAA/ folders in the worktree root. They were made by other runs and I left them alone.",
+  "needs_other_files": "None.",
+  "mutations": [
+   {
+    "id": "AMD6-T1",
+    "edit": "STRING_RULES without the field name 'working'",
+    "path": "tests/architecture/test_working_limits_writers.py",
+    "old": "STRING_RULES = {CLASS: \"WLW-1\", \"reset_working\": \"WLW-1\", FIELD: \"WLW-2\"}",
+    "new": "STRING_RULES = {CLASS: \"WLW-1\", \"reset_working\": \"WLW-1\"}",
+    "tests": [
+     "test_a_seeded_write_is_flagged_by_its_rule_alone",
+     "test_every_writer_row_matches_a_write",
+     "test_a_seeded_writer_anywhere_but_r8_survives_the_allow_list"
+    ]
+   },
+   {
+    "id": "AMD6-T2",
+    "edit": "every finding gets the <module> scope (file-wide rows)",
+    "path": "tests/architecture/test_working_limits_writers.py",
+    "old": "_scoped yields the innermost def/class name",
+    "new": "_scoped yields MODULE_SCOPE for every node",
+    "tests": [
+     "test_a_loosening_appended_to_risk_state_is_caught",
+     "test_a_finding_names_the_def_or_class_around_it",
+     "test_only_r8_writes_the_working_limits"
+    ]
+   },
+   {
+    "id": "AMD6-T3",
+    "edit": "a file-wide grant for the seeded loosen() function",
+    "path": "tests/architecture/test_working_limits_writers.py",
+    "old": "WRITER_GRANTS (13 R8 rows)",
+    "new": "WRITER_GRANTS + loosen rows",
+    "tests": [
+     "test_a_loosening_appended_to_risk_state_is_caught",
+     "test_every_writer_row_matches_a_write",
+     "test_the_writer_rows_are_the_r8_resets_and_tightenings"
+    ]
+   },
+   {
+    "id": "AMD6-T4",
+    "edit": "an allow-list row for an AI tool module",
+    "path": "tests/architecture/test_working_limits_writers.py",
+    "old": "WRITER_GRANTS (13 R8 rows)",
+    "new": "WRITER_GRANTS + Grant('src/trader/tools/gateway.py', ...)",
+    "tests": [
+     "test_a_writer_row_names_r8_or_the_learning_path_and_never_a_tool",
+     "test_the_writer_rows_are_the_r8_resets_and_tightenings",
+     "test_a_seeded_writer_anywhere_but_r8_survives_the_allow_list"
+    ]
+   },
+   {
+    "id": "AMD6-T5",
+    "edit": "drop one R8 row",
+    "path": "tests/architecture/test_working_limits_writers.py",
+    "old": "WRITER_GRANTS",
+    "new": "WRITER_GRANTS[1:]",
+    "tests": [
+     "test_only_r8_writes_the_working_limits",
+     "test_the_writer_rows_are_the_r8_resets_and_tightenings"
+    ]
+   },
+   {
+    "id": "AMD6-T6",
+    "edit": "keyword working= no longer detected",
+    "path": "tests/architecture/test_working_limits_writers.py",
+    "old": "FIELD = \"working\"",
+    "new": "FIELD = \"working_x\"",
+    "tests": [
+     "test_a_seeded_write_is_flagged_by_its_rule_alone",
+     "test_every_writer_row_matches_a_write",
+     "test_a_loosening_appended_to_risk_state_is_caught"
+    ]
+   },
+   {
+    "id": "AMD6-T7",
+    "edit": "attribute stores/deletes ignored; CONSTRUCTORS/DERIVING/MUTATING/MUTATING_CALLS/COPY_CALLS emptied; reset_working dropped from BUILDERS; type(x.working)() ignored; local working name ignored",
+    "path": "tests/architecture/test_working_limits_writers.py",
+    "old": "the rule tables and branches as written",
+    "new": "each emptied or disabled one at a time (9 mutants)",
+    "tests": [
+     "test_a_seeded_write_is_flagged_by_its_rule_alone",
+     "test_every_writer_row_matches_a_write"
+    ]
+   }
+  ]
+ },
+ "reviews": [
+  {
+   "verdict": "ACCEPT with minor hardening. P4-05 meets its spec. The only change is the new untracked file tests/architecture/test_working_limits_writers.py. All the other modified files in the worktree belong to other slices. The AST scan covers every module under src/, and only src/trader_domain/risk_state.py has writes that the allow-list admits (13 rows, one per R8 function). Seeded writes written as in-memory source strings are caught, including a loosening appended to the real risk_state.py and seeded tool, agent, harness, shim, config, ctl, engine, L0 and learning modules. The explicit allow-list has the required comment that the learning-governance writer needs a named row. I confirmed on Windows: the file gives 65 passed; ruff check and format --check are clean; tests/architecture/test_tripwires.py and test_risk_static.py still pass (266 passed). The file uses no host clock, uuid or random. It weakens no existing assertion and changes no L0 arithmetic. In-memory probes found three gaps. None of them opens a write path today, and none blocks acceptance; they are listed below.",
+   "findings": [
+    {
+     "severity": "minor",
+     "file": "tests/architecture/test_working_limits_writers.py",
+     "line": "206-248 (WRITER_GRANTS); 470-486 (test_a_row_admits_its_own_finding_only)",
+     "problem": "An allow-list row admits any number of findings with the same text. A loosening added inside an R8 function that already has a row is therefore hidden: resume, release_daily_latch, _engage, _pending_working, or another field default in the RiskState class body. The per-function rows only catch writes in a new function. The docstring and the test labelled 'another write in a granted function' suggest more than that: the test only seeds a finding with different text.",
+     "evidence": "Grant.matches compares only (path, rule, detail); line and count are ignored (tests/architecture/rules/scope.py:370-372). Probe: I inserted `working = working.model_copy(update={\"risk_per_trade\": Decimal(\".10\")})` just before resume's `_updated(` call (risk_state.py:1077-1080). I also inserted `state.working.model_copy(update={\"daily_loss\": Decimal(\".20\")})` in release_daily_latch (risk_state.py:912). Both produce new findings, 'resume: copies working by model_copy' and 'release_daily_latch: copies working by model_copy', yet apply_grants(..., WRITER_GRANTS) returns []. Today the counts are 1 per row except _pending_working, which has 2x 'calls reset_working' and 2x 'passes working='.",
+     "fix": "Pin how many times each row matches (a Counter of (path, rule, detail) over the risk_state.py findings equal to a pinned table), so an added write of the same kind fails. Add a seeded case: a second model_copy inside resume must be caught. Changing the values inside an existing update dict stays the job of the R8 unit tests and the P4-07 property."
+    },
+    {
+     "severity": "minor",
+     "file": "tests/architecture/test_working_limits_writers.py",
+     "line": "130-161 (_call_write, _attribute_write); docstring 16-19",
+     "problem": "WLW-1 does not fully cover 'only risk_state.py constructs WorkingLimits'. It misses pydantic constructors reached through a working instance or its type, and the class used as a value. The docstring claims coverage of 'one of its pydantic constructors' and 'under any import or alias'. The impact is limited: putting the new object into a RiskState still needs a WLW-2 form (working= or the 'working' key), and WLW-2 catches those.",
+     "evidence": "_call_write only flags CONSTRUCTORS when parts[-2] == 'WorkingLimits' (line 140). For a func that is itself a Call it only handles `type(x.working)(...)` (lines 132-135). _attribute_write only checks DERIVING and MUTATING on x.working (lines 157-160). In-memory probe: none of these gives a finding: `state.working.model_validate({...})`, `state.working.model_construct(risk_per_trade=x)`, `type(state.working).model_validate(...)`, `type(state.working).model_construct(...)`, `TypeAdapter(WorkingLimits).validate_python({...})`, `partial(WorkingLimits, risk_per_trade=x)()`, `make = WorkingLimits; make(...)`, and `limits.model_copy(update=...)` on a WorkingLimits parameter not named 'working'.",
+     "fix": "Flag CONSTRUCTORS reached through a working object as well. Treat an Attribute whose value is `type(<working>)` like the `type(x.working)(...)` case. Flag a call whose argument resolves to WorkingLimits (TypeAdapter, functools.partial). Add seeded cases for each. Alternatively, narrow the docstring claim to what is enforced."
+    },
+    {
+     "severity": "minor",
+     "file": "tests/architecture/test_working_limits_writers.py",
+     "line": "27-29 (docstring exclusion); 65-68 (NEVER_WRITER_ROOTS)",
+     "problem": "The scan never counts deserialising a whole RiskState as a write, not even under the AI-tool and setting-tool roots. RiskState.model_validate_json(payload) or from_record(record) in a tool module replaces the working limits with data from a brain or a tool, and the tripwire stays green. P4 PLAN.md:1611 says 'never by a brain prompt or a setting tool', and the slice says 'no AI tool writes them'.",
+     "evidence": "The docstring (lines 27-29) excludes 'restoring a stored state verbatim'. In-memory probe: `return RiskState.model_validate_json(payload)` and `return from_record(record)` scanned with the label src/trader/tools/gateway.py give []. trader.tools may import trader_domain (tests/architecture/rules/contracts.py:55, 87), so the pattern is reachable. Today the only use outside risk_state.py is the audit re-check at src/trader/risk/memory_store.py:704.",
+     "fix": "Add a separate rule, e.g. WLW-3 'a RiskState is made from data', with its own grant table so the WRITER_GRANTS pins stay. It would flag RiskState(...), RiskState.model_validate*/model_construct, from_record and restore_state outside risk_state.py, at least under NEVER_WRITER_ROOTS. The memory_store.py `_states` re-check would get one named row. Add a seeded tool-module case."
+    }
+   ]
+  },
+  {
+   "verdict": "REVISE (no blocker). The core of the spec is covered and pinned. The real src tree (248 files) is scanned, findings are granted one by one, stale rows fail the tests, there are 41 seeded in-memory violations, and the allow-list comment says the future src/trader/learn/ writer needs its own named row. Reading the code, I agree that the engineer's mutants T1-T7 are killed. Test strength still has real gaps. (1) I ran 6 one-line mutants of the scanner tables and scope walker; all 6 survived (65/65 passed each time). (2) Two families of WorkingLimits construction slip past the scanner completely, and no seeded case covers them: constructors reached through an instance (state.working.model_validate) and the class used as a value (default_factory=WorkingLimits, TypeAdapter, an alias). (3) Adding a loosening model_copy inside an already-granted R8 function such as resume is hidden by the per-function rows. Method: every mutant was an out-of-tree copy in C:/Users/NSDAA/AppData/Local/Temp/claude/C--Users-NSDAA-CRYPTO--claude-worktrees-project-status-remaining-dd262f/85437152-55c0-479b-ac80-6607b16cd72c/scratchpad/mut/test_wlw_M{1..6}_*.py, run with -c pyproject.toml --rootdir <worktree>. The unmodified copy gives the same 65 passed. No tracked file was edited. The sha256 of tests/architecture/test_working_limits_writers.py is 8c67689459eed07b1f3abfc1455a8701aa0b9e1088ca844ffad248b18bb61807 before and after. The probes are C:/Users/NSDAA/AppData/Local/Temp/claude/C--Users-NSDAA-CRYPTO--claude-worktrees-project-status-remaining-dd262f/85437152-55c0-479b-ac80-6607b16cd72c/scratchpad/probe_wlw.py and probe2.py.",
+   "findings": [
+    {
+     "severity": "major",
+     "file": "tests/architecture/test_working_limits_writers.py",
+     "line": "130-161",
+     "problem": "Pydantic constructors reached through a working instance or through type() of one are not flagged. Each of these builds a fresh WorkingLimits with arbitrary (looser) values anywhere in src: state.working.model_validate({...}), state.working.model_construct(fast=x), working.model_validate_json(raw), type(state.working).model_validate({...}), getattr(state.working, 'model_copy')(update=u). _attribute_write only checks DERIVING and MUTATING on a working receiver, and _call_write only checks CONSTRUCTORS when the dotted name ends in WorkingLimits.<ctor>. No VIOLATING case seeds any of these forms, so the gap is invisible to the tests.",
+     "evidence": "In-memory probe (scratchpad/probe_wlw.py) with scan_text(scan_working_writers, src, 'src/trader/tools/x.py'): every one of 'w = state.working.model_validate({\"fast\": x})', 'w = state.working.model_construct(fast=x)', 'w = working.model_validate_json(raw)', 'w = type(state.working).model_validate({\"fast\": x})' and 'w = getattr(state.working, \"model_copy\")(update=u)' returns []. By contrast, the scanner flags 'w = state.working.model_copy(update=u)' and 'w = type(state.working)(fast=x)'.",
+     "fix": "In _attribute_write, flag WLW-1 when _names_working(node.value) and node.attr is in DERIVING | CONSTRUCTORS. In _call_write, when func is an Attribute whose value is a type(<working>) call (or a __class__ attribute), flag WLW-1. Also flag getattr(<working>, '<DERIVING|CONSTRUCTORS name>'). Add VIOLATING rows such as ('model_validate of state.working', 'w = state.working.model_validate(d)\\n', 'WLW-1'), ('model_construct of a working name', 'w = working.model_construct(fast=x)\\n', 'WLW-1'), ('the class of working validated', 'w = type(state.working).model_validate(d)\\n', 'WLW-1') and ('getattr copy of working', \"w = getattr(state.working, 'model_copy')(update=u)\\n\", 'WLW-1')."
+    },
+    {
+     "severity": "major",
+     "file": "tests/architecture/test_working_limits_writers.py",
+     "line": "136-141",
+     "problem": "A WorkingLimits built through the class used as a value (not called directly) is not flagged, although the spec says only risk_state.py constructs WorkingLimits. _call_write only looks at a call whose callee resolves to *.WorkingLimits or *.WorkingLimits.<CONSTRUCTORS>. These forms escape: an alias by assignment, a pydantic default_factory in a tool's own model, TypeAdapter, functools.partial, and WorkingLimits.__new__. No seeded case covers any of them.",
+     "evidence": "Probe, each preceded by 'from trader_domain.risk_state import WorkingLimits'. Each of these returns []: 'make = WorkingLimits\\nw = make(fast=x)'; 'class Shadow(BaseModel):\\n    limits: WorkingLimits = Field(default_factory=WorkingLimits)'; 'w = TypeAdapter(WorkingLimits).validate_python(d)'; 'w = functools.partial(WorkingLimits, fast=x)()'; 'w = WorkingLimits.__new__(WorkingLimits)'.",
+     "fix": "Flag (WLW-1) any Load reference resolving to WorkingLimits that is (a) the value of an assignment to a bare name, (b) a positional argument of, or keyword value in, a call other than isinstance/issubclass/type, or (c) the receiver of any attribute call (WorkingLimits.<anything>(...), not only CONSTRUCTORS). Keep annotations, isinstance/issubclass, 'is'/'is not' identity checks and type tuples as reads; virtual_account.py's _FLAT_MODELS and CLEAN_READER's _MODELS stay clean. Add VIOLATING rows for an alias, default_factory=, TypeAdapter(...), partial(...) and __new__, plus a CLEAN_READER line such as 'def f(x: WorkingLimits) -> bool: return isinstance(x, WorkingLimits)' so the narrowing stays tested."
+    },
+    {
+     "severity": "minor",
+     "file": "tests/architecture/test_working_limits_writers.py",
+     "line": "77-90",
+     "problem": "Several entries in the rule tables have no seeded case, so deleting them survives. I verified this by running each mutant against the full file (65 passed every time). M1: deleting line 80 ('construct', 'parse_obj', 'parse_raw', 'parse_file', 'from_orm') from CONSTRUCTORS; model_validate_strings is unseeded as well. M2: dropping 'copy.copy' from COPY_CALLS. M3: MUTATING_CALLS reduced to {'setattr', 'vars', 'object.__setattr__'}, so delattr and object.__delattr__ are gone. M4: dropping '__delattr__' from MUTATING. M5: dropping '__copy__' and '__deepcopy__' from DERIVING. The engineer's T7 only emptied whole tables, which is why these survive.",
+     "evidence": "Mutant copies scratchpad/mut/test_wlw_M1_constructors_v1.py, M2_copy_copy, M3_delattr_calls, M4_delattr_attr and M5_dunder_copy: each gave '65 passed'. Probe confirms the current scanner does detect 'WorkingLimits.parse_obj(d)', 'copy.copy(state.working)', 'delattr(state.working, \"fast\")', 'state.working.__deepcopy__({})' and so on, so the behaviour exists but nothing pins it.",
+     "fix": "Add table-driven seeded tests so that every entry is pinned: @pytest.mark.parametrize('name', sorted(CONSTRUCTORS)) with f'{_IMPORT}w = WorkingLimits.{name}(d)\\n' -> {'WLW-1'}; sorted(DERIVING) with f'w = state.working.{name}()\\n' -> {'WLW-1'}; sorted(COPY_CALLS) with f'import copy, dataclasses\\nw = {name}(state.working)\\n' -> {'WLW-1'}; sorted(MUTATING) with f'x = state.working.{name}\\n' -> {'WLW-2'}; sorted(MUTATING_CALLS) with f\"{name}(state.working, 'fast')\\n\" -> {'WLW-2'}. Write the expected sets literally rather than reusing the tables, so that removing an entry fails."
+    },
+    {
+     "severity": "minor",
+     "file": "tests/architecture/test_working_limits_writers.py",
+     "line": "103",
+     "problem": "Dropping ast.AsyncFunctionDef from _scoped survives. Under that mutant, a nested 'async def' inside a granted R8 function is reported under the parent's scope, so the parent's row hides it. test_a_finding_names_the_def_or_class_around_it has no async def.",
+     "evidence": "Mutant M6 ('ast.FunctionDef | ast.AsyncFunctionDef | ast.ClassDef' -> 'ast.FunctionDef | ast.ClassDef'): 65 passed. Demo (scratchpad/probe2.py) with source 'def resume(state):\\n    async def helper():\\n        return state.working.model_copy(update=u)\\n' labelled RISK_STATE: the original scanner leaves the finding 'resume.helper: copies working by model_copy' after apply_grants, while the M6 scanner leaves [] because the 'resume: copies working by model_copy' row hides it.",
+     "fix": "Extend test_a_finding_names_the_def_or_class_around_it with '    async def ainner() -> None:\\n        state.working = w\\n' inside outer and expect 'outer.ainner: assigns .working'. Alternatively, add a test_a_row_admits_its_own_finding_only case: a nested async def inside resume doing state.working.model_copy(...) must remain as 'resume.helper: copies working by model_copy'."
+    },
+    {
+     "severity": "minor",
+     "file": "tests/architecture/test_working_limits_writers.py",
+     "line": "206-253",
+     "problem": "The grants match on (path, rule, detail) with no count. A second write of a kind already granted inside a granted R8 function is therefore invisible, including a loosening step, which is exactly the breach the file's own comment says 'belongs to the learning path, never to R8'. test_a_loosening_appended_to_risk_state_is_caught only covers a new function.",
+     "evidence": "probe2.py inserts 'working = working.model_copy(update={\"risk_per_trade\": Decimal(\"0.05\")})' right after the reset_working(...) statement inside resume() in an in-memory copy of risk_state.py. apply_grants(scan_text(...), WRITER_GRANTS) == []. Today's per-row counts in risk_state.py are all 1, except ('WLW-1', '_pending_working: calls reset_working') = 2 and ('WLW-2', '_pending_working: passes working=') = 2.",
+     "fix": "Pin the multiplicity: add R8_WRITE_COUNTS = Counter({(rule, detail): n, ...}) and a test asserting Counter((f.rule, f.detail) for f in _tree_findings() if f.path == RISK_STATE) == R8_WRITE_COUNTS. Also add a seeded test that inserts the loosening model_copy line above inside resume (in memory, the same way LOOSENING is appended) and asserts that the count check fails, or that a count-aware apply leaves the extra finding. The future learning row then updates this pin in the same commit."
+    },
+    {
+     "severity": "minor",
+     "file": "tests/architecture/test_working_limits_writers.py",
+     "line": "115-123",
+     "problem": "_string folds only '+' chains of constants. An f-string or str.join that spells 'working' or 'WorkingLimits' escapes the string rule. scope.py's SCOPE-STREAM in the same directory already folds f-string constant pieces, and that house precedent was added after a review found the same blind spot.",
+     "evidence": "Probe: \"changes = {f\\\"work{'ing'}\\\": w}\" -> [] and \"changes = {''.join(['work','ing']): w}\" -> [], while \"changes = {'work' + 'ing': w}\" is flagged WLW-2.",
+     "fix": "Fold ast.JoinedStr whose values are all Constant or FormattedValue(Constant), and ''.join of a list or tuple of constants, as tests/architecture/rules/scope.py does for SCOPE-STREAM. Add VIOLATING rows ('f-string key', ..., 'WLW-2') and ('joined key', ..., 'WLW-2')."
+    }
+   ]
+  }
+ ],
+ "fix": {
+  "status": "DONE",
+  "files_changed": [
+   "C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f/tests/architecture/test_working_limits_writers.py"
+  ],
+  "tests_added": [
+   "test_a_seeded_write_is_flagged_by_its_rule_alone: new VIOLATING rows. WLW-1: working.model_validate/model_construct, type(working).model_validate, working.__class__.model_construct, type(working) as a value, getattr(working,'model_copy'), getattr(working,'__class__'), getattr with a computed name, alias by assignment, alias by unpacking, subclass, default_factory (also inside Annotated), TypeAdapter, functools.partial, getattr(WorkingLimits,...), unbound WorkingLimits.model_copy, reset_working as a value, import_module(m).WorkingLimits(), a parameter or variable annotated WorkingLimits, a local alias and an alias of an alias (incl. walrus), the reset name as an f-string. WLW-2: f-string key, ''.join list and tuple keys, field of a local alias, __class__ swap, __init__ of working. WLW-3: RiskState.model_validate_json, RiskState(**payload), TypeAdapter(RiskState), from_record (import and module path), restore_state, getattr 'RiskState'",
+   "test_the_tables_are_the_pinned_entries (each table equals a literal pin)",
+   "test_every_constructor_is_a_write_on_the_class_and_on_a_working_object[x11]",
+   "test_every_deriving_attribute_copies_working[x5]",
+   "test_every_copy_call_copies_working[x4]",
+   "test_every_mutating_attribute_reaches_into_working[x5]",
+   "test_every_mutating_call_reaches_into_working[x5]",
+   "test_every_maker_is_flagged_called_reached_and_as_a_value[x5]",
+   "test_the_class_of_working_is_the_class[type(state.working), state.working.__class__]",
+   "test_every_reserved_name_is_a_write_as_a_string[x5]",
+   "test_a_loosening_inside_a_granted_function_is_caught[resume, release_daily_latch] (in-memory insertion into the real risk_state.py; asserts the count-aware admit leaves the extra write and that plain apply_grants would have hidden it)",
+   "test_a_row_admits_its_own_finding_only: added 'an async def inside a granted function' and 'a second write of a granted kind'",
+   "test_a_finding_names_the_def_or_class_around_it: added the async def case outer.ainner",
+   "test_every_row_admits_exactly_its_count (replaces the unused-grant check: exact per-row write count over the real tree)",
+   "CLEAN_READER extended: type tuples (Assign and AnnAssign), isinstance with a union, issubclass with a tuple, membership/identity/equality tests incl. limits.__class__ is not WorkingLimits, RiskState.start, RiskLimits.from_record"
+  ],
+  "windows_result": "Final file on Windows: `PYTHONPATH=<wt>\\src .venv python -m pytest -q -p no:cacheprovider tests/architecture/test_working_limits_writers.py` gave 144 passed in 8.74s. The whole of tests/architecture on Windows gave 3 failed, 648 passed in 134.43s. None of the failures are in this file. (1) test_process_boundaries: `import fcntl` in src/trader/store/writer_lock.py, Windows-only. (2, 3) test_venue_static: VEN-1 'unlisted branch' findings in src/trader_domain/virtual_account.py (VirtualStaticPosition.__post_init__ and others), a file another slice is editing (M in git status).\n\nMutation sweep, run on scratchpad copies only; the worktree file was never mutated. 29 mutants, one per new behaviour, each table entry the reviewers listed, plus M01 AsyncFunctionDef and M02 counts ignored. All 29 are killed. The first run left M17 alive (a `<working>.__class__` read was no longer treated as a class reference; 142 passed). I then added test_the_class_of_working_is_the_class and a `limits.__class__ is not WorkingLimits` read to CLEAN_READER, and the rerun killed it (2 failed). M26 first produced a collection error, so I rewrote it as a value change; the rerun killed it (2 failed).",
+  "linux_result": "Command: `C:/Python314/python.exe -I scripts/linux_gate.py pytest --leg B -- tests/architecture/test_working_limits_writers.py tests/architecture tests/unit/risk -q` (x86_64, Python 3.14.8). Result: pytest-B exit 1, outcomes failed 3, passed 4077, no errors. None of the 3 failures is in test_working_limits_writers.py, and they are the same 3 ids as this slice's previous Linux run (scratchpad linux_run1.log: 3 failed, 3842 passed):\n- tests/architecture/test_process_boundaries.py::test_every_import_respects_the_process_boundaries (IMP-3 pywintypes/win32cred/win32crypt in src/trader/admin/vault/windows.py)\n- tests/architecture/test_venue_static.py::test_every_binary_branch_over_the_segments_is_listed_and_guarded (VEN-1 in src/trader_domain/virtual_account.py, another slice's in-progress edit)\n- tests/unit/risk/test_owned_account_source.py::test_duplicate_and_historical_reads_do_not_reseed_renew_or_collect_clock (another slice)\n\nLog: C:\\Users\\NSDAA\\AppData\\Local\\Temp\\claude\\C--Users-NSDAA-CRYPTO--claude-worktrees-project-status-remaining-dd262f\\85437152-55c0-479b-ac80-6607b16cd72c\\scratchpad\\p405_linux_r2.log",
+  "lint_types": "On tests/architecture/test_working_limits_writers.py: `ruff check` reports \"All checks passed!\", `ruff format --check` reports \"1 file already formatted\", and `mypy --strict` reports \"Success: no issues found in 1 source file\". The first lint pass flagged too-many-returns, implicit string concatenation and yoda comparisons; all were fixed before these clean runs. sha256 of the final file: 0c4858c3a9346c58218e00b5bd1a2fa7f74985bda31e59fe7a5f51b0ef587e71 (1143 lines).",
+  "deviations_from_plan": "Scope grew, because the reviewers' findings asked for it:\n- New rule WLW-3, \"a RiskState is made from data\", with its own count-pinned allow-list RESTORE_ROWS. It has 5 rows: risk_state.py `_updated` and `from_record` (R8's own revalidation and restore), memory_store.py `_state` and `_states`, and engine.py `RiskEngine._preview`. The engine row was not in the reviewer's list: the scan found `_model(RiskState, state)` there, a detached verbatim copy for the dry-run preview. `RiskState.start` stays allowed as R8's entry.\n- Allow-list rows now carry a write count (Row = (Grant, count)), and a local `admit()` applies counts. WRITER_GRANTS is still the plain Grant tuple; GRANTS covers both tables. Two rows have count 2: `_pending_working: calls reset_working` and `_pending_working: passes working=`.\n- `__class__` moved out of DERIVING and is now handled as \"the class of working\", position-aware. Added CONSTRUCTORS `__pydantic_validator__` and `__new__`, and MUTATING `__init__` and `__setstate__`, each pinned by a seeded case.\n- Seeded VIOLATING rows that used RiskState(...) as a WLW-2 vehicle were rewritten (Shadow(...), _updated(...), state.model_construct, type(state).model_validate) so each still breaks exactly one rule. SEEDED_WRITER now breaks all three rules in one function.\n- Finding text changed for some forms: `WorkingLimits.model_validate(d)` is now \"reaches WorkingLimits.model_validate\" (was \"calls ...\"), and `type(x.working)(...)` is now \"calls type(working)\". No pinned row used these texts.",
+  "findings_resolution": "I reproduced all 9 findings against the old scanner with an in-memory probe: every listed form returned [], and the loosening inserted into resume left [] after apply_grants. All 9 are fixed.\n\n1. Minor, count per row. Real. Rows now carry pinned counts and a count-aware admit() applies them; test_every_row_admits_exactly_its_count pins the exact count per row over the real tree. test_a_loosening_inside_a_granted_function_is_caught inserts one more model_copy into the real resume and into release_daily_latch, in memory. Each time the extra write stays a finding at the inserted line, and plain apply_grants would have hidden it. The \"second write of a granted kind\" row of test_a_row_admits_its_own_finding_only covers the same thing. Mutant M02 (counts ignored) fails 3 tests.\n\n2. Minor, and 4. Major: constructors through a working object or type(working). Real. Attributes in DERIVING or CONSTRUCTORS on a working object are now flagged (\"rebuilds working by X\"). `type(<working>)` and `<working>.__class__` are treated as the class: called, reached by any attribute, or used as a value, each flagged; read only in type checks. `getattr(<working>, '<name>')` maps to the same finding as the attribute, and a computed name is flagged. A WorkingLimits parameter not named `working` is covered too: names annotated with the class, or assigned from a working object, count as working objects (flow-insensitive, with a fixpoint).\n\n5. Major: the class used as a value. Real. Any Load reference to WorkingLimits or reset_working, under any import, alias, module path or `import_module(...).X` attribute, is flagged unless it only names a type. Type positions are annotations (excluding calls inside them), the class argument of isinstance or issubclass (through tuples and | unions), Is/IsNot/Eq/NotEq/In/NotIn tests, and a tuple bound to one name. That flags an alias, default_factory, TypeAdapter, partial, a subclass, `__new__` and `__pydantic_validator__`, each with a seeded row. virtual_account.py `_FLAT_MODELS` and inputs.py `type(working) is not WorkingLimits` stay clean, and CLEAN_READER covers the read forms.\n\n3. Minor, whole-state deserialisation. Real. Added WLW-3, see deviations, with seeded tool-path cases. It is not limited to NEVER_WRITER_ROOTS: any module outside the named rows is a finding.\n\n6. Minor, table entries not pinned. Real. Each table is asserted equal to a literal tuple, and every entry has a parametrized seeded test with its exact finding text. Reviewer mutants M1 to M5 are now killed: my M03 to M09 each fail 2 or 3 tests.\n\n7. Minor, AsyncFunctionDef. Real. An async def case was added to the scope-naming test and to the row test. Mutant M01 fails 13 tests: engine.py `_preview` is itself an async def, so the real-tree rows also catch it.\n\n8. Minor, same as 1. Fixed together with 1.\n\n9. Minor, f-string and join. Real. `_string` now folds JoinedStr, FormattedValue (no conversion or spec) and `sep.join` over a literal list or tuple. Only the outermost fold is reported, so a piece of a larger fold does not add a finding of another rule (needed for `f\"reset_{'working'}\"`). Seeded f-string, list-join and tuple-join keys were added.\n\nMutation backups: mutbak holds memory_store.py, reservations.py and risk_reservations.py, all owned by other slices. reservations.py is byte-identical to its backup. memory_store.py and risk_reservations.py differ by multi-hunk, explained edits from the owning engineers (docstrings plus the new `_raised` and `revoke` functions), not one-line mutations, so nothing was restored. mutwork/log.json shows R-X1 to R-X6 all \"restored\": true. A grep confirms none of their mutated texts is present: memory_store.py:1579 `return Stale(before)` is the legitimate `stamp != before` branch, also present in mutbak, and the R-X3 target line at 1586 is intact. risk_state.py and engine.py are unchanged against HEAD.",
+  "open_issues": "- Known blind spots, now stated in the module docstring: values changed inside an existing R8 update dict, a mapping built at run time (`model_copy(update=payload)`, `_updated(state, **changes)`), a working object returned by a call or taken from a container, a chained `.model_copy()` on a copy, reflection beyond getattr and the listed dunders, and a second identical write on the same physical line (findings deduplicate per line). Inside risk_state.py, a bare `from_record` call is not matched because the maker is matched with its `risk_state.` module path. These are left to the R8 unit tests and the P4-07 property.\n- RESTORE_ROWS name functions in memory_store.py (`_state`, `_states`) and engine.py (`RiskEngine._preview`). If another slice renames or moves those calls, test_every_row_admits_exactly_its_count and test_only_r8_writes_the_working_limits will fail, and the rows must be updated in the same change.\n- Failures outside this slice, seen on both Windows and Linux: test_venue_static VEN-1 in src/trader_domain/virtual_account.py and test_owned_account_source historical-clock, both from other slices' in-progress edits. Also test_process_boundaries: fcntl on Windows, IMP-3 for pywin32 modules on Linux.\n- Untracked `pytest-of-NSDAA/` and `tmp*` directories in the worktree root come from other test runs; I did not touch them.",
+  "needs_other_files": "None. The slice still edits only tests/architecture/test_working_limits_writers.py; it reads src/trader/risk/engine.py, memory_store.py and src/trader_domain/risk_state.py but changes none of them."
+ }
+}

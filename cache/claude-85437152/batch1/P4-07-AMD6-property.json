@@ -1,0 +1,419 @@
+{
+ "slice": "P4-07",
+ "key": "AMD6-property",
+ "impl": {
+  "status": "DONE",
+  "files_changed": [
+   "C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f/tests/unit/risk/test_engine_limit_properties.py"
+  ],
+  "tests_added": [
+   "tests/unit/risk/test_engine_limit_properties.py::test_amd6_every_approval_obeys_min_of_working_guard_step_and_ceiling (Hypothesis property. It draws an arbitrary state.working: all six fields, shares in (0,1], so most values sit far above the 10% ceiling. It also draws the BINANCE guard risk step, the CeilingView RISK_PER_TRADE (at most 0.1), the request, and a state loss that marks the NAV down from the day start, which is also the peak. For every approval it checks an independent Fraction oracle built only from the drawn values. Core loss q*(|p-s|+taker*(p+s)) <= min(working, guard step, CeilingView, RiskLimitSet M1 copy) * min(core equity, guard equity). Core loss <= min(working, M1 copy) * equity. Guard W q*(|p-s|+f_v*(p+s)+slip*s) <= min(ceiling, step) * E_guard * (1 - fence_margin). Day loss < min(working.daily_loss, daily copy) and drawdown < min(working.drawdown, drawdown copy). verdict.approved_quantity == approval.quantity. A rejection must carry reason codes and no quantity. One pinned @example uses working = all 1 with a 1.9% loss.)",
+   "tests/unit/risk/test_engine_limit_properties.py::test_amd6_a_working_value_above_its_ceiling_changes_no_answer (Hypothesis metamorphic property. Clamping risk_per_trade, daily_loss and drawdown at the ceiling copy that decide() reads gives a GateAnswer equal to the unclamped one. Deep losses up to 30% reach past the 10% drawdown copy. Pinned @examples: working = all 1 with losses of 2.5% and 12%.)",
+   "tests/unit/risk/test_engine_limit_properties.py::test_amd6_an_entry_is_approved_inside_whichever_bound_is_lowest[working-lowest|guard-step-lowest|ceiling-lowest|working-above-every-ceiling] (liveness, so the property is not vacuous: each bound can be the lowest one of an approval that passes the same oracle)",
+   "tests/unit/risk/test_engine_limit_properties.py::test_amd6_the_fence_refuses_when_not_even_the_minimum_fits_its_lowest_bound[guard-step|ceiling] (with every working value at 1: an independent precondition checks that the minimum quantity's W exceeds the fence budget, then the answer must be REJECTED with exactly (RiskCode.LIMIT_RISK_PER_TRADE,), the fence's own code and not the verifier's)"
+  ],
+  "windows_result": "Command: PYTHONPATH=<worktree>/src C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe -m pytest -q -p no:cacheprovider tests/unit/risk/test_engine_limit_properties.py. Whole file: 12 passed in 42.01s (the 4 existing tests plus the 8 new ones). The 8 new AMD6 tests (-k amd6) also passed with --hypothesis-seed=1 (8 passed, 12.17s), with --hypothesis-seed=2 (8 passed, 9.64s) and with HYPOTHESIS_PROFILE=gate (8 passed, 43.14s). Coverage, measured on 300 drawn examples with a scratch harness: about 33% end APPROVED. Among approvals, each of working, guard step, ceiling and M1 copy is the lowest bound 20-32 times, and 66 approvals have the working value above the ceiling.",
+  "linux_result": "Command for both runs: C:/Python314/python.exe -I scripts/linux_gate.py pytest --leg B --label P4-07-AMD6 -- <paths>.\n\nrun-0003, paths tests/unit/risk/test_engine_limit_properties.py -v: '12 passed in 37.45s', GREEN P4-07-AMD6: pytest-B (x86_64, Python 3.14.8).\n\nrun-0002, paths tests/unit/risk tests/architecture -q: 3888 passed, 3 failed, so the harness says 'RED P4-07-AMD6: pytest-B: 4 finding(s)'. My file is not among the failures. The snapshot was taken after my last edit; the file's sha256 29c753fb... was the same before and after the run. The 3 failures are outside my slice:\n(1) tests/unit/risk/test_owned_account_source.py::test_duplicate_and_historical_reads_do_not_reseed_renew_or_collect_clock: 'historical observation must not collect a new clock'. src/trader/risk/* is modified by other slices in this worktree.\n(2) tests/architecture/test_process_boundaries.py::test_every_import_respects_the_process_boundaries: IMP-3 on the pywin32 imports in src/trader/admin/vault/windows.py. This id is listed in scripts/linux_ledger.json (lines 133 and 141), so it is a known failure.\n(3) tests/architecture/test_venue_static.py::test_every_binary_branch_over_the_segments_is_listed_and_guarded: VEN-1 'unlisted branch' at src/trader_domain/virtual_account.py:208, 218, 274 and 394. Another engineer is editing that file.\n\nThe earlier run-0001, on an older version of my file, gave the same 3 failures.",
+  "lint_types": "ruff check tests/unit/risk/test_engine_limit_properties.py: All checks passed. ruff format --check on the same file: 1 file already formatted. mypy --strict on the same file, with PYTHONPATH set to the worktree src: Success: no issues found in 1 source file.",
+  "deviations_from_plan": "1. Besides the property the slice asks for, I added three tests to the same file. They are needed to kill mutants that only touch evaluate(): risk_verify re-checks every approval, so a single-site evaluate mutant turns an approval into a rejection and a safety-only property passes. The three are the clamp-invariance property, a liveness test and a fence-refusal test. The phase still has exactly three property files: tests/unit/risk/test_engine_gate_properties.py, test_engine_limit_properties.py and test_risk_math_properties.py.\n\n2. The headline bound min(working, guard step, ceiling) also includes the ceiling's M1 copy in the RiskLimitSet (risk.limits.max_risk_per_trade_fraction, P4:1686-1688), because the core reads that copy and the fence reads CeilingView. It is checked over the core-form loss, which is a lower bound of both layers' losses. The test asserts the conditions behind that: f_v >= taker, slip >= 0, and a GTC entry. Each layer is also checked on its own exact form.\n\n3. The guard step and the ceiling are varied with dataclasses.replace on policy.guard.venues[BINANCE].steps.risk_per_trade and on policy.ceiling.values[RISK_PER_TRADE]. CeilingView.sha256 keeps its fixture label, as other risk tests already do; paper_guard_snapshot never reads the RISK_PER_TRADE values.\n\n4. Generators stay in-file and are built by construction (no assume or filter); strategies.py is untouched. No @settings, so the file keeps its default Hypothesis profile.\n\n5. The limit set is not varied: the cold-start Kelly cap (initial_risk_fraction 0.0025) is always <= max_risk_per_trade_fraction by the limit ordering, so the M1 per-trade copy cannot bind in entry_case.",
+  "open_issues": "1. I could not use .cache/p4-impl/mutate.py: its ROOT is the main checkout, which I may not touch. Instead I copied src into my scratchpad (scratchpad/p4-07, through bash), mutated the copy, and ran the AMD6 tests with PYTHONPATH pointing at it under HYPOTHESIS_PROFILE=ci (500 examples, no example database). Against the final test file all 12 mutants were KILLED (log: C:/Users/NSDAA/AppData/Local/Temp/claude/C--Users-NSDAA-CRYPTO--claude-worktrees-project-status-remaining-dd262f/85437152-55c0-479b-ac80-6607b16cd72c/scratchpad/p4-07/mutants_final.log).\n\n2. Five of those 12 mutants change both evaluate and verify (or risk_ceilings and verify), which mutate.py's one-edit format cannot express, so they are not in the mutations list:\n- MA: per_trade_cap drops working, and verify's cap drops `_f(state.working.risk_per_trade)`. Killed by the property and by liveness [working-lowest].\n- MD: the daily latch drops working in evaluate and in verify's daily_limit. Killed by the property.\n- ME: the same for the drawdown latch. Killed by the property.\n- MF: fence_risk drops guard_step_fraction, and verify does 'r = r' instead of 'r = min(r, _f(facts.steps.risk_per_trade))'. Killed by the property and by the fence test [guard-step].\n- MG: evaluate passes ceiling_fraction=self.facts.steps.risk_per_trade, and verify does 'r = _f(facts.steps.risk_per_trade)'. Killed by the property and by the fence test [ceiling].\n\n3. In the full Linux run, 2 non-ledger failures come from other slices' in-flight files: test_owned_account_source (src/trader/risk) and test_venue_static VEN-1 (src/trader_domain/virtual_account.py). Their owners or the lead must clear them before the whole gate.\n\n4. The worktree root contains untracked tmp* directories and a pytest-of-NSDAA directory that my commands did not create (my runs used -p no:cacheprovider and my scratch files live in the scratchpad). I left them alone.\n\n5. The slice's acceptance gate (P4-AMD6-PROP, foldable) is the lead's whole-gate run; I did not run linux_gate.py gate.",
+  "mutations": [
+   {
+    "id": "AMD6-MB",
+    "edit": "evaluate() ignores the working risk per trade (verify intact)",
+    "path": "src/trader_domain/risk_evaluate.py",
+    "old": "per_trade_cap=min(limits.max_risk_per_trade_fraction, state.working.risk_per_trade),",
+    "new": "per_trade_cap=limits.max_risk_per_trade_fraction,",
+    "tests": [
+     "tests/unit/risk/test_engine_limit_properties.py::test_amd6_an_entry_is_approved_inside_whichever_bound_is_lowest"
+    ]
+   },
+   {
+    "id": "AMD6-MB2",
+    "edit": "evaluate() takes max(working, ceiling copy) for the per-trade cap",
+    "path": "src/trader_domain/risk_evaluate.py",
+    "old": "per_trade_cap=min(limits.max_risk_per_trade_fraction, state.working.risk_per_trade),",
+    "new": "per_trade_cap=max(limits.max_risk_per_trade_fraction, state.working.risk_per_trade),",
+    "tests": [
+     "tests/unit/risk/test_engine_limit_properties.py::test_amd6_an_entry_is_approved_inside_whichever_bound_is_lowest"
+    ]
+   },
+   {
+    "id": "AMD6-MC",
+    "edit": "the daily latch takes max(working, ceiling copy)",
+    "path": "src/trader_domain/risk_evaluate.py",
+    "old": "Fraction(\n        min(limits.daily_loss_fraction, state.working.daily_loss)\n    )",
+    "new": "Fraction(\n        max(limits.daily_loss_fraction, state.working.daily_loss)\n    )",
+    "tests": [
+     "tests/unit/risk/test_engine_limit_properties.py::test_amd6_a_working_value_above_its_ceiling_changes_no_answer"
+    ]
+   },
+   {
+    "id": "AMD6-MC2",
+    "edit": "the daily latch reads the working value only",
+    "path": "src/trader_domain/risk_evaluate.py",
+    "old": "Fraction(\n        min(limits.daily_loss_fraction, state.working.daily_loss)\n    )",
+    "new": "Fraction(\n        state.working.daily_loss\n    )",
+    "tests": [
+     "tests/unit/risk/test_engine_limit_properties.py::test_amd6_a_working_value_above_its_ceiling_changes_no_answer"
+    ]
+   },
+   {
+    "id": "AMD6-ME2",
+    "edit": "the drawdown latch takes max(working, ceiling copy)",
+    "path": "src/trader_domain/risk_evaluate.py",
+    "old": "Fraction(min(limits.max_drawdown_fraction, state.working.drawdown))",
+    "new": "Fraction(max(limits.max_drawdown_fraction, state.working.drawdown))",
+    "tests": [
+     "tests/unit/risk/test_engine_limit_properties.py::test_amd6_a_working_value_above_its_ceiling_changes_no_answer"
+    ]
+   },
+   {
+    "id": "AMD6-MF2",
+    "edit": "the fence budget ignores the guard step (verify intact)",
+    "path": "src/trader_domain/risk_ceilings.py",
+    "old": "fractions = [Fraction(case.ceiling_fraction), Fraction(case.guard_step_fraction)]",
+    "new": "fractions = [Fraction(case.ceiling_fraction)]",
+    "tests": [
+     "tests/unit/risk/test_engine_limit_properties.py::test_amd6_the_fence_refuses_when_not_even_the_minimum_fits_its_lowest_bound"
+    ]
+   },
+   {
+    "id": "AMD6-MG2",
+    "edit": "evaluate() feeds the guard step as the fence ceiling (CeilingView ignored, verify intact)",
+    "path": "src/trader_domain/risk_evaluate.py",
+    "old": "ceiling_fraction=value,",
+    "new": "ceiling_fraction=self.facts.steps.risk_per_trade,",
+    "tests": [
+     "tests/unit/risk/test_engine_limit_properties.py::test_amd6_the_fence_refuses_when_not_even_the_minimum_fits_its_lowest_bound"
+    ]
+   }
+  ],
+  "needs_other_files": "None. The slice needed no change outside tests/unit/risk/test_engine_limit_properties.py, and strategies.py is unchanged."
+ },
+ "reviews": [
+  {
+   "findings": [
+    {
+     "severity": "major",
+     "file": "tests/unit/risk/test_engine_limit_properties.py",
+     "line": "212-221, 299-307, 353-369, 372-390",
+     "problem": "For risk per trade, the 'working value above its ceiling' case never reaches the core's ceiling clamp, so none of the 8 new AMD6 tests can detect a decide() that uses the working value without taking min(working, ceiling). Nothing is drawn for the limit set or state.kelly, so every case runs at the cold-start Kelly cap min(initial_risk_fraction 0.0025, M1 0.005) = 0.0025 (risk_sizing.py:356-360, risk_verify.py:1123). The stress cap also binds near q=0.018. So per_trade_cap=min(limits.max_risk_per_trade_fraction, state.working.risk_per_trade) (risk_evaluate.py:2200) never binds when working is above the M1 copy. The oracle term core_cap=min(working, M1) (line 306) and the risk_per_trade clamp in the metamorphic test (line 362) are therefore vacuous for the M1 copy. The engineer's coverage claim that the 'M1 copy is the lowest bound 20-32 times' counts cases where M1 is the smallest number, not cases where it decides the size. The [working-above-every-ceiling] liveness case is held by Kelly (q=0.018), not by any ceiling. AMENDMENT 6 (P4:1611) asks for exactly this: 'decide() uses min(working, ceiling) everywhere; a working value above its ceiling is refused at load ... and in a property test'.",
+     "evidence": "I mutated a scratch copy of src (scratchpad/review-p4-07) and ran the 8 AMD6 tests (-k amd6) under HYPOTHESIS_PROFILE=ci (500 examples). (a) evaluate only, risk_evaluate.py:2200 changed to 'per_trade_cap=state.working.risk_per_trade,': 8 passed, so the mutant SURVIVED. (b) the same plus risk_verify.py:1128-1133 with '_f(limits.max_risk_per_trade_fraction),' removed from the cap min: 8 passed, so it SURVIVED. Probe with M1=initial=0.001, a stored ACTIVE KellyBucket cap 0.05, working=all 1, step 0.05, ceiling 0.1, request 0.01: the original tree gives APPROVED_CLIPPED q=0.007 and passes the file's own _assert_inside_the_lowest_bound. Mutant (a) gives REJECTED (CALC_FAILURE from verify), which the clamp-invariance test would catch. Mutant (b) gives APPROVED q=0.018 at max_loss 0.00238 > M1 0.001, and _assert_inside_the_lowest_bound raises AssertionError. So a reachable input setup kills both mutants, but the slice's generators never produce it.",
+     "fix": "In this file only, make the M1 per-trade copy reachable in the property and in the clamp test. Draw a limit set that respects the ordering (probe <= initial <= max_risk_per_trade_fraction, e.g. make_limits overrides with a per-trade copy drawn below about 0.002). Also install a stored KellyBucket in state.kelly whose KellyState.cap is drawn above that copy, so min(working, M1) becomes the binding term when working is above the copy. Add a liveness parametrisation 'm1-copy-lowest-with-working-above-it' that asserts approval, and record mutants (a) and (b) above as killed. Correct the coverage statement (M1 as the binding term, not just the numerically lowest)."
+    }
+   ],
+   "verdict": "CHANGES REQUIRED (one major gap). The slice is otherwise conformant. Only tests/unit/risk/test_engine_limit_properties.py changed (243 additions; the 3 deletions are import lines), strategies.py is untouched, and no existing assertion was weakened. There are still exactly three Phase 4 property files, no @settings (default profile kept), and no host clock, uuid or random. The oracle uses Fraction arithmetic on drawn and fixture values and calls no engine helper for the bound. The day and drawdown latch checks use the correct strict boundary, and the clamp-invariance test does catch daily and drawdown copy mutants through reason-code equality. The whole file passes on Windows (12 passed, 42.6 s). The gap: for risk per trade, the 'working above the ceiling' case is hidden by the cold-start Kelly cap (0.0025 < M1 copy 0.005) and the stress cap. So when decide() drops the ceiling from min(working, ceiling), in evaluate alone or in evaluate plus verify, all 8 AMD6 tests still pass (verified with scratch mutants). AMENDMENT 6's 'min(working, ceiling) everywhere ... and in a property test' is therefore not exercised for the core per-trade clamp. A reachable input (lower M1 copy plus a stored Kelly bucket above it) makes the file's own oracle kill the mutant."
+  },
+  {
+   "verdict": "CHANGES REQUESTED (test strength). The headline property is sound. Its oracle is independent: Fraction arithmetic on drawn values only, no engine helper. It kills every mutant where the bound is actually exceeded. I re-ran two of the engineer's mutants and both are KILLED: MA (evaluate and verify both drop the working risk per trade; 2 failed, the property and liveness[working-lowest]) and MB (evaluate only; liveness[working-lowest] failed). The engineer's other drafted mutants (MB2, MC, MC2, ME2, MF2, MG2) are killed on analysis, which matches their log; their old strings each occur exactly once in today's files. The file keeps its default Hypothesis profile, strategies.py is unchanged, and there are still exactly three risk property files. The gap: the property's rejection branch accepts ANY rejection, including the verifier's CALC_FAILURE. So every evaluate-only mutant that over-approves turns into a CALC_FAILURE refusal and the property passes it. Four 'drop the working value' mutants of AMD6 read sites survive all 8 AMD6 tests under HYPOTHESIS_PROFILE=ci (500 examples). Two of them (the drawdown latch and the drawdown brake) also survive the 559-test engine set, so no test in that set guards them. Method: the slice owns no src file, and risk_evaluate.py is being edited concurrently by P4-04, so I mutated only a scratch copy of src (scratchpad/rev-p407/src) with PYTHONPATH pointing at it. Every file was restored from its backup, and its sha256 was confirmed equal to the worktree. No tracked file was touched; the slice file sha256 is still 29c753fb...",
+   "findings": [
+    {
+     "severity": "major",
+     "file": "tests/unit/risk/test_engine_limit_properties.py",
+     "line": "328-332, 353-369",
+     "problem": "Surviving mutant R-DDLATCH: evaluate's drawdown latch ignores working.drawdown (risk_evaluate.py:1542, `Fraction(min(limits.max_drawdown_fraction, state.working.drawdown))` -> `Fraction(limits.max_drawdown_fraction)`; verify unchanged). It survives the slice and the wider engine suite. The property's rejection branch accepts any rejection with codes, and verify turns the unblocked entry into CALC_FAILURE. The clamp-invariance test changes nothing whenever working.drawdown <= the 0.10 copy. test_engine_budget_controls 'drawdown-working' uses working.drawdown=0.10, which equals the 0.10 copy, so it cannot isolate the working read. AMD6 says 'decide() uses min(working, ceiling) everywhere', yet this read is pinned by no test.",
+     "evidence": "Scratch mutation run, ci profile: R-DDLATCH on `pytest tests/unit/risk/test_engine_limit_properties.py -k amd6`: '8 passed, 4 deselected'. The same mutant against 15 engine files (test_engine_budget_controls/feasibility/rules/final_controls/boundaries/mutation_guards/gates/budget_caps/book_caps/execution_caps/family_gates, test_kill_switch, test_verify_independence, test_families, test_mapped_economics): '559 passed' (baseline on the unmutated code: '559 passed'). Deterministic case: _bounded_case(WorkingLimits(drawdown=0.005, daily_loss=1), step 0.005, ceiling 0.1, request 0.005, loss 0.006). Unmutated it gives ('RISK.LIMIT_DRAWDOWN',); under the mutant it gives ('RISK.CALC_FAILURE',). A read-only probe of the proposed oracle over 400 random draws from the same domain gave 0 mismatches on unmutated code and 98/400 mismatches under R-DDLATCH.",
+     "fix": "Add an independent rejection oracle and run it on EVERY answer in test_amd6_every_approval_obeys_min_of_working_guard_step_and_ceiling and in the clamp test: `codes = set(answer.verdict.reason_codes); day = Fraction(loss) >= min(Fraction(working.daily_loss), Fraction(limits.daily_loss_fraction)); dd = Fraction(loss) >= min(Fraction(working.drawdown), Fraction(limits.max_drawdown_fraction)); assert RiskCode.CALC_FAILURE not in codes; assert (RiskCode.LIMIT_DAILY_LOSS in codes) == day; assert (RiskCode.LIMIT_DRAWDOWN in codes) == dd` (approval implies neither). Also add a parametrized exact-code test, e.g. test_amd6_a_working_loss_limit_below_its_copy_refuses_with_its_own_code: [dd] working(drawdown=0.005, daily_loss=1), loss 0.006 -> reason_codes == (LIMIT_DRAWDOWN,); [day] working(daily_loss=0.005, drawdown=1), loss 0.006 -> (LIMIT_DAILY_LOSS,)."
+    },
+    {
+     "severity": "minor",
+     "file": "tests/unit/risk/test_engine_limit_properties.py",
+     "line": "238-253",
+     "problem": "Surviving mutant R-DDBRAKE: evaluate's drawdown brake ignores working.drawdown (risk_evaluate.py:2175, `limit=min(limits.max_drawdown_fraction, state.working.drawdown),` -> `limit=limits.max_drawdown_fraction,`). It survives the slice and the wider engine suite. The slice's fixture cannot reach it: _bounded_case marks NAV down from a day start that is also the peak, so drawdown == day loss. The 2% daily copy then latches before the 3% brake start (method.brake_drawdown_start=0.03), so no approval ever runs under the drawdown brake. Effect: legitimate entries during a drawdown would be refused with CALC_FAILURE; the ceiling is never breached.",
+     "evidence": "R-DDBRAKE: slice AMD6 tests '8 passed, 4 deselected'; 15-file engine set '559 passed'. The proposed oracle probe also gives 0/400 mismatches (unreachable). Deterministic case: _bounded_case(WorkingLimits(drawdown=0.06), 0.005, 0.1, 0.005, 0), then ledger hwm_nav = hwm_closed_nav = Rational.of(1/(1-0.05)) (drawdown 1/20, day loss 0). Unmutated: approved, quantity 0.009. Mutant: rejected, ('RISK.CALC_FAILURE',).",
+     "fix": "Add a liveness case with the peak separated from the day start: test_amd6_the_drawdown_brake_reads_the_working_drawdown, with peak 5% above NAV, day loss 0, working.drawdown 0.06 < 0.10 copy. Assert an approval that passes _assert_inside_the_lowest_bound, or more strongly assert the quantity equals the one computed with the brake factor 1-0.75*(0.02/0.03). Alternatively let a property draw the peak separately from the day loss."
+    },
+    {
+     "severity": "minor",
+     "file": "tests/unit/risk/test_engine_limit_properties.py",
+     "line": "315-335",
+     "problem": "Mutants R-DAYLATCH (risk_evaluate.py:1538-1540: the daily latch reads only limits.daily_loss_fraction) and R-DAYBRAKE (risk_evaluate.py:2180: `daily_limit=limits.daily_loss_fraction,`) survive all slice tests. Only the pre-existing test_engine_budget_controls.py kills them. Even with the oracle of finding 1, R-DAYBRAKE is hit only rarely, because its window is narrow: loss in [0.5*w, w) with w < 0.02 and loss < 0.01.",
+     "evidence": "Slice AMD6 tests: R-DAYLATCH '8 passed, 4 deselected', R-DAYBRAKE '8 passed, 4 deselected'. Engine set: R-DAYLATCH killed by test_state_loss_limit_rejects_at_equality_with_the_specific_reason[0-day-working] and [1-day-working]. R-DAYBRAKE killed by [-1-day-working]. Proposed oracle probe under R-DAYBRAKE: 1/400 mismatches (working.daily_loss 0.00558, loss 0.0054 -> CALC_FAILURE), so about a 25% catch chance at the default 100 examples.",
+     "fix": "With the oracle of finding 1, add a pinned @example to the property: working daily_loss=0.008 (others 1), step 0.005, ceiling 0.1, request 0.005, loss 0.005. That is inside the day-brake window for the working value but outside it for the 0.02 copy. Unmutated code must approve (no CALC_FAILURE); R-DAYBRAKE makes it CALC_FAILURE."
+    },
+    {
+     "severity": "minor",
+     "file": "tests/unit/risk/test_engine_limit_properties.py",
+     "line": "299-307",
+     "problem": "The oracle's RiskLimitSet M1 copy term (limits.max_risk_per_trade_fraction, 0.005) can never bind. Kelly comes from a cold start (state.kelly is empty and the limit set is never varied), so it is <= initial_risk_fraction 0.0025 < 0.005. For risk per trade, 'working above its ceiling' is therefore tested only against CeilingView (the fence), never against the core's own ceiling copy. Analytically (not run, to stay within the mutation budget): `per_trade_cap=state.working.risk_per_trade` in risk_evaluate.py:2200 survives this file, alone or together with verify dropping `_f(limits.max_risk_per_trade_fraction)` at risk_verify.py:1131. effective_risk_fraction takes min(request, kelly<=0.0025, per_trade_cap), so removing 0.005 changes nothing. The engineer's deviation 5 says so, but lines 303 and 306 read as if the M1 bound were exercised.",
+     "evidence": "entry_case values printed from the fixture: M1 0.005, initial_risk_fraction 0.0025, daily copy 0.02, drawdown copy 0.10, CeilingView RISK_PER_TRADE 0.1. In _risk_fraction (risk_evaluate.py ~2146-2160) an empty state.kelly gives kelly_start(terms), so the Kelly cap is <= 0.0025.",
+     "fix": "Add a case in which the core copy is the lowest bound. Give state a KellyBucket saved under a previous limit set with a cap above the current M1 copy, as test_engine_budget_controls._case does with make_limits({'risk.limits.initial_risk_fraction': saved_cap}). Or pass a limit set whose max_risk_per_trade_fraction is below that saved cap. Use working.risk_per_trade=1 and step/ceiling above M1, and assert an approval whose core loss <= M1 * equity, with the M1 bound strictly tighter than Kelly, step and ceiling. Then the drop-M1 mutant is killed in this file."
+    }
+   ]
+  }
+ ],
+ "fix": {
+  "status": "DONE",
+  "files_changed": [
+   "C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f/tests/unit/risk/test_engine_limit_properties.py"
+  ],
+  "tests_added": [
+   "tests/unit/risk/test_engine_limit_properties.py::test_amd6_an_entry_is_approved_inside_whichever_bound_is_lowest[m1-copy-lowest-with-working-above-it] (new parametrisation)",
+   "tests/unit/risk/test_engine_limit_properties.py::test_amd6_the_m1_copy_decides_the_size_under_a_kelly_bucket_saved_above_it (new)",
+   "tests/unit/risk/test_engine_limit_properties.py::test_amd6_a_working_loss_limit_below_its_copy_refuses_with_its_own_code[drawdown] and [day] (new, exact reason_codes)",
+   "tests/unit/risk/test_engine_limit_properties.py::test_amd6_each_brake_reads_its_working_limit[drawdown] and [day] (new: Fraction bound core_loss <= kelly/2*equity and quantity equal to the unbraked twin asking for half)",
+   "STRENGTHENED test_amd6_every_approval_obeys_min_of_working_guard_step_and_ceiling: new draws per_trade (M1 copy cut to 0.00015-0.0025, or the registry set), saved (Kelly bucket saved under the registry set, cap 0.00001-0.005, or a cold start) and prior (drawdown already present at the day start, 0-0.12). New independent latch oracle on EVERY answer: no CALC_FAILURE; LIMIT_DAILY_LOSS present iff loss >= min(working.daily_loss, copy); LIMIT_DRAWDOWN present iff 1-(1-loss)(1-prior) >= min(working.drawdown, copy). New pinned @examples: M1 copy lowest (working all 1, step .05, ceiling .1, request .01, copy .001, saved .005) and day brake (working daily .008, loss .005)",
+   "STRENGTHENED test_amd6_a_working_value_above_its_ceiling_changes_no_answer: same new draws, latch oracle on the answer, pinned M1-copy example (the clamp at the copy decides that size)"
+  ],
+  "windows_result": "All runs are on the final file (sha256 checked before the Linux runs) with PYTHONPATH=<worktree>\\src, `-m pytest -q -p no:cacheprovider tests/unit/risk/test_engine_limit_properties.py`. Results: dev profile 18 passed in 29.63s; HYPOTHESIS_PROFILE=ci 18 passed in 121.28s; HYPOTHESIS_PROFILE=gate 18 passed in 120.82s (the slowest test was the pre-existing test_p4 at 84.13s; the AMD6 properties took 11.91s and 9.02s); --hypothesis-seed=1 18 passed in 26.46s and --hypothesis-seed=2 18 passed in 33.31s (the seeds tests/unit/scaffold/test_hypothesis.py uses). I also ran both AMD6 properties at the thorough profile (10000 examples each) with `-o faulthandler_timeout=0`: 2 passed, 16 deselected in 355.47s. The first thorough attempt kept faulthandler on. Its first property passed, then the process died with \"Windows fatal exception: access violation\" while faulthandler was printing its 120 s stack dump: a crash of the dump timer itself, not a test assertion. Windows tests/architecture (-x) stops at test_process_boundaries (pywin32 \"not in the lock closure\"). That is the known environment failure, outside this slice.",
+  "linux_result": "Combined run: `C:/Python314/python.exe -I scripts/linux_gate.py pytest --leg B --label P4-07-AMD6 -- tests/unit/risk tests/architecture -q` (run-0003, x86_64, Python 3.14.8) gave failed 2, passed 4084, pytest-B 423.5 s, gate verdict RED with 3 findings: the step exit plus the two failures. The two failures are tests/unit/risk/test_owned_account_source.py::test_duplicate_and_historical_reads_do_not_reseed_renew_or_collect_clock (fingerprint 9c3a5afe) and tests/architecture/test_process_boundaries.py::test_every_import_respects_the_process_boundaries (fingerprint 035b2369, pywin32 modules in src/trader/admin/vault/windows.py). Both are outside this slice and match the fingerprints of last round's Linux run of the same set. No test of test_engine_limit_properties.py failed. Focused run: `linux_gate.py pytest --leg B --label P4-07-AMD6 -- tests/unit/risk/test_engine_limit_properties.py -v` (run-0004) gave 18 passed in 22.98s, GREEN P4-07-AMD6: pytest-B.",
+  "lint_types": "On tests/unit/risk/test_engine_limit_properties.py after the last edit: `ruff check` reported \"All checks passed!\"; `ruff format --check` reported \"1 file already formatted\"; `PYTHONPATH=<worktree>\\src mypy --strict` reported \"Success: no issues found in 1 source file\". The phase still has exactly three property files: test_engine_gate_properties.py, test_engine_limit_properties.py and test_risk_math_properties.py.",
+  "deviations_from_plan": "1) _bounded_case and the two AMD6 properties now take 8 arguments, above ruff's limit of 7. I used the house idiom of test_risk_math_properties.py:360 and family_support.py:117: `# noqa: PLR0913` with keyword-only parameters, plus a module constant _AT_PEAK instead of a D(0) default (B008). 2) _assert_inside_the_lowest_bound no longer takes `loss`. Its latch inequalities only ran on approvals, so they moved into a new oracle, _assert_the_latches_read_the_lowest_limit, which now runs on every answer, rejections included. 3) For the day brake (finding 4) I added the pinned @example the reviewer asked for. I also turned the proposed drawdown-brake test into one parametrized test, test_amd6_each_brake_reads_its_working_limit[drawdown, day], because a mutant that makes evaluate and verify both brake on the copy survives the @example alone. 4) The M1 copy is drawn only in [0.00015, 0.0025]: 0.0025 is the registry's initial fraction, and staying below it keeps most saved Kelly caps above the copy. The saved bucket is made the way test_engine_budget_controls._case makes one: kelly_start under a previous valid registry set, with initial = saved. No new functions in strategies.py, no settings decorators (the file keeps its default profile), and nothing outside this file was edited.",
+  "open_issues": "Finding-by-finding verdict (each checked against the code):\nF1 (major) REAL. A cold start's Kelly cap is kelly_start = min(initial 0.0025, M1 0.005) (risk_sizing.py:357-360, verify 1123), and state.kelly was always empty. So min(working, M1) at risk_evaluate.py:2200 and risk_verify.py:1128-1133 never decided a size in the old file. FIXED: the M1-copy and saved-Kelly draws, the m1-copy parametrisation, a pinned example in both properties, and test_amd6_the_m1_copy_decides_the_size_under_a_kelly_bucket_saved_above_it (the cut copy approves less than the registry copy). Mutants (a) and (b) are now KILLED.\nF2 (major) REAL. FIXED with the latch oracle on every answer and the exact-code test. R-DDLATCH is KILLED.\nF3 (minor) REAL. In the old fixture the peak equalled the day start, so drawdown equalled the day loss. FIXED: `prior` sets hwm_nav = hwm_closed_nav = 1/(1-prior), the idiom of test_engine_budget_controls.py:314, plus the brake test. R-DDBRAKE is KILLED.\nF4 (minor) REAL. FIXED with the pinned @example and the [day] cases. R-DAYLATCH and R-DAYBRAKE are KILLED.\nF5 (minor) is the same defect as F1, fixed by the same changes.\n\nCorrected coverage statement. Last round's \"M1 copy is the lowest bound 20-32 times\" counted cases where the copy was the numerically smallest bound, not cases where it decided the size. Under the old generators it never decided one. New measurement with the final generators (a read-only Hypothesis probe; \"decides\" means that re-evaluating with that bound loosened changes the approved quantity):\n- 500 draws: 237 approved. The M1 copy decided in 38 of them, 25 of which had both working and the saved Kelly cap above the copy. Working decided 21, guard step 28, ceiling 22. Day latch 102, drawdown latch 134.\n- 100 draws: 50 approved. The M1 copy decided 18 (14 with both above), ceiling 7, guard step 4, working 0.\n- The brake windows were never reached by random draws in either sample. They are covered deterministically by test_amd6_each_brake_reads_its_working_limit and by the pinned day-brake example.\n\nMutation runs: scratch copies of src under scratchpad/p4-07-fix, ci profile, `-k amd6`. All 22 KILLED and none SURVIVED (killing tests are in the mutations field).\n\nWorkspace check: git status --porcelain shows no change to src beyond the other slices' files. Every mutation site in risk_evaluate.py, risk_verify.py and risk_ceilings.py is intact, each original string present once. risk_ceilings, risk_sizing, risk_state and risk_book equal HEAD. Three backups in .cache/claude-85437152/mutbak differ from the current files: inputs.py (all six copies), memory_store.py and risk_reservations.py. Their diffs are the deliberate multi-line edits of P4-03 (canary_other_venues) and P4-01 (_raised and the EXPIRED tombstone), not one-line mutations, so nothing was restored. reservations.py matches its backup.\n\nNot mine, for the lead: transient untracked tmp* directories (names change between checks) and pytest-of-NSDAA/ in the worktree root, created by other test runs. The worktree's .cache/linux-gate/P4-07-AMD6 now holds run-0003 and run-0004.",
+  "mutations": [
+   {
+    "id": "R-M1a",
+    "edit": "evaluate's per-trade cap reads only the working value",
+    "path": "src/trader_domain/risk_evaluate.py",
+    "old": "per_trade_cap=min(limits.max_risk_per_trade_fraction, state.working.risk_per_trade),",
+    "new": "per_trade_cap=state.working.risk_per_trade,",
+    "tests": [
+     "KILLED: test_amd6_every_approval_obeys_min_of_working_guard_step_and_ceiling",
+     "test_amd6_a_working_value_above_its_ceiling_changes_no_answer",
+     "test_amd6_an_entry_is_approved_inside_whichever_bound_is_lowest[m1-copy-lowest-with-working-above-it]",
+     "test_amd6_the_m1_copy_decides_the_size_under_a_kelly_bucket_saved_above_it"
+    ]
+   },
+   {
+    "id": "R-M1b",
+    "edit": "R-M1a plus verify drops the M1 copy from its cap min",
+    "path": "src/trader_domain/risk_evaluate.py + src/trader_domain/risk_verify.py",
+    "old": "per_trade_cap=min(limits.max_risk_per_trade_fraction, state.working.risk_per_trade), | _f(limits.max_risk_per_trade_fraction),\\n_f(state.working.risk_per_trade),",
+    "new": "per_trade_cap=state.working.risk_per_trade, | _f(state.working.risk_per_trade),",
+    "tests": [
+     "KILLED: the same 4 tests as R-M1a"
+    ]
+   },
+   {
+    "id": "R-DDLATCH",
+    "edit": "evaluate's drawdown latch ignores working.drawdown",
+    "path": "src/trader_domain/risk_evaluate.py",
+    "old": "Fraction(min(limits.max_drawdown_fraction, state.working.drawdown))",
+    "new": "Fraction(limits.max_drawdown_fraction)",
+    "tests": [
+     "KILLED: test_amd6_every_approval_obeys_min_of_working_guard_step_and_ceiling",
+     "test_amd6_a_working_value_above_its_ceiling_changes_no_answer",
+     "test_amd6_a_working_loss_limit_below_its_copy_refuses_with_its_own_code[drawdown]"
+    ]
+   },
+   {
+    "id": "R-DDBRAKE",
+    "edit": "evaluate's drawdown brake ignores working.drawdown",
+    "path": "src/trader_domain/risk_evaluate.py",
+    "old": "limit=min(limits.max_drawdown_fraction, state.working.drawdown),",
+    "new": "limit=limits.max_drawdown_fraction,",
+    "tests": [
+     "KILLED: test_amd6_a_working_value_above_its_ceiling_changes_no_answer",
+     "test_amd6_the_drawdown_brake_reads_the_working_drawdown (now test_amd6_each_brake_reads_its_working_limit[drawdown])"
+    ]
+   },
+   {
+    "id": "R-DAYLATCH",
+    "edit": "evaluate's daily latch reads only the copy",
+    "path": "src/trader_domain/risk_evaluate.py",
+    "old": "Fraction(min(limits.daily_loss_fraction, state.working.daily_loss))",
+    "new": "Fraction(limits.daily_loss_fraction)",
+    "tests": [
+     "KILLED: test_amd6_every_approval_obeys_min_of_working_guard_step_and_ceiling",
+     "test_amd6_a_working_value_above_its_ceiling_changes_no_answer",
+     "test_amd6_a_working_loss_limit_below_its_copy_refuses_with_its_own_code[day]"
+    ]
+   },
+   {
+    "id": "R-DAYBRAKE",
+    "edit": "evaluate's day brake reads only the copy",
+    "path": "src/trader_domain/risk_evaluate.py",
+    "old": "daily_limit=min(limits.daily_loss_fraction, state.working.daily_loss),",
+    "new": "daily_limit=limits.daily_loss_fraction,",
+    "tests": [
+     "KILLED: test_amd6_every_approval_obeys_min_of_working_guard_step_and_ceiling (pinned day-brake example; run before the [day] brake case was added)"
+    ]
+   },
+   {
+    "id": "R-DDBRAKE-both",
+    "edit": "evaluate's drawdown brake and latch plus verify's dd_limit read only the copy",
+    "path": "src/trader_domain/risk_evaluate.py + src/trader_domain/risk_verify.py",
+    "old": "limit=min(...drawdown), Fraction(min(...drawdown)), dd_limit = min(_f(limits.max_drawdown_fraction), _f(state.working.drawdown))",
+    "new": "the copy only in all three",
+    "tests": [
+     "KILLED: every_approval",
+     "a_working_value_above_its_ceiling",
+     "a_working_loss_limit_below_its_copy[drawdown]",
+     "drawdown brake test"
+    ]
+   },
+   {
+    "id": "R-DAYBRAKE-both",
+    "edit": "evaluate's day brake and latch plus verify's daily_limit read only the copy",
+    "path": "src/trader_domain/risk_evaluate.py + src/trader_domain/risk_verify.py",
+    "old": "daily_limit=min(...), Fraction(min(...daily_loss)), daily_limit = min(_f(limits.daily_loss_fraction), _f(state.working.daily_loss))",
+    "new": "the copy only in all three",
+    "tests": [
+     "KILLED: every_approval",
+     "a_working_value_above_its_ceiling",
+     "a_working_loss_limit_below_its_copy[day]",
+     "test_amd6_each_brake_reads_its_working_limit[day]"
+    ]
+   },
+   {
+    "id": "R-DDBRAKE-both-brakes-only",
+    "edit": "both drawdown brakes read only the copy, latches untouched",
+    "path": "src/trader_domain/risk_evaluate.py + src/trader_domain/risk_verify.py",
+    "old": "limit=min(limits.max_drawdown_fraction, state.working.drawdown), | (depth - start) / (dd_limit - start)",
+    "new": "limit=limits.max_drawdown_fraction, | (depth - start) / (_f(limits.max_drawdown_fraction) - start)",
+    "tests": [
+     "KILLED: test_amd6_each_brake_reads_its_working_limit[drawdown]"
+    ]
+   },
+   {
+    "id": "R-DAYBRAKE-both-brakes-only",
+    "edit": "both day brakes read only the copy, latches untouched",
+    "path": "src/trader_domain/risk_evaluate.py + src/trader_domain/risk_verify.py",
+    "old": "daily_limit=min(limits.daily_loss_fraction, state.working.daily_loss), | if day_loss >= _f(method.brake_day_trigger_share) * daily_limit",
+    "new": "daily_limit=limits.daily_loss_fraction, | if day_loss >= _f(method.brake_day_trigger_share) * _f(limits.daily_loss_fraction)",
+    "tests": [
+     "KILLED: test_amd6_each_brake_reads_its_working_limit[day]"
+    ]
+   },
+   {
+    "id": "MA",
+    "edit": "both sides drop working.risk_per_trade",
+    "path": "risk_evaluate.py + risk_verify.py",
+    "old": "per_trade_cap=min(...); _f(state.working.risk_per_trade),",
+    "new": "per_trade_cap=limits.max_risk_per_trade_fraction; (line removed)",
+    "tests": [
+     "KILLED: every_approval",
+     "an_entry_is_approved_inside_whichever_bound_is_lowest[working-lowest]"
+    ]
+   },
+   {
+    "id": "MB",
+    "edit": "evaluate drops working.risk_per_trade",
+    "path": "risk_evaluate.py",
+    "old": "per_trade_cap=min(...)",
+    "new": "per_trade_cap=limits.max_risk_per_trade_fraction,",
+    "tests": [
+     "KILLED: every_approval",
+     "a_working_value_above_its_ceiling",
+     "[working-lowest]"
+    ]
+   },
+   {
+    "id": "MB2",
+    "edit": "evaluate uses max instead of min",
+    "path": "risk_evaluate.py",
+    "old": "per_trade_cap=min(",
+    "new": "per_trade_cap=max(",
+    "tests": [
+     "KILLED: 5 tests incl. [m1-copy-lowest-with-working-above-it] and m1_copy_decides"
+    ]
+   },
+   {
+    "id": "MC",
+    "edit": "daily latch min->max",
+    "path": "risk_evaluate.py",
+    "old": "min(limits.daily_loss_fraction, state.working.daily_loss)",
+    "new": "max(...)",
+    "tests": [
+     "KILLED: every_approval",
+     "a_working_value_above_its_ceiling",
+     "a_working_loss_limit_below_its_copy[day]"
+    ]
+   },
+   {
+    "id": "MC2",
+    "edit": "daily latch reads working only",
+    "path": "risk_evaluate.py",
+    "old": "min(limits.daily_loss_fraction, state.working.daily_loss)",
+    "new": "state.working.daily_loss",
+    "tests": [
+     "KILLED: every_approval",
+     "a_working_value_above_its_ceiling"
+    ]
+   },
+   {
+    "id": "MD",
+    "edit": "both sides daily latch drop working",
+    "path": "risk_evaluate.py + risk_verify.py",
+    "old": "min(...daily_loss) | daily_limit = min(...)",
+    "new": "copy only",
+    "tests": [
+     "KILLED: every_approval",
+     "a_working_value_above_its_ceiling",
+     "a_working_loss_limit_below_its_copy[day]"
+    ]
+   },
+   {
+    "id": "ME",
+    "edit": "both sides drawdown latch drop working",
+    "path": "risk_evaluate.py + risk_verify.py",
+    "old": "Fraction(min(...drawdown)) | dd_limit = min(...)",
+    "new": "copy only",
+    "tests": [
+     "KILLED: every_approval",
+     "a_working_value_above_its_ceiling",
+     "a_working_loss_limit_below_its_copy[drawdown]"
+    ]
+   },
+   {
+    "id": "ME2",
+    "edit": "drawdown latch min->max",
+    "path": "risk_evaluate.py",
+    "old": "Fraction(min(limits.max_drawdown_fraction, state.working.drawdown))",
+    "new": "Fraction(max(...))",
+    "tests": [
+     "KILLED: 3 failed, 11 passed"
+    ]
+   },
+   {
+    "id": "MF",
+    "edit": "both sides drop the guard step from the fence",
+    "path": "risk_ceilings.py + risk_verify.py",
+    "old": "fractions = [Fraction(case.ceiling_fraction), Fraction(case.guard_step_fraction)] | r = min(r, _f(facts.steps.risk_per_trade))",
+    "new": "fractions = [Fraction(case.ceiling_fraction)] | r = r",
+    "tests": [
+     "KILLED: every_approval",
+     "the_fence_refuses...[guard-step]"
+    ]
+   },
+   {
+    "id": "MF2",
+    "edit": "fence drops the guard step (evaluate side)",
+    "path": "risk_ceilings.py",
+    "old": "fractions = [Fraction(case.ceiling_fraction), Fraction(case.guard_step_fraction)]",
+    "new": "fractions = [Fraction(case.ceiling_fraction)]",
+    "tests": [
+     "KILLED: every_approval",
+     "a_working_value_above_its_ceiling",
+     "the_fence_refuses...[guard-step]"
+    ]
+   },
+   {
+    "id": "MG",
+    "edit": "both sides replace the ceiling with the guard step",
+    "path": "risk_evaluate.py + risk_verify.py",
+    "old": "ceiling_fraction=value, | r = _f(r_value)",
+    "new": "ceiling_fraction=self.facts.steps.risk_per_trade, | r = _f(facts.steps.risk_per_trade)",
+    "tests": [
+     "KILLED: every_approval",
+     "the_fence_refuses...[ceiling]"
+    ]
+   },
+   {
+    "id": "MG2",
+    "edit": "evaluate replaces the ceiling with the guard step",
+    "path": "risk_evaluate.py",
+    "old": "ceiling_fraction=value,",
+    "new": "ceiling_fraction=self.facts.steps.risk_per_trade,",
+    "tests": [
+     "KILLED: every_approval",
+     "a_working_value_above_its_ceiling",
+     "the_fence_refuses...[ceiling]"
+    ]
+   }
+  ],
+  "findings_resolution": "All five findings were real, and all are fixed in tests/unit/risk/test_engine_limit_properties.py only.\n- F1 and F5 (M1 copy never binding): the cases now draw a cut M1 copy and a Kelly bucket saved above it. Added the [m1-copy-lowest-with-working-above-it] liveness case, a test proving the copy decides the size, and pinned examples in both properties. Mutants (a) and (b) are killed.\n- F2 (R-DDLATCH): an independent latch oracle now runs on every answer, and a new exact-code test covers each latch. Killed.\n- F3 (R-DDBRAKE): the peak can now sit above the day start (drawn prior), and a deterministic brake test checks the size exactly. Killed.\n- F4 (R-DAYLATCH and R-DAYBRAKE): the pinned day-brake example, the [day] latch and brake cases, and both-sides brake mutants. All killed.\nOverall: 22 mutants run, 22 killed, 0 survivors. No source file was mutated or left changed by this work.",
+  "needs_other_files": "None. Every change is inside tests/unit/risk/test_engine_limit_properties.py. No change to strategies.py or to any src file was needed."
+ }
+}

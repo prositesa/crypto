@@ -1,0 +1,680 @@
+{
+ "slice": "P4-02",
+ "key": "C3-virtual-book",
+ "impl": {
+  "status": "PARTIAL",
+  "files_changed": [
+   "C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f/src/trader_domain/virtual_account.py",
+   "C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f/src/trader/risk/virtual_account.py",
+   "C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f/src/trader/risk/paper_guard.py",
+   "C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f/tests/unit/risk/test_virtual_account.py",
+   "C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f/tests/unit/risk/test_paper_guard_source.py",
+   "C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f/tests/unit/ctl/test_native_guard_policy_binding.py",
+   "C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f/tests/unit/ctl/test_virtual_account_wiring.py",
+   "C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f/tests/unit/ctl/virtual_account_support.py"
+  ],
+  "tests_added": [
+   "tests/unit/risk/test_virtual_account.py::test_empty_static_book_projections_are_the_genesis_graph_and_hashes[PAPER|SIMULATION]",
+   "tests/unit/risk/test_virtual_account.py::test_a_read_is_stamped_at_its_own_time_and_never_before_genesis",
+   "tests/unit/risk/test_virtual_account.py::test_facts_name_their_ledger_revision_and_leave_undispatched_reserves_to_r9",
+   "tests/unit/risk/test_virtual_account.py::test_a_dispatched_reservation_has_no_phase4_projection_until_it_ends",
+   "tests/unit/risk/test_virtual_account.py::test_the_paper_account_reads_only_its_own_exact_ledger[3 params]",
+   "tests/unit/risk/test_virtual_account.py::test_static_usd_m_row_appears_in_account_guard_facts_and_book_exposures",
+   "tests/unit/risk/test_virtual_account.py::test_static_coin_m_row_buys_its_coin_pool_from_the_one_scalar",
+   "tests/unit/risk/test_virtual_account.py::test_one_scalar_funds_a_mixed_static_book_exactly",
+   "tests/unit/risk/test_virtual_account.py::test_static_rows_refuse_unsound_declarations[13 params]",
+   "tests/unit/risk/test_virtual_account.py::test_the_static_book_is_one_funded_exact_tuple[5 params]",
+   "tests/unit/risk/test_virtual_account.py::test_a_funded_book_at_its_exact_limit_is_accepted",
+   "tests/unit/risk/test_virtual_account.py::test_static_rows_detach_and_never_coerce_their_account_row",
+   "tests/unit/risk/test_virtual_account.py::test_static_projection_is_exact_under_hostile_decimal_context",
+   "tests/unit/risk/test_virtual_account.py::test_owned_account_is_stamped_by_the_owned_corrected_clock_with_its_static_book",
+   "tests/unit/risk/test_virtual_account.py::test_unusable_owned_clock_makes_the_account_unavailable[invalidated|expired|stepped-back]",
+   "tests/unit/risk/test_virtual_account.py::test_the_account_reader_refuses_raw_identities",
+   "tests/unit/risk/test_paper_guard_source.py::test_derivation_over_the_genesis_root_is_the_activation_snapshot",
+   "tests/unit/risk/test_paper_guard_source.py::test_derivation_follows_the_root_ledger_and_refuses_an_unprojectable_one",
+   "tests/unit/risk/test_paper_guard_source.py::test_current_guard_time_comes_only_from_the_original_supported_clock",
+   "tests/unit/risk/test_paper_guard_source.py::test_generic_pending_genesis_public_dto_and_hash_never_register_guard_authority (extended: snapshot()/facts() refuse unregistered owner)",
+   "tests/unit/ctl/test_native_guard_policy_binding.py::test_a_commit_keeps_the_guard_active_and_its_facts_follow_the_new_root[PAPER|SIMULATION] (replaces the :445 FINANCIAL_PREDECESSOR_CHANGED test)",
+   "tests/unit/ctl/test_native_guard_policy_binding.py::test_facts_not_derived_from_the_current_root_are_refused[previous-root|foreign-static|other-time] (replaces the :476 old-anchor test)",
+   "tests/unit/ctl/test_native_guard_policy_binding.py::test_a_reducing_audit_leaves_the_derived_facts_and_their_binding_unchanged",
+   "tests/unit/ctl/test_native_guard_policy_binding.py::test_sequential_simulation_commits_all_bind_on_facts_of_each_new_root[2|5]",
+   "tests/unit/ctl/test_native_guard_policy_binding.py::test_current_facts_need_a_usable_owned_clock_and_active_configuration[invalidated|config-closed]",
+   "tests/unit/ctl/test_native_guard_policy_binding.py::test_donated_derivation_is_never_called_by_commit_or_current_reads[6 names x late False|True]",
+   "tests/unit/ctl/test_native_guard_policy_binding.py::test_real_control_sibling_keeps_original_guard_financial_positive (decision moved before the sibling publication)",
+   "tests/unit/ctl/test_virtual_account_wiring.py::test_native_registered_default_is_one_scalar_one_bundle_and_actual_clock (account read now asserted as genesis restamped at the owned clock)"
+  ],
+  "windows_result": "Command: cd worktree && PYTHONPATH=<worktree>\\src C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe -m pytest -q -p no:cacheprovider <paths>.\n- tests/unit/risk/test_virtual_account.py tests/unit/risk/test_paper_guard_source.py (final code): 101 passed. With tests/architecture/test_venue_static.py added: 179 passed, 1 failed (test_a_binance_scoped_mapping...[market_render_observe.py-_REST_HOST], Windows fcntl import, file untouched).\n- tests/unit/risk (whole dir, before the final VEN-1 refactor of the L0 module): 3317 passed, 2 failed: test_owned_account_source.py::test_duplicate_and_historical_reads_do_not_reseed_renew_or_collect_clock (out-of-slice, needs change, see needs_other_files) and test_r11_context_v2.py::test_fresh_child_executes_stored_only_context_with_private_bytecode_and_code_proof (Windows pycache_prefix environment, unrelated).\n- tests/architecture (final code): 649 passed, 2 failed (test_process_boundaries pywin32/fcntl and venue_static _REST_HOST; both Windows-environment, files untouched).\n- tests/unit/ctl native files cannot be collected on Windows (ModuleNotFoundError: fcntl), so they were run on Linux only.\n- Mutation pre-check on a scratch copy of src (not the shared tree; control run on the unmutated copy: 101 passed): C3-M2, M3, M4, M5, M6, M7, M9, M10 all KILLED by their OS-common tests. C3-M1 and C3-M8 are Linux-only and were not run.",
+  "linux_result": "Baseline before any edit: linux_gate.py pytest --leg B -- the 8 affected ctl files + tests/unit/risk/test_owned_account_source.py test_virtual_account.py test_paper_guard_source.py -q: 484 passed, GREEN (1304.9 s).\nFinal run (x86_64, Python 3.14.8): C:/Python314/python.exe -I scripts/linux_gate.py pytest --leg B -- tests/unit/ctl/test_native_guard_policy_binding.py tests/unit/ctl/test_virtual_account_wiring.py tests/unit/ctl/test_paper_guard_wiring.py tests/unit/ctl/test_stage_a_wiring.py tests/unit/ctl/test_paper_fee_wiring.py tests/unit/ctl/test_native_risk_policy_binding.py tests/unit/ctl/test_native_risk_config_source.py tests/unit/ctl/test_paper_config_wiring.py tests/architecture tests/unit/risk -q -> 4494 passed, 7 failed (1558.9 s), RED adhoc. Every test in the slice's own files passed (test_native_guard_policy_binding, test_virtual_account_wiring, test_virtual_account, test_paper_guard_source, test_venue_static). The 7 failures: test_architecture/test_process_boundaries.py::test_every_import_respects_the_process_boundaries (pywintypes in vault/windows.py; listed in scripts/linux_ledger.json, untouched) and 6 out-of-slice tests that assert the pre-R11 behaviour the plan removes: test_paper_guard_wiring.py::test_actual_native_guard_keeps_distinct_caps_steps_config_and_account_time[PAPER] and [SIMULATION] (:238, facts differ only in as_of_ns), ::test_current_financial_and_config_changes_fail_closed_without_erasing_history (:442 expects FINANCIAL_PREDECESSOR_CHANGED), ::test_actual_market_only_publication_after_activation_keeps_guard_current (:874/888 facts() inside the no-clock block), test_stage_a_wiring.py::test_native_stage_a_collects_candidate_and_genuine_retained_reservation_keys (:470 CALC_FAILURE: activation-time guard facts older than 3 s against the now fresh account time), test_owned_account_source.py::test_duplicate_and_historical_reads_do_not_reseed_renew_or_collect_clock (:363 account() with the clock forbidden).",
+  "lint_types": "On all 8 touched files: ruff check -> All checks passed; ruff format --check -> 8 files already formatted; mypy --strict (PYTHONPATH=worktree src) -> Success: no issues found in 8 source files.",
+  "deviations_from_plan": "1) paper_account_of(genesis, static_positions, ledger, now_utc_ns): a 4th time argument. L0 rejects paper guard facts older than max_guard_age_ns (risk_evaluate.py:1305, 2034-2037; risk_verify.py:1780), so facts must carry the read time; the commit re-derives at the context's own facts.as_of_ns and reads no clock.\n2) Live reservations are NOT turned into pending_entries. R9 already subtracts its own undispatched reservations from every guard figure and skips dispatched ones (risk_evaluate.py:2210-2216, reserved_new_positions/reserved_gap). The accepted L0 contract says the same (risk_ceilings.py:610 'own undispatched reservations stay in R9'). Counting them in the paper facts as well would charge each one twice: PAPER would admit about half of what LIVE admits. A PaperPendingEntry also needs inputs a ReservationView does not have (leverage, see F-R7-2; contract multiplier; mark; funding). So: facts_seq = ledger.revision ties the facts to their ledger. A dispatched reservation is refused, which makes the guard unavailable; blocks_new_increases already requires that answer. The planned test 'open count includes the new pending entry and gap headroom shrinks' is replaced by: facts_seq tracks the ledger, open_count and gap stay unchanged (no double count), the decision's R9 reservations carry the k-1 earlier reservations, and every commit binds.\n3) The offline CeilingView constants (paper_guard.py:364-388) were NOT moved to the risk.limits.* keys, because the move is not pure. The key defaults are working values: 0.005, 0.02, 0.10 drawdown, leverage 5, 6 open positions (keys.py:1325, 1557, 1562, 1519, 1419). The ceilings are 0.10, 0.20, 0.25, 50 and 10. No key exists for total loss 0.40, fast loss 0.10 or drawdown rest 86400. exec.entry.max_slippage_bps.* is P5. Moving them would change limit values and the ceiling hash. test_paper_guard_wiring.py:142-145 also pins these as distinct caps.\n4) Static book design (the plan names only the field): VirtualStaticPosition = exact HeldPosition (Binance, ISOLATED, positive margin, stop on the loss side) + COIN-M contract face + margin USD price + two declared funding rates. The optional COIN-M coin pool is bought from the one starting scalar, so E_v and the day/reference/NAV basis stay the scalar. Paper rows are uncovered (whole posted margin + 2 f_v N, no X credit). The static book is kept by the fixed owners (VirtualAccount config, PaperGuardOwner._static_positions), not in the genesis or receipt, so an empty book keeps the genesis bytes and hashes. The native ctl builder has no static-book input yet.\n5) New public PaperGuardOwner.snapshot() -> (GuardFacts, GuardOrigin). A context needs both, and the origin hash changes with every read. facts() delegates to it.\n6) PaperGuardUnavailableReason.FINANCIAL_PREDECESSOR_CHANGED is kept (append-only name) but is no longer produced. The view stays ACTIVE across commits. A failed derivation, or an unusable clock, raises PaperGuardUnavailable from snapshot()/facts() and gives InvalidCommit at commit.\n7) The sequential test uses 2 and then 5 DISTINCT instruments in one shared financial epoch. A second ENTER on a key that has a live reservation is POSITION_CONFLICT (risk_evaluate.py:1568-1574), and the memory store's cash rule needs every hold from one financial projection. The 'activation facts' donor variant was dropped because those facts can be more than 3 s stale before commit. 'previous-root' (the activation's own derivation, at the decision time) covers the same case.\n8) To pass VEN-1 (tests/architecture/test_venue_static.py), the L0 module has no two-way ContractVenue branch. It uses require_binance_segment plus quantity_unit_of(...) is QuantityUnit.CONTRACT_INVERSE.",
+  "open_issues": "Not done / blocked by file ownership:\n(a) 6 out-of-slice tests assert the pre-R11 behaviour and fail on Linux (see needs_other_files). Until they are changed, the focused Linux run of tests/unit/risk is not green (test_owned_account_source) and neither is the ctl set.\n(b) Gate P4-R11-C3 was not run; that is the lead's job.\n(c) Mutations C3-M1 and C3-M8 (paper_guard commit/snapshot) need the Linux ctl tests. They were drafted but not run, because mutate.py edits the shared tree. Their killing tests pass unmutated on Linux.\n(d) docs/HANDOFF.md must record why the test_native_guard_policy_binding.py:445 assertion was replaced. Plan text: 'facts not derived from the current root are refused' keeps its anti-forgery purpose; facts are re-derived per root.\n(e) An untracked folder C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f/pytest-of-NSDAA/ appeared during the session. Its origin is unclear and it was left in place.\n(f) The C4/C5 engineers should read facts through PaperGuardOwner.snapshot() rather than facts() alone.",
+  "needs_other_files": "Exact changes needed in files this slice does not own:\n1) tests/unit/ctl/test_paper_guard_wiring.py\n - :237-238 (test_actual_native_guard_keeps_distinct_caps_steps_config_and_account_time): replace `assert owner.facts() == facts` with `read = owner.facts(); assert read.as_of_ns >= facts.as_of_ns; assert replace(read, as_of_ns=facts.as_of_ns) == facts` (from dataclasses import replace). These are the facts of the same flat ledger, re-derived at the owned clock read.\n - :430-446 (test_current_financial_and_config_changes_fail_closed_without_erasing_history): after prior._publish_actual_reducing_audit(repository), assert availability ACTIVE, reason None and activation == original; a financial commit no longer closes the source. Drop or move the owner.facts() call out of _no_new_loader_or_clock_reads, because a current read now reads the owned clock. Keep the config-close part (UNAVAILABLE/CONFIG_CLOSED, facts() raises before any clock read).\n - :874-888 (test_actual_market_only_publication_after_activation_keeps_guard_current): move owner.facts() out of the no-clock block and assert `replace(owner.facts(), as_of_ns=original.activation.payload.facts.as_of_ns) == original.activation.payload.facts`.\n2) tests/unit/ctl/test_stage_a_wiring.py :398-480: build the policy from `facts, origin = guard_owner.snapshot()` (guard=facts, guard_origin=origin) and compute now from max(account.as_of_utc_ns, original_t, facts.as_of_ns), rounded up to ms. The activation-time facts are older than facts_max_age_ms against the now fresh account time, which gives L0 CALC_FAILURE at :470. At :480 replace the equality with `later = world.runtime.account.account(...); assert later is not None and later.as_of_utc_ns >= account.as_of_utc_ns and later.model_copy(update={'as_of_utc_ns': account.as_of_utc_ns}) == account`.\n3) tests/unit/risk/test_owned_account_source.py :351-366: account() is a current owned-clock read (D3), so it cannot run with world.clock.forbid=True. Keep the initialize()/capture() duplicate assertions under forbid. Then set world.clock.forbid=False and assert world.owner.account(RiskBook.PAPER, VenueId.BINANCE) is None: after the 3-day advance the samples have expired, and there is no fallback to the genesis time. The SIMULATION and OKX None assertions are unchanged, since they return before any clock read.\n4) Advisory, not failing: tests/unit/ctl/test_native_risk_policy_binding.py _bound_case (:106-163) now pairs the fresh account time with activation-time guard facts. That holds only within facts_max_age_ms (3 s) of genesis. Switching it to runtime.guard.snapshot() removes the timing coupling.\n5) docs/HANDOFF.md (lead): note the replaced :445 assertion and deviations 2-4.\n6) src/trader/admin/ctl/virtual_account.py: no change was needed. P4-21 (R12 --book) will need a static-book input to build_virtual_account_runtime, whose signature is pinned by tests/unit/ctl/test_virtual_account_wiring.py:241-247.",
+  "mutations": [
+   {
+    "id": "C3-M1",
+    "edit": "commit binds the activation facts again instead of facts re-derived from the replaced root (one-shot guard)",
+    "path": "src/trader/risk/paper_guard.py",
+    "old": "            or encode(facts) != encode(owned_facts)\n",
+    "new": "            or encode(facts) != encode(payload.facts)\n",
+    "tests": [
+     "tests/unit/ctl/test_native_guard_policy_binding.py::test_sequential_simulation_commits_all_bind_on_facts_of_each_new_root",
+     "tests/unit/ctl/test_native_guard_policy_binding.py::test_facts_not_derived_from_the_current_root_are_refused"
+    ]
+   },
+   {
+    "id": "C3-M2",
+    "edit": "paper facts ignore the ledger revision (facts of another root would match)",
+    "path": "src/trader_domain/virtual_account.py",
+    "old": "    return _paper_account(book, capital, rows, ledger.revision, now)\n",
+    "new": "    return _paper_account(book, capital, rows, 0, now)\n",
+    "tests": [
+     "tests/unit/risk/test_virtual_account.py::test_facts_name_their_ledger_revision_and_leave_undispatched_reserves_to_r9",
+     "tests/unit/risk/test_paper_guard_source.py::test_derivation_follows_the_root_ledger_and_refuses_an_unprojectable_one",
+     "tests/unit/ctl/test_native_guard_policy_binding.py::test_facts_not_derived_from_the_current_root_are_refused"
+    ]
+   },
+   {
+    "id": "C3-M3",
+    "edit": "a dispatched reservation is silently dropped from the paper account instead of refused",
+    "path": "src/trader_domain/virtual_account.py",
+    "old": "    if any(view.dispatched for view in reservation_views(ledger).views):\n",
+    "new": "    if False and any(view.dispatched for view in reservation_views(ledger).views):\n",
+    "tests": [
+     "tests/unit/risk/test_virtual_account.py::test_a_dispatched_reservation_has_no_phase4_projection_until_it_ends",
+     "tests/unit/risk/test_paper_guard_source.py::test_derivation_follows_the_root_ledger_and_refuses_an_unprojectable_one"
+    ]
+   },
+   {
+    "id": "C3-M4",
+    "edit": "account() keeps the genesis creation time (the stale ephemeral account D3 fixes)",
+    "path": "src/trader/risk/virtual_account.py",
+    "old": "        return virtual_account_state(genesis, self._config.static_positions, now)\n",
+    "new": "        return virtual_account_state(genesis, self._config.static_positions, genesis.as_of_utc_ns)\n",
+    "tests": [
+     "tests/unit/risk/test_virtual_account.py::test_owned_account_is_stamped_by_the_owned_corrected_clock_with_its_static_book",
+     "tests/unit/ctl/test_native_guard_policy_binding.py::test_a_commit_keeps_the_guard_active_and_its_facts_follow_the_new_root"
+    ]
+   },
+   {
+    "id": "C3-M5",
+    "edit": "account() falls back to host time when the owned clock is unusable",
+    "path": "src/trader/risk/virtual_account.py",
+    "old": "            now = _owned_reading(base, self._clock)[3]\n",
+    "new": "            now = self._clock.now_utc_ns()\n",
+    "tests": [
+     "tests/unit/risk/test_virtual_account.py::test_unusable_owned_clock_makes_the_account_unavailable",
+     "tests/unit/risk/test_virtual_account.py::test_owned_account_is_stamped_by_the_owned_corrected_clock_with_its_static_book"
+    ]
+   },
+   {
+    "id": "C3-M6",
+    "edit": "account() drops the static book",
+    "path": "src/trader/risk/virtual_account.py",
+    "old": "        return virtual_account_state(genesis, self._config.static_positions, now)\n",
+    "new": "        return virtual_account_state(genesis, (), now)\n",
+    "tests": [
+     "tests/unit/risk/test_virtual_account.py::test_owned_account_is_stamped_by_the_owned_corrected_clock_with_its_static_book"
+    ]
+   },
+   {
+    "id": "C3-M7",
+    "edit": "the guard owner derives facts without its book's static positions",
+    "path": "src/trader/risk/paper_guard.py",
+    "old": "        ].static_positions()\n",
+    "new": "        ].static_positions()[:0]\n",
+    "tests": [
+     "tests/unit/risk/test_virtual_account.py::test_owned_account_is_stamped_by_the_owned_corrected_clock_with_its_static_book"
+    ]
+   },
+   {
+    "id": "C3-M8",
+    "edit": "snapshot() stamps facts with the activation time instead of the owned clock now",
+    "path": "src/trader/risk/paper_guard.py",
+    "old": "            _guard_now(root, binding.clock),\n",
+    "new": "            view.activation.payload.facts.as_of_ns,\n",
+    "tests": [
+     "tests/unit/ctl/test_native_guard_policy_binding.py::test_a_commit_keeps_the_guard_active_and_its_facts_follow_the_new_root",
+     "tests/unit/ctl/test_native_guard_policy_binding.py::test_current_facts_need_a_usable_owned_clock_and_active_configuration"
+    ]
+   },
+   {
+    "id": "C3-M9",
+    "edit": "the static book may post more than the starting equity",
+    "path": "src/trader_domain/virtual_account.py",
+    "old": "    if available < 0:\n",
+    "new": "    if False:\n",
+    "tests": [
+     "tests/unit/risk/test_virtual_account.py::test_the_static_book_is_one_funded_exact_tuple"
+    ]
+   },
+   {
+    "id": "C3-M10",
+    "edit": "a static row is granted whole-cover credit instead of the whole posted margin plus 2 f_v N",
+    "path": "src/trader_domain/virtual_account.py",
+    "old": "        whole_cover=False,\n",
+    "new": "        whole_cover=True,\n",
+    "tests": [
+     "tests/unit/risk/test_virtual_account.py::test_static_usd_m_row_appears_in_account_guard_facts_and_book_exposures",
+     "tests/unit/risk/test_virtual_account.py::test_static_coin_m_row_buys_its_coin_pool_from_the_one_scalar"
+    ]
+   }
+  ]
+ },
+ "reviews": [
+  {
+   "verdict": "CHANGES REQUIRED. P4-02 (C3) is not ready for its gate. The core of the slice follows the plan: the optional static book, virtual_account_state, paper_account_of, the D3 account read at the owned corrected clock (None when that clock is unusable), facts re-derived per root by the unchanged L0 paper_guard_snapshot, and a commit check against the root being replaced. CONFIG_CLOSED/CONFIG_UNAVAILABLE and the owner-value cutset (now including _static_positions) are kept. No change to risk_ceilings formulas, no GuardSource member, no host-time/uuid/random use, LIVE still refused, durable False. Two deviations are correct and only need an HF/plan-amendment record. (a) Undispatched reservations are not turned into pending_entries: the accepted L0 contract says so at risk_ceilings.py:610, and R9 already charges them at risk_evaluate.py:2210-2266 and 2734-2756. (b) The offline CeilingView constants were not moved: the keys.py defaults are 0.005/0.02/0.10/5/6 against ceilings of .10/.20/.25/50/10, so the move is not pure. The 4-argument paper_account_of and the new public snapshot() also need recording. All 9 mutation old-strings are unique in the final files. On Windows, test_virtual_account.py and test_paper_guard_source.py pass, and test_owned_account_source.py::test_duplicate_and_historical_reads_do_not_reseed_renew_or_collect_clock fails, which confirms the out-of-slice breakage. The untracked folder pytest-of-NSDAA/ in the worktree must be removed before any commit or gate.",
+   "findings": [
+    {
+     "severity": "major",
+     "file": "tests/unit/ctl/test_native_guard_policy_binding.py",
+     "line": "576-601, 811-833",
+     "problem": "The slice's goal, a book that keeps working after its first decision, is shown only for decisions that share ONE account read. D3 makes every account() read a new financial epoch, so a second same-book ENTRY decided on its own fresh read is refused at commit with SOURCE_CHANGED. The 2- and 5-commit tests avoid this by reading the account once (_epoch) and reusing that read and its time for every entry.",
+     "evidence": "virtual_account.py:254-260 stamps each read with the owned clock's current time. cash.py:160-171 puts raw inputs accounts (including as_of_utc_ns) into financial_projection. memory_store.py:1011-1012 rejects any new hold whose projection differs from an existing positive hold ('original financial epoch differs, including timestamps'). The _Epoch docstring at :577 ('the cash rule binds every hold to one account read'), the single account read at :595 and its reuse in _entry confirm the engineer worked around it. It is not listed in open_issues or needs_other_files, and RK-T06 (C7) will hit it.",
+     "fix": "STOP and report to the lead and the memory_store.py owner: decide how a non-durable virtual account's read time enters the cash epoch. One option is to compare the projection with accounts[*].as_of_utc_ns normalised for virtual books, or to bind holds to the ledger revision; otherwise C7 must be told to decide in one epoch. Add a test with two independent account reads per decision that documents the current refusal (xfail naming the owner) so the gap stays visible."
+    },
+    {
+     "severity": "major",
+     "file": "src/trader/risk/paper_guard.py",
+     "line": "1852-1883, 2068-2080",
+     "problem": "PaperGuardOwner does not implement the VirtualGuardSource protocol that slice C4 wrote for it in the same batch, and it cannot carry the copied sbox canary that the slice spec names ('canary copy or guard facts: PAPER (sbox unavailable)'). Derivation always uses the activation profile's canary and canary source. The commit check pins origin.canary_source and canary_other_venues to the profile values, so a PAPER context with a copied canary can never commit.",
+     "evidence": "inputs.py:150-171 declares VirtualGuardSource.guard_snapshot(canary, canary_other_venues) as 'task R11-C3', and inputs.py:337 calls virtual_guard.guard_snapshot(canary, scope). PaperGuardOwner only has snapshot() with no arguments (paper_guard.py:1852). _derive_facts passes profile.canary and canary_source=profile.canary_source (:1122-1129). The commit compares against these at :2079-2080. Passing the owner to select_guard raises AttributeError, not GuardUnavailable.",
+     "fix": "Lead to reconcile C3 and C4 before C5. Either add guard_snapshot(canary, canary_other_venues) to PaperGuardOwner, which derives with the copied canary (CanarySource.SBOX_LAST) or the profile default when None, while the commit re-derives from the context's checked origin canary fields; or change C4's protocol to the snapshot() shape and drop the canary copy explicitly with an HF note."
+    },
+    {
+     "severity": "major",
+     "file": "tests/unit/ctl/test_native_guard_policy_binding.py",
+     "line": "95-96 (and every _approved(runtime) caller, e.g. 783-806)",
+     "problem": "Since D3, the default _approved(runtime) case pairs a FRESH account time with ACTIVATION-time guard facts. These tests now pass only if less than facts_max_age_ms (3 s) of wall-clock time passes between guard activation and the decision. Before D3 the account time was the genesis time, so they did not depend on wall-clock time. test_a_reducing_audit_leaves_the_derived_facts... even runs a full reducing decision and commit inside that window.",
+     "evidence": "_approved uses _bound_case when case is None (:96). _bound_case (test_native_risk_policy_binding.py:114, 124-125) sets now = max(fresh account.as_of_utc_ns, activation guard_t). L0 requires 0 <= now - guard.as_of_ns <= max_guard_age_ns (risk_evaluate.py:2047). The engineer's own Linux run already hit this exact mechanism in test_stage_a_wiring.py:470 (CALC_FAILURE).",
+     "fix": "In this file, build the default case from _owner(runtime).snapshot() (or _derived(runtime, now) at a now computed from the fresh read), as _epoch already does. For the reducing-audit test, assert binding with facts re-derived at the fresh time, not the activation facts. Ask the owner of test_native_risk_policy_binding.py to switch _bound_case to runtime.guard.snapshot()."
+    },
+    {
+     "severity": "major",
+     "file": "tests/unit/risk/test_owned_account_source.py",
+     "line": "351-366 (plus test_paper_guard_wiring.py:237-238, 430-446, 874-888; test_stage_a_wiring.py:398-480)",
+     "problem": "The slice changes behaviour the plan requires (D3 clock read on account(); facts re-derived and read at the clock; no FINANCIAL_PREDECESSOR_CHANGED). That breaks 6 existing tests in files this slice does not own, so focused tests/unit/risk and the ctl set are RED and gate P4-R11-C3 cannot be green or ledger-exact.",
+     "evidence": "Reproduced on Windows: test_owned_account_source.py::test_duplicate_and_historical_reads_do_not_reseed_renew_or_collect_clock fails at :363. account() now calls _owned_reading (virtual_account.py:255) inside the clock-forbidden block, raising AssertionError 'historical observation must not collect a new clock'. The other 5 are Linux-only, reported by the engineer, and consistent with the code at paper_guard.py:1087-1104 and 1852-1883.",
+     "fix": "Before the gate, have the owners apply equal-strength replacements: the needs_other_files items 1-3, in the same commit. Record in HF why the :445 FINANCIAL_PREDECESSOR_CHANGED assertion and the old-anchor test were replaced."
+    },
+    {
+     "severity": "minor",
+     "file": "src/trader/risk/paper_guard.py",
+     "line": "2141-2142 (and 1121)",
+     "problem": "The static book never reaches the guard activation record, and the guard-owner derivation of a non-empty static book is untested. With static positions, _prepare publishes activation facts and a virtual_account_hash for the flat genesis account (open_count 0, full headroom), an account that never existed. Also, replacing `static` with `()` in _derive_facts survives every test: C3-M7 is killed only by a private-attribute equality (test_virtual_account.py:608), and the only owner-path tests use a runtime with an empty static book.",
+     "evidence": "_prepare calls _PAPER_GUARD_SNAPSHOT(virtual.receipt.genesis.paper_account, ...) at :2141-2142. No test calls PaperGuardOwner.snapshot() or _derive_facts with a non-empty owner static book; every _derive_facts call in tests passes () explicitly (test_paper_guard_source.py new tests). The foreign-static donor still differs from the runtime's empty book whether or not derivation uses `static`.",
+     "fix": "Derive the activation facts through _derive_facts(root, book, profile, self._static_positions, genesis.as_of_utc_ns). This gives identical bytes for an empty book, as test_empty_static_book_projections... shows. Add an OS-common test deriving facts from a pending_world(static=...) root through the owner's _static_positions (open_count 1, gap = margin + 2 f_v N). Add a mutation dropping `static` at :1121."
+    },
+    {
+     "severity": "minor",
+     "file": "src/trader_domain/virtual_account.py",
+     "line": "224-229",
+     "problem": "A COIN-M static row's margin coin is not tied to its contract. A BTCUSD_PERP row posting ETH is accepted. L0 K_p then subtracts the BTC liquidation price from the ETH pool's USD price and clamps the result to 0, which understates coin-collateral risk in the guard facts.",
+     "evidence": "The inverse branch only rejects margin_asset in STABLE_USD_ASSETS (:226). risk_ceilings.py:815-835 _coin_pool_k computes max(0, pool.usd_price - min(stops)) using the positions in that pool_id, with stops being the inverse long's liquidation price (:838-842).",
+     "fix": "Require the inverse symbol's coin to equal margin_asset (Binance COIN-M symbols are <COIN>USD_<PERP|date>). Add a 'coin-m-foreign-margin' case to _UNSOUND_ROWS."
+    },
+    {
+     "severity": "minor",
+     "file": "tests/unit/ctl/test_native_guard_policy_binding.py",
+     "line": "783-797",
+     "problem": "An existing assertion was deleted without replacement. The old test asserted that the reducing audit leaves every RiskState object identical (`actual is original` over states). The rewritten test drops it, though the property still holds (the close unit has state_updates == ()), and the R11 derivation now relies on states being irrelevant to the facts.",
+     "evidence": "HEAD version (test_a_new_verified_positive_cannot_reuse_the_old_financial_anchor) had `assert all(actual is original for actual, original in zip(after...states, before...states, strict=True))`. The new test keeps the ledger and cash_holds checks only. The deleted ledger.revision equality is covered by ReservationLedger dataclass equality, so only the states identity is lost.",
+     "fix": "Restore the states identity assertion in test_a_reducing_audit_leaves_the_derived_facts_and_their_binding_unchanged."
+    },
+    {
+     "severity": "minor",
+     "file": "tests/unit/ctl/test_native_guard_policy_binding.py",
+     "line": "811-833",
+     "problem": "The plan test 'open count includes the new pending entry and gap headroom shrinks' was replaced (deviation 2, justified by L0). But no assertion observes that R9 actually charges the k-1 earlier reservations. The test checks only that facts are unchanged and that len(inputs.reservations) == index, so a regression dropping reservations from R9's open-count or gap terms in this path would pass.",
+     "evidence": ":823-826 assert open_count == 0, headroom_gap unchanged and the reservation count. No assertion is made on the verdict's reserved terms or on a cap refusal.",
+     "fix": "Add one check that the reservations bind. For example, with max_open_positions equal to count, the next distinct ENTER is refused with the open-count code; or assert that the k-th approval's quantity or reserved gap reflects the earlier reservations. Record the plan amendment for deviation 2 in HF."
+    }
+   ]
+  },
+  {
+   "verdict": "CHANGES REQUESTED (test strength). Most of the spec is covered: the account read is stamped by the owned clock, an expired, invalidated or 1 s stepped-back clock gives None, an empty static book keeps the genesis graph and hashes, facts_seq follows the ledger revision, a dispatched reservation is refused, 2 and then 5 SIMULATION commits bind, and facts from another root (previous root, foreign static book, other time) are refused. The engineer's drafted mutants C3-M2..M6, M9 and M10 are killed by behavioural tests. C3-M1 and C3-M8 are Linux-only; reading the code, their listed ctl tests would kill them. C3-M7 is killed ONLY by a private-attribute equality (test_virtual_account.py:608, confirmed empirically), and the matching call-site mutants survive. I ran 6 empirical mutations on Windows (backup in .cache/claude-85437152/mutbak, PYTHONDONTWRITEBYTECODE=1). 5 SURVIVED: X-before, X-usdtmargin, X-pred, X-sstar, X-long. 1 was killed weakly: C3-M7. After each run the file was restored and checked byte-identical by sha256: src/trader_domain/virtual_account.py 52fc7f43a31bb917..., src/trader/risk/virtual_account.py d139c2eb6aa651e0..., src/trader/risk/paper_guard.py 7036eadaf2eae47b.... test_virtual_account.py plus test_paper_guard_source.py give 101 passed after restore. All drafted 'old' strings are exact and unique (C3-M4 and C3-M6 share one old string, which is fine when applied one at a time). The plan lists none of the six R11 mutations (P4:1155-1160) for C3, so new entries C3-M11..M18 are proposed below; their killing tests do not exist yet. Two deviations check out. Deviation 2 matches the code: risk_ceilings.py:610 says own undispatched reservations stay in R9, and risk_evaluate.py:2226-2228 charges every undispatched reservation itself. Deviation 3 matches the code: the paper_guard.py ceiling constants (.10/.20/.25/86400/.40/50/10) are not the risk.limits.* working defaults, so the move is not pure. Acceptance is still open: the gate P4-R11-C3 has not run, and the Linux ctl run is RED because of 6 out-of-slice tests that assert pre-R11 behaviour (the engineer's needs_other_files).",
+   "findings": [
+    {
+     "severity": "major",
+     "file": "src/trader/risk/paper_guard.py",
+     "line": "1875, 2069 (also 1756)",
+     "problem": "Nothing tests whether the guard owner's facts (snapshot and commit) carry the static book. C3-M7 is killed only by a private-attribute equality, and a mutant that passes () at the derivation call sites survives everywhere. A book with static positions could publish guard facts with its open rows left out (open_count 0, gap and at-risk understated), and every test would still pass.",
+     "evidence": "Empirical C3-M7 run (`].static_positions()` -> `].static_positions()[:0]`): the only failure is test_virtual_account.py:608 `assert guard_owner._static_positions == owner.static_positions()`, a private attribute. No ctl runtime carries a static book: native_risk._runtime(book, rows) has no static input, and grep finds `static` in tests/unit/ctl only in the _derived() helper and the 'foreign-static' donor. That donor covers one direction only: facts WITH a static row are refused when the runtime has none. So `self._static_positions,` -> `(),` at :1875 (snapshot) together with the same change at :2069 (commit) survives every test, and so does the converse direction.",
+     "fix": "Add a Linux ctl test, test_native_guard_policy_binding.py::test_static_book_guard_facts_carry_the_static_rows_and_bind. Build a runtime whose VirtualAccountConfig has one USD-M static row (a support helper may construct it as pending_world does, without changing build_virtual_account_runtime). Assert owner.snapshot() == _derived(runtime, t, static=rows) and snapshot()[0].open_count == 1. Assert that a commit on _derived(runtime, now, static=()) is refused by _refused and that one on static=rows binds. Mutations: {id:'C3-M11', edit:'snapshot derives facts without the static book', path:'src/trader/risk/paper_guard.py', old:'            self._static_positions,\\n', new:'            (),\\n', tests:['tests/unit/ctl/test_native_guard_policy_binding.py::test_static_book_guard_facts_carry_the_static_rows_and_bind']} and {id:'C3-M12', edit:'commit re-derives without the static book', path:'src/trader/risk/paper_guard.py', old:'            root, self._book, payload.profile, self._static_positions, facts.as_of_ns\\n', new:'            root, self._book, payload.profile, (), facts.as_of_ns\\n', tests:[same]}. Keep C3-M7 in the list, but name this behavioural test as its killer instead of the private-attribute assertion."
+    },
+    {
+     "severity": "major",
+     "file": "src/trader/risk/virtual_account.py",
+     "line": "258",
+     "problem": "The branch where an unusable clock returns None because the corrected time falls before genesis is untested. If `if now < genesis.as_of_utc_ns: return None` is deleted, account() raises ValueError instead of returning None, which breaks the D3 contract 'unusable clock -> None (unknown; entries close)'. No test catches it.",
+     "evidence": "Empirical mutant X-before (delete the two lines at :258-259): test_virtual_account.py plus test_paper_guard_source.py exit 0, mutant SURVIVED. A scratch probe with pending_world() and initialize() showed why: after clock.step_utc_ns(-1), _owned_reading projects to created-1. After step_utc_ns(-1_000_000) it projects to created-1ms. Only step_utc_ns(-SECOND), the value the 'stepped-back' param uses, fails earlier with 'no stable original corrected observation'. So the existing param never reaches this branch.",
+     "fix": "Add a param to test_unusable_owned_clock_makes_the_account_unavailable, e.g. 'stepped-back-within-tolerance': world.clock.step_utc_ns(-MS) right after initialize(). Assert owner.account(PAPER, BINANCE) is None, that it does not raise, and that the root is unchanged. Mutation {id:'C3-M13', edit:'a corrected read before genesis raises instead of being unavailable', path:'src/trader/risk/virtual_account.py', old:'        if now < genesis.as_of_utc_ns:\\n            return None\\n', new:'', tests:['tests/unit/risk/test_virtual_account.py::test_unusable_owned_clock_makes_the_account_unavailable']}."
+    },
+    {
+     "severity": "major",
+     "file": "src/trader_domain/virtual_account.py",
+     "line": "377",
+     "problem": "No test asserts the USDT pool's margin_balance when a COIN-M row buys its coin pool. A mutant that leaves margin_balance at the full scalar survives. That overstates E_mark (risk_book.equity_marked sums margin_balance, which feeds the NAV and drawdown ledgers) by the whole coin purchase, and leaves an account whose margin exceeds its wallet.",
+     "evidence": "Empirical mutant X-usdtmargin (`margin_balance=pools.wallet,\\n                available_balance=pools.available,` -> `margin_balance=capital,...`): exit 0, SURVIVED. test_static_coin_m_row_buys_its_coin_pool_from_the_one_scalar asserts usdt.wallet_balance == available_balance == 9,250 but never margin_balance. test_static_usd_m_row checks margin only in the USD-M case, where wallet == capital and hides the change. The mixed-book test checks only wallet and available. risk_book.py:486-487 _marked_amount returns pool.margin_balance.",
+     "fix": "In test_static_coin_m_row_buys_its_coin_pool_from_the_one_scalar (and the mixed-book test) assert Fraction(usdt.margin_balance) == 10_000 - 750. Better still, add an independent E_v oracle: equity_marked(book_inputs(..., accounts=(account,)), RiskScope.of_venue(BINANCE), terms).value equals CAPITAL when the coin index equals the declared 60,000. Mutation {id:'C3-M14', edit:'USDT pool margin keeps the scalar after buying the coin pool', path:'src/trader_domain/virtual_account.py', old:'                margin_balance=pools.wallet,\\n                available_balance=pools.available,\\n', new:'                margin_balance=capital,\\n                available_balance=pools.available,\\n', tests:['tests/unit/risk/test_virtual_account.py::test_static_coin_m_row_buys_its_coin_pool_from_the_one_scalar']}."
+    },
+    {
+     "severity": "minor",
+     "file": "src/trader_domain/virtual_account.py",
+     "line": "413",
+     "problem": "Whether the static row's predicted funding rate reaches the guard is untested. L0 reserves max(0, s*predicted, s*last). The fixture uses predicted 0.0001 < last 0.0002, so dropping or swapping the predicted rate understates f_next for any row whose predicted rate exceeds its last rate.",
+     "evidence": "Empirical mutant X-pred (`predicted_rate=row.predicted_funding_rate,` -> `predicted_rate=row.last_funding_rate,`): exit 0, SURVIVED. risk_ceilings.py:806-808 _next_funding takes the max of the two signed rates.",
+     "fix": "Add a USD-M row with predicted_funding_rate=D('0.0003') and last_funding_rate=D('0.0002'), plus a SHORT row with a negative predicted rate. Assert venue.positions[0].f_next_usd and headroom_total_usd against the independent Fraction oracle notional*0.0003. Mutation {id:'C3-M15', edit:'static row predicted funding rate dropped', path:'src/trader_domain/virtual_account.py', old:'        predicted_rate=row.predicted_funding_rate,\\n', new:'        predicted_rate=row.last_funding_rate,\\n', tests:['tests/unit/risk/test_virtual_account.py::test_static_row_funding_reserve_takes_the_larger_signed_rate']}."
+    },
+    {
+     "severity": "minor",
+     "file": "src/trader_domain/virtual_account.py",
+     "line": "220, 216",
+     "problem": "No valid SHORT static row is ever constructed, and the margin <= 0 refusal is never exercised. A mutant that treats every row as long survives: valid shorts get refused, and a short's stop on the profit side is never shown to be refused. The `margin <= 0` clause is the only guard against an ISOLATED row with zero or negative margin, because HeldPosition.isolated_wallet accepts any Number. A negative margin would raise available_balance above the scalar in virtual_account_state.",
+     "evidence": "Empirical mutant X-long (`long = held.direction is PositionDirection.LONG` -> `long = True`): exit 0, SURVIVED. _UNSOUND_ROWS has 13 attacks, all on long rows. Their isolated_wallet values are 1241.4, 0.0125, 10001, 1e-24 and CAPITAL, never <= 0. Dropping `or margin <= 0` was reasoned, not run: no test reaches that clause.",
+     "fix": "Add test_a_short_static_row_is_accepted_and_its_profit_side_stop_refused: a SHORT USD-M row with stop above entry is accepted and appears in the account and facts (side SHORT), and the same row with stop below entry raises. Add 'isolated-zero' and 'isolated-negative' to _UNSOUND_ROWS (_usd_row(isolated_wallet=D(0)) and D(-1)). Mutations {id:'C3-M16', path:'src/trader_domain/virtual_account.py', old:'        long = held.direction is PositionDirection.LONG\\n', new:'        long = True\\n', tests:['tests/unit/risk/test_virtual_account.py::test_a_short_static_row_is_accepted_and_its_profit_side_stop_refused']} and {id:'C3-M17', path:'src/trader_domain/virtual_account.py', old:'        if held.margin_type is not MarginType.ISOLATED or margin is None or margin <= 0:\\n', new:'        if held.margin_type is not MarginType.ISOLATED or margin is None:\\n', tests:['tests/unit/risk/test_virtual_account.py::test_static_rows_refuse_unsound_declarations']}."
+    },
+    {
+     "severity": "minor",
+     "file": "src/trader_domain/virtual_account.py",
+     "line": "410",
+     "problem": "The published PositionFact.s_star of a static row (its declared stop) is never asserted, so a wrong stop in the guard facts goes unnoticed.",
+     "evidence": "Empirical mutant X-sstar (`s_star=cast(\"Decimal\", held.stop_price),` -> `s_star=held.entry_price,`): exit 0, SURVIVED. For uncovered rows L0 recomputes x_pos from margin and fee (risk_ceilings.py:872-876), so the numeric oracles cannot see s_star. It is copied straight into PositionFact (risk_ceilings.py:894).",
+     "fix": "In test_static_usd_m_row_appears_in_account_guard_facts_and_book_exposures assert venue.positions[0].s_star == make_position().stop_price and venue.positions[0].whole_cover is False. Mutation {id:'C3-M18', path:'src/trader_domain/virtual_account.py', old:'        s_star=cast(\"Decimal\", held.stop_price),\\n', new:'        s_star=held.entry_price,\\n', tests:['tests/unit/risk/test_virtual_account.py::test_static_usd_m_row_appears_in_account_guard_facts_and_book_exposures']}."
+    },
+    {
+     "severity": "minor",
+     "file": "src/trader_domain/virtual_account.py",
+     "line": "494-502",
+     "problem": "No test checks that the two new public projections refuse a forged or LIVE genesis. The spec requires that LIVE stays refused. Today that rests only on _genesis_scalars calling _book() and on its exact-type check, and no test passes anything but a genuine genesis.",
+     "evidence": "Every call in test_virtual_account.py passes the output of build_flat_virtual_genesis. Changing `return _book(book), _capital(capital), _time(created)` to `return book, capital, created` would not be caught (reasoned, not run). VirtualGenesis is a plain frozen dataclass, so dataclasses.replace(genesis, book=RiskBook.LIVE) builds a forged genesis without error.",
+     "fix": "Add test_projections_refuse_a_forged_or_live_genesis, parametrized over replace(genesis, book=RiskBook.LIVE), replace(genesis, starting_equity_usd=D(-1)), and a dict or other non-VirtualGenesis object. Each must make virtual_account_state(...) and paper_account_of(...) raise TypeError or ValueError."
+    },
+    {
+     "severity": "minor",
+     "file": "tests/unit/risk/test_virtual_account.py",
+     "line": "425-454; tests/unit/ctl/test_native_guard_policy_binding.py:831",
+     "problem": "Two spec items are only half covered. Slice P4-02 includes the optional COIN-M coin pool in 'the static book appears', but book_exposures is asserted only for the USD-M row. The PAPER form of the canary note 'guard facts: PAPER (sbox unavailable)' (P4:1766) is never asserted; only the SIMULATION form is.",
+     "evidence": "The only book_exposures call is in the USD-M test, and it expects a single row, BTC_USD_M. grep for 'sbox unavailable' finds only the SIMULATION assertion in the sequential test.",
+     "fix": "In test_static_coin_m_row_buys_its_coin_pool_from_the_one_scalar (or the mixed-book test) assert that book_exposures yields a POSITION row for (COIN_M segment, 'BTCUSD_PERP', LONG). In test_a_commit_keeps_the_guard_active_and_its_facts_follow_the_new_root[PAPER|SIMULATION], or in a PAPER variant of the sequential test, assert f'guard facts: {book.value} (sbox unavailable)' in the verdict gate notes and that the canary is inactive."
+    },
+    {
+     "severity": "minor",
+     "file": "tests/unit/ctl/test_native_guard_policy_binding.py",
+     "line": "818-826",
+     "problem": "The plan's required test, 'after each commit the open count includes the new pending entry and the gap headroom shrinks', was replaced by the opposite assertion: open_count stays 0 and headroom is unchanged. The plan's public signature paper_account_of(genesis, static, ledger) also gained a 4th time argument. The code supports both deviations, but they change plan text and a public name, and they are not recorded.",
+     "evidence": "risk_ceilings.py:610 says PaperPendingEntry is 'A dispatched virtual pending entry; own undispatched reservations stay in R9'. risk_evaluate.py:2226-2228 skips dispatched rows and charges every undispatched reservation in R9's own reserved terms, so counting them again in the paper facts would charge them twice. The replacement test pins this: open_count == flat.open_count == 0, the R9 reservation count equals index, and every commit binds.",
+     "fix": "No code change is needed for tests. The lead should record deviation 2 (no double count; pending_entries only for dispatched entries in P5/P13), the 4th now_utc_ns argument (max_guard_age), and the replaced :445 assertion in docs/HANDOFF.md, and in readme-answers if the user must ratify the plan change, before gate P4-R11-C3."
+    }
+   ]
+  }
+ ],
+ "fix": {
+  "status": "PARTIAL",
+  "files_changed": [
+   "src/trader/risk/paper_guard.py",
+   "src/trader_domain/virtual_account.py",
+   "src/trader/risk/virtual_account.py (earlier round; unchanged this round, sha256 d139c2eb... = reviewer backup X-before, i.e. restored)",
+   "tests/unit/ctl/test_native_guard_policy_binding.py",
+   "tests/unit/risk/test_virtual_account.py",
+   "tests/unit/risk/test_paper_guard_source.py",
+   "tests/unit/ctl/test_virtual_account_wiring.py (earlier round)",
+   "tests/unit/ctl/virtual_account_support.py (earlier round)"
+  ],
+  "tests_added": [
+   "tests/unit/ctl/test_native_guard_policy_binding.py::test_a_second_entry_on_its_own_fresh_read_is_refused_by_the_one_cash_epoch (F1 pin; passes now, asserts CashBudgetRejected SOURCE_CHANGED 'original financial epoch differs')",
+   "tests/unit/ctl/test_native_guard_policy_binding.py::test_paper_selects_and_binds_the_copied_safe_box_canary (F2: isinstance VirtualGuardSource, select_guard end-to-end with copied canary and without, PAPER commit binds a copied canary, CIJ-named context refused)",
+   "tests/unit/ctl/test_native_guard_policy_binding.py::test_simulation_takes_no_safe_box_canary (F2)",
+   "tests/unit/ctl/test_native_guard_policy_binding.py::test_static_book_guard_facts_carry_the_static_rows_and_bind (F5/F9: activation, snapshot and commit all carry the static row; facts without it are refused)",
+   "tests/unit/ctl/test_native_guard_policy_binding.py helpers _current_case and _bound (F3: facts read before the account read, no wall-clock window since activation; compact failure instead of an OOM repr)",
+   "strengthened: test_sequential_simulation_commits_all_bind_on_facts_of_each_new_root (F8: LIMIT_OPEN_POSITIONS utilization used == index+1), test_a_reducing_audit_leaves_the_derived_facts_and_their_binding_unchanged (F7 states identity restored; F3 activation facts checked by pure derivation), test_a_commit_keeps_the_guard_active_and_its_facts_follow_the_new_root[PAPER|SIMULATION] (F16 note), test_real_finalized_original_guard_publishes_exact_financial_positive and test_valid_math_cannot_donate_a_different_guard_operand (F3 current facts)",
+   "tests/unit/risk/test_virtual_account.py::test_static_row_funding_reserve_takes_the_larger_signed_rate (F12)",
+   "tests/unit/risk/test_virtual_account.py::test_a_short_static_row_is_accepted_and_its_profit_side_stop_refused (F13)",
+   "tests/unit/risk/test_virtual_account.py::test_projections_refuse_a_forged_or_live_genesis[7 params] (F15)",
+   "tests/unit/risk/test_virtual_account.py::test_static_rows_refuse_unsound_declarations[isolated-zero|isolated-negative|coin-m-foreign-margin] (F13, F6)",
+   "tests/unit/risk/test_virtual_account.py::test_unusable_owned_clock_makes_the_account_unavailable[stepped-back-within-tolerance] (F10)",
+   "strengthened: test_static_coin_m_row_buys_its_coin_pool_from_the_one_scalar (F11 margin + equity_marked E_v oracle == CAPITAL, F16 COIN-M book_exposures row), test_one_scalar_funds_a_mixed_static_book_exactly (F11, delivery symbol accepted), test_static_usd_m_row_appears_in_account_guard_facts_and_book_exposures (F14 s_star, whole_cover)",
+   "tests/unit/risk/test_paper_guard_source.py::test_the_owner_static_book_reaches_the_derived_facts (F5 OS-common: open_count 1, gap = margin + 2 f_v N)",
+   "tests/unit/risk/test_paper_guard_source.py::test_a_copied_canary_reaches_paper_facts_and_its_origin_exactly[4 params] (F2)",
+   "tests/unit/risk/test_paper_guard_source.py::test_a_copied_canary_is_an_exact_venue_map_with_its_exact_scope[5 params] (F2)",
+   "tests/unit/risk/test_paper_guard_source.py::test_only_paper_copies_the_safe_box_canary[SIMULATION|BACKTEST|LIVE] (F2)",
+   "tests/unit/risk/test_paper_guard_source.py::test_a_declared_canary_source_other_than_the_safe_box_is_refused (F2)"
+  ],
+  "windows_result": "All runs from C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f with PYTHONPATH=<worktree>\\src, using C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe -m pytest -q -p no:cacheprovider.\n(1) Slice files, final code: tests/unit/risk/test_virtual_account.py tests/unit/risk/test_paper_guard_source.py -> 128 passed in 1.97s.\n(2) tests/unit/risk tests/architecture -> 4 failed, 4109 passed in 823.19s. The 4 failures:\n- test_owned_account_source.py::test_duplicate_and_historical_reads_do_not_reseed_renew_or_collect_clock: finding F4. That file belongs to another owner; the change it needs is listed under needs_other_files.\n- test_r11_context_v2.py::test_fresh_child_executes_stored_only_context_with_private_bytecode_and_code_proof: Windows pycache_prefix. It passes on Linux.\n- architecture test_process_boundaries: fcntl does not import on Windows.\n- architecture test_venue_static[market_render_observe.py-_REST_HOST]: Windows only. It passes on Linux.\nThe tests/unit/ctl files cannot be imported on Windows (fcntl). They run on Linux only.",
+  "linux_result": "Final run on the final code: cd <worktree> && C:/Python314/python.exe -I scripts/linux_gate.py pytest --leg B -- tests/unit/ctl/test_native_guard_policy_binding.py tests/unit/ctl/test_virtual_account_wiring.py tests/unit/risk tests/architecture -q. Result: x86_64 Python 3.14.8, pytest-B exit 1 in 1003.4 s, outcomes {\"failed\": 2, \"passed\": 4230}, verdict 'RED adhoc'. Both failures are outside my slice:\n(a) tests/unit/risk/test_owned_account_source.py::test_duplicate_and_historical_reads_do_not_reseed_renew_or_collect_clock: finding F4, another owner, change given in needs_other_files.\n(b) tests/architecture/test_process_boundaries.py::test_every_import_respects_the_process_boundaries: pywintypes/win32cred/win32crypt in src/trader/admin/vault/windows.py. scripts/linux_ledger.json lists this node (lines 133 and 141) as a known failure.\nEvery test in my files passed, including test_virtual_account.py and test_paper_guard_source.py, which are under tests/unit/risk.\nEarlier runs: a first focused run gave 2 failed, 245 passed. The two failures were wrong assumptions in my new canary tests: paper facts always have live_on False, and an active canary with no SI28 policy blocks every venue. Both were fixed. A middle broad run, made before the _bound helper was added, gave 2 failed, 4230 passed, with the same 2 foreign failures.",
+  "lint_types": "On the 8 slice files (src/trader_domain/virtual_account.py, src/trader/risk/virtual_account.py, src/trader/risk/paper_guard.py, tests/unit/risk/test_virtual_account.py, tests/unit/risk/test_paper_guard_source.py, tests/unit/ctl/test_native_guard_policy_binding.py, tests/unit/ctl/test_virtual_account_wiring.py, tests/unit/ctl/virtual_account_support.py), run from the worktree with PYTHONPATH=<worktree>\\src:\n- ruff check: 'All checks passed!'\n- ruff format --check: '8 files already formatted'\n- mypy --strict: 'Success: no issues found in 8 source files'\nThese were re-run after the last test edit. Only test_native_guard_policy_binding.py changed after that, and ruff and mypy were re-run on it: clean.",
+  "deviations_from_plan": "1. Offline CeilingView values: not moved to the risk.limits.* keys. The slice allows the move only if the values are identical, and they differ:\n   - RISK_PER_TRADE ceiling .10 vs max_risk_per_trade_fraction default 0.005\n   - LEVERAGE 50 vs max_leverage 5\n   - OPEN_POSITIONS 10 vs max_open_positions 6\n   - DAILY_LOSS .20 vs daily_loss_fraction 0.02\n   The constants at paper_guard.py near 364-388 are unchanged.\n2. The C4 protocol is now implemented. PaperGuardOwner.guard_snapshot(canary, canary_other_venues) is a VirtualGuardSource. snapshot() is the same as guard_snapshot(None, None), and facts() returns snapshot()[0].\n   - The commit cannot read the safe box. It re-derives every account fact from the root it replaces, using the canary blocks the context's facts carry and the scope and source its origin declares, and binds only an exact match.\n   - Only PAPER takes a copied canary, recorded as SBOX_LAST. A CIJ source is refused, and so is a scope given without a canary.\n   - A declared canary can only tighten. The loosest one, an inactive canary, allows exactly what 'sbox unavailable' allows.\n3. The activation facts are now derived by _derive_facts at the genesis time, over the genesis root's ledger and the owner's static book. For an empty static book the bytes are identical: every existing activation test passes.\n4. COIN-M static rows must post their own coin. The check requires the symbol to start with '<margin_asset>USD_' (Binance COIN-M naming). It refuses inconsistent declarations; it is not used to classify the family.\n5. The static-book ctl test patches the ctl module's copy_virtual_account_config global (the original is reached through vars). No factory signature changes. _original_native_functions does not cover this name.\n6. F1 is pinned as a passing test, not an xfail. An xfail would add an 'xfailed' outcome category to gate reports; the pinned test fails loudly once the cash epoch rule changes.\n7. Mutation table:\n   - C3-M1..M10 keep the ids and meanings of my earlier draft (.cache/... scratch mutations-c3.json). C3-M1's old text changed to 'or declared != encode(owned_facts)'.\n   - C3-M11..M18 use the reviewers' ids. The old strings for M11 and M12 were adapted to the multi-line call.\n   - C3-M19..M31 are new.\n8. Deviations from earlier rounds remain. They need an HF record by the lead (F17), listed in open_issues.",
+  "open_issues": "1. F1, a real gap and a STOP item for the lead and the memory_store.py owner.\n   - The cash rule binds every positive hold to ONE financial epoch, including timestamps. This is memory_store.py around line 1011, with the projection built in cash.py:160-171 from accounts, markets, fees, brackets, book_terms and release.\n   - D3 makes every account read a new epoch, and fresh market data does too. So a second ENTRY decided on its own later read is refused with SOURCE_CHANGED while the first hold is positive. Before D3 the stale account was refused earlier, by VENUE sizing.\n   - The book therefore 'keeps working' only within one shared read. RK-T06 (C7) needs a decision. Options:\n     (a) re-derive retained holds under the new epoch, e.g. max(original, recomputed);\n     (b) ignore as_of fields for non-durable virtual books and compare values only (still refused whenever prices move);\n     (c) C7 decides every entry in one epoch.\n   - The gap is pinned by test_a_second_entry_on_its_own_fresh_read_is_refused_by_the_one_cash_epoch. Flip that test when the rule changes.\n2. F4: other owners' tests must change before gate P4-R11-C3 can be green and ledger-exact. See needs_other_files.\n3. F17, for the lead to record in docs/HANDOFF.md:\n   - Deviation 2: pending_entries are used only for dispatched entries (P5/P13), so undispatched reservations are not counted twice. They stay in R9, which this round's utilization test now proves.\n   - paper_account_of takes a 4th argument, now_utc_ns, for max_guard_age.\n   - The test_native_guard_policy_binding.py:445 FINANCIAL_PREDECESSOR_CHANGED assertion was replaced by test_facts_not_derived_from_the_current_root_are_refused (previous-root, foreign-static and other-time donors).\n   - The F1 gap.\n   - The commit's trust of the declared canary block (deviation 2 above).\n   Record in readme-answers too if the user must ratify the plan change.\n4. Integrity check:\n   - git status --porcelain shows only the expected modified and untracked files.\n   - My files contain none of the reviewer mutants (long = True, margin_balance=capital, predicted_rate=row.last_funding_rate, s_star=held.entry_price, static_positions()[:0]; 'if now < genesis.as_of_utc_ns' is present).\n   - src/trader/risk/virtual_account.py sha256 d139c2eb... equals mutbak/X-before (restored). The other mutbak copies (memory_store.py, risk_reservations.py, inputs.py.*) differ from the current files only by the other engineers' multi-line edits, not by one-line mutations. reservations.py equals its backup.\n   - Nothing was restored by me.\n5. Mutation verification:\n   - All 31 entries were checked to occur exactly once in the final files.\n   - All were verified KILLED on SCRATCH copies only, never the shared tree: Windows-runnable ones on a copy of src with PYTHONPATH pointed at it; ctl-only ones with linux_gate.py pytest --leg B from a scratch copy of the worktree.\n   - Linux-confirmed: C3-M1, M4, M7, M8, M11, M12, M21, M22, M23. C3-M24 also killed on Linux, under its draft id M25.\n   - Before the _bound helper, two mutants OOM-killed pytest (exit -9, max_rss 4.2 GB). Long-repr frame args of whole roots caused it; _bound now fails compactly.",
+  "needs_other_files": "1. tests/unit/risk/test_owned_account_source.py::test_duplicate_and_historical_reads_do_not_reseed_renew_or_collect_clock (:363), owner of that file.\n   - Under D3, account(PAPER, BINANCE) reads the owned clock, so it cannot stay inside world.clock.forbid=True.\n   - Keep the SIMULATION and OKX account() None checks inside the forbid; they return before any clock read.\n   - Replace the ':363 == original.genesis.account' line with: after 'world.clock.forbid = False', assert world.owner.account(RiskBook.PAPER, VenueId.BINANCE) is None. Three days later the only offset sample is past max_sample_age_s (900 s), so the read is unknown, never the genesis graph.\n   - Keep the final 'root is unchanged' assertion.\n2. tests/unit/ctl/test_paper_guard_wiring.py (owner):\n   a) :238 'assert owner.facts() == facts' becomes:\n      current = owner.facts()\n      assert current.as_of_ns >= facts.as_of_ns\n      assert current == dataclasses.replace(facts, as_of_ns=current.as_of_ns)\n   b) :430-446: after the reducing audit the guard stays ACTIVE with reason None, so FINANCIAL_PREDECESSOR_CHANGED no longer applies. Assert ACTIVE and reason None instead. Move 'with pytest.raises(PaperGuardUnavailable): owner.facts()' out of _no_new_loader_or_clock_reads: facts() now reads the owned clock, which is invalidated there, so it raises PaperGuardUnavailable. Then close the configuration and assert CONFIG_CLOSED as before.\n   c) :874-888: move 'owner.facts() == original.activation.payload.facts' out of the clock-forbid block and compare it with replace(original facts, as_of_ns=current.as_of_ns).\n3. tests/unit/ctl/test_stage_a_wiring.py:398-480 (owner):\n   - Read 'facts, origin = world.runtime.guard.snapshot()' BEFORE 'account = world.runtime.account.account(...)'.\n   - Compute now from max(account.as_of_utc_ns, original_t, facts.as_of_ns) and use guard=facts and guard_origin=origin. This removes the 3 s window since activation that caused the earlier CALC_FAILURE.\n   - The last assert becomes: later = account(...); later.as_of_utc_ns >= account.as_of_utc_ns and later.model_copy(update={'as_of_utc_ns': account.as_of_utc_ns}) == account.\n4. tests/unit/ctl/test_native_risk_policy_binding.py::_bound_case (:114-125, owner):\n   - Read 'facts, origin = runtime.guard.snapshot()' before the account read.\n   - Use them for policy.guard and policy.guard_origin, and include facts.as_of_ns in the max() for now, instead of guard_activation.payload.facts.\n   - My file already wraps _bound_case in _current_case, so it does not depend on this change.\n5. src/trader/risk/memory_store.py (cash epoch rule) and possibly src/trader/risk/cash.py: the F1 decision in open_issues. Lead plus owner; no change made by me.\n6. src/trader/risk/inputs.py (C4 owner), for information only: PaperGuardOwner now satisfies VirtualGuardSource. My ctl test imports select_guard and VirtualGuardSource and exercises them end to end (PAPER with a copied canary, note 'guard facts: PAPER'; without one, note 'guard facts: PAPER (sbox unavailable)'). A change to that API would need my test updated.",
+  "findings_resolution": "F1 (major, cash epoch): REAL. Reproduced in the new pin test: a second ENTRY on its own fresh _epoch read returns CashBudgetRejected reason 'SOURCE_CHANGED', detail 'original financial epoch differs...', root unchanged, request not recorded. Not fixable in my files (memory_store.py + cash.py); STOP item with options in open_issues. Note it is not only D3: market timestamps are in the same projection.\nF2 (major, VirtualGuardSource): REAL. Fixed. guard_snapshot(canary, canary_other_venues) added; derivation uses the copied canary (SBOX_LAST, PAPER only) or the profile default; the commit re-derives with the context's declared origin canary_source/scope and the facts' canary blocks; CIJ, a scope without a canary, and non-exact maps are refused. select_guard works with the owner (runtime_checkable isinstance True). Mutants C3-M22..M27 killed.\nF3 (major, wall-clock window): REAL. Fixed in my file: _current_case reads the current root's facts first, and _approved defaults to it. The first test, the valid-math donor test, the reducing-audit and rejected-audit tests no longer use activation facts in a decision; the activation facts are checked by pure derivation. The owner of _bound_case was asked to switch (needs_other_files 4).\nF4 (major, other files RED): REAL. Reproduced on Windows and Linux (test_owned_account_source). Exact equal-strength replacements in needs_other_files 1-4.\nF5 (minor, activation static book): REAL. Fixed: _prepare derives through _derive_facts with the owner's static book at genesis time (identical bytes for an empty book). OS-common test plus ctl activation open_count == 1. C3-M21 killed.\nF6 (minor, COIN-M foreign coin): REAL. Fixed: the symbol must start with '<margin_asset>USD_'. Attack 'coin-m-foreign-margin' added, delivery symbol accepted. C3-M19 killed.\nF7 (minor): REAL. States identity assertion restored.\nF8 (minor): REAL. Each sequential approval's LIMIT_OPEN_POSITIONS utilization now equals index+1 (R9 charges every earlier reservation), observed on Linux.\nF9 (major, static book never behaviourally tested): REAL. Added test_static_book_guard_facts_carry_the_static_rows_and_bind: activation, snapshot and commit carry the row; facts without it are refused and facts with it bind. C3-M7 now killed by this behavioural test (Linux) and by test_the_owner_static_book_reaches_the_derived_facts (Windows); C3-M11 and C3-M12 killed.\nF10 (major): REAL. Added param stepped-back-within-tolerance; C3-M13 killed.\nF11 (major): REAL. USDT margin assertions plus an independent equity_marked E_v oracle == CAPITAL; C3-M14 killed.\nF12 (minor): REAL. Funding reserve oracle for a long (0.0003 > 0.0002) and a short (-0.0003, -0.0001); C3-M15 killed.\nF13 (minor): REAL. Short accepted (stop above entry) and both profit-side and at-entry stops refused; isolated zero and negative margins refused; C3-M16 and C3-M17 killed.\nF14 (minor): REAL. s_star == declared stop and whole_cover False asserted; C3-M18 killed.\nF15 (minor): REAL. 7 forgeries (LIVE, raw book, negative or float capital, bool time, lookalike, mapping) refused by both projections; C3-M20 killed.\nF16 (minor): REAL. COIN-M book_exposures POSITION row (COIN_M, BTCUSD_PERP, LONG) asserted; the PAPER and SIMULATION 'guard facts: <book> (sbox unavailable)' note asserted in test_a_commit_keeps...[PAPER|SIMULATION].\nF17 (minor, documentation): correct; no code needed. HF record items listed for the lead in open_issues 3.",
+  "mutations": [
+   {
+    "id": "C3-M1",
+    "edit": "the commit binds the activation facts again, not facts re-derived from the replaced root",
+    "path": "src/trader/risk/paper_guard.py",
+    "old": "            or declared != encode(owned_facts)\n",
+    "new": "            or declared != encode(payload.facts)\n",
+    "tests": [
+     "tests/unit/ctl/test_native_guard_policy_binding.py::test_sequential_simulation_commits_all_bind_on_facts_of_each_new_root[2]",
+     "tests/unit/ctl/test_native_guard_policy_binding.py::test_facts_not_derived_from_the_current_root_are_refused[previous-root]"
+    ]
+   },
+   {
+    "id": "C3-M2",
+    "edit": "paper facts ignore the ledger revision (facts of another root would match)",
+    "path": "src/trader_domain/virtual_account.py",
+    "old": "    return _paper_account(book, capital, rows, ledger.revision, now)\n",
+    "new": "    return _paper_account(book, capital, rows, 0, now)\n",
+    "tests": [
+     "tests/unit/risk/test_virtual_account.py::test_facts_name_their_ledger_revision_and_leave_undispatched_reserves_to_r9",
+     "tests/unit/risk/test_paper_guard_source.py::test_derivation_follows_the_root_ledger_and_refuses_an_unprojectable_one"
+    ]
+   },
+   {
+    "id": "C3-M3",
+    "edit": "a dispatched reservation is silently dropped from the paper account instead of refused",
+    "path": "src/trader_domain/virtual_account.py",
+    "old": "    if any(view.dispatched for view in reservation_views(ledger).views):\n",
+    "new": "    if False and any(view.dispatched for view in reservation_views(ledger).views):\n",
+    "tests": [
+     "tests/unit/risk/test_virtual_account.py::test_a_dispatched_reservation_has_no_phase4_projection_until_it_ends",
+     "tests/unit/risk/test_paper_guard_source.py::test_derivation_follows_the_root_ledger_and_refuses_an_unprojectable_one"
+    ]
+   },
+   {
+    "id": "C3-M4",
+    "edit": "account() keeps the genesis creation time (the stale account D3 fixes)",
+    "path": "src/trader/risk/virtual_account.py",
+    "old": "        return virtual_account_state(genesis, self._config.static_positions, now)\n",
+    "new": "        return virtual_account_state(genesis, self._config.static_positions, genesis.as_of_utc_ns)\n",
+    "tests": [
+     "tests/unit/risk/test_virtual_account.py::test_owned_account_is_stamped_by_the_owned_corrected_clock_with_its_static_book",
+     "tests/unit/ctl/test_native_guard_policy_binding.py::test_a_commit_keeps_the_guard_active_and_its_facts_follow_the_new_root[PAPER]"
+    ]
+   },
+   {
+    "id": "C3-M5",
+    "edit": "account() falls back to host time when the owned clock is unusable",
+    "path": "src/trader/risk/virtual_account.py",
+    "old": "            now = _owned_reading(base, self._clock)[3]\n",
+    "new": "            now = self._clock.now_utc_ns()\n",
+    "tests": [
+     "tests/unit/risk/test_virtual_account.py::test_unusable_owned_clock_makes_the_account_unavailable",
+     "tests/unit/risk/test_virtual_account.py::test_owned_account_is_stamped_by_the_owned_corrected_clock_with_its_static_book"
+    ]
+   },
+   {
+    "id": "C3-M6",
+    "edit": "account() drops the static book",
+    "path": "src/trader/risk/virtual_account.py",
+    "old": "        return virtual_account_state(genesis, self._config.static_positions, now)\n",
+    "new": "        return virtual_account_state(genesis, (), now)\n",
+    "tests": [
+     "tests/unit/risk/test_virtual_account.py::test_owned_account_is_stamped_by_the_owned_corrected_clock_with_its_static_book"
+    ]
+   },
+   {
+    "id": "C3-M7",
+    "edit": "the guard owner keeps no static book (every derivation drops it)",
+    "path": "src/trader/risk/paper_guard.py",
+    "old": "        ].static_positions()\n",
+    "new": "        ].static_positions()[:0]\n",
+    "tests": [
+     "tests/unit/ctl/test_native_guard_policy_binding.py::test_static_book_guard_facts_carry_the_static_rows_and_bind",
+     "tests/unit/risk/test_paper_guard_source.py::test_the_owner_static_book_reaches_the_derived_facts"
+    ]
+   },
+   {
+    "id": "C3-M8",
+    "edit": "guard_snapshot stamps facts with the activation time instead of the owned clock now",
+    "path": "src/trader/risk/paper_guard.py",
+    "old": "            _guard_now(root, binding.clock),\n",
+    "new": "            view.activation.payload.facts.as_of_ns,\n",
+    "tests": [
+     "tests/unit/ctl/test_native_guard_policy_binding.py::test_a_commit_keeps_the_guard_active_and_its_facts_follow_the_new_root[PAPER]",
+     "tests/unit/ctl/test_native_guard_policy_binding.py::test_current_facts_need_a_usable_owned_clock_and_active_configuration[invalidated]"
+    ]
+   },
+   {
+    "id": "C3-M9",
+    "edit": "the static book may post more than the starting equity",
+    "path": "src/trader_domain/virtual_account.py",
+    "old": "    if available < 0:\n",
+    "new": "    if False:\n",
+    "tests": [
+     "tests/unit/risk/test_virtual_account.py::test_the_static_book_is_one_funded_exact_tuple[overspend]"
+    ]
+   },
+   {
+    "id": "C3-M10",
+    "edit": "a static row is granted whole-cover credit instead of its whole posted margin",
+    "path": "src/trader_domain/virtual_account.py",
+    "old": "        whole_cover=False,\n",
+    "new": "        whole_cover=True,\n",
+    "tests": [
+     "tests/unit/risk/test_virtual_account.py::test_static_usd_m_row_appears_in_account_guard_facts_and_book_exposures",
+     "tests/unit/risk/test_virtual_account.py::test_static_coin_m_row_buys_its_coin_pool_from_the_one_scalar"
+    ]
+   },
+   {
+    "id": "C3-M11",
+    "edit": "guard_snapshot derives facts without the static book",
+    "path": "src/trader/risk/paper_guard.py",
+    "old": "            self._static_positions,\n            _guard_now(root, binding.clock),\n",
+    "new": "            (),\n            _guard_now(root, binding.clock),\n",
+    "tests": [
+     "tests/unit/ctl/test_native_guard_policy_binding.py::test_static_book_guard_facts_carry_the_static_rows_and_bind"
+    ]
+   },
+   {
+    "id": "C3-M12",
+    "edit": "the commit re-derives without the static book",
+    "path": "src/trader/risk/paper_guard.py",
+    "old": "            self._static_positions,\n            facts.as_of_ns,\n",
+    "new": "            (),\n            facts.as_of_ns,\n",
+    "tests": [
+     "tests/unit/ctl/test_native_guard_policy_binding.py::test_static_book_guard_facts_carry_the_static_rows_and_bind"
+    ]
+   },
+   {
+    "id": "C3-M13",
+    "edit": "a corrected read before genesis raises instead of being unavailable",
+    "path": "src/trader/risk/virtual_account.py",
+    "old": "        if now < genesis.as_of_utc_ns:\n            return None\n",
+    "new": "",
+    "tests": [
+     "tests/unit/risk/test_virtual_account.py::test_unusable_owned_clock_makes_the_account_unavailable[stepped-back-within-tolerance]"
+    ]
+   },
+   {
+    "id": "C3-M14",
+    "edit": "the USDT pool margin keeps the scalar after buying the coin pool",
+    "path": "src/trader_domain/virtual_account.py",
+    "old": "                margin_balance=pools.wallet,\n                available_balance=pools.available,\n",
+    "new": "                margin_balance=capital,\n                available_balance=pools.available,\n",
+    "tests": [
+     "tests/unit/risk/test_virtual_account.py::test_static_coin_m_row_buys_its_coin_pool_from_the_one_scalar",
+     "tests/unit/risk/test_virtual_account.py::test_one_scalar_funds_a_mixed_static_book_exactly"
+    ]
+   },
+   {
+    "id": "C3-M15",
+    "edit": "the static row's predicted funding rate is dropped",
+    "path": "src/trader_domain/virtual_account.py",
+    "old": "        predicted_rate=row.predicted_funding_rate,\n",
+    "new": "        predicted_rate=row.last_funding_rate,\n",
+    "tests": [
+     "tests/unit/risk/test_virtual_account.py::test_static_row_funding_reserve_takes_the_larger_signed_rate"
+    ]
+   },
+   {
+    "id": "C3-M16",
+    "edit": "every static row is treated as long",
+    "path": "src/trader_domain/virtual_account.py",
+    "old": "        long = held.direction is PositionDirection.LONG\n",
+    "new": "        long = True\n",
+    "tests": [
+     "tests/unit/risk/test_virtual_account.py::test_a_short_static_row_is_accepted_and_its_profit_side_stop_refused"
+    ]
+   },
+   {
+    "id": "C3-M17",
+    "edit": "an ISOLATED static row may post zero or negative margin",
+    "path": "src/trader_domain/virtual_account.py",
+    "old": "        if held.margin_type is not MarginType.ISOLATED or margin is None or margin <= 0:\n",
+    "new": "        if held.margin_type is not MarginType.ISOLATED or margin is None:\n",
+    "tests": [
+     "tests/unit/risk/test_virtual_account.py::test_static_rows_refuse_unsound_declarations[isolated-zero]",
+     "tests/unit/risk/test_virtual_account.py::test_static_rows_refuse_unsound_declarations[isolated-negative]"
+    ]
+   },
+   {
+    "id": "C3-M18",
+    "edit": "the published s_star is the entry, not the declared stop",
+    "path": "src/trader_domain/virtual_account.py",
+    "old": "        s_star=cast(\"Decimal\", held.stop_price),\n",
+    "new": "        s_star=held.entry_price,\n",
+    "tests": [
+     "tests/unit/risk/test_virtual_account.py::test_static_usd_m_row_appears_in_account_guard_facts_and_book_exposures",
+     "tests/unit/risk/test_virtual_account.py::test_a_short_static_row_is_accepted_and_its_profit_side_stop_refused"
+    ]
+   },
+   {
+    "id": "C3-M19",
+    "edit": "a COIN-M static row may post another coin than its contract's",
+    "path": "src/trader_domain/virtual_account.py",
+    "old": "            if not held.symbol.startswith(f\"{held.margin_asset}USD_\"):\n                raise ValueError(\"a COIN-M static row posts its own contract's coin\")\n",
+    "new": "",
+    "tests": [
+     "tests/unit/risk/test_virtual_account.py::test_static_rows_refuse_unsound_declarations[coin-m-foreign-margin]"
+    ]
+   },
+   {
+    "id": "C3-M20",
+    "edit": "the projections accept a LIVE or forged genesis",
+    "path": "src/trader_domain/virtual_account.py",
+    "old": "    return _book(book), _capital(capital), _time(created)\n",
+    "new": "    return book, capital, created\n",
+    "tests": [
+     "tests/unit/risk/test_virtual_account.py::test_projections_refuse_a_forged_or_live_genesis[live]",
+     "tests/unit/risk/test_virtual_account.py::test_projections_refuse_a_forged_or_live_genesis[negative-capital]"
+    ]
+   },
+   {
+    "id": "C3-M21",
+    "edit": "the activation derives its facts without the static book",
+    "path": "src/trader/risk/paper_guard.py",
+    "old": "            self._static_positions,\n            virtual.receipt.genesis.as_of_utc_ns,\n",
+    "new": "            (),\n            virtual.receipt.genesis.as_of_utc_ns,\n",
+    "tests": [
+     "tests/unit/ctl/test_native_guard_policy_binding.py::test_static_book_guard_facts_carry_the_static_rows_and_bind"
+    ]
+   },
+   {
+    "id": "C3-M22",
+    "edit": "the commit ignores the declared copied canary",
+    "path": "src/trader/risk/paper_guard.py",
+    "old": "            _declared_canary(facts, origin),\n",
+    "new": "            None,\n",
+    "tests": [
+     "tests/unit/ctl/test_native_guard_policy_binding.py::test_paper_selects_and_binds_the_copied_safe_box_canary"
+    ]
+   },
+   {
+    "id": "C3-M23",
+    "edit": "guard_snapshot drops the copied canary",
+    "path": "src/trader/risk/paper_guard.py",
+    "old": "            canary,\n            canary_other_venues,\n        )\n        copy = self._shells.copies.raw\n",
+    "new": "            None,\n            None,\n        )\n        copy = self._shells.copies.raw\n",
+    "tests": [
+     "tests/unit/ctl/test_native_guard_policy_binding.py::test_paper_selects_and_binds_the_copied_safe_box_canary",
+     "tests/unit/ctl/test_native_guard_policy_binding.py::test_simulation_takes_no_safe_box_canary"
+    ]
+   },
+   {
+    "id": "C3-M24",
+    "edit": "a non-PAPER book copies the safe-box canary",
+    "path": "src/trader/risk/paper_guard.py",
+    "old": "    if book is not RiskBook.PAPER:\n        raise ValueError(\"only PAPER copies the safe-box canary block\")\n",
+    "new": "",
+    "tests": [
+     "tests/unit/risk/test_paper_guard_source.py::test_only_paper_copies_the_safe_box_canary",
+     "tests/unit/ctl/test_native_guard_policy_binding.py::test_simulation_takes_no_safe_box_canary"
+    ]
+   },
+   {
+    "id": "C3-M25",
+    "edit": "a declared CIJ canary is bound like the safe box's",
+    "path": "src/trader/risk/paper_guard.py",
+    "old": "    if origin.canary_source is not CanarySource.SBOX_LAST:\n        raise PaperGuardUnavailable(\"a virtual guard copies no canary but the safe box's last\")\n",
+    "new": "",
+    "tests": [
+     "tests/unit/risk/test_paper_guard_source.py::test_a_declared_canary_source_other_than_the_safe_box_is_refused"
+    ]
+   },
+   {
+    "id": "C3-M26",
+    "edit": "a canary scope without a copied canary is accepted",
+    "path": "src/trader/risk/paper_guard.py",
+    "old": "        if scope is not None:\n            raise ValueError(\"a canary scope needs a copied canary\")\n",
+    "new": "",
+    "tests": [
+     "tests/unit/risk/test_paper_guard_source.py::test_a_copied_canary_is_an_exact_venue_map_with_its_exact_scope[scope-without-canary]",
+     "tests/unit/ctl/test_native_guard_policy_binding.py::test_simulation_takes_no_safe_box_canary"
+    ]
+   },
+   {
+    "id": "C3-M27",
+    "edit": "current guard facts are stamped with the host clock",
+    "path": "src/trader/risk/paper_guard.py",
+    "old": "        return _corrected_point(root, _READ_BRACKET(clock))[3]\n",
+    "new": "        return clock.now_utc_ns()\n",
+    "tests": [
+     "tests/unit/risk/test_paper_guard_source.py::test_current_guard_time_comes_only_from_the_original_supported_clock"
+    ]
+   },
+   {
+    "id": "C3-M28",
+    "edit": "a projection may be read before its genesis",
+    "path": "src/trader_domain/virtual_account.py",
+    "old": "    if now < created:\n        raise ValueError(\"a virtual read cannot precede its genesis\")\n",
+    "new": "",
+    "tests": [
+     "tests/unit/risk/test_virtual_account.py::test_a_read_is_stamped_at_its_own_time_and_never_before_genesis"
+    ]
+   },
+   {
+    "id": "C3-M29",
+    "edit": "the coin pool is not bought from the one scalar",
+    "path": "src/trader_domain/virtual_account.py",
+    "old": "    wallet = _EXACT.subtract(capital, bought) if coins else capital\n",
+    "new": "    wallet = capital\n",
+    "tests": [
+     "tests/unit/risk/test_virtual_account.py::test_static_coin_m_row_buys_its_coin_pool_from_the_one_scalar",
+     "tests/unit/risk/test_virtual_account.py::test_one_scalar_funds_a_mixed_static_book_exactly"
+    ]
+   },
+   {
+    "id": "C3-M30",
+    "edit": "static rows stay out of the ephemeral account",
+    "path": "src/trader_domain/virtual_account.py",
+    "old": "        positions=tuple(_held(row.held) for row in rows),\n",
+    "new": "        positions=(),\n",
+    "tests": [
+     "tests/unit/risk/test_virtual_account.py::test_static_usd_m_row_appears_in_account_guard_facts_and_book_exposures",
+     "tests/unit/risk/test_virtual_account.py::test_a_short_static_row_is_accepted_and_its_profit_side_stop_refused"
+    ]
+   },
+   {
+    "id": "C3-M31",
+    "edit": "static rows stay out of the paper account the guard derives from",
+    "path": "src/trader_domain/virtual_account.py",
+    "old": "                positions=tuple(_paper_position(row) for row in rows),\n",
+    "new": "                positions=(),\n",
+    "tests": [
+     "tests/unit/risk/test_virtual_account.py::test_static_usd_m_row_appears_in_account_guard_facts_and_book_exposures",
+     "tests/unit/risk/test_paper_guard_source.py::test_the_owner_static_book_reaches_the_derived_facts"
+    ]
+   }
+  ]
+ }
+}

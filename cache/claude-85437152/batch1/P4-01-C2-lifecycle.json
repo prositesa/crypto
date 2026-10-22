@@ -1,0 +1,402 @@
+{
+ "slice": "P4-01",
+ "key": "C2-lifecycle",
+ "impl": {
+  "status": "DONE",
+  "files_changed": [
+   "src/trader_domain/risk_reservations.py",
+   "src/trader/risk/reservations.py",
+   "src/trader/risk/memory_store.py",
+   "tests/unit/risk/test_reservations.py",
+   "tests/unit/risk/test_memory_store.py"
+  ],
+  "tests_added": [
+   "tests/unit/risk/test_reservations.py::test_revoke_tombstones_a_reserved_approval_before_its_ttl_and_never_revives_it",
+   "tests/unit/risk/test_reservations.py::test_late_fact_after_revoke_holds_the_whole_commitment_again[DISPATCH|FILL]",
+   "tests/unit/risk/test_reservations.py::test_revoke_refuses_every_possible_send_terminal_or_conflicted_item[dispatched|unknown|filled|terminal|released|conflict]",
+   "tests/unit/risk/test_reservations.py::test_tombstone_may_precede_the_ttl_but_never_rides_on_a_dispatch_binding",
+   "tests/unit/risk/test_reservations.py::test_revoke_rejects_bool_or_out_of_range_time[True|False|-1|2**64]",
+   "tests/unit/risk/test_reservations.py::test_revoke_of_an_unknown_identity_is_refused",
+   "tests/unit/risk/test_reservations.py::test_each_lifecycle_event_is_exactly_its_one_l0_transition",
+   "tests/unit/risk/test_reservations.py::test_lifecycle_shell_refuses_a_mislabelled_or_inexact_event",
+   "tests/unit/risk/test_memory_store.py::test_dispatch_partial_fill_and_terminal_retain_filled_units_without_an_audit_row",
+   "tests/unit/risk/test_memory_store.py::test_unfilled_terminal_releases_the_hold_and_its_cash_for_a_new_entry",
+   "tests/unit/risk/test_memory_store.py::test_possible_send_keeps_the_whole_reservation_past_its_ttl[False|True]",
+   "tests/unit/risk/test_memory_store.py::test_expire_due_keeps_at_ttl_minus_one_and_tombstones_at_the_ttl",
+   "tests/unit/risk/test_memory_store.py::test_revoke_releases_a_reserved_approval_and_its_retry_precedes_the_stale_check",
+   "tests/unit/risk/test_memory_store.py::test_revoke_of_a_possible_send_is_refused_and_keeps_everything[False|True]",
+   "tests/unit/risk/test_memory_store.py::test_moved_stamp_is_stale_and_publishes_nothing[revision|audit-head]",
+   "tests/unit/risk/test_memory_store.py::test_dispatched_reservation_still_blocks_a_new_increase",
+   "tests/unit/risk/test_memory_store.py::test_contradictory_fact_is_published_as_a_fault_that_keeps_blocking",
+   "tests/unit/risk/test_memory_store.py::test_lifecycle_cas_refuses_a_root_published_during_preparation",
+   "tests/unit/risk/test_memory_store.py::test_expiry_recomputes_on_the_latest_root_within_its_bound[False|True]",
+   "tests/unit/risk/test_memory_store.py::test_unit_prepared_before_a_lifecycle_publication_is_stale",
+   "tests/unit/risk/test_memory_store.py::test_lifecycle_inputs_and_answers_never_alias_the_stored_ledger",
+   "tests/unit/risk/test_memory_store.py::test_lifecycle_refuses_forged_or_foreign_input_before_any_publication[subclass|event-type|wrong-kind|unknown-id|book|stamp-book|unconfigured|units|time]",
+   "tests/unit/risk/test_memory_store.py::test_expire_due_requires_a_configured_book_and_an_exact_time"
+  ],
+  "windows_result": "Command: cd <worktree> && PYTHONPATH=<worktree>\\src C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe -m pytest -q -p no:cacheprovider tests/unit/risk/test_reservations.py tests/unit/risk/test_memory_store.py. Result: 152 passed in 75.50s. Before the slice the same two files gave 108 passed, so 44 test ids are new (17 L0, 27 repository). A later run of the same two files on a scratch copy of the final tree also gave 152 passed (100.42s). tests/architecture on Windows: 569 passed, 3 failed. None of the 3 is in this slice: test_process_boundaries fails on pywin32 and the market_render_observe case of test_venue_static fails on a missing fcntl, both Windows-only; test_every_binary_branch fails on VEN-1 in src/trader_domain/virtual_account.py, which belongs to the C3 slice. The SCOPE-TRADE and risk-static tripwires passed on my files. Mutations: all 10 were killed on Windows. They were applied to a scratch copy only (.cache/p4-impl/R11-C2/mut, deleted afterwards), with the log at .cache/p4-impl/R11-C2/mutations-run.log. Every listed test node failed with pytest exit code 1, and the driver confirmed each file was restored byte-for-byte.",
+  "linux_result": "Command: cd <worktree> && C:/Python314/python.exe -I scripts/linux_gate.py pytest --leg B -- tests/architecture tests/unit/risk -q -p no:cacheprovider (x86_64, Python 3.14.8, pytest-B ran 660.7 s). Result: 3886 passed, 3 failed. My test files are inside tests/unit/risk and none of their tests failed. The 3 failures: (1) tests/architecture/test_process_boundaries.py::test_every_import_respects_the_process_boundaries (pywin32 IMP-3), already a known entry in scripts/linux_ledger.json. (2) tests/architecture/test_venue_static.py::test_every_binary_branch_over_the_segments_is_listed_and_guarded (VEN-1 in VirtualStaticPosition.__post_init__, _static_pools and _paper_position of src/trader_domain/virtual_account.py), from the C3 slice's work in progress. (3) tests/unit/risk/test_owned_account_source.py::test_duplicate_and_historical_reads_do_not_reseed_renew_or_collect_clock (\"historical observation must not collect a new clock\"). This one comes from the C3 change that makes VirtualAccount.account() read the owned clock, in src/trader/risk/virtual_account.py, which another engineer modified; my code does not touch account(). Full log: .cache/p4-impl/R11-C2/linux-run1.log.",
+  "lint_types": "On all 5 touched files: ruff check reported \"All checks passed!\", ruff format --check reported \"5 files already formatted\", and mypy --strict (PYTHONPATH=worktree\\src) reported \"Success: no issues found in 5 source files\".",
+  "deviations_from_plan": "1) Renamed withdraw/Withdraw to revoke/Revoke. The plan's names cannot exist in src: tests/architecture/rules/scope.py puts withdraw/withdrawal in FUNDS_MOVEMENT, so scan_scope_law flags any def, class, import or call named withdraw as SCOPE-TRADE (\"defines withdraw\", \"defines Withdraw\"; I checked this with the scanner). Phase 4 never grants SCOPE-TRADE. The public names are now revoke(ledger, reservation_id, now_utc_ns) -> ReservationTransition in src/trader_domain/risk_reservations.py and the Revoke(reservation_id, now_utc_ns) event. The C8 recheck work must use these names. 2) A necessary L0 relaxation follows from \"reuse the expiry tombstone\". _validate_item used to refuse any expired_at_ns earlier than valid_until_utc_ns. Recheck needs to revoke before the TTL, so the validator now refuses a tombstone only on a dispatched binding (message \"only never-dispatched items carry an expiry tombstone\"). No existing test pinned the removed half. The kept half is pinned by test_tombstone_may_precede_the_ttl_but_never_rides_on_a_dispatch_binding and by mutation C2-M07. expire() and its inclusive TTL boundary are unchanged. 3) Additions not named in the plan: the public shell function lifecycle_transition(ledger, event) in src/trader/risk/reservations.py (the 1:1 mapping to the L0 calls); my own field choice for LifecycleApplied (before, after, ledger, duplicate, faults); and _EXPIRY_ATTEMPTS = 8, an engineering bound on lost publication races. Because the planned expire_due signature has no Stale, expire_due raises InvalidCommit when that bound runs out, and it never publishes in that case. 4) Behaviour choices. apply_lifecycle answers an exact retry (L0 duplicate) before the stale-stamp check, as commit does, and a retry publishes nothing (before == after). A refused event raises InvalidCommit(\"lifecycle event refused: <L0 reason>\"). A refused revoke of a DISPATCHED, UNKNOWN, terminal or conflicted item ends this way. A contradictory fact is published as a fault: the whole amount is kept and new increases stay blocked. 5) The plan lists no named mutation for C2 (the six R11 mutations belong to C7, C8 and C9). I drafted 10 mutations for this slice's own code and verified them on Windows against a scratch copy, not with mutate.py and not on Linux. 6) Scratch location: inside the sandbox Python cannot write to the session scratchpad or %TEMP%. Mutation scratch therefore lived in the worktree's git-ignored .cache/p4-impl/R11-C2/ (the CHUNK-B-BRIEF scratch rule). What remains there: mutations-C2.json, run_mutations.py, mutations-run.log and linux-run1.log.",
+  "open_issues": "- The whole gate P4-R11-C2 has not been run; that is the lead's job. Only the focused Windows runs and the one Linux leg-B run above were done. - Other slices' failures seen on Linux: VEN-1 in src/trader_domain/virtual_account.py, and test_owned_account_source::test_duplicate_and_historical_reads_do_not_reseed_renew_or_collect_clock, which C3's change to src/trader/risk/virtual_account.py breaks (that test file is not in C3's file list). These need the C3 owner. - Litter in the worktree root: untracked pytest-of-NSDAA/ and zero-byte tmp* files. The sandboxed Python cannot use %TEMP%, so tempfile and pytest fall back to the current directory. My early architecture runs made some of them; other engineers' runs keep making more (pytest-10..12 appeared at 17:12-17:19). I did not delete them because other engineers are running pytest there now. They must never be git-added. A linux_gate run started from the worktree copies them, which can fail tests/unit/scaffold/test_layout.py::test_section_6_names_every_top_level_directory_and_file_of_the_tree. The lead should remove them before any gate or commit from the worktree, or engineers should pass --basetemp and TMPDIR under .cache. - Hand-off to P5 (E8): Dispatch sends nothing and has no clock or TTL check. The caller must run expire_due or recheck first under the same stamp, and must not send when LifecycleApplied.faults is non-empty. Lifecycle audit rows (H5-08) and rebuild after restart (H5-03) remain P5's. - Hand-off to C8: use Revoke/revoke, not withdraw. The atomic revoke-plus-reserve unit and PreparedDecision.superseded_reservation_id remain C8's own memory_store work. A revoke of an already tombstoned item is an idempotent duplicate; an item that is DISPATCHED, UNKNOWN, terminal or conflicted raises InvalidCommit. - mutations-C2.json contains the 10 entries below. Its old texts were checked to occur exactly once in the final files. The lead can copy the table into .cache/p4-impl/R11/ to run it with mutate.py on Linux.",
+  "mutations": [
+   {
+    "id": "C2-M01",
+    "edit": "apply_lifecycle publishes without its root CAS (a newer root is overwritten)",
+    "path": "src/trader/risk/memory_store.py",
+    "old": "            published = latest is base\n",
+    "new": "            published = True\n",
+    "tests": [
+     "tests/unit/risk/test_memory_store.py::test_lifecycle_cas_refuses_a_root_published_during_preparation"
+    ]
+   },
+   {
+    "id": "C2-M02",
+    "edit": "expire_due publishes without its root CAS (a newer root is overwritten)",
+    "path": "src/trader/risk/memory_store.py",
+    "old": "                swapped = self._root is base\n",
+    "new": "                swapped = True\n",
+    "tests": [
+     "tests/unit/risk/test_memory_store.py::test_expiry_recomputes_on_the_latest_root_within_its_bound[False]",
+     "tests/unit/risk/test_memory_store.py::test_expiry_recomputes_on_the_latest_root_within_its_bound[True]"
+    ]
+   },
+   {
+    "id": "C2-M03",
+    "edit": "apply_lifecycle ignores a moved admission stamp",
+    "path": "src/trader/risk/memory_store.py",
+    "old": "        if stamp != before:\n            return Stale(before)\n",
+    "new": "        if False:\n            return Stale(before)\n",
+    "tests": [
+     "tests/unit/risk/test_memory_store.py::test_moved_stamp_is_stale_and_publishes_nothing[revision]",
+     "tests/unit/risk/test_memory_store.py::test_moved_stamp_is_stale_and_publishes_nothing[audit-head]"
+    ]
+   },
+   {
+    "id": "C2-M04",
+    "edit": "an exact lifecycle retry is not answered as a duplicate (republished or refused as stale)",
+    "path": "src/trader/risk/memory_store.py",
+    "old": "        if transition.duplicate:\n",
+    "new": "        if False:\n",
+    "tests": [
+     "tests/unit/risk/test_memory_store.py::test_revoke_releases_a_reserved_approval_and_its_retry_precedes_the_stale_check",
+     "tests/unit/risk/test_memory_store.py::test_contradictory_fact_is_published_as_a_fault_that_keeps_blocking"
+    ]
+   },
+   {
+    "id": "C2-M05",
+    "edit": "a lifecycle publication does not move the book revision",
+    "path": "src/trader/risk/memory_store.py",
+    "old": "    after = AdmissionStamp(before.book, before.revision + 1, base.head)\n",
+    "new": "    after = AdmissionStamp(before.book, before.revision, base.head)\n",
+    "tests": [
+     "tests/unit/risk/test_memory_store.py::test_unit_prepared_before_a_lifecycle_publication_is_stale",
+     "tests/unit/risk/test_memory_store.py::test_expire_due_keeps_at_ttl_minus_one_and_tombstones_at_the_ttl"
+    ]
+   },
+   {
+    "id": "C2-M06",
+    "edit": "revoke skips its RESERVED-only phase check",
+    "path": "src/trader_domain/risk_reservations.py",
+    "old": "    if item.phase is not ReservationPhase.RESERVED:\n        raise ReservationInputError(\"only a never-dispatched RESERVED approval can be revoked\")\n",
+    "new": "    if False:\n        raise ReservationInputError(\"only a never-dispatched RESERVED approval can be revoked\")\n",
+    "tests": [
+     "tests/unit/risk/test_reservations.py::test_revoke_refuses_every_possible_send_terminal_or_conflicted_item",
+     "tests/unit/risk/test_memory_store.py::test_revoke_of_a_possible_send_is_refused_and_keeps_everything"
+    ]
+   },
+   {
+    "id": "C2-M07",
+    "edit": "a tombstone may ride on a dispatched binding",
+    "path": "src/trader_domain/risk_reservations.py",
+    "old": "        if value.binding is not None:\n            raise ReservationInputError(\"only never-dispatched items carry an expiry tombstone\")\n",
+    "new": "        if False:\n            raise ReservationInputError(\"only never-dispatched items carry an expiry tombstone\")\n",
+    "tests": [
+     "tests/unit/risk/test_reservations.py::test_tombstone_may_precede_the_ttl_but_never_rides_on_a_dispatch_binding"
+    ]
+   },
+   {
+    "id": "C2-M08",
+    "edit": "the lifecycle answer aliases the stored ledger",
+    "path": "src/trader/risk/memory_store.py",
+    "old": "        _ledger(transition.ledger),\n        duplicate=False,\n",
+    "new": "        transition.ledger,\n        duplicate=False,\n",
+    "tests": [
+     "tests/unit/risk/test_memory_store.py::test_lifecycle_inputs_and_answers_never_alias_the_stored_ledger"
+    ]
+   },
+   {
+    "id": "C2-M09",
+    "edit": "a supplied Fill event is stored without revalidation or detaching",
+    "path": "src/trader/risk/memory_store.py",
+    "old": "        return Fill(value.reservation_id, _fact(value.event))\n",
+    "new": "        return Fill(value.reservation_id, value.event)\n",
+    "tests": [
+     "tests/unit/risk/test_memory_store.py::test_lifecycle_inputs_and_answers_never_alias_the_stored_ledger",
+     "tests/unit/risk/test_memory_store.py::test_lifecycle_refuses_forged_or_foreign_input_before_any_publication[units]"
+    ]
+   },
+   {
+    "id": "C2-M10",
+    "edit": "the ledger shell maps Unknown to the dispatch transition",
+    "path": "src/trader/risk/reservations.py",
+    "old": "        return mark_unknown(ledger, event.reservation_id, event.event)\n",
+    "new": "        return mark_dispatched(ledger, event.reservation_id, event.event)\n",
+    "tests": [
+     "tests/unit/risk/test_reservations.py::test_each_lifecycle_event_is_exactly_its_one_l0_transition",
+     "tests/unit/risk/test_memory_store.py::test_possible_send_keeps_the_whole_reservation_past_its_ttl[True]"
+    ]
+   }
+  ],
+  "needs_other_files": "None for this slice. Two notes for other owners. (1) C3 owner: test_venue_static VEN-1 entries in src/trader_domain/virtual_account.py, and tests/unit/risk/test_owned_account_source.py::test_duplicate_and_historical_reads_do_not_reseed_renew_or_collect_clock, which fails because account() now reads the clock. (2) slices.json and the C8 plan text name withdraw/Withdraw. They should say revoke/Revoke, because the SCOPE-TRADE scanner bans the word \"withdraw\" in src."
+ },
+ "reviews": [
+  {
+   "findings": [
+    {
+     "severity": "major",
+     "file": "src/trader/risk/memory_store.py",
+     "line": "1554-1561 (with 247-251; L0 cause at src/trader_domain/risk_reservations.py:652-653)",
+     "problem": "When the same lifecycle fact is sent again (an exact retry) after it was recorded as a conflict, the answer has faults=(). The slice's own contract makes `faults` the signal that decides whether a send may happen. LifecycleApplied says a caller never sends past a fault, and the P5 hand-off says not to send while faults is non-empty. So a P5 dispatcher that retries a conflicting Dispatch gets duplicate=True with no faults, although the item is UNKNOWN and holds the whole amount. Plan C2 says 'conflicts stay faults' (PLAN.md:124-126).",
+     "evidence": "The duplicate branch of apply_lifecycle copies `transition.faults` (memory_store.py:1560). L0 `_apply` returns `ReservationTransition(ledger, changed=False, duplicate=True)` with no faults for any duplicate, including the duplicate of a recorded conflict (risk_reservations.py:652-653). L0 reserve() does the opposite: it returns faults=(fault,) on a duplicate conflict (risk_reservations.py:579-580). Reproduced on the worktree src: repo,_committed(); expire_due(PAPER, valid_until) -> LifecycleApplied; apply_lifecycle(Dispatch 'send') -> duplicate False, faults [LIFECYCLE_CONFLICT]; the same Dispatch again, with the current stamp or the old one -> duplicate True, faults [], ledger item phase UNKNOWN. test_contradictory_fact_is_published_as_a_fault_that_keeps_blocking (test_memory_store.py:1204-1206) asserts retry.duplicate and before==after but never retry.faults, so nothing pins this.",
+     "fix": "In the duplicate branch, report the stored item's recorded conflicts for that fact. For Dispatch/Fill/Unknown/Terminal: `tuple(_conflict(c) for c in item.conflicts if c.event == copied.event)`. For Revoke: the item's conflicts. This matches the duplicate behaviour of L0 reserve(). Add `assert retry.faults == faulted.faults` to test_contradictory_fact... and a Dispatch-after-expiry retry case. Add a mutation that drops the duplicate faults (old: `                faults=tuple(_conflict(fault) for fault in transition.faults),\\n            )\\n        if stamp != before:` with the faults set to ()) and make sure it is killed."
+    },
+    {
+     "severity": "minor",
+     "file": "src/trader_domain/risk_reservations.py",
+     "line": "728-737",
+     "problem": "revoke checks the tombstone before it checks conflicts. An item that was revoked and then received a late DISPATCH or FILL fact is in phase UNKNOWN, keeps the whole amount and may have been sent. A revoke of that item is still answered as a successful idempotent duplicate. This contradicts the function's own docstring ('A DISPATCHED, UNKNOWN, terminal or conflicted item is refused'). It also contradicts C8, which must refuse a prior that is DISPATCHED or UNKNOWN (PLAN.md:350-351). A recheck retry would be told that the revoke succeeded. The projection still blocks new increases, so this is not a direct breach.",
+     "evidence": "risk_reservations.py:734-735 returns `duplicate=True` whenever expired_at_ns is set, before the phase check at :736. test_late_fact_after_revoke_holds_the_whole_commitment_again (test_reservations.py:627-628) pins this as intended: retry.duplicate on a phase-UNKNOWN item. Reproduced through the repository: apply_lifecycle(Revoke) on the conflicted tombstone -> LifecycleApplied(duplicate=True, faults=()), phase UNKNOWN, blocks_new_increases True.",
+     "fix": "Answer a duplicate only when `item.phase is ReservationPhase.EXPIRED`, meaning a tombstone with no conflicts. Otherwise raise the same 'only a never-dispatched RESERVED approval can be revoked' refusal, or at least return the item's conflicts as faults (see the finding above). Update test_reservations.py:627-628 to match."
+    },
+    {
+     "severity": "minor",
+     "file": "tests/unit/risk/test_memory_store.py",
+     "line": "1278-1292 (code under test: memory_store.py:485, 487, 1558)",
+     "problem": "Several of the slice's anti-aliasing protections have no test. A supplied Unknown or Terminal event can be stored without being copied, and the duplicate answer can hand out the stored ledger object itself, and no test fails. Only the Fill path and the copy of a published answer are tested. A caller that later edits its own Terminal units Fraction (object.__setattr__, the forgery class these tests already use) would then change the stored terminal units, and with them the retained amount.",
+     "evidence": "Reviewer mutations were run on a scratch copy of the final tree outside the worktree, against the 62 C2-selected tests of test_memory_store.py and test_reservations.py (Windows, --capture=sys): R-M1 `return Terminal(value.reservation_id, _fact(value.event))` -> `value.event`: SURVIVED (62 passed). R-M2 the same change on the Unknown line: SURVIVED. R-M4 `                _ledger(stored),` -> `                stored,` in the duplicate branch: SURVIVED. Killed for comparison: Dispatch left uncopied (R-M3, by [event-type]), cash holds dropped (R-M5), published faults dropped (R-M6), revoke retry refused (R-M7), expire_due publishing an unchanged ledger (R-M8).",
+     "fix": "Extend test_lifecycle_inputs_and_answers_never_alias_the_stored_ledger. Apply a Terminal and then mutate the caller's units Fraction and binding. Apply an Unknown and then mutate its binding. Take a duplicate answer, mutate its ledger's Fraction, and assert _snapshot(repo) is unchanged. Add R-M1, R-M2 and R-M4 to the mutation table."
+    },
+    {
+     "severity": "minor",
+     "file": "src/trader_domain/risk_reservations.py",
+     "line": "481-486",
+     "problem": "The L0 change is not purely additive, although PLAN.md:112 says 'L0, additive'. The validator no longer refuses an expiry tombstone earlier than valid_until on any never-dispatched item, so the ledger can no longer tell TTL expiry from revocation. The engineer disclosed this, and the plan forces it (revoke must work before the TTL). PLAN section 3 (lines 86-87) still requires that a plan-forced behaviour change be explained in HF, and that explanation is not done yet.",
+     "evidence": "The diff removes `or value.expired_at_ns < value.spec.original.valid_until_utc_ns` and the message 'only never-dispatched items can expire at their TTL'. The remaining binding half is pinned by test_tombstone_may_precede_the_ttl_but_never_rides_on_a_dispatch_binding and by C2-M07. A grep of HEAD tests finds no test that pinned the removed half, so no existing assertion was weakened.",
+     "fix": "Have the lead record the relaxation, and the withdraw->revoke rename, in docs/HANDOFF.md and in the C8 plan text (PLAN.md:335, 346, 354; slices.json P4-01) in the commit that lands C2. Optionally keep the two cases apart in the future, for example with a revocation marker for P5 audit (H5-08), but do not add a ReservationPhase member."
+    }
+   ],
+   "verdict": "CHANGES REQUESTED (1 major, 3 minor). Plan conformance is otherwise good. All five files are inside the owned list, and no other file of the slice changed. The only removed lines are docstrings, imports, and the L0 validator half that the plan's 'reuse the expiry tombstone' forces. No existing test assertion was deleted. commit's reserve-only check, blocks_new_increases and _Root are unchanged. There is no audit row and no dispatch caller. The audit head stays and the book revision moves by +1. There is no host clock, uuid or random use, and L0 arithmetic is untouched. Exact-type fences (lifecycle event type, ReservationEvent, OrderBinding, Fraction, RiskBook, stamp) are kept. All plan tests are present.\n\nThe rename withdraw->revoke is justified: tests/architecture/rules/scope.py:173 puts 'withdraw' in FUNDS_MOVEMENT. The plan text and slices.json must be updated for C8.\n\nChecks I ran:\n- Focused Windows run of the worktree, PYTHONPATH=worktree\\src: 152 passed in 142 s. This run may have left zero-byte tmp* files in the worktree root (tmp5d95602s, tmpkeinf9o4); other engineers' runs also create them. I did not delete them.\n- The Linux failure test_owned_account_source::test_duplicate_and_historical_reads... also fails on Windows, inside src/trader/risk/virtual_account.py:155/255 (C3), not in C2 code.\n- The engineer's 10 mutation old strings each occur exactly once in the final files; their log shows 10 of 10 killed.\n\nThe plan names no mutation of its own for C2 (P4:1154-1160 belong to C7-C9). Reviewer mutations were run on a scratch copy outside the tree, which has since been deleted. Entries for mutations.json: [{\"id\":\"R-M1\",\"edit\":\"a supplied Terminal event is stored without detaching\",\"path\":\"src/trader/risk/memory_store.py\",\"old\":\"        return Terminal(value.reservation_id, _fact(value.event))\\n\",\"new\":\"        return Terminal(value.reservation_id, value.event)\\n\",\"tests\":[\"tests/unit/risk/test_memory_store.py::test_lifecycle_inputs_and_answers_never_alias_the_stored_ledger\"],\"result\":\"SURVIVED - needs a new test\"},{\"id\":\"R-M2\",\"edit\":\"a supplied Unknown event is stored without detaching\",\"path\":\"src/trader/risk/memory_store.py\",\"old\":\"        return Unknown(value.reservation_id, _fact(value.event))\\n\",\"new\":\"        return Unknown(value.reservation_id, value.event)\\n\",\"tests\":[\"tests/unit/risk/test_memory_store.py::test_lifecycle_inputs_and_answers_never_alias_the_stored_ledger\"],\"result\":\"SURVIVED - needs a new test\"},{\"id\":\"R-M3\",\"edit\":\"a supplied Dispatch event is stored without detaching\",\"path\":\"src/trader/risk/memory_store.py\",\"old\":\"        return Dispatch(value.reservation_id, _fact(value.event))\\n\",\"new\":\"        return Dispatch(value.reservation_id, value.event)\\n\",\"tests\":[\"tests/unit/risk/test_memory_store.py::test_lifecycle_refuses_forged_or_foreign_input_before_any_publication[event-type]\"],\"result\":\"KILLED\"},{\"id\":\"R-M4\",\"edit\":\"a duplicate lifecycle answer aliases the stored ledger\",\"path\":\"src/trader/risk/memory_store.py\",\"old\":\"                _ledger(stored),\\n\",\"new\":\"                stored,\\n\",\"tests\":[\"tests/unit/risk/test_memory_store.py::test_lifecycle_inputs_and_answers_never_alias_the_stored_ledger\"],\"result\":\"SURVIVED - needs a new test\"},{\"id\":\"R-M5\",\"edit\":\"a lifecycle publication drops the book's cash holds\",\"path\":\"src/trader/risk/memory_store.py\",\"old\":\"        after.revision, current.states, transition.ledger, current.cash_holds, current.virtual\\n\",\"new\":\"        after.revision, current.states, transition.ledger, (), current.virtual\\n\",\"tests\":[\"tests/unit/risk/test_memory_store.py::test_dispatch_partial_fill_and_terminal_retain_filled_units_without_an_audit_row\"],\"result\":\"KILLED\"},{\"id\":\"R-M6\",\"edit\":\"a published contradictory fact reports no fault\",\"path\":\"src/trader/risk/memory_store.py\",\"old\":\"        faults=tuple(_conflict(fault) for fault in transition.faults),\\n    )\\n    books = dict(base.books)\\n\",\"new\":\"        faults=(),\\n    )\\n    books = dict(base.books)\\n\",\"tests\":[\"tests/unit/risk/test_memory_store.py::test_contradictory_fact_is_published_as_a_fault_that_keeps_blocking\"],\"result\":\"KILLED\"},{\"id\":\"R-M7\",\"edit\":\"revoke refuses its own exact retry\",\"path\":\"src/trader_domain/risk_reservations.py\",\"old\":\"    if item.expired_at_ns is not None:\\n        return ReservationTransition(ledger, changed=False, duplicate=True)\\n    if item.phase is not ReservationPhase.RESERVED:\\n\",\"new\":\"    if item.phase is not ReservationPhase.RESERVED:\\n\",\"tests\":[\"tests/unit/risk/test_memory_store.py::test_revoke_releases_a_reserved_approval_and_its_retry_precedes_the_stale_check\",\"tests/unit/risk/test_reservations.py::test_revoke_tombstones_a_reserved_approval_before_its_ttl_and_never_revives_it\"],\"result\":\"KILLED\"},{\"id\":\"R-M8\",\"edit\":\"expire_due publishes a revision even when nothing is due\",\"path\":\"src/trader/risk/memory_store.py\",\"old\":\"            if not transition.changed:\\n                return None\\n\",\"new\":\"            if False:\\n                return None\\n\",\"tests\":[\"tests/unit/risk/test_memory_store.py::test_possible_send_keeps_the_whole_reservation_past_its_ttl\",\"tests/unit/risk/test_memory_store.py::test_expire_due_keeps_at_ttl_minus_one_and_tombstones_at_the_ttl\"],\"result\":\"KILLED\"}]. The fix for the major finding should also add a mutation for faults on a duplicate answer, which survives today. The engineer's C2-M01..C2-M10 can be copied as given."
+  },
+  {
+   "verdict": "CHANGES REQUESTED (test strength). Every behaviour the spec requires (PLAN.md:108-135, P4:1133-1137, H5-03) has a test that fails when the behaviour is removed: dispatch, partial fill and terminal (retained = filled); unfilled terminal releases the hold and its cash; DISPATCHED/UNKNOWN past the TTL keeps the whole amount; expire_due at TTL-1 keeps and at the TTL tombstones; revoke works on RESERVED and is refused on DISPATCHED/UNKNOWN/terminal/conflict; a moved stamp gives Stale; a dispatched reservation still blocks increases; revision +1 with the audit head unchanged; no audit row. All 10 of the engineer's mutations have an `old` string that occurs exactly once in the final file (I checked this), and his log shows 10/10 killed, with every listed node failing. I ran 6 reviewer mutations of my own. I did not touch the shared tree: each one went into a scratch copy at .cache/claude-85437152/mutwork/src. The unmutated copy passed 152/152. Every run was restored, and the sha256 of all three owned src files still matches the mutbak backups. Five of the six survived the full test_reservations.py + test_memory_store.py run (152 passed): R-X1 (the duplicate answer shares objects with the stored ledger), R-X3 (Stale after a lost CAS reports the stamp from before the race), R-X4 (the faults answer shares the stored conflict graph), R-X5 (revoke's own time check) and R-X6 (a supplied Terminal event is stored without being copied). R-X2 (Dispatch not copied) was killed only by an error-message regex, not by any check that the stored data is separate from the caller's. Separately, the code shows that a retried contradictory fact is answered with faults=(), while the hand-off contract says the caller must not send while faults is non-empty, and no test covers that. Driver, mutation table and log: C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f/.cache/claude-85437152/mutwork/{drive.py,muts.json,log.json,run.out}. Backups: C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f/.cache/claude-85437152/mutbak/. None of this blocks the gate, but the sharing gaps contradict the slice's own test name test_lifecycle_inputs_and_answers_never_alias_the_stored_ledger.",
+   "findings": [
+    {
+     "severity": "major",
+     "file": "src/trader/risk/memory_store.py",
+     "line": "1558",
+     "problem": "apply_lifecycle copies its duplicate (exact retry) answer with _ledger(stored), but no test checks that copy. If the answer were the stored ledger itself, a caller holding a retry answer could rewrite the stored H1 ledger (stored items, events, Fraction units, bindings). test_lifecycle_inputs_and_answers_never_alias_the_stored_ledger covers only the non-duplicate answer.",
+     "evidence": "Reviewer mutant R-X1 SURVIVED. In the scratch copy, '                before,\\n                _ledger(stored),\\n' was replaced by '                before,\\n                stored,\\n', and test_reservations.py + test_memory_store.py still gave 152 passed in 142.89s (rc 0). The file was restored and its sha256 matches the backup.",
+     "fix": "Add tests/unit/risk/test_memory_store.py::test_duplicate_lifecycle_answer_never_aliases_the_stored_ledger. Commit, apply Dispatch, apply Fill(1/4), take stored=_snapshot(repo), then retry the same Fill with _apply. Assert retry.duplicate, then object.__setattr__(retry.ledger.items[0].events[-1].units, '_denominator', 8) and object.__setattr__(retry.ledger.items[0].binding, 'client_order_id', 'x'), and assert _snapshot(repo) == stored with known_filled_units == Fraction(1, 4). Mutation entry: {\"id\":\"C2-M11\",\"edit\":\"a duplicate lifecycle answer aliases the stored ledger\",\"path\":\"src/trader/risk/memory_store.py\",\"old\":\"                before,\\n                _ledger(stored),\\n\",\"new\":\"                before,\\n                stored,\\n\",\"tests\":[\"tests/unit/risk/test_memory_store.py::test_duplicate_lifecycle_answer_never_aliases_the_stored_ledger\"]}"
+    },
+    {
+     "severity": "major",
+     "file": "src/trader/risk/memory_store.py",
+     "line": "481-487",
+     "problem": "_lifecycle copies a supplied Dispatch, Unknown or Terminal event with _fact, but only the Fill copy is tested. For Dispatch, L0 _apply stores event.binding as item.binding (the order identity that may have been sent). A caller-held OrderBinding or units Fraction stored as-is could later be mutated in place, changing the stored ledger.",
+     "evidence": "Reviewer mutant R-X6 SURVIVED: 'return Terminal(value.reservation_id, _fact(value.event))' was replaced by 'return Terminal(value.reservation_id, value.event)' and the run still gave 152 passed (rc 0). Reviewer mutant R-X2 (the same change on the Dispatch line) failed only test_lifecycle_refuses_forged_or_foreign_input_before_any_publication[event-type], on the regex 'exact reservation' (actual message: 'lifecycle event refused: exact typed event required'). The forged event was still refused by L0, so no check that the stored data is separate from the caller's catches it. Both files were restored and their sha256 matches.",
+     "fix": "Parametrize test_lifecycle_inputs_and_answers_never_alias_the_stored_ledger over Dispatch, Unknown, Terminal and Fill. After each _apply, object.__setattr__ the caller's event.binding.client_order_id (and event.units for Terminal/Fill), then assert _snapshot(repo) equals the snapshot taken right after the apply. For Dispatch, also assert the stored item.binding.client_order_id == 'memory-order'. Mutation entries: {\"id\":\"C2-M12\",\"edit\":\"a supplied Dispatch is stored without detaching\",\"path\":\"src/trader/risk/memory_store.py\",\"old\":\"        return Dispatch(value.reservation_id, _fact(value.event))\\n\",\"new\":\"        return Dispatch(value.reservation_id, (_fact(value.event), value.event)[1])\\n\",\"tests\":[\"tests/unit/risk/test_memory_store.py::test_lifecycle_inputs_and_answers_never_alias_the_stored_ledger[dispatch]\"]} and {\"id\":\"C2-M13\",\"edit\":\"a supplied Terminal is stored without detaching\",\"path\":\"src/trader/risk/memory_store.py\",\"old\":\"        return Terminal(value.reservation_id, _fact(value.event))\\n\",\"new\":\"        return Terminal(value.reservation_id, value.event)\\n\",\"tests\":[\"tests/unit/risk/test_memory_store.py::test_lifecycle_inputs_and_answers_never_alias_the_stored_ledger[terminal]\"]}. C2-M12 keeps the type check and validation, so it isolates the copy from the event-type test. The same pattern applies to Unknown."
+    },
+    {
+     "severity": "major",
+     "file": "src/trader/risk/memory_store.py",
+     "line": "797",
+     "problem": "LifecycleApplied.faults is copied with _conflict in _lifecycle_unit, but no test checks the copy. Without it, the returned ReservationConflict objects (their event, binding and units) are the same objects stored in the ledger's item.conflicts. A caller could then rewrite a stored conflict witness: the fault that keeps the whole amount and blocks new increases.",
+     "evidence": "Reviewer mutant R-X4 SURVIVED: '\\n        faults=tuple(_conflict(fault) for fault in transition.faults),\\n' (the _lifecycle_unit occurrence, which is unique with this newline and 8-space anchor) was replaced by '\\n        faults=transition.faults,\\n', and the run gave 152 passed in 121.76s (rc 0). test_contradictory_fact_is_published_as_a_fault_that_keeps_blocking checks only fault.code.",
+     "fix": "In test_contradictory_fact_is_published_as_a_fault_that_keeps_blocking, after faulted = _apply(repo, too_much), take stored = _snapshot(repo), then object.__setattr__(faulted.faults[0].event.units, '_numerator', 1) and object.__setattr__(faulted.faults[0].event.binding, 'client_order_id', 'x'). Assert _snapshot(repo) == stored, and that the stored conflict event's units are still Fraction(2). Mutation entry: {\"id\":\"C2-M14\",\"edit\":\"the lifecycle faults answer aliases the stored conflicts\",\"path\":\"src/trader/risk/memory_store.py\",\"old\":\"\\n        faults=tuple(_conflict(fault) for fault in transition.faults),\\n\",\"new\":\"\\n        faults=transition.faults,\\n\",\"tests\":[\"tests/unit/risk/test_memory_store.py::test_contradictory_fact_is_published_as_a_fault_that_keeps_blocking\"]}"
+    },
+    {
+     "severity": "major",
+     "file": "src/trader/risk/memory_store.py",
+     "line": "1554-1561",
+     "problem": "A retried contradictory fact is answered duplicate=True with faults=(). The cause is that L0 _apply's duplicate branch (risk_reservations.py, 'if _duplicate(item, event): return ReservationTransition(ledger, changed=False, duplicate=True)') carries no faults, and apply_lifecycle passes transition.faults through unchanged. The LifecycleApplied docstring says 'a caller never sends past one' fault, and the engineer's P5 hand-off says 'must not send when LifecycleApplied.faults is non-empty'. A Phase 5 caller that retries a BINDING_CONFLICT or LIFECYCLE_CONFLICT Dispatch after a crash would therefore see no fault. L0 reserve does return the fault on a duplicate CONTENT_CONFLICT ('faults=(fault,)'), so the two paths are inconsistent. The test asserts retry.duplicate but never retry.faults, so this is not pinned.",
+     "evidence": "tests/unit/risk/test_memory_store.py:1204-1206: 'retry = _apply(repo, too_much); assert retry.duplicate; assert retry.before == retry.after == faulted.after'. There is no faults assertion. Code reading: ReservationTransition.faults defaults to (), the _apply duplicate path never sets it, and apply_lifecycle's duplicate branch builds faults from transition.faults, which is therefore always () for Dispatch/Fill/Unknown/Terminal retries.",
+     "fix": "Choose one contract and pin it. (a) In apply_lifecycle's duplicate branch, report the stored item's conflicts whose event equals the supplied event, copied with _conflict, as reserve does. Then add 'assert retry.faults == faulted.faults' to test_contradictory_fact_is_published_as_a_fault_that_keeps_blocking, plus a Dispatch BINDING_CONFLICT retry case. Or (b) change the LifecycleApplied docstring and the P5 hand-off so the caller must refuse to send whenever reservation_views(applied.ledger).conflict_ids contains the reservation id, and assert that for the retry. Option (a) needs a src edit to memory_store.py, which this slice owns."
+    },
+    {
+     "severity": "minor",
+     "file": "src/trader/risk/memory_store.py",
+     "line": "1570",
+     "problem": "When apply_lifecycle loses the CAS race it returns Stale(self._current(latest, book)), but the only race test publishes a root that does not move the admission stamp (clock invalidate). So a Stale that reports the stamp from before the race is indistinguishable, and the caller can be sent to retry with an outdated stamp.",
+     "evidence": "Reviewer mutant R-X3 SURVIVED: 'return applied if published else Stale(self._current(latest, book))' was replaced by 'return applied if published else Stale(before)', and the run gave 152 passed in 135.34s (rc 0). test_lifecycle_cas_refuses_a_root_published_during_preparation asserts result.current == start.stamp, which holds either way.",
+     "fix": "Add test_lifecycle_cas_reports_the_root_that_won_the_race. Use a two-book repository (PAPER plus BACKTEST, as in test_moved_stamp_is_stale_and_publishes_nothing). In the monkeypatched _transition, commit a BACKTEST close unit, which moves the shared audit head. Assert isinstance(result, Stale), result.current == _snapshot(repo).stamp and result.current != start.stamp. Mutation entry: {\"id\":\"C2-M15\",\"edit\":\"a lost lifecycle race reports the pre-race stamp\",\"path\":\"src/trader/risk/memory_store.py\",\"old\":\"        return applied if published else Stale(self._current(latest, book))\\n\",\"new\":\"        return applied if published else Stale(before)\\n\",\"tests\":[\"tests/unit/risk/test_memory_store.py::test_lifecycle_cas_reports_the_root_that_won_the_race\"]}"
+    },
+    {
+     "severity": "minor",
+     "file": "src/trader_domain/risk_reservations.py",
+     "line": "732",
+     "problem": "revoke's own _integer(now_utc_ns, _TIME) check is not pinned. On a RESERVED ledger, ReservationItem validation inside replace() already rejects a bad time. The guard matters only on the tombstoned duplicate path, which returns before replace(). There, a bool or negative time is refused today, but no test checks it.",
+     "evidence": "Reviewer mutant R-X5 SURVIVED: deleting '    _integer(now_utc_ns, _TIME)\\n' from revoke (the old text, anchored with the following _find/expired_at_ns lines, is unique) still gave 152 passed in 115.79s (rc 0). test_revoke_rejects_bool_or_out_of_range_time (test_reservations.py:680) only uses _reserved(spec).",
+     "fix": "Extend test_revoke_rejects_bool_or_out_of_range_time with a 'tombstoned' parameter: revoke the item first, then call revoke(revoked.ledger, id, bad) and expect ReservationInputError. Mutation entry: {\"id\":\"C2-M16\",\"edit\":\"revoke skips its own time check\",\"path\":\"src/trader_domain/risk_reservations.py\",\"old\":\"    _integer(now_utc_ns, _TIME)\\n    item = _find(ledger, reservation_id)\\n    if item.expired_at_ns is not None:\\n\",\"new\":\"    item = _find(ledger, reservation_id)\\n    if item.expired_at_ns is not None:\\n\",\"tests\":[\"tests/unit/risk/test_reservations.py::test_revoke_rejects_bool_or_out_of_range_time\"]}"
+    },
+    {
+     "severity": "minor",
+     "file": "tests/unit/risk/test_memory_store.py",
+     "line": "1039",
+     "problem": "No repository-level test covers a late fact after revoke or expiry. L0 says such a fact is a LIFECYCLE_CONFLICT that holds the whole amount again. The repository can do this only because _lifecycle_unit keeps every stored cash hold, and _cash_views shows a hold again once retained_units > 0. Nothing pins that _lifecycle_unit keeps released holds. A future clean-up that prunes them on release would bring the H1 reservation back without its opening-cash hold, and the current tests would still pass: test_dispatch_partial_fill... compares only holds with retained > 0, and test_unfilled_terminal... expects () either way.",
+     "evidence": "Drafted mutant R-X7, not run because of the 6-run cap: replace '        after.revision, current.states, transition.ledger, current.cash_holds, current.virtual\\n' (unique) with a version that keeps only the holds whose reservation has retained_units > 0 in transition.ledger. Predicted to survive: no lifecycle test re-reads cash_holds after a released item is revived. The only revive test is the L0 test test_late_fact_after_revoke_holds_the_whole_commitment_again, which never touches the repository.",
+     "fix": "Add test_late_dispatch_after_revoke_restores_the_whole_hold_and_its_cash. Commit and take start=_snapshot(repo). Revoke, and assert cash_holds == (). Apply a late Dispatch with _apply and assert faults[0].code is LIFECYCLE_CONFLICT. Then assert _snapshot(repo).cash_holds == start.cash_holds, views[0].quantity == original.quantity and blocks_new_increases. Optionally, in the 600 fee-boundary case, assert that a second entry is no longer admitted. Mutation entry: {\"id\":\"C2-M17\",\"edit\":\"a lifecycle publication prunes released cash holds\",\"path\":\"src/trader/risk/memory_store.py\",\"old\":\"        after.revision, current.states, transition.ledger, current.cash_holds, current.virtual\\n\",\"new\":\"        after.revision, current.states, transition.ledger, tuple(h for h in current.cash_holds if h.requirement.reservation_spec.original.reservation_id in {i.spec.original.reservation_id for i in transition.ledger.items if i.retained_units > 0}), current.virtual\\n\",\"tests\":[\"tests/unit/risk/test_memory_store.py::test_late_dispatch_after_revoke_restores_the_whole_hold_and_its_cash\"]}"
+    }
+   ]
+  }
+ ],
+ "fix": {
+  "status": "PARTIAL",
+  "files_changed": [
+   "src/trader_domain/risk_reservations.py",
+   "src/trader/risk/memory_store.py",
+   "tests/unit/risk/test_reservations.py",
+   "tests/unit/risk/test_memory_store.py",
+   ".cache/p4-impl/R11-C2/mutations-C2.json (git-ignored mutation table)",
+   ".cache/p4-impl/R11-C2/run_mutations_src.py (git-ignored runner; copies src only)",
+   ".cache/p4-impl/R11-C2/mutations-run2.log"
+  ],
+  "tests_added": [
+   "tests/unit/risk/test_memory_store.py::test_late_dispatch_after_a_tombstone_restores_the_whole_hold_and_keeps_its_fault[expired]",
+   "tests/unit/risk/test_memory_store.py::test_late_dispatch_after_a_tombstone_restores_the_whole_hold_and_keeps_its_fault[revoked]",
+   "tests/unit/risk/test_memory_store.py::test_lifecycle_cas_reports_the_root_that_won_the_race",
+   "tests/unit/risk/test_memory_store.py::test_duplicate_lifecycle_answer_never_aliases_the_stored_ledger",
+   "tests/unit/risk/test_memory_store.py::test_lifecycle_inputs_and_answers_never_alias_the_stored_ledger[dispatch|fill|unknown|terminal] (was a single unparametrized test)",
+   "tests/unit/risk/test_memory_store.py::test_contradictory_fact_is_published_as_a_fault_that_keeps_blocking (now also asserts retry.faults == faulted.faults and that both fault answers are detached from the stored witness)",
+   "tests/unit/risk/test_reservations.py::test_revoke_rejects_bool_or_out_of_range_time[*-True] (new tombstoned parameter, 4 cases)",
+   "tests/unit/risk/test_reservations.py::test_late_fact_after_revoke_holds_the_whole_commitment_again (a retried revoke is now expected to be refused)"
+  ],
+  "windows_result": "GREEN. Command: cd <worktree> && PYTHONPATH=<worktree>\\src C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe -m pytest -q -p no:cacheprovider tests/unit/risk/test_reservations.py tests/unit/risk/test_memory_store.py -> 163 passed in 328.00s. Before the fixes the count was 152; the 11 new cases are 3 alias parameters, 1 duplicate-alias test, 1 race test, 2 late-dispatch cases and 4 tombstoned revoke-time cases. Mutations: run_mutations_src.py worked on a scratch copy of src under .cache/p4-impl/R11-C2/scratch, ran the tests from the worktree, and deleted the copy afterwards. Result: 21 killed of 21 (C2-M01..C2-M21, every listed node rc=1, log .cache/p4-impl/R11-C2/mutations-run2.log).",
+  "linux_result": "NOT OBSERVED, so there is no verdict. I started C:/Python314/python.exe -I scripts/linux_gate.py pytest --leg B -- tests/unit/risk tests/architecture -q in the background, writing to .cache/p4-impl/R11-C2/linux-run2.log. When this report was forced, the log still showed only the '===== snapshot' step (it was waiting for a Docker slot or copying the tree), and pytest-B had not started. The lead must read that log, or rerun the same command, for the Linux result. For reference, the previous Linux run of the same selection before these fixes (linux-run1.log) gave 3886 passed and 3 failed, all outside this slice: test_process_boundaries (Windows vault imports), test_venue_static (virtual_account.py) and test_owned_account_source.",
+  "lint_types": "ruff check on all 5 owned files: All checks passed. ruff format --check: 5 files already formatted. mypy --strict (PYTHONPATH=<worktree>\\src) on the same 5 files: Success, no issues found in 5 source files.",
+  "deviations_from_plan": "I fixed finding 1/7 (a retry did not answer its faults) in memory_store.apply_lifecycle, the slice-owned application layer, using a new _raised helper. L0 _apply and the lifecycle_transition shell stay exactly 1:1 with L0. I fixed finding 2 by changing the new L0 revoke function: it answers a duplicate only when item.phase is EXPIRED, so a tombstone revived by a late fact is refused. Finding 4 is not fixed in code. The plan forces it: the tombstone must be allowed before the TTL, because revoke shares expired_at_ns and the plan allows no new phase. The rename withdraw->revoke is forced by tests/architecture/rules/scope.py:173, where FUNDS_MOVEMENT bans the word 'withdraw'. Recording both changes in docs/HANDOFF.md and in the C8 plan text (PLAN.md:335, 346, 354; slices.json P4-01) belongs to the lead, because I do not own those files.",
+  "open_issues": "1) The Linux leg B result for this change has not been observed (see linux_result); it is required before acceptance. 2) The lead must write in HF the relaxation of the L0 _validate_item check: the clause 'or value.expired_at_ns < valid_until' and its message 'only never-dispatched items can expire at their TTL' were removed. The binding half stays, pinned by C2-M07. The lead must also note the withdraw->revoke rename (it is forced by the architecture word ban). 3) Contract note for P5/C8: LifecycleApplied.faults now holds the faults that this same fact raised, on its first application and on its exact retry, which matches reserve. Faults raised by other facts of the same item show only in reservation_views(ledger).conflict_ids, so a dispatcher must check both. 4) Review of every finding: all ten are real. 1 and 7 (duplicate) are fixed (C2-M19). 2 is fixed (C2-M20). 3, 5 and 6 were test gaps and are fixed (C2-M11, M12, M13, M18). 7, the fault-copy part, is fixed (C2-M14), plus a retry-fault copy (C2-M21). 8 is fixed (C2-M15). 9 is fixed (C2-M16). 10 is fixed (C2-M17). The tests for C2-M08 and C2-M09 were moved to the new parametrized node ids. 5) Tree check: before my edits, the sha256 of memory_store.py, reservations.py and risk_reservations.py matched .cache/claude-85437152/mutbak. Now reservations.py still matches, and diff --strip-trailing-cr shows only my explained edits in the other two files. The reviewers' scratch src under mutwork is gone. No reviewer mutation is left; 'published = True' and 'decided = True' were already in HEAD. 6) Empty untracked files named tmpXXXXXXXX keep appearing and disappearing at the worktree root. They are not created by my pytest or ruff runs; another engineer's process is the likely source. I left them alone.",
+  "needs_other_files": "docs/HANDOFF.md, .cache/p4-impl/R11/claude-completion-20261022/PLAN.md (C2 and C8 text: withdraw->revoke, and the tombstone may precede the TTL) and .cache/claude-85437152/slices.json P4-01. All are the lead's; this slice made no edits to them.",
+  "findings_resolution": "F1 (major) REAL, fixed. In apply_lifecycle the duplicate branch now returns faults=_raised(stored, copied): the stored conflicts whose event equals the supplied fact, copied with _conflict, and () for Revoke. Pinned by test_contradictory_fact (retry.faults == faulted.faults) and test_late_dispatch_after_a_tombstone[expired|revoked] (a Dispatch retried after expiry or revoke, with the current or the old stamp, gives duplicate True and the LIFECYCLE_CONFLICT fault). Mutation C2-M19 is killed. F2 (minor) REAL, fixed. L0 revoke now answers a duplicate only when phase is EXPIRED. A revived (conflicted) tombstone raises 'only a never-dispatched RESERVED approval can be revoked'. The test test_late_fact_after_revoke and the repository test now expect this refusal (C2-M20 killed). F3 and F5 (aliasing) REAL test gaps, fixed. The alias test is parametrized over dispatch/fill/unknown/terminal and mutates the caller's event_id, binding and units and the answer's event (C2-M12, M13, M18 killed). The new test_duplicate_lifecycle_answer_never_aliases_the_stored_ledger kills C2-M11. F4 (minor) REAL but plan-forced; the HF and plan recording is passed to the lead (no code change possible without a new marker field). F6 is the same as F3 (Dispatch/Terminal) and is fixed as above. F7 (fault-copy aliasing) REAL, fixed: the contradictory test mutates both fault answers' witness units and binding and asserts the snapshot is unchanged with stored units Fraction(2) (C2-M14 killed, plus C2-M21 for the retry copy). F8 REAL, fixed: test_lifecycle_cas_reports_the_root_that_won_the_race uses two books and commits a BACKTEST close during preparation; the result is Stale with current == the new stamp != start, and that stamp then applies (C2-M15 killed). F9 REAL, fixed: a tombstoned parameter was added (C2-M16 killed on [True-True] and [-1-True]). F10 REAL gap, fixed: test_late_dispatch_after_a_tombstone checks that cash_holds == () after release, == start.cash_holds after the late Dispatch, the whole quantity and margin, conflict_ids, blocks_new_increases, and that a later revoke is refused (C2-M17 killed on both parameters).",
+  "mutations": [
+   {
+    "id": "C2-M11",
+    "edit": "a duplicate lifecycle answer aliases the stored ledger",
+    "path": "src/trader/risk/memory_store.py",
+    "old": "                before,\n                _ledger(stored),\n",
+    "new": "                before,\n                stored,\n",
+    "tests": [
+     "tests/unit/risk/test_memory_store.py::test_duplicate_lifecycle_answer_never_aliases_the_stored_ledger"
+    ]
+   },
+   {
+    "id": "C2-M12",
+    "edit": "a supplied Dispatch is stored without detaching (still validated)",
+    "path": "src/trader/risk/memory_store.py",
+    "old": "        return Dispatch(value.reservation_id, _fact(value.event))\n",
+    "new": "        return Dispatch(value.reservation_id, (_fact(value.event), value.event)[1])\n",
+    "tests": [
+     "tests/unit/risk/test_memory_store.py::test_lifecycle_inputs_and_answers_never_alias_the_stored_ledger[dispatch]"
+    ]
+   },
+   {
+    "id": "C2-M13",
+    "edit": "a supplied Terminal is stored without detaching",
+    "path": "src/trader/risk/memory_store.py",
+    "old": "        return Terminal(value.reservation_id, _fact(value.event))\n",
+    "new": "        return Terminal(value.reservation_id, value.event)\n",
+    "tests": [
+     "tests/unit/risk/test_memory_store.py::test_lifecycle_inputs_and_answers_never_alias_the_stored_ledger[terminal]"
+    ]
+   },
+   {
+    "id": "C2-M14",
+    "edit": "the lifecycle faults answer aliases the stored conflicts",
+    "path": "src/trader/risk/memory_store.py",
+    "old": "\n        faults=tuple(_conflict(fault) for fault in transition.faults),\n",
+    "new": "\n        faults=transition.faults,\n",
+    "tests": [
+     "tests/unit/risk/test_memory_store.py::test_contradictory_fact_is_published_as_a_fault_that_keeps_blocking"
+    ]
+   },
+   {
+    "id": "C2-M15",
+    "edit": "a lost lifecycle race reports the pre-race stamp",
+    "path": "src/trader/risk/memory_store.py",
+    "old": "        return applied if published else Stale(self._current(latest, book))\n",
+    "new": "        return applied if published else Stale(before)\n",
+    "tests": [
+     "tests/unit/risk/test_memory_store.py::test_lifecycle_cas_reports_the_root_that_won_the_race"
+    ]
+   },
+   {
+    "id": "C2-M16",
+    "edit": "revoke skips its own time check",
+    "path": "src/trader_domain/risk_reservations.py",
+    "old": "    _integer(now_utc_ns, _TIME)\n    item = _find(ledger, reservation_id)\n    if item.phase is ReservationPhase.EXPIRED:\n",
+    "new": "    item = _find(ledger, reservation_id)\n    if item.phase is ReservationPhase.EXPIRED:\n",
+    "tests": [
+     "tests/unit/risk/test_reservations.py::test_revoke_rejects_bool_or_out_of_range_time[True-True]",
+     "tests/unit/risk/test_reservations.py::test_revoke_rejects_bool_or_out_of_range_time[-1-True]"
+    ]
+   },
+   {
+    "id": "C2-M17",
+    "edit": "a lifecycle publication prunes released cash holds",
+    "path": "src/trader/risk/memory_store.py",
+    "old": "        after.revision, current.states, transition.ledger, current.cash_holds, current.virtual\n",
+    "new": "        after.revision, current.states, transition.ledger, tuple(h for h in current.cash_holds if h.requirement.reservation_spec.original.reservation_id in {i.spec.original.reservation_id for i in transition.ledger.items if i.retained_units > 0}), current.virtual\n",
+    "tests": [
+     "tests/unit/risk/test_memory_store.py::test_late_dispatch_after_a_tombstone_restores_the_whole_hold_and_keeps_its_fault[expired]",
+     "tests/unit/risk/test_memory_store.py::test_late_dispatch_after_a_tombstone_restores_the_whole_hold_and_keeps_its_fault[revoked]"
+    ]
+   },
+   {
+    "id": "C2-M18",
+    "edit": "a supplied Unknown is stored without detaching",
+    "path": "src/trader/risk/memory_store.py",
+    "old": "        return Unknown(value.reservation_id, _fact(value.event))\n",
+    "new": "        return Unknown(value.reservation_id, value.event)\n",
+    "tests": [
+     "tests/unit/risk/test_memory_store.py::test_lifecycle_inputs_and_answers_never_alias_the_stored_ledger[unknown]"
+    ]
+   },
+   {
+    "id": "C2-M19",
+    "edit": "an exact retry of a contradictory fact answers no fault",
+    "path": "src/trader/risk/memory_store.py",
+    "old": "                faults=_raised(stored, copied),\n",
+    "new": "                faults=(),\n",
+    "tests": [
+     "tests/unit/risk/test_memory_store.py::test_contradictory_fact_is_published_as_a_fault_that_keeps_blocking",
+     "tests/unit/risk/test_memory_store.py::test_late_dispatch_after_a_tombstone_restores_the_whole_hold_and_keeps_its_fault[expired]",
+     "tests/unit/risk/test_memory_store.py::test_late_dispatch_after_a_tombstone_restores_the_whole_hold_and_keeps_its_fault[revoked]"
+    ]
+   },
+   {
+    "id": "C2-M20",
+    "edit": "revoke answers a tombstone revived by a late fact as a duplicate",
+    "path": "src/trader_domain/risk_reservations.py",
+    "old": "    if item.phase is ReservationPhase.EXPIRED:\n",
+    "new": "    if item.expired_at_ns is not None:\n",
+    "tests": [
+     "tests/unit/risk/test_reservations.py::test_late_fact_after_revoke_holds_the_whole_commitment_again[DISPATCH]",
+     "tests/unit/risk/test_reservations.py::test_late_fact_after_revoke_holds_the_whole_commitment_again[FILL]",
+     "tests/unit/risk/test_memory_store.py::test_late_dispatch_after_a_tombstone_restores_the_whole_hold_and_keeps_its_fault[expired]",
+     "tests/unit/risk/test_memory_store.py::test_late_dispatch_after_a_tombstone_restores_the_whole_hold_and_keeps_its_fault[revoked]"
+    ]
+   },
+   {
+    "id": "C2-M21",
+    "edit": "the retry faults answer aliases the stored conflicts",
+    "path": "src/trader/risk/memory_store.py",
+    "old": "        _conflict(fault)\n        for item in ledger.items\n",
+    "new": "        fault\n        for item in ledger.items\n",
+    "tests": [
+     "tests/unit/risk/test_memory_store.py::test_contradictory_fact_is_published_as_a_fault_that_keeps_blocking"
+    ]
+   }
+  ]
+ }
+}

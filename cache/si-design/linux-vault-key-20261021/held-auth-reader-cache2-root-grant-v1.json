@@ -1,0 +1,15 @@
+{
+  "status": "ROOT_GRANT_PRIVATE_HELD_AUTH_EXTRACTION_CACHE2_SOURCE_STATIC_ONLY",
+  "same_owner": "win-naji/Codex01a16039 SAME SI3; author r11_feasibility, different peer later",
+  "baseline": "atomic-writer-v1/source",
+  "original_filevault_sha256": "ecaa37a9387399d533733e5d88c644c36144858f0f87b45c146f5adc9874cca1",
+  "owner_design_sha256": "f1027fe926b800c6a0800515d1a1cd2cdcffb832c136199a5c27e4c0602a4ed9",
+  "candidate_directory": "held-auth-reader-v1",
+  "exact2": ["src/trader_safebox/vault/filevault.py", "tests/safebox/vault/test_held_index_auth.py"],
+  "scope": "Extract exactly the existing primary open/bounded stable read/authentication tail from _perform into two private helpers, returning original opened facts plus the retained same old FD to a future trusted transaction owner. Keep public read_index and all other original reader/kernel helpers whole-AST exact; prove inverse of the declared _perform extraction, byte-exact original test/dependency sources. New helpers never close borrowed parent/old handles or acquire locks, retry, fetch keys, transform, seal, generate nonce or read clocks.",
+  "authority_limit": "FD integers and returned tuples are private facts, not proof of authentication, a held flock or authority. A future original native owner must own and retain one parent plus lock plus same authenticated old FD through commit/cleanup. Public read_index still closes all its own FDs once; no public writer or capability/export.",
+  "tests": "Meaningful real FD/auth/bounded-read/relative-parent/same-inode and caller-owned lifetime tests, ordinary/refusal/control identity and registration failures. Existing70 reader and53 kernel tests remain byte-exact. No original kernel53 rerun solely because a different reader tail moves; a later original70 reader rerun is justified by changed _perform.",
+  "allowed_now": "Source/AST/metadata and locked statics only; no product imports, pytest collection or functional runs until root and different peer review and explicit runtime release.",
+  "actual_source_HF_SAME2_HEAD_origin_rules_manifest_or_router_changes": false,
+  "full_owner_duration_cadence_nonce_generation_or_actual_SI3_accepted": false
+}

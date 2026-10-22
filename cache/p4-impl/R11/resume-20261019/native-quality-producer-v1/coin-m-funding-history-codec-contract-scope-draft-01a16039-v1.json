@@ -1,0 +1,447 @@
+{
+  "kind": "CACHE_CODEC_CONTRACT_AND_EXACT_SCOPE_DRAFT",
+  "status": "DESIGN_ONLY_PENDING_ROOT_AND_INDEPENDENT_SCOPE_REVIEW_NO_IMPLEMENTATION_GRANT",
+  "author": "worker_failure_review / same R11 claim / 01a16039",
+  "purpose": "One bounded COIN_M funding settlement-history acquisition, not prediction, native authority, FundingSample, live risk integration or production polling.",
+  "decision_provenance": {
+    "user_decision": false,
+    "root_choices": [
+      "CM history-only is a useful acquisition foundation; no full pair authority.",
+      "Page=request+rows only: do not invent body hash, fetched/as_of or a UTC chronology field.",
+      "Reuse ORDINARY configured response cap (current default4MiB) without modifying the cap.",
+      "Use an explicit public read API, rather than hiding it under underscore to preserve an old assertion. The one public-surface set gets an exact additive member."
+    ],
+    "draft_choices_requiring_review": [
+      "Exact public method/parser/record names and fields below.",
+      "Closed unknown-key rejection for this new parser only; other parsers retain their existing tolerance.",
+      "Optional-field absence is accepted; explicit null is refused, and rateType text remains opaque including empty text.",
+      "Opaque rateType accepts exact native str through existing ID_MAX_LENGTH=128, no normalization; this is a bounded codec choice, not a financial enum or user decision.",
+      "Preserve arrival order and all duplicate rows; no ascending/completeness proof or Regular/Special reduction."
+    ]
+  },
+  "exact_scope_nine_paths": {
+    "production_four": [
+      "src/trader_domain/funding_history.py",
+      "src/trader/adapters/binance/market_endpoints.py",
+      "src/trader/adapters/binance/parse_market_rest.py",
+      "src/trader/adapters/binance/market_client.py"
+    ],
+    "new_test_two": [
+      "tests/unit/domain/test_funding_history.py",
+      "tests/unit/binance_market/test_coin_m_funding_history.py"
+    ],
+    "old_test_three": [
+      "tests/unit/binance_market/test_market_endpoints.py",
+      "tests/unit/binance_read/test_scope_law.py",
+      "tests/unit/binance_market/test_market_client.py"
+    ],
+    "unchanged_explicit": [
+      "src/trader_domain/market_ports.py",
+      "src/trader/adapters/binance/client.py",
+      "src/trader/adapters/binance/budget.py",
+      "src/trader/adapters/binance/parsing.py",
+      "src/trader/adapters/binance/settings.py",
+      "all native source protocols/families/controller/repository and financial/quality code",
+      "architecture/grants and every other old test"
+    ],
+    "new_paths_absent_at_read": {
+      "src/trader_domain/funding_history.py": true,
+      "tests/unit/domain/test_funding_history.py": true,
+      "tests/unit/binance_market/test_coin_m_funding_history.py": true
+    },
+    "current_new_method_absent": {
+      "path": "src/trader/adapters/binance/market_client.py",
+      "method": "fetch_coin_m_funding_history",
+      "absent": true
+    },
+    "current_new_parser_absent": {
+      "path": "src/trader/adapters/binance/parse_market_rest.py",
+      "parser": "parse_coin_m_funding_history",
+      "absent": true
+    },
+    "no_current_epoch_claim": "Selective bytes below match adoption63968226. No full inventory, HEAD, clean status, current source/SAME2 freeze or gate acceptance assertion is made."
+  },
+  "api": {
+    "public_method": "async BinanceMarketClient.fetch_coin_m_funding_history(self, *, symbol: str, limit: int, start_ms: int | None = None, end_ms: int | None = None) -> FundingHistoryPage",
+    "pure_parser": "parse_coin_m_funding_history(body: object, *, request: FundingHistoryRequest) -> FundingHistoryPage",
+    "endpoint": "One new identity-pinned COIN_M_FUNDING_HISTORY row: name coin_m_funding_history, path /dapi/v1/fundingRate, HostKind.COIN_M, unsigned GET, weight1 with or without symbol, Lane.DATA, ResponseCap.ORDINARY, verified source explicitly citing root official8fb7.",
+    "market_port": "No MarketRest method/signature change; this is a second explicitly tested concrete client read beside that port, following the existing fetch_instrument_risk distinction.",
+    "call_flow": [
+      "Validate an owned immutable request through existing _local before constructing params or touching budget/transport.",
+      "Build params in fixed order: symbol, limit, optional startTime, optional endTime. None omits the optional parameter; integer0 is sent as0. No caller extras/origin/path/endpoint accepted.",
+      "Await exactly one self._get(COIN_M_FUNDING_HISTORY, params). Existing endpoint identity, host, shared budget, cap, failures, ban/throttle and transport rules remain original.",
+      "Return existing _whole(endpoint, parser closure), not _rows: one bad history row fails the whole page, with no skips or repaired holes.",
+      "Do not read self._clock or self._exchange_now, create a source invocation, schedule work, page, poll, retry, sign or restamp. Existing budget monotonic reads continue normally."
+    ]
+  },
+  "value_contract": {
+    "implementation_form": "New standalone L0 module; immutable frozen/slots records with explicit exact-native validation and ValueError for invalid value shape. No adapter imports, clock, I/O, secret, mutable registry or source authority.",
+    "FundingHistoryRequest": {
+      "fields": [
+        "venue: ContractVenue (must be exact COIN_M)",
+        "symbol: str",
+        "limit: int",
+        "start_ms: int | None = None",
+        "end_ms: int | None = None"
+      ],
+      "validation": [
+        "Exact native string symbol: original upper-case/no-whitespace/control and SYMBOL_MAX_LENGTH64 rules; client also reuses original _checked_symbol query alphabet (Unicode alphanumeric plus existing underscore/hyphen). No case conversion or alias mapping.",
+        "Exact int limit1..1000, bool/float/subclass refused;1000 is the documented response bound, not a new risk limit. No implicit default100: caller states the bound.",
+        "Each present time is exact int in0..MAX_INT64, with start<=end when both are present. None is omitted; zero is not an absent sentinel. No comparison with any current clock."
+      ]
+    },
+    "FundingHistoryRow": {
+      "fields": [
+        "venue: ContractVenue (exact COIN_M)",
+        "symbol: str",
+        "funding_time_ms: int",
+        "funding_rate: Decimal",
+        "mark_price: Decimal | None = None",
+        "rate_type: str | None = None"
+      ],
+      "validation": [
+        "Required symbol/time/rate; venue is explicit from the original request, never guessed from spelling or funding sentinel. Row symbol must exactly equal the validated requested symbol.",
+        "funding_time_ms uses original nonnegative int64 integer semantics; a zero timestamp is retained as a supplied integer, not used to classify delivery.",
+        "funding_rate is an exact finite signed Decimal, retaining sign/scale including signed zero, within existing DECIMAL_MAX_DIGITS40/DECIMAL_MAX_EXPONENT30 representation bounds. No fee-like[-1,1] range or absolute/max cost reduction.",
+        "mark_price, if present, is an exact finite nonnegative Decimal with the same existing representation bounds; zero is accepted. Source absence becomes None; present null/empty/non-string/negative wire price fails.",
+        "rate_type, if present, is exact native str length<=existing ID_MAX_LENGTH128, retained byte-for-character at the Unicode string level without strip/casefold/enum/default. Empty string is retained as empty; absent becomes None; present null/non-string/too-long fails. Unknown text is historical opaque data, not Regular/UNKNOWN success."
+      ]
+    },
+    "FundingHistoryPage": {
+      "fields": [
+        "request: FundingHistoryRequest",
+        "rows: tuple[FundingHistoryRow, ...]"
+      ],
+      "validation": [
+        "Exact immutable request and tuple/row types;0<=len(rows)<=request.limit<=1000. Empty tuple is a successful empty history response.",
+        "All row instruments match the request and any explicit inclusive start/end window; an out-of-window/wrong-symbol row fails the whole response rather than being filtered.",
+        "Keep every accepted row in arrival order, including repeated identical rows and different values/rate types at the same timestamp. No sorting, deduplication, aggregation, Regular/Special filtering or latest-settled/completeness claim."
+      ],
+      "excluded_fields": [
+        "No raw_body_sha256 or response hash: unavailable from the current client return seam.",
+        "No canonicalized/re-encoded JSON hash presented as raw response identity.",
+        "No fetched_utc_ns/as_of_utc_ns/current time or inferred exchange/knowledge time.",
+        "No predicted_rate/last_rate, native flag, state verdict, source token, coverage-complete or delivery classification."
+      ]
+    }
+  },
+  "closed_wire_codec": {
+    "body": "An exact plain list only, including empty list. Not a single object, arbitrary Sequence or list subclass. Check len(body)<=request.limit before row traversal/allocation.",
+    "row": "An exact plain dict with exact plain string keys before set-membership/hash/field lookup. Required keys symbol/fundingTime/fundingRate. Only additional accepted keys markPrice and rateType. Reject every unknown key for the entire page with a fixed ParseFailure location/reason; do not echo its value or key text.",
+    "numeric_fields": "Reuse existing _decimal/_integer only after closed native shape checks: wire decimals must be exact strings in the existing <=64-char plain[0-9] grammar (minus permitted only for fundingRate), finite native Decimal, original digits/exponent bounds. JSON numeric/float/bool/scientific-form/whitespace/NaN/Infinity is not converted to a rate string.",
+    "optional_fields": "Do not reuse parsing.optional for these fields because it conflates absent/null/empty. Check presence explicitly: missing may map to None, present must pass its exact type/codec. Preserve opaque rateType empty string if supplied; no semantic interpretation.",
+    "row_errors": "A missing, wrong-type, over-limit, unknown-field, wrong-instrument or window-invalid row raises ParseFailure for the whole page. No Parsed/skipped-row path. New helper error text must contain only fixed field/index/reason and must never include wire value or a donated key string.",
+    "order": "Preserve input sequence and duplicates without sorting or uniqueness checks. Do not transfer the USD-M ascending documentation into a new COIN-M chronology/completeness assertion.",
+    "json_duplicate_key_limit": "Existing decode_json uses json.loads without object_pairs_hook. Duplicate object member keys can already have collapsed before this new parser; this layer cannot prove raw-key uniqueness or recover them. Accepted row duplicates in the top-level list are a separate matter and are preserved. No generic decoder/ReadClient rewrite is included; if raw duplicate-key proof becomes mandatory, stop and expand scope explicitly.",
+    "ownership": "Construct detached immutable rows/tuple and a validated original request record. Caller mutation of decoded list/dict after parsing must not alter the page. Public construction still confers no native/current authority."
+  },
+  "byte_and_resource_limits": {
+    "raw_bytes": "Reuse ResponseCap.ORDINARY -> ReadClient._cap -> configured BinanceReadSettings.max_response_bytes -> HttpRequest.max_response_bytes. Current source default is4*1024*1024; it may be configured lower/higher under existing settings. Do not introduce a1MiB constant, promote EXCHANGE_INFO cap, or claim a parser supplied with decoded objects has checked original raw-byte size.",
+    "rows": "At most the explicitly requested limit, itself at most1000. Refuse an oversized list before per-row reading. No new default row sweep, history paging or row slicing.",
+    "field_bounds": "Original symbol64, decimal text64/digits40/exponent30 and int64 bounds, plus draft reuse of existing opaque-ID text bound128. These are codec representation bounds only, not risk thresholds.",
+    "admission": "COIN_M weight1 uses the same existing shared budget object as current reads, and current ban/throttle/refund/transport deadlines. No ReadClient/WeightBudget/limit/grant change, no USD-M500/5minute claim and no hidden retry.",
+    "privacy": "Historical public data only; no model/account/credential/private stream/clock probe. Error/diagnostic strings keep the existing fixed safe rule vocabulary. Do not render opaque rateType as trusted instruction or as financial authority."
+  },
+  "exact_old_test_edits": [
+    {
+      "path": "tests/unit/binance_market/test_market_endpoints.py",
+      "delta": "Add the new endpoint import and one narrowly scoped test asserting exact endpoint object/path/COIN_M/unsigned/DATA/weight1/ORDINARY/evidence. Leave every original test/helper/assertion AST unchanged; generic existing all-row tests automatically cover the new row. Do not change Phase2 count17 or expected shared rows."
+    },
+    {
+      "path": "tests/unit/binance_read/test_scope_law.py",
+      "delta": "Add only the literal /dapi/v1/fundingRate in the independent MARKET_PATHS set and in the exact MARKET_PATHS-minus-PHASE_2_PATHS expected set inside test_the_market_table_is_exactly_the_documented_market_list. Removing those two added elements must recover the original whole-module AST. No prefix wildcard or other allowance/grant."
+    },
+    {
+      "path": "tests/unit/binance_market/test_market_client.py",
+      "delta": "Add only the literal fetch_coin_m_funding_history to the expected exact public_surface set in test_the_public_surface_of_the_client_is_the_seven_reads_and_the_diagnostics. Removing that added element must recover the original whole-module AST. Keep the function name, write_names refusal, all old public methods and seven-method MarketRest signature test unchanged."
+    }
+  ],
+  "new_test_contract_two_modules": [
+    {
+      "path": "tests/unit/domain/test_funding_history.py",
+      "scope": [
+        "Immutable request/row/page native types, full representation boundaries and invalid bool/subclass/float cases.",
+        "Request0/None/inclusive window edges and exact instrument/venue; rate signed-zero and Decimal scale preserved, no fee range; optional absent versus present null/empty distinction.",
+        "Page empty, order and repeated rows including different opaque rate types at the same timestamp retained; direct row/page mismatches rejected without interpreting settlement type.",
+        "No hash/fetched/as_of/prediction/native/coverage fields or source authority from public record construction."
+      ]
+    },
+    {
+      "path": "tests/unit/binance_market/test_coin_m_funding_history.py",
+      "scope": [
+        "Pinned historical COIN_M perpetual payload with optional markPrice+rateType and pinned delivery empty payload; no API calls. Unknown/omitted/empty rateType text and missing optional fields tested explicitly.",
+        "Exact list/dict/key native shape refusal before donated callbacks; unknown field/key value never echoed; every invalid row fails the complete page without skipping, reordering or coercion.",
+        "One normal real-client call over ScriptedTransport/ReadClient/budgets, through the public method; verify exact original endpoint identity, configured COIN_M origin, fixed params, single request, weight1 and unchanged ban/throttle/error behavior.",
+        "Explicit limit1/1000 and over-bound len failure before row reading;0/1001/bool/float/unsafe symbol/time ordering refuse locally with no transport and no budget charge.",
+        "Set client observation clock/exchange_now to sentinels while the independent actual budget ManualClock remains usable: the new method must not stamp or query an exchange clock; do not misclaim the budget itself has no monotonic reads.",
+        "Verify request.max_response_bytes follows two distinct existing configured ORDINARY caps; no invented raw-body hash, timestamps or cap override. Raw cap enforcement remains the original transport contract.",
+        "Malformed parse -> UNREADABLE with only fixed diagnostics,429/418/budget/transport errors preserve original semantics and request count; no paging, polling or retry. Existing direct source authority/native protocols are untouched."
+      ]
+    }
+  ],
+  "AST_preservation_plan_before_any_runtime": {
+    "production": "All existing functions/classes in market_endpoints.py, parse_market_rest.py and market_client.py must remain full AST exact. Allowed source deltas are new imports, explicitly updated module prose describing the separate read, the one new endpoint declaration plus its MARKET_ENDPOINTS/__all__ addition, new pure parser/helpers, and one new public client method. No initializer/state/budget/clock/protocol/global lookup rewrite.",
+    "new_domain": "New history-only factual records/helpers/constants only, with explicit bounded inputs and no import of trader adapters/risk/admin or runtime ownership registry.",
+    "old_tests": "Normalize precisely the two new scope-path elements and one new public-surface member; whole old modules recover exact AST. Endpoint module recovers exact original AST after removing only new import/new endpoint test. Every old assertion is retained; no weaker subset or skipped check.",
+    "pins": "Freeze exact9 candidate paths, old preimages, JSON contract and official/capture pins before checks. Static/runtime results later belong to those bytes/epoch only. This draft executes no static tools/product imports/tests."
+  },
+  "known_not_closed": [
+    "No prediction semantics verified from Latest funding rate or stream r; no duplication of a single mark field.",
+    "No Regular/Special cost reduction, last-settled coverage or future event selection decision.",
+    "No native knowledge/UTC chronology, as_of mapping, original source protocol or funding pair compiler.",
+    "No production session route, polling cadence, full RiskInputs/evaluate/recheck, native69/effective18P or readiness claim.",
+    "CM fixture extra fields do not establish their absence elsewhere, nor does an empty history response classify arbitrary symbols."
+  ],
+  "selective_read_pins_and_AST_anchors": [
+    {
+      "path": "src/trader/adapters/binance/market_client.py",
+      "sha256": "7fe59b8f0c3e62c8dc3d407566134aa6a0657c1d0700cf8a0c4b882fe6b1d296",
+      "matches_actual7_adoption": true,
+      "anchors": [
+        {
+          "name": "BinanceMarketClient._get",
+          "line": 568,
+          "end_line": 583,
+          "ast_sha256": "dc4eddfbfbaae3b378f7ea1ca11ae201bc04940bb18109baedf9cb635fa8af18"
+        },
+        {
+          "name": "BinanceMarketClient._whole",
+          "line": 625,
+          "end_line": 636,
+          "ast_sha256": "81198f08457b85313ddd33a61077c88333ad168dc8cbbdc5764c4a6a11873adc"
+        },
+        {
+          "name": "BinanceMarketClient._local",
+          "line": 541,
+          "end_line": 555,
+          "ast_sha256": "d89a9f34633fe90a670a9fb783944b865810e41891ca622b06c4054b38da4ab6"
+        },
+        {
+          "name": "_checked_symbol",
+          "line": 236,
+          "end_line": 251,
+          "ast_sha256": "f45fbb8b9cb1c461c98b203a01b4536d5b4fd8d4ce587072ecd2fa3375503bd3"
+        },
+        {
+          "name": "_end_time",
+          "line": 260,
+          "end_line": 265,
+          "ast_sha256": "58c2284cb75c2216690490fe8cb6cc3d3fc721d0539bd6ba010f4bcffe5148c4"
+        }
+      ]
+    },
+    {
+      "path": "src/trader/adapters/binance/parse_market_rest.py",
+      "sha256": "7f21fe09ff8c7d7ec54a549b8aff03294bc20665dee3d27be595b2b3a752957a",
+      "matches_actual7_adoption": true,
+      "anchors": [
+        {
+          "name": "_decimal",
+          "line": 150,
+          "end_line": 162,
+          "ast_sha256": "e16f728fcdbd40932fa456878742c8a66cb284d27690f21f53c4d54633e0613e"
+        },
+        {
+          "name": "_integer",
+          "line": 165,
+          "end_line": 169,
+          "ast_sha256": "6624e6ea2c41549e4333ab71505ef078dc82f273974cfda89a117245768ceb81"
+        },
+        {
+          "name": "_text",
+          "line": 172,
+          "end_line": 176,
+          "ast_sha256": "df15b32d3738619bbf236f5d5095dea6c0029c8da79ed4d92b61516c9b39909e"
+        },
+        {
+          "name": "_rows",
+          "line": 201,
+          "end_line": 205,
+          "ast_sha256": "f205f09fc7ce3029b05a7711b16aaab4b4735334d7c2c25cb468332d32b0bd8b"
+        }
+      ]
+    },
+    {
+      "path": "src/trader/adapters/binance/market_endpoints.py",
+      "sha256": "64adc4cea6aa3e4bb279ed4ac4ff11447635b415a9b0d34685f0c8f4b55b56fa",
+      "matches_actual7_adoption": true,
+      "anchors": [
+        {
+          "name": "_row",
+          "line": 93,
+          "end_line": 117,
+          "ast_sha256": "36a78ce79d4fe33e68a00b598b64cfc416f7a74bd59b9a33f5e4ce62e2f7d901"
+        }
+      ]
+    },
+    {
+      "path": "src/trader/adapters/binance/client.py",
+      "sha256": "d5e79d2e5d721b6f52ff30d4e7ee592859a44dbf4f1e882b95d6d63eeff43625",
+      "matches_actual7_adoption": true,
+      "anchors": [
+        {
+          "name": "ReadClient.get",
+          "line": 221,
+          "end_line": 245,
+          "ast_sha256": "48c42cbd9514efe970d9a31da61d710c5f5b9b60d5a7bf3cc9a58d53fd3f23b9"
+        },
+        {
+          "name": "ReadClient._cap",
+          "line": 264,
+          "end_line": 269,
+          "ast_sha256": "8e1ad7409b16721cdecf5628d1f6b7856c48949bcb305907ed8c7d5711f4a313"
+        },
+        {
+          "name": "ReadClient._request",
+          "line": 271,
+          "end_line": 279,
+          "ast_sha256": "3b1e442cfb9e132bc3c4df21f0ae3166ce3b51a66c4105deec67f45e1b4af30b"
+        },
+        {
+          "name": "ReadClient._interpret",
+          "line": 333,
+          "end_line": 372,
+          "ast_sha256": "f5369acfdde15b468d47a29c6e75f95b126522fc58057b2350070f0c72ffc44d"
+        }
+      ]
+    },
+    {
+      "path": "src/trader/adapters/binance/parsing.py",
+      "sha256": "cca7814bf41bc11c8cb6a48ad297249f7220309712bcb1b538f960d5e80003c1",
+      "matches_actual7_adoption": true,
+      "anchors": [
+        {
+          "name": "decode_json",
+          "line": 80,
+          "end_line": 92,
+          "ast_sha256": "0545a748dcf3cb65ff213d41cae331910d95ce497063278767d9a161f0cbec59"
+        },
+        {
+          "name": "optional",
+          "line": 129,
+          "end_line": 134,
+          "ast_sha256": "68e0ee2ab599a6ed8a3edf1d1dfe7eb8aa083237763b9b0b457f76730680a5f1"
+        },
+        {
+          "name": "ParseFailure",
+          "line": 42,
+          "end_line": 49,
+          "ast_sha256": "7a17af26cfe6248f42f2b2331e0c8c6e0cc0ea40da95d3b5e4c068977549df59"
+        }
+      ]
+    },
+    {
+      "path": "src/trader/adapters/base/readonly.py",
+      "sha256": "e077c6b0eda4f46d959cfbdae7139b2cf3903fae1c94fe622503749021866c6a",
+      "matches_actual7_adoption": true,
+      "anchors": [
+        {
+          "name": "public_surface",
+          "line": 143,
+          "end_line": 150,
+          "ast_sha256": "8e7d0fb001afa53df55d57d2f412aca73d56ae0e4d9b05b9867e589e542aa0db"
+        }
+      ]
+    },
+    {
+      "path": "src/trader_domain/exchange_models.py",
+      "sha256": "440ff6013eef32f08274a55e3d96cd96ec80de43069ea73025b9de9fad67aabe",
+      "matches_actual7_adoption": true,
+      "anchors": [
+        {
+          "name": "_valid_symbol",
+          "line": 120,
+          "end_line": 129,
+          "ast_sha256": "22094476afc5632d057896cd2d775026c08a96674f0de189a98dd25212f68489"
+        }
+      ]
+    },
+    {
+      "path": "src/trader/adapters/binance/settings.py",
+      "sha256": "e7ab7645d70fa5609f813780704f5a8ae2baa537c88d4956ccc7048bda9b5432",
+      "matches_actual7_adoption": true,
+      "anchors": []
+    },
+    {
+      "path": "src/trader/adapters/binance/budget.py",
+      "sha256": "f72d1a61b7d2e1c019a9703467aa0706192c58bc2c3d4a38421521008969c30b",
+      "matches_actual7_adoption": true,
+      "anchors": [
+        {
+          "name": "WeightBudget.admit",
+          "line": 187,
+          "end_line": 207,
+          "ast_sha256": "270ccaa26640612f9eb8c32101747d9c1da97bca252a69a02c0d233a4838ef54"
+        }
+      ]
+    },
+    {
+      "path": "src/trader_domain/market_ports.py",
+      "sha256": "9e9c233a9936a3b08f0c6c44c512353f96c3b9defe6fd06309dfb4be18dcf1a0",
+      "matches_actual7_adoption": true,
+      "anchors": [
+        {
+          "name": "MarketRest",
+          "line": 450,
+          "end_line": 486,
+          "ast_sha256": "d6d713cb4829f40c7e74074bb7fbe1fae431516879fc9e6a8803ddbf0b9ded35"
+        }
+      ]
+    },
+    {
+      "path": "tests/unit/binance_market/test_market_endpoints.py",
+      "sha256": "b8209009bae232f8cb74f32376263e119be924ff8532ea23eddee073067bd2f8",
+      "matches_actual7_adoption": true,
+      "anchors": []
+    },
+    {
+      "path": "tests/unit/binance_read/test_scope_law.py",
+      "sha256": "6315e99b25813403280db91e9614e618fc5e036721d85eec2f979bc1d562acc4",
+      "matches_actual7_adoption": true,
+      "anchors": [
+        {
+          "name": "test_the_market_table_is_exactly_the_documented_market_list",
+          "line": 250,
+          "end_line": 264,
+          "ast_sha256": "d1097822b2ef3ea3c5d1f868435f4d5698eef77bebf98eb843ac77ab8216191e"
+        }
+      ]
+    },
+    {
+      "path": "tests/unit/binance_market/test_market_client.py",
+      "sha256": "2eac6478fa7fddbf5f33f8df514692642fbb5621b8419a51f44eba3477856de1",
+      "matches_actual7_adoption": true,
+      "anchors": [
+        {
+          "name": "test_the_public_surface_of_the_client_is_the_seven_reads_and_the_diagnostics",
+          "line": 538,
+          "end_line": 552,
+          "ast_sha256": "72695567b3e6a3b0e119c5c1fff05bed2a3c467e1e9d4c47006f06b49414f1e6"
+        }
+      ]
+    }
+  ],
+  "reference_pins": [
+    {
+      "path": ".cache/p4-impl/R11/resume-20261019/native-quality-producer-v1/native-funding-original-source-next-proposal-01a16039-v1.json",
+      "sha256": "5a9b15f2491d96bee9a0fafb26d47acf4a4f41e5ed84b33bc8005c66111e5ec5"
+    },
+    {
+      "path": ".cache/p4-impl/R11/resume-20261019/native-quality-producer-v1/funding-official-docs-boundary-root-20261022.json",
+      "sha256": "8fb7c1e915f7402ef305e2b4c6af2f6f8ab141ce62ebbc9695ca6cfb09d3e436"
+    },
+    {
+      "path": ".cache/p4-impl/R11/resume-20261019/native-quality-producer-v1/actual7-adoption.json",
+      "sha256": "63968226ff1681f5cd7c8f340eb8cbd05f1ffba2c22c9e564adba9dfa10f23ec"
+    },
+    {
+      "path": ".cache/design/coinm/out/22_fundingRate_perp.json",
+      "sha256": "59a1c5cdc80443a96b91b66973a9182a7a973a054fbc47f97b90420ff2a37a51"
+    },
+    {
+      "path": ".cache/design/coinm/out/23_fundingRate_dlv.json",
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    }
+  ],
+  "next": "Root and independent scope review first. Only a later explicit cache implementation grant may create the exact4 production +2 new tests +3 old-test deltas. Do not change actual source, shared docs/memory, tests, grants or runtime now."
+}

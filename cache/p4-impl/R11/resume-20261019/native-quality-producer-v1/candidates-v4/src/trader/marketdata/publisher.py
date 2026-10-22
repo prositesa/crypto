@@ -12,8 +12,8 @@ the subject ``global``, the global aggregate, and then each symbol again with th
 (its floor, its codes, its entry gate).
 
 Owner document: MARKET_INTELLIGENCE.md section 11 (MI-Q01 to MI-Q09 and rules MD-01 to MD-54);
-    master-prompt.md Mط¢آ§55 (stale market data, invalid price, missing order book and abnormal
-    latency mean no trade) and Mط¢آ§66 (never assume what happened while disconnected); the Phase 3
+    master-prompt.md Mط·آ¢ط¢آ§55 (stale market data, invalid price, missing order book and abnormal
+    latency mean no trade) and Mط·آ¢ط¢آ§66 (never assume what happened while disconnected); the Phase 3
     design of 2026-10-10 (decisions D9 to D18, task T13 and the user's amendment of the same day).
 Filled in: Phase 3 (AR-P-03), READ SIDE ONLY.
 
@@ -37,19 +37,24 @@ calls it once per second (never faster) is in ``session``. Not thread safe: one 
 loop of the hub.
 """
 
+from collections import deque
 from collections.abc import Callable, Collection, Iterable, Mapping, Sequence
 from dataclasses import dataclass, replace
-from typing import Final, Protocol
+from typing import TYPE_CHECKING, Final, Protocol, cast
 
 from trader.marketdata.loopmon import LagMonitor, LoopLagMonitor
-from trader.marketdata.state import MarketStateStore
+from trader.marketdata.state import MarketStateStore, SymbolLinks
 from trader.marketdata.subscriptions import ConnectionKey
 from trader.marketdata.universe import UniverseTracker
 from trader_domain.clock import NS_PER_MS, NS_PER_S, Clock, OffsetEstimate
-from trader_domain.contract_family import ContractVenue
+from trader_domain.contract_family import ContractRecord, ContractVenue
 from trader_domain.market_models import DataSource, MarkPriceTick, StreamHost, SymbolSnapshot
 from trader_domain.market_quality import (
     Admission,
+    ActivityRate,
+    LatencyTracker,
+    SampleWindow,
+    _Track,
     BookFacts,
     BookPolicy,
     ConnectionFacts,
@@ -89,11 +94,16 @@ from trader_domain.market_quality import (
 from trader_domain.market_source import MarketControlKind, _SourceFamily, _SourceOperations
 from trader_domain.order_book import BookState
 from trader_domain.quality_publication import (
+    NativeQualityPassPublication, NativeQualityTime, NativeQualityUnavailableError,
+    _NativeQualityRaw, _NativeQualityHistory, _NativeTrack, _copy_native_history,
     LegacyQualityTime,
     QualityPassPublication,
     QualityPassRow,
 )
 from trader_domain.stream_seam import StreamRoute
+
+if TYPE_CHECKING:
+    from trader.admin.ctl.market_source import BinanceMarketSource
 
 PUBLISH_PERIOD_NS: Final = NS_PER_S
 """Phase 3 task T13: the verdicts are published once per second, never faster."""
@@ -388,9 +398,8 @@ class VerdictPublisher:
 
     # -- the pass -----------------------------------------------------------------------------
 
-    def _produce_native_quality(self, bridge):
-        from trader.admin.ctl.market_source import _NQ_RUN, BinanceMarketSource
-        from trader_domain.quality_publication import NativeQualityUnavailableError
+    def _produce_native_quality(self, bridge: "BinanceMarketSource") -> NativeQualityPassPublication | None:
+        from trader.admin.ctl.market_source import _NQ_RUN, BinanceMarketSource  # noqa: PLC0415 - cyclic original bridge
 
         if type(bridge) is not BinanceMarketSource:
             raise NativeQualityUnavailableError("original native bridge required")
@@ -710,15 +719,8 @@ class ResumeTracker:
 class _NativeFrozenPorts:
     """Pure adapters over the already frozen graph, never a source backend."""
 
-    def __init__(self, raw: object) -> None:
-        from collections import deque  # noqa: PLC0415
+    def __init__(self, raw: _NativeQualityRaw) -> None:
 
-        from trader_domain.market_quality import (  # noqa: PLC0415
-            ActivityRate,
-            LatencyTracker,
-            SampleWindow,
-        )
-        from trader_domain.quality_publication import _NativeQualityRaw  # noqa: PLC0415
 
         if type(raw) is not _NativeQualityRaw:
             raise TypeError("exact native raw quality is required")
@@ -740,7 +742,7 @@ class _NativeFrozenPorts:
             activity._tau_ns, activity._weight, activity._last_ns = tau, weight, last
             self.activity[item.snapshot.record.symbol] = activity
 
-    def admission(self, record: object, now: int) -> Admission:
+    def admission(self, record: ContractRecord, now: int) -> Admission:
         from trader_domain.market_quality import evaluate_admission  # noqa: PLC0415
 
         item = self.rows[record.symbol]
@@ -750,8 +752,7 @@ class _NativeFrozenPorts:
             record, listing_age_ns=age, listing_max_age_ns=self.raw.listing_max_age_ns
         )
 
-    def links(self, symbol: str) -> object:
-        from trader.marketdata.state import SymbolLinks  # noqa: PLC0415
+    def links(self, symbol: str) -> SymbolLinks:
 
         item = self.rows[symbol]
         return SymbolLinks(top=item.top_link, mark=item.mark_link, book=item.depth_link)
@@ -813,25 +814,20 @@ class _NativeEvaluation:
     _breadth = VerdictPublisher._breadth
 
 
-def _evaluate_native_quality(raw: object, original: object, time: object) -> tuple[object, object]:
-    from trader_domain.market_quality import _Track  # noqa: PLC0415
-    from trader_domain.quality_publication import (  # noqa: PLC0415
-        NativeQualityPassPublication,
-        NativeQualityTime,
-        _copy_native_history,
-        _NativeQualityHistory,
-        _NativeQualityRaw,
-        _NativeTrack,
-    )
+def _evaluate_native_quality(
+    raw: _NativeQualityRaw, original: _NativeQualityHistory, time: NativeQualityTime,
+) -> tuple[NativeQualityPassPublication, _NativeQualityHistory]:
 
     if type(raw) is not _NativeQualityRaw or type(time) is not NativeQualityTime:
         raise TypeError("exact native inputs/time required")
     history = _copy_native_history(original)
     ports = _NativeFrozenPorts(raw)
     ports.resume._epoch, ports.resume._since = history.resume_epoch, history.resume_since_ns
-    work = _NativeEvaluation()
+    work = cast("VerdictPublisher", _NativeEvaluation())
     work._policy, work._book_policy = raw.policy, raw.book_policy
-    work._store = work._tracker = work._books = ports
+    work._store = cast("MarketStateStore", ports)
+    work._tracker = cast("UniverseTracker", ports)
+    work._books = ports
     work._proofs = ports.proofs
     work._ask_proof = ports.pending_proof
     work._seen = set(history.seen)

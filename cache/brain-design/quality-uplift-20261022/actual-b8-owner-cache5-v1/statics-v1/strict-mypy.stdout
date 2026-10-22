@@ -1,0 +1,8 @@
+src\trader\agent\brain\prompts.py:160: error: Left operand of "and" is always true  [redundant-expr]
+src\trader\agent\brain\prompts.py:204: error: Incompatible types in assignment (expression has type "None", variable has type "str")  [assignment]
+src\trader\agent\brain\check.py:98: error: Left operand of "and" is always true  [redundant-expr]
+tests\unit\brain\test_output_check_owner.py:401: error: Non-overlapping identity check (left operand type: "GroundingContractError", right operand type: "RuntimeError")  [comparison-overlap]
+tests\unit\brain\test_output_check_owner.py:512: error: Non-overlapping equality check (left operand type: "list[tuple[bytes, int]]", right operand type: "list[bytes]")  [comparison-overlap]
+tests\unit\brain\test_output_check_owner.py:512: error: Non-overlapping equality check (left operand type: "list[bytes]", right operand type: "list[str]")  [comparison-overlap]
+tests\unit\brain\test_output_check_owner.py:513: error: Non-overlapping equality check (left operand type: "list[PromptBinding]", right operand type: "list[JournalTerminal]")  [comparison-overlap]
+Found 7 errors in 3 files (checked 5 source files)

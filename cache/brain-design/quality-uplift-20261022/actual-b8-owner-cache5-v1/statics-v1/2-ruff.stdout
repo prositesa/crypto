@@ -1,0 +1,113 @@
+[
+  {
+    "cell": null,
+    "code": "INP001",
+    "end_location": {
+      "column": 1,
+      "row": 1
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\agent\\brain\\check.py",
+    "fix": null,
+    "location": {
+      "column": 1,
+      "row": 1
+    },
+    "message": "File `src\\trader\\agent\\brain\\check.py` is part of an implicit namespace package. Add an `__init__.py`.",
+    "name": "implicit-namespace-package",
+    "noqa_row": 13,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/implicit-namespace-package"
+  },
+  {
+    "cell": null,
+    "code": "PLR2004",
+    "end_location": {
+      "column": 29,
+      "row": 98
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\agent\\brain\\check.py",
+    "fix": null,
+    "location": {
+      "column": 28,
+      "row": 98
+    },
+    "message": "Magic value used in comparison, consider replacing `3` with a constant variable",
+    "name": "magic-value-comparison",
+    "noqa_row": 98,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/magic-value-comparison"
+  },
+  {
+    "cell": null,
+    "code": "PLR0915",
+    "end_location": {
+      "column": 16,
+      "row": 184
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\agent\\brain\\check.py",
+    "fix": null,
+    "location": {
+      "column": 5,
+      "row": 184
+    },
+    "message": "Too many statements (59 > 50)",
+    "name": "too-many-statements",
+    "noqa_row": 184,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/too-many-statements"
+  },
+  {
+    "cell": null,
+    "code": "RUF100",
+    "end_location": {
+      "column": 46,
+      "row": 238
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\agent\\brain\\check.py",
+    "fix": {
+      "applicability": "safe",
+      "edits": [
+        {
+          "content": "",
+          "end_location": {
+            "column": 99,
+            "row": 238
+          },
+          "location": {
+            "column": 30,
+            "row": 238
+          }
+        }
+      ],
+      "message": "Remove unused `noqa` directive"
+    },
+    "location": {
+      "column": 32,
+      "row": 238
+    },
+    "message": "Unused `noqa` directive (unused: `BLE001`)",
+    "name": "unused-noqa",
+    "noqa_row": 238,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/unused-noqa"
+  },
+  {
+    "cell": null,
+    "code": "TRY300",
+    "end_location": {
+      "column": 28,
+      "row": 256
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\agent\\brain\\check.py",
+    "fix": null,
+    "location": {
+      "column": 9,
+      "row": 256
+    },
+    "message": "Consider moving this statement to an `else` block",
+    "name": "try-consider-else",
+    "noqa_row": 256,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/try-consider-else"
+  }
+]

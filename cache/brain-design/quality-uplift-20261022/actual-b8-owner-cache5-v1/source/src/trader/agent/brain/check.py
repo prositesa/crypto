@@ -93,10 +93,15 @@ class CheckedCallFacts:
 def _timeout_ns(timing: tuple[int, int, int], provider: str, remaining: int) -> int:
     # Explicit supplied C9 values: effective role timeout, cloud ceiling, margin.
     # No numeric default or newly selected provider/role setting is introduced.
-    if not (type(timing) is tuple and len(timing) == 3
-            and all(type(value) is int for value in timing)
-            and timing[0] > 0 and timing[1] > 0 and timing[2] >= 0
-            and type(remaining) is int):
+    if not (
+        type(timing) is tuple
+        and len(timing) == 3
+        and all(type(value) is int for value in timing)
+        and timing[0] > 0
+        and timing[1] > 0
+        and timing[2] >= 0
+        and type(remaining) is int
+    ):
         _refuse("INPUT")
     cap = timing[0] if provider == ProviderId.OLLAMA.value else min(timing[0], timing[1])
     selected = min(cap, remaining - timing[2])
@@ -131,8 +136,13 @@ def _decode_and_check(held: _HeldPlan, raw: bytes) -> CheckedCallFacts:
 
 
 def _cleanup(
-    cancel: Callable[[bytes], None], finish: Callable[[str], None], request_id: str,
-    cancel_frame: bytes, *, do_cancel: bool, active_control: bool,
+    cancel: Callable[[bytes], None],
+    finish: Callable[[str], None],
+    request_id: str,
+    cancel_frame: bytes,
+    *,
+    do_cancel: bool,
+    active_control: bool,
 ) -> bool:
     failed = False
     pending: BaseException | None = None
@@ -162,7 +172,9 @@ def _cleanup(
 def _terminal(facts: CheckedCallFacts) -> JournalTerminal:
     checked = facts.checked_output
     return JournalTerminal(
-        facts.binding, facts.response_frame_sha256, facts.transport_result.outcome.value,
+        facts.binding,
+        facts.response_frame_sha256,
+        facts.transport_result.outcome.value,
         facts.transport_result.output_sha256,
         "PARSED" if type(checked) is Parsed else "ABSTAIN",
         checked.reason.value if type(checked) is Abstain else None,
@@ -170,8 +182,12 @@ def _terminal(facts: CheckedCallFacts) -> JournalTerminal:
 
 
 def _run_closed(
-    seen: set[str], plan: PreparedCallPlan, link: LinkPort, deadline: DeadlinePort,
-    journal: JournalPort, timing: tuple[int, int, int],
+    seen: set[str],
+    plan: PreparedCallPlan,
+    link: LinkPort,
+    deadline: DeadlinePort,
+    journal: JournalPort,
+    timing: tuple[int, int, int],
 ) -> tuple[str, CheckedCallFacts | None]:
     held = answer = raw = cancel_frame = None
     exchange = cancel = finish = read = begin = completed = local_refusal = None
@@ -186,9 +202,9 @@ def _run_closed(
         exchange, cancel, finish = link.exchange, link.cancel, link.finish
         read, begin = deadline.remaining_ns, journal.begin
         completed, local_refusal = journal.completed, journal.local_refusal
-        cancel_frame = encode_frame(LinkFrame(
-            LinkVerb.CALL_CANCEL, CallCancel(request_id=held.binding.request_id)
-        ))
+        cancel_frame = encode_frame(
+            LinkFrame(LinkVerb.CALL_CANCEL, CallCancel(request_id=held.binding.request_id))
+        )
         try:
             stage = "DUPLICATE"
             if held.binding.request_id in seen:
@@ -223,8 +239,14 @@ def _run_closed(
             active_control = True
             raise
         finally:
-            if attempted and _cleanup(cancel, finish, held.binding.request_id, cancel_frame,
-                                      do_cancel=answer is None, active_control=active_control):
+            if attempted and _cleanup(
+                cancel,
+                finish,
+                held.binding.request_id,
+                cancel_frame,
+                do_cancel=answer is None,
+                active_control=active_control,
+            ):
                 code, stage, answer = "UNAVAILABLE", "FINISH", None
         if answer is not None:
             stage = "JOURNAL"
@@ -249,8 +271,13 @@ class OutputCheck:
         self._seen: set[str] = set()
 
     def exchange_once(
-        self, plan: PreparedCallPlan, link: LinkPort, deadline: DeadlinePort,
-        journal: JournalPort, *, timing_ns: tuple[int, int, int],
+        self,
+        plan: PreparedCallPlan,
+        link: LinkPort,
+        deadline: DeadlinePort,
+        journal: JournalPort,
+        *,
+        timing_ns: tuple[int, int, int],
     ) -> CheckedCallFacts:
         """Run once with explicit C9 values, returning only after terminal sink acceptance."""
         code, answer = "UNAVAILABLE", None

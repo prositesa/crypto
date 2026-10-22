@@ -1,0 +1,56 @@
+[
+  {
+    "cell": null,
+    "code": "PT018",
+    "end_location": {
+      "column": 52,
+      "row": 150
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\tests\\unit\\brain\\test_prompt_binding.py",
+    "fix": {
+      "applicability": "safe",
+      "edits": [
+        {
+          "content": "    assert first is not None\n    assert second is not None\n",
+          "end_location": {
+            "column": 1,
+            "row": 151
+          },
+          "location": {
+            "column": 1,
+            "row": 150
+          }
+        }
+      ],
+      "message": "Break down assertion into multiple parts"
+    },
+    "location": {
+      "column": 5,
+      "row": 150
+    },
+    "message": "Assertion should be broken down into multiple parts",
+    "name": "pytest-composite-assertion",
+    "noqa_row": 150,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/pytest-composite-assertion"
+  },
+  {
+    "cell": null,
+    "code": "SLOT001",
+    "end_location": {
+      "column": 23,
+      "row": 217
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\tests\\unit\\brain\\test_prompt_binding.py",
+    "fix": null,
+    "location": {
+      "column": 11,
+      "row": 217
+    },
+    "message": "Subclasses of `tuple` should define `__slots__`",
+    "name": "no-slots-in-tuple-subclass",
+    "noqa_row": 217,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/no-slots-in-tuple-subclass"
+  }
+]

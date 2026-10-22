@@ -23,7 +23,13 @@ from trader_domain.brain_context import PreparedGroundedContext, prepare_grounde
 from trader_domain.brain_grounding import GroundingContractError
 from trader_domain.brain_outputs import Abstain, GroundingPolicy, Parsed, SchemaMode
 from trader_domain.brain_pack import EvidencePack, pack_bytes
-from trader_domain.brain_wire import BrainCallRequest, BrainCallResult, LinkFrame, LinkVerb, encode_frame
+from trader_domain.brain_wire import (
+    BrainCallRequest,
+    BrainCallResult,
+    LinkFrame,
+    LinkVerb,
+    encode_frame,
+)
 from trader_domain.canonical_json import canonical_bytes, loads_strict
 
 
@@ -84,14 +90,24 @@ def _binding_for(
 ) -> PromptBinding:
     view = context.inspection()
     return PromptBinding(
-        view.provider_id, view.request_id, view.cycle_id, view.role, view.account_id,
-        view.model_id, view.deadline_utc_ns, view.output_schema_id, view.market_pack_sha256,
-        view.full_pack_canonical_sha256, view.system_text_utf8_sha256,
+        view.provider_id,
+        view.request_id,
+        view.cycle_id,
+        view.role,
+        view.account_id,
+        view.model_id,
+        view.deadline_utc_ns,
+        view.output_schema_id,
+        view.market_pack_sha256,
+        view.full_pack_canonical_sha256,
+        view.system_text_utf8_sha256,
         view.user_text_utf8_sha256,
-        hashlib.sha256(canonical_bytes({
-            "system_text": request.system_text, "user_text": request.user_text
-        })).hexdigest(),
-        hashlib.sha256(frame).hexdigest(), card[0], card[1],
+        hashlib.sha256(
+            canonical_bytes({"system_text": request.system_text, "user_text": request.user_text})
+        ).hexdigest(),
+        hashlib.sha256(frame).hexdigest(),
+        card[0],
+        card[1],
     )
 
 
@@ -101,8 +117,11 @@ def _capture_plan(plan: PreparedCallPlan) -> tuple[str, _HeldPlan | None]:
         if type(plan) is not PreparedCallPlan:
             return "INPUT", None
         context, binding, frame = plan._context, plan._binding, plan._frame
-        if not (type(context) is PreparedGroundedContext and type(binding) is PromptBinding
-                and type(frame) is bytes):
+        if not (
+            type(context) is PreparedGroundedContext
+            and type(binding) is PromptBinding
+            and type(frame) is bytes
+        ):
             return "INPUT", None
         request = context.outbound_request()
         expected = encode_frame(LinkFrame(LinkVerb.CALL_REQUEST, request))
@@ -119,21 +138,35 @@ def _capture_plan(plan: PreparedCallPlan) -> tuple[str, _HeldPlan | None]:
 
 
 def _make_plan(
-    provider: ProviderId, request: BrainCallRequest, pack: EvidencePack,
-    mode: SchemaMode, symbol: str | None, policy: GroundingPolicy,
+    provider: ProviderId,
+    request: BrainCallRequest,
+    pack: EvidencePack,
+    mode: SchemaMode,
+    symbol: str | None,
+    policy: GroundingPolicy,
     role_card: tuple[str, str, str],
 ) -> tuple[str, PreparedCallPlan | None]:
     held_pack = held_request = tree = context = frame = owner = None
     stage = "INPUT"
     try:
-        if not (type(provider) is ProviderId and type(request) is BrainCallRequest
-                and type(pack) is EvidencePack and type(mode) is SchemaMode
-                and type(policy) is GroundingPolicy and (symbol is None or type(symbol) is str)
-                and type(role_card) is tuple and len(role_card) == 3
-                and all(type(value) is str for value in role_card)):
+        if not (
+            type(provider) is ProviderId
+            and type(request) is BrainCallRequest
+            and type(pack) is EvidencePack
+            and type(mode) is SchemaMode
+            and type(policy) is GroundingPolicy
+            and (symbol is None or type(symbol) is str)
+            and type(role_card) is tuple
+            and len(role_card) == 3
+            and all(type(value) is str for value in role_card)
+        ):
             return "INPUT", None
         version, card_text, expected_hash = role_card
-        if not version or not card_text or hashlib.sha256(card_text.encode("utf-8")).hexdigest() != expected_hash:
+        if (
+            not version
+            or not card_text
+            or hashlib.sha256(card_text.encode("utf-8")).hexdigest() != expected_hash
+        ):
             return "INPUT", None
         held_request = BrainCallRequest.model_validate(
             request.model_dump(mode="python", warnings="error"), strict=True
@@ -144,18 +177,20 @@ def _make_plan(
         # The original context checks the offered identity/ref before rendering;
         # a wrong template pack binding is never silently repaired by this factory.
         stage = "CONTEXT"
-        context = prepare_grounded_context(provider, held_request, held_pack,
-            mode=mode, symbol=symbol, policy=policy)
+        context = prepare_grounded_context(
+            provider, held_request, held_pack, mode=mode, symbol=symbol, policy=policy
+        )
         stage = "RENDER"
         tree = held_request.model_dump(mode="python", warnings="error")
         tree["system_text"] = held_request.system_text + "\n" + card_text
-        tree["user_text"] = canonical_bytes({
-            "evidence_pack": loads_strict(pack_bytes(held_pack))
-        }).decode("utf-8")
+        tree["user_text"] = canonical_bytes(
+            {"evidence_pack": loads_strict(pack_bytes(held_pack))}
+        ).decode("utf-8")
         held_request = BrainCallRequest.model_validate(tree, strict=True)
         tree = None
-        context = prepare_grounded_context(provider, held_request, held_pack,
-            mode=mode, symbol=symbol, policy=policy)
+        context = prepare_grounded_context(
+            provider, held_request, held_pack, mode=mode, symbol=symbol, policy=policy
+        )
         frame = encode_frame(LinkFrame(LinkVerb.CALL_REQUEST, context.outbound_request()))
         owner = PreparedCallPlan()
         owner._binding = _binding_for(context, held_request, frame, (version, expected_hash))
@@ -170,8 +205,13 @@ def _make_plan(
 
 
 def prepare_call_plan(
-    bound_provider: ProviderId, request: BrainCallRequest, pack: EvidencePack, *,
-    mode: SchemaMode, symbol: str | None, policy: GroundingPolicy,
+    bound_provider: ProviderId,
+    request: BrainCallRequest,
+    pack: EvidencePack,
+    *,
+    mode: SchemaMode,
+    symbol: str | None,
+    policy: GroundingPolicy,
     role_card: tuple[str, str, str],
 ) -> PreparedCallPlan:
     """Capture a supplied full pack and pinned role card before any external effect.

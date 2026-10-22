@@ -28,17 +28,26 @@ PROVIDER = ProviderId.CLAUDE_CLI
 
 def originals(schema: str = FORECAST) -> tuple[BrainCallRequest, EvidencePack]:
     pack = evidence_pack()
-    request = call_request(pack, schema).model_copy(update={
-        "system_text": CANARY, "user_text": "replaced template data",
-        "deadline_utc_ns": 200,
-    })
+    request = call_request(pack, schema).model_copy(
+        update={
+            "system_text": CANARY,
+            "user_text": "replaced template data",
+            "deadline_utc_ns": 200,
+        }
+    )
     return request, pack
 
 
 def plan_for(request: BrainCallRequest, pack: EvidencePack) -> PreparedCallPlan:
-    return prepare_call_plan(PROVIDER, request, pack, mode=SchemaMode.NATIVE,
+    return prepare_call_plan(
+        PROVIDER,
+        request,
+        pack,
+        mode=SchemaMode.NATIVE,
         symbol=None if request.output_schema_id == FORECAST else "BTCUSDT",
-        policy=POLICY, role_card=ROLE_CARD)
+        policy=POLICY,
+        role_card=ROLE_CARD,
+    )
 
 
 def refused(action: Callable[[], object], code: str) -> GroundingContractError:
@@ -58,9 +67,23 @@ def refused(action: Callable[[], object], code: str) -> GroundingContractError:
             found = True
             assert frame.f_code.co_freevars == ()
             assert CANARY not in repr(frame.f_locals)
-            for name in ("bound_provider", "request", "pack", "mode", "symbol", "policy",
-                         "role_card", "held_pack", "held_request", "tree", "context",
-                         "frame", "owner", "card_text", "error"):
+            for name in (
+                "bound_provider",
+                "request",
+                "pack",
+                "mode",
+                "symbol",
+                "policy",
+                "role_card",
+                "held_pack",
+                "held_request",
+                "tree",
+                "context",
+                "frame",
+                "owner",
+                "card_text",
+                "error",
+            ):
                 assert name not in frame.f_locals or frame.f_locals[name] is None
         tb = tb.tb_next
     assert found
@@ -68,7 +91,9 @@ def refused(action: Callable[[], object], code: str) -> GroundingContractError:
 
 
 @pytest.mark.parametrize("schema", [FORECAST, ADVISOR, DECISION])
-def test_original_context_receives_exact_embedded_fullpack_and_original_binding(schema: str) -> None:
+def test_original_context_receives_exact_embedded_fullpack_and_original_binding(
+    schema: str,
+) -> None:
     request, pack = originals(schema)
     owner = plan_for(request, pack)
     code, held = _capture_plan(owner)
@@ -84,10 +109,20 @@ def test_original_context_receives_exact_embedded_fullpack_and_original_binding(
     assert outbound.pack_sha256 == pack.content_sha256() == held.binding.market_pack_sha256
     assert outbound.pack_ref == pack.pack_ref
     assert held.binding.full_pack_sha256 == hashlib.sha256(pack_bytes(pack)).hexdigest()
-    assert held.binding.core_text_pair_v1_sha256 == hashlib.sha256(canonical_bytes({
-        "system_text": outbound.system_text, "user_text": outbound.user_text,
-    })).hexdigest()
-    assert held.binding.system_text_sha256 == hashlib.sha256(outbound.system_text.encode()).hexdigest()
+    assert (
+        held.binding.core_text_pair_v1_sha256
+        == hashlib.sha256(
+            canonical_bytes(
+                {
+                    "system_text": outbound.system_text,
+                    "user_text": outbound.user_text,
+                }
+            )
+        ).hexdigest()
+    )
+    assert (
+        held.binding.system_text_sha256 == hashlib.sha256(outbound.system_text.encode()).hexdigest()
+    )
     assert held.binding.user_text_sha256 == hashlib.sha256(outbound.user_text.encode()).hexdigest()
     assert held.binding.request_frame_sha256 == hashlib.sha256(held.frame).hexdigest()
     assert held.binding.request_frame_sha256 != hashlib.sha256(held.frame[4:]).hexdigest()
@@ -100,11 +135,16 @@ def test_original_context_receives_exact_embedded_fullpack_and_original_binding(
 
 def test_self_review_only_change_changes_fullpack_text_pair_frame_but_not_market_sha() -> None:
     request, pack = originals()
-    review = SelfReview(invalid_outputs="INSUFFICIENT_DATA", late_answers="INSUFFICIENT_DATA",
-        calibration="INSUFFICIENT_DATA", confident_misses="INSUFFICIENT_DATA",
-        lessons="INSUFFICIENT_DATA")
-    reviewed = EvidencePack.seal(as_of_exch_ms=pack.as_of_exch_ms, symbols=pack.symbols,
-        self_review=review)
+    review = SelfReview(
+        invalid_outputs="INSUFFICIENT_DATA",
+        late_answers="INSUFFICIENT_DATA",
+        calibration="INSUFFICIENT_DATA",
+        confident_misses="INSUFFICIENT_DATA",
+        lessons="INSUFFICIENT_DATA",
+    )
+    reviewed = EvidencePack.seal(
+        as_of_exch_ms=pack.as_of_exch_ms, symbols=pack.symbols, self_review=review
+    )
     _, first = _capture_plan(plan_for(request, pack))
     _, second = _capture_plan(plan_for(request, reviewed))
     assert first is not None and second is not None
@@ -134,22 +174,40 @@ def test_caller_mutation_after_factory_cannot_change_captured_pack_request_or_po
 @pytest.mark.parametrize("field", ["pack_sha256", "pack_ref", "purpose"])
 def test_bad_template_context_is_not_silently_repaired_by_rendering(field: str) -> None:
     request, pack = originals()
-    changes: dict[str, object] = {"pack_sha256": "0" * 64, "pack_ref": "pk_0000000000000000",
-        "purpose": "PROBE"}
+    changes: dict[str, object] = {
+        "pack_sha256": "0" * 64,
+        "pack_ref": "pk_0000000000000000",
+        "purpose": "PROBE",
+    }
     bad = request.model_copy(update={field: changes[field]})
     error = refused(lambda: plan_for(bad, pack), "INPUT" if field == "purpose" else "CONTEXT")
     assert type(error) is GroundingContractError
 
 
-@pytest.mark.parametrize("card", [
-    ("synthetic-v1", CARD, "0" * 64), ("", CARD, ROLE_CARD[2]),
-    ("synthetic-v1", "", ROLE_CARD[2]), ("synthetic-v1", CARD),
-    ["synthetic-v1", CARD, ROLE_CARD[2]],
-])
+@pytest.mark.parametrize(
+    "card",
+    [
+        ("synthetic-v1", CARD, "0" * 64),
+        ("", CARD, ROLE_CARD[2]),
+        ("synthetic-v1", "", ROLE_CARD[2]),
+        ("synthetic-v1", CARD),
+        ["synthetic-v1", CARD, ROLE_CARD[2]],
+    ],
+)
 def test_card_version_text_hash_and_exact_native_shape_are_required(card: object) -> None:
     request, pack = originals()
-    refused(lambda: prepare_call_plan(PROVIDER, request, pack, mode=SchemaMode.NATIVE,
-        symbol=None, policy=POLICY, role_card=cast("tuple[str, str, str]", card)), "INPUT")
+    refused(
+        lambda: prepare_call_plan(
+            PROVIDER,
+            request,
+            pack,
+            mode=SchemaMode.NATIVE,
+            symbol=None,
+            policy=POLICY,
+            role_card=cast("tuple[str, str, str]", card),
+        ),
+        "INPUT",
+    )
 
 
 def test_foreign_card_subclass_is_rejected_before_offered_len_or_hash() -> None:
@@ -162,32 +220,73 @@ def test_foreign_card_subclass_is_rejected_before_offered_len_or_hash() -> None:
             raise AssertionError("must reject the native shape first")
 
     offered = ForeignTuple(ROLE_CARD)
-    refused(lambda: prepare_call_plan(PROVIDER, request, pack, mode=SchemaMode.NATIVE,
-        symbol=None, policy=POLICY, role_card=cast("tuple[str, str, str]", offered)), "INPUT")
+    refused(
+        lambda: prepare_call_plan(
+            PROVIDER,
+            request,
+            pack,
+            mode=SchemaMode.NATIVE,
+            symbol=None,
+            policy=POLICY,
+            role_card=cast("tuple[str, str, str]", offered),
+        ),
+        "INPUT",
+    )
     assert called == []
 
 
 @pytest.mark.parametrize("field", ["request", "pack", "provider", "policy", "mode"])
 def test_exact_original_types_are_required(field: str) -> None:
     request, pack = originals()
-    values: dict[str, object] = {"request": request, "pack": pack, "provider": PROVIDER,
-        "policy": POLICY, "mode": SchemaMode.NATIVE}
+    values: dict[str, object] = {
+        "request": request,
+        "pack": pack,
+        "provider": PROVIDER,
+        "policy": POLICY,
+        "mode": SchemaMode.NATIVE,
+    }
     values[field] = object()
-    refused(lambda: prepare_call_plan(cast("ProviderId", values["provider"]),
-        cast("BrainCallRequest", values["request"]), cast("EvidencePack", values["pack"]),
-        mode=cast("SchemaMode", values["mode"]), symbol=None,
-        policy=cast("GroundingPolicy", values["policy"]), role_card=ROLE_CARD), "INPUT")
+    refused(
+        lambda: prepare_call_plan(
+            cast("ProviderId", values["provider"]),
+            cast("BrainCallRequest", values["request"]),
+            cast("EvidencePack", values["pack"]),
+            mode=cast("SchemaMode", values["mode"]),
+            symbol=None,
+            policy=cast("GroundingPolicy", values["policy"]),
+            role_card=ROLE_CARD,
+        ),
+        "INPUT",
+    )
 
 
 def test_request_caps_and_nonforecast_explicit_symbol_use_original_contracts() -> None:
     request, pack = originals(DECISION)
-    refused(lambda: prepare_call_plan(PROVIDER, request, pack, mode=SchemaMode.NATIVE,
-        symbol=None, policy=POLICY, role_card=ROLE_CARD), "CONTEXT")
+    refused(
+        lambda: prepare_call_plan(
+            PROVIDER,
+            request,
+            pack,
+            mode=SchemaMode.NATIVE,
+            symbol=None,
+            policy=POLICY,
+            role_card=ROLE_CARD,
+        ),
+        "CONTEXT",
+    )
     oversized = "x" * (32 * 1024)
-    refused(lambda: prepare_call_plan(PROVIDER, request, pack, mode=SchemaMode.NATIVE,
-        symbol="BTCUSDT", policy=POLICY,
-        role_card=("synthetic-v1", oversized, hashlib.sha256(oversized.encode()).hexdigest())),
-        "INPUT")
+    refused(
+        lambda: prepare_call_plan(
+            PROVIDER,
+            request,
+            pack,
+            mode=SchemaMode.NATIVE,
+            symbol="BTCUSDT",
+            policy=POLICY,
+            role_card=("synthetic-v1", oversized, hashlib.sha256(oversized.encode()).hexdigest()),
+        ),
+        "INPUT",
+    )
 
 
 def test_unexpected_original_context_fault_does_not_escape_private_factory(

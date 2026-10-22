@@ -1,0 +1,107 @@
+[
+  {
+    "cell": null,
+    "code": "RUF100",
+    "end_location": {
+      "column": 63,
+      "row": 259
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\tests\\unit\\brain\\test_output_check_owner.py",
+    "fix": {
+      "applicability": "safe",
+      "edits": [
+        {
+          "content": "",
+          "end_location": {
+            "column": 106,
+            "row": 259
+          },
+          "location": {
+            "column": 47,
+            "row": 259
+          }
+        }
+      ],
+      "message": "Remove unused `noqa` directive"
+    },
+    "location": {
+      "column": 49,
+      "row": 259
+    },
+    "message": "Unused `noqa` directive (non-enabled: `SLF001`)",
+    "name": "unused-noqa",
+    "noqa_row": 259,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/unused-noqa"
+  },
+  {
+    "cell": null,
+    "code": "RUF100",
+    "end_location": {
+      "column": 66,
+      "row": 260
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\tests\\unit\\brain\\test_output_check_owner.py",
+    "fix": {
+      "applicability": "safe",
+      "edits": [
+        {
+          "content": "",
+          "end_location": {
+            "column": 95,
+            "row": 260
+          },
+          "location": {
+            "column": 50,
+            "row": 260
+          }
+        }
+      ],
+      "message": "Remove unused `noqa` directive"
+    },
+    "location": {
+      "column": 52,
+      "row": 260
+    },
+    "message": "Unused `noqa` directive (non-enabled: `SLF001`)",
+    "name": "unused-noqa",
+    "noqa_row": 260,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/unused-noqa"
+  },
+  {
+    "cell": null,
+    "code": "PT006",
+    "end_location": {
+      "column": 23,
+      "row": 334
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\tests\\unit\\brain\\test_output_check_owner.py",
+    "fix": {
+      "applicability": "unsafe",
+      "edits": [
+        {
+          "content": "(\"field\", \"value\", \"code\")",
+          "end_location": {
+            "column": 23,
+            "row": 334
+          },
+          "location": {
+            "column": 5,
+            "row": 334
+          }
+        }
+      ],
+      "message": "Use a `tuple` for the first argument"
+    },
+    "location": {
+      "column": 5,
+      "row": 334
+    },
+    "message": "Wrong type passed to first argument of `pytest.mark.parametrize`; expected `tuple`",
+    "name": "pytest-parametrize-names-wrong-type",
+    "noqa_row": 334,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/pytest-parametrize-names-wrong-type"
+  }
+]

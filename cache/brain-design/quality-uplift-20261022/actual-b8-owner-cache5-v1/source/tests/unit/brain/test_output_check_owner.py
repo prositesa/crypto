@@ -19,7 +19,7 @@ from trader.agent.brain.prompts import PreparedCallPlan, PromptBinding, _capture
 from trader_domain.brain_catalog import ProviderId
 from trader_domain.brain_context import PreparedGroundedContext
 from trader_domain.brain_grounding import GroundingContractError
-from trader_domain.brain_outputs import Abstain, Parsed
+from trader_domain.brain_outputs import Abstain, DecisionV1, Parsed
 from trader_domain.brain_wire import (
     BrainCallRequest,
     BrainCallResult,
@@ -113,22 +113,47 @@ class Journal:
 
 
 def result_for(request: BrainCallRequest, raw: str) -> BrainCallResult:
-    return BrainCallResult(request_id=request.request_id, outcome=CallOutcome.OK, reason=None,
-        detail_code=None, provider_id=ProviderId.CLAUDE_CLI, account_id=request.account_id,
-        model=request.model_id, model_reported=None, cli_version="1.0.0", output_json=raw,
-        output_sha256=hashlib.sha256(raw.encode("utf-8")).hexdigest(), started_utc_ns=100,
-        received_utc_ns=101, latency_ms=1, usage=CallUsage(input_tokens=None,
-            cached_input_tokens=None, output_tokens=None, reasoning_tokens=None,
-            cost_usd_estimate=None), exit_code=0, signal=None, stderr_sha256=None,
-        quota_until_utc_ns=None, lockdown_ok=True)
+    return BrainCallResult(
+        request_id=request.request_id,
+        outcome=CallOutcome.OK,
+        reason=None,
+        detail_code=None,
+        provider_id=ProviderId.CLAUDE_CLI,
+        account_id=request.account_id,
+        model=request.model_id,
+        model_reported=None,
+        cli_version="1.0.0",
+        output_json=raw,
+        output_sha256=hashlib.sha256(raw.encode("utf-8")).hexdigest(),
+        started_utc_ns=100,
+        received_utc_ns=101,
+        latency_ms=1,
+        usage=CallUsage(
+            input_tokens=None,
+            cached_input_tokens=None,
+            output_tokens=None,
+            reasoning_tokens=None,
+            cost_usd_estimate=None,
+        ),
+        exit_code=0,
+        signal=None,
+        stderr_sha256=None,
+        quota_until_utc_ns=None,
+        lockdown_ok=True,
+    )
 
 
 def setup(schema: str = FORECAST) -> tuple[PreparedCallPlan, Link, Deadline, Journal, list[str]]:
     request, pack = originals(schema)
     result = result_for(request, text(valid_answer(pack, schema)))
     events: list[str] = []
-    return (plan_for(request, pack), Link(events, encode_frame(LinkFrame(LinkVerb.CALL_RESULT,
-        result))), Deadline(), Journal(events), events)
+    return (
+        plan_for(request, pack),
+        Link(events, encode_frame(LinkFrame(LinkVerb.CALL_RESULT, result))),
+        Deadline(),
+        Journal(events),
+        events,
+    )
 
 
 def own_frames_clean(error: BaseException) -> None:
@@ -140,10 +165,32 @@ def own_frames_clean(error: BaseException) -> None:
             found = True
             assert frame.f_code.co_freevars == ()
             assert CANARY not in repr(frame.f_locals)
-            for name in ("self", "seen", "plan", "link", "deadline", "journal", "timing",
-                         "timing_ns", "held", "answer", "raw", "cancel_frame", "exchange",
-                         "cancel", "finish", "read", "begin", "completed", "local_refusal",
-                         "decoded", "result", "checked", "error", "pending"):
+            for name in (
+                "self",
+                "seen",
+                "plan",
+                "link",
+                "deadline",
+                "journal",
+                "timing",
+                "timing_ns",
+                "held",
+                "answer",
+                "raw",
+                "cancel_frame",
+                "exchange",
+                "cancel",
+                "finish",
+                "read",
+                "begin",
+                "completed",
+                "local_refusal",
+                "decoded",
+                "result",
+                "checked",
+                "error",
+                "pending",
+            ):
                 assert name not in frame.f_locals or frame.f_locals[name] is None
         tb = tb.tb_next
     assert found
@@ -162,7 +209,9 @@ def refused(action: Callable[[], object], code: str = "UNAVAILABLE") -> Groundin
     return error
 
 
-def run(owner: OutputCheck, data: tuple[PreparedCallPlan, Link, Deadline, Journal, list[str]]) -> CheckedCallFacts:
+def run(
+    owner: OutputCheck, data: tuple[PreparedCallPlan, Link, Deadline, Journal, list[str]]
+) -> CheckedCallFacts:
     plan, link, deadline, journal, _events = data
     return owner.exchange_once(plan, link, deadline, journal, timing_ns=TIMING)
 
@@ -227,19 +276,27 @@ def test_transport_abstain_parser_abstain_and_parsed_no_trade_are_distinct(kind:
     raw = "{}" if kind == "parser_abstain" else text(no_trade_answer(pack))
     result = result_for(request, raw)
     if kind == "transport_abstain":
-        result = result.model_copy(update={"outcome": CallOutcome.ABSTAIN,
-            "reason": BrainReason.TIMEOUT, "output_json": None, "output_sha256": None})
+        result = result.model_copy(
+            update={
+                "outcome": CallOutcome.ABSTAIN,
+                "reason": BrainReason.TIMEOUT,
+                "output_json": None,
+                "output_sha256": None,
+            }
+        )
     link.returned = encode_frame(LinkFrame(LinkVerb.CALL_RESULT, result))
     facts = OutputCheck().exchange_once(plan, link, deadline, journal, timing_ns=TIMING)
     assert facts.transport_result.outcome is result.outcome
     if kind == "no_trade":
         assert type(facts.checked_output) is Parsed
-        assert facts.checked_output.value.action == "NO_TRADE"
+        assert type(facts.checked_output.answer) is DecisionV1
+        assert facts.checked_output.answer.action == "NO_TRADE"
         assert journal.terminals[0].checked_kind == "PARSED"
     else:
         assert type(facts.checked_output) is Abstain
-        assert facts.checked_output.reason is (BrainReason.TIMEOUT if kind == "transport_abstain"
-            else BrainReason.INVALID_OUTPUT)
+        assert facts.checked_output.reason is (
+            BrainReason.TIMEOUT if kind == "transport_abstain" else BrainReason.INVALID_OUTPUT
+        )
         assert journal.terminals[0].checked_kind == "ABSTAIN"
     assert events[-1] == "COMPLETED"
 
@@ -247,10 +304,16 @@ def test_transport_abstain_parser_abstain_and_parsed_no_trade_are_distinct(kind:
 @pytest.mark.parametrize("when", ["pre_begin", "after_begin", "after_exchange"])
 def test_deadline_exhaustion_never_invents_a_transport_result(when: str) -> None:
     plan, link, _deadline, journal, events = setup()
-    values = {"pre_begin": (2 * NS,), "after_begin": (20 * NS, 2 * NS),
-        "after_exchange": (20 * NS, 20 * NS, 0)}[when]
-    refused(lambda: OutputCheck().exchange_once(plan, link, Deadline(*values), journal,
-        timing_ns=TIMING))
+    values = {
+        "pre_begin": (2 * NS,),
+        "after_begin": (20 * NS, 2 * NS),
+        "after_exchange": (20 * NS, 20 * NS, 0),
+    }[when]
+    refused(
+        lambda: OutputCheck().exchange_once(
+            plan, link, Deadline(*values), journal, timing_ns=TIMING
+        )
+    )
     assert journal.terminals == []
     assert len(link.sent) == (1 if when == "after_exchange" else 0)
     assert len(link.cancels) == len(link.finishes) == (1 if when == "after_exchange" else 0)
@@ -260,26 +323,35 @@ def test_deadline_exhaustion_never_invents_a_transport_result(when: str) -> None
 
 def test_begin_time_is_subtracted_again_at_handoff_without_renewing_budget() -> None:
     plan, link, _deadline, journal, _events = setup()
-    facts = OutputCheck().exchange_once(plan, link, Deadline(20 * NS, 7 * NS, 6 * NS), journal,
-        timing_ns=TIMING)
+    facts = OutputCheck().exchange_once(
+        plan, link, Deadline(20 * NS, 7 * NS, 6 * NS), journal, timing_ns=TIMING
+    )
     assert type(facts.checked_output) is Parsed
     assert link.sent[0][1] == 5 * NS
 
 
-@pytest.mark.parametrize("field,value,code", [
-    ("request_id", "req_00000000000000000000000000", "IDENTITY"),
-    ("account_id", "acc_01JABCDEFGHJKMNPQRSTVWXYZ1", "IDENTITY"),
-    ("received_utc_ns", 201, "CHRONOLOGY"),
-])
+@pytest.mark.parametrize(
+    "field,value,code",
+    [
+        ("request_id", "req_00000000000000000000000000", "IDENTITY"),
+        ("account_id", "acc_01JABCDEFGHJKMNPQRSTVWXYZ1", "IDENTITY"),
+        ("received_utc_ns", 201, "CHRONOLOGY"),
+    ],
+)
 def test_canonical_identity_and_received_deadline_refusal_remain_distinct_from_local_timeout(
-    field: str, value: object, code: str,
+    field: str,
+    value: object,
+    code: str,
 ) -> None:
     plan, link, deadline, journal, events = setup()
     decoded = decode_frame(link.returned, accept=frozenset({LinkVerb.CALL_RESULT}))
     assert type(decoded.body) is BrainCallResult
-    link.returned = encode_frame(LinkFrame(LinkVerb.CALL_RESULT,
-        decoded.body.model_copy(update={field: value})))
-    refused(lambda: OutputCheck().exchange_once(plan, link, deadline, journal, timing_ns=TIMING), code)
+    link.returned = encode_frame(
+        LinkFrame(LinkVerb.CALL_RESULT, decoded.body.model_copy(update={field: value}))
+    )
+    refused(
+        lambda: OutputCheck().exchange_once(plan, link, deadline, journal, timing_ns=TIMING), code
+    )
     assert events == ["BEGIN", "EXCHANGE", "CANCEL", "FINISH", "LOCAL_REFUSAL"]
     assert journal.refusals[0][1] == "VALIDATE"
     assert journal.terminals == []
@@ -336,7 +408,8 @@ def test_ordinary_journal_or_cleanup_failure_never_releases_checked_call_facts(w
 @pytest.mark.parametrize("control_type", [KeyboardInterrupt, SystemExit])
 @pytest.mark.parametrize("where", ["exchange", "begin", "completed"])
 def test_active_control_identity_survives_cleanup_and_no_checked_facts_are_released(
-    control_type: type[BaseException], where: str,
+    control_type: type[BaseException],
+    where: str,
 ) -> None:
     data = setup()
     _plan, link, _deadline, journal, events = data
@@ -390,7 +463,9 @@ def test_external_ports_cannot_donate_canonical_error_codes(where: str) -> None:
     assert error.code == "UNAVAILABLE"
 
 
-@pytest.mark.parametrize("kind", ["bytes_subclass", "bytearray", "over_cap", "wrong_verb", "bad_frame"])
+@pytest.mark.parametrize(
+    "kind", ["bytes_subclass", "bytearray", "over_cap", "wrong_verb", "bad_frame"]
+)
 def test_response_shape_caps_and_original_codec_are_fail_closed(kind: str) -> None:
     data = setup()
     plan, link, _deadline, journal, _events = data
@@ -403,9 +478,13 @@ def test_response_shape_caps_and_original_codec_are_fail_closed(kind: str) -> No
 
     _, held = _capture_plan(plan)
     assert held is not None
-    offered: object = {"bytes_subclass": ForeignBytes(b"bad"), "bytearray": bytearray(b"bad"),
-        "over_cap": b"x" * (512 * 1024 + 5), "wrong_verb": held.frame,
-        "bad_frame": b"bad"}[kind]
+    offered: object = {
+        "bytes_subclass": ForeignBytes(b"bad"),
+        "bytearray": bytearray(b"bad"),
+        "over_cap": b"x" * (512 * 1024 + 5),
+        "wrong_verb": held.frame,
+        "bad_frame": b"bad",
+    }[kind]
     link.returned = cast("bytes", offered)
     refused(lambda: run(OutputCheck(), data))
     assert called == []
@@ -413,12 +492,23 @@ def test_response_shape_caps_and_original_codec_are_fail_closed(kind: str) -> No
     assert journal.terminals == []
 
 
-@pytest.mark.parametrize("timing", [(True, 300 * NS, 2 * NS), (0, 300 * NS, 2 * NS),
-    (150 * NS, 300 * NS, -1), (150 * NS, 300 * NS)])
+@pytest.mark.parametrize(
+    "timing",
+    [
+        (True, 300 * NS, 2 * NS),
+        (0, 300 * NS, 2 * NS),
+        (150 * NS, 300 * NS, -1),
+        (150 * NS, 300 * NS),
+    ],
+)
 def test_invalid_supplied_timing_is_rejected_before_begin_or_handoff(timing: object) -> None:
     plan, link, deadline, journal, events = setup()
-    refused(lambda: OutputCheck().exchange_once(plan, link, deadline, journal,
-        timing_ns=cast("tuple[int, int, int]", timing)), "INPUT")
+    refused(
+        lambda: OutputCheck().exchange_once(
+            plan, link, deadline, journal, timing_ns=cast("tuple[int, int, int]", timing)
+        ),
+        "INPUT",
+    )
     assert link.sent == link.cancels == link.finishes == []
     assert journal.bindings == journal.terminals == []
     assert events == ["LOCAL_REFUSAL"]
@@ -426,6 +516,10 @@ def test_invalid_supplied_timing_is_rejected_before_begin_or_handoff(timing: obj
 
 def test_wrong_plan_is_refused_without_any_port_method_call() -> None:
     _plan, link, deadline, journal, events = setup()
-    refused(lambda: OutputCheck().exchange_once(cast("PreparedCallPlan", object()), link,
-        deadline, journal, timing_ns=TIMING), "INPUT")
+    refused(
+        lambda: OutputCheck().exchange_once(
+            cast("PreparedCallPlan", object()), link, deadline, journal, timing_ns=TIMING
+        ),
+        "INPUT",
+    )
     assert events == []

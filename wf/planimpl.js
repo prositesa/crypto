@@ -20,7 +20,7 @@ const PLANS = [...new Set(args.tasks.map(t => t.plan || args.plan))]
 const LABEL = args.label
 
 const COMMON = `
-YOUR TREE: ${ROOT}${ROOT === MAIN ? ' (the main tree)' : ` (a git worktree of the main tree ${MAIN}; the plans and notes live in the main tree's git-ignored .cache, read them there by absolute path; write only in your tree)`}. The tree holds: ${args.state || 'Phases 1-3 hardened, the router image, the Linux port chunk A and the Phase 4 tasks done so far (see git status and git log)'}. Never revert work you did not write. Product: an autonomous multi-AI crypto trading program, Linux only, in a container on the user's MikroTik router; it trades Binance, Bybit and OKX futures (USDT linear perpetuals on Bybit and OKX; Binance USD-M and COIN-M). Sole spec docs/spec/master-prompt.md; docs/spec/RULES-PRECEDENCE.md and docs/spec/readme-answers.md (main tree) record precedence and every decision.
+YOUR TREE: ${ROOT}${ROOT === MAIN ? ' (the main tree)' : ` (a git worktree of the main tree ${MAIN}; the plans and notes live in the main tree's git-ignored .cache, read them there by absolute path; write only in your tree)`}. The tree holds: ${args.state || 'Phases 1-3 hardened, the router image, the Linux port chunk A and the Phase 4 tasks done so far (see git status and git log)'}. Never revert work you did not write. Product: an autonomous multi-AI crypto trading program, Linux only, in a container on the user's MikroTik router; it trades Binance, Bybit, OKX and Kraken futures (USDT linear perpetuals on Bybit and OKX; Binance USD-M and COIN-M; Kraken USD-settled multi-collateral perpetuals). Read AGENTS.md and the newest entries of docs/HANDOFF.md first; another assistant may have worked here before you. Sole spec docs/spec/master-prompt.md; docs/spec/RULES-PRECEDENCE.md and docs/spec/readme-answers.md (main tree) record precedence and every decision.
 THE PLAN(S): ${PLANS.join(' and ')}. Each task names its own plan below; that plan is authoritative for it. Read its sections up to the task list in full (what was checked, conflicts, architecture, standing laws and the gate), every AMENDMENT at its end, then your own task. Other plans it names (.cache/p4-design, p5-design, brain-design, p10-design, p12-design, p17-design, linux-design, each with its AMENDMENTS) are read where your task points to them. ${args.context || ''}
 LAWS (in addition to the plan's): never revert, stash, reset, checkout or clean; NO git commits; scratch only under .cache/; no new downloads; no order, cancel, leverage, margin-type, transfer or withdraw code and no new signed request unless your task text says so explicitly; no access to the user's router, any SSH host or any exchange account; no real key; public market data only within the limits your task names. Never leave background processes or containers running.
 `
@@ -68,6 +68,8 @@ for (const t of args.tasks) {
   log(t.id + ': ' + r.summary.slice(0, 400))
   done.push(r)
 }
+// args.buildOnly: stop after the build (the lead commits each green task and reviews at the end of the slice).
+if (args.buildOnly) return { tasks: args.tasks.map(t => t.id), build: done }
 const touched = JSON.stringify(done.map(r => ({ area: r.area, files: r.files_changed, names: r.public_names, deviations: r.deviations, not_done: r.not_done })))
 
 const REVIEW_RULES = `

@@ -1,7 +1,7 @@
 {
   "kind": "SELECTED_COMPLETED_LOCAL_PUBLICATION_PREPARATION_V2",
   "status": "LOCAL_ONLY_FINAL_COMPLETED_PRIVATE_ARTIFACTS_PINNED_PENDING_WHOLE_FINAL_CHECKPOINT_AND_ROOT_NORMAL_SYNC0",
-  "selected_unique_count": 729,
+  "selected_unique_count": 731,
   "entries": [
     {
       "local_path": ".cache/brain-design/quality-uplift-20261022/actual-b8-owner-cache5-v1/actual-guard-continuation-root-v2.json",
@@ -14,6 +14,32 @@
       ],
       "pin_origins": [
         "explicit completed selection"
+      ]
+    },
+    {
+      "local_path": ".cache/brain-design/quality-uplift-20261022/actual-b8-owner-cache5-v1/actual-guard-finite-causal4-root-v3.json",
+      "remote_path": "cache/brain-design/quality-uplift-20261022/actual-b8-owner-cache5-v1/actual-guard-finite-causal4-root-v3.json",
+      "ref": "sync-state",
+      "expected_sha256": "7b06ad74879b0be7337a08574b71530489adc91079a4e0247efb0fd583589f1d",
+      "bytes": 113226,
+      "groups": [
+        "causal_completed_released_historical_guard_metadata"
+      ],
+      "pin_origins": [
+        "root-named completed artifact"
+      ]
+    },
+    {
+      "local_path": ".cache/brain-design/quality-uplift-20261022/actual-b8-owner-cache5-v1/actual-guard-finite-causal5-root-v2.json",
+      "remote_path": "cache/brain-design/quality-uplift-20261022/actual-b8-owner-cache5-v1/actual-guard-finite-causal5-root-v2.json",
+      "ref": "sync-state",
+      "expected_sha256": "6f8bf5f254010ea0c3840d204ae2a710e6dd23a302e0d2d2407090527a94d47b",
+      "bytes": 113219,
+      "groups": [
+        "causal_completed_released_historical_guard_metadata"
+      ],
+      "pin_origins": [
+        "root-named completed artifact"
       ]
     },
     {
@@ -9676,7 +9702,7 @@
   "previous551_manifest_sha256": "01b57a1e0f315a70c7cdb4551edfb902e060ee68b83e255ecf1c4bab1e9ab756",
   "retained_original551_raw_exact": true,
   "retained_original551_count": 551,
-  "added_unique_files": 178,
+  "added_unique_files": 180,
   "new_group_input_counts": {
     "causal5_closed_metadata40": 41,
     "causal5_closed_reviews_release_execution": 16,
@@ -9684,6 +9710,7 @@
     "causal4_closed_metadata10": 11,
     "causal4_closed_reviews_release_execution": 13,
     "causal4_completed_auditor": 1,
+    "causal_completed_released_historical_guard_metadata": 2,
     "causal5_completed_RED_epoch": 17,
     "causal4_completed_RED_epoch": 53,
     "six_actual_oracles_official_three_aggregate": 1,
@@ -9712,5 +9739,6 @@
   "all_cache_completeness_claim": false,
   "future_remote_audit_gate": "WAIT root normalSYNC exit0 and explicit immutable main/sync-state refpins after final checkpoint; do not sync or inspect refs from this preparation.",
   "operations": "Only explicit completed local paths and old551 raw-hash verification; no product/import/collection/tests/containers/actual-HF-SAME2 writes/Git/sync/remote/router/partial-current-whole reads.",
-  "helper_sha256": "e843b8e2b6861f93ff2ac1c5d28ecf5f12e09aecf963086072d9efb2120145ff"
+  "helper_sha256": "6716511c3e8c0026ab69bf8c8e3d30f1e7840fc03a88d1f2ae082fa0422c4214",
+  "pre_final_local_metadata_draft_preserved": "selected-completed-manifest-v2-history/before-two-released-guard-metadata-pins/; prior729 draft was not published or audited remotely, and two exact completed release guard metadata files complete the final selection."
 }

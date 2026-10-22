@@ -8,6 +8,10 @@ N = Path(__file__).resolve().parent
 F = ROOT / ".cache/brain-design/quality-uplift-20261022/actual-b8-owner-cache5-v1/finite-causal6-v1"
 D = ROOT / ".cache/si-design/linux-vault-key-20261021/native-duration-prerequisite-v1"
 KCF = N / "funding-native-provenance-cutset-v1/defining-birth-seal-handoff-addendum-independent-r11-v1.json"
+RELEASE_GUARDS = {
+    F.parent / "actual-guard-finite-causal5-root-v2.json",
+    F.parent / "actual-guard-finite-causal4-root-v3.json",
+}
 OLD = N / "selected-completed-cohort-b8-causal-scope-linux-01a16039-v1-manifest.json"
 OUT = N / "selected-completed-cohort-b8-causal-scope-linux-01a16039-v2-manifest.json"
 
@@ -42,7 +46,7 @@ inputs = {}
 def add(path, group, expected=None, origin="root-named completed artifact"):
     path = path.resolve()
     assert path.is_relative_to(ROOT) and path.is_file() and not path.is_symlink()
-    assert path.is_relative_to(F) or path.is_relative_to(D) or path == KCF.resolve(), path
+    assert path.is_relative_to(F) or path.is_relative_to(D) or path == KCF.resolve() or path in {p.resolve() for p in RELEASE_GUARDS}, path
     rel = path.relative_to(ROOT).as_posix()
     assert rel.startswith(".cache/") and ".claude" not in path.parts
     digest = sha(path)
@@ -108,6 +112,10 @@ for relative, terminal_sha, group in [
 ]:
     epoch = F / relative
     assert sha(epoch / "terminal.json") == terminal_sha
+    release = read(epoch / "root-release.json")
+    guard = Path(release["actual_guard_path"]).resolve()
+    assert guard in {p.resolve() for p in RELEASE_GUARDS}
+    add(guard, "causal_completed_released_historical_guard_metadata", release["actual_guard_sha256"])
     for path in sorted(epoch.rglob("*")):
         if path.is_file():
             add(path, group)
@@ -154,6 +162,7 @@ report = {
     "future_remote_audit_gate": "WAIT root normalSYNC exit0 and explicit immutable main/sync-state refpins after final checkpoint; do not sync or inspect refs from this preparation.",
     "operations": "Only explicit completed local paths and old551 raw-hash verification; no product/import/collection/tests/containers/actual-HF-SAME2 writes/Git/sync/remote/router/partial-current-whole reads.",
     "helper_sha256": sha(Path(__file__)),
+    "pre_final_local_metadata_draft_preserved": "selected-completed-manifest-v2-history/before-two-released-guard-metadata-pins/; prior729 draft was not published or audited remotely, and two exact completed release guard metadata files complete the final selection.",
 }
 OUT.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
 print(json.dumps({"path": str(OUT), "sha256": sha(OUT), "selected": len(entries), "retained551": True, "new_unique": len(set(rows) - old_paths)}))

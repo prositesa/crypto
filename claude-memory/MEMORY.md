@@ -1,4 +1,4 @@
-- [AI trader desktop app](project_ai-trader-desktop.md) - SAME: guardwhole24169GREEN/root+peer; quality20/test21 peerclosed76 pending publishedfreeze; cohort74/precall63 cache CLOSED; reader3 cache active; v6FAILED/causeUNKNOWN (2026-10-22)
+- [AI trader desktop app](project_ai-trader-desktop.md) - SAME: quality actual7/77GREEN root+peer; whole24245 forecast pending sync/freeze; guardwhole accepted; cohort74/precall63/reader70 cache CLOSED; fullR11 incomplete; v6FAILED/causeUNKNOWN (2026-10-22)
 
 
 

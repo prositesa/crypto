@@ -1,0 +1,96 @@
+{
+  "status": "COMPLETED_BC06_FIRST_ORACLE_METADATA_DIAGNOSIS_OFFICIAL_THREE_KILLS_RETAINED_NO_RECLASSIFICATION",
+  "independence": "Original B8 source/test author; independent of worker continuation harness and root execution. Prior source/harness and completed execution reviews remain separate.",
+  "completed_execution_peer_sha256": "1fc0725848263912ae592ca95b26294808a7e4b00cb447bae99ec30bc4cab330",
+  "root_announced_terminal_sha256": "ea9a6fdb189cff3798fd5967e7391c2167de29766a25ac0a04d3ab373e06d0b8",
+  "official_results_preserved": {
+    "BC01": 0,
+    "BC02": 0,
+    "BC03": 1,
+    "BC04": 1,
+    "BC05": 1,
+    "BC06": 0,
+    "official_total": 3,
+    "unstarted": [],
+    "no_automatic_credit_transfer_or_baseline_rerun": true
+  },
+  "execution_closure": {
+    "selected_four_complete_cases": 4,
+    "phase_outcomes": {
+      "BC03": [
+        "setup:passed",
+        "call:failed",
+        "teardown:passed"
+      ],
+      "BC04": [
+        "setup:passed",
+        "call:failed",
+        "teardown:passed"
+      ],
+      "BC05": [
+        "setup:passed",
+        "call:failed",
+        "teardown:passed"
+      ],
+      "BC06": [
+        "setup:passed",
+        "call:failed",
+        "teardown:passed"
+      ]
+    },
+    "completed_phase_reports": 12,
+    "all_four_owned_names": [
+      "b8-causal4-continuation-bc03-32171482a110",
+      "b8-causal4-continuation-bc04-e5501ba185c8",
+      "b8-causal4-continuation-bc05-3c57dbcac706",
+      "b8-causal4-continuation-bc06-6b0476c2f8aa"
+    ],
+    "all_four_owned_absent": true,
+    "source30_each_and_old203_plus40_plusnew10_exact": true,
+    "dynamic_actual_guard_count": 983,
+    "actual_guard_source_SAME2_exact": true
+  },
+  "BC06_specific_evidence": {
+    "last_actual_frame": "tests/unit/brain/test_output_check_owner.py:485: in test_active_control_identity_survives_cleanup_and_no_checked_facts_are_released",
+    "following_source_statement": "assert caught.value is original",
+    "pinned_original_file_sha256": "598a5abf776ef842b316208b296db0f643b5bb800b455e36a5274c42dad45203",
+    "native_assert_line": 485,
+    "native_assert_AST_sha256": "9a814fa1659f8c727e223e1161f49d72db2a704fcd94fe169ca632d2bc258d2c",
+    "XML_failure_text_equals_hook": true,
+    "XML_failure_message_firstline": "AssertionError: assert SystemExit('secondary cancel') is SystemExit('PUBLIC_SYNTHETIC_B8_PRIVATE_CANARY_01a16039')",
+    "XML_message_starts_assert": false,
+    "XML_message_starts_AssertionError_assert": true,
+    "original_native_Assert_source_contract_all_other_checks_match": true,
+    "host_classification": "UNEXPECTED_CALL_FAILURE_ZERO_KILL_STOP",
+    "host_official_kill": false,
+    "timeout": false,
+    "metadata_errors": []
+  },
+  "bounded_conclusion": "The actual final native identity-assert oracle at485 is reached. Its XML message uses AssertionError: assert rather than the strict assert prefix. Every other declared source/frame/statement/XML-text condition matches; this is a finite classifier-prefix false negative. The original unexpected/zero classification and all earlier official zeros are preserved. No claim about why pytest chose this rendering is made.",
+  "next_scope_limit": "No further runtime or matcher repair is necessary to inspect this immutable result. Root may separately aggregate six distinct reached actual first-oracles across three epochs while retaining only three official credited kills. This report does not relabel any RED or grant six official kills, source adoption, B8 phase, provider or financial authority.",
+  "source_fixture_host_helper_plan_changes_or_tests_reruns": false,
+  "actual_HF_SAME2_Git_sync_router_productimports_or_wholepartial_reads": false,
+  "later_assertions_credit": 0,
+  "evidence_pins": {
+    "continuation-v3\\completed-execution-independent-peer-linux-01a16039-v3.json": "1fc0725848263912ae592ca95b26294808a7e4b00cb447bae99ec30bc4cab330",
+    "audit_causal4_continuation_completed_independent_linux_01a16039_v3.py": "1630bee946fd92d513fa96700b3bf32ec9c9549201c5461a1aed248e741a4291",
+    "continuation-v3\\completed-execution-auditor-prepared-independent-linux-01a16039-v3.json": "543404835a863fcf22f78721fc8f99441a273edf33ad6f095d200db9cbfd4b04",
+    "run_causal4_continuation_host_worker_v3.py": "15e742852a21399c4a8978900a97c945bc67bfe93149786027c6cdb047df546e",
+    "runtime-continuation-plan-v3.json": "036a2c6685b302b0ef2f7a084bfb463425e5820bd90526ba91da5160c30c8c5f",
+    "continuation-v3\\preparation-packet-v3.json": "c3cc99337bab41a4dc88d435c2eb2ffcc8c1f4e715ef82368799619fd71e62a2",
+    "continuation-v3\\preparation-completed-root-source-harness-review-v3.json": "3a67faed65e3c13433b724df1a5f2fd95877ef867bafe74c8f233ffde056643b",
+    "continuation-v3\\source-harness-metadata-independent-peer-linux-01a16039-v3.json": "93f02eae307037eb578ca8faf111eba14feea4d647bcc09d9810352ed03f9e97",
+    "mutants\\BC06\\case.json": "201710a42d47f670b47d70fca8b843ba9c5fed802846e5c06a5c322d43dc16d3",
+    "mutants\\BC06\\source\\tests\\unit\\brain\\test_output_check_owner.py": "598a5abf776ef842b316208b296db0f643b5bb800b455e36a5274c42dad45203",
+    "continuation-runtime-v3\\epoch-1792664781161521300\\terminal.json": "ea9a6fdb189cff3798fd5967e7391c2167de29766a25ac0a04d3ab373e06d0b8",
+    "continuation-runtime-v3\\epoch-1792664781161521300\\root-release.json": "9ebdf47ce28b8bdde850677146269039799e1bcec7b34f2a193307caa3ac7977",
+    "continuation-runtime-v3\\epoch-1792664781161521300\\BC06\\receipt.json": "1649b328eefb98d357c5da29d1955167f543e9cb948553547eb997962688f175",
+    "continuation-runtime-v3\\epoch-1792664781161521300\\BC06\\proof.json": "3d9bc0ed7d44c6c3c9250db91a69f86052f7247712c60a2efe661366e81a8516",
+    "continuation-runtime-v3\\epoch-1792664781161521300\\BC06\\stdout.txt": "ce990c31c9fbc40051c6deae4060d75cc4678b39cdc3cf8035a3f2c0c11e0724",
+    "continuation-runtime-v3\\epoch-1792664781161521300\\BC06\\stderr.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "continuation-runtime-v3\\epoch-1792664781161521300\\BC06\\junit.xml": "80b1db637e20193ddab77066b635fc80e65513f56d7ab69721f57ee9f306e8e5",
+    "continuation-runtime-v3\\epoch-1792664781161521300\\BC06\\owned-container-cleanup.json": "d9a790586853e69a62bec5fd6949bc8a0f878fa2ed10dc5aba5746e9ab884371",
+    "continuation-runtime-v3\\epoch-1792664781161521300\\BC06\\owned-query-stdout.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "continuation-runtime-v3\\epoch-1792664781161521300\\BC06\\owned-query-stderr.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  }
+}

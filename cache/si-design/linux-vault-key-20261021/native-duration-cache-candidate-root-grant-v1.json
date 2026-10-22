@@ -1,0 +1,22 @@
+{
+  "status": "ROOT_APPROVES_EXPLICIT_DURATION_POLICY_PROPOSAL_CACHE6_SOURCE_STATIC_ONLY",
+  "design_sha256": "4fbcd44381a2b9038d4dec286c184d69941457dcc7c85ea4bb78838d19e07b9c",
+  "same_owner": "win-naji/Codex01a16039 SAME SI3 continuation; cache author only",
+  "reason": "The separate safebox process cannot import the sole existing trader_domain clock. The original Linux design requires a five-second flock acquisition duration. Native duration authority needs an open, narrow architecture amendment; this candidate can make that reviewable without silently reinterpreting current CLK policy.",
+  "candidate_directory": "native-duration-prerequisite-v1",
+  "exact_new2": ["src/trader_safebox/_duration.py", "tests/safebox/test_duration.py"],
+  "exact_existing4": ["tests/architecture/rules/clock.py", "tests/architecture/test_tripwires.py", "tests/unit/boundary/test_clock_rule.py", "pyproject.toml"],
+  "requirements": [
+    "Original raw clock scanner and all original unit cases remain byte/AST exact. Add a policy wrapper that permits exactly one direct time.monotonic_ns return in exact native _monotonic_ns at the single exact private module. No module/directory exemption.",
+    "Policy must fail missing/stale/duplicate/native-shape changes and every other host-clock route including aliases, stored functions, defaults, UTC, sleep, perf/process/uuid clocks. Existing core Clock exception and RSK-4 remain exact.",
+    "Native safebox duration source imports only already-permitted standard library time/threading. Same original five-second total, native nonbool integer duration bounds, local Event timed wait, no import-time state or wall-clock authority or caller-supplied clock.",
+    "No frozen boundary, AR-SB imports, lock packages, risk/product limits or public writer changes. Exact per-file Ruff allowance paired with mandatory independent AST policy; this is a proposed rule amendment, not current accepted policy.",
+    "Meaningful tests for policy negatives, wait conversion/bounds/no donated protocols, BaseException identity; avoid tests merely mirroring the return expression.",
+    "Preserve original sources and every old assertion/decorator; prove conservation, final closure pins and statics. No product import, pytest collection or functional runs in this stage."
+  ],
+  "actual_source_HF_SAME2_docs_architecture_spec_manifest_git_sync_changed": false,
+  "current_policy_exception_or_actual_implementation_granted": false,
+  "functional_or_full_owner_runtime_granted": false,
+  "documentation_path": "Root must later record any adopted implementation policy explicitly in ARCHITECTURE/HANDOFF. Do not invent a new human decision in readme-answers.",
+  "next": "Cache candidate source/static root plus independent review before any runtime or actual adoption. Full-owner acquisition cadence/deadline and real distinct-process flock tests remain separate unfinished work."
+}

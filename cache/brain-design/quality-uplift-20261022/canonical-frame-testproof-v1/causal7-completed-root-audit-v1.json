@@ -1,0 +1,81 @@
+{
+  "status": "ROOT_CLOSED_COMPLETED_PRIVATE_FRAME_FINITE7_CAUSAL_AUDIT",
+  "packet_sha256": "ae46e37249d021f52bda13fb83851d702854dd4961dfbb859aa3da53462c0d7b",
+  "independent_peer_sha256": "e9f1ce80d99d6ad3c0b02fd7826e6df5d302b2644708e16f40540f20d4c4163c",
+  "new_mutant_executions": 7,
+  "unique_selected_baseline_IDs": 6,
+  "baseline52_reruns": 0,
+  "functional_first_oracle_kills": 6,
+  "survivor_zero_kill_credit": 1,
+  "infrastructure_no_credit": 0,
+  "evidence243_source24_and_other23_each_exact": true,
+  "rows": [
+    {
+      "id": "CF01_header_omitted",
+      "target": "tests/unit/brain/test_framed_exchange_boundary.py::test_original_roundtrip_uses_the_same_immutable_object_once_and_full_header_hash[brain.forecast.v1]",
+      "functional_first_oracle_kill": true,
+      "survivor_zero_kill": false,
+      "only_reached_oracle_credited": true,
+      "limit": "Only this finite private fixture property and unchanged selected oracle; no general isolation or readiness claim",
+      "receipt_sha256": "4e4bf01ee6b376828cd769f5ee9216157829211e93223c05f3ef3a8c782f18c5"
+    },
+    {
+      "id": "CF02_mutable_DTO_port",
+      "target": "tests/unit/brain/test_framed_exchange_boundary.py::test_original_roundtrip_uses_the_same_immutable_object_once_and_full_header_hash[brain.forecast.v1]",
+      "functional_first_oracle_kill": true,
+      "survivor_zero_kill": false,
+      "only_reached_oracle_credited": true,
+      "limit": "CF02 observed fixed UNAVAILABLE refusal plus exact source argument change only; no downstream decoding/result/validator assertion credited",
+      "receipt_sha256": "d9ef2ff97f740109b002a7c28633b4554b3afd3b5ac62b3a1ad18dceacb48e6f"
+    },
+    {
+      "id": "CF03_account_identity_neutralized",
+      "target": "tests/unit/brain/test_framed_exchange_boundary.py::test_original_grounding_refuses_changed_identity_or_late_result[account_id-acc_01JABCDEFGHJKMNPQRSTVWXYZ1-IDENTITY]",
+      "functional_first_oracle_kill": true,
+      "survivor_zero_kill": false,
+      "only_reached_oracle_credited": true,
+      "limit": "Only this finite private fixture property and unchanged selected oracle; no general isolation or readiness claim",
+      "receipt_sha256": "aa76eb8581a3f13c8e942006d14f1fc34173459fd166ea4218c04bd5d76c0afb"
+    },
+    {
+      "id": "CF04_extra_response_verb",
+      "target": "tests/unit/brain/test_framed_exchange_boundary.py::test_original_b1_refusals_are_closed_without_a_second_parser[wrong_verb]",
+      "functional_first_oracle_kill": false,
+      "survivor_zero_kill": true,
+      "only_reached_oracle_credited": true,
+      "limit": "Scoped equivalence for added CALL_CANCEL under unchanged original body mapping and exact BrainCallResult guard; not an isolation proof under arbitrary class/module rewrite.",
+      "receipt_sha256": "1f3d4d79143722c2ae0f51f6006142b89518ee25a4df000dc02a0c8cd6b77f01"
+    },
+    {
+      "id": "CF05_fabricated_port_abstain",
+      "target": "tests/unit/brain/test_framed_exchange_boundary.py::test_port_exception_is_one_call_fixed_failure_and_context_remains_reusable",
+      "functional_first_oracle_kill": true,
+      "survivor_zero_kill": false,
+      "only_reached_oracle_credited": true,
+      "limit": "CF05 deliberately fictional typed zero-time/hash result is mutant fault only",
+      "receipt_sha256": "2a972ca4d57b2e8dd81cd9f21378c60a903150799e0d9321c42e004f6b794d51"
+    },
+    {
+      "id": "CF06_port_donates_validation_code",
+      "target": "tests/unit/brain/test_framed_exchange_boundary.py::test_port_cannot_donate_a_canonical_validation_failure[IDENTITY]",
+      "functional_first_oracle_kill": true,
+      "survivor_zero_kill": false,
+      "only_reached_oracle_credited": true,
+      "limit": "Only this finite private fixture property and unchanged selected oracle; no general isolation or readiness claim",
+      "receipt_sha256": "d9fed5d38c4e727c56bfd11e8c22044b0084fe4d7dfdaf1b1591cadacc480be0"
+    },
+    {
+      "id": "CF07_predecode_cap_removed",
+      "target": "tests/unit/brain/test_framed_exchange_boundary.py::test_original_b1_refusals_are_closed_without_a_second_parser[over_bytes]",
+      "functional_first_oracle_kill": true,
+      "survivor_zero_kill": false,
+      "only_reached_oracle_credited": true,
+      "limit": "Only this finite private fixture property and unchanged selected oracle; no general isolation or readiness claim",
+      "receipt_sha256": "56a37beb1902a097f632b4971ffeae20794271c141141ddb5dbb640171ac1770"
+    }
+  ],
+  "CF02_limit": "Only fixed refusal plus exact source changed argument; downstream validation not reached/credited.",
+  "CF04_limit": "Independent exact result-type guard retained, observed survivor; no mutation score inflation.",
+  "actual_B8_CFE_S01_or_provider_delivery_readiness_risk_economics_accepted": false,
+  "no_runtime_by_auditor": true
+}

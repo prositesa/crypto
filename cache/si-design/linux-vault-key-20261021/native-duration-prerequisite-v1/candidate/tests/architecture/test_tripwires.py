@@ -107,7 +107,9 @@ def test_the_scans_look_at_real_files() -> None:
 
 
 def test_no_host_clock_read_outside_the_clock_module() -> None:
-    findings = scan_files(scan_host_clock_with_duration_policy, ALL_CODE, exempt=frozenset({CLOCK_MODULE}))
+    findings = scan_files(
+        scan_host_clock_with_duration_policy, ALL_CODE, exempt=frozenset({CLOCK_MODULE})
+    )
     assert _render(findings) == []
 
 
@@ -408,7 +410,6 @@ def test_no_code_rule_is_silenced_with_noqa_in_src() -> None:
     for path in SRC_CODE:
         findings += scan_suppressions(path.read_text(encoding="utf-8"), label_of(path))
     assert _render(findings) == []
-
 
 
 def test_the_native_safebox_duration_exception_is_present_and_nonvacuous() -> None:

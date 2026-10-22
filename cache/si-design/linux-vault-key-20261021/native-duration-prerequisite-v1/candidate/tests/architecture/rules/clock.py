@@ -103,7 +103,25 @@ def scan_host_clock(tree: ast.Module, label: str) -> list[Violation]:
 
 # Proposed exact isolated-process duration exception; raw CLK scanning stays intact.
 NATIVE_DURATION_MODULE = "src/trader_safebox/_duration.py"
-_NATIVE_DURATION_SOURCE = 'import threading\nimport time\n\nVAULT_LOCK_WAIT_NS = 5_000_000_000\n_NS_PER_SECOND = 1_000_000_000\n\n\ndef _monotonic_ns() -> int:\n    return time.monotonic_ns()\n\n\ndef _wait_ns(duration_ns: int) -> None:\n    if type(duration_ns) is not int or not 0 <= duration_ns <= VAULT_LOCK_WAIT_NS:\n        raise ValueError("vault duration must be native nanoseconds within five seconds")\n    if duration_ns == 0:\n        return\n    waiter = threading.Event()\n    waiter.wait(duration_ns / _NS_PER_SECOND)\n'
+_NATIVE_DURATION_SOURCE = """import threading
+import time
+
+VAULT_LOCK_WAIT_NS = 5_000_000_000
+_NS_PER_SECOND = 1_000_000_000
+
+
+def _monotonic_ns() -> int:
+    return time.monotonic_ns()
+
+
+def _wait_ns(duration_ns: int) -> None:
+    if type(duration_ns) is not int or not 0 <= duration_ns <= VAULT_LOCK_WAIT_NS:
+        raise ValueError("vault duration must be native nanoseconds within five seconds")
+    if duration_ns == 0:
+        return
+    waiter = threading.Event()
+    waiter.wait(duration_ns / _NS_PER_SECOND)
+"""
 
 
 def _native_duration_shape(tree: ast.Module) -> bool:

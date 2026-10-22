@@ -1,10 +1,14 @@
 """Operational duration only; recording Event controls do not wait five seconds."""
 
-from typing import Any
+import threading
+from typing import TYPE_CHECKING, Any
 
 import pytest
 
 from trader_safebox import _duration
+
+if TYPE_CHECKING:
+    from collections.abc import Callable
 
 
 @pytest.mark.parametrize(
@@ -27,8 +31,9 @@ def test_one_local_event_receives_the_exact_bounded_timeout(
         created.append(result)
         return result
 
-    monkeypatch.setattr(_duration.threading, "Event", construct)
-    assert _duration._wait_ns(duration) is None
+    monkeypatch.setattr(threading, "Event", construct)
+    wait: Callable[[int], object] = _duration._wait_ns
+    assert wait(duration) is None
     assert len(created) == 1
     assert waits == [seconds]
     assert _duration.VAULT_LOCK_WAIT_NS == 5_000_000_000
@@ -41,8 +46,9 @@ def test_zero_returns_without_constructing_an_event(monkeypatch: pytest.MonkeyPa
         called.append(True)
         raise AssertionError("zero duration constructed an Event")
 
-    monkeypatch.setattr(_duration.threading, "Event", construct)
-    assert _duration._wait_ns(0) is None
+    monkeypatch.setattr(threading, "Event", construct)
+    wait: Callable[[int], object] = _duration._wait_ns
+    assert wait(0) is None
     assert called == []
 
 
@@ -56,8 +62,10 @@ def test_invalid_duration_refuses_before_event_construction(
         called.append(True)
         raise AssertionError("invalid duration constructed an Event")
 
-    monkeypatch.setattr(_duration.threading, "Event", construct)
-    with pytest.raises(ValueError, match="^vault duration must be native nanoseconds within five seconds$"):
+    monkeypatch.setattr(threading, "Event", construct)
+    with pytest.raises(
+        ValueError, match=r"^vault duration must be native nanoseconds within five seconds$"
+    ):
         _duration._wait_ns(value)
     assert called == []
 
@@ -78,13 +86,17 @@ def test_foreign_integer_protocols_are_not_called(monkeypatch: pytest.MonkeyPatc
         called.append("event")
         raise AssertionError
 
-    monkeypatch.setattr(_duration.threading, "Event", construct)
-    with pytest.raises(ValueError, match="^vault duration must be native nanoseconds within five seconds$"):
+    monkeypatch.setattr(threading, "Event", construct)
+    with pytest.raises(
+        ValueError, match=r"^vault duration must be native nanoseconds within five seconds$"
+    ):
         _duration._wait_ns(Donor(1))
     assert called == []
 
 
-@pytest.mark.parametrize("original", [OSError("wait-fault"), KeyboardInterrupt("wait-control"), SystemExit("wait-exit")])
+@pytest.mark.parametrize(
+    "original", [OSError("wait-fault"), KeyboardInterrupt("wait-control"), SystemExit("wait-exit")]
+)
 def test_native_wait_does_not_replace_an_original_failure(
     original: BaseException, monkeypatch: pytest.MonkeyPatch
 ) -> None:
@@ -95,7 +107,7 @@ def test_native_wait_does_not_replace_an_original_failure(
             called.append(timeout)
             raise original
 
-    monkeypatch.setattr(_duration.threading, "Event", Event)
+    monkeypatch.setattr(threading, "Event", Event)
     with pytest.raises(type(original)) as caught:
         _duration._wait_ns(125_000_000)
     assert caught.value is original

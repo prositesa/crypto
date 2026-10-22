@@ -57,7 +57,7 @@ for index,(case,row,endrow) in enumerate(zip(plan['recipes'],p['observed']['rows
     if index!=3:
         assert expected_messages[index] in message
         body=failures[0].text or ''
-        if index==0: assert 'assert outcome.request_frame_sha256 == hashlib.sha256(ports[0]).hexdigest()' in body
+        if index==0: assert 'assert answer.request_frame_sha256 == hashlib.sha256(sent[0]).hexdigest()' in body
         if index==6: assert 'len(decoded)' in body
     assert not receipt['incidental_type_import_error'] and receipt['single_exact_ID'] and receipt['source_stable'] and receipt['originals_stable']
     vv=[(m.group(1),m.group(2)) for m in re.finditer(r'^(tests/.+?) (PASSED|FAILED)(?:\s+\[.*\])?\s*$',raw.decode(),re.MULTILINE)]

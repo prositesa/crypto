@@ -96,7 +96,6 @@ def test_a_finding_carries_the_line_and_the_label() -> None:
     assert [(f.path, f.line, f.rule) for f in findings] == [("src/pkg/mod.py", 4, "CLK-1")]
 
 
-
 def _native_duration_source() -> str:
     return (PROJECT_ROOT / NATIVE_DURATION_MODULE).read_bytes().decode("utf-8")
 
@@ -129,7 +128,9 @@ def test_native_shape_changes_cannot_spend_the_duration_exception(old: str, new:
     source = _native_duration_source()
     assert source.count(old) == 1
     altered = source.replace(old, new, 1)
-    assert rules_of(scan_text(scan_host_clock_with_duration_policy, altered, NATIVE_DURATION_MODULE)) == {"CLK-1"}
+    assert rules_of(
+        scan_text(scan_host_clock_with_duration_policy, altered, NATIVE_DURATION_MODULE)
+    ) == {"CLK-1"}
 
 
 @pytest.mark.parametrize(
@@ -156,4 +157,6 @@ def test_other_clock_routes_still_fail_inside_the_exact_duration_path(extra: str
 
 
 def test_missing_native_reader_is_a_stale_allowance_failure() -> None:
-    assert rules_of(scan_text(scan_host_clock_with_duration_policy, "", NATIVE_DURATION_MODULE)) == {"CLK-1"}
+    assert rules_of(
+        scan_text(scan_host_clock_with_duration_policy, "", NATIVE_DURATION_MODULE)
+    ) == {"CLK-1"}

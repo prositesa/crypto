@@ -1,0 +1,114 @@
+{
+  "baseline_tests": [
+    "test_deadline_equality_is_already_closed[200]",
+    "test_detached_selection_survives_caller_mutation",
+    "test_external_mutation_of_detached_request_cannot_rebind_identity_or_deadline",
+    "test_first_seat_missing_never_skips[both]",
+    "test_foreign_refusal_no_context_or_owned_locals[call]",
+    "test_non_bool_readiness_never_delegates[1]",
+    "test_result_identity[provider_id-codex_cli]",
+    "test_result_revalidates_full_b1_invariants[output_sha256-0000000000000000000000000000000000000000000000000000000000000000]",
+    "test_status_strict_validation[installed-1-STATUS]",
+    "test_status_strict_validation[provider_id-codex_cli-IDENTITY]",
+    "test_strict_request_refusal_precedes_external_call[role-BEAR]",
+    "test_supplied_chronology_rejects_outside_window[100-201]"
+  ],
+  "mutants": [
+    {
+      "id": "D01-truthy-readiness",
+      "before": "return type(value) is bool",
+      "after": "return True",
+      "tests": [
+        "test_non_bool_readiness_never_delegates[1]"
+      ]
+    },
+    {
+      "id": "D02-wrong-seat",
+      "before": "provider = chain[0]",
+      "after": "provider = chain[-1]",
+      "tests": [
+        "test_first_seat_missing_never_skips[both]"
+      ]
+    },
+    {
+      "id": "D03-request-not-detached",
+      "before": "prepared = _request(requests[provider])",
+      "after": "prepared = requests[provider]",
+      "tests": [
+        "test_detached_selection_survives_caller_mutation"
+      ]
+    },
+    {
+      "id": "D04-postcallback-identity-reread",
+      "before": "and checked.account_id == expected_account",
+      "after": "and checked.account_id == prepared.account_id",
+      "tests": [
+        "test_external_mutation_of_detached_request_cannot_rebind_identity_or_deadline"
+      ]
+    },
+    {
+      "id": "D05-deadline-equality",
+      "before": "if now < deadline:",
+      "after": "if now <= deadline:",
+      "tests": [
+        "test_deadline_equality_is_already_closed[200]"
+      ]
+    },
+    {
+      "id": "D06-b1-validation-bypass",
+      "before": "checked = _result(offered)",
+      "after": "checked = offered",
+      "tests": [
+        "test_result_revalidates_full_b1_invariants[output_sha256-0000000000000000000000000000000000000000000000000000000000000000]"
+      ]
+    },
+    {
+      "id": "D07-provider-rebind",
+      "before": "checked.provider_id is provider",
+      "after": "True",
+      "tests": [
+        "test_result_identity[provider_id-codex_cli]"
+      ]
+    },
+    {
+      "id": "D08-chronology-bypass",
+      "before": "if now <= checked.started_utc_ns <= checked.received_utc_ns <= deadline:",
+      "after": "if True:",
+      "tests": [
+        "test_supplied_chronology_rejects_outside_window[100-201]"
+      ]
+    },
+    {
+      "id": "D09-status-reference-retention",
+      "before": "method = offered = snapshot = None",
+      "after": "method = snapshot = None",
+      "tests": [
+        "test_status_strict_validation[installed-1-STATUS]"
+      ]
+    },
+    {
+      "id": "D10-foreign-error-context",
+      "before": "except Exception:  # noqa: BLE001 -- Refuse transport text and validation context safely.\n        result = None",
+      "after": "except Exception:\n        raise ProviderContractError(code)",
+      "tests": [
+        "test_foreign_refusal_no_context_or_owned_locals[call]"
+      ]
+    },
+    {
+      "id": "D11-status-provider-rebind",
+      "before": "if snapshot.provider_id is provider:",
+      "after": "if True:",
+      "tests": [
+        "test_status_strict_validation[provider_id-codex_cli-IDENTITY]"
+      ]
+    },
+    {
+      "id": "D12-role-bypass",
+      "before": "if prepared.role is role:",
+      "after": "if True:",
+      "tests": [
+        "test_strict_request_refusal_precedes_external_call[role-BEAR]"
+      ]
+    }
+  ]
+}

@@ -110,6 +110,8 @@
         book_policy = _copy_market_value(publisher["_book_policy"], BookPolicy)
         watched = tuple(hub._tracker.watched)
         source = hub._candles
+        if source is not None and (type(source) is not CandleStore or source is not hub._candle_store):
+            raise NativeQualityUnavailable("native candle source differs")
         symbols = []
         for symbol, original in snapshots.items():
             snapshot = _snapshot(original)
@@ -122,7 +124,7 @@
             activity = _nq_values(values["activity"], ActivityRate)
             proofs = hub._reconciler.proofs(symbol)
             links = hub._store.links(symbol)
-            depth = hub._sync.link_of(symbol) if symbol in watched else None
+            depth = _nq_dict(_nq_plain_values(hub._books)["links"]).get(symbol) if symbol in watched else None
             entry = hub._sync._active_entry(symbol) if symbol in watched else None
             book = None if entry is None else entry.reported()
             facts = None
@@ -147,7 +149,24 @@
                 (activity["_tau_ns"], activity["_weight"], activity["_last_ns"]),
                 tuple(proofs), fetched.get(snapshot.record.venue),
             ))
-        links = tuple(hub._supervisor.link_facts().items())
+        runners = _nq_dict(_nq_values(hub._supervisor, ConnectionSupervisor)["_runners"])
+        connections = []
+        reconnects = []
+        for runner in runners.values():
+            runner_values = _nq_plain_values(runner)
+            policy_values = _nq_plain_values(runner_values["policy"])
+            watch = policy_values["_active"]
+            if watch is None:
+                facts = ConnectionFacts(phase=policy_values["_idle_phase"], ever_live=policy_values["_ever_live"], last_frame_mono_ns=None, acked_mono_ns=None)
+            else:
+                watch_values = _nq_plain_values(watch)
+                facts = ConnectionFacts(phase=watch_values["_phase"], ever_live=policy_values["_ever_live"], last_frame_mono_ns=watch_values["_last_canary"], acked_mono_ns=watch_values["_acked"])
+            connections.append((runner_values["name"], facts))
+            times = policy_values["_reconnects"]
+            if type(times) is not deque or times.maxlen != 512:
+                raise NativeQualityUnavailable("native reconnect bound differs")
+            reconnects.extend(_nq_ints(times))
+        links = tuple(connections)
         for name, facts in links:
             if type(name) is not str or type(facts) is not ConnectionFacts:
                 raise NativeQualityUnavailable("native connection shape differs")
@@ -170,14 +189,6 @@
             raise NativeQualityUnavailable("native RTT host bound differs")
         rtts = tuple((host, _nq_samples(samples, REST_RTT_SAMPLES))
                      for host, samples in hosts.items())
-        runners = _nq_dict(_nq_values(hub._supervisor, ConnectionSupervisor)["_runners"])
-        reconnects = []
-        for runner in runners.values():
-            policy_values = _nq_plain_values(_nq_plain_values(runner)["policy"])
-            times = policy_values["_reconnects"]
-            if type(times) is not deque or times.maxlen != 512:
-                raise NativeQualityUnavailable("native reconnect bound differs")
-            reconnects.extend(_nq_ints(times))
         asked = _nq_dict(reconciler["_asked_at"])
         last_success = _nq_dict(reconciler["_last_success"])
         listed = tuple(venue for venue in fetched if hub._tracker.listing(venue) is not None)

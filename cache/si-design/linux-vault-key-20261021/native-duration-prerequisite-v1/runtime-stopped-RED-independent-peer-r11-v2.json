@@ -1,0 +1,119 @@
+{
+  "status": "INDEPENDENT_DURATION_STOPPED_RED_ARTIFACT_AUDIT_CLOSED",
+  "reviewer": "r11_feasibility / SAME root claim / 01a16039",
+  "terminal_sha256": "ab13beeaa0219d3bbffa748ee8bd80532b2ea776dbd698fa69618bcdce0d19a2",
+  "author_packet_sha256": "604aec56895638d2f4e6e2e45bca3bdb34d43676f8185a27e1f67a700630846d",
+  "root_release_sha256": "0d5ed74259dd4a7210fd26740629de4a891d98a6d505d4fb5a36a9343d4a102e",
+  "evidence_pins": {
+    "amd64-A/proof.json": "d9ce633fdf0d64aca0e9b224c4faf9d1251f2caf1c45b8423eb77bfa9fcd3030",
+    "amd64-A/receipt.json": "c76ef70424f7ad47ce1835097f2d490793fd40c9c71a39a20500d70940dbed0a",
+    "amd64-A/report.xml": "81ba3b260b1852bb2e496bafcb46c8a35b8a66932b9fec0c30a8ad385265c859",
+    "amd64-A/start.json": "68c2f3ef6b49f132b4357c1e6fddff45e8c516730976d6b2646728b8b4b51bb4",
+    "amd64-A/stderr.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "amd64-A/stdout.txt": "0e933375565fdd433f89c7fc92ffe771d54e1e45eb2afc28c57d5a4dc7b3554c",
+    "amd64-B/proof.json": "774dc5ce7d0df170c55b6a0b769440cd1d50f40bf13de8c0f562923ef8960aae",
+    "amd64-B/receipt.json": "c31962f41eb0b0f06a7e0892d795a3b263d33d1e25bd6551814c7c3818a26a99",
+    "amd64-B/report.xml": "19c6845e320a20480ad677ee5ff1b02a59b58f0e11030ff45692d50efe6b4d72",
+    "amd64-B/start.json": "b10322decf597134b3952e04b6d47096a29995805ee4285d52f0be1d9bca1dfb",
+    "amd64-B/stderr.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "amd64-B/stdout.txt": "a6a5393d8bc25beacda042087594315d24f3c0f91c7a14af453dcbb724229194",
+    "arm64-A/posttimeout-owned-container-check.json": "935e6207c76b271fb04ccbd70e6d8138c3ef703ee890f4ad0a88de897cd001c6",
+    "arm64-A/posttimeout-owned-container-check.stderr.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "arm64-A/posttimeout-owned-container-check.stdout.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "arm64-A/receipt.json": "fbf8e653d3790cafe6917f700c90de8522ff762fb3b6ddf90dfd7ba7c51e7c68",
+    "arm64-A/start.json": "6f9bbe2847728b15f31b8f6399baa52406951b4f70c5ff34cdd10f831b7cf485",
+    "arm64-A/stderr.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "arm64-A/stdout.txt": "ac01eb8375a6eb47e2e65ab12ff42a38f60537b19b4b10f44f1be8614c1a9fc8",
+    "arm64-A/timeout-kill-stderr.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "arm64-A/timeout-kill-stdout.txt": "1ff07190e55877e47ba3210afe4d126915566b08a00b51545f52953f605912ac",
+    "control/run_inner.py": "f845ab8d580dce07ba094607f478b3f9f11bba6f85ddc412762d7a844be0f77b",
+    "control/runtime-plan.json": "489df4f02e6696109c5ea81f8a9429327953de430d17d4fa2630adc6f9fdae6d",
+    "control/runtime-source981-pins.json": "d24576138f7d85165e9d344aed57ab9717ae1b65d3eb9c60dcb47d0c7243a399",
+    "host_runner.py": "2c2237acaf31933aa7ef5f1ee91d85c8b871558c4b5416288354d27f645dcff5",
+    "start.json": "1efadaf1ed3e83a5e162295776980d6f5b83a934c89a3c936f57772825bfadc5",
+    "terminal.json": "ab13beeaa0219d3bbffa748ee8bd80532b2ea776dbd698fa69618bcdce0d19a2"
+  },
+  "legs_observed": [
+    {
+      "leg": "amd64-A",
+      "host_exit": 0,
+      "pytest_exit": 0,
+      "observed_unique_cases": 47,
+      "observed_module_counts": {
+        "tests/safebox/test_duration.py": 16,
+        "tests/unit/boundary/test_clock_rule.py": 26,
+        "tests/architecture/test_tripwires.py": 5
+      },
+      "observed_families": 15,
+      "phase_counts": {
+        "setup": 47,
+        "call": 47,
+        "teardown": 47
+      },
+      "all_phases_passed": true,
+      "receipt_sha256": "c76ef70424f7ad47ce1835097f2d490793fd40c9c71a39a20500d70940dbed0a",
+      "stdout_sha256": "0e933375565fdd433f89c7fc92ffe771d54e1e45eb2afc28c57d5a4dc7b3554c",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "xml_sha256": "81ba3b260b1852bb2e496bafcb46c8a35b8a66932b9fec0c30a8ad385265c859",
+      "proof_sha256": "d9ce633fdf0d64aca0e9b224c4faf9d1251f2caf1c45b8423eb77bfa9fcd3030",
+      "seconds": 59.34
+    },
+    {
+      "leg": "amd64-B",
+      "host_exit": 0,
+      "pytest_exit": 0,
+      "observed_unique_cases": 47,
+      "observed_module_counts": {
+        "tests/safebox/test_duration.py": 16,
+        "tests/unit/boundary/test_clock_rule.py": 26,
+        "tests/architecture/test_tripwires.py": 5
+      },
+      "observed_families": 15,
+      "phase_counts": {
+        "setup": 47,
+        "call": 47,
+        "teardown": 47
+      },
+      "all_phases_passed": true,
+      "receipt_sha256": "c31962f41eb0b0f06a7e0892d795a3b263d33d1e25bd6551814c7c3818a26a99",
+      "stdout_sha256": "a6a5393d8bc25beacda042087594315d24f3c0f91c7a14af453dcbb724229194",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "xml_sha256": "19c6845e320a20480ad677ee5ff1b02a59b58f0e11030ff45692d50efe6b4d72",
+      "proof_sha256": "774dc5ce7d0df170c55b6a0b769440cd1d50f40bf13de8c0f562923ef8960aae",
+      "seconds": 57.31
+    },
+    {
+      "leg": "arm64-A",
+      "host_exit": 124,
+      "final_pytest_exit": null,
+      "partial_unique_vv_passed": 45,
+      "phase_or_XML_credits": 0,
+      "unstarted_after_timeout": [
+        "arm64-B"
+      ],
+      "last_visible_started_case": "tests/architecture/test_tripwires.py::test_step_1b_scope_law_holds_in_src",
+      "not_yet_observed_case": "tests/architecture/test_tripwires.py::test_no_code_rule_is_silenced_with_noqa_in_src",
+      "classification": "HARNESS_EXTERNAL_300S_TIMEOUT_INCOMPLETE_NO_FUNCTIONAL_FAILURE_OBSERVED_NO_PASS_EPOCH",
+      "receipt_sha256": "fbf8e653d3790cafe6917f700c90de8522ff762fb3b6ddf90dfd7ba7c51e7c68",
+      "stdout_sha256": "ac01eb8375a6eb47e2e65ab12ff42a38f60537b19b4b10f44f1be8614c1a9fc8",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "seconds": 300.467
+    }
+  ],
+  "findings": [],
+  "complete_AMD_legs": 2,
+  "complete_AMD_each_observed_unique_cases": 47,
+  "ARM_A_timeout_RED124_partial_vv_only": 45,
+  "ARM_B_not_run": true,
+  "all_four_runtime_pass": false,
+  "prepared_GREEN_auditor_preserved_never_executed_sha256": "1726968a68e13ffd76fb1156a0dce7573f4721ef4456686d3145bcc4beffb004",
+  "source_private981_filtered_not_whole981": true,
+  "private_snapshot981_original975_candidate6_raw_exact_now": true,
+  "actual_original979_filtered_bytes_exact_now": true,
+  "old37_or_reader70_kernel53_composition133_frame52_rerun": false,
+  "original_conftest_and_config_without_stub_on_completed_AMD_legs": true,
+  "functional_runs_or_collection_by_this_reviewer": 0,
+  "actual_CLK_exception_duration_owner_lock_or_full_project_acceptance": false,
+  "next_step_requires_root_release": "A host/container timeout budget correction may justify fresh unfinished ARM legs; no AMD repeat or source/product five-second allowance change. Partial ARM vv lines give no hook/XML/teardown or completed-leg claim.",
+  "scope": "Only the private proposed duration primitive and strict paired policy behavior; source artifacts stable. External timeout is preserved RED, not renamed GREEN or a product failure. No actual policy adoption, five-second lock-owner, UTC/financial/current/native authority or MEDIA/latestness claim."
+}

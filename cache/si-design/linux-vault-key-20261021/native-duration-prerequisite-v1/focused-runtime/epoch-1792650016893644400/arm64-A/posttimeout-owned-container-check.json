@@ -1,0 +1,13 @@
+{
+  "command": [
+    "docker",
+    "ps",
+    "-a",
+    "--filter",
+    "name=^/duration-focused-63f1ca1931cd$",
+    "--format",
+    "{{.Names}}"
+  ],
+  "exit": 0,
+  "named_container_remaining": false
+}

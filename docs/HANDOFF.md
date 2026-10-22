@@ -133,6 +133,18 @@ commit. History stays in git; this file says only what is true now.
 
 ## Now (2026-10-19; Codex laptop sequential continuation; earlier context preserved below)
 
+- 2026-10-22 16:50 local, Claude 85437152: R11-SCOPE-NATIVE-EMPTY-CANONICAL run-0003 GREEN at
+  e52cc89e (source = the 3ece4474 freeze; only HANDOFF differs): ledger-exact (16 pytest, 4 mypy,
+  2 skip entries), each leg 24,712 passed, 5 failed, 3 collect, 115 skipped (the known debts);
+  image b04f04597a1f, ledger 0e2b8548, baseline 41f3dfa9; pytest-A 2,916 s, pytest-B 2,905 s.
+  The scanner empty-identifier change (scope.py 55a36c95, test_scope_rule.py 18419c95) is
+  ACCEPTED. Run-0001 and run-0002 stay INFRA without a verdict. R11 continues with the sub-tasks
+  C2-C9 of .cache/p4-impl/R11/claude-completion-20261022/PLAN.md under defaults D1-D10; batch 1
+  (C2 lifecycle, C3 virtual book, C4 guard selection, H-5 authority half, AMD6 tripwire,
+  test_determinism, AMD6 property) is being written in the session worktree (see
+  .cache/claude-85437152/NOTES.md for why: the app's edit hook refuses the original checkout, so
+  commits are made there and main is fast-forwarded; no other checkout).
+
 - 2026-10-22 ~16:05 local: Claude session 85437152 continues the SAME P4 chunk B / R11 claim after
   Claude 4dacd28e ended (same checkout, branch, claim, memory). Run-0002 of
   R11-SCOPE-NATIVE-EMPTY-CANONICAL (fa045d3c, docs-only change over the 3ece4474 freeze) is INFRA,

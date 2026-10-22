@@ -97,12 +97,15 @@ def first_oracle(case, longrepr, xml_failure):
     index, final_frame = frames[-1]
     tail = "\n".join(lines[index + 1:])
     expected_type = "Failed" if "DID NOT RAISE" in rules["class_fragment"] else "AssertionError"
+    xml_message = xml_failure.attrib.get("message", "")
+    xml_kind_matches = ("DID NOT RAISE" in xml_message if expected_type == "Failed"
+        else xml_message.startswith("AssertionError"))
     exact = (rules["source_location_fragment"] in final_frame
         and rules["statement_fragment"] in tail and rules["class_fragment"] in tail
         and all(fragment in longrepr for fragment in rules.values())
-        and xml_failure.attrib.get("type") == expected_type)
+        and xml_kind_matches)
     return exact, {"last_frame": final_frame, "expected_exception_type": expected_type,
-        "XML_type": xml_failure.attrib.get("type"), "declared_rules": rules}
+        "XML_message": xml_message, "declared_rules": rules}
 
 
 def current_guard_hashes_only(guard):

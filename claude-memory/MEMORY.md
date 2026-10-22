@@ -1,4 +1,4 @@
-- [AI trader desktop app](project_ai-trader-desktop.md) - SAME exactactual2cohort CLAIM69c/2d5f pair44f8/ad42; commit+SYNC beforecopy/focused+whole. B8testfixpaired66forecast/runtimepending, routeraway/GitSYNC0 (2026-10-22)
+- [AI trader desktop app](project_ai-trader-desktop.md) - SAME actualcohort2 source69c/test2d5f focused78 duald761/624b; commit+SYNC thenoriginalwhole. B8continuation/causal6 +durationSCOPE metadata ready, NO runtime; routeraway (2026-10-22)
 
 
 

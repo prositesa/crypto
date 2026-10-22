@@ -1,6 +1,7 @@
 """Independent root source/tests/raw epoch audit; no repeated candidate execution."""
 import ast
 import base64
+import copy
 import hashlib
 import json
 from pathlib import Path
@@ -53,7 +54,10 @@ helper,=[n for n in new.body if isinstance(n,ast.FunctionDef) and n.name=='asser
 loop,=[n for n in ast.walk(helper) if isinstance(n,ast.For) and isinstance(n.target,ast.Name) and n.target.id=='parameter']
 assert len(loop.body)==1 and isinstance(loop.body[0],ast.Assert)
 assert ast.dump(loop.body[0].test,include_attributes=False)==ast.dump(ast.parse('local[parameter] is None',mode='eval').body,include_attributes=False)
-loop.body=[ast.parse('assert parameter not in local').body[0]]
+old_helper,=[n for n in old.body if isinstance(n,ast.FunctionDef) and n.name=='assert_private']
+old_guard,=[n for n in ast.walk(old_helper) if isinstance(n,ast.Assert) and isinstance(n.test,ast.UnaryOp) and isinstance(n.test.op,ast.Not) and isinstance(n.test.operand,ast.BinOp) and isinstance(n.test.operand.op,ast.BitAnd)]
+parent,=[n for n in ast.walk(helper) if hasattr(n,'body') and isinstance(n.body,list) and loop in n.body]
+parent.body[parent.body.index(loop)]=copy.deepcopy(old_guard)
 assert ast.dump(old,include_attributes=False)==ast.dump(new,include_attributes=False)
 assert sha(here/'runs/run0005/source'/p['source'])==pins[p['source']]
 mutation=json.loads((here/p['mutations']['path']).read_text())
@@ -99,9 +103,9 @@ out.write_text(json.dumps({
  'source_sha256':pins[p['source']],'test_sha256':pins[p['tests']],
  'source36_base34_raw_exact':True,'evidence466_external6_checked':True,
  'runtime':runtime,'statics3_all0':True,'fresh13_functional_mutants_final_epoch':p['mutations']['ids'],
- 'oracle_correction_entire_module_AST_only_one_assert':True,
+ 'oracle_correction_entire_module_AST_only_one_guard_statement_replaced':True,
  'golden126_sha256':hashlib.sha256(literal).hexdigest(),
- 'manual_review':'Read complete source before finalization (source b0f stayed exact), then all final tests and independent HMAC/manualheader/literalJSON builder. Four stage-closed wrappers; correct pre-nonce native context/time/physical checks, detached held metadata/keyrefs, parser/auth before configured namespace, exactlyone indexdecrypt and no privatevalue decrypt during fileopen, selectedcandidate identity/newcallerSecret ownership. Exact whole test AST returns oldepoch by changing one wrong name-absence assertion to None identity; fresh C09 still rejects retained payload, C10 context. All13 mutants reconstructed and literal raw functionalfailures checked, not collection errors. No source import/test rerun in root review.',
+ 'manual_review':'Read complete source before finalization (source b0f stayed exact), then all final tests and independent HMAC/manualheader/literalJSON builder. Four stage-closed wrappers; correct pre-nonce native context/time/physical checks, detached held metadata/keyrefs, parser/auth before configured namespace, exactlyone indexdecrypt and no privatevalue decrypt during fileopen, selectedcandidate identity/newcallerSecret ownership. Exact whole test AST returns oldepoch by replacing the one new for-parameter/identityNone guard statement with its one original assert-not-intersection statement; not merely replacing its loop body. Fresh C09 still rejects retained payload, C10 context. All13 mutants reconstructed and literal raw functionalfailures checked, not collection errors. Root initial audit normalized the wrong AST node granularity and stopped before output; original helper preserved, audit-only normalization corrected. No source import/test rerun or candidate alteration in root review.',
  'limits':'Cache only, bytes/model composition. Same AESbackend golden, not independent AES. No actualSI3/source/grants/MANIFEST, file persistence/flock/permissions/generationcommit/rotation/state/runtime/signing/mail/outageheartbeat completion. No nonce uniqueness or arbitrarysameprocess/immutable/library copy erasure guarantee.'
 },indent=2)+'\n')
 print(json.dumps({'receipt':str(out),'sha256':sha(out),'cases_each_arch_leg':133,'functional_mutants':13}))

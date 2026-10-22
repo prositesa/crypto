@@ -68,6 +68,10 @@ def _mapping(value: object) -> bool:
     return type(value) in {dict, MappingProxyType}
 
 
+def _native_bool(value: object) -> bool:
+    return type(value) is bool
+
+
 def _states(states: Mapping[ProviderId, SeatState]) -> dict[ProviderId, SeatState]:
     if not _mapping(states):
         _refuse("INPUT")
@@ -76,7 +80,7 @@ def _states(states: Mapping[ProviderId, SeatState]) -> dict[ProviderId, SeatStat
         if (
             type(provider) is not ProviderId
             or type(state) is not SeatState
-            or type(state.ready) is not bool
+            or not _native_bool(state.ready)
             or (state.plan is not None and type(state.plan) is not VendorPlan)
         ):
             _refuse("INPUT")

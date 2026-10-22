@@ -1,0 +1,50 @@
+{
+  "status": "CLEAR_COMPOSITION133_FOCUSED_CACHE_ONLY",
+  "packet_sha256": "1452ef2c1f98a49c515ce3f7b7faf18d1c8fd6bfa6997c8e2b4bd35f91a02adf",
+  "source_sha256": "b0f6b910d44c6a8d5b5796dc650b8ae71f8afc3f12987b91fbe5f46dc150660a",
+  "test_sha256": "5f0c4d5479b1d7813cffb829db2ae25d3a983cf71307ed63afb6e1099b4419f8",
+  "source36_base34_raw_exact": true,
+  "evidence466_external6_checked": true,
+  "runtime": [
+    {
+      "machine": "x86_64",
+      "leg": "A",
+      "cases": 133
+    },
+    {
+      "machine": "x86_64",
+      "leg": "B",
+      "cases": 133
+    },
+    {
+      "machine": "aarch64",
+      "leg": "A",
+      "cases": 133
+    },
+    {
+      "machine": "aarch64",
+      "leg": "B",
+      "cases": 133
+    }
+  ],
+  "statics3_all0": true,
+  "fresh13_functional_mutants_final_epoch": [
+    "C01-no-index-validation",
+    "C02-namespace-default",
+    "C03-parser-precedence",
+    "C04-metadata-before-nonce",
+    "C05-physical-encode-bypass",
+    "C06-private-value-on-index-open",
+    "C07-stored-name-routing",
+    "C08-stage-reason-forgery",
+    "C09-own-payload-retention",
+    "C10-foreign-context",
+    "C11-selected-key-identity",
+    "C12-explicit-timestamps",
+    "C13-caller-secret-consumption"
+  ],
+  "oracle_correction_entire_module_AST_only_one_guard_statement_replaced": true,
+  "golden126_sha256": "63acc27d0efc16f034405a4e37ec0b10d35adf7510fff0d112c69b8c7c536903",
+  "manual_review": "Read complete source before finalization (source b0f stayed exact), then all final tests and independent HMAC/manualheader/literalJSON builder. Four stage-closed wrappers; correct pre-nonce native context/time/physical checks, detached held metadata/keyrefs, parser/auth before configured namespace, exactlyone indexdecrypt and no privatevalue decrypt during fileopen, selectedcandidate identity/newcallerSecret ownership. Exact whole test AST returns oldepoch by replacing the one new for-parameter/identityNone guard statement with its one original assert-not-intersection statement; not merely replacing its loop body. Fresh C09 still rejects retained payload, C10 context. All13 mutants reconstructed and literal raw functionalfailures checked, not collection errors. Root initial audit normalized the wrong AST node granularity and stopped before output; original helper preserved, audit-only normalization corrected. No source import/test rerun or candidate alteration in root review.",
+  "limits": "Cache only, bytes/model composition. Same AESbackend golden, not independent AES. No actualSI3/source/grants/MANIFEST, file persistence/flock/permissions/generationcommit/rotation/state/runtime/signing/mail/outageheartbeat completion. No nonce uniqueness or arbitrarysameprocess/immutable/library copy erasure guarantee."
+}

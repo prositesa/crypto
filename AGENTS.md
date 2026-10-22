@@ -132,6 +132,13 @@ and ask for access to the existing source, rather than claiming automatic contin
 
 ## 3. Rules while working
 
+- Pull requests (user, 2026-10-23): work under review goes to a branch and a GitHub PR into main;
+  main does not get that work until the user merges the PR. At session start run
+  `gh pr list --repo prositesa/crypto --state open` (gh is `C:\Program Files\GitHub CLI\gh.exe` on
+  the laptop, signed in as prositesa); if a PR is open for your task, fetch its branch, continue
+  ON it and push to it, and record each step in HANDOFF on that branch plus a pointer on main.
+  Memory note: `project_pr-workflow.md`.
+
 - Commit small and often on your current branch; `sync` pushes and merges it everywhere. Never
   force-push, never rebase or reset a shared branch, never delete another machine's refs.
 - If `sync` reports a conflict, resolve it (a `*.sync-conflict-<sha>` file is the other side's

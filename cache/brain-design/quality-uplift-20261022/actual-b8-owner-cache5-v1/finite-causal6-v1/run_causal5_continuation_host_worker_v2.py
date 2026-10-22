@@ -270,7 +270,7 @@ for case in plan["cases"]:
         "seconds": round(time.monotonic() - started, 3), "command": command, "proof": proof,
         "first_oracle_longrepr": first_oracle, "first_oracle_functional_kill": kill,
         "later_assertions_credit": False, "metadata_errors": metadata_errors, "continue_next_independent_case": may_continue,
-        "owned_absence_confirmed": cleanup["owned_absence_confirmed"], "source30_and_all_six_before_after_exact": source_exact,
+        "owned_absence_confirmed": cleanup["owned_absence_confirmed"], "source30_and_selected_five_before_after_exact": source_exact,
         "actual_guard_before_after_exact": actual_exact, "stdout_sha256": sha(out / "stdout.txt"),
         "stderr_sha256": sha(out / "stderr.txt"), "cleanup_sha256": sha(out / "owned-container-cleanup.json"),
         "baseline_original65_green_claim": False, "actual_phase_acceptance": False}

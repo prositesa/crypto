@@ -4,8 +4,8 @@
   "authorization": "Root parent task authorized this metadata-only preparation after dual completed RED closure. It is not a runtime release.",
   "host": {
     "path": "run_causal5_continuation_host_worker_v2.py",
-    "sha256": "9dcdb93f47cc6704abe7c3c30e89db5ff9db5ba33c0416f3e52b0b64898478c6",
-    "bytes": 18380
+    "sha256": "103ed0298e0bd9caa8d5fa2c2860cb4e96582a01e831b8003ac8143484437ade",
+    "bytes": 18386
   },
   "inner": {
     "path": "run_causal5_continuation_inner_worker_v2.py",
@@ -46,8 +46,8 @@
   },
   "whole_inverse_proof": {
     "path": "continuation-v2/host-whole-inverse-proof-v2.json",
-    "sha256": "6840b183076056c5142eff94404dd75d9c6ff58907258cfe9fe58ffb04eafc25",
-    "bytes": 7807
+    "sha256": "55aea60dcfa993d697edfd4264bb5ce0157318cf111a37cd2e371672743ebd4d",
+    "bytes": 8197
   },
   "attempts_forecast": "Only5 sequential fresh AMD-A selected1 each/MAXONE/hard300/ownedkill30/query30. No run has occurred. All existing exact phases/vv/hook/XML/security/stop/zero-latercredit survive the inverse.",
   "limits": [
@@ -58,10 +58,17 @@
   ],
   "evidence_manifest": {
     "path": "continuation-v2/evidence-pins-v2.json",
-    "sha256": "f00cfefa7401030072e52f98ae11ff46e751692115cbdf106b6e40570cc1382f",
-    "bytes": 1605
+    "sha256": "6fa91c53564d7951bdfe280279cfc8838df98c0601a4d9351b827935fe765e28",
+    "bytes": 2931
   },
-  "evidence_count": 10,
+  "evidence_count": 17,
   "executions": 0,
-  "observed_new_kills_or_survivors": null
+  "observed_new_kills_or_survivors": null,
+  "pre_final_metadata_epoch_preserved": {
+    "path": "continuation-v2/history-pre-final-selected-label",
+    "old_host_sha256": "9dcdb93f47cc6704abe7c3c30e89db5ff9db5ba33c0416f3e52b0b64898478c6",
+    "old_packet_sha256": "b2bc498072810387b80ac121653bfcf86ddae132b7467093b8fa5392d2e4e7f4",
+    "delta": "Only inherited receipt key renamed from all_six to selected_five. It now describes check_private's actual selected5 snapshot checks; no source, test, fixture or control flow change."
+  },
+  "finalizer_sha256": "cd3bffce85c444bb4be97fa72ddc644db4a72ff6e3bed015ab17a840f8a35bcb"
 }

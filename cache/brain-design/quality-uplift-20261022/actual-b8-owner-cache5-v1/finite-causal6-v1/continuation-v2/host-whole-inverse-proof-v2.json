@@ -7,8 +7,8 @@
   },
   "new_host": {
     "path": "run_causal5_continuation_host_worker_v2.py",
-    "sha256": "9dcdb93f47cc6704abe7c3c30e89db5ff9db5ba33c0416f3e52b0b64898478c6",
-    "bytes": 18380
+    "sha256": "103ed0298e0bd9caa8d5fa2c2860cb4e96582a01e831b8003ac8143484437ade",
+    "bytes": 18386
   },
   "whole_inverse_raw_exact": true,
   "whole_inverse_AST_including_locations_exact": true,
@@ -127,6 +127,12 @@
       "count": 1,
       "before": "\"all_six_classified\": completed",
       "after": "\"all_five_continuation_classified\": completed"
+    },
+    {
+      "label": "accurate selected-five receipt key only",
+      "count": 1,
+      "before": "\"source30_and_all_six_before_after_exact\"",
+      "after": "\"source30_and_selected_five_before_after_exact\""
     }
   ],
   "assertion_contracts": [
@@ -149,5 +155,7 @@
   ],
   "DID_NOT_RAISE_original_all_fragment_branch_preserved": true,
   "all_original_kill_survivor_infra_cleanup_and_phase_ID_XML_checks_retained": true,
-  "new_product_imports_collection_or_execution": 0
+  "new_product_imports_collection_or_execution": 0,
+  "pre_final_label_history": "continuation-v2/history-pre-final-selected-label",
+  "finalizer_sha256": "cd3bffce85c444bb4be97fa72ddc644db4a72ff6e3bed015ab17a840f8a35bcb"
 }

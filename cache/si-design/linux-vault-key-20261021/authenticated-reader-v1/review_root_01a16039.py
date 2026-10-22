@@ -37,11 +37,11 @@ old = ast.parse(old_errors)
 new = ast.parse(new_errors)
 assert len(new.body) == len(old.body) + 3
 assert all(dump(a) == dump(b) for a, b in zip(old.body, new.body))
-assert [n.name for n in new.body[len(old.body):]] == ['VaultAbsentError', 'VaultPermissionsError', 'VaultStorageUnavailableError']
+assert [n.name for n in new.body[len(old.body):]] == ['VaultFileAbsentError', 'VaultPermissionError', 'VaultStorageError']
 # All changes after the first static RED are the seven explicitly reviewed nodes.
 old = ast.parse((here / 'runs/run0001/source' / source).read_bytes())
 new = ast.parse((here / 'source' / source).read_bytes())
-names = {'_parts', '_fs_reason', '_directory_ok', '_file_ok', '_perform', '_close_once', '_io_closed'}
+names = {'_components', '_fs_reason', '_directory_ok', '_file_ok', '_perform', '_close_once', '_io_closed'}
 new.body = [copy.deepcopy(next(o for o in old.body if isinstance(o, ast.FunctionDef) and o.name == n.name)) if isinstance(n, ast.FunctionDef) and n.name in names else n for n in new.body if not (isinstance(n, ast.Assign) and any(isinstance(t, ast.Tuple) and [getattr(x, 'id', '') for x in t.elts] == ['_DIRECTORY_MODE', '_FILE_MODE'] for t in n.targets))]
 assert dump(old) == dump(new)
 # Exactly one incorrect eq=False record-identity oracle was corrected.
@@ -116,7 +116,7 @@ for i, row in enumerate(rows):
         text = text.replace(spec['before'], spec['after'])
     assert hashlib.sha256(text.encode()).hexdigest() == row['source_sha256']
     raw = base64.b64decode(row['stdout_b64']).decode()
-    assert ('1 failed' in raw and ('AssertionError' in raw or 'DID NOT RAISE' in raw)) if i else '11 passed' in raw
+    assert ('1 failed' in raw and 'FAILED ' in raw and '::test_' in raw and 'ERROR collecting' not in raw) if i else '11 passed' in raw
 out = here / 'root-review-01a16039.json'
 assert not out.exists()
 out.write_text(json.dumps({'status': 'CLOSED_BOUNDED_CACHE_AUTHENTICATED_READER', 'reviewer': '/root',

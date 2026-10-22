@@ -36,8 +36,11 @@ _ROLE_CARD_FIELDS = 3
 
 
 def _card_shape(value: object) -> bool:
-    return (type(value) is tuple and len(value) == _ROLE_CARD_FIELDS
-            and all(type(item) is str for item in value))
+    return (
+        type(value) is tuple
+        and len(value) == _ROLE_CARD_FIELDS
+        and all(type(item) is str for item in value)
+    )
 
 
 class PromptBinding(NamedTuple):

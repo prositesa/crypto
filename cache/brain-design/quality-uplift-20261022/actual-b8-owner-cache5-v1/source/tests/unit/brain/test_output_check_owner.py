@@ -19,6 +19,7 @@ from trader.agent.brain.prompts import PreparedCallPlan, PromptBinding, _capture
 from trader_domain.brain_catalog import ProviderId
 from trader_domain.brain_context import PreparedGroundedContext
 from trader_domain.brain_grounding import GroundingContractError
+from trader_domain.brain_ids import request_id_of
 from trader_domain.brain_outputs import Abstain, DecisionV1, Parsed
 from trader_domain.brain_wire import (
     BrainCallRequest,
@@ -382,6 +383,57 @@ def test_success_cannot_be_reopened_by_a_duplicate_call_on_the_same_owner() -> N
     refused(lambda: run(owner, data))
     assert len(data[1].sent) == len(data[3].terminals) == 1
     assert data[3].refusals[-1][1] == "DUPLICATE"
+
+
+@pytest.mark.parametrize("where", ["begin", "exchange"])
+def test_distinct_id_reentry_cannot_overlap_pending_but_next_ordinary_call_is_allowed(
+    where: str,
+) -> None:
+    first = setup()
+    request, pack = originals()
+    request = request.model_copy(
+        update={
+            "request_id": request_id_of(request.cycle_id, request.role, ProviderId.CLAUDE_CLI, 1)
+        }
+    )
+    second_plan = plan_for(request, pack)
+    second_events: list[str] = []
+    second_result = result_for(request, text(valid_answer(pack, FORECAST)))
+    second_link = Link(second_events, encode_frame(LinkFrame(LinkVerb.CALL_RESULT, second_result)))
+    second_journal = Journal(second_events)
+    owner = OutputCheck()
+    nested_errors: list[GroundingContractError] = []
+
+    def reenter() -> None:
+        nested_errors.append(
+            refused(
+                lambda: owner.exchange_once(
+                    second_plan, second_link, Deadline(), second_journal, timing_ns=TIMING
+                )
+            )
+        )
+        assert second_link.sent == []
+        assert second_events == []
+
+    def exchange(_raw: bytes) -> bytes:
+        reenter()
+        return first[1].returned
+
+    if where == "begin":
+        first[3].begin_action = reenter
+    else:
+        first[1].action = exchange
+    first_facts = run(owner, first)
+    assert len(nested_errors) == 1
+    assert type(first_facts.checked_output) is Parsed
+    assert len(first[1].sent) == len(first[3].terminals) == 1
+    second_facts = owner.exchange_once(
+        second_plan, second_link, Deadline(), second_journal, timing_ns=TIMING
+    )
+    assert second_facts.binding.request_id == request.request_id
+    assert second_facts.binding.request_id != first_facts.binding.request_id
+    assert type(second_facts.checked_output) is Parsed
+    assert second_events == ["BEGIN", "EXCHANGE", "FINISH", "COMPLETED"]
 
 
 @pytest.mark.parametrize("where", ["begin", "completed", "finish", "refusal"])

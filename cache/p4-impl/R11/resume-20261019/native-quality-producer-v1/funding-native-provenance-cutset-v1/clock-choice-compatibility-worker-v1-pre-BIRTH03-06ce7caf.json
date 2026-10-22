@@ -1,0 +1,481 @@
+{
+  "schema": "r11.kcf01.clock_choice.source_feasibility.v1",
+  "status": "CLOCK_OWNER_MECHANICS_CONDITIONALLY_COMPATIBLE_NCR_BIRTH_AND_DTO_SCOPE_NOT_CLOSED_NO_IMPLEMENTATION_GRANT",
+  "author": "worker_failure_review / SAME R11 /01a16039",
+  "basis": {
+    "immutable_contract_v1": {
+      "path": ".cache/p4-impl/R11/resume-20261019/native-quality-producer-v1/funding-native-provenance-cutset-v1/contract-worker-v1.json",
+      "sha256": "f5f32290b9f250e9a8badfac25a210565c100ce46fbbd613184e2bf5758debc5"
+    },
+    "immutable_contract_v2": {
+      "path": ".cache/p4-impl/R11/resume-20261019/native-quality-producer-v1/funding-native-provenance-cutset-v1/contract-worker-v2.json",
+      "sha256": "0a4546aa38af3c4ca3719af302b8160e5ae342f30d6b15923b148547c8195e1a"
+    }
+  },
+  "summary": [
+    "The same original monotonic primitive can remain wholly in the existing approved clock.py owner without changing Clock protocol/public SystemClock methods, adding a time source/probe or relaxing limits. This is source-design compatibility only, not scanner/runtimePASS.",
+    "Current wiring/Bundle/transport/budget/MarketClient constructors borrow a Clock supplied by a caller; they do not by themselves prove native Clock object birth. A typed closure or exact SystemClock type is not a provenance capability.",
+    "B13 defining-owner DTO proof is NOT present within proposed20. A parser-time snapshot can capture an already donated original DTO class validator/helper. Canonical-module initialization as stated in v2 does not exclude the between-module-load attack.",
+    "Do not authorize proposed20 as a complete cutset yet. The minimal Clock-only mechanics and the extra DTO-defining-owner requirement are separate decisions, neither implemented here."
+  ],
+  "CLK_HYG_compatibility": {
+    "CLK_existing_rule": "tests/architecture/rules/clock.py names src/trader_domain/clock.py as the only host-read owner. test_tripwires exempts precisely that file while also demanding it really references original time.time_ns and time.monotonic_ns; pyproject grants only that file the existing TID251 exception.",
+    "lawful_clock_form": "A private pure defining-source factory in clock.py may capture the original host monotonic builtin as a local closed reference and return an owner-private fixed operation. Its reference capture and SAME original host read stay inside clock.py. External adapters receive no time module/raw host callable and never import a host reader.",
+    "no_new_public_surface": "Keep Clock(now_utc_ns,now_utc,monotonic_ns) and all existing SystemClock bodies/constructors/default APIs exact. No additional required protocol method, serialization flag, model field, ClockBracket/UTC operation or public native callback parameter.",
+    "HYG_source_form": "Assigned factory result may contain immutable metadata and fixed closures over original references. At module initialization capture refs ONLY: no Clock read, SystemClock construction, I/O, registration, bind action, external callback or mutable business map. A bare mutating binder hidden in assignment is still disallowed in intent; no scanner exemption/grant change.",
+    "factories_at_runtime": "A per-instance original-owner binding may be created at original runtime construction before callbacks. No global per-clock registry/once-state/cache/permission table. Any receiver-specific state stays in that actual original construction context, not a new parallel business store.",
+    "current_rule_proof_limit": "Rules read only, not imported/executed. No claim the proposed future source has passed Ruff/CLK/HYG/import/docstring/strict checks. Scanner pattern acceptance does not establish source provenance."
+  },
+  "operation_and_transitive_roots": {
+    "held_function_inadequate": "Held SystemClock.monotonic_ns executes globals[time].monotonic_ns; an app-global alias donor remains reachable without rewriting method/stdlib/C. Checking only the method is insufficient.",
+    "fixed_primitive_difference": "The Clock-owner operation calls the original locally captured builtin directly, with no subsequent live application-module lookup on that execution edge. The builtin has no Python defining globals/free cells; the trusted CPython/time implementation remains the existing runtime premise.",
+    "all_remaining_roots": "The private checker and instance binding must themselves capture original type/dict/FunctionType/slot/ModuleType operations, original class/method/code and raw namespace identity/cardinality at defining birth. Do not leave a new dynamic global SystemClock/type/time/exception/default/closure edge in a helper purported to close it.",
+    "qualification_taint": "Store one call-local monotone invalid flag in the original context. Once any selected source/binding/namespace/root mismatch is seen at a named boundary, alias restoration cannot requalify that call. The next independent call may qualify only through a fresh genuine original current owner/context.",
+    "real_effects": "For the actual already-sent response, original known status/headers/ticket/body snapshot and fixed original budget actions remain held. Use SAME original event reads for real418/429 effects even after qualification taint. Do not consult a mutable response again, turn late failure into NOT_SENT/refund, or skip known ban/throttle.",
+    "not_new_authority": "No arbitrary Callable[[],int] from a caller is accepted as a native reader. No public operation object/type/hash/DTO constitutes proof. Only the original direct composition path holding the exact same operation/receiver/context through native acquisition can qualify it.",
+    "limits": "No promise of arbitrary loader/sys.modules/interpreter/stdlib/C or private closure/code rewriting isolation. Ordinary application alias/class/instance/globals replacement AFTER defining birth remains inside the declared cutset, including between loading different modules."
+  },
+  "actual_Clock_birth_route": {
+    "current_facts": [
+      "BinanceMarketWiring.runtime(clock) receives the Clock; passes that SAME value into HTTP transport, stream transport, default_budgets, Bundle, Waiter and Hub.",
+      "BinanceClockBundle.__init__ accepts borrowed transport/clock/budgets and constructs ReadClient/MarketClient/repository around those refs; its docstring explicitly promises no Clock read or transport creation during construction.",
+      "Both concrete HTTP transports store supplied clock, WeightBudget stores supplied clock, MarketClient stores supplied clock; ReadClient has NO own Clock.",
+      "Actual CLI entry constructs SystemClock in entry.py and MarketContext.create retains it before dispatch to wiring.runtime. This is a real current construction route, but no KCF-specific original birth metadata is carried along it."
+    ],
+    "forbidden_shortcuts": [
+      "Do not equate supplied exact SystemClock or identical protocol method/name with source-held birth.",
+      "Do not replace an injected/custom Clock with a fresh SystemClock inside a collector or after dispatch; that changes actual coordinate/identity and bypasses existing constructor contract.",
+      "Do not use an arbitrary reader callback parameter or operation record alone as authority; do not add an eligibility Clock probe."
+    ],
+    "smallest_prospective_no_entry_edit_option": "An ADDITIVE private original native construction path inside already-proposed clock.py/factory/admin wiring may construct and retain its actual SystemClock+fixed owner operation BEFORE callbacks and hand the SAME pair directly through all actual consumers. No Clock read occurs during construction. Existing generic runtime(clock) remains borrowed/compatible/UNQUALIFIED; actual CLI/session routing remains separate pending work. This is a proposed source choice, not an existing path or permission to create a second Clock alongside borrowed consumers.",
+    "alternative_scope_if_existing_CLI_birth_required": "If qualification must cover the current entry-created Clock rather than a separate explicitly constructed native owner path, entry.py and the MarketContext handoff require their own defining birth/callback cutset review and possibly explicit additional source scope. They are outside proposed20; do not silently assume them or edit them.",
+    "genuine_receiver_oracle": "A private original binding must reject a genuine operation from another actual receiver/world and a supplied custom/subclass Clock BEFORE admission/read. Positive uses one actual original Clock identity across transport, budgets, MarketClient and source. Late mutation may taint but cannot switch the measurement source."
+  },
+  "minimal_change_bounds_not_grants": {
+    "Clock_mechanics_only": {
+      "production": [
+        "src/trader_domain/clock.py"
+      ],
+      "test_location_already_proposed": "tests/unit/transport/test_native_dispatch_birth.py",
+      "qualification": "One production owner plus controls can show the primitive-holding mechanism. It is NOT complete native funding capture or a lawful whole-source/consumer closure."
+    },
+    "Clock_consumption_and_birth_paths_already_in_proposed20": [
+      "src/trader_domain/clock.py",
+      "src/trader/adapters/base/transport/httpx2_transport.py",
+      "src/trader/adapters/base/transport/stdlib_transport.py",
+      "src/trader/adapters/binance/budget.py",
+      "src/trader/adapters/binance/client.py",
+      "src/trader/adapters/binance/market_client.py",
+      "src/trader/adapters/base/transport/factory.py",
+      "src/trader/admin/ctl/clock_service.py",
+      "src/trader/admin/ctl/market_real_wiring.py",
+      "src/trader/admin/ctl/market_source.py",
+      "src/trader/adapters/base/transport/native_dispatch.py"
+    ],
+    "other_five_existing_proposed_production_paths": "model/wire/common/scrub/parse_market_rest still required by the broader transport/request/fault/DTO cutset, not newly justified by Clock alone.",
+    "DTO_required_lower_bound": "At least src/trader_domain/funding_history.py defining-owner metadata is missing from16production+4NEWtests. That would make at least21 paths, NOT a complete21 proof; its imported validator roots such as venues.require_binance_segment/_segment/BINANCE_SEGMENTS and ContractVenue also need genuine defining anchors or additional reviewed scope.",
+    "implementation": "None authorized or performed. Do not expand20, add files to actual, change old tests or weaken the threat premise based on this feasibility report."
+  },
+  "strong_Clock_oracle_plan_not_executed": {
+    "positive_prerequisite": "Fresh genuine original owner construction, nonempty one-GET loopback response plus second request; no fake clock/timestamp/metadata supplied as provenance. Existing start/end/page events provide any comparison operands without an extra Clock read.",
+    "attack_and_restore_sequence": [
+      "At a named last body-yield boundary after send, replace clock.py global time with a donor whose monotonic_ns descriptor returns a callable yielding a valid native int derived from an ALREADY observed event; count descriptor/call accesses. Do not mutate real time module or trusted builtin.",
+      "At the required original body-end event, original-function-only holding would execute this donor. The fixed primitive operation must execute the genuine original host read exactly once while latching qualification invalid.",
+      "Restore the exact original application time alias at a later real cleanup/budget callback BEFORE final qualification. Assert final live graph has the original alias, so a final-current-only guard cannot hide missing latched taint.",
+      "For status200, require no favourable native acquisition despite restored graph. For separate real418/429, require original known penalty/charge before refusal, actual next ordinary request sees ban/throttle, and no secondGET or falseNOT_SENT/refund."
+    ],
+    "read_execution_oracle": "Future test may use CPython profile c_call/c_return events on the exact original owner-private reader frame to count the genuine primitive identity observed during the positive prerequisite; no primitive invocation, extra probe, host-clock import/alias or timing threshold in test. Record exact original callable/frame identity as observation only, not a capability. Filter body-event caller frame/context so unrelated event-loop clocks cannot donate counts. If that cannot be made compliant/causal in exact source, root must review a minimal observational test seam first; do not add one silently.",
+    "mandatory_assertions": [
+      "Attack reached exactly named stage",
+      "Donor descriptor and callable both never called",
+      "Genuine original required read executed once under the donated alias, not a constant or skipped read",
+      "Alias restore occurred and final namespace really equals original",
+      "Qualification still refused after restore",
+      "Exact unchanged event count/cap/deadline/first-fault/cancellation/close rules",
+      "Real418/429 original snapshot/ticket penalties persist without reevaluating mutable response"
+    ],
+    "causal_mutant_forecast": [
+      {
+        "change": "Use held old SystemClock.monotonic_ns instead of the owner-held primitive operation",
+        "first_expected_oracle": "Donor access/call count becomes nonzero (valid integer donor prevents incidental TypeError). No fabricated downstream/native-success credit if another guard refuses."
+      },
+      {
+        "change": "Remove monotone taint latch or recompute qualification from restored live alias only",
+        "first_expected_oracle": "Restored graph wrongly permits favourable status200 acquisition; original typed/context/oneGET guards remain intact."
+      },
+      {
+        "change": "Skip original primitive read/return a constant under alias donation",
+        "first_expected_oracle": "Required owner-frame original c_call count missing, even though donor0 and final refusal alone could still pass."
+      }
+    ],
+    "runtime_status": "Design only, no profile/test/process/import/collection executed; mutants are future individual recipes requiring root release, not kills or PASS."
+  },
+  "DTO_defining_birth_gap": {
+    "id": "NCC-D01",
+    "location": "parse_market_rest imports FundingHistoryRequest/Row/Page; market_client imports FundingHistoryObservation; defining file funding_history.py lies outside proposed20.",
+    "concrete_order": "Load original funding_history module normally, modify original FundingHistoryRow.__post_init__ or defining globals[_number], THEN load parser/native dispatch metadata. The class/type/name/module can remain genuine. Parser import-time current class metadata now contains the donor, so recording it as original accepts a false defining birth.",
+    "why_canonical_premise_does_not_solve_it": "Both modules can have had canonical initial code execution; the donation occurs AFTER DTO defining birth and BEFORE parser import/capture. V2 explicitly includes post-birth app replacement and does not state/enforce atomic callback-free initialization of every transitive owner. Strengthening the premise to exclude this order would be a real threat-model restriction requiring root decision, not a fact established by current constructors/imports.",
+    "required_defining_source_origin": "Immutable original class/slot/post_init/helper/default/globals anchors must originate inside the defining DTO owner before its first import returns, then be held/read without donor calls by the parser/native composition. Class/current alias alone, __module__/filename/codehash/type or request-time capture is not that origin.",
+    "transitive_tail": "FundingHistoryRow.__post_init__ calls module _instrument/_time/_number; _instrument calls imported require_binance_segment, whose original body calls _segment and reads BINANCE_SEGMENTS. Current defining owner files provide no KCF original-birth export in these named functions. Do not claim one extra DTO file alone closes that complete chain.",
+    "oracle_future_only": "Fresh ordinary child process imports ONLY original domain funding_history first; attack original class post_init using a callable data descriptor with __set__ reject or replace _number with a valid nonthrowing counting function; then imports parser/native factory. Use genuine valid row/request/body and original native construction. Correct source-owner anchors reject before donor dispatch; parser-time-current capture reaches donor (no TypeError/collection-error credit). Keep exact source namespace, no alias modules/sys.path class cloning/importhook rewrite, no sys.modules eviction required.",
+    "preservation": "No DTO field/validator/codec semantic change is authorized. Keep legacy facts/APIs and signedDecimal/rows/order/duplicates/opaque rateType/noUTC/noauthority. Defining metadata would be a separately reviewed additive scope, never caller callbacks or a parser snapshot mislabeled original."
+  },
+  "source_pins_and_AST_anchors": {
+    "src/trader_domain/clock.py": {
+      "sha256": "4991e63c6277ee19d5a5f71933912b364fe5d3057e9bfcdad61e5fda6ea5d7a0",
+      "bytes": 47659,
+      "anchors": {
+        "Clock": {
+          "line": 60,
+          "end_line": 73,
+          "ast_sha256": "28d390dee6888c3ba806f0ba88cd74b024284e37319ff462d24931adecba9fa3"
+        },
+        "SystemClock": {
+          "line": 96,
+          "end_line": 122,
+          "ast_sha256": "4458c3e6fb7b29be61750971ad050d3603696363ecf0f9009ca70bbf644c9468"
+        },
+        "SystemClock.monotonic_ns": {
+          "line": 107,
+          "end_line": 109,
+          "ast_sha256": "15c21339f4c1b271261d59e6962416e8989c16113a1bdec3ca1f2ac7d96ca0f3"
+        }
+      }
+    },
+    "src/trader/admin/ctl/entry.py": {
+      "sha256": "32993c1b6f3887ae3860022c6456c484526eee906b3dff173ff935b7ecd3f54a",
+      "bytes": 3380,
+      "anchors": {
+        "_main_market": {
+          "line": 40,
+          "end_line": 49,
+          "ast_sha256": "3ba2a9f6c2446b863ce3b1b647e4db2f5b012c48fcecdf6c720dd469705a7b6c"
+        },
+        "main": {
+          "line": 52,
+          "end_line": 72,
+          "ast_sha256": "0df1e0f07c7126407a8a2d28aab74442cd16d09de9ea7653203827324721905e"
+        }
+      }
+    },
+    "src/trader/admin/ctl/market_wiring.py": {
+      "sha256": "ad2f31c2104f593dfae9bf9ac7672ec68ddb8bc3dc7cee13cfe887dde7f52f2d",
+      "bytes": 5348,
+      "anchors": {
+        "MarketContext": {
+          "line": 38,
+          "end_line": 54,
+          "ast_sha256": "93a276adbb627c842b1245b7adc10ad24d3fa4f7ef7c2a2b0eefa84b1e8733ac"
+        },
+        "MarketContext.create": {
+          "line": 51,
+          "end_line": 54,
+          "ast_sha256": "6d1a3ee3a3616ae2f1c431769aebc823bf315ff48430ea76df29ef575576617e"
+        }
+      }
+    },
+    "src/trader/admin/ctl/market_real_wiring.py": {
+      "sha256": "8b5b1cc98577020ec052f7515def829e4c0546a1f7c6b36b2b675b9965eec3f8",
+      "bytes": 15330,
+      "anchors": {
+        "BinanceMarketWiring.runtime": {
+          "line": 285,
+          "end_line": 358,
+          "ast_sha256": "4c3875086647307b9dbc779bd1d566dad49ddd9e13623987e17384bc4a6318ac"
+        }
+      }
+    },
+    "src/trader/admin/ctl/clock_service.py": {
+      "sha256": "9de4f1dc0425213e5337e34b8726f0349df5a52897195484d701964b1939af55",
+      "bytes": 21597,
+      "anchors": {
+        "BinanceClockBundle.__init__": {
+          "line": 390,
+          "end_line": 477,
+          "ast_sha256": "fd8ea42a40f7f0d18e63b92527691af72103c66672fa32edea16176fdd44a419"
+        }
+      }
+    },
+    "src/trader/admin/ctl/market_source.py": {
+      "sha256": "e7014c4dffbab170e8f3daad178fd9633badc8910779ec10ade43e08841771db",
+      "bytes": 124035,
+      "anchors": {
+        "BinanceMarketSource.__init__": {
+          "line": 368,
+          "end_line": 393,
+          "ast_sha256": "8d330be02f8f57acdd546fdf82db911125b7b6d77890977dc8183efeda95e664"
+        },
+        "BinanceMarketSource._check_risk_client": {
+          "line": 408,
+          "end_line": 443,
+          "ast_sha256": "cda3b4142787a18ca3e5283eba65b7b2a47b8fdf67b371383a00a7ce7e379242"
+        }
+      }
+    },
+    "src/trader/adapters/base/transport/factory.py": {
+      "sha256": "992bb721fcdf22994cd3769fd18e96cde8e430d3de99fe2423a0ccd89ca019a7",
+      "bytes": 2502,
+      "anchors": {
+        "create_transport": {
+          "line": 31,
+          "end_line": 43,
+          "ast_sha256": "424198bb819995ae5dc9f08d5337bc816da18abcbd9e8a618eae6ebce1c7e504"
+        }
+      }
+    },
+    "src/trader/adapters/base/transport/httpx2_transport.py": {
+      "sha256": "19399053a7696a277539b1d590e68f25ad68bc6bf63050a40259dbc973778156",
+      "bytes": 15674,
+      "anchors": {
+        "Httpx2Transport.__init__": {
+          "line": 156,
+          "end_line": 175,
+          "ast_sha256": "9e2ca5c93566df51533da3c3904b859873fbb0ccfad9ddbb47bbdf146aaa1c5d"
+        },
+        "Httpx2Transport._guarded": {
+          "line": 247,
+          "end_line": 278,
+          "ast_sha256": "d4e49ec0abda2509a2df4844d4509585f9988b268f741d8ef8818b2226db01c1"
+        },
+        "Httpx2Transport._collect": {
+          "line": 333,
+          "end_line": 364,
+          "ast_sha256": "fbee67250f3dde705e94adf52f9b307d662f03df3f4c2bfb6a04dfe69fbe2f11"
+        }
+      }
+    },
+    "src/trader/adapters/base/transport/stdlib_transport.py": {
+      "sha256": "8c9db3df0ef956a35ae4af9e0bb06856d40aff3d5b2e4ffb83de477eff4ada9d",
+      "bytes": 22144,
+      "anchors": {
+        "StdlibHttpTransport.__init__": {
+          "line": 202,
+          "end_line": 220,
+          "ast_sha256": "431912e3ae70bbc5869a49d053ecde5944e0c7b84819609af2477bb7b8dd46c1"
+        },
+        "StdlibHttpTransport.send": {
+          "line": 222,
+          "end_line": 227,
+          "ast_sha256": "3743ce941148876d6a2ecb527c65140fa830b94115a74ec2ef47bc8975b7c837"
+        },
+        "StdlibHttpTransport._remaining_s": {
+          "line": 373,
+          "end_line": 382,
+          "ast_sha256": "231caf0d6ea7467ce04e0d171cf07e28a3cab677e92d1e3ff69e1d8aeeeae8a2"
+        },
+        "StdlibHttpTransport._collect": {
+          "line": 436,
+          "end_line": 471,
+          "ast_sha256": "9e6397180a456324220010cbf816840546bff2d51809a3ff3f92ae2ed92af6c4"
+        }
+      }
+    },
+    "src/trader/adapters/binance/budget.py": {
+      "sha256": "f72d1a61b7d2e1c019a9703467aa0706192c58bc2c3d4a38421521008969c30b",
+      "bytes": 14965,
+      "anchors": {
+        "WeightBudget.__init__": {
+          "line": 150,
+          "end_line": 172,
+          "ast_sha256": "89b8ccfb76f72d3f8a443ae8d2a863482a95580748135be68ca07ea8adf4fcee"
+        },
+        "WeightBudget.admit": {
+          "line": 187,
+          "end_line": 207,
+          "ast_sha256": "270ccaa26640612f9eb8c32101747d9c1da97bca252a69a02c0d233a4838ef54"
+        },
+        "WeightBudget._adopt_weight": {
+          "line": 238,
+          "end_line": 255,
+          "ast_sha256": "8e20a2c8549c4a8cb493010116cb12bcefc7a216ea5cfbc92d190eeac22a291e"
+        },
+        "WeightBudget.record_throttle": {
+          "line": 257,
+          "end_line": 272,
+          "ast_sha256": "9a4aa2367c100f486015a33ec70a33d099636631a3ff2769c176923a0bc897f8"
+        }
+      }
+    },
+    "src/trader/adapters/binance/client.py": {
+      "sha256": "02a34d5fb883c427f2a08d61d4a340a6ef52efb79e9c963c1db01b364575c448",
+      "bytes": 20866,
+      "anchors": {
+        "ReadClient.__init__": {
+          "line": 190,
+          "end_line": 206,
+          "ast_sha256": "8871528a1eefbf2f89b0b906e99d8427b357663f3c6026ff9f165aaacc393c85"
+        },
+        "ReadClient.get_observed": {
+          "line": 263,
+          "end_line": 290,
+          "ast_sha256": "baeae5ce7390b842f2a247eb064b861368f73cd53774320023b14eead9b01b26"
+        },
+        "ReadClient._apply_status_consequences": {
+          "line": 419,
+          "end_line": 437,
+          "ast_sha256": "3a8c6ccc12ed8a28f4139eaf38a717592aaa3a99a56e1e7848a9f4f3360a7cf9"
+        }
+      }
+    },
+    "src/trader/adapters/binance/market_client.py": {
+      "sha256": "1b635d452aa17cb8a0ae04c19bed3b5867fb7af0e47768c25cf678e7dba4b7ed",
+      "bytes": 34612,
+      "anchors": {
+        "BinanceMarketClient.__init__": {
+          "line": 331,
+          "end_line": 362,
+          "ast_sha256": "2aa54b54fd4aa5b607bbd3437c8d9e8a2f7cfacc10c9086b5f7bcbfde2bdac61"
+        },
+        "BinanceMarketClient.fetch_coin_m_funding_history_observed": {
+          "line": 529,
+          "end_line": 572,
+          "ast_sha256": "aede76f814994741a6dadeaccb8c3178c8a17584d0ea8315dbac9b82d8313b94"
+        }
+      }
+    },
+    "src/trader/adapters/binance/parse_market_rest.py": {
+      "sha256": "0561c549535f73b1ce2ccd83f439fdeb68f0f404c7074f4e9737e53279a01bb2",
+      "bytes": 28769,
+      "anchors": {
+        "_funding_history_row": {
+          "line": 626,
+          "end_line": 650,
+          "ast_sha256": "3593eda854b5b32bc276241ee5d0f80d723ef69e1047d2cc2d033120116bebca"
+        },
+        "parse_coin_m_funding_history": {
+          "line": 653,
+          "end_line": 670,
+          "ast_sha256": "7c406194c241a9a1535e53f4bfb01ac46047ab4e95b8daa4f6bacd67b292208f"
+        }
+      }
+    },
+    "src/trader_domain/funding_history.py": {
+      "sha256": "86bafb45aceaed70e3a843e315244a4d8b9b82b26b88f527baee51e2af8416b0",
+      "bytes": 7192,
+      "anchors": {
+        "_instrument": {
+          "line": 27,
+          "end_line": 46,
+          "ast_sha256": "911d1c8488c7c1c86ea2c83f647f8f3461694a30be58a41b0ac79c52d96d2cde"
+        },
+        "_time": {
+          "line": 49,
+          "end_line": 52,
+          "ast_sha256": "568945e9cc5a231a583eb11f6bcb9a2381cad0ebed0b228237f6e3f216ac5d8f"
+        },
+        "_number": {
+          "line": 55,
+          "end_line": 64,
+          "ast_sha256": "619694852dcd9616d9ff967410a02aa25116ce013d20b7294bb82142edb3670d"
+        },
+        "FundingHistoryRequest.__post_init__": {
+          "line": 77,
+          "end_line": 86,
+          "ast_sha256": "ec821b99631df99b6ecb62ded02a144e68b37bdca9a64bf88c382a9a9d274ca5"
+        },
+        "FundingHistoryRow.__post_init__": {
+          "line": 100,
+          "end_line": 110,
+          "ast_sha256": "b8d25c51635ef175ea7617b3c10a40e592fd2b23d429b1fdb35c4e4202ae8eb2"
+        },
+        "FundingHistoryPage.__post_init__": {
+          "line": 120,
+          "end_line": 134,
+          "ast_sha256": "5bad4771e2f04acac3a5bff1c96924e269721d63603984887020f05f75f36057"
+        },
+        "FundingHistoryObservation.__post_init__": {
+          "line": 150,
+          "end_line": 166,
+          "ast_sha256": "b9bf19939df466a5a6b11d11931e6473a5c9bf0e58c873c2d5c17fecefc8a68d"
+        }
+      }
+    },
+    "src/trader_domain/venues.py": {
+      "sha256": "99bd0d70d436f4f3e3cc14ad3a078113e4c31cd93eca7efe8ebb947307beb0cc",
+      "bytes": 15768,
+      "anchors": {
+        "_segment": {
+          "line": 121,
+          "end_line": 124,
+          "ast_sha256": "95afdb03c1c2cc62e7951871a4653e1fae772b0798d05b5d1708973634eb78f7"
+        },
+        "require_binance_segment": {
+          "line": 136,
+          "end_line": 153,
+          "ast_sha256": "4d044f8c646f8ec75307f61ce68f9705164c91d81dea79156992f81b2161dd1f"
+        }
+      }
+    },
+    "tests/architecture/rules/clock.py": {
+      "sha256": "cc0a016f39094340c3983c883ba0fb8fc66a7e437eb891f716fe515a95193f60",
+      "bytes": 4053,
+      "anchors": {
+        "scan_host_clock": {
+          "line": 77,
+          "end_line": 101,
+          "ast_sha256": "e6dae99d5b3b9904816905d34a84e8b1a31158a50f15fbaec5cd4f3e5cdb588c"
+        }
+      }
+    },
+    "tests/architecture/rules/hygiene.py": {
+      "sha256": "9076bebae76b39916294ae4e817b99cfd6893d8841c45d6b56b1348bd2250faa",
+      "bytes": 9460,
+      "anchors": {
+        "_module_containers": {
+          "line": 94,
+          "end_line": 110,
+          "ast_sha256": "422a6fc055f17a6cf49e2a2188b42187dd2bc7e05f41e372c49588f8735e2b6a"
+        },
+        "_statement_findings": {
+          "line": 161,
+          "end_line": 180,
+          "ast_sha256": "cc1142c43bb8cd9d22b7e1768021c410781a7fb9b81951fe36f2d3c2ede7d957"
+        },
+        "scan_import_time_state": {
+          "line": 183,
+          "end_line": 202,
+          "ast_sha256": "fa0aa60ae563276416d982f937701bc45d0546665ef2d5e5f14c336956a531cc"
+        }
+      }
+    },
+    "tests/architecture/test_tripwires.py": {
+      "sha256": "32e66d6d3d69b44812d3f2c9fa14938d2179350662f512f35af48256a5041e03",
+      "bytes": 18091,
+      "anchors": {
+        "test_no_host_clock_read_outside_the_clock_module": {
+          "line": 104,
+          "end_line": 106,
+          "ast_sha256": "d4844f621711f99fa9539c690141798d2be64e06b8316de1e7356b0c32b88e7e"
+        },
+        "test_the_clock_module_really_reads_the_host_clock": {
+          "line": 109,
+          "end_line": 115,
+          "ast_sha256": "d3ad14ae107f7b7fa8251c0deff756fdc2dd870812857c86ad6f8097bd7e30f6"
+        },
+        "test_no_import_time_side_effect_and_no_mutable_global_in_src": {
+          "line": 397,
+          "end_line": 398,
+          "ast_sha256": "b41c2db525d79b1e61c2095487f906a000f7a85c51febac81777dab6b2b4d62a"
+        }
+      }
+    },
+    "pyproject.toml": {
+      "sha256": "83454d8bf9d497d10379836d15e7c9fb6830444485edfba4b226fa7b01f87224",
+      "bytes": 29079,
+      "anchors": {}
+    },
+    "src/trader_domain/contract_family.py": {
+      "sha256": "6f920a9a4d0e296a0e27cf690de972c36b547a6500a85abaf0f3703795866e8c",
+      "bytes": 28780,
+      "anchors": {}
+    }
+  },
+  "peer_design_observations_received": "R11 peer read v2 G2/B10/M forms only: conditional no confirmed new counterexample there; requires actual same Clock receiver/birth, latched taint after restore, original held response/status effects, pure capture not assignment-disguised mutating binder. This report adds actual borrowed-constructor and DTO between-module-load gaps; no peer clearance is inferred for this new report.",
+  "claim_limits": [
+    "No source/static/functional PASS or implementation grant.",
+    "No current whole/actual source acceptance or broad architecture proof.",
+    "No UTC(M1), correctedUTC/currentness/freshness/coverage/prediction/current/lastFundingSample/B2/risk permission or root/source-family CAS.",
+    "No new registry/Clock/probe/read_bracket/source, no callback under a business lock, no raw primitive export into adapters."
+  ],
+  "performed": "Only local source text/AST/hash and this new cache JSON. No product imports, scanner invocation, source compile/collection, tests/profile/runtime/network/API/git/ref/sync/actual/HANDOFF/SAME2/memory/manifest/router/model/account changes."
+}

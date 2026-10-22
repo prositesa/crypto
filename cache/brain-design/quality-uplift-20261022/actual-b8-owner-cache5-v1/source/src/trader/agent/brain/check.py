@@ -42,9 +42,14 @@ _TIMING_FIELDS = 3
 
 
 def _timing_shape(value: object) -> bool:
-    return (type(value) is tuple and len(value) == _TIMING_FIELDS
-            and all(type(item) is int for item in value)
-            and value[0] > 0 and value[1] > 0 and value[2] >= 0)
+    return (
+        type(value) is tuple
+        and len(value) == _TIMING_FIELDS
+        and all(type(item) is int for item in value)
+        and value[0] > 0
+        and value[1] > 0
+        and value[2] >= 0
+    )
 
 
 class LinkPort(Protocol):
@@ -101,10 +106,7 @@ class CheckedCallFacts:
 def _timeout_ns(timing: tuple[int, int, int], provider: str, remaining: int) -> int:
     # Explicit supplied C9 values: effective role timeout, cloud ceiling, margin.
     # No numeric default or newly selected provider/role setting is introduced.
-    if not (
-        _timing_shape(timing)
-        and type(remaining) is int
-    ):
+    if not (_timing_shape(timing) and type(remaining) is int):
         _refuse("INPUT")
     cap = timing[0] if provider == ProviderId.OLLAMA.value else min(timing[0], timing[1])
     selected = min(cap, remaining - timing[2])
@@ -114,10 +116,13 @@ def _timeout_ns(timing: tuple[int, int, int], provider: str, remaining: int) -> 
 
 
 def _remaining(read: Callable[[], int]) -> int:
-    value = read()
-    if type(value) is not int:
-        _refuse("UNAVAILABLE")
-    return value
+    try:
+        value = read()
+        if type(value) is not int:
+            _refuse("UNAVAILABLE")
+        return value
+    finally:
+        del read
 
 
 def _budget(read: Callable[[], int], timing: tuple[int, int, int], provider: str) -> int:
@@ -200,8 +205,11 @@ def _terminal(facts: CheckedCallFacts) -> JournalTerminal:
 
 
 def _record(
-    binding: PromptBinding, answer: CheckedCallFacts | None, stage: str,
-    completed: Callable[[JournalTerminal], None], local_refusal: Callable[[PromptBinding, str], None],
+    binding: PromptBinding,
+    answer: CheckedCallFacts | None,
+    stage: str,
+    completed: Callable[[JournalTerminal], None],
+    local_refusal: Callable[[PromptBinding, str], None],
     code: str,
 ) -> tuple[str, CheckedCallFacts | None]:
     try:
@@ -307,8 +315,11 @@ class OutputCheck:
         code, answer = "UNAVAILABLE", None
         reserved = False
         try:
-            if (type(self) is OutputCheck and type(self._seen) is set
-                    and type(self._pending) is bool):
+            if (
+                type(self) is OutputCheck
+                and type(self._seen) is set
+                and type(self._pending) is bool
+            ):
                 if not self._pending:
                     self._pending, reserved = True, True
                     code, answer = _run_closed(self._seen, plan, link, deadline, journal, timing_ns)

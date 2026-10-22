@@ -15,8 +15,8 @@
   "summary": [
     "The same original monotonic primitive can remain wholly in the existing approved clock.py owner without changing Clock protocol/public SystemClock methods, adding a time source/probe or relaxing limits. This is source-design compatibility only, not scanner/runtimePASS.",
     "Current wiring/Bundle/transport/budget/MarketClient constructors borrow a Clock supplied by a caller; they do not by themselves prove native Clock object birth. A typed closure or exact SystemClock type is not a provenance capability.",
-    "B13 defining-owner DTO proof is NOT present within proposed20. A parser-time snapshot can capture an already donated original DTO class validator/helper. Canonical-module initialization as stated in v2 does not exclude the between-module-load attack.",
-    "Do not authorize proposed20 as a complete cutset yet. The minimal Clock-only mechanics and the extra DTO-defining-owner requirement are separate decisions, neither implemented here."
+    "NCR-BIRTH03: B13 defining-owner DTO/parser/venue roots are NOT all present within proposed20. A later importer can record already donated original class validators/helpers. funding_history.py, parsing.py and venues.py are necessary defining owners at minimum; normal completed-module donation is inside scope.",
+    "Do not authorize proposed20 as complete. Clock-owner mechanics remain conditionally compatible, but the minimum missing3owners raises scope lower bound to23, without proof23 sufficient or permission to expand."
   ],
   "CLK_HYG_compatibility": {
     "CLK_existing_rule": "tests/architecture/rules/clock.py names src/trader_domain/clock.py as the only host-read owner. test_tripwires exempts precisely that file while also demanding it really references original time.time_ns and time.monotonic_ns; pyproject grants only that file the existing TID251 exception.",
@@ -73,7 +73,7 @@
       "src/trader/adapters/base/transport/native_dispatch.py"
     ],
     "other_five_existing_proposed_production_paths": "model/wire/common/scrub/parse_market_rest still required by the broader transport/request/fault/DTO cutset, not newly justified by Clock alone.",
-    "DTO_required_lower_bound": "At least src/trader_domain/funding_history.py defining-owner metadata is missing from16production+4NEWtests. That would make at least21 paths, NOT a complete21 proof; its imported validator roots such as venues.require_binance_segment/_segment/BINANCE_SEGMENTS and ContractVenue also need genuine defining anchors or additional reviewed scope.",
+    "DTO_required_lower_bound": "At least THREE additional defining-owner production files are necessary: src/trader_domain/funding_history.py, src/trader/adapters/binance/parsing.py, src/trader_domain/venues.py. This raises the lower bound from20 to23 paths (19production+4NEWtests), NOT proof23 is sufficient. Further imported validator/enum/constructor/global origins must be closed before exact grant. No expansion or edits performed.",
     "implementation": "None authorized or performed. Do not expand20, add files to actual, change old tests or weaken the threat premise based on this feasibility report."
   },
   "strong_Clock_oracle_plan_not_executed": {
@@ -111,14 +111,41 @@
     "runtime_status": "Design only, no profile/test/process/import/collection executed; mutants are future individual recipes requiring root release, not kills or PASS."
   },
   "DTO_defining_birth_gap": {
-    "id": "NCC-D01",
+    "id": "NCR-BIRTH03 / NCC-D01",
     "location": "parse_market_rest imports FundingHistoryRequest/Row/Page; market_client imports FundingHistoryObservation; defining file funding_history.py lies outside proposed20.",
     "concrete_order": "Load original funding_history module normally, modify original FundingHistoryRow.__post_init__ or defining globals[_number], THEN load parser/native dispatch metadata. The class/type/name/module can remain genuine. Parser import-time current class metadata now contains the donor, so recording it as original accepts a false defining birth.",
     "why_canonical_premise_does_not_solve_it": "Both modules can have had canonical initial code execution; the donation occurs AFTER DTO defining birth and BEFORE parser import/capture. V2 explicitly includes post-birth app replacement and does not state/enforce atomic callback-free initialization of every transitive owner. Strengthening the premise to exclude this order would be a real threat-model restriction requiring root decision, not a fact established by current constructors/imports.",
     "required_defining_source_origin": "Immutable original class/slot/post_init/helper/default/globals anchors must originate inside the defining DTO owner before its first import returns, then be held/read without donor calls by the parser/native composition. Class/current alias alone, __module__/filename/codehash/type or request-time capture is not that origin.",
     "transitive_tail": "FundingHistoryRow.__post_init__ calls module _instrument/_time/_number; _instrument calls imported require_binance_segment, whose original body calls _segment and reads BINANCE_SEGMENTS. Current defining owner files provide no KCF original-birth export in these named functions. Do not claim one extra DTO file alone closes that complete chain.",
     "oracle_future_only": "Fresh ordinary child process imports ONLY original domain funding_history first; attack original class post_init using a callable data descriptor with __set__ reject or replace _number with a valid nonthrowing counting function; then imports parser/native factory. Use genuine valid row/request/body and original native construction. Correct source-owner anchors reject before donor dispatch; parser-time-current capture reaches donor (no TypeError/collection-error credit). Keep exact source namespace, no alias modules/sys.path class cloning/importhook rewrite, no sys.modules eviction required.",
-    "preservation": "No DTO field/validator/codec semantic change is authorized. Keep legacy facts/APIs and signedDecimal/rows/order/duplicates/opaque rateType/noUTC/noauthority. Defining metadata would be a separately reviewed additive scope, never caller callbacks or a parser snapshot mislabeled original."
+    "preservation": "No DTO field/validator/codec semantic change is authorized. Keep legacy facts/APIs and signedDecimal/rows/order/duplicates/opaque rateType/noUTC/noauthority. Defining metadata would be a separately reviewed additive scope, never caller callbacks or a parser snapshot mislabeled original.",
+    "minimum_required_defining_owners": [
+      {
+        "path": "src/trader_domain/funding_history.py",
+        "reason": "Generated original Row.__init__ dispatches current self.__post_init__; original post_init uses defining _instrument/_time/_number. An importer snapshot after donation retains false expected metadata."
+      },
+      {
+        "path": "src/trader/adapters/binance/parsing.py",
+        "reason": "Original required/decode_json/_refuse_constant and ParseFailure live here. parse_market_rest/client imports are later observations; decode_json itself reloads json/Decimal/_refuse_constant and error aliases from defining globals."
+      },
+      {
+        "path": "src/trader_domain/venues.py",
+        "reason": "Original require_binance_segment calls current _segment and BINANCE_SEGMENTS; holding the imported function in funding_history does not freeze these defining roots."
+      }
+    ],
+    "additional_load_order_oracles": [
+      {
+        "owner": "parsing.py",
+        "sequence": "Normally import original parsing first; replace required with a counting nonthrowing function returning the original requested field; THEN normally import parse_market_rest/native bootstrap.",
+        "oracle": "Genuine valid one-row input reaches native parser prerequisite; defining-source metadata must reject before donated required executes. Importer-current capture would accept donor and fail donor0; no malformed-type/collection-error credit."
+      },
+      {
+        "owner": "venues.py",
+        "sequence": "Normally import original venues first; replace _segment with a counting function returning the same valid original ContractVenue value; THEN import funding_history/parser/native bootstrap.",
+        "oracle": "Native original owner rejects before donated _segment executes. Holding original require_binance_segment alone fails donor0 because its body reloads defining global _segment. No class replacement, module alias, loader rewrite, fake timestamp or incidental exception required."
+      }
+    ],
+    "canonical_initialization_not_blanket_exception": "Do NOT classify donation between normal completed owner imports as import-machinery-out-of-scope. It happens after genuine defining birth within the stated threat set. Excluding this order would require a newly justified trusted closed initialization epoch that existing constructors do not enforce, and would narrow the contract; it is not assumed."
   },
   "source_pins_and_AST_anchors": {
     "src/trader_domain/clock.py": {
@@ -468,6 +495,32 @@
       "sha256": "6f920a9a4d0e296a0e27cf690de972c36b547a6500a85abaf0f3703795866e8c",
       "bytes": 28780,
       "anchors": {}
+    },
+    "src/trader/adapters/binance/parsing.py": {
+      "sha256": "cca7814bf41bc11c8cb6a48ad297249f7220309712bcb1b538f960d5e80003c1",
+      "bytes": 8416,
+      "anchors": {
+        "ParseFailure": {
+          "line": 42,
+          "end_line": 49,
+          "ast_sha256": "7a17af26cfe6248f42f2b2331e0c8c6e0cc0ea40da95d3b5e4c068977549df59"
+        },
+        "_refuse_constant": {
+          "line": 76,
+          "end_line": 77,
+          "ast_sha256": "d9e3e8399aa418431248ca48c8d950f2a9c44f18d221056e690905341a0e378e"
+        },
+        "decode_json": {
+          "line": 80,
+          "end_line": 92,
+          "ast_sha256": "0545a748dcf3cb65ff213d41cae331910d95ce497063278767d9a161f0cbec59"
+        },
+        "required": {
+          "line": 117,
+          "end_line": 126,
+          "ast_sha256": "a847f5f6e282492659d571a19329130a2cdcd527c6f7fed8c862531a68300f50"
+        }
+      }
     }
   },
   "peer_design_observations_received": "R11 peer read v2 G2/B10/M forms only: conditional no confirmed new counterexample there; requires actual same Clock receiver/birth, latched taint after restore, original held response/status effects, pure capture not assignment-disguised mutating binder. This report adds actual borrowed-constructor and DTO between-module-load gaps; no peer clearance is inferred for this new report.",
@@ -477,5 +530,15 @@
     "No UTC(M1), correctedUTC/currentness/freshness/coverage/prediction/current/lastFundingSample/B2/risk permission or root/source-family CAS.",
     "No new registry/Clock/probe/read_bracket/source, no callback under a business lock, no raw primitive export into adapters."
   ],
-  "performed": "Only local source text/AST/hash and this new cache JSON. No product imports, scanner invocation, source compile/collection, tests/profile/runtime/network/API/git/ref/sync/actual/HANDOFF/SAME2/memory/manifest/router/model/account changes."
+  "performed": "Only local source text/AST/hash and this new cache JSON. No product imports, scanner invocation, source compile/collection, tests/profile/runtime/network/API/git/ref/sync/actual/HANDOFF/SAME2/memory/manifest/router/model/account changes.",
+  "root_v2_pregrant_review": {
+    "path": ".cache/p4-impl/R11/resume-20261019/native-quality-producer-v1/funding-native-provenance-cutset-v1/contract-pregrant-root-review-v2.json",
+    "sha256": "abb3ac63b7d6007cb49967882317661345232cffaa52e9fda29fe66173bbea0a",
+    "finding": "NCR-BIRTH03 defining-owner/init-boundary closure required before candidate grant"
+  },
+  "preserved_pre_BIRTH03_report": {
+    "path": ".cache/p4-impl/R11/resume-20261019/native-quality-producer-v1/funding-native-provenance-cutset-v1/clock-choice-compatibility-worker-v1-pre-BIRTH03-06ce7caf.json",
+    "sha256": "06ce7caf727bb05458ba244a9305fbcc72baeebb12369af10e3de23fe55c1168",
+    "reason": "Authored before root final requirement confirming parsing.py and venues.py minimum; no code/runtime executed; not overwritten/lost."
+  }
 }

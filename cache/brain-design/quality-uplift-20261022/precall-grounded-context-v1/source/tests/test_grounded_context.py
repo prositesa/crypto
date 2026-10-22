@@ -29,6 +29,7 @@ from trader_domain.brain_outputs import (
     DEFAULT_GROUNDING,
     Abstain,
     DecisionAction,
+    DecisionV1,
     GroundingPolicy,
     Parsed,
     SchemaMode,
@@ -66,7 +67,7 @@ def original(schema: str = FORECAST) -> tuple[BrainCallRequest, EvidencePack]:
         update={
             "deadline_utc_ns": DEADLINE,
             "system_text": CANARY,
-            "user_text": CANARY + "\nالعربية",
+            "user_text": CANARY + "\n\u0627\u0644\u0639\u0631\u0628\u064a\u0629",
         }
     )
     return request, pack
@@ -232,7 +233,7 @@ def test_every_outbound_and_inspection_is_a_fresh_detached_value() -> None:
     assert a is not b
     assert a == b
     with pytest.raises(FrozenInstanceError):
-        a.provider_id = "changed"
+        a.provider_id = "changed"  # type: ignore[misc]  # Exercise frozen assignment refusal.
     object.__setattr__(a, "market_pack_sha256", "0" * 64)
     assert owner.inspection() == b
     assert all(type(getattr(b, f.name)) in (str, int, type(None)) for f in fields(b))
@@ -246,9 +247,6 @@ def review_pack(pack: EvidencePack) -> EvidencePack:
         as_of_exch_ms=pack.as_of_exch_ms,
         symbols=pack.symbols,
         self_review=SelfReview(
-            sample_count=0,
-            window_days=7,
-            schema_pass_rate="INSUFFICIENT_DATA",
             invalid_outputs="INSUFFICIENT_DATA",
             late_answers="INSUFFICIENT_DATA",
             calibration="INSUFFICIENT_DATA",
@@ -268,12 +266,12 @@ def test_fullpack_hash_does_not_collapse_selfreview_into_market_hash() -> None:
     assert first.full_pack_canonical_sha256 == hashlib.sha256(pack_bytes(pack)).hexdigest()
     assert second.full_pack_canonical_sha256 == hashlib.sha256(pack_bytes(other)).hexdigest()
     assert pack_bytes(other) == canonical_bytes(other.model_dump(mode="python", warnings="error"))
-    # Supplied user_text does not encode either pack; this primitive intentionally does not claim it.
+    # Supplied user_text encodes neither pack; this primitive makes no delivery claim.
     assert prepare(request, pack).outbound_request().user_text == request.user_text
 
 
 @pytest.mark.parametrize("field", ["system_text", "user_text"])
-@pytest.mark.parametrize("suffix", ["\n", "\r\n", "é", "e\u0301", "العربية"])
+@pytest.mark.parametrize("suffix", ["\n", "\r\n", "أ©", "e\u0301", "ط§ظ„ط¹ط±ط¨ظٹط©"])
 def test_exact_utf8_text_hashes_without_normalization(field: str, suffix: str) -> None:
     request, pack = original()
     before = prepare(request, pack).inspection()
@@ -332,7 +330,8 @@ def test_invalid_context_refuses_before_any_parser_or_transport(
     elif case == "candidate_missing":
         symbol = None
     elif case == "candidate_unknown":
-        symbol = "ETHUSDT"
+        symbol = "DOGEUSDT"
+        assert symbol not in pack.symbol_names()
     request = request.model_copy(update=updates)
     calls: list[str] = []
 
@@ -369,7 +368,7 @@ def test_valid_preparation_reuses_original_context_checker_only(
 
 
 @pytest.mark.parametrize(
-    "field,value",
+    ("field", "value"),
     [
         ("bound_provider", "claude-cli"),
         ("request", {}),
@@ -381,13 +380,27 @@ def test_valid_preparation_reuses_original_context_checker_only(
 )
 def test_exact_native_input_guards(field: str, value: object) -> None:
     request, pack = original()
-    args: dict[str, object] = dict(
-        bound_provider=PROVIDER, request=request, pack=pack, mode=SchemaMode.NATIVE, symbol=None
-    )
+    args: dict[str, object] = {
+        "bound_provider": PROVIDER,
+        "request": request,
+        "pack": pack,
+        "mode": SchemaMode.NATIVE,
+        "symbol": None,
+    }
     args[field] = value
     private_refusal(
-        lambda: prepare_grounded_context(**cast("dict[str, object]", args)), "INPUT", request, pack
-    )  # type: ignore[arg-type]
+        lambda: prepare_grounded_context(
+            cast("ProviderId", args["bound_provider"]),
+            cast("BrainCallRequest", args["request"]),
+            cast("EvidencePack", args["pack"]),
+            mode=cast("SchemaMode", args["mode"]),
+            symbol=cast("str | None", args["symbol"]),
+            policy=cast("GroundingPolicy", args.get("policy", DEFAULT_GROUNDING)),
+        ),
+        "INPUT",
+        request,
+        pack,
+    )
 
 
 @pytest.mark.parametrize("deviation", [True, Decimal("NaN"), Decimal(0), Decimal("0.201"), "0.02"])
@@ -418,9 +431,9 @@ def test_constructed_domain_refusal_has_no_warnings_or_raw_context(case: str) ->
 
 
 @pytest.mark.parametrize(
-    "field,value,code",
+    ("field", "value", "code"),
     [
-        ("provider_id", ProviderId.GEMINI_CLI, "IDENTITY"),
+        ("provider_id", ProviderId.AGY_CLI, "IDENTITY"),
         ("account_id", OTHER_ACCOUNT, "IDENTITY"),
         ("model", "other-model", "IDENTITY"),
         ("received_utc_ns", DEADLINE + 1, "CHRONOLOGY"),
@@ -440,7 +453,8 @@ def test_supplied_result_cannot_rebind_original_context(
 
 
 @pytest.mark.parametrize(
-    "raw,reason", [("{}", BrainReason.INVALID_OUTPUT), ("bad json", BrainReason.INVALID_OUTPUT)]
+    ("raw", "reason"),
+    [("{}", BrainReason.INVALID_OUTPUT), ("bad json", BrainReason.INVALID_OUTPUT)],
 )
 def test_transport_ok_is_not_schema_valid_output(raw: str, reason: BrainReason) -> None:
     request, pack = original()
@@ -464,6 +478,7 @@ def test_real_no_trade_is_parsed_without_entry_authority() -> None:
     result = result_for(request, text(no_trade_answer(pack)))
     answer = prepare(request, pack, symbol="BTCUSDT").validate_result(result)
     assert type(answer) is Parsed
+    assert type(answer.answer) is DecisionV1
     assert answer.answer.action is DecisionAction.NO_TRADE
 
 
@@ -487,7 +502,7 @@ def test_transport_abstain_remains_closed_without_parse(monkeypatch: pytest.Monk
 
 
 @pytest.mark.parametrize(
-    "method,helper", [("outbound_request", "_copy_request"), ("inspection", "replace")]
+    ("method", "helper"), [("outbound_request", "_copy_request"), ("inspection", "replace")]
 )
 def test_all_public_copy_failures_clear_owned_frames_and_keep_owner_usable(
     method: str, helper: str, monkeypatch: pytest.MonkeyPatch
@@ -502,7 +517,7 @@ def test_all_public_copy_failures_clear_owned_frames_and_keep_owner_usable(
 
     with monkeypatch.context() as patch:
         patch.setattr(context, helper, refuse)
-        private_refusal(lambda: getattr(owner, method)(), "UNAVAILABLE", owner, request, pack)
+        private_refusal(getattr(owner, method), "UNAVAILABLE", owner, request, pack)
     assert getattr(context, helper) is original_helper
     assert owner.inspection() == before
     assert owner.outbound_request() == request
@@ -513,7 +528,7 @@ def test_all_public_copy_failures_clear_owned_frames_and_keep_owner_usable(
 
 
 @pytest.mark.parametrize(
-    "method,checker",
+    ("method", "checker"),
     [
         ("outbound_request", "_outbound_closed"),
         ("inspection", "_inspection_closed"),
@@ -614,4 +629,4 @@ def test_public_shells_no_private_freevars_no_transport_clock_registry_or_parser
     assert not calls.intersection(
         {"parse_output", "BrainCallResult", "ProviderBook", "dispatch_role_once"}
     )
-    assert type(context.DEFAULT_GROUNDING) is GroundingPolicy
+    assert type(DEFAULT_GROUNDING) is GroundingPolicy

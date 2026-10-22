@@ -1,0 +1,44 @@
+--- arm_split_host_r11_v2.py
++++ arm_split_host_r11_v3.py
+@@ -52,8 +52,8 @@
+ release=read(args.root_release)
+ assert release["status"]=="ROOT_RELEASE_DURATION_ARM_SPLIT47_FOUR_COHORTS"
+ for key,rel in {
+- "host_runner_sha256":"arm_split_host_r11_v2.py","inner_runner_sha256":"arm_split_inner_r11_v1.py",
+- "plan_sha256":"arm-split-plan-r11-v2.json","runtime_source981_pins_sha256":"runtime-source981-pins.json",
++ "host_runner_sha256":"arm_split_host_r11_v3.py","inner_runner_sha256":"arm_split_inner_r11_v1.py",
++ "plan_sha256":"arm-split-plan-r11-v3.json","runtime_source981_pins_sha256":"runtime-source981-pins.json",
+  "source_static_packet_sha256":"packet.json","root_source_static_review_sha256":"source-static-completed-root-review-v1.json",
+  "independent_source_static_review_sha256":"source-static-completed-independent-peer-r11-v1.json",
+  "independent_RED_peer_sha256":"runtime-stopped-RED-independent-peer-r11-v2.json",
+@@ -63,7 +63,7 @@
+ assert actual_guard_path.is_relative_to(HERE) and sha(actual_guard_path)==release["actual_guard_sha256"]
+ actual_guard=read(actual_guard_path)
+ check_actual_guard(actual_guard)
+-plan=read(HERE/"arm-split-plan-r11-v2.json")
++plan=read(HERE/"arm-split-plan-r11-v3.json")
+ expected=read(HERE/"runtime-source981-pins.json")
+ assert len(expected)==981 and pins(HERE/"runtime-source")==expected
+ assert all(sha(HERE/"candidate"/p)==sha(HERE/"frozen-candidate6"/p)==h for p,h in plan["candidate6_pins"].items())
+@@ -73,7 +73,7 @@
+ outbase=HERE/"arm-split-runtime"/("epoch-"+str(time.time_ns()))
+ outbase.mkdir(parents=True)
+ control=outbase/"control";control.mkdir()
+-for source,dest in (("arm_split_inner_r11_v1.py","run_inner.py"),("arm-split-plan-r11-v2.json","runtime-plan.json"),("runtime-source981-pins.json","runtime-source981-pins.json")):
++for source,dest in (("arm_split_inner_r11_v1.py","run_inner.py"),("arm-split-plan-r11-v3.json","runtime-plan.json"),("runtime-source981-pins.json","runtime-source981-pins.json")):
+  shutil.copyfile(HERE/source,control/dest)
+ shutil.copyfile(Path(__file__),outbase/"host_runner.py")
+ write(outbase/"start.json",{"root_release_path":str(args.root_release),"root_release_sha256":sha(args.root_release),"actual_guard_path":str(actual_guard_path),"actual_guard_sha256":sha(actual_guard_path),"old_private_source981_pins_sha256":sha(HERE/"runtime-source981-pins.json"),"status":"FOUR_FRESH_ARM_COHORTS_SEQUENTIAL_MAXONE_NO_AMD_RERUN_NO_PARTIAL_CREDIT","cohorts":cohorts})
+@@ -150,7 +150,11 @@
+   assert not any(list(xml.iter(k)) for k in ("failure","error","skipped"))
+  except Exception as metadata_error:
+   metadata_errors.append(type(metadata_error).__name__)
+- vv=[m.group(1).decode("utf-8") for m in re.finditer(rb"^(tests/[^\r\n]+?::[^\r\n]+?) PASSED(?: \[\s*\d+%\])?\r?$",stdout,re.MULTILINE)]
++ vv=[]
++ try:
++  vv=[m.group(1).decode("utf-8") for m in re.finditer(rb"^(tests/[^\r\n]+?::[^\r\n]+?) PASSED(?: \[\s*\d+%\])?\r?$",stdout,re.MULTILINE)]
++ except Exception as vv_error:
++  metadata_errors.append("vv-"+type(vv_error).__name__)
+  source_exact=False
+  actual_exact=False
+  try:

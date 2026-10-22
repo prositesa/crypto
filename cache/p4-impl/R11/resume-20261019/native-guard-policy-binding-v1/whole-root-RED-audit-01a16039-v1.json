@@ -1,0 +1,85 @@
+{
+  "head": "2c60f302057233557032ed53651d1e42e0efdd94",
+  "run": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\linux-gate\\R11-GUARD-BINDING\\run-0001",
+  "source_freeze_sha256": "dcd5cdd634bab806f55234b897441a01c94212f370bacc6fe3e8cd14e56650fd",
+  "acceptance_eligible": false,
+  "verdict": "RED",
+  "findings": [
+    "new pytest failed in leg A: tests/architecture/test_tripwires.py::test_no_import_time_side_effect_and_no_mutable_global_in_src",
+    "new pytest failed in leg B: tests/architecture/test_tripwires.py::test_no_import_time_side_effect_and_no_mutable_global_in_src"
+  ],
+  "details": {
+    "tools": {
+      "mypy_ledger_exact": true,
+      "mypy_errors": 6
+    },
+    "pytest-A": {
+      "outcomes": {
+        "collect": 3,
+        "failed": 6,
+        "passed": 24164,
+        "skipped": 115
+      },
+      "deselected": 0,
+      "known8_raw_failure_fingerprints_and_ids_exact": true,
+      "new_exact_failure": {
+        "id": "tests/architecture/test_tripwires.py::test_no_import_time_side_effect_and_no_mutable_global_in_src",
+        "kind": "failed",
+        "fingerprint": "56d5a5efa987efd779d40847a4de4611ee135627994fb70aa2f2cc09677390a6",
+        "lines": [
+          "E       AssertionError: assert ['src/trader/risk/paper_guard.py:N [HYG-1] statement runs at import'] == []",
+          "E",
+          "E         Left contains one more item: 'src/trader/risk/paper_guard.py:N [HYG-1] statement runs at import'",
+          "E",
+          "E         Full diff:",
+          "E         - []",
+          "E         + [",
+          "E         +     'src/trader/risk/paper_guard.py:N [HYG-1] statement runs at import',",
+          "E         + ]"
+        ]
+      },
+      "seconds": 2408.3,
+      "command": "===== pytest-A: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-A.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q"
+    },
+    "pytest-B": {
+      "outcomes": {
+        "collect": 3,
+        "failed": 6,
+        "passed": 24164,
+        "skipped": 115
+      },
+      "deselected": 0,
+      "known8_raw_failure_fingerprints_and_ids_exact": true,
+      "new_exact_failure": {
+        "id": "tests/architecture/test_tripwires.py::test_no_import_time_side_effect_and_no_mutable_global_in_src",
+        "kind": "failed",
+        "fingerprint": "56d5a5efa987efd779d40847a4de4611ee135627994fb70aa2f2cc09677390a6",
+        "lines": [
+          "E       AssertionError: assert ['src/trader/risk/paper_guard.py:N [HYG-1] statement runs at import'] == []",
+          "E",
+          "E         Left contains one more item: 'src/trader/risk/paper_guard.py:N [HYG-1] statement runs at import'",
+          "E",
+          "E         Full diff:",
+          "E         - []",
+          "E         + [",
+          "E         +     'src/trader/risk/paper_guard.py:N [HYG-1] statement runs at import',",
+          "E         + ]"
+        ]
+      },
+      "seconds": 2416.3,
+      "command": "===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q"
+    }
+  },
+  "all969_tracked_paths_and_bytes_exact": true,
+  "same_existing_memory2_exact": true,
+  "known_ignored_app_setting_extra_hash_only_exact": true,
+  "raw_sha256": {
+    "failures.json": "b130529fff112540e424cad6d39a93b9d90c2c127177f18f765687d49325cff5",
+    "observed-ledger.json": "d5971582b5ddd801764bb7a31578bd4a04c4eb5b79bd35776fd1bca618a7b024",
+    "pytest-A.log": "b3d3b356e5c3161cd342249419d549635b33d0693d03bfd3af4685db1b58b656",
+    "pytest-B.log": "fee4761ebc57e83cc1389d994a7a4c792dccfcf568072f4340b19095b5b727ec",
+    "summary.json": "1c17d746580faf9c1568d6bfe057dd8956f0ff6395c390036aebffca351c7a1b",
+    "tools.log": "2ea217b37fe079f55969aacfc502cdaeaf74856a558600ac03b845d2f1098734"
+  },
+  "scope": "Actual guard component whole gate RED: sole new HYG-1 bare module metadata binder call in both legs. No acceptance or ledger waiver. Repair requires explicit claim and focused regression plus whole recheck."
+}

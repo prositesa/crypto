@@ -1,0 +1,149 @@
+{
+  "status": "CACHE3_SOURCE_STATIC_PREPARATION_COMPLETE_PENDING_INDEPENDENT_REVIEW_AND_ROOT_RUNTIME_GRANT",
+  "candidate_pins": {
+    "src/trader_domain/funding_history.py": "0097d68c1330e1d59ce514867baee841adb2858c31840718126da09a2e3e9344",
+    "tests/architecture/test_venue_static.py": "53bbd3c6e9d7b9ff35d316d3f0bf81296eb8286f404f667af7cb8c619797fdf0",
+    "tests/unit/domain/test_funding_history.py": "8dcdbec30b4bb6b6a121b84dcf39011debdfc2a2296cb394da117edc4485d76e"
+  },
+  "preimage_pins": {
+    "src/trader_domain/funding_history.py": "44fc38aa3cae333aa7662d15b52f1e88d01b277aa1dfc979c54e1d44bc1b045c",
+    "tests/architecture/test_venue_static.py": "f6260340fd5413acd9999bf08dbc58873d68268a3f20802c9daed7be0eebb368",
+    "tests/unit/domain/test_funding_history.py": "f9c8658d4c09717c26fe5420f03025e829c1700fb06c2de06e87f80d30146550"
+  },
+  "frozen_candidate": "frozen-candidate3",
+  "conservation_proof": {
+    "path": "whole-source-test-conservation-proof.json",
+    "sha256": "9bd407fad494ca2bf35663fc0c8fc8da8b997b330223c027435c50f63c933632"
+  },
+  "evidence": {
+    "path": "evidence-pins.json",
+    "sha256": "f2ede4b33e79ee338c1f950b18b92b401c410ca738431300f31bf57b3c570e24",
+    "entries": 110
+  },
+  "final_statics": {
+    "path": "statics/run-1792647247601779600/receipt.json",
+    "sha256": "6f9c728dc79f9fff5270d61df2e3cd9d88d0864488ba6ba03fa318eb6b696ba5",
+    "check_format_strict_exits": [
+      0,
+      0,
+      0
+    ],
+    "original_HYG_scope": [],
+    "source_closure_files": 36,
+    "seconds": 5.799,
+    "image": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+    "python": "3.14.8 (main, Oct  6 2026, 01:59:23) [GCC 14.2.0]",
+    "uid": 1000,
+    "HOME": "/home/tester",
+    "network": "none",
+    "product_imports_or_test_collection": 0
+  },
+  "forecast_only": {
+    "domain_original": {
+      "families": 20,
+      "static_cases": 84,
+      "families_counts": {
+        "test_explicit_count_and_inclusive_int64_boundaries": 4,
+        "test_limit_is_a_native_bounded_integer": 8,
+        "test_times_refuse_coercion_and_overflow": 12,
+        "test_none_and_zero_are_distinct_and_reversed_window_is_refused": 1,
+        "test_only_the_explicit_native_coin_m_venue_is_accepted": 4,
+        "test_symbol_is_native_uppercase_bounded_printable_text": 7,
+        "test_original_non_ascii_symbol_domain_is_retained": 3,
+        "test_signed_decimal_is_preserved_without_financial_reduction": 6,
+        "test_adjusted_exponent_is_used_instead_of_tuple_exponent": 1,
+        "test_nonfinite_and_out_of_representation_decimals_are_refused": 6,
+        "test_domain_numbers_are_native_decimal_without_coercion": 5,
+        "test_optional_price_keeps_zero_scale_and_absence": 4,
+        "test_present_price_is_native_finite_and_nonnegative": 5,
+        "test_opaque_rate_type_retains_text_without_an_enum_verdict": 6,
+        "test_rate_type_has_a_native_representation_bound": 5,
+        "test_page_retains_arrival_order_and_conflicting_duplicates": 1,
+        "test_page_refuses_instrument_and_explicit_window_mismatch": 3,
+        "test_exact_shape_and_count_checks_precede_row_field_access": 1,
+        "test_native_subclasses_are_refused_without_calling_their_protocols": 1,
+        "test_records_are_frozen_slotted_and_have_only_factual_fields": 1
+      },
+      "collected_or_executed": 0
+    },
+    "domain_candidate": {
+      "families": 20,
+      "static_cases": 86,
+      "families_counts": {
+        "test_explicit_count_and_inclusive_int64_boundaries": 4,
+        "test_limit_is_a_native_bounded_integer": 8,
+        "test_times_refuse_coercion_and_overflow": 12,
+        "test_none_and_zero_are_distinct_and_reversed_window_is_refused": 1,
+        "test_only_the_explicit_native_coin_m_venue_is_accepted": 6,
+        "test_symbol_is_native_uppercase_bounded_printable_text": 7,
+        "test_original_non_ascii_symbol_domain_is_retained": 3,
+        "test_signed_decimal_is_preserved_without_financial_reduction": 6,
+        "test_adjusted_exponent_is_used_instead_of_tuple_exponent": 1,
+        "test_nonfinite_and_out_of_representation_decimals_are_refused": 6,
+        "test_domain_numbers_are_native_decimal_without_coercion": 5,
+        "test_optional_price_keeps_zero_scale_and_absence": 4,
+        "test_present_price_is_native_finite_and_nonnegative": 5,
+        "test_opaque_rate_type_retains_text_without_an_enum_verdict": 6,
+        "test_rate_type_has_a_native_representation_bound": 5,
+        "test_page_retains_arrival_order_and_conflicting_duplicates": 1,
+        "test_page_refuses_instrument_and_explicit_window_mismatch": 3,
+        "test_exact_shape_and_count_checks_precede_row_field_access": 1,
+        "test_native_subclasses_are_refused_without_calling_their_protocols": 1,
+        "test_records_are_frozen_slotted_and_have_only_factual_fields": 1
+      },
+      "collected_or_executed": 0
+    },
+    "venue_original": {
+      "families": 15,
+      "static_cases": 76,
+      "families_counts": {
+        "test_a_violating_snippet_is_flagged_by_its_rule": 35,
+        "test_a_clean_snippet_is_not_flagged": 12,
+        "test_the_venue_text_rule_fires_on_code_and_not_on_prose": 10,
+        "test_the_scans_look_at_real_files": 1,
+        "test_every_binary_branch_over_the_segments_is_listed_and_guarded": 1,
+        "test_every_listed_branch_still_exists_so_that_no_row_can_hide_a_new_one": 1,
+        "test_the_risk_inputs_branch_on_no_segment": 1,
+        "test_only_the_vocabulary_iterates_the_segments": 1,
+        "test_every_mapping_keyed_by_segments_is_total_or_binance_scoped": 1,
+        "test_a_binance_scoped_mapping_has_exactly_the_binance_segments": 8,
+        "test_no_l0_venue_or_risk_module_names_a_binance_host_path_or_package": 1,
+        "test_the_venue_and_segment_tables_are_total_and_inverse": 1,
+        "test_the_private_tables_of_the_vocabulary_are_total": 1,
+        "test_the_tables_are_read_only": 1,
+        "test_the_l0_vocabulary_lives_where_the_plan_puts_it": 1
+      },
+      "collected_or_executed": 0
+    },
+    "venue_candidate": {
+      "families": 15,
+      "static_cases": 79,
+      "families_counts": {
+        "test_a_violating_snippet_is_flagged_by_its_rule": 37,
+        "test_a_clean_snippet_is_not_flagged": 13,
+        "test_the_venue_text_rule_fires_on_code_and_not_on_prose": 10,
+        "test_the_scans_look_at_real_files": 1,
+        "test_every_binary_branch_over_the_segments_is_listed_and_guarded": 1,
+        "test_every_listed_branch_still_exists_so_that_no_row_can_hide_a_new_one": 1,
+        "test_the_risk_inputs_branch_on_no_segment": 1,
+        "test_only_the_vocabulary_iterates_the_segments": 1,
+        "test_every_mapping_keyed_by_segments_is_total_or_binance_scoped": 1,
+        "test_a_binance_scoped_mapping_has_exactly_the_binance_segments": 8,
+        "test_no_l0_venue_or_risk_module_names_a_binance_host_path_or_package": 1,
+        "test_the_venue_and_segment_tables_are_total_and_inverse": 1,
+        "test_the_private_tables_of_the_vocabulary_are_total": 1,
+        "test_the_tables_are_read_only": 1,
+        "test_the_l0_vocabulary_lives_where_the_plan_puts_it": 1
+      },
+      "collected_or_executed": 0
+    }
+  },
+  "history": "First statics d8a00301 strict0/HYG[] but Ruffcheck+format RED only expanded parameter104>100. Saved raw/source/pins. Whitespace-only multiline parameter repair changes test097a\u21928dcd with wholeAST exact, production0097/arch53bb unchanged. Final statics all0; no functional results donated from prior source.",
+  "scope": "One actual native-type first guard plus original require_binance_segment exactoperand before same COIN_M refusal. Same fixed funding-history ValueError for all foreign native/non-native venues, guard ValueError fromNone, USD still refused. Exact original14inventory+new1 and unchanged scanner algorithms; original tests/limits/asserts conserved except explicit inventory14\u219215.",
+  "baseline": "Original counts are source-derived forecasts only, not executed/collected in this cache. No original functional baseline or positive guard scanner runtime is claimed.",
+  "functional_tests_test_collection_product_imports": 0,
+  "actual_adoption": false,
+  "root_claim": "Root reported published d98efcac+SYNC0; helper read current HANDOFF active SAME root claim and does not edit actual/HF/SAME2.",
+  "next": "Root+independent source/static review; only later written root grant may authorize affected new/old focused runtime or actual adoption. No waiver/ledger/threshold/API/adapter/budget changes.",
+  "actual_source_docs_HF_SAME2_memory_git_sync_router_accounts_models_network_modified": false
+}

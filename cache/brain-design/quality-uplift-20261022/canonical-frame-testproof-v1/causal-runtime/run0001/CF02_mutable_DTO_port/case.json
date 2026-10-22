@@ -1,0 +1,26 @@
+{
+  "id": "CF02_mutable_DTO_port",
+  "target": "tests/unit/brain/test_framed_exchange_boundary.py::test_original_roundtrip_uses_the_same_immutable_object_once_and_full_header_hash[brain.forecast.v1]",
+  "oracle": "Port's explicit type(raw) is bytes assertion and identity with original encoder result; encoding still occurs before the single callback.",
+  "expected_reach": "Fresh original request is encoded and hashed. Callback receives a real BrainCallRequest and appends it once; native-bytes assertion deliberately fails before decoder, is closed by fixture into UNAVAILABLE.",
+  "predicted_outcome": "INTENDED_PORT_CONTRACT_REFUSAL_FAILS_REAL_POSITIVE_EXPECTED_NOT_CREDIT_YET",
+  "expected_failure": "GroundingContractError UNAVAILABLE at genuine positive call, caused by intentional native-bytes port assertion, not accidental TypeError",
+  "recipe": [
+    {
+      "kind": "exact_literal_bytes",
+      "before_utf8": "response_frame = exchange_frame(request_frame)",
+      "after_utf8": "response_frame = exchange_frame(request)",
+      "required_count": 1
+    }
+  ],
+  "base_fixture_sha256": "a00bf18f7feed7ab872769bbba2a6c1329dc2c769376cf911a7cbe09c6c5790f",
+  "expected_mutant_fixture_sha256": "580ff4ac8a55d02bf46a6859caaaedad743aca9a74b3d23222a997bad8f2c269",
+  "whole_mutant_AST_sha256": "96c29d96ac6c249d572e3da71eed8cf792af18a76dd68cb1f053b5b73b11fe6b",
+  "changed_top_level_definition_only": [
+    "_exchange_closed"
+  ],
+  "unchanged_other_top_level_definitions_AST_exact": true,
+  "syntax_compile_only_no_execution": true,
+  "mutant_source_written": false,
+  "literal_diff": "--- baseline/tests/unit/brain/framed_exchange_fixture.py\n+++ CF02_mutable_DTO_port/tests/unit/brain/framed_exchange_fixture.py\n@@ -69,7 +69,7 @@\n         request_frame = encode_frame(LinkFrame(LinkVerb.CALL_REQUEST, request))\n         request_digest = hashlib.sha256(request_frame).hexdigest()\n         stage = \"PORT\"\n-        response_frame = exchange_frame(request_frame)\n+        response_frame = exchange_frame(request)\n         if type(response_frame) is not bytes or len(response_frame) > (\n             MAX_FRAME_BYTES + FRAME_HEADER_BYTES\n         ):\n"
+}

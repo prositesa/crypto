@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="1" time="0.845" timestamp="2026-10-22T05:35:53.086243+00:00" hostname="17ca07bea57d"><testcase classname="tests.unit.brain.test_framed_exchange_boundary" name="test_original_grounding_refuses_changed_identity_or_late_result[account_id-acc_01JABCDEFGHJKMNPQRSTVWXYZ1-IDENTITY]" time="0.009"><failure message="Failed: DID NOT RAISE GroundingContractError">field = 'account_id', value = 'acc_01JABCDEFGHJKMNPQRSTVWXYZ1'
+code = 'IDENTITY'
+
+    @pytest.mark.parametrize(
+        ("field", "value", "code"),
+        [
+            ("request_id", "req_00000000000000000000000000", "IDENTITY"),
+            ("provider_id", ProviderId.AGY_CLI, "IDENTITY"),
+            ("account_id", OTHER_ACCOUNT, "IDENTITY"),
+            ("model", "other-model", "IDENTITY"),
+            ("received_utc_ns", 201, "CHRONOLOGY"),
+        ],
+    )
+    def test_original_grounding_refuses_changed_identity_or_late_result(
+        field: str, value: object, code: str
+    ) -&gt; None:
+        request, pack = originals()
+        owner = prepared(request, pack)
+        good = result_for(request, text(valid_answer(pack, FORECAST)))
+        bad = response(good.model_copy(update={field: value}))
+        calls: list[bytes] = []
+    
+        def port(raw: bytes) -&gt; bytes:
+            calls.append(raw)
+            return bad
+    
+&gt;       refused(lambda: exchange_prepared_frame_once(owner, port), code, owner, port, bad)
+
+tests/unit/brain/test_framed_exchange_boundary.py:279: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+action = &lt;function test_original_grounding_refuses_changed_identity_or_late_result.&lt;locals&gt;.&lt;lambda&gt; at 0x7c51e1576400&gt;
+code = 'IDENTITY'
+private = (PreparedGroundedContext(), &lt;function test_original_grounding_refuses_changed_identity_or_late_result.&lt;locals&gt;.port at...ost_usd_estimate":null,"input_tokens":null,"output_tokens":null,"reasoning_tokens":null}},"v":1,"verb":"call.result"}')
+
+    def refused(action: Callable[[], object], code: str, *private: object) -&gt; GroundingContractError:
+&gt;       with pytest.raises(GroundingContractError) as caught:
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE GroundingContractError
+
+tests/unit/brain/test_framed_exchange_boundary.py:137: Failed</failure></testcase></testsuite></testsuites>

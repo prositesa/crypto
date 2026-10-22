@@ -1,0 +1,26 @@
+{
+  "id": "CF01_header_omitted",
+  "target": "tests/unit/brain/test_framed_exchange_boundary.py::test_original_roundtrip_uses_the_same_immutable_object_once_and_full_header_hash[brain.forecast.v1]",
+  "oracle": "Exact full-frame request hash equality and explicit inequality to the payload-only hash; same original fake-port request/result roundtrip remains otherwise valid.",
+  "expected_reach": "Original encoder, one port, native response decoder and real canonical validation succeed; returned request hash differs at the direct full-header assertion.",
+  "predicted_outcome": "FUNCTIONAL_ASSERTION_FAILURE_EXPECTED_NOT_CREDIT_YET",
+  "expected_failure": "test roundtrip request_frame_sha256 equality assertion; no incidental TypeError/import/collection failure",
+  "recipe": [
+    {
+      "kind": "exact_literal_bytes",
+      "before_utf8": "hashlib.sha256(request_frame).hexdigest()",
+      "after_utf8": "hashlib.sha256(request_frame[FRAME_HEADER_BYTES:]).hexdigest()",
+      "required_count": 1
+    }
+  ],
+  "base_fixture_sha256": "a00bf18f7feed7ab872769bbba2a6c1329dc2c769376cf911a7cbe09c6c5790f",
+  "expected_mutant_fixture_sha256": "09a775039433dfe130d8f09da84234eb493202276f0158aecfd7487633bdd7aa",
+  "whole_mutant_AST_sha256": "e3b9afd01af36bf30280754fc2dc7ceb65de7ce3d9782817dd9d000dfed31d38",
+  "changed_top_level_definition_only": [
+    "_exchange_closed"
+  ],
+  "unchanged_other_top_level_definitions_AST_exact": true,
+  "syntax_compile_only_no_execution": true,
+  "mutant_source_written": false,
+  "literal_diff": "--- baseline/tests/unit/brain/framed_exchange_fixture.py\n+++ CF01_header_omitted/tests/unit/brain/framed_exchange_fixture.py\n@@ -67,7 +67,7 @@\n         method = prepared.validate_result\n         stage = \"ENCODE\"\n         request_frame = encode_frame(LinkFrame(LinkVerb.CALL_REQUEST, request))\n-        request_digest = hashlib.sha256(request_frame).hexdigest()\n+        request_digest = hashlib.sha256(request_frame[FRAME_HEADER_BYTES:]).hexdigest()\n         stage = \"PORT\"\n         response_frame = exchange_frame(request_frame)\n         if type(response_frame) is not bytes or len(response_frame) > (\n"
+}

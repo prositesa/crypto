@@ -1,0 +1,26 @@
+{
+  "id": "CF03_account_identity_neutralized",
+  "target": "tests/unit/brain/test_framed_exchange_boundary.py::test_original_grounding_refuses_changed_identity_or_late_result[account_id-acc_01JABCDEFGHJKMNPQRSTVWXYZ1-IDENTITY]",
+  "oracle": "The single genuine mismatched-account response must cause original IDENTITY refusal; expected pytest.raises must not be bypassed by repairing a copy only for validation.",
+  "expected_reach": "Canonical response decode and real parser remain active. Only account identity is neutralized in a valid BrainCallResult copy passed to the held original validator; original wrong-account transport DTO and response bytes remain unchanged. Real Parsed then returns, so DID NOT RAISE GroundingContractError is expected.",
+  "predicted_outcome": "FUNCTIONAL_DID_NOT_RAISE_EXPECTED_NOT_CREDIT_YET",
+  "expected_failure": "DID NOT RAISE GroundingContractError; not TypeError, forged Parsed, or replacement parser",
+  "recipe": [
+    {
+      "kind": "exact_literal_bytes",
+      "before_utf8": "checked = method(result)",
+      "after_utf8": "checked = method(result.model_copy(update={\"account_id\": request.account_id}))",
+      "required_count": 1
+    }
+  ],
+  "base_fixture_sha256": "a00bf18f7feed7ab872769bbba2a6c1329dc2c769376cf911a7cbe09c6c5790f",
+  "expected_mutant_fixture_sha256": "6f5b96625a24d1353beb2671716e83d968898d252088e89532f4aa89559999eb",
+  "whole_mutant_AST_sha256": "1c9c1811d1f51e7199ee8edc1432d78b0e328da32b8817ff683c46db8d53ed7a",
+  "changed_top_level_definition_only": [
+    "_exchange_closed"
+  ],
+  "unchanged_other_top_level_definitions_AST_exact": true,
+  "syntax_compile_only_no_execution": true,
+  "mutant_source_written": false,
+  "literal_diff": "--- baseline/tests/unit/brain/framed_exchange_fixture.py\n+++ CF03_account_identity_neutralized/tests/unit/brain/framed_exchange_fixture.py\n@@ -81,7 +81,7 @@\n         if type(result) is not BrainCallResult:\n             return \"UNAVAILABLE\", None\n         stage = \"VALIDATE\"\n-        checked = method(result)\n+        checked = method(result.model_copy(update={\"account_id\": request.account_id}))\n         if type(checked) is not Parsed and type(checked) is not Abstain:\n             return \"UNAVAILABLE\", None\n         return \"UNAVAILABLE\", GroundedFrameExchange(\n"
+}

@@ -1,0 +1,26 @@
+{
+  "id": "CF06_port_donates_validation_code",
+  "target": "tests/unit/brain/test_framed_exchange_boundary.py::test_port_cannot_donate_a_canonical_validation_failure[IDENTITY]",
+  "oracle": "Port-raised canonical error objects remain transport UNAVAILABLE; they cannot claim canonical identity validation occurred.",
+  "expected_reach": "One genuine dummy port raises its exact IDENTITY object. Altered mapping copies only donated closed code into a fresh own exception; direct error.code == UNAVAILABLE assertion fails as IDENTITY. No foreign exception propagation or text injection.",
+  "predicted_outcome": "FUNCTIONAL_ERROR_CODE_ASSERTION_EXPECTED_NOT_CREDIT_YET",
+  "expected_failure": "IDENTITY versus UNAVAILABLE equality assertion",
+  "recipe": [
+    {
+      "kind": "exact_literal_bytes",
+      "before_utf8": "if stage in {\"OUTBOUND\", \"INSPECTION\", \"VALIDATE\"}",
+      "after_utf8": "if stage in {\"OUTBOUND\", \"INSPECTION\", \"VALIDATE\", \"PORT\"}",
+      "required_count": 1
+    }
+  ],
+  "base_fixture_sha256": "a00bf18f7feed7ab872769bbba2a6c1329dc2c769376cf911a7cbe09c6c5790f",
+  "expected_mutant_fixture_sha256": "0af3696bac30fd3e25d618237effa2599da6109e00d1db5f7659cbd1dddd94c4",
+  "whole_mutant_AST_sha256": "b89d8b1b2b9ce7aa2ebbbe6911b2fc6204baa91d20e2be2ca37a0265b52be133",
+  "changed_top_level_definition_only": [
+    "_exchange_closed"
+  ],
+  "unchanged_other_top_level_definitions_AST_exact": true,
+  "syntax_compile_only_no_execution": true,
+  "mutant_source_written": false,
+  "literal_diff": "--- baseline/tests/unit/brain/framed_exchange_fixture.py\n+++ CF06_port_donates_validation_code/tests/unit/brain/framed_exchange_fixture.py\n@@ -90,7 +90,7 @@\n     except Exception as error:  # noqa: BLE001 -- Discard foreign frames; retain fixed codes only.\n         code = (\n             _existing_code(error)\n-            if stage in {\"OUTBOUND\", \"INSPECTION\", \"VALIDATE\"}\n+            if stage in {\"OUTBOUND\", \"INSPECTION\", \"VALIDATE\", \"PORT\"}\n             else \"UNAVAILABLE\"\n         )\n         return code, None\n"
+}

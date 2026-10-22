@@ -1,0 +1,25 @@
+--- actual/src/trader_domain/funding_history.py
++++ final/src/trader_domain/funding_history.py
+@@ -16,6 +16,7 @@
+     SYMBOL_MAX_LENGTH,
+ )
+ from trader_domain.market_models import MAX_INT64
++from trader_domain.venues import require_binance_segment
+ 
+ FUNDING_HISTORY_MAX_LIMIT: Final = 1000
+ """Documented maximum rows in one COIN-M funding-history request, not a risk limit."""
+@@ -23,7 +24,13 @@
+ 
+ def _instrument(venue: object, symbol: object) -> None:
+     """Refuse foreign types before invoking symbol protocols."""
+-    if type(venue) is not ContractVenue or venue is not ContractVenue.COIN_M:
++    if type(venue) is not ContractVenue:
++        raise ValueError("funding history requires COIN-M")
++    try:
++        require_binance_segment(venue)
++    except ValueError:
++        raise ValueError("funding history requires COIN-M") from None
++    if venue is not ContractVenue.COIN_M:
+         raise ValueError("funding history requires COIN-M")
+     if type(symbol) is not str:
+         raise ValueError("funding history symbol must be native text")

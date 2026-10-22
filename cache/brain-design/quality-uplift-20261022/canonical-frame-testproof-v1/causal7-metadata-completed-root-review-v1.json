@@ -1,0 +1,80 @@
+{
+  "status": "ROOT_REVIEWED_FINITE7_PRIVATE_METADATA_NOT_EXECUTED",
+  "metadata_sha256": "9873dcb38a332091cdaf068eb9db4f27226e4353f5e17759e19803067ade1989",
+  "source24_and_unchanged_test_exact": true,
+  "rows": [
+    {
+      "id": "CF01_header_omitted",
+      "target_observed_PASS_in_all_four_closed_legs": true,
+      "reconstructed_SHA_and_whole_AST_exact": true,
+      "changed_definition": "_exchange_closed",
+      "extra_existing_model_imports_only": [],
+      "prediction_not_kill_credit": "FUNCTIONAL_ASSERTION_FAILURE_EXPECTED_NOT_CREDIT_YET",
+      "expected_oracle": "Exact full-frame request hash equality and explicit inequality to the payload-only hash; same original fake-port request/result roundtrip remains otherwise valid."
+    },
+    {
+      "id": "CF02_mutable_DTO_port",
+      "target_observed_PASS_in_all_four_closed_legs": true,
+      "reconstructed_SHA_and_whole_AST_exact": true,
+      "changed_definition": "_exchange_closed",
+      "extra_existing_model_imports_only": [],
+      "prediction_not_kill_credit": "INTENDED_PORT_CONTRACT_REFUSAL_FAILS_REAL_POSITIVE_EXPECTED_NOT_CREDIT_YET",
+      "expected_oracle": "Port's explicit type(raw) is bytes assertion and identity with original encoder result; encoding still occurs before the single callback."
+    },
+    {
+      "id": "CF03_account_identity_neutralized",
+      "target_observed_PASS_in_all_four_closed_legs": true,
+      "reconstructed_SHA_and_whole_AST_exact": true,
+      "changed_definition": "_exchange_closed",
+      "extra_existing_model_imports_only": [],
+      "prediction_not_kill_credit": "FUNCTIONAL_DID_NOT_RAISE_EXPECTED_NOT_CREDIT_YET",
+      "expected_oracle": "The single genuine mismatched-account response must cause original IDENTITY refusal; expected pytest.raises must not be bypassed by repairing a copy only for validation."
+    },
+    {
+      "id": "CF04_extra_response_verb",
+      "target_observed_PASS_in_all_four_closed_legs": true,
+      "reconstructed_SHA_and_whole_AST_exact": true,
+      "changed_definition": "_exchange_closed",
+      "extra_existing_model_imports_only": [],
+      "prediction_not_kill_credit": "EXPECTED_REDUNDANT_GUARD_SURVIVOR_ZERO_KILL_CREDIT",
+      "expected_oracle": "Original genuine CALL_CANCEL frame is admitted by widened decoder selection, then independent exact BrainCallResult guard still refuses."
+    },
+    {
+      "id": "CF05_fabricated_port_abstain",
+      "target_observed_PASS_in_all_four_closed_legs": true,
+      "reconstructed_SHA_and_whole_AST_exact": true,
+      "changed_definition": "_exchange_closed",
+      "extra_existing_model_imports_only": [
+        "ProviderId",
+        "BrainReason",
+        "CallOutcome",
+        "CallUsage"
+      ],
+      "prediction_not_kill_credit": "FUNCTIONAL_DID_NOT_RAISE_EXPECTED_NOT_CREDIT_YET",
+      "expected_oracle": "A RuntimeError from the once-called dummy port must raise fresh fixed UNAVAILABLE, never manufacture transport/result/output values."
+    },
+    {
+      "id": "CF06_port_donates_validation_code",
+      "target_observed_PASS_in_all_four_closed_legs": true,
+      "reconstructed_SHA_and_whole_AST_exact": true,
+      "changed_definition": "_exchange_closed",
+      "extra_existing_model_imports_only": [],
+      "prediction_not_kill_credit": "FUNCTIONAL_ERROR_CODE_ASSERTION_EXPECTED_NOT_CREDIT_YET",
+      "expected_oracle": "Port-raised canonical error objects remain transport UNAVAILABLE; they cannot claim canonical identity validation occurred."
+    },
+    {
+      "id": "CF07_predecode_cap_removed",
+      "target_observed_PASS_in_all_four_closed_legs": true,
+      "reconstructed_SHA_and_whole_AST_exact": true,
+      "changed_definition": "_exchange_closed",
+      "extra_existing_model_imports_only": [],
+      "prediction_not_kill_credit": "FUNCTIONAL_DECODE_REACH_ASSERTION_EXPECTED_NOT_CREDIT_YET",
+      "expected_oracle": "Native oversize response must refuse before the observed original decoder. The test's independent decoded-call list must stay empty, even though original decoder has its own cap."
+    }
+  ],
+  "CF04_expected_survivor": "Retained exact BrainCallResult guard still refuses CALL_CANCEL; zero kill credit, no second guard disabled.",
+  "CF02_limit": "Positive port contract failure must be assessed from source plus actual raw fixed refusal, not invented successful downstream parsing.",
+  "CF05_limit": "Invented zero-time/hash typed ABSTAIN exists solely as the mutant fault; no production authority.",
+  "baseline52_rerun": false,
+  "runtime_yet": false
+}

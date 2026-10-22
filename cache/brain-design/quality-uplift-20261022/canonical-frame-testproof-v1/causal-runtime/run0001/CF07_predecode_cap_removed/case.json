@@ -1,0 +1,26 @@
+{
+  "id": "CF07_predecode_cap_removed",
+  "target": "tests/unit/brain/test_framed_exchange_boundary.py::test_original_b1_refusals_are_closed_without_a_second_parser[over_bytes]",
+  "oracle": "Native oversize response must refuse before the observed original decoder. The test's independent decoded-call list must stay empty, even though original decoder has its own cap.",
+  "expected_reach": "Exact native bytes guard remains. Oversize native frame reaches checked_decode, which appends once and intentionally asserts before original decoder; fixture still closes error to UNAVAILABLE. Direct len(decoded)==0 assertion then fails with1, distinguishing the removed early cap from redundant decoder refusal.",
+  "predicted_outcome": "FUNCTIONAL_DECODE_REACH_ASSERTION_EXPECTED_NOT_CREDIT_YET",
+  "expected_failure": "len(decoded)==0 expected, actual1; do not claim removal of original decoder cap",
+  "recipe": [
+    {
+      "kind": "exact_literal_bytes",
+      "before_utf8": "if type(response_frame) is not bytes or len(response_frame) > (\n            MAX_FRAME_BYTES + FRAME_HEADER_BYTES\n        ):",
+      "after_utf8": "if type(response_frame) is not bytes:",
+      "required_count": 1
+    }
+  ],
+  "base_fixture_sha256": "a00bf18f7feed7ab872769bbba2a6c1329dc2c769376cf911a7cbe09c6c5790f",
+  "expected_mutant_fixture_sha256": "51f0a0555614ac751830a10af728af24356a7bc676f5c79c240da411349eb327",
+  "whole_mutant_AST_sha256": "10db033572df3e80f2b30b28d63aa929b7b0e8ce5858e891a50b616da1229867",
+  "changed_top_level_definition_only": [
+    "_exchange_closed"
+  ],
+  "unchanged_other_top_level_definitions_AST_exact": true,
+  "syntax_compile_only_no_execution": true,
+  "mutant_source_written": false,
+  "literal_diff": "--- baseline/tests/unit/brain/framed_exchange_fixture.py\n+++ CF07_predecode_cap_removed/tests/unit/brain/framed_exchange_fixture.py\n@@ -70,9 +70,7 @@\n         request_digest = hashlib.sha256(request_frame).hexdigest()\n         stage = \"PORT\"\n         response_frame = exchange_frame(request_frame)\n-        if type(response_frame) is not bytes or len(response_frame) > (\n-            MAX_FRAME_BYTES + FRAME_HEADER_BYTES\n-        ):\n+        if type(response_frame) is not bytes:\n             return \"UNAVAILABLE\", None\n         response_digest = hashlib.sha256(response_frame).hexdigest()\n         stage = \"DECODE\"\n"
+}

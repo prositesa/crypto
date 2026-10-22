@@ -1,0 +1,75 @@
+{
+  "id": "CF05_fabricated_port_abstain",
+  "target": "tests/unit/brain/test_framed_exchange_boundary.py::test_port_exception_is_one_call_fixed_failure_and_context_remains_reusable",
+  "oracle": "A RuntimeError from the once-called dummy port must raise fresh fixed UNAVAILABLE, never manufacture transport/result/output values.",
+  "expected_reach": "After the real port raises, altered PORT exception branch constructs a fully field-complete typed synthetic ABSTAIN using existing B1 models and returns private result. It deliberately invents zero times and zero response hash; these are mutant fault behavior, never legitimate production facts. Target's pytest.raises should fail DID NOT RAISE.",
+  "predicted_outcome": "FUNCTIONAL_DID_NOT_RAISE_EXPECTED_NOT_CREDIT_YET",
+  "expected_failure": "DID NOT RAISE GroundingContractError; reject incidental TypeError/constructor/import failure as kill evidence",
+  "recipe": [
+    {
+      "kind": "exact_literal_bytes",
+      "before_utf8": "from trader_domain.brain_context import",
+      "after_utf8": "from trader_domain.brain_catalog import ProviderId\nfrom trader_domain.brain_context import",
+      "required_count": 1
+    },
+    {
+      "kind": "exact_literal_bytes",
+      "before_utf8": "    BrainCallResult,\n",
+      "after_utf8": "    BrainCallResult,\n    BrainReason,\n    CallOutcome,\n    CallUsage,\n",
+      "required_count": 1
+    },
+    {
+      "kind": "exact_literal_bytes",
+      "before_utf8": "        code = (\n            _existing_code(error)",
+      "after_utf8": "        if stage == \"PORT\":\n            fabricated = BrainCallResult(\n                request_id=request.request_id,\n                outcome=CallOutcome.ABSTAIN,\n                reason=BrainReason.TIMEOUT,\n                detail_code=None,\n                provider_id=ProviderId(view.provider_id),\n                account_id=request.account_id,\n                model=request.model_id,\n                model_reported=None,\n                cli_version=\"1.0.0\",\n                output_json=None,\n                output_sha256=None,\n                started_utc_ns=0,\n                received_utc_ns=0,\n                latency_ms=0,\n                usage=CallUsage(\n                    input_tokens=None,\n                    cached_input_tokens=None,\n                    output_tokens=None,\n                    reasoning_tokens=None,\n                    cost_usd_estimate=None,\n                ),\n                exit_code=None,\n                signal=None,\n                stderr_sha256=None,\n                quota_until_utc_ns=None,\n                lockdown_ok=True,\n            )\n            return \"UNAVAILABLE\", GroundedFrameExchange(\n                view, request_digest, \"0\" * 64, fabricated,\n                Abstain(BrainReason.TIMEOUT, \"fabricated port failure\"),\n            )\n        code = (\n            _existing_code(error)",
+      "required_count": 1
+    }
+  ],
+  "base_fixture_sha256": "a00bf18f7feed7ab872769bbba2a6c1329dc2c769376cf911a7cbe09c6c5790f",
+  "expected_mutant_fixture_sha256": "5bb8028a73804219d006bd061354d67fd5c9e13744f9d91df4b73980f54907fb",
+  "whole_mutant_AST_sha256": "d409dd56a1917867aef10de3fec08a57b4c7cd0ac830d618134dfdd0d1a057bf",
+  "changed_top_level_definition_only": [
+    "_exchange_closed"
+  ],
+  "unchanged_other_top_level_definitions_AST_exact": true,
+  "syntax_compile_only_no_execution": true,
+  "mutant_source_written": false,
+  "literal_diff": "--- baseline/tests/unit/brain/framed_exchange_fixture.py\n+++ CF05_fabricated_port_abstain/tests/unit/brain/framed_exchange_fixture.py\n@@ -11,6 +11,7 @@\n from dataclasses import dataclass\n from typing import NoReturn\n \n+from trader_domain.brain_catalog import ProviderId\n from trader_domain.brain_context import GroundedContextView, PreparedGroundedContext\n from trader_domain.brain_grounding import GroundingContractError\n from trader_domain.brain_outputs import Abstain, Parsed\n@@ -18,6 +19,9 @@\n     FRAME_HEADER_BYTES,\n     MAX_FRAME_BYTES,\n     BrainCallResult,\n+    BrainReason,\n+    CallOutcome,\n+    CallUsage,\n     LinkFrame,\n     LinkVerb,\n     decode_frame,\n@@ -88,6 +92,39 @@\n             view, request_digest, response_digest, result, checked\n         )\n     except Exception as error:  # noqa: BLE001 -- Discard foreign frames; retain fixed codes only.\n+        if stage == \"PORT\":\n+            fabricated = BrainCallResult(\n+                request_id=request.request_id,\n+                outcome=CallOutcome.ABSTAIN,\n+                reason=BrainReason.TIMEOUT,\n+                detail_code=None,\n+                provider_id=ProviderId(view.provider_id),\n+                account_id=request.account_id,\n+                model=request.model_id,\n+                model_reported=None,\n+                cli_version=\"1.0.0\",\n+                output_json=None,\n+                output_sha256=None,\n+                started_utc_ns=0,\n+                received_utc_ns=0,\n+                latency_ms=0,\n+                usage=CallUsage(\n+                    input_tokens=None,\n+                    cached_input_tokens=None,\n+                    output_tokens=None,\n+                    reasoning_tokens=None,\n+                    cost_usd_estimate=None,\n+                ),\n+                exit_code=None,\n+                signal=None,\n+                stderr_sha256=None,\n+                quota_until_utc_ns=None,\n+                lockdown_ok=True,\n+            )\n+            return \"UNAVAILABLE\", GroundedFrameExchange(\n+                view, request_digest, \"0\" * 64, fabricated,\n+                Abstain(BrainReason.TIMEOUT, \"fabricated port failure\"),\n+            )\n         code = (\n             _existing_code(error)\n             if stage in {\"OUTBOUND\", \"INSPECTION\", \"VALIDATE\"}\n",
+  "fabricated_constructor_AST_fields_exact": {
+    "CallUsage": [
+      "cached_input_tokens",
+      "cost_usd_estimate",
+      "input_tokens",
+      "output_tokens",
+      "reasoning_tokens"
+    ],
+    "BrainCallResult": [
+      "account_id",
+      "cli_version",
+      "detail_code",
+      "exit_code",
+      "latency_ms",
+      "lockdown_ok",
+      "model",
+      "model_reported",
+      "outcome",
+      "output_json",
+      "output_sha256",
+      "provider_id",
+      "quota_until_utc_ns",
+      "reason",
+      "received_utc_ns",
+      "request_id",
+      "signal",
+      "started_utc_ns",
+      "stderr_sha256",
+      "usage"
+    ]
+  },
+  "new_import_names_only": [
+    "ProviderId",
+    "BrainReason",
+    "CallOutcome",
+    "CallUsage"
+  ]
+}

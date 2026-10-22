@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="1" time="0.829" timestamp="2026-10-22T05:35:59.811401+00:00" hostname="907f2ee1d3e3"><testcase classname="tests.unit.brain.test_framed_exchange_boundary" name="test_port_exception_is_one_call_fixed_failure_and_context_remains_reusable" time="0.006"><failure message="Failed: DID NOT RAISE GroundingContractError">def test_port_exception_is_one_call_fixed_failure_and_context_remains_reusable() -&gt; None:
+        request, pack = originals()
+        owner = prepared(request, pack)
+        foreign = RuntimeError(CANARY)
+        calls: list[bytes] = []
+    
+        def port(raw: bytes) -&gt; bytes:
+            calls.append(raw)
+            raise foreign
+    
+&gt;       error = refused(
+            lambda: exchange_prepared_frame_once(owner, port), "UNAVAILABLE", owner, port, foreign
+        )
+
+tests/unit/brain/test_framed_exchange_boundary.py:483: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+action = &lt;function test_port_exception_is_one_call_fixed_failure_and_context_remains_reusable.&lt;locals&gt;.&lt;lambda&gt; at 0x7d5b899864b0&gt;
+code = 'UNAVAILABLE'
+private = (PreparedGroundedContext(), &lt;function test_port_exception_is_one_call_fixed_failure_and_context_remains_reusable.&lt;locals&gt;.port at 0x7d5b899866c0&gt;, RuntimeError('PUBLIC_SYNTHETIC_FRAME_PRIVATE_CANARY_01a16039'))
+
+    def refused(action: Callable[[], object], code: str, *private: object) -&gt; GroundingContractError:
+&gt;       with pytest.raises(GroundingContractError) as caught:
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE GroundingContractError
+
+tests/unit/brain/test_framed_exchange_boundary.py:137: Failed</failure></testcase></testsuite></testsuites>

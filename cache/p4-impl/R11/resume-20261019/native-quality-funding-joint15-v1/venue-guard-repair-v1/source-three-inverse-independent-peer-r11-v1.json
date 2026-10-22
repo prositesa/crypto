@@ -1,0 +1,44 @@
+{
+  "status": "CLEAR_DECLARED_THREE_PATH_SOURCE_DELTA_INDEPENDENT_AST_ONLY",
+  "reviewer": "/root/r11_feasibility",
+  "candidate_pins": {
+    "src/trader_domain/funding_history.py": "0097d68c1330e1d59ce514867baee841adb2858c31840718126da09a2e3e9344",
+    "tests/architecture/test_venue_static.py": "53bbd3c6e9d7b9ff35d316d3f0bf81296eb8286f404f667af7cb8c619797fdf0",
+    "tests/unit/domain/test_funding_history.py": "8dcdbec30b4bb6b6a121b84dcf39011debdfc2a2296cb394da117edc4485d76e"
+  },
+  "preimage_pins": {
+    "src/trader_domain/funding_history.py": "44fc38aa3cae333aa7662d15b52f1e88d01b277aa1dfc979c54e1d44bc1b045c",
+    "tests/architecture/test_venue_static.py": "f6260340fd5413acd9999bf08dbc58873d68268a3f20802c9daed7be0eebb368",
+    "tests/unit/domain/test_funding_history.py": "f9c8658d4c09717c26fe5420f03025e829c1700fb06c2de06e87f80d30146550"
+  },
+  "modules": {
+    "src/trader_domain/funding_history.py": {
+      "preimage_sha256": "44fc38aa3cae333aa7662d15b52f1e88d01b277aa1dfc979c54e1d44bc1b045c",
+      "candidate_sha256": "0097d68c1330e1d59ce514867baee841adb2858c31840718126da09a2e3e9344",
+      "whole_module_inverse_exact": true,
+      "original_assert_multiplicity_retained_except_declared_inventory14to15_only": true,
+      "assert_count": 0
+    },
+    "tests/architecture/test_venue_static.py": {
+      "preimage_sha256": "f6260340fd5413acd9999bf08dbc58873d68268a3f20802c9daed7be0eebb368",
+      "candidate_sha256": "53bbd3c6e9d7b9ff35d316d3f0bf81296eb8286f404f667af7cb8c619797fdf0",
+      "whole_module_inverse_exact": true,
+      "original_assert_multiplicity_retained_except_declared_inventory14to15_only": true,
+      "assert_count": 32
+    },
+    "tests/unit/domain/test_funding_history.py": {
+      "preimage_sha256": "f9c8658d4c09717c26fe5420f03025e829c1700fb06c2de06e87f80d30146550",
+      "candidate_sha256": "8dcdbec30b4bb6b6a121b84dcf39011debdfc2a2296cb394da117edc4485d76e",
+      "whole_module_inverse_exact": true,
+      "original_assert_multiplicity_retained_except_declared_inventory14to15_only": true,
+      "assert_count": 21
+    }
+  },
+  "source_semantics": "Native ContractVenue exact-type refusal precedes original require_binance_segment; non-Binance ValueError maps to unchanged fixed text, then COIN-M restriction and all original symbol/number/time/page logic exact. No limit, math, parser, endpoint or authority change.",
+  "architecture_semantics": "Original _branches/_guards/_guarded/scan_branches and ALL other scanner/test functions wholeAST exact; original14 guarded sites retained plus only exact new source._instrument site. Missing-guard/wrong-operand snippets fail the original mechanism; same-operand earlier guard is positive. Only original inventory assert changes14to15.",
+  "domain_tests": "Original request+row refusal assertions are wholeAST exact; only native BYBIT_LINEAR+OKX_SWAP cases added. No suppression/coercion/catch weakening.",
+  "functional_runs_or_collection_by_reviewer": 0,
+  "static_packet_review_pending": true,
+  "whole_or_full_R11_acceptance": false,
+  "auditor_sha256": "6bb914b0a3a0149cf93997f0ec40ed9cc39cd8408a7f4cd10197f55974803689"
+}

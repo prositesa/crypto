@@ -1,0 +1,27 @@
+{
+  "id": "CF04_extra_response_verb",
+  "target": "tests/unit/brain/test_framed_exchange_boundary.py::test_original_b1_refusals_are_closed_without_a_second_parser[wrong_verb]",
+  "oracle": "Original genuine CALL_CANCEL frame is admitted by widened decoder selection, then independent exact BrainCallResult guard still refuses.",
+  "expected_reach": "decode_frame accepts CALL_CANCEL and builds original CallCancel. result exact-type check returns UNAVAILABLE; unchanged test still passes. No second guard may be disabled.",
+  "predicted_outcome": "EXPECTED_REDUNDANT_GUARD_SURVIVOR_ZERO_KILL_CREDIT",
+  "expected_failure": null,
+  "equivalence_limit": "Scoped equivalence for added CALL_CANCEL under unchanged original body mapping and exact BrainCallResult guard; not an isolation proof under arbitrary class/module rewrite.",
+  "recipe": [
+    {
+      "kind": "exact_literal_bytes",
+      "before_utf8": "accept=frozenset({LinkVerb.CALL_RESULT})",
+      "after_utf8": "accept=frozenset({LinkVerb.CALL_RESULT, LinkVerb.CALL_CANCEL})",
+      "required_count": 1
+    }
+  ],
+  "base_fixture_sha256": "a00bf18f7feed7ab872769bbba2a6c1329dc2c769376cf911a7cbe09c6c5790f",
+  "expected_mutant_fixture_sha256": "aa38de12a73f672d9978dba45579c81eb5738621a773356270e096ef0698302d",
+  "whole_mutant_AST_sha256": "f27116e58601f7803e50a65da43973f0ca90d2c7702dfce247536c7e334fb6e2",
+  "changed_top_level_definition_only": [
+    "_exchange_closed"
+  ],
+  "unchanged_other_top_level_definitions_AST_exact": true,
+  "syntax_compile_only_no_execution": true,
+  "mutant_source_written": false,
+  "literal_diff": "--- baseline/tests/unit/brain/framed_exchange_fixture.py\n+++ CF04_extra_response_verb/tests/unit/brain/framed_exchange_fixture.py\n@@ -76,7 +76,7 @@\n             return \"UNAVAILABLE\", None\n         response_digest = hashlib.sha256(response_frame).hexdigest()\n         stage = \"DECODE\"\n-        decoded = decode_frame(response_frame, accept=frozenset({LinkVerb.CALL_RESULT}))\n+        decoded = decode_frame(response_frame, accept=frozenset({LinkVerb.CALL_RESULT, LinkVerb.CALL_CANCEL}))\n         result = decoded.body\n         if type(result) is not BrainCallResult:\n             return \"UNAVAILABLE\", None\n"
+}

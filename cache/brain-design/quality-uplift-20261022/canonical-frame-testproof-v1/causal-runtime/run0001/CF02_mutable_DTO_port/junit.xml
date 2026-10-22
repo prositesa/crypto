@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="1" time="0.795" timestamp="2026-10-22T05:35:49.567720+00:00" hostname="3f92938681af"><testcase classname="tests.unit.brain.test_framed_exchange_boundary" name="test_original_roundtrip_uses_the_same_immutable_object_once_and_full_header_hash[brain.forecast.v1]" time="0.006"><failure message="trader_domain.brain_grounding.GroundingContractError: grounding contract refused: UNAVAILABLE">schema = 'brain.forecast.v1'
+monkeypatch = &lt;_pytest.monkeypatch.MonkeyPatch object at 0x7055c44b0c30&gt;
+
+    @pytest.mark.parametrize("schema", [FORECAST, ADVISOR, DECISION])
+    def test_original_roundtrip_uses_the_same_immutable_object_once_and_full_header_hash(
+        schema: str, monkeypatch: pytest.MonkeyPatch
+    ) -&gt; None:
+        request, pack = originals(schema)
+        owner = prepared(request, pack)
+        result = result_for(request, text(valid_answer(pack, schema)))
+        returned = response(result)
+        encoded: list[bytes] = []
+        sent: list[bytes] = []
+        copies: list[BrainCallRequest] = []
+        original_copy = PreparedGroundedContext.outbound_request
+    
+        def copy_once(value: PreparedGroundedContext) -&gt; BrainCallRequest:
+            copied = original_copy(value)
+            copies.append(copied)
+            return copied
+    
+        def encode(frame: LinkFrame) -&gt; bytes:
+            raw = encode_frame(frame)
+            encoded.append(raw)
+            return raw
+    
+        def port(raw: bytes) -&gt; bytes:
+            sent.append(raw)
+            assert type(raw) is bytes
+            assert raw is encoded[0]
+            assert decode_frame(raw, accept=frozenset({LinkVerb.CALL_REQUEST})).body == request
+            return returned
+    
+        monkeypatch.setattr(PreparedGroundedContext, "outbound_request", copy_once)
+        monkeypatch.setattr(fixture, "encode_frame", encode)
+&gt;       answer = exchange_prepared_frame_once(owner, port)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/brain/test_framed_exchange_boundary.py:182: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/unit/brain/framed_exchange_fixture.py:114: in exchange_prepared_frame_once
+    _refuse(code)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+code = 'UNAVAILABLE'
+
+    def _refuse(code: str) -&gt; NoReturn:
+&gt;       raise GroundingContractError(code)
+E       trader_domain.brain_grounding.GroundingContractError: grounding contract refused: UNAVAILABLE
+
+tests/unit/brain/framed_exchange_fixture.py:44: GroundingContractError</failure></testcase></testsuite></testsuites>

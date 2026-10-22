@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="1" time="0.801" timestamp="2026-10-22T05:36:03.047241+00:00" hostname="7669badbff15"><testcase classname="tests.unit.brain.test_framed_exchange_boundary" name="test_port_cannot_donate_a_canonical_validation_failure[IDENTITY]" time="0.006"><failure message="AssertionError: assert 'IDENTITY' == 'UNAVAILABLE'&#10;  &#10;  - UNAVAILABLE&#10;  + IDENTITY">code = 'IDENTITY'
+
+    @pytest.mark.parametrize("code", ["IDENTITY", "CHRONOLOGY", "CONTEXT", "INPUT"])
+    def test_port_cannot_donate_a_canonical_validation_failure(code: str) -&gt; None:
+        request, pack = originals()
+        owner = prepared(request, pack)
+        calls: list[bytes] = []
+        donated = GroundingContractError(code)
+    
+        def port(raw: bytes) -&gt; bytes:
+            calls.append(raw)
+            raise donated
+    
+&gt;       error = refused(
+            lambda: exchange_prepared_frame_once(owner, port), "UNAVAILABLE", owner, port, donated
+        )
+
+tests/unit/brain/test_framed_exchange_boundary.py:610: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+action = &lt;function test_port_cannot_donate_a_canonical_validation_failure.&lt;locals&gt;.&lt;lambda&gt; at 0x7c94222be820&gt;
+code = 'UNAVAILABLE'
+private = (PreparedGroundedContext(), &lt;function test_port_cannot_donate_a_canonical_validation_failure.&lt;locals&gt;.port at 0x7c94222be6c0&gt;, GroundingContractError('grounding contract refused: IDENTITY'))
+
+    def refused(action: Callable[[], object], code: str, *private: object) -&gt; GroundingContractError:
+        with pytest.raises(GroundingContractError) as caught:
+            action()
+        error = caught.value
+        assert type(error) is GroundingContractError
+&gt;       assert error.code == code
+E       AssertionError: assert 'IDENTITY' == 'UNAVAILABLE'
+E         
+E         - UNAVAILABLE
+E         + IDENTITY
+
+tests/unit/brain/test_framed_exchange_boundary.py:141: AssertionError</failure></testcase></testsuite></testsuites>

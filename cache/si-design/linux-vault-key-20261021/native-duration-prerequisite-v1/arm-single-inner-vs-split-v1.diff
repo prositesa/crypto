@@ -1,0 +1,11 @@
+--- arm_split_inner_r11_v1.py
++++ arm_single_inner_r11_v1.py
+@@ -11,7 +11,7 @@
+ from pathlib import Path
+ 
+ leg, architecture, cohort = sys.argv[1:]
+-assert leg in ("A", "B") and architecture == "arm64" and cohort in ("NEW43", "GLOBAL4")
++assert leg in ("A", "B") and architecture == "arm64" and cohort in ("NEW43", "CLOCK", "HYG", "SCOPE", "SUPPRESS")
+ assert platform.python_version() == "3.14.8"
+ assert platform.machine() == {"amd64": "x86_64", "arm64": "aarch64"}[architecture]
+ assert os.getuid() == os.getgid() == 1000

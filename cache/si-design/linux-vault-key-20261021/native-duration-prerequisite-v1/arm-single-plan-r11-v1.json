@@ -1,0 +1,396 @@
+{
+  "status": "IMMUTABLE_HARNESS_PREPARATION_ONLY_NO_ACTUAL_FREEZE_OR_EXECUTION",
+  "private_source": "runtime-source",
+  "private_source_inventory": 981,
+  "private_source_epoch": "ab154 old filteredtracked979+new2; unchanged testedinputs",
+  "private_source981_pins_sha256": "d24576138f7d85165e9d344aed57ab9717ae1b65d3eb9c60dcb47d0c7243a399",
+  "candidate6_pins": {
+    "src/trader_safebox/_duration.py": "44b848be6a4e517e7df5d58e7cebf8256d575af86285313f8eb63da9c7a1a092",
+    "tests/safebox/test_duration.py": "0787173860e7a9be061fed67a01439a7f5efa15468ff97553f6fa453e3233e25",
+    "tests/architecture/rules/clock.py": "03b596d45eaf1cf8d9bcef6697dacb88f657c846610a93a06cf0482c368f56a3",
+    "tests/architecture/test_tripwires.py": "483d06ebe2bd324c2e9c7196257f816d2938c5dd7683383a2b7b5b03bc2451f4",
+    "tests/unit/boundary/test_clock_rule.py": "c10d6af4731f06a73a592a2ee5834385e3938eae392a3ddd62eaad8439addd4b",
+    "pyproject.toml": "8c13bb0e612533ceccfc0bb9df58be91dec32dc5ae301157c910b943af0dca0d"
+  },
+  "images": {
+    "amd64": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+    "arm64": "sha256:6be338f89ab4a3dff7328ad516db6cceb970f0dbf5c1e407f4ddb125bf79445e"
+  },
+  "environment": {
+    "A": {
+      "LC_ALL": "C",
+      "PYTHONUTF8": "0",
+      "HYPOTHESIS_PROFILE": "gate"
+    },
+    "B": {
+      "LC_ALL": "C.UTF-8",
+      "LANG": "C.UTF-8",
+      "PYTHONUTF8": "1",
+      "TZ": "UTC",
+      "HYPOTHESIS_PROFILE": "gate"
+    }
+  },
+  "old37_unselected_families": [
+    "tests/unit/boundary/test_clock_rule.py::test_violating_snippet_is_flagged",
+    "tests/unit/boundary/test_clock_rule.py::test_clean_snippet_is_not_flagged",
+    "tests/unit/boundary/test_clock_rule.py::test_a_finding_carries_the_line_and_the_label"
+  ],
+  "original47_expected_nodeids": [
+    "tests/safebox/test_duration.py::test_one_local_event_receives_the_exact_bounded_timeout[1-1e-09]",
+    "tests/safebox/test_duration.py::test_one_local_event_receives_the_exact_bounded_timeout[125000000-0.125]",
+    "tests/safebox/test_duration.py::test_one_local_event_receives_the_exact_bounded_timeout[5000000000-5.0]",
+    "tests/safebox/test_duration.py::test_zero_returns_without_constructing_an_event",
+    "tests/safebox/test_duration.py::test_invalid_duration_refuses_before_event_construction[-1]",
+    "tests/safebox/test_duration.py::test_invalid_duration_refuses_before_event_construction[5000000001]",
+    "tests/safebox/test_duration.py::test_invalid_duration_refuses_before_event_construction[True]",
+    "tests/safebox/test_duration.py::test_invalid_duration_refuses_before_event_construction[False]",
+    "tests/safebox/test_duration.py::test_invalid_duration_refuses_before_event_construction[1.0]",
+    "tests/safebox/test_duration.py::test_invalid_duration_refuses_before_event_construction[1]",
+    "tests/safebox/test_duration.py::test_invalid_duration_refuses_before_event_construction[None]",
+    "tests/safebox/test_duration.py::test_foreign_integer_protocols_are_not_called",
+    "tests/safebox/test_duration.py::test_native_wait_does_not_replace_an_original_failure[original0]",
+    "tests/safebox/test_duration.py::test_native_wait_does_not_replace_an_original_failure[original1]",
+    "tests/safebox/test_duration.py::test_native_wait_does_not_replace_an_original_failure[original2]",
+    "tests/safebox/test_duration.py::test_native_duration_read_is_nondecreasing_without_a_wall_clock",
+    "tests/unit/boundary/test_clock_rule.py::test_the_duration_policy_discharges_only_the_actual_native_file",
+    "tests/unit/boundary/test_clock_rule.py::test_native_shape_changes_cannot_spend_the_duration_exception[def _monotonic_ns()-def _renamed()]",
+    "tests/unit/boundary/test_clock_rule.py::test_native_shape_changes_cannot_spend_the_duration_exception[return time.monotonic_ns()-return time.monotonic_ns() + time.monotonic_ns()]",
+    "tests/unit/boundary/test_clock_rule.py::test_native_shape_changes_cannot_spend_the_duration_exception[import time-import time as timer]",
+    "tests/unit/boundary/test_clock_rule.py::test_native_shape_changes_cannot_spend_the_duration_exception[import time-from time import monotonic_ns]",
+    "tests/unit/boundary/test_clock_rule.py::test_native_shape_changes_cannot_spend_the_duration_exception[import time-from time import *]",
+    "tests/unit/boundary/test_clock_rule.py::test_native_shape_changes_cannot_spend_the_duration_exception[def _monotonic_ns()-def _monotonic_ns(value: int)]",
+    "tests/unit/boundary/test_clock_rule.py::test_native_shape_changes_cannot_spend_the_duration_exception[def _monotonic_ns()-@staticmethod\\ndef _monotonic_ns()]",
+    "tests/unit/boundary/test_clock_rule.py::test_native_shape_changes_cannot_spend_the_duration_exception[return time.monotonic_ns()-return time.monotonic_ns(value=1)]",
+    "tests/unit/boundary/test_clock_rule.py::test_native_shape_changes_cannot_spend_the_duration_exception[return time.monotonic_ns()-return time.monotonic_ns]",
+    "tests/unit/boundary/test_clock_rule.py::test_native_shape_changes_cannot_spend_the_duration_exception[5_000_000_000-6_000_000_000]",
+    "tests/unit/boundary/test_clock_rule.py::test_native_shape_changes_cannot_spend_the_duration_exception[waiter.wait(duration_ns / _NS_PER_SECOND)-waiter.wait()]",
+    "tests/unit/boundary/test_clock_rule.py::test_other_clock_routes_still_fail_inside_the_exact_duration_path[\\ndef another():\\n    return time.monotonic_ns()\\n]",
+    "tests/unit/boundary/test_clock_rule.py::test_other_clock_routes_still_fail_inside_the_exact_duration_path[\\nread = time.monotonic_ns\\n]",
+    "tests/unit/boundary/test_clock_rule.py::test_other_clock_routes_still_fail_inside_the_exact_duration_path[\\ndef another(value=time.monotonic_ns()):\\n    return value\\n]",
+    "tests/unit/boundary/test_clock_rule.py::test_other_clock_routes_still_fail_inside_the_exact_duration_path[\\nfactory = time.monotonic_ns\\n]",
+    "tests/unit/boundary/test_clock_rule.py::test_other_clock_routes_still_fail_inside_the_exact_duration_path[\\ntime.monotonic_ns = lambda: 0\\n]",
+    "tests/unit/boundary/test_clock_rule.py::test_other_clock_routes_still_fail_inside_the_exact_duration_path[\\nimport datetime\\nx = datetime.datetime.now(datetime.UTC)\\n]",
+    "tests/unit/boundary/test_clock_rule.py::test_other_clock_routes_still_fail_inside_the_exact_duration_path[\\ntime.sleep(0)\\n]",
+    "tests/unit/boundary/test_clock_rule.py::test_other_clock_routes_still_fail_inside_the_exact_duration_path[\\nx = time.perf_counter()\\n]",
+    "tests/unit/boundary/test_clock_rule.py::test_other_clock_routes_still_fail_inside_the_exact_duration_path[\\nx = time.process_time_ns()\\n]",
+    "tests/unit/boundary/test_clock_rule.py::test_other_clock_routes_still_fail_inside_the_exact_duration_path[\\nimport os\\nx = os.times()\\n]",
+    "tests/unit/boundary/test_clock_rule.py::test_other_clock_routes_still_fail_inside_the_exact_duration_path[\\nimport uuid\\nx = uuid.uuid7()\\n]",
+    "tests/unit/boundary/test_clock_rule.py::test_other_clock_routes_still_fail_inside_the_exact_duration_path[\\nx = time.clock_gettime_ns(time.CLOCK_MONOTONIC)\\n]",
+    "tests/unit/boundary/test_clock_rule.py::test_other_clock_routes_still_fail_inside_the_exact_duration_path[\\ndef hidden():\\n    import time as timer\\n    return timer.monotonic_ns()\\n]",
+    "tests/unit/boundary/test_clock_rule.py::test_missing_native_reader_is_a_stale_allowance_failure",
+    "tests/architecture/test_tripwires.py::test_the_native_safebox_duration_exception_is_present_and_nonvacuous",
+    "tests/architecture/test_tripwires.py::test_no_host_clock_read_outside_the_clock_module",
+    "tests/architecture/test_tripwires.py::test_no_import_time_side_effect_and_no_mutable_global_in_src",
+    "tests/architecture/test_tripwires.py::test_step_1b_scope_law_holds_in_src",
+    "tests/architecture/test_tripwires.py::test_no_code_rule_is_silenced_with_noqa_in_src"
+  ],
+  "cohorts": [
+    {
+      "architecture": "arm64",
+      "leg": "B",
+      "cohort": "NEW43",
+      "selectors": [
+        "tests/safebox/test_duration.py",
+        "tests/unit/boundary/test_clock_rule.py::test_the_duration_policy_discharges_only_the_actual_native_file",
+        "tests/unit/boundary/test_clock_rule.py::test_native_shape_changes_cannot_spend_the_duration_exception",
+        "tests/unit/boundary/test_clock_rule.py::test_other_clock_routes_still_fail_inside_the_exact_duration_path",
+        "tests/unit/boundary/test_clock_rule.py::test_missing_native_reader_is_a_stale_allowance_failure",
+        "tests/architecture/test_tripwires.py::test_the_native_safebox_duration_exception_is_present_and_nonvacuous"
+      ],
+      "expected_nodeids": [
+        "tests/safebox/test_duration.py::test_one_local_event_receives_the_exact_bounded_timeout[1-1e-09]",
+        "tests/safebox/test_duration.py::test_one_local_event_receives_the_exact_bounded_timeout[125000000-0.125]",
+        "tests/safebox/test_duration.py::test_one_local_event_receives_the_exact_bounded_timeout[5000000000-5.0]",
+        "tests/safebox/test_duration.py::test_zero_returns_without_constructing_an_event",
+        "tests/safebox/test_duration.py::test_invalid_duration_refuses_before_event_construction[-1]",
+        "tests/safebox/test_duration.py::test_invalid_duration_refuses_before_event_construction[5000000001]",
+        "tests/safebox/test_duration.py::test_invalid_duration_refuses_before_event_construction[True]",
+        "tests/safebox/test_duration.py::test_invalid_duration_refuses_before_event_construction[False]",
+        "tests/safebox/test_duration.py::test_invalid_duration_refuses_before_event_construction[1.0]",
+        "tests/safebox/test_duration.py::test_invalid_duration_refuses_before_event_construction[1]",
+        "tests/safebox/test_duration.py::test_invalid_duration_refuses_before_event_construction[None]",
+        "tests/safebox/test_duration.py::test_foreign_integer_protocols_are_not_called",
+        "tests/safebox/test_duration.py::test_native_wait_does_not_replace_an_original_failure[original0]",
+        "tests/safebox/test_duration.py::test_native_wait_does_not_replace_an_original_failure[original1]",
+        "tests/safebox/test_duration.py::test_native_wait_does_not_replace_an_original_failure[original2]",
+        "tests/safebox/test_duration.py::test_native_duration_read_is_nondecreasing_without_a_wall_clock",
+        "tests/unit/boundary/test_clock_rule.py::test_the_duration_policy_discharges_only_the_actual_native_file",
+        "tests/unit/boundary/test_clock_rule.py::test_native_shape_changes_cannot_spend_the_duration_exception[def _monotonic_ns()-def _renamed()]",
+        "tests/unit/boundary/test_clock_rule.py::test_native_shape_changes_cannot_spend_the_duration_exception[return time.monotonic_ns()-return time.monotonic_ns() + time.monotonic_ns()]",
+        "tests/unit/boundary/test_clock_rule.py::test_native_shape_changes_cannot_spend_the_duration_exception[import time-import time as timer]",
+        "tests/unit/boundary/test_clock_rule.py::test_native_shape_changes_cannot_spend_the_duration_exception[import time-from time import monotonic_ns]",
+        "tests/unit/boundary/test_clock_rule.py::test_native_shape_changes_cannot_spend_the_duration_exception[import time-from time import *]",
+        "tests/unit/boundary/test_clock_rule.py::test_native_shape_changes_cannot_spend_the_duration_exception[def _monotonic_ns()-def _monotonic_ns(value: int)]",
+        "tests/unit/boundary/test_clock_rule.py::test_native_shape_changes_cannot_spend_the_duration_exception[def _monotonic_ns()-@staticmethod\\ndef _monotonic_ns()]",
+        "tests/unit/boundary/test_clock_rule.py::test_native_shape_changes_cannot_spend_the_duration_exception[return time.monotonic_ns()-return time.monotonic_ns(value=1)]",
+        "tests/unit/boundary/test_clock_rule.py::test_native_shape_changes_cannot_spend_the_duration_exception[return time.monotonic_ns()-return time.monotonic_ns]",
+        "tests/unit/boundary/test_clock_rule.py::test_native_shape_changes_cannot_spend_the_duration_exception[5_000_000_000-6_000_000_000]",
+        "tests/unit/boundary/test_clock_rule.py::test_native_shape_changes_cannot_spend_the_duration_exception[waiter.wait(duration_ns / _NS_PER_SECOND)-waiter.wait()]",
+        "tests/unit/boundary/test_clock_rule.py::test_other_clock_routes_still_fail_inside_the_exact_duration_path[\\ndef another():\\n    return time.monotonic_ns()\\n]",
+        "tests/unit/boundary/test_clock_rule.py::test_other_clock_routes_still_fail_inside_the_exact_duration_path[\\nread = time.monotonic_ns\\n]",
+        "tests/unit/boundary/test_clock_rule.py::test_other_clock_routes_still_fail_inside_the_exact_duration_path[\\ndef another(value=time.monotonic_ns()):\\n    return value\\n]",
+        "tests/unit/boundary/test_clock_rule.py::test_other_clock_routes_still_fail_inside_the_exact_duration_path[\\nfactory = time.monotonic_ns\\n]",
+        "tests/unit/boundary/test_clock_rule.py::test_other_clock_routes_still_fail_inside_the_exact_duration_path[\\ntime.monotonic_ns = lambda: 0\\n]",
+        "tests/unit/boundary/test_clock_rule.py::test_other_clock_routes_still_fail_inside_the_exact_duration_path[\\nimport datetime\\nx = datetime.datetime.now(datetime.UTC)\\n]",
+        "tests/unit/boundary/test_clock_rule.py::test_other_clock_routes_still_fail_inside_the_exact_duration_path[\\ntime.sleep(0)\\n]",
+        "tests/unit/boundary/test_clock_rule.py::test_other_clock_routes_still_fail_inside_the_exact_duration_path[\\nx = time.perf_counter()\\n]",
+        "tests/unit/boundary/test_clock_rule.py::test_other_clock_routes_still_fail_inside_the_exact_duration_path[\\nx = time.process_time_ns()\\n]",
+        "tests/unit/boundary/test_clock_rule.py::test_other_clock_routes_still_fail_inside_the_exact_duration_path[\\nimport os\\nx = os.times()\\n]",
+        "tests/unit/boundary/test_clock_rule.py::test_other_clock_routes_still_fail_inside_the_exact_duration_path[\\nimport uuid\\nx = uuid.uuid7()\\n]",
+        "tests/unit/boundary/test_clock_rule.py::test_other_clock_routes_still_fail_inside_the_exact_duration_path[\\nx = time.clock_gettime_ns(time.CLOCK_MONOTONIC)\\n]",
+        "tests/unit/boundary/test_clock_rule.py::test_other_clock_routes_still_fail_inside_the_exact_duration_path[\\ndef hidden():\\n    import time as timer\\n    return timer.monotonic_ns()\\n]",
+        "tests/unit/boundary/test_clock_rule.py::test_missing_native_reader_is_a_stale_allowance_failure",
+        "tests/architecture/test_tripwires.py::test_the_native_safebox_duration_exception_is_present_and_nonvacuous"
+      ],
+      "expected_families": [
+        "tests/architecture/test_tripwires.py::test_the_native_safebox_duration_exception_is_present_and_nonvacuous",
+        "tests/safebox/test_duration.py::test_foreign_integer_protocols_are_not_called",
+        "tests/safebox/test_duration.py::test_invalid_duration_refuses_before_event_construction",
+        "tests/safebox/test_duration.py::test_native_duration_read_is_nondecreasing_without_a_wall_clock",
+        "tests/safebox/test_duration.py::test_native_wait_does_not_replace_an_original_failure",
+        "tests/safebox/test_duration.py::test_one_local_event_receives_the_exact_bounded_timeout",
+        "tests/safebox/test_duration.py::test_zero_returns_without_constructing_an_event",
+        "tests/unit/boundary/test_clock_rule.py::test_missing_native_reader_is_a_stale_allowance_failure",
+        "tests/unit/boundary/test_clock_rule.py::test_native_shape_changes_cannot_spend_the_duration_exception",
+        "tests/unit/boundary/test_clock_rule.py::test_other_clock_routes_still_fail_inside_the_exact_duration_path",
+        "tests/unit/boundary/test_clock_rule.py::test_the_duration_policy_discharges_only_the_actual_native_file"
+      ],
+      "expected_cases": 43,
+      "hard_timeout_seconds": 300
+    },
+    {
+      "architecture": "arm64",
+      "leg": "A",
+      "cohort": "CLOCK",
+      "selectors": [
+        "tests/architecture/test_tripwires.py::test_no_host_clock_read_outside_the_clock_module"
+      ],
+      "expected_cases": 1,
+      "expected_nodeids": [
+        "tests/architecture/test_tripwires.py::test_no_host_clock_read_outside_the_clock_module"
+      ],
+      "expected_families": [
+        "tests/architecture/test_tripwires.py::test_no_host_clock_read_outside_the_clock_module"
+      ],
+      "hard_timeout_seconds": 300
+    },
+    {
+      "architecture": "arm64",
+      "leg": "B",
+      "cohort": "CLOCK",
+      "selectors": [
+        "tests/architecture/test_tripwires.py::test_no_host_clock_read_outside_the_clock_module"
+      ],
+      "expected_cases": 1,
+      "expected_nodeids": [
+        "tests/architecture/test_tripwires.py::test_no_host_clock_read_outside_the_clock_module"
+      ],
+      "expected_families": [
+        "tests/architecture/test_tripwires.py::test_no_host_clock_read_outside_the_clock_module"
+      ],
+      "hard_timeout_seconds": 300
+    },
+    {
+      "architecture": "arm64",
+      "leg": "A",
+      "cohort": "HYG",
+      "selectors": [
+        "tests/architecture/test_tripwires.py::test_no_import_time_side_effect_and_no_mutable_global_in_src"
+      ],
+      "expected_cases": 1,
+      "expected_nodeids": [
+        "tests/architecture/test_tripwires.py::test_no_import_time_side_effect_and_no_mutable_global_in_src"
+      ],
+      "expected_families": [
+        "tests/architecture/test_tripwires.py::test_no_import_time_side_effect_and_no_mutable_global_in_src"
+      ],
+      "hard_timeout_seconds": 300
+    },
+    {
+      "architecture": "arm64",
+      "leg": "B",
+      "cohort": "HYG",
+      "selectors": [
+        "tests/architecture/test_tripwires.py::test_no_import_time_side_effect_and_no_mutable_global_in_src"
+      ],
+      "expected_cases": 1,
+      "expected_nodeids": [
+        "tests/architecture/test_tripwires.py::test_no_import_time_side_effect_and_no_mutable_global_in_src"
+      ],
+      "expected_families": [
+        "tests/architecture/test_tripwires.py::test_no_import_time_side_effect_and_no_mutable_global_in_src"
+      ],
+      "hard_timeout_seconds": 300
+    },
+    {
+      "architecture": "arm64",
+      "leg": "A",
+      "cohort": "SUPPRESS",
+      "selectors": [
+        "tests/architecture/test_tripwires.py::test_no_code_rule_is_silenced_with_noqa_in_src"
+      ],
+      "expected_cases": 1,
+      "expected_nodeids": [
+        "tests/architecture/test_tripwires.py::test_no_code_rule_is_silenced_with_noqa_in_src"
+      ],
+      "expected_families": [
+        "tests/architecture/test_tripwires.py::test_no_code_rule_is_silenced_with_noqa_in_src"
+      ],
+      "hard_timeout_seconds": 300
+    },
+    {
+      "architecture": "arm64",
+      "leg": "B",
+      "cohort": "SUPPRESS",
+      "selectors": [
+        "tests/architecture/test_tripwires.py::test_no_code_rule_is_silenced_with_noqa_in_src"
+      ],
+      "expected_cases": 1,
+      "expected_nodeids": [
+        "tests/architecture/test_tripwires.py::test_no_code_rule_is_silenced_with_noqa_in_src"
+      ],
+      "expected_families": [
+        "tests/architecture/test_tripwires.py::test_no_code_rule_is_silenced_with_noqa_in_src"
+      ],
+      "hard_timeout_seconds": 300
+    },
+    {
+      "architecture": "arm64",
+      "leg": "A",
+      "cohort": "SCOPE",
+      "selectors": [
+        "tests/architecture/test_tripwires.py::test_step_1b_scope_law_holds_in_src"
+      ],
+      "expected_cases": 1,
+      "expected_nodeids": [
+        "tests/architecture/test_tripwires.py::test_step_1b_scope_law_holds_in_src"
+      ],
+      "expected_families": [
+        "tests/architecture/test_tripwires.py::test_step_1b_scope_law_holds_in_src"
+      ],
+      "hard_timeout_seconds": 300
+    },
+    {
+      "architecture": "arm64",
+      "leg": "B",
+      "cohort": "SCOPE",
+      "selectors": [
+        "tests/architecture/test_tripwires.py::test_step_1b_scope_law_holds_in_src"
+      ],
+      "expected_cases": 1,
+      "expected_nodeids": [
+        "tests/architecture/test_tripwires.py::test_step_1b_scope_law_holds_in_src"
+      ],
+      "expected_families": [
+        "tests/architecture/test_tripwires.py::test_step_1b_scope_law_holds_in_src"
+      ],
+      "hard_timeout_seconds": 300
+    }
+  ],
+  "host_runner_sha256": "d43f5e62aa30d2f4e0269054a80d9befa13aaff96f1b5629dc2ed3c76c99cc8e",
+  "inner_runner_sha256": "c92dbe1c48f26aad2967bd73283fe71b7d9b331c04a309a87d37418d76c9d5f1",
+  "partition": "Nine fresh subprocesses B43 then A/B CLOCK,HYG,SUPPRESS,SCOPE, plus one reused COMPLETE A43 from split epoch. All original47 IDs perARMleg retained as exact disjoint unions. No AMD rerun or credit from partial2/45. Same hard300/512MiB/private981/fullconftest/config/profile/MAXONE.",
+  "actual_guard": "New root release must pin an actual duration-arm-split.actual-guard.v1 guard at execution stage. Existing whole actual982/filtered981 differs from immutable historical testedprivate981; protect both, never copy actual changes into tested private snapshot. No guard or release is created by this preparation.",
+  "root_release_required_fields": [
+    "status=ROOT_RELEASE_DURATION_ARM_SINGLE_GLOBALS_NINE_COHORTS",
+    "host_runner_sha256",
+    "inner_runner_sha256",
+    "plan_sha256",
+    "runtime_source981_pins_sha256",
+    "source_static_packet_sha256",
+    "root_source_static_review_sha256",
+    "independent_source_static_review_sha256",
+    "independent_RED_peer_sha256",
+    "independent_RED_manifest_sha256",
+    "actual_guard_path",
+    "actual_guard_sha256",
+    "prior_split_root_review_path",
+    "prior_split_root_review_sha256",
+    "prior_split_independent_execution_review_path",
+    "prior_split_independent_execution_review_sha256",
+    "prior_split_author_packet_sha256",
+    "prior_split_RED_diagnosis_sha256"
+  ],
+  "fresh_actual_guard_schema": {
+    "schema": "duration-arm-split.actual-guard.v1",
+    "workspace": "C:/Users/NSDAA/CRYPTO",
+    "branch": "main",
+    "head": "FRESH_ROOT_RELEASE_STAGE_HEAD",
+    "origin_main": "SAME_HEAD",
+    "git_status_porcelain": "EXACT_FRESH_BYTES_DECODED_NOT_REQUIRED_CLEAN",
+    "actual_source_pins": "FRESH git ls-files --cached --others --exclude-standard excluding ONLY .claude/settings.json, keyset exact/hashbytes; no snapshotcopy",
+    "actual_filtered_file_count": "len(actual_source_pins), dynamic, NOT assumed979",
+    "excluded_tracked_Claude_config_git_metadata": "git ls-files -s -- .claude/settings.json output; no contentread/copy",
+    "shared_memory_pins": "ONLY SAME existing MEMORY.md and project_ai-trader-desktop.md absolute paths to freshsha"
+  },
+  "limits": "Current policy not adopted; no product5s change, source change, skipped check, no actualSI3/fullowner/UTC/risk/nativechronology claim. Global4 may stilltimeout; preserveRED and stop, no automatic retry/capraise.",
+  "root_review_v2_correction": "Bounded kill30 and exact owned-name query30+raw returncodes/timeouts; absence required before next cohort or slot-free claim. Ordinary payload/base64/XML/source-result metadata failures preserve RED receipt/terminal. No execution/fresh actual guard.",
+  "host_runner_path": "arm_single_host_r11_v1.py",
+  "root_review_v3_correction": "VV UTF8 decoding now joins ordinary metadata errors as an explicit RED receipt/terminal rather than escaping. Raw stdout retained; no source/config/selector/time-limit changes.",
+  "ordering_reason": "Previously slow SCOPE cases last to preserve other independent completed evidence if a single SCOPE still times out; no source/check/timeout change. Root reviews this explicit sequence before release.",
+  "reused_complete_A_NEW43": {
+    "receipt_path": "arm-split-runtime/epoch-1792653792425973900/arm64-A-NEW43/receipt.json",
+    "receipt_sha256": "e2fc0f208e821efcab624ff1b1beffa1f99c8b6ff8f6d1db1e37643ab2581aff",
+    "expected_nodeids": [
+      "tests/safebox/test_duration.py::test_one_local_event_receives_the_exact_bounded_timeout[1-1e-09]",
+      "tests/safebox/test_duration.py::test_one_local_event_receives_the_exact_bounded_timeout[125000000-0.125]",
+      "tests/safebox/test_duration.py::test_one_local_event_receives_the_exact_bounded_timeout[5000000000-5.0]",
+      "tests/safebox/test_duration.py::test_zero_returns_without_constructing_an_event",
+      "tests/safebox/test_duration.py::test_invalid_duration_refuses_before_event_construction[-1]",
+      "tests/safebox/test_duration.py::test_invalid_duration_refuses_before_event_construction[5000000001]",
+      "tests/safebox/test_duration.py::test_invalid_duration_refuses_before_event_construction[True]",
+      "tests/safebox/test_duration.py::test_invalid_duration_refuses_before_event_construction[False]",
+      "tests/safebox/test_duration.py::test_invalid_duration_refuses_before_event_construction[1.0]",
+      "tests/safebox/test_duration.py::test_invalid_duration_refuses_before_event_construction[1]",
+      "tests/safebox/test_duration.py::test_invalid_duration_refuses_before_event_construction[None]",
+      "tests/safebox/test_duration.py::test_foreign_integer_protocols_are_not_called",
+      "tests/safebox/test_duration.py::test_native_wait_does_not_replace_an_original_failure[original0]",
+      "tests/safebox/test_duration.py::test_native_wait_does_not_replace_an_original_failure[original1]",
+      "tests/safebox/test_duration.py::test_native_wait_does_not_replace_an_original_failure[original2]",
+      "tests/safebox/test_duration.py::test_native_duration_read_is_nondecreasing_without_a_wall_clock",
+      "tests/unit/boundary/test_clock_rule.py::test_the_duration_policy_discharges_only_the_actual_native_file",
+      "tests/unit/boundary/test_clock_rule.py::test_native_shape_changes_cannot_spend_the_duration_exception[def _monotonic_ns()-def _renamed()]",
+      "tests/unit/boundary/test_clock_rule.py::test_native_shape_changes_cannot_spend_the_duration_exception[return time.monotonic_ns()-return time.monotonic_ns() + time.monotonic_ns()]",
+      "tests/unit/boundary/test_clock_rule.py::test_native_shape_changes_cannot_spend_the_duration_exception[import time-import time as timer]",
+      "tests/unit/boundary/test_clock_rule.py::test_native_shape_changes_cannot_spend_the_duration_exception[import time-from time import monotonic_ns]",
+      "tests/unit/boundary/test_clock_rule.py::test_native_shape_changes_cannot_spend_the_duration_exception[import time-from time import *]",
+      "tests/unit/boundary/test_clock_rule.py::test_native_shape_changes_cannot_spend_the_duration_exception[def _monotonic_ns()-def _monotonic_ns(value: int)]",
+      "tests/unit/boundary/test_clock_rule.py::test_native_shape_changes_cannot_spend_the_duration_exception[def _monotonic_ns()-@staticmethod\\ndef _monotonic_ns()]",
+      "tests/unit/boundary/test_clock_rule.py::test_native_shape_changes_cannot_spend_the_duration_exception[return time.monotonic_ns()-return time.monotonic_ns(value=1)]",
+      "tests/unit/boundary/test_clock_rule.py::test_native_shape_changes_cannot_spend_the_duration_exception[return time.monotonic_ns()-return time.monotonic_ns]",
+      "tests/unit/boundary/test_clock_rule.py::test_native_shape_changes_cannot_spend_the_duration_exception[5_000_000_000-6_000_000_000]",
+      "tests/unit/boundary/test_clock_rule.py::test_native_shape_changes_cannot_spend_the_duration_exception[waiter.wait(duration_ns / _NS_PER_SECOND)-waiter.wait()]",
+      "tests/unit/boundary/test_clock_rule.py::test_other_clock_routes_still_fail_inside_the_exact_duration_path[\\ndef another():\\n    return time.monotonic_ns()\\n]",
+      "tests/unit/boundary/test_clock_rule.py::test_other_clock_routes_still_fail_inside_the_exact_duration_path[\\nread = time.monotonic_ns\\n]",
+      "tests/unit/boundary/test_clock_rule.py::test_other_clock_routes_still_fail_inside_the_exact_duration_path[\\ndef another(value=time.monotonic_ns()):\\n    return value\\n]",
+      "tests/unit/boundary/test_clock_rule.py::test_other_clock_routes_still_fail_inside_the_exact_duration_path[\\nfactory = time.monotonic_ns\\n]",
+      "tests/unit/boundary/test_clock_rule.py::test_other_clock_routes_still_fail_inside_the_exact_duration_path[\\ntime.monotonic_ns = lambda: 0\\n]",
+      "tests/unit/boundary/test_clock_rule.py::test_other_clock_routes_still_fail_inside_the_exact_duration_path[\\nimport datetime\\nx = datetime.datetime.now(datetime.UTC)\\n]",
+      "tests/unit/boundary/test_clock_rule.py::test_other_clock_routes_still_fail_inside_the_exact_duration_path[\\ntime.sleep(0)\\n]",
+      "tests/unit/boundary/test_clock_rule.py::test_other_clock_routes_still_fail_inside_the_exact_duration_path[\\nx = time.perf_counter()\\n]",
+      "tests/unit/boundary/test_clock_rule.py::test_other_clock_routes_still_fail_inside_the_exact_duration_path[\\nx = time.process_time_ns()\\n]",
+      "tests/unit/boundary/test_clock_rule.py::test_other_clock_routes_still_fail_inside_the_exact_duration_path[\\nimport os\\nx = os.times()\\n]",
+      "tests/unit/boundary/test_clock_rule.py::test_other_clock_routes_still_fail_inside_the_exact_duration_path[\\nimport uuid\\nx = uuid.uuid7()\\n]",
+      "tests/unit/boundary/test_clock_rule.py::test_other_clock_routes_still_fail_inside_the_exact_duration_path[\\nx = time.clock_gettime_ns(time.CLOCK_MONOTONIC)\\n]",
+      "tests/unit/boundary/test_clock_rule.py::test_other_clock_routes_still_fail_inside_the_exact_duration_path[\\ndef hidden():\\n    import time as timer\\n    return timer.monotonic_ns()\\n]",
+      "tests/unit/boundary/test_clock_rule.py::test_missing_native_reader_is_a_stale_allowance_failure",
+      "tests/architecture/test_tripwires.py::test_the_native_safebox_duration_exception_is_present_and_nonvacuous"
+    ],
+    "artifact_pins": {
+      "arm-split-runtime/epoch-1792653792425973900/arm64-A-NEW43/owned-container-cleanup.json": "bbc16eb05bcac493eed37e791497d8727d4cc74e4a4b92c2b2434f562ce9dc06",
+      "arm-split-runtime/epoch-1792653792425973900/arm64-A-NEW43/owned-container-query-stderr.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "arm-split-runtime/epoch-1792653792425973900/arm64-A-NEW43/owned-container-query-stdout.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "arm-split-runtime/epoch-1792653792425973900/arm64-A-NEW43/proof.json": "5267a8dc1d018eb2d70b774b109322942fa5b8c12e99bbf8caf76b1a16eb54a9",
+      "arm-split-runtime/epoch-1792653792425973900/arm64-A-NEW43/receipt.json": "e2fc0f208e821efcab624ff1b1beffa1f99c8b6ff8f6d1db1e37643ab2581aff",
+      "arm-split-runtime/epoch-1792653792425973900/arm64-A-NEW43/report.xml": "0f4f20f96f2d77d7bd20298d5e53bc9040e991f4502bef337136b6cb87fea106",
+      "arm-split-runtime/epoch-1792653792425973900/arm64-A-NEW43/start.json": "3509ae280f5c7343f429548f265acc2a06a62eb5cad8d5a26b9d0bf63e618e1d",
+      "arm-split-runtime/epoch-1792653792425973900/arm64-A-NEW43/stderr.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "arm-split-runtime/epoch-1792653792425973900/arm64-A-NEW43/stdout.txt": "0b9e382ce04288e4577baed9805aa9e0a19c300e036260e391ed9e20b1ee4675"
+    },
+    "source981_pins_sha256": "d24576138f7d85165e9d344aed57ab9717ae1b65d3eb9c60dcb47d0c7243a399",
+    "limit": "Only this complete43 proof is reused. Partial GLOBAL4 vv2 and originalARM45 receive zero credit."
+  },
+  "prior_split_author_packet_sha256": "74a0b7ebc885d7e928b2b15c45fbee3b0930813566fed12b276ea2c1d12f8217",
+  "prior_split_RED_diagnosis_sha256": "fc51f90103748dadaa2e6f5de87b520b346a0acd68159f0041bd70f78de8cd71",
+  "root_review_v4_correction": "After splitGLOBAL4timeout, isolate each of four unchanged originalglobal tests perARMleg. Preserve hard300/ownedkill30+query30/MAXONE, priorRED and completeA43 reuse. If SCOPE alone times out, retain verification debt; no automatic retry or budget increase."
+}

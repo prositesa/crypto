@@ -1,0 +1,121 @@
+{
+  "status": "CLEAR_CACHE_CANONICAL_NEW4_SOURCE_AND_COMPLETED_33_FOCUSED_X64_B_ARTIFACTS",
+  "packet": {
+    "path": ".cache/brain-design/quality-uplift-20261022/canonical-grounding-context-v1/packet.json",
+    "sha256": "a41a2d74dcf31b5ae907b7fbb96ffeae0edd74bb0274f0f3e0a7fcf1f809537f"
+  },
+  "independent_review": "Final artifact inspection and stdlib hash/AST/metadata checks only; no product import, pytest, tools, Docker, model or external call rerun.",
+  "evidence_pins_checked": 166,
+  "external_pins_checked": 14,
+  "source33_and_both_run_snapshots_exact": true,
+  "base29_original_raw_exact": true,
+  "source_namespace_peer": {
+    "path": "namespace-source-independent-peer-r11-v1.json",
+    "sha256": "a5efb00d10780d60e81f9e2fe860e64bca41a916a4e7f7a99899aeef4b00c0f0",
+    "reuse_basis": "Identical final NEW4/source33 bytes; own earlier independent full AST/import graph review remains limited to source."
+  },
+  "new4": {
+    "src/trader_domain/brain_grounding.py": "bb382cd398a6f7d32b4da8a34e6307f384b0753dfd897dc98d6efdca853feeb0",
+    "src/trader_domain/brain_context.py": "4d960e509d91892edc6239c232d017ff07bfbaab19e64886e109703bc1571798",
+    "tests/unit/brain/test_brain_grounding.py": "a7a00d2d9366542d132d57bbd987499d263f24b7b9910593296313e593a201c9",
+    "tests/unit/brain/test_brain_context.py": "b9dd5303a936f0933d5b237a04a08144aacef7ddeb45bddd359402ad90658e81"
+  },
+  "statics": {
+    "receipt_sha256": "7a3716d8c5be16777a50d808e74e04411a8881e8b0d7473876e824cf8b84a902",
+    "ruff_check": 0,
+    "ruff_format_check": 0,
+    "mypy_strict4": 0,
+    "original_HYG_scope_findings": [],
+    "scanner_exemptions": []
+  },
+  "runtime": {
+    "receipt_sha256": "8f68c0d953317d868ecf65a83bf99c96b017796a60a5db912b0ef6450d12fa55",
+    "image": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+    "platform": "linux/amd64",
+    "leg": "B",
+    "python": "3.14.8",
+    "fresh_production_import_before_test_fixtures": true,
+    "selected_existing_families": 12,
+    "actual_passed": 33,
+    "grounding": 17,
+    "context": 16,
+    "failures": 0,
+    "errors": 0,
+    "skips": 0,
+    "deselected": 0,
+    "collected_ids": [
+      "::test_actual_original_schema_valid_grounded_fixtures[NATIVE-brain.forecast.v1]",
+      "::test_actual_original_schema_valid_grounded_fixtures[NATIVE-brain.advisor.v1]",
+      "::test_actual_original_schema_valid_grounded_fixtures[NATIVE-brain.decision.v1]",
+      "::test_actual_original_schema_valid_grounded_fixtures[EXTRACT-brain.forecast.v1]",
+      "::test_actual_original_schema_valid_grounded_fixtures[EXTRACT-brain.advisor.v1]",
+      "::test_actual_original_schema_valid_grounded_fixtures[EXTRACT-brain.decision.v1]",
+      "::test_identity_checked_before_parser[provider_id-codex_cli]",
+      "::test_identity_checked_before_parser[account_id-acc_01JABCDEFGHJKMNPQRSTVWXYZ1]",
+      "::test_identity_checked_before_parser[model-different-model]",
+      "::test_identity_checked_before_parser[request_id-req_H8E2BYB5Z8R54XGW7A7S6JNFZA]",
+      "::test_transport_abstain_keeps_reason_without_parse[PROV.TIMEOUT]",
+      "::test_transport_abstain_keeps_reason_without_parse[PROV.NOT_SIGNED_IN]",
+      "::test_transport_abstain_keeps_reason_without_parse[PROV.QUOTA_EXHAUSTED]",
+      "::test_transport_abstain_keeps_reason_without_parse[PROV.LOCKDOWN_VIOLATION]",
+      "::test_parser_foreign_error_has_fixed_context_and_cleared_own_refs[ValueError-CONTEXT]",
+      "::test_parser_foreign_error_has_fixed_context_and_cleared_own_refs[RuntimeError-UNAVAILABLE]",
+      "::test_parser_foreign_error_has_fixed_context_and_cleared_own_refs[TypeError-UNAVAILABLE]",
+      "::test_real_context_seam_and_existing_grounding[NATIVE-brain.forecast.v1]",
+      "::test_real_context_seam_and_existing_grounding[NATIVE-brain.advisor.v1]",
+      "::test_real_context_seam_and_existing_grounding[NATIVE-brain.decision.v1]",
+      "::test_real_context_seam_and_existing_grounding[EXTRACT-brain.forecast.v1]",
+      "::test_real_context_seam_and_existing_grounding[EXTRACT-brain.advisor.v1]",
+      "::test_real_context_seam_and_existing_grounding[EXTRACT-brain.decision.v1]",
+      "::test_true_precall_owner_survives_caller_and_transport_mutation",
+      "::test_valid_preparation_reuses_original_context_checker_only",
+      "::test_all_public_copy_failures_clear_owned_frames_and_keep_owner_usable[outbound_request-_copy_request]",
+      "::test_all_public_copy_failures_clear_owned_frames_and_keep_owner_usable[inspection-replace]",
+      "::test_outer_shell_even_discards_checker_failure_without_private_freevars[outbound_request-_outbound_closed]",
+      "::test_outer_shell_even_discards_checker_failure_without_private_freevars[inspection-_inspection_closed]",
+      "::test_outer_shell_even_discards_checker_failure_without_private_freevars[validate_result-_validate_closed]",
+      "::test_result_validator_unexpected_return_and_foreign_error_are_closed",
+      "::test_factory_outer_shell_discards_unexpected_checker_failure",
+      "::test_public_shells_no_private_freevars_no_transport_clock_registry_or_parser"
+    ],
+    "family_case_counts": {
+      "test_actual_original_schema_valid_grounded_fixtures": 6,
+      "test_identity_checked_before_parser": 4,
+      "test_transport_abstain_keeps_reason_without_parse": 4,
+      "test_parser_foreign_error_has_fixed_context_and_cleared_own_refs": 3,
+      "test_real_context_seam_and_existing_grounding": 6,
+      "test_true_precall_owner_survives_caller_and_transport_mutation": 1,
+      "test_valid_preparation_reuses_original_context_checker_only": 1,
+      "test_all_public_copy_failures_clear_owned_frames_and_keep_owner_usable": 2,
+      "test_outer_shell_even_discards_checker_failure_without_private_freevars": 3,
+      "test_result_validator_unexpected_return_and_foreign_error_are_closed": 1,
+      "test_factory_outer_shell_discards_unexpected_checker_failure": 1,
+      "test_public_shells_no_private_freevars_no_transport_clock_registry_or_parser": 1
+    },
+    "module_identity_and_default_bindings": "One canonical grounding exception/function, same original B1/B2 classes/default policy checked before pytest import; dispatch present later only as raw-exact test fixture."
+  },
+  "raw_hashes": {
+    "run0001": {
+      "stdout": "d52bdec38b8c314765c69c6434a0a5806e7956bd89294879aa9301010d49c87e",
+      "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "run0002": {
+      "stdout": "f9d51f50ae07a9f96d6c505f091a816aee08ed4c4b44b8970562a153ca573c2d",
+      "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  },
+  "harness_review": "Read complete original outer and frozen inner helper; only two cache mounts read-only, isolated immutable Linux image, no network/accounts/root checkout mount; source hashes before/after; selected exact node families and module-origin pins; JUnit counts read in container and corroborated by raw 33 passed output. JUnit XML is transient, not an additional persisted evidence artifact.",
+  "findings": [],
+  "actual_adoption": false,
+  "canonical138_runtime": false,
+  "old87_runtime_reexecution": false,
+  "whole_or_full_R11_acceptance": false,
+  "limits": [
+    "Exactly NEW4 source/tests plus raw-exact base29; no fifth product API, compatibility shim or actual adoption.",
+    "No actual B6/B7/B8 assembly/callsite/socket/runner/journal/PackBuilder/prompt/clock/account/model action.",
+    "No READY/STRONG/currentness/native source/time/CLI qualification/risk/ENTRY/economic authority.",
+    "Existing internal parser repair messages are not public secret-free logs. Private Python owner slots remain conventions, not arbitrary introspection isolation or erasure.",
+    "Root owns current actual freeze/HANDOFF/SAME2/git/sync/router and later claim/gates; none were changed or frozen as packet inputs here.",
+    "Current actual whole run remains pending; no partial whole raw was read and no actual source/SAME2 edit or additional whole observer was performed for this review."
+  ]
+}

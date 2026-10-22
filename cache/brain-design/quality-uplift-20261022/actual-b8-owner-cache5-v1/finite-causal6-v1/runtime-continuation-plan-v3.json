@@ -1,0 +1,354 @@
+{
+  "status": "PREPARED_ONLY_FOUR_UNSTARTED_CONTINUATION_CASES_NO_BC01_BC02_OR_BASELINE_RERUN",
+  "architecture": "amd64",
+  "leg": "A",
+  "hard_timeout_seconds": 300,
+  "owned_kill_timeout_seconds": 30,
+  "owned_exact_name_query_timeout_seconds": 30,
+  "MAXONE": true,
+  "image": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+  "source_input_count_each": 30,
+  "cases": [
+    {
+      "id": "BC03",
+      "nodeid": "tests/unit/brain/test_output_check_owner.py::test_begin_time_is_subtracted_again_at_handoff_without_renewing_budget",
+      "source_relative": "mutants/BC03/source",
+      "pins_relative": "mutants/BC03/source-pins.json",
+      "pins_sha256": "9d5283b2f04e982908f839842a0e7ec9f19eaecc7b5804b17149c11e2f384caa",
+      "changed_path": "src/trader/agent/brain/check.py",
+      "old_sha256": "ea5df39e27ccf29165425973e630ebf0e76a987a9996c0d82069efe0395ba7bd",
+      "new_sha256": "0ddaf3269965630d58201917cabe4eaa5e5109d58aa6a57c221be3ed28c8f9de",
+      "original_node_AST_sha256": "44ea5981aaad882d08f610e06277d4a5d7f0cd2c711883eac3f0e8d0bfb8f701",
+      "original_function_AST_sha256": "36e6307d44ee48f681c574d5e8f63dc887be6656186b930f54c23c0843388ae6",
+      "selected_test_AST_sha256": "d2683656e9a1ad49cf67b1ff764bd261585cad55c45b46ebd2bf075037a2c852",
+      "AST_path": [
+        [
+          "body",
+          23
+        ],
+        [
+          "body",
+          4
+        ],
+        [
+          "body",
+          7
+        ],
+        [
+          "body",
+          8
+        ]
+      ],
+      "exact_one_edit_AST_proof": true,
+      "whole_module_inverse_AST_exact": true,
+      "inverse_bytes_exact": true,
+      "other29_raw_exact_including_all_tests_config_conftest": true,
+      "baseline_selected_actual_PASS": true,
+      "expected_first_oracle": "assert link.sent[0][1] == 5 * NS",
+      "first_oracle_rules": {
+        "source_location_fragment": "test_output_check_owner.py:337:",
+        "statement_fragment": "assert link.sent[0][1] == 5 * NS",
+        "class_fragment": "AssertionError"
+      },
+      "genuine_positive_prerequisite": "A canonical good result is checked before the timeout assertion (type(facts.checked_output) is Parsed). Fake remaining values 20s,7s,6s and supplied original example margin2s make correct handoff budget5s. Unchanged baseline must PASS.",
+      "guard_interactions_and_limits": "No C9 threshold/default/financial limit is altered. A timeout/early refusal before the Parsed prerequisite is not this causal result; report it separately. Supplied fake durations do not prove real Clock ownership.",
+      "later_assertions_credit": false,
+      "kill_or_survival_observed": null,
+      "case_metadata_sha256": "e1b2b5cd9b0185553f2279d21ee35f3397820373eed4c5ac7f83af077dcc33d5",
+      "assertion_source_contract": {
+        "path": "tests/unit/brain/test_output_check_owner.py",
+        "sha256": "598a5abf776ef842b316208b296db0f643b5bb800b455e36a5274c42dad45203",
+        "line": 337,
+        "assert_AST_sha256": "b556fe935732220a13ffa8c615ebd2de17e82df5eedb61d96d05f435d1b22ab3",
+        "statement": "assert link.sent[0][1] == 5 * NS"
+      }
+    },
+    {
+      "id": "BC04",
+      "nodeid": "tests/unit/brain/test_output_check_owner.py::test_deadline_exhaustion_never_invents_a_transport_result[after_exchange]",
+      "source_relative": "mutants/BC04/source",
+      "pins_relative": "mutants/BC04/source-pins.json",
+      "pins_sha256": "3f1c42be624dc16f2120c2e5007b937da367ed6b51f9cfba19ed71903976c2b9",
+      "changed_path": "src/trader/agent/brain/check.py",
+      "old_sha256": "ea5df39e27ccf29165425973e630ebf0e76a987a9996c0d82069efe0395ba7bd",
+      "new_sha256": "233676cd19613df6b869c72ca37206d570ef9ddd509a5c668d94e900d3a134f5",
+      "original_node_AST_sha256": "c5010372f479b7d3cbb60d2a431d0d66bc12ca7991179b7266b71672edb05212",
+      "original_function_AST_sha256": "36e6307d44ee48f681c574d5e8f63dc887be6656186b930f54c23c0843388ae6",
+      "selected_test_AST_sha256": "559e041295887b16fa1085df75dd8e8a8ada21b0eff2d340282f855744fb73c5",
+      "AST_path": [
+        [
+          "body",
+          23
+        ],
+        [
+          "body",
+          4
+        ],
+        [
+          "body",
+          7
+        ],
+        [
+          "body",
+          12
+        ],
+        [
+          "test",
+          null
+        ]
+      ],
+      "exact_one_edit_AST_proof": true,
+      "whole_module_inverse_AST_exact": true,
+      "inverse_bytes_exact": true,
+      "other29_raw_exact_including_all_tests_config_conftest": true,
+      "baseline_selected_actual_PASS": true,
+      "expected_first_oracle": "refused(...) helper pytest.raises(GroundingContractError) reports DID NOT RAISE after the zero-boundary condition is incorrectly accepted.",
+      "first_oracle_rules": {
+        "class_fragment": "Failed: DID NOT RAISE",
+        "source_location_fragment": "test_output_check_owner.py:207: in refused",
+        "statement_fragment": "with pytest.raises(GroundingContractError) as caught:",
+        "required_message_fragment": "DID NOT RAISE <class 'trader_domain.brain_grounding.GroundingContractError'>"
+      },
+      "genuine_positive_prerequisite": "The actual setup encodes a valid original result (started100/received101 <= request deadline200) and original prepared context. Fake remaining20s,20s,0 reaches a real handoff; unchanged baseline refuses only at localTIMEOUT and sends one original cancel/finish.",
+      "guard_interactions_and_limits": "Do not choose received_utc_ns201: independent canonical CHRONOLOGY guard would reject and be a survivor/preemption rather than a local-deadline kill. No later cancel counts/journal assertions credit once pytest.raises fails. This does not prove physical latency ownership.",
+      "later_assertions_credit": false,
+      "kill_or_survival_observed": null,
+      "case_metadata_sha256": "3e29493c39b4dcaaeca625a20e103f1f60208b2c7c7bd149bcfcb2bc1f38ac79",
+      "raises_source_contract": {
+        "path": "tests/unit/brain/test_output_check_owner.py",
+        "sha256": "598a5abf776ef842b316208b296db0f643b5bb800b455e36a5274c42dad45203",
+        "line": 207,
+        "helper": "refused",
+        "selected_test_AST_sha256": "559e041295887b16fa1085df75dd8e8a8ada21b0eff2d340282f855744fb73c5",
+        "helper_AST_sha256": "3fd609fe82437ea441497c3408633301cd88597ab4dc5ff46079ac4dfb7d82b9",
+        "with_AST_sha256": "9e86b0af4f379c3ffd7475d0ef94b02aa67c313855ca6c985b1a805b834ebcc0",
+        "exception_import_AST_sha256": "4356984ae2577b2681b38295ec97e5bb2aa0c14b1510d095d18564188ee58066",
+        "pytest_import_AST_sha256": "5b0cada2ee49e50a23c7412b8405b73a93a75ffcfb86de4bfb3a09a7e0d5d5e7",
+        "statement": "with pytest.raises(GroundingContractError) as caught:",
+        "native_exact_message": "Failed: DID NOT RAISE GroundingContractError"
+      }
+    },
+    {
+      "id": "BC05",
+      "nodeid": "tests/unit/brain/test_output_check_owner.py::test_ordinary_journal_or_cleanup_failure_never_releases_checked_call_facts[completed]",
+      "source_relative": "mutants/BC05/source",
+      "pins_relative": "mutants/BC05/source-pins.json",
+      "pins_sha256": "322cc9c98ce09a7451d3f693f4803cfed729b4eefa67e982d5c65371e5a27c4e",
+      "changed_path": "src/trader/agent/brain/check.py",
+      "old_sha256": "ea5df39e27ccf29165425973e630ebf0e76a987a9996c0d82069efe0395ba7bd",
+      "new_sha256": "1eb9d5b35200a29b6426dd9c7b5f1a4ecf1e867d95bfcae2cf466ccafcfcfd8b",
+      "original_node_AST_sha256": "1b1a98b3b003d8ff4f20d8a902dbbc0c54b1ee190446952d20a9d278ffe5baf4",
+      "original_function_AST_sha256": "36e6307d44ee48f681c574d5e8f63dc887be6656186b930f54c23c0843388ae6",
+      "selected_test_AST_sha256": "9f135499ffa5ba65ed778d99c9603f1903971630eb1feee77f84c5ed18701a0a",
+      "AST_path": [
+        [
+          "body",
+          23
+        ],
+        [
+          "body",
+          4
+        ],
+        [
+          "handlers",
+          0
+        ],
+        [
+          "body",
+          0
+        ]
+      ],
+      "exact_one_edit_AST_proof": true,
+      "whole_module_inverse_AST_exact": true,
+      "inverse_bytes_exact": true,
+      "other29_raw_exact_including_all_tests_config_conftest": true,
+      "baseline_selected_actual_PASS": true,
+      "expected_first_oracle": "refused(...) helper pytest.raises(GroundingContractError) reports DID NOT RAISE when already-validated answer escapes the failed completed sink.",
+      "first_oracle_rules": {
+        "class_fragment": "Failed: DID NOT RAISE",
+        "source_location_fragment": "test_output_check_owner.py:207: in refused",
+        "statement_fragment": "with pytest.raises(GroundingContractError) as caught:",
+        "required_message_fragment": "DID NOT RAISE <class 'trader_domain.brain_grounding.GroundingContractError'>"
+      },
+      "genuine_positive_prerequisite": "setup() makes a real valid B1 frame/canonical context; ordinary completed_error is injected ONLY after decode/check succeeds and successful finish. The separately selected original roundtrip test in NEW65 and this unchanged baseline must PASS.",
+      "guard_interactions_and_limits": "Choose completed, not begin or finish: begin has no answer and failed finish explicitly resets answer=None, so those are expected survivors for this one edit. No claim that all ordinary refusal fences were killed; no later events/counts credit after the first missing-refusal failure.",
+      "later_assertions_credit": false,
+      "kill_or_survival_observed": null,
+      "case_metadata_sha256": "70376469b73126f7388d0afa5c1ea6317d507f11c42bf2a8d1cd027d1d81e7ba",
+      "raises_source_contract": {
+        "path": "tests/unit/brain/test_output_check_owner.py",
+        "sha256": "598a5abf776ef842b316208b296db0f643b5bb800b455e36a5274c42dad45203",
+        "line": 207,
+        "helper": "refused",
+        "selected_test_AST_sha256": "9f135499ffa5ba65ed778d99c9603f1903971630eb1feee77f84c5ed18701a0a",
+        "helper_AST_sha256": "3fd609fe82437ea441497c3408633301cd88597ab4dc5ff46079ac4dfb7d82b9",
+        "with_AST_sha256": "9e86b0af4f379c3ffd7475d0ef94b02aa67c313855ca6c985b1a805b834ebcc0",
+        "exception_import_AST_sha256": "4356984ae2577b2681b38295ec97e5bb2aa0c14b1510d095d18564188ee58066",
+        "pytest_import_AST_sha256": "5b0cada2ee49e50a23c7412b8405b73a93a75ffcfb86de4bfb3a09a7e0d5d5e7",
+        "statement": "with pytest.raises(GroundingContractError) as caught:",
+        "native_exact_message": "Failed: DID NOT RAISE GroundingContractError"
+      }
+    },
+    {
+      "id": "BC06",
+      "nodeid": "tests/unit/brain/test_output_check_owner.py::test_active_control_identity_survives_cleanup_and_no_checked_facts_are_released[exchange-SystemExit]",
+      "source_relative": "mutants/BC06/source",
+      "pins_relative": "mutants/BC06/source-pins.json",
+      "pins_sha256": "5eba436664737c06e66532ed27f0aecb45a7820dc3224b287a25df973f0815f1",
+      "changed_path": "src/trader/agent/brain/check.py",
+      "old_sha256": "ea5df39e27ccf29165425973e630ebf0e76a987a9996c0d82069efe0395ba7bd",
+      "new_sha256": "f21294fa98b2e2d3458b4600ff4ae3c70ff36c8610dd0f3289d3b6271d2e4272",
+      "original_node_AST_sha256": "e9fd549336688891a6a31d9b73c7169b44c72b519d2bd4f3d6e326c5a8969db3",
+      "original_function_AST_sha256": "f688aec912a10964320845f2975ae14949d9d1c032a0f06810986e00f8d50a18",
+      "selected_test_AST_sha256": "ed8ec8c72aa23214072a3d64481d986c7ab64664dc39a65e429bdc6fb4816809",
+      "AST_path": [
+        [
+          "body",
+          20
+        ],
+        [
+          "body",
+          2
+        ],
+        [
+          "body",
+          2
+        ],
+        [
+          "test",
+          null
+        ]
+      ],
+      "exact_one_edit_AST_proof": true,
+      "whole_module_inverse_AST_exact": true,
+      "inverse_bytes_exact": true,
+      "other29_raw_exact_including_all_tests_config_conftest": true,
+      "baseline_selected_actual_PASS": true,
+      "expected_first_oracle": "assert caught.value is original",
+      "first_oracle_rules": {
+        "source_location_fragment": "test_output_check_owner.py:485:",
+        "statement_fragment": "assert caught.value is original",
+        "class_fragment": "AssertionError"
+      },
+      "genuine_positive_prerequisite": "Actual good plan/frame setup reaches exchange. The original SystemExit(CANARY) is active; cancel raises a different SystemExit('secondary cancel') and finish raises KeyboardInterrupt. Unchanged baseline catches exactly the original object while both owned cleanup actions are attempted.",
+      "guard_interactions_and_limits": "No body control or no cleanup control would be equivalent/surviving for this edit and is not selected. Choosing the same class isolates identity rather than counting an unexpected exception type/runner termination as a kill. No later traceback/cleanup-count credit after identity failure.",
+      "later_assertions_credit": false,
+      "kill_or_survival_observed": null,
+      "case_metadata_sha256": "201710a42d47f670b47d70fca8b843ba9c5fed802846e5c06a5c322d43dc16d3",
+      "assertion_source_contract": {
+        "path": "tests/unit/brain/test_output_check_owner.py",
+        "sha256": "598a5abf776ef842b316208b296db0f643b5bb800b455e36a5274c42dad45203",
+        "line": 485,
+        "assert_AST_sha256": "9a814fa1659f8c727e223e1161f49d72db2a704fcd94fe169ca632d2bc258d2c",
+        "statement": "assert caught.value is original"
+      }
+    }
+  ],
+  "immutable_basis": {
+    "finite-causal6-preparation-root-grant-v1.json": "1408c34d5ce3abdd1f313a1fd12a9ce6e476bee897a806380d9bffa62b37e1a5",
+    "finite-causal-plan-independent-r11-v1.json": "e254ffe0a5f743dd14c8307fd48b4b5614967c40cac6c244f61d126ec208bfe8",
+    "source-static-preparation-packet-linux-01a16039-v1.json": "4a7cdd8e08b859bfda4a69b0accb3ee1945fd475de31d4b15beaf1c4f098800f",
+    "source-pins-final-v1.json": "acd52ac96c6222f1a7900f6ad7d5b29b22456f84129cc6e1812eb846a8d615c3",
+    "runtime-input-pins-v1.json": "a17ffcfb23ed319af195a1d9f62c8e3622e552b5d5a977df4c580dce6337cade",
+    "runtime-first-RED-completed-packet-linux-01a16039-v1.json": "29283db950a9cbe05ef5d8f55ebf42285919b7e63da4332b4ab1a24e1decec43",
+    "runtime-first-RED-completed-root-review-v1.json": "d38c4287b4faa2ed5540f5aa65764b57f46614ff3b1b333c6efd638ecd6fbc7a",
+    "runtime-first-RED-independent-execution-peer-r11-v1.json": "c15bf02096128e7a3c1b6c50b3cf2a9d9a7317f2178f940a2df8c88ab1ac952f",
+    "fresh-runtime/epoch-1792657970823371700/amd64-A/proof.json": "cae2c842db1ebb88da2bfbd18f35e1d3c10e90dab3413c6c8adeee451f9d7d93",
+    "fresh-runtime/epoch-1792657970823371700/amd64-A/stdout.txt": "1efb6b2065ceb4f987880c02ca68f290a9043423327301b6ac1dc456c00f620e",
+    "fresh-runtime/epoch-1792657970823371700/amd64-A/report.xml": "9b3a23f2cf9e23352a92e497ca543c3a2c2f20b239cef0822244f9250209fd22",
+    "prepare_finite_causal6_snapshots_r11_v1.py": "2d2796f0d0b636489f0b24621a2e088ecf8a5924dc7e7886f49a478dfde4dc8d",
+    "finite-causal6-v1/runtime/epoch-1792662809654163700/terminal.json": "07bd6170755401577819834e974efabd46c788c09aefa99e1ce8929239cdd6d2",
+    "finite-causal6-v1/runtime/epoch-1792662809654163700/root-release.json": "c5c9dd9e40d82dac51da3ac35c55288b72d6184ffd2e26d64a5d10f0c9b6d0ce",
+    "finite-causal6-v1/runtime/epoch-1792662809654163700/host_runner.py": "765e86729d74c86ea39a66318a87aeb04d2cfcf0d2afbf32e2990fcbff173088",
+    "finite-causal6-v1/runtime/epoch-1792662809654163700/BC01/receipt.json": "9b125f11825e3d126c18b3eba686d281a46c29fb794782acd14c0da3a0593179",
+    "finite-causal6-v1/runtime/epoch-1792662809654163700/BC01/proof.json": "2d83c6c71948e6c7495b4f94fee74557ac0b8ff40043cc2d9fdc67bc2f63eddc",
+    "finite-causal6-v1/runtime/epoch-1792662809654163700/BC01/stdout.txt": "2a90d2f601d40102a018aacb4890847be11c605200e451f8e9e653000c2a0755",
+    "finite-causal6-v1/runtime/epoch-1792662809654163700/BC01/stderr.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "finite-causal6-v1/runtime/epoch-1792662809654163700/BC01/junit.xml": "2c9cab6b1410fe962b8137436e5a39dec88de8571338ad723ed4b30b2da13018",
+    "finite-causal6-v1/runtime/epoch-1792662809654163700/BC01/owned-container-cleanup.json": "00ed25753b890e61fbe19bfed855d7a2c155e39db4e841c20e1c7034c5ff4b69",
+    "finite-causal6-v1/runtime/epoch-1792662809654163700/BC01/owned-query-stdout.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "finite-causal6-v1/runtime/epoch-1792662809654163700/BC01/owned-query-stderr.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "finite-causal6-v1/runtime/epoch-1792662809654163700/BC01/start.json": "52036914ac31a4a7838ab260ab640eb5e0f069e6279347e335b0bc1f07669fbb",
+    "finite-causal6-v1/first-runtime-RED-completed-root-review-v1.json": "54840d7b95f85f0c8c563d0d7c9d9858febbb2c78de69de5e99509dc5b558159",
+    "finite-causal6-v1/completed-execution-independent-peer-linux-01a16039-v1.json": "829a425cb3a1df8b031a696ddf41fca1d661332f27aebc4ef5210108c603880c",
+    "finite-causal6-v1/completed-execution-metadata-diagnosis-independent-peer-linux-01a16039-v1.json": "448ea09a169ea384196529967da5e263d8507b1d48f23e38f8db487b69113151",
+    "finite-causal6-v1/BC01-first-oracle-diagnosis-worker-v1.json": "0491f85ec23427fb3b4bd0ac1dac3a05b0f02ed04e8049de597c3728cd782394",
+    "finite-causal6-v1/evidence-pins-v1.json": "2287a95bd3267c9e69eadbec37cf0bb1c70a62585ffac22f6bb48619f0db22c7",
+    "finite-causal6-v1/preparation-packet-v1.json": "71be71105c319454ebb18e3c66e258106d49deb5c307d3189c1da176fec3c10d",
+    "finite-causal6-v1/continuation-runtime-v2/epoch-1792663879690590200/terminal.json": "d302aa4a48af7a8e54f3e7c8666c347c51a8abac538ca3e8f178b9de11a27d0e",
+    "finite-causal6-v1/continuation-runtime-v2/epoch-1792663879690590200/root-release.json": "b75d51e9f53164a95518a148af6c8ce5f0059e99cd0b3166893b780ebe90d98a",
+    "finite-causal6-v1/continuation-runtime-v2/epoch-1792663879690590200/host_runner.py": "103ed0298e0bd9caa8d5fa2c2860cb4e96582a01e831b8003ac8143484437ade",
+    "finite-causal6-v1/continuation-runtime-v2/epoch-1792663879690590200/BC02/receipt.json": "59715bd8da391ab3a70e98c4c4775767f4ae7d0e0304b0992fefd17624dc8fb0",
+    "finite-causal6-v1/continuation-runtime-v2/epoch-1792663879690590200/BC02/proof.json": "91394ccc99aa8fe96e1e1459524e74fc87aef9b56c79acd644bc041f6b45af42",
+    "finite-causal6-v1/continuation-runtime-v2/epoch-1792663879690590200/BC02/stdout.txt": "8856e06773e6afd7c5255df9acc8e13700e8d4ced8ff5ac65ac44e4c4709690a",
+    "finite-causal6-v1/continuation-runtime-v2/epoch-1792663879690590200/BC02/stderr.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "finite-causal6-v1/continuation-runtime-v2/epoch-1792663879690590200/BC02/junit.xml": "3625530fb5340adf70ca928adf8b08199f7c7b4f3cc9933686cc19c30b1859d2",
+    "finite-causal6-v1/continuation-runtime-v2/epoch-1792663879690590200/BC02/owned-container-cleanup.json": "1a7f6c40f6ce8d7dbfdf9253c2b11b5631f3f93e63683851c2eb2f4cfa4194b0",
+    "finite-causal6-v1/continuation-runtime-v2/epoch-1792663879690590200/BC02/owned-query-stdout.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "finite-causal6-v1/continuation-runtime-v2/epoch-1792663879690590200/BC02/owned-query-stderr.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "finite-causal6-v1/continuation-runtime-v2/epoch-1792663879690590200/BC02/start.json": "7d49fb7e57916ae2a44c0fb3875fd677ba0daad90f1f9f68c2c4ee28930cac18",
+    "finite-causal6-v1/continuation-v2/first-runtime-RED-completed-root-review-v2.json": "20102c34c84318836c039fe7279a8758359990e085cced7ce6e8f6512bee8de5",
+    "finite-causal6-v1/continuation-v2/completed-execution-independent-peer-linux-01a16039-v2.json": "e441f61b475378b95fdf21443e6f9b40cee691aa6b82a8ef6fbf8c9fb2c96713",
+    "finite-causal6-v1/continuation-v2/completed-execution-BC02-metadata-diagnosis-independent-peer-linux-01a16039-v2.json": "df469a34b4105f236673303f85f65e57134b558f1ddf0be05a9619e694aa59f2",
+    "finite-causal6-v1/BC02-first-oracle-diagnosis-worker-v2.json": "ce4a0bde9cc1756a5bd744303c3b9c65b7140e1a708959204be5f2560dabfd13",
+    "finite-causal6-v1/continuation-v2/preparation-packet-v2.json": "358cba7551abcee67d9baca8e3508d373b1c82362c1d2b7b47f31027e64073bd",
+    "finite-causal6-v1/continuation-v2/evidence-pins-v2.json": "65f69aa03fa8ee476f9f1fb61886fcaf49fb0145c51168fcff7dab6af181e6f4"
+  },
+  "baseline": "Observed original65 RED63PASS2FAIL/195reports; actual selected6 IDs and genuine positive roundtrip2 are among63PASS. No65GREEN, no repeated baseline.",
+  "first_oracle_policy": "Only four unstarted BC03..BC06. Strict assertion matcher BC03/BC06 is unchanged. BC04/BC05 retain their old required fully-qualified spelling as historical metadata, and a new exact native raises matcher requires original test SHA, selected-test/helper/With/import AST anchors, final actual refused frame207/header and matching XML text with exact native Failed: DID NOT RAISE GroundingContractError message. Existing selected1/three phases/vv/XML/security/zero-survivor/stop guards remain. Old BC01 and BC02 official0 stay unchanged; no rerun, credit transfer or baseline.",
+  "security": "Original locked3.14.8/defaultHOME/UIDGID1000/networknone/rootRO/sourceRO/controlRO/capsnone/noNewPrivs/tmpfs512MiB/memory512MiB/isolatedutf8off/fulloriginalconftest+pyproject/hypothesisgate",
+  "future_release_required": {
+    "status": "ROOT_RELEASE_B8_FINITE_CAUSAL4_CONTINUATION_AMD_A",
+    "fields": [
+      "host_sha256",
+      "inner_sha256",
+      "plan_sha256",
+      "preparation_packet_sha256",
+      "root_review_path",
+      "root_review_sha256",
+      "actual_guard_path",
+      "actual_guard_sha256"
+    ],
+    "actual_guard_schema": "b8-owner.actual-guard.v1",
+    "fresh_guard_pinned_now": false,
+    "runtime_grant": false
+  },
+  "limits": [
+    "No original65/52/139/87 suite or baseline rerun",
+    "No B8v2 source/test or actual files changed",
+    "No invented later-assertion credit, financial/nativeClock/READY/STRONG/phase authority",
+    "Root review and separate release mandatory before any container/test runtime"
+  ],
+  "prior_BC01": {
+    "terminal_path": "runtime/epoch-1792662809654163700/terminal.json",
+    "terminal_sha256": "07bd6170755401577819834e974efabd46c788c09aefa99e1ce8929239cdd6d2",
+    "recorded_classification": "UNEXPECTED_CALL_FAILURE_ZERO_KILL_STOP",
+    "recorded_credited_kills": 0,
+    "observed_statement": "test_prompt_binding.py:154 text-pair inequality",
+    "no_automatic_kill_transfer": true,
+    "BC01_or_baseline_rerun": false,
+    "completed_root_and_different_peer_pins": {
+      "first-runtime-RED-completed-root-review-v1.json": "54840d7b95f85f0c8c563d0d7c9d9858febbb2c78de69de5e99509dc5b558159",
+      "completed-execution-independent-peer-linux-01a16039-v1.json": "829a425cb3a1df8b031a696ddf41fca1d661332f27aebc4ef5210108c603880c",
+      "completed-execution-metadata-diagnosis-independent-peer-linux-01a16039-v1.json": "448ea09a169ea384196529967da5e263d8507b1d48f23e38f8db487b69113151",
+      "BC01-first-oracle-diagnosis-worker-v1.json": "0491f85ec23427fb3b4bd0ac1dac3a05b0f02ed04e8049de597c3728cd782394"
+    }
+  },
+  "prior_BC02": {
+    "terminal_path": "continuation-runtime-v2/epoch-1792663879690590200/terminal.json",
+    "terminal_sha256": "d302aa4a48af7a8e54f3e7c8666c347c51a8abac538ca3e8f178b9de11a27d0e",
+    "recorded_classification": "UNEXPECTED_CALL_FAILURE_ZERO_KILL_STOP",
+    "recorded_credited_kills": 0,
+    "observed_statement": "frozen refused helper pytest.raises at test_output_check_owner.py:207",
+    "no_automatic_kill_transfer": true,
+    "BC01_BC02_or_baseline_rerun": false,
+    "completed_root_and_different_peer_pins": {
+      "continuation-v2/first-runtime-RED-completed-root-review-v2.json": "20102c34c84318836c039fe7279a8758359990e085cced7ce6e8f6512bee8de5",
+      "continuation-v2/completed-execution-independent-peer-linux-01a16039-v2.json": "e441f61b475378b95fdf21443e6f9b40cee691aa6b82a8ef6fbf8c9fb2c96713",
+      "continuation-v2/completed-execution-BC02-metadata-diagnosis-independent-peer-linux-01a16039-v2.json": "df469a34b4105f236673303f85f65e57134b558f1ddf0be05a9619e694aa59f2",
+      "BC02-first-oracle-diagnosis-worker-v2.json": "ce4a0bde9cc1756a5bd744303c3b9c65b7140e1a708959204be5f2560dabfd13",
+      "continuation-v2/preparation-packet-v2.json": "358cba7551abcee67d9baca8e3508d373b1c82362c1d2b7b47f31027e64073bd",
+      "continuation-v2/evidence-pins-v2.json": "65f69aa03fa8ee476f9f1fb61886fcaf49fb0145c51168fcff7dab6af181e6f4"
+    }
+  }
+}

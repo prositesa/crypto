@@ -1,0 +1,174 @@
+--- immutable-five-continuation-v2-plan
++++ four-unstarted-continuation-v3-plan
+@@ -1,5 +1,5 @@
+ {
+-  "status": "PREPARED_ONLY_FIVE_UNSTARTED_CONTINUATION_CASES_NO_BC01_OR_BASELINE_RERUN",
++  "status": "PREPARED_ONLY_FOUR_UNSTARTED_CONTINUATION_CASES_NO_BC01_BC02_OR_BASELINE_RERUN",
+   "architecture": "amd64",
+   "leg": "A",
+   "hard_timeout_seconds": 300,
+@@ -9,62 +9,6 @@
+   "image": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+   "source_input_count_each": 30,
+   "cases": [
+-    {
+-      "id": "BC02",
+-      "nodeid": "tests/unit/brain/test_output_check_owner.py::test_distinct_id_reentry_cannot_overlap_pending_but_next_ordinary_call_is_allowed[begin]",
+-      "source_relative": "mutants/BC02/source",
+-      "pins_relative": "mutants/BC02/source-pins.json",
+-      "pins_sha256": "b9841dc89a4a374d2cc99f2782ac07bc79059d5564388012440231f325fb32d0",
+-      "changed_path": "src/trader/agent/brain/check.py",
+-      "old_sha256": "ea5df39e27ccf29165425973e630ebf0e76a987a9996c0d82069efe0395ba7bd",
+-      "new_sha256": "570833c0c313e60d2b7913945e80fda55af67a2ef262fa09a7ad7a1f9fa797ce",
+-      "original_node_AST_sha256": "d6832920bd093560555ff3c9ac0b2ce71981a098e2700be280d53858b7dd188e",
+-      "original_function_AST_sha256": "e0ce17ec517261a402be3957daf2351e985455e79a7027529bc4f5eb0a0c3f22",
+-      "selected_test_AST_sha256": "01fb9567b9fd218a49b9d88f3e520682b456e101995481ebaa9f842d07e2b5f2",
+-      "AST_path": [
+-        [
+-          "body",
+-          24
+-        ],
+-        [
+-          "body",
+-          3
+-        ],
+-        [
+-          "body",
+-          3
+-        ],
+-        [
+-          "body",
+-          0
+-        ],
+-        [
+-          "body",
+-          0
+-        ],
+-        [
+-          "test",
+-          null
+-        ]
+-      ],
+-      "exact_one_edit_AST_proof": true,
+-      "whole_module_inverse_AST_exact": true,
+-      "inverse_bytes_exact": true,
+-      "other29_raw_exact_including_all_tests_config_conftest": true,
+-      "baseline_selected_actual_PASS": true,
+-      "expected_first_oracle": "The nested refused(...) helper's pytest.raises(GroundingContractError) reports DID NOT RAISE when the distinct-ID call incorrectly runs to a real checked result.",
+-      "first_oracle_rules": {
+-        "class_fragment": "Failed: DID NOT RAISE",
+-        "source_location_fragment": "test_output_check_owner.py:207: in refused",
+-        "statement_fragment": "with pytest.raises(GroundingContractError) as caught:",
+-        "required_message_fragment": "DID NOT RAISE <class 'trader_domain.brain_grounding.GroundingContractError'>"
+-      },
+-      "genuine_positive_prerequisite": "Two actual prepare_call_plan calls bind distinct original request IDs and genuine original B1/B2-valid Forecast responses. Original baseline proves the first outer call and the second later ordinary call both return Parsed; nested second call alone is refused before any of its port events.",
+-      "guard_interactions_and_limits": "Same-ID reuse is still rejected by seen and would be an expected survivor, so the selected test uses a genuinely DIFFERENT ID. No credit for later second_link.sent/events assertions if pytest.raises fails first. No cross-thread or durable replay claim.",
+-      "later_assertions_credit": false,
+-      "kill_or_survival_observed": null,
+-      "case_metadata_sha256": "cbb72d231b1f8079ab6fbe485f5faa360012925f665b174e7265bdaf28eab967"
+-    },
+     {
+       "id": "BC03",
+       "nodeid": "tests/unit/brain/test_output_check_owner.py::test_begin_time_is_subtracted_again_at_handoff_without_renewing_budget",
+@@ -169,7 +113,20 @@
+       "guard_interactions_and_limits": "Do not choose received_utc_ns201: independent canonical CHRONOLOGY guard would reject and be a survivor/preemption rather than a local-deadline kill. No later cancel counts/journal assertions credit once pytest.raises fails. This does not prove physical latency ownership.",
+       "later_assertions_credit": false,
+       "kill_or_survival_observed": null,
+-      "case_metadata_sha256": "3e29493c39b4dcaaeca625a20e103f1f60208b2c7c7bd149bcfcb2bc1f38ac79"
++      "case_metadata_sha256": "3e29493c39b4dcaaeca625a20e103f1f60208b2c7c7bd149bcfcb2bc1f38ac79",
++      "raises_source_contract": {
++        "path": "tests/unit/brain/test_output_check_owner.py",
++        "sha256": "598a5abf776ef842b316208b296db0f643b5bb800b455e36a5274c42dad45203",
++        "line": 207,
++        "helper": "refused",
++        "selected_test_AST_sha256": "559e041295887b16fa1085df75dd8e8a8ada21b0eff2d340282f855744fb73c5",
++        "helper_AST_sha256": "3fd609fe82437ea441497c3408633301cd88597ab4dc5ff46079ac4dfb7d82b9",
++        "with_AST_sha256": "9e86b0af4f379c3ffd7475d0ef94b02aa67c313855ca6c985b1a805b834ebcc0",
++        "exception_import_AST_sha256": "4356984ae2577b2681b38295ec97e5bb2aa0c14b1510d095d18564188ee58066",
++        "pytest_import_AST_sha256": "5b0cada2ee49e50a23c7412b8405b73a93a75ffcfb86de4bfb3a09a7e0d5d5e7",
++        "statement": "with pytest.raises(GroundingContractError) as caught:",
++        "native_exact_message": "Failed: DID NOT RAISE GroundingContractError"
++      }
+     },
+     {
+       "id": "BC05",
+@@ -217,7 +174,20 @@
+       "guard_interactions_and_limits": "Choose completed, not begin or finish: begin has no answer and failed finish explicitly resets answer=None, so those are expected survivors for this one edit. No claim that all ordinary refusal fences were killed; no later events/counts credit after the first missing-refusal failure.",
+       "later_assertions_credit": false,
+       "kill_or_survival_observed": null,
+-      "case_metadata_sha256": "70376469b73126f7388d0afa5c1ea6317d507f11c42bf2a8d1cd027d1d81e7ba"
++      "case_metadata_sha256": "70376469b73126f7388d0afa5c1ea6317d507f11c42bf2a8d1cd027d1d81e7ba",
++      "raises_source_contract": {
++        "path": "tests/unit/brain/test_output_check_owner.py",
++        "sha256": "598a5abf776ef842b316208b296db0f643b5bb800b455e36a5274c42dad45203",
++        "line": 207,
++        "helper": "refused",
++        "selected_test_AST_sha256": "9f135499ffa5ba65ed778d99c9603f1903971630eb1feee77f84c5ed18701a0a",
++        "helper_AST_sha256": "3fd609fe82437ea441497c3408633301cd88597ab4dc5ff46079ac4dfb7d82b9",
++        "with_AST_sha256": "9e86b0af4f379c3ffd7475d0ef94b02aa67c313855ca6c985b1a805b834ebcc0",
++        "exception_import_AST_sha256": "4356984ae2577b2681b38295ec97e5bb2aa0c14b1510d095d18564188ee58066",
++        "pytest_import_AST_sha256": "5b0cada2ee49e50a23c7412b8405b73a93a75ffcfb86de4bfb3a09a7e0d5d5e7",
++        "statement": "with pytest.raises(GroundingContractError) as caught:",
++        "native_exact_message": "Failed: DID NOT RAISE GroundingContractError"
++      }
+     },
+     {
+       "id": "BC06",
+@@ -304,13 +274,31 @@
+     "finite-causal6-v1/completed-execution-metadata-diagnosis-independent-peer-linux-01a16039-v1.json": "448ea09a169ea384196529967da5e263d8507b1d48f23e38f8db487b69113151",
+     "finite-causal6-v1/BC01-first-oracle-diagnosis-worker-v1.json": "0491f85ec23427fb3b4bd0ac1dac3a05b0f02ed04e8049de597c3728cd782394",
+     "finite-causal6-v1/evidence-pins-v1.json": "2287a95bd3267c9e69eadbec37cf0bb1c70a62585ffac22f6bb48619f0db22c7",
+-    "finite-causal6-v1/preparation-packet-v1.json": "71be71105c319454ebb18e3c66e258106d49deb5c307d3189c1da176fec3c10d"
++    "finite-causal6-v1/preparation-packet-v1.json": "71be71105c319454ebb18e3c66e258106d49deb5c307d3189c1da176fec3c10d",
++    "finite-causal6-v1/continuation-runtime-v2/epoch-1792663879690590200/terminal.json": "d302aa4a48af7a8e54f3e7c8666c347c51a8abac538ca3e8f178b9de11a27d0e",
++    "finite-causal6-v1/continuation-runtime-v2/epoch-1792663879690590200/root-release.json": "b75d51e9f53164a95518a148af6c8ce5f0059e99cd0b3166893b780ebe90d98a",
++    "finite-causal6-v1/continuation-runtime-v2/epoch-1792663879690590200/host_runner.py": "103ed0298e0bd9caa8d5fa2c2860cb4e96582a01e831b8003ac8143484437ade",
++    "finite-causal6-v1/continuation-runtime-v2/epoch-1792663879690590200/BC02/receipt.json": "59715bd8da391ab3a70e98c4c4775767f4ae7d0e0304b0992fefd17624dc8fb0",
++    "finite-causal6-v1/continuation-runtime-v2/epoch-1792663879690590200/BC02/proof.json": "91394ccc99aa8fe96e1e1459524e74fc87aef9b56c79acd644bc041f6b45af42",
++    "finite-causal6-v1/continuation-runtime-v2/epoch-1792663879690590200/BC02/stdout.txt": "8856e06773e6afd7c5255df9acc8e13700e8d4ced8ff5ac65ac44e4c4709690a",
++    "finite-causal6-v1/continuation-runtime-v2/epoch-1792663879690590200/BC02/stderr.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
++    "finite-causal6-v1/continuation-runtime-v2/epoch-1792663879690590200/BC02/junit.xml": "3625530fb5340adf70ca928adf8b08199f7c7b4f3cc9933686cc19c30b1859d2",
++    "finite-causal6-v1/continuation-runtime-v2/epoch-1792663879690590200/BC02/owned-container-cleanup.json": "1a7f6c40f6ce8d7dbfdf9253c2b11b5631f3f93e63683851c2eb2f4cfa4194b0",
++    "finite-causal6-v1/continuation-runtime-v2/epoch-1792663879690590200/BC02/owned-query-stdout.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
++    "finite-causal6-v1/continuation-runtime-v2/epoch-1792663879690590200/BC02/owned-query-stderr.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
++    "finite-causal6-v1/continuation-runtime-v2/epoch-1792663879690590200/BC02/start.json": "7d49fb7e57916ae2a44c0fb3875fd677ba0daad90f1f9f68c2c4ee28930cac18",
++    "finite-causal6-v1/continuation-v2/first-runtime-RED-completed-root-review-v2.json": "20102c34c84318836c039fe7279a8758359990e085cced7ce6e8f6512bee8de5",
++    "finite-causal6-v1/continuation-v2/completed-execution-independent-peer-linux-01a16039-v2.json": "e441f61b475378b95fdf21443e6f9b40cee691aa6b82a8ef6fbf8c9fb2c96713",
++    "finite-causal6-v1/continuation-v2/completed-execution-BC02-metadata-diagnosis-independent-peer-linux-01a16039-v2.json": "df469a34b4105f236673303f85f65e57134b558f1ddf0be05a9619e694aa59f2",
++    "finite-causal6-v1/BC02-first-oracle-diagnosis-worker-v2.json": "ce4a0bde9cc1756a5bd744303c3b9c65b7140e1a708959204be5f2560dabfd13",
++    "finite-causal6-v1/continuation-v2/preparation-packet-v2.json": "358cba7551abcee67d9baca8e3508d373b1c82362c1d2b7b47f31027e64073bd",
++    "finite-causal6-v1/continuation-v2/evidence-pins-v2.json": "65f69aa03fa8ee476f9f1fb61886fcaf49fb0145c51168fcff7dab6af181e6f4"
+   },
+   "baseline": "Observed original65 RED63PASS2FAIL/195reports; actual selected6 IDs and genuine positive roundtrip2 are among63PASS. No65GREEN, no repeated baseline.",
+-  "first_oracle_policy": "Only BC02..BC06, one original selected actual-PASS case each. AssertionError controls BC03/BC06 require the frozen selected ast.Assert hash/line/source, last actual short-traceback frame+statement, identical XML failure text, and XML message starting 'assert '. Exit1/callFAIL/setup+teardownPASS/one vv-hook-XML ID are still mandatory. Failed:DIDNOTRAISE cases retain every original literal check. Survivor zero; unexpected/infra/source/absence failure stops. Old BC01 remains recorded0/no rerun/no transfer.",
++  "first_oracle_policy": "Only four unstarted BC03..BC06. Strict assertion matcher BC03/BC06 is unchanged. BC04/BC05 retain their old required fully-qualified spelling as historical metadata, and a new exact native raises matcher requires original test SHA, selected-test/helper/With/import AST anchors, final actual refused frame207/header and matching XML text with exact native Failed: DID NOT RAISE GroundingContractError message. Existing selected1/three phases/vv/XML/security/zero-survivor/stop guards remain. Old BC01 and BC02 official0 stay unchanged; no rerun, credit transfer or baseline.",
+   "security": "Original locked3.14.8/defaultHOME/UIDGID1000/networknone/rootRO/sourceRO/controlRO/capsnone/noNewPrivs/tmpfs512MiB/memory512MiB/isolatedutf8off/fulloriginalconftest+pyproject/hypothesisgate",
+   "future_release_required": {
+-    "status": "ROOT_RELEASE_B8_FINITE_CAUSAL5_CONTINUATION_AMD_A",
++    "status": "ROOT_RELEASE_B8_FINITE_CAUSAL4_CONTINUATION_AMD_A",
+     "fields": [
+       "host_sha256",
+       "inner_sha256",
+@@ -345,5 +333,22 @@
+       "completed-execution-metadata-diagnosis-independent-peer-linux-01a16039-v1.json": "448ea09a169ea384196529967da5e263d8507b1d48f23e38f8db487b69113151",
+       "BC01-first-oracle-diagnosis-worker-v1.json": "0491f85ec23427fb3b4bd0ac1dac3a05b0f02ed04e8049de597c3728cd782394"
+     }
++  },
++  "prior_BC02": {
++    "terminal_path": "continuation-runtime-v2/epoch-1792663879690590200/terminal.json",
++    "terminal_sha256": "d302aa4a48af7a8e54f3e7c8666c347c51a8abac538ca3e8f178b9de11a27d0e",
++    "recorded_classification": "UNEXPECTED_CALL_FAILURE_ZERO_KILL_STOP",
++    "recorded_credited_kills": 0,
++    "observed_statement": "frozen refused helper pytest.raises at test_output_check_owner.py:207",
++    "no_automatic_kill_transfer": true,
++    "BC01_BC02_or_baseline_rerun": false,
++    "completed_root_and_different_peer_pins": {
++      "continuation-v2/first-runtime-RED-completed-root-review-v2.json": "20102c34c84318836c039fe7279a8758359990e085cced7ce6e8f6512bee8de5",
++      "continuation-v2/completed-execution-independent-peer-linux-01a16039-v2.json": "e441f61b475378b95fdf21443e6f9b40cee691aa6b82a8ef6fbf8c9fb2c96713",
++      "continuation-v2/completed-execution-BC02-metadata-diagnosis-independent-peer-linux-01a16039-v2.json": "df469a34b4105f236673303f85f65e57134b558f1ddf0be05a9619e694aa59f2",
++      "BC02-first-oracle-diagnosis-worker-v2.json": "ce4a0bde9cc1756a5bd744303c3b9c65b7140e1a708959204be5f2560dabfd13",
++      "continuation-v2/preparation-packet-v2.json": "358cba7551abcee67d9baca8e3508d373b1c82362c1d2b7b47f31027e64073bd",
++      "continuation-v2/evidence-pins-v2.json": "65f69aa03fa8ee476f9f1fb61886fcaf49fb0145c51168fcff7dab6af181e6f4"
++    }
+   }
+ }

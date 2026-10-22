@@ -1,0 +1,75 @@
+{
+  "status": "FOUR_UNSTARTED_CONTINUATION_SOURCE_HARNESS_METADATA_ONLY_PREPARED_NO_RUNTIME_RELEASE",
+  "author": "worker_failure_review / SAME R11 /01a16039",
+  "host": {
+    "path": "run_causal4_continuation_host_worker_v3.py",
+    "sha256": "15e742852a21399c4a8978900a97c945bc67bfe93149786027c6cdb047df546e",
+    "bytes": 22193
+  },
+  "inner": {
+    "path": "run_causal4_continuation_inner_worker_v3.py",
+    "sha256": "629fbffe127acfeef6c638e54a55f448ab77bf0a77f4283cd509e083484ac0d4",
+    "bytes": 5710
+  },
+  "plan": {
+    "path": "runtime-continuation-plan-v3.json",
+    "sha256": "036a2c6685b302b0ef2f7a084bfb463425e5820bd90526ba91da5160c30c8c5f",
+    "bytes": 24478
+  },
+  "cases_only": [
+    "BC03",
+    "BC04",
+    "BC05",
+    "BC06"
+  ],
+  "runtime_release_status_enum_consistent_host_plan_template": "ROOT_RELEASE_B8_FINITE_CAUSAL4_CONTINUATION_AMD_A",
+  "original203_and_v2new40_raw_unchanged": true,
+  "original_6_snapshots_tests_config_sources_and_old2_raw_epochs_untouched": true,
+  "prior_BC02_completed_root_and_different_peer_bound": {
+    "continuation-v2/first-runtime-RED-completed-root-review-v2.json": "20102c34c84318836c039fe7279a8758359990e085cced7ce6e8f6512bee8de5",
+    "continuation-v2/completed-execution-independent-peer-linux-01a16039-v2.json": "e441f61b475378b95fdf21443e6f9b40cee691aa6b82a8ef6fbf8c9fb2c96713",
+    "continuation-v2/completed-execution-BC02-metadata-diagnosis-independent-peer-linux-01a16039-v2.json": "df469a34b4105f236673303f85f65e57134b558f1ddf0be05a9619e694aa59f2",
+    "BC02-first-oracle-diagnosis-worker-v2.json": "ce4a0bde9cc1756a5bd744303c3b9c65b7140e1a708959204be5f2560dabfd13",
+    "continuation-v2/preparation-packet-v2.json": "358cba7551abcee67d9baca8e3508d373b1c82362c1d2b7b47f31027e64073bd",
+    "continuation-v2/evidence-pins-v2.json": "65f69aa03fa8ee476f9f1fb61886fcaf49fb0145c51168fcff7dab6af181e6f4"
+  },
+  "prior_raw_manifest": {
+    "path": "continuation-v3/prior-BC02-immutable-pins-v3.json",
+    "sha256": "fb11936c76f359cab5c3dd18abcccc026d9668395b8ce48d3576d97a1ab8104a",
+    "bytes": 2515
+  },
+  "official_BC01_and_BC02_zero_unchanged_no_rerun_or_transfer": true,
+  "new_raises_contract": {
+    "path": "continuation-v3/declared-raises-source-contracts-v3.json",
+    "sha256": "6123b927803e158362f120dfac896cb758ccb34f7bade7da239d0529a753c8e7",
+    "bytes": 1695
+  },
+  "raises_matcher_scope": "Only BC04/BC05. Frozen original selected file, selected test, helper/With207/whole exception import and pytest import AST anchors; final actual helper frame+following exact header; XML failure text identical to hook and exact native message+terminal error line. Old fully-qualified message spelling stays historical in unchanged original case rules.",
+  "strict_assert_matcher_BC03_BC06_whole_AST_and_locations_unchanged": true,
+  "whole_host_inverse": {
+    "path": "continuation-v3/host-whole-inverse-proof-v3.json",
+    "sha256": "d606479cea649ea9119cac36164e268e542cec34f45ee5c9f019c02d6ff9e951",
+    "bytes": 8485
+  },
+  "functional_or_classifier_executions_product_imports_collection": 0,
+  "attempts_forecast": "Four sequential fresh AMD-A selected1 jobs only if separately released; original300/kill30/query30/MAXONE/security/phases/vv/XML/raw retention/stop unexpected and zero survivor/later-assertion credit unchanged.",
+  "future_template": {
+    "path": "continuation-v3/runtime-release-template-v3.json",
+    "sha256": "eecc2b7c32bc8bcb3d2b097e0d89d2a6f848554144fab9f32b17db78e96a6680",
+    "bytes": 1006
+  },
+  "limits": [
+    "No BC01, BC02 or baseline rerun; no official-zero reclassification or donated old kill. This packet observes no new kill or survivor.",
+    "Frozen source/traceback classifier metadata is specific to these finite trusted tests, not general exception or arbitrary Python provenance authority.",
+    "Existing B8_CAUSAL6_RESULT inner marker is compatibility text from immutable inner629f, not a six-case execution claim.",
+    "No source/fixture/algorithm/test/config/policy/actual/HF/SAME2/Git/sync/router/model/network changes or current guard/HEAD assumptions.",
+    "Root and different source/harness peer must review final packet; a separate exact root release must supply the final packet digest and appropriate fresh guard. Root schedules MAXONE; no execution is authorized here."
+  ],
+  "evidence_manifest": {
+    "path": "continuation-v3/evidence-pins-v3.json",
+    "sha256": "b2efa58c31415dbc03d8e4a375366b2e30ee23db038b7d1fe4255a4b4991b163",
+    "bytes": 1605
+  },
+  "evidence_count": 10,
+  "observed_new_kills_or_survivors": null
+}

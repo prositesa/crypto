@@ -1,0 +1,37 @@
+[
+  {
+    "cell": null,
+    "code": "F841",
+    "end_location": {
+      "column": 19,
+      "row": 549
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\risk\\market_source.py",
+    "fix": {
+      "applicability": "unsafe",
+      "edits": [
+        {
+          "content": "",
+          "end_location": {
+            "column": 1,
+            "row": 550
+          },
+          "location": {
+            "column": 1,
+            "row": 549
+          }
+        }
+      ],
+      "message": "Remove assignment to unused variable `operations`"
+    },
+    "location": {
+      "column": 9,
+      "row": 549
+    },
+    "message": "Local variable `operations` is assigned to but never used",
+    "name": "unused-variable",
+    "noqa_row": 549,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/unused-variable"
+  }
+]

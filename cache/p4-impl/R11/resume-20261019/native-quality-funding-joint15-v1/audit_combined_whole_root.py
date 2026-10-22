@@ -48,7 +48,12 @@ for name in ['tools','pytest-A','pytest-B']:
     assert rept['steps']['install']['exit']==0
 stdout_reports=[json.loads(line[len(marker):]) for line in stdout.splitlines() if line.startswith(marker)]
 canon=lambda obj:json.dumps(obj,sort_keys=True,separators=(',',':'))
-assert collections.Counter(map(canon,stdout_reports))==collections.Counter(map(canon,raw_reports.values()))
+# The ordinary host CLI prints progress and counts, not the three inner payloads.
+assert not stdout_reports
+assert 'started tools' in stdout and 'started pytest-A' in stdout and 'started pytest-B' in stdout
+assert (summary['verdict']+' '+freeze['label']+':') in stdout
+assert summary['counts']['pytest-A'] == raw_reports['pytest-A']['steps']['pytest-A']['report']['outcomes']
+assert summary['counts']['pytest-B'] == raw_reports['pytest-B']['steps']['pytest-B']['report']['outcomes']
 prior=root/'.cache/linux-gate/R11-GUARD-BINDING/run-0002'
 assert sha(prior/'summary.json')==freeze['prior_green_summary_sha256']
 prior_summary=load(prior/'summary.json'); assert prior_summary['verdict']=='GREEN'

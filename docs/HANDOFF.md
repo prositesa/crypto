@@ -73,6 +73,28 @@ commit. History stays in git; this file says only what is true now.
 
 ## Now (2026-10-19; Codex laptop sequential continuation; earlier context preserved below)
 
+- 2026-10-22 06:40 Riyadh SAME win-naji/Codex01a16039 exact NEW5 adoption claim,
+  still the SAME R11 work: canonical EvidencePack grounding/context installation
+  proceeds independently while CACHE nativequality architecture repair is designed.
+  All FIVE currently absent, no other session owns them. Exact final paths/SHA256:
+  src/trader_domain/brain_grounding.py d1c1331361f5d56e654429ba7f266d5ff88d91fbad19227db63f900863130e2d
+  src/trader_domain/brain_context.py e2c231d866113e03e0abab1b3c6520bb2ff8cb83abd5073171145903d781d8af
+  tests/unit/brain/test_brain_grounding.py b149b7a0a39f25fdacf2814ab3cef57ab41c8cb1bddb10afaac2211d38530227
+  tests/unit/brain/test_brain_context.py 174ffdc1fb902acdfe9fafa8ea2ee68c9363c37a4785f53c0378f9c5ddf42bdb
+  tests/unit/brain/provider_dispatch_fixture.py 8fa028aa3d14f52f8e0d6819f1ea70a79216a60c5891b1e49b7edc5426d3d168
+  Root8e5e061e+peer085872a9 CLOSED preparation31/base26/151+37pins,
+  inverseAST46functions146asserts, original fixture8fa028aa in TESTS only,
+  statics3/originalHYGscope0 and fresh production import ZEROtests. Rootauditor
+  rawfilename/label metadata stops preserved; no source/test/runtime rerun.
+  No product logic change from reviewed canonical CACHE pair; only module
+  Cache-only docprefix2 removed and testdispatch import2 relocated/sorted.
+  NEXT commit+sync THIS claim before creating exact5; run full ACTUAL grounding/
+  context modules (forecast138 cases) plus original importhygiene1 through normal
+  LinuxCLI, then root+peer audit. No donation of earlier CACHE33/old138 evidence.
+  Nativequality whole0001 remains RED/new4, root5d0a+peer5b71 CLOSED. Combined
+  authoritative whole waits for architecture repair; no component/R11/69/18P/
+  B6-B8 provider/journal/READY/STRONG/model-quality/economic acceptance yet.
+
 - 2026-10-22 06:36 Riyadh SAME win-naji/Codex01a16039 ACTIVE parallel continuation.
   Nativequality WHOLE R11-NATIVE-QUALITY/run0001 TERMINAL RED/exit1 at published
   main64699be8/source971/SAME2/snapshot9720skipped. EACH A/B24241PASS,9FAIL,

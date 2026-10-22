@@ -572,7 +572,6 @@ def test_foreign_dictionary_key_is_not_hashed_or_compared_again(
     assert _native(world).last_winner is None
 
 
-
 def test_wildcard_refusal_precedes_raw_and_clock_without_burning_last_winner(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
@@ -580,7 +579,10 @@ def test_wildcard_refusal_precedes_raw_and_clock_without_burning_last_winner(
     assert world.source.produce_native_quality() is not None
     before = _native(world)
     world.source._controller._close(
-        world.source, _SourceFamily.QUALITY, ("*",), MarketControlKind.QUALITY_CLOSED,
+        world.source,
+        _SourceFamily.QUALITY,
+        ("*",),
+        MarketControlKind.QUALITY_CLOSED,
     )
     called = []
 
@@ -604,7 +606,10 @@ def test_native_controller_independently_refuses_wildcard_before_copy(
     assert world.source.produce_native_quality() is not None
     before = _native(world)
     world.source._controller._close(
-        world.source, _SourceFamily.QUALITY, ("*",), MarketControlKind.QUALITY_CLOSED,
+        world.source,
+        _SourceFamily.QUALITY,
+        ("*",),
+        MarketControlKind.QUALITY_CLOSED,
     )
     copied = []
 
@@ -625,12 +630,13 @@ def test_native_controller_independently_refuses_wildcard_before_copy(
     assert _market_blocked(owned, _SourceFamily.QUALITY, ("PASS",))
 
 
-
 @pytest.mark.parametrize("attack", ["class-current-descriptor", "instance-valid-callable"])
 def test_late_operation_replacement_never_dispatches_donor_or_publishes(
-    attack: str, monkeypatch: pytest.MonkeyPatch,
+    attack: str,
+    monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     from types import MethodType
+
     from trader_domain.market_source import _SourceOperations
 
     world = prior._world(history=False)

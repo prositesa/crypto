@@ -134,8 +134,8 @@ from trader_domain.market_source import (
     _MarketDelta,
     _MarketUpdate,
     _NativeQualityUpdate,
-    _ProducerInvocation,
     _ProducerCompletion,
+    _ProducerInvocation,
     _ProducerSlot,
     _QualityUpdate,
     _RiskListingUpdate,
@@ -1168,7 +1168,9 @@ class BinanceMarketSource:
             and candidate[1] is update
         )
 
-    def _complete_native_quality(self, invocation: _ProducerInvocation) -> MarketSourcePublishStatus:
+    def _complete_native_quality(
+        self, invocation: _ProducerInvocation
+    ) -> MarketSourcePublishStatus:
         publisher = _nq_values(self._hub_required(), MarketHub)["_publisher"]
         candidate = _nq_values(publisher, VerdictPublisher).get("_native_quality_candidate")
         if type(candidate) is not tuple or len(candidate) != _NATIVE_PAIR:
@@ -1183,8 +1185,12 @@ class BinanceMarketSource:
         completed = _NQ_CLAIM(operations, _SourceFamily.QUALITY, ("NATIVE_PASS",))
         if completed is None:
             return MarketSourcePublishStatus.STALE
-        return _NQ_CONTROLLER_PUBLISH(self._controller, self, invocation.expected_root,
-                                      _MarketDelta(completed, completed.updates))
+        return _NQ_CONTROLLER_PUBLISH(
+            self._controller,
+            self,
+            invocation.expected_root,
+            _MarketDelta(completed, completed.updates),
+        )
 
     def _native_quality_prepared(
         self,
@@ -1236,12 +1242,19 @@ class BinanceMarketSource:
             raise NativeQualityUnavailableError("native SystemClock is required")
         operations = _nq_values(publisher, VerdictPublisher)["_source_operations"]
         raw_operations = _nq_operation_data(operations)
-        if (raw_operations is None or raw_operations["_owner"] is not publisher
-                or raw_operations["_sink"] is not self):
+        if (
+            raw_operations is None
+            or raw_operations["_owner"] is not publisher
+            or raw_operations["_sink"] is not self
+        ):
             raise NativeQualityUnavailableError("native operation metadata differs")
-        invocation = _NQ_BEGIN(operations, _SourceFamily.QUALITY, ("NATIVE_PASS",),
-                               "VerdictPublisher._produce_native_quality",
-                               control=MarketControlKind.QUALITY_CLOSED)
+        invocation = _NQ_BEGIN(
+            operations,
+            _SourceFamily.QUALITY,
+            ("NATIVE_PASS",),
+            "VerdictPublisher._produce_native_quality",
+            control=MarketControlKind.QUALITY_CLOSED,
+        )
         lease = _nq_lease(self, invocation)
         if lease is None:
             raise NativeQualityUnavailableError("native operation lease unavailable")
@@ -1811,7 +1824,10 @@ _NQ_TYPES = (
     _NQKey,
     _NQLedger,
     _NQRestRow,
-    _SourceOperations, _ProducerInvocation, _ProducerSlot, _ProducerCompletion,
+    _SourceOperations,
+    _ProducerInvocation,
+    _ProducerSlot,
+    _ProducerCompletion,
 )
 _NQ_ACCESS = tuple(
     (
@@ -2136,9 +2152,12 @@ def _nq_operation_data(operations: object) -> dict[str, Any] | None:
     if type(operations) is not _SourceOperations or not _nq_operations_original():
         return None
     raw = _NQ_OPERATION_DICT.__get__(operations, _SourceOperations)
-    if (type(raw) is not dict or len(raw) != len(_NQ_OPERATION_FIELDS)
-            or any(type(key) is not str for key in raw)
-            or any(key not in raw for key in _NQ_OPERATION_FIELDS)):
+    if (
+        type(raw) is not dict
+        or len(raw) != len(_NQ_OPERATION_FIELDS)
+        or any(type(key) is not str for key in raw)
+        or any(key not in raw for key in _NQ_OPERATION_FIELDS)
+    ):
         return None
     return raw
 
@@ -2147,60 +2166,89 @@ def _nq_scope_slots(value: object) -> dict[Any, Any] | None:
     if type(value) is not dict:
         return None
     for scope in value:
-        if (type(scope) is not tuple or len(scope) != _NATIVE_PAIR
-                or type(scope[0]) is not _SourceFamily or type(scope[1]) is not tuple
-                or any(type(part) is not str for part in scope[1])):
+        if (
+            type(scope) is not tuple
+            or len(scope) != _NATIVE_PAIR
+            or type(scope[0]) is not _SourceFamily
+            or type(scope[1]) is not tuple
+            or any(type(part) is not str for part in scope[1])
+        ):
             return None
     return value
 
 
 def _nq_readers(kind: type[object]) -> dict[str, Any]:
-    return {name: descriptor.__get__ for owner, fields in _NQ_ACCESS if owner is kind
-            for name, descriptor in fields if type(descriptor) is MemberDescriptorType}
+    return {
+        name: descriptor.__get__
+        for owner, fields in _NQ_ACCESS
+        if owner is kind
+        for name, descriptor in fields
+        if type(descriptor) is MemberDescriptorType
+    }
 
 
 def _nq_writers(kind: type[object]) -> dict[str, Any]:
-    return {name: descriptor.__set__ for owner, fields in _NQ_ACCESS if owner is kind
-            for name, descriptor in fields if type(descriptor) is MemberDescriptorType}
+    return {
+        name: descriptor.__set__
+        for owner, fields in _NQ_ACCESS
+        if owner is kind
+        for name, descriptor in fields
+        if type(descriptor) is MemberDescriptorType
+    }
 
 
 def _nq_current_predicate(
-    operations: _SourceOperations, raw: dict[str, Any], slots: dict[Any, Any],
-    invocation: _ProducerInvocation, slot: _ProducerSlot, revision: int,
+    operations: _SourceOperations,
+    raw: dict[str, Any],
+    slots: dict[Any, Any],
+    invocation: _ProducerInvocation,
+    slot: _ProducerSlot,
+    revision: int,
 ) -> Callable[[], bool]:
     """No SourceOperations or live descriptor dispatch, including inside the CAS."""
     inv, cell = _nq_readers(_ProducerInvocation), _nq_readers(_ProducerSlot)
     owner, sink = raw["_owner"], raw["_sink"]
 
     def current() -> bool:
-        if (not _nq_operations_original() or len(raw) != len(_NQ_OPERATION_FIELDS)
-                or any(type(key) is not str for key in raw)
-                or any(key not in raw for key in _NQ_OPERATION_FIELDS)):
+        if (
+            not _nq_operations_original()
+            or len(raw) != len(_NQ_OPERATION_FIELDS)
+            or any(type(key) is not str for key in raw)
+            or any(key not in raw for key in _NQ_OPERATION_FIELDS)
+        ):
             return False
         active = cell["active"](slot, _ProducerSlot)
         now_revision = cell["revision"](slot, _ProducerSlot)
         return bool(
-            raw["_owner"] is owner and raw["_sink"] is sink and raw["_slots"] is slots
+            raw["_owner"] is owner
+            and raw["_sink"] is sink
+            and raw["_slots"] is slots
             and inv["operations"](invocation, _ProducerInvocation) is operations
             and inv["owner"](invocation, _ProducerInvocation) is owner
             and inv["ended"](invocation, _ProducerInvocation) is False
             and inv["aborted"](invocation, _ProducerInvocation) is False
-            and type(now_revision) is int and now_revision == revision
-            and type(active) is list and len(active) == 1 and active[0] is invocation
+            and type(now_revision) is int
+            and now_revision == revision
+            and type(active) is list
+            and len(active) == 1
+            and active[0] is invocation
         )
 
     return current
 
 
 def _nq_claimed_predicate(
-    current: Callable[[], bool], invocation: _ProducerInvocation,
-    slot: _ProducerSlot, completed: _ProducerCompletion | None,
+    current: Callable[[], bool],
+    invocation: _ProducerInvocation,
+    slot: _ProducerSlot,
+    completed: _ProducerCompletion | None,
 ) -> Callable[[], bool]:
     cell, complete = _nq_readers(_ProducerSlot), _nq_readers(_ProducerCompletion)
 
     def claimed() -> bool:
         return bool(
-            completed is not None and current()
+            completed is not None
+            and current()
             and cell["pending"](slot, _ProducerSlot) is completed
             and complete["invocation"](completed, _ProducerCompletion) is invocation
             and complete["claimed"](completed, _ProducerCompletion) is True
@@ -2213,14 +2261,19 @@ def _nq_cleanup_fields(raw: dict[str, Any], slots: dict[Any, Any]) -> bool:
     # Cleanup may ignore donated method values, but never dispatch or retain
     # them as authority. Only the original five data fields are read.
     return bool(
-        type(raw) is dict and all(type(key) is str for key in raw)
-        and all(key in raw for key in _NQ_OPERATION_FIELDS) and raw["_slots"] is slots
+        type(raw) is dict
+        and all(type(key) is str for key in raw)
+        and all(key in raw for key in _NQ_OPERATION_FIELDS)
+        and raw["_slots"] is slots
         and type(raw["_active"]) is int
     )
 
 
 def _nq_end_action(
-    raw: dict[str, Any], slots: dict[Any, Any], invocation: _ProducerInvocation, slot: _ProducerSlot,
+    raw: dict[str, Any],
+    slots: dict[Any, Any],
+    invocation: _ProducerInvocation,
+    slot: _ProducerSlot,
 ) -> Callable[[], None]:
     inv, put_inv = _nq_readers(_ProducerInvocation), _nq_writers(_ProducerInvocation)
     cell, put_cell = _nq_readers(_ProducerSlot), _nq_writers(_ProducerSlot)
@@ -2235,7 +2288,10 @@ def _nq_end_action(
                 active[:] = [item for item in active if item is not invocation]
                 raw["_active"] -= 1
             pending = cell["pending"](slot, _ProducerSlot)
-            if type(pending) is _ProducerCompletion and complete["invocation"](pending, _ProducerCompletion) is invocation:
+            if (
+                type(pending) is _ProducerCompletion
+                and complete["invocation"](pending, _ProducerCompletion) is invocation
+            ):
                 put_cell["pending"](slot, None)
         put_inv["ended"](invocation, True)
 
@@ -2243,8 +2299,11 @@ def _nq_end_action(
 
 
 def _nq_abort_action(
-    source: "BinanceMarketSource", raw: dict[str, Any], slots: dict[Any, Any],
-    invocation: _ProducerInvocation, slot: _ProducerSlot,
+    source: "BinanceMarketSource",
+    raw: dict[str, Any],
+    slots: dict[Any, Any],
+    invocation: _ProducerInvocation,
+    slot: _ProducerSlot,
 ) -> Callable[[], None]:
     inv, put_inv = _nq_readers(_ProducerInvocation), _nq_writers(_ProducerInvocation)
     cell, put_cell = _nq_readers(_ProducerSlot), _nq_writers(_ProducerSlot)
@@ -2252,21 +2311,34 @@ def _nq_abort_action(
     controller = _nq_values(source, BinanceMarketSource)["_controller"]
 
     def abort() -> None:
-        if (inv["ended"](invocation, _ProducerInvocation) is True
-                or inv["aborted"](invocation, _ProducerInvocation) is True):
+        if (
+            inv["ended"](invocation, _ProducerInvocation) is True
+            or inv["aborted"](invocation, _ProducerInvocation) is True
+        ):
             return
         put_inv["aborted"](invocation, True)
         if _nq_cleanup_fields(raw, slots):
             put_cell["closed"](slot, True)
             pending = cell["pending"](slot, _ProducerSlot)
-            if type(pending) is _ProducerCompletion and complete["invocation"](pending, _ProducerCompletion) is invocation:
+            if (
+                type(pending) is _ProducerCompletion
+                and complete["invocation"](pending, _ProducerCompletion) is invocation
+            ):
                 put_cell["pending"](slot, None)
-        _NQ_CONTROLLER_CLOSE(controller, source, _SourceFamily.QUALITY, ("NATIVE_PASS",), MarketControlKind.QUALITY_CLOSED)
+        _NQ_CONTROLLER_CLOSE(
+            controller,
+            source,
+            _SourceFamily.QUALITY,
+            ("NATIVE_PASS",),
+            MarketControlKind.QUALITY_CLOSED,
+        )
 
     return abort
 
 
-def _nq_discard_action(slot: _ProducerSlot, completed: _ProducerCompletion | None) -> Callable[[], None]:
+def _nq_discard_action(
+    slot: _ProducerSlot, completed: _ProducerCompletion | None
+) -> Callable[[], None]:
     cell, put = _nq_readers(_ProducerSlot), _nq_writers(_ProducerSlot)
 
     def discard() -> None:
@@ -2286,8 +2358,12 @@ def _nq_success_action(slot: _ProducerSlot) -> Callable[[], None]:
 
 
 type _NativeOperationLease = tuple[
-    Callable[[], bool], Callable[[], bool], Callable[[], None],
-    Callable[[], None], Callable[[], None], Callable[[], None],
+    Callable[[], bool],
+    Callable[[], bool],
+    Callable[[], None],
+    Callable[[], None],
+    Callable[[], None],
+    Callable[[], None],
 ]
 _NQ_L_CURRENT: Final = 0
 _NQ_L_CLAIMED: Final = 1
@@ -2298,7 +2374,8 @@ _NQ_L_SUCCESS: Final = 5
 
 
 def _nq_lease(
-    source: "BinanceMarketSource", invocation: _ProducerInvocation,
+    source: "BinanceMarketSource",
+    invocation: _ProducerInvocation,
     completed: _ProducerCompletion | None = None,
 ) -> _NativeOperationLease | None:
     if type(invocation) is not _ProducerInvocation:
@@ -2309,10 +2386,15 @@ def _nq_lease(
     if raw is None or raw["_sink"] is not source or fields["owner"] is not raw["_owner"]:
         return None
     key, revision = fields["key"], fields["revision"]
-    if (fields["family"] is not _SourceFamily.QUALITY or type(key) is not tuple
-            or any(type(part) is not str for part in key) or key != ("NATIVE_PASS",)
-            or type(revision) is not int or type(fields["callsite"]) is not str
-            or fields["callsite"] != "VerdictPublisher._produce_native_quality"):
+    if (
+        fields["family"] is not _SourceFamily.QUALITY
+        or type(key) is not tuple
+        or any(type(part) is not str for part in key)
+        or key != ("NATIVE_PASS",)
+        or type(revision) is not int
+        or type(fields["callsite"]) is not str
+        or fields["callsite"] != "VerdictPublisher._produce_native_quality"
+    ):
         return None
     slots = _nq_scope_slots(raw["_slots"])
     if slots is None:
@@ -2325,10 +2407,12 @@ def _nq_lease(
         _nq_values(completed, _ProducerCompletion)
     current = _nq_current_predicate(operations, raw, slots, invocation, slot, revision)
     return (
-        current, _nq_claimed_predicate(current, invocation, slot, completed),
+        current,
+        _nq_claimed_predicate(current, invocation, slot, completed),
         _nq_abort_action(source, raw, slots, invocation, slot),
         _nq_end_action(raw, slots, invocation, slot),
-        _nq_discard_action(slot, completed), _nq_success_action(slot),
+        _nq_discard_action(slot, completed),
+        _nq_success_action(slot),
     )
 
 
@@ -2345,6 +2429,7 @@ def _nq_native_discard(lease: _NativeOperationLease) -> None:
 def _nq_native_end(lease: _NativeOperationLease) -> None:
     """The accepted root/history already exists if this cleanup later fails."""
     lease[_NQ_L_END]()
+
 
 _NQ_PREPARED = vars(BinanceMarketSource)["_native_quality_prepared"]
 _NQ_COMPLETE = vars(BinanceMarketSource)["_complete_native_quality"]

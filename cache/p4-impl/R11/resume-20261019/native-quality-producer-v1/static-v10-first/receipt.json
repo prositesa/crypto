@@ -1,0 +1,420 @@
+[
+  {
+    "path": "src/trader/admin/ctl/market_source.py",
+    "before": "086408e6ea4d53f3b8722d66e5fa0539e927d74d64c92e903202b64a2b5b72f9",
+    "sha256": "06f4391c1e745761eb1b300a02d38272e33e9ff4117e276cd7f879f2bfe86a70",
+    "exit": 1,
+    "problems": [
+      {
+        "cell": null,
+        "code": "F811",
+        "end_location": {
+          "column": 64,
+          "row": 178
+        },
+        "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\market_source.py",
+        "fix": {
+          "applicability": "safe",
+          "edits": [
+            {
+              "content": "",
+              "end_location": {
+                "column": 1,
+                "row": 179
+              },
+              "location": {
+                "column": 1,
+                "row": 178
+              }
+            }
+          ],
+          "message": "Remove definition: `OwnedMarketController`"
+        },
+        "location": {
+          "column": 43,
+          "row": 178
+        },
+        "message": "Redefinition of unused `OwnedMarketController` from line 65: `OwnedMarketController` redefined here",
+        "name": "redefined-while-unused",
+        "noqa_row": 178,
+        "severity": "error",
+        "url": "https://docs.astral.sh/ruff/rules/redefined-while-unused"
+      },
+      {
+        "cell": null,
+        "code": "TC004",
+        "end_location": {
+          "column": 64,
+          "row": 178
+        },
+        "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\market_source.py",
+        "fix": {
+          "applicability": "unsafe",
+          "edits": [
+            {
+              "content": "from trader.risk.market_source import OwnedMarketController\n",
+              "end_location": {
+                "column": 1,
+                "row": 176
+              },
+              "location": {
+                "column": 1,
+                "row": 176
+              }
+            },
+            {
+              "content": "",
+              "end_location": {
+                "column": 1,
+                "row": 179
+              },
+              "location": {
+                "column": 1,
+                "row": 178
+              }
+            }
+          ],
+          "message": "Move out of type-checking block"
+        },
+        "location": {
+          "column": 43,
+          "row": 178
+        },
+        "message": "Move import `trader.risk.market_source.OwnedMarketController` out of type-checking block. Import is used for more than type hinting.",
+        "name": "runtime-import-in-type-checking-block",
+        "noqa_row": 178,
+        "severity": "error",
+        "url": "https://docs.astral.sh/ruff/rules/runtime-import-in-type-checking-block"
+      },
+      {
+        "cell": null,
+        "code": "SLF001",
+        "end_location": {
+          "column": 37,
+          "row": 1214
+        },
+        "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\market_source.py",
+        "fix": null,
+        "location": {
+          "column": 12,
+          "row": 1214
+        },
+        "message": "Private member accessed: `_capture`",
+        "name": "private-member-access",
+        "noqa_row": 1214,
+        "severity": "error",
+        "url": "https://docs.astral.sh/ruff/rules/private-member-access"
+      },
+      {
+        "cell": null,
+        "code": "FBT003",
+        "end_location": {
+          "column": 42,
+          "row": 2296
+        },
+        "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\market_source.py",
+        "fix": null,
+        "location": {
+          "column": 38,
+          "row": 2296
+        },
+        "message": "Boolean positional value in function call",
+        "name": "boolean-positional-value-in-call",
+        "noqa_row": 2296,
+        "severity": "error",
+        "url": "https://docs.astral.sh/ruff/rules/boolean-positional-value-in-call"
+      },
+      {
+        "cell": null,
+        "code": "FBT003",
+        "end_location": {
+          "column": 44,
+          "row": 2319
+        },
+        "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\market_source.py",
+        "fix": null,
+        "location": {
+          "column": 40,
+          "row": 2319
+        },
+        "message": "Boolean positional value in function call",
+        "name": "boolean-positional-value-in-call",
+        "noqa_row": 2319,
+        "severity": "error",
+        "url": "https://docs.astral.sh/ruff/rules/boolean-positional-value-in-call"
+      },
+      {
+        "cell": null,
+        "code": "FBT003",
+        "end_location": {
+          "column": 42,
+          "row": 2321
+        },
+        "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\market_source.py",
+        "fix": null,
+        "location": {
+          "column": 38,
+          "row": 2321
+        },
+        "message": "Boolean positional value in function call",
+        "name": "boolean-positional-value-in-call",
+        "noqa_row": 2321,
+        "severity": "error",
+        "url": "https://docs.astral.sh/ruff/rules/boolean-positional-value-in-call"
+      },
+      {
+        "cell": null,
+        "code": "FBT003",
+        "end_location": {
+          "column": 34,
+          "row": 2355
+        },
+        "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\market_source.py",
+        "fix": null,
+        "location": {
+          "column": 29,
+          "row": 2355
+        },
+        "message": "Boolean positional value in function call",
+        "name": "boolean-positional-value-in-call",
+        "noqa_row": 2355,
+        "severity": "error",
+        "url": "https://docs.astral.sh/ruff/rules/boolean-positional-value-in-call"
+      }
+    ]
+  },
+  {
+    "path": "src/trader/marketdata/publisher.py",
+    "before": "b5a11ee88972b3f8d9d00a0ad896477784122e71362d180253a8ff22ec08ade7",
+    "sha256": "b5a11ee88972b3f8d9d00a0ad896477784122e71362d180253a8ff22ec08ade7",
+    "exit": 0,
+    "problems": []
+  },
+  {
+    "path": "src/trader/risk/market_source.py",
+    "before": "f991d604704c3a69b2f3155697b9c0b6a3c98efc87b9de3018d30d3cfd0b4d77",
+    "sha256": "2b393e1b56d8f397f82b9c16846a4068323b87cb41554c6c365225c9dce7bdf8",
+    "exit": 1,
+    "problems": [
+      {
+        "cell": null,
+        "code": "ANN202",
+        "end_location": {
+          "column": 29,
+          "row": 565
+        },
+        "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\risk\\market_source.py",
+        "fix": null,
+        "location": {
+          "column": 5,
+          "row": 565
+        },
+        "message": "Missing return type annotation for private function `_native_completion_lease`",
+        "name": "missing-return-type-private-function",
+        "noqa_row": 565,
+        "severity": "error",
+        "url": "https://docs.astral.sh/ruff/rules/missing-return-type-private-function"
+      },
+      {
+        "cell": null,
+        "code": "PLC0415",
+        "end_location": {
+          "column": 78,
+          "row": 566
+        },
+        "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\risk\\market_source.py",
+        "fix": null,
+        "location": {
+          "column": 5,
+          "row": 566
+        },
+        "message": "`import` should be at the top-level of a file",
+        "name": "import-outside-top-level",
+        "noqa_row": 566,
+        "severity": "error",
+        "url": "https://docs.astral.sh/ruff/rules/import-outside-top-level"
+      },
+      {
+        "cell": null,
+        "code": "FBT001",
+        "end_location": {
+          "column": 74,
+          "row": 574
+        },
+        "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\risk\\market_source.py",
+        "fix": null,
+        "location": {
+          "column": 68,
+          "row": 574
+        },
+        "message": "Boolean-typed positional argument in function definition",
+        "name": "boolean-type-hint-positional-argument",
+        "noqa_row": 574,
+        "severity": "error",
+        "url": "https://docs.astral.sh/ruff/rules/boolean-type-hint-positional-argument"
+      },
+      {
+        "cell": null,
+        "code": "ANN001",
+        "end_location": {
+          "column": 87,
+          "row": 574
+        },
+        "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\risk\\market_source.py",
+        "fix": null,
+        "location": {
+          "column": 82,
+          "row": 574
+        },
+        "message": "Missing type annotation for function argument `lease`",
+        "name": "missing-type-function-argument",
+        "noqa_row": 574,
+        "severity": "error",
+        "url": "https://docs.astral.sh/ruff/rules/missing-type-function-argument"
+      },
+      {
+        "cell": null,
+        "code": "SLF001",
+        "end_location": {
+          "column": 29,
+          "row": 578
+        },
+        "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\risk\\market_source.py",
+        "fix": null,
+        "location": {
+          "column": 12,
+          "row": 578
+        },
+        "message": "Private member accessed: `_valid`",
+        "name": "private-member-access",
+        "noqa_row": 578,
+        "severity": "error",
+        "url": "https://docs.astral.sh/ruff/rules/private-member-access"
+      },
+      {
+        "cell": null,
+        "code": "ANN001",
+        "end_location": {
+          "column": 90,
+          "row": 581
+        },
+        "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\risk\\market_source.py",
+        "fix": null,
+        "location": {
+          "column": 85,
+          "row": 581
+        },
+        "message": "Missing type annotation for function argument `lease`",
+        "name": "missing-type-function-argument",
+        "noqa_row": 581,
+        "severity": "error",
+        "url": "https://docs.astral.sh/ruff/rules/missing-type-function-argument"
+      },
+      {
+        "cell": null,
+        "code": "SLF001",
+        "end_location": {
+          "column": 28,
+          "row": 583
+        },
+        "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\risk\\market_source.py",
+        "fix": null,
+        "location": {
+          "column": 9,
+          "row": 583
+        },
+        "message": "Private member accessed: `_discard`",
+        "name": "private-member-access",
+        "noqa_row": 583,
+        "severity": "error",
+        "url": "https://docs.astral.sh/ruff/rules/private-member-access"
+      },
+      {
+        "cell": null,
+        "code": "PLC0415",
+        "end_location": {
+          "column": 63,
+          "row": 585
+        },
+        "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\risk\\market_source.py",
+        "fix": null,
+        "location": {
+          "column": 9,
+          "row": 585
+        },
+        "message": "`import` should be at the top-level of a file",
+        "name": "import-outside-top-level",
+        "noqa_row": 585,
+        "severity": "error",
+        "url": "https://docs.astral.sh/ruff/rules/import-outside-top-level"
+      }
+    ]
+  },
+  {
+    "path": "src/trader_domain/market_source.py",
+    "before": "47acfeeba1941e952772536406be13417e33e57f2d73fb747eabfe566668ea2c",
+    "sha256": "47acfeeba1941e952772536406be13417e33e57f2d73fb747eabfe566668ea2c",
+    "exit": 0,
+    "problems": []
+  },
+  {
+    "path": "src/trader_domain/quality_publication.py",
+    "before": "388ac3fc474ba047cdeb9a13c8212d1922c0de72c4dd87bb145722b2435a9ff7",
+    "sha256": "388ac3fc474ba047cdeb9a13c8212d1922c0de72c4dd87bb145722b2435a9ff7",
+    "exit": 0,
+    "problems": []
+  },
+  {
+    "path": "tests/unit/ctl/test_native_quality_producer.py",
+    "before": "4e1f94a3ec961b85d3bf830833d43a1a3c82e34f5d6b92ee61691e4d6c141c6f",
+    "sha256": "46b5b5a6ba4afb89047b70da50b71e82c0414388da3328345fbcfe883382e22f",
+    "exit": 1,
+    "problems": [
+      {
+        "cell": null,
+        "code": "PLC0415",
+        "end_location": {
+          "column": 33,
+          "row": 638
+        },
+        "filename": "C:\\Users\\NSDAA\\CRYPTO\\tests\\unit\\ctl\\test_native_quality_producer.py",
+        "fix": null,
+        "location": {
+          "column": 5,
+          "row": 638
+        },
+        "message": "`import` should be at the top-level of a file",
+        "name": "import-outside-top-level",
+        "noqa_row": 638,
+        "severity": "error",
+        "url": "https://docs.astral.sh/ruff/rules/import-outside-top-level"
+      },
+      {
+        "cell": null,
+        "code": "PLC0415",
+        "end_location": {
+          "column": 62,
+          "row": 640
+        },
+        "filename": "C:\\Users\\NSDAA\\CRYPTO\\tests\\unit\\ctl\\test_native_quality_producer.py",
+        "fix": null,
+        "location": {
+          "column": 5,
+          "row": 640
+        },
+        "message": "`import` should be at the top-level of a file",
+        "name": "import-outside-top-level",
+        "noqa_row": 640,
+        "severity": "error",
+        "url": "https://docs.astral.sh/ruff/rules/import-outside-top-level"
+      }
+    ]
+  },
+  {
+    "path": "tests/unit/marketdata/test_native_quality_inputs.py",
+    "before": "4f8d6c78fa84355d166ca951f0a3fded3a90a58fcd8e9224459bbbf479c53c7f",
+    "sha256": "4f8d6c78fa84355d166ca951f0a3fded3a90a58fcd8e9224459bbbf479c53c7f",
+    "exit": 0,
+    "problems": []
+  }
+]

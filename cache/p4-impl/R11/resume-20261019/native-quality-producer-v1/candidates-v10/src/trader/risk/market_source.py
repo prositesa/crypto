@@ -8,7 +8,7 @@ association. This component does not implement the complete source ENTRY fence.
 from collections.abc import Mapping
 from dataclasses import dataclass, replace
 from types import MappingProxyType
-from typing import Callable, TYPE_CHECKING
+from typing import TYPE_CHECKING
 
 from trader_domain.candles import Timeframe
 from trader_domain.contract_family import ContractVenue
@@ -465,11 +465,19 @@ class OwnedMarketController:
         completed = delta.completion
         invocation = completed.invocation
         operations = invocation.operations
-        native_update = next((item for item in delta.updates if type(item) is _NativeQualityUpdate), None) if type(delta.updates) is tuple else None
-        native_lease = _native_completion_lease(owner, completed) if native_update is not None else None
+        native_update = (
+            next((item for item in delta.updates if type(item) is _NativeQualityUpdate), None)
+            if type(delta.updates) is tuple
+            else None
+        )
+        native_lease = (
+            _native_completion_lease(owner, completed) if native_update is not None else None
+        )
         if (
             not any(item is operations for item in self._operations)
-            or not _completion_current(operations, completed, native_update is not None, native_lease)
+            or not _completion_current(
+                operations, completed, native_update is not None, native_lease
+            )
             or invocation.expected_root is not expected_root
             or delta.updates is not completed.updates
             or type(delta.updates) is not tuple
@@ -555,14 +563,16 @@ class OwnedMarketController:
 
 
 def _native_completion_lease(owner: object, completed: _ProducerCompletion):
-    from trader.admin.ctl.market_source import BinanceMarketSource, _NQ_LEASE
+    from trader.admin.ctl.market_source import _NQ_LEASE, BinanceMarketSource
+
     if type(owner) is not BinanceMarketSource:
         return None
     return _NQ_LEASE(owner, completed.invocation, completed)
 
 
-def _completion_current(operations: _SourceOperations, completed: _ProducerCompletion,
-                        native: bool, lease) -> bool:
+def _completion_current(
+    operations: _SourceOperations, completed: _ProducerCompletion, native: bool, lease
+) -> bool:
     if native:
         return lease is not None and lease[1]()
     return operations._valid(completed)
@@ -573,4 +583,5 @@ def _discard_attempt(operations: _SourceOperations, completed: _ProducerCompleti
         operations._discard(completed)
     else:
         from trader.admin.ctl.market_source import _NQ_DISCARD
+
         _NQ_DISCARD(lease)

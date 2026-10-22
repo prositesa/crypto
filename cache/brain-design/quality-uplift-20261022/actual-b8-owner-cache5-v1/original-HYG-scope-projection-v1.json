@@ -1,0 +1,21 @@
+{
+  "source_findings": [],
+  "new_package_content_findings": [
+    {
+      "path": "src/trader/agent/brain/check.py",
+      "line": 1,
+      "rule": "SCOPE-EMPTY",
+      "detail": "module in an empty package"
+    },
+    {
+      "path": "src/trader/agent/brain/prompts.py",
+      "line": 1,
+      "rule": "SCOPE-EMPTY",
+      "detail": "module in an empty package"
+    }
+  ],
+  "actual_CFE_S01": "NONCLEAR; private prototype only. No actual exact-child, AR-B-10, source table or phase opening was edited.",
+  "metadata_only_conftest": true,
+  "product_imports_collection_functional": 0,
+  "original_scanner_raw_exact": true
+}

@@ -1,0 +1,690 @@
+{
+  "source_files_including_original_config": 29,
+  "NEW_exact5": [
+    "src/trader/agent/brain/__init__.py",
+    "src/trader/agent/brain/prompts.py",
+    "src/trader/agent/brain/check.py",
+    "tests/unit/brain/test_prompt_binding.py",
+    "tests/unit/brain/test_output_check_owner.py"
+  ],
+  "original_raw_dependencies": 24,
+  "original_all_after_exact": true,
+  "source_and_frozen_raw_exact": true,
+  "AST_anchors": {
+    "src/trader/agent/brain/__init__.py": [],
+    "src/trader/agent/brain/prompts.py": [
+      {
+        "name": "_card_shape",
+        "line": 38,
+        "end_line": 43,
+        "whole_AST_sha256": "4494846615c831fe872953f85a413cece5ed34efb1c8aa1fd55f10f1875025f8",
+        "assert_atoms": 0
+      },
+      {
+        "name": "_refuse",
+        "line": 86,
+        "end_line": 87,
+        "whole_AST_sha256": "e3a999e99daa109055691ebd75584563d22be4408d0b7b9bee55a7f2dfe1d8d9",
+        "assert_atoms": 0
+      },
+      {
+        "name": "_existing_code",
+        "line": 90,
+        "end_line": 95,
+        "whole_AST_sha256": "7ab03d75bd30490263cdbd6f02130a375b31b5b6bc17f9850b59c4b1ab6f8c25",
+        "assert_atoms": 0
+      },
+      {
+        "name": "_binding_for",
+        "line": 98,
+        "end_line": 121,
+        "whole_AST_sha256": "25a0126f95c13eaba04c4167b8cbb890d44576a9289296cfcdd4d0df94e8f007",
+        "assert_atoms": 0
+      },
+      {
+        "name": "_capture_plan",
+        "line": 124,
+        "end_line": 147,
+        "whole_AST_sha256": "ba735cfc508ddcf41ef961a81e2d7b57e4e0255e88172a8655b5a914768a0774",
+        "assert_atoms": 0
+      },
+      {
+        "name": "_make_plan",
+        "line": 150,
+        "end_line": 215,
+        "whole_AST_sha256": "f1c418b0330caa4730c43019512394881684fd45678e854f6df71a84260d4eea",
+        "assert_atoms": 0
+      },
+      {
+        "name": "prepare_call_plan",
+        "line": 218,
+        "end_line": 242,
+        "whole_AST_sha256": "e2369aa6a35624d48e4ba01fa0c46122fec498a9f7eec590854db20291966292",
+        "assert_atoms": 0
+      },
+      {
+        "name": "__repr__",
+        "line": 81,
+        "end_line": 83,
+        "whole_AST_sha256": "d2348f9a17b1de874594584efe7d4d379a007ad700f76a5298ae3fd64988cc5c",
+        "assert_atoms": 0
+      }
+    ],
+    "src/trader/agent/brain/check.py": [
+      {
+        "name": "_timing_shape",
+        "line": 44,
+        "end_line": 52,
+        "whole_AST_sha256": "900c50fb4e401670da9c158db3e1e3e987387c75334cf1e1b96afdb0960f133c",
+        "assert_atoms": 0
+      },
+      {
+        "name": "_timeout_ns",
+        "line": 106,
+        "end_line": 115,
+        "whole_AST_sha256": "5c701e7b10640bc37dc595f085217bc6ad9c4a7096f89e17913005dab7ef4695",
+        "assert_atoms": 0
+      },
+      {
+        "name": "_remaining",
+        "line": 118,
+        "end_line": 125,
+        "whole_AST_sha256": "3173fac2dd6121e2547b0fccbada9e3032e05ebecf89f2628b85b05b7c09b652",
+        "assert_atoms": 0
+      },
+      {
+        "name": "_budget",
+        "line": 128,
+        "end_line": 140,
+        "whole_AST_sha256": "728efdedf00955580b342a52ccbc1a120581a765270fd9ea20c6d79512b5bf3f",
+        "assert_atoms": 0
+      },
+      {
+        "name": "_decode_and_check",
+        "line": 143,
+        "end_line": 158,
+        "whole_AST_sha256": "d2266a22e8df6994e2635b1a3ca5c02253015adfd55930c9e9fc297994c4d011",
+        "assert_atoms": 0
+      },
+      {
+        "name": "_cleanup",
+        "line": 161,
+        "end_line": 192,
+        "whole_AST_sha256": "f688aec912a10964320845f2975ae14949d9d1c032a0f06810986e00f8d50a18",
+        "assert_atoms": 0
+      },
+      {
+        "name": "_terminal",
+        "line": 195,
+        "end_line": 204,
+        "whole_AST_sha256": "182cce71d90bd774a49778ff6713199bfc937d9fa9d3d32c3e649bc2dd6af561",
+        "assert_atoms": 0
+      },
+      {
+        "name": "_record",
+        "line": 207,
+        "end_line": 222,
+        "whole_AST_sha256": "d1ad00f0614897e64cd78e26436073bb472fff9f4098aed735747b70da971e47",
+        "assert_atoms": 0
+      },
+      {
+        "name": "_run_closed",
+        "line": 225,
+        "end_line": 293,
+        "whole_AST_sha256": "36e6307d44ee48f681c574d5e8f63dc887be6656186b930f54c23c0843388ae6",
+        "assert_atoms": 0
+      },
+      {
+        "name": "exchange",
+        "line": 58,
+        "end_line": 58,
+        "whole_AST_sha256": "7976774dc3d7710dab875f28ce78c99cce0828a2667f667dd82cd7caed366e2b",
+        "assert_atoms": 0
+      },
+      {
+        "name": "cancel",
+        "line": 60,
+        "end_line": 60,
+        "whole_AST_sha256": "5b29bce9acb9b690823e5a770847344dad7e8c16e996a3b3158c28220581ed72",
+        "assert_atoms": 0
+      },
+      {
+        "name": "finish",
+        "line": 62,
+        "end_line": 62,
+        "whole_AST_sha256": "2690f4f34c99b619aac143f48abbe5ea5f5e3dfa9693fcc0dd70ed5158dbe740",
+        "assert_atoms": 0
+      },
+      {
+        "name": "remaining_ns",
+        "line": 68,
+        "end_line": 68,
+        "whole_AST_sha256": "47fcd2bd1f86a766de0c7f8f9eb45de4fa5d92bb6aec6c46f3a884b645f8fc99",
+        "assert_atoms": 0
+      },
+      {
+        "name": "begin",
+        "line": 85,
+        "end_line": 85,
+        "whole_AST_sha256": "8fdc9746ad06f290061755c5e7f8ede7e5b224e045819f3f2b4f5ce520211f91",
+        "assert_atoms": 0
+      },
+      {
+        "name": "local_refusal",
+        "line": 87,
+        "end_line": 87,
+        "whole_AST_sha256": "709ff3aa3d43d98ee9c4f19aa4734c13cc97874203d014abfb7fa947eddf5ec7",
+        "assert_atoms": 0
+      },
+      {
+        "name": "completed",
+        "line": 89,
+        "end_line": 89,
+        "whole_AST_sha256": "f0a6c7fa9eb669c52a16fe76f9d619ca0494faf8a9cdc5d9bc5887805bff9a8b",
+        "assert_atoms": 0
+      },
+      {
+        "name": "__repr__",
+        "line": 101,
+        "end_line": 103,
+        "whole_AST_sha256": "a92cc1c792f865b735a0083149507e9167f6e79c2aabe3c4664c5952ae4b0b49",
+        "assert_atoms": 0
+      },
+      {
+        "name": "__init__",
+        "line": 301,
+        "end_line": 303,
+        "whole_AST_sha256": "7429c30e9339ec362cee5f455d8a92412cb16729fec59e506d763e90c425953c",
+        "assert_atoms": 0
+      },
+      {
+        "name": "exchange_once",
+        "line": 305,
+        "end_line": 336,
+        "whole_AST_sha256": "e0ce17ec517261a402be3957daf2351e985455e79a7027529bc4f5eb0a0c3f22",
+        "assert_atoms": 0
+      }
+    ],
+    "tests/unit/brain/test_prompt_binding.py": [
+      {
+        "name": "originals",
+        "line": 29,
+        "end_line": 38,
+        "whole_AST_sha256": "7028594ac1388961bbc5383b17e713c4721aefff3c2f1cbfe832ab8e9d256939",
+        "assert_atoms": 0
+      },
+      {
+        "name": "plan_for",
+        "line": 41,
+        "end_line": 50,
+        "whole_AST_sha256": "613e8cbe12be6b2c6e2e9906f0abb6f48b53fe29adecde294cb4cf365851dba3",
+        "assert_atoms": 0
+      },
+      {
+        "name": "refused",
+        "line": 53,
+        "end_line": 90,
+        "whole_AST_sha256": "f9813117e0aa179a8c053a834517e3f38dee8c936b70feff4ba8faa5ec34d63f",
+        "assert_atoms": 9
+      },
+      {
+        "name": "test_original_context_receives_exact_embedded_fullpack_and_original_binding",
+        "line": 94,
+        "end_line": 133,
+        "whole_AST_sha256": "4292bdd57d74570eb48ac1dae408c928e8d5a4df008e909b7d08e415652c647c",
+        "assert_atoms": 20
+      },
+      {
+        "name": "test_self_review_only_change_changes_fullpack_text_pair_frame_but_not_market_sha",
+        "line": 136,
+        "end_line": 158,
+        "whole_AST_sha256": "782666b07eabb8cdbca012d15130f31fad1dd19f57428f9362847b9c2cd52bac",
+        "assert_atoms": 9
+      },
+      {
+        "name": "test_caller_mutation_after_factory_cannot_change_captured_pack_request_or_policy",
+        "line": 161,
+        "end_line": 172,
+        "whole_AST_sha256": "e058c6f9ce16e24b0214d1fa8f00f9b61854100dbb5cd8fda7ad4479505537c9",
+        "assert_atoms": 4
+      },
+      {
+        "name": "test_bad_template_context_is_not_silently_repaired_by_rendering",
+        "line": 176,
+        "end_line": 185,
+        "whole_AST_sha256": "d44c90094030d1bfa05df14267a91b3169e3555c034ca4ed9d7c555309985876",
+        "assert_atoms": 1
+      },
+      {
+        "name": "test_card_version_text_hash_and_exact_native_shape_are_required",
+        "line": 198,
+        "end_line": 211,
+        "whole_AST_sha256": "77bc5a4d8b87d48dadc44e096c505422dfc714ac96348b25de9b5b4254ca4d09",
+        "assert_atoms": 0
+      },
+      {
+        "name": "test_foreign_card_subclass_is_rejected_before_offered_len_or_hash",
+        "line": 214,
+        "end_line": 238,
+        "whole_AST_sha256": "b797490e1c6dd5bde1e5c7063f39635c136848e139c60d1f99ed0d8f00874495",
+        "assert_atoms": 1
+      },
+      {
+        "name": "test_exact_original_types_are_required",
+        "line": 242,
+        "end_line": 263,
+        "whole_AST_sha256": "45a4679ecf4554c8982b585c404a9e440f4cfa49454808e6ef9883bb1347c067",
+        "assert_atoms": 0
+      },
+      {
+        "name": "test_request_caps_and_nonforecast_explicit_symbol_use_original_contracts",
+        "line": 266,
+        "end_line": 292,
+        "whole_AST_sha256": "9cce8c31485a92e1b944a8605c62fc36bd2f72cc01ea423063430cd4f7608508",
+        "assert_atoms": 0
+      },
+      {
+        "name": "test_unexpected_original_context_fault_does_not_escape_private_factory",
+        "line": 295,
+        "end_line": 304,
+        "whole_AST_sha256": "c2638c8a231dc49390cea7feb695be56027e8fe9d012ac4d77c87646e57ef728",
+        "assert_atoms": 0
+      },
+      {
+        "name": "fail",
+        "line": 300,
+        "end_line": 301,
+        "whole_AST_sha256": "54e54ccb3651926efde96a4247103ecc45fdb12e09fe5e5f882b9030d86c33ca",
+        "assert_atoms": 0
+      },
+      {
+        "name": "__len__",
+        "line": 221,
+        "end_line": 223,
+        "whole_AST_sha256": "69acee3d38694c4ca75d8cd7c9a6be40f260b63592a522b0868e1647e7bdeeba",
+        "assert_atoms": 0
+      }
+    ],
+    "tests/unit/brain/test_output_check_owner.py": [
+      {
+        "name": "result_for",
+        "line": 122,
+        "end_line": 150,
+        "whole_AST_sha256": "8a9fec0501d99486722a18cd627454bb4b4477bebc90fa6f9e03f716654af13d",
+        "assert_atoms": 0
+      },
+      {
+        "name": "setup",
+        "line": 153,
+        "end_line": 163,
+        "whole_AST_sha256": "0f6655c855c4e886b0303aaeb7b826d567bc39aa1f36b8a472b6b48cccd5a35a",
+        "assert_atoms": 0
+      },
+      {
+        "name": "own_frames_clean",
+        "line": 166,
+        "end_line": 203,
+        "whole_AST_sha256": "0a958b400ede6fa04eaa8e6ba59efac85d83d60190bee52c761f1dfd1a7958dc",
+        "assert_atoms": 4
+      },
+      {
+        "name": "refused",
+        "line": 206,
+        "end_line": 216,
+        "whole_AST_sha256": "3fd609fe82437ea441497c3408633301cd88597ab4dc5ff46079ac4dfb7d82b9",
+        "assert_atoms": 5
+      },
+      {
+        "name": "run",
+        "line": 219,
+        "end_line": 223,
+        "whole_AST_sha256": "f8d5397b5739a1821a3c542ea1a3b23a86aedbdac66e52764246be51b819108d",
+        "assert_atoms": 0
+      },
+      {
+        "name": "test_real_b1_and_b2_roundtrip_releases_only_after_truthful_terminal_sink",
+        "line": 227,
+        "end_line": 248,
+        "whole_AST_sha256": "456b11929a7aeb6d8879e915dc8f75cb16eef6917925c504d96012e6e78cbfcc",
+        "assert_atoms": 16
+      },
+      {
+        "name": "test_callback_cannot_replace_captured_bytes_or_selected_canonical_validator",
+        "line": 251,
+        "end_line": 275,
+        "whole_AST_sha256": "0a20f8393aff21137d7ec07ab99203c79b0c31a88fb44b446a8b257a608a07d2",
+        "assert_atoms": 5
+      },
+      {
+        "name": "test_transport_abstain_parser_abstain_and_parsed_no_trade_are_distinct",
+        "line": 279,
+        "end_line": 308,
+        "whole_AST_sha256": "643f6ffdb2d13de0deeb7f89c8f5a09f53f3b05e9a81e0a162a433bbcdbf50c8",
+        "assert_atoms": 9
+      },
+      {
+        "name": "test_deadline_exhaustion_never_invents_a_transport_result",
+        "line": 312,
+        "end_line": 328,
+        "whole_AST_sha256": "559e041295887b16fa1085df75dd8e8a8ada21b0eff2d340282f855744fb73c5",
+        "assert_atoms": 5
+      },
+      {
+        "name": "test_begin_time_is_subtracted_again_at_handoff_without_renewing_budget",
+        "line": 331,
+        "end_line": 337,
+        "whole_AST_sha256": "d2683656e9a1ad49cf67b1ff764bd261585cad55c45b46ebd2bf075037a2c852",
+        "assert_atoms": 2
+      },
+      {
+        "name": "test_canonical_identity_and_received_deadline_refusal_remain_distinct_from_local_timeout",
+        "line": 348,
+        "end_line": 364,
+        "whole_AST_sha256": "f5fdab5a32b996ae2bf2ca14a061c7c19f9ccf56a003e8adae117a7a85ad0f4a",
+        "assert_atoms": 4
+      },
+      {
+        "name": "test_timeout_is_one_ambiguous_attempt_original_cancel_once_and_finish_once",
+        "line": 367,
+        "end_line": 382,
+        "whole_AST_sha256": "931cf466e67d7b2b3b1fcd8a72755ae4097f2b25f87bedc966d470dac2bae193",
+        "assert_atoms": 8
+      },
+      {
+        "name": "test_success_cannot_be_reopened_by_a_duplicate_call_on_the_same_owner",
+        "line": 385,
+        "end_line": 391,
+        "whole_AST_sha256": "99243ea7dbc0c4c9653b1e61432b6b783690bb10ed1a7f09ddba7bf064a280d9",
+        "assert_atoms": 2
+      },
+      {
+        "name": "test_distinct_id_reentry_cannot_overlap_pending_but_next_ordinary_call_is_allowed",
+        "line": 395,
+        "end_line": 442,
+        "whole_AST_sha256": "01fb9567b9fd218a49b9d88f3e520682b456e101995481ebaa9f842d07e2b5f2",
+        "assert_atoms": 9
+      },
+      {
+        "name": "test_ordinary_journal_or_cleanup_failure_never_releases_checked_call_facts",
+        "line": 446,
+        "end_line": 463,
+        "whole_AST_sha256": "9f135499ffa5ba65ed778d99c9603f1903971630eb1feee77f84c5ed18701a0a",
+        "assert_atoms": 5
+      },
+      {
+        "name": "test_active_control_identity_survives_cleanup_and_no_checked_facts_are_released",
+        "line": 468,
+        "end_line": 490,
+        "whole_AST_sha256": "ed8ec8c72aa23214072a3d64481d986c7ab64664dc39a65e429bdc6fb4816809",
+        "assert_atoms": 5
+      },
+      {
+        "name": "test_first_cleanup_control_is_preserved_and_later_cleanup_is_still_attempted",
+        "line": 493,
+        "end_line": 504,
+        "whole_AST_sha256": "871ed4c74fd07d47aa2853a24ddea559e0c30c4d12c4aea9dcb9e0e11190c263",
+        "assert_atoms": 3
+      },
+      {
+        "name": "test_external_ports_cannot_donate_canonical_error_codes",
+        "line": 508,
+        "end_line": 521,
+        "whole_AST_sha256": "72b3bc405daaea40ade1a45abd4a12ad8b37d3090e3d14e432e66d531cdbc36f",
+        "assert_atoms": 2
+      },
+      {
+        "name": "test_response_shape_caps_and_original_codec_are_fail_closed",
+        "line": 527,
+        "end_line": 561,
+        "whole_AST_sha256": "9e6b2d36fe93ce5ec7f104668e6608edd93c6ae3c81c39c22cece10f7fef1593",
+        "assert_atoms": 5
+      },
+      {
+        "name": "test_invalid_supplied_timing_is_rejected_before_begin_or_handoff",
+        "line": 573,
+        "end_line": 586,
+        "whole_AST_sha256": "9694b10bdd1e06afdc1b935194b7f7a16c81ae9b9ecf688a3bbce1894529a90d",
+        "assert_atoms": 6
+      },
+      {
+        "name": "test_wrong_plan_is_refused_without_any_port_method_call",
+        "line": 589,
+        "end_line": 597,
+        "whole_AST_sha256": "a344dd40886ca74172bbdb5aab20140c895cc694aa86accf271d7c983e17a8f2",
+        "assert_atoms": 1
+      },
+      {
+        "name": "test_supplied_cloud_and_local_c9_budgets_are_used_without_a_new_default",
+        "line": 607,
+        "end_line": 635,
+        "whole_AST_sha256": "dc9e0be351b043be7ee012f7c88b8366a3b917043c5f39ce43335642915e73b7",
+        "assert_atoms": 2
+      },
+      {
+        "name": "__init__",
+        "line": 49,
+        "end_line": 57,
+        "whole_AST_sha256": "0d64cb731dc3fc9163877d6145a325f5ef73772d1da0a96df96eecbdeb1091eb",
+        "assert_atoms": 0
+      },
+      {
+        "name": "exchange",
+        "line": 59,
+        "end_line": 64,
+        "whole_AST_sha256": "af5ab17f361045a5e9801db5a2835e91ee6a7196ee58d641e419c5d3359132ef",
+        "assert_atoms": 0
+      },
+      {
+        "name": "cancel",
+        "line": 66,
+        "end_line": 70,
+        "whole_AST_sha256": "b9201e8c3a05453cbaf9f4158ac246ca4774999ddc96168024d075991cdddaf5",
+        "assert_atoms": 0
+      },
+      {
+        "name": "finish",
+        "line": 72,
+        "end_line": 76,
+        "whole_AST_sha256": "85b93fc4081fe316d7cdb5df682ee03c47b9bc55ffb54b7ce0abb1c7359192a7",
+        "assert_atoms": 0
+      },
+      {
+        "name": "__init__",
+        "line": 80,
+        "end_line": 82,
+        "whole_AST_sha256": "f13c2a4b6e61b6212542c44faadcf4d943120276007cc3664c726ab6e3299362",
+        "assert_atoms": 0
+      },
+      {
+        "name": "remaining_ns",
+        "line": 84,
+        "end_line": 87,
+        "whole_AST_sha256": "49d74b8ce49a602fec78b34c47460e9c7069c8652fd2b895c361b3a678f7b8c8",
+        "assert_atoms": 0
+      },
+      {
+        "name": "__init__",
+        "line": 91,
+        "end_line": 99,
+        "whole_AST_sha256": "c5c30fa7d286971c417c77621e67db447d484def52c7aac19d7f38489d515dce",
+        "assert_atoms": 0
+      },
+      {
+        "name": "begin",
+        "line": 101,
+        "end_line": 107,
+        "whole_AST_sha256": "1acfd92366c6b6d5f3f864ff9bcb3000e4f5ec43dcd090b7cd092bfa1b3baada",
+        "assert_atoms": 0
+      },
+      {
+        "name": "local_refusal",
+        "line": 109,
+        "end_line": 113,
+        "whole_AST_sha256": "309076378d91d3689bb4414689f8f95a1445e0011047b20e2ca0dbc793cd88c4",
+        "assert_atoms": 0
+      },
+      {
+        "name": "completed",
+        "line": 115,
+        "end_line": 119,
+        "whole_AST_sha256": "4c14253df6e773d17cd85564a5689561bd9dd7af925ea45888cfcfa5c8c01f13",
+        "assert_atoms": 0
+      },
+      {
+        "name": "mutate",
+        "line": 263,
+        "end_line": 268,
+        "whole_AST_sha256": "e953eebcbc2237f733a705693b160336d2f1237473d09b7080f514062d655975",
+        "assert_atoms": 0
+      },
+      {
+        "name": "reenter",
+        "line": 413,
+        "end_line": 422,
+        "whole_AST_sha256": "77226d4b203b4ba13e07b2a393bd3b72b408744dc7ef29ae2d412c77b84a5928",
+        "assert_atoms": 2
+      },
+      {
+        "name": "exchange",
+        "line": 424,
+        "end_line": 426,
+        "whole_AST_sha256": "93e42d8eae85dc7981633d52974d9fa31aa751c18cc7573644c4c360981de239",
+        "assert_atoms": 0
+      },
+      {
+        "name": "decode",
+        "line": 536,
+        "end_line": 538,
+        "whole_AST_sha256": "2d7269d2d3a55f35c958954891f8b3ae1ee5868890651bd5c0d7710bad3d20db",
+        "assert_atoms": 0
+      },
+      {
+        "name": "__len__",
+        "line": 543,
+        "end_line": 545,
+        "whole_AST_sha256": "626cb809b475bcbc2be4db8fbdce668b9a83911699277b5e4c88d0a4e43afcf8",
+        "assert_atoms": 0
+      }
+    ]
+  },
+  "test_forecast_only_not_collection": {
+    "tests/unit/brain/test_prompt_binding.py": [
+      {
+        "function": "test_original_context_receives_exact_embedded_fullpack_and_original_binding",
+        "AST_forecast_only": 3
+      },
+      {
+        "function": "test_self_review_only_change_changes_fullpack_text_pair_frame_but_not_market_sha",
+        "AST_forecast_only": 1
+      },
+      {
+        "function": "test_caller_mutation_after_factory_cannot_change_captured_pack_request_or_policy",
+        "AST_forecast_only": 1
+      },
+      {
+        "function": "test_bad_template_context_is_not_silently_repaired_by_rendering",
+        "AST_forecast_only": 3
+      },
+      {
+        "function": "test_card_version_text_hash_and_exact_native_shape_are_required",
+        "AST_forecast_only": 5
+      },
+      {
+        "function": "test_foreign_card_subclass_is_rejected_before_offered_len_or_hash",
+        "AST_forecast_only": 1
+      },
+      {
+        "function": "test_exact_original_types_are_required",
+        "AST_forecast_only": 5
+      },
+      {
+        "function": "test_request_caps_and_nonforecast_explicit_symbol_use_original_contracts",
+        "AST_forecast_only": 1
+      },
+      {
+        "function": "test_unexpected_original_context_fault_does_not_escape_private_factory",
+        "AST_forecast_only": 1
+      }
+    ],
+    "tests/unit/brain/test_output_check_owner.py": [
+      {
+        "function": "test_real_b1_and_b2_roundtrip_releases_only_after_truthful_terminal_sink",
+        "AST_forecast_only": 2
+      },
+      {
+        "function": "test_callback_cannot_replace_captured_bytes_or_selected_canonical_validator",
+        "AST_forecast_only": 1
+      },
+      {
+        "function": "test_transport_abstain_parser_abstain_and_parsed_no_trade_are_distinct",
+        "AST_forecast_only": 3
+      },
+      {
+        "function": "test_deadline_exhaustion_never_invents_a_transport_result",
+        "AST_forecast_only": 3
+      },
+      {
+        "function": "test_begin_time_is_subtracted_again_at_handoff_without_renewing_budget",
+        "AST_forecast_only": 1
+      },
+      {
+        "function": "test_canonical_identity_and_received_deadline_refusal_remain_distinct_from_local_timeout",
+        "AST_forecast_only": 3
+      },
+      {
+        "function": "test_timeout_is_one_ambiguous_attempt_original_cancel_once_and_finish_once",
+        "AST_forecast_only": 1
+      },
+      {
+        "function": "test_success_cannot_be_reopened_by_a_duplicate_call_on_the_same_owner",
+        "AST_forecast_only": 1
+      },
+      {
+        "function": "test_distinct_id_reentry_cannot_overlap_pending_but_next_ordinary_call_is_allowed",
+        "AST_forecast_only": 2
+      },
+      {
+        "function": "test_ordinary_journal_or_cleanup_failure_never_releases_checked_call_facts",
+        "AST_forecast_only": 4
+      },
+      {
+        "function": "test_active_control_identity_survives_cleanup_and_no_checked_facts_are_released",
+        "AST_forecast_only": 6
+      },
+      {
+        "function": "test_first_cleanup_control_is_preserved_and_later_cleanup_is_still_attempted",
+        "AST_forecast_only": 1
+      },
+      {
+        "function": "test_external_ports_cannot_donate_canonical_error_codes",
+        "AST_forecast_only": 4
+      },
+      {
+        "function": "test_response_shape_caps_and_original_codec_are_fail_closed",
+        "AST_forecast_only": 5
+      },
+      {
+        "function": "test_invalid_supplied_timing_is_rejected_before_begin_or_handoff",
+        "AST_forecast_only": 4
+      },
+      {
+        "function": "test_wrong_plan_is_refused_without_any_port_method_call",
+        "AST_forecast_only": 1
+      },
+      {
+        "function": "test_supplied_cloud_and_local_c9_budgets_are_used_without_a_new_default",
+        "AST_forecast_only": 2
+      }
+    ]
+  },
+  "forecast_total_not_runtime": 65,
+  "source_scope_findings_expected_pending_formal_opening": [],
+  "other_source_findings": [],
+  "architecture_not_green": true,
+  "no_actual_edits": true,
+  "changes_since_early_draft": [
+    "Root-requested exactbool local pending reservation prevents distinct-ID reentry; only owner reservation clears in finally.",
+    "C9 supplied budget reapplied after BEGIN, no deadline renewal. Deadline ports cannot donate canonical refusal codes.",
+    "Native shape helpers and helper split for strict/style; immutable JournalTerminal prevents donating mutable result DTO to sink."
+  ]
+}

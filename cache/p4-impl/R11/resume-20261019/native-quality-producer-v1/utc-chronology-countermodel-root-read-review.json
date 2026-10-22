@@ -1,0 +1,16 @@
+{
+  "status": "CLOSED_NEGATIVE_SOURCE_READING_EVIDENCE_ONLY",
+  "reviewer": "/root",
+  "proposal_sha256": "25b5d097f3c300b4bb6384207ae260312d7eb281f22a8a5e3d912c7bb7986d14",
+  "source14_and_reference9_pins_exact": true,
+  "AST_anchors_verified": 39,
+  "arithmetic": {
+    "honest_probe_offset_ns": 0,
+    "initial_uncertainty_ns": 1500000,
+    "after_uncertainty_ns": 1601000,
+    "true_UTC_M1_minus_sameU_T_ns": 9000000
+  },
+  "review": "Read full ClockPlan and source policy/sample/probe/projectbracket/samplecause/estimate contracts directly. The continuous no-step countermodel is admitted by the original probe and fixedU skew/age/health branches with one retained sample; sameU correctedT +/- agedoffsetuncertainty is not a general UTC(M1) enclosure.",
+  "scope": "Disproves only the proposed enclosure under existing source contract. No product import, constructed owned source, test/runtime/model/network call, new clock rule or fullR11 acceptance. No extrapolation against every possible future contract.",
+  "disposition": "Retain nativeUTCconsumer refusal. No historicalU wrapper or new elapsed/midpoint/restamp implementation granted. Future temporal compiler needs explicit chronology/reference and scalar consumer contract."
+}

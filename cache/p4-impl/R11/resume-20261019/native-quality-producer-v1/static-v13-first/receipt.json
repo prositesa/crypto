@@ -1,0 +1,163 @@
+[
+  {
+    "path": "src/trader/admin/ctl/market_source.py",
+    "before": "886ccabb2e09a6a31f5680ce5d6f3ccea98cca3f4aac41628274654f81eee9ba",
+    "sha256": "886ccabb2e09a6a31f5680ce5d6f3ccea98cca3f4aac41628274654f81eee9ba",
+    "exit": 0,
+    "problems": []
+  },
+  {
+    "path": "src/trader/marketdata/publisher.py",
+    "before": "b5a11ee88972b3f8d9d00a0ad896477784122e71362d180253a8ff22ec08ade7",
+    "sha256": "b5a11ee88972b3f8d9d00a0ad896477784122e71362d180253a8ff22ec08ade7",
+    "exit": 0,
+    "problems": []
+  },
+  {
+    "path": "src/trader/risk/market_source.py",
+    "before": "b574f15c1840374492356a5c671c886587fb173abc5e2800d7f654215cc670b6",
+    "sha256": "f82863ba622c05ff210032e3d11de5537e63e11af28f35087cee8c386344458d",
+    "exit": 1,
+    "problems": [
+      {
+        "cell": null,
+        "code": "PLR0913",
+        "end_location": {
+          "column": 28,
+          "row": 573
+        },
+        "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\risk\\market_source.py",
+        "fix": null,
+        "location": {
+          "column": 5,
+          "row": 573
+        },
+        "message": "Too many arguments in function definition (9 > 7)",
+        "name": "too-many-arguments",
+        "noqa_row": 573,
+        "severity": "error",
+        "url": "https://docs.astral.sh/ruff/rules/too-many-arguments"
+      },
+      {
+        "cell": null,
+        "code": "PLR0917",
+        "end_location": {
+          "column": 28,
+          "row": 573
+        },
+        "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\risk\\market_source.py",
+        "fix": null,
+        "location": {
+          "column": 5,
+          "row": 573
+        },
+        "message": "Too many positional arguments (9 > 7)",
+        "name": "too-many-positional-arguments",
+        "noqa_row": 573,
+        "severity": "error",
+        "url": "https://docs.astral.sh/ruff/rules/too-many-positional-arguments"
+      },
+      {
+        "cell": null,
+        "code": "FBT001",
+        "end_location": {
+          "column": 17,
+          "row": 581
+        },
+        "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\risk\\market_source.py",
+        "fix": null,
+        "location": {
+          "column": 5,
+          "row": 581
+        },
+        "message": "Boolean-typed positional argument in function definition",
+        "name": "boolean-type-hint-positional-argument",
+        "noqa_row": 581,
+        "severity": "error",
+        "url": "https://docs.astral.sh/ruff/rules/boolean-type-hint-positional-argument"
+      },
+      {
+        "cell": null,
+        "code": "SLF001",
+        "end_location": {
+          "column": 34,
+          "row": 600
+        },
+        "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\risk\\market_source.py",
+        "fix": null,
+        "location": {
+          "column": 17,
+          "row": 600
+        },
+        "message": "Private member accessed: `_valid`",
+        "name": "private-member-access",
+        "noqa_row": 600,
+        "severity": "error",
+        "url": "https://docs.astral.sh/ruff/rules/private-member-access"
+      },
+      {
+        "cell": null,
+        "code": "RUF100",
+        "end_location": {
+          "column": 27,
+          "row": 601
+        },
+        "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\risk\\market_source.py",
+        "fix": {
+          "applicability": "safe",
+          "edits": [
+            {
+              "content": "",
+              "end_location": {
+                "column": 49,
+                "row": 601
+              },
+              "location": {
+                "column": 11,
+                "row": 601
+              }
+            }
+          ],
+          "message": "Remove unused `noqa` directive"
+        },
+        "location": {
+          "column": 13,
+          "row": 601
+        },
+        "message": "Unused `noqa` directive (unused: `SLF001`)",
+        "name": "unused-noqa",
+        "noqa_row": 601,
+        "severity": "error",
+        "url": "https://docs.astral.sh/ruff/rules/unused-noqa"
+      }
+    ]
+  },
+  {
+    "path": "src/trader_domain/market_source.py",
+    "before": "47acfeeba1941e952772536406be13417e33e57f2d73fb747eabfe566668ea2c",
+    "sha256": "47acfeeba1941e952772536406be13417e33e57f2d73fb747eabfe566668ea2c",
+    "exit": 0,
+    "problems": []
+  },
+  {
+    "path": "src/trader_domain/quality_publication.py",
+    "before": "388ac3fc474ba047cdeb9a13c8212d1922c0de72c4dd87bb145722b2435a9ff7",
+    "sha256": "388ac3fc474ba047cdeb9a13c8212d1922c0de72c4dd87bb145722b2435a9ff7",
+    "exit": 0,
+    "problems": []
+  },
+  {
+    "path": "tests/unit/ctl/test_native_quality_producer.py",
+    "before": "1722f1ed0c1ad15eeca4811ecb5d7793e1b0005822fe5e2e15b3f9e19642e1ef",
+    "sha256": "1722f1ed0c1ad15eeca4811ecb5d7793e1b0005822fe5e2e15b3f9e19642e1ef",
+    "exit": 0,
+    "problems": []
+  },
+  {
+    "path": "tests/unit/marketdata/test_native_quality_inputs.py",
+    "before": "4f8d6c78fa84355d166ca951f0a3fded3a90a58fcd8e9224459bbbf479c53c7f",
+    "sha256": "4f8d6c78fa84355d166ca951f0a3fded3a90a58fcd8e9224459bbbf479c53c7f",
+    "exit": 0,
+    "problems": []
+  }
+]

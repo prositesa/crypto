@@ -279,6 +279,7 @@ type _PreviousState = Literal["UNCHANGED", "ATTEMPTED_UNKNOWN", "REPLACE_RETURNE
 type _BarrierState = Literal["NONE", "PREVIOUS_FSYNC_RETURNED", "PRIMARY_FSYNC_RETURNED"]
 type _WriteReason = Literal["OK", "SHAPE", "PERMISSIONS", "STORAGE"]
 type _FileIdentity = tuple[int, int]
+_TEMP_TOKEN_HEX_CHARS = 16
 _WRITE_FLAGS = os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW | os.O_CLOEXEC
 _w_open, _w_fstat, _w_fchmod = os.open, os.fstat, os.fchmod
 _w_write, _w_fsync, _w_close = os.write, os.fsync, os.close
@@ -324,7 +325,7 @@ def _write_shape(parent: object, old: object, data: object, token: object, uid: 
         and type(data) is bytes
         and len(data) <= MAX_FILE_BYTES
         and type(token) is str
-        and len(token) == 16
+        and len(token) == _TEMP_TOKEN_HEX_CHARS
         and all(character in "0123456789abcdef" for character in token)
     )
 
@@ -516,7 +517,7 @@ def _write_os_reason(error: OSError) -> _WriteReason:
         if type(code) is int and code in (errno.EACCES, errno.EPERM, errno.ELOOP, errno.ENOTDIR):
             return "PERMISSIONS"
     except Exception:  # noqa: BLE001 -- No error text/property donation.
-        pass
+        return "STORAGE"
     return "STORAGE"
 
 

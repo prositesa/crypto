@@ -9,6 +9,7 @@ import errno
 import fcntl
 import os
 from collections.abc import Iterator
+from contextlib import suppress
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
@@ -62,18 +63,22 @@ class World:
 @pytest.fixture
 def world(tmp_path: Path) -> Iterator[World]:
     base = Path("/vault-test")
-    assert os.getuid() == 1000 and base.stat().st_uid == os.getuid()
+    assert os.getuid() == 1000
+    assert base.stat().st_uid == os.getuid()
     directory = base / tmp_path.name
     directory.mkdir(mode=0o700)
     directory.chmod(0o700)
     # Public synthetic vectors, not real vault material or entry plaintext.
     keys = Subkeys(bytes(range(16)), AESGCM(bytes(range(32))), AESGCM(bytes(reversed(range(32)))))
     index = make_index(NAMESPACE, ())
-    frames = tuple(
-        seal_index_file(keys, index, generation, 100, lambda size, n=generation: bytes([n]) * size,
-                        expected_namespace=NAMESPACE)
-        for generation in (40, 41, 42)
-    )
+
+    def frame(generation: int) -> bytes:
+        def nonce(size: int) -> bytes:
+            return bytes([generation]) * size
+
+        return seal_index_file(keys, index, generation, 100, nonce, expected_namespace=NAMESPACE)
+
+    frames = tuple(frame(generation) for generation in (40, 41, 42))
     prior_data, old_data, new_data = frames
     for name, data in (("vault.tv1", old_data), ("vault.tv1.prev", prior_data)):
         path = directory / name
@@ -81,19 +86,24 @@ def world(tmp_path: Path) -> Iterator[World]:
         path.chmod(0o600)
     parent = os.open(directory, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW | os.O_CLOEXEC)
     old = os.open("vault.tv1", os.O_RDONLY | os.O_NOFOLLOW | os.O_CLOEXEC, dir_fd=parent)
-    lock = os.open("vault.lock", os.O_RDWR | os.O_CREAT | os.O_EXCL | os.O_CLOEXEC, 0o600, dir_fd=parent)
+    lock = os.open(
+        "vault.lock", os.O_RDWR | os.O_CREAT | os.O_EXCL | os.O_CLOEXEC, 0o600, dir_fd=parent
+    )
     fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
-    assert open_index_file(os.pread(old, len(old_data) + 1, 0), (keys,), expected_namespace=NAMESPACE)[0].generation == 41
+    assert (
+        open_index_file(os.pread(old, len(old_data) + 1, 0), (keys,), expected_namespace=NAMESPACE)[
+            0
+        ].generation
+        == 41
+    )
     assert open_index_file(new_data, (keys,), expected_namespace=NAMESPACE)[0].generation == 42
     held = World(directory, parent, old, lock, old_data, new_data, prior_data, keys)
     try:
         yield held
     finally:
         for fd in (old, lock, parent):
-            try:
-                os.close(fd)
-            except OSError:
-                pass  # Borrowed-FD oracles below own the failure, not teardown noise.
+            with suppress(OSError):
+                os.close(fd)  # Borrowed-FD oracles own failures, not teardown noise.
 
 
 @dataclass(slots=True)
@@ -146,12 +156,22 @@ class Trace:
         os.close(fd)  # Controlled errors happen after a real close; not unconditional noleak.
         self.fault(stage)
 
-    def link(self, source: str, target: str, *, src_dir_fd: int, dst_dir_fd: int, follow_symlinks: bool) -> None:
-        assert source == "vault.tv1" and target == PREV_NAME and not follow_symlinks
+    def link(
+        self, source: str, target: str, *, src_dir_fd: int, dst_dir_fd: int, follow_symlinks: bool
+    ) -> None:
+        assert source == "vault.tv1"
+        assert target == PREV_NAME
+        assert not follow_symlinks
         assert src_dir_fd == dst_dir_fd == self.world.parent
         self.events.append("link")
         self.fault("link")
-        os.link(source, target, src_dir_fd=src_dir_fd, dst_dir_fd=dst_dir_fd, follow_symlinks=follow_symlinks)
+        os.link(
+            source,
+            target,
+            src_dir_fd=src_dir_fd,
+            dst_dir_fd=dst_dir_fd,
+            follow_symlinks=follow_symlinks,
+        )
 
     def replace(self, source: str, target: str, *, src_dir_fd: int, dst_dir_fd: int) -> None:
         stage = "replace:previous" if target == "vault.tv1.prev" else "replace:primary"
@@ -163,9 +183,15 @@ class Trace:
         self.fault(stage + ":after")
 
     def install(self, monkeypatch: pytest.MonkeyPatch) -> None:
-        for name, value in (("_w_open", self.open), ("_w_fchmod", self.chmod), ("_w_write", self.write),
-                            ("_w_fsync", self.fsync), ("_w_close", self.close), ("_w_link", self.link),
-                            ("_w_replace", self.replace)):
+        for name, value in (
+            ("_w_open", self.open),
+            ("_w_fchmod", self.chmod),
+            ("_w_write", self.write),
+            ("_w_fsync", self.fsync),
+            ("_w_close", self.close),
+            ("_w_link", self.link),
+            ("_w_replace", self.replace),
+        ):
             monkeypatch.setattr(kernel, name, value)
 
 
@@ -177,61 +203,125 @@ def assert_borrowed_and_old(world: World) -> None:
 
 
 def test_complete_authenticated_replacement_has_ordered_barriers_and_preserves_old_inode(
-    world: World, monkeypatch: pytest.MonkeyPatch,
+    world: World,
+    monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     os.link(world.directory / "vault.tv1", world.directory / "old-hardlink")
     trace = Trace(world)
     trace.install(monkeypatch)
     outcome = world.replace()
-    assert outcome == ("REPLACE_RETURNED", "REPLACE_RETURNED", "PRIMARY_FSYNC_RETURNED", False, "OK", False)
-    assert world.primary() == world.new_data and world.previous() == world.old_data
+    assert outcome == (
+        "REPLACE_RETURNED",
+        "REPLACE_RETURNED",
+        "PRIMARY_FSYNC_RETURNED",
+        False,
+        "OK",
+        False,
+    )
+    assert world.primary() == world.new_data
+    assert world.previous() == world.old_data
     assert (world.directory / "old-hardlink").read_bytes() == world.old_data
     assert_borrowed_and_old(world)
-    assert trace.events == ["open:new", "chmod", "write", "file-sync", "close:new", "link",
-                            "open:previous", "replace:previous", "previous-sync", "replace:primary",
-                            "primary-sync", "close:previous"]
-    assert not (world.directory / NEW_NAME).exists() and not (world.directory / PREV_NAME).exists()
-    assert kernel.read_index(str(world.directory), (world.keys,), expected_uid=os.getuid(), expected_namespace=NAMESPACE)[0].generation == 42
+    assert trace.events == [
+        "open:new",
+        "chmod",
+        "write",
+        "file-sync",
+        "close:new",
+        "link",
+        "open:previous",
+        "replace:previous",
+        "previous-sync",
+        "replace:primary",
+        "primary-sync",
+        "close:previous",
+    ]
+    assert not (world.directory / NEW_NAME).exists()
+    assert not (world.directory / PREV_NAME).exists()
+    assert (
+        kernel.read_index(
+            str(world.directory),
+            (world.keys,),
+            expected_uid=os.getuid(),
+            expected_namespace=NAMESPACE,
+        )[0].generation
+        == 42
+    )
     assert type(outcome) is kernel._ReplaceOutcome
     with pytest.raises(AttributeError):
-        setattr(outcome, "reason", "SHAPE")
+        object.__setattr__(outcome, "reason", "SHAPE")
 
 
-@pytest.mark.parametrize("changes", [
-    {"parent_fd": True}, {"old_fd": -1}, {"expected_uid": False}, {"expected_uid": 2**32 - 1},
-    {"prepared": bytearray(b"public")}, {"prepared": b"x" * (1024 * 1024 + 1)},
-    {"token": "../unowned-name"}, {"token": "A" * 16},
-])
-def test_native_shape_refusal_has_no_filesystem_effect(world: World, changes: dict[str, object], monkeypatch: pytest.MonkeyPatch) -> None:
+@pytest.mark.parametrize(
+    "changes",
+    [
+        {"parent_fd": True},
+        {"old_fd": -1},
+        {"expected_uid": False},
+        {"expected_uid": 2**32 - 1},
+        {"prepared": bytearray(b"public")},
+        {"prepared": b"x" * (1024 * 1024 + 1)},
+        {"token": "../unowned-name"},
+        {"token": "A" * 16},
+    ],
+)
+def test_native_shape_refusal_has_no_filesystem_effect(
+    world: World, changes: dict[str, object], monkeypatch: pytest.MonkeyPatch
+) -> None:
     def donor(*_args: object, **_kwargs: object) -> object:
         raise AssertionError("shape refusal must precede filesystem protocols")
+
     monkeypatch.setattr(kernel, "_w_fstat", donor)
     outcome = world.replace(**changes)
-    assert outcome.primary == "NOT_ATTEMPTED" and outcome.reason == "SHAPE"
-    assert outcome.previous == "UNCHANGED" and not outcome.cleanup_failed
-    assert world.primary() == world.old_data and world.previous() == world.prior_data
+    assert outcome.primary == "NOT_ATTEMPTED"
+    assert outcome.reason == "SHAPE"
+    assert outcome.previous == "UNCHANGED"
+    assert not outcome.cleanup_failed
+    assert world.primary() == world.old_data
+    assert world.previous() == world.prior_data
 
 
 def test_foreign_native_subclasses_are_refused_without_their_protocols(world: World) -> None:
     calls: list[str] = []
+
     class Text(str):
+        __slots__ = ()
+
         def __len__(self) -> int:
             calls.append("text")
             raise AssertionError
+
     class Data(bytes):
         def __len__(self) -> int:
             calls.append("bytes")
             raise AssertionError
+
     class Descriptor(int):
         def __ge__(self, other: object) -> bool:
             calls.append("compare")
             raise AssertionError
-    for changes in ({"token": Text(TOKEN)}, {"prepared": Data(b"x")}, {"parent_fd": Descriptor(world.parent)}):
+
+    for changes in (
+        {"token": Text(TOKEN)},
+        {"prepared": Data(b"x")},
+        {"parent_fd": Descriptor(world.parent)},
+    ):
         assert world.replace(**changes).reason == "SHAPE"
-    assert calls == [] and world.primary() == world.old_data
+    assert calls == []
+    assert world.primary() == world.old_data
 
 
-@pytest.mark.parametrize("entry", ["primary-symlink", "primary-fifo", "previous-symlink", "previous-directory", "primary-mode", "directory-mode"])
+@pytest.mark.parametrize(
+    "entry",
+    [
+        "primary-symlink",
+        "primary-fifo",
+        "previous-symlink",
+        "previous-directory",
+        "primary-mode",
+        "directory-mode",
+    ],
+)
 def test_unsafe_metadata_refuses_before_temporary_creation(world: World, entry: str) -> None:
     primary, previous = world.directory / "vault.tv1", world.directory / "vault.tv1.prev"
     if entry == "directory-mode":
@@ -251,8 +341,10 @@ def test_unsafe_metadata_refuses_before_temporary_creation(world: World, entry: 
         else:
             previous.mkdir(mode=0o700)
     outcome = world.replace()
-    assert outcome.reason == "PERMISSIONS" and outcome.primary == "NOT_ATTEMPTED"
-    assert not (world.directory / NEW_NAME).exists() and not (world.directory / PREV_NAME).exists()
+    assert outcome.reason == "PERMISSIONS"
+    assert outcome.primary == "NOT_ATTEMPTED"
+    assert not (world.directory / NEW_NAME).exists()
+    assert not (world.directory / PREV_NAME).exists()
     assert world.held_old() == world.old_data
 
 
@@ -268,79 +360,118 @@ def test_temporary_mode_is_exact_independent_of_umask(world: World, umask: int) 
     assert (world.directory / "vault.tv1.prev").stat().st_mode & 0o7777 == 0o600
 
 
-def test_short_native_writes_reconstruct_the_complete_file(world: World, monkeypatch: pytest.MonkeyPatch) -> None:
+def test_short_native_writes_reconstruct_the_complete_file(
+    world: World, monkeypatch: pytest.MonkeyPatch
+) -> None:
     counts: list[int] = []
+
     def write(fd: int, data: memoryview) -> int:
         written = os.write(fd, data[:7])
         counts.append(written)
         return written
+
     monkeypatch.setattr(kernel, "_w_write", write)
     assert world.replace().reason == "OK"
-    assert len(counts) > 1 and sum(counts) == len(world.new_data)
-    assert world.primary() == world.new_data and world.previous() == world.old_data
+    assert len(counts) > 1
+    assert sum(counts) == len(world.new_data)
+    assert world.primary() == world.new_data
+    assert world.previous() == world.old_data
 
 
 @pytest.mark.parametrize("reported", [0, -1, True, 2**63])
-def test_invalid_write_count_never_reaches_primary_or_previous(world: World, reported: int, monkeypatch: pytest.MonkeyPatch) -> None:
+def test_invalid_write_count_never_reaches_primary_or_previous(
+    world: World, reported: int, monkeypatch: pytest.MonkeyPatch
+) -> None:
     calls: list[bool] = []
+
     def write(_fd: int, _data: object) -> int:
         calls.append(True)
         return reported
+
     monkeypatch.setattr(kernel, "_w_write", write)
     outcome = world.replace()
-    assert outcome.reason == "STORAGE" and outcome.primary == "NOT_ATTEMPTED"
-    assert outcome.previous == "UNCHANGED" and calls == [True]
-    assert world.primary() == world.old_data and world.previous() == world.prior_data
+    assert outcome.reason == "STORAGE"
+    assert outcome.primary == "NOT_ATTEMPTED"
+    assert outcome.previous == "UNCHANGED"
+    assert calls == [True]
+    assert world.primary() == world.old_data
+    assert world.previous() == world.prior_data
 
 
-@pytest.mark.parametrize("stage,primary,previous,barrier", [
-    ("open:new", "NOT_ATTEMPTED", "UNCHANGED", "NONE"),
-    ("chmod", "NOT_ATTEMPTED", "UNCHANGED", "NONE"),
-    ("write", "NOT_ATTEMPTED", "UNCHANGED", "NONE"),
-    ("file-sync", "NOT_ATTEMPTED", "UNCHANGED", "NONE"),
-    ("close:new", "NOT_ATTEMPTED", "UNCHANGED", "NONE"),
-    ("link", "NOT_ATTEMPTED", "UNCHANGED", "NONE"),
-    ("open:previous", "NOT_ATTEMPTED", "UNCHANGED", "NONE"),
-    ("replace:previous", "NOT_ATTEMPTED", "ATTEMPTED_UNKNOWN", "NONE"),
-    ("previous-sync", "NOT_ATTEMPTED", "REPLACE_RETURNED", "NONE"),
-    ("replace:primary", "ATTEMPTED_UNKNOWN", "REPLACE_RETURNED", "PREVIOUS_FSYNC_RETURNED"),
-    ("primary-sync", "REPLACE_RETURNED", "REPLACE_RETURNED", "PREVIOUS_FSYNC_RETURNED"),
-    ("close:previous", "REPLACE_RETURNED", "REPLACE_RETURNED", "PRIMARY_FSYNC_RETURNED"),
-])
-def test_every_stage_failure_retains_truthful_commit_facts_without_replay(world: World, stage: str, primary: str, previous: str, barrier: str, monkeypatch: pytest.MonkeyPatch) -> None:
+@pytest.mark.parametrize(
+    ("stage", "primary", "previous", "barrier"),
+    [
+        ("open:new", "NOT_ATTEMPTED", "UNCHANGED", "NONE"),
+        ("chmod", "NOT_ATTEMPTED", "UNCHANGED", "NONE"),
+        ("write", "NOT_ATTEMPTED", "UNCHANGED", "NONE"),
+        ("file-sync", "NOT_ATTEMPTED", "UNCHANGED", "NONE"),
+        ("close:new", "NOT_ATTEMPTED", "UNCHANGED", "NONE"),
+        ("link", "NOT_ATTEMPTED", "UNCHANGED", "NONE"),
+        ("open:previous", "NOT_ATTEMPTED", "UNCHANGED", "NONE"),
+        ("replace:previous", "NOT_ATTEMPTED", "ATTEMPTED_UNKNOWN", "NONE"),
+        ("previous-sync", "NOT_ATTEMPTED", "REPLACE_RETURNED", "NONE"),
+        ("replace:primary", "ATTEMPTED_UNKNOWN", "REPLACE_RETURNED", "PREVIOUS_FSYNC_RETURNED"),
+        ("primary-sync", "REPLACE_RETURNED", "REPLACE_RETURNED", "PREVIOUS_FSYNC_RETURNED"),
+        ("close:previous", "REPLACE_RETURNED", "REPLACE_RETURNED", "PRIMARY_FSYNC_RETURNED"),
+    ],
+)
+def test_every_stage_failure_retains_truthful_commit_facts_without_replay(
+    world: World,
+    stage: str,
+    primary: str,
+    previous: str,
+    barrier: str,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
     trace = Trace(world, stage)
     trace.install(monkeypatch)
     outcome = world.replace()
     assert (outcome.primary, outcome.previous, outcome.barrier) == (primary, previous, barrier)
     assert outcome.reason == "STORAGE"
     assert world.primary() == (world.new_data if primary == "REPLACE_RETURNED" else world.old_data)
-    assert world.previous() == (world.old_data if previous == "REPLACE_RETURNED" else world.prior_data)
-    assert trace.events.count("replace:primary") <= 1 and trace.events.count("replace:previous") <= 1
-    assert not (world.directory / NEW_NAME).exists() and not (world.directory / PREV_NAME).exists()
+    assert world.previous() == (
+        world.old_data if previous == "REPLACE_RETURNED" else world.prior_data
+    )
+    assert trace.events.count("replace:primary") <= 1
+    assert trace.events.count("replace:previous") <= 1
+    assert not (world.directory / NEW_NAME).exists()
+    assert not (world.directory / PREV_NAME).exists()
     assert_borrowed_and_old(world)
     if stage == "close:previous":
-        assert outcome.cleanup_failed and outcome.barrier == "PRIMARY_FSYNC_RETURNED"
+        assert outcome.cleanup_failed
+        assert outcome.barrier == "PRIMARY_FSYNC_RETURNED"
         assert world.primary() == world.new_data  # Non-OK must not invite mutator replay.
 
 
 @pytest.mark.parametrize("target", ["previous", "primary"])
-def test_replace_completed_then_raised_stays_unknown_without_rollback(world: World, target: str, monkeypatch: pytest.MonkeyPatch) -> None:
+def test_replace_completed_then_raised_stays_unknown_without_rollback(
+    world: World, target: str, monkeypatch: pytest.MonkeyPatch
+) -> None:
     trace = Trace(world, f"replace:{target}:after")
     trace.install(monkeypatch)
     outcome = world.replace()
     if target == "previous":
-        assert outcome.primary == "NOT_ATTEMPTED" and outcome.previous == "ATTEMPTED_UNKNOWN"
-        assert outcome.barrier == "NONE" and world.primary() == world.old_data
+        assert outcome.primary == "NOT_ATTEMPTED"
+        assert outcome.previous == "ATTEMPTED_UNKNOWN"
+        assert outcome.barrier == "NONE"
+        assert world.primary() == world.old_data
     else:
-        assert outcome.primary == "ATTEMPTED_UNKNOWN" and outcome.previous == "REPLACE_RETURNED"
-        assert outcome.barrier == "PREVIOUS_FSYNC_RETURNED" and world.primary() == world.new_data
-    assert world.previous() == world.old_data and outcome.reason == "STORAGE"
+        assert outcome.primary == "ATTEMPTED_UNKNOWN"
+        assert outcome.previous == "REPLACE_RETURNED"
+        assert outcome.barrier == "PREVIOUS_FSYNC_RETURNED"
+        assert world.primary() == world.new_data
+    assert world.previous() == world.old_data
+    assert outcome.reason == "STORAGE"
     assert trace.events.count(f"replace:{target}") == 1
     assert_borrowed_and_old(world)
 
 
-@pytest.mark.parametrize("name,hardlink", [(NEW_NAME, False), (PREV_NAME, False), (PREV_NAME, True)])
-def test_exclusive_collision_is_never_owned_even_with_matching_old_inode(world: World, name: str, hardlink: bool) -> None:
+@pytest.mark.parametrize(
+    ("name", "hardlink"), [(NEW_NAME, False), (PREV_NAME, False), (PREV_NAME, True)]
+)
+def test_exclusive_collision_is_never_owned_even_with_matching_old_inode(
+    world: World, name: str, hardlink: bool
+) -> None:
     path = world.directory / name
     if hardlink:
         os.link(world.directory / "vault.tv1", path)
@@ -349,87 +480,129 @@ def test_exclusive_collision_is_never_owned_even_with_matching_old_inode(world: 
         path.chmod(0o600)
     identity, data = path.stat().st_ino, path.read_bytes()
     outcome = world.replace()
-    assert outcome.reason == "STORAGE" and outcome.primary == "NOT_ATTEMPTED"
-    assert path.stat().st_ino == identity and path.read_bytes() == data
-    assert world.primary() == world.old_data and world.previous() == world.prior_data
+    assert outcome.reason == "STORAGE"
+    assert outcome.primary == "NOT_ATTEMPTED"
+    assert path.stat().st_ino == identity
+    assert path.read_bytes() == data
+    assert world.primary() == world.old_data
+    assert world.previous() == world.prior_data
 
 
 @pytest.mark.parametrize("operation", ["open", "link"])
-def test_completed_then_raised_creation_leaves_unregistered_orphan(world: World, operation: str, monkeypatch: pytest.MonkeyPatch) -> None:
+def test_completed_then_raised_creation_leaves_unregistered_orphan(
+    world: World, operation: str, monkeypatch: pytest.MonkeyPatch
+) -> None:
     # Wrapper faults exceed native failure semantics intentionally. A returned
     # unknown FD is retained by the TEST only, so it can be closed after oracle.
     unknown: list[int] = []
     if operation == "open":
+
         def create(path: str, flags: int, mode: int = 0o777, *, dir_fd: int | None = None) -> int:
             unknown.append(os.open(path, flags, mode, dir_fd=dir_fd))
             raise OSError("creation-effect-before-refusal")
+
         monkeypatch.setattr(kernel, "_w_open", create)
     else:
-        def link(source: str, target: str, *, src_dir_fd: int, dst_dir_fd: int, follow_symlinks: bool) -> None:
-            os.link(source, target, src_dir_fd=src_dir_fd, dst_dir_fd=dst_dir_fd, follow_symlinks=follow_symlinks)
+
+        def link(
+            source: str, target: str, *, src_dir_fd: int, dst_dir_fd: int, follow_symlinks: bool
+        ) -> None:
+            os.link(
+                source,
+                target,
+                src_dir_fd=src_dir_fd,
+                dst_dir_fd=dst_dir_fd,
+                follow_symlinks=follow_symlinks,
+            )
             raise OSError("link-effect-before-refusal")
+
         monkeypatch.setattr(kernel, "_w_link", link)
     try:
         outcome = world.replace()
         orphan = world.directory / (NEW_NAME if operation == "open" else PREV_NAME)
-        assert outcome.possible_orphan and outcome.primary == "NOT_ATTEMPTED"
-        assert outcome.reason == "STORAGE" and orphan.exists()
-        assert world.primary() == world.old_data and world.previous() == world.prior_data
+        assert outcome.possible_orphan
+        assert outcome.primary == "NOT_ATTEMPTED"
+        assert outcome.reason == "STORAGE"
+        assert orphan.exists()
+        assert world.primary() == world.old_data
+        assert world.previous() == world.prior_data
     finally:
         for fd in unknown:
             os.close(fd)
 
 
-def test_registration_failure_closes_unregistered_fd_once_but_leaves_unowned_name(world: World, monkeypatch: pytest.MonkeyPatch) -> None:
+def test_registration_failure_closes_unregistered_fd_once_but_leaves_unowned_name(
+    world: World, monkeypatch: pytest.MonkeyPatch
+) -> None:
     class RefuseAppend(list[int]):
-        def append(self, fd: int) -> None:
+        def append(self, _fd: int) -> None:
             raise MemoryError("synthetic-registration")
+
     original = kernel._register_write_fd
     registered: list[int] = []
     closed: list[int] = []
+
     def register(fd: int, _fds: list[int]) -> None:
         registered.append(fd)
         original(fd, RefuseAppend())
+
     def close(fd: int) -> None:
         closed.append(fd)
         os.close(fd)
+
     monkeypatch.setattr(kernel, "_register_write_fd", register)
     monkeypatch.setattr(kernel, "_w_close", close)
     outcome = world.replace()
-    assert len(registered) == 1 and closed == registered
-    assert outcome.possible_orphan and outcome.reason == "STORAGE"
-    assert (world.directory / NEW_NAME).exists() and world.primary() == world.old_data
-    with pytest.raises(OSError) as caught:
+    assert len(registered) == 1
+    assert closed == registered
+    assert outcome.possible_orphan
+    assert outcome.reason == "STORAGE"
+    assert (world.directory / NEW_NAME).exists()
+    assert world.primary() == world.old_data
+    with pytest.raises(OSError, match=rf"\[Errno {errno.EBADF}\]") as caught:
         os.fstat(registered[0])
     assert caught.value.errno == errno.EBADF
 
 
-def test_foreign_substitution_before_cleanup_identity_check_is_preserved(world: World, monkeypatch: pytest.MonkeyPatch) -> None:
+def test_foreign_substitution_before_cleanup_identity_check_is_preserved(
+    world: World, monkeypatch: pytest.MonkeyPatch
+) -> None:
     def write(_fd: int, _data: object) -> int:
         path = world.directory / NEW_NAME
         path.unlink()
         path.write_bytes(b"public-foreign-replacement")
         path.chmod(0o600)
         return 0
+
     monkeypatch.setattr(kernel, "_w_write", write)
     outcome = world.replace()
-    assert outcome.reason == "STORAGE" and outcome.cleanup_failed and outcome.possible_orphan
+    assert outcome.reason == "STORAGE"
+    assert outcome.cleanup_failed
+    assert outcome.possible_orphan
     assert (world.directory / NEW_NAME).read_bytes() == b"public-foreign-replacement"
-    assert world.primary() == world.old_data and world.previous() == world.prior_data
+    assert world.primary() == world.old_data
+    assert world.previous() == world.prior_data
 
 
-def test_cleanup_unlink_failure_leaves_artifact_without_erasing_failure_stage(world: World, monkeypatch: pytest.MonkeyPatch) -> None:
+def test_cleanup_unlink_failure_leaves_artifact_without_erasing_failure_stage(
+    world: World, monkeypatch: pytest.MonkeyPatch
+) -> None:
     attempts: list[str] = []
     monkeypatch.setattr(kernel, "_w_write", lambda _fd, _data: 0)
+
     def unlink(name: str, *, dir_fd: int) -> None:
         assert dir_fd == world.parent
         attempts.append(name)
         raise OSError("synthetic-unlink")
+
     monkeypatch.setattr(kernel, "_w_unlink", unlink)
     outcome = world.replace()
-    assert attempts == [NEW_NAME] and outcome.cleanup_failed
-    assert outcome.primary == "NOT_ATTEMPTED" and outcome.reason == "STORAGE"
-    assert (world.directory / NEW_NAME).exists() and world.primary() == world.old_data
+    assert attempts == [NEW_NAME]
+    assert outcome.cleanup_failed
+    assert outcome.primary == "NOT_ATTEMPTED"
+    assert outcome.reason == "STORAGE"
+    assert (world.directory / NEW_NAME).exists()
+    assert world.primary() == world.old_data
     # possible_orphan=False is not a guarantee that every temporary name vanished.
 
 
@@ -438,59 +611,83 @@ def test_held_parent_rename_uses_the_original_directory(world: World) -> None:
     world.directory.rename(moved)
     world.directory = moved
     assert world.replace().reason == "OK"
-    assert world.primary() == world.new_data and world.previous() == world.old_data
+    assert world.primary() == world.new_data
+    assert world.previous() == world.old_data
     assert_borrowed_and_old(world)
 
 
-def test_active_process_control_wins_and_remaining_owned_cleanup_is_attempted(world: World, monkeypatch: pytest.MonkeyPatch) -> None:
+def test_active_process_control_wins_and_remaining_owned_cleanup_is_attempted(
+    world: World, monkeypatch: pytest.MonkeyPatch
+) -> None:
     seen: list[str] = []
+
     class Stop(BaseException):
         pass
+
     original = Stop("original-control")
+
     def write(_fd: int, _data: object) -> int:
         raise original
+
     def close(fd: int) -> None:
         os.close(fd)
         seen.append("close")
         raise KeyboardInterrupt
+
     def unlink(name: str, *, dir_fd: int) -> None:
         os.unlink(name, dir_fd=dir_fd)
         seen.append("unlink")
+
     monkeypatch.setattr(kernel, "_w_write", write)
     monkeypatch.setattr(kernel, "_w_close", close)
     monkeypatch.setattr(kernel, "_w_unlink", unlink)
     with pytest.raises(Stop) as caught:
         world.replace()
-    assert caught.value is original and seen == ["close", "unlink"]
-    assert world.primary() == world.old_data and world.previous() == world.prior_data
+    assert caught.value is original
+    assert seen == ["close", "unlink"]
+    assert world.primary() == world.old_data
+    assert world.previous() == world.prior_data
     assert_borrowed_and_old(world)
 
 
-def test_outcome_retains_only_closed_scalar_facts_and_no_foreign_text(world: World, monkeypatch: pytest.MonkeyPatch) -> None:
+def test_outcome_retains_only_closed_scalar_facts_and_no_foreign_text(
+    world: World, monkeypatch: pytest.MonkeyPatch
+) -> None:
     offered = "public-untrusted-error-marker"
+
     def write(_fd: int, _data: object) -> int:
         raise OSError(offered)
+
     monkeypatch.setattr(kernel, "_w_write", write)
     outcome = world.replace()
-    assert type(outcome) is kernel._ReplaceOutcome and len(outcome) == 6
-    assert all(type(value) is str for value in (outcome.primary, outcome.previous, outcome.barrier, outcome.reason))
+    assert type(outcome) is kernel._ReplaceOutcome
+    assert len(outcome) == 6
+    assert all(
+        type(value) is str
+        for value in (outcome.primary, outcome.previous, outcome.barrier, outcome.reason)
+    )
     assert type(outcome.cleanup_failed) is type(outcome.possible_orphan) is bool
     rendered = repr(outcome)
-    assert offered not in rendered and TOKEN not in rendered and str(world.directory) not in rendered
-    assert outcome.reason == "STORAGE" and world.primary() == world.old_data
+    assert offered not in rendered
+    assert TOKEN not in rendered
+    assert str(world.directory) not in rendered
+    assert outcome.reason == "STORAGE"
+    assert world.primary() == world.old_data
 
 
 def test_control_from_errno_handler_survives_a_distinct_cleanup_control(
-    world: World, monkeypatch: pytest.MonkeyPatch,
+    world: World,
+    monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     original = KeyboardInterrupt("original-errno-control")
     seen: list[str] = []
 
     class ForeignStorageError(OSError):
-        @property
-        def errno(self) -> int:
-            seen.append("errno")
-            raise original
+        def __getattribute__(self, name: str) -> Any:
+            if name == "errno":
+                seen.append("errno")
+                raise original
+            return super().__getattribute__(name)
 
     def fsync(_fd: int) -> None:
         seen.append("file-sync")
@@ -513,12 +710,14 @@ def test_control_from_errno_handler_survives_a_distinct_cleanup_control(
     assert caught.value is original
     assert seen == ["file-sync", "errno", "close", "unlink"]
     assert not (world.directory / NEW_NAME).exists()
-    assert world.primary() == world.old_data and world.previous() == world.prior_data
+    assert world.primary() == world.old_data
+    assert world.previous() == world.prior_data
     assert_borrowed_and_old(world)
 
 
 def test_first_cleanup_control_propagates_after_remaining_owned_names_are_attempted(
-    world: World, monkeypatch: pytest.MonkeyPatch,
+    world: World,
+    monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     original = SystemExit("first-cleanup-control")
     seen: list[str] = []
@@ -541,6 +740,8 @@ def test_first_cleanup_control_propagates_after_remaining_owned_names_are_attemp
     monkeypatch.setattr(kernel, "_w_unlink", unlink)
     with pytest.raises(SystemExit) as caught:
         world.replace()
-    assert caught.value is original and seen == ["close", "unlink"]
-    assert world.primary() == world.old_data and world.previous() == world.prior_data
+    assert caught.value is original
+    assert seen == ["close", "unlink"]
+    assert world.primary() == world.old_data
+    assert world.previous() == world.prior_data
     assert_borrowed_and_old(world)

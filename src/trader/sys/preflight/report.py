@@ -11,11 +11,13 @@ Filled in: Phase 2 (AR-P-02); the key model (SECURITY SC-D03, answer "Key model 
 read and the host moment, and return a ``PreflightReport``.
 
 A mandatory check that cannot be made is a check, not a note (F2). BX-DC-13 lists the COIN-M side
-and the leverage cap besides the ``apiTradingStatus`` lock; the first two are read and judged when
-they can be (the COIN-M side by two signed reads on the COIN-M host), and nobody has configured a
-cap, so the cap is an UNKNOWN ``CheckResult`` (as is the COIN-M side whenever its read fails or is
-refused). That keeps ``passed`` and the exit code honest: ``exchange status`` cannot report a pass
-while a mandatory fact is unread, which in Phase 2 means it never exits 0 until a cap exists.
+and the leverage cap besides the ``apiTradingStatus`` lock; all three are read and judged when they
+can be (the COIN-M side by two signed reads on the COIN-M host). The leverage cap judges the open
+positions against the caps in force (``leverage_caps_in_force``): the user's ``--max-leverage``,
+else the caps of the limit set that ``exchange status`` hands in with ``ConfiguredStatusOptions``
+(Phase 4 plan R13). A report built with neither has an UNKNOWN cap check (as is the COIN-M side
+whenever its read fails or is refused). That keeps ``passed`` and the exit code honest: the
+report cannot pass while a mandatory fact is unread or unjudged.
 
 What the report cannot prove is still listed, not hidden (``NotVerified``), but only as notes that
 no check could settle: the meaning of the restriction flags, the SQLite grade that was computed
@@ -24,6 +26,8 @@ say only what this run observed; a NOT_RUN names its reason.
 """
 
 from typing import Final
+
+from pydantic import InstanceOf
 
 from trader.store.grade import SqliteGradeRecord
 from trader.sys.preflight import checks
@@ -73,6 +77,31 @@ SIGNED_FAPI_OPERATIONS: Final = (
     OP_TRADING_STATUS,
 )
 """The signed reads of the futures host; a success of any one answers BX-PROBE-14."""
+
+
+class ConfiguredStatusOptions(StatusOptions):
+    """What the user asked for, plus the leverage caps of the limit set (Phase 4 plan R13).
+
+    ``exchange status`` builds it at run time from ``StatusOptions`` and the effective limit set
+    (decision D11), so the caps reach ``BX-DC-13.leverage_cap`` through the one runner. The
+    user's ``max_leverage`` still wins over them (``leverage_caps_in_force``). Frozen, strict and
+    closed like its base.
+    """
+
+    leverage_caps: InstanceOf[checks.LeverageCaps]
+
+
+def leverage_caps_in_force(options: StatusOptions) -> checks.LeverageCaps | None:
+    """The caps ``BX-DC-13.leverage_cap`` judges against.
+
+    The user's ``--max-leverage`` wins (one cap for every family); without it, the caps of the
+    limit set when ``options`` carries them; else None, and the check is UNKNOWN.
+    """
+    if options.max_leverage is not None:
+        return checks.LeverageCaps.flag(options.max_leverage)
+    if isinstance(options, ConfiguredStatusOptions):
+        return options.leverage_caps
+    return None
 
 
 def _failure_text(facts: ExchangeFacts, operation: str) -> str:
@@ -352,10 +381,10 @@ def evaluate_exchange_status(
     """The authenticated report: every check of BX-DC-13 and BX-DC-14, in the order of the document.
 
     A check that cannot be made (the COIN-M side, when its read fails or is refused) or cannot be
-    judged (the leverage cap, when none was given) is present and UNKNOWN, so the report cannot
-    pass (F2). ``apiTradingStatus`` and the COIN-M side are read and judged
-    (``BX-DC-13.api_trading_status``, ``BX-DC-13.coinm_flat``); ``exchange ping`` has neither, they
-    need the key.
+    judged (the leverage cap, when ``leverage_caps_in_force`` finds no cap) is present and
+    UNKNOWN, so the report cannot pass (F2). ``apiTradingStatus`` and the COIN-M side are read
+    and judged (``BX-DC-13.api_trading_status``, ``BX-DC-13.coinm_flat``); ``exchange ping`` has
+    neither, they need the key.
 
     The listing check (``BX-FLT-01.listing_live``) is the public cross-check of ``exchangeInfo``
     against the live ``bookTicker``, the same one ``exchange ping`` runs as ``PING.exchange_info``.
@@ -374,7 +403,7 @@ def evaluate_exchange_status(
         checks.check_can_trade(facts),
         checks.check_api_trading_status(facts),
         checks.check_margin_type(facts),
-        checks.check_leverage_cap(facts, options.max_leverage),
+        checks.check_leverage_cap(facts, leverage_caps_in_force(options)),
         checks.check_auto_add_margin(facts),
         checks.check_foreign_state(facts, options),
         checks.check_coinm_flat(facts),

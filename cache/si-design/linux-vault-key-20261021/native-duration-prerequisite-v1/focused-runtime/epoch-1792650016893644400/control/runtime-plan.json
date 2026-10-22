@@ -1,0 +1,132 @@
+{
+  "status": "PREPARED_ONLY_NO_RUNTIME_OR_COLLECTION_ROOT_RELEASE_REQUIRED",
+  "snapshot": "runtime-source",
+  "snapshot_kind": "Filtered tracked-files cache test snapshot: omit exact tracked .claude/settings.json without reading/copying/stubbing it. Also no ignored .claude/settings.local.json/env/cache/Git/account files. Not activecheckout/worktree/branch.",
+  "base_commit": "ab15454a1b8ee8cf7cf2718aa0108f1792333c20",
+  "base_tracked_files": 979,
+  "actual_commit_tracked_inventory": 980,
+  "excluded_tracked_config_metadata": [
+    {
+      "path": ".claude/settings.json",
+      "git_mode": "100644",
+      "git_blob": "d8b4cd3f179b75997e445ff9b6bef24186fd6a90"
+    }
+  ],
+  "candidate6_existing4_new2": {
+    "src/trader_safebox/_duration.py": "44b848be6a4e517e7df5d58e7cebf8256d575af86285313f8eb63da9c7a1a092",
+    "tests/safebox/test_duration.py": "0787173860e7a9be061fed67a01439a7f5efa15468ff97553f6fa453e3233e25",
+    "tests/architecture/rules/clock.py": "03b596d45eaf1cf8d9bcef6697dacb88f657c846610a93a06cf0482c368f56a3",
+    "tests/architecture/test_tripwires.py": "483d06ebe2bd324c2e9c7196257f816d2938c5dd7683383a2b7b5b03bc2451f4",
+    "tests/unit/boundary/test_clock_rule.py": "c10d6af4731f06a73a592a2ee5834385e3938eae392a3ddd62eaad8439addd4b",
+    "pyproject.toml": "8c13bb0e612533ceccfc0bb9df58be91dec32dc5ae301157c910b943af0dca0d"
+  },
+  "candidate6_pins": {
+    "src/trader_safebox/_duration.py": "44b848be6a4e517e7df5d58e7cebf8256d575af86285313f8eb63da9c7a1a092",
+    "tests/safebox/test_duration.py": "0787173860e7a9be061fed67a01439a7f5efa15468ff97553f6fa453e3233e25",
+    "tests/architecture/rules/clock.py": "03b596d45eaf1cf8d9bcef6697dacb88f657c846610a93a06cf0482c368f56a3",
+    "tests/architecture/test_tripwires.py": "483d06ebe2bd324c2e9c7196257f816d2938c5dd7683383a2b7b5b03bc2451f4",
+    "tests/unit/boundary/test_clock_rule.py": "c10d6af4731f06a73a592a2ee5834385e3938eae392a3ddd62eaad8439addd4b",
+    "pyproject.toml": "8c13bb0e612533ceccfc0bb9df58be91dec32dc5ae301157c910b943af0dca0d"
+  },
+  "runtime_files": 981,
+  "other_original_tracked_raw_exact": 975,
+  "base979_pins_sha256": "48de00f8e2a75a03c01ba63cc190d26131e08380882abb0d5706686ab1e1a8e8",
+  "source981_pins_sha256": "d24576138f7d85165e9d344aed57ab9717ae1b65d3eb9c60dcb47d0c7243a399",
+  "other975_pins_sha256": "b37ea1eb014b8c4ea1a6494044acf96ccf2e1d2e9437760c107dbfe2facd3c6a",
+  "tracked_inventory_sha256": "24e5dce1e760b84218d0bf3bf795c5fadc70fb7a53077ca815f74c00f3dc4b6b",
+  "raw_copy_semantics": "Copy979 actual tracked raw files at clean published ab154 after root explicitly excludes the one tracked Claude app config; Git attributes keep batchfiles CRLF while most files LF. Inventory records commit blobs but no claim all working-byte hashes equal Git blob canonical content. Every other975 raw file exactly matches frozen original working source; all6 overlay pins exact.",
+  "original_full_conftest": {
+    "path": "tests/conftest.py",
+    "sha256": "a7b7a5db4160da44cd671c712ba77508f0726dfc67760fc85f4c3f437a8ac55f",
+    "stub": false,
+    "PROJECT_ROOT_when_run": "/tmp/source",
+    "hypothesis_profile": "gate",
+    "examples": 500,
+    "property_examples_credit": false
+  },
+  "selectors": [
+    "tests/safebox/test_duration.py",
+    "tests/unit/boundary/test_clock_rule.py::test_the_duration_policy_discharges_only_the_actual_native_file",
+    "tests/unit/boundary/test_clock_rule.py::test_native_shape_changes_cannot_spend_the_duration_exception",
+    "tests/unit/boundary/test_clock_rule.py::test_other_clock_routes_still_fail_inside_the_exact_duration_path",
+    "tests/unit/boundary/test_clock_rule.py::test_missing_native_reader_is_a_stale_allowance_failure",
+    "tests/architecture/test_tripwires.py::test_the_native_safebox_duration_exception_is_present_and_nonvacuous",
+    "tests/architecture/test_tripwires.py::test_no_host_clock_read_outside_the_clock_module",
+    "tests/architecture/test_tripwires.py::test_no_import_time_side_effect_and_no_mutable_global_in_src",
+    "tests/architecture/test_tripwires.py::test_step_1b_scope_law_holds_in_src",
+    "tests/architecture/test_tripwires.py::test_no_code_rule_is_silenced_with_noqa_in_src"
+  ],
+  "expected_families": [
+    "tests/architecture/test_tripwires.py::test_no_code_rule_is_silenced_with_noqa_in_src",
+    "tests/architecture/test_tripwires.py::test_no_host_clock_read_outside_the_clock_module",
+    "tests/architecture/test_tripwires.py::test_no_import_time_side_effect_and_no_mutable_global_in_src",
+    "tests/architecture/test_tripwires.py::test_step_1b_scope_law_holds_in_src",
+    "tests/architecture/test_tripwires.py::test_the_native_safebox_duration_exception_is_present_and_nonvacuous",
+    "tests/safebox/test_duration.py::test_foreign_integer_protocols_are_not_called",
+    "tests/safebox/test_duration.py::test_invalid_duration_refuses_before_event_construction",
+    "tests/safebox/test_duration.py::test_native_duration_read_is_nondecreasing_without_a_wall_clock",
+    "tests/safebox/test_duration.py::test_native_wait_does_not_replace_an_original_failure",
+    "tests/safebox/test_duration.py::test_one_local_event_receives_the_exact_bounded_timeout",
+    "tests/safebox/test_duration.py::test_zero_returns_without_constructing_an_event",
+    "tests/unit/boundary/test_clock_rule.py::test_missing_native_reader_is_a_stale_allowance_failure",
+    "tests/unit/boundary/test_clock_rule.py::test_native_shape_changes_cannot_spend_the_duration_exception",
+    "tests/unit/boundary/test_clock_rule.py::test_other_clock_routes_still_fail_inside_the_exact_duration_path",
+    "tests/unit/boundary/test_clock_rule.py::test_the_duration_policy_discharges_only_the_actual_native_file"
+  ],
+  "old37_unselected_families": [
+    "tests/unit/boundary/test_clock_rule.py::test_violating_snippet_is_flagged",
+    "tests/unit/boundary/test_clock_rule.py::test_clean_snippet_is_not_flagged",
+    "tests/unit/boundary/test_clock_rule.py::test_a_finding_carries_the_line_and_the_label"
+  ],
+  "static_case_forecast": 47,
+  "module_static_forecasts": {
+    "tests/safebox/test_duration.py": 16,
+    "tests/unit/boundary/test_clock_rule.py": 26,
+    "tests/architecture/test_tripwires.py": 5
+  },
+  "observed_cases_passed_skipped_deselected_or_collected": 0,
+  "untouched_suites": "No old37 rawClock cases, reader70, kernel53, composition133, frame52 or broad/unaffected tripwire/frozenMANIFEST suites.",
+  "original_config": "Candidate pyproject only exact proposedperfile Ruff change; original pytest config/defaultstrict flags/importmode/markers/-mnotprobesandnotsoak retained. No added broad modefilter. Explicit selectors should observe0skip/0deselect; actual values must be reported.",
+  "images": {
+    "amd64": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+    "arm64": "sha256:6be338f89ab4a3dff7328ad516db6cceb970f0dbf5c1e407f4ddb125bf79445e"
+  },
+  "leg_order": [
+    "amd64-A",
+    "amd64-B",
+    "arm64-A",
+    "arm64-B"
+  ],
+  "isolation": "Four fresh containers sequential MAXONE cachefunctional total; networknone/pullnever/read-onlyroot/user1000/defaultHOMEtester/capdropall/no-new-privileges/512MiB/private writable/tmp/source copied from immutable981ROsnapshot. Mount only snapshot and controls, never wholeproject/accounts/environment/ignoredpaths. Full originalconftest may create private generated.cache/Hypothesis files; they are not copied from host.",
+  "environment": {
+    "A": {
+      "LC_ALL": "C",
+      "PYTHONUTF8": "0",
+      "HYPOTHESIS_PROFILE": "gate"
+    },
+    "B": {
+      "LC_ALL": "C.UTF-8",
+      "LANG": "C.UTF-8",
+      "PYTHONUTF8": "1",
+      "TZ": "UTC",
+      "HYPOTHESIS_PROFILE": "gate"
+    }
+  },
+  "host_runner": {
+    "path": "runtime_host_guarded_linux_01a16039.py",
+    "sha256": "2c2237acaf31933aa7ef5f1ee91d85c8b871558c4b5416288354d27f645dcff5"
+  },
+  "inner_runner": {
+    "path": "runtime_inner_linux_01a16039.py",
+    "sha256": "f845ab8d580dce07ba094607f478b3f9f11bba6f85ddc412762d7a844be0f77b"
+  },
+  "source_static_packet_sha256": "bc92858b08f5de583d13a4747d1884fc216118a564d0baa673a255e0d9b6065d",
+  "root_source_static_review_sha256": "3845e8d6d232e8b0faa2ab3bf70e618b608521769b292028048e75bdd541d24d",
+  "independent_source_static_review_sha256": "2c554ad58809acc97a81c426d52353c2c166b9c9b18fa6407b6b63a86b703631",
+  "release_guard": "Host requires explicit--execute --root-release PATH; statusROOT_RELEASE_DURATION_FOCUSED_RUNTIME_FOUR_LEGS and exact host_runner_sha256/inner_runner_sha256/runtime_plan_sha256/runtime_source981_pins_sha256/source_static_packet_sha256/root_source_static_review_sha256/independent_source_static_review_sha256. No present preparation command executes host or child.",
+  "evidence_after_later_release": "Raw subprocessstdout/stderr/XMLbytes+hashes, actual-vv/hook IDs/phases/modulecounts/0skipdeselecterrors, loaded originalconftest configROOT/sha, Python/platform/locale/HOME/network/mounts/security, exactsource981beforeafter. Stop remaininglegs atfirstRED/drift; preserveepochbeforefix.",
+  "private981_not_whole_gate981": "Private snapshot=tracked979+NEW2, excludingtrackedClaudeconfig andallignoredconfigs; root whole2snapshot981=actual980+ignoredlocal1, a different inventory.",
+  "not_accepted": "Current CLKexception/policy adoption/MANIFEST/fullowner/5slock acquisition/cadence/clockprovenance or actualSI3 remain unaccepted; prep/runselectedtests cannot confer them.",
+  "actual_source_docs_HF_SAME2_memory_git_sync_router_accounts_models_network_modified": false,
+  "pre_execution_vv_metadata_refinement": "Parameterized source-string IDs legitimately contain spaces; vv matching anchors final PASSED/progress suffix rather than forbidding whitespace inside an exact hook-ID. Builtin re synthetic-only correspondence checked; no pytest collection/run."
+}

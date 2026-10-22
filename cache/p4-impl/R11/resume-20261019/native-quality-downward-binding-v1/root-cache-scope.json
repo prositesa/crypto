@@ -1,0 +1,37 @@
+{
+  "status": "CACHE_CANDIDATE6_AND_STATIC_PREPARATION_ONLY_NOT_ACTUAL_OR_RUNTIME_GRANT",
+  "owner": "SAME root01a16039/win-naji; linux_mail_review cache author; root sole actual writer",
+  "base_head": "8d1de9f6487e5696797cac0c9f71208b593125ab",
+  "paths6": [
+    "src/trader/admin/ctl/market_source.py",
+    "src/trader/marketdata/publisher.py",
+    "src/trader/risk/market_source.py",
+    "src/trader_domain/market_source.py",
+    "tests/unit/ctl/test_native_quality_producer.py",
+    "tests/unit/ctl/test_native_quality_operation_binding.py"
+  ],
+  "preimage_pins": {
+    "src/trader/admin/ctl/market_source.py": "e073bd1af9af638a74f757e61e6c418cdee68b6c422ea27012c17e1d81022d6e",
+    "src/trader/marketdata/publisher.py": "b5a11ee88972b3f8d9d00a0ad896477784122e71362d180253a8ff22ec08ade7",
+    "src/trader/risk/market_source.py": "c3cb90ca5164ba4b1f7fa2a4ac0e888002a1308d4003bc667ca922ac8dd71777",
+    "src/trader_domain/market_source.py": "47acfeeba1941e952772536406be13417e33e57f2d73fb747eabfe566668ea2c",
+    "tests/unit/ctl/test_native_quality_producer.py": "d363087206cd75f76baf412e95bd4e4e182e82cd332fd0ec224d504494286192"
+  },
+  "new_test_absent": true,
+  "source_only_design_root_and_two_independent_reviews": true,
+  "contract": [
+    "Remove all six admin reverse imports including TYPE_CHECKING; no dynamic imports or grants.",
+    "L0 lease alias and empty private runtime metadata cell+Lock factory, same precedent memory_store937-971. Closed tuple(sourceKind, originalRUN, originalVALIDATE, originalLEASE), exact native class/function metadata; install once/same identity idempotent; conflicting preseed refuses without invoking donor. No source data/readiness authority from metadata.",
+    "Original admin.bind installs held original metadata as FIRST operation before any _registry/_check_links or source callback. Held metadata known from original module constants; verify original class namespace before lower run/validate/lease. Publisher/risk read original metadata outside publication CAS only.",
+    "Keep SourceOperations whole AST exactly; controller original3 fields/rootfieldcount3, original root-current/storage/registry/lock checks and native initiallease[1] CAS predicate unchanged. No new callback/metadata Lock read under root CAS.",
+    "Risk discard invokes already held initial lease[4]() off-lock instead of importingadmin; all native cleanup/failed publication/history winner behavior retained.",
+    "Add meaningful original11 missing _NativeFrozenPorts method docstrings only; no qualitymath/time/history change.",
+    "Only old test delta: stage=discard cleanup fault wiring changes from _NQ_DISCARD to _nq_discard_action factory closure; preserve ALL old assertions/decorators/parameters/expected outcomes, especially winnerNOTprevious/publication acquireFalse/seen1/atomicwinner-history/candidateNone. Endfault stays original_NQ_END.",
+    "NEW test module verifies legitimate metadata binding/same-idempotence/conflictpreseed-donors0, lower import boundary/no read/bind underCAS and relevant late metadata guards. Avoid broad redundant matrix; record actual collection forecast only.",
+    "Preserve all old production AST except explicit dependency-edge wiring and native helper docs. OriginallegacySourceOps and legacy_publish exact with prior declared native carveout. No hardening claims beyond finite existing metadata cutset; no arbitraryPython/global/privatefactory isolation.",
+    "Build candidate6/precise diffs/AST inverseproof, freeze alloriginal preimages and candidatepins, then Ruff/checkformat/strict and original HYG/scope scanners only. No runtime tests/mutants/full gate before root reviews source candidate and grants exact next verification.",
+    "No actual/HANDOFF/sharedmemory/answers/commits/sync/router/network/account/model edits or actions. Root canonical actual139 now closed/published8d1de9f6, may continue docs independently; candidate base pins selected5 unaffected."
+  ],
+  "test_delta_policy": "Existing all assertions retained; explicit new fixture wiring proof; adding assertions permitted only newtest unless neededthenrequestroot scope before mutation.",
+  "no_actual_component_acceptance": true
+}

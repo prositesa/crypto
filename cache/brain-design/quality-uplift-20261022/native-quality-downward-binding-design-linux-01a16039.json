@@ -1,0 +1,252 @@
+{
+  "status": "INDEPENDENT_READ_ONLY_ARCHITECTURE_REPAIR_DESIGN_NO_IMPLEMENTATION_OR_ACTUAL_GRANT",
+  "reviewer": "/root/linux_mail_review",
+  "claim": "SAME root01a16039 owns actual native-quality whole RED repair; this helper writes design only, no source candidate/tests/runtime/HF/SAME2/git/sync/router/account/model action.",
+  "finding": {
+    "new_reverse_imports": [
+      {
+        "path": "src/trader/marketdata/publisher.py",
+        "line": 117,
+        "module": "trader.admin.ctl.market_source",
+        "names": [
+          "BinanceMarketSource"
+        ]
+      },
+      {
+        "path": "src/trader/marketdata/publisher.py",
+        "line": 417,
+        "module": "trader.admin.ctl.market_source",
+        "names": [
+          "_NQ_RUN",
+          "BinanceMarketSource"
+        ]
+      },
+      {
+        "path": "src/trader/risk/market_source.py",
+        "line": 59,
+        "module": "trader.admin.ctl.market_source",
+        "names": [
+          "_NativeOperationLease"
+        ]
+      },
+      {
+        "path": "src/trader/risk/market_source.py",
+        "line": 643,
+        "module": "trader.admin.ctl.market_source",
+        "names": [
+          "_NQ_LEASE",
+          "BinanceMarketSource"
+        ]
+      },
+      {
+        "path": "src/trader/risk/market_source.py",
+        "line": 651,
+        "module": "trader.admin.ctl.market_source",
+        "names": [
+          "_NQ_DISCARD"
+        ]
+      },
+      {
+        "path": "src/trader/risk/market_source.py",
+        "line": 569,
+        "module": "trader.admin.ctl.market_source",
+        "names": [
+          "_NQ_VALIDATE",
+          "BinanceMarketSource"
+        ]
+      }
+    ],
+    "required": "Remove all six imports, including TYPE_CHECKING. No dynamic import/sys.modules/string-loader substitute, contract waiver or AR list change."
+  },
+  "preferred_implementation_shape": {
+    "decision": "Use the existing closed operation-metadata binding pattern at memory_store.py937-971, adapted in L0. Prefer it over a new owner/run/validator DTO stored on mutable publisher/controller fields. No controller fourth field, no SourceOperations field or root-field-count change.",
+    "fixed_origin_anchor": "A L0 _make_native_quality_operation_binding creates one private closure cell containing only the original metadata tuple (owner_kind, original_run, original_validate, original_lease), guarded by its own Lock. Consumers use the original imported reader function. There is no instance table that can be replaced with a forged exact DTO before access. The original admin.bind installs its own literal known function objects before any source callback; conflicting preseed refuses binding without invoking offered functions.",
+    "L0_contract": "Move the existing exact eight-position _NativeOperationLease type alias into trader_domain.market_source. Define closed callable metadata aliases and the tuple/empty-cell factory there; no production source observation, clock read, I/O, root state, owner data or callback execution at import. The empty cell is metadata, not a producer authority registry.",
+    "binder_rules": [
+      "First bind accepts only an exact normal class and exact FunctionType functions; use identity comparisons, never donated equality/hash/descriptor calls. Runtime type erasure casts, if needed for strict callable variance, are localized at trusted composition and do not wrap/replace the original function objects.",
+      "An already installed tuple accepts only all four identical object identities; any differing kind/run/validate/lease is rejected. A preseed conflict must occur before admin._registry, _check_links, readiness or source callbacks.",
+      "Read returns the held native tuple under its metadata lock outside the publication lock; missing binding refuses with the existing native-unavailable error. Do not hold the metadata lock while invoking a function."
+    ],
+    "admin": "At the beginning of original BinanceMarketSource.bind, install (BinanceMarketSource,_NQ_RUN,_NQ_VALIDATE,_NQ_LEASE) through the original L0 binder, before source/owner callback points. Preserve all existing graph/type/registry/root checks and one-attempt binding semantics. Import the L0 lease alias; remove the duplicate local alias, retain its existing eight position constants unchanged.",
+    "publisher": "Delete the admin TYPE_CHECKING import and local admin import. Annotate the bridge as object/L0 contract, read native metadata before callbacks, enforce exact type(bridge) is held_kind, then call the held original unbound run. No caller can supply a separate runner or replacement DTO. Keep the actual registered producer relationship and native source-world prerequisites; metadata is not readiness or a general authority token.",
+    "risk": "Delete the TYPE_CHECKING admin alias and three function imports. Import L0 alias/reader. Obtain held kind/validator/lease outside CAS; check exact original owner and the same class namespace validation-method identity before invoking validator. _native_completion_lease calls only held lease after owner checks, with existing invocation/completion/update checks intact. Do not retrieve a donated instance method.",
+    "CAS": "Preserve _store_native_candidate exactly: native_ready and the INITIAL native_lease[1] closed predicate, original raw store identity and LockType, one full-root pointer install. Do not invoke binder/reader, acquire metadata lock, inspect a live holder, rebuild lease, call a Protocol or select new callbacks inside CAS. Existing _nq_root_context/current/claimed finite predicates and exact controller3/operations5 field tables remain unchanged.",
+    "discard": "After _store_native_candidate returns and releases publication lock, call the existing held lease[4]() action directly. The L0 eight-position alias preserves its meaning. No admin DISCARD import or donated live cleanup method is needed; final END remains the existing admin path."
+  },
+  "required_non_authority_limit": "The private metadata cell is the same bounded constructor/metadata trust premise as the existing guard binding, not unforgeability against arbitrary Python closure/private-global introspection. Native owner construction and original registered world remain mandatory. No claim that a tuple alone authorizes a publisher call. New tests must prove conflicting preseed blocks original construction and real registered positive path still works; do not claim an unbound arbitrary object is authenticated merely because type matches a preseeded kind.",
+  "minimal_paths": {
+    "production4": [
+      "src/trader_domain/market_source.py",
+      "src/trader/admin/ctl/market_source.py",
+      "src/trader/marketdata/publisher.py",
+      "src/trader/risk/market_source.py"
+    ],
+    "unchanged_quality_math": "src/trader_domain/quality_publication.py remains raw exact; no market rules/thresholds/time plan or scratch-math changes.",
+    "old_test_delta": "tests/unit/ctl/test_native_quality_producer.py only the discard cleanup fault injection setup if needed; every existing assertion and parameter retained. END case unchanged.",
+    "new_test_proposal": "tests/unit/ctl/test_native_quality_operation_binding.py, subject to separate root grant. No existing fixture/source case deletion or contract exemption."
+  },
+  "cleanup_oracle_preservation": {
+    "concrete_old_boundary": "test_cleanup_exception_after_cas_keeps_atomic_winner_and_history currently monkeypatches bridge._NQ_DISCARD after world bind. Direct held lease[4] intentionally removes that admin lookup, so leaving the old injection point would fail to exercise cleanup.",
+    "minimal_new_injection": "For stage=discard only, patch _nq_discard_action to return a failing zero-argument closure, so the original lease construction captures the fault and risk invokes it only after successful CAS. The closure checks the installed winner differs from previous, continuation is the winner history, publication lock can be acquired nonblocking, appends the observed original and then raises after-native-cas.",
+    "must_retain": [
+      "All existing pytest.raises, len(seen)==1, exact winner identity, continuation/history identity, candidate None assertions; do not let a setup refusal satisfy the test.",
+      "The END case continues to patch _NQ_END and keeps its final explicit lease[_NQ_L_END]() cleanup behavior.",
+      "The discard fault must execute exactly once and only after a genuine newly installed winner. No product fault-injection hook, extra generic cleanup callback or callback under CAS."
+    ]
+  },
+  "tests_if_later_granted": [
+    "New local metadata factory tests: empty read refuses; exact native metadata installation; all-identity idempotence; each of four conflicting preseed entries rejects; foreign function/type shapes do not invoke protocols or donors. Keep global production cell unpoisoned between tests.",
+    "Actual original world construction with a fresh isolated preseeded cell: a conflicting tuple blocks admin.bind before _registry/_check_links/clock/source work and donor counters remain zero. Use isolated process or rigorously restored original references, not shared poisoned global state.",
+    "Registered original positive world still creates first and second native winners and preserves native continuation. Metadata installation remains once/same-identities across more than one genuine world.",
+    "Retain all current late operation/descriptor/storage/root/registry/update-header attacks and their copied==[True], mutated==[attack], donated==[], stale/no-new-winner assertions. Do not move the attack earlier to get an easy refusal.",
+    "Prove metadata reader/binder is never called under publication CAS and held claimed predicate/store install remain unchanged. Reuse existing full-root winner/reset/forget/wildcard/history/copy-allocation controls.",
+    "Run both actual architectural contracts (AR-D-08-MD and AR-P-04-RISK) and existing HYG/scope with no waivers; add AST/import assertion including TYPE_CHECKING/local imports to prevent all six reverse edges returning. New dynamic import disguises are forbidden.",
+    "Statics on exact changed source/test paths; meaningful affected native producer and cleanup tests after final pins; then the authoritative normal whole gate. Existing RED and old successful runtime epochs stay historical until actual new bytes are tested."
+  ],
+  "legacy_and_CAS_AST_pins_to_preserve": [
+    {
+      "path": "src/trader_domain/market_source.py",
+      "name": "_SourceOperations",
+      "line": 577,
+      "end": 724,
+      "whole_AST_sha256": "f9244e40895fe6a1df49c3400cc234533b743c2831dce9b5212a0598dbaee860"
+    },
+    {
+      "path": "src/trader/risk/market_source.py",
+      "name": "_store_native_candidate",
+      "line": 623,
+      "end": 637,
+      "whole_AST_sha256": "990b93d0a4709c028faecb2c01894beb47ce81208c9e0336de6bbedd7d7535e1"
+    },
+    {
+      "path": "src/trader/risk/market_source.py",
+      "name": "_publish",
+      "line": 455,
+      "end": 532,
+      "whole_AST_sha256": "7d7585e05865fe72e9f76e8007eb61145ff969ae4c033fa2f98a09cca9a04277"
+    },
+    {
+      "path": "src/trader/marketdata/publisher.py",
+      "name": "run_pass",
+      "line": 423,
+      "end": 494,
+      "whole_AST_sha256": "f8ae12d8c18b4923057fcab9962381a66899a322203fb610c6a6b119058daf7c"
+    },
+    {
+      "path": "src/trader/marketdata/publisher.py",
+      "name": "reset",
+      "line": 345,
+      "end": 367,
+      "whole_AST_sha256": "3adf033e58295e9653fdb85f48883965d9fade2f5cc79338c636a7bd33802177"
+    },
+    {
+      "path": "src/trader/marketdata/publisher.py",
+      "name": "forget",
+      "line": 369,
+      "end": 387,
+      "whole_AST_sha256": "546f3ed602053d7b26db351f75221508ab86d6b7712335c6d250ca59cef2a20a"
+    },
+    {
+      "path": "src/trader/marketdata/publisher.py",
+      "name": "_evaluate_native_quality",
+      "line": 831,
+      "end": 951,
+      "whole_AST_sha256": "114c894cb46032aef221ad9ef3f359da1b0334bd572055bd51a9049116a39cb3"
+    },
+    {
+      "path": "src/trader/admin/ctl/market_source.py",
+      "name": "_nq_root_context",
+      "line": 2203,
+      "end": 2263,
+      "whole_AST_sha256": "d9bf4a4dc18afa77c438acf287aefd5ff6688a38b7dbb6fa742e8a30b40fe712"
+    },
+    {
+      "path": "src/trader/admin/ctl/market_source.py",
+      "name": "_nq_current_predicate",
+      "line": 2335,
+      "end": 2390,
+      "whole_AST_sha256": "732e02ada4228f230143dbcaaf8052bc1bc4154ef676256ce99f2db4612b2cd1"
+    },
+    {
+      "path": "src/trader/admin/ctl/market_source.py",
+      "name": "_nq_claimed_predicate",
+      "line": 2393,
+      "end": 2428,
+      "whole_AST_sha256": "4928e73dc558b04ae6dccdf375ea57449643bb48429e0d4e83d4151a1ab8bb35"
+    }
+  ],
+  "raw_source_scope_pins": [
+    {
+      "path": "src/trader/marketdata/publisher.py",
+      "sha256": "b5a11ee88972b3f8d9d00a0ad896477784122e71362d180253a8ff22ec08ade7",
+      "bytes": 41814
+    },
+    {
+      "path": "src/trader/risk/market_source.py",
+      "sha256": "c3cb90ca5164ba4b1f7fa2a4ac0e888002a1308d4003bc667ca922ac8dd71777",
+      "bytes": 26304
+    },
+    {
+      "path": "src/trader/admin/ctl/market_source.py",
+      "sha256": "e073bd1af9af638a74f757e61e6c418cdee68b6c422ea27012c17e1d81022d6e",
+      "bytes": 123869
+    },
+    {
+      "path": "src/trader_domain/market_source.py",
+      "sha256": "47acfeeba1941e952772536406be13417e33e57f2d73fb747eabfe566668ea2c",
+      "bytes": 23696
+    },
+    {
+      "path": "src/trader_domain/quality_publication.py",
+      "sha256": "388ac3fc474ba047cdeb9a13c8212d1922c0de72c4dd87bb145722b2435a9ff7",
+      "bytes": 28525
+    },
+    {
+      "path": "src/trader/risk/memory_store.py",
+      "sha256": "40f16a3dd9ee3784e0be95aebaf790c308bbf88a1e7d491657852a9297ba419f",
+      "bytes": 59987
+    },
+    {
+      "path": "src/trader/risk/paper_guard.py",
+      "sha256": "3efa27bbfa5222d5baa3b917775497c4962d618f776d558c90e6014776575d46",
+      "bytes": 94816
+    },
+    {
+      "path": "tests/unit/ctl/test_native_quality_producer.py",
+      "sha256": "d363087206cd75f76baf412e95bd4e4e182e82cd332fd0ec224d504494286192",
+      "bytes": 34790
+    },
+    {
+      "path": "tests/unit/marketdata/test_native_quality_inputs.py",
+      "sha256": "4f8d6c78fa84355d166ca951f0a3fded3a90a58fcd8e9224459bbbf479c53c7f",
+      "bytes": 2850
+    },
+    {
+      "path": "tests/architecture/rules/contracts.py",
+      "sha256": "c618a4a5bf1f58827c77fe4c6d176f613dbd67e85f9e6dcd96a6f82dbabd3d96",
+      "bytes": 23232
+    },
+    {
+      "path": "tests/architecture/test_import_contracts.py",
+      "sha256": "cf0434ec9dc9a4f4bc06a6890029c54319ef48331a9ee12f05522e7bed107e5f",
+      "bytes": 11846
+    },
+    {
+      "path": "tests/architecture/rules/hygiene.py",
+      "sha256": "9076bebae76b39916294ae4e817b99cfd6893d8841c45d6b56b1348bd2250faa",
+      "bytes": 9460
+    },
+    {
+      "path": "pyproject.toml",
+      "sha256": "83454d8bf9d497d10379836d15e7c9fb6830444485edfba4b226fa7b01f87224",
+      "bytes": 29079
+    }
+  ],
+  "scope_truth": {
+    "only_write": "this design JSON",
+    "candidate_implementation": false,
+    "product_import_or_test_execution": false,
+    "actual_source_HF_SAME2_git_sync_changes": false,
+    "root_grant_issued_by_reviewer": false
+  }
+}

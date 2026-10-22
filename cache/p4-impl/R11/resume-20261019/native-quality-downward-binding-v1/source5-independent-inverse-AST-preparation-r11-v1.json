@@ -1,0 +1,79 @@
+{
+  "status": "INDEPENDENT_SOURCE5_WHOLE_INVERSE_AST_EXACT_WITH_CLOSED_DECLARED_WIRING_DOC_FIXTURE_EXCEPTIONS_ONLY",
+  "grant_sha256": "97dd6e0581ad70d6503620c274135c18a780a0fef528cdcc780fd1a3a2c42c51",
+  "candidate5_pins": {
+    "src/trader/admin/ctl/market_source.py": "e7014c4dffbab170e8f3daad178fd9633badc8910779ec10ade43e08841771db",
+    "src/trader/marketdata/publisher.py": "dcb73b8cb07274176196a43c2f21779ef90f48fa0ea4842aa9d1fe7e645547bc",
+    "src/trader/risk/market_source.py": "1efbf77070e2b1d80aacd2375ced8061f153ba3b6cb6336428628a90ee7272ef",
+    "src/trader_domain/market_source.py": "347589cf82e35a2c18e75064168a4afdb95fc3d571329e1966d0963376111c6b",
+    "tests/unit/ctl/test_native_quality_producer.py": "c353af9b16c821da7531561b9c05db3f7f805ea89fd62734fe98a198d00d711c"
+  },
+  "original_preimage_pins": {
+    "src/trader/admin/ctl/market_source.py": "e073bd1af9af638a74f757e61e6c418cdee68b6c422ea27012c17e1d81022d6e",
+    "src/trader/marketdata/publisher.py": "b5a11ee88972b3f8d9d00a0ad896477784122e71362d180253a8ff22ec08ade7",
+    "src/trader/risk/market_source.py": "c3cb90ca5164ba4b1f7fa2a4ac0e888002a1308d4003bc667ca922ac8dd71777",
+    "src/trader_domain/market_source.py": "47acfeeba1941e952772536406be13417e33e57f2d73fb747eabfe566668ea2c",
+    "tests/unit/ctl/test_native_quality_producer.py": "d363087206cd75f76baf412e95bd4e4e182e82cd332fd0ec224d504494286192"
+  },
+  "proof": {
+    "src/trader/admin/ctl/market_source.py": {
+      "whole_module_inverse_AST_exact": true,
+      "only_function_delta": "Original bind first executable metadata installation only; rest of bind whole AST exact.",
+      "first_binding_statement": "_BIND_NATIVE_QUALITY_OPERATIONS(BinanceMarketSource, cast('_NativeQualityRun', _NQ_RUN), cast('_NativeQualityValidate', _NQ_VALIDATE), cast('_NativeQualityLease', _NQ_LEASE))",
+      "old_lease_alias_removed_for_exact_L0_move": true
+    },
+    "src/trader/marketdata/publisher.py": {
+      "whole_module_inverse_AST_exact": true,
+      "native_entry_edge_manual_review": "Reader outside CAS, exact source kind and raw vars method identities before invoking held RUN; no upward admin import.",
+      "public11_docstrings_only_math_and_body_exact": {
+        "__init__": "Rebuild detached mathematical windows from the frozen raw graph.",
+        "admission": "Evaluate captured listing admission at the supplied monotonic sample.",
+        "links": "Return the captured top, mark and depth links for one symbol.",
+        "tracked_since_mono_ns": "Return captured tracking start without consulting a live source.",
+        "activity_rate": "Evaluate the copied activity accumulator at the supplied time.",
+        "proofs": "Return the captured REST proof rows for one symbol.",
+        "link_of": "Return the captured depth link if one exists.",
+        "facts": "Project captured book facts at the supplied monotonic time.",
+        "repaired": "Judge captured links, proofs and books against the repair boundary.",
+        "resume_pending": "Update only the detached resume tracker at the supplied time.",
+        "pending_proof": "Check the captured proof-wait request at the supplied time."
+      }
+    },
+    "src/trader/risk/market_source.py": {
+      "whole_module_inverse_AST_exact": true,
+      "explicit_native_wiring_functions": [
+        "OwnedMarketController._publish_native",
+        "_native_completion_lease",
+        "_discard_native_attempt"
+      ],
+      "controller_init_bind_capture_close_legacy_publish_store_candidate_exact": true,
+      "native_initial_predicate_and_full_root_store": "Original initial lease[1] stays selected; _store_native_candidate is whole AST exact. One off-lock metadata read, reused for second lease validation; original lease[4] discard invoked off-lock."
+    },
+    "src/trader_domain/market_source.py": {
+      "whole_old_nonimport_module_prefix_AST_exact": true,
+      "SourceOperations_whole_class_AST_exact": true,
+      "moved_lease_alias_whole_AST_exact": true,
+      "appended_closed9_nodes": [
+        "TypeAlias(name=Name(id='_NativeOperationLease', ctx=Store()), value=Subscript(value=Name(id='tuple', ctx=Load()), slice=Tuple(elts=[Subscript(value=Name(id='Callable', ctx=Load()), slice=Tuple(elts=[List(ctx=Load()), Name(id='bool', ctx=Load())], ctx=Load()), ctx=Load()), Subscript(value=Name(id='Callable', ctx=Load()), slice=Tuple(elts=[List(ctx=Load()), Name(id='bool', ctx=Load())], ctx=Load()), ctx=Load()), Subscript(value=Name(id='Callable', ctx=Load()), slice=Tuple(elts=[List(ctx=Load()), Constant(value=None)], ctx=Load()), ctx=Load()), Subscript(value=Name(id='Callable', ctx=Load()), slice=Tuple(elts=[List(ctx=Load()), Constant(value=None)], ctx=Load()), ctx=Load()), Subscript(value=Name(id='Callable', ctx=Load()), slice=Tuple(elts=[List(ctx=Load()), Constant(value=None)], ctx=Load()), ctx=Load()), Subscript(value=Name(id='Callable', ctx=Load()), slice=Tuple(elts=[List(ctx=Load()), Constant(value=None)], ctx=Load()), ctx=Load()), Subscript(value=Name(id='dict', ctx=Load()), slice=Tuple(elts=[Name(id='str', ctx=Load()), Name(id='Any', ctx=Load())], ctx=Load()), ctx=Load()), Name(id='LockType', ctx=Load())], ctx=Load()), ctx=Load()))",
+        "TypeAlias(name=Name(id='_NativeQualityRun', ctx=Store()), value=Subscript(value=Name(id='Callable', ctx=Load()), slice=Tuple(elts=[List(elts=[Name(id='object', ctx=Load()), Name(id='object', ctx=Load())], ctx=Load()), BinOp(left=Name(id='NativeQualityPassPublication', ctx=Load()), op=BitOr(), right=Constant(value=None))], ctx=Load()), ctx=Load()))",
+        "TypeAlias(name=Name(id='_NativeQualityValidate', ctx=Store()), value=Subscript(value=Name(id='Callable', ctx=Load()), slice=Tuple(elts=[List(elts=[Name(id='object', ctx=Load()), Name(id='_ProducerInvocation', ctx=Load()), Name(id='_NativeQualityUpdate', ctx=Load())], ctx=Load()), Name(id='bool', ctx=Load())], ctx=Load()), ctx=Load()))",
+        "TypeAlias(name=Name(id='_NativeQualityLease', ctx=Store()), value=Subscript(value=Name(id='Callable', ctx=Load()), slice=Tuple(elts=[List(elts=[Name(id='object', ctx=Load()), Name(id='_ProducerInvocation', ctx=Load()), BinOp(left=Name(id='_ProducerCompletion', ctx=Load()), op=BitOr(), right=Constant(value=None)), Name(id='object', ctx=Load())], ctx=Load()), BinOp(left=Name(id='_NativeOperationLease', ctx=Load()), op=BitOr(), right=Constant(value=None))], ctx=Load()), ctx=Load()))",
+        "TypeAlias(name=Name(id='_NativeQualityOperations', ctx=Store()), value=Subscript(value=Name(id='tuple', ctx=Load()), slice=Tuple(elts=[Subscript(value=Name(id='type', ctx=Load()), slice=Name(id='object', ctx=Load()), ctx=Load()), Name(id='_NativeQualityRun', ctx=Load()), Name(id='_NativeQualityValidate', ctx=Load()), Name(id='_NativeQualityLease', ctx=Load())], ctx=Load()), ctx=Load()))",
+        "AnnAssign(target=Name(id='_NATIVE_QUALITY_LEASE_DISCARD', ctx=Store()), annotation=Name(id='Final', ctx=Load()), value=Constant(value=4), simple=1)",
+        "Expr(value=Constant(value=\"The existing native lease's off-lock discard action, not a new policy limit.\"))",
+        "FunctionDef(name='_make_native_quality_operation_binding', args=arguments(), body=[Expr(value=Constant(value='Retain original runtime function metadata, never source data or authority.\\n\\n    Import creates only this empty private cell. Original admin binding installs\\n    the same identities before source callbacks. Conflicting preseed refuses\\n    native construction without ever invoking supplied functions.\\n    ')), Assign(targets=[Name(id='binding_lock', ctx=Store())], value=Call(func=Name(id='Lock', ctx=Load()))), AnnAssign(target=Name(id='operations', ctx=Store()), annotation=BinOp(left=Name(id='_NativeQualityOperations', ctx=Load()), op=BitOr(), right=Constant(value=None)), value=Constant(value=None), simple=1), FunctionDef(name='bind', args=arguments(args=[arg(arg='kind', annotation=Subscript(value=Name(id='type', ctx=Load()), slice=Name(id='object', ctx=Load()), ctx=Load())), arg(arg='run', annotation=Name(id='_NativeQualityRun', ctx=Load())), arg(arg='validate', annotation=Name(id='_NativeQualityValidate', ctx=Load())), arg(arg='lease', annotation=Name(id='_NativeQualityLease', ctx=Load()))]), body=[Nonlocal(names=['operations']), With(items=[withitem(context_expr=Name(id='binding_lock', ctx=Load()))], body=[If(test=Compare(left=Name(id='operations', ctx=Load()), ops=[IsNot()], comparators=[Constant(value=None)]), body=[If(test=BoolOp(op=And(), values=[Compare(left=Subscript(value=Name(id='operations', ctx=Load()), slice=Constant(value=0), ctx=Load()), ops=[Is()], comparators=[Name(id='kind', ctx=Load())]), Compare(left=Subscript(value=Name(id='operations', ctx=Load()), slice=Constant(value=1), ctx=Load()), ops=[Is()], comparators=[Name(id='run', ctx=Load())]), Compare(left=Subscript(value=Name(id='operations', ctx=Load()), slice=Constant(value=2), ctx=Load()), ops=[Is()], comparators=[Name(id='validate', ctx=Load())]), Compare(left=Subscript(value=Name(id='operations', ctx=Load()), slice=Constant(value=3), ctx=Load()), ops=[Is()], comparators=[Name(id='lease', ctx=Load())])]), body=[Return()]), Raise(exc=Call(func=Name(id='TypeError', ctx=Load()), args=[Constant(value='original native quality operation metadata is already installed')]))]), If(test=BoolOp(op=Or(), values=[Compare(left=Call(func=Name(id='type', ctx=Load()), args=[Name(id='kind', ctx=Load())]), ops=[IsNot()], comparators=[Name(id='type', ctx=Load())]), Compare(left=Call(func=Name(id='type', ctx=Load()), args=[Name(id='run', ctx=Load())]), ops=[IsNot()], comparators=[Name(id='FunctionType', ctx=Load())]), Compare(left=Call(func=Name(id='type', ctx=Load()), args=[Name(id='validate', ctx=Load())]), ops=[IsNot()], comparators=[Name(id='FunctionType', ctx=Load())]), Compare(left=Call(func=Name(id='type', ctx=Load()), args=[Name(id='lease', ctx=Load())]), ops=[IsNot()], comparators=[Name(id='FunctionType', ctx=Load())])]), body=[Raise(exc=Call(func=Name(id='TypeError', ctx=Load()), args=[Constant(value='native quality operation metadata needs original class and functions')]))]), Assign(targets=[Name(id='operations', ctx=Store())], value=Tuple(elts=[Name(id='kind', ctx=Load()), Name(id='run', ctx=Load()), Name(id='validate', ctx=Load()), Name(id='lease', ctx=Load())], ctx=Load()))])], returns=Constant(value=None)), FunctionDef(name='read', args=arguments(), body=[With(items=[withitem(context_expr=Name(id='binding_lock', ctx=Load()))], body=[If(test=Compare(left=Name(id='operations', ctx=Load()), ops=[Is()], comparators=[Constant(value=None)]), body=[Raise(exc=Call(func=Name(id='NativeQualityUnavailableError', ctx=Load()), args=[Constant(value='native quality operation metadata is not installed')]))]), Return(value=Name(id='operations', ctx=Load()))])], returns=Name(id='_NativeQualityOperations', ctx=Load())), Return(value=Tuple(elts=[Name(id='bind', ctx=Load()), Name(id='read', ctx=Load())], ctx=Load()))], returns=Subscript(value=Name(id='tuple', ctx=Load()), slice=Tuple(elts=[Subscript(value=Name(id='Callable', ctx=Load()), slice=Tuple(elts=[List(elts=[Subscript(value=Name(id='type', ctx=Load()), slice=Name(id='object', ctx=Load()), ctx=Load()), Name(id='_NativeQualityRun', ctx=Load()), Name(id='_NativeQualityValidate', ctx=Load()), Name(id='_NativeQualityLease', ctx=Load())], ctx=Load()), Constant(value=None)], ctx=Load()), ctx=Load()), Subscript(value=Name(id='Callable', ctx=Load()), slice=Tuple(elts=[List(ctx=Load()), Name(id='_NativeQualityOperations', ctx=Load())], ctx=Load()), ctx=Load())], ctx=Load()), ctx=Load()))",
+        "Assign(targets=[Tuple(elts=[Name(id='_BIND_NATIVE_QUALITY_OPERATIONS', ctx=Store()), Name(id='_READ_NATIVE_QUALITY_OPERATIONS', ctx=Store())], ctx=Store())], value=Call(func=Name(id='_make_native_quality_operation_binding', ctx=Load())))"
+      ],
+      "metadata_boundary": "Private empty cell/Lock, exact native class/functions, exact-identity idempotence; conflict before callbacks, no source data/history/readiness/authority or generic registry."
+    },
+    "tests/unit/ctl/test_native_quality_producer.py": {
+      "whole_module_inverse_AST_exact": true,
+      "all_assertions_decorators_parameters_exact": true,
+      "fixture_only_delta": "Discard fault now replaces closure factory; original fail assertions/counter/history/candidate checks untouched. End fault original _NQ_END path unchanged."
+    }
+  },
+  "test6_review_pending": true,
+  "statics_runtime_actual_acceptance": false,
+  "reviewer": "/root/r11_feasibility",
+  "auditor_sha256": "fe694c8717a069bfb47d7453907f1e9299b793b6bfcb160fcb5fa672f06913cb"
+}

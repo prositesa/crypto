@@ -1,0 +1,105 @@
+{
+  "status": "CLOSED_BOUNDED_CACHE_CANONICAL_NAMESPACE_NEW4",
+  "reviewer": "/root",
+  "packet_sha256": "a41a2d74dcf31b5ae907b7fbb96ffeae0edd74bb0274f0f3e0a7fcf1f809537f",
+  "source33_base29_evidence166_external14_exact": true,
+  "whole_normalized_AST_and_bindings_exact": true,
+  "test_functions46_assertions146_retained": true,
+  "production_L0_graph16": {
+    "trader_domain.brain_grounding": [
+      "trader_domain.brain_catalog",
+      "trader_domain.brain_outputs",
+      "trader_domain.brain_pack",
+      "trader_domain.brain_wire"
+    ],
+    "trader_domain.brain_pack": [
+      "trader_domain.brain_ids",
+      "trader_domain.candles",
+      "trader_domain.canonical_json",
+      "trader_domain.contract_family",
+      "trader_domain.exchange_models",
+      "trader_domain.market_models",
+      "trader_domain.market_quality"
+    ],
+    "trader_domain.exchange_models": [
+      "trader_domain.clock"
+    ],
+    "trader_domain.clock": [],
+    "trader_domain.candles": [
+      "trader_domain.contract_family",
+      "trader_domain.exchange_models",
+      "trader_domain.market_models"
+    ],
+    "trader_domain.market_models": [
+      "trader_domain.contract_family",
+      "trader_domain.exchange_models",
+      "trader_domain.order_book",
+      "trader_domain.venues"
+    ],
+    "trader_domain.order_book": [
+      "trader_domain.exchange_models"
+    ],
+    "trader_domain.venues": [
+      "trader_domain.contract_family",
+      "trader_domain.exchange_models"
+    ],
+    "trader_domain.contract_family": [
+      "trader_domain.exchange_models"
+    ],
+    "trader_domain.canonical_json": [
+      "trader_domain.contract_family",
+      "trader_domain.exchange_models"
+    ],
+    "trader_domain.market_quality": [
+      "trader_domain.candles",
+      "trader_domain.clock",
+      "trader_domain.contract_family",
+      "trader_domain.exchange_models",
+      "trader_domain.market_models",
+      "trader_domain.order_book"
+    ],
+    "trader_domain.brain_ids": [
+      "trader_domain.brain_catalog",
+      "trader_domain.canonical_json",
+      "trader_domain.exchange_models"
+    ],
+    "trader_domain.brain_catalog": [],
+    "trader_domain.brain_outputs": [
+      "trader_domain.brain_catalog",
+      "trader_domain.brain_pack",
+      "trader_domain.brain_wire",
+      "trader_domain.canonical_json",
+      "trader_domain.contract_family",
+      "trader_domain.exchange_models"
+    ],
+    "trader_domain.brain_wire": [
+      "trader_domain.brain_catalog",
+      "trader_domain.brain_ids",
+      "trader_domain.canonical_json",
+      "trader_domain.exchange_models"
+    ],
+    "trader_domain.brain_context": [
+      "trader_domain.brain_catalog",
+      "trader_domain.brain_grounding",
+      "trader_domain.brain_outputs",
+      "trader_domain.brain_pack",
+      "trader_domain.brain_wire",
+      "trader_domain.contract_family"
+    ]
+  },
+  "runtime": {
+    "statics": {
+      "tools3_all0": true,
+      "original_HYG_scope_findings": 0
+    },
+    "pytest-B": {
+      "actual_cases": 33,
+      "selected_families": 12,
+      "failures_errors_skips_deselected": 0,
+      "fresh_production_import_before_fixtures": true
+    }
+  },
+  "review": "Same canonical error class/bound validator, shared original L0 B1/B2 types/defaults, parent functions and complete test bodies unchanged. Production import precedes fixtures; only unchanged dispatch87 loads via tests. Full original source/tests were reviewed in parent root closures; the only new semantic concern is canonical module/class identity, directly exercised here.",
+  "limits": "33 selected x64B cases only; no canonical138/A/ARM/old87 or mutant rerun claim. No actual adoption/B6-B8/callsite/journal/promptassembly/time/CLI/READY/STRONG/risk/ENTRY/economic authority. Internal repair messages remain internal; private attributes are ownership conventions.",
+  "next": "Root may publish separate exact4 actual claim after current frozen whole audits close; import-only placement does not complete application pipeline."
+}

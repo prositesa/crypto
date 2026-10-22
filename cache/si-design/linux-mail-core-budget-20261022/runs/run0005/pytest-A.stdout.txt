@@ -1,0 +1,13 @@
+..                                                                       [100%]
+=============================== warnings summary ===============================
+../../opt/venv/lib/python3.14/site-packages/_pytest/config/__init__.py:1345
+  /opt/venv/lib/python3.14/site-packages/_pytest/config/__init__.py:1345: PytestAssertRewriteWarning: Module already imported so cannot be rewritten; _hypothesis_globals
+    self._mark_plugins_for_rewrite(hook, disable_autoload)
+
+../../opt/venv/lib/python3.14/site-packages/_pytest/config/__init__.py:1345
+  /opt/venv/lib/python3.14/site-packages/_pytest/config/__init__.py:1345: PytestAssertRewriteWarning: Module already imported so cannot be rewritten; hypothesis
+    self._mark_plugins_for_rewrite(hook, disable_autoload)
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+2 passed, 2 warnings in 0.04s
+MAIL_BUDGET_RESULT {"cases": 2, "cases_by_file": {"test_core_budget.py": 2}, "collected": ["::test_expired_metadata_is_checked_before_window_filtering", "::test_repeated_normal_pair_is_not_suppressed_for_six_hours"], "errors": 0, "exit": 0, "failures": 0, "home": "/home/tester", "hypothesis": {"database": null, "deadline": null, "derandomize": true, "max_examples": 500}, "kind": "pytest", "leg": "A", "machine": "x86_64", "python": "3.14.8 (main, Oct  6 2026, 01:59:23) [GCC 14.2.0]", "skips": 0, "source_pins": {"pyproject.toml": "83454d8bf9d497d10379836d15e7c9fb6830444485edfba4b226fa7b01f87224", "src/trader_safebox/__init__.py": "cba52b487eeeb203bee42e007264858c4cff0a49145f61d886c85acf4254eb58", "src/trader_safebox/mail/__init__.py": "bf4a96d5b9059be682a689b6f7a8b74b2b4288083f1aad63bce3f34c68b5f79b", "src/trader_safebox/mail/core_budget.py": "aa5984761d4f8db03a89b4545b8ebd01032ba7e0b23d14a37542e2ef643fe44d", "tests/__init__.py": "45870a507dc767166f9a8462031b8a059f9bf55fdb223f03d065a845a55f2c48", "tests/safebox/__init__.py": "5baae021b955be96976fa9965c45e55f61f1c0ef100ab192bd424b06b71ba5ad", "tests/safebox/mail/__init__.py": "094f4834f63dec2e6c4c8c65041b13ade29c5c98566352a164d15bd0eb387728", "tests/safebox/mail/test_core_budget.py": "a54ae0aa863e0a79948fadad245937413dc6a1750cc5a5237cdce40c1e153f2e"}, "uid": 1000, "utf8_mode": 0}

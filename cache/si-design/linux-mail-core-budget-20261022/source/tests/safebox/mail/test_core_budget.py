@@ -214,3 +214,26 @@ def test_models_are_frozen_and_redacted() -> None:
     assert "URGENT" not in repr(URGENT)
     with pytest.raises(FrozenInstanceError):
         record.sent_utc_ns = 1  # type: ignore[misc]
+
+
+def test_expired_metadata_is_checked_before_window_filtering() -> None:
+    prior = Sent(
+        sent_utc_ns=0,
+        actor="CORE",  # type: ignore[arg-type]
+        urgent=False,
+        template_id="NORMAL",
+        condition_key=None,
+    )
+    with pytest.raises(MailBudgetInputError):
+        core_mail_decision((prior,), NORMAL, now_utc_ns=NOW)
+
+
+def test_repeated_normal_pair_is_not_suppressed_for_six_hours() -> None:
+    prior = Sent(
+        sent_utc_ns=NOW - 2 * HOUR,
+        actor=Actor.SICTL,
+        urgent=False,
+        template_id="NORMAL",
+        condition_key=None,
+    )
+    assert core_mail_decision((prior,), NORMAL, now_utc_ns=NOW) is Decision.ALLOW

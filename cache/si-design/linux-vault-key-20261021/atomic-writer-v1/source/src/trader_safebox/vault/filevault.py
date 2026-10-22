@@ -541,14 +541,15 @@ def _replace_complete_at(
     attempt = _WriteAttempt()
     unwinding = False
     try:
-        if _write_shape(parent_fd, old_fd, prepared, token, expected_uid):
-            _perform_write_at(parent_fd, old_fd, prepared, token, expected_uid, attempt)
-        else:
-            attempt.reason = "SHAPE"
-    except OSError as error:
-        attempt.reason = _write_os_reason(error)
-    except Exception:  # noqa: BLE001 -- Return closed facts without foreign frame/text.
-        attempt.reason = "STORAGE"
+        try:
+            if _write_shape(parent_fd, old_fd, prepared, token, expected_uid):
+                _perform_write_at(parent_fd, old_fd, prepared, token, expected_uid, attempt)
+            else:
+                attempt.reason = "SHAPE"
+        except OSError as error:
+            attempt.reason = _write_os_reason(error)
+        except Exception:  # noqa: BLE001 -- Return closed facts without foreign frame/text.
+            attempt.reason = "STORAGE"
     except BaseException:
         unwinding = True
         raise

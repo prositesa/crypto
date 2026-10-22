@@ -166,10 +166,8 @@ def _case() -> tuple[
         },
     )
     ceiling = decode(CeilingView, wire.encode(samples.ceiling_view()))
-    snapshot, origin = paper_guard_snapshot(
-        PaperAccount(
-            book=RiskBook.PAPER,
-            venues=(
+    snapshot, origin = _virtual_guard(RiskBook.PAPER, ceiling)
+    bound_hash = canonical_sha256(inputs.brackets[0].model_dump())
                 PaperVenueAccount(
                     venue=VenueId.BINANCE,
                     pools=(

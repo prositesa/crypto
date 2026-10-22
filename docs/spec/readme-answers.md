@@ -561,3 +561,36 @@ persistence only; original financial limits, dependency gates, credential protec
 FREE-ONLY DeepSeek account use and existing LIVE authorization stay binding.
 
 Further same-day emphasis: «احرق التوكينز حرق اشتغل بالتوازي عندك كثير مهام تقدر تسويها بالتوازي ماتاثر على بعض». Use all available independent work slots productively within these same scopes; dependency gates/source freezes remain ordered. No artificial token spending or change to product limits is required.
+
+
+## 2026-10-22 — Practical AI decision-quality uplift in the same build
+
+المستخدم طلب رفع جودة Evidence Pack والأدوار والتعليمات، ثم Opportunity Engine
+وAutopsy/Lessons وChampion/Challenger، مع بحث النماذج المخصصة والتحليل الكمي
+وorder flow/microstructure في العمل الأبعد. طلب كذلك العمل من أعلى لأسفل ومن أسفل
+لأعلى بالتوازي؛ تبقى التبعيات وملكية الملفات والبوابات مرتبة داخل المشروع نفسه.
+
+Adopt the normalized eight-row follow-up in the existing decision-quality requirements
+file, reusing its179 groups and existing brain/data/learning owners. Ground material
+facts in the role-visible original evidence, show missing/unknown data honestly,
+reduce irrelevant context, strengthen independent Risk/dissent/self-critique, and
+require an ENTER explanation of why supported entry is preferable to NO_TRADE.
+NO_TRADE remains valid and explains unmet evidence/feasibility rather than inventing
+a trade. Test prompt variants on the same eligible as-of inputs and separated later
+labels, with exact role-visible input provenance and honest failures/uncertainty/costs.
+
+Review winners and losers, extract and validate specific reusable lessons, retrieve
+them for similar decisions and fix identified recurring defects with measured
+controls. This is no guarantee that a stochastic error can never recur. FINAL and
+RISK require STRONG-qualified capability; secondary screening may use lighter
+models. Qualification/diversity and measured per-task routing need their existing
+runtime owners; a provider name, binary or raw confidence cannot supply qualification.
+Record forecast confidence against resolved outcomes, use valid calibration and
+sample support, and admit any confidence-based refusal only through a validated
+policy inside human limits. Do not invent an automatic numeric threshold.
+
+Existing risk ceilings, independent veto, gates, Linux-only runtime and first
+real-money GO LIVE choice remain. No paid training/data subscription/API route,
+account login, model call, new mandatory PAPER wait, trade quota or extra routine
+approval is performed or created by this requirements update. Fine-tuning and
+additional datasets remain explicit research/integration work with their own evidence.

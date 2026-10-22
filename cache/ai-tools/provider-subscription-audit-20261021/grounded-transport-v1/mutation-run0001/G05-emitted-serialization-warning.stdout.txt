@@ -1,0 +1,30 @@
+SOURCE_PROOF {"path": "/tmp/G05-emitted-serialization-warning/src/trader_harness/providers/grounding.py", "sha256": "e182355b1dec3bb9b657d3ffb3ba15435700a67eb6a10a8d4f82480ce311a428"}
+F                                                                        [100%]
+=================================== FAILURES ===================================
+_ test_actual_mutated_nested_pack_refuses_before_parse[PUBLIC_SYNTHETIC_GROUNDING_CANARY_01a16039] _
+
+value = 'PUBLIC_SYNTHETIC_GROUNDING_CANARY_01a16039'
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7107f1a4f820>
+capsys = <_pytest.capture.CaptureFixture object at 0x7107f17901a0>
+
+    @pytest.mark.parametrize("value", [Decimal(-1), Decimal(90000), True, CANARY])
+    def test_actual_mutated_nested_pack_refuses_before_parse(
+        value: object, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+    ) -> None:
+        req, offered, pack = prepared()
+        object.__setattr__(pack.symbols[0].mark, "mark", value)
+        calls: list[object] = []
+        monkeypatch.setattr(grounding, "parse_output", lambda *args, **_kwargs: calls.append(args))
+        with warnings.catch_warnings(record=True) as recorded:
+            warnings.simplefilter("always")
+            private_refusal(lambda: checked(req, offered, pack), "INPUT")
+>       assert recorded == []
+E       assert [<WarningMess...line : None}>] == []
+E         
+E         Left contains one more item: <WarningMessage {message : UserWarning("Pydantic serializer warnings:\n  PydanticSerializationUnexpectedValue(Expected...gory : 'UserWarning', filename : '/opt/venv/lib/python3.14/site-packages/pydantic/main.py', lineno : 475, line : None}>
+E         Use -v to get more diff
+
+tests/test_grounded_transport.py:376: AssertionError
+=========================== short test summary info ============================
+FAILED ../../control::test_actual_mutated_nested_pack_refuses_before_parse[PUBLIC_SYNTHETIC_GROUNDING_CANARY_01a16039]
+1 failed in 0.63s

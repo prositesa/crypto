@@ -1,0 +1,31 @@
+SOURCE_PROOF {"path": "/tmp/G01-no-real-B2-parse/src/trader_harness/providers/grounding.py", "sha256": "f0f6df3e3238f75d5b68b8740070373961e0dcc75b8178d7d9ed2bdd3017b3e9"}
+F                                                                        [100%]
+=================================== FAILURES ===================================
+__________ test_b1_ok_does_not_mean_b2_valid[{}-PROV.INVALID_OUTPUT] ___________
+
+raw = '{}', reason = <BrainReason.INVALID_OUTPUT: 'PROV.INVALID_OUTPUT'>
+
+    @pytest.mark.parametrize(
+        ("raw", "reason"),
+        [
+            ("{}", BrainReason.INVALID_OUTPUT),
+            ("not json", BrainReason.INVALID_OUTPUT),
+            (
+                '{"schema_id":"brain.forecast.v1","schema_id":"brain.forecast.v1"}',
+                BrainReason.INVALID_OUTPUT,
+            ),
+        ],
+    )
+    def test_b1_ok_does_not_mean_b2_valid(raw: str, reason: BrainReason) -> None:
+        req, _, pack = prepared()
+        offered = answer(req, raw)
+        assert offered.outcome is CallOutcome.OK
+        result = checked(req, offered, pack)
+>       assert type(result) is Abstain
+E       AssertionError: assert <class 'trader_domain.brain_outputs.Parsed'> is Abstain
+E        +  where <class 'trader_domain.brain_outputs.Parsed'> = type(Parsed(schema_id=<OutputSchemaId.FORECAST: 'brain.forecast.v1'>, answer=None))
+
+tests/test_grounded_transport.py:190: AssertionError
+=========================== short test summary info ============================
+FAILED ../../control::test_b1_ok_does_not_mean_b2_valid[{}-PROV.INVALID_OUTPUT]
+1 failed in 0.69s

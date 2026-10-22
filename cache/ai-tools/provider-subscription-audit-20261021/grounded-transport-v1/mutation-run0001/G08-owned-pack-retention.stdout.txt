@@ -1,0 +1,76 @@
+SOURCE_PROOF {"path": "/tmp/G08-owned-pack-retention/src/trader_harness/providers/grounding.py", "sha256": "b862acc929ce6f0619b4abad7c5802c729c8ef09f103f859b199855c0af27258"}
+F                                                                        [100%]
+=================================== FAILURES ===================================
+_________ test_original_context_errors_are_closed_caller_errors[pack] __________
+
+case = 'pack'
+
+    @pytest.mark.parametrize(
+        "case", ["schema", "pack", "role", "probe", "forecast-symbol", "unknown-symbol"]
+    )
+    def test_original_context_errors_are_closed_caller_errors(case: str) -> None:
+        req, offered, pack = prepared()
+        symbol = None
+        if case == "schema":
+            req = req.model_copy(update={"output_schema_id": "brain.forecast.v9"})
+            symbol = "BTCUSDT"
+        elif case == "pack":
+            pack = EvidencePack.seal(as_of_exch_ms=pack.as_of_exch_ms + 1, symbols=pack.symbols)
+        elif case == "role":
+            req = req.model_copy(update={"role": Role.BULL})
+        elif case == "probe":
+            req = req.model_copy(
+                update={"purpose": CallPurpose.PROBE, "pack_sha256": None, "pack_ref": None}
+            )
+        elif case == "forecast-symbol":
+            symbol = "BTCUSDT"
+        else:
+            req, offered, pack = prepared(ADVISOR)
+            symbol = "SOLUSDT"
+>       private_refusal(lambda: checked(req, offered, pack, symbol=symbol), "CONTEXT")
+
+tests/test_grounded_transport.py:268: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+action = <function test_original_context_errors_are_closed_caller_errors.<locals>.<lambda> at 0x7ee4e601eae0>
+code = 'CONTEXT'
+
+    def private_refusal(action: Callable[[], object], code: str) -> GroundingContractError:
+        with pytest.raises(GroundingContractError) as caught:
+            action()
+        error = caught.value
+        assert error.code == code
+        assert str(error) == "grounding contract refused: " + code
+        assert error.__context__ is None
+        assert error.__cause__ is None
+        assert CANARY not in "".join(traceback.format_exception(error))
+        tb, found = error.__traceback__, False
+        clear = {
+            "bound_provider",
+            "request",
+            "result",
+            "pack",
+            "mode",
+            "symbol",
+            "policy",
+            "held_request",
+            "held_result",
+            "held_pack",
+            "held_policy",
+            "tree",
+            "parsed",
+            "error",
+        }
+        while tb is not None:
+            frame = tb.tb_frame
+            if frame.f_code.co_filename == grounding.__file__:
+                found = True
+                local = frame.f_locals
+>               assert all(name not in local or local[name] is None for name in clear)
+E               assert False
+E                +  where False = all(<generator object private_refusal.<locals>.<genexpr> at 0x7ee4e5d33300>)
+
+tests/test_grounded_transport.py:152: AssertionError
+=========================== short test summary info ============================
+FAILED ../../control::test_original_context_errors_are_closed_caller_errors[pack]
+1 failed in 0.66s

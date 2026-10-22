@@ -742,18 +742,18 @@ class _NativeFrozenPorts:
         self.rows = {item.snapshot.record.symbol: item for item in raw.symbols}
         self.resume = ResumeTracker()
         self.latency = LatencyTracker(raw.lag_window.span_ns, raw.lag_baseline_ns)
-        self.latency._window = SampleWindow(raw.lag_window.span_ns, raw.lag_window.maximum)
-        self.latency._window._samples = deque(raw.lag_window.samples)
-        self.latency._points = deque(raw.lag_baseline_points)
+        self.latency._window = SampleWindow(raw.lag_window.span_ns, raw.lag_window.maximum)  # noqa: SLF001 - fixed native capture or detached mathematical scratch
+        self.latency._window._samples = deque(raw.lag_window.samples)  # noqa: SLF001 - fixed native capture or detached mathematical scratch
+        self.latency._points = deque(raw.lag_baseline_points)  # noqa: SLF001 - fixed native capture or detached mathematical scratch
         self.loop = SampleWindow(raw.loop_window.span_ns, raw.loop_window.maximum)
-        self.loop._samples = deque(raw.loop_window.samples)
+        self.loop._samples = deque(raw.loop_window.samples)  # noqa: SLF001 - fixed native capture or detached mathematical scratch
         self.rtt = RestRttWindow()
-        self.rtt._hosts = {host: deque(samples) for host, samples in raw.rtt}
+        self.rtt._hosts = {host: deque(samples) for host, samples in raw.rtt}  # noqa: SLF001 - fixed native capture or detached mathematical scratch
         self.activity = {}
         for item in raw.symbols:
             tau, weight, last = item.activity
             activity = ActivityRate(raw.policy.activity_window_s)
-            activity._tau_ns, activity._weight, activity._last_ns = tau, weight, last
+            activity._tau_ns, activity._weight, activity._last_ns = tau, weight, last  # noqa: SLF001 - fixed native capture or detached mathematical scratch
             self.activity[item.snapshot.record.symbol] = activity
 
     def admission(self, record: ContractRecord, now: int) -> Admission:
@@ -820,12 +820,12 @@ class _NativeFrozenPorts:
 class _NativeEvaluation:
     """Private mathematical scratch; never used as a producer or authority."""
 
-    _show = VerdictPublisher._show
-    _show_all = VerdictPublisher._show_all
-    _work_for = VerdictPublisher._work_for
-    _inputs = VerdictPublisher._inputs
-    _top_facts = VerdictPublisher._top_facts
-    _breadth = VerdictPublisher._breadth
+    _show = VerdictPublisher._show  # noqa: SLF001 - fixed native capture or detached mathematical scratch
+    _show_all = VerdictPublisher._show_all  # noqa: SLF001 - fixed native capture or detached mathematical scratch
+    _work_for = VerdictPublisher._work_for  # noqa: SLF001 - fixed native capture or detached mathematical scratch
+    _inputs = VerdictPublisher._inputs  # noqa: SLF001 - fixed native capture or detached mathematical scratch
+    _top_facts = VerdictPublisher._top_facts  # noqa: SLF001 - fixed native capture or detached mathematical scratch
+    _breadth = VerdictPublisher._breadth  # noqa: SLF001 - fixed native capture or detached mathematical scratch
 
 
 def _evaluate_native_quality(
@@ -838,19 +838,19 @@ def _evaluate_native_quality(
         raise TypeError("exact native inputs/time required")
     history = _copy_native_history(original)
     ports = _NativeFrozenPorts(raw)
-    ports.resume._epoch, ports.resume._since = history.resume_epoch, history.resume_since_ns
+    ports.resume._epoch, ports.resume._since = history.resume_epoch, history.resume_since_ns  # noqa: SLF001 - fixed native capture or detached mathematical scratch
     work = cast("VerdictPublisher", _NativeEvaluation())
-    work._policy, work._book_policy = raw.policy, raw.book_policy
-    work._store = cast("MarketStateStore", ports)
-    work._tracker = cast("UniverseTracker", ports)
-    work._books = ports
-    work._proofs = ports.proofs
-    work._ask_proof = ports.pending_proof
-    work._seen = set(history.seen)
-    work._hysteresis = VerdictHysteresis(raw.policy)
-    work._hysteresis.backward_steps = history.backward_steps
+    work._policy, work._book_policy = raw.policy, raw.book_policy  # noqa: SLF001 - fixed native capture or detached mathematical scratch
+    work._store = cast("MarketStateStore", ports)  # noqa: SLF001 - fixed native capture or detached mathematical scratch
+    work._tracker = cast("UniverseTracker", ports)  # noqa: SLF001 - fixed native capture or detached mathematical scratch
+    work._books = ports  # noqa: SLF001 - fixed native capture or detached mathematical scratch
+    work._proofs = ports.proofs  # noqa: SLF001 - fixed native capture or detached mathematical scratch
+    work._ask_proof = ports.pending_proof  # noqa: SLF001 - fixed native capture or detached mathematical scratch
+    work._seen = set(history.seen)  # noqa: SLF001 - fixed native capture or detached mathematical scratch
+    work._hysteresis = VerdictHysteresis(raw.policy)  # noqa: SLF001 - fixed native capture or detached mathematical scratch
+    work._hysteresis.backward_steps = history.backward_steps  # noqa: SLF001 - fixed native capture or detached mathematical scratch
     for subject, kind, track in history.tracks:
-        work._hysteresis._tracks[subject, kind] = _Track(
+        work._hysteresis._tracks[subject, kind] = _Track(  # noqa: SLF001 - fixed native capture or detached mathematical scratch
             track.effective,
             track.last_ns,
             track.pending_since_ns,
@@ -876,12 +876,12 @@ def _evaluate_native_quality(
     provisional = {}
     items = []
     for row in raw.symbols:
-        item = work._work_for(row.snapshot, context, frozenset(raw.watched), None)
+        item = work._work_for(row.snapshot, context, frozenset(raw.watched), None)  # noqa: SLF001 - fixed native capture or detached mathematical scratch
         items.append(item)
         provisional[row.snapshot.record.symbol] = aggregate_symbol(
             row.snapshot.record, item.admission, item.inputs, item.requirements, None, now
         )
-    shown = work._show_all(
+    shown = work._show_all(  # noqa: SLF001 - fixed native capture or detached mathematical scratch
         GLOBAL_SUBJECT,
         (
             evaluate_latency(ports.latency.stats(now), raw.lag_uncertainty_ms, raw.policy),
@@ -895,13 +895,14 @@ def _evaluate_native_quality(
             evaluate_resume(
                 resync_pending=ports.resume_pending(now), estimator=estimate, step_detected=False
             ),
-            work._breadth(tuple(provisional.values())),
+            work._breadth(tuple(provisional.values())),  # noqa: SLF001 - fixed native capture or detached mathematical scratch
         ),
         now,
     )
     connection_rows = tuple(
         ConnectionVerdict(
-            connection_id=name, verdict=work._show(LINK_SUBJECT_PREFIX + name, v, now)
+            connection_id=name,
+            verdict=work._show(LINK_SUBJECT_PREFIX + name, v, now),  # noqa: SLF001 - fixed native capture or detached mathematical scratch
         )
         for name, v in connections.items()
     )
@@ -939,12 +940,12 @@ def _evaluate_native_quality(
                     track.transitions,
                 ),
             )
-            for (subject, kind), track in sorted(work._hysteresis._tracks.items())
+            for (subject, kind), track in sorted(work._hysteresis._tracks.items())  # noqa: SLF001 - fixed native capture or detached mathematical scratch
         ),
-        tuple(sorted(work._seen)),
-        work._hysteresis.backward_steps,
-        ports.resume._epoch,
-        ports.resume._since,
+        tuple(sorted(work._seen)),  # noqa: SLF001 - fixed native capture or detached mathematical scratch
+        work._hysteresis.backward_steps,  # noqa: SLF001 - fixed native capture or detached mathematical scratch
+        ports.resume._epoch,  # noqa: SLF001 - fixed native capture or detached mathematical scratch
+        ports.resume._since,  # noqa: SLF001 - fixed native capture or detached mathematical scratch
         tuple(row.snapshot.record.symbol for row in raw.symbols),
     )
     return NativeQualityPassPublication(time, rows, global_verdict), _copy_native_history(after)

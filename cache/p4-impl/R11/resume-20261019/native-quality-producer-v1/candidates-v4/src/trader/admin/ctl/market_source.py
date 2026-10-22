@@ -835,14 +835,14 @@ class BinanceMarketSource:
         self._invocations.append(invocation)
         self._controls[id(invocation)] = control
         if control is not None:
-            expected = self._controller._close(
+            expected = self._controller._close(  # noqa: SLF001 - fixed native capture or detached mathematical scratch
                 self,
                 invocation.family,
                 invocation.key,
                 control,
                 native_history_block=invocation.callsite
                 in {"VerdictPublisher.reset", "VerdictPublisher.forget"},
-            )  # noqa: SLF001 - fixed native producer/controller private protocol
+            )
             if invocation.family is _SourceFamily.RISK_LISTING:
                 self._check_risk_client()
             return expected
@@ -1128,7 +1128,7 @@ class BinanceMarketSource:
 
     def capture_native_quality(self) -> NativeQualityPassPublication | None:
         """Return a detached historical winner, without clock or source work."""
-        root = self._controller._capture()
+        root = self._controller._capture()  # noqa: SLF001 - fixed native capture or detached mathematical scratch
         native = None if root.market is None else root.market.native_quality
         if native is None or native.last_winner is None:
             return None
@@ -1152,7 +1152,7 @@ class BinanceMarketSource:
             and invocation.owner is publisher
             and invocation.operations is own["_source_operations"]
             and type(invocation.operations) is _SourceOperations
-            and invocation.operations._current(invocation)
+            and invocation.operations._current(invocation)  # noqa: SLF001 - fixed native capture or detached mathematical scratch
             and type(candidate) is tuple
             and len(candidate) == _NATIVE_PAIR
             and candidate[0] is invocation
@@ -1169,7 +1169,7 @@ class BinanceMarketSource:
         update = candidate[1]
         if type(update) is not _NativeQualityUpdate or not _NQ_VALIDATE(self, invocation, update):
             return MarketSourcePublishStatus.STALE
-        if invocation.operations._stage(invocation, (update,)) is None:
+        if invocation.operations._stage(invocation, (update,)) is None:  # noqa: SLF001 - fixed native capture or detached mathematical scratch
             return MarketSourcePublishStatus.STALE
         return self._consume(invocation.operations, invocation.family, invocation.key)
 
@@ -1190,11 +1190,11 @@ class BinanceMarketSource:
         history = _copy_native_history(native.continuation)
         if set(history.symbols) - {row.snapshot.record.symbol for row in raw.symbols}:
             raise NativeQualityUnavailableError("native selective control unsupported")
-        if self._controller._capture() is not expected or not invocation.operations._current(
+        if self._controller._capture() is not expected or not invocation.operations._current(  # noqa: SLF001 - fixed native capture or detached mathematical scratch
             invocation
         ):
             return None
-        clock = self._bundle._clock
+        clock = self._bundle._clock  # noqa: SLF001 - fixed native capture or detached mathematical scratch
         if type(clock) is not SystemClock:
             raise NativeQualityUnavailableError("native SystemClock is required")
         reading = _READ_BRACKET(clock)
@@ -1216,12 +1216,12 @@ class BinanceMarketSource:
     ) -> NativeQualityPassPublication | None:
         if (
             type(publisher) is not VerdictPublisher
-            or publisher is not self._hub_required()._publisher
+            or publisher is not self._hub_required()._publisher  # noqa: SLF001 - fixed native capture or detached mathematical scratch
         ):
             raise NativeQualityUnavailableError("native publisher differs")
-        if type(self._bundle._clock) is not SystemClock:
+        if type(self._bundle._clock) is not SystemClock:  # noqa: SLF001 - fixed native capture or detached mathematical scratch
             raise NativeQualityUnavailableError("native SystemClock is required")
-        invocation = publisher._source_operations._begin(
+        invocation = publisher._source_operations._begin(  # noqa: SLF001 - fixed native capture or detached mathematical scratch
             _SourceFamily.QUALITY,
             ("NATIVE_PASS",),
             "VerdictPublisher._produce_native_quality",
@@ -1234,30 +1234,30 @@ class BinanceMarketSource:
                 return None
             outward, update = prepared
             candidate = (invocation, update)
-            publisher._native_quality_candidate = candidate
-            result = invocation.operations._complete(invocation)
+            publisher._native_quality_candidate = candidate  # noqa: SLF001 - fixed native capture or detached mathematical scratch
+            result = invocation.operations._complete(invocation)  # noqa: SLF001 - fixed native capture or detached mathematical scratch
             return outward if result is MarketSourcePublishStatus.PUBLISHED else None  # noqa: TRY300 - producer failure fence
         except BaseException:
-            invocation.operations._abort(invocation)
+            invocation.operations._abort(invocation)  # noqa: SLF001 - fixed native capture or detached mathematical scratch
             raise
         finally:
-            if publisher._native_quality_candidate is candidate:
-                publisher._native_quality_candidate = None
-            invocation.operations._end(invocation)
+            if publisher._native_quality_candidate is candidate:  # noqa: SLF001 - fixed native capture or detached mathematical scratch
+                publisher._native_quality_candidate = None  # noqa: SLF001 - fixed native capture or detached mathematical scratch
+            invocation.operations._end(invocation)  # noqa: SLF001 - fixed native capture or detached mathematical scratch
 
     def _capture_native_quality_raw(self) -> _NativeQualityRaw:
         hub = self._hub_required()
         self._check_links(hub)
-        store = _nq_values(hub._store, MarketStateStore)
-        publisher = _nq_values(hub._publisher, VerdictPublisher)
-        tracker = _nq_values(hub._tracker, UniverseTracker)
-        sync = _nq_values(hub._sync, BookSynchroniser)
-        reconciler = _nq_values(hub._reconciler, Reconciler)
+        store = _nq_values(hub._store, MarketStateStore)  # noqa: SLF001 - fixed native capture or detached mathematical scratch
+        publisher = _nq_values(hub._publisher, VerdictPublisher)  # noqa: SLF001 - fixed native capture or detached mathematical scratch
+        tracker = _nq_values(hub._tracker, UniverseTracker)  # noqa: SLF001 - fixed native capture or detached mathematical scratch
+        sync = _nq_values(hub._sync, BookSynchroniser)  # noqa: SLF001 - fixed native capture or detached mathematical scratch
+        reconciler = _nq_values(hub._reconciler, Reconciler)  # noqa: SLF001 - fixed native capture or detached mathematical scratch
         symbols = _nq_symbols(hub, store, tracker, sync, reconciler)
         links, reconnects = _nq_connections(hub)
-        lag = _nq_values(hub._lag, _NQLag)
+        lag = _nq_values(hub._lag, _NQLag)  # noqa: SLF001 - fixed native capture or detached mathematical scratch
         latency = _nq_values(lag["_tracker"], _NQLatency)
-        loop = _nq_values(hub._loop_lag, _NQLoop)
+        loop = _nq_values(hub._loop_lag, _NQLoop)  # noqa: SLF001 - fixed native capture or detached mathematical scratch
         baseline = _nq_int(latency["_baseline_ns"])
         points = latency["_points"]
         if type(points) is not _nq_deque or points.maxlen != baseline // BASELINE_STEP_NS + 2:
@@ -1272,7 +1272,7 @@ class BinanceMarketSource:
             symbols,
             _nq_watched(tracker),
             links,
-            hub._tracker.listing_max_age_ns,
+            hub._tracker.listing_max_age_ns,  # noqa: SLF001 - fixed native capture or detached mathematical scratch
             _nq_window(latency["_window"]),
             baseline,
             _nq_samples(points, points.maxlen),
@@ -1281,7 +1281,7 @@ class BinanceMarketSource:
             _nq_rtts(publisher["_rtt"]),
             reconnects,
             store["_epoch"],
-            hub._streaming,
+            hub._streaming,  # noqa: SLF001 - fixed native capture or detached mathematical scratch
             tuple((venue, success.get(venue)) for venue in fetched if venue in listings),
             tuple(_nq_book(sync, symbol)[0].state for symbol in _nq_dict(sync["_targets"])),
             tuple(asked.items()),
@@ -1936,11 +1936,11 @@ def _nq_proofs(hub: MarketHub, symbol: str, reconciler: dict[str, Any]) -> tuple
         original = _nq_values(row, _NQRestRow)
         _nq_int(original["verified_at_mono_ns"])
         _copy_market_value(original["top"], BookTop)
-    meta = _nq_dict(_nq_values(hub._store, MarketStateStore)["_meta"])[symbol]
+    meta = _nq_dict(_nq_values(hub._store, MarketStateStore)["_meta"])[symbol]  # noqa: SLF001 - fixed native capture or detached mathematical scratch
     book = _nq_values(meta, _NQMeta)["book"]
     if book is not None:
         _nq_values(book, _NQBook)
-    return hub._reconciler.proofs(symbol)
+    return hub._reconciler.proofs(symbol)  # noqa: SLF001 - fixed native capture or detached mathematical scratch
 
 
 def _nq_symbol(
@@ -1955,7 +1955,7 @@ def _nq_symbol(
     values = _nq_values(metadata, _NQMeta)
     activity = _nq_values(values["activity"], _NQActivity)
     watched = _nq_watched(tracker)
-    depth = _nq_dict(_nq_values(hub._books, _NQBooks)["links"]).get(symbol)
+    depth = _nq_dict(_nq_values(hub._books, _NQBooks)["links"]).get(symbol)  # noqa: SLF001 - fixed native capture or detached mathematical scratch
     facts, resync = _nq_book(sync, symbol) if symbol in watched else (None, ())
     return _NativeSymbolRaw(
         snapshot,
@@ -1980,8 +1980,8 @@ def _nq_symbols(
 ) -> tuple[_NativeSymbolRaw, ...]:
     snapshots = _nq_dict(store["_snapshots"])
     metadata = _nq_dict(store["_meta"])
-    source = hub._candles
-    if source is not None and (type(source) is not CandleStore or source is not hub._candle_store):
+    source = hub._candles  # noqa: SLF001 - fixed native capture or detached mathematical scratch
+    if source is not None and (type(source) is not CandleStore or source is not hub._candle_store):  # noqa: SLF001 - fixed native capture or detached mathematical scratch
         raise NativeQualityUnavailableError("native candle source differs")
     candles = {} if source is None else _nq_dict(_nq_values(source, CandleStore)["_symbols"])
     symbols = []
@@ -2000,7 +2000,7 @@ def _nq_symbols(
 def _nq_connections(
     hub: MarketHub,
 ) -> tuple[tuple[tuple[str, ConnectionFacts], ...], tuple[int, ...]]:
-    runners = _nq_dict(_nq_values(hub._supervisor, ConnectionSupervisor)["_runners"])
+    runners = _nq_dict(_nq_values(hub._supervisor, ConnectionSupervisor)["_runners"])  # noqa: SLF001 - fixed native capture or detached mathematical scratch
     connections = []
     reconnects: list[int] = []
     for runner in runners.values():
@@ -2037,10 +2037,10 @@ def _nq_rtts(value: object) -> tuple[tuple[str, tuple[tuple[int, float], ...]], 
     return tuple((host, _nq_samples(samples, REST_RTT_SAMPLES)) for host, samples in hosts.items())
 
 
-_NQ_ENTRY = VerdictPublisher._produce_native_quality
-_NQ_RUN = BinanceMarketSource._run_native_quality
-_NQ_CAPTURE = BinanceMarketSource._capture_native_quality_raw
-_NQ_VALIDATE = BinanceMarketSource._validate_native_quality_update
+_NQ_ENTRY = VerdictPublisher._produce_native_quality  # noqa: SLF001 - fixed native capture or detached mathematical scratch
+_NQ_RUN = BinanceMarketSource._run_native_quality  # noqa: SLF001 - fixed native capture or detached mathematical scratch
+_NQ_CAPTURE = BinanceMarketSource._capture_native_quality_raw  # noqa: SLF001 - fixed native capture or detached mathematical scratch
+_NQ_VALIDATE = BinanceMarketSource._validate_native_quality_update  # noqa: SLF001 - fixed native capture or detached mathematical scratch
 _NQ_METHODS = tuple(
     (kind, name, vars(kind)[name])
     for kind, names in (

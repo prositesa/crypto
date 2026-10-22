@@ -1,0 +1,43 @@
+SOURCE_PROOF {"path": "/tmp/G09-foreign-context/src/trader_harness/providers/grounding.py", "sha256": "f4e799b68fb535edace4edc620931bef264ac52089984542b772ae80f41aeb70"}
+F                                                                        [100%]
+=================================== FAILURES ===================================
+_ test_parser_foreign_error_has_fixed_context_and_cleared_own_refs[RuntimeError-UNAVAILABLE] _
+
+error_type = <class 'RuntimeError'>, code = 'UNAVAILABLE'
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x769ea78e7820>
+
+    @pytest.mark.parametrize(
+        ("error_type", "code"),
+        [(ValueError, "CONTEXT"), (RuntimeError, "UNAVAILABLE"), (TypeError, "UNAVAILABLE")],
+    )
+    def test_parser_foreign_error_has_fixed_context_and_cleared_own_refs(
+        error_type: type[Exception], code: str, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        req, offered, pack = prepared()
+    
+        def refuse(*_args: object, **_kwargs: object) -> None:
+            raise error_type(CANARY)
+    
+        monkeypatch.setattr(grounding, "parse_output", refuse)
+>       private_refusal(lambda: checked(req, offered, pack), code)
+
+tests/test_grounded_transport.py:528: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+action = <function test_parser_foreign_error_has_fixed_context_and_cleared_own_refs.<locals>.<lambda> at 0x769ea756a4b0>
+code = 'UNAVAILABLE'
+
+    def private_refusal(action: Callable[[], object], code: str) -> GroundingContractError:
+        with pytest.raises(GroundingContractError) as caught:
+            action()
+        error = caught.value
+        assert error.code == code
+        assert str(error) == "grounding contract refused: " + code
+>       assert error.__context__ is None
+E       AssertionError: assert RuntimeError('PUBLIC_SYNTHETIC_GROUNDING_CANARY_01a16039') is None
+E        +  where RuntimeError('PUBLIC_SYNTHETIC_GROUNDING_CANARY_01a16039') = GroundingContractError('grounding contract refused: UNAVAILABLE').__context__
+
+tests/test_grounded_transport.py:127: AssertionError
+=========================== short test summary info ============================
+FAILED ../../control::test_parser_foreign_error_has_fixed_context_and_cleared_own_refs[RuntimeError-UNAVAILABLE]
+1 failed in 0.62s

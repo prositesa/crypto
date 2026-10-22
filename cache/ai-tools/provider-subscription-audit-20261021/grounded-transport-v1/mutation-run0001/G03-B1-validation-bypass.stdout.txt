@@ -1,0 +1,48 @@
+SOURCE_PROOF {"path": "/tmp/G03-B1-validation-bypass/src/trader_harness/providers/grounding.py", "sha256": "967d337bca0e75cfc90c2aa704615cae5a06bdbc428cbf8bc4d44f7bd413858b"}
+F                                                                        [100%]
+=================================== FAILURES ===================================
+_ test_full_b1_revalidation_precedes_parser[output_sha256-0000000000000000000000000000000000000000000000000000000000000000] _
+
+field = 'output_sha256'
+value = '0000000000000000000000000000000000000000000000000000000000000000'
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7600afdc3820>
+
+    @pytest.mark.parametrize(
+        ("field", "value"),
+        [
+            ("output_sha256", "0" * 64),
+            ("lockdown_ok", False),
+            ("outcome", "OK"),
+            ("reason", BrainReason.TIMEOUT),
+            ("usage", {}),
+            ("received_utc_ns", NOW - 1),
+        ],
+    )
+    def test_full_b1_revalidation_precedes_parser(
+        field: str, value: object, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        req, offered, pack = prepared()
+        calls: list[object] = []
+        monkeypatch.setattr(grounding, "parse_output", lambda *args, **_kwargs: calls.append(args))
+>       private_refusal(lambda: checked(req, offered.model_copy(update={field: value}), pack), "INPUT")
+
+tests/test_grounded_transport.py:311: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+action = <function test_full_b1_revalidation_precedes_parser.<locals>.<lambda> at 0x7600b003a4b0>
+code = 'INPUT'
+
+    def private_refusal(action: Callable[[], object], code: str) -> GroundingContractError:
+        with pytest.raises(GroundingContractError) as caught:
+            action()
+        error = caught.value
+>       assert error.code == code
+E       AssertionError: assert 'UNAVAILABLE' == 'INPUT'
+E         
+E         - INPUT
+E         + UNAVAILABLE
+
+tests/test_grounded_transport.py:125: AssertionError
+=========================== short test summary info ============================
+FAILED ../../control::test_full_b1_revalidation_precedes_parser[output_sha256-0000000000000000000000000000000000000000000000000000000000000000]
+1 failed in 0.65s

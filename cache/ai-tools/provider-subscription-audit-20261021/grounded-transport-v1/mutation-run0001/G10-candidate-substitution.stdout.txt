@@ -1,0 +1,20 @@
+SOURCE_PROOF {"path": "/tmp/G10-candidate-substitution/src/trader_harness/providers/grounding.py", "sha256": "6f9270b7ba15de32cd4c97a3a69b4b3a35db26724bc2013ac5a61eb52b7d1297"}
+F                                                                        [100%]
+=================================== FAILURES ===================================
+_______ test_nonforecast_requires_explicit_candidate[brain.decision.v1] ________
+
+schema = 'brain.decision.v1'
+
+    @pytest.mark.parametrize("schema", [ADVISOR, DECISION])
+    def test_nonforecast_requires_explicit_candidate(schema: str) -> None:
+        req, offered, pack = prepared(schema)
+        private_refusal(lambda: checked(req, offered, pack), "CONTEXT")
+        result = checked(req, offered, pack, symbol="ETHUSDT")
+>       assert type(result) is Abstain
+E       AssertionError: assert <class 'trader_domain.brain_outputs.Parsed'> is Abstain
+E        +  where <class 'trader_domain.brain_outputs.Parsed'> = type(Parsed(schema_id=<OutputSchemaId.DECISION: 'brain.decision.v1'>, answer=DecisionV1(schema_id='brain.decision.v1', pack...in='', btc_state=<BtcState.CALM: 'CALM'>, funding_min='', funding_max='', start_min=0, end_min=0)), valid_for_min=120)))
+
+tests/test_grounded_transport.py:242: AssertionError
+=========================== short test summary info ============================
+FAILED ../../control::test_nonforecast_requires_explicit_candidate[brain.decision.v1]
+1 failed in 0.63s

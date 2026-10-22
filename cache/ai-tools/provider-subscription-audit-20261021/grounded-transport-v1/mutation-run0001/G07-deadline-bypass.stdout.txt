@@ -1,0 +1,31 @@
+SOURCE_PROOF {"path": "/tmp/G07-deadline-bypass/src/trader_harness/providers/grounding.py", "sha256": "af4f61ebfbb4770d1e9d59493ca8d406a5a9faeae8450243b073f4d635df914b"}
+F                                                                        [100%]
+=================================== FAILURES ===================================
+___________________ test_held_deadline_is_not_extended[201] ____________________
+
+received = 201
+
+    @pytest.mark.parametrize("received", [DEADLINE, DEADLINE + 1])
+    def test_held_deadline_is_not_extended(received: int) -> None:
+        req, offered, pack = prepared()
+        offered = offered.model_copy(update={"received_utc_ns": received})
+        if received == DEADLINE:
+            assert type(checked(req, offered, pack)) is Parsed
+        else:
+>           private_refusal(lambda: checked(req, offered, pack), "CHRONOLOGY")
+
+tests/test_grounded_transport.py:331: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+action = <function test_held_deadline_is_not_extended.<locals>.<lambda> at 0x793fd477aae0>
+code = 'CHRONOLOGY'
+
+    def private_refusal(action: Callable[[], object], code: str) -> GroundingContractError:
+>       with pytest.raises(GroundingContractError) as caught:
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE GroundingContractError
+
+tests/test_grounded_transport.py:122: Failed
+=========================== short test summary info ============================
+FAILED ../../control::test_held_deadline_is_not_extended[201] - Failed: DID N...
+1 failed in 0.63s

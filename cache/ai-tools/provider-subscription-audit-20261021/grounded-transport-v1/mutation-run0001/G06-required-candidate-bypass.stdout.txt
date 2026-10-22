@@ -1,0 +1,27 @@
+SOURCE_PROOF {"path": "/tmp/G06-required-candidate-bypass/src/trader_harness/providers/grounding.py", "sha256": "b7efb99d6e13e651007d138f42d3098a91f0d8b427157b5ca9da0fcafd0dd5e6"}
+F                                                                        [100%]
+=================================== FAILURES ===================================
+________ test_nonforecast_requires_explicit_candidate[brain.advisor.v1] ________
+
+schema = 'brain.advisor.v1'
+
+    @pytest.mark.parametrize("schema", [ADVISOR, DECISION])
+    def test_nonforecast_requires_explicit_candidate(schema: str) -> None:
+        req, offered, pack = prepared(schema)
+>       private_refusal(lambda: checked(req, offered, pack), "CONTEXT")
+
+tests/test_grounded_transport.py:240: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+action = <function test_nonforecast_requires_explicit_candidate.<locals>.<lambda> at 0x7750c678aae0>
+code = 'CONTEXT'
+
+    def private_refusal(action: Callable[[], object], code: str) -> GroundingContractError:
+>       with pytest.raises(GroundingContractError) as caught:
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE GroundingContractError
+
+tests/test_grounded_transport.py:122: Failed
+=========================== short test summary info ============================
+FAILED ../../control::test_nonforecast_requires_explicit_candidate[brain.advisor.v1]
+1 failed in 0.63s

@@ -1,0 +1,41 @@
+SOURCE_PROOF {"path": "/tmp/G04-nested-pack-revalidation-bypass/src/trader_harness/providers/grounding.py", "sha256": "7836dfc4f9a0ca8f9ed46a58d75ef9ef698c94ea65c800c0539b2474fc56ed1b"}
+F                                                                        [100%]
+=================================== FAILURES ===================================
+_________ test_actual_mutated_nested_pack_refuses_before_parse[value0] _________
+
+value = Decimal('-1')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7781c1f6b820>
+capsys = <_pytest.capture.CaptureFixture object at 0x7781c1bd81a0>
+
+    @pytest.mark.parametrize("value", [Decimal(-1), Decimal(90000), True, CANARY])
+    def test_actual_mutated_nested_pack_refuses_before_parse(
+        value: object, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+    ) -> None:
+        req, offered, pack = prepared()
+        object.__setattr__(pack.symbols[0].mark, "mark", value)
+        calls: list[object] = []
+        monkeypatch.setattr(grounding, "parse_output", lambda *args, **_kwargs: calls.append(args))
+        with warnings.catch_warnings(record=True) as recorded:
+            warnings.simplefilter("always")
+>           private_refusal(lambda: checked(req, offered, pack), "INPUT")
+
+tests/test_grounded_transport.py:375: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+action = <function test_actual_mutated_nested_pack_refuses_before_parse.<locals>.<lambda> at 0x7781c1e06140>
+code = 'INPUT'
+
+    def private_refusal(action: Callable[[], object], code: str) -> GroundingContractError:
+        with pytest.raises(GroundingContractError) as caught:
+            action()
+        error = caught.value
+>       assert error.code == code
+E       AssertionError: assert 'UNAVAILABLE' == 'INPUT'
+E         
+E         - INPUT
+E         + UNAVAILABLE
+
+tests/test_grounded_transport.py:125: AssertionError
+=========================== short test summary info ============================
+FAILED ../../control::test_actual_mutated_nested_pack_refuses_before_parse[value0]
+1 failed in 0.63s

@@ -1,0 +1,49 @@
+SOURCE_PROOF {"path": "/tmp/G02-provider-rebind/src/trader_harness/providers/grounding.py", "sha256": "213c15200e5974d58bab299f15ecf367a4047bd6d1daef31952a0a2d25cb7c50"}
+F                                                                        [100%]
+=================================== FAILURES ===================================
+__________ test_identity_checked_before_parser[provider_id-codex_cli] __________
+
+field = 'provider_id', value = <ProviderId.CODEX_CLI: 'codex_cli'>
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7a3ffbae7820>
+
+    @pytest.mark.parametrize(
+        ("field", "value"),
+        [
+            ("provider_id", ProviderId.CODEX_CLI),
+            ("account_id", OTHER_ACCOUNT),
+            ("model", "different-model"),
+            (
+                "request_id",
+                request_id_of(prepared()[0].cycle_id, Role.FORECASTER, ProviderId.CODEX_CLI, 0),
+            ),
+        ],
+    )
+    def test_identity_checked_before_parser(
+        field: str, value: object, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        req, offered, pack = prepared()
+        offered = offered.model_copy(update={field: value})
+        calls: list[object] = []
+        monkeypatch.setattr(grounding, "parse_output", lambda *args, **_kwargs: calls.append(args))
+>       private_refusal(lambda: checked(req, offered, pack), "IDENTITY")
+
+tests/test_grounded_transport.py:290: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+action = <function test_identity_checked_before_parser.<locals>.<lambda> at 0x7a3ffb5e61f0>
+code = 'IDENTITY'
+
+    def private_refusal(action: Callable[[], object], code: str) -> GroundingContractError:
+        with pytest.raises(GroundingContractError) as caught:
+            action()
+        error = caught.value
+>       assert error.code == code
+E       AssertionError: assert 'UNAVAILABLE' == 'IDENTITY'
+E         
+E         - IDENTITY
+E         + UNAVAILABLE
+
+tests/test_grounded_transport.py:125: AssertionError
+=========================== short test summary info ============================
+FAILED ../../control::test_identity_checked_before_parser[provider_id-codex_cli]
+1 failed in 0.67s

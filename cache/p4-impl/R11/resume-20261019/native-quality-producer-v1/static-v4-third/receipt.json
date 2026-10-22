@@ -1,0 +1,90 @@
+[
+  {
+    "path": "src/trader/admin/ctl/market_source.py",
+    "before": "e236cad16041ae9525d8ae9b126d54071c4ac5ad34f3eb853bc4ce27c3b55499",
+    "sha256": "e236cad16041ae9525d8ae9b126d54071c4ac5ad34f3eb853bc4ce27c3b55499",
+    "exit": 0,
+    "problems": []
+  },
+  {
+    "path": "src/trader/marketdata/publisher.py",
+    "before": "c9c62e5e7027a2537d2eb9bcdf3c9a879ee57e9403d30162fd921a3b03afa003",
+    "sha256": "e10f778bdf54c73e409ed7ccda0493352d06ced5f9ca1592ed34f3874fac7852",
+    "exit": 1,
+    "problems": [
+      {
+        "cell": null,
+        "code": "E501",
+        "end_location": {
+          "column": 124,
+          "row": 15
+        },
+        "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\marketdata\\publisher.py",
+        "fix": null,
+        "location": {
+          "column": 101,
+          "row": 15
+        },
+        "message": "Line too long (123 > 100)",
+        "name": "line-too-long",
+        "noqa_row": 38,
+        "severity": "error",
+        "url": "https://docs.astral.sh/ruff/rules/line-too-long"
+      },
+      {
+        "cell": null,
+        "code": "E501",
+        "end_location": {
+          "column": 128,
+          "row": 16
+        },
+        "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\marketdata\\publisher.py",
+        "fix": null,
+        "location": {
+          "column": 101,
+          "row": 16
+        },
+        "message": "Line too long (127 > 100)",
+        "name": "line-too-long",
+        "noqa_row": 38,
+        "severity": "error",
+        "url": "https://docs.astral.sh/ruff/rules/line-too-long"
+      }
+    ]
+  },
+  {
+    "path": "src/trader/risk/market_source.py",
+    "before": "81e513d471fae5087dcde59670c70b6acdcf5de384f5fc61f489045a3d2484ed",
+    "sha256": "81e513d471fae5087dcde59670c70b6acdcf5de384f5fc61f489045a3d2484ed",
+    "exit": 0,
+    "problems": []
+  },
+  {
+    "path": "src/trader_domain/market_source.py",
+    "before": "47acfeeba1941e952772536406be13417e33e57f2d73fb747eabfe566668ea2c",
+    "sha256": "47acfeeba1941e952772536406be13417e33e57f2d73fb747eabfe566668ea2c",
+    "exit": 0,
+    "problems": []
+  },
+  {
+    "path": "src/trader_domain/quality_publication.py",
+    "before": "388ac3fc474ba047cdeb9a13c8212d1922c0de72c4dd87bb145722b2435a9ff7",
+    "sha256": "388ac3fc474ba047cdeb9a13c8212d1922c0de72c4dd87bb145722b2435a9ff7",
+    "exit": 0,
+    "problems": []
+  },
+  {
+    "path": "tests/unit/ctl/test_native_quality_producer.py",
+    "before": "6597e437179714b6cc7900411119a99a676015b44dfd5590ad60db4cba7ecf2c",
+    "sha256": "6597e437179714b6cc7900411119a99a676015b44dfd5590ad60db4cba7ecf2c",
+    "exit": 0,
+    "problems": []
+  },
+  {
+    "path": "tests/unit/marketdata/test_native_quality_inputs.py",
+    "before": "c243a2fc5f9c0bce5da0cd9306925cea56edea25b5f917cebd806dd492ce81a1",
+    "sha256": "c243a2fc5f9c0bce5da0cd9306925cea56edea25b5f917cebd806dd492ce81a1",
+    "exit": 0,
+    "problems": []
+  }
+]

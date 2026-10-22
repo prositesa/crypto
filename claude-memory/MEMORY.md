@@ -4,3 +4,4 @@
 
 Index note (2026-10-22, Claude 4dacd28e): this file is only the index (it is loaded every session and was cut off at ~115 of 3589 lines).
 The long dated status log that was here is now at the end of project_ai-trader-desktop.md, section "Index status log (moved 2026-10-22)"; keep new status in docs/HANDOFF.md.
+- [Codex <-> Claude cross memory](reference_codex-claude-cross-memory.md) — Codex's own memory DB is empty; its context is ~/.codex/sessions transcripts; how each reads the other safely

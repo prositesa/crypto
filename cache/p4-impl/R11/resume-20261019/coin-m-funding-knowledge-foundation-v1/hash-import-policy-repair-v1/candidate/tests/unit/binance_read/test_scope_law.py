@@ -469,7 +469,9 @@ def allowed_import_roots_for_source(path: Path, source: str) -> frozenset[str]:
         )
     ]
     match hash_imports:
-        case [ast.ImportFrom(module="hashlib", level=0, names=[ast.alias(name="sha256", asname=None)])]:
+        case [
+            ast.ImportFrom(module="hashlib", level=0, names=[ast.alias(name="sha256", asname=None)])
+        ]:
             return ALLOWED_IMPORT_ROOTS | {"hashlib"}
     return ALLOWED_IMPORT_ROOTS
 

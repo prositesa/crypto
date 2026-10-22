@@ -1,0 +1,55 @@
+{
+  "status": "ROOT_CACHE_NEW5_SOURCE_STATIC_REVIEW_CLOSED_RUNTIME_NOT_GRANTED",
+  "packet_sha256": "4a7cdd8e08b859bfda4a69b0accb3ee1945fd475de31d4b15beaf1c4f098800f",
+  "evidence268_raw_exact": true,
+  "source29_frozen29_exact": true,
+  "original24_actual_raw_exact": true,
+  "exact_NEW5_absent_from_actual": true,
+  "final_ruff5_format5_strict5_private_closure28_config29_zero": true,
+  "old_statics_RED_epochs_retained": [
+    "statics-v1 RED",
+    "statics-v2 RED",
+    "statics-v3 GREEN old test epoch",
+    "statics-v4 RED test-style-only",
+    "statics-v5 GREEN final NEW5"
+  ],
+  "source_HYG_scope_findings": [],
+  "actual_CFE_S01_package_findings_NONCLEAR": [
+    {
+      "path": "src/trader/agent/brain/check.py",
+      "line": 1,
+      "rule": "SCOPE-EMPTY",
+      "detail": "module in an empty package"
+    },
+    {
+      "path": "src/trader/agent/brain/prompts.py",
+      "line": 1,
+      "rule": "SCOPE-EMPTY",
+      "detail": "module in an empty package"
+    }
+  ],
+  "source_review": [
+    "Original full pack_bytes is embedded as canonical evidence_pack; SelfReview-only change keeps MarketSHA but changes full pack/text/frame hashes.",
+    "Original request identity checked before rendering; captured canonical context validates the same immutable header-inclusive offered frame; no caller validator or second parser.",
+    "One pending reservation occurs before ports, is released by its owning finally only, and distinct-ID reentry is rejected without corrupting the first request; seen IDs fence retry only within this owner lifetime.",
+    "Explicit supplied C9 values are reapplied after BEGIN at actual handoff; no timeout default, renewed deadline, new UTC or role/provider capability is selected.",
+    "Exact original response codec/type/caps and canonical result context precede release; transport ABSTAIN, parser Abstain and Parsed NO_TRADE remain distinct.",
+    "BEGIN failure prevents handoff; cancel/finish preserve first active BaseException identity; completed-sink ordinary/control failure releases no CheckedCallFacts; owned sensitive aliases are dropped on refusal.",
+    "Native immutable journal correlation is observational only: no fabricated AI_CALL/BrainCallResult/ABSTAIN/UTC for local refusal; private real result remains unreleased until terminal sink returns."
+  ],
+  "NEW65_AST_forecast_only": 65,
+  "functional_or_collection_credit": 0,
+  "runtime_grant": false,
+  "actual_activation_or_phase_waiver": false,
+  "limits": [
+    "CFE-S01 child opening/AR-B-10/formal phase tables remain unresolved actual integration work.",
+    "B6 trusted bounded link, B7 peer/durable journal correlation, attestd BR-AUTH and L8 original deadline owners remain absent.",
+    "A synchronous trusted port must honor supplied timeout; private heap/callback and cross-thread isolation are not claimed.",
+    "No READY/STRONG/currentness/provenance/risk/financial authority; no fabricated AI_CALL/ABSTAIN/UTC on local refusal.",
+    "core-text-pair-v1 is prospective, not a rewrite of historical prompt hashes or final attestd effective CLI bytes.",
+    "MarketSHA remains original market subset; fullpack hash includes selfreview and all supplied original sections.",
+    "Port/journal/cleanup ordinary refusals are fixed after owned refs cleared; active BaseException identity wins cleanup failures.",
+    "Same-owner reentry is reserved; same-ID retry is forbidden even after ambiguous handoff. New owner is not durable replay fencing."
+  ],
+  "next": "Different source/static peer review, then a separate reviewed cache-only runtime harness/release for these two NEW modules; original old52/139/87 evidence is not rerun."
+}

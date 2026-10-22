@@ -42,7 +42,7 @@ statics_path = HERE / packet["statics_receipt"]
 assert sha(statics_path) == packet["statics_receipt_sha256"] == "892119ac9308759e4a26d0cdaaa125f0c79963ea6cad42c7ad7f6acce75433d7"
 statics = load(statics_path)
 assert statics["status"] == "GREEN_SOURCE_STATIC_ONLY"
-assert statics["source_files"] == 28 and statics["new_files"] == 5
+assert statics["source_files"] == 28 and set(statics["new_files"]) == expected_new
 assert statics["config_sha256"] == pins["pyproject.toml"] == sha(ROOT / "pyproject.toml")
 rows = statics["rows"]
 assert len(rows) == 16 and all(row["exit"] == 0 for row in rows)

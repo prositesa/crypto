@@ -1,0 +1,334 @@
+{
+  "status": "CLOSED_INDEPENDENT_TERMINAL_ARM_SINGLE_RED_EXECUTION_ARTIFACT_REVIEW_ONLY",
+  "reviewer": "linux_mail_review / 01a16039",
+  "independence_disclosure": "Reviewer authored original duration candidate/source. This is execution-artifact review independent of r11's host/inner/execution/author packet; not independent review of own source. Prior root3845/r11source2c55 remain source-review basis.",
+  "author_packet_sha256": "04cca835caee230da830f97dcc318c30a8dcef8c6e324c442c681fe9b88f70cc",
+  "author_diagnosis_sha256": "a06666bbe34c127c3eb6b8fbb9acf89b27cc631b75818873381990b633c159dc",
+  "terminal_sha256": "ab55644bd8ea1f63a46adcda245031220b471af61bba8ec8bfa8584b641a4139",
+  "artifact_pins_checked": 78,
+  "external_pins_checked": 11,
+  "reused_complete_A43_artifact_pins_checked": 9,
+  "host_inner_plan_release_pins_exact": true,
+  "sequential_MAXONE_hard300_original_config_and_conftest": true,
+  "private_historical981": {
+    "manifest_sha256": "d24576138f7d85165e9d344aed57ab9717ae1b65d3eb9c60dcb47d0c7243a399",
+    "raw_inventory_exact": true,
+    "candidate6_frozen_exact": true,
+    "Claude_config_env_excluded": true
+  },
+  "current_actual_guard": {
+    "sha256": "6bee2839669a4fe486d7de205c5e3f6cb095a8a839fa71f392fd0ab81138902b",
+    "filtered_files": 981,
+    "SAME2_exact": true,
+    "distinct_from_private981": true,
+    "HEAD_origin_main": "a81f5fbdb3d5dc81b26869416a06f0a22b868b11",
+    "clean_main": true,
+    "read_only_git_optional_locks_disabled": [
+      {
+        "command": [
+          "git",
+          "--no-optional-locks",
+          "-c",
+          "core.fsmonitor=false",
+          "branch",
+          "--show-current"
+        ],
+        "exit": 0,
+        "stdout_sha256": "6403203dd5a0867eb14d104ee8a73730bd72dd9ad92e78d996a6dba0a5dcfc01",
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "command": [
+          "git",
+          "--no-optional-locks",
+          "-c",
+          "core.fsmonitor=false",
+          "rev-parse",
+          "HEAD"
+        ],
+        "exit": 0,
+        "stdout_sha256": "6d8c038157531ec195279a7876f8b0dd786b9f908ca903215b408fa57b8a82cf",
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "command": [
+          "git",
+          "--no-optional-locks",
+          "-c",
+          "core.fsmonitor=false",
+          "rev-parse",
+          "origin/main"
+        ],
+        "exit": 0,
+        "stdout_sha256": "6d8c038157531ec195279a7876f8b0dd786b9f908ca903215b408fa57b8a82cf",
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "command": [
+          "git",
+          "--no-optional-locks",
+          "-c",
+          "core.fsmonitor=false",
+          "status",
+          "--porcelain"
+        ],
+        "exit": 0,
+        "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "command": [
+          "git",
+          "--no-optional-locks",
+          "-c",
+          "core.fsmonitor=false",
+          "ls-files",
+          "--cached",
+          "--others",
+          "--exclude-standard",
+          "-z"
+        ],
+        "exit": 0,
+        "stdout_sha256": "5da5f644f42951408345aad91fae6172f464754df9f2de8c4ab0f54d0c50e69f",
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "command": [
+          "git",
+          "--no-optional-locks",
+          "-c",
+          "core.fsmonitor=false",
+          "ls-files",
+          "-s",
+          "--",
+          ".claude/settings.json"
+        ],
+        "exit": 0,
+        "stdout_sha256": "0b49e9d239a019c9da154cf6209f91a9775d111738070e47a6d3db13ce0c4110",
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    ],
+    "ignored_local_and_partial_whole_not_read": true
+  },
+  "fresh_completed": {
+    "cohorts": 7,
+    "cases": 49,
+    "phase_reports": 147,
+    "vv_hook_XML_exact": true,
+    "rows": [
+      {
+        "directory": "arm64-B-NEW43",
+        "completed_cases": 43,
+        "phase_reports": 129,
+        "receipt_sha256": "ad97739ec0f8bb746f565bfa9a9bd3052532103be4c44d8c824ba4b6fd4a1d56",
+        "ids": [
+          "tests/safebox/test_duration.py::test_one_local_event_receives_the_exact_bounded_timeout[1-1e-09]",
+          "tests/safebox/test_duration.py::test_one_local_event_receives_the_exact_bounded_timeout[125000000-0.125]",
+          "tests/safebox/test_duration.py::test_one_local_event_receives_the_exact_bounded_timeout[5000000000-5.0]",
+          "tests/safebox/test_duration.py::test_zero_returns_without_constructing_an_event",
+          "tests/safebox/test_duration.py::test_invalid_duration_refuses_before_event_construction[-1]",
+          "tests/safebox/test_duration.py::test_invalid_duration_refuses_before_event_construction[5000000001]",
+          "tests/safebox/test_duration.py::test_invalid_duration_refuses_before_event_construction[True]",
+          "tests/safebox/test_duration.py::test_invalid_duration_refuses_before_event_construction[False]",
+          "tests/safebox/test_duration.py::test_invalid_duration_refuses_before_event_construction[1.0]",
+          "tests/safebox/test_duration.py::test_invalid_duration_refuses_before_event_construction[1]",
+          "tests/safebox/test_duration.py::test_invalid_duration_refuses_before_event_construction[None]",
+          "tests/safebox/test_duration.py::test_foreign_integer_protocols_are_not_called",
+          "tests/safebox/test_duration.py::test_native_wait_does_not_replace_an_original_failure[original0]",
+          "tests/safebox/test_duration.py::test_native_wait_does_not_replace_an_original_failure[original1]",
+          "tests/safebox/test_duration.py::test_native_wait_does_not_replace_an_original_failure[original2]",
+          "tests/safebox/test_duration.py::test_native_duration_read_is_nondecreasing_without_a_wall_clock",
+          "tests/unit/boundary/test_clock_rule.py::test_the_duration_policy_discharges_only_the_actual_native_file",
+          "tests/unit/boundary/test_clock_rule.py::test_native_shape_changes_cannot_spend_the_duration_exception[def _monotonic_ns()-def _renamed()]",
+          "tests/unit/boundary/test_clock_rule.py::test_native_shape_changes_cannot_spend_the_duration_exception[return time.monotonic_ns()-return time.monotonic_ns() + time.monotonic_ns()]",
+          "tests/unit/boundary/test_clock_rule.py::test_native_shape_changes_cannot_spend_the_duration_exception[import time-import time as timer]",
+          "tests/unit/boundary/test_clock_rule.py::test_native_shape_changes_cannot_spend_the_duration_exception[import time-from time import monotonic_ns]",
+          "tests/unit/boundary/test_clock_rule.py::test_native_shape_changes_cannot_spend_the_duration_exception[import time-from time import *]",
+          "tests/unit/boundary/test_clock_rule.py::test_native_shape_changes_cannot_spend_the_duration_exception[def _monotonic_ns()-def _monotonic_ns(value: int)]",
+          "tests/unit/boundary/test_clock_rule.py::test_native_shape_changes_cannot_spend_the_duration_exception[def _monotonic_ns()-@staticmethod\\ndef _monotonic_ns()]",
+          "tests/unit/boundary/test_clock_rule.py::test_native_shape_changes_cannot_spend_the_duration_exception[return time.monotonic_ns()-return time.monotonic_ns(value=1)]",
+          "tests/unit/boundary/test_clock_rule.py::test_native_shape_changes_cannot_spend_the_duration_exception[return time.monotonic_ns()-return time.monotonic_ns]",
+          "tests/unit/boundary/test_clock_rule.py::test_native_shape_changes_cannot_spend_the_duration_exception[5_000_000_000-6_000_000_000]",
+          "tests/unit/boundary/test_clock_rule.py::test_native_shape_changes_cannot_spend_the_duration_exception[waiter.wait(duration_ns / _NS_PER_SECOND)-waiter.wait()]",
+          "tests/unit/boundary/test_clock_rule.py::test_other_clock_routes_still_fail_inside_the_exact_duration_path[\\ndef another():\\n    return time.monotonic_ns()\\n]",
+          "tests/unit/boundary/test_clock_rule.py::test_other_clock_routes_still_fail_inside_the_exact_duration_path[\\nread = time.monotonic_ns\\n]",
+          "tests/unit/boundary/test_clock_rule.py::test_other_clock_routes_still_fail_inside_the_exact_duration_path[\\ndef another(value=time.monotonic_ns()):\\n    return value\\n]",
+          "tests/unit/boundary/test_clock_rule.py::test_other_clock_routes_still_fail_inside_the_exact_duration_path[\\nfactory = time.monotonic_ns\\n]",
+          "tests/unit/boundary/test_clock_rule.py::test_other_clock_routes_still_fail_inside_the_exact_duration_path[\\ntime.monotonic_ns = lambda: 0\\n]",
+          "tests/unit/boundary/test_clock_rule.py::test_other_clock_routes_still_fail_inside_the_exact_duration_path[\\nimport datetime\\nx = datetime.datetime.now(datetime.UTC)\\n]",
+          "tests/unit/boundary/test_clock_rule.py::test_other_clock_routes_still_fail_inside_the_exact_duration_path[\\ntime.sleep(0)\\n]",
+          "tests/unit/boundary/test_clock_rule.py::test_other_clock_routes_still_fail_inside_the_exact_duration_path[\\nx = time.perf_counter()\\n]",
+          "tests/unit/boundary/test_clock_rule.py::test_other_clock_routes_still_fail_inside_the_exact_duration_path[\\nx = time.process_time_ns()\\n]",
+          "tests/unit/boundary/test_clock_rule.py::test_other_clock_routes_still_fail_inside_the_exact_duration_path[\\nimport os\\nx = os.times()\\n]",
+          "tests/unit/boundary/test_clock_rule.py::test_other_clock_routes_still_fail_inside_the_exact_duration_path[\\nimport uuid\\nx = uuid.uuid7()\\n]",
+          "tests/unit/boundary/test_clock_rule.py::test_other_clock_routes_still_fail_inside_the_exact_duration_path[\\nx = time.clock_gettime_ns(time.CLOCK_MONOTONIC)\\n]",
+          "tests/unit/boundary/test_clock_rule.py::test_other_clock_routes_still_fail_inside_the_exact_duration_path[\\ndef hidden():\\n    import time as timer\\n    return timer.monotonic_ns()\\n]",
+          "tests/unit/boundary/test_clock_rule.py::test_missing_native_reader_is_a_stale_allowance_failure",
+          "tests/architecture/test_tripwires.py::test_the_native_safebox_duration_exception_is_present_and_nonvacuous"
+        ]
+      },
+      {
+        "directory": "arm64-A-CLOCK",
+        "completed_cases": 1,
+        "phase_reports": 3,
+        "receipt_sha256": "88f7091ab98013e536dedfc5a0b316713337c6995cf09866e44ec3b8cb68bcfb",
+        "ids": [
+          "tests/architecture/test_tripwires.py::test_no_host_clock_read_outside_the_clock_module"
+        ]
+      },
+      {
+        "directory": "arm64-B-CLOCK",
+        "completed_cases": 1,
+        "phase_reports": 3,
+        "receipt_sha256": "c147ddd465da0d0fb689c2ef5537362877486ccf916f2527f6710b10b10c12c4",
+        "ids": [
+          "tests/architecture/test_tripwires.py::test_no_host_clock_read_outside_the_clock_module"
+        ]
+      },
+      {
+        "directory": "arm64-A-HYG",
+        "completed_cases": 1,
+        "phase_reports": 3,
+        "receipt_sha256": "3641332837ae5f4d662f2a7a25f52b44355c23e6046f766d5c3eca8e9fd4fd79",
+        "ids": [
+          "tests/architecture/test_tripwires.py::test_no_import_time_side_effect_and_no_mutable_global_in_src"
+        ]
+      },
+      {
+        "directory": "arm64-B-HYG",
+        "completed_cases": 1,
+        "phase_reports": 3,
+        "receipt_sha256": "46b8311ca3a0245374c04f0b6d13fc6c703f6a48c4a91efd827de0344aa92b71",
+        "ids": [
+          "tests/architecture/test_tripwires.py::test_no_import_time_side_effect_and_no_mutable_global_in_src"
+        ]
+      },
+      {
+        "directory": "arm64-A-SUPPRESS",
+        "completed_cases": 1,
+        "phase_reports": 3,
+        "receipt_sha256": "d4179b7f783fd81492f9963dc3eed561da74a2c4e7eb1099431c3e7ea811319c",
+        "ids": [
+          "tests/architecture/test_tripwires.py::test_no_code_rule_is_silenced_with_noqa_in_src"
+        ]
+      },
+      {
+        "directory": "arm64-B-SUPPRESS",
+        "completed_cases": 1,
+        "phase_reports": 3,
+        "receipt_sha256": "ee664134de443d5fe16059148325ad74cc7eee6001a000571e2fba57d65ae7a8",
+        "ids": [
+          "tests/architecture/test_tripwires.py::test_no_code_rule_is_silenced_with_noqa_in_src"
+        ]
+      }
+    ]
+  },
+  "reuse_A43": {
+    "completed_cases": 43,
+    "phase_reports": 129,
+    "vv_hook_XML_exact": true,
+    "not_rerun_or_fresh_credit": true
+  },
+  "per_leg_complete_IDs": {
+    "A": {
+      "complete_disjoint_ids": 46,
+      "missing_SCOPE": [
+        "tests/architecture/test_tripwires.py::test_step_1b_scope_law_holds_in_src"
+      ]
+    },
+    "B": {
+      "complete_disjoint_ids": 46,
+      "missing_SCOPE": [
+        "tests/architecture/test_tripwires.py::test_step_1b_scope_law_holds_in_src"
+      ]
+    }
+  },
+  "A_SCOPE": {
+    "exit": 124,
+    "hard_timeout": 300,
+    "host_seconds": 301.385,
+    "collected": 1,
+    "vv_only_PASS": [
+      "tests/architecture/test_tripwires.py::test_step_1b_scope_law_holds_in_src"
+    ],
+    "no_hook_XML_private_after_proof": true,
+    "completed_cohort_or_phase_credit": 0,
+    "latency_or_teardown_or_interference_cause": "UNPROVEN; partial PASS does not prove final teardown/post-check completion"
+  },
+  "B_SCOPE": "NOT STARTED; absent directory verified",
+  "all8_owned_absence_records": [
+    {
+      "directory": "arm64-B-NEW43",
+      "cleanup_sha256": "e2568092629d4cb86ada95d8da46e3322ff456a050638f245b6b0956bb8ea93c",
+      "owned_name": "duration-arm-single-f5cf89e8d7da",
+      "absence_confirmed": true
+    },
+    {
+      "directory": "arm64-A-CLOCK",
+      "cleanup_sha256": "40d85916eb130ab0737f99927ed2f2a4e6d4f5b408c7499d23ea781131367b81",
+      "owned_name": "duration-arm-single-3c20e64dc6ed",
+      "absence_confirmed": true
+    },
+    {
+      "directory": "arm64-B-CLOCK",
+      "cleanup_sha256": "502e4a088ee1fb36fadbc1077a3077a7a135fe71dfefe54c3f95f43778b83891",
+      "owned_name": "duration-arm-single-a02196b89e63",
+      "absence_confirmed": true
+    },
+    {
+      "directory": "arm64-A-HYG",
+      "cleanup_sha256": "7025ed00664b32009d7da77d37ceb85613553beab7aad9840454fc83e32b33fd",
+      "owned_name": "duration-arm-single-90fbc58635a6",
+      "absence_confirmed": true
+    },
+    {
+      "directory": "arm64-B-HYG",
+      "cleanup_sha256": "9261af8a9146801bce136009c109b48d4974610e2eb10101d04a46f3d596a000",
+      "owned_name": "duration-arm-single-fe57ea7c655d",
+      "absence_confirmed": true
+    },
+    {
+      "directory": "arm64-A-SUPPRESS",
+      "cleanup_sha256": "e6643184dbef897a1b4706f232af84672cf21ff7bdb2faa0c681c58f70c43ee0",
+      "owned_name": "duration-arm-single-41b4e7dd841e",
+      "absence_confirmed": true
+    },
+    {
+      "directory": "arm64-B-SUPPRESS",
+      "cleanup_sha256": "a62a6a14cb9b5adc02768c31db1ff969c146e9ee49d6ae706787fba62df4af7f",
+      "owned_name": "duration-arm-single-db4e7e8e0d63",
+      "absence_confirmed": true
+    },
+    {
+      "directory": "arm64-A-SCOPE",
+      "cleanup_sha256": "daae737e704e3afbd6a0231daa740f1a8982ea592510cbf83d61c82a6eeaf049",
+      "owned_name": "duration-arm-single-9224f39f08f4",
+      "absence_confirmed": true
+    }
+  ],
+  "nonempty_stderr_retained": [
+    {
+      "directory": "arm64-A-CLOCK",
+      "sha256": "89ba0be09cb724e086ff7d298d7389d63cd691949cf42f0b8dc0e89f711c29c0",
+      "kind": "original configured120s faulthandler diagnostic; no assertion/latency-cause inference"
+    },
+    {
+      "directory": "arm64-B-CLOCK",
+      "sha256": "33b7c3d80ae3b9b528d43278f8799f710e086b4184178e70aef599b8d15949d4",
+      "kind": "original configured120s faulthandler diagnostic; no assertion/latency-cause inference"
+    },
+    {
+      "directory": "arm64-A-SCOPE",
+      "sha256": "298ef1eab1e22f06391fe0e88d3a99c4d8c0f3869536efcbc19efe965d70a616",
+      "kind": "original configured120s faulthandler diagnostic; no assertion/latency-cause inference"
+    }
+  ],
+  "findings": [],
+  "limits": [
+    "RED remains RED; no new47/four-leg/fullowner/actualCLKpolicy/phase acceptance",
+    "No AMD/old37/kernel/reader/frame rerun or partial45/global2/SCOPE1 donation",
+    "No source/test/config/product5s/budget changes or runtime retry grant",
+    "No product import/collection/function/container/router/model/account/network invocation or actual/docs/HF/SAME2/Git/sync writes"
+  ],
+  "audit_helper_sha256": "e4a0a18dd0469f3eddebfd76563afff8f8b8b014d5fb3314cc9aaaa8ee2884a8"
+}

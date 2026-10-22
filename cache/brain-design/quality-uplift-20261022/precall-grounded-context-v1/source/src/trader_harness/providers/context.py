@@ -9,6 +9,9 @@ not asynchronous BaseException termination or caller frames. Returned B2 repair
 messages remain INTERNAL data and may include answered samples.
 """
 
+# ruff: noqa: SLF001
+# Same-module closed checkers own this shell's private state; no public accessor.
+
 import hashlib
 from dataclasses import dataclass, replace
 from decimal import Decimal
@@ -225,7 +228,7 @@ def _prepare_closed(
         held_request = _copy_request(request)
         tree = pack.model_dump(mode="python", warnings="error")
         held_pack = EvidencePack.model_validate(tree, strict=True)
-        tree = None
+        del tree
         held_policy = GroundingPolicy(policy.max_entry_deviation)
         stage = "CONTEXT"
         if held_request.output_schema_id != OutputSchemaId.FORECAST.value and symbol is None:
@@ -236,7 +239,7 @@ def _prepare_closed(
         owner._provider, owner._request, owner._pack = bound_provider, held_request, held_pack
         owner._policy, owner._mode, owner._symbol = held_policy, mode, symbol
         owner._view = _view(bound_provider, held_request, held_pack, mode, symbol, held_policy)
-        return "UNAVAILABLE", owner
+        return "UNAVAILABLE", owner  # noqa: TRY300 -- Return the completed owned snapshot.
     except Exception as error:  # noqa: BLE001 -- Discard all offered values and helper frames.
         code = "INPUT" if stage == "SNAPSHOT" else "UNAVAILABLE"
         if stage == "CONTEXT" and type(error) is ValueError:

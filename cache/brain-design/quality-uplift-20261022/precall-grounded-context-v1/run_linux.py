@@ -64,7 +64,7 @@ receipt={'image':image,'network':'none','root_repo_mount':False,'account_mounts'
          'platform_requested':platform,
          'source_before':pins,'source_after':after,'results':results,
          'raw_hash_semantics':'actual subprocess stdout/stderr bytes written via write_bytes',
-         'scope':'CACHE ONLY fake transport contract; no old brain suite rerun, real adapter/status/model/account/READY/B2 authority'}
+         'scope':'CACHE ONLY precall supplied-context ownership; no old suite rerun or actual provider/account/model/READY/source/delivery authority'}
 (folder/'receipt.json').write_text(json.dumps(receipt,indent=2)+'\n')
 print(str(folder/'receipt.json'),flush=True)
 raise SystemExit(int(any(r['exit']!=0 for r in results)))

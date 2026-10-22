@@ -29,4 +29,4 @@ for relative in ["src/trader_harness/providers/context.py", "tests/test_grounded
     )
     ast.parse(formatted.stdout)
     path.write_bytes(formatted.stdout)
-print("two new files formatted; copied29 source closure untouched")
+print("two new files formatted; copied30 base closure untouched")

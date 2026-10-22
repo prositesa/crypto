@@ -1,0 +1,102 @@
+{
+  "status": "CLEAR_CACHE9_SOURCE_AND_STATIC_ARTIFACTS_FOR_ROOT_ACTUAL_SCOPE_REVIEW_ONLY",
+  "reviewer": "/root/r11_feasibility",
+  "packet_sha256": "45961760c713e68ee8b579adc336f28280e37f999ce13b8ec8e11b5618e13cb2",
+  "evidence235_external7_original13_checked": true,
+  "candidate9_pins": {
+    "src/trader_domain/funding_history.py": "44fc38aa3cae333aa7662d15b52f1e88d01b277aa1dfc979c54e1d44bc1b045c",
+    "src/trader/adapters/binance/market_endpoints.py": "e612b9164a8121b0c7023ed0f2002371c7dddeb9a72d36664a8778c76e4c582c",
+    "src/trader/adapters/binance/parse_market_rest.py": "0561c549535f73b1ce2ccd83f439fdeb68f0f404c7074f4e9737e53279a01bb2",
+    "src/trader/adapters/binance/market_client.py": "04a858eda3a8d911e10483cb6cb0a695cbbd99e9c535333f31d3684de339fb66",
+    "tests/unit/domain/test_funding_history.py": "f9c8658d4c09717c26fe5420f03025e829c1700fb06c2de06e87f80d30146550",
+    "tests/unit/binance_market/test_coin_m_funding_history.py": "7109a7b4952a83848cc111fe9493efe2ecb1622de17692b8955cb1931e4693eb",
+    "tests/unit/binance_market/test_market_endpoints.py": "c972290b45706f0e66f45d298799c35373b14294b8ae3f730709cb4fab14ae9c",
+    "tests/unit/binance_read/test_scope_law.py": "d62509a5851efaff4d700c64fe55a5bcff9737a086feed23bc3e35ac4bf40a5f",
+    "tests/unit/binance_market/test_market_client.py": "a932a9121366a754b290027c25686d3dbf0c6cfc20ad17c6a2684c6cf4a6f3ac"
+  },
+  "production4_raw_exact_reviewed_v4": true,
+  "own_independent_inverse_whole_module_AST": [
+    {
+      "path": "src/trader/adapters/binance/market_endpoints.py",
+      "whole_module_inverse_exact": true,
+      "old_assert_count": 0,
+      "normalized_AST_sha256": "b6b6b14f46c4784c9612676cfa9652e8f23cf868046023dbb253708ea28af7ec"
+    },
+    {
+      "path": "src/trader/adapters/binance/parse_market_rest.py",
+      "whole_module_inverse_exact": true,
+      "old_assert_count": 0,
+      "normalized_AST_sha256": "28ce4c727e6f7ccf08680af4ce758cf84dc1a923336bcb267b3a6eda424314df"
+    },
+    {
+      "path": "src/trader/adapters/binance/market_client.py",
+      "whole_module_inverse_exact": true,
+      "old_assert_count": 0,
+      "normalized_AST_sha256": "56fb953b7c8adbffcba0adb5657ecfa19853b42773aac575f6ad3ee2bdc3caa1"
+    },
+    {
+      "path": "tests/unit/binance_market/test_market_endpoints.py",
+      "whole_module_inverse_exact": true,
+      "old_assert_count": 63,
+      "normalized_AST_sha256": "44daace28b83594f7c33f216f0a4d984a39ce794aa4e0479a213766f8556d538"
+    },
+    {
+      "path": "tests/unit/binance_read/test_scope_law.py",
+      "whole_module_inverse_exact": true,
+      "old_assert_count": 44,
+      "normalized_AST_sha256": "f3f4097f8d96e930ee35cef0c3af9045f8d14b22035324df5968b8d24ca43949"
+    },
+    {
+      "path": "tests/unit/binance_market/test_market_client.py",
+      "whole_module_inverse_exact": true,
+      "old_assert_count": 94,
+      "normalized_AST_sha256": "b6f745e7ca2549df6bfd462a9c3e96947b2bfc01fd311a4a6aef0dbca403ca12"
+    }
+  ],
+  "original_MarketClient_class_exact_after_only_new_method_removal": true,
+  "read_full_source": "New domain whole body; production3 and old3 test diffs; both NEW tests in full (263+502 lines).",
+  "source_findings": [],
+  "source_review": [
+    "Exact native venue/string/int/Decimal/container checks precede offered protocols; bool/subclasses fail without donor methods. Decimal is finite, digits40 and abs(adjusted)<=30 without scalar reduction or tolerance; direct DTO is intentionally broader than original plain-number wire grammar.",
+    "Known wire projection checks ALL native string keys before lookup, ignores extra values without evaluating them, refuses a whole page on malformed known row, preserves arrival order/duplicates/signed zero/scale and opaque rateType. Existing JSON decoder member-key collapse is explicitly outside this projection's evidence.",
+    "One identity-pinned unsigned COIN-M /dapi/v1/fundingRate DATA GET weight1 uses original configured ORDINARY cap/shared admission, ban/throttle/refund/no-retry/error pipeline. No UM 5-minute budget, ReadClient/settings/budget/MarketRest protocol change.",
+    "Public method constructs explicit request then original query symbol validation before budget/transport; keeps None versus zero and fixed parameter order. Original clock/exchange-now source hooks are not read. Page contains request+rows only, with no invented raw hash/fetched/as_of/current/prediction/coverage/native authority.",
+    "NEW test oracles include original captured three rows and delivery-empty literal, exact types before donor protocols, count-before-access, unknown values never called, invalid whole-page refusal, actual original scripted single GET/endpoint identity/shared weight1, two configured caps, original transport refund/rate/ban/no-retry semantics, fixed diagnostics and zero observation-clock calls. They are unexecuted source oracles here."
+  ],
+  "captured_public_rows3_AST_literal_exact": true,
+  "new_case_static_forecast": {
+    "tests/unit/domain/test_funding_history.py": {
+      "families": 20,
+      "forecast_only": 84
+    },
+    "tests/unit/binance_market/test_coin_m_funding_history.py": {
+      "families": 25,
+      "forecast_only": 77
+    }
+  },
+  "statics": {
+    "platform": "Windows original tools, not Linux functional gate",
+    "ruff9_check_and_format18_exit0_raw_exact": true,
+    "strict9_follow_imports_silent_exit0_closure153_all_raw_checked": true,
+    "original_HYG_scope_prod4_zero_findings": true,
+    "scanner_helpers7_raw_exact": true,
+    "scanner_grants": [],
+    "ruff_receipt_sha256": "ca5afa090307f91f64e25857d56a856b2db6f7b139d791fd3ee4934475169c8a",
+    "mypy_receipt_sha256": "edd81465f5c41dbe6675657a357b3a78c77888ec785ddd48ee5522703d3bbddb",
+    "scanner_receipt_sha256": "fd198402623171c450d4385009eb4cc8312ab8e8ef835baaf6e760c0f6e6e292"
+  },
+  "historical_RED_epochs_preserved": [
+    "v1 draft preserved; v2 formatting found finite lint issues; v3 repairs preserved into v4 formatted draft.",
+    "Direct shadow of absent new actual target stopped with Cannot read file before checking code; no product/runtime failure claim.",
+    "v4 private closure strict: three test-only typing findings, no production findings; v4 source4 frozen dbc6050a.",
+    "v5 test-only repairs/additional oracles; v6 formatted final9; production4 raw exact v4; strict9 and exact final Ruff18 pass.",
+    "No pytest, product import, mutant, socket/API/network, account/model/SSH/router, actual/source/docs/memory/git/sync action executed."
+  ],
+  "review_operations": "Stdlib AST/hash/artifact inspection only; no functional/tool/scanner rerun, product import, network, exchange, account, actual source/shared docs/memory/Git edits.",
+  "actual_adoption": false,
+  "collected_or_executed_cases": 0,
+  "runtime_or_functional_acceptance": false,
+  "whole_or_full_R11_acceptance": false,
+  "limits": "Selective original13 and pinned closure153 inspected; no new full-tree/HEAD/SAME2 freeze continuity assertion. Root owns actual claim/adoption/focused suites and combined authoritative whole gate. History facts do not prove semantic completeness, Regular/Special settlement role, latest funding prediction/currentness, coverage, temporal compiler or economic authority.",
+  "auditor_sha256": "1000ae349bce260af9e7ba978d5fb57cbe5951691b6198164fee26388fdc0555"
+}

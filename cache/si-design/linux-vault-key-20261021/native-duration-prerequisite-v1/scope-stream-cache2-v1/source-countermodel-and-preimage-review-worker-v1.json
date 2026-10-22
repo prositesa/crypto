@@ -1,0 +1,164 @@
+{
+  "status": "STOP_UNACCEPTED_SOURCE_COUNTERMODEL_NO_CANDIDATE_OR_EXECUTION",
+  "author": "worker_failure_review / SAME R11 /01a16039",
+  "scope": {
+    "logical_source_paths_exact2": [
+      "tests/architecture/rules/scope.py",
+      "tests/unit/boundary/test_scope_rule.py"
+    ],
+    "new_production_or_test_candidate_paths": [],
+    "actual_files_modified": false
+  },
+  "authorization": "Parent bounded CACHE PREP2; preserve subclass/custom __class__/alias-donation semantics or stop with countermodel. No import, scanner, runtime, benchmark or static jobs.",
+  "basis": [
+    {
+      "path": ".cache/si-design/linux-vault-key-20261021/native-duration-prerequisite-v1/scope-stream-source-complexity-diagnosis-worker-v1.json",
+      "sha256": "792697bc16f4bde9f2408b8746fa61b03337cc257a27d5cb656204ab38a0802d",
+      "bytes": 23102
+    },
+    {
+      "path": ".cache/si-design/linux-vault-key-20261021/native-duration-prerequisite-v1/scope-stage-runtime-completed-independent-execution-peer-r11-v1.json",
+      "sha256": "0064f8c5958a048bf99f6ce2fa5008a8e755fe3a564b3e5a748f023349e16db8",
+      "bytes": 3266
+    }
+  ],
+  "inputs": [
+    {
+      "logical_path": "tests/architecture/rules/scope.py",
+      "role": "architecture SCOPE rule",
+      "current": {
+        "path": "tests/architecture/rules/scope.py",
+        "sha256": "0b271d39497bb9e557ee4e2f1254b6368c422b0391d76c58c788dc7976f9b043",
+        "bytes": 48889
+      },
+      "private_duration": {
+        "path": ".cache/si-design/linux-vault-key-20261021/native-duration-prerequisite-v1/runtime-source/tests/architecture/rules/scope.py",
+        "sha256": "0b271d39497bb9e557ee4e2f1254b6368c422b0391d76c58c788dc7976f9b043",
+        "bytes": 48889
+      },
+      "preimages": [
+        {
+          "path": ".cache/si-design/linux-vault-key-20261021/native-duration-prerequisite-v1/scope-stream-cache2-v1/preimages/current/tests/architecture/rules/scope.py",
+          "sha256": "0b271d39497bb9e557ee4e2f1254b6368c422b0391d76c58c788dc7976f9b043",
+          "bytes": 48889
+        },
+        {
+          "path": ".cache/si-design/linux-vault-key-20261021/native-duration-prerequisite-v1/scope-stream-cache2-v1/preimages/private-duration/tests/architecture/rules/scope.py",
+          "sha256": "0b271d39497bb9e557ee4e2f1254b6368c422b0391d76c58c788dc7976f9b043",
+          "bytes": 48889
+        }
+      ],
+      "raw_exact": true,
+      "whole_AST_including_locations_exact": true,
+      "whole_AST_including_locations_sha256": "23a9ae9e6adf705a53fdbf2ac76f6954b6011a7393180f8fa77e3cfa590316b1",
+      "test_function_definitions_not_collected": 0,
+      "assert_nodes_not_executed": 0
+    },
+    {
+      "logical_path": "tests/unit/boundary/test_scope_rule.py",
+      "role": "existing boundary scope-rule test module",
+      "current": {
+        "path": "tests/unit/boundary/test_scope_rule.py",
+        "sha256": "1b2af9b715554f3add9ccf09a6d0eb194350d8a23cf6251ccaa76071a4afbed3",
+        "bytes": 49509
+      },
+      "private_duration": {
+        "path": ".cache/si-design/linux-vault-key-20261021/native-duration-prerequisite-v1/runtime-source/tests/unit/boundary/test_scope_rule.py",
+        "sha256": "1b2af9b715554f3add9ccf09a6d0eb194350d8a23cf6251ccaa76071a4afbed3",
+        "bytes": 49509
+      },
+      "preimages": [
+        {
+          "path": ".cache/si-design/linux-vault-key-20261021/native-duration-prerequisite-v1/scope-stream-cache2-v1/preimages/current/tests/unit/boundary/test_scope_rule.py",
+          "sha256": "1b2af9b715554f3add9ccf09a6d0eb194350d8a23cf6251ccaa76071a4afbed3",
+          "bytes": 49509
+        },
+        {
+          "path": ".cache/si-design/linux-vault-key-20261021/native-duration-prerequisite-v1/scope-stream-cache2-v1/preimages/private-duration/tests/unit/boundary/test_scope_rule.py",
+          "sha256": "1b2af9b715554f3add9ccf09a6d0eb194350d8a23cf6251ccaa76071a4afbed3",
+          "bytes": 49509
+        }
+      ],
+      "raw_exact": true,
+      "whole_AST_including_locations_exact": true,
+      "whole_AST_including_locations_sha256": "eda9803e753fc21efeaa14d540605e4bff852b7c34188c52931bf654bb721812",
+      "test_function_definitions_not_collected": 56,
+      "assert_nodes_not_executed": 103
+    }
+  ],
+  "anchors": [
+    {
+      "name": "_IDENTIFIER_FIELDS",
+      "line": 332,
+      "end_line": 349,
+      "AST_including_locations_sha256": "b888446762654bede8998ee475f933be3bc82abcb5aa4f0f2a5e6476f52b8c81"
+    },
+    {
+      "name": "_docstring_ids",
+      "line": 646,
+      "end_line": 653,
+      "AST_including_locations_sha256": "3a65dab94ffa137c677fb642bfaaa21b7d5822db2a9a26faa131bfebfc244ee8"
+    },
+    {
+      "name": "_identifiers",
+      "line": 808,
+      "end_line": 819,
+      "AST_including_locations_sha256": "1770a884989dc0970d1509bc8fbe56f12c0ca13e7a4407a072cb45aa9bd7c41d"
+    },
+    {
+      "name": "_stream_findings",
+      "line": 893,
+      "end_line": 923,
+      "AST_including_locations_sha256": "d7751c17ea87eb85507de2fd638fa146787dd304f8c7a123a0c3a57758cf7005"
+    },
+    {
+      "name": "scan_scope_law",
+      "line": 926,
+      "end_line": 936,
+      "AST_including_locations_sha256": "649206e24d547516079bdc4dde356e997a10b06aa64724d421d1c4bce33e24fc"
+    }
+  ],
+  "countermodel": {
+    "evidence_class": "SOURCE_INFERRED_NOT_EXECUTED",
+    "text": "# METADATA ONLY: this text was parsed, never imported or executed.\n# Preconditions: scope was imported canonically before this later AST-alias donation.\n# Both original helpers and their original _IDENTIFIER_FIELDS remain unchanged.\noriginal_name = ast.Name\noriginal_attribute = ast.Attribute\noriginal_function = ast.FunctionDef\n\nclass AliasedName(original_name):\n    @property\n    def __class__(self):\n        return self.reported_class\n\nfirst = AliasedName(id=\"plain_a\", ctx=ast.Load())\nfirst.reported_class = original_attribute\nfirst.attr = \"listen_key\"\nfirst.name = \"plain_name_a\"\nfirst.body = []\nfirst.lineno = 1\n\nsecond = AliasedName(id=\"plain_b\", ctx=ast.Load())\nsecond.reported_class = original_function\nsecond.attr = \"listen_key\"\nsecond.name = \"user_data_stream\"\nsecond.body = []\nsecond.lineno = 2\n\n# A whitelist assembled from current ast aliases now mistakes this custom type for stock.\nast.Name = AliasedName\n\n# The unchanged reference helper is the future oracle, not a duplicated implementation.\n# Its ordered identifier results follow from its frozen isinstance loop:\n# scope._identifiers(first)  == [\"plain_a\", \"listen_key\"]\n# scope._identifiers(second) == [\"user_data_stream\", \"plain_b\"]\n# A cache of matching field groups keyed only by type(first) stores (\"id\", \"attr\").\n# Reusing it for second instead yields [\"plain_b\", \"listen_key\"].\n# All read fields exist: this is a changed finding/origin/order, not an incidental exception.\n# A future negative test must restore ast.Name in finally/monkeypatch teardown.\n",
+    "text_sha256": "fc05a93125271824c252a1c4a8544edcc2e3449beaa84f7976c79693f8c1a80f",
+    "syntax_AST_sha256": "a3a4c841bf8b052b6ecb6b353f6c4f31da56feef335cc51af50081c4c9d2290a",
+    "syntax_parse_only": true,
+    "affected_candidate_direction": "A per-scan type cache whose eligibility/original-stock whitelist comes from current ast aliases, or which reuses a first node's isinstance matches for the same actual type.",
+    "original_mechanism": "The frozen _IDENTIFIER_FIELDS retains original class objects. isinstance may additionally consult an instance's custom __class__. Thus the Name-subclass is always an actual Name, and can also report Attribute or FunctionDef per instance. FunctionDef precedes Name, while Attribute follows Name in the original loop.",
+    "source_expected_first_identifiers": [
+      "plain_a",
+      "listen_key"
+    ],
+    "source_expected_second_identifiers": [
+      "user_data_stream",
+      "plain_b"
+    ],
+    "naive_cached_second_identifiers": [
+      "plain_b",
+      "listen_key"
+    ],
+    "expected_semantic_difference": "The second identifier stream finding changes from user_data_stream to listen_key. No missing attribute or TypeError is needed.",
+    "not_a_universal_impossibility_proof": true,
+    "safer_variant_not_implemented_or_proven": "An independently retained defining-stock anchor could reject this custom class and fall back to the unchanged helper. This receipt does not claim that a current module alias, type name or __module__ string supplies that anchor, nor prove callback-safe invalidation if live node fields or class metadata mutate while extraction runs.",
+    "future_negative_oracle": "Using the unchanged original helper as reference, construct both nodes, donate ast.Name only after defining the helper, then require exact ordered identifier and SCOPE-STREAM Violation equality. Restore aliases afterward. Do not infer equivalence from two implementations sharing the same current-alias whitelist."
+  },
+  "preservation": {
+    "source_and_test_changes": 0,
+    "existing_test_bytes_assertions_decorators": "Exact preserved preimages; no candidate test edit.",
+    "one_bounded_AST_patch_inverse": "NOT_CREATED: stopped before the first source/test patch; there is no claimed optimization/inverse or append-only control execution.",
+    "folded_children_grants_regex_live_values_finding_details_order_laws": "Untouched.",
+    "old_RED_evidence": "Immutable basis pins only; no old outcome relabeling or rerun."
+  },
+  "claim_limits": {
+    "project_imports": 0,
+    "scanner_invocations": 0,
+    "functional_jobs": 0,
+    "static_jobs": 0,
+    "benchmarks": 0,
+    "Clock_probes": 0,
+    "performance_or_timeout_cause_claim": false,
+    "ROOT_or_peer_acceptance": false,
+    "next_step": "Root may close this optimization direction as unproven, or separately approve a concrete minimal stock-origin and callback-safe fallback contract before any candidate. Existing scope law and budgets stay unchanged."
+  }
+}

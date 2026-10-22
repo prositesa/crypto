@@ -1,4 +1,4 @@
-- [AI trader desktop app](project_ai-trader-desktop.md) - SAME actualcohort2 source69c/test2d5f focused78 duald761/624b; commit+SYNC thenoriginalwhole. B8continuation/causal6 +durationSCOPE metadata ready, NO runtime; routeraway (2026-10-22)
+- [AI trader desktop app](project_ai-trader-desktop.md) - SAME cohort2whole24699/leg dualGREEN boundedaccepted; B8cache201/603 closed; finite6once official3+3metadata0; DstageRED/scanner2PREP; KCFbirthcustodyOPEN/routeraway (2026-10-22)
 
 
 

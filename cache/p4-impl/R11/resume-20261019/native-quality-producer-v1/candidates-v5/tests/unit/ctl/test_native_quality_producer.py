@@ -1,12 +1,15 @@
 """Genuine original native producer; these fixtures start no live runtime."""
 
-from typing import Any
+from typing import Any, cast
 
 import pytest
 
 import trader.admin.ctl.market_source as bridge
 import trader.risk.market_source as controller
+from tests.unit.ctl import test_paper_config_wiring as financial_prior
 from tests.unit.ctl import test_stage_a_wiring as prior
+from trader.marketdata.state import MarketStateStore
+from trader.marketdata.universe import UniverseTracker
 from trader.risk.market_source import _market_blocked
 from trader_domain.clock_plan import ClockDependency
 from trader_domain.market_source import (
@@ -18,6 +21,7 @@ from trader_domain.market_source import (
 from trader_domain.quality_publication import (
     NativeQualityPassPublication,
     NativeQualityUnavailableError,
+    _copy_native_history,
 )
 
 
@@ -127,7 +131,7 @@ def test_genuine_other_root_winner_stales_native_pass_even_with_same_market_leaf
         if race == "clock":
             world.repository.clock_source().invalidate()
         else:
-            prior.prior._publish_actual_reducing_audit(world.repository)
+            financial_prior._publish_actual_reducing_audit(world.repository)
         after = world.repository._capture_root()
         assert after is not before
         assert after.market is before.market
@@ -186,10 +190,9 @@ def test_full_frozen_raw_precedes_original_bracket_and_no_live_getter_follows(
     assert order == ["all-raw-and-history-precursor", "original-M0-U-M1"]
     assert result.time.plan.dependency is ClockDependency.SELECTED_BRANCH_AND_USABLE_SET
     assert result.time.evaluation_mono_ns == result.time.plan.reference.monotonic_after_ns
-    assert (
-        result.time.observation_utc_ns
-        == result.time.plan.reference.host_utc_ns + result.time.estimate.offset_ns
-    )
+    offset = result.time.estimate.offset_ns
+    assert offset is not None
+    assert result.time.observation_utc_ns == result.time.plan.reference.host_utc_ns + offset
     assert not hasattr(result.time, "judgment_utc_ns")
 
 
@@ -254,7 +257,7 @@ def test_cleanup_exception_after_cas_keeps_atomic_winner_and_history(
 
 
 @pytest.mark.parametrize(
-    "callsite,key",
+    ("callsite", "key"),
     [
         ("MarketStateStore._begin_quality_pass", ("PASS",)),
         ("VerdictPublisher._produce_native_quality", ("NATIVE_PASS",)),
@@ -301,12 +304,12 @@ def test_replacing_transient_candidate_during_detach_stales_before_cas(
     world = prior._world(history=False)
     assert world.source.produce_native_quality() is not None
     before = _native(world)
-    original = controller._copy_native_history
+    original = _copy_native_history
     replacement = object()
 
     def copy(value: object) -> Any:
         result = original(value)
-        world.hub._publisher._native_quality_candidate = replacement
+        monkeypatch.setattr(world.hub._publisher, "_native_quality_candidate", replacement)
         return result
 
     monkeypatch.setattr(controller, "_copy_native_history", copy)
@@ -336,7 +339,7 @@ def test_old_cleanup_never_erases_newer_nested_candidate(
             control=MarketControlKind.QUALITY_CLOSED,
         )
         slot = (invocation, object())
-        publisher._native_quality_candidate = slot
+        monkeypatch.setattr(publisher, "_native_quality_candidate", slot)
         nested.append(slot)
         return result
 
@@ -437,29 +440,25 @@ def test_foreign_raw_operands_are_never_called_and_refused_before_m0(
     donor = _Foreign()
     hub = world.hub
     meta = hub._store._meta[prior.BTC.symbol]
-    if field == "snapshots":
-        monkeypatch.setattr(hub._store, "_snapshots", donor)
-    elif field == "metadata":
-        monkeypatch.setattr(hub._store, "_meta", donor)
-    elif field == "activity":
-        monkeypatch.setattr(meta, "activity", donor)
-    elif field == "weight":
-        monkeypatch.setattr(meta.activity, "_weight", donor)
-    elif field == "top-link":
-        monkeypatch.setattr(meta, "top_connection", donor)
-    elif field == "rtt-hosts":
-        monkeypatch.setattr(hub._publisher._rtt, "_hosts", donor)
-    elif field == "lag-samples":
-        monkeypatch.setattr(hub._lag._tracker._window, "_samples", donor)
-    elif field == "lag-baseline":
-        monkeypatch.setattr(hub._lag._tracker, "_baseline_ns", donor)
-    elif field == "proof-ledger":
-        monkeypatch.setattr(hub._reconciler, "_ledger", donor)
+    fields = {
+        "snapshots": (hub._store, "_snapshots"),
+        "metadata": (hub._store, "_meta"),
+        "activity": (meta, "activity"),
+        "weight": (meta.activity, "_weight"),
+        "top-link": (meta, "top_connection"),
+        "rtt-hosts": (hub._publisher._rtt, "_hosts"),
+        "lag-samples": (hub._lag._tracker._window, "_samples"),
+        "lag-baseline": (hub._lag._tracker, "_baseline_ns"),
+        "proof-ledger": (hub._reconciler, "_ledger"),
+    }
+    if field in fields:
+        owner, name = fields[field]
+        monkeypatch.setattr(owner, name, donor)
     elif field == "runner":
-        hub._supervisor._runners["foreign"] = donor
+        cast("Any", hub._supervisor._runners)["foreign"] = donor
     elif field == "book-target":
         hub._tracker.watch((prior.BTC.symbol,))
-        hub._sync._targets[prior.BTC.symbol] = donor
+        cast("Any", hub._sync._targets)[prior.BTC.symbol] = donor
     else:
         monkeypatch.setattr(hub, "_candles", donor)
     before = _native(world)
@@ -517,10 +516,10 @@ class _Descriptor:
 
 
 @pytest.mark.parametrize(
-    "owner,name",
+    ("owner", "name"),
     [
-        (bridge.MarketStateStore, "book_view"),
-        (bridge.UniverseTracker, "listing_max_age_ns"),
+        (MarketStateStore, "book_view"),
+        (UniverseTracker, "listing_max_age_ns"),
         (bridge.BinanceMarketSource, "_native_quality_prepared"),
     ],
 )

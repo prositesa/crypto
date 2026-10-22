@@ -1,0 +1,273 @@
+{
+  "status": "INDEPENDENT_READ_ONLY_BOUNDED_FIRST_API_RECOMMENDATION_NOT_FULL_PROPOSAL_IMPLEMENTATION_CLEARANCE",
+  "reviewer": "/root/linux_mail_review; independent from author /root/r11_feasibility",
+  "proposal_sha256": "08b29677d883ebe9f82e9be07c2b5458d99795326fa361fc9acb19795aaec3e1",
+  "verdict": "Proceed only after root writes a closed CACHE grant for reduce_original_calibration_records plus focusedtest. The first slice can audit canonical chain, logical joins, duplicate/coverage dispositions and original source fields. All rows remain TIMING_UNQUALIFIED. The proposal's evaluate_qualified_cohort/pairedvariant comparison/fitting/prior/n_eff/metrics/activation are OUT of this first slice.",
+  "concrete_source_findings": [
+    {
+      "id": "F01-timequalification",
+      "blocking": "Qualified original-time evaluation only; not an audit-only reducer blocker",
+      "fact": "PredictionRecord has as_of_exch_ms/receipt_exch_ms and at_utc_ns, but no recorded_ms on exchangeaxis. OutcomeLabelRecord has ready_ms and journal at_utc_ns, but no actual delayed label-known exchange timestamp. DirectionTarget.recorded_ms is required by existing latecheck but not stored in PredictionRecord. ready_ms is end+configuredembargo, not actual knowledge. No original cross-domain clock mapping exists in supplied API.",
+      "required": "No UTCns floor/offset guess, no ready_ms as label availability, no synthetic/sourceflag/manifest to qualify. All joined observations have timing_qualifiedFalse/TIMING_UNQUALIFIED even if submitted integers happen to line up. Fixtures exercise this same boundary, not fitted common-axis math."
+    },
+    {
+      "id": "F02-chainprefix",
+      "blocking": "First-slice boundary must be explicit",
+      "fact": "verify_chain checks canonical per-line/hash/link order only, default start GENESIS_HASH. It does not enforce at_utc_ns monotonicity or DayAnchorRecord.previous_last_hash/previous_records/utc_day semantic continuity. Expected finalhead does not prove an authenticated historical cutoff prefix.",
+      "required": "FirstAPI supports one submitted GENESIS-rooted stream only, verified in full before filtering. No hidden start/splitday manifest. Compare expected finalhead exactly (GENESIS for empty). Preserve UTCbackstep and after-cut records as reportfacts; cutoff_utc_ns is a caller-selected recordfield auditfilter, never label-known/fold/prefix authority. Anchors/checkpoints retained as typed metadata, no crossday provenance claim."
+    },
+    {
+      "id": "F03-globalduplicates",
+      "blocking": "Must close before implementation",
+      "fact": "prediction_id excludes account/requestattempt; label_id is label_id_of(subject,horizon,target) and excludes label_kind. Thus two account/repair records or DIRECTION/BARRIER records can share one logicalID while each typed record/hash is valid. Cycle/call duplicate IDs can also conflict. Filtering labelkind/target/cell before conflict grouping would hide conflicting evidence.",
+      "required": "Group CycleStarted bycycle_id, AiCall byrequest_id, Prediction byprediction_id and OutcomeLabel bylabel_id BEFORE cell/kind/cutoff filters. Equality means complete canonical recordbody including at_utc_ns (exclude only chainwrapper). Exactbody repeats one logicalunit with ALL original chainrefs retained; any body difference marks whole group ambiguous. Do not pick first/latest/favorable body, merge accounts, or count repair attempts as additional predictions. Different at_utc_ns remains a conflict, not silently stripped."
+    },
+    {
+      "id": "F04-horizon900",
+      "blocking": "Must close before implementation",
+      "fact": "ScoreCell accepts HORIZONS_S including900; PredictionRecord has only h1/h4 and actual ensemble FORECAST_HORIZONS_S maps3600->h1/14400->h4. Pack statistics likewise have clim_1h/clim_4h only. A valid900 ScoreCell therefore has no recorded15m probability/climatology field.",
+      "required": "For900 return explicit UNSUPPORTED_FORECAST_HORIZON diagnostic with full coverage; never substituteh1/h4, interpolate probabilities or silentlydrop. Same for unsupported target semantics; no target/horizon widening."
+    },
+    {
+      "id": "F05-cliidentity",
+      "blocking": "Qualified exact cell assignment needs a separate historical interpretation owner",
+      "fact": "PredictionRecord carries no CLI major; AiCallRecord.result.cli_version is VersionText, a generic40char [0-9A-Za-z.+_-] string, not a SemVer promise. Existing SPECS is current providerconfiguration and no historical versioninterpretation input appears in reducerAPI. Parsing leadingdigits or using currentSPECS cannot authenticate historicalcellmajor.",
+      "required": "Retain recorded cli_version as evidence and mark CLI_MAJOR_UNQUALIFIED/UNKNOWN_CLI_MAJOR unless a separately reviewed original historical owner exists. Firstslice adds no versionmanifest/default0/currentcatalogfallback. It may expose only explicitly labeled lexicaldiagnostic if root separately specifies that parser, never qualifiedScoreCell membership. Recommended smallestfirstslice does not implement a new versionparser."
+    },
+    {
+      "id": "F06-packvariants",
+      "blocking": "Exact role-visible pack claim must be excluded",
+      "fact": "EvidencePack.content_sha256 intentionally excludes SelfReview and sections; same marketSHA/ref can have distinct role-visible SelfReview/fullpack bytes. CycleStartedRecord and AiCallRecord bind marketSHA/ref, not one exact full rolevisible pack. This is already demonstrated in accepted B2grounding75 tests.",
+      "required": "Index by full marketSHA/ref for matching original market/climatology; preserve sorted full canonicalpack byte hashes/inputrefs for ALL variants and exact duplicates. Do not select first fullpack or call one variant proven original visible input. Same-market variants may share a verified climatology value while exact prompt/packvariant provenance stays UNQUALIFIED. Never look up currentstore or invent uniformcounts."
+    },
+    {
+      "id": "F07-checkedcall",
+      "blocking": "Join checks must be explicit",
+      "fact": "Actual enum is CheckStatus.PARSED, not PASS. A successful stored forecastcall requires DECISION, FORECASTER/SCREENER-compatible schema, resultOK, checkPARSED, matching IDs/provider/account/model/pack/cycle. AiCallRecord model does not itself link PredictionRecord or enforce result.received<=deadline.",
+      "required": "Check exact recorded PARSED and identities; flag received afterdeadline on same UTCaxis before declaring structural joincomplete. Require predictionprovider in CycleStarted.providers, symbol in CycleStarted.symbols, and prediction.as_of_exch_ms==cycle.boundary_exch_ms==pack.as_of_exch_ms; exactpack symbolset matches cycle. Prediction.request_id selects actual accepted attempt; earlierfailed attempts remain separate attemptcoverage. Parsed/check bit is a stored assertion, not attested live B2execution."
+    },
+    {
+      "id": "F08-labelscope",
+      "blocking": "Preserve labels without promoting truth/relabel proof",
+      "fact": "OutcomeLabelRecord refuses PENDING, requires direction/barrier part/status consistency, and deriveslabelID. Its DirectionPart does not bind ref_open/end to Prediction.receipt/horizon, logreturn to prices/theta, or ready_ms to historical configured LabelPolicy. A hashvalid RESOLVED row is recorded data, not recomputed sourcebar truth.",
+      "required": "Only original prediction subjectID+DIRECTION+exact horizon/target links candidate label; preserve recorded status/outcome/ready/ref/end and all recordrefs. Distinguish MISSING_LABEL from actualPENDING (never fabricate PENDING/VOID). Do not recompute labels or assume currentembargo in this firstslice. Any optional windowconsistency check must reuse existing reference_open_ms/knownversion formula and be labeled structural, not actual availability or sourcebar verification."
+    },
+    {
+      "id": "F09-coverage",
+      "blocking": "Avoid hidden denominator invention",
+      "fact": "Failed calls may have no PredictionRecord. CycleStarted.providers/symbols declare askedscope; no complete-cycle record or accepted-attempt coverage authority exists. Checkpoint counts and CycleAborted are typedmetadata, not a proof every provider/symbol answer was recorded. NO_TRADE is a DecisionRecord, not three-class Forecast probability.",
+      "required": "Report separate raw-line counts, logicalgroups, prediction observations, callattempt groups, orphanlabels/calls, repeats/conflicts and unmatched requested scope. Never create provider×symbol fakefailure/scored rows, label technicalfailure FLAT/NO_TRADE, or call observedattempt counts complete systemavailability. Non-target kinds remain in chain/kindcoverage."
+    }
+  ],
+  "smallest_first_api": {
+    "candidate_files_only": [
+      "CACHE snapshot NEW src/trader_domain/brain_calibration_cohort.py",
+      "CACHE snapshot NEW tests/unit/brain/test_calibration_cohort.py"
+    ],
+    "signature": "reduce_original_calibration_records(lines:tuple[bytes,...],packs:tuple[EvidencePack,...],*,expected_head_sha256:str,cell:ScoreCell,cutoff_utc_ns:int)->immutableCohortAudit",
+    "cadence_choice": "Omit cadence_s for audit-only reducer because no scoring/timequalification/n_eff is performed. If root retains it as declared datasetmetadata, it must be inert and never confer timing/rows/fit authority. No new cadence default/range chosen here.",
+    "native_inputs": "Exact tuple/bytes/native expectedSHA text and existingUtcNs/ScoreCell domain, no truthy flags. Detach strict typed cell/pack snapshots; warnings='error' plus strict native-tree validation is already pinned but remains owner-trusted graph, not callbackfree/unboundedmodelallocation isolation. Never accept caller supplied CalibrationRow/ScoredForecast/n_eff/prior/timingflag.",
+    "chain_failure": "Malformed/noncanonical/hash/link/finalhead errors reject the whole submitted stream through a new fixed own contracterror after cleanup. Preserve only closed ChainFault and numericposition if needed, never echo foreign ChainError.detail/rawline/output. No selective salvage/reorderedline acceptance.",
+    "immutable_report": "Frozen private dataclasses/tuple primitives only, no mutable Pydantic originalmodels retained in report. Includes declaredcell/cutoff, verified streamhead/linecount and original indexed chainrefs, fullpackvariant hashes, deterministic logicalgroups/joinrefs/dispositions. Report canonicalview/hash may reuse existing canonical_json without defining a new wire/record schema. Avoid dumping AiCall output_json/check_message or sourceprompt text into report/repr/errors.",
+    "joined_fields": "Original prediction/call/cycle/label references and logicalIDs, provider/account/model/rawCLIversion, recorded status/check/outcome, raw h1/h4 triplet fields and matching original climcounts, all at_utc_ns/as_of_exch_ms/receipt_exch_ms/label.ready_ms/ref_open_ms/end_ms in separately named original axes. No resolved_ms/availability/foldtime invented.",
+    "timing_and_cell": "Every observation has TIMING_UNQUALIFIED; no CalibrationRows/ScoredForecasts/fittedmap/qualifiedrow output at all. CLI_MAJOR_UNQUALIFIED prevents claiming fully proven ScoreCell membership from currentversion data. Cell dimensions that are provable may be compared and reported separately, without silentlydropping uncertain rows.",
+    "dispositions": "Use deterministic closed nonexclusive flags, retaining TIMING_UNQUALIFIED alongside missing/conflict/othercell/aftercut/unsupportedhorizon/missingclim/unknownCLI/VOID/EXCLUDED_LATE/ABSTAIN/technicalcall/orphan facts. One logical predictiongroup has one audit observation with all refs, even when ambiguous. Coverage counts identify their denominator unit (lines/groups/attempts/observations); overlappingflag counts are not a mutually-exclusive cohortsize.",
+    "forbid_import_calls": "No evaluate_qualified_cohort/comparevariants/fit_power/walk_forward/calibrate_cell/cell_score/confidence_review/prior/n_eff/metrics or runtimeactivation. No new timing/versionmanifest, productthreshold, datetime/clock/offset conversion, sourcebar label recomputation, inputpackbuilder, provider/model/network/account/IO or actualsource/grant/MANIFEST edits."
+  },
+  "meaningful_focused_controls": [
+    "Use typed original records sealed with JournalEntry plus synthetic known EvidencePack in a private immutableclosure. Expectedhead, chainmutation/truncation/order, emptyGENESIS and noncanonical inputs. No originalbrain suite rerun.",
+    "Identical recordbodies chained twice count one logicalunit with2refs. Conflicting predictions/account/attempt/cycle/call/labels remain conflicts, including DIRECTION/BARRIER same label_id BEFORE filtering. No favourableduplicate choice or doubled providerobservations.",
+    "Each call/cycle/model/account/pack/symbol/as_of join mismatch has an explicit disposition. Unmatched earlierfailed repaircall remains attemptdiagnostic; missing prediction/label does not become fakePENDING/NO_TRADE/FLAT.",
+    "Same marketSHA with different validSelfReview fullpack variants retains bothfullhashes with sameclimcounts and no arbitrary selectedvariant. Packinput permutation leaves canonicalreport identical except any explicitly defined sourceinputindex references (choose contentrefs for invariant output). Missing stats never suppliesuniform/currentstorecounts.",
+    "ScoreCell900 returns UNSUPPORTED_FORECAST_HORIZON without h1/h4 substitution. Raw genericCLI version cannot become qualifiedmajor0/currentSPECS. Unsupportedtarget/kind/cell remains covered.",
+    "JournalUTCbackstep, label recorded aftercut with earlierready_ms, UTC day-boundary nanoseconds and identicalnumericUTC/exch times all remain TIMING_UNQUALIFIED; no implicit prefix/knownlabel qualification. Keep AFTER_CUTOFF fact and entirestreamverification.",
+    "Output has no score/calibrationrow/n_eff/prior/fittedmap; no B3fit/scoring calls reachable. Fresh functional mutants should attempt timingpromotion, filter-before-conflict, wrongacceptedattempt, guessedh1for900, droporphans, firstpackvariant choice or rawerror retention, and fail a meaningful newtest."
+  ],
+  "author_coordination": "Author acknowledged PARSED enum,900 unsupported, globalduplicate grouping, no UTC/anchorqualification and unknownCLImajor without originalhistory. This is independent review of source/proposal, not an author implementationgrant or runtimeclearance.",
+  "source_anchors": {
+    "src/trader_domain/brain_records.py": {
+      "CheckStatus": {
+        "line": 224,
+        "end_line": 230,
+        "AST_sha256": "3b8d5c7e5cabd278b6962d9e7d26d131bcf3b6e04874c9d8e4bcff781521067e"
+      },
+      "BrainRecord": {
+        "line": 379,
+        "end_line": 388,
+        "AST_sha256": "8936eb7a5ced57a9e556185db82e6bbf44da29d0920f1eb149029994e98ca0fe"
+      },
+      "CycleStartedRecord": {
+        "line": 394,
+        "end_line": 415,
+        "AST_sha256": "095b2e7ec68af7f14cfdfe01f31f45285d6037607171933d2d267ca949ad6fb4"
+      },
+      "AiCallRecord": {
+        "line": 448,
+        "end_line": 514,
+        "AST_sha256": "b138777228483cc5b96f4c543a5e52b38d605defe8e95a2d4fa2f7daf1b5ad3c"
+      },
+      "PredictionRecord": {
+        "line": 777,
+        "end_line": 859,
+        "AST_sha256": "34da00224b68f5db501434b27787cbb6a9faf89b2b862e7ceb780c6745f7ed17"
+      },
+      "DirectionPart": {
+        "line": 862,
+        "end_line": 877,
+        "AST_sha256": "b320b12a85861148287c710fa64d30820dab47372a8a38133c32858247819f6c"
+      },
+      "OutcomeLabelRecord": {
+        "line": 906,
+        "end_line": 995,
+        "AST_sha256": "bd8649e69c96abb4d1418d16c2d17bb5be354d5a52d88cfb73f17aa4efed00e3"
+      },
+      "DayAnchorRecord": {
+        "line": 1118,
+        "end_line": 1125,
+        "AST_sha256": "1813af92e9c9e881a00b1d31250ee465209fdec280aaa239c7952d38e60983b5"
+      },
+      "CheckpointRecord": {
+        "line": 1135,
+        "end_line": 1149,
+        "AST_sha256": "225b2aefcdca6804268a140ccee53f5c4766be554c9489c011702a41522c1f57"
+      },
+      "JournalEntry": {
+        "line": 1218,
+        "end_line": 1238,
+        "AST_sha256": "5198038297c62fdc6223ded653719d7a31781281bad4d18b90f7d1ec8845f7eb"
+      },
+      "read_entry": {
+        "line": 1256,
+        "end_line": 1286,
+        "AST_sha256": "abaaf8c38726c6b16a6cfef9ac376413bf0a032efa42a3575f2154d84cf8703f"
+      },
+      "verify_chain": {
+        "line": 1289,
+        "end_line": 1305,
+        "AST_sha256": "5faf53b548f622c6b1891547c9eb6886d1e34ad3e37704a00944c056d72d1509"
+      }
+    },
+    "src/trader_domain/brain_scoring.py": {
+      "probs_of_counts": {
+        "line": 148,
+        "end_line": 153,
+        "AST_sha256": "6bd92e94aa4ef9e0122343c841ce029a0ddaa27733bac10dcb0b73237d1d8e60"
+      },
+      "ScoreCell": {
+        "line": 227,
+        "end_line": 252,
+        "AST_sha256": "432d91a828eab0ce79ced1b68fed5a2d88b79738d4421b1ad06550de2cd4d4b5"
+      },
+      "ScoredForecast": {
+        "line": 264,
+        "end_line": 316,
+        "AST_sha256": "296207bad94631d6fdd779b0ec82a7511b359389a350a1aa38804fda7c00d41a"
+      }
+    },
+    "src/trader_domain/brain_calibration.py": {},
+    "src/trader_domain/brain_pack.py": {
+      "EvidencePack": {
+        "line": 590,
+        "end_line": 661,
+        "AST_sha256": "d546aedcf457e645e8d8108825e972fec3bc9b6150b80c4d66b54da60acfed14"
+      }
+    },
+    "src/trader_domain/brain_wire.py": {},
+    "src/trader_domain/brain_targets.py": {
+      "reference_open_ms": {
+        "line": 465,
+        "end_line": 469,
+        "AST_sha256": "40e096e29f95385ec08aba5bb54f3c26718bdf338121e6f55bad4dc77fd78ffe"
+      },
+      "DirectionTarget": {
+        "line": 545,
+        "end_line": 561,
+        "AST_sha256": "07fe61c4c751c48c9f0a23ce42fd76549c14cfd5d7f214f951f30c98028c1c37"
+      },
+      "direction_label": {
+        "line": 579,
+        "end_line": 632,
+        "AST_sha256": "543b01331b83748361f9bd8031073134a9e40295b4156b08d7a35f77b43bce48"
+      }
+    },
+    "src/trader_domain/brain_ensemble.py": {},
+    "src/trader_domain/brain_ids.py": {
+      "prediction_id_of": {
+        "line": 158,
+        "end_line": 178,
+        "AST_sha256": "526254645c885b89e58a16a208664c471be95258efe0b9791251e39aa5e54a5d"
+      },
+      "label_id_of": {
+        "line": 206,
+        "end_line": 218,
+        "AST_sha256": "7fa76fad1a7c4a9bfd87fe901c983dc25b5e2a3719186ad8d3d6f1387552b3c2"
+      },
+      "request_id_of": {
+        "line": 221,
+        "end_line": 244,
+        "AST_sha256": "f6f04fb6168ff1845e28e74b2d02f5b16683f34289881f107b2b3c71ea6b41a6"
+      }
+    },
+    "src/trader_domain/brain_outputs.py": {},
+    "src/trader_domain/brain_specs.py": {},
+    "tests/unit/brain/test_records.py": {},
+    "tests/unit/brain/record_builders.py": {
+      "direction_label": {
+        "line": 164,
+        "end_line": 176,
+        "AST_sha256": "ccb3ba9c16eeba6b9853adfaa7a7498756ddbf04ffc4bb13daed208776e2aea2"
+      }
+    }
+  },
+  "source_pins": {
+    "src/trader_domain/brain_records.py": {
+      "sha256": "17d0314b03bf8a93e4ea6152ad8dacbe64dc72a0f6ee23e0bd24a1fd04be355b",
+      "bytes": 48979
+    },
+    "src/trader_domain/brain_scoring.py": {
+      "sha256": "855ce7844e62acd0866125ea84093c82624faaecf25206aa91114a9fc14bbea6",
+      "bytes": 33016
+    },
+    "src/trader_domain/brain_calibration.py": {
+      "sha256": "4ad95a86260125bc19adabf0f557eee8184fb3d66c11ddae754fe9e33af88dc7",
+      "bytes": 13664
+    },
+    "src/trader_domain/brain_pack.py": {
+      "sha256": "134ce826b0d79f2e228fbdea227ab2bc8ecf7e926a7ce00bd02d2169c1690d92",
+      "bytes": 28827
+    },
+    "src/trader_domain/brain_wire.py": {
+      "sha256": "996df0a47399c0a5d9921ced838c172661e12e835eba8e0313afaa1854c7a70e",
+      "bytes": 30278
+    },
+    "src/trader_domain/brain_targets.py": {
+      "sha256": "cba0fb2eff339a586f8ec28b2e046086014851d222bb2458aa7a6894b73719bc",
+      "bytes": 38601
+    },
+    "src/trader_domain/brain_ensemble.py": {
+      "sha256": "9585dc10f8bae94ede799378556a6fb9f312d1b2a086252701cd00071b1279f5",
+      "bytes": 55976
+    },
+    "src/trader_domain/brain_ids.py": {
+      "sha256": "44d7ac801f00623f650e61aa66e483989a4e69cfd4d3b1a46185617e8503ccb5",
+      "bytes": 11176
+    },
+    "src/trader_domain/brain_outputs.py": {
+      "sha256": "7cc1f81ee33602b6268bc1b43fb060251cc18bd11722d1ad241958601381f759",
+      "bytes": 65761
+    },
+    "src/trader_domain/brain_specs.py": {
+      "sha256": "c2615c7d5364b188e5dfb699b110b042070eeff5401dbce73557e911d749802d",
+      "bytes": 24098
+    },
+    "tests/unit/brain/test_records.py": {
+      "sha256": "49d73558cd017d59275d6d158e3fc16cf5cd9d30e962d402a89813ca0ab2c13b",
+      "bytes": 19900
+    },
+    "tests/unit/brain/record_builders.py": {
+      "sha256": "96c8e81554d82ea3e799bae5cccea96eaab28e1f2b84e43d0a73df053dd205ff",
+      "bytes": 9126
+    }
+  },
+  "actions": "Read-only source text/AST and originalproposal hashverification only; this independent JSON+builder written inside existing qualitycache. No source imports/runtime/tests/model/provider/network/account/actualdocs/memory/git/router/grant/sourcechanges. Root must approve a closed firstslice before any candidate implementation."
+}

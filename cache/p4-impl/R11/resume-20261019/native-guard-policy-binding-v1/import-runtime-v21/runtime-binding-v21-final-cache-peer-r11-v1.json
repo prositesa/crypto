@@ -1,0 +1,125 @@
+{
+  "schema": "same-r11-runtime-binding-v21-independent-final-cache-review-v1",
+  "reviewer": "/root/r11_feasibility",
+  "candidate_sha256": "da46278d4aff1aeeb3c5255ecf9838afcdac753c281dab37bf990b1b4c7a6591",
+  "source_preimages_still_actual": true,
+  "production_two_exact_v20": true,
+  "test_whole_module_AST_exact_v20_after_removing_only_Path_import_and_two_literal_sys_path_prefix_assignments": true,
+  "financial_assertions_or_old_test_body_weakening": false,
+  "source_design_peer_sha256": "0e237dc0e02ee16a5eb2084d637560fb89db04208f92bdddf72bdff18b56593e",
+  "snapshot969_SAME2_inventory970_hash_only_head_exact_before_after": true,
+  "freeze_sha256": "4051ac26216635651e8e04d25ac372a15d693fffaa1eed67b4d3606dc18c872f",
+  "runs": {
+    "cache9": {
+      "selectors": [
+        "tests/architecture/test_tripwires.py::test_no_import_time_side_effect_and_no_mutable_global_in_src",
+        "tests/unit/ctl/test_native_guard_policy_binding.py::test_real_finalized_original_guard_publishes_exact_financial_positive",
+        "tests/unit/ctl/test_native_guard_policy_binding.py::test_original_metadata_binder_cannot_be_bound_twice",
+        "tests/unit/ctl/test_native_guard_policy_binding.py::test_early_metadata_preseed_stops_real_owner_before_donor_call",
+        "tests/unit/ctl/test_native_guard_policy_binding.py::test_importing_guard_does_not_install_operation_metadata",
+        "tests/unit/ctl/test_native_guard_policy_binding.py::test_repeated_actual_owner_construction_keeps_same_metadata",
+        "tests/unit/ctl/test_native_guard_policy_binding.py::test_first_concurrent_paper_and_simulation_owners_share_original_metadata"
+      ],
+      "outcomes": {
+        "failed": 2,
+        "passed": 7
+      },
+      "failures": [
+        {
+          "id": "tests/unit/ctl/test_native_guard_policy_binding.py::test_early_metadata_preseed_stops_real_owner_before_donor_call",
+          "kind": "failed",
+          "fingerprint": "3d579eb38b2dd36802fef04ddec66b31b76d455378bb9b5d620b25cd35cfe87c",
+          "lines": [
+            "E   AssertionError: Traceback (most recent call last):"
+          ]
+        },
+        {
+          "id": "tests/unit/ctl/test_native_guard_policy_binding.py::test_first_concurrent_paper_and_simulation_owners_share_original_metadata",
+          "kind": "failed",
+          "fingerprint": "3d579eb38b2dd36802fef04ddec66b31b76d455378bb9b5d620b25cd35cfe87c",
+          "lines": [
+            "E   AssertionError: Traceback (most recent call last):"
+          ]
+        }
+      ],
+      "raw_sha256": "3e13523573be8b3ddbaff5a08b115356902fa1efba697f18944c3e7377e64fc2",
+      "summary_sha256": "d855779dd29bba1f5b7cacddcf7c518491eb59dc4e17aef35d21952d936fee4e",
+      "host_sha256": "09bf30ea4b5a8259ce3880c4fedbf9efa778fd876a3ca1d0111f1117c53cec3b",
+      "seconds_raw": "2 failed, 7 passed in 19.43s"
+    },
+    "repair2": {
+      "selectors": [
+        "tests/unit/ctl/test_native_guard_policy_binding.py::test_early_metadata_preseed_stops_real_owner_before_donor_call",
+        "tests/unit/ctl/test_native_guard_policy_binding.py::test_first_concurrent_paper_and_simulation_owners_share_original_metadata"
+      ],
+      "outcomes": {
+        "passed": 2
+      },
+      "failures": [],
+      "raw_sha256": "596ccc33831b9199d5073c3a480b7b8cf0f15a367cfc85ba9676f20541436dac",
+      "summary_sha256": "83cba098aa17545b9d66495fad5c43010439417f983a143d142b04ba1ac59faa",
+      "host_sha256": "b81336053f6c216f137a81e4885294451379686caaa8c9d7f322a4c8b98bda50",
+      "seconds_raw": "2 passed in 4.70s"
+    }
+  },
+  "union": {
+    "passing7_selectors": [
+      "tests/architecture/test_tripwires.py::test_no_import_time_side_effect_and_no_mutable_global_in_src",
+      "tests/unit/ctl/test_native_guard_policy_binding.py::test_importing_guard_does_not_install_operation_metadata",
+      "tests/unit/ctl/test_native_guard_policy_binding.py::test_original_metadata_binder_cannot_be_bound_twice",
+      "tests/unit/ctl/test_native_guard_policy_binding.py::test_real_finalized_original_guard_publishes_exact_financial_positive",
+      "tests/unit/ctl/test_native_guard_policy_binding.py::test_repeated_actual_owner_construction_keeps_same_metadata"
+    ],
+    "repaired2_selectors": [
+      "tests/unit/ctl/test_native_guard_policy_binding.py::test_early_metadata_preseed_stops_real_owner_before_donor_call",
+      "tests/unit/ctl/test_native_guard_policy_binding.py::test_first_concurrent_paper_and_simulation_owners_share_original_metadata"
+    ],
+    "exact_selector_case_multiplicities": {
+      "tests/unit/ctl/test_native_guard_policy_binding.py::test_first_concurrent_paper_and_simulation_owners_share_original_metadata": 1,
+      "tests/unit/ctl/test_native_guard_policy_binding.py::test_original_metadata_binder_cannot_be_bound_twice": 1,
+      "tests/unit/ctl/test_native_guard_policy_binding.py::test_early_metadata_preseed_stops_real_owner_before_donor_call": 1,
+      "tests/unit/ctl/test_native_guard_policy_binding.py::test_repeated_actual_owner_construction_keeps_same_metadata": 2,
+      "tests/architecture/test_tripwires.py::test_no_import_time_side_effect_and_no_mutable_global_in_src": 1,
+      "tests/unit/ctl/test_native_guard_policy_binding.py::test_real_finalized_original_guard_publishes_exact_financial_positive": 2,
+      "tests/unit/ctl/test_native_guard_policy_binding.py::test_importing_guard_does_not_install_operation_metadata": 1
+    },
+    "disjoint_successes": true,
+    "unique_case_count": 9,
+    "boundary": "7 successful cases on source20 plus2 repaired child-fixture cases on source21; production2 exact and all unchanged test bodies exact. No claim one whole final9 run or opaque pytest parameter IDs absent from raw."
+  },
+  "statics_sha256": "2b03079977517a21f9fa46ab97df4c3e61c733c8af945ca3424c6313d0dfd9c6",
+  "checks7_all_zero": true,
+  "whole_RED_preserved": "45f054beb78a56f3f88d1710895707b699e88ba9214400dd1c90e4f380acf800",
+  "original_architecture_test_unchanged_causal_RED_to_new_overlay_PASS": true,
+  "evidence_pins": {
+    ".cache\\linux-gate\\R11-GUARD-IMPORT-RUNTIME-CACHE9\\run-0001\\run.log": "3e13523573be8b3ddbaff5a08b115356902fa1efba697f18944c3e7377e64fc2",
+    ".cache\\linux-gate\\R11-GUARD-IMPORT-RUNTIME-CACHE9\\run-0001\\summary.json": "d855779dd29bba1f5b7cacddcf7c518491eb59dc4e17aef35d21952d936fee4e",
+    ".cache\\p4-impl\\R11\\resume-20261019\\native-guard-policy-binding-v1\\import-runtime-v20\\cache9-host-result.json": "09bf30ea4b5a8259ce3880c4fedbf9efa778fd876a3ca1d0111f1117c53cec3b",
+    ".cache\\p4-impl\\R11\\resume-20261019\\native-guard-policy-binding-v1\\import-runtime-v20\\cache9-start.json": "522d38e0c2b8172850c316eef02b851cc0eff63db497ef58f1fb068266864338",
+    ".cache\\p4-impl\\R11\\resume-20261019\\native-guard-policy-binding-v1\\import-runtime-v20\\run_cache9_host.py": "13d6a9eab5a90d21f5ee65ae7a02861aa57069e22296955abaefdb9dce733e5e",
+    ".cache\\p4-impl\\R11\\resume-20261019\\native-guard-policy-binding-v1\\import-runtime-v20\\run_cache9_linux.py": "8db062067105293c59e6ff65a28086ac4c875ce49d0b32245aa05c797ed1cc9a",
+    ".cache\\linux-gate\\R11-GUARD-IMPORT-RUNTIME-REPAIR2\\run-0001\\run.log": "596ccc33831b9199d5073c3a480b7b8cf0f15a367cfc85ba9676f20541436dac",
+    ".cache\\linux-gate\\R11-GUARD-IMPORT-RUNTIME-REPAIR2\\run-0001\\summary.json": "83cba098aa17545b9d66495fad5c43010439417f983a143d142b04ba1ac59faa",
+    ".cache\\p4-impl\\R11\\resume-20261019\\native-guard-policy-binding-v1\\import-runtime-v21\\repair2-host-result.json": "b81336053f6c216f137a81e4885294451379686caaa8c9d7f322a4c8b98bda50",
+    ".cache\\p4-impl\\R11\\resume-20261019\\native-guard-policy-binding-v1\\import-runtime-v21\\repair2-start.json": "7add6e6e8cd9bea1588eaa6e92920d78508b02ee939751b5a59e999b6f942695",
+    ".cache\\p4-impl\\R11\\resume-20261019\\native-guard-policy-binding-v1\\import-runtime-v21\\run_repair2_host.py": "d27c6b72adbf9cfd09a357bfa44688ef9eb781cb63b5ba0be6a6ed059dd83716",
+    ".cache\\p4-impl\\R11\\resume-20261019\\native-guard-policy-binding-v1\\import-runtime-v21\\run_repair2_linux.py": "da8085dd23351ae179f30240f127773068fb952b9324d3f8a09f3fb14e1316ce",
+    ".cache\\p4-impl\\R11\\resume-20261019\\native-guard-policy-binding-v1\\import-runtime-v21\\statics-run0001\\src__trader__risk__paper_guard.py-check.stdout": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+    ".cache\\p4-impl\\R11\\resume-20261019\\native-guard-policy-binding-v1\\import-runtime-v21\\statics-run0001\\src__trader__risk__paper_guard.py-check.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    ".cache\\p4-impl\\R11\\resume-20261019\\native-guard-policy-binding-v1\\import-runtime-v21\\statics-run0001\\src__trader__risk__paper_guard.py-format.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    ".cache\\p4-impl\\R11\\resume-20261019\\native-guard-policy-binding-v1\\import-runtime-v21\\statics-run0001\\src__trader__risk__paper_guard.py-format.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    ".cache\\p4-impl\\R11\\resume-20261019\\native-guard-policy-binding-v1\\import-runtime-v21\\statics-run0001\\src__trader__risk__memory_store.py-check.stdout": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+    ".cache\\p4-impl\\R11\\resume-20261019\\native-guard-policy-binding-v1\\import-runtime-v21\\statics-run0001\\src__trader__risk__memory_store.py-check.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    ".cache\\p4-impl\\R11\\resume-20261019\\native-guard-policy-binding-v1\\import-runtime-v21\\statics-run0001\\src__trader__risk__memory_store.py-format.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    ".cache\\p4-impl\\R11\\resume-20261019\\native-guard-policy-binding-v1\\import-runtime-v21\\statics-run0001\\src__trader__risk__memory_store.py-format.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    ".cache\\p4-impl\\R11\\resume-20261019\\native-guard-policy-binding-v1\\import-runtime-v21\\statics-run0001\\tests__unit__ctl__test_native_guard_policy_binding.py-check.stdout": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+    ".cache\\p4-impl\\R11\\resume-20261019\\native-guard-policy-binding-v1\\import-runtime-v21\\statics-run0001\\tests__unit__ctl__test_native_guard_policy_binding.py-check.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    ".cache\\p4-impl\\R11\\resume-20261019\\native-guard-policy-binding-v1\\import-runtime-v21\\statics-run0001\\tests__unit__ctl__test_native_guard_policy_binding.py-format.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    ".cache\\p4-impl\\R11\\resume-20261019\\native-guard-policy-binding-v1\\import-runtime-v21\\statics-run0001\\tests__unit__ctl__test_native_guard_policy_binding.py-format.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    ".cache\\p4-impl\\R11\\resume-20261019\\native-guard-policy-binding-v1\\import-runtime-v21\\statics-run0001\\mypy.stdout": "281a094c39385b4d7b53e5db635f52158036861433c2a4975b9039e77a627a24",
+    ".cache\\p4-impl\\R11\\resume-20261019\\native-guard-policy-binding-v1\\import-runtime-v21\\statics-run0001\\mypy.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "verdict": "CLEAR_CACHE_READY_FOR_ROOT_ACTUAL3_REVIEW",
+  "actual_adoption_or_216_or_fullgate_acceptance": false,
+  "new_execution_by_peer": "Only stdlib receipt/hash/AST audit; no pytest/tool/product/source execution or edits."
+}

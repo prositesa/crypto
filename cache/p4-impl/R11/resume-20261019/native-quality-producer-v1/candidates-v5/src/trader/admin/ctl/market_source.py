@@ -1238,8 +1238,8 @@ class BinanceMarketSource:
                 return None
             outward, update = prepared
             if (
-                self._controller._capture() is not invocation.expected_root
-                or not invocation.operations._current(invocation)
+                self._controller._capture() is not invocation.expected_root  # noqa: SLF001 - fixed native final candidate check
+                or not invocation.operations._current(invocation)  # noqa: SLF001 - fixed native final candidate check
             ):
                 return None
             candidate = (invocation, update)

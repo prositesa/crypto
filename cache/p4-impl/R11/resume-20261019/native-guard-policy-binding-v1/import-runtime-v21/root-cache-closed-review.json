@@ -1,0 +1,56 @@
+{
+  "status": "CLOSED_CACHE_IMPORT_PURITY_REPAIR_REVIEW",
+  "candidate_sha256": "da46278d4aff1aeeb3c5255ecf9838afcdac753c281dab37bf990b1b4c7a6591",
+  "statics_sha256": "2b03079977517a21f9fa46ab97df4c3e61c733c8af945ca3424c6313d0dfd9c6",
+  "proofs": {
+    "R11-GUARD-IMPORT-RUNTIME-CACHE9": {
+      "raw_sha256": "3e13523573be8b3ddbaff5a08b115356902fa1efba697f18944c3e7377e64fc2",
+      "summary_sha256": "d855779dd29bba1f5b7cacddcf7c518491eb59dc4e17aef35d21952d936fee4e",
+      "report": {
+        "exit_status": 1,
+        "outcomes": {
+          "failed": 2,
+          "passed": 7
+        },
+        "deselected": 0,
+        "failures": [
+          {
+            "id": "tests/unit/ctl/test_native_guard_policy_binding.py::test_early_metadata_preseed_stops_real_owner_before_donor_call",
+            "kind": "failed",
+            "fingerprint": "3d579eb38b2dd36802fef04ddec66b31b76d455378bb9b5d620b25cd35cfe87c",
+            "lines": [
+              "E   AssertionError: Traceback (most recent call last):"
+            ]
+          },
+          {
+            "id": "tests/unit/ctl/test_native_guard_policy_binding.py::test_first_concurrent_paper_and_simulation_owners_share_original_metadata",
+            "kind": "failed",
+            "fingerprint": "3d579eb38b2dd36802fef04ddec66b31b76d455378bb9b5d620b25cd35cfe87c",
+            "lines": [
+              "E   AssertionError: Traceback (most recent call last):"
+            ]
+          }
+        ],
+        "skips": {}
+      }
+    },
+    "R11-GUARD-IMPORT-RUNTIME-REPAIR2": {
+      "raw_sha256": "596ccc33831b9199d5073c3a480b7b8cf0f15a367cfc85ba9676f20541436dac",
+      "summary_sha256": "83cba098aa17545b9d66495fad5c43010439417f983a143d142b04ba1ac59faa",
+      "report": {
+        "exit_status": 0,
+        "outcomes": {
+          "passed": 2
+        },
+        "deselected": 0,
+        "failures": [],
+        "skips": {}
+      }
+    }
+  },
+  "unique9_evidence": "7 prior passing selected cases inferred from complete9/no deselect/no collection-error and exact2 failures; disjoint repaired2 explicitPASS. Production2 unchanged; whole test AST differs only Path import and2child fixture paths. Not a full9 v21 runtime claim.",
+  "original_source_causal": "Original unchanged architecture test failed on whole2c60 at bare binder call HYG56d5; same byte-exact architecture test passes in v20 overlay, with only exact3 reviewed paths. Original failure reused, not a new old-source run.",
+  "current_source969_memory2_hashonly_extra_and_head_exact": true,
+  "adoption_scope": "Only published exact3 claim; actual statics and full affected215+architecture1=216 focused selection then whole gate still required.",
+  "whole_or_full_R11_acceptance": false
+}

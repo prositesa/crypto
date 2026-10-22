@@ -481,6 +481,7 @@ class OwnedMarketController:
             (item for item in delta.updates if type(item) is _NativeQualityUpdate), None
         )
         rows = market.observations
+        native_ready = True
         if native_update is not None:
             from trader.admin.ctl.market_source import _NQ_VALIDATE, BinanceMarketSource  # noqa: PLC0415 - cyclic native bridge validator
 
@@ -498,6 +499,7 @@ class OwnedMarketController:
             publication = copy_native_quality_pass(native_update.publication)
             history = _copy_native_history(native_update.post_history)
             native = _NativeQualityState(_AcceptedNativeQuality(publication, history), history)
+            native_ready = _NQ_VALIDATE(owner, invocation, native_update)
         ordinary = () if native_update is not None else delta.updates
         for patch in ordinary:
             owned = _copy_market_value(patch, type(patch))
@@ -531,7 +533,6 @@ class OwnedMarketController:
             _OwnedMarket(governing, rows, fences, native),
         )
         repository = self._repository
-        native_ready = native_update is None or _NQ_VALIDATE(owner, invocation, native_update)
         if invocation.family is _SourceFamily.RISK_LISTING:
             operations._validate_risk_listing(invocation)  # noqa: SLF001 - final fixed native check outside lock
         with repository._publication:  # noqa: SLF001

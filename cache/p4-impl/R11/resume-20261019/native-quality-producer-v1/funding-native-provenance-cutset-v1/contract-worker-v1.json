@@ -1,0 +1,740 @@
+{
+  "schema": "r11.native_funding.provenance_cutset.source_contract.v1",
+  "status": "READ_ONLY_SOURCE_LINKED_PROPOSAL_REQUIRES_ROOT_SCOPE_REVIEW_NO_IMPLEMENTATION_OR_NATIVE_CLEARANCE",
+  "author": "worker_failure_review / SAME R11 / 01a16039",
+  "actual_epoch": "Parent-reported a3cf3b65, actual982/SAME2/snapshot983 and focused B running root72474. No partial test raw read, new full-source freeze, actual mutation or global clean/remote equality assertion by this report.",
+  "basis": {
+    ".cache/p4-impl/R11/resume-20261019/coin-m-funding-knowledge-foundation-v1/source-static-packet-v4.json": "9a8b3acee6141dbc11e20866baa6a4c7df82b20aa3d9ea531b8ff372365d4de9",
+    ".cache/p4-impl/R11/resume-20261019/native-quality-producer-v1/coin-m-funding-knowledge-contract-independent-review-r11-v1.json": "9f8e963d0c0d9d4de1163dfbf691ca44db4ce67ebf51d171108888ba07c9ec44"
+  },
+  "current_result": "FACTS9 remains supplied UNQUALIFIED data. KCF01 is unresolved in actual code. This proposal cannot turn the accepted facts foundation or the pending focused run into native provenance, financial authority, UTC/currentness or a source-family publication.",
+  "new_concrete_edges_source_inferred_not_runtime": [
+    {
+      "id": "NCP01",
+      "source": "src/trader/adapters/base/transport/httpx2_transport.py",
+      "edge": "_send_on awaits client.send then evaluates self._collect. Holding public send or a pre/post check does not stop a late data descriptor or instance shadow from running before the new collector."
+    },
+    {
+      "id": "NCP02",
+      "source": "src/trader/adapters/base/transport/stdlib_transport.py",
+      "edge": "_run submits self._execute; worker then dynamically resolves _connection_for/_connect/_write/_read/_receive/_collect/_remaining_s/_finish. _Job.abort/begin_write and fault/close edges remain dynamic, including finally after cancellation."
+    },
+    {
+      "id": "NCP03",
+      "source": "src/trader/adapters/base/transport/stdlib_transport.py",
+      "edge": "_new_connection assigns application class _WireResponse to connection.response_class. Stock getresponse creates it, calls response.begin, and begin calls self._read_status. A check inside _collect cannot protect this earlier callback; a static shared class with an entry check inside the callback has the same donation problem."
+    },
+    {
+      "id": "NCP04",
+      "source": "src/trader/adapters/binance/client.py",
+      "edge": "After await, observed path dynamically resolves _interpret, whose status and class helpers surround budget.record_response callbacks. Class/instance/current Clock changes may be introduced by those side effects; holding get_observed alone does not close this path."
+    },
+    {
+      "id": "NCP05",
+      "source": "src/trader/adapters/binance/market_client.py",
+      "edge": "Observed history resumes after await to resolve _whole/parser and self._clock.monotonic_ns. Numeric DTO validation proves no original Clock lineage or method execution."
+    },
+    {
+      "id": "NCP06",
+      "source": "src/trader/adapters/binance/budget.py",
+      "edge": "Original budgets themselves read self._clock.monotonic_ns during admit/adopt/throttle. A native path must still apply real 418/429 effects safely after a late Clock descriptor change, rather than invoking the donor or skipping the ban."
+    }
+  ],
+  "chosen_architecture_proposal": {
+    "mode": "Native-only explicit per-call closed dispatch through shared original algorithms. Ordinary generic send/get/history APIs remain legal and UNQUALIFIED. No ambient ContextVar, receiver proxy, FunctionType clone, alias module, permission registry, latest-response store or type/hash token.",
+    "source_holding": "Original function/type/storage references must be captured in their DEFINING source immediately after definition, before externally supplied construction/bind callbacks. Pure immutable metadata expressions or original approved pure factories are acceptable only if original HYG permits them. Snapshotting vars(type(current_object)) at the first request is NOT birth proof.",
+    "control_handoff": "Add a PRIVATE original native construction path factory -> market_real_wiring.runtime -> original Bundle assembly -> original Source construction/bind. Keep the returned binding reference directly along this original call flow before external callbacks; do not later discover a live transport._expected slot and call it evidence. Generic Bundle construction continues with no native binding.",
+    "context": "One private L1 context holds the actual receiver/raw storage, original method table, original shared SystemClock receiver/reader, policy/settings/budget identities, request operands and per-call transport state. It is created by fixed original factories, never from a caller-supplied method table; its type is not authority. No serializable proof record or public native flag is added.",
+    "dispatch": "At every await/blocking I/O/approved callback boundary, the NEXT protected callable is held before control leaves. Invoke fixed original unbound functions with the actual receiver plus the explicit context. Shared internals take a private optional native context; default path preserves existing behavior. Do not hold an original parent then allow it to make an unchecked self.child lookup after the boundary.",
+    "storage": "Native branches use held original dict/slot descriptors and raw storage identities, validating exact native string keys before lookup. Data descriptors, __getattribute__/__setattr__, instance-shadow slots and foreign mappings cannot run as validation. Preserve mutable counters/events/job sets through their original owners; no copied fake receiver or parallel business state.",
+    "clock": "Clock defining source retains the original SystemClock.monotonic_ns function identity before callers can replace the class member. A native context binds that function to the actual SAME SystemClock object used by the selected transport, MarketClient and budgets; K_body and K_page invoke that held reader. No new time source, calibration, origin epoch, boot-id, UTC read, restamp, offset calculation or threshold is introduced. Stock time/OS execution remains the existing trusted runtime assumption, not protection against arbitrary rewriting of stdlib/C internals.",
+    "lazy_httpx": "New context module and STDLIB path import no HTTPX2. Factory selects kind before lazy loading the default backend. HTTPX defining metadata is formed by its own source on import, not guessed from __module__/name. A missing HTTPX dependency does not break an original STDLIB construction. Generic/custom Clock/transport remains supported by old APIs and yields native-unavailable only.",
+    "native_return": "A new bounded ORIGINAL admin capture entry accepts request operands only. It returns the existing detached Observation through its own qualified control flow; the DTO remains supplied facts outside that call. No caller-supplied Page/Observation/binding is accepted as native proof; no FundingSample, Root/history CAS or financial permission is added."
+  },
+  "httpx_route": {
+    "chain": [
+      "native private entry -> original prepare_request",
+      "native _guarded with held actual slots/idle/in_flight and original start reader",
+      "held _exchange -> held _new_client -> held _send_on",
+      "hold original PhaseTracker trace callback BEFORE client.send await",
+      "held _collect after await; every raw-body iteration preserves caps and carries the original Clock reader",
+      "original response.aclose in finally; fresh AsyncClient closes in original async-with",
+      "held native fault mapper/cleanup; original log/redaction behavior remains"
+    ],
+    "protected_methods": [
+      "__init__ birth",
+      "_guarded",
+      "_new_client",
+      "_exchange",
+      "_send_on",
+      "_collect",
+      "_to_fault",
+      "aclose/close_session/_drop_client for owned lifetime cleanup",
+      "PhaseTracker.on_event/fault_phase"
+    ],
+    "callbacks": "Use a per-call lexical trace callback containing the original PhaseTracker operation, not a late tracker.on_event lookup. Native-owned logging filter callback likewise holds original scrub/filter functions; normal already-registered host logging sinks remain pre-existing callback boundaries, never provenance sources.",
+    "sessions": "Native capture supports one fresh direct GET only. Existing session/calibration operations remain lawful, and native transport lifetime cleanup must close their actual owned holders through the original held cleanup, without claiming native provenance for session reads."
+  },
+  "stdlib_route": {
+    "chain": [
+      "native private entry -> original prepare_request and actual Job(start, unchanged deadline)",
+      "native _run holds the exact original worker callable BEFORE run_in_executor",
+      "worker invokes held _connection_for/_new_connection/_connect/_write/_read/_receive/_collect and held _remaining_s",
+      "fixed _finish executes in finally; response.close on original response is unconditional",
+      "caller cancellation/total timeout executes fixed original abort action and discards only its own job; a DNS worker may linger but cannot begin writing after abort"
+    ],
+    "protected_methods": [
+      "__init__ birth",
+      "_run",
+      "_execute",
+      "_connection_for",
+      "_new_connection",
+      "_remaining_s",
+      "_connect",
+      "_write",
+      "_read",
+      "_receive",
+      "_collect",
+      "_finish",
+      "_connect_fault",
+      "_stream_fault",
+      "_Job.begin_write/abort",
+      "owned transport close paths"
+    ],
+    "response_hook": "Native getresponse needs a private PER-CALL actual HTTPResponse subtype/factory with a closed original status-reader callback, not the mutable shared _WireResponse class. Derive from the trusted stock HTTPResponse, share the ORIGINAL interim/version algorithm through a narrow helper, and retain native version through the actual private slot/reader. Do not copy HTTP parsing policy or pretend a proxy is an actual response. The class/closure never escapes before read completion and is not a token or registry. Original _WireResponse and native hook share protocol math; default old path preserves behavior.",
+    "job_lock": "Factor/share the original begin_write/abort primitive with held actual raw Job storage/Lock/Event. Do not merely hold _Job.abort then let its body read donor descriptors. Under the existing lock perform only original flag/phase operations; socket.shutdown/fault construction/logging/validation callbacks remain OUTSIDE it.",
+    "late_worker": "Context and actual Job remain strongly held until original worker cleanup. No result of an aborted job is attached to a later call; no second request, wait budget increase, retry, join-time extension or process kill."
+  },
+  "read_market_route": {
+    "read": "Add a private native path that uses original request/admit/_send/_interpret logic once with the closed sender and helpers. _send keeps original refund rules; _interpret uses fixed original status/class and original budget operations across callbacks, while snapshotting immutable body BEFORE effects as actual FACTS9 does.",
+    "budget": "Share existing budget arithmetic in private at-reading primitives, so both old wrappers and the native route use ONE original monotonic read per existing event. Native route supplies only the original held Clock read internally, not caller timestamps. Keep _expire/_check_cap/_used/_next_relief math, weight/window/fraction/status limits exact; no weight budget bypass or clone.",
+    "parse": "Hold original native request/query/parser and all named protected helper identities before dispatch. Validate raw metadata immediately before synchronous pure segments; if any callback can occur inside one, split the segment and hold the next operation. Unknown wire fields remain ignored without evaluating their values; request/page/venue/Decimal rules remain unchanged.",
+    "page_event": "After complete accepted original parse, invoke the SAME held original Clock reader once for K_page, build the existing DTO without new authority fields, then final raw binding check. Generic observed API and its current tests remain UNQUALIFIED.",
+    "origin_failure": "No favorable native result after a binding/storage/metadata failure. A complete real response still runs original status/ban/header effects once, even when qualification fails. Use fixed no-raw native-unavailable outside successful data return; do not hide 418/429 behind qualification metadata."
+  },
+  "fault_and_cancellation_invariants": [
+    "Never raise RequestRefusedError for a metadata failure AFTER dispatch: that exception means no I/O and ReadClient._send refunds it. Preserve the actual held CONNECT/WRITE/READ phase and request-may-have-been-sent truth.",
+    "If a real complete response is available, run safe original interpretation/budget consequences before withholding native qualification. If no complete response exists, use existing fault class/reason vocabulary with actual conservative phase; no new fault enum/limit is silently assumed.",
+    "CONNECT before write may refund under the original rule. WRITE/READ remains charged. A rejected final native qualifier cannot retroactively turn a sent request into NOT_SENT or a second GET.",
+    "Keep every connect/write/read/total deadline and semaphore order. Reuse ONE original collector end read for elapsed and K_body; no eligibility Clock probe or second end sample.",
+    "Cancellation stays cancellation; original finally cleanup runs via held actual actions even if class/instance metadata was replaced. Cleanup failure cannot authorize a Page, suppress the first fault or trigger retry.",
+    "No application callback or metadata scan under risk publication locks; this path uses none. Under the original Job write/abort lock keep the original tiny state operation and no scrub/logger/donor check.",
+    "No blanket promise that no external callback ever runs: existing authorised library/log/scrub boundaries are explicit. The guarantee sought is that protected application dispatch/Clock/storage is not donated across them. A native initial slice may require the original empty-extra PatternScrubber used by current public wiring; other scrubber plugins stay legal for legacy APIs and native-unavailable until separately proven."
+  ],
+  "exact_proposed_production_scope": [
+    {
+      "path": "src/trader_domain/clock.py",
+      "role": "Defining-source original Clock method metadata/private binding helper only; original public Clock/SystemClock semantics and stock host reader unchanged."
+    },
+    {
+      "path": "src/trader/adapters/base/transport/model.py",
+      "role": "Defining-source original response/header/copy metadata only; no new field/schema/native flag or repr change beyond accepted FACTS9."
+    },
+    {
+      "path": "src/trader/adapters/base/transport/wire.py",
+      "role": "Defining-source metadata for original prepare/head/body/version helpers; original wire bounds/algorithms exact."
+    },
+    {
+      "path": "src/trader/adapters/base/transport/common.py",
+      "role": "Defining-source fault/log operation metadata; preserve original no-raw fault construction/redaction and fixed native calls."
+    },
+    {
+      "path": "src/trader/adapters/base/transport/scrub.py",
+      "role": "Original scrub/filter metadata and private closed native filter delegate; no pattern changes, no redaction waiver; old APIs remain."
+    },
+    {
+      "path": "src/trader/adapters/base/transport/factory.py",
+      "role": "PRIVATE additive native construction/handoff; original public factory choice and lazy fallback remain; no registry or protocol expansion."
+    },
+    {
+      "path": "src/trader/adapters/base/transport/httpx2_transport.py",
+      "role": "Native context through shared original HTTPX internals and fixed actual cleanup/trace/state accesses. Explicit algorithm exceptions; no claim all old bodies AST exact."
+    },
+    {
+      "path": "src/trader/adapters/base/transport/stdlib_transport.py",
+      "role": "Native context through shared worker/Job primitives and private response hook; preserve phases/deadlines/abort/close. Explicit algorithm exceptions."
+    },
+    {
+      "path": "src/trader/adapters/binance/budget.py",
+      "role": "Defining operation metadata plus shared at-reading native primitives; original arithmetic/guards preserved, original public budget behavior/default Clock unchanged."
+    },
+    {
+      "path": "src/trader/adapters/binance/parse_market_rest.py",
+      "role": "Defining original history parser/helper metadata only; no codec/projection/unknown/settlement change."
+    },
+    {
+      "path": "src/trader/adapters/binance/client.py",
+      "role": "Private native observed pipeline and context-aware original send/interpret/status boundaries; no duplicate parser/budget or second GET."
+    },
+    {
+      "path": "src/trader/adapters/binance/market_client.py",
+      "role": "Private native history/error/diagnostic route using fixed originals/context; generic public methods and facts semantics stay unchanged."
+    },
+    {
+      "path": "src/trader/admin/ctl/clock_service.py",
+      "role": "Private original construction handoff stores exact binding before callbacks; ordinary borrowed generic constructor/lifetime remains compatible."
+    },
+    {
+      "path": "src/trader/admin/ctl/market_source.py",
+      "role": "Original per-source binding capture before custom bind hooks, acquisition-only native entry, pre/final checks. No SourceOperations/NQ/funding family/Root/CAS changes."
+    },
+    {
+      "path": "src/trader/admin/ctl/market_real_wiring.py",
+      "role": "Actual composition selects native private factory and carries its binding directly into Bundle/Source; owns original HTTP close lifetime. Unsupported generic composition stays lawful legacy."
+    },
+    {
+      "path": "src/trader/adapters/base/transport/native_dispatch.py",
+      "role": "NEW private L1 context/raw-reader types and fixed factories only; imports no backend/admin, no I/O at import, ambient state, global mutable map, ContextVar or externally supplied callable permission table."
+    }
+  ],
+  "scope_counts": {
+    "existing_production": 15,
+    "new_production": 1,
+    "new_tests": 4,
+    "old_test_edits_anticipated": 0,
+    "total_proposed_paths": 20
+  },
+  "scope_limit": "This is a conservative source-linked proposed bound, NOT an implementation grant or a theorem of absolute minimum. Metadata-owner paths are explicit because borrowing current class/function fields after callback is not defining-source birth. Any pruning must exhibit an already-held lawful origin and preserve the cutset, not relabel live metadata as original. Any extra path/old-test edit requires root review first.",
+  "new_test_scope": [
+    {
+      "path": "tests/contract/transport/test_native_observation_dispatch.py",
+      "focus": "Both actual loopback backends, successful nonempty original fetch plus second request, end-read/body/hash and late class/instance data-descriptor attacks at real I/O boundaries; HTTPX trace/fault/close and STD worker/response callback/Job abort matrix."
+    },
+    {
+      "path": "tests/unit/transport/test_native_dispatch_birth.py",
+      "focus": "Defining-origin before first construction, false genuine binding from other receiver/world, malformed raw keys/proxies, no donor protocols, optional lazy HTTPX and independent concurrent binding without registry. DTO/hash/FunctionType code/name similarity is not authority."
+    },
+    {
+      "path": "tests/unit/binance_market/test_native_history_dispatch.py",
+      "focus": "One GET/weight/cap, original budget status/refund and same-body snapshot; late interpret/status/parser/Clock metadata donation with attack-reached and donor-never-called oracles; complete response effects preserved before qualification failure."
+    },
+    {
+      "path": "tests/unit/ctl/test_native_history_owner.py",
+      "focus": "Original factory-to-wiring-to-Bundle-to-bound-Source handoff and SAME original Clock lineage; unbound/foreign/stale source/clock/transport fail without favourable result. Legacy generic/manual constructions remain legal but native-unavailable; no UTC/funding/risk publication."
+    }
+  ],
+  "test_conditions": [
+    "Every negative first proves a genuine original positive prerequisite, then reaches the intended late boundary and records attack-fired exactly once; do not turn donor tests into unrelated early refusals.",
+    "Use real loopback/current locked dependencies and existing original conftest. Native SystemClock lineage proof must record actual held call/receiver origin, not matching DTO integers or a fake Clock positive.",
+    "Use data descriptors with __set__ plus __get__, instance shadows and original metadata fields. STD response hook attacks target original _WireResponse and method/field dispatch, not a TypeError from an invalid fixture.",
+    "Genuine network timeout/connect/drop/cancel and post-I/O cleanup failures remain tested separately from method substitution. Preserve original deadlines/memory/caps and first failure; no all-faults-early-unavailable strategy.",
+    "Mechanically prove default-branch/shared primitive equivalence and unchanged pure algorithms against these preimages. Methods altered for context/shared cleanup are declared exceptions; never claim whole old AST exact for them.",
+    "Reuse accepted FACTS9 old API behavior and execute only justified affected suites under a later root grant; no kernel/frame/cohort/UTC countermodel rerun is proposed.",
+    "No case count or PASS credit until future candidate source review, separate runtime release, actual collection and dual raw audit."
+  ],
+  "proof_obligations_before_candidate_grant": [
+    "Root reviews this 20-path bound and especially new private native context, Clock/budget at-reading seam, private actual response class and generic compatibility before any code.",
+    "Show defining-source birth expressions/factories pass original HYG/scope/import contracts with no exemptions and no imported backend/admin cycle. No first-caller-supplied table or clone of original __code__/globals.",
+    "Provide exact per-call graph of every protected dispatch and its next hold/check across waits/callbacks; pure synchronous helper segments have no user-controlled protocol callbacks. If one is found, split and declare it rather than assume postcheck suffices.",
+    "Bind actual storage identities/closed flags/locks/owned request/job/response and shared Clock before control transfer, with fixed raw reads and no proxy receiver. Native-owned callbacks are lexical fixed functions; private objects do not claim unforgeable Python sandbox security.",
+    "Show complete response status precedence, accurate sent/refund classification, one body sample, one page sample and unconditional original cleanup under all supported phases.",
+    "Independent source reviewer must challenge constructor/first-bind poisoning, STD status hook and late budget/Clock/error-path dispatch before functional release."
+  ],
+  "trusted_runtime_limits": [
+    "Existing stock Python/asyncio/socket/TLS/time, installed locked HTTPX2/httpcore2 and import system are runtime dependencies. This contract does not claim isolation against replacing stdlib/C internals, interpreter/FunctionType code/defaults/closures, arbitrary frame access, or wholesale rewriting the held binding itself.",
+    "No broad architecture exemption, new clock authority, higher limit, mode flag granting readiness, account credential or caller DTO is proposed. Unresolved wider mutation requirements keep native acquisition unavailable until explicitly scoped."
+  ],
+  "preimage_pins": {
+    "src/trader_domain/clock.py": {
+      "sha256": "4991e63c6277ee19d5a5f71933912b364fe5d3057e9bfcdad61e5fda6ea5d7a0",
+      "bytes": 47659,
+      "preserved_at": ".cache/p4-impl/R11/resume-20261019/native-quality-producer-v1/funding-native-provenance-cutset-v1/preimages/src/trader_domain/clock.py"
+    },
+    "src/trader/adapters/base/transport/model.py": {
+      "sha256": "a4e8fb0c18e52211d457f16732429b03c098100804d51836a063347b75aed46e",
+      "bytes": 10904,
+      "preserved_at": ".cache/p4-impl/R11/resume-20261019/native-quality-producer-v1/funding-native-provenance-cutset-v1/preimages/src/trader/adapters/base/transport/model.py"
+    },
+    "src/trader/adapters/base/transport/wire.py": {
+      "sha256": "00a27ec4c806c95eb8d15dd864778f68f45e93576265f465c5140750499461f6",
+      "bytes": 13785,
+      "preserved_at": ".cache/p4-impl/R11/resume-20261019/native-quality-producer-v1/funding-native-provenance-cutset-v1/preimages/src/trader/adapters/base/transport/wire.py"
+    },
+    "src/trader/adapters/base/transport/common.py": {
+      "sha256": "4ac96c4baa15a21648b01f39e568ee07a82e36df4e617235d93128b311688b1f",
+      "bytes": 2504,
+      "preserved_at": ".cache/p4-impl/R11/resume-20261019/native-quality-producer-v1/funding-native-provenance-cutset-v1/preimages/src/trader/adapters/base/transport/common.py"
+    },
+    "src/trader/adapters/base/transport/scrub.py": {
+      "sha256": "b4e9653a5c9561b8c12ef29c32d8ebeb26a0138961f0b69c492412494146de13",
+      "bytes": 4566,
+      "preserved_at": ".cache/p4-impl/R11/resume-20261019/native-quality-producer-v1/funding-native-provenance-cutset-v1/preimages/src/trader/adapters/base/transport/scrub.py"
+    },
+    "src/trader/adapters/base/transport/factory.py": {
+      "sha256": "992bb721fcdf22994cd3769fd18e96cde8e430d3de99fe2423a0ccd89ca019a7",
+      "bytes": 2502,
+      "preserved_at": ".cache/p4-impl/R11/resume-20261019/native-quality-producer-v1/funding-native-provenance-cutset-v1/preimages/src/trader/adapters/base/transport/factory.py"
+    },
+    "src/trader/adapters/base/transport/httpx2_transport.py": {
+      "sha256": "19399053a7696a277539b1d590e68f25ad68bc6bf63050a40259dbc973778156",
+      "bytes": 15674,
+      "preserved_at": ".cache/p4-impl/R11/resume-20261019/native-quality-producer-v1/funding-native-provenance-cutset-v1/preimages/src/trader/adapters/base/transport/httpx2_transport.py"
+    },
+    "src/trader/adapters/base/transport/stdlib_transport.py": {
+      "sha256": "8c9db3df0ef956a35ae4af9e0bb06856d40aff3d5b2e4ffb83de477eff4ada9d",
+      "bytes": 22144,
+      "preserved_at": ".cache/p4-impl/R11/resume-20261019/native-quality-producer-v1/funding-native-provenance-cutset-v1/preimages/src/trader/adapters/base/transport/stdlib_transport.py"
+    },
+    "src/trader/adapters/binance/budget.py": {
+      "sha256": "f72d1a61b7d2e1c019a9703467aa0706192c58bc2c3d4a38421521008969c30b",
+      "bytes": 14965,
+      "preserved_at": ".cache/p4-impl/R11/resume-20261019/native-quality-producer-v1/funding-native-provenance-cutset-v1/preimages/src/trader/adapters/binance/budget.py"
+    },
+    "src/trader/adapters/binance/parse_market_rest.py": {
+      "sha256": "0561c549535f73b1ce2ccd83f439fdeb68f0f404c7074f4e9737e53279a01bb2",
+      "bytes": 28769,
+      "preserved_at": ".cache/p4-impl/R11/resume-20261019/native-quality-producer-v1/funding-native-provenance-cutset-v1/preimages/src/trader/adapters/binance/parse_market_rest.py"
+    },
+    "src/trader/adapters/binance/client.py": {
+      "sha256": "02a34d5fb883c427f2a08d61d4a340a6ef52efb79e9c963c1db01b364575c448",
+      "bytes": 20866,
+      "preserved_at": ".cache/p4-impl/R11/resume-20261019/native-quality-producer-v1/funding-native-provenance-cutset-v1/preimages/src/trader/adapters/binance/client.py"
+    },
+    "src/trader/adapters/binance/market_client.py": {
+      "sha256": "1b635d452aa17cb8a0ae04c19bed3b5867fb7af0e47768c25cf678e7dba4b7ed",
+      "bytes": 34612,
+      "preserved_at": ".cache/p4-impl/R11/resume-20261019/native-quality-producer-v1/funding-native-provenance-cutset-v1/preimages/src/trader/adapters/binance/market_client.py"
+    },
+    "src/trader/admin/ctl/clock_service.py": {
+      "sha256": "9de4f1dc0425213e5337e34b8726f0349df5a52897195484d701964b1939af55",
+      "bytes": 21597,
+      "preserved_at": ".cache/p4-impl/R11/resume-20261019/native-quality-producer-v1/funding-native-provenance-cutset-v1/preimages/src/trader/admin/ctl/clock_service.py"
+    },
+    "src/trader/admin/ctl/market_source.py": {
+      "sha256": "e7014c4dffbab170e8f3daad178fd9633badc8910779ec10ade43e08841771db",
+      "bytes": 124035,
+      "preserved_at": ".cache/p4-impl/R11/resume-20261019/native-quality-producer-v1/funding-native-provenance-cutset-v1/preimages/src/trader/admin/ctl/market_source.py"
+    },
+    "src/trader/admin/ctl/market_real_wiring.py": {
+      "sha256": "8b5b1cc98577020ec052f7515def829e4c0546a1f7c6b36b2b675b9965eec3f8",
+      "bytes": 15330,
+      "preserved_at": ".cache/p4-impl/R11/resume-20261019/native-quality-producer-v1/funding-native-provenance-cutset-v1/preimages/src/trader/admin/ctl/market_real_wiring.py"
+    }
+  },
+  "ast_anchors": {
+    "src/trader_domain/clock.py": {
+      "Clock": {
+        "line": 60,
+        "end_line": 73,
+        "ast_sha256": "28d390dee6888c3ba806f0ba88cd74b024284e37319ff462d24931adecba9fa3"
+      },
+      "SystemClock": {
+        "line": 96,
+        "end_line": 122,
+        "ast_sha256": "4458c3e6fb7b29be61750971ad050d3603696363ecf0f9009ca70bbf644c9468"
+      }
+    },
+    "src/trader/adapters/base/transport/model.py": {
+      "HttpResponse": {
+        "line": 191,
+        "end_line": 218,
+        "ast_sha256": "a73db8e46b1a2439b5c90a2ea4fab226e08944db725dfb9654035b82b9bb2f1c"
+      }
+    },
+    "src/trader/adapters/base/transport/wire.py": {
+      "prepare_request": {
+        "line": 129,
+        "end_line": 156,
+        "ast_sha256": "e82e539fbe85e66d8ec2509ed17264c8d54dabadca62855779483daa48f2378e"
+      },
+      "is_ignored_interim": {
+        "line": 225,
+        "end_line": 233,
+        "ast_sha256": "5248a98822e3f621b6027186ceeea75ab258d26f17153eb9a61875b69e7506de"
+      },
+      "check_response_head": {
+        "line": 236,
+        "end_line": 277,
+        "ast_sha256": "8d667264e690298a28e18260914609b9d1c201dececb452c6c4fd89918d931b9"
+      },
+      "check_body_length": {
+        "line": 298,
+        "end_line": 310,
+        "ast_sha256": "9059d1dfe61aeb6550ef714765d31c1c7e76c95790eb6c33e5a1e464c69e0938"
+      },
+      "oversize_fault": {
+        "line": 313,
+        "end_line": 315,
+        "ast_sha256": "fd00738a9119935aed127492a2baf6997b28ffbc07a2be105d95e32e086b5cd0"
+      }
+    },
+    "src/trader/adapters/base/transport/common.py": {
+      "FaultFactory": {
+        "line": 21,
+        "end_line": 55,
+        "ast_sha256": "674c4c641f0349cdda22c03006cdad7b935afe1139fc19bf844da2c8a14d60d7"
+      },
+      "log_outcome": {
+        "line": 65,
+        "end_line": 76,
+        "ast_sha256": "1d0e5351c70ec8638a28df49bcde411f191038e35d7b0199aec81c4b16e69766"
+      }
+    },
+    "src/trader/adapters/base/transport/scrub.py": {
+      "PatternScrubber": {
+        "line": 42,
+        "end_line": 86,
+        "ast_sha256": "0580c42cf580a49fb23b0526aed2a8d6ea4e296cc4a305a3ad9954e43b6fda3f"
+      },
+      "ScrubbingLogFilter": {
+        "line": 89,
+        "end_line": 105,
+        "ast_sha256": "f19996275e7fc8ec51674e1e74f2276e8966d86cf8fc86f6715ecdd356131249"
+      }
+    },
+    "src/trader/adapters/base/transport/factory.py": {
+      "create_transport": {
+        "line": 31,
+        "end_line": 43,
+        "ast_sha256": "424198bb819995ae5dc9f08d5337bc816da18abcbd9e8a618eae6ebce1c7e504"
+      }
+    },
+    "src/trader/adapters/base/transport/httpx2_transport.py": {
+      "PhaseTracker": {
+        "line": 69,
+        "end_line": 98,
+        "ast_sha256": "a6370ff6c039a65a9cbbdea1b2d144d2ab01f8da75376092f8b6bd26d953193b"
+      },
+      "Httpx2Transport.__init__": {
+        "line": 156,
+        "end_line": 175,
+        "ast_sha256": "9e2ca5c93566df51533da3c3904b859873fbb0ccfad9ddbb47bbdf146aaa1c5d"
+      },
+      "Httpx2Transport.send": {
+        "line": 177,
+        "end_line": 186,
+        "ast_sha256": "cc7f19f893c22e3ea4493e1af07f5453e5d65dead4b110b2b8ba30bdaafdf49a"
+      },
+      "Httpx2Transport.close_session": {
+        "line": 226,
+        "end_line": 230,
+        "ast_sha256": "cf40ef510a338cb10cb95739a72cc6aa2c902f30d977264ee12837246a592026"
+      },
+      "Httpx2Transport._drop_client": {
+        "line": 233,
+        "end_line": 237,
+        "ast_sha256": "3e805785b5c567b260204e66559e0328c7dd82d46141a747a1ab1bdfc773dd38"
+      },
+      "Httpx2Transport.aclose": {
+        "line": 239,
+        "end_line": 245,
+        "ast_sha256": "a8e913d07403167154d1ff47a699a43718319ecb4dc1739493199c0802015e35"
+      },
+      "Httpx2Transport._guarded": {
+        "line": 247,
+        "end_line": 278,
+        "ast_sha256": "d4e49ec0abda2509a2df4844d4509585f9988b268f741d8ef8818b2226db01c1"
+      },
+      "Httpx2Transport._new_client": {
+        "line": 280,
+        "end_line": 294,
+        "ast_sha256": "009e45f39a9cd8fed7810aa2a89015ed3b4c5c2f0be7c22956bb5d4b91a399f6"
+      },
+      "Httpx2Transport._exchange": {
+        "line": 296,
+        "end_line": 304,
+        "ast_sha256": "8ecfb82bf23a54dcc404987c8de5e5396f283f48d47b52fdba1efde0a6b7be05"
+      },
+      "Httpx2Transport._send_on": {
+        "line": 306,
+        "end_line": 331,
+        "ast_sha256": "8b56f01228155cc45654de1d623881da1407ceae98d47a0fad50e38ad73a7fa2"
+      },
+      "Httpx2Transport._collect": {
+        "line": 333,
+        "end_line": 364,
+        "ast_sha256": "fbee67250f3dde705e94adf52f9b307d662f03df3f4c2bfb6a04dfe69fbe2f11"
+      },
+      "Httpx2Transport._to_fault": {
+        "line": 366,
+        "end_line": 377,
+        "ast_sha256": "573e0ff3cd0553fdcb8a23ee88ab045884432de3cc7cb08a02c545e40512348c"
+      }
+    },
+    "src/trader/adapters/base/transport/stdlib_transport.py": {
+      "_WireResponse": {
+        "line": 74,
+        "end_line": 95,
+        "ast_sha256": "49ca3101b14dda48594695bf02a091615ee18140e1bc7b5a5206d461e0630555"
+      },
+      "_version_token": {
+        "line": 98,
+        "end_line": 105,
+        "ast_sha256": "73520da87656c0699e97e5447fbdc4694a9ba32fe19957bc39d955925220a5b4"
+      },
+      "_Job": {
+        "line": 108,
+        "end_line": 147,
+        "ast_sha256": "7bac89ee9b79f01567f727332b2e55df57d9439d68d4887a4b8985f07feec6ab"
+      },
+      "StdlibHttpTransport.__init__": {
+        "line": 202,
+        "end_line": 220,
+        "ast_sha256": "431912e3ae70bbc5869a49d053ecde5944e0c7b84819609af2477bb7b8dd46c1"
+      },
+      "StdlibHttpTransport.send": {
+        "line": 222,
+        "end_line": 227,
+        "ast_sha256": "3743ce941148876d6a2ecb527c65140fa830b94115a74ec2ef47bc8975b7c837"
+      },
+      "StdlibHttpTransport._run": {
+        "line": 276,
+        "end_line": 301,
+        "ast_sha256": "c6b5ac9b80d97dc4749bff6718ca24290f85973558af073181bdcf1f25160923"
+      },
+      "StdlibHttpTransport.aclose": {
+        "line": 303,
+        "end_line": 310,
+        "ast_sha256": "cc60c20394021e8e2a949dd97d165df122380dc15a3224bc3542ac1d0aeaf202"
+      },
+      "StdlibHttpTransport._execute": {
+        "line": 314,
+        "end_line": 331,
+        "ast_sha256": "f29960dfd17da894811cd14a1fcb2c7d82bccf0bd5fa1441614158d82ca90fbc"
+      },
+      "StdlibHttpTransport._connection_for": {
+        "line": 333,
+        "end_line": 343,
+        "ast_sha256": "086d601d3b8ae07e2a342a7e9e871a7b27693e833934f0f94962da82e40c990f"
+      },
+      "StdlibHttpTransport._finish": {
+        "line": 346,
+        "end_line": 358,
+        "ast_sha256": "dbeab8adf8488dfa7db4ff8e0b4b73cdabd8c00e6bcfeb3a1bfc8222bb46cad5"
+      },
+      "StdlibHttpTransport._new_connection": {
+        "line": 360,
+        "end_line": 371,
+        "ast_sha256": "90e0ba6b0a07bfdd28fd9561931fe9d0129fe08f8c39adb1b0f74f6919cafcf0"
+      },
+      "StdlibHttpTransport._remaining_s": {
+        "line": 373,
+        "end_line": 382,
+        "ast_sha256": "231caf0d6ea7467ce04e0d171cf07e28a3cab677e92d1e3ff69e1d8aeeeae8a2"
+      },
+      "StdlibHttpTransport._connect": {
+        "line": 384,
+        "end_line": 392,
+        "ast_sha256": "a942dd51e14db17f5b5e94ec18219237268c491352306776b9228631e19ed3fe"
+      },
+      "StdlibHttpTransport._write": {
+        "line": 394,
+        "end_line": 414,
+        "ast_sha256": "ee5b54cd44415ee89d72ab71d692d0025e06e32bc16fbfaaba3bcb1c90fb55b0"
+      },
+      "StdlibHttpTransport._read": {
+        "line": 416,
+        "end_line": 423,
+        "ast_sha256": "f17cc605c4c450868fd879282ce6dfeafcf48873e94c057a0397c93f723ad781"
+      },
+      "StdlibHttpTransport._receive": {
+        "line": 425,
+        "end_line": 434,
+        "ast_sha256": "59e55cba6b086161c375cdfd7a34db365e2a27c9b6c4e0b12f8ea3f44f84a192"
+      },
+      "StdlibHttpTransport._collect": {
+        "line": 436,
+        "end_line": 471,
+        "ast_sha256": "9e6397180a456324220010cbf816840546bff2d51809a3ff3f92ae2ed92af6c4"
+      },
+      "StdlibHttpTransport._connect_fault": {
+        "line": 475,
+        "end_line": 486,
+        "ast_sha256": "2a79326665b924b63bd70fa4067f6c264a2ec9c472db68862f960edca8ee18aa"
+      },
+      "StdlibHttpTransport._stream_fault": {
+        "line": 488,
+        "end_line": 489,
+        "ast_sha256": "b640fda7cd24019b23752bad2a98f1870945c815c5af6d7ae909eb40e2a0dabd"
+      }
+    },
+    "src/trader/adapters/binance/budget.py": {
+      "WeightBudget.admit": {
+        "line": 187,
+        "end_line": 207,
+        "ast_sha256": "270ccaa26640612f9eb8c32101747d9c1da97bca252a69a02c0d233a4838ef54"
+      },
+      "WeightBudget._check_cap": {
+        "line": 209,
+        "end_line": 214,
+        "ast_sha256": "a41e663b4bc80ababa820295263f6c2ef5cba5a9dfa216bca5ce6d35516a9ae6"
+      },
+      "WeightBudget.refund": {
+        "line": 216,
+        "end_line": 218,
+        "ast_sha256": "e8dbf78af4b932265c01c84b6babb0b9fe27b157e6faf746472f313d036c85ab"
+      },
+      "WeightBudget.record_response": {
+        "line": 222,
+        "end_line": 236,
+        "ast_sha256": "448f89358cb6bd035bba671e51971bdfd40ba4c7e12bc3018dd999a86555bcd7"
+      },
+      "WeightBudget._adopt_weight": {
+        "line": 238,
+        "end_line": 255,
+        "ast_sha256": "8e20a2c8549c4a8cb493010116cb12bcefc7a216ea5cfbc92d190eeac22a291e"
+      },
+      "WeightBudget.record_throttle": {
+        "line": 257,
+        "end_line": 272,
+        "ast_sha256": "9a4aa2367c100f486015a33ec70a33d099636631a3ff2769c176923a0bc897f8"
+      },
+      "WeightBudget.ban": {
+        "line": 274,
+        "end_line": 276,
+        "ast_sha256": "e36ac43c8b079f49c3f058a6304ba60e4321d175a98dcf60df03d6b3457d1477"
+      },
+      "WeightBudget._expire": {
+        "line": 302,
+        "end_line": 311,
+        "ast_sha256": "58d59d4bb7736a5e50736d9c01d493f6e90f7c099e5fb6b0112882481a1b678f"
+      },
+      "WeightBudget._used": {
+        "line": 313,
+        "end_line": 320,
+        "ast_sha256": "27653d6513d0353cb5eef698b25aaadd7bcb616ac3103ff6404b51d50f92b496"
+      },
+      "WeightBudget._next_relief": {
+        "line": 322,
+        "end_line": 328,
+        "ast_sha256": "d00bfee1fa6c46a1ed160649ae37f700fad086f37343c8273609795e208ee51c"
+      }
+    },
+    "src/trader/adapters/binance/parse_market_rest.py": {
+      "_funding_history_row": {
+        "line": 626,
+        "end_line": 650,
+        "ast_sha256": "3593eda854b5b32bc276241ee5d0f80d723ef69e1047d2cc2d033120116bebca"
+      },
+      "parse_coin_m_funding_history": {
+        "line": 653,
+        "end_line": 670,
+        "ast_sha256": "7c406194c241a9a1535e53f4bfb01ac46047ab4e95b8daa4f6bacd67b292208f"
+      }
+    },
+    "src/trader/adapters/binance/client.py": {
+      "ReadClient.get_observed": {
+        "line": 263,
+        "end_line": 290,
+        "ast_sha256": "baeae5ce7390b842f2a247eb064b861368f73cd53774320023b14eead9b01b26"
+      },
+      "ReadClient._request": {
+        "line": 316,
+        "end_line": 324,
+        "ast_sha256": "3b1e442cfb9e132bc3c4df21f0ae3166ce3b51a66c4105deec67f45e1b4af30b"
+      },
+      "ReadClient._admit": {
+        "line": 339,
+        "end_line": 350,
+        "ast_sha256": "40b900e203d3474aa55f07f15a9c3ae80696f1dc6c551bb4144a0ede31d6c4ea"
+      },
+      "ReadClient._send": {
+        "line": 352,
+        "end_line": 376,
+        "ast_sha256": "64eedd52473d1449081ff86f9bffd1abd84a0d50406b0cc28a9d6491b212fe47"
+      },
+      "ReadClient._interpret": {
+        "line": 378,
+        "end_line": 417,
+        "ast_sha256": "f5369acfdde15b468d47a29c6e75f95b126522fc58057b2350070f0c72ffc44d"
+      },
+      "ReadClient._apply_status_consequences": {
+        "line": 419,
+        "end_line": 437,
+        "ast_sha256": "3a8c6ccc12ed8a28f4139eaf38a717592aaa3a99a56e1e7848a9f4f3360a7cf9"
+      },
+      "ReadClient._apply_class_consequences": {
+        "line": 439,
+        "end_line": 455,
+        "ast_sha256": "3901e2ad34fefec7c85769427b3289887d70423b928757170d92fab05c0a7824"
+      }
+    },
+    "src/trader/adapters/binance/market_client.py": {
+      "BinanceMarketClient.fetch_coin_m_funding_history_observed": {
+        "line": 529,
+        "end_line": 572,
+        "ast_sha256": "aede76f814994741a6dadeaccb8c3178c8a17584d0ea8315dbac9b82d8313b94"
+      },
+      "BinanceMarketClient._get_observed": {
+        "line": 574,
+        "end_line": 590,
+        "ast_sha256": "1b43ea0e7480bb48b47800aacf3a80835c9d1eefccfd993ac7d993550e117849"
+      },
+      "BinanceMarketClient._fail": {
+        "line": 621,
+        "end_line": 643,
+        "ast_sha256": "3c45a5f2da1204415a7c7ac3f4203537f885e5005d8c5cfecc6bc5a0d3bcc8d9"
+      },
+      "BinanceMarketClient._local": {
+        "line": 645,
+        "end_line": 659,
+        "ast_sha256": "d89a9f34633fe90a670a9fb783944b865810e41891ca622b06c4054b38da4ab6"
+      },
+      "BinanceMarketClient._translate": {
+        "line": 689,
+        "end_line": 708,
+        "ast_sha256": "7ed1066d579c9ce1892cdb2825f6f56e281f24c39b9b1666e3eaee859ea1a12c"
+      },
+      "BinanceMarketClient._wait_ns": {
+        "line": 710,
+        "end_line": 727,
+        "ast_sha256": "e485beefc7d021d2824c20b04605c340befa35a2c5bd2916b4c4326a4f683d68"
+      },
+      "BinanceMarketClient._whole": {
+        "line": 729,
+        "end_line": 740,
+        "ast_sha256": "81198f08457b85313ddd33a61077c88333ad168dc8cbbdc5764c4a6a11873adc"
+      }
+    },
+    "src/trader/admin/ctl/clock_service.py": {
+      "BinanceClockBundle.__init__": {
+        "line": 390,
+        "end_line": 477,
+        "ast_sha256": "fd8ea42a40f7f0d18e63b92527691af72103c66672fa32edea16176fdd44a419"
+      }
+    },
+    "src/trader/admin/ctl/market_source.py": {
+      "BinanceMarketSource.__init__": {
+        "line": 368,
+        "end_line": 393,
+        "ast_sha256": "8d330be02f8f57acdd546fdf82db911125b7b6d77890977dc8183efeda95e664"
+      },
+      "BinanceMarketSource._check_risk_client": {
+        "line": 408,
+        "end_line": 443,
+        "ast_sha256": "cda3b4142787a18ca3e5283eba65b7b2a47b8fdf67b371383a00a7ce7e379242"
+      },
+      "BinanceMarketSource._check_links": {
+        "line": 473,
+        "end_line": 525,
+        "ast_sha256": "480c3dfa3ee6701c4423bf268c6c8d403e3bbc410e4186b069348208492c8113"
+      },
+      "BinanceMarketSource.bind": {
+        "line": 575,
+        "end_line": 611,
+        "ast_sha256": "aa98aa183152bde5abf38259791f8ee116b6fa65dbef07bca0b0ade802ba75f7"
+      }
+    },
+    "src/trader/admin/ctl/market_real_wiring.py": {
+      "BinanceMarketWiring.runtime": {
+        "line": 285,
+        "end_line": 358,
+        "ast_sha256": "4c3875086647307b9dbc779bd1d566dad49ddd9e13623987e17384bc4a6318ac"
+      }
+    }
+  },
+  "local_stdlib_support": {
+    "path": "C:\\Python314\\Lib\\http\\client.py",
+    "sha256": "2f5b1c6d8fa41fe021b5bb7a50b3866332581ff9dab57ed0239d4da4198fb23e",
+    "preserved_copy": ".cache/p4-impl/R11/resume-20261019/native-quality-producer-v1/funding-native-provenance-cutset-v1/local-stdlib-http-client.py.txt",
+    "facts": "HTTPConnection.getresponse calls response_class at1452/1455 then response.begin1459; HTTPResponse.begin calls self._read_status336.",
+    "limitation": "Read-only local Python source support only, not Linux image execution or architecture-specific runtime proof. Future normal image audit must bind its locked stock runtime."
+  },
+  "debt_unchanged": [
+    "Actual facts9 remains UNQUALIFIED and its focused result is parent-owned/pending at this read.",
+    "No prediction producer, settlement coverage/RegularSpecial/current reduction, FundingSample/B2 fields or financial permission is supplied.",
+    "UTC chronology contracts and temporal consumer unavailability remain closed separate debt; not re-researched here.",
+    "No actual application/session funding polling route is implied by an acquisition entry; one bounded explicit request only."
+  ],
+  "performed": "Only local source reading/AST parsing/hash and exact preimage preservation. No product import, test collection/runtime, network/API, actual/HF/SAME2/memory/git/sync/manifest/router/account/model write or partial focused raw read."
+}

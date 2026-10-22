@@ -1,0 +1,393 @@
+{
+  "status": "CLEAR_FINITE_CAUSAL6_PREPARATION_SOURCE_HARNESS_METADATA_ONLY_NO_EXECUTION_RELEASE",
+  "author": "worker_failure_review / SAME R11 /01a16039 / different peer from source author r11",
+  "preparation_packet": {
+    "path": "finite-causal6-v1/preparation-packet-v1.json",
+    "sha256": "71be71105c319454ebb18e3c66e258106d49deb5c307d3189c1da176fec3c10d",
+    "bytes": 1414
+  },
+  "evidence_manifest": {
+    "path": "finite-causal6-v1/evidence-pins-v1.json",
+    "sha256": "2287a95bd3267c9e69eadbec37cf0bb1c70a62585ffac22f6bb48619f0db22c7",
+    "bytes": 24674
+  },
+  "raw_evidence_pins203_checked": true,
+  "host": {
+    "path": "finite-causal6-v1/run_causal6_host_r11_v1.py",
+    "sha256": "765e86729d74c86ea39a66318a87aeb04d2cfcf0d2afbf32e2990fcbff173088",
+    "bytes": 15925
+  },
+  "inner": {
+    "path": "finite-causal6-v1/run_causal6_inner_r11_v1.py",
+    "sha256": "629fbffe127acfeef6c638e54a55f448ab77bf0a77f4283cd509e083484ac0d4",
+    "bytes": 5710
+  },
+  "runtime_plan": {
+    "path": "finite-causal6-v1/runtime-plan-v1.json",
+    "sha256": "3aedc01d0bf0f58d2cc1dbad38c04f07aee79c73155579405eebe3c315216351",
+    "bytes": 19632
+  },
+  "source_proof": {
+    "path": "finite-causal6-v1/source-preparation-proof-v1.json",
+    "sha256": "87bb0189f01d9fcd5ae9c0ac5fa82bede230d686fd78a3c2d823e14888ee1c8d",
+    "bytes": 16670
+  },
+  "immutable_basis": [
+    {
+      "path": "finite-causal-plan-independent-r11-v1.json",
+      "sha256": "e254ffe0a5f743dd14c8307fd48b4b5614967c40cac6c244f61d126ec208bfe8",
+      "bytes": 44437
+    },
+    {
+      "path": "finite-causal6-preparation-root-grant-v1.json",
+      "sha256": "1408c34d5ce3abdd1f313a1fd12a9ce6e476bee897a806380d9bffa62b37e1a5",
+      "bytes": 2751
+    },
+    {
+      "path": "fresh-runtime/epoch-1792657970823371700/amd64-A/proof.json",
+      "sha256": "cae2c842db1ebb88da2bfbd18f35e1d3c10e90dab3413c6c8adeee451f9d7d93",
+      "bytes": 73006
+    },
+    {
+      "path": "fresh-runtime/epoch-1792657970823371700/amd64-A/report.xml",
+      "sha256": "9b3a23f2cf9e23352a92e497ca543c3a2c2f20b239cef0822244f9250209fd22",
+      "bytes": 12060
+    },
+    {
+      "path": "fresh-runtime/epoch-1792657970823371700/amd64-A/stdout.txt",
+      "sha256": "1efb6b2065ceb4f987880c02ca68f290a9043423327301b6ac1dc456c00f620e",
+      "bytes": 91651
+    },
+    {
+      "path": "prepare_finite_causal6_snapshots_r11_v1.py",
+      "sha256": "2d2796f0d0b636489f0b24621a2e088ecf8a5924dc7e7886f49a478dfde4dc8d",
+      "bytes": 9657
+    },
+    {
+      "path": "runtime-first-RED-completed-packet-linux-01a16039-v1.json",
+      "sha256": "29283db950a9cbe05ef5d8f55ebf42285919b7e63da4332b4ab1a24e1decec43",
+      "bytes": 12043
+    },
+    {
+      "path": "runtime-first-RED-completed-root-review-v1.json",
+      "sha256": "d38c4287b4faa2ed5540f5aa65764b57f46614ff3b1b333c6efd638ecd6fbc7a",
+      "bytes": 10406
+    },
+    {
+      "path": "runtime-first-RED-independent-execution-peer-r11-v1.json",
+      "sha256": "c15bf02096128e7a3c1b6c50b3cf2a9d9a7317f2178f940a2df8c88ab1ac952f",
+      "bytes": 4192
+    },
+    {
+      "path": "runtime-input-pins-v1.json",
+      "sha256": "a17ffcfb23ed319af195a1d9f62c8e3622e552b5d5a977df4c580dce6337cade",
+      "bytes": 3131
+    },
+    {
+      "path": "source-pins-final-v1.json",
+      "sha256": "acd52ac96c6222f1a7900f6ad7d5b29b22456f84129cc6e1812eb846a8d615c3",
+      "bytes": 3040
+    },
+    {
+      "path": "source-static-preparation-packet-linux-01a16039-v1.json",
+      "sha256": "4a7cdd8e08b859bfda4a69b0accb3ee1945fd475de31d4b15beaf1c4f098800f",
+      "bytes": 12338
+    }
+  ],
+  "cases": [
+    {
+      "id": "BC01",
+      "selected_original_PASS_nodeid": "tests/unit/brain/test_prompt_binding.py::test_self_review_only_change_changes_fullpack_text_pair_frame_but_not_market_sha",
+      "case_metadata": {
+        "path": "finite-causal6-v1/mutants/BC01/case.json",
+        "sha256": "0025e1ecdfdf51eb4a779242eb0febe12aecb86c1cdff8204bd84a7268e0eac5",
+        "bytes": 2560
+      },
+      "one_source_file_changed": "src/trader/agent/brain/prompts.py",
+      "new_source_sha256": "d7a45b24dcab768b310d4e9b87bd93f61548fc2e704ad6788ca6122d7cd0cbc7",
+      "one_exact_AST_route": [
+        [
+          "body",
+          20
+        ],
+        [
+          "body",
+          5
+        ],
+        [
+          "body",
+          12
+        ],
+        [
+          "value",
+          null
+        ],
+        [
+          "func",
+          null
+        ],
+        [
+          "value",
+          null
+        ],
+        [
+          "args",
+          0
+        ],
+        [
+          "values",
+          0
+        ],
+        [
+          "args",
+          0
+        ]
+      ],
+      "whole_inverse_AST_and_inverse_exact_bytes": true,
+      "all_other29_raw_exact": true,
+      "mutant_fragment": "pack_bytes(EvidencePack.seal(as_of_exch_ms=held_pack.as_of_exch_ms, symbols=held_pack.symbols))",
+      "first_oracle_rules": {
+        "source_location_fragment": "test_prompt_binding.py:154:",
+        "statement_fragment": "assert first.binding.core_text_pair_v1_sha256 != second.binding.core_text_pair_v1_sha256",
+        "class_fragment": "AssertionError"
+      },
+      "claimed_runtime_kills": null
+    },
+    {
+      "id": "BC02",
+      "selected_original_PASS_nodeid": "tests/unit/brain/test_output_check_owner.py::test_distinct_id_reentry_cannot_overlap_pending_but_next_ordinary_call_is_allowed[begin]",
+      "case_metadata": {
+        "path": "finite-causal6-v1/mutants/BC02/case.json",
+        "sha256": "cbb72d231b1f8079ab6fbe485f5faa360012925f665b174e7265bdaf28eab967",
+        "bytes": 2553
+      },
+      "one_source_file_changed": "src/trader/agent/brain/check.py",
+      "new_source_sha256": "570833c0c313e60d2b7913945e80fda55af67a2ef262fa09a7ad7a1f9fa797ce",
+      "one_exact_AST_route": [
+        [
+          "body",
+          24
+        ],
+        [
+          "body",
+          3
+        ],
+        [
+          "body",
+          3
+        ],
+        [
+          "body",
+          0
+        ],
+        [
+          "body",
+          0
+        ],
+        [
+          "test",
+          null
+        ]
+      ],
+      "whole_inverse_AST_and_inverse_exact_bytes": true,
+      "all_other29_raw_exact": true,
+      "mutant_fragment": "True",
+      "first_oracle_rules": {
+        "class_fragment": "Failed: DID NOT RAISE",
+        "source_location_fragment": "test_output_check_owner.py:207: in refused",
+        "statement_fragment": "with pytest.raises(GroundingContractError) as caught:",
+        "required_message_fragment": "DID NOT RAISE <class 'trader_domain.brain_grounding.GroundingContractError'>"
+      },
+      "claimed_runtime_kills": null
+    },
+    {
+      "id": "BC03",
+      "selected_original_PASS_nodeid": "tests/unit/brain/test_output_check_owner.py::test_begin_time_is_subtracted_again_at_handoff_without_renewing_budget",
+      "case_metadata": {
+        "path": "finite-causal6-v1/mutants/BC03/case.json",
+        "sha256": "e1b2b5cd9b0185553f2279d21ee35f3397820373eed4c5ac7f83af077dcc33d5",
+        "bytes": 2088
+      },
+      "one_source_file_changed": "src/trader/agent/brain/check.py",
+      "new_source_sha256": "0ddaf3269965630d58201917cabe4eaa5e5109d58aa6a57c221be3ed28c8f9de",
+      "one_exact_AST_route": [
+        [
+          "body",
+          23
+        ],
+        [
+          "body",
+          4
+        ],
+        [
+          "body",
+          7
+        ],
+        [
+          "body",
+          8
+        ]
+      ],
+      "whole_inverse_AST_and_inverse_exact_bytes": true,
+      "all_other29_raw_exact": true,
+      "mutant_fragment": "<single assignment removed>",
+      "first_oracle_rules": {
+        "source_location_fragment": "test_output_check_owner.py:337:",
+        "statement_fragment": "assert link.sent[0][1] == 5 * NS",
+        "class_fragment": "AssertionError"
+      },
+      "claimed_runtime_kills": null
+    },
+    {
+      "id": "BC04",
+      "selected_original_PASS_nodeid": "tests/unit/brain/test_output_check_owner.py::test_deadline_exhaustion_never_invents_a_transport_result[after_exchange]",
+      "case_metadata": {
+        "path": "finite-causal6-v1/mutants/BC04/case.json",
+        "sha256": "3e29493c39b4dcaaeca625a20e103f1f60208b2c7c7bd149bcfcb2bc1f38ac79",
+        "bytes": 2472
+      },
+      "one_source_file_changed": "src/trader/agent/brain/check.py",
+      "new_source_sha256": "233676cd19613df6b869c72ca37206d570ef9ddd509a5c668d94e900d3a134f5",
+      "one_exact_AST_route": [
+        [
+          "body",
+          23
+        ],
+        [
+          "body",
+          4
+        ],
+        [
+          "body",
+          7
+        ],
+        [
+          "body",
+          12
+        ],
+        [
+          "test",
+          null
+        ]
+      ],
+      "whole_inverse_AST_and_inverse_exact_bytes": true,
+      "all_other29_raw_exact": true,
+      "mutant_fragment": "_remaining(read) < 0",
+      "first_oracle_rules": {
+        "class_fragment": "Failed: DID NOT RAISE",
+        "source_location_fragment": "test_output_check_owner.py:207: in refused",
+        "statement_fragment": "with pytest.raises(GroundingContractError) as caught:",
+        "required_message_fragment": "DID NOT RAISE <class 'trader_domain.brain_grounding.GroundingContractError'>"
+      },
+      "claimed_runtime_kills": null
+    },
+    {
+      "id": "BC05",
+      "selected_original_PASS_nodeid": "tests/unit/brain/test_output_check_owner.py::test_ordinary_journal_or_cleanup_failure_never_releases_checked_call_facts[completed]",
+      "case_metadata": {
+        "path": "finite-causal6-v1/mutants/BC05/case.json",
+        "sha256": "70376469b73126f7388d0afa5c1ea6317d507f11c42bf2a8d1cd027d1d81e7ba",
+        "bytes": 2449
+      },
+      "one_source_file_changed": "src/trader/agent/brain/check.py",
+      "new_source_sha256": "1eb9d5b35200a29b6426dd9c7b5f1a4ecf1e867d95bfcae2cf466ccafcfcfd8b",
+      "one_exact_AST_route": [
+        [
+          "body",
+          23
+        ],
+        [
+          "body",
+          4
+        ],
+        [
+          "handlers",
+          0
+        ],
+        [
+          "body",
+          0
+        ]
+      ],
+      "whole_inverse_AST_and_inverse_exact_bytes": true,
+      "all_other29_raw_exact": true,
+      "mutant_fragment": "return 'UNAVAILABLE', answer",
+      "first_oracle_rules": {
+        "class_fragment": "Failed: DID NOT RAISE",
+        "source_location_fragment": "test_output_check_owner.py:207: in refused",
+        "statement_fragment": "with pytest.raises(GroundingContractError) as caught:",
+        "required_message_fragment": "DID NOT RAISE <class 'trader_domain.brain_grounding.GroundingContractError'>"
+      },
+      "claimed_runtime_kills": null
+    },
+    {
+      "id": "BC06",
+      "selected_original_PASS_nodeid": "tests/unit/brain/test_output_check_owner.py::test_active_control_identity_survives_cleanup_and_no_checked_facts_are_released[exchange-SystemExit]",
+      "case_metadata": {
+        "path": "finite-causal6-v1/mutants/BC06/case.json",
+        "sha256": "201710a42d47f670b47d70fca8b843ba9c5fed802846e5c06a5c322d43dc16d3",
+        "bytes": 2244
+      },
+      "one_source_file_changed": "src/trader/agent/brain/check.py",
+      "new_source_sha256": "f21294fa98b2e2d3458b4600ff4ae3c70ff36c8610dd0f3289d3b6271d2e4272",
+      "one_exact_AST_route": [
+        [
+          "body",
+          20
+        ],
+        [
+          "body",
+          2
+        ],
+        [
+          "body",
+          2
+        ],
+        [
+          "test",
+          null
+        ]
+      ],
+      "whole_inverse_AST_and_inverse_exact_bytes": true,
+      "all_other29_raw_exact": true,
+      "mutant_fragment": "pending is not None",
+      "first_oracle_rules": {
+        "source_location_fragment": "test_output_check_owner.py:485:",
+        "statement_fragment": "assert caught.value is original",
+        "class_fragment": "AssertionError"
+      },
+      "claimed_runtime_kills": null
+    }
+  ],
+  "baseline": {
+    "original_leg_status": "RED65=63PASS+2FAIL/195reports; not GREEN65",
+    "selected6_actual_PASS_three_phases_each": true,
+    "genuine_positive_roundtrip2_actual_PASS_three_phases_each": true,
+    "original29_frozen29_runtime30_raw_exact": true,
+    "future_baseline_rerun_scheduled_or_required_by_this_review": false,
+    "inherited_fresh_baseline_prose_interpretation": "Existing closed fresh original executions supply the baseline; explicit root grant/basis overrides any generic 'must PASS' recipe wording. No new baseline is to be run."
+  },
+  "oracle_scope_source_review": {
+    "BC01": "Only fullpack renderer input is resealed without SelfReview; original market/fullpack prerequisites precede the intended core-text inequality. Refusal/constructor failure would be unexpected zero-kill stop; later frame assertions get no credit.",
+    "BC02": "Pending guard removed, seen-ID guard retained; genuinely distinct nested ID is selected. Intended first failure is refused helper's missing exception, not later sent/events assertions or same-ID behavior.",
+    "BC03": "Only post-BEGIN budget reapplication assignment is removed; earlier supplied budget remains. Parsed prerequisite precedes exact5NS assertion. No actual Clock ownership or limit change is implied.",
+    "BC04": "Only <=0 becomes<0 after real handoff; canonical received101<=deadline200 remains valid and independent chronology guard does not preempt the intended missing local-timeout refusal.",
+    "BC05": "Only outer ordinary exception return preserves already validated answer. Completed-sink injection is chosen; begin/finish variants could be other-guard survivors and receive no donated claim.",
+    "BC06": "Only active-control suppression condition removed. Same SystemExit class with distinct cleanup object isolates identity assertion, rather than unexpected control class or process termination."
+  },
+  "harness_review": [
+    "Exactly one original selected nodeid per fresh AMD-A job. Hook order setup/call/teardown exact; setup and teardown must PASS, vv and XML bind the same one ID; no collection errors, skips, deselection or XML error credit.",
+    "Functional kill requires pytest exit1/callFAIL and all declared class/location/statement/message fragments in that one call longrepr. Unmatched call failures stop with zero kill; actual longrepr remains available for root+different-peer terminal review.",
+    "Passing selected mutant is explicitly survivor/equivalence/other-guard with zero kill. Intended first failure or survivor may proceed; infrastructure/source/guard/metadata/timeout/owned-absence uncertainty stops and clears kill credit.",
+    "Raw stdout/stderr/XML/proof plus owned kill/query receipts retained; no later assertion credit or automatic source repair/retry. Overall all-six-classified is not six kills.",
+    "Locked b04 image/Python3.14.8/UIDGID1000/defaultHOME/AMD-A UTF8=0/LC_ALL=C/Hypothesisgate500 retained; full original config and conftest, private30 readonly, no network/account/root repo mounts/caps, no new privileges.",
+    "Sequential fresh names, runtime timeout300 and owned kill/query30 each. Cleanup can extend host completion by up to60; no total300 receipt promise. Failure to confirm absence prevents continuation/slot-free claim.",
+    "Fresh actual guard and separate exact root runtime release remain mandatory. No current HEAD/SAME2/source freeze is asserted or read by this review. MAXONE across other harnesses is root scheduling responsibility."
+  ],
+  "findings": [],
+  "limitations": [
+    "Source/AST/hash/metadata review only; zero observed new mutant kills/survivors or product imports, collection, static reruns or runtime.",
+    "Exact declared traceback fragments classify only this trusted finite fixture and are not a general untrusted traceback authenticity proof. Actual first oracle must still be checked on the completed raw by root and different peer.",
+    "No original65/other baseline rerun, actual B8/package/CFE-S01/phase/UTC/provider/financial authority, actual files/HANDOFF/SAME2/Git/sync/router change."
+  ]
+}

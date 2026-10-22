@@ -1,4 +1,4 @@
-"""Atomic reserve-only memory units; no durable, producer or complete-engine claim."""
+"""Atomic memory units (reserve on commit; lifecycle and expiry by CAS); no durable claim."""
 
 import asyncio
 from concurrent.futures import ThreadPoolExecutor
@@ -19,17 +19,27 @@ from tests.unit.risk.support import TRADE_ID, make_intent
 from trader.risk import memory_store
 from trader.risk.clock_source import OwnedClockConfig
 from trader.risk.memory_store import (
+    AdmissionStamp,
     BookSnapshot,
     Committed,
     ContextBinding,
     EvaluationRequest,
     InvalidCommit,
+    LifecycleApplied,
     MemoryRiskRepository,
     PreparedDecision,
     RequestConflict,
     Stale,
 )
-from trader.risk.reservations import reservation_spec_from_context
+from trader.risk.reservations import (
+    Dispatch,
+    Fill,
+    LifecycleEvent,
+    Revoke,
+    Terminal,
+    Unknown,
+    reservation_spec_from_context,
+)
 from trader_domain.canonical_json import canonical_bytes
 from trader_domain.clock import ClockOffsetPolicy, ManualClock
 from trader_domain.contract_family import ContractFamily
@@ -46,12 +56,15 @@ from trader_domain.risk_reservations import (
     OrderBinding,
     ReservationEvent,
     ReservationEventKind,
+    ReservationFaultCode,
     ReservationLedger,
+    ReservationPhase,
     ReservationProjectionError,
     ReservationSpec,
     apply_fill,
     confirm_terminal,
     empty_ledger,
+    expire,
     mark_dispatched,
     reservation_views,
     reserve,
@@ -949,3 +962,396 @@ def test_scientific_text_forgery_is_not_repaired_as_a_typed_decimal(text: str) -
     assert _snapshot(repo) == before
     assert repo.lookup(unit.request) is None
     assert repo.load_context(unit.records[-1].record_hash) is None
+
+
+# R11-C2: the reservation lifecycle on the stored ledger (P4 PLAN 1133-1137, H5-03).
+DISPATCH = ReservationEventKind.DISPATCH
+FILL = ReservationEventKind.FILL
+UNKNOWN = ReservationEventKind.UNKNOWN
+TERMINAL = ReservationEventKind.TERMINAL
+
+
+def _committed(case: FamilyCase | None = None) -> tuple[MemoryRiskRepository, ReservationView]:
+    """One actual committed entry; for _case(): quantity 1, margin 100, TTL now + 5 s."""
+    case = _case() if case is None else case
+    repo = _repo(case)
+    result = repo.commit(_unit(repo, case))
+    assert isinstance(result, Committed)
+    (item,) = result.receipt.ledger_after.items
+    return repo, item.spec.original
+
+
+def _fact(
+    original: ReservationView,
+    kind: ReservationEventKind,
+    event_id: str,
+    units: Fraction | None = None,
+) -> ReservationEvent:
+    """A supplied per-order fact; its evidence hash is a fixture, never authenticated."""
+    binding = OrderBinding(original.book, original.key, original.trade_ref, "memory-order")
+    return ReservationEvent(kind, event_id, binding, units, "e" * 64)
+
+
+def _apply(repo: MemoryRiskRepository, event: LifecycleEvent) -> LifecycleApplied:
+    result = repo.apply_lifecycle(RiskBook.PAPER, _snapshot(repo).stamp, event)
+    assert isinstance(result, LifecycleApplied)
+    return result
+
+
+def test_dispatch_partial_fill_and_terminal_retain_filled_units_without_an_audit_row() -> None:
+    repo, original = _committed()
+    identity = original.reservation_id
+    start, root = _snapshot(repo), repo._capture_root()
+    sent = _apply(repo, Dispatch(identity, _fact(original, DISPATCH, "send")))
+    assert sent.before == start.stamp
+    assert sent.after == AdmissionStamp(
+        RiskBook.PAPER, start.stamp.revision + 1, start.stamp.audit_head
+    )
+    assert not sent.duplicate
+    assert sent.faults == ()
+    assert sent.ledger == _snapshot(repo).ledger
+    part = _apply(repo, Fill(identity, _fact(original, FILL, "part", Fraction(1, 4))))
+    assert part.ledger.items[0].known_filled_units == Fraction(1, 4)
+    held = reservation_views(part.ledger)
+    assert held.views[0].quantity == original.quantity  # a fill receipt releases nothing
+    assert held.views[0].dispatched
+    assert held.blocks_new_increases
+    final = _apply(repo, Terminal(identity, _fact(original, TERMINAL, "final", Fraction(1, 4))))
+    item = final.ledger.items[0]
+    assert item.phase is ReservationPhase.TERMINAL_PENDING_RECONCILIATION
+    assert item.retained_units == Fraction(1, 4)
+    end = _snapshot(repo)
+    projection = reservation_views(end.ledger)
+    assert projection.views[0].quantity == D("0.25")  # retained = filled
+    assert projection.views[0].margin == original.margin  # whole margin, never prorated
+    assert projection.blocks_new_increases
+    assert end.stamp == AdmissionStamp(
+        RiskBook.PAPER, start.stamp.revision + 3, start.stamp.audit_head
+    )
+    assert end.states == start.states
+    assert end.cash_holds == start.cash_holds != ()
+    latest = repo._capture_root()
+    assert latest.records is root.records  # lifecycle audit rows are Phase 5's (H5-08)
+    assert latest.receipts is root.receipts
+    assert latest.contexts is root.contexts
+
+
+def test_unfilled_terminal_releases_the_hold_and_its_cash_for_a_new_entry() -> None:
+    # 600 holds one opening cost of 500.25, never two: the second entry fits only
+    # because the released first reservation no longer charges its cash hold.
+    repo, original = _committed(_fee_boundary_case("BTC", available=D(600), identity=1))
+    identity = original.reservation_id
+    _apply(repo, Dispatch(identity, _fact(original, DISPATCH, "send")))
+    released = _apply(repo, Terminal(identity, _fact(original, TERMINAL, "final", Fraction(0))))
+    assert released.ledger.items[0].phase is ReservationPhase.RELEASED
+    snapshot = _snapshot(repo)
+    projection = reservation_views(snapshot.ledger)
+    assert projection.views == ()
+    assert not projection.blocks_new_increases
+    assert snapshot.cash_holds == ()
+    second = _fee_boundary_case("ETH", available=D(600), identity=2)
+    case = second[0], second[1], second[2], snapshot.states[0], second[4], second[5]
+    result = repo.commit(_unit(repo, case))
+    assert isinstance(result, Committed)
+    assert result.receipt.cash is not None
+    assert result.receipt.cash.held_native == 0
+    assert result.receipt.cash.prior_holds == ()
+    assert len(_snapshot(repo).ledger.items) == 2
+
+
+@pytest.mark.parametrize("unknown", [False, True])
+def test_possible_send_keeps_the_whole_reservation_past_its_ttl(*, unknown: bool) -> None:
+    repo, original = _committed()
+    identity = original.reservation_id
+    _apply(repo, Dispatch(identity, _fact(original, DISPATCH, "send")))
+    if unknown:
+        _apply(repo, Unknown(identity, _fact(original, UNKNOWN, "lost")))
+    before = _snapshot(repo)
+    for now in (original.valid_until_utc_ns, original.valid_until_utc_ns + 10**12):
+        assert repo.expire_due(RiskBook.PAPER, now) is None
+    after = _snapshot(repo)
+    assert after == before
+    expected = ReservationPhase.UNKNOWN if unknown else ReservationPhase.DISPATCHED
+    assert after.ledger.items[0].phase is expected
+    projection = reservation_views(after.ledger)
+    assert projection.views[0].quantity == original.quantity
+    assert projection.views[0].margin == original.margin
+    assert projection.views[0].dispatched
+    assert projection.blocks_new_increases
+    assert after.cash_holds != ()
+
+
+def test_expire_due_keeps_at_ttl_minus_one_and_tombstones_at_the_ttl() -> None:
+    repo, original = _committed()
+    start = _snapshot(repo)
+    assert repo.expire_due(RiskBook.PAPER, original.valid_until_utc_ns - 1) is None
+    assert _snapshot(repo) == start
+    expired = repo.expire_due(RiskBook.PAPER, original.valid_until_utc_ns)
+    assert isinstance(expired, LifecycleApplied)
+    assert expired.before == start.stamp
+    assert expired.after == AdmissionStamp(
+        RiskBook.PAPER, start.stamp.revision + 1, start.stamp.audit_head
+    )
+    assert not expired.duplicate
+    assert expired.faults == ()
+    snapshot = _snapshot(repo)
+    assert snapshot.stamp == expired.after
+    assert snapshot.ledger == expired.ledger
+    assert snapshot.ledger.items[0].phase is ReservationPhase.EXPIRED
+    assert snapshot.ledger.items[0].expired_at_ns == original.valid_until_utc_ns
+    assert reservation_views(snapshot.ledger).views == ()
+    assert snapshot.cash_holds == ()
+    assert repo.expire_due(RiskBook.PAPER, original.valid_until_utc_ns + 1) is None
+    assert _snapshot(repo) == snapshot
+
+
+def test_revoke_releases_a_reserved_approval_and_its_retry_precedes_the_stale_check() -> None:
+    repo, original = _committed()
+    start = _snapshot(repo)
+    event = Revoke(original.reservation_id, original.valid_until_utc_ns - 1)
+    revoked = _apply(repo, event)
+    assert revoked.after.revision == start.stamp.revision + 1
+    assert revoked.after.audit_head == start.stamp.audit_head
+    assert revoked.ledger.items[0].phase is ReservationPhase.EXPIRED
+    assert revoked.ledger.items[0].expired_at_ns == event.now_utc_ns
+    assert reservation_views(revoked.ledger).views == ()
+    assert _snapshot(repo).cash_holds == ()
+    retry = repo.apply_lifecycle(RiskBook.PAPER, start.stamp, event)  # its own, now old, stamp
+    assert isinstance(retry, LifecycleApplied)
+    assert retry.duplicate
+    assert retry.before == retry.after == revoked.after
+    assert retry.ledger == revoked.ledger
+    assert _snapshot(repo).stamp == revoked.after
+
+
+@pytest.mark.parametrize("unknown", [False, True])
+def test_revoke_of_a_possible_send_is_refused_and_keeps_everything(*, unknown: bool) -> None:
+    repo, original = _committed()
+    identity = original.reservation_id
+    _apply(repo, Dispatch(identity, _fact(original, DISPATCH, "send")))
+    if unknown:
+        _apply(repo, Unknown(identity, _fact(original, UNKNOWN, "lost")))
+    before = _snapshot(repo)
+    with pytest.raises(InvalidCommit, match="never-dispatched RESERVED"):
+        repo.apply_lifecycle(
+            RiskBook.PAPER, before.stamp, Revoke(identity, original.valid_until_utc_ns - 1)
+        )
+    assert _snapshot(repo) == before
+    assert reservation_views(before.ledger).views[0].quantity == original.quantity
+
+
+@pytest.mark.parametrize("moved", ["revision", "audit-head"])
+def test_moved_stamp_is_stale_and_publishes_nothing(moved: str) -> None:
+    case, backtest = _case(), _close_case(RiskBook.BACKTEST)
+    repo = MemoryRiskRepository(
+        states=(case[3], backtest[3]),
+        ledgers=(empty_ledger(RiskBook.PAPER), empty_ledger(RiskBook.BACKTEST)),
+        clock_config=_clock_config(),
+    )
+    assert isinstance(repo.commit(_unit(repo, case)), Committed)
+    old = _snapshot(repo)
+    original = old.ledger.items[0].spec.original
+    identity = original.reservation_id
+    sent = Dispatch(identity, _fact(original, DISPATCH, "send"))
+    if moved == "revision":
+        _apply(repo, sent)
+        event: LifecycleEvent = Fill(identity, _fact(original, FILL, "part", Fraction(1, 4)))
+    else:
+        assert isinstance(repo.commit(_close(repo, backtest)), Committed)
+        event = sent
+    current = _snapshot(repo)
+    assert current.stamp != old.stamp
+    assert (current.stamp.revision == old.stamp.revision) is (moved == "audit-head")
+    result = repo.apply_lifecycle(RiskBook.PAPER, old.stamp, event)
+    assert isinstance(result, Stale)
+    assert result.current == current.stamp
+    assert _snapshot(repo) == current
+    assert isinstance(repo.apply_lifecycle(RiskBook.PAPER, current.stamp, event), LifecycleApplied)
+
+
+def test_dispatched_reservation_still_blocks_a_new_increase() -> None:
+    repo, original = _committed(_fee_boundary_case("BTC", available=D("1000.5"), identity=1))
+    _apply(repo, Dispatch(original.reservation_id, _fact(original, DISPATCH, "send")))
+    snapshot = _snapshot(repo)
+    projection = reservation_views(snapshot.ledger)
+    assert projection.coverage_pending_ids == (original.reservation_id,)
+    assert projection.blocks_new_increases
+    second = _fee_boundary_case("ETH", available=D("1000.5"), identity=2)
+    inputs = RiskInputs.model_validate(
+        plain_object(second[1].model_copy(update={"reservations": projection.views}))
+    ).canonical_snapshot()
+    case = second[0], inputs, second[2], snapshot.states[0], second[4], second[5]
+    unit = _unit(repo, case)
+    with pytest.raises(InvalidCommit, match="unresolved H1 commitments"):
+        repo.commit(unit)
+    assert _snapshot(repo) == snapshot
+    assert repo.lookup(unit.request) is None
+
+
+def test_contradictory_fact_is_published_as_a_fault_that_keeps_blocking() -> None:
+    repo, original = _committed()
+    identity = original.reservation_id
+    _apply(repo, Dispatch(identity, _fact(original, DISPATCH, "send")))
+    too_much = Fill(identity, _fact(original, FILL, "too-much", Fraction(2)))
+    faulted = _apply(repo, too_much)
+    assert not faulted.duplicate
+    assert [fault.code for fault in faulted.faults] == [ReservationFaultCode.QUANTITY_CONFLICT]
+    assert faulted.after.revision == faulted.before.revision + 1
+    projection = reservation_views(_snapshot(repo).ledger)
+    assert projection.views[0].quantity == original.quantity
+    assert projection.conflict_ids == (identity,)
+    assert projection.blocks_new_increases
+    retry = _apply(repo, too_much)
+    assert retry.duplicate
+    assert retry.before == retry.after == faulted.after
+    with pytest.raises(InvalidCommit, match="never-dispatched RESERVED"):
+        _apply(repo, Revoke(identity, original.valid_until_utc_ns))
+    assert repo.expire_due(RiskBook.PAPER, original.valid_until_utc_ns + 1) is None
+    assert _snapshot(repo).stamp == faulted.after
+
+
+def test_lifecycle_cas_refuses_a_root_published_during_preparation(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    repo, original = _committed()
+    start = _snapshot(repo)
+    prepare = memory_store._transition
+
+    def racing(ledger: ReservationLedger, event: LifecycleEvent) -> Any:
+        result = prepare(ledger, event)
+        repo.clock_source().invalidate()  # another owner publishes a newer root meanwhile
+        return result
+
+    monkeypatch.setattr(memory_store, "_transition", racing)
+    event = Dispatch(original.reservation_id, _fact(original, DISPATCH, "send"))
+    result = repo.apply_lifecycle(RiskBook.PAPER, start.stamp, event)
+    assert isinstance(result, Stale)
+    assert result.current == start.stamp  # the clock moves no admission coordinate
+    assert _snapshot(repo) == start
+    assert repo.clock_source().capture().snapshot.invalidated
+    monkeypatch.setattr(memory_store, "_transition", prepare)
+    assert isinstance(repo.apply_lifecycle(RiskBook.PAPER, start.stamp, event), LifecycleApplied)
+    assert repo.clock_source().capture().snapshot.invalidated  # the swap kept the newer clock
+
+
+@pytest.mark.parametrize("always", [False, True])
+def test_expiry_recomputes_on_the_latest_root_within_its_bound(
+    monkeypatch: pytest.MonkeyPatch, *, always: bool
+) -> None:
+    repo, original = _committed()
+    start = _snapshot(repo)
+    calls: list[int] = []
+    pure = expire
+
+    def racing(ledger: ReservationLedger, now_utc_ns: int) -> Any:
+        calls.append(now_utc_ns)
+        result = pure(ledger, now_utc_ns)
+        if always or len(calls) == 1:
+            repo.clock_source().invalidate()  # a newer root wins this attempt
+        return result
+
+    monkeypatch.setattr(memory_store, "expire", racing)
+    if always:
+        with pytest.raises(InvalidCommit, match="bounded publication race"):
+            repo.expire_due(RiskBook.PAPER, original.valid_until_utc_ns)
+        assert len(calls) == memory_store._EXPIRY_ATTEMPTS
+        assert _snapshot(repo) == start
+        return
+    expired = repo.expire_due(RiskBook.PAPER, original.valid_until_utc_ns)
+    assert isinstance(expired, LifecycleApplied)
+    assert len(calls) == 2
+    assert repo.clock_source().capture().snapshot.invalidated  # never dropped by the swap
+    assert _snapshot(repo).ledger.items[0].phase is ReservationPhase.EXPIRED
+
+
+def test_unit_prepared_before_a_lifecycle_publication_is_stale() -> None:
+    repo, original = _committed()
+    unit = _close(repo, _close_case(identity=2))
+    expired = repo.expire_due(RiskBook.PAPER, original.valid_until_utc_ns)
+    assert isinstance(expired, LifecycleApplied)
+    result = repo.commit(unit)
+    assert isinstance(result, Stale)
+    assert result.current == expired.after
+    assert repo.lookup(unit.request) is None
+
+
+def test_lifecycle_inputs_and_answers_never_alias_the_stored_ledger() -> None:
+    repo, original = _committed()
+    identity = original.reservation_id
+    _apply(repo, Dispatch(identity, _fact(original, DISPATCH, "send")))
+    units = Fraction(1, 4)
+    event = _fact(original, FILL, "part", units)
+    applied = _apply(repo, Fill(identity, event))
+    stored = _snapshot(repo)
+    object.__setattr__(units, "_numerator", 3)  # the caller's own graph
+    object.__setattr__(event.binding, "client_order_id", "caller-mutated")
+    returned = applied.ledger.items[0].events[-1].units
+    assert returned is not None
+    object.__setattr__(returned, "_denominator", 8)  # the detached answer
+    assert _snapshot(repo) == stored
+    assert _snapshot(repo).ledger.items[0].known_filled_units == Fraction(1, 4)
+
+
+@pytest.mark.parametrize(
+    "forgery",
+    [
+        "subclass",
+        "event-type",
+        "wrong-kind",
+        "unknown-id",
+        "book",
+        "stamp-book",
+        "unconfigured",
+        "units",
+        "time",
+    ],
+)
+def test_lifecycle_refuses_forged_or_foreign_input_before_any_publication(forgery: str) -> None:
+    repo, original = _committed()
+    identity = original.reservation_id
+    sent = _fact(original, DISPATCH, "send")
+    start = _snapshot(repo)
+    book, stamp = RiskBook.PAPER, start.stamp
+    event: LifecycleEvent = Dispatch(identity, sent)
+    if forgery == "subclass":
+
+        class Relabelled(Dispatch):
+            __slots__ = ()
+
+        event, match = Relabelled(identity, sent), "exact lifecycle event"
+    elif forgery == "event-type":
+        event, match = Dispatch(identity, cast("ReservationEvent", object())), "exact reservation"
+    elif forgery == "wrong-kind":
+        event, match = Fill(identity, sent), "wrong event kind"
+    elif forgery == "unknown-id":
+        event, match = Dispatch("memory-404", sent), "not found"
+    elif forgery == "book":
+        book, match = cast("RiskBook", "PAPER"), "exact RiskBook"
+    elif forgery == "stamp-book":
+        stamp, match = replace(start.stamp, book=RiskBook.LIVE), "another book"
+    elif forgery == "unconfigured":
+        book, match = RiskBook.LIVE, "not configured"
+        stamp = replace(start.stamp, book=RiskBook.LIVE)
+    elif forgery == "units":
+        fill = _fact(original, FILL, "part", Fraction(1, 4))
+        object.__setattr__(fill.units, "_numerator", 2)  # an unreduced 2/4 pair
+        event, match = Fill(identity, fill), "invalid original lifecycle event"
+    else:
+        forged: Any = True  # a bool is never a time
+        event, match = Revoke(identity, forged), "lifecycle event refused"
+    with pytest.raises(InvalidCommit, match=match):
+        repo.apply_lifecycle(book, stamp, event)
+    assert _snapshot(repo) == start
+
+
+def test_expire_due_requires_a_configured_book_and_an_exact_time() -> None:
+    repo, original = _committed()
+    start = _snapshot(repo)
+    with pytest.raises(InvalidCommit, match="exact RiskBook"):
+        repo.expire_due(cast("RiskBook", "PAPER"), original.valid_until_utc_ns)
+    with pytest.raises(InvalidCommit, match="not configured"):
+        repo.expire_due(RiskBook.LIVE, original.valid_until_utc_ns)
+    forged: Any = True  # a bool is never a time
+    with pytest.raises(InvalidCommit, match="expiry refused"):
+        repo.expire_due(RiskBook.PAPER, forged)
+    assert _snapshot(repo) == start

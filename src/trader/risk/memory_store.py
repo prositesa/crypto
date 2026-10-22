@@ -1,8 +1,11 @@
-"""Reserve-only Phase 4 memory repository; durable recovery belongs to Phase 5.
+"""Phase 4 memory repository; durable recovery belongs to Phase 5.
 
 One injected instance owns the book admission locks and the shared audit head.
-It publishes one private root after all validation and copying. It does not
-implement recheck replacement, lifecycle ingestion, settlement or source authority.
+It publishes one private root after all validation and copying. A decision commit
+only reserves. Supplied lifecycle facts (dispatch, fill, UNKNOWN, terminal, revoke)
+and TTL expiry change the stored ledger by the same CAS, with no audit row: those
+rows, their producer and the dispatch caller are Phase 5 (E8, H5-08). It does not
+implement recheck replacement, settlement or source authority.
 Every novel ENTRY also needs its full opening cash at captured original financial
 facts, held atomically with H1. This is no proof those facts remain fresh at final
 publication: the internal owned clock is a prerequisite; governing producer
@@ -19,7 +22,7 @@ from fractions import Fraction
 from math import gcd
 from threading import Lock
 from types import FunctionType, MappingProxyType
-from typing import TYPE_CHECKING, Literal
+from typing import TYPE_CHECKING, Final, Literal
 
 from pydantic import BaseModel, TypeAdapter
 
@@ -46,7 +49,16 @@ from trader.risk.paper_config import (
     _NativeStorage,
     _RiskSlotSnapshot,
 )
-from trader.risk.reservations import reservation_spec_from_context
+from trader.risk.reservations import (
+    Dispatch,
+    Fill,
+    LifecycleEvent,
+    Revoke,
+    Terminal,
+    Unknown,
+    lifecycle_transition,
+    reservation_spec_from_context,
+)
 from trader.risk.virtual_account import (
     VirtualAccount,
     VirtualGenesisUnavailable,
@@ -83,6 +95,8 @@ from trader_domain.risk_reservations import (
     ReservationItem,
     ReservationLedger,
     ReservationSpec,
+    ReservationTransition,
+    expire,
     reservation_views,
     reserve,
 )
@@ -109,6 +123,8 @@ type RequestKey = tuple[RiskBook, str]
 
 _COUNT = TypeAdapter(Count)
 _HASH = TypeAdapter(Sha256Hex)
+_EXPIRY_ATTEMPTS: Final = 8
+"""Engineering work bound on lost publication races, not a risk limit or a time."""
 
 
 class InvalidCommit(RiskStoreError):  # noqa: N818 - adopted repository contract name
@@ -223,6 +239,22 @@ class Stale:
     """The expected local snapshot changed; this call published no new unit."""
 
     current: AdmissionStamp
+
+
+@dataclass(frozen=True, slots=True)
+class LifecycleApplied:
+    """One published H1 transition, or an exact retry that published nothing.
+
+    The audit head never moves: lifecycle audit rows are Phase 5's (H5-08). A
+    retry has before == after. Faults are contradictory facts, kept as whole
+    commitments that block new increases; a caller never sends past one.
+    """
+
+    before: AdmissionStamp
+    after: AdmissionStamp
+    ledger: ReservationLedger
+    duplicate: bool
+    faults: tuple[ReservationConflict, ...]
 
 
 @dataclass(frozen=True, slots=True)
@@ -427,6 +459,42 @@ def _ledger(value: ReservationLedger) -> ReservationLedger:
         )
     except (ValueError, TypeError, AttributeError) as exc:
         raise InvalidCommit("invalid original H1 ledger") from exc
+
+
+def _fact(value: ReservationEvent) -> ReservationEvent:
+    if type(value) is not ReservationEvent:
+        raise InvalidCommit("exact reservation event required")
+    try:
+        # As in _ledger: check the original fields, H1's work bound included,
+        # before a fresh Fraction constructor could normalize a forged pair.
+        ReservationEvent(
+            value.kind, value.event_id, value.binding, value.units, value.evidence_sha256
+        )
+        return _event(value)
+    except (ValueError, TypeError, AttributeError) as exc:
+        raise InvalidCommit("invalid original lifecycle event") from exc
+
+
+def _lifecycle(value: LifecycleEvent) -> LifecycleEvent:
+    """Detach one exact supplied event; L0 checks its identity, time and kind."""
+    if type(value) is Dispatch:
+        return Dispatch(value.reservation_id, _fact(value.event))
+    if type(value) is Fill:
+        return Fill(value.reservation_id, _fact(value.event))
+    if type(value) is Unknown:
+        return Unknown(value.reservation_id, _fact(value.event))
+    if type(value) is Terminal:
+        return Terminal(value.reservation_id, _fact(value.event))
+    if type(value) is Revoke:
+        return Revoke(value.reservation_id, value.now_utc_ns)
+    raise InvalidCommit("exact lifecycle event required")
+
+
+def _transition(ledger: ReservationLedger, event: LifecycleEvent) -> ReservationTransition:
+    try:
+        return lifecycle_transition(ledger, event)
+    except ValueError as exc:
+        raise InvalidCommit(f"lifecycle event refused: {exc}") from exc
 
 
 def _stamp(value: AdmissionStamp) -> AdmissionStamp:
@@ -709,6 +777,39 @@ def _reserve_for(
     if result != proposed:
         raise InvalidCommit("proposed ledger differs from the exact reserve-only transition")
     return _ledger(result)
+
+
+def _lifecycle_unit(
+    base: _Root, before: AdmissionStamp, transition: ReservationTransition
+) -> tuple[_Root, LifecycleApplied]:
+    """Prepare the candidate root and its detached answer before linearization.
+
+    Only this book's revision and ledger change. The audit head, records,
+    receipts, contexts, states, cash holds and virtual owner stay the same objects.
+    """
+    current = base.books[before.book]
+    after = AdmissionStamp(before.book, before.revision + 1, base.head)
+    applied = LifecycleApplied(
+        before,
+        after,
+        _ledger(transition.ledger),
+        duplicate=False,
+        faults=tuple(_conflict(fault) for fault in transition.faults),
+    )
+    books = dict(base.books)
+    books[before.book] = _Book(
+        after.revision, current.states, transition.ledger, current.cash_holds, current.virtual
+    )
+    candidate = _Root(
+        base.head,
+        MappingProxyType(books),
+        base.receipts,
+        base.contexts,
+        base.records,
+        base.clock,
+        base.market,
+    )
+    return candidate, applied
 
 
 def _check_context(
@@ -1429,6 +1530,71 @@ class MemoryRiskRepository:
             base.market,
         )
         return candidate, returned
+
+    def apply_lifecycle(
+        self, book: RiskBook, expected: AdmissionStamp, event: LifecycleEvent
+    ) -> LifecycleApplied | Stale:
+        """Apply one supplied lifecycle fact to the stored ledger by CAS, like commit.
+
+        The book revision moves by one; the audit head stays. An exact retry is
+        answered before the stale check and publishes nothing. Dispatch sends
+        nothing and reads no clock, so its Phase 5 caller expires or rechecks
+        first under the same stamp. A refused or malformed event raises InvalidCommit.
+        """
+        if type(book) is not RiskBook:
+            raise InvalidCommit("exact RiskBook required")
+        stamp = _stamp(expected)
+        if stamp.book is not book:
+            raise InvalidCommit("stamp belongs to another book")
+        copied = _lifecycle(event)
+        base = self._capture_root()
+        before = self._current(base, book)
+        stored = base.books[book].ledger
+        transition = _transition(stored, copied)
+        if transition.duplicate:
+            return LifecycleApplied(
+                before,
+                before,
+                _ledger(stored),
+                duplicate=True,
+                faults=tuple(_conflict(fault) for fault in transition.faults),
+            )
+        if stamp != before:
+            return Stale(before)
+        candidate, applied = _lifecycle_unit(base, before, transition)
+        with self._publication:
+            latest = self._root
+            published = latest is base
+            if published:
+                self._root = candidate
+        return applied if published else Stale(self._current(latest, book))
+
+    def expire_due(self, book: RiskBook, now_utc_ns: int) -> LifecycleApplied | None:
+        """Tombstone each never-dispatched approval at or past its TTL; None: none due.
+
+        now_utc_ns is the owned exchange-corrected time of the caller; no clock is
+        read here. DISPATCHED and UNKNOWN reservations never expire. A lost race
+        is recomputed on the latest root, at most _EXPIRY_ATTEMPTS times.
+        """
+        if type(book) is not RiskBook:
+            raise InvalidCommit("exact RiskBook required")
+        for _attempt in range(_EXPIRY_ATTEMPTS):
+            base = self._capture_root()
+            before = self._current(base, book)
+            try:
+                transition = expire(base.books[book].ledger, now_utc_ns)
+            except ValueError as exc:
+                raise InvalidCommit(f"expiry refused: {exc}") from exc
+            if not transition.changed:
+                return None
+            candidate, applied = _lifecycle_unit(base, before, transition)
+            with self._publication:
+                swapped = self._root is base
+                if swapped:
+                    self._root = candidate
+            if swapped:
+                return applied
+        raise InvalidCommit("expiry lost every bounded publication race; nothing published")
 
 
 class OwnedClockController:

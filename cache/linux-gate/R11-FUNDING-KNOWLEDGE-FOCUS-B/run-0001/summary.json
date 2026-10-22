@@ -1,0 +1,52 @@
+{
+ "label": "R11-FUNDING-KNOWLEDGE-FOCUS-B",
+ "head": "a3cf3b65068f86a8d352a6d879b891689037ac68",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "failed: tests/unit/binance_read/test_scope_law.py::test_the_package_imports_nothing_outside_its_allow_list[client.py]"
+ ],
+ "started_utc": "2026-10-22T06:49:00.474993+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 192044,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 7.5,
+   "tail": "{\"files\": 983, \"directories\": 114, \"skipped\": 0}",
+   "files": 983,
+   "directories": 114,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.5,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 121.0,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 1,
+     "passed": 3368
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/binance_read/test_scope_law.py::test_the_package_imports_nothing_outside_its_allow_list[client.py]",
+      "kind": "failed",
+      "fingerprint": "c6112fc080ba5aa10c33ecfd5d2936fe1e7fbedd9d6fb75e7b607b2c1f57fd8c",
+      "lines": [
+       "E   AssertionError: assert {'typing', 'hashlib', 'dataclasses', 'trader', 'trader_domain', 'collections'} <= frozenset({'types', 'typing', 'enum', 'pydantic', 'dataclasses', 'collections', 'trader', 'decimal', 're', 'trader_domain', 'pathlib', 'json'})"
+      ]
+     }
+    ],
+    "skips": {}
+   }
+  }
+ }
+}

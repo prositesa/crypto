@@ -1,0 +1,133 @@
+"""Four immutable ARM cohorts only; explicit root release + later actual guard required."""
+import argparse
+import base64
+import hashlib
+import json
+import re
+import shutil
+import subprocess
+import time
+import uuid
+from pathlib import Path
+
+HERE=Path(__file__).resolve().parent
+ROOT=HERE.parents[3]
+assert ROOT.name=="CRYPTO"
+sha=lambda p:hashlib.sha256(p.read_bytes()).hexdigest()
+read=lambda p:json.loads(p.read_bytes())
+pins=lambda b:{p.relative_to(b).as_posix():sha(p) for p in sorted(b.rglob("*")) if p.is_file()}
+def write(p,value):
+ assert not p.exists(),p
+ p.write_bytes((json.dumps(value,indent=2)+"\n").encode())
+def git(*args):
+ return subprocess.check_output(["git","-c","core.fsmonitor=false",*args],cwd=ROOT)
+
+def check_actual_guard(guard):
+ """Protect current shared actual state without copying it into old tested981."""
+ assert guard["schema"]=="duration-arm-split.actual-guard.v1"
+ assert Path(guard["workspace"]).resolve()==ROOT
+ assert git("branch","--show-current").decode().strip()==guard["branch"]=="main"
+ assert git("rev-parse","HEAD").decode().strip()==guard["head"]
+ assert git("rev-parse","origin/main").decode().strip()==guard["origin_main"]==guard["head"]
+ assert git("status","--porcelain").decode()==guard["git_status_porcelain"]
+ discovered=set(git("ls-files","--cached","--others","--exclude-standard","-z").decode().split("\0"))- {""}
+ assert ".claude/settings.json" in discovered
+ discovered.remove(".claude/settings.json")
+ assert discovered==set(guard["actual_source_pins"])
+ assert len(discovered)==guard["actual_filtered_file_count"]
+ for rel,h in guard["actual_source_pins"].items():
+  path=(ROOT/rel).resolve()
+  assert path.is_relative_to(ROOT) and ".claude" not in path.parts and not path.name.lower().startswith(".env")
+  assert sha(path)==h
+ assert git("ls-files","-s","--",".claude/settings.json").decode()==guard["excluded_tracked_Claude_config_git_metadata"]
+ known_memory={"C:/Users/NSDAA/.claude/projects/C--Users-NSDAA-CRYPTO/memory/MEMORY.md","C:/Users/NSDAA/.claude/projects/C--Users-NSDAA-CRYPTO/memory/project_ai-trader-desktop.md"}
+ assert {Path(p).as_posix() for p in guard["shared_memory_pins"]}==known_memory
+ assert all(sha(Path(p))==h for p,h in guard["shared_memory_pins"].items())
+
+args_parser=argparse.ArgumentParser()
+args_parser.add_argument("--execute",action="store_true",required=True)
+args_parser.add_argument("--root-release",type=Path,required=True)
+args=args_parser.parse_args()
+release=read(args.root_release)
+assert release["status"]=="ROOT_RELEASE_DURATION_ARM_SPLIT47_FOUR_COHORTS"
+for key,rel in {
+ "host_runner_sha256":"arm_split_host_r11_v1.py","inner_runner_sha256":"arm_split_inner_r11_v1.py",
+ "plan_sha256":"arm-split-plan-r11-v1.json","runtime_source981_pins_sha256":"runtime-source981-pins.json",
+ "source_static_packet_sha256":"packet.json","root_source_static_review_sha256":"source-static-completed-root-review-v1.json",
+ "independent_source_static_review_sha256":"source-static-completed-independent-peer-r11-v1.json",
+ "independent_RED_peer_sha256":"runtime-stopped-RED-independent-peer-r11-v2.json",
+ "independent_RED_manifest_sha256":"runtime-stopped-RED-manifest-independent-addendum-r11-v1.json",
+}.items():assert release[key]==sha(HERE/rel)
+actual_guard_path=Path(release["actual_guard_path"]).resolve()
+assert actual_guard_path.is_relative_to(HERE) and sha(actual_guard_path)==release["actual_guard_sha256"]
+actual_guard=read(actual_guard_path)
+check_actual_guard(actual_guard)
+plan=read(HERE/"arm-split-plan-r11-v1.json")
+expected=read(HERE/"runtime-source981-pins.json")
+assert len(expected)==981 and pins(HERE/"runtime-source")==expected
+assert all(sha(HERE/"candidate"/p)==sha(HERE/"frozen-candidate6"/p)==h for p,h in plan["candidate6_pins"].items())
+cohorts=plan["cohorts"]
+assert [(g["leg"],g["cohort"],g["expected_cases"]) for g in cohorts]==[("A","NEW43",43),("A","GLOBAL4",4),("B","NEW43",43),("B","GLOBAL4",4)]
+assert all(g["architecture"]=="arm64" and g["hard_timeout_seconds"]==300 for g in cohorts)
+outbase=HERE/"arm-split-runtime"/("epoch-"+str(time.time_ns()))
+outbase.mkdir(parents=True)
+control=outbase/"control";control.mkdir()
+for source,dest in (("arm_split_inner_r11_v1.py","run_inner.py"),("arm-split-plan-r11-v1.json","runtime-plan.json"),("runtime-source981-pins.json","runtime-source981-pins.json")):
+ shutil.copyfile(HERE/source,control/dest)
+shutil.copyfile(Path(__file__),outbase/"host_runner.py")
+write(outbase/"start.json",{"root_release_path":str(args.root_release),"root_release_sha256":sha(args.root_release),"actual_guard_path":str(actual_guard_path),"actual_guard_sha256":sha(actual_guard_path),"old_private_source981_pins_sha256":sha(HERE/"runtime-source981-pins.json"),"status":"FOUR_FRESH_ARM_COHORTS_SEQUENTIAL_MAXONE_NO_AMD_RERUN_NO_PARTIAL_CREDIT","cohorts":cohorts})
+print(json.dumps({"event":"START","directory":str(outbase)}),flush=True)
+rows=[]
+for group in cohorts:
+ check_actual_guard(actual_guard)
+ assert pins(HERE/"runtime-source")==expected
+ leg,cohort=group["leg"],group["cohort"]
+ out=outbase/("arm64-"+leg+"-"+cohort);out.mkdir()
+ image=plan["images"]["arm64"]
+ command=["docker","run","--rm","--pull=never","--name","duration-arm-split-"+uuid.uuid4().hex[:12],
+  "--label","codex.task=duration-arm-split-cache47","--platform","linux/arm64","--network","none","--read-only","--user","1000:1000","--memory","512m",
+  "--cap-drop","ALL","--security-opt","no-new-privileges","--tmpfs","/tmp:rw,exec,mode=1777,size=536870912",
+  "--mount","type=bind,source="+str(HERE/"runtime-source")+",target=/prototype,readonly",
+  "--mount","type=bind,source="+str(control)+",target=/control,readonly","--workdir","/prototype",
+  "--env","HYPOTHESIS_PROFILE=gate","--env","LC_ALL="+("C" if leg=="A" else "C.UTF-8"),"--env","PYTHONUTF8="+("0" if leg=="A" else "1")]
+ if leg=="B":command.extend(["--env","LANG=C.UTF-8","--env","TZ=UTC"])
+ command.extend(["--entrypoint","/opt/venv/bin/python",image,"-I","-B","-X","utf8="+("0" if leg=="A" else "1"),"/control/run_inner.py",leg,"arm64",cohort])
+ write(out/"start.json",{"command":command,"image":image,"cohort":group,"actual_guard_sha256":sha(actual_guard_path),"private_source981_pins_sha256":sha(HERE/"runtime-source981-pins.json")})
+ started=time.monotonic()
+ try:
+  done=subprocess.run(command,capture_output=True,timeout=300,check=False)
+  stdout,stderr,code=done.stdout,done.stderr,done.returncode
+ except subprocess.TimeoutExpired as error:
+  stdout,stderr,code=error.stdout or b"",error.stderr or b"",124
+  name=command[command.index("--name")+1]
+  killed=subprocess.run(["docker","kill",name],capture_output=True,check=False)
+  (out/"timeout-kill-stdout.txt").write_bytes(killed.stdout);(out/"timeout-kill-stderr.txt").write_bytes(killed.stderr)
+ (out/"stdout.txt").write_bytes(stdout);(out/"stderr.txt").write_bytes(stderr)
+ values=[line.split(b" ",1)[1] for line in stdout.splitlines() if line.startswith(b"DURATION_ARM_COHORT_RESULT ")]
+ proof=json.loads(values[0]) if len(values)==1 else None
+ if proof is not None:
+  (out/"report.xml").write_bytes(base64.b64decode(proof.pop("junit_raw_base64"),validate=True))
+  assert sha(out/"report.xml")==proof["junit_raw_sha256"]
+  write(out/"proof.json",proof)
+ vv=[m.group(1).decode("utf-8") for m in re.finditer(rb"^(tests/[^\r\n]+?::[^\r\n]+?) PASSED(?: \[\s*\d+%\])?\r?$",stdout,re.MULTILINE)]
+ source_exact=pins(HERE/"runtime-source")==expected
+ check_actual_guard(actual_guard)
+ green=(code==0 and proof is not None and proof["all_selected_passed_no_skips_errors"] and proof["cohort"]==cohort and proof["leg"]==leg and vv==proof["collected_unique_nodeids"] and set(vv)==set(group["expected_nodeids"]) and len(vv)==len(set(vv))==group["expected_cases"] and source_exact)
+ receipt={"status":"GREEN_SELECTED_COHORT_ONLY" if green else "RED_STOP_REMAINING_COHORTS","architecture":"arm64","leg":leg,"cohort":cohort,"command":command,"image":image,"exit":code,"seconds":round(time.monotonic()-started,3),"proof":proof,"private_source981_before_after_exact":source_exact,"actual_guard_before_after_exact":True,"actual_guard_sha256":sha(actual_guard_path),"private_source981_pins_sha256":sha(HERE/"runtime-source981-pins.json"),"successful_unique_vv_nodeids":vv,"stdout_sha256":sha(out/"stdout.txt"),"stderr_sha256":sha(out/"stderr.txt"),"old_AMD_or_ARM45_partial_credit_donated":False,"old37_or_unrelated_suites_run":False,"actual_source_or_memory_modified":False}
+ write(out/"receipt.json",receipt)
+ rows.append({"directory":out.name,"receipt_sha256":sha(out/"receipt.json"),"status":receipt["status"],"exit":code,"observed_unique_vv":len(vv)})
+ print(json.dumps({"event":"COHORT_TERMINAL",**rows[-1]}),flush=True)
+ if not green:break
+complete=len(rows)==4 and all(r["status"]=="GREEN_SELECTED_COHORT_ONLY" for r in rows)
+unions={}
+if complete:
+ for leg in ("A","B"):
+  one=read(outbase/("arm64-"+leg+"-NEW43")/"proof.json")["collected_unique_nodeids"]
+  two=read(outbase/("arm64-"+leg+"-GLOBAL4")/"proof.json")["collected_unique_nodeids"]
+  assert not(set(one)&set(two)) and set(one)|set(two)==set(plan["original47_expected_nodeids"])
+  unions[leg]={"new":len(one),"global":len(two),"disjoint_union":len(set(one)|set(two)),"same_original47_IDset":True}
+check_actual_guard(actual_guard)
+assert pins(HERE/"runtime-source")==expected
+write(outbase/"terminal.json",{"status":"ALL_FOUR_ARM_COHORTS_GREEN_DISJOINT_UNION47_PER_LEG" if complete else "RED_STOPPED","cohorts":rows,"unions":unions,"root_release_sha256":sha(args.root_release),"actual_guard_sha256":sha(actual_guard_path),"private_source981_pins_sha256":sha(HERE/"runtime-source981-pins.json"),"not_a_single47_run_or_four_new_47_legs":True,"AMD_rerun_or_old_ARM45_donation":False})
+print(json.dumps({"event":"TERMINAL","directory":str(outbase),"complete":complete,"terminal_sha256":sha(outbase/"terminal.json")}),flush=True)
+raise SystemExit(0 if complete else 1)

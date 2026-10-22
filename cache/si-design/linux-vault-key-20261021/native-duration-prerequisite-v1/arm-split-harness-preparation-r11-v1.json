@@ -1,0 +1,69 @@
+{
+  "status": "PREPARATION_ONLY_NOT_EXECUTED_OR_COLLECTED",
+  "original_inner_sha256": "f845ab8d580dce07ba094607f478b3f9f11bba6f85ddc412762d7a844be0f77b",
+  "new_inner_sha256": "db4c9c4a2f324a1fb7fabd945f19cc45420f068acd7c6da953b8667ba05d108c",
+  "new_host_sha256": "7a36838bcdb96f21973429bcf00f52724355b2650fceb757e20fbb8ac1242ab3",
+  "plan_sha256": "3c312a420c52e719cfa1c536d0c98e874b67bcbfff1ddea0ca20d74c7ec889f3",
+  "declared_inner_literal_replacements": [
+    [
+      "leg, architecture = sys.argv[1:]",
+      "leg, architecture, cohort = sys.argv[1:]"
+    ],
+    [
+      "assert leg in (\"A\", \"B\") and architecture in (\"amd64\", \"arm64\")",
+      "assert leg in (\"A\", \"B\") and architecture == \"arm64\" and cohort in (\"NEW43\", \"GLOBAL4\")"
+    ],
+    [
+      "plan = json.loads(Path(\"/control/runtime-plan.json\").read_bytes())",
+      "plan = json.loads(Path(\"/control/runtime-plan.json\").read_bytes())\ngroup = next(g for g in plan[\"cohorts\"] if g[\"leg\"] == leg and g[\"architecture\"] == architecture and g[\"cohort\"] == cohort)"
+    ],
+    [
+      "*plan[\"selectors\"]",
+      "*group[\"selectors\"]"
+    ],
+    [
+      "selected_families = set(plan[\"expected_families\"])",
+      "selected_families = set(group[\"expected_families\"])"
+    ],
+    [
+      "plan[\"static_case_forecast\"]",
+      "group[\"expected_cases\"]"
+    ],
+    [
+      "result = {\"leg\": leg, \"architecture\": architecture,",
+      "result = {\"leg\": leg, \"architecture\": architecture, \"cohort\": cohort,"
+    ],
+    [
+      "print(\"DURATION_RUNTIME_RESULT \"",
+      "print(\"DURATION_ARM_COHORT_RESULT \""
+    ]
+  ],
+  "reverse_exact_original_text": true,
+  "all_original_source981_and_conftest_security_checks_unchanged_in_inner": true,
+  "separate_actual_fresh_guard_not_captured": true,
+  "actual_files_docs_HEAD_SAME2_read_or_changed_by_preparation": false,
+  "functional_runs_imports_or_collection": 0,
+  "source981_pins_sha256": "d24576138f7d85165e9d344aed57ab9717ae1b65d3eb9c60dcb47d0c7243a399",
+  "four_groups": [
+    {
+      "leg": "A",
+      "cohort": "NEW43",
+      "cases_forecast_only": 43
+    },
+    {
+      "leg": "A",
+      "cohort": "GLOBAL4",
+      "cases_forecast_only": 4
+    },
+    {
+      "leg": "B",
+      "cohort": "NEW43",
+      "cases_forecast_only": 43
+    },
+    {
+      "leg": "B",
+      "cohort": "GLOBAL4",
+      "cases_forecast_only": 4
+    }
+  ]
+}

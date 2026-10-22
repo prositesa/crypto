@@ -1,0 +1,58 @@
+--- runtime_inner_linux_01a16039.py
++++ arm_split_inner_r11_v1.py
+@@ -10,8 +10,8 @@
+ import sys
+ from pathlib import Path
+ 
+-leg, architecture = sys.argv[1:]
+-assert leg in ("A", "B") and architecture in ("amd64", "arm64")
++leg, architecture, cohort = sys.argv[1:]
++assert leg in ("A", "B") and architecture == "arm64" and cohort in ("NEW43", "GLOBAL4")
+ assert platform.python_version() == "3.14.8"
+ assert platform.machine() == {"amd64": "x86_64", "arm64": "aarch64"}[architecture]
+ assert os.getuid() == os.getgid() == 1000
+@@ -37,6 +37,7 @@
+ assert all("ro" in mount_by_path[path] for path in ("/", "/prototype", "/control"))
+ assert "rw" in mount_by_path["/tmp"]
+ plan = json.loads(Path("/control/runtime-plan.json").read_bytes())
++group = next(g for g in plan["cohorts"] if g["leg"] == leg and g["architecture"] == architecture and g["cohort"] == cohort)
+ pins = json.loads(Path("/control/runtime-source981-pins.json").read_bytes())
+ assert len(pins) == 981
+ 
+@@ -95,7 +96,7 @@
+ 
+ proof = Proof()
+ requested = ["--rootdir=/tmp/source", "-c", "/tmp/source/pyproject.toml", "-vv", "--tb=short",
+-             "--junitxml=/tmp/report.xml", *plan["selectors"]]
++             "--junitxml=/tmp/report.xml", *group["selectors"]]
+ requested_before = list(requested)
+ exit_code = int(pytest.main(requested, plugins=[proof]))
+ conftest = sys.modules.get("tests.conftest")
+@@ -113,9 +114,9 @@
+ assert {p.relative_to(snapshot).as_posix() for p in snapshot.rglob("*") if p.is_file()} == set(pins)
+ calls = [row for row in proof.reports if row["when"] == "call"]
+ families = {node.split("[", 1)[0] for node in proof.ids}
+-selected_families = set(plan["expected_families"])
++selected_families = set(group["expected_families"])
+ sound = (exit_code == 0 and not proof.collection_errors and not proof.deselected
+-         and len(proof.ids) == len(set(proof.ids)) == plan["static_case_forecast"]
++         and len(proof.ids) == len(set(proof.ids)) == group["expected_cases"]
+          and len(calls) == len(proof.ids) and families == selected_families
+          and len(proof.reports) == 3 * len(proof.ids)
+          and all(row["outcome"] == "passed" for row in proof.reports))
+@@ -127,7 +128,7 @@
+ report = Path("/tmp/report.xml").read_bytes()
+ generated = sorted(p.relative_to(root).as_posix() for p in root.rglob("*")
+                    if p.is_file() and p.relative_to(root).as_posix() not in pins)
+-result = {"leg": leg, "architecture": architecture, "python": sys.version,
++result = {"leg": leg, "architecture": architecture, "cohort": cohort, "python": sys.version,
+     "machine": platform.machine(), "uid": os.getuid(), "gid": os.getgid(),
+     "HOME": os.path.expanduser("~"), "LC_ALL": os.environ["LC_ALL"],
+     "LANG": os.environ.get("LANG"), "TZ": os.environ.get("TZ"),
+@@ -148,5 +149,5 @@
+     "old37_clock_cases_executed": False,
+     "junit_raw_base64": base64.b64encode(report).decode("ascii"),
+     "junit_raw_sha256": hashlib.sha256(report).hexdigest()}
+-print("DURATION_RUNTIME_RESULT " + json.dumps(result, sort_keys=True))
++print("DURATION_ARM_COHORT_RESULT " + json.dumps(result, sort_keys=True))
+ raise SystemExit(exit_code if exit_code else (0 if sound else 92))

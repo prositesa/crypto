@@ -5,13 +5,14 @@ modeled accounts. A cash refusal publishes nothing; it is not a v2-replayed
 rejection, durable restoration, fresh-source certificate or LIVE permission.
 """
 
+import re
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import fields, replace
 from decimal import Decimal
 from fractions import Fraction
 from threading import Event
 from types import MappingProxyType
-from typing import Any
+from typing import Any, Literal
 
 import pytest
 
@@ -31,7 +32,11 @@ from tests.unit.risk.test_memory_store import (
 )
 from tests.unit.risk.test_reservation_factory import _case as family_factory_case
 from trader.risk import memory_store
-from trader.risk.cash import OpeningCashRequirement, opening_cash_requirement_from_context
+from trader.risk.cash import (
+    OpeningCashRequirement,
+    opening_cash_requirement_from_context,
+    rederived_native_amount,
+)
 from trader.risk.memory_store import (
     CashBudgetRejected,
     Committed,
@@ -171,39 +176,125 @@ def test_former_both_nonzero_tiny_positive_is_honestly_now_cash_refused() -> Non
     _unchanged(repo, before, unit)
 
 
-@pytest.mark.parametrize("changed", ["fee_timestamp", "available", "release"])
-def test_favorable_or_timestamp_only_financial_change_never_reprices_prior_hold(
-    changed: str, monkeypatch: pytest.MonkeyPatch
+def _reread(
+    case: FamilyCase,
+    *,
+    btc: Decimal | None = None,
+    btc_fee: Decimal | None = None,
+    btc_last: Literal["kept", "missing", "stale"] = "kept",
+    available: Decimal | None = None,
+    stamp: Literal["fee", "account"] | None = None,
+) -> FamilyCase:
+    """The same second entry decided on its own later read: another epoch (D3, R11 F1).
+
+    Only the named sources of the held BTC row, the paying pool or one timestamp change.
+    """
+    raw = case[1]
+    markets = []
+    for original in raw.markets:
+        row = original
+        if row.symbol == "BTCUSDT":
+            mark = row.mark
+            assert mark is not None
+            if btc is not None:
+                mark = mark.model_copy(update={"mark_price": btc, "index_price": btc})
+                row = row.model_copy(update={"mark": mark, "last_price": btc})
+            if btc_last == "missing":
+                row = row.model_copy(update={"last_price": None, "last_price_as_of_utc_ns": None})
+            elif btc_last == "stale":
+                stale = raw.now_utc_ns - case[5].book_terms.max_price_age_ns - 1
+                row = row.model_copy(update={"last_price_as_of_utc_ns": stale})
+        markets.append(row)
+    fees = tuple(
+        row.model_copy(
+            update={
+                "taker_rate": row.taker_rate if btc_fee is None else btc_fee,
+                "as_of_utc_ns": row.as_of_utc_ns - (stamp == "fee"),
+            }
+        )
+        if row.symbol == "BTCUSDT"
+        else row
+        for row in raw.fees
+    )
+    account = raw.accounts[0]
+    pools = tuple(
+        pool.model_copy(
+            update={"available_balance": pool.available_balance if available is None else available}
+        )
+        for pool in account.pools
+    )
+    stamped = account.as_of_utc_ns - (stamp == "account")
+    inputs = raw.model_copy(
+        update={
+            "markets": tuple(markets),
+            "fees": fees,
+            "accounts": (account.model_copy(update={"pools": pools, "as_of_utc_ns": stamped}),),
+        }
+    )
+    return case[0], RiskInputs.model_validate(plain_object(inputs)).canonical_snapshot(), *case[2:]
+
+
+@pytest.mark.parametrize("changed", ["fee_timestamp", "account_timestamp", "available"])
+def test_a_later_read_rederives_the_retained_hold_and_binds_it_once(changed: str) -> None:
+    """R11 F1 replaces the one-epoch refusal: each read is its own financial epoch."""
+    repo, _, case = _fee_boundary_unit(D("1000.5"))
+    first = _first_receipt(repo, D("1000.5")).cash
+    assert first is not None
+    if changed == "available":
+        case = _reread(case, available=D("1001.5"))
+    else:
+        case = _reread(case, stamp="fee" if changed == "fee_timestamp" else "account")
+    unit = _unit(repo, case)
+    assert unit.answer.approval is not None
+    assert verify_approval(*case, unit.answer)
+    new = _cash(unit)
+    assert new.financial_projection != first.requirement.financial_projection
+    stored = _snapshot(repo).cash_holds
+    result = repo.commit(unit)
+    assert isinstance(result, Committed)
+    cash = result.receipt.cash
+    assert cash is not None
+    assert cash.available_native == (D("1001.5") if changed == "available" else D("1000.5"))
+    # Counted once, at its unchanged original amount; no other pool or hold is added.
+    assert cash.held_native == Fraction(first.requirement.native_amount) == Fraction(2001, 4)
+    assert cash.total_native == cash.held_native + Fraction(new.native_amount)
+    assert cash.prior_holds == stored
+    assert _snapshot(repo).cash_holds[:1] == stored
+
+
+def test_a_later_read_never_lowers_a_retained_hold() -> None:
+    """Cheaper at the later read (BTC fee 0: 500), the hold still charges its original 500.25."""
+    repo, _, case = _fee_boundary_unit(D("1000.5"))
+    first = _first_receipt(repo, D("1000.5")).cash
+    assert first is not None
+    case = _reread(case, btc_fee=D(0), available=D("1000.25"))
+    unit = _unit(repo, case)
+    assert unit.answer.approval is not None
+    assert unit.answer.approval.quantity == D(5)
+    assert verify_approval(*case, unit.answer)
+    new = _cash(unit)
+    lower = rederived_native_amount(first.requirement, new)
+    assert lower == D(500) < first.requirement.native_amount
+    # With the lower amount the entry would fit exactly; with the original it does not.
+    assert Fraction(lower) + Fraction(new.native_amount) == Fraction(D("1000.25"))
+    before = repo._root
+    result = repo.commit(unit)
+    assert isinstance(result, CashBudgetRejected)
+    assert result.reason is RiskCode.INSUFFICIENT_MARGIN
+    assert result.available_native == D("1000.25")
+    assert result.held_native == Fraction(2001, 4)
+    assert result.new_native == D("500.25")
+    _unchanged(repo, before, unit)
+
+
+def test_a_retained_hold_of_another_release_is_never_rederived(
+    monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     repo, _, case = _fee_boundary_unit(D("1000.5"))
-    if changed == "release":
-        # A supplied fixture release is valid v2 evidence but differs from the
-        # prior hold's epoch. No production policy/default is patched.
-        with monkeypatch.context() as patch:
-            patch.setattr(fixtures, "RELEASE", "e" * 64)
-            unit = _unit(repo, case)
-    else:
-        raw = case[1]
-        if changed == "fee_timestamp":
-            fee = raw.fees[0]
-            inputs = raw.model_copy(
-                update={
-                    "fees": (
-                        fee.model_copy(update={"as_of_utc_ns": fee.as_of_utc_ns - 1}),
-                        *raw.fees[1:],
-                    )
-                }
-            )
-        else:
-            account = raw.accounts[0]
-            pools = tuple(
-                pool.model_copy(update={"available_balance": D("1001.5")}) for pool in account.pools
-            )
-            inputs = raw.model_copy(
-                update={"accounts": (account.model_copy(update={"pools": pools}),)}
-            )
-        inputs = RiskInputs.model_validate(plain_object(inputs)).canonical_snapshot()
-        case = case[0], inputs, *case[2:]
+    # A supplied fixture release is valid v2 evidence but differs from the prior
+    # hold's release. No production policy/default is patched.
+    with monkeypatch.context() as patch:
+        patch.setattr(fixtures, "RELEASE", "e" * 64)
         unit = _unit(repo, case)
     assert unit.answer.approval is not None
     assert verify_approval(*case, unit.answer)
@@ -211,6 +302,80 @@ def test_favorable_or_timestamp_only_financial_change_never_reprices_prior_hold(
     result = repo.commit(unit)
     assert isinstance(result, CashBudgetRejected)
     assert result.reason == "SOURCE_CHANGED"
+    assert result.detail == (
+        "retained hold cannot be re-derived at this epoch: "
+        "a hold of another release cannot be re-derived"
+    )
+    assert result.held_native is None
+    _unchanged(repo, before, unit)
+
+
+@pytest.mark.parametrize(
+    ("available", "binds"), [("1005.5", True), ("1005.49999999", False), ("1000.5", False)]
+)
+def test_a_hold_rederived_higher_at_a_later_read_is_charged_at_the_exact_boundary(
+    available: str, *, binds: bool
+) -> None:
+    """The mark fell below the held long's price (99 < 100): its cash rises to 505.25.
+
+    On ONE read, 1000.5 holds both entries exactly (500.25 + 500.25). On the later
+    read the re-derived hold alone refuses the same new entry.
+    """
+    repo, _, case = _fee_boundary_unit(D("1000.5"))
+    first = _first_receipt(repo, D("1000.5")).cash
+    assert first is not None
+    case = _reread(case, btc=D(99), available=D(available))
+    unit = _unit(repo, case)
+    assert unit.answer.approval is not None
+    assert unit.answer.approval.quantity == D(5)
+    assert verify_approval(*case, unit.answer)
+    new = _cash(unit)
+    assert new.native_amount == D("500.25")
+    assert rederived_native_amount(first.requirement, new) == D("505.25")
+    stored = _snapshot(repo).cash_holds
+    before = repo._root
+    result = repo.commit(unit)
+    if binds:
+        assert isinstance(result, Committed)
+        cash = result.receipt.cash
+        assert cash is not None
+        assert cash.held_native == Fraction(2021, 4)
+        assert cash.total_native == Fraction(D(available)) == Fraction(2011, 2)
+        assert cash.prior_holds == (replace(stored[0], native_amount=D("505.25")),)
+        # The stored hold itself is never rewritten by a later read.
+        assert _snapshot(repo).cash_holds[:1] == stored
+        assert stored[0].native_amount == D("500.25")
+        return
+    assert isinstance(result, CashBudgetRejected)
+    assert result.reason is RiskCode.INSUFFICIENT_MARGIN
+    assert result.held_native == Fraction(2021, 4)
+    assert result.new_native == D("500.25")
+    assert result.held_native + Fraction(D("500.25")) > Fraction(D(available))
+    if available == "1000.5":
+        assert Fraction(first.requirement.native_amount) + Fraction(D("500.25")) == Fraction(
+            D(available)
+        )
+    _unchanged(repo, before, unit)
+
+
+@pytest.mark.parametrize("last", ["missing", "stale"])
+def test_a_held_symbol_without_its_rederivation_source_keeps_the_entry_refused(
+    last: Literal["missing", "stale"],
+) -> None:
+    """L0 needs no last price of a held symbol; re-deriving its cash does (fail-closed)."""
+    repo, _, case = _fee_boundary_unit(D("1000.5"))
+    case = _reread(case, btc_last=last)
+    unit = _unit(repo, case)
+    assert unit.answer.approval is not None
+    assert verify_approval(*case, unit.answer)
+    before = repo._root
+    result = repo.commit(unit)
+    assert isinstance(result, CashBudgetRejected)
+    assert result.reason == "SOURCE_CHANGED"
+    assert result.detail.startswith("retained hold cannot be re-derived at this epoch: ")
+    assert re.search(r"last price (for|of) USD_M:BTCUSDT", result.detail) is not None
+    assert result.held_native is None
+    assert result.new_native == D("500.25")
     _unchanged(repo, before, unit)
 
 
@@ -312,16 +477,11 @@ def test_prepared_cash_refusal_loses_to_same_original_concurrent_commit(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     repo, success, case = _fee_boundary_unit(D("1000.5"))
-    raw = case[1]
-    fee = raw.fees[0]
-    changed = raw.model_copy(
-        update={
-            "fees": (fee.model_copy(update={"as_of_utc_ns": fee.as_of_utc_ns - 1}), *raw.fees[1:])
-        }
-    ).canonical_snapshot()
-    refusal = _unit(repo, (case[0], changed, *case[2:]))
+    # The same intent decided on a later, poorer read: a cash refusal (R11 F1).
+    changed = _reread(case, available=D("1000.25"))
+    refusal = _unit(repo, changed)
     assert refusal.request == success.request
-    assert verify_approval(case[0], changed, *case[2:], refusal.answer)
+    assert verify_approval(*changed, refusal.answer)
     prepared, committed = Event(), Event()
     original = MemoryRiskRepository._prepare
 
@@ -483,21 +643,22 @@ def _mixed_pool_case(*, inverse: bool, identity: int) -> FamilyCase:
     return case[0], inputs, *case[2:5], replace(case[5], reservation_id=f"mixed-{identity}")
 
 
-@pytest.mark.parametrize("changed_other_pool_epoch", [False, True])
-def test_other_pool_is_not_charged_but_its_positive_epoch_is_still_required(
-    *, changed_other_pool_epoch: bool
+@pytest.mark.parametrize("other_pool_read", ["same", "timestamp", "last-missing"])
+def test_other_pool_is_not_charged_but_its_positive_hold_is_still_rederived(
+    other_pool_read: str,
 ) -> None:
     first = _mixed_pool_case(inverse=True, identity=1)
     repo = _repo(first)
     first_result = repo.commit(_unit(repo, first))
     assert isinstance(first_result, Committed)
-    assert first_result.receipt.cash is not None
-    assert first_result.receipt.cash.requirement.paying_pool.segment is ContractVenue.COIN_M
+    first_cash = first_result.receipt.cash
+    assert first_cash is not None
+    assert first_cash.requirement.paying_pool.segment is ContractVenue.COIN_M
     second = _mixed_pool_case(inverse=False, identity=2)
     raw = second[1]
-    if changed_other_pool_epoch:
+    if other_pool_read == "timestamp":
         # Only the OTHER pool's COIN-M fee timestamp changes, still fresh and
-        # independently acceptable to core. It must not escape epoch validation.
+        # independently acceptable to core: another epoch, so that hold is re-derived.
         rows = tuple(
             row.model_copy(update={"as_of_utc_ns": row.as_of_utc_ns - 1})
             if row.venue is ContractVenue.COIN_M
@@ -505,6 +666,16 @@ def test_other_pool_is_not_charged_but_its_positive_epoch_is_still_required(
             for row in raw.fees
         )
         raw = raw.model_copy(update={"fees": rows})
+    elif other_pool_read == "last-missing":
+        # The OTHER pool's COIN-M row loses its last price: core needs none, but the
+        # hold there cannot be re-derived, so the entry stays refused (fail-closed).
+        markets = tuple(
+            row.model_copy(update={"last_price": None, "last_price_as_of_utc_ns": None})
+            if row.venue is ContractVenue.COIN_M
+            else row
+            for row in raw.markets
+        )
+        raw = raw.model_copy(update={"markets": markets})
     inputs = RiskInputs.model_validate(
         plain_object(
             raw.model_copy(
@@ -520,20 +691,26 @@ def test_other_pool_is_not_charged_but_its_positive_epoch_is_still_required(
     assert verify_approval(*case, unit.answer)
     before = repo._root
     result = repo.commit(unit)
-    if changed_other_pool_epoch:
+    if other_pool_read == "last-missing":
         assert isinstance(result, CashBudgetRejected)
         assert result.reason == "SOURCE_CHANGED"
+        assert result.detail.startswith("retained hold cannot be re-derived at this epoch: ")
+        assert "COIN_M:" in result.detail
         _unchanged(repo, before, unit)
-    else:
-        assert isinstance(result, Committed)
-        cash = result.receipt.cash
-        assert cash is not None
-        assert cash.requirement.paying_pool.segment is ContractVenue.USD_M
-        assert cash.held_native == 0  # BTC liability is never added to native USDT.
-        assert cash.total_native == Fraction(cash.requirement.native_amount)
-        assert cash.available_native == D(9000)
-        assert len(cash.prior_holds) == 1
-        assert cash.prior_holds[0].paying_pool.asset == "BTC"
+        return
+    assert isinstance(result, Committed)
+    cash = result.receipt.cash
+    assert cash is not None
+    assert (
+        cash.requirement.financial_projection == first_cash.requirement.financial_projection
+    ) is (other_pool_read == "same")
+    assert cash.requirement.paying_pool.segment is ContractVenue.USD_M
+    assert cash.held_native == 0  # BTC liability is never added to native USDT.
+    assert cash.total_native == Fraction(cash.requirement.native_amount)
+    assert cash.available_native == D(9000)
+    assert len(cash.prior_holds) == 1
+    assert cash.prior_holds[0].paying_pool.asset == "BTC"
+    assert cash.prior_holds[0].native_amount == first_cash.requirement.native_amount
 
 
 @pytest.mark.parametrize("phase", ["partial", "terminal", "unknown", "conflict", "zero"])

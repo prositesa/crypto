@@ -133,6 +133,13 @@ commit. History stays in git; this file says only what is true now.
 
 ## Now (2026-10-22; Claude 85437152 continues the SAME R11 claim; earlier context preserved below)
 
+- 2026-10-23 ~01:30 local, Claude 85437152: the user asked twice (app "Create PR") for a pull request
+  of this session's work. gh is not installed and no browser here is signed in to GitHub, so no PR
+  could be opened; batch 1 is already on main (GREEN). FROM NOW ON new work stays on branch
+  claude/project-status-remaining-dd262f (pushed) and main is NOT fast-forwarded past this commit
+  until the user opens/merges the PR (link: https://github.com/prositesa/crypto/pull/new/claude/project-status-remaining-dd262f).
+  A successor continues on that branch. Batch 2 (wf_f90d2246-09a) is still running, uncommitted.
+
 - 2026-10-22 ~22:50 local, Claude 85437152: gate P4-R11-B1 run-0001 GREEN on 01bfee03 (R11 batch 1):
   ledger-exact (16 pytest, 4 mypy, 2 skip entries); each leg 25,246 passed (+534 over 24,712),
   5 failed, 3 collect, 115 skipped (the known debts); tools: only the 6 known mypy errors; image

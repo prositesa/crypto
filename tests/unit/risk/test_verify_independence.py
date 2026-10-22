@@ -4,6 +4,9 @@ import ast
 from dataclasses import replace
 from decimal import Decimal
 from hashlib import sha256
+from typing import Any, Final
+
+import pytest
 
 from tests.conftest import PROJECT_ROOT
 from tests.safebox import samples
@@ -21,6 +24,8 @@ from tests.unit.risk.input_support import (
 )
 from tests.unit.risk.state_support import state
 from tests.unit.risk.support import (
+    ARMING_ID,
+    DECISION_ID,
     TRADE_ID,
     make_approval,
     make_intent,
@@ -53,6 +58,7 @@ from trader_domain.risk_ceilings import (
     PaperVenueAccount,
     paper_guard_snapshot,
 )
+from trader_domain.risk_codes import RiskCode
 from trader_domain.risk_evaluate import (
     DerivedInputs,
     EvaluationPolicy,
@@ -76,7 +82,15 @@ from trader_domain.risk_inputs import (
     VenueActivationFacts,
     VenueStateName,
 )
-from trader_domain.risk_intent import IntentAction, LiveStage, RiskBook, TradeIntent
+from trader_domain.risk_intent import AuthorityKind as IntentAuthorityKind
+from trader_domain.risk_intent import (
+    IntentAction,
+    IntentEffect,
+    IntentOrigin,
+    LiveStage,
+    RiskBook,
+    TradeIntent,
+)
 from trader_domain.risk_limits import RiskLimitSet
 from trader_domain.risk_ports import GateAnswer
 from trader_domain.risk_state import RiskState
@@ -88,12 +102,64 @@ from trader_domain.risk_stats import (
     VolEstimate,
     VolQuality,
 )
-from trader_domain.risk_verdict import ApprovalProvenance, ApprovedProtectionIntent
+from trader_domain.risk_verdict import (
+    ApprovalProvenance,
+    ApprovedProtectionIntent,
+    VerdictDecision,
+)
 from trader_domain.risk_verify import verify_approval
 from trader_domain.venues import VenueId
 from trader_safebox import wire
 
 D = Decimal
+
+
+def _virtual_guard(
+    book: RiskBook,
+    ceiling: CeilingView,
+    registered: dict[str, RegisteredAuthority] | None = None,
+) -> tuple[GuardFacts, GuardOrigin]:
+    """The flat 10,000 USDT virtual account of ``book`` and its guard snapshot."""
+    return paper_guard_snapshot(
+        PaperAccount(
+            book=book,
+            registered_authorities=registered or {},
+            venues=(
+                PaperVenueAccount(
+                    venue=VenueId.BINANCE,
+                    pools=(
+                        PaperPool(
+                            pool_id="USDT",
+                            wallet_balance=D(10000),
+                            margin_balance=D(10000),
+                            usd_price=D(1),
+                        ),
+                    ),
+                    positions=(),
+                    pending_entries=(),
+                    day_start_equity_usd=D(10000),
+                    hwm_nav=D(1),
+                    nav_units=D(10000),
+                    reference_capital_usd=D(10000),
+                    fast_realized_pnl_usd=D(0),
+                ),
+            ),
+            as_of_ns=NOW_UTC_NS,
+            facts_seq=1,
+        ),
+        ceiling,
+        PaperSteps(
+            venues={
+                VenueId.BINANCE: VenueSteps(
+                    risk_per_trade=D(".005"), daily_loss=D(".1"), drawdown=D(".15"), last_up_ns=None
+                )
+            },
+            fast=GlobalSteps(fast=D(".02"), last_up_ns=None),
+        ),
+        None,
+        canary_source=CanarySource.UNAVAILABLE,
+        canary_other_venues=None,
+    )
 
 
 def _case() -> tuple[
@@ -166,45 +232,7 @@ def _case() -> tuple[
         },
     )
     ceiling = decode(CeilingView, wire.encode(samples.ceiling_view()))
-    snapshot, origin = paper_guard_snapshot(
-        PaperAccount(
-            book=RiskBook.PAPER,
-            venues=(
-                PaperVenueAccount(
-                    venue=VenueId.BINANCE,
-                    pools=(
-                        PaperPool(
-                            pool_id="USDT",
-                            wallet_balance=D(10000),
-                            margin_balance=D(10000),
-                            usd_price=D(1),
-                        ),
-                    ),
-                    positions=(),
-                    pending_entries=(),
-                    day_start_equity_usd=D(10000),
-                    hwm_nav=D(1),
-                    nav_units=D(10000),
-                    reference_capital_usd=D(10000),
-                    fast_realized_pnl_usd=D(0),
-                ),
-            ),
-            as_of_ns=NOW_UTC_NS,
-            facts_seq=1,
-        ),
-        ceiling,
-        PaperSteps(
-            venues={
-                VenueId.BINANCE: VenueSteps(
-                    risk_per_trade=D(".005"), daily_loss=D(".1"), drawdown=D(".15"), last_up_ns=None
-                )
-            },
-            fast=GlobalSteps(fast=D(".02"), last_up_ns=None),
-        ),
-        None,
-        canary_source=CanarySource.UNAVAILABLE,
-        canary_other_venues=None,
-    )
+    snapshot, origin = _virtual_guard(RiskBook.PAPER, ceiling)
     bound_hash = canonical_sha256(inputs.brackets[0].model_dump())
     policy = EvaluationPolicy(
         method=method,
@@ -1220,4 +1248,258 @@ def test_missing_provenance_and_wrong_snapshot_fail_even_with_valid_seals() -> N
         derived,
         policy,
         GateAnswer(verdict=answer.verdict, approval=changed),
+    )
+
+
+# --- hand-off H-5: the lab's assumed arming (chunk-B residual, decision D5) ----------------------
+
+_LAB = IntentAuthorityKind.LAB_ASSUMED_ARMED
+_LAB_BOOKS = (RiskBook.BACKTEST, RiskBook.SIMULATION)
+_Case = tuple[TradeIntent, RiskInputs, RiskLimitSet, RiskState, DerivedInputs, EvaluationPolicy]
+
+
+def _authorised(book: RiskBook, kind: IntentAuthorityKind) -> _Case:
+    """The flat case on the virtual ``book``: an AI entry under ``kind``, its authority registered.
+
+    The guard's registry speaks its own kinds (guard_wire.AuthorityKind: PLAN, ARMING, TWO_LEG,
+    DRILL). The lab's assumed arming is registered as the ARMING it stands for, the closest kind
+    any registry can hold today.
+    """
+    _, inputs, limits, _, derived, policy, _ = _case()
+    assert policy.ceiling is not None
+    planned = kind is IntentAuthorityKind.PLAN
+    ref = DECISION_ID if planned else ARMING_ID
+    intent = make_intent(
+        book=book.value,
+        authority_ref=ref,
+        authority_kind=kind.value,
+        sizing={"basis": "RISK_FRACTION", "value": "0.00015"},
+    )
+    assert intent.authority_valid_until_utc_ns is not None
+    registered = RegisteredAuthority(
+        kind=AuthorityKind.PLAN if planned else AuthorityKind.ARMING,
+        symbols=(intent.reference_symbol,),
+        families=(),
+        excluded_symbols=(),
+        exclude_venues=(),
+        sides=(AuthoritySide.LONG,),
+        size_factor=D(1),
+        valid_until_utc_ns=intent.authority_valid_until_utc_ns,
+    )
+    snapshot, origin = _virtual_guard(book, policy.ceiling, {ref: registered})
+    policy = replace(policy, guard=snapshot, guard_origin=origin)
+    inputs = inputs.model_copy(update={"book": book})
+    current = state(book=book, equity=D(10_000), now_ns=NOW_UTC_NS)
+    return intent, inputs, limits, current, derived, policy
+
+
+def _on_live(case: _Case) -> _Case:
+    """The same entry on a consented LIVE book over quiet safe-box facts, its registry kept."""
+    intent, inputs, limits, _, derived, policy = case
+    ceiling = policy.ceiling
+    assert policy.guard is not None
+    assert ceiling is not None
+    assert policy.guard_leverage is not None
+    table = inputs.brackets[0].model_copy(
+        update={"source": BracketSource.SIGNED_READ, "as_of_utc_ns": NOW_UTC_NS}
+    )
+    facts = replace(
+        decode(VenueGuardFacts, wire.encode(samples.venue_guard_facts(quiet=True))),
+        equity_guard_usd=D(10000),
+        day_start_equity_usd=D(10000),
+        hwm_nav=D(1),
+        nav_units=D(10000),
+        headroom_daily_usd=D(1000),
+        headroom_drawdown_usd=D(1500),
+        headroom_fast_usd=D(200),
+        funding_reserve_usd=D(0),
+        permission_read_at_ns=NOW_UTC_NS,
+    )
+    snapshot = replace(
+        decode(GuardFacts, wire.encode(samples.guard_facts())),
+        venues={VenueId.BINANCE: facts},
+        headroom_total_usd=D(4000),
+        headroom_fast_total_usd=D(200),
+        open_count=0,
+        human_resumes=(),
+        registered_authorities=dict(policy.guard.registered_authorities),
+        gap_exposure_usd=D(0),
+        headroom_gap_usd=D(4000),
+        release_suspect=None,
+        ceiling_set_sha256=ceiling.sha256,
+        consent_id=LVA_ID,
+        facts_seq=policy.guard.facts_seq,
+        as_of_ns=NOW_UTC_NS,
+    )
+    policy = replace(
+        policy,
+        guard=snapshot,
+        guard_origin=GuardOrigin(
+            book=RiskBook.LIVE,
+            source=GuardSource.SBOX_CLIENT,
+            virtual_account_hash=None,
+            canary_source=CanarySource.SBOX_LAST,
+            canary_other_venues=None,
+        ),
+        guard_leverage=policy.guard_leverage.model_copy(
+            update={"bracket_sha256": canonical_sha256(table.model_dump())}
+        ),
+    )
+    consent = LiveAuthorization(
+        confirmation_id=LVA_ID,
+        limit_set_hash=ceiling.sha256,
+        stage=LiveStage.FULL,
+        confirmed_utc_ns=NOW_UTC_NS,
+    )
+    operating = inputs.venue_operating[0].model_copy(update={"live_lock_passed": True})
+    inputs = inputs.model_copy(
+        update={
+            "book": RiskBook.LIVE,
+            "brackets": (table,),
+            "venue_operating": (operating,),
+            "live_authorization": consent,
+            "venue_authorizations": (make_vau(limit_set_hash=ceiling.sha256),),
+        }
+    )
+    current = state(book=RiskBook.LIVE, equity=D(10_000), now_ns=NOW_UTC_NS)
+    intent = intent.model_copy(update={"book": RiskBook.LIVE})
+    return intent, inputs, limits, current, derived, policy
+
+
+@pytest.mark.parametrize("book", [*_LAB_BOOKS, RiskBook.PAPER])
+def test_a_registered_brain_plan_approves_the_same_entry_on_every_virtual_book(
+    book: RiskBook,
+) -> None:
+    """The control of the cases below: under a plan of the brains the entry is approved."""
+    intent, inputs, limits, current, derived, policy = _authorised(book, IntentAuthorityKind.PLAN)
+    report = evaluate_gates(intent, inputs, limits, current, policy)
+    assert report.open, report.codes
+    answer = evaluate(intent, inputs, limits, current, derived, policy)
+    assert answer.approval is not None, answer.verdict.reason_codes
+    assert verify_approval(intent, inputs, limits, current, derived, policy, answer)
+
+
+@pytest.mark.parametrize("book", _LAB_BOOKS)
+def test_the_lab_assumed_arming_passes_the_entry_gate_on_backtest_and_simulation(
+    book: RiskBook,
+) -> None:
+    """Admissible on the lab's books; every check against the guard's registry still applies.
+
+    No registry kind is LAB_ASSUMED_ARMED yet (guard_wire.AuthorityKind is a separate enum and is
+    not changed here), so the registered ARMING does not match it and the entry case refuses with
+    the same code after open gates. Registering the lab's authorities belongs to its producer.
+    """
+    intent, inputs, limits, current, derived, policy = _authorised(book, _LAB)
+    report = evaluate_gates(intent, inputs, limits, current, policy)
+    assert report.open, report.codes
+    answer = evaluate(intent, inputs, limits, current, derived, policy)
+    assert answer.verdict.gates == report
+    assert answer.verdict.reason_codes == (RiskCode.NO_BRAIN_AUTHORITY,)
+    assert answer.approval is None
+
+
+@pytest.mark.parametrize("live", [False, True])
+def test_the_entry_gate_refuses_the_lab_assumed_arming_on_paper_and_live(*, live: bool) -> None:
+    """Hand-off H-5: on PAPER and LIVE nothing trades without the brains (amendment 3)."""
+    planned = _authorised(RiskBook.PAPER, IntentAuthorityKind.PLAN)
+    assumed = _authorised(RiskBook.PAPER, _LAB)
+    if live:
+        planned, assumed = _on_live(planned), _on_live(assumed)
+    intent, inputs, limits, current, _, policy = planned
+    assert evaluate_gates(intent, inputs, limits, current, policy).open
+    intent, inputs, limits, current, derived, policy = assumed
+    report = evaluate_gates(intent, inputs, limits, current, policy)
+    assert not report.open
+    assert report.codes == (RiskCode.NO_BRAIN_AUTHORITY,)
+    answer = evaluate(intent, inputs, limits, current, derived, policy)
+    assert answer.verdict.decision is VerdictDecision.REJECTED
+    assert answer.verdict.reason_codes == (RiskCode.NO_BRAIN_AUTHORITY,)
+    assert answer.verdict.gates == report
+    assert answer.approval is None
+    assert answer.protection_approval is None
+    # The user's own orders need no brain authority: the gate does not read their fields.
+    manual = intent.model_copy(update={"origin": IntentOrigin.MANUAL})
+    assert evaluate_gates(manual, inputs, limits, current, policy).open
+
+
+_REDUCTIONS: Final[dict[str, dict[str, Any]]] = {
+    "CLOSE": {"order_kind": "MARKET", "protection": None, "timeframe": None},
+    "REDUCE": {
+        "order_kind": "MARKET",
+        "reduce_fraction": "0.5",
+        "protection": None,
+        "timeframe": None,
+    },
+    "MOVE_PROTECTION": {
+        "order_kind": None,
+        "protection": {
+            "stop": {"trigger_price": "82100.00", "working_type": "MARK_PRICE"},
+            "take_profits": [],
+            "trailing": None,
+        },
+    },
+}
+
+
+@pytest.mark.parametrize("book", [RiskBook.PAPER, RiskBook.LIVE])
+@pytest.mark.parametrize("action", list(_REDUCTIONS))
+def test_a_reduction_under_the_lab_assumed_arming_is_never_blocked(
+    book: RiskBook, action: str
+) -> None:
+    """A close, a reduction and a tighter stop never wait for a brain (amendment 3, INV-20)."""
+    _, inputs, limits, current, derived, policy, _ = _management_case()
+    intent = make_intent(
+        book=book.value,
+        action=action,
+        trade_ref=TRADE_ID,
+        leg=1,
+        entry_price=None,
+        time_in_force=None,
+        sizing=None,
+        leverage_request=None,
+        margin_type_pref=None,
+        invalidation_price=None,
+        authority_ref=ARMING_ID,
+        authority_kind=_LAB.value,
+        **_REDUCTIONS[action],
+    )
+    assert evaluate_gates(intent, inputs, limits, current, policy).codes == ()
+    answer = evaluate(intent, inputs, limits, current, derived, policy)
+    assert answer.verdict.effect is IntentEffect.RISK_REDUCING
+    assert answer.verdict.decision is VerdictDecision.APPROVED
+    assert answer.verdict.reason_codes == ()
+
+
+def test_the_verifier_rereads_the_lab_books_without_the_engine_helper() -> None:
+    """Hand-off H-5 in the verifier: its own book set, read from the raw intent.
+
+    No registry kind can hold the lab's assumption yet (guard_wire.AuthorityKind), so a resealed
+    approval under it also fails the verifier's kind comparison and no answer isolates this check;
+    the check itself is pinned in the source instead: removing it, adding a book or inverting it
+    fails here. It must hold on its own once the lab registers its assumed armings.
+    """
+    source = PROJECT_ROOT / "src/trader_domain/risk_verify.py"
+    tree = ast.parse(source.read_text(encoding="utf-8"))
+    method = next(
+        node
+        for node in ast.walk(tree)
+        if isinstance(node, ast.FunctionDef) and node.name == "_authority"
+    )
+    checks = [
+        ast.unparse(node.args[0])
+        for node in ast.walk(method)
+        if isinstance(node, ast.Call)
+        and isinstance(node.func, ast.Name)
+        and node.func.id == "_require"
+        and "LAB_ASSUMED_ARMED" in ast.unparse(node)
+    ]
+    assert checks == [
+        (
+            "self.intent.authority_kind is not None and "
+            "(self.intent.authority_kind.value != 'LAB_ASSUMED_ARMED' "
+            "or self.intent.book in {RiskBook.BACKTEST, RiskBook.SIMULATION})"
+        )
+    ]
+    assert not any(
+        isinstance(node, ast.Name) and node.id == "authority_admissible" for node in ast.walk(tree)
     )

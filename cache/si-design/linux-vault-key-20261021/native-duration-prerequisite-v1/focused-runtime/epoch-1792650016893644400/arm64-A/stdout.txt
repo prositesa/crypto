@@ -1,0 +1,55 @@
+============================= test session starts ==============================
+platform linux -- Python 3.14.8, pytest-9.1.1, pluggy-1.6.0 -- /opt/venv/bin/python
+cachedir: .pytest_cache
+hypothesis profile 'gate' -> database=None, deadline=None, print_blob=True, max_examples=500, derandomize=True, suppress_health_check=(HealthCheck.too_slow,)
+rootdir: /tmp/source
+configfile: pyproject.toml
+plugins: cov-7.1.0, hypothesis-6.168.5, anyio-4.15.1
+collecting ... collected 47 items
+
+tests/safebox/test_duration.py::test_one_local_event_receives_the_exact_bounded_timeout[1-1e-09] PASSED [  2%]
+tests/safebox/test_duration.py::test_one_local_event_receives_the_exact_bounded_timeout[125000000-0.125] PASSED [  4%]
+tests/safebox/test_duration.py::test_one_local_event_receives_the_exact_bounded_timeout[5000000000-5.0] PASSED [  6%]
+tests/safebox/test_duration.py::test_zero_returns_without_constructing_an_event PASSED [  8%]
+tests/safebox/test_duration.py::test_invalid_duration_refuses_before_event_construction[-1] PASSED [ 10%]
+tests/safebox/test_duration.py::test_invalid_duration_refuses_before_event_construction[5000000001] PASSED [ 12%]
+tests/safebox/test_duration.py::test_invalid_duration_refuses_before_event_construction[True] PASSED [ 14%]
+tests/safebox/test_duration.py::test_invalid_duration_refuses_before_event_construction[False] PASSED [ 17%]
+tests/safebox/test_duration.py::test_invalid_duration_refuses_before_event_construction[1.0] PASSED [ 19%]
+tests/safebox/test_duration.py::test_invalid_duration_refuses_before_event_construction[1] PASSED [ 21%]
+tests/safebox/test_duration.py::test_invalid_duration_refuses_before_event_construction[None] PASSED [ 23%]
+tests/safebox/test_duration.py::test_foreign_integer_protocols_are_not_called PASSED [ 25%]
+tests/safebox/test_duration.py::test_native_wait_does_not_replace_an_original_failure[original0] PASSED [ 27%]
+tests/safebox/test_duration.py::test_native_wait_does_not_replace_an_original_failure[original1] PASSED [ 29%]
+tests/safebox/test_duration.py::test_native_wait_does_not_replace_an_original_failure[original2] PASSED [ 31%]
+tests/safebox/test_duration.py::test_native_duration_read_is_nondecreasing_without_a_wall_clock PASSED [ 34%]
+tests/unit/boundary/test_clock_rule.py::test_the_duration_policy_discharges_only_the_actual_native_file PASSED [ 36%]
+tests/unit/boundary/test_clock_rule.py::test_native_shape_changes_cannot_spend_the_duration_exception[def _monotonic_ns()-def _renamed()] PASSED [ 38%]
+tests/unit/boundary/test_clock_rule.py::test_native_shape_changes_cannot_spend_the_duration_exception[return time.monotonic_ns()-return time.monotonic_ns() + time.monotonic_ns()] PASSED [ 40%]
+tests/unit/boundary/test_clock_rule.py::test_native_shape_changes_cannot_spend_the_duration_exception[import time-import time as timer] PASSED [ 42%]
+tests/unit/boundary/test_clock_rule.py::test_native_shape_changes_cannot_spend_the_duration_exception[import time-from time import monotonic_ns] PASSED [ 44%]
+tests/unit/boundary/test_clock_rule.py::test_native_shape_changes_cannot_spend_the_duration_exception[import time-from time import *] PASSED [ 46%]
+tests/unit/boundary/test_clock_rule.py::test_native_shape_changes_cannot_spend_the_duration_exception[def _monotonic_ns()-def _monotonic_ns(value: int)] PASSED [ 48%]
+tests/unit/boundary/test_clock_rule.py::test_native_shape_changes_cannot_spend_the_duration_exception[def _monotonic_ns()-@staticmethod\ndef _monotonic_ns()] PASSED [ 51%]
+tests/unit/boundary/test_clock_rule.py::test_native_shape_changes_cannot_spend_the_duration_exception[return time.monotonic_ns()-return time.monotonic_ns(value=1)] PASSED [ 53%]
+tests/unit/boundary/test_clock_rule.py::test_native_shape_changes_cannot_spend_the_duration_exception[return time.monotonic_ns()-return time.monotonic_ns] PASSED [ 55%]
+tests/unit/boundary/test_clock_rule.py::test_native_shape_changes_cannot_spend_the_duration_exception[5_000_000_000-6_000_000_000] PASSED [ 57%]
+tests/unit/boundary/test_clock_rule.py::test_native_shape_changes_cannot_spend_the_duration_exception[waiter.wait(duration_ns / _NS_PER_SECOND)-waiter.wait()] PASSED [ 59%]
+tests/unit/boundary/test_clock_rule.py::test_other_clock_routes_still_fail_inside_the_exact_duration_path[\ndef another():\n    return time.monotonic_ns()\n] PASSED [ 61%]
+tests/unit/boundary/test_clock_rule.py::test_other_clock_routes_still_fail_inside_the_exact_duration_path[\nread = time.monotonic_ns\n] PASSED [ 63%]
+tests/unit/boundary/test_clock_rule.py::test_other_clock_routes_still_fail_inside_the_exact_duration_path[\ndef another(value=time.monotonic_ns()):\n    return value\n] PASSED [ 65%]
+tests/unit/boundary/test_clock_rule.py::test_other_clock_routes_still_fail_inside_the_exact_duration_path[\nfactory = time.monotonic_ns\n] PASSED [ 68%]
+tests/unit/boundary/test_clock_rule.py::test_other_clock_routes_still_fail_inside_the_exact_duration_path[\ntime.monotonic_ns = lambda: 0\n] PASSED [ 70%]
+tests/unit/boundary/test_clock_rule.py::test_other_clock_routes_still_fail_inside_the_exact_duration_path[\nimport datetime\nx = datetime.datetime.now(datetime.UTC)\n] PASSED [ 72%]
+tests/unit/boundary/test_clock_rule.py::test_other_clock_routes_still_fail_inside_the_exact_duration_path[\ntime.sleep(0)\n] PASSED [ 74%]
+tests/unit/boundary/test_clock_rule.py::test_other_clock_routes_still_fail_inside_the_exact_duration_path[\nx = time.perf_counter()\n] PASSED [ 76%]
+tests/unit/boundary/test_clock_rule.py::test_other_clock_routes_still_fail_inside_the_exact_duration_path[\nx = time.process_time_ns()\n] PASSED [ 78%]
+tests/unit/boundary/test_clock_rule.py::test_other_clock_routes_still_fail_inside_the_exact_duration_path[\nimport os\nx = os.times()\n] PASSED [ 80%]
+tests/unit/boundary/test_clock_rule.py::test_other_clock_routes_still_fail_inside_the_exact_duration_path[\nimport uuid\nx = uuid.uuid7()\n] PASSED [ 82%]
+tests/unit/boundary/test_clock_rule.py::test_other_clock_routes_still_fail_inside_the_exact_duration_path[\nx = time.clock_gettime_ns(time.CLOCK_MONOTONIC)\n] PASSED [ 85%]
+tests/unit/boundary/test_clock_rule.py::test_other_clock_routes_still_fail_inside_the_exact_duration_path[\ndef hidden():\n    import time as timer\n    return timer.monotonic_ns()\n] PASSED [ 87%]
+tests/unit/boundary/test_clock_rule.py::test_missing_native_reader_is_a_stale_allowance_failure PASSED [ 89%]
+tests/architecture/test_tripwires.py::test_the_native_safebox_duration_exception_is_present_and_nonvacuous PASSED [ 91%]
+tests/architecture/test_tripwires.py::test_no_host_clock_read_outside_the_clock_module PASSED [ 93%]
+tests/architecture/test_tripwires.py::test_no_import_time_side_effect_and_no_mutable_global_in_src PASSED [ 95%]
+tests/architecture/test_tripwires.py::test_step_1b_scope_law_holds_in_src 

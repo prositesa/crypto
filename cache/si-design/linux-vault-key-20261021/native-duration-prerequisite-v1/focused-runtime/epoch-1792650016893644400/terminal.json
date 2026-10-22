@@ -1,0 +1,32 @@
+{
+  "status": "RED_STOPPED",
+  "legs": [
+    {
+      "directory": "amd64-A",
+      "receipt_sha256": "c76ef70424f7ad47ce1835097f2d490793fd40c9c71a39a20500d70940dbed0a",
+      "status": "GREEN_SELECTED_ONLY",
+      "exit": 0,
+      "seconds": 59.34,
+      "observed_passed_unique_vv": 47
+    },
+    {
+      "directory": "amd64-B",
+      "receipt_sha256": "c31962f41eb0b0f06a7e0892d795a3b263d33d1e25bd6551814c7c3818a26a99",
+      "status": "GREEN_SELECTED_ONLY",
+      "exit": 0,
+      "seconds": 57.31,
+      "observed_passed_unique_vv": 47
+    },
+    {
+      "directory": "arm64-A",
+      "receipt_sha256": "fbf8e653d3790cafe6917f700c90de8522ff762fb3b6ddf90dfd7ba7c51e7c68",
+      "status": "RED_STOP_REMAINING_LEGS",
+      "exit": 124,
+      "seconds": 300.467,
+      "observed_passed_unique_vv": 45
+    }
+  ],
+  "source981_pins_sha256": "d24576138f7d85165e9d344aed57ab9717ae1b65d3eb9c60dcb47d0c7243a399",
+  "root_release_sha256": "0d5ed74259dd4a7210fd26740629de4a891d98a6d505d4fb5a36a9343d4a102e",
+  "old37_or_other_suites_run": false
+}

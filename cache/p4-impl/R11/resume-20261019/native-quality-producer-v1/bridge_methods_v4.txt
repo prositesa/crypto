@@ -1,0 +1,147 @@
+    def produce_native_quality(self) -> NativeQualityPassPublication | None:
+        """Produce one historical native pass; session routing remains unadopted."""
+        if any(vars(kind).get(name) is not method for kind, name, method in _NQ_METHODS):
+            raise NativeQualityUnavailableError("native quality original methods changed")
+        own = _nq_values(self, BinanceMarketSource)
+        _nq_values(own["_bundle"], BinanceClockBundle)
+        hub = own["_hub"]
+        values = _nq_values(hub, MarketHub)
+        for field, kind in (
+            ("_store", MarketStateStore), ("_tracker", UniverseTracker),
+            ("_sync", BookSynchroniser), ("_reconciler", Reconciler),
+            ("_supervisor", ConnectionSupervisor), ("_publisher", VerdictPublisher),
+        ):
+            _nq_values(values[field], kind)
+        self._check_links(hub)
+        return _NQ_ENTRY(values["_publisher"], self)
+
+    def capture_native_quality(self) -> NativeQualityPassPublication | None:
+        """Return a detached historical winner, without clock or source work."""
+        root = self._controller._capture()
+        native = None if root.market is None else root.market.native_quality
+        if native is None or native.last_winner is None:
+            return None
+        return copy_native_quality_pass(native.last_winner.publication)
+
+    def _validate_native_quality_update(
+        self, invocation: _ProducerInvocation, update: _NativeQualityUpdate,
+    ) -> bool:
+        if type(invocation) is not _ProducerInvocation or type(update) is not _NativeQualityUpdate:
+            return False
+        hub = _nq_values(self, BinanceMarketSource)["_hub"]
+        publisher = _nq_values(hub, MarketHub)["_publisher"]
+        own = _nq_values(publisher, VerdictPublisher)
+        candidate = own.get("_native_quality_candidate")
+        return (
+            invocation.callsite == "VerdictPublisher._produce_native_quality"
+            and invocation.key == ("NATIVE_PASS",)
+            and invocation.family is _SourceFamily.QUALITY
+            and invocation.owner is publisher
+            and invocation.operations is own["_source_operations"]
+            and type(invocation.operations) is _SourceOperations
+            and invocation.operations._current(invocation)
+            and type(candidate) is tuple and len(candidate) == _NATIVE_PAIR
+            and candidate[0] is invocation and candidate[1] is update
+        )
+
+    def _complete_native_quality(self, invocation: _ProducerInvocation) -> MarketSourcePublishStatus:
+        publisher = _nq_values(self._hub_required(), MarketHub)["_publisher"]
+        candidate = _nq_values(publisher, VerdictPublisher).get("_native_quality_candidate")
+        if type(candidate) is not tuple or len(candidate) != _NATIVE_PAIR:
+            return MarketSourcePublishStatus.STALE
+        update = candidate[1]
+        if type(update) is not _NativeQualityUpdate or not _NQ_VALIDATE(self, invocation, update):
+            return MarketSourcePublishStatus.STALE
+        if invocation.operations._stage(invocation, (update,)) is None:
+            return MarketSourcePublishStatus.STALE
+        return self._consume(invocation.operations, invocation.family, invocation.key)
+
+    def _native_quality_prepared(
+        self, publisher: VerdictPublisher, invocation: _ProducerInvocation,
+    ) -> tuple[NativeQualityPassPublication, _NativeQualityUpdate] | None:
+        """All captured inputs, copies, math and outward allocation precede the CAS."""
+        from trader.marketdata.publisher import _evaluate_native_quality  # noqa: PLC0415 - cyclic fixed producer seam
+        expected = invocation.expected_root
+        if expected is None or expected.market is None:
+            raise NativeQualityUnavailableError("native root unavailable")
+        native = expected.market.native_quality
+        if native is None or native.continuation is None:
+            raise NativeQualityUnavailableError("native continuation unavailable")
+        raw = _NQ_CAPTURE(self)
+        history = _copy_native_history(native.continuation)
+        if set(history.symbols) - {row.snapshot.record.symbol for row in raw.symbols}:
+            raise NativeQualityUnavailableError("native selective control unsupported")
+        if self._controller._capture() is not expected or not invocation.operations._current(invocation):
+            return None
+        reading = _READ_BRACKET(self._bundle._clock)
+        plan = compile_clock_plan(
+            expected.clock.snapshot, reference=reading,
+            dependency=ClockDependency.SELECTED_BRANCH_AND_USABLE_SET,
+        )
+        matched = check_clock_plan(plan, reading=reading)
+        if type(matched) is not tuple:
+            raise NativeQualityUnavailableError("native clock unavailable")
+        time = NativeQualityTime(plan, *matched[:3])
+        publication, after = _evaluate_native_quality(raw, history, time)
+        update = _NativeQualityUpdate(publication, after, native.continuation)
+        return copy_native_quality_pass(publication), update
+
+    def _run_native_quality(self, publisher: VerdictPublisher) -> NativeQualityPassPublication | None:
+        if type(publisher) is not VerdictPublisher or publisher is not self._hub_required()._publisher:
+            raise NativeQualityUnavailableError("native publisher differs")
+        if type(self._bundle._clock) is not SystemClock:
+            raise NativeQualityUnavailableError("native SystemClock is required")
+        invocation = publisher._source_operations._begin(
+            _SourceFamily.QUALITY, ("NATIVE_PASS",), "VerdictPublisher._produce_native_quality",
+            control=MarketControlKind.QUALITY_CLOSED,
+        )
+        candidate = None
+        try:
+            prepared = self._native_quality_prepared(publisher, invocation)
+            if prepared is None:
+                return None
+            outward, update = prepared
+            candidate = (invocation, update)
+            publisher._native_quality_candidate = candidate
+            result = invocation.operations._complete(invocation)
+            return outward if result is MarketSourcePublishStatus.PUBLISHED else None  # noqa: TRY300 - producer failure fence
+        except BaseException:
+            invocation.operations._abort(invocation)
+            raise
+        finally:
+            if publisher._native_quality_candidate is candidate:
+                publisher._native_quality_candidate = None
+            invocation.operations._end(invocation)
+
+    def _capture_native_quality_raw(self) -> _NativeQualityRaw:
+        hub = self._hub_required()
+        self._check_links(hub)
+        store = _nq_values(hub._store, MarketStateStore)
+        publisher = _nq_values(hub._publisher, VerdictPublisher)
+        tracker = _nq_values(hub._tracker, UniverseTracker)
+        sync = _nq_values(hub._sync, BookSynchroniser)
+        reconciler = _nq_values(hub._reconciler, Reconciler)
+        symbols = _nq_symbols(hub, store, tracker, sync, reconciler)
+        links, reconnects = _nq_connections(hub)
+        lag = _nq_values(hub._lag, _NQLag)
+        latency = _nq_values(lag["_tracker"], _NQLatency)
+        loop = _nq_values(hub._loop_lag, _NQLoop)
+        baseline = _nq_int(latency["_baseline_ns"])
+        points = latency["_points"]
+        if type(points) is not _nq_deque or points.maxlen != baseline // BASELINE_STEP_NS + 2:
+            raise NativeQualityUnavailableError("native baseline bound differs")
+        fetched = _nq_dict(tracker["_fetched_mono"])
+        listings = _nq_dict(tracker["_listings"])
+        success = _nq_dict(reconciler["_last_success"])
+        asked = _nq_dict(reconciler["_asked_at"])
+        return _NativeQualityRaw(
+            _copy_market_value(publisher["_policy"], QualityPolicy),
+            _copy_market_value(publisher["_book_policy"], BookPolicy), symbols,
+            _nq_watched(tracker), links, hub._tracker.listing_max_age_ns,
+            _nq_window(latency["_window"]), baseline, _nq_samples(points, points.maxlen),
+            lag["_uncertainty_ms"], _nq_window(loop["_window"]), _nq_rtts(publisher["_rtt"]),
+            reconnects, store["_epoch"], hub._streaming,
+            tuple((venue, success.get(venue)) for venue in fetched if venue in listings),
+            tuple(_nq_book(sync, symbol)[0].state for symbol in _nq_dict(sync["_targets"])),
+            tuple(asked.items()),
+        )

@@ -3,6 +3,10 @@
 The factory owns a real config load, one Binance bundle and one clock probe.
 It neither creates transport credentials nor exposes a partially seeded result.
 Borrowed transport and clock lifetime remain with the caller on every failure.
+
+The risk composition root (task R11-C6) builds the read-only RiskEngine of such a runtime from
+the settings: ``policy_terms_from_settings``, ``build_risk_engine`` and the release identity
+``risk_release_sha256`` (decision D8).
 """
 
 import hashlib
@@ -10,6 +14,7 @@ import json
 from collections.abc import Callable, Mapping
 from dataclasses import dataclass
 from decimal import Decimal
+from pathlib import Path
 from types import (
     FunctionType,
     GetSetDescriptorType,
@@ -25,9 +30,11 @@ from pydantic import BaseModel
 import trader.admin.ctl.clock_service as _clock_service_module
 import trader.config.keys as _keys_module
 import trader.config.settings as _settings_module
+import trader.risk as _risk_package
 import trader.risk.memory_store as _memory_store_module
 import trader.risk.paper_config as _paper_config_module
 import trader.risk.paper_guard as _paper_guard_module
+import trader_domain as _domain_package
 import trader_domain.canonical_json as _canonical_json_module
 import trader_domain.clock as _clock_module
 import trader_domain.clock_plan as _clock_plan_module
@@ -71,6 +78,23 @@ from trader.config.settings import Settings, build_settings
 from trader.config.vocab import ActorKind, IpcKind, KeyClass
 from trader.marketdata.clock_sync import RestTimeSource
 from trader.marketdata.restmeter import MeteredRest
+from trader.risk.engine import RiskEngine
+from trader.risk.inputs import (
+    DecisionClock,
+    FundingReader,
+    GuardSources,
+    LeverageBoundSource,
+    NativeStageA,
+    OperatingReader,
+    OwnedInstruments,
+    PolicyTerms,
+    QuoteReader,
+    RepositoryClock,
+    RiskCollector,
+    SyntheticBrackets,
+    VenueSources,
+    VenueStatusReader,
+)
 from trader.risk.memory_store import MemoryRiskRepository, OwnedClockController
 from trader.risk.paper_config import (
     _NATIVE_ABSENT,
@@ -148,6 +172,7 @@ from trader_domain.contract_family import ContractFamily
 from trader_domain.paper_config import (
     PAPER_RISK_CONTROL_KEYS,
     PAPER_RISK_KEYS,
+    PaperConfigAvailability,
     PaperConfigKeyOrigin,
     PaperConfigRowOrigin,
     PaperConfigView,
@@ -162,16 +187,27 @@ from trader_domain.paper_config import (
     copy_paper_risk_selection,
     same_paper_risk_selection,
 )
+from trader_domain.risk_book import BookTerms
 from trader_domain.risk_ceilings import _PaperAmounts
+from trader_domain.risk_evaluate import GatePolicy
 from trader_domain.risk_inputs import _Input as _GuardInput
-from trader_domain.risk_intent import RiskBook
+from trader_domain.risk_intent import LiveStage, RiskBook, TradeIntent
 from trader_domain.risk_limits import (
+    LIMIT_KEYS,
     FamilyLimits,
     LimitOrdering,
     LimitSetStatus,
     RiskLimitSet,
     RiskMethod,
     _Limits,
+)
+from trader_domain.risk_ports import (
+    CandleReader,
+    DepthSource,
+    InstrumentSource,
+    IntegritySource,
+    OutcomeReader,
+    SessionCalendar,
 )
 from trader_domain.risk_reservations import ReservationLedger
 from trader_domain.venues import VenueId

@@ -134,8 +134,13 @@ for group in plan["legs"]:
         except subprocess.TimeoutExpired as error:
             kill_stdout, kill_stderr = error.stdout or b"", error.stderr or b""
             cleanup["kill_timeout"] = True
+        except Exception as error:
+            kill_stdout, kill_stderr = b"", b""
+            cleanup["kill_error_type"] = type(error).__name__
         (out / "timeout-kill-stdout.txt").write_bytes(kill_stdout)
         (out / "timeout-kill-stderr.txt").write_bytes(kill_stderr)
+    except Exception as error:
+        stdout, stderr, code = b"", ("HOST_INFRASTRUCTURE:" + type(error).__name__).encode(), 125
     (out / "stdout.txt").write_bytes(stdout)
     (out / "stderr.txt").write_bytes(stderr)
     cleanup["query_command"] = ["docker", "ps", "-a", "--filter", "name=^/" + owned_name + "$", "--format", "{{.ID}} {{.Names}}"]
@@ -147,6 +152,9 @@ for group in plan["legs"]:
     except subprocess.TimeoutExpired as error:
         query_stdout, query_stderr = error.stdout or b"", error.stderr or b""
         cleanup["query_timeout"] = True
+    except Exception as error:
+        query_stdout, query_stderr = b"", b""
+        cleanup["query_error_type"] = type(error).__name__
     for stream, data in (("stdout", query_stdout), ("stderr", query_stderr)):
         path = out / ("owned-container-query-" + stream + ".txt")
         path.write_bytes(data)
@@ -165,8 +173,12 @@ for group in plan["legs"]:
         assert not any(list(xml.iter(tag)) for tag in ("failure", "error", "skipped"))
     except Exception as error:
         metadata_errors.append(type(error).__name__)
-    vv = [m.group(1).decode("utf-8") for m in re.finditer(
-        rb"^(tests/[^\r\n]+?::[^\r\n]+?) PASSED(?: \[\s*\d+%\])?\r?$", stdout, re.MULTILINE)]
+    vv = []
+    try:
+        vv = [m.group(1).decode("utf-8") for m in re.finditer(
+            rb"^(tests/[^\r\n]+?::[^\r\n]+?) PASSED(?: \[\s*\d+%\])?\r?$", stdout, re.MULTILINE)]
+    except Exception as error:
+        metadata_errors.append("vv-" + type(error).__name__)
     source_exact = actual_exact = False
     try:
         assert inventory(HERE / "runtime-source-v1") == pins
@@ -175,12 +187,21 @@ for group in plan["legs"]:
         actual_exact = True
     except Exception as error:
         metadata_errors.append("source-guard-" + type(error).__name__)
-    green = (code == 0 and not timed_out and cleanup["owned_absence_confirmed"] and not metadata_errors
-        and proof is not None and proof["all_selected_passed_no_skips_errors"]
-        and proof["architecture"] == architecture and proof["leg"] == leg
-        and vv == proof["collected_unique_nodeids"] == xml_ids
-        and len(vv) == len(set(vv)) == plan["AST_forecast_cases_not_precollected"]
-        and source_exact and actual_exact)
+    try:
+        green = (code == 0 and not timed_out and cleanup["owned_absence_confirmed"] and not metadata_errors
+            and proof is not None and proof["all_selected_passed_no_skips_errors"]
+            and proof["architecture"] == architecture and proof["leg"] == leg
+            and vv == proof["collected_unique_nodeids"] == xml_ids
+            and len(vv) == len(set(vv)) == plan["AST_forecast_cases_not_precollected"]
+            and proof["collection_errors"] == proof["deselected"] == []
+            and proof["observed_family_case_counts"] == plan["expected_family_case_counts_from_AST"]
+            and proof["observed_module_case_counts"] == plan["expected_module_case_counts_from_AST"]
+            and proof["phase_reports"] == [{"nodeid": node, "when": phase, "outcome": "passed", "longrepr": None}
+                for node in vv for phase in ("setup", "call", "teardown")]
+            and source_exact and actual_exact)
+    except Exception as error:
+        metadata_errors.append("result-" + type(error).__name__)
+        green = False
     receipt = {"status": "GREEN_NEW_MODULES_ONLY" if green else "RED_STOP_REMAINING_LEGS",
         "architecture": architecture, "leg": leg, "command": command, "image": image,
         "exit": code, "timed_out": timed_out, "seconds": round(time.monotonic() - started, 3),

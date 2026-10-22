@@ -604,3 +604,14 @@ memory. Run independent non-router work concurrently, preserve completed evidenc
 record exact remaining work, and publish normal commits/cache/memory through the
 existing synchronizer. This reaffirms workflow persistence and publication; no new
 phase, paid compute, account action, risk-limit change or LIVE authorization follows.
+
+
+## 2026-10-22 — Claude and Codex read each other's memory; HANDOFF after every step
+
+المستخدم: «كل ما أخلص خطوة أسجلها في HANDOFF مع الخطوة التالية بالضبط» و«ادخلو جوا ذواكر بعض».
+Every assistant records, after EVERY step, what was finished and the exact next step in the
+existing HANDOFF, then commits and syncs (as Codex does). Claude and Codex also read each other's
+working memory: Codex's own memory DB is empty, so its context is its session transcripts; the
+reading rule (last messages only, nothing copied into tracked files, no credential files) is in
+AGENTS.md "Shared memory" and the memory note reference_codex-claude-cross-memory.md. No new
+memory store, checkout or task lane.

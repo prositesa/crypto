@@ -1,0 +1,107 @@
+{
+  "status": "SOURCE_ONLY_PREPARED_NOT_IMPORTED_OR_TESTED",
+  "preimages": [
+    {
+      "original": {
+        "path": "tests/architecture/rules/scope.py",
+        "sha256": "0b271d39497bb9e557ee4e2f1254b6368c422b0391d76c58c788dc7976f9b043",
+        "bytes": 48889
+      },
+      "preserved": {
+        "path": ".cache/si-design/linux-vault-key-20261021/native-duration-prerequisite-v1/scope-stream-lawful-alternative-v1/preimages/current/tests/architecture/rules/scope.py",
+        "sha256": "0b271d39497bb9e557ee4e2f1254b6368c422b0391d76c58c788dc7976f9b043",
+        "bytes": 48889
+      }
+    },
+    {
+      "original": {
+        "path": ".cache/si-design/linux-vault-key-20261021/native-duration-prerequisite-v1/runtime-source/tests/architecture/rules/scope.py",
+        "sha256": "0b271d39497bb9e557ee4e2f1254b6368c422b0391d76c58c788dc7976f9b043",
+        "bytes": 48889
+      },
+      "preserved": {
+        "path": ".cache/si-design/linux-vault-key-20261021/native-duration-prerequisite-v1/scope-stream-lawful-alternative-v1/preimages/private-duration/tests/architecture/rules/scope.py",
+        "sha256": "0b271d39497bb9e557ee4e2f1254b6368c422b0391d76c58c788dc7976f9b043",
+        "bytes": 48889
+      }
+    },
+    {
+      "original": {
+        "path": "tests/unit/boundary/test_scope_rule.py",
+        "sha256": "1b2af9b715554f3add9ccf09a6d0eb194350d8a23cf6251ccaa76071a4afbed3",
+        "bytes": 49509
+      },
+      "preserved": {
+        "path": ".cache/si-design/linux-vault-key-20261021/native-duration-prerequisite-v1/scope-stream-lawful-alternative-v1/preimages/current/tests/unit/boundary/test_scope_rule.py",
+        "sha256": "1b2af9b715554f3add9ccf09a6d0eb194350d8a23cf6251ccaa76071a4afbed3",
+        "bytes": 49509
+      }
+    },
+    {
+      "original": {
+        "path": ".cache/si-design/linux-vault-key-20261021/native-duration-prerequisite-v1/runtime-source/tests/unit/boundary/test_scope_rule.py",
+        "sha256": "1b2af9b715554f3add9ccf09a6d0eb194350d8a23cf6251ccaa76071a4afbed3",
+        "bytes": 49509
+      },
+      "preserved": {
+        "path": ".cache/si-design/linux-vault-key-20261021/native-duration-prerequisite-v1/scope-stream-lawful-alternative-v1/preimages/private-duration/tests/unit/boundary/test_scope_rule.py",
+        "sha256": "1b2af9b715554f3add9ccf09a6d0eb194350d8a23cf6251ccaa76071a4afbed3",
+        "bytes": 49509
+      }
+    }
+  ],
+  "candidate": [
+    {
+      "path": ".cache/si-design/linux-vault-key-20261021/native-duration-prerequisite-v1/scope-stream-lawful-alternative-v1/candidate/tests/architecture/rules/scope.py",
+      "sha256": "3864e0e4b897ce246c51e3e83dc79044566d60b0a2ec305a8b8a597dcab91693",
+      "bytes": 49286
+    },
+    {
+      "path": ".cache/si-design/linux-vault-key-20261021/native-duration-prerequisite-v1/scope-stream-lawful-alternative-v1/candidate/tests/unit/boundary/test_scope_rule.py",
+      "sha256": "516741849f00646b5138256a692500777f4f855273a789a6ce762ec724754023",
+      "bytes": 61319
+    }
+  ],
+  "rule_whole_raw_inverse_exact": true,
+  "test_whole_raw_inverse_exact": true,
+  "rule_only_changed_function": "_stream_findings",
+  "all_other_rule_top_level_AST_exact": true,
+  "literal_reference_whole_original_function_AST_exact_after_name_only": true,
+  "all_existing_test_definitions_AST_exact": true,
+  "existing_assert_count_preserved": 103,
+  "new_test_names": [
+    "test_native_empty_bypass_preserves_iterator_protocol_and_order",
+    "test_native_empty_bypass_keeps_custom_class_and_live_ast_alias_behavior",
+    "test_native_empty_bypass_retains_getter_donation_before_predicate",
+    "test_native_empty_bypass_retains_generator_stopiteration_translation",
+    "test_native_empty_bypass_does_not_wrap_helper_stopiteration",
+    "test_native_empty_bypass_does_not_extend_fresh_name_lifetimes"
+  ],
+  "source_only_forecast_new_cases": 13,
+  "mechanism": {
+    "guard": "Native list and type classes come only from the function's unexposed findings=[] object, whose builtin C type/metaclass are immutable. No global list/type or ast alias is trusted.",
+    "exact_empty_only": "The native one-argument type operation does not access a foreign __class__. Truth testing is short-circuited unless the result's exact type is native list. All foreign iterables/list subclasses follow the original generator consumer.",
+    "same_calls": "_identifiers executes exactly once at the same final per-node point; all 16 isinstance checks, class/field getters, three AST walks, folded_children and folding calls are unchanged.",
+    "empty_branch": "Only native empty-list iterator/generator allocation and native list.extend(empty) are omitted; such a list has no application iteration/truth hooks or payload finalizers.",
+    "nonempty_fallback": "The original generator body, ordered dynamic globals, short-circuit predicates, Violation construction and PEP479 translation remain. Transfer the identifiers list into the generator, then drop its extra local reference before consumption; finally delete the temporary generator, including exceptional paths.",
+    "work_claim": "Structurally omits one generator construction and an empty native list.extend per exact-empty result. Adds native container guard operations; no wall-time/speedup or timeout-cause claim.",
+    "boundary": "No AST provenance or no-callback assumption. This is ordinary interpreter-level behavior; arbitrary frame-local/code/interpreter rewriting and GC scheduling are not claimed to be invariant under a source edit."
+  },
+  "source_only_controls": [
+    "Exact empty and nonempty native lists: full ordered findings and callback trace equality.",
+    "Empty/yielding list subclasses and empty/yielding foreign iterables: __bool__ must never run, foreign __class__ must never be queried, actual iterator/yields preserved.",
+    "Original STOP alias countermodel: custom ast.Name subclass with per-instance __class__ plus live ast.Name donation; both reference and candidate retain original ordered findings and callbacks.",
+    "AST id getter donates the later regex search object: getter-before-predicate order remains.",
+    "Search/truth/membership StopIteration remains generator RuntimeError with matching cause; helper StopIteration outside the generator remains StopIteration.",
+    "Fresh str-subclass payload destruction sequence agrees with unchanged reference, avoiding added identifier-list lifetime."
+  ],
+  "not_executed": [
+    "candidate imports",
+    "test imports",
+    "pytest/collection",
+    "scanner",
+    "Ruff/mypy/format",
+    "benchmark",
+    "Clock probes"
+  ]
+}

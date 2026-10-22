@@ -1,0 +1,5 @@
+tests\architecture\rules\scope.py:922: error: Non-overlapping identity check (left operand type: "type[list[str]]", right operand type: "type[list[Violation]]")  [comparison-overlap]
+tests\architecture\rules\scope.py:922: error: Right operand of "and" is never evaluated  [unreachable]
+tests\architecture\rules\scope.py:923: error: Statement is unreachable  [unreachable]
+tests\unit\boundary\test_scope_rule.py:1310: error: Incompatible types in assignment (expression has type "int", base class "str" defined the type as "Callable[[str, SupportsIndex | None, SupportsIndex | None], int]")  [assignment]
+Found 4 errors in 2 files (checked 2 source files)

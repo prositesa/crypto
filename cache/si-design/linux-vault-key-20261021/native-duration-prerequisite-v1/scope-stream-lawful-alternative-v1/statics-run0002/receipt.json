@@ -1,0 +1,127 @@
+{
+  "records": [
+    {
+      "name": "test-import-order",
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "check",
+        "--no-cache",
+        "--select",
+        "I",
+        "--fix-only",
+        "--stdin-filename",
+        "tests/unit/boundary/test_scope_rule.py",
+        "-"
+      ],
+      "input_sha256": "7fc0305f81c0a245786305ccd8fbbc8642ad8b58d13a08a6aa9e377415b20a5f",
+      "exit_code": 0,
+      "stdout_sha256": "fffa7c1c45d5183732d9b63a7fc891f69143984182773e96324e29b1d8f0445e",
+      "stderr_sha256": "43bcd851a50940ffb2cfbd9f51ddcf777108d76046a9cc0bfde63ef0118e9083"
+    },
+    {
+      "name": "test-format",
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "format",
+        "--no-cache",
+        "--stdin-filename",
+        "tests/unit/boundary/test_scope_rule.py",
+        "-"
+      ],
+      "input_sha256": "fffa7c1c45d5183732d9b63a7fc891f69143984182773e96324e29b1d8f0445e",
+      "exit_code": 0,
+      "stdout_sha256": "0101ebfb81cbe50315028e852d16b5114dd7838c9a7b17e93378758addaa853b",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "0-check",
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "check",
+        "--no-cache",
+        "--stdin-filename",
+        "tests/architecture/rules/scope.py",
+        "-"
+      ],
+      "input_sha256": "3864e0e4b897ce246c51e3e83dc79044566d60b0a2ec305a8b8a597dcab91693",
+      "exit_code": 0,
+      "stdout_sha256": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "0-format-check",
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "format",
+        "--no-cache",
+        "--check",
+        "--stdin-filename",
+        "tests/architecture/rules/scope.py",
+        "-"
+      ],
+      "input_sha256": "3864e0e4b897ce246c51e3e83dc79044566d60b0a2ec305a8b8a597dcab91693",
+      "exit_code": 0,
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "1-check",
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "check",
+        "--no-cache",
+        "--stdin-filename",
+        "tests/unit/boundary/test_scope_rule.py",
+        "-"
+      ],
+      "input_sha256": "0101ebfb81cbe50315028e852d16b5114dd7838c9a7b17e93378758addaa853b",
+      "exit_code": 0,
+      "stdout_sha256": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "1-format-check",
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "format",
+        "--no-cache",
+        "--check",
+        "--stdin-filename",
+        "tests/unit/boundary/test_scope_rule.py",
+        "-"
+      ],
+      "input_sha256": "0101ebfb81cbe50315028e852d16b5114dd7838c9a7b17e93378758addaa853b",
+      "exit_code": 0,
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "strict-mypy-shadow2",
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+        "-I",
+        "-m",
+        "mypy",
+        "--strict",
+        "--no-incremental",
+        "--cache-dir",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\si-design\\linux-vault-key-20261021\\native-duration-prerequisite-v1\\scope-stream-lawful-alternative-v1\\statics-run0002\\mypy-cache",
+        "--follow-imports=silent",
+        "--shadow-file",
+        "tests/architecture/rules/scope.py",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\si-design\\linux-vault-key-20261021\\native-duration-prerequisite-v1\\scope-stream-lawful-alternative-v1\\candidate\\tests\\architecture\\rules\\scope.py",
+        "--shadow-file",
+        "tests/unit/boundary/test_scope_rule.py",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\si-design\\linux-vault-key-20261021\\native-duration-prerequisite-v1\\scope-stream-lawful-alternative-v1\\candidate\\tests\\unit\\boundary\\test_scope_rule.py",
+        "tests/architecture/rules/scope.py",
+        "tests/unit/boundary/test_scope_rule.py"
+      ],
+      "input_sha256": null,
+      "exit_code": 1,
+      "stdout_sha256": "f39b547f88a059757eda182cc1c4eff9ecc84f4d26a969e8e43d94af491f3404",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  ],
+  "original_test_definitions_AST_exact": true,
+  "product_imports_or_pytest": false
+}

@@ -213,6 +213,10 @@ class BundleTests(unittest.TestCase):
         self.assertEqual(tool._failure(valid, node), ("trace", "message"))
         for raw in (
             valid.replace(b'name="test_case"', b'name="wrong"'),
+            valid.replace(b'<failure message="message">trace</failure>', b"").replace(
+                b"</testsuite>",
+                b'<failure message="message">trace</failure></testsuite>',
+            ),
             valid.replace(b"</testcase>", b'<failure message="second">trace</failure></testcase>'),
             b"<",
         ):

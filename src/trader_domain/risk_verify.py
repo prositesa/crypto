@@ -1825,6 +1825,13 @@ class _Check:
             )
             if not (self.intent.authority_ref is not None):
                 raise ValueError("missing independently required fact")
+            if not (self.intent.authority_kind is not None):
+                raise ValueError("missing independently required fact")
+            # Hand-off H-5, re-read here: the lab's assumed arming only in BACKTEST and SIMULATION.
+            _require(
+                self.intent.authority_kind.value != "LAB_ASSUMED_ARMED"
+                or self.intent.book in {RiskBook.BACKTEST, RiskBook.SIMULATION}
+            )
             authority = guard.registered_authorities[self.intent.authority_ref]
             _require(
                 self.intent.authority_kind is not None

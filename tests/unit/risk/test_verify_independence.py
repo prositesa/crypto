@@ -5,6 +5,8 @@ from dataclasses import replace
 from decimal import Decimal
 from hashlib import sha256
 
+import pytest
+
 from tests.conftest import PROJECT_ROOT
 from tests.safebox import samples
 from tests.unit.risk.input_support import (
@@ -21,6 +23,8 @@ from tests.unit.risk.input_support import (
 )
 from tests.unit.risk.state_support import state
 from tests.unit.risk.support import (
+    ARMING_ID,
+    DECISION_ID,
     TRADE_ID,
     make_approval,
     make_intent,
@@ -76,7 +80,16 @@ from trader_domain.risk_inputs import (
     VenueActivationFacts,
     VenueStateName,
 )
-from trader_domain.risk_intent import IntentAction, LiveStage, RiskBook, TradeIntent
+from trader_domain.risk_codes import RiskCode
+from trader_domain.risk_intent import AuthorityKind as IntentAuthorityKind
+from trader_domain.risk_intent import (
+    IntentAction,
+    IntentEffect,
+    IntentOrigin,
+    LiveStage,
+    RiskBook,
+    TradeIntent,
+)
 from trader_domain.risk_limits import RiskLimitSet
 from trader_domain.risk_ports import GateAnswer
 from trader_domain.risk_state import RiskState
@@ -88,12 +101,64 @@ from trader_domain.risk_stats import (
     VolEstimate,
     VolQuality,
 )
-from trader_domain.risk_verdict import ApprovalProvenance, ApprovedProtectionIntent
+from trader_domain.risk_verdict import (
+    ApprovalProvenance,
+    ApprovedProtectionIntent,
+    VerdictDecision,
+)
 from trader_domain.risk_verify import verify_approval
 from trader_domain.venues import VenueId
 from trader_safebox import wire
 
 D = Decimal
+
+
+def _virtual_guard(
+    book: RiskBook,
+    ceiling: CeilingView,
+    registered: dict[str, RegisteredAuthority] | None = None,
+) -> tuple[GuardFacts, GuardOrigin]:
+    """The flat 10,000 USDT virtual account of ``book`` and its guard snapshot."""
+    return paper_guard_snapshot(
+        PaperAccount(
+            book=book,
+            registered_authorities=registered or {},
+            venues=(
+                PaperVenueAccount(
+                    venue=VenueId.BINANCE,
+                    pools=(
+                        PaperPool(
+                            pool_id="USDT",
+                            wallet_balance=D(10000),
+                            margin_balance=D(10000),
+                            usd_price=D(1),
+                        ),
+                    ),
+                    positions=(),
+                    pending_entries=(),
+                    day_start_equity_usd=D(10000),
+                    hwm_nav=D(1),
+                    nav_units=D(10000),
+                    reference_capital_usd=D(10000),
+                    fast_realized_pnl_usd=D(0),
+                ),
+            ),
+            as_of_ns=NOW_UTC_NS,
+            facts_seq=1,
+        ),
+        ceiling,
+        PaperSteps(
+            venues={
+                VenueId.BINANCE: VenueSteps(
+                    risk_per_trade=D(".005"), daily_loss=D(".1"), drawdown=D(".15"), last_up_ns=None
+                )
+            },
+            fast=GlobalSteps(fast=D(".02"), last_up_ns=None),
+        ),
+        None,
+        canary_source=CanarySource.UNAVAILABLE,
+        canary_other_venues=None,
+    )
 
 
 def _case() -> tuple[
@@ -166,45 +231,7 @@ def _case() -> tuple[
         },
     )
     ceiling = decode(CeilingView, wire.encode(samples.ceiling_view()))
-    snapshot, origin = paper_guard_snapshot(
-        PaperAccount(
-            book=RiskBook.PAPER,
-            venues=(
-                PaperVenueAccount(
-                    venue=VenueId.BINANCE,
-                    pools=(
-                        PaperPool(
-                            pool_id="USDT",
-                            wallet_balance=D(10000),
-                            margin_balance=D(10000),
-                            usd_price=D(1),
-                        ),
-                    ),
-                    positions=(),
-                    pending_entries=(),
-                    day_start_equity_usd=D(10000),
-                    hwm_nav=D(1),
-                    nav_units=D(10000),
-                    reference_capital_usd=D(10000),
-                    fast_realized_pnl_usd=D(0),
-                ),
-            ),
-            as_of_ns=NOW_UTC_NS,
-            facts_seq=1,
-        ),
-        ceiling,
-        PaperSteps(
-            venues={
-                VenueId.BINANCE: VenueSteps(
-                    risk_per_trade=D(".005"), daily_loss=D(".1"), drawdown=D(".15"), last_up_ns=None
-                )
-            },
-            fast=GlobalSteps(fast=D(".02"), last_up_ns=None),
-        ),
-        None,
-        canary_source=CanarySource.UNAVAILABLE,
-        canary_other_venues=None,
-    )
+    snapshot, origin = _virtual_guard(RiskBook.PAPER, ceiling)
     bound_hash = canonical_sha256(inputs.brackets[0].model_dump())
     policy = EvaluationPolicy(
         method=method,

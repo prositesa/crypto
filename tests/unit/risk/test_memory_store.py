@@ -1,4 +1,4 @@
-"""Atomic reserve-only memory units; no durable, producer or complete-engine claim."""
+"""Atomic memory units (reserve on commit; lifecycle and expiry by CAS); no durable claim."""
 
 import asyncio
 from concurrent.futures import ThreadPoolExecutor
@@ -19,17 +19,27 @@ from tests.unit.risk.support import TRADE_ID, make_intent
 from trader.risk import memory_store
 from trader.risk.clock_source import OwnedClockConfig
 from trader.risk.memory_store import (
+    AdmissionStamp,
     BookSnapshot,
     Committed,
     ContextBinding,
     EvaluationRequest,
     InvalidCommit,
+    LifecycleApplied,
     MemoryRiskRepository,
     PreparedDecision,
     RequestConflict,
     Stale,
 )
-from trader.risk.reservations import reservation_spec_from_context
+from trader.risk.reservations import (
+    Dispatch,
+    Fill,
+    LifecycleEvent,
+    Revoke,
+    Terminal,
+    Unknown,
+    reservation_spec_from_context,
+)
 from trader_domain.canonical_json import canonical_bytes
 from trader_domain.clock import ClockOffsetPolicy, ManualClock
 from trader_domain.contract_family import ContractFamily
@@ -46,7 +56,9 @@ from trader_domain.risk_reservations import (
     OrderBinding,
     ReservationEvent,
     ReservationEventKind,
+    ReservationFaultCode,
     ReservationLedger,
+    ReservationPhase,
     ReservationProjectionError,
     ReservationSpec,
     apply_fill,

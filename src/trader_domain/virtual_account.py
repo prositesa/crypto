@@ -4,11 +4,32 @@ One scalar funds one Binance USD-M USDT pool. Marked-equity risk histories and
 the E_v paper history are separate originals even when their flat values agree.
 No clock, configuration read, settlement, live account or guard producer lives here.
 Public records remain scenario/inspection data, including their origin strings.
+
+R11 (P4 PLAN:1141) adds an optional static book and two pure projections of the
+current virtual state at a caller's read time: the account a decision reads and
+the PaperAccount the paper guard derives its facts from. Static rows are never
+marked, filled, funded or settled here (P5/P13). Undispatched reservations stay
+in R9's own reserved terms (risk_ceilings.PaperPendingEntry); a dispatched one has
+no virtual order projection before P5/P13, so the guard account refuses it.
 """
 
 from collections.abc import Mapping
 from dataclasses import dataclass, fields, is_dataclass
-from decimal import Decimal
+from decimal import (
+    MAX_EMAX,
+    MAX_PREC,
+    MIN_EMIN,
+    Clamped,
+    Context,
+    Decimal,
+    DivisionByZero,
+    Inexact,
+    InvalidOperation,
+    Overflow,
+    Rounded,
+    Subnormal,
+    Underflow,
+)
 from enum import Enum
 from types import MappingProxyType, UnionType
 from typing import Annotated, Literal, Union, cast, get_args, get_origin
@@ -16,10 +37,12 @@ from typing import Annotated, Literal, Union, cast, get_args, get_origin
 from pydantic import BaseModel
 
 from trader_domain.contract_family import ContractVenue
-from trader_domain.risk_book import RiskScope
-from trader_domain.risk_ceilings import PaperAccount, PaperPool, PaperVenueAccount
-from trader_domain.risk_inputs import AccountModes, AccountState, PoolBalance
+from trader_domain.exchange_models import MarginType, PositionDirection
+from trader_domain.risk_book import STABLE_USD_ASSETS, RiskScope
+from trader_domain.risk_ceilings import PaperAccount, PaperPool, PaperPosition, PaperVenueAccount
+from trader_domain.risk_inputs import AccountModes, AccountState, HeldPosition, PoolBalance
 from trader_domain.risk_intent import RiskBook
+from trader_domain.risk_reservations import ReservationLedger, reservation_views
 from trader_domain.risk_state import (
     DayLedger,
     EquityPoint,

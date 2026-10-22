@@ -38,6 +38,14 @@ from trader_domain.brain_wire import (
     encode_frame,
 )
 
+_TIMING_FIELDS = 3
+
+
+def _timing_shape(value: object) -> bool:
+    return (type(value) is tuple and len(value) == _TIMING_FIELDS
+            and all(type(item) is int for item in value)
+            and value[0] > 0 and value[1] > 0 and value[2] >= 0)
+
 
 class LinkPort(Protocol):
     """Trusted bounded B6 handoff; finish does not retry an ambiguous exchange."""
@@ -94,12 +102,7 @@ def _timeout_ns(timing: tuple[int, int, int], provider: str, remaining: int) -> 
     # Explicit supplied C9 values: effective role timeout, cloud ceiling, margin.
     # No numeric default or newly selected provider/role setting is introduced.
     if not (
-        type(timing) is tuple
-        and len(timing) == 3
-        and all(type(value) is int for value in timing)
-        and timing[0] > 0
-        and timing[1] > 0
-        and timing[2] >= 0
+        _timing_shape(timing)
         and type(remaining) is int
     ):
         _refuse("INPUT")
@@ -115,6 +118,21 @@ def _remaining(read: Callable[[], int]) -> int:
     if type(value) is not int:
         _refuse("UNAVAILABLE")
     return value
+
+
+def _budget(read: Callable[[], int], timing: tuple[int, int, int], provider: str) -> int:
+    failed = False
+    remaining = 0
+    try:
+        try:
+            remaining = _remaining(read)
+        except Exception:  # noqa: BLE001 -- A deadline port cannot donate a canonical code.
+            failed = True
+        if failed:
+            _refuse("UNAVAILABLE")
+        return _timeout_ns(timing, provider, remaining)
+    finally:
+        del read, timing, provider
 
 
 def _decode_and_check(held: _HeldPlan, raw: bytes) -> CheckedCallFacts:
@@ -181,6 +199,21 @@ def _terminal(facts: CheckedCallFacts) -> JournalTerminal:
     )
 
 
+def _record(
+    binding: PromptBinding, answer: CheckedCallFacts | None, stage: str,
+    completed: Callable[[JournalTerminal], None], local_refusal: Callable[[PromptBinding, str], None],
+    code: str,
+) -> tuple[str, CheckedCallFacts | None]:
+    try:
+        if answer is not None:
+            completed(_terminal(answer))
+        else:
+            local_refusal(binding, stage)
+        return code, answer
+    finally:
+        del binding, answer, stage, completed, local_refusal, code
+
+
 def _run_closed(
     seen: set[str],
     plan: PreparedCallPlan,
@@ -198,7 +231,6 @@ def _run_closed(
         if held is None:
             return code, None
         code = "UNAVAILABLE"
-        stage = "PORT_BIND"
         exchange, cancel, finish = link.exchange, link.cancel, link.finish
         read, begin = deadline.remaining_ns, journal.begin
         completed, local_refusal = journal.completed, journal.local_refusal
@@ -211,18 +243,14 @@ def _run_closed(
                 _refuse("UNAVAILABLE")
             # Reserve before any external operation; ambiguous handoff is never retried.
             seen.add(held.binding.request_id)
-            stage = "DEADLINE"
-            remaining = _remaining(read)
             stage = "TIMING"
-            timeout = _timeout_ns(timing, held.binding.provider_id, remaining)
+            timeout = _budget(read, timing, held.binding.provider_id)
             stage = "BEGIN"
             begin(held.binding)
             # BEGIN may consume time. Reapply the same supplied C9 values at the
             # actual handoff, without renewing a deadline or selecting defaults.
-            stage = "DEADLINE"
-            remaining = _remaining(read)
             stage = "TIMING"
-            timeout = _timeout_ns(timing, held.binding.provider_id, remaining)
+            timeout = _budget(read, timing, held.binding.provider_id)
             stage, attempted = "PORT", True
             raw = exchange(held.frame, timeout)
             stage = "TIMEOUT"
@@ -235,7 +263,7 @@ def _run_closed(
         except Exception as error:  # noqa: BLE001 -- Ports cannot donate identity/validation codes.
             code = _existing_code(error) if stage in {"TIMING", "VALIDATE"} else "UNAVAILABLE"
             answer = None
-        except BaseException:  # noqa: BLE001 -- Never convert process control into a fake result.
+        except BaseException:  # Never convert process control into a fake result.
             active_control = True
             raise
         finally:
@@ -248,12 +276,7 @@ def _run_closed(
                 active_control=active_control,
             ):
                 code, stage, answer = "UNAVAILABLE", "FINISH", None
-        if answer is not None:
-            stage = "JOURNAL"
-            completed(_terminal(answer))
-        else:
-            local_refusal(held.binding, stage)
-        return code, answer
+        return _record(held.binding, answer, stage, completed, local_refusal, code)  # noqa: TRY300 -- Completed cleanup first.
     except Exception:  # noqa: BLE001 -- Journal/port binding failures do not release a result.
         return "UNAVAILABLE", None
     finally:
@@ -265,10 +288,11 @@ def _run_closed(
 class OutputCheck:
     """One trusted in-process owner; a new instance is not durable replay fencing."""
 
-    __slots__ = ("_seen",)
+    __slots__ = ("_pending", "_seen")
 
     def __init__(self) -> None:
         self._seen: set[str] = set()
+        self._pending = False
 
     def exchange_once(
         self,
@@ -281,14 +305,20 @@ class OutputCheck:
     ) -> CheckedCallFacts:
         """Run once with explicit C9 values, returning only after terminal sink acceptance."""
         code, answer = "UNAVAILABLE", None
+        reserved = False
         try:
-            if type(self) is OutputCheck and type(self._seen) is set:
-                code, answer = _run_closed(self._seen, plan, link, deadline, journal, timing_ns)
+            if (type(self) is OutputCheck and type(self._seen) is set
+                    and type(self._pending) is bool):
+                if not self._pending:
+                    self._pending, reserved = True, True
+                    code, answer = _run_closed(self._seen, plan, link, deadline, journal, timing_ns)
             else:
                 code = "INPUT"
         except Exception:  # noqa: BLE001 -- Fresh fixed refusal after original aliases are dropped.
             answer = None
         finally:
+            if reserved:
+                self._pending = False
             del self, plan, link, deadline, journal, timing_ns
         if answer is None:
             _refuse(code)

@@ -1,0 +1,141 @@
+{
+  "status": "NCR_BIRTH03_CONFIRMED_SOURCE_ONLY_CANDIDATE20_NONCLEAR",
+  "contract_sha256": "0a4546aa38af3c4ca3719af302b8160e5ae342f30d6b15923b148547c8195e1a",
+  "root_review_sha256": "abb3ac63b7d6007cb49967882317661345232cffaa52e9fda29fe66173bbea0a",
+  "source_pins_and_anchors": {
+    "src/trader_domain/funding_history.py": {
+      "sha256": "86bafb45aceaed70e3a843e315244a4d8b9b82b26b88f527baee51e2af8416b0",
+      "anchors": [
+        {
+          "name": "_instrument",
+          "line": 27,
+          "whole_AST_sha256": "911d1c8488c7c1c86ea2c83f647f8f3461694a30be58a41b0ac79c52d96d2cde"
+        },
+        {
+          "name": "_time",
+          "line": 49,
+          "whole_AST_sha256": "568945e9cc5a231a583eb11f6bcb9a2381cad0ebed0b228237f6e3f216ac5d8f"
+        },
+        {
+          "name": "_number",
+          "line": 55,
+          "whole_AST_sha256": "619694852dcd9616d9ff967410a02aa25116ce013d20b7294bb82142edb3670d"
+        },
+        {
+          "name": "FundingHistoryRequest",
+          "line": 68,
+          "whole_AST_sha256": "8982494128e265bfc68e7ccd7fdd9aaeac984051c01997a9a3c6acdd875b8c79"
+        },
+        {
+          "name": "FundingHistoryRow",
+          "line": 90,
+          "whole_AST_sha256": "a87123b05d5eb4850f134d5001c66faa3a11ab3561080b55dc5d0f69dd0edb2a"
+        },
+        {
+          "name": "FundingHistoryPage",
+          "line": 114,
+          "whole_AST_sha256": "7049e0896635508f52ea4bc9ea4b7b2f715b61c49d74c5034286919488b70ec9"
+        },
+        {
+          "name": "FundingHistoryObservation",
+          "line": 138,
+          "whole_AST_sha256": "cbe029ad6652b7efa518c4aa820d0f077d2589bff0b4ade29dad13989ff393e7"
+        }
+      ]
+    },
+    "src/trader/adapters/binance/parse_market_rest.py": {
+      "sha256": "0561c549535f73b1ce2ccd83f439fdeb68f0f404c7074f4e9737e53279a01bb2",
+      "anchors": [
+        {
+          "name": "_funding_history_row",
+          "line": 626,
+          "whole_AST_sha256": "3593eda854b5b32bc276241ee5d0f80d723ef69e1047d2cc2d033120116bebca"
+        },
+        {
+          "name": "parse_coin_m_funding_history",
+          "line": 653,
+          "whole_AST_sha256": "7c406194c241a9a1535e53f4bfb01ac46047ab4e95b8daa4f6bacd67b292208f"
+        }
+      ]
+    },
+    "src/trader/adapters/binance/parsing.py": {
+      "sha256": "cca7814bf41bc11c8cb6a48ad297249f7220309712bcb1b538f960d5e80003c1",
+      "anchors": [
+        {
+          "name": "ParseFailure",
+          "line": 42,
+          "whole_AST_sha256": "7a17af26cfe6248f42f2b2331e0c8c6e0cc0ea40da95d3b5e4c068977549df59"
+        },
+        {
+          "name": "required",
+          "line": 117,
+          "whole_AST_sha256": "a847f5f6e282492659d571a19329130a2cdcd527c6f7fed8c862531a68300f50"
+        }
+      ]
+    },
+    "src/trader_domain/venues.py": {
+      "sha256": "99bd0d70d436f4f3e3cc14ad3a078113e4c31cd93eca7efe8ebb947307beb0cc",
+      "anchors": [
+        {
+          "name": "_segment",
+          "line": 121,
+          "whole_AST_sha256": "95afdb03c1c2cc62e7951871a4653e1fae772b0798d05b5d1708973634eb78f7"
+        },
+        {
+          "name": "venue_of",
+          "line": 127,
+          "whole_AST_sha256": "f3c0c1783d8d91dd6da78de0f91114f5ae85c3142ebdef8b1deec90de2960e45"
+        },
+        {
+          "name": "require_binance_segment",
+          "line": 136,
+          "whole_AST_sha256": "4d044f8c646f8ec75307f61ce68f9705164c91d81dea79156992f81b2161dd1f"
+        }
+      ]
+    }
+  },
+  "CPython_dataclass_generator_basis": {
+    "path": "C:\\Python314\\Lib\\dataclasses.py",
+    "sha256": "a4eddfc34cbe8e34f636e5c726ec93760cb2368b66f963d5d24a90a79c04d275",
+    "line": 707,
+    "observation": "Generated original dataclass __init__ performs self.__post_init__ dispatch, rather than permanently holding the original post-init function."
+  },
+  "countermodel_not_executed": [
+    "Import canonical trader_domain.funding_history normally. Original dataclass class identity remains unchanged.",
+    "After defining birth but BEFORE parse_market_rest import/birth capture, replace FundingHistoryRow.__post_init__ with a foreign function.",
+    "Parser then captures the same original class with its already-donated validator. Comparing against parser-import current namespace accepts that donor as its baseline.",
+    "Original generated __init__ subsequently dispatches self.__post_init__ and calls the donor on an otherwise genuine row. No custom loader, sys.modules or interpreter rewriting is needed."
+  ],
+  "premise_decision": "M2 expressly includes ordinary application namespace/class donation AFTER defining birth. This inter-import mutation is therefore inside the promised cutset. A parser-import capture cannot silently be substituted for defining-owner provenance.",
+  "necessary_owner_additions_not_a_grant": [
+    {
+      "path": "src/trader_domain/funding_history.py",
+      "minimal_delta": "Append pure defining metadata capture after original helpers/dataclasses and before consumers. Hold generated constructor/post-init/class slots/helper original refs and relevant globals. L0 imports no upper layer. Preserve original DTO/helper/class bodies, fields/defaults/repr/validation exactly; metadata is not DTO or financial authority."
+    },
+    {
+      "path": "src/trader/adapters/binance/parsing.py",
+      "minimal_delta": "Defining owner anchors for actual required and ParseFailure (including sanitizer roots) used by protected parser. Parser-import reference snapshots alone admit pre-capture application substitution."
+    },
+    {
+      "path": "src/trader_domain/venues.py",
+      "minimal_delta": "Defining original require_binance_segment and its actual _segment/venue_of/BINANCE_SEGMENTS roots; neither funding owner nor parser may confer birth legitimacy by snapshotting its current imported alias."
+    }
+  ],
+  "minimum_scope_conclusion": "At least these THREE currently read-only defining owners need explicit review if the existing defining-birth promise is retained. Adding funding_history alone is necessary for the DTO case but is not a proof that total21 or total23 closes every transitive root.",
+  "bounded_transitive_limit": "ContractVenue and imported representation-bound constants (exchange_models/market_models) also appear in these original validators. Their original-owner assumptions must be declared/verified or separately scoped when necessary; this review does not rescan or claim all110 functions closed, invent duplicate literal limits, or treat application dependencies as trusted locked libraries.",
+  "alternative_if_no_owner_expansion": "Explicitly narrow the defended timeline to an independently justified canonical bootstrap interval with no pre-capture app mutation of these named dependencies, or leave native qualification unavailable. That is a change to the current premise requiring root decision, not an implementation workaround or claim current20 is closed.",
+  "forbidden_shortcuts": [
+    "Source-file SHA, matching code/name/type or actual dataclass identity alone is not proof of original defining callable provenance.",
+    "No duplicated financial/representation validators or policy constants to avoid owner boundaries.",
+    "No caller-provided context/token/table, global mutable registry, descriptor dispatch in validation or reverse L0 imports.",
+    "An assigned factory call must be pure capture; assignment around a mutating bootstrap call is not HYG repair."
+  ],
+  "meaningful_future_oracles_not_executed": [
+    "After original DTO-owner import and before parser import, donate __post_init__, then genuine original-factory path reaches the intended guard and refuses before donor call.",
+    "Same between-import substitution for parsing.required/ParseFailure and venues.require_binance_segment, with valid original positive prerequisite.",
+    "Restore aliases after a late fault does not restore a latched qualified result."
+  ],
+  "performed": "Four current application source files plus one local stdlib generator read/AST/hash only. No product import, candidate source, collection/test/runtime, actual/HF/SAME2/Git/sync edit. Existing authorized ARM9 runtime continues separately.",
+  "new_implementation_or_runtime_grant": false,
+  "native_KCF01_closed": false
+}

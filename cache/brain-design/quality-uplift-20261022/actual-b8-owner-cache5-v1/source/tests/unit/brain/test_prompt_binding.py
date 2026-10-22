@@ -147,7 +147,8 @@ def test_self_review_only_change_changes_fullpack_text_pair_frame_but_not_market
     )
     _, first = _capture_plan(plan_for(request, pack))
     _, second = _capture_plan(plan_for(request, reviewed))
-    assert first is not None and second is not None
+    assert first is not None
+    assert second is not None
     assert first.binding.market_pack_sha256 == second.binding.market_pack_sha256
     assert first.binding.full_pack_sha256 != second.binding.full_pack_sha256
     assert first.binding.core_text_pair_v1_sha256 != second.binding.core_text_pair_v1_sha256
@@ -215,6 +216,8 @@ def test_foreign_card_subclass_is_rejected_before_offered_len_or_hash() -> None:
     called: list[str] = []
 
     class ForeignTuple(tuple[str, ...]):
+        __slots__ = ()
+
         def __len__(self) -> int:
             called.append("len")
             raise AssertionError("must reject the native shape first")

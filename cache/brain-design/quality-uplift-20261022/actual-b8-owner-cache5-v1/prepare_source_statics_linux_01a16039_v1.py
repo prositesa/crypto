@@ -41,7 +41,7 @@ for i, rel in enumerate(TARGETS):
     history = OUT / "before" / rel
     history.parent.mkdir(parents=True, exist_ok=True)
     history.write_bytes(raw)
-    done = command(str(i) + "-format-preparation", [ruff, "format", "--stdin-filename", rel, "-"], ROOT, raw)
+    done = command(str(i) + "-format-preparation", [ruff, "format", "--config", str(ROOT / "pyproject.toml"), "--stdin-filename", rel, "-"], SOURCE, raw)
     assert done.returncode == 0
     assert ast.dump(ast.parse(raw), include_attributes=False) == ast.dump(ast.parse(done.stdout), include_attributes=False)
     (SOURCE / rel).write_bytes(done.stdout)
@@ -92,8 +92,8 @@ else:
 write(OUT / "source-pins-before.json", pins)
 for i, rel in enumerate(TARGETS):
     raw = (SOURCE / rel).read_bytes()
-    command(str(i) + "-ruff", [ruff, "check", "--stdin-filename", rel, "--output-format", "json", "-"], ROOT, raw)
-    command(str(i) + "-format", [ruff, "format", "--check", "--stdin-filename", rel, "-"], ROOT, raw)
+    command(str(i) + "-ruff", [ruff, "check", "--config", str(SOURCE / "pyproject.toml"), "--stdin-filename", rel, "--output-format", "json", "-"], SOURCE, raw)
+    command(str(i) + "-format", [ruff, "format", "--check", "--config", str(SOURCE / "pyproject.toml"), "--stdin-filename", rel, "-"], SOURCE, raw)
 done = command("strict-mypy", [python, "-I", "-B", "-m", "mypy", "--strict",
     "--no-incremental", "--follow-imports=silent", "--cache-dir", str(OUT / "mypy-cache"),
     "--config-file", str(SOURCE / "pyproject.toml"), *TARGETS], SOURCE)

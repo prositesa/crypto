@@ -256,8 +256,8 @@ def test_callback_cannot_replace_captured_bytes_or_selected_canonical_validator(
     def mutate() -> None:
         object.__setattr__(request, "account_id", "acc_01JABCDEFGHJKMNPQRSTVWXYZ1")
         object.__setattr__(pack, "self_review", None)
-        plan._frame = b"changed after capture"  # noqa: SLF001 -- Explicit trusted-plan mutation fixture.
-        plan._context = PreparedGroundedContext()  # noqa: SLF001 -- Held original still used.
+        plan._frame = b"changed after capture"  # Explicit trusted-plan mutation fixture.
+        plan._context = PreparedGroundedContext()  # Held original still used.
         monkeypatch.setattr(PreparedGroundedContext, "validate_result", lambda *_args: object())
 
     journal.begin_action = mutate
@@ -331,7 +331,7 @@ def test_begin_time_is_subtracted_again_at_handoff_without_renewing_budget() -> 
 
 
 @pytest.mark.parametrize(
-    "field,value,code",
+    ("field", "value", "code"),
     [
         ("request_id", "req_00000000000000000000000000", "IDENTITY"),
         ("account_id", "acc_01JABCDEFGHJKMNPQRSTVWXYZ1", "IDENTITY"),
@@ -398,7 +398,7 @@ def test_ordinary_journal_or_cleanup_failure_never_releases_checked_call_facts(w
     else:
         link.error, journal.refusal_error = error, error
     caught = refused(lambda: run(OutputCheck(), data))
-    assert caught is not error
+    assert caught is not cast("BaseException", error)
     assert len(link.sent) == (0 if where == "begin" else 1)
     assert len(link.finishes) == (0 if where == "begin" else 1)
     assert ("COMPLETED" in events) is (where == "completed")
@@ -509,8 +509,11 @@ def test_invalid_supplied_timing_is_rejected_before_begin_or_handoff(timing: obj
         ),
         "INPUT",
     )
-    assert link.sent == link.cancels == link.finishes == []
-    assert journal.bindings == journal.terminals == []
+    assert link.sent == []
+    assert link.cancels == []
+    assert link.finishes == []
+    assert journal.bindings == []
+    assert journal.terminals == []
     assert events == ["LOCAL_REFUSAL"]
 
 

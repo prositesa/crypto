@@ -32,6 +32,13 @@ from trader_domain.brain_wire import (
 )
 from trader_domain.canonical_json import canonical_bytes, loads_strict
 
+_ROLE_CARD_FIELDS = 3
+
+
+def _card_shape(value: object) -> bool:
+    return (type(value) is tuple and len(value) == _ROLE_CARD_FIELDS
+            and all(type(item) is str for item in value))
+
 
 class PromptBinding(NamedTuple):
     """Immutable native correlation facts; no prompt/output text or mutable DTO."""
@@ -147,6 +154,9 @@ def _make_plan(
     role_card: tuple[str, str, str],
 ) -> tuple[str, PreparedCallPlan | None]:
     held_pack = held_request = tree = context = frame = owner = None
+    version: str | None = None
+    card_text: str | None = None
+    expected_hash: str | None = None
     stage = "INPUT"
     try:
         if not (
@@ -156,9 +166,7 @@ def _make_plan(
             and type(mode) is SchemaMode
             and type(policy) is GroundingPolicy
             and (symbol is None or type(symbol) is str)
-            and type(role_card) is tuple
-            and len(role_card) == 3
-            and all(type(value) is str for value in role_card)
+            and _card_shape(role_card)
         ):
             return "INPUT", None
         version, card_text, expected_hash = role_card
@@ -195,7 +203,7 @@ def _make_plan(
         owner = PreparedCallPlan()
         owner._binding = _binding_for(context, held_request, frame, (version, expected_hash))
         owner._context, owner._frame = context, frame
-        return "UNAVAILABLE", owner
+        return "UNAVAILABLE", owner  # noqa: TRY300 -- Return the completed held snapshot.
     except Exception as error:  # noqa: BLE001 -- Never export original models/parser text.
         return _existing_code(error) if stage == "CONTEXT" else "INPUT", None
     finally:

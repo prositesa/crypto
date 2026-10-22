@@ -1,0 +1,24 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q --tb=line -vv tests/unit/binance_market/test_coin_m_funding_history.py::test_oversize_body_is_refused_before_any_offered_row_access tests/unit/binance_market/test_coin_m_funding_history.py::test_native_key_scan_precedes_lookup_hash_or_equality tests/unit/binance_market/test_coin_m_funding_history.py::test_native_subclasses_are_refused_before_their_protocols tests/unit/binance_market/test_coin_m_funding_history.py::test_inclusive_window_edges_and_outside_refusal[1] tests/unit/binance_market/test_coin_m_funding_history.py::test_inclusive_window_edges_and_outside_refusal[2] tests/unit/binance_market/test_coin_m_funding_history.py::test_requested_limit_accepts_exactly_that_many_rows[1] tests/unit/binance_market/test_coin_m_funding_history.py::test_requested_limit_accepts_exactly_that_many_rows[1000]
+============================= test session starts ==============================
+platform linux -- Python 3.14.8, pytest-9.1.1, pluggy-1.6.0 -- /opt/venv/bin/python
+cachedir: .pytest_cache
+hypothesis profile 'dev' -> deadline=None, suppress_health_check=(HealthCheck.too_slow,)
+rootdir: /work
+configfile: pyproject.toml
+plugins: cov-7.1.0, hypothesis-6.168.5, anyio-4.15.1
+collecting ... collected 7 items
+
+tests/unit/binance_market/test_coin_m_funding_history.py::test_oversize_body_is_refused_before_any_offered_row_access PASSED [ 14%]
+tests/unit/binance_market/test_coin_m_funding_history.py::test_native_key_scan_precedes_lookup_hash_or_equality PASSED [ 28%]
+tests/unit/binance_market/test_coin_m_funding_history.py::test_native_subclasses_are_refused_before_their_protocols PASSED [ 42%]
+tests/unit/binance_market/test_coin_m_funding_history.py::test_inclusive_window_edges_and_outside_refusal[1] PASSED [ 57%]
+tests/unit/binance_market/test_coin_m_funding_history.py::test_inclusive_window_edges_and_outside_refusal[2] PASSED [ 71%]
+tests/unit/binance_market/test_coin_m_funding_history.py::test_requested_limit_accepts_exactly_that_many_rows[1] PASSED [ 85%]
+tests/unit/binance_market/test_coin_m_funding_history.py::test_requested_limit_accepts_exactly_that_many_rows[1000] PASSED [100%]
+
+============================== 7 passed in 0.86s ===============================
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-22T04:40:58.959960+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 102340, "steps": {"snapshot": {"exit": 0, "seconds": 12.2, "tail": "{\"files\": 981, \"directories\": 114, \"skipped\": 0}", "files": 981, "directories": 114, "skipped": 0}, "install": {"exit": 0, "seconds": 2.6, "tail": ""}, "pytest-B": {"exit": 0, "seconds": 2.6, "tail": "", "report": {"exit_status": 0, "outcomes": {"passed": 7}, "deselected": 0, "failures": [], "skips": {}}}}}
+GREEN R11-FUNDING-ORACLE7: pytest-B

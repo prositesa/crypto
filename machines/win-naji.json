@@ -6,10 +6,10 @@
   "sync-backup/win-naji/prositesa-verbose-fiesta"
  ],
  "branch": "main",
- "busy_reason": "",
+ "busy_reason": "modified tracked files",
  "commit": "0450c65d7ea8b8b2951f94e18c13279eb9c0099a",
  "conflicts": [],
- "dirty": false,
+ "dirty": true,
  "format": 1,
  "machine": "win-naji",
  "os": "windows",
@@ -29981,6 +29981,11 @@
    "reason": "possible secret (private key)"
   },
   {
+   "bytes": 20944,
+   "path": "cache/si-design/linux-vault-key-20261021/atomic-writer-v1/source/src/trader_safebox/vault/filevault.py",
+   "reason": "ChangedWhileReadingError"
+  },
+  {
    "bytes": 4407,
    "path": "cache/si-design/linux-vault-key-20261021/authenticated-payload-v1/mutation-run0001/source/tests/safebox/vault/test_scrub.py",
    "reason": "possible secret (private key)"
@@ -31806,12 +31811,14 @@
    "reason": "excluded directory"
   }
  ],
- "wip_refs": [],
+ "wip_refs": [
+  "sync-wip/win-naji/main"
+ ],
  "worktrees": [
   {
    "branch": "main",
    "commit": "0450c65d7ea8b8b2951f94e18c13279eb9c0099a",
-   "dirty": false,
+   "dirty": true,
    "path": "C:\\Users\\NSDAA\\CRYPTO"
   }
  ]

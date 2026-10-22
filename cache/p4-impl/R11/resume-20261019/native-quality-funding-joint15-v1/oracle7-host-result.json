@@ -1,0 +1,28 @@
+{
+  "exit": 0,
+  "command": [
+    "C:/Python314/python.exe",
+    "-I",
+    "scripts/linux_gate.py",
+    "pytest",
+    "--label",
+    "R11-FUNDING-ORACLE7",
+    "--leg",
+    "B",
+    "--",
+    "--tb=line",
+    "-vv",
+    "tests/unit/binance_market/test_coin_m_funding_history.py::test_oversize_body_is_refused_before_any_offered_row_access",
+    "tests/unit/binance_market/test_coin_m_funding_history.py::test_native_key_scan_precedes_lookup_hash_or_equality",
+    "tests/unit/binance_market/test_coin_m_funding_history.py::test_native_subclasses_are_refused_before_their_protocols",
+    "tests/unit/binance_market/test_coin_m_funding_history.py::test_inclusive_window_edges_and_outside_refusal[1]",
+    "tests/unit/binance_market/test_coin_m_funding_history.py::test_inclusive_window_edges_and_outside_refusal[2]",
+    "tests/unit/binance_market/test_coin_m_funding_history.py::test_requested_limit_accepts_exactly_that_many_rows[1]",
+    "tests/unit/binance_market/test_coin_m_funding_history.py::test_requested_limit_accepts_exactly_that_many_rows[1000]"
+  ],
+  "seconds": 26.528,
+  "freeze_sha256": "ba1ef62a9fb2a130ae77a08d0d7ac01c6f2b3e2c77c6e3c42d0c4a6072f1db92",
+  "all980_SAME2_inventory981_hashonly_HEAD_origin_status_exact": true,
+  "requires_root_and_peer_completed_audits_before_edits": true,
+  "component_or_whole_acceptance": false
+}

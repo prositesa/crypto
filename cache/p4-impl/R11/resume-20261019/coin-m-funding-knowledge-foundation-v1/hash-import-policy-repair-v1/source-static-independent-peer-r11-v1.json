@@ -1,0 +1,42 @@
+{
+  "status": "CLEAR_CACHE_ONE_TEST_POLICY_SOURCE_STATIC_ONLY",
+  "candidate": "tests/unit/binance_read/test_scope_law.py",
+  "candidate_sha256": "ae9f1204917e1c5e99e2409ba5bd7240eecb7639e226baec58b34be875dd2d72",
+  "preimage_sha256": "d62509a5851efaff4d700c64fe55a5bcff9737a086feed23bc3e35ac4bf40a5f",
+  "packet_sha256": "ba0272ba8cf6c44947378aa31a8fcf9deef230cc3ca8d156875a18c5e2bf8176",
+  "evidence_pins_recomputed": 157,
+  "external_references_recomputed": 3,
+  "current_preimage_and_client_exact": true,
+  "whole_module_inverse_AST_exact": true,
+  "original_functions": 35,
+  "other_original_functions_whole_AST_exact": 34,
+  "original_assert_nodes_preserved_after_single_RHS_inverse": 44,
+  "global_ALLOWED_IMPORT_ROOTS_rawsegment_exact": true,
+  "original_imported_roots_scanner_exact": true,
+  "reviewed_new_source": "One exact PACKAGE_DIRECTORY/client.py; one hashlib-root ImportFrom with module hashlib, level0, single sha256 and no alias. Wider imports/multiple imports receive no grant; unrelated forbidden roots remain blocked.",
+  "new_controls_reviewed": "Exact and sibling positive, actual-client nonvacuity, other-file/nested basename negative, alias/direct/star/submodule/extra algorithm/duplicate import rejection, unrelated forbidden root alongside granted digest.",
+  "new_test_families_static_forecast": {
+    "test_only_the_exact_client_digest_import_gets_the_one_root_grant": 2,
+    "test_the_actual_client_uses_the_one_exact_digest_grant_and_no_other_root": 1,
+    "test_the_digest_grant_is_not_a_package_or_basename_exception": 2,
+    "test_the_digest_grant_rejects_every_wider_import_form": 12,
+    "test_the_exact_digest_grant_does_not_hide_an_unrelated_forbidden_import": 1
+  },
+  "new_cases_static_forecast_not_collected": 18,
+  "static_tools_raw_exit": [
+    0,
+    0,
+    0
+  ],
+  "strict_closure_files_recomputed": 119,
+  "statics_platform": "Existing locked Windows venv; canonical Ruff stdin and private mypy closure. No Linux functional result.",
+  "candidate_imports_collection_functional_runs_by_peer": 0,
+  "actual_source_docs_memory_git_or_sync_edits_by_peer": false,
+  "findings": [],
+  "limitations": [
+    "Explicit narrow import policy amendment; original RED is retained.",
+    "No actual adoption, focused acceptance, whole gate, funding/native chronology or financial authority claim.",
+    "All function and case counts above are AST observations/forecasts, not pytest collection or runtime results."
+  ],
+  "peer_helper_sha256": "355d21544075102b8d95fc6c24616254d239dafde3ea804ddd24fff855afea22"
+}

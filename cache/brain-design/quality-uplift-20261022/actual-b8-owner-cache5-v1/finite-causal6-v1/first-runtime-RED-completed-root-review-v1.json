@@ -1,0 +1,22 @@
+{
+  "status": "ROOT_COMPLETED_FINITE6_FIRST_RED_ZERO_CREDIT_PRESERVED",
+  "terminal_sha256": "07bd6170755401577819834e974efabd46c788c09aefa99e1ce8929239cdd6d2",
+  "actual_attempted_cases": 1,
+  "complete_phase_reports": 3,
+  "call_failures": 1,
+  "credited_kills_under_original_rules": 0,
+  "not_run": [
+    "BC02",
+    "BC03",
+    "BC04",
+    "BC05",
+    "BC06"
+  ],
+  "all_owned_names_absent": true,
+  "actual983_SAME2_HEAD_origin_cleanstatus_exact": true,
+  "original_preparation203_pins_exact": true,
+  "observed_actual_first_oracle": "The planned frozen assert at test_prompt_binding.py:154 (core_text_pair inequality) fails with equal hashes. Setup/teardown pass and XML failure text equals hook longrepr. No earlier refusal or later assertion is credited.",
+  "classification_diagnosis": "Pinned rules additionally require literal AssertionError in call longrepr. Original pytest --tb=short assertion rewriting emits E assert instead, XML message starts assert and has no type attribute. Host class-fragment check alone fails. Retain original RED/zero credited kills, despite observing the planned assertion.",
+  "no_mutant_or_original_source_fixture_or_runtime_retry": true,
+  "next": "Different completed peer/addendum before any further private job. Metadata-only future continuation may fix the finite trusted assertion classifier and run only5 unstarted cases; never rerun BC01 or baseline automatically. No automatic old zero-credit reclassification, actual B8/CFE/phase acceptance or later assertion donation."
+}

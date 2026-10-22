@@ -1,0 +1,77 @@
+{
+  "status": "COMPLETED_READ_ONLY_METADATA_CLASSIFIER_DIAGNOSIS_NO_RECLASSIFICATION",
+  "independence": "Original B8 source/test author; independent of r11 finite harness and root execution. Prior worker/root source/harness independence remains separate.",
+  "root_announced_terminal_sha256": "07bd6170755401577819834e974efabd46c788c09aefa99e1ce8929239cdd6d2",
+  "original_stop_and_review_retained": {
+    "terminal_status": "STOPPED_NOT_ALL_SIX_CLASSIFIED",
+    "host_classification": "UNEXPECTED_CALL_FAILURE_ZERO_KILL_STOP",
+    "host_credit": 0,
+    "prepared_auditor_credit": 0,
+    "prepared_auditor_sha256": "829a425cb3a1df8b031a696ddf41fca1d661332f27aebc4ef5210108c603880c",
+    "remaining_not_run": [
+      "BC02",
+      "BC03",
+      "BC04",
+      "BC05",
+      "BC06"
+    ]
+  },
+  "completed_execution_facts": {
+    "pytest_exit": 1,
+    "timeout": false,
+    "three_phases": [
+      "setup:passed",
+      "call:failed",
+      "teardown:passed"
+    ],
+    "last_actual_traceback_frame": "tests/unit/brain/test_prompt_binding.py:154: in test_self_review_only_change_changes_fullpack_text_pair_frame_but_not_market_sha",
+    "next_source_line_exact": "assert first.binding.core_text_pair_v1_sha256 != second.binding.core_text_pair_v1_sha256",
+    "native_ast_node": "Assert",
+    "native_ast_lineno": 154,
+    "XML_failure_count": 1,
+    "XML_failure_attributes": [
+      "message"
+    ],
+    "XML_message_prefix": "assert 'db047568ec44660907954a1b448ecdc87bbd06ffb41109d4e85ad05e8e8acb59' != 'db047568ec44660907954a1b448ecdc87bbd06ffb41109d4e85ad05e8e8acb59'",
+    "equal_hash_operands": true,
+    "owned_absence_confirmed": true,
+    "metadata_errors": [],
+    "private30_and_all_six_before_after_exact": true,
+    "actual_guard983_and_SAME2_exact": true
+  },
+  "concrete_metadata_gap": {
+    "host_lines_215_219": "all(fragment in longrepr for fragment in first_oracle_rules.values()) requires literal AssertionError; location and statement match but this class token is absent after pytest assertion rewriting.",
+    "prepared_auditor_gap": "Same class-token requirement plus XML_message.startswith(AssertionError); actual XML message begins with assert and has no type attribute.",
+    "literal_class_token_in_longrepr": false,
+    "source_location_and_statement_match": true,
+    "assertion_class_conclusion": "Native Assert at the pinned final frame plus rewritten equality failure is consistent with intended AssertionError; exception type is inferred from source semantics, not directly serialized as a class field by this harness.",
+    "not_a_product_or_fixture_failure": "No earlier constructor/INPUT/CONTEXT refusal or infrastructure failure is shown; the genuine capture and full-pack prerequisite assertions precede line154 and the selected call reaches this line."
+  },
+  "authority_and_next_step": {
+    "automatic_kill_reclassification": false,
+    "runtime_or_source_retry_performed": false,
+    "host_auditor_mutant_fixture_edits": false,
+    "recommendation": "Root may separately authorize metadata-only classification repair using existing immutable raw plus exact final-frame native Assert/rewritten failure, preserving the original STOP/zero receipts. No BC01 rerun is needed to inspect this mismatch. Five unexecuted cases still require a separate release.",
+    "later_assertions_credit": 0,
+    "overall_RED_preserved": true,
+    "whole_logs_read": false,
+    "actual_HF_SAME2_git_sync_writes": false
+  },
+  "evidence_pins": {
+    "completed-execution-independent-peer-linux-01a16039-v1.json": "829a425cb3a1df8b031a696ddf41fca1d661332f27aebc4ef5210108c603880c",
+    "audit_completed_execution_linux_01a16039_v1.py": "ca8c10c5ff558ad3161e381c1a8606ce3a510440eea0f008a104156b2983f015",
+    "run_causal6_host_r11_v1.py": "765e86729d74c86ea39a66318a87aeb04d2cfcf0d2afbf32e2990fcbff173088",
+    "mutants\\BC01\\case.json": "0025e1ecdfdf51eb4a779242eb0febe12aecb86c1cdff8204bd84a7268e0eac5",
+    "mutants\\BC01\\source\\tests\\unit\\brain\\test_prompt_binding.py": "dc08bb1161511a8e219edabc2b350c2bb968991232e35c2ea4872d284361e3a4",
+    "runtime\\epoch-1792662809654163700\\terminal.json": "07bd6170755401577819834e974efabd46c788c09aefa99e1ce8929239cdd6d2",
+    "runtime\\epoch-1792662809654163700\\BC01\\receipt.json": "9b125f11825e3d126c18b3eba686d281a46c29fb794782acd14c0da3a0593179",
+    "runtime\\epoch-1792662809654163700\\BC01\\proof.json": "2d83c6c71948e6c7495b4f94fee74557ac0b8ff40043cc2d9fdc67bc2f63eddc",
+    "runtime\\epoch-1792662809654163700\\BC01\\stdout.txt": "2a90d2f601d40102a018aacb4890847be11c605200e451f8e9e653000c2a0755",
+    "runtime\\epoch-1792662809654163700\\BC01\\stderr.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "runtime\\epoch-1792662809654163700\\BC01\\junit.xml": "2c9cab6b1410fe962b8137436e5a39dec88de8571338ad723ed4b30b2da13018",
+    "runtime\\epoch-1792662809654163700\\BC01\\owned-container-cleanup.json": "00ed25753b890e61fbe19bfed855d7a2c155e39db4e841c20e1c7034c5ff4b69",
+    "runtime\\epoch-1792662809654163700\\BC01\\owned-query-stdout.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "runtime\\epoch-1792662809654163700\\BC01\\owned-query-stderr.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "scope": "Read-only completed-artifact diagnosis; no product imports, pytest collection, tests, Docker, models, providers, Git, sync, network or actual writes."
+}

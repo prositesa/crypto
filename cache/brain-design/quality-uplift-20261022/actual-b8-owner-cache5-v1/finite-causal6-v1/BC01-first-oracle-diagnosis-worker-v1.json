@@ -1,0 +1,140 @@
+{
+  "status": "COMPLETED_BC01_FIRST_ORACLE_DIAGNOSED_CLASS_FRAGMENT_FORMAT_ASSUMPTION_RECORDED_RED_ZERO_KILL_UNCHANGED",
+  "author": "worker_failure_review / SAME R11 /01a16039",
+  "disclosure": "I was the source/harness preparation peer fd367. This is a completed-raw diagnosis, not a different execution-artifact audit or independent source-author claim. Linux and root own their separate terminal audits.",
+  "terminal": {
+    "path": "finite-causal6-v1/runtime/epoch-1792662809654163700/terminal.json",
+    "sha256": "07bd6170755401577819834e974efabd46c788c09aefa99e1ce8929239cdd6d2",
+    "bytes": 719
+  },
+  "recorded_facts": {
+    "only_BC01_executed": true,
+    "BC02_to_BC06_not_run": true,
+    "case_id": "BC01",
+    "pytest_exit": 1,
+    "timed_out": false,
+    "setup": "passed",
+    "call": "failed",
+    "teardown": "passed",
+    "metadata_errors": [],
+    "recorded_classification": "UNEXPECTED_CALL_FAILURE_ZERO_KILL_STOP",
+    "recorded_kills": 0,
+    "recorded_continue_next": false,
+    "owned_absence_confirmed": true
+  },
+  "actual_first_failure": {
+    "location": "tests/unit/brain/test_prompt_binding.py:154",
+    "statement": "assert first.binding.core_text_pair_v1_sha256 != second.binding.core_text_pair_v1_sha256",
+    "bounded_first_three_lines": [
+      "tests/unit/brain/test_prompt_binding.py:154: in test_self_review_only_change_changes_fullpack_text_pair_frame_but_not_market_sha",
+      "    assert first.binding.core_text_pair_v1_sha256 != second.binding.core_text_pair_v1_sha256",
+      "E   assert 'db047568ec44660907954a1b448ecdc87bbd06ffb41109d4e85ad05e8e8acb59' != 'db047568ec44660907954a1b448ecdc87bbd06ffb41109d4e85ad05e8e8acb59'"
+    ],
+    "planned_rule_matches": {
+      "source_location_fragment": true,
+      "statement_fragment": true,
+      "class_fragment": false
+    },
+    "hook_XML_failure_text_exact": true,
+    "XML_failure_type_attribute_present": false,
+    "literal_AssertionError_in_short_longrepr": false,
+    "semantic_exception_type_note": "The source assertion is the failing statement; AssertionError is the language/source inference, not a separately captured runtime exception-class field. The current classifier searched for an absent literal in the short traceback text."
+  },
+  "source_causal_explanation": [
+    "The sole BC01 edit renders a fresh EvidencePack.seal(as_of_exch_ms=held_pack.as_of_exch_ms,symbols=held_pack.symbols), omitting SelfReview in both request texts while retaining the actual original held pack for context/binding.",
+    "The unchanged test reaches line154 after asserting both held plans exist, equal market hashes, and unequal original full-pack hashes. The actual line154 fails because the two core-text-pair hashes are equal, precisely the planned first statement; no constructor/early context refusal or later frame assertion is the observed failure.",
+    "Host code requires all first_oracle_rules.values() as literal substrings. Location and full statement match, but --tb=short assertion rewriting emitted E assert rather than the literal AssertionError. That single absent class literal explains recorded UNEXPECTED_CALL_FAILURE_ZERO_KILL_STOP.",
+    "The machine classifier and terminal correctly fail closed under their prepared contract; this report preserves their RED/zero-kill and five-unrun facts. It does not retroactively alter class rules, count a kill, claim all six causal results, or credit any later user-text/frame inequality assertions."
+  ],
+  "prior_preparation_review_limit_exposed": "fd367 checked the declared class/location/statement matcher and source reachability without executing the mutant. It did not establish that pytest's future short assertion longrepr would contain its class name. This completed raw disproves that format assumption for BC01; the observed source oracle and the stricter machine-classification result are kept separate.",
+  "no_execution_or_repair": true,
+  "no_actual_HF_SAME2_Git_sync_router_or_whole_partial_reads": true,
+  "pins": [
+    {
+      "path": "finite-causal6-v1/runtime/epoch-1792662809654163700/terminal.json",
+      "sha256": "07bd6170755401577819834e974efabd46c788c09aefa99e1ce8929239cdd6d2",
+      "bytes": 719
+    },
+    {
+      "path": "finite-causal6-v1/runtime/epoch-1792662809654163700/BC01/receipt.json",
+      "sha256": "9b125f11825e3d126c18b3eba686d281a46c29fb794782acd14c0da3a0593179",
+      "bytes": 53634
+    },
+    {
+      "path": "finite-causal6-v1/runtime/epoch-1792662809654163700/BC01/proof.json",
+      "sha256": "2d83c6c71948e6c7495b4f94fee74557ac0b8ff40043cc2d9fdc67bc2f63eddc",
+      "bytes": 28387
+    },
+    {
+      "path": "finite-causal6-v1/runtime/epoch-1792662809654163700/BC01/stdout.txt",
+      "sha256": "2a90d2f601d40102a018aacb4890847be11c605200e451f8e9e653000c2a0755",
+      "bytes": 125437
+    },
+    {
+      "path": "finite-causal6-v1/runtime/epoch-1792662809654163700/BC01/stderr.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": "finite-causal6-v1/runtime/epoch-1792662809654163700/BC01/junit.xml",
+      "sha256": "2c9cab6b1410fe962b8137436e5a39dec88de8571338ad723ed4b30b2da13018",
+      "bytes": 44957
+    },
+    {
+      "path": "finite-causal6-v1/runtime/epoch-1792662809654163700/host_runner.py",
+      "sha256": "765e86729d74c86ea39a66318a87aeb04d2cfcf0d2afbf32e2990fcbff173088",
+      "bytes": 15925
+    },
+    {
+      "path": "finite-causal6-v1/runtime/epoch-1792662809654163700/root-release.json",
+      "sha256": "c5c9dd9e40d82dac51da3ac35c55288b72d6184ffd2e26d64a5d10f0c9b6d0ce",
+      "bytes": 1686
+    },
+    {
+      "path": "finite-causal6-v1/runtime/epoch-1792662809654163700/BC01/control/run_inner.py",
+      "sha256": "629fbffe127acfeef6c638e54a55f448ab77bf0a77f4283cd509e083484ac0d4",
+      "bytes": 5710
+    },
+    {
+      "path": "finite-causal6-v1/mutants/BC01/case.json",
+      "sha256": "0025e1ecdfdf51eb4a779242eb0febe12aecb86c1cdff8204bd84a7268e0eac5",
+      "bytes": 2560
+    },
+    {
+      "path": "finite-causal6-v1/runtime-plan-v1.json",
+      "sha256": "3aedc01d0bf0f58d2cc1dbad38c04f07aee79c73155579405eebe3c315216351",
+      "bytes": 19632
+    },
+    {
+      "path": "finite-causal6-v1/run_causal6_host_r11_v1.py",
+      "sha256": "765e86729d74c86ea39a66318a87aeb04d2cfcf0d2afbf32e2990fcbff173088",
+      "bytes": 15925
+    },
+    {
+      "path": "source/src/trader/agent/brain/prompts.py",
+      "sha256": "ab4fbe1ec51614e28a13562e85b75222424081bb7ee47d5ff00b4f56211c17f2",
+      "bytes": 8707
+    },
+    {
+      "path": "finite-causal6-v1/mutants/BC01/source/src/trader/agent/brain/prompts.py",
+      "sha256": "d7a45b24dcab768b310d4e9b87bd93f61548fc2e704ad6788ca6122d7cd0cbc7",
+      "bytes": 8781
+    },
+    {
+      "path": "source/tests/unit/brain/test_prompt_binding.py",
+      "sha256": "dc08bb1161511a8e219edabc2b350c2bb968991232e35c2ea4872d284361e3a4",
+      "bytes": 10843
+    },
+    {
+      "path": "finite-causal6-v1/mutants/BC01/source/tests/unit/brain/test_prompt_binding.py",
+      "sha256": "dc08bb1161511a8e219edabc2b350c2bb968991232e35c2ea4872d284361e3a4",
+      "bytes": 10843
+    },
+    {
+      "path": "finite-causal6-v1/preparation-independent-source-harness-review-worker-v1.json",
+      "sha256": "fd367824e18eb72bed433e00be2f65741c2e4d537dca3ef07d72f1f613f400d1",
+      "bytes": 15972
+    }
+  ],
+  "next": "Root and different execution peer close the completed RED epoch; any classifier change, continuation or new execution requires its own explicit scope/epoch/release. No such action is authorized here."
+}

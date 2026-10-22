@@ -1,36 +1,381 @@
-"""R10 quality and protective bypass properties (Phase4 property file three)."""
+"""R10 quality and protective bypass properties, and the R11 brain-authority properties of
+AMENDMENT 3 with AMD8 M2 (Phase4 property file three).
 
-from dataclasses import replace
+The AI-origin generators live here: a flaw is one way the authority of an AI entry fails, drawn
+from literal ids, scopes and deadlines. Every flawed entry is judged beside its control, the same
+entry under a valid registered authority, so a rejection can only come from the flaw.
+"""
+
+import re
+from dataclasses import dataclass, replace
 from decimal import Decimal
+from typing import Any, Final
 
 from hypothesis import given
 from hypothesis import strategies as st
 
-from tests.unit.risk.engine_support import entry_case
+from tests.unit.risk.engine_support import entry_case, on_book, registered_for
+from tests.unit.risk.family_support import LONG, SHORT, FamilyCase, family_case, family_spec
 from tests.unit.risk.gate_support import (
     projected_quality,
     with_candidate_quality,
 )
 from tests.unit.risk.input_support import (
+    NOW_UTC_NS,
     make_account,
     make_modes,
     make_operating,
     make_position,
     make_venue_operating,
+    make_working_entry,
 )
-from tests.unit.risk.support import TRADE_ID, make_intent
+from tests.unit.risk.support import (
+    ARMING_ID,
+    CLIENT_ORDER_ID,
+    DECISION_ID,
+    TRADE_ID,
+    make_intent,
+)
+from trader_domain.clock import NS_PER_S
+from trader_domain.contract_family import ContractFamily
 from trader_domain.exchange_models import PositionDirection
+from trader_domain.guard_wire import AuthorityKind as GuardAuthorityKind
+from trader_domain.guard_wire import AuthoritySide
 from trader_domain.market_quality import DataState, GlobalState, InputKind
 from trader_domain.risk_codes import RiskCode
-from trader_domain.risk_evaluate import evaluate, evaluate_gates
+from trader_domain.risk_evaluate import decide, evaluate, evaluate_gates
 from trader_domain.risk_inputs import ReconciliationStatus
-from trader_domain.risk_intent import IntentEffect
+from trader_domain.risk_intent import (
+    AuthorityKind,
+    IntentEffect,
+    IntentOrigin,
+    RiskBook,
+    TradeIntent,
+)
 from trader_domain.risk_state import Trip, TripKind, TripSource
 from trader_domain.risk_verdict import VerdictDecision
+from trader_domain.venues import VenueId
 
 D = Decimal
 GOOD_STATES = frozenset({DataState.FRESH, DataState.QUIET, DataState.LAGGING})
 GOOD_GLOBALS = frozenset({GlobalState.OK, GlobalState.DEGRADED})
+APPROVALS = frozenset({VerdictDecision.APPROVED, VerdictDecision.APPROVED_CLIPPED})
+
+# --- AI-origin generators (AMENDMENT 3, AMD8 M2) ------------------------------------------------
+
+CROCKFORD: Final = "0123456789ABCDEFGHJKMNPQRSTVWXYZ"
+PRINTABLE: Final = "".join(chr(code) for code in range(0x21, 0x7F))
+# GLOSSARY 2.13 ids written out here; the engine's own pattern and prefix table are not used.
+WELL_FORMED: Final = re.compile(r"(?:dec|arm)_[0-9A-HJKMNP-TV-Z]{26}")
+PREFIX: Final = {AuthorityKind.PLAN: "dec_", AuthorityKind.ARMING: "arm_"}
+OTHER_KIND: Final = {AuthorityKind.PLAN: AuthorityKind.ARMING, AuthorityKind.ARMING: AuthorityKind.PLAN}
+CONTROL_REF: Final = {AuthorityKind.PLAN: DECISION_ID, AuthorityKind.ARMING: ARMING_ID}
+REGISTRY_KIND: Final = {
+    AuthorityKind.PLAN: GuardAuthorityKind.PLAN,
+    AuthorityKind.ARMING: GuardAuthorityKind.ARMING,
+}
+AUTHORITY_FIELDS: Final = (
+    "authority_ref",
+    "authority_kind",
+    "authority_valid_until_utc_ns",
+    "authority_scope",
+)
+# ENTER is ENTER_LONG or ENTER_SHORT by side; MOVE_PROTECTION is always a widening stop here.
+ENTRY_ACTIONS: Final = ("ENTER", "ADD", "REPLACE_ENTRY", "MOVE_PROTECTION")
+LAB_BOOKS: Final = frozenset({RiskBook.BACKTEST, RiskBook.SIMULATION})
+SPEC: Final = family_spec("BTC", ContractFamily.CRYPTO_PERPETUAL)
+OTHER_SYMBOLS: Final = ("ETHUSDT", "SOLUSDT", "XAUUSDT")
+OTHER_FAMILIES: Final = tuple(
+    family
+    for family in ContractFamily
+    if family not in {ContractFamily.CRYPTO_PERPETUAL, ContractFamily.UNKNOWN}
+)
+ULIDS: Final = st.text(alphabet=CROCKFORD, min_size=26, max_size=26)
+VALID_UNTIL: Final = NOW_UTC_NS + 3600 * NS_PER_S
+"""The control's deadline, an hour ahead of the evaluation time."""
+
+
+@dataclass(frozen=True, slots=True)
+class Flaw:
+    """One way the authority of an AI entry fails amendment 3 (AMD8 M2).
+
+    ``intent`` replaces authority fields of the intent (JSON values), ``row`` replaces fields of
+    the registry row that matches the control, ``keys`` are the ids that row is registered under
+    (None: the flawed intent's own id, or the control's when the intent has none) and
+    ``margin_ns`` replaces risk.guard.authority_margin_ms of the policy.
+    """
+
+    condition: str
+    intent: tuple[tuple[str, Any], ...] = ()
+    row: tuple[tuple[str, Any], ...] = ()
+    keys: tuple[str, ...] | None = None
+    margin_ns: int | None = None
+
+
+@dataclass(frozen=True, slots=True)
+class FlawedEntry:
+    action: str
+    side: PositionDirection
+    book: RiskBook
+    kind: AuthorityKind
+    flaw: Flaw
+
+
+def missing() -> st.SearchStrategy[Flaw]:
+    """One or more of the four authority fields absent."""
+    return st.sets(st.sampled_from(AUTHORITY_FIELDS), min_size=1).map(
+        lambda names: Flaw("missing", intent=tuple((name, None) for name in sorted(names)))
+    )
+
+
+def malformed(kind: AuthorityKind) -> st.SearchStrategy[Flaw]:
+    """A reference that is not a ``kind`` id, registered under that very text."""
+    own, other = PREFIX[kind], PREFIX[OTHER_KIND[kind]]
+    prefixes = ("", "dec", "arm", "dec-", "arm-", "DEC_", "ARM_", "plan_", "opp_", "trd_", "lva_")
+    refs = st.one_of(
+        ULIDS.map(lambda ulid: other + ulid),
+        st.tuples(st.sampled_from(prefixes), ULIDS).map("".join),
+        st.text(alphabet=CROCKFORD, max_size=40)
+        .filter(lambda ulid: len(ulid) != 26)
+        .map(lambda ulid: own + ulid),
+        st.tuples(ULIDS, st.integers(0, 25), st.sampled_from("ILOUilou-_.")).map(
+            lambda item: own + item[0][: item[1]] + item[2] + item[0][item[1] + 1 :]
+        ),
+        st.text(alphabet=PRINTABLE, min_size=1, max_size=64).filter(
+            lambda text: WELL_FORMED.fullmatch(text) is None
+        ),
+    )
+    return refs.map(lambda ref: Flaw("malformed", intent=(("authority_ref", ref),)))
+
+
+def unregistered(kind: AuthorityKind) -> st.SearchStrategy[Flaw]:
+    """A well-formed id that registered_authorities does not hold, or holds as another kind."""
+    own, other = PREFIX[kind], PREFIX[OTHER_KIND[kind]]
+    ref = CONTROL_REF[kind]
+    ulid = ref.removeprefix(own)
+    near = (other + ulid, ref.lower(), ref[:-1], ref + "0", " " + ref)
+    elsewhere = st.lists(
+        st.one_of(ULIDS.map(lambda value: own + value), st.sampled_from(near)),
+        max_size=3,
+        unique=True,
+    ).filter(lambda keys: ref not in keys)
+    return st.one_of(
+        elsewhere.map(lambda keys: Flaw("unregistered", keys=tuple(keys))),
+        ULIDS.filter(lambda value: value != ulid).map(
+            lambda value: Flaw("unregistered", intent=(("authority_ref", own + value),), keys=(ref,))
+        ),
+        st.sampled_from(
+            tuple(item for item in GuardAuthorityKind if item is not REGISTRY_KIND[kind])
+        ).map(lambda item: Flaw("unregistered", row=(("kind", item),))),
+    )
+
+
+@st.composite
+def expired(draw: st.DrawFn) -> Flaw:
+    """Now at or after valid_until minus the margin: on both sides, or on the intent's own or the
+    registered deadline while the other stays far ahead."""
+    margin = draw(st.integers(0, 10 * NS_PER_S))
+    lag = draw(st.one_of(st.integers(0, margin), st.integers(margin, 10**12)))
+    deadline = NOW_UTC_NS + margin - lag
+    where = draw(st.sampled_from(("both", "intent", "registry")))
+    return Flaw(
+        "expired",
+        intent=() if where == "registry" else (("authority_valid_until_utc_ns", deadline),),
+        row=() if where == "intent" else (("valid_until_utc_ns", deadline),),
+        margin_ns=margin,
+    )
+
+
+def scoped(  # noqa: PLR0913 - every scope part is explicit at the call site
+    *,
+    symbols: tuple[str, ...] = (),
+    clusters: tuple[tuple[str, ...], ...] = (),
+    families: tuple[ContractFamily, ...] = (),
+    excluded: tuple[str, ...] = (),
+    sides: tuple[PositionDirection, ...],
+    row: tuple[tuple[str, Any], ...] = (),
+) -> Flaw:
+    """An intent scope and the registry row that matches it exactly, then ``row`` on that row."""
+    scope = {
+        "symbols": list(symbols),
+        "clusters": [
+            {"name": f"group{index}", "symbols": list(members)}
+            for index, members in enumerate(clusters)
+        ],
+        "families": [family.value for family in families],
+        "excluded_symbols": list(excluded),
+        "sides": [side.value for side in sides],
+    }
+    members = (*symbols, *(symbol for group in clusters for symbol in group))
+    return Flaw(
+        "out of scope",
+        intent=(("authority_scope", scope),),
+        row=(
+            ("symbols", tuple(dict.fromkeys(members))),
+            ("families", families),
+            ("excluded_symbols", excluded),
+            ("sides", tuple(AuthoritySide(side.value) for side in sides)),
+            *row,
+        ),
+    )
+
+
+def out_of_scope(side: PositionDirection) -> st.SearchStrategy[Flaw]:
+    """The symbol, side, family or venue outside the scope, or the registered scope differs."""
+    symbol = SPEC.symbol  # its own reference symbol (family_case)
+    opposite = SHORT if side is LONG else LONG
+    others = st.lists(st.sampled_from(OTHER_SYMBOLS), min_size=1, unique=True).map(tuple)
+    families = st.lists(st.sampled_from(OTHER_FAMILIES), min_size=1, unique=True).map(tuple)
+    differs = (
+        (("symbols", ("ETHUSDT",)),),
+        (("symbols", (symbol, "ETHUSDT")),),
+        (("sides", (AuthoritySide.LONG, AuthoritySide.SHORT)),),
+        (("sides", (AuthoritySide(opposite.value),)),),
+        (("families", (ContractFamily.CRYPTO_PERPETUAL,)),),
+        (("excluded_symbols", ("ETHUSDT",)),),
+    )
+    return st.one_of(
+        st.just(scoped(symbols=(symbol,), sides=(opposite,))),
+        others.map(lambda names: scoped(symbols=names, sides=(side,))),
+        others.map(lambda names: scoped(clusters=(names,), sides=(side,))),
+        st.tuples(st.booleans(), st.lists(st.sampled_from(OTHER_FAMILIES), unique=True)).map(
+            lambda item: scoped(
+                symbols=(symbol,) if item[0] else (),
+                families=(ContractFamily.CRYPTO_PERPETUAL, *item[1]),
+                excluded=(symbol,),
+                sides=(side,),
+            )
+        ),
+        families.map(lambda names: scoped(families=names, sides=(side,))),
+        st.sets(st.sampled_from(tuple(VenueId))).map(
+            lambda venues: Flaw(
+                "out of scope",
+                row=(("exclude_venues", tuple(sorted({VenueId.BINANCE, *venues}))),),
+            )
+        ),
+        st.sampled_from(differs).map(lambda row: Flaw("out of scope", row=row)),
+    )
+
+
+def lab_assumed() -> st.SearchStrategy[Flaw]:
+    """The lab's assumed arming (hand-off H-5) registered as an ARMING, for PAPER and LIVE."""
+    return ULIDS.map(
+        lambda ulid: Flaw(
+            "lab assumed",
+            intent=(("authority_kind", "LAB_ASSUMED_ARMED"), ("authority_ref", "arm_" + ulid)),
+            row=(("kind", GuardAuthorityKind.ARMING),),
+        )
+    )
+
+
+@st.composite
+def flawed_entries(draw: st.DrawFn) -> FlawedEntry:
+    book = draw(st.sampled_from(tuple(RiskBook)))
+    side = draw(st.sampled_from((LONG, SHORT)))
+    kind = draw(st.sampled_from(tuple(PREFIX)))
+    conditions = [missing(), malformed(kind), unregistered(kind), expired(), out_of_scope(side)]
+    if book not in LAB_BOOKS:
+        conditions.append(lab_assumed())
+    flaw = draw(st.one_of(*conditions))
+    action = draw(st.sampled_from(ENTRY_ACTIONS))
+    return FlawedEntry(action=action, side=side, book=book, kind=kind, flaw=flaw)
+
+
+def ai_entry(
+    action: str, side: PositionDirection, book: RiskBook, kind: AuthorityKind
+) -> FamilyCase:
+    """The control: an AI ``action`` in ``side`` on ``book`` at 100 USD under a valid ``kind``
+    authority that the guard registry holds. A held .01 position (ADD, MOVE_PROTECTION) or a
+    working entry (REPLACE_ENTRY) is in the book; MOVE_PROTECTION widens the stop by 0.5."""
+    long = side is LONG
+    held = (
+        (
+            make_position(
+                symbol=SPEC.symbol,
+                direction=side,
+                quantity=D(".01"),
+                entry_price=D(100),
+                stop_price=D(99) if long else D(101),
+                leverage=1,
+                isolated_wallet=D(1),
+                liquidation_price=D(".5") if long else D(199),
+            ),
+        )
+        if action in {"ADD", "MOVE_PROTECTION"}
+        else ()
+    )
+    intent, inputs, limits, state, derived, policy = family_case(
+        SPEC, price=D(100), direction=side, positions=held
+    )
+    document = intent.model_dump(mode="json") | {
+        "origin": "AI",
+        "authority_ref": CONTROL_REF[kind],
+        "authority_kind": kind.value,
+        "authority_valid_until_utc_ns": VALID_UNTIL,
+        "authority_scope": {
+            "symbols": [intent.reference_symbol],
+            "clusters": [],
+            "families": [],
+            "excluded_symbols": [],
+            "sides": [side.value],
+        },
+    }
+    if action != "ENTER":
+        document |= {"action": action, "trade_ref": TRADE_ID, "leg": 1}
+    if action == "REPLACE_ENTRY":
+        document["target_ref"] = CLIENT_ORDER_ID
+        working = make_working_entry(
+            symbol=SPEC.symbol,
+            direction=side,
+            quantity=D(".5"),
+            price=D(100),
+            stop_price=D(99) if long else D(101),
+            trade_ref=TRADE_ID,
+        )
+        account = inputs.accounts[0].model_copy(update={"working_entries": (working,)})
+        inputs = inputs.model_copy(update={"accounts": (account,)})
+    if action == "MOVE_PROTECTION":
+        document |= {
+            "order_kind": None,
+            "entry_price": None,
+            "time_in_force": None,
+            "sizing": None,
+            "invalidation_price": None,
+            "leverage_request": None,
+            "margin_type_pref": None,
+            "protection": {
+                "stop": {
+                    "trigger_price": "98.5" if long else "101.5",
+                    "working_type": "MARK_PRICE",
+                },
+                "take_profits": [],
+                "trailing": None,
+            },
+        }
+    intent = TradeIntent.model_validate(document)
+    assert policy.guard is not None
+    registry = {CONTROL_REF[kind]: registered_for(intent)}
+    policy = replace(policy, guard=replace(policy.guard, registered_authorities=registry))
+    return on_book((intent, inputs, limits, state, derived, policy), book)
+
+
+def flawed(control: FamilyCase, flaw: Flaw) -> FamilyCase:
+    """``control`` with ``flaw`` applied to its intent, its registry and its margin."""
+    intent, inputs, limits, state, derived, policy = control
+    assert policy.guard is not None
+    changed = TradeIntent.model_validate(intent.model_dump(mode="json") | dict(flaw.intent))
+    own = changed.authority_ref if changed.authority_ref is not None else intent.authority_ref
+    assert own is not None
+    row = replace(registered_for(intent), **dict(flaw.row))
+    registry = dict.fromkeys((own,) if flaw.keys is None else flaw.keys, row)
+    policy = replace(
+        policy,
+        guard=replace(policy.guard, registered_authorities=registry),
+        authority_margin_ns=policy.authority_margin_ns
+        if flaw.margin_ns is None
+        else flaw.margin_ns,
+    )
+    return changed, inputs, limits, state, derived, policy
 
 
 @given(
@@ -72,33 +417,52 @@ def test_p3_real_aggregate_quality_and_forged_flags_obey_independent_gate(
 
 
 @given(
-    action=st.sampled_from(("REDUCE", "CLOSE", "MOVE_PROTECTION")),
+    action=st.sampled_from(("REDUCE", "CLOSE", "MOVE_PROTECTION", "CANCEL_ENTRY")),
     side=st.sampled_from((PositionDirection.LONG, PositionDirection.SHORT)),
     reduce_percent=st.integers(min_value=1, max_value=99),
+    book=st.sampled_from(tuple(RiskBook)),
+    origin=st.sampled_from(("MANUAL", "AI")),
+    authority=st.one_of(
+        st.just(Flaw("none", intent=tuple((name, None) for name in AUTHORITY_FIELDS))),
+        missing(),
+        malformed(AuthorityKind.PLAN),
+        unregistered(AuthorityKind.PLAN),
+        expired(),
+        out_of_scope(LONG),
+        lab_assumed(),
+    ),
 )
-def test_inverse_valid_reduction_ignores_all_ntcs_trips_nan_stats_and_guard(
+def test_inverse_valid_reduction_ignores_all_ntcs_trips_nan_stats_and_guard(  # noqa: PLR0913 - one drawn value per independent fact
     action: str,
     side: PositionDirection,
     reduce_percent: int,
+    book: RiskBook,
+    origin: str,
+    authority: Flaw,
 ) -> None:
+    """INV-20 and AMENDMENT 3: protection never waits for a brain. A reduction of the user's or
+    of an AI book, on every book, with no authority or any authority an entry would be refused
+    for, and with the guard unavailable, stays APPROVED."""
     _, inputs, _limits, state, _, policy = entry_case()
     long = side is PositionDirection.LONG
     old_stop, tightened_stop = (D(81000), "81518.60") if long else (D(84000), "83000")
     held = make_position(direction=side, stop_price=old_stop)
+    working = make_working_entry(symbol=held.symbol, direction=side, trade_ref=TRADE_ID)
+    protective = action == "MOVE_PROTECTION"
+    unordered = protective or action == "CANCEL_ENTRY"
     intent = make_intent(
+        book=book.value,
         action=action,
         trade_ref=TRADE_ID,
-        origin="MANUAL",
-        authority_ref=None,
-        authority_kind=None,
-        authority_valid_until_utc_ns=None,
-        authority_scope=None,
+        target_ref=CLIENT_ORDER_ID if action == "CANCEL_ENTRY" else "NONE",
+        origin=origin,
+        **dict(authority.intent),
         leg=2,
         sizing=None,
         leverage_request=None,
         margin_type_pref=None,
         invalidation_price=None,
-        order_kind=None if action == "MOVE_PROTECTION" else "MARKET",
+        order_kind=None if unordered else "MARKET",
         entry_price=None,
         time_in_force=None,
         reduce_fraction=str(D(reduce_percent) / D(100)) if action == "REDUCE" else None,
@@ -107,9 +471,9 @@ def test_inverse_valid_reduction_ignores_all_ntcs_trips_nan_stats_and_guard(
             "take_profits": [],
             "trailing": None,
         }
-        if action == "MOVE_PROTECTION"
+        if protective
         else None,
-        timeframe="1h" if action == "MOVE_PROTECTION" else None,
+        timeframe="1h" if protective else None,
     )
     quality, feed = projected_quality(
         judged_utc_ns=inputs.now_utc_ns,
@@ -123,9 +487,11 @@ def test_inverse_valid_reduction_ignores_all_ntcs_trips_nan_stats_and_guard(
     poisoned_mark = market.mark.model_copy(update={"mark_price": D("NaN"), "index_price": D("NaN")})
     inputs = inputs.model_copy(
         update={
+            "book": book,
             "accounts": (
                 make_account(
                     positions=(held,),
+                    working_entries=(working,),
                     reconciled=False,
                     modes=make_modes(one_way=False, single_asset_ok=False, trading_locked=True),
                 ),
@@ -155,6 +521,7 @@ def test_inverse_valid_reduction_ignores_all_ntcs_trips_nan_stats_and_guard(
     )
     state = state.model_copy(
         update={
+            "book": book,
             "trips": tuple(
                 Trip(
                     trip_id=f"inverse-{kind.value}",
@@ -179,9 +546,44 @@ def test_inverse_valid_reduction_ignores_all_ntcs_trips_nan_stats_and_guard(
     # or serialized on this path. The held target itself remains well formed.
     answer = evaluate(intent, inputs, None, state, None, policy)
     assert answer.verdict.effect is IntentEffect.RISK_REDUCING
+    assert answer.verdict.book is book
     assert answer.verdict.decision is VerdictDecision.APPROVED
     assert answer.verdict.reason_codes == ()
     assert answer.approval is None
     assert answer.protection_approval is None
     assert answer.verdict.reservation_id is None
     assert answer.verdict.limit_set_hash is None
+
+
+@given(entry=flawed_entries())
+def test_amd3_no_ai_entry_without_a_valid_registered_authority_is_ever_approved(
+    entry: FlawedEntry,
+) -> None:
+    """AMENDMENT 3 with AMD8 M2: an AI ENTER_LONG, ENTER_SHORT, ADD, REPLACE_ENTRY or widening
+    MOVE_PROTECTION on any book is REJECTED with exactly RISK.NO_BRAIN_AUTHORITY when its
+    authority is missing, malformed, absent from registered_authorities, expired (now at or after
+    valid_until minus the margin), out of scope, or the lab's assumption on PAPER or LIVE. The
+    control with a valid registered authority is approved, and the user's own order with the same
+    fields is exempt."""
+    control = ai_entry(entry.action, entry.side, entry.book, entry.kind)
+    approved = decide(*control)
+    assert approved.verdict.decision in APPROVALS, approved.verdict.reason_codes
+    assert (approved.approval or approved.protection_approval) is not None
+    case = flawed(control, entry.flaw)
+    intent = case[0]
+    if entry.flaw.condition == "malformed":
+        assert intent.authority_ref is not None
+        assert not (
+            intent.authority_ref.startswith(PREFIX[entry.kind])
+            and WELL_FORMED.fullmatch(intent.authority_ref) is not None
+        )
+    answer = decide(*case)
+    assert answer.verdict.effect is IntentEffect.RISK_INCREASING
+    assert answer.verdict.decision is VerdictDecision.REJECTED
+    assert answer.verdict.reason_codes == (RiskCode.NO_BRAIN_AUTHORITY,)
+    assert answer.approval is None
+    assert answer.protection_approval is None
+    assert answer.verdict.reservation_id is None
+    manual = intent.model_copy(update={"origin": IntentOrigin.MANUAL})
+    exempt = decide(manual, *case[1:])
+    assert exempt.verdict.decision in APPROVALS, exempt.verdict.reason_codes

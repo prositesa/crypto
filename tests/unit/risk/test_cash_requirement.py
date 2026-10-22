@@ -16,6 +16,7 @@ from trader.risk.cash import (
     OpeningCashRequirement,
     PayingPool,
     opening_cash_requirement_from_context,
+    rederived_native_amount,
 )
 from trader_domain.contract_family import ContractFamily, QuantityUnit
 from trader_domain.exchange_models import PositionDirection
@@ -53,7 +54,9 @@ def _fees(case: FamilyCase, *, rate: Decimal = _FEE) -> FamilyCase:
     return case[0], inputs, *case[2:5], policy
 
 
-def _anchors(case: FamilyCase) -> tuple[DecisionContextV2, GateAnswer, dict[str, Any]]:
+def _anchors(
+    case: FamilyCase, release: str = _RELEASE
+) -> tuple[DecisionContextV2, GateAnswer, dict[str, Any]]:
     answer = evaluate(*case)
     if answer.approval is not None:
         assert verify_approval(*case, answer)
@@ -62,7 +65,7 @@ def _anchors(case: FamilyCase) -> tuple[DecisionContextV2, GateAnswer, dict[str,
         original_ceiling=case[5].ceiling,
         original_guard=case[5].guard,
         expected_answer=answer,
-        release_sha256=_RELEASE,
+        release_sha256=release,
         record_prev_hash=GENESIS_HASH,
         record_at_utc_ns=case[1].now_utc_ns,
     )
@@ -71,14 +74,16 @@ def _anchors(case: FamilyCase) -> tuple[DecisionContextV2, GateAnswer, dict[str,
         answer,
         {
             "expected_context_hash": context.context_hash,
-            "expected_release_sha256": _RELEASE,
+            "expected_release_sha256": release,
             "expected_record_bytes": context.cited_record().to_json().encode("ascii"),
         },
     )
 
 
-def _produce(case: FamilyCase) -> tuple[OpeningCashRequirement, GateAnswer]:
-    context, answer, anchors = _anchors(case)
+def _produce(
+    case: FamilyCase, release: str = _RELEASE
+) -> tuple[OpeningCashRequirement, GateAnswer]:
+    context, answer, anchors = _anchors(case, release)
     return opening_cash_requirement_from_context(context.to_bytes(), **anchors), answer
 
 
@@ -168,14 +173,14 @@ def test_real_verified_families_keep_native_margin_and_exact_cash_oracles(
     assert requirement.paying_pool.segment is answer.approval.venue
 
 
-def _boundary(coin: str, available: Decimal) -> FamilyCase:
+def _boundary(coin: str, available: Decimal, other_price: Decimal = D(100)) -> FamilyCase:
     other = "ETH" if coin == "BTC" else "BTC"
     case = family_case(
         family_spec(coin, ContractFamily.CRYPTO_PERPETUAL),
         price=D(100),
         notional=D(500),
         extra_specs=(family_spec(other, ContractFamily.CRYPTO_PERPETUAL),),
-        prices={other: D(100)},
+        prices={other: other_price},
         pools=(make_pool(available_balance=available),),
     )
     intent = TradeIntent.model_validate(

@@ -1,0 +1,74 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/boundary/test_scope_rule.py tests/architecture/test_tripwires.py
+........................................................................ [  8%]
+........................................................................ [ 17%]
+........................................................................ [ 25%]
+........................................................................ [ 34%]
+........................................................................ [ 43%]
+........................................................................ [ 51%]
+........................................................................ [ 60%]
+........................................................................ [ 69%]
+........................................................................ [ 77%]
+........................................................................ [ 86%]
+........................................................................ [ 95%]
+..F.....................................                                 [100%]
+=================================== FAILURES ===================================
+______ test_native_empty_bypass_retains_getter_donation_before_predicate _______
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7ef1b1c6d8d0>
+
+    def test_native_empty_bypass_retains_getter_donation_before_predicate(
+        monkeypatch: pytest.MonkeyPatch,
+    ) -> None:
+        def run(
+            scanner: Callable[[ast.Module, str], list[Violation]],
+        ) -> tuple[list[Violation], list[object]]:
+            events: list[object] = []
+    
+            class Search:
+                def search(self, value: str) -> bool:
+                    events.append(("search", value))
+                    return value == "listen_key"
+    
+            class GetterName(ast.Name):
+                def __getattribute__(self, name: str) -> object:
+                    if name == "id":
+                        events.append("id-getter")
+                        scope_rule._STREAM_IDENTIFIER = cast("re.Pattern[str]", Search())
+                    return cast("object", object.__getattribute__(self, name))
+    
+            name = GetterName(id="listen_key", ctx=ast.Load(), lineno=4)
+            tree = ast.Module(body=[ast.Expr(value=name)], type_ignores=[])
+            with monkeypatch.context() as patch:
+                patch.setattr(scope_rule, "_STREAM_IDENTIFIER", scope_rule._STREAM_IDENTIFIER)
+                found = scanner(tree, "getter.py")
+            return found, events
+    
+        old, old_events = run(_before_native_empty_bypass())
+        current, current_events = run(scope_rule._stream_findings)
+        assert current == old
+>       assert current_events == old_events == ["id-getter", ("search", "listen_key")]
+E       AssertionError: assert ['id-getter', 'id-getter', 'id-getter', 'id-getter', ('search', 'listen_key')] == ['id-getter', ('search', 'listen_key')]
+E         
+E         At index 1 diff: 'id-getter' != ('search', 'listen_key')
+E         Left contains 3 more items, first extra item: 'id-getter'
+E         
+E         Full diff:
+E           [
+E         +     'id-getter',
+E         +     'id-getter',
+E         +     'id-getter',
+E               'id-getter',
+E               (
+E                   'search',
+E                   'listen_key',
+E               ),
+E           ]
+
+tests/unit/boundary/test_scope_rule.py:1244: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/boundary/test_scope_rule.py::test_native_empty_bypass_retains_getter_donation_before_predicate
+1 failed, 831 passed in 42.33s
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-22T11:45:02.914509+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 82016, "steps": {"snapshot": {"exit": 0, "seconds": 8.9, "tail": "{\"files\": 985, \"directories\": 114, \"skipped\": 0}", "files": 985, "directories": 114, "skipped": 0}, "install": {"exit": 0, "seconds": 3.1, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 44.1, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 1, "passed": 831}, "deselected": 0, "failures": [{"id": "tests/unit/boundary/test_scope_rule.py::test_native_empty_bypass_retains_getter_donation_before_predicate", "kind": "failed", "fingerprint": "fba9fab200b203d7a86149696476e359d9c21d21e51500dc674556469a1acccd", "lines": ["E       AssertionError: assert ['id-getter', 'id-getter', 'id-getter', 'id-getter', ('search', 'listen_key')] == ['id-getter', ('search', 'listen_key')]", "E", "E         At index 1 diff: 'id-getter' != ('search', 'listen_key')", "E         Left contains 3 more items, first extra item: 'id-getter'", "E", "E         Full diff:", "E           [", "E         +     'id-getter',", "E         +     'id-getter',", "E         +     'id-getter',", "E               'id-getter',", "E               (", "E                   'search',", "E                   'listen_key',", "E               ),", "E           ]"]}], "skips": {}}}}}

@@ -1,0 +1,67 @@
+{
+ "label": "R11-SCOPE-NATIVE-EMPTY-FOCUS",
+ "head": "e584c9ffcc55e3a95662c45a5667e6d24b83a44f",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "failed: tests/unit/boundary/test_scope_rule.py::test_native_empty_bypass_retains_getter_donation_before_predicate"
+ ],
+ "started_utc": "2026-10-22T11:45:02.914509+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 82016,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 8.9,
+   "tail": "{\"files\": 985, \"directories\": 114, \"skipped\": 0}",
+   "files": 985,
+   "directories": 114,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 3.1,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 44.1,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 1,
+     "passed": 831
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/boundary/test_scope_rule.py::test_native_empty_bypass_retains_getter_donation_before_predicate",
+      "kind": "failed",
+      "fingerprint": "fba9fab200b203d7a86149696476e359d9c21d21e51500dc674556469a1acccd",
+      "lines": [
+       "E       AssertionError: assert ['id-getter', 'id-getter', 'id-getter', 'id-getter', ('search', 'listen_key')] == ['id-getter', ('search', 'listen_key')]",
+       "E",
+       "E         At index 1 diff: 'id-getter' != ('search', 'listen_key')",
+       "E         Left contains 3 more items, first extra item: 'id-getter'",
+       "E",
+       "E         Full diff:",
+       "E           [",
+       "E         +     'id-getter',",
+       "E         +     'id-getter',",
+       "E         +     'id-getter',",
+       "E               'id-getter',",
+       "E               (",
+       "E                   'search',",
+       "E                   'listen_key',",
+       "E               ),",
+       "E           ]"
+      ]
+     }
+    ],
+    "skips": {}
+   }
+  }
+ }
+}

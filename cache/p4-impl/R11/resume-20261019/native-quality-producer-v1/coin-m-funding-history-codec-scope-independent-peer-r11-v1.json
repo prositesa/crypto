@@ -1,0 +1,155 @@
+{
+  "status": "BOUNDED_NEW9_SCOPE_SUITABLE_DRAFT_NON_CLEAR_UNTIL_REQUIRED_UNKNOWN_FIELDS_CORRECTION",
+  "reviewer": "/root/r11_feasibility",
+  "draft_path": ".cache/p4-impl/R11/resume-20261019/native-quality-producer-v1/coin-m-funding-history-codec-contract-scope-draft-01a16039-v1.json",
+  "draft_sha256": "556087fdf9e3b5e2994c582428c95ec1199ca84df7eddfbe8c0fcc05d7d643ac",
+  "operations": "Read actual helper/source contracts and draft; stdlib AST/hash comparison only. No product import, tools/tests, network/model/exchange, candidate construction or actual edits.",
+  "selective_actual_pins": {
+    "src/trader/adapters/binance/market_client.py": "7fe59b8f0c3e62c8dc3d407566134aa6a0657c1d0700cf8a0c4b882fe6b1d296",
+    "src/trader/adapters/binance/parse_market_rest.py": "7f21fe09ff8c7d7ec54a549b8aff03294bc20665dee3d27be595b2b3a752957a",
+    "src/trader/adapters/binance/market_endpoints.py": "64adc4cea6aa3e4bb279ed4ac4ff11447635b415a9b0d34685f0c8f4b55b56fa",
+    "src/trader/adapters/binance/client.py": "d5e79d2e5d721b6f52ff30d4e7ee592859a44dbf4f1e882b95d6d63eeff43625",
+    "src/trader/adapters/binance/parsing.py": "cca7814bf41bc11c8cb6a48ad297249f7220309712bcb1b538f960d5e80003c1",
+    "src/trader/adapters/base/readonly.py": "e077c6b0eda4f46d959cfbdae7139b2cf3903fae1c94fe622503749021866c6a",
+    "src/trader_domain/exchange_models.py": "440ff6013eef32f08274a55e3d96cd96ec80de43069ea73025b9de9fad67aabe",
+    "src/trader/adapters/binance/settings.py": "e7ab7645d70fa5609f813780704f5a8ae2baa537c88d4956ccc7048bda9b5432",
+    "src/trader/adapters/binance/budget.py": "f72d1a61b7d2e1c019a9703467aa0706192c58bc2c3d4a38421521008969c30b",
+    "src/trader_domain/market_ports.py": "9e9c233a9936a3b08f0c6c44c512353f96c3b9defe6fd06309dfb4be18dcf1a0",
+    "tests/unit/binance_market/test_market_endpoints.py": "b8209009bae232f8cb74f32376263e119be924ff8532ea23eddee073067bd2f8",
+    "tests/unit/binance_read/test_scope_law.py": "6315e99b25813403280db91e9614e618fc5e036721d85eec2f979bc1d562acc4",
+    "tests/unit/binance_market/test_market_client.py": "2eac6478fa7fddbf5f33f8df514692642fbb5621b8419a51f44eba3477856de1",
+    "src/trader_domain/market_models.py": "a08f00620c879fe92c41ba501c749cf39a276318e7d70cd34e514380525d9fe8",
+    "src/trader/adapters/binance/adapter.py": "4d2031b1ef692fecbb7191b620542b57cb36e2a7d06eb82d366d37e6ece5acb7",
+    "docs/research/binance.md": "55f7020a8819dfda2d9a93f08a2e7a84334cb8a5669ecf58bbf0d446466d45b5",
+    "tests/architecture/rules/imports.py": "21b0e4cc1eca56f72fe524084c60208f36cbf4089482824f6ba28700e6f0beab"
+  },
+  "selective_AST_anchors_verified": 23,
+  "reference_pins_verified": [
+    {
+      "path": ".cache/p4-impl/R11/resume-20261019/native-quality-producer-v1/native-funding-original-source-next-proposal-01a16039-v1.json",
+      "sha256": "5a9b15f2491d96bee9a0fafb26d47acf4a4f41e5ed84b33bc8005c66111e5ec5"
+    },
+    {
+      "path": ".cache/p4-impl/R11/resume-20261019/native-quality-producer-v1/funding-official-docs-boundary-root-20261022.json",
+      "sha256": "8fb7c1e915f7402ef305e2b4c6af2f6f8ab141ce62ebbc9695ca6cfb09d3e436"
+    },
+    {
+      "path": ".cache/p4-impl/R11/resume-20261019/native-quality-producer-v1/actual7-adoption.json",
+      "sha256": "63968226ff1681f5cd7c8f340eb8cbd05f1ffba2c22c9e564adba9dfa10f23ec"
+    },
+    {
+      "path": ".cache/design/coinm/out/22_fundingRate_perp.json",
+      "sha256": "59a1c5cdc80443a96b91b66973a9182a7a973a054fbc47f97b90420ff2a37a51"
+    },
+    {
+      "path": ".cache/design/coinm/out/23_fundingRate_dlv.json",
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    }
+  ],
+  "required_correction": {
+    "id": "CFH-01",
+    "severity": "contract blocker for uncorrected draft",
+    "location": "closed_wire_codec.row and unknown-field negative tests",
+    "observed": "The draft rejects every additional row field. Existing parsing.py module contract explicitly tolerates fields it does not read; docs/research/binance.md BX-DC-18 amendment at567 explicitly retains tolerate-new-fields policy.",
+    "replacement": "Exact plain dict and exact native string keys are checked before membership/hash/lookup. Require symbol/fundingTime/fundingRate and strictly decode known optional markPrice/rateType. Ignore additional fields without evaluating/printing their values. Return only factual known projection; make no semantic or source-field completeness assertion.",
+    "rate_type": "Keep rateType exact bounded opaque text, including empty text, because no settlement classification/success is produced. Any future semantic interpretation of unknown values must remain UNKNOWN/unavailable, not Regular or execution success.",
+    "test_oracle": "Additional exact-native-string key with arbitrary offered value is tolerated without invoking value callbacks; malformed key shape fails with fixed reason before hash/equality. Missing/wrong known fields remain whole-page failures. Preserve list duplicates and source order.",
+    "authority": "Root independently read/accepted required correction in this session; no product-spec/user decision or general decoder exception is inferred."
+  },
+  "direct_DTO_and_parser_review": [
+    {
+      "boundary": "Native guards first",
+      "requirement": "New L0 request/row/page constructors use exact type checks before protocols: type(str) before len/upper/iteration; type(int) before bounds; exact ContractVenue and identity COIN_M; type(Decimal) before is_finite/as_tuple/adjusted; exact request/tuple/row before field access. Bool/subclasses are refused. Do not reuse permissive isinstance/coercing helpers unchanged."
+    },
+    {
+      "boundary": "Decimal exponent semantics",
+      "source_fact": "Both parse_market_rest._decimal and market_models._decimal_fault use len(number.as_tuple().digits)<=DECIMAL_MAX_DIGITS and abs(number.adjusted())<=DECIMAL_MAX_EXPONENT, not the raw DecimalTuple exponent. Constants are40 and30.",
+      "requirement": "State/use adjusted() for direct exact finite Decimal values too. An implementation using abs(as_tuple().exponent)<=30 would differ. Preserve signed zero/scale within these original bounds; do not normalize, quantize, float-convert, impose fee[-1,1] or change constants."
+    },
+    {
+      "boundary": "Wire vs direct values",
+      "requirement": "Wire numbers must remain exact native strings in original <=64-char ASCII plain-number grammar, signed only for fundingRate. Direct records accept exact native Decimal within original finite/digits/adjusted bounds; scientific-form wire strings are refused even where an equivalent direct Decimal is representable. Optional None in a direct record denotes absence, while present wire null/empty-number is refused."
+    },
+    {
+      "boundary": "Symbol distinction",
+      "source_fact": "market_models._symbol_fault does not enforce uppercase, while exchange_models._valid_symbol does. market_client._checked_symbol additionally uses query-safe Unicode alphanumeric plus adapter SYMBOL_EXTRA_CHARS=\"_-\".",
+      "requirement": "Implement the draft uppercase/no-whitespace/control/native64 symbol contract explicitly in new L0 records; do not import adapter helpers into L0. Client additionally applies existing _checked_symbol before params/budget. If the L0 record permits a valid observed symbol outside query alphabet, it still confers no right to transmit it."
+    },
+    {
+      "boundary": "Times, tuple and page",
+      "requirement": "Exact int0..MAX_INT64; limit1..1000; None omitted and0 sent; start<=end; exact row venue/symbol and inclusive window match in page; len bound before row traversal; preserve every row in arrival order, including contradictory/identical repeats, without claiming authoritative last-settled result."
+    },
+    {
+      "boundary": "Error containment",
+      "source_fact": "Existing _local embeds str(ValueError/TypeError) into its fixed local-rejection diagnostic; _whole maps ParseFailure to its safe field/reason and other ValueError to invalid_value.",
+      "requirement": "New DTO validation errors must use only fixed text. Parser locations are fixed field names and bounded native indexes; never format raw symbol/rateType/key/value/type repr. Native shape refusal prevents donated callbacks before known-field access."
+    },
+    {
+      "boundary": "Immutable values, bounded trust",
+      "requirement": "Detach decoded rows/dicts into native immutable tuple/records so subsequent list/dict mutation does not change page. Frozen dataclasses do not promise isolation against arbitrary object.__setattr__/interpreter manipulation; no native/current authority is created by exact record construction."
+    }
+  ],
+  "source_pipeline_findings": {
+    "CM_weight1": "Positive1 is compatible with existing WeightBudget.admit; DATA and configured COIN_M host reuse the existing shared pool/ban/throttle/refund pipeline. No budget/client/settings edit or UM500/5min implementation is included.",
+    "configured_cap": "ReadClient._cap(ORDINARY) returns settings.max_response_bytes; current default is4*1024*1024. Existing HttpRequest carries it to transport. Preserve configured lower/higher caps and cap enforcement; parser(object) cannot assert original raw-byte cap or response identity.",
+    "one_public_read": "New explicit public fetch_coin_m_funding_history is appropriate beside unchanged seven-method MarketRest. Validate via _local before _get; one identity-pinned table endpoint, one request, no client clock/exchange-now read, signing, retry, paging/polling or native invocation.",
+    "projection_only": "Request+rows from the decoded-body seam supplies neither raw hash nor receipt/fetched/as_of/prediction/delivery/current/coverage/settlement reduction. No FundingSample or native family/compiler is built.",
+    "literal_scope": "Exact9 files are sufficient for this conditional proposal; original functions/classes/initializers/budgets/parser helpers/settings/market port must stay whole AST exact. Existing public_surface assertion receives its real additive method; no underscore workaround.",
+    "old_test_edits": "Exactly additive endpoint import+new endpoint test; two new fundingRate path literals in independent scope set/assertion; one new public_surface member. Inverse normalization must restore whole original modules/all old assertions. No architecture grants, network/account/private endpoint broadening or financial-policy changes."
+  },
+  "exact9_scope": {
+    "production_four": [
+      "src/trader_domain/funding_history.py",
+      "src/trader/adapters/binance/market_endpoints.py",
+      "src/trader/adapters/binance/parse_market_rest.py",
+      "src/trader/adapters/binance/market_client.py"
+    ],
+    "new_test_two": [
+      "tests/unit/domain/test_funding_history.py",
+      "tests/unit/binance_market/test_coin_m_funding_history.py"
+    ],
+    "old_test_three": [
+      "tests/unit/binance_market/test_market_endpoints.py",
+      "tests/unit/binance_read/test_scope_law.py",
+      "tests/unit/binance_market/test_market_client.py"
+    ],
+    "unchanged_explicit": [
+      "src/trader_domain/market_ports.py",
+      "src/trader/adapters/binance/client.py",
+      "src/trader/adapters/binance/budget.py",
+      "src/trader/adapters/binance/parsing.py",
+      "src/trader/adapters/binance/settings.py",
+      "all native source protocols/families/controller/repository and financial/quality code",
+      "architecture/grants and every other old test"
+    ],
+    "new_paths_absent_at_read": {
+      "src/trader_domain/funding_history.py": true,
+      "tests/unit/domain/test_funding_history.py": true,
+      "tests/unit/binance_market/test_coin_m_funding_history.py": true
+    },
+    "current_new_method_absent": {
+      "path": "src/trader/adapters/binance/market_client.py",
+      "method": "fetch_coin_m_funding_history",
+      "absent": true
+    },
+    "current_new_parser_absent": {
+      "path": "src/trader/adapters/binance/parse_market_rest.py",
+      "parser": "parse_coin_m_funding_history",
+      "absent": true
+    },
+    "no_current_epoch_claim": "Selective bytes below match adoption63968226. No full inventory, HEAD, clean status, current source/SAME2 freeze or gate acceptance assertion is made."
+  },
+  "meaningful_candidate_validation_after_root_grant": [
+    "Freeze final9/preimages/updated contract/official and historical capture pins, then independent full-module inverse AST for all existing source/test functions.",
+    "Direct DTO and parser adverse matrix must distinguish exact native bool/subclasses, finite/NaN/infinite Decimal, adjusted exponent versus tuple exponent, digits/length and upper/query-safe symbols; source order/duplicates and optional absence/null/empty opaque text.",
+    "Positive real existing ReadClient+ScriptedTransport+shared WeightBudget CM call proves exact path/host/weight1/DATA/endpointidentity/params and one call. Independent ManualClock keeps budget legitimate while direct client clock/exchange-now sentinels prove no new stamping.",
+    "Two existing configured ordinary caps, budget-before-transport refusal/429/418/connect refund/parse UNREADABLE and all-or-nothing invalid-row coverage; no external API or account use.",
+    "No completed unrelated quality/guard/brain suite rerun for a codec proposal; focused exact new source checks and later root actual/full gate remain separate."
+  ],
+  "additional_concrete_blockers_found": [],
+  "implementation_grant_for_draft_v1": false,
+  "eligible_for_root_cache_implementation9_grant_after_corrected_contract_review": true,
+  "actual_adoption": false,
+  "runtime_or_gate_acceptance": false,
+  "full_R11_or_native_funding_authority": false
+}

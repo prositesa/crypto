@@ -23,9 +23,14 @@ or the network. The rules, in the order of the report:
   ``BX-DC-13.margin_type`` is PASS for CROSSED and for ISOLATED and is UNKNOWN only when a type
   was not read. ``RK-07.auto_add_margin`` is not touched by that answer.
 * A mandatory item of BX-DC-13 that the run cannot read (the COIN-M side, when the COIN-M host
-  refuses the key or the read fails) or cannot judge (a leverage cap nobody configured) is an
-  UNKNOWN check, not a note: a report must never look complete while a mandatory check was not
-  made (F2).
+  refuses the key or the read fails) or cannot judge (no leverage cap handed in) is an UNKNOWN
+  check, not a note: a report must never look complete while a mandatory check was not made (F2).
+* ``BX-DC-13.leverage_cap`` judges OPEN positions only (Phase 4 plan R13, D-14): FAIL only for an
+  open position whose leverage is above min(global cap, family cap) of its contract family
+  (``LeverageCaps``: the limit set's caps, or the user's ``--max-leverage``, which wins). The
+  leverage of a flat symbol is information: the program sets a symbol's leverage itself, and only
+  while it is flat (answer "Account setup 2026-10-10"; the writes are Phase 5), so the text never
+  asks the user to change a setting.
 * ``BX-DC-13.coinm_flat`` is judged from the two signed COIN-M reads (``coin_m_holdings``): PASS
   when no position row has a quantity and no order works, FAIL when any does (the symbols are
   named), UNKNOWN when the read failed, was refused or was not understood. Position mode is shared
@@ -83,11 +88,13 @@ from trader_domain.clock import (
     OffsetReason,
     utc_datetime_from_ns,
 )
+from trader_domain.contract_family import ContractFamily
 from trader_domain.exchange_models import (
     ApiRestrictions,
     BookTickers,
     CoinMOrder,
     CoinMPosition,
+    ContractType,
     ExchangeInfo,
     MarginType,
     Position,
@@ -106,6 +113,11 @@ ANSWER_MARGIN_TYPE: Final = "ISOLATED requirement 2026-10-10"
 """The id of the user answer that voided "margin type must be ISOLATED" (spec/readme-answers.md,
 section "The system decides account setup, leverage, currency and symbols, 2026-10-10")."""
 CHECK_LEVERAGE_CAP: Final = "BX-DC-13.leverage_cap"
+ANSWER_ACCOUNT_SETUP: Final = "Account setup 2026-10-10"
+"""The id of the user answer that the program, not the user, sets the leverage per symbol
+(spec/readme-answers.md, the same section as ``ANSWER_MARGIN_TYPE``)."""
+LEVERAGE_FLAG_SOURCE: Final = "--max-leverage"
+"""The source of the caps when the user names one: one cap for every family, and it wins."""
 CHECK_AUTO_ADD_MARGIN: Final = "RK-07.auto_add_margin"
 CHECK_FOREIGN_STATE: Final = "BX-DC-13.foreign_state"
 CHECK_COINM_FLAT: Final = "BX-DC-13.coinm_flat"
@@ -640,73 +652,189 @@ def check_margin_type(facts: ExchangeFacts) -> CheckResult:
     )
 
 
-def check_leverage_cap(facts: ExchangeFacts, cap: int | None) -> CheckResult:
-    """BX-DC-13: leverage of every symbol in scope is at most ``cap``.
+@dataclass(frozen=True, slots=True)
+class LeverageCaps:
+    """The leverage caps an open position is judged against (BX-DC-13; P4 R13, decision D11).
 
-    The hard cap is a Risk limit (RK-L09) that does not exist in Phase 2. Without one the leverage
-    is not judged, and a check that was not made is UNKNOWN, never a pass (F2): the user supplies
-    the cap with ``--max-leverage``.
+    The cap of a contract family is min(``global_cap``, the family's entry of ``family_caps``); a
+    family without an entry has the global cap alone. ``source`` names where the numbers come
+    from and is printed with them: the limit set, or ``LEVERAGE_FLAG_SOURCE`` (``flag``).
     """
-    title = "Leverage is within the cap"
-    sources = ("BX-DC-13", "BX-ACC-04", "RK-L09")
-    if cap is None:
+
+    global_cap: int
+    family_caps: Mapping[ContractFamily, int]
+    source: str
+
+    def __post_init__(self) -> None:
+        """Refuse a cap that is not a whole number of at least 1, and freeze the family caps."""
+        caps = dict(self.family_caps)
+        if (
+            type(self.global_cap) is not int
+            or self.global_cap < 1
+            or type(self.source) is not str
+            or not self.source
+            or any(type(family) is not ContractFamily or not family.is_known for family in caps)
+            or any(type(cap) is not int or cap < 1 for cap in caps.values())
+        ):
+            raise ValueError("leverage caps are whole numbers of at least 1 for known families")
+        object.__setattr__(self, "family_caps", MappingProxyType(caps))
+
+    @classmethod
+    def flag(cls, cap: int) -> "LeverageCaps":
+        """The user's ``--max-leverage``: one cap for every family."""
+        return cls(global_cap=cap, family_caps={}, source=LEVERAGE_FLAG_SOURCE)
+
+    def bounds(self, family: ContractFamily) -> tuple[int, int]:
+        """The least and the greatest cap a position of ``family`` can have.
+
+        Both are min(global cap, family cap) for a known family. For ``UNKNOWN`` they are the
+        tightest cap of any family and the global cap: a leverage at or below the first is
+        within whatever the family is, one above the second is above it.
+        """
+        if family.is_known:
+            cap = min(self.global_cap, self.family_caps.get(family, self.global_cap))
+            return cap, cap
+        return min((self.global_cap, *self.family_caps.values())), self.global_cap
+
+    def text(self) -> str:
+        """The caps as the report prints them."""
+        if not self.family_caps:
+            return f"{self.global_cap}x"
+        caps = _LIST_SEPARATOR.join(
+            f"{family.value} {self.bounds(family)[0]}x" for family in self.family_caps
+        )
+        return f"{caps} (global {self.global_cap}x)"
+
+
+_USD_M_FAMILIES: Final = MappingProxyType(
+    {
+        ContractType.PERPETUAL: ContractFamily.CRYPTO_PERPETUAL,
+        ContractType.TRADIFI_PERPETUAL: ContractFamily.TRADIFI_PERPETUAL,
+        ContractType.CURRENT_QUARTER: ContractFamily.QUARTERLY_DELIVERY,
+        ContractType.NEXT_QUARTER: ContractFamily.QUARTERLY_DELIVERY,
+    }
+)
+"""The family of a USD-M contract from its ``contractType`` (the USD-M rows of
+``trader_domain.contract_family``). The listing read by the status run carries no
+``underlyingType``; on the USD-M host the type alone names the family (a TradFi perpetual has its
+own type, a quarterly is listed on coins only). Every other type is UNKNOWN."""
+_LEVERAGE_NAMES_CHARS: Final = 200
+"""Most characters of one list in ``BX-DC-13.leverage_cap``. The observed text holds at most two
+lists, each with its label and "and N more", and a check holds at most ``MAX_TEXT_CHARS``.
+Engineering bound, no document id."""
+_LEVERAGE_FLAT_NOTE: Final = (
+    "Only open positions are judged. A flat symbol's leverage is information: the program sets "
+    "a symbol's leverage itself, and only while it is flat (Phase 5), so nothing is asked of you."
+)
+_LEVERAGE_ABOVE_NOTE: Final = (
+    "An open position runs above its cap. It is foreign (BX-DC-13.foreign_state): reported and "
+    "never touched (RD-Q-30); the program changes a symbol's leverage only while it is flat "
+    "(Phase 5). A flat symbol's leverage is information only."
+)
+_LEVERAGE_NOT_JUDGED: Final = (
+    "An open position (or one not known to be flat) that cannot be judged is UNKNOWN, never a pass."
+)
+
+
+def _family_of(facts: ExchangeFacts, symbol: str) -> ContractFamily:
+    """The family of ``symbol`` from the listing read in this run; UNKNOWN when it says none."""
+    spec = None if facts.exchange_info is None else facts.exchange_info.spec(symbol)
+    if spec is None:
+        return ContractFamily.UNKNOWN
+    return _USD_M_FAMILIES.get(spec.contract_type, ContractFamily.UNKNOWN)
+
+
+def _leverage_unknown_detail(facts: ExchangeFacts, configs_read: bool) -> str:
+    """Why some positions were not judged: the failed reads, then the rule."""
+    reasons = [
+        f"{operation}: {_failure_summary(facts, operation)}."
+        for operation, missing in (
+            ("positions", facts.positions is None),
+            ("symbol_config", not configs_read),
+            ("exchange_info", facts.exchange_info is None),
+        )
+        if missing
+    ]
+    return " ".join((*reasons, _LEVERAGE_NOT_JUDGED))
+
+
+def check_leverage_cap(facts: ExchangeFacts, caps: LeverageCaps | None) -> CheckResult:
+    """BX-DC-13: no OPEN position in scope runs above its leverage cap (P4 R13, decision D11).
+
+    An open position is judged against min(global cap, family cap) of its contract family
+    (``LeverageCaps.bounds``; the family comes from the listing read in this run): FAIL only when
+    it is above. The leverage of a flat symbol is information and never a verdict, and no text
+    asks the user to change a setting: the program sets a symbol's leverage itself, and only
+    while it is flat (answer "Account setup 2026-10-10"; the writes are Phase 5).
+
+    UNKNOWN, never a pass (F2): no caps, no symbol in scope, or a symbol that may be open and
+    cannot be judged (the positions or its leverage were not read, or its family is not known and
+    the leverage lies between the tightest and the global cap).
+    """
+    title = "Leverage of the open positions is within the cap"
+    sources = ("BX-DC-13", "BX-ACC-04", "RK-L09", ANSWER_ACCOUNT_SETUP)
+    if caps is None:
         return _result(
             CHECK_LEVERAGE_CAP,
             title,
             CheckStatus.UNKNOWN,
             observed="no cap configured; the leverage is not judged",
-            required="leverage at most the hard cap (a Risk limit, RK-L09)",
+            required="every open position at most its cap (a Risk limit, RK-L09)",
             detail=(
-                "No hard cap exists yet (RK-L09 is a Risk limit that Phase 2 does not have), so "
-                "the leverage shown is not judged. Pass --max-leverage N to judge it. UNKNOWN is "
-                "never a pass."
+                "No cap was handed to this report, so the leverage shown is not judged. Pass "
+                "--max-leverage N to judge it (exchange status otherwise takes the caps from the "
+                "limit set). UNKNOWN is never a pass."
             ),
             sources=sources,
         )
-    required = f"leverage at most {cap}x"
+    required = f"every open position at most its cap ({caps.source}): {caps.text()}"
     if not facts.margin_scope:
         return _no_scope(CHECK_LEVERAGE_CAP, title, required, sources)
     by_symbol = _configs_by_symbol(facts)
-    if by_symbol is None:
-        return _unknown(
-            CHECK_LEVERAGE_CAP,
-            title,
-            required,
-            sources,
-            facts.failure("symbol_config"),
-            operation="symbol_config",
-        )
-    missing = [s for s in facts.margin_scope if s not in by_symbol]
-    over = [s for s in facts.margin_scope if s in by_symbol and by_symbol[s].leverage > cap]
-    seen = ", ".join(
-        f"{s} {by_symbol[s].leverage}x" for s in facts.margin_scope[:MAX_LISTED] if s in by_symbol
-    )
-    if over:
-        return _result(
-            CHECK_LEVERAGE_CAP,
-            title,
-            CheckStatus.FAIL,
-            observed=f"above the cap: {listed(over)} ({seen})",
-            required=required,
-            detail="Lower the leverage in the Binance app; the program has no tool for it.",
-            sources=sources,
-        )
-    if missing:
-        return _result(
-            CHECK_LEVERAGE_CAP,
-            title,
-            CheckStatus.UNKNOWN,
-            observed=f"leverage not reported for: {listed(missing)}",
-            required=required,
-            detail="The exchange did not list these symbols.",
-            sources=sources,
-        )
+    unread = "not read" if by_symbol is None else "not reported"
+    opened = None if facts.positions is None else {p.symbol for p in facts.positions if p.is_open}
+    above: list[str] = []
+    within: list[str] = []
+    unjudged: list[str] = []
+    flat: list[str] = []
+    for symbol in facts.margin_scope:
+        config = None if by_symbol is None else by_symbol.get(symbol)
+        is_open = None if opened is None else symbol in opened
+        seen = f"{symbol} {unread}" if config is None else f"{symbol} {config.leverage}x"
+        if is_open is False:
+            flat.append(seen)
+            continue
+        if config is None:
+            unjudged.append(f"{seen} (leverage)")
+            continue
+        low, high = caps.bounds(_family_of(facts, symbol))
+        if config.leverage <= low:
+            within.append(f"{seen} (cap {low}x)")
+        elif config.leverage > high and is_open:
+            above.append(f"{seen} (cap {high}x)")
+        elif config.leverage > high:
+            unjudged.append(f"{seen} above the cap {high}x, open or flat not read")
+        else:
+            unjudged.append(f"{seen}, family not known (cap {low}x to {high}x)")
+    if above:
+        status, detail, label, names = CheckStatus.FAIL, _LEVERAGE_ABOVE_NOTE, "open above", above
+    elif unjudged:
+        detail = _leverage_unknown_detail(facts, configs_read=by_symbol is not None)
+        status, label, names = CheckStatus.UNKNOWN, "not judged", unjudged
+    else:
+        status, detail, names = CheckStatus.PASS, _LEVERAGE_FLAT_NOTE, within
+        label = "open within" if opened is not None else "open or flat not read, within"
+    shown = f"{label} the cap: {listed(names, max_chars=_LEVERAGE_NAMES_CHARS)}"
+    parts = [shown if names else "no open position"]
+    if flat:
+        parts.append(f"flat (information): {listed(flat, max_chars=_LEVERAGE_NAMES_CHARS)}")
     return _result(
         CHECK_LEVERAGE_CAP,
         title,
-        CheckStatus.PASS,
-        observed=seen,
+        status,
+        observed="; ".join(parts),
         required=required,
+        detail=detail,
         sources=sources,
     )
 

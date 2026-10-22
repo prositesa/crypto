@@ -93,17 +93,20 @@ def _directory_ok(info: os.stat_result, uid: int, final: bool) -> bool:
 
 
 def _file_ok(info: os.stat_result, uid: int) -> bool:
-    return (
-        stat.S_ISREG(info.st_mode)
-        and info.st_uid == uid
-        and stat.S_IMODE(info.st_mode) == 0o600
-    )
+    return stat.S_ISREG(info.st_mode) and info.st_uid == uid and stat.S_IMODE(info.st_mode) == 0o600
 
 
 def _snapshot(info: os.stat_result) -> tuple[int, ...]:
     return (
-        info.st_dev, info.st_ino, info.st_size, info.st_mtime_ns, info.st_ctime_ns,
-        info.st_uid, info.st_gid, info.st_mode, info.st_nlink,
+        info.st_dev,
+        info.st_ino,
+        info.st_size,
+        info.st_mtime_ns,
+        info.st_ctime_ns,
+        info.st_uid,
+        info.st_gid,
+        info.st_mode,
+        info.st_nlink,
     )
 
 
@@ -149,8 +152,11 @@ def _acquire(path: str, flags: int, fds: list[int], *, dir_fd: int | None = None
 
 
 def _perform(
-    parts: tuple[str, ...], uid: int, keys: tuple[Subkeys, ...] | None,
-    namespace: str | None, fds: list[int],
+    parts: tuple[str, ...],
+    uid: int,
+    keys: tuple[Subkeys, ...] | None,
+    namespace: str | None,
+    fds: list[int],
 ) -> tuple[str, _Opened | None]:
     primary = False
     try:

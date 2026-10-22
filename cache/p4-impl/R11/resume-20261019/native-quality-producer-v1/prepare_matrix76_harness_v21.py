@@ -15,7 +15,7 @@ assert sha(released) == sys.argv[2]
 assert sys.argv[2] != '629af01ea57081f818a6890e1a5ccbfae7dd3a7f501412e58da4ef9ce82800ed', 'Historical freeze is held; await a fresh root release.'
 bundle_path = HERE/'candidate-bundle-source20-test21-pinned.json'
 assert sha(bundle_path) == 'e7f0bccfadb5d3c4c96b84e6aeff315600e20afb0e9be9c66fcf686bee4eed6a'
-peer = HERE.parent/'native-quality-source20-test21-independent-peer-r11-v1.json'
+peer = HERE/'native-quality-source20-test21-independent-peer-r11-v1.json'
 assert sha(peer) == 'ac0e5f020776287489d811d416f226ab1d2caad61c7e1802ca1cd67e56710556'
 freeze, bundle = json.loads(released.read_bytes()), json.loads(bundle_path.read_bytes())
 meta = runpy.run_path(str(HERE.parent/'native-configured-binding-v1/observe_whole_freeze_v1.py'),run_name='source_metadata_only')

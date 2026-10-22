@@ -33,8 +33,11 @@ from tests.unit.risk.support import (
 from trader_domain.canonical_json import crockford_base32  # the one definition (merge 2026-10-16)
 from trader_domain.contract_family import ContractFamily, ContractVenue
 from trader_domain.exchange_models import PositionDirection
+from trader_domain.risk_inputs import authority_admissible
 from trader_domain.risk_intent import (
+    AUTHORITY_PREFIX,
     MAX_INTENT_JSON_CHARS,
+    REGISTERED_KIND,
     AuthorityKind,
     AuthorityScope,
     IntentAction,
@@ -389,7 +392,9 @@ def test_a_malformed_authority_reaches_the_engine_which_refuses_it() -> None:
     [
         (DECISION_ID, AuthorityKind.PLAN, True),
         (ARMING_ID, AuthorityKind.ARMING, True),
+        (ARMING_ID, AuthorityKind.LAB_ASSUMED_ARMED, True),
         (DECISION_ID, AuthorityKind.ARMING, False),
+        (DECISION_ID, AuthorityKind.LAB_ASSUMED_ARMED, False),
         (ARMING_ID, AuthorityKind.PLAN, False),
         (None, AuthorityKind.PLAN, False),
         (DECISION_ID, None, False),
@@ -400,6 +405,28 @@ def test_a_malformed_authority_reaches_the_engine_which_refuses_it() -> None:
 )
 def test_authority_ref_valid(ref: str | None, kind: AuthorityKind | None, valid: bool) -> None:
     assert authority_ref_valid(ref, kind) is valid
+
+
+@pytest.mark.parametrize("book", list(RiskBook))
+def test_the_lab_assumed_arming_reaches_the_engine_which_judges_its_book(book: RiskBook) -> None:
+    """Hand-off H-5: the schema takes the lab's kind on every book and the engine admits it only on
+    BACKTEST and SIMULATION; it stands for an arming, carries the arming prefix and is covered by
+    a registered ARMING."""
+    assert [kind.value for kind in AuthorityKind] == ["PLAN", "ARMING", "LAB_ASSUMED_ARMED"]
+    assert set(AUTHORITY_PREFIX) == set(AuthorityKind)
+    assert dict(REGISTERED_KIND) == {
+        AuthorityKind.PLAN: "PLAN",
+        AuthorityKind.ARMING: "ARMING",
+        AuthorityKind.LAB_ASSUMED_ARMED: "ARMING",
+    }
+    intent = parse_intent_json(
+        intent_json(book=book.value, authority_ref=ARMING_ID, authority_kind="LAB_ASSUMED_ARMED")
+    )
+    assert intent.book is book
+    assert intent.authority_kind is AuthorityKind.LAB_ASSUMED_ARMED
+    assert authority_ref_valid(intent.authority_ref, intent.authority_kind)
+    lab = book in {RiskBook.BACKTEST, RiskBook.SIMULATION}
+    assert authority_admissible(intent.book, intent.authority_kind) is lab
 
 
 def _scope(**fields: Any) -> AuthorityScope:

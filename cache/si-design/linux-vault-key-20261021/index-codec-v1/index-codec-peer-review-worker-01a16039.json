@@ -1,0 +1,355 @@
+{
+  "status": "CLEAR_CACHE_SOURCE_AND_LOCAL_EVIDENCE_ONLY",
+  "reviewer": "worker_failure_review / 01a16039",
+  "method": "Read source, test, policy/proposal and harnesses; stdlib local raw/pin/AST audit only. No candidate import, crypto, pytest, Docker, SSH, vendor or actual writes.",
+  "packet": {
+    "sha256": "041aac7a17aaa51a4510a79aa05324c431aefef27fd996c942d23a5fa614fbe8",
+    "bytes": 68018
+  },
+  "evidence_pins_checked": 317,
+  "external_pins_checked": 8,
+  "source_pins_checked": 34,
+  "base32_byte_exact": true,
+  "source": {
+    "src/trader_safebox/vault/index_codec.py": "24c47ac3aadab1de438ba984a36d4ed7cf93abf783a03df3249733d23174785e",
+    "tests/safebox/vault/test_index_codec.py": "34a1dd2faf0edc9404484b5f4a5b00041af59b3caaef2393bfc9c117243929c1"
+  },
+  "four_legs_same_171_unique_ids": true,
+  "runtime": [
+    {
+      "run": "run0003",
+      "label": "statics",
+      "machine": "x86_64",
+      "receipt": {
+        "sha256": "4ad1aeb42efb007442dab2faa314ea46f748d195d0998767985d347a09216a04",
+        "bytes": 15317
+      },
+      "seconds": 4.446,
+      "stdout": {
+        "sha256": "06abcf87378accab94f68f192e1e358cf17aa0bf3043f1adc63fad3344ad072d",
+        "bytes": 4548
+      },
+      "stderr": {
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "bytes": 0
+      },
+      "tools_exit": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "run": "run0004",
+      "label": "pytest-B",
+      "machine": "x86_64",
+      "receipt": {
+        "sha256": "0c4f1e283b386d7a3d426f326ad453cebf15e2547e798b19df94effacd8ef00d",
+        "bytes": 721900
+      },
+      "seconds": 2.333,
+      "stdout": {
+        "sha256": "ff12f663a920268a4e3ae81df4a39561251286b075e60344066a08f858f69856",
+        "bytes": 353837
+      },
+      "stderr": {
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "bytes": 0
+      },
+      "cases": 171,
+      "unique_ids": 171,
+      "failures": 0,
+      "errors": 0,
+      "skips": 0,
+      "leg": "B",
+      "warnings": 2
+    },
+    {
+      "run": "run0004",
+      "label": "pytest-A",
+      "machine": "x86_64",
+      "receipt": {
+        "sha256": "0c4f1e283b386d7a3d426f326ad453cebf15e2547e798b19df94effacd8ef00d",
+        "bytes": 721900
+      },
+      "seconds": 2.323,
+      "stdout": {
+        "sha256": "a0caf196dc9aa3c3800c56445a5304423a5241d2ffec99eadc5706865e52b2cf",
+        "bytes": 353837
+      },
+      "stderr": {
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "bytes": 0
+      },
+      "cases": 171,
+      "unique_ids": 171,
+      "failures": 0,
+      "errors": 0,
+      "skips": 0,
+      "leg": "A",
+      "warnings": 2
+    },
+    {
+      "run": "run0005",
+      "label": "pytest-B",
+      "machine": "aarch64",
+      "receipt": {
+        "sha256": "fe436b278f354d4c3fef23589c541ab0903174be0cb7ab12de7955a3700dcd72",
+        "bytes": 721904
+      },
+      "seconds": 23.808,
+      "stdout": {
+        "sha256": "1dc3fa0bca58e888faab61a4a38907ab37b7dac35401a7ad2bd2e509320a8723",
+        "bytes": 353838
+      },
+      "stderr": {
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "bytes": 0
+      },
+      "cases": 171,
+      "unique_ids": 171,
+      "failures": 0,
+      "errors": 0,
+      "skips": 0,
+      "leg": "B",
+      "warnings": 2
+    },
+    {
+      "run": "run0005",
+      "label": "pytest-A",
+      "machine": "aarch64",
+      "receipt": {
+        "sha256": "fe436b278f354d4c3fef23589c541ab0903174be0cb7ab12de7955a3700dcd72",
+        "bytes": 721904
+      },
+      "seconds": 23.644,
+      "stdout": {
+        "sha256": "a35ece62a1244284f05c8d95e2bbd963d37f05219e5dbb8561b259ec68d0de45",
+        "bytes": 353838
+      },
+      "stderr": {
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "bytes": 0
+      },
+      "cases": 171,
+      "unique_ids": 171,
+      "failures": 0,
+      "errors": 0,
+      "skips": 0,
+      "leg": "A",
+      "warnings": 2
+    }
+  ],
+  "mutation_baseline_and_13_functional_kills": [
+    {
+      "id": "BASELINE",
+      "tests": [
+        "test_513_entries_refuse_without_binary_encoding",
+        "test_closed_parser_hook_refusal_drops_own_payloads[pairs]",
+        "test_exact_overbudget_rejected_before_any_base64_or_json_output[one-over]",
+        "test_expected_namespace_mismatch_is_corrupt_and_not_key_routing",
+        "test_foreign_errors_never_escape_text_context_or_own_raw_refs[parser]",
+        "test_input_byte_and_graph_depth_caps_precede_json_parser[bytes]",
+        "test_input_byte_and_graph_depth_caps_precede_json_parser[depth4]",
+        "test_make_index_snapshots_original_records",
+        "test_name_sorted_tuple_and_entry_count_boundary[512]",
+        "test_native_guards_before_any_overridden_protocol",
+        "test_noncanonical_bytes_never_silently_normalized[ {\"entries\":[],\"namespace\":\"trader\",\"schema\":1}]",
+        "test_one_over_sealed_decoded_size_and_encoded_length_before_allocation",
+        "test_timestamp_native_domain[True-created_utc_ns]"
+      ],
+      "source_sha256": "24c47ac3aadab1de438ba984a36d4ed7cf93abf783a03df3249733d23174785e",
+      "exit": 0,
+      "cases": 13,
+      "failures": 0,
+      "errors": 0,
+      "skips": 0
+    },
+    {
+      "id": "I01-physical-budget",
+      "tests": [
+        "test_exact_overbudget_rejected_before_any_base64_or_json_output[one-over]"
+      ],
+      "source_sha256": "6dff938a2016d88bd9fcef5abc838cbba2cf06888130bd49c76f966bdcbb4a88",
+      "exit": 1,
+      "cases": 1,
+      "failures": 1,
+      "errors": 0,
+      "skips": 0
+    },
+    {
+      "id": "I02-native-bool",
+      "tests": [
+        "test_timestamp_native_domain[True-created_utc_ns]"
+      ],
+      "source_sha256": "3bf697538a183176811db539322dc8c7000dc9925d860250c259a31c1dc0f4ff",
+      "exit": 1,
+      "cases": 1,
+      "failures": 1,
+      "errors": 0,
+      "skips": 0
+    },
+    {
+      "id": "I03-canonical-roundtrip",
+      "tests": [
+        "test_noncanonical_bytes_never_silently_normalized[ {\"entries\":[],\"namespace\":\"trader\",\"schema\":1}]"
+      ],
+      "source_sha256": "5cc3c2eede3a92afc981ad3926b963545ff9d309466ba61ba7f647d1752e9d36",
+      "exit": 1,
+      "cases": 1,
+      "failures": 1,
+      "errors": 0,
+      "skips": 0
+    },
+    {
+      "id": "I04-namespace-context",
+      "tests": [
+        "test_expected_namespace_mismatch_is_corrupt_and_not_key_routing"
+      ],
+      "source_sha256": "ff45908cddfbde50970710eb3ef94b68dbc0cc3c0d2a9eeb83dc1239ac3040f7",
+      "exit": 1,
+      "cases": 1,
+      "failures": 1,
+      "errors": 0,
+      "skips": 0
+    },
+    {
+      "id": "I05-array-sort",
+      "tests": [
+        "test_name_sorted_tuple_and_entry_count_boundary[512]"
+      ],
+      "source_sha256": "299c211d0fbdc270d2733f2925660d96aba5bcc45ac2fcebb83fab7b4b0d72c5",
+      "exit": 1,
+      "cases": 1,
+      "failures": 1,
+      "errors": 0,
+      "skips": 0
+    },
+    {
+      "id": "I06-native-buffer",
+      "tests": [
+        "test_native_guards_before_any_overridden_protocol"
+      ],
+      "source_sha256": "8e0407691bc2cc9bdc5e8d6034df5839271b4f92a8fedfc0ce71e4b417c31ddb",
+      "exit": 1,
+      "cases": 1,
+      "failures": 1,
+      "errors": 0,
+      "skips": 0
+    },
+    {
+      "id": "I07-encoded-size-predecode",
+      "tests": [
+        "test_one_over_sealed_decoded_size_and_encoded_length_before_allocation"
+      ],
+      "source_sha256": "ec1d7daa8f5fae5a22951c9818901efcced5706bb3ffc04dbaa7ed189c47b6e6",
+      "exit": 1,
+      "cases": 1,
+      "failures": 1,
+      "errors": 0,
+      "skips": 0
+    },
+    {
+      "id": "I08-graph-depth",
+      "tests": [
+        "test_input_byte_and_graph_depth_caps_precede_json_parser[depth4]"
+      ],
+      "source_sha256": "e8a85b5e9b719d7cc3357655dea3f23f704c94c90147bbd0605574d2cc6c805b",
+      "exit": 1,
+      "cases": 1,
+      "failures": 1,
+      "errors": 0,
+      "skips": 0
+    },
+    {
+      "id": "I09-preparse-byte-budget",
+      "tests": [
+        "test_input_byte_and_graph_depth_caps_precede_json_parser[bytes]"
+      ],
+      "source_sha256": "be0900ff19b0258d0d888ed1d8827d79dd7bf74229fc17ef5d4b82232699efcf",
+      "exit": 1,
+      "cases": 1,
+      "failures": 1,
+      "errors": 0,
+      "skips": 0
+    },
+    {
+      "id": "I10-entry-count",
+      "tests": [
+        "test_513_entries_refuse_without_binary_encoding"
+      ],
+      "source_sha256": "9872d19f2bcc80afead490511373411cc66000011fa8256552c88fbf4fc0519f",
+      "exit": 1,
+      "cases": 1,
+      "failures": 1,
+      "errors": 0,
+      "skips": 0
+    },
+    {
+      "id": "I11-duplicate-hook",
+      "tests": [
+        "test_closed_parser_hook_refusal_drops_own_payloads[pairs]"
+      ],
+      "source_sha256": "54b38a1b6ea4dc3ab2ec9bb1a24cb6ffc4e5e5b8da02ceed306311e191268dad",
+      "exit": 1,
+      "cases": 1,
+      "failures": 1,
+      "errors": 0,
+      "skips": 0
+    },
+    {
+      "id": "I12-captured-model-snapshot",
+      "tests": [
+        "test_make_index_snapshots_original_records"
+      ],
+      "source_sha256": "1659eb3f575b426e0d0d7dbf7f50eeec10feb6f5f91eb5adaab19e8746d1ceba",
+      "exit": 1,
+      "cases": 1,
+      "failures": 1,
+      "errors": 0,
+      "skips": 0
+    },
+    {
+      "id": "I13-foreign-context",
+      "tests": [
+        "test_foreign_errors_never_escape_text_context_or_own_raw_refs[parser]"
+      ],
+      "source_sha256": "ab74c28eb156d307ffb19d55bfda3faf001f35034a7b8a86177eb4ed938ba6e1",
+      "exit": 1,
+      "cases": 1,
+      "failures": 1,
+      "errors": 0,
+      "skips": 0
+    }
+  ],
+  "history": [
+    {
+      "path": "runs/run0001/receipt.json",
+      "sha256": "be878e38338017c06cff7c6a0ca860d6cd28af80fca5c189bb02796caabe6c11",
+      "preserved_status": "HISTORICAL_STATIC_RED"
+    },
+    {
+      "path": "runs/run0002/receipt.json",
+      "sha256": "0c970c07e0ac538198adc1a4fc6192b818a4d015e1ee2791010d3c53a1a072f2",
+      "preserved_status": "HISTORICAL_STATIC_RED"
+    }
+  ],
+  "source_review": [
+    "Four public APIs only; exact native types precede offered len/serialization protocols. Frozen models are revalidated and make_index captures independent records.",
+    "Validated ASCII alphabets exclude JSON escapes. Exact physical size calculation precedes every base64/JSON output allocation; 1048496-byte boundary and one-over have independent stdlib test oracles.",
+    "Input byte/depth limits precede parser; closed fields/duplicate keys/names, bounded unsigned64 parse, exact unpadded base64, sorted records, canonical reencode equality and mandatory namespace context are enforced.",
+    "Four public refusal paths clear offered references then raise fixed errors outside foreign exception handlers; parser-hook own locals are dropped. Private generated dataclass constructors are outside the stated public exception-frame privacy boundary.",
+    "No new Secret construction, AEAD/decryption, callback, I/O, clock, generic wire registry, network or business-source import in codec. Accepted foundation32 stays byte exact.",
+    "No concrete source blocker found within this closed cache primitive and its declared threat boundary. Mutation coverage demonstrates sensitivity of thirteen controls, not proof of every redundant check or arbitrary same-process tampering resistance."
+  ],
+  "limitations": [
+    "Cached focused primitive only; no actual adoption, actual SI3 placement/grants, full gate, FileVault storage, authentication, durable writes, rotation or runtime/mail completion.",
+    "Decode validates canonical plaintext structure/context; callers must authenticate the envelope before decode. Zero-length synthetic sealed data is structurally allowed, no ciphertext validity claim.",
+    "Two pytest warnings in each leg remain in literal raw output. Earlier staticRED epochs remain RED, not transferred to final source.",
+    "Current actual working tree changed under parent-owned guard18 adoption. This review makes no whole-repository freeze/cleanliness claim and does not apply historical freeze968 to current state."
+  ],
+  "auditor": {
+    "sha256": "b958a99ab4526eb20e3d517a065221225f1468f34731907e76e54f516450a59c",
+    "bytes": 14752
+  }
+}

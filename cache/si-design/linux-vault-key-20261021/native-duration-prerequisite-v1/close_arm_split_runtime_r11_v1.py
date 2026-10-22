@@ -74,7 +74,7 @@ def main():
         assert command[command.index("--user") + 1] == "1000:1000"
         assert "--read-only" in command and command[command.index("--network") + 1] == "none"
         assert command[command.index("--cap-drop") + 1] == "ALL" and command[command.index("--security-opt") + 1] == "no-new-privileges"
-        assert command[-8:] == [plan["images"]["arm64"], "-I", "-B", "-X", "utf8=" + ("0" if group["leg"] == "A" else "1"), "/control/run_inner.py", group["leg"], "arm64", group["cohort"]][-8:]
+        assert command[-9:] == [plan["images"]["arm64"], "-I", "-B", "-X", "utf8=" + ("0" if group["leg"] == "A" else "1"), "/control/run_inner.py", group["leg"], "arm64", group["cohort"]]
         assert receipt["image"] == plan["images"]["arm64"]
         assert receipt["actual_guard_sha256"] == sha(guard_path) and receipt["private_source981_pins_sha256"] == sha(source_pins_path)
         assert sha(directory / "stdout.txt") == receipt["stdout_sha256"] and sha(directory / "stderr.txt") == receipt["stderr_sha256"]
@@ -108,6 +108,29 @@ def main():
             assert set(vv) == set(group["expected_nodeids"]) and len(vv) == group["expected_cases"]
             assert not any(list(xml.iter(kind)) for kind in ("failure", "error", "skipped"))
             assert proof["all_selected_passed_no_skips_errors"] is True
+            assert proof["pytest_exit"] == 0 and proof["collection_errors"] == [] and proof["deselected"] == []
+            expected_phases = Counter((node, when, "passed") for node in vv for when in ("setup", "call", "teardown"))
+            assert Counter((item["nodeid"], item["when"], item["outcome"]) for item in proof["reports"]) == expected_phases
+            assert len(proof["reports"]) == 3 * group["expected_cases"] and all(item["longrepr"] is None for item in proof["reports"])
+            assert proof["machine"] == "aarch64" and proof["python"].startswith("3.14.8")
+            assert proof["uid"] == proof["gid"] == 1000 and proof["HOME"] == "/home/tester"
+            assert proof["LC_ALL"] == ("C" if group["leg"] == "A" else "C.UTF-8")
+            assert proof["PYTHONUTF8"] == str(proof["utf8_mode"]) == ("0" if group["leg"] == "A" else "1")
+            assert group["leg"] != "B" or proof["TZ"] == "UTC"
+            assert proof["network_interfaces"] == ["lo"] and proof["security_status"] == {"CapEff": "0000000000000000", "NoNewPrivs": "1"}
+            mount_flags = {line.split()[4]: line.split()[5].split(",") for line in proof["mountinfo_relevant"]}
+            assert set(mount_flags) == {"/", "/tmp", "/prototype", "/control"}
+            assert all("ro" in mount_flags[path] for path in ("/", "/prototype", "/control")) and "rw" in mount_flags["/tmp"]
+            requested = ["--rootdir=/tmp/source", "-c", "/tmp/source/pyproject.toml", "-vv", "--tb=short", "--junitxml=/tmp/report.xml", *group["selectors"]]
+            assert proof["requested_pytest_command_before_pytest"] == requested
+            assert proof["pytest_argument_list_after_original_config"][-len(requested):] == requested
+            assert proof["pytest_config"]["rootpath"] == "/tmp/source" and proof["pytest_config"]["inipath"] == "/tmp/source/pyproject.toml"
+            assert proof["source981_before_after_exact"] is True and proof["original_conftest_loaded_without_stub"] is True
+            assert proof["original_conftest_sha256"] == source_pins["tests/conftest.py"] and proof["PROJECT_ROOT"] == "/tmp/source"
+            assert proof["hypothesis_profile"] == "gate" and proof["hypothesis_max_examples"] == 500
+            assert proof["hypothesis_database"] is None and proof["hypothesis_derandomized"] is True and proof["property_examples_claimed"] is False
+            assert proof["old37_clock_cases_executed"] is False
+            assert set(proof["observed_families"]) == set(group["expected_families"])
             completed.append({"leg": group["leg"], "cohort": group["cohort"], "actual_unique_passed": len(vv), "source_receipt_sha256": sha(rp), "ids": vv, "proof_keys": sorted(proof)})
         else:
             assert index == len(terminal["cohorts"]) - 1

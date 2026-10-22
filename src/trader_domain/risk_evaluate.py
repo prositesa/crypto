@@ -67,6 +67,7 @@ from trader_domain.risk_inputs import (
     PoolBalance,
     ReconciliationStatus,
     RiskInputs,
+    authority_admissible,
     best_bracket_table,
     liquidity_input_admissible,
     venue_binding_code,
@@ -1347,6 +1348,15 @@ class _GateRun:
             )
             self.permission_states(guard)
 
+    def authority(self) -> None:
+        # Hand-off H-5: the lab's assumed arming never opens risk on PAPER or LIVE. The checks
+        # against the guard's registry stay with the entry case (_guard_inputs).
+        if self.intent.origin is IntentOrigin.AI:
+            self.require(
+                authority_admissible(self.intent.book, self.intent.authority_kind),
+                RiskCode.NO_BRAIN_AUTHORITY,
+            )
+
     def permission_states(self, guard: GuardFacts) -> None:
         own = guard.venues[self.venue]
         self.require(own.withdrawal_permission.value == "OFF", RiskCode.GUARD_BLOCKED)
@@ -1380,6 +1390,7 @@ class _GateRun:
         self.liquidity()
         self.integrity()
         self.guard()
+        self.authority()
         return GateReport(codes=catalogue_order(self.codes), notes=tuple(sorted(self.notes)))
 
 

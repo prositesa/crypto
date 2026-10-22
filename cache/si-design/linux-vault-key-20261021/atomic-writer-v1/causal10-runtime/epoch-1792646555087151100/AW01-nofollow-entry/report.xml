@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="1" time="0.156" timestamp="2026-10-22T05:22:37.023232+00:00" hostname="6e7d6a3699fa"><testcase classname="tests.safebox.vault.test_atomic_file_replace" name="test_unsafe_metadata_refuses_before_temporary_creation[primary-symlink]" time="0.003"><failure message="AssertionError: assert 'STORAGE' == 'PERMISSIONS'&#10;  &#10;  - PERMISSIONS&#10;  + STORAGE">tests/safebox/vault/test_atomic_file_replace.py:363: in test_unsafe_metadata_refuses_before_temporary_creation
+    assert outcome.reason == "PERMISSIONS"
+E   AssertionError: assert 'STORAGE' == 'PERMISSIONS'
+E     
+E     - PERMISSIONS
+E     + STORAGE</failure></testcase></testsuite></testsuites>

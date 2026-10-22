@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="1" time="0.172" timestamp="2026-10-22T05:22:48.503415+00:00" hostname="a252f85769ed"><testcase classname="tests.safebox.vault.test_atomic_file_replace" name="test_replace_completed_then_raised_stays_unknown_without_rollback[primary]" time="0.003"><failure message="AssertionError: assert 'NOT_ATTEMPTED' == 'ATTEMPTED_UNKNOWN'&#10;  &#10;  - ATTEMPTED_UNKNOWN&#10;  + NOT_ATTEMPTED">tests/safebox/vault/test_atomic_file_replace.py:479: in test_replace_completed_then_raised_stays_unknown_without_rollback
+    assert outcome.primary == "ATTEMPTED_UNKNOWN"
+E   AssertionError: assert 'NOT_ATTEMPTED' == 'ATTEMPTED_UNKNOWN'
+E     
+E     - ATTEMPTED_UNKNOWN
+E     + NOT_ATTEMPTED</failure></testcase></testsuite></testsuites>

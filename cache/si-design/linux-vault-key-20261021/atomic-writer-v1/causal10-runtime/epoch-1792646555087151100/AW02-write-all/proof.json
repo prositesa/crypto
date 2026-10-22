@@ -1,0 +1,83 @@
+{
+  "HOME": "/home/tester",
+  "LC_ALL": "C.UTF-8",
+  "PYTHONUTF8": "1",
+  "TZ": "UTC",
+  "collected_unique_nodeids": [
+    "tests/safebox/vault/test_atomic_file_replace.py::test_short_native_writes_reconstruct_the_complete_file"
+  ],
+  "collection_errors": [],
+  "gid": 1000,
+  "id": "AW02-write-all",
+  "infrastructure_or_unreviewed_failure": false,
+  "item_paths": [
+    "/tmp/source/tests/safebox/vault/test_atomic_file_replace.py"
+  ],
+  "junit_raw_sha256": "72ba5c07fbf170f1e798eb52333a49e187d98194751d254b3fcbeca6e51e4ce1",
+  "machine": "x86_64",
+  "mountinfo_relevant": [
+    "568 336 0:84 / / ro,relatime - overlay overlay rw,lowerdir=/var/lib/desktop-containerd/daemon/io.containerd.snapshotter.v1.overlayfs/snapshots/5205/fs:/var/lib/desktop-containerd/daemon/io.containerd.snapshotter.v1.overlayfs/snapshots/1096/fs:/var/lib/desktop-containerd/daemon/io.containerd.snapshotter.v1.overlayfs/snapshots/1095/fs:/var/lib/desktop-containerd/daemon/io.containerd.snapshotter.v1.overlayfs/snapshots/1094/fs:/var/lib/desktop-containerd/daemon/io.containerd.snapshotter.v1.overlayfs/snapshots/1093/fs:/var/lib/desktop-containerd/daemon/io.containerd.snapshotter.v1.overlayfs/snapshots/1065/fs:/var/lib/desktop-containerd/daemon/io.containerd.snapshotter.v1.overlayfs/snapshots/1044/fs:/var/lib/desktop-containerd/daemon/io.containerd.snapshotter.v1.overlayfs/snapshots/1043/fs:/var/lib/desktop-containerd/daemon/io.containerd.snapshotter.v1.overlayfs/snapshots/1042/fs:/var/lib/desktop-containerd/daemon/io.containerd.snapshotter.v1.overlayfs/snapshots/1041/fs,upperdir=/var/lib/desktop-containerd/daemon/io.containerd.snapshotter.v1.overlayfs/snapshots/5206/fs,workdir=/var/lib/desktop-containerd/daemon/io.containerd.snapshotter.v1.overlayfs/snapshots/5206/work",
+    "577 568 0:67 /Users/NSDAA/CRYPTO/.cache/si-design/linux-vault-key-20261021/atomic-writer-v1/causal10-runtime/epoch-1792646555087151100/AW02-write-all/control /control ro,noatime - 9p C:\\134 rw,aname=drvfs;path=C:\\;uid=0;gid=0;metadata;symlinkroot=/mnt/host/,cache=5,access=client,msize=65536,trans=fd,rfd=5,wfd=5",
+    "578 568 0:67 /Users/NSDAA/CRYPTO/.cache/si-design/linux-vault-key-20261021/atomic-writer-v1/causal10-runtime/epoch-1792646555087151100/AW02-write-all/source /prototype ro,noatime - 9p C:\\134 rw,aname=drvfs;path=C:\\;uid=0;gid=0;metadata;symlinkroot=/mnt/host/,cache=5,access=client,msize=65536,trans=fd,rfd=5,wfd=5",
+    "579 568 0:110 / /tmp rw,nosuid,nodev,relatime - tmpfs tmpfs rw,size=262144k",
+    "580 568 0:117 / /vault-test rw,nosuid,nodev,noexec,relatime - tmpfs tmpfs rw,size=16384k,mode=700,uid=1000,gid=1000"
+  ],
+  "network_interfaces": [
+    "lo"
+  ],
+  "pytest_command": [
+    "--strict-markers",
+    "--rootdir=/tmp/source",
+    "-c",
+    "/control/pytest.ini",
+    "--confcutdir=/tmp/source/tests/safebox/vault",
+    "--import-mode=importlib",
+    "-p",
+    "no:cacheprovider",
+    "--basetemp=/tmp/pytest",
+    "-vv",
+    "--tb=short",
+    "--junitxml=/tmp/report.xml",
+    "tests/safebox/vault/test_atomic_file_replace.py::test_short_native_writes_reconstruct_the_complete_file"
+  ],
+  "pytest_exit": 1,
+  "python": "3.14.8 (main, Oct  6 2026, 01:59:23) [GCC 14.2.0]",
+  "reports": [
+    {
+      "exception": null,
+      "longrepr": null,
+      "nodeid": "tests/safebox/vault/test_atomic_file_replace.py::test_short_native_writes_reconstruct_the_complete_file",
+      "outcome": "passed",
+      "when": "setup"
+    },
+    {
+      "exception": {
+        "module": "builtins",
+        "name": "AssertionError"
+      },
+      "longrepr": "tests/safebox/vault/test_atomic_file_replace.py:395: in test_short_native_writes_reconstruct_the_complete_file\n    assert len(counts) > 1\nE   assert 1 > 1\nE    +  where 1 = len([7])",
+      "nodeid": "tests/safebox/vault/test_atomic_file_replace.py::test_short_native_writes_reconstruct_the_complete_file",
+      "outcome": "failed",
+      "when": "call"
+    },
+    {
+      "exception": null,
+      "longrepr": null,
+      "nodeid": "tests/safebox/vault/test_atomic_file_replace.py::test_short_native_writes_reconstruct_the_complete_file",
+      "outcome": "passed",
+      "when": "teardown"
+    }
+  ],
+  "security_status": {
+    "CapEff": "0000000000000000",
+    "NoNewPrivs": "1"
+  },
+  "single_call_failed": true,
+  "single_call_survived": false,
+  "source21_before_after_exact": true,
+  "target": "tests/safebox/vault/test_atomic_file_replace.py::test_short_native_writes_reconstruct_the_complete_file",
+  "uid": 1000,
+  "unexpected_product_or_old_test_modules": [],
+  "utf8_mode": 1,
+  "vault_test_mode": "0o700"
+}

@@ -1,0 +1,58 @@
+============================= test session starts ==============================
+platform linux -- Python 3.14.8, pytest-9.1.1, pluggy-1.6.0 -- /opt/venv/bin/python
+rootdir: /tmp/source
+configfile: ../../control/pytest.ini
+collecting ... collected 1 item
+
+tests/safebox/vault/test_atomic_file_replace.py::test_complete_authenticated_replacement_has_ordered_barriers_and_preserves_old_inode FAILED [100%]
+
+=================================== FAILURES ===================================
+_ test_complete_authenticated_replacement_has_ordered_barriers_and_preserves_old_inode _
+tests/safebox/vault/test_atomic_file_replace.py:236: in test_complete_authenticated_replacement_has_ordered_barriers_and_preserves_old_inode
+    assert trace.events == [
+E   AssertionError: assert ['open:new', 'chmod', 'write', 'file-sync', 'close:new', 'link', 'open:previous', 'replace:previous', 'replace:primary', 'previous-sync', 'close:previous'] == ['open:new', 'chmod', 'write', 'file-sync', 'close:new', 'link', 'open:previous', 'replace:previous', 'previous-sync', 'replace:primary', 'primary-sync', 'close:previous']
+E     
+E     At index 8 diff: 'replace:primary' != 'previous-sync'
+E     Right contains one more item: 'close:previous'
+E     
+E     Full diff:
+E       [
+E           'open:new',
+E           'chmod',
+E           'write',
+E           'file-sync',
+E           'close:new',
+E           'link',
+E           'open:previous',
+E           'replace:previous',
+E     +     'replace:primary',
+E           'previous-sync',
+E     -     'replace:primary',
+E     -     'primary-sync',
+E           'close:previous',
+E       ]
+--------------------- generated xml file: /tmp/report.xml ----------------------
+=========================== short test summary info ============================
+FAILED tests/safebox/vault/test_atomic_file_replace.py::test_complete_authenticated_replacement_has_ordered_barriers_and_preserves_old_inode - AssertionError: assert ['open:new', 'chmod', 'write', 'file-sync', 'close:new', 'link', 'open:previous', 'replace:previous', 'replace:primary', 'previous-sync', 'close:previous'] == ['open:new', 'chmod', 'write', 'file-sync', 'close:new', 'link', 'open:previous', 'replace:previous', 'previous-sync', 'replace:primary', 'primary-sync', 'close:previous']
+  
+  At index 8 diff: 'replace:primary' != 'previous-sync'
+  Right contains one more item: 'close:previous'
+  
+  Full diff:
+    [
+        'open:new',
+        'chmod',
+        'write',
+        'file-sync',
+        'close:new',
+        'link',
+        'open:previous',
+        'replace:previous',
+  +     'replace:primary',
+        'previous-sync',
+  -     'replace:primary',
+  -     'primary-sync',
+        'close:previous',
+    ]
+============================== 1 failed in 0.15s ===============================
+ATOMIC_CAUSAL_RESULT {"HOME": "/home/tester", "LC_ALL": "C.UTF-8", "PYTHONUTF8": "1", "TZ": "UTC", "collected_unique_nodeids": ["tests/safebox/vault/test_atomic_file_replace.py::test_complete_authenticated_replacement_has_ordered_barriers_and_preserves_old_inode"], "collection_errors": [], "gid": 1000, "id": "AW04-previous-barrier", "infrastructure_or_unreviewed_failure": false, "item_paths": ["/tmp/source/tests/safebox/vault/test_atomic_file_replace.py"], "junit_raw_base64": "PD94bWwgdmVyc2lvbj0iMS4wIiBlbmNvZGluZz0idXRmLTgiPz48dGVzdHN1aXRlcyBuYW1lPSJweXRlc3QgdGVzdHMiPjx0ZXN0c3VpdGUgbmFtZT0icHl0ZXN0IiBlcnJvcnM9IjAiIGZhaWx1cmVzPSIxIiBza2lwcGVkPSIwIiB0ZXN0cz0iMSIgdGltZT0iMC4xNTUiIHRpbWVzdGFtcD0iMjAyNi0xMC0yMlQwNToyMjo0NS41ODA1ODMrMDA6MDAiIGhvc3RuYW1lPSJmYzZiOTc0MzRhM2MiPjx0ZXN0Y2FzZSBjbGFzc25hbWU9InRlc3RzLnNhZmVib3gudmF1bHQudGVzdF9hdG9taWNfZmlsZV9yZXBsYWNlIiBuYW1lPSJ0ZXN0X2NvbXBsZXRlX2F1dGhlbnRpY2F0ZWRfcmVwbGFjZW1lbnRfaGFzX29yZGVyZWRfYmFycmllcnNfYW5kX3ByZXNlcnZlc19vbGRfaW5vZGUiIHRpbWU9IjAuMDAzIj48ZmFpbHVyZSBtZXNzYWdlPSJBc3NlcnRpb25FcnJvcjogYXNzZXJ0IFsnb3BlbjpuZXcnLCAnY2htb2QnLCAnd3JpdGUnLCAnZmlsZS1zeW5jJywgJ2Nsb3NlOm5ldycsICdsaW5rJywgJ29wZW46cHJldmlvdXMnLCAncmVwbGFjZTpwcmV2aW91cycsICdyZXBsYWNlOnByaW1hcnknLCAncHJldmlvdXMtc3luYycsICdjbG9zZTpwcmV2aW91cyddID09IFsnb3BlbjpuZXcnLCAnY2htb2QnLCAnd3JpdGUnLCAnZmlsZS1zeW5jJywgJ2Nsb3NlOm5ldycsICdsaW5rJywgJ29wZW46cHJldmlvdXMnLCAncmVwbGFjZTpwcmV2aW91cycsICdwcmV2aW91cy1zeW5jJywgJ3JlcGxhY2U6cHJpbWFyeScsICdwcmltYXJ5LXN5bmMnLCAnY2xvc2U6cHJldmlvdXMnXSYjMTA7ICAmIzEwOyAgQXQgaW5kZXggOCBkaWZmOiAncmVwbGFjZTpwcmltYXJ5JyAhPSAncHJldmlvdXMtc3luYycmIzEwOyAgUmlnaHQgY29udGFpbnMgb25lIG1vcmUgaXRlbTogJ2Nsb3NlOnByZXZpb3VzJyYjMTA7ICAmIzEwOyAgRnVsbCBkaWZmOiYjMTA7ICAgIFsmIzEwOyAgICAgICAgJ29wZW46bmV3JywmIzEwOyAgICAgICAgJ2NobW9kJywmIzEwOyAgICAgICAgJ3dyaXRlJywmIzEwOyAgICAgICAgJ2ZpbGUtc3luYycsJiMxMDsgICAgICAgICdjbG9zZTpuZXcnLCYjMTA7ICAgICAgICAnbGluaycsJiMxMDsgICAgICAgICdvcGVuOnByZXZpb3VzJywmIzEwOyAgICAgICAgJ3JlcGxhY2U6cHJldmlvdXMnLCYjMTA7ICArICAgICAncmVwbGFjZTpwcmltYXJ5JywmIzEwOyAgICAgICAgJ3ByZXZpb3VzLXN5bmMnLCYjMTA7ICAtICAgICAncmVwbGFjZTpwcmltYXJ5JywmIzEwOyAgLSAgICAgJ3ByaW1hcnktc3luYycsJiMxMDsgICAgICAgICdjbG9zZTpwcmV2aW91cycsJiMxMDsgICAgXSI+dGVzdHMvc2FmZWJveC92YXVsdC90ZXN0X2F0b21pY19maWxlX3JlcGxhY2UucHk6MjM2OiBpbiB0ZXN0X2NvbXBsZXRlX2F1dGhlbnRpY2F0ZWRfcmVwbGFjZW1lbnRfaGFzX29yZGVyZWRfYmFycmllcnNfYW5kX3ByZXNlcnZlc19vbGRfaW5vZGUKICAgIGFzc2VydCB0cmFjZS5ldmVudHMgPT0gWwpFICAgQXNzZXJ0aW9uRXJyb3I6IGFzc2VydCBbJ29wZW46bmV3JywgJ2NobW9kJywgJ3dyaXRlJywgJ2ZpbGUtc3luYycsICdjbG9zZTpuZXcnLCAnbGluaycsICdvcGVuOnByZXZpb3VzJywgJ3JlcGxhY2U6cHJldmlvdXMnLCAncmVwbGFjZTpwcmltYXJ5JywgJ3ByZXZpb3VzLXN5bmMnLCAnY2xvc2U6cHJldmlvdXMnXSA9PSBbJ29wZW46bmV3JywgJ2NobW9kJywgJ3dyaXRlJywgJ2ZpbGUtc3luYycsICdjbG9zZTpuZXcnLCAnbGluaycsICdvcGVuOnByZXZpb3VzJywgJ3JlcGxhY2U6cHJldmlvdXMnLCAncHJldmlvdXMtc3luYycsICdyZXBsYWNlOnByaW1hcnknLCAncHJpbWFyeS1zeW5jJywgJ2Nsb3NlOnByZXZpb3VzJ10KRSAgICAgCkUgICAgIEF0IGluZGV4IDggZGlmZjogJ3JlcGxhY2U6cHJpbWFyeScgIT0gJ3ByZXZpb3VzLXN5bmMnCkUgICAgIFJpZ2h0IGNvbnRhaW5zIG9uZSBtb3JlIGl0ZW06ICdjbG9zZTpwcmV2aW91cycKRSAgICAgCkUgICAgIEZ1bGwgZGlmZjoKRSAgICAgICBbCkUgICAgICAgICAgICdvcGVuOm5ldycsCkUgICAgICAgICAgICdjaG1vZCcsCkUgICAgICAgICAgICd3cml0ZScsCkUgICAgICAgICAgICdmaWxlLXN5bmMnLApFICAgICAgICAgICAnY2xvc2U6bmV3JywKRSAgICAgICAgICAgJ2xpbmsnLApFICAgICAgICAgICAnb3BlbjpwcmV2aW91cycsCkUgICAgICAgICAgICdyZXBsYWNlOnByZXZpb3VzJywKRSAgICAgKyAgICAgJ3JlcGxhY2U6cHJpbWFyeScsCkUgICAgICAgICAgICdwcmV2aW91cy1zeW5jJywKRSAgICAgLSAgICAgJ3JlcGxhY2U6cHJpbWFyeScsCkUgICAgIC0gICAgICdwcmltYXJ5LXN5bmMnLApFICAgICAgICAgICAnY2xvc2U6cHJldmlvdXMnLApFICAgICAgIF08L2ZhaWx1cmU+PC90ZXN0Y2FzZT48L3Rlc3RzdWl0ZT48L3Rlc3RzdWl0ZXM+", "junit_raw_sha256": "a63d32b76f29ffe8a1e2cb20a8894b6614bec897bca1a8e3d15aad8f5d5520ae", "machine": "x86_64", "mountinfo_relevant": ["568 336 0:84 / / ro,relatime - overlay overlay rw,lowerdir=/var/lib/desktop-containerd/daemon/io.containerd.snapshotter.v1.overlayfs/snapshots/5209/fs:/var/lib/desktop-containerd/daemon/io.containerd.snapshotter.v1.overlayfs/snapshots/1096/fs:/var/lib/desktop-containerd/daemon/io.containerd.snapshotter.v1.overlayfs/snapshots/1095/fs:/var/lib/desktop-containerd/daemon/io.containerd.snapshotter.v1.overlayfs/snapshots/1094/fs:/var/lib/desktop-containerd/daemon/io.containerd.snapshotter.v1.overlayfs/snapshots/1093/fs:/var/lib/desktop-containerd/daemon/io.containerd.snapshotter.v1.overlayfs/snapshots/1065/fs:/var/lib/desktop-containerd/daemon/io.containerd.snapshotter.v1.overlayfs/snapshots/1044/fs:/var/lib/desktop-containerd/daemon/io.containerd.snapshotter.v1.overlayfs/snapshots/1043/fs:/var/lib/desktop-containerd/daemon/io.containerd.snapshotter.v1.overlayfs/snapshots/1042/fs:/var/lib/desktop-containerd/daemon/io.containerd.snapshotter.v1.overlayfs/snapshots/1041/fs,upperdir=/var/lib/desktop-containerd/daemon/io.containerd.snapshotter.v1.overlayfs/snapshots/5210/fs,workdir=/var/lib/desktop-containerd/daemon/io.containerd.snapshotter.v1.overlayfs/snapshots/5210/work", "577 568 0:67 /Users/NSDAA/CRYPTO/.cache/si-design/linux-vault-key-20261021/atomic-writer-v1/causal10-runtime/epoch-1792646555087151100/AW04-previous-barrier/control /control ro,noatime - 9p C:\\134 rw,aname=drvfs;path=C:\\;uid=0;gid=0;metadata;symlinkroot=/mnt/host/,cache=5,access=client,msize=65536,trans=fd,rfd=5,wfd=5", "578 568 0:67 /Users/NSDAA/CRYPTO/.cache/si-design/linux-vault-key-20261021/atomic-writer-v1/causal10-runtime/epoch-1792646555087151100/AW04-previous-barrier/source /prototype ro,noatime - 9p C:\\134 rw,aname=drvfs;path=C:\\;uid=0;gid=0;metadata;symlinkroot=/mnt/host/,cache=5,access=client,msize=65536,trans=fd,rfd=5,wfd=5", "579 568 0:110 / /tmp rw,nosuid,nodev,relatime - tmpfs tmpfs rw,size=262144k", "580 568 0:117 / /vault-test rw,nosuid,nodev,noexec,relatime - tmpfs tmpfs rw,size=16384k,mode=700,uid=1000,gid=1000"], "network_interfaces": ["lo"], "pytest_command": ["--strict-markers", "--rootdir=/tmp/source", "-c", "/control/pytest.ini", "--confcutdir=/tmp/source/tests/safebox/vault", "--import-mode=importlib", "-p", "no:cacheprovider", "--basetemp=/tmp/pytest", "-vv", "--tb=short", "--junitxml=/tmp/report.xml", "tests/safebox/vault/test_atomic_file_replace.py::test_complete_authenticated_replacement_has_ordered_barriers_and_preserves_old_inode"], "pytest_exit": 1, "python": "3.14.8 (main, Oct  6 2026, 01:59:23) [GCC 14.2.0]", "reports": [{"exception": null, "longrepr": null, "nodeid": "tests/safebox/vault/test_atomic_file_replace.py::test_complete_authenticated_replacement_has_ordered_barriers_and_preserves_old_inode", "outcome": "passed", "when": "setup"}, {"exception": {"module": "builtins", "name": "AssertionError"}, "longrepr": "tests/safebox/vault/test_atomic_file_replace.py:236: in test_complete_authenticated_replacement_has_ordered_barriers_and_preserves_old_inode\n    assert trace.events == [\nE   AssertionError: assert ['open:new', 'chmod', 'write', 'file-sync', 'close:new', 'link', 'open:previous', 'replace:previous', 'replace:primary', 'previous-sync', 'close:previous'] == ['open:new', 'chmod', 'write', 'file-sync', 'close:new', 'link', 'open:previous', 'replace:previous', 'previous-sync', 'replace:primary', 'primary-sync', 'close:previous']\nE     \nE     At index 8 diff: 'replace:primary' != 'previous-sync'\nE     Right contains one more item: 'close:previous'\nE     \nE     Full diff:\nE       [\nE           'open:new',\nE           'chmod',\nE           'write',\nE           'file-sync',\nE           'close:new',\nE           'link',\nE           'open:previous',\nE           'replace:previous',\nE     +     'replace:primary',\nE           'previous-sync',\nE     -     'replace:primary',\nE     -     'primary-sync',\nE           'close:previous',\nE       ]", "nodeid": "tests/safebox/vault/test_atomic_file_replace.py::test_complete_authenticated_replacement_has_ordered_barriers_and_preserves_old_inode", "outcome": "failed", "when": "call"}, {"exception": null, "longrepr": null, "nodeid": "tests/safebox/vault/test_atomic_file_replace.py::test_complete_authenticated_replacement_has_ordered_barriers_and_preserves_old_inode", "outcome": "passed", "when": "teardown"}], "security_status": {"CapEff": "0000000000000000", "NoNewPrivs": "1"}, "single_call_failed": true, "single_call_survived": false, "source21_before_after_exact": true, "target": "tests/safebox/vault/test_atomic_file_replace.py::test_complete_authenticated_replacement_has_ordered_barriers_and_preserves_old_inode", "uid": 1000, "unexpected_product_or_old_test_modules": [], "utf8_mode": 1, "vault_test_mode": "0o700"}

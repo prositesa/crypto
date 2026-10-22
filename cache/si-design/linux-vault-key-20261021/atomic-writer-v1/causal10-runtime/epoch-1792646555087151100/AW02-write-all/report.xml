@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="1" time="0.157" timestamp="2026-10-22T05:22:39.642300+00:00" hostname="c03abdf0023e"><testcase classname="tests.safebox.vault.test_atomic_file_replace" name="test_short_native_writes_reconstruct_the_complete_file" time="0.002"><failure message="assert 1 &gt; 1&#10; +  where 1 = len([7])">tests/safebox/vault/test_atomic_file_replace.py:395: in test_short_native_writes_reconstruct_the_complete_file
+    assert len(counts) &gt; 1
+E   assert 1 &gt; 1
+E    +  where 1 = len([7])</failure></testcase></testsuite></testsuites>

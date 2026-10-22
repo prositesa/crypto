@@ -1,0 +1,99 @@
+{
+  "status": "ORIGINAL_HYG_SCOPE_FINDINGS_UNCHANGED_NO_NEW_FINDINGS",
+  "records": [
+    {
+      "path": "src/trader/adapters/base/transport/httpx2_transport.py",
+      "sha256": "19399053a7696a277539b1d590e68f25ad68bc6bf63050a40259dbc973778156",
+      "original": [
+        {
+          "path": "src/trader/adapters/base/transport/httpx2_transport.py",
+          "line": 25,
+          "rule": "SCOPE-NET",
+          "detail": "imports httpx2"
+        }
+      ],
+      "candidate": [
+        {
+          "path": "src/trader/adapters/base/transport/httpx2_transport.py",
+          "line": 25,
+          "rule": "SCOPE-NET",
+          "detail": "imports httpx2"
+        }
+      ],
+      "new_findings": []
+    },
+    {
+      "path": "src/trader/adapters/base/transport/model.py",
+      "sha256": "a4e8fb0c18e52211d457f16732429b03c098100804d51836a063347b75aed46e",
+      "original": [],
+      "candidate": [],
+      "new_findings": []
+    },
+    {
+      "path": "src/trader/adapters/base/transport/stdlib_transport.py",
+      "sha256": "8c9db3df0ef956a35ae4af9e0bb06856d40aff3d5b2e4ffb83de477eff4ada9d",
+      "original": [
+        {
+          "path": "src/trader/adapters/base/transport/stdlib_transport.py",
+          "line": 26,
+          "rule": "SCOPE-NET",
+          "detail": "imports http.client"
+        },
+        {
+          "path": "src/trader/adapters/base/transport/stdlib_transport.py",
+          "line": 28,
+          "rule": "SCOPE-NET",
+          "detail": "imports socket"
+        }
+      ],
+      "candidate": [
+        {
+          "path": "src/trader/adapters/base/transport/stdlib_transport.py",
+          "line": 26,
+          "rule": "SCOPE-NET",
+          "detail": "imports http.client"
+        },
+        {
+          "path": "src/trader/adapters/base/transport/stdlib_transport.py",
+          "line": 28,
+          "rule": "SCOPE-NET",
+          "detail": "imports socket"
+        }
+      ],
+      "new_findings": []
+    },
+    {
+      "path": "src/trader/adapters/binance/client.py",
+      "sha256": "02a34d5fb883c427f2a08d61d4a340a6ef52efb79e9c963c1db01b364575c448",
+      "original": [],
+      "candidate": [],
+      "new_findings": []
+    },
+    {
+      "path": "src/trader/adapters/binance/market_client.py",
+      "sha256": "1b635d452aa17cb8a0ae04c19bed3b5867fb7af0e47768c25cf678e7dba4b7ed",
+      "original": [],
+      "candidate": [],
+      "new_findings": []
+    },
+    {
+      "path": "src/trader_domain/funding_history.py",
+      "sha256": "86bafb45aceaed70e3a843e315244a4d8b9b82b26b88f527baee51e2af8416b0",
+      "original": [],
+      "candidate": [],
+      "new_findings": []
+    }
+  ],
+  "helper_pins": {
+    "tests/__init__.py": "45870a507dc767166f9a8462031b8a059f9bf55fdb223f03d065a845a55f2c48",
+    "tests/architecture/__init__.py": "1dbdc8f998d37a067446d11524d218ef83a0339031b24bc795d18899991ca927",
+    "tests/architecture/rules/__init__.py": "0e16fc343ab4094791ffb751a4ece72ec5d2b572e32045fb924ade8d914834f0",
+    "tests/architecture/rules/sources.py": "d17c58ffa55b0eb9a729f76ba91276b137a2b9c72875d19974ee991343e2e83d",
+    "tests/architecture/rules/imports.py": "21b0e4cc1eca56f72fe524084c60208f36cbf4089482824f6ba28700e6f0beab",
+    "tests/architecture/rules/hygiene.py": "9076bebae76b39916294ae4e817b99cfd6893d8841c45d6b56b1348bd2250faa",
+    "tests/architecture/rules/scope.py": "0b271d39497bb9e557ee4e2f1254b6368c422b0391d76c58c788dc7976f9b043"
+  },
+  "projection": "Only PROJECT_ROOT metadata; no actual conftest, pytest, product or test body imported.",
+  "limitation": "AST scanner projection, not actual architecture gate/functional acceptance; existing raw SCOPE findings remain raw and are not new grants.",
+  "helper_sha256": "f518ae30c3049ab083a57d2e6c1602d4d2f0c6dcb3f7c93c44b14a6c4986ee3f"
+}

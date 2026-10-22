@@ -1,0 +1,34 @@
+{
+  "status": "ROOT_COMPLETED_DURATION_RED_ARTIFACT_REVIEW_CLOSED",
+  "author_packet_sha256": "604aec56895638d2f4e6e2e45bca3bdb34d43676f8185a27e1f67a700630846d",
+  "independent_review_sha256": "af5b5b5843057881b3d3aab924ef5590aecc11d0d75dc51dd4f67e8c400f7fb4",
+  "evidence1023_raw_exact": true,
+  "source_private981_original975_filtered979_raw_exact": true,
+  "observations": [
+    {
+      "leg": "amd64-A",
+      "exit": 0,
+      "unique_cases": 47,
+      "all_three_phases_once": true
+    },
+    {
+      "leg": "amd64-B",
+      "exit": 0,
+      "unique_cases": 47,
+      "all_three_phases_once": true
+    },
+    {
+      "leg": "arm64-A",
+      "exit": 124,
+      "vv_only": 45,
+      "phase_XML_completion_credit": 0
+    }
+  ],
+  "ARM_B_not_run": true,
+  "all_four_pass": false,
+  "timeout_cause": "UNPROVEN; scope-law was visibly started, no functional FAIL observed",
+  "partial_ARM_is_completed_leg_or_XML_three_phase_proof": false,
+  "runtime_source_config_or_five_second_product_limit_changes": false,
+  "actual_CLK_policy_or_full_owner_admission": false,
+  "next": "Preserve RED; separate root-reviewed harness continuation only, without AMD baseline repetition."
+}

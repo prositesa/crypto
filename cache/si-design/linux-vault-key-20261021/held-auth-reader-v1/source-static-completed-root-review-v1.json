@@ -1,0 +1,24 @@
+{
+  "status": "ROOT_HELD_AUTH_READER_SOURCE_STATIC_REVIEW_CLOSED_RUNTIME_PENDING",
+  "packet_sha256": "5539fd98c128b44a2d3383296d61272e629b55959f2b13c1e2ea9f20712de8aa",
+  "evidence296_raw_exact": true,
+  "source22_frozen22_original21_exact": true,
+  "whole_module_inverse_AST_exact": true,
+  "other_original_functions_unchanged": 27,
+  "public_reader_kernel_and_old_tests_unchanged": true,
+  "new_test_families_static": 13,
+  "case_forecast_not_runtime": 28,
+  "new_assertion_nodes": 94,
+  "semantics_reviewed": [
+    "Borrowed same-FD read tail has no close/register/seek/reopen/retry and retains original bounds/auth precedence",
+    "Open registers before read; caller owns every returned FD even on refusal; registration failure original cleanup retained",
+    "Primary ENOENT alone ABSENT; later ENOENT STORAGE; handler exceptions reach original public closure once",
+    "Same descriptor after ancestor or primary rename can return historical facts, never newest/antirollback proof",
+    "Control exception identity preserved and distinct cleanup failure does not replace it",
+    "Tests use real AEAD/files and independent inode, bytes, offsets, errno, FD-liveness and cleanup oracles"
+  ],
+  "runtime_import_collection_by_root": 0,
+  "runtime_approval": false,
+  "future_focused_scope": "NEW28 + affected original reader70; unchanged kernel53 not repeated",
+  "authorization_flock_5s_owner_generation_nonce_powerloss_or_actual_SI3_acceptance": false
+}

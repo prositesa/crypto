@@ -1,0 +1,120 @@
+{
+  "status": "READ_ONLY_SCOPE_REVIEW_CLEAR_MINIMAL_NEW5_TEST_FIXTURE_RELOCATION_PENDING_ROOT_CLAIM_AND_ACTUAL_VALIDATION",
+  "scope": "Design/impact inspection only. No candidate construction, product import, runtime/static rerun, actual file, Git, HANDOFF, memory or gate action.",
+  "problem": "The accepted CACHE NEW4 closure includes raw-exact provider dispatch as a test dependency. Actual src/trader_harness/providers/dispatch.py does not exist, so copying NEW4 alone would fail collection.",
+  "exact_proposed_new5": [
+    "src/trader_domain/brain_grounding.py",
+    "src/trader_domain/brain_context.py",
+    "tests/unit/brain/test_brain_grounding.py",
+    "tests/unit/brain/test_brain_context.py",
+    "tests/unit/brain/provider_dispatch_fixture.py"
+  ],
+  "production_delta": "Canonical grounding/context use the accepted canonical NEW4 source; remove Cache-only from the first module docstring only. All remaining source AST and import bindings remain exact. No production dispatch module or third product API.",
+  "test_delta": "Replace only from trader_harness.providers.dispatch import dispatch_role_once with from tests.unit.brain.provider_dispatch_fixture import dispatch_role_once in each accepted canonical test module; import sorting may follow existing Ruff rules. Every other test definition, assertion, helper and parameter remains exact.",
+  "fixture": {
+    "source": ".cache/brain-design/quality-uplift-20261022/canonical-grounding-context-v1/source/src/trader_harness/providers/dispatch.py",
+    "sha256": "8fa028aa3d14f52f8e0d6819f1ea70a79216a60c5891b1e49b7edc5426d3d168",
+    "destination": "tests/unit/brain/provider_dispatch_fixture.py",
+    "copy": "raw bytes exact, including historical cache disclaimer; do not rename source classes/functions or trim code",
+    "imports": [
+      "from collections.abc import Mapping",
+      "from types import MappingProxyType",
+      "from typing import NoReturn, Protocol",
+      "from pydantic import TypeAdapter",
+      "from trader_domain.brain_catalog import ProviderId, Role, VendorPlan",
+      "from trader_domain.brain_ensemble import RoleRouting, SeatState",
+      "from trader_domain.brain_wire import BrainCallRequest, BrainCallResult, CallUsage, ProviderStatusReport, UtcNs"
+    ],
+    "no_test_functions": true,
+    "pytest_discovery": "provider_dispatch_fixture.py does not match the default test_*.py/*_test.py module pattern and contains no test functions; it is loaded only by the two explicit test imports. It therefore contributes no standalone tests.",
+    "runtime_identity": "Its ProviderAdapter/ProviderContractError identities become test-local. Canonical production neither imports nor exposes them; the tests import only dispatch_role_once. Existing B1 model/RoleRouting/SeatState identities remain shared L0 imports."
+  },
+  "actual_dependency_check": {
+    "base26_exact": {
+      "pyproject.toml": "83454d8bf9d497d10379836d15e7c9fb6830444485edfba4b226fa7b01f87224",
+      "src/trader_domain/__init__.py": "5543bdc44a8e683fe6b3cb0f5faa910fe082b86855cfc75adff1fe8fca52ad06",
+      "src/trader_domain/brain_calibration.py": "4ad95a86260125bc19adabf0f557eee8184fb3d66c11ddae754fe9e33af88dc7",
+      "src/trader_domain/brain_catalog.py": "273b91b394ffa7c51a1e20dba53894f9287736d727092e170ff2058a8522c33b",
+      "src/trader_domain/brain_ensemble.py": "9585dc10f8bae94ede799378556a6fb9f312d1b2a086252701cd00071b1279f5",
+      "src/trader_domain/brain_ids.py": "44d7ac801f00623f650e61aa66e483989a4e69cfd4d3b1a46185617e8503ccb5",
+      "src/trader_domain/brain_outputs.py": "7cc1f81ee33602b6268bc1b43fb060251cc18bd11722d1ad241958601381f759",
+      "src/trader_domain/brain_pack.py": "134ce826b0d79f2e228fbdea227ab2bc8ecf7e926a7ce00bd02d2169c1690d92",
+      "src/trader_domain/brain_scoring.py": "855ce7844e62acd0866125ea84093c82624faaecf25206aa91114a9fc14bbea6",
+      "src/trader_domain/brain_targets.py": "cba0fb2eff339a586f8ec28b2e046086014851d222bb2458aa7a6894b73719bc",
+      "src/trader_domain/brain_weights.py": "8d5f8019a02ec413691909ae0342c71ce1d1827dfbfb2b6dfbe58fc4ae6a3663",
+      "src/trader_domain/brain_wire.py": "996df0a47399c0a5d9921ced838c172661e12e835eba8e0313afaa1854c7a70e",
+      "src/trader_domain/candles.py": "8159162500f55820d459120e8ea1acbf0ff1798a3bbcc2ed4a0f6a008c13dcd6",
+      "src/trader_domain/canonical_json.py": "821594563be4401daeb7af37aa4330a38fab4d652c40e8b0da1c28b4d3ac38e9",
+      "src/trader_domain/clock.py": "4991e63c6277ee19d5a5f71933912b364fe5d3057e9bfcdad61e5fda6ea5d7a0",
+      "src/trader_domain/contract_family.py": "6f920a9a4d0e296a0e27cf690de972c36b547a6500a85abaf0f3703795866e8c",
+      "src/trader_domain/exchange_models.py": "440ff6013eef32f08274a55e3d96cd96ec80de43069ea73025b9de9fad67aabe",
+      "src/trader_domain/market_models.py": "a08f00620c879fe92c41ba501c749cf39a276318e7d70cd34e514380525d9fe8",
+      "src/trader_domain/market_quality.py": "ab36920b7093777ae0d90afe72519cd109f2ede3edcc6712af0f8b9a2b291d97",
+      "src/trader_domain/order_book.py": "bf0eb6e1287f69fb50f77bde6d65cad7e478c8972916f0b55dca0d58234941db",
+      "src/trader_domain/py.typed": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "src/trader_domain/venues.py": "99bd0d70d436f4f3e3cc14ad3a078113e4c31cd93eca7efe8ebb947307beb0cc",
+      "tests/__init__.py": "45870a507dc767166f9a8462031b8a059f9bf55fdb223f03d065a845a55f2c48",
+      "tests/unit/__init__.py": "d85fdd55a40ec70780469255dea64976c6f2d02a77b1db9db22b48680f73834a",
+      "tests/unit/brain/__init__.py": "05f9ac62e716d0b44dcb90812c3279c6b66065c832682ddebf1752de5151da22",
+      "tests/unit/brain/pack_builders.py": "a9991792654e321d690392ebd33bd10a4400aada60dda0ca8e6f35197048ef16"
+    },
+    "excluded_cache_harness3": [
+      "src/trader_harness/__init__.py",
+      "src/trader_harness/providers/__init__.py",
+      "src/trader_harness/providers/dispatch.py"
+    ],
+    "all_new5_absent_now": true,
+    "existing_tests_package": "tests/unit/brain has existing __init__.py and pack_builders.py; no package creation or pyproject change required."
+  },
+  "AR_and_typing": [
+    "Both production modules remain L0-only and import no tests, harness, core, socket, account, clock reader or CLI owner. Existing AR-D-01-L0 and scope rules require no grant changes.",
+    "The new fixture is under tests, not src. It introduces no production package/API/grant and imports only stdlib, Pydantic and the actual existing L0 types.",
+    "Actual mypy covers src/tests/scripts/tools with strict=true and mypy_path=src. Include all final five paths in actual strict validation; relocating the fixture does not relax typing.",
+    "Existing tests/** Ruff allowances apply to fixture consistently with the actual test suite. Do not add suppressions, allowlists or source scanner exemptions.",
+    "HYG import-state tripwire scans SRC_CODE. Test-only fixture placement is substantive isolation of a fake adapter seam, not an import-state waiver for production. No product module may start importing this fixture."
+  ],
+  "security_and_authority": [
+    "Read the complete 235-line dispatch fixture: no OS/Path/socket/subprocess/account/vault/environment/clock imports or open/eval/exec/dynamic import calls. It invokes only caller-supplied in-memory adapter methods as exercised by these tests.",
+    "The routing states and now_utc_ns are caller-supplied test facts. Dispatch tests cannot establish ProviderBook READY, currentness, STRONG routing, transport timing ownership, real runner/account/model or ENTRY authority.",
+    "Retain the raw fixture cache-only disclaimer and accepted fixed-error/cleanup behavior; do not turn fixture observations into product readiness or use it from B6/B7/B8."
+  ],
+  "alternatives": [
+    {
+      "choice": "Copy raw dispatch into tests fixture",
+      "assessment": "Smallest complete actual closure preserving all original integration assertions and source behavior; preferred."
+    },
+    {
+      "choice": "Adopt src/trader_harness/providers/dispatch.py",
+      "assessment": "Adds product dispatch surface and package scope outside canonical placement; unnecessary for tests and not justified by this task."
+    },
+    {
+      "choice": "Inline fake dispatch or delete the integration assertions",
+      "assessment": "Duplicates accepted behavior or weakens real composition coverage; avoid."
+    },
+    {
+      "choice": "Install old harness source through PYTHONPATH/runtime aliases",
+      "assessment": "Actual collection would depend on ignored cache/external setup and conceal missing closure; avoid."
+    }
+  ],
+  "required_review_and_validation": [
+    "Preserve canonical packet and own source/final peer. In the final five-path candidate, compare whole production AST except the exact initial docstring edit; reverse only the two declared test import module changes and any canonical import sorting, then compare whole test AST/asserts/parameters.",
+    "Prove fixture raw SHA8fa028aa unchanged at destination and old src/harness grounding/context/dispatch absent from actual adoption. Inspect final five-path import closure and names before actual writes.",
+    "Actual final strict5/Ruff check+format/HYG+scope and fresh production-only import before loading test fixture; class/function/default identities remain the canonical ones.",
+    "Root proposes one complete actual run of the two test modules (historical total138 is forecast until actual collection), rather than rerunning accepted cache33. Verify no test loss, no skips/deselections, no fixture standalone tests. No new mutant cycle is required for a docstring/import namespace change.",
+    "Actual writes require root claim/publication after the current whole terminal and both audits; the current whole source971/SAME2/snapshot972 stays frozen. No acceptance or actual adoption is granted by this design report."
+  ],
+  "source_pins": {
+    ".cache/brain-design/quality-uplift-20261022/canonical-grounding-context-v1/packet.json": "a41a2d74dcf31b5ae907b7fbb96ffeae0edd74bb0274f0f3e0a7fcf1f809537f",
+    ".cache/brain-design/quality-uplift-20261022/canonical-grounding-context-v1/completed-artifact-independent-peer-r11-v1.json": "01abc8eaaebf96dec3392feb4323bdaf461ba0f485ffb796618381c0952ba908",
+    ".cache/brain-design/quality-uplift-20261022/canonical-grounding-context-v1/source/src/trader_harness/providers/dispatch.py": "8fa028aa3d14f52f8e0d6819f1ea70a79216a60c5891b1e49b7edc5426d3d168",
+    "pyproject.toml": "83454d8bf9d497d10379836d15e7c9fb6830444485edfba4b226fa7b01f87224",
+    "tests/architecture/rules/sources.py": "d17c58ffa55b0eb9a729f76ba91276b137a2b9c72875d19974ee991343e2e83d",
+    "tests/architecture/rules/imports.py": "21b0e4cc1eca56f72fe524084c60208f36cbf4089482824f6ba28700e6f0beab",
+    "tests/architecture/rules/scope.py": "0b271d39497bb9e557ee4e2f1254b6368c422b0391d76c58c788dc7976f9b043",
+    "tests/architecture/test_tripwires.py": "32e66d6d3d69b44812d3f2c9fa14938d2179350662f512f35af48256a5041e03"
+  },
+  "findings": [],
+  "candidate_or_actual_validation_executed": false,
+  "actual_adoption": false,
+  "whole_or_full_R11_acceptance": false
+}

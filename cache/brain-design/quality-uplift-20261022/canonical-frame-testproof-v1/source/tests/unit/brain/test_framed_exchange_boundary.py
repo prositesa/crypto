@@ -356,7 +356,9 @@ def malformed_payload(payload: bytes, case: str) -> bytes:
         "bad_body",
     ],
 )
-def test_original_b1_refusals_are_closed_without_a_second_parser(case: str) -> None:
+def test_original_b1_refusals_are_closed_without_a_second_parser(
+    case: str, monkeypatch: pytest.MonkeyPatch
+) -> None:
     request, pack = originals()
     owner = prepared(request, pack)
     original = response(result_for(request, text(valid_answer(pack, FORECAST))))
@@ -383,12 +385,21 @@ def test_original_b1_refusals_are_closed_without_a_second_parser(case: str) -> N
             payload = payload.replace(b'"v":1', b'"v":1,"v":1', 1)
         bad = len(payload).to_bytes(4, "big") + payload
     calls: list[bytes] = []
+    decoded: list[bytes] = []
+
+    def checked_decode(raw: bytes, *, accept: frozenset[LinkVerb]) -> LinkFrame:
+        decoded.append(raw)
+        assert case != "over_bytes", "oversize must refuse before decoder"
+        return decode_frame(raw, accept=accept)
+
+    monkeypatch.setattr(fixture, "decode_frame", checked_decode)
 
     def port(raw: bytes) -> bytes:
         calls.append(raw)
         return bad
 
     refused(lambda: exchange_prepared_frame_once(owner, port), "UNAVAILABLE", owner, port, bad)
+    assert len(decoded) == (0 if case == "over_bytes" else 1)
     assert len(calls) == 1
 
 
@@ -472,7 +483,7 @@ def test_port_exception_is_one_call_fixed_failure_and_context_remains_reusable()
     error = refused(
         lambda: exchange_prepared_frame_once(owner, port), "UNAVAILABLE", owner, port, foreign
     )
-    assert error is not foreign
+    assert error.__traceback__ is not foreign.__traceback__
     assert len(calls) == 1
     result = result_for(request, text(valid_answer(pack, FORECAST)))
     assert (
@@ -583,3 +594,47 @@ def test_fullpack_and_frame_hashes_are_distinct_facts_not_market_delivery() -> N
     )
     assert fourth.request_frame_sha256 == first.request_frame_sha256
     assert fourth.response_frame_sha256 != first.response_frame_sha256
+
+
+@pytest.mark.parametrize("code", ["IDENTITY", "CHRONOLOGY", "CONTEXT", "INPUT"])
+def test_port_cannot_donate_a_canonical_validation_failure(code: str) -> None:
+    request, pack = originals()
+    owner = prepared(request, pack)
+    calls: list[bytes] = []
+    donated = GroundingContractError(code)
+
+    def port(raw: bytes) -> bytes:
+        calls.append(raw)
+        raise donated
+
+    error = refused(lambda: exchange_prepared_frame_once(owner, port), "UNAVAILABLE", owner, port, donated)
+    assert error is not donated
+    assert len(calls) == 1
+
+
+@pytest.mark.parametrize("value", [None, object()])
+def test_unexpected_canonical_validation_return_is_not_a_checked_output(
+    value: object, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    request, pack = originals()
+    owner = prepared(request, pack)
+    result = result_for(request, text(valid_answer(pack, FORECAST)))
+    calls: list[bytes] = []
+
+    def port(raw: bytes) -> bytes:
+        calls.append(raw)
+        return response(result)
+
+    monkeypatch.setattr(PreparedGroundedContext, "validate_result", lambda _self, _result: value)
+    refused(lambda: exchange_prepared_frame_once(owner, port), "UNAVAILABLE", owner, port, value)
+    assert len(calls) == 1
+
+
+def test_real_b2_range_failure_is_not_upgraded_to_parsed() -> None:
+    request, pack = originals()
+    raw = text(changed(valid_answer(pack, FORECAST), "forecasts.0.h1.up_pct", 101))
+    result = result_for(request, raw)
+    answer = exchange_prepared_frame_once(prepared(request, pack), lambda _raw: response(result))
+    assert answer.transport_result.outcome is CallOutcome.OK
+    assert type(answer.checked_output) is Abstain
+    assert answer.checked_output.reason is BrainReason.INVALID_OUTPUT

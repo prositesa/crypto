@@ -1,0 +1,127 @@
+{
+  "command": [
+    "docker",
+    "run",
+    "--rm",
+    "--pull=never",
+    "--name",
+    "venue-static-d23b1a78cbb3",
+    "--platform",
+    "linux/amd64",
+    "--network",
+    "none",
+    "--read-only",
+    "--user",
+    "1000:1000",
+    "--memory",
+    "1g",
+    "--cap-drop",
+    "ALL",
+    "--security-opt",
+    "no-new-privileges",
+    "--tmpfs",
+    "/tmp:rw,exec,mode=1777,size=536870912",
+    "--mount",
+    "type=bind,source=C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R11\\resume-20261019\\native-quality-funding-joint15-v1\\venue-guard-repair-v1\\statics\\run-1792647247601779600\\source,target=/source,readonly",
+    "--mount",
+    "type=bind,source=C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R11\\resume-20261019\\native-quality-funding-joint15-v1\\venue-guard-repair-v1\\statics\\run-1792647247601779600,target=/control,readonly",
+    "--workdir",
+    "/source",
+    "--env",
+    "LC_ALL=C.UTF-8",
+    "--entrypoint",
+    "/opt/venv/bin/python",
+    "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+    "-I",
+    "-B",
+    "-X",
+    "utf8=1",
+    "/control/run_inner.py"
+  ],
+  "image": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+  "exit": 0,
+  "seconds": 5.799,
+  "candidate_pins": {
+    "src/trader_domain/funding_history.py": "0097d68c1330e1d59ce514867baee841adb2858c31840718126da09a2e3e9344",
+    "tests/architecture/test_venue_static.py": "53bbd3c6e9d7b9ff35d316d3f0bf81296eb8286f404f667af7cb8c619797fdf0",
+    "tests/unit/domain/test_funding_history.py": "8dcdbec30b4bb6b6a121b84dcf39011debdfc2a2296cb394da117edc4485d76e"
+  },
+  "preimages": {
+    "src/trader_domain/funding_history.py": "44fc38aa3cae333aa7662d15b52f1e88d01b277aa1dfc979c54e1d44bc1b045c",
+    "tests/architecture/test_venue_static.py": "f6260340fd5413acd9999bf08dbc58873d68268a3f20802c9daed7be0eebb368",
+    "tests/unit/domain/test_funding_history.py": "f9c8658d4c09717c26fe5420f03025e829c1700fb06c2de06e87f80d30146550"
+  },
+  "closure_files": 36,
+  "closure_pins_sha256": "9c3bbdd01b7029e5635f461cfcd43e8980ed47cec6be77e467e5cd4961ca7006",
+  "proof": {
+    "HOME": "/home/tester",
+    "machine": "x86_64",
+    "original_HYG_scope_findings": [],
+    "product_imports_test_collection_or_functional_runs": 0,
+    "python": "3.14.8 (main, Oct  6 2026, 01:59:23) [GCC 14.2.0]",
+    "tools": [
+      {
+        "command": [
+          "/opt/venv/bin/ruff",
+          "check",
+          "--no-cache",
+          "--config",
+          "/tmp/source/pyproject.toml",
+          "src/trader_domain/funding_history.py",
+          "tests/architecture/test_venue_static.py",
+          "tests/unit/domain/test_funding_history.py"
+        ],
+        "exit": 0,
+        "stderr": "",
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stdout": "All checks passed!\n",
+        "stdout_sha256": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18"
+      },
+      {
+        "command": [
+          "/opt/venv/bin/ruff",
+          "format",
+          "--check",
+          "--no-cache",
+          "--config",
+          "/tmp/source/pyproject.toml",
+          "src/trader_domain/funding_history.py",
+          "tests/architecture/test_venue_static.py",
+          "tests/unit/domain/test_funding_history.py"
+        ],
+        "exit": 0,
+        "stderr": "",
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stdout": "3 files already formatted\n",
+        "stdout_sha256": "eee76f865de5a9f2456950f710ae5d5f9b5bd0ea02aa54f614c5eed6642a0bfd"
+      },
+      {
+        "command": [
+          "/opt/venv/bin/mypy",
+          "--strict",
+          "--follow-imports=silent",
+          "--no-incremental",
+          "--cache-dir=/tmp/mypy",
+          "--config-file",
+          "/tmp/source/pyproject.toml",
+          "src/trader_domain/funding_history.py",
+          "tests/architecture/test_venue_static.py",
+          "tests/unit/domain/test_funding_history.py"
+        ],
+        "exit": 0,
+        "stderr": "",
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stdout": "Success: no issues found in 3 source files\n",
+        "stdout_sha256": "8228fcc5ce46d42d01caf3cd941f4e9c5f2bcc372bb5b147a2f0572d2dd675a8"
+      }
+    ],
+    "uid": 1000,
+    "waivers": []
+  },
+  "stdout_sha256": "a282e85d4b941b192fc06bfb595ad9eedbbaf0b6a513c550226ee20c48ba26db",
+  "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "raw_hash_semantics": "actual subprocess bytes",
+  "source_actual_preimages_before_after_exact": true,
+  "functional_runs_collection_or_product_imports": 0,
+  "root_repo_or_account_mounts": false
+}

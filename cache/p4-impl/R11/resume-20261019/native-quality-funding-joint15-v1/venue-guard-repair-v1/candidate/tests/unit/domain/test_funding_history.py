@@ -65,7 +65,14 @@ def test_none_and_zero_are_distinct_and_reversed_window_is_refused() -> None:
 
 @pytest.mark.parametrize(
     "value",
-    [ContractVenue.USD_M, ContractVenue.BYBIT_LINEAR, ContractVenue.OKX_SWAP, "coin_m", None, object()],
+    [
+        ContractVenue.USD_M,
+        ContractVenue.BYBIT_LINEAR,
+        ContractVenue.OKX_SWAP,
+        "coin_m",
+        None,
+        object(),
+    ],
 )
 def test_only_the_explicit_native_coin_m_venue_is_accepted(value: object) -> None:
     with pytest.raises(ValueError, match="requires COIN-M"):

@@ -1,0 +1,87 @@
+{
+  "status": "CLOSED_EXACT_RED_INDEPENDENT_COMPLETED_AUDIT",
+  "reviewer": "/root/r11_feasibility",
+  "completed_v2_raw_freeze_audit_sha256": "fc106567a80f42fe418fdcd6f6b110c7eaa21e3be89abf0b84a45e07887ffd1e",
+  "v1_original_auditor_preserved_unmodified": true,
+  "v1_metadata_stop_sha256": "24ae42dafcb6b9faa2a5bde4a4300347b0a837e66465c67beec7751842196744",
+  "v2_metadata_only_patch_sha256": "11b30e617f892ff28384663ca2babc0276baf66888a1a744a7dd7947b284c6f4",
+  "audit_infrastructure_complete": true,
+  "gate_verdict": "RED",
+  "acceptance_eligible": false,
+  "per_leg": {
+    "A": {
+      "known8_identity_kind_full_E_fingerprint_exact": true,
+      "sole_additional_failure": {
+        "id": "tests/architecture/test_venue_static.py::test_every_binary_branch_over_the_segments_is_listed_and_guarded",
+        "kind": "failed",
+        "fingerprint": "5947950318e603a59a6fe5e74acb8248833b4e19423f8936c3b6dbd468b5d506",
+        "full_E_lines": [
+          "E       AssertionError: assert ['src/trader_domain/funding_history.py:N [VEN-1] unlisted branch in _instrument'] == []",
+          "E",
+          "E         Left contains one more item: 'src/trader_domain/funding_history.py:N [VEN-1] unlisted branch in _instrument'",
+          "E",
+          "E         Full diff:",
+          "E         - []",
+          "E         + [",
+          "E         +     'src/trader_domain/funding_history.py:N [VEN-1] unlisted branch in '",
+          "E         +     '_instrument',",
+          "E         + ]"
+        ]
+      },
+      "observed_outcomes": {
+        "collect": 3,
+        "failed": 6,
+        "passed": 24561,
+        "skipped": 115
+      },
+      "skip_reasons115_exact": true,
+      "deselected": 0
+    },
+    "B": {
+      "known8_identity_kind_full_E_fingerprint_exact": true,
+      "sole_additional_failure": {
+        "id": "tests/architecture/test_venue_static.py::test_every_binary_branch_over_the_segments_is_listed_and_guarded",
+        "kind": "failed",
+        "fingerprint": "5947950318e603a59a6fe5e74acb8248833b4e19423f8936c3b6dbd468b5d506",
+        "full_E_lines": [
+          "E       AssertionError: assert ['src/trader_domain/funding_history.py:N [VEN-1] unlisted branch in _instrument'] == []",
+          "E",
+          "E         Left contains one more item: 'src/trader_domain/funding_history.py:N [VEN-1] unlisted branch in _instrument'",
+          "E",
+          "E         Full diff:",
+          "E         - []",
+          "E         + [",
+          "E         +     'src/trader_domain/funding_history.py:N [VEN-1] unlisted branch in '",
+          "E         +     '_instrument',",
+          "E         + ]"
+        ]
+      },
+      "observed_outcomes": {
+        "collect": 3,
+        "failed": 6,
+        "passed": 24561,
+        "skipped": 115
+      },
+      "skip_reasons115_exact": true,
+      "deselected": 0
+    }
+  },
+  "original8_each_leg_preserved_as_exact_subset": true,
+  "new_failure_count_each_leg": 1,
+  "original_mypy6_image_locks_baseline_ledger115skip_exact": true,
+  "source980_SAME2_inventory981_HEAD_origin_clean_before_after_v2_and_rehashed_now": true,
+  "source_finding": {
+    "path": "src/trader_domain/funding_history.py",
+    "sha256": "44fc38aa3cae333aa7662d15b52f1e88d01b277aa1dfc979c54e1d44bc1b045c",
+    "function": "_instrument",
+    "line": 26,
+    "expression": "type(venue) is not ContractVenue or venue is not ContractVenue.COIN_M",
+    "architecture_rule_source_sha256": "f6260340fd5413acd9999bf08dbc58873d68268a3f20802c9daed7be0eebb368",
+    "architecture_location": "GUARDED_BRANCHES14 omits funding_history._instrument; scan_branches reports unlisted site before its guard check. Codec already rejects foreign/non-CM values; this audit does not relabel that exact type/CM predicate as an absent financial guard or claim any live authority.",
+    "full_E_fingerprint_each_leg": "5947950318e603a59a6fe5e74acb8248833b4e19423f8936c3b6dbd468b5d506"
+  },
+  "clarification": "v2 equality-style original8 fields are false because its GREEN expectation compares the entire9-row set to8. This addendum proves all8 original identities/kinds/fingerprints preserved exactly PLUS only the single VEN-1. It does not alter v2/raw/ledger or grant acceptance.",
+  "review_operations": "Stdlib source AST and terminal artifact reads/hashes; no product import, test/collect/container/rerun or source/HF/SAME2/Git/sync write.",
+  "whole_or_full_R11_acceptance": false,
+  "auditor_sha256": "63eac3cee8b0a0dedce8a505cc90b5d43bdaa45abcb9d5b51122c54f6db9f60a"
+}

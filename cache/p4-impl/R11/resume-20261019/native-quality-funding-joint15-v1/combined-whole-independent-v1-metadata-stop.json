@@ -1,0 +1,9 @@
+{
+  "status": "AUDITOR_METADATA_ASSUMPTION_STOP_NOT_PRODUCT_FAILURE",
+  "original_auditor_sha256": "c2bbae62c2cdb5843b251a9d027c29a74b01416d95239e774da990ae04605afb",
+  "executed_once_after_root_terminal": true,
+  "host_receipt_sha256": "24bdaf10e799aa5a0be7bd3b6c5be2aa4dba29c6e98187dba7c228b8779eb64a",
+  "exception": "AssertionError at v1 line100: Counter host LINUX-GATE-RESULT markers expected equal raw3 payloads; normal host stdout contains starts/status/summary, markers are only in original logs. No result JSON was written.",
+  "actual_product_verdict": "RED; new VEN-1 separately reported, not affected by this audit metadata stop",
+  "repair_scope": "Derivative v2 changes normal host-output assertions and output filename only; preserves raw3 marker/command/summary bindings and all source/freeze checks; original v1 and terminal raws immutable."
+}

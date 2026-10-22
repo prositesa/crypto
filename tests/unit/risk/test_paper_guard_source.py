@@ -7,11 +7,13 @@ Genuine ACTIVE/lifecycle/race controls belong to the Linux native factory module
 from dataclasses import fields, replace
 from decimal import Decimal
 from inspect import Parameter, signature
+from types import MappingProxyType
 from typing import Any, Final, cast
 
 import pytest
 
 from tests.unit.ctl.virtual_account_support import pending_world
+from tests.unit.risk.input_support import make_reservation
 from tests.unit.risk.test_paper_config_source import _risk_selection, _selection
 from trader.risk import paper_config as config_custody
 from trader.risk import paper_guard as guard
@@ -20,10 +22,19 @@ from trader.risk.virtual_account import _OwnedVirtual
 from trader_domain.clock import ManualClock, SystemClock
 from trader_domain.contract_family import ContractFamily
 from trader_domain.guard_wire import BandToleranceRule, CeilingKey
+from trader_domain.risk_book import RiskScope
 from trader_domain.risk_ceilings import paper_guard_snapshot
 from trader_domain.risk_inputs import CanarySource, GuardSource
 from trader_domain.risk_intent import RiskBook
 from trader_domain.risk_records import content_hash
+from trader_domain.risk_reservations import (
+    OrderBinding,
+    ReservationEvent,
+    ReservationEventKind,
+    ReservationSpec,
+    mark_dispatched,
+    reserve,
+)
 from trader_domain.venues import VenueId
 from trader_domain.virtual_account import build_flat_virtual_genesis
 
@@ -193,6 +204,10 @@ def test_generic_pending_genesis_public_dto_and_hash_never_register_guard_author
     root = world.repo._capture_root()
     with pytest.raises(guard.PaperGuardUnavailable):
         fixed.capture()
+    with pytest.raises(guard.PaperGuardUnavailable):
+        fixed.snapshot()
+    with pytest.raises(guard.PaperGuardUnavailable):
+        fixed.facts()
     with pytest.raises(TypeError):
         guard.PaperGuardOwner(world.repo, RiskBook.PAPER)
     assert fixed.reload(object(), unknown=object()) is guard.PaperGuardReloadStatus.UNSUPPORTED
@@ -359,3 +374,102 @@ def test_private_diagnostic_metadata_repr_never_traverses_opaque_payload(
     assert all(getattr(duplicate, item.name) is opaque for item in original_fields)
     assert metadata == duplicate
     assert metadata is not duplicate
+
+
+# R11 C3: facts re-derived from the current root (OS-common pure controls)
+# ---------------------------------------------------------------------------------------------
+
+
+def _owned_root(
+    static: tuple[VirtualStaticPosition, ...] = (),
+) -> tuple[Any, guard.PaperGuardProfile]:
+    world = pending_world(static=static)
+    world.initialize()
+    profile = guard._build_initial_profile(_risk_selection(), RiskBook.PAPER, SystemClock())
+    return world.repo._capture_root(), profile
+
+
+def _derive(
+    root: Any,
+    profile: guard.PaperGuardProfile,
+    now: int,
+    static: tuple[VirtualStaticPosition, ...] = (),
+    canary: Any = None,
+    scope: Any = None,
+    book: RiskBook = RiskBook.PAPER,
+) -> tuple[GuardFacts, GuardOrigin]:
+    return guard._derive_facts(root, book, profile, static, now, canary, scope)
+
+
+def test_derivation_over_the_genesis_root_is_the_activation_snapshot() -> None:
+    root, profile = _owned_root()
+    genesis = root.books[RiskBook.PAPER].virtual.receipt.genesis
+    expected = paper_guard_snapshot(
+        genesis.paper_account,
+        profile.ceilings,
+        profile.steps,
+        profile.canary,
+        canary_source=profile.canary_source,
+        canary_other_venues=profile.canary_other_venues,
+    )
+    derived = _derive(root, profile, genesis.as_of_utc_ns)
+    assert derived == expected
+    assert derived[1].canary_source is CanarySource.UNAVAILABLE
+    assert not derived[0].venues[VenueId.BINANCE].canary.active
+    later = _derive(root, profile, genesis.as_of_utc_ns + 5)
+    assert later[0] == replace(expected[0], as_of_ns=genesis.as_of_utc_ns + 5)
+    # The origin hash covers the account time, so facts cannot be relabelled to another moment.
+    assert later[1].virtual_account_hash != expected[1].virtual_account_hash
+
+
+def test_derivation_follows_the_root_ledger_and_refuses_an_unprojectable_one() -> None:
+    root, profile = _owned_root()
+    current = root.books[RiskBook.PAPER]
+    created = current.virtual.receipt.genesis.as_of_utc_ns
+    view = make_reservation()
+    reserved = reserve(
+        current.ledger, ReservationSpec(view, RiskScope.of_venue(VenueId.BINANCE))
+    ).ledger
+    moved = replace(
+        root, books=MappingProxyType({RiskBook.PAPER: replace(current, ledger=reserved)})
+    )
+    facts, origin = _derive(moved, profile, created)
+    original, original_origin = _derive(root, profile, created)
+    assert (facts.facts_seq, original.facts_seq) == (1, 0)
+    assert origin.virtual_account_hash != original_origin.virtual_account_hash
+    binding = OrderBinding(view.book, view.key, view.trade_ref, "guard-client")
+    sent = ReservationEvent(ReservationEventKind.DISPATCH, "send", binding, None, "a" * 64)
+    dispatched = mark_dispatched(reserved, view.reservation_id, sent).ledger
+    unprojectable = replace(
+        root, books=MappingProxyType({RiskBook.PAPER: replace(current, ledger=dispatched)})
+    )
+    with pytest.raises(guard.PaperGuardUnavailable):
+        _derive(unprojectable, profile, created)
+
+
+def test_the_owner_static_book_reaches_the_derived_facts() -> None:
+    """GR-1 oracle over the owner's own static book: uncovered, margin + 2 f_v N at risk."""
+    row = VirtualStaticPosition(
+        held=make_position(),
+        contract_size=None,
+        margin_usd_price=D(1),
+        predicted_funding_rate=D(0),
+        last_funding_rate=D(0),
+    )
+    world = pending_world(static=(row,))
+    world.initialize()
+    root = world.repo._capture_root()
+    profile = guard._build_initial_profile(_risk_selection(), RiskBook.PAPER, SystemClock())
+    created = root.books[RiskBook.PAPER].virtual.receipt.genesis.as_of_utc_ns
+    # The fixed guard owner detached the same book's configured static rows once.
+    static = world.repo._paper_guards[RiskBook.PAPER]._static_positions
+    assert static == (row,)
+    facts, origin = _derive(root, profile, created, static)
+    flat, flat_origin = _derive(root, profile, created)
+    fee = Fraction(profile.ceilings.f_v[VenueId.BINANCE])
+    loss = Fraction("1241.4") + 2 * fee * Fraction("0.030") * 82_760
+    assert (facts.open_count, flat.open_count) == (1, 0)
+    assert Fraction(facts.gap_exposure_usd) == loss
+    assert flat.gap_exposure_usd == 0
+    assert Fraction(flat.headroom_gap_usd) - Fraction(facts.headroom_gap_usd) == loss
+    assert origin.virtual_account_hash != flat_origin.virtual_account_hash

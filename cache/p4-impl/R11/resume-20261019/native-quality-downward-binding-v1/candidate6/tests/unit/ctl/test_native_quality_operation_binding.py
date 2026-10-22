@@ -2,8 +2,7 @@
 
 import ast
 import inspect
-from collections.abc import Callable
-from typing import cast
+from typing import TYPE_CHECKING, cast
 
 import pytest
 
@@ -24,6 +23,9 @@ from trader_domain.quality_publication import (
     NativeQualityPassPublication,
     NativeQualityUnavailableError,
 )
+
+if TYPE_CHECKING:
+    from collections.abc import Callable
 
 
 def _originals() -> _NativeQualityOperations:

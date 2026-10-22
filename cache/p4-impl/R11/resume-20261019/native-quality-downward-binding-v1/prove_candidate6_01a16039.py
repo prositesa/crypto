@@ -6,6 +6,7 @@ import copy
 import difflib
 import hashlib
 import json
+import sys
 from pathlib import Path
 
 here = Path(__file__).resolve().parent
@@ -77,7 +78,9 @@ def replace_function(tree: ast.AST, key: str, old: ast.AST) -> None:
 old = {}
 new = {}
 pins = {}
-diff_dir = here / "diff6"
+proof_root = here if len(sys.argv) == 1 else here / sys.argv[1]
+proof_root.mkdir(exist_ok=True)
+diff_dir = proof_root / "diff6"
 diff_dir.mkdir(exist_ok=True)
 diffs = {}
 for relative in grant["paths6"]:
@@ -220,7 +223,7 @@ result = {"status": "CACHE_SOURCE_INVERSE_AST_ONLY_NOT_RUNTIME_ACCEPTANCE", "sou
           "runtime_tests_or_collection_executed": 0,
           "limits": ["Metadata has no source/readiness authority.", "No arbitrary Python private-cell/global isolation.",
                      "Closed tuple/identity checks and guards precede calls; original CAS predicate and storage code unchanged."]}
-target = here / "candidate6-inverse-ast-proof-01a16039.json"
+target = proof_root / "candidate6-inverse-ast-proof-01a16039.json"
 assert not target.exists()
 target.write_bytes((json.dumps(result, indent=2) + "\n").encode("utf-8"))
 print(json.dumps({"proof": str(target), "sha256": sha(target.read_bytes()), "forecast": 16,

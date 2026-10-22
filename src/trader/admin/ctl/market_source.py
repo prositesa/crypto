@@ -110,6 +110,7 @@ from trader_domain.market_quality import (
     SampleWindow as _NQWindow,
 )
 from trader_domain.market_source import (
+    _BIND_NATIVE_QUALITY_OPERATIONS,
     MarketControlKind,
     MarketQualityPass,
     MarketSeriesSource,
@@ -135,7 +136,11 @@ from trader_domain.market_source import (
     _ListingUpdate,
     _MarketDelta,
     _MarketUpdate,
+    _NativeOperationLease,
+    _NativeQualityLease,
+    _NativeQualityRun,
     _NativeQualityUpdate,
+    _NativeQualityValidate,
     _ProducerCompletion,
     _ProducerInvocation,
     _ProducerSlot,
@@ -569,6 +574,12 @@ class BinanceMarketSource:
 
     def bind(self, hub: MarketHub) -> None:
         """Bind the exact native world once, before exposure or source I/O."""
+        _BIND_NATIVE_QUALITY_OPERATIONS(
+            BinanceMarketSource,
+            cast("_NativeQualityRun", _NQ_RUN),
+            cast("_NativeQualityValidate", _NQ_VALIDATE),
+            cast("_NativeQualityLease", _NQ_LEASE),
+        )
         if self._attempted:
             raise RuntimeError("native market binding was already attempted")
         if type(hub) is not MarketHub:
@@ -2531,16 +2542,6 @@ def _nq_success_action(slot: _ProducerSlot) -> Callable[[], None]:
     return success
 
 
-type _NativeOperationLease = tuple[
-    Callable[[], bool],
-    Callable[[], bool],
-    Callable[[], None],
-    Callable[[], None],
-    Callable[[], None],
-    Callable[[], None],
-    dict[str, Any],
-    LockType,
-]
 _NQ_ROOT_FIELD_COUNT: Final = 3
 _NQ_L_REPOSITORY: Final = 6
 _NQ_L_CURRENT: Final = 0

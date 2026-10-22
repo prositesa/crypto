@@ -14,6 +14,8 @@ from trader_domain.candles import Timeframe
 from trader_domain.contract_family import ContractVenue
 from trader_domain.market_quality import BookPolicy, GlobalVerdict, QualityPolicy, SymbolVerdict
 from trader_domain.market_source import (
+    _NATIVE_QUALITY_LEASE_DISCARD,
+    _READ_NATIVE_QUALITY_OPERATIONS,
     MarketControlKind,
     MarketSeriesSource,
     MarketSourceFrame,
@@ -34,6 +36,8 @@ from trader_domain.market_source import (
     _ListingUpdate,
     _MarketDelta,
     _MarketUpdate,
+    _NativeOperationLease,
+    _NativeQualityOperations,
     _NativeQualityUpdate,
     _ProducerCompletion,
     _ProducerInvocation,
@@ -56,7 +60,6 @@ from trader_domain.quality_publication import (
 from trader_domain.venues import InstrumentKey, VenueId, require_binance_segment
 
 if TYPE_CHECKING:
-    from trader.admin.ctl.market_source import _NativeOperationLease
     from trader.risk.memory_store import MemoryRiskRepository, _Root
 
 
@@ -553,7 +556,10 @@ class OwnedMarketController:
         ):
             return MarketSourcePublishStatus.STALE
         native_update = updates[0]
-        native_lease = _native_completion_lease(owner, invocation, completed, updates)
+        native_metadata = _READ_NATIVE_QUALITY_OPERATIONS()
+        native_lease = _native_completion_lease(
+            owner, invocation, completed, updates, native_metadata
+        )
         if (
             native_lease is None
             or not native_lease[1]()
@@ -566,13 +572,13 @@ class OwnedMarketController:
             return MarketSourcePublishStatus.STALE
         native = market.native_quality
         rows = market.observations
-        from trader.admin.ctl.market_source import _NQ_VALIDATE, BinanceMarketSource  # noqa: PLC0415 - cyclic native bridge validator
+        native_kind, _native_run, native_validate, _native_lease = native_metadata
 
         if (
             _market_blocked(market, _SourceFamily.QUALITY, ("*",))
-            or type(owner) is not BinanceMarketSource
-            or vars(BinanceMarketSource).get("_validate_native_quality_update") is not _NQ_VALIDATE
-            or not _NQ_VALIDATE(owner, invocation, native_update)
+            or type(owner) is not native_kind
+            or vars(native_kind).get("_validate_native_quality_update") is not native_validate
+            or not native_validate(owner, invocation, native_update)
             or native is None
             or native.continuation is None
             or native_update.predecessor_history is not native.continuation
@@ -581,8 +587,10 @@ class OwnedMarketController:
         publication = copy_native_quality_pass(native_update.publication)
         history = _copy_native_history(native_update.post_history)
         native = _NativeQualityState(_AcceptedNativeQuality(publication, history), history)
-        native_ready = _NQ_VALIDATE(owner, invocation, native_update)
-        native_final = _native_completion_lease(owner, invocation, completed, updates)
+        native_ready = native_validate(owner, invocation, native_update)
+        native_final = _native_completion_lease(
+            owner, invocation, completed, updates, native_metadata
+        )
         native_ready = native_ready and native_final is not None
         native_check = native_lease[1]
         # An ordinary row tick needs no new fence-history node. Only genuine
@@ -638,19 +646,24 @@ def _store_native_candidate(
 
 
 def _native_completion_lease(
-    owner: object, invocation: _ProducerInvocation, completed: _ProducerCompletion, updates: object
+    owner: object,
+    invocation: _ProducerInvocation,
+    completed: _ProducerCompletion,
+    updates: object,
+    metadata: _NativeQualityOperations,
 ) -> "_NativeOperationLease | None":
-    from trader.admin.ctl.market_source import _NQ_LEASE, BinanceMarketSource  # noqa: PLC0415 - fixed cyclic native lease
-
-    if type(owner) is not BinanceMarketSource:
+    kind, run, validate, lease = metadata
+    if (
+        type(owner) is not kind
+        or vars(kind).get("_run_native_quality") is not run
+        or vars(kind).get("_validate_native_quality_update") is not validate
+    ):
         return None
-    return _NQ_LEASE(owner, invocation, completed, updates)
+    return lease(owner, invocation, completed, updates)
 
 
 def _discard_native_attempt(lease: "_NativeOperationLease") -> None:
-    from trader.admin.ctl.market_source import _NQ_DISCARD  # noqa: PLC0415 - fixed cyclic native cleanup
-
-    _NQ_DISCARD(lease)
+    lease[_NATIVE_QUALITY_LEASE_DISCARD]()
 
 
 _NQ_NATIVE_PUBLISH: Callable[

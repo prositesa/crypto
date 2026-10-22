@@ -40,7 +40,7 @@ loop of the hub.
 from collections import deque
 from collections.abc import Callable, Collection, Iterable, Mapping, Sequence
 from dataclasses import dataclass, replace
-from typing import TYPE_CHECKING, Final, Protocol, cast
+from typing import Final, Protocol, cast
 
 from trader.marketdata.loopmon import LagMonitor, LoopLagMonitor
 from trader.marketdata.state import MarketStateStore, SymbolLinks
@@ -92,6 +92,7 @@ from trader_domain.market_quality import (
     evaluate_resume,
 )
 from trader_domain.market_source import (
+    _READ_NATIVE_QUALITY_OPERATIONS,
     MarketControlKind,
     _NativeQualityUpdate,
     _ProducerInvocation,
@@ -112,9 +113,6 @@ from trader_domain.quality_publication import (
     _NativeTrack,
 )
 from trader_domain.stream_seam import StreamRoute
-
-if TYPE_CHECKING:
-    from trader.admin.ctl.market_source import BinanceMarketSource
 
 PUBLISH_PERIOD_NS: Final = NS_PER_S
 """Phase 3 task T13: the verdicts are published once per second, never faster."""
@@ -411,14 +409,16 @@ class VerdictPublisher:
 
     # -- the pass -----------------------------------------------------------------------------
 
-    def _produce_native_quality(
-        self, bridge: "BinanceMarketSource"
-    ) -> NativeQualityPassPublication | None:
-        from trader.admin.ctl.market_source import _NQ_RUN, BinanceMarketSource  # noqa: PLC0415 - cyclic original bridge
-
-        if type(bridge) is not BinanceMarketSource:
+    def _produce_native_quality(self, bridge: object) -> NativeQualityPassPublication | None:
+        kind, run, validate, _lease = _READ_NATIVE_QUALITY_OPERATIONS()
+        run_native: Callable[[object, object], NativeQualityPassPublication | None] = run
+        if (
+            type(bridge) is not kind
+            or vars(kind).get("_run_native_quality") is not run
+            or vars(kind).get("_validate_native_quality_update") is not validate
+        ):
             raise NativeQualityUnavailableError("original native bridge required")
-        return _NQ_RUN(bridge, self)
+        return run_native(bridge, self)
 
     def run_pass(self) -> PassResult:
         """Evaluate every symbol and the feed, store the verdicts, return what changed."""
@@ -735,7 +735,7 @@ class _NativeFrozenPorts:
     """Pure adapters over the already frozen graph, never a source backend."""
 
     def __init__(self, raw: _NativeQualityRaw) -> None:
-
+        """Rebuild detached mathematical windows from the frozen raw graph."""
         if type(raw) is not _NativeQualityRaw:
             raise TypeError("exact native raw quality is required")
         self.raw = raw
@@ -757,6 +757,7 @@ class _NativeFrozenPorts:
             self.activity[item.snapshot.record.symbol] = activity
 
     def admission(self, record: ContractRecord, now: int) -> Admission:
+        """Evaluate captured listing admission at the supplied monotonic sample."""
         from trader_domain.market_quality import evaluate_admission  # noqa: PLC0415
 
         item = self.rows[record.symbol]
@@ -767,23 +768,28 @@ class _NativeFrozenPorts:
         )
 
     def links(self, symbol: str) -> SymbolLinks:
-
+        """Return the captured top, mark and depth links for one symbol."""
         item = self.rows[symbol]
         return SymbolLinks(top=item.top_link, mark=item.mark_link, book=item.depth_link)
 
     def tracked_since_mono_ns(self, symbol: str) -> int | None:
+        """Return captured tracking start without consulting a live source."""
         return self.rows[symbol].tracked_since_ns
 
     def activity_rate(self, symbol: str, now: int) -> float:
+        """Evaluate the copied activity accumulator at the supplied time."""
         return self.activity[symbol].rate_per_s(now)
 
     def proofs(self, symbol: str) -> tuple[RestProof, ...]:
+        """Return the captured REST proof rows for one symbol."""
         return self.rows[symbol].proofs
 
     def link_of(self, symbol: str) -> str | None:
+        """Return the captured depth link if one exists."""
         return self.rows[symbol].depth_link
 
     def facts(self, symbol: str, now: int) -> BookFacts | None:
+        """Project captured book facts at the supplied monotonic time."""
         item = self.rows[symbol]
         facts = item.book
         if facts is None:
@@ -793,6 +799,7 @@ class _NativeFrozenPorts:
         )
 
     def repaired(self, since: int) -> bool:
+        """Judge captured links, proofs and books against the repair boundary."""
         raw = self.raw
         if not raw.streaming or not raw.connections:
             return False
@@ -808,9 +815,11 @@ class _NativeFrozenPorts:
         return all(state in {BookState.SEEDED, BookState.SYNCED} for state in raw.book_states)
 
     def resume_pending(self, now: int) -> bool:
+        """Update only the detached resume tracker at the supplied time."""
         return self.resume.update(self.raw.store_epoch, now, self.repaired)
 
     def pending_proof(self, venue: ContractVenue, now: int) -> bool:
+        """Check the captured proof-wait request at the supplied time."""
         from trader.marketdata.reconcile import EARLY_PROOF_WAIT_NS  # noqa: PLC0415
 
         asked = dict(self.raw.asked).get(venue)

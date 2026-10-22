@@ -1,0 +1,456 @@
+{
+  "status": "READ_ONLY_B6_B8_PRECALL_INTEGRATION_PROPOSAL_NO_IMPLEMENTATION_GRANT",
+  "claim_check": "Read current HANDOFF Now/workboard before source assessment: same Codex01a16039 continuation, provider/quality/Linux helper cache scopes active. No other claim or files taken. HANDOFF/SAME2 read/write/pin/freeze not part of this standalone proposal; no docs/memory modified.",
+  "accepted_basis": {
+    "precall63_root": "87e6bae229b5b0bb68906d9877145ea8ec25a43f82f014ae647e69847d91095d",
+    "precall_source": "61c74b7ccd2092b5fb5aa407e0a09f4c6de8db83516f8d0e18f4d7482f8ea262",
+    "precall_packet": "a8ce59d72f8930d28cc6eceaa682526fd43fb8357dc3e49d13203cc19f965306",
+    "dispatch87_source": "8fa028aa3d14f52f8e0d6819f1ea70a79216a60c5891b1e49b7edc5426d3d168",
+    "grounding75_source": "bb382cd398a6f7d32b4da8a34e6307f384b0753dfd897dc98d6efdca853feeb0",
+    "read": "Accepted source/context/dispatch/grounding and root87e6 review read directly; not summaries alone. Reader70 source/packet/tests remain untouched."
+  },
+  "actual_callsite_inventory": {
+    "conclusion": "No actual B6/B7/B8 runtime callsite exists to patch today. Their named modules remain planned; only actual L0 data/validation/provider-spec/parser definitions and unit/integration-domain fixtures exist. No source occurrence of calls to parse_output/BrainCallRequest/AiCallRecord/ForecastCall/prepare_grounded_context/dispatch_role_once was observed anywhere under actual src; class definitions do not count as callers. This is source inspection, not runtime or whole-repository freeze proof.",
+    "observed_named_calls": [],
+    "absent_paths": [
+      "src/trader/agent/brain",
+      "src/trader/sys/service",
+      "src/trader_harness/supervisor/runner.py",
+      "src/trader_harness/supervisor/link.py",
+      "src/trader_harness/supervisor/spawn.py",
+      "src/trader_harness/providers/context.py",
+      "src/trader_harness/providers/dispatch.py",
+      "src/trader_harness/providers/grounding.py"
+    ],
+    "agent_files": [
+      "src/trader/agent/__init__.py",
+      "src/trader/agent/__pycache__/__init__.cpython-314.pyc"
+    ],
+    "harness_files": [
+      "src/trader_harness/__init__.py",
+      "src/trader_harness/__pycache__/__init__.cpython-314.pyc",
+      "src/trader_harness/providers/__init__.py",
+      "src/trader_harness/providers/__pycache__/__init__.cpython-314.pyc",
+      "src/trader_harness/providers/chatgpt/__init__.py",
+      "src/trader_harness/providers/chatgpt/__pycache__/__init__.cpython-314.pyc",
+      "src/trader_harness/providers/claude/__init__.py",
+      "src/trader_harness/providers/claude/__pycache__/__init__.cpython-314.pyc",
+      "src/trader_harness/providers/gemini/__init__.py",
+      "src/trader_harness/providers/gemini/__pycache__/__init__.cpython-314.pyc",
+      "src/trader_harness/providers/local/__init__.py",
+      "src/trader_harness/providers/local/__pycache__/__init__.cpython-314.pyc",
+      "src/trader_harness/py.typed",
+      "src/trader_harness/supervisor/__init__.py",
+      "src/trader_harness/supervisor/__pycache__/__init__.cpython-314.pyc"
+    ],
+    "source_limit": "Inventory is actual src only; no claim every preserved pending cache/patch lacks unfinished work. Future adoption must preserve pending work and separately reconcile claims/grants."
+  },
+  "where_values_exist_now": [
+    {
+      "owner": "B1 actual domain",
+      "site": "brain_wire.BrainCallRequest/BrainCallResult/LinkFrame/encode_frame/decode_frame",
+      "meaning": "Wire DTOs, bounds and canonical framed encoding exist. Request has system/user text, marketSHA/ref, selected account/model/deadline, but no provider field. Existing frame has4-byte bigendian payloadlength plus canonical envelope; no new wire format needed."
+    },
+    {
+      "owner": "B2 actual domain",
+      "site": "brain_pack.EvidencePack.seal/MarketFacts and brain_outputs.GroundingPolicy/_checked_call/parse_output",
+      "meaning": "Pack data/classmethods and synchronous MarketFacts Protocol exist. No actual PackBuilder adapter/closedbar collection owner. Only parse_output receives request+pack+policy together, and it has no actual production caller. Policy default is existingDEFAULT_GROUNDING; B8 config->validated policy owner is absent."
+    },
+    {
+      "owner": "fixtures only",
+      "site": "tests/unit/brain/pack_builders.py:call_request and tests/unit/brain/test_outputs.py:_parse",
+      "meaning": "Real typed synthetic fixtures combine pack/request/policy for domain tests. Their literal system_text charter/user_text pack do not assemble actual EvidencePack bytes, and are not application prompt code."
+    },
+    {
+      "owner": "accepted cache",
+      "site": "context.prepare_grounded_context -> outbound_request -> dispatch_role_once innewtests -> validate_result -> acceptedgrounding -> actualparse_output",
+      "meaning": "Owner capture/detachment/fixed errors proven in cache. Dispatch preserves supplied trusted firstseat/readiness/time facts, onecall/noimplicitretry; it does not return original request snapshot or a wire delivery receipt. No actual account/provider runtime exists from these tests."
+    },
+    {
+      "owner": "B4 actual records",
+      "site": "AiCallRecord,ForecastCall,PredictionRecord.of_row,JournalEntry,verify_chain",
+      "meaning": "Typed record rules/chain primitives exist, not BrainJournal append/fsync/replay owner, and no actual callrecord/Prediction factory invocation. All runtime timing/provenance/calibration authority remains missing."
+    }
+  ],
+  "planned_process_flow": [
+    "B8 core-owned PackBuilder/prompts/settings/routing gathers actual closed EvidencePack, explicit validatedGroundingPolicy/mode/candidate, account/model/deadline and strict B1request. Prepare originalcontext BEFORE external transport; store all fullpack variants and exact deliveredinput evidence without replacing marketSHA.",
+    "B7 core-owned ProviderBook/CallBudget/BrainLink authorizes alreadyselected call, records context, serializes exactly one existing B1call.request frame, authenticates peer andmatches response/request. These modules and core service listener are absent. No suppliedready=True fixture may become a real readiness fact.",
+    "B6 separate runner receives/decodes B1frame; its pre-send secret scan/admission/env/slot/isolation/spawn/drain/cap/deadline/B5classification produces BrainCallResult. Runner has request texts/packSHA, not a separate EvidencePack/Policy object, so original B2context belongs to core. No retries/accountselection inrunner.",
+    "Back in core B8 OutputCheck, use originalpreparedcontext tovalidate returned B1result once against held evidence/mode/candidate/policy. Onlythen derive journal checkstate andoptionalforecastrows; no reuse of caller/outbound mutable models aftercallback. Journal remains B7core-owned, not providerharness logging."
+  ],
+  "blocking_gaps": [
+    {
+      "id": "BI01-missing-app-owners",
+      "gap": "No BrainRunner/BrainLinkClient/CallSpawner/BrainLink/ProviderBook/CallBudget/BrainJournal/BrainCycleEngine/PackBuilder/OutputCheck or trader.sys.service app/server implementation in actualsource. Cannot describe adding a call to an existing B6/B8 function or completing integration by importing cache."
+    },
+    {
+      "id": "BI02-process-placement",
+      "gap": "Accepted purecontext+grounding live only in CACHE trader_harness.providers. Actual B8core must own EvidencePack/Policy/B2 validation, while B6 runner only receives B1request. Planned AR-B-10-AGENT forbids agent->harness and domain alreadyforbids imports of satellites. Current AR-B-10 is not installed, so do not falsely claim a currentlyenforcedrule. Actualadoption needs explicit single sharedL0/core placement/source scope and namespace/AST proof; do not silently import harness into core or clone a second parser/registry."
+    },
+    {
+      "id": "BI03-delivered-byte-boundary",
+      "gap": "Context63 fullpack/pertext hashes bind suppliedsnapshots only. dispatch87 gives a mutable detached DTO toadapter.call; it does not prove which bytes adapter encoded or the model received. Small nextproof can use unchanged encode_frame beforeexternalcallback and immutable bytesport; even that proves only bytes handed toownedport, not authenticatedsocket/CLI/modelreceipt."
+    },
+    {
+      "id": "BI04-journal-semantics",
+      "gap": "AiCallRecord.prompt_sha256 formula has no production builder; fixtureusesOTHER_SHA. Do not silently substitute marketSHA/fullpackSHA/pertexthash/framehash into that existing field. Existing_check_holds requires transportABSTAIN->NOT_CHECKED, OK+Parsed->PARSED, OK+parserAbstain->ABSTAIN withinternalreason/message. Returned Abstain typealone isinsufficient. Contract/identity/lifecycle failure isnot an inventedmodelNO_TRADE/ABSTAIN record."
+    },
+    {
+      "id": "BI05-time-and-predictions",
+      "gap": "ForecastCall requires explicit receipt_exch_ms andsourceasof; result.received_utc_ns is a different axis. Never divide UTCns into exchange_ms or mint Prediction/label-known-at truth from alignedfixtures. Real source clock/originalknowledge owner absent; lineage cohort remains TIMING_UNQUALIFIED/CLI_MAJOR_UNQUALIFIED. Actualnow admission lowerbound stays dispatch/owner responsibility; purepostcallcontext onlyvalidates received<=deadline."
+    },
+    {
+      "id": "BI06-prompt-pack-policy",
+      "gap": "No actual charter/rolecard/prompt assembly, pre-send secret scan, validated B8settings->policy/mode/candidate capture or fullrolevisiblepackstore exists. MarketSHA excludes SelfReview/sections; onefullpackfilename keyedonlymarketSHA mustnot silentlylose rolevariants. Cache rolecards andpairedcontract are reviewedprose, not liveprompt/qualityevidence."
+    },
+    {
+      "id": "BI07-runner-providers-and-grants",
+      "gap": "ActualSPECS only CLAUDE_CLI andAGY_CLI; otherplannedprovider adapters lack actualspec/parser/prep/isolation/accounthealth/gates. DSHinstalledFalse/failed remains. B6B7planned scope rows/contracts/network/processcode notactualgranted here. No arbitrary callback or script mayexecuteCLI/model/account/network underthis readproposal."
+    }
+  ],
+  "recommended_smallest_next_scope": {
+    "kind": "SEPARATELY_GRANTED_CACHE_FAKE_ONLY_EXISTING_B1_FRAME_EXCHANGE_PROOF",
+    "delta": "TwoNEW cachefiles only: framed_exchange.py andfocusedtest onminimalacceptedcontext/grounding/dispatch+actualL0wire closure. Noactualfiles/registry/wire/schema/grants/journal/runtimeintegration. Exactplacement duringcache can stay adjacent toacceptedharnesscontext whileBI02 actualplacement remains explicit.",
+    "api": "exchange_prepared_frame_once(prepared:PreparedGroundedContext, exchange_frame:Callable[[bytes],bytes])->internalGroundedExchange. Returns suppliedcontextinspection, request_frame_sha256, response_frame_sha256, freshdecodedBrainCallResult andexistingParsed|Abstain. Fixedrepr; returnedtypedresult/answer are caller-owned DTOs, notdeepimmutable/public-log-safe attestation.",
+    "precall": "Get exactlyone prepared.outbound_request freshcopy, strictvalidate knownB1fields, call existing encode_frame(LinkFrame(CALL_REQUEST,copy)) BEFORE externalcallback. Hashthatexactimmutableframe includingoriginal4-bytelengthheader, andsendthatsamebytesobjectonce toinjectedfakebyteport. Keep noalias reread ofcaller/outbound aftercallback. This doesnot certifyrequesttextspackassembly oractualproviderdelivery.",
+    "postcall": "Exactnative bytes return, unchanged decode_frame withonlyCALL_RESULT accepted andexistingB1caps/canonicalchecks, no alternateJSONparser/threshold. Use sameprepared.validate_result ondecdodedresult; capture separate responseframehash. Preserve actualParsed/Abstain andinternalrepairdata; no fabricatedresult ordryrun. Clear ownprepared/frame/callback/boundmethod/response/resultaliases before fixed ownraisedcontracterror, retainingusablecontext.",
+    "error_defaults": "Reuse existing GroundingContractError closed codes; INPUT fornative/owner/callbackshape, UNAVAILABLE forbyteportexception/invalidB1responseframe, preserve exactexistingclosed groundingidentity/chronology/context codes. Do not invent transportABSTAIN onportfailure. These are proposedcacheimplementation defaults, not productpolicy or actualB7failureclassification.",
+    "admission_limit": "This onealreadyselectedcontext helper selects no roles/accounts/provider andsetsnoREADY. It mustnot replace dispatch87 rolechain/suppliedreadiness/now<deadline andnow<=started<=received<=deadline checks. Future caller uses existingtrusteddispatch/admission owner orseparatelyreviewed bridge; absentB7owner remainsblockingactualcall. No statuscheck/retry/fallback/repair/quota accounting.",
+    "actual_followup": "Before actualB8 use, explicitlygrant singlecanonical purecontext+grounding placement in sharedL0 (or core-local domain-only owner) andnamespace/AST importproof, then implement missingB7/B8callsite withB6byteport asitsseparatetask. Do not adddynamicinjection merelyto evadeplannedagent->harness boundary. Actualgates/grants/sourceownership remainroot decisions, not inferred fromcacheproof."
+  },
+  "proposed_tests_not_executed": [
+    "Samepreparedoriginalcontext withcallerrequest/nestedpack/policy/outbound mutation duringfakebyteport; exactrequestframebytesobserved atport equalprecallbackhash andsameB1requestsemantics; validtypedresponseframe decoded andparsed againstoriginalevidence. Frameimmutability preventsDTOdonation afterencoding, withoutclaimingCLIreceipt.",
+    "Validall3schemas/modes/NO_TRADE andoriginal INVALID/UNGROUNDED/transportABSTAIN behavior, oneexternalportcall; malformed/noncanonical/oversize/wrongverb/wrongnativeframe fixedrefusal withno parser/modelcall. ExistingB1decoder andexistingB2parser spies preserveoriginalimplementations, not sameoracle reimplementation.",
+    "Provider/request/account/model/deadline mismatch cannot bindtodifferentcontext; noactualREADY/status/accountselection. Separate testsdemonstrate missingadmissionlowerbound ratherthanclaimnewhelper replacesdispatchclockowner.",
+    "FullpackSelfReviewvariation leavesmarketSHA constantbutchangesfullpack/inputevidence asappropriate; exacttextUTF8/newlinebytes/framehash distinctnames. No assertionthatprompt_sha256 alreadyhasthisformula orpackbytesactuallyinuser_text.",
+    "Allfixedownerror ownedtraceframes no prepared/self/callback/closure/request/response/rawcanary aliases afterrefusal; samepreparedowner reusable. ClearreturnedDTO/logprivacy limits. NofakeAIrow/journalwrite orclockconversion.",
+    "Freshcausalcontrols onlyforprecallbackframing/requestalias/responseidentity/actualB2delegation/lifetime; newmodule statics3/A/Bx64ARM iflatergranted. Noactualtestexecution now andno automaticrerunofaccepted63/75/87/cohort/reader suites."
+  ],
+  "journal_followup_only": {
+    "mapping": "result.outcomeABSTAIN=>CheckStatus.NOT_CHECKED; OK+Parsed=>PARSED; OK+parserAbstain=>ABSTAIN(reason/message); PROBE remains separate noEvidencePackcontext. PredictionRecord.of_row onlyfromrealParsedForecastV1 rows with explicitownerForecastCall facts; nevertechnicalfailure-fabricatedrow.",
+    "scope": "Do not include journal builder/durableappend/promptdigest formula/timeconversion/PredictionLabel/learning inrecommended2filecacheexchange. They need actualB7/B8owners andseparatereview, including fullpackvariant/deliveredinput retention requirements."
+  },
+  "plan_anchors": {
+    "### B6:": 855,
+    "### B7:": 946,
+    "### B8:": 1003,
+    "### B13:": 1233,
+    "### B14:": 1252,
+    "### B15:": 1268
+  },
+  "source_anchors": {
+    "src/trader_domain/brain_wire.py": {
+      "BrainCallResult": {
+        "line": 432,
+        "last_line": 475
+      },
+      "BrainCallResult._consistent": {
+        "line": 458,
+        "last_line": 475
+      },
+      "BrainCallRequest": {
+        "line": 553,
+        "last_line": 585
+      },
+      "BrainCallRequest._consistent": {
+        "line": 575,
+        "last_line": 585
+      },
+      "LinkFrame": {
+        "line": 681,
+        "last_line": 693
+      },
+      "encode_frame": {
+        "line": 696,
+        "last_line": 710
+      },
+      "decode_frame": {
+        "line": 763,
+        "last_line": 786
+      }
+    },
+    "src/trader_domain/brain_pack.py": {
+      "EvidencePack": {
+        "line": 590,
+        "last_line": 661
+      },
+      "EvidencePack.content_sha256": {
+        "line": 651,
+        "last_line": 653
+      },
+      "pack_bytes": {
+        "line": 669,
+        "last_line": 671
+      },
+      "MarketFacts": {
+        "line": 677,
+        "last_line": 697
+      }
+    },
+    "src/trader_domain/brain_outputs.py": {
+      "GroundingPolicy": {
+        "line": 1324,
+        "last_line": 1340
+      },
+      "Parsed": {
+        "line": 1347,
+        "last_line": 1351
+      },
+      "Abstain": {
+        "line": 1355,
+        "last_line": 1360
+      },
+      "_checked_call": {
+        "line": 1522,
+        "last_line": 1546
+      },
+      "parse_output": {
+        "line": 1549,
+        "last_line": 1587
+      }
+    },
+    "src/trader_domain/brain_records.py": {
+      "AiCallRecord": {
+        "line": 448,
+        "last_line": 514
+      },
+      "AiCallRecord._scope_holds": {
+        "line": 488,
+        "last_line": 504
+      },
+      "AiCallRecord._check_holds": {
+        "line": 506,
+        "last_line": 514
+      },
+      "ForecastCall": {
+        "line": 763,
+        "last_line": 774
+      },
+      "PredictionRecord.of_row": {
+        "line": 830,
+        "last_line": 859
+      },
+      "JournalEntry": {
+        "line": 1218,
+        "last_line": 1238
+      },
+      "verify_chain": {
+        "line": 1289,
+        "last_line": 1305
+      }
+    },
+    "src/trader_domain/brain_specs.py": {
+      "ProviderSpec": {
+        "line": 159,
+        "last_line": 214
+      },
+      "render_argv": {
+        "line": 290,
+        "last_line": 313
+      },
+      "render_env": {
+        "line": 328,
+        "last_line": 352
+      },
+      "spec_of": {
+        "line": 586,
+        "last_line": 595
+      }
+    },
+    "src/trader_domain/brain_cli.py": {
+      "parse_stdout": {
+        "line": 661,
+        "last_line": 670
+      },
+      "classify": {
+        "line": 979,
+        "last_line": 1042
+      }
+    },
+    ".cache/brain-design/quality-uplift-20261022/precall-grounded-context-v1/source/src/trader_harness/providers/context.py": {
+      "PreparedGroundedContext": {
+        "line": 65,
+        "last_line": 119
+      },
+      "PreparedGroundedContext.outbound_request": {
+        "line": 85,
+        "last_line": 95
+      },
+      "PreparedGroundedContext.validate_result": {
+        "line": 97,
+        "last_line": 107
+      },
+      "PreparedGroundedContext.inspection": {
+        "line": 109,
+        "last_line": 119
+      },
+      "prepare_grounded_context": {
+        "line": 250,
+        "last_line": 269
+      }
+    },
+    ".cache/ai-tools/provider-subscription-audit-20261021/grounded-transport-v1/source/src/trader_harness/providers/grounding.py": {
+      "validate_transport_output": {
+        "line": 69,
+        "last_line": 148
+      }
+    },
+    ".cache/ai-tools/provider-subscription-audit-20261021/provider-dispatch-v2/source/src/trader_harness/providers/dispatch.py": {
+      "ProviderAdapter": {
+        "line": 55,
+        "last_line": 60
+      },
+      "role_chain": {
+        "line": 158,
+        "last_line": 174
+      },
+      "dispatch_role_once": {
+        "line": 177,
+        "last_line": 235
+      }
+    },
+    "tests/unit/brain/pack_builders.py": {
+      "evidence_pack": {
+        "line": 122,
+        "last_line": 127
+      },
+      "call_request": {
+        "line": 133,
+        "last_line": 152
+      }
+    },
+    "tests/unit/brain/record_builders.py": {
+      "ai_call": {
+        "line": 111,
+        "last_line": 133
+      },
+      "forecast_call": {
+        "line": 143,
+        "last_line": 156
+      }
+    }
+  },
+  "raw_source_and_dependency_pins": {
+    "src/trader_domain/brain_wire.py": {
+      "sha256": "996df0a47399c0a5d9921ced838c172661e12e835eba8e0313afaa1854c7a70e",
+      "bytes": 30278
+    },
+    "src/trader_domain/brain_pack.py": {
+      "sha256": "134ce826b0d79f2e228fbdea227ab2bc8ecf7e926a7ce00bd02d2169c1690d92",
+      "bytes": 28827
+    },
+    "src/trader_domain/brain_outputs.py": {
+      "sha256": "7cc1f81ee33602b6268bc1b43fb060251cc18bd11722d1ad241958601381f759",
+      "bytes": 65761
+    },
+    "src/trader_domain/brain_records.py": {
+      "sha256": "17d0314b03bf8a93e4ea6152ad8dacbe64dc72a0f6ee23e0bd24a1fd04be355b",
+      "bytes": 48979
+    },
+    "src/trader_domain/brain_specs.py": {
+      "sha256": "c2615c7d5364b188e5dfb699b110b042070eeff5401dbce73557e911d749802d",
+      "bytes": 24098
+    },
+    "src/trader_domain/brain_cli.py": {
+      "sha256": "458f959ed09ffd5daa394d6e6aadece0e897b0357675f310c1086046ec90eb40",
+      "bytes": 52299
+    },
+    ".cache/brain-design/quality-uplift-20261022/precall-grounded-context-v1/source/src/trader_harness/providers/context.py": {
+      "sha256": "61c74b7ccd2092b5fb5aa407e0a09f4c6de8db83516f8d0e18f4d7482f8ea262",
+      "bytes": 9272
+    },
+    ".cache/ai-tools/provider-subscription-audit-20261021/grounded-transport-v1/source/src/trader_harness/providers/grounding.py": {
+      "sha256": "bb382cd398a6f7d32b4da8a34e6307f384b0753dfd897dc98d6efdca853feeb0",
+      "bytes": 6104
+    },
+    ".cache/ai-tools/provider-subscription-audit-20261021/provider-dispatch-v2/source/src/trader_harness/providers/dispatch.py": {
+      "sha256": "8fa028aa3d14f52f8e0d6819f1ea70a79216a60c5891b1e49b7edc5426d3d168",
+      "bytes": 8662
+    },
+    "tests/unit/brain/pack_builders.py": {
+      "sha256": "a9991792654e321d690392ebd33bd10a4400aada60dda0ca8e6f35197048ef16",
+      "bytes": 14078
+    },
+    "tests/unit/brain/record_builders.py": {
+      "sha256": "96c8e81554d82ea3e799bae5cccea96eaab28e1f2b84e43d0a73df053dd205ff",
+      "bytes": 9126
+    },
+    ".cache/brain-design/PLAN.md": {
+      "sha256": "2443198632f676715952b98a1b3f7f0f76818793b78d3a5a12a4e2f9f7e8a557",
+      "bytes": 146865
+    },
+    ".cache/brain-design/quality-uplift-20261022/precall-grounded-context-v1/packet.json": {
+      "sha256": "a8ce59d72f8930d28cc6eceaa682526fd43fb8357dc3e49d13203cc19f965306",
+      "bytes": 84410
+    },
+    ".cache/brain-design/quality-uplift-20261022/precall-grounded-context-v1/root-review-01a16039.json": {
+      "sha256": "87e6bae229b5b0bb68906d9877145ea8ec25a43f82f014ae647e69847d91095d",
+      "bytes": 2731
+    },
+    ".cache/ai-tools/provider-subscription-audit-20261021/provider-dispatch-v2/packet.json": {
+      "sha256": "249089adb9f09f51d0769d37dc97f30a084f99582cca3a21f798b1cb7d2fbd11",
+      "bytes": 43960
+    },
+    ".cache/ai-tools/provider-subscription-audit-20261021/provider-dispatch-v2/root-review-01a16039.json": {
+      "sha256": "7a67c7aa6669f5df3dd938aff49c0f57cfed4c5deae19fb333d877238e694c92",
+      "bytes": 1606
+    },
+    ".cache/ai-tools/provider-subscription-audit-20261021/grounded-transport-v1/packet.json": {
+      "sha256": "342fde3059dbc4fe2dbb905ea1283839b76a822e5070608e72519ebbf8b1f2d2",
+      "bytes": 74401
+    },
+    ".cache/ai-tools/provider-subscription-audit-20261021/grounded-transport-v1/root-review-01a16039.json": {
+      "sha256": "a317525b4ddacaa18c821e7326c7d4f341f2851aa8a9343253f8acd7b9e0943b",
+      "bytes": 2465
+    },
+    ".cache/brain-design/quality-uplift-20261022/paired-prompt-evaluation-contract.json": {
+      "sha256": "2862d8965fd74312a2afbc18d40b95e1666729259a560bbec482bcafc1deffb4",
+      "bytes": 4850
+    },
+    "src/trader/agent/__init__.py": {
+      "sha256": "b3e312001898a795db793d83cab0803f822e098da823d4827835404e48d35256",
+      "bytes": 232
+    },
+    "src/trader_harness/__init__.py": {
+      "sha256": "73ae2e2e0234aeca19ebe3650fbfcc3322f67e6d349f339a5e001c22689e4819",
+      "bytes": 261
+    },
+    "src/trader_harness/providers/__init__.py": {
+      "sha256": "df1c74b91d4257006502629f3749be667358e364f875cb9f1e95755db72008ad",
+      "bytes": 215
+    },
+    "src/trader_harness/providers/claude/__init__.py": {
+      "sha256": "896ed903a264bad8196d43e7a802029b11ec289da17c3435563b654005c8ccf5",
+      "bytes": 156
+    },
+    "src/trader_harness/providers/gemini/__init__.py": {
+      "sha256": "84999456b0578a0922ea6d546f6b398055cb292f42ef88d1667da4fd7df737a8",
+      "bytes": 227
+    },
+    "src/trader_harness/supervisor/__init__.py": {
+      "sha256": "55274a1be99d71f7c78e409745d012280c6cb728c539d3357b3aa267036048fb",
+      "bytes": 239
+    },
+    "src/trader/config/keys.py": {
+      "sha256": "5f01a4b467798ba4a997120c76cb1d65e606b4002a62442e3983ffcf5c7f630d",
+      "bytes": 84493
+    },
+    "src/trader/config/registry.py": {
+      "sha256": "09aee65aedbfeeefcd7565b7c16489e3e0f1fa7ae38d2a3abedc47f05d2b9e1f",
+      "bytes": 22748
+    },
+    "pyproject.toml": {
+      "sha256": "83454d8bf9d497d10379836d15e7c9fb6830444485edfba4b226fa7b01f87224",
+      "bytes": 29079
+    },
+    "tests/architecture/rules/contracts.py": {
+      "sha256": "c618a4a5bf1f58827c77fe4c6d176f613dbd67e85f9e6dcd96a6f82dbabd3d96",
+      "bytes": 23232
+    },
+    "tests/architecture/rules/scope.py": {
+      "sha256": "0b271d39497bb9e557ee4e2f1254b6368c422b0391d76c58c788dc7976f9b043",
+      "bytes": 48889
+    }
+  },
+  "scope_truth": "Read-onlyAST/text/sourceinspection only. No productimports/probes/tests/process/network/model/accountcalls, noactualsource/docs/memory/git/MANIFEST/grants/HF/SAME2 changes orhashfreeze. Acceptedreader70/precall63packets unchanged. This proposal isneither implementationgrant nor B6/B8phasecompletion."
+}

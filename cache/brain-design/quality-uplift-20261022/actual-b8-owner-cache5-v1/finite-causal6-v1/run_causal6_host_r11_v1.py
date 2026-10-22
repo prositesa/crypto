@@ -95,9 +95,17 @@ write(epoch / "start.json", {"status": "ROOT_RELEASED_SIX_SEQUENTIAL_MAXONE_NO_B
 print(json.dumps({"event": "START", "directory": str(epoch)}), flush=True)
 rows = []
 for case in plan["cases"]:
-    check_actual(guard)
-    check_private()
     out = epoch / case["id"]
+    try:
+        check_actual(guard)
+        check_private()
+    except Exception as error:
+        out.mkdir()
+        write(out / "prelaunch-guard-stop.json", {"status": "GUARD_REFUSAL_BEFORE_CONTAINER_NO_RETRY",
+            "error_type": type(error).__name__, "container_started": False, "kill_credit": False})
+        rows.append({"case_id": case["id"], "classification": "PRELAUNCH_GUARD_STOP",
+            "executed": False, "kill": False, "continue_next": False})
+        break
     control = out / "control"
     control.mkdir(parents=True)
     for source, destination in ((HERE / "run_causal6_inner_r11_v1.py", "run_inner.py"),
@@ -231,13 +239,14 @@ for case in plan["cases"]:
         "stderr_sha256": sha(out / "stderr.txt"), "cleanup_sha256": sha(out / "owned-container-cleanup.json"),
         "baseline_original65_green_claim": False, "actual_phase_acceptance": False}
     write(out / "receipt.json", receipt)
-    rows.append({"case_id": case["id"], "receipt_sha256": sha(out / "receipt.json"),
+    rows.append({"case_id": case["id"], "executed": True, "receipt_sha256": sha(out / "receipt.json"),
         "classification": classification, "kill": kill, "continue_next": may_continue})
     print(json.dumps({"event": "CASE_TERMINAL", **rows[-1]}), flush=True)
     if not may_continue:
         break
 completed = len(rows) == 6 and all(r["continue_next"] for r in rows)
-absent = bool(rows) and all(read(epoch / r["case_id"] / "owned-container-cleanup.json")["owned_absence_confirmed"] for r in rows)
+executed = [row for row in rows if row["executed"]]
+absent = bool(executed) and all(read(epoch / r["case_id"] / "owned-container-cleanup.json")["owned_absence_confirmed"] for r in executed)
 write(epoch / "terminal.json", {"status": "ALL_SIX_CLASSIFIED_NO_BASELINE_RERUN" if completed else "STOPPED_NOT_ALL_SIX_CLASSIFIED",
     "cases": rows, "root_release_sha256": sha(release_path), "actual_guard_sha256": sha(guard_path),
     "all_owned_names_absent_confirmed": absent, "cache_slot_free_claim": absent,

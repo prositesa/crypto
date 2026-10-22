@@ -202,6 +202,17 @@ def assert_borrowed_and_old(world: World) -> None:
     assert os.lseek(world.old, 0, os.SEEK_CUR) == 0
 
 
+def forbid_temporary_open(monkeypatch: pytest.MonkeyPatch) -> list[bool]:
+    calls: list[bool] = []
+
+    def donor(*_args: object, **_kwargs: object) -> int:
+        calls.append(True)
+        raise AssertionError("unsafe metadata reached temporary creation")
+
+    monkeypatch.setattr(kernel, "_w_open", donor)
+    return calls
+
+
 def test_complete_authenticated_replacement_has_ordered_barriers_and_preserves_old_inode(
     world: World,
     monkeypatch: pytest.MonkeyPatch,
@@ -322,16 +333,24 @@ def test_foreign_native_subclasses_are_refused_without_their_protocols(world: Wo
         "directory-mode",
     ],
 )
-def test_unsafe_metadata_refuses_before_temporary_creation(world: World, entry: str) -> None:
+def test_unsafe_metadata_refuses_before_temporary_creation(
+    world: World,
+    entry: str,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    calls = forbid_temporary_open(monkeypatch)
     primary, previous = world.directory / "vault.tv1", world.directory / "vault.tv1.prev"
     if entry == "directory-mode":
         world.directory.chmod(0o750)
     elif entry == "primary-mode":
         primary.chmod(0o1600)
     elif entry.startswith("primary"):
+        held_link = world.directory / "public-held-old-link"
+        if entry.endswith("symlink"):
+            os.link(primary, held_link)
         primary.unlink()
         if entry.endswith("symlink"):
-            primary.symlink_to("vault.tv1.prev")
+            primary.symlink_to(held_link.name)
         else:
             os.mkfifo(primary, 0o600)
     else:
@@ -346,6 +365,7 @@ def test_unsafe_metadata_refuses_before_temporary_creation(world: World, entry: 
     assert not (world.directory / NEW_NAME).exists()
     assert not (world.directory / PREV_NAME).exists()
     assert world.held_old() == world.old_data
+    assert calls == []
 
 
 @pytest.mark.parametrize("umask", [0, 0o777])
@@ -747,7 +767,11 @@ def test_first_cleanup_control_propagates_after_remaining_owned_names_are_attemp
     assert_borrowed_and_old(world)
 
 
-def test_wrong_explicit_expected_uid_refuses_before_creating_a_name(world: World) -> None:
+def test_wrong_explicit_expected_uid_refuses_before_creating_a_name(
+    world: World,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    calls = forbid_temporary_open(monkeypatch)
     outcome = world.replace(expected_uid=os.getuid() + 1)
     assert outcome.reason == "PERMISSIONS"
     assert outcome.primary == "NOT_ATTEMPTED"
@@ -755,9 +779,14 @@ def test_wrong_explicit_expected_uid_refuses_before_creating_a_name(world: World
     assert not (world.directory / PREV_NAME).exists()
     assert world.primary() == world.old_data
     assert world.previous() == world.prior_data
+    assert calls == []
 
 
-def test_different_regular_primary_inode_refuses_the_stale_borrowed_old_fd(world: World) -> None:
+def test_different_regular_primary_inode_refuses_the_stale_borrowed_old_fd(
+    world: World,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    calls = forbid_temporary_open(monkeypatch)
     other = world.directory / "public-other-frame"
     other.write_bytes(world.new_data)
     other.chmod(0o600)
@@ -769,6 +798,7 @@ def test_different_regular_primary_inode_refuses_the_stale_borrowed_old_fd(world
     assert world.previous() == world.prior_data
     assert not (world.directory / NEW_NAME).exists()
     assert world.held_old() == world.old_data
+    assert calls == []
 
 
 def test_substituted_temp_before_primary_guard_is_preserved_without_publication(

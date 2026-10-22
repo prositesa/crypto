@@ -1,0 +1,27 @@
+{
+  "schema": "same-native-quality-v6-independent-delta-and-late-dispatch-peer-v1",
+  "reviewer": "/root/r11_feasibility",
+  "candidate_bundle_sha256": "f52e65a7c1713f3b6446e76e864973029f6eedef4b141ae3d523b59f826e6b82",
+  "wildcard_delta": "Two exact native-only wildcard predicates are before raw/M0 and controller copy respectively; remaining source module AST exact v5 after removing just those nodes. Old fence algorithms unchanged. Modified test keeps original blocked-fence assertions and replaces invalid expected publication with typed unavailable plus original winner/continuation identities. This repairs source reasoning but runtime6 not audited here.",
+  "findings": [
+    {
+      "id": "NQ6-LATE-CURRENT-DESCRIPTOR",
+      "severity": "blocking",
+      "source": "src/trader/admin/ctl/market_source.py:1159",
+      "basis": "_NQ_METHODS is checked only at public produce entry. Controller final history detachment can replace _SourceOperations._current on class with donated descriptor; subsequent original _validate_native_quality_update calls invocation.operations._current dynamically, invoking descriptor before any new raw class/instance identity rejection. No root/global/closure rewrite required.",
+      "causal_repro": "Use genuine actual native producer and valid raw/math/history. During controller._copy_native_history hook call original copier then patch _SourceOperations._current with a descriptor recording __get__; return original history. Expected fixed result is refusal without donor call; v6 source has reachable donor dispatch. Peer has not executed it."
+    },
+    {
+      "id": "NQ6-LATE-VALID-INSTANCE-UNDERLOCK",
+      "severity": "blocking",
+      "source": "src/trader/risk/market_source.py:545",
+      "basis": "Inside final controller copy hook, assign only publisher._source_operations._valid = donated. Original current and original source validator/candidate remain valid, final source validator passes, then controller invokes dynamic operations._valid(completed) while repository._publication is held. _valid is omitted from _NQ_METHODS and native instance overrides are not rejected. Original fullRoot identity can stay unchanged.",
+      "causal_repro": "Genuine producer/controller._copy_native_history wrapper returns original copied history after setting same actual operations instance _valid callable. Donor records called and lock.locked(), then raises. Expected fixed refusal occurs before donor, with original accepted winner/history unchanged. This is declared operation-dispatch boundary mutation, not arbitrary interpreter/global isolation; no DTO/root authority fabrication. Peer has not executed it."
+    }
+  ],
+  "minimal_repair": "Native-only held original current/completion-valid/validator check plus exact raw class and instance operation-field/method-slot validation before dispatch. Final CAS uses fixed pure native check with no dynamic supplied operation method/descriptor. Capture finite native transitions before callbacks; preserve legacy operations/ordinary publication behavior. Do not add a registry or broader source owner silently.",
+  "verdict": "NON_CLEAR_LATE_OPERATION_DISPATCH",
+  "runtime_adoption_or_fullgate_clearance": false,
+  "v5_RED_and_peer_correction_retained": "7decfc17beccc846940f5a067532ee5d34efc8c162ec7ffaaf1e12c732cd9384",
+  "actual_edits_or_runtime_execution_by_peer": false
+}

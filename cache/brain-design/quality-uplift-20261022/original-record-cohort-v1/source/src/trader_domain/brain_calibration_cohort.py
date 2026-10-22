@@ -499,12 +499,69 @@ def _observation(
     )
 
 
+def _label_facts(record: OutcomeLabelRecord) -> Facts:
+    facts: list[tuple[str, Fact]] = [
+        ("subject_id", record.subject_id),
+        ("kind", record.label_kind.value),
+        ("status", record.status.value),
+        ("horizon_s", record.horizon_s),
+        ("target_version", record.target_version),
+        ("ready_ms", record.ready_ms),
+        ("at_utc_ns", record.at_utc_ns),
+        ("void_reason", None if record.void_reason is None else record.void_reason.value),
+    ]
+    if record.direction is not None:
+        part = record.direction
+        facts.extend(
+            (
+                ("ref_open_ms", part.ref_open_ms),
+                ("end_ms", part.end_ms),
+                (
+                    "recorded_direction_outcome",
+                    None if part.outcome is None else part.outcome.value,
+                ),
+            )
+        )
+    if record.barrier is not None:
+        facts.append(
+            (
+                "recorded_barrier_outcome",
+                None if record.barrier.outcome is None else record.barrier.outcome.value,
+            )
+        )
+    return tuple(sorted(facts))
+
+
+def _label_diagnostic(
+    group: _Group,
+    variants: tuple[OutcomeLabelRecord, ...],
+    predictions: set[str],
+    decisions: set[str],
+) -> _Diagnostic:
+    flags = _flags(group.refs)
+    if group.ambiguous:
+        flags.add("AMBIGUOUS_RECORD")
+    bodies = {canonical_bytes(record.body()): record for record in variants}
+    subjects = {record.subject_id for record in variants}
+    if all(subject not in predictions for subject in subjects):
+        flags.add(
+            "NON_PREDICTION_LABEL"
+            if all(subject in decisions for subject in subjects)
+            else "ORPHAN_LABEL"
+        )
+    facts: Facts = (
+        ("recorded_variants", tuple(_label_facts(bodies[body]) for body in sorted(bodies))),
+    )
+    return _Diagnostic(group.logical_id, tuple(sorted(flags)), facts, group.refs)
+
+
 def _diagnostics(
     groups: tuple[_Group, ...],
     unique: dict[str, BrainRecord],
     used_calls: set[str],
     predictions: set[str],
     decisions: set[str],
+    label_entries: dict[str, tuple[OutcomeLabelRecord, ...]],
 ) -> tuple[tuple[_Diagnostic, ...], tuple[_Diagnostic, ...], tuple[_Diagnostic, ...]]:
     calls, labels, scopes = [], [], []
     for group in groups:
@@ -539,25 +596,8 @@ def _diagnostics(
                 )
             )
         elif group.kind == "OUTCOME_LABEL":
-            if type(record) is OutcomeLabelRecord:
-                facts.extend(
-                    (
-                        ("subject_id", record.subject_id),
-                        ("kind", record.label_kind.value),
-                        ("status", record.status.value),
-                        ("horizon_s", record.horizon_s),
-                        ("target_version", record.target_version),
-                        ("ready_ms", record.ready_ms),
-                    )
-                )
-                if record.subject_id not in predictions:
-                    flags.add(
-                        "NON_PREDICTION_LABEL" if record.subject_id in decisions else "ORPHAN_LABEL"
-                    )
             labels.append(
-                _Diagnostic(
-                    group.logical_id, tuple(sorted(flags)), tuple(sorted(facts)), group.refs
-                )
+                _label_diagnostic(group, label_entries[group.logical_id], predictions, decisions)
             )
         elif group.kind == "CYCLE_STARTED":
             flags.add("REQUESTED_SCOPE_NOT_COMPLETION_PROOF")
@@ -595,6 +635,10 @@ def _markers(entries: tuple[JournalEntry, ...], refs: tuple[_Ref, ...]) -> tuple
                 ("utc_day", record.utc_day),
                 ("records", record.records),
                 ("state_sha256", record.state_sha256),
+                (
+                    "kind_counts",
+                    tuple((item.kind.value, item.count) for item in record.kind_counts),
+                ),
             ]
         elif type(record) is DecisionRecord:
             facts = [
@@ -678,7 +722,9 @@ def _build(
         for g in groups
         if g.kind == "PREDICTION"
     )
-    calls, labels, scopes = _diagnostics(groups, unique, used_calls, predictions, decisions)
+    calls, labels, scopes = _diagnostics(
+        groups, unique, used_calls, predictions, decisions, label_entries
+    )
     declared: Facts = (
         ("provider", cell.provider.value),
         ("model_id", cell.model_id),

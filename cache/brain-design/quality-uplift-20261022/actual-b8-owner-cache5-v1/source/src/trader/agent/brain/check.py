@@ -201,6 +201,12 @@ def _run_closed(
             timeout = _timeout_ns(timing, held.binding.provider_id, remaining)
             stage = "BEGIN"
             begin(held.binding)
+            # BEGIN may consume time. Reapply the same supplied C9 values at the
+            # actual handoff, without renewing a deadline or selecting defaults.
+            stage = "DEADLINE"
+            remaining = _remaining(read)
+            stage = "TIMING"
+            timeout = _timeout_ns(timing, held.binding.provider_id, remaining)
             stage, attempted = "PORT", True
             raw = exchange(held.frame, timeout)
             stage = "TIMEOUT"

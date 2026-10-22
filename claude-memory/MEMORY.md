@@ -1,4 +1,4 @@
-- [AI trader desktop app](project_ai-trader-desktop.md) - SAME actualVEN3 fixed/245LinuxPASS dualclosed; commit/sync then normalcombinedwhole run0002 frozen980/SAME2/981. Cache causal10+7 closed; originalRED/fullR11 incomplete (2026-10-22)
+- [AI trader desktop app](project_ai-trader-desktop.md) - SAME WHOLE2 GREEN24567 each dualclosed; native/canonical/funding bounded parts accepted, fullR11 incomplete. Duration ARM timeout RED closed; held-auth/funding-facts cache continuation active (2026-10-22)
 
 
 

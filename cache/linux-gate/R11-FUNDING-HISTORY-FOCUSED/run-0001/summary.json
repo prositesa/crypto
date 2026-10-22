@@ -1,0 +1,106 @@
+{
+ "label": "R11-FUNDING-HISTORY-FOCUSED",
+ "head": "d45870d90f5a29e512cab2d07cac39dd5cbc7297",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "failed: tests/unit/binance_market/test_coin_m_funding_history.py::test_oversize_body_is_refused_before_any_offered_row_access",
+  "failed: tests/unit/binance_market/test_coin_m_funding_history.py::test_native_key_scan_precedes_lookup_hash_or_equality",
+  "failed: tests/unit/binance_market/test_coin_m_funding_history.py::test_native_subclasses_are_refused_before_their_protocols",
+  "failed: tests/unit/binance_market/test_coin_m_funding_history.py::test_inclusive_window_edges_and_outside_refusal[1]",
+  "failed: tests/unit/binance_market/test_coin_m_funding_history.py::test_inclusive_window_edges_and_outside_refusal[2]",
+  "failed: tests/unit/binance_market/test_coin_m_funding_history.py::test_requested_limit_accepts_exactly_that_many_rows[1]",
+  "failed: tests/unit/binance_market/test_coin_m_funding_history.py::test_requested_limit_accepts_exactly_that_many_rows[1000]"
+ ],
+ "started_utc": "2026-10-22T04:26:34.814692+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 109024,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 4.3,
+   "tail": "{\"files\": 981, \"directories\": 114, \"skipped\": 0}",
+   "files": 981,
+   "directories": 114,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.5,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 3.3,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 7,
+     "passed": 442
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/binance_market/test_coin_m_funding_history.py::test_oversize_body_is_refused_before_any_offered_row_access",
+      "kind": "failed",
+      "fingerprint": "1e443674792b59b40b0d1442f2c677928c3bf62f8fa218d93888491771ca369b",
+      "lines": [
+       "E   AssertionError: Regex pattern did not match."
+      ]
+     },
+     {
+      "id": "tests/unit/binance_market/test_coin_m_funding_history.py::test_native_key_scan_precedes_lookup_hash_or_equality",
+      "kind": "failed",
+      "fingerprint": "1e443674792b59b40b0d1442f2c677928c3bf62f8fa218d93888491771ca369b",
+      "lines": [
+       "E   AssertionError: Regex pattern did not match."
+      ]
+     },
+     {
+      "id": "tests/unit/binance_market/test_coin_m_funding_history.py::test_native_subclasses_are_refused_before_their_protocols",
+      "kind": "failed",
+      "fingerprint": "1e443674792b59b40b0d1442f2c677928c3bf62f8fa218d93888491771ca369b",
+      "lines": [
+       "E   AssertionError: Regex pattern did not match."
+      ]
+     },
+     {
+      "id": "tests/unit/binance_market/test_coin_m_funding_history.py::test_inclusive_window_edges_and_outside_refusal[1]",
+      "kind": "failed",
+      "fingerprint": "1e443674792b59b40b0d1442f2c677928c3bf62f8fa218d93888491771ca369b",
+      "lines": [
+       "E   AssertionError: Regex pattern did not match."
+      ]
+     },
+     {
+      "id": "tests/unit/binance_market/test_coin_m_funding_history.py::test_inclusive_window_edges_and_outside_refusal[2]",
+      "kind": "failed",
+      "fingerprint": "1e443674792b59b40b0d1442f2c677928c3bf62f8fa218d93888491771ca369b",
+      "lines": [
+       "E   AssertionError: Regex pattern did not match."
+      ]
+     },
+     {
+      "id": "tests/unit/binance_market/test_coin_m_funding_history.py::test_requested_limit_accepts_exactly_that_many_rows[1]",
+      "kind": "failed",
+      "fingerprint": "1e443674792b59b40b0d1442f2c677928c3bf62f8fa218d93888491771ca369b",
+      "lines": [
+       "E   AssertionError: Regex pattern did not match."
+      ]
+     },
+     {
+      "id": "tests/unit/binance_market/test_coin_m_funding_history.py::test_requested_limit_accepts_exactly_that_many_rows[1000]",
+      "kind": "failed",
+      "fingerprint": "1e443674792b59b40b0d1442f2c677928c3bf62f8fa218d93888491771ca369b",
+      "lines": [
+       "E   AssertionError: Regex pattern did not match."
+      ]
+     }
+    ],
+    "skips": {}
+   }
+  }
+ }
+}

@@ -1,0 +1,28 @@
+{
+  "suite": "funding",
+  "label": "R11-FUNDING-HISTORY-FOCUSED",
+  "command": [
+    "C:/Python314/python.exe",
+    "-I",
+    "scripts/linux_gate.py",
+    "pytest",
+    "--label",
+    "R11-FUNDING-HISTORY-FOCUSED",
+    "--leg",
+    "B",
+    "--",
+    "--tb=line",
+    "-vv",
+    "tests/unit/domain/test_funding_history.py",
+    "tests/unit/binance_market/test_coin_m_funding_history.py",
+    "tests/unit/binance_market/test_market_endpoints.py",
+    "tests/unit/binance_read/test_scope_law.py",
+    "tests/unit/binance_market/test_market_client.py"
+  ],
+  "exit": 1,
+  "seconds": 18.748,
+  "freeze_sha256": "ecee7d05ce6079970964ff168b4e1aa54fc8344887eff4955a63dec210ecfcbb",
+  "shared_architecture_scope_HYG_once_in_native_suite_covers_all980": true,
+  "raw_completed_requires_root_and_peer_audits": true,
+  "component_or_whole_acceptance": false
+}

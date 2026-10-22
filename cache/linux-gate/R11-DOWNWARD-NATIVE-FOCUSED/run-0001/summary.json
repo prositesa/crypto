@@ -1,0 +1,39 @@
+{
+ "label": "R11-DOWNWARD-NATIVE-FOCUSED",
+ "head": "d45870d90f5a29e512cab2d07cac39dd5cbc7297",
+ "verdict": "GREEN",
+ "findings": [],
+ "started_utc": "2026-10-22T04:26:34.814886+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 150052,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 4.3,
+   "tail": "{\"files\": 981, \"directories\": 114, \"skipped\": 0}",
+   "files": 981,
+   "directories": 114,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.5,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 0,
+   "seconds": 39.5,
+   "tail": "",
+   "report": {
+    "exit_status": 0,
+    "outcomes": {
+     "passed": 172
+    },
+    "deselected": 0,
+    "failures": [],
+    "skips": {}
+   }
+  }
+ }
+}

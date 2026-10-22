@@ -1,0 +1,265 @@
+{
+  "kind": "CACHE_READ_ONLY_MINIMAL_TEMPORAL_CONTRACT_DRAFT_NO_CANDIDATE",
+  "status": "PROOF_OBLIGATIONS_EXPLICIT_UNPROVEN_UTC_CONSUMERS_REMAIN_UNAVAILABLE",
+  "author": "worker_failure_review / SAME R11 / 01a16039",
+  "purpose": "Turn the closed same-U countermodel into the smallest reviewable event-enclosure and scalar-consumer contract. This is not another negative-evidence rerun, a historical annotation implementation, a new time authority or a readiness result.",
+  "closed_evidence_reused": [
+    {
+      "path": ".cache\\p4-impl\\R11\\resume-20261019\\native-quality-producer-v1\\native-quality-utc-consumer-chronology-next-proposal-01a16039-v1.json",
+      "sha256": "25b5d097f3c300b4bb6384207ae260312d7eb281f22a8a5e3d912c7bb7986d14",
+      "use": "Use the already closed admissible countermodel and existing consumer map; do not repeat its checks."
+    },
+    {
+      "path": ".cache\\p4-impl\\R11\\resume-20261019\\native-quality-producer-v1\\utc-chronology-countermodel-root-read-review.json",
+      "sha256": "b224aff8f3a4f40a3c4b7e3eaa2c0f82c7deeeb28a1c4d8e47f36141c4474226",
+      "root_short_pin_expected": "b224aff8",
+      "use": "Original source-reading negative enclosure conclusion; not an implementation grant."
+    },
+    {
+      "path": ".cache\\p4-impl\\R11\\resume-20261019\\native-quality-producer-v1\\native-quality-utc-chronology-independent-peer-r11-v1.json",
+      "sha256": "ae1882a7ebbeaa758e771eb138d7ea089085409ca48faa62684cad6bcac76d1c",
+      "use": "Independent closed countermodel review; no runtime acceptance."
+    }
+  ],
+  "answer": {
+    "minimal_missing_contract": "An owner-bound temporal compiler must prove a corrected-exchange-time enclosure for the actual original monotonic evaluation event M1, then prove the exact consumed predicates over that enclosure, and separately justify any embedding into scalar now/as_of fields. A matched current ClockPlan supplies none of those three conclusions by itself.",
+    "not_currently_derivable": "Current original code provides an unlocated U inside [M0,M1], fixed-U selected/health/membership arithmetic and sample-offset uncertainty aged by monotonic time. It does not return an event-M1 enclosure or a native quality judgment UTC. No finite numeric U-to-M1 transport rule is adopted by this report.",
+    "next_feasible_work": "Review a conditional chronology theorem under the existing clock model and original invalidation lineage first. Only a proved nonvacuous theorem and an explicit scalar-consumer interpretation can justify a bounded compiler candidate. If the needed model premise cannot be supported by the original source contract, retain unavailable; do not implement a certificate-shaped placeholder."
+  },
+  "terminology_and_event_identity": {
+    "axis": "UTC in the quality/risk consumer means the existing exchange-corrected UTC axis, not a raw host timestamp, publication-completion time or a new provider clock.",
+    "observation": "U is the one original host UTC read. Its unrecorded monotonic location rho satisfies M0 <= rho <= M1; do not set rho=M1 or rho=(M0+M1)//2.",
+    "evaluation_event": "E is the actual M1 retained in NativeQualityTime.plan.reference.monotonic_after_ns. The frozen pass is evaluated at that original event; later Python evaluation, CAS, serialization and cleanup times do not replace E.",
+    "consumer_event": "F is the later actual owned consuming event, on the same identified monotonic clock. A temporal compiler must connect E to F where a consumed clause requires it; no new final>=reference requirement is grafted into the general check_clock_plan.",
+    "scalar_name": "No production symbol ScalarRiskInputs is present in current src. The concrete seam is SymbolQuality/GlobalQuality.as_of_utc_ns plus RiskInputs.now_utc_ns and _GateRun.fresh. ScalarRiskInputs is treated here only as shorthand for those scalar operands."
+  },
+  "three_separate_theorems": [
+    {
+      "id": "C1_EVENT_ENCLOSURE",
+      "target": "For every execution admitted by the explicitly adopted original clock/source model and this actual held invocation, corrected UTC(E) is in the closed integer interval J=[j_lower,j_upper].",
+      "must_retain": [
+        "Original owned clock identity, source snapshot generation/invalidation state, original selected sample and exact consumed dependency, the actual M0/U/M1 and E=M1.",
+        "All original offset-policy constants and sample fields needed by the derivation; no live getter, replacement sample or request-supplied model can fill a missing premise after freeze.",
+        "A derivation that covers every allowed position rho of U, elapsed/preemption, permitted drift (including p=0, p=Q and p>Q), quantization/reading-noise and invalidation/step semantics."
+      ],
+      "symbolic_form_only": "If an original offset-at-observation enclosure O(rho) and an original model-backed elapsed-time relation D(rho,E) are proved, J must cover the union over all admissible rho of ((U + O(rho)) + D(rho,E)). This is a proof specification, not permission to instantiate D as elapsed, width, midpoint, anchored UTC or a new tolerance.",
+      "missing_fact": "The current returned T=U+offset and u1 contain no D. Reusing u1 as if it bounds that transport fails on the closed 9ms-vs1.601ms countermodel.",
+      "status": "UNPROVEN_NO_IMPLEMENTATION_AUTHORITY"
+    },
+    {
+      "id": "C2_CONSUMED_PREDICATE_SOUNDNESS",
+      "target": "Given a valid J, every positive conclusion made for E must hold for all times in J under the original consumer predicate; all consumed source/time dependencies remain bound.",
+      "rules": [
+        "Candle/session evaluation can be available only when the actual original due/grace/deadline and complete schedule predicates are uniform over J; otherwise unavailable.",
+        "Compare original predicates at exact discontinuities. Endpoint-only checking is insufficient for an arbitrary nonmonotone predicate; derive complete boundary partition from the bounded original fields.",
+        "Retain the original millisecond floor/ceiling conventions and [start,end) session semantics. No grace, freshness, cutoff, cap or business threshold is widened to fit uncertainty.",
+        "Selected-branch-only dependence is insufficient if the consumer reads sample counts/membership: retain SELECTED_BRANCH_AND_USABLE_SET in native quality.",
+        "A stable NO_TRADE source or a non-BarClock-valid integer remains unusable where the original consumer requires otherwise."
+      ],
+      "status": "CONDITIONAL_ON_C1_AND_ORIGINAL_CONSUMER_BINDING"
+    },
+    {
+      "id": "C3_SCALAR_EMBEDDING_AND_CHRONOLOGY",
+      "target": "A scalar as_of/now passed to the unchanged risk engine must preserve the intended original judgment event and all temporal predicates, rather than merely lying somewhere inside an interval.",
+      "literal_point_contract": "If as_of_utc_ns is required literally to be the UTC of E, a non-singleton J does not justify selecting any scalar. Exact-point evidence (or a separately reviewed interpretation of a scalar compiler reference) is required; otherwise no SymbolQuality.of(...,as_of=...) is emitted for this purpose.",
+      "forbidden_shortcuts": [
+        "Set as_of to U+offset, lower endpoint, upper endpoint, midpoint, current publication time or a later read and call it E.",
+        "Use fresh(T,T) to make a delayed quality pass look newly judged.",
+        "Convert uncertainty into a larger freshness limit, clamp a negative time, normalize units early, or preserve only a successful representative scalar outcome."
+      ],
+      "alternative_requires_explicit_review": "A compiler-reference interpretation could keep a genuine original scalar reference plus a privately bound proof that every consumed predicate is invariant over the actual event enclosures. This changes how scalar projection is justified and must be explicitly reviewed against the existing as_of means when-judged contract before any DTO emission. It is not adopted here.",
+      "status": "UNPROVEN_AND_NOT_IMPLIED_BY_C1_OR_C2"
+    }
+  ],
+  "existing_model_vs_missing_premise": {
+    "original_assumption": "clock.py documents drift_bound_ppm as assumed worst relative drift of host wall and monotonic clocks, calibrated by evidence, and WALL_CLOCK_ALLOWANCE_NS as reading noise. The source invalidates samples on noticed sleep/resume/step. These existing values may be premises of a conditional theorem; this report adds no constant or authority.",
+    "what_must_not_be_promoted": "A predicate comparing one supplied U against sample anchors at M0/M1 is not an attestation that the host clock had no unobserved post-U step or suspension, nor an independent measurement of host UTC at E. An unchanged observed generation proves no recorded invalidation, not physical absence of every unobserved discontinuity.",
+    "required_review_choice": "State precisely whether the intended guarantee is conditional on the existing continuous-drift clock model between the reads, and how the actual original invalidation/clock lineage makes that model applicable. If an unconditional physical guarantee is demanded, the current fields do not supply it. No new clock source, OS setting or endpoint call is proposed to hide this gap.",
+    "no_allowance_relabel": "The20ms step-detection/reading-noise allowance is not automatically an additional exchange-time uncertainty band or a business grace period. Reuse needs an explicit derivation from its original meaning, including whether one or two measurement-noise terms are needed; do not silently add it.",
+    "no_unlicensed_rate": "Even a continuous model must derive all allowed drift branches; policy permits drift>=Q. Do not assume a positive UTC slope, a one-to-one mono mapping, or use floor division as an outward upper bound without proof."
+  },
+  "freshness_contract_example_not_a_scalar_conversion": {
+    "given": "A proved judgment interval J=[jl,ju], proved consumer-now interval C=[cl,cu] on the same axis, and original nonnegative maximum age A.",
+    "universal_original_freshness": "For every c in C and j in J, 0 <= c-j <= A.",
+    "equivalent_for_independent_closed_intervals": "cl >= ju and cu-jl <= A. Integer comparisons retain the exact original inclusive bounds.",
+    "correlation": "If the events share original clock/sample dependencies, a tighter joint relation may be proved instead of the independent rectangle; its source correlation must be explicit and retained. Do not assume independence for convenience or discard a known dependency.",
+    "limit": "This inequality is a soundness obligation for the temporal compiler, not permission to put jl or ju in the scalar as_of field. It neither authenticates a source nor resolves the missing event enclosure.",
+    "future_chronology": "Final native source/root identity and same-clock event order must still hold at publication. Fresh scalar arithmetic alone cannot validate an old, replaced, future or wrong-instrument native publication."
+  },
+  "minimal_contract_payload_conceptual_not_a_new_DTO": [
+    "Event identity E=M1 and actual original read tuple, with reference convention explicitly stated.",
+    "Held original snapshot/clock/producer lineage and exact consumed dependency; current source capability is original owner wiring, never a caller-provided proof flag.",
+    "Closed integer event bounds and an identifiable proved derivation/model premise, or fixed unavailable; no fake bound fields if the proof is absent.",
+    "Finite list of actual consumed temporal clauses plus original references, units, bounds, continuity partitions and freshness/chronology dependency sufficient for universal verification.",
+    "Explicit scalar projection law and original scalar reference only after C3 is adopted; lack of this law keeps current scalar consumers unavailable."
+  ],
+  "smallest_owner_and_test_scope_after_contract_only": {
+    "source_now": "No code authorized or written. Existing check_clock_plan and its tests remain exact, especially the test that allows earlier-reference arithmetic and non-BarClock-valid projections.",
+    "first_possible_candidate": "A separate pure chronology/event-enclosure compiler in the existing L0 clock_plan owner only after C1 premises and C3 projection law are reviewed. Retain the existing check result and semantics. No quality publication/collector wiring merely to host an unproved annotation.",
+    "then_only_if_nonvacuous": "An explicit structural temporal variant at quality_publication plus native producer/consumer copy bindings only after a genuine original nonempty UTC-dependent positive can be supported. Preserve current NativeQualityTime observation meaning and legacy judgment_utc_ns=None exactly.",
+    "future_proof_matrix_not_executed": [
+      "The already closed countermodel must be included or correctly refused; no relabeling T/u1.",
+      "All positions of U, zero width, long preemption, signed rounding, drift=0/Q/>Q, sample selection including interior competitor, usable membership, health and invalidation branches.",
+      "Candle boundaries, exact grace/deadline edges and complete session [start,end) coverage, including an interior-only change.",
+      "Non-singleton event interval rejected at literal scalar contract; no lower/upper/midpoint/restamp route.",
+      "Universal fresh equations at both exact endpoints, future judgments, stale references, wrong clock/generation and common-source correlation.",
+      "Finite native authority, no postfreeze getter, full-root CAS/winner-history atomicity and post-CAS cleanup behavior remain unchanged outside an exact later scope."
+    ],
+    "evidence_rule": "No tests or checks were rerun for this report; a future implementation requires its own precise grant, changed-source statics, genuine runtime positives/adverse/causal controls and actual gate. None is credited here."
+  },
+  "selective_source_pins_and_ast_anchors": [
+    {
+      "path": "src/trader_domain/clock.py",
+      "sha256": "4991e63c6277ee19d5a5f71933912b364fe5d3057e9bfcdad61e5fda6ea5d7a0",
+      "matches_prior_selective_pin": true,
+      "anchors": [
+        {
+          "name": "ClockBracketRead",
+          "line": 77,
+          "end_line": 93,
+          "ast_sha256": "3958f4d9a29e84b98e354b239eb1209f4668ed5af281acea85fd47472dfec9fb"
+        },
+        {
+          "name": "SystemClock.read_bracket",
+          "line": 111,
+          "end_line": 122,
+          "ast_sha256": "76aecf2c9025531331e42da937a442bc38f8709d06e3984804dcca0b660efaa4"
+        },
+        {
+          "name": "ClockOffsetPolicy",
+          "line": 299,
+          "end_line": 325,
+          "ast_sha256": "04a72aa5504a0e035ec906c2c2d2400d668bb487ae0d6f457c5d83fa6928d8ae"
+        },
+        {
+          "name": "ClockOffsetSnapshot.project",
+          "line": 466,
+          "end_line": 483,
+          "ast_sha256": "6f565e9cf0d5229c94bcf170dc97632e3d364ed200168e1db39653e42e0b5dbc"
+        },
+        {
+          "name": "ClockOffsetSnapshot.project_bracket",
+          "line": 485,
+          "end_line": 494,
+          "ast_sha256": "ef9159aaa88d197efabe75cff2786c8c603a3829fd5f47237ec611eafb51e506"
+        },
+        {
+          "name": "_sample_cause",
+          "line": 664,
+          "end_line": 675,
+          "ast_sha256": "5b439601e53745374fac651bde31a09f4a1e0b89a7cde3ec8f2b3ac8bfde0a74"
+        },
+        {
+          "name": "_estimate_from",
+          "line": 699,
+          "end_line": 736,
+          "ast_sha256": "c5b583c84769346dcb8e4a43701eedffccb8834db7ce843286af6f68259757b4"
+        }
+      ]
+    },
+    {
+      "path": "src/trader_domain/clock_plan.py",
+      "sha256": "684ceb15f48f52726df701d2b6c8418c7a32ddbcc9e95ea59a786eb7a347659e",
+      "matches_prior_selective_pin": true,
+      "anchors": [
+        {
+          "name": "ClockDependency",
+          "line": 25,
+          "end_line": 29,
+          "ast_sha256": "0843ccbf06ff12a29e281e60a55a18027c5114d4bd85fdb955081cc619d066e9"
+        },
+        {
+          "name": "CompiledClockPlan",
+          "line": 72,
+          "end_line": 87,
+          "ast_sha256": "42eab3920c9722e03dc9c4a883c753e71719405538320a13dddd773c7ed9649d"
+        },
+        {
+          "name": "compile_clock_plan",
+          "line": 174,
+          "end_line": 255,
+          "ast_sha256": "728db2a0e71b8c57be6e0b4e537b67506bc8f3a867afa50c127764a0f045eb11"
+        },
+        {
+          "name": "check_clock_plan",
+          "line": 289,
+          "end_line": 327,
+          "ast_sha256": "04b2361e92d4707853b3265fa78ad6f5e801e7c4e923724ee4dbf89b8887af51"
+        }
+      ]
+    },
+    {
+      "path": "src/trader_domain/quality_publication.py",
+      "sha256": "388ac3fc474ba047cdeb9a13c8212d1922c0de72c4dd87bb145722b2435a9ff7",
+      "matches_prior_selective_pin": true,
+      "anchors": [
+        {
+          "name": "NativeQualityTime",
+          "line": 542,
+          "end_line": 580,
+          "ast_sha256": "31561a630e4b46026c027bb0fad804976d053cb95239ccef57c5d8d54aa768c2"
+        }
+      ]
+    },
+    {
+      "path": "src/trader_domain/risk_inputs.py",
+      "sha256": "0b5e2830522bff71186a935764773d39ad2736218f3c3e885d69a40066284bcb",
+      "matches_prior_selective_pin": true,
+      "anchors": [
+        {
+          "name": "SymbolQuality",
+          "line": 1195,
+          "end_line": 1235,
+          "ast_sha256": "51321a68ab9d1e46ccd9de95676f5a1624f28238a06f687ae265200cd7339db3"
+        },
+        {
+          "name": "SymbolQuality.of",
+          "line": 1216,
+          "end_line": 1230,
+          "ast_sha256": "a2669eb295cac5d87a656f4d910493feb7c39ca9b6a6ce48723b5880612d37f1"
+        },
+        {
+          "name": "GlobalQuality.of",
+          "line": 1246,
+          "end_line": 1248,
+          "ast_sha256": "b6bb37f68b1977a40c6ef5ff711e951f59a89f13ec758573207e83bb17b98b4f"
+        }
+      ]
+    },
+    {
+      "path": "src/trader_domain/risk_evaluate.py",
+      "sha256": "8e8976c6832059879ac988cd1ca61a615741660320759edc036c77a12d216a52",
+      "matches_prior_selective_pin": true,
+      "anchors": [
+        {
+          "name": "_GateRun.fresh",
+          "line": 955,
+          "end_line": 958,
+          "ast_sha256": "4a401bc485afc5bdd11702108199253d658a3e8148b8cac228c63d4ed3e4141e"
+        }
+      ]
+    },
+    {
+      "path": "tests/unit/clock/test_clock_plan.py",
+      "sha256": "6c929d0312be26d641dee9264b417e59622bab1e8ddab231e33d25d379ef3e49",
+      "matches_prior_selective_pin": null,
+      "anchors": [
+        {
+          "name": "test_no_new_final_vs_reference_chronology_or_barclock_domain_is_invented",
+          "line": 340,
+          "end_line": 345,
+          "ast_sha256": "c4042bbd70cb8490c9e3fbd6509aab12f5f90c6cd0aab523a069cbf7ccb423eb"
+        }
+      ]
+    }
+  ],
+  "no_current_epoch_claim": "Selective current reads only; actual architecture/funding15 adoption and focused/whole gates are separate root-owned epochs. No fulltree/SAME2/HEAD/clean or whole acceptance assertion.",
+  "actions": {
+    "cache_report_only": true,
+    "product_imports": false,
+    "tests_or_static_tools": false,
+    "network": false,
+    "actual_source_docs_memory_git_sync_router": false
+  },
+  "next": "Root review C1 model/continuity premise and C3 scalar interpretation before any candidate scope. Native UTC-dependent quality stays unavailable in the current product."
+}

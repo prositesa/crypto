@@ -1,0 +1,30 @@
+{
+  "suite": "native",
+  "label": "R11-DOWNWARD-NATIVE-FOCUSED",
+  "command": [
+    "C:/Python314/python.exe",
+    "-I",
+    "scripts/linux_gate.py",
+    "pytest",
+    "--label",
+    "R11-DOWNWARD-NATIVE-FOCUSED",
+    "--leg",
+    "B",
+    "--",
+    "--tb=line",
+    "-vv",
+    "tests/unit/ctl/test_native_quality_producer.py",
+    "tests/unit/marketdata/test_native_quality_inputs.py",
+    "tests/unit/ctl/test_native_quality_operation_binding.py",
+    "tests/unit/marketdata/test_static_rules.py",
+    "tests/architecture/test_import_contracts.py::test_the_real_tree_keeps_every_contract",
+    "tests/architecture/test_tripwires.py::test_no_import_time_side_effect_and_no_mutable_global_in_src",
+    "tests/architecture/test_tripwires.py::test_step_1b_scope_law_holds_in_src"
+  ],
+  "exit": 0,
+  "seconds": 54.76,
+  "freeze_sha256": "ecee7d05ce6079970964ff168b4e1aa54fc8344887eff4955a63dec210ecfcbb",
+  "shared_architecture_scope_HYG_once_in_native_suite_covers_all980": true,
+  "raw_completed_requires_root_and_peer_audits": true,
+  "component_or_whole_acceptance": false
+}

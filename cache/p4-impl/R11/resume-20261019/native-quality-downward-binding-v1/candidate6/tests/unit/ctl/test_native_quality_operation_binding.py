@@ -2,6 +2,7 @@
 
 import ast
 import inspect
+from collections.abc import Callable
 from typing import cast
 
 import pytest
@@ -188,8 +189,14 @@ def test_original_registered_positive_reads_metadata_only_outside_cas(
 ) -> None:
     world = prior._world(history=False)
     publication = world.repository._publication
-    original_publisher = publisher_module._READ_NATIVE_QUALITY_OPERATIONS
-    original_controller = controller._READ_NATIVE_QUALITY_OPERATIONS
+    original_publisher = cast(
+        "Callable[[], _NativeQualityOperations]",
+        vars(publisher_module)["_READ_NATIVE_QUALITY_OPERATIONS"],
+    )
+    original_controller = cast(
+        "Callable[[], _NativeQualityOperations]",
+        vars(controller)["_READ_NATIVE_QUALITY_OPERATIONS"],
+    )
     seen: list[str] = []
 
     def read_publisher() -> _NativeQualityOperations:

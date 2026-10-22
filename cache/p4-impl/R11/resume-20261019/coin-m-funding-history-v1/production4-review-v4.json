@@ -1,0 +1,16 @@
+{
+  "status": "FROZEN_PRODUCTION4_SOURCE_REVIEW_ONLY_FUNCTIONAL_RUNTIME_FORBIDDEN",
+  "source": ".cache\\p4-impl\\R11\\resume-20261019\\coin-m-funding-history-v1\\candidates-v4",
+  "pins": {
+    "src/trader_domain/funding_history.py": "44fc38aa3cae333aa7662d15b52f1e88d01b277aa1dfc979c54e1d44bc1b045c",
+    "src/trader/adapters/binance/market_endpoints.py": "e612b9164a8121b0c7023ed0f2002371c7dddeb9a72d36664a8778c76e4c582c",
+    "src/trader/adapters/binance/parse_market_rest.py": "0561c549535f73b1ce2ccd83f439fdeb68f0f404c7074f4e9737e53279a01bb2",
+    "src/trader/adapters/binance/market_client.py": "04a858eda3a8d911e10483cb6cb0a695cbbd99e9c535333f31d3684de339fb66"
+  },
+  "whole_class_and_modules_inverse_ast_proof": ".cache\\p4-impl\\R11\\resume-20261019\\coin-m-funding-history-v1\\ast-v4\\proof.json",
+  "ruff_production4_no_findings": true,
+  "strict_production4_no_findings_in_nine_target_check": true,
+  "strict9_overall": "RED three test-only typing findings; frozen production4 not changed for repair",
+  "test_oracles_still_finishing": true,
+  "semantic_limit": "history known projection only; no B2/FundingSample/clock authority change"
+}

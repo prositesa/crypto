@@ -411,13 +411,14 @@ class VerdictPublisher:
 
     def _produce_native_quality(self, bridge: object) -> NativeQualityPassPublication | None:
         kind, run, validate, _lease = _READ_NATIVE_QUALITY_OPERATIONS()
+        run_native: Callable[[object, object], NativeQualityPassPublication | None] = run
         if (
             type(bridge) is not kind
             or vars(kind).get("_run_native_quality") is not run
             or vars(kind).get("_validate_native_quality_update") is not validate
         ):
             raise NativeQualityUnavailableError("original native bridge required")
-        return run(bridge, self)
+        return run_native(bridge, self)
 
     def run_pass(self) -> PassResult:
         """Evaluate every symbol and the feed, store the verdicts, return what changed."""

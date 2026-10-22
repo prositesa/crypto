@@ -1,0 +1,57 @@
+{
+  "status": "UNFIXED_SOURCE6_CAUSAL_LATE_DONOR_TEST2_PENDING",
+  "root_scope_sha256": "5a4bdbf287c63e64591d901d2541ef0621be9df87b381946c5a089725514d2a9",
+  "quality_baseline": "2c60f302057233557032ed53651d1e42e0efdd94",
+  "current_actual_guard_epoch_only": "18c7e3b60287e5a860ba3b1106cfed17d0148b39",
+  "freeze_sha256": "25bbc688ba62974c04cce9b0d710efbf676bab96e9b377c62e0c9beb9a41a6a6",
+  "paths": {
+    "src/trader/admin/ctl/market_source.py": {
+      "candidate": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R11\\resume-20261019\\native-quality-producer-v1\\candidates-v8-unfixed\\src\\trader\\admin\\ctl\\market_source.py",
+      "candidate_sha256": "91e96ee80a7a1a7f0d65d14d1b3f6a675cc795affdc7b5a40acd7fc53661a5ca",
+      "actual_preimage_sha256": "b18469e87e836306a1a36aec369a7127a0b411eed597338294fe9e2b7b84516c"
+    },
+    "src/trader/marketdata/publisher.py": {
+      "candidate": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R11\\resume-20261019\\native-quality-producer-v1\\candidates-v8-unfixed\\src\\trader\\marketdata\\publisher.py",
+      "candidate_sha256": "b5a11ee88972b3f8d9d00a0ad896477784122e71362d180253a8ff22ec08ade7",
+      "actual_preimage_sha256": "11d86b896372e44f36ad6d19702cb5afad2252b9d4347a890797e40894733ec1"
+    },
+    "src/trader/risk/market_source.py": {
+      "candidate": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R11\\resume-20261019\\native-quality-producer-v1\\candidates-v8-unfixed\\src\\trader\\risk\\market_source.py",
+      "candidate_sha256": "bd90c69d8fbd1252538df36aa7d0a2a29f7ae0a15042ae88fbf464c96d905c13",
+      "actual_preimage_sha256": "ed9fce7754720fb0992b5014c7bb9a4eba16e72ec4392202d3b99e1a8090fe3a"
+    },
+    "src/trader_domain/market_source.py": {
+      "candidate": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R11\\resume-20261019\\native-quality-producer-v1\\candidates-v8-unfixed\\src\\trader_domain\\market_source.py",
+      "candidate_sha256": "47acfeeba1941e952772536406be13417e33e57f2d73fb747eabfe566668ea2c",
+      "actual_preimage_sha256": "877df310602574f7644753b92c93a0ecd8d59974e72ae169107d46c9a9d06f9a"
+    },
+    "src/trader_domain/quality_publication.py": {
+      "candidate": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R11\\resume-20261019\\native-quality-producer-v1\\candidates-v8-unfixed\\src\\trader_domain\\quality_publication.py",
+      "candidate_sha256": "388ac3fc474ba047cdeb9a13c8212d1922c0de72c4dd87bb145722b2435a9ff7",
+      "actual_preimage_sha256": "1626e31e71c9b94e3b6a816c6db2a580d1ab48b9b90a92f06d649f1819beca66"
+    },
+    "tests/unit/ctl/test_native_quality_producer.py": {
+      "candidate": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R11\\resume-20261019\\native-quality-producer-v1\\candidates-v8-unfixed\\tests\\unit\\ctl\\test_native_quality_producer.py",
+      "candidate_sha256": "4e1f94a3ec961b85d3bf830833d43a1a3c82e34f5d6b92ee61691e4d6c141c6f",
+      "actual_preimage_sha256": null
+    },
+    "tests/unit/marketdata/test_native_quality_inputs.py": {
+      "candidate": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R11\\resume-20261019\\native-quality-producer-v1\\candidates-v8-unfixed\\tests\\unit\\marketdata\\test_native_quality_inputs.py",
+      "candidate_sha256": "4f8d6c78fa84355d166ca951f0a3fded3a90a58fcd8e9224459bbbf479c53c7f",
+      "actual_preimage_sha256": null
+    }
+  },
+  "ast_proof_sha256": "6fb7aac96469f481c65a535c6ef2844c1b8e48bde99175ac22c85568635346c7",
+  "ruff_receipt_sha256": "ea6b0f845c7750f6aade1cb2accb8375984b195f2f2763abcbf0ceeedca7c10d",
+  "mypy_receipt_sha256": "f78ee2a7f1124a87c45a0ba8e2671e636c8d52f34a7383034bf8468b26311ab5",
+  "expected_new_cases": 49,
+  "probe2_runtime_belongs_to_v3_only": true,
+  "v5_matrix45_remains_RED44_and_1": true,
+  "notes": [
+    "No actual source/docs/memory/router/Git edits.",
+    "The sole restored old docstring was corrupted by Windows default decoding in earlier cache builders. v5 restores exact baseline literal bytes/AST.",
+    "Pure scratch reuses legacy math helpers; only the actual bridge/publisher/operations publish.",
+    "No session route, model/ENTRY authority, native runtime completion, or arbitrary private Python graph/closure rewrite isolation."
+  ],
+  "causal_only_selected_cases": 2
+}

@@ -1,0 +1,78 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+QUALITY-OVERLAY-ORIGIN {"exit": 0, "stdout": "{\"trader.risk.market_source\": \"/work/src/trader/risk/market_source.py\", \"trader.admin.ctl.market_source\": \"/work/src/trader/admin/ctl/market_source.py\", \"trader_domain.quality_publication\": \"/work/src/trader_domain/quality_publication.py\"}\n", "stderr": ""}
+QUALITY-PYTEST-COMMAND ["/opt/venv/bin/python", "-m", "pytest", "-p", "scripts.linux_gate", "--linux-gate-report", "/scratch/report-quality-late-causal2.json", "--basetemp=/scratch/basetemp", "-o", "verbosity_assertions=2", "-o", "faulthandler_timeout=30", "-vv", "-s", "--tb=line", "tests/unit/ctl/test_native_quality_producer.py::test_late_operation_replacement_never_dispatches_donor_or_publishes"]
+============================= test session starts ==============================
+platform linux -- Python 3.14.8, pytest-9.1.1, pluggy-1.6.0 -- /opt/venv/bin/python
+cachedir: .pytest_cache
+hypothesis profile 'dev' -> deadline=None, suppress_health_check=(HealthCheck.too_slow,)
+rootdir: /work
+configfile: pyproject.toml
+plugins: cov-7.1.0, hypothesis-6.168.5, anyio-4.15.1
+collecting ... collected 2 items
+
+tests/unit/ctl/test_native_quality_producer.py::test_late_operation_replacement_never_dispatches_donor_or_publishes[class-current-descriptor] FAILED
+tests/unit/ctl/test_native_quality_producer.py::test_late_operation_replacement_never_dispatches_donor_or_publishes[instance-valid-callable] FAILED
+
+=================================== FAILURES ===================================
+E   AssertionError: late operation donor dispatched: [{'under_publication_lock': False}, {'under_publication_lock': True}]
+    assert [{'under_publication_lock': False}, {'under_publication_lock': True}] == []
+      
+      Left contains 2 more items, first extra item: {'under_publication_lock': False}
+      
+      Full diff:
+      - []
+      + [
+      +     {
+      +         'under_publication_lock': False,
+      +     },
+      +     {
+      +         'under_publication_lock': True,
+      +     },
+      + ]
+/work/tests/unit/ctl/test_native_quality_producer.py:672: AssertionError: late operation donor dispatched: [{'under_publication_lock': False}, {'under_publication_lock': True}]
+E   AssertionError: late operation donor dispatched: [{'under_publication_lock': True}]
+    assert [{'under_publication_lock': True}] == []
+      
+      Left contains one more item: {'under_publication_lock': True}
+      
+      Full diff:
+      - []
+      + [
+      +     {
+      +         'under_publication_lock': True,
+      +     },
+      + ]
+/work/tests/unit/ctl/test_native_quality_producer.py:672: AssertionError: late operation donor dispatched: [{'under_publication_lock': True}]
+=========================== short test summary info ============================
+FAILED tests/unit/ctl/test_native_quality_producer.py::test_late_operation_replacement_never_dispatches_donor_or_publishes[class-current-descriptor] - AssertionError: late operation donor dispatched: [{'under_publication_lock': False}, {'under_publication_lock': True}]
+assert [{'under_publication_lock': False}, {'under_publication_lock': True}] == []
+  
+  Left contains 2 more items, first extra item: {'under_publication_lock': False}
+  
+  Full diff:
+  - []
+  + [
+  +     {
+  +         'under_publication_lock': False,
+  +     },
+  +     {
+  +         'under_publication_lock': True,
+  +     },
+  + ]
+FAILED tests/unit/ctl/test_native_quality_producer.py::test_late_operation_replacement_never_dispatches_donor_or_publishes[instance-valid-callable] - AssertionError: late operation donor dispatched: [{'under_publication_lock': True}]
+assert [{'under_publication_lock': True}] == []
+  
+  Left contains one more item: {'under_publication_lock': True}
+  
+  Full diff:
+  - []
+  + [
+  +     {
+  +         'under_publication_lock': True,
+  +     },
+  + ]
+============================== 2 failed in 1.83s ===============================
+QUALITY-LATE-CAUSAL2-RESULT {"receipt": {"schema": "native-quality-producer-cache-normal-linux-late-causal2-v8", "freeze_sha256": "25bbc688ba62974c04cce9b0d710efbf676bab96e9b377c62e0c9beb9a41a6a6", "bundle_sha256": "e892d4222326ed34a2efa0c4c5a4a92e346aedfce8966b0472ba75c8c4d6a8a5", "expected_cases": 2, "source_stable": {"work_overlay971_exact_after": true, "readonly_source969_exact_after": true, "hash_only_ignored_extra_stable": true, "candidate7_exact_after": true}, "normal_package_origins": {"trader.risk.market_source": "/work/src/trader/risk/market_source.py", "trader.admin.ctl.market_source": "/work/src/trader/admin/ctl/market_source.py", "trader_domain.quality_publication": "/work/src/trader_domain/quality_publication.py"}, "pytest_command": ["/opt/venv/bin/python", "-m", "pytest", "-p", "scripts.linux_gate", "--linux-gate-report", "/scratch/report-quality-late-causal2.json", "--basetemp=/scratch/basetemp", "-o", "verbosity_assertions=2", "-o", "faulthandler_timeout=30", "-vv", "-s", "--tb=line", "tests/unit/ctl/test_native_quality_producer.py::test_late_operation_replacement_never_dispatches_donor_or_publishes"], "pytest_exit": 1, "pytest_report": {"exit_status": 1, "outcomes": {"failed": 2}, "deselected": 0, "failures": [{"id": "tests/unit/ctl/test_native_quality_producer.py::test_late_operation_replacement_never_dispatches_donor_or_publishes[class-current-descriptor]", "kind": "failed", "fingerprint": "89b0b9379ad476ea71e08e5dd65bd398c47db49b4fa88ea13bfb13c765f23b00", "lines": ["E   AssertionError: late operation donor dispatched: [{'under_publication_lock': False}, {'under_publication_lock': True}]"]}, {"id": "tests/unit/ctl/test_native_quality_producer.py::test_late_operation_replacement_never_dispatches_donor_or_publishes[instance-valid-callable]", "kind": "failed", "fingerprint": "6e6ec9a9730d9602cf7a6693af62ccc4d72df8ecfad67f098ffebad7f33e09d4", "lines": ["E   AssertionError: late operation donor dispatched: [{'under_publication_lock': True}]"]}], "skips": {}}, "actual_source_edits_or_adoption_or_gate_acceptance": false, "tb_line_rationale": "Preserve prior configured-binding repr OOM failures; unchanged4GiB cap. Do not use huge object repr for a first source-control diagnostic."}, "sha256": "83e457748f30a495500178695a83c0ae4ce4d1a755c12f494efd5e13aa165192"}
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-22T01:16:41.814342+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 122228, "steps": {"snapshot": {"exit": 0, "seconds": 6.2, "tail": "{\"files\": 970, \"directories\": 114, \"skipped\": 0}", "files": 970, "directories": 114, "skipped": 0}, "install": {"exit": 0, "seconds": 2.2, "tail": ""}, "run": {"exit": 1, "seconds": 11.8, "tail": ""}}}

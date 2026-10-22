@@ -14,7 +14,8 @@ def read(name):
 
 
 def put(name, text):
-    path = HERE / "candidates-v1" / name
+    path = HERE / "candidates-v2" / name
+    path.parent.mkdir(parents=True, exist_ok=True)
     path.write_bytes(text.encode())
 
 
@@ -57,7 +58,7 @@ text = read(name)
 text = once(text, "from trader_domain.quality_publication import (", "from trader_domain.quality_publication import (") if "from trader_domain.quality_publication import (" in text else text
 marker = "from trader_domain.quality_publication import "
 line = next(row for row in text.splitlines() if row.startswith(marker))
-text = once(text, line, line + "\nfrom trader_domain.quality_publication import NativeQualityPassPublication, _NativeQualityHistory")
+text = once(text, line, line + "\n    NativeQualityPassPublication, _NativeQualityHistory,")
 before = "@dataclass(frozen=True, slots=True)\nclass _InvalidationUpdate:"
 add = '''@dataclass(frozen=True, slots=True)
 class _NativeQualityUpdate:
@@ -136,4 +137,4 @@ extra = extra.replace("hub._sync.link_of(symbol)", "hub._books.link_of(symbol)")
 text = once(text, "    def close_control(self, kind: MarketControlKind, *, symbols: tuple[str, ...]) -> None:", extra + "\n    def close_control(self, kind: MarketControlKind, *, symbols: tuple[str, ...]) -> None:")
 text += (HERE / "bridge_helpers.txt").read_text()
 put(name, text)
-print(json.dumps({name: hashlib.sha256((HERE / 'candidates-v1' / name).read_bytes()).hexdigest() for name in pins}, indent=2))
+print(json.dumps({name: hashlib.sha256((HERE / 'candidates-v2' / name).read_bytes()).hexdigest() for name in pins}, indent=2))

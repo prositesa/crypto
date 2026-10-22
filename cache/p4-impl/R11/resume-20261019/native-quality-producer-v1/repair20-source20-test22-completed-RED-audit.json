@@ -1,0 +1,130 @@
+{
+  "status": "COMPLETED_RED10PASS10FAIL_NOT_UNION_ACCEPTANCE",
+  "host_sha256": "c6fdb17239a89ebb4e3712e1f5a8f591121b163fb3d1aeca6ae511efb7c3a4da",
+  "host_start_sha256": "d386041544487d108bd7d3d652caad7d439229d3af4447e43573cbf2d9a50851",
+  "inner_canonical_sha256": "06cc38c66f807589268b72b329396b9786d3c6f25420cc58089ca2422e1679df",
+  "raw_sha256": "c29368807c7bab74859df144649000fad221b8121aaa5fb889f08a0b9c03a0e1",
+  "summary_sha256": "1a4d0858683b0185962e18d3c82e77a0d37b06e1a492d5b5e2bd797902d4c39e",
+  "bundle_sha256": "a9c04e7071015402aded64a5cac0aaaf46d7fc876453b457d91294078746af48",
+  "freeze_sha256": "eb5ef382bbba60dbc639538bab30dbd0101e72e416a7c0c75fc66764e57b1dd6",
+  "unique_pass10_ids": [
+    "tests/unit/ctl/test_native_quality_producer.py::test_late_original_metadata_change_is_refused_by_the_initial_cas_predicate[slot-map]",
+    "tests/unit/ctl/test_native_quality_producer.py::test_late_original_metadata_change_is_refused_by_the_initial_cas_predicate[revision]",
+    "tests/unit/ctl/test_native_quality_producer.py::test_late_original_metadata_change_is_refused_by_the_initial_cas_predicate[key]",
+    "tests/unit/ctl/test_native_quality_producer.py::test_late_original_metadata_change_is_refused_by_the_initial_cas_predicate[family]",
+    "tests/unit/ctl/test_native_quality_producer.py::test_late_original_metadata_change_is_refused_by_the_initial_cas_predicate[callsite]",
+    "tests/unit/ctl/test_native_quality_producer.py::test_late_original_metadata_change_is_refused_by_the_initial_cas_predicate[invocation-descriptor]",
+    "tests/unit/ctl/test_native_quality_producer.py::test_late_original_metadata_change_is_refused_by_the_initial_cas_predicate[slot-descriptor]",
+    "tests/unit/ctl/test_native_quality_producer.py::test_late_original_metadata_change_is_refused_by_the_initial_cas_predicate[controller-descriptor]",
+    "tests/unit/ctl/test_native_quality_producer.py::test_late_original_metadata_change_is_refused_by_the_initial_cas_predicate[repository-descriptor]",
+    "tests/unit/ctl/test_native_quality_producer.py::test_late_original_metadata_change_is_refused_by_the_initial_cas_predicate[source-controller]"
+  ],
+  "unique_fail10_ids": [
+    "tests/unit/ctl/test_native_quality_producer.py::test_late_original_metadata_change_is_refused_by_the_initial_cas_predicate[expected-root]",
+    "tests/unit/ctl/test_native_quality_producer.py::test_late_original_metadata_change_is_refused_by_the_initial_cas_predicate[completion-updates]",
+    "tests/unit/ctl/test_native_quality_producer.py::test_late_original_metadata_change_is_refused_by_the_initial_cas_predicate[operations-storage]",
+    "tests/unit/ctl/test_native_quality_producer.py::test_late_original_metadata_change_is_refused_by_the_initial_cas_predicate[controller-storage]",
+    "tests/unit/ctl/test_native_quality_producer.py::test_late_original_metadata_change_is_refused_by_the_initial_cas_predicate[controller-registry]",
+    "tests/unit/ctl/test_native_quality_producer.py::test_late_original_metadata_change_is_refused_by_the_initial_cas_predicate[repository-storage]",
+    "tests/unit/ctl/test_native_quality_producer.py::test_late_original_metadata_change_is_refused_by_the_initial_cas_predicate[completion-descriptor]",
+    "tests/unit/ctl/test_native_quality_producer.py::test_late_original_metadata_change_is_refused_by_the_initial_cas_predicate[source-storage]",
+    "tests/unit/ctl/test_native_quality_producer.py::test_late_original_metadata_change_is_refused_by_the_initial_cas_predicate[source-hub]",
+    "tests/unit/ctl/test_native_quality_producer.py::test_late_original_metadata_change_is_refused_by_the_initial_cas_predicate[source-bundle]"
+  ],
+  "failures": [
+    {
+      "id": "tests/unit/ctl/test_native_quality_producer.py::test_late_original_metadata_change_is_refused_by_the_initial_cas_predicate[expected-root]",
+      "kind": "failed",
+      "fingerprint": "562c58de89fce2e3aa9ba5194ee46a30bb506615e375874f84e7b4f00e5604ab",
+      "lines": [
+        "E   AssertionError: assert ['expected-root', 'expected-root'] == ['expected-root']"
+      ]
+    },
+    {
+      "id": "tests/unit/ctl/test_native_quality_producer.py::test_late_original_metadata_change_is_refused_by_the_initial_cas_predicate[completion-updates]",
+      "kind": "failed",
+      "fingerprint": "9252de99320628561bea8b63c31393f4bdc1d210c35ce24562ecc9ca90c1d85e",
+      "lines": [
+        "E   AssertionError: assert ['completion-updates', 'completion-updates'] == ['completion-updates']"
+      ]
+    },
+    {
+      "id": "tests/unit/ctl/test_native_quality_producer.py::test_late_original_metadata_change_is_refused_by_the_initial_cas_predicate[operations-storage]",
+      "kind": "failed",
+      "fingerprint": "53f0ab659232073faeef6d84528979b5235f6baf523854879cda4ff85d3b1bbc",
+      "lines": [
+        "E   AssertionError: assert ['operations-storage', 'operations-storage'] == ['operations-storage']"
+      ]
+    },
+    {
+      "id": "tests/unit/ctl/test_native_quality_producer.py::test_late_original_metadata_change_is_refused_by_the_initial_cas_predicate[controller-storage]",
+      "kind": "failed",
+      "fingerprint": "9283fce168dd4d9ce42b2234e4eb47f2e9e946cdb1ba9e7cb7b192c679df6f97",
+      "lines": [
+        "E   AssertionError: assert ['controller-storage', 'controller-storage'] == ['controller-storage']"
+      ]
+    },
+    {
+      "id": "tests/unit/ctl/test_native_quality_producer.py::test_late_original_metadata_change_is_refused_by_the_initial_cas_predicate[controller-registry]",
+      "kind": "failed",
+      "fingerprint": "e8efccd33f740955d18ad5acce95c0fea91798e05a3ec3372118e26df7e0d41b",
+      "lines": [
+        "E   AssertionError: assert ['controller-registry', 'controller-registry'] == ['controller-registry']"
+      ]
+    },
+    {
+      "id": "tests/unit/ctl/test_native_quality_producer.py::test_late_original_metadata_change_is_refused_by_the_initial_cas_predicate[repository-storage]",
+      "kind": "failed",
+      "fingerprint": "4280ae517a97587da9a5ee1f06c5cfa963230f8164b4962c5d41516964e57565",
+      "lines": [
+        "E   AssertionError: assert ['repository-storage', 'repository-storage'] == ['repository-storage']"
+      ]
+    },
+    {
+      "id": "tests/unit/ctl/test_native_quality_producer.py::test_late_original_metadata_change_is_refused_by_the_initial_cas_predicate[completion-descriptor]",
+      "kind": "failed",
+      "fingerprint": "6dd12aa7027666fab9517580154d95ecef3bc194fe796ae7f11657ec2738cd4c",
+      "lines": [
+        "E   Failed: late native metadata descriptor was dispatched"
+      ]
+    },
+    {
+      "id": "tests/unit/ctl/test_native_quality_producer.py::test_late_original_metadata_change_is_refused_by_the_initial_cas_predicate[source-storage]",
+      "kind": "failed",
+      "fingerprint": "d7d85df378cfa82de4c10d1595d41224ef22688b47bfe8c33c63293251564688",
+      "lines": [
+        "E   AssertionError: assert ['source-storage', 'source-storage'] == ['source-storage']"
+      ]
+    },
+    {
+      "id": "tests/unit/ctl/test_native_quality_producer.py::test_late_original_metadata_change_is_refused_by_the_initial_cas_predicate[source-hub]",
+      "kind": "failed",
+      "fingerprint": "9fbc1377fa4eabfe8db2717a2c7f56f47eec7df40aaa787b476eca172f697bda",
+      "lines": [
+        "E   trader_domain.quality_publication.NativeQualityUnavailableError: native owner shape differs"
+      ]
+    },
+    {
+      "id": "tests/unit/ctl/test_native_quality_producer.py::test_late_original_metadata_change_is_refused_by_the_initial_cas_predicate[source-bundle]",
+      "kind": "failed",
+      "fingerprint": "698ca7dc99dde42af57aa540043380bf3a8fdab36dc6b6990ae6b48c55c1e3d0",
+      "lines": [
+        "E   AssertionError: assert ['source-bundle', 'source-bundle'] == ['source-bundle']"
+      ]
+    }
+  ],
+  "collected": 20,
+  "passed": 10,
+  "failed": 10,
+  "errors": 0,
+  "skips": 0,
+  "deselected": 0,
+  "source_inferred_fixture_chronology": "_market_blocked compacts fences after claim but before original controller copies. pending-not-None alone arms before copies; later final compaction may inject twice. Eight mutated-list equality failures show two injections. The second monkeypatch.setattr may getattr an already donated class descriptor; source-hub donated early reaches the existing unavailability path. These diagnoses are inferred from exact code and raw lines, not a corrected-runtime claim.",
+  "local_pytest_monkeypatch_source_sha256_for_getattr_mechanism": "b5c405ed57dbd58adfb7f0fae44f84d62402993c50058e07f03387285c03df33",
+  "proposed_test_only_next_delta": "Wrap original controller _copy_native_history and arm only after its return; return originalcompact result when not armed or already mutated, before any slot/header read. Retain all assertions, exactly-one mutation, donor never-called and winner/history identities. Root/peer approval before rerun; no production change inferred necessary from this epoch.",
+  "all_actual969_same2_extra_inventory970_head_clean_and_source7_exact": true,
+  "no_union76_acceptance": true,
+  "no_affected4_started": true,
+  "no_product_import_or_rerun_by_auditor": true,
+  "helper_sha256": "16fc1790ffa7a0ec324c509aacbc6152e01fa9a7c59132acfce7df0d73d3fa0a"
+}

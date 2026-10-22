@@ -1,0 +1,66 @@
+{
+  "schema": "same-native-quality-repair20-independent-terminal-RED-peer-v2",
+  "reviewer": "/root/r11_feasibility",
+  "gate_verdict": "RED",
+  "acceptance_eligible": false,
+  "host_sha256": "c6fdb17239a89ebb4e3712e1f5a8f591121b163fb3d1aeca6ae511efb7c3a4da",
+  "freeze_sha256": "eb5ef382bbba60dbc639538bab30dbd0101e72e416a7c0c75fc66764e57b1dd6",
+  "root_release_sha256": "68ae818be6a6ba7b89020e4de46503fdbceadd5c786bcfd916ce34f1f8a3cea9",
+  "bundle_sha256": "a9c04e7071015402aded64a5cac0aaaf46d7fc876453b457d91294078746af48",
+  "inner_sha256": "06cc38c66f807589268b72b329396b9786d3c6f25420cc58089ca2422e1679df",
+  "raw_pins": {
+    "run.log": "c29368807c7bab74859df144649000fad221b8121aaa5fb889f08a0b9c03a0e1",
+    "summary.json": "1a4d0858683b0185962e18d3c82e77a0d37b06e1a492d5b5e2bd797902d4c39e"
+  },
+  "counts": {
+    "collected": 20,
+    "passed": 10,
+    "failed": 10,
+    "error": 0,
+    "skip": 0,
+    "deselected": 0
+  },
+  "passed_ids": [
+    "tests/unit/ctl/test_native_quality_producer.py::test_late_original_metadata_change_is_refused_by_the_initial_cas_predicate[callsite]",
+    "tests/unit/ctl/test_native_quality_producer.py::test_late_original_metadata_change_is_refused_by_the_initial_cas_predicate[controller-descriptor]",
+    "tests/unit/ctl/test_native_quality_producer.py::test_late_original_metadata_change_is_refused_by_the_initial_cas_predicate[family]",
+    "tests/unit/ctl/test_native_quality_producer.py::test_late_original_metadata_change_is_refused_by_the_initial_cas_predicate[invocation-descriptor]",
+    "tests/unit/ctl/test_native_quality_producer.py::test_late_original_metadata_change_is_refused_by_the_initial_cas_predicate[key]",
+    "tests/unit/ctl/test_native_quality_producer.py::test_late_original_metadata_change_is_refused_by_the_initial_cas_predicate[repository-descriptor]",
+    "tests/unit/ctl/test_native_quality_producer.py::test_late_original_metadata_change_is_refused_by_the_initial_cas_predicate[revision]",
+    "tests/unit/ctl/test_native_quality_producer.py::test_late_original_metadata_change_is_refused_by_the_initial_cas_predicate[slot-descriptor]",
+    "tests/unit/ctl/test_native_quality_producer.py::test_late_original_metadata_change_is_refused_by_the_initial_cas_predicate[slot-map]",
+    "tests/unit/ctl/test_native_quality_producer.py::test_late_original_metadata_change_is_refused_by_the_initial_cas_predicate[source-controller]"
+  ],
+  "failed_ids": [
+    "tests/unit/ctl/test_native_quality_producer.py::test_late_original_metadata_change_is_refused_by_the_initial_cas_predicate[completion-descriptor]",
+    "tests/unit/ctl/test_native_quality_producer.py::test_late_original_metadata_change_is_refused_by_the_initial_cas_predicate[completion-updates]",
+    "tests/unit/ctl/test_native_quality_producer.py::test_late_original_metadata_change_is_refused_by_the_initial_cas_predicate[controller-registry]",
+    "tests/unit/ctl/test_native_quality_producer.py::test_late_original_metadata_change_is_refused_by_the_initial_cas_predicate[controller-storage]",
+    "tests/unit/ctl/test_native_quality_producer.py::test_late_original_metadata_change_is_refused_by_the_initial_cas_predicate[expected-root]",
+    "tests/unit/ctl/test_native_quality_producer.py::test_late_original_metadata_change_is_refused_by_the_initial_cas_predicate[operations-storage]",
+    "tests/unit/ctl/test_native_quality_producer.py::test_late_original_metadata_change_is_refused_by_the_initial_cas_predicate[repository-storage]",
+    "tests/unit/ctl/test_native_quality_producer.py::test_late_original_metadata_change_is_refused_by_the_initial_cas_predicate[source-bundle]",
+    "tests/unit/ctl/test_native_quality_producer.py::test_late_original_metadata_change_is_refused_by_the_initial_cas_predicate[source-hub]",
+    "tests/unit/ctl/test_native_quality_producer.py::test_late_original_metadata_change_is_refused_by_the_initial_cas_predicate[source-storage]"
+  ],
+  "failure_fingerprints": {
+    "tests/unit/ctl/test_native_quality_producer.py::test_late_original_metadata_change_is_refused_by_the_initial_cas_predicate[expected-root]": "562c58de89fce2e3aa9ba5194ee46a30bb506615e375874f84e7b4f00e5604ab",
+    "tests/unit/ctl/test_native_quality_producer.py::test_late_original_metadata_change_is_refused_by_the_initial_cas_predicate[completion-updates]": "9252de99320628561bea8b63c31393f4bdc1d210c35ce24562ecc9ca90c1d85e",
+    "tests/unit/ctl/test_native_quality_producer.py::test_late_original_metadata_change_is_refused_by_the_initial_cas_predicate[operations-storage]": "53f0ab659232073faeef6d84528979b5235f6baf523854879cda4ff85d3b1bbc",
+    "tests/unit/ctl/test_native_quality_producer.py::test_late_original_metadata_change_is_refused_by_the_initial_cas_predicate[controller-storage]": "9283fce168dd4d9ce42b2234e4eb47f2e9e946cdb1ba9e7cb7b192c679df6f97",
+    "tests/unit/ctl/test_native_quality_producer.py::test_late_original_metadata_change_is_refused_by_the_initial_cas_predicate[controller-registry]": "e8efccd33f740955d18ad5acce95c0fea91798e05a3ec3372118e26df7e0d41b",
+    "tests/unit/ctl/test_native_quality_producer.py::test_late_original_metadata_change_is_refused_by_the_initial_cas_predicate[repository-storage]": "4280ae517a97587da9a5ee1f06c5cfa963230f8164b4962c5d41516964e57565",
+    "tests/unit/ctl/test_native_quality_producer.py::test_late_original_metadata_change_is_refused_by_the_initial_cas_predicate[completion-descriptor]": "6dd12aa7027666fab9517580154d95ecef3bc194fe796ae7f11657ec2738cd4c",
+    "tests/unit/ctl/test_native_quality_producer.py::test_late_original_metadata_change_is_refused_by_the_initial_cas_predicate[source-storage]": "d7d85df378cfa82de4c10d1595d41224ef22688b47bfe8c33c63293251564688",
+    "tests/unit/ctl/test_native_quality_producer.py::test_late_original_metadata_change_is_refused_by_the_initial_cas_predicate[source-hub]": "9fbc1377fa4eabfe8db2717a2c7f56f47eec7df40aaa787b476eca172f697bda",
+    "tests/unit/ctl/test_native_quality_producer.py::test_late_original_metadata_change_is_refused_by_the_initial_cas_predicate[source-bundle]": "698ca7dc99dde42af57aa540043380bf3a8fdab36dc6b6990ae6b48c55c1e3d0"
+  },
+  "source969_SAME2_inventory970_hashonly_head_status_candidate7_exact": true,
+  "runtime_scope": "Exact source20/test22 only; repair20 remains RED, with no20 or76 acceptance, actual adoption, or affected4 run. Prior REDs remain preserved.",
+  "diagnosis": "After claim, wildcard checking compacts fences before copiers, then final compaction repeats hook. Eight attacks are counted twice; completion-descriptor re-patching invokes test descriptor; source-hub is replaced before validation/copy and fails shape. Native late CAS oracle is not isolated by pending-only guard.",
+  "next": "Review test-only arm after original controller history copier returns, plus once-only attack guard. Preserve all assertions and production bytes. Rerun affected20 because phase changes all20; do not repeat unrelated56. Reconstruct disjoint76 only after terminal/audits.",
+  "audit_findings": [],
+  "auditor_sha256": "9aeeb86a2368d0eb7e0803e141f71b9f764313180fdee69eeb934af54fe4ae6a",
+  "no_product_import_test_rerun_or_actual_edits_by_peer": true
+}

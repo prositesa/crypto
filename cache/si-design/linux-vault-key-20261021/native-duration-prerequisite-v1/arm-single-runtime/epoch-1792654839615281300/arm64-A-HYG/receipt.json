@@ -1,0 +1,196 @@
+{
+  "status": "GREEN_SELECTED_COHORT_ONLY",
+  "architecture": "arm64",
+  "leg": "A",
+  "cohort": "HYG",
+  "command": [
+    "docker",
+    "run",
+    "--rm",
+    "--pull=never",
+    "--name",
+    "duration-arm-single-90fbc58635a6",
+    "--label",
+    "codex.task=duration-arm-single-cache47",
+    "--platform",
+    "linux/arm64",
+    "--network",
+    "none",
+    "--read-only",
+    "--user",
+    "1000:1000",
+    "--memory",
+    "512m",
+    "--cap-drop",
+    "ALL",
+    "--security-opt",
+    "no-new-privileges",
+    "--tmpfs",
+    "/tmp:rw,exec,mode=1777,size=536870912",
+    "--mount",
+    "type=bind,source=C:\\Users\\NSDAA\\CRYPTO\\.cache\\si-design\\linux-vault-key-20261021\\native-duration-prerequisite-v1\\runtime-source,target=/prototype,readonly",
+    "--mount",
+    "type=bind,source=C:\\Users\\NSDAA\\CRYPTO\\.cache\\si-design\\linux-vault-key-20261021\\native-duration-prerequisite-v1\\arm-single-runtime\\epoch-1792654839615281300\\control,target=/control,readonly",
+    "--workdir",
+    "/prototype",
+    "--env",
+    "HYPOTHESIS_PROFILE=gate",
+    "--env",
+    "LC_ALL=C",
+    "--env",
+    "PYTHONUTF8=0",
+    "--entrypoint",
+    "/opt/venv/bin/python",
+    "sha256:6be338f89ab4a3dff7328ad516db6cceb970f0dbf5c1e407f4ddb125bf79445e",
+    "-I",
+    "-B",
+    "-X",
+    "utf8=0",
+    "/control/run_inner.py",
+    "A",
+    "arm64",
+    "HYG"
+  ],
+  "image": "sha256:6be338f89ab4a3dff7328ad516db6cceb970f0dbf5c1e407f4ddb125bf79445e",
+  "exit": 0,
+  "timed_out": false,
+  "seconds": 188.656,
+  "proof": {
+    "HOME": "/home/tester",
+    "LANG": null,
+    "LC_ALL": "C",
+    "PROJECT_ROOT": "/tmp/source",
+    "PYTHONUTF8": "0",
+    "TZ": null,
+    "all_selected_passed_no_skips_errors": true,
+    "architecture": "arm64",
+    "cohort": "HYG",
+    "collected_unique_nodeids": [
+      "tests/architecture/test_tripwires.py::test_no_import_time_side_effect_and_no_mutable_global_in_src"
+    ],
+    "collection_errors": [],
+    "deselected": [],
+    "gid": 1000,
+    "hypothesis_database": null,
+    "hypothesis_derandomized": true,
+    "hypothesis_max_examples": 500,
+    "hypothesis_profile": "gate",
+    "item_markers": {
+      "tests/architecture/test_tripwires.py::test_no_import_time_side_effect_and_no_mutable_global_in_src": [
+        "architecture"
+      ]
+    },
+    "junit_raw_sha256": "f0a7afffdcd2f48f6e3e607a6b0ace8c65b9e598628d6985d8a27662fea9b7ea",
+    "leg": "A",
+    "locale": "C",
+    "machine": "aarch64",
+    "mountinfo_relevant": [
+      "568 336 0:84 / / ro,relatime - overlay overlay rw,lowerdir=/var/lib/desktop-containerd/daemon/io.containerd.snapshotter.v1.overlayfs/snapshots/5299/fs:/var/lib/desktop-containerd/daemon/io.containerd.snapshotter.v1.overlayfs/snapshots/1121/fs:/var/lib/desktop-containerd/daemon/io.containerd.snapshotter.v1.overlayfs/snapshots/1120/fs:/var/lib/desktop-containerd/daemon/io.containerd.snapshotter.v1.overlayfs/snapshots/1119/fs:/var/lib/desktop-containerd/daemon/io.containerd.snapshotter.v1.overlayfs/snapshots/1118/fs:/var/lib/desktop-containerd/daemon/io.containerd.snapshotter.v1.overlayfs/snapshots/1117/fs:/var/lib/desktop-containerd/daemon/io.containerd.snapshotter.v1.overlayfs/snapshots/4/fs:/var/lib/desktop-containerd/daemon/io.containerd.snapshotter.v1.overlayfs/snapshots/3/fs:/var/lib/desktop-containerd/daemon/io.containerd.snapshotter.v1.overlayfs/snapshots/2/fs:/var/lib/desktop-containerd/daemon/io.containerd.snapshotter.v1.overlayfs/snapshots/1/fs,upperdir=/var/lib/desktop-containerd/daemon/io.containerd.snapshotter.v1.overlayfs/snapshots/5300/fs,workdir=/var/lib/desktop-containerd/daemon/io.containerd.snapshotter.v1.overlayfs/snapshots/5300/work",
+      "577 568 0:67 /Users/NSDAA/CRYPTO/.cache/si-design/linux-vault-key-20261021/native-duration-prerequisite-v1/arm-single-runtime/epoch-1792654839615281300/control /control ro,noatime - 9p C:\\134 rw,aname=drvfs;path=C:\\;uid=0;gid=0;metadata;symlinkroot=/mnt/host/,cache=5,access=client,msize=65536,trans=fd,rfd=5,wfd=5",
+      "578 568 0:67 /Users/NSDAA/CRYPTO/.cache/si-design/linux-vault-key-20261021/native-duration-prerequisite-v1/runtime-source /prototype ro,noatime - 9p C:\\134 rw,aname=drvfs;path=C:\\;uid=0;gid=0;metadata;symlinkroot=/mnt/host/,cache=5,access=client,msize=65536,trans=fd,rfd=5,wfd=5",
+      "579 568 0:110 / /tmp rw,nosuid,nodev,relatime - tmpfs tmpfs rw,size=524288k"
+    ],
+    "network_interfaces": [
+      "lo"
+    ],
+    "observed_cases_by_module": {
+      "tests/architecture/test_tripwires.py": 1
+    },
+    "observed_families": [
+      "tests/architecture/test_tripwires.py::test_no_import_time_side_effect_and_no_mutable_global_in_src"
+    ],
+    "old37_clock_cases_executed": false,
+    "original_conftest_loaded_without_stub": true,
+    "original_conftest_sha256": "a7b7a5db4160da44cd671c712ba77508f0726dfc67760fc85f4c3f437a8ac55f",
+    "private_generated_paths": [
+      ".pytest_cache/.gitignore",
+      ".pytest_cache/CACHEDIR.TAG",
+      ".pytest_cache/README.md",
+      ".pytest_cache/v/cache/nodeids"
+    ],
+    "property_examples_claimed": false,
+    "pytest_argument_list_after_original_config": [
+      "-ra",
+      "--strict-markers",
+      "--strict-config",
+      "--import-mode=importlib",
+      "-m",
+      "not probes and not soak",
+      "--rootdir=/tmp/source",
+      "-c",
+      "/tmp/source/pyproject.toml",
+      "-vv",
+      "--tb=short",
+      "--junitxml=/tmp/report.xml",
+      "tests/architecture/test_tripwires.py::test_no_import_time_side_effect_and_no_mutable_global_in_src"
+    ],
+    "pytest_config": {
+      "configured_addopts": [
+        "-ra",
+        "--strict-markers",
+        "--strict-config",
+        "--import-mode=importlib",
+        "-m",
+        "not probes and not soak"
+      ],
+      "inipath": "/tmp/source/pyproject.toml",
+      "rootpath": "/tmp/source"
+    },
+    "pytest_exit": 0,
+    "python": "3.14.8 (main, Oct  6 2026, 02:02:59) [GCC 14.2.0]",
+    "reports": [
+      {
+        "longrepr": null,
+        "nodeid": "tests/architecture/test_tripwires.py::test_no_import_time_side_effect_and_no_mutable_global_in_src",
+        "outcome": "passed",
+        "when": "setup"
+      },
+      {
+        "longrepr": null,
+        "nodeid": "tests/architecture/test_tripwires.py::test_no_import_time_side_effect_and_no_mutable_global_in_src",
+        "outcome": "passed",
+        "when": "call"
+      },
+      {
+        "longrepr": null,
+        "nodeid": "tests/architecture/test_tripwires.py::test_no_import_time_side_effect_and_no_mutable_global_in_src",
+        "outcome": "passed",
+        "when": "teardown"
+      }
+    ],
+    "requested_pytest_command_before_pytest": [
+      "--rootdir=/tmp/source",
+      "-c",
+      "/tmp/source/pyproject.toml",
+      "-vv",
+      "--tb=short",
+      "--junitxml=/tmp/report.xml",
+      "tests/architecture/test_tripwires.py::test_no_import_time_side_effect_and_no_mutable_global_in_src"
+    ],
+    "security_status": {
+      "CapEff": "0000000000000000",
+      "NoNewPrivs": "1"
+    },
+    "source981_before_after_exact": true,
+    "uid": 1000,
+    "utf8_mode": 0
+  },
+  "metadata_errors": [],
+  "xml_nodeids": [
+    "tests/architecture/test_tripwires.py::test_no_import_time_side_effect_and_no_mutable_global_in_src"
+  ],
+  "owned_absence_confirmed": true,
+  "owned_cleanup_sha256": "7025ed00664b32009d7da77d37ceb85613553beab7aad9840454fc83e32b33fd",
+  "private_source981_before_after_exact": true,
+  "actual_guard_before_after_exact": true,
+  "actual_guard_sha256": "6bee2839669a4fe486d7de205c5e3f6cb095a8a839fa71f392fd0ab81138902b",
+  "private_source981_pins_sha256": "d24576138f7d85165e9d344aed57ab9717ae1b65d3eb9c60dcb47d0c7243a399",
+  "successful_unique_vv_nodeids": [
+    "tests/architecture/test_tripwires.py::test_no_import_time_side_effect_and_no_mutable_global_in_src"
+  ],
+  "stdout_sha256": "9ffc7fe9dfde56d69078a9855ec7240d19a596d80ebd0e7010b369e15ef6e039",
+  "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "old_AMD_or_ARM45_partial_credit_donated": false,
+  "old37_or_unrelated_suites_run": false,
+  "actual_source_or_memory_modified": false
+}

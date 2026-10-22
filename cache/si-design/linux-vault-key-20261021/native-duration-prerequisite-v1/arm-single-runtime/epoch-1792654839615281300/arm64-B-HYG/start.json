@@ -1,0 +1,73 @@
+{
+  "command": [
+    "docker",
+    "run",
+    "--rm",
+    "--pull=never",
+    "--name",
+    "duration-arm-single-fe57ea7c655d",
+    "--label",
+    "codex.task=duration-arm-single-cache47",
+    "--platform",
+    "linux/arm64",
+    "--network",
+    "none",
+    "--read-only",
+    "--user",
+    "1000:1000",
+    "--memory",
+    "512m",
+    "--cap-drop",
+    "ALL",
+    "--security-opt",
+    "no-new-privileges",
+    "--tmpfs",
+    "/tmp:rw,exec,mode=1777,size=536870912",
+    "--mount",
+    "type=bind,source=C:\\Users\\NSDAA\\CRYPTO\\.cache\\si-design\\linux-vault-key-20261021\\native-duration-prerequisite-v1\\runtime-source,target=/prototype,readonly",
+    "--mount",
+    "type=bind,source=C:\\Users\\NSDAA\\CRYPTO\\.cache\\si-design\\linux-vault-key-20261021\\native-duration-prerequisite-v1\\arm-single-runtime\\epoch-1792654839615281300\\control,target=/control,readonly",
+    "--workdir",
+    "/prototype",
+    "--env",
+    "HYPOTHESIS_PROFILE=gate",
+    "--env",
+    "LC_ALL=C.UTF-8",
+    "--env",
+    "PYTHONUTF8=1",
+    "--env",
+    "LANG=C.UTF-8",
+    "--env",
+    "TZ=UTC",
+    "--entrypoint",
+    "/opt/venv/bin/python",
+    "sha256:6be338f89ab4a3dff7328ad516db6cceb970f0dbf5c1e407f4ddb125bf79445e",
+    "-I",
+    "-B",
+    "-X",
+    "utf8=1",
+    "/control/run_inner.py",
+    "B",
+    "arm64",
+    "HYG"
+  ],
+  "image": "sha256:6be338f89ab4a3dff7328ad516db6cceb970f0dbf5c1e407f4ddb125bf79445e",
+  "cohort": {
+    "architecture": "arm64",
+    "leg": "B",
+    "cohort": "HYG",
+    "selectors": [
+      "tests/architecture/test_tripwires.py::test_no_import_time_side_effect_and_no_mutable_global_in_src"
+    ],
+    "expected_cases": 1,
+    "expected_nodeids": [
+      "tests/architecture/test_tripwires.py::test_no_import_time_side_effect_and_no_mutable_global_in_src"
+    ],
+    "expected_families": [
+      "tests/architecture/test_tripwires.py::test_no_import_time_side_effect_and_no_mutable_global_in_src"
+    ],
+    "hard_timeout_seconds": 300
+  },
+  "actual_guard_sha256": "6bee2839669a4fe486d7de205c5e3f6cb095a8a839fa71f392fd0ab81138902b",
+  "private_source981_pins_sha256": "d24576138f7d85165e9d344aed57ab9717ae1b65d3eb9c60dcb47d0c7243a399"
+}

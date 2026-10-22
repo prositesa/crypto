@@ -1,0 +1,11 @@
+DURATION_SCOPE_STAGE_FENCE {"architecture": "arm64", "leg": "A", "pytest_exit": null, "stage": "PYTEST_ENTER", "tool_monotonic_ns": 1896449242008}
+============================= test session starts ==============================
+platform linux -- Python 3.14.8, pytest-9.1.1, pluggy-1.6.0 -- /opt/venv/bin/python
+cachedir: .pytest_cache
+hypothesis profile 'gate' -> database=None, deadline=None, print_blob=True, max_examples=500, derandomize=True, suppress_health_check=(HealthCheck.too_slow,)
+rootdir: /tmp/source
+configfile: pyproject.toml
+plugins: cov-7.1.0, hypothesis-6.168.5, anyio-4.15.1
+collecting ... collected 1 item
+
+tests/architecture/test_tripwires.py::test_step_1b_scope_law_holds_in_src 

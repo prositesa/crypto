@@ -1,0 +1,60 @@
+{
+  "status": "COMPLETED_SCOPE_STAGE_EXECUTION_PEER_CLOSED_RED_DIAGNOSTIC_ONLY",
+  "terminal_sha256": "675b06d07f9c6b66b8ff344e2b8e8076ea6847d203196bfb9e7e29dfbd105e4b",
+  "host_sha256": "c722e57c66ec94a455b6678f56966ff3a12c19438d8a10acf0ef11c955eb9ac8",
+  "inner_sha256": "6b2994d1a3fb1c1b2c07afd4d78276a049bfe97fb7fe99b85a90233f051fc051",
+  "plan_sha256": "6375c5f84a461d52ef9078215eeba0db54d313c7c52613f91bfe412782f07f56",
+  "private_old981_exact": true,
+  "current_actual_filtered_count_dynamic": 983,
+  "current_actual_guard_SAME2_HEAD_origin_status_exact_before_after": true,
+  "cohorts": [
+    {
+      "directory": "arm64-A-SCOPE",
+      "exit": 124,
+      "timed_out": true,
+      "stage_fences": [
+        {
+          "architecture": "arm64",
+          "leg": "A",
+          "pytest_exit": null,
+          "stage": "PYTEST_ENTER",
+          "tool_monotonic_ns": 1896449242008
+        }
+      ],
+      "last_reached_boundary": "PYTEST_ENTER",
+      "vv_statuses": [],
+      "partial_vv_has_zero_completed_case_or_phase_credit": true,
+      "owned_absence_confirmed": true,
+      "metadata_errors": [
+        "AssertionError"
+      ],
+      "complete_SCOPE_case_credit": 0
+    }
+  ],
+  "not_started": [
+    "arm64-B-SCOPE"
+  ],
+  "retained_complete46_perleg": {
+    "A": 46,
+    "B": 46
+  },
+  "cross_epoch_unions_only_if_fresh_complete": {},
+  "single47_run_or_partial_SCOPE_donation": false,
+  "all_owned_absence_confirmed": true,
+  "raw_pins": {
+    "arm64-A-SCOPE/owned-container-cleanup.json": "6d3b953535452997fc3d2e01b72f731387a9f730fd6c6a17b604ccebe93e60bd",
+    "arm64-A-SCOPE/owned-container-query-stderr.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "arm64-A-SCOPE/owned-container-query-stdout.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "arm64-A-SCOPE/receipt.json": "eb5906cf7dfe9b7c5ecc76fb15f42ec69e1c7155f416ab999d5f84f5d883d564",
+    "arm64-A-SCOPE/start.json": "d77609a1c0b83c054e80a7e3a7380bd50b1648e2198666b4708e94a6d23930e2",
+    "arm64-A-SCOPE/stderr.txt": "5df11195b78c9dcb3fd218956ffa9a187bbbc5f54237573285cda82a33dec705",
+    "arm64-A-SCOPE/stdout.txt": "c8dcfaa6060f5ddb0e8ce0962d77b624ec1dcf66bd6851b75d8a21df4e2ed44a",
+    "arm64-A-SCOPE/timeout-kill-stderr.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "arm64-A-SCOPE/timeout-kill-stdout.txt": "9bbb475556f06ae0707c9a3a5765e1a6b610b4208081dfbd437f83fb4db23088"
+  },
+  "stage_interpretation": "Flushed control-tool monotonic stamps prove only reached boundaries in this run. They do not establish which operation caused latency, CPU/IO/teardown attribution, physical timing, workload-independent performance, product Clock provenance or a 5s duration claim.",
+  "independence_disclosure": "r11_feasibility authored ancestor ARM split/single harnesses; different linux author produced current stage harness and root executed it. This is independent current EXECUTION-artifact review, not a claim of source authorship independence from all ancestors.",
+  "actual_duration_policy_or_fullowner_or_R11_acceptance": false,
+  "reviewer_runtime_import_collection_actual_HF_SAME2_git_sync_edits": false,
+  "helper_sha256": "45050025b0b288db8281d0991c5ce1883024282ed6ca0326a8c870a6581b8dfa"
+}

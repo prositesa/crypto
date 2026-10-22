@@ -133,6 +133,16 @@ commit. History stays in git; this file says only what is true now.
 
 ## Now (2026-10-22; Claude 85437152 continues the SAME R11 claim; earlier context preserved below)
 
+- 2026-10-22 ~22:50 local, Claude 85437152: gate P4-R11-B1 run-0001 GREEN on 01bfee03 (R11 batch 1):
+  ledger-exact (16 pytest, 4 mypy, 2 skip entries); each leg 25,246 passed (+534 over 24,712),
+  5 failed, 3 collect, 115 skipped (the known debts); tools: only the 6 known mypy errors; image
+  b04f04597a1f, baseline 41f3dfa9; pytest-A 3,395 s, pytest-B 3,430 s. Run from the session
+  worktree (snapshot 989 files, clean tree at 01bfee03), so summary.json says head "unknown" and
+  ledger_sha256 9146129d: the worktree checks scripts/linux_ledger.json out with LF, main with CRLF
+  (0e2b8548); the two files are byte-equal after CRLF->LF. Run copied to the original checkout's
+  .cache/linux-gate/P4-R11-B1/. Batch 1 (C2, C3, C4, H-5, P4-05, P4-06, P4-07) ACCEPTED; main
+  fast-forwarded to it. Batch 2 continues (wf_f90d2246-09a).
+
 - 2026-10-22 ~21:55 local, Claude 85437152. Batch 1 integrated and COMMITTED as 01bfee03 on branch
   claude/project-status-remaining-dd262f (pushed; NOT yet on main). Integration (wf_eff795c2-bb2):
   four ctl/risk tests adapted to D3 with equal-strength assertions (independent review PASS);

@@ -28,11 +28,9 @@ expected = {
     "run_b8_owner_continuation_inner_linux_01a16039_v2.py": "bbe198a8321c9b7209ccdb121438eec0570b9182bcfa4391e6f9ced86c43abf5",
     "runtime-plan-v2.json": "96e824ca6f9add88711ad2ff5a31a2106375cc69f7212f38681ae9ec2dfe7420",
     "runtime-input-pins-v2.json": "abeebcf67b4520e6030cdb57fa530f5f0b847938a346130a855b8e9bccadb377",
-    "continuation-harness-evidence-pins-v2.json": "ca8fda4559198ef06a17f1e05e0e3c72195f37dfab02766936489d59188fabfc",
+    "continuation-harness-evidence-pins-v2.json": "ca8fda452231aa88583bf1425792907b2202231082f79236cd95e56d2e8efedf",
     "test-expectation-repair-source-static-packet-linux-01a16039-v1.json": "509aeb96fa2c671665939fe5b1a5213b3f52b67e6a6168f2f1dced0da22ccf8f",
 }
-# The author provided the evidence digest prefix; recompute its full raw value.
-expected.pop("continuation-harness-evidence-pins-v2.json")
 for name, digest in expected.items():
     assert pin(name)["sha256"] == digest, name
 prep = read("runtime-continuation-harness-preparation-v2.json")

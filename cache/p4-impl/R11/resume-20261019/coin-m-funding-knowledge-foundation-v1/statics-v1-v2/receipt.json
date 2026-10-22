@@ -1,0 +1,900 @@
+[
+  {
+    "path": "src/trader/adapters/base/transport/httpx2_transport.py",
+    "v1_sha256": "19399053a7696a277539b1d590e68f25ad68bc6bf63050a40259dbc973778156",
+    "runs": [
+      {
+        "label": "v1-check",
+        "args": [
+          "check",
+          "--stdin-filename",
+          "src/trader/adapters/base/transport/httpx2_transport.py",
+          "--output-format",
+          "json",
+          "-"
+        ],
+        "exit": 0,
+        "stdout_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "label": "v1-format",
+        "args": [
+          "format",
+          "--check",
+          "--stdin-filename",
+          "src/trader/adapters/base/transport/httpx2_transport.py",
+          "-"
+        ],
+        "exit": 0,
+        "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "label": "imports",
+        "args": [
+          "check",
+          "--select",
+          "I",
+          "--fix",
+          "--stdin-filename",
+          "src/trader/adapters/base/transport/httpx2_transport.py",
+          "-"
+        ],
+        "exit": 0,
+        "stdout_sha256": "19399053a7696a277539b1d590e68f25ad68bc6bf63050a40259dbc973778156",
+        "stderr_sha256": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18"
+      },
+      {
+        "label": "format",
+        "args": [
+          "format",
+          "--stdin-filename",
+          "src/trader/adapters/base/transport/httpx2_transport.py",
+          "-"
+        ],
+        "exit": 0,
+        "stdout_sha256": "19399053a7696a277539b1d590e68f25ad68bc6bf63050a40259dbc973778156",
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "label": "v2-check",
+        "args": [
+          "check",
+          "--stdin-filename",
+          "src/trader/adapters/base/transport/httpx2_transport.py",
+          "--output-format",
+          "json",
+          "-"
+        ],
+        "exit": 0,
+        "stdout_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "label": "v2-format",
+        "args": [
+          "format",
+          "--check",
+          "--stdin-filename",
+          "src/trader/adapters/base/transport/httpx2_transport.py",
+          "-"
+        ],
+        "exit": 0,
+        "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    ],
+    "v2_sha256": "19399053a7696a277539b1d590e68f25ad68bc6bf63050a40259dbc973778156",
+    "v2_findings": []
+  },
+  {
+    "path": "src/trader/adapters/base/transport/model.py",
+    "v1_sha256": "3cce35134239dbcd773f5cd4f533ee9c1642f28b64b8a42cc81c6306a5759b3a",
+    "runs": [
+      {
+        "label": "v1-check",
+        "args": [
+          "check",
+          "--stdin-filename",
+          "src/trader/adapters/base/transport/model.py",
+          "--output-format",
+          "json",
+          "-"
+        ],
+        "exit": 0,
+        "stdout_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "label": "v1-format",
+        "args": [
+          "format",
+          "--check",
+          "--stdin-filename",
+          "src/trader/adapters/base/transport/model.py",
+          "-"
+        ],
+        "exit": 1,
+        "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "label": "imports",
+        "args": [
+          "check",
+          "--select",
+          "I",
+          "--fix",
+          "--stdin-filename",
+          "src/trader/adapters/base/transport/model.py",
+          "-"
+        ],
+        "exit": 0,
+        "stdout_sha256": "3cce35134239dbcd773f5cd4f533ee9c1642f28b64b8a42cc81c6306a5759b3a",
+        "stderr_sha256": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18"
+      },
+      {
+        "label": "format",
+        "args": [
+          "format",
+          "--stdin-filename",
+          "src/trader/adapters/base/transport/model.py",
+          "-"
+        ],
+        "exit": 0,
+        "stdout_sha256": "a4e8fb0c18e52211d457f16732429b03c098100804d51836a063347b75aed46e",
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "label": "v2-check",
+        "args": [
+          "check",
+          "--stdin-filename",
+          "src/trader/adapters/base/transport/model.py",
+          "--output-format",
+          "json",
+          "-"
+        ],
+        "exit": 0,
+        "stdout_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "label": "v2-format",
+        "args": [
+          "format",
+          "--check",
+          "--stdin-filename",
+          "src/trader/adapters/base/transport/model.py",
+          "-"
+        ],
+        "exit": 0,
+        "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    ],
+    "v2_sha256": "a4e8fb0c18e52211d457f16732429b03c098100804d51836a063347b75aed46e",
+    "v2_findings": []
+  },
+  {
+    "path": "src/trader/adapters/base/transport/stdlib_transport.py",
+    "v1_sha256": "8c9db3df0ef956a35ae4af9e0bb06856d40aff3d5b2e4ffb83de477eff4ada9d",
+    "runs": [
+      {
+        "label": "v1-check",
+        "args": [
+          "check",
+          "--stdin-filename",
+          "src/trader/adapters/base/transport/stdlib_transport.py",
+          "--output-format",
+          "json",
+          "-"
+        ],
+        "exit": 0,
+        "stdout_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "label": "v1-format",
+        "args": [
+          "format",
+          "--check",
+          "--stdin-filename",
+          "src/trader/adapters/base/transport/stdlib_transport.py",
+          "-"
+        ],
+        "exit": 0,
+        "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "label": "imports",
+        "args": [
+          "check",
+          "--select",
+          "I",
+          "--fix",
+          "--stdin-filename",
+          "src/trader/adapters/base/transport/stdlib_transport.py",
+          "-"
+        ],
+        "exit": 0,
+        "stdout_sha256": "8c9db3df0ef956a35ae4af9e0bb06856d40aff3d5b2e4ffb83de477eff4ada9d",
+        "stderr_sha256": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18"
+      },
+      {
+        "label": "format",
+        "args": [
+          "format",
+          "--stdin-filename",
+          "src/trader/adapters/base/transport/stdlib_transport.py",
+          "-"
+        ],
+        "exit": 0,
+        "stdout_sha256": "8c9db3df0ef956a35ae4af9e0bb06856d40aff3d5b2e4ffb83de477eff4ada9d",
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "label": "v2-check",
+        "args": [
+          "check",
+          "--stdin-filename",
+          "src/trader/adapters/base/transport/stdlib_transport.py",
+          "--output-format",
+          "json",
+          "-"
+        ],
+        "exit": 0,
+        "stdout_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "label": "v2-format",
+        "args": [
+          "format",
+          "--check",
+          "--stdin-filename",
+          "src/trader/adapters/base/transport/stdlib_transport.py",
+          "-"
+        ],
+        "exit": 0,
+        "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    ],
+    "v2_sha256": "8c9db3df0ef956a35ae4af9e0bb06856d40aff3d5b2e4ffb83de477eff4ada9d",
+    "v2_findings": []
+  },
+  {
+    "path": "src/trader/adapters/binance/client.py",
+    "v1_sha256": "02a34d5fb883c427f2a08d61d4a340a6ef52efb79e9c963c1db01b364575c448",
+    "runs": [
+      {
+        "label": "v1-check",
+        "args": [
+          "check",
+          "--stdin-filename",
+          "src/trader/adapters/binance/client.py",
+          "--output-format",
+          "json",
+          "-"
+        ],
+        "exit": 0,
+        "stdout_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "label": "v1-format",
+        "args": [
+          "format",
+          "--check",
+          "--stdin-filename",
+          "src/trader/adapters/binance/client.py",
+          "-"
+        ],
+        "exit": 0,
+        "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "label": "imports",
+        "args": [
+          "check",
+          "--select",
+          "I",
+          "--fix",
+          "--stdin-filename",
+          "src/trader/adapters/binance/client.py",
+          "-"
+        ],
+        "exit": 0,
+        "stdout_sha256": "02a34d5fb883c427f2a08d61d4a340a6ef52efb79e9c963c1db01b364575c448",
+        "stderr_sha256": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18"
+      },
+      {
+        "label": "format",
+        "args": [
+          "format",
+          "--stdin-filename",
+          "src/trader/adapters/binance/client.py",
+          "-"
+        ],
+        "exit": 0,
+        "stdout_sha256": "02a34d5fb883c427f2a08d61d4a340a6ef52efb79e9c963c1db01b364575c448",
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "label": "v2-check",
+        "args": [
+          "check",
+          "--stdin-filename",
+          "src/trader/adapters/binance/client.py",
+          "--output-format",
+          "json",
+          "-"
+        ],
+        "exit": 0,
+        "stdout_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "label": "v2-format",
+        "args": [
+          "format",
+          "--check",
+          "--stdin-filename",
+          "src/trader/adapters/binance/client.py",
+          "-"
+        ],
+        "exit": 0,
+        "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    ],
+    "v2_sha256": "02a34d5fb883c427f2a08d61d4a340a6ef52efb79e9c963c1db01b364575c448",
+    "v2_findings": []
+  },
+  {
+    "path": "src/trader/adapters/binance/market_client.py",
+    "v1_sha256": "cd09c51287caf64cc1127a33c6cb98301f8958e981cc8ed1afb3fb3c3ebcec75",
+    "runs": [
+      {
+        "label": "v1-check",
+        "args": [
+          "check",
+          "--stdin-filename",
+          "src/trader/adapters/binance/market_client.py",
+          "--output-format",
+          "json",
+          "-"
+        ],
+        "exit": 1,
+        "stdout_sha256": "570372feda5737e9288eac2dcc7499d8ddc8838d1ef34af91e59e7b990d1426c",
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "label": "v1-format",
+        "args": [
+          "format",
+          "--check",
+          "--stdin-filename",
+          "src/trader/adapters/binance/market_client.py",
+          "-"
+        ],
+        "exit": 1,
+        "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "label": "imports",
+        "args": [
+          "check",
+          "--select",
+          "I",
+          "--fix",
+          "--stdin-filename",
+          "src/trader/adapters/binance/market_client.py",
+          "-"
+        ],
+        "exit": 0,
+        "stdout_sha256": "1b635d452aa17cb8a0ae04c19bed3b5867fb7af0e47768c25cf678e7dba4b7ed",
+        "stderr_sha256": "aac3a0503d8b95052cc85fb9f1717dc82b74aa55853a5aa9749b41e30275d472"
+      },
+      {
+        "label": "format",
+        "args": [
+          "format",
+          "--stdin-filename",
+          "src/trader/adapters/binance/market_client.py",
+          "-"
+        ],
+        "exit": 0,
+        "stdout_sha256": "1b635d452aa17cb8a0ae04c19bed3b5867fb7af0e47768c25cf678e7dba4b7ed",
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "label": "v2-check",
+        "args": [
+          "check",
+          "--stdin-filename",
+          "src/trader/adapters/binance/market_client.py",
+          "--output-format",
+          "json",
+          "-"
+        ],
+        "exit": 0,
+        "stdout_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "label": "v2-format",
+        "args": [
+          "format",
+          "--check",
+          "--stdin-filename",
+          "src/trader/adapters/binance/market_client.py",
+          "-"
+        ],
+        "exit": 0,
+        "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    ],
+    "v2_sha256": "1b635d452aa17cb8a0ae04c19bed3b5867fb7af0e47768c25cf678e7dba4b7ed",
+    "v2_findings": []
+  },
+  {
+    "path": "src/trader_domain/funding_history.py",
+    "v1_sha256": "9803fedabc5d86282416224ee9b689583fb877acef453ab470160d58c369a9c4",
+    "runs": [
+      {
+        "label": "v1-check",
+        "args": [
+          "check",
+          "--stdin-filename",
+          "src/trader_domain/funding_history.py",
+          "--output-format",
+          "json",
+          "-"
+        ],
+        "exit": 1,
+        "stdout_sha256": "2f837fc16a682435ebe8767617539d98d4a81f2f38369a37b0ec32c78f411962",
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "label": "v1-format",
+        "args": [
+          "format",
+          "--check",
+          "--stdin-filename",
+          "src/trader_domain/funding_history.py",
+          "-"
+        ],
+        "exit": 1,
+        "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "label": "imports",
+        "args": [
+          "check",
+          "--select",
+          "I",
+          "--fix",
+          "--stdin-filename",
+          "src/trader_domain/funding_history.py",
+          "-"
+        ],
+        "exit": 0,
+        "stdout_sha256": "9803fedabc5d86282416224ee9b689583fb877acef453ab470160d58c369a9c4",
+        "stderr_sha256": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18"
+      },
+      {
+        "label": "format",
+        "args": [
+          "format",
+          "--stdin-filename",
+          "src/trader_domain/funding_history.py",
+          "-"
+        ],
+        "exit": 0,
+        "stdout_sha256": "9ea8af477a29ab5bc762524196ffefcd84fa8e0efbaa6775d10bd97a00ae4da0",
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "label": "v2-check",
+        "args": [
+          "check",
+          "--stdin-filename",
+          "src/trader_domain/funding_history.py",
+          "--output-format",
+          "json",
+          "-"
+        ],
+        "exit": 1,
+        "stdout_sha256": "1774924567bc7d30bd10aeee26d36eff858cd2fe6b62de7b4cbe6121640c8257",
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "label": "v2-format",
+        "args": [
+          "format",
+          "--check",
+          "--stdin-filename",
+          "src/trader_domain/funding_history.py",
+          "-"
+        ],
+        "exit": 0,
+        "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    ],
+    "v2_sha256": "9ea8af477a29ab5bc762524196ffefcd84fa8e0efbaa6775d10bd97a00ae4da0",
+    "v2_findings": [
+      {
+        "cell": null,
+        "code": "PLR2004",
+        "end_location": {
+          "column": 43,
+          "row": 161
+        },
+        "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader_domain\\funding_history.py",
+        "fix": null,
+        "location": {
+          "column": 41,
+          "row": 161
+        },
+        "message": "Magic value used in comparison, consider replacing `64` with a constant variable",
+        "name": "magic-value-comparison",
+        "noqa_row": 161,
+        "severity": "error",
+        "url": "https://docs.astral.sh/ruff/rules/magic-value-comparison"
+      }
+    ]
+  },
+  {
+    "path": "tests/contract/transport/test_response_observation.py",
+    "v1_sha256": "175eb44f42b13309948eb44bb562165da02d7fc5655a4f8544275bee94ba9270",
+    "runs": [
+      {
+        "label": "v1-check",
+        "args": [
+          "check",
+          "--stdin-filename",
+          "tests/contract/transport/test_response_observation.py",
+          "--output-format",
+          "json",
+          "-"
+        ],
+        "exit": 0,
+        "stdout_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "label": "v1-format",
+        "args": [
+          "format",
+          "--check",
+          "--stdin-filename",
+          "tests/contract/transport/test_response_observation.py",
+          "-"
+        ],
+        "exit": 1,
+        "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "label": "imports",
+        "args": [
+          "check",
+          "--select",
+          "I",
+          "--fix",
+          "--stdin-filename",
+          "tests/contract/transport/test_response_observation.py",
+          "-"
+        ],
+        "exit": 0,
+        "stdout_sha256": "175eb44f42b13309948eb44bb562165da02d7fc5655a4f8544275bee94ba9270",
+        "stderr_sha256": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18"
+      },
+      {
+        "label": "format",
+        "args": [
+          "format",
+          "--stdin-filename",
+          "tests/contract/transport/test_response_observation.py",
+          "-"
+        ],
+        "exit": 0,
+        "stdout_sha256": "d3789e604a5544b695719c71990753128dcc1bb354feb8cf325984f53c414e6c",
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "label": "v2-check",
+        "args": [
+          "check",
+          "--stdin-filename",
+          "tests/contract/transport/test_response_observation.py",
+          "--output-format",
+          "json",
+          "-"
+        ],
+        "exit": 0,
+        "stdout_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "label": "v2-format",
+        "args": [
+          "format",
+          "--check",
+          "--stdin-filename",
+          "tests/contract/transport/test_response_observation.py",
+          "-"
+        ],
+        "exit": 0,
+        "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    ],
+    "v2_sha256": "d3789e604a5544b695719c71990753128dcc1bb354feb8cf325984f53c414e6c",
+    "v2_findings": []
+  },
+  {
+    "path": "tests/unit/binance_market/test_funding_history_observation.py",
+    "v1_sha256": "4ecafc10751206117b978009dda265877113174dca5c9649e3022aed089b7e31",
+    "runs": [
+      {
+        "label": "v1-check",
+        "args": [
+          "check",
+          "--stdin-filename",
+          "tests/unit/binance_market/test_funding_history_observation.py",
+          "--output-format",
+          "json",
+          "-"
+        ],
+        "exit": 1,
+        "stdout_sha256": "c9ab7c21c4505a06df0e310cb6272ec75ed3737b88019a5f1434373b6bc67e12",
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "label": "v1-format",
+        "args": [
+          "format",
+          "--check",
+          "--stdin-filename",
+          "tests/unit/binance_market/test_funding_history_observation.py",
+          "-"
+        ],
+        "exit": 1,
+        "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "label": "imports",
+        "args": [
+          "check",
+          "--select",
+          "I",
+          "--fix",
+          "--stdin-filename",
+          "tests/unit/binance_market/test_funding_history_observation.py",
+          "-"
+        ],
+        "exit": 0,
+        "stdout_sha256": "4ecafc10751206117b978009dda265877113174dca5c9649e3022aed089b7e31",
+        "stderr_sha256": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18"
+      },
+      {
+        "label": "format",
+        "args": [
+          "format",
+          "--stdin-filename",
+          "tests/unit/binance_market/test_funding_history_observation.py",
+          "-"
+        ],
+        "exit": 0,
+        "stdout_sha256": "428df81c45a32ab1ffcb6bbe8915030e7c3c06ff7c5cc49d73c8c3fdb2d42853",
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "label": "v2-check",
+        "args": [
+          "check",
+          "--stdin-filename",
+          "tests/unit/binance_market/test_funding_history_observation.py",
+          "--output-format",
+          "json",
+          "-"
+        ],
+        "exit": 1,
+        "stdout_sha256": "709db92d87978bf2706c829e830838120652f2491ea8822d7dcfcac4d2736657",
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "label": "v2-format",
+        "args": [
+          "format",
+          "--check",
+          "--stdin-filename",
+          "tests/unit/binance_market/test_funding_history_observation.py",
+          "-"
+        ],
+        "exit": 0,
+        "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    ],
+    "v2_sha256": "428df81c45a32ab1ffcb6bbe8915030e7c3c06ff7c5cc49d73c8c3fdb2d42853",
+    "v2_findings": [
+      {
+        "cell": null,
+        "code": "ARG002",
+        "end_location": {
+          "column": 57,
+          "row": 65
+        },
+        "filename": "C:\\Users\\NSDAA\\CRYPTO\\tests\\unit\\binance_market\\test_funding_history_observation.py",
+        "fix": null,
+        "location": {
+          "column": 48,
+          "row": 65
+        },
+        "message": "Unused method argument: `deadlines`",
+        "name": "unused-method-argument",
+        "noqa_row": 65,
+        "severity": "error",
+        "url": "https://docs.astral.sh/ruff/rules/unused-method-argument"
+      },
+      {
+        "cell": null,
+        "code": "PLC0415",
+        "end_location": {
+          "column": 69,
+          "row": 106
+        },
+        "filename": "C:\\Users\\NSDAA\\CRYPTO\\tests\\unit\\binance_market\\test_funding_history_observation.py",
+        "fix": null,
+        "location": {
+          "column": 5,
+          "row": 106
+        },
+        "message": "`import` should be at the top-level of a file",
+        "name": "import-outside-top-level",
+        "noqa_row": 106,
+        "severity": "error",
+        "url": "https://docs.astral.sh/ruff/rules/import-outside-top-level"
+      },
+      {
+        "cell": null,
+        "code": "RUF043",
+        "end_location": {
+          "column": 64,
+          "row": 174
+        },
+        "filename": "C:\\Users\\NSDAA\\CRYPTO\\tests\\unit\\binance_market\\test_funding_history_observation.py",
+        "fix": null,
+        "location": {
+          "column": 42,
+          "row": 174
+        },
+        "message": "Pattern passed to `match=` contains metacharacters but is neither escaped nor raw",
+        "name": "pytest-raises-ambiguous-pattern",
+        "noqa_row": 174,
+        "severity": "error",
+        "url": "https://docs.astral.sh/ruff/rules/pytest-raises-ambiguous-pattern"
+      },
+      {
+        "cell": null,
+        "code": "PLC0415",
+        "end_location": {
+          "column": 64,
+          "row": 210
+        },
+        "filename": "C:\\Users\\NSDAA\\CRYPTO\\tests\\unit\\binance_market\\test_funding_history_observation.py",
+        "fix": null,
+        "location": {
+          "column": 5,
+          "row": 210
+        },
+        "message": "`import` should be at the top-level of a file",
+        "name": "import-outside-top-level",
+        "noqa_row": 210,
+        "severity": "error",
+        "url": "https://docs.astral.sh/ruff/rules/import-outside-top-level"
+      }
+    ]
+  },
+  {
+    "path": "tests/unit/binance_market/test_market_client.py",
+    "v1_sha256": "bba23886e83f47849fd7bfadd2419ab94e4efb8542af51d877604c8b6406a58a",
+    "runs": [
+      {
+        "label": "v1-check",
+        "args": [
+          "check",
+          "--stdin-filename",
+          "tests/unit/binance_market/test_market_client.py",
+          "--output-format",
+          "json",
+          "-"
+        ],
+        "exit": 0,
+        "stdout_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "label": "v1-format",
+        "args": [
+          "format",
+          "--check",
+          "--stdin-filename",
+          "tests/unit/binance_market/test_market_client.py",
+          "-"
+        ],
+        "exit": 0,
+        "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "label": "imports",
+        "args": [
+          "check",
+          "--select",
+          "I",
+          "--fix",
+          "--stdin-filename",
+          "tests/unit/binance_market/test_market_client.py",
+          "-"
+        ],
+        "exit": 0,
+        "stdout_sha256": "bba23886e83f47849fd7bfadd2419ab94e4efb8542af51d877604c8b6406a58a",
+        "stderr_sha256": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18"
+      },
+      {
+        "label": "format",
+        "args": [
+          "format",
+          "--stdin-filename",
+          "tests/unit/binance_market/test_market_client.py",
+          "-"
+        ],
+        "exit": 0,
+        "stdout_sha256": "bba23886e83f47849fd7bfadd2419ab94e4efb8542af51d877604c8b6406a58a",
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "label": "v2-check",
+        "args": [
+          "check",
+          "--stdin-filename",
+          "tests/unit/binance_market/test_market_client.py",
+          "--output-format",
+          "json",
+          "-"
+        ],
+        "exit": 0,
+        "stdout_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "label": "v2-format",
+        "args": [
+          "format",
+          "--check",
+          "--stdin-filename",
+          "tests/unit/binance_market/test_market_client.py",
+          "-"
+        ],
+        "exit": 0,
+        "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    ],
+    "v2_sha256": "bba23886e83f47849fd7bfadd2419ab94e4efb8542af51d877604c8b6406a58a",
+    "v2_findings": []
+  }
+]

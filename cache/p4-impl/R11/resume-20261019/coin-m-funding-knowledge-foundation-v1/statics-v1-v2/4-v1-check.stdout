@@ -1,0 +1,37 @@
+[
+  {
+    "cell": null,
+    "code": "I001",
+    "end_location": {
+      "column": 60,
+      "row": 135
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\adapters\\binance\\market_client.py",
+    "fix": {
+      "applicability": "safe",
+      "edits": [
+        {
+          "content": "from collections.abc import Callable, Mapping\nfrom dataclasses import dataclass\nfrom types import MappingProxyType\nfrom typing import Final\n\nfrom pydantic import TypeAdapter, ValidationError\n\nfrom trader.adapters.base.transport import FaultReason, TransportClosedError\nfrom trader.adapters.binance.adapter import SYMBOL_EXTRA_CHARS\nfrom trader.adapters.binance.budget import BudgetRefusal, RefusalReason, WeightBudget\nfrom trader.adapters.binance.client import RULE_BUDGET_PREFIX, ReadClient, _ObservedJson\nfrom trader.adapters.binance.endpoints import SERVER_TIME, HostKind, ReadEndpoint\nfrom trader.adapters.binance.market_endpoints import (\n    COIN_M_FUNDING_HISTORY,\n    END_TIME_PARAM,\n    INTERVAL_PARAM,\n    LIMIT_PARAM,\n    MARKET_ENDPOINTS,\n    START_TIME_PARAM,\n    SYMBOL_PARAM,\n    TRADING_SCHEDULE,\n    book_ticker_endpoint,\n    depth_endpoint,\n    exchange_info_endpoint,\n    klines_endpoint,\n    premium_index_endpoint,\n)\nfrom trader.adapters.binance.parse_instrument_risk import parse_instrument_risk\nfrom trader.adapters.binance.parse_market import parse_server_time\nfrom trader.adapters.binance.parse_market_rest import (\n    Parsed,\n    parse_book_tickers_all,\n    parse_coin_m_funding_history,\n    parse_depth_snapshot,\n    parse_klines,\n    parse_listing,\n    parse_mark_prices,\n    parse_trading_schedule,\n)\nfrom trader.adapters.binance.parsing import ParseFailure\nfrom trader_domain.candles import drop_forming_bar, parse_timeframe\nfrom trader_domain.clock import (\n    NS_PER_MS,\n    NS_PER_S,\n    Clock,\n    ClockOffsetUnavailableError,\n)\nfrom trader_domain.clock_service import OwnedExchangeTime\nfrom trader_domain.contract_family import ContractVenue\nfrom trader_domain.exchange_models import Symbol\nfrom trader_domain.funding_history import (\n    FundingHistoryObservation,\n    FundingHistoryPage,\n    FundingHistoryRequest,\n)\nfrom trader_domain.market_models import (\n    MAX_INT64,\n    MAX_SAMPLES,\n    BookTopBatch,\n    KlinePage,\n    Listing,\n    MarkPriceBatch,\n    TradingSchedule,\n    safe_sample,\n)\nfrom trader_domain.market_ports import MarketRestError, MarketRestFault\nfrom trader_domain.market_source import (\n    MarketControlKind,\n    _ProducerInvocation,\n    _SourceFamily,\n    _SourceOperations,\n)\nfrom trader_domain.order_book import DepthSnapshot\nfrom trader_domain.outcomes import HTTP_TEAPOT_BAN, ExchangeReadError, OutcomeClass\nfrom trader_domain.risk_inputs import InstrumentRiskListing\n\n",
+          "end_location": {
+            "column": 1,
+            "row": 137
+          },
+          "location": {
+            "column": 1,
+            "row": 63
+          }
+        }
+      ],
+      "message": "Organize imports"
+    },
+    "location": {
+      "column": 1,
+      "row": 63
+    },
+    "message": "Import block is un-sorted or un-formatted",
+    "name": "unsorted-imports",
+    "noqa_row": 63,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/unsorted-imports"
+  }
+]

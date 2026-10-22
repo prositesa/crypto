@@ -1,0 +1,37 @@
+[
+  {
+    "cell": null,
+    "code": "Q003",
+    "end_location": {
+      "column": 75,
+      "row": 391
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\tests\\unit\\binance_market\\test_funding_history_observation.py",
+    "fix": {
+      "applicability": "safe",
+      "edits": [
+        {
+          "content": "b'[{\"symbol\":\"BTCUSD_PERP\"}]'",
+          "end_location": {
+            "column": 75,
+            "row": 391
+          },
+          "location": {
+            "column": 42,
+            "row": 391
+          }
+        }
+      ],
+      "message": "Change outer quotes to avoid escaping inner quotes"
+    },
+    "location": {
+      "column": 42,
+      "row": 391
+    },
+    "message": "Change outer quotes to avoid escaping inner quotes",
+    "name": "avoidable-escaped-quote",
+    "noqa_row": 391,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/avoidable-escaped-quote"
+  }
+]

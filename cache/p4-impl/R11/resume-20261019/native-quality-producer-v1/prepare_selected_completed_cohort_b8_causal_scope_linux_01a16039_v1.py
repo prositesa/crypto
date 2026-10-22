@@ -19,6 +19,15 @@ ACTUAL2 = {
     "src/trader_domain/brain_calibration_cohort.py": "69c9237f7f0c6721b86a4ed19845555f4b03e05ee56241c36df3216e6457f399",
     "tests/unit/brain/test_calibration_cohort.py": "2d5f3186e9a4356de800424530aa2d911d975d3831d3975da6244cf4f866f177",
 }
+EXTERNAL7 = {
+    ".cache/brain-design/quality-uplift-20261022/original-record-cohort-v1/packet.json",
+    ".cache/brain-design/quality-uplift-20261022/original-record-cohort-v1/root-review-01a16039.json",
+    ".cache/brain-design/quality-uplift-20261022/original-record-cohort-v1/base-pins.json",
+    ".cache/brain-design/quality-uplift-20261022/original-record-cohort-v1/current-adoption-doc-only-root-grant-v1.json",
+    ".cache/brain-design/quality-uplift-20261022/original-record-cohort-v1/source/src/trader_domain/brain_calibration_cohort.py",
+    ".cache/brain-design/quality-uplift-20261022/original-record-cohort-v1/source/tests/unit/brain/test_calibration_cohort.py",
+    ".cache/p4-impl/R11/resume-20261019/native-quality-producer-v1/conditional-cohort-adoption-current-closure-worker-v1.json",
+}
 rows: dict[str, dict[str, object]] = {}
 input_counts: Counter[str] = Counter()
 
@@ -42,7 +51,7 @@ def local(path: Path) -> str:
 def add(path: Path, group: str, expected: str | None = None, origin: str = "explicit completed selection") -> None:
     path = path.resolve()
     rel = local(path)
-    assert rel in ACTUAL2 or any(path.is_relative_to(base) for base in (C, B, D, G)), rel
+    assert rel in ACTUAL2 or rel in EXTERNAL7 or any(path.is_relative_to(base) for base in (C, B, D, G)), rel
     assert not any(part in {".git", ".claude", "claude-memory"} for part in path.parts), rel
     assert path.is_file() and not path.is_symlink(), rel
     assert "actual2-whole-" not in path.name and "whole-host" not in path.name, rel
@@ -111,6 +120,7 @@ for rel, expected in ACTUAL2.items():
 pinset(C, "evidence-pins.json", "cohort_closed_source_static52", 52)
 files(C, ["source-static-packet.json", "source-static-completed-root-review-v1.json", "source-static-independent-peer-r11-v1.json"], "cohort_closed_source_static_pair")
 packet = load(C / "source-static-packet.json")
+assert {pin["path"] for pin in packet["external_pins"].values()} == EXTERNAL7
 for pin in packet["external_pins"].values():
     add(ROOT / pin["path"], "cohort_named_external7", pin["sha256"], "source-static-packet.external_pins")
 files(C, [
@@ -227,6 +237,11 @@ report = {
     "future_audit_contract": "Only after root announces completed normalSYNC exit0 and exact main/sync-state refpins: compare these raw local pins to those immutable refs. No remote/mirror/Git lookup was done here. Preserve missing/mismatch; no filter bypass or automatic newline equivalence.",
     "operations": "Explicit closed local metadata/source2 hash-only/selected raw hashes only. No actual/HF/SAME2 writes, Git/sync/ref/network/router/provider/model/account/product import/collection/runtime or partial whole reads.",
     "preparation_helper_sha256": sha(Path(__file__)),
+    "preparation_metadata_STOP_preserved": {
+        "path": local(N / "selected-completed-cohort-b8-causal-scope-preparation-history/stop-v1/stop-receipt.json"),
+        "reason": "Initial strict path allowlist stopped at the first explicitly pinned external cohort basis. Extended only exact seven named paths, without arbitrary cache traversal.",
+        "manifest_or_runtime_had_executed": False,
+    },
 }
 OUT.write_text(json.dumps(report, ensure_ascii=True, indent=2) + "\n", encoding="utf-8")
 print(json.dumps({"path": local(OUT), "sha256": sha(OUT), "selected": len(entries), "prior391_same_raw_overlap": len(overlap), "different_prior_paths": changed}))

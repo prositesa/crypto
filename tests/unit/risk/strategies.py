@@ -10,23 +10,49 @@ choose keep their registry default, and nothing is ever rejected afterwards.
 
 The example tests use ``limit_values`` with chosen draws; only the property files of the phase draw
 them through Hypothesis (``limit_draws``, ``limit_sets``).
+
+The guard fence (AMENDMENT 8 section 3, property P9) draws his ceilings (``CeilingDraw``), the
+figures a live safe box publishes (``LiveGuardDraw``) and the virtual account that PaperGuardFacts
+are computed from (``PaperGuardDraw``) the same way: exact decimals on chosen grids, every value in
+its legal range by construction, and pure functions that install them on a fixture record.
 """
 
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from decimal import Context, Decimal
 from fractions import Fraction
+from types import MappingProxyType
 from typing import Final
 
 from hypothesis import strategies as st
 
 from tests.unit.risk.support import LIMIT_VALUES
-from trader_domain.risk_intent import MAX_LEVERAGE_REQUEST
+from trader_domain.exchange_models import PositionDirection
+from trader_domain.guard_wire import (
+    CanaryFacts,
+    CeilingKey,
+    CeilingView,
+    GlobalSteps,
+    GuardFacts,
+    MarginMode,
+    VenueSteps,
+)
+from trader_domain.risk_ceilings import (
+    FenceLeg,
+    PaperAccount,
+    PaperPendingEntry,
+    PaperPool,
+    PaperSteps,
+    PaperVenueAccount,
+)
+from trader_domain.risk_inputs import CanaryOtherVenues
+from trader_domain.risk_intent import MAX_LEVERAGE_REQUEST, RiskBook
 from trader_domain.risk_limits import (
     LIMIT_FAMILIES,
     LimitSetStatus,
     RiskLimitSet,
     family_key,
 )
+from trader_domain.venues import VenueId
 
 PERCENT: Final = 100
 BASIS_POINTS: Final = 10_000

@@ -1,4 +1,4 @@
-"""The hard limits become the user's (Phase 4 plan, task R1): tests K1 to K12 (K8 lands in R11).
+"""The hard limits become the user's (Phase 4 plan, task R1): tests K1 to K12 (K8 from R11-C6).
 
 ``risk.limits.*`` is class H with AI reach NEVER and no tool (master prompt M§10, M§25, M§38;
 RULES-PRECEDENCE void row 1 and resolved item 2), its rows are accepted from a HUMAN actor only
@@ -12,6 +12,7 @@ from ``keys.py``: a changed default, a lost label or a key that slipped in witho
 every key) take their Phase 4 rows from the table below.
 """
 
+import ast
 import json
 import tomllib
 from collections.abc import Mapping, Sequence
@@ -36,7 +37,7 @@ from trader.config import (
 from trader.config import keys as k
 from trader.config.consistency import LIMIT_ORDERINGS, check_consistency
 from trader.config.deferred import DEFERRED_KEYS
-from trader.config.registry import FORBIDDEN_NAME_RE, NAMESPACE_RULES, AnyKey
+from trader.config.registry import FORBIDDEN_NAME_RE, NAMESPACE_RULES, AnyKey, Key
 from trader.config.vocab import AiReach, KeyClass
 from trader_domain.risk_limits import (
     HARD_LIMIT_ORDERINGS,
@@ -714,6 +715,183 @@ def test_k7_the_defaults_are_consistent_and_the_phase_3_rules_still_hold(
         assert Fraction(left) <= Fraction(right), smaller
     gross = Fraction(D("1.5"))
     assert gross <= 5 * Fraction(D("0.60"))
+
+
+# --- K8: every Phase 4 key is read outside trader.config (P4:476, 1119; task R11-C6) -------------
+SOURCE_ROOT: Final = PROJECT_ROOT / "src"
+CONFIG_ROOT: Final = SOURCE_ROOT / "trader" / "config"
+KEY_CONSTANTS: Final[Mapping[str, str]] = MappingProxyType(
+    {
+        constant: value.name
+        for constant, value in vars(k).items()
+        if type(value) is Key and value.name in PHASE_4_DEFAULTS
+    }
+)
+"""Each module constant of trader.config.keys that holds a Phase 4 key, and the key's name."""
+
+
+def _reads_in(tree: ast.Module) -> set[str]:
+    """The Phase 4 keys one module reads: a string constant equal to a key name, or a load of a
+    key constant (by its name, an import alias of it, or an attribute of that name).
+
+    A docstring is prose, not a read; an import alone is not a read; and a constant used only
+    for its registry default (``X.default``) is a key only defaulted, not read (K8 rule)."""
+    docstrings = {
+        id(node.body[0].value)
+        for node in ast.walk(tree)
+        if isinstance(node, ast.Module | ast.ClassDef | ast.FunctionDef | ast.AsyncFunctionDef)
+        and node.body
+        and isinstance(node.body[0], ast.Expr)
+        and isinstance(node.body[0].value, ast.Constant)
+    }
+    defaulted = {
+        id(node.value)
+        for node in ast.walk(tree)
+        if isinstance(node, ast.Attribute) and node.attr == "default"
+    }
+    names = dict(KEY_CONSTANTS)
+    for node in ast.walk(tree):
+        if isinstance(node, ast.ImportFrom):
+            names.update(
+                {
+                    alias.asname: KEY_CONSTANTS[alias.name]
+                    for alias in node.names
+                    if alias.asname is not None and alias.name in KEY_CONSTANTS
+                }
+            )
+    found: set[str] = set()
+    for node in ast.walk(tree):
+        if isinstance(node, ast.Constant) and type(node.value) is str:
+            if node.value in PHASE_4_DEFAULTS and id(node) not in docstrings:
+                found.add(node.value)
+        elif (
+            isinstance(node, ast.Name | ast.Attribute)
+            and isinstance(node.ctx, ast.Load)
+            and id(node) not in defaulted
+        ):
+            constant = node.id if isinstance(node, ast.Name) else node.attr
+            if constant in names:
+                found.add(names[constant])
+    return found
+
+
+def _production_trees() -> list[tuple[str, ast.Module]]:
+    """Every module of src/ outside src/trader/config, parsed."""
+    return [
+        (path.relative_to(PROJECT_ROOT).as_posix(), ast.parse(path.read_bytes(), str(path)))
+        for path in sorted(SOURCE_ROOT.rglob("*.py"))
+        if CONFIG_ROOT not in path.parents
+    ]
+
+
+class _ReadLog(dict[str, object]):
+    """A values mapping that records every key read by item (``values[name]``)."""
+
+    def __init__(self, values: Mapping[str, object]) -> None:
+        super().__init__(values)
+        self.read: set[str] = set()
+
+    def __getitem__(self, key: str) -> object:
+        self.read.add(key)
+        return super().__getitem__(key)
+
+
+def _consumed_by_the_limit_set(settings: Settings) -> set[str]:
+    """The keys RiskLimitSet.from_values reads by their exact name from ``settings``."""
+    values = _ReadLog(settings.values)
+    RiskLimitSet.from_values(values, status=LimitSetStatus.REGISTRY_DEFAULT)
+    return values.read
+
+
+def _calls_the_limit_set(tree: ast.Module) -> bool:
+    """True when the module takes ``RiskLimitSet.from_values`` (a call or a held reference)."""
+    return any(
+        isinstance(node, ast.Attribute)
+        and node.attr == "from_values"
+        and isinstance(node.value, ast.Name)
+        and node.value.id == "RiskLimitSet"
+        for node in ast.walk(tree)
+    )
+
+
+def test_k8_every_phase_4_key_is_read_outside_trader_config(defaults: Settings) -> None:
+    """K8: each of the 114 keys is read by a production module outside src/trader/config (its
+    exact name or its constant), or RiskLimitSet.from_values consumes it by its exact name in a
+    production module that builds the set from the settings. The real unread set is empty."""
+    trees = _production_trees()
+    reads: dict[str, set[str]] = {name: set() for name in PHASE_4_NAMES}
+    for label, tree in trees:
+        for name in _reads_in(tree):
+            reads[name].add(label)
+    builders = [
+        label
+        for label, tree in trees
+        if _calls_the_limit_set(tree) and label != "src/trader_domain/risk_limits.py"
+    ]
+    assert "src/trader/admin/ctl/virtual_account.py" in builders
+    consumed = _consumed_by_the_limit_set(defaults)
+    assert consumed == set(LIMIT_NAMES)  # every hard limit, by its exact name, and nothing else
+    unread = [name for name in PHASE_4_NAMES if not reads[name] and name not in consumed]
+    assert unread == []
+    # The keys of the other namespaces are read by name or constant, not through the set.
+    assert all(reads[name] for name in PHASE_4_NAMES if not name.startswith("risk.limits."))
+
+
+@pytest.mark.parametrize(
+    ("source", "expected"),
+    [
+        ('X = "recon.account_max_age_ms"\n', {"recon.account_max_age_ms"}),
+        ('"""recon.account_max_age_ms is prose here."""\n', set()),
+        ('def f() -> None:\n    """exec.intent.ttl_s"""\n', set()),
+        ("from trader.config.keys import EXEC_INTENT_TTL_S\n", set()),
+        (
+            "from trader.config.keys import EXEC_INTENT_TTL_S\nX = s.get(EXEC_INTENT_TTL_S)\n",
+            {"exec.intent.ttl_s"},
+        ),
+        (
+            "from trader.config.keys import EXEC_INTENT_TTL_S as TTL\nX = s.values[TTL.name]\n",
+            {"exec.intent.ttl_s"},
+        ),
+        (
+            "import trader.config.keys as k\nX = k.RISK_GUARD_FENCE_MARGIN\n",
+            {"risk.guard.fence_margin"},
+        ),
+        ("import trader.config.keys as k\nX = k.RISK_GUARD_FENCE_MARGIN.default.value\n", set()),
+        (
+            "from trader.config.keys import RISK_MAX_LEVERAGE\nX = RISK_MAX_LEVERAGE.default\n",
+            set(),
+        ),
+        ('X = "risk.limits.no_such_key"\n', set()),
+    ],
+    ids=[
+        "literal",
+        "docstring",
+        "function-docstring",
+        "import-only",
+        "constant",
+        "alias",
+        "attribute",
+        "attribute-default-only",
+        "constant-default-only",
+        "other-name",
+    ],
+)
+def test_k8_the_scan_counts_reads_and_never_prose_imports_or_defaults(
+    source: str, expected: set[str]
+) -> None:
+    """The K8 scan is able to fail: it counts a name or a constant that is read, and never a
+    docstring, a bare import or a key used only for its default."""
+    assert _reads_in(ast.parse(source)) == expected
+
+
+def test_k8_the_limit_set_defaults_no_hard_limit(defaults: Settings) -> None:
+    """from_values takes each hard limit from the settings or refuses by name: a limit dropped
+    from the settings is never filled with a default of the set's own."""
+    values = dict(defaults.values)
+    del values[PER_TRADE]
+    with pytest.raises(ValueError, match=f"hard limits missing: {PER_TRADE}"):
+        RiskLimitSet.from_values(values, status=LimitSetStatus.REGISTRY_DEFAULT)
+    assert PER_TRADE in _consumed_by_the_limit_set(defaults)
 
 
 # --- K9: the export is regenerated ----------------------------------------------------------------

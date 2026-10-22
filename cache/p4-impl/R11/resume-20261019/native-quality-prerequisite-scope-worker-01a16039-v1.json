@@ -1,0 +1,1086 @@
+{
+  "schema": "same-r11-native-quality-frozen-raw-prerequisite-scope-worker-v1",
+  "status": "CACHE_ONLY_PROPOSAL_NO_IMPLEMENTATION_OR_NEW_ACTUAL_CLAIM",
+  "author": "/root/worker_failure_review / 01a16039",
+  "basis": {
+    "assessment": {
+      "sha256": "7662b420df7e87e71675917a5a40f81c461f1530c997ef6c3a0e07e562a7170c",
+      "bytes": 8681
+    },
+    "prior_time_review": {
+      "sha256": "747b1edb11784afb4a6165e481515e07b16a0405f394e277060410f46197da28",
+      "bytes": 11215
+    },
+    "assessment_scope": "Incremental refresh of unchanged quality source chronology, not a producer implementation or a whole-repository scan."
+  },
+  "gate_and_ownership_boundary": [
+    "Same R11 claim. Parent owns tracked source/docs/memory/Git/sync/manifest/router and any later exact source claim. This helper writes this new cache proposal only.",
+    "Actual guard18 adoption is a distinct current epoch; actual211 and authoritative whole gate are not accepted by this proposal. Current source969 plus parent inventory/hash-only item is not the old source968 clean snapshot.",
+    "No product import, clock observation, probe, network, Docker/pytest/static rerun, source/runtime or account action. Existing completed tests are inventory/preservation requirements only, never rerun or acceptance here."
+  ],
+  "precedence": {
+    "pins": {
+      "docs/spec/RULES-PRECEDENCE.md": {
+        "sha256": "9b150a55ed052bd388c58d0c32a962cb9f0c6acb138463a1ae0d02ca742cee23",
+        "bytes": 11425
+      },
+      "docs/spec/master-prompt.md": {
+        "sha256": "6b4109f8ebd9d0e4cf66d5af4a0144da4968d1328bb91760cb26c0e36e94e5b1",
+        "bytes": 30020
+      },
+      "docs/spec/readme-answers.md": {
+        "sha256": "eb5ef1e2a5712089279ca60594bdbdcbe2776061cbd45b99d951722dbef88917",
+        "bytes": 153728
+      },
+      "docs/HANDOFF.md": {
+        "sha256": "a9488d9edd5d0b96121ba9ed2e0959d655550687c219eb71b049e0da8895e335",
+        "bytes": 405031
+      }
+    },
+    "governing": [
+      "RULES-PRECEDENCE makes master-prompt the product baseline with recorded later amendments. M55 missing/stale/corrupt critical data and abnormal latency -> NO TRADE; M66 never assume disconnected history; M73 never invent market facts.",
+      "M84/M85 retain component design/implementation/test/run/validate/document and previous-phase gate discipline. The 2026-10-19 numbered decision-quality amendment explicitly requires code/tests and preserves mandatory source sufficiency, hard limits and gates.",
+      "HANDOFF is a published historical checkpoint for the current guard claim; newer parent verified adoption/run status takes precedence over its older pending-cache wording. This report updates neither HANDOFF nor product decisions.",
+      "A clock representation or source chronology engineering choice is not a new user threshold, quality policy, launch gate or assertion of exact UTC at M1. Linux product/runtime amendment remains in force."
+    ]
+  },
+  "current_chronology": [
+    {
+      "at": "publisher.py:390-461",
+      "fact": "Actual writer/predecessor starts first, then mono now, _context estimate, later host UTC and link facts, watch/candle source, snapshots/per-symbol sources/hysteresis, global mutable inputs, structural copy/native publish, legacy output. This is not freeze-before-bracket."
+    },
+    {
+      "at": "publisher.py:463-483",
+      "fact": "_estimate reads a current projection before a later host read. exchange_ms uses host_floor + offset_floor; it cannot be reinterpreted as floor((U+offset)/ms) or exact prior judgment UTC."
+    },
+    {
+      "at": "publisher.py:505-621",
+      "fact": "Admission, series, component/depth links, book/resync facts, activity/tracking/proofs, lag/loop/RTT/reconnect/resume and _seen/_hysteresis are consumed later. Freeze must cover them all, including zero/None/absent records and original instrument keys."
+    },
+    {
+      "at": "market_quality.py:1031; loopmon.py:100; resync.py:164; supervisor.py:1242",
+      "fact": "SampleWindow.stats prunes its live deque; resync.in_window prunes its live window; reconnect_times reads another monotonic clock internally. A pre-M0 result of these accessors is already time-projected and cannot just be labelled evaluated at M1."
+    },
+    {
+      "at": "publisher.py:690; session.py:1210-1232",
+      "fact": "ResumeTracker.update changes _epoch/_since and calls a live repair checker over streaming/links/listings/proof times/books. Treat resume history/repair operands as part of speculative state, not a read-only Boolean callback."
+    },
+    {
+      "at": "publisher.py:365; market_quality.py:2443-2597",
+      "fact": "Hysteresis mutates _tracks and _Track fields plus publisher _seen; reset/forget also alter accepted memory. Existing failed legacy passes intentionally have no rollback guarantee. New native accepted-history semantics cannot be retroactively attributed to legacy."
+    },
+    {
+      "at": "state.py:269-306; risk/market_source.py:427-506",
+      "fact": "Legacy _QualityPassWriter.publish discards source_pass.publish() result. ASSOCIATED means the structural legacy predecessor survived; native complete-root CAS may still be STALE after clock/financial publication. New native scratch acceptance must use the actual native publication outcome, not ASSOCIATED alone."
+    },
+    {
+      "at": "memory_store.py:1446-1458; clock.py:111; clock_plan.py:174",
+      "fact": "capture() is detached public clock inspection. estimate() reads later mono/UTC. New native producer must retain the same repository's actual private clock leaf from the writer's original root, then use original SystemClock.read_bracket and existing full-bracket arithmetic off-lock."
+    }
+  ],
+  "recommended_bounded_contract": {
+    "output": "A genuine historical native quality pass with retained original frozen raw graph, accepted hysteresis predecessor and original clock bracket/owned source association. It is neither current ENTRY authority nor a complete native risk policy input.",
+    "chronology": [
+      "Enter the existing fixed owner quality writer/invocation before any capture callback. Capture original quality control and the private same-root market/clock predecessor from that invocation. Exact graph ownership, declared native methods and accepted-history predecessor must be checked before any unknown descriptor/protocol/callback can run.",
+      "Freeze the full finite actual raw graph and a coherent accepted-history predecessor. Use bounded native scalar/container copies, original nullable receipts and keys. Frozen lag samples retain the originally observed lag/offset history; do not recompute old lags using a new offset. No clock read or probe is needed to take a source snapshot.",
+      "Finish raw capture, validate same invocation/source/predecessor survived capture, then take exactly the original native M0/U/M1 bracket through the held SystemClock implementation. No summary may be secretly refreshed or imported between these operations.",
+      "At M1 evaluate the frozen graph with existing pure quality rules/configured thresholds on scratch state. Recompute age-dependent admission, windows/percentiles, resync/reconnect counts, activity decay and resume/hysteresis transitions at M1 from frozen operands. No live getters, source callbacks, estimator.estimate, host now, proof scheduling or probes enter the computation after freeze.",
+      "Compile/project the retained original owned clock snapshot over the entire original closed bracket, preserving selected sample/index/offset, ordered reasons/state, full uncertainty endpoints and explicitly chosen dependency. U+offset is an observation association inside the bracket; M1 remains monotonic evaluation reference, not a point whose exact UTC was observed.",
+      "Prebuild structural publication, copies, shells and scratch accepted-state replacement outside the existing publication lock. Final held original checks revalidate actual invocation/control, source/clock root and accepted-history predecessor. Full-root/source/clock A-B-A or governing close cannot be repaired by equal records or a fresh read. No automatic retry against a new predecessor.",
+      "Install scratch accepted hysteresis/resume only after this actual native publication wins, using a prebuilt fixed-field no-callback finalization tied to that winner. On stale/copy/validation/failure discard scratch; retain the latest actual winner and its accepted history. Legacy display publication behavior remains its existing separately documented behavior.",
+      "Delayed work/publication keeps the original M1/bracket/observation. No restamp, renewed sample, current offset substitution or native DTO flag can establish present validity. A future consumer still needs its actual current source/temporal predicate proof."
+    ],
+    "raw_inventory": [
+      {
+        "group": "symbol/universe/admission",
+        "capture": "Detached SymbolSnapshot + original ContractRecord/session/timestamps/update IDs, tracker original fetched_mono per venue/configured listing max age, watch set and original symbol ordering; retained original instrument identities."
+      },
+      {
+        "group": "connections/books/candles/proofs",
+        "capture": "Every used component/depth link, ConnectionFacts and raw reconnect timestamps; actual book state/verified time/top mismatch + raw resync timestamps; SeriesFacts for each actual timeframe/source binding; original RestProof tuples, tracking origin and activity weight/last time/time constant."
+      },
+      {
+        "group": "global monitors",
+        "capture": "LatencyTracker sample-window pairs, baseline points and spans; existing lag uncertainty and its observed source meaning; loop-window pairs/span; per-host bounded REST RTT tuples and host membership. Recompute at M1 on detached native scratch, not on live stats(now)."
+      },
+      {
+        "group": "resume and policy",
+        "capture": "QualityPolicy and BookPolicy originals; store invalidation epoch; streaming flag, repair link frames/phases, listing presence, last proof success by actual venue, book usability; ResumeTracker epoch/since predecessor. Preserve unavailable/unknown instead of defaulting to health."
+      },
+      {
+        "group": "accepted history",
+        "capture": "Complete original hysteresis _Track state (effective/last/pending/clearing/worst/long_clear/transitions), _seen and reset/forget lineage. Display _shown/_last_global/_passes belong only if the new API emits PassResult/events; their acceptance must not silently advance on an aborted native pass."
+      },
+      {
+        "group": "owned time",
+        "capture": "Original writer invocation expected root, actual same-repository clock leaf/source/snapshot and fixed SystemClock binding. Outward ClockSourceView, public CompiledClockPlan or equal snapshot alone is insufficient provenance."
+      }
+    ]
+  },
+  "proposed_source_scope_for_later_root_claim": [
+    {
+      "path": "src/trader/marketdata/publisher.py",
+      "bounded_delta": "Add a separate private native frozen-input evaluation path/scratch accepted history, preserving old run_pass/helpers/legacy mutation semantics. Never call old run_pass first and then a second native evaluation: that would consume hysteresis twice and produce two times."
+    },
+    {
+      "path": "src/trader/admin/ctl/market_source.py",
+      "bounded_delta": "Extend the existing fixed native writer with finite original-graph raw capture + original private clock association and native result handling; keep direct source/registry/inventory checks. No general callback provider, new source store or donated snapshot API."
+    },
+    {
+      "path": "src/trader/marketdata/state.py",
+      "bounded_delta": "Reuse existing writer/candidate/predecessor/copy seam; add explicit native result/final accepted-history integration without changing what old ASSOCIATED means or discarding actual latest legacy publication."
+    },
+    {
+      "path": "src/trader_domain/quality_publication.py",
+      "bounded_delta": "Add one factual exact new time variant/copy dispatch only if needed. Preserve LegacyQualityTime fields, judgment_utc_nsNone, old rows/graphs and signed split floors. No defaultNone added to legacy graphs and no new wire record/authority flag."
+    },
+    {
+      "path": "src/trader_domain/market_quality.py",
+      "bounded_delta": "Only if selected as home of closed raw/scratch copying: explicit finite snapshot/clone primitives for window/activity/RTT/hysteresis state, reusing current arithmetic/apply rules unchanged. Do not alter quality thresholds, warm-up/hold semantics or blanket-replace old live algorithms."
+    },
+    {
+      "path": "src/trader/marketdata/session.py",
+      "bounded_delta": "Only the explicitly reviewed original native invocation/routing and freezeable repair operands. Keep old diagnostic/injected publisher callers and event cadence semantics. Decide routing before an actual claim; a new method never called by the real owner is not runtime integration."
+    }
+  ],
+  "read_only_dependency_paths_not_automatic_write_scope": [
+    "src/trader/marketdata/loopmon.py",
+    "src/trader/marketdata/universe.py",
+    "src/trader/marketdata/book_sync.py",
+    "src/trader/marketdata/resync.py",
+    "src/trader/marketdata/candle_store.py",
+    "src/trader/marketdata/supervisor.py",
+    "src/trader/marketdata/link.py",
+    "src/trader/marketdata/reconcile.py",
+    "src/trader/risk/memory_store.py",
+    "src/trader/risk/market_source.py",
+    "src/trader_domain/clock.py",
+    "src/trader_domain/clock_plan.py"
+  ],
+  "preservation_and_test_scope": {
+    "old_modules": {
+      "tests/unit/marketdata/test_quality_publication.py": {
+        "pin": {
+          "sha256": "9de54b910552df673c6b64165b47e0081a86269e28e3b2438d2634ebcce39d84",
+          "bytes": 31888
+        },
+        "test_function_count_only_not_pytest_cases": 29,
+        "module_ast_without_locations_sha256": "ce3b4333a87e237b93e7e757e846ff8bbc364f8d28c114e384c5159364c5d29f",
+        "original_test_functions": [
+          "test_actual_pass_retains_every_original_row_and_actual_aggregate_operands",
+          "test_actual_listing_unknown_is_retained_without_fabricated_optional_requirements",
+          "test_legacy_time_keeps_exact_signed_split_floor_not_new_corrected_arithmetic",
+          "test_legacy_signing_usable_alarm_is_not_an_entry_health_claim",
+          "test_actual_publisher_retains_original_m0_and_later_u_without_extra_observations",
+          "test_capture_does_not_read_clock_renew_age_or_synthesize_unknown",
+          "test_only_judgment_verdict_times_are_m0_older_since_and_nullable_receipts_survive",
+          "test_normal_market_tick_preserves_original_capture_instead_of_backfilling",
+          "test_direct_legacy_publication_never_creates_complete_association",
+          "test_invalid_direct_legacy_key_preserves_current_whole_publication",
+          "test_equal_listing_refresh_retains_original_time_and_complete_rows",
+          "test_actual_listing_change_invalidates_complete_capture",
+          "test_any_valid_disconnect_clears_association_even_without_affected_rows",
+          "test_invalidate_all_clears_batch_and_legacy_outputs",
+          "test_rejected_control_does_not_clear_previous_association",
+          "test_forged_original_graph_cannot_replace_any_component",
+          "test_legacy_time_rejects_coercible_original_scalar",
+          "test_public_data_classes_are_required_frozen_slots_and_keyword_only",
+          "test_input_and_two_outward_graphs_are_detached_from_legacy_getters",
+          "test_actual_publisher_original_record_graph_does_not_alias_private_capture",
+          "test_original_decimal_encodings_and_framework_cached_properties_are_preserved",
+          "test_actual_reentrant_control_prevents_outer_complete_association",
+          "test_equal_refresh_during_pass_does_not_invalidate_actual_predecessor",
+          "test_writer_predecessor_is_captured_before_original_m0_callback",
+          "test_actual_early_proof_request_is_not_rolled_back_by_reentrant_invalidation",
+          "test_private_writer_detects_copy_time_reentrancy_after_all_validation",
+          "test_failed_publication_preserves_previous_batch_without_hysteresis_rollback_claim",
+          "test_copy_failure_retains_latest_reentrant_legacy_publication_not_initial_pointer",
+          "test_failure_after_store_does_not_mislabel_completed_publication_unpublished"
+        ]
+      },
+      "tests/unit/marketdata/test_publisher.py": {
+        "pin": {
+          "sha256": "8a6ef225fd4db0c5b4b555a6fa1a042e44ece1477219d4f37df494168930796d",
+          "bytes": 48264
+        },
+        "test_function_count_only_not_pytest_cases": 62,
+        "module_ast_without_locations_sha256": "36a1b597dedf1d074869f2073da10940d89f60ca12e6a455f6966d92361a34ae",
+        "original_test_functions": [
+          "test_the_publish_period_is_one_second",
+          "test_the_local_update_id_is_the_newest_id_of_the_top_and_the_book",
+          "test_without_a_top_there_is_no_local_id_even_with_a_book",
+          "test_a_mark_is_from_rest_only_when_its_source_says_so",
+          "test_the_worst_input_is_the_highest_rank_and_the_first_of_equals",
+          "test_a_healthy_world_is_fresh_and_its_gate_is_open",
+          "test_the_verdicts_are_stored_for_the_view",
+          "test_a_symbol_that_is_not_trading_is_neither_scored_nor_stored",
+          "test_a_symbol_that_is_not_trading_does_not_enter_the_breadth_share",
+          "test_a_world_that_has_received_nothing_is_unknown_and_not_a_feed_fault",
+          "test_the_first_good_data_is_shown_at_once_after_a_start_that_was_unknown",
+          "test_when_most_symbols_are_stale_the_feed_is_at_fault_and_every_gate_is_closed",
+          "test_a_worse_state_is_shown_at_once_and_a_better_one_only_after_the_clear_hold",
+          "test_a_link_that_does_not_exist_makes_its_symbols_unknown_never_fresh",
+          "test_a_dead_link_makes_the_symbols_that_ride_it_disconnected",
+          "test_a_symbol_depends_on_the_link_that_delivered_its_top",
+          "test_a_watched_symbol_also_depends_on_the_link_of_its_depth_stream",
+          "test_the_global_verdict_lists_the_links_the_supervisor_reports",
+          "test_a_mark_from_the_rest_fallback_is_lagging_and_the_gate_stays_open",
+          "test_a_missing_mark_is_stale_and_the_book_top_cannot_be_called_idle",
+          "test_a_session_that_is_closed_never_turns_a_stale_symbol_into_a_quiet_one",
+          "test_a_silence_covered_by_a_rest_proof_is_quiet_and_the_gate_stays_open",
+          "test_a_quiet_symbol_of_a_closed_market_says_so",
+          "test_a_session_that_has_ended_no_longer_annotates",
+          "test_a_silence_without_a_proof_is_stale_never_quiet",
+          "test_a_proof_covers_a_silence_only_while_it_is_young_enough",
+          "test_a_proof_ahead_is_evidence_only_after_its_grace_one_level_at_once",
+          "test_a_silent_real_time_top_without_a_proof_asks_for_one_and_is_fresh_while_it_comes",
+          "test_a_silent_top_whose_proof_cannot_come_is_stale",
+          "test_a_covered_silence_and_a_throttled_top_ask_for_no_early_proof",
+          "test_a_proof_taken_before_the_silence_began_does_not_cover_it",
+          "test_a_rest_row_ahead_of_the_local_state_is_a_gap",
+          "test_a_rest_row_with_the_same_id_and_another_top_is_a_desync",
+          "test_a_crossed_top_is_crossed_and_closes_the_gate_with_the_book_code",
+          "test_a_price_far_from_the_mark_is_invalid_after_its_hold",
+          "test_a_watched_symbol_without_book_facts_is_unknown_while_its_book_is_rebuilt",
+          "test_a_watched_symbol_with_a_verified_book_is_fresh_and_a_desynced_one_is_not",
+          "test_a_book_that_is_not_verified_for_long_is_unknown",
+          "test_a_symbol_that_is_not_watched_has_no_book_input_even_if_facts_exist",
+          "test_without_a_candle_source_the_bars_are_not_critical",
+          "test_a_candle_source_makes_the_bars_of_its_symbols_critical_and_only_theirs",
+          "test_a_symbol_whose_bars_are_missing_is_unknown_and_its_gate_is_closed",
+          "test_bars_cannot_be_judged_without_a_usable_clock",
+          "test_the_exchange_time_is_the_host_time_plus_the_offset_and_decides_which_bars_are_due",
+          "test_the_session_edge_is_judged_on_the_exchange_clock",
+          "test_a_gate_that_closes_with_an_unchanged_state_is_still_a_change_for_the_subscribers",
+          "test_a_listing_that_is_too_old_admits_nothing",
+          "test_an_unusable_clock_makes_the_latency_unknown_and_closes_every_gate",
+          "test_a_slow_stream_degrades_every_symbol_but_keeps_the_gates_open",
+          "test_a_reconnect_storm_closes_the_feed_and_a_burst_only_warns",
+          "test_reconnects_outside_the_window_do_not_count",
+          "test_the_rest_round_trip_is_judged_per_host",
+          "test_a_rest_path_that_went_quiet_is_unknown_by_the_age_of_its_samples",
+          "test_a_blocked_event_loop_is_a_global_fault",
+          "test_a_pending_resume_makes_every_symbol_unknown_until_it_is_repaired",
+          "test_the_changes_of_a_pass_are_the_symbols_whose_state_or_gate_differ",
+          "test_forgetting_a_symbol_lists_it_as_changed_again",
+          "test_the_global_inputs_are_remembered_under_one_subject",
+          "test_the_resume_tracker_is_not_pending_until_the_epoch_changes",
+          "test_a_new_epoch_is_pending_until_the_repair_is_complete_since_that_moment",
+          "test_a_second_invalidation_restarts_the_repair",
+          "test_a_repair_that_is_complete_at_once_is_not_pending"
+        ]
+      },
+      "tests/unit/ctl/test_market_source_wiring.py": {
+        "pin": {
+          "sha256": "64cc5968e400ccf06c9787495288b73ed2faa725fddc8dd44149e0a839dec7ec",
+          "bytes": 6201
+        },
+        "test_function_count_only_not_pytest_cases": 8,
+        "module_ast_without_locations_sha256": "e727afb59a526332e0568e5296fbcf7fa22db52fde9de44f9e442ceb82bc2eed",
+        "original_test_functions": [
+          "test_actual_fixed_world_binds_once_without_request_or_stream_start",
+          "test_factory_and_initial_bind_do_not_measure_or_restamp_sources",
+          "test_hub_and_store_require_an_explicit_writer_without_a_production_default",
+          "test_a_caller_cannot_donate_a_backend_or_public_frame",
+          "test_bind_refuses_equal_or_foreign_native_graph_before_positive_publication",
+          "test_native_history_constructor_can_install_its_handler_before_bind",
+          "test_legal_external_candle_port_is_diagnostic_not_owned_history",
+          "test_diagnostic_writer_is_explicit_fresh_and_never_native_authority"
+        ]
+      },
+      "tests/unit/risk/test_owned_clock_source.py": {
+        "pin": {
+          "sha256": "a7a3ad83b2efc7f9d9d767febeaa419cfe9fb0a0e6318a5c84c1c137178d34ee",
+          "bytes": 37866
+        },
+        "test_function_count_only_not_pytest_cases": 27,
+        "module_ast_without_locations_sha256": "97231e3f0f806c60301bab77217d27088dc3924b87ead19e1bdf95ed041182cc",
+        "original_test_functions": [
+          "test_required_config_constructs_empty_history_without_any_time_or_source_read",
+          "test_each_config_collaborator_is_explicitly_required",
+          "test_consumed_original_policy_cannot_be_repaired_or_coerced",
+          "test_stored_defaults_are_legitimate_and_config_rejects_wrong_original_source",
+          "test_repository_revalidates_actual_config_slots_without_default_repair",
+          "test_missing_composition_methods_are_refused_without_calling_a_provider",
+          "test_actual_configured_probe_installs_independent_integer_sample_once",
+          "test_successive_actual_probes_keep_exact_configured_tail_and_clear_invalidation",
+          "test_capture_has_no_clock_read_and_estimate_projects_current_utc_plus_offset_off_lock",
+          "test_caller_and_each_outward_graph_are_detached_from_private_clock",
+          "test_two_repositories_with_same_collaborators_have_independent_owned_histories",
+          "test_actual_private_probers_are_new_and_never_the_owned_history",
+          "test_public_inspection_results_revalidate_forged_original_nested_graphs",
+          "test_reentrant_later_control_does_not_rewrite_captured_historical_observation",
+          "test_real_financial_publication_during_probe_makes_valid_sample_stale",
+          "test_actual_clock_publication_rejects_prepared_book_even_with_identical_stamp",
+          "test_invalidation_during_real_await_cannot_be_cleared_by_old_candidate",
+          "test_invalidation_composes_latest_real_financial_root_instead_of_stale_dropping",
+          "test_repeated_equal_invalidation_and_genuine_aba_do_not_revive_old_predecessor",
+          "test_two_actual_concurrent_candidates_install_at_most_one_without_retry",
+          "test_original_await_failure_preserves_actual_latest_root_without_rollback",
+          "test_actual_native_rejection_keeps_original_reason_and_installs_nothing",
+          "test_physical_source_error_identity_is_not_reclassified_as_stale",
+          "test_both_public_results_are_prebuilt_off_lock_before_any_candidate_store",
+          "test_genuine_reentrant_invalidation_survives_later_actual_copy_failure",
+          "test_invalidation_only_builds_one_latest_native_shell_and_allocation_failure_is_honest",
+          "test_exact_committed_retry_and_genuine_close_do_not_consume_new_clock_evidence"
+        ]
+      },
+      "tests/unit/clock/test_clock_plan.py": {
+        "pin": {
+          "sha256": "6c929d0312be26d641dee9264b417e59622bab1e8ddab231e33d25d379ef3e49",
+          "bytes": 23978
+        },
+        "test_function_count_only_not_pytest_cases": 27,
+        "module_ast_without_locations_sha256": "791d07839fe3b66cac0a0f039b45175a2509ba2e2f5f1cf5c2cfa8c52722ed8b",
+        "original_test_functions": [
+          "test_exact_health_component_matches_rational_crossings_and_raw_public_predicates",
+          "test_same_no_trade_state_different_ordered_reason_component_does_not_match",
+          "test_stable_no_trade_can_match_mathematically_without_entry_permission",
+          "test_actual_float_threshold_semantics_are_not_reinterpreted_as_fraction",
+          "test_nondividing_drift_floor_has_exact_first_nanosecond",
+          "test_upper_ceiling_and_current_host_utc_are_retained_not_anchored_or_lower_bound",
+          "test_better_sample_only_inside_final_bracket_defeats_matching_endpoints",
+          "test_worse_interior_membership_and_changed_stable_reference_set_are_distinct",
+          "test_unstable_reference_mask_refuses_set_mode_but_not_selected_mode",
+          "test_original_tuple_tie_slot_is_preserved",
+          "test_all_sixty_four_original_slots_and_newer_anchor_rank_are_kept",
+          "test_signed_skew_and_age_boundaries_match_raw_inequality",
+          "test_exact_maximum_age_and_negative_age_do_not_hide_behind_health",
+          "test_no_new_final_vs_reference_chronology_or_barclock_domain_is_invented",
+          "test_unconsumed_huge_float_branches_do_not_create_new_overflow",
+          "test_actually_consumed_huge_float_overflow_is_not_hidden",
+          "test_each_compile_dependency_is_required",
+          "test_unknown_dependency_and_wrong_final_plan_class_are_not_interpreted",
+          "test_original_policy_graph_is_not_default_repaired_or_coerced",
+          "test_raw_read_shape_failures_are_not_repaired",
+          "test_reversed_raw_bracket_preparation_and_final_mismatch_are_distinct",
+          "test_unavailable_reference_or_unstable_health_never_manufactures_a_plan",
+          "test_compile_rejects_subclass_before_dynamic_projector_dispatch",
+          "test_detached_public_graphs_and_poisoned_metadata_cannot_change_flat_checker",
+          "test_compilation_has_no_hidden_native_clock_reads",
+          "test_native_read_order_and_exception_identity_no_partial_success",
+          "test_invalid_native_values_or_reversed_order_refuse_before_success"
+        ]
+      },
+      "tests/unit/domain/test_market_quality.py": {
+        "pin": {
+          "sha256": "8894c84935171ccd21d6c156cef725bc13c6d45c425ea18d50d86f376da19a06",
+          "bytes": 37176
+        },
+        "test_function_count_only_not_pytest_cases": 73,
+        "module_ast_without_locations_sha256": "4b8786c0c3edf9c4a387a3529ba605fdcffbbe7f8fde02cec83d4842af786b8d",
+        "original_test_functions": [
+          "test_the_ten_states_are_in_the_planned_severity_order",
+          "test_every_state_maps_to_its_status",
+          "test_unknown_is_never_pass_and_only_fresh_and_quiet_pass",
+          "test_the_status_words_are_the_words_of_the_preflight_report",
+          "test_worse_state_is_the_maximum_by_rank",
+          "test_the_global_states_are_ordered_and_unknown_is_the_highest",
+          "test_the_input_kinds_are_six_of_a_symbol_and_six_of_everybody",
+          "test_there_are_exactly_the_four_codes_of_m55",
+          "test_each_failing_input_raises_the_code_of_its_class",
+          "test_a_passing_or_warning_input_raises_no_code",
+          "test_every_failing_or_unknown_input_raises_exactly_one_of_the_four_codes",
+          "test_a_latency_verdict_that_measured_nothing_cannot_prove_freshness_it_is_not_slow",
+          "test_a_measured_latency_fault_keeps_its_code_beside_a_missing_measurement",
+          "test_only_an_unknown_latency_verdict_can_be_unmeasured_a_failure_is_always_a_measurement",
+          "test_an_unmeasured_reason_changes_nothing_for_the_inputs_that_are_not_latency",
+          "test_a_latency_verdict_with_a_reason_that_says_nothing_about_a_measurement_stays_abnormal",
+          "test_a_verdict_holds_what_it_was_given",
+          "test_a_verdict_that_contradicts_itself_is_refused",
+          "test_a_verdict_is_frozen_and_slotted",
+          "test_a_hold_is_allowed_only_on_a_failing_or_unknown_verdict",
+          "test_the_reasons_are_stable_printable_rule_ids",
+          "test_the_policy_has_no_default_value_for_any_threshold",
+          "test_the_policy_is_built_from_the_registry_values_key_by_key",
+          "test_the_policy_carries_the_documented_numbers",
+          "test_a_missing_key_is_refused_and_named_never_defaulted",
+          "test_a_threshold_of_the_wrong_kind_or_range_is_refused",
+          "test_an_unknown_field_is_refused_and_the_policy_is_frozen",
+          "test_a_strict_ordering_between_thresholds_is_enforced",
+          "test_the_fractions_must_be_ordered",
+          "test_the_realtime_floor_may_equal_but_not_exceed_the_throttled_floor",
+          "test_the_window_may_equal_but_not_exceed_the_baseline",
+          "test_the_throttled_grace_must_fit_inside_the_proof_lifetime_with_the_cadence",
+          "test_the_throttled_floor_may_not_exceed_the_silence_cap",
+          "test_the_contradiction_rules_name_the_registry_key_and_skip_missing_fields",
+          "test_the_reconnect_warning_is_half_the_storm_count_rounded_up",
+          "test_the_book_policy_takes_the_two_book_thresholds",
+          "test_the_nearest_rank_percentile_is_exact_at_every_boundary",
+          "test_an_empty_sample_has_no_percentile_and_a_bad_percent_is_refused",
+          "test_a_sample_exactly_one_window_old_is_kept_and_an_older_one_is_not",
+          "test_the_window_reports_count_and_three_percentiles",
+          "test_the_window_refuses_non_finite_values_and_clamps_a_backward_reading",
+          "test_the_window_is_bounded_and_counts_what_it_drops",
+          "test_a_window_needs_positive_bounds",
+          "test_the_tracker_percentiles_equal_a_brute_force_reference",
+          "test_an_empty_tracker_reports_nothing",
+          "test_a_steady_lag_has_no_excess",
+          "test_a_rise_in_lag_shows_as_the_excess_of_the_median_over_its_baseline",
+          "test_the_excess_does_not_depend_on_a_constant_error_of_the_clock_offset",
+          "test_a_baseline_point_older_than_the_span_is_forgotten",
+          "test_a_baseline_point_is_forgotten_by_age_when_traffic_is_sparse",
+          "test_a_baseline_point_exactly_one_span_old_still_counts_and_one_nanosecond_older_does_not",
+          "test_the_baseline_waits_for_enough_samples_and_is_never_above_the_median",
+          "test_the_tracker_refuses_a_non_finite_lag_and_a_baseline_shorter_than_the_window",
+          "test_the_lag_is_receipt_plus_offset_minus_event_time",
+          "test_the_uncertainty_of_a_usable_estimate_is_given_in_milliseconds",
+          "test_an_estimate_that_is_not_usable_has_no_uncertainty",
+          "test_a_message_is_overage_only_above_the_limit",
+          "test_a_new_tracker_reads_zero",
+          "test_a_steady_stream_is_read_back_as_its_rate",
+          "test_the_rate_fades_with_the_time_constant",
+          "test_one_change_decays_from_a_single_event",
+          "test_a_count_adds_that_many_changes",
+          "test_a_reading_that_goes_backwards_is_clamped_and_counted",
+          "test_the_rate_refuses_a_bad_window_or_count",
+          "test_the_silence_limit_follows_the_rate_between_the_floor_and_the_cap",
+          "test_the_silence_limit_uses_the_policy_numbers_and_never_leaves_its_bounds",
+          "test_the_silence_limit_refuses_a_rate_that_is_not_a_number_from_zero",
+          "test_the_median_of_a_host_is_the_nearest_rank_of_its_last_eight",
+          "test_only_the_last_eight_samples_count",
+          "test_a_sample_older_than_the_limit_does_not_count",
+          "test_each_host_keeps_its_own_samples",
+          "test_the_window_refuses_odd_hosts_and_numbers_and_too_many_hosts",
+          "test_the_evidence_type_is_a_tuple_of_name_and_number_pairs"
+        ]
+      },
+      "tests/unit/domain/test_market_quality_rules.py": {
+        "pin": {
+          "sha256": "1a8fd4132cc379f2f2bec6bd022221c0c58655e6a58d6fbfa5c5ef8c8fefbd97",
+          "bytes": 74881
+        },
+        "test_function_count_only_not_pytest_cases": 134,
+        "module_ast_without_locations_sha256": "8fd16ae9c1860cee4d3847f39978af7bd89a2b95edf1876ed512fbab8b387d85",
+        "original_test_functions": [
+          "test_a_link_is_dead_only_when_its_canary_has_been_silent_longer_than_the_limit",
+          "test_the_silence_limit_is_the_policys",
+          "test_a_link_that_is_not_live_is_disconnected_or_unknown_whatever_frames_it_had",
+          "test_a_link_that_is_subscribing_is_unproven_even_with_a_frame",
+          "test_an_acknowledgement_is_never_proof_and_a_silent_subscription_is_named_after_the_deadline",
+          "test_a_live_link_with_no_ack_and_no_frame_is_just_unproven",
+          "test_a_stream_mark_is_stale_only_beyond_four_seconds",
+          "test_the_mark_limit_is_the_policys_and_seven_seconds_is_for_the_three_second_push",
+          "test_a_rest_fallback_mark_is_a_degraded_source_until_its_own_limit",
+          "test_a_fresh_rest_mark_counts_even_while_the_stream_link_is_dead",
+          "test_a_mark_that_never_arrived_is_stale_not_fresh",
+          "test_a_dead_or_unproven_link_decides_before_the_age",
+          "test_a_top_that_changed_a_moment_ago_is_fresh",
+          "test_without_a_proof_silence_beyond_the_limit_is_stale_never_quiet",
+          "test_the_realtime_floor_is_2000_ms_and_the_throttled_floor_12000_ms",
+          "test_a_quiet_symbol_waits_k_over_rate_before_it_needs_a_proof",
+          "test_silence_with_a_covering_proof_is_quiet",
+          "test_a_closed_session_only_annotates_a_quiet_symbol",
+          "test_a_proof_keeps_a_silent_symbol_quiet_for_180_seconds_only",
+          "test_the_proof_lifetime_is_the_policys",
+          "test_a_proof_that_is_not_ahead_covers_a_silence_at_once_whatever_its_grace",
+          "test_the_cover_shown_is_the_newest_proof_that_covers_the_silence",
+          "test_a_proof_inside_its_grace_that_is_ahead_or_differs_neither_covers_nor_faults",
+          "test_an_early_proof_on_its_way_keeps_a_silence_fresh_and_nothing_else",
+          "test_proof_pending_is_a_bool",
+          "test_a_rest_row_ahead_of_the_local_state_is_a_gap_only_after_the_grace",
+          "test_the_same_id_with_a_different_top_is_desync_and_an_older_rest_row_is_fine",
+          "test_a_gap_is_found_whatever_the_silence_and_beats_a_quiet_verdict",
+          "test_a_proof_taken_before_the_silence_began_proves_nothing_about_it",
+          "test_silence_is_measured_from_the_moment_the_hub_began_to_expect_rows",
+          "test_a_tradfi_symbol_silent_for_ten_minutes_is_quiet_with_a_proof_and_stale_without",
+          "test_a_newer_proof_that_is_still_inside_its_grace_does_not_hide_an_older_covering_one",
+          "test_the_newest_graced_proof_decides_between_two",
+          "test_a_heartbeat_that_flows_while_a_symbol_is_silent_never_disconnects_it",
+          "test_a_dead_link_an_unproven_link_and_a_missing_heartbeat_decide_first",
+          "test_a_symbol_that_never_had_a_row_is_unknown_not_fresh",
+          "test_the_facts_of_a_top_refuse_what_cannot_be_true",
+          "test_the_captured_prices_are_sane",
+          "test_no_price_at_all_is_unknown_and_one_price_is_judged_alone",
+          "test_md_20_a_price_and_a_quantity_must_be_above_zero",
+          "test_an_empty_side_is_not_compared_with_the_mark",
+          "test_a_mark_price_of_zero_is_invalid_and_a_missing_index_is_not_a_fault",
+          "test_md_21_a_book_price_must_sit_on_the_tick",
+          "test_md_21_the_tick_counts_from_the_minimum_price_not_from_zero",
+          "test_md_21_a_book_price_must_be_inside_the_price_filter",
+          "test_md_21_the_edges_of_the_price_filter_are_inside",
+          "test_md_21_a_disabled_filter_is_not_checked",
+          "test_md_21_the_mark_and_index_prices_are_never_tick_checked",
+          "test_md_21_the_largest_validated_ratio_of_price_to_tick_is_still_computed_exactly",
+          "test_md_21_a_ratio_beyond_the_arithmetic_is_off_tick_not_a_crash",
+          "test_md_22_a_book_price_outside_the_percent_band_is_invalid_after_a_hold",
+          "test_md_22_the_band_needs_a_mark_and_a_filter_and_a_zero_multiplier_is_off",
+          "test_md_23_a_bid_at_or_above_the_ask_is_crossed_at_once",
+          "test_md_23_a_bid_below_the_ask_is_not_crossed",
+          "test_md_23_a_crossed_or_empty_top_is_immediate_even_beside_a_held_statistical_fault",
+          "test_md_23_the_same_top_next_to_the_mark_is_crossed_at_once_as_before",
+          "test_a_held_statistical_fault_stays_held_beside_a_warning_that_is_not_held",
+          "test_md_24_the_mid_may_differ_from_the_mark_by_50_bps_and_must_not_by_100",
+          "test_md_24_a_failing_deviation_carries_the_hold_and_a_warning_does_not",
+          "test_md_24_the_limits_are_the_policys",
+          "test_md_24_mark_against_index_is_not_a_validity_test",
+          "test_md_24_the_outlier_source_is_named_by_its_distance_from_the_index",
+          "test_the_worst_finding_decides_and_every_reason_is_listed_worst_first",
+          "test_a_fault_of_the_top_does_not_hide_a_fault_of_the_mark",
+          "test_a_coin_m_contract_is_checked_like_any_other",
+          "test_a_synced_verified_book_is_fresh",
+          "test_md_35_a_book_not_verified_for_180_seconds_is_unknown",
+          "test_a_rebuilt_book_that_has_not_passed_a_check_yet_is_unknown",
+          "test_a_book_that_is_still_syncing_is_unknown",
+          "test_a_desynced_book_is_desync",
+          "test_md_33_two_consecutive_top_mismatches_make_a_book_desync",
+          "test_md_34_more_than_six_resyncs_an_hour_keep_the_book_out",
+          "test_a_book_in_its_resync_limit_is_desync_whatever_else_holds",
+          "test_the_book_limits_are_the_book_policys",
+          "test_several_book_faults_are_all_listed_worst_first",
+          "test_up_to_date_decision_frames_are_fresh",
+          "test_md_13_a_closed_bar_is_due_eight_seconds_after_its_close",
+          "test_md_13_an_overdue_bar_that_rest_does_not_have_makes_the_series_stale",
+          "test_md_13_a_due_bar_that_no_look_up_answered_is_missing_after_the_backfill_deadline",
+          "test_md_13_bars_days_behind_with_no_look_up_are_stale_and_close_the_gate",
+          "test_md_13_the_deadline_is_the_policys_and_counts_from_the_oldest_missing_bar",
+          "test_md_13_a_bar_that_is_on_time_is_never_stale_whatever_the_look_up_says",
+          "test_md_13_a_bar_filled_late_by_rest_stays_lagging_until_the_next_one_comes_on_time",
+          "test_md_41_a_hole_unresolved_after_thirty_seconds_makes_the_series_a_gap",
+          "test_md_42_a_rest_bar_that_replaced_a_streamed_one_is_a_warning",
+          "test_a_decision_frame_with_no_series_or_no_bar_is_unknown",
+          "test_an_unusable_exchange_clock_makes_the_due_time_unknown",
+          "test_only_the_decision_frames_count",
+          "test_the_bar_close_allowance_and_the_backfill_deadline_are_the_policys",
+          "test_only_a_trading_symbol_with_a_recent_listing_is_scored",
+          "test_a_status_other_than_trading_is_excluded_and_an_unknown_text_too",
+          "test_a_listing_older_than_three_refreshes_cannot_admit",
+          "test_a_stale_listing_beats_a_status_it_can_no_longer_vouch_for",
+          "test_an_excluded_symbol_is_shown_never_scored_and_raises_no_code",
+          "test_an_unlisted_symbol_is_excluded_with_an_unknown_family",
+          "test_a_healthy_lag_is_fresh_whatever_the_clock_uncertainty",
+          "test_md_05_the_absolute_limits_apply_to_the_p95_lag_plus_the_clock_uncertainty",
+          "test_md_05_the_uncertainty_is_part_of_the_absolute_test",
+          "test_md_05_an_unusable_clock_makes_the_absolute_check_unknown_never_pass",
+          "test_a_verdict_that_measured_nothing_raises_stale_data_never_abnormal_latency",
+          "test_a_measured_lag_fault_beside_an_unusable_clock_is_still_abnormal_latency",
+          "test_too_few_lag_samples_prove_nothing",
+          "test_five_samples_are_enough_and_empty_statistics_are_unknown",
+          "test_md_06_the_excess_of_the_median_over_its_baseline_does_not_need_the_clock",
+          "test_md_06_still_works_when_the_clock_is_unusable_and_both_reasons_are_kept",
+          "test_the_hold_of_a_combined_verdict_is_the_smallest_among_its_worst_findings",
+          "test_an_offset_error_of_147_ms_changes_no_verdict_that_is_far_from_its_threshold",
+          "test_the_lag_limits_are_the_policys",
+          "test_the_two_hosts_at_their_live_round_trips_are_fresh",
+          "test_md_07_the_median_round_trip_has_a_warn_limit_and_a_fail_limit",
+          "test_md_07_each_host_has_its_own_median_and_the_worst_host_decides",
+          "test_md_07_a_host_whose_samples_are_old_or_missing_is_unknown",
+          "test_md_07_the_limits_are_the_policys",
+          "test_md_08_the_p99_scheduling_delay_has_a_warn_limit_and_a_fail_limit",
+          "test_md_08_too_few_samples_are_unknown",
+          "test_md_08_a_window_of_a_ticker_feeds_the_rule_end_to_end",
+          "test_md_03_three_reconnects_in_ten_minutes_degrade_and_five_are_a_storm",
+          "test_md_03_a_reconnect_counts_for_exactly_the_window",
+          "test_md_03_the_counts_are_the_policys",
+          "test_md_04_the_wall_clock_may_differ_from_the_monotonic_one_by_the_allowance_only",
+          "test_md_04_a_sleep_the_monotonic_clock_did_not_count_is_a_step",
+          "test_md_04_nothing_pending_is_fresh_and_a_pending_resync_is_unknown",
+          "test_md_04_an_estimator_that_saw_a_step_or_was_invalidated_forces_the_resync",
+          "test_md_04_an_estimator_with_no_sample_yet_is_not_a_resume",
+          "test_md_04_all_the_causes_are_listed_once",
+          "test_md_52_a_fifth_of_the_symbols_degrade_the_feed_and_half_declare_a_fault",
+          "test_md_52_disconnected_and_unknown_symbols_count_like_stale_ones",
+          "test_md_52_other_faults_of_one_symbol_are_not_a_feed_fault",
+          "test_md_52_quiet_symbols_are_outside_the_numerator_and_the_denominator",
+          "test_md_52_excluded_symbols_are_ignored",
+          "test_md_52_a_feed_where_every_symbol_is_quiet_is_not_at_fault",
+          "test_md_52_no_scored_symbol_at_all_is_unknown",
+          "test_md_52_the_share_uses_the_symbols_own_state_not_the_global_floor",
+          "test_md_52_the_fractions_are_the_policys"
+        ]
+      },
+      "tests/unit/domain/test_market_quality_properties.py": {
+        "pin": {
+          "sha256": "793ccc99dc903769118d96ffacb2e76dab0bdde3000edbc71e04a254640c5488",
+          "bytes": 16907
+        },
+        "test_function_count_only_not_pytest_cases": 16,
+        "module_ast_without_locations_sha256": "4949b25283e26daf70066932d2f6025fb1474ed615ae604f1e47044ac56c342b",
+        "original_test_functions": [
+          "test_a_status_is_pass_only_for_fresh_and_quiet",
+          "test_the_worse_of_two_states_is_associative_commutative_and_unknown_is_absorbing",
+          "test_unknown_input_means_unknown_symbol_and_a_closed_gate",
+          "test_the_symbol_state_is_the_maximum_rank_whatever_the_order",
+          "test_the_gate_is_closed_exactly_when_a_critical_input_fails_or_the_feed_does",
+          "test_an_excluded_symbol_is_never_open_and_never_scored",
+          "test_adding_quiet_or_excluded_symbols_never_changes_the_breadth_verdict",
+          "test_the_shown_state_is_never_better_than_a_raw_verdict_of_the_last_clear_hold",
+          "test_the_shown_state_never_improves_within_a_clear_hold_of_its_last_change",
+          "test_a_long_enough_run_of_good_verdicts_always_clears_the_shown_state",
+          "test_a_state_is_shown_at_once_when_it_is_worse_than_the_one_shown",
+          "test_the_tracker_percentiles_equal_the_sorted_list_reference",
+          "test_a_busier_symbol_never_waits_longer_and_the_limit_stays_between_floor_and_cap",
+          "test_the_activity_rate_is_never_negative_and_only_fades_between_changes",
+          "test_a_top_is_quiet_only_when_a_proof_in_time_covers_its_silence",
+          "test_no_finite_price_makes_the_price_evaluator_raise_and_a_pass_has_no_reason"
+        ]
+      },
+      "tests/unit/domain/test_market_quality_hardening.py": {
+        "pin": {
+          "sha256": "26aeb1086dad93ac5be64187620e56436eac950c73b5b2d03723bccbf084d80b",
+          "bytes": 18479
+        },
+        "test_function_count_only_not_pytest_cases": 31,
+        "module_ast_without_locations_sha256": "4779f6a1f4db59eaa5b0cfbc8c8d66d83f55e0aa41e452a27c9d837708176208",
+        "original_test_functions": [
+          "test_a_proof_whose_top_does_not_match_is_a_mismatch_whatever_the_update_ids",
+          "test_a_lag_far_below_zero_is_unknown_never_fresh",
+          "test_a_slightly_negative_lag_within_the_uncertainty_and_the_tolerance_is_fresh",
+          "test_the_negative_tolerance_follows_the_warn_limit_and_never_falls_below_100_ms",
+          "test_a_negative_lag_does_not_hide_a_real_excess",
+          "test_a_lag_statistic_that_is_not_finite_is_unknown_and_never_raises",
+          "test_an_uncertainty_that_is_not_a_finite_non_negative_number_is_an_unusable_clock",
+          "test_a_loop_lag_that_is_not_finite_is_unmeasured_and_never_raises",
+          "test_a_rest_host_must_be_a_short_ascii_name",
+          "test_a_quiet_rest_host_makes_the_verdict_unknown_until_it_is_forgotten",
+          "test_a_symbol_without_a_required_book_says_that_depth_was_not_judged",
+          "test_a_symbol_with_a_required_book_says_that_depth_was_judged",
+          "test_an_excluded_symbol_and_an_unadmitted_one_never_claim_a_judged_book",
+          "test_r09_the_silence_limit_rounds_up_not_down",
+          "test_l16_a_baseline_point_older_than_the_span_is_forgotten",
+          "test_l17_the_baseline_is_recorded_once_a_second_so_it_reaches_back_600_seconds",
+          "test_s06_a_baseline_point_needs_the_minimum_number_of_samples",
+          "test_h09_a_clock_that_goes_backwards_is_clamped_and_counted",
+          "test_y02_a_hold_that_ended_starts_again_for_the_next_statistical_fail",
+          "test_e01_the_connection_evidence_is_in_milliseconds",
+          "test_e08_a_fresh_connection_remembers_when_its_last_frame_arrived",
+          "test_e02_the_mark_evidence_is_in_milliseconds",
+          "test_e03_and_e07_the_book_top_evidence_and_since",
+          "test_e10_the_reasons_of_a_symbol_are_cut_at_the_bound_of_16",
+          "test_e12_a_reason_that_two_inputs_share_appears_once_in_the_symbol_verdict",
+          "test_e13_a_reason_that_two_global_inputs_share_appears_once_in_the_global_verdict",
+          "test_v01_a_fraction_of_zero_is_refused_and_a_fraction_of_one_is_allowed",
+          "test_t9_76_a_window_of_exactly_the_minimum_samples_records_a_baseline_point",
+          "test_t9_77_a_sample_exactly_one_step_after_a_point_records_the_next_point",
+          "test_t9_81_a_round_trip_of_zero_is_a_sample_and_a_negative_one_is_not",
+          "test_t9_71_a_statistical_fail_that_waits_for_its_hold_leaves_a_shown_lagging_alone"
+        ]
+      },
+      "tests/unit/domain/test_market_quality_aggregation.py": {
+        "pin": {
+          "sha256": "155146b0f1ac5b196ee77598ca519d6b98d73bdcc5b2267c0429b1ede39dc22a",
+          "bytes": 39384
+        },
+        "test_function_count_only_not_pytest_cases": 63,
+        "module_ast_without_locations_sha256": "c7be481a1a4f8d9b587e3237d07d2cb25dd4da0dce9979955462a18f51c2fc4c",
+        "original_test_functions": [
+          "test_a_feed_where_every_global_input_is_fresh_is_ok",
+          "test_a_warning_of_any_global_input_degrades_the_feed_and_raises_no_code",
+          "test_a_failure_of_any_global_input_is_no_trade_with_the_code_of_its_class",
+          "test_an_unknown_global_input_makes_the_feed_unknown_never_ok",
+          "test_a_global_input_that_was_not_supplied_is_unknown",
+          "test_a_feed_with_no_clock_or_no_measurement_yet_is_unknown_with_a_stale_data_code",
+          "test_a_global_input_that_was_not_supplied_raises_stale_data_for_a_latency_kind_too",
+          "test_a_slow_feed_beside_a_feed_that_measured_nothing_keeps_both_codes",
+          "test_unknown_is_the_highest_state_and_fail_and_unknown_codes_are_both_kept",
+          "test_the_symbol_floor_follows_latency_and_unknown_only",
+          "test_the_rest_state_and_the_clock_state_are_carried",
+          "test_connections_are_listed_by_name_and_a_name_repeated_is_refused",
+          "test_a_global_verdict_refuses_a_symbol_input_and_a_repeated_kind",
+          "test_a_connection_verdict_needs_a_name_and_a_connection_input",
+          "test_the_gate_is_open_only_for_a_good_symbol_in_a_feed_that_is_ok_or_degraded",
+          "test_the_gate_takes_no_purpose_and_the_module_offers_no_exit_api",
+          "test_a_symbol_whose_inputs_are_all_fresh_in_a_good_feed_may_be_entered",
+          "test_the_state_of_a_symbol_is_the_state_of_its_worst_critical_input",
+          "test_unknown_outranks_every_failure",
+          "test_a_critical_input_that_was_not_supplied_is_unknown",
+          "test_the_book_and_the_candles_are_critical_only_when_required",
+          "test_a_required_book_that_was_not_supplied_is_unknown_and_an_optional_one_may_be_absent",
+          "test_a_warning_and_a_quiet_symbol_are_open_and_raise_no_code",
+          "test_reasons_come_from_every_input_that_is_not_fresh_worst_first",
+          "test_the_symbol_verdict_does_not_depend_on_the_order_of_its_inputs",
+          "test_a_symbol_refuses_a_global_input_and_a_repeated_input",
+          "test_without_a_global_verdict_the_result_is_provisional_and_the_gate_is_closed",
+          "test_a_degraded_feed_lowers_every_symbol_to_lagging_and_keeps_the_gate_open",
+          "test_a_feed_at_no_trade_closes_the_gate_adds_its_codes_and_keeps_own_state",
+          "test_an_unknown_feed_makes_every_symbol_unknown_and_closes_the_gate",
+          "test_a_degraded_feed_adds_no_global_code",
+          "test_a_stale_listing_makes_the_symbol_unknown_with_a_feed_code",
+          "test_an_excluded_symbol_is_never_scored_whatever_inputs_it_is_given",
+          "test_an_unlisted_symbol_has_a_closed_gate_and_no_code",
+          "test_the_first_verdict_of_a_subject_is_shown_as_it_is",
+          "test_a_worse_verdict_is_shown_at_once",
+          "test_the_same_state_keeps_its_start_and_shows_the_newest_numbers",
+          "test_a_verdict_leaves_only_after_thirty_seconds_of_continuous_good",
+          "test_a_raw_verdict_that_is_not_better_restarts_the_wait",
+          "test_flapping_input_with_one_bad_second_in_twenty_makes_one_transition",
+          "test_a_step_down_shows_the_worst_raw_verdict_seen_while_clearing",
+          "test_the_shown_state_is_never_better_than_a_raw_verdict_of_the_last_hold",
+          "test_desync_and_crossed_clear_after_twice_the_hold",
+          "test_the_long_clear_survives_a_detour_through_unknown_and_ends_at_lagging",
+          "test_quiet_and_fresh_do_not_flap_into_each_other",
+          "test_the_clear_hold_is_the_policys",
+          "test_a_held_failure_shows_lagging_until_it_has_lasted_its_hold",
+          "test_a_held_failure_that_stops_for_a_moment_starts_its_hold_again",
+          "test_a_held_failure_does_not_replace_a_worse_state_already_shown",
+          "test_a_failure_without_a_hold_is_shown_at_once",
+          "test_the_first_verdict_of_a_subject_honours_a_hold_too",
+          "test_a_held_failure_clears_like_any_other_after_the_clear_hold",
+          "test_a_crossed_or_empty_top_far_from_the_mark_closes_the_gate_at_the_first_tick",
+          "test_a_statistical_fault_alone_is_still_held_and_a_crossed_top_after_it_cuts_the_hold",
+          "test_a_crossed_top_next_to_the_mark_is_crossed_at_once_and_clears_slowly",
+          "test_subjects_and_kinds_are_remembered_separately_and_can_be_forgotten",
+          "test_a_reading_that_goes_backwards_is_clamped_and_counted",
+          "test_apply_all_shows_each_verdict_of_a_subject",
+          "test_a_shown_verdict_never_carries_an_entry_hold",
+          "test_the_module_does_no_io_reads_no_clock_and_imports_only_l0",
+          "test_the_module_defines_no_numeric_constant_beyond_its_engineering_bounds",
+          "test_every_numeric_constant_says_what_it_is",
+          "test_no_function_of_the_module_has_a_default_for_a_threshold_or_a_clock"
+        ]
+      }
+    },
+    "preservation_rule": "All listed original tests/assertions stay meaningful. Existing legacy tests still exercise old path; any required fixture change needs precise AST/operand provenance. Counted functions are not collected parameterized cases or a new runtime PASS.",
+    "especially_preserve": [
+      "test_legacy_time_keeps_exact_signed_split_floor_not_new_corrected_arithmetic; test_actual_publisher_retains_original_m0_and_later_u_without_extra_observations; test_capture_does_not_read_clock_renew_age_or_synthesize_unknown; test_normal_market_tick_preserves_original_capture_instead_of_backfilling.",
+      "test_actual_early_proof_request_is_not_rolled_back_by_reentrant_invalidation; test_failed_publication_preserves_previous_batch_without_hysteresis_rollback_claim; test_copy_failure_retains_latest_reentrant_legacy_publication_not_initial_pointer; test_failure_after_store_does_not_mislabel_completed_publication_unpublished. These remain legacy facts; do not weaken them to pretend new rollback was always present.",
+      "Existing exact selected/reason/usable-set/expiry/floor/negative skew/interior-boundary clock-plan tests, owned clock source invalidation/probe/source-A-B-A/concurrent winner controls and native graph non-donation tests; no new clock algorithm or threshold justified by this plan."
+    ],
+    "new_focused_modules_if_claimed": [
+      "tests/unit/marketdata/test_native_quality_publication.py (new producer/scratch/legacy coexistence)",
+      "tests/unit/ctl/test_native_quality_time_wiring.py (new genuine original fixed owner + owned clock, donations/closures)",
+      "tests/unit/marketdata/test_quality_publication.py (append exact legacy/time compatibility controls only if a real new edge is missing)",
+      "tests/unit/clock/test_clock_plan.py (only a newly demonstrated arithmetic gap; default reuse existing controls)"
+    ],
+    "new_required_controls": [
+      "Real fixed Binance bundle + actual writer/native MarketHub + actual owned clock sample installed via original probe path with local deterministic transport, then original fixed SystemClock bracket. No caller-created publication/snapshot/manual DTO used as provenance. Positive original invocation must publish exactly once.",
+      "Ordered capture log proves last raw/hysteresis read before M0, U between M0/M1, evaluation reference M1. After freeze, make every live source getter fail/never-called; verify all evaluation uses captured values, including zero/None and original instrument keys.",
+      "Freeze windows immediately before an existing exact age boundary, advance to M1 across minus1/exact/plus1. Recompute listing admission, activity decay, RTT/lag/loop, resync/reconnect, proof/candle/session freshness from frozen raw operands, not cached pre-M0 summaries.",
+      "Unavailable/invalidated clock, empty samples, unstable selected/reason/required usable membership, reversed bracket and original exception identity remain unavailable. Explicit observation T and uncertainty retained; legacy floor differences/None and all old graph bytes unchanged.",
+      "Modify original book/candle/link/proof/listing/policy/source/clock or reset/forget/resume predecessor during capture/evaluation/copy/finalization; include equal-value A-B-A, nested pass and real original clock invalidation/sample replacement. Actual later winner and accepted-history predecessor survive; stale attempt cannot commit scratch or relaunch itself.",
+      "Clock/financial root replacement without quality.control replacement: demonstrate old legacy ASSOCIATED is insufficient for native acceptance. New native path must observe actual native STALE and discard its hysteresis/resume scratch.",
+      "Aborted candidate after entering/clearing hold must not advance accepted good-since/pending history. Subsequent real pass must compute from last accepted predecessor. Genuine successful pass advances once; reset/forget/closed-source behavior keeps original quality rules.",
+      "Proof already pending at freeze can affect that pass using original captured facts. Any proof request made later cannot donate pending/returned facts to the frozen pass; legacy immediate request behavior remains unchanged. Foreign callback/getter/descriptor is refused before invocation.",
+      "Delayed computation/publication retains exact old M1/U/selected offset and no new read/probe; read/copy supplies no renewal/ENTRY. Symbols/global and accepted history form one native winner, never mixed from two passes."
+    ],
+    "validation_later_only": "After root claims/adopts exact bytes: meaningful focused Linux native positives/negative controls, precise legacy graph/byte/AST comparison, affected existing modules, then authoritative gate under unchanged known-debt ledger. Do not rerun accepted unchanged clock engines or current guard211 just for this proposal."
+  },
+  "real_design_choices_before_implementation": [
+    {
+      "choice": "Native producer invocation versus legacy routing",
+      "recommendation": "Keep legacy run_pass exact and define an original fixed-owner private native route; select it explicitly through existing bridge/session composition, never via request DTO or default native=True. Root must settle whether first slice is producer-only or also actual session routing, and claim the exact session changes before source work."
+    },
+    {
+      "choice": "Raw snapshot/copy ownership and finite bounds",
+      "recommendation": "Prefer closed original native graph capture in the existing bridge plus small pure fixed-field scratch helpers. Reuse actual existing sample/entry/symbol bounds. Do not scatter new public snapshot protocols across every adapter. If six listed owners cannot capture a needed private operand safely, STOP and expand exact scope before editing its owner."
+    },
+    {
+      "choice": "Accepted hysteresis/resume linearization",
+      "recommendation": "Must name one actual native winner transition with final original history predecessor and actual source_pass PUBLISHED outcome. Preallocate scratch and keep final transition pure/no-callback. Do not use legacy ASSOCIATED, callbacks after store, a new business registry or public generation token as a substitute. Exact field placement and no-failure finalization need a dedicated cache design/peer review before implementation."
+    },
+    {
+      "choice": "Early proof scheduling",
+      "recommendation": "Native frozen evaluation may use only proof/pending facts already captured before M0. Schedule any new request outside/after that frozen evaluation; its result belongs to a later pass. Determine exact owner scheduling point and preserve legacy same-pass behavior. Do not mark this new pass proof_pending merely because a post-freeze request returnedTrue."
+    },
+    {
+      "choice": "Time projection dependency and UTC consumers",
+      "recommendation": "Document consumed projected components first. Use SELECTED_BRANCH_AND_USABLE_SET if the new retained/consumed evidence promises usable membership/counts, otherwise selected-branch dependency explicitly. Historical T=U+offset can be the declared observation convention for new candle/session checks, but never exact UTC(M1). If an intended consumer demands a current/interval-wide UTC predicate, it remains out of this slice until a real bound/check is designed; do not silently feed T into SymbolQuality.of as trusted judgment UTC."
+    },
+    {
+      "choice": "Representation and compatibility",
+      "recommendation": "Prefer one new structural time variant on the existing pass with exact-type copy dispatch, preserving every old field/value/None/byte. Existing public time graphs remain factual only. Keep frozenwire/MANIFEST/grants unchanged unless a separately reviewed compatibility requirement proves necessary."
+    }
+  ],
+  "explicit_exclusions": [
+    "No RiskEngine evaluate/recheck facade, native full69/effective18P/P01-P18 compiler, ENTRY/current validity, nonflat account/order/funding/liquidity/bracket producers, guard renewal, durable trading state, vault/mail/provider work.",
+    "No restamp of old HOST_UTC_UNMAPPED listing times, old judgmentNone or legacy pass; no new timeout/threshold/limit/skip/ledger waiver; no host/current-offset fallback; no live getter or callback after freeze feeding its prior judgment.",
+    "No arbitrary Python closure/class/private graph rewriting isolation claim. Native provenance remains existing fixed owners/original methods/private invocation/root lineage, never public object equality, False/ENDED or a DTO flag."
+  ],
+  "source_pins_read": {
+    "src/trader/marketdata/publisher.py": {
+      "sha256": "11d86b896372e44f36ad6d19702cb5afad2252b9d4347a890797e40894733ec1",
+      "bytes": 30046
+    },
+    "src/trader/marketdata/state.py": {
+      "sha256": "7966079827596d7912e1c37d3ef061696b18f291d41ad6af80d82af963d78782",
+      "bytes": 51004
+    },
+    "src/trader/admin/ctl/market_source.py": {
+      "sha256": "b18469e87e836306a1a36aec369a7127a0b411eed597338294fe9e2b7b84516c",
+      "bytes": 76133
+    },
+    "src/trader_domain/quality_publication.py": {
+      "sha256": "1626e31e71c9b94e3b6a816c6db2a580d1ab48b9b90a92f06d649f1819beca66",
+      "bytes": 15438
+    },
+    "src/trader/marketdata/session.py": {
+      "sha256": "f87f445fcddc70dfc9942331f98b09f8e6414d38c5a042f19091fc0cedb6efaf",
+      "bytes": 55687
+    },
+    "src/trader/marketdata/loopmon.py": {
+      "sha256": "ba567d75a5149bafb0ed8e8438f4920ffb2a514c5d087ef6ceefc98ae560de20",
+      "bytes": 7997
+    },
+    "src/trader_domain/market_quality.py": {
+      "sha256": "ab36920b7093777ae0d90afe72519cd109f2ede3edcc6712af0f8b9a2b291d97",
+      "bytes": 114026
+    },
+    "src/trader/marketdata/universe.py": {
+      "sha256": "5b56817c7364ca7eddcda4e6cd24f25e70d954a895f861fc5763775a8d4a70d8",
+      "bytes": 23716
+    },
+    "src/trader/marketdata/book_sync.py": {
+      "sha256": "7070fd70db055df5bd30ab9b144f57ad07ab796b3e8d5502aed68db3df59d873",
+      "bytes": 67160
+    },
+    "src/trader/marketdata/resync.py": {
+      "sha256": "439395056102feb359ad0456149cf9a24c4df92455f674f2c7f32bae22cee318",
+      "bytes": 12036
+    },
+    "src/trader/marketdata/candle_store.py": {
+      "sha256": "59be6eb6c80096650a6886a260807dab5684111e58768deb108e31898df383fe",
+      "bytes": 54563
+    },
+    "src/trader/marketdata/supervisor.py": {
+      "sha256": "7c8d0cc2fcfda052bed16fc65fcb5f38105ae1018d897f143efbd0bed45b9faf",
+      "bytes": 56490
+    },
+    "src/trader/marketdata/link.py": {
+      "sha256": "26fd4d655da17cbebebc4afba1fb9d52b5c73f53b4c89dcc326f0954e666cb77",
+      "bytes": 38207
+    },
+    "src/trader/marketdata/reconcile.py": {
+      "sha256": "b60f0141ec1afda1a287b6bfbff6181e43669ad913aa91c36a9c1d79925c3b97",
+      "bytes": 37421
+    },
+    "src/trader/risk/market_source.py": {
+      "sha256": "ed9fce7754720fb0992b5014c7bb9a4eba16e72ec4392202d3b99e1a8090fe3a",
+      "bytes": 19721
+    },
+    "src/trader/risk/memory_store.py": {
+      "sha256": "2af36487c4dfd88b51927f394e3f93f4e57d082faea7c3c723729563130fe9bf",
+      "bytes": 59674
+    },
+    "src/trader_domain/clock.py": {
+      "sha256": "4991e63c6277ee19d5a5f71933912b364fe5d3057e9bfcdad61e5fda6ea5d7a0",
+      "bytes": 47659
+    },
+    "src/trader_domain/clock_plan.py": {
+      "sha256": "684ceb15f48f52726df701d2b6c8418c7a32ddbcc9e95ea59a786eb7a347659e",
+      "bytes": 12752
+    }
+  },
+  "source_method_ast_anchors": [
+    {
+      "path": "src/trader/marketdata/publisher.py",
+      "name": "VerdictPublisher.reset",
+      "line": 321,
+      "end_line": 343,
+      "ast_without_locations_sha256": "3adf033e58295e9653fdb85f48883965d9fade2f5cc79338c636a7bd33802177"
+    },
+    {
+      "path": "src/trader/marketdata/publisher.py",
+      "name": "VerdictPublisher.forget",
+      "line": 345,
+      "end_line": 363,
+      "ast_without_locations_sha256": "546f3ed602053d7b26db351f75221508ab86d6b7712335c6d250ca59cef2a20a"
+    },
+    {
+      "path": "src/trader/marketdata/publisher.py",
+      "name": "VerdictPublisher._show",
+      "line": 365,
+      "end_line": 381,
+      "ast_without_locations_sha256": "fafdd8e8ce1a2acff01917cf2103fcb11d6ff74b55ba2355bf7422f251e0c27b"
+    },
+    {
+      "path": "src/trader/marketdata/publisher.py",
+      "name": "VerdictPublisher.run_pass",
+      "line": 390,
+      "end_line": 461,
+      "ast_without_locations_sha256": "f8ae12d8c18b4923057fcab9962381a66899a322203fb610c6a6b119058daf7c"
+    },
+    {
+      "path": "src/trader/marketdata/publisher.py",
+      "name": "VerdictPublisher._context",
+      "line": 463,
+      "end_line": 483,
+      "ast_without_locations_sha256": "22fdc68cc2ec8ef5d86035066c153ab73e8857183d6b375dc306de1d56741b73"
+    },
+    {
+      "path": "src/trader/marketdata/publisher.py",
+      "name": "VerdictPublisher._work_for",
+      "line": 505,
+      "end_line": 520,
+      "ast_without_locations_sha256": "4282cbd5dfd778955cbb7b827dc547da0590aa79ee0bdfa9fdf0f978ef2bca5e"
+    },
+    {
+      "path": "src/trader/marketdata/publisher.py",
+      "name": "VerdictPublisher._inputs",
+      "line": 522,
+      "end_line": 577,
+      "ast_without_locations_sha256": "e23a97da7881323e98395c213c63aeacb6c2cc37538ba3c55e61f7fad116339f"
+    },
+    {
+      "path": "src/trader/marketdata/publisher.py",
+      "name": "VerdictPublisher._top_facts",
+      "line": 579,
+      "end_line": 590,
+      "ast_without_locations_sha256": "5a0ca008cb0f328f9ca7c283b5ff673bdf1748fa7c8ef61ad0c49249122cf1c3"
+    },
+    {
+      "path": "src/trader/marketdata/publisher.py",
+      "name": "VerdictPublisher._global",
+      "line": 598,
+      "end_line": 622,
+      "ast_without_locations_sha256": "1e88eb9c4425af15a5d0e5095a1db1dbce4b61c1603fe20e2294b69795320b15"
+    },
+    {
+      "path": "src/trader/marketdata/publisher.py",
+      "name": "ResumeTracker.update",
+      "line": 690,
+      "end_line": 698,
+      "ast_without_locations_sha256": "82b07a61397b77eaf54cbe90382a9583cad201a371f9665d8fa8f699ffcd53c7"
+    },
+    {
+      "path": "src/trader/marketdata/state.py",
+      "name": "_QualityPassWriter.publish",
+      "line": 269,
+      "end_line": 300,
+      "ast_without_locations_sha256": "fdfe96ea1d64cc6e12696951389d214f2e7e98d1723cdd2642f0af6c12afc51e"
+    },
+    {
+      "path": "src/trader/marketdata/state.py",
+      "name": "MarketStateStore.activity_rate",
+      "line": 470,
+      "end_line": 473,
+      "ast_without_locations_sha256": "4606f5aca658ef2092a17b64cd86c0d397d77b51926bf93e950d9ec93ff979e4"
+    },
+    {
+      "path": "src/trader/marketdata/state.py",
+      "name": "MarketStateStore.tracked_since_mono_ns",
+      "line": 475,
+      "end_line": 478,
+      "ast_without_locations_sha256": "d3128dc66f1022cf28d5ea0654b6958a0e8a5383f53eecdf17ab10cc5db5b7ba"
+    },
+    {
+      "path": "src/trader/marketdata/state.py",
+      "name": "MarketStateStore.links",
+      "line": 480,
+      "end_line": 487,
+      "ast_without_locations_sha256": "58269fd5dc3713d259602339ca61b395e0372b20e7ec9afec2765c611b2629b2"
+    },
+    {
+      "path": "src/trader/marketdata/state.py",
+      "name": "MarketStateStore._begin_quality_pass",
+      "line": 949,
+      "end_line": 965,
+      "ast_without_locations_sha256": "003309e5a8f1e2bae787c844d87d2f798c9eb7e84804855aea8aea7c20f8e75a"
+    },
+    {
+      "path": "src/trader/admin/ctl/market_source.py",
+      "name": "BinanceMarketSource._check_links",
+      "line": 385,
+      "end_line": 437,
+      "ast_without_locations_sha256": "480c3dfa3ee6701c4423bf268c6c8d403e3bbc410e4186b069348208492c8113"
+    },
+    {
+      "path": "src/trader/admin/ctl/market_source.py",
+      "name": "BinanceMarketSource._quality_updates",
+      "line": 884,
+      "end_line": 912,
+      "ast_without_locations_sha256": "45e63142d60e7e3b418fc1d9736015118961895eb60b188c9547523b2bdf66ae"
+    },
+    {
+      "path": "src/trader/admin/ctl/market_source.py",
+      "name": "BinanceMarketSource.begin_quality_pass",
+      "line": 1014,
+      "end_line": 1018,
+      "ast_without_locations_sha256": "f76e002f15137968a353bcdad9ecc4d22e653aab234ce7cf6f634f80b67d65fb"
+    },
+    {
+      "path": "src/trader_domain/quality_publication.py",
+      "name": "LegacyQualityTime.judgment_utc_ns",
+      "line": 294,
+      "end_line": 296,
+      "ast_without_locations_sha256": "d9885383a51d45c9ef192e7c54bddada2c334e9a4becd07315938dd01bb5ab41"
+    },
+    {
+      "path": "src/trader/marketdata/session.py",
+      "name": "MarketHub._run_publisher",
+      "line": 820,
+      "end_line": 824,
+      "ast_without_locations_sha256": "c0c8d32f252f73c1b8a0dde284d9383a8ffd7041cffe0beff8f879b7d0887730"
+    },
+    {
+      "path": "src/trader/marketdata/session.py",
+      "name": "MarketHub._resume_pending",
+      "line": 1210,
+      "end_line": 1211,
+      "ast_without_locations_sha256": "b31a5bd5c32e6af08e309a696b2fa21fd5df26a160b038c486f5138d650b2084"
+    },
+    {
+      "path": "src/trader/marketdata/session.py",
+      "name": "MarketHub._repaired_since",
+      "line": 1213,
+      "end_line": 1228,
+      "ast_without_locations_sha256": "b7c9e5c10d47a72f9df47122e2f6e624630ed92b4b19bbd54ad4d461c3a4bff9"
+    },
+    {
+      "path": "src/trader_domain/market_quality.py",
+      "name": "SampleWindow.stats",
+      "line": 1031,
+      "end_line": 1045,
+      "ast_without_locations_sha256": "0ee9cf473d7e33accf831f9f21e621371ea5a9981481280ad22f8cb1280d804a"
+    },
+    {
+      "path": "src/trader_domain/market_quality.py",
+      "name": "LatencyTracker.stats",
+      "line": 1103,
+      "end_line": 1119,
+      "ast_without_locations_sha256": "923cbd68f275226d01d2390f95cb723f12f56a4dfb6c3266eba9bb90eb044ce4"
+    },
+    {
+      "path": "src/trader_domain/market_quality.py",
+      "name": "ActivityRate._decayed",
+      "line": 1166,
+      "end_line": 1173,
+      "ast_without_locations_sha256": "e38122307cc0246975ccbc15d1f7befc67c8fcba46d3310ddd0af85aa622c655"
+    },
+    {
+      "path": "src/trader_domain/market_quality.py",
+      "name": "ActivityRate.rate_per_s",
+      "line": 1183,
+      "end_line": 1186,
+      "ast_without_locations_sha256": "de4c77b3bddaf5489511faaee2f3cf10371d2d230aaea92e4fec800a67fea185"
+    },
+    {
+      "path": "src/trader/marketdata/resync.py",
+      "name": "ResyncPolicy.in_window",
+      "line": 164,
+      "end_line": 170,
+      "ast_without_locations_sha256": "3291f4e525c935ea45e6865a29e992c8b88b94a0c2611cf54838b8ffddd151b1"
+    },
+    {
+      "path": "src/trader/marketdata/supervisor.py",
+      "name": "ConnectionSupervisor.reconnect_times",
+      "line": 1242,
+      "end_line": 1246,
+      "ast_without_locations_sha256": "76c80ed8b9748812a5e9935d1f4dbdad4cbb7ef5c267950d4509e7b119d5c118"
+    },
+    {
+      "path": "src/trader/risk/market_source.py",
+      "name": "OwnedMarketController._publish",
+      "line": 427,
+      "end_line": 500,
+      "ast_without_locations_sha256": "ee23379b246c6d1c098b2c03737c35cd6caa5e2dd09893212411e3c2f7ec01a8"
+    },
+    {
+      "path": "src/trader/risk/memory_store.py",
+      "name": "OwnedClockController.capture",
+      "line": 1446,
+      "end_line": 1449,
+      "ast_without_locations_sha256": "c0c73876244e2f9c77a472686e7ac129e3479de18d7893a5076a11a4a58c2638"
+    },
+    {
+      "path": "src/trader/risk/memory_store.py",
+      "name": "OwnedClockController.estimate",
+      "line": 1451,
+      "end_line": 1456,
+      "ast_without_locations_sha256": "0838754b294eebc1229163e90d21182ef5a858646a93580036e649cccb8a7e72"
+    }
+  ],
+  "builder": {
+    "sha256": "c7eef1597e06ec49b3a4f1eb350b69a1ff01ebc2ab3c616d1303020ee5731796",
+    "bytes": 26320
+  }
+}

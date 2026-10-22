@@ -1,0 +1,71 @@
+{
+  "status": "CLEAR_CORRECTED_HISTORY_ONLY_NEW9_CONTRACT_FOR_ROOT_CACHE_IMPLEMENTATION_SCOPE_DECISION",
+  "reviewer": "/root/r11_feasibility",
+  "draft_v2_sha256": "1eda0979a00dd29a73cb1cd0a8781404062cd49c1f89a7033d65ef2efe287c5f",
+  "original_v1_sha256_preserved": "556087fdf9e3b5e2994c582428c95ec1199ca84df7eddfbe8c0fcc05d7d643ac",
+  "prior_v1_nonclear_peer_sha256": "13a86fc4c7fed46d89b76e2f76a4d2bac2caccebac7eed5ddb8c09a421d300dc",
+  "review": "Read complete v1\u2192v2 JSON delta. No product import, candidate/source/test construction, tools/runtime/network/model or actual changes.",
+  "CFH_01_closed": true,
+  "closed_required_correction": "The new known_wire_projection validates exact plain list/dict and every native-string key before known-field lookup, then tolerates additional fields without touching offered values. Missing/invalid known fields still fail the whole page. It explicitly denies semantic completeness and leaves future ununderstood settlement interpretation UNKNOWN/unavailable.",
+  "direct_DTO_clarifications_closed": [
+    "Exact native request/row/tuple/class, enum identity, str/int/Decimal type guards precede len/upper/numeric methods/attribute/traversal; bool/subclasses refused.",
+    "Direct Decimal finite/digits40/abs(adjusted())<=30 matches actual source checks. No raw tuple-exponent restriction, normalizing, quantizing, float conversion, fee range or financial reduction. Wire plain-string grammar remains deliberately stricter than direct Decimal values.",
+    "Uppercase/native64 symbol rules are explicit rather than relying on market_models._symbol_fault; existing client query alphabet is an additional check and L0 has no adapter import.",
+    "New errors are fixed text because the original _local includes str(error); opaque rateType text and unknown extra values are never diagnostic authority.",
+    "Known optional absent/null/empty distinctions, scale/signed zero and row order/duplicates remain; no clock/hash/as_of/prediction/native flag or FundingSample is invented."
+  ],
+  "unchanged_bounded_scope": {
+    "exact9_paths": {
+      "production_four": [
+        "src/trader_domain/funding_history.py",
+        "src/trader/adapters/binance/market_endpoints.py",
+        "src/trader/adapters/binance/parse_market_rest.py",
+        "src/trader/adapters/binance/market_client.py"
+      ],
+      "new_test_two": [
+        "tests/unit/domain/test_funding_history.py",
+        "tests/unit/binance_market/test_coin_m_funding_history.py"
+      ],
+      "old_test_three": [
+        "tests/unit/binance_market/test_market_endpoints.py",
+        "tests/unit/binance_read/test_scope_law.py",
+        "tests/unit/binance_market/test_market_client.py"
+      ],
+      "unchanged_explicit": [
+        "src/trader_domain/market_ports.py",
+        "src/trader/adapters/binance/client.py",
+        "src/trader/adapters/binance/budget.py",
+        "src/trader/adapters/binance/parsing.py",
+        "src/trader/adapters/binance/settings.py",
+        "all native source protocols/families/controller/repository and financial/quality code",
+        "architecture/grants and every other old test"
+      ],
+      "new_paths_absent_at_read": {
+        "src/trader_domain/funding_history.py": true,
+        "tests/unit/domain/test_funding_history.py": true,
+        "tests/unit/binance_market/test_coin_m_funding_history.py": true
+      },
+      "current_new_method_absent": {
+        "path": "src/trader/adapters/binance/market_client.py",
+        "method": "fetch_coin_m_funding_history",
+        "absent": true
+      },
+      "current_new_parser_absent": {
+        "path": "src/trader/adapters/binance/parse_market_rest.py",
+        "parser": "parse_coin_m_funding_history",
+        "absent": true
+      },
+      "no_current_epoch_claim": "Selective bytes below match adoption63968226. No full inventory, HEAD, clean status, current source/SAME2 freeze or gate acceptance assertion is made."
+    },
+    "public_read_and_original_port": "Same explicit fetch_coin_m_funding_history and unchanged MarketRest seven-method protocol; true additive public_surface assertion, not underscore workaround.",
+    "budget_and_cap": "Same positive CMweight1 and existing shared budgets/ban/throttle/refund/transport. ResponseCap.ORDINARY follows the original configured cap (default4MiB), no client/settings/budget changes or UM500/5min claim.",
+    "old_AST_requirements": "Existing functions/classes unchanged except declared additive imports/prose/table row/public method/new parser. Exact closed old-test normalization and all old assertions retained.",
+    "source_evidence_reuse": "v2 selected13 source pins and23 AST anchors plus5 references are byte-for-byte the same list as source-reviewed v1; prior own13a86 anchor evidence is reused, not rerun or transferred from changed source."
+  },
+  "findings": [],
+  "scope_clearance": "This corrected contract is suitable for root to grant cache-only implementation of the exact9. The reviewer does not independently issue that grant; root remains owner of source freeze/adoption/docs/Git and later focused/full acceptance.",
+  "implementation_executed": false,
+  "tests_or_statics_executed": false,
+  "actual_adoption": false,
+  "native_funding_or_full_R11_acceptance": false
+}

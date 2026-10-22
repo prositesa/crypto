@@ -1,0 +1,126 @@
+{
+  "kind": "AUTHOR_CACHE_HELD_AUTHENTICATED_READER_SOURCE_STATIC_PREPARATION",
+  "status": "SOURCE2_STATIC_GREEN_DIFFERENT_PEER_AND_ROOT_REVIEW_REQUIRED_NO_RUNTIME_GRANT",
+  "author": "r11_feasibility / SAME root claim / 01a16039",
+  "exact2": [
+    "src/trader_safebox/vault/filevault.py",
+    "tests/safebox/vault/test_held_index_auth.py"
+  ],
+  "candidate2": {
+    "src/trader_safebox/vault/filevault.py": "333ecd0ca6f3ae08f86a02894ff002abfffd3a09d6131bb686f6ab1aad9f0396",
+    "tests/safebox/vault/test_held_index_auth.py": "713e401e45b9b6d432335b26f48413c2a562f76c644c9512b0599cafb437a28d"
+  },
+  "source22_pins": {
+    "path": "source22-pins.json",
+    "sha256": "30118ad7a608a01524df3f525991ae77e10347faf2bcd92fd9c39b9ef0eff83c",
+    "count": 22
+  },
+  "baseline21_pins": {
+    "path": "baseline21-pins.json",
+    "sha256": "54a7ceac0d95700ee5bbbb73bdc4939fbd84cc2d4e332f269de25f60596a05bd",
+    "count": 21
+  },
+  "frozen_source22": "frozen-source22",
+  "external_basis": {
+    "root_grant": {
+      "path": ".cache/si-design/linux-vault-key-20261021/held-auth-reader-cache2-root-grant-v1.json",
+      "sha256": "f9e2762b9830b2f81ffdc7aa09dbda5548c44ae262fb5734afbdf152191b50ab"
+    },
+    "original_full_owner_design": {
+      "path": ".cache/si-design/linux-vault-key-20261021/held-transaction-owner-next-contract-worker-01a16039-v1.json",
+      "sha256": "f1027fe926b800c6a0800515d1a1cd2cdcffb832c136199a5c27e4c0602a4ed9"
+    },
+    "accepted_kernel_runtime_union": {
+      "path": ".cache/si-design/linux-vault-key-20261021/atomic-writer-v1/fresh-runtime-union-packet-01a16039.json",
+      "sha256": "fa3583e9e79cf95bade7095ee7271f8dbf7f524958fc7d1e59b0423bf16cbe12"
+    },
+    "accepted_kernel_source_static_packet": {
+      "path": ".cache/si-design/linux-vault-key-20261021/atomic-writer-v1/source-static-preparation-packet-01a16039.json",
+      "sha256": "2d145530d6f466c4dd586c46b9441f64be77ade9233ebf9ba0f89208ae21f4ca"
+    }
+  },
+  "evidence_pins": {
+    "path": "evidence-pins-r11-v1.json",
+    "sha256": "525749c783c5a833730f6f9d9c23bd6b4a3fdd7dd727ddfbe41804181b197656",
+    "count": 296
+  },
+  "source_inverse": {
+    "path": "source-conservation-proof-r11-v2.json",
+    "sha256": "e88f6d8fb0ef20b68381e1e834d899a4c77357cba38d654114141ab244144c52",
+    "whole_original_module_after_declared_extraction_inverse_exact": true,
+    "other_original_functions_exact": 27,
+    "read_index_whole_AST_exact": true,
+    "original_kernel_AST_exact": true
+  },
+  "test_style_inverse": {
+    "path": "test-style-inverse-r11-v1.json",
+    "sha256": "9bd39bea22a65dd70982b841fc18eaf73dcc6514f3184ec0f5085d9b0cc29493",
+    "all75_original_assertion_nodes_as_same_ordered_atoms_preserved": true,
+    "final_assertion_nodes": 94
+  },
+  "statics": {
+    "path": "statics/run-1792649585443352900-check/receipt.json",
+    "sha256": "f22761737710233115746ea31b324519ee19e22bcd9224a78ed645fe26fbcf4d",
+    "Ruff_check": 0,
+    "Ruff_format_check": 0,
+    "strict_mypy_changed2_original21_closure": 0,
+    "original_HYG_scope": []
+  },
+  "preserved_RED": [
+    {
+      "path": "statics/run-1792649524712011500-check/receipt.json",
+      "sha256": "d221646edfa1b343466e0032ef35d5d786a37f36a96525e9af8f5427ccd95715",
+      "meaning": "Ruff18 style findings; format/strict pass, HYGempty"
+    },
+    {
+      "path": "statics/run-1792649570811262800-check/receipt.json",
+      "sha256": "410e957753bfe25babe583860ccab7a0334ab21a1390a79615db40f257cbef13",
+      "meaning": "single new nested-helper blank-line format finding; Ruff/strict pass, HYGempty"
+    }
+  ],
+  "helper_protocol": {
+    "_read_authenticated_fd": "Borrow freshly-opened offset0 primary descriptor; original bounded stable read/auth tail exactly; no register/close/seek/reopen/retry. Ordinary syscall failures remain for caller's original handler.",
+    "_open_authenticated_at": "Borrow already-checked parent; fixed vault.tv1 open/acquire registers into supplied owner list immediately; return reason/opened/sameFD, retaining sameFD through refusal after open. None only means no FD returned/registered. Original primary ENOENT tracking and error mapping once.",
+    "_perform": "Same original pathwalk and ordinary handlers; delegate outside path try so secondary handler errors reach original public outer closure once. read_index still closes all its own FDs before return, original public AST unchanged.",
+    "no_new_parent_helper": "Root grant selected original _perform pathwalk retained in place, with primary-open + borrowed-read private extraction only. The earlier fullowner draft's parent-helper suggestion remains later design."
+  },
+  "new_test_families": {
+    "test_open_authenticates_the_actual_retained_descriptor_without_closing_it": 1,
+    "test_borrowed_read_neither_registers_closes_seeks_nor_reopens": 1,
+    "test_relative_open_retains_the_original_parent_after_ancestor_rename": 1,
+    "test_post_snapshot_primary_rename_may_return_historical_same_fd_facts": 1,
+    "test_short_reads_join_once_for_original_authentication": 1,
+    "test_bounds_and_snapshot_refusals_precede_authentication_and_keep_owned_fd": 4,
+    "test_original_framing_key_auth_namespace_precedence_retains_the_same_fd": 6,
+    "test_primary_open_metadata_and_absence_keep_exact_owned_fd_status": 6,
+    "test_after_open_enoent_is_not_absent_and_fd_cleanup_remains_callers": 2,
+    "test_registration_failure_closes_unregistered_fd_once_without_closing_parent": 2,
+    "test_active_read_control_survives_caller_cleanup_with_a_distinct_control": 1,
+    "test_public_reader_still_closes_all_retained_descriptors_once": 1,
+    "test_handler_failure_is_not_reclassified_by_a_second_perform_handler": 1
+  },
+  "new_case_forecast_not_collection": 28,
+  "functional_cases_executed": 0,
+  "product_imports_or_pytest_collection": 0,
+  "meaningful_oracles": [
+    "Genuine encrypted bytes/auth and selected detached opaque key holders on same retained descriptor",
+    "Original parent survives rename and primary replacement after poststat may return historical sameFD generation",
+    "Short reads authenticate exactly once; cap+1, oversize, growth, shortEOF and in-place metadata mismatch refuse before auth",
+    "Framing/key/auth/index namespace precedence and caller-owned retainedFD on failed auth",
+    "Absent/symlink/nonregular/wronguid/invalidparent fixed statuses and exact ownership",
+    "After-open ENOENT is STORAGE; caller close once",
+    "Registration MemoryError/control plus distinct close control preserves original and closes unregisteredFD once",
+    "Active read control survives distinct caller cleanup control",
+    "Public reader closes retainedFD once and has no leak on secondary error.errno failure"
+  ],
+  "runtime_followup_only_after_root_and_different_peer_review": "Fresh new28 plus original reader70 is justified by changed _perform. Existing kernel53 source/AST unchanged and should not repeat without a concrete new concern. Original evidence belongs only its old epochs.",
+  "limits": [
+    "Private tuples/FD integers are facts, not authentication/flock/capability authority",
+    "Future trusted native owner must retain checked parent+cooperative lock+sameoldFD through mutation",
+    "No fullowner, lock, clock, duration, nonce, transform, write/entry operation or public API/export",
+    "No latest-at-return, malicious sameUID/root isolation, rollback or powerloss guarantee",
+    "Ordinary exception closure fixed; active BaseException identity preserved through caller cleanup; arbitrary Python introspection/heap mutation is not isolated"
+  ],
+  "actual_source_docs_memory_git_sync_or_policy_changes": false,
+  "actual_SI3_or_full_project_acceptance": false
+}

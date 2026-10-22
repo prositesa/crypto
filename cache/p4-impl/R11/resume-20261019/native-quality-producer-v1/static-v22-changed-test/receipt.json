@@ -1,0 +1,28 @@
+{
+  "changed_test_only": "tests/unit/ctl/test_native_quality_producer.py",
+  "checks": [
+    {
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "check",
+        "--stdin-filename",
+        "tests/unit/ctl/test_native_quality_producer.py",
+        "--output-format",
+        "json",
+        "-"
+      ],
+      "exit": 0
+    },
+    {
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "format",
+        "--stdin-filename",
+        "tests/unit/ctl/test_native_quality_producer.py",
+        "--check",
+        "-"
+      ],
+      "exit": 0
+    }
+  ]
+}

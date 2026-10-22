@@ -1,0 +1,79 @@
+{
+  "status": "INDEPENDENT_EXECUTION_ARTIFACT_REVIEW_CLOSED_AS_FIRST_LEG_RED_ONLY",
+  "packet_sha256": "29283db950a9cbe05ef5d8f55ebf42285919b7e63da4332b4ab1a24e1decec43",
+  "terminal_sha256": "e3afe25445236a5954769c01c6f89f80a3ffa522cc466452afab4eaa9819b1d5",
+  "artifact_pins_recomputed": 16,
+  "basis_pins_recomputed": 12,
+  "source29_frozen29_runtime30_exact_now": true,
+  "actual981_SAME2_HEAD_origin_status_before_after_exact": true,
+  "pytest_exit": 1,
+  "harness_status": "RED_STOPPED",
+  "host_metadata_error": "AssertionError rejecting actual XML failure elements; full proof is present, not an infrastructure omission",
+  "observed_unique_cases": 65,
+  "module_counts": {
+    "tests/unit/brain/test_output_check_owner.py": 44,
+    "tests/unit/brain/test_prompt_binding.py": 21
+  },
+  "call_pass": 63,
+  "call_fail": 2,
+  "setup_pass": 65,
+  "teardown_pass": 65,
+  "phase_reports": 195,
+  "vv_hook_XML_full_ordered_identity_exact": true,
+  "failure_first_oracles": [
+    {
+      "nodeid": "tests/unit/brain/test_prompt_binding.py::test_bad_template_context_is_not_silently_repaired_by_rendering[pack_sha256]",
+      "first_oracle": "refused helper error.code: expected CONTEXT, observed INPUT",
+      "longrepr_sha256": "1afb0244ce3039fe4042650545c808e7a8b4b6e212ed5046c0ccbb8bad144f28",
+      "later_assertions_not_credited": true
+    },
+    {
+      "nodeid": "tests/unit/brain/test_prompt_binding.py::test_bad_template_context_is_not_silently_repaired_by_rendering[pack_ref]",
+      "first_oracle": "refused helper error.code: expected CONTEXT, observed INPUT",
+      "longrepr_sha256": "1afb0244ce3039fe4042650545c808e7a8b4b6e212ed5046c0ccbb8bad144f28",
+      "later_assertions_not_credited": true
+    }
+  ],
+  "diagnosis": "Each old fixture changes one hash/ref field by unchecked model_copy; original strict B1 consistent-pair validation rejects as INPUT before the CONTEXT stage. These failures do not establish a production defect.",
+  "diagnosis_source_AST_anchors": {
+    "BrainCallRequest._consistent": {
+      "path": "src/trader_domain/brain_wire.py",
+      "file_sha256": "996df0a47399c0a5d9921ced838c172661e12e835eba8e0313afaa1854c7a70e",
+      "line": 575,
+      "AST_sha256": "f8b6d79a487aafceadee29b45850be901c8ac57cc4446019d5fbd50514fca7e8"
+    },
+    "pack_ref_of": {
+      "path": "src/trader_domain/brain_ids.py",
+      "file_sha256": "44d7ac801f00623f650e61aa66e483989a4e69cfd4d3b1a46185617e8503ccb5",
+      "line": 247,
+      "AST_sha256": "9fb9910c61af83d66db487f6377921a79fd328abbbfbe805ae1ae00b9d4c68dd"
+    },
+    "_make_plan": {
+      "path": "src/trader/agent/brain/prompts.py",
+      "file_sha256": "ab4fbe1ec51614e28a13562e85b75222424081bb7ee47d5ff00b4f56211c17f2",
+      "line": 150,
+      "AST_sha256": "f1c418b0330caa4730c43019512394881684fd45678e854f6df71a84260d4eea"
+    },
+    "test_bad_template_context_is_not_silently_repaired_by_rendering": {
+      "path": "tests/unit/brain/test_prompt_binding.py",
+      "file_sha256": "dc08bb1161511a8e219edabc2b350c2bb968991232e35c2ea4872d284361e3a4",
+      "line": 176,
+      "AST_sha256": "d44c90094030d1bfa05df14267a91b3169e3555c034ca4ed9d7c555309985876"
+    }
+  },
+  "production_failure_proven": false,
+  "remaining_legs_not_run": [
+    "amd64-B",
+    "arm64-A",
+    "arm64-B"
+  ],
+  "owned_name": "b8-owner-private-6b690e8db293",
+  "owned_absence_confirmed": true,
+  "all65_green": false,
+  "four_leg_acceptance": false,
+  "actual_or_full_B8_phase_acceptance": false,
+  "scope": "Independent execution evidence review versus linux runtime author; prior source peer reused only for pinned basis, completed raw read directly; no import, pytest, collection, source edit or rerun.",
+  "future_repair_review_only": "Changing the two invalid-pair oracles to INPUT and adding one B1-strict-valid wrong hash+matching pack_ref CONTEXT case is semantically appropriate if source/test conservation is separately proved. Fresh repaired2+new1 and unchanged prior63 can form 66 disjoint AMD-A union; never a single final66 run. Other three full66 legs need a new explicit release.",
+  "causal6_plan_execution_eligible": false,
+  "helper_sha256": "3968b5b92e3145c8b0c3749b6d1299080b5b3fe0d9998328da5185e4324a4c15"
+}

@@ -1,0 +1,7 @@
+{
+  "status": "AUDITOR_METADATA_STOP_NO_PRODUCT_RUN",
+  "helper_sha256": "83cc941c65088657383231e5a1fd892dd49a167b3beac609a3da818575d251e6",
+  "line": 170,
+  "reason": "Incorrectly assumed addopts only strict-markers; original config has full six-item addopts. Raw contains original full flags.",
+  "correction": "Compare recorded configured_addopts with original TOML value and exact full prefix; retain all requested selectors and strict flags."
+}

@@ -1,0 +1,579 @@
+{
+  "kind": "READ_ONLY_CACHE_DESIGN_PROPOSAL",
+  "status": "UTC_DEPENDENT_NATIVE_QUALITY_REMAINS_UNAVAILABLE_MISSING_TEMPORAL_COMPILER_CHRONOLOGY_AXIS",
+  "author": "worker_failure_review / same R11 claim / 01a16039",
+  "scope": "One cache design report only. No candidate, actual source, tests, runtime, network, accounts, router, manifest, shared docs, memory, git or synchronizer operation.",
+  "answer": "The existing held ClockPlan and project_bracket after-uncertainty do not establish a UTC(M1) point or the proposed T +/- uncertainty_after enclosure. Rejecting candle/session boundary crossings would be conservative only after a genuine enclosing interval has independently been established. It cannot repair the missing enclosure itself.",
+  "disposition": {
+    "implementation": "STOP_UTC_CONSUMER_IMPLEMENTATION_PENDING_REVIEWED_CHRONOLOGY_CONTRACT",
+    "current_behavior": "Preserve the native pre-M0 refusal for any session-bearing snapshot or tracked candle row; preserve the already working non-UTC native producer.",
+    "not_a_next_slice": "Do not build a historical-U wrapper or wire observation-U annotations into NativeQualityPass availability, SymbolQuality.as_of_utc_ns, GlobalQuality.as_of_utc_ns or ENTRY.",
+    "gate_status": "Historical cache76 union and affected202 receipts are closed separately. Actual adoption63968226 is a later epoch. This report grants no actual77, whole-R11, native69 or effective18P acceptance.",
+    "freeze_honesty": "Fourteen selective source bytes match actual7-adoption.json as observed here. No complete inventory, current HEAD, clean status, current SAME2 or current whole-gate freeze assertion is made."
+  },
+  "equations_and_contract": [
+    {
+      "id": "Q1",
+      "source": "SystemClock.read_bracket",
+      "fact": "M0=time.monotonic_ns(); U=time.time_ns(); M1=time.monotonic_ns(). U was read between the two monotonic calls. Its exact monotonic position is not recorded."
+    },
+    {
+      "id": "Q2",
+      "source": "ClockOffsetSnapshot.project_bracket / _project_offset_bracket",
+      "fact": "before = project(host_utc_ns=U, monotonic_ns=M0); after = project(host_utc_ns=U, monotonic_ns=M1). Both projections use the same U. after is not a second host UTC reading."
+    },
+    {
+      "id": "Q3",
+      "source": "check_clock_plan",
+      "fact": "T=U+selected.offset_ns; u0=selected.uncertainty_ns+(M0-anchor_mono)*drift_ppm//1000000; u1=selected.uncertainty_ns+(M1-anchor_mono)*drift_ppm//1000000. Neither T nor u1 includes the unknown U-to-M1 elapsed position or bracket width."
+    },
+    {
+      "id": "Q4",
+      "source": "ClockOffsetSnapshot.project / clock_plan module contract",
+      "fact": "project requires CURRENT supplied host UTC; it explicitly does not use an anchored-monotonic substitute. ClockPlan promises flat arithmetic and preserves the separate future temporal-compiler chronology obligation. A matched NO_TRADE branch stays NO_TRADE; projected integers need not be BarClock-valid."
+    },
+    {
+      "id": "Q5",
+      "source": "NativeQualityTime",
+      "fact": "The current native value explicitly means an original observation association, never exact UTC at evaluation M1. Its evaluation_mono_ns is M1, while its estimate.after reuses U as Q2."
+    },
+    {
+      "id": "Q6",
+      "source": "OffsetSample / _sample_cause",
+      "fact": "Offset error and drift enlargement concern the selected exchange-minus-host offset estimate. The age/skew compatibility check tolerates WALL_CLOCK_ALLOWANCE_NS=20ms plus age*drift. Passing this check at fixed U does not make U a new wall-time read at M1."
+    }
+  ],
+  "negative_evidence_read_only_countermodel": {
+    "claim_refuted": "For every valid stable owned bracket, UTC(M1) is in [T-u1,T+u1].",
+    "proof_method": "A hand-derived admissible continuous no-step, zero true-offset scenario. No model/source import, fabricated native publication, product execution, new test, policy mutation or endpoint call was performed.",
+    "policy": "Use existing ClockOffsetPolicy defaults: drift_bound_ppm=100, max_sample_age_s=900, resync_interval_s=300, offset_alarm_ms=500, max_uncertainty_ms=1000, degraded_fraction=0.5, sample_count=8. These are current source defaults used for a counterexample, not a claim about a live configured source.",
+    "one_original_probe_possible": {
+      "start_mono_ns": 0,
+      "start_host_utc_ns": 1000000500000,
+      "finish_mono_ns": 2000000,
+      "finish_host_utc_ns": 1000002500000,
+      "server_time_ms": 1000001,
+      "calculation": "RTT=2000000; midpoint_host=1000001500000; serverTime*1000000+500000=1000001500000; offset=0; uncertainty=(2000000+1000000+1)//2=1500000.",
+      "anchor_mono_ns": 2000000,
+      "anchor_utc_ns": 1000002500000,
+      "constraint_check": "Exact positive integer server time, nonnegative RTT/anchor; wall elapsed equals mono RTT, so the original probe step predicate passes. One sample is within the original sample_count upper bound."
+    },
+    "next_original_bracket": {
+      "M0_ns": 1002000000,
+      "U_ns": 1001003500000,
+      "M1_ns": 1012000000,
+      "unrecorded_but_admissible_U_mono_position_ns": 1003000000,
+      "age_M0_ns": 1000000000,
+      "age_M1_ns": 1010000000,
+      "bracket_width_ns": 10000000,
+      "fixed_U_skew_before_ns": 1000000,
+      "fixed_U_skew_after_ns": -9000000,
+      "allowed_skew_before_ns": 20100000,
+      "allowed_skew_after_ns": 20101000,
+      "u0_ns": 1600000,
+      "u1_ns": 1601000,
+      "T_ns": 1001003500000,
+      "actual_UTC_M1_in_this_continuous_scenario_ns": 1001012500000,
+      "actual_UTC_M1_minus_T_ns": 9000000
+    },
+    "why_plan_can_match": "Both fixed-U skews are inside the original allowance over the whole bracket. Both ages are far below resync/max age. Offset zero and uncertainties 1.600/1.601ms are below the existing alarm/degraded/cap branches. With one sample, selection and usable-set membership remain stable; there is no competitor to enter inside the bracket.",
+    "conclusion": "The same source-valid stable arithmetic returns an upper error of 1.601ms while the actual continuous UTC at M1 is 9ms later than T. Thus T +/- u1 is not a general enclosure of UTC(M1), even without a wall step. The example disproves this proposed enclosure; it does not change any production clock/quality limit or establish a new general elapsed-to-UTC rule."
+  },
+  "what_is_still_missing": [
+    "An explicitly reviewed chronology/reference contract for the exact native evaluation event M1, including what UTC or exchange-time interval is proven at that event from actual held sources. Existing selected-sample and usable-set stability alone is not that contract.",
+    "If an interval rather than a point is proposed, an actual derivation of finite endpoints and coverage is needed, with units, integer rounding, unlocated U, offset uncertainty, original source ages and invalidation, observed and unobserved post-U wall changes, and preemption covered. Merely adding width, selecting a midpoint, restamping U, or replacing U with anchor+mono elapsed is not licensed by the present API.",
+    "A temporal compiler must also bind an earlier frozen/evaluated source to a later genuine consumer event. It must carry the original reference and dependencies, then enforce chronology/freshness without a current live getter reinterpreting earlier facts. clock_plan.py explicitly leaves this axis unfinished.",
+    "Existing RiskInputs quality as_of is a scalar time WHEN the verdict was made and fresh() checks 0 <= consumer_now-as_of <= configured maximum. The current interface accepts no uncertain judgment interval. It is not repaired by feeding it the original observation T.",
+    "The supported treatment of a consumer whose truth changes across a proven interval must be specified before code. Reject/unavailable at an actual candle/session boundary is plausible conservative behavior, not permission to invent an interval or to replace a scalar contract silently."
+  ],
+  "consumer_boundaries": [
+    {
+      "consumer": "Native candle due/missing quality",
+      "owners": [
+        "src/trader_domain/market_quality.py:_series_findings",
+        "src/trader_domain/candles.py:last_closed_open_ms"
+      ],
+      "need": "An exchange-time reference supported at the evaluation event for closed-bar due time, grace and missing deadline. M1 remains the actual monotonic reference for hole age. Preserve configured bar-close grace and backfill deadline exactly; do not add clock uncertainty to those business limits or use future/unfinished bars."
+    },
+    {
+      "consumer": "Phase3 session annotation",
+      "owners": [
+        "src/trader/marketdata/publisher.py:_session_is_closed",
+        "src/trader_domain/market_models.py:SessionState.contains"
+      ],
+      "need": "A supported time reference and correctly bound original session coverage. SessionState uses [start,end); NO_TRADING only annotates existing quality and never converts stale/unknown data into QUIET. One preselected legacy snapshot.session row is not proof of full schedule coverage at a different event."
+    },
+    {
+      "consumer": "Phase4 TradFi schedule risk",
+      "owners": [
+        "src/trader_domain/risk_evaluate.py:_GateRun.sessions"
+      ],
+      "need": "Separately authenticated original schedule, schedule age and the consumer now/cutoff horizon. It blocks unknown/closed/insufficient coverage and differs from the nonblocking Phase3 annotation. This is not closed by a publisher annotation change."
+    },
+    {
+      "consumer": "Native quality -> RiskInputs/ENTRY",
+      "owners": [
+        "src/trader_domain/risk_inputs.py:SymbolQuality.of",
+        "src/trader_domain/risk_inputs.py:GlobalQuality.of",
+        "src/trader_domain/risk_evaluate.py:_GateRun.fresh",
+        "src/trader_domain/risk_evaluate.py:_GateRun.quality"
+      ],
+      "need": "An actual original collector and accepted chronology contract. Public models, caller as_of, native labels or DTO equality do not authenticate a judgment. A historical pure conversion remains historical; complete native69/effective18P is still separate."
+    }
+  ],
+  "conditional_smallest_owner_scope_after_contract_review_only": {
+    "authorization": "NONE. This is an owner map for a later exact scope, not a candidate or implementation proposal to activate now.",
+    "first_prerequisite": [
+      "src/trader_domain/clock.py: existing original bracket/projection contract",
+      "src/trader_domain/clock_plan.py: new separately reviewed chronology arithmetic/reference obligation, retaining existing checker semantics"
+    ],
+    "only_after_enclosure_and_consumer_contract_are_settled": [
+      "src/trader_domain/quality_publication.py: an explicitly distinct structural temporal variant if required, preserving LegacyQualityTime and current NativeQualityTime meanings",
+      "src/trader/admin/ctl/market_source.py: finite original raw capture plus held owned clock/source binding before M0; no second live read after freeze",
+      "src/trader/marketdata/publisher.py: frozen-input-only UTC-aware native math after the new time contract; no legacy run_pass rewrite",
+      "src/trader/risk/market_source.py: only existing closed copy/atomic native winner+history plumbing if the temporal publication shape actually changes"
+    ],
+    "finite_capture_sources": [
+      "src/trader/marketdata/candle_store.py:CandleStore._facts_of uses existing original frame/series/gap/lookup/mismatch/recheck fields; any new pure copier must obey actual original bounds and capture all operands before M0",
+      "src/trader/marketdata/state.py: actual complete schedule/session source and original selection provenance, not a supplied snapshot row that is assumed to cover M1"
+    ],
+    "explicitly_not_automatic_scope": [
+      "No memory_store owner expansion is presently shown necessary: the current accepted native child and history already share full-root CAS. Prove a concrete required field before expanding.",
+      "No CandleKeeper bootstrap/REST scheduling or source producer/network action in capture; no clock probe or current estimate call.",
+      "Production MarketHub/session routing, full native RiskInputs/ENTRY collector, proof scheduling and native reset/start controls remain separately unfinished. Do not conflate them with chronology math."
+    ]
+  },
+  "future_test_scope_not_executed": [
+    {
+      "id": "T1",
+      "property": "Prove/refuse all admissible positions of U in M0/U/M1; include the exact source-valid countermodel above, long preemption and zero-width boundary without restamping."
+    },
+    {
+      "id": "T2",
+      "property": "Original sample selection, competitor appearing only inside bracket, usable membership, health/reasons, drift=0/default/large valid values, exact integer rounding and wall-step/invalidation semantics remain unchanged."
+    },
+    {
+      "id": "T3",
+      "property": "Only after a genuine enclosure contract: candle bucket/grace/missing-deadline boundaries and session [start,end) at -1/0/+1ns or exact ms conversion, intervals entirely within versus straddling boundaries; no threshold widening."
+    },
+    {
+      "id": "T4",
+      "property": "Genuine owned CandleStore with nonempty actual closed bars and original complete session source; freeze all raw operands and accepted hysteresis before original bracket; no postfreeze live source getter, bootstrap, new proof, clock probe or donor descriptor callback."
+    },
+    {
+      "id": "T5",
+      "property": "Preserve full-root CAS with same native publication/history winner, second genuine winner, wildcard refusal, reset/forget closed continuation, stale candidate refusal and after-CAS cleanup exception winner retention."
+    },
+    {
+      "id": "T6",
+      "property": "Retain absence of exact UTC(M1)/judgment claim when contract unavailable; caller-supplied as_of, public plan, historic U and later publication time cannot become native quality or ENTRY authority."
+    },
+    {
+      "id": "T7",
+      "property": "Scalar RiskInputs freshness and TradFi cutoff must either remain refused/unavailable or receive a separately reviewed compatible native compiler. Do not alter old RiskEngine gates to accept an interval-shaped DTO."
+    }
+  ],
+  "preserved_tests_and_evidence_policy": {
+    "unchanged_tests_to_preserve": [
+      "tests/unit/clock/test_clock_plan.py especially test_no_new_final_vs_reference_chronology_or_barclock_domain_is_invented",
+      "tests/unit/domain/test_clock.py and existing bracket/offset tests",
+      "tests/unit/domain/test_market_quality_rules.py especially closed-session annotation, candle due/deadline and unusable-clock cases",
+      "tests/unit/domain/test_candles.py",
+      "tests/unit/domain/test_market_models.py",
+      "tests/unit/marketdata/test_publisher.py",
+      "tests/unit/marketdata/test_quality_publication.py",
+      "tests/unit/risk/test_market_source.py",
+      "tests/unit/ctl/test_market_source_wiring.py",
+      "tests/unit/ctl/test_native_quality_producer.py",
+      "tests/unit/marketdata/test_native_quality_inputs.py"
+    ],
+    "compatibility": "Legacy run_pass bytes/math, split host_floor+offset_floor and judgment_utc_ns=None stay exact. Current NativeQualityTime observation-only meaning, original SourceOperations and final native authority/CAS mechanisms stay exact outside a separately declared change.",
+    "no_repeat": "This report performed no pytest, static tool, product import, source scan of all files or whole inventory. Existing completed checks are not rerun merely for this design. Any later changed source requires its own bounded affected checks under root grant."
+  },
+  "spec_precedence": {
+    "authority": "Master prompt is sole specification, explicit user amendments in RULES-PRECEDENCE win; cache/architecture notes locate existing behavior and cannot create additional product authority.",
+    "anchors": [
+      "docs/spec/master-prompt.md:168-169 M55 critical missing/corrupt -> NO TRADE",
+      "docs/spec/master-prompt.md:222 M73 no invented market data",
+      "docs/MARKET_INTELLIGENCE.md:301,311,313 existing candle/quality amendments",
+      "docs/MARKET_INTELLIGENCE.md:309 actual periodic publisher and schedule source, not a grant to relabel observation U",
+      "PLAN D16 quality freshness and D17 risk schedule are distinct existing source contracts; their exact implementation is cited above"
+    ],
+    "glossary": "native69 denotes the unfinished native input coverage count, not master-prompt section69 (which is the provider-agent format)."
+  },
+  "selective_source_pins_and_ast_anchors": [
+    {
+      "path": "src/trader_domain/clock.py",
+      "sha256": "4991e63c6277ee19d5a5f71933912b364fe5d3057e9bfcdad61e5fda6ea5d7a0",
+      "matches_actual7_adoption_63968226": true,
+      "anchors": [
+        {
+          "qualified_name": "SystemClock.read_bracket",
+          "line": 111,
+          "end_line": 122,
+          "ast_sha256": "76aecf2c9025531331e42da937a442bc38f8709d06e3984804dcca0b660efaa4"
+        },
+        {
+          "qualified_name": "ClockOffsetSnapshot.project",
+          "line": 466,
+          "end_line": 483,
+          "ast_sha256": "6f565e9cf0d5229c94bcf170dc97632e3d364ed200168e1db39653e42e0b5dbc"
+        },
+        {
+          "qualified_name": "ClockOffsetSnapshot.project_bracket",
+          "line": 485,
+          "end_line": 494,
+          "ast_sha256": "ef9159aaa88d197efabe75cff2786c8c603a3829fd5f47237ec611eafb51e506"
+        },
+        {
+          "qualified_name": "OffsetBracketObservation",
+          "line": 498,
+          "end_line": 515,
+          "ast_sha256": "8e30986b827f386ddb71f91c5bd49ecd34fd891c21ab262d38f729c73a7a77d3"
+        },
+        {
+          "qualified_name": "_sample_usable_interval",
+          "line": 554,
+          "end_line": 575,
+          "ast_sha256": "1b36097e76089fa4d95d46a3b4b7cf021189fed24ceafac2a5d2aa0637701381"
+        },
+        {
+          "qualified_name": "_project_offset_bracket",
+          "line": 616,
+          "end_line": 657,
+          "ast_sha256": "88151afe910b85526d797621332ae3418a1741d2c3f7ac79db5d528f66268b80"
+        },
+        {
+          "qualified_name": "_sample_cause",
+          "line": 664,
+          "end_line": 675,
+          "ast_sha256": "5b439601e53745374fac651bde31a09f4a1e0b89a7cde3ec8f2b3ac8bfde0a74"
+        },
+        {
+          "qualified_name": "_estimate_from",
+          "line": 699,
+          "end_line": 736,
+          "ast_sha256": "c5b583c84769346dcb8e4a43701eedffccb8834db7ce843286af6f68259757b4"
+        },
+        {
+          "qualified_name": "ClockOffsetEstimator._probe_finish",
+          "line": 941,
+          "end_line": 967,
+          "ast_sha256": "1cd2ace4800c3d7450b3fd47554c1eb0d4cee0844eb7fea5e52f4f666d9535db"
+        }
+      ]
+    },
+    {
+      "path": "src/trader_domain/clock_plan.py",
+      "sha256": "684ceb15f48f52726df701d2b6c8418c7a32ddbcc9e95ea59a786eb7a347659e",
+      "matches_actual7_adoption_63968226": true,
+      "anchors": [
+        {
+          "qualified_name": "CompiledClockPlan",
+          "line": 72,
+          "end_line": 87,
+          "ast_sha256": "42eab3920c9722e03dc9c4a883c753e71719405538320a13dddd773c7ed9649d"
+        },
+        {
+          "qualified_name": "compile_clock_plan",
+          "line": 174,
+          "end_line": 255,
+          "ast_sha256": "728db2a0e71b8c57be6e0b4e537b67506bc8f3a867afa50c127764a0f045eb11"
+        },
+        {
+          "qualified_name": "check_clock_plan",
+          "line": 289,
+          "end_line": 327,
+          "ast_sha256": "04b2361e92d4707853b3265fa78ad6f5e801e7c4e923724ee4dbf89b8887af51"
+        }
+      ]
+    },
+    {
+      "path": "src/trader_domain/quality_publication.py",
+      "sha256": "388ac3fc474ba047cdeb9a13c8212d1922c0de72c4dd87bb145722b2435a9ff7",
+      "matches_actual7_adoption_63968226": true,
+      "anchors": [
+        {
+          "qualified_name": "LegacyQualityTime",
+          "line": 286,
+          "end_line": 311,
+          "ast_sha256": "3e577c7c1d8448a9220037d8de220c4996cf888e7d12e908a3a7251be262370b"
+        },
+        {
+          "qualified_name": "NativeQualityTime",
+          "line": 542,
+          "end_line": 580,
+          "ast_sha256": "31561a630e4b46026c027bb0fad804976d053cb95239ccef57c5d8d54aa768c2"
+        },
+        {
+          "qualified_name": "_NativeQualityRaw",
+          "line": 517,
+          "end_line": 538,
+          "ast_sha256": "277c3f3a3e1fa5a492a9917286b9642c8bf29f9d0fd7ad7003a0f0f33207d10f"
+        },
+        {
+          "qualified_name": "NativeQualityPassPublication",
+          "line": 584,
+          "end_line": 630,
+          "ast_sha256": "a459f243e349733134726e5ac546699be8348deaf0e7da4c6d57cba50c996751"
+        }
+      ]
+    },
+    {
+      "path": "src/trader/admin/ctl/market_source.py",
+      "sha256": "e073bd1af9af638a74f757e61e6c418cdee68b6c422ea27012c17e1d81022d6e",
+      "matches_actual7_adoption_63968226": true,
+      "anchors": [
+        {
+          "qualified_name": "BinanceMarketSource._native_quality_prepared",
+          "line": 1204,
+          "end_line": 1242,
+          "ast_sha256": "724cdb823dc7439bebcdea806929ffab9d407619ce361c83875b192d3521283f"
+        },
+        {
+          "qualified_name": "_nq_symbols",
+          "line": 2034,
+          "end_line": 2057,
+          "ast_sha256": "b9aee088be170bc2c9e5afd9060bab3a9c6d6b8df584067d05f32b31864702d7"
+        }
+      ]
+    },
+    {
+      "path": "src/trader/marketdata/publisher.py",
+      "sha256": "b5a11ee88972b3f8d9d00a0ad896477784122e71362d180253a8ff22ec08ade7",
+      "matches_actual7_adoption_63968226": true,
+      "anchors": [
+        {
+          "qualified_name": "VerdictPublisher.run_pass",
+          "line": 423,
+          "end_line": 494,
+          "ast_sha256": "f8ae12d8c18b4923057fcab9962381a66899a322203fb610c6a6b119058daf7c"
+        },
+        {
+          "qualified_name": "VerdictPublisher._context",
+          "line": 496,
+          "end_line": 516,
+          "ast_sha256": "22fdc68cc2ec8ef5d86035066c153ab73e8857183d6b375dc306de1d56741b73"
+        },
+        {
+          "qualified_name": "VerdictPublisher._inputs",
+          "line": 555,
+          "end_line": 610,
+          "ast_sha256": "e23a97da7881323e98395c213c63aeacb6c2cc37538ba3c55e61f7fad116339f"
+        },
+        {
+          "qualified_name": "_session_is_closed",
+          "line": 692,
+          "end_line": 700,
+          "ast_sha256": "a867132a9a82c87bc8ef286120ba1502cfb451ba85fce68cb1ea283b48bb7657"
+        },
+        {
+          "qualified_name": "_NativeFrozenPorts",
+          "line": 734,
+          "end_line": 817,
+          "ast_sha256": "38daaba9c2f253934c27c5f277e4d9a4e872cb46abde200868a349c230093f47"
+        },
+        {
+          "qualified_name": "_evaluate_native_quality",
+          "line": 831,
+          "end_line": 951,
+          "ast_sha256": "114c894cb46032aef221ad9ef3f359da1b0334bd572055bd51a9049116a39cb3"
+        }
+      ]
+    },
+    {
+      "path": "src/trader/risk/market_source.py",
+      "sha256": "c3cb90ca5164ba4b1f7fa2a4ac0e888002a1308d4003bc667ca922ac8dd71777",
+      "matches_actual7_adoption_63968226": true,
+      "anchors": [
+        {
+          "qualified_name": "OwnedMarketController._publish_native",
+          "line": 534,
+          "end_line": 620,
+          "ast_sha256": "332c128f4262e53568f049168578bb81f7f300b3fa57bb4374b6914370893146"
+        }
+      ]
+    },
+    {
+      "path": "src/trader/marketdata/candle_store.py",
+      "sha256": "59be6eb6c80096650a6886a260807dab5684111e58768deb108e31898df383fe",
+      "matches_actual7_adoption_63968226": true,
+      "anchors": [
+        {
+          "qualified_name": "CandleStore.series_facts",
+          "line": 553,
+          "end_line": 563,
+          "ast_sha256": "1118824089985bec0074bd3e9535aae4299a0d5d8c63896d4bbfeed16a779aea"
+        },
+        {
+          "qualified_name": "CandleStore._facts_of",
+          "line": 565,
+          "end_line": 586,
+          "ast_sha256": "cfdfb954ba01fd991313e6d7349f9b61d7b7359719dd2166b617ed76bfd1d5e7"
+        }
+      ]
+    },
+    {
+      "path": "src/trader/marketdata/state.py",
+      "sha256": "7966079827596d7912e1c37d3ef061696b18f291d41ad6af80d82af963d78782",
+      "matches_actual7_adoption_63968226": true,
+      "anchors": []
+    },
+    {
+      "path": "src/trader/marketdata/session.py",
+      "sha256": "f87f445fcddc70dfc9942331f98b09f8e6414d38c5a042f19091fc0cedb6efaf",
+      "matches_actual7_adoption_63968226": true,
+      "anchors": []
+    },
+    {
+      "path": "src/trader_domain/market_quality.py",
+      "sha256": "ab36920b7093777ae0d90afe72519cd109f2ede3edcc6712af0f8b9a2b291d97",
+      "matches_actual7_adoption_63968226": true,
+      "anchors": [
+        {
+          "qualified_name": "_overdue_past_deadline",
+          "line": 1842,
+          "end_line": 1853,
+          "ast_sha256": "b57c3261e1ad3c7b10ca6c4417b5efb475aa9805a5a21007926f411bbb75dbfb"
+        },
+        {
+          "qualified_name": "_series_findings",
+          "line": 1856,
+          "end_line": 1884,
+          "ast_sha256": "f855e7d99baa294ec4495e013a7e6dba6f200e944cda38364afd522cc5366f74"
+        },
+        {
+          "qualified_name": "evaluate_candles",
+          "line": 1887,
+          "end_line": 1915,
+          "ast_sha256": "e3ea9903d630d6853a1ed93a49517967644389074dd7812d71f09fb81c40da2e"
+        }
+      ]
+    },
+    {
+      "path": "src/trader_domain/market_models.py",
+      "sha256": "a08f00620c879fe92c41ba501c749cf39a276318e7d70cd34e514380525d9fe8",
+      "matches_actual7_adoption_63968226": true,
+      "anchors": [
+        {
+          "qualified_name": "SessionState.contains",
+          "line": 433,
+          "end_line": 435,
+          "ast_sha256": "05d80275c93f83103a0e21c96754bf38a33cde2047608eca2a124f2180661fc8"
+        },
+        {
+          "qualified_name": "TradingSchedule",
+          "line": 452,
+          "end_line": 483,
+          "ast_sha256": "3f957f3bb422b780ba0bdda7ba47bcf58dcb3f227effde75a812337f5d4f5989"
+        }
+      ]
+    },
+    {
+      "path": "src/trader_domain/candles.py",
+      "sha256": "8159162500f55820d459120e8ea1acbf0ff1798a3bbcc2ed4a0f6a008c13dcd6",
+      "matches_actual7_adoption_63968226": true,
+      "anchors": [
+        {
+          "qualified_name": "last_closed_open_ms",
+          "line": 279,
+          "end_line": 289,
+          "ast_sha256": "76fdd4151c818fb151c7de73380ec9592e2ce4aa1ab618c7742b71123805927d"
+        }
+      ]
+    },
+    {
+      "path": "src/trader_domain/risk_inputs.py",
+      "sha256": "0b5e2830522bff71186a935764773d39ad2736218f3c3e885d69a40066284bcb",
+      "matches_actual7_adoption_63968226": true,
+      "anchors": [
+        {
+          "qualified_name": "SymbolQuality",
+          "line": 1195,
+          "end_line": 1235,
+          "ast_sha256": "51321a68ab9d1e46ccd9de95676f5a1624f28238a06f687ae265200cd7339db3"
+        },
+        {
+          "qualified_name": "SymbolQuality.of",
+          "line": 1216,
+          "end_line": 1230,
+          "ast_sha256": "a2669eb295cac5d87a656f4d910493feb7c39ca9b6a6ce48723b5880612d37f1"
+        },
+        {
+          "qualified_name": "GlobalQuality.of",
+          "line": 1246,
+          "end_line": 1248,
+          "ast_sha256": "b6bb37f68b1977a40c6ef5ff711e951f59a89f13ec758573207e83bb17b98b4f"
+        }
+      ]
+    },
+    {
+      "path": "src/trader_domain/risk_evaluate.py",
+      "sha256": "8e8976c6832059879ac988cd1ca61a615741660320759edc036c77a12d216a52",
+      "matches_actual7_adoption_63968226": true,
+      "anchors": [
+        {
+          "qualified_name": "_GateRun.fresh",
+          "line": 955,
+          "end_line": 958,
+          "ast_sha256": "4a401bc485afc5bdd11702108199253d658a3e8148b8cac228c63d4ed3e4141e"
+        },
+        {
+          "qualified_name": "_GateRun.quality",
+          "line": 1168,
+          "end_line": 1199,
+          "ast_sha256": "d94f52e509e0125531a48a030d67ca8d12d11f7ba68a9fc6925a05c34d9c14d2"
+        },
+        {
+          "qualified_name": "_GateRun.sessions",
+          "line": 1201,
+          "end_line": 1235,
+          "ast_sha256": "1436a2cb2727aea2b9523ffe531f6c69448e723842c4f356a898d934fc86c388"
+        }
+      ]
+    }
+  ],
+  "reference_pins": [
+    {
+      "path": "docs/spec/RULES-PRECEDENCE.md",
+      "sha256": "9b150a55ed052bd388c58d0c32a962cb9f0c6acb138463a1ae0d02ca742cee23"
+    },
+    {
+      "path": "docs/spec/master-prompt.md",
+      "sha256": "6b4109f8ebd9d0e4cf66d5af4a0144da4968d1328bb91760cb26c0e36e94e5b1"
+    },
+    {
+      "path": "docs/spec/readme-answers.md",
+      "sha256": "027fa96576cb27ae6d44fcf89a3b6017c63fc272e210c61233186d2f291efba6"
+    },
+    {
+      "path": "docs/MARKET_INTELLIGENCE.md",
+      "sha256": "bfb4aae686a7bdce6f1be998c23f7057aa892faa18b91363bfc97f7d13b4c0e1"
+    },
+    {
+      "path": ".cache/p4-design/PLAN.md",
+      "sha256": "d1f45747bcae2d9b73211983f8b0f1190d3dbaba6fc38404c6ffb63f2cb22ff6"
+    },
+    {
+      "path": ".cache\\p4-impl\\R11\\resume-20261019\\native-quality-time-next-review-01a15df5-v1.json",
+      "sha256": "747b1edb11784afb4a6165e481515e07b16a0405f394e277060410f46197da28"
+    },
+    {
+      "path": ".cache\\p4-impl\\R11\\resume-20261019\\next-policy-source-boundary-code-current-01a16039-v2.json",
+      "sha256": "7662b420df7e87e71675917a5a40f81c461f1530c997ef6c3a0e07e562a7170c"
+    },
+    {
+      "path": ".cache\\p4-impl\\R11\\resume-20261019\\native-quality-producer-v1\\actual7-adoption.json",
+      "sha256": "63968226ff1681f5cd7c8f340eb8cbd05f1ffba2c22c9e564adba9dfa10f23ec"
+    },
+    {
+      "path": ".cache\\p4-impl\\R11\\resume-20261019\\native-quality-producer-v1\\final-packet-builder-historical-epoch-stop.json",
+      "sha256": "89cb0c559324e6495d2324ca932ce10cec33d9837341650dc7dcb1c5c107c8ad"
+    }
+  ],
+  "limits": [
+    "No assertion that arbitrary Python root/class/closure rewriting is isolated.",
+    "No proposed new time policy, tolerance, configurable business limit, route, account, model, deployment or pass claim.",
+    "Countermodel is negative source-reading evidence only; future interval support is not disproved under every possible newly adopted clock model, but is unestablished by the current one."
+  ]
+}

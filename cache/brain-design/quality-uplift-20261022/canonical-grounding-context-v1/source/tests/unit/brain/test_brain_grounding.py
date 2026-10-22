@@ -25,8 +25,10 @@ from tests.unit.brain.pack_builders import (
     text,
     valid_answer,
 )
+from trader_domain import brain_grounding as grounding
 from trader_domain.brain_catalog import ProviderId, Role
 from trader_domain.brain_ensemble import RoleRouting, SeatState
+from trader_domain.brain_grounding import GroundingContractError, validate_transport_output
 from trader_domain.brain_ids import request_id_of
 from trader_domain.brain_outputs import (
     DEFAULT_GROUNDING,
@@ -52,9 +54,7 @@ from trader_domain.brain_wire import (
     CallUsage,
     ProviderStatusReport,
 )
-from trader_domain import brain_grounding as grounding
 from trader_harness.providers.dispatch import dispatch_role_once
-from trader_domain.brain_grounding import GroundingContractError, validate_transport_output
 
 NOW, DEADLINE = 100, 200
 CANARY = "PUBLIC_SYNTHETIC_GROUNDING_CANARY_01a16039"

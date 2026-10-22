@@ -23,8 +23,16 @@ from tests.unit.brain.pack_builders import (
     text,
     valid_answer,
 )
+from trader_domain import brain_context as context
+from trader_domain import brain_grounding as grounding
 from trader_domain.brain_catalog import ProviderId, Role
+from trader_domain.brain_context import (
+    GroundedContextView,
+    PreparedGroundedContext,
+    prepare_grounded_context,
+)
 from trader_domain.brain_ensemble import RoleRouting, SeatState
+from trader_domain.brain_grounding import GroundingContractError
 from trader_domain.brain_outputs import (
     DEFAULT_GROUNDING,
     Abstain,
@@ -46,14 +54,7 @@ from trader_domain.brain_wire import (
     ProviderStatusReport,
 )
 from trader_domain.canonical_json import canonical_bytes
-from trader_domain import brain_context as context, brain_grounding as grounding
-from trader_domain.brain_context import (
-    GroundedContextView,
-    PreparedGroundedContext,
-    prepare_grounded_context,
-)
 from trader_harness.providers.dispatch import dispatch_role_once
-from trader_domain.brain_grounding import GroundingContractError
 
 PROVIDER = ProviderId.CLAUDE_CLI
 NOW, DEADLINE = 100, 200

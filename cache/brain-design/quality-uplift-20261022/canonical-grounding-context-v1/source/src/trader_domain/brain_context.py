@@ -18,6 +18,10 @@ from decimal import Decimal
 from typing import NoReturn
 
 from trader_domain.brain_catalog import ProviderId
+from trader_domain.brain_grounding import (
+    GroundingContractError,
+    validate_transport_output,
+)
 from trader_domain.brain_outputs import (
     DEFAULT_GROUNDING,
     Abstain,
@@ -30,10 +34,6 @@ from trader_domain.brain_outputs import (
 from trader_domain.brain_pack import EvidencePack, pack_bytes
 from trader_domain.brain_wire import BrainCallRequest, BrainCallResult
 from trader_domain.contract_family import decimal_text
-from trader_domain.brain_grounding import (
-    GroundingContractError,
-    validate_transport_output,
-)
 
 
 @dataclass(frozen=True, slots=True, repr=False)

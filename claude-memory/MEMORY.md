@@ -1,4 +1,4 @@
-- [AI trader desktop app](project_ai-trader-desktop.md) - SAME cohort2whole24699/leg dualGREEN boundedaccepted; B8cache201/603 closed; finite6once official3+3metadata0; DstageRED/scanner2STOP32096; KCFbirthcustodyOPEN/routeraway (2026-10-22); selected754 publication CLOSED38e2/83db (753raw+HFrecipe)
+- [AI trader desktop app](project_ai-trader-desktop.md) - SAME non-router R11 resumed10e9b9ed; actualwhole24699each retained; cache scanner empty-list/finite offline receipt/selectiveforget source-only preparation; HFNow exact continuation (2026-10-22)
 
 
 

@@ -1,0 +1,62 @@
+{
+  "schema": "same-brain-offline-original-record-calibration-cohort-reducer-bounded-proposal-v1",
+  "author": "/root/r11_feasibility",
+  "status": "READ_ONLY_PROPOSAL_NO_IMPLEMENTATION_OR_ROOT_SOURCE_GRANT; actual-time qualification is an explicit boundary",
+  "basis_gap_map_sha256": "70c6a7b82e6608a0d3875cc7b688b16d22e9cdd1d35d35222f598ed0a06acf23",
+  "source_pins": {
+    "src/trader_domain/brain_records.py": "17d0314b03bf8a93e4ea6152ad8dacbe64dc72a0f6ee23e0bd24a1fd04be355b",
+    "src/trader_domain/brain_scoring.py": "855ce7844e62acd0866125ea84093c82624faaecf25206aa91114a9fc14bbea6",
+    "src/trader_domain/brain_calibration.py": "4ad95a86260125bc19adabf0f557eee8184fb3d66c11ddae754fe9e33af88dc7",
+    "src/trader_domain/brain_pack.py": "134ce826b0d79f2e228fbdea227ab2bc8ecf7e926a7ce00bd02d2169c1690d92",
+    "src/trader_domain/brain_wire.py": "996df0a47399c0a5d9921ced838c172661e12e835eba8e0313afaa1854c7a70e",
+    "src/trader_domain/brain_targets.py": "cba0fb2eff339a586f8ec28b2e046086014851d222bb2458aa7a6894b73719bc"
+  },
+  "minimal_exact_scope": [
+    "NEW src/trader_domain/brain_calibration_cohort.py",
+    "NEW tests/unit/brain/test_calibration_cohort.py"
+  ],
+  "closure": "Pure L0 only: imports existing brain_records/pack/wire/targets/scoring/calibration/canonical_json. No trader.agent/learn/store/config/provider I/O or early grant, old schema/record/ID/clock/math edits, new thresholds or activation. Existing kernels and tests remain untouched. A missing necessary source fact is reported, not silently added to another owner.",
+  "first_api": [
+    "reduce_original_calibration_records(lines:tuple[bytes,...], packs:tuple[EvidencePack,...], *, expected_head_sha256, cell:ScoreCell, cutoff_utc_ns:int, cadence_s:int) -> immutable CohortAudit. Verify original canonical chain through existing verify_chain; validate expected final head and original typed records; produce deterministic joined references and dispositions. Caller data is an offline dataset, not a native source authority.",
+    "evaluate_qualified_cohort(audit, *, prior:CellCalibration|None=None) -> diagnostic CalibrationEvaluation. Only internally demonstrated same-axis original availability/timing may create CalibrationRows/ScoredForecasts. Otherwise return TIMING_UNQUALIFIED/INSUFFICIENT_DATA with reasons and refs; no fitted or calibrated success claim. Do not accept a naked supplied n_eff/clock offset/ready flag or prebuilt CalibrationRow as original-record provenance.",
+    "compare_calibration_evaluations(baseline,candidate) -> PairedCalibrationReport only when their exact eligible unit IDs/labels/time/allowed non-card-input evidence match. Separate variant streams avoid colliding production prediction/request IDs; no existing brain ID formula is changed."
+  ],
+  "record_join_contract": [
+    "PredictionRecord ->AiCallRecord by request_id; require same cycle/role/provider/account/model and successful checked DECISION call, actual output/request hashes and matching original pack_ref/full pack hash. Cli major is not in PredictionRecord: use recorded result.cli_version and a qualified historical pinned-version interpretation; unknown/non-semantic version is UNKNOWN_CLI_MAJOR, never0/current catalog fallback.",
+    "PredictionRecord ->CycleStartedRecord by cycle_id and original boundary; join exact frozen EvidencePack by hash/ref and matching symbol/as_of. Use original stats.clim_1h/4h via probs_of_counts for that horizon. PredictionRecord contains no climatology; missing pack/stats is MISSING_CLIMATOLOGY, never current store or a uniform default.",
+    "OutcomeLabelRecord.subject_id must be original prediction_id, label_kind DIRECTION, horizon and target_version equal ScoreCell; resolved direction outcome matches the3-class target. BARRIER/decision/PnL records never become calibration outcomes.",
+    "Forecast probabilities come from the original h1/h4 Triplet, not confidence_pct, a model-reported success rate or trade result. Account is evidence provenance, not a second voter/cell dimension. Use exact source provider/model/CLI-major/role/target/horizon boundaries.",
+    "Deduplicate identical logical record/reference once; conflicting records for one prediction_id/label_id are AMBIGUOUS_RECORD, never choose first/latest or winning outcome. Valid repair/fallback attempts require actual accepted PredictionRecord.request_id; earlier failures remain attempt diagnostics, not extra independent scored observations."
+  ],
+  "time_and_trust_boundary": [
+    "Hash-chain verification proves canonical content and order, not that an exported journal was produced by an authenticated live owner, nor truthful UTC or market availability. Report dataset origin and do not turn a cache export/DTO into native current/ENTRY authority.",
+    "OutcomeLabelRecord.ready_ms is earliest window readiness in exchange-time milliseconds; it is NOT when a delayed label became known. at_utc_ns is journal UTC. CycleStartedRecord/PredictionRecord as_of_exch_ms and journal UTC must not be equated or offset-guessed.",
+    "Eligible prefix must be captured before reduction with head hash, exact original records/pack bytes and cutoff. Original DayAnchorRecord previous_last_hash/previous_records can support daily prefix provenance, but an anchor alone is not a UTC-to-exchange clock binding.",
+    "Current schemas do not contain an explicit original label-availability exchange timestamp or authenticated historical cross-domain clock association. Therefore a real-data fitted walk-forward claim remains TIMING_UNQUALIFIED unless the dataset supplies genuine original source evidence through a separately reviewed fixed import/collection owner. No generic caller timing manifest/boolean qualifies itself.",
+    "Do not quietly repurpose ready_ms, floor label UTC ns across a day cut, or invent a new cycle timestamp to make existing walk_forward fit. Preserve source fields separately. An explicitly labelled retrospective journal-UTC diagnostic may be designed later, but must not be called the original B3 temporal proof or support runtime activation.",
+    "Synthetic fixtures with declared common-axis times can verify adapter/math causality, labelled SYNTHETIC; they prove no historical economic edge or real clock/currentness. Missing/ambiguous timing is a useful audited outcome, not permission to fabricate a fitted map."
+  ],
+  "dispositions_and_denominators": [
+    "Eligible RESOLVED FORECAST ->3-class calibration row, linked raw forecast/label/pack/call refs. ABSTAIN ->separate disposition and existing climatology-score path only when its genuine resolved direction label exists; never invented probability or direction.",
+    "Technical provider/late/invalid-output failures remain separate call-attempt dispositions and denominator evidence. Do not fabricate a VOID/PENDING label to feed them to a scorer. Complete logical availability claims need actual completed-cycle/accepted-attempt coverage, not a guessed Cartesian provider universe.",
+    "Unresolved/missing label, VOID, EXCLUDED_LATE, later-than-cut, wrong kind/target/horizon, missing pack/climatology/CLI major, conflicting duplicate and timing-unqualified each retain deterministic reason counts and original refs. None silently disappear or become a losing/winning forecast.",
+    "NO_TRADE belongs to decision/counterfactual evaluation, not the3-class probability calibration cohort. Preserve it in the paired evaluation coverage report and do not equate a technical failure to AI NO_TRADE."
+  ],
+  "math_reuse_and_n_eff": [
+    "For a qualified cohort only, derive cell_score from the exact same joined cell observations and configured existing cadence/half-life. The reducer computes n_eff from that score; callers cannot donate one or substitute raw row count. Preserve existing semantics for FORECAST/ABSTAIN and report which rows contribute.",
+    "Call calibrate_cell with only the eligible resolved FORECAST CalibrationRows and derived same-cell n_eff; reuse existing fit_power/walk_forward/power_map, default min150/gain0.002 grid/prior rules unchanged. Existing min30 applies self-review display, not fit acceptance. Do not implement another fit or tune thresholds on this dataset.",
+    "If a predecessor prior is requested, prove cell.successor_of(old.cell), original predecessor snapshot hash/as_of before cut, then call successor_calibration_prior. No unrelated/newer prior or current model substitution.",
+    "Reports expose raw and mapped Brier/log-score/ECE plus confidence_review where supported, eligible/eval/support counts and canonical hashes. A fitted candidate remains offline; LE3 proposal/change-before-effect/freeze/daily-step/undo governs any later activation."
+  ],
+  "meaningful_new_controls_and_causal_mutants": [
+    "Real existing typed CycleStarted/AiCall/Prediction/OutcomeLabel/EvidencePack records sealed through original JournalEntry helpers ->deterministic joins and refs; permuting supplied pack lookup order cannot change canonical result. Do not import/call real providers or modify old fixtures.",
+    "Change subject/role/model/CLI-major/horizon/target/pack/climatology independently; reject/dispose before B3 invocation. A current-store replacement, uniform fallback or wrong-cell n_eff donation must be detected.",
+    "A label recorded late with earlier ready_ms and a missing time association must remain timing-unqualified; mutating reducer to use ready_ms as knowledge produces a functional FAIL. Include UTC day-boundary ns and backstep/ambiguous cases, never fit by guessing conversion.",
+    "Identical duplicate counts once; conflicting duplicate cannot choose the favourable outcome; two accounts do not double n_eff/provider votes; earlier failed repair attempts do not become additional scored rows.",
+    "Pending/missing/VOID/EXCLUDED_LATE/technical/AIABSTAIN remain distinct dispositions. Mutants that drop bad cases from coverage or treat failure as NO_TRADE/FLAT must fail on public literals.",
+    "For explicitly synthetic common-timeline data, adapter output matches direct existing B3 calls and same-cell derived score. No old B3 tests rerun; new adverse tests target join/time/denominator/n_eff provenance, not implementation mirrors.",
+    "Paired variants with changed SelfReview/visible sections/prior answers but equal pack_sha must be rejected by exact non-card-input equality; changed target/label set or same-data tuning/holdout reuse is disclosed/refused. Metrics not profit claims."
+  ],
+  "first_slice_acceptance": "Root approves exact two-new-file scope and timing boundary before any cache implementation. Fresh meaningful focused reducer tests plus required statics and causal controls, then original gate discipline for later actual adoption. No B3 algorithm rerun/change, provider/model call or current source claim is authorized by this proposal.",
+  "actual_source_edits_or_tests_or_model_calls": false
+}

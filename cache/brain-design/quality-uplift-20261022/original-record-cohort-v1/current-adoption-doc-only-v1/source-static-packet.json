@@ -1,0 +1,128 @@
+{
+  "schema": "r11.cohort.doc_only_source_static_preparation.v1",
+  "status": "FROZEN_DOC_ONLY_SOURCE_STATIC_READY_FOR_ROOT_AND_DIFFERENT_PEER_REVIEW_NO_ACTUAL_GRANT",
+  "author": "worker_failure_review / SAME R11 /01a16039",
+  "source": {
+    "path": ".cache/brain-design/quality-uplift-20261022/original-record-cohort-v1/current-adoption-doc-only-v1/source/src/trader_domain/brain_calibration_cohort.py",
+    "sha256": "69c9237f7f0c6721b86a4ed19845555f4b03e05ee56241c36df3216e6457f399",
+    "bytes": 28564
+  },
+  "test": {
+    "path": ".cache/brain-design/quality-uplift-20261022/original-record-cohort-v1/current-adoption-doc-only-v1/source/tests/unit/brain/test_calibration_cohort.py",
+    "sha256": "2d5f3186e9a4356de800424530aa2d911d975d3831d3975da6244cf4f866f177",
+    "bytes": 34694
+  },
+  "source_count": 29,
+  "base_dependency_count": 27,
+  "prospective_actual_paths_only": [
+    "src/trader_domain/brain_calibration_cohort.py",
+    "tests/unit/brain/test_calibration_cohort.py"
+  ],
+  "new_source_hash_distinct_from_original": true,
+  "changes": [
+    "Module docstring names pure L0 original-journal recorded-facts audit, without implying a current consumer or an actual-adoption grant.",
+    "Module prose correctly states warnings=error before strict revalidation and refusal, while preserving owner-trusted input / no arbitrary-object isolation or allocation guarantee.",
+    "Behavior-only docstrings for _Group.ambiguous and CohortAudit.sha256; no observed documentation gate failure is claimed."
+  ],
+  "proof": {
+    "path": ".cache/brain-design/quality-uplift-20261022/original-record-cohort-v1/current-adoption-doc-only-v1/inverse-doc-only-proof.json",
+    "sha256": "e53deaf642114c2d216c0a4aa601ef2da287bf325bd3311230575fb346972fb2",
+    "bytes": 1733
+  },
+  "exact_nondoc_whole_AST": true,
+  "inverse_named_docs_restores_whole_original_raw_and_AST_including_locations": true,
+  "test_original_raw_exact": true,
+  "base27_raw_and_base25_AST_current_closed_and_new_copies_exact": true,
+  "original_closed_paths_unchanged": true,
+  "architecture_review": {
+    "path": ".cache/brain-design/quality-uplift-20261022/original-record-cohort-v1/current-adoption-doc-only-v1/source-only-architecture-metadata.json",
+    "sha256": "fc1ecb4e62f06b6dcf9f45fa0942c206c0f9b084942eb48f9176093b73b56443",
+    "bytes": 1793
+  },
+  "changed_source_statics": {
+    "receipt": {
+      "path": ".cache/brain-design/quality-uplift-20261022/original-record-cohort-v1/current-adoption-doc-only-v1/statics-run0002/receipt.json",
+      "sha256": "2463c83e79093270b32fee8fffb00b30a4f084cd9d99d0a0c0c3afc5e6890ca7",
+      "bytes": 13823
+    },
+    "results": [
+      {
+        "label": "ruff-check",
+        "exit": 0
+      },
+      {
+        "label": "ruff-format-check",
+        "exit": 0
+      },
+      {
+        "label": "mypy-strict",
+        "exit": 0
+      }
+    ],
+    "image": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+    "same_locked_config_and_declared_dependency_closure": true,
+    "target_only_changed_source": true,
+    "raw_red_preserved": {
+      "path": ".cache/brain-design/quality-uplift-20261022/original-record-cohort-v1/current-adoption-doc-only-v1/statics-run0001/receipt.json",
+      "sha256": "4d15212917c00598b1c9f209932b7fb84a4a0fdf5538da8c1cae09168ab732e6",
+      "bytes": 8661
+    },
+    "RED_explanation": "Direct Windows bind exposed executable mode and Ruff reported missing shebang. New runner restores original copy-to-tmp/chmod0644 preparation; source bytes did not change between RED and GREEN. No rule exemption or source rewrite.",
+    "tool_runtime_only_no_project_imports_scanner_collection_or_functional_runtime": true
+  },
+  "external_pins": {
+    "packet.json": {
+      "path": ".cache/brain-design/quality-uplift-20261022/original-record-cohort-v1/packet.json",
+      "sha256": "5841a01d9b6d2cf2796161b3e3d03d0eaa20993c629fb82efd362f442cf93ded",
+      "bytes": 117464
+    },
+    "root-review-01a16039.json": {
+      "path": ".cache/brain-design/quality-uplift-20261022/original-record-cohort-v1/root-review-01a16039.json",
+      "sha256": "274b3c7fc8fc7ef4b901d8361a3699f95b8bd0658b3ebc05b607514dc468a41b",
+      "bytes": 2697
+    },
+    "base-pins.json": {
+      "path": ".cache/brain-design/quality-uplift-20261022/original-record-cohort-v1/base-pins.json",
+      "sha256": "b17b857ceb4dbc3ee29be7800a3d782fb332c798ca0a95d939c09a2a93b022f3",
+      "bytes": 2827
+    },
+    "current-adoption-doc-only-root-grant-v1.json": {
+      "path": ".cache/brain-design/quality-uplift-20261022/original-record-cohort-v1/current-adoption-doc-only-root-grant-v1.json",
+      "sha256": "d4c5cb065f5995fac040f86db13d1cabea14c2376caf750e805ccdfe0106fceb",
+      "bytes": 3092
+    },
+    "source/src/trader_domain/brain_calibration_cohort.py": {
+      "path": ".cache/brain-design/quality-uplift-20261022/original-record-cohort-v1/source/src/trader_domain/brain_calibration_cohort.py",
+      "sha256": "4b68cf9bbb6e94bb8338ead592ab479d2b474337ce5554a6fd44b10d7e529a1c",
+      "bytes": 28333
+    },
+    "source/tests/unit/brain/test_calibration_cohort.py": {
+      "path": ".cache/brain-design/quality-uplift-20261022/original-record-cohort-v1/source/tests/unit/brain/test_calibration_cohort.py",
+      "sha256": "2d5f3186e9a4356de800424530aa2d911d975d3831d3975da6244cf4f866f177",
+      "bytes": 34694
+    },
+    "conditional_current_closure": {
+      "path": ".cache/p4-impl/R11/resume-20261019/native-quality-producer-v1/conditional-cohort-adoption-current-closure-worker-v1.json",
+      "sha256": "79b6ea0dc25e05166ef018447bfd34b738c58316ee42b65e8d2080c845d7a5f2",
+      "bytes": 50092
+    }
+  },
+  "evidence_manifest": {
+    "path": ".cache/brain-design/quality-uplift-20261022/original-record-cohort-v1/current-adoption-doc-only-v1/evidence-pins.json",
+    "sha256": "25f1e36c2deb062b7a79990b2e3fa30c2a15f2e722bb8df6e3662e1cb7bf2dc3",
+    "bytes": 7684
+  },
+  "evidence_count": 52,
+  "runtime_credit": {
+    "new_source_functional_executions": 0,
+    "old74_and_causal_raw_artifacts": "Preserved in original locations; observations remain attributed only to original4b68/test2d5f epochs. No new raw-hash runtime claim or automatic transfer.",
+    "actual_current_namespace_conftest_config_architecture_and_gate": "Not exercised or accepted. Any later actual claim/adoption/check requires root and different-peer scope review and separate release."
+  },
+  "limitations": [
+    "Recorded GENESIS-chain/head/join/conflict/coverage audit only; stored assertions are not source truth, authorship, availability or actual historical knowledge.",
+    "Every observation stays TIMING_UNQUALIFIED and CLI_MAJOR_UNQUALIFIED. No qualified cohorts, effective-n, fit, scoring, calibration, Autopsy, Lessons, Champion/Challenger, LE opening or financial activation.",
+    "No runtime consumer/ScoreBook/durable writer, original UTC/clock or provider/model authority is added by doc-only changes.",
+    "No actual files, HANDOFF, SAME2, Git/refs/sync, router/manifest/account/model/network action."
+  ],
+  "next": "Root and different peer independently review finite new source/static packet. No actual2 claim, adoption, runtime or prior74 rerun is authorized by this packet."
+}

@@ -1,0 +1,44 @@
+{
+  "id": "AW07-commit-facts-cleanup",
+  "only_function": "_replace_complete_at",
+  "source_start_line": 524,
+  "source_end_line": 571,
+  "old_segment": "    if attempt.cleanup_failed and attempt.reason == \"OK\":\n        attempt.reason = \"STORAGE\"\n",
+  "new_segment": "    if attempt.cleanup_failed and attempt.reason == \"OK\":\n        attempt.reason = \"STORAGE\"\n        attempt.primary = \"NOT_ATTEMPTED\"\n        attempt.barrier = \"NONE\"\n",
+  "mutant_reconstructed_raw_sha256": "e79173532a75efbd74fcd3323587df88d79ff259f13f0e3d38c3a45047b5cad6",
+  "wholeAST_only_named_function_changed": true,
+  "parses_with_host_python314": true,
+  "unchanged_final_test_nodeid": "tests/safebox/vault/test_atomic_file_replace.py::test_every_stage_failure_retains_truthful_commit_facts_without_replay[close:previous-REPLACE_RETURNED-REPLACE_RETURNED-PRIMARY_FSYNC_RETURNED]",
+  "expected_functional_oracle": "Close-previous cleanup fault occurs after both returned replaces and final returned fsync; immutable commit facts must survive cleanup failure.",
+  "existing_baseline": [
+    {
+      "leg": "amd64-A",
+      "receipt_sha256": "3f9124858d4c04271c379a325eb59f87c27cf43975d77575cf53190105a981de",
+      "proof_sha256": "b55e449a80eba74913e9530b59db2dc34c9c4e11f1afeb5be69de6f1b461be54",
+      "status": "ACTUAL_53_PASS_REUSED_THROUGH_CLOSED_ROOT_AND_PEER_METADATA_MAPPING; ORIGINAL_HARNESS92_RETAINED",
+      "target_observed_passed_in_closed_union": true
+    },
+    {
+      "leg": "amd64-B",
+      "receipt_sha256": "1181eec676706f8c511eacad1bf0d8fb9f4354f804e2e9c7e099e339fdcb891c",
+      "proof_sha256": "a0395b7abd7195b338cfcc68a817d14b7007517ed19f3654884cd4fe7da04a44",
+      "status": "FRESH_53_PASS_NEW_HARNESS_EPOCH",
+      "target_observed_passed_in_closed_union": true
+    },
+    {
+      "leg": "arm64-A",
+      "receipt_sha256": "f37961b5e9e9219497c7674a23750ee570fb2af030fcad5868d06db9c94cfb9d",
+      "proof_sha256": "20647ed1ecb32a7e783c10e03ac35674b2b0e5a7cadc3d1d4cc6cf5de8fced9d",
+      "status": "FRESH_53_PASS_NEW_HARNESS_EPOCH",
+      "target_observed_passed_in_closed_union": true
+    },
+    {
+      "leg": "arm64-B",
+      "receipt_sha256": "d45a0cfeb0aa5f7153525dcc2ae330b5334f29542566f0238b3276066bfbfa2a",
+      "proof_sha256": "7e15c26e4a2f7ff7e69fa8457c72875d370d0bf8b844f8553fb1040bf7e5664a",
+      "status": "FRESH_53_PASS_NEW_HARNESS_EPOCH",
+      "target_observed_passed_in_closed_union": true
+    }
+  ],
+  "mutant_runtime_or_baseline_rerun_executed": false
+}

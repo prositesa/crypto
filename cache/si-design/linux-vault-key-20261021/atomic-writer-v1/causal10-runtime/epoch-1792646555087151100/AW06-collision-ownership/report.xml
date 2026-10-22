@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="1" time="0.181" timestamp="2026-10-22T05:22:51.075225+00:00" hostname="6582e19b1995"><testcase classname="tests.safebox.vault.test_atomic_file_replace" name="test_exclusive_collision_is_never_owned_even_with_matching_old_inode[.vault.tv1.0123456789abcdef.prev.tmp-True]" time="0.003"><failure message="FileNotFoundError: [Errno 2] No such file or directory: '/vault-test/test_exclusive_collision_is_ne0/.vault.tv1.0123456789abcdef.prev.tmp'">tests/safebox/vault/test_atomic_file_replace.py:505: in test_exclusive_collision_is_never_owned_even_with_matching_old_inode
+    assert path.stat().st_ino == identity
+           ^^^^^^^^^^^
+/usr/local/lib/python3.14/pathlib/__init__.py:654: in stat
+    return os.stat(self, follow_symlinks=follow_symlinks)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   FileNotFoundError: [Errno 2] No such file or directory: '/vault-test/test_exclusive_collision_is_ne0/.vault.tv1.0123456789abcdef.prev.tmp'</failure></testcase></testsuite></testsuites>

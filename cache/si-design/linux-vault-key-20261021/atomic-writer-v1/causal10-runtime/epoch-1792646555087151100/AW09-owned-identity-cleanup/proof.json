@@ -1,0 +1,83 @@
+{
+  "HOME": "/home/tester",
+  "LC_ALL": "C.UTF-8",
+  "PYTHONUTF8": "1",
+  "TZ": "UTC",
+  "collected_unique_nodeids": [
+    "tests/safebox/vault/test_atomic_file_replace.py::test_foreign_substitution_before_cleanup_identity_check_is_preserved"
+  ],
+  "collection_errors": [],
+  "gid": 1000,
+  "id": "AW09-owned-identity-cleanup",
+  "infrastructure_or_unreviewed_failure": false,
+  "item_paths": [
+    "/tmp/source/tests/safebox/vault/test_atomic_file_replace.py"
+  ],
+  "junit_raw_sha256": "9ffec1b8eb3150ec1643d7a20eac4895b5402564541635c15db0faef898495fa",
+  "machine": "x86_64",
+  "mountinfo_relevant": [
+    "568 336 0:84 / / ro,relatime - overlay overlay rw,lowerdir=/var/lib/desktop-containerd/daemon/io.containerd.snapshotter.v1.overlayfs/snapshots/5219/fs:/var/lib/desktop-containerd/daemon/io.containerd.snapshotter.v1.overlayfs/snapshots/1096/fs:/var/lib/desktop-containerd/daemon/io.containerd.snapshotter.v1.overlayfs/snapshots/1095/fs:/var/lib/desktop-containerd/daemon/io.containerd.snapshotter.v1.overlayfs/snapshots/1094/fs:/var/lib/desktop-containerd/daemon/io.containerd.snapshotter.v1.overlayfs/snapshots/1093/fs:/var/lib/desktop-containerd/daemon/io.containerd.snapshotter.v1.overlayfs/snapshots/1065/fs:/var/lib/desktop-containerd/daemon/io.containerd.snapshotter.v1.overlayfs/snapshots/1044/fs:/var/lib/desktop-containerd/daemon/io.containerd.snapshotter.v1.overlayfs/snapshots/1043/fs:/var/lib/desktop-containerd/daemon/io.containerd.snapshotter.v1.overlayfs/snapshots/1042/fs:/var/lib/desktop-containerd/daemon/io.containerd.snapshotter.v1.overlayfs/snapshots/1041/fs,upperdir=/var/lib/desktop-containerd/daemon/io.containerd.snapshotter.v1.overlayfs/snapshots/5220/fs,workdir=/var/lib/desktop-containerd/daemon/io.containerd.snapshotter.v1.overlayfs/snapshots/5220/work",
+    "577 568 0:67 /Users/NSDAA/CRYPTO/.cache/si-design/linux-vault-key-20261021/atomic-writer-v1/causal10-runtime/epoch-1792646555087151100/AW09-owned-identity-cleanup/control /control ro,noatime - 9p C:\\134 rw,aname=drvfs;path=C:\\;uid=0;gid=0;metadata;symlinkroot=/mnt/host/,cache=5,access=client,msize=65536,trans=fd,rfd=5,wfd=5",
+    "578 568 0:67 /Users/NSDAA/CRYPTO/.cache/si-design/linux-vault-key-20261021/atomic-writer-v1/causal10-runtime/epoch-1792646555087151100/AW09-owned-identity-cleanup/source /prototype ro,noatime - 9p C:\\134 rw,aname=drvfs;path=C:\\;uid=0;gid=0;metadata;symlinkroot=/mnt/host/,cache=5,access=client,msize=65536,trans=fd,rfd=5,wfd=5",
+    "579 568 0:110 / /tmp rw,nosuid,nodev,relatime - tmpfs tmpfs rw,size=262144k",
+    "580 568 0:117 / /vault-test rw,nosuid,nodev,noexec,relatime - tmpfs tmpfs rw,size=16384k,mode=700,uid=1000,gid=1000"
+  ],
+  "network_interfaces": [
+    "lo"
+  ],
+  "pytest_command": [
+    "--strict-markers",
+    "--rootdir=/tmp/source",
+    "-c",
+    "/control/pytest.ini",
+    "--confcutdir=/tmp/source/tests/safebox/vault",
+    "--import-mode=importlib",
+    "-p",
+    "no:cacheprovider",
+    "--basetemp=/tmp/pytest",
+    "-vv",
+    "--tb=short",
+    "--junitxml=/tmp/report.xml",
+    "tests/safebox/vault/test_atomic_file_replace.py::test_foreign_substitution_before_cleanup_identity_check_is_preserved"
+  ],
+  "pytest_exit": 1,
+  "python": "3.14.8 (main, Oct  6 2026, 01:59:23) [GCC 14.2.0]",
+  "reports": [
+    {
+      "exception": null,
+      "longrepr": null,
+      "nodeid": "tests/safebox/vault/test_atomic_file_replace.py::test_foreign_substitution_before_cleanup_identity_check_is_preserved",
+      "outcome": "passed",
+      "when": "setup"
+    },
+    {
+      "exception": {
+        "module": "builtins",
+        "name": "AssertionError"
+      },
+      "longrepr": "tests/safebox/vault/test_atomic_file_replace.py:600: in test_foreign_substitution_before_cleanup_identity_check_is_preserved\n    assert outcome.cleanup_failed\nE   AssertionError: assert False\nE    +  where False = _ReplaceOutcome(primary='NOT_ATTEMPTED', previous='UNCHANGED', barrier='NONE', cleanup_failed=False, reason='STORAGE', possible_orphan=False).cleanup_failed",
+      "nodeid": "tests/safebox/vault/test_atomic_file_replace.py::test_foreign_substitution_before_cleanup_identity_check_is_preserved",
+      "outcome": "failed",
+      "when": "call"
+    },
+    {
+      "exception": null,
+      "longrepr": null,
+      "nodeid": "tests/safebox/vault/test_atomic_file_replace.py::test_foreign_substitution_before_cleanup_identity_check_is_preserved",
+      "outcome": "passed",
+      "when": "teardown"
+    }
+  ],
+  "security_status": {
+    "CapEff": "0000000000000000",
+    "NoNewPrivs": "1"
+  },
+  "single_call_failed": true,
+  "single_call_survived": false,
+  "source21_before_after_exact": true,
+  "target": "tests/safebox/vault/test_atomic_file_replace.py::test_foreign_substitution_before_cleanup_identity_check_is_preserved",
+  "uid": 1000,
+  "unexpected_product_or_old_test_modules": [],
+  "utf8_mode": 1,
+  "vault_test_mode": "0o700"
+}

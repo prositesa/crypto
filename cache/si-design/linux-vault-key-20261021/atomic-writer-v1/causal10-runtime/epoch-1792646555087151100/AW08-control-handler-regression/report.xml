@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="1" time="0.191" timestamp="2026-10-22T05:22:56.310726+00:00" hostname="2cb743ec5aa7"><testcase classname="tests.safebox.vault.test_atomic_file_replace" name="test_control_from_errno_handler_survives_a_distinct_cleanup_control" time="0.002"><failure message="SystemExit: different-cleanup-control">tests/safebox/vault/test_atomic_file_replace.py:714: in fsync
+    raise ForeignStorageError
+E   tests.safebox.vault.test_atomic_file_replace.test_control_from_errno_handler_survives_a_distinct_cleanup_control.&lt;locals&gt;.ForeignStorageError
+
+During handling of the above exception, another exception occurred:
+tests/safebox/vault/test_atomic_file_replace.py:709: in __getattribute__
+    raise original
+E   KeyboardInterrupt: original-errno-control
+
+During handling of the above exception, another exception occurred:
+tests/safebox/vault/test_atomic_file_replace.py:729: in test_control_from_errno_handler_survives_a_distinct_cleanup_control
+    world.replace()
+tests/safebox/vault/test_atomic_file_replace.py:51: in replace
+    return kernel._replace_complete_at(**arguments)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader_safebox/vault/filevault.py:558: in _replace_complete_at
+    _cleanup_write_at(parent_fd, attempt, unwinding=unwinding)
+src/trader_safebox/vault/filevault.py:510: in _cleanup_write_at
+    raise pending
+src/trader_safebox/vault/filevault.py:486: in _cleanup_write_at
+    _w_close(fd)
+tests/safebox/vault/test_atomic_file_replace.py:719: in close
+    raise SystemExit("different-cleanup-control")
+E   SystemExit: different-cleanup-control</failure></testcase></testsuite></testsuites>

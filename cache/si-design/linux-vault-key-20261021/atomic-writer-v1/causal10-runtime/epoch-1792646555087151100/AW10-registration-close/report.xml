@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="1" time="0.192" timestamp="2026-10-22T05:23:01.891845+00:00" hostname="f9fb69700366"><testcase classname="tests.safebox.vault.test_atomic_file_replace" name="test_registration_failure_closes_unregistered_fd_once_but_leaves_unowned_name" time="0.004"><failure message="assert [] == [14]&#10;  &#10;  Right contains one more item: 14&#10;  &#10;  Full diff:&#10;  + []&#10;  - [&#10;  -     14,&#10;  - ]">tests/safebox/vault/test_atomic_file_replace.py:577: in test_registration_failure_closes_unregistered_fd_once_but_leaves_unowned_name
+    assert closed == registered
+E   assert [] == [14]
+E     
+E     Right contains one more item: 14
+E     
+E     Full diff:
+E     + []
+E     - [
+E     -     14,
+E     - ]</failure></testcase></testsuite></testsuites>

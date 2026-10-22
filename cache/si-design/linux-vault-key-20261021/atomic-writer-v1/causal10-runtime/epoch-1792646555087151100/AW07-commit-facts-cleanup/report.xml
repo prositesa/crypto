@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="1" time="0.174" timestamp="2026-10-22T05:22:53.754135+00:00" hostname="cde1cae6544c"><testcase classname="tests.safebox.vault.test_atomic_file_replace" name="test_every_stage_failure_retains_truthful_commit_facts_without_replay[close:previous-REPLACE_RETURNED-REPLACE_RETURNED-PRIMARY_FSYNC_RETURNED]" time="0.003"><failure message="AssertionError: assert ('NOT_ATTEMPTED', 'REPLACE_RETURNED', 'NONE') == ('REPLACE_RETURNED', 'REPLACE_RETURNED', 'PRIMARY_FSYNC_RETURNED')&#10;  &#10;  At index 0 diff: 'NOT_ATTEMPTED' != 'REPLACE_RETURNED'&#10;  &#10;  Full diff:&#10;    (&#10;  +     'NOT_ATTEMPTED',&#10;        'REPLACE_RETURNED',&#10;  +     'NONE',&#10;  -     'REPLACE_RETURNED',&#10;  -     'PRIMARY_FSYNC_RETURNED',&#10;    )">tests/safebox/vault/test_atomic_file_replace.py:449: in test_every_stage_failure_retains_truthful_commit_facts_without_replay
+    assert (outcome.primary, outcome.previous, outcome.barrier) == (primary, previous, barrier)
+E   AssertionError: assert ('NOT_ATTEMPTED', 'REPLACE_RETURNED', 'NONE') == ('REPLACE_RETURNED', 'REPLACE_RETURNED', 'PRIMARY_FSYNC_RETURNED')
+E     
+E     At index 0 diff: 'NOT_ATTEMPTED' != 'REPLACE_RETURNED'
+E     
+E     Full diff:
+E       (
+E     +     'NOT_ATTEMPTED',
+E           'REPLACE_RETURNED',
+E     +     'NONE',
+E     -     'REPLACE_RETURNED',
+E     -     'PRIMARY_FSYNC_RETURNED',
+E       )</failure></testcase></testsuite></testsuites>

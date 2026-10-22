@@ -1,0 +1,127 @@
+{
+  "status": "CLOSED_INDEPENDENT_FUNDING_FOCUSED_RED_NO_COMPONENT_OR_WHOLE_ACCEPTANCE",
+  "auditor": "/root/linux_mail_review",
+  "both_terminal_before_raw_read": true,
+  "source980_SAME2_inventory981_hashonly_head_status_exact": true,
+  "published_claim_head": "d45870d90f5a29e512cab2d07cac39dd5cbc7297",
+  "actual15_candidate_bytes_exact": true,
+  "other965_published_claim_tracked_files_preserved": true,
+  "raw_byte_evidence_pins": {
+    ".cache/p4-impl/R11/resume-20261019/native-quality-funding-joint15-v1/actual15-adoption-and-freeze.json": "ecee7d05ce6079970964ff168b4e1aa54fc8344887eff4955a63dec210ecfcbb",
+    ".cache/p4-impl/R11/resume-20261019/native-quality-funding-joint15-v1/joint15-claim.json": "7b4de84d824e4f4ecfb392a65d3aee15feaad29d22cb6e03f29a1011ef9a3b73",
+    ".cache/p4-impl/R11/resume-20261019/native-quality-funding-joint15-v1/funding-focused-host-result.json": "ff53f62379be9d1bbce55891fafe3e21e7164b15c2b7856d97875aedb4d4237a",
+    ".cache/p4-impl/R11/resume-20261019/native-quality-funding-joint15-v1/joint-focused-host-result.json": "4205615937cd81fddf38db45ea106fad340c29b966f514d33cbfcb3bc2a416d9",
+    ".cache/p4-impl/R11/resume-20261019/native-quality-funding-joint15-v1/native-focused-host-result.json": "17e3ccc469f6cd9362325350c735059bb7f8b740a90c183ce250570e15edd409",
+    ".cache/p4-impl/R11/resume-20261019/native-quality-funding-joint15-v1/funding-focused-host.stdout.txt": "ec955f95e5c760bd93dd2bad29e5f936aa6e9ddf56b1ac7d93c0de817c0e6b59",
+    ".cache/p4-impl/R11/resume-20261019/native-quality-funding-joint15-v1/funding-focused-host.stderr.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    ".cache/linux-gate/R11-FUNDING-HISTORY-FOCUSED/run-0001/pytest-B.log": "232ca70e09e8ef62042a855457d45f08151308080ced59dacf805d491a890ef8",
+    ".cache/linux-gate/R11-FUNDING-HISTORY-FOCUSED/run-0001/summary.json": "73d03d50ce10b547f0d51b55fa35f592b65a390ca88c1930dce98b4654c5a14c",
+    ".cache/p4-impl/R11/resume-20261019/native-quality-funding-joint15-v1/adopt_and_run_parallel_root.py": "bd1349e0f2fc1bdf5d47b4967b5154ca74fde19a2529bcbef4bc1f0efb603189",
+    ".cache/p4-impl/R11/resume-20261019/native-quality-funding-joint15-v1/native172-independent-completed-peer-r11-v1.json": "950461cdcdc0868df41ff9a1e4e2179e7fc760fafe15e186687ed931c2fb7bfd",
+    ".cache/p4-impl/R11/resume-20261019/native-quality-funding-joint15-v1/funding449-actual-nodeids-independent-linux-01a16039.json": "bb7d4db14220a0068d3b886fdb2f9590f3493b2e12da897fa7cad6336013c478",
+    ".cache/p4-impl/R11/resume-20261019/native-quality-funding-joint15-v1/audit_funding_focused_linux_01a16039.py": "775fcdb35c46edbf50e0fe49f68064b4df57161c10a5f20970e2a57c87455399"
+  },
+  "normal_CLI_only_B": [
+    "C:/Python314/python.exe",
+    "-I",
+    "scripts/linux_gate.py",
+    "pytest",
+    "--label",
+    "R11-FUNDING-HISTORY-FOCUSED",
+    "--leg",
+    "B",
+    "--",
+    "--tb=line",
+    "-vv",
+    "tests/unit/domain/test_funding_history.py",
+    "tests/unit/binance_market/test_coin_m_funding_history.py",
+    "tests/unit/binance_market/test_market_endpoints.py",
+    "tests/unit/binance_read/test_scope_law.py",
+    "tests/unit/binance_market/test_market_client.py"
+  ],
+  "runtime": {
+    "machine": "x86_64",
+    "python": "3.14.8",
+    "snapshot_files": 981,
+    "snapshot_skipped": 0,
+    "unique_actual_ids": 449,
+    "passed": 442,
+    "failed": 7,
+    "errors": 0,
+    "skipped": 0,
+    "deselected": 0,
+    "modules": {
+      "tests/unit/domain/test_funding_history.py": {
+        "PASSED": 84
+      },
+      "tests/unit/binance_market/test_coin_m_funding_history.py": {
+        "PASSED": 70,
+        "FAILED": 7
+      },
+      "tests/unit/binance_market/test_market_endpoints.py": {
+        "PASSED": 81
+      },
+      "tests/unit/binance_read/test_scope_law.py": {
+        "PASSED": 149
+      },
+      "tests/unit/binance_market/test_market_client.py": {
+        "PASSED": 58
+      }
+    },
+    "NEW2_total": 161,
+    "NEW2_passed": 154,
+    "NEW2_failed": 7,
+    "old3_total_and_passed": 288,
+    "host_seconds": 18.748,
+    "pytest_step_seconds": 3.3
+  },
+  "blocking_finding": {
+    "kind": "NEW_TEST_MATCH_ORACLE_ASSUMES_UNSANITIZED_REASON_SPACES",
+    "failed_actual_ids": [
+      "tests/unit/binance_market/test_coin_m_funding_history.py::test_oversize_body_is_refused_before_any_offered_row_access",
+      "tests/unit/binance_market/test_coin_m_funding_history.py::test_native_key_scan_precedes_lookup_hash_or_equality",
+      "tests/unit/binance_market/test_coin_m_funding_history.py::test_native_subclasses_are_refused_before_their_protocols",
+      "tests/unit/binance_market/test_coin_m_funding_history.py::test_inclusive_window_edges_and_outside_refusal[1]",
+      "tests/unit/binance_market/test_coin_m_funding_history.py::test_inclusive_window_edges_and_outside_refusal[2]",
+      "tests/unit/binance_market/test_coin_m_funding_history.py::test_requested_limit_accepts_exactly_that_many_rows[1]",
+      "tests/unit/binance_market/test_coin_m_funding_history.py::test_requested_limit_accepts_exactly_that_many_rows[1000]"
+    ],
+    "actual_message_counts": {
+      "funding_history:response?exceeds?requested?limit": 3,
+      "funding_history.row:expected?native?text?keys": 2,
+      "funding_history:rows?differ?from?request": 2
+    },
+    "source_reason": "Original ParseFailure location/reason sanitizer converts spaces to '?'. Product parser raised the intended ParseFailure; seven NEW match oracles reject its original safe rendering.",
+    "credit_limit": "No runtime credit for assertions after the failed pytest.raises(match=...) contexts, including later donor/no-secret/protocol checks in those cases.",
+    "bounded_next_scope_for_root": "Preserve this RED epoch; adjust only the explicit NEW test match oracle to the original sanitized reason/fields without removing assertions or changing parser/ParseFailure. Root owns later exact claim/source/static/proof and affected runtime verification."
+  },
+  "preserved_boundaries": {
+    "MarketRest_protocol_raw_exact": true,
+    "SourceOperations_whole_AST_exact": true,
+    "store_native_candidate_CAS_whole_AST_exact": true,
+    "B2_pack_output_bounds_raw_exact": true,
+    "original_decoder_transport_settings_budget_readonly_raw_exact": true,
+    "boundary_pins": {
+      "src/trader_domain/market_ports.py": "9e9c233a9936a3b08f0c6c44c512353f96c3b9defe6fd06309dfb4be18dcf1a0",
+      "src/trader_domain/brain_pack.py": "134ce826b0d79f2e228fbdea227ab2bc8ecf7e926a7ce00bd02d2169c1690d92",
+      "src/trader_domain/brain_outputs.py": "7cc1f81ee33602b6268bc1b43fb060251cc18bd11722d1ad241958601381f759",
+      "src/trader_domain/exchange_models.py": "440ff6013eef32f08274a55e3d96cd96ec80de43069ea73025b9de9fad67aabe",
+      "src/trader/adapters/binance/parsing.py": "cca7814bf41bc11c8cb6a48ad297249f7220309712bcb1b538f960d5e80003c1",
+      "src/trader/adapters/binance/client.py": "d5e79d2e5d721b6f52ff30d4e7ee592859a44dbf4f1e882b95d6d63eeff43625",
+      "src/trader/adapters/binance/settings.py": "e7ab7645d70fa5609f813780704f5a8ae2baa537c88d4956ccc7048bda9b5432",
+      "src/trader/adapters/binance/budget.py": "f72d1a61b7d2e1c019a9703467aa0706192c58bc2c3d4a38421521008969c30b",
+      "src/trader/adapters/base/readonly.py": "e077c6b0eda4f46d959cfbdae7139b2cf3903fae1c94fe622503749021866c6a",
+      "scripts/linux_ledger.json": "0e2b85488931d7e807baaccea0b5aee5a41385072fa241c0f6e15efbd2ef59aa"
+    }
+  },
+  "shared_full_tree_checks": "Executed ONCE in native suite. Reused independent native172 peer950461cd; no duplicate funding architecture/HYG/scope run or native raw audit.",
+  "limits": [
+    "Focused RED is not runtime acceptance despite 442 successful IDs and prior source-static CLEAR.",
+    "Only B leg x86_64 ran here; no A/ARM/whole gate/Hypothesis500/performance/currentness/coverage/Regular-Special semantics claims.",
+    "Facts do not become B2 current funding/last rate, model readiness, settlement role, temporal compiler or financial decision authority.",
+    "Existing R8/full R11/deployment/provider/vault/service/mail debts remain unchanged in frozen docs/ledger/memory. Combined whole still pending.",
+    "No independent live Docker snapshot introspection; normal CLI snapshot981/zero-skip, pinned host source before/after and reviewed gate/host driver establish this reported epoch."
+  ],
+  "tests_collection_reruns_product_execution_actual_docs_memory_git_mutations_by_auditor": false,
+  "freeze_release": "Only root may release after its own and both independent focused audits; this audit changes no frozen files."
+}

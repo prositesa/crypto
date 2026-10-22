@@ -1,0 +1,203 @@
+{
+  "kind": "INDEPENDENT_READ_ONLY_SI3_ATOMIC_REPLACEMENT_SCOPE_REVIEW",
+  "status": "CLEAR_FOR_BOUNDED_PRIVATE_MECHANICS_CACHE_DESIGN_WITH_REQUIRED_CLARIFICATIONS_NOT_PUBLIC_WRITER",
+  "reviewer": "worker_failure_review / SAME root claim / 01a16039",
+  "proposal": {
+    "path": ".cache/si-design/linux-vault-key-20261021/atomic-writer-next-scope-linux-01a16039-v1.json",
+    "sha256": "d5af6247e7c6c7ec87790b5814cd4475a20c280c61e4da5d946e9d026ed140fd"
+  },
+  "source_and_closed_evidence_pins": {
+    "reader_packet": {
+      "path": ".cache/si-design/linux-vault-key-20261021/authenticated-reader-v1/packet.json",
+      "sha256": "4b72cd96d1bea464fc2f4c0d94cb49f55fa04f0f0eb5f34a7135fb70e5c3a17e"
+    },
+    "reader_root": {
+      "path": ".cache/si-design/linux-vault-key-20261021/authenticated-reader-v1/root-review-01a16039.json",
+      "sha256": "b60ebbf4011e4e7364e380aabdff288526007b2af2ea1559861ff783b212169d"
+    },
+    "reader": {
+      "path": ".cache/si-design/linux-vault-key-20261021/authenticated-reader-v1/source/src/trader_safebox/vault/filevault.py",
+      "sha256": "6f565b048f1b230664037a5da646942ec02ceefb5a970b60236b0486229302de"
+    },
+    "composition": {
+      "path": ".cache/si-design/linux-vault-key-20261021/authenticated-reader-v1/source/src/trader_safebox/vault/composition.py",
+      "sha256": "b0f6b910d44c6a8d5b5796dc650b8ae71f8afc3f12987b91fbe5f46dc150660a"
+    },
+    "errors": {
+      "path": ".cache/si-design/linux-vault-key-20261021/authenticated-reader-v1/source/src/trader_safebox/vault/errors.py",
+      "sha256": "b7f36e8d516d179ec3d2e9e04be57cbf04649102acf3170946c0653b7f1c75b7"
+    },
+    "header": {
+      "path": ".cache/si-design/linux-vault-key-20261021/authenticated-reader-v1/source/src/trader_safebox/vault/fileformat.py",
+      "sha256": "fe040d14f52f8afbd85cd132c5e23e3e328d4562505c1d83088d7250b2ca5454"
+    },
+    "prior_io_design": {
+      "path": ".cache/si-design/linux-vault-key-20261021/file-io-next-scope-r11-01a16039-v1.json",
+      "sha256": "5d7311d8e675cbd038b5a3ab27cdbafd1cf98e5f0a7b5ca6fc618467e179337d"
+    },
+    "original_design": {
+      "path": ".cache/linux-design/result.json",
+      "sha256": "74670db1d2d8f1757701e8186343ede6cd394ed0999f3ae587f25d70f9e1e1ad"
+    },
+    "composition-v1/packet.json": {
+      "path": ".cache/si-design/linux-vault-key-20261021/composition-v1/packet.json",
+      "sha256": "1452ef2c1f98a49c515ce3f7b7faf18d1c8fd6bfa6997c8e2b4bd35f91a02adf"
+    },
+    "composition-v1/root-review-01a16039.json": {
+      "path": ".cache/si-design/linux-vault-key-20261021/composition-v1/root-review-01a16039.json",
+      "sha256": "bbb0e939b8449875634edb2db665458c091c5df66164327e3b62373476daa4e5"
+    }
+  },
+  "manual_read_scope": "Read complete d5af proposal, accepted reader6f565 and compositionb0f6 source, prior5d731 IO design, root reader70 and composition133 review receipts, and original research[1] file-write/recovery/test sections. Reused closed70/133 evidence without rerunning/importing it or auditing every old raw again.",
+  "judgment": {
+    "useful_private_slice": "A two-file cache prototype can usefully prove bounded complete-byte replacement mechanics and truthful stage outcomes with real same-directory Linux syscalls on synthetic authenticated files. It need not claim to implement a full writer owner first.",
+    "scope_limit": "The raw-int FD/prepared-byte kernel cannot authenticate its caller, establish its cooperative lock or guarantee FD lifetime. Its result is conditional on those trusted internal preconditions. There is no current production owner satisfying them; read_index closes all its FDs.",
+    "no_confirmed_kernel_design_blocker": "The proposed operation order and phase states are coherent in that bounded conditional scope, provided the explicit orphan/cleanup/threat statements below enter the grant/source contract. This review authorizes no code, tests, runtime or actual adoption by itself.",
+    "not_clear_for": "Any public FileVault/_commit API, generic borrowed-FD writer service, no-lost-update, antirollback, latest-at-return, crash/power-loss durability, OPEN/READY/signing or SI3 completion."
+  },
+  "required_clarifications_before_candidate_grant": [
+    {
+      "id": "AW-C01_CREATION_OWNERSHIP_AND_ORPHANS",
+      "finding": "K5 permits only still-owned identity-checked names, but that does not imply every name created by a failed call can be removed. If creation/link performs its effect and then raises before the kernel receives/registers identity, a temp name may remain without proved ownership.",
+      "required": "Only a positively returned and recorded exclusive creation/link plus retained identity can enter owned-name cleanup. An EEXIST collision is never owned, even if it happens to point to the expected old inode. If a call might have created an unregistered name, leave it and report failure/possible orphan; never infer ownership from matching bytes/token/devino alone after a raised creation.",
+      "oracle": "Preserve foreign collisions. Inject completed-then-raised open/link where feasible and state which native guarantees the injection exceeds; permit an unowned orphan rather than delete it. No sweep or same-name retry.",
+      "author_coordination": "linux_mail_review agreed this clarification without changing the immutable d5af proposal."
+    },
+    {
+      "id": "AW-C02_COMMIT_FACTS_SURVIVE_CLEANUP",
+      "finding": "A generic STORAGE reason after final fsync must not erase REPLACE_RETURNED/PRIMARY_FSYNC_RETURNED. A caller that tests reason alone could replay a mutation already published.",
+      "required": "The private outcome retains independent primary/previous/barrier/cleanup facts. A future wrapper must interpret publication stage before deciding any refusal category. After primary attempt: no rollback/no retry. After final returned barrier: record committed syscall facts plus cleanup failure, not definitely-uncommitted; do not imply failure means it is safe to call the mutator again.",
+      "oracle": "Inject cleanup failure after final barrier and preserve new primary plus old previous; outcome still records both returned commit/barrier facts. Inject replace-completed-then-raised and retain ATTEMPTED_UNKNOWN regardless of visible new bytes."
+    },
+    {
+      "id": "AW-C03_DESCRIPTOR_LOCK_AND_THREAT_PRECONDITIONS",
+      "finding": "fstat/type/mode/identity checks are useful validation, but integers do not attest authentication/flock/ancestors or prevent another thread closing and reusing a borrowed FD. Stat-identity-then-unlink is not an atomic unlink-by-inode operation.",
+      "required": "Trusted internal caller keeps parent/old FD objects live without concurrent close/reuse, holds the separate original cooperative lock over the whole call, and forbids in-place mutation/cooperative name replacement until return. Kernel neither closes borrowed FDs nor takes/unlocks a caller lock. State that external same-UID/root mutation and a swap after cleanup identity check are outside advisory-lock protection; no unconditional foreign-name preservation/no-leak claim.",
+      "oracle": "Check borrowed FDs remain open and offsets/identities untouched, foreign substitution before identity check is preserved, parent rename uses the held directory, and only kernel-owned descriptors receive one close attempt. Do not turn an adversarial same-UID race into a claimed solved property."
+    }
+  ],
+  "outcome_invariants_and_failure_interpretation": [
+    "NOT_ATTEMPTED means this invocation did not enter primary replacement; it does not prove global filesystem immutability against another actor. Under the stated cooperative lock/no-in-place-mutation preconditions primary remains old.",
+    "Previous may be unchanged, attempted-unknown or returned before primary is attempted. Failure early cannot require prev==current-old; an older previous or absence is correct.",
+    "Any primary attempt requires an already returned previous replacement and previous-directory barrier in this operation. PRIMARY_FSYNC_RETURNED implies primary replacement returned and both required directory barriers returned.",
+    "An exception from a replace call is ATTEMPTED_UNKNOWN even when an injected wrapper performed the syscall first. No after-the-fact read converts that transaction into an automatic successful retry or rollback.",
+    "Primary replace returned + final-directory fsync failed means new visible under normal syscall semantics and durability unacknowledged, not old-primary-preserved.",
+    "Final fsync returned + cleanup failed retains completed replacement/barrier facts. OK may remain reserved for clean completion, but a non-OK reason alone cannot mean unpublished.",
+    "A returned file/directory fsync is syscall-level evidence only. tmpfs tests and fault injection are not media/USB/power-loss durability evidence.",
+    "No asynchronous BaseException/caller traceback/immutable-copy erasure guarantee is introduced. Preserve active process-control exceptions while attempting other owned cleanup once."
+  ],
+  "minimum_future_internal_owner_contract_before_public_use": [
+    "Open/validate ancestor chain and final directory once; retain that held parent. Do not authenticate via read_index(directory) then reopen a different path graph for writing.",
+    "Acquire and retain the separate empty regular0600 expected-UID lock inode under that parent, no-follow/nonblocking, nlink1/current-name identity as the prior IO design requires. Original5-second monotonic contention policy belongs this owner, not the replacement kernel. Never replace/unlink the lock.",
+    "Under that same lock, open and bounded-read the actual primary FD, preserve stable file metadata, authenticate/index-decode once with the original captured keys/namespace, and retain the authenticated old descriptor and immutable result.",
+    "Apply a trusted detached mutator exactly once to this under-lock current index. Derive generation+1 from the authenticated header, refuse u64 exhaustion before nonce/seal, and capture explicit timestamp/nonce ownership without inventing current-clock authority.",
+    "Seal/validate complete immutable new bytes under the same held graph before calling the mechanics kernel. The kernel does not confer this authentication, namespace or transition proof.",
+    "Keep borrowed FD lifetime and cooperative exclusivity through kernel return. Afterwards release/close owner resources with a stage-aware result so owner cleanup errors cannot erase an already published winner.",
+    "Resolve any uncertain prior attempt under a NEW authenticated transaction; do not automatically reapply the mutator. A prepared snapshot API is not a read-transform-write transaction and does not prove no lost logical updates.",
+    "Keep create-no-replace, backup10/prune, rotation, restore, stale recovery, latestness and antirollback as separately reviewed features. AEAD/header generation alone is no external monotonic anchor."
+  ],
+  "smallest_candidate_scope_root_could_grant": {
+    "production_delta": "atomic-writer-v1/source/src/trader_safebox/vault/filevault.py copied raw reader6f565, only explicit stdlib imports/new private aliases/constants and appended private mechanics/outcome helpers. Every accepted reader function and constant AST remains exact.",
+    "new_test": "atomic-writer-v1/source/tests/safebox/vault/test_atomic_file_replace.py only. Synthetic complete authenticated empty-index old/new frames through accepted composition; a few accepted reader/composition assertions exercise the new path without rerunning old70/133 suites.",
+    "unchanged": "All other minimal reader/composition closure raw exact, including errors.py. No public writer/export/Protocol/assess/service/CLI/grant/manifest or actual source edit.",
+    "preconditions_for_tests": "Test fixture explicitly establishes live checked parent/old descriptors, authenticates the held old content and holds its separate lock where the contract needs it. No invented opaque authenticated-FD token or public capability bool.",
+    "required_new_oracles": [
+      "Native shape/bytecap/type/UID/mode and hostile umask; refusal before creation where promised.",
+      "Real positive short writes and fixed refusal of zero/negative/overreported writes; new-file fsync then one close precedes any primary attempt.",
+      "EEXIST collision, symlink/FIFO/type/unsafe previous, old hardlink remains byte-exact; parent rename still acts on held directory.",
+      "Every previous/primary link/replace/fsync failure stage, both rename-completed-then-raised cases, previous barrier before primary, old-or-new complete primary and stage-correct previous.",
+      "Owned-name identity cleanup versus collision/substitution/unregistered orphan, immediate FD registration failure and one-close behavior.",
+      "Final barrier then cleanup failure preserves commit facts, no rollback/retry/unlink of primary or previous, closed fixed outcome with no token/path/FD/data/foreign exception retained."
+    ],
+    "verification_after_written_grant_only": "Freeze source/preimages/AST/pins, Ruff+format+strict and original HYG/scope first; only later root-granted fresh targeted LinuxA/Bx64+ARM/causal proof. No full reader/composition rerun without a changed concern.",
+    "full_owner_not_implemented": "Real two-writer no-lost-update, flock deadline/reentrancy, mutate-generation/nonce semantics, kill9/powerloss, backup/rotation/restore cannot be credited to this two-file mechanics slice."
+  },
+  "source_ast_anchors": [
+    {
+      "path": ".cache/si-design/linux-vault-key-20261021/authenticated-reader-v1/source/src/trader_safebox/vault/filevault.py",
+      "name": "_components",
+      "line": 62,
+      "end_line": 75,
+      "ast_sha256": "852079cdb0f18338e7abbfc7d86ed5e3899ee9e07cb0f80fb0a904965f3b5205"
+    },
+    {
+      "path": ".cache/si-design/linux-vault-key-20261021/authenticated-reader-v1/source/src/trader_safebox/vault/filevault.py",
+      "name": "_directory_ok",
+      "line": 88,
+      "end_line": 93,
+      "ast_sha256": "10332901dd7c375be418bbaf2abf8e3bd0c69afd59656c0b376060c19fd6a776"
+    },
+    {
+      "path": ".cache/si-design/linux-vault-key-20261021/authenticated-reader-v1/source/src/trader_safebox/vault/filevault.py",
+      "name": "_file_ok",
+      "line": 96,
+      "end_line": 101,
+      "ast_sha256": "f29b0baae28e4ce2ef40862f330abee2479aafd3831c349eb6451d835495c257"
+    },
+    {
+      "path": ".cache/si-design/linux-vault-key-20261021/authenticated-reader-v1/source/src/trader_safebox/vault/filevault.py",
+      "name": "_acquire",
+      "line": 144,
+      "end_line": 156,
+      "ast_sha256": "91ff30b1813ace8b48ca9e79facc95eb3171ef7d6ddac2eec303cec364dc83b7"
+    },
+    {
+      "path": ".cache/si-design/linux-vault-key-20261021/authenticated-reader-v1/source/src/trader_safebox/vault/filevault.py",
+      "name": "_perform",
+      "line": 159,
+      "end_line": 200,
+      "ast_sha256": "3104867112882ffa125f0b3ecb544103493c8931bb5623916daf4ef04a181771"
+    },
+    {
+      "path": ".cache/si-design/linux-vault-key-20261021/authenticated-reader-v1/source/src/trader_safebox/vault/filevault.py",
+      "name": "_close_once",
+      "line": 203,
+      "end_line": 217,
+      "ast_sha256": "f81f9b5a03e832f761b79abc76dc64c4f7f29467e57ddc68c5631cf19128c1b1"
+    },
+    {
+      "path": ".cache/si-design/linux-vault-key-20261021/authenticated-reader-v1/source/src/trader_safebox/vault/filevault.py",
+      "name": "_io_closed",
+      "line": 220,
+      "end_line": 234,
+      "ast_sha256": "2bd8c0026c3834fa80ec93e82f30f051b51f182162e709c7ee636e071990dfd6"
+    },
+    {
+      "path": ".cache/si-design/linux-vault-key-20261021/authenticated-reader-v1/source/src/trader_safebox/vault/filevault.py",
+      "name": "read_index",
+      "line": 247,
+      "end_line": 271,
+      "ast_sha256": "ba28908bead826cefff1e86ac1e9e5574dacff0df6e30bfeb8df8c203473ba62"
+    },
+    {
+      "path": ".cache/si-design/linux-vault-key-20261021/authenticated-reader-v1/source/src/trader_safebox/vault/composition.py",
+      "name": "_held_keys",
+      "line": 84,
+      "end_line": 87,
+      "ast_sha256": "75791d62b81a2d56de89e8cb3a3364f75de46a32f36cc801e993a1398c0a1cd4"
+    },
+    {
+      "path": ".cache/si-design/linux-vault-key-20261021/authenticated-reader-v1/source/src/trader_safebox/vault/composition.py",
+      "name": "seal_index_file",
+      "line": 97,
+      "end_line": 136,
+      "ast_sha256": "8219ccd865eec6fbd4a507e841dc35ff137a63e967a5c03fa4a7dbb242426b1e"
+    },
+    {
+      "path": ".cache/si-design/linux-vault-key-20261021/authenticated-reader-v1/source/src/trader_safebox/vault/composition.py",
+      "name": "open_index_file",
+      "line": 139,
+      "end_line": 157,
+      "ast_sha256": "a99ff48eded3138dd0116f753d826410fa3ee1be917818b41ea9146e7fcdb82e"
+    }
+  ],
+  "actions": {
+    "design_and_selective_local_reads_only": true,
+    "product_imports": false,
+    "tests_or_static_tools": false,
+    "network_router_accounts_models": false,
+    "actual_source_docs_memory_git_sync": false
+  },
+  "current_epoch_boundary": "Root actual980/SAME2/981 focused freeze remains separate and untouched. No fulltree, clean-state, source freeze continuation or current architecture acceptance claim.",
+  "next": "Root can issue an exact CACHE2 mechanics/statics grant with AW-C01..03 explicit if desired. A public writer grant must first settle and implement the internal owner contract above; this review grants neither."
+}

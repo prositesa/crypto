@@ -1,0 +1,282 @@
+{
+  "schema": "r11.funding_knowledge_capture.independent_contract_review.v1",
+  "status": "CLEAR_FOR_ROOT_GRANT_ONLY_REVISED_FACTS_FOUNDATION9_NO_NATIVE_OWNER_IMPLEMENTATION",
+  "reviewer": "r11_feasibility / independent source-only review / SAME root claim / 01a16039",
+  "contract": {
+    "path": ".cache/p4-impl/R11/resume-20261019/native-quality-producer-v1/coin-m-funding-knowledge-capture-next-contract-worker-01a16039-v2.json",
+    "sha256": "fbb568beee5a9f92232a2e44abc219461994df5c6622693fa2a63fc131a6a717"
+  },
+  "direct_root_decision": "Root explicitly accepted KCF01 and selected honest six production acquisition-facts foundation plus NEW2 tests plus old public-surface test, nine paths. No admin native provenance claim or same-clock coordinate authority. This review records that scoped correction; the original V2 is immutable and has not been implemented.",
+  "finding": {
+    "id": "KCF01",
+    "classification": "SOURCE_DESIGN_BLOCKER_FOR_NATIVE_ADMIN_SCOPE_NOT_A_RUNTIME_REPRODUCTION",
+    "problem": "Checking original classes/send/functions at admin entry and after await cannot prevent a foreign intermediate method or descriptor from being invoked during that await. Changing only collector bodies cannot validate a collector that has been replaced before its own entry.",
+    "httpx_concrete_sequence": [
+      "Original Httpx2Transport.send enters original _guarded/_exchange/_send_on.",
+      "Original _send_on suspends in await client.send(...).",
+      "While suspended, replace Httpx2Transport._collect with a descriptor or replace the actual instance _collect attribute.",
+      "On original response arrival, original _send_on evaluates self._collect before entering any new _collect body. Descriptor/callable runs before admin's post-await recheck; a refusal after return does not undo its invocation."
+    ],
+    "stdlib_concrete_sequence": [
+      "Original send/_run schedules original _execute on the worker.",
+      "Original _execute calls self._read, _read calls self._receive, and _receive calls self._collect after getresponse().",
+      "A late class/instance override at one of these edges runs on the worker before the new collector or admin postcheck. Shared Clock object identity and matching numeric readings do not exclude that donated execution."
+    ],
+    "no_original_native_provenance_port": "The actual transport protocol/factory exposes ordinary send and generic supplied Clock; no existing held-original native observation dispatch port is present. require_clock_binding and _check_risk_client are graph checks with dynamic methods, not this missing transport proof.",
+    "no_false_positive_claim": "This is an exact source control-flow counterexample, not executed mutation credit. No test/transport/network/product import was performed."
+  },
+  "revised_exact9": {
+    "production_existing6": [
+      "src/trader/adapters/base/transport/model.py",
+      "src/trader/adapters/base/transport/httpx2_transport.py",
+      "src/trader/adapters/base/transport/stdlib_transport.py",
+      "src/trader/adapters/binance/client.py",
+      "src/trader/adapters/binance/market_client.py",
+      "src/trader_domain/funding_history.py"
+    ],
+    "tests_NEW2": [
+      "tests/contract/transport/test_response_observation.py",
+      "tests/unit/binance_market/test_funding_history_observation.py"
+    ],
+    "old_test_only_public_surface_addition": [
+      "tests/unit/binance_market/test_market_client.py"
+    ],
+    "excluded_admin_source": "src/trader/admin/ctl/market_source.py",
+    "excluded_admin_test": "tests/unit/ctl/test_funding_history_observation_source.py"
+  },
+  "facts_foundation_contract": {
+    "K_body": "Freeze one immutable bounded complete body in each original collector after existing head/cap/body-length checks; retain the SAME single original end Clock reading already used for elapsed_ms. Exact native int, not bool; arbitrary monotonic origin, no invented UTC/nonnegative epoch bound.",
+    "K_page": "One supplied MarketClient Clock reading after accepted original JSON/status handling and complete history-page parsing. The generic source may use a different Clock; numeric order validates supplied values only.",
+    "new_response_field": "Optional body_available_mono_ns default None; no optional native/current flag or type/hash authority. Preserve original response repr/status/body-length behavior.",
+    "one_fetch": "ReadClient unsigned direct get_observed locally performs one request, admission, original _send and original _interpret, preserving status/ban/refund/header effects before refusing missing metadata. It returns only accepted decoded payload, K_body and direct immutable-body SHA. No via/session expansion or saved request/target/header/raw-response/body cache.",
+    "market_and_domain": "Observed history method builds the existing bounded pure request/query, same CM endpoint/weight1/configured cap, and unchanged parser, then returns detached Page plus numeric events/hash. Domain validator exact types/int/order/ASCII digest and safe repr are representational checks only. All old Request/Row/Page semantics remain exact.",
+    "qualification": "ALL output timestamps/hash/page associations are UNQUALIFIED supplied acquisition facts until a separate original native owner proves actual same-coordinate execution. Even K_body<=K_page, exact DTO types, original class names, loopback test setup or a direct body hash do not grant native chronology/currentness/financial authority.",
+    "same_clock_language": "Remove V2's generic production-original-same-clock assertions from this first slice. A controlled test can deliberately compose the same clock and prove its fixture mechanics; the returned observation itself cannot certify that premise. No admin acquisition entry is included.",
+    "unavailable_after_parse": "No late stamp to replace None. Bad/missing/backwards numeric metadata refuses only the observed method after the original HTTP side effects; existing old methods still operate under their original contract.",
+    "no_promotion": "No FundingSample/as_of/B2/AI/current-source/risk/UTC/quality-root/history-CAS consumers or fields. Page remains explicit historical factual rows only."
+  },
+  "necessary_native_followup_cutset_not_implementation_scope": {
+    "boundary": "Only the declared Python-native transport/client/parser/Clock composition is intended. Stdlib/httpx2 dependency internals and import system remain the explicit trusted model; no arbitrary FunctionType/default/closure/host interpreter rewriting isolation is promised.",
+    "birth_anchor": "Original native class/function references must originate from reviewed pure metadata constructed by their defining source (or an existing trusted construction seam) before donor-overridable callbacks. Holding current vars(type(instance)) at first request is not that origin. A new module alias or matching function tuple supplied by the current graph is not authority by itself.",
+    "owner_graph": "At native entry retain exact original source/bundle/market/raw-client/transport/Clock plus their native storage identities/settings/shared-budget and endpoint operands. Read raw instance/class namespaces safely before ordinary getattr, validate native string keys before get/lookups, reject method-shadow slots and custom descriptor donation before invocation. Recheck held graph across await.",
+    "client_parser_clock": "Hold original observed market/read methods and every declared dispatch edge that may substitute request/send/interpret/complete parser or SystemClock.monotonic_ns. Use held unbound originals or validate immediately before each dispatch; entry-only validation does not survive await. Domain DTO/hash cannot replace that chain.",
+    "transport_edges": "At minimum HTTPX _guarded/_exchange/_send_on/_collect and their client-creation/bounded-reader/clock edges, and STDLIB _run/_execute/_read/_receive/_collect plus its worker connection/remaining-clock edges need a reviewed held-original route. Fixing only _collect cannot prevent donation at its caller. The smallest final inventory must be demonstrated from the candidate call graph, not a blanket global registry.",
+    "necessary_scope_addition": "Native proof therefore requires explicit changes beyond both _collect bodies: new held-original metadata and a native-only dispatch route or narrow predispatch guards in original callers/collector clock calls. Keeping all those old transport method bodies whole-AST exact while claiming no-donor execution is not currently justified.",
+    "optional_httpx": "Do not eagerly import HTTPX2 for a STDLIB-only legacy construction. A future root must choose/review a lazy original implementation-registration/construction seam before the first dispatch. If that needs factory.py or clock_service.py beyond these seven proposed files, enumerate the new path first. No sys.modules/name-only/type-only certification or dynamic import camouflage.",
+    "compatibility": "Unsupported generic/custom transport or clock means native acquisition unavailable only; existing bundle/ReadClient/market constructions remain lawful and must not fail merely because the new native path cannot certify them. No broad constructor rejection or reverse admin import.",
+    "no_new_opaque_mechanism": "Use finite original references and lexical per-call context with named provenance; no second Root, generic permission registry, serializable token, current/latest cache or donated callback slot. Full native implementation requires its own exact source grant and negative no-call controls."
+  },
+  "compatibility_and_test_conditions": [
+    "ReadClient and MarketClient original whole classes exact after removing only new methods/import deltas; old public-surface test gains one named method only.",
+    "Original transport methods except _collect exact; collector inverse proves original head/cap/body-length checks and original single end sample/elapsed calculation/cleanup with no second read.",
+    "Domain original whole AST exact after deleting new observation/imports; supplied record validation does not create source authority.",
+    "Retain tests for one GET/shared original budget effects/cap/parallel A-B association/raw bytes hash differing from reserialization/parse-delay event separation/None/strict native int/order/digest/privacy.",
+    "Real controlled original transports/SystemClock positives are useful event mechanics tests, never transferable current/native proof. No new admin tests or source-graph-rejection claim in facts scope.",
+    "No implementation/runtime until root issues the revised exact9 grant. No scanner/architecture/limits exemptions or hidden additional path."
+  ],
+  "source_pins_read_exact": {
+    "src/trader/adapters/base/transport/model.py": {
+      "sha256": "5f4aa885ae9dafea04d5a84a56c268d0543776a5d1aa315902072e77617ebc34",
+      "bytes": 10803
+    },
+    "src/trader/adapters/base/transport/httpx2_transport.py": {
+      "sha256": "0e184a41a2aff5a2ef4060ce27d1ce8e859e71af67e88b24f18c8b80af2ea3b7",
+      "bytes": 15525
+    },
+    "src/trader/adapters/base/transport/stdlib_transport.py": {
+      "sha256": "57fbd85bd4d9a00d804840e23e27a68e157742c2112f459858bded2582c8136d",
+      "bytes": 21995
+    },
+    "src/trader/adapters/binance/client.py": {
+      "sha256": "d5e79d2e5d721b6f52ff30d4e7ee592859a44dbf4f1e882b95d6d63eeff43625",
+      "bytes": 18784
+    },
+    "src/trader/adapters/binance/market_client.py": {
+      "sha256": "04a858eda3a8d911e10483cb6cb0a695cbbd99e9c535333f31d3684de339fb66",
+      "bytes": 31880
+    },
+    "src/trader_domain/funding_history.py": {
+      "sha256": "0097d68c1330e1d59ce514867baee841adb2858c31840718126da09a2e3e9344",
+      "bytes": 5560
+    },
+    "src/trader/admin/ctl/market_source.py": {
+      "sha256": "e7014c4dffbab170e8f3daad178fd9633badc8910779ec10ade43e08841771db",
+      "bytes": 124035
+    },
+    "src/trader_domain/clock.py": {
+      "sha256": "4991e63c6277ee19d5a5f71933912b364fe5d3057e9bfcdad61e5fda6ea5d7a0",
+      "bytes": 47659
+    },
+    "src/trader_domain/market_source.py": {
+      "sha256": "347589cf82e35a2c18e75064168a4afdb95fc3d571329e1966d0963376111c6b",
+      "bytes": 26692
+    },
+    "src/trader/adapters/base/transport/protocol.py": {
+      "sha256": "d6f749f9122634e2401280cef8d10deeb9a7abd0dceb43c29643c55965a40293",
+      "bytes": 4969
+    },
+    "src/trader/adapters/base/transport/factory.py": {
+      "sha256": "992bb721fcdf22994cd3769fd18e96cde8e430d3de99fe2423a0ccd89ca019a7",
+      "bytes": 2502
+    },
+    "src/trader/admin/ctl/clock_service.py": {
+      "sha256": "9de4f1dc0425213e5337e34b8726f0349df5a52897195484d701964b1939af55",
+      "bytes": 21597
+    },
+    "src/trader/admin/ctl/market_real_wiring.py": {
+      "sha256": "8b5b1cc98577020ec052f7515def829e4c0546a1f7c6b36b2b675b9965eec3f8",
+      "bytes": 15330
+    },
+    "src/trader/adapters/binance/parse_market_rest.py": {
+      "sha256": "0561c549535f73b1ce2ccd83f439fdeb68f0f404c7074f4e9737e53279a01bb2",
+      "bytes": 28769
+    },
+    "src/trader/adapters/binance/endpoints.py": {
+      "sha256": "c3084b341489e79a79b0a96df594b538bda533dff3c41e4ce2f0f21d460a70b1",
+      "bytes": 14087
+    },
+    "src/trader/adapters/binance/budget.py": {
+      "sha256": "f72d1a61b7d2e1c019a9703467aa0706192c58bc2c3d4a38421521008969c30b",
+      "bytes": 14965
+    },
+    "src/trader/adapters/binance/settings.py": {
+      "sha256": "e7ab7645d70fa5609f813780704f5a8ae2baa537c88d4956ccc7048bda9b5432",
+      "bytes": 7210
+    },
+    "src/trader_domain/risk_inputs.py": {
+      "sha256": "0b5e2830522bff71186a935764773d39ad2736218f3c3e885d69a40066284bcb",
+      "bytes": 81481
+    },
+    "src/trader/risk/market_source.py": {
+      "sha256": "1efbf77070e2b1d80aacd2375ced8061f153ba3b6cb6336428628a90ee7272ef",
+      "bytes": 26461
+    },
+    "tests/unit/binance_market/test_market_client.py": {
+      "sha256": "a932a9121366a754b290027c25686d3dbf0c6cfc20ad17c6a2684c6cf4a6f3ac",
+      "bytes": 22772
+    }
+  },
+  "finite_AST_anchors": [
+    {
+      "path": "src/trader/adapters/base/transport/httpx2_transport.py",
+      "qualified_name": "Httpx2Transport.send",
+      "line": 177,
+      "end_line": 186,
+      "whole_AST_sha256": "cc7f19f893c22e3ea4493e1af07f5453e5d65dead4b110b2b8ba30bdaafdf49a"
+    },
+    {
+      "path": "src/trader/adapters/base/transport/httpx2_transport.py",
+      "qualified_name": "Httpx2Transport._guarded",
+      "line": 247,
+      "end_line": 278,
+      "whole_AST_sha256": "d4e49ec0abda2509a2df4844d4509585f9988b268f741d8ef8818b2226db01c1"
+    },
+    {
+      "path": "src/trader/adapters/base/transport/httpx2_transport.py",
+      "qualified_name": "Httpx2Transport._exchange",
+      "line": 296,
+      "end_line": 304,
+      "whole_AST_sha256": "8ecfb82bf23a54dcc404987c8de5e5396f283f48d47b52fdba1efde0a6b7be05"
+    },
+    {
+      "path": "src/trader/adapters/base/transport/httpx2_transport.py",
+      "qualified_name": "Httpx2Transport._send_on",
+      "line": 306,
+      "end_line": 331,
+      "whole_AST_sha256": "8b56f01228155cc45654de1d623881da1407ceae98d47a0fad50e38ad73a7fa2"
+    },
+    {
+      "path": "src/trader/adapters/base/transport/httpx2_transport.py",
+      "qualified_name": "Httpx2Transport._collect",
+      "line": 333,
+      "end_line": 361,
+      "whole_AST_sha256": "6eaa2c22cef69a6f5ef11b0bf587ab1701e39f19899b221a16cb6f86d5569023"
+    },
+    {
+      "path": "src/trader/adapters/base/transport/stdlib_transport.py",
+      "qualified_name": "StdlibHttpTransport.send",
+      "line": 222,
+      "end_line": 227,
+      "whole_AST_sha256": "3743ce941148876d6a2ecb527c65140fa830b94115a74ec2ef47bc8975b7c837"
+    },
+    {
+      "path": "src/trader/adapters/base/transport/stdlib_transport.py",
+      "qualified_name": "StdlibHttpTransport._run",
+      "line": 276,
+      "end_line": 301,
+      "whole_AST_sha256": "c6b5ac9b80d97dc4749bff6718ca24290f85973558af073181bdcf1f25160923"
+    },
+    {
+      "path": "src/trader/adapters/base/transport/stdlib_transport.py",
+      "qualified_name": "StdlibHttpTransport._execute",
+      "line": 314,
+      "end_line": 331,
+      "whole_AST_sha256": "f29960dfd17da894811cd14a1fcb2c7d82bccf0bd5fa1441614158d82ca90fbc"
+    },
+    {
+      "path": "src/trader/adapters/base/transport/stdlib_transport.py",
+      "qualified_name": "StdlibHttpTransport._read",
+      "line": 416,
+      "end_line": 423,
+      "whole_AST_sha256": "f17cc605c4c450868fd879282ce6dfeafcf48873e94c057a0397c93f723ad781"
+    },
+    {
+      "path": "src/trader/adapters/base/transport/stdlib_transport.py",
+      "qualified_name": "StdlibHttpTransport._receive",
+      "line": 425,
+      "end_line": 434,
+      "whole_AST_sha256": "59e55cba6b086161c375cdfd7a34db365e2a27c9b6c4e0b12f8ea3f44f84a192"
+    },
+    {
+      "path": "src/trader/adapters/base/transport/stdlib_transport.py",
+      "qualified_name": "StdlibHttpTransport._collect",
+      "line": 436,
+      "end_line": 468,
+      "whole_AST_sha256": "2860cc6d2ff542d41738de772098448ed169aed5196627b935f4419ce63ea456"
+    },
+    {
+      "path": "src/trader/adapters/binance/client.py",
+      "qualified_name": "ReadClient._send",
+      "line": 307,
+      "end_line": 331,
+      "whole_AST_sha256": "64eedd52473d1449081ff86f9bffd1abd84a0d50406b0cc28a9d6491b212fe47"
+    },
+    {
+      "path": "src/trader/adapters/binance/client.py",
+      "qualified_name": "ReadClient._interpret",
+      "line": 333,
+      "end_line": 372,
+      "whole_AST_sha256": "f5369acfdde15b468d47a29c6e75f95b126522fc58057b2350070f0c72ffc44d"
+    },
+    {
+      "path": "src/trader/adapters/base/transport/factory.py",
+      "qualified_name": "create_transport",
+      "line": 31,
+      "end_line": 43,
+      "whole_AST_sha256": "424198bb819995ae5dc9f08d5337bc816da18abcbd9e8a618eae6ebce1c7e504"
+    },
+    {
+      "path": "src/trader_domain/clock.py",
+      "qualified_name": "SystemClock.monotonic_ns",
+      "line": 107,
+      "end_line": 109,
+      "whole_AST_sha256": "15c21339f4c1b271261d59e6962416e8989c16113a1bdec3ca1f2ac7d96ca0f3"
+    },
+    {
+      "path": "src/trader/admin/ctl/market_source.py",
+      "qualified_name": "BinanceMarketSource.__init__",
+      "line": 368,
+      "end_line": 393,
+      "whole_AST_sha256": "8d330be02f8f57acdd546fdf82db911125b7b6d77890977dc8183efeda95e664"
+    },
+    {
+      "path": "src/trader/admin/ctl/market_source.py",
+      "qualified_name": "BinanceMarketSource._check_risk_client",
+      "line": 408,
+      "end_line": 443,
+      "whole_AST_sha256": "cda3b4142787a18ca3e5283eba65b7b2a47b8fdf67b371383a00a7ce7e379242"
+    }
+  ],
+  "performed": "Local source bytes/UTF-8 reads, ast.parse/dump and hashes only; no checks, imports, collection, endpoint/network or runtime. No actual/HF/SAME2/memory/Git/sync/policy writes.",
+  "native_owner_UTC_current_or_full_R11_acceptance": false
+}

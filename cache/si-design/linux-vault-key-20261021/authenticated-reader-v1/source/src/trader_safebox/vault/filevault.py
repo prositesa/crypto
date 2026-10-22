@@ -133,24 +133,36 @@ def _authenticate(
     return "UNAVAILABLE", answer
 
 
+def _acquire(path: str, flags: int, fds: list[int], *, dir_fd: int | None = None) -> int:
+    fd = _open(path, flags, dir_fd=dir_fd)
+    try:
+        fds.append(fd)
+    except BaseException:
+        # Registration can itself fail (e.g. MemoryError). This FD is not in the
+        # owned list, so attempt its close exactly once, preserving the failure.
+        try:
+            _close(fd)
+        except BaseException:
+            pass
+        raise
+    return fd
+
+
 def _perform(
     parts: tuple[str, ...], uid: int, keys: tuple[Subkeys, ...] | None,
     namespace: str | None, fds: list[int],
 ) -> tuple[str, _Opened | None]:
     primary = False
     try:
-        parent = _open("/", _DIR_FLAGS)
-        fds.append(parent)
+        parent = _acquire("/", _DIR_FLAGS, fds)
         if not _directory_ok(_fstat(parent), uid, False):
             return "PERMISSIONS", None
         for position, part in enumerate(parts):
-            parent = _open(part, _DIR_FLAGS, dir_fd=parent)
-            fds.append(parent)
+            parent = _acquire(part, _DIR_FLAGS, fds, dir_fd=parent)
             if not _directory_ok(_fstat(parent), uid, position == len(parts) - 1):
                 return "PERMISSIONS", None
         primary = True
-        fd = _open("vault.tv1", _FILE_FLAGS, dir_fd=parent)
-        fds.append(fd)
+        fd = _acquire("vault.tv1", _FILE_FLAGS, fds, dir_fd=parent)
         primary = False
         before = _fstat(fd)
         if not _file_ok(before, uid):

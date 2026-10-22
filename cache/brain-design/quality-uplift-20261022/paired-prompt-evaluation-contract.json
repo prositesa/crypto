@@ -1,6 +1,6 @@
 {
   "status": "REVIEWABLE_OFFLINE_EVALUATION_CONTRACT_NOT_A_COMPLETED_BENCHMARK",
-  "candidate_cards_sha256": "4eaeaaec86af1c6d818dc8507b58377ab0f778dd84314fc6e81487f4d64ac39a",
+  "candidate_cards_sha256": "b2c7140afd5612ec983a2efad4d819c45804e7d4effcaa7442f9d6d5ff94b92f",
   "owners": [
     "BrainB2/3/8/9",
     "LearningLE3/4/11/13",
@@ -18,6 +18,7 @@
     "charter_sha256",
     "role_card_sha256",
     "pack_sha256",
+    "exact_role_visible_request_bytes_sha256",
     "project_context_sha256",
     "calibration_snapshot_ref",
     "routing_snapshot_ref",
@@ -38,7 +39,8 @@
     "Use existing code Brier/logloss/calibration logic for forecasts and code-measured net costs/risk for supported plan simulations. Confidence and a persuasive explanation are not measured value. Counterfactual plan fills remain labeled simulations, not bookedPnL.",
     "Report paired outcomes, uncertainty, drawdown/tail/cost/stability and role-specific value, not only win rate. Respect existing governance/ChampionChallenger criteria and mandatory independent Risk/quorum. Do not select a variant from the same evaluation sample and call it out-of-sample evidence.",
     "Historical replay may expose remembered later events through a model; label that threat and distinguish retrospective replay from subsequent forward shadow evidence. Never infer future economic edge from synthetic fixtures or a completed schema check.",
-    "No liveprovider call or account entitlement is inferred by this contract. Runtime budget/readiness/attestation/secret-redaction gates and actual B8/B9 owner must exist before real collection."
+    "No liveprovider call or account entitlement is inferred by this contract. Runtime budget/readiness/attestation/secret-redaction gates and actual B8/B9 owner must exist before real collection.",
+    "Record the exact final role-visible request payload bytes hash, including visible section membership, SelfReview, prior-round answers and project context, alongside common pack_sha256. The current EvidencePack pack_sha256 excludes sections and self_review. Baseline and candidate must match all allowed input bytes except the registered role-card variant; record and compare the non-card input bytes separately when the card is embedded in the payload. This is an offline evidence-contract requirement, not a change to existing product wire schemas."
   ],
   "acceptance_dimensions": [
     "schemaandgrounding",
@@ -52,5 +54,8 @@
     "deterministictestandreplayreproducibility"
   ],
   "later_research": "Finetuning/custom models/quantitative assistance/orderflow are explicit research/integration work under existingresource/provenance/gates; no paidtraining, externaldata subscription, privateaccount access or unqualified feature is activated here.",
-  "remaining": "Independent artifactreview; actual historicalepisode/label datasets and executable evaluator/replay owner; realproviderB6/B7/B8 integration; statistically supported comparison. This file does not establish prompt performance."
+  "remaining": "Independent artifactreview; actual historicalepisode/label datasets and executable evaluator/replay owner; realproviderB6/B7/B8 integration; statistically supported comparison. This file does not establish prompt performance.",
+  "revision": 2,
+  "previous_revision_sha256": "749efcf5ba53755feb8f799eb93fe50bd6a6a02d49c26717e746dbaa7060cd3e",
+  "scope_limit": "A request payload may contain the registered differing role card, so whole-request hashes need not equal; the recorded exact payloads and non-card byte comparison must show only the declared card variation. No real input collection or prompt integration has run."
 }

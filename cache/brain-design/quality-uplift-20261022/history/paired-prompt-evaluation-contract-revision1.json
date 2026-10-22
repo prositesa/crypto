@@ -1,0 +1,56 @@
+{
+  "status": "REVIEWABLE_OFFLINE_EVALUATION_CONTRACT_NOT_A_COMPLETED_BENCHMARK",
+  "candidate_cards_sha256": "4eaeaaec86af1c6d818dc8507b58377ab0f778dd84314fc6e81487f4d64ac39a",
+  "owners": [
+    "BrainB2/3/8/9",
+    "LearningLE3/4/11/13",
+    "Existingdecision-qualityrequirements179groups"
+  ],
+  "unit": "Same eligible episode/symbol/horizon and original as-of market snapshot for baseline and candidate; immutable input/response records. No actualorder/model/provider/account/network call in preparation.",
+  "record_fields": [
+    "episode_id",
+    "as_of",
+    "provider_id",
+    "provider_family",
+    "model_id",
+    "pinned_cli_version",
+    "role",
+    "charter_sha256",
+    "role_card_sha256",
+    "pack_sha256",
+    "project_context_sha256",
+    "calibration_snapshot_ref",
+    "routing_snapshot_ref",
+    "request_id",
+    "response_sha256",
+    "validator_outcome",
+    "grounding_outcome",
+    "latency",
+    "usage_estimate",
+    "label_available_after",
+    "later_label_ref",
+    "score_ref"
+  ],
+  "comparison_controls": [
+    "Pin charter/model/source data/allowed inputs/project history/cost model and role; change only the registered role-card variant. Both variants see the same pre-outcome information, including the same self-review. Role-focused context never silently changes common market facts or their provenance/hash.",
+    "Separate episode selection, parameter tuning and later evaluation in time; fit calibration/weights only from labels already available at the decision cut. Preserve original look-ahead/embargo/overlap rules and current sample-support/gain/activation constraints instead of inventing new thresholds.",
+    "Keep malformed, late, ungrounded, ABSTAIN, NO_TRADE and failed runs in denominators and reports. Do not relabel providerunavailable as an AI NO_TRADE or omit bad variants. Preserve every attempted prompt version and source epoch.",
+    "Use existing code Brier/logloss/calibration logic for forecasts and code-measured net costs/risk for supported plan simulations. Confidence and a persuasive explanation are not measured value. Counterfactual plan fills remain labeled simulations, not bookedPnL.",
+    "Report paired outcomes, uncertainty, drawdown/tail/cost/stability and role-specific value, not only win rate. Respect existing governance/ChampionChallenger criteria and mandatory independent Risk/quorum. Do not select a variant from the same evaluation sample and call it out-of-sample evidence.",
+    "Historical replay may expose remembered later events through a model; label that threat and distinguish retrospective replay from subsequent forward shadow evidence. Never infer future economic edge from synthetic fixtures or a completed schema check.",
+    "No liveprovider call or account entitlement is inferred by this contract. Runtime budget/readiness/attestation/secret-redaction gates and actual B8/B9 owner must exist before real collection."
+  ],
+  "acceptance_dimensions": [
+    "schemaandgrounding",
+    "materialdissent",
+    "counterfactualNO_TRADEcomparison",
+    "concreteassumptionsandfailureconditions",
+    "sourceavailabilityhonesty",
+    "measuredconfidencecalibration",
+    "actualnetvalueandtailrisk",
+    "latencyandquota",
+    "deterministictestandreplayreproducibility"
+  ],
+  "later_research": "Finetuning/custom models/quantitative assistance/orderflow are explicit research/integration work under existingresource/provenance/gates; no paidtraining, externaldata subscription, privateaccount access or unqualified feature is activated here.",
+  "remaining": "Independent artifactreview; actual historicalepisode/label datasets and executable evaluator/replay owner; realproviderB6/B7/B8 integration; statistically supported comparison. This file does not establish prompt performance."
+}

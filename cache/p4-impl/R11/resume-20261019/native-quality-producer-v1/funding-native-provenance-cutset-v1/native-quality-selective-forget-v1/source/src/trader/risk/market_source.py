@@ -556,7 +556,7 @@ class OwnedMarketController:
             return MarketSourcePublishStatus.STALE
         invocation = completed.invocation
         metadata = _READ_NATIVE_QUALITY_OPERATIONS()
-        lease = _native_completion_lease(owner, invocation, completed, completed.updates, metadata)
+        lease = _native_completion_lease(owner, invocation, completed, (gone, present), metadata)
         if lease is None or not lease[1]() or invocation.expected_root is not expected_root:
             return MarketSourcePublishStatus.STALE
         market = expected_root.market

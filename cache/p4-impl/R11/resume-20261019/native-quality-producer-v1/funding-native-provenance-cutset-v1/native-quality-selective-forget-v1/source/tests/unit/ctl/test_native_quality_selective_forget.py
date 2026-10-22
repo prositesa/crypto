@@ -162,14 +162,14 @@ def test_successful_completion_is_consumed_once_and_ended_replay_is_stale(
 ) -> None:
     world = _world()
     _remove_original_snapshot(world)
-    original = bridge._NQ_FORGET_PUBLISH
+    original = bridge._NQ_STAGE
     invocations: list[Any] = []
 
-    def publish(owner: Any, source: Any, expected: Any, completed: Any, gone: Any, present: Any) -> Any:
-        invocations.append(completed.invocation)
-        return original(owner, source, expected, completed, gone, present)
+    def stage(operations: Any, invocation: Any, updates: Any) -> Any:
+        invocations.append(invocation)
+        return original(operations, invocation, updates)
 
-    monkeypatch.setattr(bridge, "_NQ_FORGET_PUBLISH", publish)
+    monkeypatch.setattr(bridge, "_NQ_STAGE", stage)
     world.hub._publisher.forget((prior.BTC.symbol,))
     assert len(invocations) == 1
     assert invocations[0].ended

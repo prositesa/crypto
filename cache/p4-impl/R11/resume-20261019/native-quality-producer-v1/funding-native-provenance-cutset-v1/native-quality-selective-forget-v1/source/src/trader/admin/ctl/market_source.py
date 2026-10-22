@@ -1189,7 +1189,8 @@ class BinanceMarketSource:
         )
 
     def _complete_native_forget(
-        self, invocation: _ProducerInvocation, gone: tuple[str, ...]
+        self, invocation: _ProducerInvocation, gone: tuple[str, ...],
+        _publish: Callable[..., MarketSourcePublishStatus] = vars(OwnedMarketController)["_publish_native_forget"],
     ) -> MarketSourcePublishStatus:
         lease = _NQ_LEASE(self, invocation)
         if lease is None or not lease[_NQ_L_CURRENT]():
@@ -1212,10 +1213,10 @@ class BinanceMarketSource:
             completed = _NQ_CLAIM(operations, _SourceFamily.QUALITY, ("PASS",))
             if completed is None:
                 return MarketSourcePublishStatus.STALE
-            final = _NQ_LEASE(self, invocation, completed, ())
+            final = _NQ_LEASE(self, invocation, completed, (gone, present))
             if final is None or not final[_NQ_L_CLAIMED]():
                 return MarketSourcePublishStatus.STALE
-            result = _NQ_FORGET_PUBLISH(
+            result = _publish(
                 own["_controller"], self,
                 _nq_values(invocation, _ProducerInvocation)["expected_root"],
                 completed, gone, present,
@@ -1226,7 +1227,11 @@ class BinanceMarketSource:
                 final[_NQ_L_ABORT]()
             return result
         except BaseException:
-            lease[_NQ_L_ABORT]()
+            try:
+                lease[_NQ_L_ABORT]()
+            except BaseException:
+                # Preserve an already active control exception during cleanup.
+                pass
             raise
         finally:
             if storage.get("_native_forget_candidate") is expanded:
@@ -2610,6 +2615,7 @@ def _nq_lease(
     invocation: _ProducerInvocation,
     completed: _ProducerCompletion | None = None,
     updates: object = None,
+    forget_original: Callable[..., MarketSourcePublishStatus] | None = None,
 ) -> _NativeOperationLease | None:
     if type(invocation) is not _ProducerInvocation:
         return None
@@ -2619,8 +2625,8 @@ def _nq_lease(
     if raw is None or raw["_sink"] is not source or fields["owner"] is not raw["_owner"]:
         return None
     key, revision = fields["key"], fields["revision"]
-    if fields["callsite"] == "VerdictPublisher.forget":
-        return _nq_forget_lease(source, invocation, completed, updates)
+    if type(fields["callsite"]) is str and fields["callsite"] == "VerdictPublisher.forget":
+        return _nq_forget_lease(source, invocation, completed, updates, forget_original)
     if (
         fields["family"] is not _SourceFamily.QUALITY
         or type(key) is not tuple
@@ -2657,6 +2663,7 @@ def _nq_lease(
 def _nq_forget_lease(
     source: "BinanceMarketSource", invocation: _ProducerInvocation,
     completed: _ProducerCompletion | None, updates: object,
+    forget_original: Callable[..., MarketSourcePublishStatus] | None,
 ) -> _NativeOperationLease | None:
     if any(vars(kind).get(name) is not method for kind, name, method in _NQ_METHODS):
         return None
@@ -2671,13 +2678,30 @@ def _nq_forget_lease(
         raw is None or raw["_sink"] is not source or raw["_owner"] is not publisher
         or fields["owner"] is not publisher or operations is not own["_source_operations"]
         or fields["family"] is not _SourceFamily.QUALITY
+        or type(fields["key"]) is not tuple
+        or any(type(part) is not str for part in fields["key"])
+        or type(fields["callsite"]) is not str
+        or type(fields["revision"]) is not int
         or fields["key"] != ("PASS",) or fields["callsite"] != "VerdictPublisher.forget"
         or type(candidate) is not tuple or len(candidate) not in (3, 4)
-        or candidate[0] is not invocation or candidate[2] is not _NQ_FORGET
+        or candidate[0] is not invocation or candidate[2] is not forget_original
         or type(candidate[1]) is not tuple or any(type(symbol) is not str for symbol in candidate[1])
         or (completed is None and updates is not None and updates is not candidate)
     ):
         return None
+    completion_updates = None
+    if completed is not None:
+        if (
+            len(candidate) != 4 or type(updates) is not tuple or len(updates) != 2
+            or updates[0] is not candidate[1] or updates[1] is not candidate[3]
+            or type(candidate[3]) is not tuple
+            or any(type(symbol) is not str for symbol in candidate[3])
+            or type(completed) is not _ProducerCompletion
+        ):
+            return None
+        completion_updates = _nq_values(completed, _ProducerCompletion)["updates"]
+        if type(completion_updates) is not tuple or completion_updates:
+            return None
     context = _nq_root_context(source, operations)
     slots = _nq_scope_slots(raw["_slots"])
     slot = None if slots is None else slots.get((_SourceFamily.QUALITY, ("PASS",)))
@@ -2708,8 +2732,8 @@ def _nq_forget_lease(
             and _nq_descriptors_current(complete_shape)
             and cell["pending"](slot, _ProducerSlot) is completed
             and complete["invocation"](completed, _ProducerCompletion) is invocation
-            and complete["updates"](completed, _ProducerCompletion) is updates
-            and updates == () and complete["claimed"](completed, _ProducerCompletion) is True
+            and complete["updates"](completed, _ProducerCompletion) is completion_updates
+            and complete["claimed"](completed, _ProducerCompletion) is True
         )
 
     def abort() -> None:
@@ -2762,4 +2786,19 @@ def _nq_checked_lease(
         return None
 
 
-_NQ_LEASE = _nq_checked_lease
+def _make_forget_checked_lease(
+    original_forget: Callable[..., MarketSourcePublishStatus],
+) -> _NativeQualityLease:
+    """Retain defining callback identity in the already approved runtime metadata cell."""
+    def checked(
+        source: object, invocation: _ProducerInvocation,
+        completed: _ProducerCompletion | None = None, updates: object = None,
+    ) -> _NativeOperationLease | None:
+        try:
+            return _nq_lease(cast("BinanceMarketSource", source), invocation, completed, updates, original_forget)
+        except NativeQualityUnavailableError:
+            return None
+    return checked
+
+
+_NQ_LEASE = _make_forget_checked_lease(_NQ_FORGET)

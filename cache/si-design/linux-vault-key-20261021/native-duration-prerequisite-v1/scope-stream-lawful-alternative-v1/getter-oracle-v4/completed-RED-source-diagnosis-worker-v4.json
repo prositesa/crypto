@@ -1,0 +1,49 @@
+{
+  "status": "COMPLETED_FOCUS_RED_PRESERVED_NEW_TEST_ORACLE_ONLY",
+  "author_disclosure": "Candidate/source-test author; this is a source-pinned diagnosis, not the different execution peer.",
+  "completed_evidence": [
+    {
+      "path": ".cache/linux-gate/R11-SCOPE-NATIVE-EMPTY-FOCUS/run-0001/summary.json",
+      "sha256": "dde41cb0835e9182794c2f4e6a7c3ca72d630d30c58a61616bd42f9a50203bfc",
+      "bytes": 1964
+    },
+    {
+      "path": ".cache/linux-gate/R11-SCOPE-NATIVE-EMPTY-FOCUS/run-0001/pytest-B.log",
+      "sha256": "566b9097933caf19c784eb1745581077e6448a7e83eccd750481eee0c294d14f",
+      "bytes": 5355
+    }
+  ],
+  "head": "e584c9ffcc55e3a95662c45a5667e6d24b83a44f",
+  "outcomes": {
+    "failed": 1,
+    "passed": 831
+  },
+  "deselected": 0,
+  "skips": {},
+  "failure": {
+    "id": "tests/unit/boundary/test_scope_rule.py::test_native_empty_bypass_retains_getter_donation_before_predicate",
+    "kind": "failed",
+    "fingerprint": "fba9fab200b203d7a86149696476e359d9c21d21e51500dc674556469a1acccd",
+    "lines": [
+      "E       AssertionError: assert ['id-getter', 'id-getter', 'id-getter', 'id-getter', ('search', 'listen_key')] == ['id-getter', ('search', 'listen_key')]",
+      "E",
+      "E         At index 1 diff: 'id-getter' != ('search', 'listen_key')",
+      "E         Left contains 3 more items, first extra item: 'id-getter'",
+      "E",
+      "E         Full diff:",
+      "E           [",
+      "E         +     'id-getter',",
+      "E         +     'id-getter',",
+      "E         +     'id-getter',",
+      "E               'id-getter',",
+      "E               (",
+      "E                   'search',",
+      "E                   'listen_key',",
+      "E               ),",
+      "E           ]"
+    ]
+  },
+  "observed_first_oracle": "current == old passed. The failing chained extra expectation is one getter; actual reference/candidate trace is four id-getter events followed by the one search event.",
+  "source_explanation": "_docstring_ids, folded_children and the main loop each use one ast.walk. Walking a Name reads its id field through ast.iter_fields even though the string is not a child AST. The unchanged _identifiers getattr reads id once again before predicate evaluation. No product getter increase was observed between reference and candidate.",
+  "limits": "Normal report counts and failure/raw are checked; no all-passed-ID/three-phase/XML proof or timeout/performance-cause claim. Original run stays RED831/1. No rerun performed here."
+}

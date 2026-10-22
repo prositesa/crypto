@@ -1,5 +1,5 @@
 {
-  "status": "DRAFT_SOURCE3_AST_PARSE_ONLY_TESTS_AND_CUSTODY_AUDIT_PENDING",
+  "status": "DRAFT_SOURCE3_NEWTEST_AST_PARSE_ONLY_NOT_REVIEW_READY",
   "source3_preimages": {
     "src/trader/marketdata/publisher.py": "c71dae3eaee5c3ab659758811c28467aa222652f0851576279f919590fab8369",
     "src/trader/admin/ctl/market_source.py": "e7014c4dffbab170e8f3daad178fd9633badc8910779ec10ade43e08841771db",
@@ -28,10 +28,24 @@
       "No static/functional/product imports/collection executed"
     ]
   },
-  "exact_next_step": "Review and fix finite native candidate/claimed lease custody and exception cleanup, write NEW real-owner tests; this draft has not been imported, type checked, collected, or run and is not review/adoption-ready.",
+  "exact_next_step": "Finish the listed source/cleanup and proof review, inspect NEW tests, close inverse AST/source pins, then independent peer before root statics/private runtime grant.",
   "source3_draft_sha256": {
     "src/trader/risk/market_source.py": "4193f0031f198f1dc64c74addb9f9fd9070dcd06d9e827912411e7b00056a6f6",
     "src/trader/marketdata/publisher.py": "750826499766573d0b16d5f9b97176e61bccfea1f46991bde6ba0ddedd0325dd",
     "src/trader/admin/ctl/market_source.py": "5e82da3a6842d3e9abd46b8c6e731ba5ffc00e201251f48feb87fc65ea167747"
-  }
+  },
+  "draft_epoch": 2,
+  "draft4_sha256": {
+    "src/trader/marketdata/publisher.py": "750826499766573d0b16d5f9b97176e61bccfea1f46991bde6ba0ddedd0325dd",
+    "src/trader/admin/ctl/market_source.py": "6db9ca093b29175da2bc562982fe004b91680311730ede4ec027fbb5f64d564d",
+    "src/trader/risk/market_source.py": "d900b032e80dd2e4671c011860a1865cdf53eb2a2f99f6e31438e9000253a081",
+    "tests/unit/ctl/test_native_quality_selective_forget.py": "5d75c4c5d9586c9576aa1325a98f11b4c8ef674b6e93f3c160b5c82eee85a7d5"
+  },
+  "known_remaining_review_items": [
+    "Early-return paths of _complete_native_forget must always burn/discard pending control, with active BaseException identity preserved.",
+    "Verify immutable candidate gone/present identity binding through the original held lease and consumed-once empty completion; no dynamic comparator/callback under CAS.",
+    "Check narrowed original callback retention through runtime binding4 without claiming KCF defining-birth closure.",
+    "Review original no-op semantics, original tests unchanged, full inverse AST exceptions and real-owner NEW test fixtures before statics.",
+    "No Ruff/mypy/import/collection/pytest/container/actual adoption has occurred."
+  ]
 }

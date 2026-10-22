@@ -1,0 +1,143 @@
+{
+  "kind": "INDEPENDENT_COMPLETED_NORMAL_FOCUS_RED_ORACLE_REVIEW_NO_EXECUTION",
+  "verdict": "NARROW_TEST_EXPECTATION_REPAIR_SUPPORTED_PRODUCTION_UNCHANGED; ORIGINAL_RED_RETAINED",
+  "author": "linux_mail_review, independent of scope candidate author and root normalCLI runner; no new scanner/test execution",
+  "completed_run": {
+    "path": ".cache/linux-gate/R11-SCOPE-NATIVE-EMPTY-FOCUS/run-0001",
+    "head": "e584c9ffcc55e3a95662c45a5667e6d24b83a44f",
+    "python": "3.14.8",
+    "machine": "x86_64",
+    "verdict": "RED",
+    "pytest_B_exit": 1,
+    "aggregate_passed": 831,
+    "aggregate_failed": 1,
+    "deselected": 0,
+    "failed_id": "tests/unit/boundary/test_scope_rule.py::test_native_empty_bypass_retains_getter_donation_before_predicate",
+    "failed_line": 1244,
+    "normal_nonverbose_command": true,
+    "new_case_forecast": 13,
+    "new_cases_not_individually_vv_identified_or_credited": true,
+    "no_whole_launch_or_acceptance_inferred": true
+  },
+  "raw_observation": {
+    "failure_actual_events": "['id-getter', 'id-getter', 'id-getter', 'id-getter', ('search', 'listen_key')]",
+    "expected_one_getter_literal_is_incorrect": true,
+    "preceding_findings_equality_assert_reached_then_passed_before_line1244": true,
+    "chained_failure_explanation": "The displayed failed comparison has actual four-getter-plus-search list versus one-getter literal; coupled with preserved reference and candidate static call paths this supports equal original/current traces, not a changed scanner behavior.",
+    "later_line1245_finding_detail_assert_not_executed_due_to_earlier_failure": true
+  },
+  "independent_source_checks": {
+    "reference_literal_whole_function_AST_exact_to_original_after_name_normalization": true,
+    "original_scope_sha256": "0b271d39497bb9e557ee4e2f1254b6368c422b0391d76c58c788dc7976f9b043",
+    "candidate_scope_sha256": "55a36c95ac7e5b0125eda58d5be931e061a4df612359d7f08862995f955d1ff9",
+    "candidate_test_sha256": "67290397aab868d489d84a9190519ce4cf42ee8b47d1e756a9d81d939655fc16",
+    "docstring_helper_whole_AST_original_exact": true,
+    "identifiers_helper_whole_AST_original_exact": true,
+    "three_unchanged_AST_walks": {
+      "_docstring_ids": 648,
+      "_stream_findings_folded_children": 898,
+      "_stream_findings_main": 905
+    },
+    "Name_identifier_field": "_IDENTIFIER_FIELDS line336: (ast.Name, (id,))",
+    "identifier_read": "_identifiers line813 getattr(node, field), consumed at814",
+    "predicate_search": "candidate927 / original921, after names are materialized",
+    "reference_live_globals": "test1066-1072 FunctionType(reference.__code__, vars(scope_rule)); GetterName fixture new for each run",
+    "native_nonempty_path": "GetterName produces native nonempty identifiers list; exact-empty bypass does not apply, original predicate path remains."
+  },
+  "causal_explanation": [
+    {
+      "order": 1,
+      "source": "_docstring_ids ast.walk648",
+      "effect": "iter_fields reads GetterName.id once"
+    },
+    {
+      "order": 2,
+      "source": "folded_children ast.walk898",
+      "effect": "iter_fields reads GetterName.id once even though it is not BinOp"
+    },
+    {
+      "order": 3,
+      "source": "main ast.walk905",
+      "effect": "iter_fields reads GetterName.id before yielding it to loop body"
+    },
+    {
+      "order": 4,
+      "source": "_identifiers813-814",
+      "effect": "getattr(id) reads it once more"
+    },
+    {
+      "order": 5,
+      "source": "predicate927",
+      "effect": "donated Search.search(listen_key) runs once after four getter events"
+    }
+  ],
+  "stdlib_read_basis": {
+    "path": "C:/Python314/Lib/ast.py",
+    "sha256": "897e3e83094135d3eb4b30a32df40873d928db152686648481896d23140f93e6",
+    "iter_fields_getattr_line": 275,
+    "iter_child_nodes_iter_fields_line": 285,
+    "walk_expand_before_yield_lines": [
+      396,
+      397
+    ],
+    "limits": "Host CPython stdlib source inspected read-only to explain observed Linux3.14.8 trace; no claim host and gate stdlib raw bytes are identical, and no new runtime probe was executed."
+  },
+  "allowed_next_repair": {
+    "test_only_expected_literal": "four id-getter entries followed by (search, listen_key)",
+    "retain_chained_old_current_equality": true,
+    "retain_current_findings_equality_and_final_detail_assert": true,
+    "production_change_required": false,
+    "v4_actual_bytes_or_statics_not_yet_reviewed_by_this_receipt": true,
+    "no_permission_to_relabel_original_RED_or_claim_pass_before_new_normal_gate": true
+  },
+  "evidence": [
+    {
+      "path": ".cache/linux-gate/R11-SCOPE-NATIVE-EMPTY-FOCUS/run-0001/summary.json",
+      "sha256": "dde41cb0835e9182794c2f4e6a7c3ca72d630d30c58a61616bd42f9a50203bfc",
+      "bytes": 1964
+    },
+    {
+      "path": ".cache/linux-gate/R11-SCOPE-NATIVE-EMPTY-FOCUS/run-0001/pytest-B.log",
+      "sha256": "566b9097933caf19c784eb1745581077e6448a7e83eccd750481eee0c294d14f",
+      "bytes": 5355
+    },
+    {
+      "path": ".cache/si-design/linux-vault-key-20261021/native-duration-prerequisite-v1/scope-stream-lawful-alternative-v1/preimages/current/tests/architecture/rules/scope.py",
+      "sha256": "0b271d39497bb9e557ee4e2f1254b6368c422b0391d76c58c788dc7976f9b043",
+      "bytes": 48889
+    },
+    {
+      "path": ".cache/si-design/linux-vault-key-20261021/native-duration-prerequisite-v1/scope-stream-lawful-alternative-v1/candidate/tests/architecture/rules/scope.py",
+      "sha256": "55a36c95ac7e5b0125eda58d5be931e061a4df612359d7f08862995f955d1ff9",
+      "bytes": 49300
+    },
+    {
+      "path": ".cache/si-design/linux-vault-key-20261021/native-duration-prerequisite-v1/scope-stream-lawful-alternative-v1/candidate/tests/unit/boundary/test_scope_rule.py",
+      "sha256": "67290397aab868d489d84a9190519ce4cf42ee8b47d1e756a9d81d939655fc16",
+      "bytes": 61917
+    },
+    {
+      "path": ".cache/si-design/linux-vault-key-20261021/native-duration-prerequisite-v1/scope-stream-lawful-alternative-v1/final-source-static-proof-worker-v3.json",
+      "sha256": "a2bdfd992374bf91841bcbdfd3c66095be772d35858aa1d76669f841a1a344d7",
+      "bytes": 5821
+    },
+    {
+      "path": ".cache/si-design/linux-vault-key-20261021/native-duration-prerequisite-v1/scope-stream-lawful-alternative-v1/actual-adoption-root-v1.json",
+      "sha256": "32a9ab2f5a9d903e9188081dfabcf4cad8878db5ac0ba3c837b030c61b20ac1f",
+      "bytes": 826
+    },
+    {
+      "path": "C:/Python314/Lib/ast.py",
+      "sha256": "897e3e83094135d3eb4b30a32df40873d928db152686648481896d23140f93e6",
+      "bytes": 26159
+    }
+  ],
+  "limits": {
+    "product_imports": 0,
+    "test_or_collection_runs": 0,
+    "containers": 0,
+    "actual_or_shared_git_mutations": 0,
+    "other_session_files_written": 0,
+    "only_new_independent_cache_review_written": true
+  }
+}

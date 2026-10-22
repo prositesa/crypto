@@ -1,0 +1,171 @@
+{
+  "status": "COMPLETED_CONTINUATION_EXECUTION_PEER_GREEN_BOUNDED_CACHE",
+  "announced_terminal_sha256": "5a2423162bca9fb3a37ef7e14a540d98829b2f00d7656d280aabd447f23e9832",
+  "host_sha256": "0b9a5a27de400b644f25e5614bf1391d236981032abed6bb7e834d334a052b2b",
+  "inner_sha256": "bbe198a8321c9b7209ccdb121438eec0570b9182bcfa4391e6f9ced86c43abf5",
+  "plan_sha256": "96e824ca6f9add88711ad2ff5a31a2106375cc69f7212f38681ae9ec2dfe7420",
+  "actual_guard_sha256": "7e6ac44cda1d47c7dd919ea7af55a119884825b17b4e71ea0c697f68ad4b6dab",
+  "actual_filtered_file_count_from_fresh_guard": 983,
+  "guard_HEAD_from_fresh_release": "95036b519ccce4138cc5ffbb2607b0bd227012b3",
+  "actual_guard_SAME2_HEAD_origin_status_before_after_exact": true,
+  "source30_frozen29_old_v1_RED16_exact": true,
+  "executed_cohorts": [
+    {
+      "directory": "amd64-A",
+      "exit": 0,
+      "timed_out": false,
+      "vv_outcomes": {
+        "PASSED": 3
+      },
+      "vv_only_partial_no_completed_credit": false,
+      "complete_proof": true,
+      "owned_name": "b8-owner-private-ed55894be402",
+      "owned_absence": true,
+      "metadata_errors": [],
+      "collected_cases": 3,
+      "call_outcomes": {
+        "passed": 3
+      },
+      "phase_reports": 9,
+      "phase_outcomes": {
+        "('setup', 'passed')": 3,
+        "('call', 'passed')": 3,
+        "('teardown', 'passed')": 3
+      },
+      "full_green_cohort_credit": true,
+      "failure_first_oracles": []
+    },
+    {
+      "directory": "amd64-B",
+      "exit": 0,
+      "timed_out": false,
+      "vv_outcomes": {
+        "PASSED": 66
+      },
+      "vv_only_partial_no_completed_credit": false,
+      "complete_proof": true,
+      "owned_name": "b8-owner-private-03c7d8039df5",
+      "owned_absence": true,
+      "metadata_errors": [],
+      "collected_cases": 66,
+      "call_outcomes": {
+        "passed": 66
+      },
+      "phase_reports": 198,
+      "phase_outcomes": {
+        "('setup', 'passed')": 66,
+        "('call', 'passed')": 66,
+        "('teardown', 'passed')": 66
+      },
+      "full_green_cohort_credit": true,
+      "failure_first_oracles": []
+    },
+    {
+      "directory": "arm64-A",
+      "exit": 0,
+      "timed_out": false,
+      "vv_outcomes": {
+        "PASSED": 66
+      },
+      "vv_only_partial_no_completed_credit": false,
+      "complete_proof": true,
+      "owned_name": "b8-owner-private-16e4056fe311",
+      "owned_absence": true,
+      "metadata_errors": [],
+      "collected_cases": 66,
+      "call_outcomes": {
+        "passed": 66
+      },
+      "phase_reports": 198,
+      "phase_outcomes": {
+        "('setup', 'passed')": 66,
+        "('call', 'passed')": 66,
+        "('teardown', 'passed')": 66
+      },
+      "full_green_cohort_credit": true,
+      "failure_first_oracles": []
+    },
+    {
+      "directory": "arm64-B",
+      "exit": 0,
+      "timed_out": false,
+      "vv_outcomes": {
+        "PASSED": 66
+      },
+      "vv_only_partial_no_completed_credit": false,
+      "complete_proof": true,
+      "owned_name": "b8-owner-private-5bcc9d5b8c6a",
+      "owned_absence": true,
+      "metadata_errors": [],
+      "collected_cases": 66,
+      "call_outcomes": {
+        "passed": 66
+      },
+      "phase_reports": 198,
+      "phase_outcomes": {
+        "('setup', 'passed')": 66,
+        "('call', 'passed')": 66,
+        "('teardown', 'passed')": 66
+      },
+      "full_green_cohort_credit": true,
+      "failure_first_oracles": []
+    }
+  ],
+  "not_started": [],
+  "fresh_full_green_case_executions": 201,
+  "fresh_full_green_phase_reports": 603,
+  "AMD_A_cross_epoch_union": {
+    "retained_actual_original63_PASS": 63,
+    "fresh3_PASS": 3,
+    "disjoint_cases": 66,
+    "retained_phase_reports": 189,
+    "fresh_phase_reports": 9,
+    "single66_AMD_A_run": false
+  },
+  "all_four_continuation_cohorts_green": true,
+  "no_single66_AMD_A_or_original65_GREEN_claim": true,
+  "old63_projection_paired_source_review_bound": true,
+  "raw_output_pins": {
+    "amd64-A/owned-container-cleanup.json": "ae6f00d8e5c467dd02fd42abd08529aec9b16b1b92c1ff1c7f6a66cdf03184a4",
+    "amd64-A/owned-container-query-stderr.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "amd64-A/owned-container-query-stdout.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "amd64-A/proof.json": "b019a50968bef16c0cec71a19a29308f39192c6b6c14b83308af7be4ebe20a63",
+    "amd64-A/receipt.json": "f8d2ebc3b92096db06cfecdbf04bbd1fd113215ad8a95080393256bf72c79ba4",
+    "amd64-A/report.xml": "8f1c1090916d29ab35a315aacba8d0e29dc4294fdb71735d7984858bd0fc89e5",
+    "amd64-A/start.json": "e859388dc1dbbfbd0a13956dfd33aa12cbfade04148a183c4989da01384a256e",
+    "amd64-A/stderr.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "amd64-A/stdout.txt": "78e071277ad088f98638d1a31c6c0669d857edd5e1addb1f6da83b48146f1316",
+    "amd64-B/owned-container-cleanup.json": "52d1375a01dacc1536e6e258908c96c7cd3ca0e78ba62a53fb441f7e805dda4e",
+    "amd64-B/owned-container-query-stderr.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "amd64-B/owned-container-query-stdout.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "amd64-B/proof.json": "f73acd442f0c63e26c5de5ec3714b69e36ae1df829fefc0f943bbc63290d4df5",
+    "amd64-B/receipt.json": "98299d82c94b3f932fc3b01ea8251aebff716ebe4237dfb9cd1842bf06a9d970",
+    "amd64-B/report.xml": "5017ff35f9016faa7fb3284cea1cfdfad1eaebf1161cdab25fa7513e18d4c4ea",
+    "amd64-B/start.json": "6dc67e0347510d3b7c5261b6f559cd701ae354566833cfee4790f4d7b97ae0f6",
+    "amd64-B/stderr.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "amd64-B/stdout.txt": "c90ce37e2b257e52889a4ec4d0753ba336e8464a5d5a6f9143e42b432b806884",
+    "arm64-A/owned-container-cleanup.json": "a434a638bc80c6f0239ad31b08747b1fe6773f1e9d72b578fc9311e5165a64a1",
+    "arm64-A/owned-container-query-stderr.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "arm64-A/owned-container-query-stdout.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "arm64-A/proof.json": "007d72a56cccfae17efe12f0890abdcfed5af5f73436d497dae9d2f423ceacf3",
+    "arm64-A/receipt.json": "335d0047c6e5c44c412742eded580e6ce5a0fdaa22fd2e6b84c32533c437fb46",
+    "arm64-A/report.xml": "d44ec94dd4ba2470a700b450dfc43d814de85206eefca4a5f4b20ac8fbfd57d3",
+    "arm64-A/start.json": "8e5d9897c4e3c7a451324bfc4aac49e923f4e46acd1e82035b5d0541a499c403",
+    "arm64-A/stderr.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "arm64-A/stdout.txt": "e4f2069a030f0eb57c650960d89e50837b5c32141f4396d0f7958be7c1feb16a",
+    "arm64-B/owned-container-cleanup.json": "0cd7c2ddaec06eeb005d02e881eb06d7803e8208e8da0c7de133ce1d4c8b6379",
+    "arm64-B/owned-container-query-stderr.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "arm64-B/owned-container-query-stdout.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "arm64-B/proof.json": "c50d1ebc0693b9fb3a9b0bd495cb2bc04807e32bc8e02a8f2d43397fa1ee5981",
+    "arm64-B/receipt.json": "d365d7bc602e8faa53f54f072b94a182e0395f2cf0daf44ae629c8d7b1875924",
+    "arm64-B/report.xml": "dfb0372dc72334c6f01292d96f387a1c2a49f89bb5b38fcea3c2fd206fc5a7a5",
+    "arm64-B/start.json": "6fd2717dcf76ea43c5ba090f45153223ed69e1f477a536e597adc13aca6804b0",
+    "arm64-B/stderr.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "arm64-B/stdout.txt": "46c0876b212d310dd052d015a1a9c23b2a3bfcfd560dbef487c845748517039b"
+  },
+  "all_owned_absence_confirmed": true,
+  "actual_package_CFE_S01_B8_phase_or_financial_activation": false,
+  "reviewer_execution_scope_only_no_import_collection_tests_rerun": true,
+  "actual_HF_SAME2_git_sync_edits": false,
+  "helper_sha256": "8e8df14b18e192503efa689fb455f0b9cd04e728f1d5103d75eb282150103a6e"
+}

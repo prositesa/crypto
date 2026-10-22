@@ -20,8 +20,9 @@ from typing import cast
 import pytest
 from cryptography.hazmat.primitives.ciphers.aead import AESGCM
 
+from trader_safebox.vault import entry_payload
 from trader_safebox.vault import filevault as reader
-from trader_safebox.vault.composition import open_index_file, seal_index_file
+from trader_safebox.vault.composition import open_index_file, seal_entry_record, seal_index_file
 from trader_safebox.vault.errors import (
     InvalidNameError,
     VaultError,
@@ -36,6 +37,7 @@ from trader_safebox.vault.errors import (
 )
 from trader_safebox.vault.fileformat import MAX_FILE_BYTES
 from trader_safebox.vault.index_codec import make_index
+from trader_safebox.vault.secret import Secret
 from trader_safebox.vault.subkeys import Subkeys
 
 UID = 1000
@@ -157,6 +159,57 @@ def test_absent_primary_is_not_missing_ancestor_or_prev_fallback(directory: Path
     refusal(lambda: read(directory, (key,)), VaultFileAbsentError, "ABSENT")
     refusal(lambda: read(directory / "missing", (key,)), VaultStorageError, "STORAGE_UNAVAILABLE")
     assert {p.name for p in directory.iterdir()} == {"vault.tv1.prev"}
+
+
+def test_nonempty_native_authenticated_index_does_not_decrypt_entry(
+    directory: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    key = keys()
+    value = Secret(b"public synthetic entry value")
+    try:
+        record = seal_entry_record(
+            key,
+            NAMESPACE,
+            "api_token",
+            value,
+            lambda n: b"e" * n,
+            created_utc_ns=1,
+            updated_utc_ns=2,
+        )
+    finally:
+        value.wipe()
+    index = make_index(NAMESPACE, (record,))
+    data = seal_index_file(key, index, 7, 5, lambda n: b"n" * n, expected_namespace=NAMESPACE)
+    write_file(directory, data)
+    monkeypatch.setattr(
+        entry_payload, "open_value", lambda *_a, **_k: pytest.fail("reader decrypted entry")
+    )
+    result = reader.read_index(
+        str(directory), (key,), expected_uid=UID, expected_namespace=NAMESPACE
+    )
+    assert len(result[1].entries) == len(index.entries) == 1
+    assert result[1].entries[0] is not record
+    assert all(
+        getattr(result[1].entries[0], name) == getattr(record, name)
+        for name in ("name", "created_utc_ns", "updated_utc_ns", "nonce", "sealed")
+    )
+    assert result[1].entries[0].name == "api_token"
+
+
+def test_reader_ignores_umask_and_uses_later_matching_detached_key(directory: Path) -> None:
+    key, wrong = keys(), keys(2)
+    write_file(directory, sealed(key))
+    original_mask = os.umask(0o777)
+    try:
+        result = reader.read_index(
+            str(directory), (wrong, key), expected_uid=UID, expected_namespace=NAMESPACE
+        )
+    finally:
+        os.umask(original_mask)
+    assert result[0].generation == 7
+    assert result[2] is not key
+    assert result[2].index is key.index
+    assert {p.name for p in directory.iterdir()} == {"vault.tv1"}
 
 
 @pytest.mark.parametrize(
@@ -404,6 +457,35 @@ def test_controlled_read_and_stat_changes_refuse_before_auth(
     refusal(lambda: read(directory, (key,)), VaultFileCorruptError, "FILE_CORRUPT")
 
 
+def test_real_inplace_mutation_between_read_and_poststat_is_corrupt(
+    directory: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    key = keys()
+    path = write_file(directory, sealed(key))
+    before = path.stat()
+    original_read = reader._read
+    changed = False
+
+    def mutate(fd: int, count: int) -> bytes:
+        nonlocal changed
+        data = original_read(fd, count)
+        if data and not changed:
+            changed = True
+            with path.open("r+b") as stream:
+                stream.seek(-1, os.SEEK_END)
+                stream.write(bytes([data[-1] ^ 1]))
+            os.utime(path, ns=(before.st_atime_ns, before.st_mtime_ns + 1))
+            assert path.stat().st_mtime_ns != before.st_mtime_ns
+        return data
+
+    monkeypatch.setattr(reader, "_read", mutate)
+    monkeypatch.setattr(
+        reader, "open_index_file", lambda *_a, **_k: pytest.fail("in-place mutation authenticated")
+    )
+    refusal(lambda: read(directory, (key,)), VaultFileCorruptError, "FILE_CORRUPT")
+    assert changed
+
+
 @pytest.mark.parametrize("when", ["inside_stat_window", "after_poststat"])
 def test_real_atomic_rename_may_refuse_or_return_historical_generation(
     directory: Path, when: str, monkeypatch: pytest.MonkeyPatch
@@ -579,7 +661,9 @@ def test_real_fd_stability_on_success_and_refusals(directory: Path) -> None:
     assert set(Path("/proc/self/fd").iterdir()) == before
 
 
-@pytest.mark.parametrize("operation", ["success", "format", "control"])
+@pytest.mark.parametrize(
+    "operation", ["success", "format", "control", "two_controls", "close_control"]
+)
 def test_close_once_reverse_order_failure_precedence_and_process_control(
     directory: Path, operation: str, monkeypatch: pytest.MonkeyPatch
 ) -> None:
@@ -598,17 +682,24 @@ def test_close_once_reverse_order_failure_precedence_and_process_control(
     def closed(fd: int) -> None:
         attempted.append(fd)
         original_close(fd)  # This injection closes first; it makes no leaked-FD promise otherwise.
+        if operation == "two_controls":
+            raise SystemExit("secondary cleanup control")
+        if operation == "close_control":
+            raise KeyboardInterrupt("cleanup control")
         raise OSError(errno.EIO, CANARY)
 
     monkeypatch.setattr(reader, "_open", opened)
     monkeypatch.setattr(reader, "_close", closed)
-    if operation == "control":
+    if operation in {"control", "two_controls"}:
 
         def stop(*_args: object) -> None:
             raise KeyboardInterrupt("synthetic control")
 
         monkeypatch.setattr(reader, "_read", stop)
         with pytest.raises(KeyboardInterrupt, match="synthetic control"):
+            read(directory, (key,))
+    elif operation == "close_control":
+        with pytest.raises(KeyboardInterrupt, match="cleanup control"):
             read(directory, (key,))
     elif operation == "format":
         refusal(lambda: read(directory, (key,)), VaultFormatError, "FORMAT_UNSUPPORTED")

@@ -1,0 +1,53 @@
+{
+  "status": "CLEAR_INDEX_CODEC_FOCUSED_CACHE_ONLY",
+  "packet_sha256": "041aac7a17aaa51a4510a79aa05324c431aefef27fd996c942d23a5fa614fbe8",
+  "source_sha256": "24c47ac3aadab1de438ba984a36d4ed7cf93abf783a03df3249733d23174785e",
+  "test_sha256": "34a1dd2faf0edc9404484b5f4a5b00041af59b3caaef2393bfc9c117243929c1",
+  "source34_base32_raw_exact": true,
+  "evidence_pins_checked": 317,
+  "external_pins_checked": 8,
+  "runtime": [
+    {
+      "machine": "x86_64",
+      "leg": "A",
+      "cases": 171
+    },
+    {
+      "machine": "x86_64",
+      "leg": "B",
+      "cases": 171
+    },
+    {
+      "machine": "aarch64",
+      "leg": "A",
+      "cases": 171
+    },
+    {
+      "machine": "aarch64",
+      "leg": "B",
+      "cases": 171
+    }
+  ],
+  "statics3_all0": true,
+  "functional_mutants": [
+    "I01-physical-budget",
+    "I02-native-bool",
+    "I03-canonical-roundtrip",
+    "I04-namespace-context",
+    "I05-array-sort",
+    "I06-native-buffer",
+    "I07-encoded-size-predecode",
+    "I08-graph-depth",
+    "I09-preparse-byte-budget",
+    "I10-entry-count",
+    "I11-duplicate-hook",
+    "I12-captured-model-snapshot",
+    "I13-foreign-context"
+  ],
+  "literal_goldens": {
+    "EMPTY": "529fadbdb02a6588797542ded7f1a8b0de5f074b386090186bb534f7e5680b41",
+    "LITERAL": "4124f6ec48feb9d08212d1ccdbea5ffdf7ddb1095d0e878e6646e4e364629579"
+  },
+  "manual_review": "Read complete final module and tests, including exact 1MiB derived budget and one-byte-over independent stdlib oracle, 512 max-record preallocation spies, depth-before-parser, bounded u64 token/native guards, exact canonical/base64 roundtrip, context namespace and own-frame/hook privacy. No Secret/crypto/I/O/clock/wire imports. Exact final source/test epoch for all runtime and 13 new causal mutations. Old RED static snapshots retained; no tests/imports repeated by root audit.",
+  "limits": "Cache only. Structural validation is not authentication; must follow unchanged envelope authentication with configured namespace. No actual SI3/grants/imports/MANIFEST/runtime/mail completion. Root-selected implementation defaults are not user answers. No nonce uniqueness, file persistence, clock, rotation or same-process/immutable-copy erasure guarantee."
+}

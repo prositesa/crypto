@@ -2,3 +2,14 @@ gate R11-NATIVE-QUALITY: image trader-linux-test:c4c2f8cdce5c, logs .cache/linux
 started tools
 started pytest-A
 started pytest-B
+  note: owner order not checked: 'R11-NATIVE-QUALITY' is not a task label (L<n>)
+  - step lint-imports failed with exit 1: ports.
+  - new pytest failed in leg A: tests/architecture/test_import_contracts.py::test_the_real_tree_keeps_every_contract
+  - new pytest failed in leg B: tests/architecture/test_import_contracts.py::test_the_real_tree_keeps_every_contract
+  - new pytest failed in leg A: tests/unit/marketdata/test_static_rules.py::test_a_module_imports_only_the_standard_library_pydantic_and_the_layers_below[publisher]
+  - new pytest failed in leg B: tests/unit/marketdata/test_static_rules.py::test_a_module_imports_only_the_standard_library_pydantic_and_the_layers_below[publisher]
+  - new pytest failed in leg A: tests/unit/marketdata/test_static_rules.py::test_every_public_class_and_function_has_a_docstring
+  - new pytest failed in leg B: tests/unit/marketdata/test_static_rules.py::test_every_public_class_and_function_has_a_docstring
+  - new pytest failed in leg A: tests/unit/marketdata/test_static_rules.py::test_the_hub_never_imports_the_adapters_the_ctl_or_the_registry
+  - new pytest failed in leg B: tests/unit/marketdata/test_static_rules.py::test_the_hub_never_imports_the_adapters_the_ctl_or_the_registry
+RED R11-NATIVE-QUALITY: 9 finding(s) against the ledger; pytest-A {'collect': 3, 'failed': 9, 'passed': 24241, 'skipped': 115}; pytest-B {'collect': 3, 'failed': 9, 'passed': 24241, 'skipped': 115}; .cache/linux-gate/R11-NATIVE-QUALITY/run-0001

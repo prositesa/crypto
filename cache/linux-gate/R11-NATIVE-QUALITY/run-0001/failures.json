@@ -1,0 +1,455 @@
+{
+ "label": "R11-NATIVE-QUALITY",
+ "run": "run-0001",
+ "head": "64699be8a93ebf2b090de93055d6c87b86ef900b",
+ "failures": [
+  {
+   "id": "tests/architecture/test_import_contracts.py::test_the_real_tree_keeps_every_contract",
+   "kind": "failed",
+   "leg": "A",
+   "fingerprint": "91313a5283b667090c5479f820746dc4547fae0411dbf6d03962041ec57fc53e",
+   "lines": [
+    "E       AssertionError:",
+    "E         ---------",
+    "E         Contracts",
+    "E         ---------",
+    "E",
+    "E         Analyzed 301 files, 2275 dependencies.",
+    "E         --------------------------------------",
+    "E",
+    "E         AR-R-01: satellite processes never import the process core KEPT",
+    "E         AR-R-01: satellite processes do not import each other KEPT",
+    "E         AR-D-01: trader_domain (L0) imports no other project package KEPT",
+    "E         SW-4: shim, harness, lab and the shared domain never import a database library KEPT",
+    "E         AR-B-01: satellite processes and the shared domain hold no credentials KEPT",
+    "E         AR-R-01: engines never import adapters BROKEN",
+    "E         AR-R-01: SQL lives in the store package only KEPT",
+    "E         AR-B-01: only the admin package may reach the Credential Manager KEPT",
+    "E         AR-D-01: core sub-packages form no import cycle BROKEN",
+    "E         AR-D-06: the Binance adapter reaches HTTP only through the HttpTransport seam KEPT",
+    "E         AR-D-08: market data imports L0 ports, never adapters, admin or config BROKEN",
+    "E         AR-D-06: only the transport package speaks WebSocket KEPT",
+    "E         AR-T-03: keyring is not used anywhere (CRED-04) KEPT",
+    "E         AR-P-04: the risk engine imports no other core package and no satellite BROKEN",
+    "E         AR-D-06: the Bybit and OKX adapters reach HTTP only through the seam KEPT",
+    "E         AR-D-06: the Bybit and OKX adapters do not speak WebSocket themselves KEPT",
+    "E         AR-MV: the three venue adapters do not import each other KEPT",
+    "E         AR-SB-01: the safe box imports no trader package KEPT",
+    "E         AR-SB-02: no trader package imports the safe box KEPT",
+    "E         AR-SB-03: outside the safe box nothing signs, seals or mails KEPT",
+    "E",
+    "E         Contracts: 16 kept, 4 broken.",
+    "E",
+    "E",
+    "E         ----------------",
+    "E         Broken contracts",
+    "E         ----------------",
+    "E",
+    "E         AR-R-01: engines never import adapters",
+    "E         --------------------------------------",
+    "E",
+    "E         trader.risk is not allowed to import trader.adapters:",
+    "E",
+    "E         -   trader.risk.market_source -> trader.admin.ctl.market_source (l.59, l.569, l.643, l.651)",
+    "E             trader.admin.ctl.market_source -> trader.adapters.binance.client (l.18)",
+    "E",
+    "E",
+    "E         AR-R-01 (spec item M18): exchange specifics live only under trader.adapters behind ExchangeAdapter; RiskEngine, ExecEngine, OMS, Guard and Recon never import that package (they take an adapter by injection).",
+    "E",
+    "E         AR-D-01: core sub-packages form no import cycle",
+    "E         -----------------------------------------------",
+    "E",
+    "E         No cycles are allowed in trader.",
+    "E         It could be made acyclic by removing 2 dependencies:",
+    "E",
+    "E         - .marketdata -> .admin (1 import)",
+    "E         - .risk -> .admin (1 import)",
+    "E",
+    "E         AR-D-01: layers import downwards only, so no two sibling packages of trader (or of trader.adapters) may import each other, directly or indirectly. The documents do not yet map packages to layers (see NOT_YET_ENFORCED, tests/architecture/rules/contracts.py).",
+    "E",
+    "E         AR-D-08: market data imports L0 ports, never adapters, admin or config",
+    "E         ----------------------------------------------------------------------",
+    "E",
+    "E         trader.marketdata is not allowed to import trader.adapters:",
+    "E",
+    "E         -   trader.marketdata.publisher -> trader.admin.ctl.market_source (l.117, l.417)",
+    "E             trader.admin.ctl.market_source -> trader.adapters.binance.client (l.18)",
+    "E",
+    "E",
+    "E         trader.marketdata is not allowed to import trader.admin:",
+    "E",
+    "E         -   trader.marketdata.publisher -> trader.admin.ctl.market_source (l.117, l.417)",
+    "E",
+    "E",
+    "E         trader.marketdata is not allowed to import trader.config:",
+    "E",
+    "E         -   trader.marketdata.publisher -> trader.admin.ctl.market_source (l.117, l.417)",
+    "E             trader.admin.ctl.market_source -> trader.config.settings (l.22)",
+    "E",
+    "E",
+    "E         trader.marketdata is not allowed to import trader.risk:",
+    "E"
+   ]
+  },
+  {
+   "id": "tests/architecture/test_import_contracts.py::test_the_real_tree_keeps_every_contract",
+   "kind": "failed",
+   "leg": "B",
+   "fingerprint": "1656657adcd9ac4c748d21b71f852f1207ab2df44e6fc8631e3e64337c0c2741",
+   "lines": [
+    "E       AssertionError:",
+    "E         ---------",
+    "E         Contracts",
+    "E         ---------",
+    "E",
+    "E         Analyzed 301 files, 2275 dependencies.",
+    "E         --------------------------------------",
+    "E",
+    "E         AR-R-01: satellite processes never import the process core KEPT",
+    "E         AR-R-01: satellite processes do not import each other KEPT",
+    "E         AR-D-01: trader_domain (L0) imports no other project package KEPT",
+    "E         SW-4: shim, harness, lab and the shared domain never import a database library KEPT",
+    "E         AR-B-01: satellite processes and the shared domain hold no credentials KEPT",
+    "E         AR-R-01: engines never import adapters BROKEN",
+    "E         AR-R-01: SQL lives in the store package only KEPT",
+    "E         AR-B-01: only the admin package may reach the Credential Manager KEPT",
+    "E         AR-D-01: core sub-packages form no import cycle BROKEN",
+    "E         AR-D-06: the Binance adapter reaches HTTP only through the HttpTransport seam KEPT",
+    "E         AR-D-08: market data imports L0 ports, never adapters, admin or config BROKEN",
+    "E         AR-D-06: only the transport package speaks WebSocket KEPT",
+    "E         AR-T-03: keyring is not used anywhere (CRED-04) KEPT",
+    "E         AR-P-04: the risk engine imports no other core package and no satellite BROKEN",
+    "E         AR-D-06: the Bybit and OKX adapters reach HTTP only through the seam KEPT",
+    "E         AR-D-06: the Bybit and OKX adapters do not speak WebSocket themselves KEPT",
+    "E         AR-MV: the three venue adapters do not import each other KEPT",
+    "E         AR-SB-01: the safe box imports no trader package KEPT",
+    "E         AR-SB-02: no trader package imports the safe box KEPT",
+    "E         AR-SB-03: outside the safe box nothing signs, seals or mails KEPT",
+    "E",
+    "E         Contracts: 16 kept, 4 broken.",
+    "E",
+    "E",
+    "E         ----------------",
+    "E         Broken contracts",
+    "E         ----------------",
+    "E",
+    "E         AR-R-01: engines never import adapters",
+    "E         --------------------------------------",
+    "E",
+    "E         trader.risk is not allowed to import trader.adapters:",
+    "E",
+    "E         -   trader.risk.market_source -> trader.admin.ctl.market_source (l.59, l.569, l.643, l.651)",
+    "E             trader.admin.ctl.market_source -> trader.adapters.binance.client (l.18)",
+    "E",
+    "E",
+    "E         AR-R-01 (spec item M18): exchange specifics live only under trader.adapters behind ExchangeAdapter; RiskEngine, ExecEngine, OMS, Guard and Recon never import that package (they take an adapter by injection).",
+    "E",
+    "E         AR-D-01: core sub-packages form no import cycle",
+    "E         -----------------------------------------------",
+    "E",
+    "E         No cycles are allowed in trader.",
+    "E         It could be made acyclic by removing 2 dependencies:",
+    "E",
+    "E         - .marketdata -> .admin (1 import)",
+    "E         - .risk -> .admin (1 import)",
+    "E",
+    "E         AR-D-01: layers import downwards only, so no two sibling packages of trader (or of trader.adapters) may import each other, directly or indirectly. The documents do not yet map packages to layers (see NOT_YET_ENFORCED, tests/architecture/rules/contracts.py).",
+    "E",
+    "E         AR-D-08: market data imports L0 ports, never adapters, admin or config",
+    "E         ----------------------------------------------------------------------",
+    "E",
+    "E         trader.marketdata is not allowed to import trader.adapters:",
+    "E",
+    "E         -   trader.marketdata.publisher -> trader.admin.ctl.market_source (l.117, l.417)",
+    "E             trader.admin.ctl.market_source -> trader.adapters.binance.client (l.18)",
+    "E",
+    "E",
+    "E         trader.marketdata is not allowed to import trader.admin:",
+    "E",
+    "E         -   trader.marketdata.publisher -> trader.admin.ctl.market_source (l.117, l.417)",
+    "E",
+    "E",
+    "E         trader.marketdata is not allowed to import trader.config:",
+    "E",
+    "E         -   trader.marketdata.publisher -> trader.admin.ctl.market_source (l.117, l.417)",
+    "E             trader.admin.ctl.market_source -> trader.config.settings (l.22)",
+    "E",
+    "E",
+    "E         trader.marketdata is not allowed to import trader.risk:",
+    "E"
+   ]
+  },
+  {
+   "id": "tests/architecture/test_process_boundaries.py::test_every_import_respects_the_process_boundaries",
+   "kind": "failed",
+   "leg": "A",
+   "fingerprint": "035b2369db979e3797d6801c5aa5b580e364a3614a25e266a84d92d2eb1e8e47",
+   "lines": [
+    "E       AssertionError: assert ['src/trader/admin/vault/windows.py:N [IMP-3] pywintypes: no installed distribution provides it', 'src/trader/admin/vault/windows.py:N [IMP-3] win32cred: no installed distribution provides it', 'src/trader/admin/vault/windows.py:N [IMP-3] win32crypt: no installed distribution provides it'] == []",
+    "E",
+    "E         Left contains 3 more items, first extra item: 'src/trader/admin/vault/windows.py:N [IMP-3] pywintypes: no installed distribution provides it'",
+    "E",
+    "E         Full diff:",
+    "E         - []",
+    "E         + [",
+    "E         +     'src/trader/admin/vault/windows.py:N [IMP-3] pywintypes: no installed '",
+    "E         +     'distribution provides it',",
+    "E         +     'src/trader/admin/vault/windows.py:N [IMP-3] win32cred: no installed '",
+    "E         +     'distribution provides it',",
+    "E         +     'src/trader/admin/vault/windows.py:N [IMP-3] win32crypt: no installed '",
+    "E         +     'distribution provides it',",
+    "E         + ]"
+   ]
+  },
+  {
+   "id": "tests/architecture/test_process_boundaries.py::test_every_import_respects_the_process_boundaries",
+   "kind": "failed",
+   "leg": "B",
+   "fingerprint": "035b2369db979e3797d6801c5aa5b580e364a3614a25e266a84d92d2eb1e8e47",
+   "lines": [
+    "E       AssertionError: assert ['src/trader/admin/vault/windows.py:N [IMP-3] pywintypes: no installed distribution provides it', 'src/trader/admin/vault/windows.py:N [IMP-3] win32cred: no installed distribution provides it', 'src/trader/admin/vault/windows.py:N [IMP-3] win32crypt: no installed distribution provides it'] == []",
+    "E",
+    "E         Left contains 3 more items, first extra item: 'src/trader/admin/vault/windows.py:N [IMP-3] pywintypes: no installed distribution provides it'",
+    "E",
+    "E         Full diff:",
+    "E         - []",
+    "E         + [",
+    "E         +     'src/trader/admin/vault/windows.py:N [IMP-3] pywintypes: no installed '",
+    "E         +     'distribution provides it',",
+    "E         +     'src/trader/admin/vault/windows.py:N [IMP-3] win32cred: no installed '",
+    "E         +     'distribution provides it',",
+    "E         +     'src/trader/admin/vault/windows.py:N [IMP-3] win32crypt: no installed '",
+    "E         +     'distribution provides it',",
+    "E         + ]"
+   ]
+  },
+  {
+   "id": "tests/unit/ctl/test_entry.py",
+   "kind": "collect",
+   "leg": "A",
+   "fingerprint": "4077f6eeaa6cbf2d719b48a06b56bf6d1cea648d223022391537badf6e0f73c1",
+   "lines": [
+    "E   ModuleNotFoundError: No module named 'pywintypes'"
+   ]
+  },
+  {
+   "id": "tests/unit/ctl/test_entry.py",
+   "kind": "collect",
+   "leg": "B",
+   "fingerprint": "4077f6eeaa6cbf2d719b48a06b56bf6d1cea648d223022391537badf6e0f73c1",
+   "lines": [
+    "E   ModuleNotFoundError: No module named 'pywintypes'"
+   ]
+  },
+  {
+   "id": "tests/unit/ctl/test_key_model_wiring.py",
+   "kind": "collect",
+   "leg": "A",
+   "fingerprint": "4077f6eeaa6cbf2d719b48a06b56bf6d1cea648d223022391537badf6e0f73c1",
+   "lines": [
+    "E   ModuleNotFoundError: No module named 'pywintypes'"
+   ]
+  },
+  {
+   "id": "tests/unit/ctl/test_key_model_wiring.py",
+   "kind": "collect",
+   "leg": "B",
+   "fingerprint": "4077f6eeaa6cbf2d719b48a06b56bf6d1cea648d223022391537badf6e0f73c1",
+   "lines": [
+    "E   ModuleNotFoundError: No module named 'pywintypes'"
+   ]
+  },
+  {
+   "id": "tests/unit/ctl/test_market_entry.py",
+   "kind": "collect",
+   "leg": "A",
+   "fingerprint": "4077f6eeaa6cbf2d719b48a06b56bf6d1cea648d223022391537badf6e0f73c1",
+   "lines": [
+    "E   ModuleNotFoundError: No module named 'pywintypes'"
+   ]
+  },
+  {
+   "id": "tests/unit/ctl/test_market_entry.py",
+   "kind": "collect",
+   "leg": "B",
+   "fingerprint": "4077f6eeaa6cbf2d719b48a06b56bf6d1cea648d223022391537badf6e0f73c1",
+   "lines": [
+    "E   ModuleNotFoundError: No module named 'pywintypes'"
+   ]
+  },
+  {
+   "id": "tests/unit/marketdata/test_static_rules.py::test_a_module_imports_only_the_standard_library_pydantic_and_the_layers_below[publisher]",
+   "kind": "failed",
+   "leg": "A",
+   "fingerprint": "ad8d18c611e84917891caa7f859fe3b76b307dab503d4b70a466f2a836415599",
+   "lines": [
+    "E           AssertionError: publisher imports trader.admin.ctl.market_source",
+    "E           assert not True",
+    "E            +  where True = <built-in method startswith of str object at 0x?>(('trader.adapters', 'trader.admin', 'trader.config', 'trader.store', 'trader.sys', 'websockets', 'socket', 'ssl', 'httpx2', 'time', 'datetime', 'random', 'os', 'sys', 'subprocess'))",
+    "E            +    where <built-in method startswith of str object at 0x?> = 'trader.admin.ctl.market_source'.startswith"
+   ]
+  },
+  {
+   "id": "tests/unit/marketdata/test_static_rules.py::test_a_module_imports_only_the_standard_library_pydantic_and_the_layers_below[publisher]",
+   "kind": "failed",
+   "leg": "B",
+   "fingerprint": "ad8d18c611e84917891caa7f859fe3b76b307dab503d4b70a466f2a836415599",
+   "lines": [
+    "E           AssertionError: publisher imports trader.admin.ctl.market_source",
+    "E           assert not True",
+    "E            +  where True = <built-in method startswith of str object at 0x?>(('trader.adapters', 'trader.admin', 'trader.config', 'trader.store', 'trader.sys', 'websockets', 'socket', 'ssl', 'httpx2', 'time', 'datetime', 'random', 'os', 'sys', 'subprocess'))",
+    "E            +    where <built-in method startswith of str object at 0x?> = 'trader.admin.ctl.market_source'.startswith"
+   ]
+  },
+  {
+   "id": "tests/unit/marketdata/test_static_rules.py::test_every_public_class_and_function_has_a_docstring",
+   "kind": "failed",
+   "leg": "A",
+   "fingerprint": "2c0eb3a4871b317b6c2f6c021a2a0764e1bccab9eb12d0d51a06cc95a4e8bc08",
+   "lines": [
+    "E       AssertionError: assert ['publisher.__init__', 'publisher.admission', 'publisher.links', 'publisher.tracked_since_mono_ns', 'publisher.activity_rate', 'publisher.proofs', 'publisher.link_of', 'publisher.facts', 'publisher.repaired', 'publisher.resume_pending', 'publisher.pending_proof'] == []",
+    "E",
+    "E         Left contains 11 more items, first extra item: 'publisher.__init__'",
+    "E",
+    "E         Full diff:",
+    "E         - []",
+    "E         + [",
+    "E         +     'publisher.__init__',",
+    "E         +     'publisher.admission',",
+    "E         +     'publisher.links',",
+    "E         +     'publisher.tracked_since_mono_ns',",
+    "E         +     'publisher.activity_rate',",
+    "E         +     'publisher.proofs',",
+    "E         +     'publisher.link_of',",
+    "E         +     'publisher.facts',",
+    "E         +     'publisher.repaired',",
+    "E         +     'publisher.resume_pending',",
+    "E         +     'publisher.pending_proof',",
+    "E         + ]"
+   ]
+  },
+  {
+   "id": "tests/unit/marketdata/test_static_rules.py::test_every_public_class_and_function_has_a_docstring",
+   "kind": "failed",
+   "leg": "B",
+   "fingerprint": "2c0eb3a4871b317b6c2f6c021a2a0764e1bccab9eb12d0d51a06cc95a4e8bc08",
+   "lines": [
+    "E       AssertionError: assert ['publisher.__init__', 'publisher.admission', 'publisher.links', 'publisher.tracked_since_mono_ns', 'publisher.activity_rate', 'publisher.proofs', 'publisher.link_of', 'publisher.facts', 'publisher.repaired', 'publisher.resume_pending', 'publisher.pending_proof'] == []",
+    "E",
+    "E         Left contains 11 more items, first extra item: 'publisher.__init__'",
+    "E",
+    "E         Full diff:",
+    "E         - []",
+    "E         + [",
+    "E         +     'publisher.__init__',",
+    "E         +     'publisher.admission',",
+    "E         +     'publisher.links',",
+    "E         +     'publisher.tracked_since_mono_ns',",
+    "E         +     'publisher.activity_rate',",
+    "E         +     'publisher.proofs',",
+    "E         +     'publisher.link_of',",
+    "E         +     'publisher.facts',",
+    "E         +     'publisher.repaired',",
+    "E         +     'publisher.resume_pending',",
+    "E         +     'publisher.pending_proof',",
+    "E         + ]"
+   ]
+  },
+  {
+   "id": "tests/unit/marketdata/test_static_rules.py::test_the_hub_never_imports_the_adapters_the_ctl_or_the_registry",
+   "kind": "failed",
+   "leg": "A",
+   "fingerprint": "8294172b28c4655f20d0a80e428f2e3f65a0d491bb361458c27017e7102be5d2",
+   "lines": [
+    "E       assert not True",
+    "E        +  where True = any(<generator object test_the_hub_never_imports_the_adapters_the_ctl_or_the_registry.<locals>.<genexpr> at 0x?>)"
+   ]
+  },
+  {
+   "id": "tests/unit/marketdata/test_static_rules.py::test_the_hub_never_imports_the_adapters_the_ctl_or_the_registry",
+   "kind": "failed",
+   "leg": "B",
+   "fingerprint": "8294172b28c4655f20d0a80e428f2e3f65a0d491bb361458c27017e7102be5d2",
+   "lines": [
+    "E       assert not True",
+    "E        +  where True = any(<generator object test_the_hub_never_imports_the_adapters_the_ctl_or_the_registry.<locals>.<genexpr> at 0x?>)"
+   ]
+  },
+  {
+   "id": "tests/unit/vault/test_commands.py::test_main_runs_a_command_with_the_pieces_it_composes",
+   "kind": "failed",
+   "leg": "A",
+   "fingerprint": "4077f6eeaa6cbf2d719b48a06b56bf6d1cea648d223022391537badf6e0f73c1",
+   "lines": [
+    "E   ModuleNotFoundError: No module named 'pywintypes'"
+   ]
+  },
+  {
+   "id": "tests/unit/vault/test_commands.py::test_main_runs_a_command_with_the_pieces_it_composes",
+   "kind": "failed",
+   "leg": "B",
+   "fingerprint": "4077f6eeaa6cbf2d719b48a06b56bf6d1cea648d223022391537badf6e0f73c1",
+   "lines": [
+    "E   ModuleNotFoundError: No module named 'pywintypes'"
+   ]
+  },
+  {
+   "id": "tests/unit/vault/test_commands.py::test_main_without_a_terminal_stores_nothing",
+   "kind": "failed",
+   "leg": "A",
+   "fingerprint": "4077f6eeaa6cbf2d719b48a06b56bf6d1cea648d223022391537badf6e0f73c1",
+   "lines": [
+    "E   ModuleNotFoundError: No module named 'pywintypes'"
+   ]
+  },
+  {
+   "id": "tests/unit/vault/test_commands.py::test_main_without_a_terminal_stores_nothing",
+   "kind": "failed",
+   "leg": "B",
+   "fingerprint": "4077f6eeaa6cbf2d719b48a06b56bf6d1cea648d223022391537badf6e0f73c1",
+   "lines": [
+    "E   ModuleNotFoundError: No module named 'pywintypes'"
+   ]
+  },
+  {
+   "id": "tests/unit/vault/test_commands.py::test_python_dash_m_refuses_a_secret_from_a_pipe_and_stores_nothing",
+   "kind": "failed",
+   "leg": "A",
+   "fingerprint": "26afff6cfafc639ab2fc7dc5ff71460ac13a5f7cd7745b55f9d9a97588bf6b88",
+   "lines": [
+    "E       assert 'interactive console' in 'Traceback (most recent call last):\\n  File \"<frozen runpy>\", line N, in _run_module_as_main\\n  File \"<frozen runpy>\", line N, in _run_code\\n  File \"/work/src/trader/admin/vault/__main__.py\", line N, in <module>\\n    from trader.admin.vault.windows import WindowsVault\\n  File \"/work/src/trader/admin/vault/windows.py\", line N, in <module>\\n    import pywintyp",
+    "E        +  where 'Traceback (most recent call last):\\n  File \"<frozen runpy>\", line N, in _run_module_as_main\\n  File \"<frozen runpy>\", line N, in _run_code\\n  File \"/work/src/trader/admin/vault/__main__.py\", line N, in <module>\\n    from trader.admin.vault.windows import WindowsVault\\n  File \"/work/src/trader/admin/vault/windows.py\", line N, in <module>\\n    import pywintypes  # type: ignore[imp"
+   ]
+  },
+  {
+   "id": "tests/unit/vault/test_commands.py::test_python_dash_m_refuses_a_secret_from_a_pipe_and_stores_nothing",
+   "kind": "failed",
+   "leg": "B",
+   "fingerprint": "26afff6cfafc639ab2fc7dc5ff71460ac13a5f7cd7745b55f9d9a97588bf6b88",
+   "lines": [
+    "E       assert 'interactive console' in 'Traceback (most recent call last):\\n  File \"<frozen runpy>\", line N, in _run_module_as_main\\n  File \"<frozen runpy>\", line N, in _run_code\\n  File \"/work/src/trader/admin/vault/__main__.py\", line N, in <module>\\n    from trader.admin.vault.windows import WindowsVault\\n  File \"/work/src/trader/admin/vault/windows.py\", line N, in <module>\\n    import pywintyp",
+    "E        +  where 'Traceback (most recent call last):\\n  File \"<frozen runpy>\", line N, in _run_module_as_main\\n  File \"<frozen runpy>\", line N, in _run_code\\n  File \"/work/src/trader/admin/vault/__main__.py\", line N, in <module>\\n    from trader.admin.vault.windows import WindowsVault\\n  File \"/work/src/trader/admin/vault/windows.py\", line N, in <module>\\n    import pywintypes  # type: ignore[imp"
+   ]
+  },
+  {
+   "id": "tests/unit/vault/test_commands.py::test_python_dash_m_without_arguments_prints_usage_and_exits_2",
+   "kind": "failed",
+   "leg": "A",
+   "fingerprint": "b3f2e8145e9a733f7d83bbf17f02de6b7d985296c576a951be5545d60aa4015a",
+   "lines": [
+    "E       assert 1 == 2",
+    "E        +  where 1 = CompletedProcess(args=['/opt/venv/bin/python', '-m', 'trader.admin.vault'], returncode=1, stdout='', stderr='Traceback (most recent call last):\\n  File \"<frozen runpy>\", line N, in _run_module_as_main\\n  File \"<frozen runpy>\", line N, in _run_code\\n  File \"/work/src/trader/admin/vault/__main__.py\", line N, in <module>\\n    from trader.admin.vault.windows import WindowsVault\\n"
+   ]
+  },
+  {
+   "id": "tests/unit/vault/test_commands.py::test_python_dash_m_without_arguments_prints_usage_and_exits_2",
+   "kind": "failed",
+   "leg": "B",
+   "fingerprint": "b3f2e8145e9a733f7d83bbf17f02de6b7d985296c576a951be5545d60aa4015a",
+   "lines": [
+    "E       assert 1 == 2",
+    "E        +  where 1 = CompletedProcess(args=['/opt/venv/bin/python', '-m', 'trader.admin.vault'], returncode=1, stdout='', stderr='Traceback (most recent call last):\\n  File \"<frozen runpy>\", line N, in _run_module_as_main\\n  File \"<frozen runpy>\", line N, in _run_code\\n  File \"/work/src/trader/admin/vault/__main__.py\", line N, in <module>\\n    from trader.admin.vault.windows import WindowsVault\\n"
+   ]
+  }
+ ]
+}

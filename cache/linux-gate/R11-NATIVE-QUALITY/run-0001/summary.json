@@ -1,0 +1,83 @@
+{
+ "label": "R11-NATIVE-QUALITY",
+ "run": "run-0001",
+ "head": "64699be8a93ebf2b090de93055d6c87b86ef900b",
+ "image": {
+  "tag": "trader-linux-test:c4c2f8cdce5c",
+  "id": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba"
+ },
+ "locks": {
+  "requirements.lock": "ec4bc709a410eb7d62fd3779f85a9c3cbaae0246374cb531a15d6f5f1bc7fbb9",
+  "requirements-dev.lock": "33182bebdb2df06c289e6d806a95e1340d0b76b96901b54ff1b6f7ae449cfa46"
+ },
+ "ledger_sha256": "0e2b85488931d7e807baaccea0b5aee5a41385072fa241c0f6e15efbd2ef59aa",
+ "baseline_sha256": "41f3dfa99dda77dc2ccaedaa4a867903b062c316bddc6c01f3314d6caf733cdb",
+ "containers": {
+  "tools": {
+   "started_utc": "2026-10-22T02:46:20.114891+00:00",
+   "machine": "x86_64",
+   "python": "3.14.8",
+   "max_rss_kib": 202668,
+   "durations": {
+    "snapshot": 4.5,
+    "install": 2.5,
+    "ruff-check": 0.1,
+    "ruff-format": 0.0,
+    "mypy": 3.0,
+    "lint-imports": 0.5,
+    "lock-verify": 0.3
+   }
+  },
+  "pytest-A": {
+   "started_utc": "2026-10-22T02:46:20.404927+00:00",
+   "machine": "x86_64",
+   "python": "3.14.8",
+   "max_rss_kib": 806816,
+   "durations": {
+    "snapshot": 9.0,
+    "install": 2.4,
+    "pytest-A": 2407.1
+   }
+  },
+  "pytest-B": {
+   "started_utc": "2026-10-22T02:46:20.114669+00:00",
+   "machine": "x86_64",
+   "python": "3.14.8",
+   "max_rss_kib": 803192,
+   "durations": {
+    "snapshot": 4.5,
+    "install": 2.5,
+    "pytest-B": 2415.9
+   }
+  }
+ },
+ "counts": {
+  "pytest-A": {
+   "collect": 3,
+   "failed": 9,
+   "passed": 24241,
+   "skipped": 115
+  },
+  "pytest-B": {
+   "collect": 3,
+   "failed": 9,
+   "passed": 24241,
+   "skipped": 115
+  }
+ },
+ "verdict": "RED",
+ "findings": [
+  "step lint-imports failed with exit 1: ports.",
+  "new pytest failed in leg A: tests/architecture/test_import_contracts.py::test_the_real_tree_keeps_every_contract",
+  "new pytest failed in leg B: tests/architecture/test_import_contracts.py::test_the_real_tree_keeps_every_contract",
+  "new pytest failed in leg A: tests/unit/marketdata/test_static_rules.py::test_a_module_imports_only_the_standard_library_pydantic_and_the_layers_below[publisher]",
+  "new pytest failed in leg B: tests/unit/marketdata/test_static_rules.py::test_a_module_imports_only_the_standard_library_pydantic_and_the_layers_below[publisher]",
+  "new pytest failed in leg A: tests/unit/marketdata/test_static_rules.py::test_every_public_class_and_function_has_a_docstring",
+  "new pytest failed in leg B: tests/unit/marketdata/test_static_rules.py::test_every_public_class_and_function_has_a_docstring",
+  "new pytest failed in leg A: tests/unit/marketdata/test_static_rules.py::test_the_hub_never_imports_the_adapters_the_ctl_or_the_registry",
+  "new pytest failed in leg B: tests/unit/marketdata/test_static_rules.py::test_the_hub_never_imports_the_adapters_the_ctl_or_the_registry"
+ ],
+ "notes": [
+  "owner order not checked: 'R11-NATIVE-QUALITY' is not a task label (L<n>)"
+ ]
+}

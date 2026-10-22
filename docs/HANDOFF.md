@@ -133,6 +133,50 @@ commit. History stays in git; this file says only what is true now.
 
 ## Now (2026-10-22; Claude 85437152 continues the SAME R11 claim; earlier context preserved below)
 
+- 2026-10-22 ~21:30 local, Claude 85437152, R11 BATCH 1 WRITTEN AND REVIEWED (not yet gated).
+  Workflow wf_1d06896e-efa (28 agents: engineer, plan reviewer, test-strength reviewer, fixer per
+  slice). Reports and the 125 drafted mutations (mutate.py format) per slice:
+  .cache/claude-85437152/batch1/. Focused Linux leg-B runs of tests/unit/risk + tests/architecture
+  pass in every slice's own files; mutants verified KILLED on scratch copies (C3 also on Linux).
+  - P4-01 C2 lifecycle: apply_lifecycle/expire_due on the stored ledger, L0 `revoke` (the plan's
+    name `withdraw` is impossible: scope.py FUNDS_MOVEMENT bans the word; C8 must use revoke/Revoke).
+    L0 _validate_item relaxed: an expiry tombstone may precede the TTL (needed by revoke), still
+    never on a dispatched binding (pinned by C2-M07). Last Linux run of the final code not observed.
+  - P4-02 C3 virtual book (D3): account reads stamped with the owned clock; static book; paper guard
+    facts re-derived per root; PaperGuardOwner implements C4's VirtualGuardSource.
+    test_native_guard_policy_binding.py:445 FINANCIAL_PREDECESSOR_CHANGED replaced by
+    test_facts_not_derived_from_the_current_root_are_refused. Offline ceiling constants in
+    paper_guard.py NOT moved to keys (values differ: per-trade .10 vs .005, leverage 50 vs 5, ...).
+    OPEN F1 (real gap, owner batch 2): the cash rule binds every hold to ONE financial epoch
+    (memory_store.py ~1011, cash.py 160-171), so a 2nd ENTRY on its own fresh read is refused
+    SOURCE_CHANGED while the first hold is positive; pinned by
+    test_a_second_entry_on_its_own_fresh_read_is_refused_by_the_one_cash_epoch.
+  - P4-03 C4 guard selection: select_guard/assemble_limits/StaticGuard. Unrestored or stale-flagged
+    LIVE facts give per-venue NTC.GUARD_BLOCKED (P4:1765), not GUARD_UNAVAILABLE. OPEN: (A) a
+    ceiling above a core cap gives CALC_FAILURE on LIVE (his A7 per-trade .10 > cluster .010);
+    (B) max_notional_share_of_depth has no CeilingView field, LIVE keeps the offline copy;
+    (C) LIVE family leverage was set to his LEVERAGE ceiling (option a). DECISIONS (defaults, this
+    entry): D11 LIVE family leverage = min(core family leverage, LEVERAGE ceiling) (option b: a
+    ceiling only bounds); D12 a ceiling above a core cap keeps the core cap, never CALC_FAILURE.
+    Both are LIVE-only (unreachable now) and go into batch 2 with C5.
+  - P4-04 H-5: AuthorityKind.LAB_ASSUMED_ARMED, authority_admissible; REGISTERED_KIND maps it to
+    ARMING; verifier re-checks independently; all R9/R10 goldens unchanged. Producer (D7): lab
+    books stay NO_BRAIN_AUTHORITY until an AuthoritySource registers ARMING entries.
+  - P4-05 tests/architecture/test_working_limits_writers.py (blind spots listed in its docstring).
+  - P4-06 tests/unit/risk/test_determinism.py (77 cases, pinned hashes). Observations for H2:
+    LIMIT_OPEN_POSITIONS utilization row reads used 17/limit 6 for 2 held + 1 new (count +
+    unit x quantity, risk_book.py ~1509-1520, looks like a reporting defect); in the swapped-tie
+    variant the re-entry clip binds INV_LOSS_CHASING but the verdict reports LIMIT_STRESS_LOSS.
+  - P4-07 AMD6 property in test_engine_limit_properties.py (still three property files).
+  IN PROGRESS: workflow wf_eff795c2-bb2 applies C3's equal-strength replacements in
+  test_owned_account_source.py, test_paper_guard_wiring.py, test_stage_a_wiring.py,
+  test_native_risk_policy_binding.py and runs tests/unit/{risk,ctl,config} + tests/architecture on
+  Linux. NEXT (exact): read its result; clean the stray tmp* files at the worktree root (pytest
+  capture fallback under the sandbox); commit batch 1 on claude/project-status-remaining-dd262f;
+  open the PR the user asked for; run `linux_gate.py gate --label P4-R11-B1` on that commit; then
+  batch 2 = F1 cash epoch (memory_store.py/cash.py), D11/D12 in inputs.py, C5 collector (P4-10),
+  C6 build_risk_engine + K8 (P4-11), C7 evaluate (P4-12), with P4-08 P9, P4-09 AMD3 and P4-23 R13.
+
 - 2026-10-22 ~17:05 local, Claude 85437152, EXACT STATE AND NEXT STEP.
   DONE: C1 (the canonical scanner gate run-0003 GREEN, entry below). Plan in use, no new plan:
   .cache/p4-impl/R11/claude-completion-20261022/PLAN.md C2-C9, defaults D1-D10; slice list with

@@ -12,7 +12,8 @@ from pathlib import Path
 from typing import Any
 
 _SPEC = importlib.util.spec_from_file_location("finite_formatter_tool", Path(__file__).with_name("observe_first_oracle.py"))
-assert _SPEC is not None and _SPEC.loader is not None
+assert _SPEC is not None
+assert _SPEC.loader is not None
 tool: Any = importlib.util.module_from_spec(_SPEC)
 sys.modules[_SPEC.name] = tool
 _SPEC.loader.exec_module(tool)
@@ -121,7 +122,7 @@ class FrameTests(unittest.TestCase):
 
 class BundleTests(unittest.TestCase):
     def test_duplicate_json_and_nonfinite_tokens_are_refused(self) -> None:
-        for raw in (b'{"x":1,"x":2}', b'{"x":NaN}', b'{"x":Infinity}', b'{'):
+        for raw in (b'{"x":1,"x":2}', b'{"x":NaN}', b'{"x":Infinity}', b"{"):
             with self.subTest(raw=raw), self.assertRaises(tool.EvidenceError):
                 tool._json(raw)
 

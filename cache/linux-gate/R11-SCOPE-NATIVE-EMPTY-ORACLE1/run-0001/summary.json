@@ -1,0 +1,39 @@
+{
+ "label": "R11-SCOPE-NATIVE-EMPTY-ORACLE1",
+ "head": "935eac55bef9120427c25bbbda203878190c926a",
+ "verdict": "GREEN",
+ "findings": [],
+ "started_utc": "2026-10-22T11:50:52.032775+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 66656,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 9.7,
+   "tail": "{\"files\": 985, \"directories\": 114, \"skipped\": 0}",
+   "files": 985,
+   "directories": 114,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.6,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 0,
+   "seconds": 1.7,
+   "tail": "",
+   "report": {
+    "exit_status": 0,
+    "outcomes": {
+     "passed": 1
+    },
+    "deselected": 0,
+    "failures": [],
+    "skips": {}
+   }
+  }
+ }
+}

@@ -1,0 +1,25 @@
+{
+  "status": "CACHE_ONLY_TEST_CHILD_IMPORT_REPAIR_PRODUCTION2_BYTE_EXACT_V20",
+  "red_whole_root_audit_sha256": "15d359fc0b4760caf272a7d29dd27600ddad42b4ca5b8bf1ad2de6be54cc101d",
+  "source_epoch": "2c60f302057233557032ed53651d1e42e0efdd94",
+  "paths": {
+    "src/trader/risk/paper_guard.py": {
+      "old_sha256": "fd117486a23379e6d7edf72644a6a5fc9c44fb411cf1f44c788dc4d7a2c868e5",
+      "candidate_sha256": "3efa27bbfa5222d5baa3b917775497c4962d618f776d558c90e6014776575d46"
+    },
+    "src/trader/risk/memory_store.py": {
+      "old_sha256": "2af36487c4dfd88b51927f394e3f93f4e57d082faea7c3c723729563130fe9bf",
+      "candidate_sha256": "40f16a3dd9ee3784e0be95aebaf790c308bbf88a1e7d491657852a9297ba419f"
+    },
+    "tests/unit/ctl/test_native_guard_policy_binding.py": {
+      "old_sha256": "4cf5ed086951f1c294240cb2fa7488903ba50bf1f08a58acb7e4614d717513bd",
+      "candidate_sha256": "c34631768a4e0097790c855618b068c7e7f03fa21a3946a0662efa03b5f7abce"
+    }
+  },
+  "semantics": "No module binding call. Guard constructor checks original positive composition then installs metadata before native source callbacks; same three identities idempotent, any changed tuple still refuses without donor invocation. No assignment disguise, architecture rule/ledger/limit waiver or actual edit.",
+  "changed_test": "Preseed refusal now occurs during actual native owner construction, not import. Original no-donor-call intent retained; pure-import and repeated actual PAPER/SIM owner controls added3cases.",
+  "prior_candidate_sha256": "e8ab981479cc744225e8eafdda09fbee41b47ece603ccc1f9b501f1c3bff2b22",
+  "peer_nonclear_sha256": "9d628ae60f1bde04ad6e4a8ee6c75fa221c192b3604ad2d0741a730db10ba861",
+  "correction": "One private native Lock retained inside factory; bind check/type/first publication and read serialized. Same identities return without replacing tuple; no caller/source callback under lock. New genuine first concurrent PAPER/SIM construction control, total4newcases; not a forced-schedule proof or a lock-removal mutation kill claim.",
+  "test_repair": "v20 CACHE9 RED7PASS/2FAIL: Python-I child did not include same repository test fixture root. Add pathlib import and explicit current testfile.parents3 root to only2child programs; all previous assertions/statements retained exactly by whole-module AST after removing these3 additions. No source/policy/guard or assertion relaxation."
+}

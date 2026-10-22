@@ -1,0 +1,44 @@
+{
+  "status": "OFFICIAL_DOCUMENT_RESEARCH_ONLY_NOT_ENDPOINT_OR_IMPLEMENTATION_EVIDENCE",
+  "reviewer": "/root Codex01a16039",
+  "retrieved_date_UTC": "2026-10-22",
+  "method": "Public web search/open/find against official Binance documentation only. No exchange API request, account, credential, model, deployment, code/test/doc/memory or git/ref mutation.",
+  "sources": [
+    {
+      "title": "Binance USD-M REST market data",
+      "url": "https://developers.binance.com/en/docs/catalog/core-trading-derivatives-trading-usd-s-m-futures/api/rest-api/market-data",
+      "sections": ["Get Funding Rate History", "Mark Price", "Get Funding Rate Info"],
+      "facts": [
+        "GET /fapi/v1/fundingRate describes history rows with symbol, fundingRate, fundingTime, markPrice and rateType. Regular is normal funding; Special is an additional stock-dividend funding rate.",
+        "History is ascending; startTime/endTime are inclusive; limit is at most1000. The documented no-time-parameter behavior returns recent200 records. Do not equate a response prefix with latest per-symbol settled coverage.",
+        "Funding history shares a500-per5min-perIP limit with fundingInfo. A distinct endpoint needs its own reviewed budget/endpoint row, not the existing premiumIndex row.",
+        "premiumIndex includes lastFundingRate, nextFundingTime and time. Its description is Latest funding rate. This section alone does not explicitly equate the value to this project's predicted_rate contract."
+      ]
+    },
+    {
+      "title": "Binance COIN-M REST market data",
+      "url": "https://developers.binance.com/en/docs/catalog/core-trading-derivatives-trading-coin-m-futures/api/rest-api/market-data",
+      "sections": ["Get Funding Rate History of Perpetual Futures", "Index Price and Mark Price"],
+      "facts": [
+        "GET /dapi/v1/fundingRate requires symbol, permits inclusive start/end and limit<=1000, default100; delivery symbols return an empty array. Documented weight1.",
+        "Documented history fields are symbol, fundingTime and fundingRate; do not infer USD-M rateType behavior or server field absence from this shorter schema.",
+        "premiumIndex describes lastFundingRate as the latest perpetual funding rate; delivery funding fields are empty and nextFundingTime is0. Empty/zero delivery sentinels do not supply a perpetual prediction or settled-history observation."
+      ]
+    },
+    {
+      "title": "Binance official derivatives changelog",
+      "url": "https://developers.binance.com/zh-CN/docs/products/derivatives-trading-coin-futures/change-log",
+      "fact": "The2026-07-23 USD-M entry introduces funding-history rateType and distinguishes Regular from stock-dividend Special. This corroborates the current USD-M field contract; it does not define the project's scalar reduction for simultaneous/different rate types."
+    }
+  ],
+  "retrieval_limits": [
+    "The former dedicated REST documentation URLs redirect to combined catalog pages. Their relevant sections were found and read directly.",
+    "The former USD-M/COIN-M Mark-Price-Stream documentation URLs returned generic home-page content after redirect. No current stream payload or predicted-rate meaning was verified through those URLs; this is a documentation retrieval limit, not proof that a stream or field was removed.",
+    "No secondary article, library convention or observed live payload was used to decide prediction semantics."
+  ],
+  "inference_and_next": [
+    "Current source inspection establishes one mark funding field; official REST history supplies a distinct data family. It remains invalid to duplicate one field into predicted_rate and last_rate or substitute0.",
+    "Before a complete FundingSample producer: establish authoritative prediction semantics, actual knowledge/receipt and exchange axes, required prior history coverage, and a policy for Regular/Special. Preserve empty/unknown/conflicting records and unavailable prediction; do not silently discard additional costs.",
+    "A separately reviewed history-only acquisition/parser slice might be useful without claiming full FundingSample availability. This report grants no new endpoint/client/parser/producer, business threshold or execution readiness."
+  ]
+}

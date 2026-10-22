@@ -1,0 +1,148 @@
+[
+  {
+    "cell": null,
+    "code": "I001",
+    "end_location": {
+      "column": 47,
+      "row": 46
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader_domain\\quality_publication.py",
+    "fix": {
+      "applicability": "safe",
+      "edits": [
+        {
+          "content": "from collections.abc import Callable\nfrom dataclasses import dataclass, fields, is_dataclass\nfrom decimal import Decimal\nfrom enum import StrEnum\nfrom typing import Final\n\nfrom trader_domain.clock import NS_PER_MS, ClockOffsetState, OffsetEstimate, OffsetReason\nfrom trader_domain.contract_family import (\n    ContractFamily,\n    ContractRecord,\n    ContractVenue,\n    SessionGroup,\n)\nfrom trader_domain.market_models import (\n    BookTop,\n    DataSource,\n    MarkPriceTick,\n    SessionState,\n    SessionType,\n    SymbolSnapshot,\n)\nfrom trader_domain.market_quality import (\n    Admission,\n    BookFacts,\n    BookPolicy,\n    ConnectionFacts,\n    ConnectionVerdict,\n    DataState,\n    GlobalState,\n    GlobalVerdict,\n    InputKind,\n    InputVerdict,\n    NoTradeCode,\n    QualityPolicy,\n    Reason,\n    RestProof,\n    SymbolRequirements,\n    SymbolVerdict,\n    VerdictStatus,\n    aggregate_global,\n    aggregate_symbol,\n)\nfrom trader_domain.order_book import BookState\n\n",
+          "end_location": {
+            "column": 1,
+            "row": 48
+          },
+          "location": {
+            "column": 1,
+            "row": 8
+          }
+        }
+      ],
+      "message": "Organize imports"
+    },
+    "location": {
+      "column": 1,
+      "row": 8
+    },
+    "message": "Import block is un-sorted or un-formatted",
+    "name": "unsorted-imports",
+    "noqa_row": 8,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/unsorted-imports"
+  },
+  {
+    "cell": null,
+    "code": "N818",
+    "end_location": {
+      "column": 31,
+      "row": 414
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader_domain\\quality_publication.py",
+    "fix": null,
+    "location": {
+      "column": 7,
+      "row": 414
+    },
+    "message": "Exception name `NativeQualityUnavailable` should be named with an Error suffix",
+    "name": "error-suffix-on-exception-name",
+    "noqa_row": 414,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/error-suffix-on-exception-name"
+  },
+  {
+    "cell": null,
+    "code": "PLR2004",
+    "end_location": {
+      "column": 53,
+      "row": 443
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader_domain\\quality_publication.py",
+    "fix": null,
+    "location": {
+      "column": 52,
+      "row": 443
+    },
+    "message": "Magic value used in comparison, consider replacing `3` with a constant variable",
+    "name": "magic-value-comparison",
+    "noqa_row": 443,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/magic-value-comparison"
+  },
+  {
+    "cell": null,
+    "code": "I001",
+    "end_location": {
+      "column": 10,
+      "row": 523
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader_domain\\quality_publication.py",
+    "fix": {
+      "applicability": "safe",
+      "edits": [
+        {
+          "content": "        from trader_domain.clock_plan import (  # noqa: PLC0415 - new exact variant only\n            ClockDependency,\n            CompiledClockPlan,\n            check_clock_plan,\n        )\n",
+          "end_location": {
+            "column": 1,
+            "row": 524
+          },
+          "location": {
+            "column": 1,
+            "row": 521
+          }
+        }
+      ],
+      "message": "Organize imports"
+    },
+    "location": {
+      "column": 9,
+      "row": 521
+    },
+    "message": "Import block is un-sorted or un-formatted",
+    "name": "unsorted-imports",
+    "noqa_row": 521,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/unsorted-imports"
+  },
+  {
+    "cell": null,
+    "code": "E501",
+    "end_location": {
+      "column": 102,
+      "row": 532
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader_domain\\quality_publication.py",
+    "fix": null,
+    "location": {
+      "column": 101,
+      "row": 532
+    },
+    "message": "Line too long (101 > 100)",
+    "name": "line-too-long",
+    "noqa_row": 532,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/line-too-long"
+  },
+  {
+    "cell": null,
+    "code": "E501",
+    "end_location": {
+      "column": 105,
+      "row": 566
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader_domain\\quality_publication.py",
+    "fix": null,
+    "location": {
+      "column": 101,
+      "row": 566
+    },
+    "message": "Line too long (104 > 100)",
+    "name": "line-too-long",
+    "noqa_row": 566,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/line-too-long"
+  }
+]

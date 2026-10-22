@@ -1,0 +1,75 @@
+[
+  {
+    "cell": null,
+    "code": "I001",
+    "end_location": {
+      "column": 2,
+      "row": 10
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\tests\\unit\\marketdata\\test_native_quality_inputs.py",
+    "fix": {
+      "applicability": "safe",
+      "edits": [
+        {
+          "content": "import pytest\n\nfrom trader_domain.market_quality import InputKind\nfrom trader_domain.quality_publication import (\n    _copy_native_history,\n    _NativeQualityHistory,\n    _NativeTrack,\n)\n\n\n",
+          "end_location": {
+            "column": 1,
+            "row": 13
+          },
+          "location": {
+            "column": 1,
+            "row": 3
+          }
+        }
+      ],
+      "message": "Organize imports"
+    },
+    "location": {
+      "column": 1,
+      "row": 3
+    },
+    "message": "Import block is un-sorted or un-formatted",
+    "name": "unsorted-imports",
+    "noqa_row": 3,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/unsorted-imports"
+  },
+  {
+    "cell": null,
+    "code": "FBT003",
+    "end_location": {
+      "column": 59,
+      "row": 14
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\tests\\unit\\marketdata\\test_native_quality_inputs.py",
+    "fix": null,
+    "location": {
+      "column": 54,
+      "row": 14
+    },
+    "message": "Boolean positional value in function call",
+    "name": "boolean-positional-value-in-call",
+    "noqa_row": 14,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/boolean-positional-value-in-call"
+  },
+  {
+    "cell": null,
+    "code": "FBT003",
+    "end_location": {
+      "column": 58,
+      "row": 31
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\tests\\unit\\marketdata\\test_native_quality_inputs.py",
+    "fix": null,
+    "location": {
+      "column": 53,
+      "row": 31
+    },
+    "message": "Boolean positional value in function call",
+    "name": "boolean-positional-value-in-call",
+    "noqa_row": 31,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/boolean-positional-value-in-call"
+  }
+]

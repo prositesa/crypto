@@ -1,0 +1,43 @@
+{
+  "exit": 1,
+  "command": [
+    ".venv/Scripts/ruff.exe",
+    "check",
+    "--no-cache",
+    "--config",
+    "pyproject.toml",
+    "--output-format=json",
+    ".cache\\p4-impl\\R11\\resume-20261019\\native-quality-producer-v1\\candidates-v3\\tests\\unit\\ctl\\test_native_quality_producer.py",
+    ".cache\\p4-impl\\R11\\resume-20261019\\native-quality-producer-v1\\candidates-v3\\tests\\unit\\marketdata\\test_native_quality_inputs.py",
+    ".cache\\p4-impl\\R11\\resume-20261019\\native-quality-producer-v1\\candidates-v3\\src\\trader_domain\\market_source.py",
+    ".cache\\p4-impl\\R11\\resume-20261019\\native-quality-producer-v1\\candidates-v3\\src\\trader_domain\\quality_publication.py",
+    ".cache\\p4-impl\\R11\\resume-20261019\\native-quality-producer-v1\\candidates-v3\\src\\trader\\marketdata\\publisher.py",
+    ".cache\\p4-impl\\R11\\resume-20261019\\native-quality-producer-v1\\candidates-v3\\src\\trader\\risk\\market_source.py",
+    ".cache\\p4-impl\\R11\\resume-20261019\\native-quality-producer-v1\\candidates-v3\\src\\trader\\admin\\ctl\\market_source.py"
+  ],
+  "stdout_sha256": "35e094bbadeb2f749bb66bd9e2db1ca43b8c1d8f4645a8523289da0ebce52de9",
+  "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "counts": {
+    "INP001": 7,
+    "I001": 14,
+    "E501": 21,
+    "ANN201": 2,
+    "SLF001": 108,
+    "ANN202": 12,
+    "ANN001": 15,
+    "PLR2004": 9,
+    "PLC0415": 11,
+    "TRY301": 4,
+    "TRY300": 1,
+    "C901": 2,
+    "PLR0912": 2,
+    "PLR0915": 1,
+    "F401": 1,
+    "E402": 13,
+    "N812": 1,
+    "FBT002": 1,
+    "N818": 1,
+    "S101": 31,
+    "FBT003": 2
+  }
+}

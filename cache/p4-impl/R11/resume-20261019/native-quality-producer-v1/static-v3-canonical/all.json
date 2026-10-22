@@ -1,0 +1,4397 @@
+[
+  {
+    "cell": null,
+    "code": "PLC0415",
+    "end_location": {
+      "column": 75,
+      "row": 50
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\tests\\unit\\ctl\\test_native_quality_producer.py",
+    "fix": null,
+    "location": {
+      "column": 5,
+      "row": 50
+    },
+    "message": "`import` should be at the top-level of a file",
+    "name": "import-outside-top-level",
+    "noqa_row": 50,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/import-outside-top-level",
+    "relative": "tests/unit/ctl/test_native_quality_producer.py"
+  },
+  {
+    "cell": null,
+    "code": "I001",
+    "end_location": {
+      "column": 18,
+      "row": 51
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\tests\\unit\\ctl\\test_native_quality_producer.py",
+    "fix": {
+      "applicability": "safe",
+      "edits": [
+        {
+          "content": "    import pytest\n\n    from trader_domain.quality_publication import NativeQualityUnavailable\n",
+          "end_location": {
+            "column": 1,
+            "row": 52
+          },
+          "location": {
+            "column": 1,
+            "row": 50
+          }
+        }
+      ],
+      "message": "Organize imports"
+    },
+    "location": {
+      "column": 5,
+      "row": 50
+    },
+    "message": "Import block is un-sorted or un-formatted",
+    "name": "unsorted-imports",
+    "noqa_row": 50,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/unsorted-imports",
+    "relative": "tests/unit/ctl/test_native_quality_producer.py"
+  },
+  {
+    "cell": null,
+    "code": "PLC0415",
+    "end_location": {
+      "column": 18,
+      "row": 51
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\tests\\unit\\ctl\\test_native_quality_producer.py",
+    "fix": null,
+    "location": {
+      "column": 5,
+      "row": 51
+    },
+    "message": "`import` should be at the top-level of a file",
+    "name": "import-outside-top-level",
+    "noqa_row": 51,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/import-outside-top-level",
+    "relative": "tests/unit/ctl/test_native_quality_producer.py"
+  },
+  {
+    "cell": null,
+    "code": "I001",
+    "end_location": {
+      "column": 2,
+      "row": 10
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\tests\\unit\\marketdata\\test_native_quality_inputs.py",
+    "fix": {
+      "applicability": "safe",
+      "edits": [
+        {
+          "content": "import pytest\n\nfrom trader_domain.market_quality import InputKind\nfrom trader_domain.quality_publication import (\n    _copy_native_history,\n    _NativeQualityHistory,\n    _NativeTrack,\n)\n\n\n",
+          "end_location": {
+            "column": 1,
+            "row": 13
+          },
+          "location": {
+            "column": 1,
+            "row": 3
+          }
+        }
+      ],
+      "message": "Organize imports"
+    },
+    "location": {
+      "column": 1,
+      "row": 3
+    },
+    "message": "Import block is un-sorted or un-formatted",
+    "name": "unsorted-imports",
+    "noqa_row": 3,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/unsorted-imports",
+    "relative": "tests/unit/marketdata/test_native_quality_inputs.py"
+  },
+  {
+    "cell": null,
+    "code": "FBT003",
+    "end_location": {
+      "column": 59,
+      "row": 14
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\tests\\unit\\marketdata\\test_native_quality_inputs.py",
+    "fix": null,
+    "location": {
+      "column": 54,
+      "row": 14
+    },
+    "message": "Boolean positional value in function call",
+    "name": "boolean-positional-value-in-call",
+    "noqa_row": 14,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/boolean-positional-value-in-call",
+    "relative": "tests/unit/marketdata/test_native_quality_inputs.py"
+  },
+  {
+    "cell": null,
+    "code": "FBT003",
+    "end_location": {
+      "column": 58,
+      "row": 31
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\tests\\unit\\marketdata\\test_native_quality_inputs.py",
+    "fix": null,
+    "location": {
+      "column": 53,
+      "row": 31
+    },
+    "message": "Boolean positional value in function call",
+    "name": "boolean-positional-value-in-call",
+    "noqa_row": 31,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/boolean-positional-value-in-call",
+    "relative": "tests/unit/marketdata/test_native_quality_inputs.py"
+  },
+  {
+    "cell": null,
+    "code": "I001",
+    "end_location": {
+      "column": 81,
+      "row": 59
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader_domain\\market_source.py",
+    "fix": {
+      "applicability": "safe",
+      "edits": [
+        {
+          "content": "from dataclasses import dataclass, field, fields, is_dataclass\nfrom decimal import Decimal\nfrom enum import Enum, StrEnum\nfrom math import isfinite\nfrom types import UnionType\nfrom typing import (\n    TYPE_CHECKING,\n    Annotated,\n    Final,\n    Literal,\n    Protocol,\n    TypeAliasType,\n    Union,\n    cast,\n    get_args,\n    get_origin,\n    get_type_hints,\n)\n\nfrom pydantic import BaseModel\n\nfrom trader_domain.candles import Candle, CandleGap, Timeframe\nfrom trader_domain.contract_family import ContractRecord, ContractVenue\nfrom trader_domain.market_models import (\n    BookTop,\n    DataSource,\n    Listing,\n    MarkPriceTick,\n    SessionState,\n    SymbolSnapshot,\n    TradingSchedule,\n)\nfrom trader_domain.market_quality import (\n    BookFacts,\n    BookPolicy,\n    ConnectionFacts,\n    GlobalVerdict,\n    QualityPolicy,\n    RestProof,\n    SeriesFacts,\n    SymbolVerdict,\n)\nfrom trader_domain.order_book import BookView\nfrom trader_domain.quality_publication import (\n    NativeQualityPassPublication,\n    QualityPassPublication,\n    _NativeQualityHistory,\n    copy_global_verdict,\n    copy_quality_pass,\n    copy_symbol_verdict,\n)\nfrom trader_domain.risk_inputs import InstrumentRiskListing, InstrumentRiskSpec\nfrom trader_domain.venues import InstrumentKey, VenueId, require_binance_segment\n\n",
+          "end_location": {
+            "column": 1,
+            "row": 61
+          },
+          "location": {
+            "column": 1,
+            "row": 8
+          }
+        }
+      ],
+      "message": "Organize imports"
+    },
+    "location": {
+      "column": 1,
+      "row": 8
+    },
+    "message": "Import block is un-sorted or un-formatted",
+    "name": "unsorted-imports",
+    "noqa_row": 8,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/unsorted-imports",
+    "relative": "src/trader_domain/market_source.py"
+  },
+  {
+    "cell": null,
+    "code": "I001",
+    "end_location": {
+      "column": 47,
+      "row": 46
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader_domain\\quality_publication.py",
+    "fix": {
+      "applicability": "safe",
+      "edits": [
+        {
+          "content": "from collections.abc import Callable\nfrom dataclasses import dataclass, fields, is_dataclass\nfrom decimal import Decimal\nfrom enum import StrEnum\nfrom typing import Final\n\nfrom trader_domain.clock import NS_PER_MS, ClockOffsetState, OffsetEstimate, OffsetReason\nfrom trader_domain.contract_family import (\n    ContractFamily,\n    ContractRecord,\n    ContractVenue,\n    SessionGroup,\n)\nfrom trader_domain.market_models import (\n    BookTop,\n    DataSource,\n    MarkPriceTick,\n    SessionState,\n    SessionType,\n    SymbolSnapshot,\n)\nfrom trader_domain.market_quality import (\n    Admission,\n    BookFacts,\n    BookPolicy,\n    ConnectionFacts,\n    ConnectionVerdict,\n    DataState,\n    GlobalState,\n    GlobalVerdict,\n    InputKind,\n    InputVerdict,\n    NoTradeCode,\n    QualityPolicy,\n    Reason,\n    RestProof,\n    SymbolRequirements,\n    SymbolVerdict,\n    VerdictStatus,\n    aggregate_global,\n    aggregate_symbol,\n)\nfrom trader_domain.order_book import BookState\n\n",
+          "end_location": {
+            "column": 1,
+            "row": 48
+          },
+          "location": {
+            "column": 1,
+            "row": 8
+          }
+        }
+      ],
+      "message": "Organize imports"
+    },
+    "location": {
+      "column": 1,
+      "row": 8
+    },
+    "message": "Import block is un-sorted or un-formatted",
+    "name": "unsorted-imports",
+    "noqa_row": 8,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/unsorted-imports",
+    "relative": "src/trader_domain/quality_publication.py"
+  },
+  {
+    "cell": null,
+    "code": "N818",
+    "end_location": {
+      "column": 31,
+      "row": 414
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader_domain\\quality_publication.py",
+    "fix": null,
+    "location": {
+      "column": 7,
+      "row": 414
+    },
+    "message": "Exception name `NativeQualityUnavailable` should be named with an Error suffix",
+    "name": "error-suffix-on-exception-name",
+    "noqa_row": 414,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/error-suffix-on-exception-name",
+    "relative": "src/trader_domain/quality_publication.py"
+  },
+  {
+    "cell": null,
+    "code": "PLR2004",
+    "end_location": {
+      "column": 53,
+      "row": 443
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader_domain\\quality_publication.py",
+    "fix": null,
+    "location": {
+      "column": 52,
+      "row": 443
+    },
+    "message": "Magic value used in comparison, consider replacing `3` with a constant variable",
+    "name": "magic-value-comparison",
+    "noqa_row": 443,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/magic-value-comparison",
+    "relative": "src/trader_domain/quality_publication.py"
+  },
+  {
+    "cell": null,
+    "code": "I001",
+    "end_location": {
+      "column": 10,
+      "row": 523
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader_domain\\quality_publication.py",
+    "fix": {
+      "applicability": "safe",
+      "edits": [
+        {
+          "content": "        from trader_domain.clock_plan import (  # noqa: PLC0415 - new exact variant only\n            ClockDependency,\n            CompiledClockPlan,\n            check_clock_plan,\n        )\n",
+          "end_location": {
+            "column": 1,
+            "row": 524
+          },
+          "location": {
+            "column": 1,
+            "row": 521
+          }
+        }
+      ],
+      "message": "Organize imports"
+    },
+    "location": {
+      "column": 9,
+      "row": 521
+    },
+    "message": "Import block is un-sorted or un-formatted",
+    "name": "unsorted-imports",
+    "noqa_row": 521,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/unsorted-imports",
+    "relative": "src/trader_domain/quality_publication.py"
+  },
+  {
+    "cell": null,
+    "code": "E501",
+    "end_location": {
+      "column": 102,
+      "row": 532
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader_domain\\quality_publication.py",
+    "fix": null,
+    "location": {
+      "column": 101,
+      "row": 532
+    },
+    "message": "Line too long (101 > 100)",
+    "name": "line-too-long",
+    "noqa_row": 532,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/line-too-long",
+    "relative": "src/trader_domain/quality_publication.py"
+  },
+  {
+    "cell": null,
+    "code": "E501",
+    "end_location": {
+      "column": 105,
+      "row": 566
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader_domain\\quality_publication.py",
+    "fix": null,
+    "location": {
+      "column": 101,
+      "row": 566
+    },
+    "message": "Line too long (104 > 100)",
+    "name": "line-too-long",
+    "noqa_row": 566,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/line-too-long",
+    "relative": "src/trader_domain/quality_publication.py"
+  },
+  {
+    "cell": null,
+    "code": "ANN202",
+    "end_location": {
+      "column": 32,
+      "row": 391
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\marketdata\\publisher.py",
+    "fix": null,
+    "location": {
+      "column": 9,
+      "row": 391
+    },
+    "message": "Missing return type annotation for private function `_produce_native_quality`",
+    "name": "missing-return-type-private-function",
+    "noqa_row": 391,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/missing-return-type-private-function",
+    "relative": "src/trader/marketdata/publisher.py"
+  },
+  {
+    "cell": null,
+    "code": "ANN001",
+    "end_location": {
+      "column": 45,
+      "row": 391
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\marketdata\\publisher.py",
+    "fix": null,
+    "location": {
+      "column": 39,
+      "row": 391
+    },
+    "message": "Missing type annotation for function argument `bridge`",
+    "name": "missing-type-function-argument",
+    "noqa_row": 391,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/missing-type-function-argument",
+    "relative": "src/trader/marketdata/publisher.py"
+  },
+  {
+    "cell": null,
+    "code": "PLC0415",
+    "end_location": {
+      "column": 80,
+      "row": 392
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\marketdata\\publisher.py",
+    "fix": null,
+    "location": {
+      "column": 9,
+      "row": 392
+    },
+    "message": "`import` should be at the top-level of a file",
+    "name": "import-outside-top-level",
+    "noqa_row": 392,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/import-outside-top-level",
+    "relative": "src/trader/marketdata/publisher.py"
+  },
+  {
+    "cell": null,
+    "code": "I001",
+    "end_location": {
+      "column": 79,
+      "row": 393
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\marketdata\\publisher.py",
+    "fix": {
+      "applicability": "safe",
+      "edits": [
+        {
+          "content": "        from trader.admin.ctl.market_source import _NQ_RUN, BinanceMarketSource\n        from trader_domain.quality_publication import NativeQualityUnavailable\n",
+          "end_location": {
+            "column": 1,
+            "row": 394
+          },
+          "location": {
+            "column": 1,
+            "row": 392
+          }
+        }
+      ],
+      "message": "Organize imports"
+    },
+    "location": {
+      "column": 9,
+      "row": 392
+    },
+    "message": "Import block is un-sorted or un-formatted",
+    "name": "unsorted-imports",
+    "noqa_row": 392,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/unsorted-imports",
+    "relative": "src/trader/marketdata/publisher.py"
+  },
+  {
+    "cell": null,
+    "code": "PLC0415",
+    "end_location": {
+      "column": 79,
+      "row": 393
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\marketdata\\publisher.py",
+    "fix": null,
+    "location": {
+      "column": 9,
+      "row": 393
+    },
+    "message": "`import` should be at the top-level of a file",
+    "name": "import-outside-top-level",
+    "noqa_row": 393,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/import-outside-top-level",
+    "relative": "src/trader/marketdata/publisher.py"
+  },
+  {
+    "cell": null,
+    "code": "I001",
+    "end_location": {
+      "column": 38,
+      "row": 717
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\marketdata\\publisher.py",
+    "fix": {
+      "applicability": "safe",
+      "edits": [
+        {
+          "content": "        from collections import deque  # noqa: PLC0415\n\n        from trader_domain.market_quality import (  # noqa: PLC0415\n            ActivityRate,\n            LatencyTracker,\n            SampleWindow,\n        )\n        from trader_domain.quality_publication import _NativeQualityRaw  # noqa: PLC0415\n",
+          "end_location": {
+            "column": 1,
+            "row": 718
+          },
+          "location": {
+            "column": 1,
+            "row": 713
+          }
+        }
+      ],
+      "message": "Organize imports"
+    },
+    "location": {
+      "column": 9,
+      "row": 713
+    },
+    "message": "Import block is un-sorted or un-formatted",
+    "name": "unsorted-imports",
+    "noqa_row": 713,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/unsorted-imports",
+    "relative": "src/trader/marketdata/publisher.py"
+  },
+  {
+    "cell": null,
+    "code": "SLF001",
+    "end_location": {
+      "column": 29,
+      "row": 724
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\marketdata\\publisher.py",
+    "fix": null,
+    "location": {
+      "column": 9,
+      "row": 724
+    },
+    "message": "Private member accessed: `_window`",
+    "name": "private-member-access",
+    "noqa_row": 724,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/private-member-access",
+    "relative": "src/trader/marketdata/publisher.py"
+  },
+  {
+    "cell": null,
+    "code": "SLF001",
+    "end_location": {
+      "column": 29,
+      "row": 725
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\marketdata\\publisher.py",
+    "fix": null,
+    "location": {
+      "column": 9,
+      "row": 725
+    },
+    "message": "Private member accessed: `_window`",
+    "name": "private-member-access",
+    "noqa_row": 725,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/private-member-access",
+    "relative": "src/trader/marketdata/publisher.py"
+  },
+  {
+    "cell": null,
+    "code": "SLF001",
+    "end_location": {
+      "column": 38,
+      "row": 725
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\marketdata\\publisher.py",
+    "fix": null,
+    "location": {
+      "column": 9,
+      "row": 725
+    },
+    "message": "Private member accessed: `_samples`",
+    "name": "private-member-access",
+    "noqa_row": 725,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/private-member-access",
+    "relative": "src/trader/marketdata/publisher.py"
+  },
+  {
+    "cell": null,
+    "code": "SLF001",
+    "end_location": {
+      "column": 29,
+      "row": 726
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\marketdata\\publisher.py",
+    "fix": null,
+    "location": {
+      "column": 9,
+      "row": 726
+    },
+    "message": "Private member accessed: `_points`",
+    "name": "private-member-access",
+    "noqa_row": 726,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/private-member-access",
+    "relative": "src/trader/marketdata/publisher.py"
+  },
+  {
+    "cell": null,
+    "code": "SLF001",
+    "end_location": {
+      "column": 27,
+      "row": 728
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\marketdata\\publisher.py",
+    "fix": null,
+    "location": {
+      "column": 9,
+      "row": 728
+    },
+    "message": "Private member accessed: `_samples`",
+    "name": "private-member-access",
+    "noqa_row": 728,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/private-member-access",
+    "relative": "src/trader/marketdata/publisher.py"
+  },
+  {
+    "cell": null,
+    "code": "SLF001",
+    "end_location": {
+      "column": 24,
+      "row": 730
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\marketdata\\publisher.py",
+    "fix": null,
+    "location": {
+      "column": 9,
+      "row": 730
+    },
+    "message": "Private member accessed: `_hosts`",
+    "name": "private-member-access",
+    "noqa_row": 730,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/private-member-access",
+    "relative": "src/trader/marketdata/publisher.py"
+  },
+  {
+    "cell": null,
+    "code": "SLF001",
+    "end_location": {
+      "column": 29,
+      "row": 735
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\marketdata\\publisher.py",
+    "fix": null,
+    "location": {
+      "column": 13,
+      "row": 735
+    },
+    "message": "Private member accessed: `_tau_ns`",
+    "name": "private-member-access",
+    "noqa_row": 735,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/private-member-access",
+    "relative": "src/trader/marketdata/publisher.py"
+  },
+  {
+    "cell": null,
+    "code": "SLF001",
+    "end_location": {
+      "column": 47,
+      "row": 735
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\marketdata\\publisher.py",
+    "fix": null,
+    "location": {
+      "column": 31,
+      "row": 735
+    },
+    "message": "Private member accessed: `_weight`",
+    "name": "private-member-access",
+    "noqa_row": 735,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/private-member-access",
+    "relative": "src/trader/marketdata/publisher.py"
+  },
+  {
+    "cell": null,
+    "code": "SLF001",
+    "end_location": {
+      "column": 66,
+      "row": 735
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\marketdata\\publisher.py",
+    "fix": null,
+    "location": {
+      "column": 49,
+      "row": 735
+    },
+    "message": "Private member accessed: `_last_ns`",
+    "name": "private-member-access",
+    "noqa_row": 735,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/private-member-access",
+    "relative": "src/trader/marketdata/publisher.py"
+  },
+  {
+    "cell": null,
+    "code": "SLF001",
+    "end_location": {
+      "column": 35,
+      "row": 794
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\marketdata\\publisher.py",
+    "fix": null,
+    "location": {
+      "column": 13,
+      "row": 794
+    },
+    "message": "Private member accessed: `_show`",
+    "name": "private-member-access",
+    "noqa_row": 794,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/private-member-access",
+    "relative": "src/trader/marketdata/publisher.py"
+  },
+  {
+    "cell": null,
+    "code": "SLF001",
+    "end_location": {
+      "column": 43,
+      "row": 795
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\marketdata\\publisher.py",
+    "fix": null,
+    "location": {
+      "column": 17,
+      "row": 795
+    },
+    "message": "Private member accessed: `_show_all`",
+    "name": "private-member-access",
+    "noqa_row": 795,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/private-member-access",
+    "relative": "src/trader/marketdata/publisher.py"
+  },
+  {
+    "cell": null,
+    "code": "SLF001",
+    "end_location": {
+      "column": 43,
+      "row": 796
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\marketdata\\publisher.py",
+    "fix": null,
+    "location": {
+      "column": 17,
+      "row": 796
+    },
+    "message": "Private member accessed: `_work_for`",
+    "name": "private-member-access",
+    "noqa_row": 796,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/private-member-access",
+    "relative": "src/trader/marketdata/publisher.py"
+  },
+  {
+    "cell": null,
+    "code": "SLF001",
+    "end_location": {
+      "column": 39,
+      "row": 797
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\marketdata\\publisher.py",
+    "fix": null,
+    "location": {
+      "column": 15,
+      "row": 797
+    },
+    "message": "Private member accessed: `_inputs`",
+    "name": "private-member-access",
+    "noqa_row": 797,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/private-member-access",
+    "relative": "src/trader/marketdata/publisher.py"
+  },
+  {
+    "cell": null,
+    "code": "SLF001",
+    "end_location": {
+      "column": 45,
+      "row": 798
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\marketdata\\publisher.py",
+    "fix": null,
+    "location": {
+      "column": 18,
+      "row": 798
+    },
+    "message": "Private member accessed: `_top_facts`",
+    "name": "private-member-access",
+    "noqa_row": 798,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/private-member-access",
+    "relative": "src/trader/marketdata/publisher.py"
+  },
+  {
+    "cell": null,
+    "code": "SLF001",
+    "end_location": {
+      "column": 41,
+      "row": 799
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\marketdata\\publisher.py",
+    "fix": null,
+    "location": {
+      "column": 16,
+      "row": 799
+    },
+    "message": "Private member accessed: `_breadth`",
+    "name": "private-member-access",
+    "noqa_row": 799,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/private-member-access",
+    "relative": "src/trader/marketdata/publisher.py"
+  },
+  {
+    "cell": null,
+    "code": "I001",
+    "end_location": {
+      "column": 52,
+      "row": 807
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\marketdata\\publisher.py",
+    "fix": {
+      "applicability": "safe",
+      "edits": [
+        {
+          "content": "    from trader_domain.market_quality import _Track  # noqa: PLC0415\n    from trader_domain.quality_publication import (  # noqa: PLC0415\n        NativeQualityPassPublication,\n        NativeQualityTime,\n        _copy_native_history,\n        _NativeQualityHistory,\n        _NativeQualityRaw,\n        _NativeTrack,\n    )\n",
+          "end_location": {
+            "column": 1,
+            "row": 808
+          },
+          "location": {
+            "column": 1,
+            "row": 803
+          }
+        }
+      ],
+      "message": "Organize imports"
+    },
+    "location": {
+      "column": 5,
+      "row": 803
+    },
+    "message": "Import block is un-sorted or un-formatted",
+    "name": "unsorted-imports",
+    "noqa_row": 803,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/unsorted-imports",
+    "relative": "src/trader/marketdata/publisher.py"
+  },
+  {
+    "cell": null,
+    "code": "SLF001",
+    "end_location": {
+      "column": 24,
+      "row": 812
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\marketdata\\publisher.py",
+    "fix": null,
+    "location": {
+      "column": 5,
+      "row": 812
+    },
+    "message": "Private member accessed: `_epoch`",
+    "name": "private-member-access",
+    "noqa_row": 812,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/private-member-access",
+    "relative": "src/trader/marketdata/publisher.py"
+  },
+  {
+    "cell": null,
+    "code": "SLF001",
+    "end_location": {
+      "column": 45,
+      "row": 812
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\marketdata\\publisher.py",
+    "fix": null,
+    "location": {
+      "column": 26,
+      "row": 812
+    },
+    "message": "Private member accessed: `_since`",
+    "name": "private-member-access",
+    "noqa_row": 812,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/private-member-access",
+    "relative": "src/trader/marketdata/publisher.py"
+  },
+  {
+    "cell": null,
+    "code": "SLF001",
+    "end_location": {
+      "column": 17,
+      "row": 814
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\marketdata\\publisher.py",
+    "fix": null,
+    "location": {
+      "column": 5,
+      "row": 814
+    },
+    "message": "Private member accessed: `_policy`",
+    "name": "private-member-access",
+    "noqa_row": 814,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/private-member-access",
+    "relative": "src/trader/marketdata/publisher.py"
+  },
+  {
+    "cell": null,
+    "code": "SLF001",
+    "end_location": {
+      "column": 36,
+      "row": 814
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\marketdata\\publisher.py",
+    "fix": null,
+    "location": {
+      "column": 19,
+      "row": 814
+    },
+    "message": "Private member accessed: `_book_policy`",
+    "name": "private-member-access",
+    "noqa_row": 814,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/private-member-access",
+    "relative": "src/trader/marketdata/publisher.py"
+  },
+  {
+    "cell": null,
+    "code": "SLF001",
+    "end_location": {
+      "column": 16,
+      "row": 815
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\marketdata\\publisher.py",
+    "fix": null,
+    "location": {
+      "column": 5,
+      "row": 815
+    },
+    "message": "Private member accessed: `_store`",
+    "name": "private-member-access",
+    "noqa_row": 815,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/private-member-access",
+    "relative": "src/trader/marketdata/publisher.py"
+  },
+  {
+    "cell": null,
+    "code": "SLF001",
+    "end_location": {
+      "column": 32,
+      "row": 815
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\marketdata\\publisher.py",
+    "fix": null,
+    "location": {
+      "column": 19,
+      "row": 815
+    },
+    "message": "Private member accessed: `_tracker`",
+    "name": "private-member-access",
+    "noqa_row": 815,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/private-member-access",
+    "relative": "src/trader/marketdata/publisher.py"
+  },
+  {
+    "cell": null,
+    "code": "SLF001",
+    "end_location": {
+      "column": 46,
+      "row": 815
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\marketdata\\publisher.py",
+    "fix": null,
+    "location": {
+      "column": 35,
+      "row": 815
+    },
+    "message": "Private member accessed: `_books`",
+    "name": "private-member-access",
+    "noqa_row": 815,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/private-member-access",
+    "relative": "src/trader/marketdata/publisher.py"
+  },
+  {
+    "cell": null,
+    "code": "SLF001",
+    "end_location": {
+      "column": 17,
+      "row": 816
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\marketdata\\publisher.py",
+    "fix": null,
+    "location": {
+      "column": 5,
+      "row": 816
+    },
+    "message": "Private member accessed: `_proofs`",
+    "name": "private-member-access",
+    "noqa_row": 816,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/private-member-access",
+    "relative": "src/trader/marketdata/publisher.py"
+  },
+  {
+    "cell": null,
+    "code": "SLF001",
+    "end_location": {
+      "column": 20,
+      "row": 817
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\marketdata\\publisher.py",
+    "fix": null,
+    "location": {
+      "column": 5,
+      "row": 817
+    },
+    "message": "Private member accessed: `_ask_proof`",
+    "name": "private-member-access",
+    "noqa_row": 817,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/private-member-access",
+    "relative": "src/trader/marketdata/publisher.py"
+  },
+  {
+    "cell": null,
+    "code": "SLF001",
+    "end_location": {
+      "column": 15,
+      "row": 818
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\marketdata\\publisher.py",
+    "fix": null,
+    "location": {
+      "column": 5,
+      "row": 818
+    },
+    "message": "Private member accessed: `_seen`",
+    "name": "private-member-access",
+    "noqa_row": 818,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/private-member-access",
+    "relative": "src/trader/marketdata/publisher.py"
+  },
+  {
+    "cell": null,
+    "code": "SLF001",
+    "end_location": {
+      "column": 21,
+      "row": 819
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\marketdata\\publisher.py",
+    "fix": null,
+    "location": {
+      "column": 5,
+      "row": 819
+    },
+    "message": "Private member accessed: `_hysteresis`",
+    "name": "private-member-access",
+    "noqa_row": 819,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/private-member-access",
+    "relative": "src/trader/marketdata/publisher.py"
+  },
+  {
+    "cell": null,
+    "code": "SLF001",
+    "end_location": {
+      "column": 21,
+      "row": 820
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\marketdata\\publisher.py",
+    "fix": null,
+    "location": {
+      "column": 5,
+      "row": 820
+    },
+    "message": "Private member accessed: `_hysteresis`",
+    "name": "private-member-access",
+    "noqa_row": 820,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/private-member-access",
+    "relative": "src/trader/marketdata/publisher.py"
+  },
+  {
+    "cell": null,
+    "code": "SLF001",
+    "end_location": {
+      "column": 25,
+      "row": 822
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\marketdata\\publisher.py",
+    "fix": null,
+    "location": {
+      "column": 9,
+      "row": 822
+    },
+    "message": "Private member accessed: `_hysteresis`",
+    "name": "private-member-access",
+    "noqa_row": 822,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/private-member-access",
+    "relative": "src/trader/marketdata/publisher.py"
+  },
+  {
+    "cell": null,
+    "code": "SLF001",
+    "end_location": {
+      "column": 33,
+      "row": 822
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\marketdata\\publisher.py",
+    "fix": null,
+    "location": {
+      "column": 9,
+      "row": 822
+    },
+    "message": "Private member accessed: `_tracks`",
+    "name": "private-member-access",
+    "noqa_row": 822,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/private-member-access",
+    "relative": "src/trader/marketdata/publisher.py"
+  },
+  {
+    "cell": null,
+    "code": "SLF001",
+    "end_location": {
+      "column": 30,
+      "row": 835
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\marketdata\\publisher.py",
+    "fix": null,
+    "location": {
+      "column": 16,
+      "row": 835
+    },
+    "message": "Private member accessed: `_work_for`",
+    "name": "private-member-access",
+    "noqa_row": 835,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/private-member-access",
+    "relative": "src/trader/marketdata/publisher.py"
+  },
+  {
+    "cell": null,
+    "code": "SLF001",
+    "end_location": {
+      "column": 27,
+      "row": 839
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\marketdata\\publisher.py",
+    "fix": null,
+    "location": {
+      "column": 13,
+      "row": 839
+    },
+    "message": "Private member accessed: `_show_all`",
+    "name": "private-member-access",
+    "noqa_row": 839,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/private-member-access",
+    "relative": "src/trader/marketdata/publisher.py"
+  },
+  {
+    "cell": null,
+    "code": "SLF001",
+    "end_location": {
+      "column": 22,
+      "row": 847
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\marketdata\\publisher.py",
+    "fix": null,
+    "location": {
+      "column": 9,
+      "row": 847
+    },
+    "message": "Private member accessed: `_breadth`",
+    "name": "private-member-access",
+    "noqa_row": 847,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/private-member-access",
+    "relative": "src/trader/marketdata/publisher.py"
+  },
+  {
+    "cell": null,
+    "code": "SLF001",
+    "end_location": {
+      "column": 85,
+      "row": 849
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\marketdata\\publisher.py",
+    "fix": null,
+    "location": {
+      "column": 75,
+      "row": 849
+    },
+    "message": "Private member accessed: `_show`",
+    "name": "private-member-access",
+    "noqa_row": 849,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/private-member-access",
+    "relative": "src/trader/marketdata/publisher.py"
+  },
+  {
+    "cell": null,
+    "code": "E501",
+    "end_location": {
+      "column": 122,
+      "row": 849
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\marketdata\\publisher.py",
+    "fix": null,
+    "location": {
+      "column": 101,
+      "row": 849
+    },
+    "message": "Line too long (121 > 100)",
+    "name": "line-too-long",
+    "noqa_row": 849,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/line-too-long",
+    "relative": "src/trader/marketdata/publisher.py"
+  },
+  {
+    "cell": null,
+    "code": "SLF001",
+    "end_location": {
+      "column": 66,
+      "row": 862
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\marketdata\\publisher.py",
+    "fix": null,
+    "location": {
+      "column": 50,
+      "row": 862
+    },
+    "message": "Private member accessed: `_hysteresis`",
+    "name": "private-member-access",
+    "noqa_row": 862,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/private-member-access",
+    "relative": "src/trader/marketdata/publisher.py"
+  },
+  {
+    "cell": null,
+    "code": "SLF001",
+    "end_location": {
+      "column": 74,
+      "row": 862
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\marketdata\\publisher.py",
+    "fix": null,
+    "location": {
+      "column": 50,
+      "row": 862
+    },
+    "message": "Private member accessed: `_tracks`",
+    "name": "private-member-access",
+    "noqa_row": 862,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/private-member-access",
+    "relative": "src/trader/marketdata/publisher.py"
+  },
+  {
+    "cell": null,
+    "code": "SLF001",
+    "end_location": {
+      "column": 32,
+      "row": 863
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\marketdata\\publisher.py",
+    "fix": null,
+    "location": {
+      "column": 22,
+      "row": 863
+    },
+    "message": "Private member accessed: `_seen`",
+    "name": "private-member-access",
+    "noqa_row": 863,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/private-member-access",
+    "relative": "src/trader/marketdata/publisher.py"
+  },
+  {
+    "cell": null,
+    "code": "SLF001",
+    "end_location": {
+      "column": 52,
+      "row": 863
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\marketdata\\publisher.py",
+    "fix": null,
+    "location": {
+      "column": 36,
+      "row": 863
+    },
+    "message": "Private member accessed: `_hysteresis`",
+    "name": "private-member-access",
+    "noqa_row": 863,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/private-member-access",
+    "relative": "src/trader/marketdata/publisher.py"
+  },
+  {
+    "cell": null,
+    "code": "SLF001",
+    "end_location": {
+      "column": 28,
+      "row": 864
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\marketdata\\publisher.py",
+    "fix": null,
+    "location": {
+      "column": 9,
+      "row": 864
+    },
+    "message": "Private member accessed: `_epoch`",
+    "name": "private-member-access",
+    "noqa_row": 864,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/private-member-access",
+    "relative": "src/trader/marketdata/publisher.py"
+  },
+  {
+    "cell": null,
+    "code": "SLF001",
+    "end_location": {
+      "column": 49,
+      "row": 864
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\marketdata\\publisher.py",
+    "fix": null,
+    "location": {
+      "column": 30,
+      "row": 864
+    },
+    "message": "Private member accessed: `_since`",
+    "name": "private-member-access",
+    "noqa_row": 864,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/private-member-access",
+    "relative": "src/trader/marketdata/publisher.py"
+  },
+  {
+    "cell": null,
+    "code": "I001",
+    "end_location": {
+      "column": 81,
+      "row": 49
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\risk\\market_source.py",
+    "fix": {
+      "applicability": "safe",
+      "edits": [
+        {
+          "content": "from collections.abc import Mapping\nfrom dataclasses import dataclass, replace\nfrom types import MappingProxyType\nfrom typing import TYPE_CHECKING\n\nfrom trader_domain.candles import Timeframe\nfrom trader_domain.contract_family import ContractVenue\nfrom trader_domain.market_quality import BookPolicy, GlobalVerdict, QualityPolicy, SymbolVerdict\nfrom trader_domain.market_source import (\n    MarketControlKind,\n    MarketSeriesSource,\n    MarketSourceFrame,\n    MarketSourcePublishStatus,\n    OwnedBook,\n    OwnedConnection,\n    OwnedInstrument,\n    OwnedInvalidation,\n    OwnedListing,\n    OwnedRiskListing,\n    OwnedSchedule,\n    OwnedSeries,\n    _BookUpdate,\n    _ConnectionUpdate,\n    _copy_market_value,\n    _InstrumentUpdate,\n    _InvalidationUpdate,\n    _ListingUpdate,\n    _MarketDelta,\n    _MarketUpdate,\n    _NativeQualityUpdate,\n    _ProducerCompletion,\n    _QualityUpdate,\n    _RiskListingUpdate,\n    _ScheduleUpdate,\n    _SeriesBindingUpdate,\n    _SeriesUpdate,\n    _SourceFamily,\n    _SourceOperations,\n    _WatchUpdate,\n)\nfrom trader_domain.quality_publication import (\n    NativeQualityPassPublication,\n    QualityPassPublication,\n    _copy_native_history,\n    _NativeQualityHistory,\n    copy_native_quality_pass,\n)\nfrom trader_domain.venues import InstrumentKey, VenueId, require_binance_segment\n\n",
+          "end_location": {
+            "column": 1,
+            "row": 51
+          },
+          "location": {
+            "column": 1,
+            "row": 8
+          }
+        }
+      ],
+      "message": "Organize imports"
+    },
+    "location": {
+      "column": 1,
+      "row": 8
+    },
+    "message": "Import block is un-sorted or un-formatted",
+    "name": "unsorted-imports",
+    "noqa_row": 8,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/unsorted-imports",
+    "relative": "src/trader/risk/market_source.py"
+  },
+  {
+    "cell": null,
+    "code": "E501",
+    "end_location": {
+      "column": 172,
+      "row": 48
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\risk\\market_source.py",
+    "fix": null,
+    "location": {
+      "column": 101,
+      "row": 48
+    },
+    "message": "Line too long (171 > 100)",
+    "name": "line-too-long",
+    "noqa_row": 48,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/line-too-long",
+    "relative": "src/trader/risk/market_source.py"
+  },
+  {
+    "cell": null,
+    "code": "C901",
+    "end_location": {
+      "column": 17,
+      "row": 446
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\risk\\market_source.py",
+    "fix": null,
+    "location": {
+      "column": 9,
+      "row": 446
+    },
+    "message": "`_publish` is too complex (13 > 12)",
+    "name": "complex-structure",
+    "noqa_row": 446,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/complex-structure",
+    "relative": "src/trader/risk/market_source.py"
+  },
+  {
+    "cell": null,
+    "code": "PLR0912",
+    "end_location": {
+      "column": 17,
+      "row": 446
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\risk\\market_source.py",
+    "fix": null,
+    "location": {
+      "column": 9,
+      "row": 446
+    },
+    "message": "Too many branches (13 > 12)",
+    "name": "too-many-branches",
+    "noqa_row": 446,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/too-many-branches",
+    "relative": "src/trader/risk/market_source.py"
+  },
+  {
+    "cell": null,
+    "code": "E501",
+    "end_location": {
+      "column": 107,
+      "row": 473
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\risk\\market_source.py",
+    "fix": null,
+    "location": {
+      "column": 101,
+      "row": 473
+    },
+    "message": "Line too long (106 > 100)",
+    "name": "line-too-long",
+    "noqa_row": 473,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/line-too-long",
+    "relative": "src/trader/risk/market_source.py"
+  },
+  {
+    "cell": null,
+    "code": "PLC0415",
+    "end_location": {
+      "column": 89,
+      "row": 476
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\risk\\market_source.py",
+    "fix": null,
+    "location": {
+      "column": 13,
+      "row": 476
+    },
+    "message": "`import` should be at the top-level of a file",
+    "name": "import-outside-top-level",
+    "noqa_row": 476,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/import-outside-top-level",
+    "relative": "src/trader/risk/market_source.py"
+  },
+  {
+    "cell": null,
+    "code": "I001",
+    "end_location": {
+      "column": 89,
+      "row": 476
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\risk\\market_source.py",
+    "fix": {
+      "applicability": "safe",
+      "edits": [
+        {
+          "content": "            from trader.admin.ctl.market_source import _NQ_VALIDATE, BinanceMarketSource\n",
+          "end_location": {
+            "column": 1,
+            "row": 477
+          },
+          "location": {
+            "column": 1,
+            "row": 476
+          }
+        }
+      ],
+      "message": "Organize imports"
+    },
+    "location": {
+      "column": 13,
+      "row": 476
+    },
+    "message": "Import block is un-sorted or un-formatted",
+    "name": "unsorted-imports",
+    "noqa_row": 476,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/unsorted-imports",
+    "relative": "src/trader/risk/market_source.py"
+  },
+  {
+    "cell": null,
+    "code": "E501",
+    "end_location": {
+      "column": 108,
+      "row": 478
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\risk\\market_source.py",
+    "fix": null,
+    "location": {
+      "column": 101,
+      "row": 478
+    },
+    "message": "Line too long (107 > 100)",
+    "name": "line-too-long",
+    "noqa_row": 478,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/line-too-long",
+    "relative": "src/trader/risk/market_source.py"
+  },
+  {
+    "cell": null,
+    "code": "I001",
+    "end_location": {
+      "column": 74,
+      "row": 102
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\market_source.py",
+    "fix": {
+      "applicability": "safe",
+      "edits": [
+        {
+          "content": "from collections.abc import Callable, Mapping\nfrom dataclasses import dataclass\nfrom types import GetSetDescriptorType, MappingProxyType, MemberDescriptorType, MethodType\nfrom typing import TYPE_CHECKING, Final, Protocol, cast\n\nfrom pydantic import BaseModel\n\nfrom trader.adapters.binance.client import ReadClient\nfrom trader.adapters.binance.market_client import BinanceMarketClient\nfrom trader.admin.ctl.clock_service import BinanceClockBundle\nfrom trader.config import keys\nfrom trader.config.settings import Settings\nfrom trader.marketdata.book_sync import BookSynchroniser\nfrom trader.marketdata.candle_keeper import CandleKeeper\nfrom trader.marketdata.candle_store import CandleStore\nfrom trader.marketdata.publisher import VerdictPublisher\nfrom trader.marketdata.reconcile import Reconciler\nfrom trader.marketdata.refresh import SCHEDULE_STREAM, ScheduleKeeper, UniverseRefresher\nfrom trader.marketdata.session import MarketHub\nfrom trader.marketdata.state import MarketStateStore\nfrom trader.marketdata.supervisor import ConnectionSupervisor\nfrom trader.marketdata.universe import UniverseTracker\nfrom trader.risk.inputs import NativeStageA, NativeStageAUnavailable\nfrom trader.risk.market_source import _market_blocked\nfrom trader.risk.paper_config import (\n    PaperConfigurationOwner,\n    PaperConfigurationUnavailable,\n    _ConfigActive,\n)\nfrom trader.risk.stage_a import _decision_rows, _series\nfrom trader.risk.virtual_account import _OwnedVirtual\nfrom trader_domain.candles import TIMEFRAMES, Timeframe, parse_timeframe\nfrom trader_domain.clock import NS_PER_MS, NS_PER_S, ClockBracketRead, ClockOffsetState, SystemClock\nfrom trader_domain.clock_plan import (\n    ClockDependency,\n    ClockMismatch,\n    CompiledClockPlan,\n    check_clock_plan,\n    compile_clock_plan,\n)\nfrom trader_domain.coin_map import CoinListing, CoinMap, CoinMapPolicy, MatchState, build_coin_map\nfrom trader_domain.contract_family import ContractRecord, ContractVenue\nfrom trader_domain.market_models import DataSource\nfrom trader_domain.market_quality import BookPolicy, LinkPhase, QualityPolicy\nfrom trader_domain.market_source import (\n    MarketControlKind,\n    MarketQualityPass,\n    MarketSeriesSource,\n    MarketSourceFrame,\n    MarketSourcePublishStatus,\n    MarketSourceRead,\n    MarketSourceWriter,\n    OriginalTimeBasis,\n    OwnedBook,\n    OwnedConnection,\n    OwnedInstrument,\n    OwnedInvalidation,\n    OwnedListing,\n    OwnedRiskListing,\n    OwnedSchedule,\n    OwnedSeries,\n    OwnedSession,\n    _BookUpdate,\n    _ConnectionUpdate,\n    _copy_market_value,\n    _InstrumentUpdate,\n    _InvalidationUpdate,\n    _ListingUpdate,\n    _MarketDelta,\n    _MarketUpdate,\n    _NativeQualityUpdate,\n    _ProducerInvocation,\n    _QualityUpdate,\n    _RiskListingUpdate,\n    _ScheduleUpdate,\n    _SeriesBindingUpdate,\n    _SeriesUpdate,\n    _SourceFamily,\n    _SourceOperations,\n    _WatchUpdate,\n)\nfrom trader_domain.order_book import BookState\nfrom trader_domain.paper_config import PaperRiskSelection, _same_risk_native\nfrom trader_domain.quality_publication import (\n    NativeQualityTime,\n    NativeQualityUnavailable,\n    _copy_native_history,\n    copy_native_quality_pass,\n    copy_quality_pass,\n)\nfrom trader_domain.risk_evaluate import derive_inputs\nfrom trader_domain.risk_inputs import (\n    CoinMappingFacts,\n    CoinMatch,\n    InstrumentRiskListing,\n    SeriesCompleteness,\n)\nfrom trader_domain.risk_intent import RiskBook, TradeIntent\nfrom trader_domain.risk_limits import RiskMethod\nfrom trader_domain.risk_stats import BarClock, CoinSeries\nfrom trader_domain.venues import BINANCE_SEGMENTS, InstrumentKey, VenueId\n\n",
+          "end_location": {
+            "column": 1,
+            "row": 104
+          },
+          "location": {
+            "column": 1,
+            "row": 8
+          }
+        }
+      ],
+      "message": "Organize imports"
+    },
+    "location": {
+      "column": 1,
+      "row": 8
+    },
+    "message": "Import block is un-sorted or un-formatted",
+    "name": "unsorted-imports",
+    "noqa_row": 8,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/unsorted-imports",
+    "relative": "src/trader/admin/ctl/market_source.py"
+  },
+  {
+    "cell": null,
+    "code": "E501",
+    "end_location": {
+      "column": 159,
+      "row": 91
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\market_source.py",
+    "fix": null,
+    "location": {
+      "column": 101,
+      "row": 91
+    },
+    "message": "Line too long (158 > 100)",
+    "name": "line-too-long",
+    "noqa_row": 91,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/line-too-long",
+    "relative": "src/trader/admin/ctl/market_source.py"
+  },
+  {
+    "cell": null,
+    "code": "E501",
+    "end_location": {
+      "column": 116,
+      "row": 185
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\market_source.py",
+    "fix": null,
+    "location": {
+      "column": 101,
+      "row": 185
+    },
+    "message": "Line too long (115 > 100)",
+    "name": "line-too-long",
+    "noqa_row": 185,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/line-too-long",
+    "relative": "src/trader/admin/ctl/market_source.py"
+  },
+  {
+    "cell": null,
+    "code": "E501",
+    "end_location": {
+      "column": 196,
+      "row": 762
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\market_source.py",
+    "fix": null,
+    "location": {
+      "column": 101,
+      "row": 762
+    },
+    "message": "Line too long (195 > 100)",
+    "name": "line-too-long",
+    "noqa_row": 762,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/line-too-long",
+    "relative": "src/trader/admin/ctl/market_source.py"
+  },
+  {
+    "cell": null,
+    "code": "ANN201",
+    "end_location": {
+      "column": 31,
+      "row": 1026
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\market_source.py",
+    "fix": null,
+    "location": {
+      "column": 9,
+      "row": 1026
+    },
+    "message": "Missing return type annotation for public function `produce_native_quality`",
+    "name": "missing-return-type-undocumented-public-function",
+    "noqa_row": 1026,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/missing-return-type-undocumented-public-function",
+    "relative": "src/trader/admin/ctl/market_source.py"
+  },
+  {
+    "cell": null,
+    "code": "E501",
+    "end_location": {
+      "column": 102,
+      "row": 1036
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\market_source.py",
+    "fix": null,
+    "location": {
+      "column": 101,
+      "row": 1036
+    },
+    "message": "Line too long (101 > 100)",
+    "name": "line-too-long",
+    "noqa_row": 1036,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/line-too-long",
+    "relative": "src/trader/admin/ctl/market_source.py"
+  },
+  {
+    "cell": null,
+    "code": "ANN201",
+    "end_location": {
+      "column": 31,
+      "row": 1041
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\market_source.py",
+    "fix": null,
+    "location": {
+      "column": 9,
+      "row": 1041
+    },
+    "message": "Missing return type annotation for public function `capture_native_quality`",
+    "name": "missing-return-type-undocumented-public-function",
+    "noqa_row": 1041,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/missing-return-type-undocumented-public-function",
+    "relative": "src/trader/admin/ctl/market_source.py"
+  },
+  {
+    "cell": null,
+    "code": "SLF001",
+    "end_location": {
+      "column": 41,
+      "row": 1042
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\market_source.py",
+    "fix": null,
+    "location": {
+      "column": 16,
+      "row": 1042
+    },
+    "message": "Private member accessed: `_capture`",
+    "name": "private-member-access",
+    "noqa_row": 1042,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/private-member-access",
+    "relative": "src/trader/admin/ctl/market_source.py"
+  },
+  {
+    "cell": null,
+    "code": "ANN202",
+    "end_location": {
+      "column": 40,
+      "row": 1048
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\market_source.py",
+    "fix": null,
+    "location": {
+      "column": 9,
+      "row": 1048
+    },
+    "message": "Missing return type annotation for private function `_validate_native_quality_update`",
+    "name": "missing-return-type-private-function",
+    "noqa_row": 1048,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/missing-return-type-private-function",
+    "relative": "src/trader/admin/ctl/market_source.py"
+  },
+  {
+    "cell": null,
+    "code": "ANN001",
+    "end_location": {
+      "column": 57,
+      "row": 1048
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\market_source.py",
+    "fix": null,
+    "location": {
+      "column": 47,
+      "row": 1048
+    },
+    "message": "Missing type annotation for function argument `invocation`",
+    "name": "missing-type-function-argument",
+    "noqa_row": 1048,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/missing-type-function-argument",
+    "relative": "src/trader/admin/ctl/market_source.py"
+  },
+  {
+    "cell": null,
+    "code": "ANN001",
+    "end_location": {
+      "column": 65,
+      "row": 1048
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\market_source.py",
+    "fix": null,
+    "location": {
+      "column": 59,
+      "row": 1048
+    },
+    "message": "Missing type annotation for function argument `update`",
+    "name": "missing-type-function-argument",
+    "noqa_row": 1048,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/missing-type-function-argument",
+    "relative": "src/trader/admin/ctl/market_source.py"
+  },
+  {
+    "cell": null,
+    "code": "SLF001",
+    "end_location": {
+      "column": 70,
+      "row": 1057
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\market_source.py",
+    "fix": null,
+    "location": {
+      "column": 42,
+      "row": 1057
+    },
+    "message": "Private member accessed: `_source_operations`",
+    "name": "private-member-access",
+    "noqa_row": 1057,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/private-member-access",
+    "relative": "src/trader/admin/ctl/market_source.py"
+  },
+  {
+    "cell": null,
+    "code": "SLF001",
+    "end_location": {
+      "column": 47,
+      "row": 1058
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\market_source.py",
+    "fix": null,
+    "location": {
+      "column": 17,
+      "row": 1058
+    },
+    "message": "Private member accessed: `_current`",
+    "name": "private-member-access",
+    "noqa_row": 1058,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/private-member-access",
+    "relative": "src/trader/admin/ctl/market_source.py"
+  },
+  {
+    "cell": null,
+    "code": "PLR2004",
+    "end_location": {
+      "column": 65,
+      "row": 1059
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\market_source.py",
+    "fix": null,
+    "location": {
+      "column": 64,
+      "row": 1059
+    },
+    "message": "Magic value used in comparison, consider replacing `2` with a constant variable",
+    "name": "magic-value-comparison",
+    "noqa_row": 1059,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/magic-value-comparison",
+    "relative": "src/trader/admin/ctl/market_source.py"
+  },
+  {
+    "cell": null,
+    "code": "ANN202",
+    "end_location": {
+      "column": 33,
+      "row": 1063
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\market_source.py",
+    "fix": null,
+    "location": {
+      "column": 9,
+      "row": 1063
+    },
+    "message": "Missing return type annotation for private function `_complete_native_quality`",
+    "name": "missing-return-type-private-function",
+    "noqa_row": 1063,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/missing-return-type-private-function",
+    "relative": "src/trader/admin/ctl/market_source.py"
+  },
+  {
+    "cell": null,
+    "code": "ANN001",
+    "end_location": {
+      "column": 50,
+      "row": 1063
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\market_source.py",
+    "fix": null,
+    "location": {
+      "column": 40,
+      "row": 1063
+    },
+    "message": "Missing type annotation for function argument `invocation`",
+    "name": "missing-type-function-argument",
+    "noqa_row": 1063,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/missing-type-function-argument",
+    "relative": "src/trader/admin/ctl/market_source.py"
+  },
+  {
+    "cell": null,
+    "code": "SLF001",
+    "end_location": {
+      "column": 52,
+      "row": 1064
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\market_source.py",
+    "fix": null,
+    "location": {
+      "column": 21,
+      "row": 1064
+    },
+    "message": "Private member accessed: `_publisher`",
+    "name": "private-member-access",
+    "noqa_row": 1064,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/private-member-access",
+    "relative": "src/trader/admin/ctl/market_source.py"
+  },
+  {
+    "cell": null,
+    "code": "PLR2004",
+    "end_location": {
+      "column": 63,
+      "row": 1066
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\market_source.py",
+    "fix": null,
+    "location": {
+      "column": 62,
+      "row": 1066
+    },
+    "message": "Magic value used in comparison, consider replacing `2` with a constant variable",
+    "name": "magic-value-comparison",
+    "noqa_row": 1066,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/magic-value-comparison",
+    "relative": "src/trader/admin/ctl/market_source.py"
+  },
+  {
+    "cell": null,
+    "code": "SLF001",
+    "end_location": {
+      "column": 40,
+      "row": 1071
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\market_source.py",
+    "fix": null,
+    "location": {
+      "column": 12,
+      "row": 1071
+    },
+    "message": "Private member accessed: `_stage`",
+    "name": "private-member-access",
+    "noqa_row": 1071,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/private-member-access",
+    "relative": "src/trader/admin/ctl/market_source.py"
+  },
+  {
+    "cell": null,
+    "code": "ANN202",
+    "end_location": {
+      "column": 28,
+      "row": 1075
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\market_source.py",
+    "fix": null,
+    "location": {
+      "column": 9,
+      "row": 1075
+    },
+    "message": "Missing return type annotation for private function `_run_native_quality`",
+    "name": "missing-return-type-private-function",
+    "noqa_row": 1075,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/missing-return-type-private-function",
+    "relative": "src/trader/admin/ctl/market_source.py"
+  },
+  {
+    "cell": null,
+    "code": "ANN001",
+    "end_location": {
+      "column": 44,
+      "row": 1075
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\market_source.py",
+    "fix": null,
+    "location": {
+      "column": 35,
+      "row": 1075
+    },
+    "message": "Missing type annotation for function argument `publisher`",
+    "name": "missing-type-function-argument",
+    "noqa_row": 1075,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/missing-type-function-argument",
+    "relative": "src/trader/admin/ctl/market_source.py"
+  },
+  {
+    "cell": null,
+    "code": "PLC0415",
+    "end_location": {
+      "column": 73,
+      "row": 1076
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\market_source.py",
+    "fix": null,
+    "location": {
+      "column": 9,
+      "row": 1076
+    },
+    "message": "`import` should be at the top-level of a file",
+    "name": "import-outside-top-level",
+    "noqa_row": 1076,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/import-outside-top-level",
+    "relative": "src/trader/admin/ctl/market_source.py"
+  },
+  {
+    "cell": null,
+    "code": "SLF001",
+    "end_location": {
+      "column": 103,
+      "row": 1077
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\market_source.py",
+    "fix": null,
+    "location": {
+      "column": 72,
+      "row": 1077
+    },
+    "message": "Private member accessed: `_publisher`",
+    "name": "private-member-access",
+    "noqa_row": 1077,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/private-member-access",
+    "relative": "src/trader/admin/ctl/market_source.py"
+  },
+  {
+    "cell": null,
+    "code": "E501",
+    "end_location": {
+      "column": 104,
+      "row": 1077
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\market_source.py",
+    "fix": null,
+    "location": {
+      "column": 101,
+      "row": 1077
+    },
+    "message": "Line too long (103 > 100)",
+    "name": "line-too-long",
+    "noqa_row": 1077,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/line-too-long",
+    "relative": "src/trader/admin/ctl/market_source.py"
+  },
+  {
+    "cell": null,
+    "code": "SLF001",
+    "end_location": {
+      "column": 36,
+      "row": 1079
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\market_source.py",
+    "fix": null,
+    "location": {
+      "column": 17,
+      "row": 1079
+    },
+    "message": "Private member accessed: `_clock`",
+    "name": "private-member-access",
+    "noqa_row": 1079,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/private-member-access",
+    "relative": "src/trader/admin/ctl/market_source.py"
+  },
+  {
+    "cell": null,
+    "code": "SLF001",
+    "end_location": {
+      "column": 50,
+      "row": 1081
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\market_source.py",
+    "fix": null,
+    "location": {
+      "column": 22,
+      "row": 1081
+    },
+    "message": "Private member accessed: `_source_operations`",
+    "name": "private-member-access",
+    "noqa_row": 1081,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/private-member-access",
+    "relative": "src/trader/admin/ctl/market_source.py"
+  },
+  {
+    "cell": null,
+    "code": "SLF001",
+    "end_location": {
+      "column": 57,
+      "row": 1081
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\market_source.py",
+    "fix": null,
+    "location": {
+      "column": 22,
+      "row": 1081
+    },
+    "message": "Private member accessed: `_begin`",
+    "name": "private-member-access",
+    "noqa_row": 1081,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/private-member-access",
+    "relative": "src/trader/admin/ctl/market_source.py"
+  },
+  {
+    "cell": null,
+    "code": "TRY301",
+    "end_location": {
+      "column": 74,
+      "row": 1089
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\market_source.py",
+    "fix": null,
+    "location": {
+      "column": 17,
+      "row": 1089
+    },
+    "message": "Abstract `raise` to an inner function",
+    "name": "raise-within-try",
+    "noqa_row": 1089,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/raise-within-try",
+    "relative": "src/trader/admin/ctl/market_source.py"
+  },
+  {
+    "cell": null,
+    "code": "TRY301",
+    "end_location": {
+      "column": 82,
+      "row": 1092
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\market_source.py",
+    "fix": null,
+    "location": {
+      "column": 17,
+      "row": 1092
+    },
+    "message": "Abstract `raise` to an inner function",
+    "name": "raise-within-try",
+    "noqa_row": 1092,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/raise-within-try",
+    "relative": "src/trader/admin/ctl/market_source.py"
+  },
+  {
+    "cell": null,
+    "code": "TRY301",
+    "end_location": {
+      "column": 87,
+      "row": 1096
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\market_source.py",
+    "fix": null,
+    "location": {
+      "column": 17,
+      "row": 1096
+    },
+    "message": "Abstract `raise` to an inner function",
+    "name": "raise-within-try",
+    "noqa_row": 1096,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/raise-within-try",
+    "relative": "src/trader/admin/ctl/market_source.py"
+  },
+  {
+    "cell": null,
+    "code": "SLF001",
+    "end_location": {
+      "column": 42,
+      "row": 1097
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\market_source.py",
+    "fix": null,
+    "location": {
+      "column": 17,
+      "row": 1097
+    },
+    "message": "Private member accessed: `_capture`",
+    "name": "private-member-access",
+    "noqa_row": 1097,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/private-member-access",
+    "relative": "src/trader/admin/ctl/market_source.py"
+  },
+  {
+    "cell": null,
+    "code": "SLF001",
+    "end_location": {
+      "column": 58,
+      "row": 1098
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\market_source.py",
+    "fix": null,
+    "location": {
+      "column": 28,
+      "row": 1098
+    },
+    "message": "Private member accessed: `_current`",
+    "name": "private-member-access",
+    "noqa_row": 1098,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/private-member-access",
+    "relative": "src/trader/admin/ctl/market_source.py"
+  },
+  {
+    "cell": null,
+    "code": "SLF001",
+    "end_location": {
+      "column": 56,
+      "row": 1100
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\market_source.py",
+    "fix": null,
+    "location": {
+      "column": 37,
+      "row": 1100
+    },
+    "message": "Private member accessed: `_clock`",
+    "name": "private-member-access",
+    "noqa_row": 1100,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/private-member-access",
+    "relative": "src/trader/admin/ctl/market_source.py"
+  },
+  {
+    "cell": null,
+    "code": "TRY301",
+    "end_location": {
+      "column": 75,
+      "row": 1105
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\market_source.py",
+    "fix": null,
+    "location": {
+      "column": 17,
+      "row": 1105
+    },
+    "message": "Abstract `raise` to an inner function",
+    "name": "raise-within-try",
+    "noqa_row": 1105,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/raise-within-try",
+    "relative": "src/trader/admin/ctl/market_source.py"
+  },
+  {
+    "cell": null,
+    "code": "SLF001",
+    "end_location": {
+      "column": 48,
+      "row": 1111
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\market_source.py",
+    "fix": null,
+    "location": {
+      "column": 13,
+      "row": 1111
+    },
+    "message": "Private member accessed: `_native_quality_candidate`",
+    "name": "private-member-access",
+    "noqa_row": 1111,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/private-member-access",
+    "relative": "src/trader/admin/ctl/market_source.py"
+  },
+  {
+    "cell": null,
+    "code": "SLF001",
+    "end_location": {
+      "column": 53,
+      "row": 1112
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\market_source.py",
+    "fix": null,
+    "location": {
+      "column": 22,
+      "row": 1112
+    },
+    "message": "Private member accessed: `_complete`",
+    "name": "private-member-access",
+    "noqa_row": 1112,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/private-member-access",
+    "relative": "src/trader/admin/ctl/market_source.py"
+  },
+  {
+    "cell": null,
+    "code": "TRY300",
+    "end_location": {
+      "column": 86,
+      "row": 1113
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\market_source.py",
+    "fix": null,
+    "location": {
+      "column": 13,
+      "row": 1113
+    },
+    "message": "Consider moving this statement to an `else` block",
+    "name": "try-consider-else",
+    "noqa_row": 1113,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/try-consider-else",
+    "relative": "src/trader/admin/ctl/market_source.py"
+  },
+  {
+    "cell": null,
+    "code": "SLF001",
+    "end_location": {
+      "column": 41,
+      "row": 1115
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\market_source.py",
+    "fix": null,
+    "location": {
+      "column": 13,
+      "row": 1115
+    },
+    "message": "Private member accessed: `_abort`",
+    "name": "private-member-access",
+    "noqa_row": 1115,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/private-member-access",
+    "relative": "src/trader/admin/ctl/market_source.py"
+  },
+  {
+    "cell": null,
+    "code": "SLF001",
+    "end_location": {
+      "column": 51,
+      "row": 1118
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\market_source.py",
+    "fix": null,
+    "location": {
+      "column": 16,
+      "row": 1118
+    },
+    "message": "Private member accessed: `_native_quality_candidate`",
+    "name": "private-member-access",
+    "noqa_row": 1118,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/private-member-access",
+    "relative": "src/trader/admin/ctl/market_source.py"
+  },
+  {
+    "cell": null,
+    "code": "SLF001",
+    "end_location": {
+      "column": 52,
+      "row": 1119
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\market_source.py",
+    "fix": null,
+    "location": {
+      "column": 17,
+      "row": 1119
+    },
+    "message": "Private member accessed: `_native_quality_candidate`",
+    "name": "private-member-access",
+    "noqa_row": 1119,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/private-member-access",
+    "relative": "src/trader/admin/ctl/market_source.py"
+  },
+  {
+    "cell": null,
+    "code": "SLF001",
+    "end_location": {
+      "column": 39,
+      "row": 1120
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\market_source.py",
+    "fix": null,
+    "location": {
+      "column": 13,
+      "row": 1120
+    },
+    "message": "Private member accessed: `_end`",
+    "name": "private-member-access",
+    "noqa_row": 1120,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/private-member-access",
+    "relative": "src/trader/admin/ctl/market_source.py"
+  },
+  {
+    "cell": null,
+    "code": "PLR0912",
+    "end_location": {
+      "column": 36,
+      "row": 1122
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\market_source.py",
+    "fix": null,
+    "location": {
+      "column": 9,
+      "row": 1122
+    },
+    "message": "Too many branches (15 > 12)",
+    "name": "too-many-branches",
+    "noqa_row": 1122,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/too-many-branches",
+    "relative": "src/trader/admin/ctl/market_source.py"
+  },
+  {
+    "cell": null,
+    "code": "C901",
+    "end_location": {
+      "column": 36,
+      "row": 1122
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\market_source.py",
+    "fix": null,
+    "location": {
+      "column": 9,
+      "row": 1122
+    },
+    "message": "`_capture_native_quality_raw` is too complex (17 > 12)",
+    "name": "complex-structure",
+    "noqa_row": 1122,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/complex-structure",
+    "relative": "src/trader/admin/ctl/market_source.py"
+  },
+  {
+    "cell": null,
+    "code": "PLR0915",
+    "end_location": {
+      "column": 36,
+      "row": 1122
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\market_source.py",
+    "fix": null,
+    "location": {
+      "column": 9,
+      "row": 1122
+    },
+    "message": "Too many statements (84 > 50)",
+    "name": "too-many-statements",
+    "noqa_row": 1122,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/too-many-statements",
+    "relative": "src/trader/admin/ctl/market_source.py"
+  },
+  {
+    "cell": null,
+    "code": "ANN202",
+    "end_location": {
+      "column": 36,
+      "row": 1122
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\market_source.py",
+    "fix": null,
+    "location": {
+      "column": 9,
+      "row": 1122
+    },
+    "message": "Missing return type annotation for private function `_capture_native_quality_raw`",
+    "name": "missing-return-type-private-function",
+    "noqa_row": 1122,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/missing-return-type-private-function",
+    "relative": "src/trader/admin/ctl/market_source.py"
+  },
+  {
+    "cell": null,
+    "code": "I001",
+    "end_location": {
+      "column": 10,
+      "row": 1132
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\market_source.py",
+    "fix": {
+      "applicability": "safe",
+      "edits": [
+        {
+          "content": "        from collections import deque\n\n        from trader.marketdata.loopmon import LagMonitor, LoopLagMonitor\n        from trader.marketdata.publisher import UNIVERSE_MARK_LINK, UNIVERSE_TOP_LINK\n        from trader_domain.market_quality import (\n            MAX_LAG_SAMPLES,\n            MAX_REST_HOSTS,\n            REST_RTT_SAMPLES,\n            ActivityRate,\n            BookFacts,\n            ConnectionFacts,\n            LatencyTracker,\n            RestRttWindow,\n            SampleWindow,\n        )\n        from trader_domain.quality_publication import (\n            _input,\n            _NativeQualityRaw,\n            _NativeSymbolRaw,\n            _NativeWindow,\n            _snapshot,\n        )\n",
+          "end_location": {
+            "column": 1,
+            "row": 1133
+          },
+          "location": {
+            "column": 1,
+            "row": 1123
+          }
+        }
+      ],
+      "message": "Organize imports"
+    },
+    "location": {
+      "column": 9,
+      "row": 1123
+    },
+    "message": "Import block is un-sorted or un-formatted",
+    "name": "unsorted-imports",
+    "noqa_row": 1123,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/unsorted-imports",
+    "relative": "src/trader/admin/ctl/market_source.py"
+  },
+  {
+    "cell": null,
+    "code": "PLC0415",
+    "end_location": {
+      "column": 38,
+      "row": 1123
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\market_source.py",
+    "fix": null,
+    "location": {
+      "column": 9,
+      "row": 1123
+    },
+    "message": "`import` should be at the top-level of a file",
+    "name": "import-outside-top-level",
+    "noqa_row": 1123,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/import-outside-top-level",
+    "relative": "src/trader/admin/ctl/market_source.py"
+  },
+  {
+    "cell": null,
+    "code": "PLC0415",
+    "end_location": {
+      "column": 73,
+      "row": 1124
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\market_source.py",
+    "fix": null,
+    "location": {
+      "column": 9,
+      "row": 1124
+    },
+    "message": "`import` should be at the top-level of a file",
+    "name": "import-outside-top-level",
+    "noqa_row": 1124,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/import-outside-top-level",
+    "relative": "src/trader/admin/ctl/market_source.py"
+  },
+  {
+    "cell": null,
+    "code": "PLC0415",
+    "end_location": {
+      "column": 86,
+      "row": 1125
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\market_source.py",
+    "fix": null,
+    "location": {
+      "column": 9,
+      "row": 1125
+    },
+    "message": "`import` should be at the top-level of a file",
+    "name": "import-outside-top-level",
+    "noqa_row": 1125,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/import-outside-top-level",
+    "relative": "src/trader/admin/ctl/market_source.py"
+  },
+  {
+    "cell": null,
+    "code": "PLC0415",
+    "end_location": {
+      "column": 10,
+      "row": 1129
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\market_source.py",
+    "fix": null,
+    "location": {
+      "column": 9,
+      "row": 1126
+    },
+    "message": "`import` should be at the top-level of a file",
+    "name": "import-outside-top-level",
+    "noqa_row": 1126,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/import-outside-top-level",
+    "relative": "src/trader/admin/ctl/market_source.py"
+  },
+  {
+    "cell": null,
+    "code": "PLC0415",
+    "end_location": {
+      "column": 10,
+      "row": 1132
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\market_source.py",
+    "fix": null,
+    "location": {
+      "column": 9,
+      "row": 1130
+    },
+    "message": "`import` should be at the top-level of a file",
+    "name": "import-outside-top-level",
+    "noqa_row": 1130,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/import-outside-top-level",
+    "relative": "src/trader/admin/ctl/market_source.py"
+  },
+  {
+    "cell": null,
+    "code": "F401",
+    "end_location": {
+      "column": 82,
+      "row": 1131
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\market_source.py",
+    "fix": {
+      "applicability": "safe",
+      "edits": [
+        {
+          "content": "from trader_domain.quality_publication import (\n            _NativeQualityRaw, _NativeSymbolRaw, _NativeWindow, _snapshot,\n        )",
+          "end_location": {
+            "column": 10,
+            "row": 1132
+          },
+          "location": {
+            "column": 9,
+            "row": 1130
+          }
+        }
+      ],
+      "message": "Remove unused import: `trader_domain.quality_publication._input`"
+    },
+    "location": {
+      "column": 76,
+      "row": 1131
+    },
+    "message": "`trader_domain.quality_publication._input` imported but unused",
+    "name": "unused-import",
+    "noqa_row": 1131,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/unused-import",
+    "relative": "src/trader/admin/ctl/market_source.py"
+  },
+  {
+    "cell": null,
+    "code": "SLF001",
+    "end_location": {
+      "column": 38,
+      "row": 1135
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\market_source.py",
+    "fix": null,
+    "location": {
+      "column": 28,
+      "row": 1135
+    },
+    "message": "Private member accessed: `_store`",
+    "name": "private-member-access",
+    "noqa_row": 1135,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/private-member-access",
+    "relative": "src/trader/admin/ctl/market_source.py"
+  },
+  {
+    "cell": null,
+    "code": "SLF001",
+    "end_location": {
+      "column": 46,
+      "row": 1136
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\market_source.py",
+    "fix": null,
+    "location": {
+      "column": 32,
+      "row": 1136
+    },
+    "message": "Private member accessed: `_publisher`",
+    "name": "private-member-access",
+    "noqa_row": 1136,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/private-member-access",
+    "relative": "src/trader/admin/ctl/market_source.py"
+  },
+  {
+    "cell": null,
+    "code": "SLF001",
+    "end_location": {
+      "column": 42,
+      "row": 1137
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\market_source.py",
+    "fix": null,
+    "location": {
+      "column": 30,
+      "row": 1137
+    },
+    "message": "Private member accessed: `_tracker`",
+    "name": "private-member-access",
+    "noqa_row": 1137,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/private-member-access",
+    "relative": "src/trader/admin/ctl/market_source.py"
+  },
+  {
+    "cell": null,
+    "code": "SLF001",
+    "end_location": {
+      "column": 36,
+      "row": 1138
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\market_source.py",
+    "fix": null,
+    "location": {
+      "column": 27,
+      "row": 1138
+    },
+    "message": "Private member accessed: `_sync`",
+    "name": "private-member-access",
+    "noqa_row": 1138,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/private-member-access",
+    "relative": "src/trader/admin/ctl/market_source.py"
+  },
+  {
+    "cell": null,
+    "code": "SLF001",
+    "end_location": {
+      "column": 48,
+      "row": 1139
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\market_source.py",
+    "fix": null,
+    "location": {
+      "column": 33,
+      "row": 1139
+    },
+    "message": "Private member accessed: `_reconciler`",
+    "name": "private-member-access",
+    "noqa_row": 1139,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/private-member-access",
+    "relative": "src/trader/admin/ctl/market_source.py"
+  },
+  {
+    "cell": null,
+    "code": "SLF001",
+    "end_location": {
+      "column": 37,
+      "row": 1145
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\market_source.py",
+    "fix": null,
+    "location": {
+      "column": 25,
+      "row": 1145
+    },
+    "message": "Private member accessed: `_tracker`",
+    "name": "private-member-access",
+    "noqa_row": 1145,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/private-member-access",
+    "relative": "src/trader/admin/ctl/market_source.py"
+  },
+  {
+    "cell": null,
+    "code": "SLF001",
+    "end_location": {
+      "column": 30,
+      "row": 1146
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\market_source.py",
+    "fix": null,
+    "location": {
+      "column": 18,
+      "row": 1146
+    },
+    "message": "Private member accessed: `_candles`",
+    "name": "private-member-access",
+    "noqa_row": 1146,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/private-member-access",
+    "relative": "src/trader/admin/ctl/market_source.py"
+  },
+  {
+    "cell": null,
+    "code": "SLF001",
+    "end_location": {
+      "column": 102,
+      "row": 1147
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\market_source.py",
+    "fix": null,
+    "location": {
+      "column": 85,
+      "row": 1147
+    },
+    "message": "Private member accessed: `_candle_store`",
+    "name": "private-member-access",
+    "noqa_row": 1147,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/private-member-access",
+    "relative": "src/trader/admin/ctl/market_source.py"
+  },
+  {
+    "cell": null,
+    "code": "E501",
+    "end_location": {
+      "column": 104,
+      "row": 1147
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\market_source.py",
+    "fix": null,
+    "location": {
+      "column": 101,
+      "row": 1147
+    },
+    "message": "Line too long (103 > 100)",
+    "name": "line-too-long",
+    "noqa_row": 1147,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/line-too-long",
+    "relative": "src/trader/admin/ctl/market_source.py"
+  },
+  {
+    "cell": null,
+    "code": "SLF001",
+    "end_location": {
+      "column": 37,
+      "row": 1159
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\market_source.py",
+    "fix": null,
+    "location": {
+      "column": 22,
+      "row": 1159
+    },
+    "message": "Private member accessed: `_reconciler`",
+    "name": "private-member-access",
+    "noqa_row": 1159,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/private-member-access",
+    "relative": "src/trader/admin/ctl/market_source.py"
+  },
+  {
+    "cell": null,
+    "code": "SLF001",
+    "end_location": {
+      "column": 31,
+      "row": 1160
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\market_source.py",
+    "fix": null,
+    "location": {
+      "column": 21,
+      "row": 1160
+    },
+    "message": "Private member accessed: `_store`",
+    "name": "private-member-access",
+    "noqa_row": 1160,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/private-member-access",
+    "relative": "src/trader/admin/ctl/market_source.py"
+  },
+  {
+    "cell": null,
+    "code": "SLF001",
+    "end_location": {
+      "column": 57,
+      "row": 1161
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\market_source.py",
+    "fix": null,
+    "location": {
+      "column": 47,
+      "row": 1161
+    },
+    "message": "Private member accessed: `_books`",
+    "name": "private-member-access",
+    "noqa_row": 1161,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/private-member-access",
+    "relative": "src/trader/admin/ctl/market_source.py"
+  },
+  {
+    "cell": null,
+    "code": "E501",
+    "end_location": {
+      "column": 111,
+      "row": 1161
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\market_source.py",
+    "fix": null,
+    "location": {
+      "column": 101,
+      "row": 1161
+    },
+    "message": "Line too long (110 > 100)",
+    "name": "line-too-long",
+    "noqa_row": 1161,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/line-too-long",
+    "relative": "src/trader/admin/ctl/market_source.py"
+  },
+  {
+    "cell": null,
+    "code": "SLF001",
+    "end_location": {
+      "column": 30,
+      "row": 1162
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\market_source.py",
+    "fix": null,
+    "location": {
+      "column": 21,
+      "row": 1162
+    },
+    "message": "Private member accessed: `_sync`",
+    "name": "private-member-access",
+    "noqa_row": 1162,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/private-member-access",
+    "relative": "src/trader/admin/ctl/market_source.py"
+  },
+  {
+    "cell": null,
+    "code": "SLF001",
+    "end_location": {
+      "column": 44,
+      "row": 1162
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\market_source.py",
+    "fix": null,
+    "location": {
+      "column": 21,
+      "row": 1162
+    },
+    "message": "Private member accessed: `_active_entry`",
+    "name": "private-member-access",
+    "noqa_row": 1162,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/private-member-access",
+    "relative": "src/trader/admin/ctl/market_source.py"
+  },
+  {
+    "cell": null,
+    "code": "E501",
+    "end_location": {
+      "column": 107,
+      "row": 1176
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\market_source.py",
+    "fix": null,
+    "location": {
+      "column": 101,
+      "row": 1176
+    },
+    "message": "Line too long (106 > 100)",
+    "name": "line-too-long",
+    "noqa_row": 1176,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/line-too-long",
+    "relative": "src/trader/admin/ctl/market_source.py"
+  },
+  {
+    "cell": null,
+    "code": "SLF001",
+    "end_location": {
+      "column": 54,
+      "row": 1186
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\market_source.py",
+    "fix": null,
+    "location": {
+      "column": 39,
+      "row": 1186
+    },
+    "message": "Private member accessed: `_supervisor`",
+    "name": "private-member-access",
+    "noqa_row": 1186,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/private-member-access",
+    "relative": "src/trader/admin/ctl/market_source.py"
+  },
+  {
+    "cell": null,
+    "code": "E501",
+    "end_location": {
+      "column": 160,
+      "row": 1194
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\market_source.py",
+    "fix": null,
+    "location": {
+      "column": 101,
+      "row": 1194
+    },
+    "message": "Line too long (159 > 100)",
+    "name": "line-too-long",
+    "noqa_row": 1194,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/line-too-long",
+    "relative": "src/trader/admin/ctl/market_source.py"
+  },
+  {
+    "cell": null,
+    "code": "E501",
+    "end_location": {
+      "column": 196,
+      "row": 1197
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\market_source.py",
+    "fix": null,
+    "location": {
+      "column": 101,
+      "row": 1197
+    },
+    "message": "Line too long (195 > 100)",
+    "name": "line-too-long",
+    "noqa_row": 1197,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/line-too-long",
+    "relative": "src/trader/admin/ctl/market_source.py"
+  },
+  {
+    "cell": null,
+    "code": "PLR2004",
+    "end_location": {
+      "column": 63,
+      "row": 1200
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\market_source.py",
+    "fix": null,
+    "location": {
+      "column": 60,
+      "row": 1200
+    },
+    "message": "Magic value used in comparison, consider replacing `512` with a constant variable",
+    "name": "magic-value-comparison",
+    "noqa_row": 1200,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/magic-value-comparison",
+    "relative": "src/trader/admin/ctl/market_source.py"
+  },
+  {
+    "cell": null,
+    "code": "SLF001",
+    "end_location": {
+      "column": 34,
+      "row": 1207
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\market_source.py",
+    "fix": null,
+    "location": {
+      "column": 26,
+      "row": 1207
+    },
+    "message": "Private member accessed: `_lag`",
+    "name": "private-member-access",
+    "noqa_row": 1207,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/private-member-access",
+    "relative": "src/trader/admin/ctl/market_source.py"
+  },
+  {
+    "cell": null,
+    "code": "SLF001",
+    "end_location": {
+      "column": 40,
+      "row": 1209
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\market_source.py",
+    "fix": null,
+    "location": {
+      "column": 27,
+      "row": 1209
+    },
+    "message": "Private member accessed: `_loop_lag`",
+    "name": "private-member-access",
+    "noqa_row": 1209,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/private-member-access",
+    "relative": "src/trader/admin/ctl/market_source.py"
+  },
+  {
+    "cell": null,
+    "code": "ANN202",
+    "end_location": {
+      "column": 26,
+      "row": 1210
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\market_source.py",
+    "fix": null,
+    "location": {
+      "column": 13,
+      "row": 1210
+    },
+    "message": "Missing return type annotation for private function `frozen_window`",
+    "name": "missing-return-type-private-function",
+    "noqa_row": 1210,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/missing-return-type-private-function",
+    "relative": "src/trader/admin/ctl/market_source.py"
+  },
+  {
+    "cell": null,
+    "code": "ANN001",
+    "end_location": {
+      "column": 32,
+      "row": 1210
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\market_source.py",
+    "fix": null,
+    "location": {
+      "column": 27,
+      "row": 1210
+    },
+    "message": "Missing type annotation for function argument `value`",
+    "name": "missing-type-function-argument",
+    "noqa_row": 1210,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/missing-type-function-argument",
+    "relative": "src/trader/admin/ctl/market_source.py"
+  },
+  {
+    "cell": null,
+    "code": "SLF001",
+    "end_location": {
+      "column": 40,
+      "row": 1220
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\market_source.py",
+    "fix": null,
+    "location": {
+      "column": 26,
+      "row": 1220
+    },
+    "message": "Private member accessed: `_publisher`",
+    "name": "private-member-access",
+    "noqa_row": 1220,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/private-member-access",
+    "relative": "src/trader/admin/ctl/market_source.py"
+  },
+  {
+    "cell": null,
+    "code": "SLF001",
+    "end_location": {
+      "column": 45,
+      "row": 1220
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\market_source.py",
+    "fix": null,
+    "location": {
+      "column": 26,
+      "row": 1220
+    },
+    "message": "Private member accessed: `_rtt`",
+    "name": "private-member-access",
+    "noqa_row": 1220,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/private-member-access",
+    "relative": "src/trader/admin/ctl/market_source.py"
+  },
+  {
+    "cell": null,
+    "code": "SLF001",
+    "end_location": {
+      "column": 66,
+      "row": 1228
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\market_source.py",
+    "fix": null,
+    "location": {
+      "column": 54,
+      "row": 1228
+    },
+    "message": "Private member accessed: `_tracker`",
+    "name": "private-member-access",
+    "noqa_row": 1228,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/private-member-access",
+    "relative": "src/trader/admin/ctl/market_source.py"
+  },
+  {
+    "cell": null,
+    "code": "SLF001",
+    "end_location": {
+      "column": 25,
+      "row": 1231
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\market_source.py",
+    "fix": null,
+    "location": {
+      "column": 13,
+      "row": 1231
+    },
+    "message": "Private member accessed: `_tracker`",
+    "name": "private-member-access",
+    "noqa_row": 1231,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/private-member-access",
+    "relative": "src/trader/admin/ctl/market_source.py"
+  },
+  {
+    "cell": null,
+    "code": "SLF001",
+    "end_location": {
+      "column": 71,
+      "row": 1234
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\market_source.py",
+    "fix": null,
+    "location": {
+      "column": 57,
+      "row": 1234
+    },
+    "message": "Private member accessed: `_streaming`",
+    "name": "private-member-access",
+    "noqa_row": 1234,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/private-member-access",
+    "relative": "src/trader/admin/ctl/market_source.py"
+  },
+  {
+    "cell": null,
+    "code": "SLF001",
+    "end_location": {
+      "column": 28,
+      "row": 1236
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\market_source.py",
+    "fix": null,
+    "location": {
+      "column": 19,
+      "row": 1236
+    },
+    "message": "Private member accessed: `_sync`",
+    "name": "private-member-access",
+    "noqa_row": 1236,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/private-member-access",
+    "relative": "src/trader/admin/ctl/market_source.py"
+  },
+  {
+    "cell": null,
+    "code": "I001",
+    "end_location": {
+      "column": 151,
+      "row": 1714
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\market_source.py",
+    "fix": {
+      "applicability": "safe",
+      "edits": [
+        {
+          "content": "from collections import deque as _NQDeque\nfrom math import isfinite as _nq_isfinite\n\nfrom trader.marketdata.book_sync import BookTarget as _NQTarget\nfrom trader.marketdata.book_sync import _Build as _NQBuild\nfrom trader.marketdata.book_sync import _Entry as _NQEntry\nfrom trader.marketdata.book_sync import _Generation as _NQGeneration\nfrom trader.marketdata.link import ConnectionWatch as _NQWatch\nfrom trader.marketdata.link import LinkPolicy as _NQLinkPolicy\nfrom trader.marketdata.loopmon import LagMonitor as _NQLag\nfrom trader.marketdata.loopmon import LoopLagMonitor as _NQLoop\nfrom trader.marketdata.resync import ResyncPolicy as _NQResync\nfrom trader.marketdata.session import _Books as _NQBooks\nfrom trader.marketdata.state import _Meta as _NQMeta\nfrom trader.marketdata.subscriptions import ConnectionKey as _NQKey\nfrom trader.marketdata.supervisor import _LinkRunner as _NQRunner\nfrom trader.marketdata.topcheck import TopCrossCheck as _NQTopCheck\nfrom trader_domain.market_quality import ActivityRate as _NQActivity\nfrom trader_domain.market_quality import LatencyTracker as _NQLatency\nfrom trader_domain.market_quality import RestRttWindow as _NQRtt\nfrom trader_domain.market_quality import SampleWindow as _NQWindow\nfrom trader_domain.order_book import LocalOrderBook as _NQBook\n\n",
+          "end_location": {
+            "column": 1,
+            "row": 1716
+          },
+          "location": {
+            "column": 1,
+            "row": 1702
+          }
+        }
+      ],
+      "message": "Organize imports"
+    },
+    "location": {
+      "column": 1,
+      "row": 1702
+    },
+    "message": "Import block is un-sorted or un-formatted",
+    "name": "unsorted-imports",
+    "noqa_row": 1702,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/unsorted-imports",
+    "relative": "src/trader/admin/ctl/market_source.py"
+  },
+  {
+    "cell": null,
+    "code": "E402",
+    "end_location": {
+      "column": 42,
+      "row": 1702
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\market_source.py",
+    "fix": {
+      "applicability": "unsafe",
+      "edits": [
+        {
+          "content": "from collections import deque as _NQDeque\n",
+          "end_location": {
+            "column": 1,
+            "row": 7
+          },
+          "location": {
+            "column": 1,
+            "row": 7
+          }
+        },
+        {
+          "content": "",
+          "end_location": {
+            "column": 1,
+            "row": 1703
+          },
+          "location": {
+            "column": 1,
+            "row": 1702
+          }
+        }
+      ],
+      "message": "Move module level imports to top of file"
+    },
+    "location": {
+      "column": 1,
+      "row": 1702
+    },
+    "message": "Module level import not at top of file",
+    "name": "module-import-not-at-top-of-file",
+    "noqa_row": 1702,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/module-import-not-at-top-of-file",
+    "relative": "src/trader/admin/ctl/market_source.py"
+  },
+  {
+    "cell": null,
+    "code": "N812",
+    "end_location": {
+      "column": 42,
+      "row": 1702
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\market_source.py",
+    "fix": null,
+    "location": {
+      "column": 25,
+      "row": 1702
+    },
+    "message": "Lowercase `deque` imported as non-lowercase `_NQDeque`",
+    "name": "lowercase-imported-as-non-lowercase",
+    "noqa_row": 1702,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/lowercase-imported-as-non-lowercase",
+    "relative": "src/trader/admin/ctl/market_source.py"
+  },
+  {
+    "cell": null,
+    "code": "E402",
+    "end_location": {
+      "column": 42,
+      "row": 1703
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\market_source.py",
+    "fix": {
+      "applicability": "unsafe",
+      "edits": [
+        {
+          "content": "from math import isfinite as _nq_isfinite\n",
+          "end_location": {
+            "column": 1,
+            "row": 7
+          },
+          "location": {
+            "column": 1,
+            "row": 7
+          }
+        },
+        {
+          "content": "",
+          "end_location": {
+            "column": 1,
+            "row": 1704
+          },
+          "location": {
+            "column": 1,
+            "row": 1703
+          }
+        }
+      ],
+      "message": "Move module level imports to top of file"
+    },
+    "location": {
+      "column": 1,
+      "row": 1703
+    },
+    "message": "Module level import not at top of file",
+    "name": "module-import-not-at-top-of-file",
+    "noqa_row": 1703,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/module-import-not-at-top-of-file",
+    "relative": "src/trader/admin/ctl/market_source.py"
+  },
+  {
+    "cell": null,
+    "code": "E402",
+    "end_location": {
+      "column": 53,
+      "row": 1704
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\market_source.py",
+    "fix": {
+      "applicability": "unsafe",
+      "edits": [
+        {
+          "content": "from trader.marketdata.state import _Meta as _NQMeta\n",
+          "end_location": {
+            "column": 1,
+            "row": 7
+          },
+          "location": {
+            "column": 1,
+            "row": 7
+          }
+        },
+        {
+          "content": "",
+          "end_location": {
+            "column": 1,
+            "row": 1705
+          },
+          "location": {
+            "column": 1,
+            "row": 1704
+          }
+        }
+      ],
+      "message": "Move module level imports to top of file"
+    },
+    "location": {
+      "column": 1,
+      "row": 1704
+    },
+    "message": "Module level import not at top of file",
+    "name": "module-import-not-at-top-of-file",
+    "noqa_row": 1704,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/module-import-not-at-top-of-file",
+    "relative": "src/trader/admin/ctl/market_source.py"
+  },
+  {
+    "cell": null,
+    "code": "E402",
+    "end_location": {
+      "column": 63,
+      "row": 1705
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\market_source.py",
+    "fix": {
+      "applicability": "unsafe",
+      "edits": [
+        {
+          "content": "from trader.marketdata.resync import ResyncPolicy as _NQResync\n",
+          "end_location": {
+            "column": 1,
+            "row": 7
+          },
+          "location": {
+            "column": 1,
+            "row": 7
+          }
+        },
+        {
+          "content": "",
+          "end_location": {
+            "column": 1,
+            "row": 1706
+          },
+          "location": {
+            "column": 1,
+            "row": 1705
+          }
+        }
+      ],
+      "message": "Move module level imports to top of file"
+    },
+    "location": {
+      "column": 1,
+      "row": 1705
+    },
+    "message": "Module level import not at top of file",
+    "name": "module-import-not-at-top-of-file",
+    "noqa_row": 1705,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/module-import-not-at-top-of-file",
+    "relative": "src/trader/admin/ctl/market_source.py"
+  },
+  {
+    "cell": null,
+    "code": "E402",
+    "end_location": {
+      "column": 66,
+      "row": 1706
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\market_source.py",
+    "fix": {
+      "applicability": "unsafe",
+      "edits": [
+        {
+          "content": "from trader.marketdata.supervisor import _LinkRunner as _NQRunner\n",
+          "end_location": {
+            "column": 1,
+            "row": 7
+          },
+          "location": {
+            "column": 1,
+            "row": 7
+          }
+        },
+        {
+          "content": "",
+          "end_location": {
+            "column": 1,
+            "row": 1707
+          },
+          "location": {
+            "column": 1,
+            "row": 1706
+          }
+        }
+      ],
+      "message": "Move module level imports to top of file"
+    },
+    "location": {
+      "column": 1,
+      "row": 1706
+    },
+    "message": "Module level import not at top of file",
+    "name": "module-import-not-at-top-of-file",
+    "noqa_row": 1706,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/module-import-not-at-top-of-file",
+    "relative": "src/trader/admin/ctl/market_source.py"
+  },
+  {
+    "cell": null,
+    "code": "E402",
+    "end_location": {
+      "column": 92,
+      "row": 1707
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\market_source.py",
+    "fix": {
+      "applicability": "unsafe",
+      "edits": [
+        {
+          "content": "from trader.marketdata.link import LinkPolicy as _NQLinkPolicy, ConnectionWatch as _NQWatch\n",
+          "end_location": {
+            "column": 1,
+            "row": 7
+          },
+          "location": {
+            "column": 1,
+            "row": 7
+          }
+        },
+        {
+          "content": "",
+          "end_location": {
+            "column": 1,
+            "row": 1708
+          },
+          "location": {
+            "column": 1,
+            "row": 1707
+          }
+        }
+      ],
+      "message": "Move module level imports to top of file"
+    },
+    "location": {
+      "column": 1,
+      "row": 1707
+    },
+    "message": "Module level import not at top of file",
+    "name": "module-import-not-at-top-of-file",
+    "noqa_row": 1707,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/module-import-not-at-top-of-file",
+    "relative": "src/trader/admin/ctl/market_source.py"
+  },
+  {
+    "cell": null,
+    "code": "E402",
+    "end_location": {
+      "column": 134,
+      "row": 1708
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\market_source.py",
+    "fix": {
+      "applicability": "unsafe",
+      "edits": [
+        {
+          "content": "from trader.marketdata.book_sync import _Entry as _NQEntry, _Build as _NQBuild, _Generation as _NQGeneration, BookTarget as _NQTarget\n",
+          "end_location": {
+            "column": 1,
+            "row": 7
+          },
+          "location": {
+            "column": 1,
+            "row": 7
+          }
+        },
+        {
+          "content": "",
+          "end_location": {
+            "column": 1,
+            "row": 1709
+          },
+          "location": {
+            "column": 1,
+            "row": 1708
+          }
+        }
+      ],
+      "message": "Move module level imports to top of file"
+    },
+    "location": {
+      "column": 1,
+      "row": 1708
+    },
+    "message": "Module level import not at top of file",
+    "name": "module-import-not-at-top-of-file",
+    "noqa_row": 1708,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/module-import-not-at-top-of-file",
+    "relative": "src/trader/admin/ctl/market_source.py"
+  },
+  {
+    "cell": null,
+    "code": "E501",
+    "end_location": {
+      "column": 134,
+      "row": 1708
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\market_source.py",
+    "fix": null,
+    "location": {
+      "column": 101,
+      "row": 1708
+    },
+    "message": "Line too long (133 > 100)",
+    "name": "line-too-long",
+    "noqa_row": 1708,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/line-too-long",
+    "relative": "src/trader/admin/ctl/market_source.py"
+  },
+  {
+    "cell": null,
+    "code": "E402",
+    "end_location": {
+      "column": 57,
+      "row": 1709
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\market_source.py",
+    "fix": {
+      "applicability": "unsafe",
+      "edits": [
+        {
+          "content": "from trader.marketdata.session import _Books as _NQBooks\n",
+          "end_location": {
+            "column": 1,
+            "row": 7
+          },
+          "location": {
+            "column": 1,
+            "row": 7
+          }
+        },
+        {
+          "content": "",
+          "end_location": {
+            "column": 1,
+            "row": 1710
+          },
+          "location": {
+            "column": 1,
+            "row": 1709
+          }
+        }
+      ],
+      "message": "Move module level imports to top of file"
+    },
+    "location": {
+      "column": 1,
+      "row": 1709
+    },
+    "message": "Module level import not at top of file",
+    "name": "module-import-not-at-top-of-file",
+    "noqa_row": 1709,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/module-import-not-at-top-of-file",
+    "relative": "src/trader/admin/ctl/market_source.py"
+  },
+  {
+    "cell": null,
+    "code": "E402",
+    "end_location": {
+      "column": 68,
+      "row": 1710
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\market_source.py",
+    "fix": {
+      "applicability": "unsafe",
+      "edits": [
+        {
+          "content": "from trader.marketdata.topcheck import TopCrossCheck as _NQTopCheck\n",
+          "end_location": {
+            "column": 1,
+            "row": 7
+          },
+          "location": {
+            "column": 1,
+            "row": 7
+          }
+        },
+        {
+          "content": "",
+          "end_location": {
+            "column": 1,
+            "row": 1711
+          },
+          "location": {
+            "column": 1,
+            "row": 1710
+          }
+        }
+      ],
+      "message": "Move module level imports to top of file"
+    },
+    "location": {
+      "column": 1,
+      "row": 1710
+    },
+    "message": "Module level import not at top of file",
+    "name": "module-import-not-at-top-of-file",
+    "noqa_row": 1710,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/module-import-not-at-top-of-file",
+    "relative": "src/trader/admin/ctl/market_source.py"
+  },
+  {
+    "cell": null,
+    "code": "E402",
+    "end_location": {
+      "column": 86,
+      "row": 1711
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\market_source.py",
+    "fix": {
+      "applicability": "unsafe",
+      "edits": [
+        {
+          "content": "from trader.marketdata.loopmon import LagMonitor as _NQLag, LoopLagMonitor as _NQLoop\n",
+          "end_location": {
+            "column": 1,
+            "row": 7
+          },
+          "location": {
+            "column": 1,
+            "row": 7
+          }
+        },
+        {
+          "content": "",
+          "end_location": {
+            "column": 1,
+            "row": 1712
+          },
+          "location": {
+            "column": 1,
+            "row": 1711
+          }
+        }
+      ],
+      "message": "Move module level imports to top of file"
+    },
+    "location": {
+      "column": 1,
+      "row": 1711
+    },
+    "message": "Module level import not at top of file",
+    "name": "module-import-not-at-top-of-file",
+    "noqa_row": 1711,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/module-import-not-at-top-of-file",
+    "relative": "src/trader/admin/ctl/market_source.py"
+  },
+  {
+    "cell": null,
+    "code": "E402",
+    "end_location": {
+      "column": 68,
+      "row": 1712
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\market_source.py",
+    "fix": {
+      "applicability": "unsafe",
+      "edits": [
+        {
+          "content": "from trader.marketdata.subscriptions import ConnectionKey as _NQKey\n",
+          "end_location": {
+            "column": 1,
+            "row": 7
+          },
+          "location": {
+            "column": 1,
+            "row": 7
+          }
+        },
+        {
+          "content": "",
+          "end_location": {
+            "column": 1,
+            "row": 1713
+          },
+          "location": {
+            "column": 1,
+            "row": 1712
+          }
+        }
+      ],
+      "message": "Move module level imports to top of file"
+    },
+    "location": {
+      "column": 1,
+      "row": 1712
+    },
+    "message": "Module level import not at top of file",
+    "name": "module-import-not-at-top-of-file",
+    "noqa_row": 1712,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/module-import-not-at-top-of-file",
+    "relative": "src/trader/admin/ctl/market_source.py"
+  },
+  {
+    "cell": null,
+    "code": "E402",
+    "end_location": {
+      "column": 63,
+      "row": 1713
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\market_source.py",
+    "fix": {
+      "applicability": "unsafe",
+      "edits": [
+        {
+          "content": "from trader_domain.order_book import LocalOrderBook as _NQBook\n",
+          "end_location": {
+            "column": 1,
+            "row": 7
+          },
+          "location": {
+            "column": 1,
+            "row": 7
+          }
+        },
+        {
+          "content": "",
+          "end_location": {
+            "column": 1,
+            "row": 1714
+          },
+          "location": {
+            "column": 1,
+            "row": 1713
+          }
+        }
+      ],
+      "message": "Move module level imports to top of file"
+    },
+    "location": {
+      "column": 1,
+      "row": 1713
+    },
+    "message": "Module level import not at top of file",
+    "name": "module-import-not-at-top-of-file",
+    "noqa_row": 1713,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/module-import-not-at-top-of-file",
+    "relative": "src/trader/admin/ctl/market_source.py"
+  },
+  {
+    "cell": null,
+    "code": "E402",
+    "end_location": {
+      "column": 151,
+      "row": 1714
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\market_source.py",
+    "fix": {
+      "applicability": "unsafe",
+      "edits": [
+        {
+          "content": "from trader_domain.market_quality import SampleWindow as _NQWindow, ActivityRate as _NQActivity, RestRttWindow as _NQRtt, LatencyTracker as _NQLatency\n",
+          "end_location": {
+            "column": 1,
+            "row": 7
+          },
+          "location": {
+            "column": 1,
+            "row": 7
+          }
+        },
+        {
+          "content": "",
+          "end_location": {
+            "column": 1,
+            "row": 1715
+          },
+          "location": {
+            "column": 1,
+            "row": 1714
+          }
+        }
+      ],
+      "message": "Move module level imports to top of file"
+    },
+    "location": {
+      "column": 1,
+      "row": 1714
+    },
+    "message": "Module level import not at top of file",
+    "name": "module-import-not-at-top-of-file",
+    "noqa_row": 1714,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/module-import-not-at-top-of-file",
+    "relative": "src/trader/admin/ctl/market_source.py"
+  },
+  {
+    "cell": null,
+    "code": "E501",
+    "end_location": {
+      "column": 151,
+      "row": 1714
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\market_source.py",
+    "fix": null,
+    "location": {
+      "column": 101,
+      "row": 1714
+    },
+    "message": "Line too long (150 > 100)",
+    "name": "line-too-long",
+    "noqa_row": 1714,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/line-too-long",
+    "relative": "src/trader/admin/ctl/market_source.py"
+  },
+  {
+    "cell": null,
+    "code": "E501",
+    "end_location": {
+      "column": 136,
+      "row": 1716
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\market_source.py",
+    "fix": null,
+    "location": {
+      "column": 101,
+      "row": 1716
+    },
+    "message": "Line too long (135 > 100)",
+    "name": "line-too-long",
+    "noqa_row": 1716,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/line-too-long",
+    "relative": "src/trader/admin/ctl/market_source.py"
+  },
+  {
+    "cell": null,
+    "code": "ANN202",
+    "end_location": {
+      "column": 15,
+      "row": 1726
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\market_source.py",
+    "fix": null,
+    "location": {
+      "column": 5,
+      "row": 1726
+    },
+    "message": "Missing return type annotation for private function `_nq_values`",
+    "name": "missing-return-type-private-function",
+    "noqa_row": 1726,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/missing-return-type-private-function",
+    "relative": "src/trader/admin/ctl/market_source.py"
+  },
+  {
+    "cell": null,
+    "code": "ANN001",
+    "end_location": {
+      "column": 21,
+      "row": 1726
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\market_source.py",
+    "fix": null,
+    "location": {
+      "column": 16,
+      "row": 1726
+    },
+    "message": "Missing type annotation for function argument `value`",
+    "name": "missing-type-function-argument",
+    "noqa_row": 1726,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/missing-type-function-argument",
+    "relative": "src/trader/admin/ctl/market_source.py"
+  },
+  {
+    "cell": null,
+    "code": "ANN001",
+    "end_location": {
+      "column": 27,
+      "row": 1726
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\market_source.py",
+    "fix": null,
+    "location": {
+      "column": 23,
+      "row": 1726
+    },
+    "message": "Missing type annotation for function argument `kind`",
+    "name": "missing-type-function-argument",
+    "noqa_row": 1726,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/missing-type-function-argument",
+    "relative": "src/trader/admin/ctl/market_source.py"
+  },
+  {
+    "cell": null,
+    "code": "ANN202",
+    "end_location": {
+      "column": 21,
+      "row": 1743
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\market_source.py",
+    "fix": null,
+    "location": {
+      "column": 5,
+      "row": 1743
+    },
+    "message": "Missing return type annotation for private function `_nq_plain_values`",
+    "name": "missing-return-type-private-function",
+    "noqa_row": 1743,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/missing-return-type-private-function",
+    "relative": "src/trader/admin/ctl/market_source.py"
+  },
+  {
+    "cell": null,
+    "code": "ANN001",
+    "end_location": {
+      "column": 27,
+      "row": 1743
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\market_source.py",
+    "fix": null,
+    "location": {
+      "column": 22,
+      "row": 1743
+    },
+    "message": "Missing type annotation for function argument `value`",
+    "name": "missing-type-function-argument",
+    "noqa_row": 1743,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/missing-type-function-argument",
+    "relative": "src/trader/admin/ctl/market_source.py"
+  },
+  {
+    "cell": null,
+    "code": "ANN202",
+    "end_location": {
+      "column": 13,
+      "row": 1747
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\market_source.py",
+    "fix": null,
+    "location": {
+      "column": 5,
+      "row": 1747
+    },
+    "message": "Missing return type annotation for private function `_nq_dict`",
+    "name": "missing-return-type-private-function",
+    "noqa_row": 1747,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/missing-return-type-private-function",
+    "relative": "src/trader/admin/ctl/market_source.py"
+  },
+  {
+    "cell": null,
+    "code": "ANN001",
+    "end_location": {
+      "column": 19,
+      "row": 1747
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\market_source.py",
+    "fix": null,
+    "location": {
+      "column": 14,
+      "row": 1747
+    },
+    "message": "Missing type annotation for function argument `value`",
+    "name": "missing-type-function-argument",
+    "noqa_row": 1747,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/missing-type-function-argument",
+    "relative": "src/trader/admin/ctl/market_source.py"
+  },
+  {
+    "cell": null,
+    "code": "ANN202",
+    "end_location": {
+      "column": 12,
+      "row": 1758
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\market_source.py",
+    "fix": null,
+    "location": {
+      "column": 5,
+      "row": 1758
+    },
+    "message": "Missing return type annotation for private function `_nq_int`",
+    "name": "missing-return-type-private-function",
+    "noqa_row": 1758,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/missing-return-type-private-function",
+    "relative": "src/trader/admin/ctl/market_source.py"
+  },
+  {
+    "cell": null,
+    "code": "ANN001",
+    "end_location": {
+      "column": 18,
+      "row": 1758
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\market_source.py",
+    "fix": null,
+    "location": {
+      "column": 13,
+      "row": 1758
+    },
+    "message": "Missing type annotation for function argument `value`",
+    "name": "missing-type-function-argument",
+    "noqa_row": 1758,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/missing-type-function-argument",
+    "relative": "src/trader/admin/ctl/market_source.py"
+  },
+  {
+    "cell": null,
+    "code": "FBT002",
+    "end_location": {
+      "column": 28,
+      "row": 1758
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\market_source.py",
+    "fix": null,
+    "location": {
+      "column": 20,
+      "row": 1758
+    },
+    "message": "Boolean default positional argument in function definition",
+    "name": "boolean-default-value-positional-argument",
+    "noqa_row": 1758,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/boolean-default-value-positional-argument",
+    "relative": "src/trader/admin/ctl/market_source.py"
+  },
+  {
+    "cell": null,
+    "code": "ANN001",
+    "end_location": {
+      "column": 28,
+      "row": 1758
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\market_source.py",
+    "fix": null,
+    "location": {
+      "column": 20,
+      "row": 1758
+    },
+    "message": "Missing type annotation for function argument `nullable`",
+    "name": "missing-type-function-argument",
+    "noqa_row": 1758,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/missing-type-function-argument",
+    "relative": "src/trader/admin/ctl/market_source.py"
+  },
+  {
+    "cell": null,
+    "code": "ANN202",
+    "end_location": {
+      "column": 13,
+      "row": 1766
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\market_source.py",
+    "fix": null,
+    "location": {
+      "column": 5,
+      "row": 1766
+    },
+    "message": "Missing return type annotation for private function `_nq_ints`",
+    "name": "missing-return-type-private-function",
+    "noqa_row": 1766,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/missing-return-type-private-function",
+    "relative": "src/trader/admin/ctl/market_source.py"
+  },
+  {
+    "cell": null,
+    "code": "ANN001",
+    "end_location": {
+      "column": 19,
+      "row": 1766
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\market_source.py",
+    "fix": null,
+    "location": {
+      "column": 14,
+      "row": 1766
+    },
+    "message": "Missing type annotation for function argument `value`",
+    "name": "missing-type-function-argument",
+    "noqa_row": 1766,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/missing-type-function-argument",
+    "relative": "src/trader/admin/ctl/market_source.py"
+  },
+  {
+    "cell": null,
+    "code": "ANN202",
+    "end_location": {
+      "column": 16,
+      "row": 1770
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\market_source.py",
+    "fix": null,
+    "location": {
+      "column": 5,
+      "row": 1770
+    },
+    "message": "Missing return type annotation for private function `_nq_samples`",
+    "name": "missing-return-type-private-function",
+    "noqa_row": 1770,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/missing-return-type-private-function",
+    "relative": "src/trader/admin/ctl/market_source.py"
+  },
+  {
+    "cell": null,
+    "code": "ANN001",
+    "end_location": {
+      "column": 22,
+      "row": 1770
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\market_source.py",
+    "fix": null,
+    "location": {
+      "column": 17,
+      "row": 1770
+    },
+    "message": "Missing type annotation for function argument `value`",
+    "name": "missing-type-function-argument",
+    "noqa_row": 1770,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/missing-type-function-argument",
+    "relative": "src/trader/admin/ctl/market_source.py"
+  },
+  {
+    "cell": null,
+    "code": "ANN001",
+    "end_location": {
+      "column": 31,
+      "row": 1770
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\market_source.py",
+    "fix": null,
+    "location": {
+      "column": 24,
+      "row": 1770
+    },
+    "message": "Missing type annotation for function argument `maximum`",
+    "name": "missing-type-function-argument",
+    "noqa_row": 1770,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/missing-type-function-argument",
+    "relative": "src/trader/admin/ctl/market_source.py"
+  },
+  {
+    "cell": null,
+    "code": "PLR2004",
+    "end_location": {
+      "column": 53,
+      "row": 1776
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\market_source.py",
+    "fix": null,
+    "location": {
+      "column": 52,
+      "row": 1776
+    },
+    "message": "Magic value used in comparison, consider replacing `2` with a constant variable",
+    "name": "magic-value-comparison",
+    "noqa_row": 1776,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/magic-value-comparison",
+    "relative": "src/trader/admin/ctl/market_source.py"
+  },
+  {
+    "cell": null,
+    "code": "SLF001",
+    "end_location": {
+      "column": 53,
+      "row": 1785
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\market_source.py",
+    "fix": null,
+    "location": {
+      "column": 13,
+      "row": 1785
+    },
+    "message": "Private member accessed: `_produce_native_quality`",
+    "name": "private-member-access",
+    "noqa_row": 1785,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/private-member-access",
+    "relative": "src/trader/admin/ctl/market_source.py"
+  },
+  {
+    "cell": null,
+    "code": "SLF001",
+    "end_location": {
+      "column": 50,
+      "row": 1786
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\market_source.py",
+    "fix": null,
+    "location": {
+      "column": 11,
+      "row": 1786
+    },
+    "message": "Private member accessed: `_run_native_quality`",
+    "name": "private-member-access",
+    "noqa_row": 1786,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/private-member-access",
+    "relative": "src/trader/admin/ctl/market_source.py"
+  },
+  {
+    "cell": null,
+    "code": "SLF001",
+    "end_location": {
+      "column": 62,
+      "row": 1787
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\market_source.py",
+    "fix": null,
+    "location": {
+      "column": 15,
+      "row": 1787
+    },
+    "message": "Private member accessed: `_capture_native_quality_raw`",
+    "name": "private-member-access",
+    "noqa_row": 1787,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/private-member-access",
+    "relative": "src/trader/admin/ctl/market_source.py"
+  },
+  {
+    "cell": null,
+    "code": "SLF001",
+    "end_location": {
+      "column": 67,
+      "row": 1788
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\market_source.py",
+    "fix": null,
+    "location": {
+      "column": 16,
+      "row": 1788
+    },
+    "message": "Private member accessed: `_validate_native_quality_update`",
+    "name": "private-member-access",
+    "noqa_row": 1788,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/private-member-access",
+    "relative": "src/trader/admin/ctl/market_source.py"
+  },
+  {
+    "cell": null,
+    "code": "E501",
+    "end_location": {
+      "column": 205,
+      "row": 1790
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\market_source.py",
+    "fix": null,
+    "location": {
+      "column": 101,
+      "row": 1790
+    },
+    "message": "Line too long (204 > 100)",
+    "name": "line-too-long",
+    "noqa_row": 1790,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/line-too-long",
+    "relative": "src/trader/admin/ctl/market_source.py"
+  },
+  {
+    "cell": null,
+    "code": "E501",
+    "end_location": {
+      "column": 125,
+      "row": 1791
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\market_source.py",
+    "fix": null,
+    "location": {
+      "column": 101,
+      "row": 1791
+    },
+    "message": "Line too long (124 > 100)",
+    "name": "line-too-long",
+    "noqa_row": 1791,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/line-too-long",
+    "relative": "src/trader/admin/ctl/market_source.py"
+  }
+]

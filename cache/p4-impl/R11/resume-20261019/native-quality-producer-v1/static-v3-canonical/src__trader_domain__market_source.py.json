@@ -1,0 +1,37 @@
+[
+  {
+    "cell": null,
+    "code": "I001",
+    "end_location": {
+      "column": 81,
+      "row": 59
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader_domain\\market_source.py",
+    "fix": {
+      "applicability": "safe",
+      "edits": [
+        {
+          "content": "from dataclasses import dataclass, field, fields, is_dataclass\nfrom decimal import Decimal\nfrom enum import Enum, StrEnum\nfrom math import isfinite\nfrom types import UnionType\nfrom typing import (\n    TYPE_CHECKING,\n    Annotated,\n    Final,\n    Literal,\n    Protocol,\n    TypeAliasType,\n    Union,\n    cast,\n    get_args,\n    get_origin,\n    get_type_hints,\n)\n\nfrom pydantic import BaseModel\n\nfrom trader_domain.candles import Candle, CandleGap, Timeframe\nfrom trader_domain.contract_family import ContractRecord, ContractVenue\nfrom trader_domain.market_models import (\n    BookTop,\n    DataSource,\n    Listing,\n    MarkPriceTick,\n    SessionState,\n    SymbolSnapshot,\n    TradingSchedule,\n)\nfrom trader_domain.market_quality import (\n    BookFacts,\n    BookPolicy,\n    ConnectionFacts,\n    GlobalVerdict,\n    QualityPolicy,\n    RestProof,\n    SeriesFacts,\n    SymbolVerdict,\n)\nfrom trader_domain.order_book import BookView\nfrom trader_domain.quality_publication import (\n    NativeQualityPassPublication,\n    QualityPassPublication,\n    _NativeQualityHistory,\n    copy_global_verdict,\n    copy_quality_pass,\n    copy_symbol_verdict,\n)\nfrom trader_domain.risk_inputs import InstrumentRiskListing, InstrumentRiskSpec\nfrom trader_domain.venues import InstrumentKey, VenueId, require_binance_segment\n\n",
+          "end_location": {
+            "column": 1,
+            "row": 61
+          },
+          "location": {
+            "column": 1,
+            "row": 8
+          }
+        }
+      ],
+      "message": "Organize imports"
+    },
+    "location": {
+      "column": 1,
+      "row": 8
+    },
+    "message": "Import block is un-sorted or un-formatted",
+    "name": "unsorted-imports",
+    "noqa_row": 8,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/unsorted-imports"
+  }
+]

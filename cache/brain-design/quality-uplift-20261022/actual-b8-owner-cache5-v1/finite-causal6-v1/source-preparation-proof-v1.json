@@ -1,0 +1,328 @@
+{
+  "status": "SIX_ISOLATED_MUTANTS_PREPARED_NOT_EXECUTED",
+  "cases": [
+    {
+      "id": "BC01",
+      "nodeid": "tests/unit/brain/test_prompt_binding.py::test_self_review_only_change_changes_fullpack_text_pair_frame_but_not_market_sha",
+      "source_relative": "mutants/BC01/source",
+      "pins_relative": "mutants/BC01/source-pins.json",
+      "pins_sha256": "7ca8453f26d1f9c4f76bc3d5334b6442dea2a932d1cd305782c1aa5e6b6455d3",
+      "changed_path": "src/trader/agent/brain/prompts.py",
+      "old_sha256": "ab4fbe1ec51614e28a13562e85b75222424081bb7ee47d5ff00b4f56211c17f2",
+      "new_sha256": "d7a45b24dcab768b310d4e9b87bd93f61548fc2e704ad6788ca6122d7cd0cbc7",
+      "original_node_AST_sha256": "4729e27f0aace384fe5288136c6b703b02845dce5769ff9a09947bf58b72f3bd",
+      "original_function_AST_sha256": "f1c418b0330caa4730c43019512394881684fd45678e854f6df71a84260d4eea",
+      "selected_test_AST_sha256": "782666b07eabb8cdbca012d15130f31fad1dd19f57428f9362847b9c2cd52bac",
+      "AST_path": [
+        [
+          "body",
+          20
+        ],
+        [
+          "body",
+          5
+        ],
+        [
+          "body",
+          12
+        ],
+        [
+          "value",
+          null
+        ],
+        [
+          "func",
+          null
+        ],
+        [
+          "value",
+          null
+        ],
+        [
+          "args",
+          0
+        ],
+        [
+          "values",
+          0
+        ],
+        [
+          "args",
+          0
+        ]
+      ],
+      "exact_one_edit_AST_proof": true,
+      "whole_module_inverse_AST_exact": true,
+      "inverse_bytes_exact": true,
+      "other29_raw_exact_including_all_tests_config_conftest": true,
+      "baseline_selected_actual_PASS": true,
+      "expected_first_oracle": "assert first.binding.core_text_pair_v1_sha256 != second.binding.core_text_pair_v1_sha256",
+      "first_oracle_rules": {
+        "source_location_fragment": "test_prompt_binding.py:154:",
+        "statement_fragment": "assert first.binding.core_text_pair_v1_sha256 != second.binding.core_text_pair_v1_sha256",
+        "class_fragment": "AssertionError"
+      },
+      "genuine_positive_prerequisite": "Original evidence_pack defaults to no SelfReview; the test seals a second genuine EvidencePack with SelfReview using the same as_of/symbols. Both original plan captures must return non-None, with equal market SHA and different full-pack SHA. Fresh unchanged baseline case must PASS before any causal execution.",
+      "guard_interactions_and_limits": "Merely model_copy(self_review=None) is NOT selected: retained self_review section membership can keep text/frame unequal and survive this oracle. No invalid-pack/constructor refusal is accepted as a functional kill. No later user-text/frame inequality credit if the first text-pair assertion already fails.",
+      "later_assertions_credit": false,
+      "kill_or_survival_observed": null
+    },
+    {
+      "id": "BC02",
+      "nodeid": "tests/unit/brain/test_output_check_owner.py::test_distinct_id_reentry_cannot_overlap_pending_but_next_ordinary_call_is_allowed[begin]",
+      "source_relative": "mutants/BC02/source",
+      "pins_relative": "mutants/BC02/source-pins.json",
+      "pins_sha256": "b9841dc89a4a374d2cc99f2782ac07bc79059d5564388012440231f325fb32d0",
+      "changed_path": "src/trader/agent/brain/check.py",
+      "old_sha256": "ea5df39e27ccf29165425973e630ebf0e76a987a9996c0d82069efe0395ba7bd",
+      "new_sha256": "570833c0c313e60d2b7913945e80fda55af67a2ef262fa09a7ad7a1f9fa797ce",
+      "original_node_AST_sha256": "d6832920bd093560555ff3c9ac0b2ce71981a098e2700be280d53858b7dd188e",
+      "original_function_AST_sha256": "e0ce17ec517261a402be3957daf2351e985455e79a7027529bc4f5eb0a0c3f22",
+      "selected_test_AST_sha256": "01fb9567b9fd218a49b9d88f3e520682b456e101995481ebaa9f842d07e2b5f2",
+      "AST_path": [
+        [
+          "body",
+          24
+        ],
+        [
+          "body",
+          3
+        ],
+        [
+          "body",
+          3
+        ],
+        [
+          "body",
+          0
+        ],
+        [
+          "body",
+          0
+        ],
+        [
+          "test",
+          null
+        ]
+      ],
+      "exact_one_edit_AST_proof": true,
+      "whole_module_inverse_AST_exact": true,
+      "inverse_bytes_exact": true,
+      "other29_raw_exact_including_all_tests_config_conftest": true,
+      "baseline_selected_actual_PASS": true,
+      "expected_first_oracle": "The nested refused(...) helper's pytest.raises(GroundingContractError) reports DID NOT RAISE when the distinct-ID call incorrectly runs to a real checked result.",
+      "first_oracle_rules": {
+        "class_fragment": "Failed: DID NOT RAISE",
+        "source_location_fragment": "test_output_check_owner.py:207: in refused",
+        "statement_fragment": "with pytest.raises(GroundingContractError) as caught:",
+        "required_message_fragment": "DID NOT RAISE <class 'trader_domain.brain_grounding.GroundingContractError'>"
+      },
+      "genuine_positive_prerequisite": "Two actual prepare_call_plan calls bind distinct original request IDs and genuine original B1/B2-valid Forecast responses. Original baseline proves the first outer call and the second later ordinary call both return Parsed; nested second call alone is refused before any of its port events.",
+      "guard_interactions_and_limits": "Same-ID reuse is still rejected by seen and would be an expected survivor, so the selected test uses a genuinely DIFFERENT ID. No credit for later second_link.sent/events assertions if pytest.raises fails first. No cross-thread or durable replay claim.",
+      "later_assertions_credit": false,
+      "kill_or_survival_observed": null
+    },
+    {
+      "id": "BC03",
+      "nodeid": "tests/unit/brain/test_output_check_owner.py::test_begin_time_is_subtracted_again_at_handoff_without_renewing_budget",
+      "source_relative": "mutants/BC03/source",
+      "pins_relative": "mutants/BC03/source-pins.json",
+      "pins_sha256": "9d5283b2f04e982908f839842a0e7ec9f19eaecc7b5804b17149c11e2f384caa",
+      "changed_path": "src/trader/agent/brain/check.py",
+      "old_sha256": "ea5df39e27ccf29165425973e630ebf0e76a987a9996c0d82069efe0395ba7bd",
+      "new_sha256": "0ddaf3269965630d58201917cabe4eaa5e5109d58aa6a57c221be3ed28c8f9de",
+      "original_node_AST_sha256": "44ea5981aaad882d08f610e06277d4a5d7f0cd2c711883eac3f0e8d0bfb8f701",
+      "original_function_AST_sha256": "36e6307d44ee48f681c574d5e8f63dc887be6656186b930f54c23c0843388ae6",
+      "selected_test_AST_sha256": "d2683656e9a1ad49cf67b1ff764bd261585cad55c45b46ebd2bf075037a2c852",
+      "AST_path": [
+        [
+          "body",
+          23
+        ],
+        [
+          "body",
+          4
+        ],
+        [
+          "body",
+          7
+        ],
+        [
+          "body",
+          8
+        ]
+      ],
+      "exact_one_edit_AST_proof": true,
+      "whole_module_inverse_AST_exact": true,
+      "inverse_bytes_exact": true,
+      "other29_raw_exact_including_all_tests_config_conftest": true,
+      "baseline_selected_actual_PASS": true,
+      "expected_first_oracle": "assert link.sent[0][1] == 5 * NS",
+      "first_oracle_rules": {
+        "source_location_fragment": "test_output_check_owner.py:337:",
+        "statement_fragment": "assert link.sent[0][1] == 5 * NS",
+        "class_fragment": "AssertionError"
+      },
+      "genuine_positive_prerequisite": "A canonical good result is checked before the timeout assertion (type(facts.checked_output) is Parsed). Fake remaining values 20s,7s,6s and supplied original example margin2s make correct handoff budget5s. Unchanged baseline must PASS.",
+      "guard_interactions_and_limits": "No C9 threshold/default/financial limit is altered. A timeout/early refusal before the Parsed prerequisite is not this causal result; report it separately. Supplied fake durations do not prove real Clock ownership.",
+      "later_assertions_credit": false,
+      "kill_or_survival_observed": null
+    },
+    {
+      "id": "BC04",
+      "nodeid": "tests/unit/brain/test_output_check_owner.py::test_deadline_exhaustion_never_invents_a_transport_result[after_exchange]",
+      "source_relative": "mutants/BC04/source",
+      "pins_relative": "mutants/BC04/source-pins.json",
+      "pins_sha256": "3f1c42be624dc16f2120c2e5007b937da367ed6b51f9cfba19ed71903976c2b9",
+      "changed_path": "src/trader/agent/brain/check.py",
+      "old_sha256": "ea5df39e27ccf29165425973e630ebf0e76a987a9996c0d82069efe0395ba7bd",
+      "new_sha256": "233676cd19613df6b869c72ca37206d570ef9ddd509a5c668d94e900d3a134f5",
+      "original_node_AST_sha256": "c5010372f479b7d3cbb60d2a431d0d66bc12ca7991179b7266b71672edb05212",
+      "original_function_AST_sha256": "36e6307d44ee48f681c574d5e8f63dc887be6656186b930f54c23c0843388ae6",
+      "selected_test_AST_sha256": "559e041295887b16fa1085df75dd8e8a8ada21b0eff2d340282f855744fb73c5",
+      "AST_path": [
+        [
+          "body",
+          23
+        ],
+        [
+          "body",
+          4
+        ],
+        [
+          "body",
+          7
+        ],
+        [
+          "body",
+          12
+        ],
+        [
+          "test",
+          null
+        ]
+      ],
+      "exact_one_edit_AST_proof": true,
+      "whole_module_inverse_AST_exact": true,
+      "inverse_bytes_exact": true,
+      "other29_raw_exact_including_all_tests_config_conftest": true,
+      "baseline_selected_actual_PASS": true,
+      "expected_first_oracle": "refused(...) helper pytest.raises(GroundingContractError) reports DID NOT RAISE after the zero-boundary condition is incorrectly accepted.",
+      "first_oracle_rules": {
+        "class_fragment": "Failed: DID NOT RAISE",
+        "source_location_fragment": "test_output_check_owner.py:207: in refused",
+        "statement_fragment": "with pytest.raises(GroundingContractError) as caught:",
+        "required_message_fragment": "DID NOT RAISE <class 'trader_domain.brain_grounding.GroundingContractError'>"
+      },
+      "genuine_positive_prerequisite": "The actual setup encodes a valid original result (started100/received101 <= request deadline200) and original prepared context. Fake remaining20s,20s,0 reaches a real handoff; unchanged baseline refuses only at localTIMEOUT and sends one original cancel/finish.",
+      "guard_interactions_and_limits": "Do not choose received_utc_ns201: independent canonical CHRONOLOGY guard would reject and be a survivor/preemption rather than a local-deadline kill. No later cancel counts/journal assertions credit once pytest.raises fails. This does not prove physical latency ownership.",
+      "later_assertions_credit": false,
+      "kill_or_survival_observed": null
+    },
+    {
+      "id": "BC05",
+      "nodeid": "tests/unit/brain/test_output_check_owner.py::test_ordinary_journal_or_cleanup_failure_never_releases_checked_call_facts[completed]",
+      "source_relative": "mutants/BC05/source",
+      "pins_relative": "mutants/BC05/source-pins.json",
+      "pins_sha256": "322cc9c98ce09a7451d3f693f4803cfed729b4eefa67e982d5c65371e5a27c4e",
+      "changed_path": "src/trader/agent/brain/check.py",
+      "old_sha256": "ea5df39e27ccf29165425973e630ebf0e76a987a9996c0d82069efe0395ba7bd",
+      "new_sha256": "1eb9d5b35200a29b6426dd9c7b5f1a4ecf1e867d95bfcae2cf466ccafcfcfd8b",
+      "original_node_AST_sha256": "1b1a98b3b003d8ff4f20d8a902dbbc0c54b1ee190446952d20a9d278ffe5baf4",
+      "original_function_AST_sha256": "36e6307d44ee48f681c574d5e8f63dc887be6656186b930f54c23c0843388ae6",
+      "selected_test_AST_sha256": "9f135499ffa5ba65ed778d99c9603f1903971630eb1feee77f84c5ed18701a0a",
+      "AST_path": [
+        [
+          "body",
+          23
+        ],
+        [
+          "body",
+          4
+        ],
+        [
+          "handlers",
+          0
+        ],
+        [
+          "body",
+          0
+        ]
+      ],
+      "exact_one_edit_AST_proof": true,
+      "whole_module_inverse_AST_exact": true,
+      "inverse_bytes_exact": true,
+      "other29_raw_exact_including_all_tests_config_conftest": true,
+      "baseline_selected_actual_PASS": true,
+      "expected_first_oracle": "refused(...) helper pytest.raises(GroundingContractError) reports DID NOT RAISE when already-validated answer escapes the failed completed sink.",
+      "first_oracle_rules": {
+        "class_fragment": "Failed: DID NOT RAISE",
+        "source_location_fragment": "test_output_check_owner.py:207: in refused",
+        "statement_fragment": "with pytest.raises(GroundingContractError) as caught:",
+        "required_message_fragment": "DID NOT RAISE <class 'trader_domain.brain_grounding.GroundingContractError'>"
+      },
+      "genuine_positive_prerequisite": "setup() makes a real valid B1 frame/canonical context; ordinary completed_error is injected ONLY after decode/check succeeds and successful finish. The separately selected original roundtrip test in NEW65 and this unchanged baseline must PASS.",
+      "guard_interactions_and_limits": "Choose completed, not begin or finish: begin has no answer and failed finish explicitly resets answer=None, so those are expected survivors for this one edit. No claim that all ordinary refusal fences were killed; no later events/counts credit after the first missing-refusal failure.",
+      "later_assertions_credit": false,
+      "kill_or_survival_observed": null
+    },
+    {
+      "id": "BC06",
+      "nodeid": "tests/unit/brain/test_output_check_owner.py::test_active_control_identity_survives_cleanup_and_no_checked_facts_are_released[exchange-SystemExit]",
+      "source_relative": "mutants/BC06/source",
+      "pins_relative": "mutants/BC06/source-pins.json",
+      "pins_sha256": "5eba436664737c06e66532ed27f0aecb45a7820dc3224b287a25df973f0815f1",
+      "changed_path": "src/trader/agent/brain/check.py",
+      "old_sha256": "ea5df39e27ccf29165425973e630ebf0e76a987a9996c0d82069efe0395ba7bd",
+      "new_sha256": "f21294fa98b2e2d3458b4600ff4ae3c70ff36c8610dd0f3289d3b6271d2e4272",
+      "original_node_AST_sha256": "e9fd549336688891a6a31d9b73c7169b44c72b519d2bd4f3d6e326c5a8969db3",
+      "original_function_AST_sha256": "f688aec912a10964320845f2975ae14949d9d1c032a0f06810986e00f8d50a18",
+      "selected_test_AST_sha256": "ed8ec8c72aa23214072a3d64481d986c7ab64664dc39a65e429bdc6fb4816809",
+      "AST_path": [
+        [
+          "body",
+          20
+        ],
+        [
+          "body",
+          2
+        ],
+        [
+          "body",
+          2
+        ],
+        [
+          "test",
+          null
+        ]
+      ],
+      "exact_one_edit_AST_proof": true,
+      "whole_module_inverse_AST_exact": true,
+      "inverse_bytes_exact": true,
+      "other29_raw_exact_including_all_tests_config_conftest": true,
+      "baseline_selected_actual_PASS": true,
+      "expected_first_oracle": "assert caught.value is original",
+      "first_oracle_rules": {
+        "source_location_fragment": "test_output_check_owner.py:485:",
+        "statement_fragment": "assert caught.value is original",
+        "class_fragment": "AssertionError"
+      },
+      "genuine_positive_prerequisite": "Actual good plan/frame setup reaches exchange. The original SystemExit(CANARY) is active; cancel raises a different SystemExit('secondary cancel') and finish raises KeyboardInterrupt. Unchanged baseline catches exactly the original object while both owned cleanup actions are attempted.",
+      "guard_interactions_and_limits": "No body control or no cleanup control would be equivalent/surviving for this edit and is not selected. Choosing the same class isolates identity rather than counting an unexpected exception type/runner termination as a kill. No later traceback/cleanup-count credit after identity failure.",
+      "later_assertions_credit": false,
+      "kill_or_survival_observed": null
+    }
+  ],
+  "baseline": "Original65 RED63PASS+2FAIL; each selected case actualPASS and two genuine roundtrips PASS. No65GREEN or fresh baseline claim.",
+  "baseline_proof_sha256": "cae2c842db1ebb88da2bfbd18f35e1d3c10e90dab3413c6c8adeee451f9d7d93",
+  "baseline_positive_roundtrip_actual_ids": [
+    "tests/unit/brain/test_output_check_owner.py::test_real_b1_and_b2_roundtrip_releases_only_after_truthful_terminal_sink[brain.forecast.v1]",
+    "tests/unit/brain/test_output_check_owner.py::test_real_b1_and_b2_roundtrip_releases_only_after_truthful_terminal_sink[brain.decision.v1]"
+  ],
+  "grant_sha256": "1408c34d5ce3abdd1f313a1fd12a9ce6e476bee897a806380d9bffa62b37e1a5",
+  "design_sha256": "e254ffe0a5f743dd14c8307fd48b4b5614967c40cac6c244f61d126ec208bfe8",
+  "original_runtime30_before_after_exact": true,
+  "actual_HF_SAME2_git_sync_writes": false,
+  "product_import_collection_or_execution": 0,
+  "helper_sha256": "2d2796f0d0b636489f0b24621a2e088ecf8a5924dc7e7886f49a478dfde4dc8d"
+}

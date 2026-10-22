@@ -1,0 +1,66 @@
+{
+  "id": "BC01",
+  "nodeid": "tests/unit/brain/test_prompt_binding.py::test_self_review_only_change_changes_fullpack_text_pair_frame_but_not_market_sha",
+  "source_relative": "mutants/BC01/source",
+  "pins_relative": "mutants/BC01/source-pins.json",
+  "pins_sha256": "7ca8453f26d1f9c4f76bc3d5334b6442dea2a932d1cd305782c1aa5e6b6455d3",
+  "changed_path": "src/trader/agent/brain/prompts.py",
+  "old_sha256": "ab4fbe1ec51614e28a13562e85b75222424081bb7ee47d5ff00b4f56211c17f2",
+  "new_sha256": "d7a45b24dcab768b310d4e9b87bd93f61548fc2e704ad6788ca6122d7cd0cbc7",
+  "original_node_AST_sha256": "4729e27f0aace384fe5288136c6b703b02845dce5769ff9a09947bf58b72f3bd",
+  "original_function_AST_sha256": "f1c418b0330caa4730c43019512394881684fd45678e854f6df71a84260d4eea",
+  "selected_test_AST_sha256": "782666b07eabb8cdbca012d15130f31fad1dd19f57428f9362847b9c2cd52bac",
+  "AST_path": [
+    [
+      "body",
+      20
+    ],
+    [
+      "body",
+      5
+    ],
+    [
+      "body",
+      12
+    ],
+    [
+      "value",
+      null
+    ],
+    [
+      "func",
+      null
+    ],
+    [
+      "value",
+      null
+    ],
+    [
+      "args",
+      0
+    ],
+    [
+      "values",
+      0
+    ],
+    [
+      "args",
+      0
+    ]
+  ],
+  "exact_one_edit_AST_proof": true,
+  "whole_module_inverse_AST_exact": true,
+  "inverse_bytes_exact": true,
+  "other29_raw_exact_including_all_tests_config_conftest": true,
+  "baseline_selected_actual_PASS": true,
+  "expected_first_oracle": "assert first.binding.core_text_pair_v1_sha256 != second.binding.core_text_pair_v1_sha256",
+  "first_oracle_rules": {
+    "source_location_fragment": "test_prompt_binding.py:154:",
+    "statement_fragment": "assert first.binding.core_text_pair_v1_sha256 != second.binding.core_text_pair_v1_sha256",
+    "class_fragment": "AssertionError"
+  },
+  "genuine_positive_prerequisite": "Original evidence_pack defaults to no SelfReview; the test seals a second genuine EvidencePack with SelfReview using the same as_of/symbols. Both original plan captures must return non-None, with equal market SHA and different full-pack SHA. Fresh unchanged baseline case must PASS before any causal execution.",
+  "guard_interactions_and_limits": "Merely model_copy(self_review=None) is NOT selected: retained self_review section membership can keep text/frame unequal and survive this oracle. No invalid-pack/constructor refusal is accepted as a functional kill. No later user-text/frame inequality credit if the first text-pair assertion already fails.",
+  "later_assertions_credit": false,
+  "kill_or_survival_observed": null
+}

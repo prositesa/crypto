@@ -1,0 +1,51 @@
+{
+  "id": "BC04",
+  "nodeid": "tests/unit/brain/test_output_check_owner.py::test_deadline_exhaustion_never_invents_a_transport_result[after_exchange]",
+  "source_relative": "mutants/BC04/source",
+  "pins_relative": "mutants/BC04/source-pins.json",
+  "pins_sha256": "3f1c42be624dc16f2120c2e5007b937da367ed6b51f9cfba19ed71903976c2b9",
+  "changed_path": "src/trader/agent/brain/check.py",
+  "old_sha256": "ea5df39e27ccf29165425973e630ebf0e76a987a9996c0d82069efe0395ba7bd",
+  "new_sha256": "233676cd19613df6b869c72ca37206d570ef9ddd509a5c668d94e900d3a134f5",
+  "original_node_AST_sha256": "c5010372f479b7d3cbb60d2a431d0d66bc12ca7991179b7266b71672edb05212",
+  "original_function_AST_sha256": "36e6307d44ee48f681c574d5e8f63dc887be6656186b930f54c23c0843388ae6",
+  "selected_test_AST_sha256": "559e041295887b16fa1085df75dd8e8a8ada21b0eff2d340282f855744fb73c5",
+  "AST_path": [
+    [
+      "body",
+      23
+    ],
+    [
+      "body",
+      4
+    ],
+    [
+      "body",
+      7
+    ],
+    [
+      "body",
+      12
+    ],
+    [
+      "test",
+      null
+    ]
+  ],
+  "exact_one_edit_AST_proof": true,
+  "whole_module_inverse_AST_exact": true,
+  "inverse_bytes_exact": true,
+  "other29_raw_exact_including_all_tests_config_conftest": true,
+  "baseline_selected_actual_PASS": true,
+  "expected_first_oracle": "refused(...) helper pytest.raises(GroundingContractError) reports DID NOT RAISE after the zero-boundary condition is incorrectly accepted.",
+  "first_oracle_rules": {
+    "class_fragment": "Failed: DID NOT RAISE",
+    "source_location_fragment": "test_output_check_owner.py:207: in refused",
+    "statement_fragment": "with pytest.raises(GroundingContractError) as caught:",
+    "required_message_fragment": "DID NOT RAISE <class 'trader_domain.brain_grounding.GroundingContractError'>"
+  },
+  "genuine_positive_prerequisite": "The actual setup encodes a valid original result (started100/received101 <= request deadline200) and original prepared context. Fake remaining20s,20s,0 reaches a real handoff; unchanged baseline refuses only at localTIMEOUT and sends one original cancel/finish.",
+  "guard_interactions_and_limits": "Do not choose received_utc_ns201: independent canonical CHRONOLOGY guard would reject and be a survivor/preemption rather than a local-deadline kill. No later cancel counts/journal assertions credit once pytest.raises fails. This does not prove physical latency ownership.",
+  "later_assertions_credit": false,
+  "kill_or_survival_observed": null
+}

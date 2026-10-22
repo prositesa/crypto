@@ -1,0 +1,46 @@
+{
+  "id": "BC06",
+  "nodeid": "tests/unit/brain/test_output_check_owner.py::test_active_control_identity_survives_cleanup_and_no_checked_facts_are_released[exchange-SystemExit]",
+  "source_relative": "mutants/BC06/source",
+  "pins_relative": "mutants/BC06/source-pins.json",
+  "pins_sha256": "5eba436664737c06e66532ed27f0aecb45a7820dc3224b287a25df973f0815f1",
+  "changed_path": "src/trader/agent/brain/check.py",
+  "old_sha256": "ea5df39e27ccf29165425973e630ebf0e76a987a9996c0d82069efe0395ba7bd",
+  "new_sha256": "f21294fa98b2e2d3458b4600ff4ae3c70ff36c8610dd0f3289d3b6271d2e4272",
+  "original_node_AST_sha256": "e9fd549336688891a6a31d9b73c7169b44c72b519d2bd4f3d6e326c5a8969db3",
+  "original_function_AST_sha256": "f688aec912a10964320845f2975ae14949d9d1c032a0f06810986e00f8d50a18",
+  "selected_test_AST_sha256": "ed8ec8c72aa23214072a3d64481d986c7ab64664dc39a65e429bdc6fb4816809",
+  "AST_path": [
+    [
+      "body",
+      20
+    ],
+    [
+      "body",
+      2
+    ],
+    [
+      "body",
+      2
+    ],
+    [
+      "test",
+      null
+    ]
+  ],
+  "exact_one_edit_AST_proof": true,
+  "whole_module_inverse_AST_exact": true,
+  "inverse_bytes_exact": true,
+  "other29_raw_exact_including_all_tests_config_conftest": true,
+  "baseline_selected_actual_PASS": true,
+  "expected_first_oracle": "assert caught.value is original",
+  "first_oracle_rules": {
+    "source_location_fragment": "test_output_check_owner.py:485:",
+    "statement_fragment": "assert caught.value is original",
+    "class_fragment": "AssertionError"
+  },
+  "genuine_positive_prerequisite": "Actual good plan/frame setup reaches exchange. The original SystemExit(CANARY) is active; cancel raises a different SystemExit('secondary cancel') and finish raises KeyboardInterrupt. Unchanged baseline catches exactly the original object while both owned cleanup actions are attempted.",
+  "guard_interactions_and_limits": "No body control or no cleanup control would be equivalent/surviving for this edit and is not selected. Choosing the same class isolates identity rather than counting an unexpected exception type/runner termination as a kill. No later traceback/cleanup-count credit after identity failure.",
+  "later_assertions_credit": false,
+  "kill_or_survival_observed": null
+}

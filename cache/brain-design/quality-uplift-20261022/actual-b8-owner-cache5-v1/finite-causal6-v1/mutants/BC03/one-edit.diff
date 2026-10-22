@@ -1,0 +1,10 @@
+--- original-v1/src/trader/agent/brain/check.py
++++ BC03/src/trader/agent/brain/check.py
+@@ -258,7 +258,6 @@
+             # BEGIN may consume time. Reapply the same supplied C9 values at the
+             # actual handoff, without renewing a deadline or selecting defaults.
+             stage = "TIMING"
+-            timeout = _budget(read, timing, held.binding.provider_id)
+             stage, attempted = "PORT", True
+             raw = exchange(held.frame, timeout)
+             stage = "TIMEOUT"

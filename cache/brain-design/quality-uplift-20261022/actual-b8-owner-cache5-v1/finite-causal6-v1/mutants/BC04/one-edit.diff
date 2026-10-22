@@ -1,0 +1,11 @@
+--- original-v1/src/trader/agent/brain/check.py
++++ BC04/src/trader/agent/brain/check.py
+@@ -262,7 +262,7 @@
+             stage, attempted = "PORT", True
+             raw = exchange(held.frame, timeout)
+             stage = "TIMEOUT"
+-            if _remaining(read) <= 0:
++            if _remaining(read) < 0:
+                 _refuse("UNAVAILABLE")
+             stage = "VALIDATE"
+             answer = _decode_and_check(held, raw)

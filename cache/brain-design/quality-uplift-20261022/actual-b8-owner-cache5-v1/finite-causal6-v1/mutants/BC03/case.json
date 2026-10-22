@@ -1,0 +1,46 @@
+{
+  "id": "BC03",
+  "nodeid": "tests/unit/brain/test_output_check_owner.py::test_begin_time_is_subtracted_again_at_handoff_without_renewing_budget",
+  "source_relative": "mutants/BC03/source",
+  "pins_relative": "mutants/BC03/source-pins.json",
+  "pins_sha256": "9d5283b2f04e982908f839842a0e7ec9f19eaecc7b5804b17149c11e2f384caa",
+  "changed_path": "src/trader/agent/brain/check.py",
+  "old_sha256": "ea5df39e27ccf29165425973e630ebf0e76a987a9996c0d82069efe0395ba7bd",
+  "new_sha256": "0ddaf3269965630d58201917cabe4eaa5e5109d58aa6a57c221be3ed28c8f9de",
+  "original_node_AST_sha256": "44ea5981aaad882d08f610e06277d4a5d7f0cd2c711883eac3f0e8d0bfb8f701",
+  "original_function_AST_sha256": "36e6307d44ee48f681c574d5e8f63dc887be6656186b930f54c23c0843388ae6",
+  "selected_test_AST_sha256": "d2683656e9a1ad49cf67b1ff764bd261585cad55c45b46ebd2bf075037a2c852",
+  "AST_path": [
+    [
+      "body",
+      23
+    ],
+    [
+      "body",
+      4
+    ],
+    [
+      "body",
+      7
+    ],
+    [
+      "body",
+      8
+    ]
+  ],
+  "exact_one_edit_AST_proof": true,
+  "whole_module_inverse_AST_exact": true,
+  "inverse_bytes_exact": true,
+  "other29_raw_exact_including_all_tests_config_conftest": true,
+  "baseline_selected_actual_PASS": true,
+  "expected_first_oracle": "assert link.sent[0][1] == 5 * NS",
+  "first_oracle_rules": {
+    "source_location_fragment": "test_output_check_owner.py:337:",
+    "statement_fragment": "assert link.sent[0][1] == 5 * NS",
+    "class_fragment": "AssertionError"
+  },
+  "genuine_positive_prerequisite": "A canonical good result is checked before the timeout assertion (type(facts.checked_output) is Parsed). Fake remaining values 20s,7s,6s and supplied original example margin2s make correct handoff budget5s. Unchanged baseline must PASS.",
+  "guard_interactions_and_limits": "No C9 threshold/default/financial limit is altered. A timeout/early refusal before the Parsed prerequisite is not this causal result; report it separately. Supplied fake durations do not prove real Clock ownership.",
+  "later_assertions_credit": false,
+  "kill_or_survival_observed": null
+}

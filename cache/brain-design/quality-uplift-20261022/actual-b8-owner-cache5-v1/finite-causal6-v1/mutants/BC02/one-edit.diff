@@ -1,0 +1,11 @@
+--- original-v1/src/trader/agent/brain/check.py
++++ BC02/src/trader/agent/brain/check.py
+@@ -320,7 +320,7 @@
+                 and type(self._seen) is set
+                 and type(self._pending) is bool
+             ):
+-                if not self._pending:
++                if True:
+                     self._pending, reserved = True, True
+                     code, answer = _run_closed(self._seen, plan, link, deadline, journal, timing_ns)
+             else:

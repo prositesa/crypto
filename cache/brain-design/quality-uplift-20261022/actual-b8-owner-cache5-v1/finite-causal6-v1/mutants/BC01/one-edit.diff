@@ -1,0 +1,11 @@
+--- original-v1/src/trader/agent/brain/prompts.py
++++ BC01/src/trader/agent/brain/prompts.py
+@@ -195,7 +195,7 @@
+         tree = held_request.model_dump(mode="python", warnings="error")
+         tree["system_text"] = held_request.system_text + "\n" + card_text
+         tree["user_text"] = canonical_bytes(
+-            {"evidence_pack": loads_strict(pack_bytes(held_pack))}
++            {"evidence_pack": loads_strict(pack_bytes(EvidencePack.seal(as_of_exch_ms=held_pack.as_of_exch_ms, symbols=held_pack.symbols)))}
+         ).decode("utf-8")
+         held_request = BrainCallRequest.model_validate(tree, strict=True)
+         tree = None

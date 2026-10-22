@@ -1,0 +1,11 @@
+--- original-v1/src/trader/agent/brain/check.py
++++ BC06/src/trader/agent/brain/check.py
+@@ -184,7 +184,7 @@
+         except BaseException as control:  # noqa: BLE001 -- Active body control takes precedence.
+             if pending is None:
+                 pending = control
+-        if pending is not None and not active_control:
++        if pending is not None:
+             raise pending
+         return failed
+     finally:

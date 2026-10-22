@@ -1,0 +1,11 @@
+--- original-v1/src/trader/agent/brain/check.py
++++ BC05/src/trader/agent/brain/check.py
+@@ -286,7 +286,7 @@
+                 code, stage, answer = "UNAVAILABLE", "FINISH", None
+         return _record(held.binding, answer, stage, completed, local_refusal, code)
+     except Exception:  # noqa: BLE001 -- Journal/port binding failures do not release a result.
+-        return "UNAVAILABLE", None
++        return 'UNAVAILABLE', answer
+     finally:
+         del seen, plan, link, deadline, journal, timing
+         held = answer = raw = cancel_frame = None

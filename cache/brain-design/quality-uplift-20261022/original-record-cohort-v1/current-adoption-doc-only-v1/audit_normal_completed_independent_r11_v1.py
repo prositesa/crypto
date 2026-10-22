@@ -51,17 +51,19 @@ for name in ("host", "freeze", "run", "stdout", "stderr"):
     parser.add_argument("--" + name, type=Path, required=True)
 parser.add_argument("--host-sha256", required=True)
 parser.add_argument("--freeze-sha256", required=True)
-parser.add_argument("--adoption", type=Path, required=True)
-parser.add_argument("--adoption-sha256", required=True)
+parser.add_argument("--claim", type=Path, required=True)
+parser.add_argument("--claim-sha256", required=True)
 parser.add_argument("--focused-peer", type=Path)
 parser.add_argument("--focused-peer-sha256")
 args = parser.parse_args()
 OUT = H / ("actual-focused-independent-completed-peer-r11-v1.json" if args.kind == "focus" else "whole-independent-completed-peer-r11-v1.json")
 assert not OUT.exists()
-for path in (args.host, args.freeze, args.stdout, args.stderr, args.adoption):
+for path in (args.host, args.freeze, args.stdout, args.stderr, args.claim):
     assert path.resolve().is_relative_to(H)
 assert sha(args.host) == args.host_sha256 and sha(args.freeze) == args.freeze_sha256
-assert sha(args.adoption) == args.adoption_sha256
+assert sha(args.claim) == args.claim_sha256
+claim = read(args.claim)
+assert claim["new_paths_and_desired_raw_sha256"] == CANDIDATES
 host, freeze = read(args.host), read(args.freeze)
 assert host["freeze_sha256"] == args.freeze_sha256 and host["exit"] in (0, 1)
 pins = field(freeze, "pins", "expected984_pins", "expected_pins")
@@ -89,6 +91,16 @@ def stable():
 
 
 stable()
+if "claim_sha256" in freeze:
+    assert freeze["claim_sha256"] == args.claim_sha256
+if "candidate_pins" in freeze:
+    assert freeze["candidate_pins"] == CANDIDATES
+if "source_static_basis_pins" in freeze:
+    assert all(sha(ROOT / path) == digest for path, digest in freeze["source_static_basis_pins"].items())
+assert freeze["image"] == IMAGE
+assert freeze["ledger_sha256"] == "0e2b85488931d7e807baaccea0b5aee5a41385072fa241c0f6e15efbd2ef59aa"
+assert freeze["baseline_sha256"] == "41f3dfa99dda77dc2ccaedaa4a867903b062c316bddc6c01f3314d6caf733cdb"
+assert all(sha(ROOT / path) == digest for path, digest in freeze["locks"].items())
 assert sha(ROOT / "scripts/linux_gate.py") == RUNNER
 assert sha(ROOT / "scripts/linux_ledger.json") == "0e2b85488931d7e807baaccea0b5aee5a41385072fa241c0f6e15efbd2ef59aa"
 assert sha(H / "source-static-independent-peer-r11-v1.json") == "ad424581a045c7911c9f7d63761e8c43d1748318a61715054af18bb05cf866c8"
@@ -229,7 +241,7 @@ stable()
 result = {"status": "COMPLETED_COHORT_NORMAL_" + args.kind.upper() + "_INDEPENDENT_REVIEW",
     "gate_verdict": summary["verdict"], "gate_findings": summary["findings"], "audit_findings": findings,
     "acceptance_eligible": not findings and args.kind == "whole", "focused_pass": evidence["focused_pass"],
-    "freeze_sha256": args.freeze_sha256, "host_sha256": args.host_sha256, "adoption_sha256": args.adoption_sha256,
+    "freeze_sha256": args.freeze_sha256, "host_sha256": args.host_sha256, "published_claim_sha256": args.claim_sha256,
     "actual984_SAME2_whole985_hashonly_HEAD_origin_status_before_after_exact": True,
     "new_actual_source_and_test_exact": CANDIDATES, "evidence": evidence,
     "summary_sha256": sha(run / "summary.json"), "host_stdout_sha256": sha(args.stdout), "host_stderr_sha256": sha(args.stderr),

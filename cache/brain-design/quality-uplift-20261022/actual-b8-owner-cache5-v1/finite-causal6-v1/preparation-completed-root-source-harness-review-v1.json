@@ -1,0 +1,89 @@
+{
+  "status": "ROOT_FINITE_CAUSAL6_SOURCE_HARNESS_CLEAR_PENDING_FRESH_RELEASE",
+  "basis_pins": {
+    "preparation-packet-v1.json": "71be71105c319454ebb18e3c66e258106d49deb5c307d3189c1da176fec3c10d",
+    "preparation-independent-source-harness-review-worker-v1.json": "fd367824e18eb72bed433e00be2f65741c2e4d537dca3ef07d72f1f613f400d1",
+    "run_causal6_host_r11_v1.py": "765e86729d74c86ea39a66318a87aeb04d2cfcf0d2afbf32e2990fcbff173088",
+    "run_causal6_inner_r11_v1.py": "629fbffe127acfeef6c638e54a55f448ab77bf0a77f4283cd509e083484ac0d4",
+    "runtime-plan-v1.json": "3aedc01d0bf0f58d2cc1dbad38c04f07aee79c73155579405eebe3c315216351",
+    "source-preparation-proof-v1.json": "87bb0189f01d9fcd5ae9c0ac5fa82bede230d686fd78a3c2d823e14888ee1c8d",
+    "evidence-pins-v1.json": "2287a95bd3267c9e69eadbec37cf0bb1c70a62585ffac22f6bb48619f0db22c7"
+  },
+  "evidence203_exact": true,
+  "cases": [
+    {
+      "id": "BC01",
+      "baseline_actual_PASS": true,
+      "one_route_inverse_whole_AST_exact": true,
+      "other29_tests_config_conftest_raw_exact": true,
+      "first_oracle_rules": {
+        "source_location_fragment": "test_prompt_binding.py:154:",
+        "statement_fragment": "assert first.binding.core_text_pair_v1_sha256 != second.binding.core_text_pair_v1_sha256",
+        "class_fragment": "AssertionError"
+      }
+    },
+    {
+      "id": "BC02",
+      "baseline_actual_PASS": true,
+      "one_route_inverse_whole_AST_exact": true,
+      "other29_tests_config_conftest_raw_exact": true,
+      "first_oracle_rules": {
+        "class_fragment": "Failed: DID NOT RAISE",
+        "source_location_fragment": "test_output_check_owner.py:207: in refused",
+        "statement_fragment": "with pytest.raises(GroundingContractError) as caught:",
+        "required_message_fragment": "DID NOT RAISE <class 'trader_domain.brain_grounding.GroundingContractError'>"
+      }
+    },
+    {
+      "id": "BC03",
+      "baseline_actual_PASS": true,
+      "one_route_inverse_whole_AST_exact": true,
+      "other29_tests_config_conftest_raw_exact": true,
+      "first_oracle_rules": {
+        "source_location_fragment": "test_output_check_owner.py:337:",
+        "statement_fragment": "assert link.sent[0][1] == 5 * NS",
+        "class_fragment": "AssertionError"
+      }
+    },
+    {
+      "id": "BC04",
+      "baseline_actual_PASS": true,
+      "one_route_inverse_whole_AST_exact": true,
+      "other29_tests_config_conftest_raw_exact": true,
+      "first_oracle_rules": {
+        "class_fragment": "Failed: DID NOT RAISE",
+        "source_location_fragment": "test_output_check_owner.py:207: in refused",
+        "statement_fragment": "with pytest.raises(GroundingContractError) as caught:",
+        "required_message_fragment": "DID NOT RAISE <class 'trader_domain.brain_grounding.GroundingContractError'>"
+      }
+    },
+    {
+      "id": "BC05",
+      "baseline_actual_PASS": true,
+      "one_route_inverse_whole_AST_exact": true,
+      "other29_tests_config_conftest_raw_exact": true,
+      "first_oracle_rules": {
+        "class_fragment": "Failed: DID NOT RAISE",
+        "source_location_fragment": "test_output_check_owner.py:207: in refused",
+        "statement_fragment": "with pytest.raises(GroundingContractError) as caught:",
+        "required_message_fragment": "DID NOT RAISE <class 'trader_domain.brain_grounding.GroundingContractError'>"
+      }
+    },
+    {
+      "id": "BC06",
+      "baseline_actual_PASS": true,
+      "one_route_inverse_whole_AST_exact": true,
+      "other29_tests_config_conftest_raw_exact": true,
+      "first_oracle_rules": {
+        "source_location_fragment": "test_output_check_owner.py:485:",
+        "statement_fragment": "assert caught.value is original",
+        "class_fragment": "AssertionError"
+      }
+    }
+  ],
+  "root_review": "Full host/inner read. One fresh AMD-A selected actual-PASS node per mutant, full original conftest/config and private30/security/image retained. Exact callFAIL and declared location/statement/message fragments only classify intended first oracle. Survivor is zero kill; unexpected failure/infra/guard/timeout/absence uncertainty stops. Actual setup+call+teardown/XML/vv required; root and different peer must still inspect actual first failing assertion. No later assertions donated.",
+  "runtime_release_or_guard_freeze": false,
+  "observed_mutant_results": null,
+  "metadata_STOP_preserved": "path_STOP selected nonexistent runtime-source; inverse_STOP treated deleted BC03 assignment as replacement. Root-only reviewer corrected old input location to registered frozen-source-v1 and inserted deleted node for BC03 inverse; both scripts retained. No source, fixture, harness or runtime rerun.",
+  "limits": "Six finite trusted fixture snapshots only; no original65 baseline rerun and no GREEN65 claim. Original RED/source/static immutable. Fresh actual clean published HEAD/SAME2 guard required. No actual B8/CFE-S01 opening or Clock/UTC/provider/financial authority."
+}

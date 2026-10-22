@@ -4,14 +4,22 @@ from dataclasses import replace
 from decimal import Decimal
 from fractions import Fraction
 
-from hypothesis import given
+import pytest
+from hypothesis import example, given
 from hypothesis import strategies as st
 
 from tests.unit.risk.engine_support import entry_case
 from tests.unit.risk.input_support import make_outcome
-from trader_domain.risk_evaluate import evaluate
+from tests.unit.risk.support import PER_TRADE_KEY, make_limits
+from trader_domain.guard_wire import CeilingKey, MarginMode
+from trader_domain.risk_codes import RiskCode
+from trader_domain.risk_evaluate import DerivedInputs, EvaluationPolicy, evaluate
+from trader_domain.risk_inputs import RiskInputs
+from trader_domain.risk_intent import TradeIntent
+from trader_domain.risk_limits import RiskLimitSet
+from trader_domain.risk_ports import GateAnswer
 from trader_domain.risk_sizing import kelly_cap, kelly_start, kelly_terms
-from trader_domain.risk_state import KellyBucket
+from trader_domain.risk_state import KellyBucket, Rational, RiskState, WorkingLimits
 from trader_domain.risk_verdict import VerdictDecision
 from trader_domain.venues import VenueId
 
@@ -181,3 +189,479 @@ def test_p4_more_losses_never_enlarge_risk_across_kelly_cold_start(losses: list[
         )
         assert all(new <= old for new, old in zip(current, previous, strict=True))
         previous = current
+
+
+# AMENDMENTS 6-7 (P4:1611, 1613, 1622, 1699): decide() reads min(working, ceiling) everywhere and
+# its fence min(ceiling, guard step), so no approval exceeds a ceiling whatever the working values,
+# even above the ceiling (R11 refuses those at load; decide() must not depend on that). The
+# ceiling has two readers here: CeilingView in the fence and its M1 copy in the RiskLimitSet
+# (P4:1686-1688). A cold-start Kelly cap is min(initial, M1 copy) <= that copy, so the copy can
+# decide a size only under a Kelly bucket saved above it (the copy was cut after the bucket was
+# saved); the cases draw both. The day and drawdown latches and brakes read min(working, copy)
+# too, and the cases draw a peak above the day start, so the drawdown is not just the day's loss.
+
+_Case = tuple[TradeIntent, RiskInputs, RiskLimitSet, RiskState, DerivedInputs, EvaluationPolicy]
+
+# Shares in (0, 1] on two exact grids: hundred-thousandths up to 1 %, where they bind near the
+# 0.001 minimum quantity of entry_case, and thousandths up to 1, far above every ceiling.
+_SHARES = st.one_of(
+    st.integers(min_value=1, max_value=1000).map(lambda n: D(n).scaleb(-5)),
+    st.integers(min_value=1, max_value=1000).map(lambda n: D(n).scaleb(-3)),
+)
+# His risk-per-trade ceiling is at most 10 % (AMENDMENT 7).
+_CEILINGS = st.one_of(
+    st.integers(min_value=1, max_value=1000).map(lambda n: D(n).scaleb(-5)),
+    st.integers(min_value=1, max_value=100).map(lambda n: D(n).scaleb(-3)),
+)
+_WORKING = st.builds(
+    WorkingLimits,
+    risk_per_trade=_SHARES,
+    daily_loss=_SHARES,
+    drawdown=_SHARES,
+    fast=_SHARES,
+    daily_pending=st.none() | _SHARES,
+    drawdown_pending=st.none() | _SHARES,
+)
+_REQUESTS = st.integers(min_value=1, max_value=1000).map(lambda n: D(n).scaleb(-5))
+# The state's loss since its day start. The grid straddles the 2 % daily copy; deep losses also
+# straddle the 10 % drawdown copy.
+_LOSSES = st.one_of(
+    st.just(D(0)), st.integers(min_value=1, max_value=300).map(lambda n: D(n).scaleb(-4))
+)
+_DEEP_LOSSES = _LOSSES | st.integers(min_value=1, max_value=30).map(lambda n: D(n).scaleb(-2))
+# The drawdown the state already had at its day start (its peak lies above the day start). The
+# grid straddles the 3 % start of the drawdown brake and the 10 % drawdown copy.
+_AT_PEAK = D(0)
+_PRIORS = st.just(_AT_PEAK) | st.integers(min_value=1, max_value=120).map(lambda n: D(n).scaleb(-3))
+# The limit set's M1 copy of the risk-per-trade ceiling cut below the registry's .5 % (None keeps
+# the registry set), down to .015 %, about where the .001 minimum quantity stops fitting.
+_PER_TRADE_COPIES = st.none() | st.integers(min_value=15, max_value=499).map(
+    lambda n: D(n).scaleb(-5)
+)
+# The cap of a Kelly bucket saved under the registry limit set (at most its .5 % copy), or None
+# for a cold start.
+_SAVED_KELLY = st.none() | st.integers(min_value=1, max_value=500).map(lambda n: D(n).scaleb(-5))
+_ABOVE_EVERY_CEILING = WorkingLimits(
+    risk_per_trade=D(1),
+    daily_loss=D(1),
+    drawdown=D(1),
+    fast=D(1),
+    daily_pending=D(1),
+    drawdown_pending=D(1),
+)
+
+
+def _bounded_case(  # noqa: PLR0913 - the drawn values, the last three keyword-only
+    working: WorkingLimits,
+    step: Decimal,
+    ceiling: Decimal,
+    request: Decimal,
+    loss: Decimal,
+    *,
+    per_trade: Decimal | None = None,
+    saved: Decimal | None = None,
+    prior: Decimal = _AT_PEAK,
+) -> _Case:
+    """entry_case with the drawn working values, BINANCE risk step, risk ceiling and request;
+    the state's NAV is marked ``loss`` below its day start, which lay ``prior`` below its peak.
+    ``per_trade`` cuts the limit set's M1 copy (its initial and probe fractions follow it down) and
+    ``saved`` is the cap of a Kelly bucket saved under the registry limit set."""
+    intent, inputs, limits, state, derived, policy = entry_case()
+    assert intent.sizing is not None
+    assert policy.guard is not None
+    assert policy.ceiling is not None
+    intent = intent.model_copy(
+        update={"sizing": intent.sizing.model_copy(update={"value": request})}
+    )
+    kelly: tuple[KellyBucket, ...] = ()
+    if saved is not None:
+        previous = make_limits(
+            {
+                "risk.limits.initial_risk_fraction": saved,
+                "risk.limits.probe_risk_fraction": min(limits.probe_risk_fraction, saved),
+            }
+        )
+        bucket = kelly_start(
+            kelly_terms(previous, policy.method), at_utc_ns=inputs.now_utc_ns - 1, pooled_cap=None
+        )
+        assert bucket.cap == saved
+        kelly = (KellyBucket(strategy_version_id=intent.strategy_version_id, state=bucket),)
+    if per_trade is not None:
+        initial = min(limits.initial_risk_fraction, per_trade)
+        limits = make_limits(
+            {
+                PER_TRADE_KEY: per_trade,
+                "risk.limits.initial_risk_fraction": initial,
+                "risk.limits.probe_risk_fraction": min(limits.probe_risk_fraction, initial),
+            }
+        )
+    equity = state.ledger.equity
+    peak = Rational.of(1 / (1 - Fraction(prior)))
+    ledger = state.ledger.mark(equity - equity * loss)
+    state = state.model_copy(
+        update={
+            "working": working,
+            "kelly": kelly,
+            "ledger": ledger.model_copy(update={"hwm_nav": peak, "hwm_closed_nav": peak}),
+        }
+    )
+    venue = policy.guard.venues[VenueId.BINANCE]
+    steps = replace(venue.steps, risk_per_trade=step)
+    values: dict[CeilingKey, Decimal | MarginMode] = {
+        **policy.ceiling.values,
+        CeilingKey.RISK_PER_TRADE: ceiling,
+    }
+    policy = replace(
+        policy,
+        guard=replace(policy.guard, venues={VenueId.BINANCE: replace(venue, steps=steps)}),
+        ceiling=replace(policy.ceiling, values=values),
+    )
+    return intent, inputs, limits, state, derived, policy
+
+
+def _assert_inside_the_lowest_bound(
+    answer: GateAnswer,
+    case: _Case,
+    *,
+    working: WorkingLimits,
+    step: Decimal,
+    ceiling: Decimal,
+) -> None:
+    """The oracle of one approval, from the drawn values only."""
+    _, inputs, limits, _, _, policy = case
+    approval = answer.approval
+    assert approval is not None
+    assert answer.verdict.approved_quantity == approval.quantity
+    assert approval.entry_price is not None
+    assert approval.provenance is not None
+    assert policy.guard is not None
+    assert policy.ceiling is not None
+    q, p = Fraction(approval.quantity), Fraction(approval.entry_price)
+    s = Fraction(approval.provenance.declared_stop)
+    equity = Fraction(inputs.accounts[0].pools[0].wallet_balance)
+    guard_equity = Fraction(policy.guard.venues[VenueId.BINANCE].equity_guard_usd)
+    taker = max(Fraction(0), Fraction(inputs.fees[0].taker_rate))
+    fee = Fraction(policy.ceiling.f_v[VenueId.BINANCE])
+    slip = Fraction(policy.ceiling.slippage_allowance)
+    # The GTC entry pays the taker fee both ways, and the fence charges fee >= taker plus slip >= 0,
+    # so this core loss is a lower bound of the loss each layer limits.
+    assert taker <= fee
+    assert slip >= 0
+    core_loss = q * (abs(p - s) + taker * (p + s))
+    guard_loss = q * (abs(p - s) + fee * (p + s) + slip * s)
+    lowest = min(
+        Fraction(working.risk_per_trade),
+        Fraction(step),
+        Fraction(ceiling),
+        Fraction(limits.max_risk_per_trade_fraction),
+    )
+    assert core_loss <= lowest * min(equity, guard_equity)
+    core_cap = min(Fraction(working.risk_per_trade), Fraction(limits.max_risk_per_trade_fraction))
+    assert core_loss <= core_cap * equity
+    fence_cap = min(Fraction(ceiling), Fraction(step))
+    assert guard_loss <= fence_cap * guard_equity * (1 - Fraction(policy.fence_margin))
+
+
+def _assert_the_latches_read_the_lowest_limit(
+    answer: GateAnswer, case: _Case, *, working: WorkingLimits, loss: Decimal, prior: Decimal
+) -> None:
+    """The oracle of every answer, approved or not: the day and drawdown latches refuse exactly
+    when the loss reaches min(working, ceiling copy), each with its own code. No answer is the
+    verifier's CALC_FAILURE, which is what an engine latch or brake reading a looser limit than
+    the verifier's min(working, copy) produces."""
+    limits = case[2]
+    codes = set(answer.verdict.reason_codes)
+    drawdown = 1 - (1 - Fraction(loss)) * (1 - Fraction(prior))
+    day = Fraction(loss) >= min(Fraction(working.daily_loss), Fraction(limits.daily_loss_fraction))
+    deep = drawdown >= min(Fraction(working.drawdown), Fraction(limits.max_drawdown_fraction))
+    assert RiskCode.CALC_FAILURE not in codes
+    assert (RiskCode.LIMIT_DAILY_LOSS in codes) is day
+    assert (RiskCode.LIMIT_DRAWDOWN in codes) is deep
+
+
+@given(
+    working=_WORKING,
+    step=_SHARES,
+    ceiling=_CEILINGS,
+    request=_REQUESTS,
+    loss=_LOSSES,
+    per_trade=_PER_TRADE_COPIES,
+    saved=_SAVED_KELLY,
+    prior=_PRIORS,
+)
+@example(
+    working=_ABOVE_EVERY_CEILING,
+    step=D("0.005"),
+    ceiling=D("0.1"),
+    request=D("0.005"),
+    loss=D("0.019"),
+    per_trade=None,
+    saved=None,
+    prior=D(0),
+)
+# The M1 copy cut to .1 % under a .5 % Kelly bucket saved before the cut: with every working value
+# at 1 and the guard step and ceiling far above, that copy alone is the lowest bound.
+@example(
+    working=_ABOVE_EVERY_CEILING,
+    step=D("0.05"),
+    ceiling=D("0.1"),
+    request=D("0.01"),
+    loss=D(0),
+    per_trade=D("0.001"),
+    saved=D("0.005"),
+    prior=D(0),
+)
+# A .5 % day loss reaches half the .8 % working daily limit (the day brake), not half the 2 % copy.
+@example(
+    working=_ABOVE_EVERY_CEILING.model_copy(update={"daily_loss": D("0.008")}),
+    step=D("0.005"),
+    ceiling=D("0.1"),
+    request=D("0.005"),
+    loss=D("0.005"),
+    per_trade=None,
+    saved=None,
+    prior=D(0),
+)
+def test_amd6_every_approval_obeys_min_of_working_guard_step_and_ceiling(  # noqa: PLR0913
+    *,
+    working: WorkingLimits,
+    step: Decimal,
+    ceiling: Decimal,
+    request: Decimal,
+    loss: Decimal,
+    per_trade: Decimal | None,
+    saved: Decimal | None,
+    prior: Decimal,
+) -> None:
+    case = _bounded_case(
+        working, step, ceiling, request, loss, per_trade=per_trade, saved=saved, prior=prior
+    )
+    answer = evaluate(*case)
+    _assert_the_latches_read_the_lowest_limit(answer, case, working=working, loss=loss, prior=prior)
+    if answer.approval is None:
+        assert answer.verdict.decision is VerdictDecision.REJECTED
+        assert answer.verdict.reason_codes
+        assert answer.verdict.approved_quantity is None
+        return
+    _assert_inside_the_lowest_bound(answer, case, working=working, step=step, ceiling=ceiling)
+
+
+@given(
+    working=_WORKING,
+    step=_SHARES,
+    ceiling=_CEILINGS,
+    request=_REQUESTS,
+    loss=_DEEP_LOSSES,
+    per_trade=_PER_TRADE_COPIES,
+    saved=_SAVED_KELLY,
+    prior=_PRIORS,
+)
+@example(
+    working=_ABOVE_EVERY_CEILING,
+    step=D("0.005"),
+    ceiling=D("0.1"),
+    request=D("0.005"),
+    loss=D("0.025"),
+    per_trade=None,
+    saved=None,
+    prior=D(0),
+)
+@example(
+    working=_ABOVE_EVERY_CEILING,
+    step=D("0.005"),
+    ceiling=D("0.1"),
+    request=D("0.005"),
+    loss=D("0.12"),
+    per_trade=None,
+    saved=None,
+    prior=D(0),
+)
+# The clamp at the M1 copy decides this size (the case pinned in the property above).
+@example(
+    working=_ABOVE_EVERY_CEILING,
+    step=D("0.05"),
+    ceiling=D("0.1"),
+    request=D("0.01"),
+    loss=D(0),
+    per_trade=D("0.001"),
+    saved=D("0.005"),
+    prior=D(0),
+)
+def test_amd6_a_working_value_above_its_ceiling_changes_no_answer(  # noqa: PLR0913
+    *,
+    working: WorkingLimits,
+    step: Decimal,
+    ceiling: Decimal,
+    request: Decimal,
+    loss: Decimal,
+    per_trade: Decimal | None,
+    saved: Decimal | None,
+    prior: Decimal,
+) -> None:
+    """Clamping each working value at the ceiling copy decide() reads gives the same answer."""
+    case = _bounded_case(
+        working, step, ceiling, request, loss, per_trade=per_trade, saved=saved, prior=prior
+    )
+    intent, inputs, limits, state, derived, policy = case
+    clamped = working.model_copy(
+        update={
+            "risk_per_trade": min(working.risk_per_trade, limits.max_risk_per_trade_fraction),
+            "daily_loss": min(working.daily_loss, limits.daily_loss_fraction),
+            "drawdown": min(working.drawdown, limits.max_drawdown_fraction),
+        }
+    )
+    answer = evaluate(*case)
+    _assert_the_latches_read_the_lowest_limit(answer, case, working=working, loss=loss, prior=prior)
+    state = state.model_copy(update={"working": clamped})
+    assert evaluate(intent, inputs, limits, state, derived, policy) == answer
+
+
+@pytest.mark.parametrize(
+    ("risk", "step", "ceiling", "per_trade", "saved"),
+    [
+        pytest.param(D("0.001"), D("0.005"), D("0.1"), None, None, id="working-lowest"),
+        pytest.param(D("0.00025"), D("0.0002"), D("0.1"), None, None, id="guard-step-lowest"),
+        pytest.param(D("0.00025"), D("0.005"), D("0.0002"), None, None, id="ceiling-lowest"),
+        pytest.param(D(1), D("0.005"), D("0.1"), None, None, id="working-above-every-ceiling"),
+        pytest.param(
+            D(1),
+            D("0.05"),
+            D("0.1"),
+            D("0.001"),
+            D("0.005"),
+            id="m1-copy-lowest-with-working-above-it",
+        ),
+    ],
+)
+def test_amd6_an_entry_is_approved_inside_whichever_bound_is_lowest(
+    risk: Decimal,
+    step: Decimal,
+    ceiling: Decimal,
+    per_trade: Decimal | None,
+    saved: Decimal | None,
+) -> None:
+    """The property above is not vacuous: each bound can be the lowest of an approval."""
+    working = WorkingLimits(risk_per_trade=risk)
+    case = _bounded_case(working, step, ceiling, D("0.005"), D(0), per_trade=per_trade, saved=saved)
+    answer = evaluate(*case)
+    _assert_the_latches_read_the_lowest_limit(answer, case, working=working, loss=D(0), prior=D(0))
+    _assert_inside_the_lowest_bound(answer, case, working=working, step=step, ceiling=ceiling)
+
+
+def test_amd6_the_m1_copy_decides_the_size_under_a_kelly_bucket_saved_above_it() -> None:
+    """With the copy cut to .1 % under a .5 % Kelly bucket saved before the cut and every working
+    value at 1, the copy is strictly the lowest bound and it decides the size: the registry's .5 %
+    copy approves more. A cold start could not show this (its Kelly cap is at most the copy)."""
+    working, step, ceiling, request, saved = (
+        _ABOVE_EVERY_CEILING,
+        D("0.05"),
+        D("0.1"),
+        D("0.01"),
+        D("0.005"),
+    )
+    case = _bounded_case(working, step, ceiling, request, D(0), per_trade=D("0.001"), saved=saved)
+    copy = case[2].max_risk_per_trade_fraction
+    assert all(copy < bound for bound in (working.risk_per_trade, step, ceiling, request, saved))
+    answer = evaluate(*case)
+    _assert_the_latches_read_the_lowest_limit(answer, case, working=working, loss=D(0), prior=D(0))
+    _assert_inside_the_lowest_bound(answer, case, working=working, step=step, ceiling=ceiling)
+    registry = evaluate(*_bounded_case(working, step, ceiling, request, D(0), saved=saved))
+    assert answer.approval is not None
+    assert registry.approval is not None
+    assert answer.approval.quantity < registry.approval.quantity
+
+
+@pytest.mark.parametrize(
+    ("working", "code"),
+    [
+        pytest.param(
+            _ABOVE_EVERY_CEILING.model_copy(update={"drawdown": D("0.005")}),
+            RiskCode.LIMIT_DRAWDOWN,
+            id="drawdown",
+        ),
+        pytest.param(
+            _ABOVE_EVERY_CEILING.model_copy(update={"daily_loss": D("0.005")}),
+            RiskCode.LIMIT_DAILY_LOSS,
+            id="day",
+        ),
+    ],
+)
+def test_amd6_a_working_loss_limit_below_its_copy_refuses_with_its_own_code(
+    working: WorkingLimits, code: RiskCode
+) -> None:
+    """A .6 % loss lies below both copies (2 % daily, 10 % drawdown) and reaches the .5 % working
+    limit: the latch reading min(working, copy) refuses, with its own code alone."""
+    loss = D("0.006")
+    case = _bounded_case(working, D("0.005"), D("0.1"), D("0.005"), loss)
+    limits = case[2]
+    assert loss < min(limits.daily_loss_fraction, limits.max_drawdown_fraction)
+    answer = evaluate(*case)
+    assert answer.approval is None
+    assert answer.verdict.reason_codes == (code,)
+
+
+def test_amd6_the_drawdown_brake_reads_the_working_drawdown() -> None:
+    """A 5 % drawdown from a peak before the day start, no loss today, and a 6 % working drawdown
+    limit under the 10 % copy: the brake runs from its 3 % start to 6 %, so it halves the fraction
+    in force (1 - .75 x 2/3). The same entry asking for that half at its peak gets the same size."""
+    working = _ABOVE_EVERY_CEILING.model_copy(update={"drawdown": D("0.06")})
+    step, ceiling, request, prior = D("0.005"), D("0.1"), D("0.005"), D("0.05")
+    case = _bounded_case(working, step, ceiling, request, D(0), prior=prior)
+    _, inputs, limits, _, _, policy = case
+    start = Fraction(policy.method.brake_drawdown_start)
+    floor = Fraction(policy.method.brake_drawdown_floor)
+    end = min(Fraction(working.drawdown), Fraction(limits.max_drawdown_fraction))
+    brake = 1 - (1 - floor) * (Fraction(prior) - start) / (end - start)
+    assert brake == Fraction(1, 2)
+    # The cold-start Kelly cap min(initial, copy) is the lowest fraction in force.
+    kelly = min(limits.initial_risk_fraction, limits.max_risk_per_trade_fraction)
+    assert kelly < min(request, working.risk_per_trade, step, ceiling)
+    answer = evaluate(*case)
+    _assert_the_latches_read_the_lowest_limit(answer, case, working=working, loss=D(0), prior=prior)
+    _assert_inside_the_lowest_bound(answer, case, working=working, step=step, ceiling=ceiling)
+    approval = answer.approval
+    assert approval is not None
+    assert approval.entry_price is not None
+    assert approval.provenance is not None
+    p, s = Fraction(approval.entry_price), Fraction(approval.provenance.declared_stop)
+    taker = max(Fraction(0), Fraction(inputs.fees[0].taker_rate))
+    equity = Fraction(inputs.accounts[0].pools[0].wallet_balance)
+    assert Fraction(approval.quantity) * (abs(p - s) + taker * (p + s)) <= (
+        brake * Fraction(kelly) * equity
+    )
+    halved = evaluate(*_bounded_case(working, step, ceiling, kelly / 2, D(0)))
+    assert halved.approval is not None
+    assert approval.quantity == halved.approval.quantity
+
+
+@pytest.mark.parametrize(
+    ("step", "ceiling"),
+    [
+        pytest.param(D("0.0001"), D("0.1"), id="guard-step"),
+        pytest.param(D("0.005"), D("0.0001"), id="ceiling"),
+    ],
+)
+def test_amd6_the_fence_refuses_when_not_even_the_minimum_fits_its_lowest_bound(
+    step: Decimal, ceiling: Decimal
+) -> None:
+    """With every working value at 1 the fence itself refuses (its code, not the verifier's)."""
+    case = _bounded_case(_ABOVE_EVERY_CEILING, step, ceiling, D("0.005"), D(0))
+    intent, inputs, _, _, _, policy = case
+    assert intent.entry_price is not None
+    assert intent.protection is not None
+    assert intent.protection.stop is not None
+    assert policy.guard is not None
+    assert policy.ceiling is not None
+    p, s = Fraction(intent.entry_price), Fraction(intent.protection.stop.trigger_price)
+    fee = Fraction(policy.ceiling.f_v[VenueId.BINANCE])
+    slip = Fraction(policy.ceiling.slippage_allowance)
+    smallest = Fraction(inputs.instruments[0].min_qty) * (abs(p - s) + fee * (p + s) + slip * s)
+    budget = (
+        min(Fraction(step), Fraction(ceiling))
+        * Fraction(policy.guard.venues[VenueId.BINANCE].equity_guard_usd)
+        * (1 - Fraction(policy.fence_margin))
+    )
+    assert smallest > budget
+    answer = evaluate(*case)
+    assert answer.approval is None
+    assert answer.verdict.reason_codes == (RiskCode.LIMIT_RISK_PER_TRADE,)

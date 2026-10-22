@@ -5,6 +5,8 @@ verifier's full-quantity budget. Their maximum, converted at the original
 collateral index, is rounded upward to the existing native money quantum.
 Initial margin remains the separate, unchanged ReservationSpec.margin meaning.
 Bybit/OKX budgets are model assumptions, not authenticated venue cost rows.
+A retained hold can be derived again, by the same arithmetic, at a later
+decision's sources (another financial epoch); the caller keeps the larger amount.
 """
 
 from dataclasses import dataclass
@@ -14,15 +16,25 @@ from math import gcd
 
 from trader.risk.reservations import reservation_spec_from_context
 from trader_domain.contract_family import ContractVenue
-from trader_domain.exchange_models import DECIMAL_MAX_DIGITS, DECIMAL_MAX_EXPONENT
-from trader_domain.risk_book import STABLE_USD_ASSETS, coin_prices, pool_cost_per_unit_usd
-from trader_domain.risk_intent import RiskBook
+from trader_domain.exchange_models import (
+    DECIMAL_MAX_DIGITS,
+    DECIMAL_MAX_EXPONENT,
+    PositionDirection,
+)
+from trader_domain.risk_book import (
+    STABLE_USD_ASSETS,
+    BookTerms,
+    coin_prices,
+    pool_cost_per_unit_usd,
+)
+from trader_domain.risk_inputs import RiskInputs
+from trader_domain.risk_intent import OrderKind, RiskBook
 from trader_domain.risk_money import MONEY_QUANTUM
 from trader_domain.risk_records import canonical_json
 from trader_domain.risk_replay import DecisionContextV2
 from trader_domain.risk_reservations import ReservationSpec
 from trader_domain.risk_verify import approval_pool_requirement_usd
-from trader_domain.venues import VenueId, venue_of
+from trader_domain.venues import InstrumentKey, VenueId, venue_of
 
 
 @dataclass(frozen=True, slots=True)
@@ -83,6 +95,54 @@ def _native_ceiling(value: Fraction) -> Decimal:
 type _Values = tuple[ReservationSpec, PayingPool, Fraction, Fraction, Decimal, Decimal, bytes]
 
 
+def _budget(  # noqa: PLR0913 - one ENTRY's original identity at one financial epoch
+    inputs: RiskInputs,
+    terms: BookTerms,
+    *,
+    key: InstrumentKey,
+    quantity: Decimal,
+    entry_price: Decimal,
+    side: PositionDirection,
+    order_kind: OrderKind | None,
+    pool: PayingPool,
+) -> tuple[Fraction, Fraction, Decimal, Decimal]:
+    """E, V, the collateral index and the native amount of one ENTRY at one epoch."""
+    spec = inputs.instrument(key)
+    market, fee = inputs.market(key), inputs.fee_rates(key)
+    if spec is None or market is None or market.mark is None or fee is None or order_kind is None:
+        raise ValueError("opening cash needs its actual same-key financial sources")
+    account = inputs.account(pool.venue)
+    if (
+        account is None
+        or sum(row.venue is pool.segment and row.asset == pool.asset for row in account.pools) != 1
+    ):
+        raise ValueError("opening cash needs exactly its original paying pool")
+    index = Decimal(1)
+    if pool.asset not in STABLE_USD_ASSETS:
+        selected = coin_prices(inputs).get(pool.asset)
+        if selected is None or not (
+            0 <= inputs.now_utc_ns - selected.as_of_utc_ns <= terms.max_price_age_ns
+        ):
+            raise ValueError("opening cash needs its original fresh collateral index")
+        index = selected.index_price
+    e_usd = Fraction(quantity) * Fraction(
+        pool_cost_per_unit_usd(
+            inputs, spec, terms, side=side, order_kind=order_kind, entry_price=entry_price
+        )
+    )
+    v_usd = approval_pool_requirement_usd(
+        spec=spec,
+        quantity=quantity,
+        entry_price=entry_price,
+        side=side,
+        mark_price=market.mark.mark_price,
+        last_price=market.last_price,
+        nonnegative_taker_fee_rate=max(Decimal(0), fee.taker_rate),
+        collateral_usd_price=Fraction(index),
+    )
+    return e_usd, v_usd, index, _native_ceiling(max(e_usd, v_usd) / Fraction(index))
+
+
 def _derive(
     data: bytes,
     *,
@@ -107,52 +167,18 @@ def _derive(
     original, approval = context.payload.decision, result.answer.approval
     if approval is None or approval.entry_price is None:
         raise ValueError("opening cash requires an actual admitted ENTRY")
-    inputs, terms = original.inputs, original.policy.book_terms.restore()
-    spec = inputs.instrument(approval.key)
-    market, fee = inputs.market(approval.key), inputs.fee_rates(approval.key)
-    if (
-        spec is None
-        or market is None
-        or market.mark is None
-        or fee is None
-        or original.intent.order_kind is None
-    ):
-        raise ValueError("opening cash needs its actual same-key financial sources")
+    inputs = original.inputs
     held = reservation.original
     pool = PayingPool(held.book, venue_of(held.venue), held.venue, held.margin_asset)
-    account = inputs.account(pool.venue)
-    if (
-        account is None
-        or sum(row.venue is pool.segment and row.asset == pool.asset for row in account.pools) != 1
-    ):
-        raise ValueError("opening cash needs exactly its original paying pool")
-    index = Decimal(1)
-    if pool.asset not in STABLE_USD_ASSETS:
-        selected = coin_prices(inputs).get(pool.asset)
-        if selected is None or not (
-            0 <= inputs.now_utc_ns - selected.as_of_utc_ns <= terms.max_price_age_ns
-        ):
-            raise ValueError("opening cash needs its original fresh collateral index")
-        index = selected.index_price
-    e_usd = Fraction(approval.quantity) * Fraction(
-        pool_cost_per_unit_usd(
-            inputs,
-            spec,
-            terms,
-            side=held.direction,
-            order_kind=original.intent.order_kind,
-            entry_price=approval.entry_price,
-        )
-    )
-    v_usd = approval_pool_requirement_usd(
-        spec=spec,
+    e_usd, v_usd, index, native = _budget(
+        inputs,
+        original.policy.book_terms.restore(),
+        key=approval.key,
         quantity=approval.quantity,
         entry_price=approval.entry_price,
         side=held.direction,
-        mark_price=market.mark.mark_price,
-        last_price=market.last_price,
-        nonnegative_taker_fee_rate=max(Decimal(0), fee.taker_rate),
-        collateral_usd_price=Fraction(index),
+        order_kind=original.intent.order_kind,
+        pool=pool,
     )
     raw = inputs.model_dump(exclude_computed_fields=True, warnings="error")
     projection = canonical_json(
@@ -167,15 +193,7 @@ def _derive(
             "release_sha256": context.payload.release_sha256,
         }
     ).encode("ascii")
-    return (
-        reservation,
-        pool,
-        e_usd,
-        v_usd,
-        index,
-        _native_ceiling(max(e_usd, v_usd) / Fraction(index)),
-        projection,
-    )
+    return reservation, pool, e_usd, v_usd, index, native, projection
 
 
 @dataclass(frozen=True, slots=True)
@@ -285,3 +303,41 @@ def opening_cash_requirement_from_context(
         expected_release_sha256,
         expected_record_bytes,
     )
+
+
+def rederived_native_amount(held: OpeningCashRequirement, epoch: OpeningCashRequirement) -> Decimal:
+    """A held ENTRY's native opening cash, derived again at another ENTRY's financial epoch.
+
+    The hold keeps its own instrument, quantity, approved price, side, original
+    order kind and paying pool; every financial source, the book terms and the
+    decision time come from ``epoch``'s stored original. Both are checked values
+    (construction replays their evidence); the caller binds them to its own owned
+    originals and charges the larger of this and the hold's original amount.
+
+    Raises:
+        ValueError: the releases differ, or the epoch lacks a source the hold needs
+            (its instrument, mark, fee row, exactly its paying pool, a fresh index).
+    """
+    if type(held) is not OpeningCashRequirement or type(epoch) is not OpeningCashRequirement:
+        raise TypeError("re-derivation needs two checked opening cash requirements")
+    if held.expected_release_sha256 != epoch.expected_release_sha256:
+        raise ValueError("a hold of another release cannot be re-derived")
+    if held.paying_pool.book is not epoch.paying_pool.book:
+        raise ValueError("a hold is re-derived only at an epoch of its own book")
+    original = DecisionContextV2.from_bytes(
+        held.context_bytes, expected_context_hash=held.expected_context_hash
+    ).payload.decision
+    current = DecisionContextV2.from_bytes(
+        epoch.context_bytes, expected_context_hash=epoch.expected_context_hash
+    ).payload.decision
+    view = held.reservation_spec.original
+    return _budget(
+        current.inputs,
+        current.policy.book_terms.restore(),
+        key=view.key,
+        quantity=view.quantity,
+        entry_price=view.entry_price,
+        side=view.direction,
+        order_kind=original.intent.order_kind,
+        pool=held.paying_pool,
+    )[3]

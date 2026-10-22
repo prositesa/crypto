@@ -1,0 +1,39 @@
+{
+ "label": "R11-CANONICAL-GROUNDING-CONTEXT139",
+ "head": "982023ed12d2c4bc6f0b97dc47168ee4fc32b6ce",
+ "verdict": "GREEN",
+ "findings": [],
+ "started_utc": "2026-10-22T03:41:44.030941+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 90864,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 7.3,
+   "tail": "{\"files\": 977, \"directories\": 114, \"skipped\": 0}",
+   "files": 977,
+   "directories": 114,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.6,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 0,
+   "seconds": 5.0,
+   "tail": "",
+   "report": {
+    "exit_status": 0,
+    "outcomes": {
+     "passed": 139
+    },
+    "deselected": 0,
+    "failures": [],
+    "skips": {}
+   }
+  }
+ }
+}

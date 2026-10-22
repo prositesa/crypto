@@ -1,0 +1,23 @@
+{
+  "exit": 0,
+  "seconds": 24.459,
+  "adoption_sha256": "7a4cc9c0f7c169a891441cf7f16470b68cf2eafd075b8b1774162c948644af01",
+  "command": [
+    "C:/Python314/python.exe",
+    "-I",
+    "scripts/linux_gate.py",
+    "pytest",
+    "--label",
+    "R11-CANONICAL-GROUNDING-CONTEXT139",
+    "--leg",
+    "B",
+    "--",
+    "--tb=line",
+    "tests/unit/brain/test_brain_grounding.py",
+    "tests/unit/brain/test_brain_context.py",
+    "tests/architecture/test_tripwires.py::test_no_import_time_side_effect_and_no_mutable_global_in_src"
+  ],
+  "all976_SAME2_inventory977_head_status_exact": true,
+  "raw_audits_required": true,
+  "whole_component_or_full_R11_acceptance": false
+}

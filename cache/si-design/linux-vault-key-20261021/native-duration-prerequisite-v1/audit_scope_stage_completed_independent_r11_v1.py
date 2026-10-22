@@ -68,6 +68,12 @@ assert release["status"] == "ROOT_RELEASE_DURATION_ARM_SCOPE_STAGE_FENCES_TWO_CO
 assert release["host_runner_sha256"] == HOST and release["inner_runner_sha256"] == INNER and release["plan_sha256"] == PLAN
 for path, digest in release["root_and_independent_preparation_review_pins"].items():
     assert sha(H / path) == digest
+for label in ("prior_single_root_review", "prior_single_independent_execution_review"):
+    path = Path(release[label + "_path"])
+    assert path.resolve().is_relative_to(H) and sha(path) == release[label + "_sha256"]
+assert sha(H / "arm-single-runtime-completed-author-packet-r11-v1.json") == release["prior_single_author_packet_sha256"]
+for path, digest in release["running_original_whole_freeze_pin_no_whole_acceptance"].items():
+    assert sha(Path(path)) == digest
 guard_path = Path(release["actual_guard_path"])
 assert guard_path.resolve().is_relative_to(H) and sha(guard_path) == release["actual_guard_sha256"] == start["actual_guard_sha256"] == terminal["actual_guard_sha256"] == GUARD
 guard = read(guard_path)

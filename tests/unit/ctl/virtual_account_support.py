@@ -24,7 +24,11 @@ from trader.risk.virtual_account import VirtualAccount, VirtualGenesisCommitted
 from trader_domain.clock import ClockOffsetPolicy, ManualClock
 from trader_domain.risk_intent import RiskBook
 from trader_domain.risk_reservations import ReservationLedger, empty_ledger
-from trader_domain.virtual_account import VirtualAccountConfig, VirtualSeedOrigin
+from trader_domain.virtual_account import (
+    VirtualAccountConfig,
+    VirtualSeedOrigin,
+    VirtualStaticPosition,
+)
 
 MS = 1_000_000
 SECOND = 1_000_000_000
@@ -70,7 +74,10 @@ def run[T](coroutine: Coroutine[Any, Any, T]) -> T:
 
 
 def config(
-    *, book: RiskBook = RiskBook.PAPER, capital: Decimal = Decimal(10_000)
+    *,
+    book: RiskBook = RiskBook.PAPER,
+    capital: Decimal = Decimal(10_000),
+    static: tuple[VirtualStaticPosition, ...] = (),
 ) -> VirtualAccountConfig:
     """Explicit scenario configuration, not an authenticated native loader."""
     return VirtualAccountConfig(
@@ -83,6 +90,7 @@ def config(
             row_timestamp_utc_ns=None,
             actor_kind=None,
         ),
+        static_positions=static,
     )
 
 
@@ -133,7 +141,9 @@ class GenesisWorld:
         )
 
 
-def pending_world(*, other_book: bool = False) -> GenesisWorld:
+def pending_world(
+    *, other_book: bool = False, static: tuple[VirtualStaticPosition, ...] = ()
+) -> GenesisWorld:
     """Build one real pending repository with an optional genuine sibling book."""
     clock = GenesisClock()
     http = ScriptedTransport(clock, uplink_ns=10 * MS, downlink_ns=10 * MS)
@@ -143,7 +153,7 @@ def pending_world(*, other_book: bool = False) -> GenesisWorld:
         clock_policy=ClockOffsetPolicy(sample_count=3),
         sync_clock_on_connect=False,
     )
-    chosen = config()
+    chosen = config(static=static)
     other = _case() if other_book else None
     if other is not None:
         other = (

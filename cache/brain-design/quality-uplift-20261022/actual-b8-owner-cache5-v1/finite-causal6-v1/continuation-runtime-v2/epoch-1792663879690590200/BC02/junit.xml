@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="1" time="0.661" timestamp="2026-10-22T10:11:25.128700+00:00" hostname="df116c672cbb"><testcase classname="tests.unit.brain.test_output_check_owner" name="test_distinct_id_reentry_cannot_overlap_pending_but_next_ordinary_call_is_allowed[begin]" time="0.045"><failure message="Failed: DID NOT RAISE GroundingContractError">tests/unit/brain/test_output_check_owner.py:432: in test_distinct_id_reentry_cannot_overlap_pending_but_next_ordinary_call_is_allowed
+    first_facts = run(owner, first)
+                  ^^^^^^^^^^^^^^^^^
+tests/unit/brain/test_output_check_owner.py:223: in run
+    return owner.exchange_once(plan, link, deadline, journal, timing_ns=TIMING)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/agent/brain/check.py:325: in exchange_once
+    code, answer = _run_closed(self._seen, plan, link, deadline, journal, timing_ns)
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/agent/brain/check.py:257: in _run_closed
+    begin(held.binding)
+tests/unit/brain/test_output_check_owner.py:105: in begin
+    self.begin_action()
+tests/unit/brain/test_output_check_owner.py:415: in reenter
+    refused(
+tests/unit/brain/test_output_check_owner.py:207: in refused
+    with pytest.raises(GroundingContractError) as caught:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE GroundingContractError</failure></testcase></testsuite></testsuites>

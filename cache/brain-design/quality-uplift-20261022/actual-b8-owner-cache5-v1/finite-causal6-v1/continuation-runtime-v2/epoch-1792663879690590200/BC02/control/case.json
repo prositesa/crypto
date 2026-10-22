@@ -1,0 +1,55 @@
+{
+  "id": "BC02",
+  "nodeid": "tests/unit/brain/test_output_check_owner.py::test_distinct_id_reentry_cannot_overlap_pending_but_next_ordinary_call_is_allowed[begin]",
+  "source_relative": "mutants/BC02/source",
+  "pins_relative": "mutants/BC02/source-pins.json",
+  "pins_sha256": "b9841dc89a4a374d2cc99f2782ac07bc79059d5564388012440231f325fb32d0",
+  "changed_path": "src/trader/agent/brain/check.py",
+  "old_sha256": "ea5df39e27ccf29165425973e630ebf0e76a987a9996c0d82069efe0395ba7bd",
+  "new_sha256": "570833c0c313e60d2b7913945e80fda55af67a2ef262fa09a7ad7a1f9fa797ce",
+  "original_node_AST_sha256": "d6832920bd093560555ff3c9ac0b2ce71981a098e2700be280d53858b7dd188e",
+  "original_function_AST_sha256": "e0ce17ec517261a402be3957daf2351e985455e79a7027529bc4f5eb0a0c3f22",
+  "selected_test_AST_sha256": "01fb9567b9fd218a49b9d88f3e520682b456e101995481ebaa9f842d07e2b5f2",
+  "AST_path": [
+    [
+      "body",
+      24
+    ],
+    [
+      "body",
+      3
+    ],
+    [
+      "body",
+      3
+    ],
+    [
+      "body",
+      0
+    ],
+    [
+      "body",
+      0
+    ],
+    [
+      "test",
+      null
+    ]
+  ],
+  "exact_one_edit_AST_proof": true,
+  "whole_module_inverse_AST_exact": true,
+  "inverse_bytes_exact": true,
+  "other29_raw_exact_including_all_tests_config_conftest": true,
+  "baseline_selected_actual_PASS": true,
+  "expected_first_oracle": "The nested refused(...) helper's pytest.raises(GroundingContractError) reports DID NOT RAISE when the distinct-ID call incorrectly runs to a real checked result.",
+  "first_oracle_rules": {
+    "class_fragment": "Failed: DID NOT RAISE",
+    "source_location_fragment": "test_output_check_owner.py:207: in refused",
+    "statement_fragment": "with pytest.raises(GroundingContractError) as caught:",
+    "required_message_fragment": "DID NOT RAISE <class 'trader_domain.brain_grounding.GroundingContractError'>"
+  },
+  "genuine_positive_prerequisite": "Two actual prepare_call_plan calls bind distinct original request IDs and genuine original B1/B2-valid Forecast responses. Original baseline proves the first outer call and the second later ordinary call both return Parsed; nested second call alone is refused before any of its port events.",
+  "guard_interactions_and_limits": "Same-ID reuse is still rejected by seen and would be an expected survivor, so the selected test uses a genuinely DIFFERENT ID. No credit for later second_link.sent/events assertions if pytest.raises fails first. No cross-thread or durable replay claim.",
+  "later_assertions_credit": false,
+  "kill_or_survival_observed": null
+}

@@ -1,0 +1,76 @@
+{
+  "kind": "FINAL_CHANGED_NEW2_STATIC_RESULTS_NO_PRODUCT_IMPORT",
+  "sources": {
+    ".cache\\brain-design\\quality-uplift-20261022\\actual-b8-owner-cache5-v1\\finite-causal6-v1\\formatter-evidence-v1\\observe_first_oracle.py": {
+      "sha256": "a37117fa1b6e79c41e50c0ff96715b3293a302ddefb4e18577dca58b1b77fe7d",
+      "bytes": 15856
+    },
+    ".cache\\brain-design\\quality-uplift-20261022\\actual-b8-owner-cache5-v1\\finite-causal6-v1\\formatter-evidence-v1\\test_observe_first_oracle.py": {
+      "sha256": "5a5183ca26c4e90118c3872b6b5b5e2acb48f6768be4693c567942eb0945efc9",
+      "bytes": 10375
+    }
+  },
+  "results": {
+    "isolated-ruff": {
+      "command": [
+        ".venv/Scripts/ruff.exe",
+        "check",
+        "--no-cache",
+        "--isolated",
+        "--select",
+        "E4,E7,E9,F,I,UP",
+        ".cache\\brain-design\\quality-uplift-20261022\\actual-b8-owner-cache5-v1\\finite-causal6-v1\\formatter-evidence-v1\\observe_first_oracle.py",
+        ".cache\\brain-design\\quality-uplift-20261022\\actual-b8-owner-cache5-v1\\finite-causal6-v1\\formatter-evidence-v1\\test_observe_first_oracle.py"
+      ],
+      "exit": 0,
+      "stdout_sha256": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "format": {
+      "command": [
+        ".venv/Scripts/ruff.exe",
+        "format",
+        "--check",
+        "--isolated",
+        "--line-length",
+        "100",
+        ".cache\\brain-design\\quality-uplift-20261022\\actual-b8-owner-cache5-v1\\finite-causal6-v1\\formatter-evidence-v1\\observe_first_oracle.py",
+        ".cache\\brain-design\\quality-uplift-20261022\\actual-b8-owner-cache5-v1\\finite-causal6-v1\\formatter-evidence-v1\\test_observe_first_oracle.py"
+      ],
+      "exit": 0,
+      "stdout_sha256": "3bc53bf3e981a98a34a852e175bf9b77af841edea74fca595d9aedcbaf9a4938",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "strict-mypy": {
+      "command": [
+        ".venv/Scripts/mypy.exe",
+        "--strict",
+        "--cache-dir=nul",
+        "--no-incremental",
+        ".cache\\brain-design\\quality-uplift-20261022\\actual-b8-owner-cache5-v1\\finite-causal6-v1\\formatter-evidence-v1\\observe_first_oracle.py",
+        ".cache\\brain-design\\quality-uplift-20261022\\actual-b8-owner-cache5-v1\\finite-causal6-v1\\formatter-evidence-v1\\test_observe_first_oracle.py"
+      ],
+      "exit": 0,
+      "stdout_sha256": "0c37c4158c91ef55c724ba017bf6465f26018199badb08e3ff13f98acdf056c2",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "inherited-project-ruff-ALL": {
+      "command": [
+        ".venv/Scripts/ruff.exe",
+        "check",
+        "--no-cache",
+        "--statistics",
+        "--output-format",
+        "json",
+        ".cache\\brain-design\\quality-uplift-20261022\\actual-b8-owner-cache5-v1\\finite-causal6-v1\\formatter-evidence-v1\\observe_first_oracle.py",
+        ".cache\\brain-design\\quality-uplift-20261022\\actual-b8-owner-cache5-v1\\finite-causal6-v1\\formatter-evidence-v1\\test_observe_first_oracle.py"
+      ],
+      "exit": 1,
+      "stdout_sha256": "1bab3456b25c881fc90a5af68b768cf38675d78ccca31d264d8efa5d86575dcc",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "debt_count": 60
+    }
+  },
+  "inherited_ALL_is_policy_RED_debt_not_waiver": true,
+  "product_imports_or_tests": 0
+}

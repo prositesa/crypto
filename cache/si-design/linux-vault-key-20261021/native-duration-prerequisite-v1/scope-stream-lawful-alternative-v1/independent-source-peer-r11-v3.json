@@ -1,0 +1,40 @@
+{
+  "status": "CLEAR_SOURCE_AND_RECORDED_SELECTED_STATICS_ONLY_FUNCTIONAL_UNEXECUTED",
+  "reviewer": "r11_feasibility independent of candidate/statics author",
+  "packet_sha256": "889193306956d1b89c4d1a67db7631b1d7b225ce8ac2180b5010998fcaa06885",
+  "candidate": [
+    {
+      "path": ".cache/si-design/linux-vault-key-20261021/native-duration-prerequisite-v1/scope-stream-lawful-alternative-v1/candidate/tests/architecture/rules/scope.py",
+      "sha256": "55a36c95ac7e5b0125eda58d5be931e061a4df612359d7f08862995f955d1ff9",
+      "bytes": 49300
+    },
+    {
+      "path": ".cache/si-design/linux-vault-key-20261021/native-duration-prerequisite-v1/scope-stream-lawful-alternative-v1/candidate/tests/unit/boundary/test_scope_rule.py",
+      "sha256": "67290397aab868d489d84a9190519ce4cf42ee8b47d1e756a9d81d939655fc16",
+      "bytes": 61917
+    }
+  ],
+  "evidence_pins_exact": 54,
+  "actual2_preimages_exact_now": true,
+  "independent_proofs": {
+    "whole_rule_AST_after_one_function_inverse": true,
+    "whole_rule_source_text_exact_after_one_function_inverse": true,
+    "reference_function_whole_AST_name_only_normalization_exact": true,
+    "all_old_test_definitions_and_module_nonimports_exact": true,
+    "old_assertions_retained": 103,
+    "final_five_static_raw_outputs_hashes_exit0_exact": true,
+    "old_RED_and_intermediate_history_preserved": true
+  },
+  "source_review": {
+    "native_guard": "The unexposed findings literal establishes immutable builtin list/type; native_type(names) neither trusts app list/type aliases nor queries foreign __class__. Truth test only exact native list.",
+    "law": "Same ordered AST walks, 16 isinstance checks and dynamic AST aliases/getters/folding/identifier call point. No node-type cache, no source-provenance exemption, no scanner rule or other path edit.",
+    "nonempty_and_foreign": "Same generator expression and predicate order; one helper call. Extra list reference deleted before list.extend consumes generator, temporary generator deleted on success/failure.",
+    "PEP479": "Predicate search/truth/membership remain inside generator; helper exceptions remain outside. Foreign iterable/list-subclass protocol stays on original path.",
+    "tests_read": "All 6 new families read: 6 iterator variants, same-runtime-type differing __class__/AST aliases, getter predicate donation, 3 StopIteration predicate stages, helper StopIteration and fresh-name lifetime order. 13 cases static forecast only.",
+    "residual": "No guarantee for arbitrary frame-local/code/interpreter rewriting or identical GC scheduling. No latency cause or speedup established."
+  },
+  "statics_scope": "Reused final canonical stdin Ruff check/format each2 and strict mypy selected shadow2 with follow-imports=silent; no rerun/import/functional. No whole-tree static claim.",
+  "functional_cases_collected_or_passed": 0,
+  "actual_adoption_or_gate_acceptance": false,
+  "findings": []
+}

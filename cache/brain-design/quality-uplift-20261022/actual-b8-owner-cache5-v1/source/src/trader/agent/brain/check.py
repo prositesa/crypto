@@ -284,7 +284,7 @@ def _run_closed(
                 active_control=active_control,
             ):
                 code, stage, answer = "UNAVAILABLE", "FINISH", None
-        return _record(held.binding, answer, stage, completed, local_refusal, code)  # noqa: TRY300 -- Completed cleanup first.
+        return _record(held.binding, answer, stage, completed, local_refusal, code)
     except Exception:  # noqa: BLE001 -- Journal/port binding failures do not release a result.
         return "UNAVAILABLE", None
     finally:

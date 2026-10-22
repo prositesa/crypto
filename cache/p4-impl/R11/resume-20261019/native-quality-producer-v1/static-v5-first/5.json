@@ -1,0 +1,91 @@
+[
+  {
+    "cell": null,
+    "code": "PT006",
+    "end_location": {
+      "column": 19,
+      "row": 257
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\tests\\unit\\ctl\\test_native_quality_producer.py",
+    "fix": {
+      "applicability": "unsafe",
+      "edits": [
+        {
+          "content": "(\"callsite\", \"key\")",
+          "end_location": {
+            "column": 19,
+            "row": 257
+          },
+          "location": {
+            "column": 5,
+            "row": 257
+          }
+        }
+      ],
+      "message": "Use a `tuple` for the first argument"
+    },
+    "location": {
+      "column": 5,
+      "row": 257
+    },
+    "message": "Wrong type passed to first argument of `pytest.mark.parametrize`; expected `tuple`",
+    "name": "pytest-parametrize-names-wrong-type",
+    "noqa_row": 257,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/pytest-parametrize-names-wrong-type"
+  },
+  {
+    "cell": null,
+    "code": "C901",
+    "end_location": {
+      "column": 69,
+      "row": 432
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\tests\\unit\\ctl\\test_native_quality_producer.py",
+    "fix": null,
+    "location": {
+      "column": 5,
+      "row": 432
+    },
+    "message": "`test_foreign_raw_operands_are_never_called_and_refused_before_m0` is too complex (13 > 12)",
+    "name": "complex-structure",
+    "noqa_row": 432,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/complex-structure"
+  },
+  {
+    "cell": null,
+    "code": "PT006",
+    "end_location": {
+      "column": 17,
+      "row": 520
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\tests\\unit\\ctl\\test_native_quality_producer.py",
+    "fix": {
+      "applicability": "unsafe",
+      "edits": [
+        {
+          "content": "(\"owner\", \"name\")",
+          "end_location": {
+            "column": 17,
+            "row": 520
+          },
+          "location": {
+            "column": 5,
+            "row": 520
+          }
+        }
+      ],
+      "message": "Use a `tuple` for the first argument"
+    },
+    "location": {
+      "column": 5,
+      "row": 520
+    },
+    "message": "Wrong type passed to first argument of `pytest.mark.parametrize`; expected `tuple`",
+    "name": "pytest-parametrize-names-wrong-type",
+    "noqa_row": 520,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/pytest-parametrize-names-wrong-type"
+  }
+]

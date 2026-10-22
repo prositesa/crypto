@@ -1,0 +1,180 @@
+[
+  {
+    "path": "src/trader/admin/ctl/market_source.py",
+    "before": "aa5f86d709f6d88d1a0b148ed43193278186e3a889e874553c007bfad43d9ba2",
+    "sha256": "f3bc90b86abe2f240cebf3e15b4a1c86d424eb1cb7401afb07280f21928c3f3d",
+    "exit": 1,
+    "problems": [
+      {
+        "cell": null,
+        "code": "SLF001",
+        "end_location": {
+          "column": 42,
+          "row": 1241
+        },
+        "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\market_source.py",
+        "fix": null,
+        "location": {
+          "column": 17,
+          "row": 1241
+        },
+        "message": "Private member accessed: `_capture`",
+        "name": "private-member-access",
+        "noqa_row": 1241,
+        "severity": "error",
+        "url": "https://docs.astral.sh/ruff/rules/private-member-access"
+      },
+      {
+        "cell": null,
+        "code": "SLF001",
+        "end_location": {
+          "column": 54,
+          "row": 1242
+        },
+        "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\market_source.py",
+        "fix": null,
+        "location": {
+          "column": 24,
+          "row": 1242
+        },
+        "message": "Private member accessed: `_current`",
+        "name": "private-member-access",
+        "noqa_row": 1242,
+        "severity": "error",
+        "url": "https://docs.astral.sh/ruff/rules/private-member-access"
+      }
+    ]
+  },
+  {
+    "path": "src/trader/marketdata/publisher.py",
+    "before": "b5a11ee88972b3f8d9d00a0ad896477784122e71362d180253a8ff22ec08ade7",
+    "sha256": "b5a11ee88972b3f8d9d00a0ad896477784122e71362d180253a8ff22ec08ade7",
+    "exit": 0,
+    "problems": []
+  },
+  {
+    "path": "src/trader/risk/market_source.py",
+    "before": "fac9ec81a094197f5e8e61b3381672e91d70d1f88a82a5d13858888e1396e256",
+    "sha256": "fac9ec81a094197f5e8e61b3381672e91d70d1f88a82a5d13858888e1396e256",
+    "exit": 0,
+    "problems": []
+  },
+  {
+    "path": "src/trader_domain/market_source.py",
+    "before": "47acfeeba1941e952772536406be13417e33e57f2d73fb747eabfe566668ea2c",
+    "sha256": "47acfeeba1941e952772536406be13417e33e57f2d73fb747eabfe566668ea2c",
+    "exit": 0,
+    "problems": []
+  },
+  {
+    "path": "src/trader_domain/quality_publication.py",
+    "before": "388ac3fc474ba047cdeb9a13c8212d1922c0de72c4dd87bb145722b2435a9ff7",
+    "sha256": "388ac3fc474ba047cdeb9a13c8212d1922c0de72c4dd87bb145722b2435a9ff7",
+    "exit": 0,
+    "problems": []
+  },
+  {
+    "path": "tests/unit/ctl/test_native_quality_producer.py",
+    "before": "c0712b5c952757136eda68536c63f95c681e9dcf54abaffbf1ec5b9a629c027b",
+    "sha256": "ce1d7a5a6e8134ea136643f8ba69998160ff33d0ed269ee826820a384ab386ff",
+    "exit": 1,
+    "problems": [
+      {
+        "cell": null,
+        "code": "PT006",
+        "end_location": {
+          "column": 19,
+          "row": 257
+        },
+        "filename": "C:\\Users\\NSDAA\\CRYPTO\\tests\\unit\\ctl\\test_native_quality_producer.py",
+        "fix": {
+          "applicability": "unsafe",
+          "edits": [
+            {
+              "content": "(\"callsite\", \"key\")",
+              "end_location": {
+                "column": 19,
+                "row": 257
+              },
+              "location": {
+                "column": 5,
+                "row": 257
+              }
+            }
+          ],
+          "message": "Use a `tuple` for the first argument"
+        },
+        "location": {
+          "column": 5,
+          "row": 257
+        },
+        "message": "Wrong type passed to first argument of `pytest.mark.parametrize`; expected `tuple`",
+        "name": "pytest-parametrize-names-wrong-type",
+        "noqa_row": 257,
+        "severity": "error",
+        "url": "https://docs.astral.sh/ruff/rules/pytest-parametrize-names-wrong-type"
+      },
+      {
+        "cell": null,
+        "code": "C901",
+        "end_location": {
+          "column": 69,
+          "row": 432
+        },
+        "filename": "C:\\Users\\NSDAA\\CRYPTO\\tests\\unit\\ctl\\test_native_quality_producer.py",
+        "fix": null,
+        "location": {
+          "column": 5,
+          "row": 432
+        },
+        "message": "`test_foreign_raw_operands_are_never_called_and_refused_before_m0` is too complex (13 > 12)",
+        "name": "complex-structure",
+        "noqa_row": 432,
+        "severity": "error",
+        "url": "https://docs.astral.sh/ruff/rules/complex-structure"
+      },
+      {
+        "cell": null,
+        "code": "PT006",
+        "end_location": {
+          "column": 17,
+          "row": 520
+        },
+        "filename": "C:\\Users\\NSDAA\\CRYPTO\\tests\\unit\\ctl\\test_native_quality_producer.py",
+        "fix": {
+          "applicability": "unsafe",
+          "edits": [
+            {
+              "content": "(\"owner\", \"name\")",
+              "end_location": {
+                "column": 17,
+                "row": 520
+              },
+              "location": {
+                "column": 5,
+                "row": 520
+              }
+            }
+          ],
+          "message": "Use a `tuple` for the first argument"
+        },
+        "location": {
+          "column": 5,
+          "row": 520
+        },
+        "message": "Wrong type passed to first argument of `pytest.mark.parametrize`; expected `tuple`",
+        "name": "pytest-parametrize-names-wrong-type",
+        "noqa_row": 520,
+        "severity": "error",
+        "url": "https://docs.astral.sh/ruff/rules/pytest-parametrize-names-wrong-type"
+      }
+    ]
+  },
+  {
+    "path": "tests/unit/marketdata/test_native_quality_inputs.py",
+    "before": "54edae53e764472fbb4e96d85590bf013c56cc05bf3f877e521d1b3e186c5137",
+    "sha256": "4f8d6c78fa84355d166ca951f0a3fded3a90a58fcd8e9224459bbbf479c53c7f",
+    "exit": 0,
+    "problems": []
+  }
+]

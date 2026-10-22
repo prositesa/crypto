@@ -1146,7 +1146,11 @@ class BinanceMarketSource:
         own = _nq_values(publisher, VerdictPublisher)
         candidate = own.get("_native_quality_candidate")
         return (
-            invocation.callsite == "VerdictPublisher._produce_native_quality"
+            type(invocation.callsite) is str
+            and type(invocation.key) is tuple
+            and all(type(part) is str for part in invocation.key)
+            and type(invocation.revision) is int
+            and invocation.callsite == "VerdictPublisher._produce_native_quality"
             and invocation.key == ("NATIVE_PASS",)
             and invocation.family is _SourceFamily.QUALITY
             and invocation.owner is publisher
@@ -1233,8 +1237,10 @@ class BinanceMarketSource:
             if prepared is None:
                 return None
             outward, update = prepared
-            if (self._controller._capture() is not invocation.expected_root
-                    or not invocation.operations._current(invocation)):
+            if (
+                self._controller._capture() is not invocation.expected_root
+                or not invocation.operations._current(invocation)
+            ):
                 return None
             candidate = (invocation, update)
             publisher._native_quality_candidate = candidate  # noqa: SLF001 - fixed native capture or detached mathematical scratch

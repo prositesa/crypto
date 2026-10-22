@@ -1,0 +1,86 @@
+{
+  "status": "CACHE_SOURCE6_STATIC_PREPARATION_CLOSED_NOT_ACTUAL_OR_RUNTIME_ACCEPTANCE",
+  "grant_sha256": "97dd6e0581ad70d6503620c274135c18a780a0fef528cdcc780fd1a3a2c42c51",
+  "paths6_pins": {
+    "src/trader/admin/ctl/market_source.py": "e7014c4dffbab170e8f3daad178fd9633badc8910779ec10ade43e08841771db",
+    "src/trader/marketdata/publisher.py": "c71dae3eaee5c3ab659758811c28467aa222652f0851576279f919590fab8369",
+    "src/trader/risk/market_source.py": "1efbf77070e2b1d80aacd2375ced8061f153ba3b6cb6336428628a90ee7272ef",
+    "src/trader_domain/market_source.py": "347589cf82e35a2c18e75064168a4afdb95fc3d571329e1966d0963376111c6b",
+    "tests/unit/ctl/test_native_quality_producer.py": "c353af9b16c821da7531561b9c05db3f7f805ea89fd62734fe98a198d00d711c",
+    "tests/unit/ctl/test_native_quality_operation_binding.py": "d2423ba87fa5d7b041f3ca213941b76b522a0fffb026ca3bd7eba68d35cc764f"
+  },
+  "preimage5_pins": {
+    "src/trader/admin/ctl/market_source.py": "e073bd1af9af638a74f757e61e6c418cdee68b6c422ea27012c17e1d81022d6e",
+    "src/trader/marketdata/publisher.py": "b5a11ee88972b3f8d9d00a0ad896477784122e71362d180253a8ff22ec08ade7",
+    "src/trader/risk/market_source.py": "c3cb90ca5164ba4b1f7fa2a4ac0e888002a1308d4003bc667ca922ac8dd71777",
+    "src/trader_domain/market_source.py": "47acfeeba1941e952772536406be13417e33e57f2d73fb747eabfe566668ea2c",
+    "tests/unit/ctl/test_native_quality_producer.py": "d363087206cd75f76baf412e95bd4e4e182e82cd332fd0ec224d504494286192"
+  },
+  "actual_selected_preimages_still_exact_at_closure": true,
+  "frozen_source6_snapshot": "frozen-source6",
+  "evidence_manifest": {
+    "path": "candidate6-evidence-pins-01a16039.json",
+    "sha256": "743621d55828e2a7d40127d86ea6b7d2ce330661cec89595bab94a791945a167",
+    "entries": 218
+  },
+  "source_proofs": {
+    "root_source5_original_epoch": {
+      "path": "candidate5-root-source-review.json",
+      "sha256": "d793e143f191e9d5b95f760db98c6c34903a5c50389e286e59af301f38238f72"
+    },
+    "final_inverse_AST": {
+      "path": "proof-epoch0003/candidate6-inverse-ast-proof-01a16039.json",
+      "sha256": "a30af5a0534775d9c6df881f94c0d38d404bfa4de7a06bb38142398079c3116b"
+    },
+    "publisher_typing_only_epoch": {
+      "path": "publisher-typing-epoch-inverse-01a16039.json",
+      "sha256": "ad259fd8c4f8ceb644838f04346c7e9e1c76ed52bfcb587ca86723fae97cedd3"
+    },
+    "old_functions_exact_outside_declared_wiring_and_11_docs": 224,
+    "old_SourceOperations_store_CAS_root_fields_and_lease_alias_exact": true,
+    "old_cleanup_all_assertions_and_decorators_retained": true,
+    "NEW85f_all_assertions_retained_plus_badkind_and_descriptor_controls": true
+  },
+  "statics": {
+    "receipt": "statics/run0003/receipt.json",
+    "sha256": "c25fa2cef89838c141ae192349629c0bd34acdeccd15cdfac9a55d6bdef28ffd",
+    "tools": [
+      "Ruff check6 PASS",
+      "Ruff format6 PASS",
+      "strict mypy6 PASS"
+    ],
+    "original_HYG_scope_findings": [],
+    "new_waivers_or_grants": [],
+    "python": "3.14.8 (main, Oct  6 2026, 01:59:23) [GCC 14.2.0]",
+    "machine": "x86_64",
+    "uid": 1000,
+    "HOME": "/home/tester",
+    "network": "none",
+    "image": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+    "seconds": 16.111,
+    "original_conftest": "not executed; scanner PROJECT_ROOT metadata only",
+    "functional_tests_or_collection_executed": 0,
+    "product_runtime_imports": false
+  },
+  "preserved_history": [
+    "NEWtest85f reviewed original -> 2910 adds initial bad kind and two descriptor cases; no old assertions removed.",
+    "statics/run0001 RED: Ruff/format PASS, strict three errors (publisher Any-return, two test private reexports); HYG/scope empty.",
+    "typing-epoch0002-before retains publisherdcb7 and NEW2910; typing alias/vars reader changes only.",
+    "statics/run0002 RED: strict/format PASS; Ruff TC003 for test-only Callable import. HYG/scope empty.",
+    "typing-epoch0003-before retains NEW6431 and original proof script; Callable moved under TYPE_CHECKING only.",
+    "statics/run0003 GREEN applies only finalc71/d242 and other four exact files; no runtime claim inherited."
+  ],
+  "new_test_static_forecast_only": {
+    "families": 8,
+    "cases": 16,
+    "collected_or_executed": 0
+  },
+  "next_root_owned_verification": "After independent source/static review and published actual6 claim/adoption, root chooses one actual focused native old module + NEW module + architecture/import/HYG then combined whole. No duplicate cache functional run authorized.",
+  "limits": [
+    "Closed metadata tuple anchors original class/functions; install first before source callbacks; reads outside publication CAS.",
+    "No source world/readiness authority from metadata; no arbitrary Python private closure/global isolation claim.",
+    "Initial held native predicate/store CAS and original three controller/root anchors remain unchanged.",
+    "Held discard action remains off-lock; original winner/history/assertions preserved by fixture-only injection change.",
+    "No actual source/docs/HF/SAME2/memory/git/sync/router/account/model/network changes by this cache preparation."
+  ]
+}

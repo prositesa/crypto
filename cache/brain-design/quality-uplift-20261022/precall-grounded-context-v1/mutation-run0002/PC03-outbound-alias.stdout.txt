@@ -1,0 +1,16 @@
+SOURCE_PROOF {"path": "/tmp/PC03-outbound-alias/src/trader_harness/providers/context.py", "sha256": "84cf921b5fd676ebe8a8f7e5b667677cc4e43f18f6dc918d799e1653e304030a"}
+F                                                                        [100%]
+=================================== FAILURES ===================================
+_________ test_every_outbound_and_inspection_is_a_fresh_detached_value _________
+
+    def test_every_outbound_and_inspection_is_a_fresh_detached_value() -> None:
+        request, pack = original()
+        owner = prepare(request, pack)
+        first, second = owner.outbound_request(), owner.outbound_request()
+>       assert first is not second
+E       AssertionError: assert BrainCallRequest(request_id='req_377HSCQFRBTABCTFQJX6FS2XXT', cycle_id='cyc_FKMEK42F3KGJT9RWC5GW9T5YKC', role=<Role.FO...ARY_01a16039\nالعربية', model_id='claude-sonnet-4-5', account_id='acc_01JABCDEFGHJKMNPQRSTVWXYZ0', deadline_utc_ns=200) is not BrainCallRequest(request_id='req_377HSCQFRBTABCTFQJX6FS2XXT', cycle_id='cyc_FKMEK42F3KGJT9RWC5GW9T5YKC', role=<Role.FO...ARY_01a16039\nالعربية', model_id='claude-sonnet-4-5', account_id='acc_01JABCDEFGHJKMNPQRSTVWXYZ0', deadline_utc_ns=200)
+
+tests/test_grounded_context.py:226: AssertionError
+=========================== short test summary info ============================
+FAILED ../../control::test_every_outbound_and_inspection_is_a_fresh_detached_value
+1 failed in 0.73s

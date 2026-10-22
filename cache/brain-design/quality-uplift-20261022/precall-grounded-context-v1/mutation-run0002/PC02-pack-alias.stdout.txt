@@ -1,0 +1,62 @@
+SOURCE_PROOF {"path": "/tmp/PC02-pack-alias/src/trader_harness/providers/context.py", "sha256": "79f1ffa6f39e1704776c664a365e5ae41177e0c2e60b88a508ab5b3a6bb2435c"}
+F                                                                        [100%]
+=================================== FAILURES ===================================
+________ test_true_precall_owner_survives_caller_and_transport_mutation ________
+
+    def test_true_precall_owner_survives_caller_and_transport_mutation() -> None:
+        request, pack = original()
+        good_result = result_for(request, text(valid_answer(pack, FORECAST)))
+        owner = prepare(request, pack)
+        before = owner.inspection()
+        outbound = owner.outbound_request()
+        requests = {PROVIDER: outbound}
+    
+        class Fake:
+            calls = 0
+    
+            def status(self) -> ProviderStatusReport:
+                raise AssertionError("no status/account/model call")
+    
+            def call(self, supplied: BrainCallRequest) -> BrainCallResult:
+                self.calls += 1
+                assert supplied is not request
+                assert supplied is not outbound
+                object.__setattr__(request, "account_id", OTHER_ACCOUNT)
+                object.__setattr__(request, "deadline_utc_ns", 1)
+                object.__setattr__(request, "user_text", "changed caller text")
+                object.__setattr__(pack.symbols[0].mark, "mark", Decimal(1))
+                object.__setattr__(outbound, "account_id", OTHER_ACCOUNT)
+                object.__setattr__(supplied, "system_text", "changed delivered copy")
+                requests.clear()
+                return good_result
+    
+        fake = Fake()
+        result = dispatch_role_once(
+            Role.FORECASTER,
+            RoleRouting(),
+            {PROVIDER: SeatState(ready=True)},
+            {PROVIDER: fake},
+            requests,
+            now_utc_ns=NOW,
+        )
+        assert result is not None
+        assert fake.calls == 1
+>       assert type(owner.validate_result(result)) is Parsed
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_grounded_context.py:216: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/trader_harness/providers/context.py:106: in validate_result
+    _refuse(code)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+code = 'INPUT'
+
+    def _refuse(code: str) -> NoReturn:
+>       raise GroundingContractError(code)
+E       trader_harness.providers.grounding.GroundingContractError: grounding contract refused: INPUT
+
+src/trader_harness/providers/context.py:123: GroundingContractError
+=========================== short test summary info ============================
+FAILED ../../control::test_true_precall_owner_survives_caller_and_transport_mutation
+1 failed in 0.73s

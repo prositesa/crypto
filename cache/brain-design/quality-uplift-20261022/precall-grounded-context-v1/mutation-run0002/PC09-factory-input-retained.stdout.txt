@@ -1,0 +1,105 @@
+SOURCE_PROOF {"path": "/tmp/PC09-factory-input-retained/src/trader_harness/providers/context.py", "sha256": "55883ab5d49f08ccf982a9c4760b755586d8ffe009a690b663442a8484f3d9c9"}
+F                                                                        [100%]
+=================================== FAILURES ===================================
+______ test_invalid_context_refuses_before_any_parser_or_transport[role] _______
+
+case = 'role'
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x78f7ae1e3950>
+
+    @pytest.mark.parametrize(
+        "case",
+        [
+            "schema",
+            "role",
+            "probe",
+            "pack",
+            "forecast_symbol",
+            "candidate_missing",
+            "candidate_unknown",
+        ],
+    )
+    def test_invalid_context_refuses_before_any_parser_or_transport(
+        case: str, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        request, pack = original(ADVISOR if case.startswith("candidate") else FORECAST)
+        symbol = "BTCUSDT" if case.startswith("candidate") else None
+        updates: dict[str, object] = {}
+        if case == "schema":
+            updates["output_schema_id"] = "brain.unknown.v1"
+        elif case == "role":
+            updates["role"] = Role.FINAL
+        elif case == "probe":
+            updates.update(purpose=CallPurpose.PROBE, pack_sha256=None, pack_ref=None)
+        elif case == "pack":
+            updates.update(pack_sha256="0" * 64, pack_ref="pk_" + "0" * 16)
+        elif case == "forecast_symbol":
+            symbol = "BTCUSDT"
+        elif case == "candidate_missing":
+            symbol = None
+        elif case == "candidate_unknown":
+            symbol = "DOGEUSDT"
+            assert symbol not in pack.symbol_names()
+        request = request.model_copy(update=updates)
+        calls: list[str] = []
+    
+        def forbidden(*_args: object, **_kwargs: object) -> None:
+            calls.append("parse or validation")
+            raise AssertionError("preparation must not invent a result")
+    
+        monkeypatch.setattr(grounding, "parse_output", forbidden)
+        monkeypatch.setattr(context, "validate_transport_output", forbidden)
+>       private_refusal(lambda: prepare(request, pack, symbol=symbol), "CONTEXT", request, pack)
+
+tests/test_grounded_context.py:344: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+action = <function test_invalid_context_refuses_before_any_parser_or_transport.<locals>.<lambda> at 0x78f7adefb530>
+code = 'CONTEXT'
+private = (BrainCallRequest(request_id='req_377HSCQFRBTABCTFQJX6FS2XXT', cycle_id='cyc_FKMEK42F3KGJT9RWC5GW9T5YKC', role=<Role.F...DT.book', 'ETHUSDT.funding', 'ETHUSDT.mark', 'ETHUSDT.quality', 'ETHUSDT.regime', 'ETHUSDT.session', 'ETHUSDT.stats')))
+
+    def private_refusal(
+        action: Callable[[], object], code: str, *private: object
+    ) -> GroundingContractError:
+        with pytest.raises(GroundingContractError) as caught:
+            action()
+        error = caught.value
+        assert error.code == code
+        assert str(error) == "grounding contract refused: " + code
+        assert error.args == ("grounding contract refused: " + code,)
+        assert error.__context__ is None
+        assert error.__cause__ is None
+        assert CANARY not in "".join(traceback.format_exception(error))
+        found = False
+        tb = error.__traceback__
+        forbidden = {
+            "self",
+            "owner",
+            "bound_provider",
+            "request",
+            "pack",
+            "result",
+            "mode",
+            "symbol",
+            "policy",
+            "checker",
+            "method",
+            "held_request",
+            "held_pack",
+            "tree",
+            "held_policy",
+            "error",
+        }
+        while tb is not None:
+            frame = tb.tb_frame
+            if frame.f_code.co_filename == context.__file__:
+                found = True
+                assert frame.f_code.co_freevars == ()
+                local = frame.f_locals
+>               assert all(key not in local or local[key] is None for key in forbidden)
+E               assert False
+E                +  where False = all(<generator object private_refusal.<locals>.<genexpr> at 0x78f7adea6f80>)
+
+tests/test_grounded_context.py:158: AssertionError
+=========================== short test summary info ============================
+FAILED ../../control::test_invalid_context_refuses_before_any_parser_or_transport[role]
+1 failed in 0.75s

@@ -1,0 +1,79 @@
+SOURCE_PROOF {"path": "/tmp/PC10-validation-self-retained/src/trader_harness/providers/context.py", "sha256": "07d24808f30832e8eb43658dc872818b03db66ec2ad12f6b82a40a8a025048ce"}
+F                                                                        [100%]
+=================================== FAILURES ===================================
+_ test_supplied_result_cannot_rebind_original_context[model-other-model-IDENTITY] _
+
+field = 'model', value = 'other-model', code = 'IDENTITY'
+
+    @pytest.mark.parametrize(
+        ("field", "value", "code"),
+        [
+            ("provider_id", ProviderId.AGY_CLI, "IDENTITY"),
+            ("account_id", OTHER_ACCOUNT, "IDENTITY"),
+            ("model", "other-model", "IDENTITY"),
+            ("received_utc_ns", DEADLINE + 1, "CHRONOLOGY"),
+        ],
+    )
+    def test_supplied_result_cannot_rebind_original_context(
+        field: str, value: object, code: str
+    ) -> None:
+        request, pack = original()
+        owner = prepare(request, pack)
+        good = result_for(request, text(valid_answer(pack, FORECAST)))
+        bad = good.model_copy(update={field: value})
+        before = owner.inspection()
+>       private_refusal(lambda: owner.validate_result(bad), code, owner, request, pack, bad)
+
+tests/test_grounded_context.py:450: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+action = <function test_supplied_result_cannot_rebind_original_context.<locals>.<lambda> at 0x76934fd93690>
+code = 'IDENTITY'
+private = (PreparedGroundedContext(), BrainCallRequest(request_id='req_377HSCQFRBTABCTFQJX6FS2XXT', cycle_id='cyc_FKMEK42F3KGJT9...one, cost_usd_estimate=None), exit_code=0, signal=None, stderr_sha256=None, quota_until_utc_ns=None, lockdown_ok=True))
+
+    def private_refusal(
+        action: Callable[[], object], code: str, *private: object
+    ) -> GroundingContractError:
+        with pytest.raises(GroundingContractError) as caught:
+            action()
+        error = caught.value
+        assert error.code == code
+        assert str(error) == "grounding contract refused: " + code
+        assert error.args == ("grounding contract refused: " + code,)
+        assert error.__context__ is None
+        assert error.__cause__ is None
+        assert CANARY not in "".join(traceback.format_exception(error))
+        found = False
+        tb = error.__traceback__
+        forbidden = {
+            "self",
+            "owner",
+            "bound_provider",
+            "request",
+            "pack",
+            "result",
+            "mode",
+            "symbol",
+            "policy",
+            "checker",
+            "method",
+            "held_request",
+            "held_pack",
+            "tree",
+            "held_policy",
+            "error",
+        }
+        while tb is not None:
+            frame = tb.tb_frame
+            if frame.f_code.co_filename == context.__file__:
+                found = True
+                assert frame.f_code.co_freevars == ()
+                local = frame.f_locals
+>               assert all(key not in local or local[key] is None for key in forbidden)
+E               assert False
+E                +  where False = all(<generator object private_refusal.<locals>.<genexpr> at 0x76934f708660>)
+
+tests/test_grounded_context.py:158: AssertionError
+=========================== short test summary info ============================
+FAILED ../../control::test_supplied_result_cannot_rebind_original_context[model-other-model-IDENTITY]
+1 failed in 0.70s

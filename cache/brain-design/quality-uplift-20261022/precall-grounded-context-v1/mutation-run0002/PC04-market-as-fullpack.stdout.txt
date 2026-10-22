@@ -1,0 +1,20 @@
+SOURCE_PROOF {"path": "/tmp/PC04-market-as-fullpack/src/trader_harness/providers/context.py", "sha256": "5f8a70aef3df52f5aedb35c468ee5bfe5cf6022b895156a70de8358796f1cb9e"}
+F                                                                        [100%]
+=================================== FAILURES ===================================
+_______ test_fullpack_hash_does_not_collapse_selfreview_into_market_hash _______
+
+    def test_fullpack_hash_does_not_collapse_selfreview_into_market_hash() -> None:
+        request, pack = original()
+        other = review_pack(pack)
+        first, second = prepare(request, pack).inspection(), prepare(request, other).inspection()
+        assert first.market_pack_sha256 == second.market_pack_sha256 == pack.content_sha256()
+        assert first.pack_ref == second.pack_ref == pack.pack_ref
+>       assert first.full_pack_canonical_sha256 != second.full_pack_canonical_sha256
+E       AssertionError: assert '53feea3e51435492f7845743c93451d3a4877ac48a0aa0ef688484ac47757bbe' != '53feea3e51435492f7845743c93451d3a4877ac48a0aa0ef688484ac47757bbe'
+E        +  where '53feea3e51435492f7845743c93451d3a4877ac48a0aa0ef688484ac47757bbe' = GroundedContextView().full_pack_canonical_sha256
+E        +  and   '53feea3e51435492f7845743c93451d3a4877ac48a0aa0ef688484ac47757bbe' = GroundedContextView().full_pack_canonical_sha256
+
+tests/test_grounded_context.py:265: AssertionError
+=========================== short test summary info ============================
+FAILED ../../control::test_fullpack_hash_does_not_collapse_selfreview_into_market_hash
+1 failed in 0.73s

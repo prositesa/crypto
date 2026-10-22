@@ -1,0 +1,79 @@
+SOURCE_PROOF {"path": "/tmp/PC08-inspection-self-retained/src/trader_harness/providers/context.py", "sha256": "5f682a171a13332d29736426fcc7c964cd80ebf365e802ce7dbf919eff0c356f"}
+F                                                                        [100%]
+=================================== FAILURES ===================================
+_ test_all_public_copy_failures_clear_owned_frames_and_keep_owner_usable[inspection-replace] _
+
+method = 'inspection', helper = 'replace'
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x70263579f950>
+
+    @pytest.mark.parametrize(
+        ("method", "helper"), [("outbound_request", "_copy_request"), ("inspection", "replace")]
+    )
+    def test_all_public_copy_failures_clear_owned_frames_and_keep_owner_usable(
+        method: str, helper: str, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        request, pack = original()
+        owner = prepare(request, pack)
+        before = owner.inspection()
+        original_helper = getattr(context, helper)
+    
+        def refuse(*_args: object, **_kwargs: object) -> None:
+            raise RuntimeError(CANARY)
+    
+        with monkeypatch.context() as patch:
+            patch.setattr(context, helper, refuse)
+>           private_refusal(getattr(owner, method), "UNAVAILABLE", owner, request, pack)
+
+tests/test_grounded_context.py:520: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+action = <bound method PreparedGroundedContext.inspection of PreparedGroundedContext()>
+code = 'UNAVAILABLE'
+private = (PreparedGroundedContext(), BrainCallRequest(request_id='req_377HSCQFRBTABCTFQJX6FS2XXT', cycle_id='cyc_FKMEK42F3KGJT9...DT.book', 'ETHUSDT.funding', 'ETHUSDT.mark', 'ETHUSDT.quality', 'ETHUSDT.regime', 'ETHUSDT.session', 'ETHUSDT.stats')))
+
+    def private_refusal(
+        action: Callable[[], object], code: str, *private: object
+    ) -> GroundingContractError:
+        with pytest.raises(GroundingContractError) as caught:
+            action()
+        error = caught.value
+        assert error.code == code
+        assert str(error) == "grounding contract refused: " + code
+        assert error.args == ("grounding contract refused: " + code,)
+        assert error.__context__ is None
+        assert error.__cause__ is None
+        assert CANARY not in "".join(traceback.format_exception(error))
+        found = False
+        tb = error.__traceback__
+        forbidden = {
+            "self",
+            "owner",
+            "bound_provider",
+            "request",
+            "pack",
+            "result",
+            "mode",
+            "symbol",
+            "policy",
+            "checker",
+            "method",
+            "held_request",
+            "held_pack",
+            "tree",
+            "held_policy",
+            "error",
+        }
+        while tb is not None:
+            frame = tb.tb_frame
+            if frame.f_code.co_filename == context.__file__:
+                found = True
+                assert frame.f_code.co_freevars == ()
+                local = frame.f_locals
+>               assert all(key not in local or local[key] is None for key in forbidden)
+E               assert False
+E                +  where False = all(<generator object private_refusal.<locals>.<genexpr> at 0x702635ab9e00>)
+
+tests/test_grounded_context.py:158: AssertionError
+=========================== short test summary info ============================
+FAILED ../../control::test_all_public_copy_failures_clear_owned_frames_and_keep_owner_usable[inspection-replace]
+1 failed in 0.72s

@@ -1,4 +1,4 @@
-- [AI trader desktop app](project_ai-trader-desktop.md) - SAME: actualguard216GREEN/root+peer, whole24169 pending; qualitysource45RED+latecausal2 repair; B2grounding75 reviewed, calibration lineage audit active; v6 FAILED/causeUNKNOWN (2026-10-22)
+- [AI trader desktop app](project_ai-trader-desktop.md) - SAME: guardwhole24169GREEN/root+peer; quality20 static76 pending freshfreeze; cohort74/precall63 cache CLOSED; reader3 cache active; v6FAILED/causeUNKNOWN (2026-10-22)
 
 
 

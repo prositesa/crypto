@@ -1,0 +1,51 @@
+{
+  "status": "PREPARED_ONLY_RUNTIME_HOLD_UNTIL_FRESH_ROOT_FREEZE_AND_SOURCE_PEER",
+  "bundle_sha256": "e7f0bccfadb5d3c4c96b84e6aeff315600e20afb0e9be9c66fcf686bee4eed6a",
+  "new_suite": {
+    "selectors": [
+      "tests/unit/ctl/test_native_quality_producer.py",
+      "tests/unit/marketdata/test_native_quality_inputs.py"
+    ],
+    "static_expected_cases": 76
+  },
+  "affected_existing_modules": {
+    "tests/unit/marketdata/test_quality_publication.py": {
+      "sha256": "9de54b910552df673c6b64165b47e0081a86269e28e3b2438d2634ebcce39d84",
+      "test_function_count_not_case_acceptance": 29,
+      "reason": "Legacy quality DTO/copy graph compatibility; original functions retained beside new structural time variant."
+    },
+    "tests/unit/marketdata/test_publisher.py": {
+      "sha256": "8a6ef225fd4db0c5b4b555a6fa1a042e44ece1477219d4f37df494168930796d",
+      "test_function_count_not_case_acceptance": 62,
+      "reason": "Original legacy producer/reset/forget math/counters/hysteresis compatibility beside the new transient candidate field."
+    },
+    "tests/unit/risk/test_market_source.py": {
+      "sha256": "785109e9f69033d7399c57e76b1678e1cf7d048c06714e9de2dcda8c52404be9",
+      "test_function_count_not_case_acceptance": 16,
+      "reason": "Original market same-root CAS/fence/row behavior; native child must be carried without altering legacy publish body."
+    },
+    "tests/unit/ctl/test_market_source_wiring.py": {
+      "sha256": "64cc5968e400ccf06c9787495288b73ed2faa725fddc8dd44149e0a839dec7ec",
+      "test_function_count_not_case_acceptance": 8,
+      "reason": "Original bridge/source operation composition and legacy publication wiring retained beside the native path."
+    }
+  },
+  "order": "First run the two new modules under normal immutable snapshot with tb=line and normal package imports. Preserve any RED terminal without treating fail-fast/collection as acceptance. After source concerns and the new suite are closed, run only the four affected old modules; no old guard211 or whole gate repeat.",
+  "image": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+  "bounds": {
+    "normal_memory": "4GiB unchanged",
+    "network": false,
+    "suite_timeout_s": 480,
+    "source_mount": "readonly",
+    "snapshot_before_overlays": 970,
+    "expected_tracked_after_5_replacements_2_additions": 971,
+    "snapshot_including_original_hash_only_extra": 972
+  },
+  "freeze": "Root must explicitly release fresh HEAD/all969/SAME2/hash-only extra/status after whole2 dual audits and checkpoint; neither historical629af nor source20 metadata alone authorizes launch.",
+  "no_runtime_or_product_import_performed_by_this_helper": true,
+  "acceptance_limits": [
+    "No ENTRY, production session routing, proof scheduling or trusted UTC-dependent consumer verdict.",
+    "No arbitrary Python closure/global/interpreter rewriting isolation.",
+    "Historical v5 wildcard RED and v8 causal2 functional RED remain attached to their own exact source epochs."
+  ]
+}

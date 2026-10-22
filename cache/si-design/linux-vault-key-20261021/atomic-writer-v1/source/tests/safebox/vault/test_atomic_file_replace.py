@@ -745,3 +745,56 @@ def test_first_cleanup_control_propagates_after_remaining_owned_names_are_attemp
     assert world.primary() == world.old_data
     assert world.previous() == world.prior_data
     assert_borrowed_and_old(world)
+
+
+def test_wrong_explicit_expected_uid_refuses_before_creating_a_name(world: World) -> None:
+    outcome = world.replace(expected_uid=os.getuid() + 1)
+    assert outcome.reason == "PERMISSIONS"
+    assert outcome.primary == "NOT_ATTEMPTED"
+    assert not (world.directory / NEW_NAME).exists()
+    assert not (world.directory / PREV_NAME).exists()
+    assert world.primary() == world.old_data
+    assert world.previous() == world.prior_data
+
+
+def test_different_regular_primary_inode_refuses_the_stale_borrowed_old_fd(world: World) -> None:
+    other = world.directory / "public-other-frame"
+    other.write_bytes(world.new_data)
+    other.chmod(0o600)
+    other.replace(world.directory / "vault.tv1")
+    outcome = world.replace()
+    assert outcome.reason == "PERMISSIONS"
+    assert outcome.primary == "NOT_ATTEMPTED"
+    assert world.primary() == world.new_data
+    assert world.previous() == world.prior_data
+    assert not (world.directory / NEW_NAME).exists()
+    assert world.held_old() == world.old_data
+
+
+def test_substituted_temp_before_primary_guard_is_preserved_without_publication(
+    world: World,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    parent_syncs: list[bool] = []
+
+    def fsync(fd: int) -> None:
+        os.fsync(fd)
+        if fd == world.parent:
+            parent_syncs.append(True)
+            path = world.directory / NEW_NAME
+            path.unlink()
+            path.write_bytes(b"public-foreign-after-previous-barrier")
+            path.chmod(0o600)
+
+    monkeypatch.setattr(kernel, "_w_fsync", fsync)
+    outcome = world.replace()
+    assert outcome.reason == "PERMISSIONS"
+    assert outcome.primary == "NOT_ATTEMPTED"
+    assert outcome.previous == "REPLACE_RETURNED"
+    assert outcome.barrier == "PREVIOUS_FSYNC_RETURNED"
+    assert outcome.cleanup_failed
+    assert outcome.possible_orphan
+    assert parent_syncs == [True]
+    assert (world.directory / NEW_NAME).read_bytes() == b"public-foreign-after-previous-barrier"
+    assert world.primary() == world.old_data
+    assert world.previous() == world.old_data

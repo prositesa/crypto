@@ -1,0 +1,41 @@
+{
+  "status": "ORIGINAL_HYG_SCOPE_PROJECTION_ONLY",
+  "targets": [
+    {
+      "path": "src/trader/adapters/binance/market_client.py",
+      "sha256": "04a858eda3a8d911e10483cb6cb0a695cbbd99e9c535333f31d3684de339fb66",
+      "findings": []
+    },
+    {
+      "path": "src/trader/adapters/binance/market_endpoints.py",
+      "sha256": "e612b9164a8121b0c7023ed0f2002371c7dddeb9a72d36664a8778c76e4c582c",
+      "findings": []
+    },
+    {
+      "path": "src/trader/adapters/binance/parse_market_rest.py",
+      "sha256": "0561c549535f73b1ce2ccd83f439fdeb68f0f404c7074f4e9737e53279a01bb2",
+      "findings": []
+    },
+    {
+      "path": "src/trader_domain/funding_history.py",
+      "sha256": "44fc38aa3cae333aa7662d15b52f1e88d01b277aa1dfc979c54e1d44bc1b045c",
+      "findings": []
+    }
+  ],
+  "helper_pins": {
+    "tests/__init__.py": "45870a507dc767166f9a8462031b8a059f9bf55fdb223f03d065a845a55f2c48",
+    "tests/architecture/__init__.py": "1dbdc8f998d37a067446d11524d218ef83a0339031b24bc795d18899991ca927",
+    "tests/architecture/rules/__init__.py": "0e16fc343ab4094791ffb751a4ece72ec5d2b572e32045fb924ade8d914834f0",
+    "tests/architecture/rules/sources.py": "d17c58ffa55b0eb9a729f76ba91276b137a2b9c72875d19974ee991343e2e83d",
+    "tests/architecture/rules/imports.py": "21b0e4cc1eca56f72fe524084c60208f36cbf4089482824f6ba28700e6f0beab",
+    "tests/architecture/rules/hygiene.py": "9076bebae76b39916294ae4e817b99cfd6893d8841c45d6b56b1348bd2250faa",
+    "tests/architecture/rules/scope.py": "0b271d39497bb9e557ee4e2f1254b6368c422b0391d76c58c788dc7976f9b043"
+  },
+  "reference_pinfile_sha256": "ae04b5dcd51edf222ddc286c45f1cbfc3a2ba6f726f208a215e1c13947e5e85d",
+  "helper_sha256": "e30ba88239ab8924fa395e3159c1591943c9dd0b670c890ff878b0d650bc9e12",
+  "scanner_exemptions_or_grants": [],
+  "conftest_projection": "metadata-only PROJECT_ROOT, no actual conftest or Hypothesis execution",
+  "product_imports": false,
+  "functional_runtime": false,
+  "actual_architecture_acceptance": false
+}

@@ -1,0 +1,10 @@
+--- original/tests/unit/binance_market/test_market_client.py
++++ candidate/tests/unit/binance_market/test_market_client.py
+@@ -547,6 +547,7 @@
+         # Phase 4 plan, task R3: the one read the risk engine adds beside the port, on the same
+         # exchangeInfo row (tests/unit/adapters/binance/test_parse_instrument_risk.py)
+         "fetch_instrument_risk",
++        "fetch_coin_m_funding_history",
+         "diagnostics",
+     }
+     assert not write_names(public_surface(BinanceMarketClient))

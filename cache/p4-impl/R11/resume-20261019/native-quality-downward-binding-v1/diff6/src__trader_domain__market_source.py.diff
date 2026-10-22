@@ -1,0 +1,125 @@
+--- preimages/src/trader_domain/market_source.py
++++ candidate6/src/trader_domain/market_source.py
+@@ -5,14 +5,17 @@
+ Raw host REST times remain unmapped; no capture renews a receipt or judgment.
+ """
+ 
++from _thread import LockType
++from collections.abc import Callable
+ from dataclasses import dataclass, field, fields, is_dataclass
+ from decimal import Decimal
+ from enum import Enum, StrEnum
+ from math import isfinite
+-from types import UnionType
++from threading import Lock
++from types import FunctionType, UnionType
+ from typing import (
+-    TYPE_CHECKING,
+     Annotated,
++    Any,
+     Final,
+     Literal,
+     Protocol,
+@@ -50,6 +53,7 @@
+ from trader_domain.order_book import BookView
+ from trader_domain.quality_publication import (
+     NativeQualityPassPublication,
++    NativeQualityUnavailableError,
+     QualityPassPublication,
+     _NativeQualityHistory,
+     copy_global_verdict,
+@@ -58,10 +62,6 @@
+ )
+ from trader_domain.risk_inputs import InstrumentRiskListing, InstrumentRiskSpec
+ from trader_domain.venues import InstrumentKey, VenueId, require_binance_segment
+-
+-if TYPE_CHECKING:
+-    from collections.abc import Callable
+-
+ 
+ _VARIADIC_TUPLE_ANNOTATION_ARITY: Final = 2  # tuple[T, ...]: type and Ellipsis.
+ 
+@@ -722,3 +722,83 @@
+         if slot.pending is not None and slot.pending.invocation is invocation:
+             slot.pending = None
+         invocation.ended = True
++
++
++# Native metadata only: the existing eight-position operation lease is unchanged.
++type _NativeOperationLease = tuple[
++    Callable[[], bool],
++    Callable[[], bool],
++    Callable[[], None],
++    Callable[[], None],
++    Callable[[], None],
++    Callable[[], None],
++    dict[str, Any],
++    LockType,
++]
++type _NativeQualityRun = Callable[[object, object], NativeQualityPassPublication | None]
++type _NativeQualityValidate = Callable[[object, _ProducerInvocation, _NativeQualityUpdate], bool]
++type _NativeQualityLease = Callable[
++    [object, _ProducerInvocation, _ProducerCompletion | None, object], _NativeOperationLease | None
++]
++type _NativeQualityOperations = tuple[
++    type[object], _NativeQualityRun, _NativeQualityValidate, _NativeQualityLease
++]
++_NATIVE_QUALITY_LEASE_DISCARD: Final = 4
++"""The existing native lease's off-lock discard action, not a new policy limit."""
++
++
++def _make_native_quality_operation_binding() -> tuple[
++    Callable[[type[object], _NativeQualityRun, _NativeQualityValidate, _NativeQualityLease], None],
++    Callable[[], _NativeQualityOperations],
++]:
++    """Retain original runtime function metadata, never source data or authority.
++
++    Import creates only this empty private cell. Original admin binding installs
++    the same identities before source callbacks. Conflicting preseed refuses
++    native construction without ever invoking supplied functions.
++    """
++    binding_lock = Lock()
++    operations: _NativeQualityOperations | None = None
++
++    def bind(
++        kind: type[object],
++        run: _NativeQualityRun,
++        validate: _NativeQualityValidate,
++        lease: _NativeQualityLease,
++    ) -> None:
++        nonlocal operations
++        with binding_lock:
++            if operations is not None:
++                if (
++                    operations[0] is kind
++                    and operations[1] is run
++                    and operations[2] is validate
++                    and operations[3] is lease
++                ):
++                    return
++                raise TypeError("original native quality operation metadata is already installed")
++            if (
++                type(kind) is not type
++                or type(run) is not FunctionType
++                or type(validate) is not FunctionType
++                or type(lease) is not FunctionType
++            ):
++                raise TypeError(
++                    "native quality operation metadata needs original class and functions"
++                )
++            operations = kind, run, validate, lease
++
++    def read() -> _NativeQualityOperations:
++        with binding_lock:
++            if operations is None:
++                raise NativeQualityUnavailableError(
++                    "native quality operation metadata is not installed"
++                )
++            return operations
++
++    return bind, read
++
++
++_BIND_NATIVE_QUALITY_OPERATIONS, _READ_NATIVE_QUALITY_OPERATIONS = (
++    _make_native_quality_operation_binding()
++)

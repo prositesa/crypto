@@ -1,0 +1,18 @@
+--- original/tests/unit/binance_read/test_scope_law.py
++++ candidate/tests/unit/binance_read/test_scope_law.py
+@@ -78,6 +78,7 @@
+         "/dapi/v1/ticker/bookTicker",
+         "/fapi/v1/premiumIndex",  # fallback when the mark heartbeat is dead
+         "/dapi/v1/premiumIndex",
++        "/dapi/v1/fundingRate",
+         "/fapi/v1/tradingSchedule",  # TradFi sessions
+     }
+ )
+@@ -260,6 +261,7 @@
+         "/dapi/v1/ticker/bookTicker",
+         "/fapi/v1/premiumIndex",
+         "/dapi/v1/premiumIndex",
++        "/dapi/v1/fundingRate",
+         "/fapi/v1/tradingSchedule",
+     }
+ 

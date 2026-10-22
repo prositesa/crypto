@@ -2,3 +2,7 @@ gate R11-GUARD-BINDING: image trader-linux-test:c4c2f8cdce5c, logs .cache/linux-
 started tools
 started pytest-A
 started pytest-B
+  note: owner order not checked: 'R11-GUARD-BINDING' is not a task label (L<n>)
+  - new pytest failed in leg A: tests/architecture/test_tripwires.py::test_no_import_time_side_effect_and_no_mutable_global_in_src
+  - new pytest failed in leg B: tests/architecture/test_tripwires.py::test_no_import_time_side_effect_and_no_mutable_global_in_src
+RED R11-GUARD-BINDING: 2 finding(s) against the ledger; pytest-A {'collect': 3, 'failed': 6, 'passed': 24164, 'skipped': 115}; pytest-B {'collect': 3, 'failed': 6, 'passed': 24164, 'skipped': 115}; .cache/linux-gate/R11-GUARD-BINDING/run-0001

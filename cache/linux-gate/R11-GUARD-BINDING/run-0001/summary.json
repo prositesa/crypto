@@ -1,0 +1,76 @@
+{
+ "label": "R11-GUARD-BINDING",
+ "run": "run-0001",
+ "head": "2c60f302057233557032ed53651d1e42e0efdd94",
+ "image": {
+  "tag": "trader-linux-test:c4c2f8cdce5c",
+  "id": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba"
+ },
+ "locks": {
+  "requirements.lock": "ec4bc709a410eb7d62fd3779f85a9c3cbaae0246374cb531a15d6f5f1bc7fbb9",
+  "requirements-dev.lock": "33182bebdb2df06c289e6d806a95e1340d0b76b96901b54ff1b6f7ae449cfa46"
+ },
+ "ledger_sha256": "0e2b85488931d7e807baaccea0b5aee5a41385072fa241c0f6e15efbd2ef59aa",
+ "baseline_sha256": "41f3dfa99dda77dc2ccaedaa4a867903b062c316bddc6c01f3314d6caf733cdb",
+ "containers": {
+  "tools": {
+   "started_utc": "2026-10-22T00:07:30.319796+00:00",
+   "machine": "x86_64",
+   "python": "3.14.8",
+   "max_rss_kib": 200772,
+   "durations": {
+    "snapshot": 9.5,
+    "install": 2.3,
+    "ruff-check": 0.0,
+    "ruff-format": 0.0,
+    "mypy": 4.1,
+    "lint-imports": 0.5,
+    "lock-verify": 0.3
+   }
+  },
+  "pytest-A": {
+   "started_utc": "2026-10-22T00:07:30.644414+00:00",
+   "machine": "x86_64",
+   "python": "3.14.8",
+   "max_rss_kib": 801988,
+   "durations": {
+    "snapshot": 10.7,
+    "install": 2.3,
+    "pytest-A": 2408.3
+   }
+  },
+  "pytest-B": {
+   "started_utc": "2026-10-22T00:07:29.931026+00:00",
+   "machine": "x86_64",
+   "python": "3.14.8",
+   "max_rss_kib": 800028,
+   "durations": {
+    "snapshot": 9.8,
+    "install": 2.3,
+    "pytest-B": 2416.3
+   }
+  }
+ },
+ "counts": {
+  "pytest-A": {
+   "collect": 3,
+   "failed": 6,
+   "passed": 24164,
+   "skipped": 115
+  },
+  "pytest-B": {
+   "collect": 3,
+   "failed": 6,
+   "passed": 24164,
+   "skipped": 115
+  }
+ },
+ "verdict": "RED",
+ "findings": [
+  "new pytest failed in leg A: tests/architecture/test_tripwires.py::test_no_import_time_side_effect_and_no_mutable_global_in_src",
+  "new pytest failed in leg B: tests/architecture/test_tripwires.py::test_no_import_time_side_effect_and_no_mutable_global_in_src"
+ ],
+ "notes": [
+  "owner order not checked: 'R11-GUARD-BINDING' is not a task label (L<n>)"
+ ]
+}

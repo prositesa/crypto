@@ -1,0 +1,104 @@
+{
+  "command": [
+    "docker",
+    "run",
+    "--rm",
+    "--pull=never",
+    "--platform",
+    "linux/amd64",
+    "--network",
+    "none",
+    "--read-only",
+    "--user",
+    "1000:1000",
+    "--memory",
+    "256m",
+    "--cap-drop",
+    "ALL",
+    "--security-opt",
+    "no-new-privileges",
+    "--tmpfs",
+    "/tmp:rw,mode=1777,size=33554432",
+    "--mount",
+    "type=bind,source=C:\\Users\\NSDAA\\CRYPTO\\.cache\\ai-tools\\provider-subscription-audit-20261021\\pack-snapshot-api-run0001\\probe.py,target=/control/probe.py,readonly",
+    "--entrypoint",
+    "/opt/venv/bin/python",
+    "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+    "-I",
+    "-B",
+    "/control/probe.py"
+  ],
+  "image": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+  "exit": 0,
+  "seconds": 1.904,
+  "probe_sha256": "72d1ef018daa60e307e1afa7c86cfcd09a45c3dc4b603661e41dae1b4c6b9d0d",
+  "stdout_sha256": "e410d182488cb94527a4911f8fb36b0bf6f2e95442a3f43d605559db34f48879",
+  "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "network": "none",
+  "root_repo_mount": false,
+  "account_mounts": false,
+  "source_or_candidate_import": false,
+  "raw_hash_semantics": "actual subprocess stdout/stderr bytes",
+  "proof": {
+    "domain_mutation": {
+      "dump_alone_did_not_check_domain": true,
+      "exception_text_contains_canary": false,
+      "exception_type": "ValidationError",
+      "known_field_dict_with_nested_model_kept_bad_nested": true,
+      "native_model_instance_revalidation_kept_bad_nested": true,
+      "stderr_chars": 0,
+      "stdout_chars": 0,
+      "warning_contains_canary": false,
+      "warnings": 0
+    },
+    "exact_mappingproxy_can_have_foreign_backing": [
+      "foreign-items"
+    ],
+    "foreign_value": {
+      "effects_during_dump_and_error_rendering": [
+        "foreign-repr"
+      ],
+      "exception_text_contains_canary": true,
+      "exception_type": "PydanticSerializationError",
+      "stderr_chars": 0,
+      "stdout_chars": 0,
+      "warning_contains_canary": false,
+      "warnings": 0
+    },
+    "home": "/home/tester",
+    "limits": "Synthetic library protocol only. warnings=error prevents emitted serializationwarning, not creation of exceptiontext or foreignrepr effects. No arbitrary Python isolation, boundedmodelallocation, productionPack behavior, schema, account/network/model/READY proof.",
+    "machine": "x86_64",
+    "model_dump_signature": "(self, *, mode: \"Literal['json', 'python'] | str\" = 'python', include: 'IncEx | None' = None, exclude: 'IncEx | None' = None, context: 'Any | None' = None, by_alias: 'bool | None' = None, exclude_unset: 'bool' = False, exclude_defaults: 'bool' = False, exclude_none: 'bool' = False, exclude_computed_fields: 'bool' = False, round_trip: 'bool' = False, warnings: \"bool | Literal['none', 'warn', 'error']\" = True, fallback: 'Callable[[Any], Any] | None' = None, serialize_as_any: 'bool' = False, polymorphic_serialization: 'bool | None' = None) -> 'dict[str, Any]'",
+    "product_imports": [],
+    "pydantic_source": {
+      "method_sha256": "ba1f50ea26df8780d746583fe4cde5919e627b80cd2cd12eb63f3f70bfd2c607",
+      "path": "/opt/venv/lib/python3.14/site-packages/pydantic/main.py",
+      "sha256": "35b842cfe92ef300e060b40c062ef93afee1cb075cf0b7b0037a1434867c2554"
+    },
+    "pydantic_version": "2.13.5",
+    "python": "3.14.8 (main, Oct  6 2026, 01:59:23) [GCC 14.2.0]",
+    "scope": "BUILTIN_AND_INSTALLED_PYDANTIC_ONLY_NO_PRODUCT_IMPORT_OR_EXECUTION",
+    "uid": 1000,
+    "valid_snapshot": {
+      "dump_is_native_nested_dict": true,
+      "fully_detached_root_and_child": true,
+      "source_mutation_does_not_change_snapshot": true
+    },
+    "wrong_type_default_warning": {
+      "exception_text_contains_canary": false,
+      "exception_type": null,
+      "stderr_chars": 0,
+      "stdout_chars": 0,
+      "warning_contains_canary": true,
+      "warnings": 1
+    },
+    "wrong_type_warnings_error": {
+      "exception_text_contains_canary": true,
+      "exception_type": "PydanticSerializationError",
+      "stderr_chars": 0,
+      "stdout_chars": 0,
+      "warning_contains_canary": false,
+      "warnings": 0
+    }
+  }
+}

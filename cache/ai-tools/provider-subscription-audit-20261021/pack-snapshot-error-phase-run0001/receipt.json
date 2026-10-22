@@ -1,0 +1,60 @@
+{
+  "command": [
+    "docker",
+    "run",
+    "--rm",
+    "--pull=never",
+    "--platform",
+    "linux/amd64",
+    "--network",
+    "none",
+    "--read-only",
+    "--user",
+    "1000:1000",
+    "--memory",
+    "256m",
+    "--cap-drop",
+    "ALL",
+    "--security-opt",
+    "no-new-privileges",
+    "--tmpfs",
+    "/tmp:rw,mode=1777,size=33554432",
+    "--mount",
+    "type=bind,source=C:\\Users\\NSDAA\\CRYPTO\\.cache\\ai-tools\\provider-subscription-audit-20261021\\pack-snapshot-error-phase-run0001\\probe.py,target=/control/probe.py,readonly",
+    "--entrypoint",
+    "/opt/venv/bin/python",
+    "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+    "-I",
+    "-B",
+    "/control/probe.py"
+  ],
+  "image": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+  "exit": 0,
+  "seconds": 0.947,
+  "probe_sha256": "5f3ef1c76df29a8f88773e3ceb412a17961526702d5cc9e3f694e624755e9e0c",
+  "stdout_sha256": "ad1b2ff76534c59c56acdd86b4d387a4366c5522226f1783ba78e1df3163642c",
+  "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "network": "none",
+  "root_repo_mount": false,
+  "account_mounts": false,
+  "source_or_candidate_import": false,
+  "raw_hash_semantics": "actual subprocess stdout/stderr bytes",
+  "proof": {
+    "conclusion": "foreign repr occurred during model_dump itself; fixed error handling avoids echo but is not a callback-free native graph proof",
+    "emitted_or_recorded_warnings": 0,
+    "emitted_stderr_chars": 0,
+    "emitted_stdout_chars": 0,
+    "error_type": "PydanticSerializationError",
+    "events_after_error_render": [
+      "foreign-repr"
+    ],
+    "events_before_error_render": [
+      "foreign-repr"
+    ],
+    "home": "/home/tester",
+    "python": "3.14.8 (main, Oct  6 2026, 01:59:23) [GCC 14.2.0]",
+    "scope": "INSTALLED_PYDANTIC_SYNTHETIC_MODELS_ONLY_NO_PRODUCT_IMPORT",
+    "serialization_error_contains_canary": true,
+    "uid": 1000
+  }
+}

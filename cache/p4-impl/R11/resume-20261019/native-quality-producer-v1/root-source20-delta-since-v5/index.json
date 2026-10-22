@@ -1,0 +1,106 @@
+{
+  "source_delta_only": true,
+  "rows": [
+    {
+      "path": "src/trader/admin/ctl/market_source.py",
+      "before_sha256": "3bb1567346b39a988756cff410fd8761ae279984f998605c770706a398040ed4",
+      "final_sha256": "e073bd1af9af638a74f757e61e6c418cdee68b6c422ea27012c17e1d81022d6e",
+      "raw_exact_v5": false,
+      "changed_functions": [
+        "BinanceMarketSource.produce_native_quality",
+        "BinanceMarketSource._validate_native_quality_update",
+        "BinanceMarketSource._complete_native_quality",
+        "BinanceMarketSource._native_quality_prepared",
+        "BinanceMarketSource._run_native_quality",
+        "BinanceMarketSource._capture_native_quality_raw"
+      ],
+      "added_functions": [
+        "_nq_operations_original",
+        "_nq_operation_data",
+        "_nq_root_context",
+        "_nq_root_context.current",
+        "_nq_repository_original",
+        "_nq_controller_original",
+        "_nq_scope_slots",
+        "_nq_slot_member",
+        "_nq_descriptors",
+        "_nq_descriptors_current",
+        "_nq_readers",
+        "_nq_writers",
+        "_nq_current_predicate",
+        "_nq_current_predicate.current",
+        "_nq_claimed_predicate",
+        "_nq_claimed_predicate.claimed",
+        "_nq_cleanup_fields",
+        "_nq_end_action",
+        "_nq_end_action.end",
+        "_nq_abort_action",
+        "_nq_abort_action.abort",
+        "_nq_discard_action",
+        "_nq_discard_action.discard",
+        "_nq_success_action",
+        "_nq_success_action.success",
+        "_nq_lease",
+        "_nq_current",
+        "_nq_native_discard",
+        "_nq_native_end",
+        "_nq_checked_lease"
+      ],
+      "diff": "src__trader__admin__ctl__market_source.py.diff",
+      "diff_bytes": 31477,
+      "diff_sha256": "d441bc1431be6513efbeb5b6b607d30b098ddc9e9d24a730e3fcb634c2799438"
+    },
+    {
+      "path": "src/trader/marketdata/publisher.py",
+      "before_sha256": "b5a11ee88972b3f8d9d00a0ad896477784122e71362d180253a8ff22ec08ade7",
+      "final_sha256": "b5a11ee88972b3f8d9d00a0ad896477784122e71362d180253a8ff22ec08ade7",
+      "raw_exact_v5": true,
+      "changed_functions": [],
+      "added_functions": [],
+      "diff": "src__trader__marketdata__publisher.py.diff",
+      "diff_bytes": 0,
+      "diff_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "src/trader/risk/market_source.py",
+      "before_sha256": "f1dde5dd6c60fc354cd0c8cfe7527cf36c4150abe111b01f7d25e7506799e31b",
+      "final_sha256": "c3cb90ca5164ba4b1f7fa2a4ac0e888002a1308d4003bc667ca922ac8dd71777",
+      "raw_exact_v5": false,
+      "changed_functions": [
+        "OwnedMarketController._publish"
+      ],
+      "added_functions": [
+        "OwnedMarketController._publish_native",
+        "_store_native_candidate",
+        "_native_completion_lease",
+        "_discard_native_attempt"
+      ],
+      "diff": "src__trader__risk__market_source.py.diff",
+      "diff_bytes": 9785,
+      "diff_sha256": "de20be86066831d9e8965bf878d25a6b4a3cf690c5f9110bf1ec09a450407b8b"
+    },
+    {
+      "path": "src/trader_domain/market_source.py",
+      "before_sha256": "47acfeeba1941e952772536406be13417e33e57f2d73fb747eabfe566668ea2c",
+      "final_sha256": "47acfeeba1941e952772536406be13417e33e57f2d73fb747eabfe566668ea2c",
+      "raw_exact_v5": true,
+      "changed_functions": [],
+      "added_functions": [],
+      "diff": "src__trader_domain__market_source.py.diff",
+      "diff_bytes": 0,
+      "diff_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "src/trader_domain/quality_publication.py",
+      "before_sha256": "388ac3fc474ba047cdeb9a13c8212d1922c0de72c4dd87bb145722b2435a9ff7",
+      "final_sha256": "388ac3fc474ba047cdeb9a13c8212d1922c0de72c4dd87bb145722b2435a9ff7",
+      "raw_exact_v5": true,
+      "changed_functions": [],
+      "added_functions": [],
+      "diff": "src__trader_domain__quality_publication.py.diff",
+      "diff_bytes": 0,
+      "diff_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  ],
+  "scope": "Read-only source comparison, no runtime/adoption/source authority clearance. Earlier v5 limited raw/math/time read remains limited; full final authority delta review and all final tests/raw still required."
+}

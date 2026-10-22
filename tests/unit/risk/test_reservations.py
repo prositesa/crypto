@@ -9,6 +9,15 @@ import pytest
 
 from tests.unit.risk.input_support import make_reservation
 from tests.unit.risk.support import TRADE_ID
+from trader.risk.reservations import (
+    Dispatch,
+    Fill,
+    LifecycleEvent,
+    Revoke,
+    Terminal,
+    Unknown,
+    lifecycle_transition,
+)
 from trader_domain.contract_family import ContractVenue
 from trader_domain.risk_book import RiskScope
 from trader_domain.risk_intent import RiskBook
@@ -25,6 +34,7 @@ from trader_domain.risk_reservations import (
     ReservationProjection,
     ReservationProjectionError,
     ReservationSpec,
+    ReservationTransition,
     apply_fill,
     confirm_terminal,
     empty_ledger,
@@ -33,6 +43,7 @@ from trader_domain.risk_reservations import (
     mark_unknown,
     reservation_views,
     reserve,
+    revoke,
 )
 from trader_domain.venues import InstrumentKey, VenueId, venue_of
 
@@ -566,3 +577,180 @@ def test_projection_cannot_omit_its_own_pending_admission_obligation() -> None:
         ReservationProjection(
             projected.views, projected.coverage_pending_ids, (), blocks_new_increases=False
         )
+
+
+def test_revoke_tombstones_a_reserved_approval_before_its_ttl_and_never_revives_it() -> None:
+    spec = _spec()
+    ledger = _reserved(spec)
+    now = spec.original.valid_until_utc_ns - 1  # a recheck replacement before the TTL
+    revoked = revoke(ledger, spec.original.reservation_id, now)
+    assert revoked.changed
+    assert not revoked.duplicate
+    assert revoked.faults == ()
+    assert revoked.ledger.revision == ledger.revision + 1
+    item = revoked.ledger.items[0]
+    assert item.phase is ReservationPhase.EXPIRED  # the expiry tombstone; no new phase
+    assert item.expired_at_ns == now
+    assert item.retained_units == 0
+    assert item.spec is spec
+    assert reservation_views(revoked.ledger).views == ()
+    assert not reservation_views(revoked.ledger).blocks_new_increases
+    retry = revoke(revoked.ledger, spec.original.reservation_id, now + 7)
+    assert retry.ledger is revoked.ledger
+    assert retry.duplicate
+    assert not retry.changed
+    assert expire(revoked.ledger, spec.original.valid_until_utc_ns).ledger is revoked.ledger
+    again = reserve(revoked.ledger, spec)
+    assert again.ledger is revoked.ledger
+    assert again.duplicate
+    assert ledger.items[0].phase is ReservationPhase.RESERVED  # the input ledger is unchanged
+
+
+@pytest.mark.parametrize("kind", [ReservationEventKind.DISPATCH, ReservationEventKind.FILL])
+def test_late_fact_after_revoke_holds_the_whole_commitment_again(
+    kind: ReservationEventKind,
+) -> None:
+    spec = _spec()
+    revoked = revoke(
+        _reserved(spec), spec.original.reservation_id, spec.original.valid_until_utc_ns - 1
+    ).ledger
+    units = Fraction(1, 4) if kind is ReservationEventKind.FILL else None
+    operation = mark_dispatched if kind is ReservationEventKind.DISPATCH else apply_fill
+    late = operation(revoked, spec.original.reservation_id, _event(spec, kind, "late", units))
+    assert late.faults[0].code is ReservationFaultCode.LIFECYCLE_CONFLICT
+    assert late.ledger.items[0].phase is ReservationPhase.UNKNOWN
+    projection = reservation_views(late.ledger)
+    assert projection.views[0].quantity == D("1.25")
+    assert projection.views[0].margin == D("100.25")
+    assert projection.blocks_new_increases
+    assert projection.conflict_ids == (spec.original.reservation_id,)
+    # A revived tombstone may have been sent: a recheck retry is refused, never
+    # told that its revoke succeeded.
+    with pytest.raises(ReservationInputError, match="never-dispatched RESERVED"):
+        revoke(late.ledger, spec.original.reservation_id, spec.original.valid_until_utc_ns)
+    assert late.ledger.items[0].phase is ReservationPhase.UNKNOWN
+    assert late.ledger.items[0].retained_units == Fraction(5, 4)
+
+
+@pytest.mark.parametrize(
+    "state", ["dispatched", "unknown", "filled", "terminal", "released", "conflict"]
+)
+def test_revoke_refuses_every_possible_send_terminal_or_conflicted_item(state: str) -> None:
+    spec = _spec()
+    identity = spec.original.reservation_id
+    if state == "conflict":
+        changed = replace(spec, original=spec.original.model_copy(update={"margin": D(1)}))
+        ledger = reserve(_reserved(spec), changed).ledger  # an unbound CONTENT_CONFLICT
+    else:
+        ledger = _dispatched(spec)
+    if state == "unknown":
+        ledger = mark_unknown(
+            ledger, identity, _event(spec, ReservationEventKind.UNKNOWN, "lost")
+        ).ledger
+    elif state == "filled":
+        ledger = apply_fill(
+            ledger, identity, _event(spec, ReservationEventKind.FILL, "part", Fraction(1, 4))
+        ).ledger
+    elif state in {"terminal", "released"}:
+        units = Fraction(3, 4) if state == "terminal" else Fraction(0)
+        ledger = confirm_terminal(
+            ledger, identity, _event(spec, ReservationEventKind.TERMINAL, "final", units)
+        ).ledger
+    held = ledger.items[0].retained_units
+    phase = ledger.items[0].phase
+    with pytest.raises(ReservationInputError, match="never-dispatched RESERVED"):
+        revoke(ledger, identity, spec.original.valid_until_utc_ns - 1)
+    assert ledger.items[0].expired_at_ns is None
+    assert ledger.items[0].retained_units == held
+    assert ledger.items[0].phase is phase
+
+
+def test_tombstone_may_precede_the_ttl_but_never_rides_on_a_dispatch_binding() -> None:
+    spec = _spec()
+    early = ReservationItem(spec, expired_at_ns=spec.original.valid_until_utc_ns - 1)
+    assert early.phase is ReservationPhase.EXPIRED
+    assert early.retained_units == 0
+    dispatched = _dispatched(spec).items[0]
+    for when in (spec.original.valid_until_utc_ns - 1, spec.original.valid_until_utc_ns + 1):
+        with pytest.raises(ReservationInputError, match="never-dispatched items carry"):
+            ReservationItem(spec, dispatched.binding, dispatched.events, when)
+        with pytest.raises(ReservationInputError, match="never-dispatched items carry"):
+            replace(dispatched, expired_at_ns=when)
+
+
+@pytest.mark.parametrize("tombstoned", [False, True])
+@pytest.mark.parametrize("bad", [True, False, -1, 1 << 64])
+def test_revoke_rejects_bool_or_out_of_range_time(bad: int, *, tombstoned: bool) -> None:
+    spec = _spec()
+    identity = spec.original.reservation_id
+    ledger = _reserved(spec)
+    if tombstoned:  # the retry path answers before any item revalidation of the time
+        ledger = revoke(ledger, identity, spec.original.valid_until_utc_ns - 1).ledger
+    phase = ledger.items[0].phase
+    with pytest.raises(ReservationInputError, match="strict integer|outside its bounds"):
+        revoke(ledger, identity, bad)
+    assert ledger.items[0].phase is phase
+
+
+def test_revoke_of_an_unknown_identity_is_refused() -> None:
+    spec = _spec()
+    with pytest.raises(ReservationInputError, match="not found"):
+        revoke(_reserved(spec), "another-reservation", spec.original.valid_until_utc_ns)
+
+
+def _lifecycle_cases(spec: ReservationSpec) -> list[tuple[ReservationLedger, LifecycleEvent]]:
+    identity = spec.original.reservation_id
+    dispatched = _dispatched(spec)
+    zero = Fraction(0)
+    return [
+        (_reserved(spec), Dispatch(identity, _event(spec, ReservationEventKind.DISPATCH, "s"))),
+        (dispatched, Fill(identity, _event(spec, ReservationEventKind.FILL, "f", Fraction(1, 4)))),
+        (dispatched, Unknown(identity, _event(spec, ReservationEventKind.UNKNOWN, "u"))),
+        (dispatched, Terminal(identity, _event(spec, ReservationEventKind.TERMINAL, "t", zero))),
+        (_reserved(spec), Revoke(identity, spec.original.valid_until_utc_ns - 1)),
+    ]
+
+
+def _direct(ledger: ReservationLedger, event: LifecycleEvent) -> ReservationTransition:
+    """The independent oracle: the named L0 call with the event's own arguments."""
+    if isinstance(event, Revoke):
+        return revoke(ledger, event.reservation_id, event.now_utc_ns)
+    operation = {
+        Dispatch: mark_dispatched,
+        Fill: apply_fill,
+        Unknown: mark_unknown,
+        Terminal: confirm_terminal,
+    }[type(event)]
+    return operation(ledger, event.reservation_id, event.event)
+
+
+def test_each_lifecycle_event_is_exactly_its_one_l0_transition() -> None:
+    spec = _spec()
+    phases = []
+    for ledger, event in _lifecycle_cases(spec):
+        result = lifecycle_transition(ledger, event)
+        assert result == _direct(ledger, event)
+        assert result.changed
+        assert result.faults == ()
+        phases.append(result.ledger.items[0].phase)
+    assert phases == [
+        ReservationPhase.DISPATCHED,
+        ReservationPhase.DISPATCHED,
+        ReservationPhase.UNKNOWN,
+        ReservationPhase.RELEASED,
+        ReservationPhase.EXPIRED,
+    ]
+
+
+def test_lifecycle_shell_refuses_a_mislabelled_or_inexact_event() -> None:
+    spec = _spec()
+    identity = spec.original.reservation_id
+    sent = _event(spec, ReservationEventKind.DISPATCH, "send")
+    with pytest.raises(ReservationInputError, match="wrong event kind"):
+        lifecycle_transition(_dispatched(spec), Fill(identity, sent))
+
+    class Relabelled(Dispatch):
+        __slots__ = ()
+
+    with pytest.raises(ReservationInputError, match="exact lifecycle event"):
+        lifecycle_transition(_reserved(spec), Relabelled(identity, sent))

@@ -1,0 +1,870 @@
+"""Book-selected guard and ceiling sources and the composed limit set (task R11-C4).
+
+P4 AMENDMENT 8 section 6 R11 with M1 and M2, AMENDMENT 6 (P4:1611), H3 and V (P4:1791-1793):
+a LIVE book reads only the safe-box sources and no core ceiling; every other book uses its own
+virtual guard and reads the safe box for nothing but the canary on PAPER. The guard doubles are
+the fixed ``StaticGuard`` family of ``fakes.py`` (decision D2); every L0 answer comes from the
+real kernel, and every expected number is stated here, never computed by the code under test.
+"""
+
+import inspect
+from collections.abc import Mapping
+from dataclasses import replace
+from decimal import Context, Decimal
+from types import MappingProxyType
+from typing import Any
+
+import pytest
+
+from tests.unit.risk.engine_support import entry_case
+from tests.unit.risk.fakes import StaticAuthorities, StaticGuard, StaticLeverage, StaticVirtualGuard
+from tests.unit.risk.family_support import FamilyCase
+from tests.unit.risk.input_support import NOW_UTC_NS
+from tests.unit.risk.state_support import guard as quiet_guard
+from tests.unit.risk.state_support import state as make_state
+from tests.unit.risk.support import make_limits
+from tests.unit.risk.test_ceilings import _ceiling as quiet_ceiling
+from tests.unit.risk.test_engine_execution_caps import _live_stage_case
+from trader.risk.inputs import (
+    OFFLINE_GUARD_NOTE,
+    AuthoritySource,
+    GuardSelection,
+    LeverageBoundSource,
+    VirtualGuardSource,
+    assemble_limits,
+    offline_guard_selection,
+    registered_authorities_of,
+    select_guard,
+)
+from trader_domain.contract_family import ContractFamily
+from trader_domain.exchange_models import MarginType
+from trader_domain.guard_wire import (
+    AuthorityKind,
+    AuthoritySide,
+    CanaryFacts,
+    CeilingKey,
+    CeilingView,
+    GlobalSteps,
+    GuardFacts,
+    RegisteredAuthority,
+    VenueSteps,
+)
+from trader_domain.risk_ceilings import (
+    PaperAccount,
+    PaperPool,
+    PaperSteps,
+    PaperVenueAccount,
+    paper_guard_snapshot,
+)
+from trader_domain.risk_codes import RiskCode
+from trader_domain.risk_evaluate import EvaluationPolicy, evaluate, evaluate_gates
+from trader_domain.risk_inputs import CanarySource, GuardLeverageBound, GuardOrigin, GuardSource
+from trader_domain.risk_intent import LiveStage, RiskBook
+from trader_domain.risk_limits import LIMIT_PREFIX, RiskLimitSet, family_key
+from trader_domain.risk_ports import CeilingSource, GuardFactsSource
+from trader_domain.risk_state import RiskState
+from trader_domain.risk_verdict import VerdictDecision
+from trader_domain.venues import InstrumentKey, VenueId
+
+D = Decimal
+LIVE, PAPER, SIMULATION = RiskBook.LIVE, RiskBook.PAPER, RiskBook.SIMULATION
+BINANCE = VenueId.BINANCE
+MAX_AGE_NS = 3_000_000_000
+"""risk.guard.facts_max_age_ms (3,000), in nanoseconds."""
+STEPS = PaperSteps(
+    venues={
+        BINANCE: VenueSteps(
+            risk_per_trade=D("0.005"), daily_loss=D("0.1"), drawdown=D("0.15"), last_up_ns=None
+        )
+    },
+    fast=GlobalSteps(fast=D("0.02"), last_up_ns=None),
+)
+CRYPTO, COIN_M = ContractFamily.CRYPTO_PERPETUAL, ContractFamily.COIN_M_PERPETUAL
+WORKING_CEILINGS = {
+    "risk_per_trade": CeilingKey.RISK_PER_TRADE,
+    "daily_loss": CeilingKey.DAILY_LOSS,
+    "drawdown": CeilingKey.DRAWDOWN_FLATTEN,
+    "fast": CeilingKey.FAST_DAILY_LOSS,
+    "daily_pending": CeilingKey.DAILY_LOSS,
+    "drawdown_pending": CeilingKey.DRAWDOWN_FLATTEN,
+}
+STEP_ABOVE = Context(prec=28)
+"""One step above a ceiling: the next 28-digit Decimal (0.1 -> 0.1000000000000000000000000001)."""
+
+
+class _Forbidden:
+    """Every port a book must never read: any call fails the test."""
+
+    def ceilings(self) -> CeilingView:
+        raise AssertionError("read a forbidden ceiling source")
+
+    def facts(self) -> GuardFacts:
+        raise AssertionError("read a forbidden facts source")
+
+    def guard_snapshot(
+        self, canary: Mapping[VenueId, CanaryFacts] | None
+    ) -> tuple[GuardFacts, GuardOrigin]:
+        raise AssertionError(f"read a forbidden virtual guard ({canary})")
+
+    def leverage_bound(self, key: InstrumentKey) -> GuardLeverageBound:
+        raise AssertionError(f"read a forbidden leverage source ({key})")
+
+
+def _account(
+    book: RiskBook = PAPER,
+    *,
+    as_of_ns: int = NOW_UTC_NS,
+    authorities: AuthoritySource | None = None,
+) -> PaperAccount:
+    """The flat 10,000 USDT virtual book of ``engine_support.entry_case``."""
+    return PaperAccount(
+        book=book,
+        venues=(
+            PaperVenueAccount(
+                venue=BINANCE,
+                pools=(
+                    PaperPool(
+                        pool_id="USDT",
+                        wallet_balance=D(10_000),
+                        margin_balance=D(10_000),
+                        usd_price=D(1),
+                    ),
+                ),
+                positions=(),
+                pending_entries=(),
+                day_start_equity_usd=D(10_000),
+                hwm_nav=D(1),
+                nav_units=D(10_000),
+                reference_capital_usd=D(10_000),
+                fast_realized_pnl_usd=D(0),
+            ),
+        ),
+        as_of_ns=as_of_ns,
+        facts_seq=1,
+        registered_authorities=registered_authorities_of(authorities),
+    )
+
+
+def _composable(view: CeilingView) -> CeilingView:
+    """His view with M1 numbers that the registry's other class-H defaults can hold.
+
+    R1 rules 1 to 9 keep risk per trade at or below the 0.005 family risk and the 0.010 cluster
+    risk, and the family leverage (5) at or below the leverage cap. Every M1 number differs from
+    the registry default (0.005 per trade is the only shared one; the daily, drawdown, leverage,
+    position, buffer, family, spread and liquidity numbers all differ).
+    """
+    return replace(
+        view,
+        values={
+            **view.values,
+            CeilingKey.RISK_PER_TRADE: D("0.005"),
+            CeilingKey.DAILY_LOSS: D("0.2"),
+            CeilingKey.DRAWDOWN_FLATTEN: D("0.25"),
+            CeilingKey.LEVERAGE: D(7),
+            CeilingKey.OPEN_POSITIONS: D(8),
+            CeilingKey.LIQ_BUFFER_MULT: D("3.5"),
+        },
+        allowed_families=(CRYPTO, COIN_M),
+        liquidity=replace(view.liquidity, max_spread_bps={CRYPTO: D(12), COIN_M: D(14)}),
+    )
+
+
+def _live() -> FamilyCase:
+    """The approved flat LIVE case of test_engine_execution_caps under a composable view."""
+    intent, inputs, limits, state, derived, policy = _live_stage_case(LiveStage.FULL, D(10_000))
+    assert policy.ceiling is not None
+    policy = replace(policy, ceiling=_composable(policy.ceiling))
+    return intent, inputs, limits, state, derived, policy
+
+
+def _bounds(policy: EvaluationPolicy) -> StaticLeverage:
+    bound = policy.guard_leverage
+    assert bound is not None
+    return StaticLeverage({bound.key: bound})
+
+
+def _applied(
+    policy: EvaluationPolicy, selection: GuardSelection, key: InstrumentKey, now_utc_ns: int
+) -> EvaluationPolicy:
+    """What the collector hands L0 from one selection."""
+    return replace(
+        policy,
+        ceiling=selection.ceiling,
+        guard=selection.guard,
+        guard_origin=selection.origin,
+        guard_leverage=selection.leverage_bound(
+            key, now_utc_ns=now_utc_ns, max_age_ns=policy.max_guard_age_ns
+        ),
+    )
+
+
+def _virtual_selection(
+    book: RiskBook = PAPER, view: CeilingView | None = None, **changes: Any
+) -> GuardSelection:
+    virtual = StaticVirtualGuard(account=_account(book), view=view or quiet_ceiling(), steps=STEPS)
+    return select_guard(
+        book,
+        live_ceilings=None,
+        live_facts=None,
+        virtual_guard=virtual,
+        now_utc_ns=NOW_UTC_NS,
+        max_age_ns=MAX_AGE_NS,
+        **changes,
+    )
+
+
+def _with_working(state: RiskState, name: str, value: Decimal) -> RiskState:
+    return state.model_copy(update={"working": state.working.model_copy(update={name: value})})
+
+
+# --- the doubles ------------------------------------------------------------------------------
+
+
+@pytest.mark.parametrize(
+    ("protocol", "double"),
+    [
+        (CeilingSource, StaticGuard()),
+        (GuardFactsSource, StaticGuard()),
+        (VirtualGuardSource, StaticVirtualGuard(_account(), quiet_ceiling(), STEPS)),
+        (LeverageBoundSource, StaticLeverage()),
+        (AuthoritySource, StaticAuthorities()),
+    ],
+    ids=["ceilings", "facts", "virtual", "leverage", "authorities"],
+)
+def test_each_guard_double_satisfies_its_protocol_with_the_same_parameters(
+    protocol: type, double: object
+) -> None:
+    assert isinstance(double, protocol)
+    names = [
+        name
+        for name, member in vars(protocol).items()
+        if inspect.isfunction(member) and not name.startswith("_")
+    ]
+    assert names
+    for name in names:
+        wanted = inspect.signature(getattr(protocol, name))
+        found = inspect.signature(getattr(type(double), name))
+        assert list(found.parameters) == list(wanted.parameters), name
+
+
+def test_the_static_guard_answers_its_quiet_builders_and_raises_when_told() -> None:
+    double: CeilingSource = StaticGuard()
+    facts: GuardFactsSource = StaticGuard()
+    assert double.ceilings() == quiet_ceiling()
+    assert facts.facts() == quiet_guard()
+    assert quiet_guard().ceiling_set_sha256 == quiet_ceiling().sha256
+    absent = StaticGuard(view=None, snapshot=None)
+    with pytest.raises(Exception, match="no ceiling view") as raised:
+        absent.ceilings()
+    assert type(raised.value).__name__ == "GuardUnavailable"
+    with pytest.raises(Exception, match="no facts"):
+        absent.facts()
+    assert (absent.ceiling_reads, absent.facts_reads) == (1, 1)
+
+
+# --- LIVE: the safe-box sources only ----------------------------------------------------------
+
+
+def test_live_reads_only_the_safe_box_sources_and_never_its_virtual_guard() -> None:
+    intent, inputs, _limits, _state, _derived, policy = _live()
+    assert policy.guard is not None
+    assert policy.ceiling is not None
+    live = StaticGuard(view=policy.ceiling, snapshot=policy.guard)
+    live_leverage, virtual_leverage = _bounds(policy), _bounds(policy)
+    selection = select_guard(
+        LIVE,
+        live_ceilings=live,
+        live_facts=live,
+        virtual_guard=_Forbidden(),
+        now_utc_ns=inputs.now_utc_ns,
+        max_age_ns=policy.max_guard_age_ns,
+        live_leverage=live_leverage,
+        virtual_leverage=virtual_leverage,
+    )
+    assert selection.ceiling is policy.ceiling
+    assert selection.guard is policy.guard
+    assert selection.origin == GuardOrigin(
+        book=LIVE,
+        source=GuardSource.SBOX_CLIENT,
+        virtual_account_hash=None,
+        canary_source=CanarySource.SBOX_LAST,
+        canary_other_venues=None,
+    )
+    assert selection.note == "guard facts: LIVE"
+    assert selection.leverage is live_leverage
+    key = intent.instrument_key
+    bound = selection.leverage_bound(key, now_utc_ns=inputs.now_utc_ns, max_age_ns=MAX_AGE_NS)
+    assert bound == policy.guard_leverage
+    assert (live.ceiling_reads, live.facts_reads) == (1, 1)
+    assert (live_leverage.reads, virtual_leverage.reads) == (1, 0)
+
+
+@pytest.mark.parametrize(
+    ("change", "code"),
+    [
+        ("unavailable", RiskCode.GUARD_UNAVAILABLE),
+        ("one-ns-stale", RiskCode.GUARD_UNAVAILABLE),
+        ("future", RiskCode.GUARD_UNAVAILABLE),
+        ("ceiling-hash", RiskCode.GUARD_UNAVAILABLE),
+        ("unrestored", RiskCode.GUARD_BLOCKED),
+        ("stale-flag", RiskCode.GUARD_BLOCKED),
+        ("oldest-fresh", None),
+        ("current", None),
+    ],
+)
+def test_live_facts_missing_stale_mismatched_or_flagged_never_open_the_guard(
+    change: str, code: RiskCode | None
+) -> None:
+    intent, inputs, offline, state, derived, policy = _live()
+    snapshot, view = policy.guard, policy.ceiling
+    assert snapshot is not None
+    assert view is not None
+    now = inputs.now_utc_ns
+    venue = snapshot.venues[BINANCE]
+    facts: GuardFacts | None = {
+        "unavailable": None,
+        "one-ns-stale": replace(snapshot, as_of_ns=now - policy.max_guard_age_ns - 1),
+        "future": replace(snapshot, as_of_ns=now + 1),
+        "ceiling-hash": replace(snapshot, ceiling_set_sha256="b" * 64),
+        "unrestored": replace(snapshot, venues={BINANCE: replace(venue, unrestored=True)}),
+        "stale-flag": replace(snapshot, venues={BINANCE: replace(venue, stale=True)}),
+        "oldest-fresh": replace(snapshot, as_of_ns=now - policy.max_guard_age_ns),
+        "current": snapshot,
+    }[change]
+    live = StaticGuard(view=view, snapshot=facts)
+    selection = select_guard(
+        LIVE,
+        live_ceilings=live,
+        live_facts=live,
+        virtual_guard=_Forbidden(),
+        now_utc_ns=now,
+        max_age_ns=policy.max_guard_age_ns,
+        live_leverage=_bounds(policy),
+    )
+    assert selection.ceiling is view
+    assert (selection.guard is None) is (code is RiskCode.GUARD_UNAVAILABLE)
+    limits = assemble_limits(LIVE, offline, selection, state)
+    assert type(limits) is RiskLimitSet
+    applied = _applied(policy, selection, intent.instrument_key, now)
+    answer = evaluate(intent, inputs, limits, state, derived, applied)
+    if code is None:
+        assert answer.approval is not None, answer.verdict.reason_codes
+        assert answer.approval.quantity == D(10)
+        assert selection.note == "guard facts: LIVE"
+    else:
+        assert evaluate_gates(intent, inputs, limits, state, applied).codes == (code,)
+        assert answer.verdict.decision is VerdictDecision.REJECTED
+        assert answer.verdict.reason_codes == (code,)
+        assert answer.approval is None
+
+
+def test_live_without_a_ceiling_view_reads_no_facts_and_builds_no_limit_set() -> None:
+    live = StaticGuard(view=None)
+    selection = select_guard(
+        LIVE,
+        live_ceilings=live,
+        live_facts=live,
+        virtual_guard=_Forbidden(),
+        now_utc_ns=NOW_UTC_NS,
+        max_age_ns=MAX_AGE_NS,
+        live_leverage=StaticLeverage(),
+    )
+    assert (selection.ceiling, selection.guard, selection.origin) == (None, None, None)
+    assert selection.leverage is None
+    assert selection.note == "guard facts: LIVE unavailable (ceilings)"
+    assert (live.ceiling_reads, live.facts_reads) == (1, 0)
+    assert selection.entry_cap_bps(CRYPTO) is None
+    state = make_state(book=LIVE)
+    assert assemble_limits(LIVE, make_limits(), selection, state) is RiskCode.GUARD_UNAVAILABLE
+    absent = select_guard(
+        LIVE,
+        live_ceilings=None,
+        live_facts=None,
+        virtual_guard=None,
+        now_utc_ns=NOW_UTC_NS,
+        max_age_ns=MAX_AGE_NS,
+    )
+    assert absent.ceiling is None
+    assert assemble_limits(LIVE, make_limits(), absent, None) is RiskCode.GUARD_UNAVAILABLE
+
+
+# --- PAPER and SIMULATION: their own virtual guard --------------------------------------------
+
+
+@pytest.mark.parametrize("book", [PAPER, SIMULATION])
+@pytest.mark.parametrize("sbox", [True, False], ids=["sbox-facts", "sbox-unavailable"])
+def test_virtual_books_read_the_safe_box_for_the_paper_canary_only(
+    book: RiskBook, *, sbox: bool
+) -> None:
+    canary = CanaryFacts(
+        active=True,
+        evidence_venue=BINANCE,
+        risk_cap_fraction=D("0.002"),
+        max_positions_per_venue=1,
+    )
+    live_snapshot = quiet_guard(
+        venues={BINANCE: replace(quiet_guard().venues[BINANCE], canary=canary)},
+        headroom_total_usd=D(1),
+    )
+    live = StaticGuard(snapshot=live_snapshot if sbox else None)
+    virtual = StaticVirtualGuard(account=_account(book), view=quiet_ceiling(), steps=STEPS)
+    live_leverage, virtual_leverage = StaticLeverage(), StaticLeverage()
+    selection = select_guard(
+        book,
+        live_ceilings=live,
+        live_facts=live,
+        virtual_guard=virtual,
+        now_utc_ns=NOW_UTC_NS,
+        max_age_ns=MAX_AGE_NS,
+        live_leverage=live_leverage,
+        virtual_leverage=virtual_leverage,
+    )
+    copied = book is PAPER and sbox
+    expected_canary = MappingProxyType({BINANCE: canary}) if copied else None
+    assert live.ceiling_reads == 0
+    assert live.facts_reads == (1 if book is PAPER else 0)
+    assert virtual.canaries == [expected_canary]
+    expected = paper_guard_snapshot(
+        _account(book),
+        quiet_ceiling(),
+        STEPS,
+        expected_canary,
+        canary_source=CanarySource.SBOX_LAST if copied else CanarySource.UNAVAILABLE,
+        canary_other_venues=None,
+    )
+    assert (selection.guard, selection.origin) == expected
+    assert selection.guard is not None
+    assert selection.guard.headroom_total_usd != live_snapshot.headroom_total_usd
+    assert selection.guard.venues[BINANCE].canary.active is copied
+    assert selection.guard.live_on is False
+    assert selection.ceiling == quiet_ceiling()
+    assert selection.leverage is virtual_leverage
+    suffix = "" if copied else " (sbox unavailable)"
+    assert selection.note == f"guard facts: {book.value}{suffix}"
+    assert live_leverage.reads == 0
+
+
+@pytest.mark.parametrize(
+    "fault", ["unavailable", "other-book", "claims-sbox-canary", "stale", "ceiling-hash"]
+)
+def test_virtual_facts_that_are_not_this_books_current_ones_are_not_selected(fault: str) -> None:
+    view = quiet_ceiling()
+
+    class Offered:
+        def ceilings(self) -> CeilingView:
+            return view
+
+        def guard_snapshot(
+            self, canary: Mapping[VenueId, CanaryFacts] | None
+        ) -> tuple[GuardFacts, GuardOrigin]:
+            assert canary is None
+            source = CanarySource.UNAVAILABLE
+            if fault == "claims-sbox-canary":
+                source = CanarySource.SBOX_LAST
+            account = _account(SIMULATION if fault == "other-book" else PAPER)
+            if fault == "stale":
+                account = _account(as_of_ns=NOW_UTC_NS - MAX_AGE_NS - 1)
+            facts, origin = paper_guard_snapshot(
+                account,
+                view,
+                STEPS,
+                None,
+                canary_source=CanarySource.UNAVAILABLE,
+                canary_other_venues=None,
+            )
+            if fault == "ceiling-hash":
+                facts = replace(facts, ceiling_set_sha256="b" * 64)
+            return facts, origin.model_copy(update={"canary_source": source})
+
+    virtual: VirtualGuardSource = Offered()
+    if fault == "unavailable":
+        virtual = StaticVirtualGuard(_account(), view, STEPS, available=False)
+    selection = select_guard(
+        PAPER,
+        live_ceilings=None,
+        live_facts=None,
+        virtual_guard=virtual,
+        now_utc_ns=NOW_UTC_NS,
+        max_age_ns=MAX_AGE_NS,
+        virtual_leverage=StaticLeverage(),
+    )
+    assert (selection.guard, selection.origin, selection.leverage) == (None, None, None)
+    assert selection.note.startswith("guard facts: PAPER unavailable (")
+    if fault == "unavailable":
+        assert selection.ceiling is None
+        assert assemble_limits(PAPER, make_limits(), selection, None) is RiskCode.CALC_FAILURE
+    else:
+        assert selection.ceiling is view
+
+
+def test_virtual_books_never_read_a_live_ceiling_and_paper_reads_facts_only_for_canary() -> None:
+    """V (P4:1793) at the boundary: even an unavailable virtual guard never falls back to LIVE."""
+    live = StaticGuard()
+    for book in (PAPER, SIMULATION, RiskBook.BACKTEST):
+        selection = select_guard(
+            book,
+            live_ceilings=live,
+            live_facts=_Forbidden() if book is not PAPER else live,
+            virtual_guard=None,
+            now_utc_ns=NOW_UTC_NS,
+            max_age_ns=MAX_AGE_NS,
+            live_leverage=_Forbidden(),
+        )
+        assert (selection.ceiling, selection.guard) == (None, None)
+        assert selection.note == f"guard facts: {book.value} unavailable (ceilings)"
+    assert (live.ceiling_reads, live.facts_reads) == (0, 0)
+
+
+# --- the limit set (M1, AMENDMENT 6) ---------------------------------------------------------
+
+
+def _other_offline() -> RiskLimitSet:
+    """A valid offline copy whose every M1 number differs from the registry and the view."""
+    return make_limits(
+        {
+            LIMIT_PREFIX + "max_risk_per_trade_fraction": D("0.004"),
+            LIMIT_PREFIX + "daily_loss_fraction": D("0.03"),
+            LIMIT_PREFIX + "max_drawdown_fraction": D("0.12"),
+            LIMIT_PREFIX + "max_leverage": 6,
+            LIMIT_PREFIX + "max_open_positions": 5,
+            LIMIT_PREFIX + "min_liq_buffer_ratio": D("4.0"),
+            LIMIT_PREFIX + "allowed_margin_types": (MarginType.ISOLATED, MarginType.CROSSED),
+            LIMIT_PREFIX + "allowed_families": (CRYPTO,),
+            LIMIT_PREFIX + "min_quote_volume_24h": D(1),
+            LIMIT_PREFIX + "max_notional_share_of_volume_24h": D("0.5"),
+            LIMIT_PREFIX + "new_listing_cooldown_hours": 1,
+            family_key(CRYPTO, "max_spread_bps"): D(99),
+            family_key(COIN_M, "max_spread_bps"): D(98),
+        }
+    )
+
+
+@pytest.mark.parametrize("offline", ["registry", "other"])
+def test_live_limit_set_takes_every_m1_value_from_the_view_whatever_the_offline_copy(
+    offline: str,
+) -> None:
+    _intent, inputs, _limits, state, _derived, policy = _live()
+    view, snapshot = policy.ceiling, policy.guard
+    assert view is not None
+    assert snapshot is not None
+    copy = make_limits() if offline == "registry" else _other_offline()
+    live = StaticGuard(view=view, snapshot=snapshot)
+    selection = select_guard(
+        LIVE,
+        live_ceilings=live,
+        live_facts=live,
+        virtual_guard=None,
+        now_utc_ns=inputs.now_utc_ns,
+        max_age_ns=MAX_AGE_NS,
+    )
+    limits = assemble_limits(LIVE, copy, selection, state)
+    assert type(limits) is RiskLimitSet
+    stated = {
+        "max_risk_per_trade_fraction": D("0.005"),
+        "daily_loss_fraction": D("0.2"),
+        "max_drawdown_fraction": D("0.25"),
+        "max_leverage": 7,
+        "max_open_positions": 8,
+        "min_liq_buffer_ratio": D("3.5"),
+        "allowed_margin_types": (MarginType.ISOLATED,),
+        "allowed_families": (CRYPTO, COIN_M),
+        "min_quote_volume_24h": view.liquidity.min_quote_volume_24h,
+        "max_notional_share_of_volume_24h": view.liquidity.max_notional_share_of_volume_24h,
+        "new_listing_cooldown_hours": view.liquidity.new_listing_cooldown_hours,
+    }
+    assert {name: getattr(limits, name) for name in stated} == stated
+    assert limits.family_limits(CRYPTO).max_spread_bps == D(12)
+    assert limits.family_limits(COIN_M).max_spread_bps == D(14)
+    # The numbers decide() keeps (R9 step 8 caps) stay the core's, and so does the status.
+    for name in ("max_cluster_risk_fraction", "max_open_risk_fraction", "initial_risk_fraction"):
+        assert getattr(limits, name) == getattr(copy, name)
+    assert limits.family_limits(CRYPTO).max_leverage == copy.family_limits(CRYPTO).max_leverage
+    assert limits.status is copy.status
+    other = assemble_limits(
+        LIVE, _other_offline() if offline == "registry" else make_limits(), selection, state
+    )
+    assert type(other) is RiskLimitSet
+    assert {name: getattr(other, name) for name in stated} == stated
+
+
+def test_non_live_limit_set_is_the_offline_copy_itself() -> None:
+    for book, offline in ((PAPER, make_limits()), (SIMULATION, _other_offline())):
+        selection = _virtual_selection(book)
+        assert selection.guard is not None
+        assert assemble_limits(book, offline, selection, make_state(book=book)) is offline
+
+
+@pytest.mark.parametrize("fault", ["a7-per-trade", "family-without-spread", "half-leverage"])
+def test_live_view_that_cannot_compose_with_the_core_numbers_gives_no_limit_set(
+    fault: str,
+) -> None:
+    _intent, inputs, offline, state, _derived, policy = _live()
+    view = policy.ceiling
+    assert view is not None
+    if fault == "a7-per-trade":
+        # 0.10 per trade above the 0.010 cluster cap breaks R1 rule 2.
+        view = replace(view, values={**view.values, CeilingKey.RISK_PER_TRADE: D("0.1")})
+    elif fault == "family-without-spread":
+        view = replace(view, allowed_families=(CRYPTO, COIN_M, ContractFamily.TRADIFI_PERPETUAL))
+    else:
+        view = replace(view, values={**view.values, CeilingKey.LEVERAGE: D("7.5")})
+    selection = GuardSelection(
+        book=LIVE, ceiling=view, guard=None, origin=None, leverage=None, note="guard facts: LIVE"
+    )
+    assert assemble_limits(LIVE, offline, selection, state) is RiskCode.CALC_FAILURE
+    assert inputs.book is LIVE
+
+
+@pytest.mark.parametrize("name", list(WORKING_CEILINGS))
+@pytest.mark.parametrize("book", [LIVE, PAPER])
+def test_a_working_value_above_its_ceiling_is_a_class_violation_at_load(
+    book: RiskBook, name: str
+) -> None:
+    if book is LIVE:
+        view = _composable(quiet_ceiling())
+        selection = GuardSelection(
+            book=LIVE,
+            ceiling=view,
+            guard=None,
+            origin=None,
+            leverage=None,
+            note="guard facts: LIVE",
+        )
+    else:
+        selection = _virtual_selection(PAPER)
+        assert selection.ceiling is not None
+        view = selection.ceiling
+    cap = view.values[WORKING_CEILINGS[name]]
+    assert type(cap) is Decimal
+    start = make_state(book=book)
+    at_cap = assemble_limits(book, make_limits(), selection, _with_working(start, name, cap))
+    assert type(at_cap) is RiskLimitSet
+    above = STEP_ABOVE.next_plus(cap)
+    assert above > cap
+    refused = assemble_limits(book, make_limits(), selection, _with_working(start, name, above))
+    assert refused is RiskCode.CLASS_VIOLATION
+    # A state with no working limits above its ceilings composes; None state is not checked.
+    assert type(assemble_limits(book, make_limits(), selection, start)) is RiskLimitSet
+    assert type(assemble_limits(book, make_limits(), selection, None)) is RiskLimitSet
+
+
+def test_assemble_limits_refuses_a_selection_or_state_of_another_book() -> None:
+    selection = _virtual_selection(PAPER)
+    with pytest.raises(ValueError, match="another book"):
+        assemble_limits(SIMULATION, make_limits(), selection, None)
+    with pytest.raises(ValueError, match="another book"):
+        assemble_limits(PAPER, make_limits(), selection, make_state(book=SIMULATION))
+    with pytest.raises(TypeError, match="exact offline"):
+        assemble_limits(PAPER, make_limits().model_dump(), selection, None)  # type: ignore[arg-type]
+
+
+@pytest.mark.parametrize("fault", ["nan-ceiling", "infinite-ceiling", "working-of-another-type"])
+def test_a_working_check_that_cannot_compare_is_a_calculation_failure(fault: str) -> None:
+    selection = _virtual_selection(PAPER)
+    assert selection.ceiling is not None
+    state = make_state(book=PAPER)
+    if fault == "working-of-another-type":
+        state = state.model_copy(update={"working": quiet_ceiling()})
+    else:
+        bad = D("NaN") if fault == "nan-ceiling" else D("Infinity")
+        values = {**selection.ceiling.values, CeilingKey.FAST_DAILY_LOSS: bad}
+        selection = replace(selection, ceiling=replace(selection.ceiling, values=values))
+    assert assemble_limits(PAPER, make_limits(), selection, state) is RiskCode.CALC_FAILURE
+    assert assemble_limits(PAPER, make_limits(), selection, None) is not RiskCode.CALC_FAILURE
+
+
+def test_a_source_answering_another_type_is_unknown() -> None:
+    _intent, inputs, _limits, _state, _derived, policy = _live()
+    assert policy.ceiling is not None
+    assert policy.guard is not None
+
+    class Wrong:
+        def ceilings(self) -> CeilingView:
+            return dict(policy.ceiling.values)  # type: ignore[return-value, union-attr]
+
+        def facts(self) -> GuardFacts:
+            return dict(policy.guard.venues)  # type: ignore[return-value, union-attr]
+
+    wrong = Wrong()
+    right = StaticGuard(view=policy.ceiling, snapshot=policy.guard)
+    now = inputs.now_utc_ns
+    no_view = select_guard(
+        LIVE,
+        live_ceilings=wrong,
+        live_facts=right,
+        virtual_guard=None,
+        now_utc_ns=now,
+        max_age_ns=MAX_AGE_NS,
+    )
+    assert (no_view.ceiling, no_view.guard) == (None, None)
+    no_facts = select_guard(
+        LIVE,
+        live_ceilings=right,
+        live_facts=wrong,
+        virtual_guard=None,
+        now_utc_ns=now,
+        max_age_ns=MAX_AGE_NS,
+    )
+    assert no_facts.ceiling is policy.ceiling
+    assert no_facts.guard is None
+    assert no_facts.note == "guard facts: LIVE unavailable (facts)"
+    virtual = StaticVirtualGuard(account=_account(), view=quiet_ceiling(), steps=STEPS)
+    paper = select_guard(
+        PAPER,
+        live_ceilings=None,
+        live_facts=wrong,
+        virtual_guard=virtual,
+        now_utc_ns=NOW_UTC_NS,
+        max_age_ns=MAX_AGE_NS,
+    )
+    assert virtual.canaries == [None]
+    assert paper.note == "guard facts: PAPER (sbox unavailable)"
+
+
+# --- entry cap, leverage bound, authorities and the selection record ------------------------
+
+
+def test_entry_cap_comes_from_the_selected_view_of_each_book() -> None:
+    _intent, inputs, _limits, _state, _derived, policy = _live()
+    assert policy.ceiling is not None
+    assert policy.guard is not None
+    live_view = replace(policy.ceiling, max_slippage_bps={CRYPTO: D(7)})
+    virtual_view = replace(quiet_ceiling(), max_slippage_bps={CRYPTO: D(30)})
+    live = StaticGuard(view=live_view, snapshot=policy.guard)
+    virtual = StaticVirtualGuard(account=_account(), view=virtual_view, steps=STEPS)
+    chosen = {
+        book: select_guard(
+            book,
+            live_ceilings=live,
+            live_facts=live,
+            virtual_guard=virtual,
+            now_utc_ns=inputs.now_utc_ns,
+            max_age_ns=MAX_AGE_NS,
+        )
+        for book in (LIVE, PAPER)
+    }
+    assert chosen[LIVE].entry_cap_bps(CRYPTO) == D(7)
+    assert chosen[PAPER].entry_cap_bps(CRYPTO) == D(30)
+    assert chosen[LIVE].entry_cap_bps(COIN_M) is None
+
+
+def test_leverage_bound_is_unknown_unless_current_for_that_instrument() -> None:
+    _intent, _inputs, _limits, _state, _derived, policy = entry_case()
+    bound = policy.guard_leverage
+    assert bound is not None
+    key = bound.key
+    other = InstrumentKey(key.segment, "ETHUSDT")
+    selection = _virtual_selection(virtual_leverage=StaticLeverage({key: bound, other: bound}))
+    assert selection.leverage_bound(key, now_utc_ns=NOW_UTC_NS, max_age_ns=0) == bound
+    oldest = NOW_UTC_NS + MAX_AGE_NS
+    assert selection.leverage_bound(key, now_utc_ns=oldest, max_age_ns=MAX_AGE_NS) == bound
+    assert selection.leverage_bound(key, now_utc_ns=oldest + 1, max_age_ns=MAX_AGE_NS) is None
+    assert selection.leverage_bound(key, now_utc_ns=NOW_UTC_NS - 1, max_age_ns=MAX_AGE_NS) is None
+    assert selection.leverage_bound(other, now_utc_ns=NOW_UTC_NS, max_age_ns=0) is None
+    missing = _virtual_selection(virtual_leverage=StaticLeverage())
+    assert missing.leverage_bound(key, now_utc_ns=NOW_UTC_NS, max_age_ns=0) is None
+    assert _virtual_selection().leverage_bound(key, now_utc_ns=NOW_UTC_NS, max_age_ns=0) is None
+    closed = replace(selection, guard=None, origin=None)
+    assert closed.leverage_bound(key, now_utc_ns=NOW_UTC_NS, max_age_ns=0) is None
+
+
+def test_registered_authorities_come_only_from_an_injected_source() -> None:
+    authority = RegisteredAuthority(
+        kind=AuthorityKind.PLAN,
+        symbols=("BTCUSDT",),
+        families=(),
+        excluded_symbols=(),
+        exclude_venues=(),
+        sides=(AuthoritySide.LONG,),
+        size_factor=D(1),
+        valid_until_utc_ns=NOW_UTC_NS + 60_000_000_000,
+    )
+    assert dict(registered_authorities_of(None)) == {}
+    rows = {"dec_01JA0000000000000000000000": authority}
+    copied = registered_authorities_of(StaticAuthorities(rows))
+    assert dict(copied) == rows
+    with pytest.raises(TypeError):
+        copied["dec_x"] = authority  # type: ignore[index]
+    facts = _virtual_selection().guard
+    assert facts is not None
+    assert dict(facts.registered_authorities) == {}
+    malformed: list[Mapping[Any, Any]] = [{"": authority}, {"dec_x": object()}, {1: authority}]
+    for bad in malformed:
+        with pytest.raises(TypeError, match="exact reference"):
+            registered_authorities_of(StaticAuthorities(bad))
+
+
+def test_a_guard_selection_binds_its_facts_origin_book_and_view() -> None:
+    selection = _virtual_selection()
+    assert selection.guard is not None
+    assert selection.origin is not None
+    with pytest.raises(ValueError, match="together"):
+        replace(selection, origin=None)
+    with pytest.raises(ValueError, match="belong to this book"):
+        replace(selection, book=SIMULATION)
+    with pytest.raises(ValueError, match="belong to this book"):
+        replace(selection, ceiling=None)
+    with pytest.raises(TypeError, match="names its book"):
+        replace(selection, note="")
+    with pytest.raises(TypeError, match="exact CeilingView"):
+        replace(selection, ceiling=object())  # type: ignore[arg-type]
+    with pytest.raises(TypeError, match="RiskBook"):
+        select_guard(
+            "PAPER",  # type: ignore[arg-type]
+            live_ceilings=None,
+            live_facts=None,
+            virtual_guard=None,
+            now_utc_ns=NOW_UTC_NS,
+            max_age_ns=MAX_AGE_NS,
+        )
+    for now, age in ((-1, MAX_AGE_NS), (NOW_UTC_NS, -1), (True, MAX_AGE_NS)):
+        with pytest.raises(ValueError, match="nonnegative"):
+            select_guard(
+                PAPER,
+                live_ceilings=None,
+                live_facts=None,
+                virtual_guard=None,
+                now_utc_ns=now,
+                max_age_ns=age,
+            )
+
+
+# --- the pinned OFFLINE guard of a dry run (R12) ---------------------------------------------
+
+
+def test_offline_guard_is_pinned_open_labelled_and_approves_the_dry_run_case() -> None:
+    intent, inputs, limits, state, derived, policy = entry_case()
+    assert policy.ceiling is not None
+    selection = offline_guard_selection(_account(), ceilings=policy.ceiling, steps=STEPS)
+    assert selection.note == OFFLINE_GUARD_NOTE == "guard facts: OFFLINE (dry run)"
+    assert selection.book is PAPER
+    assert selection.ceiling is policy.ceiling
+    # The same flat account and view as entry_case: the same facts and virtual origin.
+    assert (selection.guard, selection.origin) == (policy.guard, policy.guard_origin)
+    facts = selection.guard
+    assert facts is not None
+    assert selection.origin is not None
+    assert selection.origin.source is GuardSource.VIRTUAL_ACCOUNT
+    assert selection.origin.canary_source is CanarySource.UNAVAILABLE
+    open_venue = facts.venues[BINANCE]
+    latches = (
+        facts.total_latch,
+        facts.fast_latch_total,
+        open_venue.entry_blocked,
+        open_venue.daily_latch,
+        open_venue.fast_latch,
+    )
+    assert latches == (False, False, False, False, False)
+    assert facts.as_of_ns == NOW_UTC_NS
+    assert facts.ceiling_set_sha256 == policy.ceiling.sha256
+    applied = replace(policy, guard=selection.guard, guard_origin=selection.origin)
+    answer = evaluate(intent, inputs, limits, state, derived, applied)
+    assert answer.verdict.decision is VerdictDecision.APPROVED, answer.verdict.reason_codes
+    with pytest.raises(ValueError, match="BACKTEST, SIMULATION or PAPER"):
+        offline_guard_selection(_account(LIVE), ceilings=policy.ceiling, steps=STEPS)
+    with pytest.raises(TypeError, match="exact virtual account"):
+        offline_guard_selection(
+            _account(),
+            ceilings=policy.ceiling,
+            steps=STEPS.venues,  # type: ignore[arg-type]
+        )

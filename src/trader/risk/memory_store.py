@@ -7,7 +7,9 @@ and TTL expiry change the stored ledger by the same CAS, with no audit row: thos
 rows, their producer and the dispatch caller are Phase 5 (E8, H5-08). It does not
 implement recheck replacement, settlement or source authority.
 Every novel ENTRY also needs its full opening cash at captured original financial
-facts, held atomically with H1. This is no proof those facts remain fresh at final
+facts, held atomically with H1. A decision at another epoch (a later read) charges
+each retained hold the larger of its original amount and its re-derivation at the
+decision's own facts. This is no proof those facts remain fresh at final
 publication: the internal owned clock is a prerequisite; governing producer
 composition and final temporal evidence are still missing.
 It grants no runtime allocation, dispatch or durable restoration authority.
@@ -16,7 +18,7 @@ It grants no runtime allocation, dispatch or durable restoration authority.
 from asyncio import Lock as AdmissionLock
 from collections.abc import Callable, Mapping
 from contextlib import AbstractAsyncContextManager
-from dataclasses import dataclass, fields, is_dataclass
+from dataclasses import dataclass, fields, is_dataclass, replace
 from decimal import Decimal
 from fractions import Fraction
 from math import gcd
@@ -30,6 +32,7 @@ from trader.risk.cash import (
     OpeningCashRequirement,
     PayingPool,
     opening_cash_requirement_from_context,
+    rederived_native_amount,
 )
 from trader.risk.clock_source import (
     ClockInstallStale,
@@ -199,7 +202,11 @@ class PreparedDecision:
 
 @dataclass(frozen=True, slots=True)
 class CashPublication:
-    """Supplemental captured-budget evidence, not part of baseline v2 replay."""
+    """Supplemental captured-budget evidence, not part of baseline v2 replay.
+
+    prior_holds carry the native amount this decision charged each proven hold:
+    its original amount, or the larger re-derivation at this decision's epoch.
+    """
 
     before: AdmissionStamp
     baseline_record_hash: str
@@ -263,7 +270,8 @@ class LifecycleApplied:
 class CashBudgetRejected:
     """No publication or executable payload; future engine owns honest refusal audit.
 
-    SOURCE_CHANGED denotes an unsupported financial epoch or missing owner
+    SOURCE_CHANGED denotes a retained hold that cannot be re-derived at this
+    decision's epoch (another release, a missing source) or missing owner
     history, not a RiskCode. Refusals are not cached as committed decisions.
     """
 
@@ -992,7 +1000,7 @@ def _cash_for(
         )
 
     book = base.books[expected.book]
-    proven: list[_CashHold] = []
+    proven: list[CashHoldView] = []
     held = Fraction(0)
     for item in book.ledger.items:
         if item.retained_units == 0:
@@ -1008,13 +1016,20 @@ def _cash_for(
         actual = _owned_requirement(base, holds[0], item)
         if actual is None:
             return incompatible("positive reservation lacks its full independently bound originals")
+        charged = actual.native_amount
         if actual.financial_projection != requirement.financial_projection:
-            return incompatible("original financial epoch differs, including timestamps or release")
-        proven.append(holds[0])
+            # Every later read is another epoch (D3). The hold is derived again
+            # at this decision's sources and charged the larger amount, once: a
+            # new read never lowers it. The stored hold itself never changes.
+            try:
+                charged = max(charged, rederived_native_amount(actual, requirement))
+            except (ValueError, TypeError) as exc:
+                return incompatible(f"retained hold cannot be re-derived at this epoch: {exc}")
+        proven.append(replace(_hold_view(holds[0]), native_amount=charged))
         if actual.paying_pool == pool:
             # H stays whole while ANY retained native units remain. Native IM
             # is a separate baseline check and is never charged again here.
-            held += Fraction(actual.native_amount)
+            held += Fraction(charged)
     total = held + Fraction(requirement.native_amount)
     if total > Fraction(available):
         return CashBudgetRejected(
@@ -1029,13 +1044,7 @@ def _cash_for(
             final.record_hash,
         )
     return CashPublication(
-        expected,
-        final.record_hash,
-        requirement,
-        tuple(_hold_view(hold) for hold in proven),
-        available,
-        held,
-        total,
+        expected, final.record_hash, requirement, tuple(proven), available, held, total
     )
 
 

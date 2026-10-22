@@ -23,9 +23,14 @@ or the network. The rules, in the order of the report:
   ``BX-DC-13.margin_type`` is PASS for CROSSED and for ISOLATED and is UNKNOWN only when a type
   was not read. ``RK-07.auto_add_margin`` is not touched by that answer.
 * A mandatory item of BX-DC-13 that the run cannot read (the COIN-M side, when the COIN-M host
-  refuses the key or the read fails) or cannot judge (a leverage cap nobody configured) is an
-  UNKNOWN check, not a note: a report must never look complete while a mandatory check was not
-  made (F2).
+  refuses the key or the read fails) or cannot judge (no leverage cap handed in) is an UNKNOWN
+  check, not a note: a report must never look complete while a mandatory check was not made (F2).
+* ``BX-DC-13.leverage_cap`` judges OPEN positions only (Phase 4 plan R13, D-14): FAIL only for an
+  open position whose leverage is above min(global cap, family cap) of its contract family
+  (``LeverageCaps``: the limit set's caps, or the user's ``--max-leverage``, which wins). The
+  leverage of a flat symbol is information: the program sets a symbol's leverage itself, and only
+  while it is flat (answer "Account setup 2026-10-10"; the writes are Phase 5), so the text never
+  asks the user to change a setting.
 * ``BX-DC-13.coinm_flat`` is judged from the two signed COIN-M reads (``coin_m_holdings``): PASS
   when no position row has a quantity and no order works, FAIL when any does (the symbols are
   named), UNKNOWN when the read failed, was refused or was not understood. Position mode is shared
@@ -83,11 +88,13 @@ from trader_domain.clock import (
     OffsetReason,
     utc_datetime_from_ns,
 )
+from trader_domain.contract_family import ContractFamily
 from trader_domain.exchange_models import (
     ApiRestrictions,
     BookTickers,
     CoinMOrder,
     CoinMPosition,
+    ContractType,
     ExchangeInfo,
     MarginType,
     Position,
@@ -106,6 +113,11 @@ ANSWER_MARGIN_TYPE: Final = "ISOLATED requirement 2026-10-10"
 """The id of the user answer that voided "margin type must be ISOLATED" (spec/readme-answers.md,
 section "The system decides account setup, leverage, currency and symbols, 2026-10-10")."""
 CHECK_LEVERAGE_CAP: Final = "BX-DC-13.leverage_cap"
+ANSWER_ACCOUNT_SETUP: Final = "Account setup 2026-10-10"
+"""The id of the user answer that the program, not the user, sets the leverage per symbol
+(spec/readme-answers.md, the same section as ``ANSWER_MARGIN_TYPE``)."""
+LEVERAGE_FLAG_SOURCE: Final = "--max-leverage"
+"""The source of the caps when the user names one: one cap for every family, and it wins."""
 CHECK_AUTO_ADD_MARGIN: Final = "RK-07.auto_add_margin"
 CHECK_FOREIGN_STATE: Final = "BX-DC-13.foreign_state"
 CHECK_COINM_FLAT: Final = "BX-DC-13.coinm_flat"

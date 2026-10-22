@@ -16,12 +16,13 @@ from trader.risk.cash import (
     OpeningCashRequirement,
     PayingPool,
     opening_cash_requirement_from_context,
+    rederived_native_amount,
 )
 from trader_domain.contract_family import ContractFamily, QuantityUnit
 from trader_domain.exchange_models import PositionDirection
 from trader_domain.risk_evaluate import evaluate
 from trader_domain.risk_inputs import RiskInputs
-from trader_domain.risk_intent import OrderKind, TradeIntent
+from trader_domain.risk_intent import OrderKind, RiskBook, TradeIntent
 from trader_domain.risk_money import MONEY_QUANTUM
 from trader_domain.risk_ports import GateAnswer
 from trader_domain.risk_records import GENESIS_HASH, canonical_json, plain_object
@@ -53,7 +54,9 @@ def _fees(case: FamilyCase, *, rate: Decimal = _FEE) -> FamilyCase:
     return case[0], inputs, *case[2:5], policy
 
 
-def _anchors(case: FamilyCase) -> tuple[DecisionContextV2, GateAnswer, dict[str, Any]]:
+def _anchors(
+    case: FamilyCase, release: str = _RELEASE
+) -> tuple[DecisionContextV2, GateAnswer, dict[str, Any]]:
     answer = evaluate(*case)
     if answer.approval is not None:
         assert verify_approval(*case, answer)
@@ -62,7 +65,7 @@ def _anchors(case: FamilyCase) -> tuple[DecisionContextV2, GateAnswer, dict[str,
         original_ceiling=case[5].ceiling,
         original_guard=case[5].guard,
         expected_answer=answer,
-        release_sha256=_RELEASE,
+        release_sha256=release,
         record_prev_hash=GENESIS_HASH,
         record_at_utc_ns=case[1].now_utc_ns,
     )
@@ -71,14 +74,16 @@ def _anchors(case: FamilyCase) -> tuple[DecisionContextV2, GateAnswer, dict[str,
         answer,
         {
             "expected_context_hash": context.context_hash,
-            "expected_release_sha256": _RELEASE,
+            "expected_release_sha256": release,
             "expected_record_bytes": context.cited_record().to_json().encode("ascii"),
         },
     )
 
 
-def _produce(case: FamilyCase) -> tuple[OpeningCashRequirement, GateAnswer]:
-    context, answer, anchors = _anchors(case)
+def _produce(
+    case: FamilyCase, release: str = _RELEASE
+) -> tuple[OpeningCashRequirement, GateAnswer]:
+    context, answer, anchors = _anchors(case, release)
     return opening_cash_requirement_from_context(context.to_bytes(), **anchors), answer
 
 
@@ -168,14 +173,14 @@ def test_real_verified_families_keep_native_margin_and_exact_cash_oracles(
     assert requirement.paying_pool.segment is answer.approval.venue
 
 
-def _boundary(coin: str, available: Decimal) -> FamilyCase:
+def _boundary(coin: str, available: Decimal, other_price: Decimal = D(100)) -> FamilyCase:
     other = "ETH" if coin == "BTC" else "BTC"
     case = family_case(
         family_spec(coin, ContractFamily.CRYPTO_PERPETUAL),
         price=D(100),
         notional=D(500),
         extra_specs=(family_spec(other, ContractFamily.CRYPTO_PERPETUAL),),
-        prices={other: D(100)},
+        prices={other: other_price},
         pools=(make_pool(available_balance=available),),
     )
     intent = TradeIntent.model_validate(
@@ -417,3 +422,132 @@ def test_checked_dto_detaches_caller_fraction_and_nested_spec(construction: str)
     assert original.reservation_spec.original.margin == expected_margin
     assert checked.reservation_spec is not caller_spec
     assert checked.reservation_spec.original is not caller_spec.original
+
+
+# R11 F1: a retained hold derived again at a later decision's financial epoch.
+def _market_kind(case: FamilyCase) -> FamilyCase:
+    """The same entry sent as MARKET: E then keeps the original kind, V the approved price."""
+    intent = TradeIntent.model_validate(
+        {**plain_object(case[0]), "order_kind": "MARKET", "entry_price": None, "time_in_force": None}
+    )
+    return intent, *case[1:]
+
+
+def _held_epoch(price: Decimal, *, fee: Decimal = _FEE) -> tuple[FamilyCase, FamilyCase]:
+    """A BTC entry and a later ETH entry whose read lists the held BTC at ``price``."""
+    held = _boundary("BTC", D("1000.5"))
+    later = _boundary("ETH", D("1000.5"), other_price=price)
+    return held, _fees(later, rate=fee)
+
+
+@pytest.mark.parametrize(
+    ("unit", "direction", "kind"),
+    [
+        ("base", PositionDirection.LONG, OrderKind.LIMIT),
+        ("base", PositionDirection.SHORT, OrderKind.LIMIT),
+        ("inverse", PositionDirection.LONG, OrderKind.LIMIT),
+        ("inverse", PositionDirection.SHORT, OrderKind.LIMIT),
+        ("linear-contract", PositionDirection.LONG, OrderKind.LIMIT),
+        ("base", PositionDirection.LONG, OrderKind.MARKET),
+        ("base", PositionDirection.SHORT, OrderKind.MARKET),
+    ],
+)
+def test_a_hold_rederived_at_its_own_epoch_is_its_original_amount(
+    unit: str, direction: PositionDirection, kind: OrderKind
+) -> None:
+    case = _fees(_case(unit=unit, direction=direction))
+    if kind is OrderKind.MARKET:
+        case = _market_kind(case)
+    requirement, answer = _produce(case)
+    assert answer.approval is not None
+    assert case[0].order_kind is kind
+    assert rederived_native_amount(requirement, requirement) == requirement.native_amount
+
+
+@pytest.mark.parametrize(
+    ("price", "fee", "native"),
+    [
+        ("99", _FEE, "505.25"),  # mark below a long's price: its unrealized loss is added
+        ("99.5", _FEE, "502.75"),
+        ("101", _FEE, "500.25"),  # a long LIMIT never gains from a higher mark
+        ("100", D(0), "500"),  # cheaper: the caller, not this function, keeps the original
+    ],
+)
+def test_rederivation_reads_every_financial_source_from_the_later_epoch(
+    price: str, fee: Decimal, native: str
+) -> None:
+    held_case, later_case = _held_epoch(D(price), fee=fee)
+    held, answer = _produce(held_case)
+    assert held.native_amount == D("500.25")
+    epoch, later = _produce(later_case)
+    assert later.approval is not None
+    assert epoch.financial_projection != held.financial_projection
+    # Independent oracle: the HELD approval at the LATER read's instrument, market and fee.
+    e, v, index = _oracles((held_case[0], later_case[1], *held_case[2:]), answer)
+    actual = rederived_native_amount(held, epoch)
+    assert type(actual) is Decimal
+    assert Fraction(actual) == _up(max(e, v) / index) == Fraction(D(native))
+    # Pure: neither checked value changed.
+    assert held == _produce(held_case)[0]
+    assert epoch == _produce(later_case)[0]
+
+
+def _without_btc_fee(case: FamilyCase) -> FamilyCase:
+    rows = tuple(row for row in case[1].fees if row.symbol != "BTCUSDT")
+    inputs = RiskInputs.model_validate(
+        plain_object(case[1].model_copy(update={"fees": rows}))
+    ).canonical_snapshot()
+    return case[0], inputs, *case[2:]
+
+
+def _coin_listed_without_its_pool() -> FamilyCase:
+    """A USD-M ETH entry whose read lists the COIN-M BTC contract but no BTC pool."""
+    case = family_case(
+        family_spec("ETH", ContractFamily.CRYPTO_PERPETUAL),
+        price=D(100),
+        extra_specs=(family_spec("BTC", ContractFamily.COIN_M_PERPETUAL),),
+        prices={"BTC": D(100_000)},
+        pools=(make_pool(),),
+    )
+    return _fees((*case[:5], replace(case[5], reservation_id="cash-no-pool")))
+
+
+@pytest.mark.parametrize(
+    ("epoch", "message"),
+    [
+        ("release", "another release"),
+        ("book", "its own book"),
+        ("instrument", "same-key financial sources"),
+        ("fee", "same-key financial sources"),
+        ("pool", "exactly its original paying pool"),
+    ],
+)
+def test_rederivation_refuses_another_release_or_book_and_a_missing_source(
+    epoch: str, message: str
+) -> None:
+    if epoch in {"instrument", "pool"}:
+        held, _ = _produce(_fees(_case(unit="inverse")))
+        assert held.paying_pool.asset == "BTC"
+        source = _fees(_case()) if epoch == "instrument" else _coin_listed_without_its_pool()
+        later, answer = _produce(source)
+    else:
+        held_case, later_case = _held_epoch(D(100))
+        held, _ = _produce(held_case)
+        if epoch == "fee":
+            later_case = _without_btc_fee(later_case)
+        later, answer = _produce(later_case, "e" * 64 if epoch == "release" else _RELEASE)
+        if epoch == "book":
+            # No admitted fixture ENTRY exists for another book; relabel a checked value.
+            object.__setattr__(later.paying_pool, "book", RiskBook.SIMULATION)
+    assert answer.approval is not None
+    with pytest.raises(ValueError, match=message):
+        rederived_native_amount(held, later)
+
+
+def test_rederivation_takes_only_checked_requirements() -> None:
+    held, _ = _produce(_boundary("BTC", D("1000.5")))
+    copied: Any = {field.name: getattr(held, field.name) for field in fields(held)}
+    with pytest.raises(TypeError, match="checked opening cash"):
+        rederived_native_amount(held, copied)
+    with pytest.raises(TypeError, match="checked opening cash"):
+        rederived_native_amount(copied, held)

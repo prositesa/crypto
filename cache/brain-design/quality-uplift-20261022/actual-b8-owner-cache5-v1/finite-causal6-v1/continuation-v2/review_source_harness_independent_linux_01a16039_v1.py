@@ -133,6 +133,28 @@ release_template = read(V / "runtime-release-template-v2.json")
 assert release_template["required_status_on_future_root_release"] == plan["future_release_required"]["status"]
 assert release_template["host_sha256"] == sha(host) and release_template["plan_sha256"] == sha(plan_path)
 
+correction_path = V / "future-release-status-only-proof-v2.json"
+correction = read(correction_path)
+assert correction["old_plan_sha256"] == "76c3ad9678c013d2d4aba464684a1daf04d746f8d99c52c9a7446a75d00a4682"
+assert correction["new_plan_sha256"] == sha(plan_path)
+old_plan_path = V / "history-pre-five-release-status/runtime-continuation-plan-v2.json"
+assert sha(old_plan_path) == correction["old_plan_sha256"]
+old_metadata = read(old_plan_path)
+old_metadata["future_release_required"]["status"] = "ROOT_RELEASE_B8_FINITE_CAUSAL5_CONTINUATION_AMD_A"
+assert old_metadata == plan
+new_plan_raw = plan_path.read_bytes()
+assert new_plan_raw.count(b"ROOT_RELEASE_B8_FINITE_CAUSAL5_CONTINUATION_AMD_A") == 1
+assert new_plan_raw.replace(b"ROOT_RELEASE_B8_FINITE_CAUSAL5_CONTINUATION_AMD_A", b"ROOT_RELEASE_B8_FINITE_CAUSAL6_AMD_A") == old_plan_path.read_bytes()
+saved19 = correction["old17_plus_packet_and_evidence_all_saved_raw_exact"]
+assert len(saved19) == 19
+for relative, pin in saved19.items():
+    saved = F / pin["saved_path"]
+    assert sha(saved) == pin["sha256"] and saved.stat().st_size == pin["bytes"], relative
+for relative in correction["unchanged_evidence_paths"]:
+    assert sha(F / relative) == saved19[relative]["sha256"], relative
+old_template = V / "history-pre-five-release-status/continuation-v2/runtime-release-template-v2.json"
+assert (V / "runtime-release-template-v2.json").read_bytes().replace(sha(plan_path).encode(), correction["old_plan_sha256"].encode()) == old_template.read_bytes()
+
 out = V / "source-harness-metadata-independent-peer-linux-01a16039-v1.json"
 assert not out.exists()
 report = {
@@ -153,6 +175,8 @@ report = {
     },
     "corrected_release_enum": plan["future_release_required"]["status"],
     "metadata_previous_stale_SIX_plan_not_cleared": "Original6c0d packet was withheld because plan.future_release_required.status disagreed with enforced FIVE host/template. Final root-authorized literal-only metadata correction reviewed here; old epoch retained by author.",
+    "metadata_status_correction_independent_raw_and_JSON_inverse_exact": True,
+    "old17_plus_packet_evidence19_preserved_raw_exact": True,
     "runtime_boundaries_preserved": "AMD-A only, selected1 per fresh container, five sequential/MAXONE, hard300/ownedkill30/query30; immutable Python3.14.8 image/defaultHOME/UID1000/networknone/rootRO/sourceRO/controlRO/capsnone/noNewPrivs/originalfullconftest/config and Hypothesis gate. Actual guard count remains dynamic and is not read/frozen here.",
     "observed_new_cases_or_kills": 0, "findings": [],
     "actual_guard_product_import_collection_runtime_git_sync_or_actual_edits": False,

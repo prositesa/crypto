@@ -1,0 +1,20 @@
+{
+  "owned_name": "duration-arm-single-fe57ea7c655d",
+  "kill_attempted": false,
+  "kill_exit": null,
+  "kill_timeout": false,
+  "query_exit": 0,
+  "query_timeout": false,
+  "owned_absence_confirmed": true,
+  "query_command": [
+    "docker",
+    "ps",
+    "-a",
+    "--filter",
+    "name=^/duration-arm-single-fe57ea7c655d$",
+    "--format",
+    "{{.ID}} {{.Names}}"
+  ],
+  "query_stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "query_stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+}

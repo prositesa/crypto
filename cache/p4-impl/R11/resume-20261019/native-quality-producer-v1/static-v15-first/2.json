@@ -1,0 +1,56 @@
+[
+  {
+    "cell": null,
+    "code": "SLF001",
+    "end_location": {
+      "column": 34,
+      "row": 598
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\risk\\market_source.py",
+    "fix": null,
+    "location": {
+      "column": 17,
+      "row": 598
+    },
+    "message": "Private member accessed: `_valid`",
+    "name": "private-member-access",
+    "noqa_row": 598,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/private-member-access"
+  },
+  {
+    "cell": null,
+    "code": "RUF100",
+    "end_location": {
+      "column": 27,
+      "row": 599
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\risk\\market_source.py",
+    "fix": {
+      "applicability": "safe",
+      "edits": [
+        {
+          "content": "",
+          "end_location": {
+            "column": 49,
+            "row": 599
+          },
+          "location": {
+            "column": 11,
+            "row": 599
+          }
+        }
+      ],
+      "message": "Remove unused `noqa` directive"
+    },
+    "location": {
+      "column": 13,
+      "row": 599
+    },
+    "message": "Unused `noqa` directive (unused: `SLF001`)",
+    "name": "unused-noqa",
+    "noqa_row": 599,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/unused-noqa"
+  }
+]

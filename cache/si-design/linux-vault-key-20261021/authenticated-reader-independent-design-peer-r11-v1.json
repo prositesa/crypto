@@ -1,0 +1,90 @@
+{
+  "schema": "same-linux-vault-authenticated-reader-independent-design-peer-r11-v1",
+  "reviewer": "/root/r11_feasibility",
+  "proposal_sha256": "7dc1878d02fcdf1d68dad76d9260c1c4dd8e2d772d94ad1c3a26040bba4b8358",
+  "basis_scope_sha256": "5d7311d8e675cbd038b5a3ab27cdbafd1cf98e5f0a7b5ca6fc618467e179337d",
+  "source_pins": {
+    ".cache\\si-design\\linux-vault-key-20261021\\composition-v1\\source\\src\\trader_safebox\\vault\\composition.py": "b0f6b910d44c6a8d5b5796dc650b8ae71f8afc3f12987b91fbe5f46dc150660a",
+    ".cache\\si-design\\linux-vault-key-20261021\\composition-v1\\source\\src\\trader_safebox\\vault\\envelope.py": "32f1a87a4b3c07462907b8f48b0855dc3b283507a940f7fac6998bbfe108f63d",
+    ".cache\\si-design\\linux-vault-key-20261021\\composition-v1\\source\\src\\trader_safebox\\vault\\fileformat.py": "fe040d14f52f8afbd85cd132c5e23e3e328d4562505c1d83088d7250b2ca5454",
+    ".cache\\si-design\\linux-vault-key-20261021\\composition-v1\\source\\src\\trader_safebox\\vault\\subkeys.py": "bf2399072e619876de32a59ffc1deb76edbfe9345b2520a483a299cf7461f0ed",
+    ".cache\\si-design\\linux-vault-key-20261021\\composition-v1\\source\\src\\trader_safebox\\vault\\errors.py": "fc402d6da2df77b4bc0f755c4ad22d13f3a647ff626dce76f5011ec3ac5f8311"
+  },
+  "source_anchors": {
+    ".cache\\si-design\\linux-vault-key-20261021\\composition-v1\\source\\src\\trader_safebox\\vault\\composition.py::_held_keys": {
+      "line": 84,
+      "end_line": 87,
+      "AST_sha256": "75791d62b81a2d56de89e8cb3a3364f75de46a32f36cc801e993a1398c0a1cd4"
+    },
+    ".cache\\si-design\\linux-vault-key-20261021\\composition-v1\\source\\src\\trader_safebox\\vault\\composition.py::open_index_file": {
+      "line": 139,
+      "end_line": 157,
+      "AST_sha256": "a99ff48eded3138dd0116f753d826410fa3ee1be917818b41ea9146e7fcdb82e"
+    },
+    ".cache\\si-design\\linux-vault-key-20261021\\composition-v1\\source\\src\\trader_safebox\\vault\\composition.py::_refuse": {
+      "line": 62,
+      "end_line": 77,
+      "AST_sha256": "7bc83ae6e82402ebf82edd27103c0ef3f0e1b57e9ffbb8e8e9c7e6b3658bec10"
+    },
+    ".cache\\si-design\\linux-vault-key-20261021\\composition-v1\\source\\src\\trader_safebox\\vault\\envelope.py::_valid_subkeys": {
+      "line": 47,
+      "end_line": 55,
+      "AST_sha256": "a3e09370dafafac14e4960676886e868b3b9a8a5c3bbb4686db6b3cf5ce7c4cb"
+    },
+    ".cache\\si-design\\linux-vault-key-20261021\\composition-v1\\source\\src\\trader_safebox\\vault\\envelope.py::open_payload": {
+      "line": 135,
+      "end_line": 178,
+      "AST_sha256": "6389f782563fe0884a4b35498c5aea13369d841b6ccee78cbebc796bc3eca92b"
+    },
+    ".cache\\si-design\\linux-vault-key-20261021\\composition-v1\\source\\src\\trader_safebox\\vault\\fileformat.py::read_header": {
+      "line": 42,
+      "end_line": 70,
+      "AST_sha256": "832086132c83991a0ae6c64e31be33290af96742de9c6713e6c0106d3907d9fe"
+    },
+    ".cache\\si-design\\linux-vault-key-20261021\\composition-v1\\source\\src\\trader_safebox\\vault\\subkeys.py::Subkeys": {
+      "line": 33,
+      "end_line": 72,
+      "AST_sha256": "34cdb9a845360f6275feab4938d4b52a3923618575ba9b0879022d7e825d07ee"
+    }
+  },
+  "usefulness": "Authenticated read-only filesystem foundation is a useful smaller slice than complete FileVault. It binds private descriptor traversal, physical read integrity and one existing authenticated-index composition while deferring writer/lock/commit uncertainty/durability/service authority. No SI3 completion follows.",
+  "exact_delta": [
+    "NEW cache src/trader_safebox/vault/filevault.py read_index only",
+    "APPEND ONLY fixed VaultFileAbsentError/VaultPermissionError/VaultStorageError to copied errors.py",
+    "NEW cache tests/safebox/vault/test_file_vault_read.py"
+  ],
+  "closed_design_choices": [
+    {
+      "id": "VR01-key-capture-precedence",
+      "root_choice": "Before any I/O reuse composition._held_keys for each exact native Subkeys candidate; valid holders are detached containers holding existing opaque AESGCM references and native key_id bytes, no raw-key copy/derivation. Any invalid candidates shape or constructor refusal becomes a private None sentinel, NEVER empty tuple; empty valid tuple keeps KEY_MISSING semantics. After complete bounded physical bytes call open_index_file EXACTLY ONCE, passing held tuple or deliberate private None via typedcast. Existing header framing/fixed identifiers still precede key shape/missing/wrong/auth/index/namespace decisions. Namespace malformed input likewise uses a safe deferred invalid native sentinel rather than an early crypto-precedence override. Clear original caller candidate/foreign capture refs before I/O.",
+      "selected_identity": "Return selected detached held holder actually used by existing composition. Do not claim identity with the input candidate container; returning input after an I/O callback could return donated key fields unrelated to actual authentication. Existing composition source/selection contract remains unchanged."
+    },
+    {
+      "id": "VR02-descriptor-anchors",
+      "decision": "Open slash then lexical native absolute components with held dir_fd/O_DIRECTORY/O_NOFOLLOW/O_CLOEXEC, validating each acquired FD. Reject empty/dot/dotdot/NUL components and PathLike/coercion. Root/nonfinal ancestors require actual directory type, uid0 or explicit expected_uid, no group/other write. Final dir must exact expected_uid/0700 with no special bits. Primary fixed vault.tv1 is relative to final held descriptor, O_RDONLY|O_NOFOLLOW|O_CLOEXEC|O_NONBLOCK, regular expecteduid/0600 before reading. No pathdefault/env/os.getuid, directory creation, fallback, advisory lock or directory traversal by unvalidated string reuse."
+    },
+    {
+      "id": "VR03-physical-cap-and-rename",
+      "root_choice": "Use original MAX_FILE_BYTES=1048576, repeated bounded short reads with cap+1 and original header framing; reject stat size/length mismatch/growth/truncation and changed measured stat tuple as FILE_CORRUPT. dev/ino/size/mtime_ns/ctime_ns/uid/gid/mode/nlink exact comparison is deliberately conservative. A legitimate atomic replacement can change old FD ctime/nlink inside measured window and MAY be refused. Historical old authenticated generation may return if rename happens after poststat and before return. No silent retry/newest/current-signing/replay/durability assertion."
+    },
+    {
+      "id": "VR04-error-precedence-and-lifetime",
+      "root_choice": "Filesystem checks first: primary ENOENT under validated directory ABSENT; missing/unavailable ancestor STORAGE_UNAVAILABLE; unsafe anchor/symlink/type/uid/mode PERMISSIONS. Map Linux ELOOP/ENOTDIR in component context without emitting paths/text. Then preserve existing fixed crypto reasons CORRUPT/FORMAT/MISSING/WRONG/NAME/UNAVAILABLE, using composition._refuse only after owned refs cleared. New IO three reasons stay separate fixed exceptions. Inner filesystem/auth helper returns closed outcome to outer raise after clearing directory/components, descriptor locals/stat values/ciphertext/captured key/index/result aliases and any original exception. No foreign OSError detail/cause/context retained in own errors; no claim all BaseException/caller/introspection/immutable copies are erased."
+    },
+    {
+      "id": "VR05-resource-and-scope",
+      "decision": "Every acquired FD gets one deterministic close attempt on normal/refusal/control-flow exits; cleanup may not mask active process-control flow, and ambiguous close errors must not cause blind FD-number retries. No unlink/write or file/lock creation. Hardlinked ciphertext allowed. No decoded-index/private value cache; only original authenticated return tuple escapes. Accepted source graph/opaque key owners remain trusted as composition, no new arbitrary Python isolation."
+    }
+  ],
+  "meaningful_review_constraints": [
+    "Fresh tests use only private isolated Docker tmpfs roots with trusted slash ancestry; do not relax /tmp1777 rules to make fixtures work or touch real key/vault/account/router paths.",
+    "Distinguish missing primary from missing mount/ancestor and unsafe type/symlink. Test regular-file mode/owner independently where fixture privileges permit meaningful oracle, not only an earlier OS EACCES rejection.",
+    "Fault tests cover short reads, growth/oversize cap, in-place stat change, ordinary atomic rename during statwindow refusal and authenticated historical return after poststat. Preserve exactly-once auth call and no fallback.",
+    "Capture caller key-holder mutation during a controlled I/O wrapper and prove actual original-held key authenticates/returned selected holder is its detached copy. Bad header must retain FORMAT/CORRUPT before deferred invalid key/namespace.",
+    "Walk owned traceback/error attrs after failures for canaries and key/blob/index references; FD counts and close attempts cover all acquired descriptors. Fresh causal mutants target nofollow/mode/readcap/auth-once/no-fallback/cleanup, without rerunning accepted133/171/82 suites."
+  ],
+  "verdict": "CLEAR_BOUNDED_READ_ONLY_DESIGN_WITH_ROOT_CLOSED_VR01_VR03",
+  "implementation_or_IO_or_actual_adoption_grant_by_peer": false,
+  "remaining_debt": "Create/update/flock/atomic replace/prev/recovery/generation rollback resistance/durability/entry plaintext/full Vault/secret store/signing/SI3 activation remain outside this reader slice.",
+  "actual_source_or_docs_or_memory_or_runtime_IO_by_peer": false
+}

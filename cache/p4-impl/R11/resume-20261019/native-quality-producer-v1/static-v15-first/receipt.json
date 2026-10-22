@@ -1,0 +1,183 @@
+[
+  {
+    "path": "src/trader/admin/ctl/market_source.py",
+    "before": "374d11ec15846c719e9d07536fac610e0a5b93901b1129b78989262e29df3bab",
+    "sha256": "271cebb10175836e2dce3b391035b9b96ae3772f47034de013f47fd3033e7115",
+    "exit": 0,
+    "problems": []
+  },
+  {
+    "path": "src/trader/marketdata/publisher.py",
+    "before": "b5a11ee88972b3f8d9d00a0ad896477784122e71362d180253a8ff22ec08ade7",
+    "sha256": "b5a11ee88972b3f8d9d00a0ad896477784122e71362d180253a8ff22ec08ade7",
+    "exit": 0,
+    "problems": []
+  },
+  {
+    "path": "src/trader/risk/market_source.py",
+    "before": "cfb238dba01c32e788a0e7d60be0f2492b84c4746945840cba7e04fddabbc690",
+    "sha256": "cfb238dba01c32e788a0e7d60be0f2492b84c4746945840cba7e04fddabbc690",
+    "exit": 1,
+    "problems": [
+      {
+        "cell": null,
+        "code": "SLF001",
+        "end_location": {
+          "column": 34,
+          "row": 598
+        },
+        "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\risk\\market_source.py",
+        "fix": null,
+        "location": {
+          "column": 17,
+          "row": 598
+        },
+        "message": "Private member accessed: `_valid`",
+        "name": "private-member-access",
+        "noqa_row": 598,
+        "severity": "error",
+        "url": "https://docs.astral.sh/ruff/rules/private-member-access"
+      },
+      {
+        "cell": null,
+        "code": "RUF100",
+        "end_location": {
+          "column": 27,
+          "row": 599
+        },
+        "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\risk\\market_source.py",
+        "fix": {
+          "applicability": "safe",
+          "edits": [
+            {
+              "content": "",
+              "end_location": {
+                "column": 49,
+                "row": 599
+              },
+              "location": {
+                "column": 11,
+                "row": 599
+              }
+            }
+          ],
+          "message": "Remove unused `noqa` directive"
+        },
+        "location": {
+          "column": 13,
+          "row": 599
+        },
+        "message": "Unused `noqa` directive (unused: `SLF001`)",
+        "name": "unused-noqa",
+        "noqa_row": 599,
+        "severity": "error",
+        "url": "https://docs.astral.sh/ruff/rules/unused-noqa"
+      }
+    ]
+  },
+  {
+    "path": "src/trader_domain/market_source.py",
+    "before": "47acfeeba1941e952772536406be13417e33e57f2d73fb747eabfe566668ea2c",
+    "sha256": "47acfeeba1941e952772536406be13417e33e57f2d73fb747eabfe566668ea2c",
+    "exit": 0,
+    "problems": []
+  },
+  {
+    "path": "src/trader_domain/quality_publication.py",
+    "before": "388ac3fc474ba047cdeb9a13c8212d1922c0de72c4dd87bb145722b2435a9ff7",
+    "sha256": "388ac3fc474ba047cdeb9a13c8212d1922c0de72c4dd87bb145722b2435a9ff7",
+    "exit": 0,
+    "problems": []
+  },
+  {
+    "path": "tests/unit/ctl/test_native_quality_producer.py",
+    "before": "00d1dea8bb636ed950504c1d0d41b108f5beea7b82ade38dbc7c409447852a2d",
+    "sha256": "9a8108218b8397121002a1dcc589e8e211dc097cff993eaed219c0b59e7b5a26",
+    "exit": 1,
+    "problems": [
+      {
+        "cell": null,
+        "code": "C901",
+        "end_location": {
+          "column": 79,
+          "row": 759
+        },
+        "filename": "C:\\Users\\NSDAA\\CRYPTO\\tests\\unit\\ctl\\test_native_quality_producer.py",
+        "fix": null,
+        "location": {
+          "column": 5,
+          "row": 759
+        },
+        "message": "`test_late_original_metadata_change_is_refused_by_the_initial_cas_predicate` is too complex (19 > 12)",
+        "name": "complex-structure",
+        "noqa_row": 759,
+        "severity": "error",
+        "url": "https://docs.astral.sh/ruff/rules/complex-structure"
+      },
+      {
+        "cell": null,
+        "code": "PLR0915",
+        "end_location": {
+          "column": 79,
+          "row": 759
+        },
+        "filename": "C:\\Users\\NSDAA\\CRYPTO\\tests\\unit\\ctl\\test_native_quality_producer.py",
+        "fix": null,
+        "location": {
+          "column": 5,
+          "row": 759
+        },
+        "message": "Too many statements (58 > 50)",
+        "name": "too-many-statements",
+        "noqa_row": 759,
+        "severity": "error",
+        "url": "https://docs.astral.sh/ruff/rules/too-many-statements"
+      },
+      {
+        "cell": null,
+        "code": "PLR0912",
+        "end_location": {
+          "column": 20,
+          "row": 781
+        },
+        "filename": "C:\\Users\\NSDAA\\CRYPTO\\tests\\unit\\ctl\\test_native_quality_producer.py",
+        "fix": null,
+        "location": {
+          "column": 13,
+          "row": 781
+        },
+        "message": "Too many branches (17 > 12)",
+        "name": "too-many-branches",
+        "noqa_row": 781,
+        "severity": "error",
+        "url": "https://docs.astral.sh/ruff/rules/too-many-branches"
+      },
+      {
+        "cell": null,
+        "code": "C901",
+        "end_location": {
+          "column": 20,
+          "row": 781
+        },
+        "filename": "C:\\Users\\NSDAA\\CRYPTO\\tests\\unit\\ctl\\test_native_quality_producer.py",
+        "fix": null,
+        "location": {
+          "column": 13,
+          "row": 781
+        },
+        "message": "`changed` is too complex (17 > 12)",
+        "name": "complex-structure",
+        "noqa_row": 781,
+        "severity": "error",
+        "url": "https://docs.astral.sh/ruff/rules/complex-structure"
+      }
+    ]
+  },
+  {
+    "path": "tests/unit/marketdata/test_native_quality_inputs.py",
+    "before": "4f8d6c78fa84355d166ca951f0a3fded3a90a58fcd8e9224459bbbf479c53c7f",
+    "sha256": "4f8d6c78fa84355d166ca951f0a3fded3a90a58fcd8e9224459bbbf479c53c7f",
+    "exit": 0,
+    "problems": []
+  }
+]

@@ -1,4 +1,4 @@
-- [AI trader desktop app](project_ai-trader-desktop.md) - SAME WHOLE2 GREEN24567 accepted boundedly; exact funding FACTS9 pre-adoption claim published next, peer pending. Duration ARM RED retained; held-auth source paired closed (2026-10-22)
+- [AI trader desktop app](project_ai-trader-desktop.md) - SAME actualFACTS9 focused3368P+1scopeFAIL, NEW40PASS, dualclosed RED. Exact one-test hash policy claim before fix; heldauth98x4 audits pending, durationARM harness correction (2026-10-22)
 
 
 

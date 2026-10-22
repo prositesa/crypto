@@ -1,0 +1,74 @@
+{
+  "status": "ROOT_COMPLETED_FOUR_FINITE_OUTCOMES_ORIGINAL_RED_AND_CREDITS_PRESERVED",
+  "terminal_sha256": "ea9a6fdb189cff3798fd5967e7391c2167de29766a25ac0a04d3ab373e06d0b8",
+  "rows": [
+    {
+      "case_id": "BC03",
+      "observed_complete_phases": 3,
+      "actual_first_oracle_line": 337,
+      "official_credited_kill": true,
+      "actual_planned_oracle_reached": true,
+      "xml_message": "assert 18000000000 == (5 * 1000000000)"
+    },
+    {
+      "case_id": "BC04",
+      "observed_complete_phases": 3,
+      "actual_first_oracle_line": 207,
+      "official_credited_kill": true,
+      "actual_planned_oracle_reached": true,
+      "xml_message": "Failed: DID NOT RAISE GroundingContractError"
+    },
+    {
+      "case_id": "BC05",
+      "observed_complete_phases": 3,
+      "actual_first_oracle_line": 207,
+      "official_credited_kill": true,
+      "actual_planned_oracle_reached": true,
+      "xml_message": "Failed: DID NOT RAISE GroundingContractError"
+    },
+    {
+      "case_id": "BC06",
+      "observed_complete_phases": 3,
+      "actual_first_oracle_line": 485,
+      "official_credited_kill": false,
+      "actual_planned_oracle_reached": true,
+      "xml_message": "AssertionError: assert SystemExit('secondary cancel') is SystemExit('PUBLIC_SYNTHETIC_B8_PRIVATE_CANARY_01a16039')\n +  where SystemExit('secondary cancel') = <ExceptionInfo SystemExit('secondary cancel') tblen=7>.value"
+    }
+  ],
+  "four_cases_complete_phases": 12,
+  "official_new_credited_kills": 3,
+  "BC06_official_zero": true,
+  "BC01_BC02_old_official_zero": true,
+  "all_six_cases_attempted_once_across_three_epochs": true,
+  "BC06_diagnosis": "Planned original identity Assert485 is reached. Native pytest XML/message explicitly prefixes AssertionError: assert, whereas v2/v3 finite matcher admits only assert prefix. Preserve official0 and RED, no automatic transfer or rerun. Other cases use native different formatting; no global formatter causal claim.",
+  "all_owned_absent_actual983_SAME2_HEAD_origin_cleanstatus_exact": true,
+  "evidence_pins": {
+    "continuation-runtime-v3\\epoch-1792664781161521300\\terminal.json": "ea9a6fdb189cff3798fd5967e7391c2167de29766a25ac0a04d3ab373e06d0b8",
+    "continuation-runtime-v3\\epoch-1792664781161521300\\BC03\\receipt.json": "98e73346ea64449000467dd7ffe63c25e116d50679641ed22d5e1816630dbe2d",
+    "continuation-runtime-v3\\epoch-1792664781161521300\\BC03\\proof.json": "b1306448dd604ba291347c2cc6cca7191856ec514d6362d44f91bd17012c6572",
+    "continuation-runtime-v3\\epoch-1792664781161521300\\BC03\\junit.xml": "5f489416dec1e74a358efffc8700e167fb66e80ce4d9b12d63dbf3f9849c8abb",
+    "continuation-runtime-v3\\epoch-1792664781161521300\\BC03\\stdout.txt": "4791a245b7722e69c531c997692c8508402ef44d4842c177a6a94e7f9e0eaa15",
+    "continuation-runtime-v3\\epoch-1792664781161521300\\BC03\\stderr.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "continuation-runtime-v3\\epoch-1792664781161521300\\BC03\\owned-container-cleanup.json": "eb262c86ea52759f0b7e9b1c539679749ff0a6dd9f2edabce73f4f41389a5ac9",
+    "continuation-runtime-v3\\epoch-1792664781161521300\\BC04\\receipt.json": "ccb473b6c0386a828cd86d428ad72b74d3ee787c934c5416467c1299d1f279ee",
+    "continuation-runtime-v3\\epoch-1792664781161521300\\BC04\\proof.json": "77d04bded8603136c49b1a2507aff89772d97526c3c89e446faca841309f46b8",
+    "continuation-runtime-v3\\epoch-1792664781161521300\\BC04\\junit.xml": "ba25cf737589051a78172ee20288740f88ae6cb9e083521003abb5e75b8a4402",
+    "continuation-runtime-v3\\epoch-1792664781161521300\\BC04\\stdout.txt": "96551fea3b51f8fef44dcc98767de80e802e04c1c057f791fcf0bcdd735dff2c",
+    "continuation-runtime-v3\\epoch-1792664781161521300\\BC04\\stderr.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "continuation-runtime-v3\\epoch-1792664781161521300\\BC04\\owned-container-cleanup.json": "a3ab72bbc2e8cf741b5e2457801a4e75e50f7b3f89faa96f7eeffa7700de6f37",
+    "continuation-runtime-v3\\epoch-1792664781161521300\\BC05\\receipt.json": "97fe06b882d2002961a00f05201e824559ae34c0aac37a85783f6f96a12c32ce",
+    "continuation-runtime-v3\\epoch-1792664781161521300\\BC05\\proof.json": "9cef6023aa9e16c108881b22b5ac9ff4c1648b9b4b97047dd7f2e48843679920",
+    "continuation-runtime-v3\\epoch-1792664781161521300\\BC05\\junit.xml": "deede6bd73356c1c015d97c0fce0a76a696e2e278e07521236472593db0d1418",
+    "continuation-runtime-v3\\epoch-1792664781161521300\\BC05\\stdout.txt": "5693838002e52d10d4495d21ccad5018241801c6c3d4419bbd888423ea219c46",
+    "continuation-runtime-v3\\epoch-1792664781161521300\\BC05\\stderr.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "continuation-runtime-v3\\epoch-1792664781161521300\\BC05\\owned-container-cleanup.json": "fc5870f7f7add5332bb26d02456e74c665d2eaf62569680a4bc23f2021a524bf",
+    "continuation-runtime-v3\\epoch-1792664781161521300\\BC06\\receipt.json": "1649b328eefb98d357c5da29d1955167f543e9cb948553547eb997962688f175",
+    "continuation-runtime-v3\\epoch-1792664781161521300\\BC06\\proof.json": "3d9bc0ed7d44c6c3c9250db91a69f86052f7247712c60a2efe661366e81a8516",
+    "continuation-runtime-v3\\epoch-1792664781161521300\\BC06\\junit.xml": "80b1db637e20193ddab77066b635fc80e65513f56d7ab69721f57ee9f306e8e5",
+    "continuation-runtime-v3\\epoch-1792664781161521300\\BC06\\stdout.txt": "ce990c31c9fbc40051c6deae4060d75cc4678b39cdc3cf8035a3f2c0c11e0724",
+    "continuation-runtime-v3\\epoch-1792664781161521300\\BC06\\stderr.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "continuation-runtime-v3\\epoch-1792664781161521300\\BC06\\owned-container-cleanup.json": "d9a790586853e69a62bec5fd6949bc8a0f878fa2ed10dc5aba5746e9ab884371"
+  },
+  "later_assertion_credit_or_baseline_rerun": false,
+  "limits": "Observed intended first-oracle locations and pinned official classifier credits are distinct. Never claim six official kills, all-classified GREEN, actual B8/CFE/Clock/phase or financial acceptance. Separate different execution peer before edits; no remaining unstarted finite case."
+}

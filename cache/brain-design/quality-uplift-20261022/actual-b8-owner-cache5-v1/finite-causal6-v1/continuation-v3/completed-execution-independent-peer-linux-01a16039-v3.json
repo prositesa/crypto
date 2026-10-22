@@ -1,0 +1,195 @@
+{
+  "status": "COMPLETED_INDEPENDENT_FINITE_CAUSAL4_CONTINUATION_EXECUTION_ARTIFACT_REVIEW",
+  "independence": "Original B8 author; independent of worker continuation harness and root execution. Original finite mutations were authored by r11. Prior root/worker source and harness reviews remain separate.",
+  "root_announced_terminal_sha256": "ea9a6fdb189cff3798fd5967e7391c2167de29766a25ac0a04d3ab373e06d0b8",
+  "epoch": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\brain-design\\quality-uplift-20261022\\actual-b8-owner-cache5-v1\\finite-causal6-v1\\continuation-runtime-v3\\epoch-1792664781161521300",
+  "host_sha256": "15e742852a21399c4a8978900a97c945bc67bfe93149786027c6cdb047df546e",
+  "inner_sha256": "629fbffe127acfeef6c638e54a55f448ab77bf0a77f4283cd509e083484ac0d4",
+  "plan_sha256": "036a2c6685b302b0ef2f7a084bfb463425e5820bd90526ba91da5160c30c8c5f",
+  "preparation_sha256": "c3cc99337bab41a4dc88d435c2eb2ffcc8c1f4e715ef82368799619fd71e62a2",
+  "continuation_root_review_sha256": "3a67faed65e3c13433b724df1a5f2fd95877ef867bafe74c8f233ffde056643b",
+  "continuation_peer_review_sha256": "93f02eae307037eb578ca8faf111eba14feea4d647bcc09d9810352ed03f9e97",
+  "continuation10_and_previous40_raw_evidence_exact": true,
+  "prior_BC01_BC02_official_credit_zero_no_transfer": true,
+  "preparation_worker_review_sha256": "fd367824e18eb72bed433e00be2f65741c2e4d537dca3ef07d72f1f613f400d1",
+  "preparation_evidence203_exact": true,
+  "all_selected_four_mutants_reconstructed_one_AST_edit_inverse_and_other29_exact": true,
+  "original_v1_source29_frozen29_runtime30_and_failed65_preserved": true,
+  "baseline": "Original65 overallRED=63PASS2FAIL/195phases; selected4 and genuine roundtrip2 actualPASS reused, never65GREEN or rerun.",
+  "actual_guard": {
+    "sha256": "7b06ad74879b0be7337a08574b71530489adc91079a4e0247efb0fd583589f1d",
+    "dynamic_filtered_count": 983,
+    "source_and_SAME2_hashes_exact": true,
+    "HEAD_origin_status": "Recorded pinned guard; live Git checks belong to released host, no Git invoked by this auditor."
+  },
+  "rows": [
+    {
+      "case_id": "BC03",
+      "executed": true,
+      "classification": "INTENDED_FIRST_ORACLE_FUNCTIONAL_FAILURE",
+      "first_oracle_kill": true,
+      "later_assertions_credit": 0,
+      "oracle_detail": {
+        "last_frame": "tests/unit/brain/test_output_check_owner.py:337: in test_begin_time_is_subtracted_again_at_handoff_without_renewing_budget",
+        "frozen_assertion_contract": {
+          "path": "tests/unit/brain/test_output_check_owner.py",
+          "sha256": "598a5abf776ef842b316208b296db0f643b5bb800b455e36a5274c42dad45203",
+          "line": 337,
+          "assert_AST_sha256": "b556fe935732220a13ffa8c615ebd2de17e82df5eedb61d96d05f435d1b22ab3",
+          "statement": "assert link.sent[0][1] == 5 * NS"
+        },
+        "XML_text_equals_hook": true,
+        "XML_message_prefix": "assert 18000000000 == (5 * 1000000000)",
+        "exception_class_inferred_from_pinned_native_Assert_not_serialized": true
+      },
+      "receipt_sha256": "98e73346ea64449000467dd7ffe63c25e116d50679641ed22d5e1816630dbe2d",
+      "owned_absence_confirmed": true,
+      "raw_artifacts": {
+        "BC03/junit.xml": "5f489416dec1e74a358efffc8700e167fb66e80ce4d9b12d63dbf3f9849c8abb",
+        "BC03/owned-container-cleanup.json": "eb262c86ea52759f0b7e9b1c539679749ff0a6dd9f2edabce73f4f41389a5ac9",
+        "BC03/owned-query-stderr.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "BC03/owned-query-stdout.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "BC03/proof.json": "b1306448dd604ba291347c2cc6cca7191856ec514d6362d44f91bd17012c6572",
+        "BC03/receipt.json": "98e73346ea64449000467dd7ffe63c25e116d50679641ed22d5e1816630dbe2d",
+        "BC03/start.json": "838d5c997af2a17972a5ff177ecbeecfe3c26bf422efef4b008a71a161132e43",
+        "BC03/stderr.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "BC03/stdout.txt": "4791a245b7722e69c531c997692c8508402ef44d4842c177a6a94e7f9e0eaa15",
+        "BC03/control/case.json": "e1b2b5cd9b0185553f2279d21ee35f3397820373eed4c5ac7f83af077dcc33d5",
+        "BC03/control/run_inner.py": "629fbffe127acfeef6c638e54a55f448ab77bf0a77f4283cd509e083484ac0d4",
+        "BC03/control/source-pins.json": "9d5283b2f04e982908f839842a0e7ec9f19eaecc7b5804b17149c11e2f384caa"
+      }
+    },
+    {
+      "case_id": "BC04",
+      "executed": true,
+      "classification": "INTENDED_FIRST_ORACLE_FUNCTIONAL_FAILURE",
+      "first_oracle_kill": true,
+      "later_assertions_credit": 0,
+      "oracle_detail": {
+        "last_frame": "tests/unit/brain/test_output_check_owner.py:207: in refused",
+        "frozen_raises_contract": {
+          "path": "tests/unit/brain/test_output_check_owner.py",
+          "sha256": "598a5abf776ef842b316208b296db0f643b5bb800b455e36a5274c42dad45203",
+          "line": 207,
+          "helper": "refused",
+          "selected_test_AST_sha256": "559e041295887b16fa1085df75dd8e8a8ada21b0eff2d340282f855744fb73c5",
+          "helper_AST_sha256": "3fd609fe82437ea441497c3408633301cd88597ab4dc5ff46079ac4dfb7d82b9",
+          "with_AST_sha256": "9e86b0af4f379c3ffd7475d0ef94b02aa67c313855ca6c985b1a805b834ebcc0",
+          "exception_import_AST_sha256": "4356984ae2577b2681b38295ec97e5bb2aa0c14b1510d095d18564188ee58066",
+          "pytest_import_AST_sha256": "5b0cada2ee49e50a23c7412b8405b73a93a75ffcfb86de4bfb3a09a7e0d5d5e7",
+          "statement": "with pytest.raises(GroundingContractError) as caught:",
+          "native_exact_message": "Failed: DID NOT RAISE GroundingContractError"
+        },
+        "XML_text_equals_hook": true,
+        "XML_exact_native_message": "Failed: DID NOT RAISE GroundingContractError",
+        "terminal_error_line": "E   Failed: DID NOT RAISE GroundingContractError"
+      },
+      "receipt_sha256": "ccb473b6c0386a828cd86d428ad72b74d3ee787c934c5416467c1299d1f279ee",
+      "owned_absence_confirmed": true,
+      "raw_artifacts": {
+        "BC04/junit.xml": "ba25cf737589051a78172ee20288740f88ae6cb9e083521003abb5e75b8a4402",
+        "BC04/owned-container-cleanup.json": "a3ab72bbc2e8cf741b5e2457801a4e75e50f7b3f89faa96f7eeffa7700de6f37",
+        "BC04/owned-query-stderr.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "BC04/owned-query-stdout.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "BC04/proof.json": "77d04bded8603136c49b1a2507aff89772d97526c3c89e446faca841309f46b8",
+        "BC04/receipt.json": "ccb473b6c0386a828cd86d428ad72b74d3ee787c934c5416467c1299d1f279ee",
+        "BC04/start.json": "fb2eb50893404be85867982b32a6219b8c9b93383af34545aa71eb3da7b79104",
+        "BC04/stderr.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "BC04/stdout.txt": "96551fea3b51f8fef44dcc98767de80e802e04c1c057f791fcf0bcdd735dff2c",
+        "BC04/control/case.json": "3e29493c39b4dcaaeca625a20e103f1f60208b2c7c7bd149bcfcb2bc1f38ac79",
+        "BC04/control/run_inner.py": "629fbffe127acfeef6c638e54a55f448ab77bf0a77f4283cd509e083484ac0d4",
+        "BC04/control/source-pins.json": "3f1c42be624dc16f2120c2e5007b937da367ed6b51f9cfba19ed71903976c2b9"
+      }
+    },
+    {
+      "case_id": "BC05",
+      "executed": true,
+      "classification": "INTENDED_FIRST_ORACLE_FUNCTIONAL_FAILURE",
+      "first_oracle_kill": true,
+      "later_assertions_credit": 0,
+      "oracle_detail": {
+        "last_frame": "tests/unit/brain/test_output_check_owner.py:207: in refused",
+        "frozen_raises_contract": {
+          "path": "tests/unit/brain/test_output_check_owner.py",
+          "sha256": "598a5abf776ef842b316208b296db0f643b5bb800b455e36a5274c42dad45203",
+          "line": 207,
+          "helper": "refused",
+          "selected_test_AST_sha256": "9f135499ffa5ba65ed778d99c9603f1903971630eb1feee77f84c5ed18701a0a",
+          "helper_AST_sha256": "3fd609fe82437ea441497c3408633301cd88597ab4dc5ff46079ac4dfb7d82b9",
+          "with_AST_sha256": "9e86b0af4f379c3ffd7475d0ef94b02aa67c313855ca6c985b1a805b834ebcc0",
+          "exception_import_AST_sha256": "4356984ae2577b2681b38295ec97e5bb2aa0c14b1510d095d18564188ee58066",
+          "pytest_import_AST_sha256": "5b0cada2ee49e50a23c7412b8405b73a93a75ffcfb86de4bfb3a09a7e0d5d5e7",
+          "statement": "with pytest.raises(GroundingContractError) as caught:",
+          "native_exact_message": "Failed: DID NOT RAISE GroundingContractError"
+        },
+        "XML_text_equals_hook": true,
+        "XML_exact_native_message": "Failed: DID NOT RAISE GroundingContractError",
+        "terminal_error_line": "E   Failed: DID NOT RAISE GroundingContractError"
+      },
+      "receipt_sha256": "97fe06b882d2002961a00f05201e824559ae34c0aac37a85783f6f96a12c32ce",
+      "owned_absence_confirmed": true,
+      "raw_artifacts": {
+        "BC05/junit.xml": "deede6bd73356c1c015d97c0fce0a76a696e2e278e07521236472593db0d1418",
+        "BC05/owned-container-cleanup.json": "fc5870f7f7add5332bb26d02456e74c665d2eaf62569680a4bc23f2021a524bf",
+        "BC05/owned-query-stderr.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "BC05/owned-query-stdout.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "BC05/proof.json": "9cef6023aa9e16c108881b22b5ac9ff4c1648b9b4b97047dd7f2e48843679920",
+        "BC05/receipt.json": "97fe06b882d2002961a00f05201e824559ae34c0aac37a85783f6f96a12c32ce",
+        "BC05/start.json": "f0f381dec625bf9685b31d88f885f4561026f7e6453151c9ca0719151b64cac9",
+        "BC05/stderr.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "BC05/stdout.txt": "5693838002e52d10d4495d21ccad5018241801c6c3d4419bbd888423ea219c46",
+        "BC05/control/case.json": "70376469b73126f7388d0afa5c1ea6317d507f11c42bf2a8d1cd027d1d81e7ba",
+        "BC05/control/run_inner.py": "629fbffe127acfeef6c638e54a55f448ab77bf0a77f4283cd509e083484ac0d4",
+        "BC05/control/source-pins.json": "322cc9c98ce09a7451d3f693f4803cfed729b4eefa67e982d5c65371e5a27c4e"
+      }
+    },
+    {
+      "case_id": "BC06",
+      "executed": true,
+      "classification": "UNEXPECTED_CALL_FAILURE_ZERO_KILL_STOP",
+      "first_oracle_kill": false,
+      "later_assertions_credit": 0,
+      "oracle_detail": {
+        "last_frame": "tests/unit/brain/test_output_check_owner.py:485: in test_active_control_identity_survives_cleanup_and_no_checked_facts_are_released",
+        "frozen_assertion_contract": {
+          "path": "tests/unit/brain/test_output_check_owner.py",
+          "sha256": "598a5abf776ef842b316208b296db0f643b5bb800b455e36a5274c42dad45203",
+          "line": 485,
+          "assert_AST_sha256": "9a814fa1659f8c727e223e1161f49d72db2a704fcd94fe169ca632d2bc258d2c",
+          "statement": "assert caught.value is original"
+        },
+        "XML_text_equals_hook": true,
+        "XML_message_prefix": "AssertionError: assert SystemExit('secondary cancel') is SystemExit('PUBLIC_SYNTHETIC_B8_PRIVATE_CANARY_01a16039')",
+        "exception_class_inferred_from_pinned_native_Assert_not_serialized": true
+      },
+      "receipt_sha256": "1649b328eefb98d357c5da29d1955167f543e9cb948553547eb997962688f175",
+      "owned_absence_confirmed": true,
+      "raw_artifacts": {
+        "BC06/junit.xml": "80b1db637e20193ddab77066b635fc80e65513f56d7ab69721f57ee9f306e8e5",
+        "BC06/owned-container-cleanup.json": "d9a790586853e69a62bec5fd6949bc8a0f878fa2ed10dc5aba5746e9ab884371",
+        "BC06/owned-query-stderr.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "BC06/owned-query-stdout.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "BC06/proof.json": "3d9bc0ed7d44c6c3c9250db91a69f86052f7247712c60a2efe661366e81a8516",
+        "BC06/receipt.json": "1649b328eefb98d357c5da29d1955167f543e9cb948553547eb997962688f175",
+        "BC06/start.json": "553e97e1a675eaa7737070d122ef8adc150819a88e5af07ae081e67790baa6e4",
+        "BC06/stderr.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "BC06/stdout.txt": "ce990c31c9fbc40051c6deae4060d75cc4678b39cdc3cf8035a3f2c0c11e0724",
+        "BC06/control/case.json": "201710a42d47f670b47d70fca8b843ba9c5fed802846e5c06a5c322d43dc16d3",
+        "BC06/control/run_inner.py": "629fbffe127acfeef6c638e54a55f448ab77bf0a77f4283cd509e083484ac0d4",
+        "BC06/control/source-pins.json": "5eba436664737c06e66532ed27f0aecb45a7820dc3224b287a25df973f0815f1"
+      }
+    }
+  ],
+  "independent_first_oracle_kills": 3,
+  "survivors_zero_credit": 0,
+  "not_run": [],
+  "all_started_owned_names_absent": true,
+  "findings": [],
+  "limits": [
+    "Only first actual final-frame oracle counts, no later assertion credit",
+    "No general hostile same-UID traceback authenticity/isolation claim",
+    "No actual package/CFE-S01/phase/Clock/UTC/provider/financial authority",
+    "No product import/collection/test/container/Git/sync/router/network/model/account execution by this audit"
+  ],
+  "helper_sha256": "1630bee946fd92d513fa96700b3bf32ec9c9549201c5461a1aed248e741a4291"
+}

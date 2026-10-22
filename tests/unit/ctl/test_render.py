@@ -24,7 +24,7 @@ from tests.unit.exchange_core.support import (
     make_position,
     restrictions_fields,
 )
-from trader.admin.ctl import render
+from trader.admin.ctl import exchange, render
 from trader.sys.preflight import (
     PublicRun,
     StatusOptions,
@@ -32,6 +32,7 @@ from trader.sys.preflight import (
     run_exchange_status,
     run_public_probe,
 )
+from trader.sys.preflight.report import ConfiguredStatusOptions
 from trader_domain.exchange_models import ApiRestrictions
 from trader_domain.key_model import ExchangeKeyModel
 
@@ -108,8 +109,10 @@ def test_a_clean_report_has_every_section_in_order() -> None:
     assert positions == sorted(positions)
 
 
-def test_a_clean_report_cannot_say_passed_because_mandatory_checks_were_not_made() -> None:
-    """F2: the leverage cap is an UNKNOWN check, not a note (the COIN-M side is read and passes)."""
+def test_a_report_built_without_leverage_caps_cannot_say_passed() -> None:
+    """F2: with no caps (``leverage_caps_in_force`` gives None) the leverage cap is an UNKNOWN
+    check, not a note (the COIN-M side is read and passes). ``exchange status`` hands in the
+    limit set's caps (P4 R13), so only a report built without them, like this one, has it."""
     text = _text(ScenarioAdapter(new_clock()))
     flat = _flat(text)
     assert "PASSED" not in text
@@ -122,6 +125,21 @@ def test_a_clean_report_cannot_say_passed_because_mandatory_checks_were_not_made
     assert "Pass --max-leverage N" in flat
     assert "not a statement that the account is ready" in flat
     assert "only reads" in flat
+
+
+def test_a_clean_report_with_the_caps_of_the_limit_set_passes() -> None:
+    """P4 R13: the caps that exchange status hands in judge the leverage; a clean account passes."""
+    options = ConfiguredStatusOptions(
+        symbols=NAMED.symbols, leverage_caps=exchange.effective_leverage_caps()
+    )
+    text = _text(ScenarioAdapter(new_clock()), options)
+    flat = _flat(text)
+    assert "[PASS]    BX-DC-13.leverage_cap" in text
+    assert "PASSED" in text
+    assert "(16 PASS)" in flat
+    assert "exit code 0" in text
+    assert "observed: no open position; flat (information): BTCUSDT 3x, ETHUSDT 3x" in flat
+    assert "Binance app" not in text
 
 
 def test_the_notes_are_printed_in_full_and_do_not_hold_a_mandatory_item() -> None:

@@ -615,3 +615,24 @@ working memory: Codex's own memory DB is empty, so its context is its session tr
 reading rule (last messages only, nothing copied into tracked files, no credential files) is in
 AGENTS.md "Shared memory" and the memory note reference_codex-claude-cross-memory.md. No new
 memory store, checkout or task lane.
+
+
+## 2026-10-23 — R11 completion defaults D1-D12 (standing rule "take the recommended defaults")
+
+Taken by Claude 85437152 under the user's standing instruction (continue without asking; take the
+recommended defaults), from .cache/p4-impl/R11/claude-completion-20261022/PLAN.md section 6 plus
+two lead decisions found in batch 1 review:
+- D1 close R11 at the plan text; Codex's extra items return to their owners (P5, SI, LE, P17).
+- D2 R11 tests use a test-local StaticGuard until SI6's frozen FakeGuard exists.
+- D3 an ephemeral (paper/simulation) account read is stamped with the owned clock's current time.
+- D4 recheck also fires on a change of the instrument's state.
+- D5 the H-5 authority half is a separate chunk-B task before P4-H1 (done in batch 1).
+- D6 the Kraken P4 amendment is appended later under a new number.
+- D7 non-LIVE registered authorities come from an injected source, empty until the brain journal.
+- D8 release identity = sha256 of the sorted risk source bytes, computed in the composition root.
+- D9 a reduction whose audit write fails is still returned, journaled and counted.
+- D10 recheck of a dispatched reservation is refused; per-slice recheck belongs to P5.
+- D11 LIVE leverage per family = min(core family cap, the user's LEVERAGE ceiling): a ceiling only
+  bounds, it never raises a working cap (also used by R13's `exchange status` leverage check).
+- D12 a ceiling above a working cap keeps the working cap and never makes a LIVE entry fail.
+D11 and D12 affect LIVE only (not reachable before GO LIVE). The user may change any of them.

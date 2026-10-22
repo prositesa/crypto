@@ -17,7 +17,6 @@ from hypothesis import given
 from hypothesis import strategies as st
 
 from tests.unit.ctl.support import (
-    LEVERAGE_CHECK,
     NO_READ_IN_PHASE_2,
     ScenarioAdapter,
     ScenarioWiring,
@@ -352,16 +351,16 @@ def test_crossed_changes_no_verdict_of_the_status_report() -> None:
     assert margin.status is CheckStatus.PASS
 
 
-def test_a_crossed_account_gives_exit_three_through_the_command_and_prints_the_values() -> None:
+def test_a_crossed_account_gives_exit_zero_through_the_command_and_prints_the_values() -> None:
     wiring = clean_wiring(canary("KEYID"))
     wiring.adapter.symbol_rows = _configs({BTC: "CROSSED", ETH: "CROSSED"})
     result = run_ctl(STATUS, wiring)
-    assert result.code == EXIT_UNVERIFIED
+    assert result.code == EXIT_OK
     assert "[FAIL]" not in result.stdout
     assert MARGIN_LINE_PASS in result.stdout
     assert "observed: BTCUSDT CROSSED, ETHUSDT CROSSED" in result.stdout
-    assert unknown_check_ids(result.stdout) == NO_READ_IN_PHASE_2 | {LEVERAGE_CHECK}
-    assert "NOT VERIFIED: nothing failed" in result.stdout
+    assert unknown_check_ids(result.stdout) == NO_READ_IN_PHASE_2
+    assert "NOT VERIFIED: nothing failed" not in result.stdout
 
 
 def test_a_crossed_account_with_a_real_failure_exits_one_for_that_failure_only() -> None:

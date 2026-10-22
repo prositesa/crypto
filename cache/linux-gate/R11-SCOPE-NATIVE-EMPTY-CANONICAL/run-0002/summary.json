@@ -1,0 +1,38 @@
+{
+ "label": "R11-SCOPE-NATIVE-EMPTY-CANONICAL",
+ "run": "run-0002",
+ "head": "fa045d3ce5fa7014ee5ead7eb291faa84eabf0f1",
+ "image": {
+  "tag": "trader-linux-test:c4c2f8cdce5c",
+  "id": ""
+ },
+ "locks": {
+  "requirements.lock": "ec4bc709a410eb7d62fd3779f85a9c3cbaae0246374cb531a15d6f5f1bc7fbb9",
+  "requirements-dev.lock": "33182bebdb2df06c289e6d806a95e1340d0b76b96901b54ff1b6f7ae449cfa46"
+ },
+ "ledger_sha256": "0e2b85488931d7e807baaccea0b5aee5a41385072fa241c0f6e15efbd2ef59aa",
+ "baseline_sha256": "41f3dfa99dda77dc2ccaedaa4a867903b062c316bddc6c01f3314d6caf733cdb",
+ "containers": {
+  "tools": {
+   "started_utc": "2026-10-22T12:25:55.744016+00:00",
+   "machine": "x86_64",
+   "python": "3.14.8",
+   "max_rss_kib": 90576,
+   "durations": {
+    "snapshot": 10.5,
+    "install": 2.6,
+    "ruff-check": 0.1,
+    "ruff-format": 0.0,
+    "mypy": 2.0,
+    "lint-imports": 0.6,
+    "lock-verify": 0.3
+   }
+  }
+ },
+ "counts": {},
+ "verdict": "INFRA",
+ "findings": [
+  "pytest-A: no result line (exit 125; C:\\Users\\NSDAA\\CRYPTO\\.cache\\linux-gate\\R11-SCOPE-NATIVE-EMPTY-CANONICAL\\run-0002\\pytest-A.log)",
+  "pytest-B: no result line (exit 125; C:\\Users\\NSDAA\\CRYPTO\\.cache\\linux-gate\\R11-SCOPE-NATIVE-EMPTY-CANONICAL\\run-0002\\pytest-B.log)"
+ ]
+}

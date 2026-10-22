@@ -1,0 +1,851 @@
+{
+  "collected": [
+    "tests/unit/brain/test_framed_exchange_boundary.py::test_original_roundtrip_uses_the_same_immutable_object_once_and_full_header_hash[brain.forecast.v1]",
+    "tests/unit/brain/test_framed_exchange_boundary.py::test_original_roundtrip_uses_the_same_immutable_object_once_and_full_header_hash[brain.advisor.v1]",
+    "tests/unit/brain/test_framed_exchange_boundary.py::test_original_roundtrip_uses_the_same_immutable_object_once_and_full_header_hash[brain.decision.v1]",
+    "tests/unit/brain/test_framed_exchange_boundary.py::test_mutating_original_caller_dtos_cannot_redirect_held_context[before_port]",
+    "tests/unit/brain/test_framed_exchange_boundary.py::test_mutating_original_caller_dtos_cannot_redirect_held_context[inside_port]",
+    "tests/unit/brain/test_framed_exchange_boundary.py::test_transport_and_parser_results_remain_distinct[transport_abstain]",
+    "tests/unit/brain/test_framed_exchange_boundary.py::test_transport_and_parser_results_remain_distinct[parser_abstain]",
+    "tests/unit/brain/test_framed_exchange_boundary.py::test_transport_and_parser_results_remain_distinct[parsed]",
+    "tests/unit/brain/test_framed_exchange_boundary.py::test_original_grounding_refuses_changed_identity_or_late_result[request_id-req_00000000000000000000000000-IDENTITY]",
+    "tests/unit/brain/test_framed_exchange_boundary.py::test_original_grounding_refuses_changed_identity_or_late_result[provider_id-agy_cli-IDENTITY]",
+    "tests/unit/brain/test_framed_exchange_boundary.py::test_original_grounding_refuses_changed_identity_or_late_result[account_id-acc_01JABCDEFGHJKMNPQRSTVWXYZ1-IDENTITY]",
+    "tests/unit/brain/test_framed_exchange_boundary.py::test_original_grounding_refuses_changed_identity_or_late_result[model-other-model-IDENTITY]",
+    "tests/unit/brain/test_framed_exchange_boundary.py::test_original_grounding_refuses_changed_identity_or_late_result[received_utc_ns-201-CHRONOLOGY]",
+    "tests/unit/brain/test_framed_exchange_boundary.py::test_wrong_pack_reference_remains_a_real_parser_abstention",
+    "tests/unit/brain/test_framed_exchange_boundary.py::test_probe_is_refused_by_original_preparation_with_no_port_call",
+    "tests/unit/brain/test_framed_exchange_boundary.py::test_probe_outbound_fault_injection_is_refused_before_port",
+    "tests/unit/brain/test_framed_exchange_boundary.py::test_original_b1_refusals_are_closed_without_a_second_parser[short_header]",
+    "tests/unit/brain/test_framed_exchange_boundary.py::test_original_b1_refusals_are_closed_without_a_second_parser[empty]",
+    "tests/unit/brain/test_framed_exchange_boundary.py::test_original_b1_refusals_are_closed_without_a_second_parser[length_mismatch]",
+    "tests/unit/brain/test_framed_exchange_boundary.py::test_original_b1_refusals_are_closed_without_a_second_parser[over_header]",
+    "tests/unit/brain/test_framed_exchange_boundary.py::test_original_b1_refusals_are_closed_without_a_second_parser[over_bytes]",
+    "tests/unit/brain/test_framed_exchange_boundary.py::test_original_b1_refusals_are_closed_without_a_second_parser[wrong_verb]",
+    "tests/unit/brain/test_framed_exchange_boundary.py::test_original_b1_refusals_are_closed_without_a_second_parser[wrong_version]",
+    "tests/unit/brain/test_framed_exchange_boundary.py::test_original_b1_refusals_are_closed_without_a_second_parser[noncanonical]",
+    "tests/unit/brain/test_framed_exchange_boundary.py::test_original_b1_refusals_are_closed_without_a_second_parser[duplicate_keys]",
+    "tests/unit/brain/test_framed_exchange_boundary.py::test_original_b1_refusals_are_closed_without_a_second_parser[extra_field]",
+    "tests/unit/brain/test_framed_exchange_boundary.py::test_original_b1_refusals_are_closed_without_a_second_parser[bad_body]",
+    "tests/unit/brain/test_framed_exchange_boundary.py::test_response_types_are_refused_before_offered_protocols[bytearray]",
+    "tests/unit/brain/test_framed_exchange_boundary.py::test_response_types_are_refused_before_offered_protocols[memoryview]",
+    "tests/unit/brain/test_framed_exchange_boundary.py::test_response_types_are_refused_before_offered_protocols[bytes_subclass]",
+    "tests/unit/brain/test_framed_exchange_boundary.py::test_response_types_are_refused_before_offered_protocols[object]",
+    "tests/unit/brain/test_framed_exchange_boundary.py::test_invalid_port_shape_refuses_before_outbound_copy[None]",
+    "tests/unit/brain/test_framed_exchange_boundary.py::test_invalid_port_shape_refuses_before_outbound_copy[1]",
+    "tests/unit/brain/test_framed_exchange_boundary.py::test_invalid_port_shape_refuses_before_outbound_copy[port]",
+    "tests/unit/brain/test_framed_exchange_boundary.py::test_wrong_owner_type_never_calls_port",
+    "tests/unit/brain/test_framed_exchange_boundary.py::test_port_exception_is_one_call_fixed_failure_and_context_remains_reusable",
+    "tests/unit/brain/test_framed_exchange_boundary.py::test_process_control_identity_is_preserved_after_owned_cleanup[KeyboardInterrupt]",
+    "tests/unit/brain/test_framed_exchange_boundary.py::test_process_control_identity_is_preserved_after_owned_cleanup[SystemExit]",
+    "tests/unit/brain/test_framed_exchange_boundary.py::test_unexpected_owned_helper_failure_is_closed[encode_frame]",
+    "tests/unit/brain/test_framed_exchange_boundary.py::test_unexpected_owned_helper_failure_is_closed[decode_frame]",
+    "tests/unit/brain/test_framed_exchange_boundary.py::test_unexpected_owned_helper_failure_is_closed[_exchange_closed]",
+    "tests/unit/brain/test_framed_exchange_boundary.py::test_canonical_method_failure_keeps_no_bound_method_alias[outbound_request]",
+    "tests/unit/brain/test_framed_exchange_boundary.py::test_canonical_method_failure_keeps_no_bound_method_alias[inspection]",
+    "tests/unit/brain/test_framed_exchange_boundary.py::test_canonical_method_failure_keeps_no_bound_method_alias[validate_result]",
+    "tests/unit/brain/test_framed_exchange_boundary.py::test_fullpack_and_frame_hashes_are_distinct_facts_not_market_delivery",
+    "tests/unit/brain/test_framed_exchange_boundary.py::test_port_cannot_donate_a_canonical_validation_failure[IDENTITY]",
+    "tests/unit/brain/test_framed_exchange_boundary.py::test_port_cannot_donate_a_canonical_validation_failure[CHRONOLOGY]",
+    "tests/unit/brain/test_framed_exchange_boundary.py::test_port_cannot_donate_a_canonical_validation_failure[CONTEXT]",
+    "tests/unit/brain/test_framed_exchange_boundary.py::test_port_cannot_donate_a_canonical_validation_failure[INPUT]",
+    "tests/unit/brain/test_framed_exchange_boundary.py::test_unexpected_canonical_validation_return_is_not_a_checked_output[None]",
+    "tests/unit/brain/test_framed_exchange_boundary.py::test_unexpected_canonical_validation_return_is_not_a_checked_output[value1]",
+    "tests/unit/brain/test_framed_exchange_boundary.py::test_real_b2_range_failure_is_not_upgraded_to_parsed"
+  ],
+  "collection_reports": [
+    {
+      "nodeid": "",
+      "outcome": "passed"
+    },
+    {
+      "nodeid": "tests/unit/brain/test_framed_exchange_boundary.py",
+      "outcome": "passed"
+    }
+  ],
+  "deselected": [],
+  "pytest_return": 0,
+  "reports": [
+    {
+      "nodeid": "tests/unit/brain/test_framed_exchange_boundary.py::test_original_roundtrip_uses_the_same_immutable_object_once_and_full_header_hash[brain.forecast.v1]",
+      "outcome": "passed",
+      "when": "setup"
+    },
+    {
+      "nodeid": "tests/unit/brain/test_framed_exchange_boundary.py::test_original_roundtrip_uses_the_same_immutable_object_once_and_full_header_hash[brain.forecast.v1]",
+      "outcome": "passed",
+      "when": "call"
+    },
+    {
+      "nodeid": "tests/unit/brain/test_framed_exchange_boundary.py::test_original_roundtrip_uses_the_same_immutable_object_once_and_full_header_hash[brain.forecast.v1]",
+      "outcome": "passed",
+      "when": "teardown"
+    },
+    {
+      "nodeid": "tests/unit/brain/test_framed_exchange_boundary.py::test_original_roundtrip_uses_the_same_immutable_object_once_and_full_header_hash[brain.advisor.v1]",
+      "outcome": "passed",
+      "when": "setup"
+    },
+    {
+      "nodeid": "tests/unit/brain/test_framed_exchange_boundary.py::test_original_roundtrip_uses_the_same_immutable_object_once_and_full_header_hash[brain.advisor.v1]",
+      "outcome": "passed",
+      "when": "call"
+    },
+    {
+      "nodeid": "tests/unit/brain/test_framed_exchange_boundary.py::test_original_roundtrip_uses_the_same_immutable_object_once_and_full_header_hash[brain.advisor.v1]",
+      "outcome": "passed",
+      "when": "teardown"
+    },
+    {
+      "nodeid": "tests/unit/brain/test_framed_exchange_boundary.py::test_original_roundtrip_uses_the_same_immutable_object_once_and_full_header_hash[brain.decision.v1]",
+      "outcome": "passed",
+      "when": "setup"
+    },
+    {
+      "nodeid": "tests/unit/brain/test_framed_exchange_boundary.py::test_original_roundtrip_uses_the_same_immutable_object_once_and_full_header_hash[brain.decision.v1]",
+      "outcome": "passed",
+      "when": "call"
+    },
+    {
+      "nodeid": "tests/unit/brain/test_framed_exchange_boundary.py::test_original_roundtrip_uses_the_same_immutable_object_once_and_full_header_hash[brain.decision.v1]",
+      "outcome": "passed",
+      "when": "teardown"
+    },
+    {
+      "nodeid": "tests/unit/brain/test_framed_exchange_boundary.py::test_mutating_original_caller_dtos_cannot_redirect_held_context[before_port]",
+      "outcome": "passed",
+      "when": "setup"
+    },
+    {
+      "nodeid": "tests/unit/brain/test_framed_exchange_boundary.py::test_mutating_original_caller_dtos_cannot_redirect_held_context[before_port]",
+      "outcome": "passed",
+      "when": "call"
+    },
+    {
+      "nodeid": "tests/unit/brain/test_framed_exchange_boundary.py::test_mutating_original_caller_dtos_cannot_redirect_held_context[before_port]",
+      "outcome": "passed",
+      "when": "teardown"
+    },
+    {
+      "nodeid": "tests/unit/brain/test_framed_exchange_boundary.py::test_mutating_original_caller_dtos_cannot_redirect_held_context[inside_port]",
+      "outcome": "passed",
+      "when": "setup"
+    },
+    {
+      "nodeid": "tests/unit/brain/test_framed_exchange_boundary.py::test_mutating_original_caller_dtos_cannot_redirect_held_context[inside_port]",
+      "outcome": "passed",
+      "when": "call"
+    },
+    {
+      "nodeid": "tests/unit/brain/test_framed_exchange_boundary.py::test_mutating_original_caller_dtos_cannot_redirect_held_context[inside_port]",
+      "outcome": "passed",
+      "when": "teardown"
+    },
+    {
+      "nodeid": "tests/unit/brain/test_framed_exchange_boundary.py::test_transport_and_parser_results_remain_distinct[transport_abstain]",
+      "outcome": "passed",
+      "when": "setup"
+    },
+    {
+      "nodeid": "tests/unit/brain/test_framed_exchange_boundary.py::test_transport_and_parser_results_remain_distinct[transport_abstain]",
+      "outcome": "passed",
+      "when": "call"
+    },
+    {
+      "nodeid": "tests/unit/brain/test_framed_exchange_boundary.py::test_transport_and_parser_results_remain_distinct[transport_abstain]",
+      "outcome": "passed",
+      "when": "teardown"
+    },
+    {
+      "nodeid": "tests/unit/brain/test_framed_exchange_boundary.py::test_transport_and_parser_results_remain_distinct[parser_abstain]",
+      "outcome": "passed",
+      "when": "setup"
+    },
+    {
+      "nodeid": "tests/unit/brain/test_framed_exchange_boundary.py::test_transport_and_parser_results_remain_distinct[parser_abstain]",
+      "outcome": "passed",
+      "when": "call"
+    },
+    {
+      "nodeid": "tests/unit/brain/test_framed_exchange_boundary.py::test_transport_and_parser_results_remain_distinct[parser_abstain]",
+      "outcome": "passed",
+      "when": "teardown"
+    },
+    {
+      "nodeid": "tests/unit/brain/test_framed_exchange_boundary.py::test_transport_and_parser_results_remain_distinct[parsed]",
+      "outcome": "passed",
+      "when": "setup"
+    },
+    {
+      "nodeid": "tests/unit/brain/test_framed_exchange_boundary.py::test_transport_and_parser_results_remain_distinct[parsed]",
+      "outcome": "passed",
+      "when": "call"
+    },
+    {
+      "nodeid": "tests/unit/brain/test_framed_exchange_boundary.py::test_transport_and_parser_results_remain_distinct[parsed]",
+      "outcome": "passed",
+      "when": "teardown"
+    },
+    {
+      "nodeid": "tests/unit/brain/test_framed_exchange_boundary.py::test_original_grounding_refuses_changed_identity_or_late_result[request_id-req_00000000000000000000000000-IDENTITY]",
+      "outcome": "passed",
+      "when": "setup"
+    },
+    {
+      "nodeid": "tests/unit/brain/test_framed_exchange_boundary.py::test_original_grounding_refuses_changed_identity_or_late_result[request_id-req_00000000000000000000000000-IDENTITY]",
+      "outcome": "passed",
+      "when": "call"
+    },
+    {
+      "nodeid": "tests/unit/brain/test_framed_exchange_boundary.py::test_original_grounding_refuses_changed_identity_or_late_result[request_id-req_00000000000000000000000000-IDENTITY]",
+      "outcome": "passed",
+      "when": "teardown"
+    },
+    {
+      "nodeid": "tests/unit/brain/test_framed_exchange_boundary.py::test_original_grounding_refuses_changed_identity_or_late_result[provider_id-agy_cli-IDENTITY]",
+      "outcome": "passed",
+      "when": "setup"
+    },
+    {
+      "nodeid": "tests/unit/brain/test_framed_exchange_boundary.py::test_original_grounding_refuses_changed_identity_or_late_result[provider_id-agy_cli-IDENTITY]",
+      "outcome": "passed",
+      "when": "call"
+    },
+    {
+      "nodeid": "tests/unit/brain/test_framed_exchange_boundary.py::test_original_grounding_refuses_changed_identity_or_late_result[provider_id-agy_cli-IDENTITY]",
+      "outcome": "passed",
+      "when": "teardown"
+    },
+    {
+      "nodeid": "tests/unit/brain/test_framed_exchange_boundary.py::test_original_grounding_refuses_changed_identity_or_late_result[account_id-acc_01JABCDEFGHJKMNPQRSTVWXYZ1-IDENTITY]",
+      "outcome": "passed",
+      "when": "setup"
+    },
+    {
+      "nodeid": "tests/unit/brain/test_framed_exchange_boundary.py::test_original_grounding_refuses_changed_identity_or_late_result[account_id-acc_01JABCDEFGHJKMNPQRSTVWXYZ1-IDENTITY]",
+      "outcome": "passed",
+      "when": "call"
+    },
+    {
+      "nodeid": "tests/unit/brain/test_framed_exchange_boundary.py::test_original_grounding_refuses_changed_identity_or_late_result[account_id-acc_01JABCDEFGHJKMNPQRSTVWXYZ1-IDENTITY]",
+      "outcome": "passed",
+      "when": "teardown"
+    },
+    {
+      "nodeid": "tests/unit/brain/test_framed_exchange_boundary.py::test_original_grounding_refuses_changed_identity_or_late_result[model-other-model-IDENTITY]",
+      "outcome": "passed",
+      "when": "setup"
+    },
+    {
+      "nodeid": "tests/unit/brain/test_framed_exchange_boundary.py::test_original_grounding_refuses_changed_identity_or_late_result[model-other-model-IDENTITY]",
+      "outcome": "passed",
+      "when": "call"
+    },
+    {
+      "nodeid": "tests/unit/brain/test_framed_exchange_boundary.py::test_original_grounding_refuses_changed_identity_or_late_result[model-other-model-IDENTITY]",
+      "outcome": "passed",
+      "when": "teardown"
+    },
+    {
+      "nodeid": "tests/unit/brain/test_framed_exchange_boundary.py::test_original_grounding_refuses_changed_identity_or_late_result[received_utc_ns-201-CHRONOLOGY]",
+      "outcome": "passed",
+      "when": "setup"
+    },
+    {
+      "nodeid": "tests/unit/brain/test_framed_exchange_boundary.py::test_original_grounding_refuses_changed_identity_or_late_result[received_utc_ns-201-CHRONOLOGY]",
+      "outcome": "passed",
+      "when": "call"
+    },
+    {
+      "nodeid": "tests/unit/brain/test_framed_exchange_boundary.py::test_original_grounding_refuses_changed_identity_or_late_result[received_utc_ns-201-CHRONOLOGY]",
+      "outcome": "passed",
+      "when": "teardown"
+    },
+    {
+      "nodeid": "tests/unit/brain/test_framed_exchange_boundary.py::test_wrong_pack_reference_remains_a_real_parser_abstention",
+      "outcome": "passed",
+      "when": "setup"
+    },
+    {
+      "nodeid": "tests/unit/brain/test_framed_exchange_boundary.py::test_wrong_pack_reference_remains_a_real_parser_abstention",
+      "outcome": "passed",
+      "when": "call"
+    },
+    {
+      "nodeid": "tests/unit/brain/test_framed_exchange_boundary.py::test_wrong_pack_reference_remains_a_real_parser_abstention",
+      "outcome": "passed",
+      "when": "teardown"
+    },
+    {
+      "nodeid": "tests/unit/brain/test_framed_exchange_boundary.py::test_probe_is_refused_by_original_preparation_with_no_port_call",
+      "outcome": "passed",
+      "when": "setup"
+    },
+    {
+      "nodeid": "tests/unit/brain/test_framed_exchange_boundary.py::test_probe_is_refused_by_original_preparation_with_no_port_call",
+      "outcome": "passed",
+      "when": "call"
+    },
+    {
+      "nodeid": "tests/unit/brain/test_framed_exchange_boundary.py::test_probe_is_refused_by_original_preparation_with_no_port_call",
+      "outcome": "passed",
+      "when": "teardown"
+    },
+    {
+      "nodeid": "tests/unit/brain/test_framed_exchange_boundary.py::test_probe_outbound_fault_injection_is_refused_before_port",
+      "outcome": "passed",
+      "when": "setup"
+    },
+    {
+      "nodeid": "tests/unit/brain/test_framed_exchange_boundary.py::test_probe_outbound_fault_injection_is_refused_before_port",
+      "outcome": "passed",
+      "when": "call"
+    },
+    {
+      "nodeid": "tests/unit/brain/test_framed_exchange_boundary.py::test_probe_outbound_fault_injection_is_refused_before_port",
+      "outcome": "passed",
+      "when": "teardown"
+    },
+    {
+      "nodeid": "tests/unit/brain/test_framed_exchange_boundary.py::test_original_b1_refusals_are_closed_without_a_second_parser[short_header]",
+      "outcome": "passed",
+      "when": "setup"
+    },
+    {
+      "nodeid": "tests/unit/brain/test_framed_exchange_boundary.py::test_original_b1_refusals_are_closed_without_a_second_parser[short_header]",
+      "outcome": "passed",
+      "when": "call"
+    },
+    {
+      "nodeid": "tests/unit/brain/test_framed_exchange_boundary.py::test_original_b1_refusals_are_closed_without_a_second_parser[short_header]",
+      "outcome": "passed",
+      "when": "teardown"
+    },
+    {
+      "nodeid": "tests/unit/brain/test_framed_exchange_boundary.py::test_original_b1_refusals_are_closed_without_a_second_parser[empty]",
+      "outcome": "passed",
+      "when": "setup"
+    },
+    {
+      "nodeid": "tests/unit/brain/test_framed_exchange_boundary.py::test_original_b1_refusals_are_closed_without_a_second_parser[empty]",
+      "outcome": "passed",
+      "when": "call"
+    },
+    {
+      "nodeid": "tests/unit/brain/test_framed_exchange_boundary.py::test_original_b1_refusals_are_closed_without_a_second_parser[empty]",
+      "outcome": "passed",
+      "when": "teardown"
+    },
+    {
+      "nodeid": "tests/unit/brain/test_framed_exchange_boundary.py::test_original_b1_refusals_are_closed_without_a_second_parser[length_mismatch]",
+      "outcome": "passed",
+      "when": "setup"
+    },
+    {
+      "nodeid": "tests/unit/brain/test_framed_exchange_boundary.py::test_original_b1_refusals_are_closed_without_a_second_parser[length_mismatch]",
+      "outcome": "passed",
+      "when": "call"
+    },
+    {
+      "nodeid": "tests/unit/brain/test_framed_exchange_boundary.py::test_original_b1_refusals_are_closed_without_a_second_parser[length_mismatch]",
+      "outcome": "passed",
+      "when": "teardown"
+    },
+    {
+      "nodeid": "tests/unit/brain/test_framed_exchange_boundary.py::test_original_b1_refusals_are_closed_without_a_second_parser[over_header]",
+      "outcome": "passed",
+      "when": "setup"
+    },
+    {
+      "nodeid": "tests/unit/brain/test_framed_exchange_boundary.py::test_original_b1_refusals_are_closed_without_a_second_parser[over_header]",
+      "outcome": "passed",
+      "when": "call"
+    },
+    {
+      "nodeid": "tests/unit/brain/test_framed_exchange_boundary.py::test_original_b1_refusals_are_closed_without_a_second_parser[over_header]",
+      "outcome": "passed",
+      "when": "teardown"
+    },
+    {
+      "nodeid": "tests/unit/brain/test_framed_exchange_boundary.py::test_original_b1_refusals_are_closed_without_a_second_parser[over_bytes]",
+      "outcome": "passed",
+      "when": "setup"
+    },
+    {
+      "nodeid": "tests/unit/brain/test_framed_exchange_boundary.py::test_original_b1_refusals_are_closed_without_a_second_parser[over_bytes]",
+      "outcome": "passed",
+      "when": "call"
+    },
+    {
+      "nodeid": "tests/unit/brain/test_framed_exchange_boundary.py::test_original_b1_refusals_are_closed_without_a_second_parser[over_bytes]",
+      "outcome": "passed",
+      "when": "teardown"
+    },
+    {
+      "nodeid": "tests/unit/brain/test_framed_exchange_boundary.py::test_original_b1_refusals_are_closed_without_a_second_parser[wrong_verb]",
+      "outcome": "passed",
+      "when": "setup"
+    },
+    {
+      "nodeid": "tests/unit/brain/test_framed_exchange_boundary.py::test_original_b1_refusals_are_closed_without_a_second_parser[wrong_verb]",
+      "outcome": "passed",
+      "when": "call"
+    },
+    {
+      "nodeid": "tests/unit/brain/test_framed_exchange_boundary.py::test_original_b1_refusals_are_closed_without_a_second_parser[wrong_verb]",
+      "outcome": "passed",
+      "when": "teardown"
+    },
+    {
+      "nodeid": "tests/unit/brain/test_framed_exchange_boundary.py::test_original_b1_refusals_are_closed_without_a_second_parser[wrong_version]",
+      "outcome": "passed",
+      "when": "setup"
+    },
+    {
+      "nodeid": "tests/unit/brain/test_framed_exchange_boundary.py::test_original_b1_refusals_are_closed_without_a_second_parser[wrong_version]",
+      "outcome": "passed",
+      "when": "call"
+    },
+    {
+      "nodeid": "tests/unit/brain/test_framed_exchange_boundary.py::test_original_b1_refusals_are_closed_without_a_second_parser[wrong_version]",
+      "outcome": "passed",
+      "when": "teardown"
+    },
+    {
+      "nodeid": "tests/unit/brain/test_framed_exchange_boundary.py::test_original_b1_refusals_are_closed_without_a_second_parser[noncanonical]",
+      "outcome": "passed",
+      "when": "setup"
+    },
+    {
+      "nodeid": "tests/unit/brain/test_framed_exchange_boundary.py::test_original_b1_refusals_are_closed_without_a_second_parser[noncanonical]",
+      "outcome": "passed",
+      "when": "call"
+    },
+    {
+      "nodeid": "tests/unit/brain/test_framed_exchange_boundary.py::test_original_b1_refusals_are_closed_without_a_second_parser[noncanonical]",
+      "outcome": "passed",
+      "when": "teardown"
+    },
+    {
+      "nodeid": "tests/unit/brain/test_framed_exchange_boundary.py::test_original_b1_refusals_are_closed_without_a_second_parser[duplicate_keys]",
+      "outcome": "passed",
+      "when": "setup"
+    },
+    {
+      "nodeid": "tests/unit/brain/test_framed_exchange_boundary.py::test_original_b1_refusals_are_closed_without_a_second_parser[duplicate_keys]",
+      "outcome": "passed",
+      "when": "call"
+    },
+    {
+      "nodeid": "tests/unit/brain/test_framed_exchange_boundary.py::test_original_b1_refusals_are_closed_without_a_second_parser[duplicate_keys]",
+      "outcome": "passed",
+      "when": "teardown"
+    },
+    {
+      "nodeid": "tests/unit/brain/test_framed_exchange_boundary.py::test_original_b1_refusals_are_closed_without_a_second_parser[extra_field]",
+      "outcome": "passed",
+      "when": "setup"
+    },
+    {
+      "nodeid": "tests/unit/brain/test_framed_exchange_boundary.py::test_original_b1_refusals_are_closed_without_a_second_parser[extra_field]",
+      "outcome": "passed",
+      "when": "call"
+    },
+    {
+      "nodeid": "tests/unit/brain/test_framed_exchange_boundary.py::test_original_b1_refusals_are_closed_without_a_second_parser[extra_field]",
+      "outcome": "passed",
+      "when": "teardown"
+    },
+    {
+      "nodeid": "tests/unit/brain/test_framed_exchange_boundary.py::test_original_b1_refusals_are_closed_without_a_second_parser[bad_body]",
+      "outcome": "passed",
+      "when": "setup"
+    },
+    {
+      "nodeid": "tests/unit/brain/test_framed_exchange_boundary.py::test_original_b1_refusals_are_closed_without_a_second_parser[bad_body]",
+      "outcome": "passed",
+      "when": "call"
+    },
+    {
+      "nodeid": "tests/unit/brain/test_framed_exchange_boundary.py::test_original_b1_refusals_are_closed_without_a_second_parser[bad_body]",
+      "outcome": "passed",
+      "when": "teardown"
+    },
+    {
+      "nodeid": "tests/unit/brain/test_framed_exchange_boundary.py::test_response_types_are_refused_before_offered_protocols[bytearray]",
+      "outcome": "passed",
+      "when": "setup"
+    },
+    {
+      "nodeid": "tests/unit/brain/test_framed_exchange_boundary.py::test_response_types_are_refused_before_offered_protocols[bytearray]",
+      "outcome": "passed",
+      "when": "call"
+    },
+    {
+      "nodeid": "tests/unit/brain/test_framed_exchange_boundary.py::test_response_types_are_refused_before_offered_protocols[bytearray]",
+      "outcome": "passed",
+      "when": "teardown"
+    },
+    {
+      "nodeid": "tests/unit/brain/test_framed_exchange_boundary.py::test_response_types_are_refused_before_offered_protocols[memoryview]",
+      "outcome": "passed",
+      "when": "setup"
+    },
+    {
+      "nodeid": "tests/unit/brain/test_framed_exchange_boundary.py::test_response_types_are_refused_before_offered_protocols[memoryview]",
+      "outcome": "passed",
+      "when": "call"
+    },
+    {
+      "nodeid": "tests/unit/brain/test_framed_exchange_boundary.py::test_response_types_are_refused_before_offered_protocols[memoryview]",
+      "outcome": "passed",
+      "when": "teardown"
+    },
+    {
+      "nodeid": "tests/unit/brain/test_framed_exchange_boundary.py::test_response_types_are_refused_before_offered_protocols[bytes_subclass]",
+      "outcome": "passed",
+      "when": "setup"
+    },
+    {
+      "nodeid": "tests/unit/brain/test_framed_exchange_boundary.py::test_response_types_are_refused_before_offered_protocols[bytes_subclass]",
+      "outcome": "passed",
+      "when": "call"
+    },
+    {
+      "nodeid": "tests/unit/brain/test_framed_exchange_boundary.py::test_response_types_are_refused_before_offered_protocols[bytes_subclass]",
+      "outcome": "passed",
+      "when": "teardown"
+    },
+    {
+      "nodeid": "tests/unit/brain/test_framed_exchange_boundary.py::test_response_types_are_refused_before_offered_protocols[object]",
+      "outcome": "passed",
+      "when": "setup"
+    },
+    {
+      "nodeid": "tests/unit/brain/test_framed_exchange_boundary.py::test_response_types_are_refused_before_offered_protocols[object]",
+      "outcome": "passed",
+      "when": "call"
+    },
+    {
+      "nodeid": "tests/unit/brain/test_framed_exchange_boundary.py::test_response_types_are_refused_before_offered_protocols[object]",
+      "outcome": "passed",
+      "when": "teardown"
+    },
+    {
+      "nodeid": "tests/unit/brain/test_framed_exchange_boundary.py::test_invalid_port_shape_refuses_before_outbound_copy[None]",
+      "outcome": "passed",
+      "when": "setup"
+    },
+    {
+      "nodeid": "tests/unit/brain/test_framed_exchange_boundary.py::test_invalid_port_shape_refuses_before_outbound_copy[None]",
+      "outcome": "passed",
+      "when": "call"
+    },
+    {
+      "nodeid": "tests/unit/brain/test_framed_exchange_boundary.py::test_invalid_port_shape_refuses_before_outbound_copy[None]",
+      "outcome": "passed",
+      "when": "teardown"
+    },
+    {
+      "nodeid": "tests/unit/brain/test_framed_exchange_boundary.py::test_invalid_port_shape_refuses_before_outbound_copy[1]",
+      "outcome": "passed",
+      "when": "setup"
+    },
+    {
+      "nodeid": "tests/unit/brain/test_framed_exchange_boundary.py::test_invalid_port_shape_refuses_before_outbound_copy[1]",
+      "outcome": "passed",
+      "when": "call"
+    },
+    {
+      "nodeid": "tests/unit/brain/test_framed_exchange_boundary.py::test_invalid_port_shape_refuses_before_outbound_copy[1]",
+      "outcome": "passed",
+      "when": "teardown"
+    },
+    {
+      "nodeid": "tests/unit/brain/test_framed_exchange_boundary.py::test_invalid_port_shape_refuses_before_outbound_copy[port]",
+      "outcome": "passed",
+      "when": "setup"
+    },
+    {
+      "nodeid": "tests/unit/brain/test_framed_exchange_boundary.py::test_invalid_port_shape_refuses_before_outbound_copy[port]",
+      "outcome": "passed",
+      "when": "call"
+    },
+    {
+      "nodeid": "tests/unit/brain/test_framed_exchange_boundary.py::test_invalid_port_shape_refuses_before_outbound_copy[port]",
+      "outcome": "passed",
+      "when": "teardown"
+    },
+    {
+      "nodeid": "tests/unit/brain/test_framed_exchange_boundary.py::test_wrong_owner_type_never_calls_port",
+      "outcome": "passed",
+      "when": "setup"
+    },
+    {
+      "nodeid": "tests/unit/brain/test_framed_exchange_boundary.py::test_wrong_owner_type_never_calls_port",
+      "outcome": "passed",
+      "when": "call"
+    },
+    {
+      "nodeid": "tests/unit/brain/test_framed_exchange_boundary.py::test_wrong_owner_type_never_calls_port",
+      "outcome": "passed",
+      "when": "teardown"
+    },
+    {
+      "nodeid": "tests/unit/brain/test_framed_exchange_boundary.py::test_port_exception_is_one_call_fixed_failure_and_context_remains_reusable",
+      "outcome": "passed",
+      "when": "setup"
+    },
+    {
+      "nodeid": "tests/unit/brain/test_framed_exchange_boundary.py::test_port_exception_is_one_call_fixed_failure_and_context_remains_reusable",
+      "outcome": "passed",
+      "when": "call"
+    },
+    {
+      "nodeid": "tests/unit/brain/test_framed_exchange_boundary.py::test_port_exception_is_one_call_fixed_failure_and_context_remains_reusable",
+      "outcome": "passed",
+      "when": "teardown"
+    },
+    {
+      "nodeid": "tests/unit/brain/test_framed_exchange_boundary.py::test_process_control_identity_is_preserved_after_owned_cleanup[KeyboardInterrupt]",
+      "outcome": "passed",
+      "when": "setup"
+    },
+    {
+      "nodeid": "tests/unit/brain/test_framed_exchange_boundary.py::test_process_control_identity_is_preserved_after_owned_cleanup[KeyboardInterrupt]",
+      "outcome": "passed",
+      "when": "call"
+    },
+    {
+      "nodeid": "tests/unit/brain/test_framed_exchange_boundary.py::test_process_control_identity_is_preserved_after_owned_cleanup[KeyboardInterrupt]",
+      "outcome": "passed",
+      "when": "teardown"
+    },
+    {
+      "nodeid": "tests/unit/brain/test_framed_exchange_boundary.py::test_process_control_identity_is_preserved_after_owned_cleanup[SystemExit]",
+      "outcome": "passed",
+      "when": "setup"
+    },
+    {
+      "nodeid": "tests/unit/brain/test_framed_exchange_boundary.py::test_process_control_identity_is_preserved_after_owned_cleanup[SystemExit]",
+      "outcome": "passed",
+      "when": "call"
+    },
+    {
+      "nodeid": "tests/unit/brain/test_framed_exchange_boundary.py::test_process_control_identity_is_preserved_after_owned_cleanup[SystemExit]",
+      "outcome": "passed",
+      "when": "teardown"
+    },
+    {
+      "nodeid": "tests/unit/brain/test_framed_exchange_boundary.py::test_unexpected_owned_helper_failure_is_closed[encode_frame]",
+      "outcome": "passed",
+      "when": "setup"
+    },
+    {
+      "nodeid": "tests/unit/brain/test_framed_exchange_boundary.py::test_unexpected_owned_helper_failure_is_closed[encode_frame]",
+      "outcome": "passed",
+      "when": "call"
+    },
+    {
+      "nodeid": "tests/unit/brain/test_framed_exchange_boundary.py::test_unexpected_owned_helper_failure_is_closed[encode_frame]",
+      "outcome": "passed",
+      "when": "teardown"
+    },
+    {
+      "nodeid": "tests/unit/brain/test_framed_exchange_boundary.py::test_unexpected_owned_helper_failure_is_closed[decode_frame]",
+      "outcome": "passed",
+      "when": "setup"
+    },
+    {
+      "nodeid": "tests/unit/brain/test_framed_exchange_boundary.py::test_unexpected_owned_helper_failure_is_closed[decode_frame]",
+      "outcome": "passed",
+      "when": "call"
+    },
+    {
+      "nodeid": "tests/unit/brain/test_framed_exchange_boundary.py::test_unexpected_owned_helper_failure_is_closed[decode_frame]",
+      "outcome": "passed",
+      "when": "teardown"
+    },
+    {
+      "nodeid": "tests/unit/brain/test_framed_exchange_boundary.py::test_unexpected_owned_helper_failure_is_closed[_exchange_closed]",
+      "outcome": "passed",
+      "when": "setup"
+    },
+    {
+      "nodeid": "tests/unit/brain/test_framed_exchange_boundary.py::test_unexpected_owned_helper_failure_is_closed[_exchange_closed]",
+      "outcome": "passed",
+      "when": "call"
+    },
+    {
+      "nodeid": "tests/unit/brain/test_framed_exchange_boundary.py::test_unexpected_owned_helper_failure_is_closed[_exchange_closed]",
+      "outcome": "passed",
+      "when": "teardown"
+    },
+    {
+      "nodeid": "tests/unit/brain/test_framed_exchange_boundary.py::test_canonical_method_failure_keeps_no_bound_method_alias[outbound_request]",
+      "outcome": "passed",
+      "when": "setup"
+    },
+    {
+      "nodeid": "tests/unit/brain/test_framed_exchange_boundary.py::test_canonical_method_failure_keeps_no_bound_method_alias[outbound_request]",
+      "outcome": "passed",
+      "when": "call"
+    },
+    {
+      "nodeid": "tests/unit/brain/test_framed_exchange_boundary.py::test_canonical_method_failure_keeps_no_bound_method_alias[outbound_request]",
+      "outcome": "passed",
+      "when": "teardown"
+    },
+    {
+      "nodeid": "tests/unit/brain/test_framed_exchange_boundary.py::test_canonical_method_failure_keeps_no_bound_method_alias[inspection]",
+      "outcome": "passed",
+      "when": "setup"
+    },
+    {
+      "nodeid": "tests/unit/brain/test_framed_exchange_boundary.py::test_canonical_method_failure_keeps_no_bound_method_alias[inspection]",
+      "outcome": "passed",
+      "when": "call"
+    },
+    {
+      "nodeid": "tests/unit/brain/test_framed_exchange_boundary.py::test_canonical_method_failure_keeps_no_bound_method_alias[inspection]",
+      "outcome": "passed",
+      "when": "teardown"
+    },
+    {
+      "nodeid": "tests/unit/brain/test_framed_exchange_boundary.py::test_canonical_method_failure_keeps_no_bound_method_alias[validate_result]",
+      "outcome": "passed",
+      "when": "setup"
+    },
+    {
+      "nodeid": "tests/unit/brain/test_framed_exchange_boundary.py::test_canonical_method_failure_keeps_no_bound_method_alias[validate_result]",
+      "outcome": "passed",
+      "when": "call"
+    },
+    {
+      "nodeid": "tests/unit/brain/test_framed_exchange_boundary.py::test_canonical_method_failure_keeps_no_bound_method_alias[validate_result]",
+      "outcome": "passed",
+      "when": "teardown"
+    },
+    {
+      "nodeid": "tests/unit/brain/test_framed_exchange_boundary.py::test_fullpack_and_frame_hashes_are_distinct_facts_not_market_delivery",
+      "outcome": "passed",
+      "when": "setup"
+    },
+    {
+      "nodeid": "tests/unit/brain/test_framed_exchange_boundary.py::test_fullpack_and_frame_hashes_are_distinct_facts_not_market_delivery",
+      "outcome": "passed",
+      "when": "call"
+    },
+    {
+      "nodeid": "tests/unit/brain/test_framed_exchange_boundary.py::test_fullpack_and_frame_hashes_are_distinct_facts_not_market_delivery",
+      "outcome": "passed",
+      "when": "teardown"
+    },
+    {
+      "nodeid": "tests/unit/brain/test_framed_exchange_boundary.py::test_port_cannot_donate_a_canonical_validation_failure[IDENTITY]",
+      "outcome": "passed",
+      "when": "setup"
+    },
+    {
+      "nodeid": "tests/unit/brain/test_framed_exchange_boundary.py::test_port_cannot_donate_a_canonical_validation_failure[IDENTITY]",
+      "outcome": "passed",
+      "when": "call"
+    },
+    {
+      "nodeid": "tests/unit/brain/test_framed_exchange_boundary.py::test_port_cannot_donate_a_canonical_validation_failure[IDENTITY]",
+      "outcome": "passed",
+      "when": "teardown"
+    },
+    {
+      "nodeid": "tests/unit/brain/test_framed_exchange_boundary.py::test_port_cannot_donate_a_canonical_validation_failure[CHRONOLOGY]",
+      "outcome": "passed",
+      "when": "setup"
+    },
+    {
+      "nodeid": "tests/unit/brain/test_framed_exchange_boundary.py::test_port_cannot_donate_a_canonical_validation_failure[CHRONOLOGY]",
+      "outcome": "passed",
+      "when": "call"
+    },
+    {
+      "nodeid": "tests/unit/brain/test_framed_exchange_boundary.py::test_port_cannot_donate_a_canonical_validation_failure[CHRONOLOGY]",
+      "outcome": "passed",
+      "when": "teardown"
+    },
+    {
+      "nodeid": "tests/unit/brain/test_framed_exchange_boundary.py::test_port_cannot_donate_a_canonical_validation_failure[CONTEXT]",
+      "outcome": "passed",
+      "when": "setup"
+    },
+    {
+      "nodeid": "tests/unit/brain/test_framed_exchange_boundary.py::test_port_cannot_donate_a_canonical_validation_failure[CONTEXT]",
+      "outcome": "passed",
+      "when": "call"
+    },
+    {
+      "nodeid": "tests/unit/brain/test_framed_exchange_boundary.py::test_port_cannot_donate_a_canonical_validation_failure[CONTEXT]",
+      "outcome": "passed",
+      "when": "teardown"
+    },
+    {
+      "nodeid": "tests/unit/brain/test_framed_exchange_boundary.py::test_port_cannot_donate_a_canonical_validation_failure[INPUT]",
+      "outcome": "passed",
+      "when": "setup"
+    },
+    {
+      "nodeid": "tests/unit/brain/test_framed_exchange_boundary.py::test_port_cannot_donate_a_canonical_validation_failure[INPUT]",
+      "outcome": "passed",
+      "when": "call"
+    },
+    {
+      "nodeid": "tests/unit/brain/test_framed_exchange_boundary.py::test_port_cannot_donate_a_canonical_validation_failure[INPUT]",
+      "outcome": "passed",
+      "when": "teardown"
+    },
+    {
+      "nodeid": "tests/unit/brain/test_framed_exchange_boundary.py::test_unexpected_canonical_validation_return_is_not_a_checked_output[None]",
+      "outcome": "passed",
+      "when": "setup"
+    },
+    {
+      "nodeid": "tests/unit/brain/test_framed_exchange_boundary.py::test_unexpected_canonical_validation_return_is_not_a_checked_output[None]",
+      "outcome": "passed",
+      "when": "call"
+    },
+    {
+      "nodeid": "tests/unit/brain/test_framed_exchange_boundary.py::test_unexpected_canonical_validation_return_is_not_a_checked_output[None]",
+      "outcome": "passed",
+      "when": "teardown"
+    },
+    {
+      "nodeid": "tests/unit/brain/test_framed_exchange_boundary.py::test_unexpected_canonical_validation_return_is_not_a_checked_output[value1]",
+      "outcome": "passed",
+      "when": "setup"
+    },
+    {
+      "nodeid": "tests/unit/brain/test_framed_exchange_boundary.py::test_unexpected_canonical_validation_return_is_not_a_checked_output[value1]",
+      "outcome": "passed",
+      "when": "call"
+    },
+    {
+      "nodeid": "tests/unit/brain/test_framed_exchange_boundary.py::test_unexpected_canonical_validation_return_is_not_a_checked_output[value1]",
+      "outcome": "passed",
+      "when": "teardown"
+    },
+    {
+      "nodeid": "tests/unit/brain/test_framed_exchange_boundary.py::test_real_b2_range_failure_is_not_upgraded_to_parsed",
+      "outcome": "passed",
+      "when": "setup"
+    },
+    {
+      "nodeid": "tests/unit/brain/test_framed_exchange_boundary.py::test_real_b2_range_failure_is_not_upgraded_to_parsed",
+      "outcome": "passed",
+      "when": "call"
+    },
+    {
+      "nodeid": "tests/unit/brain/test_framed_exchange_boundary.py::test_real_b2_range_failure_is_not_upgraded_to_parsed",
+      "outcome": "passed",
+      "when": "teardown"
+    }
+  ],
+  "session_exit": 0
+}

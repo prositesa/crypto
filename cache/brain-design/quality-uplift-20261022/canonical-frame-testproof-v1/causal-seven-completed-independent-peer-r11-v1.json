@@ -1,0 +1,156 @@
+{
+  "status": "CLOSED_INDEPENDENT_PRIVATE_FRAME_CAUSAL7_SIX_FIRST_ORACLES_ONE_SURVIVOR",
+  "reviewer": "/root/r11_feasibility",
+  "packet_sha256": "ae46e37249d021f52bda13fb83851d702854dd4961dfbb859aa3da53462c0d7b",
+  "evidence243_prior90_prior66_all_exact": true,
+  "metadata_sha256": "9873dcb38a332091cdaf068eb9db4f27226e4353f5e17759e19803067ade1989",
+  "root_release_sha256": "600aac9276e08acdb9b594e00c3d76e1a72a787e4efb84fc0a3bd766587db0ae",
+  "full_host_and_inner_read": true,
+  "source24_baseline_each_snapshot23unchanged_and_exact_mutant_reconstructed": true,
+  "each_selected_ID_vv_hook_XML_setup_call_teardown_agree": true,
+  "new_case_executions": 7,
+  "unique_selected_target_IDs": 6,
+  "functional_first_oracle_kills": 6,
+  "CF04_survivor_zero_kill_credit": true,
+  "collection_setup_teardown_error_skip_deselect": 0,
+  "baseline52_rerun": false,
+  "same_selected_baselineIDs_already_passed_four_legs": true,
+  "rows": [
+    {
+      "id": "CF01_header_omitted",
+      "target": "tests/unit/brain/test_framed_exchange_boundary.py::test_original_roundtrip_uses_the_same_immutable_object_once_and_full_header_hash[brain.forecast.v1]",
+      "receipt_sha256": "4e4bf01ee6b376828cd769f5ee9216157829211e93223c05f3ef3a8c782f18c5",
+      "mutant_fixture_sha256": "09a775039433dfe130d8f09da84234eb493202276f0158aecfd7487633bdd7aa",
+      "selected_call_outcome": "failed",
+      "functional_kill_credit": true,
+      "source_and_first_oracle_only_attribution": "Full-frame request digest equality is the first failed oracle; returned frame and genuine positive path otherwise completed. Later response/hash/output assertions receive no mutant credit.",
+      "first_failure_bounded_excerpt": [
+        ">       assert answer.request_frame_sha256 == hashlib.sha256(sent[0]).hexdigest()",
+        "E       AssertionError: assert '4575eb08c97391e4264c79127ffeff145e767857f78a1886d8a6357eff512592' == '6c9b2062a8f784d3311e724d013b7d898dfd26f7c381ea399ea9e6bee13914bc'",
+        "E         ",
+        "E         - 6c9b2062a8f784d3311e724d013b7d898dfd26f7c381ea399ea9e6bee13914bc",
+        "E         + 4575eb08c97391e4264c79127ffeff145e767857f78a1886d8a6357eff512592",
+        "tests/unit/brain/test_framed_exchange_boundary.py:185: AssertionError"
+      ],
+      "full_XML_failure_text_sha256": "8ffc9ab29a25742a08ad05f964744f14ba210ea3074b960c28222bf5820ddd21",
+      "later_unreached_assertions_credit": false,
+      "baseline52_rerun": false
+    },
+    {
+      "id": "CF02_mutable_DTO_port",
+      "target": "tests/unit/brain/test_framed_exchange_boundary.py::test_original_roundtrip_uses_the_same_immutable_object_once_and_full_header_hash[brain.forecast.v1]",
+      "receipt_sha256": "d9ef2ff97f740109b002a7c28633b4554b3afd3b5ac62b3a1ad18dceacb48e6f",
+      "mutant_fixture_sha256": "580ff4ac8a55d02bf46a6859caaaedad743aca9a74b3d23222a997bad8f2c269",
+      "selected_call_outcome": "failed",
+      "functional_kill_credit": true,
+      "source_and_first_oracle_only_attribution": "Genuine positive boundary call refuses UNAVAILABLE. Exact source change supplies BrainCallRequest to the original bytes-asserting port. Only this source argument change plus fixed positive-call refusal is credited; no observed downstream decode/result/hash assertion or independently exposed internal assertion trace is invented.",
+      "first_failure_bounded_excerpt": [
+        ">       answer = exchange_prepared_frame_once(owner, port)",
+        "tests/unit/brain/test_framed_exchange_boundary.py:182: ",
+        "tests/unit/brain/framed_exchange_fixture.py:114: in exchange_prepared_frame_once",
+        ">       raise GroundingContractError(code)",
+        "E       trader_domain.brain_grounding.GroundingContractError: grounding contract refused: UNAVAILABLE",
+        "tests/unit/brain/framed_exchange_fixture.py:44: GroundingContractError"
+      ],
+      "full_XML_failure_text_sha256": "9e0d620e2f4c877d39364189b55db056fbfd4c5599a859e20f84205d4088605f",
+      "later_unreached_assertions_credit": false,
+      "baseline52_rerun": false
+    },
+    {
+      "id": "CF03_account_identity_neutralized",
+      "target": "tests/unit/brain/test_framed_exchange_boundary.py::test_original_grounding_refuses_changed_identity_or_late_result[account_id-acc_01JABCDEFGHJKMNPQRSTVWXYZ1-IDENTITY]",
+      "receipt_sha256": "aa76eb8581a3f13c8e942006d14f1fc34173459fd166ea4218c04bd5d76c0afb",
+      "mutant_fixture_sha256": "6f5b96625a24d1353beb2671716e83d968898d252088e89532f4aa89559999eb",
+      "selected_call_outcome": "failed",
+      "functional_kill_credit": true,
+      "source_and_first_oracle_only_attribution": "Original validator sees only a copied account-repaired valid result; original wrong-account request/response remain. The original required-refusal context did not raise; no fake Parsed or replacement parser introduced.",
+      "first_failure_bounded_excerpt": [
+        ">       refused(lambda: exchange_prepared_frame_once(owner, port), code, owner, port, bad)",
+        "tests/unit/brain/test_framed_exchange_boundary.py:279: ",
+        ">       with pytest.raises(GroundingContractError) as caught:",
+        "E       Failed: DID NOT RAISE GroundingContractError",
+        "tests/unit/brain/test_framed_exchange_boundary.py:137: Failed"
+      ],
+      "full_XML_failure_text_sha256": "7e3cfd3857187f50ee84c772cc59655832c923ed31650440a7efdec65009d779",
+      "later_unreached_assertions_credit": false,
+      "baseline52_rerun": false
+    },
+    {
+      "id": "CF04_extra_response_verb",
+      "target": "tests/unit/brain/test_framed_exchange_boundary.py::test_original_b1_refusals_are_closed_without_a_second_parser[wrong_verb]",
+      "receipt_sha256": "1f3d4d79143722c2ae0f51f6006142b89518ee25a4df000dc02a0c8cd6b77f01",
+      "mutant_fixture_sha256": "aa38de12a73f672d9978dba45579c81eb5738621a773356270e096ef0698302d",
+      "selected_call_outcome": "passed",
+      "functional_kill_credit": false,
+      "source_and_first_oracle_only_attribution": "Zero kill credit: widened CALL_CANCEL admission still reaches independent exact BrainCallResult guard and original wrong-verb refusal assertions all pass for the selected target only. No second guard removed; not a global equivalence or isolation proof.",
+      "first_failure_bounded_excerpt": [],
+      "full_XML_failure_text_sha256": null,
+      "later_unreached_assertions_credit": false,
+      "baseline52_rerun": false
+    },
+    {
+      "id": "CF05_fabricated_port_abstain",
+      "target": "tests/unit/brain/test_framed_exchange_boundary.py::test_port_exception_is_one_call_fixed_failure_and_context_remains_reusable",
+      "receipt_sha256": "2a972ca4d57b2e8dd81cd9f21378c60a903150799e0d9321c42e004f6b794d51",
+      "mutant_fixture_sha256": "5bb8028a73804219d006bd061354d67fd5c9e13744f9d91df4b73980f54907fb",
+      "selected_call_outcome": "failed",
+      "functional_kill_credit": true,
+      "source_and_first_oracle_only_attribution": "Deliberate fully specified synthetic ABSTAIN mutation returns instead of the original required port-error refusal. No incidental constructor TypeError; zero hashes/timestamps exist only in this faulty mutant and confer no facts. Later error-cleanup/reuse checks not reached.",
+      "first_failure_bounded_excerpt": [
+        ">       error = refused(",
+        "tests/unit/brain/test_framed_exchange_boundary.py:483: ",
+        ">       with pytest.raises(GroundingContractError) as caught:",
+        "E       Failed: DID NOT RAISE GroundingContractError",
+        "tests/unit/brain/test_framed_exchange_boundary.py:137: Failed"
+      ],
+      "full_XML_failure_text_sha256": "e08bec28cfefa827440fb265977d3f0e507de67960606adf2f3e7f6a92157555",
+      "later_unreached_assertions_credit": false,
+      "baseline52_rerun": false
+    },
+    {
+      "id": "CF06_port_donates_validation_code",
+      "target": "tests/unit/brain/test_framed_exchange_boundary.py::test_port_cannot_donate_a_canonical_validation_failure[IDENTITY]",
+      "receipt_sha256": "d9fed5d38c4e727c56bfd11e8c22044b0084fe4d7dfdaf1b1591cadacc480be0",
+      "mutant_fixture_sha256": "0af3696bac30fd3e25d618237effa2599da6109e00d1db5f7659cbd1dddd94c4",
+      "selected_call_outcome": "failed",
+      "functional_kill_credit": true,
+      "source_and_first_oracle_only_attribution": "First failed original error-code oracle detects PORT donation. No later original traceback/context/privacy assertions get mutant-run credit.",
+      "first_failure_bounded_excerpt": [
+        ">       error = refused(",
+        "tests/unit/brain/test_framed_exchange_boundary.py:610: ",
+        ">       assert error.code == code",
+        "E       AssertionError: assert 'IDENTITY' == 'UNAVAILABLE'",
+        "E         ",
+        "E         - UNAVAILABLE",
+        "E         + IDENTITY",
+        "tests/unit/brain/test_framed_exchange_boundary.py:141: AssertionError"
+      ],
+      "full_XML_failure_text_sha256": "1bb9a261d17377abfcf7c6df15ae25b3486ebbc410bdd73f4828ec24a8317eca",
+      "later_unreached_assertions_credit": false,
+      "baseline52_rerun": false
+    },
+    {
+      "id": "CF07_predecode_cap_removed",
+      "target": "tests/unit/brain/test_framed_exchange_boundary.py::test_original_b1_refusals_are_closed_without_a_second_parser[over_bytes]",
+      "receipt_sha256": "56a37beb1902a097f632b4971ffeae20794271c141141ddb5dbb640171ac1770",
+      "mutant_fixture_sha256": "51f0a0555614ac751830a10af728af24356a7bc676f5c79c240da411349eb327",
+      "selected_call_outcome": "failed",
+      "functional_kill_credit": true,
+      "source_and_first_oracle_only_attribution": "First failed decoder-reach oracle observes checked_decode count1 instead of0. Original exact byte type and original decoder cap remain; the wrapper asserts before original decoding, so no overlimit original parser acceptance or decoding is claimed.",
+      "first_failure_bounded_excerpt": [
+        ">       assert len(decoded) == (0 if case == \"over_bytes\" else 1)",
+        "E       AssertionError: assert 1 == 0",
+        "E        +  where 1 = len([b'xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+        "tests/unit/brain/test_framed_exchange_boundary.py:402: AssertionError"
+      ],
+      "full_XML_failure_text_sha256": "2c326294033c283b70b3869dc8b367eac3819ffba7af4c454fea7cb359b6b5ad",
+      "later_unreached_assertions_credit": false,
+      "baseline52_rerun": false
+    }
+  ],
+  "findings": [],
+  "bounded_private_fixture_causal_evidence_eligible": true,
+  "actual_B8_or_CFE_S01_or_full_R11_acceptance": false,
+  "limits": "Private fake byte port only; no mutation score or real provider/delivery/time/readiness/admission/journal/risk/quorum/execution authority. Closed errors deliberately hide internal foreign frames; CF02 attribution is exact source argument plus observed positive-path UNAVAILABLE only. CF07 credits checked decoder reach, not original overlimit decoding. Full large synthetic raw preserved/hash-bound; report excerpts clipped without modifying evidence. No reviewer import/collection/runtime/rerun or actual/HF/SAME2/Git/sync write.",
+  "auditor_sha256": "580c5dc597f66b2ec442eecf99e88161f3c5e685b4744841e3586693d1df1c32"
+}

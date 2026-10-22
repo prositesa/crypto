@@ -1,4 +1,4 @@
-"""Prepare tracked-only982 test snapshot and guarded runtime metadata; execute none."""
+"""Prepare tracked-only981 test snapshot and guarded runtime metadata; execute none."""
 import ast
 import hashlib
 import json
@@ -36,10 +36,15 @@ for raw in tree.split(b"\0"):
     label=path.decode("utf-8")
     assert mode in ("100644","100755") and kind=="blob"
     assert not Path(label).is_absolute() and ".." not in Path(label).parts
-    assert Path(label).parts[0] not in (".cache","_wf",".venv",".claude",".codex")
+    assert label == ".claude/settings.json" or Path(label).parts[0] not in (".cache","_wf",".venv",".claude",".codex")
     assert Path(label).name not in (".env",".env.local",".env.production")
     entries.append({"path":label,"git_mode":mode,"git_blob":blob})
 assert len(entries)==len({r["path"] for r in entries})==980
+all_entries=entries
+excluded=[row for row in all_entries if row["path"]==".claude/settings.json"]
+assert len(excluded)==1
+entries=[row for row in all_entries if row["path"]!=".claude/settings.json"]
+assert len(entries)==979
 candidate=read(HERE/"candidate-pins.json")
 assert sha(HERE/"packet.json")=="bc92858b08f5de583d13a4747d1884fc216118a564d0baa673a255e0d9b6065d"
 assert sha(HERE/"source-static-completed-root-review-v1.json")=="3845e8d6d232e8b0faa2ab3bf70e618b608521769b292028048e75bdd541d24d"
@@ -73,18 +78,18 @@ for relative,value in candidate.items():
     assert sha(dest)==value
 actual={p.relative_to(snapshot).as_posix():sha(p) for p in sorted(snapshot.rglob("*")) if p.is_file()}
 expected=base|candidate
-assert len(actual)==len(expected)==982 and actual==expected
+assert len(actual)==len(expected)==981 and actual==expected
 unaffected={p:value for p,value in base.items() if p not in preimages}
-assert len(unaffected)==976 and all(actual[p]==value for p,value in unaffected.items())
+assert len(unaffected)==975 and all(actual[p]==value for p,value in unaffected.items())
 assert all(sha(ROOT/p)==value for p,value in base.items())
 assert not git("diff","--name-only",commit,"--")
 assert (snapshot/"tests/conftest.py").read_bytes()==(ROOT/"tests/conftest.py").read_bytes()
 for name in ("runtime_inner_linux_01a16039.py","runtime_host_guarded_linux_01a16039.py"):
     ast.parse((HERE/name).read_bytes(),filename=name)
-write(HERE/"runtime-base980-pins.json",base)
-write(HERE/"runtime-source982-pins.json",expected)
-write(HERE/"runtime-original976-pins.json",unaffected)
-write(HERE/"runtime-tracked980-git-inventory.json",entries)
+write(HERE/"runtime-base979-pins.json",base)
+write(HERE/"runtime-source981-pins.json",expected)
+write(HERE/"runtime-original975-pins.json",unaffected)
+write(HERE/"runtime-tracked980-git-inventory.json",all_entries)
 policy="tests/unit/boundary/test_clock_rule.py"
 trip="tests/architecture/test_tripwires.py"
 module="tests/safebox/test_duration.py"
@@ -121,14 +126,14 @@ old37=[policy+"::"+n.name for n in ast.parse((HERE/"preimages"/policy).read_byte
 assert len(old37)==3 and not set(old37)&set(families)
 plan={
     "status":"PREPARED_ONLY_NO_RUNTIME_OR_COLLECTION_ROOT_RELEASE_REQUIRED",
-    "snapshot":"runtime-source","snapshot_kind":"Tracked-files-only cache test snapshot, not activecheckout/worktree/branch; no Git metadata, ignored settings/env/cache or account files copied.",
-    "base_commit":commit,"base_tracked_files":980,"candidate6_existing4_new2":candidate,
-    "candidate6_pins":candidate,"runtime_files":982,"other_original_tracked_raw_exact":976,
-    "base980_pins_sha256":sha(HERE/"runtime-base980-pins.json"),
-    "source982_pins_sha256":sha(HERE/"runtime-source982-pins.json"),
-    "other976_pins_sha256":sha(HERE/"runtime-original976-pins.json"),
+    "snapshot":"runtime-source","snapshot_kind":"Filtered tracked-files cache test snapshot: omit exact tracked .claude/settings.json without reading/copying/stubbing it. Also no ignored .claude/settings.local.json/env/cache/Git/account files. Not activecheckout/worktree/branch.",
+    "base_commit":commit,"base_tracked_files":979,"actual_commit_tracked_inventory":980,"excluded_tracked_config_metadata":excluded,"candidate6_existing4_new2":candidate,
+    "candidate6_pins":candidate,"runtime_files":981,"other_original_tracked_raw_exact":975,
+    "base979_pins_sha256":sha(HERE/"runtime-base979-pins.json"),
+    "source981_pins_sha256":sha(HERE/"runtime-source981-pins.json"),
+    "other975_pins_sha256":sha(HERE/"runtime-original975-pins.json"),
     "tracked_inventory_sha256":sha(HERE/"runtime-tracked980-git-inventory.json"),
-    "raw_copy_semantics":"Copy actual tracked raw bytes at clean published ab154; Git attributes keep batchfiles CRLF while most files LF. Inventory records commit blobs but no claim all working-byte hashes equal Git blob canonical content. Every other976 raw file exactly matches frozen original working source; all6 overlay pins exact.",
+    "raw_copy_semantics":"Copy979 actual tracked raw files at clean published ab154 after root explicitly excludes the one tracked Claude app config; Git attributes keep batchfiles CRLF while most files LF. Inventory records commit blobs but no claim all working-byte hashes equal Git blob canonical content. Every other975 raw file exactly matches frozen original working source; all6 overlay pins exact.",
     "original_full_conftest":{"path":"tests/conftest.py","sha256":expected["tests/conftest.py"],"stub":False,"PROJECT_ROOT_when_run":"/tmp/source","hypothesis_profile":"gate","examples":500,"property_examples_credit":False},
     "selectors":selectors,"expected_families":sorted(families),"old37_unselected_families":old37,
     "static_case_forecast":47,"module_static_forecasts":case_forecasts,
@@ -137,15 +142,16 @@ plan={
     "original_config":"Candidate pyproject only exact proposedperfile Ruff change; original pytest config/defaultstrict flags/importmode/markers/-mnotprobesandnotsoak retained. No added broad modefilter. Explicit selectors should observe0skip/0deselect; actual values must be reported.",
     "images":{"amd64":"sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba","arm64":"sha256:6be338f89ab4a3dff7328ad516db6cceb970f0dbf5c1e407f4ddb125bf79445e"},
     "leg_order":["amd64-A","amd64-B","arm64-A","arm64-B"],
-    "isolation":"Four fresh containers sequential MAXONE cachefunctional total; networknone/pullnever/read-onlyroot/user1000/defaultHOMEtester/capdropall/no-new-privileges/512MiB/private writable/tmp/source copied from immutable982ROsnapshot. Mount only snapshot and controls, never wholeproject/accounts/environment/ignoredpaths. Full originalconftest may create private generated.cache/Hypothesis files; they are not copied from host.",
+    "isolation":"Four fresh containers sequential MAXONE cachefunctional total; networknone/pullnever/read-onlyroot/user1000/defaultHOMEtester/capdropall/no-new-privileges/512MiB/private writable/tmp/source copied from immutable981ROsnapshot. Mount only snapshot and controls, never wholeproject/accounts/environment/ignoredpaths. Full originalconftest may create private generated.cache/Hypothesis files; they are not copied from host.",
     "environment":{"A":{"LC_ALL":"C","PYTHONUTF8":"0","HYPOTHESIS_PROFILE":"gate"},"B":{"LC_ALL":"C.UTF-8","LANG":"C.UTF-8","PYTHONUTF8":"1","TZ":"UTC","HYPOTHESIS_PROFILE":"gate"}},
     "host_runner":{"path":"runtime_host_guarded_linux_01a16039.py","sha256":sha(HERE/"runtime_host_guarded_linux_01a16039.py")},
     "inner_runner":{"path":"runtime_inner_linux_01a16039.py","sha256":sha(HERE/"runtime_inner_linux_01a16039.py")},
     "source_static_packet_sha256":sha(HERE/"packet.json"),
     "root_source_static_review_sha256":sha(HERE/"source-static-completed-root-review-v1.json"),
     "independent_source_static_review_sha256":sha(HERE/"source-static-completed-independent-peer-r11-v1.json"),
-    "release_guard":"Host requires explicit--execute --root-release PATH; statusROOT_RELEASE_DURATION_FOCUSED_RUNTIME_FOUR_LEGS and exact host_runner_sha256/inner_runner_sha256/runtime_plan_sha256/runtime_source982_pins_sha256/source_static_packet_sha256/root_source_static_review_sha256/independent_source_static_review_sha256. No present preparation command executes host or child.",
-    "evidence_after_later_release":"Raw subprocessstdout/stderr/XMLbytes+hashes, actual-vv/hook IDs/phases/modulecounts/0skipdeselecterrors, loaded originalconftest configROOT/sha, Python/platform/locale/HOME/network/mounts/security, exactsource982beforeafter. Stop remaininglegs atfirstRED/drift; preserveepochbeforefix.",
+    "release_guard":"Host requires explicit--execute --root-release PATH; statusROOT_RELEASE_DURATION_FOCUSED_RUNTIME_FOUR_LEGS and exact host_runner_sha256/inner_runner_sha256/runtime_plan_sha256/runtime_source981_pins_sha256/source_static_packet_sha256/root_source_static_review_sha256/independent_source_static_review_sha256. No present preparation command executes host or child.",
+    "evidence_after_later_release":"Raw subprocessstdout/stderr/XMLbytes+hashes, actual-vv/hook IDs/phases/modulecounts/0skipdeselecterrors, loaded originalconftest configROOT/sha, Python/platform/locale/HOME/network/mounts/security, exactsource981beforeafter. Stop remaininglegs atfirstRED/drift; preserveepochbeforefix.",
+    "private981_not_whole_gate981":"Private snapshot=tracked979+NEW2, excludingtrackedClaudeconfig andallignoredconfigs; root whole2snapshot981=actual980+ignoredlocal1, a different inventory.",
     "not_accepted":"Current CLKexception/policy adoption/MANIFEST/fullowner/5slock acquisition/cadence/clockprovenance or actualSI3 remain unaccepted; prep/runselectedtests cannot confer them.",
     "actual_source_docs_HF_SAME2_memory_git_sync_router_accounts_models_network_modified":False,
 }
@@ -153,11 +159,11 @@ plan_path=HERE/"runtime-plan-linux-01a16039-v1.json"
 write(plan_path,plan)
 preparation={"status":"PREPARED_ONLY_AWAITING_ROOT_HARNESS_REVIEW_AND_SEPARATE_RUNTIME_RELEASE",
     "runtime_plan_sha256":sha(plan_path),"host_sha256":sha(HERE/"runtime_host_guarded_linux_01a16039.py"),
-    "inner_sha256":sha(HERE/"runtime_inner_linux_01a16039.py"),"source982_pins_sha256":sha(HERE/"runtime-source982-pins.json"),
-    "base_commit":commit,"base980":980,"source982":982,"unaffected_original976":976,
+    "inner_sha256":sha(HERE/"runtime_inner_linux_01a16039.py"),"source981_pins_sha256":sha(HERE/"runtime-source981-pins.json"),
+    "base_commit":commit,"base979":979,"actual_commit_tracked980":980,"excluded_tracked_config_metadata":excluded,"source981":981,"unaffected_original975":975,
     "candidate6_exact":True,"original_full_conftest_exact":True,"git_worktree_clean_before_after":True,
     "selected_static_case_forecast_not_actual":47,"selected_families":15,
     "ignored_files_copied":0,"product_imports_pytest_collection_containers_or_tests_executed":0,
-    "source_static_packet141_unchanged":True}
+    "source_static_packet141_unchanged":True,"private981_not_whole_gate981":"Private=tracked979+new2/noClaudeconfigs; whole2gate981=actual980+ignoredlocal1. Counts coincide only, source inventories are distinct."}
 write(HERE/"runtime-harness-preparation-linux-01a16039-v1.json",preparation)
 print(json.dumps(preparation))

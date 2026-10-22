@@ -37,8 +37,8 @@ mount_by_path = {line.split()[4]: line.split()[5].split(",") for line in mounts}
 assert all("ro" in mount_by_path[path] for path in ("/", "/prototype", "/control"))
 assert "rw" in mount_by_path["/tmp"]
 plan = json.loads(Path("/control/runtime-plan.json").read_bytes())
-pins = json.loads(Path("/control/runtime-source982-pins.json").read_bytes())
-assert len(pins) == 982
+pins = json.loads(Path("/control/runtime-source981-pins.json").read_bytes())
+assert len(pins) == 981
 
 
 def sha(path):
@@ -140,7 +140,7 @@ result = {"leg": leg, "architecture": architecture, "python": sys.version,
     "collection_errors": proof.collection_errors, "deselected": proof.deselected,
     "item_markers": proof.item_markers, "observed_cases_by_module": groups,
     "observed_families": sorted(families), "all_selected_passed_no_skips_errors": sound,
-    "source982_before_after_exact": True, "original_conftest_loaded_without_stub": True,
+    "source981_before_after_exact": True, "original_conftest_loaded_without_stub": True,
     "original_conftest_sha256": pins["tests/conftest.py"], "PROJECT_ROOT": str(conftest.PROJECT_ROOT),
     "hypothesis_profile": "gate", "hypothesis_max_examples": settings.default.max_examples,
     "hypothesis_database": None, "hypothesis_derandomized": settings.default.derandomize,

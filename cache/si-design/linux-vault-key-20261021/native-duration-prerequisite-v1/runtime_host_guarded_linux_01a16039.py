@@ -39,13 +39,13 @@ assert grant["status"] == "ROOT_RELEASE_DURATION_FOCUSED_RUNTIME_FOUR_LEGS"
 assert grant["host_runner_sha256"] == sha(Path(__file__))
 assert grant["inner_runner_sha256"] == sha(HERE / "runtime_inner_linux_01a16039.py")
 assert grant["runtime_plan_sha256"] == sha(HERE / "runtime-plan-linux-01a16039-v1.json")
-assert grant["runtime_source982_pins_sha256"] == sha(HERE / "runtime-source982-pins.json")
+assert grant["runtime_source981_pins_sha256"] == sha(HERE / "runtime-source981-pins.json")
 assert grant["source_static_packet_sha256"] == sha(HERE / "packet.json")
 assert grant["root_source_static_review_sha256"] == sha(HERE / "source-static-completed-root-review-v1.json")
 assert grant["independent_source_static_review_sha256"] == sha(HERE / "source-static-completed-independent-peer-r11-v1.json")
 plan = read(HERE / "runtime-plan-linux-01a16039-v1.json")
-expected = read(HERE / "runtime-source982-pins.json")
-assert len(expected) == 982 and pins_of(HERE / "runtime-source") == expected
+expected = read(HERE / "runtime-source981-pins.json")
+assert len(expected) == 981 and pins_of(HERE / "runtime-source") == expected
 assert plan["candidate6_pins"] == read(HERE / "candidate-pins.json")
 assert all(sha(HERE / "candidate" / p) == value for p, value in plan["candidate6_pins"].items())
 assert all(sha(HERE / "frozen-candidate6" / p) == value for p, value in plan["candidate6_pins"].items())
@@ -55,12 +55,12 @@ control = run / "control"
 control.mkdir()
 shutil.copyfile(HERE / "runtime_inner_linux_01a16039.py", control / "run_inner.py")
 shutil.copyfile(HERE / "runtime-plan-linux-01a16039-v1.json", control / "runtime-plan.json")
-shutil.copyfile(HERE / "runtime-source982-pins.json", control / "runtime-source982-pins.json")
+shutil.copyfile(HERE / "runtime-source981-pins.json", control / "runtime-source981-pins.json")
 shutil.copyfile(Path(__file__), run / "host_runner.py")
 write(run / "start.json", {"status": "FOUR_SEQUENTIAL_MAX_ONE_FRESH_CONTAINERS",
     "root_release_path": str(args.root_release), "root_release_sha256": sha(args.root_release),
     "host_sha256": sha(Path(__file__)), "inner_sha256": sha(control / "run_inner.py"),
-    "source982_pins_sha256": sha(control / "runtime-source982-pins.json"),
+    "source981_pins_sha256": sha(control / "runtime-source981-pins.json"),
     "selectors": plan["selectors"], "static_forecast_not_actual": plan["static_case_forecast"]})
 print(json.dumps({"event": "START", "directory": str(run)}), flush=True)
 rows = []
@@ -83,7 +83,7 @@ for architecture, leg in (("amd64", "A"), ("amd64", "B"), ("arm64", "A"), ("arm6
         command.extend(["--env", "LANG=C.UTF-8", "--env", "TZ=UTC"])
     command.extend(["--entrypoint", "/opt/venv/bin/python", image, "-I", "-B", "-X",
                     "utf8=" + ("0" if leg == "A" else "1"), "/control/run_inner.py", leg, architecture])
-    write(out / "start.json", {"command": command, "image": image, "source982_pins_sha256": sha(control / "runtime-source982-pins.json")})
+    write(out / "start.json", {"command": command, "image": image, "source981_pins_sha256": sha(control / "runtime-source981-pins.json")})
     started = time.monotonic()
     try:
         done = subprocess.run(command, capture_output=True, timeout=300, check=False)
@@ -110,7 +110,7 @@ for architecture, leg in (("amd64", "A"), ("amd64", "B"), ("arm64", "A"), ("arm6
     receipt = {"status": "GREEN_SELECTED_ONLY" if green else "RED_STOP_REMAINING_LEGS",
         "architecture": architecture, "leg": leg, "command": command, "image": image,
         "exit": code, "seconds": round(time.monotonic() - started, 3), "proof": proof,
-        "source982_before_after_exact": exact, "source982_pins_sha256": sha(control / "runtime-source982-pins.json"),
+        "source981_before_after_exact": exact, "source981_pins_sha256": sha(control / "runtime-source981-pins.json"),
         "successful_unique_vv_nodeids": vv, "stdout_sha256": sha(out / "stdout.txt"), "stderr_sha256": sha(out / "stderr.txt"),
         "raw_hash_semantics": "Actual subprocess and JUnit bytes, no text normalization",
         "old37_reader_kernel_frame_or_other_suites_run": False, "actual_files_modified": False}
@@ -123,7 +123,7 @@ for architecture, leg in (("amd64", "A"), ("amd64", "B"), ("arm64", "A"), ("arm6
         break
 complete = len(rows) == 4 and all(row["status"] == "GREEN_SELECTED_ONLY" for row in rows)
 write(run / "terminal.json", {"status": "ALL_FOUR_GREEN_SELECTED_ONLY" if complete else "RED_STOPPED",
-    "legs": rows, "source982_pins_sha256": sha(control / "runtime-source982-pins.json"),
+    "legs": rows, "source981_pins_sha256": sha(control / "runtime-source981-pins.json"),
     "root_release_sha256": sha(args.root_release), "old37_or_other_suites_run": False})
 print(json.dumps({"event": "TERMINAL", "directory": str(run), "completed_four_green": complete,
                   "terminal_sha256": sha(run / "terminal.json")}), flush=True)

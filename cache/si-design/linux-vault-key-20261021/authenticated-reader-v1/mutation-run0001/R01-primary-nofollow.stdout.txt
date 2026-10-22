@@ -1,0 +1,54 @@
+SOURCE_PROOF {"path": "/tmp/R01-primary-nofollow/src/trader_safebox/vault/filevault.py", "sha256": "d8bec69b727e03cc32c941512a93c3b576e2619fdb506de19adf23490ae8db69"}
+F                                                                        [100%]
+=================================== FAILURES ===================================
+__ test_real_primary_symlink_fifo_and_directory_refuse_without_read[symlink] ___
+
+directory = PosixPath('/vault-test/reader-369414e0a1604768ba7b20838a73bb04')
+kind = 'symlink'
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7a5572a2bce0>
+
+    @pytest.mark.parametrize("kind", ["symlink", "fifo", "directory"])
+    def test_real_primary_symlink_fifo_and_directory_refuse_without_read(
+        directory: Path, kind: str, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        primary = directory / "vault.tv1"
+        if kind == "symlink":
+            target = write_file(directory, sealed(keys()), "elsewhere")
+            primary.symlink_to(target)
+        elif kind == "fifo":
+            os.mkfifo(primary, 0o600)
+        else:
+            primary.mkdir(mode=0o700)
+        monkeypatch.setattr(reader, "_read", lambda *_a: pytest.fail("unsafe type was read"))
+>       refusal(lambda: read(directory, ()), VaultPermissionError, "PERMISSIONS")
+
+tests/safebox/vault/test_file_vault_read.py:307: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/safebox/vault/test_file_vault_read.py:97: in refusal
+    action()
+tests/safebox/vault/test_file_vault_read.py:307: in <lambda>
+    refusal(lambda: read(directory, ()), VaultPermissionError, "PERMISSIONS")
+                    ^^^^^^^^^^^^^^^^^^^
+tests/safebox/vault/test_file_vault_read.py:87: in read
+    return reader.read_index(
+src/trader_safebox/vault/filevault.py:263: in read_index
+    reason, answer = _io_closed(parts, expected_uid, keys, namespace)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader_safebox/vault/filevault.py:226: in _io_closed
+    reason, answer = _perform(parts, uid, keys, namespace, fds)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader_safebox/vault/filevault.py:186: in _perform
+    chunk = _read(fd, MAX_FILE_BYTES - size + 1)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+_a = (14, 1048577)
+
+>   monkeypatch.setattr(reader, "_read", lambda *_a: pytest.fail("unsafe type was read"))
+                                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: unsafe type was read
+
+tests/safebox/vault/test_file_vault_read.py:306: Failed
+=========================== short test summary info ============================
+FAILED ../../control::test_real_primary_symlink_fifo_and_directory_refuse_without_read[symlink]
+1 failed in 0.59s

@@ -1,0 +1,113 @@
+{
+  "baseline_tests": [
+    "test_absent_primary_is_not_missing_ancestor_or_prev_fallback",
+    "test_all_bounded_complete_bad_files_reach_original_parser_once[0]",
+    "test_all_original_key_and_namespace_refs_deleted_before_first_io_and_selected_is_detached",
+    "test_close_once_reverse_order_failure_precedence_and_process_control[success]",
+    "test_controlled_read_and_stat_changes_refuse_before_auth[cap_growth]",
+    "test_exact_existing_crypto_and_namespace_precedence[invalid_namespace-InvalidNameError-vault name or namespace refused]",
+    "test_pre_stat_oversize_refuses_before_read_or_composition",
+    "test_real_fd_stability_on_success_and_refusals",
+    "test_real_primary_exact_mode_and_special_bits[416]",
+    "test_real_primary_symlink_fifo_and_directory_refuse_without_read[symlink]",
+    "test_registration_failure_closes_new_untracked_native_fd_once"
+  ],
+  "mutants": [
+    {
+      "id": "R01-primary-nofollow",
+      "before": "_FILE_FLAGS = os.O_RDONLY | os.O_NOFOLLOW | os.O_CLOEXEC | os.O_NONBLOCK",
+      "after": "_FILE_FLAGS = os.O_RDONLY | os.O_CLOEXEC | os.O_NONBLOCK",
+      "tests": [
+        "test_real_primary_symlink_fifo_and_directory_refuse_without_read[symlink]"
+      ]
+    },
+    {
+      "id": "R02-file-mode",
+      "before": "and stat.S_IMODE(info.st_mode) == _FILE_MODE",
+      "after": "and True",
+      "tests": [
+        "test_real_primary_exact_mode_and_special_bits[416]"
+      ]
+    },
+    {
+      "id": "R03-preallocation-size",
+      "before": "if before.st_size < 0 or before.st_size > MAX_FILE_BYTES:",
+      "after": "if False:",
+      "tests": [
+        "test_pre_stat_oversize_refuses_before_read_or_composition"
+      ]
+    },
+    {
+      "id": "R04-read-growth-cap",
+      "before": "if size > MAX_FILE_BYTES:",
+      "after": "if False:",
+      "tests": [
+        "test_controlled_read_and_stat_changes_refuse_before_auth[cap_growth]"
+      ]
+    },
+    {
+      "id": "R05-auth-omission",
+      "before": "return _authenticate(b\"\".join(chunks), keys, namespace)",
+      "after": "return \"UNAVAILABLE\", None",
+      "tests": [
+        "test_all_bounded_complete_bad_files_reach_original_parser_once[0]"
+      ]
+    },
+    {
+      "id": "R06-prev-as-primary",
+      "before": "_acquire(\"vault.tv1\", _FILE_FLAGS, fds, dir_fd=parent)",
+      "after": "_acquire(\"vault.tv1.prev\", _FILE_FLAGS, fds, dir_fd=parent)",
+      "tests": [
+        "test_absent_primary_is_not_missing_ancestor_or_prev_fallback"
+      ]
+    },
+    {
+      "id": "R07-close-omission",
+      "before": "close_failed = _close_once(fds, unwinding=unwinding)",
+      "after": "close_failed = False",
+      "tests": [
+        "test_real_fd_stability_on_success_and_refusals"
+      ]
+    },
+    {
+      "id": "R08-close-failure-ignored",
+      "before": "if answer is not None and close_failed:",
+      "after": "if False:",
+      "tests": [
+        "test_close_once_reverse_order_failure_precedence_and_process_control[success]"
+      ]
+    },
+    {
+      "id": "R09-registration-close-omission",
+      "before": "try:  # noqa: SIM105 -- Avoid allocating a context manager on registration failure.\n            _close(fd)",
+      "after": "try:  # noqa: SIM105 -- Avoid allocating a context manager on registration failure.\n            pass",
+      "tests": [
+        "test_registration_failure_closes_new_untracked_native_fd_once"
+      ]
+    },
+    {
+      "id": "R10-key-holder-alias",
+      "before": "captured.append(held)",
+      "after": "captured.append(item)",
+      "tests": [
+        "test_all_original_key_and_namespace_refs_deleted_before_first_io_and_selected_is_detached"
+      ]
+    },
+    {
+      "id": "R11-original-ref-retained",
+      "before": "del candidates, expected_namespace",
+      "after": "pass",
+      "tests": [
+        "test_all_original_key_and_namespace_refs_deleted_before_first_io_and_selected_is_detached"
+      ]
+    },
+    {
+      "id": "R12-index-name-map-lost",
+      "before": "if type(error) is InvalidNameError:\n        return \"NAME\"",
+      "after": "if False:\n        return \"NAME\"",
+      "tests": [
+        "test_exact_existing_crypto_and_namespace_precedence[invalid_namespace-InvalidNameError-vault name or namespace refused]"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,198 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+QUALITY-OVERLAY-ORIGIN {"exit": 0, "stdout": "{\"trader.risk.market_source\": \"/work/src/trader/risk/market_source.py\", \"trader.admin.ctl.market_source\": \"/work/src/trader/admin/ctl/market_source.py\", \"trader_domain.quality_publication\": \"/work/src/trader_domain/quality_publication.py\"}\n", "stderr": ""}
+QUALITY-PYTEST-COMMAND ["/opt/venv/bin/python", "-m", "pytest", "-p", "scripts.linux_gate", "--linux-gate-report", "/scratch/report-quality-repair20.json", "--basetemp=/scratch/basetemp", "-o", "verbosity_assertions=2", "-o", "faulthandler_timeout=30", "-vv", "-s", "--tb=line", "tests/unit/ctl/test_native_quality_producer.py::test_late_original_metadata_change_is_refused_by_the_initial_cas_predicate"]
+============================= test session starts ==============================
+platform linux -- Python 3.14.8, pytest-9.1.1, pluggy-1.6.0 -- /opt/venv/bin/python
+cachedir: .pytest_cache
+hypothesis profile 'dev' -> deadline=None, suppress_health_check=(HealthCheck.too_slow,)
+rootdir: /work
+configfile: pyproject.toml
+plugins: cov-7.1.0, hypothesis-6.168.5, anyio-4.15.1
+collecting ... collected 20 items
+
+tests/unit/ctl/test_native_quality_producer.py::test_late_original_metadata_change_is_refused_by_the_initial_cas_predicate[slot-map] PASSED
+tests/unit/ctl/test_native_quality_producer.py::test_late_original_metadata_change_is_refused_by_the_initial_cas_predicate[revision] PASSED
+tests/unit/ctl/test_native_quality_producer.py::test_late_original_metadata_change_is_refused_by_the_initial_cas_predicate[key] PASSED
+tests/unit/ctl/test_native_quality_producer.py::test_late_original_metadata_change_is_refused_by_the_initial_cas_predicate[family] PASSED
+tests/unit/ctl/test_native_quality_producer.py::test_late_original_metadata_change_is_refused_by_the_initial_cas_predicate[callsite] PASSED
+tests/unit/ctl/test_native_quality_producer.py::test_late_original_metadata_change_is_refused_by_the_initial_cas_predicate[expected-root] FAILED
+tests/unit/ctl/test_native_quality_producer.py::test_late_original_metadata_change_is_refused_by_the_initial_cas_predicate[completion-updates] FAILED
+tests/unit/ctl/test_native_quality_producer.py::test_late_original_metadata_change_is_refused_by_the_initial_cas_predicate[operations-storage] FAILED
+tests/unit/ctl/test_native_quality_producer.py::test_late_original_metadata_change_is_refused_by_the_initial_cas_predicate[controller-storage] FAILED
+tests/unit/ctl/test_native_quality_producer.py::test_late_original_metadata_change_is_refused_by_the_initial_cas_predicate[controller-registry] FAILED
+tests/unit/ctl/test_native_quality_producer.py::test_late_original_metadata_change_is_refused_by_the_initial_cas_predicate[repository-storage] FAILED
+tests/unit/ctl/test_native_quality_producer.py::test_late_original_metadata_change_is_refused_by_the_initial_cas_predicate[completion-descriptor] FAILED
+tests/unit/ctl/test_native_quality_producer.py::test_late_original_metadata_change_is_refused_by_the_initial_cas_predicate[invocation-descriptor] PASSED
+tests/unit/ctl/test_native_quality_producer.py::test_late_original_metadata_change_is_refused_by_the_initial_cas_predicate[slot-descriptor] PASSED
+tests/unit/ctl/test_native_quality_producer.py::test_late_original_metadata_change_is_refused_by_the_initial_cas_predicate[controller-descriptor] PASSED
+tests/unit/ctl/test_native_quality_producer.py::test_late_original_metadata_change_is_refused_by_the_initial_cas_predicate[repository-descriptor] PASSED
+tests/unit/ctl/test_native_quality_producer.py::test_late_original_metadata_change_is_refused_by_the_initial_cas_predicate[source-storage] FAILED
+tests/unit/ctl/test_native_quality_producer.py::test_late_original_metadata_change_is_refused_by_the_initial_cas_predicate[source-controller] PASSED
+tests/unit/ctl/test_native_quality_producer.py::test_late_original_metadata_change_is_refused_by_the_initial_cas_predicate[source-hub] FAILED
+tests/unit/ctl/test_native_quality_producer.py::test_late_original_metadata_change_is_refused_by_the_initial_cas_predicate[source-bundle] FAILED
+
+=================================== FAILURES ===================================
+E   AssertionError: assert ['expected-root', 'expected-root'] == ['expected-root']
+      
+      Left contains one more item: 'expected-root'
+      
+      Full diff:
+        [
+            'expected-root',
+      +     'expected-root',
+        ]
+/work/tests/unit/ctl/test_native_quality_producer.py:810: AssertionError: assert ['expected-root', 'expected-root'] == ['expected-root']
+E   AssertionError: assert ['completion-updates', 'completion-updates'] == ['completion-updates']
+      
+      Left contains one more item: 'completion-updates'
+      
+      Full diff:
+        [
+            'completion-updates',
+      +     'completion-updates',
+        ]
+/work/tests/unit/ctl/test_native_quality_producer.py:810: AssertionError: assert ['completion-updates', 'completion-updates'] == ['completion-updates']
+E   AssertionError: assert ['operations-storage', 'operations-storage'] == ['operations-storage']
+      
+      Left contains one more item: 'operations-storage'
+      
+      Full diff:
+        [
+            'operations-storage',
+      +     'operations-storage',
+        ]
+/work/tests/unit/ctl/test_native_quality_producer.py:810: AssertionError: assert ['operations-storage', 'operations-storage'] == ['operations-storage']
+E   AssertionError: assert ['controller-storage', 'controller-storage'] == ['controller-storage']
+      
+      Left contains one more item: 'controller-storage'
+      
+      Full diff:
+        [
+            'controller-storage',
+      +     'controller-storage',
+        ]
+/work/tests/unit/ctl/test_native_quality_producer.py:810: AssertionError: assert ['controller-storage', 'controller-storage'] == ['controller-storage']
+E   AssertionError: assert ['controller-registry', 'controller-registry'] == ['controller-registry']
+      
+      Left contains one more item: 'controller-registry'
+      
+      Full diff:
+        [
+            'controller-registry',
+      +     'controller-registry',
+        ]
+/work/tests/unit/ctl/test_native_quality_producer.py:810: AssertionError: assert ['controller-registry', 'controller-registry'] == ['controller-registry']
+E   AssertionError: assert ['repository-storage', 'repository-storage'] == ['repository-storage']
+      
+      Left contains one more item: 'repository-storage'
+      
+      Full diff:
+        [
+            'repository-storage',
+      +     'repository-storage',
+        ]
+/work/tests/unit/ctl/test_native_quality_producer.py:810: AssertionError: assert ['repository-storage', 'repository-storage'] == ['repository-storage']
+E   Failed: late native metadata descriptor was dispatched
+/work/tests/unit/ctl/test_native_quality_producer.py:781: Failed: late native metadata descriptor was dispatched
+E   AssertionError: assert ['source-storage', 'source-storage'] == ['source-storage']
+      
+      Left contains one more item: 'source-storage'
+      
+      Full diff:
+        [
+            'source-storage',
+      +     'source-storage',
+        ]
+/work/tests/unit/ctl/test_native_quality_producer.py:810: AssertionError: assert ['source-storage', 'source-storage'] == ['source-storage']
+E   trader_domain.quality_publication.NativeQualityUnavailableError: native owner shape differs
+/work/src/trader/admin/ctl/market_source.py:1864: trader_domain.quality_publication.NativeQualityUnavailableError: native owner shape differs
+E   AssertionError: assert ['source-bundle', 'source-bundle'] == ['source-bundle']
+      
+      Left contains one more item: 'source-bundle'
+      
+      Full diff:
+        [
+            'source-bundle',
+      +     'source-bundle',
+        ]
+/work/tests/unit/ctl/test_native_quality_producer.py:810: AssertionError: assert ['source-bundle', 'source-bundle'] == ['source-bundle']
+=========================== short test summary info ============================
+FAILED tests/unit/ctl/test_native_quality_producer.py::test_late_original_metadata_change_is_refused_by_the_initial_cas_predicate[expected-root] - AssertionError: assert ['expected-root', 'expected-root'] == ['expected-root']
+  
+  Left contains one more item: 'expected-root'
+  
+  Full diff:
+    [
+        'expected-root',
+  +     'expected-root',
+    ]
+FAILED tests/unit/ctl/test_native_quality_producer.py::test_late_original_metadata_change_is_refused_by_the_initial_cas_predicate[completion-updates] - AssertionError: assert ['completion-updates', 'completion-updates'] == ['completion-updates']
+  
+  Left contains one more item: 'completion-updates'
+  
+  Full diff:
+    [
+        'completion-updates',
+  +     'completion-updates',
+    ]
+FAILED tests/unit/ctl/test_native_quality_producer.py::test_late_original_metadata_change_is_refused_by_the_initial_cas_predicate[operations-storage] - AssertionError: assert ['operations-storage', 'operations-storage'] == ['operations-storage']
+  
+  Left contains one more item: 'operations-storage'
+  
+  Full diff:
+    [
+        'operations-storage',
+  +     'operations-storage',
+    ]
+FAILED tests/unit/ctl/test_native_quality_producer.py::test_late_original_metadata_change_is_refused_by_the_initial_cas_predicate[controller-storage] - AssertionError: assert ['controller-storage', 'controller-storage'] == ['controller-storage']
+  
+  Left contains one more item: 'controller-storage'
+  
+  Full diff:
+    [
+        'controller-storage',
+  +     'controller-storage',
+    ]
+FAILED tests/unit/ctl/test_native_quality_producer.py::test_late_original_metadata_change_is_refused_by_the_initial_cas_predicate[controller-registry] - AssertionError: assert ['controller-registry', 'controller-registry'] == ['controller-registry']
+  
+  Left contains one more item: 'controller-registry'
+  
+  Full diff:
+    [
+        'controller-registry',
+  +     'controller-registry',
+    ]
+FAILED tests/unit/ctl/test_native_quality_producer.py::test_late_original_metadata_change_is_refused_by_the_initial_cas_predicate[repository-storage] - AssertionError: assert ['repository-storage', 'repository-storage'] == ['repository-storage']
+  
+  Left contains one more item: 'repository-storage'
+  
+  Full diff:
+    [
+        'repository-storage',
+  +     'repository-storage',
+    ]
+FAILED tests/unit/ctl/test_native_quality_producer.py::test_late_original_metadata_change_is_refused_by_the_initial_cas_predicate[completion-descriptor] - Failed: late native metadata descriptor was dispatched
+FAILED tests/unit/ctl/test_native_quality_producer.py::test_late_original_metadata_change_is_refused_by_the_initial_cas_predicate[source-storage] - AssertionError: assert ['source-storage', 'source-storage'] == ['source-storage']
+  
+  Left contains one more item: 'source-storage'
+  
+  Full diff:
+    [
+        'source-storage',
+  +     'source-storage',
+    ]
+FAILED tests/unit/ctl/test_native_quality_producer.py::test_late_original_metadata_change_is_refused_by_the_initial_cas_predicate[source-hub] - trader_domain.quality_publication.NativeQualityUnavailableError: native owner shape differs
+FAILED tests/unit/ctl/test_native_quality_producer.py::test_late_original_metadata_change_is_refused_by_the_initial_cas_predicate[source-bundle] - AssertionError: assert ['source-bundle', 'source-bundle'] == ['source-bundle']
+  
+  Left contains one more item: 'source-bundle'
+  
+  Full diff:
+    [
+        'source-bundle',
+  +     'source-bundle',
+    ]
+======================== 10 failed, 10 passed in 7.22s =========================
+QUALITY-REPAIR20-RESULT {"receipt": {"schema": "native-quality-producer-cache-normal-linux-repair20-source20-test22", "freeze_sha256": "eb5ef382bbba60dbc639538bab30dbd0101e72e416a7c0c75fc66764e57b1dd6", "bundle_sha256": "a9c04e7071015402aded64a5cac0aaaf46d7fc876453b457d91294078746af48", "expected_cases": 20, "source_stable": {"work_overlay971_exact_after": true, "readonly_source969_exact_after": true, "hash_only_ignored_extra_stable": true, "candidate7_exact_after": true}, "normal_package_origins": {"trader.risk.market_source": "/work/src/trader/risk/market_source.py", "trader.admin.ctl.market_source": "/work/src/trader/admin/ctl/market_source.py", "trader_domain.quality_publication": "/work/src/trader_domain/quality_publication.py"}, "pytest_command": ["/opt/venv/bin/python", "-m", "pytest", "-p", "scripts.linux_gate", "--linux-gate-report", "/scratch/report-quality-repair20.json", "--basetemp=/scratch/basetemp", "-o", "verbosity_assertions=2", "-o", "faulthandler_timeout=30", "-vv", "-s", "--tb=line", "tests/unit/ctl/test_native_quality_producer.py::test_late_original_metadata_change_is_refused_by_the_initial_cas_predicate"], "pytest_exit": 1, "pytest_report": {"exit_status": 1, "outcomes": {"failed": 10, "passed": 10}, "deselected": 0, "failures": [{"id": "tests/unit/ctl/test_native_quality_producer.py::test_late_original_metadata_change_is_refused_by_the_initial_cas_predicate[expected-root]", "kind": "failed", "fingerprint": "562c58de89fce2e3aa9ba5194ee46a30bb506615e375874f84e7b4f00e5604ab", "lines": ["E   AssertionError: assert ['expected-root', 'expected-root'] == ['expected-root']"]}, {"id": "tests/unit/ctl/test_native_quality_producer.py::test_late_original_metadata_change_is_refused_by_the_initial_cas_predicate[completion-updates]", "kind": "failed", "fingerprint": "9252de99320628561bea8b63c31393f4bdc1d210c35ce24562ecc9ca90c1d85e", "lines": ["E   AssertionError: assert ['completion-updates', 'completion-updates'] == ['completion-updates']"]}, {"id": "tests/unit/ctl/test_native_quality_producer.py::test_late_original_metadata_change_is_refused_by_the_initial_cas_predicate[operations-storage]", "kind": "failed", "fingerprint": "53f0ab659232073faeef6d84528979b5235f6baf523854879cda4ff85d3b1bbc", "lines": ["E   AssertionError: assert ['operations-storage', 'operations-storage'] == ['operations-storage']"]}, {"id": "tests/unit/ctl/test_native_quality_producer.py::test_late_original_metadata_change_is_refused_by_the_initial_cas_predicate[controller-storage]", "kind": "failed", "fingerprint": "9283fce168dd4d9ce42b2234e4eb47f2e9e946cdb1ba9e7cb7b192c679df6f97", "lines": ["E   AssertionError: assert ['controller-storage', 'controller-storage'] == ['controller-storage']"]}, {"id": "tests/unit/ctl/test_native_quality_producer.py::test_late_original_metadata_change_is_refused_by_the_initial_cas_predicate[controller-registry]", "kind": "failed", "fingerprint": "e8efccd33f740955d18ad5acce95c0fea91798e05a3ec3372118e26df7e0d41b", "lines": ["E   AssertionError: assert ['controller-registry', 'controller-registry'] == ['controller-registry']"]}, {"id": "tests/unit/ctl/test_native_quality_producer.py::test_late_original_metadata_change_is_refused_by_the_initial_cas_predicate[repository-storage]", "kind": "failed", "fingerprint": "4280ae517a97587da9a5ee1f06c5cfa963230f8164b4962c5d41516964e57565", "lines": ["E   AssertionError: assert ['repository-storage', 'repository-storage'] == ['repository-storage']"]}, {"id": "tests/unit/ctl/test_native_quality_producer.py::test_late_original_metadata_change_is_refused_by_the_initial_cas_predicate[completion-descriptor]", "kind": "failed", "fingerprint": "6dd12aa7027666fab9517580154d95ecef3bc194fe796ae7f11657ec2738cd4c", "lines": ["E   Failed: late native metadata descriptor was dispatched"]}, {"id": "tests/unit/ctl/test_native_quality_producer.py::test_late_original_metadata_change_is_refused_by_the_initial_cas_predicate[source-storage]", "kind": "failed", "fingerprint": "d7d85df378cfa82de4c10d1595d41224ef22688b47bfe8c33c63293251564688", "lines": ["E   AssertionError: assert ['source-storage', 'source-storage'] == ['source-storage']"]}, {"id": "tests/unit/ctl/test_native_quality_producer.py::test_late_original_metadata_change_is_refused_by_the_initial_cas_predicate[source-hub]", "kind": "failed", "fingerprint": "9fbc1377fa4eabfe8db2717a2c7f56f47eec7df40aaa787b476eca172f697bda", "lines": ["E   trader_domain.quality_publication.NativeQualityUnavailableError: native owner shape differs"]}, {"id": "tests/unit/ctl/test_native_quality_producer.py::test_late_original_metadata_change_is_refused_by_the_initial_cas_predicate[source-bundle]", "kind": "failed", "fingerprint": "698ca7dc99dde42af57aa540043380bf3a8fdab36dc6b6990ae6b48c55c1e3d0", "lines": ["E   AssertionError: assert ['source-bundle', 'source-bundle'] == ['source-bundle']"]}], "skips": {}}, "actual_source_edits_or_adoption_or_gate_acceptance": false, "tb_line_rationale": "Preserve prior configured-binding repr OOM failures; unchanged4GiB cap. Do not use huge object repr for a first source-control diagnostic."}, "sha256": "06cc38c66f807589268b72b329396b9786d3c6f25420cc58089ca2422e1679df"}
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-22T02:17:55.155430+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 135280, "steps": {"snapshot": {"exit": 0, "seconds": 9.8, "tail": "{\"files\": 970, \"directories\": 114, \"skipped\": 0}", "files": 970, "directories": 114, "skipped": 0}, "install": {"exit": 0, "seconds": 2.1, "tail": ""}, "run": {"exit": 1, "seconds": 21.8, "tail": ""}}}

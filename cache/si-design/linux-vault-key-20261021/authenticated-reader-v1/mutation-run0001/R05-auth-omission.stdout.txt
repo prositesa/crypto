@@ -1,0 +1,62 @@
+SOURCE_PROOF {"path": "/tmp/R05-auth-omission/src/trader_safebox/vault/filevault.py", "sha256": "cf31765a672e7a06717c99d8b2de128a8889ba73c9df0e7dcfb70df4192b5531"}
+F                                                                        [100%]
+=================================== FAILURES ===================================
+______ test_all_bounded_complete_bad_files_reach_original_parser_once[0] _______
+
+directory = PosixPath('/vault-test/reader-a4f04d10487a474cbef92d098e2936d5')
+size = 0
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7a5a6cbd3ce0>
+
+    @pytest.mark.parametrize("size", [0, 1, 63, MAX_FILE_BYTES])
+    def test_all_bounded_complete_bad_files_reach_original_parser_once(
+        directory: Path, size: int, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        write_file(directory, b"\0" * size)
+        calls: list[int] = []
+    
+        def auth(data: bytes, candidates: tuple[Subkeys, ...], *, expected_namespace: str) -> object:
+            calls.append(len(data))
+            return open_index_file(data, candidates, expected_namespace=expected_namespace)
+    
+        monkeypatch.setattr(reader, "open_index_file", auth)
+>       refusal(lambda: read(directory, None, None), VaultFileCorruptError, "FILE_CORRUPT")
+
+tests/safebox/vault/test_file_vault_read.py:381: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/safebox/vault/test_file_vault_read.py:97: in refusal
+    action()
+tests/safebox/vault/test_file_vault_read.py:381: in <lambda>
+    refusal(lambda: read(directory, None, None), VaultFileCorruptError, "FILE_CORRUPT")
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/safebox/vault/test_file_vault_read.py:87: in read
+    return reader.read_index(
+src/trader_safebox/vault/filevault.py:270: in read_index
+    _refuse_read(reason)
+src/trader_safebox/vault/filevault.py:244: in _refuse_read
+    _refuse(reason)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+reason = 'UNAVAILABLE'
+
+    def _refuse(reason: str) -> NoReturn:
+        closed = {
+            "CORRUPT": VaultFileCorruptError,
+            "FORMAT": VaultFormatError,
+            "MISSING": VaultKeyMissingError,
+            "WRONG": VaultKeyWrongError,
+        }.get(reason)
+        if closed is not None:
+            raise closed
+        if reason == "NAME":
+            raise InvalidNameError("vault name or namespace refused")
+        if reason == "SIZE":
+            raise SecretTooLargeError("vault value exceeds its byte limit")
+        if reason == "WIPED":
+            raise SecretWipedError("the secret was wiped")
+>       raise VaultUnavailableError("vault composition operation refused")
+E       trader_safebox.vault.errors.VaultUnavailableError: vault composition operation refused
+
+src/trader_safebox/vault/composition.py:77: VaultUnavailableError
+=========================== short test summary info ============================
+FAILED ../../control::test_all_bounded_complete_bad_files_reach_original_parser_once[0]
+1 failed in 0.59s

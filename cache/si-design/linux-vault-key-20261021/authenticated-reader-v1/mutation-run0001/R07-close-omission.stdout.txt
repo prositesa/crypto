@@ -1,0 +1,32 @@
+SOURCE_PROOF {"path": "/tmp/R07-close-omission/src/trader_safebox/vault/filevault.py", "sha256": "a6074e5d062674e3ee172c74faadd07bf89db6d167f76932dc1b7068925925f3"}
+F                                                                        [100%]
+=================================== FAILURES ===================================
+________________ test_real_fd_stability_on_success_and_refusals ________________
+
+directory = PosixPath('/vault-test/reader-5a2d0fe558b54860b73198ea7fcb4a53')
+
+    def test_real_fd_stability_on_success_and_refusals(directory: Path) -> None:
+        key = keys()
+        primary = write_file(directory, sealed(key))
+        before = set(Path("/proc/self/fd").iterdir())
+        for _ in range(8):
+            assert read(directory, (key,)) is not None
+            refusal(lambda: read(directory, ()), VaultKeyMissingError, "KEY_MISSING")
+        primary.unlink()
+        refusal(lambda: read(directory, (key,)), VaultFileAbsentError, "ABSENT")
+>       assert set(Path("/proc/self/fd").iterdir()) == before
+E       AssertionError: assert {PosixPath('/.../fd/13'), ...} == {PosixPath('/...f/fd/3'), ...}
+E         
+E         Extra items in the left set:
+E         PosixPath('/proc/self/fd/29')
+E         PosixPath('/proc/self/fd/28')
+E         PosixPath('/proc/self/fd/50')
+E         PosixPath('/proc/self/fd/12')
+E         PosixPath('/proc/self/fd/60')...
+E         
+E         ...Full output truncated (63 lines hidden), use '-vv' to show
+
+tests/safebox/vault/test_file_vault_read.py:661: AssertionError
+=========================== short test summary info ============================
+FAILED ../../control::test_real_fd_stability_on_success_and_refusals - Assert...
+1 failed in 0.56s

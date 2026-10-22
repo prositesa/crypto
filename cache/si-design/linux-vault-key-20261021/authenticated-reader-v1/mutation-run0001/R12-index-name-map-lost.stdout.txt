@@ -1,0 +1,84 @@
+SOURCE_PROOF {"path": "/tmp/R12-index-name-map-lost/src/trader_safebox/vault/filevault.py", "sha256": "f119c90333d94a772a0b893913246a3e8a6094feaeaac5cdc1b38c2feb249372"}
+F                                                                        [100%]
+=================================== FAILURES ===================================
+_ test_exact_existing_crypto_and_namespace_precedence[invalid_namespace-InvalidNameError-vault name or namespace refused] _
+
+directory = PosixPath('/vault-test/reader-020b9f9c52c54ea8963d70bc546ed929')
+case = 'invalid_namespace'
+error_type = <class 'trader_safebox.vault.errors.InvalidNameError'>
+message = 'vault name or namespace refused'
+
+    @pytest.mark.parametrize(
+        ("case", "error_type", "message"),
+        [
+            ("format", VaultFormatError, "FORMAT_UNSUPPORTED"),
+            ("empty", VaultKeyMissingError, "KEY_MISSING"),
+            ("wrong", VaultKeyWrongError, "KEY_WRONG"),
+            ("invalid_keys", VaultUnavailableError, "vault composition operation refused"),
+            ("invalid_namespace", InvalidNameError, "vault name or namespace refused"),
+            ("auth", VaultFileCorruptError, "FILE_CORRUPT"),
+        ],
+    )
+    def test_exact_existing_crypto_and_namespace_precedence(
+        directory: Path, case: str, error_type: type[VaultError], message: str
+    ) -> None:
+        key = keys()
+        data = sealed(key)
+        offered: object = (key,)
+        namespace: object = NAMESPACE
+        if case == "format":
+            data = b"!" + data[1:]
+            offered, namespace = None, None
+        elif case == "empty":
+            offered, namespace = (), None
+        elif case == "wrong":
+            offered, namespace = (keys(2),), None
+        elif case == "invalid_keys":
+            offered = (key, object())
+        elif case == "invalid_namespace":
+            namespace = CANARY
+        elif case == "auth":
+            data = data[:-1] + bytes([data[-1] ^ 1])
+            namespace = None
+        write_file(directory, data)
+>       refusal(lambda: read(directory, offered, namespace), error_type, message)
+
+tests/safebox/vault/test_file_vault_read.py:574: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/safebox/vault/test_file_vault_read.py:97: in refusal
+    action()
+tests/safebox/vault/test_file_vault_read.py:574: in <lambda>
+    refusal(lambda: read(directory, offered, namespace), error_type, message)
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/safebox/vault/test_file_vault_read.py:87: in read
+    return reader.read_index(
+src/trader_safebox/vault/filevault.py:270: in read_index
+    _refuse_read(reason)
+src/trader_safebox/vault/filevault.py:244: in _refuse_read
+    _refuse(reason)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+reason = 'UNAVAILABLE'
+
+    def _refuse(reason: str) -> NoReturn:
+        closed = {
+            "CORRUPT": VaultFileCorruptError,
+            "FORMAT": VaultFormatError,
+            "MISSING": VaultKeyMissingError,
+            "WRONG": VaultKeyWrongError,
+        }.get(reason)
+        if closed is not None:
+            raise closed
+        if reason == "NAME":
+            raise InvalidNameError("vault name or namespace refused")
+        if reason == "SIZE":
+            raise SecretTooLargeError("vault value exceeds its byte limit")
+        if reason == "WIPED":
+            raise SecretWipedError("the secret was wiped")
+>       raise VaultUnavailableError("vault composition operation refused")
+E       trader_safebox.vault.errors.VaultUnavailableError: vault composition operation refused
+
+src/trader_safebox/vault/composition.py:77: VaultUnavailableError
+=========================== short test summary info ============================
+FAILED ../../control::test_exact_existing_crypto_and_namespace_precedence[invalid_namespace-InvalidNameError-vault name or namespace refused]
+1 failed in 0.58s

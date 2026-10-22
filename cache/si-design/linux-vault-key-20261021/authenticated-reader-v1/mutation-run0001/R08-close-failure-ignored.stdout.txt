@@ -1,0 +1,70 @@
+SOURCE_PROOF {"path": "/tmp/R08-close-failure-ignored/src/trader_safebox/vault/filevault.py", "sha256": "9d78d11068e7025f48fbfb10d26b2040163cbf5b6c86110637ead523b0cb8f69"}
+F                                                                        [100%]
+=================================== FAILURES ===================================
+_ test_close_once_reverse_order_failure_precedence_and_process_control[success] _
+
+directory = PosixPath('/vault-test/reader-62d8200e625c4b0a8cbaa13facacc302')
+operation = 'success'
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7634b3c2bce0>
+
+    @pytest.mark.parametrize(
+        "operation", ["success", "format", "control", "two_controls", "close_control"]
+    )
+    def test_close_once_reverse_order_failure_precedence_and_process_control(
+        directory: Path, operation: str, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        key = keys()
+        data = sealed(key)
+        write_file(directory, b"!" + data[1:] if operation == "format" else data)
+        original_open, original_close = reader._open, reader._close
+        acquired: list[int] = []
+        attempted: list[int] = []
+    
+        def opened(path: str, flags: int, *, dir_fd: int | None = None) -> int:
+            fd = original_open(path, flags, dir_fd=dir_fd)
+            acquired.append(fd)
+            return fd
+    
+        def closed(fd: int) -> None:
+            attempted.append(fd)
+            original_close(fd)  # This injection closes first; it makes no leaked-FD promise otherwise.
+            if operation == "two_controls":
+                raise SystemExit("secondary cleanup control")
+            if operation == "close_control":
+                raise KeyboardInterrupt("cleanup control")
+            raise OSError(errno.EIO, CANARY)
+    
+        monkeypatch.setattr(reader, "_open", opened)
+        monkeypatch.setattr(reader, "_close", closed)
+        if operation in {"control", "two_controls"}:
+    
+            def stop(*_args: object) -> None:
+                raise KeyboardInterrupt("synthetic control")
+    
+            monkeypatch.setattr(reader, "_read", stop)
+            with pytest.raises(KeyboardInterrupt, match="synthetic control"):
+                read(directory, (key,))
+        elif operation == "close_control":
+            with pytest.raises(KeyboardInterrupt, match="cleanup control"):
+                read(directory, (key,))
+        elif operation == "format":
+            refusal(lambda: read(directory, (key,)), VaultFormatError, "FORMAT_UNSUPPORTED")
+        else:
+>           refusal(lambda: read(directory, (key,)), VaultStorageError, "STORAGE_UNAVAILABLE")
+
+tests/safebox/vault/test_file_vault_read.py:707: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+action = <function test_close_once_reverse_order_failure_precedence_and_process_control.<locals>.<lambda> at 0x7634b3a34250>
+error_type = <class 'trader_safebox.vault.errors.VaultStorageError'>
+message = 'STORAGE_UNAVAILABLE'
+
+    def refusal(action: Callable[[], object], error_type: type[VaultError], message: str) -> VaultError:
+>       with pytest.raises(error_type) as caught:
+             ^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE VaultStorageError
+
+tests/safebox/vault/test_file_vault_read.py:96: Failed
+=========================== short test summary info ============================
+FAILED ../../control::test_close_once_reverse_order_failure_precedence_and_process_control[success]
+1 failed in 0.60s

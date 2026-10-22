@@ -1,0 +1,77 @@
+SOURCE_PROOF {"path": "/tmp/R04-read-growth-cap/src/trader_safebox/vault/filevault.py", "sha256": "9b8be67066a0ee58e29960a5318959ff9fe98b0f08f813c392d7bff57539323f"}
+F                                                                        [100%]
+=================================== FAILURES ===================================
+_____ test_controlled_read_and_stat_changes_refuse_before_auth[cap_growth] _____
+
+directory = PosixPath('/vault-test/reader-1650c30951744390b47d39a3324df509')
+case = 'cap_growth'
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x764476d2bce0>
+
+    @pytest.mark.parametrize(
+        "case", ["early_eof", "cap_growth", "size_change", "ctime_change", "nlink_change"]
+    )
+    def test_controlled_read_and_stat_changes_refuse_before_auth(
+        directory: Path, case: str, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        key = keys()
+        write_file(directory, sealed(key))
+        original_read, original_stat = reader._read, reader._fstat
+        file_stats = 0
+    
+        def changed_stat(fd: int) -> os.stat_result:
+            nonlocal file_stats
+            info = original_stat(fd)
+            if stat.S_ISREG(info.st_mode):
+                file_stats += 1
+                if file_stats == 2:
+                    updates = {
+                        "size_change": {"st_size": info.st_size + 1},
+                        "ctime_change": {"st_ctime_ns": info.st_ctime_ns + 1},
+                        "nlink_change": {"st_nlink": info.st_nlink + 1},
+                    }
+                    return altered(info, **updates.get(case, {}))
+            return info
+    
+        def changed_read(fd: int, count: int) -> bytes:
+            if case == "early_eof":
+                return b""
+            if case == "cap_growth":
+                assert count == MAX_FILE_BYTES + 1
+                return b"x" * count
+            return original_read(fd, count)
+    
+        monkeypatch.setattr(reader, "_fstat", changed_stat)
+        monkeypatch.setattr(reader, "_read", changed_read)
+        monkeypatch.setattr(
+            reader, "open_index_file", lambda *_a, **_k: pytest.fail("changed file authenticated")
+        )
+>       refusal(lambda: read(directory, (key,)), VaultFileCorruptError, "FILE_CORRUPT")
+
+tests/safebox/vault/test_file_vault_read.py:457: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/safebox/vault/test_file_vault_read.py:97: in refusal
+    action()
+tests/safebox/vault/test_file_vault_read.py:457: in <lambda>
+    refusal(lambda: read(directory, (key,)), VaultFileCorruptError, "FILE_CORRUPT")
+                    ^^^^^^^^^^^^^^^^^^^^^^^
+tests/safebox/vault/test_file_vault_read.py:87: in read
+    return reader.read_index(
+src/trader_safebox/vault/filevault.py:270: in read_index
+    _refuse_read(reason)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+reason = 'STORAGE'
+
+    def _refuse_read(reason: str) -> NoReturn:
+        if reason == "ABSENT":
+            raise VaultFileAbsentError
+        if reason == "PERMISSIONS":
+            raise VaultPermissionError
+        if reason == "STORAGE":
+>           raise VaultStorageError
+E           trader_safebox.vault.errors.VaultStorageError: STORAGE_UNAVAILABLE
+
+src/trader_safebox/vault/filevault.py:243: VaultStorageError
+=========================== short test summary info ============================
+FAILED ../../control::test_controlled_read_and_stat_changes_refuse_before_auth[cap_growth]
+1 failed in 0.57s

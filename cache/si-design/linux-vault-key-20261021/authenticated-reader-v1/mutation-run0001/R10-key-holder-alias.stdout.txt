@@ -1,0 +1,62 @@
+SOURCE_PROOF {"path": "/tmp/R10-key-holder-alias/src/trader_safebox/vault/filevault.py", "sha256": "3679b9b389490791b7731a373e3456a0cc66bbc3e7129980ab9e4549d3bb2acd"}
+F                                                                        [100%]
+=================================== FAILURES ===================================
+_ test_all_original_key_and_namespace_refs_deleted_before_first_io_and_selected_is_detached _
+
+directory = PosixPath('/vault-test/reader-769bd314913046c48a2aa95761e847a3')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x739b84b3bce0>
+
+    def test_all_original_key_and_namespace_refs_deleted_before_first_io_and_selected_is_detached(
+        directory: Path, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        key, donor = keys(), keys(2)
+        original_id, original_index, original_entry = key.key_id, key.index, key.entry
+        write_file(directory, sealed(key))
+        original_open = reader._open
+        held: list[Subkeys] = []
+    
+        def opened(path: str, flags: int, *, dir_fd: int | None = None) -> int:
+            frame = inspect.currentframe()
+            while frame is not None and frame.f_code is not reader.read_index.__code__:
+                frame = frame.f_back
+            assert frame is not None
+            local = frame.f_locals
+            assert "candidates" not in local
+            assert "expected_namespace" not in local
+            captured = local["keys"]
+            assert type(captured) is tuple
+            assert len(captured) == 1
+            assert captured[0] is not key
+            if not held:
+                held.append(captured[0])
+                object.__setattr__(key, "key_id", donor.key_id)
+                object.__setattr__(key, "index", donor.index)
+                object.__setattr__(key, "entry", donor.entry)
+            return original_open(path, flags, dir_fd=dir_fd)
+    
+        monkeypatch.setattr(reader, "_open", opened)
+>       selected = reader.read_index(
+            str(directory), (key,), expected_uid=UID, expected_namespace=NAMESPACE
+        )[2]
+
+tests/safebox/vault/test_file_vault_read.py:606: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/trader_safebox/vault/filevault.py:270: in read_index
+    _refuse_read(reason)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+reason = 'STORAGE'
+
+    def _refuse_read(reason: str) -> NoReturn:
+        if reason == "ABSENT":
+            raise VaultFileAbsentError
+        if reason == "PERMISSIONS":
+            raise VaultPermissionError
+        if reason == "STORAGE":
+>           raise VaultStorageError
+E           trader_safebox.vault.errors.VaultStorageError: STORAGE_UNAVAILABLE
+
+src/trader_safebox/vault/filevault.py:243: VaultStorageError
+=========================== short test summary info ============================
+FAILED ../../control::test_all_original_key_and_namespace_refs_deleted_before_first_io_and_selected_is_detached
+1 failed in 0.61s

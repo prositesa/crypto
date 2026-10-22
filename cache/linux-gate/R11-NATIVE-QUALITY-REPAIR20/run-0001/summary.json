@@ -1,0 +1,32 @@
+{
+ "label": "R11-NATIVE-QUALITY-REPAIR20",
+ "head": "ee7a1a83f62f29cf72659cfd93d8b8185d07eef4",
+ "verdict": "RED",
+ "findings": [
+  "step run failed with exit 1"
+ ],
+ "started_utc": "2026-10-22T02:17:55.155430+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 135280,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 9.8,
+   "tail": "{\"files\": 970, \"directories\": 114, \"skipped\": 0}",
+   "files": 970,
+   "directories": 114,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.1,
+   "tail": ""
+  },
+  "run": {
+   "exit": 1,
+   "seconds": 21.8,
+   "tail": ""
+  }
+ }
+}

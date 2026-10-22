@@ -1,0 +1,47 @@
+SOURCE_PROOF {"path": "/tmp/R02-file-mode/src/trader_safebox/vault/filevault.py", "sha256": "d78b2cf46bca55786888551b9d946e5cfb244c5251de564ec618c685573cfde0"}
+F                                                                        [100%]
+=================================== FAILURES ===================================
+______________ test_real_primary_exact_mode_and_special_bits[416] ______________
+
+directory = PosixPath('/vault-test/reader-9a9c9f144ce54bc7894c5779f999057f')
+mode = 416
+
+    @pytest.mark.parametrize("mode", [0o640, 0o700, 0o1600, 0o2600, 0o4600])
+    def test_real_primary_exact_mode_and_special_bits(directory: Path, mode: int) -> None:
+        path = write_file(directory, sealed(keys()))
+        path.chmod(mode)
+        assert stat.S_IMODE(path.stat().st_mode) == mode
+>       refusal(lambda: read(directory, ()), VaultPermissionError, "PERMISSIONS")
+
+tests/safebox/vault/test_file_vault_read.py:291: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/safebox/vault/test_file_vault_read.py:97: in refusal
+    action()
+tests/safebox/vault/test_file_vault_read.py:291: in <lambda>
+    refusal(lambda: read(directory, ()), VaultPermissionError, "PERMISSIONS")
+                    ^^^^^^^^^^^^^^^^^^^
+tests/safebox/vault/test_file_vault_read.py:87: in read
+    return reader.read_index(
+src/trader_safebox/vault/filevault.py:270: in read_index
+    _refuse_read(reason)
+src/trader_safebox/vault/filevault.py:244: in _refuse_read
+    _refuse(reason)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+reason = 'MISSING'
+
+    def _refuse(reason: str) -> NoReturn:
+        closed = {
+            "CORRUPT": VaultFileCorruptError,
+            "FORMAT": VaultFormatError,
+            "MISSING": VaultKeyMissingError,
+            "WRONG": VaultKeyWrongError,
+        }.get(reason)
+        if closed is not None:
+>           raise closed
+E           trader_safebox.vault.errors.VaultKeyMissingError: KEY_MISSING
+
+src/trader_safebox/vault/composition.py:70: VaultKeyMissingError
+=========================== short test summary info ============================
+FAILED ../../control::test_real_primary_exact_mode_and_special_bits[416] - tr...
+1 failed in 0.56s

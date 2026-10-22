@@ -1,0 +1,46 @@
+SOURCE_PROOF {"path": "/tmp/R03-preallocation-size/src/trader_safebox/vault/filevault.py", "sha256": "d066eb8187623c06e3a19c4139aba33f7aed2c82aed051d72e91aa2757729ae2"}
+F                                                                        [100%]
+=================================== FAILURES ===================================
+__________ test_pre_stat_oversize_refuses_before_read_or_composition ___________
+
+directory = PosixPath('/vault-test/reader-6800aa521141487ea2a0fd35c9926bc0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7c0a8f98fce0>
+
+    def test_pre_stat_oversize_refuses_before_read_or_composition(
+        directory: Path, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        write_file(directory, b"x" * (MAX_FILE_BYTES + 1))
+        monkeypatch.setattr(reader, "_read", lambda *_a: pytest.fail("oversize read"))
+        monkeypatch.setattr(reader, "open_index_file", lambda *_a, **_k: pytest.fail("oversize auth"))
+>       refusal(lambda: read(directory, ()), VaultFileCorruptError, "FILE_CORRUPT")
+
+tests/safebox/vault/test_file_vault_read.py:391: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/safebox/vault/test_file_vault_read.py:97: in refusal
+    action()
+tests/safebox/vault/test_file_vault_read.py:391: in <lambda>
+    refusal(lambda: read(directory, ()), VaultFileCorruptError, "FILE_CORRUPT")
+                    ^^^^^^^^^^^^^^^^^^^
+tests/safebox/vault/test_file_vault_read.py:87: in read
+    return reader.read_index(
+src/trader_safebox/vault/filevault.py:263: in read_index
+    reason, answer = _io_closed(parts, expected_uid, keys, namespace)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader_safebox/vault/filevault.py:226: in _io_closed
+    reason, answer = _perform(parts, uid, keys, namespace, fds)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader_safebox/vault/filevault.py:186: in _perform
+    chunk = _read(fd, MAX_FILE_BYTES - size + 1)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+_a = (14, 1048577)
+
+>   monkeypatch.setattr(reader, "_read", lambda *_a: pytest.fail("oversize read"))
+                                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: oversize read
+
+tests/safebox/vault/test_file_vault_read.py:389: Failed
+=========================== short test summary info ============================
+FAILED ../../control::test_pre_stat_oversize_refuses_before_read_or_composition
+1 failed in 0.58s

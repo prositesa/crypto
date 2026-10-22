@@ -1,0 +1,34 @@
+SOURCE_PROOF {"path": "/tmp/R09-registration-close-omission/src/trader_safebox/vault/filevault.py", "sha256": "6bbd353ddf0ae9188606becef5c6ec15c9350a5eb7732abc7de3121d0b1ec94f"}
+F                                                                        [100%]
+=================================== FAILURES ===================================
+________ test_registration_failure_closes_new_untracked_native_fd_once _________
+
+directory = PosixPath('/vault-test/reader-1c38ece7e5194308aec0af57f446cf69')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7c669e82fce0>
+
+    def test_registration_failure_closes_new_untracked_native_fd_once(
+        directory: Path, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        original_close = reader._close
+        attempted: list[int] = []
+    
+        class FailAppend(list[int]):
+            def append(self, _fd: int) -> None:
+                raise MemoryError("synthetic registration failure")
+    
+        def close(fd: int) -> None:
+            attempted.append(fd)
+            original_close(fd)
+            raise OSError(errno.EIO, CANARY)
+    
+        monkeypatch.setattr(reader, "_close", close)
+        with pytest.raises(MemoryError, match="synthetic registration failure"):
+            reader._acquire(str(directory), reader._DIR_FLAGS, FailAppend())
+>       assert len(attempted) == 1
+E       assert 0 == 1
+E        +  where 0 = len([])
+
+tests/safebox/vault/test_file_vault_read.py:734: AssertionError
+=========================== short test summary info ============================
+FAILED ../../control::test_registration_failure_closes_new_untracked_native_fd_once
+1 failed in 0.56s

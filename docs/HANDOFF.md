@@ -73,6 +73,36 @@ commit. History stays in git; this file says only what is true now.
 
 ## Now (2026-10-19; Codex laptop sequential continuation; earlier context preserved below)
 
+- 2026-10-22 06:48 Riyadh SAME win-naji/Codex01a16039 ACTIVE. Exact canonical NEW5
+  adopted under published982023ed claim627fb5bc; no other971 tracked byte changed.
+  src/trader_domain/brain_grounding.py and brain_context.py are the canonical
+  L0 source pair; full tests/unit/brain/test_brain_grounding.py/context.py use
+  rawexact dispatch8fa028aa as tests/unit/brain/provider_dispatch_fixture.py only.
+  Original reviewed logic/46testfunctions146asserts/importbindings retained;
+  no harness production module/API duplicate, provider delivery or B6-B8 owner.
+  Actual normal LinuxCLI R11-CANONICAL-GROUNDING-CONTEXT139/run0001 GREEN:
+  full BOTH modules plus original importhygiene1 =139PASS,0FAIL/error/skip/deselect,
+  Python3.14.8/imageb04f/B uid1000/HOME tester/snapshot9770skipped. Actual module
+  sum138 observed;75/63 individual parameterized counts are AST forecast only,
+  since gate does not record successful nodeids. Host6721a061; root6beeea46 +
+  peer2b403663 CLOSED all976/SAME2/hashonly977/head/status BEFORE checkpoint.
+  Peer hostraw suffix LF-vs-actualCRLF metadata stop preserved/corrected only;
+  no source/test/runtime rerun or raw normalization. Preparation statics5GREEN3
+  and fresh0test productionimport retained root8e5e061e/peer085872a9.
+  NEXT commit5+existingHF and normal sync. Canonical component whole acceptance
+  waits for combined authoritative whole AFTER nativequality architecture repair;
+  old R11-NATIVE-QUALITY whole0001 RED/new4 remains immutable root5d0a+peer5b71.
+  CACHE downward native operation metadata binding design uses existing guard
+  empty-cell/runtime original-composition precedent; independent source review
+  pending. No actual repair yet, no new waiver/dynamic-import disguise.
+  Funding CMhistory9 remains draft556087fd, independent13a86fc4 found CFH-01:
+  original BX-DC-18 requires tolerate-new-fields. Correct known factual projection
+  must ignore unknown values after native keyshape validation, no semantic
+  completeness claim; direct DTO exacttypes/original adjusted Decimal bounds.
+  No funding implementation/tests/network/nativeauthority/prediction yet.
+  FullR11/69/18P/ENTRY/economics INCOMPLETE; same main/project/SAME2, no model/
+  account/mail/routerdeploy/retry/tuning/reset/paid action or new userdecision.
+
 - 2026-10-22 06:40 Riyadh SAME win-naji/Codex01a16039 exact NEW5 adoption claim,
   still the SAME R11 work: canonical EvidencePack grounding/context installation
   proceeds independently while CACHE nativequality architecture repair is designed.
@@ -4577,7 +4607,7 @@ also answers U-KR-4 and half of U-KR-1).
 | three-way sync, handoff docs, merge check | laptop win-naji, Codex successor 01a15a21-a1e7-7a20-af71-fa75846e9445 | SAME-task bounded scanner continuity repair +5path R11 gate hygiene GREEN SYNC-OPENAI-BOUNDARY/run-0002;174Linux sync/16new Windows sync/139affected Windows PASS; filter3 full rescan and normalSYNC0 done; exact63/63 originalrisk +58/58 maintenanceSAFE selected publication COMPLETE incl6cache+SAME2; rawWindowsXML localblocked positivefixture names, exactoutcome derivativepublished; same-task continuity maintenance DONE. Original RED/INFRA preserved; no ledger edits. Earlier three-way work DONE. |
 | MERGE-1 reviews (both-sides, hazards, mutation) on `697b659` | cloud `cloud-funny-noether` | DONE (`d810992`) |
 | Phase 4 R5, R6, R7, then the chunk A reviews (A-limits, A-math, A-mutation) | laptop `win-naji` (claimed 2026-10-18: R7, then the reviews; router NOT touched, the Kraken deploy is with the user and the cloud) | R5 DONE (`64dbea0`, gate GREEN run-0003), R6 DONE (`620bfb3`, gate GREEN run-0001); R7 DONE (`43047c0`, `risk_book.py`, 63 tests, 16 of 16 mutants, gate GREEN P4-R7 run-0001); A-limits review DONE (1 major F1: L0 `RiskLimitSet` accepts contradictory sets; minors F2 status not covered by the record hash, F3 `RiskLimitSetRecord` hash field unchecked, F4 effectively unlimited values accepted = user's choice); F1-F3 FIXED (`c6356bf`, gate GREEN P4-AFIX); A-math (9 findings: F1 stop 1.5 x ATR and swing per AMENDMENT 6, F2 averaging down by a LIMIT ADD, F3 COIN-M exit fee, F4 FHS z floor dropped per plan, F5/F6 pool and total-stress rows leverage-free, F7/F8 two property tests red at random = real defects in liquidation_price and the CVaR bisection) and A-mutation (115 mutants, 23 survivors) DONE and all fixed (gate GREEN P4-AMFIX; 32 of 34 re-run mutants killed, 2 argued equivalent). CHUNK A DONE. Open for R9: choose_leverage's position-stress term leaves out the taker fee and an ADD's held stress (cap_headroom includes them); F6 chose leverage-free rows (conservative), the alternative is feeding stress/pool room into choose_leverage. Not done: arm64 leg (not required by the plan's laws for risk math) |
-| P4 chunk B (R8-R14, H1-H4, then the Phase 4 verifier; COIN-M collateral allowance in R8/R9) | Codex desktop `win-naji`, successor `01a16039-a535-7ca0-9f5f-3036fa31388a`; helper r11_feasibility under same claim, 2026-10-21 | ACTIVE SAME R11 root01a16039/win-naji. Nativequality whole0001 RED24241PASS/9FAIL/3collect/115skip EACH; NEW4 architecture/docs, root5d0a3c29+peer5b71be37 CLOSED. Cache-only downward-held-port repair design NEXT, exact actual scope still pending. Guardwhole0002 accepted24169/EACH originaldebt. CanonicalNEW5 preparation cache-only; fullR11/69/18P/ENTRY/economics INCOMPLETE. |
+| P4 chunk B (R8-R14, H1-H4, then the Phase 4 verifier; COIN-M collateral allowance in R8/R9) | Codex desktop `win-naji`, successor `01a16039-a535-7ca0-9f5f-3036fa31388a`; helper r11_feasibility under same claim, 2026-10-21 | ACTIVE SAME R11 root01a16039/win-naji. Canonical NEW5 actual139GREEN root6beeea46+peer2b403663 CLOSED; commit/sync next. Nativequality whole0001 RED24241/9FAIL/3collect EACH/new4; architecture cache repair NEXT. Guardwhole0002 historicalaccepted. Combinedwhole/fullR11/69/18P/ENTRY/economics INCOMPLETE. |
 | MV continuation (MV2...MV16) | Same canonical CRYPTO after consolidation | PAUSED: partial MV2 preserved in existing WIP and `.cache/reconciliation/pending/lane-newfiles.patch`; six paths also changed on main. Resume in the SAME checkout after consolidation; no new worktree. Review/merge before calling complete. |
 | RC-KR2 review, router deploy of RC-KR2..4 | laptop `win-naji`, Codex session `01a15413-2b0a-7552-9ff4-1858db01f3cc`, same router-first claim | Counter-only source11fcb86e DEPLOYED14:42UTC, six processes recording. All12 installed hashes match; dry-run empty; normal restart metadata and auto_deploy=true restored. Actual1607s same-PID health interval and TWO600s nonzero reports per worker PASS. LIVE still RED:4BN22.609–24.292ms on newPID fullledger; priorRED and first native split-toolFAIL retained, no24h/60dayclock. ARM callback model plausible mechanism only; BN callback/flush/per-symbol observer SHADOW under review, not deployed. Canonical frozen; privateKraken NOT_CONNECTED. Evidence `.cache/kr-design/harden-scripts/router-resume-20261019/`. |
 | Kraken hardening round 2 | laptop `win-naji` | DONE 2026-10-17 (completed after the cloud's reviser was cut off before 6.4 and the log): all 53 findings applied (25 by the cut-off reviser, 28 now), log "DESIGN HARDENING LOG (round 2, 2026-10-17)" at the end of `.cache/kr-design/PLAN.md`; si 6.D G7 L_max edit applied; new questions Q-KR18, Q-KR19; Q-KR12: Kraken stays NOT_CONNECTED until the key is bound to 84.8.101.215 alone. RC-KR1 has a new change list (1-10): the `kraken_key_check.py` on the router is OUTDATED, do not send the user its key-check steps until it is rebuilt |

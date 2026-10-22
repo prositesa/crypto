@@ -1,0 +1,39 @@
+{
+ "label": "R11-RECORDED-COHORT-FOCUS-B",
+ "head": "7704e44012269e2b31900659a07a19035740515b",
+ "verdict": "GREEN",
+ "findings": [],
+ "started_utc": "2026-10-22T09:39:19.934787+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 95668,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 20.5,
+   "tail": "{\"files\": 985, \"directories\": 114, \"skipped\": 0}",
+   "files": 985,
+   "directories": 114,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 3.1,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 0,
+   "seconds": 20.9,
+   "tail": "",
+   "report": {
+    "exit_status": 0,
+    "outcomes": {
+     "passed": 78
+    },
+    "deselected": 0,
+    "failures": [],
+    "skips": {}
+   }
+  }
+ }
+}

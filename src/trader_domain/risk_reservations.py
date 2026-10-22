@@ -480,11 +480,10 @@ def _validate_item(value: ReservationItem) -> None:
     _validate_item_events(value)
     if value.expired_at_ns is not None:
         _integer(value.expired_at_ns, _TIME)
-        if (
-            value.binding is not None
-            or value.expired_at_ns < value.spec.original.valid_until_utc_ns
-        ):
-            raise ReservationInputError("only never-dispatched items can expire at their TTL")
+        # One tombstone serves expiry at the TTL and revocation before it (the
+        # recheck replacement), so its time may precede the TTL; never a dispatch.
+        if value.binding is not None:
+            raise ReservationInputError("only never-dispatched items carry an expiry tombstone")
     for conflict in value.conflicts:
         _validate_conflict(conflict)
         _validate_witness(value, conflict)
@@ -717,6 +716,28 @@ def expire(ledger: ReservationLedger, now_utc_ns: int) -> ReservationTransition:
     return ReservationTransition(
         ReservationLedger(ledger.book, ledger.revision + 1, items), changed=True, duplicate=False
     )
+
+
+def revoke(
+    ledger: ReservationLedger, reservation_id: str, now_utc_ns: int
+) -> ReservationTransition:
+    """Revoke one never-dispatched RESERVED approval, also before its TTL (recheck).
+
+    It reuses the expiry tombstone, so there is no new phase: the item stays as
+    EXPIRED history, and a later fact for it is a LIFECYCLE_CONFLICT that holds
+    the whole amount again. Only an EXPIRED tombstone is an exact retry. A
+    DISPATCHED, UNKNOWN, terminal or conflicted item, including a tombstone a
+    late fact revived, is refused and keeps every unit it holds.
+    """
+    _validate_ledger(ledger)
+    _integer(now_utc_ns, _TIME)
+    item = _find(ledger, reservation_id)
+    if item.phase is ReservationPhase.EXPIRED:
+        return ReservationTransition(ledger, changed=False, duplicate=True)
+    if item.phase is not ReservationPhase.RESERVED:
+        raise ReservationInputError("only a never-dispatched RESERVED approval can be revoked")
+    changed = replace(item, expired_at_ns=now_utc_ns)
+    return ReservationTransition(_replace(ledger, changed), changed=True, duplicate=False)
 
 
 def _decimal(units: Fraction) -> Decimal:

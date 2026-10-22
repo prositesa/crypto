@@ -1,0 +1,551 @@
+{
+  "status": "READ_ONLY_LOCAL_EFFECTIVE_PLAN_RECONCILIATION_WITH_EXISTING_HANDOFF_DRAFT_NO_TRACKED_EDIT",
+  "conclusion": "The inference that Grok/Copilot/Kimi/DeepSeek/Gemini are absent from the effective official plan is false. Original M84 literally numbers ChatGPT6/Claude7/Gemini8 (not a numbered Local phase); later binding userdecisions and existing brain B13/B14/B15 already include the others before GO LIVE in the samebuild. Their recent route/install audits did not add them for the first time.",
+  "source_priority": "Master original text plus later readmeanswers/RULESPRECEDENCE; older disabled/unavailable/paidroute paragraphs remain historical where expressly superseded. Existing detailed brainplan, then actual source/runtime receipts determine progress. No original text is rewritten by this report.",
+  "facts": {
+    "original_M84": [
+      {
+        "path": "docs/spec/master-prompt.md",
+        "line": 256,
+        "text": "Do NOT build an enormous untested system in one step. PHASE 1 architecture + project skeleton; 2 exchange connectivity; 3 market data; 4 risk engine; 5 order management + reconciliation; 6 ChatGPT provider; 7 Claude provider; 8 Gemini provider; 9 multi-AI routing and ensemble; 10 AI opportunity detection; 11 position management; 12 backtesting; 13 paper trading; 14 learning engine; 15 Strategy Lab; 16 Champion/Challenger; 17 dashboard; 18 security hardening; 19 crash recovery; 20 Windows installer. Do not move to the next phase until the previous phase passes its tests.",
+        "sha256": "6b4109f8ebd9d0e4cf66d5af4a0144da4968d1328bb91760cb26c0e36e94e5b1"
+      }
+    ],
+    "original_open_registry": [
+      {
+        "path": "docs/spec/master-prompt.md",
+        "line": 13,
+        "text": "Support multiple AI providers; not hard-coded around one company. Provider abstraction: AIProvider -> ChatGPTProvider, ClaudeProvider, GeminiProvider, LocalAIProvider, FutureAIProvider. Additional providers addable later without rewriting the trading engine.",
+        "sha256": "6b4109f8ebd9d0e4cf66d5af4a0144da4968d1328bb91760cb26c0e36e94e5b1"
+      },
+      {
+        "path": "docs/spec/master-prompt.md",
+        "line": 208,
+        "text": "Mandatory. AIProviderPlugin with a stable interface; a future provider addable by creating providers/new_provider.py without rewriting Trading, Risk, Execution, Portfolio or Learning engines. Registration configuration-driven where possible (providers/chatgpt, claude, gemini, local, future).",
+        "sha256": "6b4109f8ebd9d0e4cf66d5af4a0144da4968d1328bb91760cb26c0e36e94e5b1"
+      }
+    ],
+    "binding_later_decisions": [
+      {
+        "path": "docs/spec/readme-answers.md",
+        "line": 123,
+        "text": "| First AI providers (2026-10-15) | \"Start with Claude and Gemini\" (Arabic). The provider phases are reordered: Claude first, then Gemini; ChatGPT, Grok and Kimi later | Checked the same day: Google stopped Gemini CLI for Google AI Pro and Ultra subscriptions on 2026-06-18 (Google Developers Blog) and moved them to Antigravity CLI; whether Antigravity CLI offers a subscription sign-in, a headless mode and Linux arm64 is not stated in that post. Gemini through his subscription is therefore UNVERIFIED and will be decided at its phase; if no official route exists the program shows the M§80 sentence for Gemini and the user picks the next provider |",
+        "sha256": "eb5ef1e2a5712089279ca60594bdbdcbe2776061cbd45b99d951722dbef88917"
+      },
+      {
+        "path": "docs/spec/readme-answers.md",
+        "line": 125,
+        "text": "| Connect every AI from the start (2026-10-15) | \"Start connecting all the AI from the beginning, some may not need a subscription\" (Arabic) | The early read-only brain covers every provider with an official sign-in (subscription or free tier), not Claude alone. A research run checks each vendor's official tool, free options, headless mode, Linux arm64 and terms (workflow `_wf/providers.js`); local open-weight models (no account at all) are included as the free option |",
+        "sha256": "eb5ef1e2a5712089279ca60594bdbdcbe2776061cbd45b99d951722dbef88917"
+      },
+      {
+        "path": "docs/spec/readme-answers.md",
+        "line": 130,
+        "text": "| All providers, connected from the portal (2026-10-15) | \"Add them all, then I connect them myself from the website\" (Arabic) | Every provider with an official sign-in gets a connector: Claude, ChatGPT (Codex), Gemini (Antigravity), Grok (Grok Build), Kimi (Kimi Code), GitHub Copilot, DeepSeek (Harness, if headless works), Mistral (Vibe, if the container sign-in works), Tencent CodeBuddy and Ollama Cloud (after their terms and output checks), and local open models through Ollama. The portal page of each provider has: install the official tool, sign in (the code and link are shown in the portal and completed on his phone), test call, terms status, change account, enable or disable, role and weight |",
+        "sha256": "eb5ef1e2a5712089279ca60594bdbdcbe2776061cbd45b99d951722dbef88917"
+      },
+      {
+        "path": "docs/spec/readme-answers.md",
+        "line": 163,
+        "text": "| Build everything now; after launch only improvements (2026-10-16) | \"Yes, my idea is that anything that is programming we try to finish from now, so that later I do not program all the time, only improvements\" | Adopted as a build principle: every capability known today is built before GO LIVE, so that after launch the bot runs and improves itself (learning, Strategy Lab, champion/challenger) without new programming. Pulled into the current build because they were parked as \"later\": (1) a TWO-LEG order primitive (needed for the perpetual-versus-quarterly spread SL-C2 and for the cross-venue funding carry), in the multi-venue design; (2) all AI providers of the brain plan waves 2 and 3 (Codex, Grok, Copilot, Kimi, local model) in the same build; (3) ONE ANNOUNCEMENTS READER FOR ALL THREE EXCHANGES (he corrected the Binance-only idea: \"it should read the announcements of the three exchanges, all together, because each exchange affects the others\"): the official announcement sources of Binance, Bybit and OKX (listings, delistings, new perpetuals, launchpool and similar events, maintenance), merged into one event feed with the venue, the coin and the exact publication time, read only and keyless where the venue allows it, plus the public instrument-list differences of each venue; an event on any venue is shown to the brains for that coin on every venue (SL-C4 becomes cross-venue). NO SPOT: he confirmed \"we do not want spot, only futures\"; reading public listing information is not spot trading, and the program never places a spot order. Still outside, because they need his decision or a key: paid or keyed news and token-unlock feeds. Honest limit: some programming will still be needed after launch, because exchanges and AI vendors change their interfaces (one Binance path was retired on 2026-04-23); the program detects such breaks, e-mails him, and updates install from the portal with automatic rollback |",
+        "sha256": "eb5ef1e2a5712089279ca60594bdbdcbe2776061cbd45b99d951722dbef88917"
+      },
+      {
+        "path": "docs/spec/readme-answers.md",
+        "line": 186,
+        "text": "| DeepSeek free-account-only opt-in (2026-10-21) | The user requests official account sign-in on the router without an AI API key, as a future brain; then explicitly allows using only a FREE account allowance/bonus without adding balance | Conditional opt-in supersedes the earlier blanket DeepSeek deferral only for the FREE-account route: no top-up, purchase or paid-balance spending; no API key, credential extraction or unofficial web-session adapter. Availability of an eligible free grant and a free-only billing route is NOT presumed. Without them the provider remains unavailable or abstains at quota exhaustion. Use the existing isolated trader-brain/provider integration phase; the bounded ARM64 offline boot/account-refusal audit is not an authenticated router test or permission to bypass phase/risk/JSON/tool checks. |",
+        "sha256": "eb5ef1e2a5712089279ca60594bdbdcbe2776061cbd45b99d951722dbef88917"
+      },
+      {
+        "path": "docs/spec/readme-answers.md",
+        "line": 187,
+        "text": "| Verified official AI tool installation (2026-10-21) | The user supplied Grok/Qwen/Mistral subscription/headless claims, asked to verify and add matching providers, then explicitly instructed: install verified tools on the router, leave sign-in for him later, and use the same mechanism as the other brains; then asked to verify Qwen versus Kimi and all providers | Install only official unmodified tools that support account sign-in without manually supplied OR automatically generated AI API keys, through the existing tested sync deploy mechanism; preserve existing tools/accounts and do not buy a plan or add paid credits. Existing Claude/Codex/agy/Grok/Copilot/Kimi technical account/headless routes are documented; retain them, reporting subscription-use restrictions separately under the existing terms-responsibility decision. Kimi managed OAuth is distinct from API-key mode. Qwen current subscription routes use plan API keys after new OAuth ended, so exclude them. Mistral browser sign-in returns an API key to store, so exclude it. DeepSeek may be installed without sign-in using its pinned official ARM64 runtime; the separate FREE-only decision remains. Human sign-in, account entitlement/canary, terms disposition and full provider-phase checks are still required before a new brain is enabled; installation does not claim a completed adapter or LIVE authority. |",
+        "sha256": "eb5ef1e2a5712089279ca60594bdbdcbe2776061cbd45b99d951722dbef88917"
+      }
+    ],
+    "Gemini_old_disabled_historical": [
+      {
+        "path": "docs/spec/readme-answers.md",
+        "line": 14,
+        "text": "| RD-Q-24 | Gemini in v1 | Accept: DISABLED in v1, adapter interface kept | PRB-12 (ask Google) not requested |",
+        "sha256": "eb5ef1e2a5712089279ca60594bdbdcbe2776061cbd45b99d951722dbef88917"
+      },
+      {
+        "path": "docs/spec/readme-answers.md",
+        "line": 123,
+        "text": "| First AI providers (2026-10-15) | \"Start with Claude and Gemini\" (Arabic). The provider phases are reordered: Claude first, then Gemini; ChatGPT, Grok and Kimi later | Checked the same day: Google stopped Gemini CLI for Google AI Pro and Ultra subscriptions on 2026-06-18 (Google Developers Blog) and moved them to Antigravity CLI; whether Antigravity CLI offers a subscription sign-in, a headless mode and Linux arm64 is not stated in that post. Gemini through his subscription is therefore UNVERIFIED and will be decided at its phase; if no official route exists the program shows the M§80 sentence for Gemini and the user picks the next provider |",
+        "sha256": "eb5ef1e2a5712089279ca60594bdbdcbe2776061cbd45b99d951722dbef88917"
+      }
+    ],
+    "brain_tasks": [
+      {
+        "path": ".cache/brain-design/PLAN.md",
+        "line": 810,
+        "text": "### B5: CLI output parsers, provider specs, fixture corpus for Claude and Gemini (Stage A, after O2, size M)",
+        "sha256": "2443198632f676715952b98a1b3f7f0f76818793b78d3a5a12a4e2f9f7e8a557"
+      },
+      {
+        "path": ".cache/brain-design/PLAN.md",
+        "line": 855,
+        "text": "### B6: Runner process in the brain container, plus the Claude and Gemini provider modules (Stage B, after port V, size L)",
+        "sha256": "2443198632f676715952b98a1b3f7f0f76818793b78d3a5a12a4e2f9f7e8a557"
+      },
+      {
+        "path": ".cache/brain-design/PLAN.md",
+        "line": 1233,
+        "text": "### B13: Providers wave 2: Codex, Grok, Copilot (Stage B+, size M)",
+        "sha256": "2443198632f676715952b98a1b3f7f0f76818793b78d3a5a12a4e2f9f7e8a557"
+      },
+      {
+        "path": ".cache/brain-design/PLAN.md",
+        "line": 1252,
+        "text": "### B14: Providers wave 3: Kimi and the local model (Stage B+, size M)",
+        "sha256": "2443198632f676715952b98a1b3f7f0f76818793b78d3a5a12a4e2f9f7e8a557"
+      },
+      {
+        "path": ".cache/brain-design/PLAN.md",
+        "line": 1268,
+        "text": "### B15: Conditional providers: Mistral (vibe_cli) and DeepSeek (dsh_cli) (only on the user's opt-in; size S each)",
+        "sha256": "2443198632f676715952b98a1b3f7f0f76818793b78d3a5a12a4e2f9f7e8a557"
+      },
+      {
+        "path": ".cache/brain-design/PLAN.md",
+        "line": 1578,
+        "text": "## Official account-route recheck and install request (2026-10-21)",
+        "sha256": "2443198632f676715952b98a1b3f7f0f76818793b78d3a5a12a4e2f9f7e8a557"
+      },
+      {
+        "path": ".cache/brain-design/PLAN.md",
+        "line": 1595,
+        "text": "- DeepSeek's blanket opt-in deferral is now conditionally superseded: ONLY an existing",
+        "sha256": "2443198632f676715952b98a1b3f7f0f76818793b78d3a5a12a4e2f9f7e8a557"
+      },
+      {
+        "path": ".cache/brain-design/PLAN.md",
+        "line": 1596,
+        "text": "  FREE account allowance/bonus may be used, with official account login, no API key,",
+        "sha256": "2443198632f676715952b98a1b3f7f0f76818793b78d3a5a12a4e2f9f7e8a557"
+      }
+    ],
+    "safe_box_consumer_plan": [
+      {
+        "path": ".cache/si-design/PLAN.md",
+        "line": 297,
+        "text": "| **trader-workshop (NEW, ROLE=workshop)** | 172.31.3.2/24, gw 172.31.3.1, own bridge br-workshop | 1.875 / 2.25 GiB | the coding CLIs' sign-ins; the bench verdict key | supervisor 0; coder@claude 1201, @codex 1202, @gemini 1203, @copilot 1204, @grok 1205, @kimi 1206; **bench 1210** (the judge); mirror 1211 (package fetcher); shadow-inc 1212; shadow-cand 1213; signin 1214 (the ForceCommand account for his CLI sign-ins, SI19); testrun-1..6 1221-1226 |",
+        "sha256": "dac4bb442b5ac9d98c37393ccf5857a6c7c8825a6f8dd0c1fcbf7b2405c88c2d"
+      },
+      {
+        "path": ".cache/si-design/PLAN.md",
+        "line": 2381,
+        "text": "**SI19 Coder sessions (M; gate a, c).** Slot: after SI14 and SI17, brain B11 (sign-in flows), and B13 and B14 (the CLI bundles).",
+        "sha256": "dac4bb442b5ac9d98c37393ccf5857a6c7c8825a6f8dd0c1fcbf7b2405c88c2d"
+      },
+      {
+        "path": ".cache/si-design/PLAN.md",
+        "line": 1600,
+        "text": "   - the vendor CLIs come only from the brain plan's approved bundles (B10, B13, B14).",
+        "sha256": "dac4bb442b5ac9d98c37393ccf5857a6c7c8825a6f8dd0c1fcbf7b2405c88c2d"
+      }
+    ],
+    "catalog_source": [
+      {
+        "path": "src/trader_domain/brain_catalog.py",
+        "line": 34,
+        "text": "class ProviderId(StrEnum):",
+        "sha256": "273b91b394ffa7c51a1e20dba53894f9287736d727092e170ff2058a8522c33b"
+      },
+      {
+        "path": "src/trader_domain/brain_catalog.py",
+        "line": 46,
+        "text": "    GROK_CLI = \"grok_cli\"",
+        "sha256": "273b91b394ffa7c51a1e20dba53894f9287736d727092e170ff2058a8522c33b"
+      },
+      {
+        "path": "src/trader_domain/brain_catalog.py",
+        "line": 47,
+        "text": "    COPILOT_CLI = \"copilot_cli\"",
+        "sha256": "273b91b394ffa7c51a1e20dba53894f9287736d727092e170ff2058a8522c33b"
+      },
+      {
+        "path": "src/trader_domain/brain_catalog.py",
+        "line": 48,
+        "text": "    KIMI_CLI = \"kimi_cli\"",
+        "sha256": "273b91b394ffa7c51a1e20dba53894f9287736d727092e170ff2058a8522c33b"
+      },
+      {
+        "path": "src/trader_domain/brain_catalog.py",
+        "line": 50,
+        "text": "    DSH_CLI = \"dsh_cli\"",
+        "sha256": "273b91b394ffa7c51a1e20dba53894f9287736d727092e170ff2058a8522c33b"
+      }
+    ],
+    "spec_scope": [
+      {
+        "path": "src/trader_domain/brain_specs.py",
+        "line": 7,
+        "text": "``SPECS`` holds Claude and Gemini now (brain plan wave 1, readme row \"start with Claude and",
+        "sha256": "c2615c7d5364b188e5dfb699b110b042070eeff5401dbce73557e911d749802d"
+      },
+      {
+        "path": "src/trader_domain/brain_specs.py",
+        "line": 581,
+        "text": "    {ProviderId.CLAUDE_CLI: CLAUDE_SPEC, ProviderId.AGY_CLI: AGY_SPEC}",
+        "sha256": "c2615c7d5364b188e5dfb699b110b042070eeff5401dbce73557e911d749802d"
+      }
+    ],
+    "actual_adapter_guards": [
+      {
+        "path": "src/trader/config/keys.py",
+        "line": 404,
+        "text": "        ProviderId.GROK_CLI: _never_true(_ADAPTER_IN_B13),",
+        "sha256": "5f01a4b467798ba4a997120c76cb1d65e606b4002a62442e3983ffcf5c7f630d"
+      },
+      {
+        "path": "src/trader/config/keys.py",
+        "line": 405,
+        "text": "        ProviderId.COPILOT_CLI: _never_true(_ADAPTER_IN_B13),",
+        "sha256": "5f01a4b467798ba4a997120c76cb1d65e606b4002a62442e3983ffcf5c7f630d"
+      },
+      {
+        "path": "src/trader/config/keys.py",
+        "line": 406,
+        "text": "        ProviderId.KIMI_CLI: _never_true(_ADAPTER_IN_B14),",
+        "sha256": "5f01a4b467798ba4a997120c76cb1d65e606b4002a62442e3983ffcf5c7f630d"
+      },
+      {
+        "path": "src/trader/config/keys.py",
+        "line": 408,
+        "text": "        ProviderId.DSH_CLI: _never_true(_USER_DECISION_B15),",
+        "sha256": "5f01a4b467798ba4a997120c76cb1d65e606b4002a62442e3983ffcf5c7f630d"
+      }
+    ],
+    "latest_saved_status": [
+      {
+        "path": "docs/HANDOFF.md",
+        "line": 8,
+        "text": "- 2026-10-21، تدقيق العقول: المسارات الرسمية للحساب والتشغيل غير التفاعلي مثبتة",
+        "sha256": "a9488d9edd5d0b96121ba9ed2e0959d655550687c219eb71b049e0da8895e335"
+      },
+      {
+        "path": "docs/HANDOFF.md",
+        "line": 9,
+        "text": "  تقنيًا لـClaude وCodex وagy وGrok وCopilot وKimi؛ ستة ملفات تنفيذية موجودة على الراوتر،",
+        "sha256": "a9488d9edd5d0b96121ba9ed2e0959d655550687c219eb71b049e0da8895e335"
+      },
+      {
+        "path": "docs/HANDOFF.md",
+        "line": 10,
+        "text": "  دون فحص الحسابات الحالية. Qwen الحالي وMistral يحتاجان مفاتيح API فلا يضافان.",
+        "sha256": "a9488d9edd5d0b96121ba9ed2e0959d655550687c219eb71b049e0da8895e335"
+      },
+      {
+        "path": "docs/HANDOFF.md",
+        "line": 11,
+        "text": "  شروط Kimi وagy تقيد الأتمتة/تغليف التطبيقات، وتفصل عن الإمكانية التقنية.",
+        "sha256": "a9488d9edd5d0b96121ba9ed2e0959d655550687c219eb71b049e0da8895e335"
+      },
+      {
+        "path": "docs/HANDOFF.md",
+        "line": 12,
+        "text": "  تحديث2026-10-22: بوابة ربط إعدادات المخاطر GREEN24109 لكل تشغيل، والتدقيقان",
+        "sha256": "a9488d9edd5d0b96121ba9ed2e0959d655550687c219eb71b049e0da8895e335"
+      },
+      {
+        "path": "docs/HANDOFF.md",
+        "line": 13,
+        "text": "  مغلقان مع ثبات968 ملفًا والذاكرة. اعتُمد هذا الجزء المحدد؛ بقية R11 غير مكتملة.",
+        "sha256": "a9488d9edd5d0b96121ba9ed2e0959d655550687c219eb71b049e0da8895e335"
+      },
+      {
+        "path": "docs/HANDOFF.md",
+        "line": 14,
+        "text": "  اعتُمد تعديل حارس المخاطر فعليًا ونجحت211 حالة مركزة بعد المراجعتين؛",
+        "sha256": "a9488d9edd5d0b96121ba9ed2e0959d655550687c219eb71b049e0da8895e335"
+      },
+      {
+        "path": "docs/HANDOFF.md",
+        "line": 15,
+        "text": "  الاعتماد النهائي لهذا الجزء ينتظر البوابة الشاملة. خزنة Linux تتقدم داخل cache:",
+        "sha256": "a9488d9edd5d0b96121ba9ed2e0959d655550687c219eb71b049e0da8895e335"
+      },
+      {
+        "path": "docs/HANDOFF.md",
+        "line": 16,
+        "text": " 82 حالة لتشفير القيم و171 لترميز الفهرس على x64 وARM، وربطهما جارٍ.",
+        "sha256": "a9488d9edd5d0b96121ba9ed2e0959d655550687c219eb71b049e0da8895e335"
+      },
+      {
+        "path": "docs/HANDOFF.md",
+        "line": 17,
+        "text": "  DeepSeek v6 انتهى على الراوتر بفشل فحص الإصدار عند15 ثانية، بلا مخرجات،",
+        "sha256": "a9488d9edd5d0b96121ba9ed2e0959d655550687c219eb71b049e0da8895e335"
+      },
+      {
+        "path": "docs/HANDOFF.md",
+        "line": 18,
+        "text": "  وأُغلقت العملية. عاد SSH واستُعيدت النتيجة وطوبقت هويتها مستقلًا؛ السبب غير مثبت.",
+        "sha256": "a9488d9edd5d0b96121ba9ed2e0959d655550687c219eb71b049e0da8895e335"
+      },
+      {
+        "path": "docs/HANDOFF.md",
+        "line": 19,
+        "text": "  لا تثبيت أو حساب أو استهلاك نموذج مُثبت. خزنة Linux: قارئ الترويسة واشتقاق",
+        "sha256": "a9488d9edd5d0b96121ba9ed2e0959d655550687c219eb71b049e0da8895e335"
+      },
+      {
+        "path": "docs/HANDOFF.md",
+        "line": 20,
+        "text": "  المفاتيح وغلاف التشفير اجتازت فحوصها المركزة داخل cache فقط. صُحح تبديل المفتاح",
+        "sha256": "a9488d9edd5d0b96121ba9ed2e0959d655550687c219eb71b049e0da8895e335"
+      },
+      {
+        "path": "docs/HANDOFF.md",
+        "line": 21,
+        "text": "  داخل callback، ونجحت73 حالة في كل A/B على x64 وARM مع9 ضوابط طفرة سببية.",
+        "sha256": "a9488d9edd5d0b96121ba9ed2e0959d655550687c219eb71b049e0da8895e335"
+      },
+      {
+        "path": "docs/HANDOFF.md",
+        "line": 22,
+        "text": "  التخزين الذري والبريد والنبض الخارجي غير مكتملة.",
+        "sha256": "a9488d9edd5d0b96121ba9ed2e0959d655550687c219eb71b049e0da8895e335"
+      },
+      {
+        "path": "docs/HANDOFF.md",
+        "line": 23,
+        "text": "",
+        "sha256": "a9488d9edd5d0b96121ba9ed2e0959d655550687c219eb71b049e0da8895e335"
+      }
+    ]
+  },
+  "progress": [
+    {
+      "brain": "Claude",
+      "id": "claude_cli",
+      "task": "B5 StageA spec/parser; B6 StageB runtime; B10-B12 rollout",
+      "planned": "First wave explicitly with Gemini",
+      "source": "SPECS contains Claude; provider/claude module is historical docstring-only placeholder (0 defs), not integrated runner proof",
+      "tool": "One of six router executables stat-confirmed in savedHANDOFF; saved15Oct call success is historical",
+      "remaining": "B6/brain isolation+runner/prep, shared B7-B12 lifecycle/portal/budget/canary/gates and current human sign-in/accounthealth; no current health claim"
+    },
+    {
+      "brain": "Gemini/Antigravity",
+      "id": "agy_cli",
+      "task": "B5 StageA spec/parser; B6 StageB runtime; B10-B12 rollout",
+      "planned": "First wave by later userdecision123; old RD-Q-24 disabled-v1 is superseded",
+      "source": "SPECS contains AGY; provider/gemini __init__ still says old DISABLED-v1 and has0defs; historical wording is not effective userdecision",
+      "tool": "One of six executables in savedHANDOFF; old O2 captures are not current signed-in validation",
+      "remaining": "Same production/runtime/portal/gates asClaude, schema/lockdown checks and current accountcanary. Record terms restrictions separately from technical route"
+    },
+    {
+      "brain": "ChatGPT/Codex",
+      "id": "codex_cli",
+      "task": "B13 StageB+ wave2 after shared B6-B12",
+      "planned": "Same build before GO LIVE per readme163; already a named B13 task",
+      "source": "Catalog ID/config exists, but SPECS currently only Claude/AGY; provider/chatgpt module0defs; enableflag availability alone is not adapter completion",
+      "tool": "One of six saved stat-confirmed executables; no fresh accounthealth assertion",
+      "remaining": "B13 spec/classifier/prep/CAPTURED fixtures/lockedlaunch+scope row, portal sign-in and full gates; no new phase or duplicate provider"
+    },
+    {
+      "brain": "Grok",
+      "id": "grok_cli",
+      "task": "B13 StageB+ wave2",
+      "planned": "Named already, later21Oct recheck preserves existing official1.0.52 tool/account rather than duplicateinstall",
+      "source": "Catalog ID+UID/terms rows exist; config _never_true(_ADAPTER_IN_B13) explicitly blocks enable until adapter; no grok runtime prep module",
+      "tool": "One of six saved stat-confirmed executables; saved15Oct call success is historical, not currenthealth",
+      "remaining": "B13 spec/parser/prep/fixtures/lockdown+quota/cancel/resource/gate and user sign-in/current entitled modelcatalog"
+    },
+    {
+      "brain": "GitHub Copilot",
+      "id": "copilot_cli",
+      "task": "B13 StageB+ wave2",
+      "planned": "Named beforeGO LIVE samebuild; alsoSI19 workshop slot",
+      "source": "Catalog+UID/config row exists; _never_true B13; no runtime prep module",
+      "tool": "One of six saved stat-confirmed executables; installation is not enabledbrain or known underlaymodel",
+      "remaining": "B13 EXTRACT parser/prep/capturedclassifier/lockdown+budgets/portal and modelidentity. Existingplan CopilotFree neverFINAL preserved"
+    },
+    {
+      "brain": "Kimi",
+      "id": "kimi_cli",
+      "task": "B14 StageB+ wave3",
+      "planned": "Named B14 plusSI19 workshop slot;21Oct accountOAuth recheck does not introduce it anew",
+      "source": "Catalog+UID/config row exists; _never_true B14; no runtime prep module",
+      "tool": "One of six saved stat-confirmed executables; officialOAuth/client keylessness and use-scope restrictions are separately documented",
+      "remaining": "B14 EXTRACT/prep15deny rules/capturedfixtures/tool-eventlockdown/quotas/cancel/gates and human sign-in/current accountentitlement"
+    },
+    {
+      "brain": "DeepSeek",
+      "id": "dsh_cli",
+      "task": "B15 conditional provider, amended21Oct to FREE-account-only",
+      "planned": "Already named B15; older blanketpaid/opt-in text is conditionally superseded by readme186 and brain1593+",
+      "source": "Catalog+UID/config reserved; older DEEPSEEK_PREPAID/pendingB15 strings remain actual source debt to reconcile at B15, not evidence it is supported/enabled",
+      "tool": "v6 JOB_FAILED at vendor-version15s, installedfalse/installnull; unlike six existing tools, no installation acceptance",
+      "remaining": "Resolve exact official runtime feasibility first; prove eligible freegrant/free-onlybilling and user-device login, no APIkey/paidspend/topup; isolate perUID and finish B15 fixtures/lockdown/cancel/quota/resource/portal checks. No retry or root SSH change authorized by this review"
+    },
+    {
+      "brain": "Local/Ollama",
+      "id": "ollama",
+      "task": "B14 StageB+ wave3 plus O3/BR6 resource proof",
+      "planned": "Master lists optional local models; named B14 samebuild by laterdecision",
+      "source": "Catalog row exists; provider/local module0defs, server/provider integration not shown by a binary alone",
+      "tool": "SavedHANDOFF lists ollama0.40.3 optdirectory separately; six cloudexecutables are not an Ollama throughput/memory approval",
+      "remaining": "O3 actualtokens/sec and BR6 memory proof; B14 localHTTP/supervisor/role/weight/budget/gates. No feasibility/quality claim from oldslow340s trial"
+    }
+  ],
+  "provider_package_inventory": [
+    {
+      "provider_folder": "chatgpt",
+      "python_files": [
+        "src/trader_harness/providers/chatgpt/__init__.py"
+      ],
+      "definition_count": 0,
+      "method": "stdlib AST read only; no project import"
+    },
+    {
+      "provider_folder": "claude",
+      "python_files": [
+        "src/trader_harness/providers/claude/__init__.py"
+      ],
+      "definition_count": 0,
+      "method": "stdlib AST read only; no project import"
+    },
+    {
+      "provider_folder": "gemini",
+      "python_files": [
+        "src/trader_harness/providers/gemini/__init__.py"
+      ],
+      "definition_count": 0,
+      "method": "stdlib AST read only; no project import"
+    },
+    {
+      "provider_folder": "local",
+      "python_files": [
+        "src/trader_harness/providers/local/__init__.py"
+      ],
+      "definition_count": 0,
+      "method": "stdlib AST read only; no project import"
+    }
+  ],
+  "deepseek_saved_terminal": {
+    "path": ".cache/ai-tools/provider-subscription-audit-20261021/router-v6-terminal-peer-review-worker-01a16039.json",
+    "sha256": "93423ef9cc8ff434d38f25384c926f81d170dff219e2343b6b721f8a2aafdbbc",
+    "terminal": {
+      "bytes": 7635,
+      "error": "TimeoutExpired",
+      "install": null,
+      "installed": false,
+      "phase": "vendor-version",
+      "sha256": "01858dfdc0704f5dc837c1373ecc54bfc5902cd746b37515d83ffa08ae674531",
+      "status": "JOB_FAILED"
+    },
+    "observations": {
+      "child": "15.005s drain TimeoutExpired;0stdout/0stderr;reaped true;SIGKILL returncode-9;cleanup_error null",
+      "children_rusage_delta_seconds": {
+        "system": 0.035636,
+        "user": 0.0
+      },
+      "clock_ticks_per_second": 100,
+      "first_observed_threads": 1,
+      "later_directory_and_threads_partial": true,
+      "later_observed_threads": 4,
+      "later_reported_threads": 6,
+      "later_task_entries_examined": 5,
+      "leader_states": [
+        "R",
+        "D",
+        "D",
+        "D",
+        "D"
+      ],
+      "leader_system_ticks": [
+        0,
+        2,
+        2,
+        2,
+        2
+      ],
+      "leader_user_ticks": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "samples": 5,
+      "slots": [
+        0,
+        1,
+        3,
+        7,
+        12
+      ],
+      "syscall": "RUNNING then -1 for leader; numeric values left uninterpreted",
+      "wchan": "ZERO then OTHER, raw unknown channels intentionally absent",
+      "wheel_acquisition_phase_difference_seconds": 0.381,
+      "wheel_extract_to_version_phase_difference_seconds": 442.389
+    },
+    "interpretation": "Saved v6 failed at vendor-version15.005s with zerooutput, reapedtrue; no installedruntime/account/model acceptance. Cause unknown. Reading this receipt does not relaunch/retry any process."
+  },
+  "formal_amendment_needed": false,
+  "smallest_documentation_action_after_freeze": "Root may insert the progress table into existing HANDOFF and a short crossreference near its currentprovider summary. No new phase/provider lane/project/memory, no new productdecision or readmeanswer merely because user asked why. Optionally add a supersessionpointer near oldB15 paid/opt-in paragraph to its already-existing21OctFREE-only addendum; do not create another provider or alter gates. Current source staleGemini docstring/DeepSeekPREPAID notes are future claimed adapter/source cleanup debt, not proof of planabsence.",
+  "handoff_draft_markdown": "### تقدم دمج العقول — توضيح للخطة الحالية (مسودة؛ لا تغيير للمواصفة)\n\nM§84 الأصلي يسمي مراحل ChatGPT/Claude/Gemini؛ قرارات15و16أكتوبر والخطة المفصلة تشمل بقية العقول داخل البناء نفسه قبل GO LIVE. ظهورأداة تنفيذية أو معرّفProvider لايعني اكتمالadapter أوصحةالحساب الآن.\n\n| العقل | المهمة الموجودة | ما ثبت الآن | المتبقي |\n|---|---|---|---|\n| Claude وGemini/agy | B5/B6 ثمB10-B12 | specs/parsers L0 موجودة؛ أداتان ضمن الست المثبتةحفظًا، لاhealthحالي | runtime/isolation/portal/canary/gates |\n| ChatGPT/Codex | B13 | معرّف وأداة ضمن الست؛ SPECS الحالية لاتضمّه | spec/parser/prep/fixtures/lockdown/account/gate |\n| Grok | B13 | معرّف وأداة؛ enableمقفولحتىadapter | إتمامB13 ثمفحوصالحسابوالنموذج |\n| Copilot | B13 | معرّف وأداة؛ enableمقفولحتىadapter | EXTRACT/lockdown/budgets/modelidentity/portal/gate |\n| Kimi | B14 | معرّف وأداة؛ OAuthموثق، enableمقفولحتىadapter | deny rules/EXTRACT/lockdown/account/gate |\n| DeepSeek | B15 مع تعديلFREE-only21أكتوبر | v6فشلVERSION15s؛ installedfalse، لاحسابأونموذجمثبت | feasibility ثمfreegrant/free-onlylogin/isolatedadapter/gate |\n| Local/Ollama | B14 وO3/BR6 | موجودبالخطة؛ binaryلايثبتالقدرة | throughput/memory/localHTTP/supervisor/gates |\n\nلااستبعادمنالخطة، ولاادعاءأنالتثبيتأنجزدمجالمزوّد. أحدثالمراجع: brainPLAN B5:810/B6:855/B13:1233/B14:1252/B15:1268/addendum:1580؛ readmeanswers123/125/130/163/186/187. لاقرارمنتججديدمنسؤالالمستخدم، فلاصفجديدفيreadmeلهذاالتوضيح.\n",
+  "no_action": "Only JSONreport/builder in existing projectcache. No externalresearch, account/token/model/CLI/router/network action; no source/docs/memory/git/sync/contracts/grants/MANIFEST edits; no oldtest reruns. Saved statuses are dated observations, not live accounthealth assertions. Composition1452 packet unchanged and pending rootreview.",
+  "evidence_pins": {
+    "docs/spec/master-prompt.md": {
+      "sha256": "6b4109f8ebd9d0e4cf66d5af4a0144da4968d1328bb91760cb26c0e36e94e5b1",
+      "bytes": 30020
+    },
+    "docs/spec/RULES-PRECEDENCE.md": {
+      "sha256": "9b150a55ed052bd388c58d0c32a962cb9f0c6acb138463a1ae0d02ca742cee23",
+      "bytes": 11425
+    },
+    "docs/spec/readme-answers.md": {
+      "sha256": "eb5ef1e2a5712089279ca60594bdbdcbe2776061cbd45b99d951722dbef88917",
+      "bytes": 153728
+    },
+    "docs/HANDOFF.md": {
+      "sha256": "a9488d9edd5d0b96121ba9ed2e0959d655550687c219eb71b049e0da8895e335",
+      "bytes": 405031
+    },
+    ".cache/brain-design/PLAN.md": {
+      "sha256": "2443198632f676715952b98a1b3f7f0f76818793b78d3a5a12a4e2f9f7e8a557",
+      "bytes": 146865
+    },
+    ".cache/si-design/PLAN.md": {
+      "sha256": "dac4bb442b5ac9d98c37393ccf5857a6c7c8825a6f8dd0c1fcbf7b2405c88c2d",
+      "bytes": 543290
+    },
+    "src/trader_domain/brain_catalog.py": {
+      "sha256": "273b91b394ffa7c51a1e20dba53894f9287736d727092e170ff2058a8522c33b",
+      "bytes": 18728
+    },
+    "src/trader_domain/brain_specs.py": {
+      "sha256": "c2615c7d5364b188e5dfb699b110b042070eeff5401dbce73557e911d749802d",
+      "bytes": 24098
+    },
+    "src/trader/config/keys.py": {
+      "sha256": "5f01a4b467798ba4a997120c76cb1d65e606b4002a62442e3983ffcf5c7f630d",
+      "bytes": 84493
+    },
+    "src/trader_harness/providers/__init__.py": {
+      "sha256": "df1c74b91d4257006502629f3749be667358e364f875cb9f1e95755db72008ad",
+      "bytes": 215
+    },
+    "src/trader_harness/providers/claude/__init__.py": {
+      "sha256": "896ed903a264bad8196d43e7a802029b11ec289da17c3435563b654005c8ccf5",
+      "bytes": 156
+    },
+    "src/trader_harness/providers/gemini/__init__.py": {
+      "sha256": "84999456b0578a0922ea6d546f6b398055cb292f42ef88d1667da4fd7df737a8",
+      "bytes": 227
+    },
+    "src/trader_harness/providers/chatgpt/__init__.py": {
+      "sha256": "390973b4647bd476549c197178e9a31c6374f6989209313a294dc4a24dc3b2b8",
+      "bytes": 165
+    },
+    "src/trader_harness/providers/local/__init__.py": {
+      "sha256": "0bc97e3249c123a1e3595495cbce5956db69788b97f4e5d3b7eadf91db2c98ed",
+      "bytes": 177
+    }
+  }
+}

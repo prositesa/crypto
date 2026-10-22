@@ -1,0 +1,989 @@
+[
+ {
+  "group": "R11-CORE",
+  "items": [
+   {
+    "id": "R11-F1",
+    "requirement": "Files src/trader/risk/: __init__, engine.py (RiskEngine), portfolio.py (Portfolio), reservations.py, inputs.py, virtual_account.py, memory_store.py",
+    "plan_ref": "PLAN.md:1113-1114",
+    "status": "PARTIAL",
+    "evidence": "engine.py:158 class RiskEngine; reservations.py:48 (factory only); inputs.py:19 NativeStageA; virtual_account.py:159; memory_store.py:1139; __init__.py:1-6",
+    "missing_pieces": "src/trader/risk/portfolio.py does not exist (no class Portfolio anywhere in src). inputs.py holds only retained Stage A, not an input collector."
+   },
+   {
+    "id": "R11-F2",
+    "requirement": "PHASE_4_GRANTS exactly two SCOPE-LATER rows (engine.py RiskEngine, portfolio.py Portfolio) with 'ARCHITECTURE AR-P-04' + pin test",
+    "plan_ref": "PLAN.md:1115-1117,1152",
+    "status": "PARTIAL",
+    "evidence": "tests/architecture/rules/scope.py:543-551 has ONE row (RiskEngine, 'ARCHITECTURE AR-P-04'); comment scope.py:542 'Portfolio has no row until it exists'; pin tests test_tripwires.py:63-65 (PHASE_4_LATER_ROWS one row), :279-297",
+    "missing_pieces": "Portfolio row in PHASE_4_GRANTS and PHASE_4_LATER_ROWS (blocked on portfolio.py existing; stale-grant test would fail otherwise)."
+   },
+   {
+    "id": "R11-F3",
+    "requirement": "tests/unit/risk/test_engine_app.py",
+    "plan_ref": "PLAN.md:1118",
+    "status": "PARTIAL",
+    "evidence": "exists, 710 lines; docstring :1-5 says it proves the preview component, 'not ... a complete RiskGate'; tests at :176-653 cover dry_run only",
+    "missing_pieces": "No evaluate/recheck/lock/audit tests in it (see test items)."
+   },
+   {
+    "id": "R11-K8",
+    "requirement": "test_risk_keys.py K8: every Phase 4 key is read outside trader.config",
+    "plan_ref": "PLAN.md:1119",
+    "status": "MISSING",
+    "evidence": "tests/unit/config/test_risk_keys.py:1 'K8 lands in R11'; test list has K1-K7,K9,K11,K12, no K8",
+    "missing_pieces": "A K8 test function in tests/unit/config/test_risk_keys.py, plus engine wiring that actually reads the keys (engine.py reads no setting)."
+   },
+   {
+    "id": "R11-E1",
+    "requirement": "evaluate: one asyncio.Lock per book for risk-increasing intents (RK-12)",
+    "plan_ref": "PLAN.md:1123",
+    "status": "MISSING",
+    "evidence": "Lock exists unused by the engine: memory_store.py:13,1194 (_admissions), 1253-1257 admission(); engine.py:159 'executable evaluate/recheck are not delivered'",
+    "missing_pieces": "RiskEngine.evaluate taking repository.admission(book) for RISK_INCREASING intents."
+   },
+   {
+    "id": "R11-E2",
+    "requirement": "evaluate gathers inputs for the candidate AND every book symbol",
+    "plan_ref": "PLAN.md:1124",
+    "status": "MISSING",
+    "evidence": "Only an injected Protocol PreviewSource engine.py:49-58; no src implementation (only test fakes in test_engine_app.py); admin/ctl/market_source.py:1807 collects Stage A for one intent only",
+    "missing_pieces": "Production collector building RiskInputs for candidate + every book symbol (all venues) with ages."
+   },
+   {
+    "id": "R11-E3",
+    "requirement": "evaluate calls the L0 evaluate",
+    "plan_ref": "PLAN.md:1125",
+    "status": "PARTIAL",
+    "evidence": "L0 evaluate called only in preview path engine.py:213, 252-260 (prior=None, dry_run forced :243)",
+    "missing_pieces": "async RiskEngine.evaluate (RiskGate.evaluate, risk_ports.py:375) not present."
+   },
+   {
+    "id": "R11-E4",
+    "requirement": "RiskCheckRecord written BEFORE returning",
+    "plan_ref": "PLAN.md:1126",
+    "status": "MISSING",
+    "evidence": "Store-side support only: memory_store.py:566-621 _audit requires batch to end in RiskCheckRecord (:577-578) and rebuilds it (:601-618); atomic publish commit :1316-1376",
+    "missing_pieces": "Engine evaluate that builds the record and commits before return."
+   },
+   {
+    "id": "R11-E5",
+    "requirement": "Audit failure (INV-20): increasing -> REJECTED SYS.AUDIT_WRITE_FAILED, no reservation; reducing still returned, failure raised and counted",
+    "plan_ref": "PLAN.md:1127",
+    "status": "MISSING",
+    "evidence": "Code exists only: risk_codes.py:143 AUDIT_WRITE_FAILED; risk_ports.py:77-79 AuditWriteError; memory_store.py:578,620 raises it. grep of src finds no conversion or counter",
+    "missing_pieces": "Conversion to REJECTED SYS.AUDIT_WRITE_FAILED, reducing pass-through + raise, audit-failure counter."
+   },
+   {
+    "id": "R11-E6",
+    "requirement": "evaluate reserves on approval",
+    "plan_ref": "PLAN.md:1128",
+    "status": "PARTIAL",
+    "evidence": "memory_store.py:660-711 _reserve_for calls L0 reserve (:705) inside commit; reservations.py:48-115 reservation_spec_from_context",
+    "missing_pieces": "No engine caller; evaluate missing."
+   },
+   {
+    "id": "R11-E7",
+    "requirement": "async dry_run: same fields, no reservation, no id consumed, no state change",
+    "plan_ref": "PLAN.md:1129",
+    "status": "DONE",
+    "evidence": "engine.py:165-167, 173-267; _public strips reservation, dry_run=True :78-87; policy dry_run :243; tests test_engine_app.py:176-211 (commit/admission/probe forbidden, _unchanged witness), :489-545",
+    "missing_pieces": "Equality is checked against L0 evaluate, not RiskEngine.evaluate (absent)."
+   },
+   {
+    "id": "R11-E8",
+    "requirement": "async recheck (RK-13): re-evaluate when valid_until passed, limit hash, kill state or position changed",
+    "plan_ref": "PLAN.md:1130",
+    "status": "MISSING",
+    "evidence": "engine.py:159 'recheck are not delivered'; memory_store.py:4-5 'does not implement recheck replacement'; protocol only risk_ports.py:383",
+    "missing_pieces": "RiskEngine.recheck and withdraw/replace of the prior reservation."
+   },
+   {
+    "id": "R11-E9",
+    "requirement": "async feasibility (RK-64): dry run at minimum size",
+    "plan_ref": "PLAN.md:1131",
+    "status": "DONE",
+    "evidence": "engine.py:169-171, 187-191, 247-249 (evaluate_minimum); tests test_engine_feasibility.py:438-608 (no write path, UNRESTORED, H1 conflicts, cancellation)",
+    "missing_pieces": ""
+   },
+   {
+    "id": "R11-L1",
+    "requirement": "ReservationLedger: reserve, mark_dispatched, apply_fill",
+    "plan_ref": "PLAN.md:1134",
+    "status": "PARTIAL",
+    "evidence": "L0 pure: trader_domain/risk_reservations.py:565 reserve, :673 mark_dispatched, :690 apply_fill; app applies only reserve (memory_store.py:705); grep: no src caller of mark_dispatched/apply_fill",
+    "missing_pieces": "Application lifecycle on the stored ledger (e.g. MemoryRiskRepository.apply_lifecycle) in trader.risk."
+   },
+   {
+    "id": "R11-L2",
+    "requirement": "release on a terminal unfilled order",
+    "plan_ref": "PLAN.md:1135",
+    "status": "PARTIAL",
+    "evidence": "L0 confirm_terminal risk_reservations.py:697; test test_reservations.py:204",
+    "missing_pieces": "Not applied to the stored ledger in trader.risk."
+   },
+   {
+    "id": "R11-L3",
+    "requirement": "UNKNOWN outcome keeps the whole reservation",
+    "plan_ref": "PLAN.md:1136",
+    "status": "PARTIAL",
+    "evidence": "L0 mark_unknown risk_reservations.py:683, phase :194-195; test test_reservations.py:136",
+    "missing_pieces": "No app-level path."
+   },
+   {
+    "id": "R11-L4",
+    "requirement": "undispatched reservation expires at valid_until",
+    "plan_ref": "PLAN.md:1137",
+    "status": "PARTIAL",
+    "evidence": "L0 expire risk_reservations.py:704-711; test test_reservations.py:126; engine counts expired holds without mutation test_engine_app.py:380",
+    "missing_pieces": "No app expiry (e.g. expire_due) on the stored ledger."
+   },
+   {
+    "id": "R11-P1",
+    "requirement": "Portfolio builds the book and exposes metrics()",
+    "plan_ref": "PLAN.md:1139",
+    "status": "MISSING",
+    "evidence": "No src/trader/risk/portfolio.py; L0 book_metrics exists at trader_domain/risk_book.py:1116",
+    "missing_pieces": "class Portfolio with metrics() in src/trader/risk/portfolio.py and its tests."
+   },
+   {
+    "id": "R11-V1",
+    "requirement": "VirtualAccount: EPHEMERAL AccountReader with paper.starting_equity_usd and optional static book",
+    "plan_ref": "PLAN.md:1141",
+    "status": "PARTIAL",
+    "evidence": "virtual_account.py:159-198 (account(book, venue) matches AccountReader risk_ports.py:122-129); durable=False genesis trader_domain/virtual_account.py:209; key read via ctl admin/ctl/virtual_account.py:311-336; tests test_virtual_account.py:30-207",
+    "missing_pieces": "Optional static book (genesis always positions=() trader_domain/virtual_account.py:172,190); account() returns genesis-time account only (Binance only, :195)."
+   },
+   {
+    "id": "R11-S1",
+    "requirement": "Memory sinks labelled 'Phase 4 memory sink; durable store is Phase 5' and report UNRESTORED for durable accounts",
+    "plan_ref": "PLAN.md:1143",
+    "status": "DONE",
+    "evidence": "memory_store.py:1 'durable recovery belongs to Phase 5', :1140 'Phase 4 memory sink'; _state rejects durable non-UNRESTORED :341-345; is_durable False :1249-1251",
+    "missing_pieces": "Label is paraphrased, not the exact plan wording."
+   },
+   {
+    "id": "R11-T1",
+    "requirement": "Test RK-T06: 20 concurrent intents never jointly breach",
+    "plan_ref": "PLAN.md:1146",
+    "status": "MISSING",
+    "evidence": "No RK-T06 / 20-way asyncio test in tests/unit/risk (grep); only 2-thread commit race test_memory_store.py:747-770",
+    "missing_pieces": "20-concurrent evaluate test."
+   },
+   {
+    "id": "R11-T2",
+    "requirement": "Test: dry_run equals evaluate and leaves no trace",
+    "plan_ref": "PLAN.md:1147",
+    "status": "PARTIAL",
+    "evidence": "test_engine_app.py:176-211 compares dry_run verdict to L0 evaluate and checks no writes",
+    "missing_pieces": "Comparison with RiskEngine.evaluate (absent)."
+   },
+   {
+    "id": "R11-T3",
+    "requirement": "Tests: duplicate id; stale intent; recheck triggers",
+    "plan_ref": "PLAN.md:1148",
+    "status": "PARTIAL",
+    "evidence": "Store duplicate/conflict test_memory_store.py:410-442, 725; store Stale :747-785; L0 STALE_INTENT test_engine_boundaries.py:84",
+    "missing_pieces": "Engine-level duplicate/stale tests; recheck-trigger tests (no recheck)."
+   },
+   {
+    "id": "R11-T4",
+    "requirement": "Tests: audit order (spy) and both audit-failure rules",
+    "plan_ref": "PLAN.md:1149",
+    "status": "MISSING",
+    "evidence": "Failing sink fake exists unused for this: tests/unit/risk/fakes.py:192-212",
+    "missing_pieces": "Spy test of record-before-return and INV-20 increasing/reducing tests."
+   },
+   {
+    "id": "R11-T5",
+    "requirement": "Tests: reservation life cycle and expiry",
+    "plan_ref": "PLAN.md:1150",
+    "status": "PARTIAL",
+    "evidence": "L0 only: test_reservations.py:126-300",
+    "missing_pieces": "App-level lifecycle tests on the stored ledger."
+   },
+   {
+    "id": "R11-T6",
+    "requirement": "Test: UNRESTORED on a durable fake",
+    "plan_ref": "PLAN.md:1151",
+    "status": "DONE",
+    "evidence": "test_memory_store.py:806-826 (durable=True UNRESTORED kept, RESTORED refused); test_engine_feasibility.py:477-486 (STATE_NOT_RESTORED)",
+    "missing_pieces": "Not exercised through evaluate (absent)."
+   },
+   {
+    "id": "R11-T7",
+    "requirement": "Test: the grant pin",
+    "plan_ref": "PLAN.md:1152",
+    "status": "PARTIAL",
+    "evidence": "test_tripwires.py:279-297 with PHASE_4_LATER_ROWS :63-65 (one row)",
+    "missing_pieces": "Portfolio row."
+   },
+   {
+    "id": "R11-M1",
+    "requirement": "Mutation M07 reservations not counted",
+    "plan_ref": "PLAN.md:1155",
+    "status": "PARTIAL",
+    "evidence": "Guard tests test_engine_app.py:380-412, test_memory_store.py:543; L0 R7-M07 run in .cache/p4-impl/R7/mutations.json:25-33",
+    "missing_pieces": "No .cache/p4-impl/R11/mutations.json; no R11 mutation run. tests/unit/risk/test_engine_mutation_guards.py covers R10 guard budgets (:1-8), not R11."
+   },
+   {
+    "id": "R11-M2",
+    "requirement": "Mutation: lock removed",
+    "plan_ref": "PLAN.md:1156",
+    "status": "MISSING",
+    "evidence": "No engine lock use; no test that would kill it",
+    "missing_pieces": "Evaluate with lock + RK-T06 + mutation entry."
+   },
+   {
+    "id": "R11-M3",
+    "requirement": "Mutation: audit written after return",
+    "plan_ref": "PLAN.md:1157",
+    "status": "MISSING",
+    "evidence": "No evaluate; no spy test",
+    "missing_pieces": "Evaluate + audit-order spy + mutation entry."
+   },
+   {
+    "id": "R11-M4",
+    "requirement": "Mutation: dry_run reserves",
+    "plan_ref": "PLAN.md:1158",
+    "status": "PARTIAL",
+    "evidence": "Guard tests test_engine_app.py:176-211, test_memory_store.py:284, test_engine_rules.py:182; store refuses dry runs memory_store.py:664-665",
+    "missing_pieces": "No R11 mutation run/evidence."
+   },
+   {
+    "id": "R11-M5",
+    "requirement": "Mutation: recheck ignores a limit change",
+    "plan_ref": "PLAN.md:1159",
+    "status": "MISSING",
+    "evidence": "No recheck",
+    "missing_pieces": "recheck + trigger tests + mutation entry."
+   },
+   {
+    "id": "R11-M6",
+    "requirement": "Mutation: UNRESTORED treated as fresh",
+    "plan_ref": "PLAN.md:1160",
+    "status": "PARTIAL",
+    "evidence": "Guard tests test_engine_feasibility.py:477-486, test_memory_store.py:806-826",
+    "missing_pieces": "No R11 mutation run/evidence."
+   }
+  ],
+  "notes": "Checkout C:/Users/NSDAA/CRYPTO is on main at e52cc89e. Core gap: RiskEngine (engine.py:158-267) is a read-only preview facade with dry_run and feasibility only. evaluate, recheck, Portfolio, K8, the app-level reservation lifecycle, the production input collector, the INV-20 handling and all six R11 mutations (there is no .cache/p4-impl/R11/mutations.json) are still missing. Nothing in this group is blocked by the router or a live account. The scope question D1 (moving the extra items Codex filed under R11 back to their own phases) is open for the user in .cache/p4-impl/R11/claude-completion-20261022/STATUS.md; its stated default is to accept. The ordered sub-tasks C1-C9 in .cache/p4-impl/R11/claude-completion-20261022/PLAN.md match this audit. Per HEAD commit e52cc89e the canonical gate run-0003 had been started; this audit did not check its result."
+ },
+ {
+  "group": "R11-AMENDMENTS",
+  "items": [
+   {
+    "id": "R11A-01",
+    "requirement": "AMD3 + AMD8 M2: before decide(), core makes sure the referenced brain decision exists (now: registered and attested in the safe box); decide() gets GuardFacts.registered_authorities and checks the fields",
+    "plan_ref": "PLAN.md:1560, 1691",
+    "status": "PARTIAL",
+    "evidence": "The decide() field checks exist at src/trader_domain/risk_evaluate.py:2063-2102. verify re-checks them at risk_verify.py:1828-1839. PAPER takes its registry from PaperAccount.registered_authorities through risk_ceilings.py:1124.",
+    "missing_pieces": "No application-layer code fills or checks authorities: nothing under src/trader mentions authority_ref, and the virtual genesis always sets registered_authorities={} (src/trader_domain/virtual_account.py:204). As a result every PAPER AI entry is rejected with NO_BRAIN_AUTHORITY. No brain-journal lookup or registration function exists in src/trader/risk.",
+    "blocker": "The LIVE side needs the sbox registered_authorities, and no safe-box server exists yet."
+   },
+   {
+    "id": "R11A-02",
+    "requirement": "AMD3 test: a property that no AI-book entry without a valid authority is ever APPROVED",
+    "plan_ref": "PLAN.md:1560",
+    "status": "MISSING",
+    "evidence": "The @given tests are tests/unit/risk/test_engine_gate_properties.py:36,74 and test_engine_limit_properties.py:21,79,96,125. None of them generates authority. The base entry_case is a MANUAL intent (tests/unit/risk/engine_support.py:55-61).",
+    "missing_pieces": "A hypothesis property over AI-origin entries with a missing, malformed, unregistered, expired or out-of-scope authority, asserting REJECTED with RISK.NO_BRAIN_AUTHORITY. It must live in one of the three property files."
+   },
+   {
+    "id": "R11A-03",
+    "requirement": "AMD3 inverse property: every risk-reducing intent stays APPROVED with no authority at all (extended by AMD8: also with the guard unavailable)",
+    "plan_ref": "PLAN.md:1560, 1769",
+    "status": "PARTIAL",
+    "evidence": "tests/unit/risk/test_engine_gate_properties.py:74-187 covers authority None, guard None and guard_leverage None (172-177), with every trip and NTC present.",
+    "missing_pieces": "The generated intents are origin=\"MANUAL\" only (line 91). AI-origin reductions with no authority are never generated."
+   },
+   {
+    "id": "R11A-04",
+    "requirement": "AMD3 goldens at the authority valid_until boundary",
+    "plan_ref": "PLAN.md:1560, 1767",
+    "status": "DONE",
+    "evidence": "tests/unit/risk/test_engine_mutation_guards.py:213-252 checks delta +1, 0 and -1 around valid_until minus authority_margin, expecting NO_BRAIN_AUTHORITY. The verifier side is tested at tests/unit/risk/test_verify_independence.py:806.",
+    "missing_pieces": "None at decide() level."
+   },
+   {
+    "id": "R11A-05",
+    "requirement": "AMD3 mutations 'skip the authority gate' and 'accept an expired authority' must be killed",
+    "plan_ref": "PLAN.md:1560",
+    "status": "PARTIAL",
+    "evidence": "The boundary golden (test_engine_mutation_guards.py:213-252) kills the expired-authority mutation. The provenance refusals are at test_r9_contracts.py:113-125, but they test approval provenance, not decide().",
+    "missing_pieces": "There is no decide() test where an AI entry with authority_ref missing or absent from registered_authorities is REJECTED, so the 'skip the gate' mutant is not clearly killed. No mutation-run record exists (H4)."
+   },
+   {
+    "id": "R11A-06",
+    "requirement": "AMD4 GO LIVE actor matrix: the application drives automatic SYSTEM resumes (cool-offs, brains' delay, audit, notice, m_resume); HUMAN-only trips are cleared only by HUMAN_SAFEBOX",
+    "plan_ref": "PLAN.md:1565-1572, 1693, 1716",
+    "status": "MISSING",
+    "evidence": "The L0 R8 logic exists: ResumeActor at src/trader_domain/risk_state.py:83-86, _check_resume and resume at 995-1060, tests at tests/unit/risk/test_kill_switch.py:69-178.",
+    "missing_pieces": "Nothing in src/trader/risk calls resume(), assembles ResumeFacts (brain_delay, reconciled, clock_usable) or sends the notice. No application-layer scheduler or audit exists for automatic resumes.",
+    "blocker": "HUMAN_SAFEBOX records come from GuardFacts.human_resumes, which needs the sbox."
+   },
+   {
+    "id": "R11A-07",
+    "requirement": "AMD5: every R11 function takes a RiskScope and its inputs explicitly; no module-level singleton state",
+    "plan_ref": "PLAN.md:1582",
+    "status": "DONE",
+    "evidence": "The repository and source are injected at src/trader/risk/engine.py:161-163. The state is chosen by RiskScope.of_venue at engine.py:227-237. Tested in tests/unit/risk/test_engine_app.py:214-238.",
+    "missing_pieces": "Only the preview path exists. The AGGREGATE scope belongs to MV14, after R11."
+   },
+   {
+    "id": "R11A-08",
+    "requirement": "AMD5: AccountReader and market sources come per venue through the VenueRegistry ports",
+    "plan_ref": "PLAN.md:1602",
+    "status": "MISSING",
+    "evidence": "The AccountReader protocol exists at src/trader_domain/risk_ports.py:121-130. OwnedMarketController exists at src/trader/risk/market_source.py:302.",
+    "missing_pieces": "No VenueRegistry anywhere in src (grep finds nothing). RiskEngine reads one PreviewSource (engine.py:49-58), and no AccountReader implementation is wired per venue."
+   },
+   {
+    "id": "R11A-09",
+    "requirement": "AMD5: RiskGate assembles RiskInputs from every connected venue",
+    "plan_ref": "PLAN.md:1602",
+    "status": "MISSING",
+    "evidence": "RiskEngine has only dry_run and feasibility (src/trader/risk/engine.py:158-171; its docstring says 'executable evaluate/recheck are not delivered'). RiskInputs arrive ready-made from PreviewSource.collect (engine.py:199).",
+    "missing_pieces": "There is no RiskGate.evaluate or recheck and no multi-venue collector. The virtual account is BINANCE-only (src/trader_domain/virtual_account.py:180)."
+   },
+   {
+    "id": "R11A-10",
+    "requirement": "AMD5: stale venues follow rule MV-0 when R11 assembles inputs",
+    "plan_ref": "PLAN.md:1602",
+    "status": "PARTIAL",
+    "evidence": "MV-0 exists in L0 book_metrics: src/trader_domain/risk_book.py:71-75 and 495.",
+    "missing_pieces": "No application-layer code detects or marks a stale venue, because no multi-venue assembly exists."
+   },
+   {
+    "id": "R11A-11",
+    "requirement": "AMD6/7: decide() uses min(working, guard step, ceiling), with the test 'no approved intent ever exceeds a ceiling whatever the working values'",
+    "plan_ref": "PLAN.md:1611, 1613, 1699",
+    "status": "PARTIAL",
+    "evidence": "The min() is applied in src/trader_domain/risk_evaluate.py:1526-1529, 2162-2187 and 2685-2697. The working limits come from the scoped RiskState (engine.py:228-237). The P1 property tests/unit/risk/test_engine_limit_properties.py:21-76 asserts min(limit, guard step).",
+    "missing_pieces": "The P1 property never varies state.working. There is no property that holds for arbitrary working values, including working values above the ceiling."
+   },
+   {
+    "id": "R11A-12",
+    "requirement": "AMD6: a working value above its ceiling is refused at load (CLASS_VIOLATION), with a property test",
+    "plan_ref": "PLAN.md:1611",
+    "status": "MISSING",
+    "evidence": "WorkingLimits at src/trader_domain/risk_state.py:267-275 holds plain Shares and is never compared with a CeilingView.",
+    "missing_pieces": "Missing: a load-time check of working values against the ceilings (in the limit-set or state loader), the CLASS_VIOLATION refusal, and its test."
+   },
+   {
+    "id": "R11A-13",
+    "requirement": "AMD6: the working layer can be written only through the learning path (tripwire)",
+    "plan_ref": "PLAN.md:1611, 1613",
+    "status": "MISSING",
+    "evidence": "tests/architecture/rules/*.py has no rule naming WorkingLimits; 'working' matches only working orders (scope.py:384-442).",
+    "missing_pieces": "An architecture tripwire limiting writers of RiskState.working or WorkingLimits to the learning governance path (which does not exist yet).",
+    "blocker": "The learning governance writer belongs to a later phase."
+   },
+   {
+    "id": "R11A-14",
+    "requirement": "AMD6 room for trades: R11 supplies the volatility-stop inputs (recent swing, ATR) and the policy decide() sizes from",
+    "plan_ref": "PLAN.md:1612",
+    "status": "PARTIAL",
+    "evidence": "decide() runs stop_sanity with policy.swing_price and stats ATR (src/trader_domain/risk_evaluate.py:1948-1958). The ATR is derived at risk_evaluate.py:507-534.",
+    "missing_pieces": "No src/trader code sets swing_price or open_move, and no production EvaluationPolicy is built: the only construction is the replay restore at risk_replay.py:236. Break-even, trailing and the INVALIDATED-only close belong to P5 and the brains, not R11."
+   },
+   {
+    "id": "R11A-15",
+    "requirement": "AMD8 R11: RiskEngine takes CeilingSource and a GuardFactsSource chosen by book (sbox_client for LIVE, paper_guard_facts otherwise), including guard.leverage_bound",
+    "plan_ref": "PLAN.md:1651-1652, 1774",
+    "status": "PARTIAL",
+    "evidence": "The protocols and GuardUnavailable are at src/trader_domain/risk_ports.py:82-118. PaperGuardOwner implements ceilings()/facts() for PAPER and SIMULATION (src/trader/risk/paper_guard.py:1654-1797). L0 checks the book/source binding through GuardOrigin (risk_inputs.py:268-292, risk_evaluate.py:1295-1308).",
+    "missing_pieces": "RiskEngine.__init__ takes only (repository, PreviewSource) (engine.py:161) and no code chooses a source by book. src/trader/adapters/base/sbox_client.py is absent. BACKTEST is excluded (paper_guard.py:1667). No GuardLeverageBound producer exists in src/trader, so an entry without one ends in CALC_FAILURE (risk_evaluate.py:2020-2030).",
+    "blocker": "For LIVE, the sbox server (ceilings.get, guard.facts, guard.leverage_bound over sbox.sock) does not exist: src/trader_safebox holds only wire/codes."
+   },
+   {
+    "id": "R11A-16",
+    "requirement": "AMD8: PaperGuardFacts usage on PAPER, SIMULATION, BACKTEST and the twins (GR-1 from the virtual account; ceilings and steps from the mirror or the offline copy; canary copied from the last sbox facts)",
+    "plan_ref": "PLAN.md:1653, 1766",
+    "status": "PARTIAL",
+    "evidence": "The pure function is src/trader_domain/risk_ceilings.py:1055, called through paper_guard_snapshot at 1030-1052. Tests are at tests/unit/risk/test_ceilings.py:424-662 (M106 at 471, non-live at 567, authorities at 598). PaperGuardOwner._prepare uses it at paper_guard.py:2052-2059.",
+    "missing_pieces": "The facts are computed once, from the genesis paper_account (paper_guard.py:2053), and are not refreshed as positions and pending entries change. The canary is always None/UNAVAILABLE (paper_guard.py:463-464) instead of being copied from the last sbox facts. Only BINANCE is covered (paper_guard.py:341, 437), and there is no BACKTEST owner."
+   },
+   {
+    "id": "R11A-17",
+    "requirement": "AMD8 M1 + R11: on LIVE, load the ceilings from CeilingSource and check the sha256; the offline copy serves BACKTEST, SIMULATION, dry runs and PAPER; the limit set = ceilings + class-H numbers + core working limits + guard steps",
+    "plan_ref": "PLAN.md:1686-1690, 1775",
+    "status": "PARTIAL",
+    "evidence": "decide() requires guard.ceiling_set_sha256 == ceiling.sha256 (risk_evaluate.py:2032). The PAPER RiskLimitSet is built from config (src/trader/admin/ctl/virtual_account.py:371). The offline CeilingView for PAPER is built at paper_guard.py:364-444.",
+    "missing_pieces": "There is no LIVE ceiling loader, and no composed limit-set type: RiskLimitSet (risk_limits.py:241) holds only the config limits. The offline ceiling values are hard-coded constants (paper_guard.py:364-375) and are not read from the risk.limits.* offline-copy keys."
+   },
+   {
+    "id": "R11A-18",
+    "requirement": "AMD8: a change of the ceilings hash or of the steps triggers a recheck (H5-02)",
+    "plan_ref": "PLAN.md:1776",
+    "status": "MISSING",
+    "evidence": "RiskGate.recheck is only declared (src/trader_domain/risk_ports.py:383). engine.py:159 and memory_store.py:5 both say recheck is not implemented.",
+    "missing_pieces": "RiskEngine.recheck comparing ceiling_set_sha256 and steps (and limit hash, kill state, position, valid_until), plus its tests."
+   },
+   {
+    "id": "R11A-19",
+    "requirement": "AMD8: RiskCheckRecord gains ceiling_set_sha256, guard_facts_sha256 and facts_seq",
+    "plan_ref": "PLAN.md:1777",
+    "status": "DONE",
+    "evidence": "The fields are at src/trader_domain/risk_records.py:404-428 and the builder at risk_verdict.py:675-714. The cited record is at risk_replay.py:791-803. Tests: tests/unit/risk/test_check_citations.py:57-234 and test_r11_context_v2.py:139-271.",
+    "missing_pieces": "The type and the record are done. The application writer (evaluate writing the record before it returns) does not exist yet (see R11A-09)."
+   },
+   {
+    "id": "R11A-20",
+    "requirement": "AMD8: tests use the frozen FakeGuard of tests/invariants, including INDEP-02 (a decide() that omits a ceiling is caught)",
+    "plan_ref": "PLAN.md:1652, 1749, 1778",
+    "status": "BLOCKED",
+    "evidence": "tests/invariants holds only __init__.py and pytest.ini. FakeGuard is named only in the docstring tests/invariants/__init__.py:5. No FakeGuard class exists anywhere in tests or src.",
+    "missing_pieces": "A frozen FakeGuard in tests/invariants with its MANIFEST sha256 entry, and the INDEP-02 test.",
+    "blocker": "Files under tests/invariants are class SAFE_BOX: changing them needs two reviewers from two other vendors and his approval (tests/invariants/__init__.py:9-11)."
+   },
+   {
+    "id": "R11A-21",
+    "requirement": "AMD8: dry_run uses a pinned fixture",
+    "plan_ref": "PLAN.md:1778",
+    "status": "MISSING",
+    "evidence": "RiskEngine.dry_run takes limits, policy and guard from PreviewSource.collect (engine.py:199, 238-243). tests/fixtures/risk holds only r10-approved-check-v1.json.",
+    "missing_pieces": "A pinned ceilings/GuardFacts fixture (OFFLINE dry run) used by dry_run, and its test."
+   },
+   {
+    "id": "R11A-22",
+    "requirement": "AMD8 R9 input: R11 reads entry_cap_bps (P5 exec.entry.max_slippage_bps.<family>)",
+    "plan_ref": "PLAN.md:1732-1733",
+    "status": "PARTIAL",
+    "evidence": "decide() uses min(policy.entry_slippage_bps, ceiling.max_slippage_bps[family]) at risk_evaluate.py:1743-1751. verify does the same at risk_verify.py:1182 and 1536.",
+    "missing_pieces": "The key exec.entry.max_slippage_bps.* is not in src/trader/config/keys.py. The PAPER offline ceiling hard-codes 15/25/30/20/20 (paper_guard.py:380-388). No application code fills policy.entry_slippage_bps.",
+    "blocker": "The key is a Phase 5 key that is not yet defined."
+   },
+   {
+    "id": "R11A-23",
+    "requirement": "AMD9 COIN-M for R11: max_coin_collateral_fraction is read into the hashed limit set (K8 'every key is read'), and the application supplies COLLATERAL rows from coin pools",
+    "plan_ref": "PLAN.md:1811-1817; R11 K8 at PLAN.md:476, 1119",
+    "status": "PARTIAL",
+    "evidence": "The key is at src/trader/config/keys.py:1383. RiskLimitSet has the field at risk_limits.py:259 with its ordering at 575. The R9 cap is at risk_evaluate.py:2414-2419 and verify at risk_verify.py:1341. Tests: test_engine_boundaries.py:266-280, test_families.py:142-166, test_limit_set.py:210-249.",
+    "missing_pieces": "There is no K8 test (tests/unit/config/test_risk_keys.py:1 says 'K8 lands in R11', but no test_k8 exists). The virtual account has only a USDT pool with coin_collateral=False (virtual_account.py:181-188), so no COIN-M collateral AccountReader exists."
+   }
+  ],
+  "notes": "I only read files; nothing was edited and nothing was run. The R11 application layer is delivered only as a read-only preview: RiskEngine has dry_run and feasibility only (src/trader/risk/engine.py:158-171), and PaperGuardOwner is a one-shot PAPER/SIMULATION guard built from the genesis account. In L0, decide(), verify, the records and paper_guard_facts are largely complete. The R11 application work is not built: evaluate, recheck, choosing the guard source by book, VenueRegistry, multi-venue assembly, the resume driver and a production EvaluationPolicy built in src/trader. Out of scope but related: the chunk-B hand-off H-5 authority_admissible(book, kind) and LAB_ASSUMED_ARMED (PLAN.md:1573) are missing from src. Section 6 of PLAN.md is followed in this audit; the HANDOFF board shows run-0003 of R11-SCOPE-NATIVE-EMPTY-CANONICAL pending."
+ },
+ {
+  "group": "R12 ctl risk (PLAN.md 1163-1207 + AMENDMENT 8 R12 bullets 1779-1783)",
+  "items": [
+   {
+    "id": "R12-F1",
+    "requirement": "src/trader/admin/ctl/risk.py (the risk group dispatcher: GROUP='risk', subcommands limits/check, usage_lines)",
+    "plan_ref": "PLAN.md:1166",
+    "status": "MISSING",
+    "evidence": "ls src/trader/admin/ctl/ has no risk.py. Grep over src/tests for 'ctl risk' or 'risk_render' or 'risk_wiring' finds nothing. Pattern to copy: market.py:122 GROUP, market.py:134 usage_lines, market.py:419 run_market",
+    "missing_pieces": "The whole module: run_risk(ctx, wiring, argv), handlers for limits and check, and usage lines"
+   },
+   {
+    "id": "R12-F2",
+    "requirement": "src/trader/admin/ctl/risk_wiring.py (RiskWiring seam plus a real composition: hub, MarketClient, virtual account, RiskEngine with a production PreviewSource)",
+    "plan_ref": "PLAN.md:1166",
+    "status": "MISSING",
+    "evidence": "The file does not exist. No production PreviewSource exists anywhere in src. RiskEngine is built only in tests (tests/unit/risk/test_engine_app.py:146, test_engine_feasibility.py:456). Twin seams to copy: market_wiring.py:99 MarketWiring, :38 MarketContext (no Vault), :84 MarketRuntime",
+    "missing_pieces": "A RiskWiring Protocol, a context with no Vault, a real wiring class, and a concrete PreviewSource that assembles RiskInputs, limits and policy from the hub, the virtual account and the GuardFacts fixture"
+   },
+   {
+    "id": "R12-F3",
+    "requirement": "src/trader/admin/ctl/risk_render.py (ASCII renders of limits and verdict)",
+    "plan_ref": "PLAN.md:1166,1198",
+    "status": "MISSING",
+    "evidence": "The file does not exist. ASCII precedent: market_render.py:697 non_ascii_block, render.py",
+    "missing_pieces": "limits_lines, limits_json, verdict_lines, plus an ASCII-only guarantee"
+   },
+   {
+    "id": "R12-F4",
+    "requirement": "Command registration of the risk group (dispatcher, entry routing, help text)",
+    "plan_ref": "PLAN.md:1166",
+    "status": "MISSING",
+    "evidence": "app.py:63-69 run() dispatches only exchange and Vault commands. app.py:79 run_market handles only market. app.py:42-53 usage_lines lists only vault, exchange and market. entry.py:59 routes only market before building WindowsVault (entry.py:61). EXIT_NOTE app.py:36 is worded for checks",
+    "missing_pieces": "app.run_risk plus a Vault-free route in entry.main (like _main_market at entry.py:40), risk.usage_lines included in app.usage_lines, an exit note for verdicts. __main__.py:8 needs no change"
+   },
+   {
+    "id": "R12-T1",
+    "requirement": "tests/unit/ctl/test_risk_command.py: offline with Phase 3 fakes; golden renders; exit codes; bad limits files",
+    "plan_ref": "PLAN.md:1167,1200",
+    "status": "MISSING",
+    "evidence": "tests/unit/ctl/ has no test_risk_command.py. Reusable fakes: tests/unit/ctl/market_support.py:34 ScenarioMarketWiring, :117 make_wiring, :155 run_market_ctl; tests/unit/ctl/virtual_account_support.py:90 GenesisWorld, :172 attach_market; tests/unit/risk/fakes.py:35-217 (account, instrument, bracket, fee, candle and depth fakes, FakeRiskGate)",
+    "missing_pieces": "Golden render files for limits (text and --json) and check, the exit-code matrix 0/1/2/3/4, bad --limits files (unknown key, wrong type, contradiction, looser than the mirror), and an ASCII assertion"
+   },
+   {
+    "id": "R12-D1",
+    "requirement": "tests/integration/risk/data/intent_btc_long.json",
+    "plan_ref": "PLAN.md:1168,1203",
+    "status": "MISSING",
+    "evidence": "Directory tests/integration/risk/data does not exist. tests/integration/risk/ holds only test_replay_gates.py and test_replay_volatility.py. Usable template: tests/fixtures/risk/r10-approved-check-v1.json (contains a PAPER ENTER_LONG TradeIntent)",
+    "missing_pieces": "The fixture file"
+   },
+   {
+    "id": "R12-D2",
+    "requirement": "tests/integration/risk/data/intent_tradfi_long.json",
+    "plan_ref": "PLAN.md:1168",
+    "status": "MISSING",
+    "evidence": "Directory absent",
+    "missing_pieces": "The fixture file"
+   },
+   {
+    "id": "R12-D3",
+    "requirement": "tests/integration/risk/data/intent_coinm_long.json",
+    "plan_ref": "PLAN.md:1168",
+    "status": "MISSING",
+    "evidence": "Directory absent",
+    "missing_pieces": "The fixture file"
+   },
+   {
+    "id": "R12-D4",
+    "requirement": "tests/integration/risk/data/book_four_longs.json (for --book FILE)",
+    "plan_ref": "PLAN.md:1168",
+    "status": "MISSING",
+    "evidence": "Directory absent. Also, ctl/virtual_account.py:1 says it builds a 'flat' PAPER/SIMULATION account and has no position-seeding API",
+    "missing_pieces": "The fixture file and a loader that seeds positions into the virtual book"
+   },
+   {
+    "id": "R12-D5",
+    "requirement": "tests/integration/risk/data/limits_user_example.json",
+    "plan_ref": "PLAN.md:1168",
+    "status": "MISSING",
+    "evidence": "Directory absent",
+    "missing_pieces": "The fixture file (key to decimal string)"
+   },
+   {
+    "id": "R12-L1",
+    "requirement": "risk limits prints the label, status and hash",
+    "plan_ref": "PLAN.md:1171",
+    "status": "PARTIAL",
+    "evidence": "Domain support is done: risk_limits.py:85 LIMIT_LABEL, :107-117 LimitSetStatus, :367 content_hash, :371 to_record (status, label, limit_set_hash, object_hash). No ctl command or render exists",
+    "missing_pieces": "The command and the render in risk.py and risk_render.py"
+   },
+   {
+    "id": "R12-L2",
+    "requirement": "Every key, with fractions also shown as percent",
+    "plan_ref": "PLAN.md:1172",
+    "status": "PARTIAL",
+    "evidence": "risk_limits.py:352 to_values gives every key, including the COIN-M key risk.limits.max_coin_collateral_fraction (risk_limits.py:259, keys.py:1383). There is no percent formatter",
+    "missing_pieces": "A render that marks fraction keys and prints the percent next to the value"
+   },
+   {
+    "id": "R12-L3",
+    "requirement": "The M§77 block: risk per trade, maximum exposure, leverage, daily loss, and withdrawal permission 'from exchange status'",
+    "plan_ref": "PLAN.md:1173",
+    "status": "PARTIAL",
+    "evidence": "risk_limits.py:224 LiveSummary (its docstring says withdrawal permission comes from exchange status), :416 live_summary()",
+    "missing_pieces": "Rendering of the block and the literal withdrawal line"
+   },
+   {
+    "id": "R12-L4",
+    "requirement": "The line 'valid for SIMULATION and PAPER only'",
+    "plan_ref": "PLAN.md:1174",
+    "status": "MISSING",
+    "evidence": "The phrase appears only in the docstring at risk_limits.py:86-87",
+    "missing_pieces": "A constant and the rendered line"
+   },
+   {
+    "id": "R12-L5",
+    "requirement": "--json flag of risk limits",
+    "plan_ref": "PLAN.md:1170",
+    "status": "MISSING",
+    "evidence": "There is no risk argument parser. Usable source: risk_limits.py:371 to_record is a canonical JSON object",
+    "missing_pieces": "Flag parsing and JSON output"
+   },
+   {
+    "id": "R12-L6",
+    "requirement": "Guard amendment: risk limits prints the ceilings and steps from the mirror with their sha256 and the line 'enforced by the safe box'",
+    "plan_ref": "PLAN.md:1780",
+    "status": "PARTIAL",
+    "evidence": "Types exist: guard_wire.py:405 CeilingView (values, sha256, version), guard_wire.py:215 CeilingKey, risk_ceilings.py:733 PaperSteps, paper_guard.py:88 offline ceiling profile domain. No ctl reader or render. The mirror is not readable from the cloud or laptop without sbox, so the offline copy must be used",
+    "missing_pieces": "A wiring method that returns the mirror (or the offline profile), its render with sha256, and the literal line"
+   },
+   {
+    "id": "R12-C1",
+    "requirement": "risk check flags: --intent FILE, --limits FILE, --book FILE, --equity USD, --mode PAPER|SIMULATION, --wait-s N",
+    "plan_ref": "PLAN.md:1176",
+    "status": "MISSING",
+    "evidence": "No parser exists. Patterns to reuse: market_args.py:90 MarketUsageError (echoes nothing), :221 bounded digit parsing, :28-42 flag constants",
+    "missing_pieces": "A risk_args section or module, TradeIntent loading from the file (strict TradeIntent from trader_domain.risk_intent), --equity overriding PAPER_STARTING_EQUITY_USD (seeded at ctl/virtual_account.py:303), and the --mode to RiskBook mapping"
+   },
+   {
+    "id": "R12-C2",
+    "requirement": "Step 1-2: start the Phase 3 hub on public data and watch the intent and book symbols",
+    "plan_ref": "PLAN.md:1177-1178",
+    "status": "PARTIAL",
+    "evidence": "Reusable: market_wiring.py:105 MarketWiring.runtime, market_real_wiring.py:244 BinanceMarketWiring, :269 production, :285 runtime; marketdata/session.py:695 start, :852 watch",
+    "missing_pieces": "Composition inside risk_wiring and the symbol set taken from the intent and the book"
+   },
+   {
+    "id": "R12-C3",
+    "requirement": "Step 3: wait for verdicts and the candle bootstrap; if 1d history is short, read it once through MarketClient.fetch_klines",
+    "plan_ref": "PLAN.md:1179",
+    "status": "PARTIAL",
+    "evidence": "Reusable: adapters/binance/market_client.py:386 fetch_klines, marketdata/history.py:281, restmeter.py:98; verdict wait pattern in market_observe.py:102-117",
+    "missing_pieces": "The --wait-s bounded wait and the short-history check plus the single read"
+   },
+   {
+    "id": "R12-C4",
+    "requirement": "Step 4: fetch the filters (fetch_instrument_risk) and the schedule",
+    "plan_ref": "PLAN.md:1180",
+    "status": "PARTIAL",
+    "evidence": "market_client.py:448 fetch_instrument_risk, :435 fetch_trading_schedule. Already bound natively in ctl/market_source.py:312,384 (BinanceMarketSource :361, build_binance_market_source :1362, collect_native_stage_a :1807)",
+    "missing_pieces": "Calls from the risk check flow and feeding the results into the PreviewSource"
+   },
+   {
+    "id": "R12-C5",
+    "requirement": "Step 5: build the virtual account",
+    "plan_ref": "PLAN.md:1181",
+    "status": "PARTIAL",
+    "evidence": "ctl/virtual_account.py:2593 build_virtual_account_runtime (PAPER/SIMULATION only, :2609), :186 VirtualAccountRuntime (configuration, guard views); clock bundle clock_service.py:382 BinanceClockBundle, :560 build_binance_clock_bundle",
+    "missing_pieces": "Seeding from --book FILE (open positions) and the --equity override; the account is flat only"
+   },
+   {
+    "id": "R12-C6",
+    "requirement": "Step 6: call dry_run",
+    "plan_ref": "PLAN.md:1182",
+    "status": "BLOCKED",
+    "evidence": "risk/engine.py:158 RiskEngine and :165 dry_run exist, but the constructor at engine.py:161 takes (repository, PreviewSource) only. The R11 amendment (PLAN.md:1774) requires CeilingSource and GuardFactsSource chosen by book (ports at risk_ports.py:96,109), and no production PreviewSource exists. HANDOFF says R11 is incomplete and that 'aggregate MV14/Kraken and R11 acceptance remain' (docs/HANDOFF.md:4163). MV14 is placed between R11 and R12 (PLAN.md:1603)",
+    "blocker": "R11 (engine sources, PreviewSource, acceptance) and MV14 are not finished",
+    "missing_pieces": "Wait for R11/MV14 to finish, then wire the engine in risk_wiring"
+   },
+   {
+    "id": "R12-C7",
+    "requirement": "Step 7: print the verdict, codes, binding constraint, quantity, notional, leverage, margin type, liquidation estimate and required distance, utilization, and the weight used",
+    "plan_ref": "PLAN.md:1183",
+    "status": "PARTIAL",
+    "evidence": "Fields exist in risk_verdict.py:193-222: decision, reason_codes :198, binding_constraint :199, approved_quantity :200, approved_notional_usd :201, effective_leverage :203, margin_type :204, liq_price_estimate :209, liq_required_fraction :211, utilization :213. Weight source: marketdata/restmeter.py:60 MeteredRest, market_real_wiring.py:212 rest_pool_probe",
+    "missing_pieces": "verdict_lines in risk_render and the weight-used figure taken from the shared pool"
+   },
+   {
+    "id": "R12-C8",
+    "requirement": "Guard amendment: risk check uses a pinned open GuardFacts fixture labelled 'guard facts: OFFLINE (dry run)'",
+    "plan_ref": "PLAN.md:1781",
+    "status": "MISSING",
+    "evidence": "Type guard_wire.py:564 GuardFacts. Builder risk_ceilings.py:1055 paper_guard_facts (PaperAccount, CeilingView, PaperSteps, canary). tests/safebox/samples.py:117 builds the safebox wire.GuardFacts (another type). No pinned domain GuardFacts fixture and no FakeGuard class exist (named only in the docstring at tests/invariants/__init__.py:5)",
+    "missing_pieces": "The pinned fixture, its loader and the label line"
+   },
+   {
+    "id": "R12-C9",
+    "requirement": "--limits FILE: key to decimal string, overlaid on the defaults, validated by the registry types and consistency rules, status USER_SET; a refusal exits 2 and names the key",
+    "plan_ref": "PLAN.md:1185-1189",
+    "status": "PARTIAL",
+    "evidence": "risk_limits.py:316 from_values (ValueError names missing or unknown keys), :536 limit_contradictions, :116 USER_SET; registry types via trader.config.keys",
+    "missing_pieces": "The file reader and overlay, per-key type validation through the registry Key, mapping a refusal to EXIT_USAGE with the key name, and tests"
+   },
+   {
+    "id": "R12-C10",
+    "requirement": "Guard amendment: --limits may only tighten on top of the mirror",
+    "plan_ref": "PLAN.md:1782",
+    "status": "PARTIAL",
+    "evidence": "risk_limits.py:651 looser_keys and :660 tighter_or_equal exist (limit set against limit set). Nothing compares against CeilingView",
+    "missing_pieces": "A check of the overlay against the mirror or offline ceilings, refused with exit 2 naming the key, plus a test"
+   },
+   {
+    "id": "R12-X1",
+    "requirement": "Exit codes: 0 APPROVED or APPROVED_CLIPPED; 1 REJECTED by a limit or validity code; 3 REJECTED only for unverifiable input (NTC.*, STATS_UNAVAILABLE, CALC_FAILURE); 2 usage; 4 not run",
+    "plan_ref": "PLAN.md:1191-1196",
+    "status": "PARTIAL",
+    "evidence": "Constants at exit_codes.py:36-40. exit_code_for at :43 maps a PreflightReport only. Codes exist: risk_codes.py:108 CALC_FAILURE, :119 STATS_UNAVAILABLE, NTC.* from :68",
+    "missing_pieces": "A verdict-to-exit mapping (for example exit_code_for_verdict) and its tests"
+   },
+   {
+    "id": "R12-X2",
+    "requirement": "Output is ASCII; no Vault, signed read or write verb anywhere in the risk group",
+    "plan_ref": "PLAN.md:1198",
+    "status": "MISSING",
+    "evidence": "Precedent: entry.py:59 routes market before the Vault, and MarketContext (market_wiring.py:38) has no Vault. admin.ctl is an SB03 source that bans cryptography and smtplib (tests/architecture/rules/contracts.py:84-92). No rule or test covers a risk group",
+    "missing_pieces": "A Vault-free route, a test that the risk group imports no vault, signing or read_adapter code, and an ASCII assertion"
+   },
+   {
+    "id": "R12-X3",
+    "requirement": "Guard amendment: no ctl command writes a ceiling",
+    "plan_ref": "PLAN.md:1783",
+    "status": "MISSING",
+    "evidence": "There is no tripwire under tests/architecture/rules/ (clock, contracts, encoding, hygiene, imports, linter, money, scope*, sources) and no test that names this",
+    "missing_pieces": "A tripwire or test showing that the ctl modules hold no ceiling-writing path"
+   },
+   {
+    "id": "R12-U1",
+    "requirement": "The user's check: linux_gate run of risk check with intent_btc_long.json and of risk limits; record the measured weight (expected below 40 of 2,400 per minute)",
+    "plan_ref": "PLAN.md:1202-1205,1449",
+    "status": "BLOCKED",
+    "evidence": "It needs the implementation above, the laptop Docker gate image and live public Binance data. The lead then asks the user to run it and approve closing Phase 4 (PLAN.md:1449)",
+    "blocker": "Everything above, plus laptop Docker, live public network and the user's run",
+    "missing_pieces": "The run, the recorded weight, and the user's approval"
+   }
+  ],
+  "notes": "Nothing in R12 is DONE. None of the three ctl files (risk.py, risk_wiring.py, risk_render.py) exists, the risk group is not registered (app.py:56-83, entry.py:52-72), there is no test_risk_command.py, and tests/integration/risk/data/ does not exist. The domain parts R12 can build on are in place: RiskLimitSet.from_values, to_values, to_record, live_summary, looser_keys and tighter_or_equal (src/trader_domain/risk_limits.py:316-427 and 651-664), CeilingView and GuardFacts (src/trader_domain/guard_wire.py:405 and 564), paper_guard_facts (src/trader_domain/risk_ceilings.py:1055) and the verdict fields (src/trader_domain/risk_verdict.py:193-222). Existing ctl code R12 can reuse: wiring.py:48 (ExchangeWiring, a pattern only, since R12 needs no key), market_wiring.py:38, 84 and 99 (MarketContext, MarketRuntime, MarketWiring), market_real_wiring.py:244, 269 and 285 (BinanceMarketWiring), virtual_account.py:186 and 2593 (VirtualAccountRuntime, build_virtual_account_runtime for PAPER/SIMULATION only, flat), market_source.py:361, 1362 and 1807 (BinanceMarketSource with fetch_instrument_risk and Stage A collection), clock_service.py:382 and 560, exit_codes.py:36-43, and market_args.py:90 (usage-error pattern). Risk modules R12 can reuse: risk/engine.py:158-173 (RiskEngine.dry_run and feasibility, which need a PreviewSource), risk/virtual_account.py:159, risk/paper_guard.py, risk/inputs.py:20 and risk/memory_store.py. Main blocker: step 6 (dry_run) depends on R11 (CeilingSource and GuardFactsSource injected by book, a production PreviewSource, R11 acceptance) and on MV14, and both are still open per docs/HANDOFF.md:4163. The amendment also needs a pinned open GuardFacts fixture and access to the ceiling mirror or offline profile, and neither exists yet as a fixture."
+ },
+ {
+  "group": "R13-R14-HARDENING",
+  "items": [
+   {
+    "id": "R13-approval",
+    "requirement": "D-14: R13 runs only on the user's yes; otherwise it moves to Phase 5 (H5-11)",
+    "plan_ref": "PLAN.md:165-172, 1208-1210, 1487",
+    "status": "DONE",
+    "evidence": "docs/spec/readme-answers.md:133 (Phase 4 plan defaults, 2026-10-15): 'R13 lets Phase 4 make the Phase 2 leverage-cap check take its cap from the limit set'. It was accepted with the recommended defaults under the standing 'continue, don't ask' instruction, so R13 is in Phase 4 scope and H5-11 does not apply.",
+    "missing_pieces": "none"
+   },
+   {
+    "id": "R13-check",
+    "requirement": "sys/preflight/checks.py check_leverage_cap: FAIL only for an OPEN position above min(global cap, family cap); flat symbols shown as information; remove the app instruction; amendment 8: the ceiling value comes from the guard mirror",
+    "plan_ref": "PLAN.md:1212-1220, 1784",
+    "status": "MISSING",
+    "evidence": "src/trader/sys/preflight/checks.py:643-711 is still the Phase 2 version. Its signature is (facts, cap: int|None), and it returns UNKNOWN when no cap is given (652-665). It judges every symbol in facts.margin_scope, flat or open (680), takes no family cap, and still tells the user 'Lower the leverage in the Binance app' at :691. It does not read positions or produce an information row for flat symbols.",
+    "missing_pieces": "The function needs to: take the open-position set, take the global and per-family max_leverage (keys.py:1500, 1520) or the guard-mirror ceiling, use min(global, family), report flat symbols as INFO, and drop the app instruction."
+   },
+   {
+    "id": "R13-ctl",
+    "requirement": "admin/ctl/exchange.py: when --max-leverage is absent, the cap comes from the effective limit set; the flag still wins",
+    "plan_ref": "PLAN.md:1214",
+    "status": "MISSING",
+    "evidence": "src/trader/admin/ctl/exchange.py:247-248 sets max_leverage only from FLAG_MAX_LEVERAGE (:144) and otherwise passes None. src/trader/sys/preflight/report.py:377 passes options.max_leverage straight through. The help text at exchange.py:99 and :186 still says 'UNKNOWN until --max-leverage names a cap'.",
+    "missing_pieces": "exchange.py does not read the effective limit set or guard mirror, and the help and docstring text needs updating."
+   },
+   {
+    "id": "R13-tests",
+    "requirement": "R13 tests and mutations: a flat symbol judged; the family cap ignored",
+    "plan_ref": "PLAN.md:1215, 1222",
+    "status": "MISSING",
+    "evidence": "tests/unit/ctl/test_preflight_checks.py:504-520 and :728-738 test only the old int-cap or None behaviour. No test covers open versus flat positions, the family cap, or the cap coming from the limit set. tests/unit/ctl/test_exchange_commands.py has no default-from-limit-set case.",
+    "missing_pieces": "New test cases are needed in test_preflight_checks.py and test_exchange_commands.py, plus the two named mutations recorded as killed."
+   },
+   {
+    "id": "R14-exit-keys",
+    "requirement": "keys.py PHASE_EXIT_NAMES gains 4: (invariants_green, property_cases, *COMMON_EXIT_NAMES); invariants_green = [INV-02, INV-05, INV-06, INV-17 (+GUARD-FENCE)], property_cases = 10000",
+    "plan_ref": "PLAN.md:1228, 1245-1247, 1786",
+    "status": "MISSING",
+    "evidence": "src/trader/config/keys.py:115 is MappingProxyType({1: (*PHASE_1_EXIT_NAMES, *COMMON_EXIT_NAMES)}), with phase 1 only. The consumer src/trader/config/phase_gate.py:42 is generic, and tests/unit/config/test_loader_fail_closed.py:560 iterates the entries, so it would pick up a new one automatically.",
+    "missing_pieces": "The {4: (\"invariants_green\",\"property_cases\",*COMMON_EXIT_NAMES)} entry is not there, and no test pins the phase 4 names."
+   },
+   {
+    "id": "R14-arm64-spot",
+    "requirement": "linux_gate.py ARM64_SPOT_TESTS append-only += test_risk_math_golden.py, test_risk_math_properties.py, test_determinism.py",
+    "plan_ref": "PLAN.md:1229",
+    "status": "MISSING",
+    "evidence": "scripts/linux_gate.py:193-202 lists 8 entries (scaffold, store, transport, stream) and none of them are risk files. tests/unit/risk/test_risk_math_golden.py and test_risk_math_properties.py exist. tests/unit/risk/test_determinism.py does NOT exist, although it is an R10 deliverable (PLAN.md:1049). R10's determinism coverage appears to live in the test_r10_*.py files instead, and the .cache/p4-impl notes never mention test_determinism.",
+    "missing_pieces": "The three entries need appending, and test_determinism.py must be created first, or the plan's file name reconciled with the real R10 file."
+   },
+   {
+    "id": "R14-arm64-guard-props",
+    "requirement": "Amendment 8: ARM64_SPOT_TESTS adds tests/safebox/frozen/test_guard_properties.py",
+    "plan_ref": "PLAN.md:1787",
+    "status": "BLOCKED",
+    "evidence": "tests/safebox/frozen holds only __init__.py and test_boundary.py. The file is a safe-box (SI) plan deliverable, an INVARIANT frozen file (.cache/si-design/PLAN.md:977, 1704, 2723), and is not in src/trader_safebox/data/MANIFEST.toml (:81, :86 list only __init__ and test_boundary).",
+    "missing_pieces": "The SI phase has to create test_guard_properties.py (G-P1..G-P11) before R14 can append it."
+   },
+   {
+    "id": "R14-property-files-P9",
+    "requirement": "Exactly three property files; GUARD-FENCE P9 in test_engine_limit_properties.py: every APPROVED verdict satisfies G4, G6, G6F, G7, G9g and fits GuardFacts caps (live or PaperGuardFacts), with a Fraction oracle",
+    "plan_ref": "PLAN.md:328-331, 1786",
+    "status": "PARTIAL",
+    "evidence": "All three files exist: test_risk_math_properties.py (1055 lines), test_engine_limit_properties.py (183) and test_engine_gate_properties.py (187), and none uses max_examples. test_engine_limit_properties.py:24-76 (P1) already checks a guard risk inequality and the unified leverage bound with Fraction against a fixed entry_case policy.guard.",
+    "missing_pieces": "There is no named P9 or GUARD-FENCE test (grep for P9/G6F/G9g in tests finds nothing). G6, G6F, G7, G9g and the GuardFacts-cap checks are not covered, and the strategies do not generate books, ceilings, GuardFacts or PaperGuardFacts."
+   },
+   {
+    "id": "R14-thorough-run",
+    "requirement": "AR-P-04 exit run: linux_gate.py pytest --leg B -- --hypothesis-profile=thorough --hypothesis-show-statistics on the three property files, 10,000 examples per property (profile pass-through UNVERIFIED)",
+    "plan_ref": "PLAN.md:1240-1243",
+    "status": "PARTIAL",
+    "evidence": "The thorough profile exists at tests/conftest.py:23 and :43 (EXAMPLES_BY_PROFILE 'thorough': 10_000), and pytest_configure is at scripts/linux_gate.py:1242. No record of the run exists (there is no docs/evidence/phase-4).",
+    "missing_pieces": "The run itself and its statistics evidence. Whether the plugin option is honoured is still unverified; if it is not, linux_gate.py needs a profile pass-through."
+   },
+   {
+    "id": "R14-report",
+    "requirement": "docs/evidence/phase-4/report.md (~2 pages: what was built, limits table with label, how to run, what Phase 5 adds) + section 'ceiling guard split'",
+    "plan_ref": "PLAN.md:1230-1234, 1788",
+    "status": "MISSING",
+    "evidence": "docs/evidence contains only phase-2, phase-3 and step-1b. The docs/evidence/phase-4 directory does not exist.",
+    "missing_pieces": "The whole report.md, including the 'ceiling guard split' section."
+   },
+   {
+    "id": "R14-glossary",
+    "requirement": "The GLOSSARY one-liners still missing (amendment 8 new names)",
+    "plan_ref": "PLAN.md:1235, 1796-1799",
+    "status": "PARTIAL",
+    "evidence": "docs/GLOSSARY.md:1028-1032 has NTC.GUARD_UNAVAILABLE, NTC.GUARD_BLOCKED, RISK.CEILING_HEADROOM and NTC.LIVE_NOT_AUTHORIZED. These names are defined in code but have 0 GLOSSARY hits: GUARD.HEADROOM_GAP, GUARD.CANCEL_TERMINAL, GUARD.FEE_ABOVE_CEILING (src/trader_domain/guard_wire.py:156 and following), the GUARD_DISAGREE trip (src/trader_domain/risk_state.py:103) and the HUMAN_SAFEBOX actor (risk_state.py:86).",
+    "missing_pieces": "The GLOSSARY needs one-liners for GUARD.HEADROOM_GAP, GUARD.CANCEL_TERMINAL, GUARD.FEE_ABOVE_CEILING, GUARD_DISAGREE, the GUARD trip source and HUMAN_SAFEBOX. The rest of the R8-R12 names still need a full audit."
+   },
+   {
+    "id": "R14-gate-runs",
+    "requirement": "gate P4-R14 GREEN; arm64 --label P4-R14",
+    "plan_ref": "PLAN.md:1237-1239",
+    "status": "BLOCKED",
+    "evidence": "Neither run has happened. docs/HANDOFF.md:91 says R11-R14 remain, and recent HANDOFF entries (lines 47-66) say 'R11 كاملًا غير مكتمل' (full R11 is not complete). R12 is also absent: there is no src/trader/admin/ctl risk module (the directory lists exchange/market* only).",
+    "missing_pieces": "Needs R11 and R12 finished, the R13 and R14 code above, and the laptop's Docker for the authoritative gate and arm64."
+   },
+   {
+    "id": "H1",
+    "requirement": "Limit-bypass adversary, plus amendment 8 attacks (fence escapes, MARKET without worst_entry_price, stale GuardFacts, core.sock loosening, forged snapshots); writes tests/unit/risk/test_hardening_bypass.py; gate P4-H1 GREEN",
+    "plan_ref": "PLAN.md:1393-1408, 1789",
+    "status": "MISSING",
+    "evidence": "tests/unit/risk/test_hardening_bypass.py does not exist (glob test_hardening*.py finds nothing), and there is no .cache/p4-impl/H1.",
+    "missing_pieces": "The whole file, the findings report, and gate P4-H1. It runs after R14."
+   },
+   {
+    "id": "H2",
+    "requirement": "Arithmetic adversary with Fraction oracles (extremes, rounding, inverse zero denominators, CVaR edges, 1E-12 quantisation, arm64 hash comparison, fence arithmetic); writes test_hardening_arithmetic.py",
+    "plan_ref": "PLAN.md:1410-1418, 1790",
+    "status": "MISSING",
+    "evidence": "tests/unit/risk/test_hardening_arithmetic.py does not exist.",
+    "missing_pieces": "The whole file, the arm64 pinned-hash comparison, and gate P4-H2."
+   },
+   {
+    "id": "H3",
+    "requirement": "Data-quality gating: every M§55 item reaches NO_TRADE, reductions always approved; GuardFacts stale/UNRESTORED closed; PAPER never reads live facts; writes test_hardening_gates.py",
+    "plan_ref": "PLAN.md:1420-1430, 1791",
+    "status": "MISSING",
+    "evidence": "tests/unit/risk/test_hardening_gates.py does not exist.",
+    "missing_pieces": "The whole file and gate P4-H3."
+   },
+   {
+    "id": "H4",
+    "requirement": "Mutation testing: re-apply every task's mutation list, at least 20 own mutations plus M54-M57, M57b and M97-M107; killing test per survivor; ~100-line kill table",
+    "plan_ref": "PLAN.md:1432-1436, 1792",
+    "status": "MISSING",
+    "evidence": "The driver exists at .cache/p4-impl/mutate.py, and per-task mutation evidence exists for R0-R10 (.cache/p4-impl/R*). There is no .cache/p4-impl/H4 and no kill table.",
+    "missing_pieces": "The H4 run, its own mutations, the killing tests, and the full kill table."
+   },
+   {
+    "id": "V",
+    "requirement": "Final read-only verifier: gate twice on same tree, arm64, thorough exit run, scope scan (no order/cancel/leverage/margin write code, no new signed endpoint, exactly two new restricted grants, no SCOPE-TRADE row, ceiling-source checks), git status clean, report matches code, then user runs ctl risk limits/check and approves closing Phase 4",
+    "plan_ref": "PLAN.md:1438-1449, 1793",
+    "status": "BLOCKED",
+    "evidence": "Nothing has been done. It depends on R11-R14 and H1-H4, which are all incomplete or missing above, and on R12's ctl risk commands (absent) for the user's check.",
+    "missing_pieces": "Everything. Closing Phase 4 also needs the user's approval."
+   },
+   {
+    "id": "H5-handoff",
+    "requirement": "Section 7 hand-off interfaces H5-01..H5-12 to Phase 5 (H5-11 preflight leverage cap only if R13 skipped)",
+    "plan_ref": "PLAN.md:1455-1488",
+    "status": "BLOCKED",
+    "evidence": "These are Phase 5 deliverables, not Phase 4 work. Because R13 was approved (readme-answers.md:133), H5-11 should not be handed off, and the cap belongs in Phase 4 (see R13-check).",
+    "missing_pieces": "Phase 5. The report.md 'what Phase 5 adds' section should list these."
+   }
+  ],
+  "notes": "I read everything in the canonical checkout C:/Users/NSDAA/CRYPTO and changed nothing. Main findings:\n(1) The user's yes to R13 is recorded in readme-answers.md:133, but none of the R13 code exists: check_leverage_cap (checks.py:643) and exchange.py:247 are unchanged since Phase 2.\n(2) None of R14's code deliverables exist yet: the phase 4 exit names, the ARM64 additions and the phase-4 report. The P9 property and the GLOSSARY entries are partly there.\n(3) The plan names tests/unit/risk/test_determinism.py as an R10 deliverable and R14 adds it to ARM64_SPOT_TESTS, but the file does not exist even though R10 is recorded GREEN. Either R10 delivered it under another name or it was never written; this needs reconciling.\n(4) tests/safebox/frozen/test_guard_properties.py depends on the safe-box (SI) plan.\n(5) H1-H4 and V have not started. Per HANDOFF, R11 is still in progress, and R12 (ctl risk) is absent."
+ },
+ {
+  "group": "HANDOFF-DEBTS",
+  "items": [
+   {
+    "id": "HD-01 FullR11",
+    "requirement": "The whole R11 application layer (RiskEngine evaluate/dry_run/recheck/feasibility, ReservationLedger lifecycle, Portfolio.metrics, VirtualAccount with optional static book, memory sinks, two SCOPE-LATER grants, K8, the R11 tests and 6 mutations).",
+    "plan_ref": ".cache/p4-design/PLAN.md:1111-1160; amendments A5 :1602, A8 :1773-1777, A9 :1809-1820; Claude breakdown .cache/p4-impl/R11/claude-completion-20261022/PLAN.md:94-381 (C1-C9)",
+    "status": "PARTIAL",
+    "evidence": "Exists: dry_run src/trader/risk/engine.py:165, feasibility :169. L0 ledger src/trader_domain/risk_reservations.py:565 reserve, :673 mark_dispatched, :683 mark_unknown, :690 apply_fill, :697 confirm_terminal, :704 expire. Per-book lock src/trader/risk/memory_store.py:1253 admission, lookup :1279, atomic commit :1317. VirtualAccount refuses LIVE src/trader/risk/virtual_account.py:168, account() :191. Last accepted whole gate: .cache/linux-gate/R11-RECORDED-COHORT-CANONICAL/run-0001/summary.json GREEN, 24,699 passed per leg plus the known 5 failed / 3 collect / 115 skip.",
+    "missing_pieces": "engine.py:3 says it is 'not a complete RiskGate'; :159 says evaluate/recheck are 'not delivered'. memory_store.py:1-5 is reserve-only, with no lifecycle, recheck or withdraw (no apply_lifecycle/expire_due). src/trader/risk/portfolio.py is absent. scope.py:543-551 and test_tripwires.py:63-65 have ONE row (RiskEngine), not two. K8 is absent (tests/unit/config/test_risk_keys.py:1 says only 'K8 lands in R11'). No RiskCollector, select_guard, assemble_limits or build_risk_engine in src/trader. No RK-T06, audit spy, audit-failure tests or SYS.AUDIT_WRITE_FAILED use in src/trader/risk. .cache/p4-impl/R11/mutations.json is absent. Remaining work = C2-C9 of the Claude plan.",
+    "blocker": "None for the work itself; it can be done locally now. It first needs the R11-SCOPE-NATIVE-EMPTY-CANONICAL verdict (run-0003 running) and Docker. The scope decision D1 (default accept, under the standing rule at P4:1811) is still unrecorded in readme-answers."
+   },
+   {
+    "id": "HD-02 69",
+    "requirement": "'69' is NOT decision-quality item 69 (that item is slippage, owned by phases 5;13;14). It is the source-temporal inventory: 69 rows = 38T + 4A + 18P + 9K. T01-T38 are freshness/age predicates, A01-A04 bar selections, P01-P18 conditional state operations and K01-K09 clock rows. 'FullR11/69' means a temporal compiler that binds every consumed input to the evaluation and the final publication (a TemporalCertificate).",
+    "plan_ref": ".cache/p4-impl/R11/resume-20261019/source-temporal-inventory.md:15-22,58; HANDOFF.md:3455-3456 ('38T+4A+18P+9K=69 INCLUDING P01-P18'); remaining-map track R_69_TEMPORAL_AND_EFFECTIVE_18P in .cache/p4-impl/R11/resume-20261019/native-quality-producer-v1/remaining-actual-integration-execution-map-worker-01a16039-v1.json:51",
+    "status": "MISSING",
+    "evidence": "Only cache-only design exists: source-temporal-inventory.json/.md plus temporal-compiler-api.json/.md and temporal-compiler-concrete-api.json/.md in .cache/p4-impl/R11/resume-20261019/. Reusable pieces already in source: L0 age checks (risk_book.py:417-420, risk_evaluate.py:1010, cited by the Claude plan:52), clock_plan.py and the owned clock in memory_store.py.",
+    "missing_pieces": "No TemporalCertificate, compiler, collector binding or PublicationLink in src/. Inventory .md:58 lists as missing: the governing publication owner and producer hooks, the trusted paired read with entry-health publication, the same-clock integer-CEILING BarClock bridge, the finite certificate compiler, and the immutable final-evidence association.",
+    "blocker": "Scope decision. The Claude plan (claude-completion-20261022/PLAN.md:52) found that no P4 line asks R11 for this. The plan text needs only inputs 'with their ages' (P4:1124), which L0 already checks. Recommended default D1: drop it from R11, candidate owner P4-H1/H3. The user has not recorded this decision."
+   },
+   {
+    "id": "HD-03 18P",
+    "requirement": "'effective18P' means actually running the 18 conditional state/lifecycle operations P01-P18 (UTC day/reset, fault and equity membership, outage trip, cooldown/human resume, outcome chronology, restoration, Kelly step, H1 never-dispatched expiry, virtual source, funding horizon). They are a subset of the 69, not 69+18. Pure evaluation never calls them automatically.",
+    "plan_ref": "source-temporal-inventory.md:21 and prose ~:40-44; decision-quality-requirements-2026-10-19.md:829 ('does not supply ... the complete 18P policy') and :856",
+    "status": "MISSING",
+    "evidence": "H1 expire exists only in pure L0 (risk_reservations.py:704); the repository never calls it (memory_store.py:4-5). The PAPER/SIM guard binds the offline 18P representation only (DQ doc :826-829).",
+    "missing_pieces": "No producer runs the P01-P18 operations before evaluation, and the repository never calls expire. The memory-store part of P14 (H1 expiry) overlaps R11-C2 (apply_lifecycle/expire_due), which is in the plan. The rest (day reset, resume, Kelly step and so on) has no P4 plan line.",
+    "blocker": "Same D1 scope decision as HD-02. Only the H1 lifecycle part is clearly R11 work (C2) and can be done locally now."
+   },
+   {
+    "id": "HD-04 ENTRY",
+    "requirement": "An executable risk-increasing ENTRY admission: an approved, committed and audited verdict that dispatch may act on. This is as opposed to the read-only dry_run and the signing/lag clock checks, which are 'not ENTRY' (HANDOFF.md:3467).",
+    "plan_ref": "P4 PLAN.md:1121-1130 (evaluate/recheck); P5 D-15/H5-10 for real-order LIVE authorization (claude-completion PLAN.md:58)",
+    "status": "PARTIAL",
+    "evidence": "risk_evaluate.py:1025 checks facts.clock_usable; risk_inputs.py:1686 defines the LiveAuthorization type. memory_store.py:6-9 says every novel ENTRY needs held cash, but freshness at publication is not proven.",
+    "missing_pieces": "R11 part: RiskEngine.evaluate and recheck (C7/C8), audit before return, reservation on approval, RK-T06. P5 part: no producer of LiveAuthorization (no live_authorization in src/trader/risk); the per-venue OperatingFacts.clock_usable bridge is not built (HANDOFF.md:3467).",
+    "blocker": "The R11 half can be done locally. Real-order ENTRY is blocked by another phase (P5 H5-10) and the user's GO LIVE."
+   },
+   {
+    "id": "HD-05 nativeClock",
+    "requirement": "A natively owned exchange-corrected clock: probe, install, invalidation and the hooks of every writer (K01-K09), used as the only time source for risk.",
+    "plan_ref": "source-temporal-inventory.md:22, :47-56; HANDOFF.md:3252-3256, 3297-3305",
+    "status": "PARTIAL",
+    "evidence": "src/trader_domain/clock.py:77 ClockBracketRead, :111 read_bracket, :857 probe_once, :867 probe_once_async; src/trader_domain/clock_plan.py; src/trader/risk/clock_source.py:87 OwnedClockConfig, :142 ClockProbeInstalled. Wired into marketdata/clock_sync.py, session.py, adapters/binance/adapter.py and admin/ctl/clock_service.py. The owned clock in memory_store.py is cited at :1434-1508 by the Claude plan.",
+    "missing_pieces": "No governed source generation or authentication. clock_source.py:3-4 says it provides no 'source authentication, current ENTRY or durable authority'. The real-producer BarClock bridge (X=correctedT//1e6, u=CEILING) is adopted in design but not implemented (inventory .md:31,58). The OperatingFacts.clock_usable producer is missing.",
+    "blocker": "None; this is local design and code work. D1 places only the 'inputs with ages' part inside R11."
+   },
+   {
+    "id": "HD-06 UTC / ClockUTC",
+    "requirement": "Native quality and its consumers for UTC-dependent predicates (session and candle symbols, T33-T35) with a proven UTC(M1) chronology. 'UTC consumers' means the routing of session/candle quality.",
+    "plan_ref": ".cache/p4-impl/R11/resume-20261019/native-quality-producer-v1/utc-chronology-countermodel-root-read-review.json (CLOSED_NEGATIVE); native-quality-utc-minimal-event-contract-draft-01a16039-v1.json; HANDOFF.md:933-936",
+    "status": "PARTIAL",
+    "evidence": "The native quality producer is adopted; whole gate R11-QUALITY-FUNDING-CANONICAL run-0002 GREEN at 24,567 per leg (HANDOFF.md:630-637). It explicitly refuses UTC-dependent symbols: src/trader/admin/ctl/market_source.py:2063-2064 raises 'native UTC-dependent predicate not adopted'.",
+    "missing_pieces": "A negative finding stands: U+offset and u_after do not in general enclose UTC(M1) (HANDOFF.md:933-936). A new chronology/event contract (draft status PROOF_OBLIGATIONS_EXPLICIT_UNPROVEN) is needed before any positive. MarketHub still calls the legacy publisher: src/trader/marketdata/session.py:820-823 _run_publisher -> run_pass.",
+    "blocker": "Design proof needed first (local work). Under D1 this is not an R11 plan obligation."
+   },
+   {
+    "id": "HD-07 SI3",
+    "requirement": "SI3 is the Linux vault in the safe box (LX-L6 retargeted): src/trader_safebox/vault/*, the admin/vault shim TMP-SB-L6, and the tests moved to tests/safebox/vault/.",
+    "plan_ref": ".cache/si-design/PLAN.md:1840-1852 (slot: ROADMAP #34, after P4-V)",
+    "status": "BLOCKED",
+    "evidence": "Done in cache only, under .cache/si-design/linux-vault-key-20261021/: authenticated reader (70 tests per leg), composition (133), atomic writer (53 on x64 A/B and ARM A/B), held-auth reader (98 x4), and the scanner prerequisite under native-duration-prerequisite-v1/. In source, src/trader_safebox/vault/ is absent and src/trader/admin/vault/ is unchanged.",
+    "missing_pieces": "The whole SI3 source plus its tests and mutations. The ARM duration SCOPE stage is RED (timeout 124 at 300 s, cause unproven, 46 complete cases retained per ARM leg, HANDOFF.md:322-328, 459-472). Adoption of the cache pieces is pending.",
+    "blocker": "Another phase: the plan slot is after P4-V. The cache preparation can continue locally (it does not need the router), but it cannot be accepted as SI3 before P4-V."
+   },
+   {
+    "id": "HD-08 LE",
+    "requirement": "The operational Learning Engine (LE plan): recorder, ScoreBook, n_eff and fit activation, Autopsy, Lessons, Champion/Challenger.",
+    "plan_ref": ".cache/learning-design/PLAN.md:844 (LE0), :1054 (LE4 'right after Phase 5 and B17'), :1346 (LE11), :1417 (LE13)",
+    "status": "BLOCKED",
+    "evidence": "Bounded pure pieces exist: src/trader_domain/brain_calibration.py and brain_calibration_cohort.py with tests/unit/brain/test_calibration.py and test_calibration_cohort.py. The cohort was accepted by whole gate R11-RECORDED-COHORT-CANONICAL run-0001 (GREEN, 24,699 per leg, HANDOFF.md:297-308). It is labelled TIMING_UNQUALIFIED/CLI_MAJOR_UNQUALIFIED.",
+    "missing_pieces": "No trader.learn runtime, recorder, autopsy, lessons, champion/challenger or activation. There is no proven clock relation for label known-at time (DQ doc :882).",
+    "blocker": "Another phase: LE4 comes after Phase 5 and B17. R11 only reads RiskState.working (Claude plan :397)."
+   },
+   {
+    "id": "HD-09 financial authority",
+    "requirement": "Authority to treat financial facts (account equity and positions, fees, funding, cash) as current and qualified for real-money sizing and dispatch, and LIVE authorization.",
+    "plan_ref": "Claude plan :53-58 hand-offs to P5: H5-04 reconciled AccountReader, H5-09 native fees, H5-10 LiveAuthorization; DQ doc :855-858",
+    "status": "BLOCKED",
+    "evidence": "Types exist: FundingSample src/trader_domain/risk_inputs.py:1159, LiveAuthorization :1686, OperatingFacts :1087, FeeSource Protocol src/trader_domain/risk_ports.py:156. Generic unqualified FACTS9 funding acquisition was accepted (R11-FUNDING-KNOWLEDGE-CANONICAL run-0001 GREEN, 24,625 per leg). PAPER/SIM use configured paper fees (paper_config.py:1694, per the Claude plan).",
+    "missing_pieces": "No production code in src/trader constructs FundingSample (grep finds none), so predicted+last rates have no producer. There is no native FeeSource, no reconciled AccountReader and no LiveAuthorization producer. The account is flat genesis only (virtual_account.py:191).",
+    "blocker": "Another phase (P5 H5-04/09/10), a live account and the user's GO LIVE. Not R11 under the plan text."
+   },
+   {
+    "id": "HD-10 BIRTH-HANDOFF01",
+    "requirement": "A funding-knowledge native provenance barrier: carry the original defining seals of funding_history.py, binance/parsing.py and venues.py from the first load to the consumer, so funding facts could be natively qualified. The related source-design blocker is KCF01: transport dispatch can be replaced during an await. The root accepted KCF01 and chose generic FACTS9 instead.",
+    "plan_ref": ".cache/p4-impl/R11/resume-20261019/native-quality-producer-v1/funding-native-provenance-cutset-v1/defining-birth-seal-handoff-addendum-independent-r11-v1.json (exact_remaining_barrier, native_KCF01_closed=false, stop_design_here=true); HANDOFF.md:256-257, 338-342, 496-501",
+    "status": "BLOCKED",
+    "evidence": "Status SOURCE_ONLY_DEFINING_BIRTH_SEAL_HANDOFF_REMAINS_OPEN_NO_IMPLEMENTATION_GRANT. The file count is a lower bound of 23 paths and is not stated to be sufficient. The KCF01 root decision is recorded in coin-m-funding-knowledge-contract-independent-review-r11-v1.json.",
+    "missing_pieces": "A root-approved bootstrap trust interval or original witness, an executed transitive-root scope, and three owner-local seals. No candidate exists; the 20-file candidate is blocked.",
+    "blocker": "A lead/root design decision, which the file states is not an existing guarantee. No P4 plan line requires native funding qualification; under D1 it moves to P5 H5-09."
+   },
+   {
+    "id": "HD-11 STOP32096 scanner",
+    "requirement": "Speed up the architecture scanner (tests/architecture/rules/scope.py _stream_findings), a prerequisite for the SI3 ARM duration test. STOP32096 is the rejected type-cache approach: its PREP packet sha 32096a00 has status STOP_UNACCEPTED_SOURCE_COUNTERMODEL, and countermodel 7d8d9dbe shows that a custom __class__ can change the ordered groups.",
+    "plan_ref": ".cache/si-design/linux-vault-key-20261021/native-duration-prerequisite-v1/scope-stream-cache2-v1/source-static-PREP-packet-worker-v1.json; lawful alternative in .../scope-stream-lawful-alternative-v1/; HANDOFF.md:329-337, 202-238",
+    "status": "PARTIAL",
+    "evidence": "The lawful alternative is adopted: current hashes are scope.py 55a36c95 and tests/unit/boundary/test_scope_rule.py 18419c95. Focus run R11-SCOPE-NATIVE-EMPTY-FOCUS run-0001 RED (831 passed / 1 failed, a test-oracle error). After the oracle repair, R11-SCOPE-NATIVE-EMPTY-ORACLE1 run-0001 GREEN at 935eac55. Canonical run-0001 was interrupted with no result; run-0002 summary.json verdict INFRA (exit 125, Docker died); run-0003 was running at 16:15 with empty pytest logs.",
+    "missing_pieces": "A canonical whole-gate verdict (GREEN with only the known 5/3/115/6-mypy debts). There is no measured speedup and the ARM timeout cause is unproven, so the SI3 duration test still needs a separate diagnosis.",
+    "blocker": "None; this is local. Only the run-0003 result is pending."
+   },
+   {
+    "id": "HD-12 R12",
+    "requirement": "R12 'ctl risk': src/trader/admin/ctl/risk.py, risk_wiring.py, risk_render.py plus command registration; tests/unit/ctl/test_risk_command.py; tests/integration/risk/data/*.json (5 files); the 'risk limits' and 'risk check' commands with exit codes 0-4.",
+    "plan_ref": "P4 PLAN.md:1162-1203; MV14 sits between R11 and R12 (P4:1603); A9 binds R12 (P4:1811)",
+    "status": "MISSING",
+    "evidence": "src/trader/admin/ctl/ has no risk*.py. tests/unit/ctl has only test_native_risk_* and test_risk_instrument_source.py. tests/integration/risk/ has only test_replay_gates.py and test_replay_volatility.py, with no data/ folder.",
+    "missing_pieces": "All the files above, golden renders, exit-code tests, bad-limits-file tests, and the --limits overlay with USER_SET.",
+    "blocker": "Order dependency: it needs the R11 collector and composition (C5/C6), then MV14. No router or account needed (public data, no key)."
+   },
+   {
+    "id": "HD-13 DQ items owned by Phase 4 (R11/R12)",
+    "requirement": "decision-quality-requirements-2026-10-19.md lines 331-513 assign each item to phases, never to tasks. R12 is never named. R11 is named only in remedy rows A1 (:583), C3 (:594) and D11 (:602) ('current claimed R11 slice' / 'current R11 custody') and in narrative lines :62, :265, :327, :636-637, :850, :855-856.",
+    "plan_ref": "docs/spec/decision-quality-requirements-2026-10-19.md:256-260 (179 items: 113 partial, 57 planned-only, 9 gaps, none fully accepted), :333-513",
+    "status": "PARTIAL",
+    "evidence": "Items listing Phase 4 as an owner, all incomplete. Partial (93): 1,2,3,4,6,7,9,12,14,16,18,19,20,21,24,25,26,27,29,30,31,32,33,34,37,39,40,41,44,47,50,51,53,54,55,57,58,61,63,71,74,76,77,79,81,82,83,85,86,87,89,91,92,96,98,101,103,106,108,109,110,111,115,116,122,123,125,126,127,129,132,133,134,138,140,142,143,146,149,151,152,153,155,159,160,163,168,171,172,176,177,178,179. Planned only (1): 10. Defined gaps (4): 66, 94, 97, 113.",
+    "missing_pieces": "My inference, not stated in the doc: the items that R11 C2-C9 would directly advance are 4 and 12 (Portfolio/current-input integration), 19 (no breach under concurrency = RK-T06), 26 (ceilings bound every approved quantity), 57 (single current pipeline snapshot, independently verified), and 86/89/113/159 (pending/reserved counting and preserved reservations). A1/C3/D11 need the bounded R11 slice finished. Gaps 66/94/97/113 need user-governed policy values.",
+    "blocker": "Gaps 66, 94, 97 and 113 need user decisions on policy, units and thresholds. The other items are partly owned by later phases (5, 10-17)."
+   }
+  ],
+  "notes": "I changed no files. One background grep over .cache was started and is still running; it is read-only and is cut off when this turn ends.\n\nBoard tokens decoded:\n- FullR11: the P4 R11 task.\n- 69: the source-temporal inventory, 38T+4A+18P+9K (HANDOFF.md:3456). It is not decision-quality item 69.\n- 18P: P01-P18, a subset of the 69.\n- ENTRY: executable risk-increasing admission.\n- nativeClock: the owned exchange-corrected clock.\n- UTC: consumers of UTC-dependent quality.\n- SI3: the Linux safe-box vault, slotted after P4-V.\n- LE: the Learning Engine; LE4 comes after Phase 5 and B17.\n- financialauthority: treating financial facts as current and authorizing LIVE (P5 H5-04/09/10).\n- BIRTH-HANDOFF01: the funding native-provenance seal barrier (KCF01 lineage).\n- STOP32096: the rejected scanner type-cache approach. Its lawful replacement is adopted, and its canonical whole gate (run-0003) is pending.\n\nKey finding: Claude 4dacd28e's plan (.cache/p4-impl/R11/claude-completion-20261022/PLAN.md:44-61) shows that 69/18P, native FeeSource, durability, the vault and real ENTRY are not in R11's plan text. Decision D1 (default: accept, under the standing rule at P4:1811) is not yet recorded in docs/spec/readme-answers.md.\n\nWork that can be done locally now: R11-C1 (settle run-0003), then C2-C9 in order, then MV14, then R12."
+ }
+]

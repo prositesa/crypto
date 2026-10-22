@@ -2,3 +2,5 @@ gate R11-SCOPE-NATIVE-EMPTY-CANONICAL: image trader-linux-test:c4c2f8cdce5c, log
 started tools
 started pytest-A
 started pytest-B
+  note: owner order not checked: 'R11-SCOPE-NATIVE-EMPTY-CANONICAL' is not a task label (L<n>)
+GREEN R11-SCOPE-NATIVE-EMPTY-CANONICAL: ledger-exact (16 pytest, 4 mypy, 2 skip entries); pytest-B {'collect': 3, 'failed': 5, 'passed': 24712, 'skipped': 115}; pytest-A {'collect': 3, 'failed': 5, 'passed': 24712, 'skipped': 115}; .cache/linux-gate/R11-SCOPE-NATIVE-EMPTY-CANONICAL/run-0003

@@ -1,0 +1,415 @@
+{
+ "slices": [
+  {
+   "id": "P4-00",
+   "title": "R11-C1: settle canonical gate R11-SCOPE-NATIVE-EMPTY-CANONICAL run-0003",
+   "files": "none (docs/HANDOFF.md Now entry and board row only)",
+   "tests": "none new",
+   "plan_refs": ".cache/p4-impl/R11/claude-completion-20261022/PLAN.md:94-107; HANDOFF.md:134-147",
+   "depends_on": "",
+   "size": "S",
+   "acceptance": "run-0003/summary.json exists with verdict GREEN and is ledger-exact: per leg only the known 5 FAIL / 3 collect / 115 skip, plus the 6 known mypy diagnostics; scripts/linux_ledger.json unchanged. At read time run-0003 had pytest-A.log, pytest-B.log and tools.log but NO summary.json, and run-0002 is INFRA. If RED: fix only the named cause in scope.py or test_scope_rule.py and rerun the same label. If there is no summary: no verdict; rerun. No tracked edits while the gate runs.",
+   "parallel_ok_with": ""
+  },
+  {
+   "id": "P4-01",
+   "title": "R11-C2: reservation lifecycle on the stored ledger (dispatch, fill, UNKNOWN, terminal, expiry, withdraw)",
+   "files": "src/trader_domain/risk_reservations.py (add withdraw, additive); src/trader/risk/reservations.py (Dispatch/Fill/Unknown/Terminal/Withdraw/LifecycleEvent); src/trader/risk/memory_store.py (apply_lifecycle, expire_due; docstring :1-11)",
+   "tests": "tests/unit/risk/test_reservations.py and tests/unit/risk/test_memory_store.py (extend): dispatch then partial fill then terminal; terminal unfilled releases; UNKNOWN past valid_until keeps the whole amount; expire_due at valid_until-1ns kept and at valid_until expired; withdraw RESERVED ok and DISPATCHED refused; Stale on a moved stamp; a dispatched reservation still blocks new increases",
+   "plan_refs": "PLAN.md:1133-1137, 1573 (H-1); claude-completion PLAN.md:108-135",
+   "depends_on": "P4-00",
+   "size": "M",
+   "acceptance": "gate P4-R11-C2 GREEN and ledger-exact. No caller of src/trader mark_dispatched/apply_fill exists today (grep empty); after this slice the repository applies them by CAS, with the book revision +1 and the audit head unchanged. Adds no _Root field and no dispatch caller.",
+   "parallel_ok_with": "P4-02, P4-03, P4-04, P4-05, P4-06, P4-07, P4-08"
+  },
+  {
+   "id": "P4-02",
+   "title": "R11-C3: ephemeral virtual book that stays valid after its first decision; re-derived paper guard; offline ceilings from keys",
+   "files": "src/trader_domain/virtual_account.py (static_positions, virtual_account_state, paper_account_of); src/trader/risk/virtual_account.py; src/trader/risk/paper_guard.py (re-derive facts per root, canary copy or 'guard facts: PAPER (sbox unavailable)', offline CeilingView values from the risk.limits.* offline-copy keys instead of the constants at paper_guard.py:364-388); src/trader/admin/ctl/virtual_account.py (only if a signature changes)",
+   "tests": "tests/unit/risk/test_virtual_account.py, tests/unit/risk/test_paper_guard_source.py, tests/unit/ctl/test_native_guard_policy_binding.py (replace the :445 FINANCIAL_PREDECESSOR_CHANGED assertion with 'facts not derived from the current root are refused'): 2 and then 5 sequential SIMULATION commits bind; open count and gap headroom track pending entries; account as_of equals the owned clock; an unusable clock gives None; the static book (including an optional COIN-M coin pool) appears; empty static book keeps the genesis bytes and hashes",
+   "plan_refs": "PLAN.md:1141, 1653, 1766, 1774, 1689; claude-completion PLAN.md:136-177",
+   "depends_on": "P4-00",
+   "size": "L",
+   "acceptance": "gate P4-R11-C3 GREEN and ledger-exact. LIVE still refused (virtual_account.py:168) and durable stays False. No live GuardFacts field except the canary is read on a non-LIVE book. paper_guard_snapshot formulas are unchanged.",
+   "parallel_ok_with": "P4-01, P4-03, P4-04, P4-05, P4-06, P4-07, P4-08, P4-09"
+  },
+  {
+   "id": "P4-03",
+   "title": "R11-C4: book-selected guard and ceiling sources, composed limit set, CLASS_VIOLATION at load, pinned OFFLINE guard fixture",
+   "files": "src/trader/risk/inputs.py (GuardSelection, select_guard, assemble_limits, AuthoritySource Protocol, offline_guard_selection producing the pinned open GuardFacts labelled 'guard facts: OFFLINE (dry run)'); tests/unit/risk/fakes.py (StaticGuard implementing CeilingSource and GuardFactsSource)",
+   "tests": "NEW tests/unit/risk/test_guard_selection.py: LIVE with missing, stale, sha-mismatched, UNRESTORED or stale-flagged facts gives no open guard (NTC.GUARD_UNAVAILABLE); PAPER/SIM never call live sources except for the canary; the LIVE limit set takes the M1 keys from CeilingView whatever the offline copy says; a working value equal to its ceiling passes and one step above gives SYS.CLASS_VIOLATION; an AI-origin PAPER entry with no registered authority gives NO_BRAIN_AUTHORITY via dry_run; a reduction never calls select_guard; entry_cap_bps comes from CeilingView.max_slippage_bps",
+   "plan_refs": "PLAN.md:1611, 1686-1691, 1732, 1773-1778; claude-completion PLAN.md:178-215 (D2, D7)",
+   "depends_on": "P4-00",
+   "size": "M",
+   "acceptance": "gate P4-R11-C4 GREEN and ledger-exact. No trader_safebox import, no sbox_client, no frozen FakeGuard file. No core config ceiling is read on LIVE. No new property file.",
+   "parallel_ok_with": "P4-01, P4-02, P4-04, P4-05, P4-06, P4-07, P4-08"
+  },
+  {
+   "id": "P4-04",
+   "title": "Chunk-B residual H-5 (D5): AuthorityKind.LAB_ASSUMED_ARMED and authority_admissible(book, kind)",
+   "files": "src/trader_domain/risk_intent.py (append AuthorityKind member; risk_intent.py:213 has only PLAN and ARMING); src/trader_domain/risk_inputs.py (authority_admissible next to liquidity_input_admissible :1517); src/trader_domain/risk_evaluate.py (entry gate call); src/trader_domain/risk_verify.py (independent re-check)",
+   "tests": "tests/unit/risk/test_intent_schema.py, tests/unit/risk/test_r9_contracts.py, tests/unit/risk/test_verify_independence.py: LAB_ASSUMED_ARMED admissible on BACKTEST/SIMULATION; on PAPER/LIVE gives RISK.NO_BRAIN_AUTHORITY; reductions unaffected. Mutation 'assumed authority on PAPER' recorded in .cache/p4-impl/H5AUTH/mutations.json",
+   "plan_refs": "PLAN.md:1573; .cache/p12-design/PLAN.md:155, 580; claude-completion PLAN.md:390 (D5)",
+   "depends_on": "P4-00",
+   "size": "M",
+   "acceptance": "gate P4-CB-H5 GREEN and ledger-exact. The mutation is killed. All existing R9/R10 goldens are byte-unchanged. guard_wire.AuthorityKind is untouched (it is a separate enum).",
+   "parallel_ok_with": "P4-01, P4-02, P4-03, P4-05, P4-06, P4-07, P4-08"
+  },
+  {
+   "id": "P4-05",
+   "title": "AMD6 tripwire: working limits are written only by the learning path",
+   "files": "NEW tests/architecture/test_working_limits_writers.py",
+   "tests": "An AST scan: only src/trader_domain/risk_state.py (resets and step.lower) constructs WorkingLimits or assigns RiskState.working. No src/trader module and no AI tool writes them. A seeded violation is caught. The future learning-governance writer needs a named grant row.",
+   "plan_refs": "PLAN.md:1611, 1613",
+   "depends_on": "P4-00",
+   "size": "S",
+   "acceptance": "gate P4-AMD6-TRIP GREEN and ledger-exact. This can be folded into the next whole gate.",
+   "parallel_ok_with": "P4-01, P4-02, P4-03, P4-04, P4-06, P4-07, P4-08, P4-09"
+  },
+  {
+   "id": "P4-06",
+   "title": "R10 debt: tests/unit/risk/test_determinism.py (needed by R14 ARM64 and H2)",
+   "files": "NEW tests/unit/risk/test_determinism.py",
+   "tests": "The same intent and inputs give byte-identical verdict, RiskCheckRecord and hashes across repeated runs, across shuffled set/dict insertion order and across two PYTHONHASHSEED subprocesses. Pinned SHA-256 of one golden verdict and record for the arm64 comparison. Confirmed absent today: find tests -name test_determinism* returns nothing.",
+   "plan_refs": "PLAN.md:1049, 1229, 1418",
+   "depends_on": "P4-00",
+   "size": "S",
+   "acceptance": "gate P4-R10-DET GREEN and ledger-exact, foldable into the next whole gate. No source change.",
+   "parallel_ok_with": "P4-01, P4-02, P4-03, P4-04, P4-05, P4-07, P4-08, P4-09"
+  },
+  {
+   "id": "P4-07",
+   "title": "AMD6/7 property: no approved intent exceeds a ceiling whatever the working values",
+   "files": "tests/unit/risk/test_engine_limit_properties.py (property file 2; generators kept in-file)",
+   "tests": "A Hypothesis property over arbitrary state.working, including values above the ceiling. Every APPROVED quantity respects min(working, guard step, ceiling). P1 today never varies state.working (test_engine_limit_properties.py:21-76).",
+   "plan_refs": "PLAN.md:1611, 1613, 1622, 1699",
+   "depends_on": "P4-00",
+   "size": "S",
+   "acceptance": "gate P4-AMD6-PROP GREEN and ledger-exact (foldable). There are still exactly three property files.",
+   "parallel_ok_with": "P4-01, P4-02, P4-03, P4-04, P4-05, P4-06, P4-09"
+  },
+  {
+   "id": "P4-08",
+   "title": "R14 GUARD-FENCE P9 in property file 2 (pure L0, done early)",
+   "files": "tests/unit/risk/test_engine_limit_properties.py; tests/unit/risk/strategies.py (generators for books, CeilingView, live GuardFacts and PaperGuardFacts)",
+   "tests": "P9: every APPROVED verdict satisfies G4, G6, G6F, G7 and G9g and fits the GuardFacts caps (G8, G9, G10, G16, G17 with fence_margin), with an independent Fraction oracle written from PLAN.md section 3 of AMD8 that never calls engine helpers",
+   "plan_refs": "PLAN.md:1670-1683, 1786, 328-331",
+   "depends_on": "P4-07",
+   "size": "L",
+   "acceptance": "gate P4-R14-P9 GREEN and ledger-exact. Mutants M97 (fence skipped), M99 (B for B+1), M100 (fence margin ignored), M103 and M104 are killed by P9 (spot run with .cache/p4-impl/mutate.py).",
+   "parallel_ok_with": "P4-01, P4-02, P4-03, P4-04, P4-05, P4-06, P4-09, P4-10, P4-11, P4-12"
+  },
+  {
+   "id": "P4-09",
+   "title": "AMD3/AMD8-M2 R11 tests: authority properties, inverse property, skip-gate golden",
+   "files": "tests/unit/risk/test_engine_gate_properties.py (property file 3; AI-origin generators in-file); tests/unit/risk/test_engine_mutation_guards.py; .cache/p4-impl/R11/mutations-amd3.json",
+   "tests": "Property: an AI-origin entry with a missing, malformed, unregistered (absent from registered_authorities), expired, out-of-scope or LAB_ASSUMED_ARMED-on-PAPER authority is never APPROVED (RISK.NO_BRAIN_AUTHORITY). Inverse: AI-origin reductions with no authority and the guard unavailable stay APPROVED (today generated intents are MANUAL only, test_engine_gate_properties.py:91, engine_support.py:56). A decide() golden with authority_ref absent from registered_authorities.",
+   "plan_refs": "PLAN.md:1557-1560, 1691, 1767, 1769",
+   "depends_on": "P4-04",
+   "size": "M",
+   "acceptance": "gate P4-R11-AMD3 GREEN and ledger-exact. The mutants 'skip the authority gate' and 'accept an expired authority' are killed and recorded.",
+   "parallel_ok_with": "P4-01, P4-02, P4-03, P4-05, P4-06, P4-07, P4-08, P4-10, P4-11"
+  },
+  {
+   "id": "P4-10",
+   "title": "R11-C5: production RiskCollector (candidate + every book symbol, every connected venue)",
+   "files": "src/trader/risk/inputs.py (VenueSources, PolicyTerms, RiskCollector implementing PreviewSource with collect and collect_book; pure projections from OwnedMarketController, PaperConfigurationOwner.fee_rates and VirtualAccount; EvaluationPolicy incl. swing_price/ATR/entry_cap_bps)",
+   "tests": "NEW tests/unit/risk/test_collector.py: candidate plus held symbols present; a held symbol with missing facts REJECTS the entry; a stale second-venue fake contributes 0 per MV-0; Binance-only answer equals the existing dry_run on the same fixtures; RiskEngine.dry_run end to end with RiskCollector on SIMULATION",
+   "plan_refs": "PLAN.md:1124, 1602, 1612; claude-completion PLAN.md:216-252",
+   "depends_on": "P4-02, P4-03",
+   "size": "L",
+   "acceptance": "gate P4-R11-C5 GREEN and ledger-exact. No VenueRegistry (MV21), no AGGREGATE (MV14), no network reads, no admin/ctl/market_source.py behaviour change. Host time is never used.",
+   "parallel_ok_with": "P4-01, P4-08, P4-09"
+  },
+  {
+   "id": "P4-11",
+   "title": "R11-C6: composition root build_risk_engine and K8",
+   "files": "src/trader/admin/ctl/virtual_account.py (build_risk_engine, policy_terms_from_settings, release identity D8); tests/unit/config/test_risk_keys.py (add test_k8_every_phase_4_key_is_read)",
+   "tests": "K8: each Phase 4 key is referenced by a production module outside src/trader/config or consumed by exact name through RiskLimitSet.from_values. NEW tests/unit/ctl/test_risk_engine_wiring.py: the engine is built from the default settings and dry-runs one SIMULATION entry; changing one key changes the policy hash.",
+   "plan_refs": "PLAN.md:476, 1119; claude-completion PLAN.md:253-275",
+   "depends_on": "P4-10",
+   "size": "M",
+   "acceptance": "gate P4-R11-C6 GREEN and ledger-exact. No R12 files, no ctl command, no default or class changed.",
+   "parallel_ok_with": "P4-01, P4-08, P4-09, P4-13"
+  },
+  {
+   "id": "P4-12",
+   "title": "R11-C7: RiskEngine.evaluate (per-book lock, audit before return, INV-20, reserve on approval, RK-T06)",
+   "files": "src/trader/risk/engine.py (evaluate, audit_failures, ReservationIds/DerivedReservationIds, EmergencyJournal/MemoryEmergencyJournal labelled 'Phase 4 memory sink; the durable store is Phase 5'); src/trader/risk/memory_store.py (keyword-only audit_tap seam); tests/unit/risk/fakes.py; .cache/p4-impl/R11/mutations.json",
+   "tests": "NEW tests/unit/risk/test_engine_evaluate.py: RK-T06 (20 gathered SIMULATION entries, independent Fraction oracle over the committed ledger, first-attempt commit spy); dry_run equals evaluate and leaves no trace; duplicate id; stale intent; audit-order tap spy; both audit-failure rules (increase gives REJECTED SYS.AUDIT_WRITE_FAILED with no reservation; a reduction is returned, journaled and counted); UNRESTORED durable LIVE fake; a reduction completes with stalled depth and a raising guard",
+   "plan_refs": "PLAN.md:1121-1129, 1143, 1146-1151, 1155-1158, 1160; claude-completion PLAN.md:276-331 (D9)",
+   "depends_on": "P4-01, P4-11",
+   "size": "L",
+   "acceptance": "gate P4-R11-C7 GREEN and ledger-exact. Mutations killed: M07 reservations not counted, lock removed, audit after return, dry_run reserves, UNRESTORED treated as fresh. No L0 arithmetic change and no dispatch.",
+   "parallel_ok_with": "P4-08, P4-09, P4-13, P4-23"
+  },
+  {
+   "id": "P4-13",
+   "title": "R11-C9a: Portfolio.metrics() and the second SCOPE-LATER grant",
+   "files": "NEW src/trader/risk/portfolio.py (class Portfolio(repository, collector), async metrics(book, scope)); tests/architecture/rules/scope.py (append the Portfolio row with 'ARCHITECTURE AR-P-04'; update the comment at :542); tests/architecture/test_tripwires.py (PHASE_4_LATER_ROWS :63-65 gets two rows)",
+   "tests": "NEW tests/unit/risk/test_portfolio.py: metrics equal L0 book_metrics (risk_book.py:1116) on the same inputs; per-venue scope; the static book appears; COLLATERAL rows kept (A9); no repository change. Grant pin tests test_tripwires.py:279-297 pass with exactly two rows.",
+   "plan_refs": "PLAN.md:1114-1117, 1139, 1152, 1812; claude-completion PLAN.md:361-374",
+   "depends_on": "P4-10",
+   "size": "S",
+   "acceptance": "gate P4-R11-C9A GREEN and ledger-exact. Exactly two PHASE_4_GRANTS rows and no other grant.",
+   "parallel_ok_with": "P4-11, P4-12, P4-14, P4-15, P4-08, P4-09"
+  },
+  {
+   "id": "P4-14",
+   "title": "R11-C8: RiskEngine.recheck (RK-13, H5-02)",
+   "files": "src/trader/risk/engine.py (recheck); src/trader/risk/memory_store.py (RecheckRequest; atomic withdraw-plus-reserve unit; PreparedDecision.superseded_reservation_id); .cache/p4-impl/R11/mutations.json",
+   "tests": "NEW tests/unit/risk/test_engine_recheck.py: each trigger alone (valid_until at == and at -1 ns, limit hash, kill state, position, ceiling_set_sha256 or steps, instrument state D4); no trigger returns the identical prior and the same ledger; replacement leaves one live reservation; a fresh rejection withdraws the prior reservation; the same recheck retried is idempotent; a DISPATCHED or UNKNOWN prior is refused (D10)",
+   "plan_refs": "PLAN.md:1130, 1148, 1159, 1776; claude-completion PLAN.md:332-360",
+   "depends_on": "P4-12",
+   "size": "M",
+   "acceptance": "gate P4-R11-C8 GREEN and ledger-exact. The mutation 'recheck ignores a limit change' is killed.",
+   "parallel_ok_with": "P4-13, P4-08, P4-09, P4-23"
+  },
+  {
+   "id": "P4-15",
+   "title": "R11 AMD4 binding: automatic SYSTEM resume driver (application side)",
+   "files": "NEW src/trader/risk/resume.py (assembles ResumeFacts: cool-off, reconciled, clock_usable, injected brain-delay source default None; calls L0 resume risk_state.py:1039 with actor SYSTEM; memory notice sink, since delivery belongs to P17); src/trader/risk/memory_store.py (audited state-event commit unit with RiskEventRecord/RiskStateRecord, if the existing unit cannot carry it)",
+   "tests": "NEW tests/unit/risk/test_resume_app.py: each automatic resume at its cool-off boundary on the ManualClock; refused while the condition holds; brain delay holds the resume; every resume is audited and emits one notice; a HUMAN-only trip refuses SYSTEM (and HUMAN without a StaticGuard human_resumes record)",
+   "plan_refs": "PLAN.md:1565-1572, 1693, 1716",
+   "depends_on": "P4-14",
+   "size": "M",
+   "acceptance": "gate P4-R11-C10 GREEN and ledger-exact. The mutation 'allow SYSTEM to resume ENGINE_FAULT' stays killed. No e-mail or network.",
+   "parallel_ok_with": "P4-13, P4-08, P4-23"
+  },
+  {
+   "id": "P4-16",
+   "title": "R11-C9b: R11 acceptance (six mutations together, gate P4-R11, decisions recorded)",
+   "files": ".cache/p4-impl/R11/mutations.json (all six of PLAN.md:1155-1160); docs/HANDOFF.md (Now + board: R11 DONE, next MV14); docs/spec/readme-answers.md (D1-D10 defaults under the standing rule, same commit)",
+   "tests": "Re-run every R11 mutation with .cache/p4-impl/mutate.py; each is killed",
+   "plan_refs": "PLAN.md:1154-1160; claude-completion PLAN.md:375-378, 399-412",
+   "depends_on": "P4-05, P4-07, P4-09, P4-13, P4-15",
+   "size": "S",
+   "acceptance": "gate P4-R11 GREEN and ledger-exact. Mutation table complete with 0 survivors. HANDOFF and readme-answers updated.",
+   "parallel_ok_with": "P4-08, P4-23"
+  },
+  {
+   "id": "P4-17",
+   "title": "MV14a: aggregate keys and the pure L0 aggregate layer",
+   "files": "NEW src/trader_domain/risk_aggregate.py (aggregate equity with MV-0 stale rule, one-bet rule, manual coin lock, FAST budget across venues, NavLedger flows on activation/removal); src/trader/config/keys.py (risk.limits.agg.one_venue_per_underlying, exec.manual.lock_scope, venue.<binance|bybit|okx>.trading_enabled; NOT the escalation/contagion keys cancelled by AMD7, PLAN.md:1621); src/trader_domain/risk_limits.py (tighter_or_equal direction rows); docs/GLOSSARY.md (key lines)",
+   "tests": "NEW tests/unit/risk/test_risk_aggregate.py (goldens: NAV activation example; one UNKNOWN venue holding BTC refuses BTC everywhere and allows ETH); tests/unit/config/test_risk_keys.py (key table, K8 covers the new keys)",
+   "plan_refs": ".cache/mv-design/PLAN.md:1359-1404, 672; PLAN.md:1603, 1621",
+   "depends_on": "P4-16",
+   "size": "M",
+   "acceptance": "gate MV14A GREEN and ledger-exact. No sizing on E_agg and no cross-venue hedge credit.",
+   "parallel_ok_with": "P4-23"
+  },
+  {
+   "id": "MV14-B",
+   "title": "MV14b: decide = min(venue layer, aggregate layer) in L0 and in the application",
+   "files": "src/trader_domain/risk_evaluate.py; src/trader_domain/risk_verify.py; src/trader/risk/inputs.py (AGGREGATE scope in the collector); src/trader/risk/engine.py (lock stays per book, not (book, venue)); C26 withdraw-permission pause",
+   "tests": "NEW tests/unit/risk/test_engine_aggregate.py: venue latch vs aggregate latch at the exact boundary; binding_scope in LimitUse and RiskVerdict; a per-venue trip leaves other venues approved (AMD7); P4 R0-R11 goldens byte-unchanged with Binance alone",
+   "plan_refs": ".cache/mv-design/PLAN.md:1363-1372, 331; PLAN.md:1602-1603, 1621",
+   "depends_on": "P4-17",
+   "size": "L",
+   "acceptance": "gate MV14B GREEN and ledger-exact. Every existing golden is unchanged for Binance alone.",
+   "parallel_ok_with": "P4-20, P4-23"
+  },
+  {
+   "id": "MV14-C",
+   "title": "MV14c: MVP-1..7 properties appended to the three P4 property files, 3-venue RK-T06 variant, MV14 mutations",
+   "files": "tests/unit/risk/test_risk_math_properties.py, tests/unit/risk/test_engine_limit_properties.py, tests/unit/risk/test_engine_gate_properties.py, tests/unit/risk/strategies.py, tests/unit/risk/test_engine_evaluate.py; .cache/mv-impl/MV14/mutations.json",
+   "tests": "MVP-1 (with 3 venues x 20 concurrent) through MVP-7 using Fraction oracles; mutations M14-1..M14-8 (M14-9/M14-10 dropped: escalation/contagion removed by AMD7)",
+   "plan_refs": ".cache/mv-design/PLAN.md:1384-1404; PLAN.md:1604, 1621",
+   "depends_on": "MV14-B, P4-08, P4-09",
+   "size": "L",
+   "acceptance": "gate MV14 GREEN and ledger-exact; mutants killed; still exactly three property files.",
+   "parallel_ok_with": "P4-20, P4-23"
+  },
+  {
+   "id": "P4-20",
+   "title": "R12-1: ctl risk group, args, render, exit mapping and 'risk limits'",
+   "files": "NEW src/trader/admin/ctl/risk.py (GROUP 'risk', usage_lines, run_risk, limits handler, --limits overlay: registry types, consistency, USER_SET, tighten-only over the mirror or offline CeilingView, refusal exit 2 naming the key, --json); NEW src/trader/admin/ctl/risk_render.py (limits_lines, limits_json, fraction percent, M77 block with 'from exchange status', 'valid for SIMULATION and PAPER only', ceilings and steps with sha256 and 'enforced by the safe box', ASCII guarantee); src/trader/admin/ctl/app.py (run_risk, usage_lines); src/trader/admin/ctl/entry.py (Vault-free route like _main_market); src/trader/admin/ctl/exit_codes.py (exit_code_for_verdict: 0/1/3/2/4); tests/integration/risk/data/limits_user_example.json",
+   "tests": "NEW tests/unit/ctl/test_risk_command.py (limits part): golden text and --json renders; bad limits files (unknown key, wrong type, contradiction, looser than the mirror) exit 2 naming the key; exit_code_for_verdict matrix; ASCII-only output",
+   "plan_refs": "PLAN.md:1166-1174, 1185-1198, 1779-1782",
+   "depends_on": "P4-17",
+   "size": "M",
+   "acceptance": "gate P4-R12-1 GREEN and ledger-exact. No Vault import on the risk route.",
+   "parallel_ok_with": "MV14-B, MV14-C, P4-23"
+  },
+  {
+   "id": "P4-21",
+   "title": "R12-2: risk_wiring and 'risk check' (public data, dry_run, OFFLINE guard fixture)",
+   "files": "NEW src/trader/admin/ctl/risk_wiring.py (RiskWiring Protocol, a context with no Vault, real wiring: MarketHub start/watch over intent+book symbols, --wait-s bounded wait, one MarketClient.fetch_klines if 1d is short, fetch_instrument_risk + schedule, virtual account from --book/--equity/--mode via P4-02, build_risk_engine via P4-11, dry_run with offline_guard_selection from P4-03); src/trader/admin/ctl/risk.py (check handler); src/trader/admin/ctl/risk_render.py (verdict_lines incl. the weight used from the shared pool); tests/integration/risk/data/intent_btc_long.json, intent_tradfi_long.json, intent_coinm_long.json, book_four_longs.json",
+   "tests": "tests/unit/ctl/test_risk_command.py (check part) + NEW tests/unit/ctl/risk_support.py using the Phase 3 fakes (market_support.ScenarioMarketWiring, virtual_account_support.GenesisWorld): golden verdict renders; exits 0/1/3/4; 'guard facts: OFFLINE (dry run)' line; the four intent/book fixtures load as strict TradeIntent",
+   "plan_refs": "PLAN.md:1166-1168, 1176-1183, 1198-1200, 1781",
+   "depends_on": "P4-20, MV14-C",
+   "size": "L",
+   "acceptance": "gate P4-R12 GREEN and ledger-exact. Offline only in tests; no signed read, write verb or Vault.",
+   "parallel_ok_with": "P4-23"
+  },
+  {
+   "id": "P4-22",
+   "title": "R12-3: architecture guards for the risk group",
+   "files": "NEW tests/architecture/test_ctl_risk_scope.py",
+   "tests": "The risk group modules import no vault, signing, read_adapter or trader_safebox. No admin/ctl module holds a ceiling-writing path (no write to CeilingKey or risk.limits HUMAN rows through core). Seeded violations are caught.",
+   "plan_refs": "PLAN.md:1198, 1783",
+   "depends_on": "P4-21",
+   "size": "S",
+   "acceptance": "gate P4-R12-3 GREEN and ledger-exact (foldable into the next whole gate)",
+   "parallel_ok_with": "P4-23, P4-24, P4-25"
+  },
+  {
+   "id": "P4-23",
+   "title": "R13: Phase 2 leverage cap from the effective limit set / mirror",
+   "files": "src/trader/sys/preflight/checks.py (check_leverage_cap :643: FAIL only for an OPEN position above min(global, family cap); flat symbols reported as INFO; drop the 'Lower the leverage in the Binance app' text at :691); src/trader/admin/ctl/exchange.py (:247-248 cap from the effective set (offline CeilingView LEVERAGE and family max_leverage, keys.py:1500, 1520) when --max-leverage is absent, the flag still wins; help text :99, :186); src/trader/sys/preflight/report.py (:377)",
+   "tests": "tests/unit/ctl/test_preflight_checks.py, tests/unit/ctl/test_exchange_commands.py: open vs flat; family cap binding; cap from the limit set by default; flag overrides. Mutations 'a flat symbol judged' and 'the family cap ignored' in .cache/p4-impl/R13/mutations.json",
+   "plan_refs": "PLAN.md:1208-1222, 1784; readme-answers.md:133 (R13 approved)",
+   "depends_on": "P4-11",
+   "size": "S",
+   "acceptance": "gate P4-R13 GREEN and ledger-exact; both mutants killed",
+   "parallel_ok_with": "P4-12, P4-14, P4-15, P4-16, P4-17, MV14-B, MV14-C, P4-20, P4-21, P4-22"
+  },
+  {
+   "id": "P4-24",
+   "title": "R14 GLOSSARY one-liners",
+   "files": "docs/GLOSSARY.md",
+   "tests": "Existing documented-names tests (tests/unit/config/test_documented_names.py) stay green. Lines for GUARD.HEADROOM_GAP, GUARD.CANCEL_TERMINAL, GUARD.FEE_ABOVE_CEILING, GUARD_DISAGREE, trip source GUARD, HUMAN_SAFEBOX (0 hits today) plus a full audit of R8-R13/MV14 names",
+   "plan_refs": "PLAN.md:1235, 1795-1800",
+   "depends_on": "MV14-C, P4-21",
+   "size": "S",
+   "acceptance": "Every new R8-R14/MV14 public name has one GLOSSARY line; gate folded into P4-R14",
+   "parallel_ok_with": "P4-22, P4-25"
+  },
+  {
+   "id": "P4-25",
+   "title": "R14-1: phase 4 exit names and ARM64 spot tests",
+   "files": "src/trader/config/keys.py (:115 PHASE_EXIT_NAMES gets {4: ('invariants_green','property_cases',*COMMON_EXIT_NAMES)}); scripts/linux_gate.py (ARM64_SPOT_TESTS :193 append-only: tests/unit/risk/test_risk_math_golden.py, test_risk_math_properties.py, test_determinism.py)",
+   "tests": "tests/unit/config/test_posture_and_phase_gate.py: pin the phase 4 names; invariants_green = INV-02, INV-05, INV-06, INV-17, GUARD-FENCE; property_cases = 10000",
+   "plan_refs": "PLAN.md:1228-1229, 1245-1247, 1786",
+   "depends_on": "P4-06, P4-17",
+   "size": "S",
+   "acceptance": "gate P4-R14-1 GREEN and ledger-exact. linux_gate.py is edited only while no gate runs.",
+   "parallel_ok_with": "P4-22, P4-24"
+  },
+  {
+   "id": "P4-26",
+   "title": "R14-2: phase report and exit runs",
+   "files": "NEW docs/evidence/phase-4/report.md (what was built, limits table with label, how to run, what Phase 5 adds H5-01..H5-12 without H5-11, section 'ceiling guard split'); scripts/linux_gate.py (profile pass-through ONLY if the thorough run proves it necessary)",
+   "tests": "Runs: gate P4-R14; linux_gate.py arm64 --label P4-R14; linux_gate.py pytest --leg B -- --hypothesis-profile=thorough --hypothesis-show-statistics on the three property files",
+   "plan_refs": "PLAN.md:1230-1247, 1788",
+   "depends_on": "P4-08, P4-22, P4-23, P4-24, P4-25",
+   "size": "M",
+   "acceptance": "P4-R14 GREEN and ledger-exact; arm64 GREEN; statistics show 10,000 examples per property; report matches code",
+   "parallel_ok_with": ""
+  },
+  {
+   "id": "P4-27",
+   "title": "H1 limit-bypass adversary",
+   "files": "NEW tests/unit/risk/test_hardening_bypass.py; root fixes in src only as findings require; .cache/p4-impl/H1/findings",
+   "tests": "All attacks of PLAN.md:1393-1407 plus AMD8 (fence escapes, MARKET without worst_entry_price, canary escape, registered-authority mismatch, stale GuardFacts as open, over-ceiling straight to the gate, core.sock loosening, stale ceilings, forged/replayed snapshot) and AMD5 split attacks across venues",
+   "plan_refs": "PLAN.md:1386-1408, 1604, 1789",
+   "depends_on": "P4-26",
+   "size": "L",
+   "acceptance": "gate P4-H1 GREEN; one line per finding (attack, failing test id before fix, fix); no new property file",
+   "parallel_ok_with": ""
+  },
+  {
+   "id": "P4-28",
+   "title": "H2 arithmetic adversary",
+   "files": "NEW tests/unit/risk/test_hardening_arithmetic.py; root fixes only as findings require",
+   "tests": "Extremes, every rounding direction, inverse zero denominators, tier oscillation, CVaR bisection edges, 1E-12 at a limit, AMD8 fence arithmetic (inverse W in USD, unified leverage bound, m_eff, phi_s per side, G9g inverse and ADD at L_g); arm64 pinned-hash comparison of golden/properties/determinism",
+   "plan_refs": "PLAN.md:1410-1418, 1790",
+   "depends_on": "P4-27",
+   "size": "L",
+   "acceptance": "gate P4-H2 GREEN; arm64 hashes equal; findings listed",
+   "parallel_ok_with": ""
+  },
+  {
+   "id": "P4-29",
+   "title": "H3 data-quality gating adversary",
+   "files": "NEW tests/unit/risk/test_hardening_gates.py; root fixes only as findings require",
+   "tests": "Every M55 item reaches NO_TRADE with NTC codes verbatim; inverse: every reduction approved under every failure; GuardFacts stale/UNRESTORED treated as closed; PAPER never reads live facts",
+   "plan_refs": "PLAN.md:1420-1430, 1791",
+   "depends_on": "P4-28",
+   "size": "M",
+   "acceptance": "gate P4-H3 GREEN; findings listed",
+   "parallel_ok_with": ""
+  },
+  {
+   "id": "P4-30",
+   "title": "H4 mutation testing and kill table",
+   "files": ".cache/p4-impl/H4/ (mutations.json, kill table); killing tests in the owning test files",
+   "tests": "Re-apply every task's mutation list (R0-R13, MV14, AMD3, H5-AUTH), M54-M57, M57b, M97-M107, the A9 collateral list, plus at least 20 own mutations; each survivor gets a killing test",
+   "plan_refs": "PLAN.md:1432-1436, 1792, 1819, 1604",
+   "depends_on": "P4-29",
+   "size": "L",
+   "acceptance": "gate P4-H4 GREEN; kill table (~100 lines) with 0 unexplained survivors",
+   "parallel_ok_with": ""
+  },
+  {
+   "id": "P4-31",
+   "title": "V final read-only verifier",
+   "files": "none (read-only); verdict recorded in docs/HANDOFF.md by the lead",
+   "tests": "Gate twice on the same tree; arm64; thorough exit run; scope scan (no order/cancel/leverage/margin write code, no new signed endpoint, exactly two restricted grants, no SCOPE-TRADE, no LIVE ceiling read from core config, no live GuardFacts field other than canary on non-LIVE); git status clean; report matches code",
+   "plan_refs": "PLAN.md:1438-1449, 1793",
+   "depends_on": "P4-30",
+   "size": "M",
+   "acceptance": "Both gates GREEN and identical; all scans clean; then the lead asks the user to run ctl risk limits/check (see blocked)",
+   "parallel_ok_with": ""
+  }
+ ],
+ "blocked": [
+  {
+   "item": "Frozen FakeGuard in tests/invariants with its MANIFEST entry, and the INDEP-02 test (R11A-20)",
+   "blocker": "tests/invariants is SAFE_BOX class: changing it needs two reviewers from two other vendors plus the user's approval (tests/invariants/__init__.py:9-11). Owner SI6. Until then R11 uses the test-local StaticGuard (D2, P4-03)."
+  },
+  {
+   "item": "Production sbox_client and the LIVE CeilingSource, GuardFactsSource, guard.leverage_bound and LIVE ceiling loader with the sha256 check (R11A-15/17, R12 mirror read)",
+   "blocker": "No sbox server exists; src/trader_safebox holds only wire and codes. Owner SI9. LIVE paths are tested only with StaticGuard, and R12 shows the offline profile."
+  },
+  {
+   "item": "HUMAN_SAFEBOX clearing of HUMAN-only trips on LIVE (GuardFacts.human_resumes)",
+   "blocker": "Needs the sbox safe-box page and its facts (SI). Only the PAPER/test path is covered, in P4-15."
+  },
+  {
+   "item": "ARM64_SPOT_TESTS += tests/safebox/frozen/test_guard_properties.py (R14 AMD8)",
+   "blocker": "The file does not exist. It is a frozen SI deliverable (.cache/si-design/PLAN.md G-P1..G-P11) and is not in MANIFEST.toml."
+  },
+  {
+   "item": "The learning-governance writer of WorkingLimits (AMD6 class W)",
+   "blocker": "The Learning Engine (LE4) comes after Phase 5 and B17. P4-05 writes the tripwire with an allow-list of only risk_state.py."
+  },
+  {
+   "item": "exec.entry.max_slippage_bps.<family> key (R11A-22)",
+   "blocker": "Phase 5 key, not defined yet. R11 takes entry_cap_bps from CeilingView.max_slippage_bps (offline copy)."
+  },
+  {
+   "item": "LiveAuthorization producer, reconciled AccountReader, native FeeSource, durable RiskStore/AuditSink/EmergencyJournal, dispatch caller of the lifecycle, real ENTRY (HD-04/09)",
+   "blocker": "Phase 5 (H5-03/04/08/09/10) and the user's GO LIVE. LIVE evaluate answers NTC.LIVE_NOT_AUTHORIZED."
+  },
+  {
+   "item": "VenueRegistry and real Bybit/OKX account and market sources (R11A-08)",
+   "blocker": "MV21 (after P5-E17). The collector iterates a VenueId-to-VenueSources mapping with Binance only."
+  },
+  {
+   "item": "Kraken in R5-R14 and MV14 (to_aggregate_unit, KRAKEN_PF, settlement keys)",
+   "blocker": "The Kraken P4 amendment exists only at .cache/kr-design/PLAN.md:2222-2282. It was never appended, and its number collides with AMENDMENT 9 (lead decision D6). trader_domain.settlement (KR1) is absent."
+  },
+  {
+   "item": "69-row temporal compiler / effective18P / nativeClock governance / UTC(M1) chronology / BIRTH-HANDOFF01 funding provenance (HD-02/03/05/06/10)",
+   "blocker": "No P4 plan line requires them. Under D1 (default accept, recorded in P4-16) they move to their owners (P4-H1/H3 candidates, P5 H5-09). UTC also needs a design proof first."
+  },
+  {
+   "item": "SI3 Linux vault and the Learning Engine runtime (HD-07/08)",
+   "blocker": "Other phases: SI3 is slotted after P4-V, and LE4 after Phase 5 and B17."
+  },
+  {
+   "item": "R12 user check: linux_gate.py run of 'ctl risk check' with intent_btc_long.json and of 'risk limits', with the measured weight below 40/2,400",
+   "blocker": "Needs the user to run it on the laptop Docker against live public Binance after P4-21."
+  },
+  {
+   "item": "V final step: the user's approval to close Phase 4",
+   "blocker": "User decision after P4-31."
+  },
+  {
+   "item": "Decision-quality gaps 66, 94, 97 and 113",
+   "blocker": "They need user-governed policy values (units and thresholds)."
+  }
+ ],
+ "corrections": "I spot-checked these in C:/Users/NSDAA/CRYPTO at main e52cc89e.\n(1) Confirmed: src/trader/risk/ has no portfolio.py. RiskEngine (engine.py:158-171) has only dry_run and feasibility, and its docstring at :159 says evaluate/recheck are not delivered.\n(2) Confirmed: PHASE_4_GRANTS has one row (tests/architecture/rules/scope.py:543-551), and the comment at :542 says Portfolio has no row until it exists.\n(3) Confirmed: tests/unit/config/test_risk_keys.py has no K8 test. The tests are K1-K7, K9, K11 and guard tests, and :1 says 'K8 lands in R11'.\n(4) Confirmed: nothing in src/trader calls mark_dispatched, apply_fill, confirm_terminal, mark_unknown, apply_lifecycle or expire_due (grep is empty).\n(5) Confirmed: R13 is untouched. checks.py:643 still takes (facts, cap: int|None), and :691 still says 'Lower the leverage in the Binance app'. Also keys.py:115 PHASE_EXIT_NAMES has phase 1 only, test_determinism.py exists nowhere under tests, and src/trader/admin/ctl has no risk*.py. MV14 is also MISSING: there is no src/trader_domain/risk_aggregate.py. RiskScope.aggregate, NavLedger and binding_scope already exist in L0.\n\nCorrections to the auditors:\n(a) R12-C6, R14-gate-runs and most of V were marked BLOCKED, but they are only ORDER dependencies (R11 C5/C6, then MV14). No router, account or external party is needed. Only the user's R12 check and the Phase 4 close approval are truly blocked.\n(b) R11A-13 (the working-limits tripwire) can be written now with an allow-list of risk_state.py only. Only the future learning-path grant waits.\n(c) MV14 must drop the escalation and contagion keys and mutations M14-9/M14-10. AMENDMENT 7 (PLAN.md:1621) removed them.\n(d) run-0003 of R11-SCOPE-NATIVE-EMPTY-CANONICAL had NO summary.json at read time (only pytest-A/B and tools logs). run-0002's summary is INFRA. P4-00 is therefore still open.\n(e) D1-D10 are not yet recorded in docs/spec/readme-answers.md (grep finds only the unrelated 2026-10-09 D1). Engine_support.entry_case is MANUAL (engine_support.py:56), which confirms the AMD3 AI-origin gap. GLOSSARY has 0 hits for HUMAN_SAFEBOX, GUARD_DISAGREE and HEADROOM_GAP.\n(f) I added two slices the Claude C1-C9 plan omits but the plan binds to R11: the AMD4 automatic SYSTEM resume driver ('binds R8, R11', PLAN.md:1565) and the AMD3/AMD6 R11 test obligations (PLAN.md:1560, 1613). I also moved the hard-coded offline ceilings (paper_guard.py:364-388) into P4-02, so P4-03 stays file-disjoint.\n(g) Parallel marks mean the slices touch disjoint files only. The project rules (AGENTS.md; claude-completion PLAN.md:65-67) still allow ONE whole gate at a time and no tracked edits while a gate runs. Parallel slices can share implementation time and focused test runs, but their gates must be serialized (several small ones can fold into one whole gate). The user forbids new worktrees or checkouts for this task."
+}

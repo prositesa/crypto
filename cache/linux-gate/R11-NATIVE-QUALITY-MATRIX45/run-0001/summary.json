@@ -1,0 +1,32 @@
+{
+ "label": "R11-NATIVE-QUALITY-MATRIX45",
+ "head": "18c7e3b60287e5a860ba3b1106cfed17d0148b39",
+ "verdict": "RED",
+ "findings": [
+  "step run failed with exit 1"
+ ],
+ "started_utc": "2026-10-22T01:09:09.656391+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 141140,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 8.3,
+   "tail": "{\"files\": 970, \"directories\": 114, \"skipped\": 0}",
+   "files": 970,
+   "directories": 114,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.3,
+   "tail": ""
+  },
+  "run": {
+   "exit": 1,
+   "seconds": 32.5,
+   "tail": ""
+  }
+ }
+}

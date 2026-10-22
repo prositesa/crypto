@@ -5,6 +5,10 @@ commit. History stays in git; this file says only what is true now.
 
 ## ملخص للمستخدم (Arabic summary for the user)
 
+- 2026-10-22: اكتمل تدقيق نشر754 ملفًا مختارًا إلى GitHub:753 مطابقة
+  حرفيًا وHANDOFF قابل للاستعادة الدقيقة؛ لا مفقود ضمن المجموعة.
+
+
 - 2026-10-22: البوابة الشاملة لأداة تدقيق سجلات المعايرة GREEN بمراجعتين،
   مع24,699 نجاحًا لكل مسار والديون القديمة المطابقة. اكتملت اختبارات
   B8 المعزولة (201 حالة جديدة)؛ تفعيل B8 والتعلّم التشغيلي لم يكتمل بعد.
@@ -128,6 +132,22 @@ commit. History stays in git; this file says only what is true now.
 - سجلات المحادثات لا تُرفع لأنها تحتوي مفاتيح لصقتها سابقاً في المحادثة؛ تبقى على جهازك وعلى claude.ai.
 
 ## Now (2026-10-19; Codex laptop sequential continuation; earlier context preserved below)
+
+- 2026-10-22 FINAL selected-publication audit CLOSED, reuse without rerun.
+  N/selected-final754-publication-independent-audit-linux-01a16039-v1.json
+  =38e23af0/evidence83dbbb86: published immutable main0729a0bf/state4e96ca22,
+  selected754=753RAW_EXACT+HF1canonicalLF/exactrawreconstructable;0missing/
+  unexplainedmismatch. Historical95036+abac HFraw also reconstruct exactly.
+  Root independently verified currentHF canonical+rawrecipe3408 and SAME2
+  rawstate blobs, in addition to delegated full754audit. No memorycopies.
+  Backgroundsync legitimately advancedstate8a32;4e96isancestor, audit is of
+  pinnedpublishedsnapshot, NOTlatest/fullcache. Earlier metadataSTOPs retained,
+  no producttest/blob-batch rerun. Code/whole24699/B8/finite/D results below
+  unchanged. NEXT finalnormalSYNC publishes this ack and audit evidence;
+  then successor continues SAME R11 from scannerSTOP32096 countermodel or
+  BIRTH-HANDOFF01 custody barrier. No functional job remains running; reuse
+  all closed gates/observations, no actualphase/Clock/LE/financial acceptance.
+
 
 - 2026-10-22 SAME root01a16039 COHORT2 WHOLE DUAL-CLOSED/BOUNDED ACCEPTED.
   main95036b51 exact source69c9237f/test2d5f3186; ordinary original gate

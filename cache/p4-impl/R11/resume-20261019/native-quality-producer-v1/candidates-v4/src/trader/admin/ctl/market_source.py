@@ -1175,13 +1175,12 @@ class BinanceMarketSource:
 
     def _native_quality_prepared(
         self,
-        publisher: VerdictPublisher,
         invocation: _ProducerInvocation,
     ) -> tuple[NativeQualityPassPublication, _NativeQualityUpdate] | None:
         """All captured inputs, copies, math and outward allocation precede the CAS."""
         from trader.marketdata.publisher import _evaluate_native_quality  # noqa: PLC0415 - cyclic fixed producer seam
 
-        expected = invocation.expected_root
+        expected = cast("_Root | None", invocation.expected_root)
         if expected is None or expected.market is None:
             raise NativeQualityUnavailableError("native root unavailable")
         native = expected.market.native_quality
@@ -1195,7 +1194,10 @@ class BinanceMarketSource:
             invocation
         ):
             return None
-        reading = _READ_BRACKET(self._bundle._clock)
+        clock = self._bundle._clock
+        if type(clock) is not SystemClock:
+            raise NativeQualityUnavailableError("native SystemClock is required")
+        reading = _READ_BRACKET(clock)
         plan = compile_clock_plan(
             expected.clock.snapshot,
             reference=reading,
@@ -1225,9 +1227,9 @@ class BinanceMarketSource:
             "VerdictPublisher._produce_native_quality",
             control=MarketControlKind.QUALITY_CLOSED,
         )
-        candidate = None
+        candidate: tuple[_ProducerInvocation, _NativeQualityUpdate] | None = None
         try:
-            prepared = self._native_quality_prepared(publisher, invocation)
+            prepared = self._native_quality_prepared(invocation)
             if prepared is None:
                 return None
             outward, update = prepared
@@ -1804,7 +1806,7 @@ def _nq_values(value: object, kind: type[object]) -> dict[str, Any]:
     for name, descriptor in descriptors:
         if vars(kind).get(name) is not descriptor:
             raise NativeQualityUnavailableError("native field descriptor differs")
-        if name == "__dict__":
+        if name == "__dict__" and type(descriptor) is GetSetDescriptorType:
             raw = descriptor.__get__(value, kind)
             if type(raw) is not dict or any(type(key) is not str for key in raw):
                 raise NativeQualityUnavailableError("native field keys differ")
@@ -2000,7 +2002,7 @@ def _nq_connections(
 ) -> tuple[tuple[tuple[str, ConnectionFacts], ...], tuple[int, ...]]:
     runners = _nq_dict(_nq_values(hub._supervisor, ConnectionSupervisor)["_runners"])
     connections = []
-    reconnects = []
+    reconnects: list[int] = []
     for runner in runners.values():
         values = _nq_values(runner, _NQRunner)
         policy = _nq_values(values["policy"], _NQLinkPolicy)

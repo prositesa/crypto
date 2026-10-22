@@ -482,7 +482,7 @@ class OwnedMarketController:
         )
         rows = market.observations
         if native_update is not None:
-            from trader.admin.ctl.market_source import _NQ_VALIDATE, BinanceMarketSource
+            from trader.admin.ctl.market_source import _NQ_VALIDATE, BinanceMarketSource  # noqa: PLC0415 - cyclic native bridge validator
 
             if (
                 len(delta.updates) != 1

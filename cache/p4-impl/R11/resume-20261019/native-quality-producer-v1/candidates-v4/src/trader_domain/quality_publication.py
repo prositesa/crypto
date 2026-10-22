@@ -454,7 +454,7 @@ def _copy_native_history(value: object) -> _NativeQualityHistory:
     row = _original(value, _NativeQualityHistory)
     tracks = []
     for item in _native(row.tracks, tuple):
-        if type(item) is not tuple or len(item) != 3:
+        if type(item) is not tuple or len(item) != _NATIVE_ACTIVITY_ARITY:
             raise ValueError("native history track shape")
         subject, kind, original = item
         track = _original(original, _NativeTrack)

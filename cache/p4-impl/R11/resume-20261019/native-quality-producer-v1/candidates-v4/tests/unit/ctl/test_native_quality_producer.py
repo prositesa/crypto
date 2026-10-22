@@ -1,7 +1,12 @@
 """Genuine original native producer; these fixtures start no live runtime."""
 
+import pytest
+
 from tests.unit.ctl import test_stage_a_wiring as prior
-from trader_domain.quality_publication import NativeQualityPassPublication
+from trader_domain.quality_publication import (
+    NativeQualityPassPublication,
+    NativeQualityUnavailableError,
+)
 
 
 def test_original_nonempty_native_producer_and_second_history_winner() -> None:
@@ -59,9 +64,6 @@ def test_actual_reset_blocks_native_continuation_without_erasing_winner() -> Non
     blocked = world.repository._capture_root().market.native_quality
     assert blocked.last_winner is winner
     assert blocked.continuation is None
-    import pytest
-
-    from trader_domain.quality_publication import NativeQualityUnavailableError
 
     with pytest.raises(NativeQualityUnavailableError, match="continuation unavailable"):
         world.source.produce_native_quality()

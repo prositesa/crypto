@@ -1,0 +1,96 @@
+{
+  "baseline_tests": [
+    "test_actual_mutated_nested_pack_refuses_before_parse[PUBLIC_SYNTHETIC_GROUNDING_CANARY_01a16039]",
+    "test_actual_mutated_nested_pack_refuses_before_parse[value0]",
+    "test_b1_ok_does_not_mean_b2_valid[{}-PROV.INVALID_OUTPUT]",
+    "test_full_b1_revalidation_precedes_parser[output_sha256-0000000000000000000000000000000000000000000000000000000000000000]",
+    "test_held_deadline_is_not_extended[201]",
+    "test_identity_checked_before_parser[provider_id-codex_cli]",
+    "test_nonforecast_requires_explicit_candidate[brain.advisor.v1]",
+    "test_nonforecast_requires_explicit_candidate[brain.decision.v1]",
+    "test_original_context_errors_are_closed_caller_errors[pack]",
+    "test_parser_foreign_error_has_fixed_context_and_cleared_own_refs[RuntimeError-UNAVAILABLE]"
+  ],
+  "mutants": [
+    {
+      "id": "G01-no-real-B2-parse",
+      "before": "parsed = parse_output(\n                                    held_result.output_json,\n                                    held_request.output_schema_id,\n                                    held_request,\n                                    held_pack,\n                                    mode=mode,\n                                    symbol=symbol,\n                                    policy=held_policy,\n                                )",
+      "after": "parsed = Parsed(OutputSchemaId.FORECAST, None)",
+      "tests": [
+        "test_b1_ok_does_not_mean_b2_valid[{}-PROV.INVALID_OUTPUT]"
+      ]
+    },
+    {
+      "id": "G02-provider-rebind",
+      "before": "held_result.provider_id is bound_provider",
+      "after": "True",
+      "tests": [
+        "test_identity_checked_before_parser[provider_id-codex_cli]"
+      ]
+    },
+    {
+      "id": "G03-B1-validation-bypass",
+      "before": "held_request, held_result = _request(request), _result(result)",
+      "after": "held_request, held_result = _request(request), result",
+      "tests": [
+        "test_full_b1_revalidation_precedes_parser[output_sha256-0000000000000000000000000000000000000000000000000000000000000000]"
+      ]
+    },
+    {
+      "id": "G04-nested-pack-revalidation-bypass",
+      "before": "held_pack = EvidencePack.model_validate(tree, strict=True)",
+      "after": "held_pack = pack",
+      "tests": [
+        "test_actual_mutated_nested_pack_refuses_before_parse[value0]"
+      ]
+    },
+    {
+      "id": "G05-emitted-serialization-warning",
+      "before": "tree = pack.model_dump(mode=\"python\", warnings=\"error\")",
+      "after": "tree = pack.model_dump(mode=\"python\", warnings=True)",
+      "tests": [
+        "test_actual_mutated_nested_pack_refuses_before_parse[PUBLIC_SYNTHETIC_GROUNDING_CANARY_01a16039]"
+      ]
+    },
+    {
+      "id": "G06-required-candidate-bypass",
+      "before": "held_request.output_schema_id == OutputSchemaId.FORECAST.value\n                        or symbol is not None",
+      "after": "True",
+      "tests": [
+        "test_nonforecast_requires_explicit_candidate[brain.advisor.v1]"
+      ]
+    },
+    {
+      "id": "G07-deadline-bypass",
+      "before": "if held_result.received_utc_ns <= held_request.deadline_utc_ns:",
+      "after": "if True:",
+      "tests": [
+        "test_held_deadline_is_not_extended[201]"
+      ]
+    },
+    {
+      "id": "G08-owned-pack-retention",
+      "before": "        held_request = held_result = held_pack = held_policy = tree = parsed = None",
+      "after": "        held_request = held_result = held_policy = tree = parsed = None",
+      "tests": [
+        "test_original_context_errors_are_closed_caller_errors[pack]"
+      ]
+    },
+    {
+      "id": "G09-foreign-context",
+      "before": "except Exception as error:  # noqa: BLE001 -- No foreign text, warnings or context escape.\n        answer = None",
+      "after": "except Exception as error:\n        raise GroundingContractError(\"UNAVAILABLE\")",
+      "tests": [
+        "test_parser_foreign_error_has_fixed_context_and_cleared_own_refs[RuntimeError-UNAVAILABLE]"
+      ]
+    },
+    {
+      "id": "G10-candidate-substitution",
+      "before": "symbol=symbol,",
+      "after": "symbol=None,",
+      "tests": [
+        "test_nonforecast_requires_explicit_candidate[brain.decision.v1]"
+      ]
+    }
+  ]
+}

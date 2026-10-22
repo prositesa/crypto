@@ -12,8 +12,8 @@ the subject ``global``, the global aggregate, and then each symbol again with th
 (its floor, its codes, its entry gate).
 
 Owner document: MARKET_INTELLIGENCE.md section 11 (MI-Q01 to MI-Q09 and rules MD-01 to MD-54);
-    master-prompt.md Mط·آ¢ط¢آ§55 (stale market data, invalid price, missing order book and abnormal
-    latency mean no trade) and Mط·آ¢ط¢آ§66 (never assume what happened while disconnected); the Phase 3
+    master-prompt.md Mط·آ·ط¢آ·ط·آ¢ط¢آ¢ط·آ·ط¢آ¢ط·آ¢ط¢آ§55 (stale market data, invalid price, missing order book and abnormal
+    latency mean no trade) and Mط·آ·ط¢آ·ط·آ¢ط¢آ¢ط·آ·ط¢آ¢ط·آ¢ط¢آ§66 (never assume what happened while disconnected); the Phase 3
     design of 2026-10-10 (decisions D9 to D18, task T13 and the user's amendment of the same day).
 Filled in: Phase 3 (AR-P-03), READ SIDE ONLY.
 
@@ -50,11 +50,8 @@ from trader_domain.clock import NS_PER_MS, NS_PER_S, Clock, OffsetEstimate
 from trader_domain.contract_family import ContractRecord, ContractVenue
 from trader_domain.market_models import DataSource, MarkPriceTick, StreamHost, SymbolSnapshot
 from trader_domain.market_quality import (
-    Admission,
     ActivityRate,
-    LatencyTracker,
-    SampleWindow,
-    _Track,
+    Admission,
     BookFacts,
     BookPolicy,
     ConnectionFacts,
@@ -64,18 +61,21 @@ from trader_domain.market_quality import (
     GlobalVerdict,
     InputKind,
     InputVerdict,
+    LatencyTracker,
     LinkPhase,
     MarkFacts,
     QualityPolicy,
     Reason,
     RestProof,
     RestRttWindow,
+    SampleWindow,
     SeriesFacts,
     SymbolRequirements,
     SymbolVerdict,
     TopFacts,
     VerdictHysteresis,
     VerdictStatus,
+    _Track,
     aggregate_global,
     aggregate_symbol,
     evaluate_book,
@@ -91,14 +91,25 @@ from trader_domain.market_quality import (
     evaluate_rest_rtt,
     evaluate_resume,
 )
-from trader_domain.market_source import MarketControlKind, _SourceFamily, _SourceOperations
+from trader_domain.market_source import (
+    MarketControlKind,
+    _NativeQualityUpdate,
+    _ProducerInvocation,
+    _SourceFamily,
+    _SourceOperations,
+)
 from trader_domain.order_book import BookState
 from trader_domain.quality_publication import (
-    NativeQualityPassPublication, NativeQualityTime, NativeQualityUnavailableError,
-    _NativeQualityRaw, _NativeQualityHistory, _NativeTrack, _copy_native_history,
     LegacyQualityTime,
+    NativeQualityPassPublication,
+    NativeQualityTime,
+    NativeQualityUnavailableError,
     QualityPassPublication,
     QualityPassRow,
+    _copy_native_history,
+    _NativeQualityHistory,
+    _NativeQualityRaw,
+    _NativeTrack,
 )
 from trader_domain.stream_seam import StreamRoute
 
@@ -317,7 +328,9 @@ class VerdictPublisher:
         self._seen: set[tuple[str, InputKind]] = set()
         self._last_global: tuple[GlobalState, bool] | None = None
         self._passes = 0
-        self._native_quality_candidate = None
+        self._native_quality_candidate: tuple[_ProducerInvocation, _NativeQualityUpdate] | None = (
+            None
+        )
 
     @property
     def passes(self) -> int:
@@ -398,7 +411,9 @@ class VerdictPublisher:
 
     # -- the pass -----------------------------------------------------------------------------
 
-    def _produce_native_quality(self, bridge: "BinanceMarketSource") -> NativeQualityPassPublication | None:
+    def _produce_native_quality(
+        self, bridge: "BinanceMarketSource"
+    ) -> NativeQualityPassPublication | None:
         from trader.admin.ctl.market_source import _NQ_RUN, BinanceMarketSource  # noqa: PLC0415 - cyclic original bridge
 
         if type(bridge) is not BinanceMarketSource:
@@ -721,7 +736,6 @@ class _NativeFrozenPorts:
 
     def __init__(self, raw: _NativeQualityRaw) -> None:
 
-
         if type(raw) is not _NativeQualityRaw:
             raise TypeError("exact native raw quality is required")
         self.raw = raw
@@ -815,7 +829,9 @@ class _NativeEvaluation:
 
 
 def _evaluate_native_quality(
-    raw: _NativeQualityRaw, original: _NativeQualityHistory, time: NativeQualityTime,
+    raw: _NativeQualityRaw,
+    original: _NativeQualityHistory,
+    time: NativeQualityTime,
 ) -> tuple[NativeQualityPassPublication, _NativeQualityHistory]:
 
     if type(raw) is not _NativeQualityRaw or type(time) is not NativeQualityTime:

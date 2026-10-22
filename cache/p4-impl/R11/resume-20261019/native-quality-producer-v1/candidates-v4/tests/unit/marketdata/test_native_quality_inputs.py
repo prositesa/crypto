@@ -11,7 +11,7 @@ from trader_domain.quality_publication import (
 
 
 def test_native_history_is_detached_without_default_reseeding() -> None:
-    track = _NativeTrack(None, 123, 120, None, None, False, 2)
+    track = _NativeTrack(None, 123, 120, None, None, long_clear=False, transitions=2)
     source = _NativeQualityHistory(
         (("BTCUSDT", InputKind.CONNECTION, track),),
         (("BTCUSDT", InputKind.CONNECTION),),
@@ -33,7 +33,7 @@ def test_native_history_is_detached_without_default_reseeding() -> None:
 
 
 def test_history_refuses_a_repeated_track_instead_of_collapsing_it() -> None:
-    track = _NativeTrack(None, 1, None, None, None, False, 0)
+    track = _NativeTrack(None, 1, None, None, None, long_clear=False, transitions=0)
     duplicate = ("BTCUSDT", InputKind.CONNECTION, track)
     source = _NativeQualityHistory((duplicate, duplicate))
     with pytest.raises(ValueError, match="repeats"):

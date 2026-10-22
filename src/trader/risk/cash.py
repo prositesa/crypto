@@ -83,6 +83,54 @@ def _native_ceiling(value: Fraction) -> Decimal:
 type _Values = tuple[ReservationSpec, PayingPool, Fraction, Fraction, Decimal, Decimal, bytes]
 
 
+def _budget(  # noqa: PLR0913 - one ENTRY's original identity at one financial epoch
+    inputs: RiskInputs,
+    terms: BookTerms,
+    *,
+    key: InstrumentKey,
+    quantity: Decimal,
+    entry_price: Decimal,
+    side: PositionDirection,
+    order_kind: OrderKind | None,
+    pool: PayingPool,
+) -> tuple[Fraction, Fraction, Decimal, Decimal]:
+    """E, V, the collateral index and the native amount of one ENTRY at one epoch."""
+    spec = inputs.instrument(key)
+    market, fee = inputs.market(key), inputs.fee_rates(key)
+    if spec is None or market is None or market.mark is None or fee is None or order_kind is None:
+        raise ValueError("opening cash needs its actual same-key financial sources")
+    account = inputs.account(pool.venue)
+    if (
+        account is None
+        or sum(row.venue is pool.segment and row.asset == pool.asset for row in account.pools) != 1
+    ):
+        raise ValueError("opening cash needs exactly its original paying pool")
+    index = Decimal(1)
+    if pool.asset not in STABLE_USD_ASSETS:
+        selected = coin_prices(inputs).get(pool.asset)
+        if selected is None or not (
+            0 <= inputs.now_utc_ns - selected.as_of_utc_ns <= terms.max_price_age_ns
+        ):
+            raise ValueError("opening cash needs its original fresh collateral index")
+        index = selected.index_price
+    e_usd = Fraction(quantity) * Fraction(
+        pool_cost_per_unit_usd(
+            inputs, spec, terms, side=side, order_kind=order_kind, entry_price=entry_price
+        )
+    )
+    v_usd = approval_pool_requirement_usd(
+        spec=spec,
+        quantity=quantity,
+        entry_price=entry_price,
+        side=side,
+        mark_price=market.mark.mark_price,
+        last_price=market.last_price,
+        nonnegative_taker_fee_rate=max(Decimal(0), fee.taker_rate),
+        collateral_usd_price=Fraction(index),
+    )
+    return e_usd, v_usd, index, _native_ceiling(max(e_usd, v_usd) / Fraction(index))
+
+
 def _derive(
     data: bytes,
     *,
@@ -107,52 +155,18 @@ def _derive(
     original, approval = context.payload.decision, result.answer.approval
     if approval is None or approval.entry_price is None:
         raise ValueError("opening cash requires an actual admitted ENTRY")
-    inputs, terms = original.inputs, original.policy.book_terms.restore()
-    spec = inputs.instrument(approval.key)
-    market, fee = inputs.market(approval.key), inputs.fee_rates(approval.key)
-    if (
-        spec is None
-        or market is None
-        or market.mark is None
-        or fee is None
-        or original.intent.order_kind is None
-    ):
-        raise ValueError("opening cash needs its actual same-key financial sources")
+    inputs = original.inputs
     held = reservation.original
     pool = PayingPool(held.book, venue_of(held.venue), held.venue, held.margin_asset)
-    account = inputs.account(pool.venue)
-    if (
-        account is None
-        or sum(row.venue is pool.segment and row.asset == pool.asset for row in account.pools) != 1
-    ):
-        raise ValueError("opening cash needs exactly its original paying pool")
-    index = Decimal(1)
-    if pool.asset not in STABLE_USD_ASSETS:
-        selected = coin_prices(inputs).get(pool.asset)
-        if selected is None or not (
-            0 <= inputs.now_utc_ns - selected.as_of_utc_ns <= terms.max_price_age_ns
-        ):
-            raise ValueError("opening cash needs its original fresh collateral index")
-        index = selected.index_price
-    e_usd = Fraction(approval.quantity) * Fraction(
-        pool_cost_per_unit_usd(
-            inputs,
-            spec,
-            terms,
-            side=held.direction,
-            order_kind=original.intent.order_kind,
-            entry_price=approval.entry_price,
-        )
-    )
-    v_usd = approval_pool_requirement_usd(
-        spec=spec,
+    e_usd, v_usd, index, native = _budget(
+        inputs,
+        original.policy.book_terms.restore(),
+        key=approval.key,
         quantity=approval.quantity,
         entry_price=approval.entry_price,
         side=held.direction,
-        mark_price=market.mark.mark_price,
-        last_price=market.last_price,
-        nonnegative_taker_fee_rate=max(Decimal(0), fee.taker_rate),
-        collateral_usd_price=Fraction(index),
+        order_kind=original.intent.order_kind,
+        pool=pool,
     )
     raw = inputs.model_dump(exclude_computed_fields=True, warnings="error")
     projection = canonical_json(
@@ -167,15 +181,7 @@ def _derive(
             "release_sha256": context.payload.release_sha256,
         }
     ).encode("ascii")
-    return (
-        reservation,
-        pool,
-        e_usd,
-        v_usd,
-        index,
-        _native_ceiling(max(e_usd, v_usd) / Fraction(index)),
-        projection,
-    )
+    return reservation, pool, e_usd, v_usd, index, native, projection
 
 
 @dataclass(frozen=True, slots=True)

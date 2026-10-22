@@ -1,0 +1,18 @@
+{
+  "status": "ROOT_CACHE_ONE_TEST_POLICY_REPAIR_SOURCE_STATIC_ONLY",
+  "reason": "Dual-closed actual focused RED: hashlib for same-body digest is outside the original package import-root allow list. This is an explicit narrow architectural policy addition, never a hidden expectation relaxation.",
+  "root_RED_review": "b012553e2be00dcb283a4a7c3d515d7266e4fcb3614898782d67c5b54fd61e53",
+  "peer_RED_review": "e6f842d1afef5bf25c0213cbb3e575d24b75da576d8c2168b83dba74e6a6698e",
+  "candidate_directory": "hash-import-policy-repair-v1",
+  "exact_one_path": "tests/unit/binance_read/test_scope_law.py",
+  "scope": [
+    "Original ALLOWED_IMPORT_ROOTS byte/AST exact, original imported_roots scanner body exact, all original functions/assertions exact except the single real-package import assertion RHS explicitly changed to call the new path-and-source-specific allowance helper.",
+    "Only exact PACKAGE_DIRECTORY / client.py may add hashlib and only when the one and only hashlib-root import is ast.ImportFrom(module=hashlib,level=0,names=[alias(sha256,None)]). Reject alias, direct import, star, submodule, multiple imports or extra algorithm. No generic package/directory exception.",
+    "New pure helper uses ast only already imported; no production source, dependencies, network/credential paths, allowed endpoint/method tables or risk/gate/ledger changes.",
+    "New nonvacuity test reads actual client source and proves the exact one grant is used and all other imports remain bounded.",
+    "New negative controls exercise same import at another original file and nested client.py, aliases/direct/star/submodule/extraalgorithm/duplicate imports, plus unrelated forbidden import alongside allowed sha256. Original bad-import and read-only-law tests remain exact.",
+    "Cache source/test-only Ruff/format/strict check + full original module inverse AST proof, pinned original source. Source/static reviews only. No product imports, pytest collection, functional tests or actual file edits."
+  ],
+  "future_actual_scope": "Root publishes exact added-one-file claim with source9 RED checkpoint before adoption. Then entire affected scope-law test module under original normal Linux CLI, dual completed audit and one ordinary whole. Original3368/NEW40 passes reused rather than full52 rerun.",
+  "authority": "Read-only SHA256 of already bounded immutable response bytes; does not authorize network, credentials, process/environment access, currentness, native chronology or trading."
+}

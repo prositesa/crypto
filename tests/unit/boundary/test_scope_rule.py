@@ -1241,7 +1241,8 @@ def test_native_empty_bypass_retains_getter_donation_before_predicate(
     old, old_events = run(_before_native_empty_bypass())
     current, current_events = run(scope_rule._stream_findings)
     assert current == old
-    assert current_events == old_events == ["id-getter", ("search", "listen_key")]
+    # Three ast.walk passes read Name.id; _identifiers performs the fourth read.
+    assert current_events == old_events == ["id-getter"] * 4 + [("search", "listen_key")]
     assert [(finding.line, finding.detail) for finding in current] == [(4, "identifier listen_key")]
 
 

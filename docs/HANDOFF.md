@@ -133,6 +133,29 @@ commit. History stays in git; this file says only what is true now.
 
 ## Now (2026-10-19; Codex laptop sequential continuation; earlier context preserved below)
 
+- 2026-10-22 Actual focused RED preserved; one NEW test-oracle repair adopted.
+  R11-SCOPE-NATIVE-EMPTY-FOCUS/run0001 EXIT1 at e584c9ff:831PASS/1FAIL,
+ 0skip/deselect/collect. New getter trace literal wrongly expected1 read; actual
+  originalreference and candidate both give4getter+1search (3unchanged AST walks
+  +_identifiers). Root postsourcejoine5621a94 actual984/SAME2/hashonlyextra1 exact;
+  peer cfa949bb independently confirmed originalsource mechanism/rawfailure.
+  New test6729->18419c95 changes ONLY1->4 exact trace constant plus explanatory
+  comment; current==old/fulltrace/finaldetail asserts retained. Rule55a36 unchanged.
+  CACHEv4packet65433558/inverse882fffb3/3selectedstatics0; no functional rerun yet.
+  NEXT normal B ONLY repaired gettercase R11-SCOPE-NATIVE-EMPTY-ORACLE1, then
+  normalwhole R11-SCOPE-NATIVE-EMPTY-CANONICAL if positive. No repeat831focused
+  positives; full gate remains necessary for this changed actual2 component.
+  Offline finite formatter TOOL-only CLOSED packet63896723/root9d23c553:
+  all30rawpins/final16unitmethods/onepass6semantic/official3copy exact; old3zeros
+  and allRED unchanged. XMLattachment genuine toolRED retained then2linefix.
+  All4draftbytes recovered/preserved exact via local sync-state history; original
+  initialstatic console not separately saved, prep statuses retained. Isolated
+  lint/format/strict0; inheritedALL60RED remains explicit cachetool debt/no waiver.
+  Selectiveforget source3+NEW11test forecast draft2 preserved/cacheonly, cleanup/
+  custody/proof incomplete; not actual or ready. FullR11/ClockUTC/ENTRY/SI3/LE/
+  provider/financialauthority remainINCOMPLETE. No router/model/account operation.
+
+
 - 2026-10-22 ACTUAL scanner EXACT2 adopted, functional acceptance PENDING.
   scope.py55a36c95/test_scope_rule.py67290397 match CACHE finalpacket88919330.
   Root source5797c249 + different peer86765dcf clear: all54evidencepins/exact2

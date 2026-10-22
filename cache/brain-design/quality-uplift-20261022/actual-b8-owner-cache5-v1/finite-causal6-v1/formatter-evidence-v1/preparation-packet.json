@@ -1,0 +1,168 @@
+{
+  "status": "CACHE_NEW2_SOURCE_STATIC_PREPARED_UNIMPORTED_UNEXECUTED_AWAIT_ROOT_READ",
+  "source_pins": {
+    "observe_first_oracle.py": {
+      "sha256": "7e4cac27291fc9c7c3cb3f051b55d57982197b9985be6e49731e0984f743f55d",
+      "bytes": 15782,
+      "lines": 437
+    },
+    "test_observe_first_oracle.py": {
+      "sha256": "a9d68b66b79188bd00901a1b7ccfa67b0b110529b2af5f60e644d6b7ae671811",
+      "bytes": 10165,
+      "lines": 224
+    }
+  },
+  "exact_new_source_files": 2,
+  "test_methods_forecast_only": 16,
+  "tool_imports_unit_runs_original_six_raw_fullpasses": 0,
+  "contract": "Six immutable observed fixtures only; per-case ASSERT_BARE/RAISES_NATIVE/ASSERT_CLASS_PREFIX. Pin-chain original203 metadata +3closed peer artifacts+aggregateca751; no original artifact copy/rewrite. Native sourceSHA/selectedAST/Assert-or-With/import/frame/header/XML matching; projection copies official3/3zeros and emits separate semantic observation only. CLI reads pinned bundle paths and prints metadata, no original payloads, no old host integration.",
+  "unchanged_basis": [
+    "ca75117559c4e24b10f07113cea4c117cd349a4799e9773b2dd71eacad6157f2",
+    "829a425cb3a1df8b031a696ddf41fca1d661332f27aebc4ef5210108c603880c",
+    "e441f61b475378b95fdf21443e6f9b40cee691aa6b82a8ef6fbf8c9fb2c96713",
+    "1fc0725848263912ae592ca95b26294808a7e4b00cb447bae99ec30bc4cab330"
+  ],
+  "statics": {
+    "isolated_ruff_syntax_import_upgrade": {
+      "command": "ruff check --no-cache --isolated --select E4,E7,E9,F,I,UP NEW2",
+      "exit": 0,
+      "stdout": "All checks passed!"
+    },
+    "format": {
+      "command": "ruff format --check --isolated --line-length 100 NEW2",
+      "exit": 0,
+      "stdout": "2 files already formatted"
+    },
+    "strict_mypy": {
+      "command": "mypy --strict --cache-dir=nul --no-incremental NEW2",
+      "exit": 0,
+      "stdout": "Success: no issues found in 2 source files"
+    },
+    "inherited_actual_project_Ruff_ALL": {
+      "command": [
+        ".venv/Scripts/ruff.exe",
+        "check",
+        "--no-cache",
+        "--statistics",
+        "--output-format",
+        "json",
+        ".cache\\brain-design\\quality-uplift-20261022\\actual-b8-owner-cache5-v1\\finite-causal6-v1\\formatter-evidence-v1\\observe_first_oracle.py",
+        ".cache\\brain-design\\quality-uplift-20261022\\actual-b8-owner-cache5-v1\\finite-causal6-v1\\formatter-evidence-v1\\test_observe_first_oracle.py"
+      ],
+      "exit": 1,
+      "statistics": [
+        {
+          "code": "PT009",
+          "name": "pytest-unittest-assertion",
+          "count": 21,
+          "fixable": false,
+          "fixable_count": 0
+        },
+        {
+          "code": "FBT003",
+          "name": "boolean-positional-value-in-call",
+          "count": 14,
+          "fixable": false,
+          "fixable_count": 0
+        },
+        {
+          "code": "SLF001",
+          "name": "private-member-access",
+          "count": 7,
+          "fixable": false,
+          "fixable_count": 0
+        },
+        {
+          "code": "PT027",
+          "name": "pytest-unittest-raises-assertion",
+          "count": 4,
+          "fixable": false,
+          "fixable_count": 0
+        },
+        {
+          "code": "S101",
+          "name": "assert",
+          "count": 2,
+          "fixable": false,
+          "fixable_count": 0
+        },
+        {
+          "code": "INP001",
+          "name": "implicit-namespace-package",
+          "count": 2,
+          "fixable": false,
+          "fixable_count": 0
+        },
+        {
+          "code": "E501",
+          "name": "line-too-long",
+          "count": 2,
+          "fixable": false,
+          "fixable_count": 0
+        },
+        {
+          "code": "PLR2004",
+          "name": "magic-value-comparison",
+          "count": 2,
+          "fixable": false,
+          "fixable_count": 0
+        },
+        {
+          "code": "T201",
+          "name": "print",
+          "count": 2,
+          "fixable": false,
+          "fixable_count": 0
+        },
+        {
+          "code": "C901",
+          "name": "complex-structure",
+          "count": 1,
+          "fixable": false,
+          "fixable_count": 0
+        },
+        {
+          "code": "S314",
+          "name": "suspicious-xml-element-tree-usage",
+          "count": 1,
+          "fixable": false,
+          "fixable_count": 0
+        },
+        {
+          "code": "PLR0912",
+          "name": "too-many-branches",
+          "count": 1,
+          "fixable": false,
+          "fixable_count": 0
+        },
+        {
+          "code": "PLR0911",
+          "name": "too-many-return-statements",
+          "count": 1,
+          "fixable": false,
+          "fixable_count": 0
+        }
+      ],
+      "stdout_sha256": "1bab3456b25c881fc90a5af68b768cf38675d78ccca31d264d8efa5d86575dcc",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "judgment": "RED isolated-tool style/complexity debt, never actual policy GREEN. No __init__, pytest dependency, blanket waiver or actual policy edit added."
+    }
+  },
+  "prior_static_epochs": [
+    {
+      "stage": "Initial inherited project Ruff-ALL --fix",
+      "exit": 1,
+      "errors_before_fixes": 123,
+      "auto_fixes": 2,
+      "remaining_before_format": 121
+    },
+    {
+      "stage": "Initial strict mypy after format",
+      "exit": 1,
+      "errors": 4,
+      "repair": "Two redundant casts removed; private projection arguments annotated object to retain native runtime guards; source-segment Optional passed through fixed native string guard."
+    }
+  ],
+  "future_verification": "Root source review first, then separately authorized isolated unittest16 and one artifact-only six-bundle pass. No product/mutation/baseline/container/model/router calls. Unknown source/frame/XML/formatter remains unverified.",
+  "actual_source_docs_memory_git_network_router_writes": false
+}

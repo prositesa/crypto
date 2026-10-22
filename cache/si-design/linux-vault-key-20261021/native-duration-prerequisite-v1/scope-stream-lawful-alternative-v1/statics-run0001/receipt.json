@@ -1,0 +1,82 @@
+{
+  "checks": [
+    {
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "check",
+        "--no-cache",
+        "--stdin-filename",
+        "tests/architecture/rules/scope.py",
+        "-"
+      ],
+      "input_path": "tests/architecture/rules/scope.py",
+      "input_sha256": "3864e0e4b897ce246c51e3e83dc79044566d60b0a2ec305a8b8a597dcab91693",
+      "exit_code": 0,
+      "stdout_sha256": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "format",
+        "--no-cache",
+        "--stdin-filename",
+        "tests/architecture/rules/scope.py",
+        "--check",
+        "-"
+      ],
+      "input_path": "tests/architecture/rules/scope.py",
+      "input_sha256": "3864e0e4b897ce246c51e3e83dc79044566d60b0a2ec305a8b8a597dcab91693",
+      "exit_code": 0,
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "check",
+        "--no-cache",
+        "--stdin-filename",
+        "tests/unit/boundary/test_scope_rule.py",
+        "-"
+      ],
+      "input_path": "tests/unit/boundary/test_scope_rule.py",
+      "input_sha256": "516741849f00646b5138256a692500777f4f855273a789a6ce762ec724754023",
+      "exit_code": 1,
+      "stdout_sha256": "1de1ff7b1bcb923ecc47306a3b6dbe8174393057ec6a9a44409f2108f973d8b5",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "format",
+        "--no-cache",
+        "--stdin-filename",
+        "tests/unit/boundary/test_scope_rule.py",
+        "--check",
+        "-"
+      ],
+      "input_path": "tests/unit/boundary/test_scope_rule.py",
+      "input_sha256": "516741849f00646b5138256a692500777f4f855273a789a6ce762ec724754023",
+      "exit_code": 1,
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  ],
+  "project_imports": 0,
+  "runtime_or_collection": false,
+  "prior_unavailable_tool_attempt": {
+    "command": [
+      "C:/Python314/python.exe",
+      "-I",
+      "-m",
+      "ruff",
+      "check",
+      "candidate2"
+    ],
+    "exit_code": 1,
+    "observed_tool_text": "C:\\Python314\\python.exe: No module named ruff",
+    "not_a_source_check": true,
+    "raw_not_claimed": true
+  }
+}

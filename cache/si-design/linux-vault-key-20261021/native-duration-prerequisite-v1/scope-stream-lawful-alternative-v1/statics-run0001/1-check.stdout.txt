@@ -1,0 +1,295 @@
+typing-only-standard-library-import: Move standard library import `re` into a type-checking block
+ --> tests\unit\boundary\test_scope_rule.py:4:8
+  |
+3 | import ast
+4 | import re
+  |        ^^
+5 | from collections.abc import Callable, Iterator
+6 | from pathlib import Path
+  |
+help: Move into type-checking block
+
+undefined-name: Undefined name `_docstring_ids`
+    --> tests\unit\boundary\test_scope_rule.py:1024:12
+     |
+1022 | def _stream_findings_before_native_empty_bypass(tree: ast.Module, label: str) -> list[Violation]:
+1023 |     """SCOPE-STREAM: no string token and no identifier names the private side of the exchange."""
+1024 |     skip = _docstring_ids(tree)
+     |            ^^^^^^^^^^^^^^
+1025 |     folded_children = {
+1026 |         id(child)
+     |
+
+undefined-name: Undefined name `_folded`
+    --> tests\unit\boundary\test_scope_rule.py:1028:44
+     |
+1026 |         id(child)
+1027 |         for node in ast.walk(tree)
+1028 |         if isinstance(node, ast.BinOp) and _folded(node) is not None
+     |                                            ^^^^^^^
+1029 |         for child in (node.left, node.right)
+1030 |     }
+     |
+
+undefined-name: Undefined name `_folded`
+    --> tests\unit\boundary\test_scope_rule.py:1036:21
+     |
+1034 |         value = None
+1035 |         if isinstance(node, ast.Constant) and id(node) not in skip:
+1036 |             value = _folded(node)
+     |                     ^^^^^^^
+1037 |         elif isinstance(node, ast.BinOp) and id(node) not in folded_children:
+1038 |             value = _folded(node)  # 'PO' + 'ST': the pieces are harmless, the whole is not
+     |
+
+undefined-name: Undefined name `_folded`
+    --> tests\unit\boundary\test_scope_rule.py:1038:21
+     |
+1036 |             value = _folded(node)
+1037 |         elif isinstance(node, ast.BinOp) and id(node) not in folded_children:
+1038 |             value = _folded(node)  # 'PO' + 'ST': the pieces are harmless, the whole is not
+     |                     ^^^^^^^
+1039 |         if value is not None and _stream_literal_hit(value):
+1040 |             findings.append(Violation(label, line, "SCOPE-STREAM", f"literal {value[:60]!r}"))
+     |
+
+undefined-name: Undefined name `_stream_literal_hit`
+    --> tests\unit\boundary\test_scope_rule.py:1039:34
+     |
+1037 |         elif isinstance(node, ast.BinOp) and id(node) not in folded_children:
+1038 |             value = _folded(node)  # 'PO' + 'ST': the pieces are harmless, the whole is not
+1039 |         if value is not None and _stream_literal_hit(value):
+     |                                  ^^^^^^^^^^^^^^^^^^^
+1040 |             findings.append(Violation(label, line, "SCOPE-STREAM", f"literal {value[:60]!r}"))
+1041 |         if isinstance(node, ast.JoinedStr):
+     |
+
+undefined-name: Undefined name `_joined`
+    --> tests\unit\boundary\test_scope_rule.py:1042:21
+     |
+1040 |             findings.append(Violation(label, line, "SCOPE-STREAM", f"literal {value[:60]!r}"))
+1041 |         if isinstance(node, ast.JoinedStr):
+1042 |             glued = _joined(node, "")
+     |                     ^^^^^^^
+1043 |             if _stream_literal_hit(glued):
+1044 |                 findings.append(Violation(label, line, "SCOPE-STREAM", f"literal {glued[:60]!r}"))
+     |
+
+undefined-name: Undefined name `_stream_literal_hit`
+    --> tests\unit\boundary\test_scope_rule.py:1043:16
+     |
+1041 |         if isinstance(node, ast.JoinedStr):
+1042 |             glued = _joined(node, "")
+1043 |             if _stream_literal_hit(glued):
+     |                ^^^^^^^^^^^^^^^^^^^
+1044 |                 findings.append(Violation(label, line, "SCOPE-STREAM", f"literal {glued[:60]!r}"))
+1045 |         if isinstance(node, ast.Call):
+     |
+
+undefined-name: Undefined name `_http_call_findings`
+    --> tests\unit\boundary\test_scope_rule.py:1046:29
+     |
+1044 |                 findings.append(Violation(label, line, "SCOPE-STREAM", f"literal {glued[:60]!r}"))
+1045 |         if isinstance(node, ast.Call):
+1046 |             findings.extend(_http_call_findings(node, label))
+     |                             ^^^^^^^^^^^^^^^^^^^
+1047 |         findings.extend(
+1048 |             Violation(label, line, "SCOPE-STREAM", f"identifier {name}")
+     |
+
+undefined-name: Undefined name `_identifiers`
+    --> tests\unit\boundary\test_scope_rule.py:1049:25
+     |
+1047 |         findings.extend(
+1048 |             Violation(label, line, "SCOPE-STREAM", f"identifier {name}")
+1049 |             for name in _identifiers(node)
+     |                         ^^^^^^^^^^^^
+1050 |             if _STREAM_IDENTIFIER.search(name) or name in _STREAM_WRITE_VERBS
+1051 |         )
+     |
+
+undefined-name: Undefined name `_STREAM_IDENTIFIER`
+    --> tests\unit\boundary\test_scope_rule.py:1050:16
+     |
+1048 |             Violation(label, line, "SCOPE-STREAM", f"identifier {name}")
+1049 |             for name in _identifiers(node)
+1050 |             if _STREAM_IDENTIFIER.search(name) or name in _STREAM_WRITE_VERBS
+     |                ^^^^^^^^^^^^^^^^^^
+1051 |         )
+1052 |     return findings
+     |
+
+undefined-name: Undefined name `_STREAM_WRITE_VERBS`
+    --> tests\unit\boundary\test_scope_rule.py:1050:59
+     |
+1048 |             Violation(label, line, "SCOPE-STREAM", f"identifier {name}")
+1049 |             for name in _identifiers(node)
+1050 |             if _STREAM_IDENTIFIER.search(name) or name in _STREAM_WRITE_VERBS
+     |                                                           ^^^^^^^^^^^^^^^^^^^
+1051 |         )
+1052 |     return findings
+     |
+
+complex-structure: `test_native_empty_bypass_preserves_iterator_protocol_and_order` is too complex (14 > 12)
+    --> tests\unit\boundary\test_scope_rule.py:1068:5
+     |
+1066 |     ["empty", "nonempty", "empty-subclass", "yielding-subclass", "foreign-empty", "foreign"],
+1067 | )
+1068 | def test_native_empty_bypass_preserves_iterator_protocol_and_order(
+     |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+1069 |     monkeypatch: pytest.MonkeyPatch, kind: str,
+1070 | ) -> None:
+     |
+
+line-too-long: Line too long (107 > 100)
+    --> tests\unit\boundary\test_scope_rule.py:1071:101
+     |
+1069 |     monkeypatch: pytest.MonkeyPatch, kind: str,
+1070 | ) -> None:
+1071 |     def run(scanner: Callable[[ast.Module, str], list[Violation]]) -> tuple[list[Violation], list[object]]:
+     |                                                                                                     ^^^^^^^
+1072 |         events: list[object] = []
+1073 |         values = [] if kind in {"empty", "empty-subclass", "foreign-empty"} else ["listen_key", "plain", "POST"]
+     |
+
+line-too-long: Line too long (112 > 100)
+    --> tests\unit\boundary\test_scope_rule.py:1073:101
+     |
+1071 |     def run(scanner: Callable[[ast.Module, str], list[Violation]]) -> tuple[list[Violation], list[object]]:
+1072 |         events: list[object] = []
+1073 |         values = [] if kind in {"empty", "empty-subclass", "foreign-empty"} else ["listen_key", "plain", "POST"]
+     |                                                                                                     ^^^^^^^^^^^^
+1074 |
+1075 |         class Names(list[str]):
+     |
+
+line-too-long: Line too long (154 > 100)
+    --> tests\unit\boundary\test_scope_rule.py:1118:101
+     |
+1116 | …
+1117 | …
+1118 | …e(event, tuple) and event[0] == "identifiers"]) == len(list(ast.walk(ast.parse("x = 1\n"))))
+     |                                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+1119 | …ign-empty"} else ["identifier listen_key", "identifier POST"]
+1120 | … * len(list(ast.walk(ast.parse("x = 1\n"))))
+     |
+
+line-too-long: Line too long (123 > 100)
+    --> tests\unit\boundary\test_scope_rule.py:1119:101
+     |
+1117 |     assert current_events == old_events
+1118 |     assert len([event for event in current_events if isinstance(event, tuple) and event[0] == "identifiers"]) == len(list(ast.walk(a…
+1119 |     expected = [] if kind in {"empty", "empty-subclass", "foreign-empty"} else ["identifier listen_key", "identifier POST"]
+     |                                                                                                     ^^^^^^^^^^^^^^^^^^^^^^^
+1120 |     assert [finding.detail for finding in current] == expected * len(list(ast.walk(ast.parse("x = 1\n"))))
+1121 |     if "subclass" in kind or kind.startswith("foreign"):
+     |
+
+line-too-long: Line too long (106 > 100)
+    --> tests\unit\boundary\test_scope_rule.py:1120:101
+     |
+1118 |     assert len([event for event in current_events if isinstance(event, tuple) and event[0] == "identifiers"]) == len(list(ast.walk(a…
+1119 |     expected = [] if kind in {"empty", "empty-subclass", "foreign-empty"} else ["identifier listen_key", "identifier POST"]
+1120 |     assert [finding.detail for finding in current] == expected * len(list(ast.walk(ast.parse("x = 1\n"))))
+     |                                                                                                     ^^^^^^
+1121 |     if "subclass" in kind or kind.startswith("foreign"):
+1122 |         assert current_events.count("iter") == len(list(ast.walk(ast.parse("x = 1\n"))))
+     |
+
+line-too-long: Line too long (107 > 100)
+    --> tests\unit\boundary\test_scope_rule.py:1130:101
+     |
+1128 |     original_name, original_attribute, original_function = ast.Name, ast.Attribute, ast.FunctionDef
+1129 |
+1130 |     def run(scanner: Callable[[ast.Module, str], list[Violation]]) -> tuple[list[Violation], list[object]]:
+     |                                                                                                     ^^^^^^^
+1131 |         events: list[object] = []
+     |
+
+line-too-long: Line too long (107 > 100)
+    --> tests\unit\boundary\test_scope_rule.py:1173:101
+     |
+1171 |     monkeypatch: pytest.MonkeyPatch,
+1172 | ) -> None:
+1173 |     def run(scanner: Callable[[ast.Module, str], list[Violation]]) -> tuple[list[Violation], list[object]]:
+     |                                                                                                     ^^^^^^^
+1174 |         events: list[object] = []
+     |
+
+line-too-long: Line too long (115 > 100)
+    --> tests\unit\boundary\test_scope_rule.py:1206:101
+     |
+1204 |     monkeypatch: pytest.MonkeyPatch, stage: str,
+1205 | ) -> None:
+1206 |     def run(scanner: Callable[[ast.Module, str], list[Violation]]) -> tuple[str, tuple[object, ...], list[object]]:
+     |                                                                                                     ^^^^^^^^^^^^^^^
+1207 |         events: list[object] = []
+     |
+
+unused-lambda-argument: Unused lambda argument: `node`
+    --> tests\unit\boundary\test_scope_rule.py:1227:62
+     |
+1226 |         with monkeypatch.context() as patch:
+1227 |             patch.setattr(scope_rule, "_identifiers", lambda node: ["listen_key"])
+     |                                                              ^^^^
+1228 |             patch.setattr(scope_rule, "_STREAM_IDENTIFIER", Search())
+1229 |             patch.setattr(scope_rule, "_STREAM_WRITE_VERBS", Members())
+     |
+
+pytest-raises-ambiguous-pattern: Pattern passed to `match=` contains metacharacters but is neither escaped nor raw
+    --> tests\unit\boundary\test_scope_rule.py:1230:52
+     |
+1228 |             patch.setattr(scope_rule, "_STREAM_IDENTIFIER", Search())
+1229 |             patch.setattr(scope_rule, "_STREAM_WRITE_VERBS", Members())
+1230 |             with pytest.raises(RuntimeError, match="^generator raised StopIteration$") as caught:
+     |                                                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+1231 |                 scanner(ast.parse(""), "stop.py")
+1232 |         assert isinstance(caught.value.__cause__, StopIteration)
+     |
+help: Use a raw string or `re.escape()` to make the intention explicit
+
+unused-function-argument: Unused function argument: `node`
+    --> tests\unit\boundary\test_scope_rule.py:1242:21
+     |
+1240 |     monkeypatch: pytest.MonkeyPatch,
+1241 | ) -> None:
+1242 |     def identifiers(node: ast.AST) -> list[str]:
+     |                     ^^^^
+1243 |         raise StopIteration("before-generator")
+     |
+
+pytest-raises-ambiguous-pattern: Pattern passed to `match=` contains metacharacters but is neither escaped nor raw
+    --> tests\unit\boundary\test_scope_rule.py:1248:53
+     |
+1246 |         patch.setattr(scope_rule, "_identifiers", identifiers)
+1247 |         for scanner in (_before_native_empty_bypass(), scope_rule._stream_findings):
+1248 |             with pytest.raises(StopIteration, match="^before-generator$") as caught:
+     |                                                     ^^^^^^^^^^^^^^^^^^^^
+1249 |                 scanner(ast.parse(""), "helper-stop.py")
+1250 |             assert caught.value.__cause__ is None
+     |
+help: Use a raw string or `re.escape()` to make the intention explicit
+
+no-slots-in-str-subclass: Subclasses of `str` should define `__slots__`
+    --> tests\unit\boundary\test_scope_rule.py:1259:15
+     |
+1257 |         events: list[object] = []
+1258 |
+1259 |         class Name(str):
+     |               ^^^^
+1260 |             index: int
+     |
+
+unused-function-argument: Unused function argument: `node`
+    --> tests\unit\boundary\test_scope_rule.py:1265:25
+     |
+1263 |                 events.append(("delete", self.index))
+1264 |
+1265 |         def identifiers(node: ast.AST) -> list[str]:
+     |                         ^^^^
+1266 |             events.append("identifiers")
+1267 |             names: list[str] = []
+     |
+
+Found 27 errors.
+No fixes available (1 hidden fix can be enabled with the `--unsafe-fixes` option).

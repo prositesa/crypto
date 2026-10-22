@@ -1,0 +1,24 @@
+{
+  "status": "DRAFT_WHOLE_AST_INVERSE_EXACT_NO_RUNTIME",
+  "grant_sha256": "9a07cd3ac4ac843bd58175dae91eef323d0c70f2d5a7a09968692c1896c168e8",
+  "changed_path": "tests/unit/brain/test_prompt_binding.py",
+  "original_sha256": "dc08bb1161511a8e219edabc2b350c2bb968991232e35c2ea4872d284361e3a4",
+  "draft_sha256": "99ec6332de1dd81822aaea380ba8eae20d2df1b04fc965a16b9598479c4686ed",
+  "old_module_inverse_exact": true,
+  "old_assert_AST_exact": true,
+  "only_changed_old_call_argument": {
+    "before": "IfExp(test=Compare(left=Name(id='field', ctx=Load()), ops=[Eq()], comparators=[Constant(value='purpose')]), body=Constant(value='INPUT'), orelse=Constant(value='CONTEXT'))",
+    "after": "Constant(value='INPUT')"
+  },
+  "only_new_import": "original trader_domain.brain_ids.pack_ref_of",
+  "only_new_function": "test_wire_valid_wrong_pack_pair_reaches_context_refusal_before_rendering",
+  "new_test_strict_wire_precondition_and_pre_render_refusal": true,
+  "all_other28_bytes_exact": true,
+  "all_v1_source_frozen_runtime_inputs_unmodified": true,
+  "test_forecast_only": {
+    "prompt": 22,
+    "output": 44,
+    "total": 66
+  },
+  "product_imports_collection_functional": 0
+}

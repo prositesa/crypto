@@ -12,6 +12,11 @@ The guard doubles of task R11-C4 (``StaticGuard``, ``StaticVirtualGuard``, ``Sta
 ``StaticGuard`` is the R11 stand-in for SI6's frozen FakeGuard (decision D2): it answers from a
 fixed view and snapshot, by default the quiet SI0 builders of ``state_support.guard`` and
 ``test_ceilings._ceiling``, which cite the same ceiling set.
+
+The collector doubles of task R11-C5 (``FakeQuoteReader``, ``FakeFundingReader``,
+``FakeVenueStatus``, ``FakeOperatingReader``, ``FakeLiveAuthorization``, ``FixedClock``,
+``FixedVirtualGuard``) and ``venue_sources_of``, which splits one RiskInputs fixture into the
+read ports of one venue, are proven against their Protocols in ``test_collector.py``.
 """
 
 from collections.abc import Mapping, Sequence
@@ -19,6 +24,7 @@ from dataclasses import dataclass, field
 
 from tests.unit.risk.state_support import guard as quiet_guard
 from tests.unit.risk.test_ceilings import _ceiling as quiet_ceiling
+from trader.risk.inputs import MarketQuote, VenueSources
 from trader_domain.candles import Candle, Timeframe
 from trader_domain.contract_family import SessionGroup
 from trader_domain.guard_wire import CanaryFacts, CeilingView, GuardFacts, RegisteredAuthority
@@ -30,19 +36,28 @@ from trader_domain.risk_inputs import (
     CanarySource,
     DepthSample,
     FeeRates,
+    FundingSample,
+    GlobalQuality,
     GuardLeverageBound,
     GuardOrigin,
     InstrumentRiskSpec,
     IntegrityFact,
+    LiveAuthorization,
+    MarketFacts,
+    OperatingFacts,
+    RiskInputs,
     SeriesCompleteness,
     SessionSegment,
     TradeOutcome,
+    VenueActivationFacts,
+    VenueAuthorization,
+    VenueOperatingFacts,
 )
 from trader_domain.risk_intent import RiskBook, TradeIntent
 from trader_domain.risk_ports import AuditWriteError, GateAnswer, GuardUnavailable, RiskStoreError
 from trader_domain.risk_records import GENESIS_HASH, ChainedRecord, JsonObject, ScenarioSetRecord
 from trader_domain.risk_verdict import FeasibilityAnswer
-from trader_domain.venues import InstrumentKey, VenueId
+from trader_domain.venues import InstrumentKey, VenueId, venue_of
 
 
 @dataclass
@@ -353,3 +368,197 @@ class StaticAuthorities:
     def registered_authorities(self) -> Mapping[str, RegisteredAuthority]:
         """The given authorities."""
         return self.authorities
+
+
+# --- the collector doubles (task R11-C5) ------------------------------------------------------
+
+
+@dataclass
+class FakeQuoteReader:
+    """``QuoteReader`` over quotes keyed by instrument; it records every key it was asked."""
+
+    quotes: Mapping[InstrumentKey, MarketQuote] = field(default_factory=dict)
+    asked: list[InstrumentKey] = field(default_factory=list)
+
+    def quote(self, key: InstrumentKey) -> MarketQuote | None:
+        """The quote given for ``key``, or None."""
+        self.asked.append(key)
+        return self.quotes.get(key)
+
+
+@dataclass
+class FakeFundingReader:
+    """``FundingReader`` over funding observations keyed by instrument."""
+
+    samples: Mapping[InstrumentKey, FundingSample] = field(default_factory=dict)
+
+    def funding(self, key: InstrumentKey) -> FundingSample | None:
+        """The observation given for ``key``, or None."""
+        return self.samples.get(key)
+
+
+@dataclass
+class FakeVenueStatus:
+    """``VenueStatusReader`` answering the given facts of its venue; it counts the activation
+    reads (the LIVE switch)."""
+
+    facts: VenueOperatingFacts | None = None
+    activation_facts: VenueActivationFacts | None = None
+    activation_reads: int = 0
+
+    def operating(self, venue: VenueId) -> VenueOperatingFacts | None:
+        """The given operating facts (``venue`` is not consulted)."""
+        del venue
+        return self.facts
+
+    def activation(self, venue: VenueId) -> VenueActivationFacts | None:
+        """The given activation (``venue`` is not consulted)."""
+        del venue
+        self.activation_reads += 1
+        return self.activation_facts
+
+
+@dataclass
+class FakeOperatingReader:
+    """``OperatingReader`` answering the given global facts."""
+
+    facts: OperatingFacts | None = None
+    quality: GlobalQuality | None = None
+
+    def operating(self) -> OperatingFacts | None:
+        """The given operating facts."""
+        return self.facts
+
+    def global_quality(self) -> GlobalQuality | None:
+        """The given feed verdict."""
+        return self.quality
+
+
+@dataclass
+class FakeLiveAuthorization:
+    """``LiveAuthorizationSource`` over one consent and the venues' authorizations; it counts
+    every read."""
+
+    consent: LiveAuthorization | None = None
+    venues: Mapping[VenueId, VenueAuthorization] = field(default_factory=dict)
+    reads: int = 0
+
+    def live_authorization(self) -> LiveAuthorization | None:
+        """The given consent."""
+        self.reads += 1
+        return self.consent
+
+    def venue_authorization(self, venue: VenueId) -> VenueAuthorization | None:
+        """The authorization given for ``venue``, or None."""
+        self.reads += 1
+        return self.venues.get(venue)
+
+
+@dataclass
+class FixedClock:
+    """``DecisionClock`` answering the given readings in order (the last one repeats); it
+    counts the reads."""
+
+    readings: Sequence[int | None]
+    reads: int = 0
+
+    def now_utc_ns(self) -> int | None:
+        """The next given reading."""
+        value = self.readings[min(self.reads, len(self.readings) - 1)]
+        self.reads += 1
+        return value
+
+
+@dataclass
+class FixedVirtualGuard:
+    """``VirtualGuardSource`` answering one fixed view, facts and origin, whatever canary it is
+    given (nothing is derived); it counts the snapshot reads."""
+
+    view: CeilingView
+    facts: GuardFacts
+    origin: GuardOrigin
+    reads: int = 0
+
+    def ceilings(self) -> CeilingView:
+        """The given view."""
+        return self.view
+
+    def guard_snapshot(
+        self,
+        canary: Mapping[VenueId, CanaryFacts] | None,
+        canary_other_venues: CanaryOtherVenues | None,
+    ) -> tuple[GuardFacts, GuardOrigin]:
+        """The given facts and origin (``canary`` and its scope are not consulted)."""
+        del canary, canary_other_venues
+        self.reads += 1
+        return self.facts, self.origin
+
+
+def quote_of(market: MarketFacts) -> MarketQuote:
+    """The hub quote that, with the depth, series, sessions and integrity of ``market``,
+    recomposes it."""
+    liquidity = market.liquidity
+    return MarketQuote(
+        mark=market.mark,
+        last_price=market.last_price,
+        last_price_as_of_utc_ns=market.last_price_as_of_utc_ns,
+        quality=market.quality,
+        source=liquidity.source,
+        volume=liquidity.volume,
+        top=liquidity.top,
+        impact=liquidity.impact,
+    )
+
+
+def venue_sources_of(
+    inputs: RiskInputs, venue: VenueId, funding: Sequence[FundingSample] = ()
+) -> VenueSources:
+    """The read ports of ``venue`` answering exactly its part of ``inputs`` (and of
+    ``funding``): the decomposition the collector recomposes."""
+
+    def own(key: InstrumentKey) -> bool:
+        return venue_of(key.segment) is venue
+
+    account = inputs.account(venue)
+    markets = tuple(market for market in inputs.markets if own(market.key))
+    specs = tuple(spec for spec in inputs.instruments if own(spec.key))
+    groups = {spec.key: spec.session_group for spec in specs}
+    sessions = tuple(market for market in markets if market.sessions is not None)
+    return VenueSources(
+        account=FakeAccountReader({} if account is None else {(inputs.book, venue): account}),
+        instruments=FakeInstrumentSource(specs),
+        brackets=FakeBracketReader(tuple(item for item in inputs.brackets if own(item.key))),
+        fees=FakeFeeSource(tuple(item for item in inputs.fees if own(item.key))),
+        candles=FakeCandleReader(
+            series={
+                (market.key, Timeframe.H1): market.series
+                for market in markets
+                if market.series is not None
+            }
+        ),
+        depth=FakeDepthSource(
+            {
+                market.key: market.liquidity.depth
+                for market in markets
+                if market.liquidity.depth is not None
+            }
+        ),
+        sessions=FakeSessionCalendar(
+            by_group={
+                groups[market.key]: market.sessions
+                for market in sessions
+                if market.sessions is not None
+            },
+            read_utc_ns=sessions[0].sessions_as_of_utc_ns if sessions else None,
+        ),
+        quotes=FakeQuoteReader({market.key: quote_of(market) for market in markets}),
+        funding=FakeFundingReader({item.key: item for item in funding if own(item.key)}),
+        status=FakeVenueStatus(inputs.operating_of(venue), inputs.activation_of(venue)),
+        integrity=FakeIntegritySource(
+            {
+                market.key: market.integrity
+                for market in markets
+                if market.integrity is not None
+            }
+        ),
+    )

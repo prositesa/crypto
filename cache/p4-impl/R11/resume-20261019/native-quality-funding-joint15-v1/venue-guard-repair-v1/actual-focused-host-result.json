@@ -1,0 +1,26 @@
+{
+  "exit": 0,
+  "command": [
+    "C:/Python314/python.exe",
+    "-I",
+    "scripts/linux_gate.py",
+    "pytest",
+    "--label",
+    "R11-FUNDING-VENUE-FOCUSED",
+    "--leg",
+    "B",
+    "--",
+    "--tb=line",
+    "-vv",
+    "tests/unit/domain/test_funding_history.py",
+    "tests/unit/binance_market/test_coin_m_funding_history.py",
+    "tests/architecture/test_venue_static.py",
+    "tests/architecture/test_import_contracts.py::test_the_real_tree_keeps_every_contract",
+    "tests/architecture/test_tripwires.py::test_no_import_time_side_effect_and_no_mutable_global_in_src",
+    "tests/architecture/test_tripwires.py::test_step_1b_scope_law_holds_in_src"
+  ],
+  "seconds": 34.932,
+  "freeze_sha256": "e7b044546cbf3b060f619f02ffa6cd701ff9975ae8d371aa75fa0715ee5dea36",
+  "all980_SAME2_981_hashonly_HEAD_origin_status_exact": true,
+  "root_peer_completed_audit_before_edits": true
+}

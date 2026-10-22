@@ -1,0 +1,39 @@
+{
+ "label": "R11-FUNDING-VENUE-FOCUSED",
+ "head": "d98efcac96f769b07a82f6b312f304090ad34d26",
+ "verdict": "GREEN",
+ "findings": [],
+ "started_utc": "2026-10-22T05:39:38.574258+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 123908,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 10.3,
+   "tail": "{\"files\": 981, \"directories\": 114, \"skipped\": 0}",
+   "files": 981,
+   "directories": 114,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.5,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 0,
+   "seconds": 20.2,
+   "tail": "",
+   "report": {
+    "exit_status": 0,
+    "outcomes": {
+     "passed": 245
+    },
+    "deselected": 0,
+    "failures": [],
+    "skips": {}
+   }
+  }
+ }
+}

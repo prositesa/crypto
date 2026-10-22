@@ -1,0 +1,47 @@
+{
+  "schema": "same-native-quality-UTC-chronology-independent-design-peer-r11-v1",
+  "reviewer": "/root/r11_feasibility",
+  "proposal_sha256": "25b5d097f3c300b4bb6384207ae260312d7eb281f22a8a5e3d912c7bb7986d14",
+  "status": "COUNTERMODEL_AND_STOP_BOUNDARY_CLEAR_NO_UTC_IMPLEMENTATION_AUTHORITY",
+  "selective_source_pins": {
+    "src/trader_domain/clock.py": "4991e63c6277ee19d5a5f71933912b364fe5d3057e9bfcdad61e5fda6ea5d7a0",
+    "src/trader_domain/clock_plan.py": "684ceb15f48f52726df701d2b6c8418c7a32ddbcc9e95ea59a786eb7a347659e",
+    "src/trader_domain/quality_publication.py": "388ac3fc474ba047cdeb9a13c8212d1922c0de72c4dd87bb145722b2435a9ff7",
+    "src/trader/admin/ctl/market_source.py": "e073bd1af9af638a74f757e61e6c418cdee68b6c422ea27012c17e1d81022d6e",
+    "src/trader/marketdata/publisher.py": "b5a11ee88972b3f8d9d00a0ad896477784122e71362d180253a8ff22ec08ade7",
+    "src/trader/risk/market_source.py": "c3cb90ca5164ba4b1f7fa2a4ac0e888002a1308d4003bc667ca922ac8dd71777",
+    "src/trader/marketdata/candle_store.py": "59be6eb6c80096650a6886a260807dab5684111e58768deb108e31898df383fe",
+    "src/trader/marketdata/state.py": "7966079827596d7912e1c37d3ef061696b18f291d41ad6af80d82af963d78782",
+    "src/trader/marketdata/session.py": "f87f445fcddc70dfc9942331f98b09f8e6414d38c5a042f19091fc0cedb6efaf",
+    "src/trader_domain/market_quality.py": "ab36920b7093777ae0d90afe72519cd109f2ede3edcc6712af0f8b9a2b291d97",
+    "src/trader_domain/market_models.py": "a08f00620c879fe92c41ba501c749cf39a276318e7d70cd34e514380525d9fe8",
+    "src/trader_domain/candles.py": "8159162500f55820d459120e8ea1acbf0ff1798a3bbcc2ed4a0f6a008c13dcd6",
+    "src/trader_domain/risk_inputs.py": "0b5e2830522bff71186a935764773d39ad2736218f3c3e885d69a40066284bcb",
+    "src/trader_domain/risk_evaluate.py": "8e8976c6832059879ac988cd1ca61a615741660320759edc036c77a12d216a52"
+  },
+  "independent_integer_arithmetic": {
+    "RTT_ns": 2000000,
+    "offset_ns": 0,
+    "initial_uncertainty_ns": 1500000,
+    "M0_age_ns": 1000000000,
+    "M1_age_ns": 1010000000,
+    "u0_ns": 1600000,
+    "u1_ns": 1601000,
+    "fixed_U_skew_M0_ns": 1000000,
+    "fixed_U_skew_M1_ns": -9000000,
+    "true_UTC_M1_minus_T_ns": 9000000
+  },
+  "source_read_conclusions": [
+    "SystemClock reads monotonic/UTC/monotonic but records no monotonic timestamp of the middle UTC read. The held bracket does not make U a read at M1.",
+    "check_clock_plan corrected value is U+offset, while uncertainty_after propagates selected offset uncertainty by sample age/drift. It contains no U-to-M1 elapsed term or bracket width.",
+    "The no-step/zero true-offset countermodel is compatible with the source probe formula, sample ages, original20ms allowance, stable one-sample selection and healthy reason branch. It refutes the proposed general T\u00b1u1 enclosure without relying on a clock jump.",
+    "NativeQualityTime explicitly declares observation association rather than exactUTC(M1). Current candle/session refusal must remain; historical-U labels, boundary refusal or copying after.estimate do not create the missing interval.",
+    "An accepted chronology/reference/consumer contract is a prerequisite for UTC-dependent publication or RiskInputs as_of scalar freshness. No rule, threshold, schedule or publication state changes follow from the example."
+  ],
+  "limits": [
+    "This is selective source/stdlib integer arithmetic review only; no product import, test execution, actual ClockPlan object, actual configured sample or runtime counterexample was manufactured.",
+    "The example does not prove every future enclosing interval impossible under a new adopted model. A new derivation must separately cover U position, original offset uncertainty/drift, wall changes/suspend/preemption, source invalidation, integer units/rounding and the genuine consumer event.",
+    "No historical-U implementation, new DTO/time-axis policy, Root owner expansion, session routing, 69/effective18P, ENTRY or whole-gate claim. Current non-UTC native producer and existing clock checker remain unchanged."
+  ],
+  "no_actual_source_tests_docs_memory_git_router_changes": true
+}

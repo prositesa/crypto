@@ -1,0 +1,19 @@
+{
+  "verdict": "CLEAR_BOUNDED_SOURCE5_ONLY_PENDING_NEWTEST_STATICS_RUNTIME",
+  "pins": {
+    "src/trader/admin/ctl/market_source.py": "e7014c4dffbab170e8f3daad178fd9633badc8910779ec10ade43e08841771db",
+    "src/trader/marketdata/publisher.py": "dcb73b8cb07274176196a43c2f21779ef90f48fa0ea4842aa9d1fe7e645547bc",
+    "src/trader/risk/market_source.py": "1efbf77070e2b1d80aacd2375ced8061f153ba3b6cb6336428628a90ee7272ef",
+    "src/trader_domain/market_source.py": "347589cf82e35a2c18e75064168a4afdb95fc3d571329e1966d0963376111c6b",
+    "tests/unit/ctl/test_native_quality_producer.py": "c353af9b16c821da7531561b9c05db3f7f805ea89fd62734fe98a198d00d711c"
+  },
+  "old_function_AST_exact_except_declared": 224,
+  "SourceOperations_whole_AST_exact": true,
+  "CAS_and_root_current_claimed_cleanup_AST_exact": true,
+  "old_test_all_asserts_exact_and_only_discard_fixture_wiring": true,
+  "all_six_reverse_admin_imports_removed": true,
+  "frozen_ports_original11_docs_only": true,
+  "read_full_prod4_diff_and_old_cleanup_diff": true,
+  "bounded_reasoning": "Closed runtime original metadata install precedes source callbacks; exact types/functions/identities, same-idempotent and conflicting-preseed refusal. Reads and metadata locks outside root CAS. Original initial lease predicate/storage/Lock/CAS preserved; held discard remains off-lock. Metadata grants no source world/readiness, and arbitrary Python/private-cell/global isolation is not claimed.",
+  "runtime_or_actual_acceptance": false
+}

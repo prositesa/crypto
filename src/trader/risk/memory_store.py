@@ -1,8 +1,11 @@
-"""Reserve-only Phase 4 memory repository; durable recovery belongs to Phase 5.
+"""Phase 4 memory repository; durable recovery belongs to Phase 5.
 
 One injected instance owns the book admission locks and the shared audit head.
-It publishes one private root after all validation and copying. It does not
-implement recheck replacement, lifecycle ingestion, settlement or source authority.
+It publishes one private root after all validation and copying. A decision commit
+only reserves. Supplied lifecycle facts (dispatch, fill, UNKNOWN, terminal, revoke)
+and TTL expiry change the stored ledger by the same CAS, with no audit row: those
+rows, their producer and the dispatch caller are Phase 5 (E8, H5-08). It does not
+implement recheck replacement, settlement or source authority.
 Every novel ENTRY also needs its full opening cash at captured original financial
 facts, held atomically with H1. This is no proof those facts remain fresh at final
 publication: the internal owned clock is a prerequisite; governing producer
@@ -19,7 +22,7 @@ from fractions import Fraction
 from math import gcd
 from threading import Lock
 from types import FunctionType, MappingProxyType
-from typing import TYPE_CHECKING, Literal
+from typing import TYPE_CHECKING, Final, Literal
 
 from pydantic import BaseModel, TypeAdapter
 
@@ -46,7 +49,16 @@ from trader.risk.paper_config import (
     _NativeStorage,
     _RiskSlotSnapshot,
 )
-from trader.risk.reservations import reservation_spec_from_context
+from trader.risk.reservations import (
+    Dispatch,
+    Fill,
+    LifecycleEvent,
+    Revoke,
+    Terminal,
+    Unknown,
+    lifecycle_transition,
+    reservation_spec_from_context,
+)
 from trader.risk.virtual_account import (
     VirtualAccount,
     VirtualGenesisUnavailable,
@@ -83,6 +95,8 @@ from trader_domain.risk_reservations import (
     ReservationItem,
     ReservationLedger,
     ReservationSpec,
+    ReservationTransition,
+    expire,
     reservation_views,
     reserve,
 )
@@ -109,6 +123,8 @@ type RequestKey = tuple[RiskBook, str]
 
 _COUNT = TypeAdapter(Count)
 _HASH = TypeAdapter(Sha256Hex)
+_EXPIRY_ATTEMPTS: Final = 8
+"""Engineering work bound on lost publication races, not a risk limit or a time."""
 
 
 class InvalidCommit(RiskStoreError):  # noqa: N818 - adopted repository contract name
@@ -223,6 +239,22 @@ class Stale:
     """The expected local snapshot changed; this call published no new unit."""
 
     current: AdmissionStamp
+
+
+@dataclass(frozen=True, slots=True)
+class LifecycleApplied:
+    """One published H1 transition, or an exact retry that published nothing.
+
+    The audit head never moves: lifecycle audit rows are Phase 5's (H5-08). A
+    retry has before == after. Faults are contradictory facts, kept as whole
+    commitments that block new increases; a caller never sends past one.
+    """
+
+    before: AdmissionStamp
+    after: AdmissionStamp
+    ledger: ReservationLedger
+    duplicate: bool
+    faults: tuple[ReservationConflict, ...]
 
 
 @dataclass(frozen=True, slots=True)

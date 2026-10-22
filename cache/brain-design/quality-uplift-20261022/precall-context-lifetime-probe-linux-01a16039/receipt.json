@@ -1,0 +1,80 @@
+{
+  "command": [
+    "docker",
+    "run",
+    "--rm",
+    "--pull=never",
+    "--name",
+    "precall-lifetime-812ed22c0e32",
+    "--platform",
+    "linux/amd64",
+    "--network",
+    "none",
+    "--read-only",
+    "--user",
+    "1000:1000",
+    "--memory",
+    "128m",
+    "--cap-drop",
+    "ALL",
+    "--security-opt",
+    "no-new-privileges",
+    "--mount",
+    "type=bind,source=C:\\Users\\NSDAA\\CRYPTO\\.cache\\brain-design\\quality-uplift-20261022\\precall-context-lifetime-probe-linux-01a16039,target=/control,readonly",
+    "--workdir",
+    "/tmp",
+    "--entrypoint",
+    "/opt/venv/bin/python",
+    "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+    "-I",
+    "-B",
+    "/control/probe.py"
+  ],
+  "image": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+  "exit": 0,
+  "seconds": 0.692,
+  "network": "none",
+  "root_repo_mount": false,
+  "account_mounts": false,
+  "product_imports": false,
+  "probe_sha256": "bb657bcd4b086b15a3f14168c81e8521a4858d37322c27a2d220f622a52e3751",
+  "stdout_sha256": "4436093f49842cc747ea64e8825dc9d0ad8bb0198a25932f29cc4d940539138a",
+  "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "proof": {
+    "machine": "x86_64",
+    "network_account_model_access": false,
+    "product_imports": false,
+    "pydantic_imports": false,
+    "python": "3.14.8",
+    "rows": [
+      {
+        "pass": true,
+        "proof": "fixed_text_from_none_alone_retains_self_and_foreign_context"
+      },
+      {
+        "owned_frames": [
+          "safe_validate",
+          "_refuse"
+        ],
+        "pass": true,
+        "proof": "safe_validate_owned_frames_cleared_without_destroying_owner"
+      },
+      {
+        "owned_frames": [
+          "safe_outbound",
+          "_refuse"
+        ],
+        "pass": true,
+        "proof": "safe_outbound_owned_frames_cleared_without_destroying_owner"
+      },
+      {
+        "pass": true,
+        "proof": "owner_remains_reusable_and_outbound_copy_is_detached"
+      }
+    ],
+    "scope": "CPython exception lifetime only; not a product implementation or context/Pydantic validation proof. Caller frames and arbitrary Python introspection are outside this owned-frame contract.",
+    "status": "PASS",
+    "synthetic_source_sha256": "e713d2d5ccf9ab1d126816ae4cbdff02a753b94734e339d473ac31a216f144a2"
+  },
+  "prior_host_tool_observation": "First direct host tool invocation reported the same4 builtin-only PASS proofs under Windows CPython3.14.6; no host raw-file/3.14.8 claim. This receipt is fresh immutable Linux3.14.8 execution with literal subprocess-byte capture."
+}

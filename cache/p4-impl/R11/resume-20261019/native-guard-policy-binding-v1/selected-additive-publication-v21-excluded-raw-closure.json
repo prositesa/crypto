@@ -1,0 +1,24 @@
+{
+  "status": "LOOSE2_EXCLUDED_CONTENT2_ALREADY_IN_ORIGINAL_RECEIPT",
+  "readback_sha256": "68f2665bf1d8c8836bacfd53639a4d53a356626bbf80550aad00249451cc5b11",
+  "remote_state": "93d893d25e5db0d58013d4af3cb4e65ac1d67748",
+  "remote_receipt_path": "cache/si-design/linux-vault-key-20261021/composition-v1/mutation-run0001/receipt.json",
+  "remote_receipt_sha256": "17db72b840fa93e99782b96b90ccfda83bfbcf72330cbb1a101494287e307beb",
+  "rows": [
+    {
+      "path": "cache/si-design/linux-vault-key-20261021/composition-v1/mutation-run0001/C13-caller-secret-consumption.stdout.txt",
+      "bytes": 2104,
+      "sha256": "207882aa5a89c3b299f5f7fabe28383a326fbfe5e43a2c1d09d1c96abbde56e7",
+      "existing_remote_receipt_field": "proof.rows[id=C13-caller-secret-consumption].stdout_b64",
+      "raw_exact_existing_remote_receipt": true
+    },
+    {
+      "path": "cache/si-design/linux-vault-key-20261021/composition-v1/mutation-run0001/C13-caller-secret-consumption.stderr.txt",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "existing_remote_receipt_field": "proof.rows[id=C13-caller-secret-consumption].stderr_b64",
+      "raw_exact_existing_remote_receipt": true
+    }
+  ],
+  "scope": "Only original pre-existing structured mutation receipt at confirmed immutable remote state. No renaming, new encoded payload, filter override or new synchronizer action. Loose raw files remain excluded by existing SECRET_NAMES basename rule. Exact public test streams can be restored locally to their original names from this original receipt; no all-cache completeness claim."
+}

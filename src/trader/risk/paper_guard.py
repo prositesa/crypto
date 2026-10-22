@@ -2,6 +2,14 @@
 
 The local initial source grants no safe-box, signing, ENTRY or LIVE authority.
 Public records and hashes carry inspection values, never native completion.
+
+The profile (ceilings, steps, canary) is activated once. Guard facts are not:
+every read derives them with the unchanged L0 paper_guard_snapshot over
+paper_account_of(the current root) at the owned exchange-corrected clock, and
+a commit binds only facts re-derived from the root it replaces (R11, P4 PLAN:1653,
+1766, 1774). PAPER may be given the canary block copied from the last safe-box
+facts; with none the canary is inactive and the selection notes "guard facts:
+PAPER (sbox unavailable)".
 """
 
 from __future__ import annotations
@@ -41,7 +49,12 @@ from trader.risk.paper_config import (
     _risk_slots_current,
     _RiskSlotSnapshot,
 )
-from trader.risk.virtual_account import VirtualGenesisReceipt, _OwnedVirtual
+from trader.risk.virtual_account import (
+    VirtualGenesisReceipt,
+    VirtualGenesisUnavailable,
+    _corrected_point,
+    _OwnedVirtual,
+)
 from trader_domain import clock as _clock_module
 from trader_domain import guard_wire as _wire_module
 from trader_domain import paper_config as _config_module
@@ -76,6 +89,7 @@ from trader_domain.risk_limits import FamilyLimits, RiskLimitSet, RiskMethod
 from trader_domain.risk_ports import GuardUnavailable
 from trader_domain.risk_records import content_hash
 from trader_domain.venues import VenueId
+from trader_domain.virtual_account import VirtualStaticPosition, paper_account_of
 
 if TYPE_CHECKING:
     from collections.abc import Callable, Mapping
@@ -84,6 +98,7 @@ if TYPE_CHECKING:
 
 _READ_BRACKET = SystemClock.read_bracket
 _PAPER_GUARD_SNAPSHOT = paper_guard_snapshot
+_PAPER_ACCOUNT_OF = paper_account_of
 _BOOKS = (RiskBook.BACKTEST, RiskBook.SIMULATION, RiskBook.PAPER, RiskBook.LIVE)
 _PROFILE_DOMAIN: Literal["trader.paper.offline-ceiling-profile/v1"] = (
     "trader.paper.offline-ceiling-profile/v1"
@@ -103,6 +118,7 @@ _GUARD_OWNER_FIELDS = (
     "_attempt_token",
     "_prepared",
     "_commit_source",
+    "_static_positions",
 )
 
 
@@ -117,6 +133,12 @@ class PaperGuardAvailability(StrEnum):
 
 
 class PaperGuardUnavailableReason(StrEnum):
+    """Why the activated source is unusable.
+
+    FINANCIAL_PREDECESSOR_CHANGED is retained for the append-only name list; since
+    R11 a financial commit no longer closes the source (facts are re-derived per root).
+    """
+
     NOT_ACTIVATED = "NOT_ACTIVATED"
     UNSUPPORTED_CLOCK = "UNSUPPORTED_CLOCK"
     ATTEMPT_FAILED = "ATTEMPT_FAILED"
@@ -1066,6 +1088,12 @@ def _financial_anchor(root: _Root, book: _Book) -> _FinancialAnchor:
 def _current_reason(
     root: _Root, book: RiskBook, active: _GuardActive
 ) -> PaperGuardUnavailableReason | None:
+    """The activated source's configuration state; a financial commit keeps it usable.
+
+    The activation anchor stays retained evidence of the pristine genesis it was
+    prepared on. Facts are re-derived from each root, so a later root never
+    reuses the activation's facts (R11).
+    """
     current = root.books[book]
     virtual = cast("_OwnedVirtual", current.virtual)
     configuration = virtual.config
@@ -1074,16 +1102,89 @@ def _current_reason(
     association = active.prepared_association
     if type(configuration) is not _ConfigActive or configuration is not association.configuration:
         return PaperGuardUnavailableReason.CONFIG_UNAVAILABLE
-    anchor = association.anchor
-    if (
-        root.head != anchor.head
-        or current.revision != anchor.revision
-        or current.states is not anchor.states
-        or current.ledger is not anchor.ledger
-        or current.cash_holds is not anchor.cash_holds
-    ):
-        return PaperGuardUnavailableReason.FINANCIAL_PREDECESSOR_CHANGED
     return None
+
+
+def _copied_canary(
+    book: RiskBook,
+    profile: PaperGuardProfile,
+    canary: Mapping[VenueId, CanaryFacts] | None,
+    scope: CanaryOtherVenues | None,
+) -> tuple[Mapping[VenueId, CanaryFacts] | CanaryFacts | None, CanarySource, CanaryOtherVenues | None]:
+    """The canary operands of one derivation (P4:1766, R10, V).
+
+    None keeps the profile's own: no safe-box facts, so the canary is inactive and
+    L0 notes "sbox unavailable". Otherwise only PAPER takes the canary block copied
+    from the last safe-box facts, scoped by SI28's canary.other_venues policy.
+    """
+    if canary is None:
+        if scope is not None:
+            raise ValueError("a canary scope needs a copied canary")
+        return profile.canary, profile.canary_source, profile.canary_other_venues
+    if book is not RiskBook.PAPER:
+        raise ValueError("only PAPER copies the safe-box canary block")
+    if type(canary) not in (dict, MappingProxyType) or (
+        scope is not None and type(scope) is not CanaryOtherVenues
+    ):
+        raise TypeError("a copied canary is an exact venue map with its exact scope")
+    rows = tuple(canary.items())
+    if any(type(venue) is not VenueId or type(block) is not CanaryFacts for venue, block in rows):
+        raise TypeError("a copied canary maps exact venues to exact canary blocks")
+    return MappingProxyType(dict(rows)), CanarySource.SBOX_LAST, scope
+
+
+def _declared_canary(facts: GuardFacts, origin: GuardOrigin) -> MappingProxyType[VenueId, CanaryFacts] | None:
+    """The canary a decision context declares: its origin names it, its facts carry it.
+
+    The commit reads no safe box. It re-derives every account fact from the root it
+    replaces and binds the copied block exactly as the context carries it; a copied
+    canary can only tighten what "sbox unavailable" (an inactive canary) allows.
+    """
+    if origin.canary_source is CanarySource.UNAVAILABLE:
+        return None
+    if origin.canary_source is not CanarySource.SBOX_LAST:
+        raise PaperGuardUnavailable("a virtual guard copies no canary but the safe box's last")
+    return MappingProxyType({venue: item.canary for venue, item in facts.venues.items()})
+
+
+def _derive_facts(  # noqa: PLR0913 - one root, its profile and static book, one time, one canary
+    root: _Root,
+    book: RiskBook,
+    profile: PaperGuardProfile,
+    static: tuple[VirtualStaticPosition, ...],
+    now_ns: int,
+    canary: Mapping[VenueId, CanaryFacts] | None,
+    canary_other_venues: CanaryOtherVenues | None,
+) -> tuple[GuardFacts, GuardOrigin]:
+    """GR-1 facts of this root's virtual state at one time; formulas stay L0's (R10).
+
+    Raises PaperGuardUnavailable when the current state has no projection.
+    """
+    current = root.books[book]
+    virtual = cast("_OwnedVirtual", current.virtual)
+    try:
+        block, source, scope = _copied_canary(book, profile, canary, canary_other_venues)
+        account = _PAPER_ACCOUNT_OF(virtual.receipt.genesis, static, current.ledger, now_ns)
+        return _PAPER_GUARD_SNAPSHOT(
+            account,
+            profile.ceilings,
+            profile.steps,
+            block,
+            canary_source=source,
+            canary_other_venues=scope,
+        )
+    except (TypeError, ValueError) as exc:
+        raise PaperGuardUnavailable("the current virtual state has no guard projection") from exc
+
+
+def _guard_now(root: _Root, clock: Clock) -> int:
+    """The owned exchange-corrected time of one original SystemClock bracket read."""
+    if type(clock) is not SystemClock:
+        raise PaperGuardUnavailable("current guard facts need the original supported clock")
+    try:
+        return _corrected_point(root, _READ_BRACKET(clock))[3]
+    except VirtualGenesisUnavailable as exc:
+        raise PaperGuardUnavailable("no usable owned clock for current guard facts") from exc
 
 
 def _view(root: _Root, book: RiskBook) -> PaperGuardView:
@@ -1630,6 +1731,7 @@ def _owner_storage_preflight(owner: PaperGuardOwner) -> bool:
         "_attempted",
         "_attempt_token",
         "_prepared",
+        "_static_positions",
         "__getattribute__",
         "__getattr__",
         "__setattr__",
@@ -1652,7 +1754,10 @@ def _hold_owner_core[Result, **P](
 
 
 class PaperGuardOwner:
-    """Fixed one-shot local guard owner; obtain it from the original repository."""
+    """Fixed local guard owner, activated once; obtain it from the original repository.
+
+    Its facts are re-derived from the current root on every read (R11).
+    """
 
     def __init__(self, repository: MemoryRiskRepository, book: RiskBook) -> None:
         if (
@@ -1692,6 +1797,11 @@ class PaperGuardOwner:
         self._attempt_token: object | None = None
         self._prepared: _Prepared | None = None
         self._commit_source = _make_guard_commit_cell()
+        # The same book's fixed static book, detached once; every derivation uses it.
+        accounts = repository._virtual_accounts  # noqa: SLF001 - fixed same-root owned integration
+        self._static_positions: tuple[VirtualStaticPosition, ...] = accounts[
+            book
+        ].static_positions()
 
     def _registered_in(self, root: _Root) -> bool:
         if type(root) is not self._shells.root or self._load is None:
@@ -1785,16 +1895,51 @@ class PaperGuardOwner:
         )
 
     @_hold_owner_core
-    def facts(self, core: Callable[[_CoreGuards], bool]) -> GuardFacts:
+    def guard_snapshot(
+        self,
+        core: Callable[[_CoreGuards], bool],
+        canary: Mapping[VenueId, CanaryFacts] | None,
+        canary_other_venues: CanaryOtherVenues | None,
+    ) -> tuple[GuardFacts, GuardOrigin]:
+        """VirtualGuardSource: facts and origin of the current root now (one clock read).
+
+        ``canary`` is the canary block copied from the last safe-box facts (PAPER
+        only), None when there is none; the origin records it and its scope exactly.
+        The commit re-derives both from the root it replaces at the facts' own time
+        and binds only an exact match.
+        """
         if not core(self._control_guards):
             raise PaperGuardUnavailable("initial guard control constructors changed")
         root = self._repository._capture_root()  # noqa: SLF001 - fixed same-root owned integration
         if not self._shells.dispatch.registered(self, root):
             raise PaperGuardUnavailable("initial guard has no native facts source")
         view = _view(root, self._book)
-        if view.availability is not PaperGuardAvailability.ACTIVE or view.activation is None:
+        binding = self._binding
+        if (
+            view.availability is not PaperGuardAvailability.ACTIVE
+            or view.activation is None
+            or binding is None
+        ):
             raise PaperGuardUnavailable("initial guard facts source is unavailable")
-        return cast("GuardFacts", self._shells.copies.raw(view.activation.payload.facts))
+        facts, origin = _derive_facts(
+            root,
+            self._book,
+            view.activation.payload.profile,
+            self._static_positions,
+            _guard_now(root, binding.clock),
+            canary,
+            canary_other_venues,
+        )
+        copy = self._shells.copies.raw
+        return cast("GuardFacts", copy(facts)), cast("GuardOrigin", copy(origin))
+
+    def snapshot(self) -> tuple[GuardFacts, GuardOrigin]:
+        """guard_snapshot with no safe-box facts: "guard facts: <book> (sbox unavailable)"."""
+        return self.guard_snapshot(None, None)
+
+    def facts(self) -> GuardFacts:
+        """GuardFactsSource: the facts of snapshot(); a decision also needs its origin."""
+        return self.snapshot()[0]
 
     @_hold_owner_core
     def _guard_current(
@@ -1861,7 +2006,10 @@ class PaperGuardOwner:
         ):
             return False
         virtual, anchor, financial = book.virtual, association.anchor, cutset[7]
-        financial_changed = (
+        # The retained activation anchor must still equal its cutset copy. The
+        # current root may differ from it: facts are re-derived from each root
+        # and this check runs on the very root the commit replaces (R11).
+        association_changed = (
             state(virtual) is not active
             or virtual.receipt is not association.virtual.receipt
             or virtual.receipt is not binding.load.genesis
@@ -1875,18 +2023,13 @@ class PaperGuardOwner:
             or anchor.cash_holds is not financial[4]
             or type(root.head) is not str
             or type(book.revision) is not int
-            or root.head != financial[0]
-            or book.revision != financial[1]
-            or book.states is not financial[2]
-            or book.ledger is not financial[3]
-            or book.cash_holds is not financial[4]
         )
         try:
             # This is the initial tuple from the actual owner cell. Its first
             # slot checks reject binding.links/container replacement before any
             # backup link or evidence mapping is traversed.
             cell = read_cell(self)
-            return not financial_changed and source_current(cutset) and cell[1]() is cutset
+            return not association_changed and source_current(cutset) and cell[1]() is cutset
         except (AttributeError, KeyError, TypeError, ValueError):
             return False
 
@@ -1978,19 +2121,32 @@ class PaperGuardOwner:
         ):
             raise PaperGuardUnavailable("guard commit original source or predecessor changed")
         payload = active.activation.payload
-        owned_origin = payload.origin
+        declared = encode(facts)
+        # Re-derive from the root this commit replaces, at the declared facts' own
+        # time with their declared canary; no clock is read here (a non-native time
+        # has no projection). Facts of any other root (another ledger revision or
+        # static book) never match.
+        owned_facts, owned_origin = _derive_facts(
+            root,
+            self._book,
+            payload.profile,
+            self._static_positions,
+            facts.as_of_ns,
+            _declared_canary(facts, origin),
+            origin.canary_other_venues,
+        )
         # Full existing canonical wire includes hashes, timestamps, sequence and
         # every unused field as well as exact financial Decimal values.
         if (
             encode(ceiling) != encode(payload.profile.ceilings)
-            or encode(facts) != encode(payload.facts)
+            or declared != encode(owned_facts)
             or origin.book is not owned_origin.book
             or origin.source is not owned_origin.source
             or origin.virtual_account_hash != owned_origin.virtual_account_hash
             or origin.canary_source is not owned_origin.canary_source
             or origin.canary_other_venues is not owned_origin.canary_other_venues
         ):
-            raise PaperGuardUnavailable("declared guard differs from this actual initial source")
+            raise PaperGuardUnavailable("declared guard differs from this root's derived source")
         if not current(self, root, active, cutset, header):
             raise PaperGuardUnavailable("guard commit source changed during context matching")
         return active, cutset, header
@@ -2049,13 +2205,16 @@ class PaperGuardOwner:
             or load.genesis is not virtual.receipt
         ):
             raise PaperGuardUnavailable("initial guard has no supported original positive source")
-        facts, origin = _PAPER_GUARD_SNAPSHOT(
-            virtual.receipt.genesis.paper_account,
-            profile.ceilings,
-            profile.steps,
-            profile.canary,
-            canary_source=profile.canary_source,
-            canary_other_venues=profile.canary_other_venues,
+        # The genesis root's own facts at the creation time: its ledger and this
+        # owner's static book, through the same derivation every later read uses.
+        facts, origin = _derive_facts(
+            root,
+            self._book,
+            profile,
+            self._static_positions,
+            virtual.receipt.genesis.as_of_utc_ns,
+            None,
+            None,
         )
         payload = PaperGuardActivationPayload(
             genesis=virtual.receipt,
@@ -2364,6 +2523,8 @@ def _capture_import_guards(*, positive: bool) -> _CoreGuards:
                     "close",
                     "ceilings",
                     "facts",
+                    "snapshot",
+                    "guard_snapshot",
                     "_check_guard_model",
                     "_guard_current",
                 )
@@ -2380,6 +2541,16 @@ def _capture_import_guards(*, positive: bool) -> _CoreGuards:
         "_install_state",
         "_current_reason",
         "_view",
+        "_derive_facts",
+        "_copied_canary",
+        "_declared_canary",
+        "_guard_now",
+        "_corrected_point",
+        "_READ_BRACKET",
+        "_PAPER_ACCOUNT_OF",
+        "_PAPER_GUARD_SNAPSHOT",
+        "VirtualGenesisUnavailable",
+        "SystemClock",
         "_FinancialAnchor",
         "PaperGuardCoordinate",
         "PaperGuardClosure",
@@ -2422,7 +2593,6 @@ def _capture_import_guards(*, positive: bool) -> _CoreGuards:
             "_copy_guard_activation_payload",
             "_LOAD_FIELDS",
             "_LOAD_DESCRIPTORS",
-            "_PAPER_GUARD_SNAPSHOT",
             "_GUARD_COMMIT_CELL_PARTS",
             "_GUARD_COMMIT_CUTSET_PARTS",
             "_GUARD_COMMIT_FINANCIAL_PARTS",

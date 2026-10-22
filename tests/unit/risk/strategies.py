@@ -10,23 +10,49 @@ choose keep their registry default, and nothing is ever rejected afterwards.
 
 The example tests use ``limit_values`` with chosen draws; only the property files of the phase draw
 them through Hypothesis (``limit_draws``, ``limit_sets``).
+
+The guard fence (AMENDMENT 8 section 3, property P9) draws his ceilings (``CeilingDraw``), the
+figures a live safe box publishes (``LiveGuardDraw``) and the virtual account that PaperGuardFacts
+are computed from (``PaperGuardDraw``) the same way: exact decimals on chosen grids, every value in
+its legal range by construction, and pure functions that install them on a fixture record.
 """
 
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from decimal import Context, Decimal
 from fractions import Fraction
+from types import MappingProxyType
 from typing import Final
 
 from hypothesis import strategies as st
 
 from tests.unit.risk.support import LIMIT_VALUES
-from trader_domain.risk_intent import MAX_LEVERAGE_REQUEST
+from trader_domain.exchange_models import PositionDirection
+from trader_domain.guard_wire import (
+    CanaryFacts,
+    CeilingKey,
+    CeilingView,
+    GlobalSteps,
+    GuardFacts,
+    MarginMode,
+    VenueSteps,
+)
+from trader_domain.risk_ceilings import (
+    FenceLeg,
+    PaperAccount,
+    PaperPendingEntry,
+    PaperPool,
+    PaperSteps,
+    PaperVenueAccount,
+)
+from trader_domain.risk_inputs import CanaryOtherVenues
+from trader_domain.risk_intent import MAX_LEVERAGE_REQUEST, RiskBook
 from trader_domain.risk_limits import (
     LIMIT_FAMILIES,
     LimitSetStatus,
     RiskLimitSet,
     family_key,
 )
+from trader_domain.venues import VenueId
 
 PERCENT: Final = 100
 BASIS_POINTS: Final = 10_000
@@ -155,3 +181,288 @@ def limit_sets(
     return limit_draws().map(
         lambda draw: RiskLimitSet.from_values(limit_values(draw), status=status)
     )
+
+
+# ---------------------------------------------------------------------------------------------
+# The guard fence (AMENDMENT 8 section 3, property P9)
+# ---------------------------------------------------------------------------------------------
+
+
+def _scaled(low: int, high: int, exponent: int) -> st.SearchStrategy[Decimal]:
+    """The exact decimals ``n x 10**exponent`` for ``n`` from ``low`` to ``high``."""
+    return st.integers(min_value=low, max_value=high).map(lambda n: Decimal(n).scaleb(exponent))
+
+
+# A risk share in (0, 10 %]: hundred-thousandths up to .5 %, where a fence binds below the core's
+# cold-start Kelly cap of .25 %, and thousandths up to his 10 % ceiling.
+_RISK_SHARES: Final = st.one_of(_scaled(1, 500, -5), _scaled(1, 100, -3))
+# A published headroom in USD: cents up to 100 USD, where it binds a small entry, or whole USD up
+# to 5,000, where it does not.
+_HEADROOMS: Final = st.one_of(_scaled(0, 10_000, -2), _scaled(0, 5_000, 0))
+_PERCENT_USED: Final = st.integers(min_value=0, max_value=PERCENT - 1)
+_INACTIVE_CANARY: Final = CanaryFacts(
+    active=False, evidence_venue=None, risk_cap_fraction=None, max_positions_per_venue=0
+)
+
+
+@dataclass(frozen=True, slots=True)
+class CeilingDraw:
+    """His numbers the fence reads from CeilingView: the risk-per-trade ceiling, the leverage
+    ceiling, the buffer B beyond the stop, the open-position ceiling, the venue's fee constant f_v,
+    the slippage constant a, the maintenance floor m_min and his gap-budget switch (G9g)."""
+
+    risk_per_trade: Decimal
+    leverage: int
+    buffer: Decimal
+    open_positions: int
+    fee: Decimal
+    slippage: Decimal
+    m_min: Decimal
+    gap_budget_on: bool
+
+
+def ceiling_draws() -> st.SearchStrategy[CeilingDraw]:
+    """Any legal draw of his fence numbers, around his proposed defaults (P4:1655-1666)."""
+    return st.builds(
+        CeilingDraw,
+        risk_per_trade=_RISK_SHARES,
+        leverage=st.integers(min_value=1, max_value=50),
+        buffer=_scaled(0, 50, -1),  # 0 to 5, his 3
+        open_positions=st.integers(min_value=1, max_value=10),
+        fee=_scaled(0, 20, -4),  # 0 to .2 %, his .06 %
+        slippage=_scaled(0, 50, -4),  # 0 to .5 %, his .2 %
+        m_min=_scaled(50, 200, -4),  # the guard's floor .5 % to 2 %
+        gap_budget_on=st.booleans(),
+    )
+
+
+def ceiling_view(base: CeilingView, draw: CeilingDraw, venue: VenueId) -> CeilingView:
+    """``base`` with the drawn numbers (its version, hash and other keys kept)."""
+    values: dict[CeilingKey, Decimal | MarginMode] = {
+        **base.values,
+        CeilingKey.RISK_PER_TRADE: draw.risk_per_trade,
+        CeilingKey.LEVERAGE: Decimal(draw.leverage),
+        CeilingKey.LIQ_BUFFER_MULT: draw.buffer,
+        CeilingKey.OPEN_POSITIONS: Decimal(draw.open_positions),
+    }
+    return replace(
+        base,
+        values=values,
+        f_v={**base.f_v, venue: draw.fee},
+        slippage_allowance=draw.slippage,
+        m_min=draw.m_min,
+        gap_budget_on=draw.gap_budget_on,
+    )
+
+
+@dataclass(frozen=True, slots=True)
+class CanaryDraw:
+    """An active canary (G16): its risk cap, its position count per venue, the venue that gathers
+    the evidence and what the other venues do meanwhile."""
+
+    risk_cap: Decimal
+    max_positions: int
+    evidence_venue: VenueId
+    other_venues: CanaryOtherVenues
+
+
+def canary_draws() -> st.SearchStrategy[CanaryDraw | None]:
+    """No canary, or an active one."""
+    return st.none() | st.builds(
+        CanaryDraw,
+        risk_cap=_RISK_SHARES,
+        max_positions=st.integers(min_value=0, max_value=3),
+        evidence_venue=st.sampled_from((VenueId.BINANCE, VenueId.BYBIT)),
+        other_venues=st.sampled_from(tuple(CanaryOtherVenues)),
+    )
+
+
+def canary_facts(draw: CanaryDraw | None) -> CanaryFacts:
+    """The canary block of a draw (inactive for None)."""
+    if draw is None:
+        return _INACTIVE_CANARY
+    return CanaryFacts(
+        active=True,
+        evidence_venue=draw.evidence_venue,
+        risk_cap_fraction=draw.risk_cap,
+        max_positions_per_venue=draw.max_positions,
+    )
+
+
+@dataclass(frozen=True, slots=True)
+class LiveGuardDraw:
+    """The figures a live safe box publishes for one venue and globally (GR-1): E_v, the risk
+    step, the daily, drawdown, total, fast and gap headrooms (A_v already subtracted), the gap
+    switch, the open count and its maximum, the venue's pending entries and the canary."""
+
+    equity_usd: Decimal
+    step: Decimal
+    daily_usd: Decimal
+    drawdown_usd: Decimal
+    total_usd: Decimal
+    fast_usd: Decimal
+    fast_total_usd: Decimal
+    gap_usd: Decimal
+    gap_budget_on: bool
+    open_count: int
+    open_count_max: int
+    pending_entries: int
+    canary: CanaryDraw | None
+
+
+def live_guard_draws() -> st.SearchStrategy[LiveGuardDraw]:
+    """Any open live snapshot: no latch or block, every figure drawn."""
+    return st.builds(
+        LiveGuardDraw,
+        equity_usd=_scaled(500, 20_000, 0),
+        step=_RISK_SHARES,
+        daily_usd=_HEADROOMS,
+        drawdown_usd=_HEADROOMS,
+        total_usd=_HEADROOMS,
+        fast_usd=_HEADROOMS,
+        fast_total_usd=_HEADROOMS,
+        gap_usd=_HEADROOMS,
+        gap_budget_on=st.booleans(),
+        open_count=st.integers(min_value=0, max_value=10),
+        open_count_max=st.integers(min_value=0, max_value=10),
+        pending_entries=st.integers(min_value=0, max_value=3),
+        canary=canary_draws(),
+    )
+
+
+def live_guard_facts(base: GuardFacts, draw: LiveGuardDraw, venue: VenueId) -> GuardFacts:
+    """``base`` (an open live snapshot) with the drawn figures for ``venue`` and globally."""
+    facts = base.venues[venue]
+    facts = replace(
+        facts,
+        equity_guard_usd=draw.equity_usd,
+        steps=replace(facts.steps, risk_per_trade=draw.step),
+        headroom_daily_usd=draw.daily_usd,
+        headroom_drawdown_usd=draw.drawdown_usd,
+        headroom_fast_usd=draw.fast_usd,
+        pending_entries=draw.pending_entries,
+        canary=canary_facts(draw.canary),
+    )
+    return replace(
+        base,
+        venues=MappingProxyType({**base.venues, venue: facts}),
+        headroom_total_usd=draw.total_usd,
+        headroom_fast_total_usd=draw.fast_total_usd,
+        headroom_gap_usd=draw.gap_usd,
+        gap_budget_on=draw.gap_budget_on,
+        open_count=draw.open_count,
+        open_count_max=draw.open_count_max,
+    )
+
+
+@dataclass(frozen=True, slots=True)
+class PendingDraw:
+    """A dispatched virtual pending entry on another symbol: its base quantity and leverage."""
+
+    quantity: Decimal
+    leverage: int
+
+
+@dataclass(frozen=True, slots=True)
+class PaperGuardDraw:
+    """A virtual venue whose PaperGuardFacts the GR-1 formulas compute (paper_guard_facts).
+
+    Each budget is drawn as the share already used of it, so every headroom is positive before
+    the pending entries' A_v: ``day_used`` percent of the daily step's budget lost since the day
+    start, a peak ``peak_used`` percent of the drawdown step above the equity, reference capital
+    at ``reference`` percent of the equity under his .40 total ceiling, and ``fast_used`` percent
+    of the fast step spent. ``step`` is the guard's risk-per-trade step."""
+
+    day_start_usd: Decimal
+    daily: Decimal
+    day_used: int
+    drawdown: Decimal
+    peak_used: int
+    reference: int
+    fast: Decimal
+    fast_used: int
+    step: Decimal
+    pending: tuple[PendingDraw, ...]
+    canary: CanaryDraw | None
+
+
+_PENDING_SYMBOLS: Final = ("ETHUSDT", "SOLUSDT")
+_PENDING_PRICE: Final = Decimal(100)
+_PENDING_STOP: Final = Decimal(99)
+
+
+def paper_guard_draws() -> st.SearchStrategy[PaperGuardDraw]:
+    """Any open virtual venue (no latch, no drawdown rest)."""
+    pending = st.builds(
+        PendingDraw,
+        quantity=_scaled(1, 1000, -1),
+        leverage=st.integers(min_value=1, max_value=20),
+    )
+    return st.builds(
+        PaperGuardDraw,
+        day_start_usd=_scaled(1000, 20_000, 0),
+        daily=_scaled(1, 200, -3),  # (0, his .20]
+        day_used=_PERCENT_USED,
+        drawdown=_scaled(1, 250, -3),  # (0, his .25]
+        peak_used=_PERCENT_USED,
+        reference=st.integers(min_value=50, max_value=166),  # below 1/.6 of E
+        fast=_scaled(1, 100, -3),  # (0, his .10]
+        fast_used=_PERCENT_USED,
+        step=_RISK_SHARES,
+        pending=st.lists(pending, max_size=len(_PENDING_SYMBOLS)).map(tuple),
+        canary=canary_draws(),
+    )
+
+
+def paper_guard_account(
+    draw: PaperGuardDraw, *, book: RiskBook, venue: VenueId, now_ns: int
+) -> tuple[PaperAccount, PaperSteps]:
+    """The virtual account and steps of a draw: one USDT pool holding the equity E."""
+    day = draw.day_start_usd
+    equity = day - day * draw.daily * draw.day_used / PERCENT
+    peak = equity + equity * draw.drawdown * draw.peak_used / PERCENT
+    pending = tuple(
+        PaperPendingEntry(
+            symbol=symbol,
+            pool_id="USDT",
+            leg=FenceLeg(
+                side=PositionDirection.LONG,
+                entry_price=_PENDING_PRICE,
+                quantity=item.quantity,
+                contract_size=None,
+            ),
+            declared_stop=_PENDING_STOP,
+            mark_price=_PENDING_PRICE,
+            leverage=item.leverage,
+            predicted_rate=Decimal(0),
+            last_rate=Decimal(0),
+        )
+        for symbol, item in zip(_PENDING_SYMBOLS, draw.pending, strict=False)
+    )
+    account = PaperVenueAccount(
+        venue=venue,
+        pools=(
+            PaperPool(
+                pool_id="USDT", wallet_balance=equity, margin_balance=equity, usd_price=Decimal(1)
+            ),
+        ),
+        positions=(),
+        pending_entries=pending,
+        day_start_equity_usd=day,
+        hwm_nav=peak,
+        nav_units=Decimal(1),
+        reference_capital_usd=equity * draw.reference / PERCENT,
+        fast_realized_pnl_usd=-(day * draw.fast * draw.fast_used / PERCENT),
+    )
+    steps = PaperSteps(
+        venues={
+            venue: VenueSteps(
+                risk_per_trade=draw.step,
+                daily_loss=draw.daily,
+                drawdown=draw.drawdown,
+                last_up_ns=None,
+            )
+        },
+        fast=GlobalSteps(fast=draw.fast, last_up_ns=None),
+    )
+    return PaperAccount(book=book, venues=(account,), as_of_ns=now_ns, facts_seq=1), steps

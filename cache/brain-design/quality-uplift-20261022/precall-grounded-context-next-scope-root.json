@@ -1,0 +1,36 @@
+{
+  "status": "READ_ONLY_NEXT_SCOPE_FOR_INDEPENDENT_REVIEW_NO_IMPLEMENTATION",
+  "owner": "Existing B6/B8 request preparation and original evidence context; continuation of reviewed B1 dispatch+B2 grounding",
+  "problem": "Reviewed pure post-call B2 validator requires a caller-held original request/pack captured before transport. Current dispatch deliberately returns no private request snapshot. A later owner must not reread caller-mutable request/pack after provider callback. This is the next bounded top-down ownership gap, distinct from native acquisition or source attestation.",
+  "dependencies": {
+    "dispatch_root_review_sha256": "7a67c7aa6669f5df3dd938aff49c0f57cfed4c5deae19fb333d877238e694c92",
+    "grounding_root_review_sha256": "a317525b4ddacaa18c821e7326c7d4f341f2851aa8a9343253f8acd7b9e0943b",
+    "paired_input_contract_sha256": "2862d8965fd74312a2afbc18d40b95e1666729259a560bbec482bcafc1deffb4"
+  },
+  "proposed_files_only": [
+    "CACHE NEW src/trader_harness/providers/context.py",
+    "CACHE NEW tests/test_grounded_context.py"
+  ],
+  "proposed_api": "prepare_grounded_context(bound_provider,request,pack,*,mode,symbol,policy=existingDEFAULT)->PreparedGroundedContext. Its outbound_request() returns a fresh detached B1 request copy; validate_result(result) uses the held original private request/pack and existing validate_transport_output. A frozen inspection view returns content hashes and call identity only, never mutable snapshots. No transport call, routing, clock read, account or provider access is performed.",
+  "original_capture": [
+    "At preparation, exact native existing B1/EvidencePack/mode/candidate/policy classes, strict known-field B1 reconstruction and strict detached native pack tree as in reviewed grounding; no serialization warning emission. Required caller context must be checked before returning a prepared object using existing B2 context semantics, without parsing a fabricated model answer. Determine a reviewed existing context-check API or a minimum explicit consistency validation; do not duplicate full grounding arithmetic.",
+    "Private original request+pack are retained only by prepared context. No accessor returns their original objects. Outbound requests are new copies and may be modified by transport without changing original expected identity/deadline/evidence. Mutating original caller models or maps after preparation cannot alter validation context.",
+    "Inspection hashes distinguish complete supplied pack canonical bytes from existing common market SHA, plus exact supplied system_text/user_text UTF8 hashes and explicit mode/candidate/policy. Reuse existing canonical/field rules; do not redefine B1 wire/hash formats or treat packSHA as full role-visible input provenance.",
+    "This library does not assemble prompts or prove user_text actually encodes the supplied pack, nor that a model received those bytes. B8 owner remains responsible for charter/card/context assembly and recording actual delivered request. Record only hashes/IDs in the view, no prompt/pack/result/repair-message echo."
+  ],
+  "error_lifetime": "Preparation refuses with fixed own errors after owned inputs/copies cleared. Validation must not leak the private context via wrapper traceback self/closure frames: catch foreign or existing wrapper errors inside private checker, return a closed code to an outer raising frame after its references are cleared. Do not destroy usable prepared context or mutate it just to hide a traceback. Existing parser Abstain.message remains bounded INTERNAL repair data, not public-log-safe. Source graphs are owner-trusted; no arbitrary Python closure introspection or unbounded forged allocation isolation claim.",
+  "semantics_and_limits": [
+    "No new output schema, provider registry, READY/STRONG/quorum, source currentness, native UTC or risk/ENTRY/economic authority. All original B1/B2 and parent ownership limits stay explicit. A prepared context is not an authenticated native source token.",
+    "No implicit fallback/retry/repair or provider call. Repeated pure validation may be supported explicitly; this API must not claim it counted real provider calls or enforced real quotas/deadlines before a call. Existing trusted routing/dispatch/book owners retain those tasks.",
+    "No charter/role-card content changes or new card registry. The reviewed prose candidates remain separate, awaiting actual B8 integration and measured paired evaluation.",
+    "Actual source/docs/memory/grants/MANIFEST/router remain frozen. Minimal copied closure uses existing accepted dispatch/grounding and original fixtures; no old75/87/domain suites rerun absent a concrete new failure."
+  ],
+  "proposed_meaningful_checks": [
+    "Capture genuine typed synthetic pack/request before fake dispatch; mutate original caller request/pack/metadata and outbound request during callback; correctly selected original result still validates only against private original context. Retimed/model/account/candidate substitution cannot rebind held context.",
+    "Same marketSHA with differing valid SelfReview/sections or changed system/user text produces different appropriate full-content/input hashes; inspection reveals no raw texts or mutable source objects. Pack/request original mutation after preparation leaves inspection stable.",
+    "Existing schema/citation/NO_TRADE/transport ABSTAIN behavior forwarded unchanged; unsupported/mismatched context rejected during preparation without a fake model answer or any parse/provider call. No scoring/performance claim.",
+    "Wrong classes/constructed nested invalid data/serialization warning/error/refusal lifetimes use actual B1/B2 rules. Fixed own error has no raw canary/context/self/closure references in owned traceback frames; no false claim about caller frames or library immutable erasure.",
+    "New focused module only, statics3/x64ARM and fresh small causal controls for caller alias retention/outbound alias/fullpackhash/context identity/owned-error-frame retention. No implementation grant is made by this proposal."
+  ],
+  "review_request": "Independent reviewer should verify the smallest context-check API, canonical hash semantics, wrapper exception lifetime and whether this fills the missing precall ownership without duplicating a registry or declaring B8 runtime complete. Root grants exact implementation only after closing concrete concerns."
+}

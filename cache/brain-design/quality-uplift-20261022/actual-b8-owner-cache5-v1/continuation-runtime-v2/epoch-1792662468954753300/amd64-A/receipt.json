@@ -1,0 +1,250 @@
+{
+  "status": "GREEN_NEW_MODULES_ONLY",
+  "architecture": "amd64",
+  "leg": "A",
+  "command": [
+    "docker",
+    "run",
+    "--rm",
+    "--pull=never",
+    "--name",
+    "b8-owner-private-ed55894be402",
+    "--label",
+    "codex.task=b8-owner-private-new-modules",
+    "--platform",
+    "linux/amd64",
+    "--network",
+    "none",
+    "--read-only",
+    "--user",
+    "1000:1000",
+    "--memory",
+    "512m",
+    "--cap-drop",
+    "ALL",
+    "--security-opt",
+    "no-new-privileges",
+    "--tmpfs",
+    "/tmp:rw,exec,mode=1777,size=536870912",
+    "--mount",
+    "type=bind,source=C:\\Users\\NSDAA\\CRYPTO\\.cache\\brain-design\\quality-uplift-20261022\\actual-b8-owner-cache5-v1\\runtime-source-v2,target=/prototype,readonly",
+    "--mount",
+    "type=bind,source=C:\\Users\\NSDAA\\CRYPTO\\.cache\\brain-design\\quality-uplift-20261022\\actual-b8-owner-cache5-v1\\continuation-runtime-v2\\epoch-1792662468954753300\\control,target=/control,readonly",
+    "--workdir",
+    "/prototype",
+    "--env",
+    "HYPOTHESIS_PROFILE=gate",
+    "--env",
+    "LC_ALL=C",
+    "--env",
+    "PYTHONUTF8=0",
+    "--entrypoint",
+    "/opt/venv/bin/python",
+    "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+    "-I",
+    "-B",
+    "-X",
+    "utf8=0",
+    "/control/run_inner.py",
+    "A",
+    "amd64"
+  ],
+  "image": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+  "exit": 0,
+  "timed_out": false,
+  "seconds": 8.512,
+  "proof": {
+    "HOME": "/home/tester",
+    "LANG": null,
+    "LC_ALL": "C",
+    "PROJECT_ROOT": "/tmp/source",
+    "PYTHONUTF8": "0",
+    "TZ": null,
+    "all_selected_passed_no_skips_errors": true,
+    "architecture": "amd64",
+    "candidate29_raw_exact": true,
+    "cohort": "REPAIRED3",
+    "collected_unique_nodeids": [
+      "tests/unit/brain/test_prompt_binding.py::test_bad_template_context_is_not_silently_repaired_by_rendering[pack_sha256]",
+      "tests/unit/brain/test_prompt_binding.py::test_bad_template_context_is_not_silently_repaired_by_rendering[pack_ref]",
+      "tests/unit/brain/test_prompt_binding.py::test_wire_valid_wrong_pack_pair_reaches_context_refusal_before_rendering"
+    ],
+    "collection_errors": [],
+    "deselected": [],
+    "gid": 1000,
+    "hypothesis_database": null,
+    "hypothesis_derandomized": true,
+    "hypothesis_max_examples": 500,
+    "hypothesis_profile": "gate",
+    "junit_raw_sha256": "8f1c1090916d29ab35a315aacba8d0e29dc4294fdb71735d7984858bd0fc89e5",
+    "leg": "A",
+    "machine": "x86_64",
+    "markers": {
+      "tests/unit/brain/test_prompt_binding.py::test_bad_template_context_is_not_silently_repaired_by_rendering[pack_ref]": [
+        "parametrize",
+        "unit"
+      ],
+      "tests/unit/brain/test_prompt_binding.py::test_bad_template_context_is_not_silently_repaired_by_rendering[pack_sha256]": [
+        "parametrize",
+        "unit"
+      ],
+      "tests/unit/brain/test_prompt_binding.py::test_wire_valid_wrong_pack_pair_reaches_context_refusal_before_rendering": [
+        "unit"
+      ]
+    },
+    "mountinfo_relevant": [
+      "652 493 0:89 / / ro,relatime - overlay overlay rw,lowerdir=/var/lib/desktop-containerd/daemon/io.containerd.snapshotter.v1.overlayfs/snapshots/5327/fs:/var/lib/desktop-containerd/daemon/io.containerd.snapshotter.v1.overlayfs/snapshots/1096/fs:/var/lib/desktop-containerd/daemon/io.containerd.snapshotter.v1.overlayfs/snapshots/1095/fs:/var/lib/desktop-containerd/daemon/io.containerd.snapshotter.v1.overlayfs/snapshots/1094/fs:/var/lib/desktop-containerd/daemon/io.containerd.snapshotter.v1.overlayfs/snapshots/1093/fs:/var/lib/desktop-containerd/daemon/io.containerd.snapshotter.v1.overlayfs/snapshots/1065/fs:/var/lib/desktop-containerd/daemon/io.containerd.snapshotter.v1.overlayfs/snapshots/1044/fs:/var/lib/desktop-containerd/daemon/io.containerd.snapshotter.v1.overlayfs/snapshots/1043/fs:/var/lib/desktop-containerd/daemon/io.containerd.snapshotter.v1.overlayfs/snapshots/1042/fs:/var/lib/desktop-containerd/daemon/io.containerd.snapshotter.v1.overlayfs/snapshots/1041/fs,upperdir=/var/lib/desktop-containerd/daemon/io.containerd.snapshotter.v1.overlayfs/snapshots/5328/fs,workdir=/var/lib/desktop-containerd/daemon/io.containerd.snapshotter.v1.overlayfs/snapshots/5328/work",
+      "661 652 0:67 /Users/NSDAA/CRYPTO/.cache/brain-design/quality-uplift-20261022/actual-b8-owner-cache5-v1/continuation-runtime-v2/epoch-1792662468954753300/control /control ro,noatime - 9p C:\\134 rw,aname=drvfs;path=C:\\;uid=0;gid=0;metadata;symlinkroot=/mnt/host/,cache=5,access=client,msize=65536,trans=fd,rfd=5,wfd=5",
+      "662 652 0:67 /Users/NSDAA/CRYPTO/.cache/brain-design/quality-uplift-20261022/actual-b8-owner-cache5-v1/runtime-source-v2 /prototype ro,noatime - 9p C:\\134 rw,aname=drvfs;path=C:\\;uid=0;gid=0;metadata;symlinkroot=/mnt/host/,cache=5,access=client,msize=65536,trans=fd,rfd=5,wfd=5",
+      "663 652 0:125 / /tmp rw,nosuid,nodev,relatime - tmpfs tmpfs rw,size=524288k"
+    ],
+    "network_interfaces": [
+      "lo"
+    ],
+    "observed_family_case_counts": {
+      "tests/unit/brain/test_prompt_binding.py::test_bad_template_context_is_not_silently_repaired_by_rendering": 2,
+      "tests/unit/brain/test_prompt_binding.py::test_wire_valid_wrong_pack_pair_reaches_context_refusal_before_rendering": 1
+    },
+    "observed_module_case_counts": {
+      "tests/unit/brain/test_prompt_binding.py": 3
+    },
+    "original_52_139_87_suites_rerun": false,
+    "original_conftest_sha256": "a7b7a5db4160da44cd671c712ba77508f0726dfc67760fc85f4c3f437a8ac55f",
+    "original_full_conftest_without_stub": true,
+    "phase_reports": [
+      {
+        "longrepr": null,
+        "nodeid": "tests/unit/brain/test_prompt_binding.py::test_bad_template_context_is_not_silently_repaired_by_rendering[pack_sha256]",
+        "outcome": "passed",
+        "when": "setup"
+      },
+      {
+        "longrepr": null,
+        "nodeid": "tests/unit/brain/test_prompt_binding.py::test_bad_template_context_is_not_silently_repaired_by_rendering[pack_sha256]",
+        "outcome": "passed",
+        "when": "call"
+      },
+      {
+        "longrepr": null,
+        "nodeid": "tests/unit/brain/test_prompt_binding.py::test_bad_template_context_is_not_silently_repaired_by_rendering[pack_sha256]",
+        "outcome": "passed",
+        "when": "teardown"
+      },
+      {
+        "longrepr": null,
+        "nodeid": "tests/unit/brain/test_prompt_binding.py::test_bad_template_context_is_not_silently_repaired_by_rendering[pack_ref]",
+        "outcome": "passed",
+        "when": "setup"
+      },
+      {
+        "longrepr": null,
+        "nodeid": "tests/unit/brain/test_prompt_binding.py::test_bad_template_context_is_not_silently_repaired_by_rendering[pack_ref]",
+        "outcome": "passed",
+        "when": "call"
+      },
+      {
+        "longrepr": null,
+        "nodeid": "tests/unit/brain/test_prompt_binding.py::test_bad_template_context_is_not_silently_repaired_by_rendering[pack_ref]",
+        "outcome": "passed",
+        "when": "teardown"
+      },
+      {
+        "longrepr": null,
+        "nodeid": "tests/unit/brain/test_prompt_binding.py::test_wire_valid_wrong_pack_pair_reaches_context_refusal_before_rendering",
+        "outcome": "passed",
+        "when": "setup"
+      },
+      {
+        "longrepr": null,
+        "nodeid": "tests/unit/brain/test_prompt_binding.py::test_wire_valid_wrong_pack_pair_reaches_context_refusal_before_rendering",
+        "outcome": "passed",
+        "when": "call"
+      },
+      {
+        "longrepr": null,
+        "nodeid": "tests/unit/brain/test_prompt_binding.py::test_wire_valid_wrong_pack_pair_reaches_context_refusal_before_rendering",
+        "outcome": "passed",
+        "when": "teardown"
+      }
+    ],
+    "private_generated_paths": [
+      ".pytest_cache/.gitignore",
+      ".pytest_cache/CACHEDIR.TAG",
+      ".pytest_cache/README.md",
+      ".pytest_cache/v/cache/nodeids"
+    ],
+    "property_examples_claimed": false,
+    "pytest_arguments_after_config": [
+      "-ra",
+      "--strict-markers",
+      "--strict-config",
+      "--import-mode=importlib",
+      "-m",
+      "not probes and not soak",
+      "--rootdir=/tmp/source",
+      "-c",
+      "/tmp/source/pyproject.toml",
+      "--confcutdir=/tmp/source",
+      "-vv",
+      "--tb=short",
+      "--junitxml=/tmp/report.xml",
+      "tests/unit/brain/test_prompt_binding.py::test_bad_template_context_is_not_silently_repaired_by_rendering[pack_sha256]",
+      "tests/unit/brain/test_prompt_binding.py::test_bad_template_context_is_not_silently_repaired_by_rendering[pack_ref]",
+      "tests/unit/brain/test_prompt_binding.py::test_wire_valid_wrong_pack_pair_reaches_context_refusal_before_rendering"
+    ],
+    "pytest_config": {
+      "configured_addopts": [
+        "-ra",
+        "--strict-markers",
+        "--strict-config",
+        "--import-mode=importlib",
+        "-m",
+        "not probes and not soak"
+      ],
+      "inipath": "/tmp/source/pyproject.toml",
+      "rootpath": "/tmp/source"
+    },
+    "pytest_exit": 0,
+    "pytest_requested_before_config": [
+      "--rootdir=/tmp/source",
+      "-c",
+      "/tmp/source/pyproject.toml",
+      "--confcutdir=/tmp/source",
+      "-vv",
+      "--tb=short",
+      "--junitxml=/tmp/report.xml",
+      "tests/unit/brain/test_prompt_binding.py::test_bad_template_context_is_not_silently_repaired_by_rendering[pack_sha256]",
+      "tests/unit/brain/test_prompt_binding.py::test_bad_template_context_is_not_silently_repaired_by_rendering[pack_ref]",
+      "tests/unit/brain/test_prompt_binding.py::test_wire_valid_wrong_pack_pair_reaches_context_refusal_before_rendering"
+    ],
+    "python": "3.14.8 (main, Oct  6 2026, 01:59:23) [GCC 14.2.0]",
+    "security_status": {
+      "CapEff": "0000000000000000",
+      "NoNewPrivs": "1"
+    },
+    "source30_before_after_exact": true,
+    "uid": 1000,
+    "utf8_mode": 0
+  },
+  "metadata_errors": [],
+  "successful_unique_vv_nodeids": [
+    "tests/unit/brain/test_prompt_binding.py::test_bad_template_context_is_not_silently_repaired_by_rendering[pack_sha256]",
+    "tests/unit/brain/test_prompt_binding.py::test_bad_template_context_is_not_silently_repaired_by_rendering[pack_ref]",
+    "tests/unit/brain/test_prompt_binding.py::test_wire_valid_wrong_pack_pair_reaches_context_refusal_before_rendering"
+  ],
+  "xml_nodeids": [
+    "tests/unit/brain/test_prompt_binding.py::test_bad_template_context_is_not_silently_repaired_by_rendering[pack_sha256]",
+    "tests/unit/brain/test_prompt_binding.py::test_bad_template_context_is_not_silently_repaired_by_rendering[pack_ref]",
+    "tests/unit/brain/test_prompt_binding.py::test_wire_valid_wrong_pack_pair_reaches_context_refusal_before_rendering"
+  ],
+  "owned_absence_confirmed": true,
+  "owned_cleanup_sha256": "ae6f00d8e5c467dd02fd42abd08529aec9b16b1b92c1ff1c7f6a66cdf03184a4",
+  "private_source30_before_after_exact": true,
+  "actual_guard_before_after_exact": true,
+  "actual_guard_sha256": "7e6ac44cda1d47c7dd919ea7af55a119884825b17b4e71ea0c697f68ad4b6dab",
+  "runtime_input_pins_sha256": "abeebcf67b4520e6030cdb57fa530f5f0b847938a346130a855b8e9bccadb377",
+  "stdout_sha256": "78e071277ad088f98638d1a31c6c0669d857edd5e1addb1f6da83b48146f1316",
+  "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "old_52_139_87_rerun_or_partial_donation": false,
+  "actual_source_or_memory_modified": false
+}

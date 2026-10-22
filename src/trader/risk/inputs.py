@@ -1,4 +1,5 @@
-"""Retained native Stage A originals, and the guard and limits each book may use (R11).
+"""Retained native Stage A originals, the guard and limits each book may use, and the production
+collector of the risk inputs (R11).
 
 Stage A originals are historical values, never ENTRY authority.
 
@@ -8,18 +9,27 @@ sources; every other book uses its own virtual guard, and PAPER copies nothing f
 but the canary block. A failed, stale or mismatched read is unknown: it closes risk-increasing
 intents in L0 and is never replaced by a favorable default or by the core offline copy. Reading a
 source grants no signing, ENTRY or LIVE authority.
+
+The collector (task R11-C5; P4:1124, AMENDMENT 5 R11 at P4:1602): ``RiskCollector`` gathers the
+RiskInputs of the candidate and of every instrument of the book from every connected venue, with
+their original source times, plus the limits, the policy, Stage A and the guard; it pins the
+decision moment once, from the owned clock, after every read. A reduction reads the accounts and
+nothing else (INV-20). The collector reads only; it writes, reserves and sends nothing.
 """
 
-from collections.abc import Mapping
+from collections.abc import Callable, Mapping
 from dataclasses import dataclass
 from decimal import Context, Decimal, Inexact, InvalidOperation, Overflow
 from fractions import Fraction
 from types import MappingProxyType
-from typing import Final, Protocol, runtime_checkable
+from typing import TYPE_CHECKING, Final, Protocol, runtime_checkable
 
+from trader.risk.market_source import OwnedMarketController, _market_blocked
+from trader.risk.memory_store import AdmissionStamp, BookSnapshot, MemoryRiskRepository
 from trader.risk.stage_a import DecisionBars, StageACapture, capture_stage_a_from_context
+from trader.risk.virtual_account import VirtualGenesisUnavailable, _owned_reading
 from trader_domain.candles import Timeframe
-from trader_domain.contract_family import ContractFamily
+from trader_domain.contract_family import ContractFamily, SessionGroup
 from trader_domain.exchange_models import MarginType
 from trader_domain.guard_wire import (
     CanaryFacts,
@@ -29,30 +39,84 @@ from trader_domain.guard_wire import (
     MarginMode,
     RegisteredAuthority,
 )
+from trader_domain.market_quality import GlobalState
+from trader_domain.market_source import OwnedRiskListing, _copy_market_value, _SourceFamily
+from trader_domain.risk_book import BookTerms, RiskScope
 from trader_domain.risk_ceilings import PaperAccount, PaperSteps, paper_guard_snapshot
 from trader_domain.risk_codes import RiskCode
-from trader_domain.risk_evaluate import DerivedInputs
+from trader_domain.risk_evaluate import (
+    DerivedInputs,
+    EvaluationPolicy,
+    GatePolicy,
+    classify_effect,
+)
 from trader_domain.risk_inputs import (
+    AccountState,
+    BracketTable,
     CanaryOtherVenues,
     CanarySource,
     CoinMappingFacts,
+    DepthSample,
+    FeeRates,
+    FundingSample,
+    GlobalQuality,
     GuardLeverageBound,
     GuardOrigin,
     GuardSource,
+    InstrumentRiskSpec,
+    IntegrityFact,
+    LiquidityFacts,
+    LiquiditySource,
+    LiveAuthorization,
+    MarketFacts,
+    MarkSample,
+    OperatingFacts,
+    PriceImpact,
+    ReservationView,
+    RiskInputs,
+    SeriesCompleteness,
+    SymbolQuality,
+    TopSample,
+    TradeOutcome,
+    VenueActivationFacts,
+    VenueAuthorization,
+    VenueOperatingFacts,
+    VolumeSample,
+    synthetic_paper_table,
 )
-from trader_domain.risk_intent import RiskBook
+from trader_domain.risk_intent import IntentEffect, LiveStage, RiskBook, TradeIntent
 from trader_domain.risk_limits import (
+    LIMIT_DIRECTIONS,
     LIMIT_FAMILIES,
     LIMIT_PREFIX,
+    LimitDirection,
     RiskLimitSet,
     RiskMethod,
     family_key,
 )
-from trader_domain.risk_ports import CeilingSource, GuardFactsSource, GuardUnavailable
+from trader_domain.risk_ports import (
+    AccountReader,
+    BracketReader,
+    CandleReader,
+    CeilingSource,
+    DepthSource,
+    FeeSource,
+    GuardFactsSource,
+    GuardUnavailable,
+    InstrumentSource,
+    IntegritySource,
+    OutcomeReader,
+    SessionCalendar,
+)
 from trader_domain.risk_replay import DecisionContextV2
+from trader_domain.risk_reservations import reservation_views
 from trader_domain.risk_state import RiskState, WorkingLimits
 from trader_domain.risk_stats import BarClock, CoinSeries
-from trader_domain.venues import InstrumentKey, VenueId
+from trader_domain.venue_liquidation import VenueMarginTerms
+from trader_domain.venues import InstrumentKey, VenueId, venue_of
+
+if TYPE_CHECKING:
+    from trader.risk.engine import PreviewPacket
 
 
 class NativeStageAUnavailable(ValueError):  # noqa: N818 - same owned-source Unavailable vocabulary
@@ -231,7 +295,7 @@ class GuardSelection:
         return bound
 
 
-def _unknown(book: RiskBook, ceiling: CeilingView | None, reason: str) -> GuardSelection:
+def _unavailable(book: RiskBook, ceiling: CeilingView | None, reason: str) -> GuardSelection:
     return GuardSelection(
         book=book,
         ceiling=ceiling,
@@ -239,6 +303,77 @@ def _unknown(book: RiskBook, ceiling: CeilingView | None, reason: str) -> GuardS
         origin=None,
         leverage=None,
         note=f"guard facts: {book.value} unavailable ({reason})",
+    )
+
+
+def _moment(now_utc_ns: object, max_age_ns: object) -> None:
+    for value in (now_utc_ns, max_age_ns):
+        if type(value) is not int or value < 0:
+            raise ValueError("now_utc_ns and max_age_ns are nonnegative integers")
+
+
+@dataclass(frozen=True, slots=True, kw_only=True)
+class GuardRead:
+    """What the sources of one book answered, before the decision moment is pinned (R11-C5).
+
+    A virtual guard derives its facts at its own clock read, so the collector reads the guard
+    first, pins its moment after every read, and only then judges the facts' age with
+    ``select``: facts read after the pin would lie in the decision's future. ``reason`` is ''
+    when facts were read and names what is unknown otherwise; ``note`` names a usable source.
+    """
+
+    book: RiskBook
+    ceiling: CeilingView | None
+    facts: GuardFacts | None
+    origin: GuardOrigin | None
+    leverage: LeverageBoundSource | None
+    note: str
+    reason: str
+
+    def __post_init__(self) -> None:
+        if (
+            type(self.book) is not RiskBook
+            or type(self.note) is not str
+            or not self.note
+            or type(self.reason) is not str
+        ):
+            raise TypeError("a guard read names its book, its source and what is unknown")
+        if (self.facts is None) != (self.origin is None) or (self.facts is None) != bool(
+            self.reason
+        ):
+            raise ValueError("facts come with their origin, and a missing pair with its reason")
+        if self.ceiling is not None and type(self.ceiling) is not CeilingView:
+            raise TypeError("ceiling must be an exact CeilingView")
+
+    def select(self, *, now_utc_ns: int, max_age_ns: int) -> GuardSelection:
+        """The selection at the pinned moment: facts older than ``max_age_ns``, from after
+        ``now_utc_ns`` or citing another ceiling set than the view are unknown."""
+        _moment(now_utc_ns, max_age_ns)
+        facts, ceiling = self.facts, self.ceiling
+        if self.reason or facts is None or ceiling is None:
+            return _unavailable(self.book, ceiling, self.reason or "facts")
+        reason = _current(facts, ceiling, now_utc_ns, max_age_ns)
+        if reason:
+            return _unavailable(self.book, ceiling, reason)
+        return GuardSelection(
+            book=self.book,
+            ceiling=ceiling,
+            guard=facts,
+            origin=self.origin,
+            leverage=self.leverage,
+            note=self.note,
+        )
+
+
+def _unknown(book: RiskBook, ceiling: CeilingView | None, reason: str) -> GuardRead:
+    return GuardRead(
+        book=book,
+        ceiling=ceiling,
+        facts=None,
+        origin=None,
+        leverage=None,
+        note=f"guard facts: {book.value}",
+        reason=reason,
     )
 
 
@@ -281,9 +416,7 @@ def _select_live(
     live_facts: GuardFactsSource | None,
     live_leverage: LeverageBoundSource | None,
     canary_other_venues: CanaryOtherVenues | None,
-    now_utc_ns: int,
-    max_age_ns: int,
-) -> GuardSelection:
+) -> GuardRead:
     book = RiskBook.LIVE
     ceiling = _read_ceiling(live_ceilings)
     if ceiling is None:
@@ -296,9 +429,6 @@ def _select_live(
         return _unknown(book, ceiling, "facts")
     if type(facts) is not GuardFacts:
         return _unknown(book, ceiling, "facts")
-    reason = _current(facts, ceiling, now_utc_ns, max_age_ns)
-    if reason:
-        return _unknown(book, ceiling, reason)
     origin = GuardOrigin(
         book=book,
         source=GuardSource.SBOX_CLIENT,
@@ -306,13 +436,14 @@ def _select_live(
         canary_source=CanarySource.SBOX_LAST,
         canary_other_venues=canary_other_venues,
     )
-    return GuardSelection(
+    return GuardRead(
         book=book,
         ceiling=ceiling,
-        guard=facts,
+        facts=facts,
         origin=origin,
         leverage=live_leverage,
         note="guard facts: LIVE",
+        reason="",
     )
 
 
@@ -323,9 +454,7 @@ def _select_virtual(
     virtual_guard: VirtualGuardSource | None,
     virtual_leverage: LeverageBoundSource | None,
     canary_other_venues: CanaryOtherVenues | None,
-    now_utc_ns: int,
-    max_age_ns: int,
-) -> GuardSelection:
+) -> GuardRead:
     ceiling = _read_ceiling(virtual_guard)
     if virtual_guard is None or ceiling is None:
         return _unknown(book, None, "ceilings")
@@ -347,19 +476,52 @@ def _select_virtual(
         or origin.canary_other_venues is not scope
     ):
         return _unknown(book, ceiling, "facts of another source")
-    reason = _current(facts, ceiling, now_utc_ns, max_age_ns)
-    if reason:
-        return _unknown(book, ceiling, reason)
     note = f"guard facts: {book.value}"
     if origin.canary_source is CanarySource.UNAVAILABLE:
         note += " (sbox unavailable)"
-    return GuardSelection(
+    return GuardRead(
         book=book,
         ceiling=ceiling,
-        guard=facts,
+        facts=facts,
         origin=origin,
         leverage=virtual_leverage,
         note=note,
+        reason="",
+    )
+
+
+def read_guard(
+    book: RiskBook,
+    *,
+    live_ceilings: CeilingSource | None,
+    live_facts: GuardFactsSource | None,
+    virtual_guard: VirtualGuardSource | None,
+    live_leverage: LeverageBoundSource | None = None,
+    virtual_leverage: LeverageBoundSource | None = None,
+    canary_other_venues: CanaryOtherVenues | None = None,
+) -> GuardRead:
+    """Read the guard of ``book`` from the sources its book allows; ``select`` judges its age.
+
+    The reads and the source rules of ``select_guard``, without the moment: the collector
+    (task R11-C5) reads here, pins its decision moment after every read, then selects.
+    """
+    if type(book) is not RiskBook:
+        raise TypeError("book must be a RiskBook")
+    if canary_other_venues is not None and type(canary_other_venues) is not CanaryOtherVenues:
+        raise TypeError("canary_other_venues must be a CanaryOtherVenues or None")
+    if book is RiskBook.LIVE:
+        return _select_live(
+            live_ceilings=live_ceilings,
+            live_facts=live_facts,
+            live_leverage=live_leverage,
+            canary_other_venues=canary_other_venues,
+        )
+    return _select_virtual(
+        book,
+        live_facts=live_facts,
+        virtual_guard=virtual_guard,
+        virtual_leverage=virtual_leverage,
+        canary_other_venues=canary_other_venues,
     )
 
 
@@ -388,33 +550,21 @@ def select_guard(  # noqa: PLR0913 - the two source families of A8 R11, the cloc
     (task R11-C5): it scopes an active canary on LIVE and the canary PAPER copies. None (no
     policy) leaves an active canary blocking every venue, the evidence venue included.
 
-    Call it for a risk-increasing intent only: a reduction needs no guard (INV-20).
+    Call it for a risk-increasing intent only: a reduction needs no guard (INV-20). It is
+    ``read_guard`` followed by ``GuardRead.select`` at ``now_utc_ns``.
     """
     if type(book) is not RiskBook:
         raise TypeError("book must be a RiskBook")
-    for value in (now_utc_ns, max_age_ns):
-        if type(value) is not int or value < 0:
-            raise ValueError("now_utc_ns and max_age_ns are nonnegative integers")
-    if canary_other_venues is not None and type(canary_other_venues) is not CanaryOtherVenues:
-        raise TypeError("canary_other_venues must be a CanaryOtherVenues or None")
-    if book is RiskBook.LIVE:
-        return _select_live(
-            live_ceilings=live_ceilings,
-            live_facts=live_facts,
-            live_leverage=live_leverage,
-            canary_other_venues=canary_other_venues,
-            now_utc_ns=now_utc_ns,
-            max_age_ns=max_age_ns,
-        )
-    return _select_virtual(
+    _moment(now_utc_ns, max_age_ns)
+    return read_guard(
         book,
+        live_ceilings=live_ceilings,
         live_facts=live_facts,
         virtual_guard=virtual_guard,
+        live_leverage=live_leverage,
         virtual_leverage=virtual_leverage,
         canary_other_venues=canary_other_venues,
-        now_utc_ns=now_utc_ns,
-        max_age_ns=max_age_ns,
-    )
+    ).select(now_utc_ns=now_utc_ns, max_age_ns=max_age_ns)
 
 
 def offline_guard_selection(

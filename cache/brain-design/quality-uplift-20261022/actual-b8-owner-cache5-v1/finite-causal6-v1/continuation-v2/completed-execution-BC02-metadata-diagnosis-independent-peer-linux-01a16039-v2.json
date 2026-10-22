@@ -1,0 +1,72 @@
+{
+  "status": "COMPLETED_BC02_FIRST_ORACLE_METADATA_DIAGNOSIS_NO_RECLASSIFICATION_OR_RUNTIME",
+  "independence": "Original B8 source/test author; independent of worker continuation harness and root execution. Prior source/harness and execution reviews remain separate.",
+  "completed_execution_peer_sha256": "e441f61b475378b95fdf21443e6f9b40cee691aa6b82a8ef6fbf8c9fb2c96713",
+  "root_announced_terminal_sha256": "d302aa4a48af7a8e54f3e7c8666c347c51a8abac538ca3e8f178b9de11a27d0e",
+  "official_stop_retained": {
+    "classification": "UNEXPECTED_CALL_FAILURE_ZERO_KILL_STOP",
+    "BC02_official_kill_credit": 0,
+    "BC01_old_official_kill_credit": 0,
+    "BC03_through_BC06": "NOT_RUN",
+    "automatic_kill_transfer": false,
+    "baseline_or_BC02_rerun": false
+  },
+  "complete_execution_facts": {
+    "pytest_exit": 1,
+    "timed_out": false,
+    "seconds": 7.701,
+    "phase_outcomes": [
+      "setup:passed",
+      "call:failed",
+      "teardown:passed"
+    ],
+    "only_selected_one_vv_hook_XML_ID": true,
+    "last_actual_frame": "tests/unit/brain/test_output_check_owner.py:207: in refused",
+    "pinned_source_context": "with pytest.raises(GroundingContractError) as caught:",
+    "context_AST": "With->Call(Attribute(Name(pytest),raises),Name(GroundingContractError))",
+    "exception_name_import_source": "trader_domain.brain_grounding.GroundingContractError",
+    "XML_failure_text_equals_hook": true,
+    "XML_failure_message": "Failed: DID NOT RAISE GroundingContractError",
+    "rule_matches": {
+      "class_fragment": true,
+      "source_location_fragment": true,
+      "statement_fragment": true,
+      "required_message_fragment": false
+    },
+    "owned_absence_confirmed": true,
+    "metadata_errors": [],
+    "source30_selected5_before_after_exact": true,
+    "actual_guard_dynamic_count": 983,
+    "actual_guard_and_SAME2_exact": true
+  },
+  "concrete_gap": {
+    "required_old_literal": "DID NOT RAISE <class 'trader_domain.brain_grounding.GroundingContractError'>",
+    "actual_message": "Failed: DID NOT RAISE GroundingContractError",
+    "sole_original_literal_mismatch": "Fully-qualified class repr spelling expected, plain imported class name observed. Existing class/location/statement checks all match the actual final refused helper frame.",
+    "causal_boundary": "The intended pytest.raises missing-exception oracle is reached. This is not an earlier INPUT/CONTEXT refusal, collection error, timeout or setup/teardown failure. Official raw zero classification is retained.",
+    "formatter_version_cause": "UNPROVEN; report describes actual pinned display only, not why pytest selected that spelling."
+  },
+  "next_scope_only": "If root later authorizes a metadata-only continuation, bind the frozen pytest.raises AST/import/source SHA plus final actual frame/statement and exact XML text/message for the observed direct class spelling. Preserve original v1/v2 STOP/zero receipts. Remaining4 require separate review/release; no BC02 rerun needed to inspect these immutable artifacts.",
+  "no_source_fixture_host_classifier_or_plan_edits": true,
+  "no_product_import_collection_tests_container_Git_sync_actualwrites_or_wholepartial_reads": true,
+  "evidence_pins": {
+    "continuation-v2\\completed-execution-independent-peer-linux-01a16039-v2.json": "e441f61b475378b95fdf21443e6f9b40cee691aa6b82a8ef6fbf8c9fb2c96713",
+    "audit_causal5_continuation_completed_independent_linux_01a16039_v2.py": "069c78c2a4d8dc2547d24ad06b1c0efa51df8cc250dbf80d73d625847b26948c",
+    "continuation-v2\\completed-execution-auditor-prepared-independent-linux-01a16039-v2.json": "fe9c51c89b81645a37044f9bcd36b5c29a0b3cec3c8c4d3884f4e4f177f277c6",
+    "run_causal5_continuation_host_worker_v2.py": "103ed0298e0bd9caa8d5fa2c2860cb4e96582a01e831b8003ac8143484437ade",
+    "runtime-continuation-plan-v2.json": "1e223d1fd7b2981416873fc98de7a5e3653089297987851aa69cdbd3b62d8125",
+    "mutants\\BC02\\case.json": "cbb72d231b1f8079ab6fbe485f5faa360012925f665b174e7265bdaf28eab967",
+    "mutants\\BC02\\source\\tests\\unit\\brain\\test_output_check_owner.py": "598a5abf776ef842b316208b296db0f643b5bb800b455e36a5274c42dad45203",
+    "continuation-runtime-v2\\epoch-1792663879690590200\\terminal.json": "d302aa4a48af7a8e54f3e7c8666c347c51a8abac538ca3e8f178b9de11a27d0e",
+    "continuation-runtime-v2\\epoch-1792663879690590200\\root-release.json": "b75d51e9f53164a95518a148af6c8ce5f0059e99cd0b3166893b780ebe90d98a",
+    "continuation-runtime-v2\\epoch-1792663879690590200\\BC02\\receipt.json": "59715bd8da391ab3a70e98c4c4775767f4ae7d0e0304b0992fefd17624dc8fb0",
+    "continuation-runtime-v2\\epoch-1792663879690590200\\BC02\\proof.json": "91394ccc99aa8fe96e1e1459524e74fc87aef9b56c79acd644bc041f6b45af42",
+    "continuation-runtime-v2\\epoch-1792663879690590200\\BC02\\stdout.txt": "8856e06773e6afd7c5255df9acc8e13700e8d4ced8ff5ac65ac44e4c4709690a",
+    "continuation-runtime-v2\\epoch-1792663879690590200\\BC02\\stderr.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "continuation-runtime-v2\\epoch-1792663879690590200\\BC02\\junit.xml": "3625530fb5340adf70ca928adf8b08199f7c7b4f3cc9933686cc19c30b1859d2",
+    "continuation-runtime-v2\\epoch-1792663879690590200\\BC02\\owned-container-cleanup.json": "1a7f6c40f6ce8d7dbfdf9253c2b11b5631f3f93e63683851c2eb2f4cfa4194b0",
+    "continuation-runtime-v2\\epoch-1792663879690590200\\BC02\\owned-query-stdout.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "continuation-runtime-v2\\epoch-1792663879690590200\\BC02\\owned-query-stderr.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "later_assertions_credit": 0
+}

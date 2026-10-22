@@ -559,3 +559,5 @@ disjoint unfinished work in the SAME checkout/main/shared memory, publish bounde
 results and exact handoffs, and reuse completed checks. This changes scheduling and
 persistence only; original financial limits, dependency gates, credential protection,
 FREE-ONLY DeepSeek account use and existing LIVE authorization stay binding.
+
+Further same-day emphasis: «احرق التوكينز حرق اشتغل بالتوازي عندك كثير مهام تقدر تسويها بالتوازي ماتاثر على بعض». Use all available independent work slots productively within these same scopes; dependency gates/source freezes remain ordered. No artificial token spending or change to product limits is required.

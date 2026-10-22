@@ -61,8 +61,17 @@ def _configured_case(runtime: native.VirtualAccountRuntime) -> FamilyCase:
     assert account is not None
     assert account.positions == ()
     assert account.working_entries == ()
+    guard_owner = runtime.guard
+    assert guard_owner is not None
+    guard_activation = guard_owner.capture().activation
+    assert guard_activation is not None
+    assert guard_activation.payload.origin.book is RiskBook.PAPER
+    guard_payload = guard_activation.payload
     original_t = activation.final_time.activation_utc_ns
-    decision_now = -(-max(account.as_of_utc_ns, original_t) // NS_PER_MS) * NS_PER_MS
+    decision_now = (
+        -(-max(account.as_of_utc_ns, original_t, guard_payload.facts.as_of_ns) // NS_PER_MS)
+        * NS_PER_MS
+    )
     case = retimed_entry_case(_case(), now_utc_ns=decision_now)
     snapshot = repository.read(RiskBook.PAPER)
     assert snapshot is not None
@@ -92,6 +101,9 @@ def _configured_case(runtime: native.VirtualAccountRuntime) -> FamilyCase:
         authority_margin_ns=controls.authority_margin_ns,
         fence_margin=controls.fence_margin,
         funding_intervals=risk_selected.method.funding_intervals,
+        ceiling=guard_payload.profile.ceilings,
+        guard=guard_payload.facts,
+        guard_origin=guard_payload.origin,
         paper_fee_selection=activation.payload.selection,
         paper_fee_effective_at_utc_ns=original_t,
         gate_policy=replace(

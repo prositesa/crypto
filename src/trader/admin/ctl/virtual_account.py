@@ -25,6 +25,7 @@ from pydantic import BaseModel
 import trader.admin.ctl.clock_service as _clock_service_module
 import trader.config.keys as _keys_module
 import trader.config.settings as _settings_module
+import trader.risk.memory_store as _memory_store_module
 import trader.risk.paper_config as _paper_config_module
 import trader.risk.paper_guard as _paper_guard_module
 import trader_domain.canonical_json as _canonical_json_module
@@ -494,6 +495,8 @@ _GUARD_METHOD_NAMES = (
             "_retire",
             "_activate_initial_native",
             "_publish_initial",
+            "_check_guard_model",
+            "_guard_current",
         ),
     ),
     (
@@ -775,6 +778,14 @@ _NATIVE_DISPATCH = (
     )
 )
 _NATIVE_GLOBAL_NAMES = (
+    (
+        _memory_store_module.__dict__,
+        (
+            "_make_guard_operation_binding",
+            "_BIND_GUARD_COMMIT_OPERATIONS",
+            "_READ_GUARD_COMMIT_OPERATIONS",
+        ),
+    ),
     (json.__dict__, ("dumps",)),
     (hashlib.__dict__, ("sha256",)),
     (
@@ -785,6 +796,36 @@ _NATIVE_GLOBAL_NAMES = (
             "_HISTORICAL_COPIES_NATIVE",
             "_build_initial_profile",
             "_make_profile_builder",
+            "_GUARD_COMMIT_CELL_PARTS",
+            "_GUARD_COMMIT_CUTSET_PARTS",
+            "_GUARD_COMMIT_FINANCIAL_PARTS",
+            "_GUARD_COMMIT_OWNER_VALUES",
+            "_guard_commit_slots",
+            "_guard_commit_native_keys",
+            "_make_guard_map_retainer",
+            "_make_guard_origin_retention",
+            "_guard_commit_record_slots",
+            "_guard_commit_evidence_keys",
+            "_make_guard_evidence_visitor",
+            "_guard_commit_capture_native",
+            "_guard_commit_slots_current",
+            "_guard_commit_storages_current",
+            "_guard_commit_completion",
+            "_make_guard_link_current",
+            "_make_guard_evidence_current",
+            "_make_guard_owner_current",
+            "_guard_commit_require_finite",
+            "_guard_commit_cutset_shape",
+            "_guard_commit_evidence_entry",
+            "_make_guard_commit_cutset",
+            "_CAPTURE_GUARD_COMMIT",
+            "_GUARD_COMMIT_SOURCE_CURRENT",
+            "_GUARD_COMMIT_SLOTS",
+            "_GUARD_COMMIT_ENCODE",
+            "_make_guard_commit_cell",
+            "_make_guard_commit_cell_reader",
+            "_GUARD_COMMIT_READ_CELL",
+            "_BIND_GUARD_COMMIT_OPERATIONS",
             "_make_retained_copier",
             "_make_typed_copier",
             "_make_native_guard_composition",
@@ -1838,6 +1879,7 @@ _GRAPH_FIELDS: dict[type, tuple[str, ...]] = {
         "_core_guards",
         "_control_guards",
         "_dispatch",
+        "_commit_source",
     ),
     BinanceClockBundle: (
         "_ready",

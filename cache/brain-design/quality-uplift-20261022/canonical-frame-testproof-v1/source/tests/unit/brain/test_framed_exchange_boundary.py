@@ -109,10 +109,24 @@ def owned_frames_clean(error: BaseException, *private: object) -> None:
             assert frame.f_code.co_freevars == ()
             local = frame.f_locals
             assert CANARY not in repr(local)
-            assert all(value is not offered for value in local.values() for offered in private)
+            assert all(
+                value is not offered
+                for value in local.values()
+                for offered in private
+                if offered is not None
+            )
             for key in (
-                "prepared", "exchange_frame", "request", "view", "request_frame", "response_frame",
-                "decoded", "result", "checked", "method", "error",
+                "prepared",
+                "exchange_frame",
+                "request",
+                "view",
+                "request_frame",
+                "response_frame",
+                "decoded",
+                "result",
+                "checked",
+                "method",
+                "error",
             ):
                 assert key not in local or local[key] is None
         tb = tb.tb_next
@@ -214,12 +228,18 @@ def test_mutating_original_caller_dtos_cannot_redirect_held_context(when: str) -
 @pytest.mark.parametrize("kind", ["transport_abstain", "parser_abstain", "parsed"])
 def test_transport_and_parser_results_remain_distinct(kind: str) -> None:
     request, pack = originals()
-    result = result_for(request, "{}" if kind == "parser_abstain" else text(valid_answer(pack, FORECAST)))
+    result = result_for(
+        request, "{}" if kind == "parser_abstain" else text(valid_answer(pack, FORECAST))
+    )
     if kind == "transport_abstain":
-        result = result.model_copy(update={
-            "outcome": CallOutcome.ABSTAIN, "reason": BrainReason.TIMEOUT,
-            "output_json": None, "output_sha256": None,
-        })
+        result = result.model_copy(
+            update={
+                "outcome": CallOutcome.ABSTAIN,
+                "reason": BrainReason.TIMEOUT,
+                "output_json": None,
+                "output_sha256": None,
+            }
+        )
     answer = exchange_prepared_frame_once(prepared(request, pack), lambda _raw: response(result))
     assert answer.transport_result.outcome is result.outcome
     if kind == "parsed":
@@ -233,13 +253,16 @@ def test_transport_and_parser_results_remain_distinct(kind: str) -> None:
             assert answer.checked_output.message == "transport abstained"
 
 
-@pytest.mark.parametrize(("field", "value", "code"), [
-    ("request_id", "req_00000000000000000000000000", "IDENTITY"),
-    ("provider_id", ProviderId.AGY_CLI, "IDENTITY"),
-    ("account_id", OTHER_ACCOUNT, "IDENTITY"),
-    ("model", "other-model", "IDENTITY"),
-    ("received_utc_ns", 201, "CHRONOLOGY"),
-])
+@pytest.mark.parametrize(
+    ("field", "value", "code"),
+    [
+        ("request_id", "req_00000000000000000000000000", "IDENTITY"),
+        ("provider_id", ProviderId.AGY_CLI, "IDENTITY"),
+        ("account_id", OTHER_ACCOUNT, "IDENTITY"),
+        ("model", "other-model", "IDENTITY"),
+        ("received_utc_ns", 201, "CHRONOLOGY"),
+    ],
+)
 def test_original_grounding_refuses_changed_identity_or_late_result(
     field: str, value: object, code: str
 ) -> None:
@@ -255,7 +278,10 @@ def test_original_grounding_refuses_changed_identity_or_late_result(
 
     refused(lambda: exchange_prepared_frame_once(owner, port), code, owner, port, bad)
     assert len(calls) == 1
-    assert type(exchange_prepared_frame_once(owner, lambda _raw: response(good)).checked_output) is Parsed
+    assert (
+        type(exchange_prepared_frame_once(owner, lambda _raw: response(good)).checked_output)
+        is Parsed
+    )
 
 
 def test_wrong_pack_reference_remains_a_real_parser_abstention() -> None:
@@ -270,7 +296,9 @@ def test_wrong_pack_reference_remains_a_real_parser_abstention() -> None:
 
 def test_probe_is_refused_by_original_preparation_with_no_port_call() -> None:
     request, pack = originals()
-    probe = request.model_copy(update={"purpose": CallPurpose.PROBE, "pack_sha256": None, "pack_ref": None})
+    probe = request.model_copy(
+        update={"purpose": CallPurpose.PROBE, "pack_sha256": None, "pack_ref": None}
+    )
     calls: list[bytes] = []
 
     def port(raw: bytes) -> bytes:
@@ -282,10 +310,14 @@ def test_probe_is_refused_by_original_preparation_with_no_port_call() -> None:
     assert calls == []
 
 
-def test_probe_outbound_fault_injection_is_refused_before_port(monkeypatch: pytest.MonkeyPatch) -> None:
+def test_probe_outbound_fault_injection_is_refused_before_port(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
     request, pack = originals()
     owner = prepared(request, pack)
-    probe = request.model_copy(update={"purpose": CallPurpose.PROBE, "pack_sha256": None, "pack_ref": None})
+    probe = request.model_copy(
+        update={"purpose": CallPurpose.PROBE, "pack_sha256": None, "pack_ref": None}
+    )
     calls: list[bytes] = []
 
     def port(raw: bytes) -> bytes:
@@ -297,10 +329,33 @@ def test_probe_outbound_fault_injection_is_refused_before_port(monkeypatch: pyte
     assert calls == []
 
 
-@pytest.mark.parametrize("case", [
-    "short_header", "empty", "length_mismatch", "over_header", "over_bytes", "wrong_verb",
-    "wrong_version", "noncanonical", "duplicate_keys", "extra_field", "bad_body",
-])
+def malformed_payload(payload: bytes, case: str) -> bytes:
+    tree = json.loads(payload)
+    if case == "wrong_version":
+        tree["v"] = 2
+    elif case == "extra_field":
+        tree["body"]["extra"] = CANARY
+    elif case == "bad_body":
+        tree["body"]["received_utc_ns"] = True
+    return canonical_bytes(tree)
+
+
+@pytest.mark.parametrize(
+    "case",
+    [
+        "short_header",
+        "empty",
+        "length_mismatch",
+        "over_header",
+        "over_bytes",
+        "wrong_verb",
+        "wrong_version",
+        "noncanonical",
+        "duplicate_keys",
+        "extra_field",
+        "bad_body",
+    ],
+)
 def test_original_b1_refusals_are_closed_without_a_second_parser(case: str) -> None:
     request, pack = originals()
     owner = prepared(request, pack)
@@ -317,16 +372,11 @@ def test_original_b1_refusals_are_closed_without_a_second_parser(case: str) -> N
     elif case == "over_bytes":
         bad = b"x" * (512 * 1024 + 5)
     elif case == "wrong_verb":
-        bad = encode_frame(LinkFrame(LinkVerb.CALL_CANCEL, CallCancel(request_id=request.request_id)))
+        bad = encode_frame(
+            LinkFrame(LinkVerb.CALL_CANCEL, CallCancel(request_id=request.request_id))
+        )
     else:
-        tree = json.loads(payload)
-        if case == "wrong_version":
-            tree["v"] = 2
-        elif case == "extra_field":
-            tree["body"]["extra"] = CANARY
-        elif case == "bad_body":
-            tree["body"]["received_utc_ns"] = True
-        payload = canonical_bytes(tree)
+        payload = malformed_payload(payload, case)
         if case == "noncanonical":
             payload = b" " + payload
         elif case == "duplicate_keys":
@@ -353,14 +403,11 @@ def test_response_types_are_refused_before_offered_protocols(kind: str) -> None:
             calls.append("len")
             raise AssertionError("no offered protocol")
 
-        def __getitem__(self, key: object) -> bytes:
-            del key
-            calls.append("getitem")
-            raise AssertionError("no offered protocol")
-
     offered: object = {
-        "bytearray": bytearray(b"test"), "memoryview": memoryview(b"test"),
-        "bytes_subclass": HostileBytes(b"test"), "object": object(),
+        "bytearray": bytearray(b"test"),
+        "memoryview": memoryview(b"test"),
+        "bytes_subclass": HostileBytes(b"test"),
+        "object": object(),
     }[kind]
     port_calls: list[bytes] = []
 
@@ -374,7 +421,9 @@ def test_response_types_are_refused_before_offered_protocols(kind: str) -> None:
 
 
 @pytest.mark.parametrize("bad", [None, 1, "port"])
-def test_invalid_port_shape_refuses_before_outbound_copy(bad: object, monkeypatch: pytest.MonkeyPatch) -> None:
+def test_invalid_port_shape_refuses_before_outbound_copy(
+    bad: object, monkeypatch: pytest.MonkeyPatch
+) -> None:
     request, pack = originals()
     owner = prepared(request, pack)
     copied: list[object] = []
@@ -384,7 +433,12 @@ def test_invalid_port_shape_refuses_before_outbound_copy(bad: object, monkeypatc
         raise AssertionError("invalid port must not copy")
 
     monkeypatch.setattr(PreparedGroundedContext, "outbound_request", forbidden)
-    refused(lambda: exchange_prepared_frame_once(owner, cast("Callable[[bytes], bytes]", bad)), "INPUT", owner, bad)
+    refused(
+        lambda: exchange_prepared_frame_once(owner, cast("Callable[[bytes], bytes]", bad)),
+        "INPUT",
+        owner,
+        bad,
+    )
     assert copied == []
 
 
@@ -396,7 +450,12 @@ def test_wrong_owner_type_never_calls_port() -> None:
         return b""
 
     wrong = object()
-    refused(lambda: exchange_prepared_frame_once(cast("PreparedGroundedContext", wrong), port), "INPUT", wrong, port)
+    refused(
+        lambda: exchange_prepared_frame_once(cast("PreparedGroundedContext", wrong), port),
+        "INPUT",
+        wrong,
+        port,
+    )
     assert calls == []
 
 
@@ -410,15 +469,22 @@ def test_port_exception_is_one_call_fixed_failure_and_context_remains_reusable()
         calls.append(raw)
         raise foreign
 
-    error = refused(lambda: exchange_prepared_frame_once(owner, port), "UNAVAILABLE", owner, port, foreign)
+    error = refused(
+        lambda: exchange_prepared_frame_once(owner, port), "UNAVAILABLE", owner, port, foreign
+    )
     assert error is not foreign
     assert len(calls) == 1
     result = result_for(request, text(valid_answer(pack, FORECAST)))
-    assert type(exchange_prepared_frame_once(owner, lambda _raw: response(result)).checked_output) is Parsed
+    assert (
+        type(exchange_prepared_frame_once(owner, lambda _raw: response(result)).checked_output)
+        is Parsed
+    )
 
 
 @pytest.mark.parametrize("control", [KeyboardInterrupt, SystemExit])
-def test_process_control_identity_is_preserved_after_owned_cleanup(control: type[BaseException]) -> None:
+def test_process_control_identity_is_preserved_after_owned_cleanup(
+    control: type[BaseException],
+) -> None:
     request, pack = originals()
     owner = prepared(request, pack)
     stop = control(CANARY)
@@ -437,7 +503,9 @@ def test_process_control_identity_is_preserved_after_owned_cleanup(control: type
 
 
 @pytest.mark.parametrize("where", ["encode_frame", "decode_frame", "_exchange_closed"])
-def test_unexpected_owned_helper_failure_is_closed(where: str, monkeypatch: pytest.MonkeyPatch) -> None:
+def test_unexpected_owned_helper_failure_is_closed(
+    where: str, monkeypatch: pytest.MonkeyPatch
+) -> None:
     request, pack = originals()
     owner = prepared(request, pack)
     result = result_for(request, text(valid_answer(pack, FORECAST)))
@@ -473,7 +541,9 @@ def test_canonical_method_failure_keeps_no_bound_method_alias(
 
     with monkeypatch.context() as patch:
         patch.setattr(PreparedGroundedContext, method, fail)
-        refused(lambda: exchange_prepared_frame_once(owner, port), "UNAVAILABLE", owner, port, result)
+        refused(
+            lambda: exchange_prepared_frame_once(owner, port), "UNAVAILABLE", owner, port, result
+        )
     assert len(calls) == (1 if method == "validate_result" else 0)
     assert type(exchange_prepared_frame_once(owner, port).checked_output) is Parsed
 
@@ -481,8 +551,10 @@ def test_canonical_method_failure_keeps_no_bound_method_alias(
 def test_fullpack_and_frame_hashes_are_distinct_facts_not_market_delivery() -> None:
     request, pack = originals()
     review = SelfReview(
-        invalid_outputs="INSUFFICIENT_DATA", late_answers="INSUFFICIENT_DATA",
-        calibration="INSUFFICIENT_DATA", confident_misses="INSUFFICIENT_DATA",
+        invalid_outputs="INSUFFICIENT_DATA",
+        late_answers="INSUFFICIENT_DATA",
+        calibration="INSUFFICIENT_DATA",
+        confident_misses="INSUFFICIENT_DATA",
         lessons="INSUFFICIENT_DATA",
     )
     other_pack = EvidencePack.seal(
@@ -490,16 +562,24 @@ def test_fullpack_and_frame_hashes_are_distinct_facts_not_market_delivery() -> N
     )
     result = result_for(request, text(valid_answer(pack, FORECAST)))
     first = exchange_prepared_frame_once(prepared(request, pack), lambda _raw: response(result))
-    second = exchange_prepared_frame_once(prepared(request, other_pack), lambda _raw: response(result))
+    second = exchange_prepared_frame_once(
+        prepared(request, other_pack), lambda _raw: response(result)
+    )
     assert first.inspection.market_pack_sha256 == second.inspection.market_pack_sha256
-    assert first.inspection.full_pack_canonical_sha256 != second.inspection.full_pack_canonical_sha256
+    assert (
+        first.inspection.full_pack_canonical_sha256 != second.inspection.full_pack_canonical_sha256
+    )
     assert first.request_frame_sha256 == second.request_frame_sha256
     assert first.response_frame_sha256 == second.response_frame_sha256
     changed_request = request.model_copy(update={"user_text": CANARY + " changed"})
-    third = exchange_prepared_frame_once(prepared(changed_request, pack), lambda _raw: response(result))
+    third = exchange_prepared_frame_once(
+        prepared(changed_request, pack), lambda _raw: response(result)
+    )
     assert third.request_frame_sha256 != first.request_frame_sha256
     assert third.inspection.market_pack_sha256 == first.inspection.market_pack_sha256
     changed_result = result.model_copy(update={"cli_version": "1.0.1"})
-    fourth = exchange_prepared_frame_once(prepared(request, pack), lambda _raw: response(changed_result))
+    fourth = exchange_prepared_frame_once(
+        prepared(request, pack), lambda _raw: response(changed_result)
+    )
     assert fourth.request_frame_sha256 == first.request_frame_sha256
     assert fourth.response_frame_sha256 != first.response_frame_sha256

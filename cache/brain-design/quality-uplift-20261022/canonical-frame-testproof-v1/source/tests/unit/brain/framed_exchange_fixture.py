@@ -78,7 +78,7 @@ def _exchange_closed(
         return "UNAVAILABLE", GroundedFrameExchange(
             view, request_digest, response_digest, result, checked
         )
-    except Exception as error:
+    except Exception as error:  # noqa: BLE001 -- Discard foreign frames; retain fixed codes only.
         return _existing_code(error), None
     finally:
         del prepared, exchange_frame
@@ -92,7 +92,7 @@ def exchange_prepared_frame_once(
     code, answer = "UNAVAILABLE", None
     try:
         code, answer = _exchange_closed(prepared, exchange_frame)
-    except Exception:
+    except Exception:  # noqa: BLE001 -- Outer shell clears unexpected checker failures.
         answer = None
     finally:
         del prepared, exchange_frame

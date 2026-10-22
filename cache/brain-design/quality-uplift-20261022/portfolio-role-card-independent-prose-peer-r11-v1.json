@@ -1,0 +1,28 @@
+{
+  "status": "CLEAR_CACHE_PROSE_SCHEMA_AND_PROVENANCE_WITH_NONBLOCKING_BOOK_WORDING_NOTE",
+  "reviewer": "/root/r11_feasibility",
+  "candidate_sha256": "05862435d1bf8f862fcaa7165ef1fb9a6ffdb2abe512af91315f6713e07fd4e9",
+  "base_unchanged_sha256": "b2c7140afd5612ec983a2efad4d819c45804e7d4effcaa7442f9d6d5ff94b92f",
+  "combined_hash_and_bytes_exact": {
+    "sha256": "481fb8d1264d7b72a28c46e485ba4113541f0c1afb849dc59e0f67e31a319fbb",
+    "utf8_bytes": 2235
+  },
+  "old6_texts_hashes_raw_preserved": true,
+  "Role7_overlay_exact": true,
+  "actual_source3_pins_verified": {
+    "src\\trader_domain\\brain_catalog.py": "273b91b394ffa7c51a1e20dba53894f9287736d727092e170ff2058a8522c33b",
+    "src\\trader_domain\\brain_outputs.py": "7cc1f81ee33602b6268bc1b43fb060251cc18bd11722d1ad241958601381f759",
+    "src\\trader_domain\\brain_pack.py": "134ce826b0d79f2e228fbdea227ab2bc8ecf7e926a7ce00bd02d2169c1690d92"
+  },
+  "schema_and_context_review": "PORTFOLIO is an actual Role/AdvisorRole, portfolio_effect supports NOT_APPLICABLE, current EvidencePack.account is literal None. supporting/contradicting/thesis are existing AdvisorV1 fields. Prose forbids invented holdings/correlations, unsupported limits, missing-data-as-zero and unvalidated future account sources. Common BP2 preserves independent risk/source checks and grounding; this overlay creates no numerical rule or veto/quorum waiver.",
+  "blocking_findings": [],
+  "nonblocking_precision_note": {
+    "text": "early brain has no book",
+    "reason": "In this portfolio context book means holdings, but current SymbolFacts.book supplies market top-of-book facts. Explicit portfolio holdings book wording prevents accidental suppression of valid supplied order-book observations.",
+    "suggested_clause": "For the current brain.pack.v1, account is None and the early brain has no portfolio holdings book: set portfolio_effect to NOT_APPLICABLE."
+  },
+  "review_operations": "Read prose and selected actual AST/schema only; recomputed declared bytes/hashes, no tests/model calls/prompt assembly/actual source edits.",
+  "limits": "Prose proposal only. No actual prompt adoption, role admission, portfolio facts, B8 ownership, full-role-visible paired score or measured quality/economic gain. Existing charter remains unchanged.",
+  "functional_or_static_tests": false,
+  "actual_adoption": false
+}

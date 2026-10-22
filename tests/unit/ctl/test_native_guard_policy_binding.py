@@ -918,34 +918,109 @@ def test_sequential_simulation_commits_all_bind_on_facts_of_each_new_root(count:
     assert owner.snapshot()[0].facts_seq == count
 
 
-def test_a_second_entry_on_its_own_fresh_read_is_refused_by_the_one_cash_epoch() -> None:
-    """KNOWN GAP, pinned on purpose (R11-C3 review; owner: memory_store.py's cash rule).
+@pytest.mark.parametrize(
+    "read", ["unchanged", "moved-against", "short-of-cash", "held-last-missing"]
+)
+def test_a_second_entry_on_its_own_fresh_read_rederives_the_held_cash(read: str) -> None:  # noqa: PLR0915 - one D3 sequence over three reads
+    """R11 F1 (option a) flips the pinned one-epoch refusal (owner: memory_store's cash rule).
 
-    D3 stamps every account read at the owned clock, and the cash rule binds every
-    positive hold to ONE financial epoch, timestamps included (account and market
-    times, memory_store "original financial epoch differs"). So a second entry binds
-    only on the SAME read as the first (the sequential test above); decided on its own
-    later read it is refused. RK-T06 (C7) needs this decided; flip this test then.
+    D3 stamps every account read at the owned clock, so each read is its own financial
+    epoch. An entry decided on its own later read re-derives EVERY retained hold at that
+    read and charges each the larger of that and its original amount, once; it is
+    refused INSUFFICIENT_MARGIN when those charges and its own cost exceed the read's
+    cash. A hold that cannot be re-derived there keeps the entry refused (fail-closed).
+    The exact PAPER boundaries are in tests/unit/risk/test_cash_memory.py.
     """
     runtime = native_risk._runtime(book=RiskBook.SIMULATION)
     repository = runtime.clock_bundle.repository
+
+    def reread(epoch: _Epoch, symbol: str, update: Callable[[Any], Any]) -> _Epoch:
+        raw = epoch.case[1]
+        markets = tuple(update(row) if row.symbol == symbol else row for row in raw.markets)
+        inputs = raw.model_copy(update={"markets": markets}).canonical_snapshot()
+        return replace(epoch, case=(epoch.case[0], inputs, *epoch.case[2:]))
+
+    def against(row: Any) -> Any:
+        # The mark fell below the held long's price 100: its cash rises to 100.55.
+        mark = row.mark.model_copy(update={"mark_price": D("99.5"), "index_price": D("99.5")})
+        return row.model_copy(update={"mark": mark, "last_price": D("99.5")})
+
+    def without_last(row: Any) -> Any:
+        # Core needs no last price of a held symbol; re-deriving its cash does.
+        return row.model_copy(update={"last_price": None, "last_price_as_of_utc_ns": None})
+
+    def short(row: Any) -> Any:
+        # One quantum short of the re-derived 100.55 plus the new 100.05; the original fits.
+        pool = held_cash.requirement.paying_pool
+        if row.venue is pool.segment and row.asset == pool.asset:
+            return row.model_copy(update={"available_balance": D("200.59999999")})
+        return row
+
+    def decide(epoch: _Epoch, index: int) -> PreparedDecision:
+        now = epoch.case[1].now_utc_ns
+        return _approved(runtime, _entry(runtime, epoch, index, _derived(runtime, now)))
+
     first = _epoch(runtime, _COINS[:2])
-    now = first.case[1].now_utc_ns
-    unit = _approved(runtime, _entry(runtime, first, 0, _derived(runtime, now)))
-    _bound(repository, unit)
+    held_cash = _bound(repository, decide(first, 0)).receipt.cash
+    assert held_cash is not None
+    assert held_cash.requirement.native_amount == D("100.05")
     second = _epoch(runtime, _COINS[:2])
-    later = second.case[1].now_utc_ns
-    read, reread = first.case[1].accounts[0], second.case[1].accounts[0]
-    assert reread.as_of_utc_ns > read.as_of_utc_ns
-    assert reread.model_copy(update={"as_of_utc_ns": read.as_of_utc_ns}) == read
-    refused = _approved(runtime, _entry(runtime, second, 1, _derived(runtime, later)))
+    read_one, reread_one = first.case[1].accounts[0], second.case[1].accounts[0]
+    assert reread_one.as_of_utc_ns > read_one.as_of_utc_ns
+    assert reread_one.model_copy(update={"as_of_utc_ns": read_one.as_of_utc_ns}) == read_one
+    btc, eth = first.intents[0].symbol, first.intents[1].symbol
+    if read != "unchanged":
+        second = reread(second, btc, without_last if read == "held-last-missing" else against)
+    if read == "short-of-cash":
+        raw = second.case[1]
+        pools = tuple(short(row) for row in raw.accounts[0].pools)
+        account = raw.accounts[0].model_copy(update={"pools": pools})
+        inputs = raw.model_copy(update={"accounts": (account,)}).canonical_snapshot()
+        second = replace(second, case=(second.case[0], inputs, *second.case[2:]))
+    unit = decide(second, 1)
+    stored = repository.read(RiskBook.SIMULATION)
+    assert stored is not None
     before = repository._capture_root()
-    result = repository.commit(refused)
-    assert isinstance(result, CashBudgetRejected)
-    assert result.reason == "SOURCE_CHANGED"
-    assert result.detail.startswith("original financial epoch differs")
-    assert repository._capture_root() is before
-    assert repository.lookup(refused.request) is None
+    if read in {"short-of-cash", "held-last-missing"}:
+        result = repository.commit(unit)
+        assert isinstance(result, CashBudgetRejected)
+        if read == "short-of-cash":
+            assert result.reason is RiskCode.INSUFFICIENT_MARGIN
+            refused = (result.available_native, result.held_native, result.new_native)
+            assert refused == (D("200.59999999"), Fraction(D("100.55")), D("100.05"))
+            assert Fraction(D("100.05")) + Fraction(D("100.05")) < result.available_native
+        else:
+            assert result.reason == "SOURCE_CHANGED"
+            assert result.detail.startswith("retained hold cannot be re-derived at this epoch: ")
+        assert repository._capture_root() is before
+        assert repository.lookup(unit.request) is None
+        return
+    cash = _bound(repository, unit).receipt.cash
+    assert cash is not None
+    assert cash.requirement.financial_projection != held_cash.requirement.financial_projection
+    charged = D("100.55") if read == "moved-against" else D("100.05")
+    assert cash.held_native == Fraction(charged)
+    assert cash.total_native == Fraction(charged) + Fraction(cash.requirement.native_amount)
+    assert cash.prior_holds == (replace(stored.cash_holds[0], native_amount=charged),)
+    # The stored holds are never rewritten by a later read.
+    stored = repository.read(RiskBook.SIMULATION)
+    assert stored is not None
+    assert [view.native_amount for view in stored.cash_holds] == [D("100.05")] * 2
+    # A third entry on a third read re-derives BOTH holds. Only the SECOND (ETH) is
+    # against its long now; the first is back at 100, charged its original (no ratchet).
+    third = _epoch(runtime, _COINS[:3])
+    if read == "moved-against":
+        third = reread(third, eth, against)
+    cash = _bound(repository, decide(third, 2)).receipt.cash
+    assert cash is not None
+    amounts = (D("100.05"), charged)
+    assert cash.prior_holds == tuple(
+        replace(view, native_amount=amount)
+        for view, amount in zip(stored.cash_holds, amounts, strict=True)
+    )
+    assert all(type(view.native_amount) is Decimal for view in cash.prior_holds)
+    assert cash.held_native == Fraction(D("100.05")) + Fraction(charged)
+    assert type(cash.held_native) is Fraction
 
 
 _CANARY = CanaryFacts(

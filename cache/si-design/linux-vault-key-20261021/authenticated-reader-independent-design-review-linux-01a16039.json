@@ -1,0 +1,176 @@
+{
+  "status": "CLEAR_BOUNDED_READ_ONLY_DESIGN_WITH_ROOT_VR01_VR03_AND_EXPLICIT_CLEANUP_DEFAULT_PENDING_ROOT_GRANT",
+  "proposal_sha256": "7dc1878d02fcdf1d68dad76d9260c1c4dd8e2d772d94ad1c3a26040bba4b8358",
+  "peer_sha256": "0b74051884ee4ce12693105c951e61d141b234f73f7817f6d9a5939c3fd4edb5",
+  "implementation_or_IO_or_product_execution_or_actual_adoption_grant": false,
+  "conclusion": "Authenticated read_index only is useful as a descriptor-bound filesystem foundation above accepted open_index_file. Root choices resolve the real keycapture/precedence and conservative statwindow questions. No further confirmed blocker found. Exactly3delta remains enough: newfilevault reader,3fixedIO errorclasses appended to copiederrors, newfocusedtest. Writer/lock/create/durability/serviceauthority remain absent.",
+  "required_clauses": [
+    {
+      "id": "LR01-deferred-native-key-context",
+      "requirement": "BeforeI/O, exactnative tuple shape and every composition._held_keys(item) capture a new validated Subkeys holder around nativeimmutablekey_id and existingopaque AESGCM index/entry references. No rawkey copy/derive/masterview. Preservevalidemptytuple as(); anyinvaliditem/tuple/holderconstructorException makes ENTIRE capturedcandidatevalue None, nevertruncate/keepvalidprefix/convert toemptytuple. Existing _namespace can capture validnative namespace orNone sentinel without raisingNAMEyet. Remove originalcaller candidates/invalidnamespace/foreigncaptureerror refs BEFORE firstfilesystemcall, notjustbeforefinalraise.",
+      "precedence": "Aftervalidatedfilesystem/boundedcompletebytes, call accepted open_index_file exactlyonce using typedcast of heldtuple|None and heldnamespace|None. Originalread_header framing/fixedIDs precedes malformedkeyshape/emptyKEY_MISSING/unmatchedKEY_WRONG/authentication andonlythen index/namespace. Invalidnamesentinel remains distinct from a validemptytuple. No earlykey/namespace refusal may replace ABSENT/PERMISSIONS/STORAGE or header/auth error.",
+      "selected_identity": "Return selected DETACHED capturedholder actuallyused bycomposition, never reread or return donatedcallercontainer afterI/O. Its opaqueAEAD references are the validated originals; no rawkey extraction. Existing open_index_file tuple shape staysunchanged, while inputcontainer identity is notpromised."
+    },
+    {
+      "id": "LR02-held-descriptor-path",
+      "requirement": "Exactnative absolute str path/noNUL/emptyinterior-ortrailing/dot/dotdot components and plainnative nonbool expecteduid; noPathLike/env/getuid/defaultpath. Open slash then eachcomponent relativehelddirfd with DIRECTORY|NOFOLLOW|CLOEXEC. Validate everyacquiredFD beforedescending. Root/nonfinal dir uid0orexpecteduid/nogroupotherwrite; final expecteduid/exact0700 includingspecialbits. Do notadd stricter ancestor specialbit policy beyondreviewedrules orrelax/tmp1777.",
+      "primary": "Onlyfixed vault.tv1 relativefinalFD, RDONLY|NOFOLLOW|CLOEXEC|NONBLOCK, then fstat regular expecteduid/exact0600 beforeanyread. Ciphertext hardlinks permitted. No directory/file/lockcreation, glob, fallback, unlink/write, or later ancestor re-resolution. Native I/O test root can be /vault-test private tmpfs0700uid1000 undertrusted slash; source/account/rootrepo mounts remainabsent.",
+      "closed_shape_default": "Aroot-only '/' path has nofinalcomponent under the stated noemptycomponent contract; reject as PERMISSIONS rather than invent a defaultvault root. Nativeuid bound must be a documented Linuxuid-domain shape, not a productnumericpolicy or inferredruntimeuid. Invalidpath/uidshape is fixedPERMISSIONS beforeI/O; key/namespace malformedshapes deferseparately."
+    },
+    {
+      "id": "LR03-physical-read-and-auth-once",
+      "requirement": "Useonlyoriginal MAX_FILE_BYTES=1048576 andHEADER_BYTES; pre-fstat oversize refuses beforebigallocation, readrepeatedshortreads requesting atmostremainingcap+1, checkcumulative bytes beforejoin/allocation, EOF/declaredstatlength exact. Rejectgrowth/truncation/oversize/changeddev,ino,size,mtime_ns,ctime_ns,uid,gid,mode,nlink as CORRUPT. No unboundedread()/streambuffer ornewchunkthreshold/default.",
+      "parser_owner": "Everycompleteboundedstat-stable physicalbytefile, includingshort/badheader, canpass unchangedtoexistingopen_index_file exactlyonce soexistingparser ownsframing/FORMAT precedence. Oversize/readfault/statmismatch arephysicalrefusals beforecomposition. Do notpreparsekeyID/JSON, decryptentries, reencodepayload orcopyoldcodec rules.",
+      "race_limit": "Exactmeasured statcomparison is conservative andMAYrefuse legitimateatomicreplacement/backup-linkactivity insidewindow. Itdoesnot detecteveryrename orprovlatency/latest. Historicalauthenticatedoldgeneration mayreturn afterpoststat-before-return, orafterrenamebeforeprestat whenoldFD thenstaysstable. No retry/latest/current-signing/rollbackresistance/durability inference."
+    },
+    {
+      "id": "LR04-safe-reason-boundary",
+      "requirement": "Primary ENOENT onlyafterfullyvalidateddirectory ->ABSENT; ancestor/mountENOENT/unavailable ->STORAGE_UNAVAILABLE. Unsafe/type/uid/mode/anchor/symlink andcontext ELOOP/ENOTDIR ->PERMISSIONS; EACCES/EPERM shouldlikewise fixedPERMISSIONS. OtherOSopen/read/fstat failure ->STORAGE_UNAVAILABLE, noOSError filename/args/text emission. Physicalshape/stat mismatch ->CORRUPT. Afterfilesystemsuccess preserve exactoriginal cryptoCORRUPT/FORMAT/MISSING/WRONG/NAME/UNAVAILABLE andusecomposition._refuse onlyaftercleanup.",
+      "mapping_note": "open_index_file canreturnInvalidNameError fromINDEX_OPEN aswellasFILE_OPEN cryptoerrors. Anewreaderclosedmap must includeNAME; blindly calling composition._failure('FILE_OPEN',error) wouldloseit. Reuse exactexistingerrorclasses/reasons, noforeigntext orclass-name-basedmapping. 3newIOclasses fixed constructor messages only; olderrorsAST exactprefix.",
+      "lifetime": "Privatecapture/read/auth helpers returnnormalclosedoutcomes. Topfixedraisingframe clearsdirectory/components/capture/candidates/namespace/FDlists/stat/chunks/blob/header/index/selected/resultaliases and anyexception before fresh IOclass orcomposition._refuse. No privateclosure/self/boundmethod trap. Noauthplaintext/cache escapes exceptsuccessreturnindex, noBaseException/caller/introspection/immutableerasure guarantee."
+    },
+    {
+      "id": "LR05-single-close-attempt",
+      "requirement": "Track eachacquired FD immediatelybeforevalidation andattemptclose exactlyonce inreverse acquisitionorder onnormal/refusal/processcontrolflow paths. Do notblindly retryfdnumber aftercloseerror: itsownership mayalreadybeambiguous. Cleanup nevermasks activeBaseException. No unlinking arbitrary/borrowed FDs.",
+      "recommended_closed_default": "Onnominalsuccess, anyordinaryclosefailure cancels success intofixedSTORAGE_UNAVAILABLE. Ifa specificclosedrefusal wasalreadychosen, preserveit whileattemptingremainingcloses; activeBaseException alwayswins. This is a proposed explicitcleanup precedence default forrootgrant, notnewproductionpolicy. Aninjectedcloseerrorwithoutactuallyclosingcannot supportanunconditionalnoleakclaim; testcloseattemptcounts andrealFDstability separately."
+    }
+  ],
+  "focused_future_checks": [
+    "Newmoduleonly: realvalidsealedindex/namespace/keyroutes; absentprimary/missingancestor distinct; nofilescreated/noprevfallback, fixedpathname/dirfd pinning. Symlink/FIFO/type/mode/specialbits/owner independentcases; statewhichowner/devicechecks useactualprivilegedfixture versuscontrolledfstatfault, ratherthanclaimnativeoraclefromearlierEACCES.",
+    "Realboundedfilesandcontrolledos.read wrappers: repeatedshortreads, EOFdeclaredlengthmismatch, growthcap+1 beforejoin, inplacepoststat change. Atomicrename insidewindow mayrefuse; controlledrenameafterpoststat yieldsoldercompleteauthenticatedgeneration, no automaticretry. Hardlinksallowedwhilestatwindowchanges remainconservative.",
+    "Spyactualopen_index_file exactlyonce afterboundedcompletion, zeroonphysicalIOrefusal. Crossbadheader withinvalidkeys/emptykeys/namespace sentinel toproveoldparserprecedence; validheader+malformedkeysUNAVAILABLE, validemptyKEY_MISSING, wrongIDKEY_WRONG, matchingauthfailureCORRUPT thenINDEX/NAME onlyafterauth. No fabricatedauthenticatedmalformedpayloadclaim.",
+    "I/Owrapper mutatesoriginalSubkeys key_id/index/entry aftercapture; originalopaqueholdersstillauthenticateandselectedreturnedholderisdetachedactualused. Capturesallcandidatevariants beforefirstI/O anddropsentireinvalidshape, norawkeybuffers/intake/Secretread.",
+    "EveryacquiredFD closeattempt count/allordinaryrefusals/controlflow andrealFDcounts undernormalclose. Nominalclosefailure/specificrefusal+closefailure/activeBaseException precedence explicit. Ownedfixederrortraceframes/attrs/cause/context freeofpathcanary/blob/index/key/capture refs.",
+    "Freshsmallfunctionalmutants fornofollow/mode/cap/auth-once/no-fallback/cleanup only; statics3/newfocusedA/Bx64ARM/privateDocker tmpfs. No old133/171/82 orpreviousfoundation suites rerun; noactualkeyfiles/router/network/accounts."
+  ],
+  "remaining": "Root exact3delta grant afterreview/defaultclosure. ActualSI3/P4-V/grants/importplacement/uidmount/keydelivery/no-swap/platformcontainment, writer/create/flock/atomicreplace/prev/backups/recovery/rotation/monotonicrollbackanchor/realpowerloss, fullVaultProtocol/mail/heartbeat/signing/runtime remainunimplemented. ReadsuccessisnotserviceOPEN orREADY.",
+  "source_anchors": {
+    ".cache/si-design/linux-vault-key-20261021/composition-v1/source/src/trader_safebox/vault/composition.py": {
+      "sha256": "b0f6b910d44c6a8d5b5796dc650b8ae71f8afc3f12987b91fbe5f46dc150660a",
+      "bytes": 8275,
+      "definitions": {
+        "_refuse": {
+          "line": 62,
+          "last_line": 77,
+          "ast_sha256": "7bc83ae6e82402ebf82edd27103c0ef3f0e1b57e9ffbb8e8e9c7e6b3658bec10"
+        },
+        "_held_keys": {
+          "line": 84,
+          "last_line": 87,
+          "ast_sha256": "75791d62b81a2d56de89e8cb3a3364f75de46a32f36cc801e993a1398c0a1cd4"
+        },
+        "open_index_file": {
+          "line": 139,
+          "last_line": 157,
+          "ast_sha256": "a99ff48eded3138dd0116f753d826410fa3ee1be917818b41ea9146e7fcdb82e"
+        }
+      }
+    },
+    ".cache/si-design/linux-vault-key-20261021/composition-v1/source/src/trader_safebox/vault/envelope.py": {
+      "sha256": "32f1a87a4b3c07462907b8f48b0855dc3b283507a940f7fac6998bbfe108f63d",
+      "bytes": 6385,
+      "definitions": {
+        "_valid_subkeys": {
+          "line": 47,
+          "last_line": 55,
+          "ast_sha256": "a3e09370dafafac14e4960676886e868b3b9a8a5c3bbb4686db6b3cf5ce7c4cb"
+        },
+        "open_payload": {
+          "line": 135,
+          "last_line": 178,
+          "ast_sha256": "6389f782563fe0884a4b35498c5aea13369d841b6ccee78cbebc796bc3eca92b"
+        }
+      }
+    },
+    ".cache/si-design/linux-vault-key-20261021/composition-v1/source/src/trader_safebox/vault/fileformat.py": {
+      "sha256": "fe040d14f52f8afbd85cd132c5e23e3e328d4562505c1d83088d7250b2ca5454",
+      "bytes": 2259,
+      "definitions": {
+        "read_header": {
+          "line": 42,
+          "last_line": 70,
+          "ast_sha256": "832086132c83991a0ae6c64e31be33290af96742de9c6713e6c0106d3907d9fe"
+        }
+      }
+    },
+    ".cache/si-design/linux-vault-key-20261021/composition-v1/source/src/trader_safebox/vault/index_codec.py": {
+      "sha256": "24c47ac3aadab1de438ba984a36d4ed7cf93abf783a03df3249733d23174785e",
+      "bytes": 13884,
+      "definitions": {
+        "_namespace": {
+          "line": 117,
+          "last_line": 124,
+          "ast_sha256": "f71fac6bc8d49dec8de7791112248a3e2b0f78534941eaad5c53d50db832500e"
+        },
+        "decode_index": {
+          "line": 406,
+          "last_line": 436,
+          "ast_sha256": "55bd2549a00e3ac3e2014d05836b51a84857bfeaed82abbe42eeef199b419a18"
+        }
+      }
+    },
+    ".cache/si-design/linux-vault-key-20261021/composition-v1/source/src/trader_safebox/vault/subkeys.py": {
+      "sha256": "bf2399072e619876de32a59ffc1deb76edbfe9345b2520a483a299cf7461f0ed",
+      "bytes": 4382,
+      "definitions": {
+        "Subkeys": {
+          "line": 33,
+          "last_line": 72,
+          "ast_sha256": "34cdb9a845360f6275feab4938d4b52a3923618575ba9b0879022d7e825d07ee"
+        }
+      }
+    },
+    ".cache/si-design/linux-vault-key-20261021/composition-v1/source/src/trader_safebox/vault/errors.py": {
+      "sha256": "fc402d6da2df77b4bc0f755c4ad22d13f3a647ff626dce76f5011ec3ac5f8311",
+      "bytes": 3614,
+      "definitions": {
+        "VaultFileCorruptError": {
+          "line": 82,
+          "last_line": 86,
+          "ast_sha256": "0dbc98597f1e9e60f3b6924cea468c7e534a98bbfcf97f0aad881cdec137b820"
+        },
+        "VaultFormatError": {
+          "line": 89,
+          "last_line": 93,
+          "ast_sha256": "6619afc53ad1ea1b180fcbd256ea780caa8fbee8bfccfadc5dd530fcf7567b6b"
+        },
+        "VaultKeyMissingError": {
+          "line": 96,
+          "last_line": 100,
+          "ast_sha256": "665019168a030ef21fbb983cce36c0eaa09f46ff7edce7e3137e78e8b46bf171"
+        },
+        "VaultKeyWrongError": {
+          "line": 103,
+          "last_line": 107,
+          "ast_sha256": "12a66a5d1c3a2a5a5bae75851804e1351c8be773ce72d2b357bd8b6832f883b3"
+        }
+      }
+    }
+  },
+  "evidence_pins": {
+    ".cache/si-design/linux-vault-key-20261021/authenticated-reader-next-scope-root.json": {
+      "sha256": "7dc1878d02fcdf1d68dad76d9260c1c4dd8e2d772d94ad1c3a26040bba4b8358",
+      "bytes": 5411
+    },
+    ".cache/si-design/linux-vault-key-20261021/authenticated-reader-independent-design-peer-r11-v1.json": {
+      "sha256": "0b74051884ee4ce12693105c951e61d141b234f73f7817f6d9a5939c3fd4edb5",
+      "bytes": 9421
+    },
+    ".cache/si-design/linux-vault-key-20261021/file-io-next-scope-r11-01a16039-v1.json": {
+      "sha256": "5d7311d8e675cbd038b5a3ab27cdbafd1cf98e5f0a7b5ca6fc618467e179337d",
+      "bytes": 11349
+    },
+    ".cache/si-design/linux-vault-key-20261021/composition-v1/packet.json": {
+      "sha256": "1452ef2c1f98a49c515ce3f7b7faf18d1c8fd6bfa6997c8e2b4bd35f91a02adf",
+      "bytes": 94359
+    },
+    ".cache/si-design/linux-vault-key-20261021/composition-v1/root-review-01a16039.json": {
+      "sha256": "bbb0e939b8449875634edb2db665458c091c5df66164327e3b62373476daa4e5",
+      "bytes": 2788
+    },
+    ".cache/si-design/linux-vault-key-20261021/review_authenticated_reader_linux_01a16039.py": {
+      "sha256": "be0cf4bb7b8a553dcef39ff243db97bd9474c40ac47beafa6a184f08b8c45732",
+      "bytes": 11614
+    }
+  }
+}

@@ -360,9 +360,11 @@ def test_duplicate_and_historical_reads_do_not_reseed_renew_or_collect_clock() -
     assert duplicate.receipt == original
     assert duplicate.receipt is not original
     assert world.owner.capture() == original
-    assert world.owner.account(RiskBook.PAPER, VenueId.BINANCE) == original.genesis.account
     assert world.owner.account(RiskBook.SIMULATION, VenueId.BINANCE) is None
     assert world.owner.account(RiskBook.PAPER, VenueId.OKX) is None
+    world.clock.forbid = False
+    # Follows D3 (R11-C3): the account read uses the owned clock; its only offset is stale.
+    assert world.owner.account(RiskBook.PAPER, VenueId.BINANCE) is None
     assert world.repo._capture_root() is root
 
 

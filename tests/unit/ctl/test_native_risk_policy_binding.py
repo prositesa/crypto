@@ -111,18 +111,20 @@ def _bound_case(runtime: VirtualAccountRuntime) -> FamilyCase:
     assert activation is not None
     assert selected is not None
     book = runtime.genesis.book
+    guard_owner = runtime.guard
+    assert guard_owner is not None
+    # Follows D3 (R11-C3): the current root's guard facts are read before the account.
+    facts, origin = guard_owner.snapshot()
+    assert origin.book is book
     account = runtime.account.account(book, VenueId.BINANCE)
     snapshot = repository.read(book)
     assert account is not None
     assert snapshot is not None
     original_t = activation.final_time.activation_utc_ns
-    guard_owner = runtime.guard
-    assert guard_owner is not None
     guard_activation = guard_owner.capture().activation
     assert guard_activation is not None
     assert guard_activation.payload.origin.book is book
-    guard_t = guard_activation.payload.facts.as_of_ns
-    now = -(-max(account.as_of_utc_ns, original_t, guard_t) // NS_PER_MS) * NS_PER_MS
+    now = -(-max(account.as_of_utc_ns, original_t, facts.as_of_ns) // NS_PER_MS) * NS_PER_MS
     case = retimed_entry_case(_case(), now_utc_ns=now)
     state = next(s for s in snapshot.states if s.scope == case[3].scope)
     fees = tuple(owner.fee_rates(row.key) for row in case[1].fees)
@@ -156,8 +158,8 @@ def _bound_case(runtime: VirtualAccountRuntime) -> FamilyCase:
         policy = replace(
             policy,
             ceiling=payload.profile.ceilings,
-            guard=payload.facts,
-            guard_origin=payload.origin,
+            guard=facts,
+            guard_origin=origin,
         )
     original: FamilyCase = intent, inputs, selected.configured_limits, state, case[4], policy
     return _with_method(original, selected.method)

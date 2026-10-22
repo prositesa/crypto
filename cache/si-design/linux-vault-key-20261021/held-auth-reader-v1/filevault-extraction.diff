@@ -1,0 +1,106 @@
+--- baseline/src/trader_safebox/vault/filevault.py
++++ candidate/src/trader_safebox/vault/filevault.py
+@@ -157,7 +157,67 @@
+     return fd
+ 
+ 
+-def _perform(  # noqa: PLR0911 -- Each fixed stage refusal remains explicit.
++def _read_authenticated_fd(
++    fd: int, uid: int, keys: tuple[Subkeys, ...] | None, namespace: str | None
++) -> tuple[str, _Opened | None]:
++    """Read/authenticate borrowed fresh offset-zero FD; never close, seek or retry.
++
++    This is the original read tail, not an authentication/flock capability API.
++    Its caller owns the descriptor and ordinary syscall-error mapping; the
++    adjacent open helper applies that original mapping exactly once. An owner
++    must retain the same checked parent/lock/old FD through any later mutation.
++    No latestness, clock, transformation, key lookup or nonce is supplied here.
++    """
++    before = _fstat(fd)
++    if not _file_ok(before, uid):
++        return "PERMISSIONS", None
++    if before.st_size < 0 or before.st_size > MAX_FILE_BYTES:
++        return "CORRUPT", None
++    chunks: list[bytes] = []
++    size = 0
++    while True:
++        chunk = _read(fd, MAX_FILE_BYTES - size + 1)
++        if not chunk:
++            break
++        size += len(chunk)
++        if size > MAX_FILE_BYTES:
++            return "CORRUPT", None
++        chunks.append(chunk)
++    after = _fstat(fd)
++    if size != before.st_size or _snapshot(before) != _snapshot(after):
++        return "CORRUPT", None
++    return _authenticate(b"".join(chunks), keys, namespace)
++
++
++def _open_authenticated_at(
++    parent_fd: int,
++    uid: int,
++    keys: tuple[Subkeys, ...] | None,
++    namespace: str | None,
++    fds: list[int],
++) -> tuple[str, _Opened | None, int | None]:
++    """Open fixed primary under a caller-held checked parent and retain its FD.
++
++    Every returned FD is already in the caller-owned list, including refusals
++    after open. This function closes neither that list nor borrowed handles.
++    None means no FD was returned/registered, not no syscall effect. Private
++    tuple/int facts confer no authentication, lock or publication authority.
++    Ordinary handler failures and active controls propagate to owner cleanup.
++    """
++    fd: int | None = None
++    primary = True
++    try:
++        fd = _acquire("vault.tv1", _FILE_FLAGS, fds, dir_fd=parent_fd)
++        primary = False
++        reason, answer = _read_authenticated_fd(fd, uid, keys, namespace)
++        return reason, answer, fd
++    except OSError as error:
++        return _fs_reason(error, primary=primary), None, fd
++    except Exception:  # noqa: BLE001 -- Original fixed storage refusal, without foreign detail.
++        return "STORAGE", None, fd
++
++
++def _perform(
+     parts: tuple[str, ...],
+     uid: int,
+     keys: tuple[Subkeys, ...] | None,
+@@ -173,32 +233,12 @@
+             parent = _acquire(part, _DIR_FLAGS, fds, dir_fd=parent)
+             if not _directory_ok(_fstat(parent), uid, final=position == len(parts) - 1):
+                 return "PERMISSIONS", None
+-        primary = True
+-        fd = _acquire("vault.tv1", _FILE_FLAGS, fds, dir_fd=parent)
+-        primary = False
+-        before = _fstat(fd)
+-        if not _file_ok(before, uid):
+-            return "PERMISSIONS", None
+-        if before.st_size < 0 or before.st_size > MAX_FILE_BYTES:
+-            return "CORRUPT", None
+-        chunks: list[bytes] = []
+-        size = 0
+-        while True:
+-            chunk = _read(fd, MAX_FILE_BYTES - size + 1)
+-            if not chunk:
+-                break
+-            size += len(chunk)
+-            if size > MAX_FILE_BYTES:
+-                return "CORRUPT", None
+-            chunks.append(chunk)
+-        after = _fstat(fd)
+-        if size != before.st_size or _snapshot(before) != _snapshot(after):
+-            return "CORRUPT", None
+-        return _authenticate(b"".join(chunks), keys, namespace)
+     except OSError as error:
+         return _fs_reason(error, primary=primary), None
+     except Exception:  # noqa: BLE001 -- Fixed storage refusal without path/library detail.
+         return "STORAGE", None
++    reason, answer, _ = _open_authenticated_at(parent, uid, keys, namespace, fds)
++    return reason, answer
+ 
+ 
+ def _close_once(fds: list[int], *, unwinding: bool) -> bool:

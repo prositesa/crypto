@@ -1,0 +1,466 @@
+{
+  "schema": "r11.funding_knowledge_capture.contract.v1",
+  "status": "SOURCE_DESIGN_DRAFT_READY_FOR_ROOT_AND_PEER_REVIEW_NO_IMPLEMENTATION",
+  "authorization": "SAME R11 cache-only report. No candidate source/test implementation, product import, runtime, checks, API/network, actual source/HF/SAME2/memory/Git/sync/manifest changes.",
+  "current_epoch_note": "Parent-reported ab154 combined-whole2 freeze remains owned by parent; these are local source-read pins, not a new global freeze/clean/remote-main equality claim.",
+  "counts": {
+    "existing_production": 7,
+    "new_tests": 3,
+    "old_test_exact_surface_addition": 1,
+    "candidate_paths_proposed": 11
+  },
+  "historical_context": {
+    "map": {
+      "path": ".cache/p4-impl/R11/resume-20261019/native-quality-producer-v1/remaining-actual-integration-execution-map-worker-01a16039-v1.json",
+      "sha256": "554f03579e6e0efc8bf084993c6be62bc5eeaddb55dda49e0fa207d0835a9e29",
+      "bytes": 24967
+    },
+    "map_funding_pin_historical_not_current": true,
+    "latest_actual_funding_history_sha256_expected": "0097d68c1330e1d59ce514867baee841adb2858c31840718126da09a2e3e9344",
+    "builder_stop": {
+      "path": ".cache/p4-impl/R11/resume-20261019/native-quality-producer-v1/coin-m-funding-knowledge-contract-source-selector-stop-worker-v1.json",
+      "sha256": "ad25cac4c51a676c36bb951961d5d331a1d4f2980117d2ea9408499e5ef280c7",
+      "bytes": 312
+    },
+    "stop_resolution": "_SourceOperations is imported from actual L0 trader_domain.market_source, not defined in admin. No final report existed before correcting this source-only AST selector."
+  },
+  "finding": [
+    "Both original native transport _collect implementations already take an absolute Clock.monotonic_ns end sample after bounded body conversion, but retain only floored elapsed_ms. HttpResponse has no absolute observation metadata.",
+    "ReadClient.get returns only decoded object, dropping HttpResponse/raw body association. No FetchJson or fetch_json symbol was found in current src; any new observed carrier must be named as new, not existing reuse.",
+    "FundingHistoryPage is request plus factual rows only; it deliberately has no fetched/as-of/current/prediction time. Neither floored elapsed_ms nor settlement funding_time_ms can reconstruct local knowledge monotonic time.",
+    "BinanceClockBundle accepts generic Clock/HttpTransport objects. Exact bundle/ReadClient/DTO type and require_clock_binding graph identity alone do not establish original native transport execution."
+  ],
+  "event_contract": {
+    "settlement_utc": "Row.funding_time_ms remains supplied historical settlement UTC. Request.start_ms/end_ms remain explicit historical filter UTC. No conversion, change or restamp.",
+    "K_body": "One original shared Clock.monotonic_ns sample immediately after the entire bounded immutable body is available and head/cap/body-length checks have passed. This is local byte availability by the sampled event, not an exact last-byte-arrival time or accepted history knowledge.",
+    "K_page": "A second original sample from the SAME held Clock only after original HTTP acceptance, JSON interpretation and complete original history-page validation. Do not backdate semantic acceptance to K_body.",
+    "coordinate": "Exact native int readings, rejecting bool; original Clock has arbitrary origin, so do not invent a nonnegative Unix-epoch or UTC bound. Require K_body <= K_page. No new width/freshness threshold. Invalid, missing or backwards metadata refuses the observed path.",
+    "binding": "One request, one original send, one immutable raw body SHA256, one accepted decode and one parsed page linked in invocation-local values. Bind actual endpoint/request/query to actual response body before discarding it. Hash original bytes directly, never JSON reserialization or supplied Page. Page.request must match original owner operands.",
+    "parallel_calls": "No global/latest receipt cache, last-response slot or caller-supplied token. Interleaved A/B calls retain their own request/body hash/K_body/page, and their own post-parse K_page.",
+    "legacy_none": "Optional response metadata default None means unknown. Old get/fetch/Page remain valid. New observed path runs original status/budget interpretation first, then refuses None rather than reading a new clock to fabricate K_body.",
+    "not_utc": "No now_utc, server Date, fundingTime, elapsed_ms reconstruction, ClockPlan offset or exchange_now can turn these monotonic events into corrected current UTC or UTC(M1). The existing chronology/enclosure debt is unchanged.",
+    "privacy": "No raw body, JSON/page/rate/header values in new repr/errors or diagnostic logs. Keep raw-body SHA binding but omit it and page values from safe repr; fixed error text only. Body already obeys configured ordinary cap; no extra retained raw public payload cache."
+  },
+  "production_delta": [
+    {
+      "path": "src/trader/adapters/base/transport/model.py",
+      "scope": "Add optional body_available_mono_ns: native int or None, default None, to HttpResponse. Preserve current strict model, existing elapsed_ms and safe repr/header methods. This field is supplied facts, not an authentication/provenance capability."
+    },
+    {
+      "path": "src/trader/adapters/base/transport/httpx2_transport.py",
+      "scope": "Change only original _collect: freeze bytes(body) once after all original checks, sample original Clock once as K_body and use the SAME end reading for both existing elapsed_ms floor arithmetic and optional metadata. Preserve all timeout/slot/response-close/fault logic."
+    },
+    {
+      "path": "src/trader/adapters/base/transport/stdlib_transport.py",
+      "scope": "Same _collect-only body/end-sample retention in original worker path. Preserve cancellation/abort, socket remaining-time, close, no-late-reply association, original deadlines and transport lifetime. No second clock end sample."
+    },
+    {
+      "path": "src/trader/adapters/binance/client.py",
+      "scope": "Add unsigned direct-transport get_observed (no new via/session support in this slice) plus bounded private accepted-JSON carrier. Reuse existing request/admission/send/interpret mechanisms exactly once; preserve original old method bodies. Carrier retains actual HttpRequest, accepted object, K_body and raw SHA from the SAME response. New method is not a second GET wrapper around get. Missing metadata refusal follows original status/budget handling."
+    },
+    {
+      "path": "src/trader/adapters/binance/market_client.py",
+      "scope": "Add explicit public fetch_coin_m_funding_history_observed. Use original exact COIN_M_FUNDING_HISTORY identity, original bounded native request grammar, weight 1, configured ordinary response cap (default 4MiB, not a bypass/hardcoded replacement), original unchanged parser, one GET. Take K_page from SAME original Clock after full page acceptance. Existing history fetch and _get/_whole remain exact. New finite query assembly uses existing validators and literal-query tests, not a parallel parser."
+    },
+    {
+      "path": "src/trader_domain/funding_history.py",
+      "scope": "Add frozen/slots detached FundingHistoryObservation(page, body_available_mono_ns, page_accepted_mono_ns, body_sha256). Require exact existing Page, exact native int/order and exact 64 lowercase ASCII hex digest. Safe fixed repr with no page/rates/body/hash; fixed validation errors. Preserve all existing Request/Row/Page/helpers and history semantics. No source token or current/freshness authority."
+    },
+    {
+      "path": "src/trader/admin/ctl/market_source.py",
+      "scope": "Add acquisition-only native admin entry accepting bounded request arguments, NEVER a donated observation/page/response/carrier. Retain a finite private original per-source transport/client/Clock composition binding during original constructor with no I/O. Check original ready/bound graph before dispatch and after await; return detached observation directly from that one fetch, without new source-family publication/root leaf/CAS. Explicitly document and invert only constructor insertion plus new funding methods/imports."
+    }
+  ],
+  "admin_provenance": {
+    "route": "Admin is the downward composition owner. Lower transport/client/domain code imports no admin. The entry is native historical acquisition only and does not use risk publication or a generic callback/registration permission.",
+    "held_graph": [
+      "exact original ready and bound BinanceMarketSource/BinanceClockBundle",
+      "actual source MarketClient and ReadClient from that same bundle; raw signer is None",
+      "same original settings, exact original COIN history endpoint, bounded request operands and shared WeightBudget identities",
+      "actual original HTTPX2 or STDLIB transport, original response collection path, shared Clock object identical to bundle/MarketClient/transport clock",
+      "original get_observed/observed history/parser methods and raw instance/class storage before donor-overridable dispatch"
+    ],
+    "production_clock": "The native production path selects original SystemClock with original monotonic implementation. Declared ManualClock fixtures may establish ordering/mechanics only and cannot be presented as native physical acquisition evidence.",
+    "finite_dispatch": "Use safe raw class/instance checks and held original functions before descriptor/callback dispatch, and recheck held composition across await. Source/class namespace identity alone or a public DTO tag/hash is insufficient. If metadata changes, refuse rather than reinterpret a changed live getter as original.",
+    "same_fetch": "All request/response/body/page links are direct invocation-local return values. The owner exposes no API accepting supplied observed DTOs, and a manually constructed DTO authorizes no later consumer.",
+    "existing_reuse_limit": "Existing _check_risk_client/require_clock_binding demonstrate identity checking but do not certify original native HTTP transport. Do not call _native_graph merely for reuse: its native series/active risk operations prerequisites are unrelated to this bounded historical acquisition.",
+    "preserved_native_quality": "Current _nq_root_context captures source dict identity and controller/hub/bundle anchors, not an exact source dict count. Nonetheless no old native quality predicates/operations/holder/SourceOperations/controller fields/CAS changes are authorized; demonstrate exact AST preservation in candidate.",
+    "limits": "No isolation promise against arbitrary Python closure/FunctionType rewriting or host clock internals. Exact finite class/instance composition checks used by this path must be named and tested; no new root/registry/token mechanism or donor call under lock."
+  },
+  "compatibility_proof_obligations": [
+    "ReadClient whole original class AST exact after removing only new observed methods/import additions. Existing get/_request/_send/_interpret/status/refund paths exact; no cloned parser/budget implementation or altered 418/429 handling.",
+    "MarketClient whole original class AST exact after removing only new observed methods/imports. Old fetch_coin_m_funding_history, old MarketRest protocol seven and old risk/source lifecycle bodies exact. Old surface test gains only the new public history-observed method.",
+    "Domain full original AST exact after deleting new Observation/import delta. Preserve request bounds, signed finite Decimal, historical order/duplicates, opaque rateType, optional markPrice and BX-DC-18 ignored unknown VALUES after native key check.",
+    "Transport methods other than the two original _collect bodies exact. _collect normalized old operations must preserve cap/head/length checks, original single end-clock arithmetic and cleanup ordering. HttpResponse original behavior exact plus optional field only.",
+    "Admin old SourceOperations (actual L0 owner), quality/risk methods, guards/holder/legacy lifecycle/full-root CAS unchanged; constructor proof may normalize only declared new funding binding insertion. Do not claim old __init__ exact if modified.",
+    "All preimages/final hashes and inverse whole-AST proofs required before runtime. Original architecture/HYG helpers and strict closure must be used with no exemptions. If another old test or production path really needs editing, parent must expand scope first.",
+    "This report performed source reads/AST hashing only. No count or pass evidence is credited; future static and functional runs need separate parent release."
+  ],
+  "test_scope": {
+    "new": [
+      {
+        "path": "tests/contract/transport/test_response_observation.py",
+        "oracles": [
+          "Original two native transports: bounded immutable body precedes K_body; same end sample yields existing elapsed_ms and new field.",
+          "Cap/head/body-length/cancel/late-worker failures do not fabricate observation success or attach receipt to another call.",
+          "Legacy response default None and safe repr retained. Real loopback original transports/SystemClock positive; deterministic fake clock labelled mechanics only."
+        ]
+      },
+      {
+        "path": "tests/unit/binance_market/test_funding_history_observation.py",
+        "oracles": [
+          "Exact endpoint/query/bounded request, one GET/weight1/original configured cap; no UTC call or fallback.",
+          "Delayed accepted parsing proves K_body vs K_page separation; body SHA binds original bytes differing from canonical JSON.",
+          "Interleaved A/B association remains request/body/page exact.",
+          "None/bool/reversed metadata/invalid digest fixed refusal; missing metadata still preserves original 418/429/header/budget effects.",
+          "Existing parser signed values/order/duplicates/opaque/unknown-value rules unchanged; supplied DTO is facts only."
+        ]
+      },
+      {
+        "path": "tests/unit/ctl/test_funding_history_observation_source.py",
+        "oracles": [
+          "Genuine ready bound original graph and nonempty history success plus independent second request.",
+          "Unbound/foreign transport/clock mismatch/late graph replacement/supplied receipt refuse; sentinels verify forbidden predispatch donor never called where required by finite cutset.",
+          "Missing original response metadata remains unavailable, no later stamp.",
+          "No risk/root/current/prediction/source-family or quality-winner mutation on success/refusal."
+        ]
+      }
+    ],
+    "old": [
+      {
+        "path": "tests/unit/binance_market/test_market_client.py",
+        "only_delta": "Exact public-surface addition of fetch_coin_m_funding_history_observed; every old assertion and other function AST retained."
+      }
+    ],
+    "future_affected_review_no_run_now": [
+      "tests/unit/transport/test_models.py",
+      "tests/unit/transport/test_surface.py",
+      "tests/unit/transport/test_stdlib_response.py",
+      "tests/contract/transport/test_contract.py",
+      "tests/contract/transport/test_lifecycle.py",
+      "tests/contract/transport/test_response_heads.py",
+      "tests/contract/transport/test_session.py",
+      "tests/contract/transport/test_session_clock.py",
+      "tests/contract/transport/test_factory_and_clock.py",
+      "tests/unit/domain/test_funding_history.py",
+      "tests/unit/binance_market/test_coin_m_funding_history.py",
+      "tests/unit/ctl/test_market_source_wiring.py"
+    ]
+  },
+  "available_without_utc_enclosure": "Bounded original-native accepted historical acquisition with local same-fetch body/page knowledge observations and exact request/raw-body binding. No original request UTC/rate value is restamped or promoted.",
+  "explicit_remaining_debt": [
+    "No freshness/coverage/completeness or latest settled-rate selection, Regular/Special reduction, or current projection; order/duplicates do not prove completeness.",
+    "No distinct original predicted-rate producer. Do not fill predicted_rate and last_rate from one MarkPriceTick/history fact; no FundingSample/B2 MAX_FUNDING_RATE/FundingSection changes.",
+    "FundingSample.as_of_utc_ns, ScalarRiskInputs.as_of and UTC-dependent consumers still require the approved chronology/enclosure contract. Graph/current ClockPlan identity is not proof of it.",
+    "No new source-family, risk/native funding publication, root/history CAS, actual AI/session route, account/model/network operation or readiness claim."
+  ],
+  "source_pins": {
+    "src/trader/adapters/base/transport/model.py": {
+      "sha256": "5f4aa885ae9dafea04d5a84a56c268d0543776a5d1aa315902072e77617ebc34",
+      "bytes": 10803
+    },
+    "src/trader/adapters/base/transport/httpx2_transport.py": {
+      "sha256": "0e184a41a2aff5a2ef4060ce27d1ce8e859e71af67e88b24f18c8b80af2ea3b7",
+      "bytes": 15525
+    },
+    "src/trader/adapters/base/transport/stdlib_transport.py": {
+      "sha256": "57fbd85bd4d9a00d804840e23e27a68e157742c2112f459858bded2582c8136d",
+      "bytes": 21995
+    },
+    "src/trader/adapters/binance/client.py": {
+      "sha256": "d5e79d2e5d721b6f52ff30d4e7ee592859a44dbf4f1e882b95d6d63eeff43625",
+      "bytes": 18784
+    },
+    "src/trader/adapters/binance/market_client.py": {
+      "sha256": "04a858eda3a8d911e10483cb6cb0a695cbbd99e9c535333f31d3684de339fb66",
+      "bytes": 31880
+    },
+    "src/trader_domain/funding_history.py": {
+      "sha256": "0097d68c1330e1d59ce514867baee841adb2858c31840718126da09a2e3e9344",
+      "bytes": 5560
+    },
+    "src/trader/admin/ctl/market_source.py": {
+      "sha256": "e7014c4dffbab170e8f3daad178fd9633badc8910779ec10ade43e08841771db",
+      "bytes": 124035
+    }
+  },
+  "support_pins": {
+    "src/trader_domain/clock.py": {
+      "sha256": "4991e63c6277ee19d5a5f71933912b364fe5d3057e9bfcdad61e5fda6ea5d7a0",
+      "bytes": 47659
+    },
+    "src/trader_domain/market_source.py": {
+      "sha256": "347589cf82e35a2c18e75064168a4afdb95fc3d571329e1966d0963376111c6b",
+      "bytes": 26692
+    },
+    "src/trader/adapters/base/transport/protocol.py": {
+      "sha256": "d6f749f9122634e2401280cef8d10deeb9a7abd0dceb43c29643c55965a40293",
+      "bytes": 4969
+    },
+    "src/trader/adapters/base/transport/factory.py": {
+      "sha256": "992bb721fcdf22994cd3769fd18e96cde8e430d3de99fe2423a0ccd89ca019a7",
+      "bytes": 2502
+    },
+    "src/trader/admin/ctl/clock_service.py": {
+      "sha256": "9de4f1dc0425213e5337e34b8726f0349df5a52897195484d701964b1939af55",
+      "bytes": 21597
+    },
+    "src/trader/admin/ctl/market_real_wiring.py": {
+      "sha256": "8b5b1cc98577020ec052f7515def829e4c0546a1f7c6b36b2b675b9965eec3f8",
+      "bytes": 15330
+    },
+    "src/trader/adapters/binance/parse_market_rest.py": {
+      "sha256": "0561c549535f73b1ce2ccd83f439fdeb68f0f404c7074f4e9737e53279a01bb2",
+      "bytes": 28769
+    },
+    "src/trader/adapters/binance/endpoints.py": {
+      "sha256": "c3084b341489e79a79b0a96df594b538bda533dff3c41e4ce2f0f21d460a70b1",
+      "bytes": 14087
+    },
+    "src/trader/adapters/binance/budget.py": {
+      "sha256": "f72d1a61b7d2e1c019a9703467aa0706192c58bc2c3d4a38421521008969c30b",
+      "bytes": 14965
+    },
+    "src/trader/adapters/binance/settings.py": {
+      "sha256": "e7ab7645d70fa5609f813780704f5a8ae2baa537c88d4956ccc7048bda9b5432",
+      "bytes": 7210
+    },
+    "src/trader_domain/risk_inputs.py": {
+      "sha256": "0b5e2830522bff71186a935764773d39ad2736218f3c3e885d69a40066284bcb",
+      "bytes": 81481
+    },
+    "src/trader/risk/market_source.py": {
+      "sha256": "1efbf77070e2b1d80aacd2375ced8061f153ba3b6cb6336428628a90ee7272ef",
+      "bytes": 26461
+    }
+  },
+  "old_test_pin": {
+    "tests/unit/binance_market/test_market_client.py": {
+      "sha256": "a932a9121366a754b290027c25686d3dbf0c6cfc20ad17c6a2684c6cf4a6f3ac",
+      "bytes": 22772
+    }
+  },
+  "ast_anchors": {
+    "src/trader/adapters/base/transport/model.py": {
+      "HttpResponse": {
+        "line": 191,
+        "end_line": 217,
+        "ast_sha256": "4c0ef7fb48640f175527f15e5426e62e16c7f2a95346ce828e1c237a4dc049b4",
+        "utf8_normalized_text_span_sha256": "b0f29ca50ee27286f2e4205ad35cd9ca73c2d3c72a683788db384e196b92bcc5"
+      }
+    },
+    "src/trader/adapters/base/transport/httpx2_transport.py": {
+      "Httpx2Transport.send": {
+        "line": 177,
+        "end_line": 186,
+        "ast_sha256": "cc7f19f893c22e3ea4493e1af07f5453e5d65dead4b110b2b8ba30bdaafdf49a",
+        "utf8_normalized_text_span_sha256": "747be5c429848e10d5d80a6abd1952c544ed629818765faf87c46b838962f92b"
+      },
+      "Httpx2Transport._guarded": {
+        "line": 247,
+        "end_line": 278,
+        "ast_sha256": "d4e49ec0abda2509a2df4844d4509585f9988b268f741d8ef8818b2226db01c1",
+        "utf8_normalized_text_span_sha256": "46e93f0ac23933555b43c09a4e02c637ffb999b81a38b20db6977134080a131f"
+      },
+      "Httpx2Transport._send_on": {
+        "line": 306,
+        "end_line": 331,
+        "ast_sha256": "8b56f01228155cc45654de1d623881da1407ceae98d47a0fad50e38ad73a7fa2",
+        "utf8_normalized_text_span_sha256": "fc237a62b96e5565c6d7b48de905889a49e31df559de219a71491a1e6c80a26c"
+      },
+      "Httpx2Transport._collect": {
+        "line": 333,
+        "end_line": 361,
+        "ast_sha256": "6eaa2c22cef69a6f5ef11b0bf587ab1701e39f19899b221a16cb6f86d5569023",
+        "utf8_normalized_text_span_sha256": "5ddb4c0cc85ed33f06f902280be063fa418c6c9eaf4f661ea95770ef062eb535"
+      }
+    },
+    "src/trader/adapters/base/transport/stdlib_transport.py": {
+      "StdlibHttpTransport.send": {
+        "line": 222,
+        "end_line": 227,
+        "ast_sha256": "3743ce941148876d6a2ecb527c65140fa830b94115a74ec2ef47bc8975b7c837",
+        "utf8_normalized_text_span_sha256": "73dc4aeede4d803737faf1e1b05f5222f1cba197107d955fc7a94cb11ce2e896"
+      },
+      "StdlibHttpTransport._collect": {
+        "line": 436,
+        "end_line": 468,
+        "ast_sha256": "2860cc6d2ff542d41738de772098448ed169aed5196627b935f4419ce63ea456",
+        "utf8_normalized_text_span_sha256": "98b1c3a5386a91423c2a043455de4fc4e5bc94858da8315a2d06f1601b6d88a2"
+      }
+    },
+    "src/trader/adapters/binance/client.py": {
+      "ReadClient.__init__": {
+        "line": 174,
+        "end_line": 190,
+        "ast_sha256": "8871528a1eefbf2f89b0b906e99d8427b357663f3c6026ff9f165aaacc393c85",
+        "utf8_normalized_text_span_sha256": "eec590bc676c41ed17f30f47f30e003fed3352f68415e9cb4ba2042adec526e7"
+      },
+      "ReadClient.require_clock_binding": {
+        "line": 197,
+        "end_line": 219,
+        "ast_sha256": "e705470be9358910a384d4cd11826b16f4fa4574f8d378282787ba17ad5ad176",
+        "utf8_normalized_text_span_sha256": "ce6d81ac711ca9dceb67a0f1d6f728a95a5d771af9bdbdb45417b4d7733aacf9"
+      },
+      "ReadClient.get": {
+        "line": 221,
+        "end_line": 245,
+        "ast_sha256": "48c42cbd9514efe970d9a31da61d710c5f5b9b60d5a7bf3cc9a58d53fd3f23b9",
+        "utf8_normalized_text_span_sha256": "4a64f0e82b292ad53505f4cf51b7aa83a203c1121a5f8ea15436a62bc04aa7ef"
+      },
+      "ReadClient._request": {
+        "line": 271,
+        "end_line": 279,
+        "ast_sha256": "3b1e442cfb9e132bc3c4df21f0ae3166ce3b51a66c4105deec67f45e1b4af30b",
+        "utf8_normalized_text_span_sha256": "dbd78669f0852039b901c05724c4ede67420d4cc549d1fe62b295b7bf741ca34"
+      },
+      "ReadClient._send": {
+        "line": 307,
+        "end_line": 331,
+        "ast_sha256": "64eedd52473d1449081ff86f9bffd1abd84a0d50406b0cc28a9d6491b212fe47",
+        "utf8_normalized_text_span_sha256": "9c5f2ef6b05d9f6eb4f64bd1749540851087718f96e11c34840e64ee22794689"
+      },
+      "ReadClient._interpret": {
+        "line": 333,
+        "end_line": 372,
+        "ast_sha256": "f5369acfdde15b468d47a29c6e75f95b126522fc58057b2350070f0c72ffc44d",
+        "utf8_normalized_text_span_sha256": "c428c372ffe3de5c2a2d92e44e22b7e219116bce7019ef55e895d5208d9c29a1"
+      }
+    },
+    "src/trader/adapters/binance/market_client.py": {
+      "BinanceMarketClient.__init__": {
+        "line": 327,
+        "end_line": 358,
+        "ast_sha256": "2aa54b54fd4aa5b607bbd3437c8d9e8a2f7cfacc10c9086b5f7bcbfde2bdac61",
+        "utf8_normalized_text_span_sha256": "ae0e49c3c18af7e35cb19e07a8745a3484d02306b25133d709f59f6123693cc5"
+      },
+      "BinanceMarketClient.fetch_coin_m_funding_history": {
+        "line": 492,
+        "end_line": 523,
+        "ast_sha256": "ea5b4461d673561f34c7b382f617f1c1d400a59e81deec4a3ef691866177f911",
+        "utf8_normalized_text_span_sha256": "4c353639fdd68f8035f6e8d13a8ceac6dc33ff4c8e6cc6fa6bd4272d25deb238"
+      },
+      "BinanceMarketClient._get": {
+        "line": 605,
+        "end_line": 620,
+        "ast_sha256": "dc4eddfbfbaae3b378f7ea1ca11ae201bc04940bb18109baedf9cb635fa8af18",
+        "utf8_normalized_text_span_sha256": "01746aae1ba1f6cb369f232f6e9f6015a2ad4d6914d83596e85f9f2ecd37941e"
+      },
+      "BinanceMarketClient._whole": {
+        "line": 662,
+        "end_line": 673,
+        "ast_sha256": "81198f08457b85313ddd33a61077c88333ad168dc8cbbdc5764c4a6a11873adc",
+        "utf8_normalized_text_span_sha256": "83a9516bb5b6b76d6c6608680b981053df9c0f04a8cc6f0f927f1499f84b1225"
+      }
+    },
+    "src/trader_domain/funding_history.py": {
+      "FundingHistoryRequest": {
+        "line": 66,
+        "end_line": 84,
+        "ast_sha256": "8982494128e265bfc68e7ccd7fdd9aaeac984051c01997a9a3c6acdd875b8c79",
+        "utf8_normalized_text_span_sha256": "23bc1acbd74298d518981404bd5bd23e1a44a7732034b2913da76897d9053c95"
+      },
+      "FundingHistoryRow": {
+        "line": 88,
+        "end_line": 108,
+        "ast_sha256": "a87123b05d5eb4850f134d5001c66faa3a11ab3561080b55dc5d0f69dd0edb2a",
+        "utf8_normalized_text_span_sha256": "6601190d5cb1f47466e608c312b25386ac92e16a824adc593854dcc31f7d82a6"
+      },
+      "FundingHistoryPage": {
+        "line": 112,
+        "end_line": 132,
+        "ast_sha256": "7049e0896635508f52ea4bc9ea4b7b2f715b61c49d74c5034286919488b70ec9",
+        "utf8_normalized_text_span_sha256": "8f942316244ea81a8049279a67b1bebbcee5f29706e99c72b75758f7ac76d895"
+      }
+    },
+    "src/trader/admin/ctl/market_source.py": {
+      "BinanceMarketSource.__init__": {
+        "line": 368,
+        "end_line": 393,
+        "ast_sha256": "8d330be02f8f57acdd546fdf82db911125b7b6d77890977dc8183efeda95e664",
+        "utf8_normalized_text_span_sha256": "db937268d270c218086156fd0b9b4a919e2587af2c0e46032387270a2bf119a6"
+      },
+      "BinanceMarketSource._check_risk_client": {
+        "line": 408,
+        "end_line": 443,
+        "ast_sha256": "cda3b4142787a18ca3e5283eba65b7b2a47b8fdf67b371383a00a7ce7e379242",
+        "utf8_normalized_text_span_sha256": "fe9f63154cde0d900bcefb6b0e10d126bda61f36fe2c72b892a6462f9e43863b"
+      },
+      "BinanceMarketSource._check_links": {
+        "line": 473,
+        "end_line": 525,
+        "ast_sha256": "480c3dfa3ee6701c4423bf268c6c8d403e3bbc410e4186b069348208492c8113",
+        "utf8_normalized_text_span_sha256": "d3e5f3242a5287e7a1e59665fd3b114007899b574e42db338ae62edca286210e"
+      },
+      "BinanceMarketSource.bind": {
+        "line": 575,
+        "end_line": 611,
+        "ast_sha256": "aa98aa183152bde5abf38259791f8ee116b6fa65dbef07bca0b0ade802ba75f7",
+        "utf8_normalized_text_span_sha256": "c7876d2b6a7def2f5789badee12bd214a8458983e2b6aaf4d666d01ff01c0b9d"
+      },
+      "_native_graph": {
+        "line": 1380,
+        "end_line": 1407,
+        "ast_sha256": "2ce8260ee67677ea52bffb6650af5c3b8e07ba2b30ebb287d40ead904aa201c3",
+        "utf8_normalized_text_span_sha256": "54ecae0ac445f316f418f78da61fc02011972383bdf8508f523373bd732b2312"
+      },
+      "_nq_root_context": {
+        "line": 2214,
+        "end_line": 2274,
+        "ast_sha256": "d9bf4a4dc18afa77c438acf287aefd5ff6688a38b7dbb6fa742e8a30b40fe712",
+        "utf8_normalized_text_span_sha256": "77813e1ef3a32f5e055dfe2f3b1da8d53a17771a3c85a893f3054945332be1c8"
+      }
+    },
+    "src/trader_domain/clock.py": {
+      "Clock": {
+        "line": 60,
+        "end_line": 73,
+        "ast_sha256": "28d390dee6888c3ba806f0ba88cd74b024284e37319ff462d24931adecba9fa3",
+        "utf8_normalized_text_span_sha256": "2b3894e5f55cd53154f1322bc4d4579e4eb13425212b77b04989ec88a653466b"
+      },
+      "SystemClock.monotonic_ns": {
+        "line": 107,
+        "end_line": 109,
+        "ast_sha256": "15c21339f4c1b271261d59e6962416e8989c16113a1bdec3ca1f2ac7d96ca0f3",
+        "utf8_normalized_text_span_sha256": "e9b2b896cd353883205fa26e7b3c16db845442afbcd832454a6194f91ca9eb1d"
+      },
+      "SystemClock.read_bracket": {
+        "line": 111,
+        "end_line": 122,
+        "ast_sha256": "76aecf2c9025531331e42da937a442bc38f8709d06e3984804dcca0b660efaa4",
+        "utf8_normalized_text_span_sha256": "ec268448ec248060bc2b99f1029cc56122d03161b014ca99515e531e547361ba"
+      }
+    },
+    "src/trader_domain/market_source.py": {
+      "_SourceOperations": {
+        "line": 577,
+        "end_line": 724,
+        "ast_sha256": "f9244e40895fe6a1df49c3400cc234533b743c2831dce9b5212a0598dbaee860",
+        "utf8_normalized_text_span_sha256": "d1c6282185ec989e5d3d67aa82f63aabecb861fd4de9f3c48f23ca0fd615ae1a"
+      }
+    },
+    "src/trader/admin/ctl/clock_service.py": {
+      "BinanceClockBundle.__init__": {
+        "line": 390,
+        "end_line": 477,
+        "ast_sha256": "fd8ea42a40f7f0d18e63b92527691af72103c66672fa32edea16176fdd44a419",
+        "utf8_normalized_text_span_sha256": "2962899c743f3f157c0ad746e5a8484f85318db98411815a65b35c8a1f064734"
+      }
+    },
+    "src/trader/adapters/binance/parse_market_rest.py": {
+      "_funding_history_row": {
+        "line": 626,
+        "end_line": 650,
+        "ast_sha256": "3593eda854b5b32bc276241ee5d0f80d723ef69e1047d2cc2d033120116bebca",
+        "utf8_normalized_text_span_sha256": "111c053b865e0b561dfd761e67a5332876420bb5215c0880bedc6a58fabddec0"
+      },
+      "parse_coin_m_funding_history": {
+        "line": 653,
+        "end_line": 670,
+        "ast_sha256": "7c406194c241a9a1535e53f4bfb01ac46047ab4e95b8daa4f6bacd67b292208f",
+        "utf8_normalized_text_span_sha256": "e4d218edbac9e0b602f2ac7d23a611228110e6375ba09bc16923e1d189604991"
+      }
+    }
+  },
+  "performed": "Local bytes/UTF-8 reads, ast.parse/dump and hashes only. No product imports, checks/runtime or actual writes."
+}

@@ -1,0 +1,7 @@
+{
+  "status": "AUDITOR_METADATA_STOP_NO_PRODUCT_RUN",
+  "original_helper_sha256": "6ddb1508f6347270eb3199c2d4ca5eb08409f0ee205a31d00133332d6a7b88c6",
+  "line": 149,
+  "reason": "Short traceback has path:58: in refused then AssertionError; incorrect expected path:58: AssertionError literal. No missing failure/proof or new product RED.",
+  "correction": "Match exact path:58: in refused and assert error.code == code and original INPUT vs CONTEXT message."
+}

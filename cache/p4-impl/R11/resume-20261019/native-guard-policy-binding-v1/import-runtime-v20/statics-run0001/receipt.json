@@ -1,0 +1,165 @@
+{
+  "checks": [
+    {
+      "label": "src__trader__risk__paper_guard.py-check",
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+        "-I",
+        "-B",
+        "-m",
+        "ruff",
+        "check",
+        "--no-cache",
+        "--config",
+        "pyproject.toml",
+        "--stdin-filename",
+        "src/trader/risk/paper_guard.py",
+        "--output-format",
+        "json"
+      ],
+      "input_sha256": "3efa27bbfa5222d5baa3b917775497c4962d618f776d558c90e6014776575d46",
+      "exit": 0,
+      "stdout_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "label": "src__trader__risk__paper_guard.py-format",
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+        "-I",
+        "-B",
+        "-m",
+        "ruff",
+        "format",
+        "--no-cache",
+        "--config",
+        "pyproject.toml",
+        "--stdin-filename",
+        "src/trader/risk/paper_guard.py",
+        "--check"
+      ],
+      "input_sha256": "3efa27bbfa5222d5baa3b917775497c4962d618f776d558c90e6014776575d46",
+      "exit": 0,
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "label": "src__trader__risk__memory_store.py-check",
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+        "-I",
+        "-B",
+        "-m",
+        "ruff",
+        "check",
+        "--no-cache",
+        "--config",
+        "pyproject.toml",
+        "--stdin-filename",
+        "src/trader/risk/memory_store.py",
+        "--output-format",
+        "json"
+      ],
+      "input_sha256": "40f16a3dd9ee3784e0be95aebaf790c308bbf88a1e7d491657852a9297ba419f",
+      "exit": 0,
+      "stdout_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "label": "src__trader__risk__memory_store.py-format",
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+        "-I",
+        "-B",
+        "-m",
+        "ruff",
+        "format",
+        "--no-cache",
+        "--config",
+        "pyproject.toml",
+        "--stdin-filename",
+        "src/trader/risk/memory_store.py",
+        "--check"
+      ],
+      "input_sha256": "40f16a3dd9ee3784e0be95aebaf790c308bbf88a1e7d491657852a9297ba419f",
+      "exit": 0,
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "label": "tests__unit__ctl__test_native_guard_policy_binding.py-check",
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+        "-I",
+        "-B",
+        "-m",
+        "ruff",
+        "check",
+        "--no-cache",
+        "--config",
+        "pyproject.toml",
+        "--stdin-filename",
+        "tests/unit/ctl/test_native_guard_policy_binding.py",
+        "--output-format",
+        "json"
+      ],
+      "input_sha256": "e22f8efa7f549eeef692c68b630b0fc3fb0776d851fe194f255e363b32cbc0bb",
+      "exit": 0,
+      "stdout_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "label": "tests__unit__ctl__test_native_guard_policy_binding.py-format",
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+        "-I",
+        "-B",
+        "-m",
+        "ruff",
+        "format",
+        "--no-cache",
+        "--config",
+        "pyproject.toml",
+        "--stdin-filename",
+        "tests/unit/ctl/test_native_guard_policy_binding.py",
+        "--check"
+      ],
+      "input_sha256": "e22f8efa7f549eeef692c68b630b0fc3fb0776d851fe194f255e363b32cbc0bb",
+      "exit": 0,
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "label": "strict3-canonical-shadow",
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+        "-I",
+        "-B",
+        "-m",
+        "mypy",
+        "--strict",
+        "--follow-imports=silent",
+        "--cache-dir",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R11\\resume-20261019\\native-guard-policy-binding-v1\\import-runtime-v20\\statics-run0001\\mypy-cache",
+        "--shadow-file",
+        "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\risk\\paper_guard.py",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R11\\resume-20261019\\native-guard-policy-binding-v1\\import-runtime-v20\\source\\src\\trader\\risk\\paper_guard.py",
+        "--shadow-file",
+        "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\risk\\memory_store.py",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R11\\resume-20261019\\native-guard-policy-binding-v1\\import-runtime-v20\\source\\src\\trader\\risk\\memory_store.py",
+        "--shadow-file",
+        "C:\\Users\\NSDAA\\CRYPTO\\tests\\unit\\ctl\\test_native_guard_policy_binding.py",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R11\\resume-20261019\\native-guard-policy-binding-v1\\import-runtime-v20\\source\\tests\\unit\\ctl\\test_native_guard_policy_binding.py",
+        "src/trader/risk/paper_guard.py",
+        "src/trader/risk/memory_store.py",
+        "tests/unit/ctl/test_native_guard_policy_binding.py"
+      ],
+      "exit": 0,
+      "stdout_sha256": "281a094c39385b4d7b53e5db635f52158036861433c2a4975b9039e77a627a24",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  ],
+  "candidate_sha256": "e8ab981479cc744225e8eafdda09fbee41b47ece603ccc1f9b501f1c3bff2b22",
+  "all_pass": true,
+  "prior_diagnostic": "Direct .cache-path Ruff invocation reported195 namespace/per-file-context diagnostics because package markers/rules use canonical paths. That invocation was not a valid source result; no ignore/source/test change made. This check supplies original logical paths and exact candidate bytes."
+}

@@ -1,0 +1,46 @@
+--- preserved-epoch1-host
++++ missing3-host
+@@ -1,4 +1,4 @@
+-"""Four sequential immutable Linux legs for the granted NEW private module only."""
++"""Three missing legs only; preserve and explicitly reuse diagnosed AMD64-A53."""
+ 
+ import base64
+ import hashlib
+@@ -112,7 +112,7 @@
+     def pytest_runtest_logreport(self,report):
+         self.reports.append({"nodeid":report.nodeid,"when":report.when,"outcome":report.outcome})
+ proof=Proof()
+-command=["-c","/control/pytest.ini","--confcutdir="+str(root/"tests/safebox/vault"),
++command=["--rootdir=/tmp/source","-c","/control/pytest.ini","--confcutdir="+str(root/"tests/safebox/vault"),
+          "--import-mode=importlib","-p","no:cacheprovider","--basetemp=/tmp/pytest",
+          "-vv","--tb=short","--junitxml=/tmp/report.xml",target]
+ exit_code=int(pytest.main(command,plugins=[proof]))
+@@ -151,11 +151,11 @@
+ write_json(run / "start.json", {"status":"STARTING_SEQUENTIAL_MAX_ONE_CONTAINER",
+            "grant_sha256":GRANT_SHA,"source_static_packet_sha256":PACKET_SHA,
+            "source21_pins":expected,"scanner13_pins":scanner_pins,
+-           "four_leg_order":["amd64-A","amd64-B","arm64-A","arm64-B"],
++           "missing_three_leg_order":["amd64-B","arm64-A","arm64-B"],
+            "module":TEST,"forecast_only":53,"causal_checks_authorized":False})
+ print(json.dumps({"event":"START","directory":str(run)}),flush=True)
+ rows=[]
+-for architecture, leg in (("amd64","A"),("amd64","B"),("arm64","A"),("arm64","B")):
++for architecture, leg in (("amd64","B"),("arm64","A"),("arm64","B")):
+     assert pins(SOURCE)==expected and pins(snapshot)==expected and pins(HERE/"frozen-source21")==expected
+     assert pins(scanner_root)==scanner_pins
+     out=run/(architecture+"-"+leg)
+@@ -220,11 +220,11 @@
+                  "passed_unique_vv_count":len(vv_ids)})
+     print(json.dumps({"event":"LEG_TERMINAL",**rows[-1]}),flush=True)
+     if not green: break
+-complete=len(rows)==4 and all(row["status"]=="GREEN_NEW53_ONLY" for row in rows)
+-write_json(run/"terminal.json",{"status":"ALL_FOUR_GREEN_NEW_MODULE_ONLY" if complete else "RED_STOPPED",
++complete=len(rows)==3 and all(row["status"]=="GREEN_NEW53_ONLY" for row in rows)
++write_json(run/"terminal.json",{"status":"ALL_THREE_MISSING_GREEN_NEW_MODULE_ONLY" if complete else "RED_STOPPED",
+     "legs":rows,"source21_pins":expected,"grant_sha256":GRANT_SHA,
+     "source_static_packet_sha256":PACKET_SHA,"old_suites_or_causal_executed":False,
+     "scope":"Private borrowed-FD/cooperative conditional mechanics; no public owner/actual acceptance."})
+-print(json.dumps({"event":"TERMINAL","directory":str(run),"complete_four_green":complete,
++print(json.dumps({"event":"TERMINAL","directory":str(run),"complete_three_missing_green":complete,
+                   "terminal_sha256":digest(run/"terminal.json")}),flush=True)
+ raise SystemExit(0 if complete else 1)

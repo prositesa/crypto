@@ -1,0 +1,43 @@
+{
+  "status": "METADATA_ONLY_PREPARATION_FOR_THREE_MISSING_LEGS",
+  "continuation_grant_sha256": "10a16eea7175f25ad96131ef92c172e27f007714fe8aae8d216b012eb207669c",
+  "old_host_runner_sha256": "dd4fc3c39020974b301e5ffe5676107cbcd822d25903c59218f6e70aa9192101",
+  "new_host_runner_sha256": "1fbf91f58660f901d63bda4b7903609d449b984c23481328fca9efde475dd790",
+  "exact_reverse_bytes": true,
+  "behavior_delta": "Inner pytest --rootdir=/tmp/source and outer select only AMD-B/ARM-A/ARM-B; no other command/environment/source/assertion/count/guard changes.",
+  "bookkeeping_delta": "Docstring and three-vs-four completion/order/status JSON labels only.",
+  "changes": [
+    [
+      "\"\"\"Four sequential immutable Linux legs for the granted NEW private module only.\"\"\"",
+      "\"\"\"Three missing legs only; preserve and explicitly reuse diagnosed AMD64-A53.\"\"\""
+    ],
+    [
+      "command=[\"-c\",\"/control/pytest.ini\",\"--confcutdir=\"",
+      "command=[\"--rootdir=/tmp/source\",\"-c\",\"/control/pytest.ini\",\"--confcutdir=\""
+    ],
+    [
+      "\"four_leg_order\":[\"amd64-A\",\"amd64-B\",\"arm64-A\",\"arm64-B\"]",
+      "\"missing_three_leg_order\":[\"amd64-B\",\"arm64-A\",\"arm64-B\"]"
+    ],
+    [
+      "for architecture, leg in ((\"amd64\",\"A\"),(\"amd64\",\"B\"),(\"arm64\",\"A\"),(\"arm64\",\"B\")):",
+      "for architecture, leg in ((\"amd64\",\"B\"),(\"arm64\",\"A\"),(\"arm64\",\"B\")):"
+    ],
+    [
+      "complete=len(rows)==4 and all(row[\"status\"]==\"GREEN_NEW53_ONLY\" for row in rows)",
+      "complete=len(rows)==3 and all(row[\"status\"]==\"GREEN_NEW53_ONLY\" for row in rows)"
+    ],
+    [
+      "\"ALL_FOUR_GREEN_NEW_MODULE_ONLY\" if complete",
+      "\"ALL_THREE_MISSING_GREEN_NEW_MODULE_ONLY\" if complete"
+    ],
+    [
+      "\"complete_four_green\":complete",
+      "\"complete_three_missing_green\":complete"
+    ]
+  ],
+  "original_AMD_A_raw_and_RED_immutable": true,
+  "original_AMD_A_must_not_rerun": true,
+  "old_new_inner_delta": "Only pytest argument --rootdir=/tmp/source; no test/source mutation.",
+  "diff_sha256": "05971d506a03d4789236c94fb224e0efd82da625991c8b13d7025b073d05f43e"
+}

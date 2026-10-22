@@ -133,6 +133,21 @@ commit. History stays in git; this file says only what is true now.
 
 ## Now (2026-10-22; Claude 85437152 continues the SAME R11 claim; earlier context preserved below)
 
+- 2026-10-22 ~21:55 local, Claude 85437152. Batch 1 integrated and COMMITTED as 01bfee03 on branch
+  claude/project-status-remaining-dd262f (pushed; NOT yet on main). Integration (wf_eff795c2-bb2):
+  four ctl/risk tests adapted to D3 with equal-strength assertions (independent review PASS);
+  Linux leg B over tests/unit/{risk,ctl,config} + tests/architecture: 9,392 passed, only
+  ledger-listed failures. ruff check/format clean. Whole gate P4-R11-B1 run-0001 RUNNING from the
+  worktree on 01bfee03 (tools step: only the 6 known mypy errors; log
+  .cache/claude-85437152/gate-P4-R11-B1.log, runs under the worktree's .cache/linux-gate/P4-R11-B1).
+  PR: the user asked for one; gh is not installed and neither browser is signed in to GitHub, so
+  the user opens it from https://github.com/prositesa/crypto/pull/new/claude/project-status-remaining-dd262f
+  with the text in .cache/claude-85437152/PR-BODY.md. Batch 2 RUNNING (wf_f90d2246-09a, worktree):
+  F1 cash epoch (option a: re-derive retained holds under the new epoch, keep the max), C5 collector
+  with D11/D12, P4-08 P9 fence property, P4-09 AMD3 authority properties, P4-23 R13; then C6
+  build_risk_engine + K8; then C7 evaluate. NEXT: read the P4-R11-B1 summary; if GREEN and
+  ledger-exact, fast-forward main to 01bfee03 (or merge the PR) and record; then integrate batch 2.
+
 - 2026-10-22 ~21:30 local, Claude 85437152, R11 BATCH 1 WRITTEN AND REVIEWED (not yet gated).
   Workflow wf_1d06896e-efa (28 agents: engineer, plan reviewer, test-strength reviewer, fixer per
   slice). Reports and the 125 drafted mutations (mutate.py format) per slice:

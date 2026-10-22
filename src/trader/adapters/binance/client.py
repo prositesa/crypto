@@ -44,7 +44,8 @@ response body or a message of the exchange (untrusted text, GL D-29).
 """
 
 from collections.abc import Callable, Mapping, Sequence
-from dataclasses import replace
+from dataclasses import dataclass, replace
+from hashlib import sha256
 from typing import Final
 
 from trader.adapters.base.transport import (
@@ -96,6 +97,8 @@ RULE_UNREADABLE: Final = "parse:unreadable_answer"
 RULE_BUDGET_PREFIX: Final = "local:"
 
 _UNDECODABLE: Final = object()
+RULE_OBSERVATION_MISSING: Final = "local:body_observation_unavailable"
+RULE_OBSERVATION_SIGNED: Final = "local:observed_read_must_be_unsigned"
 
 
 def local_outcome(outcome_class: OutcomeClass, rule: str) -> ClassifiedOutcome:
@@ -161,6 +164,19 @@ def _error_fields(decoded: object, body: bytes) -> tuple[int | None, str | None]
     if decoded is _UNDECODABLE:
         return None, body[:MESSAGE_SCAN_CHARS].decode("utf-8", errors="replace")
     return None, None
+
+
+@dataclass(frozen=True, slots=True, repr=False)
+class _ObservedJson:
+    """Accepted payload plus supplied unqualified facts, never a provenance capability."""
+
+    payload: object
+    body_available_mono_ns: int
+    body_sha256: str
+
+    def __repr__(self) -> str:
+        """Keep payload, request values and hash out of incidental descriptions."""
+        return "_ObservedJson()"
 
 
 class ReadClient:
@@ -243,6 +259,35 @@ class ReadClient:
         ticket = self._admit(operation, budget, endpoint, symbol_given=symbol_given)
         response = await self._send(operation, budget, ticket, request, via)
         return self._interpret(operation, budget, ticket, response, endpoint)
+
+    async def get_observed(
+        self, endpoint: ReadEndpoint, params: Sequence[tuple[str, str]] = ()
+    ) -> _ObservedJson:
+        """Read once, retaining supplied body facts without native or Clock authority.
+
+        The private shallow snapshot precedes interpretation's budget callbacks. Its body is
+        immutable bytes, so mutation of the donated response cannot change decoder/hash binding.
+        Status/ban/header effects precede refusal of missing or malformed optional metadata.
+        """
+        operation = endpoint.name
+        if endpoint.signed:
+            raise ExchangeReadError(
+                operation, local_outcome(OutcomeClass.REJECTED, RULE_OBSERVATION_SIGNED)
+            )
+        request = self._request(operation, endpoint, params)
+        budget = self._budgets[endpoint.host]
+        symbol_given = any(name == SYMBOL_PARAM for name, _ in params)
+        ticket = self._admit(operation, budget, endpoint, symbol_given=symbol_given)
+        response = await self._send(operation, budget, ticket, request, None)
+        snapshot = HttpResponse.model_copy(response)
+        body = snapshot.body
+        mono = snapshot.body_available_mono_ns
+        payload = self._interpret(operation, budget, ticket, snapshot, endpoint)
+        if type(mono) is not int:
+            raise ExchangeReadError(
+                operation, local_outcome(OutcomeClass.INDETERMINATE, RULE_OBSERVATION_MISSING)
+            )
+        return _ObservedJson(payload, mono, sha256(body).hexdigest())
 
     # -- steps -------------------------------------------------------------------------------
 

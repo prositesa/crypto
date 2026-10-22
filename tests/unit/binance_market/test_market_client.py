@@ -548,6 +548,7 @@ def test_the_public_surface_of_the_client_is_the_seven_reads_and_the_diagnostics
         # exchangeInfo row (tests/unit/adapters/binance/test_parse_instrument_risk.py)
         "fetch_instrument_risk",
         "fetch_coin_m_funding_history",
+        "fetch_coin_m_funding_history_observed",
         "diagnostics",
     }
     assert not write_names(public_surface(BinanceMarketClient))

@@ -14,7 +14,7 @@ def read(name):
 
 
 def put(name, text):
-    path = HERE / "candidates-v2" / name
+    path = HERE / "candidates-v3" / name
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_bytes(text.encode())
 
@@ -137,4 +137,4 @@ extra = extra.replace("hub._sync.link_of(symbol)", "hub._books.link_of(symbol)")
 text = once(text, "    def close_control(self, kind: MarketControlKind, *, symbols: tuple[str, ...]) -> None:", extra + "\n    def close_control(self, kind: MarketControlKind, *, symbols: tuple[str, ...]) -> None:")
 text += (HERE / "bridge_helpers.txt").read_text()
 put(name, text)
-print(json.dumps({name: hashlib.sha256((HERE / 'candidates-v2' / name).read_bytes()).hexdigest() for name in pins}, indent=2))
+print(json.dumps({name: hashlib.sha256((HERE / 'candidates-v3' / name).read_bytes()).hexdigest() for name in pins}, indent=2))

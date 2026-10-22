@@ -1,0 +1,20 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+QUALITY-OVERLAY-ORIGIN {"exit": 0, "stdout": "{\"trader.risk.market_source\": \"/work/src/trader/risk/market_source.py\", \"trader.admin.ctl.market_source\": \"/work/src/trader/admin/ctl/market_source.py\", \"trader_domain.quality_publication\": \"/work/src/trader_domain/quality_publication.py\"}\n", "stderr": ""}
+QUALITY-PYTEST-COMMAND ["/opt/venv/bin/python", "-m", "pytest", "-p", "scripts.linux_gate", "--linux-gate-report", "/scratch/report-quality-probe2.json", "--basetemp=/scratch/basetemp", "-o", "verbosity_assertions=2", "-o", "faulthandler_timeout=30", "-vv", "-s", "--tb=line", "--maxfail=1", "tests/unit/ctl/test_native_quality_producer.py::test_original_nonempty_native_producer_and_second_history_winner", "tests/unit/ctl/test_native_quality_producer.py::test_actual_reset_blocks_native_continuation_without_erasing_winner"]
+============================= test session starts ==============================
+platform linux -- Python 3.14.8, pytest-9.1.1, pluggy-1.6.0 -- /opt/venv/bin/python
+cachedir: .pytest_cache
+hypothesis profile 'dev' -> deadline=None, suppress_health_check=(HealthCheck.too_slow,)
+rootdir: /work
+configfile: pyproject.toml
+plugins: cov-7.1.0, hypothesis-6.168.5, anyio-4.15.1
+collecting ... collected 2 items
+
+tests/unit/ctl/test_native_quality_producer.py::test_original_nonempty_native_producer_and_second_history_winner PASSED
+tests/unit/ctl/test_native_quality_producer.py::test_actual_reset_blocks_native_continuation_without_erasing_winner PASSED
+
+============================== 2 passed in 1.89s ===============================
+QUALITY-PROBE2-RESULT {"receipt": {"schema": "native-quality-producer-cache-normal-linux-probe2-v1", "freeze_sha256": "dcd5cdd634bab806f55234b897441a01c94212f370bacc6fe3e8cd14e56650fd", "bundle_sha256": "da93418ea7a2c08550c672ed82feaf229acdc4f6cad6509415be9ee8c4965b09", "expected_cases": 2, "source_stable": {"work_overlay971_exact_after": true, "readonly_source969_exact_after": true, "hash_only_ignored_extra_stable": true, "candidate7_exact_after": true}, "normal_package_origins": {"trader.risk.market_source": "/work/src/trader/risk/market_source.py", "trader.admin.ctl.market_source": "/work/src/trader/admin/ctl/market_source.py", "trader_domain.quality_publication": "/work/src/trader_domain/quality_publication.py"}, "pytest_command": ["/opt/venv/bin/python", "-m", "pytest", "-p", "scripts.linux_gate", "--linux-gate-report", "/scratch/report-quality-probe2.json", "--basetemp=/scratch/basetemp", "-o", "verbosity_assertions=2", "-o", "faulthandler_timeout=30", "-vv", "-s", "--tb=line", "--maxfail=1", "tests/unit/ctl/test_native_quality_producer.py::test_original_nonempty_native_producer_and_second_history_winner", "tests/unit/ctl/test_native_quality_producer.py::test_actual_reset_blocks_native_continuation_without_erasing_winner"], "pytest_exit": 0, "pytest_report": {"exit_status": 0, "outcomes": {"passed": 2}, "deselected": 0, "failures": [], "skips": {}}, "actual_source_edits_or_adoption_or_gate_acceptance": false, "tb_line_rationale": "Preserve prior configured-binding repr OOM failures; unchanged4GiB cap. Do not use huge object repr for a first source-control diagnostic."}, "sha256": "dcb9b399efe1c7aa16885bf3c4b03096f4ca1af705b71198eadccbd931457d28"}
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-22T00:39:27.550466+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 123820, "steps": {"snapshot": {"exit": 0, "seconds": 8.1, "tail": "{\"files\": 970, \"directories\": 114, \"skipped\": 0}", "files": 970, "directories": 114, "skipped": 0}, "install": {"exit": 0, "seconds": 2.6, "tail": ""}, "run": {"exit": 0, "seconds": 16.5, "tail": ""}}}

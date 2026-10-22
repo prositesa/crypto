@@ -1,9 +1,17 @@
     def produce_native_quality(self):
         """Produce one historical native pass; no session routing or proof request."""
-        self._check_links(self._hub_required())
         if any(vars(kind).get(name) is not method for kind, name, method in _NQ_METHODS):
             raise NativeQualityUnavailable("native quality original methods changed")
-        return _NQ_ENTRY(self._hub_required()._publisher, self)
+        own = _nq_values(self, BinanceMarketSource)
+        _nq_values(own["_bundle"], BinanceClockBundle)
+        hub = own["_hub"]
+        values = _nq_values(hub, MarketHub)
+        for field, kind in (("_store", MarketStateStore), ("_tracker", UniverseTracker),
+                            ("_sync", BookSynchroniser), ("_reconciler", Reconciler),
+                            ("_supervisor", ConnectionSupervisor), ("_publisher", VerdictPublisher)):
+            _nq_values(values[field], kind)
+        self._check_links(hub)
+        return _NQ_ENTRY(values["_publisher"], self)
 
     def capture_native_quality(self):
         root = self._controller._capture()
@@ -13,7 +21,8 @@
         return copy_native_quality_pass(native.last_winner.publication)
 
     def _validate_native_quality_update(self, invocation, update):
-        publisher = self._hub_required()._publisher
+        hub = _nq_values(self, BinanceMarketSource)["_hub"]
+        publisher = _nq_values(hub, MarketHub)["_publisher"]
         candidate = _nq_values(publisher, VerdictPublisher).get("_native_quality_candidate")
         return (
             invocation.callsite == "VerdictPublisher._produce_native_quality"

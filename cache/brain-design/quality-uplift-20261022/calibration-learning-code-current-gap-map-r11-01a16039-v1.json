@@ -1,0 +1,144 @@
+{
+  "schema": "same-brain-quality-uplift-calibration-learning-code-current-gap-map-v1",
+  "author": "/root/r11_feasibility",
+  "scope": "READ_ONLY current-code and existing-plan acceptance map for latest user quality/learning request. No model call, performance claim, implementation, threshold change or actual source claim.",
+  "current_head": "2c60f302057233557032ed53651d1e42e0efdd94",
+  "source_pins": {
+    "src/trader_domain/brain_calibration.py": "4ad95a86260125bc19adabf0f557eee8184fb3d66c11ddae754fe9e33af88dc7",
+    "src/trader_domain/brain_scoring.py": "855ce7844e62acd0866125ea84093c82624faaecf25206aa91114a9fc14bbea6",
+    "src/trader_domain/brain_ensemble.py": "9585dc10f8bae94ede799378556a6fb9f312d1b2a086252701cd00071b1279f5",
+    "src/trader_domain/brain_records.py": "17d0314b03bf8a93e4ea6152ad8dacbe64dc72a0f6ee23e0bd24a1fd04be355b",
+    "src/trader_domain/brain_pack.py": "134ce826b0d79f2e228fbdea227ab2bc8ecf7e926a7ce00bd02d2169c1690d92",
+    "src/trader/config/registry.py": "09aee65aedbfeeefcd7565b7c16489e3e0f1fa7ae38d2a3abedc47f05d2b9e1f",
+    "src/trader/agent/__init__.py": "b3e312001898a795db793d83cab0803f822e098da823d4827835404e48d35256",
+    "tests/unit/brain/test_calibration.py": "c88ead26f52dc542054ff4823eff359f6da37c409041a940c198069a7c8128a0"
+  },
+  "existing_plan_pins": {
+    ".cache/brain-design/PLAN.md": "2443198632f676715952b98a1b3f7f0f76818793b78d3a5a12a4e2f9f7e8a557",
+    ".cache/learning-design/PLAN.md": "1e97ab975e2588ba07a428e921bd63b2a3345929c46dc5be596d889d0070b38d"
+  },
+  "reusable_actual_math": [
+    {
+      "component": "B3 calibration",
+      "actual": "brain_calibration.fit_power deterministic131-point exponent grid0.20..1.50 step0.01; power_map exact fractional probabilities with Decimal powers; walk_forward trains each UTC day only from labels resolved by its start; calibrate_cell excludes labels beyond as_of and accepts fitted map only from existing n_eff150/gain0.002nats policy, else prior/identity. Successor prior30percent and canonical snapshots already exist.",
+      "reuse": "Do not rewrite these kernels or lower their evidence floors for the new user request. No unchanged old tests rerun in this assessment."
+    },
+    {
+      "component": "Measured self-review",
+      "actual": "brain_scoring.cell_score contains Brier/log-score/ECE/Murphy/hit-rate/HAC effective-n and availability distinctions. confidence_review builds stated-vs-realised class-hit buckets from scored FORECAST rows only, resolved by as_of, with existing n_eff30 display floor. SelfReview/Calibration models already cap and type the output.",
+      "reuse": "Use actual scored cohort and honest INSUFFICIENT_DATA. A displayed confidence bucket is not calibration-map activation evidence and class-hit probability is not trade-win/profit probability."
+    },
+    {
+      "component": "Pool/records",
+      "actual": "brain_ensemble.pool already calls power_map per supplied Voter.calibration_a and handles one provider voter/two accounts, role diversity, ABSTAIN, RISK objections and quorum. CalibrationSnapshotRecord/ScoreRecord/WeightSnapshotRecord bind canonical hashes as pure value schemas.",
+      "reuse": "Keep raw and calibrated forecasts and exact snapshot references visible. Pure record models and supplied calibration_a do not demonstrate a trusted runtime producer, persistence or activation governance."
+    }
+  ],
+  "actual_missing_layers": [
+    "src/trader/agent contains only __init__.py; no actual BrainCycleEngine/ScoreBook/WeightBook or runtime calibration caller was found under src/trader. The only production fit_power/walk_forward/calibrate_cell calls are internal to the pure calibration module; tests are the external callers.",
+    "No actual TrainingRecorder/CfLedger/AutopsyRunner/MemoryBook/PatternScanner/AdaptActivator/ChangeGate/PromotionDesk implementation was found. Opportunity/Autopsy/Lessons/ChampionChallenger remain plan-owned future components, not completed because pure DTOs exist.",
+    "Current registry still reserves learn.* and lab.* as LEARNING_RESEARCH H/NEVER. LE0 authority/classes/grants and LE1/LE2/LE3 governance are not supplied by latest prompt-quality prose. Do not create an automatic SYSTEM/AI setting writer or early trader.learn package implicitly.",
+    "No actual daily00:30UTC calibration proposal/publication book, label-data join/current cohort producer, freeze/undo/change-before-effect journal or bounded daily exponent activation is wired. calibrate_cell can produce a large new exponent directly; it is an L0 proposal, not permission to bypass LE3 daily-step/freeze/governance."
+  ],
+  "latest_user_requests_acceptance_map": [
+    {
+      "request": "Ground all numbers and role-filter facts",
+      "bounded_next": "Root owns EvidencePack/prompts mapping. Calibration side must join original PredictionRecord/OutcomeLabelRecord/ScoredForecast evidence by exact ScoreCell(provider,model,cli_major,role,target_version,horizon), symbol/cycle/label identity and recorded availability time; hash the immutable eligible cohort and as_of. Do not mix accounts into extra provider votes or mix raw confidence meanings.",
+      "acceptance": "Replay from frozen actual records yields identical canonical snapshot under order permutation; future/late/VOID/PENDING/technical-failure rows cannot donate scored calibration data. n_eff must come from the same cohort/score computation, not raw count or a caller guess."
+    },
+    {
+      "request": "Measure calibration and reduce overconfidence",
+      "bounded_next": "Add an offline evidence reducer/evaluation report that reuses actual B3 functions and confidence_review without activating a map or calling a provider. Report raw-vs-mapped Brier/log-score/ECE/reliability and sample sufficiency for the same declared target. No hardcoded80-to60 conversion or claimed gain.",
+      "acceptance": "Chronological held-out folds use labels known before each fold; paired raw/mapped rows retain original forecasts/labels/target. Thin cells show INSUFFICIENT_DATA/prior/identity. Existing150/30/0.002 values are source facts reused, not newly selected thresholds."
+    },
+    {
+      "request": "Offline prompt comparison, biases and assumptions",
+      "bounded_next": "Root owns paired prompt evaluation contract. Supply fixed hashed evidence/record cohorts, prompt/schema/model/role versions and chronological holdout; preserve failures/NO_TRADE/ABSTAIN as distinct outcomes. Compare quality and calibration against incumbent on paired cases; collect bias/unsupported-number/schema/veto/quorum failures as explicit diagnostics.",
+      "acceptance": "No outcome or future bar enters a prompt input; compare same eligible cases and target/cost assumptions, not cherry-picked executed winners. Predeclare criteria before viewing holdout. No new significance threshold or production promotion rule inferred from a prose quality gain."
+    },
+    {
+      "request": "Validated lessons and mistakes",
+      "bounded_next": "Existing SelfReview.lessons is text storage only. LE4 measurement/C1 autopsy then LE11 outcome-blind AI autopsy, CANDIDATE->SUPPORTED->VALIDATED->APPLIED/REFUTED/EXPIRED ladder and traceable source evidence are required. Feed only validated applicable lessons as fenced data to the relevant role.",
+      "acceptance": "Evidence/contra-evidence/support/cohort/window/version/expiry remain auditable; blind pass stored before outcomes; hypothesis not promoted by its own success story. Lessons cannot set a gate statistic/prior/hard limit. Never-repeat-mistake is an improvement aim, not a guarantee or blanket permanent filter."
+    },
+    {
+      "request": "Opportunity journal, autopsy and ChampionChallenger",
+      "bounded_next": "Reuse learning-plan LE4/LE10/LE11/LE12/LE13 progression with actual durable records/counterfactuals and paired shadow comparison. Plan champion/challenger is MAJOR-version governance later, not an immediate alternate live executor.",
+      "acceptance": "Every proposed adaptation is journalled before effect and obeys freeze/undo/rollback and original dependency gates. Untaken/vetoed opportunities are labelled counterfactual/hypothetical, not realised PnL; trade PnL never ranks a brain or fits its probability calibration."
+    },
+    {
+      "request": "Stronger roles/diversity; later fine-tune/quant/order-flow",
+      "bounded_next": "Root maps source catalog/roles. New model/CLI major uses existing successor-cell rule; model tier metadata must be explicit and measured rather than inferred from vendor names. Fine-tune, quantisation and new order-flow feeds need separate actual source/data/quality/latency acceptance.",
+      "acceptance": "No unavailable provider or unsupported STRONG tier counts toward quorum. Conditional plans, independent deterministic risk veto and hard user limits remain binding. None of the new learning work creates live execution/current source/ENTRY authority."
+    }
+  ],
+  "recommended_first_bounded_followup": "CACHE design of an offline calibration evidence/cohort reducer and paired report built over existing typed records/math, with no provider call, write/activation, new threshold or duplicate calibration implementation. Root must choose exact future record/store owners and source claim before code; LE3 runtime activation and LE11 lessons remain separate integration tasks.",
+  "old_tests_reuse": "Existing test_calibration.py goldens, exact floors, prior fallback, future labels, stable hashes and tie rules were read as preservation oracles only. No test/static/runtime rerun performed.",
+  "source_function_anchors": [
+    {
+      "path": "src/trader_domain/brain_calibration.py",
+      "name": "fit_power",
+      "line": 258,
+      "end_line": 263,
+      "AST_sha256": "0cf2b4b376dd8a9ac8c39bd5767b8fdbfa0d76a07c694d513deb2d5e1bee7874"
+    },
+    {
+      "path": "src/trader_domain/brain_calibration.py",
+      "name": "walk_forward",
+      "line": 274,
+      "end_line": 300,
+      "AST_sha256": "26a07fb2a550f542af3b3c84ad7662028e41cdc25257cc4fa0c1473ec2f6b37b"
+    },
+    {
+      "path": "src/trader_domain/brain_calibration.py",
+      "name": "calibrate_cell",
+      "line": 303,
+      "end_line": 355,
+      "AST_sha256": "b8770be0540440e9670a8102ab293c15f6c740d8fcfea61631f61fc55134c865"
+    },
+    {
+      "path": "src/trader_domain/brain_calibration.py",
+      "name": "power_map",
+      "line": 185,
+      "end_line": 205,
+      "AST_sha256": "6aceed42f4206e2821879eeff0a62596580e4b59c6e41ebcbde5452bcd75a923"
+    },
+    {
+      "path": "src/trader_domain/brain_calibration.py",
+      "name": "successor_calibration_prior",
+      "line": 176,
+      "end_line": 179,
+      "AST_sha256": "8a2ca6af4cf15ad6ce2b3b9b8f61f33143b26588536ac2181de7d3fe320bd0a7"
+    },
+    {
+      "path": "src/trader_domain/brain_calibration.py",
+      "name": "calibration_snapshot",
+      "line": 163,
+      "end_line": 173,
+      "AST_sha256": "7eac2237975d09551018f257f054162b8954f14adea1ce4264faeedef5536448"
+    },
+    {
+      "path": "src/trader_domain/brain_scoring.py",
+      "name": "confidence_review",
+      "line": 626,
+      "end_line": 670,
+      "AST_sha256": "4881c064fd43dc6fbc12b85e67a8558e53b63d00c1c0f4d3fe27c96d804ccc7d"
+    },
+    {
+      "path": "src/trader_domain/brain_scoring.py",
+      "name": "cell_score",
+      "line": 763,
+      "end_line": 825,
+      "AST_sha256": "7dc961c6fcadc35448d9b7a62dae1878573aa31b9aafefa51dc0accd25f6bf5f"
+    },
+    {
+      "path": "src/trader_domain/brain_ensemble.py",
+      "name": "pool",
+      "line": 550,
+      "end_line": 604,
+      "AST_sha256": "c3a38cb50a2d8ce5f1cc5954bc5659e2f0bc1b59dd3dadbc7b848ef45524009c"
+    }
+  ],
+  "actual_source_docs_memory_git_router_account_or_model_call_actions": false,
+  "current_whole_gate": "Guard24165 remains separate running frozen acceptance; this report reads no partial gate raw and conveys no fullgate result."
+}

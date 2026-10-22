@@ -78,6 +78,7 @@ MARKET_PATHS = frozenset(
         "/dapi/v1/ticker/bookTicker",
         "/fapi/v1/premiumIndex",  # fallback when the mark heartbeat is dead
         "/dapi/v1/premiumIndex",
+    "/dapi/v1/fundingRate",
         "/fapi/v1/tradingSchedule",  # TradFi sessions
     }
 )
@@ -260,6 +261,7 @@ def test_the_market_table_is_exactly_the_documented_market_list() -> None:
         "/dapi/v1/ticker/bookTicker",
         "/fapi/v1/premiumIndex",
         "/dapi/v1/premiumIndex",
+    "/dapi/v1/fundingRate",
         "/fapi/v1/tradingSchedule",
     }
 

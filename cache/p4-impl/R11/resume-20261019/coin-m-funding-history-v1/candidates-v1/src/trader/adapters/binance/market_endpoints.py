@@ -65,6 +65,7 @@ from trader_domain.venues import require_binance_segment
 INTERVAL_PARAM: Final = "interval"
 LIMIT_PARAM: Final = "limit"
 END_TIME_PARAM: Final = "endTime"
+START_TIME_PARAM: Final = "startTime"
 
 DEPTH_WEIGHT_BY_LIMIT: Final = MappingProxyType(
     {5: 2, 10: 2, 20: 2, 50: 2, 100: 5, 500: 10, 1000: 20}
@@ -222,6 +223,17 @@ TRADING_SCHEDULE: Final = _row(
     ),
 )
 
+COIN_M_FUNDING_HISTORY: Final = _row(
+    "coin_m_funding_history",
+    "/dapi/v1/fundingRate",
+    host=HostKind.COIN_M,
+    weight=1,
+    source=(
+        "Binance COIN-M Market Data / Funding Rate History, official docs 2026-10-22; "
+        "root funding-official-docs-boundary 8fb7c1e9: weight 1, limit 1000, inclusive window"
+    ),
+)
+
 MARKET_ENDPOINTS: Final = MappingProxyType(
     {
         endpoint.name: endpoint
@@ -236,6 +248,7 @@ MARKET_ENDPOINTS: Final = MappingProxyType(
             PREMIUM_INDEX,
             COIN_M_PREMIUM_INDEX,
             TRADING_SCHEDULE,
+            COIN_M_FUNDING_HISTORY,
         )
     }
 )
@@ -318,6 +331,7 @@ def premium_index_endpoint(venue: ContractVenue) -> ReadEndpoint:
 __all__ = [
     "COIN_M_BOOK_TICKER",
     "COIN_M_EXCHANGE_INFO",
+    "COIN_M_FUNDING_HISTORY",
     "COIN_M_PREMIUM_INDEX",
     "DEPTH_LIMITS",
     "DEPTH_ROWS",
@@ -333,6 +347,7 @@ __all__ = [
     "MARKET_PATHS",
     "PREMIUM_INDEX",
     "SYMBOL_PARAM",
+    "START_TIME_PARAM",
     "TRADING_SCHEDULE",
     "book_ticker_endpoint",
     "depth_endpoint",

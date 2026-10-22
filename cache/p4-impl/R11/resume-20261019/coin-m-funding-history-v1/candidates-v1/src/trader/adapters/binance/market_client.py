@@ -73,10 +73,12 @@ from trader.adapters.binance.budget import BudgetRefusal, RefusalReason, WeightB
 from trader.adapters.binance.client import RULE_BUDGET_PREFIX, ReadClient
 from trader.adapters.binance.endpoints import SERVER_TIME, HostKind, ReadEndpoint
 from trader.adapters.binance.market_endpoints import (
+    COIN_M_FUNDING_HISTORY,
     END_TIME_PARAM,
     INTERVAL_PARAM,
     LIMIT_PARAM,
     MARKET_ENDPOINTS,
+    START_TIME_PARAM,
     SYMBOL_PARAM,
     TRADING_SCHEDULE,
     book_ticker_endpoint,
@@ -90,6 +92,7 @@ from trader.adapters.binance.parse_market import parse_server_time
 from trader.adapters.binance.parse_market_rest import (
     Parsed,
     parse_book_tickers_all,
+    parse_coin_m_funding_history,
     parse_depth_snapshot,
     parse_klines,
     parse_listing,
@@ -107,6 +110,7 @@ from trader_domain.clock import (
 from trader_domain.clock_service import OwnedExchangeTime
 from trader_domain.contract_family import ContractVenue
 from trader_domain.exchange_models import Symbol
+from trader_domain.funding_history import FundingHistoryPage, FundingHistoryRequest
 from trader_domain.market_models import (
     MAX_INT64,
     MAX_SAMPLES,
@@ -484,6 +488,41 @@ class BinanceMarketClient:
                     else None
                 )
             operations._end(invocation)  # noqa: SLF001 - fixed native producer/controller private protocol
+
+    async def fetch_coin_m_funding_history(
+        self,
+        *,
+        symbol: str,
+        limit: int,
+        start_ms: int | None = None,
+        end_ms: int | None = None,
+    ) -> FundingHistoryPage:
+        """Read one explicit COIN-M history page without current/prediction or time authority.
+
+        Uses the original ordinary cap and shared weight-1 admission. No paging, retry, sorting,
+        settlement classification or observation/exchange clock read is performed.
+        """
+        endpoint = COIN_M_FUNDING_HISTORY
+        request = self._local(
+            endpoint.name,
+            lambda: FundingHistoryRequest(
+                venue=ContractVenue.COIN_M,
+                symbol=symbol,
+                limit=limit,
+                start_ms=start_ms,
+                end_ms=end_ms,
+            ),
+        )
+        name = self._local(endpoint.name, lambda: _checked_symbol(request.symbol))
+        params = [(SYMBOL_PARAM, name), (LIMIT_PARAM, str(request.limit))]
+        if request.start_ms is not None:
+            params.append((START_TIME_PARAM, str(request.start_ms)))
+        if request.end_ms is not None:
+            params.append((END_TIME_PARAM, str(request.end_ms)))
+        payload = await self._get(endpoint, tuple(params))
+        return self._whole(
+            endpoint, lambda: parse_coin_m_funding_history(payload, request=request)
+        )
 
     def _live_risk_terminal(self, terminal: object) -> bool:
         """Keep only another actual live same-client invocation during unwind."""

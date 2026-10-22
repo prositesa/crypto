@@ -353,6 +353,7 @@ def test_all_same_market_full_pack_variants_are_preserved_under_permutation() ->
 
 @pytest.mark.parametrize("case", ["missing", "wrong-market", "missing-stats"])
 def test_missing_climatology_never_gets_uniform_or_current_data(case: str) -> None:
+    packs: tuple[EvidencePack, ...]
     if case == "missing-stats":
         pack = evidence_pack(
             symbol_facts(with_stats=False), symbol_facts("ETHUSDT", "2500", with_stats=False)
@@ -554,7 +555,10 @@ def test_label_kind_conflict_before_kind_and_cutoff_filters() -> None:
     variants = dict(result.labels[0].facts)["recorded_variants"]
     assert type(variants) is tuple
     assert len(variants) == 2
-    assert {dict(v)["kind"] for v in variants} == {"DIRECTION", "BARRIER"}
+    assert {dict(cast("tuple[tuple[str, object], ...]", v))["kind"] for v in variants} == {
+        "DIRECTION",
+        "BARRIER",
+    }
     assert len(obs.label_refs) == 2
 
 
@@ -719,7 +723,9 @@ def test_expected_head_and_empty_genesis_contract() -> None:
         (), (), expected_head_sha256=GENESIS_HASH, cell=cell(), cutoff_utc_ns=0
     )
     assert empty.head_sha256 == GENESIS_HASH
-    assert empty.source_refs == empty.groups == empty.observations == ()
+    assert empty.source_refs == ()
+    assert empty.groups == ()
+    assert empty.observations == ()
     assert count(empty, "raw_lines", "all") == 0
     private_refusal(
         lambda: reduce_original_calibration_records(
@@ -735,7 +741,8 @@ def test_expected_head_and_empty_genesis_contract() -> None:
 def test_exact_native_input_and_existing_domains(case: str) -> None:
     pack, records = source_records()
     lines, head = chained(records)
-    packs, declared, cutoff = (pack,), cell(), AT + 100
+    packs: tuple[EvidencePack, ...] = (pack,)
+    declared, cutoff = cell(), AT + 100
     if case == "lines":
         lines = cast("tuple[bytes, ...]", list(lines))
     elif case == "line":

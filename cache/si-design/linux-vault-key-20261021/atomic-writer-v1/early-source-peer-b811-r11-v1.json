@@ -1,0 +1,38 @@
+{
+  "status": "NON_CLEAR_EARLY_SOURCE_ONLY_ACTIVE_CONTROL_FINDING_ACCEPTED_BY_ROOT_AUTHOR_FIX_PENDING",
+  "reviewer": "/root/r11_feasibility",
+  "source_sha256": "b8110c1b01f93d455ee354da3150d0bd42be309952de6a5b83e7235f767969c7",
+  "preserved_source": ".cache/si-design/linux-vault-key-20261021/atomic-writer-v1/history/source-epoch0001/filevault.py",
+  "scope_pins": {
+    "atomic-writer-cache2-root-grant-01a16039-v1.json": "1339eeef2c630cd328ea2594ac561f37a5e27d34c9773be14169451f39eeb0c7",
+    "atomic-writer-next-scope-linux-01a16039-v1.json": "d5af6247e7c6c7ec87790b5814cd4475a20c280c61e4da5d946e9d026ed140fd",
+    "atomic-writer-independent-kernel-scope-review-worker-01a16039-v1.json": "d57f3936ab6b8ce7a80c3fe871cfc26008acfa825f4bd25ba4e74e6327772617"
+  },
+  "anchors": {
+    "_cleanup_write_at": {
+      "line": 474,
+      "end_line": 509,
+      "AST_sha256": "d540dcd7866cee11f707dddfc53ed24d43cfdf1a656cabd3e04780db5be9d060"
+    },
+    "_write_os_reason": {
+      "line": 512,
+      "end_line": 520,
+      "AST_sha256": "403a92e9994f7effb9fc025c4e355ae4ec6de26b739295fe177f83b4909a157d"
+    },
+    "_replace_complete_at": {
+      "line": 523,
+      "end_line": 569,
+      "AST_sha256": "63745d5a475d8022494e08b44e81202b08d69a3e58c7201ae2dafa9bb1560a5d"
+    }
+  },
+  "finding": {
+    "id": "AW_R11_01",
+    "trigger": "Once an owned temporary exists, an operation syscall fault raises an OSError subclass whose errno access raises KeyboardInterrupt. The handler calls _write_os_reason inside its except suite, outside the sibling except BaseException protection, so unwinding stays False. A second cleanup BaseException becomes pending and is raised, masking the active original control exception.",
+    "source_only_no_repro_execution": true,
+    "repair": "Protect operation plus ordinary handlers with an outer BaseException handler that marks unwinding and rethrows. Preserve original reader and conditional ownership/stage rules.",
+    "meaningful_oracle": "Two distinct actual faults: operation errno getter raises retained original control object after owned temp acquisition, cleanup raises another control object; assert exact original object escapes and all other owned cleanup is attempted once/borrowed FDs retained.",
+    "root_author_accepted": true
+  },
+  "other_review": "Read full append/private kernel against K0..K5 and AWC01..03; primary/previous/barrier facts, EEXIST nonownership, registered owned-name cleanup, borrowed-FD handling and no rollback/retry appear aligned. No further concrete blocker identified in this epoch.",
+  "limits": "Source review only; no tests/statics/runtime/collection/adoption acceptance, no product imports or source edits. Same-UID races, FD lifetime/auth/flock capability and media durability remain outside this kernel."
+}

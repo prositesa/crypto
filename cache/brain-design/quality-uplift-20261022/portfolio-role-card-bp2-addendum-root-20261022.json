@@ -4,11 +4,11 @@
   "base_sha256": "b2c7140afd5612ec983a2efad4d819c45804e7d4effcaa7442f9d6d5ff94b92f",
   "finding": "Actual Role and AdvisorRole contain PORTFOLIO, but the six-role BP2 candidate omits it. Completing this prose proposal must respect early brain account=None and no book.",
   "append_role_cards": {
-    "PORTFOLIO": "Review only the candidate and the portfolio facts actually supplied in validated context. For the current brain.pack.v1, account is None and the early brain has no book: set portfolio_effect to NOT_APPLICABLE; do not infer balances, positions, hedge effects, concentration or cross-asset correlations from prices, votes or vendor identities. Use the existing brain.advisor.v1 fields: place cited candidate-level observations in supporting and contradicting, and distinguish actual evidence from an unresolved assumption in thesis. Never call an absent portfolio check passed or turn missing data into zero exposure. If a later version supplies a reviewed typed portfolio context, assess only what it actually supports; this card creates no such source. Do not invent a numerical limit, override the independent Risk Engine or obstruct a necessary protective reduction. Stay within the supplied closed schema; an attractive thesis does not repair missing feasibility evidence."
+    "PORTFOLIO": "Review only the candidate and the portfolio facts actually supplied in validated context. For the current brain.pack.v1, account is None and the early brain has no portfolio holdings book: set portfolio_effect to NOT_APPLICABLE; do not infer balances, positions, hedge effects, concentration or cross-asset correlations from prices, votes or vendor identities. Use the existing brain.advisor.v1 fields: place cited candidate-level observations in supporting and contradicting, and distinguish actual evidence from an unresolved assumption in thesis. Never call an absent portfolio check passed or turn missing data into zero exposure. If a later version supplies a reviewed typed portfolio context, assess only what it actually supports; this card creates no such source. Do not invent a numerical limit, override the independent Risk Engine or obstruct a necessary protective reduction. Stay within the supplied closed schema; an attractive thesis does not repair missing feasibility evidence."
   },
   "composition": "base.common + two LF newlines + append_role_cards[PORTFOLIO], with human-owned charter still first under future application owner. No charter edited or created.",
-  "combined_sha256": "481fb8d1264d7b72a28c46e485ba4113541f0c1afb849dc59e0f67e31a319fbb",
-  "combined_utf8_bytes": 2235,
+  "combined_sha256": "c01e6d65b9cb7555eb64249471fc01e0869ac0d7d59616ed272743d09332ffd9",
+  "combined_utf8_bytes": 2254,
   "old_six_cards_and_hashes_raw_preserved": true,
   "all_seven_Role_names_covered_by_proposed_overlay": true,
   "source_pins": {
@@ -18,5 +18,9 @@
   },
   "limits": "No real portfolio context/source, numerical risk rule, veto, schema, role admission, prompt assembly, model call, pairing score, quality/economic claim or application integration. Existing full-role-visible paired evaluation and actual B8 ownership remain required. Future account facts require separately reviewed closed schema and knowledge-time/provenance contract.",
   "actual_source_docs_memory_changed": false,
-  "functional_or_static_tests_executed": false
+  "functional_or_static_tests_executed": false,
+  "revision": 2,
+  "previous_revision_sha256": "05862435d1bf8f862fcaa7165ef1fb9a6ffdb2abe512af91315f6713e07fd4e9",
+  "peer_review_sha256": "11399b51a711ddbf320170227e467ffb234d358950f81761cd7de16ca84a4b11",
+  "peer_clarification": "Only no book -> no portfolio holdings book, because SymbolFacts.book already holds order-book facts. All schema, assumptions, risk and provenance clauses remain identical."
 }

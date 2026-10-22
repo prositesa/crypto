@@ -607,7 +607,9 @@ def test_port_cannot_donate_a_canonical_validation_failure(code: str) -> None:
         calls.append(raw)
         raise donated
 
-    error = refused(lambda: exchange_prepared_frame_once(owner, port), "UNAVAILABLE", owner, port, donated)
+    error = refused(
+        lambda: exchange_prepared_frame_once(owner, port), "UNAVAILABLE", owner, port, donated
+    )
     assert error is not donated
     assert len(calls) == 1
 

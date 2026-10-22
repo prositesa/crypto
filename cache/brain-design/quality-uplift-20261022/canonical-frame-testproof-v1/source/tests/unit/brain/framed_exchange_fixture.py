@@ -88,7 +88,11 @@ def _exchange_closed(
             view, request_digest, response_digest, result, checked
         )
     except Exception as error:  # noqa: BLE001 -- Discard foreign frames; retain fixed codes only.
-        code = _existing_code(error) if stage in {"OUTBOUND", "INSPECTION", "VALIDATE"} else "UNAVAILABLE"
+        code = (
+            _existing_code(error)
+            if stage in {"OUTBOUND", "INSPECTION", "VALIDATE"}
+            else "UNAVAILABLE"
+        )
         return code, None
     finally:
         del prepared, exchange_frame

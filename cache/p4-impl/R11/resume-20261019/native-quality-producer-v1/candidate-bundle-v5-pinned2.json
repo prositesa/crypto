@@ -1,0 +1,57 @@
+{
+  "status": "FROZEN_CACHE_SOURCE_TEST_INPUTS_STATIC_CLEAR_RUNTIME_PENDING",
+  "root_scope_sha256": "5a4bdbf287c63e64591d901d2541ef0621be9df87b381946c5a089725514d2a9",
+  "quality_baseline": "2c60f302057233557032ed53651d1e42e0efdd94",
+  "current_actual_guard_epoch_only": "18c7e3b60287e5a860ba3b1106cfed17d0148b39",
+  "freeze_sha256": "25bbc688ba62974c04cce9b0d710efbf676bab96e9b377c62e0c9beb9a41a6a6",
+  "paths": {
+    "src/trader/admin/ctl/market_source.py": {
+      "candidate": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R11\\resume-20261019\\native-quality-producer-v1\\candidates-v5\\src\\trader\\admin\\ctl\\market_source.py",
+      "candidate_sha256": "3bb1567346b39a988756cff410fd8761ae279984f998605c770706a398040ed4",
+      "actual_preimage_sha256": "b18469e87e836306a1a36aec369a7127a0b411eed597338294fe9e2b7b84516c"
+    },
+    "src/trader/marketdata/publisher.py": {
+      "candidate": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R11\\resume-20261019\\native-quality-producer-v1\\candidates-v5\\src\\trader\\marketdata\\publisher.py",
+      "candidate_sha256": "b5a11ee88972b3f8d9d00a0ad896477784122e71362d180253a8ff22ec08ade7",
+      "actual_preimage_sha256": "11d86b896372e44f36ad6d19702cb5afad2252b9d4347a890797e40894733ec1"
+    },
+    "src/trader/risk/market_source.py": {
+      "candidate": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R11\\resume-20261019\\native-quality-producer-v1\\candidates-v5\\src\\trader\\risk\\market_source.py",
+      "candidate_sha256": "f1dde5dd6c60fc354cd0c8cfe7527cf36c4150abe111b01f7d25e7506799e31b",
+      "actual_preimage_sha256": "ed9fce7754720fb0992b5014c7bb9a4eba16e72ec4392202d3b99e1a8090fe3a"
+    },
+    "src/trader_domain/market_source.py": {
+      "candidate": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R11\\resume-20261019\\native-quality-producer-v1\\candidates-v5\\src\\trader_domain\\market_source.py",
+      "candidate_sha256": "47acfeeba1941e952772536406be13417e33e57f2d73fb747eabfe566668ea2c",
+      "actual_preimage_sha256": "877df310602574f7644753b92c93a0ecd8d59974e72ae169107d46c9a9d06f9a"
+    },
+    "src/trader_domain/quality_publication.py": {
+      "candidate": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R11\\resume-20261019\\native-quality-producer-v1\\candidates-v5\\src\\trader_domain\\quality_publication.py",
+      "candidate_sha256": "388ac3fc474ba047cdeb9a13c8212d1922c0de72c4dd87bb145722b2435a9ff7",
+      "actual_preimage_sha256": "1626e31e71c9b94e3b6a816c6db2a580d1ab48b9b90a92f06d649f1819beca66"
+    },
+    "tests/unit/ctl/test_native_quality_producer.py": {
+      "candidate": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R11\\resume-20261019\\native-quality-producer-v1\\candidates-v5\\tests\\unit\\ctl\\test_native_quality_producer.py",
+      "candidate_sha256": "6685eaea99a1ef9329830604d428640cdc0d8f0ae40d1ceca5d0724b6e93bffe",
+      "actual_preimage_sha256": null
+    },
+    "tests/unit/marketdata/test_native_quality_inputs.py": {
+      "candidate": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R11\\resume-20261019\\native-quality-producer-v1\\candidates-v5\\tests\\unit\\marketdata\\test_native_quality_inputs.py",
+      "candidate_sha256": "4f8d6c78fa84355d166ca951f0a3fded3a90a58fcd8e9224459bbbf479c53c7f",
+      "actual_preimage_sha256": null
+    }
+  },
+  "ast_proof_sha256": "8c77cdf185367c89e5cb941d2e9ef00b4a6271ff08d747d73eee05ed96a78568",
+  "ruff_receipt_sha256": "c6d728f60a15be1bea28262b23b11d76117d04739cb757033ef089ac96290131",
+  "mypy_receipt_sha256": "5e8b2cf213c429076662d185f47946397063a682c41f9b750ad2bd2a5e816957",
+  "expected_new_cases": 45,
+  "probe2_runtime_belongs_to_v3_only": true,
+  "notes": [
+    "No actual source/docs/memory/router/Git edits.",
+    "The sole restored old docstring was corrupted by Windows default decoding in earlier cache builders. v5 restores exact baseline literal bytes/AST.",
+    "Pure scratch reuses legacy math helpers; only the actual bridge/publisher/operations publish.",
+    "No session route, model/ENTRY authority, native runtime completion, or arbitrary private Python graph/closure rewrite isolation."
+  ],
+  "supersedes_metadata_only_bundle_sha256": "5d9ebf40afec777ed8f2ab99fb0e1ea39e139fc7b22f7e42c1a9964eef44756b",
+  "metadata_correction": "Historical baseline head literal only; candidate seven files, AST, statics and current actual freeze unchanged. First bundle remains preserved."
+}

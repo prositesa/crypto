@@ -1825,10 +1825,24 @@ class _Check:
             )
             if not (self.intent.authority_ref is not None):
                 raise ValueError("missing independently required fact")
-            authority = guard.registered_authorities[self.intent.authority_ref]
+            # Hand-off H-5, re-read here: the lab's assumed arming only in BACKTEST and SIMULATION.
             _require(
                 self.intent.authority_kind is not None
-                and authority.kind.value == self.intent.authority_kind.value
+                and (
+                    self.intent.authority_kind.value != "LAB_ASSUMED_ARMED"
+                    or self.intent.book in {RiskBook.BACKTEST, RiskBook.SIMULATION}
+                )
+            )
+            authority = guard.registered_authorities[self.intent.authority_ref]
+            # The registry holds the arming the lab assumes as an ARMING.
+            _require(
+                self.intent.authority_kind is not None
+                and authority.kind.value
+                == (
+                    "ARMING"
+                    if self.intent.authority_kind.value == "LAB_ASSUMED_ARMED"
+                    else self.intent.authority_kind.value
+                )
             )
             _require(self.intent.authority_valid_until_utc_ns == authority.valid_until_utc_ns)
             _require(

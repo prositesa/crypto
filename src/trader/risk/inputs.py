@@ -1,15 +1,58 @@
-"""Retained native Stage A originals; historical values, never ENTRY authority."""
+"""Retained native Stage A originals, and the guard and limits each book may use (R11).
 
+Stage A originals are historical values, never ENTRY authority.
+
+Guard selection (task R11-C4; P4 AMENDMENT 8 section 6 R11 with M1 and M2, AMENDMENT 6): a LIVE
+book reads his ceilings, the guard facts and the leverage bound only from the injected safe-box
+sources; every other book uses its own virtual guard, and PAPER copies nothing from the safe box
+but the canary block. A failed, stale or mismatched read is unknown: it closes risk-increasing
+intents in L0 and is never replaced by a favorable default or by the core offline copy. Reading a
+source grants no signing, ENTRY or LIVE authority.
+"""
+
+from collections.abc import Mapping
 from dataclasses import dataclass
+from decimal import Context, Decimal, Inexact, InvalidOperation, Overflow
+from fractions import Fraction
+from types import MappingProxyType
+from typing import Final, Protocol, runtime_checkable
 
 from trader.risk.stage_a import DecisionBars, StageACapture, capture_stage_a_from_context
 from trader_domain.candles import Timeframe
+from trader_domain.contract_family import ContractFamily
+from trader_domain.exchange_models import MarginType
+from trader_domain.guard_wire import (
+    CanaryFacts,
+    CeilingKey,
+    CeilingView,
+    GuardFacts,
+    MarginMode,
+    RegisteredAuthority,
+)
+from trader_domain.risk_ceilings import PaperAccount, PaperSteps, paper_guard_snapshot
+from trader_domain.risk_codes import RiskCode
 from trader_domain.risk_evaluate import DerivedInputs
-from trader_domain.risk_inputs import CoinMappingFacts
-from trader_domain.risk_limits import RiskMethod
+from trader_domain.risk_inputs import (
+    CanaryOtherVenues,
+    CanarySource,
+    CoinMappingFacts,
+    GuardLeverageBound,
+    GuardOrigin,
+    GuardSource,
+)
+from trader_domain.risk_intent import RiskBook
+from trader_domain.risk_limits import (
+    LIMIT_FAMILIES,
+    LIMIT_PREFIX,
+    RiskLimitSet,
+    RiskMethod,
+    family_key,
+)
+from trader_domain.risk_ports import CeilingSource, GuardFactsSource, GuardUnavailable
 from trader_domain.risk_replay import DecisionContextV2
+from trader_domain.risk_state import RiskState, WorkingLimits
 from trader_domain.risk_stats import BarClock, CoinSeries
-from trader_domain.venues import InstrumentKey
+from trader_domain.venues import InstrumentKey, VenueId
 
 
 class NativeStageAUnavailable(ValueError):  # noqa: N818 - same owned-source Unavailable vocabulary
@@ -60,3 +103,531 @@ class NativeStageA:
         ):
             raise NativeStageAUnavailable("stored decision differs from native mapping/time")
         return captured
+
+
+# ---------------------------------------------------------------------------------------------
+# Guard and ceiling selection by book (R11-C4)
+# ---------------------------------------------------------------------------------------------
+
+OFFLINE_GUARD_NOTE: Final = "guard facts: OFFLINE (dry run)"
+"""The label of the pinned guard of a ctl dry run (P4 AMENDMENT 8 section 6, R12)."""
+
+_DECIMAL_CEILINGS: Final = (
+    (CeilingKey.RISK_PER_TRADE, "max_risk_per_trade_fraction"),
+    (CeilingKey.DAILY_LOSS, "daily_loss_fraction"),
+    (CeilingKey.DRAWDOWN_FLATTEN, "max_drawdown_fraction"),
+    (CeilingKey.LIQ_BUFFER_MULT, "min_liq_buffer_ratio"),
+)
+"""M1: the CeilingKey values that are R1 limit keys of the same meaning. TOTAL_LOSS,
+DRAWDOWN_REST_S and FAST_DAILY_LOSS have no R1 limit key; R8 and the fences read them."""
+_WHOLE_CEILINGS: Final = (
+    (CeilingKey.LEVERAGE, "max_leverage"),
+    (CeilingKey.OPEN_POSITIONS, "max_open_positions"),
+)
+_EXACT: Final = Context(prec=400, traps=[Inexact, InvalidOperation, Overflow])
+
+
+@runtime_checkable
+class AuthoritySource(Protocol):
+    """Registered brain authorities for a non-LIVE book's virtual guard (M2, decision D7).
+
+    LIVE takes them from the safe box's GuardFacts only. Until the brain journal exists none is
+    injected, so an AI-origin entry on PAPER or SIMULATION has no registered authority.
+    """
+
+    def registered_authorities(self) -> Mapping[str, RegisteredAuthority]:
+        """Every registered authority, by its reference."""
+        ...
+
+
+@runtime_checkable
+class LeverageBoundSource(Protocol):
+    """The guard.leverage_bound answer of the book's own guard, one instrument at a time."""
+
+    def leverage_bound(self, key: InstrumentKey) -> GuardLeverageBound:
+        """Return the original bound, or raise GuardUnavailable when none can be read."""
+        ...
+
+
+@runtime_checkable
+class VirtualGuardSource(Protocol):
+    """A non-LIVE book's own virtual guard (task R11-C3): its ceilings and its derived facts.
+
+    ``guard_snapshot`` derives the facts from the book's current virtual account and returns
+    their origin with them. ``canary`` is the canary block copied from the last safe-box facts
+    (PAPER only), or None when there is none; ``canary_other_venues`` is SI28's
+    canary.other_venues policy that scopes that copied canary the way G16 scopes a live one
+    (P4:1766), None when no canary is copied. The origin records both exactly as given.
+    """
+
+    def ceilings(self) -> CeilingView:
+        """Return the view the facts are derived with, or raise GuardUnavailable."""
+        ...
+
+    def guard_snapshot(
+        self,
+        canary: Mapping[VenueId, CanaryFacts] | None,
+        canary_other_venues: CanaryOtherVenues | None,
+    ) -> tuple[GuardFacts, GuardOrigin]:
+        """Return the current facts and their origin, or raise GuardUnavailable."""
+        ...
+
+
+@dataclass(frozen=True, slots=True, kw_only=True)
+class GuardSelection:
+    """The ceiling view, guard facts and leverage-bound source one book may use.
+
+    ``guard`` and ``origin`` are present together or absent together; absent is unknown and
+    closes risk-increasing intents in L0. A reduction needs nothing from here (INV-20).
+    ``note`` names the source for the record and the ctl render.
+    """
+
+    book: RiskBook
+    ceiling: CeilingView | None
+    guard: GuardFacts | None
+    origin: GuardOrigin | None
+    leverage: LeverageBoundSource | None
+    note: str
+
+    def __post_init__(self) -> None:
+        if type(self.book) is not RiskBook or type(self.note) is not str or not self.note:
+            raise TypeError("a guard selection names its book and its source")
+        if self.ceiling is not None and type(self.ceiling) is not CeilingView:
+            raise TypeError("ceiling must be an exact CeilingView")
+        if (self.guard is None) != (self.origin is None):
+            raise ValueError("guard facts and their origin are selected together")
+        if self.guard is not None and (
+            type(self.guard) is not GuardFacts
+            or type(self.origin) is not GuardOrigin
+            or self.origin.book is not self.book
+            or self.ceiling is None
+        ):
+            raise ValueError("selected facts belong to this book and its ceiling view")
+
+    def entry_cap_bps(self, family: ContractFamily) -> Decimal | None:
+        """P5's exec.entry.max_slippage_bps.<family> as the selected view holds it (P4:1732)."""
+        if self.ceiling is None:
+            return None
+        return self.ceiling.max_slippage_bps.get(family)
+
+    def leverage_bound(
+        self, key: InstrumentKey, *, now_utc_ns: int, max_age_ns: int
+    ) -> GuardLeverageBound | None:
+        """The selected guard's bound for ``key``; None (unknown) when there are no facts, or
+        the bound is unreadable, of another instrument or older than ``max_age_ns``."""
+        source = self.leverage
+        if source is None or self.guard is None:
+            return None
+        try:
+            bound = source.leverage_bound(key)
+        except GuardUnavailable:
+            return None
+        if (
+            type(bound) is not GuardLeverageBound
+            or bound.key != key
+            or not 0 <= now_utc_ns - bound.as_of_utc_ns <= max_age_ns
+        ):
+            return None
+        return bound
+
+
+def _unknown(book: RiskBook, ceiling: CeilingView | None, reason: str) -> GuardSelection:
+    return GuardSelection(
+        book=book,
+        ceiling=ceiling,
+        guard=None,
+        origin=None,
+        leverage=None,
+        note=f"guard facts: {book.value} unavailable ({reason})",
+    )
+
+
+def _read_ceiling(source: CeilingSource | VirtualGuardSource | None) -> CeilingView | None:
+    if source is None:
+        return None
+    try:
+        view = source.ceilings()
+    except GuardUnavailable:
+        return None
+    return view if type(view) is CeilingView else None
+
+
+def _current(facts: GuardFacts, ceiling: CeilingView, now_utc_ns: int, max_age_ns: int) -> str:
+    """Why ``facts`` cannot be used with ``ceiling`` at ``now_utc_ns``, or '' when they can."""
+    if not 0 <= now_utc_ns - facts.as_of_ns <= max_age_ns:
+        return "stale"
+    if facts.ceiling_set_sha256 != ceiling.sha256:
+        return "ceiling hash differs"
+    return ""
+
+
+def _last_canary(source: GuardFactsSource) -> Mapping[VenueId, CanaryFacts] | None:
+    """Copy only the canary block of the last safe-box facts (P4 AMENDMENT 8, R10, V)."""
+    try:
+        facts = source.facts()
+    except GuardUnavailable:
+        return None
+    if type(facts) is not GuardFacts:
+        return None
+    canary = {venue: venue_facts.canary for venue, venue_facts in facts.venues.items()}
+    if any(type(item) is not CanaryFacts for item in canary.values()):
+        return None
+    return MappingProxyType(canary)
+
+
+def _select_live(
+    *,
+    live_ceilings: CeilingSource | None,
+    live_facts: GuardFactsSource | None,
+    live_leverage: LeverageBoundSource | None,
+    canary_other_venues: CanaryOtherVenues | None,
+    now_utc_ns: int,
+    max_age_ns: int,
+) -> GuardSelection:
+    book = RiskBook.LIVE
+    ceiling = _read_ceiling(live_ceilings)
+    if ceiling is None:
+        return _unknown(book, None, "ceilings")
+    if live_facts is None:
+        return _unknown(book, ceiling, "facts")
+    try:
+        facts = live_facts.facts()
+    except GuardUnavailable:
+        return _unknown(book, ceiling, "facts")
+    if type(facts) is not GuardFacts:
+        return _unknown(book, ceiling, "facts")
+    reason = _current(facts, ceiling, now_utc_ns, max_age_ns)
+    if reason:
+        return _unknown(book, ceiling, reason)
+    origin = GuardOrigin(
+        book=book,
+        source=GuardSource.SBOX_CLIENT,
+        virtual_account_hash=None,
+        canary_source=CanarySource.SBOX_LAST,
+        canary_other_venues=canary_other_venues,
+    )
+    return GuardSelection(
+        book=book,
+        ceiling=ceiling,
+        guard=facts,
+        origin=origin,
+        leverage=live_leverage,
+        note="guard facts: LIVE",
+    )
+
+
+def _select_virtual(
+    book: RiskBook,
+    *,
+    live_facts: GuardFactsSource | None,
+    virtual_guard: VirtualGuardSource | None,
+    virtual_leverage: LeverageBoundSource | None,
+    canary_other_venues: CanaryOtherVenues | None,
+    now_utc_ns: int,
+    max_age_ns: int,
+) -> GuardSelection:
+    ceiling = _read_ceiling(virtual_guard)
+    if virtual_guard is None or ceiling is None:
+        return _unknown(book, None, "ceilings")
+    canary = None
+    if book is RiskBook.PAPER and live_facts is not None:
+        canary = _last_canary(live_facts)
+    scope = None if canary is None else canary_other_venues
+    try:
+        snapshot = virtual_guard.guard_snapshot(canary, scope)
+    except GuardUnavailable:
+        return _unknown(book, ceiling, "facts")
+    facts, origin = snapshot
+    if (
+        type(facts) is not GuardFacts
+        or type(origin) is not GuardOrigin
+        or origin.book is not book
+        or origin.source is not GuardSource.VIRTUAL_ACCOUNT
+        or (origin.canary_source is CanarySource.SBOX_LAST) != (canary is not None)
+        or origin.canary_other_venues is not scope
+    ):
+        return _unknown(book, ceiling, "facts of another source")
+    reason = _current(facts, ceiling, now_utc_ns, max_age_ns)
+    if reason:
+        return _unknown(book, ceiling, reason)
+    note = f"guard facts: {book.value}"
+    if origin.canary_source is CanarySource.UNAVAILABLE:
+        note += " (sbox unavailable)"
+    return GuardSelection(
+        book=book,
+        ceiling=ceiling,
+        guard=facts,
+        origin=origin,
+        leverage=virtual_leverage,
+        note=note,
+    )
+
+
+def select_guard(  # noqa: PLR0913 - the two source families of A8 R11, the clock and the age
+    book: RiskBook,
+    *,
+    live_ceilings: CeilingSource | None,
+    live_facts: GuardFactsSource | None,
+    virtual_guard: VirtualGuardSource | None,
+    now_utc_ns: int,
+    max_age_ns: int,
+    live_leverage: LeverageBoundSource | None = None,
+    virtual_leverage: LeverageBoundSource | None = None,
+    canary_other_venues: CanaryOtherVenues | None = None,
+) -> GuardSelection:
+    """Read the guard of ``book`` from the sources its book allows (P4 AMENDMENT 8 R11).
+
+    LIVE: the injected safe-box sources only (sbox_client, SI9). Facts that cannot be read,
+    are older than ``max_age_ns`` (risk.guard.facts_max_age_ms) or cite another ceiling set
+    than the view are not selected, so L0 answers NTC.GUARD_UNAVAILABLE. A per-venue
+    unrestored or stale flag stays in the facts and closes that venue (NTC.GUARD_BLOCKED).
+    Every other book: its own virtual guard, never a live ceiling, fact or bound; PAPER reads
+    the live facts for their canary block only (R10), the other books not at all.
+
+    ``canary_other_venues`` is SI28's canary.other_venues policy, supplied by the collector
+    (task R11-C5): it scopes an active canary on LIVE and the canary PAPER copies. None (no
+    policy) leaves an active canary blocking every venue, the evidence venue included.
+
+    Call it for a risk-increasing intent only: a reduction needs no guard (INV-20).
+    """
+    if type(book) is not RiskBook:
+        raise TypeError("book must be a RiskBook")
+    for value in (now_utc_ns, max_age_ns):
+        if type(value) is not int or value < 0:
+            raise ValueError("now_utc_ns and max_age_ns are nonnegative integers")
+    if canary_other_venues is not None and type(canary_other_venues) is not CanaryOtherVenues:
+        raise TypeError("canary_other_venues must be a CanaryOtherVenues or None")
+    if book is RiskBook.LIVE:
+        return _select_live(
+            live_ceilings=live_ceilings,
+            live_facts=live_facts,
+            live_leverage=live_leverage,
+            canary_other_venues=canary_other_venues,
+            now_utc_ns=now_utc_ns,
+            max_age_ns=max_age_ns,
+        )
+    return _select_virtual(
+        book,
+        live_facts=live_facts,
+        virtual_guard=virtual_guard,
+        virtual_leverage=virtual_leverage,
+        canary_other_venues=canary_other_venues,
+        now_utc_ns=now_utc_ns,
+        max_age_ns=max_age_ns,
+    )
+
+
+def offline_guard_selection(
+    account: PaperAccount,
+    *,
+    ceilings: CeilingView,
+    steps: PaperSteps,
+    leverage: LeverageBoundSource | None = None,
+) -> GuardSelection:
+    """The pinned guard of a ctl dry run (R12, P4:1781), labelled OFFLINE_GUARD_NOTE.
+
+    The facts are derived once from the given virtual account with no safe-box canary, at the
+    account's own time; a flat funded account gives open facts. PaperAccount refuses LIVE.
+    """
+    if (
+        type(account) is not PaperAccount
+        or type(ceilings) is not CeilingView
+        or type(steps) is not PaperSteps
+    ):
+        raise TypeError("an offline guard needs an exact virtual account, ceilings and steps")
+    facts, origin = paper_guard_snapshot(
+        account,
+        ceilings,
+        steps,
+        None,
+        canary_source=CanarySource.UNAVAILABLE,
+        canary_other_venues=None,
+    )
+    return GuardSelection(
+        book=account.book,
+        ceiling=ceilings,
+        guard=facts,
+        origin=origin,
+        leverage=leverage,
+        note=OFFLINE_GUARD_NOTE,
+    )
+
+
+def registered_authorities_of(
+    source: AuthoritySource | None,
+) -> Mapping[str, RegisteredAuthority]:
+    """The authorities a non-LIVE virtual guard registers (M2): none without a source (D7)."""
+    if source is None:
+        return MappingProxyType({})
+    copied: dict[str, RegisteredAuthority] = {}
+    for ref, authority in source.registered_authorities().items():
+        if type(ref) is not str or not ref or type(authority) is not RegisteredAuthority:
+            raise TypeError("a registered authority is an exact reference and record")
+        copied[ref] = authority
+    return MappingProxyType(copied)
+
+
+def _working_code(state: RiskState, ceiling: CeilingView) -> RiskCode | None:
+    """SYS.CLASS_VIOLATION when a working value exceeds his ceiling (A6, P4:1611)."""
+    working = state.working
+    if type(working) is not WorkingLimits:
+        return RiskCode.CALC_FAILURE
+    rows = (
+        (working.risk_per_trade, CeilingKey.RISK_PER_TRADE),
+        (working.daily_loss, CeilingKey.DAILY_LOSS),
+        (working.drawdown, CeilingKey.DRAWDOWN_FLATTEN),
+        (working.fast, CeilingKey.FAST_DAILY_LOSS),
+        (working.daily_pending, CeilingKey.DAILY_LOSS),
+        (working.drawdown_pending, CeilingKey.DRAWDOWN_FLATTEN),
+    )
+    code = None
+    for value, key in rows:
+        cap = ceiling.values[key]
+        if type(cap) is not Decimal or not cap.is_finite():
+            return RiskCode.CALC_FAILURE
+        if value is not None and Fraction(value) > Fraction(cap):
+            code = RiskCode.CLASS_VIOLATION
+    return code
+
+
+def _whole(value: object) -> int | None:
+    if type(value) is not Decimal or not value.is_finite() or value != value.to_integral_value():
+        return None
+    return int(value)
+
+
+def _finite(value: object) -> Decimal | None:
+    return value if type(value) is Decimal and value.is_finite() else None
+
+
+def _tightened(values: dict[str, object]) -> dict[str, object] | None:
+    """Lower the core numbers that his tighter ceilings bound, so the set composes as a min().
+
+    Each value can only fall, and only to a bound decide() already applies: the ladder sizes at
+    min(initial, per trade) and min(probe, ...) (R1 rule 1; risk_sizing.py:357, 406), and a
+    gross cap above leverage x margin can never be used, since the margin it needs would exceed
+    the budget (rule 8), nor a position or net cap above the gross cap (rule 7). A ceiling ABOVE
+    a core cap (open issue A: his 10% per trade over the 1% cluster cap) still breaks a rule.
+    """
+    per_trade, initial, probe, margin, gross, position, net = (
+        _finite(values[LIMIT_PREFIX + name])
+        for name in (
+            "max_risk_per_trade_fraction",
+            "initial_risk_fraction",
+            "probe_risk_fraction",
+            "max_margin_fraction",
+            "max_gross_exposure_fraction",
+            "max_position_notional_fraction",
+            "max_net_exposure_fraction",
+        )
+    )
+    leverage = values[LIMIT_PREFIX + "max_leverage"]
+    if (
+        per_trade is None
+        or initial is None
+        or probe is None
+        or margin is None
+        or gross is None
+        or position is None
+        or net is None
+        or type(leverage) is not int
+    ):
+        return None
+    try:
+        usable = _EXACT.multiply(margin, Decimal(leverage))
+    except ArithmeticError:
+        return None
+    initial = min(initial, per_trade)
+    gross = min(gross, usable)
+    values.update(
+        {
+            LIMIT_PREFIX + "initial_risk_fraction": initial,
+            LIMIT_PREFIX + "probe_risk_fraction": min(probe, initial),
+            LIMIT_PREFIX + "max_gross_exposure_fraction": gross,
+            LIMIT_PREFIX + "max_position_notional_fraction": min(position, gross),
+            LIMIT_PREFIX + "max_net_exposure_fraction": min(net, gross),
+        }
+    )
+    return values
+
+
+def _live_values(offline: RiskLimitSet, ceiling: CeilingView) -> dict[str, object] | None:
+    """The offline set's values with every M1 value replaced by the view's (P4:1686-1688).
+
+    A7 gives one leverage ceiling for every family, so each family's leverage cap is his
+    LEVERAGE too, never the core's per-family number. risk.limits.max_notional_share_of_depth
+    (an AMENDMENT 1 liquidity key) has no CeilingView field: it stays the offline copy's until
+    the view carries it (a spec gap reported for the lead's decision).
+    """
+    values = offline.to_values()
+    for key, name in _DECIMAL_CEILINGS:
+        values[LIMIT_PREFIX + name] = ceiling.values[key]
+    for key, name in _WHOLE_CEILINGS:
+        whole = _whole(ceiling.values[key])
+        if whole is None:
+            return None
+        values[LIMIT_PREFIX + name] = whole
+    for family in LIMIT_FAMILIES:
+        values[family_key(family, "max_leverage")] = values[LIMIT_PREFIX + "max_leverage"]
+    mode = ceiling.values[CeilingKey.MARGIN_MODE]
+    if type(mode) is not MarginMode:
+        return None
+    liquidity = ceiling.liquidity
+    values.update(
+        {
+            LIMIT_PREFIX + "allowed_margin_types": (MarginType(mode.value),),
+            LIMIT_PREFIX + "allowed_families": tuple(ceiling.allowed_families),
+            LIMIT_PREFIX + "min_quote_volume_24h": liquidity.min_quote_volume_24h,
+            LIMIT_PREFIX
+            + "max_notional_share_of_volume_24h": liquidity.max_notional_share_of_volume_24h,
+            LIMIT_PREFIX + "new_listing_cooldown_hours": liquidity.new_listing_cooldown_hours,
+        }
+    )
+    # A family he does not allow is refused before its spread is read (FAMILY_NOT_ALLOWED);
+    # its offline number only fills the schema. An allowed family needs his spread ceiling.
+    for family in ceiling.allowed_families:
+        spread = liquidity.max_spread_bps.get(family)
+        if spread is None:
+            return None
+        values[family_key(family, "max_spread_bps")] = spread
+    return _tightened(values)
+
+
+def assemble_limits(
+    book: RiskBook,
+    offline: RiskLimitSet,
+    selection: GuardSelection,
+    state: RiskState | None,
+) -> RiskLimitSet | RiskCode:
+    """The limit set of ``book`` (P4 AMENDMENT 8 R11, M1; AMENDMENT 6).
+
+    His ceilings and his other class-H numbers come from the selected view on LIVE and from
+    the core offline copy on every other book (P4:1689); the core working limits come from
+    ``state`` and the guard steps from the selected facts, and L0 applies
+    min(working, guard step, ceiling). A working value above his ceiling is refused at load
+    (SYS.CLASS_VIOLATION). Without a view the answer is the book's guard code
+    (NTC.GUARD_UNAVAILABLE on LIVE, CALC_FAILURE otherwise, as in L0). On LIVE a tighter
+    ceiling lowers the core numbers it bounds; a composition that still breaks the R1
+    ordering rules (a ceiling above a core cap) is CALC_FAILURE. Never call it for a reduction.
+    """
+    if type(book) is not RiskBook or type(offline) is not RiskLimitSet:
+        raise TypeError("assemble_limits needs a RiskBook and an exact offline RiskLimitSet")
+    if type(selection) is not GuardSelection or selection.book is not book:
+        raise ValueError("the guard selection belongs to another book")
+    if state is not None and (type(state) is not RiskState or state.book is not book):
+        raise ValueError("the risk state belongs to another book")
+    ceiling = selection.ceiling
+    if ceiling is None:
+        return RiskCode.GUARD_UNAVAILABLE if book is RiskBook.LIVE else RiskCode.CALC_FAILURE
+    code = None if state is None else _working_code(state, ceiling)
+    if code is not None:
+        return code
+    if book is not RiskBook.LIVE:
+        return offline
+    values = _live_values(offline, ceiling)
+    if values is None:
+        return RiskCode.CALC_FAILURE
+    try:
+        return RiskLimitSet.from_values(values, status=offline.status)
+    except ValueError:
+        return RiskCode.CALC_FAILURE

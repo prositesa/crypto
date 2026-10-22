@@ -19,7 +19,7 @@ Sources (P4 = .cache/p4-design/PLAN.md; HF = docs/HANDOFF.md; RA = docs/spec/rea
 | RiskEngine.dry_run | EXISTS (read-only preview) | src/trader/risk/engine.py:165-167, 173-267; gate R11-DRY-RUN/run-0002 GREEN (HF:1818-1819) |
 | RiskEngine.feasibility (RK-64) | EXISTS | engine.py:169-171; gate R11-STAGEA-MINIMUM/run-0001 GREEN (HF:1505-1513) |
 | RiskEngine.evaluate (RK-12 lock, audit first, INV-20, reserve) | MISSING | engine.py:3 "not a complete RiskGate", :159 "evaluate/recheck are not delivered" |
-| RiskEngine.recheck (RK-13) | MISSING | same; memory_store.py:4 "does not implement recheck replacement" |
+| RiskEngine.recheck (RK-13) | MISSING | same; memory_store.py:4-5 "does not implement recheck replacement" |
 | Per-book asyncio.Lock | EXISTS, unused by the engine | memory_store.py:1194 (_admissions), 1253-1257 (admission) |
 | Atomic audit-first commit unit | EXISTS (records + states + reserve + context + cash hold, one CAS swap) | memory_store.py:170-245 (types), 1316-1376 (commit) |
 | L0 ReservationLedger (H-1) | EXISTS, pure | src/trader_domain/risk_reservations.py:565 reserve, 673 mark_dispatched, 683 mark_unknown, 690 apply_fill, 697 confirm_terminal, 704 expire, 752 reservation_views |
@@ -39,7 +39,7 @@ Sources (P4 = .cache/p4-design/PLAN.md; HF = docs/HANDOFF.md; RA = docs/spec/rea
 
 Codes the work needs already exist: SYS.AUDIT_WRITE_FAILED, SYS.CLASS_VIOLATION,
 RISK.STATE_NOT_RESTORED, RISK.DUPLICATE_INTENT, RISK.STALE_INTENT, RISK.NO_BRAIN_AUTHORITY,
-NTC.LIVE_NOT_AUTHORIZED (src/trader_domain/risk_codes.py:81-143). No new code is needed.
+NTC.LIVE_NOT_AUTHORIZED (src/trader_domain/risk_codes.py:81-143). No new reason code is needed.
 
 ## 2. Scope ruling: what is R11 and what is not
 
@@ -50,7 +50,7 @@ line gives them to R11. They move to their owners (section 5) and are NOT part o
 | Item Codex listed as open | Owner by the plans | Why not R11 |
 |---|---|---|
 | "effective18P" / the 69-row temporal compiler (38T+4A+18P+9K, HF:3442-3443) | none; candidate for P4-H1/H3 if wanted | No P4 line asks for it. R11 needs inputs "with their ages" (P4:1124, 262); L0 already checks ages (risk_book.py:417-420, risk_evaluate.py:1010) |
-| native current FeeSource | P5 H5-09 (commissionRate, P4:1474-1476) | PAPER/SIM use the configured paper fees (P4:1334, paper_config.py:1694) |
+| native current FeeSource | P5 H5-09 (signed reads incl. commissionRate, P4:1480-1482) | PAPER/SIM use the configured paper fees (P4:1334, paper_config.py:1694) |
 | non-flat account evolution (fills, fees, funding, settlement) | P5 paper/sim adapters, P13 paper ledger | P4:1141 asks only for starting equity plus an optional static book |
 | durable store, owned orders, protection | P5 (H5-03 rebuild, H5-07, H5-08) | P4:1143 "the durable store is Phase 5" |
 | Linux vault, entry migration | L6/L7 (SI3) | not Phase 4 |
@@ -58,7 +58,7 @@ line gives them to R11. They move to their owners (section 5) and are NOT part o
 | ENTRY/admission authority for real orders | P5 (D-15, H5-10) | R11 returns ApprovedOrderIntent only (P4:1128) |
 
 DECISION D1 (recommended default: accept). Close R11 at the plan text. The user's standing rule
-"take the recommended defaults" is recorded at P4:1810; he may object.
+"take the recommended defaults" is recorded at P4:1811; he may object.
 
 ## 3. Rules for every sub-task (in addition to AGENTS.md and CHUNK-B-BRIEF.md)
 
@@ -70,8 +70,8 @@ DECISION D1 (recommended default: accept). Close R11 at the plan text. The user'
   summary.json verdict GREEN; per leg exactly the known 5 failures, 3 collection errors and 115
   skips, and the 6 known mypy diagnostics in 4 entries (example: HF:1872); scripts/linux_ledger.json
   unchanged. A run with no summary.json has NO verdict. A RED run is kept, never relabelled.
-- A whole gate took about 50 minutes per leg-run on the last canonical gate (3,017 s,
-  R11-RECORDED-COHORT; program report). Iterate with `linux_gate.py pytest --leg B -- tests/unit/risk -q`
+- Last accepted whole gate: pytest-A 3,017 s, pytest-B 3,024 s (R11-RECORDED-COHORT-CANONICAL
+  run-0001 summary.json:39, 50). Iterate with `linux_gate.py pytest --leg B -- tests/unit/risk -q`
   and `linux_gate.py tool`, then ONE whole gate.
 - Mutations: `.cache/p4-impl/mutate.py` with `.cache/p4-impl/R11/mutations.json`
   (format in mutate.py:5-8). Each listed mutation must be killed; a survivor means stronger tests.
@@ -92,8 +92,8 @@ DECISION D1 (recommended default: accept). Close R11 at the plan text. The user'
 ## 4. Sub-tasks (in order)
 
 ### R11-C1 Settle the canonical gate that is already running
-- Goal: a verdict for main fa045d3c (scanner change scope.py 55a36c95 / test_scope_rule.py
-  18419c95) before any R11 code.
+- Goal: a verdict for main fa045d3c (scanner change; file SHA256 prefixes scope.py 55a36c95,
+  test_scope_rule.py 18419c95, HF:146-151) before any R11 code.
 - Files: none changed, except an HF "Now" entry and the board row.
 - Public names: none.
 - Behaviour: wait for .cache/linux-gate/R11-SCOPE-NATIVE-EMPTY-CANONICAL/run-0002/summary.json.
@@ -206,9 +206,9 @@ DECISION D1 (recommended default: accept). Close R11 at the plan text. The user'
 - Tests: LIVE with missing, stale, sha-mismatched, unrestored or stale-flagged facts gives no open
   guard (H3, P4:1791); PAPER/SIM never call the live sources except for the canary; LIVE limit set
   equals the CeilingView values for the M1 keys whatever the offline copy holds; working above
-  ceiling gives CLASS_VIOLATION at the exact boundary (equal passes, one step above fails); an
-  AI-origin PAPER entry with no registered authority is REJECTED NO_BRAIN_AUTHORITY; a reduction
-  is APPROVED with every guard source raising GuardUnavailable.
+  ceiling gives CLASS_VIOLATION at the exact boundary (equal passes, one step above fails); via
+  dry_run with the test PreviewSource fake (test_engine_app.py:61-95) an AI-origin PAPER entry with
+  no registered authority is REJECTED NO_BRAIN_AUTHORITY; a reduction never calls select_guard.
 - Acceptance: gate P4-R11-C4 green and ledger-exact.
 - Must NOT: build sbox_client or FakeGuard's frozen file (SI6/SI9); import trader_safebox; read a
   ceiling value from core config on LIVE; add a property file (use boundary tests).
@@ -236,7 +236,7 @@ DECISION D1 (recommended default: accept). Close R11 at the plan text. The user'
   - reservations = reservation_views of the stored ledger (the engine checks equality, engine.py:221-226).
   - Stage A through the existing producer (BinanceMarketSource.collect_stage_a,
     src/trader/admin/ctl/market_source.py:364, injected as a callable), kept as NativeStageA.
-  - Guard and limits through C4. reference_equity (F-R7-3, HF:5337-5338): the virtual starting
+  - Guard and limits through C4. reference_equity (F-R7-3, HF:5336-5337): the virtual starting
     equity for ephemeral books; the stored RiskState reference otherwise.
   - live_authorization from an injected optional source; None makes LIVE refuse NTC.LIVE_NOT_AUTHORIZED
     (D-15; producer is P5 H5-10).
@@ -383,10 +383,10 @@ DECISION D1 (recommended default: accept). Close R11 at the plan text. The user'
 
 | To | What |
 |---|---|
-| MV14 (next after R11, P4:1603) | AGGREGATE layer, one-bet rule, scoped trips, binding_scope, NavLedger flows. Note: MV14's escalation/contagion text (MV:1371-1379) is cancelled by A7 (P4:1621) |
+| MV14 (next after R11, P4:1603) | AGGREGATE layer, one-bet rule, scoped trips, binding_scope, NavLedger flows. Note: MV14's escalation and contagion keys (MV:1378-1379) are cancelled by A7 (P4:1621) |
 | R12 | ctl risk commands and files (P4:1163-1168); limits from the mirror with an OFFLINE fixture (P4:1779-1783) |
 | R13, R14 | leverage ceiling from the mirror (P4:1784); GUARD-FENCE P9 in property file 2 (P4:1786) |
-| P4-H1..H4, V | concurrency/replay attacks (P4:1394, 1400-1401); H4 re-applies the six R11 mutations (P4:1433); V checks P4:1442-1446, 1793 |
+| P4-H1..H4, V | concurrency/replay attacks (P4:1394, 1400-1401); H4 re-applies every mutation list (P4:1433); V checks P4:1442-1446, 1793 |
 | chunk-B residual before H1 (DECISION D5) | H-5 authority half: AuthorityKind LAB_ASSUMED_ARMED and authority_admissible (P4:1573; P12:580); only the liquidity half exists (risk_inputs.py:1517) |
 | P5 | dispatch caller of the lifecycle (E8), lifecycle audit rows and durable RiskStore/AuditSink (H5-08), restart rebuild (H5-03), reconciled AccountReader (H5-04), LiveAuthorization (H5-10), native fees (H5-09), durable EmergencyJournal (SECURITY 9.2), per-slice recheck after partial dispatch, dispatched-reservation guard coverage |
 | SI6 / SI9 | frozen FakeGuard (SI:1944); production sbox_client (P4:1652) |
@@ -396,7 +396,7 @@ DECISION D1 (recommended default: accept). Close R11 at the plan text. The user'
 | P17 / SI7 | mandatory e-mail delivery and the off-router heartbeat (RA:512-526) |
 | Learning (LE) | class W working-limit writer; R11 only reads RiskState.working |
 
-## 6. Decisions (each has a recommended default; under the standing rule at P4:1810 the default applies unless the user objects)
+## 6. Decisions (each has a recommended default; under the standing rule at P4:1811 the default applies unless the user objects)
 
 | Id | Question | Default |
 |---|---|---|
@@ -421,3 +421,19 @@ DECISION D1 (recommended default: accept). Close R11 at the plan text. The user'
   plan line in this R11 list needs it.
 
 ## 8. Line ranges of the sub-tasks in this file
+
+Every engineer reads section 3 (lines 63-91) and section 2 (lines 44-62) as well as their own range.
+
+| Sub-task | Lines | Gate label |
+|---|---|---|
+| R11-C1 Settle the running canonical gate | 94-107 | R11-SCOPE-NATIVE-EMPTY-CANONICAL |
+| R11-C2 Reservation lifecycle on the stored ledger | 108-135 | P4-R11-C2 |
+| R11-C3 Ephemeral virtual book and re-deriving paper guard | 136-177 | P4-R11-C3 |
+| R11-C4 Book-selected guard/ceiling sources and limit set | 178-215 | P4-R11-C4 |
+| R11-C5 Production collector | 216-252 | P4-R11-C5 |
+| R11-C6 Composition root and K8 | 253-275 | P4-R11-C6 |
+| R11-C7 RiskEngine.evaluate and INV-20 | 276-331 | P4-R11-C7 |
+| R11-C8 RiskEngine.recheck | 332-360 | P4-R11-C8 |
+| R11-C9 Portfolio, second grant, all mutations, R11 acceptance | 361-381 | P4-R11 |
+
+Hand-offs: lines 382-398. Decisions: lines 399-413. Unknowns: lines 414-422.

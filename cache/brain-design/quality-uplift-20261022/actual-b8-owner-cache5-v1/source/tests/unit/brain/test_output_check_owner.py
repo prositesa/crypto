@@ -3,24 +3,30 @@
 import hashlib
 import traceback
 from collections.abc import Callable
+from decimal import Decimal
 from typing import cast
 
 import pytest
 
 from tests.unit.brain.pack_builders import DECISION, FORECAST, no_trade_answer, text, valid_answer
-from tests.unit.brain.test_prompt_binding import CANARY, originals, plan_for
+from tests.unit.brain.test_prompt_binding import CANARY, POLICY, ROLE_CARD, originals, plan_for
 from trader.agent.brain import check
 from trader.agent.brain.check import (
     CheckedCallFacts,
     JournalTerminal,
     OutputCheck,
 )
-from trader.agent.brain.prompts import PreparedCallPlan, PromptBinding, _capture_plan
+from trader.agent.brain.prompts import (
+    PreparedCallPlan,
+    PromptBinding,
+    _capture_plan,
+    prepare_call_plan,
+)
 from trader_domain.brain_catalog import ProviderId
 from trader_domain.brain_context import PreparedGroundedContext
 from trader_domain.brain_grounding import GroundingContractError
 from trader_domain.brain_ids import request_id_of
-from trader_domain.brain_outputs import Abstain, DecisionV1, Parsed
+from trader_domain.brain_outputs import Abstain, DecisionV1, Parsed, SchemaMode
 from trader_domain.brain_wire import (
     BrainCallRequest,
     BrainCallResult,
@@ -256,7 +262,7 @@ def test_callback_cannot_replace_captured_bytes_or_selected_canonical_validator(
 
     def mutate() -> None:
         object.__setattr__(request, "account_id", "acc_01JABCDEFGHJKMNPQRSTVWXYZ1")
-        object.__setattr__(pack, "self_review", None)
+        object.__setattr__(pack.symbols[0].mark, "mark", Decimal(1))
         plan._frame = b"changed after capture"  # Explicit trusted-plan mutation fixture.
         plan._context = PreparedGroundedContext()  # Held original still used.
         monkeypatch.setattr(PreparedGroundedContext, "validate_result", lambda *_args: object())
@@ -518,10 +524,20 @@ def test_external_ports_cannot_donate_canonical_error_codes(where: str) -> None:
 @pytest.mark.parametrize(
     "kind", ["bytes_subclass", "bytearray", "over_cap", "wrong_verb", "bad_frame"]
 )
-def test_response_shape_caps_and_original_codec_are_fail_closed(kind: str) -> None:
+def test_response_shape_caps_and_original_codec_are_fail_closed(
+    kind: str,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
     data = setup()
     plan, link, _deadline, journal, _events = data
     called: list[str] = []
+    decoded: list[bytes] = []
+
+    def decode(raw: bytes, *, accept: frozenset[LinkVerb]) -> LinkFrame:
+        decoded.append(raw)
+        return decode_frame(raw, accept=accept)
+
+    monkeypatch.setattr(check, "decode_frame", decode)
 
     class ForeignBytes(bytes):
         def __len__(self) -> int:
@@ -540,6 +556,7 @@ def test_response_shape_caps_and_original_codec_are_fail_closed(kind: str) -> No
     link.returned = cast("bytes", offered)
     refused(lambda: run(OutputCheck(), data))
     assert called == []
+    assert len(decoded) == (0 if kind in {"bytes_subclass", "bytearray", "over_cap"} else 1)
     assert len(link.sent) == len(link.cancels) == len(link.finishes) == 1
     assert journal.terminals == []
 
@@ -578,3 +595,41 @@ def test_wrong_plan_is_refused_without_any_port_method_call() -> None:
         "INPUT",
     )
     assert events == []
+
+
+@pytest.mark.parametrize(
+    ("provider", "role_seconds", "expected_seconds"),
+    [
+        (ProviderId.CLAUDE_CLI, 150, 150),
+        (ProviderId.OLLAMA, 600, 600),
+    ],
+)
+def test_supplied_cloud_and_local_c9_budgets_are_used_without_a_new_default(
+    provider: ProviderId,
+    role_seconds: int,
+    expected_seconds: int,
+) -> None:
+    request, pack = originals()
+    plan = prepare_call_plan(
+        provider,
+        request,
+        pack,
+        mode=SchemaMode.NATIVE,
+        symbol=None,
+        policy=POLICY,
+        role_card=ROLE_CARD,
+    )
+    result = result_for(request, text(valid_answer(pack, FORECAST))).model_copy(
+        update={"provider_id": provider}
+    )
+    events: list[str] = []
+    link = Link(events, encode_frame(LinkFrame(LinkVerb.CALL_RESULT, result)))
+    facts = OutputCheck().exchange_once(
+        plan,
+        link,
+        Deadline(1000 * NS),
+        Journal(events),
+        timing_ns=(role_seconds * NS, 300 * NS, 2 * NS),
+    )
+    assert type(facts.checked_output) is Parsed
+    assert link.sent[0][1] == expected_seconds * NS

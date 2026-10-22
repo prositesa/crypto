@@ -1,0 +1,37 @@
+[
+  {
+    "cell": null,
+    "code": "PT006",
+    "end_location": {
+      "column": 45,
+      "row": 601
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\brain-design\\quality-uplift-20261022\\actual-b8-owner-cache5-v1\\source\\tests\\unit\\brain\\test_output_check_owner.py",
+    "fix": {
+      "applicability": "unsafe",
+      "edits": [
+        {
+          "content": "(\"provider\", \"role_seconds\", \"expected_seconds\")",
+          "end_location": {
+            "column": 45,
+            "row": 601
+          },
+          "location": {
+            "column": 5,
+            "row": 601
+          }
+        }
+      ],
+      "message": "Use a `tuple` for the first argument"
+    },
+    "location": {
+      "column": 5,
+      "row": 601
+    },
+    "message": "Wrong type passed to first argument of `pytest.mark.parametrize`; expected `tuple`",
+    "name": "pytest-parametrize-names-wrong-type",
+    "noqa_row": 601,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/pytest-parametrize-names-wrong-type"
+  }
+]

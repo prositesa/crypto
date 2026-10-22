@@ -1,10 +1,17 @@
 """SCOPE rules flag Step 1b scope-law breaches in src and accept the code Step 1b may contain."""
 
+import ast
+from collections.abc import Callable, Iterator
 from pathlib import Path
+from types import FunctionType
+from typing import TYPE_CHECKING, cast
 
 import pytest
 
+from tests.architecture.rules import scope as scope_rule
 from tests.architecture.rules.scope import (
+    _STREAM_IDENTIFIER,
+    _STREAM_WRITE_VERBS,
     BULK_VERBS,
     BULK_WORDS,
     NETWORK_CALL_NAMES,
@@ -24,6 +31,12 @@ from tests.architecture.rules.scope import (
     TRADE_NOUNS,
     TRADE_VERBS,
     Grant,
+    _docstring_ids,
+    _folded,
+    _http_call_findings,
+    _identifiers,
+    _joined,
+    _stream_literal_hit,
     apply_grants,
     names_phase,
     names_phase_one,
@@ -33,6 +46,9 @@ from tests.architecture.rules.scope import (
     unused_grants,
 )
 from tests.architecture.rules.sources import Violation, rules_of, scan_text
+
+if TYPE_CHECKING:
+    import re
 
 # SCOPE-STREAM (Phase 3): one case for every alternative of the string pattern, for every exact
 # HTTP write verb and for every kind of identifier. Each case must be flagged by SCOPE-STREAM and
@@ -1009,3 +1025,307 @@ def test_names_phase_reads_the_number_not_a_prefix_of_it(
     filled_in: str, phase: int, named: bool
 ) -> None:
     assert names_phase(_docstring(filled_in), phase) is named
+
+
+# --- Exact native-empty-list bypass: preserve the original generator consumer ------------
+
+
+def _stream_findings_before_native_empty_bypass(tree: ast.Module, label: str) -> list[Violation]:
+    """SCOPE-STREAM: no string token and no identifier names the private side of the exchange."""
+    skip = _docstring_ids(tree)
+    folded_children = {
+        id(child)
+        for node in ast.walk(tree)
+        if isinstance(node, ast.BinOp) and _folded(node) is not None
+        for child in (node.left, node.right)
+    }
+    findings: list[Violation] = []
+    for node in ast.walk(tree):
+        line = getattr(node, "lineno", 0)
+        value = None
+        if isinstance(node, ast.Constant) and id(node) not in skip:
+            value = _folded(node)
+        elif isinstance(node, ast.BinOp) and id(node) not in folded_children:
+            value = _folded(node)  # 'PO' + 'ST': the pieces are harmless, the whole is not
+        if value is not None and _stream_literal_hit(value):
+            findings.append(Violation(label, line, "SCOPE-STREAM", f"literal {value[:60]!r}"))
+        if isinstance(node, ast.JoinedStr):
+            glued = _joined(node, "")
+            if _stream_literal_hit(glued):
+                findings.append(Violation(label, line, "SCOPE-STREAM", f"literal {glued[:60]!r}"))
+        if isinstance(node, ast.Call):
+            findings.extend(_http_call_findings(node, label))
+        findings.extend(
+            Violation(label, line, "SCOPE-STREAM", f"identifier {name}")
+            for name in _identifiers(node)
+            if _STREAM_IDENTIFIER.search(name) or name in _STREAM_WRITE_VERBS
+        )
+    return findings
+
+
+def _before_native_empty_bypass() -> Callable[[ast.Module, str], list[Violation]]:
+    # The literal body above is AST-exact to the preserved original function. Give it the
+    # same live globals as the candidate, so alias/getter donations affect both equally.
+    return cast(
+        "Callable[[ast.Module, str], list[Violation]]",
+        FunctionType(_stream_findings_before_native_empty_bypass.__code__, vars(scope_rule)),
+    )
+
+
+def _native_empty_bypass_identifiers(
+    kind: str, events: list[object]
+) -> Callable[[ast.AST], object]:
+    values = (
+        []
+        if kind in {"empty", "empty-subclass", "foreign-empty"}
+        else ["listen_key", "plain", "POST"]
+    )
+
+    class Names(list[str]):
+        def __bool__(self) -> bool:
+            raise AssertionError("a list subclass must use its original iterator")
+
+        def __iter__(self) -> Iterator[str]:
+            events.append("iter")
+            for value in values:
+                events.append(("yield", value))
+                yield value
+
+    class Foreign:
+        def __getattribute__(self, name: str) -> object:
+            if name == "__class__":
+                raise AssertionError("the consumer must not query a foreign __class__")
+            return cast("object", object.__getattribute__(self, name))
+
+        def __bool__(self) -> bool:
+            raise AssertionError("a foreign iterable must not be tested for truth")
+
+        def __iter__(self) -> Iterator[str]:
+            events.append("iter")
+            for value in values:
+                events.append(("yield", value))
+                yield value
+
+    def identifiers(node: ast.AST) -> object:
+        events.append(("identifiers", node.lineno if hasattr(node, "lineno") else 0))
+        if kind.endswith("subclass"):
+            return Names()
+        if kind.startswith("foreign"):
+            return Foreign()
+        return values.copy()
+
+    return identifiers
+
+
+@pytest.mark.parametrize(
+    "kind",
+    ["empty", "nonempty", "empty-subclass", "yielding-subclass", "foreign-empty", "foreign"],
+)
+def test_native_empty_bypass_preserves_iterator_protocol_and_order(
+    monkeypatch: pytest.MonkeyPatch,
+    kind: str,
+) -> None:
+    def run(
+        scanner: Callable[[ast.Module, str], list[Violation]],
+    ) -> tuple[list[Violation], list[object]]:
+        events: list[object] = []
+        identifiers = _native_empty_bypass_identifiers(kind, events)
+
+        tree = ast.parse("x = 1\n")
+        with monkeypatch.context() as patch:
+            patch.setattr(scope_rule, "_identifiers", identifiers)
+            found = scanner(tree, "same.py")
+        return found, events
+
+    old, old_events = run(_before_native_empty_bypass())
+    current, current_events = run(scope_rule._stream_findings)
+    assert current == old
+    assert current_events == old_events
+    assert len(
+        [
+            event
+            for event in current_events
+            if isinstance(event, tuple) and event[0] == "identifiers"
+        ]
+    ) == len(list(ast.walk(ast.parse("x = 1\n"))))
+    expected = (
+        []
+        if kind in {"empty", "empty-subclass", "foreign-empty"}
+        else ["identifier listen_key", "identifier POST"]
+    )
+    assert [finding.detail for finding in current] == expected * len(
+        list(ast.walk(ast.parse("x = 1\n")))
+    )
+    if "subclass" in kind or kind.startswith("foreign"):
+        assert current_events.count("iter") == len(list(ast.walk(ast.parse("x = 1\n"))))
+
+
+def test_native_empty_bypass_keeps_custom_class_and_live_ast_alias_behavior(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    original_attribute, original_function = ast.Attribute, ast.FunctionDef
+
+    def run(
+        scanner: Callable[[ast.Module, str], list[Violation]],
+    ) -> tuple[list[Violation], list[object]]:
+        events: list[object] = []
+
+        class AliasedName(ast.Name):
+            attr: str
+            name: str
+            body: list[ast.stmt]
+            reported: type[ast.AST]
+
+            def __getattribute__(self, name: str) -> object:
+                if name == "__class__":
+                    events.append("reported-class")
+                    return cast("object", object.__getattribute__(self, "reported"))
+                return cast("object", object.__getattribute__(self, name))
+
+        first = AliasedName(id="plain_a", ctx=ast.Load())
+        first.reported = original_attribute
+        first.attr = "listen_key"
+        first.name = "plain_name_a"
+        first.body = []
+        first.lineno = 1
+        second = AliasedName(id="plain_b", ctx=ast.Load())
+        second.reported = original_function
+        second.attr = "listen_key"
+        second.name = "user_data_stream"
+        second.body = []
+        second.lineno = 2
+        tree = ast.Module(body=[ast.Expr(value=first), ast.Expr(value=second)], type_ignores=[])
+        with monkeypatch.context() as patch:
+            patch.setattr(ast, "Name", AliasedName)
+            found = scanner(tree, "aliases.py")
+        return found, events
+
+    old, old_events = run(_before_native_empty_bypass())
+    current, current_events = run(scope_rule._stream_findings)
+    assert current == old
+    assert current_events == old_events
+    assert current_events.count("reported-class") > 0
+    assert [(finding.line, finding.detail) for finding in current] == [
+        (1, "identifier listen_key"),
+        (2, "identifier user_data_stream"),
+    ]
+
+
+def test_native_empty_bypass_retains_getter_donation_before_predicate(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    def run(
+        scanner: Callable[[ast.Module, str], list[Violation]],
+    ) -> tuple[list[Violation], list[object]]:
+        events: list[object] = []
+
+        class Search:
+            def search(self, value: str) -> bool:
+                events.append(("search", value))
+                return value == "listen_key"
+
+        class GetterName(ast.Name):
+            def __getattribute__(self, name: str) -> object:
+                if name == "id":
+                    events.append("id-getter")
+                    scope_rule._STREAM_IDENTIFIER = cast("re.Pattern[str]", Search())
+                return cast("object", object.__getattribute__(self, name))
+
+        name = GetterName(id="listen_key", ctx=ast.Load(), lineno=4)
+        tree = ast.Module(body=[ast.Expr(value=name)], type_ignores=[])
+        with monkeypatch.context() as patch:
+            patch.setattr(scope_rule, "_STREAM_IDENTIFIER", scope_rule._STREAM_IDENTIFIER)
+            found = scanner(tree, "getter.py")
+        return found, events
+
+    old, old_events = run(_before_native_empty_bypass())
+    current, current_events = run(scope_rule._stream_findings)
+    assert current == old
+    assert current_events == old_events == ["id-getter", ("search", "listen_key")]
+    assert [(finding.line, finding.detail) for finding in current] == [(4, "identifier listen_key")]
+
+
+@pytest.mark.parametrize("stage", ["search", "truth", "membership"])
+def test_native_empty_bypass_retains_generator_stopiteration_translation(
+    monkeypatch: pytest.MonkeyPatch,
+    stage: str,
+) -> None:
+    def run(
+        scanner: Callable[[ast.Module, str], list[Violation]],
+    ) -> tuple[str, tuple[object, ...], list[object]]:
+        events: list[object] = []
+
+        class Truth:
+            def __bool__(self) -> bool:
+                events.append("truth")
+                raise StopIteration("same-stop")
+
+        class Search:
+            def search(self, value: str) -> object:
+                events.append(("search", value))
+                if stage == "search":
+                    raise StopIteration("same-stop")
+                return Truth() if stage == "truth" else False
+
+        class Members:
+            def __contains__(self, value: str) -> bool:
+                events.append(("membership", value))
+                raise StopIteration("same-stop")
+
+        with monkeypatch.context() as patch:
+            patch.setattr(scope_rule, "_identifiers", lambda _node: ["listen_key"])
+            patch.setattr(scope_rule, "_STREAM_IDENTIFIER", Search())
+            patch.setattr(scope_rule, "_STREAM_WRITE_VERBS", Members())
+            with pytest.raises(RuntimeError, match=r"^generator raised StopIteration$") as caught:
+                scanner(ast.parse(""), "stop.py")
+        assert isinstance(caught.value.__cause__, StopIteration)
+        assert caught.value.__cause__.args == ("same-stop",)
+        return str(caught.value), caught.value.__cause__.args, events
+
+    assert run(scope_rule._stream_findings) == run(_before_native_empty_bypass())
+
+
+def test_native_empty_bypass_does_not_wrap_helper_stopiteration(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    def identifiers(_node: ast.AST) -> list[str]:
+        raise StopIteration("before-generator")
+
+    with monkeypatch.context() as patch:
+        patch.setattr(scope_rule, "_identifiers", identifiers)
+        for scanner in (_before_native_empty_bypass(), scope_rule._stream_findings):
+            with pytest.raises(StopIteration, match=r"^before-generator$") as caught:
+                scanner(ast.parse(""), "helper-stop.py")
+            assert caught.value.__cause__ is None
+
+
+def test_native_empty_bypass_does_not_extend_fresh_name_lifetimes(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    def run(scanner: Callable[[ast.Module, str], list[Violation]]) -> list[object]:
+        events: list[object] = []
+
+        class Name(str):
+            __slots__ = ("marker",)
+            marker: int
+
+            def __del__(self) -> None:
+                events.append(("delete", self.marker))
+
+        def identifiers(_node: ast.AST) -> list[str]:
+            events.append("identifiers")
+            names: list[str] = []
+            for index, text in enumerate(("plain_a", "plain_b", "listen_key")):
+                value = Name(text)
+                value.marker = index
+                names.append(value)
+            return names
+
+        with monkeypatch.context() as patch:
+            patch.setattr(scope_rule, "_identifiers", identifiers)
+            found = scanner(ast.parse(""), "lifetime.py")
+        assert [finding.detail for finding in found] == ["identifier listen_key"]
+        assert sorted(event[1] for event in events if isinstance(event, tuple)) == [0, 1, 2]
+        return events
+
+    assert run(scope_rule._stream_findings) == run(_before_native_empty_bypass())

@@ -900,6 +900,8 @@ def _stream_findings(tree: ast.Module, label: str) -> list[Violation]:
         for child in (node.left, node.right)
     }
     findings: list[Violation] = []
+    native_list_type: type[object] = findings.__class__
+    native_type = native_list_type.__class__
     for node in ast.walk(tree):
         line = getattr(node, "lineno", 0)
         value = None
@@ -915,11 +917,21 @@ def _stream_findings(tree: ast.Module, label: str) -> list[Violation]:
                 findings.append(Violation(label, line, "SCOPE-STREAM", f"literal {glued[:60]!r}"))
         if isinstance(node, ast.Call):
             findings.extend(_http_call_findings(node, label))
-        findings.extend(
-            Violation(label, line, "SCOPE-STREAM", f"identifier {name}")
-            for name in _identifiers(node)
-            if _STREAM_IDENTIFIER.search(name) or name in _STREAM_WRITE_VERBS
-        )
+        names = _identifiers(node)
+        try:
+            if native_type(names) is native_list_type and not names:
+                continue
+            identifier_findings = (
+                Violation(label, line, "SCOPE-STREAM", f"identifier {name}")
+                for name in names
+                if _STREAM_IDENTIFIER.search(name) or name in _STREAM_WRITE_VERBS
+            )
+        finally:
+            del names
+        try:
+            findings.extend(identifier_findings)
+        finally:
+            del identifier_findings
     return findings
 
 

@@ -6,7 +6,7 @@ source custody, a complete RiskGate or executable admission.
 
 import asyncio
 from collections.abc import Callable
-from dataclasses import dataclass, replace
+from dataclasses import dataclass, field, replace
 from decimal import Decimal
 from fractions import Fraction
 from typing import Any, cast
@@ -15,6 +15,7 @@ import pytest
 
 from tests.unit.risk import test_stage_a as stage_a_fixtures
 from tests.unit.risk.engine_support import entry_case, management_case
+from tests.unit.risk.fakes import StaticAuthorities, StaticLeverage, StaticVirtualGuard
 from tests.unit.risk.family_support import FamilyCase, family_case, family_spec
 from tests.unit.risk.input_support import (
     NOW_UTC_NS,
@@ -24,22 +25,32 @@ from tests.unit.risk.input_support import (
     make_reservation,
     make_working_entry,
 )
-from tests.unit.risk.support import CLIENT_ORDER_ID
+from tests.unit.risk.support import CLIENT_ORDER_ID, make_intent
 from tests.unit.risk.test_engine_rules import protective
 from tests.unit.risk.test_memory_store import _native_ledger
 from tests.unit.risk.test_owned_clock_source import ControlledClock, ControlledSource, _config
 from trader.risk import engine as app
-from trader.risk.engine import PreviewPacket, RiskEngine
-from trader.risk.inputs import NativeStageA
+from trader.risk import inputs as guard_inputs
+from trader.risk.engine import PreviewPacket, PreviewSource, RiskEngine
+from trader.risk.inputs import GuardSelection, NativeStageA, registered_authorities_of
 from trader.risk.memory_store import AdmissionStamp, BookSnapshot, MemoryRiskRepository
 from trader.risk.stage_a import DecisionBars
 from trader_domain.candles import Timeframe
 from trader_domain.contract_family import ContractFamily
+from trader_domain.guard_wire import (
+    AuthorityKind,
+    AuthoritySide,
+    GlobalSteps,
+    RegisteredAuthority,
+    VenueSteps,
+)
 from trader_domain.risk_book import RiskScope
+from trader_domain.risk_ceilings import PaperAccount, PaperPool, PaperSteps, PaperVenueAccount
 from trader_domain.risk_codes import RiskCode
-from trader_domain.risk_evaluate import DerivedInputs, derive_inputs, evaluate
+from trader_domain.risk_evaluate import DerivedInputs, classify_effect, derive_inputs, evaluate
 from trader_domain.risk_inputs import RiskInputs
 from trader_domain.risk_intent import IntentEffect, RiskBook, TradeIntent
+from trader_domain.risk_limits import RiskLimitSet
 from trader_domain.risk_ports import GateAnswer
 from trader_domain.risk_records import content_hash
 from trader_domain.risk_reservations import (
@@ -95,6 +106,57 @@ class Source:
         return packet if self.change is None else self.change(packet)
 
 
+@dataclass
+class SelectingSource:
+    """The declared provider under the R11-C4 rule: classify the request first, and only for
+    a risk-increasing intent select the book's guard and compose its limit set."""
+
+    case: FamilyCase
+    virtual: StaticVirtualGuard
+    leverage: StaticLeverage
+    selections: list[GuardSelection] = field(default_factory=list)
+
+    async def collect(self, intent: TradeIntent, expected: AdmissionStamp) -> PreviewPacket:
+        inputs, base = self.case[1], self.case[5]
+        limits: RiskLimitSet | None = None
+        policy = None
+        if classify_effect(intent, inputs) is IntentEffect.RISK_INCREASING:
+            now, age = inputs.now_utc_ns, base.max_guard_age_ns
+            selection = guard_inputs.select_guard(
+                intent.book,
+                live_ceilings=None,
+                live_facts=None,
+                virtual_guard=self.virtual,
+                now_utc_ns=now,
+                max_age_ns=age,
+                virtual_leverage=self.leverage,
+            )
+            self.selections.append(selection)
+            composed = guard_inputs.assemble_limits(
+                intent.book, self.case[2], selection, self.case[3]
+            )
+            assert type(composed) is RiskLimitSet, composed
+            limits = composed
+            policy = replace(
+                base,
+                ceiling=selection.ceiling,
+                guard=selection.guard,
+                guard_origin=selection.origin,
+                guard_leverage=selection.leverage_bound(
+                    intent.instrument_key, now_utc_ns=now, max_age_ns=age
+                ),
+            )
+        return PreviewPacket(
+            intent=intent,
+            expected=expected,
+            inputs=inputs,
+            limits=limits,
+            policy=policy,
+            derived=self.case[4],
+            stage_a=None,
+        )
+
+
 @dataclass(frozen=True, slots=True)
 class Witness:
     root: object
@@ -142,7 +204,9 @@ def _unchanged(
     assert time_source.calls == before.time_source_calls == 0
 
 
-def _preview(repository: MemoryRiskRepository, source: Source, intent: TradeIntent) -> GateAnswer:
+def _preview(
+    repository: MemoryRiskRepository, source: PreviewSource, intent: TradeIntent
+) -> GateAnswer:
     answer = asyncio.run(RiskEngine(repository, source).dry_run(intent))
     assert answer.verdict.dry_run
     assert answer.verdict.reservation_id is None
@@ -708,3 +772,156 @@ def test_optional_stage_a_rejects_misassociated_originals_before_kernel_evaluati
     assert calls == []
     assert source.calls == 1
     _unchanged(before, repository, clock, time_source)
+
+
+# --- R11-C4: the book-selected guard reaches the preview (M2, decision D7) -------------------
+
+
+def _paper_guard(case: FamilyCase, authorities: StaticAuthorities | None) -> StaticVirtualGuard:
+    """The flat 10,000 USD PAPER book of the case as its own virtual guard."""
+    policy = case[5]
+    assert policy.ceiling is not None
+    account = PaperAccount(
+        book=RiskBook.PAPER,
+        venues=(
+            PaperVenueAccount(
+                venue=VenueId.BINANCE,
+                pools=(
+                    PaperPool(
+                        pool_id="USD_M:USDT",
+                        wallet_balance=D(10_000),
+                        margin_balance=D(10_000),
+                        usd_price=D(1),
+                    ),
+                ),
+                positions=(),
+                pending_entries=(),
+                day_start_equity_usd=D(10_000),
+                hwm_nav=D(1),
+                nav_units=D(10_000),
+                reference_capital_usd=D(10_000),
+                fast_realized_pnl_usd=D(0),
+            ),
+        ),
+        as_of_ns=NOW_UTC_NS,
+        facts_seq=1,
+        registered_authorities=registered_authorities_of(authorities),
+    )
+    steps = PaperSteps(
+        venues={
+            VenueId.BINANCE: VenueSteps(
+                risk_per_trade=D(".005"), daily_loss=D(".1"), drawdown=D(".15"), last_up_ns=None
+            )
+        },
+        fast=GlobalSteps(fast=D(".02"), last_up_ns=None),
+    )
+    return StaticVirtualGuard(account=account, view=policy.ceiling, steps=steps)
+
+
+def _leverage(case: FamilyCase) -> StaticLeverage:
+    bound = case[5].guard_leverage
+    assert bound is not None
+    return StaticLeverage({bound.key: bound})
+
+
+@pytest.mark.parametrize("registered", [False, True], ids=["none-injected", "injected"])
+def test_ai_origin_paper_entry_needs_an_authority_registered_in_its_own_virtual_guard(
+    *, registered: bool
+) -> None:
+    """D7: no AuthoritySource is injected until the brain journal exists, so an AI-origin PAPER
+    entry is REJECTED NO_BRAIN_AUTHORITY; the same request passes once one is registered."""
+    case = family_case(family_spec("BTC", ContractFamily.CRYPTO_PERPETUAL), price=D(100))
+    inputs, policy = case[1], case[5]
+    expiry = inputs.now_utc_ns + policy.authority_margin_ns + 1_000_000_000
+    intent = make_intent(
+        entry_price="100",
+        invalidation_price=None,
+        sizing={"basis": "NOTIONAL_FRACTION", "value": "0.01"},
+        authority_valid_until_utc_ns=expiry,
+        protection={
+            "stop": {"trigger_price": "99", "working_type": "MARK_PRICE"},
+            "take_profits": [],
+            "trailing": None,
+        },
+    )
+    assert intent.authority_ref is not None
+    authority = RegisteredAuthority(
+        kind=AuthorityKind.PLAN,
+        symbols=(intent.symbol,),
+        families=(),
+        excluded_symbols=(),
+        exclude_venues=(),
+        sides=(AuthoritySide.LONG,),
+        size_factor=D(1),
+        valid_until_utc_ns=expiry,
+    )
+    authorities = StaticAuthorities({intent.authority_ref: authority}) if registered else None
+    case = (intent, *case[1:])
+    repository, clock, time_source = _world(case)
+    before = _witness(repository, clock, time_source)
+    source = SelectingSource(case, _paper_guard(case, authorities), _leverage(case))
+    answer = _preview(repository, source, intent)
+    assert len(source.selections) == 1
+    selection = source.selections[0]
+    assert selection.note == "guard facts: PAPER (sbox unavailable)"
+    assert selection.guard is not None
+    assert (intent.authority_ref in selection.guard.registered_authorities) is registered
+    if registered:
+        assert answer.verdict.decision in APPROVED, answer.verdict.reason_codes
+        assert answer.verdict.approved_quantity == D(1)
+    else:
+        assert answer.verdict.decision is VerdictDecision.REJECTED
+        assert answer.verdict.reason_codes == (RiskCode.NO_BRAIN_AUTHORITY,)
+    _unchanged(before, repository, clock, time_source)
+
+
+def test_a_reduction_never_selects_a_guard_and_an_entry_selects_one(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """What this proves: RiskEngine.dry_run APPROVES a CLOSE reduction whose packet carries no
+    limit set and no policy (limits=None, policy=None) while the book's guard is unavailable,
+    so the collector may skip select_guard for a reduction (INV-20; PLAN section 7 unknown).
+
+    What it does NOT prove: the classify-first branch lives in the test provider
+    ``SelectingSource``, and no production code calls select_guard yet, so "a reduction never
+    calls select_guard" holds here by construction. VERIFICATION DEBT for task R11-C5 (P4-10):
+    tests/unit/risk/test_collector.py repeats this against the production RiskCollector, with a
+    spy on select_guard and assemble_limits, every guard source forbidden, and CLOSE and REDUCE
+    reductions on every book.
+    """
+    calls: list[RiskBook] = []
+    actual = guard_inputs.select_guard
+
+    def spy(book: RiskBook, **kwargs: Any) -> GuardSelection:
+        calls.append(book)
+        return actual(book, **kwargs)
+
+    monkeypatch.setattr(guard_inputs, "select_guard", spy)
+    base = entry_case()
+    intent = protective("CLOSE")
+    inputs = make_inputs(
+        accounts=(make_account(positions=(make_position(stop_price=D(81000)),)),),
+        markets=(),
+        instruments=(),
+        fees=(),
+        brackets=(),
+    )
+    reduction: FamilyCase = intent, inputs, *base[2:]
+    repository, clock, time_source = _world(reduction)
+    before = _witness(repository, clock, time_source)
+    unavailable = _paper_guard(base, None)
+    unavailable.available = False
+    source = SelectingSource(reduction, unavailable, StaticLeverage())
+    answer = _preview(repository, source, intent)
+    assert answer.verdict.decision is VerdictDecision.APPROVED
+    assert answer.verdict.effect is IntentEffect.RISK_REDUCING
+    assert calls == []
+    assert source.selections == []
+    assert unavailable.canaries == []
+    _unchanged(before, repository, clock, time_source)
+    # Positive control: the same spy sees the entry of the same book select its guard.
+    repository, clock, time_source = _world(base)
+    entry_source = SelectingSource(base, _paper_guard(base, None), _leverage(base))
+    entry = _preview(repository, entry_source, base[0])
+    assert entry.verdict.decision in APPROVED, entry.verdict.reason_codes
+    assert calls == [RiskBook.PAPER]

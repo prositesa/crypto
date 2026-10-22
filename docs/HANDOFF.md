@@ -133,6 +133,31 @@ commit. History stays in git; this file says only what is true now.
 
 ## Now (2026-10-19; Codex laptop sequential continuation; earlier context preserved below)
 
+- 2026-10-22 RESUME checkpoint before near-usage-limit parallel source work.
+  Normal start+claimSYNC CLOSED EXIT0/main10e9b9ed/up0/down0/conflicts0;
+  expected routerSSHunreachable, no lock force/process termination/router work.
+  Existing accepted actual source and originalwhole24699each are unchanged.
+  Docs traceability corrected two stale statements: nativequality/context are
+  adopted bounded components, actual UTC-dependent routing/B8 remain incomplete.
+  Helper grants are CACHE ONLY, SOURCE/STATIC PREPARATION, NOT runtime/adoption:
+  worker D/scope-stream-lawful-alternative-v1/: exact2 candidate scope.py and
+  tests/unit/boundary/test_scope_rule.py; bypass original identifier generator
+  only for exact empty native list, keep16typechecks/walks/folds/generator path.
+  Original generator PEP479 StopIteration semantics must remain. No measured
+  ARM cause/speedup or timeout credit follows. Root review then focused check
+  is the next step if candidate is ready; no actual source adoption yet.
+  linux F/formatter-evidence-v1/: exactNEW2 observe_first_oracle.py plus
+  test_observe_first_oracle.py, finite offline semantic receipt only. Preserve
+  official3kills+3zeros/allRED; no sixcase baseline/mutant rerun or newkillcredit.
+  r11 KCF actualbootstrap read found no retained definingbirth witness; native
+  BIRTH-HANDOFF01 remainsOPEN. Investigates nativequality selectiveforget in
+  N/native-quality-selective-forget-v1/, source-only; no actual grant/UTCchange.
+  Root sole actual/HF/SAME2/Git writer; helpers disjoint same claim, no newlane.
+  NEXT collect exact candidate paths/results; review before imports/tests;
+  record finished/unfinished and publish normalSYNC before yielding. Reports
+  will supersede this preparation status only after explicit observed results.
+
+
 - 2026-10-22 SAME root01a16039 RESUMED non-router parallel continuation.
   User explicitly requests remaining R11/all independent non-router work until
   usage exhaustion and GitHub preservation. Startup normalSYNC EXIT0/main11f261e2,

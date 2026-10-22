@@ -458,13 +458,16 @@ class StdlibHttpTransport:
             if len(body) > prepared.max_response_bytes:
                 raise oversize_fault(prepared.description)
         check_body_length(declared, len(body), prepared.description)
+        frozen_body = bytes(body)
+        body_available_mono_ns = self._clock.monotonic_ns()
         return HttpResponse(
             status=head.status,
             reason=head.reason,
             http_version=head.http_version,
             headers=head.headers,
-            body=bytes(body),
-            elapsed_ms=(self._clock.monotonic_ns() - job.start_ns) // NS_PER_MS,
+            body=frozen_body,
+            elapsed_ms=(body_available_mono_ns - job.start_ns) // NS_PER_MS,
+            body_available_mono_ns=body_available_mono_ns,
         )
 
     # --- fault mapping -----------------------------------------------------------------------

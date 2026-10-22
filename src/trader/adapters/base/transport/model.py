@@ -199,6 +199,7 @@ class HttpResponse(BaseModel):
     headers: tuple[tuple[str, str], ...]
     body: bytes = Field(repr=False)
     elapsed_ms: int = Field(ge=0)
+    body_available_mono_ns: int | None = Field(default=None, exclude_if=lambda value: value is None)
 
     def header(self, name: str) -> str | None:
         """The first value of header ``name`` (case-insensitive), or None."""

@@ -18,6 +18,8 @@ from trader_domain.exchange_models import (
 from trader_domain.market_models import MAX_INT64
 from trader_domain.venues import require_binance_segment
 
+_BODY_SHA256_HEX_CHARS: Final = 64
+
 FUNDING_HISTORY_MAX_LIMIT: Final = 1000
 """Documented maximum rows in one COIN-M funding-history request, not a risk limit."""
 
@@ -130,3 +132,39 @@ class FundingHistoryPage:
                 self.request.start_ms is not None and row.funding_time_ms < self.request.start_ms
             ) or (self.request.end_ms is not None and row.funding_time_ms > self.request.end_ms):
                 raise ValueError("funding history row is outside requested window")
+
+
+@dataclass(frozen=True, slots=True, kw_only=True, repr=False)
+class FundingHistoryObservation:
+    """Supplied unqualified historical-page/body facts; no provenance or Clock authority.
+
+    A numeric order check does not prove that the two samples use the same Clock coordinate.
+    The record does not authorize currentness, UTC, prediction, publication or risk ingestion.
+    """
+
+    page: FundingHistoryPage
+    body_available_mono_ns: int
+    page_accepted_mono_ns: int
+    body_sha256: str
+
+    def __post_init__(self) -> None:
+        """Refuse foreign fields before their protocols; keep fixed, payload-free errors."""
+        if type(self.page) is not FundingHistoryPage:
+            raise ValueError("history observation requires a native page")
+        if any(
+            type(value) is not int
+            for value in (self.body_available_mono_ns, self.page_accepted_mono_ns)
+        ):
+            raise ValueError("history observation requires native integer samples")
+        if self.body_available_mono_ns > self.page_accepted_mono_ns:
+            raise ValueError("history observation samples are reversed")
+        if (
+            type(self.body_sha256) is not str
+            or len(self.body_sha256) != _BODY_SHA256_HEX_CHARS
+            or any(char not in "0123456789abcdef" for char in self.body_sha256)
+        ):
+            raise ValueError("history observation requires a lowercase SHA256 digest")
+
+    def __repr__(self) -> str:
+        """Omit page, request, rates, digest and samples from incidental descriptions."""
+        return "FundingHistoryObservation()"

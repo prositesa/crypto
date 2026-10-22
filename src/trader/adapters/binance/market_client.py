@@ -70,7 +70,7 @@ from pydantic import TypeAdapter, ValidationError
 from trader.adapters.base.transport import FaultReason, TransportClosedError
 from trader.adapters.binance.adapter import SYMBOL_EXTRA_CHARS
 from trader.adapters.binance.budget import BudgetRefusal, RefusalReason, WeightBudget
-from trader.adapters.binance.client import RULE_BUDGET_PREFIX, ReadClient
+from trader.adapters.binance.client import RULE_BUDGET_PREFIX, ReadClient, _ObservedJson
 from trader.adapters.binance.endpoints import SERVER_TIME, HostKind, ReadEndpoint
 from trader.adapters.binance.market_endpoints import (
     COIN_M_FUNDING_HISTORY,
@@ -110,7 +110,11 @@ from trader_domain.clock import (
 from trader_domain.clock_service import OwnedExchangeTime
 from trader_domain.contract_family import ContractVenue
 from trader_domain.exchange_models import Symbol
-from trader_domain.funding_history import FundingHistoryPage, FundingHistoryRequest
+from trader_domain.funding_history import (
+    FundingHistoryObservation,
+    FundingHistoryPage,
+    FundingHistoryRequest,
+)
 from trader_domain.market_models import (
     MAX_INT64,
     MAX_SAMPLES,
@@ -521,6 +525,69 @@ class BinanceMarketClient:
             params.append((END_TIME_PARAM, str(request.end_ms)))
         payload = await self._get(endpoint, tuple(params))
         return self._whole(endpoint, lambda: parse_coin_m_funding_history(payload, request=request))
+
+    async def fetch_coin_m_funding_history_observed(
+        self,
+        *,
+        symbol: str,
+        limit: int,
+        start_ms: int | None = None,
+        end_ms: int | None = None,
+    ) -> FundingHistoryObservation:
+        """Read historical facts with supplied, unqualified body/page monotonic samples.
+
+        Numeric order does not prove shared Clock coordinates or original transport execution.
+        Neither sample is UTC, currentness, prediction or native source/risk authority.
+        """
+        endpoint = COIN_M_FUNDING_HISTORY
+        request = self._local(
+            endpoint.name,
+            lambda: FundingHistoryRequest(
+                venue=ContractVenue.COIN_M,
+                symbol=symbol,
+                limit=limit,
+                start_ms=start_ms,
+                end_ms=end_ms,
+            ),
+        )
+        name = self._local(endpoint.name, lambda: _checked_symbol(request.symbol))
+        params = [(SYMBOL_PARAM, name), (LIMIT_PARAM, str(request.limit))]
+        if request.start_ms is not None:
+            params.append((START_TIME_PARAM, str(request.start_ms)))
+        if request.end_ms is not None:
+            params.append((END_TIME_PARAM, str(request.end_ms)))
+        observed = await self._get_observed(endpoint, tuple(params))
+        page = self._whole(
+            endpoint, lambda: parse_coin_m_funding_history(observed.payload, request=request)
+        )
+        page_mono = self._clock.monotonic_ns()
+        return self._whole(
+            endpoint,
+            lambda: FundingHistoryObservation(
+                page=page,
+                body_available_mono_ns=observed.body_available_mono_ns,
+                page_accepted_mono_ns=page_mono,
+                body_sha256=observed.body_sha256,
+            ),
+        )
+
+    async def _get_observed(
+        self, endpoint: ReadEndpoint, params: tuple[tuple[str, str], ...]
+    ) -> _ObservedJson:
+        """Map original pipeline failures without another request or interpretation."""
+        if not any(endpoint is row for row in MARKET_ENDPOINTS.values()):
+            raise self._fail(
+                MarketRestFault.REJECTED, "unlisted_endpoint", RULE_NOT_IN_TABLE
+            ) from None
+        symbol_given = any(name == SYMBOL_PARAM for name, _ in params)
+        try:
+            return await self._client.get_observed(endpoint, params)
+        except ExchangeReadError as error:
+            raise self._translate(endpoint, error, symbol_given=symbol_given) from None
+        except TransportClosedError:
+            raise self._fail(
+                MarketRestFault.UNREACHABLE, endpoint.name, RULE_TRANSPORT_CLOSED
+            ) from None
 
     def _live_risk_terminal(self, terminal: object) -> bool:
         """Keep only another actual live same-client invocation during unwind."""

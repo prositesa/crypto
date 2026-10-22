@@ -9,7 +9,7 @@ common = [
     "docker", "run", "--rm", "--interactive", "--pull=never", "--network", "none",
     "--read-only", "--user", "1000:1000", "--cap-drop", "ALL", "--security-opt",
     "no-new-privileges", "--mount", "type=bind,source=" + str(source) + ",target=/source,readonly",
-    "--entrypoint", "/opt/venv/bin/ruff",
+    "--workdir", "/source", "--entrypoint", "/opt/venv/bin/ruff",
     "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
 ]
 for relative in ["src/trader_harness/providers/grounding.py", "tests/test_grounded_transport.py"]:
@@ -29,4 +29,4 @@ for relative in ["src/trader_harness/providers/grounding.py", "tests/test_ground
     )
     ast.parse(formatted.stdout)
     path.write_bytes(formatted.stdout)
-print("two new files formatted; copied25 source closure untouched")
+print("two new files formatted; copied29 source closure untouched")

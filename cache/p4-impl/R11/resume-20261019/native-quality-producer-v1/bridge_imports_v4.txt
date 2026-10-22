@@ -17,10 +17,11 @@ from trader.marketdata.state import _Meta as _NQMeta
 from trader.marketdata.subscriptions import ConnectionKey as _NQKey
 from trader.marketdata.supervisor import _LinkRunner as _NQRunner
 from trader.marketdata.topcheck import TopCrossCheck as _NQTopCheck
-from trader_domain.market_models import StreamHost as _NQHost
+from trader_domain.market_models import BookTop, StreamHost as _NQHost, SymbolSnapshot
 from trader_domain.market_quality import (
     BASELINE_STEP_NS, MAX_LAG_SAMPLES, MAX_REST_HOSTS, REST_RTT_SAMPLES,
     ActivityRate as _NQActivity, BookFacts, ConnectionFacts,
+    RestProof,
     LatencyTracker as _NQLatency, RestRttWindow as _NQRtt, SampleWindow as _NQWindow,
 )
 from trader_domain.order_book import LocalOrderBook as _NQBook

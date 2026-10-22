@@ -1,0 +1,254 @@
+# Closed native field access uses held C descriptors, never a donated __dict__ getter.
+_NATIVE_PAIR: Final = 2
+_NQ_TYPES = (
+    BinanceMarketSource, BinanceClockBundle, MarketHub, VerdictPublisher, MarketStateStore,
+    UniverseTracker, BookSynchroniser, Reconciler, ConnectionSupervisor, CandleStore,
+    _NQMeta, _NQResync, _NQResyncSettings, _NQRunner, _NQLinkPolicy, _NQWatch,
+    _NQEntry, _NQBuild, _NQGeneration, _NQTarget, _NQBooks, _NQTopCheck, _NQBook,
+    _NQLag, _NQLoop, _NQWindow, _NQActivity, _NQRtt, _NQLatency, _NQKey,
+    _NQLedger, _NQRestRow,
+)
+_NQ_ACCESS = tuple(
+    (kind, tuple((name, value) for name, value in vars(kind).items()
+                 if type(value) in (GetSetDescriptorType, MemberDescriptorType)))
+    for kind in _NQ_TYPES
+)
+
+
+def _nq_values(value: object, kind: type[object]) -> dict[str, Any]:
+    descriptors = next((rows for owner, rows in _NQ_ACCESS if owner is kind), None)
+    if type(value) is not kind or descriptors is None:
+        raise NativeQualityUnavailableError("native owner shape differs")
+    result: dict[str, Any] = {}
+    for name, descriptor in descriptors:
+        if vars(kind).get(name) is not descriptor:
+            raise NativeQualityUnavailableError("native field descriptor differs")
+        if name == "__dict__":
+            raw = descriptor.__get__(value, kind)
+            if type(raw) is not dict or any(type(key) is not str for key in raw):
+                raise NativeQualityUnavailableError("native field keys differ")
+            result.update(raw)
+        elif type(descriptor) is MemberDescriptorType:
+            result[name] = descriptor.__get__(value, kind)
+    return result
+
+
+def _nq_dict(value: object) -> dict[Any, Any]:
+    if type(value) is not dict:
+        raise NativeQualityUnavailableError("native backing dictionary differs")
+    for key in value:
+        if not any(type(key) is kind for kind in (str, ContractVenue, _NQKey, tuple)):
+            raise NativeQualityUnavailableError("native dictionary key differs")
+        if type(key) is tuple and any(type(item) is not str and type(item) is not int for item in key):
+            raise NativeQualityUnavailableError("native tuple key differs")
+        if type(key) is _NQKey:
+            fields = _nq_values(key, _NQKey)
+            if type(fields["host"]) is not _NQHost or type(fields["route"]) is not _NQRoute:
+                raise NativeQualityUnavailableError("native connection key differs")
+    return value
+
+
+def _nq_int(value: object) -> int:
+    if type(value) is not int or value < 0:
+        raise NativeQualityUnavailableError("native timestamp/counter differs")
+    return value
+
+
+def _nq_link(value: object, default: str) -> str:
+    if value is None:
+        return default
+    if type(value) is not str:
+        raise NativeQualityUnavailableError("native source link differs")
+    return value
+
+
+def _nq_ints(value: object) -> tuple[int, ...]:
+    if type(value) is not _nq_deque:
+        raise NativeQualityUnavailableError("native timestamp window differs")
+    return tuple(_nq_int(item) for item in value)
+
+
+def _nq_samples(value: object, maximum: int | None) -> tuple[tuple[int, float], ...]:
+    if (type(value) is not _nq_deque or type(maximum) is not int
+            or maximum <= 0 or len(value) > maximum):
+        raise NativeQualityUnavailableError("native sample window differs")
+    rows = []
+    for pair in value:
+        if type(pair) is not tuple or len(pair) != _NATIVE_PAIR:
+            raise NativeQualityUnavailableError("native sample pair differs")
+        stamp, number = pair
+        if type(number) is not float or not _nq_isfinite(number):
+            raise NativeQualityUnavailableError("native sample number differs")
+        rows.append((_nq_int(stamp), number))
+    return tuple(rows)
+
+
+def _nq_watched(tracker: dict[str, Any]) -> tuple[str, ...]:
+    watched = _nq_dict(tracker["_watched"])
+    if any(type(symbol) is not str for symbol in watched):
+        raise NativeQualityUnavailableError("native watch symbol differs")
+    maximum = _nq_int(tracker["_max_watched"])
+    if len(watched) > maximum:
+        raise NativeQualityUnavailableError("native watch bound differs")
+    return tuple(watched)
+
+
+def _nq_active_entry(sync: dict[str, Any], symbol: str) -> dict[str, Any] | None:
+    target = _nq_dict(sync["_targets"]).get(symbol)
+    if target is None:
+        return None
+    link = _nq_values(target, _NQTarget)["link"]
+    if type(link) is not str:
+        raise NativeQualityUnavailableError("native book link differs")
+    number = _nq_dict(sync["_active"]).get(link)
+    if number is None:
+        return None
+    _nq_int(number)
+    generation = _nq_dict(sync["_generations"]).get((link, number))
+    if generation is None:
+        return None
+    entries = _nq_dict(_nq_values(generation, _NQGeneration)["entries"])
+    entry = entries.get(symbol)
+    return None if entry is None else _nq_values(entry, _NQEntry)
+
+
+def _nq_book(sync: dict[str, Any], symbol: str) -> tuple[BookFacts, tuple[int, ...]]:
+    entry = _nq_active_entry(sync, symbol)
+    book = None if entry is None else entry["serving"]
+    if book is None and entry is not None and entry["build"] is not None:
+        book = _nq_values(entry["build"], _NQBuild)["book"]
+    check = None if entry is None else entry["topcheck"]
+    facts = BookFacts(
+        state=BookState.EMPTY if book is None else _nq_values(book, _NQBook)["_state"],
+        last_verified_mono_ns=None if entry is None else entry["verified_ns"],
+        top_mismatch_streak=0 if check is None else _nq_values(check, _NQTopCheck)["_streak"],
+        resyncs_in_window=0,
+    )
+    resync = _nq_values(sync["_resync"], _NQResync)
+    settings = _nq_values(resync["_settings"], _NQResyncSettings)
+    window = _nq_dict(resync["_windows"]).get(symbol)
+    if window is None:
+        return facts, ()
+    maximum = _nq_int(settings["max_per_hour"])
+    if type(window) is not _nq_deque or len(window) > maximum:
+        raise NativeQualityUnavailableError("native resync bound differs")
+    return facts, _nq_ints(window)
+
+
+def _nq_proofs(hub: MarketHub, symbol: str, reconciler: dict[str, Any]) -> tuple[RestProof, ...]:
+    ledger = _nq_values(reconciler["_ledger"], _NQLedger)
+    rows = _nq_dict(ledger["_rows"]).get(symbol)
+    if rows is None:
+        return ()
+    maximum = _nq_int(ledger["_size"])
+    if type(rows) is not _nq_deque or rows.maxlen != maximum or len(rows) > maximum:
+        raise NativeQualityUnavailableError("native proof bound differs")
+    for row in rows:
+        original = _nq_values(row, _NQRestRow)
+        _nq_int(original["verified_at_mono_ns"])
+        _copy_market_value(original["top"], BookTop)
+    meta = _nq_dict(_nq_values(hub._store, MarketStateStore)["_meta"])[symbol]
+    book = _nq_values(meta, _NQMeta)["book"]
+    if book is not None:
+        _nq_values(book, _NQBook)
+    return hub._reconciler.proofs(symbol)
+
+
+def _nq_symbol(
+    hub: MarketHub, symbol: str, snapshot: SymbolSnapshot, metadata: object,
+    tracker: dict[str, Any], sync: dict[str, Any], reconciler: dict[str, Any],
+) -> _NativeSymbolRaw:
+    values = _nq_values(metadata, _NQMeta)
+    activity = _nq_values(values["activity"], _NQActivity)
+    watched = _nq_watched(tracker)
+    depth = _nq_dict(_nq_values(hub._books, _NQBooks)["links"]).get(symbol)
+    facts, resync = _nq_book(sync, symbol) if symbol in watched else (None, ())
+    return _NativeSymbolRaw(
+        snapshot, _nq_link(values["top_connection"], UNIVERSE_TOP_LINK),
+        _nq_link(values["mark_connection"], UNIVERSE_MARK_LINK),
+        depth if symbol in watched else None, facts, resync, values["tracked_since_ns"],
+        (activity["_tau_ns"], activity["_weight"], activity["_last_ns"]),
+        _nq_proofs(hub, symbol, reconciler),
+        _nq_dict(tracker["_fetched_mono"]).get(snapshot.record.venue),
+    )
+
+
+def _nq_symbols(
+    hub: MarketHub, store: dict[str, Any], tracker: dict[str, Any],
+    sync: dict[str, Any], reconciler: dict[str, Any],
+) -> tuple[_NativeSymbolRaw, ...]:
+    snapshots = _nq_dict(store["_snapshots"])
+    metadata = _nq_dict(store["_meta"])
+    source = hub._candles
+    if source is not None and (type(source) is not CandleStore or source is not hub._candle_store):
+        raise NativeQualityUnavailableError("native candle source differs")
+    candles = {} if source is None else _nq_dict(_nq_values(source, CandleStore)["_symbols"])
+    symbols = []
+    for symbol, original in snapshots.items():
+        snapshot = _snapshot(original)
+        if type(symbol) is not str or symbol != snapshot.record.symbol:
+            raise NativeQualityUnavailableError("native snapshot symbol differs")
+        if snapshot.session is not None or symbol in candles:
+            raise NativeQualityUnavailableError("native UTC-dependent predicate not adopted")
+        symbols.append(_nq_symbol(hub, symbol, snapshot, metadata[symbol], tracker, sync, reconciler))
+    return tuple(symbols)
+
+
+def _nq_connections(hub: MarketHub) -> tuple[tuple[tuple[str, ConnectionFacts], ...], tuple[int, ...]]:
+    runners = _nq_dict(_nq_values(hub._supervisor, ConnectionSupervisor)["_runners"])
+    connections = []
+    reconnects = []
+    for runner in runners.values():
+        values = _nq_values(runner, _NQRunner)
+        policy = _nq_values(values["policy"], _NQLinkPolicy)
+        watch = policy["_active"]
+        current = None if watch is None else _nq_values(watch, _NQWatch)
+        facts = ConnectionFacts(
+            phase=policy["_idle_phase"] if current is None else current["_phase"],
+            ever_live=policy["_ever_live"],
+            last_frame_mono_ns=None if current is None else current["_last_canary"],
+            acked_mono_ns=None if current is None else current["_acked"],
+        )
+        connections.append((values["name"], facts))
+        times = policy["_reconnects"]
+        if type(times) is not _nq_deque or times.maxlen != MAX_RECONNECT_LOG:
+            raise NativeQualityUnavailableError("native reconnect bound differs")
+        reconnects.extend(_nq_ints(times))
+    return tuple(connections), tuple(sorted(reconnects))
+
+
+def _nq_window(value: object) -> _NativeWindow:
+    values = _nq_values(value, _NQWindow)
+    maximum = _nq_int(values["_max_samples"])
+    if not 0 < maximum <= MAX_LAG_SAMPLES:
+        raise NativeQualityUnavailableError("native window bound differs")
+    return _NativeWindow(values["_window_ns"], maximum, _nq_samples(values["_samples"], maximum))
+
+
+def _nq_rtts(value: object) -> tuple[tuple[str, tuple[tuple[int, float], ...]], ...]:
+    hosts = _nq_dict(_nq_values(value, _NQRtt)["_hosts"])
+    if len(hosts) > MAX_REST_HOSTS or any(type(host) is not str for host in hosts):
+        raise NativeQualityUnavailableError("native RTT host bound differs")
+    return tuple((host, _nq_samples(samples, REST_RTT_SAMPLES)) for host, samples in hosts.items())
+
+
+_NQ_ENTRY = VerdictPublisher._produce_native_quality
+_NQ_RUN = BinanceMarketSource._run_native_quality
+_NQ_CAPTURE = BinanceMarketSource._capture_native_quality_raw
+_NQ_VALIDATE = BinanceMarketSource._validate_native_quality_update
+_NQ_METHODS = tuple((kind, name, vars(kind)[name]) for kind, names in (
+    (BinanceMarketSource, (
+        "produce_native_quality", "_native_quality_prepared", "_run_native_quality",
+        "_capture_native_quality_raw", "_complete_native_quality", "_validate_native_quality_update",
+        "_check_links", "_hub_required",
+    )),
+    (VerdictPublisher, (
+        "_produce_native_quality", "_show", "_show_all", "_inputs", "_top_facts", "_work_for", "_breadth",
+    )),
+    (UniverseTracker, ("listing_max_age_ns",)),
+    (MarketStateStore, ("snapshot", "book_view")),
+    (Reconciler, ("proofs",)), (_NQLedger, ("rows",)), (_NQBook, ("view",)),
+    (_NQKey, ("__hash__", "__eq__")),
+    (_SourceOperations, ("_current", "_begin", "_stage", "_complete", "_abort", "_end")),
+    (SystemClock, ("read_bracket",)),
+) for name in names)

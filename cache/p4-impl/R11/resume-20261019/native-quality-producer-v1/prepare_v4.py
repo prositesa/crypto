@@ -31,6 +31,7 @@ def domain(text):
 )
 from trader_domain.contract_family import (''')
     text = once(text, '    Admission,', '    Admission,\n    LinkPhase, MAX_LAG_SAMPLES,')
+    text = once(text, '_PAIR_LENGTH: Final = 2', '_PAIR_LENGTH: Final = 2\n_NATIVE_ACTIVITY_ARITY: Final = 3')
     text = once(text, '    plan: object', '    plan: CompiledClockPlan')
     tree = ast.parse(text)
     lines = text.splitlines(keepends=True)

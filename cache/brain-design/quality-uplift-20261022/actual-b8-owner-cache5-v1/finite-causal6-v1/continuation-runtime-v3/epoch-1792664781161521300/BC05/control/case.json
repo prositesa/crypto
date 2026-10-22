@@ -1,0 +1,47 @@
+{
+  "id": "BC05",
+  "nodeid": "tests/unit/brain/test_output_check_owner.py::test_ordinary_journal_or_cleanup_failure_never_releases_checked_call_facts[completed]",
+  "source_relative": "mutants/BC05/source",
+  "pins_relative": "mutants/BC05/source-pins.json",
+  "pins_sha256": "322cc9c98ce09a7451d3f693f4803cfed729b4eefa67e982d5c65371e5a27c4e",
+  "changed_path": "src/trader/agent/brain/check.py",
+  "old_sha256": "ea5df39e27ccf29165425973e630ebf0e76a987a9996c0d82069efe0395ba7bd",
+  "new_sha256": "1eb9d5b35200a29b6426dd9c7b5f1a4ecf1e867d95bfcae2cf466ccafcfcfd8b",
+  "original_node_AST_sha256": "1b1a98b3b003d8ff4f20d8a902dbbc0c54b1ee190446952d20a9d278ffe5baf4",
+  "original_function_AST_sha256": "36e6307d44ee48f681c574d5e8f63dc887be6656186b930f54c23c0843388ae6",
+  "selected_test_AST_sha256": "9f135499ffa5ba65ed778d99c9603f1903971630eb1feee77f84c5ed18701a0a",
+  "AST_path": [
+    [
+      "body",
+      23
+    ],
+    [
+      "body",
+      4
+    ],
+    [
+      "handlers",
+      0
+    ],
+    [
+      "body",
+      0
+    ]
+  ],
+  "exact_one_edit_AST_proof": true,
+  "whole_module_inverse_AST_exact": true,
+  "inverse_bytes_exact": true,
+  "other29_raw_exact_including_all_tests_config_conftest": true,
+  "baseline_selected_actual_PASS": true,
+  "expected_first_oracle": "refused(...) helper pytest.raises(GroundingContractError) reports DID NOT RAISE when already-validated answer escapes the failed completed sink.",
+  "first_oracle_rules": {
+    "class_fragment": "Failed: DID NOT RAISE",
+    "source_location_fragment": "test_output_check_owner.py:207: in refused",
+    "statement_fragment": "with pytest.raises(GroundingContractError) as caught:",
+    "required_message_fragment": "DID NOT RAISE <class 'trader_domain.brain_grounding.GroundingContractError'>"
+  },
+  "genuine_positive_prerequisite": "setup() makes a real valid B1 frame/canonical context; ordinary completed_error is injected ONLY after decode/check succeeds and successful finish. The separately selected original roundtrip test in NEW65 and this unchanged baseline must PASS.",
+  "guard_interactions_and_limits": "Choose completed, not begin or finish: begin has no answer and failed finish explicitly resets answer=None, so those are expected survivors for this one edit. No claim that all ordinary refusal fences were killed; no later events/counts credit after the first missing-refusal failure.",
+  "later_assertions_credit": false,
+  "kill_or_survival_observed": null
+}

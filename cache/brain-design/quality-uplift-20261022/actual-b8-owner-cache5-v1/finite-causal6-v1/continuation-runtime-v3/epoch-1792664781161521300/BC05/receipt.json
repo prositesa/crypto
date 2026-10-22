@@ -1,0 +1,180 @@
+{
+  "case_id": "BC05",
+  "classification": "INTENDED_FIRST_ORACLE_FUNCTIONAL_FAILURE",
+  "exit": 1,
+  "timed_out": false,
+  "seconds": 6.277,
+  "command": [
+    "docker",
+    "run",
+    "--rm",
+    "--pull=never",
+    "--name",
+    "b8-causal4-continuation-bc05-3c57dbcac706",
+    "--label",
+    "codex.task=b8-finite-causal4-continuation",
+    "--platform",
+    "linux/amd64",
+    "--network",
+    "none",
+    "--read-only",
+    "--user",
+    "1000:1000",
+    "--memory",
+    "512m",
+    "--cap-drop",
+    "ALL",
+    "--security-opt",
+    "no-new-privileges",
+    "--tmpfs",
+    "/tmp:rw,exec,mode=1777,size=536870912",
+    "--mount",
+    "type=bind,source=C:\\Users\\NSDAA\\CRYPTO\\.cache\\brain-design\\quality-uplift-20261022\\actual-b8-owner-cache5-v1\\finite-causal6-v1\\mutants\\BC05\\source,target=/prototype,readonly",
+    "--mount",
+    "type=bind,source=C:\\Users\\NSDAA\\CRYPTO\\.cache\\brain-design\\quality-uplift-20261022\\actual-b8-owner-cache5-v1\\finite-causal6-v1\\continuation-runtime-v3\\epoch-1792664781161521300\\BC05\\control,target=/control,readonly",
+    "--workdir",
+    "/prototype",
+    "--env",
+    "HYPOTHESIS_PROFILE=gate",
+    "--env",
+    "LC_ALL=C",
+    "--env",
+    "PYTHONUTF8=0",
+    "--entrypoint",
+    "/opt/venv/bin/python",
+    "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+    "-I",
+    "-B",
+    "-X",
+    "utf8=0",
+    "/control/run_inner.py",
+    "BC05"
+  ],
+  "proof": {
+    "HOME": "/home/tester",
+    "LC_ALL": "C",
+    "PYTHONUTF8": "0",
+    "architecture": "amd64",
+    "case_id": "BC05",
+    "collected_unique_nodeids": [
+      "tests/unit/brain/test_output_check_owner.py::test_ordinary_journal_or_cleanup_failure_never_releases_checked_call_facts[completed]"
+    ],
+    "collection_errors": [],
+    "deselected": [],
+    "first_oracle_credit_not_classified_by_inner": true,
+    "gid": 1000,
+    "hypothesis_database": null,
+    "hypothesis_derandomized": true,
+    "hypothesis_max_examples": 500,
+    "hypothesis_profile": "gate",
+    "junit_raw_sha256": "deede6bd73356c1c015d97c0fce0a76a696e2e278e07521236472593db0d1418",
+    "leg": "A",
+    "machine": "x86_64",
+    "markers": {
+      "tests/unit/brain/test_output_check_owner.py::test_ordinary_journal_or_cleanup_failure_never_releases_checked_call_facts[completed]": [
+        "parametrize",
+        "unit"
+      ]
+    },
+    "mountinfo_relevant": [
+      "568 384 0:86 / / ro,relatime - overlay overlay rw,lowerdir=/var/lib/desktop-containerd/daemon/io.containerd.snapshotter.v1.overlayfs/snapshots/5345/fs:/var/lib/desktop-containerd/daemon/io.containerd.snapshotter.v1.overlayfs/snapshots/1096/fs:/var/lib/desktop-containerd/daemon/io.containerd.snapshotter.v1.overlayfs/snapshots/1095/fs:/var/lib/desktop-containerd/daemon/io.containerd.snapshotter.v1.overlayfs/snapshots/1094/fs:/var/lib/desktop-containerd/daemon/io.containerd.snapshotter.v1.overlayfs/snapshots/1093/fs:/var/lib/desktop-containerd/daemon/io.containerd.snapshotter.v1.overlayfs/snapshots/1065/fs:/var/lib/desktop-containerd/daemon/io.containerd.snapshotter.v1.overlayfs/snapshots/1044/fs:/var/lib/desktop-containerd/daemon/io.containerd.snapshotter.v1.overlayfs/snapshots/1043/fs:/var/lib/desktop-containerd/daemon/io.containerd.snapshotter.v1.overlayfs/snapshots/1042/fs:/var/lib/desktop-containerd/daemon/io.containerd.snapshotter.v1.overlayfs/snapshots/1041/fs,upperdir=/var/lib/desktop-containerd/daemon/io.containerd.snapshotter.v1.overlayfs/snapshots/5346/fs,workdir=/var/lib/desktop-containerd/daemon/io.containerd.snapshotter.v1.overlayfs/snapshots/5346/work",
+      "577 568 0:67 /Users/NSDAA/CRYPTO/.cache/brain-design/quality-uplift-20261022/actual-b8-owner-cache5-v1/finite-causal6-v1/continuation-runtime-v3/epoch-1792664781161521300/BC05/control /control ro,noatime - 9p C:\\134 rw,aname=drvfs;path=C:\\;uid=0;gid=0;metadata;symlinkroot=/mnt/host/,cache=5,access=client,msize=65536,trans=fd,rfd=5,wfd=5",
+      "578 568 0:67 /Users/NSDAA/CRYPTO/.cache/brain-design/quality-uplift-20261022/actual-b8-owner-cache5-v1/finite-causal6-v1/mutants/BC05/source /prototype ro,noatime - 9p C:\\134 rw,aname=drvfs;path=C:\\;uid=0;gid=0;metadata;symlinkroot=/mnt/host/,cache=5,access=client,msize=65536,trans=fd,rfd=5,wfd=5",
+      "579 568 0:110 / /tmp rw,nosuid,nodev,relatime - tmpfs tmpfs rw,size=524288k"
+    ],
+    "mutant30_before_after_exact": true,
+    "network_interfaces": [
+      "lo"
+    ],
+    "original65_or_other_baseline_suite_rerun": false,
+    "original_conftest_sha256": "a7b7a5db4160da44cd671c712ba77508f0726dfc67760fc85f4c3f437a8ac55f",
+    "original_full_conftest_without_stub": true,
+    "phase_reports": [
+      {
+        "longrepr": null,
+        "nodeid": "tests/unit/brain/test_output_check_owner.py::test_ordinary_journal_or_cleanup_failure_never_releases_checked_call_facts[completed]",
+        "outcome": "passed",
+        "when": "setup"
+      },
+      {
+        "longrepr": "tests/unit/brain/test_output_check_owner.py:458: in test_ordinary_journal_or_cleanup_failure_never_releases_checked_call_facts\n    caught = refused(lambda: run(OutputCheck(), data))\n             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\ntests/unit/brain/test_output_check_owner.py:207: in refused\n    with pytest.raises(GroundingContractError) as caught:\n         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nE   Failed: DID NOT RAISE GroundingContractError",
+        "nodeid": "tests/unit/brain/test_output_check_owner.py::test_ordinary_journal_or_cleanup_failure_never_releases_checked_call_facts[completed]",
+        "outcome": "failed",
+        "when": "call"
+      },
+      {
+        "longrepr": null,
+        "nodeid": "tests/unit/brain/test_output_check_owner.py::test_ordinary_journal_or_cleanup_failure_never_releases_checked_call_facts[completed]",
+        "outcome": "passed",
+        "when": "teardown"
+      }
+    ],
+    "private_generated_paths": [
+      ".pytest_cache/.gitignore",
+      ".pytest_cache/CACHEDIR.TAG",
+      ".pytest_cache/README.md",
+      ".pytest_cache/v/cache/lastfailed",
+      ".pytest_cache/v/cache/nodeids"
+    ],
+    "pytest_arguments_after_config": [
+      "-ra",
+      "--strict-markers",
+      "--strict-config",
+      "--import-mode=importlib",
+      "-m",
+      "not probes and not soak",
+      "--rootdir=/tmp/source",
+      "-c",
+      "/tmp/source/pyproject.toml",
+      "--confcutdir=/tmp/source",
+      "-vv",
+      "--tb=short",
+      "--junitxml=/tmp/report.xml",
+      "tests/unit/brain/test_output_check_owner.py::test_ordinary_journal_or_cleanup_failure_never_releases_checked_call_facts[completed]"
+    ],
+    "pytest_config": {
+      "configured_addopts": [
+        "-ra",
+        "--strict-markers",
+        "--strict-config",
+        "--import-mode=importlib",
+        "-m",
+        "not probes and not soak"
+      ],
+      "inipath": "/tmp/source/pyproject.toml",
+      "rootpath": "/tmp/source"
+    },
+    "pytest_exit": 1,
+    "pytest_requested_before_config": [
+      "--rootdir=/tmp/source",
+      "-c",
+      "/tmp/source/pyproject.toml",
+      "--confcutdir=/tmp/source",
+      "-vv",
+      "--tb=short",
+      "--junitxml=/tmp/report.xml",
+      "tests/unit/brain/test_output_check_owner.py::test_ordinary_journal_or_cleanup_failure_never_releases_checked_call_facts[completed]"
+    ],
+    "python": "3.14.8 (main, Oct  6 2026, 01:59:23) [GCC 14.2.0]",
+    "security_status": {
+      "CapEff": "0000000000000000",
+      "NoNewPrivs": "1"
+    },
+    "selected_original_baseline_PASS_nodeid": "tests/unit/brain/test_output_check_owner.py::test_ordinary_journal_or_cleanup_failure_never_releases_checked_call_facts[completed]",
+    "uid": 1000,
+    "utf8_mode": 0
+  },
+  "first_oracle_longrepr": "tests/unit/brain/test_output_check_owner.py:458: in test_ordinary_journal_or_cleanup_failure_never_releases_checked_call_facts\n    caught = refused(lambda: run(OutputCheck(), data))\n             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\ntests/unit/brain/test_output_check_owner.py:207: in refused\n    with pytest.raises(GroundingContractError) as caught:\n         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nE   Failed: DID NOT RAISE GroundingContractError",
+  "first_oracle_functional_kill": true,
+  "later_assertions_credit": false,
+  "metadata_errors": [],
+  "continue_next_independent_case": true,
+  "owned_absence_confirmed": true,
+  "source30_and_selected_four_before_after_exact": true,
+  "actual_guard_before_after_exact": true,
+  "stdout_sha256": "5693838002e52d10d4495d21ccad5018241801c6c3d4419bbd888423ea219c46",
+  "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "cleanup_sha256": "fc5870f7f7add5332bb26d02456e74c665d2eaf62569680a4bc23f2021a524bf",
+  "baseline_original65_green_claim": false,
+  "actual_phase_acceptance": false
+}

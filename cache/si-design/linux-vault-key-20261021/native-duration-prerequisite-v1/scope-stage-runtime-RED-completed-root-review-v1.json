@@ -1,0 +1,28 @@
+{
+  "status": "ROOT_COMPLETED_SCOPE_STAGE_RED_ZERO_COMPLETION_CREDIT",
+  "terminal_sha256": "675b06d07f9c6b66b8ff344e2b8e8076ea6847d203196bfb9e7e29dfbd105e4b",
+  "attempted": "ARM-A-SCOPE",
+  "exit": 124,
+  "hard_budget_seconds": 300,
+  "observed_host_seconds_including_cleanup": 303.059,
+  "complete_cases": 0,
+  "phase_reports_or_XML_claimed": 0,
+  "B_SCOPE": "NOT_RUN",
+  "retained_complete_cases_each_ARM_leg": 46,
+  "observed_stage_prefix": [
+    {
+      "architecture": "arm64",
+      "leg": "A",
+      "pytest_exit": null,
+      "stage": "PYTEST_ENTER",
+      "tool_monotonic_ns": 1896449242008
+    }
+  ],
+  "last_reached_boundary": "PYTEST_ENTER only; collected1 and incomplete case line; pytest did not return before host timeout.",
+  "sampled_stack_only": "Original120s faulthandler shows scope.py920 _stream_findings -> scan_scope_law -> scan_files -> tripwires157. It locates one sampled execution point; it proves no infinite loop, CPU/IO/teardown cause or product Clock/performance defect.",
+  "host_metadata_AssertionError": "No completed inner result marker exists after timeout, so host rejects proof extraction. No actual product assertion failure is observed.",
+  "private981_host_guard_actual983_SAME2_HEAD_origin_cleanstatus_exact": true,
+  "owned_kill0_query0_absence_confirmed": true,
+  "old_RED_and46each_retained_no47_or_partial_credit": true,
+  "limits": "Control tool diagnostic only; no source/policy/config/budget/5s relaxation or actual SI3/Clock acceptance. No automatic retry. Source-only review of sampled scanner is permitted, not a proven performance fix or implementation grant."
+}

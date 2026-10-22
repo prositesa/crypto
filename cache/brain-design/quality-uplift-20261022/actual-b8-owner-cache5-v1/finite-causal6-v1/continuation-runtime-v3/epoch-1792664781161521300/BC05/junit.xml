@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="1" time="0.611" timestamp="2026-10-22T10:26:40.569109+00:00" hostname="6209ad39980b"><testcase classname="tests.unit.brain.test_output_check_owner" name="test_ordinary_journal_or_cleanup_failure_never_releases_checked_call_facts[completed]" time="0.024"><failure message="Failed: DID NOT RAISE GroundingContractError">tests/unit/brain/test_output_check_owner.py:458: in test_ordinary_journal_or_cleanup_failure_never_releases_checked_call_facts
+    caught = refused(lambda: run(OutputCheck(), data))
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/unit/brain/test_output_check_owner.py:207: in refused
+    with pytest.raises(GroundingContractError) as caught:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE GroundingContractError</failure></testcase></testsuite></testsuites>

@@ -1,0 +1,50 @@
+{
+  "status": "STOPPED_NOT_ALL_FOUR_CONTINUATION_CASES_CLASSIFIED",
+  "cases": [
+    {
+      "case_id": "BC03",
+      "executed": true,
+      "receipt_sha256": "98e73346ea64449000467dd7ffe63c25e116d50679641ed22d5e1816630dbe2d",
+      "classification": "INTENDED_FIRST_ORACLE_FUNCTIONAL_FAILURE",
+      "kill": true,
+      "continue_next": true
+    },
+    {
+      "case_id": "BC04",
+      "executed": true,
+      "receipt_sha256": "ccb473b6c0386a828cd86d428ad72b74d3ee787c934c5416467c1299d1f279ee",
+      "classification": "INTENDED_FIRST_ORACLE_FUNCTIONAL_FAILURE",
+      "kill": true,
+      "continue_next": true
+    },
+    {
+      "case_id": "BC05",
+      "executed": true,
+      "receipt_sha256": "97fe06b882d2002961a00f05201e824559ae34c0aac37a85783f6f96a12c32ce",
+      "classification": "INTENDED_FIRST_ORACLE_FUNCTIONAL_FAILURE",
+      "kill": true,
+      "continue_next": true
+    },
+    {
+      "case_id": "BC06",
+      "executed": true,
+      "receipt_sha256": "1649b328eefb98d357c5da29d1955167f543e9cb948553547eb997962688f175",
+      "classification": "UNEXPECTED_CALL_FAILURE_ZERO_KILL_STOP",
+      "kill": false,
+      "continue_next": false
+    }
+  ],
+  "root_release_sha256": "9ebdf47ce28b8bdde850677146269039799e1bcec7b34f2a193307caa3ac7977",
+  "actual_guard_sha256": "7b06ad74879b0be7337a08574b71530489adc91079a4e0247efb0fd583589f1d",
+  "all_owned_names_absent_confirmed": true,
+  "cache_slot_free_claim": true,
+  "observed_first_oracle_kills": 3,
+  "no_later_assertion_credit": true,
+  "actual_or_full_B8_phase_acceptance": false,
+  "prior_BC01_original_credited_kills": 0,
+  "prior_BC01_classification_unchanged_no_transfer": true,
+  "BC01_or_baseline_rerun": false,
+  "prior_BC02_original_credited_kills": 0,
+  "prior_BC02_classification_unchanged_no_transfer": true,
+  "BC02_or_baseline_rerun": false
+}

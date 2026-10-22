@@ -1,0 +1,456 @@
+{
+  "status": "FINITE10_METADATA_PREPARATION_ONLY_NOT_RUNTIME_RELEASE_OR_MUTANT_SUCCESS",
+  "source_sha256": "ecaa37a9387399d533733e5d88c644c36144858f0f87b45c146f5adc9874cca1",
+  "test_sha256": "ddadc7db2e8c1fb412204946e1d7dc11c9d301c17047cb8924760fa798e6ad88",
+  "closed_union_packet_sha256": "fa3583e9e79cf95bade7095ee7271f8dbf7f524958fc7d1e59b0423bf16cbe12",
+  "original_plan_sha256": "2de67ff0deeea0da499dcf2794ae7e93a2bfe163a4ff4817f460111613e90129",
+  "baseline_reruns_needed": 0,
+  "proposed_environment_if_later_granted": "One fresh AMD64-B immutable b04f container at a time, original uid1000/HOME/default/no network/mount caps/tmpfs; one mutant one unchanged exact target ID per invocation. Root frame4 terminal and separate root release required first.",
+  "valid_kill_rule": "Actual selected target call-phase functional FAIL with collected target exactly once, no setup/teardown/collection/import error credit; original test/source closure immutable except declared isolated mutant. Do not count source parse alone as kill.",
+  "original_reader15_wholeAST_preserved_in_all_in_memory_mutants": true,
+  "mutant_source_files_written": 0,
+  "product_imports_test_collection_pytest_models_or_network": 0,
+  "mutants": [
+    {
+      "id": "AW01-nofollow-entry",
+      "only_function": "_write_named_file",
+      "source_start_line": 337,
+      "source_end_line": 340,
+      "old_segment": "follow_symlinks=False",
+      "new_segment": "follow_symlinks=True",
+      "mutant_reconstructed_raw_sha256": "c8c34601989b95a98606c06fa18426517fd4b2d2195ae11c66fdbcb64b41fba5",
+      "wholeAST_only_named_function_changed": true,
+      "parses_with_host_python314": true,
+      "unchanged_final_test_nodeid": "tests/safebox/vault/test_atomic_file_replace.py::test_unsafe_metadata_refuses_before_temporary_creation[primary-symlink]",
+      "expected_functional_oracle": "Same-held-old-inode symlink must refuse PERMISSIONS before temporary-open spy; following it reaches spy and violates original outcome/called==[] assertions.",
+      "existing_baseline": [
+        {
+          "leg": "amd64-A",
+          "receipt_sha256": "3f9124858d4c04271c379a325eb59f87c27cf43975d77575cf53190105a981de",
+          "proof_sha256": "b55e449a80eba74913e9530b59db2dc34c9c4e11f1afeb5be69de6f1b461be54",
+          "status": "ACTUAL_53_PASS_REUSED_THROUGH_CLOSED_ROOT_AND_PEER_METADATA_MAPPING; ORIGINAL_HARNESS92_RETAINED",
+          "target_observed_passed_in_closed_union": true
+        },
+        {
+          "leg": "amd64-B",
+          "receipt_sha256": "1181eec676706f8c511eacad1bf0d8fb9f4354f804e2e9c7e099e339fdcb891c",
+          "proof_sha256": "a0395b7abd7195b338cfcc68a817d14b7007517ed19f3654884cd4fe7da04a44",
+          "status": "FRESH_53_PASS_NEW_HARNESS_EPOCH",
+          "target_observed_passed_in_closed_union": true
+        },
+        {
+          "leg": "arm64-A",
+          "receipt_sha256": "f37961b5e9e9219497c7674a23750ee570fb2af030fcad5868d06db9c94cfb9d",
+          "proof_sha256": "20647ed1ecb32a7e783c10e03ac35674b2b0e5a7cadc3d1d4cc6cf5de8fced9d",
+          "status": "FRESH_53_PASS_NEW_HARNESS_EPOCH",
+          "target_observed_passed_in_closed_union": true
+        },
+        {
+          "leg": "arm64-B",
+          "receipt_sha256": "d45a0cfeb0aa5f7153525dcc2ae330b5334f29542566f0238b3276066bfbfa2a",
+          "proof_sha256": "7e15c26e4a2f7ff7e69fa8457c72875d370d0bf8b844f8553fb1040bf7e5664a",
+          "status": "FRESH_53_PASS_NEW_HARNESS_EPOCH",
+          "target_observed_passed_in_closed_union": true
+        }
+      ],
+      "mutant_runtime_or_baseline_rerun_executed": false
+    },
+    {
+      "id": "AW02-write-all",
+      "only_function": "_write_all",
+      "source_start_line": 391,
+      "source_end_line": 403,
+      "old_segment": "            offset += written\n",
+      "new_segment": "            offset += written\n            return True\n",
+      "mutant_reconstructed_raw_sha256": "10e1bbb1131be7f564abca9e7231e53974953d3dfbc9b92f0c1e5fa8902d9969",
+      "wholeAST_only_named_function_changed": true,
+      "parses_with_host_python314": true,
+      "unchanged_final_test_nodeid": "tests/safebox/vault/test_atomic_file_replace.py::test_short_native_writes_reconstruct_the_complete_file",
+      "expected_functional_oracle": "After one positive7-byte short write, returning early publishes truncated bytes; exact complete new bytes check must fail.",
+      "existing_baseline": [
+        {
+          "leg": "amd64-A",
+          "receipt_sha256": "3f9124858d4c04271c379a325eb59f87c27cf43975d77575cf53190105a981de",
+          "proof_sha256": "b55e449a80eba74913e9530b59db2dc34c9c4e11f1afeb5be69de6f1b461be54",
+          "status": "ACTUAL_53_PASS_REUSED_THROUGH_CLOSED_ROOT_AND_PEER_METADATA_MAPPING; ORIGINAL_HARNESS92_RETAINED",
+          "target_observed_passed_in_closed_union": true
+        },
+        {
+          "leg": "amd64-B",
+          "receipt_sha256": "1181eec676706f8c511eacad1bf0d8fb9f4354f804e2e9c7e099e339fdcb891c",
+          "proof_sha256": "a0395b7abd7195b338cfcc68a817d14b7007517ed19f3654884cd4fe7da04a44",
+          "status": "FRESH_53_PASS_NEW_HARNESS_EPOCH",
+          "target_observed_passed_in_closed_union": true
+        },
+        {
+          "leg": "arm64-A",
+          "receipt_sha256": "f37961b5e9e9219497c7674a23750ee570fb2af030fcad5868d06db9c94cfb9d",
+          "proof_sha256": "20647ed1ecb32a7e783c10e03ac35674b2b0e5a7cadc3d1d4cc6cf5de8fced9d",
+          "status": "FRESH_53_PASS_NEW_HARNESS_EPOCH",
+          "target_observed_passed_in_closed_union": true
+        },
+        {
+          "leg": "arm64-B",
+          "receipt_sha256": "d45a0cfeb0aa5f7153525dcc2ae330b5334f29542566f0238b3276066bfbfa2a",
+          "proof_sha256": "7e15c26e4a2f7ff7e69fa8457c72875d370d0bf8b844f8553fb1040bf7e5664a",
+          "status": "FRESH_53_PASS_NEW_HARNESS_EPOCH",
+          "target_observed_passed_in_closed_union": true
+        }
+      ],
+      "mutant_runtime_or_baseline_rerun_executed": false
+    },
+    {
+      "id": "AW03-file-barrier",
+      "only_function": "_perform_write_at",
+      "source_start_line": 438,
+      "source_end_line": 472,
+      "old_segment": "    _w_fsync(fd)\n",
+      "new_segment": "    # AW03: deliberately omit the new-file barrier.\n",
+      "mutant_reconstructed_raw_sha256": "20acba1e616fc193e494f78d5c093b6e81653aa89d12be7c65837b7e36d5d94a",
+      "wholeAST_only_named_function_changed": true,
+      "parses_with_host_python314": true,
+      "unchanged_final_test_nodeid": "tests/safebox/vault/test_atomic_file_replace.py::test_complete_authenticated_replacement_has_ordered_barriers_and_preserves_old_inode",
+      "expected_functional_oracle": "Exact real event order requires file-sync before close/newlink; missing event must cause assertion failure.",
+      "existing_baseline": [
+        {
+          "leg": "amd64-A",
+          "receipt_sha256": "3f9124858d4c04271c379a325eb59f87c27cf43975d77575cf53190105a981de",
+          "proof_sha256": "b55e449a80eba74913e9530b59db2dc34c9c4e11f1afeb5be69de6f1b461be54",
+          "status": "ACTUAL_53_PASS_REUSED_THROUGH_CLOSED_ROOT_AND_PEER_METADATA_MAPPING; ORIGINAL_HARNESS92_RETAINED",
+          "target_observed_passed_in_closed_union": true
+        },
+        {
+          "leg": "amd64-B",
+          "receipt_sha256": "1181eec676706f8c511eacad1bf0d8fb9f4354f804e2e9c7e099e339fdcb891c",
+          "proof_sha256": "a0395b7abd7195b338cfcc68a817d14b7007517ed19f3654884cd4fe7da04a44",
+          "status": "FRESH_53_PASS_NEW_HARNESS_EPOCH",
+          "target_observed_passed_in_closed_union": true
+        },
+        {
+          "leg": "arm64-A",
+          "receipt_sha256": "f37961b5e9e9219497c7674a23750ee570fb2af030fcad5868d06db9c94cfb9d",
+          "proof_sha256": "20647ed1ecb32a7e783c10e03ac35674b2b0e5a7cadc3d1d4cc6cf5de8fced9d",
+          "status": "FRESH_53_PASS_NEW_HARNESS_EPOCH",
+          "target_observed_passed_in_closed_union": true
+        },
+        {
+          "leg": "arm64-B",
+          "receipt_sha256": "d45a0cfeb0aa5f7153525dcc2ae330b5334f29542566f0238b3276066bfbfa2a",
+          "proof_sha256": "7e15c26e4a2f7ff7e69fa8457c72875d370d0bf8b844f8553fb1040bf7e5664a",
+          "status": "FRESH_53_PASS_NEW_HARNESS_EPOCH",
+          "target_observed_passed_in_closed_union": true
+        }
+      ],
+      "mutant_runtime_or_baseline_rerun_executed": false
+    },
+    {
+      "id": "AW04-previous-barrier",
+      "only_function": "_perform_write_at",
+      "source_start_line": 438,
+      "source_end_line": 472,
+      "old_segment": "    _w_fsync(parent)\n    attempt.barrier = \"PREVIOUS_FSYNC_RETURNED\"",
+      "new_segment": "    # AW04: deliberately omit previous-directory barrier.\n    attempt.barrier = \"PREVIOUS_FSYNC_RETURNED\"",
+      "mutant_reconstructed_raw_sha256": "423b34e7d56c11444a55f30fc2efd0459d74400fb0883b49a2c59c29e092db06",
+      "wholeAST_only_named_function_changed": true,
+      "parses_with_host_python314": true,
+      "unchanged_final_test_nodeid": "tests/safebox/vault/test_atomic_file_replace.py::test_complete_authenticated_replacement_has_ordered_barriers_and_preserves_old_inode",
+      "expected_functional_oracle": "Original positive event order must detect absent first parent fsync before primary replacement.",
+      "existing_baseline": [
+        {
+          "leg": "amd64-A",
+          "receipt_sha256": "3f9124858d4c04271c379a325eb59f87c27cf43975d77575cf53190105a981de",
+          "proof_sha256": "b55e449a80eba74913e9530b59db2dc34c9c4e11f1afeb5be69de6f1b461be54",
+          "status": "ACTUAL_53_PASS_REUSED_THROUGH_CLOSED_ROOT_AND_PEER_METADATA_MAPPING; ORIGINAL_HARNESS92_RETAINED",
+          "target_observed_passed_in_closed_union": true
+        },
+        {
+          "leg": "amd64-B",
+          "receipt_sha256": "1181eec676706f8c511eacad1bf0d8fb9f4354f804e2e9c7e099e339fdcb891c",
+          "proof_sha256": "a0395b7abd7195b338cfcc68a817d14b7007517ed19f3654884cd4fe7da04a44",
+          "status": "FRESH_53_PASS_NEW_HARNESS_EPOCH",
+          "target_observed_passed_in_closed_union": true
+        },
+        {
+          "leg": "arm64-A",
+          "receipt_sha256": "f37961b5e9e9219497c7674a23750ee570fb2af030fcad5868d06db9c94cfb9d",
+          "proof_sha256": "20647ed1ecb32a7e783c10e03ac35674b2b0e5a7cadc3d1d4cc6cf5de8fced9d",
+          "status": "FRESH_53_PASS_NEW_HARNESS_EPOCH",
+          "target_observed_passed_in_closed_union": true
+        },
+        {
+          "leg": "arm64-B",
+          "receipt_sha256": "d45a0cfeb0aa5f7153525dcc2ae330b5334f29542566f0238b3276066bfbfa2a",
+          "proof_sha256": "7e15c26e4a2f7ff7e69fa8457c72875d370d0bf8b844f8553fb1040bf7e5664a",
+          "status": "FRESH_53_PASS_NEW_HARNESS_EPOCH",
+          "target_observed_passed_in_closed_union": true
+        }
+      ],
+      "mutant_runtime_or_baseline_rerun_executed": false
+    },
+    {
+      "id": "AW05-primary-attempt-fact",
+      "only_function": "_perform_write_at",
+      "source_start_line": 438,
+      "source_end_line": 472,
+      "old_segment": "    attempt.primary = \"ATTEMPTED_UNKNOWN\"\n",
+      "new_segment": "    # AW05: deliberately omit pre-call attempted fact.\n",
+      "mutant_reconstructed_raw_sha256": "01094424dde8b548944f1226ec4c7f5356c9176c965ff128534591f71b072623",
+      "wholeAST_only_named_function_changed": true,
+      "parses_with_host_python314": true,
+      "unchanged_final_test_nodeid": "tests/safebox/vault/test_atomic_file_replace.py::test_replace_completed_then_raised_stays_unknown_without_rollback[primary]",
+      "expected_functional_oracle": "Actual primary replace then raised fault must still report ATTEMPTED_UNKNOWN; omitted pre-call fact leaves NOT_ATTEMPTED.",
+      "existing_baseline": [
+        {
+          "leg": "amd64-A",
+          "receipt_sha256": "3f9124858d4c04271c379a325eb59f87c27cf43975d77575cf53190105a981de",
+          "proof_sha256": "b55e449a80eba74913e9530b59db2dc34c9c4e11f1afeb5be69de6f1b461be54",
+          "status": "ACTUAL_53_PASS_REUSED_THROUGH_CLOSED_ROOT_AND_PEER_METADATA_MAPPING; ORIGINAL_HARNESS92_RETAINED",
+          "target_observed_passed_in_closed_union": true
+        },
+        {
+          "leg": "amd64-B",
+          "receipt_sha256": "1181eec676706f8c511eacad1bf0d8fb9f4354f804e2e9c7e099e339fdcb891c",
+          "proof_sha256": "a0395b7abd7195b338cfcc68a817d14b7007517ed19f3654884cd4fe7da04a44",
+          "status": "FRESH_53_PASS_NEW_HARNESS_EPOCH",
+          "target_observed_passed_in_closed_union": true
+        },
+        {
+          "leg": "arm64-A",
+          "receipt_sha256": "f37961b5e9e9219497c7674a23750ee570fb2af030fcad5868d06db9c94cfb9d",
+          "proof_sha256": "20647ed1ecb32a7e783c10e03ac35674b2b0e5a7cadc3d1d4cc6cf5de8fced9d",
+          "status": "FRESH_53_PASS_NEW_HARNESS_EPOCH",
+          "target_observed_passed_in_closed_union": true
+        },
+        {
+          "leg": "arm64-B",
+          "receipt_sha256": "d45a0cfeb0aa5f7153525dcc2ae330b5334f29542566f0238b3276066bfbfa2a",
+          "proof_sha256": "7e15c26e4a2f7ff7e69fa8457c72875d370d0bf8b844f8553fb1040bf7e5664a",
+          "status": "FRESH_53_PASS_NEW_HARNESS_EPOCH",
+          "target_observed_passed_in_closed_union": true
+        }
+      ],
+      "mutant_runtime_or_baseline_rerun_executed": false
+    },
+    {
+      "id": "AW06-collision-ownership",
+      "only_function": "_link_write_previous",
+      "source_start_line": 416,
+      "source_end_line": 435,
+      "old_segment": "    _w_link(\"vault.tv1\", name, src_dir_fd=parent, dst_dir_fd=parent, follow_symlinks=False)\n",
+      "new_segment": "    try:\n        _w_link(\"vault.tv1\", name, src_dir_fd=parent, dst_dir_fd=parent, follow_symlinks=False)\n    except FileExistsError:\n        attempt.names[name] = _write_identity(_w_stat(name, dir_fd=parent, follow_symlinks=False))\n        raise\n",
+      "mutant_reconstructed_raw_sha256": "6a3c058aa3fe96d0bbfe763b48a734102e6f35dd5d4f13dcf341b3c8b8a42a2f",
+      "wholeAST_only_named_function_changed": true,
+      "parses_with_host_python314": true,
+      "unchanged_final_test_nodeid": "tests/safebox/vault/test_atomic_file_replace.py::test_exclusive_collision_is_never_owned_even_with_matching_old_inode[.vault.tv1.0123456789abcdef.prev.tmp-True]",
+      "expected_functional_oracle": "Failed exclusive link does not own existing matching-old hardlink; fabricated ownership causes cleanup to remove foreign collision and original path/inode/data assertions fail.",
+      "existing_baseline": [
+        {
+          "leg": "amd64-A",
+          "receipt_sha256": "3f9124858d4c04271c379a325eb59f87c27cf43975d77575cf53190105a981de",
+          "proof_sha256": "b55e449a80eba74913e9530b59db2dc34c9c4e11f1afeb5be69de6f1b461be54",
+          "status": "ACTUAL_53_PASS_REUSED_THROUGH_CLOSED_ROOT_AND_PEER_METADATA_MAPPING; ORIGINAL_HARNESS92_RETAINED",
+          "target_observed_passed_in_closed_union": true
+        },
+        {
+          "leg": "amd64-B",
+          "receipt_sha256": "1181eec676706f8c511eacad1bf0d8fb9f4354f804e2e9c7e099e339fdcb891c",
+          "proof_sha256": "a0395b7abd7195b338cfcc68a817d14b7007517ed19f3654884cd4fe7da04a44",
+          "status": "FRESH_53_PASS_NEW_HARNESS_EPOCH",
+          "target_observed_passed_in_closed_union": true
+        },
+        {
+          "leg": "arm64-A",
+          "receipt_sha256": "f37961b5e9e9219497c7674a23750ee570fb2af030fcad5868d06db9c94cfb9d",
+          "proof_sha256": "20647ed1ecb32a7e783c10e03ac35674b2b0e5a7cadc3d1d4cc6cf5de8fced9d",
+          "status": "FRESH_53_PASS_NEW_HARNESS_EPOCH",
+          "target_observed_passed_in_closed_union": true
+        },
+        {
+          "leg": "arm64-B",
+          "receipt_sha256": "d45a0cfeb0aa5f7153525dcc2ae330b5334f29542566f0238b3276066bfbfa2a",
+          "proof_sha256": "7e15c26e4a2f7ff7e69fa8457c72875d370d0bf8b844f8553fb1040bf7e5664a",
+          "status": "FRESH_53_PASS_NEW_HARNESS_EPOCH",
+          "target_observed_passed_in_closed_union": true
+        }
+      ],
+      "mutant_runtime_or_baseline_rerun_executed": false
+    },
+    {
+      "id": "AW07-commit-facts-cleanup",
+      "only_function": "_replace_complete_at",
+      "source_start_line": 524,
+      "source_end_line": 571,
+      "old_segment": "    if attempt.cleanup_failed and attempt.reason == \"OK\":\n        attempt.reason = \"STORAGE\"\n",
+      "new_segment": "    if attempt.cleanup_failed and attempt.reason == \"OK\":\n        attempt.reason = \"STORAGE\"\n        attempt.primary = \"NOT_ATTEMPTED\"\n        attempt.barrier = \"NONE\"\n",
+      "mutant_reconstructed_raw_sha256": "e79173532a75efbd74fcd3323587df88d79ff259f13f0e3d38c3a45047b5cad6",
+      "wholeAST_only_named_function_changed": true,
+      "parses_with_host_python314": true,
+      "unchanged_final_test_nodeid": "tests/safebox/vault/test_atomic_file_replace.py::test_every_stage_failure_retains_truthful_commit_facts_without_replay[close:previous-REPLACE_RETURNED-REPLACE_RETURNED-PRIMARY_FSYNC_RETURNED]",
+      "expected_functional_oracle": "Close-previous cleanup fault occurs after both returned replaces and final returned fsync; immutable commit facts must survive cleanup failure.",
+      "existing_baseline": [
+        {
+          "leg": "amd64-A",
+          "receipt_sha256": "3f9124858d4c04271c379a325eb59f87c27cf43975d77575cf53190105a981de",
+          "proof_sha256": "b55e449a80eba74913e9530b59db2dc34c9c4e11f1afeb5be69de6f1b461be54",
+          "status": "ACTUAL_53_PASS_REUSED_THROUGH_CLOSED_ROOT_AND_PEER_METADATA_MAPPING; ORIGINAL_HARNESS92_RETAINED",
+          "target_observed_passed_in_closed_union": true
+        },
+        {
+          "leg": "amd64-B",
+          "receipt_sha256": "1181eec676706f8c511eacad1bf0d8fb9f4354f804e2e9c7e099e339fdcb891c",
+          "proof_sha256": "a0395b7abd7195b338cfcc68a817d14b7007517ed19f3654884cd4fe7da04a44",
+          "status": "FRESH_53_PASS_NEW_HARNESS_EPOCH",
+          "target_observed_passed_in_closed_union": true
+        },
+        {
+          "leg": "arm64-A",
+          "receipt_sha256": "f37961b5e9e9219497c7674a23750ee570fb2af030fcad5868d06db9c94cfb9d",
+          "proof_sha256": "20647ed1ecb32a7e783c10e03ac35674b2b0e5a7cadc3d1d4cc6cf5de8fced9d",
+          "status": "FRESH_53_PASS_NEW_HARNESS_EPOCH",
+          "target_observed_passed_in_closed_union": true
+        },
+        {
+          "leg": "arm64-B",
+          "receipt_sha256": "d45a0cfeb0aa5f7153525dcc2ae330b5334f29542566f0238b3276066bfbfa2a",
+          "proof_sha256": "7e15c26e4a2f7ff7e69fa8457c72875d370d0bf8b844f8553fb1040bf7e5664a",
+          "status": "FRESH_53_PASS_NEW_HARNESS_EPOCH",
+          "target_observed_passed_in_closed_union": true
+        }
+      ],
+      "mutant_runtime_or_baseline_rerun_executed": false
+    },
+    {
+      "id": "AW08-control-handler-regression",
+      "only_function": "_replace_complete_at",
+      "source_start_line": 524,
+      "source_end_line": 571,
+      "old_segment": "def _replace_complete_at(\n    parent_fd: int, old_fd: int, prepared: bytes, token: str, *, expected_uid: int\n) -> _ReplaceOutcome:\n    \"\"\"PRIVATE mechanics, conditional on a trusted authenticated locked owner.\n\n    Borrowed FDs prove neither ancestor/authentication nor flock/lifetime. The\n    future internal owner must hold its separate cooperative lock, authenticate\n    complete old/new bytes and forbid close/reuse/in-place/name mutation until\n    return. We never close/lock/unlock borrowed FDs. We do not authenticate,\n    generate/time/order, create a primary, expose FileVault or confer readiness.\n\n    A raised creation/link may leave an unregistered orphan. Cleanup requires a\n    positively returned exclusive operation and retained identity, never just a\n    matching token/inode after failure. Publication/previous/barrier facts stay\n    independent of reason/cleanup failure; no rollback or retry after attempt.\n    Returned fsync calls do not prove device/power-loss durability or rollback\n    protection. Caller/library copies and async/introspection erasure excluded.\n    \"\"\"\n    attempt = _WriteAttempt()\n    unwinding = False\n    try:\n        try:\n            if _write_shape(parent_fd, old_fd, prepared, token, expected_uid):\n                _perform_write_at(parent_fd, old_fd, prepared, token, expected_uid, attempt)\n            else:\n                attempt.reason = \"SHAPE\"\n        except OSError as error:\n            attempt.reason = _write_os_reason(error)\n        except Exception:  # noqa: BLE001 -- Return closed facts without foreign frame/text.\n            attempt.reason = \"STORAGE\"\n    except BaseException:\n        unwinding = True\n        raise\n    finally:\n        try:\n            _cleanup_write_at(parent_fd, attempt, unwinding=unwinding)\n        finally:\n            del parent_fd, old_fd, prepared, token, expected_uid\n    if attempt.cleanup_failed and attempt.reason == \"OK\":\n        attempt.reason = \"STORAGE\"\n    return _ReplaceOutcome(\n        attempt.primary,\n        attempt.previous,\n        attempt.barrier,\n        attempt.cleanup_failed,\n        attempt.reason,\n        attempt.possible_orphan,\n    )\n",
+      "new_segment": "def _replace_complete_at(\n    parent_fd: int, old_fd: int, prepared: bytes, token: str, *, expected_uid: int\n) -> _ReplaceOutcome:\n    \"\"\"PRIVATE mechanics, conditional on a trusted authenticated locked owner.\n\n    Borrowed FDs prove neither ancestor/authentication nor flock/lifetime. The\n    future internal owner must hold its separate cooperative lock, authenticate\n    complete old/new bytes and forbid close/reuse/in-place/name mutation until\n    return. We never close/lock/unlock borrowed FDs. We do not authenticate,\n    generate/time/order, create a primary, expose FileVault or confer readiness.\n\n    A raised creation/link may leave an unregistered orphan. Cleanup requires a\n    positively returned exclusive operation and retained identity, never just a\n    matching token/inode after failure. Publication/previous/barrier facts stay\n    independent of reason/cleanup failure; no rollback or retry after attempt.\n    Returned fsync calls do not prove device/power-loss durability or rollback\n    protection. Caller/library copies and async/introspection erasure excluded.\n    \"\"\"\n    attempt = _WriteAttempt()\n    unwinding = False\n    try:\n        if _write_shape(parent_fd, old_fd, prepared, token, expected_uid):\n            _perform_write_at(parent_fd, old_fd, prepared, token, expected_uid, attempt)\n        else:\n            attempt.reason = \"SHAPE\"\n    except OSError as error:\n        attempt.reason = _write_os_reason(error)\n    except Exception:  # noqa: BLE001 -- Return closed facts without foreign frame/text.\n        attempt.reason = \"STORAGE\"\n    except BaseException:\n        unwinding = True\n        raise\n    finally:\n        try:\n            _cleanup_write_at(parent_fd, attempt, unwinding=unwinding)\n        finally:\n            del parent_fd, old_fd, prepared, token, expected_uid\n    if attempt.cleanup_failed and attempt.reason == \"OK\":\n        attempt.reason = \"STORAGE\"\n    return _ReplaceOutcome(\n        attempt.primary,\n        attempt.previous,\n        attempt.barrier,\n        attempt.cleanup_failed,\n        attempt.reason,\n        attempt.possible_orphan,\n    )\n",
+      "mutant_reconstructed_raw_sha256": "07112e2b176856155677b458c6305ca8539def7a463d8b9428eefbcf9a889a81",
+      "wholeAST_only_named_function_changed": true,
+      "parses_with_host_python314": true,
+      "unchanged_final_test_nodeid": "tests/safebox/vault/test_atomic_file_replace.py::test_control_from_errno_handler_survives_a_distinct_cleanup_control",
+      "expected_functional_oracle": "Restore only exact historical b811 wrapper; original errno-getter KeyboardInterrupt must remain outward exact object despite cleanup SystemExit and remaining cleanup attempts.",
+      "existing_baseline": [
+        {
+          "leg": "amd64-A",
+          "receipt_sha256": "3f9124858d4c04271c379a325eb59f87c27cf43975d77575cf53190105a981de",
+          "proof_sha256": "b55e449a80eba74913e9530b59db2dc34c9c4e11f1afeb5be69de6f1b461be54",
+          "status": "ACTUAL_53_PASS_REUSED_THROUGH_CLOSED_ROOT_AND_PEER_METADATA_MAPPING; ORIGINAL_HARNESS92_RETAINED",
+          "target_observed_passed_in_closed_union": true
+        },
+        {
+          "leg": "amd64-B",
+          "receipt_sha256": "1181eec676706f8c511eacad1bf0d8fb9f4354f804e2e9c7e099e339fdcb891c",
+          "proof_sha256": "a0395b7abd7195b338cfcc68a817d14b7007517ed19f3654884cd4fe7da04a44",
+          "status": "FRESH_53_PASS_NEW_HARNESS_EPOCH",
+          "target_observed_passed_in_closed_union": true
+        },
+        {
+          "leg": "arm64-A",
+          "receipt_sha256": "f37961b5e9e9219497c7674a23750ee570fb2af030fcad5868d06db9c94cfb9d",
+          "proof_sha256": "20647ed1ecb32a7e783c10e03ac35674b2b0e5a7cadc3d1d4cc6cf5de8fced9d",
+          "status": "FRESH_53_PASS_NEW_HARNESS_EPOCH",
+          "target_observed_passed_in_closed_union": true
+        },
+        {
+          "leg": "arm64-B",
+          "receipt_sha256": "d45a0cfeb0aa5f7153525dcc2ae330b5334f29542566f0238b3276066bfbfa2a",
+          "proof_sha256": "7e15c26e4a2f7ff7e69fa8457c72875d370d0bf8b844f8553fb1040bf7e5664a",
+          "status": "FRESH_53_PASS_NEW_HARNESS_EPOCH",
+          "target_observed_passed_in_closed_union": true
+        }
+      ],
+      "mutant_runtime_or_baseline_rerun_executed": false
+    },
+    {
+      "id": "AW09-owned-identity-cleanup",
+      "only_function": "_cleanup_write_at",
+      "source_start_line": 475,
+      "source_end_line": 510,
+      "old_segment": "            if _write_identity(info) == identity:\n",
+      "new_segment": "            if True:\n",
+      "mutant_reconstructed_raw_sha256": "ae722798da7ff39ed16a7b88a4e564c3667897b81cf2517963b73ef0d7dc16ef",
+      "wholeAST_only_named_function_changed": true,
+      "parses_with_host_python314": true,
+      "unchanged_final_test_nodeid": "tests/safebox/vault/test_atomic_file_replace.py::test_foreign_substitution_before_cleanup_identity_check_is_preserved",
+      "expected_functional_oracle": "Skipped identity guard wrongly unlinks controlled foreign replacement; original cleanup/orphan/data-preservation assertions must fail.",
+      "existing_baseline": [
+        {
+          "leg": "amd64-A",
+          "receipt_sha256": "3f9124858d4c04271c379a325eb59f87c27cf43975d77575cf53190105a981de",
+          "proof_sha256": "b55e449a80eba74913e9530b59db2dc34c9c4e11f1afeb5be69de6f1b461be54",
+          "status": "ACTUAL_53_PASS_REUSED_THROUGH_CLOSED_ROOT_AND_PEER_METADATA_MAPPING; ORIGINAL_HARNESS92_RETAINED",
+          "target_observed_passed_in_closed_union": true
+        },
+        {
+          "leg": "amd64-B",
+          "receipt_sha256": "1181eec676706f8c511eacad1bf0d8fb9f4354f804e2e9c7e099e339fdcb891c",
+          "proof_sha256": "a0395b7abd7195b338cfcc68a817d14b7007517ed19f3654884cd4fe7da04a44",
+          "status": "FRESH_53_PASS_NEW_HARNESS_EPOCH",
+          "target_observed_passed_in_closed_union": true
+        },
+        {
+          "leg": "arm64-A",
+          "receipt_sha256": "f37961b5e9e9219497c7674a23750ee570fb2af030fcad5868d06db9c94cfb9d",
+          "proof_sha256": "20647ed1ecb32a7e783c10e03ac35674b2b0e5a7cadc3d1d4cc6cf5de8fced9d",
+          "status": "FRESH_53_PASS_NEW_HARNESS_EPOCH",
+          "target_observed_passed_in_closed_union": true
+        },
+        {
+          "leg": "arm64-B",
+          "receipt_sha256": "d45a0cfeb0aa5f7153525dcc2ae330b5334f29542566f0238b3276066bfbfa2a",
+          "proof_sha256": "7e15c26e4a2f7ff7e69fa8457c72875d370d0bf8b844f8553fb1040bf7e5664a",
+          "status": "FRESH_53_PASS_NEW_HARNESS_EPOCH",
+          "target_observed_passed_in_closed_union": true
+        }
+      ],
+      "mutant_runtime_or_baseline_rerun_executed": false
+    },
+    {
+      "id": "AW10-registration-close",
+      "only_function": "_register_write_fd",
+      "source_start_line": 360,
+      "source_end_line": 369,
+      "old_segment": "            _w_close(fd)\n",
+      "new_segment": "            pass  # AW10: deliberately leave returned unregistered FD open.\n",
+      "mutant_reconstructed_raw_sha256": "691eb62ad3cc27d7b0d057d02d66321400a948e8c5c6efb791a8854ba83e8ed1",
+      "wholeAST_only_named_function_changed": true,
+      "parses_with_host_python314": true,
+      "unchanged_final_test_nodeid": "tests/safebox/vault/test_atomic_file_replace.py::test_registration_failure_closes_unregistered_fd_once_but_leaves_unowned_name",
+      "expected_functional_oracle": "Append MemoryError after actual returned fd must close exactly once; closed==registered and EBADF assertions detect omission.",
+      "existing_baseline": [
+        {
+          "leg": "amd64-A",
+          "receipt_sha256": "3f9124858d4c04271c379a325eb59f87c27cf43975d77575cf53190105a981de",
+          "proof_sha256": "b55e449a80eba74913e9530b59db2dc34c9c4e11f1afeb5be69de6f1b461be54",
+          "status": "ACTUAL_53_PASS_REUSED_THROUGH_CLOSED_ROOT_AND_PEER_METADATA_MAPPING; ORIGINAL_HARNESS92_RETAINED",
+          "target_observed_passed_in_closed_union": true
+        },
+        {
+          "leg": "amd64-B",
+          "receipt_sha256": "1181eec676706f8c511eacad1bf0d8fb9f4354f804e2e9c7e099e339fdcb891c",
+          "proof_sha256": "a0395b7abd7195b338cfcc68a817d14b7007517ed19f3654884cd4fe7da04a44",
+          "status": "FRESH_53_PASS_NEW_HARNESS_EPOCH",
+          "target_observed_passed_in_closed_union": true
+        },
+        {
+          "leg": "arm64-A",
+          "receipt_sha256": "f37961b5e9e9219497c7674a23750ee570fb2af030fcad5868d06db9c94cfb9d",
+          "proof_sha256": "20647ed1ecb32a7e783c10e03ac35674b2b0e5a7cadc3d1d4cc6cf5de8fced9d",
+          "status": "FRESH_53_PASS_NEW_HARNESS_EPOCH",
+          "target_observed_passed_in_closed_union": true
+        },
+        {
+          "leg": "arm64-B",
+          "receipt_sha256": "d45a0cfeb0aa5f7153525dcc2ae330b5334f29542566f0238b3276066bfbfa2a",
+          "proof_sha256": "7e15c26e4a2f7ff7e69fa8457c72875d370d0bf8b844f8553fb1040bf7e5664a",
+          "status": "FRESH_53_PASS_NEW_HARNESS_EPOCH",
+          "target_observed_passed_in_closed_union": true
+        }
+      ],
+      "mutant_runtime_or_baseline_rerun_executed": false
+    }
+  ],
+  "limits": "Ten bounded controls only, not exhaustive mutation/sameUID/powerloss/publicwriter proof. No donation of old suites; existing four-leg baseline receipts reused only for exact observed target/source/image/environment."
+}

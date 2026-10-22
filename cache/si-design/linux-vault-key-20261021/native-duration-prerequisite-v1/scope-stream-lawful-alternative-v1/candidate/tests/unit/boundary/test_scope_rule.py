@@ -1,16 +1,17 @@
 """SCOPE rules flag Step 1b scope-law breaches in src and accept the code Step 1b may contain."""
 
 import ast
-import re
 from collections.abc import Callable, Iterator
 from pathlib import Path
 from types import FunctionType
-from typing import cast
+from typing import TYPE_CHECKING, cast
 
 import pytest
 
 from tests.architecture.rules import scope as scope_rule
 from tests.architecture.rules.scope import (
+    _STREAM_IDENTIFIER,
+    _STREAM_WRITE_VERBS,
     BULK_VERBS,
     BULK_WORDS,
     NETWORK_CALL_NAMES,
@@ -30,6 +31,12 @@ from tests.architecture.rules.scope import (
     TRADE_NOUNS,
     TRADE_VERBS,
     Grant,
+    _docstring_ids,
+    _folded,
+    _http_call_findings,
+    _identifiers,
+    _joined,
+    _stream_literal_hit,
     apply_grants,
     names_phase,
     names_phase_one,
@@ -39,6 +46,9 @@ from tests.architecture.rules.scope import (
     unused_grants,
 )
 from tests.architecture.rules.sources import Violation, rules_of, scan_text
+
+if TYPE_CHECKING:
+    import re
 
 # SCOPE-STREAM (Phase 3): one case for every alternative of the string pattern, for every exact
 # HTTP write verb and for every kind of identifier. Each case must be flagged by SCOPE-STREAM and
@@ -1019,6 +1029,7 @@ def test_names_phase_reads_the_number_not_a_prefix_of_it(
 
 # --- Exact native-empty-list bypass: preserve the original generator consumer ------------
 
+
 def _stream_findings_before_native_empty_bypass(tree: ast.Module, label: str) -> list[Violation]:
     """SCOPE-STREAM: no string token and no identifier names the private side of the exchange."""
     skip = _docstring_ids(tree)
@@ -1061,49 +1072,64 @@ def _before_native_empty_bypass() -> Callable[[ast.Module, str], list[Violation]
     )
 
 
+def _native_empty_bypass_identifiers(
+    kind: str, events: list[object]
+) -> Callable[[ast.AST], object]:
+    values = (
+        []
+        if kind in {"empty", "empty-subclass", "foreign-empty"}
+        else ["listen_key", "plain", "POST"]
+    )
+
+    class Names(list[str]):
+        def __bool__(self) -> bool:
+            raise AssertionError("a list subclass must use its original iterator")
+
+        def __iter__(self) -> Iterator[str]:
+            events.append("iter")
+            for value in values:
+                events.append(("yield", value))
+                yield value
+
+    class Foreign:
+        def __getattribute__(self, name: str) -> object:
+            if name == "__class__":
+                raise AssertionError("the consumer must not query a foreign __class__")
+            return cast("object", object.__getattribute__(self, name))
+
+        def __bool__(self) -> bool:
+            raise AssertionError("a foreign iterable must not be tested for truth")
+
+        def __iter__(self) -> Iterator[str]:
+            events.append("iter")
+            for value in values:
+                events.append(("yield", value))
+                yield value
+
+    def identifiers(node: ast.AST) -> object:
+        events.append(("identifiers", node.lineno if hasattr(node, "lineno") else 0))
+        if kind.endswith("subclass"):
+            return Names()
+        if kind.startswith("foreign"):
+            return Foreign()
+        return values.copy()
+
+    return identifiers
+
+
 @pytest.mark.parametrize(
     "kind",
     ["empty", "nonempty", "empty-subclass", "yielding-subclass", "foreign-empty", "foreign"],
 )
 def test_native_empty_bypass_preserves_iterator_protocol_and_order(
-    monkeypatch: pytest.MonkeyPatch, kind: str,
+    monkeypatch: pytest.MonkeyPatch,
+    kind: str,
 ) -> None:
-    def run(scanner: Callable[[ast.Module, str], list[Violation]]) -> tuple[list[Violation], list[object]]:
+    def run(
+        scanner: Callable[[ast.Module, str], list[Violation]],
+    ) -> tuple[list[Violation], list[object]]:
         events: list[object] = []
-        values = [] if kind in {"empty", "empty-subclass", "foreign-empty"} else ["listen_key", "plain", "POST"]
-
-        class Names(list[str]):
-            def __bool__(self) -> bool:
-                raise AssertionError("a list subclass must use its original iterator")
-
-            def __iter__(self) -> Iterator[str]:
-                events.append("iter")
-                for value in values:
-                    events.append(("yield", value))
-                    yield value
-
-        class Foreign:
-            def __getattribute__(self, name: str) -> object:
-                if name == "__class__":
-                    raise AssertionError("the consumer must not query a foreign __class__")
-                return cast("object", object.__getattribute__(self, name))
-
-            def __bool__(self) -> bool:
-                raise AssertionError("a foreign iterable must not be tested for truth")
-
-            def __iter__(self) -> Iterator[str]:
-                events.append("iter")
-                for value in values:
-                    events.append(("yield", value))
-                    yield value
-
-        def identifiers(node: ast.AST) -> object:
-            events.append(("identifiers", node.lineno if hasattr(node, "lineno") else 0))
-            if kind.endswith("subclass"):
-                return Names()
-            if kind.startswith("foreign"):
-                return Foreign()
-            return values.copy()
+        identifiers = _native_empty_bypass_identifiers(kind, events)
 
         tree = ast.parse("x = 1\n")
         with monkeypatch.context() as patch:
@@ -1115,9 +1141,21 @@ def test_native_empty_bypass_preserves_iterator_protocol_and_order(
     current, current_events = run(scope_rule._stream_findings)
     assert current == old
     assert current_events == old_events
-    assert len([event for event in current_events if isinstance(event, tuple) and event[0] == "identifiers"]) == len(list(ast.walk(ast.parse("x = 1\n"))))
-    expected = [] if kind in {"empty", "empty-subclass", "foreign-empty"} else ["identifier listen_key", "identifier POST"]
-    assert [finding.detail for finding in current] == expected * len(list(ast.walk(ast.parse("x = 1\n"))))
+    assert len(
+        [
+            event
+            for event in current_events
+            if isinstance(event, tuple) and event[0] == "identifiers"
+        ]
+    ) == len(list(ast.walk(ast.parse("x = 1\n"))))
+    expected = (
+        []
+        if kind in {"empty", "empty-subclass", "foreign-empty"}
+        else ["identifier listen_key", "identifier POST"]
+    )
+    assert [finding.detail for finding in current] == expected * len(
+        list(ast.walk(ast.parse("x = 1\n")))
+    )
     if "subclass" in kind or kind.startswith("foreign"):
         assert current_events.count("iter") == len(list(ast.walk(ast.parse("x = 1\n"))))
 
@@ -1125,12 +1163,17 @@ def test_native_empty_bypass_preserves_iterator_protocol_and_order(
 def test_native_empty_bypass_keeps_custom_class_and_live_ast_alias_behavior(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    original_name, original_attribute, original_function = ast.Name, ast.Attribute, ast.FunctionDef
+    original_attribute, original_function = ast.Attribute, ast.FunctionDef
 
-    def run(scanner: Callable[[ast.Module, str], list[Violation]]) -> tuple[list[Violation], list[object]]:
+    def run(
+        scanner: Callable[[ast.Module, str], list[Violation]],
+    ) -> tuple[list[Violation], list[object]]:
         events: list[object] = []
 
-        class AliasedName(original_name):
+        class AliasedName(ast.Name):
+            attr: str
+            name: str
+            body: list[ast.stmt]
             reported: type[ast.AST]
 
             def __getattribute__(self, name: str) -> object:
@@ -1163,14 +1206,17 @@ def test_native_empty_bypass_keeps_custom_class_and_live_ast_alias_behavior(
     assert current_events == old_events
     assert current_events.count("reported-class") > 0
     assert [(finding.line, finding.detail) for finding in current] == [
-        (1, "identifier listen_key"), (2, "identifier user_data_stream"),
+        (1, "identifier listen_key"),
+        (2, "identifier user_data_stream"),
     ]
 
 
 def test_native_empty_bypass_retains_getter_donation_before_predicate(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    def run(scanner: Callable[[ast.Module, str], list[Violation]]) -> tuple[list[Violation], list[object]]:
+    def run(
+        scanner: Callable[[ast.Module, str], list[Violation]],
+    ) -> tuple[list[Violation], list[object]]:
         events: list[object] = []
 
         class Search:
@@ -1201,9 +1247,12 @@ def test_native_empty_bypass_retains_getter_donation_before_predicate(
 
 @pytest.mark.parametrize("stage", ["search", "truth", "membership"])
 def test_native_empty_bypass_retains_generator_stopiteration_translation(
-    monkeypatch: pytest.MonkeyPatch, stage: str,
+    monkeypatch: pytest.MonkeyPatch,
+    stage: str,
 ) -> None:
-    def run(scanner: Callable[[ast.Module, str], list[Violation]]) -> tuple[str, tuple[object, ...], list[object]]:
+    def run(
+        scanner: Callable[[ast.Module, str], list[Violation]],
+    ) -> tuple[str, tuple[object, ...], list[object]]:
         events: list[object] = []
 
         class Truth:
@@ -1224,10 +1273,10 @@ def test_native_empty_bypass_retains_generator_stopiteration_translation(
                 raise StopIteration("same-stop")
 
         with monkeypatch.context() as patch:
-            patch.setattr(scope_rule, "_identifiers", lambda node: ["listen_key"])
+            patch.setattr(scope_rule, "_identifiers", lambda _node: ["listen_key"])
             patch.setattr(scope_rule, "_STREAM_IDENTIFIER", Search())
             patch.setattr(scope_rule, "_STREAM_WRITE_VERBS", Members())
-            with pytest.raises(RuntimeError, match="^generator raised StopIteration$") as caught:
+            with pytest.raises(RuntimeError, match=r"^generator raised StopIteration$") as caught:
                 scanner(ast.parse(""), "stop.py")
         assert isinstance(caught.value.__cause__, StopIteration)
         assert caught.value.__cause__.args == ("same-stop",)
@@ -1239,13 +1288,13 @@ def test_native_empty_bypass_retains_generator_stopiteration_translation(
 def test_native_empty_bypass_does_not_wrap_helper_stopiteration(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    def identifiers(node: ast.AST) -> list[str]:
+    def identifiers(_node: ast.AST) -> list[str]:
         raise StopIteration("before-generator")
 
     with monkeypatch.context() as patch:
         patch.setattr(scope_rule, "_identifiers", identifiers)
         for scanner in (_before_native_empty_bypass(), scope_rule._stream_findings):
-            with pytest.raises(StopIteration, match="^before-generator$") as caught:
+            with pytest.raises(StopIteration, match=r"^before-generator$") as caught:
                 scanner(ast.parse(""), "helper-stop.py")
             assert caught.value.__cause__ is None
 
@@ -1257,17 +1306,18 @@ def test_native_empty_bypass_does_not_extend_fresh_name_lifetimes(
         events: list[object] = []
 
         class Name(str):
-            index: int
+            __slots__ = ("marker",)
+            marker: int
 
             def __del__(self) -> None:
-                events.append(("delete", self.index))
+                events.append(("delete", self.marker))
 
-        def identifiers(node: ast.AST) -> list[str]:
+        def identifiers(_node: ast.AST) -> list[str]:
             events.append("identifiers")
             names: list[str] = []
             for index, text in enumerate(("plain_a", "plain_b", "listen_key")):
                 value = Name(text)
-                value.index = index
+                value.marker = index
                 names.append(value)
             return names
 

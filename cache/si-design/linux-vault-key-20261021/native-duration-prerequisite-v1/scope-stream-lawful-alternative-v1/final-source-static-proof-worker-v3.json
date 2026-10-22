@@ -1,0 +1,81 @@
+{
+  "status": "CACHE_SOURCE_AND_SELECTED_STATICS_CLEAR_FUNCTIONAL_UNEXECUTED",
+  "candidate": [
+    {
+      "path": ".cache/si-design/linux-vault-key-20261021/native-duration-prerequisite-v1/scope-stream-lawful-alternative-v1/candidate/tests/architecture/rules/scope.py",
+      "sha256": "55a36c95ac7e5b0125eda58d5be931e061a4df612359d7f08862995f955d1ff9",
+      "bytes": 49300
+    },
+    {
+      "path": ".cache/si-design/linux-vault-key-20261021/native-duration-prerequisite-v1/scope-stream-lawful-alternative-v1/candidate/tests/unit/boundary/test_scope_rule.py",
+      "sha256": "67290397aab868d489d84a9190519ce4cf42ee8b47d1e756a9d81d939655fc16",
+      "bytes": 61917
+    }
+  ],
+  "initial_preparation_packet_immutable": {
+    "path": ".cache/si-design/linux-vault-key-20261021/native-duration-prerequisite-v1/scope-stream-lawful-alternative-v1/source-PREP-packet-worker-v1.json",
+    "sha256": "23653190fe40f41a83cca24f6e96bbe368694481df1da5dbf07d5a23711c8381",
+    "bytes": 1368
+  },
+  "initial_candidate_history": [
+    {
+      "path": ".cache/si-design/linux-vault-key-20261021/native-duration-prerequisite-v1/scope-stream-lawful-alternative-v1/history-source-pre-statics-v2/tests/architecture/rules/scope.py",
+      "sha256": "3864e0e4b897ce246c51e3e83dc79044566d60b0a2ec305a8b8a597dcab91693",
+      "bytes": 49286
+    },
+    {
+      "path": ".cache/si-design/linux-vault-key-20261021/native-duration-prerequisite-v1/scope-stream-lawful-alternative-v1/history-source-pre-statics-v2/tests/unit/boundary/test_scope_rule.py",
+      "sha256": "516741849f00646b5138256a692500777f4f855273a789a6ce762ec724754023",
+      "bytes": 61319
+    }
+  ],
+  "intermediate_candidate_history": [
+    {
+      "path": ".cache/si-design/linux-vault-key-20261021/native-duration-prerequisite-v1/scope-stream-lawful-alternative-v1/history-source-pre-statics-v3/tests/architecture/rules/scope.py",
+      "sha256": "3864e0e4b897ce246c51e3e83dc79044566d60b0a2ec305a8b8a597dcab91693",
+      "bytes": 49286
+    },
+    {
+      "path": ".cache/si-design/linux-vault-key-20261021/native-duration-prerequisite-v1/scope-stream-lawful-alternative-v1/history-source-pre-statics-v3/tests/unit/boundary/test_scope_rule.py",
+      "sha256": "0101ebfb81cbe50315028e852d16b5114dd7838c9a7b17e93378758addaa853b",
+      "bytes": 61913
+    }
+  ],
+  "static_RED_receipts_preserved": [
+    {
+      "path": ".cache/si-design/linux-vault-key-20261021/native-duration-prerequisite-v1/scope-stream-lawful-alternative-v1/statics-run0001/receipt.json",
+      "sha256": "b3d145e34e1bcd93af0be95166d57bb537d3d7e921391bda6c6fdf6129a9ad69",
+      "bytes": 2776
+    },
+    {
+      "path": ".cache/si-design/linux-vault-key-20261021/native-duration-prerequisite-v1/scope-stream-lawful-alternative-v1/statics-run0002/receipt.json",
+      "sha256": "9d27a4fc619743596abca22d581979f33e800363587153d9afce0c54db709e97",
+      "bytes": 4865
+    }
+  ],
+  "final_static_receipt": {
+    "path": ".cache/si-design/linux-vault-key-20261021/native-duration-prerequisite-v1/scope-stream-lawful-alternative-v1/statics-run0003/receipt.json",
+    "sha256": "627b6cc9b4a1ac6eb36a4014161380ef54b8c17f0c4c17213aa32d4ec67ce7fa",
+    "bytes": 4372
+  },
+  "source_raw_inverse_replace_only_one_function_with_preserved_original": true,
+  "all_other_rule_top_level_AST_exact": true,
+  "all_original_test_definitions_assertions_decorators_AST_exact": true,
+  "original_test_all_non_import_module_nodes_AST_exact_after_removing_new_defs_and_TYPE_CHECKING": true,
+  "literal_reference_whole_original_function_AST_exact_name_normalized_only": true,
+  "original_assert_count": 103,
+  "new_case_forecast_not_collected": 13,
+  "selected_static_results": "Ruff ALL + format each2, strict shadow mypy2 all0. Imported-module diagnostics silent; no whole-tree static claim.",
+  "source_repair_delta": "Production annotation erases incompatible static generic parameters of the exact same runtime list class; new-test fixes only imports, concrete fixture factoring, formatting, slot marker naming and annotations. No policy/noqa/threshold exemption.",
+  "mechanism_and_limits": {
+    "guard": "Native list and type classes come only from the function's unexposed findings=[] object, whose builtin C type/metaclass are immutable. No global list/type or ast alias is trusted.",
+    "exact_empty_only": "The native one-argument type operation does not access a foreign __class__. Truth testing is short-circuited unless the result's exact type is native list. All foreign iterables/list subclasses follow the original generator consumer.",
+    "same_calls": "_identifiers executes exactly once at the same final per-node point; all 16 isinstance checks, class/field getters, three AST walks, folded_children and folding calls are unchanged.",
+    "empty_branch": "Only native empty-list iterator/generator allocation and native list.extend(empty) are omitted; such a list has no application iteration/truth hooks or payload finalizers.",
+    "nonempty_fallback": "The original generator body, ordered dynamic globals, short-circuit predicates, Violation construction and PEP479 translation remain. Transfer the identifiers list into the generator, then drop its extra local reference before consumption; finally delete the temporary generator, including exceptional paths.",
+    "work_claim": "Structurally omits one generator construction and an empty native list.extend per exact-empty result. Adds native container guard operations; no wall-time/speedup or timeout-cause claim.",
+    "boundary": "No AST provenance or no-callback assumption. This is ordinary interpreter-level behavior; arbitrary frame-local/code/interpreter rewriting and GC scheduling are not claimed to be invariant under a source edit."
+  },
+  "runtime_imports_scanner_benchmarks_Clock_probes": 0,
+  "adoption_or_runtime_release": false
+}

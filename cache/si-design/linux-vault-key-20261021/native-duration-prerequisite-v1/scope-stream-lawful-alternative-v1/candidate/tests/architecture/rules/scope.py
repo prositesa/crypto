@@ -900,7 +900,7 @@ def _stream_findings(tree: ast.Module, label: str) -> list[Violation]:
         for child in (node.left, node.right)
     }
     findings: list[Violation] = []
-    native_list_type = findings.__class__
+    native_list_type: type[object] = findings.__class__
     native_type = native_list_type.__class__
     for node in ast.walk(tree):
         line = getattr(node, "lineno", 0)

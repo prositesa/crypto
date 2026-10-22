@@ -309,6 +309,8 @@ def _failure(raw: bytes, nodeid: str) -> tuple[str, str]:
             or list(tree.iter("skipped"))
         ):
             _refuse()
+        if cases[0].findall("failure") != failures:
+            _refuse()
         if (
             cases[0].attrib["classname"].replace(".", "/") + ".py::" + cases[0].attrib["name"]
             != nodeid

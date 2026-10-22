@@ -1,0 +1,49 @@
+{
+  "status": "PROPOSED_FRESH_RUNTIME_AND_CAUSAL_ONLY_NOT_GRANTED_OR_EXECUTED",
+  "baseline": "Only new test_atomic_file_replace module,53 static forecast/22 families. First focused fixture/positive+two-fault+stage controls, then final exact module A/Bx64+ARM if root grants. Never donate old70/133 runtime.",
+  "isolation": "Existing immutable Python3.14.8 b04f AMD/6be338 ARM images only, networknone/user1000/defaultHOME/read-onlysource/privatecopy and private /vault-test tmpfs0700uid1000. No root repo/account/key/env mounts or external services.",
+  "small_fresh_causal_proposals": [
+    [
+      "AW01-nofollow-entry",
+      "Follow the current primary symlink in _write_named_file; same-old-inode symlink + no-open spy must refuse before creation."
+    ],
+    [
+      "AW02-write-all",
+      "Skip remaining positive short writes; complete new bytes/old previous oracle must fail."
+    ],
+    [
+      "AW03-file-barrier-close",
+      "Omit new-file fsync or close-before-link; exact real event order must fail."
+    ],
+    [
+      "AW04-previous-barrier",
+      "Omit previous-directory fsync before primary; stage/order oracles must fail."
+    ],
+    [
+      "AW05-primary-attempt-fact",
+      "Record attempted only after returned replace; primary-completed-then-raised must remain UNKNOWN."
+    ],
+    [
+      "AW06-collision-ownership",
+      "Infer cleanup ownership after raised EEXIST/link using matching old inode; foreign matching hardlink must survive."
+    ],
+    [
+      "AW07-commit-facts-cleanup",
+      "Erase primary/barrier facts on final cleanup failure; new primary and returned barrier must remain recorded."
+    ],
+    [
+      "AW08-control-handler-regression",
+      "Restore only b811 handler/outer-control structure; original errnoKC must survive distinct cleanupSystemExit."
+    ],
+    [
+      "AW09-owned-identity-cleanup",
+      "Unlink a replaced temporary name without identity check; foreign substitution must survive."
+    ],
+    [
+      "AW10-registration-close",
+      "Omit close of unregistered returned FD on appendfailure; held real FD must be EBADF after one close."
+    ]
+  ],
+  "credit": "Each control needs its own final-source mutant hash, focused unchanged baseline PASS and functional FAIL (not import/collection errors). No mutant or baseline has run yet. Do not expand automatically or claim exhaustive mutation coverage.",
+  "deferred": "No full owner lock5s/no-lost-update/generation/time/nonce authority, two-writer/kill9-200/powerloss/backup/rotation/restore/currentness/antirollback/serviceOPEN/mail/actualSI3 proof."
+}

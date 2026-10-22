@@ -34,6 +34,7 @@ _DIR_FLAGS = os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW | os.O_CLOEXEC
 _FILE_FLAGS = os.O_RDONLY | os.O_NOFOLLOW | os.O_CLOEXEC | os.O_NONBLOCK
 _open, _fstat, _read, _close = os.open, os.fstat, os.read, os.close
 _UID_SENTINEL = 2**32 - 1
+_DIRECTORY_MODE, _FILE_MODE = 0o700, 0o600
 
 
 def _capture_keys(value: object) -> tuple[Subkeys, ...] | None:
@@ -71,10 +72,10 @@ def _components(directory: object, uid: object) -> tuple[str, ...] | None:
     ):
         return None
     parts = tuple(directory[1:].split("/"))
-    return parts if all(part and part != "." and part != ".." for part in parts) else None
+    return parts if all(part and part not in (".", "..") for part in parts) else None
 
 
-def _fs_reason(error: OSError, primary: bool) -> str:
+def _fs_reason(error: OSError, *, primary: bool) -> str:
     code = error.errno
     if type(code) is int:
         if code in (errno.EACCES, errno.EPERM, errno.ELOOP, errno.ENOTDIR):
@@ -84,16 +85,20 @@ def _fs_reason(error: OSError, primary: bool) -> str:
     return "STORAGE"
 
 
-def _directory_ok(info: os.stat_result, uid: int, final: bool) -> bool:
+def _directory_ok(info: os.stat_result, uid: int, *, final: bool) -> bool:
     if not stat.S_ISDIR(info.st_mode):
         return False
     if final:
-        return info.st_uid == uid and stat.S_IMODE(info.st_mode) == 0o700
+        return info.st_uid == uid and stat.S_IMODE(info.st_mode) == _DIRECTORY_MODE
     return info.st_uid in (0, uid) and not info.st_mode & 0o022
 
 
 def _file_ok(info: os.stat_result, uid: int) -> bool:
-    return stat.S_ISREG(info.st_mode) and info.st_uid == uid and stat.S_IMODE(info.st_mode) == 0o600
+    return (
+        stat.S_ISREG(info.st_mode)
+        and info.st_uid == uid
+        and stat.S_IMODE(info.st_mode) == _FILE_MODE
+    )
 
 
 def _snapshot(info: os.stat_result) -> tuple[int, ...]:
@@ -143,15 +148,15 @@ def _acquire(path: str, flags: int, fds: list[int], *, dir_fd: int | None = None
     except BaseException:
         # Registration can itself fail (e.g. MemoryError). This FD is not in the
         # owned list, so attempt its close exactly once, preserving the failure.
-        try:
+        try:  # noqa: SIM105 -- Avoid allocating a context manager on registration failure.
             _close(fd)
-        except BaseException:
+        except BaseException:  # noqa: BLE001, S110 -- Preserve original failure; no raw logging.
             pass
         raise
     return fd
 
 
-def _perform(
+def _perform(  # noqa: PLR0911 -- Each fixed stage refusal remains explicit.
     parts: tuple[str, ...],
     uid: int,
     keys: tuple[Subkeys, ...] | None,
@@ -161,11 +166,11 @@ def _perform(
     primary = False
     try:
         parent = _acquire("/", _DIR_FLAGS, fds)
-        if not _directory_ok(_fstat(parent), uid, False):
+        if not _directory_ok(_fstat(parent), uid, final=False):
             return "PERMISSIONS", None
         for position, part in enumerate(parts):
             parent = _acquire(part, _DIR_FLAGS, fds, dir_fd=parent)
-            if not _directory_ok(_fstat(parent), uid, position == len(parts) - 1):
+            if not _directory_ok(_fstat(parent), uid, final=position == len(parts) - 1):
                 return "PERMISSIONS", None
         primary = True
         fd = _acquire("vault.tv1", _FILE_FLAGS, fds, dir_fd=parent)
@@ -190,12 +195,12 @@ def _perform(
             return "CORRUPT", None
         return _authenticate(b"".join(chunks), keys, namespace)
     except OSError as error:
-        return _fs_reason(error, primary), None
+        return _fs_reason(error, primary=primary), None
     except Exception:  # noqa: BLE001 -- Fixed storage refusal without path/library detail.
         return "STORAGE", None
 
 
-def _close_once(fds: list[int], unwinding: bool) -> bool:
+def _close_once(fds: list[int], *, unwinding: bool) -> bool:
     failed = False
     pending: BaseException | None = None
     while fds:
@@ -204,7 +209,7 @@ def _close_once(fds: list[int], unwinding: bool) -> bool:
             _close(fd)
         except Exception:  # noqa: BLE001 -- One attempt; never retry an ambiguous FD number.
             failed = True
-        except BaseException as error:  # Preserve an already active process-control exception.
+        except BaseException as error:  # noqa: BLE001 -- Preserve active process-control exception.
             if pending is None:
                 pending = error
     if pending is not None and not unwinding:
@@ -223,7 +228,7 @@ def _io_closed(
         unwinding = True
         raise
     finally:
-        close_failed = _close_once(fds, unwinding)
+        close_failed = _close_once(fds, unwinding=unwinding)
     if answer is not None and close_failed:
         return "STORAGE", None
     return reason, answer

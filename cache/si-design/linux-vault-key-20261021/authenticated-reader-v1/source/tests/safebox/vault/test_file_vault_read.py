@@ -457,7 +457,7 @@ def test_real_atomic_rename_may_refuse_or_return_historical_generation(
 
 
 @pytest.mark.parametrize(
-    "case,error_type,message",
+    ("case", "error_type", "message"),
     [
         ("format", VaultFormatError, "FORMAT_UNSUPPORTED"),
         ("empty", VaultKeyMissingError, "KEY_MISSING"),
@@ -570,13 +570,13 @@ def test_foreign_oserror_path_never_escapes_owned_error(
 def test_real_fd_stability_on_success_and_refusals(directory: Path) -> None:
     key = keys()
     primary = write_file(directory, sealed(key))
-    before = set(os.listdir("/proc/self/fd"))
+    before = set(Path("/proc/self/fd").iterdir())
     for _ in range(8):
         assert read(directory, (key,)) is not None
         refusal(lambda: read(directory, ()), VaultKeyMissingError, "KEY_MISSING")
     primary.unlink()
     refusal(lambda: read(directory, (key,)), VaultFileAbsentError, "ABSENT")
-    assert set(os.listdir("/proc/self/fd")) == before
+    assert set(Path("/proc/self/fd").iterdir()) == before
 
 
 @pytest.mark.parametrize("operation", ["success", "format", "control"])
@@ -617,7 +617,7 @@ def test_close_once_reverse_order_failure_precedence_and_process_control(
     assert attempted == list(reversed(acquired))
     assert len(set(attempted)) == len(attempted)
     for fd in acquired:
-        with pytest.raises(OSError) as caught:
+        with pytest.raises(OSError, match="Bad file descriptor") as caught:
             os.fstat(fd)
         assert caught.value.errno == errno.EBADF
 
@@ -641,6 +641,6 @@ def test_registration_failure_closes_new_untracked_native_fd_once(
     with pytest.raises(MemoryError, match="synthetic registration failure"):
         reader._acquire(str(directory), reader._DIR_FLAGS, FailAppend())
     assert len(attempted) == 1
-    with pytest.raises(OSError) as caught:
+    with pytest.raises(OSError, match="Bad file descriptor") as caught:
         os.fstat(attempted[0])
     assert caught.value.errno == errno.EBADF

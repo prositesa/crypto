@@ -103,7 +103,7 @@ for architecture, leg in (("amd64", "A"), ("amd64", "B"), ("arm64", "A"), ("arm6
         (out / "report.xml").write_bytes(report)
         assert sha(out / "report.xml") == proof["junit_raw_sha256"]
         write(out / "proof.json", proof)
-    vv = [m.group(1).decode("utf-8") for m in re.finditer(rb"^(tests/\S+::\S+) PASSED", stdout, re.MULTILINE)]
+    vv = [m.group(1).decode("utf-8") for m in re.finditer(rb"^(tests/[^\r\n]+?::[^\r\n]+?) PASSED(?: \[\s*\d+%\])?\r?$", stdout, re.MULTILINE)]
     exact = pins_of(HERE / "runtime-source") == expected
     green = (code == 0 and proof is not None and proof["all_selected_passed_no_skips_errors"]
              and vv == proof["collected_unique_nodeids"] and len(vv) == len(set(vv)) == plan["static_case_forecast"] and exact)

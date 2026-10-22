@@ -18,7 +18,7 @@ from decimal import Decimal
 from fractions import Fraction
 from math import gcd
 from threading import Lock
-from types import MappingProxyType
+from types import FunctionType, MappingProxyType
 from typing import TYPE_CHECKING, Literal
 
 from pydantic import BaseModel, TypeAdapter
@@ -62,7 +62,7 @@ from trader_domain.risk_book import RiskScope
 from trader_domain.risk_codes import RiskCode
 from trader_domain.risk_inputs import Count, FeeRates, ReservationView
 from trader_domain.risk_intent import NEW_TRADE, IntentEffect, RiskBook, TradeIntent
-from trader_domain.risk_ports import AuditWriteError, GateAnswer, RiskStoreError
+from trader_domain.risk_ports import AuditWriteError, GateAnswer, GuardUnavailable, RiskStoreError
 from trader_domain.risk_records import (
     GENESIS_HASH,
     KillSwitchEngaged,
@@ -92,8 +92,15 @@ from trader_domain.venues import InstrumentKey, VenueId
 from trader_domain.virtual_account import VirtualAccountConfig, copy_virtual_account_config
 
 if TYPE_CHECKING:
-    from trader.risk.paper_guard import PaperGuardOwner
+    from trader.risk.paper_guard import (
+        PaperGuardOwner,
+        _GuardActive,
+        _GuardCommitCutset,
+        _GuardCommitSlots,
+    )
+    from trader_domain.guard_wire import CeilingView, GuardFacts
     from trader_domain.risk_evaluate import EvaluationPolicy
+    from trader_domain.risk_inputs import GuardOrigin
     from trader_domain.risk_limits import RiskLimitSet
 
 
@@ -916,6 +923,48 @@ def _cash_for(
     )
 
 
+type _GuardAssociation = tuple[_GuardActive, _GuardCommitCutset, _GuardCommitSlots]
+type _GuardMatch = Callable[
+    [PaperGuardOwner, _Root, CeilingView | None, GuardFacts | None, GuardOrigin | None],
+    _GuardAssociation,
+]
+type _GuardCurrent = Callable[
+    [PaperGuardOwner, _Root, _GuardActive, _GuardCommitCutset, _GuardCommitSlots], bool
+]
+type _GuardOperations = tuple[type[PaperGuardOwner], _GuardMatch, _GuardCurrent]
+
+
+def _make_guard_operation_binding() -> tuple[
+    Callable[[type["PaperGuardOwner"], _GuardMatch, _GuardCurrent], None],
+    Callable[[], _GuardOperations],
+]:
+    """Resolve the existing import cycle once, before any repository/source callback.
+
+    This holds original function metadata, never guard data or source authority.
+    Early pre-seeding makes the real guard module's one installation fail before
+    any repository exists; it cannot turn donor operations into a native source.
+    """
+    operations: _GuardOperations | None = None
+
+    def bind(kind: type["PaperGuardOwner"], check: _GuardMatch, current: _GuardCurrent) -> None:
+        nonlocal operations
+        if operations is not None:
+            raise TypeError("original guard operation metadata is already installed")
+        if type(check) is not FunctionType or type(current) is not FunctionType:
+            raise TypeError("guard operation metadata needs original functions")
+        operations = kind, check, current
+
+    def read() -> _GuardOperations:
+        if operations is None:
+            raise InvalidCommit("original guard operation metadata is not installed")
+        return operations
+
+    return bind, read
+
+
+_BIND_GUARD_COMMIT_OPERATIONS, _READ_GUARD_COMMIT_OPERATIONS = _make_guard_operation_binding()
+
+
 type _RiskAssociation = tuple[
     _ConfigActive,
     tuple[_RiskSlotSnapshot, ...],
@@ -938,12 +987,21 @@ type _FeeCurrent = Callable[
         _ConfigActive,
         tuple[_RiskSlotSnapshot, ...],
         _RiskAssociation,
+        PaperGuardOwner,
+        _GuardAssociation,
     ],
     bool,
 ]
 type _FeeAssociate = Callable[
     [MemoryRiskRepository, _Root, _Root | None, RequestKey],
-    tuple[PaperConfigurationOwner, _ConfigActive, tuple[_RiskSlotSnapshot, ...], _RiskAssociation]
+    tuple[
+        PaperConfigurationOwner,
+        _ConfigActive,
+        tuple[_RiskSlotSnapshot, ...],
+        _RiskAssociation,
+        PaperGuardOwner,
+        _GuardAssociation,
+    ]
     | None,
 ]
 type _FeeOperation[Result] = Callable[
@@ -958,8 +1016,16 @@ def _fee_association(
     key: RequestKey,
     check_fees: _FeeMatch,
     check_risk: _RiskMatch,
+    read_guards: Callable[[], _GuardOperations],
 ) -> (
-    tuple[PaperConfigurationOwner, _ConfigActive, tuple[_RiskSlotSnapshot, ...], _RiskAssociation]
+    tuple[
+        PaperConfigurationOwner,
+        _ConfigActive,
+        tuple[_RiskSlotSnapshot, ...],
+        _RiskAssociation,
+        "PaperGuardOwner",
+        _GuardAssociation,
+    ]
     | None
 ):
     """After full context validation, bind every virtual positive to the actual source."""
@@ -997,14 +1063,21 @@ def _fee_association(
         raise InvalidCommit("virtual risk increase needs its actual configured fees")
     try:
         risk_association = check_risk(owner, base, context.payload.decision.limits, policy)
+        guard_kind, guard_check, _guard_current = read_guards()
+        guard_owner = repository._paper_guards.get(key[0])  # noqa: SLF001 - fixed actual owner
+        if type(guard_owner) is not guard_kind:
+            raise InvalidCommit("virtual risk increase needs its actual initial guard")
+        guard_association = guard_check(
+            guard_owner, base, policy.ceiling, policy.guard, policy.guard_origin
+        )
         active, slots = check_fees(
             owner, base, selection, effective, context.payload.decision.inputs.fees
         )
-    except (ValueError, TypeError, RiskStoreError) as exc:
+    except (ValueError, TypeError, RiskStoreError, GuardUnavailable) as exc:
         if repository._capture_root() is not base:  # noqa: SLF001 - existing final CAS decides Stale
             return None
         raise InvalidCommit("configured fees are not this actual source") from exc
-    return owner, active, slots, risk_association
+    return owner, active, slots, risk_association, guard_owner, guard_association
 
 
 def _hold_fee_operations[Result](
@@ -1016,16 +1089,24 @@ def _hold_fee_operations[Result](
     risk_check = PaperConfigurationOwner._check_risk_model  # noqa: SLF001 - held configured matcher
     risk_current = PaperConfigurationOwner._risk_current  # noqa: SLF001 - held bounded model check
     original_association = _fee_association
+    read_guards = _READ_GUARD_COMMIT_OPERATIONS
 
     def associate(
         repository: "MemoryRiskRepository", base: _Root, candidate: _Root | None, key: RequestKey
     ) -> (
         tuple[
-            PaperConfigurationOwner, _ConfigActive, tuple[_RiskSlotSnapshot, ...], _RiskAssociation
+            PaperConfigurationOwner,
+            _ConfigActive,
+            tuple[_RiskSlotSnapshot, ...],
+            _RiskAssociation,
+            "PaperGuardOwner",
+            _GuardAssociation,
         ]
         | None
     ):
-        return original_association(repository, base, candidate, key, check, risk_check)
+        return original_association(
+            repository, base, candidate, key, check, risk_check, read_guards
+        )
 
     def current(
         owner: PaperConfigurationOwner,
@@ -1033,8 +1114,15 @@ def _hold_fee_operations[Result](
         active: _ConfigActive,
         slots: tuple[_RiskSlotSnapshot, ...],
         risk: _RiskAssociation,
+        guard_owner: "PaperGuardOwner",
+        guard: _GuardAssociation,
     ) -> bool:
-        return fee_current(owner, root, active, slots) and risk_current(owner, root, *risk)
+        guard_current = read_guards()[2]
+        return (
+            fee_current(owner, root, active, slots)
+            and risk_current(owner, root, *risk)
+            and guard_current(guard_owner, root, *guard)
+        )
 
     def invoke(repository: MemoryRiskRepository, unit: PreparedDecision) -> Result:
         return operation(repository, associate, current, unit)
@@ -1260,6 +1348,8 @@ class MemoryRiskRepository:
                         fee_association[1],
                         fee_association[2],
                         fee_association[3],
+                        fee_association[4],
+                        fee_association[5],
                     )
                 )
             ):

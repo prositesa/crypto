@@ -23,7 +23,13 @@ from typing import TYPE_CHECKING, Concatenate, Literal, cast
 
 from pydantic import BaseModel
 
-from trader.risk.memory_store import AdmissionStamp, MemoryRiskRepository, _Book, _Root
+from trader.risk.memory_store import (
+    _BIND_GUARD_COMMIT_OPERATIONS,
+    AdmissionStamp,
+    MemoryRiskRepository,
+    _Book,
+    _Root,
+)
 from trader.risk.paper_config import (
     _NATIVE_ABSENT,
     _ConfigActive,
@@ -96,6 +102,7 @@ _GUARD_OWNER_FIELDS = (
     "_attempted",
     "_attempt_token",
     "_prepared",
+    "_commit_source",
 )
 
 
@@ -697,6 +704,7 @@ class _PreparedAssociation:
     registration: _NativePaperGuardLoad
     binding: _NativeBinding
     anchor: _FinancialAnchor
+    commit_cutset: _GuardCommitCutset
 
 
 @dataclass(frozen=True, slots=True)
@@ -1104,6 +1112,507 @@ def _view(root: _Root, book: RiskBook) -> PaperGuardView:
     )
 
 
+_GUARD_COMMIT_CELL_PARTS = 2
+_GUARD_COMMIT_CUTSET_PARTS = 9
+_GUARD_COMMIT_FINANCIAL_PARTS = 5
+_GUARD_COMMIT_OWNER_VALUES = len(_GUARD_OWNER_FIELDS)
+
+
+type _GuardCommitSlot = tuple[object, type[object], str, MemberDescriptorType, object]
+type _GuardCommitSlots = tuple[_GuardCommitSlot, ...]
+type _GuardCommitStorage = tuple[
+    _NativeStorage, object, type[object], GetSetDescriptorType, dict[str, object]
+]
+type _GuardCommitLink = tuple[
+    _NativeIdentityLink, dict[str, object] | MappingProxyType[str, object], str, object
+]
+type _GuardCommitModel = tuple[GuardOrigin, dict[str, object], tuple[object, ...], set[str]]
+type _GuardCommitEvidenceMap = tuple[
+    MappingProxyType[object, object], tuple[object, ...], tuple[object, ...]
+]
+type _GuardCommitCutset = tuple[
+    _GuardCommitSlots,
+    tuple[_GuardCommitStorage, ...],
+    tuple[_GuardCommitLink, ...],
+    tuple[tuple[dict[str, object] | MappingProxyType[str, object], int], ...],
+    tuple[_GuardCommitModel, ...],
+    dict[str, object],
+    tuple[object, ...],
+    tuple[object, ...],
+    tuple[_GuardCommitEvidenceMap, ...],
+]
+
+
+def _guard_commit_slots(
+    value: object, kind: type[object], names: tuple[str, ...]
+) -> _GuardCommitSlots:
+    if type(value) is not kind:
+        raise TypeError("guard commit requires its original native record")
+    result: list[_GuardCommitSlot] = []
+    namespace = vars(kind)
+    for name in names:
+        descriptor = namespace.get(name)
+        if (
+            type(descriptor) is not MemberDescriptorType
+            or descriptor.__objclass__ is not kind
+            or descriptor.__name__ != name
+        ):
+            raise TypeError("guard commit requires original C slots")
+        result.append((value, kind, name, descriptor, descriptor.__get__(value, kind)))
+    return tuple(result)
+
+
+def _guard_commit_native_keys(storage: object, maximum: int) -> bool:
+    return (
+        (type(storage) is dict or type(storage) is MappingProxyType)
+        and len(cast("Mapping[object, object]", storage)) <= maximum
+        and all(type(name) is str for name in cast("Mapping[object, object]", storage))
+    )
+
+
+def _make_guard_map_retainer(
+    native_keys: Callable[[object, int], bool],
+    maps: list[tuple[dict[str, object] | MappingProxyType[str, object], int]],
+) -> Callable[[dict[str, object] | MappingProxyType[str, object]], None]:
+    seen: set[int] = set()
+
+    def remember(storage: dict[str, object] | MappingProxyType[str, object]) -> None:
+        if id(storage) in seen:
+            return
+        maximum = len(storage)
+        if not native_keys(storage, maximum):
+            raise TypeError("guard commit storage keys must be native text")
+        seen.add(id(storage))
+        maps.append((storage, maximum))
+
+    return remember
+
+
+def _make_guard_origin_retention() -> tuple[
+    Callable[
+        [object, Callable[[dict[str, object] | MappingProxyType[str, object]], None]],
+        _GuardCommitModel,
+    ],
+    Callable[[_GuardCommitModel], bool],
+]:
+    model_dict = cast("GetSetDescriptorType", BaseModel.__dict__["__dict__"])
+    fields_set = BaseModel.__dict__["__pydantic_fields_set__"]
+    extra = BaseModel.__dict__["__pydantic_extra__"]
+    private = BaseModel.__dict__["__pydantic_private__"]
+    kind = GuardOrigin
+    names = ("book", "source", "virtual_account_hash", "canary_source", "canary_other_venues")
+    native_keys = _guard_commit_native_keys
+
+    def capture(
+        value: object,
+        remember: Callable[[dict[str, object] | MappingProxyType[str, object]], None],
+    ) -> _GuardCommitModel:
+        storage: object = model_dict.__get__(value, kind)
+        field_set: object = fields_set.__get__(value, kind)
+        if (
+            type(storage) is not dict
+            or not native_keys(storage, len(names))
+            or set(cast("dict[str, object]", storage)) != set(names)
+        ):
+            raise TypeError("guard origin requires complete original native fields")
+        raw = cast("dict[str, object]", storage)
+        if not metadata(value, field_set):
+            raise TypeError("guard origin requires complete original model metadata")
+        remember(raw)
+        return (
+            cast("GuardOrigin", value),
+            raw,
+            tuple(raw[name] for name in names),
+            cast("set[str]", field_set),
+        )
+
+    def metadata(value: object, field_set: object) -> bool:
+        return (
+            type(field_set) is set
+            and len(cast("set[object]", field_set)) == len(names)
+            and all(type(name) is str for name in cast("set[object]", field_set))
+            and all(name in cast("set[str]", field_set) for name in names)
+            and extra.__get__(value, kind) is None
+            and private.__get__(value, kind) is None
+        )
+
+    def current(row: _GuardCommitModel) -> bool:
+        value, storage, values, original_fields = row
+        return (
+            type(value) is kind
+            and model_dict.__get__(value, kind) is storage
+            and native_keys(storage, len(names))
+            and len(storage) == len(names)
+            and all(
+                storage.get(name, _NATIVE_ABSENT) is expected
+                for name, expected in zip(names, values, strict=True)
+            )
+            and fields_set.__get__(value, kind) is original_fields
+            and metadata(value, original_fields)
+        )
+
+    return capture, current
+
+
+def _guard_commit_record_slots(
+    value: object,
+    schemas: tuple[tuple[type[object], tuple[str, ...]], ...],
+    slots: Callable[[object, type[object], tuple[str, ...]], _GuardCommitSlots],
+) -> _GuardCommitSlots:
+    kind = type(value)
+    selected = next((names for known, names in schemas if kind is known), None)
+    if selected is None:
+        raise TypeError("guard commit record has no finite original schema")
+    return slots(value, kind, selected)
+
+
+def _guard_commit_evidence_keys(keys: tuple[object, ...]) -> bool:
+    kinds = str, CeilingKey, ContractFamily, VenueId
+    return all(any(type(key) is kind for kind in kinds) for key in keys)
+
+
+def _guard_commit_require_finite(value: object) -> None:
+    if not cast("Decimal", value).is_finite():
+        raise TypeError("guard commit retains only original finite Decimal leaves")
+
+
+def _guard_commit_cutset_shape(cutset: object, raw: object) -> bool:
+    if type(cutset) is not tuple or len(cutset) != _GUARD_COMMIT_CUTSET_PARTS:
+        return False
+    values = cast("tuple[object, ...]", cutset)
+    owner, financial = values[6], values[7]
+    return (
+        type(owner) is tuple
+        and len(owner) == _GUARD_COMMIT_OWNER_VALUES
+        and owner[0] is raw
+        and type(financial) is tuple
+        and len(financial) == _GUARD_COMMIT_FINANCIAL_PARTS
+        and type(financial[0]) is str
+        and type(financial[1]) is int
+    )
+
+
+def _guard_commit_evidence_entry(value: object) -> _GuardCommitEvidenceMap:
+    evidence = cast("MappingProxyType[object, object]", value)
+    keys = tuple(evidence)
+    if not _guard_commit_evidence_keys(keys):
+        raise TypeError("guard commit mapping key has no original native type")
+    return evidence, keys, tuple(evidence[key] for key in keys)
+
+
+def _make_guard_evidence_visitor(
+    record_kinds: tuple[type[object], ...],
+    record: Callable[[object], _GuardCommitSlots],
+    capture_origin: Callable[
+        [object, Callable[[dict[str, object] | MappingProxyType[str, object]], None]],
+        _GuardCommitModel,
+    ],
+    remember: Callable[[dict[str, object] | MappingProxyType[str, object]], None],
+    rows: list[_GuardCommitSlot],
+    models: list[_GuardCommitModel],
+    evidence_maps: list[_GuardCommitEvidenceMap],
+) -> Callable[[object], None]:
+    seen: set[int] = set()
+    entry, finite = _guard_commit_evidence_entry, _guard_commit_require_finite
+    origin_kind, proxy = GuardOrigin, MappingProxyType
+
+    def visit(value: object) -> None:
+        if id(value) in seen:
+            return
+        seen.add(id(value))
+        kind = type(value)
+        if any(kind is known for known in record_kinds):
+            added = record(value)
+            rows.extend(added)
+            for _value, _kind, _name, _descriptor, item in added:
+                visit(item)
+        elif kind is origin_kind:
+            models.append(capture_origin(value, remember))
+        elif kind is tuple:
+            for item in cast("tuple[object, ...]", value):
+                visit(item)
+        elif kind is proxy:
+            evidence, keys, values = entry(value)
+            evidence_maps.append((evidence, keys, values))
+            for item in values:
+                visit(item)
+        elif kind is dict:
+            raise TypeError("guard commit evidence mappings must be privately frozen")
+        elif kind is Decimal:
+            finite(value)
+
+    return visit
+
+
+def _guard_commit_capture_native(
+    binding: _NativeBinding,
+    record: Callable[[object], _GuardCommitSlots],
+    remember: Callable[[dict[str, object] | MappingProxyType[str, object]], None],
+) -> _GuardCommitSlots:
+    rows: list[_GuardCommitSlot] = []
+    for value in (binding, binding.load, binding.composition):
+        rows.extend(record(value))
+    for row, _owned, _kind, _descriptor, storage in binding.storages:
+        rows.extend(record(row))
+        remember(storage)
+    for link_row, link_storage, _name, _expected in binding.links:
+        rows.extend(record(link_row))
+        remember(link_storage)
+    for profile_row in binding.profile_slots:
+        rows.extend(record(profile_row))
+    return tuple(rows)
+
+
+def _guard_commit_slots_current(rows: _GuardCommitSlots) -> bool:
+    return all(
+        type(value) is kind
+        and vars(kind).get(name) is descriptor
+        and descriptor.__get__(value, kind) is expected
+        for value, kind, name, descriptor, expected in rows
+    )
+
+
+def _guard_commit_storages_current(storages: tuple[_GuardCommitStorage, ...]) -> bool:
+    return all(
+        row.owner is owned
+        and row.kind is kind
+        and row.descriptor is descriptor
+        and row.storage is storage
+        and type(owned) is kind
+        and descriptor.__get__(owned, kind) is storage
+        for row, owned, kind, descriptor, storage in storages
+    )
+
+
+def _guard_commit_completion(name: str, expected: object, actual: object) -> bool:
+    if name == "alive":
+        return expected is True and actual is False
+    return (
+        type(expected) is str
+        and expected == "COMPLETE"
+        and type(actual) is str
+        and actual == "ENDED"
+    )
+
+
+def _make_guard_link_current() -> Callable[[tuple[_GuardCommitLink, ...], dict[str, object]], bool]:
+    completion = _guard_commit_completion
+    absent = _NATIVE_ABSENT
+
+    def current(links: tuple[_GuardCommitLink, ...], producer: dict[str, object]) -> bool:
+        count = 0
+        seen: set[str] = set()
+        for row, storage, name, expected in links:
+            if row.storage is not storage or row.name is not name or row.expected is not expected:
+                return False
+            actual = storage.get(name, absent)
+            if storage is producer and name in ("alive", "stage"):
+                if not completion(name, expected, actual):
+                    return False
+                count += 1
+                seen.add(name)
+            elif actual is not expected:
+                return False
+        return count == _GUARD_COMMIT_CELL_PARTS and seen == {"alive", "stage"}
+
+    return current
+
+
+def _make_guard_evidence_current() -> Callable[[_GuardCommitEvidenceMap], bool]:
+    proxy = MappingProxyType
+    valid_keys = _guard_commit_evidence_keys
+
+    def current(row: _GuardCommitEvidenceMap) -> bool:
+        evidence, keys, values = row
+        if type(evidence) is not proxy or len(evidence) != len(keys):
+            return False
+        actual_keys = tuple(evidence)
+        return (
+            valid_keys(actual_keys)
+            and all(actual is expected for actual, expected in zip(actual_keys, keys, strict=True))
+            and all(evidence[key] is expected for key, expected in zip(keys, values, strict=True))
+        )
+
+    return current
+
+
+def _make_guard_owner_current(
+    names: tuple[str, ...],
+) -> Callable[[tuple[object, ...]], bool]:
+    native_keys, absent = _guard_commit_native_keys, _NATIVE_ABSENT
+    maximum = len(_GUARD_OWNER_FIELDS)
+
+    def current(values: tuple[object, ...]) -> bool:
+        storage = cast("dict[str, object]", values[0])
+        return native_keys(storage, maximum) and all(
+            storage.get(name, absent) is expected
+            for name, expected in zip(names, values[1:], strict=True)
+        )
+
+    return current
+
+
+def _make_guard_commit_cutset(
+    owner_kind: type[PaperGuardOwner],
+) -> tuple[
+    Callable[
+        [PaperGuardOwner, _Root, _Book, _NativeBinding, PaperGuardActivationPayload],
+        _GuardCommitCutset,
+    ],
+    Callable[[_GuardCommitCutset], bool],
+    Callable[[object, type[object], tuple[str, ...]], _GuardCommitSlots],
+]:
+    """Hold finite native readers before any source callback; no live lookup at CAS."""
+    record_kinds = (
+        PaperGuardActivationPayload,
+        PaperGuardProfile,
+        PaperGuardEvent,
+        VirtualGenesisReceipt,
+        _virtual_module.VirtualGenesis,
+        PaperAccount,
+        _ceilings_module.PaperVenueAccount,
+        _ceilings_module.PaperPool,
+        PaperSteps,
+        *_RETAINED_WIRE_RECORDS,
+    )
+    native_kinds = (
+        _NativeBinding,
+        _NativePaperGuardLoad,
+        _NativeGuardCompositionSeal,
+        _NativeStorage,
+        _NativeIdentityLink,
+        _RiskSlotSnapshot,
+    )
+    schemas = tuple(
+        (kind, tuple(field.name for field in fields(kind)))
+        for kind in (*record_kinds, *native_kinds)
+    )
+    slots, record_slots = _guard_commit_slots, _guard_commit_record_slots
+    native_keys, capture_native = _guard_commit_native_keys, _guard_commit_capture_native
+    map_retainer, make_visitor = _make_guard_map_retainer, _make_guard_evidence_visitor
+    capture_origin, origin_current = _make_guard_origin_retention()
+    slot_current, storage_current = _guard_commit_slots_current, _guard_commit_storages_current
+    link_current, evidence_current = _make_guard_link_current(), _make_guard_evidence_current()
+    owner_names = tuple(name for name in _GUARD_OWNER_FIELDS if name != "_prepared")
+    owner_current = _make_guard_owner_current(owner_names)
+    owner_descriptor = vars(owner_kind)["__dict__"]
+
+    def record(value: object) -> _GuardCommitSlots:
+        return record_slots(value, schemas, slots)
+
+    def capture(
+        owner: PaperGuardOwner,
+        root: _Root,
+        book: _Book,
+        binding: _NativeBinding,
+        payload: PaperGuardActivationPayload,
+    ) -> _GuardCommitCutset:
+        maps: list[tuple[dict[str, object] | MappingProxyType[str, object], int]] = []
+        models: list[_GuardCommitModel] = []
+        evidence_maps: list[_GuardCommitEvidenceMap] = []
+        remember = map_retainer(native_keys, maps)
+        rows = list(capture_native(binding, record, remember))
+        visit = make_visitor(
+            record_kinds, record, capture_origin, remember, rows, models, evidence_maps
+        )
+        visit(binding.profile)
+        visit(binding.load.genesis)
+        visit(payload)
+        producer_raw: object = binding.descriptor.__get__(binding.producer, binding.producer_type)
+        owner_raw: object = owner_descriptor.__get__(owner, owner_kind)
+        if type(producer_raw) is not dict or type(owner_raw) is not dict:
+            raise TypeError("guard commit needs original source and owner native storage")
+        producer = cast("dict[str, object]", producer_raw)
+        owner_storage = cast("dict[str, object]", owner_raw)
+        remember(producer)
+        remember(owner_storage)
+        if producer.get("alive") is not True or producer.get("stage") != "COMPLETE":
+            raise PaperGuardUnavailable("guard commit cutset must originate before finalization")
+        owner_values = tuple(owner_storage[name] for name in owner_names)
+        financial = (root.head, book.revision, book.states, book.ledger, book.cash_holds)
+        return (
+            tuple(rows),
+            tuple(binding.storages),
+            tuple(binding.links),
+            tuple(maps),
+            tuple(models),
+            producer,
+            (owner_storage, *owner_values),
+            financial,
+            tuple(evidence_maps),
+        )
+
+    def current(cutset: _GuardCommitCutset) -> bool:
+        rows, storages, links, maps, models, producer, owner_values, _financial, evidence_maps = (
+            cutset
+        )
+        return (
+            owner_current(owner_values)
+            and all(native_keys(storage, maximum) for storage, maximum in maps)
+            and slot_current(rows)
+            and storage_current(storages)
+            and link_current(links, producer)
+            and all(evidence_current(row) for row in evidence_maps)
+            and all(origin_current(row) for row in models)
+        )
+
+    return capture, current, slots
+
+
+type _GuardCommitCell = tuple[
+    Callable[[_GuardCommitCutset], None], Callable[[], _GuardCommitCutset | None]
+]
+
+
+def _make_guard_commit_cell() -> _GuardCommitCell:
+    """One owner-local original tuple; no caller or repeated binding is accepted."""
+    original: _GuardCommitCutset | None = None
+
+    def bind(cutset: _GuardCommitCutset) -> None:
+        nonlocal original
+        if original is not None:
+            raise PaperGuardUnavailable("initial guard commit source is already retained")
+        original = cutset
+
+    def read() -> _GuardCommitCutset | None:
+        return original
+
+    return bind, read
+
+
+def _make_guard_commit_cell_reader(
+    owner_kind: type[PaperGuardOwner],
+) -> Callable[[PaperGuardOwner], _GuardCommitCell]:
+    """Hold the actual cell function code before any native source callback."""
+    sample = _make_guard_commit_cell()
+    bind_code, read_code = sample[0].__code__, sample[1].__code__
+    function_kind = FunctionType
+    absent = _NATIVE_ABSENT
+
+    def read(owner: PaperGuardOwner) -> _GuardCommitCell:
+        kind = owner_kind
+        descriptor = vars(kind).get("__dict__")
+        if type(owner) is not kind or type(descriptor) is not GetSetDescriptorType:
+            raise PaperGuardUnavailable("guard commit owner storage is not original")
+        raw: object = descriptor.__get__(owner, kind)
+        if type(raw) is not dict or any(type(name) is not str for name in raw):
+            raise PaperGuardUnavailable("guard commit owner storage keys changed")
+        found = cast("dict[str, object]", raw).get("_commit_source", absent)
+        if type(found) is not tuple or len(found) != _GUARD_COMMIT_CELL_PARTS:
+            raise PaperGuardUnavailable("guard commit original cell was replaced")
+        cell = cast("_GuardCommitCell", found)
+        if (
+            type(cell[0]) is not function_kind
+            or type(cell[1]) is not function_kind
+            or cell[0].__code__ is not bind_code
+            or cell[1].__code__ is not read_code
+        ):
+            raise PaperGuardUnavailable("guard commit cell function was replaced")
+        return cell
+
+    return read
+
+
 def _owner_storage_preflight(owner: PaperGuardOwner) -> bool:
     if type(owner) is not PaperGuardOwner:
         return False
@@ -1175,6 +1684,7 @@ class PaperGuardOwner:
         self._attempted = False
         self._attempt_token: object | None = None
         self._prepared: _Prepared | None = None
+        self._commit_source = _make_guard_commit_cell()
 
     def _registered_in(self, root: _Root) -> bool:
         if type(root) is not self._shells.root or self._load is None:
@@ -1280,6 +1790,205 @@ class PaperGuardOwner:
         return cast("GuardFacts", self._shells.copies.raw(view.activation.payload.facts))
 
     @_hold_owner_core
+    def _guard_current(
+        self,
+        core: Callable[[_CoreGuards], bool],
+        root: _Root,
+        active: _GuardActive,
+        cutset: _GuardCommitCutset,
+        header: _GuardCommitSlots,
+    ) -> bool:
+        """Check held original fields before dereferencing any changed source."""
+        source_current, read_cell = _GUARD_COMMIT_SOURCE_CURRENT, _GUARD_COMMIT_READ_CELL
+        state, shape = _state, _guard_commit_cutset_shape
+        descriptor = vars(type(self)).get("__dict__")
+        raw: object = None
+        if type(descriptor) is GetSetDescriptorType:
+            raw = descriptor.__get__(self, type(self))
+        if (
+            type(raw) is not dict
+            or any(type(name) is not str for name in raw)
+            or not core(self._core_guards)
+            or not shape(cutset, raw)
+            or not source_current(cutset)
+        ):
+            return False
+        repository, binding, prepared = self._repository, self._binding, self._prepared
+        if (
+            type(root) is not self._shells.root
+            or repository._root is not root  # noqa: SLF001 - final actual root
+            or repository._paper_guards.get(self._book) is not self  # noqa: SLF001
+            or self._dispatch is not self._shells.dispatch
+            or type(active) is not _GuardActive
+            or type(prepared) is not _Prepared
+            or type(binding) is not _NativeBinding
+            or type(self._load) is not _NativePaperGuardLoad
+        ):
+            return False
+        # Original held C slots are checked before reading the replaced
+        # association/activation/payload object, even if both references agree.
+        for value, kind, name, original_descriptor, expected in header:
+            if (
+                type(value) is not kind
+                or vars(kind).get(name) is not original_descriptor
+                or original_descriptor.__get__(value, kind) is not expected
+            ):
+                return False
+        association, activation = active.prepared_association, active.activation
+        book = root.books.get(self._book)
+        if (
+            type(association) is not _PreparedAssociation
+            or type(activation) is not PaperGuardActivation
+            or type(activation.payload) is not PaperGuardActivationPayload
+            or type(association.anchor) is not _FinancialAnchor
+            or prepared.association is not association
+            or prepared.private_payload is not activation.payload
+            or prepared.token is not self._attempt_token
+            or association.commit_cutset is not cutset
+            or association.binding is not binding
+            or association.registration is not self._load
+            or binding.load is not self._load
+            or active.registration is not self._load
+            or book is None
+            or type(book.virtual) is not self._shells.virtual
+        ):
+            return False
+        virtual, anchor, financial = book.virtual, association.anchor, cutset[7]
+        financial_changed = (
+            state(virtual) is not active
+            or virtual.receipt is not association.virtual.receipt
+            or virtual.receipt is not binding.load.genesis
+            or virtual.config is not association.configuration
+            or type(virtual.config) is not _ConfigActive
+            or virtual.config.activation is not binding.load.configuration_activation
+            or anchor.head is not financial[0]
+            or anchor.revision is not financial[1]
+            or anchor.states is not financial[2]
+            or anchor.ledger is not financial[3]
+            or anchor.cash_holds is not financial[4]
+            or type(root.head) is not str
+            or type(book.revision) is not int
+            or root.head != financial[0]
+            or book.revision != financial[1]
+            or book.states is not financial[2]
+            or book.ledger is not financial[3]
+            or book.cash_holds is not financial[4]
+        )
+        try:
+            # This is the initial tuple from the actual owner cell. Its first
+            # slot checks reject binding.links/container replacement before any
+            # backup link or evidence mapping is traversed.
+            cell = read_cell(self)
+            return not financial_changed and source_current(cutset) and cell[1]() is cutset
+        except (AttributeError, KeyError, TypeError, ValueError):
+            return False
+
+    @_hold_owner_core
+    def _check_guard_model(
+        self,
+        core: Callable[[_CoreGuards], bool],
+        root: _Root,
+        ceiling: CeilingView | None,
+        facts: GuardFacts | None,
+        origin: GuardOrigin | None,
+    ) -> tuple[_GuardActive, _GuardCommitCutset, _GuardCommitSlots]:
+        """Bind an existing complete guard context; no policy is manufactured."""
+        slots, encode, state, current = (
+            _GUARD_COMMIT_SLOTS,
+            _GUARD_COMMIT_ENCODE,
+            _state,
+            vars(type(self)).get("_guard_current"),
+        )
+        current_reason, read_cell = _current_reason, _GUARD_COMMIT_READ_CELL
+        shape, source_current = _guard_commit_cutset_shape, _GUARD_COMMIT_SOURCE_CURRENT
+        descriptor = vars(type(self)).get("__dict__")
+        if type(descriptor) is not GetSetDescriptorType:
+            raise PaperGuardUnavailable("guard commit owner storage changed")
+        raw: object = descriptor.__get__(self, type(self))
+        if (
+            type(raw) is not dict
+            or any(type(name) is not str for name in raw)
+            or not core(self._core_guards)
+        ):
+            raise PaperGuardUnavailable(
+                "guard commit original source functions or native keys changed"
+            )
+        current = cast(
+            "Callable[[PaperGuardOwner, _Root, _GuardActive, "
+            "_GuardCommitCutset, _GuardCommitSlots], bool]",
+            current,
+        )
+        if (
+            type(ceiling) is not CeilingView
+            or type(facts) is not GuardFacts
+            or type(origin) is not GuardOrigin
+        ):
+            raise PaperGuardUnavailable("guard commit requires complete exact source types")
+        cell = read_cell(self)
+        cutset = cell[1]()
+        if not shape(cutset, raw) or not source_current(cast("_GuardCommitCutset", cutset)):
+            raise PaperGuardUnavailable("guard commit original retained source changed")
+        cutset = cast("_GuardCommitCutset", cutset)
+        book = root.books.get(self._book)
+        if book is None or type(book.virtual) is not self._shells.virtual:
+            raise PaperGuardUnavailable("guard commit has no owned virtual source")
+        active = state(book.virtual)
+        if type(active) is not _GuardActive:
+            raise PaperGuardUnavailable("guard commit source is unavailable or closed")
+        association = active.prepared_association
+        binding = self._binding
+        if type(association) is not _PreparedAssociation or type(binding) is not _NativeBinding:
+            raise PaperGuardUnavailable("guard commit has no original native binding")
+        if association.commit_cutset is not cutset:
+            raise PaperGuardUnavailable("guard commit association lost its original tuple")
+        header = (
+            *slots(active, _GuardActive, ("registration", "activation", "prepared_association")),
+            *slots(active.activation, PaperGuardActivation, ("payload", "coordinate")),
+            *slots(self._prepared, _Prepared, ("association", "private_payload", "token")),
+            *slots(
+                association,
+                _PreparedAssociation,
+                (
+                    "base",
+                    "book",
+                    "virtual",
+                    "configuration",
+                    "registration",
+                    "binding",
+                    "anchor",
+                    "commit_cutset",
+                ),
+            ),
+            *slots(
+                association.anchor,
+                _FinancialAnchor,
+                ("head", "revision", "states", "ledger", "cash_holds"),
+            ),
+        )
+        if (
+            not current(self, root, active, cutset, header)
+            or current_reason(root, self._book, active) is not None
+        ):
+            raise PaperGuardUnavailable("guard commit original source or predecessor changed")
+        payload = active.activation.payload
+        owned_origin = payload.origin
+        # Full existing canonical wire includes hashes, timestamps, sequence and
+        # every unused field as well as exact financial Decimal values.
+        if (
+            encode(ceiling) != encode(payload.profile.ceilings)
+            or encode(facts) != encode(payload.facts)
+            or origin.book is not owned_origin.book
+            or origin.source is not owned_origin.source
+            or origin.virtual_account_hash != owned_origin.virtual_account_hash
+            or origin.canary_source is not owned_origin.canary_source
+            or origin.canary_other_venues is not owned_origin.canary_other_venues
+        ):
+            raise PaperGuardUnavailable("declared guard differs from this actual initial source")
+        if not current(self, root, active, cutset, header):
+            raise PaperGuardUnavailable("guard commit source changed during context matching")
+        return active, cutset, header
+
+    @_hold_owner_core
     def close(
         self, core: Callable[[_CoreGuards], bool], reason: PaperGuardCloseReason
     ) -> PaperGuardView:
@@ -1317,6 +2026,7 @@ class PaperGuardOwner:
         load: _NativePaperGuardLoad,
         token: object,
     ) -> _Prepared:
+        capture_commit, read_commit_cell = _CAPTURE_GUARD_COMMIT, _GUARD_COMMIT_READ_CELL
         binding = self._binding
         if binding is None or not core(self._core_guards):
             raise PaperGuardUnavailable("initial guard native composition changed")
@@ -1349,10 +2059,13 @@ class PaperGuardOwner:
         )
         private = _copy_guard_activation_payload(payload)
         public = _copy_guard_activation_payload(payload)
+        commit_cutset = capture_commit(self, root, current, binding, private)
         if not core(self._core_guards) or not _binding_current(binding):
             raise PaperGuardUnavailable(
                 "initial guard original evidence changed during preparation"
             )
+        commit_cell = read_commit_cell(self)
+        commit_cell[0](commit_cutset)
         return _Prepared(
             _PreparedAssociation(
                 root,
@@ -1362,6 +2075,7 @@ class PaperGuardOwner:
                 load,
                 binding,
                 _financial_anchor(root, current),
+                commit_cutset,
             ),
             token,
             private,
@@ -1529,6 +2243,14 @@ class PaperGuardOwner:
         return dispatch.historical(self, root, status, activation, reason)
 
 
+_CAPTURE_GUARD_COMMIT, _GUARD_COMMIT_SOURCE_CURRENT, _GUARD_COMMIT_SLOTS = (
+    _make_guard_commit_cutset(PaperGuardOwner)
+)
+_GUARD_COMMIT_ENCODE = _wire_module.encode
+
+_GUARD_COMMIT_READ_CELL = _make_guard_commit_cell_reader(PaperGuardOwner)
+
+
 def _make_prepare_guard_activation() -> Callable[[PaperGuardOwner], _Prepared]:
     dispatch = _GUARD_DISPATCH_NATIVE
     check, preflight, binding_current = (
@@ -1635,6 +2357,8 @@ def _capture_import_guards(*, positive: bool) -> _CoreGuards:
                     "close",
                     "ceilings",
                     "facts",
+                    "_check_guard_model",
+                    "_guard_current",
                 )
         rows.extend(_class_guards(kind, extra))
     common = (
@@ -1692,6 +2416,36 @@ def _capture_import_guards(*, positive: bool) -> _CoreGuards:
             "_LOAD_FIELDS",
             "_LOAD_DESCRIPTORS",
             "_PAPER_GUARD_SNAPSHOT",
+            "_GUARD_COMMIT_CELL_PARTS",
+            "_GUARD_COMMIT_CUTSET_PARTS",
+            "_GUARD_COMMIT_FINANCIAL_PARTS",
+            "_GUARD_COMMIT_OWNER_VALUES",
+            "_guard_commit_slots",
+            "_guard_commit_native_keys",
+            "_make_guard_map_retainer",
+            "_make_guard_origin_retention",
+            "_guard_commit_record_slots",
+            "_guard_commit_evidence_keys",
+            "_make_guard_evidence_visitor",
+            "_guard_commit_capture_native",
+            "_guard_commit_slots_current",
+            "_guard_commit_storages_current",
+            "_guard_commit_completion",
+            "_make_guard_link_current",
+            "_make_guard_evidence_current",
+            "_make_guard_owner_current",
+            "_guard_commit_require_finite",
+            "_guard_commit_cutset_shape",
+            "_guard_commit_evidence_entry",
+            "_make_guard_commit_cutset",
+            "_CAPTURE_GUARD_COMMIT",
+            "_GUARD_COMMIT_SOURCE_CURRENT",
+            "_GUARD_COMMIT_SLOTS",
+            "_GUARD_COMMIT_ENCODE",
+            "_make_guard_commit_cell",
+            "_make_guard_commit_cell_reader",
+            "_GUARD_COMMIT_READ_CELL",
+            "_BIND_GUARD_COMMIT_OPERATIONS",
         )
         if positive
         else ()
@@ -1703,3 +2457,9 @@ def _capture_import_guards(*, positive: bool) -> _CoreGuards:
 
 _CONTROL_IMPORT_GUARDS = _capture_import_guards(positive=False)
 _POSITIVE_IMPORT_GUARDS = _capture_import_guards(positive=True)
+
+_BIND_GUARD_COMMIT_OPERATIONS(
+    PaperGuardOwner,
+    vars(PaperGuardOwner)["_check_guard_model"],
+    vars(PaperGuardOwner)["_guard_current"],
+)

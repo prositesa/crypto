@@ -410,8 +410,17 @@ def test_native_stage_a_collects_candidate_and_genuine_retained_reservation_keys
     assert configuration is not None
     activation = configuration.capture().activation
     assert activation is not None
+    guard_owner = world.runtime.guard
+    assert guard_owner is not None
+    guard_activation = guard_owner.capture().activation
+    assert guard_activation is not None
+    assert guard_activation.payload.origin.book is RiskBook.PAPER
+    guard_payload = guard_activation.payload
     original_t = activation.final_time.activation_utc_ns
-    now = -(-max(account.as_of_utc_ns, original_t) // NS_PER_MS) * NS_PER_MS
+    now = (
+        -(-max(account.as_of_utc_ns, original_t, guard_payload.facts.as_of_ns) // NS_PER_MS)
+        * NS_PER_MS
+    )
     case = retimed_entry_case(_case(), now_utc_ns=now)
     state = next(item for item in snapshot.states if item.scope == case[3].scope)
     fees: list[FeeRates] = []
@@ -438,6 +447,9 @@ def test_native_stage_a_collects_candidate_and_genuine_retained_reservation_keys
         authority_margin_ns=controls.authority_margin_ns,
         fence_margin=controls.fence_margin,
         funding_intervals=risk_selected.method.funding_intervals,
+        ceiling=guard_payload.profile.ceilings,
+        guard=guard_payload.facts,
+        guard_origin=guard_payload.origin,
         paper_fee_selection=activation.payload.selection,
         paper_fee_effective_at_utc_ns=original_t,
         gate_policy=replace(

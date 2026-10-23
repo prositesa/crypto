@@ -14,6 +14,9 @@ Filled in: Phase 4 (AR-P-04): task R1 added ``DrawdownAction``, the value type o
     (.cache/mv-design/PLAN.md, task MV14: "tighter_or_equal direction rows for each") added the
     direction rows of the aggregate layer's keys (``AGGREGATE_DIRECTIONS``,
     ``aggregate_looser_keys``) with ``LockScope``, the value type of ``exec.manual.lock_scope``.
+    Kraken task KR1 (.cache/kr-design/PLAN.md: "tighter_or_equal direction rows (P4 R2 law)")
+    added the direction rows of its two settlement limits and of the venue fee cap
+    (``SETTLEMENT_DIRECTIONS``, ``venue_fee_cap_key``, ``settlement_looser_keys``).
 
 The aggregate layer's keys (task MV14) are NOT part of the limit set: ``risk.limits.agg.*``,
 ``exec.manual.lock_scope`` and ``venue.<venue>.trading_enabled`` are read by
@@ -22,7 +25,9 @@ The aggregate layer's keys (task MV14) are NOT part of the limit set: ``risk.lim
 keeps the P4 goldens byte-identical with Binance alone. So ``from_values`` accepts the
 ``AGGREGATE_LIMIT_KEYS`` among its values and leaves them alone (any other unknown
 ``risk.limits.*`` key is still refused), and ``aggregate_looser_keys`` applies the P4 R2 law
-(tighter or equal) to the aggregate keys beside ``looser_keys``.
+(tighter or equal) to the aggregate keys beside ``looser_keys``. The two settlement limits of the
+Kraken task KR1 (``risk.limits.settlement.*``, read by ``settlement.SettlementLimits``) are held
+outside the set in the same way, with ``settlement_looser_keys`` for the same law.
 
 The keys and their defaults are defined once, in the configuration registry (``trader.config.keys``,
 GL 4.1); the registry checks each value's type and range and the orderings between them
@@ -79,6 +84,12 @@ from trader_domain.risk_records import (
     limit_set_object_hash,
     limit_values_hash,
     plain_object,
+)
+from trader_domain.settlement import (
+    MAX_BASIS_KEY,
+    SETTLEMENT_LIMIT_KEYS,
+    SETTLEMENT_METHOD_KEYS,
+    TWO_LEG_MAX_BASIS_KEY,
 )
 from trader_domain.venues import VenueId
 
@@ -346,7 +357,8 @@ class RiskLimitSet(_Limits):
     @classmethod
     def from_values(cls, values: Mapping[str, object], *, status: LimitSetStatus) -> Self:
         """Build the set from registry values (key name -> value); other namespaces are ignored,
-        and so are the ``AGGREGATE_LIMIT_KEYS`` (the aggregate layer reads them, MV14).
+        and so are the ``AGGREGATE_LIMIT_KEYS`` (the aggregate layer reads them, MV14) and the
+        ``SETTLEMENT_LIMIT_KEYS`` (``settlement.SettlementLimits`` reads them, Kraken task KR1).
 
         Raises:
             ValueError: a ``risk.limits.*`` key is missing or unknown, or a value is out of range
@@ -501,7 +513,34 @@ AGGREGATE_KEYS: Final = (
 )
 """Every key of the aggregate layer, in this order: the one-bet rule, the lock scope, then the
 switch of each venue in ``VenueId`` order."""
-_KNOWN_KEYS: Final = frozenset((*LIMIT_KEYS, *AGGREGATE_LIMIT_KEYS))
+FEE_CAP_SUFFIX: Final = ".fee_max_taker_bps"
+FEE_CAP_VENUES: Final = (VenueId.KRAKEN,)
+"""The venues with a taker-fee cap key (Kraken plan KC26: a measured taker fee above it blocks the
+venue; the loader holds it at or below the guard's fee ceiling)."""
+
+
+def venue_fee_cap_key(venue: VenueId) -> str:
+    """``venue.<venue>.fee_max_taker_bps``, the venue in lower case: the user's cap on the venue's
+    taker fee in basis points (Kraken plan task KR1).
+
+    Raises:
+        TypeError: ``venue`` is not a ``VenueId``.
+        ValueError: ``venue`` has no fee cap (``FEE_CAP_VENUES``).
+    """
+    if not isinstance(venue, VenueId):
+        raise TypeError("a fee cap names a VenueId")
+    if venue not in FEE_CAP_VENUES:
+        raise ValueError(f"{venue.value} has no taker-fee cap key")
+    return f"{VENUE_SWITCH_PREFIX}{venue.value.lower()}{FEE_CAP_SUFFIX}"
+
+
+SETTLEMENT_DIRECTION_KEYS: Final = (
+    *SETTLEMENT_LIMIT_KEYS,
+    *(venue_fee_cap_key(venue) for venue in FEE_CAP_VENUES),
+)
+"""The keys of the Kraken task KR1 that have a tighter direction: the two settlement limits, then
+the fee cap of each venue that has one."""
+_KNOWN_KEYS: Final = frozenset((*LIMIT_KEYS, *AGGREGATE_LIMIT_KEYS, *SETTLEMENT_LIMIT_KEYS))
 _RECORD_MEMBERS: Final = frozenset(
     {"v", "status", "label", "limit_set_hash", "limits", LIMIT_SET_OBJECT_HASH}
 )
@@ -699,6 +738,19 @@ AGGREGATE_DIRECTIONS: Final = MappingProxyType(
 )
 """The tighter direction of every key of the aggregate layer (MV14: "tighter_or_equal direction
 rows for each"; a test checks that it names exactly ``AGGREGATE_KEYS``)."""
+SETTLEMENT_DIRECTIONS: Final = MappingProxyType(
+    {
+        # EXTREME sooner, and the worst case of a stale quote smaller
+        MAX_BASIS_KEY: _LOWER,
+        # a mixed two-leg refused sooner
+        TWO_LEG_MAX_BASIS_KEY: _LOWER,
+        # a smaller taker fee blocks the venue sooner (Kraken plan KC26)
+        **{venue_fee_cap_key(venue): _LOWER for venue in FEE_CAP_VENUES},
+    }
+)
+"""The tighter direction of the keys of the Kraken task KR1 that have one ("smaller is tighter"
+for all three; a test checks that it names exactly ``SETTLEMENT_DIRECTION_KEYS``). Its class C
+keys take no row from anyone, so they have no direction."""
 _DRAWDOWN_RANK: Final = MappingProxyType({DrawdownAction.BLOCK_ONLY: 0, DrawdownAction.FLATTEN: 1})
 _LOCK_SCOPE_RANK: Final = MappingProxyType({LockScope.SYMBOL: 0, LockScope.UNDERLYING: 1})
 
@@ -780,6 +832,30 @@ def aggregate_looser_keys(
         key
         for key in AGGREGATE_KEYS
         if not _aggregate_not_looser(AGGREGATE_DIRECTIONS[key], candidate[key], reference[key])
+    )
+
+
+def settlement_looser_keys(
+    candidate: Mapping[str, object], reference: Mapping[str, object]
+) -> tuple[str, ...]:
+    """The keys of ``SETTLEMENT_DIRECTION_KEYS`` on which ``candidate`` allows more than
+    ``reference``, in that order (the P4 R2 law for the keys of the Kraken task KR1, which the
+    limit set does not hold). Other keys of the mappings are ignored. No caller yet: like the
+    aggregate keys, the LIVE confirmation binds them later (the hand-off of D-MV14a-1).
+
+    Raises:
+        ValueError: either mapping lacks one of the keys (nothing is defaulted).
+        TypeError: a value is not a number.
+    """
+    missing = sorted(
+        key for key in SETTLEMENT_DIRECTION_KEYS if key not in candidate or key not in reference
+    )
+    if missing:
+        raise ValueError("settlement keys missing: " + ", ".join(missing))
+    return tuple(
+        key
+        for key in SETTLEMENT_DIRECTION_KEYS
+        if not _not_looser(SETTLEMENT_DIRECTIONS[key], candidate[key], reference[key])
     )
 
 
@@ -877,14 +953,20 @@ class RiskMethod(_Limits):
 
     @classmethod
     def from_values(cls, values: Mapping[str, object]) -> Self:
-        """Build the constants from registry values (key name -> value).
+        """Build the constants from registry values (key name -> value); the
+        ``SETTLEMENT_METHOD_KEYS`` (``risk.inv.settlement.*``, read by
+        ``settlement.SettlementLimits``, Kraken task KR1) are left alone.
 
         Raises:
             ValueError: a ``risk.inv.*`` key is missing or unknown, or a value is out of range.
         """
         missing = [key for key in METHOD_KEYS if key not in values]
         unknown = sorted(
-            key for key in values if key.startswith(METHOD_PREFIX) and key not in METHOD_KEYS
+            key
+            for key in values
+            if key.startswith(METHOD_PREFIX)
+            and key not in METHOD_KEYS
+            and key not in SETTLEMENT_METHOD_KEYS
         )
         if missing or unknown:
             raise ValueError(

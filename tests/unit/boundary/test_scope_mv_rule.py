@@ -32,7 +32,7 @@ from tests.architecture.rules.scope import (
     scan_scope_law,
     venue_path_denied,
 )
-from tests.architecture.rules.scope_mv import MV_PACKAGES, MV_PLAN
+from tests.architecture.rules.scope_mv import MV_GRANTS, MV_PACKAGES, MV_PLAN
 from tests.architecture.rules.sources import rules_of, scan_text
 
 DATA: Final = Path(__file__).resolve().parent / "data"
@@ -193,6 +193,16 @@ def test_the_classes_of_later_multi_venue_tasks_are_reserved(name: str) -> None:
 def test_the_multi_venue_table_names_the_two_packages_and_its_plan() -> None:
     assert {"trader.adapters.bybit", "trader.adapters.okx"} == MV_PACKAGES
     assert MV_PLAN == ".cache/mv-design/PLAN.md"
+
+
+def test_mv8_adds_only_two_exact_public_origin_grants() -> None:
+    """The MV8 grant cannot spill into endpoints, credentials or a different port."""
+    rows = [row for row in MV_GRANTS if row.path.startswith("src/trader/adapters/okx/")]
+    assert [(row.path, row.rule, row.detail) for row in rows] == [
+        ("src/trader/adapters/okx/settings.py", "SCOPE-URL", "literal 'https://openapi.okx.com'"),
+        ("src/trader/adapters/okx/settings.py", "SCOPE-URL", "literal 'wss://ws.okx.com:443'"),
+    ]
+    assert all(MV_PLAN in row.document and "MV8" in row.document for row in rows)
 
 
 # --- default deny over the two V5 APIs (finding MUT-MV-01) -------------------------------------

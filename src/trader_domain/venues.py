@@ -1,10 +1,11 @@
 """The venue vocabulary of the multi-venue build (L0): which account, which listing segment, which
 instrument, which unit, which coin, which margin arithmetic and which credential.
 
-"Where does this contract trade, and what does one unit of it mean?" Three venues trade futures for
-the program (``VenueId``): Binance (USD-M and COIN-M), Bybit (USDT linear perpetuals) and OKX (USDT
-swaps). A venue is the ACCOUNT identity: one key, one wallet, one reconciliation, one clock
-estimator, one rate-pool family, one kill or pause state and one NAV ledger. A listing segment
+"Where does this contract trade, and what does one unit of it mean?" Four venues trade futures for
+the program (``VenueId``): Binance (USD-M and COIN-M), Bybit (USDT linear perpetuals), OKX (USDT
+swaps) and Kraken (Kraken Derivatives multi-collateral linear perpetuals, settled in USD). A venue
+is the ACCOUNT identity: one key, one wallet, one reconciliation, one clock estimator, one
+rate-pool family, one kill or pause state and one NAV ledger. A listing segment
 (``ContractVenue``, defined in ``contract_family``) is one host family of one venue. Every table
 here is TOTAL over its enum, and tests/unit/domain/test_venues.py pins each one.
 
@@ -19,7 +20,12 @@ Filled in: Phase 4 (AR-P-04), task R4: ``MarginModel``, because the R4 margin ar
     ``CoinKey``, ``margin_model_of``, ``CredentialKind``, ``VenueDescriptor`` and
     ``VENUE_DESCRIPTORS``. ``ContractVenue``, ``QuantityUnit`` and ``quantity_unit_of`` are defined
     in ``contract_family`` (which this module imports; the other way round would be a cycle) and
-    exported from here as well. Members are appended only; none is ever renamed.
+    exported from here as well. Members are appended only; none is ever renamed. The Kraken plan
+    of 2026-10-16 (.cache/kr-design/PLAN.md section 4.1 "Identity" and task KR0, with the FV
+    hand-off H-FV9 of .cache/fv-design/PLAN.md section 9.1) appended the fourth venue:
+    ``VenueId.KRAKEN``, its segment ``KRAKEN_PF``, ``MarginModel.KRAKEN_PF``,
+    ``CredentialKind.HMAC_SHA512`` and the rows of every table here. Its risk arithmetic is a
+    fail-closed placeholder until task KR1.
 
 Decisions:
 
@@ -38,7 +44,12 @@ Decisions:
 * ``VenueDescriptor.credential_kinds`` are the kinds the PROGRAM uses, preferred first (plan 4.6):
   Binance an Ed25519 key pair made in core; Bybit an RSA-2048 key pair made in the router, or an
   HMAC key through the sealed form; OKX an HMAC key with its passphrase (the only kind OKX
-  offers).
+  offers); Kraken an API key with its base64 private key, HMAC-SHA512 (the only kind Kraken
+  Derivatives offers; Kraken plan 4.7).
+* The Kraken MAIN account (the account ``VenueId.KRAKEN`` trades) is margined per symbol in the
+  derivatives flex wallet: never a Unified Wallet, never portfolio-margined, and options are never
+  enabled on it (FV hand-off H-FV9; the user's decision Q-FV-31). Kraken options belong to a
+  separate derivatives subaccount, which is not this venue's account.
 
 No I/O, no clock, no configuration value.
 """
@@ -87,12 +98,13 @@ class VenueId(StrEnum):
     """The venue, that is the trading ACCOUNT (multi-venue plan 4.1). Members are appended only.
 
     The member order is the fixed order of the routing tie rule (plan conflict C18): Binance, then
-    Bybit, then OKX.
+    Bybit, then OKX, then Kraken (Kraken plan 4.1: appended by task KR0, last in every tie).
     """
 
     BINANCE = "BINANCE"
     BYBIT = "BYBIT"
     OKX = "OKX"
+    KRAKEN = "KRAKEN"
 
 
 _VENUE_OF_SEGMENT: Final = MappingProxyType(
@@ -101,6 +113,7 @@ _VENUE_OF_SEGMENT: Final = MappingProxyType(
         ContractVenue.COIN_M: VenueId.BINANCE,
         ContractVenue.BYBIT_LINEAR: VenueId.BYBIT,
         ContractVenue.OKX_SWAP: VenueId.OKX,
+        ContractVenue.KRAKEN_PF: VenueId.KRAKEN,
     }
 )
 
@@ -109,6 +122,7 @@ SEGMENTS_OF: Final[Mapping[VenueId, tuple[ContractVenue, ...]]] = MappingProxyTy
         VenueId.BINANCE: (ContractVenue.USD_M, ContractVenue.COIN_M),
         VenueId.BYBIT: (ContractVenue.BYBIT_LINEAR,),
         VenueId.OKX: (ContractVenue.OKX_SWAP,),
+        VenueId.KRAKEN: (ContractVenue.KRAKEN_PF,),
     }
 )
 """The listing segments of each venue, in member order: the inverse of ``venue_of`` (total)."""
@@ -137,8 +151,9 @@ def require_binance_segment(segment: ContractVenue) -> ContractVenue:
     """``segment`` itself when it is one of ``BINANCE_SEGMENTS``: the guard of a Binance-only path.
 
     Every function written for USD-M and COIN-M calls it first (multi-venue plan K1 and task MV0),
-    so a Bybit or OKX segment is refused before anything is read, chosen or sent, instead of being
-    taken down the COIN-M arm of a two-way branch or reaching a lookup table that has no row for it.
+    so a Bybit, OKX or Kraken segment is refused before anything is read, chosen or sent, instead
+    of being taken down the COIN-M arm of a two-way branch or reaching a lookup table that has no
+    row for it.
 
     Raises:
         TypeError: ``segment`` is not a ``ContractVenue``.
@@ -271,12 +286,22 @@ class MarginModel(StrEnum):
     OKX_SWAP: linear USDT swap, sized in contracts of ``contract_value`` coin each (CONTRACT_LINEAR,
         ``ctVal x ctMult``); ISOLATED formula of the venue's help page, an ESTIMATE until Phase 5
         compares the venue's ``liqPx``.
+    KRAKEN_PF: Kraken Derivatives multi-collateral linear perpetual (``PF_``), sized in the base coin
+        (one contract is one base unit), quoted, margined and settled in USD in the flex wallet of
+        the MAIN account, ISOLATED per symbol through its ``maxLeverage`` preference. That account
+        is never a Unified Wallet and never portfolio-margined, and options are never enabled on
+        it (FV hand-off H-FV9): a margin model outside this isolated one is not this row. Kraken
+        plan task KR0 appended the member with NO formula: ``risk_money`` answers CALC_FAILURE for
+        its liquidation estimate and refuses its cost and funding until task KR1 gives the row its
+        line (``kraken_isolated_line``, an ESTIMATE until Phase 5 compares the venue's own
+        liquidation threshold).
     """
 
     BINANCE_USDM = "BINANCE_USDM"
     BINANCE_COINM = "BINANCE_COINM"
     BYBIT_LINEAR = "BYBIT_LINEAR"
     OKX_SWAP = "OKX_SWAP"
+    KRAKEN_PF = "KRAKEN_PF"
 
 
 _MARGIN_MODELS: Final = MappingProxyType(
@@ -285,6 +310,7 @@ _MARGIN_MODELS: Final = MappingProxyType(
         ContractVenue.COIN_M: MarginModel.BINANCE_COINM,
         ContractVenue.BYBIT_LINEAR: MarginModel.BYBIT_LINEAR,
         ContractVenue.OKX_SWAP: MarginModel.OKX_SWAP,
+        ContractVenue.KRAKEN_PF: MarginModel.KRAKEN_PF,
     }
 )
 
@@ -310,12 +336,17 @@ class CredentialKind(StrEnum):
     KEYPAIR_RSA2048: an RSA-2048 key pair made by the program (PKCS#1 v1.5, SHA-256).
     HMAC: an API key and its secret (HMAC-SHA256).
     HMAC_PASSPHRASE: an API key, its secret and its passphrase (HMAC-SHA256).
+    HMAC_SHA512: a Kraken Derivatives API key and its base64 private key; Authent =
+        base64(HMAC-SHA512(b64decode(secret), SHA256(postData + nonce + endpointPath))) (Kraken
+        plan 4.7 and task KR0). The documented private key is 88 base64 characters (66 bytes);
+        the signer never assumes a length.
     """
 
     KEYPAIR_ED25519 = "KEYPAIR_ED25519"
     KEYPAIR_RSA2048 = "KEYPAIR_RSA2048"
     HMAC = "HMAC"
     HMAC_PASSPHRASE = "HMAC_PASSPHRASE"  # noqa: S105 - a kind name, not a credential
+    HMAC_SHA512 = "HMAC_SHA512"
 
 
 @dataclass(frozen=True, slots=True)
@@ -370,6 +401,12 @@ VENUE_DESCRIPTORS: Final[Mapping[VenueId, VenueDescriptor]] = MappingProxyType(
             display_name="OKX",
             segments=(ContractVenue.OKX_SWAP,),
             credential_kinds=(CredentialKind.HMAC_PASSPHRASE,),
+        ),
+        VenueId.KRAKEN: VenueDescriptor(
+            venue=VenueId.KRAKEN,
+            display_name="Kraken",
+            segments=(ContractVenue.KRAKEN_PF,),
+            credential_kinds=(CredentialKind.HMAC_SHA512,),
         ),
     }
 )

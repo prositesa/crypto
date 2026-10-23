@@ -140,9 +140,10 @@ from trader_domain.venues import (
 # Bounds and constants
 # ---------------------------------------------------------------------------------------------
 
-MAX_BRACKET_TIERS: Final = 64
-"""Engineering bound, no document id: the most tiers one bracket table holds (LIVE 2026-10-15 the
-longest USD-M bracket list had 10 tiers)."""
+MAX_BRACKET_TIERS: Final = 128
+"""Engineering resource bound (MV8): the saved OKX BTC table has99 tiers; the longest
+USD-M capture had10. This bounds schema memory, not a financial risk ceiling.
+"""
 MAX_SUB_TYPES: Final = 16
 """Engineering bound, no document id: the most ``underlyingSubType`` labels kept for one symbol
 (LIVE 2026-10-15: at most 2)."""

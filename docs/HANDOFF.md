@@ -138,6 +138,30 @@ commit. History stays in git; this file says only what is true now.
 
 ## Now (2026-10-22; Claude 85437152 continues the SAME R11 claim; earlier context preserved below)
 
+- 2026-10-24, Codex 01a16a93 / win-naji / handoff_audit, MV8 branch checkpoint:
+  public REST implementation and finite tier-capacity extension are FOCUSED GREEN;
+  full task acceptance remains PENDING root review and coordinated Linux(a)/ARM64(b).
+  Evidence: canonical .cache/continuation-20261024/mv8/result.json and final-checks.json.
+  131 distinct OKX cases pass across saved focused runs (failed originals preserved;
+  exact failed/changed scopes retested),1065 boundary cases reused,42 existing Binance/
+  shared-bracket goldens and3 global scope checks pass;4 named MV8 mutations killed,
+  each with one assertion failure, zero errors and byte-exact source restoration.
+  Ruff/format/mypy pass for24 owned/associated files; final source/test pins unchanged.
+  All40 fixture bytes match the saved LA-MV1 captures; no new capture, credentials,
+  canonical product edit, shared transport identity change, financial ceiling or ledger edit.
+  Native tiers retain every one of99 raw inclusive boundaries, IM/MM/max-leverage values;
+  actual quantity_step is REQUIRED. The conservative native table switches one lot early
+  and refuses the final inclusive cap; Fraction controls prove no favourable boundary borrow.
+  Stream implementation is separately ready for its coherent commit on this branch.
+  NEXT: commit/push the public stream catalogue/codec and tests, then root reviews the
+  branch and owns Linux/ARM gates. Do not repeat completed Windows/boundary checks.
+  Explicit later seam: MV12 consumes OkxDecodedFrame batches/native MV6 cursor frames
+  and OkxPositionTiers.table plus raw_tiers; bind quantity_step from the SAME instrument
+  risk spec and keep raw maxLmtAmt/maxMktAmt for later consumers. Compose ONE shared
+  RequestBudget for all OKX origins; admit_connect before either public/business connect.
+  This branch deliberately retains its original shared transport imports; canonical R12
+  public extraction is independently owned by root and must be integrated once, not copied.
+
 - 2026-10-24, Codex 01a16a93 / win-naji / agent handoff_audit: CLAIM MV8 on
   codex/mv8-public-read, isolated review worktree under canonical .claude/worktrees/.
   Implement the existing MV8 public OKX read plan using saved vendor captures/fixtures;

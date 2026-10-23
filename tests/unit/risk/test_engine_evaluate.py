@@ -6,6 +6,11 @@ tap. The providers are declared read-only doubles that serve the stored ledger's
 reservations at the stamp they are given, as the production RiskCollector does; one test drives
 the RiskCollector itself. The RK-T06 oracle is written from the policy's ceiling and guard facts
 and the committed ledger alone, in Fraction, and calls no engine or kernel helper.
+
+Multi-venue task MV14c adds RK-T06's variant on a book of three venues (MVP-1 of
+.cache/mv-design/PLAN.md task MV14): the same 20 entries spread over Binance, Bybit and OKX, judged
+with the AGGREGATE scope against the Fraction oracle of ``strategies.oracle_rows``, and gathered
+through the engine under the book's one admission lock.
 """
 
 import asyncio
@@ -30,6 +35,16 @@ from tests.unit.risk.fakes import (
 )
 from tests.unit.risk.family_support import FamilyCase, family_case, family_spec, flat_table
 from tests.unit.risk.input_support import NOW_UTC_NS, make_position
+from tests.unit.risk.strategies import (
+    MvVenue,
+    MvWorld,
+    mv_policy,
+    mv_world,
+    oracle_equity,
+    oracle_excess,
+    oracle_rows,
+    oracle_unit,
+)
 from tests.unit.risk.test_engine_app import _hold_case
 from tests.unit.risk.test_engine_rules import protective
 from tests.unit.risk.test_memory_store import _case, _unit
@@ -58,6 +73,7 @@ from trader.risk.memory_store import (
 from trader_domain.canonical_json import canonical_bytes, canonical_sha256
 from trader_domain.clock import ClockOffsetPolicy, ManualClock
 from trader_domain.contract_family import ContractFamily
+from trader_domain.exchange_models import PositionDirection
 from trader_domain.guard_wire import (
     CanaryFacts,
     CeilingKey,
@@ -77,9 +93,11 @@ from trader_domain.risk_ceilings import (
 )
 from trader_domain.risk_codes import RiskCode
 from trader_domain.risk_evaluate import (
+    AggregateContext,
     DerivedInputs,
     EvaluationPolicy,
     classify_effect,
+    decide,
     evaluate,
 )
 from trader_domain.risk_inputs import (
@@ -88,6 +106,7 @@ from trader_domain.risk_inputs import (
     DepthSample,
     GuardLeverageBound,
     GuardOrigin,
+    ReservationView,
     RiskInputs,
 )
 from trader_domain.risk_intent import IntentEffect, RiskBook, TradeIntent
@@ -524,6 +543,274 @@ def test_rk_t06_twenty_gathered_entries_never_jointly_breach_and_each_commits_at
     steps = [Fraction(spec.step) for spec in specs if spec is not None]
     assert len(steps) == len(live)
     assert budget - charged < min(_fence_charge(step, entry, stop, policy) for step in steps)
+
+
+# --- RK-T06 on three venues (multi-venue task MV14c: MVP-1's variant) ---------------------------
+
+_MV_RK_VENUES = (
+    MvVenue(VenueId.BINANCE, D(10_000)),
+    MvVenue(VenueId.BYBIT, D(10_000)),
+    MvVenue(VenueId.OKX, D(10_000)),
+)
+_MV_RK_LISTED = {
+    VenueId.BINANCE: COINS[0:7],
+    VenueId.BYBIT: COINS[3:10],
+    VenueId.OKX: COINS[8:14],
+}
+"""RK-T06's 20 entries spread over a book of three venues: seven on Binance, seven on Bybit and
+six on OKX, each on its own instrument; CD to CG are listed on Binance and Bybit, CI and CJ on
+Bybit and OKX, so two venues may ask for one coin."""
+_MV_RK_REQUEST_BP = int(ENTRY_SHARE * 10_000)
+
+
+def _mv_rk_world() -> MvWorld:
+    """The flat 10,000 USD PAPER account of each venue, with the listed instruments only."""
+    return mv_world(_MV_RK_VENUES, coins=COINS[0:14], listed=_MV_RK_LISTED)
+
+
+def _mv_rk_order() -> list[tuple[VenueId, str]]:
+    """The entries in the order the gathered evaluations reach the book's one admission lock:
+    the venues in turn, each through its own listed coins."""
+    queues = {venue: list(coins) for venue, coins in _MV_RK_LISTED.items()}
+    order: list[tuple[VenueId, str]] = []
+    while any(queues.values()):
+        order.extend((venue, queue.pop(0)) for venue, queue in queues.items() if queue)
+    return order
+
+
+def _mv_rk_reservation(index: int, answer: GateAnswer, inputs: RiskInputs) -> ReservationView:
+    """The reservation the ledger holds for an approved entry, as the reservation factory maps
+    one (trader.risk.reservations): the approval's intent, instrument, side, quantity, entry price
+    and declared stop, undispatched, its initial margin the base notional over the target
+    leverage, rounded up to the cent."""
+    approval = answer.approval
+    assert approval is not None
+    assert approval.entry_price is not None
+    assert approval.provenance is not None
+    spec = inputs.instrument(approval.key)
+    assert spec is not None
+    base = Fraction(approval.quantity) * Fraction(spec.contract_value or 1)
+    margin = math.ceil(base * Fraction(approval.entry_price) / approval.target_leverage * 100)
+    return ReservationView(
+        reservation_id=f"rsv-mv-rk-{index}",
+        intent_id=approval.intent_id,
+        book=approval.book,
+        symbol=approval.symbol,
+        venue=approval.venue,
+        trade_ref=None,
+        direction=PositionDirection.LONG,
+        quantity=approval.quantity,
+        entry_price=approval.entry_price,
+        stop_price=approval.provenance.declared_stop,
+        margin_asset=approval.margin_asset,
+        margin=D(margin) / 100,
+        valid_until_utc_ns=approval.valid_until_utc_ns,
+        dispatched=False,
+    )
+
+
+def _mv_rk_charge(row: ReservationView, inputs: RiskInputs, policy: EvaluationPolicy) -> Fraction:
+    """The per-trade fence charge of a reservation (risk_ceilings G6, as ``_fence_charge`` writes
+    it) at the closing fee f_v of ITS venue: its base quantity's loss from entry to stop, both
+    fills' fees and the stop's slippage allowance, rounded up to the money grid."""
+    ceiling = policy.ceiling
+    assert ceiling is not None
+    spec = inputs.instrument(row.key)
+    assert spec is not None
+    fee = Fraction(ceiling.f_v[spec.venue_id])
+    slip = Fraction(ceiling.slippage_allowance)
+    entry, stop = Fraction(row.entry_price), Fraction(row.stop_price)
+    base = Fraction(row.quantity) * Fraction(spec.contract_value or 1)
+    loss = base * (abs(entry - stop) + fee * (entry + stop) + slip * stop)
+    return math.ceil(loss / MONEY) * MONEY
+
+
+def _mv_rk_budget(policy: EvaluationPolicy, venue: VenueId) -> Fraction:
+    """``venue``'s per-trade fence budget for undispatched entries (``_fence_budget`` of that
+    venue's own guard facts and steps)."""
+    ceiling, guard = policy.ceiling, policy.guard
+    assert ceiling is not None
+    assert guard is not None
+    facts = guard.venues[venue]
+    cap = ceiling.values[CeilingKey.RISK_PER_TRADE]
+    assert isinstance(cap, Decimal)
+    share = min(Fraction(cap), Fraction(facts.steps.risk_per_trade))
+    return share * Fraction(facts.equity_guard_usd) * (1 - Fraction(policy.fence_margin))
+
+
+def test_rk_t06_twenty_entries_on_three_venues_never_jointly_breach_a_cap_of_either_layer() -> None:
+    """RK-T06 on a book of three venues (MVP-1's variant, multi-venue plan task MV14): the 20
+    entries, each APPROVED alone on the clean book under both layers, jointly ask far more than
+    each venue's guard fence admits, more instruments than the count cap and one coin on two
+    venues. Decided one at a time as the book's one admission lock takes them, each on the
+    reservations of the decisions before it (as the collector serves the committed ledger), with
+    the AGGREGATE scope at the registered defaults (one bet per coin): the oracle checks every
+    approval, in Fraction from the raw rows alone, inside every AGGREGATE cap on E_agg and every
+    cap of its own venue on E_v; the joint book holds at most the count cap of instruments, one
+    venue per coin and, venue by venue, its own reservations within its fence; entries are
+    approved on all three venues and refused, among others, for a coin another venue holds."""
+    world = _mv_rk_world()
+    scope = world.scope(mv_policy())
+    order = _mv_rk_order()
+    limits, policy = world.limits, world.policy
+    assert len(order) == len(COINS)
+    alone = [
+        decide(*world.entry(venue, coin, _MV_RK_REQUEST_BP), aggregate=scope)
+        for venue, coin in order
+    ]
+    assert all(answer.verdict.decision in APPROVED for answer in alone)
+    demand = sum(
+        (
+            _mv_rk_charge(_mv_rk_reservation(index, answer, world.inputs), world.inputs, policy)
+            for index, answer in enumerate(alone)
+        ),
+        Fraction(0),
+    )
+    assert all(demand > 2 * _mv_rk_budget(policy, item.venue) for item in _MV_RK_VENUES)
+    assert len(order) > limits.max_open_positions
+    assert len({coin for _, coin in order}) < len(order)
+    held = world.inputs
+    whole = oracle_equity(held, world.venues)
+    refused: Counter[RiskCode] = Counter()
+    for index, (venue, coin) in enumerate(order):
+        case = world.entry(venue, coin, _MV_RK_REQUEST_BP, inputs=held)
+        answer = decide(*case, aggregate=scope)
+        assert RiskCode.CALC_FAILURE not in _codes(answer)
+        approval = answer.approval
+        if approval is None:
+            refused.update(_codes(answer))
+            continue
+        assert approval.entry_price is not None
+        assert approval.provenance is not None
+        unit = oracle_unit(
+            held,
+            approval.key,
+            side=PositionDirection.LONG,
+            entry=Fraction(approval.entry_price),
+            stop=Fraction(approval.provenance.declared_stop),
+            leverage=approval.target_leverage,
+        ).times(Fraction(approval.quantity))
+        rows = oracle_rows(held)
+        assert oracle_excess(rows, unit, equity=whole, limits=limits) == ()
+        own = [row for row in rows if row.venue is venue]
+        equity = oracle_equity(held, {venue})
+        assert oracle_excess(own, unit, equity=equity, limits=limits, venue=True) == ()
+        reservation = _mv_rk_reservation(index, answer, held)
+        held = held.model_copy(update={"reservations": (*held.reservations, reservation)})
+    reserved = held.reservations
+    assert 1 < len(reserved) <= limits.max_open_positions
+    venues = [row.key.venue for row in reserved]
+    assert set(venues) == set(world.venues)
+    coins = [_coin_of_symbol(row.symbol) for row in reserved]
+    assert len(set(coins)) == len(coins)
+    for item in _MV_RK_VENUES:
+        charged = sum(
+            (_mv_rk_charge(row, held, policy) for row in reserved if row.key.venue is item.venue),
+            Fraction(0),
+        )
+        assert charged <= _mv_rk_budget(policy, item.venue)
+    assert refused[RiskCode.UNDERLYING_HELD_ON_OTHER_VENUE] > 0
+
+
+def _coin_of_symbol(symbol: str) -> str:
+    """The coin of a listed symbol of these books (``CDUSDT`` and ``CD-USDT-SWAP``: ``CD``)."""
+    return symbol.removesuffix("-USDT-SWAP").removesuffix("USDT")
+
+
+@dataclass
+class _ScopedSource:
+    """A declared read-only provider of the three-venue world for every intent: the stored
+    ledger's own reservations, the intent's own venue policy (its leverage bound and margin
+    terms) and the provider's copy of the AGGREGATE scope. Each collection logs its start and its
+    end around a yield, so gathered evaluations interleave unless one lock keeps them apart."""
+
+    world: MvWorld
+    repository: MemoryRiskRepository
+    scope: AggregateContext
+    log: list[str] = field(default_factory=list)
+    calls: Counter[str] = field(default_factory=Counter)
+
+    async def collect(self, intent: TradeIntent, expected: AdmissionStamp) -> PreviewPacket:
+        self.calls[intent.intent_id] += 1
+        self.log.append(f"start {intent.intent_id}")
+        await asyncio.sleep(0)
+        self.log.append(f"end {intent.intent_id}")
+        snapshot = self.repository.read(intent.book)
+        assert snapshot is not None
+        venue = intent.instrument_key.venue
+        coin = _coin_of_symbol(intent.symbol)
+        _, inputs, limits, _, derived, policy = self.world.entry(venue, coin, _MV_RK_REQUEST_BP)
+        return PreviewPacket(
+            intent=intent,
+            expected=expected,
+            inputs=inputs.model_copy(
+                update={"reservations": reservation_views(snapshot.ledger).views}
+            ),
+            limits=limits,
+            policy=policy,
+            derived=derived,
+            stage_a=None,
+            aggregate=self.scope,
+        )
+
+
+def test_rk_t06_twenty_gathered_entries_on_three_venues_are_decided_one_at_a_time(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """The same 20 entries gathered through RiskEngine.evaluate with the AGGREGATE scope: the
+    book's ONE admission lock (never one per venue: an entry on one venue changes what the
+    AGGREGATE layer allows on every other) takes them one at a time, each collection starting
+    only after the decision before it, of whatever venue, committed; each entry is collected and
+    committed exactly once and the audit chain holds all 20. Until the stored decision context
+    carries the AGGREGATE facts (task MV14b's hand-off to risk_replay.py), the engine commits no
+    executable answer on a scope: each entry, approved alone, is refused CALC_FAILURE with its
+    record, and nothing is reserved."""
+    world = _mv_rk_world()
+    tap = TapSpy()
+    repository = MemoryRiskRepository(
+        states=world.states,
+        ledgers=(empty_ledger(RiskBook.PAPER),),
+        clock_config=_clock_config(),
+        audit_tap=tap,
+    )
+    source = _ScopedSource(world, repository, world.scope(mv_policy()))
+    engine = RiskEngine(
+        repository,
+        source,
+        reservation_ids=CountingReservationIds(),
+        journal=MemoryEmergencyJournal(),
+        release_sha256=RELEASE,
+    )
+    commit = repository.commit
+
+    def spy(unit: PreparedDecision) -> Committed | Stale | CashBudgetRejected:
+        source.log.append(f"commit {unit.request.intent.intent_id}")
+        return commit(unit)
+
+    monkeypatch.setattr(repository, "commit", spy)
+    intents = [world.entry(venue, coin, _MV_RK_REQUEST_BP)[0] for venue, coin in _mv_rk_order()]
+
+    async def run() -> list[GateAnswer]:
+        return await asyncio.gather(*(engine.evaluate(intent) for intent in intents))
+
+    answers = asyncio.run(run())
+    once = Counter({intent.intent_id: 1 for intent in intents})
+    assert source.calls == once
+    steps = [source.log[index : index + 3] for index in range(0, len(source.log), 3)]
+    assert len(steps) == len(intents)
+    for step in steps:
+        name = step[0].removeprefix("start ")
+        assert step == [f"start {name}", f"end {name}", f"commit {name}"]
+    assert Counter(step[0].removeprefix("start ") for step in steps) == once
+    for intent, answer in zip(intents, answers, strict=True):
+        assert answer.verdict.decision is VerdictDecision.REJECTED
+        assert _codes(answer) == (RiskCode.CALC_FAILURE,)
+        assert _committed(repository, intent) == answer
+    verify_chain(tap.records, start=GENESIS_HASH)
+    assert len(tap.records) == len(intents)
+    snapshot = repository.read(RiskBook.PAPER)
+    assert snapshot is not None
+    assert snapshot.ledger.items == ()
 
 
 # --- dry_run against evaluate (P4:1147) ------------------------------------------------------

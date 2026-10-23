@@ -1728,3 +1728,14 @@ REJECTED (no correction made):
   - Claude network-config hosts: api.anthropic.com, claude.ai, claude.com and platform.claude.com.
   - Copilot Pro credits: 1,000 + 500 = 1,500.
 - D21 plan lines (reviewer: info). INDEX.md is right. Line 416 ends with "interactive `agy` first run (PASTE_CODE); menu keys from O2", so D21 covers lines 416 and 1481, as INDEX.md and the D21 file both say. The researcher's chat report, which named only 1481, was the outlier. No change; line 416's "menu keys from O2" stays open together with line 1481.
+
+========================================================================
+BRAIN AMENDMENT 2026-10-23 (the user): DEEPSEEK REMOVED, KIMI APPROVED
+========================================================================
+Source: docs/spec/readme-answers.md section "2026-10-23 — DeepSeek removed completely; Kimi approved and completed".
+- B15: the DeepSeek part is CANCELLED. ProviderId.DSH_CLI, ProviderFamily.DEEPSEEK, VendorPlan.DEEPSEEK_PREPAID,
+  provider.dsh_cli.enabled and the ai-dsh account (uid 1108) are removed from code, settings and tests; the
+  router entries are gone from the deploy manifest; router files are deleted at the next visit.
+- B14: Kimi is approved by the user with the terms risk accepted; the terms finding no longer gates it; the
+  adapter, parser, fixtures and connect page are built in B14 and enabled by his switch.
+

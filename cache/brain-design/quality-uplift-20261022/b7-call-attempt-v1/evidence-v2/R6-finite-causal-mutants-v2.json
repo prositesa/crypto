@@ -1,0 +1,631 @@
+{
+ "scope": "Windows-only finite causal observation of the candidate tests; not Linux authority",
+ "work_dir": "C:\\Users\\NSDAA\\AppData\\Local\\Temp\\claude\\C--Users-NSDAA-CRYPTO--claude-worktrees-project-status-remaining-dd262f\\85437152-55c0-479b-ac80-6607b16cd72c\\scratchpad\\b7v2\\mutwork-x",
+ "base_tree": "C:\\Users\\NSDAA\\AppData\\Local\\Temp\\claude\\C--Users-NSDAA-CRYPTO--claude-worktrees-project-status-remaining-dd262f\\85437152-55c0-479b-ac80-6607b16cd72c\\scratchpad\\b7v2\\tree-pre",
+ "venv_emulation": "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Lib\\site-packages",
+ "pytest_x": true,
+ "baseline_green": true,
+ "mutants": 55,
+ "killed": 53,
+ "survived": [
+  "RV09",
+  "RV37"
+ ],
+ "equivalent_not_run": {
+  "replay reads the stage's handoff, not the stored one": "Alone, replacing the HANDOFF_OF_STAGE lookup in _after_refusal with the stored handoff is equivalent: the model holds the stored handoff equal to its stage's. It is defence in depth; RV16 shows the pair that would matter is killed by the model rule."
+ },
+ "results": [
+  {
+   "id": "CM00",
+   "breaks": "unmutated candidate",
+   "exit": 0,
+   "summary": "195 passed in 35.59s",
+   "failed": [],
+   "errors": [],
+   "verdict": "BASELINE"
+  },
+  {
+   "id": "CM01",
+   "breaks": "an EXCHANGE refusal reads as not sent",
+   "exit": 1,
+   "summary": "1 failed, 92 passed in 36.12s",
+   "failed": [
+    "tests/unit/brain/test_records.py::test_the_attempt_vocabulary_is_closed_and_pinned"
+   ],
+   "errors": [],
+   "verdict": "KILLED"
+  },
+  {
+   "id": "CM02",
+   "breaks": "a BEGIN left open reads as not sent",
+   "exit": 1,
+   "summary": "1 failed, 151 passed in 52.27s",
+   "failed": [
+    "tests/unit/brain/test_records.py::test_the_journal_says_what_became_of_each_attempt[crash-after-begin]"
+   ],
+   "errors": [],
+   "verdict": "KILLED"
+  },
+  {
+   "id": "CM03",
+   "breaks": "an open BEGIN counts among the not-sent states",
+   "exit": 1,
+   "summary": "1 failed, 165 passed in 14.36s",
+   "failed": [
+    "tests/unit/brain/test_records.py::test_a_begin_left_open_is_maybe_sent_and_never_not_sent"
+   ],
+   "errors": [],
+   "verdict": "KILLED"
+  },
+  {
+   "id": "CM04",
+   "breaks": "the closing AI_CALL's prompt hash is not compared",
+   "exit": 1,
+   "summary": "1 failed, 149 passed in 17.63s",
+   "failed": [
+    "tests/unit/brain/test_records.py::test_a_real_ai_call_closes_its_begin"
+   ],
+   "errors": [],
+   "verdict": "KILLED"
+  },
+  {
+   "id": "CM05",
+   "breaks": "a late or second result reopens a closed attempt",
+   "exit": 1,
+   "summary": "1 failed, 179 passed in 33.61s",
+   "failed": [
+    "tests/unit/brain/test_records.py::test_nothing_reopens_or_rewrites_an_attempt[second-result]"
+   ],
+   "errors": [],
+   "verdict": "KILLED"
+  },
+  {
+   "id": "CM06",
+   "breaks": "the frame hash leaves out the 4-byte header",
+   "exit": 1,
+   "summary": "1 failed, 82 passed in 27.59s",
+   "failed": [
+    "tests/unit/brain/test_records.py::test_the_sample_journal_has_a_pinned_tip"
+   ],
+   "errors": [],
+   "verdict": "KILLED"
+  },
+  {
+   "id": "CM07",
+   "breaks": "the full-pack hash is the market hash",
+   "exit": 1,
+   "summary": "1 failed, 82 passed in 39.12s",
+   "failed": [
+    "tests/unit/brain/test_records.py::test_the_sample_journal_has_a_pinned_tip"
+   ],
+   "errors": [],
+   "verdict": "KILLED"
+  },
+  {
+   "id": "CM08",
+   "breaks": "the text pair is normalised before hashing",
+   "exit": 1,
+   "summary": "1 failed, 82 passed in 47.21s",
+   "failed": [
+    "tests/unit/brain/test_records.py::test_the_sample_journal_has_a_pinned_tip"
+   ],
+   "errors": [],
+   "verdict": "KILLED"
+  },
+  {
+   "id": "CM09",
+   "breaks": "a refusal may name a reason of another stage",
+   "exit": 1,
+   "summary": "1 failed, 95 passed in 44.08s",
+   "failed": [
+    "tests/unit/brain/test_records.py::test_a_refusal_names_a_reason_of_its_stage_and_the_handoff_it_implies[DUPLICATE_REQUEST-PRE_HANDOFF]"
+   ],
+   "errors": [],
+   "verdict": "KILLED"
+  },
+  {
+   "id": "CM10",
+   "breaks": "the first vocabulary includes CALL_ATTEMPT",
+   "exit": 1,
+   "summary": "1 failed, 82 passed in 30.12s",
+   "failed": [
+    "tests/unit/brain/test_records.py::test_the_sample_journal_has_a_pinned_tip"
+   ],
+   "errors": [],
+   "verdict": "KILLED"
+  },
+  {
+   "id": "CM11",
+   "breaks": "a BEGIN may carry a response hash",
+   "exit": 1,
+   "summary": "1 failed, 145 passed in 49.00s",
+   "failed": [
+    "tests/unit/brain/test_records.py::test_a_begin_holds_the_binding_only_and_a_refusal_its_own_fields"
+   ],
+   "errors": [],
+   "verdict": "KILLED"
+  },
+  {
+   "id": "CM12",
+   "breaks": "a refusal is not checked against its BEGIN's binding",
+   "exit": 1,
+   "summary": "1 failed, 183 passed in 28.26s",
+   "failed": [
+    "tests/unit/brain/test_records.py::test_nothing_reopens_or_rewrites_an_attempt[other-binding]"
+   ],
+   "errors": [],
+   "verdict": "KILLED"
+  },
+  {
+   "id": "CM13",
+   "breaks": "any ADMISSION refusal may follow a used request id",
+   "exit": 1,
+   "summary": "1 failed, 170 passed in 44.97s",
+   "failed": [
+    "tests/unit/brain/test_records.py::test_nothing_reopens_or_rewrites_an_attempt[admission-after-begin]"
+   ],
+   "errors": [],
+   "verdict": "KILLED"
+  },
+  {
+   "id": "CM14",
+   "breaks": "the binding takes a frame that is not the request's",
+   "exit": 1,
+   "summary": "1 failed, 88 passed in 40.82s",
+   "failed": [
+    "tests/unit/brain/test_records.py::test_a_binding_is_computed_from_the_request_its_frame_its_pack_and_its_card"
+   ],
+   "errors": [],
+   "verdict": "KILLED"
+  },
+  {
+   "id": "RV01",
+   "breaks": "F2: the full pack need not be the one the user text embeds",
+   "exit": 1,
+   "summary": "1 failed, 87 passed in 12.18s",
+   "failed": [
+    "tests/unit/brain/test_records.py::test_a_binding_hashes_only_the_pack_its_user_text_embeds"
+   ],
+   "errors": [],
+   "verdict": "KILLED"
+  },
+  {
+   "id": "RV02",
+   "breaks": "F2: a refusal hashes the response frame without its header",
+   "exit": 1,
+   "summary": "1 failed, 144 passed in 8.28s",
+   "failed": [
+    "tests/unit/brain/test_records.py::test_a_refusal_hashes_the_response_frame_it_is_given"
+   ],
+   "errors": [],
+   "verdict": "KILLED"
+  },
+  {
+   "id": "RV03",
+   "breaks": "F2: a refusal hashes a bytearray it is given",
+   "exit": 1,
+   "summary": "1 failed, 144 passed in 8.59s",
+   "failed": [
+    "tests/unit/brain/test_records.py::test_a_refusal_hashes_the_response_frame_it_is_given"
+   ],
+   "errors": [],
+   "verdict": "KILLED"
+  },
+  {
+   "id": "RV04",
+   "breaks": "F3: the statuses carried in are ignored",
+   "exit": 1,
+   "summary": "1 failed, 187 passed in 10.38s",
+   "failed": [
+    "tests/unit/brain/test_records.py::test_a_call_that_spans_midnight_replays_with_the_statuses_carried_in"
+   ],
+   "errors": [],
+   "verdict": "KILLED"
+  },
+  {
+   "id": "RV05",
+   "breaks": "F3: a carried status loses the binding of its BEGIN",
+   "exit": 1,
+   "summary": "1 failed, 187 passed in 13.95s",
+   "failed": [
+    "tests/unit/brain/test_records.py::test_a_call_that_spans_midnight_replays_with_the_statuses_carried_in"
+   ],
+   "errors": [],
+   "verdict": "KILLED"
+  },
+  {
+   "id": "RV06",
+   "breaks": "F3: a DUPLICATE_REQUEST of an unused id reads as refused before BEGIN (not sent)",
+   "exit": 1,
+   "summary": "1 failed, 172 passed in 11.24s",
+   "failed": [
+    "tests/unit/brain/test_records.py::test_nothing_reopens_or_rewrites_an_attempt[duplicate-without-use]"
+   ],
+   "errors": [],
+   "verdict": "KILLED"
+  },
+  {
+   "id": "RV07",
+   "breaks": "F3: start may name a request id twice",
+   "exit": 1,
+   "summary": "1 failed, 189 passed in 14.28s",
+   "failed": [
+    "tests/unit/brain/test_records.py::test_a_carried_status_is_whole_and_named_once"
+   ],
+   "errors": [],
+   "verdict": "KILLED"
+  },
+  {
+   "id": "RV08",
+   "breaks": "F3: a status may hold no binding for a BEGIN (or one for none)",
+   "exit": 1,
+   "summary": "1 failed, 189 passed in 11.92s",
+   "failed": [
+    "tests/unit/brain/test_records.py::test_a_carried_status_is_whole_and_named_once"
+   ],
+   "errors": [],
+   "verdict": "KILLED"
+  },
+  {
+   "id": "RV09",
+   "breaks": "F4: a deadline port that failed after a response has no reason",
+   "exit": 2,
+   "summary": "1 error in 4.53s",
+   "failed": [],
+   "errors": [
+    "tests/unit/brain/test_records.py"
+   ],
+   "verdict": "SURVIVED"
+  },
+  {
+   "id": "RV10",
+   "breaks": "F4: malformed C9 values may be named after BEGIN",
+   "exit": 1,
+   "summary": "1 failed, 92 passed in 15.54s",
+   "failed": [
+    "tests/unit/brain/test_records.py::test_the_attempt_vocabulary_is_closed_and_pinned"
+   ],
+   "errors": [],
+   "verdict": "KILLED"
+  },
+  {
+   "id": "RV11",
+   "breaks": "F5: an AI_CALL without a BEGIN is tolerated",
+   "exit": 1,
+   "summary": "1 failed, 176 passed in 11.63s",
+   "failed": [
+    "tests/unit/brain/test_records.py::test_nothing_reopens_or_rewrites_an_attempt[result-without-begin]"
+   ],
+   "errors": [],
+   "verdict": "KILLED"
+  },
+  {
+   "id": "RV12",
+   "breaks": "F6: the role card need not be in the system text",
+   "exit": 1,
+   "summary": "1 failed, 88 passed in 11.53s",
+   "failed": [
+    "tests/unit/brain/test_records.py::test_a_binding_is_computed_from_the_request_its_frame_its_pack_and_its_card"
+   ],
+   "errors": [],
+   "verdict": "KILLED"
+  },
+  {
+   "id": "RV13",
+   "breaks": "F6: the card hash is taken of its version",
+   "exit": 1,
+   "summary": "1 failed, 82 passed in 10.37s",
+   "failed": [
+    "tests/unit/brain/test_records.py::test_the_sample_journal_has_a_pinned_tip"
+   ],
+   "errors": [],
+   "verdict": "KILLED"
+  },
+  {
+   "id": "RV14",
+   "breaks": "F6: a stored binding may drop or forge its role card",
+   "exit": 1,
+   "summary": "1 failed, 90 passed in 25.58s",
+   "failed": [
+    "tests/unit/brain/test_records.py::test_a_binding_names_its_own_request_pack_and_card"
+   ],
+   "errors": [],
+   "verdict": "KILLED"
+  },
+  {
+   "id": "RV15",
+   "breaks": "F9 (RM35 analogue): a LOCAL_REFUSAL may omit its handoff",
+   "exit": 1,
+   "summary": "1 failed, 146 passed in 9.56s",
+   "failed": [
+    "tests/unit/brain/test_records.py::test_a_refusal_without_its_stage_reason_or_handoff_is_refused"
+   ],
+   "errors": [],
+   "verdict": "KILLED"
+  },
+  {
+   "id": "RV16",
+   "breaks": "F9: RV15 plus replay reading the stored handoff (a missing one reads NOT SENT)",
+   "exit": 1,
+   "summary": "1 failed, 146 passed in 9.58s",
+   "failed": [
+    "tests/unit/brain/test_records.py::test_a_refusal_without_its_stage_reason_or_handoff_is_refused"
+   ],
+   "errors": [],
+   "verdict": "KILLED"
+  },
+  {
+   "id": "RV17",
+   "breaks": "F8 (RM18): a DUPLICATE refusal closes an open BEGIN as not sent",
+   "exit": 1,
+   "summary": "1 failed, 166 passed in 11.31s",
+   "failed": [
+    "tests/unit/brain/test_records.py::test_a_duplicate_refusal_never_closes_or_downgrades_an_attempt"
+   ],
+   "errors": [],
+   "verdict": "KILLED"
+  },
+  {
+   "id": "RV18",
+   "breaks": "F8 (RM19): a DUPLICATE refusal closes an open BEGIN as maybe sent",
+   "exit": 1,
+   "summary": "1 failed, 166 passed in 11.25s",
+   "failed": [
+    "tests/unit/brain/test_records.py::test_a_duplicate_refusal_never_closes_or_downgrades_an_attempt"
+   ],
+   "errors": [],
+   "verdict": "KILLED"
+  },
+  {
+   "id": "RV19",
+   "breaks": "F10 (RM02): mismatches ignores output_schema_id",
+   "exit": 1,
+   "summary": "1 failed, 150 passed in 11.24s",
+   "failed": [
+    "tests/unit/brain/test_records.py::test_mismatches_names_exactly_the_fields_that_differ"
+   ],
+   "errors": [],
+   "verdict": "KILLED"
+  },
+  {
+   "id": "RV20",
+   "breaks": "F12 (RM03): mismatches ignores purpose",
+   "exit": 1,
+   "summary": "1 failed, 150 passed in 8.78s",
+   "failed": [
+    "tests/unit/brain/test_records.py::test_mismatches_names_exactly_the_fields_that_differ"
+   ],
+   "errors": [],
+   "verdict": "KILLED"
+  },
+  {
+   "id": "RV21",
+   "breaks": "F12 (RM04): mismatches ignores pack_sha256",
+   "exit": 1,
+   "summary": "1 failed, 150 passed in 10.09s",
+   "failed": [
+    "tests/unit/brain/test_records.py::test_mismatches_names_exactly_the_fields_that_differ"
+   ],
+   "errors": [],
+   "verdict": "KILLED"
+  },
+  {
+   "id": "RV22",
+   "breaks": "F12 (RM05): mismatches ignores pack_ref",
+   "exit": 1,
+   "summary": "1 failed, 150 passed in 9.01s",
+   "failed": [
+    "tests/unit/brain/test_records.py::test_mismatches_names_exactly_the_fields_that_differ"
+   ],
+   "errors": [],
+   "verdict": "KILLED"
+  },
+  {
+   "id": "RV23",
+   "breaks": "F12 (RM06): mismatches ignores provider_id",
+   "exit": 1,
+   "summary": "1 failed, 150 passed in 8.11s",
+   "failed": [
+    "tests/unit/brain/test_records.py::test_mismatches_names_exactly_the_fields_that_differ"
+   ],
+   "errors": [],
+   "verdict": "KILLED"
+  },
+  {
+   "id": "RV24",
+   "breaks": "F12 (RM07): mismatches ignores cycle_id",
+   "exit": 1,
+   "summary": "1 failed, 150 passed in 7.97s",
+   "failed": [
+    "tests/unit/brain/test_records.py::test_mismatches_names_exactly_the_fields_that_differ"
+   ],
+   "errors": [],
+   "verdict": "KILLED"
+  },
+  {
+   "id": "RV25",
+   "breaks": "F12 (RM08): mismatches ignores role",
+   "exit": 1,
+   "summary": "1 failed, 150 passed in 8.18s",
+   "failed": [
+    "tests/unit/brain/test_records.py::test_mismatches_names_exactly_the_fields_that_differ"
+   ],
+   "errors": [],
+   "verdict": "KILLED"
+  },
+  {
+   "id": "RV26",
+   "breaks": "F12 (RM09): mismatches ignores round_no",
+   "exit": 1,
+   "summary": "1 failed, 150 passed in 8.52s",
+   "failed": [
+    "tests/unit/brain/test_records.py::test_mismatches_names_exactly_the_fields_that_differ"
+   ],
+   "errors": [],
+   "verdict": "KILLED"
+  },
+  {
+   "id": "RV27",
+   "breaks": "F12 (RM10): mismatches ignores episode_id",
+   "exit": 1,
+   "summary": "1 failed, 150 passed in 8.70s",
+   "failed": [
+    "tests/unit/brain/test_records.py::test_mismatches_names_exactly_the_fields_that_differ"
+   ],
+   "errors": [],
+   "verdict": "KILLED"
+  },
+  {
+   "id": "RV28",
+   "breaks": "F12 (RM11): mismatches ignores symbol",
+   "exit": 1,
+   "summary": "1 failed, 150 passed in 7.93s",
+   "failed": [
+    "tests/unit/brain/test_records.py::test_mismatches_names_exactly_the_fields_that_differ"
+   ],
+   "errors": [],
+   "verdict": "KILLED"
+  },
+  {
+   "id": "RV29",
+   "breaks": "F11 (RM12): a stored binding's scope rule checks the episode only",
+   "exit": 1,
+   "summary": "1 failed, 91 passed in 7.36s",
+   "failed": [
+    "tests/unit/brain/test_records.py::test_a_stored_binding_keeps_its_scope_round_and_pack_rules"
+   ],
+   "errors": [],
+   "verdict": "KILLED"
+  },
+  {
+   "id": "RV30",
+   "breaks": "F11 (RM13): a stored binding's episode_id need not be of its cycle and symbol",
+   "exit": 1,
+   "summary": "1 failed, 91 passed in 6.40s",
+   "failed": [
+    "tests/unit/brain/test_records.py::test_a_stored_binding_keeps_its_scope_round_and_pack_rules"
+   ],
+   "errors": [],
+   "verdict": "KILLED"
+  },
+  {
+   "id": "RV31",
+   "breaks": "F11 (RM14): a PROBE binding may name a pack (one-directional pack rule)",
+   "exit": 1,
+   "summary": "1 failed, 91 passed in 6.85s",
+   "failed": [
+    "tests/unit/brain/test_records.py::test_a_stored_binding_keeps_its_scope_round_and_pack_rules"
+   ],
+   "errors": [],
+   "verdict": "KILLED"
+  },
+  {
+   "id": "RV32",
+   "breaks": "F11 (RM29): a stored forecast binding may be in round 1",
+   "exit": 1,
+   "summary": "1 failed, 91 passed in 8.74s",
+   "failed": [
+    "tests/unit/brain/test_records.py::test_a_stored_binding_keeps_its_scope_round_and_pack_rules"
+   ],
+   "errors": [],
+   "verdict": "KILLED"
+  },
+  {
+   "id": "RV33",
+   "breaks": "F13 (RM01): a BEGIN may carry a reason or a handoff",
+   "exit": 1,
+   "summary": "1 failed, 145 passed in 10.97s",
+   "failed": [
+    "tests/unit/brain/test_records.py::test_a_begin_holds_the_binding_only_and_a_refusal_its_own_fields"
+   ],
+   "errors": [],
+   "verdict": "KILLED"
+  },
+  {
+   "id": "RV34",
+   "breaks": "F14 (RM20): a second ADMISSION refusal of a refused-before-begin id is accepted",
+   "exit": 1,
+   "summary": "1 failed, 171 passed in 10.66s",
+   "failed": [
+    "tests/unit/brain/test_records.py::test_nothing_reopens_or_rewrites_an_attempt[second-admission]"
+   ],
+   "errors": [],
+   "verdict": "KILLED"
+  },
+  {
+   "id": "RV35",
+   "breaks": "F15 (RM22): statuses come back sorted by request id",
+   "exit": 1,
+   "summary": "1 failed, 186 passed in 12.88s",
+   "failed": [
+    "tests/unit/brain/test_records.py::test_attempt_states_keeps_the_order_of_first_records"
+   ],
+   "errors": [],
+   "verdict": "KILLED"
+  },
+  {
+   "id": "RV36",
+   "breaks": "F16 (RM23): the nested binding ignores unknown fields",
+   "exit": 1,
+   "summary": "1 failed, 147 passed in 10.47s",
+   "failed": [
+    "tests/unit/brain/test_records.py::test_the_nested_binding_refuses_an_unknown_field_a_float_and_a_numeric_string"
+   ],
+   "errors": [],
+   "verdict": "KILLED"
+  },
+  {
+   "id": "RV37",
+   "breaks": "F16 (RM24): the nested binding is lax (a float or a numeric string)",
+   "exit": 0,
+   "summary": "195 passed in 12.62s",
+   "failed": [],
+   "errors": [],
+   "verdict": "SURVIVED"
+  },
+  {
+   "id": "RV38",
+   "breaks": "F17 (RM15): text_pair_sha256 type-checks only the user text",
+   "exit": 1,
+   "summary": "1 failed, 85 passed in 23.55s",
+   "failed": [
+    "tests/unit/brain/test_records.py::test_the_hash_helpers_refuse_values_of_another_type"
+   ],
+   "errors": [],
+   "verdict": "KILLED"
+  },
+  {
+   "id": "RV39",
+   "breaks": "F17 (RM16): of_call does not type-check the request",
+   "exit": 1,
+   "summary": "1 failed, 88 passed in 7.78s",
+   "failed": [
+    "tests/unit/brain/test_records.py::test_a_binding_is_computed_from_the_request_its_frame_its_pack_and_its_card"
+   ],
+   "errors": [],
+   "verdict": "KILLED"
+  },
+  {
+   "id": "RV40",
+   "breaks": "F6: a role card of another shape is taken",
+   "exit": 1,
+   "summary": "1 failed, 88 passed in 7.45s",
+   "failed": [
+    "tests/unit/brain/test_records.py::test_a_binding_is_computed_from_the_request_its_frame_its_pack_and_its_card"
+   ],
+   "errors": [],
+   "verdict": "KILLED"
+  },
+  {
+   "id": "RV41",
+   "breaks": "F3: start may hold something that is not a status",
+   "exit": 1,
+   "summary": "1 failed, 189 passed in 7.93s",
+   "failed": [
+    "tests/unit/brain/test_records.py::test_a_carried_status_is_whole_and_named_once"
+   ],
+   "errors": [],
+   "verdict": "KILLED"
+  }
+ ]
+}

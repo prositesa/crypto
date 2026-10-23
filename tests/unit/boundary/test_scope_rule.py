@@ -45,6 +45,7 @@ from tests.architecture.rules.scope import (
     scan_scope_law,
     unused_grants,
 )
+from tests.architecture.rules.scope_mv import MV_GRANTS
 from tests.architecture.rules.sources import Violation, rules_of, scan_text
 
 if TYPE_CHECKING:
@@ -677,6 +678,24 @@ def test_the_stream_rule_leaves_the_network_url_and_trade_tables_alone() -> None
     """Imports, URLs and order names are still found by their own rules (nothing was loosened)."""
     source = "import websockets\nSTREAM = 'wss://stream.example.org/ws'\ndef place_order(): ...\n"
     assert rules_of(scan_text(scan_scope_law, source)) == {"SCOPE-NET", "SCOPE-URL", "SCOPE-TRADE"}
+
+
+@pytest.mark.parametrize(
+    "source",
+    [
+        "URL = 'https://openapi.okx.com'\n",
+        "URL = 'wss://ws.okx.com:443'\n",
+        "URL = 'wss://ws.okx.com:8443'\n",
+        "URL = 'wss://ws.okx.com:443/ws/v5/private'\n",
+    ],
+)
+def test_mv8_origin_grants_cannot_hide_a_different_owner_or_private_route(source: str) -> None:
+    """A URL grant is exact by path, rule and finding text, never a host wildcard."""
+    foreign = scan_text(scan_scope_law, source, "src/trader/adapters/okx/not_settings.py")
+    assert scope_rule.apply_grants(foreign, MV_GRANTS) == foreign
+    if "8443" in source or "private" in source:
+        owner = scan_text(scan_scope_law, source, "src/trader/adapters/okx/settings.py")
+        assert scope_rule.apply_grants(owner, MV_GRANTS) == owner
 
 
 def test_the_network_tables_hold_the_names_of_the_phase_3_review() -> None:

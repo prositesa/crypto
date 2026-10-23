@@ -139,7 +139,7 @@ commit. History stays in git; this file says only what is true now.
 ## Now (2026-10-22; Claude 85437152 continues the SAME R11 claim; earlier context preserved below)
 
 - 2026-10-24, Codex 01a16a93 / win-naji / handoff_audit, MV8 branch checkpoint:
-  public REST implementation and finite tier-capacity extension are FOCUSED GREEN;
+  public REST, stream codec/catalogue and finite tier capacity are FOCUSED GREEN;
   full task acceptance remains PENDING root review and coordinated Linux(a)/ARM64(b).
   Evidence: canonical .cache/continuation-20261024/mv8/result.json and final-checks.json.
   131 distinct OKX cases pass across saved focused runs (failed originals preserved;
@@ -152,9 +152,10 @@ commit. History stays in git; this file says only what is true now.
   Native tiers retain every one of99 raw inclusive boundaries, IM/MM/max-leverage values;
   actual quantity_step is REQUIRED. The conservative native table switches one lot early
   and refuses the final inclusive cap; Fraction controls prove no favourable boundary borrow.
-  Stream implementation is separately ready for its coherent commit on this branch.
-  NEXT: commit/push the public stream catalogue/codec and tests, then root reviews the
-  branch and owns Linux/ARM gates. Do not repeat completed Windows/boundary checks.
+  REST/capacity commit162653b06 is pushed; this checkpoint adds the public stream slice
+  with all9 saved channel types, control encoding, route separation and native MV6 replay.
+  NEXT: root reviews this pushed branch and coordinates Linux(a)/ARM64(b); create no PR
+  until that review. Do not repeat completed Windows/boundary checks without a new concern.
   Explicit later seam: MV12 consumes OkxDecodedFrame batches/native MV6 cursor frames
   and OkxPositionTiers.table plus raw_tiers; bind quantity_step from the SAME instrument
   risk spec and keep raw maxLmtAmt/maxMktAmt for later consumers. Compose ONE shared

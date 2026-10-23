@@ -1,0 +1,524 @@
+{
+ "schema": "p12.lab_card_appendix_draft/1",
+ "file": "A1-NOT-QUEUED-LAB-CARDS.json",
+ "status": "DRAFT, data only; every row NOT_QUEUED",
+ "drafted": "2026-10-23",
+ "task": "P12-P6 (.cache/ROADMAP.md; .cache/p12-design/PLAN.md 6.0 P6)",
+ "purpose": "the STRATEGY-LAB CANDIDATE cards whose canonical home is ADOPT or ALREADY PLANNED without a Lab row of its own, carried verbatim so that all 211 card test rules are traceable with a parse status (P12 6.0 P6, BT8, BT16 item 8) and none is queued twice; W6-S15 is carried by companion C1-VWV-E01.json",
+ "count": 8,
+ "cards": [
+  {
+   "id": "W6-F04",
+   "batch": 6,
+   "title": "Trend state, move size and new ground (into VSA-G01 and P0 helpers)",
+   "kind": "rule",
+   "batch_verdict": "STRATEGY-LAB CANDIDATE",
+   "evidence": "weak",
+   "document": "Williams 2009, Master the Markets, 4th ed. (TradeGuider Systems; from the 1993 manuscript 'The Undeclared Secrets That Drive the Stock Market')",
+   "pages": "pp.52-53, 75-77, 112, 114-115, 143, 149",
+   "summary_en": "Williams' signs depend on context: after substantial rises, with a bull market behind, into new high ground with nothing to the left. The measurements join P0: move size in ATR (BigAdvUp/Dn, 10 ATR over 100 bars), new-ground flags with a 100-bar variant of P0's 500, and a first-lower-top alert. Which trend definition gates trades stays BATCH-2's G01 question; Williams' swing definition is a counted variant.",
+   "warnings": [
+    "New ground is FALSE when the history is shorter than the window; otherwise every new listing makes trivial highs",
+    "A VSA edge seen only inside an uptrend may be plain trend following (T162 baseline)",
+    "One trend definition: extend MI TfState, never a second trend_state"
+   ],
+   "test_rule": "Freeze G01's EMA trend definition; run the swing-structure definition (last two confirmed pivot lows and highs both rising) and new-ground windows N_f in {100, 500} as counted variants inside the W05, S02 and S03 event studies; choose by OOS separation only. Leakage test with the pivot confirmation delay. Protocol LP and costs CM-1 (BATCH-2 6.7): price-only twin, shuffled-volume placebo, T162 and matched random baselines; walk-forward 12m/3m, deflated Sharpe and PBO over the T164 ledger; at least 200 OOS trades or INSUFFICIENT_DATA; crash replays; then PAPER.",
+   "canon_home": "CIQ-REG-03",
+   "canon_home_name": "Directional trend state and the major-trend label (one state, many registered arms)",
+   "canon_home_verdict": "ADOPT",
+   "canon_home_ledger": "T016 (regime ablation)",
+   "canon_home_ledger_text": "L-REGIME",
+   "also_cited_in": [
+    "VWV-P01",
+    "VWV-G01"
+   ],
+   "cited_by_drafts": [
+    "006-VWV-G01.json"
+   ],
+   "moved_by": [
+    {
+     "from": "volume-wyckoff-vsa",
+     "to": "swing-structure (SS-02) or candles-indicators-quant (CIQ-REG-03): trend-state owner still open",
+     "reason": "the trend definition decides which trades happen; one shared definition"
+    }
+   ],
+   "queue_status": "NOT_QUEUED",
+   "reason": "an ADOPT home makes the card a measurement, filter or protocol row tested inside that home's harness, never a trade by itself; its trials, if run, count where the home's canon ledger text puts them (canon_home_ledger_text)",
+   "parse": {
+    "basis": "DRAFT parse against the TV v1 design text (P10 PLAN 6.6, 34 kinds) and the OP12 RuleSpec exit set. src/trader_domain/plan_vocab.py now exists uncommitted in the worktree (OP6 lane E, 2026-10-23); this parse agrees with its KIND_RULES (the same 34 kinds and codes P1..S12), its BarFrame (1m..1d, no 1w) and its WINDOWS_S (max 14400 s), checked by check_drafts.py while the module imports. rule_specs.py (OP12) is not in the tree yet. Re-run the parse when plan_vocab is merged. SUPPORTED = every primitive the experiment needs maps to a TV v1 kind or a RuleSpec exit; REFUSED = at least one named gap; NOT_APPLICABLE = a harness test with no RuleSpec. New primitives enter only through a human-reviewed code release, never at run time and never by an AI (CANON E13; P10 AMENDMENT 1). Authoritative status: the BT8/BT16 parser.",
+    "grammar": "P10 PLAN 6.6: one flat record {kind, symbol, source, tf, window_s, op, value, unit, ref}; tf in {1m, 5m, 15m, 1h, 4h, 1d}; window_s in {0, 1, 5, 10, 30, 60, 300, 900, 3600, 14400}; value a decimal string; ARM = ALL of <= 3, TRIGGER = ALL of <= 6 with <= 1 ANY group of <= 3, INVALIDATION = ANY of <= 4; NOT only on S1, S3, S9; every TRIGGER holds a DATA price predicate (P1, P3, P4 or S5) on STRICT data; max_entries = 1; the stop, <= 3 take-profits and the trailing spec are fixed at creation or resolved at fire by a code rule; horizon and invalidation locked at entry (tighten only); implicit guards G1-G10 added by the evaluator.",
+    "verdict": "REFUSED",
+    "tv1_kinds_used": [
+     "S4 TREND_STATE"
+    ],
+    "exits_available": [
+     "STOP (exchange-side, fixed at creation; structural or ATR distance; never widened)",
+     "TP (at most 3 take-profits, resolved at fire)",
+     "TRAILING (spec fixed at creation)",
+     "TIME_STOP (hard and soft)",
+     "INVALIDATION (ANY of <= 4 TV v1 predicates; locked at entry, tighten only)"
+    ],
+    "core_gaps": [
+     {
+      "token": "SWING_PIVOT",
+      "missing": "causal confirmed swing pivots (ATR zigzag, fractal, percent reversal) with confirm_time",
+      "owner": "SS-01 (ADOPT, FEAT-SS detector library)",
+      "named_in_e13": false
+     },
+     {
+      "token": "MOVING_AVERAGE",
+      "missing": "SMA and EMA values, slopes and crosses",
+      "owner": "CIQ-IND-00 formula registry (ALREADY PLANNED)",
+      "named_in_e13": false
+     }
+    ],
+    "arm_only_gaps": [
+     {
+      "token": "VSA_EVENT",
+      "missing": "named VSA and Wyckoff event predicates and background flags (vsa_event)",
+      "owner": "E13 list; the VWV family rules",
+      "named_in_e13": true
+     }
+    ],
+    "note": "variants run inside the VWV-W05, S02 and S03 event studies; the new-ground windows N_f in {100, 500} need an N-bar extreme with a lookback (S5 DONCHIAN_BREAK has no lookback field in plan_vocab)"
+   }
+  },
+  {
+   "id": "WYK-G02",
+   "batch": 7,
+   "title": "Warning gate after a preliminary stop or climax",
+   "kind": "risk-lesson",
+   "batch_verdict": "STRATEGY-LAB CANDIDATE",
+   "evidence": "weak",
+   "document": "Villahermosa Chaves 2019, The Wyckoff Methodology in Depth (independently published, English translation)",
+   "pages": "p.97, 105",
+   "summary_en": "When a preliminary-stop or climax candidate appears in a downtrend, the book says to stop trend-following and take profits (p.97, 105). The gate blocks new Wyckoff-family shorts on that symbol, on that timeframe and lower ones, until the climax idea fails or the structure resolves down. It also signals open shorts to take partial profit or tighten their stop. Uptrends mirror this. It never blocks reducing, closing or tightening a stop.",
+   "warnings": [
+    "If candidates fire often in strong trends, the gate may cost more than it saves: report its firing rate"
+   ],
+   "test_rule": "Out of sample with CM-1: counterfactual net R of the entries the gate blocked; the protect signal on versus off for open trend positions (net R and give-back); firing rate per symbol-year.",
+   "canon_home": "VWV-G03",
+   "canon_home_name": "Supply-present and demand-present flags: opposite-side veto, shadow-first",
+   "canon_home_verdict": "ADOPT",
+   "canon_home_ledger": "T163 (feature/method of the VWV family)",
+   "canon_home_ledger_text": "VWV / sub-ledger VWV-G03 ; links T007, T011, D-08",
+   "also_cited_in": [],
+   "cited_by_drafts": [],
+   "moved_by": [],
+   "queue_status": "NOT_QUEUED",
+   "reason": "an ADOPT home makes the card a measurement, filter or protocol row tested inside that home's harness, never a trade by itself; its trials, if run, count where the home's canon ledger text puts them (canon_home_ledger_text)",
+   "parse": {
+    "basis": "DRAFT parse against the TV v1 design text (P10 PLAN 6.6, 34 kinds) and the OP12 RuleSpec exit set. src/trader_domain/plan_vocab.py now exists uncommitted in the worktree (OP6 lane E, 2026-10-23); this parse agrees with its KIND_RULES (the same 34 kinds and codes P1..S12), its BarFrame (1m..1d, no 1w) and its WINDOWS_S (max 14400 s), checked by check_drafts.py while the module imports. rule_specs.py (OP12) is not in the tree yet. Re-run the parse when plan_vocab is merged. SUPPORTED = every primitive the experiment needs maps to a TV v1 kind or a RuleSpec exit; REFUSED = at least one named gap; NOT_APPLICABLE = a harness test with no RuleSpec. New primitives enter only through a human-reviewed code release, never at run time and never by an AI (CANON E13; P10 AMENDMENT 1). Authoritative status: the BT8/BT16 parser.",
+    "grammar": "P10 PLAN 6.6: one flat record {kind, symbol, source, tf, window_s, op, value, unit, ref}; tf in {1m, 5m, 15m, 1h, 4h, 1d}; window_s in {0, 1, 5, 10, 30, 60, 300, 900, 3600, 14400}; value a decimal string; ARM = ALL of <= 3, TRIGGER = ALL of <= 6 with <= 1 ANY group of <= 3, INVALIDATION = ANY of <= 4; NOT only on S1, S3, S9; every TRIGGER holds a DATA price predicate (P1, P3, P4 or S5) on STRICT data; max_entries = 1; the stop, <= 3 take-profits and the trailing spec are fixed at creation or resolved at fire by a code rule; horizon and invalidation locked at entry (tighten only); implicit guards G1-G10 added by the evaluator.",
+    "verdict": "REFUSED",
+    "tv1_kinds_used": [],
+    "exits_available": [
+     "STOP (exchange-side, fixed at creation; structural or ATR distance; never widened)",
+     "TP (at most 3 take-profits, resolved at fire)",
+     "TRAILING (spec fixed at creation)",
+     "TIME_STOP (hard and soft)",
+     "INVALIDATION (ANY of <= 4 TV v1 predicates; locked at entry, tighten only)"
+    ],
+    "core_gaps": [
+     {
+      "token": "VSA_EVENT",
+      "missing": "named VSA and Wyckoff event predicates and background flags (vsa_event)",
+      "owner": "E13 list; the VWV family rules",
+      "named_in_e13": true
+     },
+     {
+      "token": "BARS_SINCE",
+      "missing": "event recency and multi-bar windows (bars_since; confirmation within k bars; expiry)",
+      "owner": "E13 list",
+      "named_in_e13": true
+     },
+     {
+      "token": "CROSS_LINEAGE_VETO",
+      "missing": "a rule that blocks or tightens other lineages' plans; TV v1 has no lineage-defined guard",
+      "owner": "P10 PLAN 6.6 implicit guards G1-G10",
+      "named_in_e13": false
+     }
+    ],
+    "arm_only_gaps": [],
+    "note": "a warning gate that blocks other entries after a preliminary stop or climax"
+   }
+  },
+  {
+   "id": "B7P3-09",
+   "batch": 7,
+   "title": "Wyckoff labels are retroactive: trade only on candidates",
+   "kind": "method-lesson",
+   "batch_verdict": "STRATEGY-LAB CANDIDATE",
+   "evidence": "strong",
+   "document": "Villahermosa Chaves 2019, The Wyckoff Methodology in Depth (independently published, English translation)",
+   "pages": "p.98-103, 142, 180-190, 195, 201, 235-236",
+   "summary_en": "The book's own definitions name many events only after later price action: the preliminary support after Phase A (p.98-100), the climax after the secondary test (p.103), the spring after the breakout it causes (p.142), and the Phase C last point of support after the range breaks (p.201). In its BTC case, a low is called ST-as-SOW rather than a spring because no breakout followed. A backtest that uses final labels as inputs leaks the future.",
+   "warnings": [
+    "Store candidate and confirmation bars for every event",
+    "Final names are written at their confirming bar and never back-filled"
+   ],
+   "test_rule": "Phase 12/15 truncation-invariance test on 1,000 random (symbol, t): every state, event and feature at t, computed from data up to t, must equal the value computed from the full series. Specific checks that the confirmed PS, climax, spring, Phase C LPS and resolution labels are never visible before their confirmation bars. Any mismatch is a leakage flag that blocks promotion.",
+   "canon_home": "CIQ-VAL-01",
+   "canon_home_name": "Point-in-time integrity: leakage, staleness and event-time tests",
+   "canon_home_verdict": "ADOPT",
+   "canon_home_ledger": "none (method, feature or guard)",
+   "canon_home_ledger_text": "Not a ledger: a CI gate in the Phase 12 backtester.",
+   "also_cited_in": [
+    "VWV-Y01"
+   ],
+   "cited_by_drafts": [
+    "012-VWV-Y01.json"
+   ],
+   "moved_by": [
+    {
+     "from": "volume-wyckoff-vsa",
+     "to": "candles-indicators-quant",
+     "reason": "Wyckoff labels are retroactive: trade only on candidates"
+    }
+   ],
+   "queue_status": "NOT_QUEUED",
+   "reason": "an ADOPT home makes the card a measurement, filter or protocol row tested inside that home's harness, never a trade by itself; its trials, if run, count where the home's canon ledger text puts them (canon_home_ledger_text)",
+   "parse": {
+    "basis": "DRAFT parse against the TV v1 design text (P10 PLAN 6.6, 34 kinds) and the OP12 RuleSpec exit set. src/trader_domain/plan_vocab.py now exists uncommitted in the worktree (OP6 lane E, 2026-10-23); this parse agrees with its KIND_RULES (the same 34 kinds and codes P1..S12), its BarFrame (1m..1d, no 1w) and its WINDOWS_S (max 14400 s), checked by check_drafts.py while the module imports. rule_specs.py (OP12) is not in the tree yet. Re-run the parse when plan_vocab is merged. SUPPORTED = every primitive the experiment needs maps to a TV v1 kind or a RuleSpec exit; REFUSED = at least one named gap; NOT_APPLICABLE = a harness test with no RuleSpec. New primitives enter only through a human-reviewed code release, never at run time and never by an AI (CANON E13; P10 AMENDMENT 1). Authoritative status: the BT8/BT16 parser.",
+    "verdict": "NOT_APPLICABLE",
+    "note": "a harness test (truncation invariance), not a rule: no RuleSpec to parse"
+   }
+  },
+  {
+   "id": "B8-R08",
+   "batch": 8,
+   "title": "Throwbacks hurt: test distance to the nearest opposing level and a resumption re-entry",
+   "kind": "rule",
+   "batch_verdict": "STRATEGY-LAB CANDIDATE",
+   "evidence": "weak",
+   "document": "Bulkowski 2005, Encyclopedia of Chart Patterns, 2nd ed., batch-8 rule set",
+   "pages": "pp.20-21, 344, 356, 383, 413, 576, 740, 776, 991",
+   "summary_en": "In almost every chapter, breakouts that later return to the breakout price (31-75% of them) earn less. Whether a throwback will happen is unknowable at entry, so only two things are testable: the distance from the breakout to the nearest opposing pivot (in % and ATR) as a predictor, and a re-entry after the retest once price resumes. The book contradicts itself on whether nearby levels are pierced or stall the move.",
+   "warnings": [
+    "Splitting trades by 'had a throwback' conditions on the future",
+    "Measured order-book depth (T005, T066) is a better level source than chart pivots"
+   ],
+   "test_rule": "Tier B. (a) Feature test: NearOpp (pct and ATR) predicting throwback and lower MFE, OOS. (b) Re-entry: price first moves >= 0.5 ATR from bo, returns within 0.1 ATR of bo within 30 bars, then closes beyond the high (long) of the bar that made the retest extreme; enter next open; stop beyond the retest extreme + 0.5 ATR; target the original measure rule; cancel on a close back inside the pattern. Section 6.0 frame: closed-bar trigger, next-open fill, BATCH-1 7.0 costs and funding, causal regime split, comparators T162 + B4-R32 momentum + price/MA ratio with identical exits, matched random, date-clustered inference, LR 8.3 gate, crash replays, PAPER.",
+   "canon_home": "SS-05",
+   "canon_home_name": "Pattern context features (prior trend, size, volume shape, yearly position, NearOpp, Apex%, regime, structure context)",
+   "canon_home_verdict": "ADOPT",
+   "canon_home_ledger": "T165 (filter trials)",
+   "canon_home_ledger_text": "TB8-a features; filter trials in T165",
+   "also_cited_in": [
+    "SS-12"
+   ],
+   "cited_by_drafts": [
+    "054-SS-12.json"
+   ],
+   "moved_by": [],
+   "queue_status": "NOT_QUEUED",
+   "reason": "an ADOPT home makes the card a measurement, filter or protocol row tested inside that home's harness, never a trade by itself; its trials, if run, count where the home's canon ledger text puts them (canon_home_ledger_text)",
+   "parse": {
+    "basis": "DRAFT parse against the TV v1 design text (P10 PLAN 6.6, 34 kinds) and the OP12 RuleSpec exit set. src/trader_domain/plan_vocab.py now exists uncommitted in the worktree (OP6 lane E, 2026-10-23); this parse agrees with its KIND_RULES (the same 34 kinds and codes P1..S12), its BarFrame (1m..1d, no 1w) and its WINDOWS_S (max 14400 s), checked by check_drafts.py while the module imports. rule_specs.py (OP12) is not in the tree yet. Re-run the parse when plan_vocab is merged. SUPPORTED = every primitive the experiment needs maps to a TV v1 kind or a RuleSpec exit; REFUSED = at least one named gap; NOT_APPLICABLE = a harness test with no RuleSpec. New primitives enter only through a human-reviewed code release, never at run time and never by an AI (CANON E13; P10 AMENDMENT 1). Authoritative status: the BT8/BT16 parser.",
+    "grammar": "P10 PLAN 6.6: one flat record {kind, symbol, source, tf, window_s, op, value, unit, ref}; tf in {1m, 5m, 15m, 1h, 4h, 1d}; window_s in {0, 1, 5, 10, 30, 60, 300, 900, 3600, 14400}; value a decimal string; ARM = ALL of <= 3, TRIGGER = ALL of <= 6 with <= 1 ANY group of <= 3, INVALIDATION = ANY of <= 4; NOT only on S1, S3, S9; every TRIGGER holds a DATA price predicate (P1, P3, P4 or S5) on STRICT data; max_entries = 1; the stop, <= 3 take-profits and the trailing spec are fixed at creation or resolved at fire by a code rule; horizon and invalidation locked at entry (tighten only); implicit guards G1-G10 added by the evaluator.",
+    "verdict": "REFUSED",
+    "tv1_kinds_used": [
+     "P1 PRICE_CROSS"
+    ],
+    "exits_available": [
+     "STOP (exchange-side, fixed at creation; structural or ATR distance; never widened)",
+     "TP (at most 3 take-profits, resolved at fire)",
+     "TRAILING (spec fixed at creation)",
+     "TIME_STOP (hard and soft)",
+     "INVALIDATION (ANY of <= 4 TV v1 predicates; locked at entry, tighten only)"
+    ],
+    "core_gaps": [
+     {
+      "token": "SWING_PIVOT",
+      "missing": "causal confirmed swing pivots (ATR zigzag, fractal, percent reversal) with confirm_time",
+      "owner": "SS-01 (ADOPT, FEAT-SS detector library)",
+      "named_in_e13": false
+     },
+     {
+      "token": "PATTERN_EVENT",
+      "missing": "chart-pattern detector events with frozen geometry (detector output contract, overlap resolver, line and curve fits)",
+      "owner": "SS-04, SS-06 (ADOPT, FEAT-SS detector library)",
+      "named_in_e13": false
+     },
+     {
+      "token": "BREAK_STATE",
+      "missing": "close-confirmed BREAK_UP / BREAK_DOWN of a reference level with the SS-03 filter",
+      "owner": "SS-03 (ADOPT); E13 list",
+      "named_in_e13": true
+     },
+     {
+      "token": "LEVEL_REGISTRY",
+      "missing": "point-in-time support and resistance levels and zones as trigger references",
+      "owner": "SS-09 (Lab candidate itself) and the T083 level sources",
+      "named_in_e13": false
+     },
+     {
+      "token": "BARS_SINCE",
+      "missing": "event recency and multi-bar windows (bars_since; confirmation within k bars; expiry)",
+      "owner": "E13 list",
+      "named_in_e13": true
+     },
+     {
+      "token": "MULTI_STATE_PLAN",
+      "missing": "plans with more stages than ARM then TRIGGER (armed event, confirmation, then entry)",
+      "owner": "E13 list (multi-state plans)",
+      "named_in_e13": true
+     }
+    ],
+    "arm_only_gaps": [],
+    "note": "move away, return within 30 bars, then a confirming close: more stages than ARM then TRIGGER"
+   }
+  },
+  {
+   "id": "B8-P03-88",
+   "batch": 8,
+   "title": "Trend turns cluster 4-7 weeks after the breakout",
+   "kind": "claim",
+   "batch_verdict": "STRATEGY-LAB CANDIDATE",
+   "evidence": "weak",
+   "document": "Bulkowski 2005, Encyclopedia of Chart Patterns, 2nd ed. (John Wiley & Sons)",
+   "pages": "pp.21, 173, 269, 430, 788",
+   "summary_en": "Many days-to-extreme histograms show a small bump of tops or bottoms about a month to seven weeks after the breakout, especially in bear markets, and the author advises tightening or exiting then. It is a time-stop hypothesis, not a rule.",
+   "warnings": [
+    "Stock weeks have 5 sessions, crypto weeks 7: test both counts"
+   ],
+   "test_rule": "Phase 15 exit-policy trial inside B8-R06: time exits {14,21,35,49,70} bars, shorter grids for shorts, against trailing exits on the same entries, worst order inside each bar. Section 6.0 frame: closed-bar trigger, next-open fill, BATCH-1 7.0 costs and funding, causal regime split, comparators T162 + B4-R32 momentum + price/MA ratio with identical exits, matched random, date-clustered inference, LR 8.3 gate, crash replays, PAPER.",
+   "canon_home": "SS-07",
+   "canon_home_name": "Structure-trade exit and risk template (structural stop, exit-only targets, feasibility gate, time exit)",
+   "canon_home_verdict": "ADOPT",
+   "canon_home_ledger": "FEAT-SS (detector library, features only, no trials)",
+   "canon_home_ledger_text": "TB8-a template; exit arms counted in each consumer's ledger",
+   "also_cited_in": [],
+   "cited_by_drafts": [],
+   "moved_by": [],
+   "queue_status": "NOT_QUEUED",
+   "reason": "an ADOPT home makes the card a measurement, filter or protocol row tested inside that home's harness, never a trade by itself; its trials, if run, count where the home's canon ledger text puts them (canon_home_ledger_text)",
+   "parse": {
+    "basis": "DRAFT parse against the TV v1 design text (P10 PLAN 6.6, 34 kinds) and the OP12 RuleSpec exit set. src/trader_domain/plan_vocab.py now exists uncommitted in the worktree (OP6 lane E, 2026-10-23); this parse agrees with its KIND_RULES (the same 34 kinds and codes P1..S12), its BarFrame (1m..1d, no 1w) and its WINDOWS_S (max 14400 s), checked by check_drafts.py while the module imports. rule_specs.py (OP12) is not in the tree yet. Re-run the parse when plan_vocab is merged. SUPPORTED = every primitive the experiment needs maps to a TV v1 kind or a RuleSpec exit; REFUSED = at least one named gap; NOT_APPLICABLE = a harness test with no RuleSpec. New primitives enter only through a human-reviewed code release, never at run time and never by an AI (CANON E13; P10 AMENDMENT 1). Authoritative status: the BT8/BT16 parser.",
+    "grammar": "P10 PLAN 6.6: one flat record {kind, symbol, source, tf, window_s, op, value, unit, ref}; tf in {1m, 5m, 15m, 1h, 4h, 1d}; window_s in {0, 1, 5, 10, 30, 60, 300, 900, 3600, 14400}; value a decimal string; ARM = ALL of <= 3, TRIGGER = ALL of <= 6 with <= 1 ANY group of <= 3, INVALIDATION = ANY of <= 4; NOT only on S1, S3, S9; every TRIGGER holds a DATA price predicate (P1, P3, P4 or S5) on STRICT data; max_entries = 1; the stop, <= 3 take-profits and the trailing spec are fixed at creation or resolved at fire by a code rule; horizon and invalidation locked at entry (tighten only); implicit guards G1-G10 added by the evaluator.",
+    "verdict": "REFUSED",
+    "tv1_kinds_used": [],
+    "exits_available": [
+     "STOP (exchange-side, fixed at creation; structural or ATR distance; never widened)",
+     "TP (at most 3 take-profits, resolved at fire)",
+     "TRAILING (spec fixed at creation)",
+     "TIME_STOP (hard and soft)",
+     "INVALIDATION (ANY of <= 4 TV v1 predicates; locked at entry, tighten only)"
+    ],
+    "core_gaps": [
+     {
+      "token": "SWING_PIVOT",
+      "missing": "causal confirmed swing pivots (ATR zigzag, fractal, percent reversal) with confirm_time",
+      "owner": "SS-01 (ADOPT, FEAT-SS detector library)",
+      "named_in_e13": false
+     },
+     {
+      "token": "PATTERN_EVENT",
+      "missing": "chart-pattern detector events with frozen geometry (detector output contract, overlap resolver, line and curve fits)",
+      "owner": "SS-04, SS-06 (ADOPT, FEAT-SS detector library)",
+      "named_in_e13": false
+     },
+     {
+      "token": "BREAK_STATE",
+      "missing": "close-confirmed BREAK_UP / BREAK_DOWN of a reference level with the SS-03 filter",
+      "owner": "SS-03 (ADOPT); E13 list",
+      "named_in_e13": true
+     }
+    ],
+    "arm_only_gaps": [],
+    "note": "the time exits map to the TIME_STOP exit; the entries they are tested on are pattern breakouts (B8-R06) and carry the pattern gaps"
+   }
+  },
+  {
+   "id": "B8P02-29",
+   "batch": 8,
+   "title": "Stop floor of 1.5 times the average daily range",
+   "kind": "rule",
+   "batch_verdict": "STRATEGY-LAB CANDIDATE",
+   "evidence": "weak",
+   "document": "Bulkowski 2005, Encyclopedia of Chart Patterns, 2nd ed. (John Wiley & Sons)",
+   "pages": "pp.112-113, 305-306",
+   "summary_en": "Bulkowski sets a stop no closer than 1.5 times the prior month's average daily high-low range below the current low, and trails it below each new minor low. It is a portable volatility floor, but its support is two sample trades.",
+   "warnings": [
+    "Trailing only tightens the fixed exchange stop (T006)"
+   ],
+   "test_rule": "Exit trial: stop distance >= 1.5 x mean(H-L) of the prior 30 bars, trailed below each new confirmed pivot low, vs plain structural stop and ATR trail on identical entries. Section 6.0 frame: closed-bar trigger, next-open fill, BATCH-1 7.0 costs and funding, causal regime split, comparators T162 + B4-R32 momentum + price/MA ratio with identical exits, matched random, date-clustered inference, LR 8.3 gate, crash replays, PAPER.",
+   "canon_home": "SS-07",
+   "canon_home_name": "Structure-trade exit and risk template (structural stop, exit-only targets, feasibility gate, time exit)",
+   "canon_home_verdict": "ADOPT",
+   "canon_home_ledger": "FEAT-SS (detector library, features only, no trials)",
+   "canon_home_ledger_text": "TB8-a template; exit arms counted in each consumer's ledger",
+   "also_cited_in": [],
+   "cited_by_drafts": [],
+   "moved_by": [],
+   "queue_status": "NOT_QUEUED",
+   "reason": "an ADOPT home makes the card a measurement, filter or protocol row tested inside that home's harness, never a trade by itself; its trials, if run, count where the home's canon ledger text puts them (canon_home_ledger_text)",
+   "parse": {
+    "basis": "DRAFT parse against the TV v1 design text (P10 PLAN 6.6, 34 kinds) and the OP12 RuleSpec exit set. src/trader_domain/plan_vocab.py now exists uncommitted in the worktree (OP6 lane E, 2026-10-23); this parse agrees with its KIND_RULES (the same 34 kinds and codes P1..S12), its BarFrame (1m..1d, no 1w) and its WINDOWS_S (max 14400 s), checked by check_drafts.py while the module imports. rule_specs.py (OP12) is not in the tree yet. Re-run the parse when plan_vocab is merged. SUPPORTED = every primitive the experiment needs maps to a TV v1 kind or a RuleSpec exit; REFUSED = at least one named gap; NOT_APPLICABLE = a harness test with no RuleSpec. New primitives enter only through a human-reviewed code release, never at run time and never by an AI (CANON E13; P10 AMENDMENT 1). Authoritative status: the BT8/BT16 parser.",
+    "grammar": "P10 PLAN 6.6: one flat record {kind, symbol, source, tf, window_s, op, value, unit, ref}; tf in {1m, 5m, 15m, 1h, 4h, 1d}; window_s in {0, 1, 5, 10, 30, 60, 300, 900, 3600, 14400}; value a decimal string; ARM = ALL of <= 3, TRIGGER = ALL of <= 6 with <= 1 ANY group of <= 3, INVALIDATION = ANY of <= 4; NOT only on S1, S3, S9; every TRIGGER holds a DATA price predicate (P1, P3, P4 or S5) on STRICT data; max_entries = 1; the stop, <= 3 take-profits and the trailing spec are fixed at creation or resolved at fire by a code rule; horizon and invalidation locked at entry (tighten only); implicit guards G1-G10 added by the evaluator.",
+    "verdict": "REFUSED",
+    "tv1_kinds_used": [],
+    "exits_available": [
+     "STOP (exchange-side, fixed at creation; structural or ATR distance; never widened)",
+     "TP (at most 3 take-profits, resolved at fire)",
+     "TRAILING (spec fixed at creation)",
+     "TIME_STOP (hard and soft)",
+     "INVALIDATION (ANY of <= 4 TV v1 predicates; locked at entry, tighten only)"
+    ],
+    "core_gaps": [
+     {
+      "token": "SWING_PIVOT",
+      "missing": "causal confirmed swing pivots (ATR zigzag, fractal, percent reversal) with confirm_time",
+      "owner": "SS-01 (ADOPT, FEAT-SS detector library)",
+      "named_in_e13": false
+     }
+    ],
+    "arm_only_gaps": [],
+    "note": "the 1.5 x mean range floor is a stop resolved at fire by a code rule (P10 6.6); the trail below each new confirmed pivot low needs the pivots"
+   }
+  },
+  {
+   "id": "B8-P01-014",
+   "batch": 8,
+   "title": "Confirm on other timeframes and in sector peers",
+   "kind": "rule",
+   "batch_verdict": "STRATEGY-LAB CANDIDATE",
+   "evidence": "weak",
+   "document": "Bulkowski 2005, Encyclopedia of Chart Patterns, 2nd ed. (John Wiley & Sons)",
+   "pages": "pp.5, 226, 241, 255",
+   "summary_en": "Before trading a pattern, the author looks for the same pattern on other timeframes and in other stocks of the industry. For us that means multi-timeframe features and sector baskets from exchangeInfo. In crypto, peer agreement is mostly BTC beta, so it must be separated from idiosyncratic agreement.",
+   "warnings": [
+    "Every added confirmation shrinks N"
+   ],
+   "test_rule": "Filter trials: (a) same pattern type confirmed on the next higher timeframe; (b) peer breakout rate in the same underlyingSubType basket over 20 bars, net of BTC. Each a counted trial on Tier A patterns. Section 6.0 frame: closed-bar trigger, next-open fill, BATCH-1 7.0 costs and funding, causal regime split, comparators T162 + B4-R32 momentum + price/MA ratio with identical exits, matched random, date-clustered inference, LR 8.3 gate, crash replays, PAPER.",
+   "canon_home": "CIQ-REG-05",
+   "canon_home_name": "Relative strength against BTC and sector baskets",
+   "canon_home_verdict": "ALREADY PLANNED",
+   "canon_home_ledger": "T032",
+   "canon_home_ledger_text": "T032 ledger",
+   "also_cited_in": [
+    "SS-05"
+   ],
+   "cited_by_drafts": [],
+   "moved_by": [],
+   "queue_status": "NOT_QUEUED",
+   "reason": "an ALREADY PLANNED home keeps the card in that rule's existing plan; its trials, if run, count where the home's canon ledger text puts them (canon_home_ledger_text)",
+   "parse": {
+    "basis": "DRAFT parse against the TV v1 design text (P10 PLAN 6.6, 34 kinds) and the OP12 RuleSpec exit set. src/trader_domain/plan_vocab.py now exists uncommitted in the worktree (OP6 lane E, 2026-10-23); this parse agrees with its KIND_RULES (the same 34 kinds and codes P1..S12), its BarFrame (1m..1d, no 1w) and its WINDOWS_S (max 14400 s), checked by check_drafts.py while the module imports. rule_specs.py (OP12) is not in the tree yet. Re-run the parse when plan_vocab is merged. SUPPORTED = every primitive the experiment needs maps to a TV v1 kind or a RuleSpec exit; REFUSED = at least one named gap; NOT_APPLICABLE = a harness test with no RuleSpec. New primitives enter only through a human-reviewed code release, never at run time and never by an AI (CANON E13; P10 AMENDMENT 1). Authoritative status: the BT8/BT16 parser.",
+    "grammar": "P10 PLAN 6.6: one flat record {kind, symbol, source, tf, window_s, op, value, unit, ref}; tf in {1m, 5m, 15m, 1h, 4h, 1d}; window_s in {0, 1, 5, 10, 30, 60, 300, 900, 3600, 14400}; value a decimal string; ARM = ALL of <= 3, TRIGGER = ALL of <= 6 with <= 1 ANY group of <= 3, INVALIDATION = ANY of <= 4; NOT only on S1, S3, S9; every TRIGGER holds a DATA price predicate (P1, P3, P4 or S5) on STRICT data; max_entries = 1; the stop, <= 3 take-profits and the trailing spec are fixed at creation or resolved at fire by a code rule; horizon and invalidation locked at entry (tighten only); implicit guards G1-G10 added by the evaluator.",
+    "verdict": "REFUSED",
+    "tv1_kinds_used": [
+     "S10 BREADTH"
+    ],
+    "exits_available": [
+     "STOP (exchange-side, fixed at creation; structural or ATR distance; never widened)",
+     "TP (at most 3 take-profits, resolved at fire)",
+     "TRAILING (spec fixed at creation)",
+     "TIME_STOP (hard and soft)",
+     "INVALIDATION (ANY of <= 4 TV v1 predicates; locked at entry, tighten only)"
+    ],
+    "core_gaps": [
+     {
+      "token": "SWING_PIVOT",
+      "missing": "causal confirmed swing pivots (ATR zigzag, fractal, percent reversal) with confirm_time",
+      "owner": "SS-01 (ADOPT, FEAT-SS detector library)",
+      "named_in_e13": false
+     },
+     {
+      "token": "PATTERN_EVENT",
+      "missing": "chart-pattern detector events with frozen geometry (detector output contract, overlap resolver, line and curve fits)",
+      "owner": "SS-04, SS-06 (ADOPT, FEAT-SS detector library)",
+      "named_in_e13": false
+     },
+     {
+      "token": "BREAK_STATE",
+      "missing": "close-confirmed BREAK_UP / BREAK_DOWN of a reference level with the SS-03 filter",
+      "owner": "SS-03 (ADOPT); E13 list",
+      "named_in_e13": true
+     }
+    ],
+    "arm_only_gaps": [
+     {
+      "token": "N_BAR_RETURN",
+      "missing": "return over n closed bars or days; P3 RETURN allows window_s <= 14400 s only",
+      "owner": "CIQ-IND-00 formula registry (ALREADY PLANNED)",
+      "named_in_e13": false
+     },
+     {
+      "token": "BARS_SINCE",
+      "missing": "event recency and multi-bar windows (bars_since; confirmation within k bars; expiry)",
+      "owner": "E13 list",
+      "named_in_e13": true
+     }
+    ],
+    "note": "S10 BREADTH semantics (universe-wide or an underlyingSubType basket) are unverified"
+   }
+  },
+  {
+   "id": "B8P10-62",
+   "batch": 8,
+   "title": "Exit a long that fails to join a strong market",
+   "kind": "rule",
+   "batch_verdict": "STRATEGY-LAB CANDIDATE",
+   "evidence": "weak",
+   "document": "Bulkowski 2005, Encyclopedia of Chart Patterns, 2nd ed. (John Wiley & Sons)",
+   "pages": "pp.844-846",
+   "summary_en": "The author sold a position when the Dow rallied strongly but his stock lagged and broke down from a small pennant, saving about 16 points. Expressed as relative strength against BTC, this is a code-evaluable invalidation condition, but it rests on a single anecdote.",
+   "warnings": [
+    "No statistics in the book"
+   ],
+   "test_rule": "Exit-policy trial: invalidate a long when its return relative to BTC over N bars falls below a threshold while BTC rises; grid N {5,10,20}; compare with the base exits on identical entries. Section 6.0 frame: closed-bar trigger, next-open fill, BATCH-1 7.0 costs and funding, causal regime split, comparators T162 + B4-R32 momentum + price/MA ratio with identical exits, matched random, date-clustered inference, LR 8.3 gate, crash replays, PAPER.",
+   "canon_home": "CIQ-REG-05",
+   "canon_home_name": "Relative strength against BTC and sector baskets",
+   "canon_home_verdict": "ALREADY PLANNED",
+   "canon_home_ledger": "T032",
+   "canon_home_ledger_text": "T032 ledger",
+   "also_cited_in": [
+    "SS-07"
+   ],
+   "cited_by_drafts": [],
+   "moved_by": [],
+   "queue_status": "NOT_QUEUED",
+   "reason": "an ALREADY PLANNED home keeps the card in that rule's existing plan; its trials, if run, count where the home's canon ledger text puts them (canon_home_ledger_text)",
+   "parse": {
+    "basis": "DRAFT parse against the TV v1 design text (P10 PLAN 6.6, 34 kinds) and the OP12 RuleSpec exit set. src/trader_domain/plan_vocab.py now exists uncommitted in the worktree (OP6 lane E, 2026-10-23); this parse agrees with its KIND_RULES (the same 34 kinds and codes P1..S12), its BarFrame (1m..1d, no 1w) and its WINDOWS_S (max 14400 s), checked by check_drafts.py while the module imports. rule_specs.py (OP12) is not in the tree yet. Re-run the parse when plan_vocab is merged. SUPPORTED = every primitive the experiment needs maps to a TV v1 kind or a RuleSpec exit; REFUSED = at least one named gap; NOT_APPLICABLE = a harness test with no RuleSpec. New primitives enter only through a human-reviewed code release, never at run time and never by an AI (CANON E13; P10 AMENDMENT 1). Authoritative status: the BT8/BT16 parser.",
+    "grammar": "P10 PLAN 6.6: one flat record {kind, symbol, source, tf, window_s, op, value, unit, ref}; tf in {1m, 5m, 15m, 1h, 4h, 1d}; window_s in {0, 1, 5, 10, 30, 60, 300, 900, 3600, 14400}; value a decimal string; ARM = ALL of <= 3, TRIGGER = ALL of <= 6 with <= 1 ANY group of <= 3, INVALIDATION = ANY of <= 4; NOT only on S1, S3, S9; every TRIGGER holds a DATA price predicate (P1, P3, P4 or S5) on STRICT data; max_entries = 1; the stop, <= 3 take-profits and the trailing spec are fixed at creation or resolved at fire by a code rule; horizon and invalidation locked at entry (tighten only); implicit guards G1-G10 added by the evaluator.",
+    "verdict": "REFUSED",
+    "tv1_kinds_used": [],
+    "exits_available": [
+     "STOP (exchange-side, fixed at creation; structural or ATR distance; never widened)",
+     "TP (at most 3 take-profits, resolved at fire)",
+     "TRAILING (spec fixed at creation)",
+     "TIME_STOP (hard and soft)",
+     "INVALIDATION (ANY of <= 4 TV v1 predicates; locked at entry, tighten only)"
+    ],
+    "core_gaps": [
+     {
+      "token": "N_BAR_RETURN",
+      "missing": "return over n closed bars or days; P3 RETURN allows window_s <= 14400 s only",
+      "owner": "CIQ-IND-00 formula registry (ALREADY PLANNED)",
+      "named_in_e13": false
+     }
+    ],
+    "arm_only_gaps": [],
+    "note": "the return relative to BTC over N in {5, 10, 20} bars exceeds the P3 window on 1h and above; the INVALIDATION exit itself exists"
+   }
+  }
+ ],
+ "provenance": {
+  "inputs_sha256": {
+   ".cache/knowledge/canon.json": "0a82611cb55b97639d218fc9949de6fea280392895b1751c4501e38535274275",
+   ".cache/knowledge/CANON.md": "ae0bc4a5372b05eb8ac91064b4232ff658b5bfaafeb028feee954df4cbba7b88",
+   ".cache/knowledge/cards-batch-1.json": "f096bf9b15fad08204e472cf7cf6a20a8f0b225c73b0e6ab7a14ec1ebb04780c",
+   ".cache/knowledge/cards-batch-2.json": "44c778d2eafc8c0444248dc99b2c3c1526171e297bdedd3a82390a3a08fee258",
+   ".cache/knowledge/cards-batch-3.json": "84850360f86453b749a7310d5d28c35bbacf94b36928b79852f715e414ee40b6",
+   ".cache/knowledge/cards-batch-4.json": "f6facf5bee9c9494b8eb32fcb6ff5efc73535da61e4b4769b9929d707bf22121",
+   ".cache/knowledge/cards-batch-5.json": "b465978c2492a83de0cbb5bb7da22e2a039223a76df73d90132b5df0d0bf3280",
+   ".cache/knowledge/cards-batch-6.json": "f079f6452985c36b11c7fac8edaf8c0a893b2cb10ab286761fe0b0453b0918a8",
+   ".cache/knowledge/cards-batch-7.json": "60c665b63cf056bae8b02d097f01482e5e2b0e47f61345a337203c3a8246df2e",
+   ".cache/knowledge/cards-batch-8.json": "143aa509f053cd3734d5421e0ab4f92593a3f04cda4fa4464b483e8938941c8d"
+  },
+  "generator": ".cache/p12-design-work/experiments/_build/build_drafts.py (appendix.py)"
+ },
+ "draft_hash_sha256": "c230b114869acee4dc7ac0cb459a9684ea05c027ad27f50486286ab000a353d2"
+}

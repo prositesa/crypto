@@ -1,0 +1,213 @@
+{
+ "id": "P12-P4",
+ "impl": {
+  "status": "DONE",
+  "files_changed": [
+   "C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f/.cache/p12-design-work/fixtures/README.md",
+   "C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f/.cache/p12-design-work/fixtures/p12_fixtures.py",
+   "C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f/.cache/p12-design-work/fixtures/dsr_goldens.json",
+   "C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f/.cache/p12-design-work/fixtures/pbo_goldens.json",
+   "C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f/.cache/p12-design-work/fixtures/cpcv_goldens.json",
+   "C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f/.cache/p12-design-work/fixtures/MANIFEST.json",
+   "C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f/.cache/p12-design-work/fixtures/slc1_parity/slc1_parity.json",
+   "C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f/.cache/p12-design-work/fixtures/slc1_parity/BTCUSDT-12d.json.gz",
+   "C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f/.cache/p12-design-work/fixtures/slc1_parity/ETHUSDT-12d.json.gz",
+   "C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f/.cache/p12-design-work/fixtures/slc1_parity/source/hour_close_momentum.py",
+   "C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f/.cache/p12-design-work/fixtures/slc1_parity/source/hour_close_momentum-top2-12d.json"
+  ],
+  "windows_result": "Final run of `C:/Python314/python.exe -I p12_fixtures.py check` (Python 3.14.6): 8 checks, ALL PASS, about 11 s. It regenerates every JSON file and the bytes match the files on disk; it also checks the SplitMix64 seed-0 vector and the raw sha256 of both kline files.\n\nDSR goldens:\n- The output is byte-identical at 80 and at 120 digits.\n- The two Phi series (Taylor and Marsaglia) agree to 6.638e-107 at 80 digits (678 calls) and 6.084e-147 at 120 digits (806 calls).\n- Paper worked example: SR0 0.1131720018651320288714835147589684862564 (0.1132) and DSR 0.9003968344493909615575982981047946845242 (0.9004). The float cross-check gives 0.11317200186513214 and 0.9003968344493904.\n- PSR core: z^2 = 200/201 exactly.\n- The plan's hurdles are reproduced: 0.1326, 0.2019 and 0.2488 R (quoted as 0.133, 0.202 and 0.249), and the fat-tail cell 0.1601 / 0.208.\n\nPBO goldens:\n- The 3x4 oracle gives 2/3.\n- S=12 with 16 candidates + CASH, T 360, seed 102: noise 221/308 (mean) and 219/308 (sharpe); planted edge 29/924 (mean) and 5/154 (sharpe).\n- The NO_EDGE golden has CASH as the IS-best in 19 of 20 combinations.\n- Every golden has zero ties.\n\nCPCV goldens:\n- 45 splits and 9 paths at N=10, k=2.\n- The 7 hand-computed purge/embargo splits match.\n- N=10 golden (318 episodes): 144 purged, 368 embargoed and 10,936 train over the 45 splits; J nearest-rank -6055/106, J type-7 5993/530.\n\nSL-C1 parity:\n- The verbatim script functions plus the main() loop reproduce the stored output exactly: 40 configurations, both halves, and the walk-forward (E50, k0.5, momentum, 4.09 / -1.70 bps).\n- The exact Decimal/Fraction recomputation fires exactly the same hours. The smallest margin is 8.06e-5 relative on the sigma rule and 1.35e-5 on the volume rule.\n\nNo pytest tests were added: this is a scratch fixtures track with no tree code.",
+  "linux_result": "Not verified on Linux. `C:/Python314/python.exe -I scripts/linux_gate.py pytest --leg B -- .cache/claude-85437152/pt/p12-p4/test_p12_fixtures_linux.py -q -p no:cacheprovider -s` (that test was a scratch wrapper that ran `check`) waited for a free slot, then returned \"ERROR: file or directory not found\" with exit 4 (RED adhoc, 0 tests run). The runner snapshots only tracked files (1,057; Python 3.14.8 x86_64), and .cache is git-ignored.\n\nRunning the check on Linux needs a tracked test, which is outside this task's owned files. I removed the scratch wrapper afterwards.\n\nThe tests/architecture run does not apply: no src module or tracked test was added.",
+  "lint_types": "- `C:/Users/NSDAA/CRYPTO/.venv/Scripts/ruff.exe check --no-cache .cache/p12-design-work/fixtures/p12_fixtures.py` with the project config: \"All checks passed!\". There are documented file-level exemptions: T201 (the CLI prints), PLR2004 (golden constants), and E501 and FBT001 (only for the verbatim copy of the research script).\n- `ruff format --check`: \"1 file already formatted\". The verbatim block is fenced with fmt: off/on.\n- `mypy --strict` with PYTHONPATH set to the worktree src: \"Success: no issues found in 1 source file\". An inline config disables type-arg and var-annotated, needed only by the verbatim research functions.\n- An AST comparison confirms that hours, features, trades and summary are byte-identical to the original .cache/research/hour_close_momentum.py.",
+  "deviations_from_plan": "1. Location: the plan says .cache/p12-design/fixtures/. Per the task, the files are in the worktree at .cache/p12-design-work/fixtures/.\n2. The PSR core inputs (SR 1/10, SR* 0, T 101, g3 0, g4 3) are a reconstruction. The plan pins only z^2 = 200/201, and the validation-stats report that held the original inputs is not on disk.\n3. The planted-edge strength for the S=12 PBO golden is 0.15R per row. The first try, 0.06R per row, gave PBO 0.65 because it is weaker than the maximum of 16 noise means.\n4. Mutation verification ran against the reference script, on scratch copies at .cache/claude-85437152/mut/p12-p4/<id>/ (about 12 MB, left in place), because no product kernel exists yet (BT7 is not built).\n5. The plan's iid-shuffle mutation is out of scope: it belongs to the Monte Carlo goldens of BT13, which are not part of P12-P4.\n6. Linux was not run (see linux_result).\n7. The papers were cited from the plans and the quant's dsr.py. They were not re-read: no network was used.",
+  "open_issues": "Conventions the plan does not pin. These are decisions for BT7/BT16, recorded in README section 6.\n\n1. DSR at N=1: the formula is undefined there (Phi^-1(0) is -infinity). The limit is PSR(0) = 0.99999686 in the paper example. BT7 must choose between refusing with a reason value and using SR0 = 0.\n2. V in DSR, population against sample cross-trial variance: they give different results (DSR 0.99040 against 0.98272 in the v_rule golden). The SR, skewness and kurtosis estimators (population against bias-corrected) are also not pinned.\n3. PBO:\n   - The tie rule is not pinned; the goldens are tie-free.\n   - Unequal blocks (T not a multiple of S) are not covered.\n   - lambda = 0 counts as overfit. The plan's 2/3 requires this; with strict counting the 3x4 oracle gives 1/3.\n   - CASH counts in N.\n   - Flipping the logit sign leaves the 3x4 oracle at 2/3, so only the S=12 goldens kill that mutation.\n4. CPCV:\n   - The right end of the embargo is half-open here.\n   - Group membership is by entry time.\n   - The 10th-percentile rule on 9 paths is not pinned, and on the golden the two rules even differ in sign: nearest-rank -0.0571R against type-7 +0.0113R.\n5. SL-C1 parity (important for BT16):\n   - The script's gross is a LOG return. The same trades with simple-return PnL differ by up to 0.0334 bps, above the 0.01 bps tolerance in 26 of 80 halves.\n   - A trigger on simple returns changes the fired hours in 10 of 40 configurations, by up to 3.08 bps.\n   - So the Lab's parity profile must compute sign x ln(c59/c_in), or the target must be redefined. libm ln is banned in L0 (D-21), so Decimal ln or a parity-only path is the owner's choice.\n6. Platform: only gross_bps_float in slc1_parity.json depends on the libm log (built on the Windows UCRT). Tests should compare against gross_bps_exact_log.\n7. One mutant survived: changing > to >= in the SL-C1 sigma rule. It is equivalent on the real data, because no hour sits on the boundary (smallest margin 8.06e-5). A synthetic boundary case would be needed to kill it.\n8. git status shows many modified tracked files (pyproject.toml, src/trader_domain/*, tests/architecture/rules/*). They belong to the parallel engineers; this task touched none.",
+  "mutations": [
+   {
+    "id": "M12-13-no-purge",
+    "edit": "purge disabled",
+    "path": ".cache/p12-design-work/fixtures/p12_fixtures.py (scratch copy .cache/claude-85437152/mut/p12-p4/M12-13-no-purge/)",
+    "old": "purge = purge_on and any(",
+    "new": "purge = False and any(",
+    "tests": [
+     "p12_fixtures.py check"
+    ],
+    "verified": "KILLED rc=1: AssertionError small CPCV (1, 2) purged: [] != [2, 3]"
+   },
+   {
+    "id": "M12-13-embargo-0",
+    "edit": "embargo width 0",
+    "path": ".cache/p12-design-work/fixtures/p12_fixtures.py (scratch copy)",
+    "old": "embargo = any(b1 <= t < b1 + h for _, b1 in blocks)",
+    "new": "embargo = any(b1 <= t < b1 + 0 for _, b1 in blocks)",
+    "tests": [
+     "p12_fixtures.py check"
+    ],
+    "verified": "KILLED rc=1: AssertionError small CPCV (0, 1) embargoed: [] != [9]"
+   },
+   {
+    "id": "M12-14-n-equals-1",
+    "edit": "no deflation (SR0 = 0)",
+    "path": ".cache/p12-design-work/fixtures/p12_fixtures.py (scratch copy)",
+    "old": "            return self.sqrt(v) * self.emax(n)",
+    "new": "            return Decimal(0)",
+    "tests": [
+     "p12_fixtures.py check"
+    ],
+    "verified": "KILLED rc=1: AssertionError paper worked example not reproduced"
+   },
+   {
+    "id": "M12-14-passing-trials-only",
+    "edit": "cross-trial variance over SR>0 trials only",
+    "path": ".cache/p12-design-work/fixtures/p12_fixtures.py (scratch copy)",
+    "old": "def pvar(xs: Sequence[Fraction]) -> Fraction:\\n",
+    "new": "def pvar(xs: Sequence[Fraction]) -> Fraction:\\n    xs = [x for x in xs if x > 0]\\n",
+    "tests": [
+     "p12_fixtures.py check"
+    ],
+    "verified": "KILLED rc=1: 8 checks, 2 FAILED"
+   },
+   {
+    "id": "M12-16-combinations-cut",
+    "edit": "CSCV only over combinations containing block 0",
+    "path": ".cache/p12-design-work/fixtures/p12_fixtures.py (scratch copy)",
+    "old": "for combo in itertools.combinations(range(s_blocks), s_blocks // 2):",
+    "new": "for combo in [c for c in itertools.combinations(range(s_blocks), s_blocks // 2) if 0 in c]:",
+    "tests": [
+     "p12_fixtures.py check"
+    ],
+    "verified": "KILLED rc=1: 8 checks, 2 FAILED"
+   },
+   {
+    "id": "M12-16-logit-sign-flipped",
+    "edit": "count lambda >= 0",
+    "path": ".cache/p12-design-work/fixtures/p12_fixtures.py (scratch copy)",
+    "old": "lam_le0 = sum(1 for r in rows if 2 * r[\"rank\"] <= n_cols + 1)",
+    "new": "lam_le0 = sum(1 for r in rows if 2 * r[\"rank\"] >= n_cols + 1)",
+    "tests": [
+     "p12_fixtures.py check"
+    ],
+    "verified": "KILLED rc=1: AssertionError planted 299/308 / noise 109/308 not on the expected sides of 1/5"
+   },
+   {
+    "id": "PBO-boundary-strict",
+    "edit": "lambda < 0 only",
+    "path": ".cache/p12-design-work/fixtures/p12_fixtures.py (scratch copy)",
+    "old": "lam_le0 = sum(1 for r in rows if 2 * r[\"rank\"] <= n_cols + 1)",
+    "new": "lam_le0 = sum(1 for r in rows if 2 * r[\"rank\"] < n_cols + 1)",
+    "tests": [
+     "p12_fixtures.py check"
+    ],
+    "verified": "KILLED rc=1: AssertionError 3x4 oracle"
+   },
+   {
+    "id": "PBO-cash-column-dropped",
+    "edit": "CASH column replaced by a copy of candidate 0",
+    "path": ".cache/p12-design-work/fixtures/p12_fixtures.py (scratch copy)",
+    "old": "    return [[vals[r * n_cand + j] + drift for j in range(n_cand)] + [0] for r in range(t_rows)]",
+    "new": "    return [[vals[r * n_cand + j] + drift for j in range(n_cand)] + [vals[r * n_cand]] for r in range(t_rows)]",
+    "tests": [
+     "p12_fixtures.py check"
+    ],
+    "verified": "KILLED rc=1: 8 checks, 2 FAILED"
+   },
+   {
+    "id": "CPCV-purge-tolerance-0",
+    "edit": "15 s funding tolerance dropped from the purge rule",
+    "path": ".cache/p12-design-work/fixtures/p12_fixtures.py (scratch copy)",
+    "old": "e + FUNDING_TOL_S >= b0 for b0, b1 in blocks",
+    "new": "e >= b0 for b0, b1 in blocks",
+    "tests": [
+     "p12_fixtures.py check"
+    ],
+    "verified": "KILLED rc=1: AssertionError small CPCV (1, 2) purged: [3] != [2, 3]"
+   },
+   {
+    "id": "CPCV-paths-misassigned",
+    "edit": "path assignment rotated per group",
+    "path": ".cache/p12-design-work/fixtures/p12_fixtures.py (scratch copy)",
+    "old": "            paths[p][g] = i",
+    "new": "            paths[(p + g) % phi][g] = i",
+    "tests": [
+     "p12_fixtures.py check"
+    ],
+    "verified": "KILLED rc=1: 8 checks, 2 FAILED"
+   },
+   {
+    "id": "SLC1-simple-return-pnl",
+    "edit": "parity PnL on simple instead of log returns",
+    "path": ".cache/p12-design-work/fixtures/p12_fixtures.py (scratch copy)",
+    "old": "            fwd = (c_out / c_in).ln()\\n",
+    "new": "            fwd = c_out / c_in - 1\\n",
+    "tests": [
+     "p12_fixtures.py check"
+    ],
+    "verified": "KILLED rc=1: AssertionError float and exact log returns disagree"
+   },
+   {
+    "id": "SLC1-sigma-rule-ge-instead-of-gt",
+    "edit": "trigger |r| >= k*sigma instead of >",
+    "path": ".cache/p12-design-work/fixtures/p12_fixtures.py (scratch copy)",
+    "old": "abs(row[\"htd\"]) <= Decimal(k.numerator)",
+    "new": "abs(row[\"htd\"]) < Decimal(k.numerator)",
+    "tests": [
+     "p12_fixtures.py check"
+    ],
+    "verified": "SURVIVED rc=0 (8 checks, ALL PASS): equivalent on this data, smallest relative margin 8.06e-5, no hour on the boundary"
+   }
+  ],
+  "tests_added": [
+   "No tracked tests (scratch fixtures track). The harness is C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f/.cache/p12-design-work/fixtures/p12_fixtures.py check: 8 byte-for-byte checks, which also embed the asserted goldens: PSR z^2 200/201, paper 0.1132/0.9004, plan hurdles 0.133/0.202/0.249, 3x4 PBO 2/3, planted < 1/5 < noise, 45 splits / 9 paths, 7 hand-computed purge/embargo splits, fallback table, and the SL-C1 float pipeline equal to the stored output"
+  ],
+  "needs_other_files": "Nothing else is needed to finish P12-P4.\n\nDownstream, the owners must copy the fixtures into tests/.../data/ and add tracked tests, because tests never read .cache:\n- BT7: dsr_goldens.json, pbo_goldens.json and cpcv_goldens.json.\n- BT16: slc1_parity/.\n\nThat tracked test is also the only way to get a Linux or arm64 run of these goldens. No architecture rule list or other existing tracked file needs a change for this task."
+ },
+ "reviews": [
+  {
+   "verdict": "PASS: the math is correct. I recomputed every golden independently and found no errors in any value. I wrote my own scripts, which do not import p12_fixtures.py, under C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f/.cache/claude-85437152/mut/rv-P12-P4/ (rv_dsr.py, rv_pbo.py, rv_cpcv.py, rv_slc1.py, rv_log_cr.py, rv_log_cr2.py). The shared tree was not edited. `check`, run on a scratch copy (fixcopy/), gives 8 checks, ALL PASS. The MANIFEST hashes match the files.\n\n**DSR/PSR.** I used different methods from the engineer:\n- pi by Machin's formula, and the Euler-Mascheroni gamma from an 80-place reference.\n- Phi by my own series, cross-checked against the Laplace continued fraction.\n- Phi^-1 by bisection, not Newton.\n- SR-needed by bisecting DSR(SR) = 0.95 directly, not by the quadratic.\n\nAll about 150 decimal values in dsr_goldens.json agree to at most 5.0e-41, which is rounding at the 40th place:\n- Paper example: SR0 0.1131720018651, DSR 0.9003968344494 (float 0.11317200186513214 / 0.9003968344493904).\n- psr_core z^2 = 200/201 exactly.\n- The hurdles 0.1326 / 0.2019 / 0.2488 reproduce the plan's 0.133 / 0.202 / 0.249. The fat-tail cell is 0.1601 (0.2081 R).\n- DSR strictly decreases in N.\n- v_rule: 0.99040 and 0.98272.\n- gate_clause gives PASS, FAIL (family 0.9021) and FAIL (global 0.1757).\n- ledger: 0.86338, with mutants 0.97854 and 0.99998.\n- The series moments, z^2 = 2487680000/307562927, and the scale invariance are confirmed.\n- SplitMix64 seed 0 matches the reference vector. Seed 2768 is the first seed >= 1000 with the stated property, and seed 7 regenerates the ledger.\n\n**PBO.** I wrote my own CSCV: rows pooled directly, rank by sorting, Sharpe by 60-digit Decimal sqrt, and the literal logit cross-check.\n- 3x4 oracle: 2/3. I re-ran validation-stats/oracle_search.py and it prints the same matrix and the same (best, rank) list. Strict counting gives 1/3 and the flipped logit gives 2/3.\n- cash_small: 7/10 (mean) and 9/10 (sharpe).\n- no_edge_small: PBO 1/20, with CASH IS-best 19 of 20 times.\n- s12 noise: 221/308 (mean) and 219/308 (sharpe). s12 planted: 29/924 and 5/154.\n- Every per-combination star/rank, every mutant value (109/308, 199/308, 11/14, 641/924, ...) and every tie count of 0 match. All matrices regenerate from the stated seeds (217, 306, 102).\n- C(12,6) = 924 and C(16,8) = 12870.\n\n**CPCV.** I built the paths a different way (fill the lowest free path) and merged adjacent test intervals; the results are identical.\n- 45 splits / 9 paths, 28 / 7 and 15 / 5. All path tables match.\n- All 9 fallback rows match, read straight from the plan text.\n- All 15 small splits match: test, purged, embargoed and train sets. I also hand-checked the 7 asserted splits against the boundary episodes.\n- cpcv10: the 318 episodes and the R values regenerate from seed 500. The per-split sets, train means, selections, the 9 path means, J nearest-rank -6055/106 and J type-7 5993/530 all match.\n- Totals 144 / 368 / 10936; the mutant totals 11080 and 11304 also match.\n\n**SL-C1 parity.**\n- The ORIGINAL .cache/research/hour_close_momentum.py, imported directly, reproduces the stored 40-configuration grid and the walk-forward (E50, k 0.5, momentum, 4.09 / -1.70, n 68).\n- My own Decimal and Fraction pipeline reproduces every feature row, every fired-hours list, n, and gross_bps_exact_log to 5e-31. gross_bps_float equals the fmean bit for bit.\n- I confirm the log-versus-simple finding: max difference 0.033418862273 bps, above 0.01 bps in 26 of 80 halves. The simple trigger changes the fired hours in 10 configurations, by up to 3.083 bps.\n- The gz files decompress to the research klines byte for byte.\n\n**Platform risk is lower than stated.** On this Windows UCRT, 5 of the 4,608 math.log results are not correctly rounded. All 5 are htd (decision) logs; none is a fwd log. With a correctly rounded log, all 80 gross_bps_float values stay byte-identical.\n\n**Conventions the plan leaves open.** The engineer's list is accurate and I have nothing to add: V population vs sample, the tie rule, unequal blocks, the percentile rule for J, and log returns in the parity profile. The s12 noise PBO of 0.7175 is one realization, not evidence that noise gives about 0.5, as the README already says.\n\nOnly two minor documentation defects remain; details are in the findings.",
+   "findings": [
+    {
+     "severity": "minor",
+     "file": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f/.cache/p12-design-work/fixtures/README.md",
+     "problem": "The open point on DSR at N = 1 says \"The limit is PSR(0)\". The same claim appears in dsr_goldens.json monotone_in_n.n_equals_1.why (\"so the limit value is PSR(SR* = 0)\") and in the engineer's open issue 1. This is mathematically wrong. As N goes to 1 from above, 1 - 1/N goes to 0, Phi^-1(1 - 1/N) goes to -infinity, and the formula's SR0 goes to -infinity. The formula's limit is therefore DSR = Phi(+infinity) = 1, not PSR(0). PSR(0) (0.99999686 in the paper example) is the value you get from the EXACT E[max of one draw] = 0, which is a different quantity. The formula is also only an approximation near small N: at N = 2 it gives 0.5198, while the exact value is 1/sqrt(pi) = 0.5642. BT7 is asked to decide N = 1 handling from this note. The plan also lists 'DSR with N = 1' as mutation M12-14, so the wording should not present PSR(0) as the formula's natural continuation.",
+     "fix": "Reword it as: \"The formula is undefined at N = 1. Its limit as N goes to 1 is SR0 = -infinity, so DSR = 1. With the exact E[max of 1 draw] = 0 instead, the value is PSR(SR* = 0) = 0.99999686 (shown for reference).\" Keep the psr_at_sr_star_0 value and change only the 'why' text and README section 6.1, then regenerate (`build`) so the JSON and MANIFEST stay byte-consistent.",
+     "evidence": "dsr_goldens.json: \"why\": \"Phi^-1(1 - 1/1) = Phi^-1(0) = -infinity; the exact E[max of 1 std normal] is 0, so the limit value is PSR(SR* = 0)\". The expected_max golden itself shows N=2 -> 0.51975534 (formula), while the exact value is 1/sqrt(pi) = 0.56419."
+    },
+    {
+     "severity": "minor",
+     "file": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f/.cache/p12-design-work/fixtures/MANIFEST.json",
+     "problem": "The README table says MANIFEST.json holds the \"sha256 of every file\". The manifest's own header says \"sha256 of every file (gz files also list the sha256 of their decompressed bytes)\". In fact the manifest hashes only the 4 generated JSON files and the 2 source copies. It has no sha256 for the two .gz files themselves, for README.md, or for p12_fixtures.py, so an owner who copies these fixtures into tests/.../data/ cannot check the reference script or the README against it. Leaving out the .gz bytes is defensible, because zlib output can differ between builds and the raw sha is what `check` verifies. The description, however, is inaccurate.",
+     "fix": "Either add the README.md and p12_fixtures.py hashes (and say explicitly that .gz bytes are verified only through raw_sha256), or change the README table and the manifest header to \"sha256 of every generated JSON file and source copy; klines are verified by the sha256 of their decompressed bytes\".",
+     "evidence": "Parsing MANIFEST.json: 'generated' = {cpcv_goldens.json, dsr_goldens.json, pbo_goldens.json, slc1_parity/slc1_parity.json}, 'inputs' = {the 2 source copies}, 'klines' = raw_bytes/raw_sha256 only. The keys 'slc1_parity/BTCUSDT-12d.json.gz' and 'slc1_parity/ETHUSDT-12d.json.gz' appear in neither 'generated' nor 'inputs'. README.md and p12_fixtures.py are absent."
+    }
+   ]
+  }
+ ],
+ "fix": {
+  "status": "DONE",
+  "files_changed": [
+   "C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f/.cache/p12-design-work/fixtures/p12_fixtures.py",
+   "C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f/.cache/p12-design-work/fixtures/README.md",
+   "C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f/.cache/p12-design-work/fixtures/dsr_goldens.json",
+   "C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f/.cache/p12-design-work/fixtures/MANIFEST.json"
+  ],
+  "windows_result": "Python 3.14.6 on Windows. I ran `p12_fixtures.py build --research C:/Users/NSDAA/CRYPTO/.cache/research`, then `check`: 8 checks, ALL PASS, in 11.9 s. Results per file:\n- dsr_goldens.json: 17,000 bytes (was 16,810), sha256 a57dc91c...\n- MANIFEST.json: 1,579 bytes (was 1,431), sha256 7462b259...\n- pbo_goldens.json: 105,184 bytes, sha256 2acb652a..., unchanged.\n- cpcv_goldens.json: 39,669 bytes, sha256 5e819f28..., unchanged.\n- slc1_parity.json: 261,345 bytes, sha256 8abbbccb..., unchanged.\n\nThe DSR output was byte-identical at 80 and 120 digits. The largest gap between the two Phi series was 6.638e-107 at 80 digits and 6.084e-147 at 120 digits.\n\nThe build did not change the gz or source-copy bytes: BTC gz 6d7db4bb..., ETH gz 483cfcae..., source copies a4dc18df... and e79fd24d... are the same before and after.\n\nProof that only the 'why' text changed in dsr_goldens.json: I put the old text back into the new file. The result is 16,810 bytes with sha256 b9471456e43e8c30..., which is exactly the old file.\n\nI re-ran mutation M12-14 (`sr0` returns Decimal(0)) on a fresh scratch copy at .cache/claude-85437152/mut/p12-p4/M12-14-n-equals-1-r2. It is still KILLED: AssertionError \"paper worked example not reproduced\", exit 1.",
+  "linux_result": "Not run. The fixtures live under .cache, which git ignores (confirmed with git check-ignore). The linux_gate runner copies only tracked files, so it cannot see the fixtures; this is README open point 7. Linux needs a tracked test, which is BT7's or BT16's to add. No src or tests file was touched, so there is no architecture run to repeat.",
+  "lint_types": "All clean on .cache/p12-design-work/fixtures/p12_fixtures.py with the project config:\n- `ruff check`: All checks passed (exit 0).\n- `ruff format --check`: 1 file already formatted (exit 0).\n- `mypy --strict` (PYTHONPATH=worktree src): Success, no issues found in 1 source file (exit 0).",
+  "deviations_from_plan": "I added three wording-only clarifications in the README that the reviewer did not ask for:\n- `expected_max` row: the formula is only an approximation at small N. At N = 2 it gives 0.51976; the exact value is 1/sqrt(pi) = 0.56419.\n- `ledger_example` row and the M12-14 mutation row now say the N = 1 mutant is \"N = 1 taken as no deflation (SR0 = 0, i.e. PSR(0))\", so neither presents PSR(0) as the formula's continuation.\n- The README lint note and the script's header comment said E501 was exempted \"only for the verbatim research copy\". That was not true: the file-wide noqa also covers docstring, comment and JSON description lines of up to 122 characters outside the verbatim block. Both texts now say so. No code logic changed.\n\nREADME \"Final run\" time is now about 12 s (was about 11 s).",
+  "open_issues": "My earlier open issue 1 is corrected. It now reads: the DSR formula is undefined at N = 1. Its limit as N goes to 1 from above is SR0 = -infinity, so DSR = 1. With the exact E[max of 1 draw] = 0 instead, the value is PSR(SR* = 0) = 0.99999686 on the paper example. That number is for reference only; it is not the formula's own value. BT7 must still choose between refusing (a reason value) and using SR0 = 0; the plan does not pin this.\n\nMANIFEST deliberately does not hash README.md or p12_fixtures.py. Owners who copy fixtures into tests/.../data/ should pin the copied files by their own sha256. Current hashes, for reference only:\n- p12_fixtures.py: 10ee71fe96db6d74deb409bbcf2bc933e47d96f5a3e8239d0954b2e90fae593d\n- README.md: 1881303f1773674be658815478b44e320146e63ea3e93bd6c6f6dc3fceb01f79\n\nOther open points (variance conventions, PBO ties, CPCV percentile) and the Linux run of `check` are unchanged.",
+  "findings_resolution": "Finding 1 (DSR at N = 1 limit): CONFIRMED and FIXED.\n- Why it is right: the PSR denominator uses the estimated SR, not SR*, so as SR0 goes to -infinity, z goes to +infinity and DSR goes to 1.\n- Numerical check on the paper example (SR 0.158114, V 1/500, T 1250, g3 -3, g4 10):\n\n| N | SR0 | DSR |\n|---|---|---|\n| 1.5 | +0.0097 | 0.9999889 |\n| 1.1 | -0.0142 | 0.99999957 |\n| 1.01 | -0.0351 | 0.99999998 |\n| 1.000001 | -0.0812 | 0.999999999996 |\n\n- PSR(0) = 0.9999968595..., a different quantity.\n- The small-N point also holds: at N = 2 the formula gives 0.5197553, while the exact value is 1/sqrt(pi) = 0.5641896.\n- Fix: the n_equals_1 'why' text in p12_fixtures.py and README section 6.1 now use the reviewer's wording. The psr_at_sr_star_0 value is kept and marked \"for reference only\". I regenerated with `build`, and `check` gives 8 of 8 PASS, so the JSON and MANIFEST are byte-consistent.\n\nFinding 2 (MANIFEST description): CONFIRMED and FIXED with the reviewer's option B (accurate description).\n- New manifest header: \"sha256 of every generated JSON file and of the two source copies; the klines .gz files are verified only by the sha256 of their decompressed bytes (raw_sha256), not of the gzip bytes; README.md and p12_fixtures.py are not listed\".\n- README table row now says the same, and a new note under it explains why each item is left out:\n  - gzip bytes depend on the zlib build.\n  - README is hand-written and is not regenerated by `check`.\n  - The script is not self-hashed: a self-hash would make any edit of the script fail `check`, so the section 5 mutation results could no longer show whether a mutation changes a golden. This is why I did not take option A.\n- Rebuilt; MANIFEST is now 1,579 bytes and `check` gives 8 of 8 PASS.",
+  "tests_added": [],
+  "mutations": [
+   {
+    "id": "M12-14-n-equals-1-r2",
+    "edit": "SR0 forced to 0 (N = 1 taken as no deflation); re-run after the wording fix",
+    "path": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f/.cache/claude-85437152/mut/p12-p4/M12-14-n-equals-1-r2/p12_fixtures.py",
+    "old": "            return self.sqrt(v) * self.emax(n)",
+    "new": "            return Decimal(0)",
+    "tests": [
+     "p12_fixtures.py check"
+    ],
+    "verified": "KILLED: AssertionError 'paper worked example not reproduced', exit 1"
+   }
+  ],
+  "needs_other_files": "none"
+ }
+}

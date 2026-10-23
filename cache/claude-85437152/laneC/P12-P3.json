@@ -1,0 +1,474 @@
+{
+ "id": "P12-P3",
+ "impl": {
+  "status": "DONE",
+  "files_changed": [
+   "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\project-status-remaining-dd262f\\.cache\\p12-design-work\\bench\\p12_bench.py",
+   "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\project-status-remaining-dd262f\\.cache\\p12-design-work\\bench\\README.md",
+   "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\project-status-remaining-dd262f\\.cache\\p12-design-work\\bench\\manifest-entry.json",
+   "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\project-status-remaining-dd262f\\.cache\\p12-design-work\\bench\\tests\\__init__.py",
+   "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\project-status-remaining-dd262f\\.cache\\p12-design-work\\bench\\tests\\test_p12_bench.py",
+   "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\project-status-remaining-dd262f\\.cache\\p12-design-work\\bench\\results\\laptop-windows-quick-20261023.json",
+   "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\project-status-remaining-dd262f\\.cache\\p12-design-work\\bench\\results\\laptop-linux-quick-20261023.json",
+   "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\project-status-remaining-dd262f\\.cache\\p12-design-work\\bench\\results\\laptop-linux-full-20261023.json",
+   "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\project-status-remaining-dd262f\\.cache\\p12-design-work\\bench\\results\\qemu-arm64-smoke-20261023.json",
+   "(scratch) C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\project-status-remaining-dd262f\\.cache\\claude-85437152\\mut\\P12-P3\\mutate.py",
+   "(scratch) C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\project-status-remaining-dd262f\\.cache\\claude-85437152\\mut\\P12-P3\\mutations.json",
+   "(scratch) C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\project-status-remaining-dd262f\\.cache\\claude-85437152\\pt\\P12-P3-linux-architecture.log"
+  ],
+  "windows_result": "Final kit sha256 a212aa80f1770d8df21798f1e3c57c01d706a16e9e6a6bc0ac6ac5e03d02cd5d. pytest (repo config, warnings as errors): 66 passed, 8 skipped (the Linux-only class), 47 subtests passed, 15.83 s. unittest discover: 74 tests OK (skipped=8), 16.7 s. --selftest: \"SELFTEST: PASS (5 of 5 checks passed; no network was used)\". Quick run (Python 3.14.6, AMD64): status COMPLETE, determinism MATCHES_GOLDEN, 8.89 s. Rates: bar_step_decimal 1,508,522 bar-steps/s, merge_rule 1,191,891 events/s, parse_decimal 438,979 bars/s, fill_linear_qty_5 147,264 fills/s, canonical JSON 50.68 MB/s. The scheduler and RLIMIT sections report UNSUPPORTED_PLATFORM on Windows by design.",
+  "linux_result": "Kit tests (linux_gate's snapshot prunes .cache, so it cannot see them; run directly in Docker with --network none):\n- Manifest leg, python:3.14-slim-trixie (Py 3.14.8, `python -I -B -m unittest discover -s tests -t .`): 74 tests OK, 26.8 s.\n- Gate runner image trader-linux-test:c4c2f8cdce5c, uid 1000, `pytest -W error`: 74 passed, 52 subtests passed, 31.9 s.\n\nOne linux_gate run, `pytest --leg B -- tests/architecture`: 684 passed, 5 failed, RED adhoc. None of the failures is from this track; my files are all under the git-ignored .cache, which the snapshot excludes.\n- test_process_boundaries: IMP-3 pywin32, the known ledger failure.\n- test_no_float_in_a_money_field: MON-2 float literals in the untracked src/trader_domain/scan_features.py.\n- test_step_1b_scope_law_holds_in_src and test_src_never_names_the_private_side...: SCOPE-STREAM literal '/ws/v5/business' in the modified src/trader_domain/stream_seam.py.\n- test_every_mapping_keyed_by_segments...: VEN-3 _REFERENCE_RULES in src/trader_domain/coin_map.py.\nThese are other tracks' working-tree state at HEAD e156d7ee.\n\nLaptop Linux FULL baseline (Docker, x86_64, Py 3.14.8, VM load average about 3.9 from parallel gates): COMPLETE, MATCHES_GOLDEN, 128.65 s.\n- Rates: bar_step_decimal 1,744,989 bar-steps/s; bar_step_fixed_int about 6.0 M; merge_rule_decimal 1,086,592 events/s; parse_decimal 408,099 bars/s; fill_linear_qty_5 132,733 fills/s; canonical JSON 40.58 MB/s.\n- nice 19 share 0.01468 against expected 0.01444, coverage 1.0: HONOURED.\n- SCHED_IDLE share 0.00335 against expected 0.00292, coverage 1.0: HONOURED.\n- Wake-up lag p99 (ms): none 0.249, normal burners 4.864, nice19 burners 0.188, SCHED_IDLE burners 0.195. Zero samples above 50 ms.\n- RLIMIT_AS 1 GiB: ENFORCED, and the workloads fit under it.\n- Bytes per object: Decimal tuple 704.7 B, fixed-int tuple 244.6 B, Candle-like dataclass 1168.3 B (the plan's estimate is about 1,200 B).\n- Scaling efficiency, bar_step: 2 workers 0.912, 3 workers 0.70, 4 workers 0.811, 6 workers 0.704. fill: 0.785, 0.684, 0.651, 0.588.\n\nLinux quick run: COMPLETE, MATCHES_GOLDEN, 20.74 s.\n\narm64 functional check (router image trader-vps:0.1.2 under QEMU, aarch64, Py 3.14.8): selftest PASS 5/5; smoke run COMPLETE, MATCHES_GOLDEN, 173.97 s. Its timings and scheduler/RLIMIT verdicts are emulation artefacts, as the README documents.",
+  "lint_types": "ruff 0.16.10 with the repo pyproject config: `ruff check` reports \"All checks passed!\" and `ruff format --check` reports \"4 files already formatted\" (kit, tests, __init__).\n\nmypy 2.4.0 `--strict` with the repo config (platform linux, warn_unreachable): \"Success: no issues found in 3 source files\".\n\nLint exemptions:\n- In the kit: `# ruff: noqa: INP001` (a stand-alone script), plus three line noqas with reasons: S603 on the single Popen (fixed argv: sys.executable plus this file), TID251 on time.sleep (the wake-up probe measures the sleep itself), TID251 on datetime.now (one UTC stamp for the record).\n- In the tests: a file-level noqa for PLR2004, S101, S603, SLF001, PT009, PT027. This mirrors the repo's tests/** per-file ignores, which do not reach .cache; unittest style is needed for the manifest's unittest leg.",
+  "deviations_from_plan": "1. The P12 plan lists no mutations for P3 (a no-gate scratch task). I drafted 20 mutations for the kit and verified them on scratch copies. A control run on the unmutated copy passed first, and only assertion failures were counted as kills.\n2. VenueCore is not built yet (P5 HO13-01). The \"VenueCore cost\" is a stand-in fill simulation: quantize, book walk at 5 and 20 levels, VWAP, fee, margin, liquidation price. It covers three synthetic product shapes (linear quantity, linear contract multiplier, inverse USD contracts). These are not any venue's real numbers. Under the four-exchange futures amendment, this covers the linear and inverse contract maths.\n3. The wake-up probe uses time.sleep, not asyncio, because asyncio imports socket and the kit carries no network module. It measures the same timer wake-up an idle asyncio loop makes, and the README says so.\n4. \"R-02\" is not defined in the P12 plan. I read it as the GLOSSARY rule \"outcome labels are produced by deterministic code after the horizon closes\", whose router cost is bar replay, measured by the bars section. The README marks this as my reading.\n5. The task asks for focused Linux green. The kit's own tests ran in Docker directly (the manifest image and the gate runner image), because the linux_gate snapshot prunes .cache. The one linux_gate tests/architecture run was still done.\n6. Testing found and fixed a logic gap. Under QEMU, two \"pinned\" burners each got a full CPU (coverage about 2). The kit would then have reported a false NOT_HONOURED. Now a pinned pair whose coverage falls outside 0.6-1.10 is INCONCLUSIVE with a named inconclusive_reason (PAIR_DID_NOT_SHARE_ONE_CPU or PAIR_DID_NOT_GET_THE_CPU). Coverage is measured over the normal burner's wall time. The lag rows carry burners_shared_one_cpu. Both rules have deterministic tests and mutants M1 and M20.\n7. The kit includes a `compare` subcommand (laptop rate divided by router rate, valid only where the checksums are equal) and a hidden `smoke` profile used by the tests.",
+  "open_issues": "1. Nothing ran on the router. The kit sits in the worktree's git-ignored .cache, which sync-state does not mirror. The lead must:\n   - copy C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f/.cache/p12-design-work/bench/ to C:/Users/NSDAA/CRYPTO/.cache/p12-design-work/bench/;\n   - add the entry in manifest-entry.json, without its _comment key, to .cache/sync-router/manifest.json. That manifest has auto_deploy true, so adding the entry deploys it: the deploy runs the Docker unittest leg, copies the kit to /home/trader/p12_bench.py and runs --selftest. It never runs the benchmark.\n   Then the user or the main loop runs, from the laptop and without -t:\n   `ssh trader@172.31.0.2 \"/data/recorder/venv/bin/python -I -B /home/trader/p12_bench.py run --profile full\" > .cache/p12-design-work/bench/results/router-full.json`\n   and compares it with results/laptop-linux-full-20261023.json using `p12_bench.py compare`. Expected router runtime is about 3-6 minutes; it loads 1-6 cores for seconds at a time and one pinned CPU for about a minute.\n2. The laptop baselines are noisy. Parallel gates kept the Docker VM's load average at about 3.7-4.2, and rates moved about ±30% between repeated runs. Laptop scaling figures are also distorted by the i9's P- and E-cores. Treat the laptop/router factors as approximate.\n3. Things this kit cannot measure: ordering across containers (SI U18, needs SI10 with two containers), RouterOS cpu-list numbering against host ids, memory-high behaviour (it only reads the cgroup files), and the real VenueCore and lab kernels (it measures stand-ins).\n4. One background batch (a queued linux_gate run, a docker client and a monitor) was killed at the same moment by the session environment. Both runs were redone with file-based outputs. All reported results come from the reruns on the final kit, sha256 a212aa80f177.\n5. The 5 RED tests/architecture findings belong to other tracks (scan_features.py, stream_seam.py, coin_map.py, pywin32 IMP-3).\n6. docs/HANDOFF.md and readme-answers were not touched (no edits to tracked files); the lead records this result.",
+  "needs_other_files": "No tracked file needs a change: the kit is not under src/, so no architecture rule list or registration is involved. Outside my folder, two lead steps are needed:\n1. Copy the bench folder into the shared cache, C:/Users/NSDAA/CRYPTO/.cache/p12-design-work/bench/.\n2. Add one entry to C:/Users/NSDAA/CRYPTO/.cache/sync-router/manifest.json, exactly:\n{\"name\": \"p12_bench\", \"src\": \"cache/p12-design-work/bench/p12_bench.py\", \"dst\": \"/home/trader/p12_bench.py\", \"mode\": \"0644\", \"test\": {\"argv\": [\"{python}\", \"-I\", \"../../sync-router/docker_unittest.py\"], \"cwd\": \"cache/p12-design-work/bench\"}, \"after\": [\"/data/recorder/venv/bin/python\", \"-I\", \"-B\", \"/home/trader/p12_bench.py\", \"--selftest\"], \"restart\": null}",
+  "mutations": [
+   {
+    "id": "M1",
+    "edit": "share_problem ignores the upper coverage bound",
+    "path": ".cache/p12-design-work/bench/p12_bench.py",
+    "old": "    if coverage > MAX_COVERAGE:\n        return PAIR_DID_NOT_SHARE_ONE_CPU",
+    "new": "    if coverage > MAX_COVERAGE * 100:\n        return PAIR_DID_NOT_SHARE_ONE_CPU",
+    "tests": [
+     "tests.test_p12_bench.StatisticsTests.test_a_pair_that_did_not_share_one_cpu_is_inconclusive"
+    ],
+    "verified": "KILLED (FAILED (failures=1))"
+   },
+   {
+    "id": "M2",
+    "edit": "measure no longer compares each batch checksum",
+    "path": ".cache/p12-design-work/bench/p12_bench.py",
+    "old": "        if got != checksum:\n            raise NonDeterministicBatchError",
+    "new": "        if got is None:\n            raise NonDeterministicBatchError",
+    "tests": [
+     "tests.test_p12_bench.MeasureTests.test_measure_refuses_a_batch_with_another_checksum"
+    ],
+    "verified": "KILLED (FAILED (failures=1)); first pass was an error, not a kill, so the test was tightened to itertools.count"
+   },
+   {
+    "id": "M3",
+    "edit": "rlimit_verdict swaps ENFORCED and NOT_ENFORCED",
+    "path": ".cache/p12-design-work/bench/p12_bench.py",
+    "old": "    return NOT_ENFORCED if result.get(\"big_map_under_limit\") == OK else ENFORCED",
+    "new": "    return ENFORCED if result.get(\"big_map_under_limit\") == OK else NOT_ENFORCED",
+    "tests": [
+     "tests.test_p12_bench.StatisticsTests.test_rlimit_verdict"
+    ],
+    "verified": "KILLED (FAILED (failures=1))"
+   },
+   {
+    "id": "M4",
+    "edit": "compare factor inverted (other / base)",
+    "path": ".cache/p12-design-work/bench/p12_bench.py",
+    "old": "        factor = base_rate / other_rate if other_rate > 0 else math.inf",
+    "new": "        factor = other_rate / base_rate if base_rate > 0 else math.inf",
+    "tests": [
+     "tests.test_p12_bench.CompareTests.test_factor_is_base_rate_over_other_rate"
+    ],
+    "verified": "KILLED (FAILED (failures=1))"
+   },
+   {
+    "id": "M5",
+    "edit": "run_children never sends GO",
+    "path": ".cache/p12-design-work/bench/p12_bench.py",
+    "old": "            child.send(\"GO\")",
+    "new": "            child.send(\"NO\")",
+    "tests": [
+     "tests.test_p12_bench.WorkerTests.test_workers_compute_the_golden_result"
+    ],
+    "verified": "KILLED (FAILED (failures=1))"
+   },
+   {
+    "id": "M6",
+    "edit": "apply_scheduling does not set nice (Linux only)",
+    "path": ".cache/p12-design-work/bench/p12_bench.py",
+    "old": "            os.setpriority(os.PRIO_PROCESS, 0, nice)",
+    "new": "            os.getpriority(os.PRIO_PROCESS, 0)",
+    "tests": [
+     "tests.test_p12_bench.LinuxSchedulerAndMemoryTests.test_low_burners_run_at_nice_19_and_sched_idle_on_one_cpu"
+    ],
+    "verified": "KILLED (Linux Docker python:3.14-slim-trixie: control OK; mutant FAILED (failures=1))"
+   },
+   {
+    "id": "M7",
+    "edit": "_run_sections ignores an exhausted budget",
+    "path": ".cache/p12-design-work/bench/p12_bench.py",
+    "old": "        if ctx.budget.remaining() <= 0:",
+    "new": "        if ctx.budget.remaining() < 0:",
+    "tests": [
+     "tests.test_p12_bench.BudgetTests.test_a_zero_budget_run_skips_every_section"
+    ],
+    "verified": "KILLED (FAILED (failures=1))"
+   },
+   {
+    "id": "M8",
+    "edit": "LCG multiplier changed",
+    "path": ".cache/p12-design-work/bench/p12_bench.py",
+    "old": "LCG_MULTIPLIER = 6364136223846793005",
+    "new": "LCG_MULTIPLIER = 6364136223846793007",
+    "tests": [
+     "tests.test_p12_bench.SyntheticInputTests.test_lcg_first_values_are_pinned",
+     "tests.test_p12_bench.SyntheticInputTests.test_dataset_shape_and_digest_are_pinned"
+    ],
+    "verified": "KILLED (FAILED (failures=2))"
+   },
+   {
+    "id": "M9",
+    "edit": "SCHED_IDLE weight 3 -> 15",
+    "path": ".cache/p12-design-work/bench/p12_bench.py",
+    "old": "SCHED_IDLE_WEIGHT = 3",
+    "new": "SCHED_IDLE_WEIGHT = 15",
+    "tests": [
+     "tests.test_p12_bench.StatisticsTests.test_expected_low_share"
+    ],
+    "verified": "KILLED (FAILED (failures=1))"
+   },
+   {
+    "id": "M10",
+    "edit": "lag above the 50 ms pause counted with >=",
+    "path": ".cache/p12-design-work/bench/p12_bench.py",
+    "old": "sum(1 for lag in lags_ms if lag > LOOP_LAG_PAUSE_MS)",
+    "new": "sum(1 for lag in lags_ms if lag >= LOOP_LAG_PAUSE_MS)",
+    "tests": [
+     "tests.test_p12_bench.StatisticsTests.test_lag_summary_counts_lags_above_the_le9_pause"
+    ],
+    "verified": "KILLED (FAILED (failures=1))"
+   },
+   {
+    "id": "M11",
+    "edit": "percentile rank off by one",
+    "path": ".cache/p12-design-work/bench/p12_bench.py",
+    "old": "    return ordered[min(rank, len(ordered)) - 1]",
+    "new": "    return ordered[min(rank, len(ordered) - 1)]",
+    "tests": [
+     "tests.test_p12_bench.StatisticsTests.test_percentile_is_nearest_rank"
+    ],
+    "verified": "KILLED (FAILED (failures=1))"
+   },
+   {
+    "id": "M12",
+    "edit": "inverse walk priced like linear",
+    "path": ".cache/p12-design-work/bench/p12_bench.py",
+    "old": "        if shape.inverse:\n            cost += take * shape.multiplier / price",
+    "new": "        if not shape.inverse:\n            cost += take * shape.multiplier / price",
+    "tests": [
+     "tests.test_p12_bench.WorkloadTests.test_inverse_walk_costs_coin_and_linear_walk_costs_quote",
+     "tests.test_p12_bench.WorkloadTests.test_every_workload_matches_its_golden_checksum"
+    ],
+    "verified": "KILLED (FAILED (failures=7))"
+   },
+   {
+    "id": "M13",
+    "edit": "Decimal bar step checks the stop before the liquidation",
+    "path": ".cache/p12-design-work/bench/p12_bench.py",
+    "old": "HIT_LIQUIDATION if low <= liq else HIT_STOP if low <= stop  (the _step_decimal occurrence, followed by stop, take, liq = _levels(close))",
+    "new": "HIT_STOP if low <= stop else HIT_LIQUIDATION if low <= liq",
+    "tests": [
+     "tests.test_p12_bench.WorkloadTests.test_every_workload_matches_its_golden_checksum",
+     "tests.test_p12_bench.WorkloadTests.test_decimal_and_fixed_bar_steps_hit_the_same_exits"
+    ],
+    "verified": "KILLED (FAILED (failures=1))"
+   },
+   {
+    "id": "M14",
+    "edit": "a network module imported",
+    "path": ".cache/p12-design-work/bench/p12_bench.py",
+    "old": "import queue\n",
+    "new": "import queue\nimport socket\n",
+    "tests": [
+     "tests.test_p12_bench.SafetyTests.test_imports_are_the_pinned_stdlib_set_and_no_network_module"
+    ],
+    "verified": "KILLED (FAILED (failures=1))"
+   },
+   {
+    "id": "M15",
+    "edit": "cpu_list drops the range form",
+    "path": ".cache/p12-design-work/bench/p12_bench.py",
+    "old": "            parts.append(str(start) if start == prev else f\"{start}-{prev}\")",
+    "new": "            parts.append(str(start))",
+    "tests": [
+     "tests.test_p12_bench.StatisticsTests.test_cpu_list_uses_the_kernel_format"
+    ],
+    "verified": "KILLED (FAILED (failures=1))"
+   },
+   {
+    "id": "M16",
+    "edit": "classify_share HONOURED limit loosened to an even split",
+    "path": ".cache/p12-design-work/bench/p12_bench.py",
+    "old": "(expected + EQUAL_SHARE) / 2",
+    "new": "EQUAL_SHARE",
+    "tests": [
+     "tests.test_p12_bench.StatisticsTests.test_classify_share_limit_never_reaches_an_even_split"
+    ],
+    "verified": "KILLED (FAILED (failures=1))"
+   },
+   {
+    "id": "M17",
+    "edit": "a second file write beside the --out file",
+    "path": ".cache/p12-design-work/bench/p12_bench.py",
+    "old": "    temporary.replace(path)\n",
+    "new": "    temporary.replace(path)\n    path.with_suffix('.bak').write_text('x', encoding='utf-8')\n",
+    "tests": [
+     "tests.test_p12_bench.SafetyTests.test_the_only_file_write_is_the_out_file"
+    ],
+    "verified": "KILLED (FAILED (failures=1)); it SURVIVED the first pass, so the safety test now pins each (function, call, receiver)"
+   },
+   {
+    "id": "M18",
+    "edit": "the run status ignores FAILED sections",
+    "path": ".cache/p12-design-work/bench/p12_bench.py",
+    "old": "    if FAILED in statuses:\n        return INCOMPLETE",
+    "new": "    if FAILED in statuses and not statuses:\n        return INCOMPLETE",
+    "tests": [
+     "tests.test_p12_bench.RunStatusTests.test_run_status_reports_failed_skipped_and_interrupted",
+     "tests.test_p12_bench.RunStatusTests.test_a_section_that_raises_is_failed_and_the_others_still_run"
+    ],
+    "verified": "KILLED (FAILED (failures=2))"
+   },
+   {
+    "id": "M19",
+    "edit": "an interrupt is swallowed as a complete run",
+    "path": ".cache/p12-design-work/bench/p12_bench.py",
+    "old": "    except KeyboardInterrupt:\n        interrupted = True",
+    "new": "    except KeyboardInterrupt:\n        interrupted = False",
+    "tests": [
+     "tests.test_p12_bench.RunStatusTests.test_an_interrupt_returns_a_partial_interrupted_document"
+    ],
+    "verified": "KILLED (FAILED (failures=1))"
+   },
+   {
+    "id": "M20",
+    "edit": "share coverage over the longer wall of the pair (the flaw found under QEMU)",
+    "path": ".cache/p12-design-work/bench/p12_bench.py",
+    "old": "    wall = max(float(str(normal[\"wall_s\"])), 1e-9)",
+    "new": "    wall = max(float(str(normal[\"wall_s\"])), float(str(low[\"wall_s\"])), 1e-9)",
+    "tests": [
+     "tests.test_p12_bench.RunStatusTests.test_pair_coverage_uses_the_normal_burners_window"
+    ],
+    "verified": "KILLED (FAILED (failures=1))"
+   }
+  ],
+  "tests_added": [
+   "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\project-status-remaining-dd262f\\.cache\\p12-design-work\\bench\\tests\\test_p12_bench.py: 74 tests in 11 classes. SyntheticInputTests (6), WorkloadTests (8), MeasureTests (5), StatisticsTests (10), RunStatusTests (4) and BudgetTests (5) check the inputs, checksums and rules. WorkerTests (6) covers the READY/GO/RESULT protocol. EndToEndTests (8) runs a whole in-process document. LinuxSchedulerAndMemoryTests (8, Linux only) checks nice, SCHED_IDLE, the pin and RLIMIT_AS. CommandLineTests (5), CompareTests (6) and SafetyTests (3) cover the CLI, compare, and the stdlib-only, no-network, single-file-write rules.",
+   "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\project-status-remaining-dd262f\\.cache\\p12-design-work\\bench\\tests\\__init__.py"
+  ]
+ },
+ "reviews": [
+  {
+   "verdict": "ACCEPT WITH FIXES (no blocker). The kit should be safe to deploy and run on the router, but nothing was run there. It is stdlib only, with no network or socket import. It writes nothing except --out (and that file's .tmp), and nothing at all on the router when run as the README says. Every child wait is capped by the run budget (900 s for full), the workers are always reaped, and an orphaned worker exits within about 6.5 s. In my scratch copy, the 74 tests passed on Windows (8 Linux-only skipped), and --selftest PASSED in 1.2 s, far inside the deploy's 120 s SSH check. The manifest entry fits sync_state.py: src_path, the {python} placeholder, ../../sync-router/docker_unittest.py from the cwd, the pinned image is present locally, TEST_TIMEOUT 600 s, `after` = --selftest. The plan's LE9 precondition items are all covered: bar-steps per core, a VenueCore stand-in, nice 19 / SCHED_IDLE, and memory. I recomputed the formulas and they are correct: the CFS weight table matches the kernel, the expected shares are 15/1039 = 0.01444 and 3/1027 = 0.00292, the HONOURED limit is 0.0444 / 0.0329, percentile is nearest-rank, efficiency = aggregate / (N x single), compare = base / other, and linear VWAP and inverse harmonic VWAP are right. One major fix before the README goes to the user: the documented PowerShell route produces a file that `compare` refuses. The rest are minor: the per-worker memory figure is wrong, the ssh command has no key, the integer stop rounds differently from the Decimal one, the scheduler test does not record autogroup, and the laptop baseline is noisy. The R-02 reading (GLOSSARY: deterministic outcome labels) is the engineer's disclosed assumption; the P12 plan defines no R-02.",
+   "findings": [
+    {
+     "severity": "major",
+     "file": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f/.cache/p12-design-work/bench/README.md",
+     "problem": "README steps 3-4 do not work in PowerShell, the user's main shell, although step 3 says 'PowerShell or Git Bash'. The `ssh ... > router-full.json` redirect in Windows PowerShell 5.1 writes a byte-order mark: UTF-8 with BOM under this laptop's profile, UTF-16LE without it. `compare` then fails: _load (p12_bench.py lines 1905-1909) reads with encoding='utf-8' and json.loads refuses the BOM. The user would finish the 3-6 minute router run and then get exit 2 at step 4.",
+     "fix": "In _load, read bytes and decode by BOM: UTF-16 when raw[:2] is FF FE or FE FF, else 'utf-8-sig'. Add a test that compares a BOM file and a UTF-16 file. In README step 3, say that PowerShell adds a BOM, which compare now accepts, or recommend Git Bash or `cmd /c \"ssh ... > file\"`.",
+     "evidence": "Reproduced on a scratch copy. PowerShell 5.1.26100 `& python ... > ps-redirected.json` gave first bytes EF BB BF 7B 0D 0A. `p12_bench.py compare <laptop-linux-quick> ps-redirected.json` printed 'compare: Unexpected UTF-8 BOM (decode using utf-8-sig): line 1 column 1 (char 0)', exit 2. `powershell -NoProfile` gave FF FE 31 00 (UTF-16LE). After decoding with utf-8-sig, compare returned VALID (16 rows, factor 1.0), so only the BOM breaks it."
+    },
+    {
+     "severity": "minor",
+     "file": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f/.cache/p12-design-work/bench/p12_bench.py",
+     "problem": "The per-worker `maxrss_kib` is not the worker's own peak. Workers report resource.getrusage(RUSAGE_SELF).ru_maxrss (lines 998-1001, used at 1014 and 1097). On Linux, ru_maxrss survives fork+exec, so a worker started by subprocess reports the parent's RSS high-water mark. The README calls it 'peak RSS per worker' in the scaling row and says 'VmHWM and maxrss_kib are the resident peaks'; the second half is wrong. This is the memory figure for sizing lab workers.",
+     "fix": "In each worker, report VmHWM from /proc/self/status. That value belongs to the new process image and starts fresh at exec. Either drop ru_maxrss or label it as inherited. Fix the README rows to match.",
+     "evidence": "Docker check (python:3.14-slim-trixie, --network none) on the scratch copy: after a 300 MiB parent ballast, a child reported ru_maxrss 322252 KiB but its own VmHWM was 8320 kB. A kit fill_linear_qty_5 worker started by run_children reported maxrss_kib 335224. The engineer's laptop-linux-full-20261023.json shows the same: all 12 scaling workers (bar_step and fill, x1..x6) report exactly 53892, and the rlimit worker reports maxrss_kib 81080 while its own VmHWM is 50988 kB."
+    },
+    {
+     "severity": "minor",
+     "file": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f/.cache/p12-design-work/bench/README.md",
+     "problem": "The router command `ssh trader@172.31.0.2 \"...\"` (and the pkill line) passes no key. The router key is ~/.ssh/trader_vps_ed25519, which is not a default key name, and there is no ~/.ssh/config, so unless ssh-agent holds the key the command fails with 'Permission denied (publickey)'.",
+     "fix": "Use the same flags as the manifest and earlier router notes: `ssh -T -i C:/Users/NSDAA/.ssh/trader_vps_ed25519 -o BatchMode=yes trader@172.31.0.2 \"...\"` for both the run and the pkill command.",
+     "evidence": ".cache/sync-router/manifest.json has identity '~/.ssh/trader_vps_ed25519', port 22. `ls ~/.ssh` shows trader_vps_ed25519, bayan_vps_ed25519, trader_exit_ed25519, known_hosts, and no config or id_* file. .cache/kr-design/harden-scripts/router-resume-20261019/venues-review.md:80 uses `ssh -T -i C:/Users/NSDAA/.ssh/trader_vps_ed25519 -o BatchMode=yes trader@172.31.0.2 ...`."
+    },
+    {
+     "severity": "minor",
+     "file": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f/.cache/p12-design-work/bench/p12_bench.py",
+     "problem": "The integer bar step is not the same rule as the Decimal one. _levels_int (lines 494-499) sets stop = P - floor(P*4/1000). _levels sets stop = (price*0.996) ROUND_DOWN, which is P - ceil(P*0.004). The integer stop is one tick higher whenever 0.004*P is not a whole number. test_decimal_and_fixed_bar_steps_hit_the_same_exits (tests line 132) passes only because this dataset happens to give the same exits. Liquidation and take-profit agree.",
+     "fix": "Change the stop line to `price - -(-price * STOP_PER_MILLE // PER_MILLE)` (a ceiling). Add a test that checks _levels_int against _levels over a range of prices.",
+     "evidence": "Scratch check: for P in range(100000, 400000, 7), the stop differs in 42686 of 42858 prices. Example P=100003: Decimal stop 9960.2, integer stop 99603. The exit sequence per bar is still identical on the pinned dataset, so the golden hits 13:28:22 match by coincidence."
+    },
+    {
+     "severity": "minor",
+     "file": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f/.cache/p12-design-work/bench/p12_bench.py",
+     "problem": "The nice/SCHED_IDLE verdict is measured only inside one session. _share_test and _lag_test (lines 1338-1398) start the normal and low processes from the same parent, so they share a session. If the RouterOS kernel has sched autogroup on and the container's tasks are in the root cpu task group (task_wants_autogroup), nice weights act only inside one autogroup (sched(7)). A lab process that the supervisor starts in another session would then compete as an equal group with core. The kit would still say HONOURED. It does not record the facts that tell these cases apart, and the README section 'What it cannot tell' does not mention this.",
+     "fix": "Record /proc/sys/kernel/sched_autogroup_enabled and /proc/self/autogroup in environment.scheduler. Add a variant whose low burner starts with Popen(start_new_session=True), or document the limit in the README.",
+     "evidence": "_scheduler_facts (lines 1168-1177) and cgroup_files record neither autogroup file. /proc/self/cgroup reads '0::/' inside a cgroup namespace (laptop-linux-full result), so it cannot show whether the task is in the root group. Docker's own cpu controller (cgroup.controllers lists cpu) hides the problem on the laptop. Not reproduced on the router (no access)."
+    },
+    {
+     "severity": "minor",
+     "file": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f/.cache/p12-design-work/bench/README.md",
+     "problem": "README step 4 sends the user straight to compare against results/laptop-linux-full-20261023.json and gives no warning. The engineer's own notes say that baseline ran at Docker VM load about 3.9 from parallel gates, with rates moving about ±30% between runs. The laptop/router factors that feed section 8's '4-8x slower' estimate would carry that error.",
+     "fix": "Add one README line: the baseline is noisy. Re-run `run --profile full` on a quiet laptop (no gates running) on the same day as the router run, and use that file as BASE. Or treat the router's absolute rates as the primary result.",
+     "evidence": "From the engineer's report (open issue 2), not re-measured: 'Parallel gates kept the Docker VM's load average at about 3.7-4.2, and rates moved about ±30% between repeated runs'. The scaling efficiencies in laptop-linux-full are not monotonic: bar_step 0.912 / 0.70 / 0.811 / 0.704 for 2 / 3 / 4 / 6 workers."
+    }
+   ]
+  }
+ ],
+ "fix": {
+  "status": "DONE",
+  "files_changed": [
+   "C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f/.cache/p12-design-work/bench/p12_bench.py",
+   "C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f/.cache/p12-design-work/bench/tests/test_p12_bench.py",
+   "C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f/.cache/p12-design-work/bench/README.md",
+   "C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f/.cache/p12-design-work/bench/results/laptop-linux-full-20261023.json",
+   "C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f/.cache/p12-design-work/bench/results/laptop-linux-quick-20261023.json",
+   "C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f/.cache/p12-design-work/bench/results/laptop-windows-quick-20261023.json",
+   "C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f/.cache/p12-design-work/bench/results/qemu-arm64-smoke-20261023.json"
+  ],
+  "windows_result": "Windows (venv Python 3.14.6), from the bench folder: pytest tests gives 72 passed, 12 skipped (the Linux-only class), 56 subtests passed, 17.5 s. `python -I -B -m unittest discover -s tests -t .` ran 82 tests OK (12 skipped); that run was before the last 2 platform-independent tests were added. `--selftest` gives SELFTEST: PASS (5 of 5). Windows quick run (kit 1.1.0) finished COMPLETE with MATCHES_GOLDEN in 8.6 s.",
+  "linux_result": "Linux: I used the manifest's own Docker leg, C:/Users/NSDAA/CRYPTO/.cache/sync-router/docker_unittest.py (python:3.14-slim-trixie pinned by digest, --network none). It ran 84 tests OK with 0 skipped in 35.3 s (log: .cache/claude-85437152/p12p3-r2/docker-unittest-2.log). `linux_gate.py pytest` cannot see these files because its snapshot excludes .cache. I did not repeat the tests/architecture Linux run: this round changed no tracked or src/tests file, and the previous run's log is .cache/claude-85437152/pt/P12-P3-linux-architecture.log (684 passed; 5 failures are other engineers' files plus the known IMP-3). All four regenerated result files are kit 1.1.0 with sha256 4a5ae5e6..., which matches the current p12_bench.py:\n- Linux full: COMPLETE, MATCHES_GOLDEN, 148.7 s, all four share verdicts HONOURED, RLIMIT_AS ENFORCED.\n- Linux quick: COMPLETE, 29.9 s.\n- aarch64 QEMU smoke: selftest PASS 5/5, then COMPLETE with MATCHES_GOLDEN in 236 s (functional only).",
+  "lint_types": "ruff check: All checks passed (p12_bench.py, tests/). ruff format --check: 3 files already formatted. mypy --strict with the repo config (platform=linux): no issues in 2 source files, and the same with an explicit --platform linux. With --platform win32 it reports 14 errors, all from the `sys.platform != \"linux\"` guards (unreachable code, resource and mmap attributes). This is expected because the repo sets platform=linux (the product is Linux-only), and it is the same kind of error as before this round.",
+  "deviations_from_plan": "1) KIT_VERSION went from 1.0.0 to 1.1.0. The output schema changed (peak_rss_kib replaces maxrss_kib, two new share rows, new summary keys, autogroup facts). compare refuses a different kit version, so I regenerated all four results/ files with the new kit. The kit 1.0.0 files are saved in .cache/claude-85437152/p12p3-r2/kit-1.0.0-results/. The workload checksums did not change: GOLDEN_CHECKSUMS are untouched and bar_step_fixed_int is still 13:28:22:6646053000:1529500 after the stop fix. 2) For finding 5 I went beyond the minimum (recording the autogroup facts). I also added share-test variants where the low burner calls os.setsid() itself (new session and new autogroup), recorded as rows nice19_share_new_session / sched_idle_share_new_session and summary keys *_honoured_across_sessions. The subprocess.Popen line is unchanged. This adds about 2 x 6 s to the full profile, and the README now says about 1.5 min for the scheduler section. 3) README step 4 is now a same-day quiet Docker baseline command, and compare moved to step 5.",
+  "open_issues": "1) The shipped Linux full baseline is still noisy. Three gate containers were running (load average 4.5). Its Decimal rates are 25-39% below the kit 1.0.0 run of the same workloads an hour earlier (bar_step_decimal 1,744,989 to 1,164,210 per s; bar_step_fixed_int moved only -1.7%). Two scaling efficiencies are above 1.0 (1.047 and 1.059). A quick run 10 minutes later compared at a median factor of 0.508 against it. The README now says this, tells the user to make a quiet same-day baseline and treats the router's absolute rates as the primary result. A quiet baseline could not be made now because the gate slots were busy. 2) The router ssh command (README step 3) is checked only against the manifest identity and venues-review.md:80. I did not run it because the router cannot be reached from here. 3) On this laptop's Docker (WSL2 kernel), /proc/sys/kernel/sched_autogroup_enabled and /proc/self/autogroup are absent, so both facts read null and the session-leader and autogroup test only asserts autogroups differ when both are present. Whether autogroups act on the router is still unknown until the user runs the kit. 4) The lead still has to copy the folder to C:/Users/NSDAA/CRYPTO/.cache/p12-design-work/bench/ and add manifest-entry.json to .cache/sync-router/manifest.json (unchanged from round 1). The selftest line is still \"5 of 5\".",
+  "findings_resolution": "All 6 findings verified as real and fixed.\nF1 (major, BOM): reproduced on PowerShell 5.1.26100. With the profile, `>` writes EF BB BF 7B; with -NoProfile it writes FF FE 7B 00. New decode_result_text(raw) decodes UTF-16 when the bytes start with FF FE or FE FF, else utf-8-sig. _load uses it, and UnicodeDecodeError is a ValueError, so a bad file is still exit 2. New tests: test_compare_reads_what_a_powershell_redirect_writes (UTF-8 with BOM, UTF-16 LE and BE with BOM, plain UTF-8, all CRLF; via _load and the CLI, factor 6.0) and test_decode_result_text_strips_every_byte_order_mark. End-to-end check: running the README docker command from PowerShell wrote a BOM file, and compare against the full baseline gave VALID (16 OK rows, 6 MISSING), exit 0. A UTF-16 file from `powershell -NoProfile` also compared with exit 0. README step 3 explains this.\nF2 (minor, maxrss): confirmed. The kit 1.0.0 full run showed 53892 KiB in all 12 scaling workers, and the rlimit worker showed 81080 while its own VmHWM was 50988. New peak_rss_kib() reads VmHWM from /proc/self/status through the new kib_value(). ru_maxrss is no longer reported, and maxrss_kib is replaced by peak_rss_kib everywhere. The new full run shows distinct own peaks: bar_step about 50,532-51,112 KiB, fill about 39,856-40,396 KiB, and the rlimit worker 50468, equal to its VmHWM. New Linux test test_a_worker_reports_its_own_resident_peak_not_its_parents uses a 256 MiB ballast in the parent; the ru_maxrss mutant reported 299040 KiB, not below 131072, and was killed. Also added test_scaling_and_rlimit_workers_report_their_own_peaks and test_kib_value_reads_proc_kilobyte_lines_only, and fixed the README rows.\nF3 (minor, ssh key): confirmed. ~/.ssh has no config and no id_* file, and the manifest identity is ~/.ssh/trader_vps_ed25519. The README run and pkill commands now use `ssh -T -i C:/Users/NSDAA/.ssh/trader_vps_ed25519 -o BatchMode=yes trader@172.31.0.2 ...`.\nF4 (minor, stop rounding): confirmed. Over range(100000,400000,7), 42686 of 42858 prices differed, e.g. P=100003 gives Decimal 9960.2 and integer 99603. _levels_int now uses `price - -(-price * STOP_PER_MILLE // PER_MILLE)`, with 0 differences for every price from 1,000 to 399,999. The golden checksums are unchanged. New test test_fixed_point_levels_are_the_decimal_levels_at_every_price.\nF5 (minor, autogroup): real as a blind spot, not reproducible here. environment.scheduler now records autogroup_enabled, autogroup and session_leader, and each worker's applied block records session_leader and autogroup. New share rows put the low burner in its own session through os.setsid() inside the worker, and a setsid refusal counts as REFUSED. Summary has nice19_honoured_across_sessions and sched_idle_honoured_across_sessions. The README explains how to read them and documents the limit (cgroup namespace shows 0::/). New tests: test_the_new_session_rows_run_the_low_burner_in_a_session_of_its_own, test_autogroup_facts_are_recorded, test_a_refused_new_session_is_a_refusal_not_a_verdict and test_summary_reads_each_share_row_into_its_own_key. Laptop full run: across-session shares 0.01471 (expected 0.01444) and 0.00337 (expected 0.00292), both HONOURED.\nF6 (minor, noisy baseline): confirmed and measured (numbers in open_issues). README step 4 now gives the quiet same-day Docker baseline command (checked from PowerShell) and labels the shipped baseline as noisy, with its load and the measured spread.",
+  "mutations": [
+   {
+    "id": "M1",
+    "edit": "the integer stop rounds with the floor again",
+    "path": ".cache/p12-design-work/bench/p12_bench.py",
+    "old": "        price - -(-price * STOP_PER_MILLE // PER_MILLE),",
+    "new": "        price - price * STOP_PER_MILLE // PER_MILLE,",
+    "tests": [
+     "tests/test_p12_bench.py::WorkloadTests::test_fixed_point_levels_are_the_decimal_levels_at_every_price"
+    ],
+    "verified": "KILLED (Windows: 1 failed)"
+   },
+   {
+    "id": "M2",
+    "edit": "UTF-8 byte-order mark not stripped",
+    "path": ".cache/p12-design-work/bench/p12_bench.py",
+    "old": "    return raw.decode(\"utf-8-sig\")",
+    "new": "    return raw.decode(\"utf-8\")",
+    "tests": [
+     "tests/test_p12_bench.py::CompareTests::test_compare_reads_what_a_powershell_redirect_writes",
+     "tests/test_p12_bench.py::CompareTests::test_decode_result_text_strips_every_byte_order_mark"
+    ],
+    "verified": "KILLED (Windows: 2 failed)"
+   },
+   {
+    "id": "M3",
+    "edit": "UTF-16 never detected",
+    "path": ".cache/p12-design-work/bench/p12_bench.py",
+    "old": "    if raw[:2] in UTF16_BOMS:",
+    "new": "    if raw[:2] in UTF16_BOMS[:0]:",
+    "tests": [
+     "tests/test_p12_bench.py::CompareTests::test_compare_reads_what_a_powershell_redirect_writes",
+     "tests/test_p12_bench.py::CompareTests::test_decode_result_text_strips_every_byte_order_mark"
+    ],
+    "verified": "KILLED (Windows: 3 failed)"
+   },
+   {
+    "id": "M4",
+    "edit": "big-endian UTF-16 mark dropped",
+    "path": ".cache/p12-design-work/bench/p12_bench.py",
+    "old": "UTF16_BOMS = (b\"\\xff\\xfe\", b\"\\xfe\\xff\")",
+    "new": "UTF16_BOMS = (b\"\\xff\\xfe\",)",
+    "tests": [
+     "tests/test_p12_bench.py::CompareTests::test_compare_reads_what_a_powershell_redirect_writes",
+     "tests/test_p12_bench.py::CompareTests::test_decode_result_text_strips_every_byte_order_mark"
+    ],
+    "verified": "KILLED (Windows: 2 failed)"
+   },
+   {
+    "id": "M5",
+    "edit": "worker peak taken from ru_maxrss again",
+    "path": ".cache/p12-design-work/bench/p12_bench.py",
+    "old": "    return kib_value(proc_status().get(\"VmHWM\"))",
+    "new": "    return resource.getrusage(resource.RUSAGE_SELF).ru_maxrss if sys.platform == \"linux\" else None",
+    "tests": [
+     "tests/test_p12_bench.py::LinuxSchedulerAndMemoryTests::test_a_worker_reports_its_own_resident_peak_not_its_parents"
+    ],
+    "verified": "KILLED (Linux Docker: AssertionError 299040 not less than 131072)"
+   },
+   {
+    "id": "M6",
+    "edit": "setsid skipped in the worker",
+    "path": ".cache/p12-design-work/bench/p12_bench.py",
+    "old": "            os.setsid()",
+    "new": "            os.getsid(0)",
+    "tests": [
+     "tests/test_p12_bench.py::LinuxSchedulerAndMemoryTests::test_the_new_session_rows_run_the_low_burner_in_a_session_of_its_own"
+    ],
+    "verified": "KILLED (Linux Docker: 2 subtest failures, session_leader False)"
+   },
+   {
+    "id": "M7",
+    "edit": "low burner spec without new_session",
+    "path": ".cache/p12-design-work/bench/p12_bench.py",
+    "old": "        low_extra[\"new_session\"] = True",
+    "new": "        low_extra[\"new_session\"] = False",
+    "tests": [
+     "tests/test_p12_bench.py::RunStatusTests::test_a_refused_new_session_is_a_refusal_not_a_verdict"
+    ],
+    "verified": "KILLED (Windows: 1 failed)"
+   },
+   {
+    "id": "M8",
+    "edit": "a refused setsid is not treated as a refusal",
+    "path": ".cache/p12-design-work/bench/p12_bench.py",
+    "old": "or \"affinity_error\" in low_applied or \"session_error\" in low_applied:",
+    "new": "or \"affinity_error\" in low_applied:",
+    "tests": [
+     "tests/test_p12_bench.py::RunStatusTests::test_a_refused_new_session_is_a_refusal_not_a_verdict"
+    ],
+    "verified": "KILLED (Windows: 1 failed)"
+   },
+   {
+    "id": "M9",
+    "edit": "summary reads the same-session row for the across-session key",
+    "path": ".cache/p12-design-work/bench/p12_bench.py",
+    "old": "                                                      \"nice19_share_new_session\"),",
+    "new": "                                                      \"nice19_share\"),",
+    "tests": [
+     "tests/test_p12_bench.py::RunStatusTests::test_summary_reads_each_share_row_into_its_own_key"
+    ],
+    "verified": "KILLED (Windows: 1 failed)"
+   },
+   {
+    "id": "M10",
+    "edit": "scheduler section runs the nice19 new-session row in the kit's session",
+    "path": ".cache/p12-design-work/bench/p12_bench.py",
+    "old": "nice_apart = _share_test(ctx, ctx.kit_path, cpu, idle=False, new_session=True)",
+    "new": "nice_apart = _share_test(ctx, ctx.kit_path, cpu, idle=False, new_session=False)",
+    "tests": [
+     "tests/test_p12_bench.py::LinuxSchedulerAndMemoryTests::test_the_new_session_rows_run_the_low_burner_in_a_session_of_its_own"
+    ],
+    "verified": "KILLED (Linux Docker)"
+   },
+   {
+    "id": "M11",
+    "edit": "autogroup_enabled fact dropped",
+    "path": ".cache/p12-design-work/bench/p12_bench.py",
+    "old": "        \"autogroup_enabled\": read_text(AUTOGROUP_ENABLED_FILE),\\n",
+    "new": "",
+    "tests": [
+     "tests/test_p12_bench.py::LinuxSchedulerAndMemoryTests::test_autogroup_facts_are_recorded"
+    ],
+    "verified": "KILLED (Linux Docker)"
+   },
+   {
+    "id": "M12",
+    "edit": "kib_value accepts any unit",
+    "path": ".cache/p12-design-work/bench/p12_bench.py",
+    "old": "return int(number) if number.isdigit() and unit == \"kB\" else None",
+    "new": "return int(number) if number.isdigit() else None",
+    "tests": [
+     "tests/test_p12_bench.py::StatisticsTests::test_kib_value_reads_proc_kilobyte_lines_only"
+    ],
+    "verified": "KILLED (Windows: 1 failed)"
+   }
+  ],
+  "tests_added": [
+   "WorkloadTests::test_fixed_point_levels_are_the_decimal_levels_at_every_price",
+   "StatisticsTests::test_kib_value_reads_proc_kilobyte_lines_only",
+   "RunStatusTests::test_a_refused_new_session_is_a_refusal_not_a_verdict",
+   "RunStatusTests::test_summary_reads_each_share_row_into_its_own_key",
+   "LinuxSchedulerAndMemoryTests::test_the_new_session_rows_run_the_low_burner_in_a_session_of_its_own",
+   "LinuxSchedulerAndMemoryTests::test_autogroup_facts_are_recorded",
+   "LinuxSchedulerAndMemoryTests::test_a_worker_reports_its_own_resident_peak_not_its_parents",
+   "LinuxSchedulerAndMemoryTests::test_scaling_and_rlimit_workers_report_their_own_peaks",
+   "CompareTests::test_compare_reads_what_a_powershell_redirect_writes",
+   "CompareTests::test_decode_result_text_strips_every_byte_order_mark",
+   "(extended) EndToEndTests::test_summary_carries_the_le9_numbers, LinuxSchedulerAndMemoryTests::test_share_verdicts_are_values, LinuxSchedulerAndMemoryTests::test_share_rows_say_why_when_inconclusive"
+  ],
+  "needs_other_files": "None for this round; no tracked file or architecture rule list needs a change. Unchanged from round 1: the lead copies .cache/p12-design-work/bench/ to C:/Users/NSDAA/CRYPTO/.cache/p12-design-work/bench/ and adds manifest-entry.json (without its _comment key) to .cache/sync-router/manifest.json before running sync_state.py deploy."
+ }
+}

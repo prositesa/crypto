@@ -1,0 +1,1226 @@
+{
+ "id": "OPE-6",
+ "impl": {
+  "status": "DONE",
+  "files_changed": [
+   "src/trader_domain/plan_vocab.py",
+   "src/trader_domain/arming.py",
+   "src/trader_domain/plan_eval.py",
+   "tests/unit/trigger/__init__.py",
+   "tests/unit/trigger/test_plan_vocab.py",
+   "tests/unit/trigger/test_arming.py",
+   "tests/unit/trigger/test_plan_eval_goldens.py",
+   "tests/unit/trigger/test_plan_eval_inputs.py",
+   "tests/unit/trigger/test_trigger_properties.py",
+   "tests/unit/trigger/oracles/__init__.py",
+   "tests/unit/trigger/oracles/fraction_eval.py",
+   "tests/unit/trigger/support/__init__.py",
+   "tests/unit/trigger/support/streams.py",
+   "tests/unit/trigger/support/bridge.py",
+   "tests/unit/trigger/support/events.py",
+   "tests/unit/trigger/support/plans.py",
+   "tests/unit/trigger/support/goldens.py",
+   "tests/unit/trigger/data/README.md",
+   "tests/unit/trigger/data/goldens.json",
+   "tests/unit/trigger/data/gt01_btc_w1.json.gz"
+  ],
+  "windows_result": "tests/unit/trigger: 275 passed in 24.7 s. The same 275 passed under PYTHONHASHSEED 0, 1 and 4242 (28.3 s, 24.6 s, 29.9 s).\n\nProperty file 1 (test_trigger_properties.py, 8 properties):\n- dev profile: 8 passed in 4.3-5.1 s on this laptop. The laptop was loaded (all 3 gate slots busy). The plan's budget is 3 s; for comparison, tests/unit/brain/test_scoring_properties.py took 4.96 s on the same machine.\n- ci profile (500 examples): 8 passed in 16.9 s.\n- thorough profile (10,000 examples): 8 passed in 348.8 s.\n\nProduct against the stored oracle goldens:\n- G-T09 calm window: 43 decisions, 23 fires, the same hash. The product takes 0.71 s.\n- All 8 FX-3 shapes: the same rows and hashes.\n- G-T01 on captured BTC: VR_GE fires at -12,372 ms from the bar close and VR_LE at +1,567 ms.\n\nThe goldens test that rebuilds goldens.json from the oracle takes 14 s. Each of the 2 hash-seed subprocess tests takes about 3.2 s.\n\ntests/unit/brain also passes on Windows. Windows-only failures in tests/architecture and tests/unit/scaffold come from fcntl, pywin32 or other engineers' files; none names my modules.",
+  "linux_result": "One run: `linux_gate.py pytest --leg B --label OPE6-focus -- tests/unit/trigger tests/architecture -q -p no:cacheprovider`. x86_64, Python 3.14.8, started 2026-10-23 11:22:16 UTC, snapshot of 1085 files, pytest step 279.3 s.\n\nResult: 964 collected, 959 passed, 5 failed. All 275 tests/unit/trigger tests passed.\n\nNone of the 5 failures is in my files:\n1. test_process_boundaries: src/trader/admin/vault/windows.py:54-56 IMP-3 pywin32. This is the known ledger entry.\n2. test_tripwires::test_no_float_in_a_money_field: src/trader_domain/scan_features.py:775/846/847 MON-2 (`_mark`/`_bid`/`_ask` float literals). This is another engineer's new untracked file, probably the OP7 track.\n3. test_tripwires::test_step_1b_scope_law_holds_in_src: src/trader_domain/stream_seam.py:294 SCOPE-STREAM literal '/ws/v5/business'. That file is being modified by another engineer.\n4. test_tripwires::test_src_never_names_the_private_side...: the same stream_seam.py:294 finding.\n5. test_venue_static::test_every_mapping_keyed_by_segments_is_total_or_binance_scoped: src/trader_domain/coin_map.py:218 VEN-3 `_REFERENCE_RULES`. This is someone else's in-progress change.\n\nLog: C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f/.cache/claude-85437152/ope6/linux-focus-1.log",
+  "lint_types": "- `ruff check`: all checks passed on the 3 new src modules and all 15 test .py files.\n- `ruff format --check`: 18 files already formatted.\n- `mypy --strict` (PYTHONPATH=worktree src): \"Success: no issues found in 17 source files\" (3 src modules plus tests/unit/trigger).\n\n`noqa` use in src:\n- plan_eval: `ARG002` on the uniform reader signature.\n- arming.coverage: `PLR0913`, the same pattern as brain_cli.\n- No `noqa` for the protected codes TID251, PLW1514, PLR2004 or DTZ.\n\nRobustness and hygiene:\n- A scratch fuzz of 3000 random JSON-like records against plan_spec_of, predicate_of and arming_sheet_of never raised. Script: .cache/claude-85437152/ope6/fuzz_records.py.\n- No float, clock, uuid, random, env or I/O in L0.\n- Imports stay inside trader_domain: canonical_json, contract_family, exchange_models, risk_intent.AuthorityKind, and arming→plan_vocab.",
+  "deviations_from_plan": "1. Scope. I built plan_vocab.py, arming.py and plan_eval.py with their tests. I did NOT create plan_records.py or plan_ports.py: their records and protocols depend on P4, P5, LE5 and OP4/OP7/OP10 types that do not exist yet. intent_of_plan, the EntrySpec and the ParamSpec bindings are excluded, as the task said. Parameters are plain frozen dataclasses: TriggerParams (max ages, kappa 2..6, default 3) and ArmingParams (max_valid_s 300..3600).\n\n2. G-T10 is not built. It needs the Phase 3 weekend.json.gz through the real Replay and the TriggerEngine wiring of OP11. All other OP6 L0 goldens and named sequences are built: G-T01 on captured BTC, G-T02..G-T09, the FX-3 shapes, T-SEQ-05/06/07/09/11, the arming goldens, and TP-1, TP-4..TP-9 plus a product-equals-oracle property.\n\n3. G-T01 uses a new trimmed CAPTURED fixture (5,507 bytes gz) made from FX-1 W1 BTCUSDT data. It was built by .cache/claude-85437152/ope6/build_gt01.py; the build is byte-reproducible, sha256 5cb4a27c...\n\n4. The oracle is a typed port of the P0-5 draft and imports nothing from the project. Its evaluator semantics are unchanged. Two things differ from the draft:\n   - Its ok_guards helper, and the FX-3 expander, also publish TF_OK TRUE. Because of that extra guard event, the FX-3 hashes differ from the draft's expected_decisions.json; classes and times are identical.\n   - goldens.json holds the oracle's output using product pln_ ids.\n\n5. Product is fail-closed where the oracle draft is lenient. Each point is pinned by a product-only test:\n   - A missing cost skips G8.\n   - A missing TF_OK skips G10.\n   - A bar series older than one bar plus 10 s is UNKNOWN.\n   - A next-funding time already past is UNKNOWN.\n   - A fact is compared only in the unit it was published in.\n   - A late (out-of-order) observation never counts as a cross.\n   - Two gaps in a row keep the side from before the first gap. The draft's nested tuple would report MISSED_GAP every time.\n   - The newest input by E wins, not the latest arrival.\n\n6. The B2 form already in brain_outputs.Trigger (PRICE_CROSS, VOLUME_RATIO, BTC_STATE, FUNDING_RANGE, TIME_WINDOW) is migrated by plan_vocab.migrate_b2_triggers. It works through a Protocol, so brain_outputs is not imported, and it is tested with real Trigger models. TIME_WINDOW becomes an activation window, not a 35th kind. A CLOSE_* confirm is refused with CONFIRM_NOT_BOUND because its filter k_f is a ParamSpec. brain_outputs.py itself is unchanged (it is an existing file).",
+  "open_issues": "Readings for the lead to confirm. Each is pinned by a test.\n\n1. C5 EVENT_WINDOW accepts \"IS 0\" (outside a window), as the oracle does, although plan 6.6 lists NOT only on S1/S3/S9.\n2. S9 CHANGE_ALARM (\"gate only\"): the positive form only in INVALIDATION, NOT anywhere. S11 LIQ_CLUSTER_DIST: ARM and INVALIDATION only.\n3. S1 BTC_SHOCK needs ref SHOCK_UP or SHOCK_DOWN. G6 reads the same GLOBAL S1 state token, which is OP7's BtcState value.\n4. Units and bounds for the input-fact kinds (P4, P5, V3, V5, V6, V7, D4, S10, S11) are my choice; the plan gives none.\n5. V1 and V2 support the closed-bar form only. Their hot-aggTrade forms need OP4's AggTradeEvent.\n6. Coverage follows the oracle's code, not its docstring: a DISARMED entry never lapses with its own validity, while disarm_all is time-ordered. A DISARMED entry is lifted only by a newer entry for the same lineage and scope.\n7. Plan validation now requires origin RULE or FAST to carry authority ARMING, and BRAIN_PLAN to carry PLAN. LAB_ASSUMED_ARMED is refused until Phase 12 decides.\n8. Tape retention is a simple 4 h + 1 h list. Memory and latency (p99 < 1 ms) belong to OP11/OP13 perf, which is not measured here.\n9. The property file runs 4.3-5.1 s at the dev profile on the loaded laptop, above the plan's 3 s. Linux was not timed separately.\n10. The worktree's .cache scratch (build_gt01.py, mutate_ope6.py and its results.json, the logs) may not be mirrored the way the main checkout's .cache is.",
+  "needs_other_files": "1. scripts/linux_gate.py (hot file, L14): append `\"tests/unit/trigger/test_plan_eval_goldens.py\",` to the `ARM64_SPOT_TESTS` tuple (line ~193) for the arm64 goldens and determinism check. Note that its oracle-rebuild test takes about 14 s on amd64, so emulated arm64 will be slower.\n\n2. src/trader_domain/brain_outputs.py (brain lead, HB-01, existing file, not edited): to stop the fork, DecisionV1's plan block should either carry TV v1 predicate records (plan_vocab.PREDICATE_KEYS) in an append-only schema bump, or core should convert at admission with plan_vocab.migrate_b2_triggers (OP11). The lead decides which.\n\n3. tests/architecture/rules/scope.py LATER_PHASE_CLASSES (HL-01, lead): still reserve TriggerEngine, PlanBook, ArmingBook, FastLane and ExitEngine. My code avoids those class names.\n\nNo other registration was needed: the architecture and scaffold scans picked up the new modules without changes.",
+  "mutations": [
+   {
+    "id": "M10-01",
+    "edit": "valid_until inclusive",
+    "path": "src/trader_domain/plan_eval.py",
+    "old": "    if _event_clock(event) >= spec.valid_until_ms:",
+    "new": "    if _event_clock(event) > spec.valid_until_ms:",
+    "tests": [
+     "tests/unit/trigger/test_plan_eval_goldens.py::test_g_t04_clock_skew_with_e_exactly_at_valid_until_expires"
+    ],
+    "verified": "KILLED (1 failed in 0.78s), scratch copy .cache/claude-85437152/mut/ope6/src"
+   },
+   {
+    "id": "M10-02",
+    "edit": "receipt check removed",
+    "path": "src/trader_domain/plan_eval.py",
+    "old": "    return event.exch_ms if event.receipt_ms is None else max(event.exch_ms, event.receipt_ms)",
+    "new": "    return event.exch_ms",
+    "tests": [
+     "tests/unit/trigger/test_plan_eval_goldens.py::test_g_t03_a_late_arrival_expires_the_plan_and_never_fires"
+    ],
+    "verified": "KILLED (1 failed in 0.90s)"
+   },
+   {
+    "id": "M10-03",
+    "edit": "E check removed",
+    "path": "src/trader_domain/plan_eval.py",
+    "old": "    return event.exch_ms if event.receipt_ms is None else max(event.exch_ms, event.receipt_ms)",
+    "new": "    return event.exch_ms if event.receipt_ms is None else event.receipt_ms",
+    "tests": [
+     "tests/unit/trigger/test_plan_eval_goldens.py::test_g_t04_clock_skew_with_e_exactly_at_valid_until_expires"
+    ],
+    "verified": "KILLED (1 failed in 0.98s)"
+   },
+   {
+    "id": "M10-04",
+    "edit": "expired not sticky",
+    "path": "src/trader_domain/plan_eval.py",
+    "old": "        expired = replace(state, status=PlanStatus.EXPIRED)",
+    "new": "        expired = state",
+    "tests": [
+     "tests/unit/trigger/test_plan_eval_goldens.py::test_t_seq_05_a_late_event_after_expiry_never_revives_a_level_trigger",
+     "tests/unit/trigger/test_plan_eval_inputs.py::test_evaluate_leaves_a_fired_expired_or_invalidated_plan_alone"
+    ],
+    "verified": "KILLED (1 failed, 1 passed in 1.02s); it survived the first draft, so the sharper T-SEQ-05 level-trigger test was added"
+   },
+   {
+    "id": "M10-09",
+    "edit": "max_entries ignored",
+    "path": "src/trader_domain/plan_eval.py",
+    "old": "    status = PlanStatus.FIRED if entries >= pass_.plan.spec.max_entries else PlanStatus.WAITING",
+    "new": "    status = PlanStatus.WAITING",
+    "tests": [
+     "tests/unit/trigger/test_plan_eval_goldens.py::test_after_a_fire_nothing_more_happens_to_the_plan",
+     "tests/unit/trigger/test_plan_eval_goldens.py::test_g_t01_the_cross_after_the_close_does_not_fire_a_plan_twice"
+    ],
+    "verified": "KILLED (1 failed, 1 passed in 0.98s)"
+   },
+   {
+    "id": "M10-10",
+    "edit": "cross from an unknown side",
+    "path": "src/trader_domain/plan_eval.py",
+    "old": "            crossed = crossed or (memory.side not in {0, side} and side == wanted)",
+    "new": "            crossed = crossed or (memory.side != side and side == wanted)",
+    "tests": [
+     "tests/unit/trigger/test_plan_eval_goldens.py::test_m10_10_a_first_observation_off_an_unknown_side_is_never_a_cross"
+    ],
+    "verified": "KILLED (1 failed in 0.69s)"
+   },
+   {
+    "id": "M10-11",
+    "edit": "UNKNOWN as PASS",
+    "path": "src/trader_domain/plan_eval.py",
+    "old": "    return Tri.UNKNOWN if Tri.UNKNOWN in values else Tri.TRUE",
+    "new": "    return Tri.TRUE",
+    "tests": [
+     "tests/unit/trigger/test_plan_eval_goldens.py::test_g_t07_spread_on_a_thin_pair_needs_the_strict_top",
+     "tests/unit/trigger/test_plan_eval_goldens.py::test_a_stale_bar_series_is_unknown"
+    ],
+    "verified": "KILLED (2 failed, 2 passed in 0.70s)"
+   },
+   {
+    "id": "M10-12a",
+    "edit": "BTC filter on alt longs skipped",
+    "path": "src/trader_domain/plan_eval.py",
+    "old": "    if spec.symbol == BTC_REFERENCE_SYMBOL:",
+    "new": "    if True:",
+    "tests": [
+     "tests/unit/trigger/test_plan_eval_goldens.py::test_g_t02_a_btc_shock_skips_an_alt_entry_while_a_reduce_passes"
+    ],
+    "verified": "KILLED (1 failed in 0.73s)"
+   },
+   {
+    "id": "M10-12b",
+    "edit": "BTC filter (all entry guards) applied to reduces",
+    "path": "src/trader_domain/plan_eval.py",
+    "old": "    if guard is None and pass_.plan.spec.action is PlanAction.ENTRY:",
+    "new": "    if guard is None:",
+    "tests": [
+     "tests/unit/trigger/test_plan_eval_goldens.py::test_g_t02_a_btc_shock_skips_an_alt_entry_while_a_reduce_passes"
+    ],
+    "verified": "KILLED (1 failed in 0.74s)"
+   },
+   {
+    "id": "M10-13",
+    "edit": "invalidation after entry (a FIRED plan still evaluated)",
+    "path": "src/trader_domain/plan_eval.py",
+    "old": "    if state.status is not PlanStatus.WAITING or event.exch_ms < spec.activated_at_ms:",
+    "new": "    if state.status in {PlanStatus.EXPIRED, PlanStatus.INVALIDATED} or event.exch_ms < spec.activated_at_ms:",
+    "tests": [
+     "tests/unit/trigger/test_plan_eval_inputs.py::test_evaluate_leaves_a_fired_expired_or_invalidated_plan_alone"
+    ],
+    "verified": "KILLED (1 failed in 0.73s)"
+   },
+   {
+    "id": "M10-14",
+    "edit": "OFF cell ignored",
+    "path": "src/trader_domain/plan_eval.py",
+    "old": "        (context.cell.state is not CellState.OFF, SkipCode.G5_CELL_OFF),",
+    "new": "        (True, SkipCode.G5_CELL_OFF),",
+    "tests": [
+     "tests/unit/trigger/test_plan_eval_goldens.py::test_t_seq_09_an_off_cell_gives_no_intent_stamped_with_rv_and_adapt_set"
+    ],
+    "verified": "KILLED (1 failed in 0.79s)"
+   },
+   {
+    "id": "M10-15",
+    "edit": "free text accepted",
+    "path": "src/trader_domain/plan_vocab.py",
+    "old": "            for key in sorted(present - set(expected), key=str)",
+    "new": "            for key in sorted(set(), key=str)",
+    "tests": [
+     "tests/unit/trigger/test_plan_vocab.py::test_t_seq_11_a_free_text_field_is_refused"
+    ],
+    "verified": "KILLED (1 failed in 1.00s)"
+   },
+   {
+    "id": "M10-18",
+    "edit": "sort removed",
+    "path": "src/trader_domain/plan_eval.py",
+    "old": "    waiting = sorted(plans, key=lambda plan: plan.plan_id)",
+    "new": "    waiting = list(plans)",
+    "tests": [
+     "tests/unit/trigger/test_plan_eval_goldens.py::test_fx3_the_order_of_the_plans_given_never_changes_the_decisions"
+    ],
+    "verified": "KILLED (1 failed in 2.03s)"
+   },
+   {
+    "id": "M10-19",
+    "edit": "Decimal to float",
+    "path": "src/trader_domain/plan_eval.py",
+    "old": "        value = Fraction(pred.value)\n        if pred.kind is PredicateKind.PRICE_LEVEL:",
+    "new": "        value = Fraction(float(pred.value))\n        if pred.kind is PredicateKind.PRICE_LEVEL:",
+    "tests": [
+     "tests/unit/trigger/test_plan_eval_inputs.py::test_a_tiny_decimal_level_is_compared_exactly"
+    ],
+    "verified": "KILLED (1 failed in 0.59s)"
+   },
+   {
+    "id": "ARM-EXPIRY",
+    "edit": "arming expiry inclusive",
+    "path": "src/trader_domain/arming.py",
+    "old": "        if now_exch_ms >= until:",
+    "new": "        if now_exch_ms > until:",
+    "tests": [
+     "tests/unit/trigger/test_arming.py::test_expiry_is_exclusive"
+    ],
+    "verified": "KILLED (1 failed in 0.60s)"
+   },
+   {
+    "id": "ARM-DISARM",
+    "edit": "DISARM ignored",
+    "path": "src/trader_domain/arming.py",
+    "old": "        if entry.state is ArmState.DISARMED:",
+    "new": "        if False:",
+    "tests": [
+     "tests/unit/trigger/test_arming.py::test_disarm_wins_over_armed"
+    ],
+    "verified": "KILLED (1 failed in 0.59s)"
+   },
+   {
+    "id": "ARM-FACTOR",
+    "edit": "size_factor > 1 accepted",
+    "path": "src/trader_domain/arming.py",
+    "old": "SIZE_FACTOR_TEXTS: Final = (\"0.25\", \"0.5\", \"0.75\", \"1.0\")",
+    "new": "SIZE_FACTOR_TEXTS: Final = (\"0.25\", \"0.5\", \"0.75\", \"1.0\", \"1.5\")",
+    "tests": [
+     "tests/unit/trigger/test_arming.py::test_plan_6_10s_refusal_corpus"
+    ],
+    "verified": "KILLED (1 failed, 15 passed in 0.72s)"
+   },
+   {
+    "id": "ARM-EXCLUSION",
+    "edit": "exclusion ignored",
+    "path": "src/trader_domain/arming.py",
+    "old": "        if recent and any(row.symbol == symbol for row in sheet.excluded):",
+    "new": "        if False and any(row.symbol == symbol for row in sheet.excluded):",
+    "tests": [
+     "tests/unit/trigger/test_arming.py::test_an_exclusion_beats_global"
+    ],
+    "verified": "KILLED (1 failed in 0.64s)"
+   },
+   {
+    "id": "EDGE-LEVEL",
+    "edit": "edge turned into level",
+    "path": "src/trader_domain/plan_eval.py",
+    "old": "    edge = state.previous is Tri.FALSE and value is Tri.TRUE",
+    "new": "    edge = value is Tri.TRUE",
+    "tests": [
+     "tests/unit/trigger/test_plan_eval_goldens.py::test_a_plan_activated_while_true_waits_for_false_first"
+    ],
+    "verified": "KILLED (1 failed in 0.63s)"
+   },
+   {
+    "id": "FORMING-BAR",
+    "edit": "a forming bar read",
+    "path": "src/trader_domain/plan_eval.py",
+    "old": "        if not event.closed:\n            return\n",
+    "new": "",
+    "tests": [
+     "tests/unit/trigger/test_plan_eval_goldens.py::test_a_forming_bar_is_never_read",
+     "tests/unit/trigger/test_plan_eval_inputs.py::test_a_forming_bar_is_never_stored_and_old_bars_are_dropped"
+    ],
+    "verified": "KILLED (2 failed in 0.74s); it survived the first draft (the forming bar was in the future), so the golden was sharpened. The unmutated baseline of all 38 listed tests passes."
+   }
+  ],
+  "tests_added": [
+   "tests/unit/trigger/test_plan_vocab.py (120 tests: the 34-kind table against the oracle with a pinned sha256 fa7d3bca..., one valid predicate per kind, a 34-case refusal corpus, NOT and placement rules, grammar counts, K39 life bounds, records and T-SEQ-11, the plan id recomputed independently, grounding, the B2 migration with real brain_outputs.Trigger)",
+   "tests/unit/trigger/test_arming.py (38 tests: the plan's arming goldens checked on product and oracle, the readings, 400 seeded sheet sets compared product against oracle, the plan 6.10 refusal corpus, typed refusals, the max_valid_s range)",
+   "tests/unit/trigger/test_plan_eval_goldens.py (G-T01 captured; G-T02..G-T08; G-T09 with 23 fires and a pinned hash; FX-3 x8 shapes; determinism under PYTHONHASHSEED 0 and 4242; T-SEQ-05 x2, 06, 07, 09; MISSED_GAP; SIGMA; arming G9 cases; ARM window; fail-closed G7/G8/G10, stale bars, units; the SystemClock is patched to raise)",
+   "tests/unit/trigger/test_plan_eval_inputs.py (each reader one kind at a time, the certified ln checked against the oracle's atanh series and a case undecidable at 640 digits, clock kinds checked against datetime, tape retention, event validation, digest, purity)",
+   "tests/unit/trigger/test_trigger_properties.py (PROPERTY FILE 1: TP-1, TP-4, TP-5, TP-6, TP-7, TP-8, TP-9, and product equals oracle on generated streams)",
+   "tests/unit/trigger/oracles/fraction_eval.py (the independent Fraction oracle)",
+   "tests/unit/trigger/support/{streams,bridge,events,plans,goldens}.py",
+   "tests/unit/trigger/data/{goldens.json,gt01_btc_w1.json.gz,README.md}"
+  ]
+ },
+ "reviews": [
+  {
+   "verdict": "CHANGES REQUIRED. The three L0 modules match most of the OP6 text. The 34-kind table, the grammar counts, max_entries, K39, coverage(), the exact ln/sqrt comparisons, G4 on max(E, rx), sticky expiry, T-SEQ-07, the 19 mutations and the oracle bridge all check out. I recomputed the clock kinds, VOLUME_RATIO, TAKER_IMBALANCE, SPREAD, PREMIUM, the G8 inequalities and the interval maths independently. The property file took 3.30 s at the dev profile on this laptop.\n\nFour semantic defects below (1, 2, 4, 6) are shared with the Fraction oracle, so the goldens and the product-equals-oracle property cannot catch them. Two of them, the cross semantics in 1 and 2, show up only depending on which other events happen to arrive.\n\nEvery finding was reproduced on the scratch copy. The scripts are in C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f/.cache/claude-85437152/mut/rv-OPE-6/exp/ (exp_first.py, exp_gap.py, exp_reduce.py, exp_ref.py, exp_records.py, exp_arm.py). Run them with PYTHONPATH set to the scratch src and the scratch root, under C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe. The shared tree was not edited.",
+   "findings": [
+    {
+     "severity": "major",
+     "file": "src/trader_domain/plan_eval.py",
+     "problem": "Whether a plan fires on the first cross after activation depends on unrelated events. PlanState.previous starts as None (line 886). _judge (line 1348) needs previous is FALSE, so the first evaluation after activation can never fire. If that first evaluated event is itself the trade that crosses the level from the side at activation, the cross is lost. If any other event (a ClockTick or a GLOBAL guard) happened to be evaluated in between, the same cross FIREs. Plan 6.6 says CROSS_* are relative to the side at activation, and that firing is on the FALSE-to-TRUE transition after activation. An ALL holding a cross with a known side is FALSE at activation, so that first cross is an edge.",
+     "evidence": "exp_first.py, both evaluators. Trade at T0-100 at 1990, plan CROSS_UP 2000 activated at T0, trade at T0+500 at 2010: oracle [] and product []. The same stream with one tick at T0+10 before the cross: oracle ['FIRE'] and product ['FIRE']. The oracle's R-1 reading has the same flaw, so goldens and TP-4..9 cannot see it.",
+     "fix": "Seed `previous` with the value at activation instead of None. At minimum: when TRIGGER.all holds a PRICE_CROSS slot whose side at activation is known, the conjunction was FALSE at activation, so set previous=FALSE on the first evaluation. Do the same when an ARM window opens. Fix the oracle reading R-1 the same way (independently). Add a named golden: the first event after activation is the crossing trade, and it fires."
+    },
+    {
+     "severity": "major",
+     "file": "src/trader_domain/plan_eval.py",
+     "problem": "A gap can be silently absorbed, so the first observation after it counts as a cross. first_memory (lines 1074-1085) stores gap_count=stream.gaps from the moment the slot is first evaluated, and takes the side from the last observation at or before activation. A gap ingested before that first evaluation (before activation, or the gap event itself being the first evaluation) is never seen. The side from before the gap is then used, and the first post-gap observation on the other side is a cross. Plan 6.6: 'The first event after a (re)subscribe or a gap never counts as a cross from an unknown side (MISSED_GAP)'. The outcome also depends on whether the plan was evaluated once before the gap.",
+     "evidence": "exp_gap.py. (A) trade 1990 at T0-200, gap LAST at T0-100, activation T0, tick T0+10, trade 2010 at T0+500: oracle ['FIRE'], product ['FIRE']. (B) gap at T0+50 as the first evaluated event: ['FIRE'] in both. (C) control, the same stream with a tick before the gap: ['MISSED_GAP:PRICE_CROSS#a0'] in both. The oracle shares the bug, and the M10-10 kill test only covers the control shape.",
+     "fix": "Record where each gap falls in the stream's log (or the E of the last gap) in _Stream. In first_memory, set after_gap=True and side_before_gap=<side at activation> when a gap lies after the observation used for the side at activation. Mirror this in the oracle independently, and add named goldens for shapes A and B."
+    },
+    {
+     "severity": "major",
+     "file": "src/trader_domain/plan_eval.py",
+     "problem": "REDUCE and CLOSE plans still wait for G1 (data verdict), G2 (EXEC_OK) and G5 (cell OFF). _general_skip (lines 1202-1223) applies them to every plan, and _judge (lines 1352-1354) exempts reduces only from G3 and G6-G10. Plan L3: 'REDUCE, CLOSE, tightening and CANCEL_ENTRY never wait for a brain, data, a trip or an arming.' G2's EXEC_OK is one bool that also covers 'reduce-only' and 'in the delivery cutoff', which are exactly the states where a reduce must go through. A SKIP also consumes the edge, so the reduce is lost until a new FALSE-to-TRUE edge. The module docstring cites L3 but implements only part of it.",
+     "evidence": "exp_reduce.py. REDUCE plan, CROSS_DOWN 2000, with EXEC_OK=FALSE (a reduce-only symbol): oracle ['SKIP:G2_EXEC'], product ['SKIP:G2_EXEC']. With DATA_OK=FALSE: ['SKIP:G1_DATA'] in both. The oracle's R-7 reading has the same gap.",
+     "fix": "For action REDUCE or CLOSE, skip G1, G2 and G5 too (keep the clock and G4 validity checks). Alternatively split EXEC_OK into entry-blocking and all-blocking states (frozen or quarantined only) and apply only the latter to reduces. Add a named test: a reduce passes with the symbol reduce-only, with the data verdict closed and with the cell OFF. Update the oracle's R-7 reading for the lead."
+    },
+    {
+     "severity": "major",
+     "file": "src/trader_domain/plan_vocab.py",
+     "problem": "State refs are not checked against a closed list for each kind. Plan 6.6 says 'ref: a state enum or NONE', and K13 pins the regime groups (TREND_UP, TREND_DOWN, RANGE, EXPANSION, STRESS, EVENT, THIN, UNKNOWN). _text_faults (lines 816-821) accepts any UPPER_SNAKE token up to 40 characters, except S1's SHOCK_UP or SHOCK_DOWN. So 'NOT REGIME_IS STRESSED' (one of the three NOT forms the plan allows) is always TRUE, and the guard it meant to express never blocks. An INVALIDATION 'REGIME_IS STRES' never invalidates. Both fail open, and the vocabulary is the one handed to the brains (HB-01), so a hallucinated or misspelled ref passes validation.",
+     "evidence": "exp_ref.py. validate_predicate gives () for NOT REGIME_IS ref 'STRESSED', for INVALIDATION REGIME_IS ref 'STRES' and for TREND_STATE ref 'I_THINK_IT_GOES_UP'. With the published regime STRESS, a plan with CROSS_UP 2000 AND NOT REGIME_IS 'STRESSED' FIREs (product ['FIRE']).",
+     "fix": "Give KindRule a closed ref set for every kind that requires a ref: S3 from K13's groups, S1 from BtcState, and S4, S6, S8 and C6 from their pinned enums (refuse with REF_MALFORMED until a kind's enum exists). Add T-SEQ-11-style refusal cases for an unknown ref under NOT and in INVALIDATION."
+    },
+    {
+     "severity": "major",
+     "file": "src/trader_domain/arming.py",
+     "problem": "arming_sheet_of raises ValueError instead of returning an ArmingRefusal when arm_id, discussion_ref, an entry's lineage_id or an excluded symbol is the empty string. The checks are guarded with `if arm_id and ...` (line 565), `if discussion and ...` (line 568), `if lineage and ...` (line 472) and `if symbol and ...` (line 509). The empty value then reaches the ArmingSheet, ArmingEntry or ExcludedSymbol constructor, whose __post_init__ raises. This breaks the module's 'refuses, as values' contract and the report's claim that a 3000-record fuzz never raised. OP10's core re-validation of brain ArmingV1 records (defence in depth) would get an exception from a brain answer.",
+     "evidence": "exp_records.py prints 'RAISED ValueError' for each of: arm_id empty, discussion_ref empty, lineage_id empty and excluded symbol empty.",
+     "fix": "Drop the truthiness guards, so an empty string is checked and refused like any other malformed value (ARM_ID, DISCUSSION_REF, LINEAGE_ID, SYMBOL). Add these four records to the 6.10 refusal corpus in test_arming.py."
+    },
+    {
+     "severity": "minor",
+     "file": "src/trader_domain/plan_eval.py",
+     "problem": "ARM cross memories do not advance while the plan is SUSPENDed. evaluate (lines 1383-1391) reads the TRIGGER and INVALIDATION blocks on every evaluation, but the ARM block only inside _judge (_armed, lines 1308-1317), which a SUSPEND skips. A cross seen during the suspension is reported TRUE at the first later evaluation that is an observation of that stream. The ARM window then opens from that late time instead of from the cross ('When TRUE, it opens a TRIGGER window of arm_window_s').",
+     "evidence": "exp_arm.py. ARM CROSS_UP 2000 with arm_window_s 60; INVALIDATION RETURN LAST 300 s (UNKNOWN until the reference exists); the ARM cross at T0+100 s happens during the SUSPEND; the TRIGGER CROSS_UP 2050 crosses at T0+310 s. Both evaluators give ['SUSPEND', 'SUSPEND', 'FIRE'], a fire about 210 s after the ARM condition, well outside its 60 s window.",
+     "fix": "Read the ARM block on every evaluation together with TRIGGER and INVALIDATION (keep its value and use it only in _judge), or advance the ARM slots' consumed pointer on SUSPEND. Add a named test."
+    },
+    {
+     "severity": "minor",
+     "file": "src/trader_domain/plan_vocab.py",
+     "problem": "A trigger whose DATA price predicate is S5 DONCHIAN_BREAK and whose only other condition is SAMPLE or ESTIMATE (V3 or V6) is wrongly refused. _only_labelled (lines 940-943) and MARKET_GROUPS (line 667) leave out the STATE group, so S5 is not counted as a market condition, although plan 6.6 names S5 as a DATA price predicate. The result is not monotone: S5 alone is valid, S5 + V3 is refused with ONLY_SAMPLE_OR_ESTIMATE. The oracle has the same reading.",
+     "evidence": "exp_reduce.py prints 'S5 + V3 faults: (ONLY_SAMPLE_OR_ESTIMATE, where=trigger)' and 'S5 alone faults: ()'.",
+     "fix": "Count every DATA_PRICE_KINDS member as a strict market condition in _only_labelled (and in the oracle independently)."
+    },
+    {
+     "severity": "minor",
+     "file": "src/trader_domain/plan_vocab.py",
+     "problem": "The G4 fire margin is a field of the plan record (PLAN_KEYS; PlanSpec.fire_margin_ms, line 873) and is validated only as 0 <= margin < life (line 1000). Plan 6.6 G4 uses the configured key plans.fire_margin_ms (default 500, class H under L2). The author of a plan record, possibly a brain, can therefore set 0 and remove the margin. The value is also hashed into the plan id.",
+     "evidence": "_time_faults accepts fire_margin_ms=0. The test helper spec() and oplan() use margin 0 and pass admission. _general_skip uses spec.fire_margin_ms, never a configured value.",
+     "fix": "Move the margin into TriggerParams (bound to plans.fire_margin_ms at OP11) and drop it from the plan record and its hash. Or keep the field but refuse anything below the configured floor."
+    },
+    {
+     "severity": "minor",
+     "file": "src/trader_domain/plan_vocab.py",
+     "problem": "Parsing a record whose enum field is the empty string (for example kind '' or origin '') returns a PlanRefusal with no faults. _Reader.member (lines 1087-1095) records no fault when the text is ''. The record is still refused, but the refusal has no reason, so the brain or journal sees an empty fault list.",
+     "evidence": "exp_records.py prints \"predicate kind '' -> PlanRefusal ()\".",
+     "fix": "Record OUTSIDE_ENUM (UNKNOWN_KIND for kind) for an empty string too; a WRONG_TYPE already recorded for a non-string can stay as it is."
+    },
+    {
+     "severity": "minor",
+     "file": "src/trader_domain/plan_vocab.py",
+     "problem": "The B2 VOLUME_RATIO migration changes the baseline. brain_outputs.VolumeFrame says the bar's volume is 'compared with its recent mean'. _b2_volume (lines 1444-1458) maps it to V1, which uses the oracle reading: the median of 60 closed bars. Volume is heavy-tailed, so median < mean, and the migrated trigger is looser than the brain was told. This is a semantic fork inside HB-01's 'migrate, never fork'.",
+     "evidence": "src/trader_domain/brain_outputs.py line 382 (VolumeFrame docstring) and plan_eval.BASELINE_BARS and _MEDIAN_PAIR.",
+     "fix": "Have the lead settle the V1 baseline. Then either update the B2 wording or schema (append-only), or make the migration refuse or label the difference; record it in the open issues."
+    }
+   ]
+  },
+  {
+   "verdict": "CHANGES REQUESTED. The OPE-6 L0 suite is strong but has gaps: 2 real product defects and 15 surviving mutants with observable behaviour. I did not edit the shared tree; all experiments ran in .cache/claude-85437152/mut/rv-OPE-6/. Baseline in that scratch copy, with HYPOTHESIS_PROFILE=ci: tests/unit/trigger gives 272 passed (the 2 hash-seed subprocess tests and the oracle byte-for-byte rebuild were deselected). The FX-3 hand-written classes and the decision times in goldens.json match the P0-5 draft fixture .cache/p10-design/fixtures/fx3/expected_decisions.json for all 8 shapes. I ran 65 new mutants, different from the engineer's list: 45 KILLED and 20 SURVIVED. 5 of the survivors are equivalent or immaterial (ln widening, arm_id tie order, the redundant window<frame clause, the observed-check, an observation at exactly activated_at). The 15 real survivors are reported below. Results are in rv-OPE-6/rv_results.jsonl and b/rv_results.jsonl; the driver is rv_mutate.py. The two product defects are shared with the Fraction oracle, so product==oracle comparisons cannot detect them. Each needs a product fix, the same fix in the oracle (or a documented divergence), and a new golden. The plan text is unchanged; the lead must confirm the readings involved (R-1, R-2, R-5).",
+   "findings": [
+    {
+     "severity": "major",
+     "file": "src/trader_domain/plan_eval.py",
+     "problem": "G6 and the NOT forms of S1 and S3 fail open when the feature layer publishes an explicit UNKNOWN token. plan_eval says G6 reads OP7's BtcState tokens from the GLOBAL S1 state (lines 109-111). OP7's own btc_state.BtcState has a fail-closed member UNKNOWN that 'vetoes both' sides (src/trader_domain/btc_state.py:24-29, 83-91, 156-167). regime_v1.RegimeGroup also has UNKNOWN (warm-up or locked). _btc_skip (lines 1226-1239) returns G6_BTC_UNKNOWN only when no token exists; the token 'UNKNOWN' is not against either side, so the entry passes. _Pass.state (lines 1140-1146) compares tokens by equality, so 'NOT S1 ref SHOCK_DOWN' and 'NOT S3 ref STRESS' are TRUE while the producer says UNKNOWN. These are exactly the kinds that may be negated. B2's NO_SHOCK migrates to those NOT forms. Plan 6.6: 'UNKNOWN means ... incomplete warm-up' and 'In ARM or TRIGGER, UNKNOWN never fires'. Separately, OP7 can hold both latches at once (a whipsaw) and shows only the most recent; G6 reads that single token and so misses the other latch, which btc_vetoes_entry does honour. The oracle has the same logic (fraction_eval._guards: anything other than SHOCK_DOWN/SHOCK_UP passes). test_g6_shock_up_vetoes_a_short_and_an_unknown_btc_state_skips covers only an ABSENT state.",
+     "evidence": "rv-OPE-6/exp_g6_unknown.py on the worktree src: 'G6 LONG alt entry, BTC token UNKNOWN -> [(FIRE, )]' while SHOCK_DOWN gives SKIP G6_BTC_SHOCK. 'B2 NO_SHOCK form, BTC token UNKNOWN -> [(FIRE, )]'. Through _Pass directly: 'NOT REGIME_IS STRESS with regime token UNKNOWN -> TRUE'.",
+     "fix": "Give each state kind a closed token vocabulary. Map the token UNKNOWN, and any token outside the kind's vocabulary, to Tri.UNKNOWN in _Pass.state. In _btc_skip, pass only on the known no-veto tokens (CALM, NORMAL); everything else gives G6_BTC_UNKNOWN. Better still, read OP7's per-side veto (both latches) rather than the displayed state. Apply the same reading in the oracle. Add named tests on both evaluators: an UNKNOWN token gives SKIP G6 and UNKNOWN for NOT S1/S3, and a whipsaw case."
+    },
+    {
+     "severity": "major",
+     "file": "src/trader_domain/plan_eval.py",
+     "problem": "An ARM PRICE_CROSS that happened while the plan was SUSPENDED is counted minutes later, so adding an INVALIDATION can create a FIRE. evaluate() evaluates the TRIGGER blocks on every pass. The ARM block is evaluated only in _judge (via _armed, line 1313), after the early returns for INVALIDATE and SUSPEND (lines 1385-1390). An ARM cross slot therefore does not consume observations during a suspension. When the invalidation becomes known, _Pass.cross (lines 1054-1072) processes the whole backlog, sets crossed=True from an old observation, and returns TRUE because the current event happens to be a trade of that source. This contradicts R-2 ('TRUE exactly at the observation that takes the price from one side ... to the other') and breaks monotonicity: INVALIDATION is an ANY that may only kill. The oracle behaves the same way (it also evaluates arm after the inv checks and counts every 'new' observation), so no product==oracle test can catch it.",
+     "evidence": "rv-OPE-6/exp_stale_arm_cross.py. ARM = CROSS_UP 100.5 with arm_window_s 60; TRIGGER = CROSS_UP 102; INVALIDATION = RETURN LE -500 bps over 300 s, which is UNKNOWN until 300 s of history exist. The price crosses 100.5 at +2 s. Product: '[(309, 303000, FIRE)]' after 300 SUSPENDs. Oracle: '[(310, 303000, FIRE)]'. The control, the same stream and plan without the invalidation, gives '[]'. The ARM window opened at +301 s from a cross that happened at +2 s.",
+     "fix": "Keep the ARM slot memories current on every pass: evaluate the ARM block before the INVALIDATE/SUSPEND early returns, as is done for the TRIGGER, and discard its value when the plan is suspended. Alternatively, let cross() report TRUE only when the crossing observation is the current event's own observation. Change the oracle the same way. Add a golden for this stream and a property 'adding an invalidation never creates a fire' (the TP-6 pattern)."
+    },
+    {
+     "severity": "major",
+     "file": "tests/unit/trigger/test_plan_eval_goldens.py",
+     "problem": "Three safety rules of the evaluator can be deleted and all 272 tests still pass: (a) R-5, a SUSPEND makes the edge memory UNKNOWN (plan_eval.py:1389); (b) R-6, outside the ARM window the edge memory is cleared (line 1344); (c) the GLOBAL half of G1 DATA_OK (lines 1210-1211; plan G1: 'the Phase 3 SymbolVerdict, and the global verdict open'). Every stream publishes GLOBAL DATA_OK TRUE, and the DATA_OK FALSE case in test_g10_and_g7_fail_closed_on_a_missing_or_false_verdict sets only the symbol's guard. T-SEQ-07 checks only that nothing fires while the invalidation stays UNKNOWN, never what happens once it becomes known again. The ARM test never has the trigger already TRUE when a window reopens.",
+     "evidence": "Mutants E-suspend-keeps-edge (previous=Tri.UNKNOWN removed), E-arm-keeps-edge (previous=None removed) and E-G1-global-dropped all SURVIVED: '272 passed'. The first two are observable (rv-OPE-6/exp_suspend_edge.py). Clean src gives 'R-5 after SUSPEND: []' and 'R-6 after the ARM window closed: []'. Mutated src gives a FIRE in both: the plan chases a condition that became TRUE while it was suspended or unarmed.",
+     "fix": "Add named, deterministic tests run on both evaluators: (1) a FALSE evaluation, then SUSPEND while a level trigger turns TRUE, then the invalidation becomes known again: no FIRE; (2) a FALSE evaluation inside the ARM window, the window closes, the trigger turns TRUE, the ARM reopens: no FIRE; (3) GLOBAL DATA_OK FALSE with the symbol DATA_OK TRUE gives SKIP G1_DATA for an entry and for a reduce."
+    },
+    {
+     "severity": "minor",
+     "file": "tests/unit/trigger/test_trigger_properties.py",
+     "problem": "Time-boundary guards are pinned only by properties or not at all, and the 500-example ci run lets these mutants through: G4 at exactly max(E, rx) == valid_until - fire_margin; G4 judged on E only (the receipt dropped); the G9 arming lapse at the receipt (exclusive); a guard published with an E later than the evaluated event; the ARM window end (exclusive); the activation boundary (E == activated_at_ms). TP-1 compares random lags 0..300 ms against margins 0..50 ms and rarely lands on these points. The module docstring says the deterministic kills live in the goldens, but for these there are none.",
+     "evidence": "SURVIVED, each '272 passed': E-G4-le ('<' to '<=' at line 1218), E-G4-E-only (max(now, receipt) to now), E-G9-receipt-gt (line 1274 '>=' to '>'), E-guard-no-age (line 792 drops found.exch_ms <= exch_ms), E-arm-window-le (line 1317 '<' to '<='), E-activation-le (line 1374 '<' to '<=').",
+     "fix": "Add one-event goldens at each boundary: rx = valid_until - margin with E below it gives SKIP G4_MARGIN; rx inside (valid_until - margin, valid_until) with E earlier gives SKIP G4_MARGIN; rx == the arming's valid_until gives SKIP G9_ARMING_EXPIRED; a FLAT guard with E after the trade's E gives SKIP G3; a trade at exactly arm_until is not judged; a crossing trade at exactly activated_at is evaluated."
+    },
+    {
+     "severity": "minor",
+     "file": "src/trader_domain/plan_eval.py",
+     "problem": "A cross on the first event evaluated after activation never fires, and whether it fires depends on whether an unrelated ClockTick was evaluated in between. _judge requires state.previous is Tri.FALSE (line 1348), and a fresh plan has previous None. The conjunction of a cross plan is FALSE at activation, because the side is known from the observation at or before activated_at, so plan 6.6 ('FALSE-to-TRUE transition ... after activation') would fire. R-1 reads it the other way. The decision then depends on the evaluation cadence, not on the market data, so a replay with a different tick cadence gives different fires.",
+     "evidence": "rv-OPE-6/exp_first_event_cross.py: side BELOW at activation, the first post-activation trade crosses 100.5 and the price stays above. Result: 'cross on the first evaluated event: []', but 'same, with one clock tick evaluated first: [(FIRE, )]'.",
+     "fix": "Seed the edge memory at activation: evaluate the plan once at activated_at_ms on the tape as of that time, or treat a known-FALSE-at-activation conjunction as previous=FALSE. Mirror this in the oracle and pin it with a golden. Otherwise the lead should explicitly accept R-1 together with this cadence dependence."
+    },
+    {
+     "severity": "minor",
+     "file": "src/trader_domain/plan_eval.py",
+     "problem": "A single state max age of 2 h (TriggerParams.state_max_age_ms = 7_200_000, line 265) applies to every STATE kind and to G6's BTC state, whatever the timeframe. If the BTC-state publisher stops, G6 trusts the last NORMAL token for almost 2 hours. A 1m-frame state is likewise 'fresh' for 120 bars. This is inconsistent with the bar reader in the same module, which declares a series stale after one bar plus 10 s (line 1092).",
+     "evidence": "_Pass.block on a ClockTick 1h58m after the last GLOBAL BTC_SHOCK token 'NORMAL': 'NOT S1 SHOCK_DOWN read 1h58m after the last BTC token -> TRUE'. _btc_skip reads the same token through tape.state(..., state_max_age_ms), so G6 passes too.",
+     "fix": "Bound a state's age by its timeframe (frame + grace, as for bars), with a short dedicated age for the GLOBAL S1 token used by G6, for example a few seconds above OP7's publishing cadence. Keep 2 h only for genuinely slow states, and pin the boundary with a test."
+    },
+    {
+     "severity": "minor",
+     "file": "src/trader_domain/plan_vocab.py",
+     "problem": "The B2 migration silently changes what a brain's VOLUME_RATIO means. B2 defines it as the bar's volume against its recent MEAN (brain_outputs.py:143, 382: 'asks for 1 to 50 times the mean'). _b2_volume (lines 1444-1458) maps it to V1, whose baseline is the MEDIAN of 60 bars (plan_eval.BASELINE_BARS and _MEDIAN_PAIR, oracle reading V1). Bar volume is right-skewed, so the median is usually below the mean, and the migrated plan fires on smaller spikes than the brain asked for. That is a semantic fork, which HB-01 forbids. test_b2_price_cross_and_volume_ratio_become_p1_and_v1 checks only the record's shape.",
+     "evidence": "brain_outputs.py:382 'VOLUME_RATIO: the bar whose volume is compared with its recent mean.' versus plan_eval.py:112-114 'VOLUME_RATIO's baseline is the median quote volume of the 60 closed bars'. No test compares the two meanings.",
+     "fix": "The lead should decide one baseline for V1. Either change B2's text and prompt to say median, or refuse or flag the migration (for example a B2_SEMANTICS fault) until the two agree. Record the decision in readme-answers, and add a migration test that evaluates a skewed series where mean and median give opposite answers."
+    },
+    {
+     "severity": "minor",
+     "file": "tests/unit/trigger/test_plan_eval_inputs.py",
+     "problem": "Some reader values and orders are not pinned. C4 TIME_TO_HOUR_CLOSE is checked only with LE at its exact value, so any smaller value, even a constant 0, passes. The SPREAD denominator (mid against bid) sits far from both boundaries. A MISSED_GAP after a gap from an UNKNOWN side (R-2 says it must not be emitted) is untested. The G7-then-G8 order of R-7 is not pinned. BAR_KEEP is asserted against itself, so a value too small for VOLUME_RATIO at 14,400 s on 1m (240 + 60 bars) passes. No test shows a valid negative SIGMA threshold (RETURN LE -3 SIGMA) being accepted.",
+     "evidence": "SURVIVED, each '272 passed': E-hour-close-minus1 (C4 value - 1 s), E-spread-denominator ((ask-bid)/bid), E-missed-gap-unknown (side_before_gap != side), E-G7-after-G8 (G8 checked before G7), E-bar-keep-small (BAR_KEEP 200), V-sigma-no-abs (abs() removed from the SIGMA bound, which wrongly refuses LE -3).",
+     "fix": "Add GE and LE checks at C4's exact value with a 1 ms neighbour. Add a spread whose bps value falls between ask-bid over mid and ask-bid over bid. Add a gap that comes before any known side, followed by an observation, and expect no MISSED_GAP. Add an entry failing both G7 and G8 and expect G7_LIQUIDITY. Add a 14,400 s 1m VOLUME_RATIO that is TRUE with 300 bars. Assert that validate_predicate accepts RETURN LE -3 SIGMA."
+    }
+   ]
+  }
+ ],
+ "fix": {
+  "status": "DONE",
+  "files_changed": [
+   "src/trader_domain/plan_eval.py",
+   "src/trader_domain/plan_vocab.py",
+   "src/trader_domain/arming.py",
+   "tests/unit/trigger/oracles/fraction_eval.py",
+   "tests/unit/trigger/support/bridge.py",
+   "tests/unit/trigger/support/events.py",
+   "tests/unit/trigger/support/plans.py",
+   "tests/unit/trigger/test_plan_eval_goldens.py",
+   "tests/unit/trigger/test_plan_eval_inputs.py",
+   "tests/unit/trigger/test_plan_vocab.py",
+   "tests/unit/trigger/test_arming.py",
+   "tests/unit/trigger/test_trigger_properties.py",
+   "tests/unit/trigger/data/goldens.json",
+   "tests/unit/trigger/data/README.md"
+  ],
+  "windows_result": "tests/unit/trigger: 386 passed in 48.39s (was 272 before this round). This is the final tree: worktree src, .venv Python, PYTHONPATH=worktree\\src, basetemp .cache/claude-85437152/pt/ope6r2. Property file 1 now holds 9 properties: wall time 4.0-4.3 s and test calls about 3.3-3.6 s at the dev profile. The same 8 properties measured before this round on the same machine took 3.6-3.8 s wall.",
+  "linux_result": "One run: `C:/Python314/python.exe -I scripts/linux_gate.py pytest --leg B --label OPE6-r2 -- tests/unit/trigger tests/architecture -q -p no:cacheprovider` (started 2026-10-23T13:10:01Z, Python 3.14.8, x86_64). Result: 1072 passed, 4 failed, so the gate says RED (5 findings). All 386 trigger tests passed. All 4 failures are in other tracks' files: test_process_boundaries IMP-3 (pywintypes/win32cred/win32crypt, the known ledger item); test_tripwires test_step_1b_scope_law_holds_in_src and test_src_never_names_the_private_side... (src/trader_domain/stream_seam.py literal '/ws/v5/business'); test_venue_static test_every_mapping_keyed_by_segments_is_total_or_binance_scoped (src/trader_domain/coin_map.py _REFERENCE_RULES, VEN-3). Log: .cache/claude-85437152/ope6r2/linux-r2.log",
+  "lint_types": "ruff check: all checks passed. ruff format --check: 18 files already formatted. Scope for both: src/trader_domain/{plan_eval,plan_vocab,arming}.py and tests/unit/trigger. mypy --strict with PYTHONPATH=worktree\\src on the same files: Success, no issues found in 17 source files.",
+  "deviations_from_plan": "1) Finding 4: a ref outside its kind's closed list gets a new fault code, REF_NOT_FOR_KIND, instead of REF_MALFORMED. REF_MALFORMED stays for syntax only. S1 with ref CALM now gives REF_NOT_FOR_KIND. FaultCode lost FIRE_MARGIN and gained REF_NOT_FOR_KIND and B2_SEMANTICS.\n2) Findings 10/17: until the lead decides V1's baseline, the B2 VOLUME_RATIO migration is refused with B2_SEMANTICS (fail closed). The old translation code was removed (L16, no dead code). Restoring it means mapping to V1 GE ratio_min with tf = timeframe and window = one bar.\n3) Finding 1: the seed goes beyond the reviewer's minimum. An ANY group made only of crosses, all FALSE at the previous evaluation, also seeds FALSE (Kleene). The seed also covers the ARM window opening, using each cross slot's value at the previous evaluation, which is now stored in CrossMemory.value.\n4) Finding 11: whipsaw. The tape's S1 token is OP7's BtcState, or SHOCK_BOTH while both latches hold. New helper plan_eval.btc_shock_token(state, down_latched, up_latched) is for the OP11 wiring. A test checks that G6 equals btc_state.btc_vetoes_entry on all 14 consistent (state, latches, side) cases. That test imports OP7's btc_state.py.\n5) Finding 16: the S1/S2 BTC state age is 70 s (one 1m bar plus the 10 s grace), not \"a few seconds\". Plan 6.6 says STATE kinds change at bar close, while OP7 evaluates at every mid. Test streams that fire more than 70 s after their guards now republish the BTC state with the new Stream.btc helper.\n6) Finding 8: PLAN_ID_VERSION stays 1, because no v1 id was ever persisted. Every pln_ id changed because fire_margin_ms left the record. goldens.json was rebuilt from the oracle only: every FX-3, G-T09 (43 decisions, 23 fires) and G-T01 decision is identical; only the ids changed.\n7) Finding 13 asked for \"GLOBAL DATA_OK FALSE gives SKIP G1_DATA for an entry and for a reduce\". Finding 3 contradicts the reduce half, so the test expects entry SKIP:G1_DATA and reduce FIRE.\n8) Killing tests were also added for 3 survivors of the round-1 reviewer that were not listed as findings: E-first-mem-side-before, E-ln-no-widening and E-cross-unobserved.",
+  "open_issues": "Lead decisions needed:\n(a) V1 baseline: B2 brain_outputs.VolumeFrame says \"recent mean\"; TV v1 / oracle / OP7's VR_60 use the median of 60 bars. The B2 migration is refused (B2_SEMANTICS) until this is decided. brain_outputs.py is tracked and readme-answers is not mine, so the decision must be recorded there by the lead.\n(b) S4 TREND_STATE, S6 RANGE_STATE, S8 VOL_REGIME and C6 SESSION_STATE (plus S5's optional ref) have no pinned token enum, so every plan using them is refused (UNPINNED_REF_KINDS) until a producing task pins them.\n(c) Please confirm the new readings: R-1 seed; R-2 gap compared by E against the observation that gives the side at activation; R-5 the ARM value is dropped while suspended; R-7 REDUCE/CLOSE checked only for CLOCK_UNKNOWN and G4. Also the tape contract for OP11: the S1/S2 token is republished at least every 70 s, and SHOCK_BOTH is sent when both latches hold.\n(d) A remaining cadence dependence, not fixed (outside the findings; both evaluators agree today): if an evaluation (tick, GLOBAL state, BTC republish) happens while a cross's price stream is older than its max age (LAST 5 s), the cross is UNKNOWN and breaks the edge, so the next real cross does not fire. With OP11 ticks this means a cross on an illiquid symbol after more than 5 s of silence never fires. Proposal: treat the first observation after a stale stretch like a gap (cadence-free), or read a stale-but-known side as FALSE. Evidence: test_an_arming_that_lapses_before_the_receipt_gives_skip needed a fresh trade before the BTC republish.\n(e) S11 LIQ_CLUSTER_DIST (ESTIMATE, STATE group) does not count as a market condition, so an ARM holding only S11 is accepted.\n\nMeasurement and coverage:\n- Property file 1 is over L8's 3 s on Windows dev, as noted under the Windows result. It is not timed on Linux.\n- Mutations ran on a scratch copy of src in two runs, on Windows only (no linux_gate per-mutation run). Run 1 (.cache/claude-85437152/mut/ope6-r2) used the tree before the ANY-group seed and the last 5 tests were added: 65 mutants, 62 killed, 3 survived (R1-seed-any-block, R2-gap-strict, R6-arm-used-in-suspend). Run 2 (.cache/claude-85437152/mut/ope6-r2b) used the final tree: the 3 survivors, 2 new mutants (R1-any-group-ignored, R1-any-group-mixed) and 4 re-checks; all 9 killed; baseline 386 passed. That makes 67 distinct mutants, all killed. The other 58 were not re-run on the final tree, which only adds tests and changes _edge_memory. Driver: .cache/claude-85437152/ope6r2/mutate_ope6_r2.py. Results: results.jsonl in each folder.\n\nReviewer experiments:\n- The round-1 scripts in mut/rv-OPE-6 that build PlanSpec(fire_margin_ms=0) no longer run, because the field was removed. Copies without it are in .cache/claude-85437152/ope6r2/exp, and every experiment now gives the fixed behaviour: first cross FIRE with or without a tick; gap shapes A and B MISSED_GAP; reduce with EXEC_OK or DATA_OK FALSE FIRE; G6 with token UNKNOWN SKIP; stale ARM and R-5/R-6 no FIRE.\n\nNot mine to do:\n- The 4 Linux architecture failures belong to other tracks.\n- HANDOFF.md not updated (tracked file).",
+  "findings_resolution": "All 18 findings checked by re-running the reviewer's experiments: 17 fixed with tests; 10/17 (B2 VOLUME_RATIO mean vs median) is held fail-closed pending the lead. None rebutted.\nF1 (major, first cross lost) and F15 (minor, same issue): FIXED. At the start of a judged stretch (first evaluation, or the ARM window opening) the edge memory is FALSE when an ALL cross, or an ANY group made only of crosses, was FALSE at the previous evaluation. At activation that means a known side, fresh within the source's max age, with no gap at or after it. The oracle's R-1 was changed the same way, written separately. Tests: test_r1_a_cross_on_the_first_evaluated_event_after_activation_fires (with and without a tick), _stale_side_at_activation_is_no_known_false, _a_cross_on_the_event_that_opens_the_arm_window_fires, _an_any_group_of_crosses_that_were_false_seeds_the_edge, _only_crosses_of_the_trigger_seed_the_edge. Remaining cadence dependence is open issue (d).\nF2 (major, gap absorbed): FIXED. _Stream keeps last_gap_ms. first_memory forgets the side when a gap with E at or after the side observation's E was ingested. Oracle mirrored. Tests: shapes A and B give MISSED_GAP, a later cross still fires, a gap before a fresh observation heals, a gap at the same E, and a gap from an unknown side gives no MISSED_GAP.\nF3 (major, reduces wait for G1/G2/G5): FIXED. REDUCE and CLOSE are checked only for CLOCK_UNKNOWN and G4. Oracle R-7 changed. Test test_a_reduce_or_close_waits_only_for_the_receipt_clock_and_g4[REDUCE, CLOSE]: symbol and global DATA_OK FALSE, EXEC_OK FALSE, cell OFF, BTC SHOCK_DOWN, no FLAT/LIQ/TF verdict and no cost give FIRE; an unknown receipt gives SKIP:CLOCK_UNKNOWN; near valid_until gives SKIP:G4_MARGIN.\nF4 (major, open refs): FIXED. KindRule.refs is a closed list: S1 {SHOCK_UP, SHOCK_DOWN}, S3 the K13 groups without UNKNOWN. S4, S6, S8, C6 and S5's ref are refused (UNPINNED_REF_KINDS). The kind-table digest was re-pinned. New BAD-corpus cases: NOT REGIME_IS STRESSED, INVALIDATION REGIME_IS STRES, REGIME_IS UNKNOWN, an invented TREND_STATE token, a DONCHIAN ref.\nF5 (major, arming raised): FIXED with _Fields.checked (no truthiness guard) and text() returning None for a wrong type, so there is no double fault. Corpus cases added, plus test_no_value_in_any_field_makes_the_reader_raise: every field set to \"\", 7, None, True or \"x\" is refused with at least one fault, except 3 values that are valid.\nF6 (minor) and F12 (major), ARM counted after a suspension: FIXED. The ARM block is read at every evaluation, before the INVALIDATE/SUSPEND returns, and its value is dropped while suspended. Oracle the same. Golden test_r6_an_arm_cross_during_a_suspension_never_opens_the_window_later; test_r5_the_arm_is_not_used_while_the_plan_is_suspended; property test_tp6_adding_an_invalidation_never_creates_a_fire.\nF7 (minor, S5 + V3 refused): FIXED. Every DATA price predicate counts as a market condition, in the product and the oracle. The old test asserting the refusal was reversed.\nF8 (minor, fire margin in the record): FIXED. Removed from PlanSpec, PLAN_KEYS, the record and the hash. It is now TriggerParams.fire_margin_ms (default 500, plans.fire_margin_ms). A record carrying it is refused with UNKNOWN_FIELD. TriggerParams refuses a negative or non-int margin.\nF9 (minor, empty enum gives no fault): FIXED. _Reader.member gives WRONG_TYPE for a non-string, else UNKNOWN_KIND or OUTSIDE_ENUM, \"\" included. Parametrized tests, plus a sweep: every plan or predicate field set to 8 odd values never raises, and every refusal has a fault (all but 2 valid cases refused).\nF10 (minor) and F17 (minor), VOLUME_RATIO mean vs median: real. Needs the lead (open issue (a)). Meanwhile the migration refuses with B2_SEMANTICS. Tests: the refusal for 3 frames, and a skewed series (31×1000 and 29×9000) where V1 is TRUE at 3x the median while 3000 is 0.62x the mean.\nF11 (major, UNKNOWN token fails open, whipsaw): FIXED. BTC_LATCHES is a closed list giving (down, up) latches per token, with SHOCK_BOTH for a whipsaw. G6 passes only a known token with no latch against the side; UNKNOWN, any other token, or a stale state gives G6_BTC_UNKNOWN. S1 reads each latch. Any state token outside its kind's list reads UNKNOWN. Oracle the same. Tests on both evaluators for 7 tokens × LONG/SHORT, NOT S1 / NOT S3 with UNKNOWN and foreign tokens, and the G6 versus OP7 btc_vetoes_entry cross-check.\nF13 (major, R-5/R-6/G1-global untested): FIXED with test_r5_a_suspension_forgets_the_edge, test_r6_outside_the_arm_window_the_edge_is_forgotten and test_g1_needs_the_global_data_verdict_for_an_entry_and_never_for_a_reduce. The mutants E-suspend-keeps-edge, E-arm-keeps-edge and E-G1-global-dropped are now killed.\nF14 (minor, time boundaries): FIXED with one-event goldens: G4 at receipt = valid_until - margin, a late receipt with an early E, E at the margin; the G9 lapse at the receipt exactly; a FLAT guard with a later E; the ARM window end at 6499 vs 6500 ms; a trade at exactly the activation. All 6 named mutants are now killed.\nF16 (minor, 2 h state age): FIXED. S1/S2 and G6 use btc_state_max_age_ms = 70 s. A state with a timeframe is read for one bar plus the grace. Other states keep 2 h. Tests cover the 70,000 vs 70,001 ms boundary, H1 and M1 frame boundaries, and the 2 h boundary.\nF18 (minor, unpinned readers): FIXED. C4 is checked with GE and LE at the exact value and a 1 ms neighbour. A spread test separates mid from bid and ask. Also a gap from an unknown side, G7 before G8, VOLUME_RATIO over 14,400 s on 300 bars, and RETURN LE -3/-0.5/-20 SIGMA accepted. All 6 mutants killed.",
+  "mutations": [
+   {
+    "id": "M10-01",
+    "edit": "valid_until <=",
+    "path": "src/trader_domain/plan_eval.py",
+    "old": "if _event_clock(event) >= spec.valid_until_ms:",
+    "new": "if _event_clock(event) > spec.valid_until_ms:",
+    "tests": [
+     "tests/unit/trigger/test_plan_eval_goldens.py::test_g_t09_a_calm_window_of_20k_events_and_50_plans_gives_exactly_the_oracles_fires"
+    ],
+    "verified": "KILLED"
+   },
+   {
+    "id": "M10-02",
+    "edit": "receipt check removed",
+    "path": "src/trader_domain/plan_eval.py",
+    "old": "return event.exch_ms if event.receipt_ms is None else max(event.exch_ms, event.receipt_ms)",
+    "new": "return event.exch_ms",
+    "tests": [
+     "tests/unit/trigger/test_plan_eval_goldens.py::test_g_t09_a_calm_window_of_20k_events_and_50_plans_gives_exactly_the_oracles_fires"
+    ],
+    "verified": "KILLED"
+   },
+   {
+    "id": "M10-03",
+    "edit": "E check removed",
+    "path": "src/trader_domain/plan_eval.py",
+    "old": "return event.exch_ms if event.receipt_ms is None else max(event.exch_ms, event.receipt_ms)",
+    "new": "return event.exch_ms if event.receipt_ms is None else event.receipt_ms",
+    "tests": [
+     "tests/unit/trigger/test_plan_eval_goldens.py::test_g_t04_clock_skew_with_e_exactly_at_valid_until_expires"
+    ],
+    "verified": "KILLED"
+   },
+   {
+    "id": "M10-04",
+    "edit": "expired not sticky",
+    "path": "src/trader_domain/plan_eval.py",
+    "old": "expired = replace(state, status=PlanStatus.EXPIRED)",
+    "new": "expired = state",
+    "tests": [
+     "tests/unit/trigger/test_plan_eval_goldens.py::test_g_t09_a_calm_window_of_20k_events_and_50_plans_gives_exactly_the_oracles_fires"
+    ],
+    "verified": "KILLED"
+   },
+   {
+    "id": "M10-09",
+    "edit": "max_entries ignored",
+    "path": "src/trader_domain/plan_eval.py",
+    "old": "status = PlanStatus.FIRED if entries >= pass_.plan.spec.max_entries else PlanStatus.WAITING",
+    "new": "status = PlanStatus.WAITING",
+    "tests": [
+     "tests/unit/trigger/test_plan_eval_goldens.py::test_g_t09_a_calm_window_of_20k_events_and_50_plans_gives_exactly_the_oracles_fires"
+    ],
+    "verified": "KILLED"
+   },
+   {
+    "id": "M10-10",
+    "edit": "cross from an unknown side",
+    "path": "src/trader_domain/plan_eval.py",
+    "old": "crossed = crossed or (memory.side not in {0, side} and side == wanted)",
+    "new": "crossed = crossed or (memory.side != side and side == wanted)",
+    "tests": [
+     "tests/unit/trigger/test_plan_eval_goldens.py::test_m10_10_a_first_observation_off_an_unknown_side_is_never_a_cross"
+    ],
+    "verified": "KILLED"
+   },
+   {
+    "id": "M10-11",
+    "edit": "UNKNOWN as PASS",
+    "path": "src/trader_domain/plan_eval.py",
+    "old": "return Tri.UNKNOWN if Tri.UNKNOWN in values else Tri.TRUE",
+    "new": "return Tri.TRUE",
+    "tests": [
+     "tests/unit/trigger/test_plan_eval_goldens.py::test_g_t06_a_time_window_with_start_inclusive_and_end_exclusive[inside]"
+    ],
+    "verified": "KILLED"
+   },
+   {
+    "id": "M10-12a",
+    "edit": "BTC filter on alt longs skipped",
+    "path": "src/trader_domain/plan_eval.py",
+    "old": "if spec.symbol == BTC_REFERENCE_SYMBOL:",
+    "new": "if True:",
+    "tests": [
+     "tests/unit/trigger/test_plan_eval_goldens.py::test_fx3_pump_shapes_give_the_oracles_decisions_and_the_hand_written_class[BTC_SHOCK]"
+    ],
+    "verified": "KILLED"
+   },
+   {
+    "id": "M10-12b",
+    "edit": "BTC filter applied to reduces",
+    "path": "src/trader_domain/plan_eval.py",
+    "old": "if guard is None and pass_.plan.spec.action is PlanAction.ENTRY:",
+    "new": "if guard is None:",
+    "tests": [
+     "tests/unit/trigger/test_plan_eval_goldens.py::test_fx3_pump_shapes_give_the_oracles_decisions_and_the_hand_written_class[THIN_BOOK_PUMP]"
+    ],
+    "verified": "KILLED"
+   },
+   {
+    "id": "M10-13",
+    "edit": "invalidation after entry",
+    "path": "src/trader_domain/plan_eval.py",
+    "old": "if state.status is not PlanStatus.WAITING or event.exch_ms < spec.activated_at_ms:",
+    "new": "if state.status in {PlanStatus.EXPIRED, PlanStatus.INVALIDATED} or event.exch_ms < spec.activated_at_ms:",
+    "tests": [
+     "tests/unit/trigger/test_plan_eval_inputs.py::test_evaluate_leaves_a_fired_expired_or_invalidated_plan_alone"
+    ],
+    "verified": "KILLED"
+   },
+   {
+    "id": "M10-14",
+    "edit": "OFF ignored",
+    "path": "src/trader_domain/plan_eval.py",
+    "old": "(context.cell.state is not CellState.OFF, SkipCode.G5_CELL_OFF),",
+    "new": "(True, SkipCode.G5_CELL_OFF),",
+    "tests": [
+     "tests/unit/trigger/test_plan_eval_goldens.py::test_t_seq_09_an_off_cell_gives_no_intent_stamped_with_rv_and_adapt_set"
+    ],
+    "verified": "KILLED"
+   },
+   {
+    "id": "M10-15",
+    "edit": "free text accepted",
+    "path": "src/trader_domain/plan_vocab.py",
+    "old": "for key in sorted(present - set(expected), key=str)",
+    "new": "for key in sorted(set(), key=str)",
+    "tests": [
+     "tests/unit/trigger/test_plan_vocab.py::test_t_seq_11_a_free_text_field_is_refused"
+    ],
+    "verified": "KILLED"
+   },
+   {
+    "id": "M10-18",
+    "edit": "sort removed",
+    "path": "src/trader_domain/plan_eval.py",
+    "old": "waiting = sorted(plans, key=lambda plan: plan.plan_id)",
+    "new": "waiting = list(plans)",
+    "tests": [
+     "tests/unit/trigger/test_plan_eval_goldens.py::test_fx3_pump_shapes_give_the_oracles_decisions_and_the_hand_written_class[STEP]"
+    ],
+    "verified": "KILLED"
+   },
+   {
+    "id": "M10-19",
+    "edit": "Decimal to float",
+    "path": "src/trader_domain/plan_eval.py",
+    "old": "value = Fraction(pred.value) (PRICE_LEVEL branch)",
+    "new": "value = Fraction(float(pred.value))",
+    "tests": [
+     "tests/unit/trigger/test_plan_eval_inputs.py::test_a_tiny_decimal_level_is_compared_exactly"
+    ],
+    "verified": "KILLED"
+   },
+   {
+    "id": "ARM-EXPIRY",
+    "edit": "arming expiry inclusive",
+    "path": "src/trader_domain/arming.py",
+    "old": "if now_exch_ms >= until:",
+    "new": "if now_exch_ms > until:",
+    "tests": [
+     "tests/unit/trigger/test_arming.py::test_expiry_is_exclusive"
+    ],
+    "verified": "KILLED"
+   },
+   {
+    "id": "ARM-DISARM",
+    "edit": "DISARM ignored",
+    "path": "src/trader_domain/arming.py",
+    "old": "if entry.state is ArmState.DISARMED:",
+    "new": "if False:",
+    "tests": [
+     "tests/unit/trigger/test_arming.py::test_disarm_wins_over_armed"
+    ],
+    "verified": "KILLED"
+   },
+   {
+    "id": "ARM-FACTOR",
+    "edit": "size_factor > 1 accepted",
+    "path": "src/trader_domain/arming.py",
+    "old": "SIZE_FACTOR_TEXTS: Final = (\"0.25\", \"0.5\", \"0.75\", \"1.0\")",
+    "new": "SIZE_FACTOR_TEXTS: Final = (\"0.25\", \"0.5\", \"0.75\", \"1.0\", \"1.5\")",
+    "tests": [
+     "tests/unit/trigger/test_arming.py::test_plan_6_10s_refusal_corpus[size_factor 1.5]"
+    ],
+    "verified": "KILLED"
+   },
+   {
+    "id": "ARM-EXCLUSION",
+    "edit": "exclusion ignored",
+    "path": "src/trader_domain/arming.py",
+    "old": "if recent and any(row.symbol == symbol for row in sheet.excluded):",
+    "new": "if False and any(row.symbol == symbol for row in sheet.excluded):",
+    "tests": [
+     "tests/unit/trigger/test_arming.py::test_an_exclusion_beats_global"
+    ],
+    "verified": "KILLED"
+   },
+   {
+    "id": "EDGE-LEVEL",
+    "edit": "edge turned into level",
+    "path": "src/trader_domain/plan_eval.py",
+    "old": "edge = _edge_memory(pass_, state) is Tri.FALSE and value is Tri.TRUE",
+    "new": "edge = value is Tri.TRUE",
+    "tests": [
+     "tests/unit/trigger/test_plan_eval_goldens.py::test_fx3_pump_shapes_give_the_oracles_decisions_and_the_hand_written_class[THIN_BOOK_PUMP]"
+    ],
+    "verified": "KILLED (both runs)"
+   },
+   {
+    "id": "FORMING-BAR",
+    "edit": "a forming bar read",
+    "path": "src/trader_domain/plan_eval.py",
+    "old": "if not event.closed:\\n            return",
+    "new": "(deleted)",
+    "tests": [
+     "tests/unit/trigger/test_plan_eval_goldens.py::test_a_forming_bar_is_never_read"
+    ],
+    "verified": "KILLED"
+   },
+   {
+    "id": "E-missed-gap-unknown",
+    "edit": "finding 18",
+    "path": "src/trader_domain/plan_eval.py",
+    "old": "if memory.side_before_gap not in {0, side}:",
+    "new": "if memory.side_before_gap != side:",
+    "tests": [
+     "tests/unit/trigger/test_plan_eval_goldens.py::test_r2_a_gap_from_an_unknown_side_is_never_a_missed_gap"
+    ],
+    "verified": "KILLED"
+   },
+   {
+    "id": "E-first-mem-side-before",
+    "edit": "reviewer survivor (unlisted)",
+    "path": "src/trader_domain/plan_eval.py",
+    "old": "found = stream.at_or_before(activated)",
+    "new": "found = stream.at_or_before(activated - 1)",
+    "tests": [
+     "tests/unit/trigger/test_plan_eval_goldens.py::test_r2_an_observation_at_exactly_the_activation_gives_the_side_at_activation"
+    ],
+    "verified": "KILLED"
+   },
+   {
+    "id": "E-spread-denominator",
+    "edit": "finding 18",
+    "path": "src/trader_domain/plan_eval.py",
+    "old": "spread_bps = (top.ask - top.bid) / mid * BPS_PER_UNIT",
+    "new": "spread_bps = (top.ask - top.bid) / top.bid * BPS_PER_UNIT",
+    "tests": [
+     "tests/unit/trigger/test_plan_eval_inputs.py::test_the_spread_is_over_the_mid"
+    ],
+    "verified": "KILLED"
+   },
+   {
+    "id": "E-hour-close-minus1",
+    "edit": "finding 18",
+    "path": "src/trader_domain/plan_eval.py",
+    "old": "return Fraction(MS_PER_HOUR - exch_ms % MS_PER_HOUR, MS_PER_S)",
+    "new": "return Fraction(MS_PER_HOUR - exch_ms % MS_PER_HOUR - 1000, MS_PER_S)",
+    "tests": [
+     "tests/unit/trigger/test_plan_eval_inputs.py::test_the_clock_kinds_agree_with_datetime[0]"
+    ],
+    "verified": "KILLED"
+   },
+   {
+    "id": "E-ln-no-widening",
+    "edit": "reviewer survivor (unlisted)",
+    "path": "src/trader_domain/plan_eval.py",
+    "old": "error = _ulp(top, digits) + _ulp(bottom, digits)",
+    "new": "error = Fraction(0)",
+    "tests": [
+     "tests/unit/trigger/test_plan_eval_inputs.py::test_the_ln_and_root_intervals_contain_the_exact_values[1.01]"
+    ],
+    "verified": "KILLED"
+   },
+   {
+    "id": "E-G1-global-dropped",
+    "edit": "finding 13",
+    "path": "src/trader_domain/plan_eval.py",
+    "old": "tape.guard_holds(spec.symbol, DATA_OK) and tape.guard_holds(GLOBAL_SCOPE, DATA_OK)",
+    "new": "tape.guard_holds(spec.symbol, GuardName.DATA_OK, now),",
+    "tests": [
+     "tests/unit/trigger/test_plan_eval_goldens.py::test_g1_needs_the_global_data_verdict_for_an_entry_and_never_for_a_reduce"
+    ],
+    "verified": "KILLED"
+   },
+   {
+    "id": "E-G4-le",
+    "edit": "finding 14",
+    "path": "src/trader_domain/plan_eval.py",
+    "old": "and max(now, receipt) < spec.valid_until_ms - context.params.fire_margin_ms,",
+    "new": "and max(now, receipt) <= spec.valid_until_ms - context.params.fire_margin_ms,",
+    "tests": [
+     "tests/unit/trigger/test_plan_eval_goldens.py::test_g4_judges_max_e_receipt_against_the_default_500_ms_margin[receipt at the margin]"
+    ],
+    "verified": "KILLED"
+   },
+   {
+    "id": "E-G4-E-only",
+    "edit": "finding 14",
+    "path": "src/trader_domain/plan_eval.py",
+    "old": "and max(now, receipt) < spec.valid_until_ms - context.params.fire_margin_ms,",
+    "new": "and now < spec.valid_until_ms - context.params.fire_margin_ms,",
+    "tests": [
+     "tests/unit/trigger/test_plan_eval_goldens.py::test_g4_judges_max_e_receipt_against_the_default_500_ms_margin[receipt at the margin]"
+    ],
+    "verified": "KILLED"
+   },
+   {
+    "id": "E-G9-receipt-gt",
+    "edit": "finding 14",
+    "path": "src/trader_domain/plan_eval.py",
+    "old": "if max(event.exch_ms, receipt) >= found.valid_until_ms:",
+    "new": "if max(event.exch_ms, receipt) > found.valid_until_ms:",
+    "tests": [
+     "tests/unit/trigger/test_plan_eval_goldens.py::test_an_arming_that_lapses_before_the_receipt_gives_skip"
+    ],
+    "verified": "KILLED"
+   },
+   {
+    "id": "E-G7-after-G8",
+    "edit": "finding 18",
+    "path": "src/trader_domain/plan_eval.py",
+    "old": "G7 LIQ_OK check before _cost_skip",
+    "new": "_cost_skip before the G7 LIQ_OK check",
+    "tests": [
+     "tests/unit/trigger/test_plan_eval_goldens.py::test_g7_is_checked_before_g8"
+    ],
+    "verified": "KILLED"
+   },
+   {
+    "id": "E-guard-no-age",
+    "edit": "finding 14",
+    "path": "src/trader_domain/plan_eval.py",
+    "old": "return found is not None and found.exch_ms <= exch_ms and found.holds",
+    "new": "return found is not None and found.holds",
+    "tests": [
+     "tests/unit/trigger/test_plan_eval_goldens.py::test_a_guard_published_with_a_later_e_is_not_known_at_the_event"
+    ],
+    "verified": "KILLED"
+   },
+   {
+    "id": "E-arm-window-le",
+    "edit": "finding 14",
+    "path": "src/trader_domain/plan_eval.py",
+    "old": "return until is not None and pass_.now < until, until",
+    "new": "return until is not None and pass_.now <= until, until",
+    "tests": [
+     "tests/unit/trigger/test_plan_eval_goldens.py::test_the_arm_window_end_is_exclusive[6500-expected1]"
+    ],
+    "verified": "KILLED"
+   },
+   {
+    "id": "E-arm-keeps-edge",
+    "edit": "finding 13",
+    "path": "src/trader_domain/plan_eval.py",
+    "old": "cleared = replace(state, previous=None, arm_until_ms=until, crosses=pass_.memories())",
+    "new": "cleared = replace(state, arm_until_ms=until, crosses=pass_.memories())",
+    "tests": [
+     "tests/unit/trigger/test_plan_eval_goldens.py::test_r6_outside_the_arm_window_the_edge_is_forgotten"
+    ],
+    "verified": "KILLED"
+   },
+   {
+    "id": "E-suspend-keeps-edge",
+    "edit": "finding 13",
+    "path": "src/trader_domain/plan_eval.py",
+    "old": "held = replace(state, previous=Tri.UNKNOWN, crosses=pass_.memories())",
+    "new": "held = replace(state, crosses=pass_.memories())",
+    "tests": [
+     "tests/unit/trigger/test_plan_eval_goldens.py::test_r5_a_suspension_forgets_the_edge"
+    ],
+    "verified": "KILLED"
+   },
+   {
+    "id": "E-activation-le",
+    "edit": "finding 14",
+    "path": "src/trader_domain/plan_eval.py",
+    "old": "... or event.exch_ms < spec.activated_at_ms: (evaluate)",
+    "new": "... or event.exch_ms <= spec.activated_at_ms:",
+    "tests": [
+     "tests/unit/trigger/test_plan_eval_goldens.py::test_an_event_at_exactly_the_activation_is_evaluated"
+    ],
+    "verified": "KILLED"
+   },
+   {
+    "id": "E-cross-unobserved",
+    "edit": "reviewer survivor (unlisted)",
+    "path": "src/trader_domain/plan_eval.py",
+    "old": "return Tri.TRUE if crossed and observed else Tri.FALSE",
+    "new": "return Tri.TRUE if crossed else Tri.FALSE",
+    "tests": [
+     "tests/unit/trigger/test_plan_eval_goldens.py::test_r2_a_trade_from_before_activation_that_arrives_later_never_fires"
+    ],
+    "verified": "KILLED"
+   },
+   {
+    "id": "E-bar-keep-small",
+    "edit": "finding 18",
+    "path": "src/trader_domain/plan_eval.py",
+    "old": "BAR_KEEP: Final = 320",
+    "new": "BAR_KEEP: Final = 200",
+    "tests": [
+     "tests/unit/trigger/test_plan_eval_inputs.py::test_volume_ratio_over_the_longest_window_keeps_enough_bars"
+    ],
+    "verified": "KILLED"
+   },
+   {
+    "id": "V-sigma-no-abs",
+    "edit": "finding 18",
+    "path": "src/trader_domain/plan_vocab.py",
+    "old": "not SIGMA_LOW <= abs(Fraction(value)) <= SIGMA_HIGH",
+    "new": "not SIGMA_LOW <= Fraction(value) <= SIGMA_HIGH",
+    "tests": [
+     "tests/unit/trigger/test_plan_vocab.py::test_a_negative_sigma_threshold_is_bounded_by_its_magnitude"
+    ],
+    "verified": "KILLED"
+   },
+   {
+    "id": "E-G4-no-margin",
+    "edit": "reviewer mutant, ported",
+    "path": "src/trader_domain/plan_eval.py",
+    "old": "and max(now, receipt) < spec.valid_until_ms - context.params.fire_margin_ms,",
+    "new": "and max(now, receipt) < spec.valid_until_ms,",
+    "tests": [
+     "tests/unit/trigger/test_plan_eval_goldens.py::test_valid_until_is_exclusive_and_the_fire_margin_turns_the_edge_into_a_skip"
+    ],
+    "verified": "KILLED"
+   },
+   {
+    "id": "E-G6-side-swap",
+    "edit": "reviewer mutant, ported",
+    "path": "src/trader_domain/plan_eval.py",
+    "old": "against = down if spec.side is PositionDirection.LONG else up",
+    "new": "against = down or up",
+    "tests": [
+     "tests/unit/trigger/test_plan_eval_goldens.py::test_g6_shock_up_vetoes_a_short_and_an_unknown_btc_state_skips"
+    ],
+    "verified": "KILLED"
+   },
+   {
+    "id": "E-G2-dropped",
+    "edit": "reviewer mutant, ported",
+    "path": "src/trader_domain/plan_eval.py",
+    "old": "(tape.guard_holds(spec.symbol, GuardName.EXEC_OK, now), SkipCode.G2_EXEC),",
+    "new": "(True, SkipCode.G2_EXEC),",
+    "tests": [
+     "tests/unit/trigger/test_plan_eval_goldens.py::test_g10_and_g7_fail_closed_on_a_missing_or_false_verdict"
+    ],
+    "verified": "KILLED"
+   },
+   {
+    "id": "R1-seed-removed",
+    "edit": "finding 1/15",
+    "path": "src/trader_domain/plan_eval.py",
+    "old": "if state.previous is not None:\\n        return state.previous",
+    "new": "if True:\\n        return state.previous",
+    "tests": [
+     "tests/unit/trigger/test_plan_eval_goldens.py::test_r1_a_cross_on_the_first_evaluated_event_after_activation_fires"
+    ],
+    "verified": "KILLED (both runs)"
+   },
+   {
+    "id": "R1-seed-ignores-staleness",
+    "edit": "finding 1/15",
+    "path": "src/trader_domain/plan_eval.py",
+    "old": "known = side != 0 and fresh and not gapped",
+    "new": "known = side != 0 and not gapped",
+    "tests": [
+     "tests/unit/trigger/test_plan_eval_goldens.py::test_r1_a_stale_side_at_activation_is_no_known_false"
+    ],
+    "verified": "KILLED (both runs)"
+   },
+   {
+    "id": "R1-seed-any-block",
+    "edit": "finding 1/15",
+    "path": "src/trader_domain/plan_eval.py",
+    "old": "every = _cross_priors(pass_, Block.ALL, spec.trigger_all)",
+    "new": "every = list(pass_.priors.values())",
+    "tests": [
+     "tests/unit/trigger/test_plan_eval_goldens.py::test_r1_only_crosses_of_the_trigger_seed_the_edge"
+    ],
+    "verified": "SURVIVED in run 1 (pre-fix text), KILLED in run 2"
+   },
+   {
+    "id": "R1-any-group-ignored",
+    "edit": "finding 1/15",
+    "path": "src/trader_domain/plan_eval.py",
+    "old": "if Tri.FALSE in every or (only_crosses and all(value is Tri.FALSE for value in group)):",
+    "new": "if Tri.FALSE in every:",
+    "tests": [
+     "tests/unit/trigger/test_plan_eval_goldens.py::test_r1_an_any_group_of_crosses_that_were_false_seeds_the_edge"
+    ],
+    "verified": "KILLED"
+   },
+   {
+    "id": "R1-any-group-mixed",
+    "edit": "finding 1/15",
+    "path": "src/trader_domain/plan_eval.py",
+    "old": "only_crosses = len(group) == len(spec.trigger_any) > 0",
+    "new": "only_crosses = len(group) > 0",
+    "tests": [
+     "tests/unit/trigger/test_plan_eval_goldens.py::test_r1_only_crosses_of_the_trigger_seed_the_edge"
+    ],
+    "verified": "KILLED"
+   },
+   {
+    "id": "R2-gap-before-first-ignored",
+    "edit": "finding 2",
+    "path": "src/trader_domain/plan_eval.py",
+    "old": "found is not None and stream.last_gap_ms is not None and stream.last_gap_ms >= found[0]",
+    "new": "False",
+    "tests": [
+     "tests/unit/trigger/test_plan_eval_goldens.py::test_r2_a_gap_before_the_first_evaluation_forgets_the_side_at_activation"
+    ],
+    "verified": "KILLED"
+   },
+   {
+    "id": "R2-gap-strict",
+    "edit": "finding 2",
+    "path": "src/trader_domain/plan_eval.py",
+    "old": "stream.last_gap_ms >= found[0]",
+    "new": "stream.last_gap_ms > found[0]",
+    "tests": [
+     "tests/unit/trigger/test_plan_eval_goldens.py::test_r2_a_gap_at_the_same_e_as_the_side_observation_forgets_it"
+    ],
+    "verified": "SURVIVED in run 1, KILLED in run 2"
+   },
+   {
+    "id": "R6-arm-in-judge",
+    "edit": "finding 6/12",
+    "path": "src/trader_domain/plan_eval.py",
+    "old": "arm = _all_of(...) computed before the INVALIDATE/SUSPEND returns",
+    "new": "arm computed only after them (round-1 behaviour)",
+    "tests": [
+     "tests/unit/trigger/test_plan_eval_goldens.py::test_r6_an_arm_cross_during_a_suspension_never_opens_the_window_later"
+    ],
+    "verified": "KILLED (both runs)"
+   },
+   {
+    "id": "R6-arm-used-in-suspend",
+    "edit": "finding 6/12",
+    "path": "src/trader_domain/plan_eval.py",
+    "old": "held = replace(state, previous=Tri.UNKNOWN, crosses=pass_.memories())",
+    "new": "held = replace(state, previous=Tri.UNKNOWN, arm_until_ms=_armed(pass_, state, arm)[1], crosses=pass_.memories())",
+    "tests": [
+     "tests/unit/trigger/test_plan_eval_goldens.py::test_r5_the_arm_is_not_used_while_the_plan_is_suspended"
+    ],
+    "verified": "SURVIVED in run 1, KILLED in run 2"
+   },
+   {
+    "id": "R7-reduce-waits-for-entry-guards",
+    "edit": "finding 3",
+    "path": "src/trader_domain/plan_eval.py",
+    "old": "if not entry:\\n        return next(",
+    "new": "if False:\\n        return next(",
+    "tests": [
+     "tests/unit/trigger/test_plan_eval_goldens.py::test_a_reduce_or_close_waits_only_for_the_receipt_clock_and_g4[REDUCE]"
+    ],
+    "verified": "KILLED"
+   },
+   {
+    "id": "R7-reduce-waits-for-cell",
+    "edit": "finding 3",
+    "path": "src/trader_domain/plan_eval.py",
+    "old": "return next((code for holds, code in clock_checks if not holds), None)",
+    "new": "same with the G5 cell check appended",
+    "tests": [
+     "tests/unit/trigger/test_plan_eval_goldens.py::test_a_reduce_or_close_waits_only_for_the_receipt_clock_and_g4[REDUCE]"
+    ],
+    "verified": "KILLED"
+   },
+   {
+    "id": "R7-reduce-skips-g4",
+    "edit": "finding 3",
+    "path": "src/trader_domain/plan_eval.py",
+    "old": "return next((code for holds, code in clock_checks if not holds), None)",
+    "new": "return None",
+    "tests": [
+     "tests/unit/trigger/test_plan_eval_goldens.py::test_a_reduce_or_close_waits_only_for_the_receipt_clock_and_g4[REDUCE]"
+    ],
+    "verified": "KILLED"
+   },
+   {
+    "id": "REF-open",
+    "edit": "finding 4",
+    "path": "src/trader_domain/plan_vocab.py",
+    "old": "elif rule.ref is not FieldUse.UNUSED and pred.ref not in rule.refs:",
+    "new": "elif False:",
+    "tests": [
+     "tests/unit/trigger/test_plan_vocab.py::test_a_kind_without_a_pinned_ref_enum_is_refused_with_any_ref[RANGE_STATE]"
+    ],
+    "verified": "KILLED"
+   },
+   {
+    "id": "TOKEN-ref-open",
+    "edit": "finding 11",
+    "path": "src/trader_domain/plan_eval.py",
+    "old": "return token == pred.ref if token in pred.rule.refs else None",
+    "new": "return token == pred.ref",
+    "tests": [
+     "tests/unit/trigger/test_plan_eval_goldens.py::test_not_s3_is_unknown_for_a_token_outside_the_k13_groups[UNKNOWN-expected2]"
+    ],
+    "verified": "KILLED"
+   },
+   {
+    "id": "TOKEN-bool-open",
+    "edit": "finding 11",
+    "path": "src/trader_domain/plan_eval.py",
+    "old": "return _BOOLEAN_TOKENS.get(token)",
+    "new": "return token == HOLDS",
+    "tests": [
+     "tests/unit/trigger/test_plan_eval_inputs.py::test_a_token_outside_its_kinds_vocabulary_is_unknown[boolean, producer UNKNOWN]"
+    ],
+    "verified": "KILLED"
+   },
+   {
+    "id": "G6-unknown-passes",
+    "edit": "finding 11",
+    "path": "src/trader_domain/plan_eval.py",
+    "old": "latches = None if token is None else BTC_LATCHES.get(token)",
+    "new": "latches = None if token is None else BTC_LATCHES.get(token, (False, False))",
+    "tests": [
+     "tests/unit/trigger/test_plan_eval_goldens.py::test_g6_reads_both_latches_and_fails_closed_on_any_other_token[UNKNOWN-long_kinds5-short_kinds5]"
+    ],
+    "verified": "KILLED"
+   },
+   {
+    "id": "G6-whipsaw-token-dropped",
+    "edit": "finding 11",
+    "path": "src/trader_domain/plan_eval.py",
+    "old": "return SHOCK_BOTH if down_latched and up_latched else state",
+    "new": "return state",
+    "tests": [
+     "tests/unit/trigger/test_plan_eval_inputs.py::test_g6_vetoes_exactly_what_op7s_btc_vetoes_entry_vetoes[LONG-SHOCK_UP-True-True]"
+    ],
+    "verified": "KILLED"
+   },
+   {
+    "id": "S1-both-one-latch",
+    "edit": "finding 11",
+    "path": "src/trader_domain/plan_eval.py",
+    "old": "SHOCK_BOTH: (True, True),",
+    "new": "SHOCK_BOTH: (False, True),",
+    "tests": [
+     "tests/unit/trigger/test_plan_eval_goldens.py::test_g6_reads_both_latches_and_fails_closed_on_any_other_token[SHOCK_BOTH-long_kinds4-short_kinds4]"
+    ],
+    "verified": "KILLED"
+   },
+   {
+    "id": "BTC-AGE-2H",
+    "edit": "finding 16",
+    "path": "src/trader_domain/plan_eval.py",
+    "old": "btc_state_max_age_ms: int = 70_000",
+    "new": "btc_state_max_age_ms: int = 7_200_000",
+    "tests": [
+     "tests/unit/trigger/test_plan_eval_goldens.py::test_g6_trusts_the_btc_state_for_one_minute_bar_plus_the_grace[70001-expected1]"
+    ],
+    "verified": "KILLED"
+   },
+   {
+    "id": "FRAME-AGE-dropped",
+    "edit": "finding 16",
+    "path": "src/trader_domain/plan_eval.py",
+    "old": "if frame is not BarFrame.NONE:\\n            return frame.milliseconds + self.bar_grace_ms",
+    "new": "(deleted)",
+    "tests": [
+     "tests/unit/trigger/test_plan_eval_inputs.py::test_a_state_of_a_timeframe_holds_for_one_bar_plus_the_grace"
+    ],
+    "verified": "KILLED"
+   },
+   {
+    "id": "S5-not-market",
+    "edit": "finding 7",
+    "path": "src/trader_domain/plan_vocab.py",
+    "old": "if pred.rule.group in MARKET_GROUPS or pred.kind in DATA_PRICE_KINDS",
+    "new": "if pred.rule.group in MARKET_GROUPS",
+    "tests": [
+     "tests/unit/trigger/test_plan_vocab.py::test_s5_is_a_market_condition_so_adding_a_labelled_kind_to_it_stays_valid"
+    ],
+    "verified": "KILLED"
+   },
+   {
+    "id": "MARGIN-default-0",
+    "edit": "finding 8",
+    "path": "src/trader_domain/plan_eval.py",
+    "old": "DEFAULT_FIRE_MARGIN_MS: Final = 500",
+    "new": "DEFAULT_FIRE_MARGIN_MS: Final = 0",
+    "tests": [
+     "tests/unit/trigger/test_plan_eval_goldens.py::test_g4_judges_max_e_receipt_against_the_default_500_ms_margin[receipt 1 ms inside]"
+    ],
+    "verified": "KILLED"
+   },
+   {
+    "id": "MARGIN-ignored",
+    "edit": "finding 8",
+    "path": "src/trader_domain/plan_eval.py",
+    "old": "and max(now, receipt) < spec.valid_until_ms - context.params.fire_margin_ms,",
+    "new": "and max(now, receipt) < spec.valid_until_ms - 0,",
+    "tests": [
+     "tests/unit/trigger/test_plan_eval_goldens.py::test_valid_until_is_exclusive_and_the_fire_margin_turns_the_edge_into_a_skip"
+    ],
+    "verified": "KILLED"
+   },
+   {
+    "id": "EMPTY-ENUM-silent",
+    "edit": "finding 9",
+    "path": "src/trader_domain/plan_vocab.py",
+    "old": "self.faults.append(Fault(code, self.at(key))) (in _Reader.member)",
+    "new": "if value: self.faults.append(Fault(code, self.at(key)))",
+    "tests": [
+     "tests/unit/trigger/test_plan_vocab.py::test_an_empty_enum_text_is_refused_with_its_reason[kind-UNKNOWN_KIND]"
+    ],
+    "verified": "KILLED"
+   },
+   {
+    "id": "ARM-EMPTY-skipped",
+    "edit": "finding 5",
+    "path": "src/trader_domain/arming.py",
+    "old": "if not holds(value):",
+    "new": "if value and not holds(value):",
+    "tests": [
+     "tests/unit/trigger/test_arming.py::test_plan_6_10s_refusal_corpus[an empty lineage]"
+    ],
+    "verified": "KILLED"
+   },
+   {
+    "id": "B2-VOLUME-unknown",
+    "edit": "finding 10/17",
+    "path": "src/trader_domain/plan_vocab.py",
+    "old": "\"VOLUME_RATIO\": _b2_volume,",
+    "new": "(deleted)",
+    "tests": [
+     "tests/unit/trigger/test_plan_vocab.py::test_b2_volume_ratio_is_refused_until_the_lead_settles_v1s_baseline[1m]"
+    ],
+    "verified": "KILLED"
+   }
+  ],
+  "tests_added": [
+   "tests/unit/trigger/test_plan_eval_goldens.py::test_g4_judges_max_e_receipt_against_the_default_500_ms_margin (4 cases)",
+   "tests/unit/trigger/test_plan_eval_goldens.py::test_a_reduce_or_close_waits_only_for_the_receipt_clock_and_g4[REDUCE,CLOSE] (replaces the round-1 reduce test)",
+   "tests/unit/trigger/test_plan_eval_goldens.py::test_g1_needs_the_global_data_verdict_for_an_entry_and_never_for_a_reduce",
+   "tests/unit/trigger/test_plan_eval_goldens.py::test_g7_is_checked_before_g8",
+   "tests/unit/trigger/test_plan_eval_goldens.py::test_r1_a_cross_on_the_first_evaluated_event_after_activation_fires",
+   "tests/unit/trigger/test_plan_eval_goldens.py::test_r1_a_stale_side_at_activation_is_no_known_false",
+   "tests/unit/trigger/test_plan_eval_goldens.py::test_r1_a_cross_on_the_event_that_opens_the_arm_window_fires",
+   "tests/unit/trigger/test_plan_eval_goldens.py::test_r1_an_any_group_of_crosses_that_were_false_seeds_the_edge",
+   "tests/unit/trigger/test_plan_eval_goldens.py::test_r1_only_crosses_of_the_trigger_seed_the_edge",
+   "tests/unit/trigger/test_plan_eval_goldens.py::test_r2_a_gap_before_the_first_evaluation_forgets_the_side_at_activation",
+   "tests/unit/trigger/test_plan_eval_goldens.py::test_r2_a_gap_at_the_same_e_as_the_side_observation_forgets_it",
+   "tests/unit/trigger/test_plan_eval_goldens.py::test_r2_a_gap_from_an_unknown_side_is_never_a_missed_gap",
+   "tests/unit/trigger/test_plan_eval_goldens.py::test_r2_an_observation_at_exactly_the_activation_gives_the_side_at_activation",
+   "tests/unit/trigger/test_plan_eval_goldens.py::test_r2_a_trade_from_before_activation_that_arrives_later_never_fires",
+   "tests/unit/trigger/test_plan_eval_goldens.py::test_r6_an_arm_cross_during_a_suspension_never_opens_the_window_later",
+   "tests/unit/trigger/test_plan_eval_goldens.py::test_r5_a_suspension_forgets_the_edge",
+   "tests/unit/trigger/test_plan_eval_goldens.py::test_r5_the_arm_is_not_used_while_the_plan_is_suspended",
+   "tests/unit/trigger/test_plan_eval_goldens.py::test_r6_outside_the_arm_window_the_edge_is_forgotten",
+   "tests/unit/trigger/test_plan_eval_goldens.py::test_the_arm_window_end_is_exclusive (2 cases)",
+   "tests/unit/trigger/test_plan_eval_goldens.py::test_an_event_at_exactly_the_activation_is_evaluated",
+   "tests/unit/trigger/test_plan_eval_goldens.py::test_a_guard_published_with_a_later_e_is_not_known_at_the_event",
+   "tests/unit/trigger/test_plan_eval_goldens.py::test_g6_reads_both_latches_and_fails_closed_on_any_other_token (7 tokens)",
+   "tests/unit/trigger/test_plan_eval_goldens.py::test_g6_trusts_the_btc_state_for_one_minute_bar_plus_the_grace (2 cases)",
+   "tests/unit/trigger/test_plan_eval_goldens.py::test_not_s1_is_unknown_while_the_btc_state_is_and_sees_both_latches (4 cases)",
+   "tests/unit/trigger/test_plan_eval_goldens.py::test_not_s3_is_unknown_for_a_token_outside_the_k13_groups (4 cases)",
+   "tests/unit/trigger/test_plan_eval_goldens.py::test_an_arming_that_lapses_before_the_receipt_gives_skip (extended: receipt at the lapse exactly, and 1 ms before)",
+   "tests/unit/trigger/test_plan_eval_inputs.py::test_a_state_of_a_timeframe_holds_for_one_bar_plus_the_grace",
+   "tests/unit/trigger/test_plan_eval_inputs.py::test_the_btc_states_hold_for_one_minute_bar_plus_the_grace",
+   "tests/unit/trigger/test_plan_eval_inputs.py::test_a_token_outside_its_kinds_vocabulary_is_unknown (8 cases)",
+   "tests/unit/trigger/test_plan_eval_inputs.py::test_s1_reads_each_latch_and_nothing_else (7 cases)",
+   "tests/unit/trigger/test_plan_eval_inputs.py::test_g6_vetoes_exactly_what_op7s_btc_vetoes_entry_vetoes (14 cases)",
+   "tests/unit/trigger/test_plan_eval_inputs.py::test_every_op7_btc_state_but_unknown_is_a_token_g6_knows",
+   "tests/unit/trigger/test_plan_eval_inputs.py::test_the_spread_is_over_the_mid",
+   "tests/unit/trigger/test_plan_eval_inputs.py::test_volume_ratio_over_the_longest_window_keeps_enough_bars",
+   "tests/unit/trigger/test_plan_eval_inputs.py::test_v1s_median_baseline_and_b2s_mean_answer_differently_on_skewed_volume",
+   "tests/unit/trigger/test_plan_eval_inputs.py::test_the_ln_and_root_intervals_contain_the_exact_values (5 cases)",
+   "tests/unit/trigger/test_plan_eval_inputs.py::test_the_clock_kinds_agree_with_datetime (extended: C4 GE/LE at the exact value and 1 ms neighbours)",
+   "tests/unit/trigger/test_plan_vocab.py::test_a_kind_without_a_pinned_ref_enum_is_refused_with_any_ref (4 kinds)",
+   "tests/unit/trigger/test_plan_vocab.py::test_the_pinned_ref_enums_are_op7s_shock_directions_and_k13s_groups",
+   "tests/unit/trigger/test_plan_vocab.py::test_s5_is_a_market_condition_so_adding_a_labelled_kind_to_it_stays_valid",
+   "tests/unit/trigger/test_plan_vocab.py::test_the_fire_margin_is_no_plan_field",
+   "tests/unit/trigger/test_plan_vocab.py::test_b2_volume_ratio_is_refused_until_the_lead_settles_v1s_baseline (3 frames)",
+   "tests/unit/trigger/test_plan_vocab.py::test_an_empty_enum_text_is_refused_with_its_reason (5 fields)",
+   "tests/unit/trigger/test_plan_vocab.py::test_an_empty_plan_enum_text_is_refused_with_its_reason (4 fields)",
+   "tests/unit/trigger/test_plan_vocab.py::test_no_value_in_any_field_raises_or_is_refused_without_a_reason",
+   "tests/unit/trigger/test_plan_vocab.py::test_a_negative_sigma_threshold_is_bounded_by_its_magnitude",
+   "tests/unit/trigger/test_plan_vocab.py BAD corpus: 5 ref cases (NOT REGIME_IS STRESSED, INVALIDATION REGIME_IS STRES, REGIME_IS UNKNOWN, invented TREND_STATE token, DONCHIAN ref)",
+   "tests/unit/trigger/test_arming.py REFUSALS: 5 entry cases (empty lineage, non-text lineage, empty scope value, empty factor, empty state) and 4 sheet cases (empty arm_id, numeric arm_id, empty discussion_ref, empty excluded symbol)",
+   "tests/unit/trigger/test_arming.py::test_no_value_in_any_field_makes_the_reader_raise",
+   "tests/unit/trigger/test_trigger_properties.py::test_tp6_adding_an_invalidation_never_creates_a_fire (new property)",
+   "tests/unit/trigger/test_trigger_properties.py::test_the_product_decides_exactly_as_the_oracle (now draws the fire margin 0..600 ms)"
+  ],
+  "needs_other_files": "No hot-file or registration change is needed: no new module was added, and plan_eval/plan_vocab/arming have no new product imports. The only new cross-module import is a test one, tests/unit/trigger/test_plan_eval_inputs.py importing trader_domain.btc_state (OP7 Lane E, untracked). That couples the test to OP7's BtcReading fields and BtcState members on purpose, so drift between G6 and OP7's veto is caught. Items for the lead outside my files: (1) docs/spec/readme-answers.md, record the V1 baseline decision (B2 says mean, TV v1 says median); (2) brain_outputs.py (tracked), the VOLUME_RATIO wording if median is chosen; (3) docs/HANDOFF.md, the board and \"Now\" for OPE-6 round 2 (tracked; not edited by me); (4) whichever task produces S4/S6/S8/C6 must pin their token enums in KindRule.refs."
+ }
+}

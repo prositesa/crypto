@@ -1,0 +1,884 @@
+{
+ "id": "OPE-15",
+ "impl": {
+  "status": "DONE",
+  "files_changed": [
+   "C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f/src/trader_domain/manage_vocab.py (NEW)",
+   "C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f/src/trader_domain/manage_eval.py (NEW)",
+   "C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f/tests/unit/position/__init__.py (NEW)",
+   "C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f/tests/unit/position/oracle.py (NEW, Fraction oracle)",
+   "C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f/tests/unit/position/support.py (NEW, builders)",
+   "C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f/tests/unit/position/test_manage_vocab.py (NEW)",
+   "C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f/tests/unit/position/test_manage_eval.py (NEW, goldens + named sequences)",
+   "C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f/tests/unit/position/test_position_properties.py (NEW, PROPERTY FILE 3)",
+   "scratch: C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f/.cache/claude-85437152/mut/ope15/{mutations.json,driver.py,results.json,linux_legB.log}"
+  ],
+  "windows_result": "tests/unit/position: 122 passed in 4.39 s (114 deterministic + 8 properties). Property file 3 alone at dev: 8 passed in 2.28 s and 2.65 s (two runs, under the 3 s budget). Also green: --hypothesis-seed=1 and =2, HYPOTHESIS_PROFILE=ci (500 examples), HYPOTHESIS_PROFILE=thorough (10000 examples). The ci run first caught a real PP-2 counterexample: a review CLOSE overrode the code's break-even, so stop_after went back to the old stop. I fixed it by stating the semantics (a CLOSE supersedes a pending stop move; the old stop stays until flat), tightening the property and adding a named golden. tests/architecture on Windows (test_process_boundaries deselected): my files raise no finding. The money, scope and venue scans find nothing in manage_*. The failures there come from other tracks' uncommitted files: scan_features.py MON-2, stream_seam.py SCOPE-STREAM '/ws/v5/business', coin_map.py VEN-3, market_render_observe.py _REST_HOST. There are also Windows-only fcntl import errors.",
+  "linux_result": "One run: `C:/Python314/python.exe -I scripts/linux_gate.py pytest --leg B --label OPE15 -- tests/unit/position tests/architecture -q -p no:cacheprovider`. Result: 806 passed, 5 failed in 172.4 s (Python 3.14.8, x86_64), reported as RED OPE15 with 6 findings (5 failures plus the step). All 122 tests/unit/position tests passed on Linux. None of the 5 failures touches an OPE15 file: (1) test_process_boundaries IMP-3, pywintypes/win32cred/win32crypt in src/trader/admin/vault/windows.py, the known ledger entry; (2) test_no_float_in_a_money_field, scan_features.py lines 775/846/847 MON-2 (OP7 lane E, uncommitted); (3) and (4) test_step_1b_scope_law_holds_in_src and test_src_never_names_the_private_side..., both stream_seam.py:294 SCOPE-STREAM '/ws/v5/business'; (5) test_every_mapping_keyed_by_segments_is_total_or_binance_scoped, coin_map.py:218 VEN-3. The arm64 leg was not run (that is the lead's step).",
+  "lint_types": "ruff check: All checks passed. ruff format --check: 8 files already formatted (all LF). mypy --strict on src/trader_domain/manage_vocab.py, src/trader_domain/manage_eval.py and tests/unit/position: Success, no issues found in 8 source files. Both modules are pure L0. They import only trader_domain (exchange_models.PositionDirection, risk_intent.MAX_TAKE_PROFITS/IntentAction, clock.NS_PER_S as a constant) and use no clock read, random, uuid, numpy, socket, env or float. A grep for 'bench' and float finds only docstring prose ('no float'). Money and prices are Decimal; the arithmetic is exact in Fraction, with Decimal output through an Inexact-trapping context. All values are frozen slotted kw_only dataclasses with __post_init__ checks. Refusals are returned as values (HoldNote, ReviewOutcome).",
+  "deviations_from_plan": "Decisions taken. Each only tightens or is neutral, and each is documented in the module docstrings.\n(1) P4 AMENDMENT 6 is the user's and later than the plan, so it narrows the plan's ranges. be_R lies in [1.0, 2.0] (plan 0.5..2.0) and the trailing start in [1.5, 3.0] R (plan 1.0-3.0); the defaults stay 1.0 and 1.5. The PM-2 'or TP1 has filled' path still needs MFE >= 1R.\n(2) The admissible-stop test applies to every stop move (break-even, trail, BTC-shock, cluster drift, liquidation restore, review tighten): strictly on the loss side of the mark, with |mark-S|/mark >= g_min = max(0.25 ATR/mark, 3 spread). An inadmissible move keeps the old stop and records a note; it never closes.\n(3) In '0.1 x ATR/P' of the break-even formula, P is the entry price, so the offset is exactly 0.1 ATR. In g_min and the callback, P is the mark.\n(4) 'Rounding toward the entry' moves a level that is off the tick onto the neighbouring tick on the entry's side. A level exactly at an off-grid entry goes to the loss side.\n(5) The quarterly/dated close is folded into the hard time stop as TimeStopSpec.expiry_close_ns (reason TIME_STOP_HIT); the decision reports the effective deadline.\n(6) PM-9: a SAMPLE or ESTIMATE invalidation tightens to the break-even level only when R_now >= 1; otherwise it records INVALIDATION_NO_TIGHTEN.\n(7) PM-1 without the binding: the liquidation price and the P4 buffer arrive as LiquidationFacts. A violation tightens to the first tick that is at least the buffer beyond LP; if that stop is inadmissible, the position is CLOSEd reduce-only MARKET (reason LIQUIDATION_BUFFER). With no LP given, the LIQUIDATION_UNKNOWN note is recorded.\n(8) PM-6 R_usd is the R of the quantity still held. For inverse contracts, R_usd = n CS d / min(P_e, S0), as in GR-1.\n(9) PM-8 merge rules. A review may CLOSE or REDUCE only with category THESIS_INVALIDATED (AMENDMENT 6). A review for another state_ver is STALE. ADD_TRAIL and CANCEL_ENTRY are code-only. A review deadline must satisfy now < deadline < the deadline in force. A CLOSE supersedes pending stop moves and REDUCEs; the stop in force is never removed.\n(10) A REDUCE is floored to the step and raised to the smallest placeable quantity. It becomes a CLOSE if the remainder would be dust.\n(11) Four reasons are added beyond OP3's six: LIQUIDATION_BUFFER, REVIEW_INVALIDATED, INVALIDATION_TIGHTEN, CLUSTER_DRIFT_TIGHTEN.\nNot built, out of this lane's scope (binding and later tasks):\n- the Fraction oracle of Binance's isolated liquidation formula and P4 liquidation_price injection;\n- the 'is funding taken from isolated margin' settlement golden (plan line 2002, open question at line 2429);\n- mutation M10-43 (recompute LP after funding);\n- property PP-9 (needs the P4 limits and BookMetrics);\n- the LE2 ParamSpec binding;\n- TradeIntent construction from steps (PLN-5; needs OP2's recorded fields);\n- the plan_records ManageRecord and a pinned determinism hash;\n- the arm64 leg.",
+  "open_issues": "(a) The tests/architecture failures listed are not OPE15's. They belong to other lanes' uncommitted files in the same worktree (scan_features.py, stream_seam.py, coin_map.py, market_render_observe.py), plus the known IMP-3 ledger entry.\n(b) Lane E merge: OP6 is being built in parallel, with plan_eval.Tri {TRUE, FALSE, UNKNOWN} and plan_vocab.DataGrade {DATA, ESTIMATE, SAMPLE, SCAN}. manage_vocab defines its own Truth and EvidenceKind so it does not depend on uncommitted files. At the merge, replace them with OP6's enums; every grade except DATA stays tighten-only, SCAN included.\n(c) Open question for the lead or user: AMENDMENT 6 limits a review's CLOSE/REDUCE to THESIS_INVALIDATED. A review TIGHTEN may still move the stop to break-even before +1R, because the plan allows tightening. Decide whether the +1R floor should also bind review tightenings.\n(d) ManageReason precedence and HoldNote are pinned in tests. OP0's PLN-8 rule should pin ManageAction and ManageReason as append-only.\n(e) Nothing is committed. The rules forbid me git commit; the lead commits.\n(f) Possible improvement: a CLOSE could carry the tighter stop alongside it (useful if the market close is rejected). It currently does not, by design (see deviation 9).",
+  "needs_other_files": "Exact changes for the lead. No existing tracked file was edited.\n1. scripts/linux_gate.py (hot file): OP15 is an arm64 task, so append \"tests/unit/position/test_manage_eval.py\" to ARM64_SPOT_TESTS.\n2. At OP0: tests/architecture/test_plans_static.py rules PLN-1, PLN-2, PLN-8 and PLN-9 should cover src/trader_domain/manage_vocab.py and manage_eval.py. Nothing must be registered now for the current tests to pass: RSK-* covers only risk_*.py, and the generic tripwires and AR-D-01 already scan them clean.\n3. OP3: append LIQUIDATION_BUFFER (M§23 RISK_INCREASE), REVIEW_INVALIDATED (THESIS_INVALIDATED), INVALIDATION_TIGHTEN (THESIS_INVALIDATED, a stop move) and CLUSTER_DRIFT_TIGHTEN (PORTFOLIO_RISK, a stop move) to the P5 group-B exit reasons and to GLOSSARY 2.8.\n4. Lane E merge: unify manage_vocab.Truth with plan_eval.Tri and manage_vocab.EvidenceKind with plan_vocab.DataGrade.",
+  "mutations": [
+   {
+    "id": "M10-29",
+    "edit": "the liquidation-buffer comparison flipped",
+    "path": "src/trader_domain/manage_eval.py",
+    "old": "    return gap > 0 and gap >= Fraction(buffer)",
+    "new": "    return gap > 0 and gap <= Fraction(buffer)",
+    "tests": [
+     "tests/unit/position/test_manage_eval.py::test_a_stop_beyond_the_liquidation_buffer_needs_nothing",
+     "tests/unit/position/test_manage_eval.py::test_a_stop_inside_the_buffer_is_tightened_to_the_first_safe_tick"
+    ],
+    "verified": "KILLED: named 2 failed; deterministic set 4 failed, 110 passed"
+   },
+   {
+    "id": "M10-30",
+    "edit": "the trail accepts a chandelier below the stop (min instead of max)",
+    "path": "src/trader_domain/manage_eval.py",
+    "old": "            elif gain > 0 and _admissible(ctx, level):",
+    "new": "            elif _admissible(ctx, level):",
+    "tests": [
+     "tests/unit/position/test_manage_eval.py::test_a_chandelier_below_the_stop_never_loosens_it"
+    ],
+    "verified": "KILLED: named 1 failed; deterministic set 1 failed, 113 passed"
+   },
+   {
+    "id": "M10-30b",
+    "edit": "the merge keeps the loosest stop (min instead of max)",
+    "path": "src/trader_domain/manage_eval.py",
+    "old": "        tightest = max(stops, key=",
+    "new": "        tightest = min(stops, key=",
+    "tests": [
+     "tests/unit/position/test_manage_eval.py::test_the_chandelier_starts_at_one_and_a_half_r_on_a_closed_bar",
+     "tests/unit/position/test_manage_eval.py::test_the_tighter_of_review_and_code_wins"
+    ],
+    "verified": "KILLED: named 2 failed; deterministic set 2 failed, 112 passed"
+   },
+   {
+    "id": "M10-31",
+    "edit": "the stop rounded away from the entry",
+    "path": "src/trader_domain/manage_eval.py",
+    "old": "    if level > entry or (level == entry and sign > 0):",
+    "new": "    if level < entry or (level == entry and sign > 0):",
+    "tests": [
+     "tests/unit/position/test_manage_eval.py::test_levels_round_onto_the_tick_toward_the_entry",
+     "tests/unit/position/test_manage_eval.py::test_an_off_grid_break_even_is_rounded_toward_the_entry"
+    ],
+    "verified": "KILLED: named 5 failed, 3 passed; deterministic set 9 failed, 105 passed"
+   },
+   {
+    "id": "M10-32",
+    "edit": "a break-even stop through (or too near) the mark accepted",
+    "path": "src/trader_domain/manage_eval.py",
+    "old": "        return\n    if _admissible(ctx, level):",
+    "new": "        return\n    if True:",
+    "tests": [
+     "tests/unit/position/test_manage_eval.py::test_break_even_through_or_too_near_the_mark_keeps_the_old_stop"
+    ],
+    "verified": "KILLED: named 1 failed; deterministic set 3 failed, 111 passed"
+   },
+   {
+    "id": "M10-33",
+    "edit": "dust left (the last slice no longer takes a dust remainder)",
+    "path": "src/trader_domain/manage_eval.py",
+    "old": "    if slices and remainder > 0 and _below_minimum(filters, remainder, slices[-1][0]):",
+    "new": "    if False:",
+    "tests": [
+     "tests/unit/position/test_manage_eval.py::test_a_dust_slice_merges_forward_and_a_dust_remainder_is_closed_by_the_last_slice"
+    ],
+    "verified": "KILLED: named 1 failed; deterministic set 1 failed, 113 passed"
+   },
+   {
+    "id": "M10-34",
+    "edit": "the protection quantity not updated after a reduction (the stop step)",
+    "path": "src/trader_domain/manage_eval.py",
+    "old": "        chosen.append(replace(tightest, quantity=cover))",
+    "new": "        chosen.append(tightest)",
+    "tests": [
+     "tests/unit/position/test_manage_eval.py::test_the_cluster_reduction_needs_auto_reduce_and_resizes_the_cover"
+    ],
+    "verified": "KILLED: named 1 failed; deterministic set 1 failed, 113 passed"
+   },
+   {
+    "id": "M10-34b",
+    "edit": "the protection quantity not updated after a reduction (the decision cover)",
+    "path": "src/trader_domain/manage_eval.py",
+    "old": "        cover_quantity=cover,",
+    "new": "        cover_quantity=state.quantity,",
+    "tests": [
+     "tests/unit/position/test_manage_eval.py::test_the_cluster_reduction_needs_auto_reduce_and_resizes_the_cover",
+     "tests/unit/position/test_manage_eval.py::test_an_invalidated_review_closes_or_reduces"
+    ],
+    "verified": "KILLED: named 2 failed; deterministic set 2 failed, 112 passed"
+   },
+   {
+    "id": "M10-35",
+    "edit": "ADD becomes a management action (ADD in loss possible)",
+    "path": "src/trader_domain/manage_vocab.py",
+    "old": "    TIGHTEN_STOP = \"TIGHTEN_STOP\"\n",
+    "new": "    ADD = \"ADD\"\n    TIGHTEN_STOP = \"TIGHTEN_STOP\"\n",
+    "tests": [
+     "tests/unit/position/test_manage_vocab.py::test_manage_action_is_pinned_and_has_no_risk_increasing_member",
+     "tests/unit/position/test_manage_vocab.py::test_every_management_action_maps_to_a_non_entry_intent_action"
+    ],
+    "verified": "KILLED: named 2 failed; deterministic set 3 failed, 111 passed"
+   },
+   {
+    "id": "M10-36",
+    "edit": "a management action becomes an ADD intent (bypassing the RiskGate entry path)",
+    "path": "src/trader_domain/manage_vocab.py",
+    "old": "        ManageAction.REDUCE: IntentAction.REDUCE,",
+    "new": "        ManageAction.REDUCE: IntentAction.ADD,",
+    "tests": [
+     "tests/unit/position/test_manage_vocab.py::test_every_management_action_maps_to_a_non_entry_intent_action"
+    ],
+    "verified": "KILLED: named 1 failed; deterministic set 1 failed, 113 passed"
+   },
+   {
+    "id": "M10-37",
+    "edit": "a time-stop CLOSE blocked by an entry condition (BTC shock)",
+    "path": "src/trader_domain/manage_eval.py",
+    "old": "    if time_stop_due(profile, state, now_ns=facts.now_ns, mfe_r=ctx.mfe_r, r_now=ctx.r_now):",
+    "new": "    if time_stop_due(profile, state, now_ns=facts.now_ns, mfe_r=ctx.mfe_r, r_now=ctx.r_now) and not facts.btc_shock_down:",
+    "tests": [
+     "tests/unit/position/test_manage_eval.py::test_a_close_is_never_blocked_by_an_entry_condition"
+    ],
+    "verified": "KILLED: named 1 failed; deterministic set 1 failed, 113 passed"
+   },
+   {
+    "id": "M10-38",
+    "edit": "the time stop off by one (exclusive deadline)",
+    "path": "src/trader_domain/manage_eval.py",
+    "old": "    if now_ns >= hard_deadline(profile, state):",
+    "new": "    if now_ns > hard_deadline(profile, state):",
+    "tests": [
+     "tests/unit/position/test_manage_eval.py::test_the_hard_time_stop_closes_exactly_at_the_deadline"
+    ],
+    "verified": "KILLED: named 1 failed; deterministic set 3 failed, 111 passed"
+   },
+   {
+    "id": "M10-39",
+    "edit": "the funding sign ignored",
+    "path": "src/trader_domain/manage_eval.py",
+    "old": "    return side_sign(side) * Fraction(rate) * notional",
+    "new": "    return abs(Fraction(rate)) * notional",
+    "tests": [
+     "tests/unit/position/test_manage_eval.py::test_funding_that_is_received_never_closes"
+    ],
+    "verified": "KILLED: named 1 failed; deterministic set 2 failed, 112 passed"
+   },
+   {
+    "id": "M10-40",
+    "edit": "an emergency exit not reduce-only",
+    "path": "src/trader_domain/manage_vocab.py",
+    "old": "        ManageAction.CLOSE: ExitStyle.REDUCE_ONLY_MARKET,",
+    "new": "        ManageAction.CLOSE: ExitStyle.STOP_MARKET,",
+    "tests": [
+     "tests/unit/position/test_manage_vocab.py::test_exits_are_reduce_only_market_and_two_algo_slots_suffice",
+     "tests/unit/position/test_manage_eval.py::test_a_data_invalidation_closes_reduce_only_and_cancels_the_working_entry"
+    ],
+    "verified": "KILLED: named 2 failed; deterministic set 5 failed, 109 passed"
+   },
+   {
+    "id": "M10-41",
+    "edit": "a review loosening accepted",
+    "path": "src/trader_domain/manage_eval.py",
+    "old": "    if ctx.sign * (level - Fraction(ctx.state.stop)) <= 0:\n        return ReviewOutcome.NOT_TIGHTER",
+    "new": "    if False:\n        return ReviewOutcome.NOT_TIGHTER",
+    "tests": [
+     "tests/unit/position/test_manage_eval.py::test_a_review_never_loosens_the_stop"
+    ],
+    "verified": "KILLED: named 1 failed; deterministic set 1 failed, 113 passed"
+   },
+   {
+    "id": "M10-41b",
+    "edit": "a state stop loosening accepted",
+    "path": "src/trader_domain/manage_eval.py",
+    "old": "    if side_sign(profile.side) * (stop - state.stop) <= 0:\n        raise ValueError(\"a stop only tightens\")",
+    "new": "    if False:\n        raise ValueError(\"a stop only tightens\")",
+    "tests": [
+     "tests/unit/position/test_manage_eval.py::test_the_state_stop_only_tightens_and_the_cover_follows_the_position"
+    ],
+    "verified": "KILLED: named 1 failed; deterministic set 1 failed, 113 passed"
+   },
+   {
+    "id": "M10-42",
+    "edit": "a review from an old pack (another state version) applied",
+    "path": "src/trader_domain/manage_eval.py",
+    "old": "    if review.state_ver != state.state_ver:",
+    "new": "    if False:",
+    "tests": [
+     "tests/unit/position/test_manage_eval.py::test_a_review_for_another_state_version_is_ignored"
+    ],
+    "verified": "KILLED: named 1 failed; deterministic set 1 failed, 113 passed"
+   },
+   {
+    "id": "M10-43",
+    "edit": "no liquidation recompute after funding",
+    "path": "(P4 liquidation binding, not in this lane)",
+    "old": "n/a",
+    "new": "n/a",
+    "tests": [],
+    "verified": "NOT APPLICABLE: LP arrives as LiquidationFacts; the recompute belongs to the later P4 binding"
+   },
+   {
+    "id": "M10-44",
+    "edit": "the trailing order replaces the fixed stop move",
+    "path": "src/trader_domain/manage_eval.py",
+    "old": "    if stops:",
+    "new": "    if stops and not trails:",
+    "tests": [
+     "tests/unit/position/test_manage_eval.py::test_the_exchange_trailing_order_is_added_once_and_never_replaces_the_stop"
+    ],
+    "verified": "KILLED: named 1 failed; deterministic set 2 failed, 112 passed"
+   },
+   {
+    "id": "A6-1",
+    "edit": "break-even allowed before +1R (floor lowered to 0.5)",
+    "path": "src/trader_domain/manage_vocab.py",
+    "old": "BREAK_EVEN_MIN_R: Final = Decimal(1)",
+    "new": "BREAK_EVEN_MIN_R: Final = Decimal(\"0.5\")",
+    "tests": [
+     "tests/unit/position/test_manage_vocab.py::test_break_even_is_never_before_one_r",
+     "tests/unit/position/test_manage_eval.py::test_a_filled_first_target_moves_to_break_even_only_after_one_r"
+    ],
+    "verified": "KILLED: named 3 failed, 1 passed; deterministic set 7 failed, 107 passed"
+   },
+   {
+    "id": "A6-2",
+    "edit": "trailing allowed before +1.5R (floor lowered to 1.0)",
+    "path": "src/trader_domain/manage_vocab.py",
+    "old": "TRAIL_MIN_START_R: Final = Decimal(\"1.5\")",
+    "new": "TRAIL_MIN_START_R: Final = Decimal(\"1.0\")",
+    "tests": [
+     "tests/unit/position/test_manage_vocab.py::test_trailing_never_starts_before_one_and_a_half_r"
+    ],
+    "verified": "KILLED: named 2 failed, 1 passed; deterministic set 2 failed, 112 passed"
+   },
+   {
+    "id": "A6-3",
+    "edit": "a review closes or reduces without THESIS_INVALIDATED",
+    "path": "src/trader_domain/manage_eval.py",
+    "old": "    elif action in _EXITS and review.category is not ExitCategory.THESIS_INVALIDATED:",
+    "new": "    elif False:",
+    "tests": [
+     "tests/unit/position/test_manage_eval.py::test_a_review_close_needs_an_invalidated_thesis"
+    ],
+    "verified": "KILLED: named 1 failed; deterministic set 1 failed, 113 passed"
+   },
+   {
+    "id": "A6-4",
+    "edit": "the TP1 break-even path without the +1R floor",
+    "path": "src/trader_domain/manage_eval.py",
+    "old": "    early_target = state.tp_filled >= 1 and ctx.mfe_r >= _ONE_R",
+    "new": "    early_target = state.tp_filled >= 1",
+    "tests": [
+     "tests/unit/position/test_manage_eval.py::test_a_filled_first_target_moves_to_break_even_only_after_one_r"
+    ],
+    "verified": "KILLED: named 1 failed; deterministic set 1 failed, 113 passed"
+   },
+   {
+    "id": "PM9-1",
+    "edit": "a SAMPLE or ESTIMATE invalidation closes",
+    "path": "src/trader_domain/manage_eval.py",
+    "old": "    if any(reading.evidence is EvidenceKind.DATA for reading in true):",
+    "new": "    if true:",
+    "tests": [
+     "tests/unit/position/test_manage_eval.py::test_a_sample_or_estimate_invalidation_only_tightens"
+    ],
+    "verified": "KILLED: named 2 failed; deterministic set 2 failed, 112 passed"
+   }
+  ],
+  "tests_added": [
+   "tests/unit/position/test_manage_vocab.py (pins: ManageAction set and no risk-increasing member; INTENT_ACTION_OF never an entry or ADD; M§22 set and coverage; M§23 group A verbatim; OP3 group-B category rows; reason precedence; reduce-only exit styles and 2 algo slots; plan defaults; AMENDMENT 6 floors (be_R >= 1, trail start >= 1.5); range and shape checks of every value)",
+   "tests/unit/position/test_manage_eval.py (goldens per PM rule, each checked against the Fraction oracle: break-even 100.27 and the 1R boundary, TP1 path, mark-gap boundary at 100.645, spread term; rounding toward the entry; chandelier at 1.5R, closed bar, never loosens, min step, gap; ADD_TRAIL beside the stop with activate 103.00 and callback 0.045/0.044, half-even and clamp; liquidation buffer safe/restore 98.10/close/short 101.90; DATA close plus CANCEL_ENTRY, SAMPLE/ESTIMATE tighten-only, UNKNOWN; hard/expiry/soft/TradFi time stops at exact ns; funding 10%/25% of R_usd, sign, window, inverse R_usd; E_fund and the entry wait; TP ladder, level offset, after a fill or reduce, dust, short; BTC shock, cluster drift, auto-reduce cover 7.500, dust becomes close, cluster plan order; merge: stale, NOT_INVALIDATED, invalidated close and reduce, larger reduce wins, superseded, code-only, tighter wins, never loosens, STOP_GAP, deadline only shortened, close supersedes stop move, trail kept; state transitions; determinism)",
+   "tests/unit/position/test_position_properties.py (PROPERTY FILE 3: PP-1, PP-2+PP-5, PP-3+PP-4 cover, PP-3 rounding, PP-4 ladder, PP-6, PP-7, PP-8; no @settings; 2.3-2.7 s at dev)",
+   "tests/unit/position/oracle.py (independent Fraction reference: rounding, break-even, g_min, chandelier, callback, ladder, liquidation restore, funding)",
+   "tests/unit/position/support.py (builders)"
+  ]
+ },
+ "reviews": [
+  {
+   "verdict": "CHANGES NEEDED. Most of the work matches the plan. I re-ran the 122 tests on the worktree sources and all pass (PYTHONPATH=src). I recomputed these goldens by hand and they agree: break-even 100.27 and 99.73, the gap boundary at 100.645, activation 103.00, callbacks 0.045 / 0.044 / 0.046, liquidation restore 98.10 and 101.90, inverse R_usd 20.408 with the 0.0051/0.0052 split, cluster shares 1 and 0.25, and the funding 10% and 25% cases. The AMENDMENT 6 floors on be_R and on the trail start are correct, ManageAction has no member that adds risk, and the M§22 and M§23 pins and the OP3 group-B categories match the plan text. Scratch experiments (in .cache/claude-85437152/mut/rv-OPE-15/exp1.py, exp2.py and exp3.py) confirmed three major defects: (1) a brain review can still tighten the stop to break-even or just under the mark before +1R, which is a back door around AMENDMENT 6; (2) every new MFE or MAE mark bumps state_ver, so most reviews come back STALE; (3) once a dust slice has been merged, the TP ladder re-places the remainder at a take-profit price that has already filled. There are also four minor findings. The documented deferrals are within the lane's scope: the liquidation formula oracle, the isolated-funding golden, M10-43, PP-9, the ParamSpec binding and the L7 decision hash. Timing note: on this laptop the property file's test calls took 3.3 to 4.5 s, but the CPU was at about 92% from other lanes, so the 3 s budget (L8) must be measured again at the gate.",
+   "findings": [
+    {
+     "severity": "major",
+     "file": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f/src/trader_domain/manage_eval.py",
+     "problem": "A brain review can move the stop to break-even, or to just g_min under the mark, before +1R, and with any category. This breaks the user's P4 AMENDMENT 6 rules: break-even only after +1R, and a brain closes only when the plan is INVALIDATED, never for an ordinary dip. _review_tightening (lines 956-966) checks only that the stop is tighter and admissible. The code's own tightenings (BTC shock, cluster drift, SAMPLE/ESTIMATE invalidation) are held to R_now >= 1, but reviews are not. So a stop placed 0.25 ATR under the mark turns into a close on an ordinary dip without THESIS_INVALIDATED, which gets around the A6-3 gate on CLOSE and REDUCE. The engineer raised this as open question (c), but the code ships the loophole.",
+     "evidence": "exp1.py: the standard long (entry 100, stop 98, ATR 1.5) at mark 100.50, so MFE 0.25R. A review with TIGHTEN_STOP, category MOMENTUM_EXHAUSTION and stop 100.12 returns APPLIED, stop_after 100.12 (above the entry, 0.38 under the mark), reason REVIEW_TIGHTEN.",
+     "fix": "In _review_tightening, refuse a review stop at or past the entry (or the break-even level) unless MFE_R >= 1 (BREAK_EVEN_MIN_R). Also refuse, unless MFE_R >= trail start_r, a review stop tighter than break-even. Use a new ReviewOutcome such as BEFORE_ONE_R. Alternatively, allow tighter review stops only with THESIS_INVALIDATED. Add a named golden for MFE 0.25R plus a non-INVALIDATED tighten to 100.12, and a mutation that removes the floor. Record the rule in readme-answers if the user decides it."
+    },
+    {
+     "severity": "major",
+     "file": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f/src/trader_domain/manage_eval.py",
+     "problem": "observe_mark (lines 565-587) bumps state_ver whenever a new best or worst mark arrives, and manage_merge (line 1007) refuses any review whose state_ver differs. A review takes seconds to minutes (OP17: one batched LLM call per pack), and while price trends, new extremes arrive every few ticks. So in practice reviews come back STALE. They are most likely to be stale while the price runs against the position (a new MAE each tick), which is exactly when the user's permitted THESIS_INVALIDATED close matters. The plan's staleness concept is about the trade state and the pack (P5 HO11-02 trade state_ver; OP17 'a LATE answer (an older pack, or a closed position) is ignored'), not about every mark extreme. test_the_state_starts_at_the_fill_and_follows_the_marks pins this bump.",
+     "evidence": "exp1.py: start_state, then observe_mark(mark 99.50) gives state_ver 1. A THESIS_INVALIDATED CLOSE review written at version 0 and merged at mark 99.40 returns ReviewOutcome.STALE with no steps.",
+     "fix": "Do not bump state_ver in observe_mark. Bump it only on changes a review depends on: the stop (tighten_state_stop), the quantity and TP fills (after_reduce), the deadline (shorten_hold) and trail_placed. If staleness should also follow MFE, give MFE and MAE their own counter. Update the pinned test, and add a named test: a review at version N still applies after a new adverse mark extreme."
+    },
+    {
+     "severity": "major",
+     "file": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f/src/trader_domain/manage_eval.py",
+     "problem": "tp_ladder uses `filled` as an index into profile.take_profits (line 388: take_profits[filled:]), but after_reduce(take_profit=True) counts filled SLICES. Once a dust slice has been merged forward, slices and targets no longer line up. After the merged slice fills, the next ladder restarts at the target that just filled and places the whole remainder at that price. For a long with the mark at or above that price, the REDUCE_ONLY_LIMIT fills at once, so the position leaves at TP2 instead of TP3. Merged slices are likely near the exchange minimum, which is the user's account size (about 200 USD).",
+     "evidence": "exp2.py: 1.000 units with targets 1R/0.3% (dust, 0.31 USD), 2R/50% and 3R/49.7%. The ladder at entry is [(104, 0.503), (106, 0.497)]. After the 104 slice fills, after_reduce gives quantity 0.497 and tp_filled 1, and tp_ladder(filled=1) returns [(104, 0.497)] instead of [(106, 0.497)].",
+     "fix": "Make the ladder state target-based: record in ManageState which targets are consumed (for example the index of the last target whose slice filled, including the targets merged into that slice), or have tp_ladder return each slice's last target index for after_reduce to store. Add a named golden for this merged-slice-then-fill sequence and a mutation that indexes by slice count."
+    },
+    {
+     "severity": "minor",
+     "file": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f/src/trader_domain/manage_eval.py",
+     "problem": "trail_activation_level (lines 333-339) rounds activatePrice toward the entry, so the exchange TRAILING_STOP_MARKET activates, or is sent already active (activate_price None when the mark has passed the rounded level), before +1.5R. That breaks the AMENDMENT 6 floor ('trailing after +1.5R'), which the chandelier keeps exactly. PP-3's toward-entry rounding is for stops, and the activation price is a trigger threshold. The error is under one tick but grows with coarse ticks.",
+     "evidence": "exp1.py: entry 1.000, stop 0.970, tick 0.01 (1.5R = 1.045). The ADD_TRAIL activate_price is 1.04, which is 4/3 R, not 1.5R.",
+     "fix": "Round the activation away from the entry: ceil for a long, floor for a short. Change the docstring accordingly, and add a golden where the raw 1.5R level lies off the tick."
+    },
+    {
+     "severity": "minor",
+     "file": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f/src/trader_domain/manage_eval.py",
+     "problem": "When any CLOSE wins in _assemble (lines 879-895), every pending stop move is dropped, including the PM-1 LIQUIDATION_BUFFER restore. While the market close is working, or if it is rejected (the plan itself says reduce-only acceptance in NO_TRADING is UNVERIFIED and that no exit plan may depend on it), the stop in force stays inside the liquidation buffer. That breaks PM-1's invariant that it holds 'after every action'. PP-1 hides this because it accepts any decision that closes.",
+     "evidence": "exp3.py M2: time stop due, LP 97.70, buffer 0.40, stop 98.00, mark 100.50. The steps are only [CLOSE TIME_STOP_HIT], stop_after is 98.00, and stop_beyond_liquidation(98.00, 97.70, 0.40) is False. The admissible restore to 98.10 is discarded.",
+     "fix": "With a CLOSE, still emit the tightest admissible LIQUIDATION_BUFFER stop (at least that one) and set stop_after to it, or keep it as the protective fallback. Tighten PP-1 so that a closing decision also needs the stop beyond LP+buffer whenever an admissible restore exists. Add a named golden."
+    },
+    {
+     "severity": "minor",
+     "file": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f/src/trader_domain/manage_eval.py",
+     "problem": "manage_merge refuses a review whole when its optional hard_deadline_ns is not strictly between now and the deadline in force (lines 1016-1018). A valid THESIS_INVALIDATED CLOSE or REDUCE is therefore dropped because of a secondary field, against PP-8 ('reduce and close are never blocked'). The plan's ReviewV1 has no horizon field at all (6.10: 'no horizon field: by schema'). Separately, ReviewV1's SET_TRAIL action has no path through manage_merge: ADD_TRAIL is CODE_ONLY. That should be agreed with the brain lead, because HB-02 already carries SET_TRAIL.",
+     "evidence": "exp3.py M1: a CLOSE with THESIS_INVALIDATED and hard_deadline_ns = now returns NOT_SHORTER with steps [].",
+     "fix": "Check the deadline independently: a bad deadline is ignored (recorded) and the exit is still applied. Alternatively, remove hard_deadline_ns from ReviewDirective to match ReviewV1. Record the SET_TRAIL decision (refuse it, or map it to ADD_TRAIL only after +1.5R) for OP17."
+    },
+    {
+     "severity": "minor",
+     "file": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f/src/trader_domain/manage_eval.py",
+     "problem": "Protection is resized before the fill. In a decision with a REDUCE, _assemble puts TIGHTEN_STOP (and ADD_TRAIL) first, already sized to the post-reduce cover (lines 896-913). If the engine follows that order and the reduce is rejected or only partly filled, part of the position is unprotected. The plan says the cover is resized AFTER each fill (PM-5, P5 C-22), and AMENDMENT 6 says the stop always covers the position.",
+     "evidence": "test_the_cluster_reduction_needs_auto_reduce_and_resizes_the_cover pins the steps as [(TIGHTEN_STOP, 7.500), (REDUCE, 2.500)] while 10.000 is still held.",
+     "fix": "Size the stop and trail steps to the quantity held, and resize through after_reduce once the fill is known. If they keep cover-sizing, emit the REDUCE before the stop step and document that the stop shrinks only after the fill is confirmed (OP16 contract)."
+    },
+    {
+     "severity": "minor",
+     "file": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f/src/trader_domain/manage_vocab.py",
+     "problem": "ExitProfile.__post_init__ does not check the ladder order. A backwards R ladder is accepted at entry and only raises later inside tp_ladder, at a fill. A LEVEL target near an R target is accepted at entry and starts raising once the ATR grows, because it sits 0.05 ATR in front of the level. So the management loop raises ValueError on inputs that were valid at entry.",
+     "evidence": "exp3.py M3/M4: targets (1R, LEVEL 102.10) give a ladder at ATR 1.5, but at ATR 3 they raise 'take-profits lie beyond the entry, each further than the one before'. ExitProfile accepts (2R, 1R).",
+     "fix": "Validate the order of the R targets in ExitProfile. In tp_ladder, handle an ATR-induced overlap without raising: for example, clamp a LEVEL target to at least one tick beyond the previous target, or merge it into the previous slice, and record a note. Add goldens for both cases."
+    }
+   ]
+  },
+  {
+   "findings": [
+    {
+     "severity": "major",
+     "file": "src/trader_domain/manage_eval.py",
+     "problem": "AMENDMENT 6 can be bypassed through manage_merge. The rule is that a brain review may close an open trade only when its plan is INVALIDATED, not for an ordinary dip. The code enforces this only on the literal CLOSE and REDUCE actions (_review_step, line 975). A review in any other category can still force an exit in two ways. (a) A TIGHTEN_STOP to just g_min (0.25 ATR) under the mark at any R; _review_tightening (lines 956-966) checks only 'tighter' and 'admissible', so the next ordinary dip closes the trade. (b) An action-None review whose hard_deadline_ns is now+1 ns, accepted by the check at lines 1015-1019, which forces TIME_STOP_HIT at the next evaluation. The engineer's open issue (c) names only the break-even part of (a).",
+     "evidence": "Repro .cache/claude-85437152/mut/rv-OPE-15/strength/repro.py, unmodified code, standard long (entry 100, R 2.00, ATR 1.5), mark 100.80 (R_now 0.4, MFE 0.4). (a) Review TIGHTEN_STOP 100.42, category REVERSAL -> APPLIED, stop_after 100.42, 0.38 under the mark; the code itself holds. (b) Review action None, MOMENTUM_EXHAUSTION, hard_deadline now+1 -> APPLIED, deadline minus now = 1 ns. Tests that pin this permissive behaviour: test_the_tighter_of_review_and_code_wins (REVERSAL tighten) and test_a_review_only_shortens_the_time_stop.",
+     "fix": "The lead or the user decides; record the decision in readme-answers. Recommended rule: without THESIS_INVALIDATED, a review may neither tighten beyond what the code's own rules allow at the current MFE (no break-even before MFE >= be_R / +1R; after the trail start, nothing tighter than the chandelier level) nor shorten the hard deadline (or only to a floor such as now + one tf bar). With THESIS_INVALIDATED, keep the current behaviour. Add named goldens for both vectors, plus a property: a non-INVALIDATED review never makes stop_after tighter than the code's stop_after before +1R."
+    },
+    {
+     "severity": "major",
+     "file": "src/trader_domain/manage_eval.py",
+     "problem": "The take-profit ladder loses track of which targets are used. ManageState.tp_filled counts filled SLICES: after_reduce adds 1 per take-profit fill (lines 601-615). tp_ladder(filled=...) uses that count as a TARGET index (take_profits[filled:], line 388). A target whose slice was merged forward or floored to 0 never gets a slice of its own. So once the merged slice fills, the ladder places a target that was already used a second time, at a level the mark has already passed. A REDUCE_ONLY_LIMIT there executes at once and cuts the runner too early. The oracle (oracle.ladder) follows the same carry/clip/merge algorithm and has the same blind spot, so law L10 cannot catch it.",
+     "evidence": "repro.py R4. Targets 1R x 0.0001, 2R x 0.3, 3R x 0.3, Q 10.000. With filled=0 the ladder is [(104, 3.001), (106, 3)] (TP1 merged into TP2). After the 104 slice fills, after_reduce gives qty 6.999 and tp_filled 1. tp_ladder(filled=1) then returns [(104, 3), (106, 3)]: a second 3-unit sell at 104, at or under the mark. Intended: only (106, 3). No test covers a merged slice that then fills.",
+     "fix": "Have each TpSlice carry the index of the last target it covers (e.g. through_target). Have after_reduce take that index (or make tp_filled count targets used rather than fills) and drive tp_ladder from it. Add a named golden: merged slice fills, then the next ladder skips the used targets. Add a PP-4 sequence property: fill slices one at a time and assert that no target level is placed twice."
+    },
+    {
+     "severity": "major",
+     "file": "tests/unit/position/test_position_properties.py",
+     "problem": "PM-1 is never tested with the stop on the far side of the liquidation price, which is the most dangerous case: a long whose stop lies below LP, so liquidation fires first. In every golden, LP lies below the stop. The PP-1 generator places LP at stop0 - sign*k with k >= 0 (lines 144-147), and the state stop is always at or tighter than stop0, so LP is never between the stop and the mark. A sign error in stop_beyond_liquidation therefore goes unseen. The code itself is correct for this case (stop 98.00 under LP 98.50 gives TIGHTEN 98.90).",
+     "evidence": "Mutant S95, manage_eval.py line 278: 'gap > 0 and gap >= buffer' -> 'gap != 0 and abs(gap) >= buffer'. This accepts a stop beyond liquidation as safe. It SURVIVED: 114/114 deterministic tests and the property file under HYPOTHESIS_PROFILE=ci (500 examples). S19a and S19b (restore lands on an on-grid LP when the buffer is 0) also SURVIVED, for the same reason. Results: .cache/claude-85437152/mut/rv-OPE-15/strength/results.json and results_batch1.json.",
+     "fix": "Add named goldens for a long with LP 98.50 / buffer 0.40 / stop 98.00 (TIGHTEN to 98.90), its short mirror, and the buffer-0 on-grid case (expected LP + 1 tick). Let the PP-1 generator draw LP on both sides of the stop (still strictly on the loss side of the mark), and compare the restore level with oracle.restore."
+    },
+    {
+     "severity": "major",
+     "file": "tests/unit/position/test_manage_eval.py",
+     "problem": "The AMENDMENT 6 +1R floor is pinned exactly only for the plain break-even. In the BTC-shock and cluster-drift break-even (manage_eval.py line 798), the SAMPLE/ESTIMATE tighten (line 773) and the TP1 path (line 819), the floor can be lowered without any test failing. The tests probe only 0.9R or 0.5R (hold) and 1.2R (act), so the boundary itself is never pinned. The engineer's report says A6-4 is KILLED; that covers only removing the floor entirely, not lowering it.",
+     "evidence": "All SURVIVED the deterministic set and PP at ci: S5b (at_one_r >= 19/20), S75b (invalidation tighten at r_now >= 3/5), S6b (early_target mfe_r >= 19/20). S5 (>= changed to >) also survived. Tests: test_a_btc_shock_moves_cluster_longs_at_one_r_to_break_even and test_a_cluster_drift_asks_for_a_review_and_moves_one_r_trades_to_break_even (marks 101.80 and 102.40), test_a_sample_or_estimate_invalidation_only_tightens (101.00 and 102.40), test_a_filled_first_target_moves_to_break_even_only_after_one_r (101.80 and 102.40).",
+     "fix": "For each of the four paths, add a boundary pair at mark 102.00 (exactly 1R, acts) and 101.99 (holds), with be_R 1.5 or 2 so that plain BREAK_EVEN does not mask the result."
+    },
+    {
+     "severity": "major",
+     "file": "tests/unit/position/test_manage_eval.py",
+     "problem": "The protection against M10-42 rests on every state change bumping state_ver. Only observe_mark and after_reduce are tested for that. tighten_state_stop, shorten_hold and trail_placed (manage_eval.py lines 590-631) can stop bumping the version unnoticed, and then a review written before a stop move, a hold shortening or the trail placement is still applied as fresh.",
+     "evidence": "Mutants S61a, S61b and S61c remove the '+ 1' in each function. All three SURVIVED the 114 deterministic tests and PP at ci. test_the_state_stop_only_tightens_and_the_cover_follows_the_position checks .stop but not .state_ver; test_a_shortened_hold_moves_the_hard_deadline and the trail_placed use check only the effect.",
+     "fix": "Assert state_ver + 1 for each transition. Add a named sequence: review written at version v, then tighten_state_stop, then manage_merge returns STALE."
+    },
+    {
+     "severity": "minor",
+     "file": "tests/unit/position/test_manage_eval.py",
+     "problem": "PM-6 formulas are untested where the funding fixtures make two values coincide. The mark always equals the entry (100), the held quantity always equals the entry quantity, and the inverse contract size (100) equals the mark. So N_mark, R_usd of the quantity held (deviation 8), and the inverse notional n*CS are never distinguished from wrong formulas. The planned_exit < following boundary and the entry wait of a short paying a negative rate are also never exercised.",
+     "evidence": "All SURVIVED: S28 (N at the entry price instead of the mark), S29 (R_usd of the entry quantity), S87 (inverse notional computed as q*P, unseen because CS == mark), S4 ('<' changed to '<='), S7 (signed rate instead of |f| in funding_entry_wait).",
+     "fix": "Use funding goldens with mark != entry, a reduced held quantity, an inverse case with mark != contract size, planned_exit == following_time, and SHORT with rate -0.0001 waiting."
+    },
+    {
+     "severity": "minor",
+     "file": "tests/unit/position/test_manage_eval.py",
+     "problem": "Several PM-2 and PM-3 terms have no test that makes them decide the outcome. The 5-tick term of max(0.25 ATR, 5 ticks): every test has 0.25 ATR >= 5 ticks. The exact factor 3 of g_min's spread term: the test is far above its boundary. TrailSpec.exchange_trail=False: never used. The activation price's use of start_r: only the default 1.5 is tested.",
+     "evidence": "All SURVIVED: S1 (TRAIL_STEP_TICKS 5 -> 1), S2 (5-tick term dropped), S3 (GAP_SPREAD_MULTIPLE 3 -> 4), S50 (exchange_trail flag ignored), S72 (activation fixed at 1.5R).",
+     "fix": "Add a trail-step golden with ATR < 20 ticks (e.g. ATR 0.1, tick 0.01, so 5 ticks binds), a spread-term boundary pair, an exchange_trail=False hold, and an activation golden with start_r 2."
+    },
+    {
+     "severity": "minor",
+     "file": "src/trader_domain/manage_eval.py",
+     "problem": "The ADD_TRAIL activatePrice is rounded toward the entry (lines 333-339), so for an off-grid level the exchange trailing order activates up to one tick BEFORE +start_r R. That contradicts AMENDMENT 6's 'trailing only after +1.5R', while the internal chandelier gate is exact (MFE >= start_r).",
+     "evidence": "repro.py R3: entry 100.00, stop 98.01 (R 1.99). The activation is 102.98, which is 1.4975R. The exact value 102.985 should go to 102.99.",
+     "fix": "Round the activation price AWAY from the entry (onto the profit side). Add a golden with an off-grid 1.5R."
+    },
+    {
+     "severity": "minor",
+     "file": "src/trader_domain/manage_eval.py",
+     "problem": "funding_entry_wait (lines 491-501) waits only when 0 < T_f - now <= 300 s. A paying bar-close entry at T_f, or within the next 5 s, therefore proceeds. Those 5 seconds are the settlement window that the plan's 'waits until T_f + 5 s' exists to avoid. The test pins now == T_f -> None (test_manage_eval.py line 637).",
+     "evidence": "repro.py R2, LONG, rate 0.0005: T_f-1 s waits until T_f+5 s; T_f+0, +1 and +4 s all return None.",
+     "fix": "Wait for now in [T_f - 300 s, T_f + 5 s), returning T_f + 5 s. Update the pinned case and add +1 s and +4 s cases."
+    },
+    {
+     "severity": "minor",
+     "file": "src/trader_domain/manage_eval.py",
+     "problem": "The automatic cluster reduction floors the requested share to the step (_partial_exit, line 722). That undoes cluster_reduce_plan's deliberate round-UP ('reduces at least the exact share'), so the cluster can stay above its cap after the reduction PM-7 says runs 'until under the cap'.",
+     "evidence": "repro.py R5: share 0.25 of 10.001 asks for 2.50025, but the REDUCE is 2.500.",
+     "fix": "For CLUSTER_DRIFT_REDUCE, use ceil_step (capped at the quantity held, so it may become a CLOSE). Keep floor_step for review REDUCE. Add a golden."
+    },
+    {
+     "severity": "minor",
+     "file": "src/trader_domain/manage_eval.py",
+     "problem": "Precedence and record fields are untested. Which CLOSE names the step when several fire (line 881), the tie-break between equal stops (907), the tie-break between equal reductions (903), the merged review keeping the code's notes and review_requested (1026-1028), cluster ranking per unit of contribution (527), the reset of the ladder carry after a placed slice (400), and raising a REDUCE to the smallest placeable quantity (722; equivalent under the fixtures because min_qty == step) can all change without a failing test. The wrong M§23 reason or category then ends up in the exit record.",
+     "evidence": "All SURVIVED: S13 (max instead of min for the CLOSE winner), S14 and S77 (tie-breaks reversed), S79 and S80 (merge drops notes and review request), S32 (rank by remaining R only; the fixture's order is the same either way), S81 (carry not reset: a 3-target ladder with a merged first slice over-allocates), S76.",
+     "fix": "Add a golden with two simultaneous CLOSEs (e.g. liquidation buffer plus time stop -> LIQUIDATION_BUFFER), a BTC shock with be_R 1.0 (tie at the same level -> BTC_SHOCK_TIGHTEN and its category), equal reductions, a merge that keeps notes and PORTFOLIO_RISK, a cluster fixture where R/contribution and R order differ, a 3-target ladder with a dust first slice, and filters with min_qty > step."
+    },
+    {
+     "severity": "minor",
+     "file": "src/trader_domain/manage_eval.py",
+     "problem": "When any CLOSE is present, _assemble drops a tighter pending stop and stop_after reverts to state.stop (lines 879-895). The engineer relaxed PP-2 to allow this (property lines 237-238). PM-8 says 'the tighter wins', and PM-4 says no exit plan may depend on reduce-only orders being accepted in NO_TRADING. If the market close is rejected, the position is left on the looser stop instead of the break-even or liquidation-restore stop the code had computed.",
+     "evidence": "test_a_review_close_supersedes_a_pending_stop_move: mark 102.50, code break-even 100.27, review CLOSE -> stop_after 98.00. This is the engineer's open issue (f).",
+     "fix": "Keep the tightest admissible TIGHTEN_STOP next to the CLOSE (stop_after = tightest, cover = the quantity held until flat), and restore the unconditional PP-2 assertion merged.stop_after >= code.stop_after. Otherwise record the decision to drop it explicitly with the lead."
+    }
+   ],
+   "verdict": "CHANGES REQUESTED, before merging lane E. The code is pure L0: exact Fractions, Decimal output in an Inexact-trapping context, frozen values, no clock, randomness or float. I recomputed the formulas by hand and they match the plan and the documented decisions: break-even 100.27/99.73, g_min, the chandelier, the half-even and clamped callback, the liquidation restore, the funding thresholds and the time-stop boundaries. The tests pass and so do the engineer's 24 listed mutants; I did not re-run those. Independently I found 2 real code defects. (1) A brain review can force an exit without THESIS_INVALIDATED: a near-mark TIGHTEN_STOP at any R, or a hard deadline 1 ns after now. Both are accepted APPLIED, which defeats the user's AMENDMENT 6 rule. (2) tp_filled counts filled slices while tp_ladder treats it as a target index, so after a merged slice fills, a target already used is placed again at a level the mark has passed. Test strength: I ran 42 extra mutants on private copies (.cache/claude-85437152/mut/rv-OPE-15/strength/). 30 survived both the deterministic set and the property file under HYPOTHESIS_PROFILE=ci (500 examples). The survivors that matter: the PM-1 wrong-side case (a stop beyond the liquidation price passes as safe, and the PP-1 generator never produces LP between the stop and the mark); the AMENDMENT 6 +1R floor of the BTC-shock, cluster-drift, SAMPLE/ESTIMATE and TP1 paths, which can be lowered to 0.6-0.95R; the state_ver bumps that M10-42 relies on; several PM-6 terms hidden because the fixtures have mark == entry == contract size; the 5-tick trail term; and the precedence of reasons. Minor code issues: the trail activation rounds before +1.5R, the funding entry wait skips [T_f, T_f+5 s), the cluster reduction is floored below its share, and a CLOSE drops a tighter pending stop. Files: the scripts and results are in C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f/.cache/claude-85437152/mut/rv-OPE-15/strength/: mutants.py, driver.py, results_batch1.json, results.json, repro.py, run_batch1.log."
+  }
+ ],
+ "fix": {
+  "status": "DONE",
+  "files_changed": [
+   "C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f/src/trader_domain/manage_eval.py",
+   "C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f/src/trader_domain/manage_vocab.py",
+   "C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f/tests/unit/position/oracle.py",
+   "C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f/tests/unit/position/test_manage_eval.py",
+   "C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f/tests/unit/position/test_manage_vocab.py",
+   "C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f/tests/unit/position/test_position_properties.py"
+  ],
+  "windows_result": "Final tree, PYTHONPATH=<worktree>/src. tests/unit/position at dev: 151 passed in 3.96s. At HYPOTHESIS_PROFILE=ci: 151 passed in 13.92s. Property file alone at dev: 9 passed, wall 3.94-4.47s (sum of calls about 3.6s). The previous property file on the same loaded laptop took 4.59-4.79s. Windows tests/architecture (test_process_boundaries deselected): 659 passed, 4 failed, all outside my files. Two are SCOPE-STREAM hits on src/trader_domain/stream_seam.py:294 '/ws/v5/business', a tracked file another lane has in flight. Two are VEN-3: coin_map.py _REFERENCE_RULES, and market_render_observe.py _REST_HOST, which trip after another lane's in-flight venues.py and test_venue_static.py edits.",
+  "linux_result": "Authoritative leg B. Run 1: tests/unit/position, label OPE15-R2-POS, snapshot 1098 files, started 2026-10-23T12:06:33Z: outcomes {passed: 151}, exit 0. Run 2: ONE run of tests/architecture, label OPE15-R2-ARCH, started 12:01:21Z: 685 passed, 4 failed, none in OPE-15 files (grep 'manage_' in the log gives 0). The 4 failures: (1) test_process_boundaries IMP-3 pywin32 (the known ledger item); (2, 3) test_step_1b_scope_law_holds_in_src and test_src_never_names_the_private_side_of_the_exchange, both on stream_seam.py:N SCOPE-STREAM '/ws/v5/business' (another lane's modified tracked file); (4) test_every_mapping_keyed_by_segments_is_total_or_binance_scoped VEN-3 on coin_map.py _REFERENCE_RULES. coin_map.py itself is unmodified; the test trips because another lane's in-flight venues.py edit changed the segment set. All my files were last written by 12:00:43Z, before both snapshots. Logs: .cache/claude-85437152/mut/ope15-r2/linux_legB_position.log and linux_legB_architecture.log.",
+  "lint_types": "ruff check on the 2 modules and tests/unit/position: All checks passed. ruff format --check: all files formatted. mypy --strict on manage_eval.py, manage_vocab.py and tests/unit/position/*.py (8 source files): Success, no issues found.",
+  "findings_resolution": "I reproduced all 19 findings against the unmodified code before changing anything (exp1/2/3.py and strength/repro.py: E1 STALE, E2 APPLIED 100.12, E3 activation 1.04 = 4/3R, ladder [(104,0.497)], M1 NOT_SHORTER, M2 stop_after 98.00 inside LP+buffer, M3 raises at ATR 3, M4 backwards ladder accepted, R1 a/b APPLIED, R2 None at T_f+0/+1/+4 s, R3 102.98 = 1.4975R, R4 [(104,3),(106,3)], R5 2.500). All are real; none rebutted.\n\nF1 and F9(a), review tighten before +1R / beyond the rules, major. FIXED. New rule_stop_ceiling() and _review_tightening: without THESIS_INVALIDATED a review stop may go only as far as the code's own rules at the current MFE. Before MFE +1R there is no move at all (ReviewOutcome.BEFORE_ONE_R). Before the trailing start it may reach at most the break-even level; from the start, at most the tighter of break-even and the chandelier (TIGHTER_THAN_RULES otherwise). THESIS_INVALIDATED keeps the previous behaviour. New goldens: MFE 0.25R with 100.12/99.00 and 0.4R with 100.42 give BEFORE_ONE_R; the boundary 102.00 accepts and 101.99 refuses (be_R 2), and a best mark of 102.20 with the mark at 101.50 accepts. The ceiling is 100.27 / 100.28 long and 99.73 / 99.72 short, and from the trailing start the chandelier 101.50 / 101.51. PP-2 now asserts against the oracle that a non-INVALIDATED review never moves stop_after before +1R and never past max(code stop, ceiling) after it.\n\nF9(b) and F6, deadline vectors, major and minor. FIXED by removing ReviewDirective.hard_deadline_ns and ReviewOutcome.NOT_SHORTER. Plan 6.10: ReviewV1 has 'no horizon field: by schema'. A review can therefore neither shorten nor extend the time stop, and a THESIS_INVALIDATED close can no longer be dropped over a deadline. Pinned by test_a_review_directive_has_exactly_the_review_v1_fields and test_a_review_has_no_horizon_and_never_moves_the_time_stop. SET_TRAIL stays OPEN for OP17 and the brain lead; it is written into the ReviewDirective docstring.\n\nF2, state_ver bumped on extremes, major. FIXED: observe_mark no longer bumps it. The stop, quantity/targets, deadline and trail transitions still do. New: test_a_review_stays_fresh_through_new_mark_extremes (an INVALIDATED close after a new worst mark is APPLIED), and the pinned state test now expects version 0.\n\nF3 and F10, ladder index after a merged slice, major. FIXED. TpSlice has a new 'through' field (targets used up). ManageState.tp_filled now counts targets used, not slices. after_reduce(take_profit: TpSlice | None) stores slice.through and refuses a slice whose targets are already used. Goldens: exp2 gives [(104,0.503,2),(106,0.497,3)], then after the fill [(106,0.497,3)]; R4 gives (104,3.001),(106,3.000) and then only 106. The oracle now returns through. A new PP-4 sequence property fills slices one at a time and asserts each next ladder equals the rest of the first and the oracle's.\n\nF4 and F15, activation rounded toward the entry, minor. FIXED: rounded away (ceil for a long, floor for a short). Goldens: 102.985 goes to 102.99 (mark 102.99 gives activate None), the short 97.015 goes to 97.01, and 1.045 goes to 1.05. start_r 2 gives 104.00. The oracle gets activation().\n\nF5, F18 and F19, a CLOSE drops pending stop moves, minor. FIXED: _assemble keeps the tightest admissible TIGHTEN_STOP after the CLOSE (and CANCEL_ENTRY) as the fallback, sized to the quantity held, and stop_after names it. Goldens: time stop plus LP 97.70/0.40 gives [CLOSE TIME_STOP_HIT, TIGHTEN 98.10 LIQUIDATION_BUFFER] with stop_after 98.10 beyond LP+buffer; a review CLOSE keeps BE 100.27. PP-2 is unconditional again (merged.stop_after >= code.stop_after). PP-1 now requires the stop beyond LP+buffer after any decision unless no admissible restore exists.\n\nF7, protection resized before the fill, minor. FIXED: TIGHTEN_STOP and ADD_TRAIL carry the quantity held. cover_quantity is the post-fill cover, and after_reduce resizes it. The cluster golden is now [(TIGHTEN_STOP, 10.000), (REDUCE, 2.500)] with cover 7.500, and the next decision after after_reduce sizes the stop to 7.500. PP-3/4 is updated.\n\nF8, ladder order, minor. FIXED. ExitProfile refuses at entry anchors that are not beyond the entry or not each further than the one before, and a short's R target at or below zero. A new tp_prices() clamps a target that the ATR offset or rounding pushed behind the previous one (or the entry) to the first tick beyond it, instead of raising in the loop. Goldens: 102.02 at ATR 1.5 and 102.01 at ATR 3; a level 0.05 beyond the entry lands at 100.01 long and 99.99 short. The oracle gets clamp_prices().\n\nF11, PM-1 far side untested, major. FIXED. Goldens: LP 98.50/0.40 gives 98.90 (long), LP 101.50 gives 101.10 (short), and buffer 0 on an on-grid LP gives 98.51 / 101.49. The PP-1 generator now draws LP on both sides of the stop (strictly on the loss side of the mark), includes buffer 0, and compares the restore with oracle.restore.\n\nF12, +1R floors only probed at 0.9/1.2, major. FIXED: 102.00 acts and 101.99 holds for the BTC shock, cluster drift, SAMPLE/ESTIMATE and TP1 paths. Also added: SAMPLE with best 102.40 and mark 101.00 holds (R_now decides).\n\nF13, state_ver bumps untested, major. FIXED: test_every_change_a_review_depends_on_bumps_the_state_version and test_a_review_written_before_a_stop_move_is_stale.\n\nF14, PM-6 coincident fixtures, minor. FIXED. Goldens: mark 101 at 0.00499 closes and mark 99 at 0.00501 holds; held 5 at 0.005 closes and at 0.0049 holds; inverse at mark 101 with 0.0051 holds; following == deadline holds and +1 ns closes; a SHORT at -0.0001 waits.\n\nF16, entry wait window, minor. FIXED: the window is [T_f - 300 s, T_f + 5 s); T_f, T_f+1 s and T_f+5 s-1 ns wait; T_f+5 s gives None.\n\nF17, cluster reduction floored, minor. FIXED: _partial_exit(round_up=True) for CLUSTER_DRIFT_REDUCE (10.001 x 0.25 gives 2.501); a review REDUCE still floors (2.500).\n\nF19, precedence and record fields untested, minor. FIXED with goldens: two CLOSEs give LIQUIDATION_BUFFER/RISK_INCREASE; a BTC-shock tie at be_R 1 gives BTC_SHOCK_TIGHTEN; equal reductions give REVIEW_INVALIDATED; a merge keeps the notes and PORTFOLIO_RISK; the cluster rank is A before B by R per unit; the carry restarts (R4); min_qty 0.010 > step raises a REDUCE to 0.010.\n\nMutations: 83 drafted (.cache/claude-85437152/mut/ope15-r2/mutations.py), each applied to its own scratch copy under mut/ope15-r2/src/<id>/. Baseline deterministic set: 142 passed. Result: 83/83 KILLED by named tests AND the deterministic set; survivors []; the shared files' sha256 was unchanged after the run. Informational property-only check (ci): M10-29b, M10-34b, A6-7, A6-8, LAD-1, LAD-2, PM1-1, PM1-1b and PM1-2 are each also caught by property file 3. A6-8 and PM1-2 were caught only after the review and buffer generators were widened. A6-8c (a stricter ceiling) and A6-9c (activation) are killed only by named tests, which is expected.",
+  "deviations_from_plan": "1) The AMENDMENT 6 review rule takes the stronger of the two readings the reviewers offered: without THESIS_INVALIDATED, NO stop move at all before MFE +1R (not merely 'not at or past the entry'), then the code's own ceiling (break-even, then the tighter of break-even and the chandelier). This matches F9's property and the user's words 'never because of an ordinary dip inside the stop'. A review may still tighten anything when THESIS_INVALIDATED, and within the rules after +1R ('close or tighten only'). 2) ReviewDirective.hard_deadline_ns is removed to match ReviewV1 (plan 6.10, no horizon field) instead of being gated; ReviewOutcome.NOT_SHORTER is removed and BEFORE_ONE_R and TIGHTER_THAN_RULES are added. shorten_hold stays as a state transition for code or human use. 3) Ladder overlap is handled by clamping one tick beyond the previous target (the entry for the first), the reviewer's first option, instead of merging. 4) The execution contract for OP16 is written in the manage_eval docstring: CLOSE first, the tightest stop as fallback until flat, stops and trail sized to the quantity held, cover after the fill. 5) The ManageState.tp_filled semantics changed from slices filled to targets used; after_reduce's take_profit parameter changed from bool to TpSlice | None. No tracked file and no file outside my NEW set was edited; support.py is unchanged.",
+  "open_issues": "a) Records for the lead, not made (they are tracked files I may not edit): readme-answers/HANDOFF should record (i) the AMENDMENT 6 review rule above (F1/F9 'record the rule in readme-answers if the user decides it'), (ii) 'a review has no horizon' (ReviewV1 6.10), and (iii) the OP16 execution contract (CLOSE first plus fallback stop; protection sized to the quantity held; cover after the fill). b) OPEN for OP17 with the brain lead: ReviewV1's SET_TRAIL has no ReviewDirective mapping (ADD_TRAIL is CODE_ONLY); the validator must refuse it or map it (for example only after +1.5R), as the reviewer noted from HB-02. c) Plan acceptance 'property file 3 at most 3 s at dev': on this loaded laptop the file takes 3.94-4.47 s wall (about 3.6 s in calls) at 100 examples, against 4.59-4.79 s for the previous version under the same conditions. Not met here before or after; it needs a measurement on an idle machine or the gate. d) Still out of lane E scope as before: the P4 liquidation binding and M10-43, the LE2 ParamSpecs, PP-9 and BookMetrics. e) Linux architecture failures belong to other lanes (stream_seam.py SCOPE-STREAM; coin_map VEN-3 after the venues.py change) plus the known pywin32 IMP-3. f) Scratch evidence: .cache/claude-85437152/mut/ope15-r2/ (mutations.py, driver.py, propcheck.py, results.json, run.log, report_subset.json, Linux logs).",
+  "needs_other_files": "No code registration is needed: tests/architecture passes for these modules on Linux (no failure names manage_*). Documentation only, for the lead: docs/spec/readme-answers.md and docs/HANDOFF.md should record the AMENDMENT 6 review-ceiling rule, 'no review horizon (ReviewV1 6.10)', the OP16 execution contract, and the open SET_TRAIL decision for OP17.",
+  "tests_added": [
+   "test_manage_eval.py::test_the_spread_term_is_exactly_three_spreads",
+   "test_manage_eval.py::test_the_five_tick_term_binds_when_a_quarter_atr_is_smaller",
+   "test_manage_eval.py::test_the_activation_price_is_rounded_away_from_the_entry",
+   "test_manage_eval.py::test_the_activation_follows_the_trailing_start",
+   "test_manage_eval.py::test_no_exchange_trailing_order_when_the_profile_says_so",
+   "test_manage_eval.py::test_a_stop_on_the_far_side_of_the_liquidation_price_is_restored",
+   "test_manage_eval.py::test_a_zero_buffer_on_a_liquidation_price_on_the_tick_still_keeps_one_tick",
+   "test_manage_eval.py::test_a_close_keeps_the_liquidation_restore_as_its_fallback",
+   "test_manage_eval.py::test_the_first_reason_names_a_close_when_several_fire",
+   "test_manage_eval.py::test_the_funding_notional_is_at_the_mark",
+   "test_manage_eval.py::test_the_funding_budget_is_the_r_of_the_quantity_held",
+   "test_manage_eval.py::test_the_soft_funding_close_needs_the_exit_strictly_before_the_next_funding",
+   "test_manage_eval.py::test_a_merged_target_is_used_up_when_its_slice_fills",
+   "test_manage_eval.py::test_the_carry_restarts_after_a_placed_slice",
+   "test_manage_eval.py::test_a_target_the_atr_pushes_back_is_clamped_one_tick_further",
+   "test_manage_eval.py::test_a_ladder_off_the_step_or_past_its_targets_is_refused",
+   "test_manage_eval.py::test_a_btc_shock_names_the_break_even_it_shares_with_the_plain_rule",
+   "test_manage_eval.py::test_the_cluster_reduction_rounds_up_to_the_step",
+   "test_manage_eval.py::test_a_review_close_keeps_the_codes_stop_move_as_the_fallback",
+   "test_manage_eval.py::test_a_review_reduction_is_raised_to_the_minimum_quantity",
+   "test_manage_eval.py::test_a_review_without_an_invalidated_thesis_never_moves_the_stop_before_one_r",
+   "test_manage_eval.py::test_the_review_floor_is_one_r_of_mfe_exactly",
+   "test_manage_eval.py::test_a_review_without_an_invalidated_thesis_goes_no_further_than_the_rules",
+   "test_manage_eval.py::test_a_review_stays_fresh_through_new_mark_extremes",
+   "test_manage_eval.py::test_a_review_written_before_a_stop_move_is_stale",
+   "test_manage_eval.py::test_a_merged_review_keeps_the_codes_notes_and_its_review_request",
+   "test_manage_eval.py::test_a_review_has_no_horizon_and_never_moves_the_time_stop",
+   "test_manage_eval.py::test_every_change_a_review_depends_on_bumps_the_state_version",
+   "test_manage_eval.py: +1R boundary pairs (102.00 acts, 101.99 holds) added to the TP1, SAMPLE/ESTIMATE, BTC-shock and cluster-drift tests; SAMPLE R_now-not-MFE case; inverse at mark 101; equal-reduction tie; cluster rank per unit; wait window cases",
+   "test_manage_vocab.py::test_a_review_directive_has_exactly_the_review_v1_fields",
+   "test_manage_vocab.py::test_a_take_profit_slice_uses_up_one_to_three_targets",
+   "test_manage_vocab.py::test_the_ladder_order_is_checked_at_entry",
+   "test_position_properties.py::test_pp4_filling_the_ladder_slice_by_slice_never_places_a_target_twice",
+   "test_position_properties.py: PP-1 rewritten (LP on both sides of the stop, buffer 0 drawn, restore == oracle, a close keeps the restore); PP-2 unconditional plus the AMENDMENT 6 oracle ceiling; PP-3/4 cover and sizing; review strategy spans the stop-to-mark band"
+  ],
+  "mutations": [
+   {
+    "id": "M10-29",
+    "edit": "the liquidation-buffer comparison flipped",
+    "path": "src/trader_domain/manage_eval.py",
+    "old": "    return gap > 0 and gap >= Fraction(buffer)",
+    "new": "    return gap > 0 and gap <= Fraction(buffer)",
+    "tests": [
+     "tests/unit/position/test_manage_eval.py::test_a_stop_beyond_the_liquidation_buffer_needs_nothing",
+     "tests/unit/position/test_manage_eval.py::test_a_stop_inside_the_buffer_is_tightened_to_the_first_safe_tick"
+    ],
+    "verified": "KILLED: named 2 failed; deterministic 6 failed, 136 passed"
+   },
+   {
+    "id": "M10-29b",
+    "edit": "PM-1 side ignored: a stop beyond LP counts as safe (reviewer S95)",
+    "path": "src/trader_domain/manage_eval.py",
+    "old": "    return gap > 0 and gap >= Fraction(buffer)",
+    "new": "    return gap != 0 and abs(gap) >= Fraction(buffer)",
+    "tests": [
+     "tests/unit/position/test_manage_eval.py::test_a_stop_on_the_far_side_of_the_liquidation_price_is_restored"
+    ],
+    "verified": "KILLED: named 1 failed; deterministic 2 failed, 140 passed; property PP-1 also fails"
+   },
+   {
+    "id": "M10-30",
+    "edit": "the trail accepts a chandelier below the stop",
+    "path": "src/trader_domain/manage_eval.py",
+    "old": "            elif gain > 0 and _admissible(ctx, level):",
+    "new": "            elif _admissible(ctx, level):",
+    "tests": [
+     "tests/unit/position/test_manage_eval.py::test_a_chandelier_below_the_stop_never_loosens_it"
+    ],
+    "verified": "KILLED: named 1 failed; deterministic 1 failed, 141 passed"
+   },
+   {
+    "id": "M10-30b",
+    "edit": "the merge keeps the loosest stop",
+    "path": "src/trader_domain/manage_eval.py",
+    "old": "        tightest = max(stops, key=",
+    "new": "        tightest = min(stops, key=",
+    "tests": [
+     "tests/unit/position/test_manage_eval.py::test_the_chandelier_starts_at_one_and_a_half_r_on_a_closed_bar",
+     "tests/unit/position/test_manage_eval.py::test_the_tighter_of_review_and_code_wins"
+    ],
+    "verified": "KILLED: named 2 failed; deterministic 4 failed, 138 passed"
+   },
+   {
+    "id": "M10-31",
+    "edit": "the stop rounded away from the entry",
+    "path": "src/trader_domain/manage_eval.py",
+    "old": "    if level > entry or (level == entry and sign > 0):",
+    "new": "    if level < entry or (level == entry and sign > 0):",
+    "tests": [
+     "tests/unit/position/test_manage_eval.py::test_levels_round_onto_the_tick_toward_the_entry",
+     "tests/unit/position/test_manage_eval.py::test_an_off_grid_break_even_is_rounded_toward_the_entry"
+    ],
+    "verified": "KILLED: named 5 failed, 3 passed; deterministic 10 failed, 132 passed"
+   },
+   {
+    "id": "M10-32",
+    "edit": "a break-even stop through or too near the mark accepted",
+    "path": "src/trader_domain/manage_eval.py",
+    "old": "        return\n    if _admissible(ctx, level):",
+    "new": "        return\n    if True:",
+    "tests": [
+     "tests/unit/position/test_manage_eval.py::test_break_even_through_or_too_near_the_mark_keeps_the_old_stop"
+    ],
+    "verified": "KILLED: named 1 failed; deterministic 4 failed, 138 passed"
+   },
+   {
+    "id": "M10-33",
+    "edit": "dust left (the last slice no longer takes a dust remainder)",
+    "path": "src/trader_domain/manage_eval.py",
+    "old": "    if slices and remainder > 0 and _below_minimum(filters, remainder, slices[-1][0]):",
+    "new": "    if False:",
+    "tests": [
+     "tests/unit/position/test_manage_eval.py::test_a_dust_slice_merges_forward_and_a_dust_remainder_is_closed_by_the_last_slice"
+    ],
+    "verified": "KILLED: named 1 failed; deterministic 1 failed, 141 passed"
+   },
+   {
+    "id": "M10-34",
+    "edit": "the cover not resized after a reduction",
+    "path": "src/trader_domain/manage_eval.py",
+    "old": "        cover = state.quantity - _amount(reduction.quantity)",
+    "new": "        cover = state.quantity",
+    "tests": [
+     "tests/unit/position/test_manage_eval.py::test_the_cluster_reduction_needs_auto_reduce_and_resizes_the_cover",
+     "tests/unit/position/test_manage_eval.py::test_an_invalidated_review_closes_or_reduces"
+    ],
+    "verified": "KILLED: named 2 failed; deterministic 2 failed, 140 passed"
+   },
+   {
+    "id": "M10-34b",
+    "edit": "the stop resized to the post-reduce cover BEFORE the fill (finding 7)",
+    "path": "src/trader_domain/manage_eval.py",
+    "old": "        chosen.append(reduction)\n",
+    "new": "        chosen = [replace(s, quantity=cover) for s in chosen]\n        chosen.append(reduction)\n",
+    "tests": [
+     "tests/unit/position/test_manage_eval.py::test_the_cluster_reduction_needs_auto_reduce_and_resizes_the_cover"
+    ],
+    "verified": "KILLED: named 1 failed; deterministic 1 failed, 141 passed; property PP-3/4 also fails"
+   },
+   {
+    "id": "M10-35",
+    "edit": "ADD becomes a management action",
+    "path": "src/trader_domain/manage_vocab.py",
+    "old": "    TIGHTEN_STOP = \"TIGHTEN_STOP\"\n",
+    "new": "    ADD = \"ADD\"\n    TIGHTEN_STOP = \"TIGHTEN_STOP\"\n",
+    "tests": [
+     "tests/unit/position/test_manage_vocab.py::test_manage_action_is_pinned_and_has_no_risk_increasing_member",
+     "tests/unit/position/test_manage_vocab.py::test_every_management_action_maps_to_a_non_entry_intent_action"
+    ],
+    "verified": "KILLED: named 2 failed; deterministic 3 failed, 139 passed"
+   },
+   {
+    "id": "M10-36",
+    "edit": "a management action becomes an ADD intent",
+    "path": "src/trader_domain/manage_vocab.py",
+    "old": "        ManageAction.REDUCE: IntentAction.REDUCE,",
+    "new": "        ManageAction.REDUCE: IntentAction.ADD,",
+    "tests": [
+     "tests/unit/position/test_manage_vocab.py::test_every_management_action_maps_to_a_non_entry_intent_action"
+    ],
+    "verified": "KILLED: named 1 failed; deterministic 1 failed, 141 passed"
+   },
+   {
+    "id": "M10-37",
+    "edit": "a time-stop CLOSE blocked by an entry condition (BTC shock)",
+    "path": "src/trader_domain/manage_eval.py",
+    "old": "    if time_stop_due(profile, state, now_ns=facts.now_ns, mfe_r=ctx.mfe_r, r_now=ctx.r_now):",
+    "new": "    if time_stop_due(profile, state, now_ns=facts.now_ns, mfe_r=ctx.mfe_r, r_now=ctx.r_now) and not facts.btc_shock_down:",
+    "tests": [
+     "tests/unit/position/test_manage_eval.py::test_a_close_is_never_blocked_by_an_entry_condition"
+    ],
+    "verified": "KILLED: named 1 failed; deterministic 1 failed, 141 passed"
+   },
+   {
+    "id": "M10-38",
+    "edit": "the time stop off by one (exclusive deadline)",
+    "path": "src/trader_domain/manage_eval.py",
+    "old": "    if now_ns >= hard_deadline(profile, state):",
+    "new": "    if now_ns > hard_deadline(profile, state):",
+    "tests": [
+     "tests/unit/position/test_manage_eval.py::test_the_hard_time_stop_closes_exactly_at_the_deadline"
+    ],
+    "verified": "KILLED: named 1 failed; deterministic 4 failed, 138 passed"
+   },
+   {
+    "id": "M10-39",
+    "edit": "the funding sign ignored",
+    "path": "src/trader_domain/manage_eval.py",
+    "old": "    return side_sign(side) * Fraction(rate) * notional",
+    "new": "    return abs(Fraction(rate)) * notional",
+    "tests": [
+     "tests/unit/position/test_manage_eval.py::test_funding_that_is_received_never_closes"
+    ],
+    "verified": "KILLED: named 1 failed; deterministic 2 failed, 140 passed"
+   },
+   {
+    "id": "M10-40",
+    "edit": "an emergency exit not reduce-only",
+    "path": "src/trader_domain/manage_vocab.py",
+    "old": "        ManageAction.CLOSE: ExitStyle.REDUCE_ONLY_MARKET,",
+    "new": "        ManageAction.CLOSE: ExitStyle.STOP_MARKET,",
+    "tests": [
+     "tests/unit/position/test_manage_vocab.py::test_exits_are_reduce_only_market_and_two_algo_slots_suffice",
+     "tests/unit/position/test_manage_eval.py::test_a_data_invalidation_closes_reduce_only_and_cancels_the_working_entry"
+    ],
+    "verified": "KILLED: named 2 failed; deterministic 5 failed, 137 passed"
+   },
+   {
+    "id": "M10-41",
+    "edit": "a review loosening accepted",
+    "path": "src/trader_domain/manage_eval.py",
+    "old": "    if ctx.sign * (level - Fraction(ctx.state.stop)) <= 0:\n        return ReviewOutcome.NOT_TIGHTER",
+    "new": "    if False:\n        return ReviewOutcome.NOT_TIGHTER",
+    "tests": [
+     "tests/unit/position/test_manage_eval.py::test_a_review_never_loosens_the_stop"
+    ],
+    "verified": "KILLED: named 1 failed; deterministic 1 failed, 141 passed"
+   },
+   {
+    "id": "M10-41b",
+    "edit": "a state stop loosening accepted",
+    "path": "src/trader_domain/manage_eval.py",
+    "old": "    if side_sign(profile.side) * (stop - state.stop) <= 0:\n        raise ValueError(\"a stop only tightens\")",
+    "new": "    if False:\n        raise ValueError(\"a stop only tightens\")",
+    "tests": [
+     "tests/unit/position/test_manage_eval.py::test_the_state_stop_only_tightens_and_the_cover_follows_the_position"
+    ],
+    "verified": "KILLED: named 1 failed; deterministic 1 failed, 141 passed"
+   },
+   {
+    "id": "M10-42",
+    "edit": "a review for another state version applied",
+    "path": "src/trader_domain/manage_eval.py",
+    "old": "    if review.state_ver != state.state_ver:",
+    "new": "    if False:",
+    "tests": [
+     "tests/unit/position/test_manage_eval.py::test_a_review_for_another_state_version_is_ignored"
+    ],
+    "verified": "KILLED: named 1 failed; deterministic 3 failed, 139 passed"
+   },
+   {
+    "id": "M10-42b",
+    "edit": "tighten_state_stop does not bump state_ver (S61a; M10-42c/d/e for shorten_hold, trail_placed, after_reduce likewise KILLED)",
+    "path": "src/trader_domain/manage_eval.py",
+    "old": "    return replace(state, stop=stop, state_ver=state.state_ver + 1)",
+    "new": "    return replace(state, stop=stop, state_ver=state.state_ver)",
+    "tests": [
+     "tests/unit/position/test_manage_eval.py::test_a_review_written_before_a_stop_move_is_stale",
+     "tests/unit/position/test_manage_eval.py::test_every_change_a_review_depends_on_bumps_the_state_version"
+    ],
+    "verified": "KILLED: named 2 failed; deterministic 3 failed, 139 passed"
+   },
+   {
+    "id": "M10-42f",
+    "edit": "observe_mark bumps state_ver again (every review goes STALE, finding 2)",
+    "path": "src/trader_domain/manage_eval.py",
+    "old": "        worst_at_ns=at_ns if worse else state.worst_at_ns,\n    )",
+    "new": "        worst_at_ns=at_ns if worse else state.worst_at_ns,\n        state_ver=state.state_ver + 1,\n    )",
+    "tests": [
+     "tests/unit/position/test_manage_eval.py::test_a_review_stays_fresh_through_new_mark_extremes",
+     "tests/unit/position/test_manage_eval.py::test_the_state_starts_at_the_fill_and_follows_the_marks"
+    ],
+    "verified": "KILLED: named 2 failed; deterministic 2 failed, 140 passed"
+   },
+   {
+    "id": "M10-44",
+    "edit": "the trailing order replaces the fixed stop move",
+    "path": "src/trader_domain/manage_eval.py",
+    "old": "    if stops:\n        tightest = max(",
+    "new": "    if stops and not any(s.action is ManageAction.ADD_TRAIL for s in candidates):\n        tightest = max(",
+    "tests": [
+     "tests/unit/position/test_manage_eval.py::test_the_exchange_trailing_order_is_added_once_and_never_replaces_the_stop"
+    ],
+    "verified": "KILLED: named 1 failed; deterministic 2 failed, 140 passed"
+   },
+   {
+    "id": "A6-1",
+    "edit": "break-even allowed before +1R (floor 0.5)",
+    "path": "src/trader_domain/manage_vocab.py",
+    "old": "BREAK_EVEN_MIN_R: Final = Decimal(1)",
+    "new": "BREAK_EVEN_MIN_R: Final = Decimal(\"0.5\")",
+    "tests": [
+     "tests/unit/position/test_manage_vocab.py::test_break_even_is_never_before_one_r",
+     "tests/unit/position/test_manage_eval.py::test_a_filled_first_target_moves_to_break_even_only_after_one_r"
+    ],
+    "verified": "KILLED: named 3 failed, 1 passed; deterministic 8 failed, 134 passed"
+   },
+   {
+    "id": "A6-2",
+    "edit": "trailing allowed before +1.5R (floor 1.0)",
+    "path": "src/trader_domain/manage_vocab.py",
+    "old": "TRAIL_MIN_START_R: Final = Decimal(\"1.5\")",
+    "new": "TRAIL_MIN_START_R: Final = Decimal(\"1.0\")",
+    "tests": [
+     "tests/unit/position/test_manage_vocab.py::test_trailing_never_starts_before_one_and_a_half_r"
+    ],
+    "verified": "KILLED: named 2 failed, 1 passed; deterministic 2 failed, 140 passed"
+   },
+   {
+    "id": "A6-3",
+    "edit": "a review closes or reduces without THESIS_INVALIDATED",
+    "path": "src/trader_domain/manage_eval.py",
+    "old": "    elif action in _EXITS and review.category is not ExitCategory.THESIS_INVALIDATED:",
+    "new": "    elif False:",
+    "tests": [
+     "tests/unit/position/test_manage_eval.py::test_a_review_close_needs_an_invalidated_thesis"
+    ],
+    "verified": "KILLED: named 1 failed; deterministic 1 failed, 141 passed"
+   },
+   {
+    "id": "A6-5b",
+    "edit": "BTC shock / cluster drift +1R floor exclusive (S5; A6-4b, A6-5, A6-6, A6-6b floor variants likewise KILLED)",
+    "path": "src/trader_domain/manage_eval.py",
+    "old": "    at_one_r = ctx.r_now >= _ONE_R",
+    "new": "    at_one_r = ctx.r_now > _ONE_R",
+    "tests": [
+     "tests/unit/position/test_manage_eval.py::test_a_btc_shock_moves_cluster_longs_at_one_r_to_break_even",
+     "tests/unit/position/test_manage_eval.py::test_a_cluster_drift_asks_for_a_review_and_moves_one_r_trades_to_break_even"
+    ],
+    "verified": "KILLED: named 2 failed; deterministic 2 failed, 140 passed"
+   },
+   {
+    "id": "A6-7",
+    "edit": "a non-INVALIDATED review may move the stop before +1R (finding 1/9)",
+    "path": "src/trader_domain/manage_eval.py",
+    "old": "        if ceiling is None:\n            return ReviewOutcome.BEFORE_ONE_R",
+    "new": "        if ceiling is None:\n            ceiling = Fraction(ctx.facts.mark)",
+    "tests": [
+     "tests/unit/position/test_manage_eval.py::test_a_review_without_an_invalidated_thesis_never_moves_the_stop_before_one_r",
+     "tests/unit/position/test_manage_eval.py::test_the_review_floor_is_one_r_of_mfe_exactly"
+    ],
+    "verified": "KILLED: named 2 failed; deterministic 2 failed, 140 passed; property PP-2 also fails"
+   },
+   {
+    "id": "A6-8",
+    "edit": "a non-INVALIDATED review stop beyond the rules accepted (A6-7b/7c/8b/8c/8d variants likewise KILLED)",
+    "path": "src/trader_domain/manage_eval.py",
+    "old": "        if ctx.sign * (level - ceiling) > 0:\n            return ReviewOutcome.TIGHTER_THAN_RULES",
+    "new": "        if False:\n            return ReviewOutcome.TIGHTER_THAN_RULES",
+    "tests": [
+     "tests/unit/position/test_manage_eval.py::test_a_review_without_an_invalidated_thesis_goes_no_further_than_the_rules"
+    ],
+    "verified": "KILLED: named 1 failed; deterministic 1 failed, 141 passed; property PP-2 also fails"
+   },
+   {
+    "id": "A6-9",
+    "edit": "the trail activation rounded toward the entry (finding 4)",
+    "path": "src/trader_domain/manage_eval.py",
+    "old": "    return (math.ceil(count) if sign > 0 else math.floor(count)) * Fraction(tick)",
+    "new": "    return toward_entry(raw, Fraction(profile.entry_price), Fraction(tick), sign)",
+    "tests": [
+     "tests/unit/position/test_manage_eval.py::test_the_activation_price_is_rounded_away_from_the_entry"
+    ],
+    "verified": "KILLED: named 1 failed; deterministic 1 failed, 141 passed"
+   },
+   {
+    "id": "LAD-1",
+    "edit": "the ladder indexed by slice count, not targets used up (finding 3/10)",
+    "path": "src/trader_domain/manage_eval.py",
+    "old": "        used = take_profit.through",
+    "new": "        used = used + 1",
+    "tests": [
+     "tests/unit/position/test_manage_eval.py::test_a_merged_target_is_used_up_when_its_slice_fills"
+    ],
+    "verified": "KILLED: named 1 failed; deterministic 1 failed, 141 passed; property PP-4 sequence also fails"
+   },
+   {
+    "id": "LAD-3",
+    "edit": "a target pushed behind the previous one is not clamped (finding 8)",
+    "path": "src/trader_domain/manage_eval.py",
+    "old": "        if sign * (price - floor) <= 0:\n            count = floor / step",
+    "new": "        if False:\n            count = floor / step",
+    "tests": [
+     "tests/unit/position/test_manage_eval.py::test_a_target_the_atr_pushes_back_is_clamped_one_tick_further"
+    ],
+    "verified": "KILLED: named 1 failed; deterministic 1 failed, 141 passed"
+   },
+   {
+    "id": "PM1-1",
+    "edit": "a CLOSE drops the pending stop move (finding 5/18)",
+    "path": "src/trader_domain/manage_eval.py",
+    "old": "        if tightest is not None:\n            steps.append(tightest)\n",
+    "new": "",
+    "tests": [
+     "tests/unit/position/test_manage_eval.py::test_a_close_keeps_the_liquidation_restore_as_its_fallback",
+     "tests/unit/position/test_manage_eval.py::test_a_review_close_keeps_the_codes_stop_move_as_the_fallback"
+    ],
+    "verified": "KILLED: named 2 failed; deterministic 2 failed, 140 passed"
+   },
+   {
+    "id": "PM6-1",
+    "edit": "the entry wait ignores the settlement seconds after T_f (finding 16)",
+    "path": "src/trader_domain/manage_eval.py",
+    "old": "    near = -FUNDING_WAIT_AFTER_S * NS_PER_S < lead <= FUNDING_WAIT_WINDOW_S * NS_PER_S",
+    "new": "    near = 0 < lead <= FUNDING_WAIT_WINDOW_S * NS_PER_S",
+    "tests": [
+     "tests/unit/position/test_manage_eval.py::test_a_bar_plan_on_the_paying_side_waits_past_a_near_funding"
+    ],
+    "verified": "KILLED: named 1 failed; deterministic 1 failed, 141 passed"
+   },
+   {
+    "id": "PM7-1",
+    "edit": "the automatic cluster reduction floored (finding 17)",
+    "path": "src/trader_domain/manage_eval.py",
+    "old": "                    ctx, reason, facts.cluster_reduce, REASON_CATEGORY[reason], round_up=True",
+    "new": "                    ctx, reason, facts.cluster_reduce, REASON_CATEGORY[reason], round_up=False",
+    "tests": [
+     "tests/unit/position/test_manage_eval.py::test_the_cluster_reduction_rounds_up_to_the_step"
+    ],
+    "verified": "KILLED: named 1 failed; deterministic 1 failed, 141 passed"
+   }
+  ]
+ }
+}

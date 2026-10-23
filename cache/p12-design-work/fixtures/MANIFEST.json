@@ -1,0 +1,43 @@
+{
+ "fixture": "P12-P4 manifest: sha256 of every generated JSON file and of the two source copies; the klines .gz files are verified only by the sha256 of their decompressed bytes (raw_sha256), not of the gzip bytes; README.md and p12_fixtures.py are not listed",
+ "generated": {
+  "cpcv_goldens.json": {
+   "bytes": 39669,
+   "sha256": "5e819f28409c3b5ed39d6adcbe02b2cfdc79276e8355a033e6cb18d8b0a698ef"
+  },
+  "dsr_goldens.json": {
+   "bytes": 17000,
+   "sha256": "a57dc91c60d57e26c565821a37b4aba44b2664ba25fe339419f1ad20ff07a215"
+  },
+  "pbo_goldens.json": {
+   "bytes": 105184,
+   "sha256": "2acb652aa9a172afb449e081826117d7211eb10eef6f1b1ad75438f1a20ac240"
+  },
+  "slc1_parity/slc1_parity.json": {
+   "bytes": 261345,
+   "sha256": "8abbbccbd4c71d6911d49ebc0130e41e0fb3cbf9f6fe43a2d86b4456c3c5d6da"
+  }
+ },
+ "inputs": {
+  "slc1_parity/source/hour_close_momentum-top2-12d.json": {
+   "bytes": 17856,
+   "sha256": "e79fd24d8b97355d8b5dce8e7bbb07724e770709371de51e01ec199f946c9d0f"
+  },
+  "slc1_parity/source/hour_close_momentum.py": {
+   "bytes": 10345,
+   "sha256": "a4dc18df5251855719d2f537c72f16d9cc54cf48c0deffab559a2b274a4a3a3e"
+  }
+ },
+ "klines": {
+  "slc1_parity/BTCUSDT-12d.json.gz": {
+   "raw_bytes": 743401,
+   "raw_sha256": "083317a68c621f70d78d321cbb9541465da2a0438b88c6db3219351537965a80",
+   "original": ".cache/research/klines/BTCUSDT-12d.json"
+  },
+  "slc1_parity/ETHUSDT-12d.json.gz": {
+   "raw_bytes": 762770,
+   "raw_sha256": "0fa1aafa7e24a5d5f4f4a7145de3bcf43592ccba26195f10f0907fdc2198c95d",
+   "original": ".cache/research/klines/ETHUSDT-12d.json"
+  }
+ }
+}

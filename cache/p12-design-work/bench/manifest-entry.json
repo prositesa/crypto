@@ -1,0 +1,23 @@
+{
+ "_comment": "PROPOSED entry for .cache/sync-router/manifest.json (not applied). The lead adds it after copying this folder to C:/Users/NSDAA/CRYPTO/.cache/p12-design-work/bench/; then 'C:/Python314/python.exe -I scripts/sync_state.py deploy' runs the offline tests in Docker (no network), copies the kit and runs its --selftest on the router. Remove this _comment key when pasting.",
+ "name": "p12_bench",
+ "src": "cache/p12-design-work/bench/p12_bench.py",
+ "dst": "/home/trader/p12_bench.py",
+ "mode": "0644",
+ "test": {
+  "argv": [
+   "{python}",
+   "-I",
+   "../../sync-router/docker_unittest.py"
+  ],
+  "cwd": "cache/p12-design-work/bench"
+ },
+ "after": [
+  "/data/recorder/venv/bin/python",
+  "-I",
+  "-B",
+  "/home/trader/p12_bench.py",
+  "--selftest"
+ ],
+ "restart": null
+}

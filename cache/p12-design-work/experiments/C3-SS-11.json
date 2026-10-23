@@ -1,0 +1,668 @@
+{
+ "schema": "p12.experiment_spec_draft/1",
+ "draft_id": "XSD-C3",
+ "file": "C3-SS-11.json",
+ "status": "DRAFT",
+ "status_note": "data only: not REGISTERED (the P12 BT8 ExperimentRegistry registers), never run; nothing here activates, arms or trades anything",
+ "origin": "KNOWLEDGE",
+ "drafted": "2026-10-23",
+ "task": "P12-P6 (.cache/ROADMAP.md; .cache/p12-design/PLAN.md 6.0 P6)",
+ "queue": {
+  "position": null,
+  "of": 111,
+  "wave": null,
+  "wave_title": null,
+  "seq": null,
+  "runs_with_wave": null,
+  "order_source": "CANON.md testing order, second note: trap flags, fade versus follow on the same events, inside the existing ledger T029; not numbered in the queue",
+  "companion": true,
+  "stages": [
+   "ABLATION_ON_CONSUMERS_WITH_TWINS"
+  ],
+  "stage1_reasons": [],
+  "preconditions": [
+   "PRE-HARNESS: measurements and harness frozen with defaults only before wave 1 (CIQ-VAL-01..09, SS-01, SS-03, SS-04, SS-08, SS-22, VWV-P01, VWV-P02, VWV-P04, VWV-M01, VWV-M02, CIQ-CND-00, CIQ-IND-00, CIQ-REG-01, CIQ-REG-03, DRV-01, DRV-07) (CANON.md testing order, first note).",
+   "PRE-CODE: the rule exists as a Phases 10-11 RuleSpec with ParamSpecs in a human-reviewed release that closes every core grammar gap listed under parse (E13); until then the draft can be REGISTERED, never run (P12 BT8, law S5).",
+   "PRE-LAB: Phase 12 BT1-BT13 exist and the Stage 1 archive manifest is approved (Q2)."
+  ]
+ },
+ "rule": {
+  "canonical_id": "SS-11",
+  "name": "Trap flags: false breakout and stop run (detect and avoid only)",
+  "family": "swing-structure",
+  "subfamily": "breakout",
+  "kind": "feature",
+  "side": "see definition",
+  "aliases": [],
+  "phase": "Phase 10 feature",
+  "canon_verdict": "ALREADY PLANNED",
+  "verdict_reason": "Equal-high/low and sweep flags are T029 Phase 10 features and the FAILED_BREAK exit is part of SS-03; the entry block must still beat a random veto.",
+  "evidence": {
+   "grade": "moderate",
+   "note": "Osler 2003/2005: stops cluster beyond levels and price often accelerates through them, which argues against an automatic fade."
+  },
+  "brain_card": "Shown as the planned feature or guard it maps to.",
+  "origin_register": "merge/swing-structure.json"
+ },
+ "hypothesis": {
+  "role": "GATE_OR_FILTER",
+  "h1": "Applying SS-11 (Trap flags: false breakout and stop run (detect and avoid only)) to its consumer rules raises their out-of-sample net expectancy lower bound with no worse drawdown or CVaR than the ungated consumers, and the gate beats each of its canon comparators (comparators.rule). It never raises size or opens a trade.",
+  "h0": "The gated consumers are no better than the ungated ones or than the canon comparators.",
+  "source": "role template GATE_OR_FILTER; the comparators are canon SS-11 comparators",
+  "side": "see definition",
+  "verdicts": "PASS, FAIL or INSUFFICIENT_DATA from lab_gate.evaluate (P12 BT13); a REJECT is a valid result (P12 BT16).",
+  "honest_prior": "CANON: of the 111 Lab candidates 100 have weak evidence and 11 moderate, none strong; most are expected to fail after costs. Results are hypothetical."
+ },
+ "rule_spec_ref": {
+  "kind": "Phases 10-11 RuleSpec and LE2 ParamSpec, by hash; lab_spec defines no rule grammar of its own (P12 4.2)",
+  "rule_spec_hash": null,
+  "param_spec_hash": null,
+  "status": "PENDING: written as code in a human-reviewed release (P10 OP12; CANON E13)"
+ },
+ "definition": {
+  "inputs": "SS-09 levels, SS-10 grid, SS-01 confirmed highs and lows, vr (volume family), closed bars",
+  "units": "ATR; bars; vr ratio",
+  "rule": "FALSE_BREAK_UP = a close above a confirmed peak or registry level with vr < 1 or failing the SS-03 filter, then within 3 bars (search 1-6) a close back below with vr > 1; mirror for down. STOP_RUN = an intrabar pierce of an equal-high cluster (>= 2 confirmed highs within 0.25 ATR, equality tick-aware within max(2 ticks, 0.05 ATR)) or of a grid level by >= 0.2 ATR that closes back inside within 1-3 bars with vr >= 1.5. Action: the FAILED_BREAK exit applies at once to open breakout trades; a 10-bar block on new breakout entries at that level applies only after it beats a random veto with the same block rate. The bot reacts only after other traders' sweeps and never pushes price; any fade is T029's own test (fade versus follow on the same events).",
+  "event_time": "at the closing bar that completes the flag",
+  "look_ahead_guard": "closed bars only"
+ },
+ "definition_conventions": {
+  "canon_shared_conventions": {
+   "bars": "closed klines only (x = true); t = the last closed bar; every event stored as (event, signal_bar, confirm_bar, values) and visible only when confirm_bar <= t (VWV-M01)",
+   "units": "prices in quote currency; volume in quote notional (COIN-M contracts x face value); distances in ATR = Wilder ATR(14) of the setup timeframe through t-1 unless stated; rV, rS, CL dimensionless (VWV-P01)",
+   "timeframes": "1h and 4h first, 1d next, 15m only on the top liquidity tier, 5m execution timing only; entries on 15m/1h/4h, climax and fresh-ground detection on 4h/1d/1w",
+   "stop_buffer": "max(0.1 ATR, 2 ticks, current spread), arm 0.2 ATR + max(1 tick, spread) (conflict R13)",
+   "stop_entry_delta": "max(1 tick, 0.05 x ATR_t)",
+   "rr_min": "net reward-to-risk floor 1.5 [1.0-3.0] after CM-1 costs and expected funding (WYK-G04, owned by risk-execution)",
+   "trend_state": "from the swing-structure family when frozen; VSA MT default until then (VWV-G01)",
+   "grammar": "new primitives proposed by the batches (vsa_event, close location, spread ratio, volume class, LV2, bars_since, sig_bar, rom, test_bar, multi-state plans, VWV-Y01 state predicates) need a human-approved release; a plan may name a VWV rule as a trigger only after it passes LAB_to_PAPER (brain AMENDMENT 2)",
+   "brains_role": "metalabeling (BATCH-1 CHAN2E-01): the brains take, skip or shrink the next trade of a named, validated VWV setup; they never read VSA or Wyckoff from charts; nothing here may raise size"
+  },
+  "canon_shared_safety": "No canonical rule raises risk, size or leverage or touches a user-owned limit; every adding or averaging-down specification in the sources is a rejected arm or a Risk Engine negative test (RX-03); adds only to winners within the original budget (RX-04); nothing trades before backtest, OOS, crash replay, final holdout and PAPER (LAB_to_PAPER, M§77).",
+  "scope": "REFERENCE: canon shared.conventions are written from the VWV family (they cite VWV-M01, VWV-P01 and VWV-G01). For this family the family_overrides win: SS-08 timeframes, and the RX-02 structural-stop buffer (the same value as stop_buffer). rr_min is owned by risk-execution (canon text: WYK-G04); the grammar line is CANON E13 and brains_role restates CIQ-VAL-10, both canon-wide. stop_entry_delta applies only where a rule names a stop-entry without its own offset (lead to confirm).",
+  "family_overrides": {
+   "timeframes": {
+    "text": "Timeframes: 1d primary, 4h secondary, 1h cost-stress only, 1w only for weekly patterns.",
+    "source": "SS-08"
+   },
+   "stop_buffer": {
+    "text": "buf = max(0.1 x ATR14, 2 ticks, spread) (arm: 0.2 x ATR14 + max(1 tick, spread))",
+    "source": "RX-02 (ALREADY PLANNED): the structural stop; the same value as shared.conventions.stop_buffer"
+   }
+  },
+  "safety_note": "shared.safety is canon-wide. Its PAPER step is read under P12 AMENDMENT 1 (paper and shadow in parallel, never a gate in front of GO LIVE); see success_keys.canon_gate_superseded_part."
+ },
+ "test_protocol": {
+  "layering": "CANON E6: Validation rules stay layered: CIQ-VAL-01..12 are general; SS-08, VWV-M02 and CIQ-CND-07 are family addenda.",
+  "family": "SS-08",
+  "general": {
+   "source": "CIQ-VAL-01..09 (general; frozen with defaults before wave 1, CANON.md testing order first note)",
+   "trial_unit": {
+    "owner": "CIQ-VAL-03",
+    "text": "Each rule x variant x timeframe x family x RAW/VOL x grid point is one trial, registered before any result is viewed, in exactly one family ledger."
+   },
+   "defaults_first_and_cap": {
+    "owner": "CIQ-VAL-03",
+    "text": "Defaults run first (funnel and leakage report) before any grid; at most 6 searched parameters per rule stage; structural parameters (pivot k, zigzag size) frozen per timeframe before any entry rule is fitted."
+   },
+   "ledger_statistics": {
+    "owner": "CIQ-VAL-03",
+    "text": "Gate statistics over the whole ledger: DSR >= 0.95, PBO <= 0.20 from CPCV (6 groups, 2 test), Hansen SPA or White's reality check, Benjamini-Hochberg q = 0.1 on stage-1 p-values."
+   },
+   "stage2_budget": {
+    "owner": "CIQ-VAL-03",
+    "text": "Stage-2 budget about 20 trials per Tier A family."
+   },
+   "combining": {
+    "owner": "CIQ-VAL-03",
+    "text": "Combining indicators multiplies trials."
+   },
+   "walk_forward": {
+    "owner": "CIQ-VAL-04",
+    "text": "Rolling walk-forward with 12 months train and 3 months test in 3-month steps on 4h and 1d (declared shorter windows: 6m/1m on 1h, 2m/2w on 15m)."
+   },
+   "floors": {
+    "owner": "CIQ-VAL-05",
+    "text": "Gate floors (all that apply): at least 200 pooled OOS trades, 365 days and 3 regimes (LR 8.3); at least 50 distinct event days for event rules; n_eff >= 300 per family x timeframe for candle-pattern families, measured with a timestamp-clustered bootstrap; at least 30 per reported cell."
+   },
+   "below_floor": {
+    "owner": "CIQ-VAL-05",
+    "text": "Below a floor the result is INSUFFICIENT DATA (M§41) with no further tuning or loosening."
+   },
+   "inference": {
+    "owner": "CIQ-VAL-05",
+    "text": "Inference uses a date- or week-block bootstrap because perpetuals co-move with BTC (TRIAGE T093 measured an effective N of 1.18 for four crypto longs); report raw count beside effective N."
+   },
+   "scope_of_pass": {
+    "owner": "CIQ-VAL-08",
+    "text": "A rule is used only in the families and timeframes where it passed."
+   },
+   "report_rows": "CIQ-VAL-07 (ADOPT): every Stage-2 report shows its rows (1)-(11): profit concentration, plateau, sub-periods, cross-symbol, bar-boundary anchors, regime split with BTC-beta-adjusted and equal-weight excess returns, long and short apart, the full denominator, capture ratio, objectivity, R accounting (summary of the canon text; the canon rule is the authority)"
+  },
+  "family_addendum": {
+   "source": "SS-08 Structure-family Lab harness addendum (RAW/VOL, day counts, Stage 1 replication, acceptance checklist, testing order) (ADOPT; canon.json definition)",
+   "applies": "canon SS-08 ledger.text: applies to T162, T165 and every SS ledger",
+   "timeframes": "Timeframes: 1d primary, 4h secondary, 1h cost-stress only, 1w only for weekly patterns.",
+   "raw_vol": "Every printed percentage runs twice: RAW and VOL (book number x sig/ref_sig; sig = stdev of daily log returns over 60 bars; ref_sig = 0.02, our assumption).",
+   "dollar_offsets": "Dollar offsets become ATR or tick buffers.",
+   "day_counts": "Day counts: 1 calendar day = 1 daily bar (primary), a 5/7 bar-count arm (Bulkowski) and Murphy's trading days x1.4 with the literal count as an arm.",
+   "universe_fills_costs": "Universe, fills, costs, sizing and gate as BATCH-1 section 7.0 plus CM-1, with the new rows: MARK-triggered stops fill on LAST with 2x slippage (10x in crash replay), crash days 2022-06 and 2022-11, cost share of gross profit, long and short apart, pre- and post-2021 apart.",
+   "inference": "Inference: date-clustered bootstrap (one market day is one observation), BTC-beta-adjusted returns.",
+   "trial_unit": "Ledger: each pattern x direction x timeframe x RAW/VOL x grid point is one trial; DSR and PBO over the whole ledger.",
+   "stage1": "Stage 1: descriptive replication against the book cells with N, the under-30 flag and a capture ratio (outcome labels offline only, never features).",
+   "stage2": "Stage 2: tradable backtests, at most about 20 trials per pooled Tier A family."
+  },
+  "precedence": "the rule's own definition, arms and ledger trial_rule > its family addendum (SS-08, VWV-M02 or CIQ-CND-07) > the general protocol (CIQ-VAL-01..09) > the P12 4.5 Lab defaults; a promo.lab.* key is never loosened by any of them (class H, P12 S7)"
+ },
+ "parse": {
+  "basis": "DRAFT parse against the TV v1 design text (P10 PLAN 6.6, 34 kinds) and the OP12 RuleSpec exit set. src/trader_domain/plan_vocab.py now exists uncommitted in the worktree (OP6 lane E, 2026-10-23); this parse agrees with its KIND_RULES (the same 34 kinds and codes P1..S12), its BarFrame (1m..1d, no 1w) and its WINDOWS_S (max 14400 s), checked by check_drafts.py while the module imports. rule_specs.py (OP12) is not in the tree yet. Re-run the parse when plan_vocab is merged. SUPPORTED = every primitive the experiment needs maps to a TV v1 kind or a RuleSpec exit; REFUSED = at least one named gap; NOT_APPLICABLE = a harness test with no RuleSpec. New primitives enter only through a human-reviewed code release, never at run time and never by an AI (CANON E13; P10 AMENDMENT 1). Authoritative status: the BT8/BT16 parser.",
+  "grammar": "P10 PLAN 6.6: one flat record {kind, symbol, source, tf, window_s, op, value, unit, ref}; tf in {1m, 5m, 15m, 1h, 4h, 1d}; window_s in {0, 1, 5, 10, 30, 60, 300, 900, 3600, 14400}; value a decimal string; ARM = ALL of <= 3, TRIGGER = ALL of <= 6 with <= 1 ANY group of <= 3, INVALIDATION = ANY of <= 4; NOT only on S1, S3, S9; every TRIGGER holds a DATA price predicate (P1, P3, P4 or S5) on STRICT data; max_entries = 1; the stop, <= 3 take-profits and the trailing spec are fixed at creation or resolved at fire by a code rule; horizon and invalidation locked at entry (tighten only); implicit guards G1-G10 added by the evaluator.",
+  "verdict": "REFUSED",
+  "tv1_kinds_used": [
+   "V1 VOLUME_RATIO"
+  ],
+  "exits_available": [
+   "STOP (exchange-side, fixed at creation; structural or ATR distance; never widened)",
+   "TP (at most 3 take-profits, resolved at fire)",
+   "TRAILING (spec fixed at creation)",
+   "TIME_STOP (hard and soft)",
+   "INVALIDATION (ANY of <= 4 TV v1 predicates; locked at entry, tighten only)"
+  ],
+  "core_gaps": [
+   {
+    "token": "SWING_PIVOT",
+    "missing": "causal confirmed swing pivots (ATR zigzag, fractal, percent reversal) with confirm_time",
+    "owner": "SS-01 (ADOPT, FEAT-SS detector library)",
+    "named_in_e13": false
+   },
+   {
+    "token": "LEVEL_REGISTRY",
+    "missing": "point-in-time support and resistance levels and zones as trigger references",
+    "owner": "SS-09 (Lab candidate itself) and the T083 level sources",
+    "named_in_e13": false
+   },
+   {
+    "token": "BREAK_STATE",
+    "missing": "close-confirmed BREAK_UP / BREAK_DOWN of a reference level with the SS-03 filter",
+    "owner": "SS-03 (ADOPT); E13 list",
+    "named_in_e13": true
+   },
+   {
+    "token": "FAILED_BREAK",
+    "missing": "FAILED_BREAK: a close back through a broken level within N bars (state or exit)",
+    "owner": "SS-03 (ADOPT); E13 list",
+    "named_in_e13": true
+   },
+   {
+    "token": "ROUND_NUMBER_GRID",
+    "missing": "round-number grid levels and the distance to them",
+    "owner": "SS-10 (ALREADY PLANNED, MI-F16)",
+    "named_in_e13": false
+   }
+  ],
+  "arm_only_gaps": [],
+  "note": "detect and avoid; fade versus follow in T029"
+ },
+ "grid": {
+  "arms": [
+   {
+    "arm": "Nison volume filter",
+    "source": "NIS-X02",
+    "setting": "light-volume break, heavy-volume reclaim",
+    "status": "counted arm"
+   },
+   {
+    "arm": "fade versus follow",
+    "source": "NIS-X02 / T029",
+    "setting": "same events, both directions",
+    "status": "counted arm"
+   }
+  ],
+  "arm_count": 2,
+  "arms_total": 2,
+  "structured": null,
+  "family_arms": [
+   {
+    "arm": "RAW versus VOL thresholds",
+    "source": "SS-08 (family addendum)",
+    "rule": "Every printed percentage runs twice: RAW and VOL (book number x sig/ref_sig; sig = stdev of daily log returns over 60 bars; ref_sig = 0.02, our assumption).",
+    "printed_percentages_found": [],
+    "status": "no printed percentage found by the engineer's scan: one arm (the registry re-checks)"
+   },
+   {
+    "arm": "day-count translation",
+    "source": "SS-08 (family addendum)",
+    "rule": "Day counts: 1 calendar day = 1 daily bar (primary), a 5/7 bar-count arm (Bulkowski) and Murphy's trading days x1.4 with the literal count as an arm.",
+    "day_counts_found": [],
+    "status": "no day or week count found by the engineer's scan: no translation arm"
+   }
+  ],
+  "trial_rule": "Ledger: each pattern x direction x timeframe x RAW/VOL x grid point is one trial; DSR and PBO over the whole ledger.",
+  "trial_rule_source": "SS-08 (family addendum): the structure-family trial unit",
+  "stage2_budget": "Stage 2: tradable backtests, at most about 20 trials per pooled Tier A family.",
+  "lab_trial_identity": "a trial = a distinct (spec_hash, window, universe); cost variants of one trial are the same trial; failed and aborted runs count; N never decreases (P12 4.5)",
+  "trial_count": "fixed at registration = the expanded grid (P12 BT8: trial count = registered grid)",
+  "param_specs": "PENDING: one ParamSpec (lo, hi, step, default, direction when raised) per tunable value, human-approved code (LE2; P10 OP12)"
+ },
+ "ledger": {
+  "text": "T029 features (MI sweep_rev, failed_brk) and T031 policy",
+  "proposed_triage": "T029",
+  "deflation": [
+   {
+    "applies_to": "the trap-flag features",
+    "scope": "DSR_family over T029 (MI sweep_rev, failed_brk)",
+    "source": "canon SS-11 ledger",
+    "quote": "T029 features (MI sweep_rev, failed_brk)"
+   },
+   {
+    "applies_to": "the trap policy",
+    "scope": "the T031 policy ledger",
+    "source": "canon SS-11 ledger",
+    "quote": "T031 policy"
+   }
+  ],
+  "global": "DSR_global >= 0.50 over every trial of the program (Q12)",
+  "triage": "TRIAGE.md 'Ledger numbers T162-T167 assigned (2026-10-15)'",
+  "batch_local_names": "card test_rule ledger names are batch-local (for example 'T163 ledger' in NIS cards); the binding ledger is proposed_triage (CANON E1 alias table)"
+ },
+ "universe_rule": {
+  "venue": "BINANCE",
+  "product_scope": [
+   {
+    "segment": "USD_M",
+    "family": "CRYPTO_PERPETUAL",
+    "role": "primary"
+   },
+   {
+    "segment": "COIN_M",
+    "family": "COIN_M_PERPETUAL",
+    "role": "secondary: inverse PnL in coin; VIRTUAL_WALLET in BACKTEST (Q16)"
+   }
+  ],
+  "excluded_products": [
+   {
+    "products": "QUARTERLY_DELIVERY, COIN_M_DELIVERY (dated futures)",
+    "reason": "DRAFT DEFAULT: the same underlyings as the perpetuals (no independent evidence); expiry and basis convergence change the cost model; a dated-futures scope needs its own registration (FV 8.3 product_scope)."
+   },
+   {
+    "products": "TRADIFI_PERPETUAL (Binance) and every TradFi or pre-market perpetual",
+    "reason": "DRAFT DEFAULT: the canon rules are specified for 24/7 crypto perpetuals; session breaks change the gap and candle conventions (CIQ-CND-08, VWV-T01 gaps); a TradFi arm needs its own registration. Binance TradFi stays ON for trading as decided; Bybit/OKX/Kraken TradFi stay OFF (Q-FV-3)."
+   },
+   {
+    "products": "spot, margin, options, events, exchange spreads, convert (all venues)",
+    "reason": "built but OFF by default (readme 2026-10-23; FV-L1); a lineage passes only for the products it was tested on (FV 8.3), so a non-futures scope needs its own registration after he switches that product ON."
+   }
+  ],
+  "scope_rule": "a lineage passes only for the products it was tested on (FV PLAN 8.3, BT-16 venue_scope widened to product_scope); futures-only by default (readme 2026-10-23; FV-L1)",
+  "point_in_time": "UniverseAt(t) (P12 BT6): listed_from <= t, delisted symbols included, SETTLED folders as separate epochs, dead bars never tradable, no exclusion from a future delist date, never ranked by today's volume",
+  "eligibility_at_t": "P4-eligible at t by the P4 AMENDMENT 1 liquidity limits (24 h quote volume >= 5,000,000 USD, size <= 0.1% of 24 h volume and <= 10% of visible depth, spread caps); spread and depth from LIQUIDITY_PROXY before book history exists (Q6)",
+  "liquidity_tiers": "BTC/ETH, top-50, median, tail by trailing quote volume at t (CM-1)",
+  "timeframes": {
+   "family_default": "Timeframes: 1d primary, 4h secondary, 1h cost-stress only, 1w only for weekly patterns.",
+   "source": "SS-08 (family addendum, CANON E6)",
+   "named_in_rule": [],
+   "rule": "timeframes named in the rule's own definition or arms win over the family default; the canon shared.conventions timeframes line is the VWV family line and is not applied to other families",
+   "named_scan": "engineer's scan of the definition and arms for timeframe tokens (includes data granularities such as 1m path data)"
+  },
+  "cost_floor": "a rule x timeframe x tier cell is not run when its median round-trip cost exceeds 0.15 R (CM-1)",
+  "data_tier": "T0 (1m trade, mark and index klines plus funding) for bar-close rules; T1 (aggTrades) at the gate for an intrabar level-cross entry with a median hold < 60 min (P12 4.4)",
+  "cross_venue_confirmation": {
+   "source": "P12 AMENDMENT 1 (2026-10-16 cross-venue confirmation); P10 AMENDMENT 2; KR plan BT-16 amendment (four venues; Kraken never confirms alone); readme rows :154 and :174",
+   "venues": [
+    {
+     "venue": "BYBIT",
+     "segment": "BYBIT_LINEAR",
+     "history": "/data/archive/bybit (router)"
+    },
+    {
+     "venue": "OKX",
+     "segment": "OKX_SWAP",
+     "history": "/data/archive/okx (router)"
+    },
+    {
+     "venue": "KRAKEN",
+     "segment": "KRAKEN_PF",
+     "history": "Kraken archive (KR plan)",
+     "rule": "a follower venue: never confirms alone"
+    }
+   ],
+   "method": "re-run with the same rules and each venue's own costs on the same coins",
+   "verdicts": {
+    "CONFIRMED": "passes on Binance and on at least one other venue (Kraken not alone): live probation at half size",
+    "BINANCE_ONLY": "twice the minimum trade count, a deflated-Sharpe threshold one step higher and a quarter size at probation, unless a documented Binance-specific mechanism explains it",
+    "OTHER_VENUE_CANDIDATE": "fails on Binance but passes elsewhere: kept; promotable with venue_scope = the venues where it passed"
+   },
+   "never": "the other venues' history never feeds a trade decision directly"
+  },
+  "family_note": "a wick-defined pivot must be confirmed on markPriceKlines, else UNVERIFIED and NO_TRADE for patterns using it (SS-01 guard)"
+ },
+ "window": {
+  "data_start": "per instrument epoch: first bar with volume > 0 or onboardDate (BT6); Binance USD-M monthly 1m klines from 2020-01, BTCUSDT 1m from 2019-09-08 through the Stage 0 REST gap fill",
+  "dev": {
+   "from": "epoch start",
+   "to_exclusive": "2025-10-01T00:00:00Z"
+  },
+  "final_holdout": {
+   "from": "2025-10-01T00:00:00Z",
+   "to": "end of data, frozen at registration",
+   "looks": 1,
+   "rule": "one fixed final holdout for every family, looked at once then burned (lab.max_test_looks 1)"
+  },
+  "burned": [],
+  "source": "CANON E8 (default taken; needs the GOVERN owner's sign-off) and P12 AMENDMENT 1 (E8 taken)"
+ },
+ "split_plan": {
+  "partition": [
+   "DEV (all selection)",
+   "FINAL_HOLDOUT (once)",
+   "FORWARD (shadow, paper)"
+  ],
+  "walk_forward": {
+   "mode": "rolling",
+   "train_months": 12,
+   "test_months": 3,
+   "step_months": 3,
+   "source": "CANON E8 and P12 AMENDMENT 1; the P12 4.5 class table differs for class B (1h: 180/30/30 d) and class D (1d: anchored from 730 d, 180 d test), and the general CIQ-VAL-04 declares shorter windows 6m/1m on 1h and 2m/2w on 15m: open point",
+   "min_train_trades": "lab.wf.min_train_trades 100",
+   "min_test_trades": "lab.wf.min_test_trades 20",
+   "selection": "plateau selection in train; positive-window fraction >= 0.6; degradation >= 0.5; anchored walk-forward as a diagnostic (REGIME_DRIFT)"
+  },
+  "cpcv": {
+   "groups": 10,
+   "test_groups": 2,
+   "splits": 45,
+   "paths": 9,
+   "statistic": "the 10th percentile of path mean R_net",
+   "fallback": "groups shorter than 3 x embargo: N = floor(window / (3 x embargo)) >= 6, else NOT_APPLICABLE",
+   "canon_note": "the general CIQ-VAL-03 names CPCV (6 groups, 2 test) for PBO; the drafts follow P12 4.5 (N 10, k 2, with N >= 6 as the fallback floor): open point"
+  },
+  "purge": "drop i if t_i < b1 and e_i + 15 s >= b0",
+  "embargo": "h = max(max_hold, feature lookback, 1% of the window) (CPCV only)",
+  "unit": "episode (lineage, source, P4 correlation cluster, 1-hour bucket); n_eff = Kish / DEFF / HAC (LP 5.2)"
+ },
+ "costs": {
+  "rule": {
+   "round_trip_bps": {
+    "BTCUSDT": 12,
+    "median_perpetual_10k_notional": 35
+   },
+   "components": "taker fee on both legs from commissionRate + per-side slippage bucket (BTC/ETH 1 bp, top-50 5 bps, median 12 bps, tail 30+ bps; doubled on crash days, 10x on stops in crash replay) + funding at every funding timestamp held, signed by side",
+   "rule_note": "Avoidance flag; the T029 fade, if tested, pays the standard costs."
+  },
+  "standard_cm1": {
+   "model": "CM-1 (BATCH-7 section 6.8), adopted unchanged by BATCH-2 6.7, BATCH-6 6.8 and BATCH-5 LAB-W5 step 5",
+   "round_trip_reference_bps": {
+    "BTCUSDT": "about 12 bps per taker round trip (2 x 0.05% fee + 2 x about 1 bp slippage)",
+    "median_perpetual_at_10k_notional": "about 35 bps per taker round trip (2 x 0.05% fee + 2 x about 12 bps book walk)"
+   },
+   "fees": "taker fee from commissionRate on every taker fill (market, stop-entry, stop-loss); maker fee only on limit fills that trade through by at least 1 tick",
+   "slippage": "T012 book walk; without book history by bucket per side: BTC/ETH 1 bp, top-50 5 bps, median 12 bps, tail 30+ bps; size-aware or stress slippage x2 on climax, shake and significant bars, x10 in crash replays",
+   "stops": "filled at the worse of the stop price and the next bar open plus 2 x slippage (10 x in crash replays); stop assumed first inside a bar",
+   "funding": "side x notional x historical fundingRate at every funding timestamp held (COIN-M in coin); reported separately from price P&L",
+   "latency": "orders at bar close + 1 s; Lab stop-entries fill at the worse of trigger and next 1m open with 100-500 ms injected latency",
+   "cost_floor": "an entry rule x timeframe x tier cell is not run when its median round-trip cost exceeds 0.15 R (VSA-D01); Weis wave entries need a median stop of at least 8 x cost_rt x price (cost <= 0.125 R, W5-R08); 15m entries only on the top liquidity tier; 5m and below are execution timing only",
+   "pass_condition": "OOS 90% lower confidence bound of net expectancy > 0 R after fees, slippage and funding, with at least 200 OOS trades and 50 distinct event days per rule x tier x timeframe (else INSUFFICIENT_DATA, no loosening)"
+  },
+  "costs_must_clear": "net expectancy > 0 R at the OOS 90% lower bound after CM-1 (about 12 bps round trip on BTC, about 35 bps on the median pair at 10k notional) plus funding; a timeframe whose median cost exceeds 0.15 R for a liquidity tier is dropped for that tier",
+  "fills": "decision at the close of t; fill at the open of t+1 plus 100-500 ms latency plus stressed slippage; stops fill at the worse of trigger and the next last-price trade; a stop beats a target inside the same bar; take-profit limits fill only on trade-through",
+  "fm2_stress": [
+   "Every gate uses STRESS fills: 2x (half-spread + slippage + impact + latency drift), fees x1, funding x1, p99 latency, worse-of fills, maker fills by trade-through only, adverse funding within +/-15 s (P12 4.4; Q10).",
+   "COST_FRAGILE (BASE positive, STRESS LCB < 0) fails; so does a gross edge below 1.5x the STRESS round-trip cost.",
+   "LATENCY_FRAGILE: net edge at 0.51 s below 50% of the edge at 0 s; LATENCY_SENSITIVE: expectancy drops > 50% with one extra bar of delay (needs T1 evidence). Every report carries the latency curve at {0, 0.005, 0.30, 0.51, 1, 5, 60} s.",
+   "Never filled at the decision price; never on a bar with trades = 0, after the delist time or before onboardDate; a fill above 10% of that minute's quote volume is LOW_LIQUIDITY at STRESS.",
+   "A liquidation loses the whole isolated margin and marks the run LIQUIDATION_PATH (fails every gate)."
+  ]
+ },
+ "comparators": {
+  "rule": [
+   "random veto with the same block rate",
+   "fade versus follow on the same events"
+  ],
+  "standard_set": "COMP-STD: (a) cash / NO_TRADE at 0R; (b) buy-and-hold and short-and-hold of the same perpetual at matched volatility with fees and funding; (c) matched random entries (side mix, frequency, time in market, holding time, stop/target geometry, symbol, hour-of-week, ATR decile; >= 1,000 seeds) plus a sanity check that each symbol's random baseline tracks its own price path; (d) T162 Donchian with identical stops and exits; (e) COMP-TSMOM; (f) COMP-PMA. Rule-specific twins: a price-only twin for any volume condition and a shuffled-volume placebo (one-day blocks within the symbol); the ungated arm for any gate; the no-overlay arm for any overlay; a random veto with the same block rate for any veto; the opposite trade on the same events (fade against follow); stage-1 matched controls and a label-permutation null for event studies; a known-null canary (random 'patterns' at the same frequency must show no edge); a causal EMA or Kalman baseline for adaptive filters; an SMA crossover with the same ATR stop (BATCH-1 §7.0). Pass: the OOS expectancy lower bound beats cash after costs AND the candidate beats (c)-(f) and its own twins after the deflated-Sharpe correction.",
+  "COMP-TSMOM": "volatility-scaled sign(r_28d); sign of the 20- and 60-bar return; B4-R32 ensemble 14/28/56/112 daily bars; a candidate must beat each",
+  "COMP-PMA": "price above/below its 20-day SMA (arms 50/100/200)",
+  "family_set": [
+   "(a) T162 Donchian breakout (SS-17) on the same symbols, timeframe and side with identical stop, target and time exit",
+   "(b) time-series momentum (B4-R32 core: volatility-scaled sign, ensemble 14/28/56/112 daily bars; B8-R00 arm: sign of the 20- and 60-bar return)",
+   "(c) price-to-moving-average ratio rule (Detzel et al. 2021)",
+   "(d) matched random entries (side, frequency, holding time, stop distribution; 1,000 seeds)",
+   "(e) cash, buy-and-hold and short-and-hold at matched volatility (reported; must beat a-d)"
+  ]
+ },
+ "success_keys": {
+  "authority": "promo.lab.* are class H, human-owned keys (P12 BT13, S7); values are the plan defaults, cited here, never set",
+  "lab_gate_keys": {
+   "promo.lab.min_trades": "200",
+   "promo.lab.min_n_eff": "150",
+   "promo.lab.min_days": "365",
+   "promo.lab.min_regimes": "3",
+   "promo.lab.min_symbols": "5",
+   "promo.lab.min_symbols_small_family": "3",
+   "promo.lab.oos_lcb_min_R": "0 (at 1x and 2x costs)",
+   "promo.lab.wf_positive_fraction": "0.6",
+   "promo.lab.wf_degradation": "0.5",
+   "promo.lab.param_stability": "0.6",
+   "promo.lab.dsr_family": "0.95",
+   "promo.lab.dsr_global": "0.50",
+   "promo.lab.pbo_max": "0.20 (never read alone; NO_EDGE if CASH is in-sample best in >= 50%)",
+   "promo.lab.mc_dd_p95_max": "0.30, bound by the user's own drawdown limit (Q13)",
+   "promo.lab.mc_p_mean_le0_max": "0.10",
+   "promo.lab.baseline_p_max": "0.05 (matched random entries, 1,000 draws)",
+   "promo.lab.concentration_symbol": "0.20",
+   "promo.lab.concentration_day": "0.25",
+   "promo.lab.concentration_regime": "0.60",
+   "promo.lab.year_positive_fraction": "0.6",
+   "promo.lab.gross_over_stress_cost_min": "1.5",
+   "promo.lab.crash_days_hash": "frozen in BT13 before any candidate runs"
+  },
+  "family_requirements": {
+   "family": "SS-08",
+   "general": {
+    "floors": "Gate floors (all that apply): at least 200 pooled OOS trades, 365 days and 3 regimes (LR 8.3); at least 50 distinct event days for event rules; n_eff >= 300 per family x timeframe for candle-pattern families, measured with a timestamp-clustered bootstrap; at least 30 per reported cell.",
+    "below_floor": "Below a floor the result is INSUFFICIENT DATA (M§41) with no further tuning or loosening.",
+    "scope_of_pass": "A rule is used only in the families and timeframes where it passed."
+   },
+   "addendum": {
+    "source": "SS-08 Structure-family Lab harness addendum (RAW/VOL, day counts, Stage 1 replication, acceptance checklist, testing order) (ADOPT; canon.json definition)",
+    "acceptance_checklist": "Acceptance checklist: leakage test; confirmed pivots with lag reported; closed-bar breakouts and next-open fills; executable exits; costs incl. funding; causal regime; training-fold medians; every candidate logged; outcome-defined parts removed; height in ATR; target-before-stop probabilities; comparators beaten; date-clustered inference; one ledger; >= 30 per cell and 200 per gate; walk-forward across crypto bull, bear and chop; crash replays; delisted symbols or SURVIVORSHIP_RISK; RAW and VOL; daily-boundary robustness; Binance-only volume acknowledged; liquidation buffer beyond the structural stop.",
+    "stage2_budget": "Stage 2: tradable backtests, at most about 20 trials per pooled Tier A family.",
+    "inference": "Inference: date-clustered bootstrap (one market day is one observation), BTC-beta-adjusted returns."
+   },
+   "relation_to_promo_lab": "The family floors are registered success criteria on top of the promo.lab.* keys; where both set a floor the stricter one applies; neither ever loosens a class H key (P12 BT13, S7)."
+  },
+  "lab_to_paper_extra": "OOS LCB >= 0 at 1x and 2x costs; zero leakage flags (incl. STALE_SIGNAL); the locked test passed; >= 3 regimes and >= 5 symbols (P12 4.5)",
+  "canon_gate": "LR 8.3 LAB_to_PAPER keys (>= 200 pooled trades, >= 365 days, >= 3 regimes, OOS expectancy lower bound >= 0 under stressed costs, DSR >= 0.95, PBO <= 0.20, baseline p <= 0.05, MC drawdown percentile <= 0.30, zero leakage flags incl. STALE_SIGNAL); date-clustered inference with >= 50 distinct event days and >= 30 per reported cell; beat every listed comparator out of sample; no CONCENTRATED flag; no LIQUIDATION_PATH in the crash replays 2020-03-12, 2021-05-19, 2025-10-10, 2022-06 and 2022-11; positive on the final holdout; then PAPER as a Challenger; no live trade before M77.",
+  "canon_gate_superseded_part": "The canon shared gate ends with 'then PAPER as a Challenger; no live trade before M77'. P12 AMENDMENT 1 (live from the first day at probation) supersedes the paper step as a gate; the M§77 GO LIVE confirmation itself is unchanged.",
+  "cost_pass_condition": "OOS 90% lower confidence bound of net expectancy > 0 R after fees, slippage and funding, with at least 200 OOS trades and 50 distinct event days per rule x tier x timeframe (else INSUFFICIENT_DATA, no loosening)",
+  "fm2": [
+   "Every gate uses STRESS fills: 2x (half-spread + slippage + impact + latency drift), fees x1, funding x1, p99 latency, worse-of fills, maker fills by trade-through only, adverse funding within +/-15 s (P12 4.4; Q10).",
+   "COST_FRAGILE (BASE positive, STRESS LCB < 0) fails; so does a gross edge below 1.5x the STRESS round-trip cost.",
+   "LATENCY_FRAGILE: net edge at 0.51 s below 50% of the edge at 0 s; LATENCY_SENSITIVE: expectancy drops > 50% with one extra bar of delay (needs T1 evidence). Every report carries the latency curve at {0, 0.005, 0.30, 0.51, 1, 5, 60} s.",
+   "Never filled at the decision price; never on a bar with trades = 0, after the delist time or before onboardDate; a fill above 10% of that minute's quote volume is LOW_LIQUIDITY at STRESS.",
+   "A liquidation loses the whole isolated margin and marks the run LIQUIDATION_PATH (fails every gate)."
+  ],
+  "crash_suite": [
+   "mandatory: 2020-03-12/13, 2021-05-19, 2025-10-10/11 (P12 4.5)",
+   "added (Q17): 2021-12-04, 2022-05-09..12, 2022-06-13, 2022-11-08..10, 2024-08-05",
+   "plus the top 10 days by |BTC 1d return| and by the cross-sectional median alt return, chosen and hashed in BT13 before any candidate runs",
+   "2025-10-10/11 lies inside the final holdout, so it is replayed only at holdout time (CANON E8)",
+   "pass: no LIQUIDATION_PATH, loss within the daily latch and the drawdown trip, trips acting"
+  ],
+  "regime_reports": "point-in-time labels; >= 3 regime_v0 buckets with n_eff >= 30; no bucket with n_eff >= 50 and UCB90 < 0 unless pre-registered; not CONCENTRATED (P12 4.5)",
+  "cross_venue": {
+   "CONFIRMED": "passes on Binance and on at least one other venue (Kraken not alone): live probation at half size",
+   "BINANCE_ONLY": "twice the minimum trade count, a deflated-Sharpe threshold one step higher and a quarter size at probation, unless a documented Binance-specific mechanism explains it",
+   "OTHER_VENUE_CANDIDATE": "fails on Binance but passes elsewhere: kept; promotable with venue_scope = the venues where it passed"
+  },
+  "capacity": "Report-only: net edge re-run at increasing position sizes with the depth- and volume-based slippage model; the capital at which the edge falls below costs is stored with the promotion record; no strategy is ever given more (P12 AMENDMENT 1, 2026-10-16).",
+  "on_pass": "P12 AMENDMENT 1 (the user, 2026-10-15): a candidate that passes the Phase 12 backtest gates may trade LIVE from the first day at PROBATION size (m_state 0.5); one that fails stays in shadow; shadow and paper run in parallel as comparison data, never as a gate in front of GO LIVE. It still trades only while armed by the brains (P4 AMENDMENT 3, RISK.NO_BRAIN_AUTHORITY), only on products the user has switched ON (futures by default, FV-L1), only for the products it was tested on (FV 8.3 product_scope), and never with more capital than its CAPACITY."
+ },
+ "risk_guard": {
+  "rule": "Size only through the Phase 4 chain (lab.ref_risk_fraction in the Lab), results in R; exchange-side STOP_MARKET on MARK, never widened (M24; T006 tighten-only); skip, never resize up, when the stop needs more than the user's max risk per trade; no adding to losers, no martingale, no averaging down (M26); adds to winners only where a rule says so, within the approved per-trade risk and re-approved by the Risk Engine; no single-order stop-and-reverse (M6-74); NO_TRADE on data gaps (M55); no user-owned limit is created, changed or loosened by any rule here.",
+  "always": [
+   "Sizing only through the Phase 4 chain: Mode R at lab.ref_risk_fraction 0.005 per symbol book, Mode B under the user's limit set from paper.starting_equity_usd 10000 (P12 BT12).",
+   "Exchange-side STOP_MARKET on MARK on every trade, never widened (M§24); INV_NO_MARTINGALE refuses averaging down (M§26; RX-03); a reversal is flatten then a new plan (RX-07).",
+   "No rule creates, changes or loosens a user-owned limit; promo.* and risk.limits.* are class H and human-owned (P12 S7)."
+  ]
+ },
+ "model_versions": {
+  "rule_spec_hash": null,
+  "param_spec_hash": null,
+  "plan_vocab": "TV v1 (P10 PLAN 6.6); hash pending OP6",
+  "fill_model_version": null,
+  "cost_model_version": null,
+  "latency_model_version": null,
+  "regime_model": "regime_v0 labels for reports (P12 4.5); regime v1 (P10) where S3 is used",
+  "trend_state": "the CIQ-REG-03 production state chosen in wave 2 (CANON E4)",
+  "feature_library": "FEAT-SS detector library (SS-01, SS-03, SS-04, SS-06, SS-22)",
+  "data_manifest_hash": null,
+  "limit_set_hash": null,
+  "code_version": null,
+  "lab_rng": "SplitMix64 counter streams (P12 BT1 lab_rng)",
+  "status": "every null is bound at registration (P12 BT8); results of different model versions are never pooled (LR-18)"
+ },
+ "seeds": {
+  "master_seed_hex": "714de1a5afe592ef",
+  "derivation": "first 16 hex digits of sha256('p12.experiment_spec_draft/1|<canonical id>'); deterministic, no randomness",
+  "streams": "lab_rng SplitMix64 keyed by (seed, experiment, trial, purpose)",
+  "purposes": {
+   "matched_random_baseline": "lab.baseline.draws 1000",
+   "stationary_bootstrap": "lab.mc.draws 5000; Politis-White block 5-100",
+   "cost_latency_slippage_mc": "lognormal sigma_ln 0.54 until calibrated",
+   "param_perturbation": "+/-1 grid step; stability >= 0.6",
+   "stop_failure_injection": "rate 0.002 per stop",
+   "latency_sampling": "inverse CDF of the latency model"
+  }
+ },
+ "labels": [
+  "HYPOTHETICAL",
+  "ASSUMES_ARMING (LAB_ASSUMED_ARMED in BACKTEST and SIMULATION only; H-5, Q7)",
+  "LIQUIDITY_PROXY (no book history before 2023; stressed 2x; Q6)",
+  "FILTERS_CURRENT (before our own daily exchangeInfo snapshots)",
+  "VIRTUAL_WALLET (COIN-M in BACKTEST; Q16)",
+  "APPROX (T0 trailing stops, mark-open funding, delivery settlement)",
+  "UNCALIBRATED (cost and latency models until calibrated; gates use STRESS)",
+  "SURVIVORSHIP_RISK when the monthly coverage gap exceeds 2% (BT6)"
+ ],
+ "cards": {
+  "home": [
+   {
+    "id": "NIS-D08",
+    "batch": 3,
+    "title": "Tweezers: equal highs or lows, used only as a booster",
+    "kind": "rule",
+    "batch_verdict": "ALREADY PLANNED",
+    "evidence": "weak",
+    "document": "Nison 2001, Japanese Candlestick Charting Techniques, 2nd ed. (Prentice Hall Press)",
+    "pages": "pp.87-93; glossary p.277",
+    "role_in_rule": "part: tweezers = equal-high/low flag (T029), booster stratum only; weekly standalone only if pooled n_eff >= 300",
+    "moved_by": [
+     {
+      "from": "candles-indicators-quant",
+      "to": "levels-support-resistance (or swing-structure)",
+      "reason": "Tweezers reduce to the T029 equal-high/low flag; used here only as a booster stratum."
+     }
+    ],
+    "warnings": [
+     "Equality must be tick-aware: within max(2 ticks, 0.05 ATR)",
+     "Weekly standalone only if the pooled effective sample is at least 300",
+     "Equal highs and lows are where stops cluster; react after sweeps, never cause them"
+    ],
+    "test_rule": null
+   },
+   {
+    "id": "NIS-X02",
+    "batch": 3,
+    "title": "Springs, upthrusts and failed new extremes",
+    "kind": "rule",
+    "batch_verdict": "ALREADY PLANNED",
+    "evidence": "weak",
+    "document": "Nison 2001, Japanese Candlestick Charting Techniques, 2nd ed. (Prentice Hall Press)",
+    "pages": "pp.55-57, 65, 72, 98, 144, 199-205; glossary p.283",
+    "role_in_rule": "part: springs and upthrusts as sweep_rev / failed_brk (T029); the Wyckoff entries are in that family",
+    "moved_by": [
+     {
+      "from": "volume-wyckoff-vsa",
+      "to": "swing-structure (traps)",
+      "reason": "the T029 sweep_rev / failed_brk flag half only"
+     },
+     {
+      "from": "candles-indicators-quant",
+      "to": "levels-support-resistance (or swing-structure)",
+      "reason": "Springs, upthrusts and failed new extremes (T029, sweep_rev, failed_brk)."
+     }
+    ],
+    "warnings": [
+     "Osler (2003): stops cluster beyond round numbers and price often accelerates through them, so do not fade automatically",
+     "React only after others' sweeps; the bot never causes one"
+    ],
+    "test_rule": null
+   },
+   {
+    "id": "B4-R08",
+    "batch": 4,
+    "title": "False-breakout and stop-run flags, used only to avoid traps",
+    "kind": "risk-rule",
+    "batch_verdict": "ALREADY PLANNED",
+    "evidence": "moderate",
+    "document": "Murphy 1999, Technical Analysis of the Financial Markets (NYIF), batch-4 rule set",
+    "pages": "pp.15-18, 64-65, 121-123",
+    "role_in_rule": "merged",
+    "moved_by": [
+     {
+      "from": "volume-wyckoff-vsa",
+      "to": "swing-structure (traps)",
+      "reason": "false-breakout and stop-run flags used to avoid traps"
+     },
+     {
+      "from": "candles-indicators-quant",
+      "to": "levels-support-resistance (or swing-structure)",
+      "reason": "False-breakout and stop-run flags (T029, T031)."
+     }
+    ],
+    "warnings": [
+     "Already T029 features and T031 policy; the entry block must beat a random veto with the same block rate first",
+     "Detect and avoid only; the bot never pushes price into stops",
+     "Fading the trap is T029's own separate test; Osler 2003 shows price often accelerates through stop clusters"
+    ],
+    "test_rule": null
+   }
+  ],
+  "cited": [],
+  "home_count": 3,
+  "home_lab_candidate_count": 0,
+  "hypothesis_rows": "P10 OP12 cards.py loads each home LAB card as a hypothesis row (id, source pages, test_rule, status QUEUED) under this draft",
+  "cited_rows": "a cited card carries its test_rule and pages for traceability only; its hypothesis row stays with hypothesis_row_owner (its home's draft, or the NOT_QUEUED appendix), so no card is queued twice"
+ },
+ "canon_notes": {
+  "open_issues": [],
+  "disagreements": [
+   "B4-R08: judge ADOPT, skeptic ALREADY PLANNED; final ALREADY PLANNED."
+  ],
+  "cross_refs": [],
+  "absorbed": [],
+  "adopted_parts": null
+ },
+ "provenance": {
+  "inputs_sha256": {
+   ".cache/knowledge/canon.json": "0a82611cb55b97639d218fc9949de6fea280392895b1751c4501e38535274275",
+   ".cache/knowledge/CANON.md": "ae0bc4a5372b05eb8ac91064b4232ff658b5bfaafeb028feee954df4cbba7b88",
+   ".cache/knowledge/cards-batch-1.json": "f096bf9b15fad08204e472cf7cf6a20a8f0b225c73b0e6ab7a14ec1ebb04780c",
+   ".cache/knowledge/cards-batch-2.json": "44c778d2eafc8c0444248dc99b2c3c1526171e297bdedd3a82390a3a08fee258",
+   ".cache/knowledge/cards-batch-3.json": "84850360f86453b749a7310d5d28c35bbacf94b36928b79852f715e414ee40b6",
+   ".cache/knowledge/cards-batch-4.json": "f6facf5bee9c9494b8eb32fcb6ff5efc73535da61e4b4769b9929d707bf22121",
+   ".cache/knowledge/cards-batch-5.json": "b465978c2492a83de0cbb5bb7da22e2a039223a76df73d90132b5df0d0bf3280",
+   ".cache/knowledge/cards-batch-6.json": "f079f6452985c36b11c7fac8edaf8c0a893b2cb10ab286761fe0b0453b0918a8",
+   ".cache/knowledge/cards-batch-7.json": "60c665b63cf056bae8b02d097f01482e5e2b0e47f61345a337203c3a8246df2e",
+   ".cache/knowledge/cards-batch-8.json": "143aa509f053cd3734d5421e0ab4f92593a3f04cda4fa4464b483e8938941c8d"
+  },
+  "plans": [
+   ".cache/p12-design/PLAN.md 4.2, 4.4, 4.5, 6.0 P6, BT8, BT12, BT13, BT16, AMENDMENT 1",
+   ".cache/p10-design/PLAN.md 6.6, OP12, AMENDMENTS 1-2",
+   ".cache/kr-design/PLAN.md BT-16 amendment; .cache/fv-design/PLAN.md 2.4, 8.3",
+   "docs/spec/readme-answers.md rows :143, :154, :155, :166, :174 and 2026-10-23"
+  ],
+  "generator": ".cache/p12-design-work/experiments/_build/build_drafts.py"
+ },
+ "draft_hash_sha256": "1c83c3cfd624aadfb377a682065e33c7d7fe608e92330fde4ac5f4cb5db6eaf1"
+}

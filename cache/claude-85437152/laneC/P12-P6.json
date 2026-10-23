@@ -1,0 +1,443 @@
+{
+ "id": "P12-P6",
+ "impl": {
+  "status": "DONE",
+  "files_changed": [
+   "C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f/.cache/p12-design-work/experiments/INDEX.md",
+   "C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f/.cache/p12-design-work/experiments/001-SS-17.json ... 111-DRV-06.json (111 queued drafts, NNN = CANON queue position)",
+   "C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f/.cache/p12-design-work/experiments/C1-VWV-E01.json, C2-SS-10.json, C3-SS-11.json, C4-SS-54.json (companions)",
+   "C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f/.cache/p12-design-work/experiments/_build/__init__.py",
+   "C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f/.cache/p12-design-work/experiments/_build/p6_tables.py",
+   "C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f/.cache/p12-design-work/experiments/_build/build_drafts.py",
+   "C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f/.cache/p12-design-work/experiments/_build/index_md.py",
+   "C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f/.cache/p12-design-work/experiments/_build/check_drafts.py",
+   "C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f/.cache/claude-85437152/mut/p12-p6/run_mutants.py (scratch mutant runner)"
+  ],
+  "windows_result": "This is a data-only track. ROADMAP marks P12-P6 \"no-gate scratch\", so no pytest suite applies. Results:\n- Generator (venv Python 3.14.6, -I): wrote 115 drafts (111 queued + 4 companions) and INDEX.md, 4.3 MB in total.\n- check_drafts.py, which checks independently of the generator: \"111 queued + 4 companion drafts; 3340 checks passed, 0 failed\".\n- What it checks: the CANON.md order equals canon.json lab_order equals the draft order. Every draft is re-read with trader_domain.canonical_json.loads_strict, and every draft hash and input sha256 is recomputed. Each draft's definition and arms match canon exactly. All 211 STRATEGY-LAB CANDIDATE cards are accounted for. INDEX.md lists each draft once, in queue order.\n- Two rebuilds in a row give byte-identical output (aggregate sha256 of *.json + INDEX.md = 3525738e420a637ca5e56fe393d9ac260cd2c34835b7a78f2b5a72ef7f6fd324).\n- 001-SS-17 draft_hash_sha256 = dc3b448589a4a6f25cfb19bbc55777531e94d6c2a5263dfbaa18a839584d07af.",
+  "linux_result": "Not run. Only git-ignored data and scratch scripts under .cache were added: no src/ or tests/ file. linux_gate.py pytest has no test path to run for this track, and the architecture suite is untouched by it.",
+  "lint_types": "On the 4 _build scripts, with explicit paths (the repo ruff config excludes .cache):\n- ruff check: \"All checks passed!\"\n- ruff format --check: 5 files already formatted.\n- mypy --strict (PYTHONPATH = worktree src + experiments dir): \"Success: no issues found in 4 source files\".",
+  "deviations_from_plan": "1. Granularity: P12 PLAN 6.0 P6 and BT8 say \"the 211 card test rules\", but ROADMAP and P12 AMENDMENT 1 bind the queue to the CANON \"Strategy Lab testing order\", which runs over 111 canonical candidates (each trial counted once, CANON E2/E6). So there is one JSON per canonical candidate (111, files NNN-<id>.json in queue order). Each draft carries its home cards verbatim (id, pages, verdict, warnings, test_rule) plus the cards that cite it.\n   - All 211 LAB cards are traced: 202 in queued drafts, 1 (W6-S15) in companion C1, and 8 have an ADOPT or ALREADY PLANNED home with no Lab row (listed in INDEX section 6).\n2. Added 4 companion drafts: C1 VWV-E01, C2 SS-10, C3 SS-11, C4 SS-54. These are the ALREADY PLANNED rules that the CANON testing order (second note) says have their own Lab rows inside existing ledgers. They are not numbered in the queue.\n3. Parse status is a draft reading against the TV v1 design text (P10 PLAN 6.6, 34 kinds, plus the OP12 RuleSpec exits), because plan_vocab.py does not exist yet; this is stated in every draft. Result: 115/115 REFUSED, each with named gaps.\n4. Structured parameter grids are written out only for wave 1 (SS-17, CIQ-MOM-01, CIQ-MOM-02, CIQ-MA-01). All other drafts keep the canon arms as text until ParamSpecs exist.\n5. A generator, an INDEX renderer and an independent checker were added under experiments/_build/ so the drafts can be rebuilt and verified.",
+  "open_issues": "1. No draft can run yet: all 115 are REFUSED against TV v1. INDEX section 5 gives the per-wave release plan:\n   - wave 1: CHANNEL_EXIT, MOVING_AVERAGE, N_BAR_RETURN\n   - wave 2: ADX_ER, MULTI_STATE_PLAN, TIMEFRAME_OUTSIDE_TV1, VSA_EVENT\n   - wave 3: 13 more gaps (SWING_PIVOT, PATTERN_EVENT, BREAK_STATE, CANDLE_PATTERN and others)\n   Every new primitive needs a human-reviewed E13 release.\n2. Walk-forward windows: CANON E8 (12-month train / 3-month test for every family) conflicts with the P12 4.5 class table for class B (1h: 180/30/30 d) and class D (1d: anchored from 730 d, 180 d test). The drafts follow AMENDMENT 1 (E8). E8 still needs the GOVERN owner's sign-off, and lab.wf.* are human-owned keys.\n3. Wave 8 data: the canon waits for 6-12 months of our own recordings, but the P12 Stage 2 archive \"metrics\" files hold 12 months of open interest and long/short ratios (columns UNVERIFIED until the BT5 header check). The proposed wave 8 holdout (newest 3 months of the recorded window) needs sign-off.\n4. The same rule appears in two places, so trials must be counted once:\n   - SS-17 and P10 lineage buc01_turtle20\n   - SS-24 and crp4_range_revert (= SL-C5; identical defaults)\n   - DRV-03 and b4r24_crowding\n5. TV v1 has no 1w timeframe. VWV-G01's S4h stack, SS-39 and several arms read weekly bars, so either add 1w to the tf enum or drop those arms.\n6. The P10 OP12 cards.py loader would queue the 9 LAB cards that have a non-Lab home twice unless it follows the canon home.\n7. Drafting defaults that need confirmation:\n   - dated futures and TradFi perpetuals are excluded from card universes (each needs its own registration under FV 8.3 product_scope)\n   - futures-only scope: Binance USD-M crypto perpetuals primary, COIN-M secondary\n   - cross-venue confirmation over Bybit, OKX and Kraken (Kraken never confirms alone)\n8. The parse mapping is the engineer's reading; the BT8/BT16 parser is authoritative. S3/S7 semantics must be checked against canon definitions.",
+  "needs_other_files": "None. The drafts are data only, and no tracked file, architecture rule list or contract row needs a change now. When P12 BT1 lands lab_spec.ExperimentSpec, a converter maps the fields (INDEX section 9 glossary). The lead may record the lane result in docs/HANDOFF.md; this session did not touch it.",
+  "mutations": [
+   {
+    "id": "P6-D1",
+    "edit": "swap queue positions 7 and 8 (file names and position fields, hashes recomputed)",
+    "path": ".cache/p12-design-work/experiments/007-SS-29.json, 008-SS-27.json",
+    "old": "007-SS-29 position 7, 008-SS-27 position 8",
+    "new": "contents swapped",
+    "tests": [
+     "_build/check_drafts.py"
+    ],
+    "verified": "KILLED (3 failures) on a scratch copy"
+   },
+   {
+    "id": "P6-D2",
+    "edit": "drop the first home card from SS-17 (hash recomputed)",
+    "path": ".cache/p12-design-work/experiments/001-SS-17.json",
+    "old": "cards.home[0] = BUC-01",
+    "new": "removed",
+    "tests": [
+     "_build/check_drafts.py"
+    ],
+    "verified": "KILLED (2 failures)"
+   },
+   {
+    "id": "P6-D3",
+    "edit": "edit the definition text, keep the old hash",
+    "path": ".cache/p12-design-work/experiments/002-CIQ-MOM-01.json",
+    "old": "definition.rule (canon text)",
+    "new": "definition.rule + ' (edited)'",
+    "tests": [
+     "_build/check_drafts.py"
+    ],
+    "verified": "KILLED (2 failures: hash, definition)"
+   },
+   {
+    "id": "P6-D4",
+    "edit": "parse verdict SUPPORTED while core gaps remain (hash recomputed)",
+    "path": ".cache/p12-design-work/experiments/003-CIQ-MOM-02.json",
+    "old": "\"verdict\": \"REFUSED\"",
+    "new": "\"verdict\": \"SUPPORTED\"",
+    "tests": [
+     "_build/check_drafts.py"
+    ],
+    "verified": "KILLED (1 failure)"
+   },
+   {
+    "id": "P6-D5",
+    "edit": "introduce a float",
+    "path": ".cache/p12-design-work/experiments/004-CIQ-MA-01.json",
+    "old": "\"of\": 111",
+    "new": "\"of\": 111.0",
+    "tests": [
+     "_build/check_drafts.py"
+    ],
+    "verified": "KILLED (strict reader refusal, 219 failures cascade)"
+   },
+   {
+    "id": "P6-D6",
+    "edit": "drop one queue row from INDEX.md",
+    "path": ".cache/p12-design-work/experiments/INDEX.md",
+    "old": "row `050-SS-46.json`",
+    "new": "removed",
+    "tests": [
+     "_build/check_drafts.py"
+    ],
+    "verified": "KILLED (1 failure)"
+   },
+   {
+    "id": "P6-D7",
+    "edit": "stale input hash in provenance (hash recomputed)",
+    "path": ".cache/p12-design-work/experiments/005-CIQ-REG-02.json",
+    "old": "inputs_sha256[canon.json] = 0a82611c...",
+    "new": "64 zeros",
+    "tests": [
+     "_build/check_drafts.py"
+    ],
+    "verified": "KILLED (1 failure)"
+   },
+   {
+    "id": "P6-D8",
+    "edit": "delete a draft file",
+    "path": ".cache/p12-design-work/experiments/111-DRV-06.json",
+    "old": "present",
+    "new": "deleted",
+    "tests": [
+     "_build/check_drafts.py"
+    ],
+    "verified": "KILLED (4 failures)"
+   },
+   {
+    "id": "P6-D9",
+    "edit": "drop the brain-authority clause from on_pass (hash recomputed)",
+    "path": ".cache/p12-design-work/experiments/010-SS-40.json",
+    "old": "success_keys.on_pass (... armed by the brains ...)",
+    "new": "\"live at probation\"",
+    "tests": [
+     "_build/check_drafts.py"
+    ],
+    "verified": "KILLED (1 failure)"
+   }
+  ],
+  "tests_added": [
+   "C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f/.cache/p12-design-work/experiments/_build/check_drafts.py (independent data checker; not a pytest file, by design for a no-gate data track)"
+  ]
+ },
+ "reviews": [
+  {
+   "verdict": "CHANGES REQUESTED (2 major, 7 minor). The core trace to the canon is sound, and I checked it independently with my own script against canon.json, CANON.md and cards-batch-1..8.json. The queue equals the 111 CANON testing-order items in order. In all 115 drafts the definition, arms, comparators and costs equal canon. Home cards and cited cards equal card_map. Every home card's test_rule, warnings and pages are verbatim. The card split is 202 queued + 1 companion + 8 with no draft = 211, with 66 non-LAB home cards. The prior is 100 weak / 11 moderate. The wave-1 structured grids match the canon arms (48 and 9 points). Every draft_hash and input sha256 recomputes (0 bad). The shared numbers also trace to the plans: P12 4.4/4.5/BT7/BT12/BT13, CANON E2/E3/E8, the P10 6.6 kinds, the KR Kraken rule and the FV families. The defects are of one kind: generic template text in build_drafts.py/p6_tables.py overrides or misstates rule-specific and family-specific canon text. Most importantly, the family test protocols that the canon adopted and froze before wave 1 (SS-08, VWV-M02, CIQ-CND-07) are cited in PRE-HARNESS but contradicted in universe_rule and stages.",
+   "findings": [
+    {
+     "severity": "major",
+     "file": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f/.cache/p12-design-work/experiments/_build/build_drafts.py",
+     "problem": "_universe() and _grid() give every family the same timeframes, universe and trial rule. This contradicts the swing-structure and VWV harness protocols (SS-08 and VWV-M02, both ADOPT and both on the CANON pre-wave-1 freeze list).\n- 29 of the 40 swing-structure drafts name no timeframe, so the generic default applies: \"1h and 4h first, 1d next, 15m only on the top liquidity tier\".\n- SS-08, whose ledger note reads \"applies to T162, T165 and every SS ledger\", says the opposite: \"Timeframes: 1d primary, 4h secondary, 1h cost-stress only, 1w only for weekly patterns\" (no 15m).\n- SS-08 also says \"Every printed percentage runs twice: RAW and VOL\" and adds day-count arms. Its trial unit is \"each pattern x direction x timeframe x RAW/VOL x grid point is one trial\". The SS drafts instead use the P12 4.5 default trial_rule, and 37 of 40 never mention RAW/VOL.\n- None of the 42 VWV drafts carries the VWV-M02 universe: \"T1 = top 20 USD-M perps by 30-day quote volume with age >= 365 d; T2 = ranks 21-100 with age >= 180 d; TradFi, COIN-M and delivery as separate groups\". They use only the P4 liquidity limits and the CM-1 slippage buckets.",
+     "evidence": "canon.json SS-08 definition.rule and ledger.text (quoted above); canon.json VWV-M02 definition.universe_and_tiers. 007-SS-29.json universe_rule.timeframes = \"1h and 4h first, 1d next, 15m only on the top liquidity tier, 5m execution timing only (canon conventions); timeframes named in the definition or arms win\". The definition and arms of SS-29 name no timeframe; the same holds for 28 other SS drafts. 015-VWV-S01.json universe_rule has no age or top-20 tier. The VWV-derived shared.conventions.timeframes line is applied canon-wide even where a family addendum overrides it.",
+     "fix": "In _universe(), take timeframes from the family protocol: SS-08 for swing-structure (1d primary, 4h secondary, 1h cost-stress only, 1w only for weekly patterns, no 15m), VWV-M02 for VWV (its T1/T2 universe with listing-age floors; TradFi, COIN-M and delivery as separate groups), and CIQ-CND-07 for candles. In _grid(), add the SS-08 trial unit and the RAW/VOL and day-count arms for SS ledgers. Then rebuild and extend check_drafts.py to assert the family protocol per family."
+    },
+    {
+     "severity": "major",
+     "file": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f/.cache/p12-design-work/experiments/_build/build_drafts.py",
+     "problem": "_stages() puts 15 of the 16 candle drafts on STAGE2_TRADABLE_BACKTEST only. CIQ-CND-07 (ADOPT, the candle-family test protocol, T166) requires a Stage 1 event study at every completion bar before the Stage 2 strategy. It also requires n_eff >= 300 per family x timeframe and lift over matched controls, which is stricter than the generic promo.lab.min_n_eff 150 carried in success_keys. The drafts cite CIQ-CND-07 only as a feature library (model_versions.feature_library = \"CIQ-CND-00 anatomy with CIQ-CND-04, -06 and -07\"). The same gap exists in VWV-S03: its home LAB card WYK-F06 asks for an out-of-sample event study and ablation, yet the draft is Stage 2 only.",
+     "evidence": "canon.json CIQ-CND-07 rule: \"(3) Stage 1 event study at each completion bar: r_h = side (C[t+h] - C[t])/ATRr for h in {1, 3, 5, 10, 20} ... (4) Stage 2 strategy ... (5) n_eff >= 300 per family x timeframe\". _stages() looks only for proposed_triage T165 or the strings \"Stage 1\" or \"event study\" in definition+phase. Stages for 022-CIQ-CND-14, 023-17, 024-15, 025-13, 026-12, 063-16, 064-18, 065-19, 066-20, 067-21, 068-24, 069-02, 095-22, 096-23 and 098-26 are all ['STAGE2_TRADABLE_BACKTEST']; only 097-CIQ-CND-25 has S1+S2. 027-VWV-S03.json card WYK-F06 test_rule: \"Out-of-sample event study: report the unconditional share of bars that qualify; forward net returns ...\".",
+     "fix": "Give every CIQ-CND-* draft [STAGE1, STAGE2] and add a PRE-STAGE1 precondition citing CIQ-CND-07. Add the CIQ-CND-07 extra requirements (n_eff >= 300 per family x timeframe; lift over matched controls; sign stability across bar anchors; market-adjusted result) to success_keys for T166. Add Stage 1 to VWV-S03, or more generally whenever a home LAB card's test_rule asks for an event study."
+    },
+    {
+     "severity": "minor",
+     "file": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f/.cache/p12-design-work/experiments/INDEX.md",
+     "problem": "Some card test rules appear nowhere in the deliverable. P12 6.0 P6 and BT8 call for \"the 211 card test rules\".\n- The 8 LAB cards whose canonical home is ADOPT or ALREADY PLANNED (W6-F04, WYK-G02, B7P3-09, B8-R08, B8-P03-88, B8P02-29, B8-P01-014, B8P10-62) appear only as ids in INDEX section 6. Their test_rule text is in no draft, so BT8/BT16 item 8 cannot register them with a parse status from these files. Several are counted trials: B8P10-62 is an exit-policy trial with grid N {5,10,20}; B8-P03-88 tests time exits {14,21,35,49,70}.\n- The cited-card rows drop test_rule and pages. As a result, 037-SS-24, 090-CIQ-OSC-02 and 093-CIQ-EXIT-01, which have 0 home cards, carry no card test rule at all. For example, CIQ-OSC-02's \"primary\" sources B4-R34 and B4-R36 are homed under CIQ-OSC-01.",
+     "evidence": "My grep for these 8 test_rule texts across all 115 drafts finds 0 hits. In 037-SS-24.json, cards.home = []. cards.cited = [{id B4-R18, role 'part: fade branch', home SS-23}, {id B8-R32, role 'part: in-range scalp', home SS-23}], with no test_rule.",
+     "fix": "Add the 8 cards verbatim (test_rule, pages, warnings, canon home and verdict, parse status) to an unnumbered appendix JSON, or attach each to the draft that cites it with status NOT_QUEUED (canon home ADOPT or ALREADY PLANNED), so all 211 are traceable but not queued twice. Carry test_rule and pages in cited rows whose role_in_rule is 'primary' or 'part: ...'."
+    },
+    {
+     "severity": "minor",
+     "file": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f/.cache/p12-design-work/experiments/_build/p6_tables.py",
+     "problem": "The role-template hypotheses state tests that the canon does not contain for these rules.\n- 099-SS-20 (EXIT role): H1 compares the P&F count target \"against the unchanged ATR trailing exit\". The canon comparators for SS-20 are \"random placebo targets at the same distance distribution\", \"the scaled range-height projection\" and \"fixed 2R and 3R exits\". The canon also says counts \"never enter ... exits ... until the study passes\".\n- 106-VWV-V06 (OVERLAY role): H1 imports \"(LR-24 margin 0.10)\". That clause belongs to CIQ-QNT-01's definition, not VWV-V06's. VWV-V06's own comparators require \"FT_YES vs FT_NO forward returns first\".",
+     "evidence": "p6_tables.HYPOTHESIS[EXIT] and [OVERLAY]. canon.json SS-20 comparators and definition.rule; canon.json VWV-V06 comparators; canon.json CIQ-QNT-01 definition.rule \"(LR-24 margin 0.10)\".",
+     "fix": "Make H1/H0 rule-specific where the canon gives a rule's own comparators or hypothesis. For SS-20, a placebo-target study first, then fixed 2R/3R and the range-height projection. For VWV-V06, the FT_YES/FT_NO feature test first, then the add-on against the no-add parent without worse CVaR. Use the LR-24 clause only for CIQ-QNT-01."
+    },
+    {
+     "severity": "minor",
+     "file": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f/.cache/p12-design-work/experiments/_build/build_drafts.py",
+     "problem": "_ledger() picks the deflation scope from the start of proposed_triage, which misattributes three ledgers.\n- C1-VWV-E01: says \"DSR_family over T058\", but its own carried trial_rule (canon) says \"deflated Sharpe, PBO and Benjamini-Hochberg run over the whole VWV ledger\" (ledger text \"VWV / sub-ledger T058\").\n- 035-CIQ-VOL-01: deflates the whole rule over the union T162 + T165 \"for breakout-type rules (CANON E2)\", although the canon puts its Bollinger fade and squeeze arms in T110 (\"T162 (Keltner arm) and T110 (Bollinger fade, squeeze)\").\n- 004-CIQ-MA-01: deflates over T167 only, though canon says \"the MUR3-068 breakout-filter arm counts in L-T162\".",
+     "evidence": "C1-VWV-E01.json ledger.deflation vs ledger.trial_rule; 035-CIQ-VOL-01.json ledger.deflation vs proposed_triage; canon.json CIQ-MA-01 ledger.text.",
+     "fix": "Choose the deflation scope per arm from the ledger text: VWV sub-ledgers (including T058) use the whole-VWV ledger with BH; split CIQ-VOL-01 into the Keltner arm (T162 union T165) and the Bollinger arms (T110); count the CIQ-MA-01 MUR3-068 arm in T162."
+    },
+    {
+     "severity": "minor",
+     "file": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f/.cache/p12-design-work/experiments/_build/build_drafts.py",
+     "problem": "Two canon shared blocks are not carried into any draft. The drafts include shared.cost_model, costs_must_clear, fills, gate, risk and comparators, but not shared.conventions or shared.safety. Missing with them:\n- stop_buffer \"max(0.1 ATR, 2 ticks, current spread)\"\n- stop_entry_delta \"max(1 tick, 0.05 x ATR_t)\"\n- the rr_min floor \"1.5 [1.0-3.0] after CM-1 costs\"\n- the grammar and brains_role conventions\n\nVWV definitions that use \"buffer\" (for example VWV-Y06 \"stop SC_LOW - buffer\") therefore point to a value no draft defines.",
+     "evidence": "grep across the drafts: 'stop_entry_delta' appears in 0 files and 'reward-to-risk floor' in 0 files; the stop_buffer text appears in only 5 files, from inherited definitions. canon.json shared.conventions holds these keys.",
+     "fix": "Add shared.conventions (and shared.safety) to each draft, for example under definition_conventions, as the canon applies them. Mark which ones are VWV-scoped if the lead reads them that way."
+    },
+    {
+     "severity": "minor",
+     "file": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f/.cache/p12-design-work/experiments/_build/p6_tables.py",
+     "problem": "STRUCTURED_GRIDS for CIQ-MA-01 mislabels and mis-sources a parameter. It records neutral_band_atr {default 0.1, 0..0.5} and cites \"canon.json CIQ-MA-01 arms\". In the canon, 0.1 ATR (search 0-0.5) is the DOUBLE-cross separation threshold, and it is in the definition, not the arms. The neutral-band arm is a different SINGLE rule: \"no signal while C is between MA(H) and MA(L)\". A converter would create a ParamSpec under the wrong meaning.",
+     "evidence": "canon.json CIQ-MA-01 definition.rule: \"DOUBLE: sign change of MA_s - MA_l, acting only when |MA_s - MA_l| > 0.1 ATR (search 0-0.5). TRIPLE 4/9/18 ...\". Neither value appears in canon arms.",
+     "fix": "Rename the key to double_cross_min_separation_atr, cite the definition as its source (the triple 4/9/18 too), and add the SINGLE neutral-band arm separately."
+    },
+    {
+     "severity": "minor",
+     "file": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f/.cache/p12-design-work/experiments/C1-VWV-E01.json",
+     "problem": "The CANON places VWV-E01 \"in T058 (wave 4)\", but the companion sets queue.wave = null. As a result _preconditions() omits PRE-BASELINES (wave >= 2) and PRE-TREND-STATE (wave >= 3). The wave-4 placement survives only in the prose of order_source.",
+     "evidence": "CANON.md testing order, second note. C1-VWV-E01.json queue: wave null; preconditions = PRE-HARNESS, PRE-CODE, PRE-LAB, PRE-VOLUME only.",
+     "fix": "Add a machine-readable field such as runs_with_wave 4 for the companions, and derive the wave preconditions from it."
+    },
+    {
+     "severity": "minor",
+     "file": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f/.cache/p12-design-work/experiments/_build/p6_tables.py",
+     "problem": "PARSE_BASIS, copied into all 115 drafts and INDEX section 5, says \"plan_vocab.py and rule_specs.py are not in the tree yet\". The worktree now holds src/trader_domain/plan_vocab.py (OP6 lane E, untracked, written 13:37:42, the same minute as the drafts), with the 34 PredicateKinds and KIND_RULES. I spot-checked it and the parse result stands: same 34 kinds and codes; BarFrame stops at 1d (no 1w); WINDOWS_S max 14400; S5 has no lookback field. Only the factual statement is stale.",
+     "evidence": "git status: '?? src/trader_domain/plan_vocab.py'. plan_vocab.py:141 PredicateKind (34 members); plan_vocab.py:208-216 BarFrame 1m..1d; plan_vocab.py:91 WINDOWS_S.",
+     "fix": "Reword the statement to say plan_vocab.py exists uncommitted in the worktree (OP6 lane E) and the draft parse agrees with its KIND_RULES, BarFrame and WINDOWS_S. Re-run the parse when it is merged; rule_specs.py is still absent."
+    }
+   ]
+  }
+ ],
+ "fix": {
+  "status": "DONE",
+  "files_changed": [
+   ".cache/p12-design-work/experiments/_build/protocols.py (new: the CANON E6 layered test protocols, copied verbatim from the canon)",
+   ".cache/p12-design-work/experiments/_build/ledger_scopes.py (new: deflation scopes per arm, each with a canon quote)",
+   ".cache/p12-design-work/experiments/_build/appendix.py (new: the NOT_QUEUED Lab cards appendix)",
+   ".cache/p12-design-work/experiments/_build/build_drafts.py (modified)",
+   ".cache/p12-design-work/experiments/_build/p6_tables.py (modified)",
+   ".cache/p12-design-work/experiments/_build/index_md.py (modified)",
+   ".cache/p12-design-work/experiments/_build/check_drafts.py (modified: new independent checks)",
+   ".cache/p12-design-work/experiments/NNN-*.json (111) and C1..C4-*.json (4), regenerated",
+   ".cache/p12-design-work/experiments/A1-NOT-QUEUED-LAB-CARDS.json (new)",
+   ".cache/p12-design-work/experiments/INDEX.md (regenerated)"
+  ],
+  "windows_result": "Builder and independent checker (C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe -I, Python 3.14):\n- Checker output: \"111 queued + 4 companion drafts + 8 NOT_QUEUED cards; plan_vocab: 34 kinds agree with the draft parse tables; 5900 checks passed, 0 failed\". Before the fixes it ran 5799 checks.\n- Determinism: two consecutive builds gave byte-identical output. sha256sum -c over all 117 files (115 drafts, A1 and INDEX.md) reported no difference.\n- Draft sizes are 34-64 KB; A1 is 37 KB; INDEX.md is 48 KB.\n- No pytest leg applies: no file under src/ or tests/ was touched.",
+  "linux_result": "Not run. This is a data-only, no-gate track: ROADMAP lists P12-P6 as \"no-gate scratch\". All output is under the git-ignored .cache/p12-design-work/experiments/. No src/ or tests/ file was created or edited, so neither a focused pytest leg nor the tests/architecture run applies. The checker and the builder are the tests for this track, and both ran on Windows as reported above.",
+  "lint_types": "All clean on the 8 _build files:\n- ruff check .cache/p12-design-work/experiments/_build/: \"All checks passed!\"\n- ruff format --check: \"8 files already formatted\"\n- mypy --strict -p _build (PYTHONPATH = worktree src): \"Success: no issues found in 8 source files\"\n\nI removed a __pycache__ that my own inspection imports had left in _build.",
+  "deviations_from_plan": "1. There are no plan-listed mutations for P6 and no src/ change. I wrote my own mutations against the build scripts and verified them on a scratch copy of the experiments folder (.cache/claude-85437152/mut/P12-P6/experiments, deleted afterwards). The task named a copy of src, but nothing in src changed.\n2. The tests for this data track are new checks in _build/check_drafts.py, not pytest files. The checker re-derives everything from its own reading of the canon.\n3. Beyond the reviewer's points:\n   - The old EXIT template also wrongly claimed an \"ATR trailing exit\" for VWV-V05 and SS-50; mutation M19 shows it. All role templates now refer to the rule's own canon comparators.\n   - The RESEARCH template's VWV-Y07 text became a VWV-Y07 override.\n   - VWV-M03 (a gate) now runs Stage 1 before its ablation, because its canon comparators and its card VSA-M02 ask for an event study.\n4. \"Stage 1\" is matched case-sensitively. An earlier version of my fix matched CIQ-OSC-03 and CIQ-EXIT-01 by mistake: their \"RSI two-step stage 1\" is a signal step, not a Stage 1 study. Mutation M7 now guards this.\n5. The split_plan carries two new canon notes:\n   - CIQ-VAL-04 declares shorter walk-forward windows: 6m/1m on 1h and 2m/2w on 15m.\n   - CIQ-VAL-03 names CPCV (6 groups, 2 test), while P12 4.5 uses N 10, k 2.\n   Both are listed as open points; no value was changed.\n6. A1 gives each of the 8 cards a draft parse status from my own reading (appendix.CARD_NEEDS): 7 REFUSED, and B7P3-09 NOT_APPLICABLE because it is a harness test.\n7. Process slip, fixed: running ruff --fix with --select ISC004,RUF100 removed 16 existing noqa pragmas. I restored them at the reported lines and ruff check is clean again.",
+  "open_issues": "Open points for the lead (all recorded in INDEX.md section 8):\n1. Timeframes. No family addendum names timeframes for the trend/momentum, oscillator, band, regime, exit, cycle, quant and derivatives rules.\n   - Six entry drafts name none themselves (status OPEN): 035-CIQ-VOL-01, 036-CIQ-VOL-02, 090-CIQ-OSC-02, 091-CIQ-OSC-03, 092-CIQ-OSC-04, 110-DRV-05.\n   - Five drafts ride the timeframes of their consumers or parent (status CONSUMERS): CIQ-REG-02, CIQ-EXIT-01, CIQ-CYC-01, CIQ-QNT-01, DRV-04.\n2. \"Timeframes the rule names win over the family default\" is my reading of how a rule and its family addendum combine; the lead should confirm it.\n3. Whether stop_entry_delta from shared.conventions reaches non-VWV rules is not settled by the canon.\n4. SS-24's canon ledger text says \"T029 / T069\". The draft deflates over T069; whether trials are shared with T029 is for the lead.\n5. The union T162 + T165 (CANON E2, written for breakout-type rules) is applied to every T162 and T165 rule, a stricter superset.\n6. CPCV: CIQ-VAL-03 says (6, 2); P12 4.5 says (10, 2) with N >= 6 as the fallback floor.\n7. The exit trials of the appendix cards B8-P03-88 and B8P02-29 count \"in each consumer's ledger\" per their home SS-07's ledger text. SS-07 itself has no trials.\n8. plan_vocab.py is still uncommitted (OP6 lane E). The parse agreement check runs while it imports; re-run the parse when it is merged. rule_specs.py does not exist yet.\n9. Still open from before: E8 sign-off, wave 8 data source, and 1w missing from TV v1.",
+  "findings_resolution": "All 9 findings were verified against canon.json and confirmed; none needed rebuttal. Each is fixed in the generator and guarded by a new check.\n\n1. MAJOR, family protocols — confirmed.\n   - SS-08 says \"Timeframes: 1d primary, 4h secondary, 1h cost-stress only, 1w only for weekly patterns\" and \"applies to T162, T165 and every SS ledger\". My scan found 27 of the 40 SS drafts naming no timeframe; the reviewer's scan found 29.\n   - Fix: protocols.py layers the drafts as CANON E6 says: \"CIQ-VAL-01..12 are general; SS-08, VWV-M02 and CIQ-CND-07 are family addenda\". Each draft has a test_protocol block (the general CIQ-VAL clauses plus its family addendum, verbatim). universe_rule.timeframes now has family_default, source, named_in_rule and status.\n   - All 40 SS drafts: SS-08 timeframes (no 15m). trial_rule is the SS-08 unit \"each pattern x direction x timeframe x RAW/VOL x grid point is one trial\". Two family arms with the clauses verbatim: RAW/VOL (printed percentages found in 24 drafts) and day-count (counts found in 3).\n   - All 42 VWV drafts: the VWV-M02 universe_and_tiers verbatim (T1 top 20 with age >= 365 d; T2 ranks 21-100 with age >= 180 d), and product_groups (COIN-M as its own group; TradFi and delivery as separate groups). Also the VWV-M02 timeframes and the rule's own VWV trial_rule.\n   - All 16 candle drafts: CIQ-CND-07 (2) timeframes. Other families get no VWV fallback line.\n   - success_keys.family_requirements carries the pass criteria verbatim: the SS-08 acceptance checklist and Stage 2 budget, the VWV-M02 statistics, baselines, base rates, robustness and promotion, the CIQ-CND-07 clauses (5), (7) and (8), and the CIQ-VAL-05 floors.\n   - The checker asserts each family from its own extraction of the canon.\n\n2. MAJOR, candle stages — confirmed.\n   - All 16 CIQ-CND drafts are now Stage 1 + Stage 2. Before, 15 were Stage 2 only.\n   - Each has PRE-CANARY (CIQ-CND-07 (1), verbatim) and a PRE-STAGE1 that cites CIQ-CND-07 (3).\n   - n_eff >= 300 per family x timeframe, lift over matched controls, sign stability across bar anchors and a positive market-adjusted result are in success_keys.\n   - Generalised rule: a home LAB card whose test_rule asks for an event study forces Stage 1. VWV-S03 (WYK-F06) and VWV-W01 (VSA-W01) are now Stage 1 + Stage 2; VWV-M03 is Stage 1 + ablation.\n   - Every Stage 1 now records its reasons in queue.stage1_reasons. The checker re-derives Stage 1 from the canon both ways (none missing, none extra).\n\n3. MINOR, card traceability — confirmed.\n   - New A1-NOT-QUEUED-LAB-CARDS.json: the 8 cards verbatim (test_rule, pages, warnings, summary, canon home, verdict, ledger and ledger text, the drafts that cite them, a draft parse status) with queue_status NOT_QUEUED.\n   - All 85 cited rows now carry title, evidence, pages, test_rule and hypothesis_row_owner, so 037-SS-24, 090-CIQ-OSC-02 and 093-CIQ-EXIT-01 now carry their card rules.\n   - The checker proves 211 Lab cards = 203 home cards (202 in queued drafts, plus W6-S15 in C1) + 8 appendix rows, with no overlap.\n\n4. MINOR, hypotheses — confirmed, and the same defect was also present in VWV-V05 and SS-50.\n   - The role templates now cite the rule's own canon comparators.\n   - Rule-specific overrides with sources:\n     - SS-20: placebo-target study first, then the range-height projection and 2R/3R exits; counts stay out of exits until the study passes.\n     - VWV-V06: FT_YES vs FT_NO first, then the add-on against the no-add parent without worse CVaR.\n     - CIQ-QNT-01: the LR-24 margin, which belongs to this rule's own text.\n     - VWV-Y07: the research hypothesis.\n   - The checker refuses any hypothesis phrase in HYPOTHESIS_CLAIMS that the rule's canon text does not hold.\n\n5. MINOR, deflation — confirmed.\n   - ledger_scopes.py gives per-arm scopes with canon quotes for 17 rules, among them:\n     - CIQ-MA-01: T167, plus the MUR3-068 arm in the T162 union.\n     - CIQ-VOL-01: Keltner in the T162 union, Bollinger fade and squeeze in T110, STARC as an ablation in each consumer's ledger.\n     - Also SS-20, SS-14, SS-09, SS-21, SS-24, DRV-03/04/05, CIQ-QNT-01 and SS-10/11.\n   - Every VWV rule, including C1-VWV-E01 (sub-ledger T058), deflates with DSR, PBO and Benjamini-Hochberg over the whole VWV ledger.\n   - The checker requires every T-number in the canon ledger text and proposed_triage to appear in the scopes, and every quote to be found in the canon.\n\n6. MINOR, conventions — confirmed.\n   - Every draft has definition_conventions: shared.conventions and shared.safety verbatim, a family scope (INHERITED for VWV, REFERENCE elsewhere) and family overrides: the SS-08, CIQ-CND-07 and VWV-M02 timeframes, the CIQ-CND-00 buf \"max(2 ticks, 0.2 ATRr)\" for candles, and the RX-02 buffer for SS and the general rules.\n\n7. MINOR, CIQ-MA-01 grid — confirmed.\n   - The key is now double_cross_min_separation_atr, sourced to the definition's DOUBLE clause. single_arms holds \"MA_n rising\" and the neutral band (no numeric width). triple 4/9/18 is sourced to the definition.\n   - Every structured grid now carries canon quotes, which both the builder and the checker look up.\n\n8. MINOR, C1 wave — confirmed.\n   - queue.runs_with_wave is read from the canon note \"VWV-E01 in T058 (wave 4)\"; it is 4 for C1 and null for C2-C4.\n   - C1 now has PRE-BASELINES and PRE-TREND-STATE.\n\n9. MINOR, parse basis — confirmed.\n   - The text now says plan_vocab.py exists uncommitted (OP6 lane E) and agrees with the parse; rule_specs.py is still absent; re-run the parse when plan_vocab is merged.\n   - The checker verifies the agreement live: 34 kinds and codes equal, BarFrame is 1m..1d, and the WINDOWS_S maximum is 14400.",
+  "mutations": [
+   {
+    "id": "M1",
+    "edit": "SS timeframes fall back to the VWV conventions line",
+    "path": ".cache/p12-design-work/experiments/_build/protocols.py",
+    "old": "default: str | None = self.ss[\"timeframes\"]",
+    "new": "default: str | None = \"1h and 4h first, 1d next, 15m only on the top liquidity tier, 5m execution timing only\"",
+    "tests": [
+     "check_drafts._check_protocol"
+    ],
+    "verified": "KILLED: 120 FAIL (first: 001-SS-17 VWV timeframe line)"
+   },
+   {
+    "id": "M2",
+    "edit": "SS trial rule falls back to the general CIQ-VAL-03 unit",
+    "path": ".cache/p12-design-work/experiments/_build/protocols.py",
+    "old": "return self.ss[\"trial_unit\"], \"SS-08 (family addendum)...\"",
+    "new": "return self.general[\"trial_unit\"], \"SS-08 (family addendum)...\"",
+    "tests": [
+     "check_drafts._check_protocol"
+    ],
+    "verified": "KILLED: 40 FAIL (SS-08 trial)"
+   },
+   {
+    "id": "M3",
+    "edit": "VWV drafts lose the VWV-M02 T1/T2 tiers",
+    "path": ".cache/p12-design-work/experiments/_build/build_drafts.py",
+    "old": "\"tiers\": inputs.protocols.vwv[\"universe_and_tiers\"],",
+    "new": "\"tiers\": \"BTC/ETH, top-50, median, tail ... (CM-1)\",",
+    "tests": [
+     "check_drafts._check_protocol"
+    ],
+    "verified": "KILLED: 42 FAIL (VWV-M02 T1/T2 tiers)"
+   },
+   {
+    "id": "M4",
+    "edit": "candle rules lose the CIQ-CND-07 Stage 1",
+    "path": ".cache/p12-design-work/experiments/_build/build_drafts.py",
+    "old": "if protocols.family_key(rule) == protocols.CND:",
+    "new": "if protocols.family_key(rule) == \"none\":",
+    "tests": [
+     "check_drafts._check_protocol",
+     "check_drafts._check_stage1"
+    ],
+    "verified": "KILLED: 46 FAIL (candle Stage 1 + 2)"
+   },
+   {
+    "id": "M5",
+    "edit": "home LAB card event-study requests ignored",
+    "path": ".cache/p12-design-work/experiments/_build/build_drafts.py",
+    "old": "if card[\"verdict\"] == LAB and EVENT_STUDY.search(...)",
+    "new": "if False and card[\"verdict\"] == LAB and EVENT_STUDY.search(...)",
+    "tests": [
+     "check_drafts._check_stage1"
+    ],
+    "verified": "KILLED: 4 FAIL (027-VWV-S03 Stage 1 expected=True)"
+   },
+   {
+    "id": "M6",
+    "edit": "candle canary precondition dropped",
+    "path": ".cache/p12-design-work/experiments/_build/protocols.py",
+    "old": "return [f\"PRE-CANARY (CIQ-CND-07 (1)): {self.cnd[1]}\"]",
+    "new": "return []",
+    "tests": [
+     "check_drafts._check_protocol"
+    ],
+    "verified": "KILLED: 16 FAIL"
+   },
+   {
+    "id": "M7",
+    "edit": "Stage 1 regex made fully case-insensitive (RSI 'stage 1' false positive)",
+    "path": ".cache/p12-design-work/experiments/_build/build_drafts.py",
+    "old": "re.compile(r\"(?i:event[- ]stud)|\\bStage 1\\b\")",
+    "new": "re.compile(r\"(?i)event[- ]stud|\\bStage 1\\b\")",
+    "tests": [
+     "check_drafts._check_stage1"
+    ],
+    "verified": "KILLED: 2 FAIL (091-CIQ-OSC-03, 093-CIQ-EXIT-01 Stage 1 expected=False)"
+   },
+   {
+    "id": "M8",
+    "edit": "one NOT_QUEUED card dropped from the appendix",
+    "path": ".cache/p12-design-work/experiments/_build/appendix.py",
+    "old": "if home in drafted_files:",
+    "new": "if home in drafted_files or cid == \"B8P10-62\":",
+    "tests": [
+     "build guard",
+     "check_drafts._check_cards",
+     "check_drafts._check_appendix"
+    ],
+    "verified": "KILLED by the builder guard (KeyError B8P10-62)"
+   },
+   {
+    "id": "M9",
+    "edit": "cited rows lose their test_rule",
+    "path": ".cache/p12-design-work/experiments/_build/build_drafts.py",
+    "old": "\"test_rule\": card.get(\"test_rule\"),",
+    "new": "\"test_rule\": None,",
+    "tests": [
+     "check_drafts._check_cards"
+    ],
+    "verified": "KILLED: 43 FAIL"
+   },
+   {
+    "id": "M10",
+    "edit": "EXIT template claims the ATR trailing exit",
+    "path": ".cache/p12-design-work/experiments/_build/p6_tables.py",
+    "old": "canon comparators (comparators.rule) and the parent's own exit.",
+    "new": "canon comparators (comparators.rule), the unchanged ATR trailing exit and the parent's own exit.",
+    "tests": [
+     "check_drafts._check_hypothesis"
+    ],
+    "verified": "KILLED: 2 FAIL (021-VWV-V05, 053-SS-50)"
+   },
+   {
+    "id": "M11",
+    "edit": "VWV-V06 back on the OVERLAY template with the LR-24 margin (the original defect); the template-only variant was an equivalent mutant because no draft uses the OVERLAY template",
+    "path": ".cache/p12-design-work/experiments/_build/p6_tables.py",
+    "old": "\"VWV-V06\": ( override; OVERLAY \"...no worse drawdown or CVaR, and beats...\"",
+    "new": "\"VWV-V06-OFF\": (; OVERLAY \"...no worse drawdown or CVaR (LR-24 margin 0.10), and beats...\"",
+    "tests": [
+     "check_drafts._check_hypothesis"
+    ],
+    "verified": "KILLED: 1 FAIL (106-VWV-V06 claims LR-24)"
+   },
+   {
+    "id": "M12",
+    "edit": "CIQ-VOL-01 arm split removed",
+    "path": ".cache/p12-design-work/experiments/_build/ledger_scopes.py",
+    "old": "\"CIQ-VOL-01\": (",
+    "new": "\"CIQ-VOL-01-OFF\": (",
+    "tests": [
+     "check_drafts._check_deflation"
+    ],
+    "verified": "KILLED: 1 FAIL (T110 missing)"
+   },
+   {
+    "id": "M13",
+    "edit": "VWV rules deflate over their proposed ledger only",
+    "path": ".cache/p12-design-work/experiments/_build/ledger_scopes.py",
+    "old": "if rule[\"family\"] == \"volume-wyckoff-vsa\":",
+    "new": "if rule[\"family\"] == \"none\":",
+    "tests": [
+     "check_drafts._check_deflation"
+    ],
+    "verified": "KILLED: 42 FAIL"
+   },
+   {
+    "id": "M14",
+    "edit": "shared conventions not carried verbatim",
+    "path": ".cache/p12-design-work/experiments/_build/protocols.py",
+    "old": "\"canon_shared_conventions\": dict(shared[\"conventions\"]),",
+    "new": "... minus stop_entry_delta",
+    "tests": [
+     "check_drafts._check_protocol"
+    ],
+    "verified": "KILLED: 115 FAIL"
+   },
+   {
+    "id": "M15",
+    "edit": "CIQ-MA-01 grid relabelled neutral_band_atr",
+    "path": ".cache/p12-design-work/experiments/_build/p6_tables.py",
+    "old": "\"double_cross_min_separation_atr\": {",
+    "new": "\"neutral_band_atr\": {",
+    "tests": [
+     "check_drafts._check_structured"
+    ],
+    "verified": "KILLED: 2 FAIL"
+   },
+   {
+    "id": "M16",
+    "edit": "companion runs_with_wave lost",
+    "path": ".cache/p12-design-work/experiments/_build/build_drafts.py",
+    "old": "return int(found.group(1)) if found else None",
+    "new": "return None",
+    "tests": [
+     "check_drafts._check_waves"
+    ],
+    "verified": "KILLED: 3 FAIL (C1 runs_with_wave, PRE-BASELINES, PRE-TREND-STATE)"
+   },
+   {
+    "id": "M17",
+    "edit": "stale parse basis text",
+    "path": ".cache/p12-design-work/experiments/_build/p6_tables.py",
+    "old": "\"set. src/trader_domain/plan_vocab.py now exists uncommitted in the worktree (OP6 lane E, \"",
+    "new": "\"set; plan_vocab.py and rule_specs.py are not in the tree yet (OP6 lane E, \"",
+    "tests": [
+     "check_drafts._check_plan_vocab"
+    ],
+    "verified": "KILLED: 115 FAIL"
+   },
+   {
+    "id": "M18",
+    "edit": "SS RAW/VOL arm text not verbatim",
+    "path": ".cache/p12-design-work/experiments/_build/protocols.py",
+    "old": "\"rule\": self.ss[\"raw_vol\"],",
+    "new": "\"rule\": \"RAW and VOL\",",
+    "tests": [
+     "check_drafts._check_protocol"
+    ],
+    "verified": "KILLED: 40 FAIL"
+   },
+   {
+    "id": "M19",
+    "edit": "SS-20 back on the EXIT template that claims the ATR trailing exit (the original defect)",
+    "path": ".cache/p12-design-work/experiments/_build/p6_tables.py",
+    "old": "\"SS-20\": ( override; EXIT template without ATR trail",
+    "new": "\"SS-20-OFF\": (; EXIT template with \"the unchanged ATR trailing exit\"",
+    "tests": [
+     "check_drafts._check_hypothesis"
+    ],
+    "verified": "KILLED: 3 FAIL (021-VWV-V05, 053-SS-50, 099-SS-20)"
+   }
+  ],
+  "needs_other_files": "None. Everything stays under the git-ignored .cache/p12-design-work/experiments/. No module, contract row or architecture rule needs registering in a tracked file.",
+  "tests_added": [
+   "check_drafts._check_protocol: each family's protocol, read from the canon (SS-08 timeframes with no 15m, trial unit, RAW/VOL and day-count clauses, acceptance checklist; VWV-M02 tiers, groups, timeframes, trial rule, statistics; CIQ-CND-07 timeframes, n_eff clause, canary, Stage 1 + 2; general CIQ-VAL-03 unit; shared conventions and safety verbatim; the VWV timeframe line is used only for VWV)",
+   "check_drafts._check_stage1: Stage 1 re-derived from the canon, none missing and none extra, with reasons required",
+   "check_drafts._check_deflation: the whole VWV ledger for VWV rules; every canon ledger T-number appears in the scopes; quotes are found in the canon",
+   "check_drafts._check_hypothesis: no hypothesis claim that the canon rule text does not hold",
+   "check_drafts._check_waves: companion runs_with_wave read from the canon note; PRE-BASELINES and PRE-TREND-STATE by effective wave",
+   "check_drafts._check_structured: grid quotes found in the canon; the CIQ-MA-01 key names",
+   "check_drafts._check_appendix and the extended _check_cards: 211 = 203 home + 8 NOT_QUEUED with no overlap; cited rows carry test_rule, pages and owner",
+   "check_drafts._check_plan_vocab: TV1 tables agree with trader_domain.plan_vocab while it imports"
+  ]
+ }
+}

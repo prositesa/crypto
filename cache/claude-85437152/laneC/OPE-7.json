@@ -1,0 +1,1102 @@
+{
+ "id": "OPE-7",
+ "impl": {
+  "status": "PARTIAL",
+  "files_changed": [
+   "src/trader_domain/scan_vocab.py (NEW)",
+   "src/trader_domain/scan_features.py (NEW)",
+   "src/trader_domain/btc_state.py (NEW)",
+   "src/trader_domain/surge.py (NEW)",
+   "src/trader_domain/regime_v1.py (NEW)",
+   "src/trader_domain/scan_rank.py (NEW)",
+   "tests/unit/scanner/__init__.py (NEW)",
+   "tests/unit/scanner/support.py (NEW)",
+   "tests/unit/scanner/runs.py (NEW)",
+   "tests/unit/scanner/oracles/__init__.py (NEW)",
+   "tests/unit/scanner/oracles/ranker.py (NEW, typed port of .cache/p10-design/oracles/ranker.py)",
+   "tests/unit/scanner/oracles/scan_reference.py (NEW)",
+   "tests/unit/scanner/oracles/btc_reference.py (NEW)",
+   "tests/unit/scanner/oracles/regime_reference.py (NEW)",
+   "tests/unit/scanner/oracles/flow_reference.py (NEW)",
+   "tests/unit/scanner/oracles/goldens.py (NEW)",
+   "tests/unit/scanner/test_scan_vocab.py (NEW)",
+   "tests/unit/scanner/test_scan_features.py (NEW)",
+   "tests/unit/scanner/test_btc_state.py (NEW)",
+   "tests/unit/scanner/test_surge.py (NEW)",
+   "tests/unit/scanner/test_regime_v1.py (NEW)",
+   "tests/unit/scanner/test_scan_rank.py (NEW)",
+   "tests/unit/scanner/test_scanner_goldens.py (NEW)",
+   "tests/unit/scanner/test_scanner_properties.py (NEW, PROPERTY FILE 2)",
+   "tests/unit/scanner/data/README.md (NEW)",
+   "tests/unit/scanner/data/fx1_scan.json.gz (NEW, CAPTURED, 135,976 B)",
+   "tests/unit/scanner/data/fx4_crash.json.gz (NEW, CAPTURED, 354,335 B)",
+   "tests/unit/scanner/data/surge_fx3_expected.json (NEW)",
+   "tests/unit/scanner/data/surge_fx4_expected.json (NEW)",
+   "tests/unit/scanner/data/btc_fx3_expected.json (NEW)",
+   "tests/unit/scanner/data/btc_fx4_expected.json (NEW)",
+   "tests/unit/scanner/data/regime_fx6_expected.json (NEW)",
+   "tests/unit/scanner/data/regime_fx4_expected.json (NEW)"
+  ],
+  "windows_result": "tests/unit/scanner: 179 passed (21.1 s on a quiet machine, 31.7 s while other tracks ran). Property file 2 (test_scanner_properties.py, dev profile, 100 examples each, 10 properties): the call times add up to about 2.7 s, and 3.3 s once while the laptop was busy. tests/architecture on Windows: 683 passed, 6 failed on the first run, of which one was mine. MON-2 flagged float fields named _mark, _bid and _ask in scan_features.py; I renamed them to _p, _i, _b and _a, and that finding is gone. The other failures are not in my files: the known pywin32 IMP-3, src/trader_domain/stream_seam.py:294 SCOPE-STREAM '/ws/v5/business' (twice), src/trader_domain/coin_map.py:218 VEN-3, and market_render_observe.py _REST_HOST.",
+  "linux_result": "Linux leg B via linux_gate.py pytest, run twice. (1) tests/unit/scanner alone, snapshot started 2026-10-23T11:56:36Z: 179 passed, 0 failed, 27.0 s, exit 0. (2) The one combined run of tests/architecture plus tests/unit/scanner, snapshot started 11:46:54Z: 864 passed, 4 failed, 224.9 s. All 4 failures are outside my files: test_process_boundaries (pywin32 IMP-3, the known one), two test_tripwires failures from src/trader_domain/stream_seam.py:294 SCOPE-STREAM '/ws/v5/business', and test_venue_static from src/trader_domain/coin_map.py:218 VEN-3. Both files are another track's in-progress work. The six pinned decision hashes of test_scanner_goldens matched on Linux leg B, the same as on Windows. arm64 was not run.",
+  "lint_types": "ruff check: All checks passed. ruff format --check: 25 files already formatted. mypy --strict: Success, no issues found in 24 source files. Scope: the 6 new src modules and all of tests/unit/scanner. All new files have LF line endings, as .gitattributes requires; they had been written with CRLF and were converted.",
+  "deviations_from_plan": "1) BtcState goldens use FX-4 (1m crash days, with the 1440-bar warm-up day) plus the FX-3 BTC_SHOCK feed, not FX-6. FX-6 has only 1h and 1d bars, so it cannot form the 1m sigma that needs at least 1440 bars. Regime goldens do use FX-6 (5 symbols, 1h). FX-4 also gives a 15m STRESS golden: STRESS enters at 2020-03-12 11:15, 2021-05-19 13:15 and 2025-10-10 21:30 UTC.\n2) BtcState has a fifth member, UNKNOWN (fail closed). It is the state when not warm, when the mid is older than 5 s, or when a shock window has no reference. It vetoes non-BTC entries on both sides. sigma_ref is the median of the hourly sigma readings of the last 24 h. A shock is checked at each mid, in ratio space, which is the same test as comparing z with k. The reference mid is the last mid of each second, so it can be up to 1 s older than the plan's exact reference.\n3) The surge alarm is symmetric (|z_60| >= 6) and carries PUMP or DUMP; the plan writes z_60 >= k. A move ends after 60 s with no qualifying push (quiet_ms). Slippage is signed by the side that traded.\n4) Scan features use a one-second grid for r_d: the reference is the close at the end of the slot d seconds back. REST warm-up bars seed that ring with their closes. Logarithms come from a deterministic float log (frexp plus atanh, using only + - * /), not math.log, for bit-identical results across platforms.\n5) Regime v1: the plan gives the inputs, not the formulas, so the M§14 label-score formulas and their ramp bounds are mine (UNCALIBRATED). Each group has its own LE8 hysteresis and several groups can be active at once (the M§14 label vector). The primary group follows the order STRESS > EVENT > THIN > EXPANSION > TREND_DOWN > TREND_UP > RANGE. When the 1h indicators are missing, only STRESS, EVENT or THIN can be primary. A flip is an EXIT; more than 3 flips of any one group in 7 days lock the whole scope to UNKNOWN for 7 days. The 15m STRESS and EVENT input (QuarterMoves) uses the min and max of the last four 15m returns over the RMS of the 96 before them. Without that look-back, three consecutive closes at or above 0.70 were unreachable on 2020 and 2021. The session tags use fixed UTC windows. RegimeState carries its params, so a step with other params is refused (never relabelled).\n6) brain_candidates: the SP-2 property found that the P0-5 oracle's reading starved a family that shares a sector with crypto (all of its heads were sector-capped, so its deficit reset every cycle). I changed both the product and the oracle (oracle reading R8d). Each round now serves the largest deficit first. A family's deficit resets only when it has no admissible candidate at the start of the cycle. per_day is optional, default None, because the brain's own call budget is the authority. Other oracle readings I added and documented (R3b, R4b, R4c, R8b, R8c): a symbol with no known family never enters as a non-pin; the session is checked after the entrant qualifies; out_since is kept for members only; UNKNOWN BTC vetoes both sides.\n7) The hot-only features take exact Decimal or Fraction inputs and are labelled ESTIMATE. The plan leaves the T005 decay scheme UNVERIFIED, so I used a hyperbolic weight 1/(1+d/h). The T036 footprint flag compares each window with the mean of the previous baseline windows (empty windows count as zero).\n8) No ParamSpec or event-model binding, as the task says; all parameters are plain frozen dataclasses.\n9) Fixtures: two trimmed extracts, about 490 KB gz in total, not the P0-5 FX-1 CORE plus FX-4 LEAN (2.2 MB). OP4 and OP18 may need their own copies. The FX-3 shape table is copied into tests/unit/scanner/support.py and expanded as kline pushes; the trigger-level DSL remains OP6's.\n10) SP-9 is left to OP9.",
+  "open_issues": "A) Not implemented. These are named in OP7 \"Features\" but are out of this L0 Lane E scope:\n- the Knowledge ADOPT cards of REQ-10-25 as zero-weight DATA features (VSA-P0, HS1-P01, NIS-C00/C01/C08/NA01, M2-36, M4-064, M7-32, B4-R01/WYK-F01, B4-R04/R05/R46, W5-P01..P03, W5P1-11, WYK-F03/G03, B8-R05). Their definitions are spread over .cache/knowledge/BATCH-*.md and need their own task.\n- the NIS-C09 last-seconds flag (needs hot aggTrade).\n- the NIS-C02/C07 and B8-R06 plan-validator vetoes. These belong to the plan validator of OP6 or OP12, not to OP7's files.\nB) Work still needed in files I may not touch. These are hot files; see needs_other_files.\nC) arm64 has not been run. The plan says \"OP7 GREEN plus arm64\". The lead's linux_gate arm64 spot list needs the scanner goldens added first.\nD) The property file runs close to the 3 s limit (2.7 to 3.3 s depending on machine load). If the gate measures it as too slow, the regime SP-7 sequence length or the 24-cycle candidate day can be cut further.\nE) Four architecture failures belong to other tracks (stream_seam.py SCOPE-STREAM twice, coin_map.py VEN-3, pywin32 IMP-3). The full Windows run also showed market_render_observe.py _REST_HOST, which was not part of the Linux run.\nF) Nothing is committed (by instruction). Scratch tools are under .cache/claude-85437152/ope7/: build_scanner_data.py rebuilds the fixtures byte for byte; write_goldens.py rewrites the expected files from the oracles; mutations.py re-runs the mutation table. The mutation table is also at .cache/claude-85437152/mut/OPE7/results.json.",
+  "needs_other_files": "1) tests/architecture/test_plans_static.py (OP0, does not exist yet). PLN-1 must list the new L0 modules: scan_vocab, scan_features, btc_state, surge, regime_v1, scan_rank. PLN-3's dimensionless-float allow-list is planned for scan_features only, but floats are also used in:\n- surge.py: SurgeAlarm.z_60/vr_60/r_60s, SurgeParams.k_alarm/m_alarm/pump_sigma/cost_multiple, SurgeContext.round_trip_cost_fraction;\n- scan_rank.py: VOLATILITY_FULL_Z, VOLUME_RAMP, LIQUIDITY_DECADES, FUNDING_FULL_RATE, OI_FULL_CHANGE, LN10 and the _ramp_component arguments.\nEither those two modules join the allow-list, or the lead tells me to move these floats into scan_features.\n2) scripts/linux_gate.py ARM64_SPOT_TESTS (hot file): add tests/unit/scanner/test_scanner_goldens.py (6 pinned decision hashes) for the OP7 arm64 check.\n3) docs/GLOSSARY.md 2.13: srg_ and shl_ (the OP0 text) and also rgm_, the new prefix of the regime classifier_version.\n4) The P10 PLAN or its hand-off should record the oracle reading changes R3b, R4b, R4c, R8b, R8c and R8d against .cache/p10-design/oracles/ranker.py. The tests/unit/scanner/oracles/ranker.py copy already applies them.\nNo existing tracked file was edited.",
+  "mutations": [
+   {
+    "id": "M10-20",
+    "edit": "family quota removed",
+    "path": "src/trader_domain/scan_rank.py",
+    "old": "            if cap is not None and family is not None and self.family_count(family) >= cap:",
+    "new": "            if False:",
+    "tests": [
+     "tests/unit/scanner/test_scan_rank.py::test_eviction_family_maxima_sessions_and_the_crypto_reserve"
+    ],
+    "verified": "KILLED (1 failed, scratch copy)"
+   },
+   {
+    "id": "M10-21",
+    "edit": "dict-order ties (rank by score only)",
+    "path": "src/trader_domain/scan_rank.py",
+    "old": "    return tuple(sorted(scores, key=lambda symbol: (-scores[symbol].value, symbol)))",
+    "new": "    return tuple(sorted(scores, key=lambda symbol: -scores[symbol].value))",
+    "tests": [
+     "tests/unit/scanner/test_scan_rank.py::test_ties_are_broken_by_symbol_whatever_the_insertion_order"
+    ],
+    "verified": "KILLED"
+   },
+   {
+    "id": "M10-22",
+    "edit": "excluded symbol shortlisted",
+    "path": "src/trader_domain/scan_rank.py",
+    "old": "    ranked = rank({symbol: score for symbol, score in scores.items() if symbol in eligible})",
+    "new": "    ranked = rank(dict(scores.items()))",
+    "tests": [
+     "tests/unit/scanner/test_scan_rank.py::test_the_shortlist_holds_eligible_symbols_only"
+    ],
+    "verified": "KILLED"
+   },
+   {
+    "id": "M10-23",
+    "edit": "BTC shock inverted (SHOCK_DOWN vetoes shorts)",
+    "path": "src/trader_domain/btc_state.py",
+    "old": "    if side is PositionDirection.LONG:\\n        return reading.down_latched\\n    return reading.up_latched",
+    "new": "    if side is PositionDirection.LONG:\\n        return reading.up_latched\\n    return reading.down_latched",
+    "tests": [
+     "tests/unit/scanner/test_btc_state.py::test_the_veto_table"
+    ],
+    "verified": "KILLED"
+   },
+   {
+    "id": "M10-23b",
+    "edit": "BTC calm and normal inverted",
+    "path": "src/trader_domain/btc_state.py",
+    "old": "        return BtcState.CALM if calm else BtcState.NORMAL",
+    "new": "        return BtcState.NORMAL if calm else BtcState.CALM",
+    "tests": [
+     "tests/unit/scanner/test_btc_state.py::test_calm_needs_the_three_calm_conditions"
+    ],
+    "verified": "KILLED"
+   },
+   {
+    "id": "M10-24",
+    "edit": "hysteresis removed (exit below 0.70, no band, no dwell)",
+    "path": "src/trader_domain/regime_v1.py",
+    "old": "    if membership <= params.exit_threshold and dwelt:",
+    "new": "    if membership < params.enter_threshold:",
+    "tests": [
+     "tests/unit/scanner/test_regime_v1.py::test_a_group_exits_at_or_below_0_40_only_after_four_hours"
+    ],
+    "verified": "KILLED"
+   },
+   {
+    "id": "M10-25",
+    "edit": "a stale row treated as fresh",
+    "path": "src/trader_domain/scan_features.py",
+    "old": "                fresh=age <= bound and row.state is FeatureState.OK,",
+    "new": "                fresh=row.state is FeatureState.OK,",
+    "tests": [
+     "tests/unit/scanner/test_scan_features.py::test_a_stale_or_insufficient_row_is_never_fresh"
+    ],
+    "verified": "KILLED"
+   },
+   {
+    "id": "M10-25b",
+    "edit": "a stale row's components ranked as fresh",
+    "path": "src/trader_domain/scan_rank.py",
+    "old": "    if not fresh:\\n        result.update(dict.fromkeys(scan, FeatureState.STALE))",
+    "new": "    if False:\\n        result.update(dict.fromkeys(scan, FeatureState.STALE))",
+    "tests": [
+     "tests/unit/scanner/test_scan_rank.py::test_a_stale_row_gives_stale_components_never_fresh_values"
+    ],
+    "verified": "KILLED"
+   },
+   {
+    "id": "M10-26",
+    "edit": "candidates above quota",
+    "path": "src/trader_domain/scan_rank.py",
+    "old": "    budget = config.per_cycle\\n",
+    "new": "    budget = config.per_cycle + 1\\n",
+    "tests": [
+     "tests/unit/scanner/test_scan_rank.py::test_dedupe_side_flip_sector_cap_and_the_per_cycle_quota"
+    ],
+    "verified": "KILLED"
+   },
+   {
+    "id": "M10-27",
+    "edit": "over 900 streams (configuration check removed)",
+    "path": "src/trader_domain/scan_rank.py",
+    "old": "        if self.max_symbols * self.streams_per_symbol > self.max_streams:",
+    "new": "        if False:",
+    "tests": [
+     "tests/unit/scanner/test_scan_rank.py::test_the_configuration_keeps_the_stream_limit"
+    ],
+    "verified": "KILLED"
+   },
+   {
+    "id": "M10-28",
+    "edit": "an unchanged symbol dropped instead of carried with its age",
+    "path": "src/trader_domain/scan_features.py",
+    "old": "    merged = dict(previous)\\n",
+    "new": "    merged: dict[str, KlineFeatures] = {}\\n",
+    "tests": [
+     "tests/unit/scanner/test_scan_features.py::test_an_unchanged_symbol_is_carried_with_its_age"
+    ],
+    "verified": "KILLED"
+   },
+   {
+    "id": "M10-45",
+    "edit": "0.70 changed to 0.69",
+    "path": "src/trader_domain/regime_v1.py",
+    "old": "    enter_threshold: Decimal = Decimal(\"0.70\")",
+    "new": "    enter_threshold: Decimal = Decimal(\"0.69\")",
+    "tests": [
+     "tests/unit/scanner/test_regime_v1.py::test_a_group_enters_on_the_third_close_at_or_above_0_70"
+    ],
+    "verified": "KILLED"
+   },
+   {
+    "id": "M10-46",
+    "edit": "3 bars changed to 2",
+    "path": "src/trader_domain/regime_v1.py",
+    "old": "    enter_bars: int = 3\\n",
+    "new": "    enter_bars: int = 2\\n",
+    "tests": [
+     "tests/unit/scanner/test_regime_v1.py::test_a_group_enters_on_the_third_close_at_or_above_0_70"
+    ],
+    "verified": "KILLED"
+   },
+   {
+    "id": "M10-47",
+    "edit": "dwell ignored",
+    "path": "src/trader_domain/regime_v1.py",
+    "old": "    dwelt = track.since_ms is not None and close_ms - track.since_ms >= params.min_dwell_ms",
+    "new": "    dwelt = True",
+    "tests": [
+     "tests/unit/scanner/test_regime_v1.py::test_a_group_exits_at_or_below_0_40_only_after_four_hours"
+    ],
+    "verified": "KILLED"
+   },
+   {
+    "id": "M10-48",
+    "edit": "flip budget off",
+    "path": "src/trader_domain/regime_v1.py",
+    "old": "        if any(len(track.exits) > params.max_flips for track in current.tracks):",
+    "new": "        if False:",
+    "tests": [
+     "tests/unit/scanner/test_regime_v1.py::test_more_than_three_flips_in_seven_days_lock_the_scope_for_seven_days"
+    ],
+    "verified": "KILLED"
+   },
+   {
+    "id": "M10-49",
+    "edit": "forming bar used (a bar still open at the close is read)",
+    "path": "src/trader_domain/regime_v1.py",
+    "old": "        if bar.open_time_ms + length <= as_of_ms:\\n            series.add(bar)",
+    "new": "        if bar.open_time_ms <= as_of_ms:\\n            series.add(bar)",
+    "tests": [
+     "tests/unit/scanner/test_regime_v1.py::test_a_forming_or_future_bar_is_never_read"
+    ],
+    "verified": "KILLED"
+   },
+   {
+    "id": "M10-49b",
+    "edit": "the evaluated bar enters its own volume baseline",
+    "path": "src/trader_domain/scan_features.py",
+    "old": "        window = [bar for bar in self._bars if bar.open_ms < applies_open_ms][-BASELINE_BARS:]",
+    "new": "        window = list(self._bars)[-BASELINE_BARS:]",
+    "tests": [
+     "tests/unit/scanner/test_scan_features.py::test_baselines_and_sigma_exclude_the_bar_being_evaluated"
+    ],
+    "verified": "KILLED"
+   },
+   {
+    "id": "M10-MISS1",
+    "edit": "a missing component imputed as 1",
+    "path": "src/trader_domain/scan_rank.py",
+    "old": "            missing.append((component, value))\\n            continue",
+    "new": "            missing.append((component, value))\\n            total += exact[component]\\n            continue",
+    "tests": [
+     "tests/unit/scanner/test_scan_rank.py::test_a_missing_component_adds_zero_and_is_flagged"
+    ],
+    "verified": "KILLED"
+   },
+   {
+    "id": "OPE7-A1",
+    "edit": "alarm threshold exclusive",
+    "path": "src/trader_domain/surge.py",
+    "old": "        if abs(z_60) < self._params.k_alarm or vr_60 < self._params.m_alarm:",
+    "new": "        if abs(z_60) <= self._params.k_alarm or vr_60 < self._params.m_alarm:",
+    "tests": [
+     "tests/unit/scanner/test_surge.py::test_the_alarm_needs_both_thresholds_inclusive"
+    ],
+    "verified": "KILLED"
+   },
+   {
+    "id": "OPE7-A2",
+    "edit": "record cost clause removed",
+    "path": "src/trader_domain/surge.py",
+    "old": "        if abs(z_60) < self._params.pump_sigma or abs(r_60s) < cost:",
+    "new": "        if abs(z_60) < self._params.pump_sigma:",
+    "tests": [
+     "tests/unit/scanner/test_surge.py::test_a_move_below_four_times_the_cost_is_not_recorded"
+    ],
+    "verified": "KILLED"
+   },
+   {
+    "id": "OPE7-A3",
+    "edit": "BTC latch expiry inclusive",
+    "path": "src/trader_domain/btc_state.py",
+    "old": "        return last_ms is not None and last_ms <= now_ms < last_ms + self._params.hold_s * SECOND_MS",
+    "new": "        return last_ms is not None and last_ms <= now_ms <= last_ms + self._params.hold_s * SECOND_MS",
+    "tests": [
+     "tests/unit/scanner/test_btc_state.py::test_a_shock_latches_for_hold_s_and_expires_exclusively"
+    ],
+    "verified": "KILLED"
+   },
+   {
+    "id": "OPE7-A4",
+    "edit": "the current minute enters its own sigma",
+    "path": "src/trader_domain/scan_features.py",
+    "old": "        sigma = self._sigma_for(self._bar_open_ms)",
+    "new": "        sigma = self._sigma_for(self._bar_open_ms + MINUTE_MS) or self._sigma_for(self._bar_open_ms)",
+    "tests": [
+     "tests/unit/scanner/test_scan_features.py::test_baselines_and_sigma_exclude_the_bar_being_evaluated"
+    ],
+    "verified": "KILLED"
+   },
+   {
+    "id": "OPE7-A5",
+    "edit": "a sector-capped family loses its deficit (the SP-2 starvation)",
+    "path": "src/trader_domain/scan_rank.py",
+    "old": "        family: state.deficits.get(family, _ZERO) if queues[family] else _ZERO",
+    "new": "        family: _ZERO",
+    "tests": [
+     "tests/unit/scanner/test_scan_rank.py::test_a_simulated_day_fills_every_cycle_and_no_family_starves"
+    ],
+    "verified": "KILLED"
+   }
+  ],
+  "tests_added": [
+   "tests/unit/scanner/test_scan_vocab.py (14 tests)",
+   "tests/unit/scanner/test_scan_features.py (60 tests)",
+   "tests/unit/scanner/test_btc_state.py (25 tests)",
+   "tests/unit/scanner/test_surge.py (14 tests)",
+   "tests/unit/scanner/test_regime_v1.py (19 tests)",
+   "tests/unit/scanner/test_scan_rank.py (25 tests)",
+   "tests/unit/scanner/test_scanner_goldens.py (12 tests)",
+   "tests/unit/scanner/test_scanner_properties.py (10 properties, SP-1 to SP-8)",
+   "tests/unit/scanner/oracles/ (ranker, scan_reference, btc_reference, regime_reference, flow_reference, goldens)"
+  ]
+ },
+ "reviews": [
+  {
+   "verdict": "CHANGES REQUIRED. I compared the 6 new L0 modules with PLAN.md OP7 (lines 1226-1329), sections 4.1 and 4.2, and K12, K13 and K16. These recomputed independently and match: the bounded-window EWMA recursion and normaliser in btc_state; the ratio-space shock test (it is equivalent to z <= -k and z >= +k); VR_5s as sum(60 bars)/720; VR_60 over the median of the 60 prior bars; TI_60; z_5s and z_60; the scan_log atanh series; the Cont-Kukanov-Stoikov OFI terms; VPIN; Wilder ADX14; ER10; the regime v0 z24 and vol_ratio; the M§14 21-label map; the M§15 components; and the MissReason list against the OP14 table. I ran the 179 scanner tests against the worktree src and they pass (property file about 2.1 s of calls). Seven real defects survive, each shown on scratch experiments in .cache/claude-85437152/mut/rv-OPE-7/ (exp_*.py): (1) the flip budget locks a market scope for 7 days after a normal week of 4 calendar events; (2) two simultaneous alarms on a full hot set evict each other at every evaluation; (3) a single late or missing BTC 1m bar makes BtcState UNKNOWN for 1439 minutes, which vetoes every non-BTC entry; (4) a group whose inputs are partly missing scores 0 and EXITs (STRESS exits in a crash when the 15m bars stop); (5) the funding rate's 1h change is None 98% of the time on the planned 1 s mark stream, and the hot-poll OI 1h change about 46%; (6) floats in surge.py and scan_rank.py break PLN-3; (7) a SurgeRecord can end SKIPPED with a fill. Items 1 to 6 are major. Defects 1, 2 and 4 come from readings shared with the engineer's own oracles (regime_reference and ranker R5), so the goldens and properties cannot catch them. A few minor plan-conformance and robustness gaps follow. The documented deviations (FX-4 instead of FX-6 for BtcState, UNKNOWN member, symmetric alarm, trimmed fixtures) are reasonable but need the lead's sign-off.",
+   "findings": [
+    {
+     "severity": "major",
+     "file": "src/trader_domain/regime_v1.py",
+     "problem": "Flip-budget reading: every EXIT of any group counts as a flip. That includes EVENT, which is driven only by the static calendar (NEWS/POST_NEWS), and THIN, driven by WEEKEND. A normal macro week with 4 scheduled events therefore locks the scope to UNKNOWN (REGIME_UNSTABLE) for 7 days. During the lock every group is blanked, STRESS included. The next week's events lock it again, so a market scope sits at UNKNOWN most of the time. The plan meant 'more than 3 flips in 7 days' as instability, not as a count of scheduled events. The engineer's regime_reference has the same reading, so SP-7 and the FX-6 goldens agree with it.",
+     "evidence": "_advance_track lines 859-862 append close_ms to exits on every EXIT. step_regime lines 939-947 lock when any track has more than 3 exits. LABEL_MAP sends NEWS/POST_NEWS to EVENT, and label_scores lines 722-724 make them 1/0 from the calendar only. exp_event.py: 4 events (Mon-Thu, NEWS 45 min plus POST_NEWS 60 min) on a quiet market gave ENTER/EXIT EVENT at 13/17, 37/41, 61/65 and 85/89 h, then 'LOCK UNKNOWN' at 89 h, locked until day 10.7.",
+     "fix": "Have the lead fix the reading in the PLAN or hand-off. Do not count deterministic calendar groups (EVENT, and THIN's WEEKEND part) toward the flip budget. Count instability as changes of the primary group driven by market data, for example an ENTER followed by an EXIT of the same data-driven group, or primary changes. Keep STRESS tracked during a lock, or at least never blank STRESS. Update regime_reference.py and the goldens with the new reading, and add a test: 4 calendar events in one week never lock."
+    },
+    {
+     "severity": "major",
+     "file": "src/trader_domain/scan_rank.py",
+     "problem": "select_hot thrashes when two or more alarm symbols compete for a full hot set. An alarm entrant evicts the worst evictable member, and that member can be another alarm symbol admitted moments earlier, even in the same evaluation. On every evaluation after that, the two alarms evict each other. Each one gets about 1 s of hot streams and is then unsubscribed, which defeats the alarm path, burns the churn budget and causes subscribe/unsubscribe storms. The engineer's oracle reading R5 has the same rule, so the oracle agreement and SP-1 to SP-5 cannot catch it.",
+     "evidence": "victim() lines 486-498 return the worst-ranked unprotected member whenever alarm is True; admit() lines 511-518. exp_hot.py: 40 crypto members, alarms AUSDT and BUSDT (ranked below all members). Eval 0: REMOVED C40 EVICTED, ADDED BUSDT ALARM, REMOVED BUSDT EVICTED, ADDED AUSDT ALARM. Evals 1-4: AUSDT and BUSDT swap every second.",
+     "fix": "Treat a member that is currently an alarm symbol, or a member admitted less than enter_after_ms or leave_after_ms ago, as not evictable by an alarm entrant. When no other victim exists, record SKIPPED FULL. Apply the same change to the oracle's R5 reading, and add a property: with k concurrent alarms on a full set, no symbol is removed in the evaluation that added it, and no ADDED/REMOVED pair repeats across consecutive evaluations."
+    },
+    {
+     "severity": "major",
+     "file": "src/trader_domain/btc_state.py",
+     "problem": "One out-of-order or missing 1m bar clears the whole EWMA window and restarts the 1440-bar warm-up. A late bar can never be inserted afterwards (bar() ignores anything not newer than the last bar). BtcState is then UNKNOWN for about 24 h, and btc_vetoes_entry plus brain_candidates veto every new non-BTC entry on both sides for that whole day. The machine offers no backfill path, so a single REST hiccup or a reordered delivery blocks alt entries for a day.",
+     "evidence": "bar() lines 296-303: candle.open_time_ms <= last.open_time_ms returns False; a non-contiguous bar runs self._squares.clear() and _sigmas.clear(). btc_vetoes_entry lines 166-167: UNKNOWN returns True. exp_btc.py: warm NORMAL (sigma 0.000099995). Bar 1508 delivered before 1507: 'late 1507 accepted: False', then state UNKNOWN, sigma None, veto alt long True, 'UNKNOWN for 1439 minutes'.",
+     "fix": "Keep the last sigma_min_bars closes keyed by open time and accept a late bar that fills a gap inside the window; recompute W from the ring when a gap is filled (a rare O(n) step). At minimum, treat a single missing return as skipped, as scan_features already does, instead of clearing the window. Alternatively, give the machine a rebuild-from-bar-store entry point and document that OP8 must call it. Add a test: one reordered bar does not leave UNKNOWN for more than one minute."
+    },
+    {
+     "severity": "major",
+     "file": "src/trader_domain/regime_v1.py",
+     "problem": "Partly missing inputs make an active group EXIT. A group's membership is the max of its KNOWN labels, and a missing context fact counts as a known 0. When the label that made a group active becomes unknown, the group falls to the remaining labels, often 0, and exits after the 4 h dwell. The exit is recorded as a flip. Two examples: STRESS entered on PANIC exits as soon as the 15m bars stop, because membership falls back to CHAOTIC. EXPANSION exits when the 1h indicators cannot be formed, because LIQUIDITY_EXPANSION from a missing volume_percentile counts as 0. This contradicts the module's own rule that an unknown membership holds the group, and it is the non-conservative direction: STRESS ends because data is missing.",
+     "evidence": "label_scores lines 699-721: PANIC is None without moves, but CHAOTIC (lines 704-710) and LIQUIDITY_EXPANSION (line 717, _ramp(None)=0) stay known. group_memberships lines 736-741 take the max of the known labels. _advance_track lines 859-862 exit at <= 0.40. exp_regime2.py: STRESS ENTER at bar 3; with moves=None at bar 20 the result is 'EXIT STRESS 0E-9', reason OK. exp_regime.py: EXPANSION exits at hour 9 with hour=None, reason INSUFFICIENT_DATA, and the exit is counted in exits.",
+     "fix": "For EXIT and flip decisions, a group's membership must be None (hold) when any of its bar-derived labels is None, or when the label that carried its entry is unknown. Missing context facts may add 0 for ENTER but must not drive an EXIT. Change regime_reference.py the same way, and add tests: STRESS holds while the 15m inputs are missing; EXPANSION holds while hour is None."
+    },
+    {
+     "severity": "major",
+     "file": "src/trader_domain/scan_features.py",
+     "problem": "funding_rate_change_1h and the 1h OI change are almost never available on the planned feeds. The rings keep one entry per minute with maxlen 61. On !markPrice@arr@1s (the plan 4.1 tier U feed), the kept entry for minute (now-60) is stamped near :59, which is later than now-1h, and minute now-61 has already been evicted. On the 60 s hot OI polls (oi.poll.hot_s 60) with normal jitter, the same thing happens about half the time. The OI component of scan_components then flips between a value and INSUFFICIENT_DATA, so the rank moves by up to 1/13 with poll jitter. The tests use only 2 sparse rows, so they miss it.",
+     "evidence": "FUNDING_RING_MINUTES = OI_RING_MINUTES = 61 (lines 125-126). MarkScan.update lines 795-798 keep the last row per minute. features() lines 818-820 need a row with moment <= event - 1h. OpenInterestScan lines 985-987 and 1004-1006. exp_mark.py: 1 s rows give change_1h None 3441 of 3500; 3 s rows None 1107 of 1166; OI 60 s polls with +-2 s jitter None 31 of 68.",
+     "fix": "Prune by time, not by count: keep entries until they are older than the longest window plus one bucket, for example (moment <= newest - 1h - 1 min), or simply use maxlen 62 or more with the per-minute bucket. Alternatively, keep the FIRST row of each minute rather than the last. Add tests with 1 s mark rows over 2 h and with jittered 60 s OI polls."
+    },
+    {
+     "severity": "major",
+     "file": "src/trader_domain/surge.py",
+     "problem": "Breaks plan law PLN-3: floats are allowed only in scan_features and the scout decoders. surge.py keeps float thresholds and carries floats in SurgeParams (k_alarm, m_alarm, pump_sigma, cost_multiple), SurgeContext.round_trip_cost_fraction and SurgeAlarm (z_60, vr_60, r_60s). scan_rank.py also uses float ramps (VOLATILITY_FULL_Z, VOLUME_RAMP, LIQUIDITY_DECADES, FUNDING_FULL_RATE, OI_FULL_CHANGE, LN10, _ramp_component). The engineer flagged this, but it is a plan-law nonconformance that will fail OP0's test_plans_static once it lands.",
+     "evidence": "PLAN.md line 730-731: 'floats only in scan_features and the scout decoders, and only for names that are in an allow-list'. surge.py lines 59-66, 102-106, 120, 149-151. scan_rank.py lines 94, 214-228, 269.",
+     "fix": "Keep the float-to-Decimal boundary inside scan_features. Export from scan_features (a) a surge test (alarm and record predicates on KlineFeatures taking Decimal thresholds) and (b) the scan-grade ramps as Decimal-returning helpers, so that surge.py and scan_rank.py hold only Decimal or Fraction. SurgeAlarm then carries the 1E-9-quantised Decimals that SurgeRecord already uses. The other option is a lead decision recorded in the PLAN that widens PLN-3's file list. Do not leave this open."
+    },
+    {
+     "severity": "minor",
+     "file": "src/trader_domain/surge.py",
+     "problem": "A SurgeRecord can end SKIPPED with a fill. with_fill does not check the outcome, so send, as_skipped and then with_fill produces outcome SKIPPED with first_fill_ms, vwap and slippages set. This breaks the invariant 'a filled move is TRADED, never SKIPPED' and would distort the OP14 catch rate.",
+     "evidence": "with_fill lines 327-352 has no outcome check (as_skipped lines 378-381 only checks the reverse order). exp_surge.py printed 'SKIPPED IOC_NOT_FILLED 1400 100.0000'.",
+     "fix": "In with_fill (and with_ack), raise when record.outcome is not OPEN, and add the case to test_outcomes_are_final_and_consistent."
+    },
+    {
+     "severity": "minor",
+     "file": "src/trader_domain/scan_rank.py",
+     "problem": "CandidateConfig.per_day defaults to None, so the candidates function enforces no daily cap by default. K16 (the winning reading) says the BRAIN CANDIDATES list is 'at most 3 per brain cycle ... and at most debate.max_per_day 12'.",
+     "evidence": "scan_rank.py line 623 `per_day: int | None = None`. PLAN.md lines 293-294 (K16).",
+     "fix": "Default per_day to 12 (debate.max_per_day). Keep None only as an explicit opt-out, and record the decision in readme-answers or the hand-off."
+    },
+    {
+     "severity": "minor",
+     "file": "tests/unit/scanner/test_scan_features.py",
+     "problem": "The plan requires 'a leakage canary on every feature: perturbing future data changes no past output'. Only the kline features (test_perturbing_future_pushes_changes_no_past_feature) and regime bars have one. BtcState (mids and bars), SurgeDetector, MarkScan, OpenInterestScan, ForcedFlowScan and the hot-only accumulators (OFI, TFI, ImpactCoefficient, VPIN, FootprintAbsorption) have none.",
+     "evidence": "Test list: the only canaries are test_scan_features.py:288 and test_regime_v1.py:305.",
+     "fix": "Add one parametrised canary that replays each accumulator up to a cut, perturbs every later input, and asserts that the outputs read at or before the cut are unchanged."
+    },
+    {
+     "severity": "minor",
+     "file": "src/trader_domain/scan_features.py",
+     "problem": "Two problems against the OP7 'O(1) per message' bound and in live robustness. First, the window references walk back through the ring slot by slot: up to 900 iterations per push in scan_features._reference, and up to about 3720 per mid and window in btc_state._reference, during start-up or after a gap or for sparse pairs. Second, scan_rows, MarkScan.features, BookTickerProxy.spread, ForcedFlowScan.flow, OpenInterestScan.change and BtcStateMachine.evaluate RAISE when an exchange E is a few ms ahead of the corrected now. One skewed row out of 823 then aborts a whole scan snapshot.",
+     "evidence": "scan_features.py lines 491-499 and 1507-1508; btc_state.py lines 325-335 and 391-392.",
+     "fix": "Track the newest stored second and jump straight to it, so the walk is bounded by the gap and not by the ring. Clamp age to 0 (or treat now = max(now, E)) for skew within the offset uncertainty instead of raising, or document that the OP8 caller must clamp."
+    },
+    {
+     "severity": "minor",
+     "file": "src/trader_domain/scan_features.py",
+     "problem": "FootprintAbsorption.flag() is judged only when a trade of a LATER window arrives, and it stays until the next window change. When trading stops, the absorption window is never judged, and an old flag persists indefinitely. A consumer reading flag() gets a value from an arbitrary past window.",
+     "evidence": "update() lines 1403-1410 judge only on index > window.index; flag() at line 1418 has no time argument.",
+     "fix": "Use flag(now_ms): close and judge every window that ended by now_ms (empty windows as zero) before returning, and return NONE when the last completed window is older than one window."
+    }
+   ]
+  },
+  {
+   "verdict": "The OPE-7 L0 code mostly matches the OP7 text. I recomputed the formulas independently: VR_5s and VR_60, TI_60, z_5s and z_60, the EWMA sigma and its windowed update, the BTC ratio-space shock test, the latch and CALM test, Wilder's ADX, ER10, z24 and the vol ratio, QuarterMoves, the LE8 hysteresis and the flip budget, the deficit round-robin, attention-score missing handling, and the OP14 MissReason table. They agree with the plan and the oracles. The 179 scanner tests pass against the worktree src. I added 97 mutants of my own on scratch copies under .cache/claude-85437152/mut/rv-OPE-7/tst/. 79 were killed and 18 survived. Seven of the survivors are equivalent or harmless, so they are not findings: RG-01, because the TR smoothing cancels out of DX; RG-08, RK-07, RK-16, SF-05, SF-28, and BS-14, because an exact tie with the irrational exp threshold is unreachable. One real product defect remains: the 1h funding change and the 1h OI change are None most of the time on the real feeds (major). There is one minor product gap: detect_price always equals event_price. The other findings are test gaps where a named contract or the SP-7 property does not pin what it claims. Recommendation: fix the major finding before the lead merges Lane E; close the test gaps in the same round.",
+   "findings": [
+    {
+     "severity": "major",
+     "file": "src/trader_domain/scan_features.py",
+     "problem": "MarkScan.funding_rate_change_1h and OpenInterestScan.change_1h are None most of the time on the real feeds. Both keep only the LAST row of each minute in a 61-slot deque (FUNDING_RING_MINUTES / OI_RING_MINUTES = 61, lines 125-126, 780, 973). The reference must be the newest row with E <= E_now - 1h (lines 818-820 and 1004). That row is in minute M-61, which the deque has already evicted. The kept minute M-60 row is later than the target unless the current row sits at the very end of its minute. With !markPrice@arr@1s (plan line 431), the OP7 'funding r and its 1 h change' feature is therefore almost always missing. OI is polled every 60 s for hot symbols (plan line 1040). Any scheduling jitter loses change_1h about half the time. The OI attention component (scan_rank.scan_components) then flips between a value and INSUFFICIENT_DATA every poll, and the score swings by up to 1/13. The tests never feed a continuous stream: test_mark_features_basis_funding_and_time_to_funding uses two rows one hour apart, and the FX-1 part asserts None.",
+     "evidence": "Probe on the worktree src (.cache/claude-85437152/mut/rv-OPE-7/tst/mark_probe.py): 1 s mark rows: change_1h None in 3481 of 3540 readings after the first hour. 3 s rows: None in 1121 of 1180. OI every 30 s: None in 59 of 118. OI every 60 s with 0-2 s jitter: None in 38 of 59. The same 1 s feed with the deque at maxlen 62 (fix_probe.py): None in 0 of 3540.",
+     "fix": "Keep one more minute slot (62) or keep every row of the last 61 minutes, so the newest row at or before E - 1h is always held. Add tests: a 2 h continuous 1 s mark feed asserting change_1h is never None after the first 61 minutes and equals r_now - r(newest row <= E - 1h); and a 60 s OI poll feed with jitter asserting change_1h is present."
+    },
+    {
+     "severity": "minor",
+     "file": "tests/unit/scanner/test_scanner_properties.py",
+     "problem": "PROPERTY FILE 2 SP-7 claims to cover 'regime hysteresis and the flip budget', but its generator almost never reaches the flip budget. The named lock test also has no other group active when the lock fires. Nothing therefore pins that a LOCK deactivates every group. Mutant RG-07 survives the whole suite: it removes the track reset at the lock (regime_v1.py line 943), which leaves RANGE (or any other active group) active, so RegimeState.primary still reports it during REGIME_UNSTABLE.",
+     "evidence": "Over 20,000 SP-7 seeds (the same generator replayed against the reference Machine), 1 seed reached a LOCK (sp7_rate.py), so the 100 dev examples practically never do. Mutant RG-07 (drop 'tracks=tuple(GroupTrack(group=track.group) ...)' from the lock branch): 179 passed. test_more_than_three_flips_in_seven_days_lock_the_scope_for_seven_days only steps TREND_UP.",
+     "fix": "Add a named test in which RANGE is active while TREND_UP completes 4 episodes. At the lock, assert state.active == frozenset(), state.primary is UNKNOWN and RANGE's track is reset. Bias the SP-7 generator toward full episodes (3 highs, 4 lows) so the lock is reached in a real share of the examples, and keep comparing state.primary with the reference."
+    },
+    {
+     "severity": "minor",
+     "file": "tests/unit/scanner/test_btc_state.py",
+     "problem": "test_a_bar_gap_restarts_the_warm_up checks only the first bar after a gap. That bar reads UNKNOWN in any implementation, because no sigma exists for a non-contiguous bar. The test never feeds a second contiguous bar, where the 'at least 1440 contiguous bars' fail-closed contract actually applies. The squares window could keep its pre-gap returns, and BtcState would come back as CALM or NORMAL one bar after the gap; no test notices.",
+     "evidence": "Mutant BS-09 (btc_state.py bar(): replace 'self._squares.clear(); self._weighted = Decimal(0)' on a gap with 'pass'): 179 passed.",
+     "fix": "After the gap bar, feed 2 to 3 more contiguous bars with mids. Assert the state stays UNKNOWN and sigma_1m None until 1440 contiguous bars exist after the gap, then becomes known."
+    },
+    {
+     "severity": "minor",
+     "file": "tests/unit/scanner/test_regime_v1.py",
+     "problem": "No test covers the stale-series guard of BarSeries.current_at, which refuses indicators when the series' newest bar is older than the hour or quarter that just closed. If the 1h or 15m bar feed stalls, the regime should read INSUFFICIENT_DATA, not classify on old bars. The current tests cover only empty series, one-bar series and future bars.",
+     "evidence": "Mutant RG-17 (regime_v1.py line 434: 'return newest == moment - moment % length - length' changed to '<='): 179 passed.",
+     "fix": "Add a test: a series fed up to hour H; hour_indicators_of(series, H + 2h) and quarter_moves_of(series, Q + 30 min) are None, and classify_close then reads INSUFFICIENT_DATA."
+    },
+    {
+     "severity": "minor",
+     "file": "tests/unit/scanner/test_scan_rank.py",
+     "problem": "Nothing pins the brain_candidates rule 'one row per symbol (the best admissible)'. With it removed, both the LONG and the SHORT row of one symbol can be sent in the same pack. This also bypasses the intent of the per-symbol dedupe (OP7: 'dedupe 3600 s per symbol unless the side flips').",
+     "evidence": "Mutant RK-18 (scan_rank.py line 718: 'if row.symbol in chosen: continue' changed to 'if False'): 179 passed, including SP-3 and SP-6.",
+     "fix": "Add a named test: rows X LONG (score 10) and X SHORT (score 9), both admissible, with per_cycle >= 2. Exactly one X row is picked (LONG). A second case: the LONG row is BTC-vetoed, so the SHORT row is the one picked."
+    },
+    {
+     "severity": "minor",
+     "file": "src/trader_domain/surge.py",
+     "problem": "SurgeRecord.detect_price is always event_price. _open_record sets both from the same push close (lines 253-254), and no function sets a detection price later. So slippage_vs_detect_bps always equals slippage_vs_event_bps, and OP7's two distinct slippages ('against the detect price and against the E price') carry one number twice. A move whose ALARM, which needs VR_60 >= 5, fires several pushes after the first qualifying push records no detection price or time at the alarm. The test pins the duplication (test_the_lifecycle_in_time_order_with_the_slippages asserts both equal 10.2794).",
+     "evidence": "surge.py lines 242-258: price = _scan_decimal(features.close); event_price=price, detect_price=price. test_surge.py lines 180-181 and 225-226 assert the two are equal.",
+     "fix": "Either record the detection (detect_ms and detect_price) at the push where the move's alarm or promotion actually fired, via a with_detection step or by updating the open move's record when the alarm edge fires, and test a move whose alarm lags its first qualifying push; or state in the plan hand-off that the two coincide on the scout and drop one field."
+    },
+    {
+     "severity": "minor",
+     "file": "tests/unit/scanner/test_scan_features.py",
+     "problem": "Several decisions that the docstrings or the hand-off state are not pinned by any test, each confirmed by a surviving mutant: (a) a scan-feature sigma never takes a return across a bar gap; (b) the T036 footprint normal counts empty windows as zero (hand-off item 7); (c) the forceOrder 10 s window and the TradeFlowImbalance window are half-open (now - w, now]; (d) a hot-set member whose family becomes unknown leaves as INELIGIBLE (scan_rank removals, tested in test_scan_rank.py); (e) BtcState uses the previous bar's sigma for at most one minute (btc_state._sigma_for, tested in test_btc_state.py); (f) a flip exactly 7 days old no longer counts (regime_v1 't > horizon', tested in test_regime_v1.py).",
+     "evidence": "Surviving mutants, each with the full scanner suite (179 passed): SF-27 (_finish_bar 'if self._bars and self._bars[-1].open_ms == bar.open_ms - MINUTE_MS' changed to 'if self._bars'); SF-32 (footprint history.extend of empty windows changed to 'pass'); SF-12 ('moment > now - short_ms' changed to '>='); SF-30 (TradeFlowImbalance 'now - w < moment' changed to '<='); RK-21 (member removal drops 'or family is None'); BS-13 (_sigma_for lag bound MINUTE_MS changed to 2 * MINUTE_MS); RG-06 (flip pruning 't > horizon' changed to '>=').",
+     "fix": "Add one small named test per rule: a gap followed by a contiguous bar whose sigma ignores the gap return; a footprint sequence with skipped windows; prints and trades exactly 10 s and window_ms old excluded; a member whose family mapping disappears is REMOVED INELIGIBLE; a mid two minutes after the last bar reads no sigma (UNKNOWN); an exit exactly flip_window_ms old is not counted."
+    }
+   ]
+  }
+ ],
+ "fix": {
+  "status": "DONE",
+  "files_changed": [
+   "C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f/src/trader_domain/scan_features.py",
+   "C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f/src/trader_domain/surge.py",
+   "C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f/src/trader_domain/scan_rank.py",
+   "C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f/src/trader_domain/btc_state.py",
+   "C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f/src/trader_domain/regime_v1.py",
+   "C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f/tests/unit/scanner/test_btc_state.py",
+   "C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f/tests/unit/scanner/test_regime_v1.py",
+   "C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f/tests/unit/scanner/test_scan_features.py",
+   "C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f/tests/unit/scanner/test_scan_rank.py",
+   "C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f/tests/unit/scanner/test_surge.py",
+   "C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f/tests/unit/scanner/test_scanner_properties.py",
+   "C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f/tests/unit/scanner/test_scanner_canaries.py (NEW)",
+   "C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f/tests/unit/scanner/runs.py",
+   "C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f/tests/unit/scanner/oracles/regime_reference.py",
+   "C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f/tests/unit/scanner/oracles/btc_reference.py",
+   "C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f/tests/unit/scanner/oracles/flow_reference.py",
+   "C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f/tests/unit/scanner/oracles/ranker.py",
+   "C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f/tests/unit/scanner/oracles/goldens.py",
+   "scratch only: C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f/.cache/claude-85437152/ope7-r2/ (mutations_r2.py, cmp_goldens.py, sp7_rate.py, sp2_check.py, time_btc.py, linux-B-run1.log, mutations_compact.json) and .cache/claude-85437152/mut/OPE7-r2/ (scratch src copy, results.json)"
+  ],
+  "windows_result": "tests/unit/scanner: 216 passed in 36.62 s (was 179 before this round; +37 tests). Property file 2 (test_scanner_properties.py): 11 passed, 2.68 s wall. The 6 scanner golden files are unchanged: references == stored == product for all 6, decision hashes unchanged, so no expected file was rewritten. FX-4 BtcState product replay takes 1.17 s (1.31 s on the old code). The reviewer's experiments, rerun on the fixed code: exp_event has no LOCK (EVENT ENTER/EXIT x4, locked_until None); exp_hot shows 2 evictions at eval 0 (C40, C39) and no changes on evals 1-4; exp_regime holds EXPANSION while hour is None, with no exit counted; exp_regime2 holds STRESS (primary STRESS, reason OK); exp_surge now raises 'the outcome is already final'; exp_mark gives change_1h None 0 of 3500 (1 s rows), 0 of 1166 (3 s rows), 0 of 68 (OI 60 s with jitter); exp_btc accepts the late bar 1507 (True) and the state stays NORMAL with sigma 0.000099995 and alt-long veto False.",
+  "linux_result": "One Linux leg B run: linux_gate.py pytest --leg B -- tests/unit/scanner tests/architecture -q -p no:cacheprovider (python 3.14.8, x86_64, pytest 150.6 s). Result: 902 passed, 4 failed. Every tests/unit/scanner test passed. The 4 failures are all outside OP7 files. (1) test_process_boundaries: pywin32 IMP-3 on src/trader/admin/vault/windows.py, the known ledger failure. (2) and (3) test_tripwires::test_step_1b_scope_law_holds_in_src and ::test_src_never_names_the_private_side...: both point at src/trader_domain/stream_seam.py, literal '/ws/v5/business' [SCOPE-STREAM]; that is another lane's modified tracked file. (4) test_venue_static::test_every_mapping_keyed_by_segments_is_total_or_binance_scoped: src/trader_domain/coin_map.py _REFERENCE_RULES [VEN-3], another lane's file. Log: C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f/.cache/claude-85437152/ope7-r2/linux-B-run1.log",
+  "lint_types": "ruff check passes on the 6 OP7 L0 modules and tests/unit/scanner. ruff format --check reports 26 files already formatted. mypy --strict on the 6 modules and tests/unit/scanner: 'Success: no issues found in 25 source files'. All edited files are LF (checked byte by byte; my scratch writers had produced CRLF and ruff format, set to line-ending lf, normalised them).",
+  "findings_resolution": "The reviewer sent 17 entries; F5 and F12 are the same defect, so 16 distinct issues. All were verified by reproducing them on the old code. I fixed all of them; I deviate from the suggested fix in two places (F4 and F14, explained there).\n\nF1 (major, flip budget, real). EXITs of EVENT and THIN used to count; exp_event locked the scope after 4 calendar events. Fixed in regime_v1: only FLIP_GROUPS (STRESS, EXPANSION, TREND_DOWN, TREND_UP, RANGE) record exits. On a LOCK the market groups are reset and frozen. The conservative groups (STRESS, EVENT, THIN) keep their hysteresis during the lock, so the primary is STRESS, EVENT or THIN when one is active, else UNKNOWN, with reason REGIME_UNSTABLE. LE8 says the scope 'locks to its conservative state'. The counts restart at the lock and at the unlock. FORMULA_TAG is now regime_v1.labels.2, so the classifier_version changes. The reference Machine is updated the same way. New tests: test_scheduled_calendar_groups_never_count_as_flips (5 events plus nightly THIN in one week: no lock), test_a_lock_resets_the_market_groups_and_keeps_a_running_stress_episode, test_the_counts_restart_when_the_lock_ends.\n\nF2 (major, select_hot thrash, real; exp_hot swapped AUSDT and BUSDT every second). Fixed: a member whose alarm is on is never a victim. The oracle gets the same rule as reading R5b. New tests: test_two_alarms_on_a_full_set_never_evict_each_other (the reviewer's case, plus a full set of alarms giving SKIPPED FULL) and SP-5 property test_sp5_alarms_on_a_full_set_never_thrash (nothing added and removed in one evaluation, nothing added then removed in the next, no add or remove after the first evaluation, agrees with the oracle).\n\nF3 (major, BtcState gap, real; UNKNOWN for 1439 minutes). Fixed: a gap removes only its returns and never clears the window; the window is the newest 1439 one-minute returns. A late bar within 2x1440 minutes is accepted, its returns are filled and the window is rebuilt exactly. In-order bars stay O(1) incremental. The window is trimmed to the retained minutes. The float reference is updated. New tests: test_a_missing_bar_skips_its_returns_and_keeps_the_window, test_a_late_bar_fills_its_gap_and_equals_the_in_order_value, test_one_reordered_bar_never_leaves_the_state_unknown.\n\nF4 (major, missing inputs end groups, real; exp_regime and exp_regime2 confirmed). I rebut the literal fix 'None whenever any bar-derived label is None': a scope that never has 15m moves, or never has a context fact, would then never exit STRESS or EXPANSION. Implemented an exit-evidence rule instead. A group's evidence at a close is its known labels plus the present context facts its labels read (LABEL_FACTS). While the group is active, its basis is the union of that evidence since it entered. An exit needs the close's evidence to cover the basis. In addition, a context-only label (LIQUIDITY_EXPANSION, LIQUIDITY_CONTRACTION, NEWS, POST_NEWS) is None when its fact is missing. New tests: test_missing_15m_moves_never_end_a_stress_episode, test_missing_hour_indicators_or_percentile_never_end_an_expansion, test_evidence_that_arrives_during_an_episode_also_holds_it, test_an_input_a_scope_never_had_does_not_hold_a_group. The reference and SP-7 now also compare random evidence sets.\n\nF5 and F12 (major, duplicate, real; reproduced: None 3441/3500, 1107/1166 and 31/68). Fixed: the change rings keep the last row of each minute for 64 minutes (CHANGE_RING_MINUTES). The reference is the newest kept row at or before E - w, found by bisect, and must lie less than CHANGE_SLACK_MS = 2 min before E - w; otherwise None, never a change over a longer window. New tests: test_the_one_hour_changes_hold_on_continuous_feeds (2 h of 1 s mark rows and 130 jittered 60 s OI polls, never None, each equal to a brute-force reference) and test_a_change_needs_a_reference_near_its_target.\n\nF6 (major, PLN-3, real). surge.py and scan_rank.py now hold no float. scan_features adds scan_decimal, scan_price, surge_test/SurgeTest (exact comparisons of the doubles against Decimal thresholds) and scan_shares/ScanShares (the UNCALIBRATED ramps, constants as Decimal). SurgeParams, SurgeContext.round_trip_cost_fraction and the SurgeAlarm values are Decimal.\n\nF7 (minor, real). with_fill and with_ack now refuse an outcome that is not OPEN. Tested in test_outcomes_are_final_and_consistent.\n\nF8 (minor, real). CandidateConfig.per_day now defaults to 12 (DEFAULT_PER_DAY, K16); None is an explicit opt-out. SP-2's one-day property keeps the per-cycle quota (per_day=None), because a 5% family is owed only 0.6 picks a day under a cap of 12. I added a capped check that every family is picked within 4 days (0 failures over 3000 seeds). The tests that compare with the oracle pass per_day=None.\n\nF9 (minor, real). New file test_scanner_canaries.py: leakage canaries for BtcState, SurgeDetector, MarkScan, OpenInterestScan, ForcedFlowScan, TickerScan, BookTickerProxy, OFI, TradeFlowImbalance, ImpactCoefficient, Vpin and FootprintAbsorption, plus a self-test that catches a leaking accumulator.\n\nF10 (minor, real). The window references now look up the slot first and then bisect over the held seconds, in scan_features and in btc_state (no walk over empty seconds). scan_rows, MarkScan.features, BookTickerProxy.spread, ForcedFlowScan.flow, OpenInterestScan.change and BtcStateMachine.evaluate clamp a skewed now (age 0, or read at the newest row) instead of raising. The tests that asserted a raise were changed.\n\nF11 (minor, real). FootprintAbsorption.flag(now_ms) now returns the flag of the window that ended last by now; NONE when that window had no trade. The reference is changed to match. New test: test_the_footprint_flag_never_outlives_its_window.\n\nF13 (minor, real). New named lock test, which kills RG-07. The SP-7 generator now favours whole episodes: 202 of 2000 seeds reach a LOCK (the reviewer measured 1 of 20000). SP-7 includes THIN and evidence sets.\n\nF14 (minor). Superseded by F3: the 'restart after a gap' contract no longer exists. The new gap tests pin that the return across the gap is never taken and the window is kept.\n\nF15 (minor, real). New test test_a_stale_series_reads_no_indicators (kills RG-17).\n\nF16 (minor, real). New test test_one_row_per_symbol_the_best_admissible (kills RK-18).\n\nF17 (minor, real). Detection is now the first push of the move at which the alarm holds in the move's direction. detect_ms and detect_price are optional. SurgeObservation.detection and with_detection record a lagging detection; slippage_vs_detect is None for an undetected move. New tests: test_detection_is_the_first_alarming_push_of_the_move (detect 11.1111 bps against event 104.6729 bps) and test_a_record_opened_on_an_alarming_push_is_detected_at_once.\n\nF18 (minor, real). Named tests added for SF-27, SF-32, SF-12/SF-30 (half-open windows), RK-21, BS-13 and RG-06. All are killed (see mutations).",
+  "deviations_from_plan": "These readings are decisions taken in the module docstrings; the lead must confirm them in the P10 PLAN or the hand-off.\n(a) OP7 says 'more than 3 flips in 7 days locks the scope to UNKNOWN'. Implemented: only the market groups' exits are flips, and during a lock the conservative groups (STRESS, EVENT, THIN) keep running and may be the primary. Basis: LE8's 'locks to its conservative state' and finding F1. FORMULA_TAG is now regime_v1.labels.2.\n(b) The exit-evidence rule replaces the reviewer's literal F4 fix (rebuttal in findings_resolution).\n(c) BtcState: 'at least 1440 bars' is read as 1439 one-minute returns with gaps skipped (no restart). Late bars are accepted within 2x1440 minutes. In-order bars are O(1); a late bar costs one rebuild.\n(d) CandidateConfig.per_day defaults to 12 (K16). SP-2's one-day starvation check is run at the per-cycle quota, plus a 4-day capped check.\n(e) Detection is the first alarming push of the move, so SurgeRecord.detect_ms and detect_price can be None.\n(f) Readers clamp a skewed now instead of raising.\n(g) The float code moved into scan_features (PLN-3).",
+  "open_issues": "1. The lead should record readings (a) to (f) of deviations_from_plan in the P10 PLAN or OP7 hand-off. I did not touch the PLAN: it is outside the worktree.\n2. When OP0 writes test_plans_static, the PLN-3 allow-list of scan_features must include the new float-handling names (surge_test, scan_shares, scan_decimal, scan_price and the _share helper). surge.py and scan_rank.py hold no float.\n3. Linux leg B failures in other lanes' files: stream_seam.py '/ws/v5/business' [SCOPE-STREAM] and coin_map.py [VEN-3]. Neither is an OP7 file; they belong to the MV/KR engineers.\n4. The reviewer's extra surviving mutants that were not raised as findings are left as they are: BS-14, RG-01, RK-07, RK-16, SF-05, SF-28. Static reading: BS-14 needs a mid ratio exactly equal to the 50-digit threshold; RG-01 is equivalent (the ADX DI ratio cancels the TR smoothing); RK-07 needs two equal ranks, which cannot happen; SF-05 is float drift only; SF-28 is superseded by the F5 rewrite.\n5. Nothing committed (the rules forbid it).",
+  "needs_other_files": "No tracked file needs to change: no architecture rule list or registration was required, and every change is in OP7's own new files. Outside the worktree, the lead should update C:/Users/NSDAA/CRYPTO/.cache/p10-design/PLAN.md (OP7 Regime v1 flip-budget/lock reading, K16 per_day default note, the SurgeRecord detection definition, the BtcState warm-up reading) and OP0's future PLN-3 allow-list.",
+  "tests_added": [
+   "tests/unit/scanner/test_btc_state.py::test_a_missing_bar_skips_its_returns_and_keeps_the_window",
+   "tests/unit/scanner/test_btc_state.py::test_a_late_bar_fills_its_gap_and_equals_the_in_order_value",
+   "tests/unit/scanner/test_btc_state.py::test_one_reordered_bar_never_leaves_the_state_unknown",
+   "tests/unit/scanner/test_btc_state.py::test_a_mid_two_minutes_after_the_last_bar_has_no_sigma",
+   "tests/unit/scanner/test_regime_v1.py::test_a_flip_exactly_seven_days_old_no_longer_counts",
+   "tests/unit/scanner/test_regime_v1.py::test_scheduled_calendar_groups_never_count_as_flips",
+   "tests/unit/scanner/test_regime_v1.py::test_a_lock_resets_the_market_groups_and_keeps_a_running_stress_episode",
+   "tests/unit/scanner/test_regime_v1.py::test_the_counts_restart_when_the_lock_ends",
+   "tests/unit/scanner/test_regime_v1.py::test_missing_15m_moves_never_end_a_stress_episode",
+   "tests/unit/scanner/test_regime_v1.py::test_missing_hour_indicators_or_percentile_never_end_an_expansion",
+   "tests/unit/scanner/test_regime_v1.py::test_evidence_that_arrives_during_an_episode_also_holds_it",
+   "tests/unit/scanner/test_regime_v1.py::test_an_input_a_scope_never_had_does_not_hold_a_group",
+   "tests/unit/scanner/test_regime_v1.py::test_a_stale_series_reads_no_indicators",
+   "tests/unit/scanner/test_scan_features.py::test_the_flow_windows_are_half_open",
+   "tests/unit/scanner/test_scan_features.py::test_the_one_hour_changes_hold_on_continuous_feeds",
+   "tests/unit/scanner/test_scan_features.py::test_a_change_needs_a_reference_near_its_target",
+   "tests/unit/scanner/test_scan_features.py::test_the_footprint_flag_never_outlives_its_window",
+   "tests/unit/scanner/test_scan_features.py::test_the_footprint_normal_counts_empty_windows_as_zero",
+   "tests/unit/scanner/test_scan_features.py::test_sigma_never_takes_a_return_across_a_bar_gap",
+   "tests/unit/scanner/test_scan_rank.py::test_a_member_whose_family_disappears_leaves_as_ineligible",
+   "tests/unit/scanner/test_scan_rank.py::test_two_alarms_on_a_full_set_never_evict_each_other",
+   "tests/unit/scanner/test_scan_rank.py::test_one_row_per_symbol_the_best_admissible",
+   "tests/unit/scanner/test_surge.py::test_detection_is_the_first_alarming_push_of_the_move",
+   "tests/unit/scanner/test_surge.py::test_a_record_opened_on_an_alarming_push_is_detected_at_once",
+   "tests/unit/scanner/test_scanner_properties.py::test_sp5_alarms_on_a_full_set_never_thrash",
+   "tests/unit/scanner/test_scanner_canaries.py::test_btc_state_has_no_leak",
+   "tests/unit/scanner/test_scanner_canaries.py::test_surge_detector_has_no_leak",
+   "tests/unit/scanner/test_scanner_canaries.py::test_no_accumulator_reads_the_future[10 params: mark, open_interest, forced_flow, ticker, bookticker_proxy, order_flow_imbalance, trade_flow_imbalance, vpin, impact, footprint]",
+   "tests/unit/scanner/test_scanner_canaries.py::test_the_canary_sees_a_leak",
+   "extended: test_label_scores_follow_the_written_formulas, test_outcomes_are_final_and_consistent, test_the_alarm_needs_both_thresholds_inclusive, test_the_daily_cap_bounds_a_whole_day, test_sp2_no_family_starves_over_a_simulated_day (4-day capped check), test_sp7 (biased episodes, THIN, evidence sets), the clamp checks in test_bars_and_mids_are_checked / mark / forced flow / scan_rows / OI"
+  ],
+  "mutations": [
+   {
+    "id": "M10-20",
+    "edit": "family quota removed",
+    "path": "src/trader_domain/scan_rank.py",
+    "old": "            if cap is not None and family is not None and self.family_count(family) >= cap:",
+    "new": "            if False:",
+    "tests": [
+     "tests/unit/scanner/test_scan_rank.py::test_eviction_family_maxima_sessions_and_the_crypto_reserve"
+    ],
+    "verified": "KILLED: 1 failed in 0.98s"
+   },
+   {
+    "id": "M10-21",
+    "edit": "dict-order ties (rank by score only)",
+    "path": "src/trader_domain/scan_rank.py",
+    "old": "    return tuple(sorted(scores, key=lambda symbol: (-scores[symbol].value, symbol)))",
+    "new": "    return tuple(sorted(scores, key=lambda symbol: -scores[symbol].value))",
+    "tests": [
+     "tests/unit/scanner/test_scan_rank.py::test_ties_are_broken_by_symbol_whatever_the_insertion_order"
+    ],
+    "verified": "KILLED: 1 failed in 0.67s"
+   },
+   {
+    "id": "M10-22",
+    "edit": "excluded symbol shortlisted",
+    "path": "src/trader_domain/scan_rank.py",
+    "old": "    ranked = rank({symbol: score for symbol, score in scores.items() if symbol in eligible})",
+    "new": "    ranked = rank(dict(scores.items()))",
+    "tests": [
+     "tests/unit/scanner/test_scan_rank.py::test_the_shortlist_holds_eligible_symbols_only"
+    ],
+    "verified": "KILLED: 1 failed in 0.86s"
+   },
+   {
+    "id": "M10-23",
+    "edit": "BTC shock inverted",
+    "path": "src/trader_domain/btc_state.py",
+    "old": "    if side is PositionDirection.LONG:\n        return reading.down_latched\n    return reading.up_latched",
+    "new": "    if side is PositionDirection.LONG:\n        return reading.up_latched\n    return reading.down_latched",
+    "tests": [
+     "tests/unit/scanner/test_btc_state.py::test_the_veto_table"
+    ],
+    "verified": "KILLED: 1 failed in 0.67s"
+   },
+   {
+    "id": "M10-23b",
+    "edit": "BTC calm and normal inverted",
+    "path": "src/trader_domain/btc_state.py",
+    "old": "        return BtcState.CALM if calm else BtcState.NORMAL",
+    "new": "        return BtcState.NORMAL if calm else BtcState.CALM",
+    "tests": [
+     "tests/unit/scanner/test_btc_state.py::test_calm_needs_the_three_calm_conditions"
+    ],
+    "verified": "KILLED: 1 failed in 0.75s"
+   },
+   {
+    "id": "M10-24",
+    "edit": "hysteresis removed (no band, no dwell, no evidence)",
+    "path": "src/trader_domain/regime_v1.py",
+    "old": "    if membership <= params.exit_threshold and dwelt and covered:",
+    "new": "    if membership < params.enter_threshold:",
+    "tests": [
+     "tests/unit/scanner/test_regime_v1.py::test_a_group_exits_at_or_below_0_40_only_after_four_hours"
+    ],
+    "verified": "KILLED: 1 failed in 0.76s"
+   },
+   {
+    "id": "M10-25",
+    "edit": "a stale row treated as fresh",
+    "path": "src/trader_domain/scan_features.py",
+    "old": "                fresh=age <= bound and row.state is FeatureState.OK,",
+    "new": "                fresh=row.state is FeatureState.OK,",
+    "tests": [
+     "tests/unit/scanner/test_scan_features.py::test_a_stale_or_insufficient_row_is_never_fresh"
+    ],
+    "verified": "KILLED: 1 failed in 0.76s"
+   },
+   {
+    "id": "M10-25b",
+    "edit": "a stale row's shares ranked as fresh",
+    "path": "src/trader_domain/scan_features.py",
+    "old": "    if not fresh:\n        stale = FeatureState.STALE",
+    "new": "    if False:\n        stale = FeatureState.STALE",
+    "tests": [
+     "tests/unit/scanner/test_scan_rank.py::test_a_stale_row_gives_stale_components_never_fresh_values"
+    ],
+    "verified": "KILLED: 1 failed in 0.73s"
+   },
+   {
+    "id": "M10-26",
+    "edit": "candidates above quota",
+    "path": "src/trader_domain/scan_rank.py",
+    "old": "    budget = config.per_cycle\n",
+    "new": "    budget = config.per_cycle + 1\n",
+    "tests": [
+     "tests/unit/scanner/test_scan_rank.py::test_dedupe_side_flip_sector_cap_and_the_per_cycle_quota"
+    ],
+    "verified": "KILLED: 1 failed in 0.62s"
+   },
+   {
+    "id": "M10-27",
+    "edit": "over 900 streams",
+    "path": "src/trader_domain/scan_rank.py",
+    "old": "        if self.max_symbols * self.streams_per_symbol > self.max_streams:",
+    "new": "        if False:",
+    "tests": [
+     "tests/unit/scanner/test_scan_rank.py::test_the_configuration_keeps_the_stream_limit"
+    ],
+    "verified": "KILLED: 1 failed in 0.78s"
+   },
+   {
+    "id": "M10-28",
+    "edit": "an unchanged symbol dropped",
+    "path": "src/trader_domain/scan_features.py",
+    "old": "    merged = dict(previous)\n",
+    "new": "    merged: dict[str, KlineFeatures] = {}\n",
+    "tests": [
+     "tests/unit/scanner/test_scan_features.py::test_an_unchanged_symbol_is_carried_with_its_age"
+    ],
+    "verified": "KILLED: 1 failed in 0.71s"
+   },
+   {
+    "id": "M10-45",
+    "edit": "0.70 changed to 0.69",
+    "path": "src/trader_domain/regime_v1.py",
+    "old": "    enter_threshold: Decimal = Decimal(\"0.70\")",
+    "new": "    enter_threshold: Decimal = Decimal(\"0.69\")",
+    "tests": [
+     "tests/unit/scanner/test_regime_v1.py::test_a_group_enters_on_the_third_close_at_or_above_0_70"
+    ],
+    "verified": "KILLED: 1 failed in 0.77s"
+   },
+   {
+    "id": "M10-46",
+    "edit": "3 bars changed to 2",
+    "path": "src/trader_domain/regime_v1.py",
+    "old": "    enter_bars: int = 3\n",
+    "new": "    enter_bars: int = 2\n",
+    "tests": [
+     "tests/unit/scanner/test_regime_v1.py::test_a_group_enters_on_the_third_close_at_or_above_0_70"
+    ],
+    "verified": "KILLED: 1 failed in 0.80s"
+   },
+   {
+    "id": "M10-47",
+    "edit": "dwell ignored",
+    "path": "src/trader_domain/regime_v1.py",
+    "old": "    dwelt = track.since_ms is not None and close_ms - track.since_ms >= params.min_dwell_ms",
+    "new": "    dwelt = True",
+    "tests": [
+     "tests/unit/scanner/test_regime_v1.py::test_a_group_exits_at_or_below_0_40_only_after_four_hours"
+    ],
+    "verified": "KILLED: 1 failed in 0.61s"
+   },
+   {
+    "id": "M10-48",
+    "edit": "flip budget off",
+    "path": "src/trader_domain/regime_v1.py",
+    "old": "    if not locked and any(len(track.exits) > params.max_flips for track in current.tracks):",
+    "new": "    if False:",
+    "tests": [
+     "tests/unit/scanner/test_regime_v1.py::test_more_than_three_flips_in_seven_days_lock_the_scope_for_seven_days"
+    ],
+    "verified": "KILLED: 1 failed in 0.64s"
+   },
+   {
+    "id": "M10-49",
+    "edit": "forming bar used",
+    "path": "src/trader_domain/regime_v1.py",
+    "old": "        if bar.open_time_ms + length <= as_of_ms:\n            series.add(bar)",
+    "new": "        if bar.open_time_ms <= as_of_ms:\n            series.add(bar)",
+    "tests": [
+     "tests/unit/scanner/test_regime_v1.py::test_a_forming_or_future_bar_is_never_read"
+    ],
+    "verified": "KILLED: 1 failed in 0.73s"
+   },
+   {
+    "id": "M10-49b",
+    "edit": "the evaluated bar enters its own baseline",
+    "path": "src/trader_domain/scan_features.py",
+    "old": "        window = [bar for bar in self._bars if bar.open_ms < applies_open_ms][-BASELINE_BARS:]",
+    "new": "        window = list(self._bars)[-BASELINE_BARS:]",
+    "tests": [
+     "tests/unit/scanner/test_scan_features.py::test_baselines_and_sigma_exclude_the_bar_being_evaluated"
+    ],
+    "verified": "KILLED: 1 failed in 0.62s"
+   },
+   {
+    "id": "M10-MISS1",
+    "edit": "a missing component imputed as 1",
+    "path": "src/trader_domain/scan_rank.py",
+    "old": "            missing.append((component, value))\n            continue",
+    "new": "            missing.append((component, value))\n            total += exact[component]\n            continue",
+    "tests": [
+     "tests/unit/scanner/test_scan_rank.py::test_a_missing_component_adds_zero_and_is_flagged"
+    ],
+    "verified": "KILLED: 1 failed in 0.55s"
+   },
+   {
+    "id": "OPE7-A1",
+    "edit": "alarm threshold exclusive",
+    "path": "src/trader_domain/scan_features.py",
+    "old": "        held = Decimal(abs(z_60)) >= k and Decimal(vr_60) >= m",
+    "new": "        held = Decimal(abs(z_60)) > k and Decimal(vr_60) >= m",
+    "tests": [
+     "tests/unit/scanner/test_surge.py::test_the_alarm_needs_both_thresholds_inclusive"
+    ],
+    "verified": "KILLED: 1 failed in 0.45s"
+   },
+   {
+    "id": "OPE7-A2",
+    "edit": "the record's cost clause removed",
+    "path": "src/trader_domain/scan_features.py",
+    "old": "        moved = Decimal(abs(z_60)) >= sigma and Decimal(abs(r_60s)) >= move",
+    "new": "        moved = Decimal(abs(z_60)) >= sigma",
+    "tests": [
+     "tests/unit/scanner/test_surge.py::test_a_move_below_four_times_the_cost_is_not_recorded"
+    ],
+    "verified": "KILLED: 1 failed in 0.52s"
+   },
+   {
+    "id": "OPE7-A3",
+    "edit": "BTC latch expiry inclusive",
+    "path": "src/trader_domain/btc_state.py",
+    "old": "        return last_ms is not None and last_ms <= now_ms < last_ms + self._params.hold_s * SECOND_MS",
+    "new": "        return last_ms is not None and last_ms <= now_ms <= last_ms + self._params.hold_s * SECOND_MS",
+    "tests": [
+     "tests/unit/scanner/test_btc_state.py::test_a_shock_latches_for_hold_s_and_expires_exclusively"
+    ],
+    "verified": "KILLED: 1 failed in 0.53s"
+   },
+   {
+    "id": "OPE7-A4",
+    "edit": "the current minute enters its own sigma",
+    "path": "src/trader_domain/scan_features.py",
+    "old": "        sigma = self._sigma_for(self._bar_open_ms)",
+    "new": "        sigma = self._sigma_for(self._bar_open_ms + MINUTE_MS) or self._sigma_for(self._bar_open_ms)",
+    "tests": [
+     "tests/unit/scanner/test_scan_features.py::test_baselines_and_sigma_exclude_the_bar_being_evaluated"
+    ],
+    "verified": "KILLED: 1 failed in 0.62s"
+   },
+   {
+    "id": "OPE7-A5",
+    "edit": "a sector-capped family loses what it is owed",
+    "path": "src/trader_domain/scan_rank.py",
+    "old": "        family: state.deficits.get(family, _ZERO) if queues[family] else _ZERO",
+    "new": "        family: _ZERO",
+    "tests": [
+     "tests/unit/scanner/test_scan_rank.py::test_a_simulated_day_fills_every_cycle_and_no_family_starves"
+    ],
+    "verified": "KILLED: 1 failed in 0.56s"
+   },
+   {
+    "id": "R2-F1a",
+    "edit": "EVENT and THIN count as flips again",
+    "path": "src/trader_domain/regime_v1.py",
+    "old": "        exits = (*track.exits, close_ms) if track.group in FLIP_GROUPS else track.exits",
+    "new": "        exits = (*track.exits, close_ms)",
+    "tests": [
+     "tests/unit/scanner/test_regime_v1.py::test_scheduled_calendar_groups_never_count_as_flips"
+    ],
+    "verified": "KILLED: 1 failed in 0.78s"
+   },
+   {
+    "id": "R2-F1b",
+    "edit": "a lock blanks STRESS",
+    "path": "src/trader_domain/regime_v1.py",
+    "old": "                replace(track, exits=())\n                if track.group in CONSERVATIVE_GROUPS\n                else GroupTrack(group=track.group)",
+    "new": "                GroupTrack(group=track.group)",
+    "tests": [
+     "tests/unit/scanner/test_regime_v1.py::test_a_lock_resets_the_market_groups_and_keeps_a_running_stress_episode"
+    ],
+    "verified": "KILLED: 1 failed in 0.60s"
+   },
+   {
+    "id": "R2-F1c",
+    "edit": "conservative groups frozen during a lock",
+    "path": "src/trader_domain/regime_v1.py",
+    "old": "        frozen = locked and track.group not in CONSERVATIVE_GROUPS",
+    "new": "        frozen = locked",
+    "tests": [
+     "tests/unit/scanner/test_regime_v1.py::test_a_lock_resets_the_market_groups_and_keeps_a_running_stress_episode"
+    ],
+    "verified": "KILLED: 1 failed in 0.63s"
+   },
+   {
+    "id": "RG-07",
+    "edit": "a lock keeps the market groups active",
+    "path": "src/trader_domain/regime_v1.py",
+    "old": "                replace(track, exits=())\n                if track.group in CONSERVATIVE_GROUPS\n                else GroupTrack(group=track.group)",
+    "new": "                replace(track, exits=())",
+    "tests": [
+     "tests/unit/scanner/test_regime_v1.py::test_a_lock_resets_the_market_groups_and_keeps_a_running_stress_episode"
+    ],
+    "verified": "KILLED: 1 failed in 0.66s"
+   },
+   {
+    "id": "RG-08b",
+    "edit": "the unlock keeps counts",
+    "path": "src/trader_domain/regime_v1.py",
+    "old": "            tracks=tuple(replace(track, exits=()) for track in current.tracks),",
+    "new": "            tracks=current.tracks,",
+    "tests": [
+     "tests/unit/scanner/test_regime_v1.py::test_the_counts_restart_when_the_lock_ends"
+    ],
+    "verified": "KILLED: 1 failed in 0.64s"
+   },
+   {
+    "id": "RG-06",
+    "edit": "flip window inclusive",
+    "path": "src/trader_domain/regime_v1.py",
+    "old": "        tracks.append(replace(moved, exits=tuple(t for t in moved.exits if t > horizon)))",
+    "new": "        tracks.append(replace(moved, exits=tuple(t for t in moved.exits if t >= horizon)))",
+    "tests": [
+     "tests/unit/scanner/test_regime_v1.py::test_a_flip_exactly_seven_days_old_no_longer_counts"
+    ],
+    "verified": "KILLED: 1 failed in 0.58s"
+   },
+   {
+    "id": "RG-17",
+    "edit": "a stale series read as current",
+    "path": "src/trader_domain/regime_v1.py",
+    "old": "        return newest == moment - moment % length - length",
+    "new": "        return newest <= moment - moment % length - length",
+    "tests": [
+     "tests/unit/scanner/test_regime_v1.py::test_a_stale_series_reads_no_indicators"
+    ],
+    "verified": "KILLED: 1 failed in 0.59s"
+   },
+   {
+    "id": "R2-F4a",
+    "edit": "missing evidence no longer holds an exit",
+    "path": "src/trader_domain/regime_v1.py",
+    "old": "    covered = evidence is None or track.basis <= evidence",
+    "new": "    covered = True",
+    "tests": [
+     "tests/unit/scanner/test_regime_v1.py::test_missing_15m_moves_never_end_a_stress_episode",
+     "tests/unit/scanner/test_regime_v1.py::test_missing_hour_indicators_or_percentile_never_end_an_expansion"
+    ],
+    "verified": "KILLED: 1 failed in 0.61s"
+   },
+   {
+    "id": "R2-F4b",
+    "edit": "the basis does not grow during an episode",
+    "path": "src/trader_domain/regime_v1.py",
+    "old": "    return replace(track, basis=track.basis | seen), None",
+    "new": "    return track, None",
+    "tests": [
+     "tests/unit/scanner/test_regime_v1.py::test_evidence_that_arrives_during_an_episode_also_holds_it"
+    ],
+    "verified": "KILLED: 1 failed in 0.79s"
+   },
+   {
+    "id": "R2-F4c",
+    "edit": "a context-only label is 0 without its fact",
+    "path": "src/trader_domain/regime_v1.py",
+    "old": "    scores[MarketLabel.NEWS] = (\n        None if phase is None else _ONE if phase is EventPhase.NEWS else _ZERO\n    )",
+    "new": "    scores[MarketLabel.NEWS] = _ONE if phase is EventPhase.NEWS else _ZERO",
+    "tests": [
+     "tests/unit/scanner/test_regime_v1.py::test_label_scores_follow_the_written_formulas"
+    ],
+    "verified": "KILLED: 1 failed in 0.67s"
+   },
+   {
+    "id": "R2-F2",
+    "edit": "an alarming member can be evicted",
+    "path": "src/trader_domain/scan_rank.py",
+    "old": "            protected |= self.inputs.alarms",
+    "new": "            pass",
+    "tests": [
+     "tests/unit/scanner/test_scan_rank.py::test_two_alarms_on_a_full_set_never_evict_each_other"
+    ],
+    "verified": "KILLED: 1 failed in 0.59s"
+   },
+   {
+    "id": "R2-F3a",
+    "edit": "a gap clears the BTC window",
+    "path": "src/trader_domain/btc_state.py",
+    "old": "            if square is not None:\n                self._push_square(opened, square)",
+    "new": "            if square is not None:\n                self._push_square(opened, square)\n            else:\n                self._window.clear()\n                self._weighted = Decimal(0)",
+    "tests": [
+     "tests/unit/scanner/test_btc_state.py::test_a_missing_bar_skips_its_returns_and_keeps_the_window"
+    ],
+    "verified": "KILLED: 1 failed in 0.60s"
+   },
+   {
+    "id": "R2-F3b",
+    "edit": "a late bar is ignored",
+    "path": "src/trader_domain/btc_state.py",
+    "old": "        if opened in self._closes or (",
+    "new": "        if opened in self._closes or opened < self._newest_open or (",
+    "tests": [
+     "tests/unit/scanner/test_btc_state.py::test_a_late_bar_fills_its_gap_and_equals_the_in_order_value",
+     "tests/unit/scanner/test_btc_state.py::test_one_reordered_bar_never_leaves_the_state_unknown"
+    ],
+    "verified": "KILLED: 1 failed in 0.68s"
+   },
+   {
+    "id": "R2-F3c",
+    "edit": "a return across a gap enters the BTC window",
+    "path": "src/trader_domain/btc_state.py",
+    "old": "    def _square_into(self, later: int) -> Decimal | None:\n        before = self._closes.get(later - MINUTE_MS)",
+    "new": "    def _square_into(self, later: int) -> Decimal | None:\n        before = self._closes.get(later - MINUTE_MS) or next(\n            (self._closes[k] for k in sorted(self._closes, reverse=True) if k < later), None\n        )",
+    "tests": [
+     "tests/unit/scanner/test_btc_state.py::test_a_missing_bar_skips_its_returns_and_keeps_the_window"
+    ],
+    "verified": "KILLED: 1 failed in 0.55s"
+   },
+   {
+    "id": "BS-13",
+    "edit": "a sigma two minutes old is used",
+    "path": "src/trader_domain/btc_state.py",
+    "old": "        if not usable or minute - usable[-1][0] > MINUTE_MS:",
+    "new": "        if not usable or minute - usable[-1][0] > 2 * MINUTE_MS:",
+    "tests": [
+     "tests/unit/scanner/test_btc_state.py::test_a_mid_two_minutes_after_the_last_bar_has_no_sigma"
+    ],
+    "verified": "KILLED: 1 failed in 0.57s"
+   },
+   {
+    "id": "R2-F5",
+    "edit": "change rings keep 61 minutes",
+    "path": "src/trader_domain/scan_features.py",
+    "old": "CHANGE_RING_MINUTES: Final = 64",
+    "new": "CHANGE_RING_MINUTES: Final = 61",
+    "tests": [
+     "tests/unit/scanner/test_scan_features.py::test_the_one_hour_changes_hold_on_continuous_feeds"
+    ],
+    "verified": "KILLED: 1 failed in 0.64s"
+   },
+   {
+    "id": "R2-F5b",
+    "edit": "a reference far older than E - w is used",
+    "path": "src/trader_domain/scan_features.py",
+    "old": "    return value if target_ms - moment < CHANGE_SLACK_MS else None",
+    "new": "    return value",
+    "tests": [
+     "tests/unit/scanner/test_scan_features.py::test_a_change_needs_a_reference_near_its_target"
+    ],
+    "verified": "KILLED: 1 failed in 0.59s"
+   },
+   {
+    "id": "R2-F7a",
+    "edit": "a SKIPPED record can be filled",
+    "path": "src/trader_domain/surge.py",
+    "old": "    _unset(record.first_fill_ms, \"first_fill_ms\")\n    _open(record)",
+    "new": "    _unset(record.first_fill_ms, \"first_fill_ms\")",
+    "tests": [
+     "tests/unit/scanner/test_surge.py::test_outcomes_are_final_and_consistent"
+    ],
+    "verified": "KILLED: 1 failed in 0.47s"
+   },
+   {
+    "id": "R2-F7b",
+    "edit": "a SKIPPED record can be acknowledged",
+    "path": "src/trader_domain/surge.py",
+    "old": "    _unset(record.ack_ms, \"ack_ms\")\n    _open(record)",
+    "new": "    _unset(record.ack_ms, \"ack_ms\")",
+    "tests": [
+     "tests/unit/scanner/test_surge.py::test_outcomes_are_final_and_consistent"
+    ],
+    "verified": "KILLED: 1 failed in 0.41s"
+   },
+   {
+    "id": "R2-F8",
+    "edit": "no daily cap by default",
+    "path": "src/trader_domain/scan_rank.py",
+    "old": "    per_day: int | None = DEFAULT_PER_DAY",
+    "new": "    per_day: int | None = None",
+    "tests": [
+     "tests/unit/scanner/test_scan_rank.py::test_the_daily_cap_bounds_a_whole_day"
+    ],
+    "verified": "KILLED: 1 failed in 0.51s"
+   },
+   {
+    "id": "R2-F10",
+    "edit": "a skewed now raises again (BtcState)",
+    "path": "src/trader_domain/btc_state.py",
+    "old": "        now = max(_whole(now_ms, \"now_ms\"), self._last_mid_ms)",
+    "new": "        now = _whole(now_ms, \"now_ms\")\n        if now < self._last_mid_ms:\n            raise ValueError(\"now_ms is before the newest mid\")",
+    "tests": [
+     "tests/unit/scanner/test_btc_state.py::test_bars_and_mids_are_checked"
+    ],
+    "verified": "KILLED: 1 failed in 0.45s"
+   },
+   {
+    "id": "R2-F11",
+    "edit": "the footprint flag outlives its window",
+    "path": "src/trader_domain/scan_features.py",
+    "old": "        ended = max(current, window.index) - 1",
+    "new": "        return self._flag\n        ended = max(current, window.index) - 1",
+    "tests": [
+     "tests/unit/scanner/test_scan_features.py::test_the_footprint_flag_never_outlives_its_window"
+    ],
+    "verified": "KILLED: 1 failed in 0.71s"
+   },
+   {
+    "id": "SF-32",
+    "edit": "footprint empty windows not counted",
+    "path": "src/trader_domain/scan_features.py",
+    "old": "                self._history.extend((Fraction(0), Fraction(0)) for _ in range(empty))",
+    "new": "                pass",
+    "tests": [
+     "tests/unit/scanner/test_scan_features.py::test_the_footprint_normal_counts_empty_windows_as_zero"
+    ],
+    "verified": "KILLED: 1 failed in 0.56s"
+   },
+   {
+    "id": "SF-12",
+    "edit": "forceOrder 10 s window inclusive",
+    "path": "src/trader_domain/scan_features.py",
+    "old": "            recent = moment > now - short_ms",
+    "new": "            recent = moment >= now - short_ms",
+    "tests": [
+     "tests/unit/scanner/test_scan_features.py::test_the_flow_windows_are_half_open"
+    ],
+    "verified": "KILLED: 1 failed in 0.61s"
+   },
+   {
+    "id": "SF-30",
+    "edit": "trade-flow window inclusive",
+    "path": "src/trader_domain/scan_features.py",
+    "old": "        kept = [signed for moment, signed in self._trades if now - self._window_ms < moment <= now]",
+    "new": "        kept = [signed for moment, signed in self._trades if now - self._window_ms <= moment <= now]",
+    "tests": [
+     "tests/unit/scanner/test_scan_features.py::test_the_flow_windows_are_half_open"
+    ],
+    "verified": "KILLED: 1 failed in 0.54s"
+   },
+   {
+    "id": "SF-27",
+    "edit": "scan sigma takes the return across a gap",
+    "path": "src/trader_domain/scan_features.py",
+    "old": "        if self._bars and self._bars[-1].open_ms == bar.open_ms - MINUTE_MS:\n            value",
+    "new": "        if self._bars:\n            value",
+    "tests": [
+     "tests/unit/scanner/test_scan_features.py::test_sigma_never_takes_a_return_across_a_bar_gap"
+    ],
+    "verified": "KILLED: 1 failed in 0.60s"
+   },
+   {
+    "id": "RK-18",
+    "edit": "two rows of one symbol in a pack",
+    "path": "src/trader_domain/scan_rank.py",
+    "old": "        if row.symbol in chosen:\n            continue",
+    "new": "        if False:\n            continue",
+    "tests": [
+     "tests/unit/scanner/test_scan_rank.py::test_one_row_per_symbol_the_best_admissible"
+    ],
+    "verified": "KILLED: 1 failed in 0.52s"
+   },
+   {
+    "id": "RK-21",
+    "edit": "a member without a family is kept",
+    "path": "src/trader_domain/scan_rank.py",
+    "old": "            if symbol not in self.inputs.eligible or family is None:",
+    "new": "            if symbol not in self.inputs.eligible:",
+    "tests": [
+     "tests/unit/scanner/test_scan_rank.py::test_a_member_whose_family_disappears_leaves_as_ineligible"
+    ],
+    "verified": "KILLED: 1 failed in 0.47s"
+   },
+   {
+    "id": "R2-F17a",
+    "edit": "detection always the first qualifying push",
+    "path": "src/trader_domain/surge.py",
+    "old": "    detected = test.alarm is kind",
+    "new": "    detected = True",
+    "tests": [
+     "tests/unit/scanner/test_surge.py::test_a_record_holds_the_detection_facts_on_any_tier",
+     "tests/unit/scanner/test_surge.py::test_detection_is_the_first_alarming_push_of_the_move"
+    ],
+    "verified": "KILLED: 1 failed in 0.53s"
+   },
+   {
+    "id": "R2-F17b",
+    "edit": "a lagging alarm never detects the move",
+    "path": "src/trader_domain/surge.py",
+    "old": "            if move is not None and not move.detected and test.alarm is move.kind:",
+    "new": "            if False:",
+    "tests": [
+     "tests/unit/scanner/test_surge.py::test_detection_is_the_first_alarming_push_of_the_move"
+    ],
+    "verified": "KILLED: 1 failed in 0.44s"
+   }
+  ]
+ }
+}

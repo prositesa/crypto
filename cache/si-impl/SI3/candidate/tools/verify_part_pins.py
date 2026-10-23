@@ -298,7 +298,7 @@ def walk_pins(value: object, path: str = ""):
     "path" and "sha256" is one pin; a {name: sha} item is a pin named by its key."""
     if isinstance(value, dict):
         if isinstance(value.get("path"), str) and isinstance(value.get("sha256"), str):
-            yield path, value["path"], value["sha256"]
+            yield path + "#", value["path"], value["sha256"]
         for key, item in value.items():
             here = f"{path}/{key}"
             if isinstance(item, str) and HEX.match(item):
@@ -342,6 +342,17 @@ def search_bases(part_dir: Path, doc_dir: Path) -> list[Path]:
         if d.is_dir() and len(d.relative_to(part_dir).parts) <= 3
     )
     return bases + [d for d in deeper if d not in bases]
+
+
+def all_part_bases() -> list[Path]:
+    """Every part's folder and frozen trees: a "base" pin set names the predecessor's tree."""
+    result: list[Path] = []
+    for spec in PARTS:
+        part_dir = BASE / spec["dir"]
+        result.append(part_dir)
+        result.extend(part_dir / t for _, _, t in spec["source_pins"])
+        result.append(part_dir.parent)
+    return list(dict.fromkeys(result))
 
 
 def tree_files(tree: Path) -> dict[str, str]:
@@ -459,8 +470,8 @@ def check_part(spec: dict) -> dict:
         groups: dict[str, list[tuple[str, str, str]]] = {}
         for json_path, relative, digest in walk_pins(load(doc_path)):
             if HEX.match(digest) and looks_like_path(relative):
-                groups.setdefault(json_path.rsplit("/", 1)[0], []).append(
-                    (json_path, relative, digest))
+                group = json_path if json_path.endswith("#") else json_path.rsplit("/", 1)[0]
+                groups.setdefault(group, []).append((json_path.rstrip("#"), relative, digest))
         for group, items in groups.items():
             if (doc_path, group) in source_groups:
                 continue
@@ -478,7 +489,7 @@ def check_part(spec: dict) -> dict:
                     break
             if best is None:
                 if bases_cache is None:
-                    bases_cache = search_bases(part_dir, part_dir)
+                    bases_cache = search_bases(part_dir, part_dir) + ALL_PART_BASES
                 sample = items[:25]
                 ranked = sorted(
                     ((score(b, sample), -i, b) for i, b in enumerate(plain + bases_cache)),
@@ -530,6 +541,9 @@ def check_part(spec: dict) -> dict:
         "problems": problems,
         "verdict": "ALL_CLOSURE_AND_SOURCE_PINS_MATCH" if not problems else "MISMATCH",
     }
+
+
+ALL_PART_BASES = all_part_bases()
 
 
 def main() -> int:
